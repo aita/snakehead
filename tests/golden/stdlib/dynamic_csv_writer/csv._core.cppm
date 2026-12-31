@@ -43,6 +43,7 @@ export namespace snk::csv::_core {
 
 str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d);
 
+constexpr std::int64_t QUOTE_MINIMAL = 0;
 constexpr std::int64_t QUOTE_ALL = 1;
 constexpr std::int64_t QUOTE_NONNUMERIC = 2;
 constexpr std::int64_t QUOTE_NONE = 3;
@@ -230,7 +231,7 @@ SNK_SMALL Int field_size_limit(Optional<Int> new_limit = Optional<Int>{py::nothi
 // the line of a row of strs
 str join_strs(list<str> row, Dialect* d);
 
-// L193: def join_row(fields: list[str], quoted: list[bool], nulls: list[bool], d: Dialect) -> str:
+// L199: def join_row(fields: list[str], quoted: list[bool], nulls: list[bool], d: Dialect) -> str:
 // the line of a row: each field's text, whether the quoting asks for quotes around it, and
 // whether it was None
 str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d);

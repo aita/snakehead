@@ -432,12 +432,12 @@ SNK_SMALL void Lazy::init_(Any on)
     static constexpr py::Function fn_{"__init__", snk_file_, 127};
     SNK_FRAME(void);
     SNK_ENTER();
-    this->on = py::stored<Any>(this, on);  SNK_ROOTS(this, on);
+    static constinit const py::dyn::Site site_early_1{"early"};
+    this->on = py::stored<Any>(this, on);  SNK_ROOTS(this);
     // L129: if on: self.early = 1
     bool tmp_1 = py::dyn::truth(on);  SNK_CHECK_GC(129);
     if (tmp_1) {
-        py::dyn::run(py::dyn::Op(49), "setattr",
-                {py::box(this), py::box(str("early")), py::box(Int(1))});  SNK_CHECK_GC(129);
+        py::dyn::setattr_value(site_early_1, py::box(this), py::box(Int(1)));  SNK_CHECK_GC(129);
     }
 }
 
@@ -585,8 +585,13 @@ void snk_h_top()
     static constinit const py::dyn::Site site_hi_1{"hi"};
     static constinit const py::dyn::Site site_hi_2{"hi"};
     static constinit const py::dyn::Site site_nope_1{"nope"};
+    static constinit const py::dyn::Site site_x_2{"x"};
+    static constinit const py::dyn::Site site_zz_1{"zz"};
+    static constinit const py::dyn::Site site_zz_2{"zz"};
+    static constinit const py::dyn::Site site_x_3{"x"};
     static constinit const py::dyn::Site site_a_1{"a"};
     static constinit const py::dyn::Site site_b_1{"b"};
+    static constinit const py::dyn::Site site_q_1{"_q"};
     static constinit const py::dyn::Site site_width_1{"width"};
     static constinit const py::dyn::Site site_vol_1{"vol"};
     static constinit const py::dyn::Site site_depth_1{"depth"};
@@ -602,13 +607,14 @@ void snk_h_top()
     static constinit const py::dyn::Site site_other_2{"other"};
     static constinit const py::dyn::Site site_other_3{"other"};
     static constinit const py::dyn::Site site_other_4{"other"};
-    static constinit const py::dyn::Site site_zz_1{"zz"};
+    static constinit const py::dyn::Site site_zz_3{"zz"};
+    static constinit const py::dyn::Site site_zz_4{"zz"};
     static constinit const py::dyn::Site site_users_1{"users"};
     static constinit const py::dyn::Site site_list_1{"list"};
     static constinit const py::dyn::Site site_a_2{"a"};
     static constinit const py::dyn::Site site_b_2{"b"};
     static constinit const py::dyn::Site site_c_1{"c"};
-    static constinit const py::dyn::Site site_x_2{"x"};
+    static constinit const py::dyn::Site site_x_4{"x"};
     static constinit const py::dyn::Site site_sort_1{"sort"};
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_index_1{"index"};
@@ -617,10 +623,12 @@ void snk_h_top()
     static constinit const py::dyn::Site site_replace_1{"replace"};
     static constinit const py::dyn::Site site_upper_2{"upper"};
     static constinit const py::dyn::Site site_pop_1{"pop"};
-    static constinit const py::dyn::Site site_x_3{"x"};
-    static constinit const py::dyn::Site site_x_4{"x"};
-    static constinit const py::dyn::Site site_ab_1{"ab"};
     static constinit const py::dyn::Site site_x_5{"x"};
+    static constinit const py::dyn::Site site_x_6{"x"};
+    static constinit const py::dyn::Site site_x_7{"x"};
+    static constinit const py::dyn::Site site_x_8{"x"};
+    static constinit const py::dyn::Site site_ab_1{"ab"};
+    static constinit const py::dyn::Site site_x_9{"x"};
     static constinit const py::dyn::Site site_use_1{"use"};
     static constinit const py::dyn::Site site_use_2{"use"};
     static constinit const py::dyn::Site site_early_1{"early"};
@@ -629,6 +637,7 @@ void snk_h_top()
     static constinit const py::dyn::Site site_fill_1{"fill"};
     static constinit const py::dyn::Site site_peek_2{"peek"};
     static constinit const py::dyn::Site site_late_1{"late"};
+    static constinit const py::dyn::Site site_late_2{"late"};
     static constinit const py::dyn::Site site_size_1{"size"};
             SNK_ROOTS_GROUPS(((Real*) real_1, (Any) held10, (Any) held10_2, (Any) held10_3,
                     (Any) held10_4, (str) tmp_1, (Any) held13, (Any) held13_2, (Any) held13_3,
@@ -656,8 +665,7 @@ void snk_h_top()
                     (Lazy*) lazy_1, (Lazy*) lazy_2, (Any) a_1, (Any) held140, (Any) b_1,
                     (Any) held140_2, (Any) a_2, (Any) held140_3, (Any) b_2, (Any) held140_4,
                     (Any) a_3, (Any) a_4, (Any) a_5),
-                    ((Any) held143, (Any) a_6, (Any) held143_2, (Any) b_3, (Any) held143_3,
-                    (Sub*) sub_1));
+                    ((Any) held143, (Any) held143_2, (Any) b_3, (Any) held143_3, (Sub*) sub_1));
     ::snk::_dyn_vars::snk_h_init();  SNK_CHECK_GC(0);
     dynamic_getattr_method::p = py::stored_global<Any>(py::dyn::unbound());
     dynamic_getattr_method::r = py::stored_global<Any>(py::dyn::unbound());
@@ -699,15 +707,14 @@ void snk_h_top()
         py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(12);
     } SNK_END_TRY
     // L13: print(hasattr(p, "x"), hasattr(p, "zz"), getattr(p, "zz", 5), getattr(p, "x"))
-    Any held13 = py::dyn::run(py::dyn::Op(49), "hasattr",
-            {dynamic_getattr_method::p, py::box(str("x"))});  SNK_KEEP(held13); SNK_CHECK_GC(13);
-    Any held13_2 = py::dyn::run(py::dyn::Op(49), "hasattr",
-            {dynamic_getattr_method::p, py::box(str("zz"))});  SNK_KEEP(held13_2); SNK_CHECK_GC(13);
-    Any held13_3 = py::dyn::run(py::dyn::Op(49), "getattr",
-            {dynamic_getattr_method::p, py::box(str("zz")), py::box(Int(5))});
+    Any held13 = py::box(py::dyn::hasattr_of(site_x_2, dynamic_getattr_method::p));
+            SNK_KEEP(held13); SNK_CHECK_GC(13);
+    Any held13_2 = py::box(py::dyn::hasattr_of(site_zz_1, dynamic_getattr_method::p));
+            SNK_KEEP(held13_2); SNK_CHECK_GC(13);
+    Any held13_3 = py::dyn::getattr_or(site_zz_2, dynamic_getattr_method::p, py::box(Int(5)));
             SNK_KEEP(held13_3); SNK_CHECK_GC(13);
-    Any held13_4 = py::dyn::run(py::dyn::Op(49), "getattr",
-            {dynamic_getattr_method::p, py::box(str("x"))});  SNK_KEEP(held13_4); SNK_CHECK_GC(13);
+    Any held13_4 = py::dyn::getattr(site_x_3, dynamic_getattr_method::p);
+            SNK_KEEP(held13_4); SNK_CHECK(13);
     py::print_in_turn(held13, held13_2, held13_3, held13_4);  SNK_CHECK_GC(13);
     // L21: r = Rec(a=1)
     Rec* rec_1 = py::init_rooted(py::make<Rec>(), dict<str, Any>{{"a", py::box(Int(1))}});
@@ -721,7 +728,7 @@ void snk_h_top()
     Any r_2 = dynamic_getattr_method::r;  SNK_KEEP(r_2);
     Any held22_2 = py::dyn::getattr(site_b_1, r_2);  SNK_KEEP(held22_2); SNK_CHECK(22);
     Any r_3 = dynamic_getattr_method::r;  SNK_KEEP(r_3);
-    Any held22_3 = py::dyn::run(py::dyn::Op(49), "hasattr", {r_3, py::box(str("_q"))});
+    Any held22_3 = py::box(py::dyn::hasattr_of(site_q_1, r_3));
             SNK_KEEP(held22_3); SNK_CHECK_GC(22);
     py::print_in_turn(held22, held22_2, held22_3);  SNK_CHECK_GC(22);
     // L31: c = Cfg({"width": 3, "height": 4})
@@ -838,8 +845,7 @@ void snk_h_top()
     py::print(tmp_9);  SNK_CHECK_GC(74);
     // L75: print(callable(getattr(g, "zz")), vars(g))
     G* g_9 = dynamic_getattr_method::g;  SNK_KEEP(g_9);
-    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "getattr", {py::box(g_9), py::box(str("zz"))});
-            SNK_KEEP(tmp_10); SNK_CHECK_GC(75);
+    Any tmp_10 = py::dyn::getattr(site_zz_3, py::box(g_9));  SNK_KEEP(tmp_10); SNK_CHECK_GC(75);
     Any held75 = py::dyn::run(py::dyn::Op(49), "callable", {tmp_10});
             SNK_KEEP(held75); SNK_CHECK_GC(75);
     G* g_10 = dynamic_getattr_method::g;  SNK_KEEP(g_10);
@@ -849,7 +855,7 @@ void snk_h_top()
     SNK_TRY {
         // L76: print(g.zz())
         G* g_11 = dynamic_getattr_method::g;  SNK_KEEP(g_11);
-        Any tmp_11 = py::dyn::callmethod(site_zz_1, py::box(g_11), {});
+        Any tmp_11 = py::dyn::callmethod(site_zz_4, py::box(g_11), {});
                 SNK_KEEP(tmp_11); SNK_DROP(g_11); SNK_CHECK_GC(76);
         py::print(tmp_11);  SNK_DROP(tmp_11); SNK_CHECK_GC(76);
     } SNK_EXCEPT(TypeError, e) {
@@ -871,7 +877,7 @@ void snk_h_top()
     Any tmp_15 = py::dyn::getattr(site_b_2, tmp_14);  SNK_KEEP(tmp_15); SNK_CHECK(86);
     Any held86_2 = py::dyn::getattr(site_c_1, tmp_15);  SNK_KEEP(held86_2); SNK_CHECK(86);
     Chain* api_3 = dynamic_getattr_method::api;  SNK_KEEP(api_3);
-    Any tmp_16 = py::dyn::getattr(site_x_2, py::box(api_3));  SNK_KEEP(tmp_16); SNK_CHECK_GC(86);
+    Any tmp_16 = py::dyn::getattr(site_x_4, py::box(api_3));  SNK_KEEP(tmp_16); SNK_CHECK_GC(86);
     str held86_3 = py::dyn::as_str(py::dyn::str_text(tmp_16));  SNK_KEEP(held86_3); SNK_CHECK(86);
     py::print_in_turn(held86, held86_2, held86_3);  SNK_CHECK_GC(86);
 
@@ -937,29 +943,28 @@ void snk_h_top()
     }
     py::print(py::box(comp_2));  SNK_CHECK_GC(99);
     SNK_TRY {
-        py::dyn::getattr(site_x_3, py::box(py::make<E>()));  SNK_CHECK_GC(104);
+        py::dyn::getattr(site_x_5, py::box(py::make<E>()));  SNK_CHECK_GC(104);
     } SNK_EXCEPT(KeyError, e) {
         py::print("KeyError", py::own_text_of_exception(e));  SNK_CHECK_GC(105);
     } SNK_END_TRY
     SNK_TRY {
         // L106: print(hasattr(E(), "x"))
-        Any tmp_22 = py::dyn::run(py::dyn::Op(49), "hasattr",
-                {py::box(py::make<E>()), py::box(str("x"))});  SNK_KEEP(tmp_22); SNK_CHECK_GC(106);
+        Any tmp_22 = py::box(py::dyn::hasattr_of(site_x_6, py::box(py::make<E>())));
+                SNK_KEEP(tmp_22); SNK_CHECK_GC(106);
         py::print(tmp_22);  SNK_DROP(tmp_22); SNK_CHECK_GC(106);
     } SNK_EXCEPT(KeyError, e) {
         py::print("KeyError", py::own_text_of_exception(e));  SNK_CHECK_GC(107);
     } SNK_END_TRY
     SNK_TRY {
         // L108: print(getattr(E(), "x", 1))
-        Any tmp_23 = py::dyn::run(py::dyn::Op(49), "getattr",
-                {py::box(py::make<E>()), py::box(str("x")), py::box(Int(1))});
+        Any tmp_23 = py::dyn::getattr_or(site_x_7, py::box(py::make<E>()), py::box(Int(1)));
                 SNK_KEEP(tmp_23); SNK_CHECK_GC(108);
         py::print(tmp_23);  SNK_DROP(tmp_23); SNK_CHECK_GC(108);
     } SNK_EXCEPT(KeyError, e) {
         py::print("KeyError", py::own_text_of_exception(e));  SNK_CHECK_GC(109);
     } SNK_END_TRY
     SNK_TRY {
-        py::dyn::getattr(site_x_4, py::box(py::make<Endless>()));  SNK_CHECK_GC(112);
+        py::dyn::getattr(site_x_8, py::box(py::make<Endless>()));  SNK_CHECK_GC(112);
     } SNK_EXCEPT(RecursionError) {
         py::print("RecursionError");  SNK_GC();
     } SNK_END_TRY
@@ -972,7 +977,7 @@ void snk_h_top()
             ? py::dyn::as_a<Real>(dynamic_getattr_method::p)->x
             : py::dyn::is_exactly<P>(dynamic_getattr_method::p)
             ? py::box(py::dyn::as_a<P>(dynamic_getattr_method::p)->x)
-            : py::dyn::getattr(site_x_5, dynamic_getattr_method::p);
+            : py::dyn::getattr(site_x_9, dynamic_getattr_method::p);
             SNK_KEEP(held121_2); SNK_CHECK_GC(121);
     Any held121_3 = dynamic_getattr_method::p;  SNK_KEEP(held121_3);
     bool held121_4 = py::dyn::eq(dynamic_getattr_method::p,
@@ -1014,28 +1019,30 @@ void snk_h_top()
     // L143: a.fill(); print(a.peek(), a.late, hasattr(b, "late"))
     Any a_4 = dynamic_getattr_method::a;  SNK_KEEP(a_4);
     static_cast<void>(py::dyn::is_a_plainly<Lazy>(a_4) ? (py::dyn::as_a<Lazy>(a_4)->fill() , Any())
-            : py::dyn::callmethod(site_fill_1, a_4, {}));  SNK_CHECK_GC(143);
+            : py::dyn::callmethod(site_fill_1, a_4, {}));
+            SNK_DROP(a_1, a_2, a_4, api_1, api_2, api_3, attrs_1, b_1);
+            SNK_DROP(b_2, c_1, c_2, c_3, f_1, fs_1, g_1, g_10);
+            SNK_DROP(g_2, g_3, g_4, g_5, g_6, g_7, g_8, g_9);
+            SNK_DROP(lazy_1, lazy_2, lazyvalue_1, r_1, r_2, r_3, r_4, r_5);
+            SNK_DROP(r_6, real_1, rec_1, s_1, s_2, s_3, comp, comp_2);
+            SNK_DROP(held10_2, held10_3, held10_4, held10, held121, held121_2, held121_3, held13_2);
+            SNK_DROP(held13_3, held13_4, held13, held140_2, held140_3, held140_4, held140);
+            SNK_DROP(held22_2, held22_3, held22, held32_2, held32, held36, held36_2, held36_3);
+            SNK_DROP(held46, held46_2, held57, held57_2, held57_3, held73_2, held73_3, held73_4);
+            SNK_DROP(held73_5, held73, held75_2, held75, held86_2, held86_3, held86, held97);
+            SNK_DROP(held97_3, held97_4, held98, held98_2, held98_3, tmp_10, tmp_13, tmp_14);
+            SNK_DROP(tmp_15, tmp_16, tmp_19, tmp_2, tmp_20, tmp_3, tmp_6, tmp_7);
+            SNK_DROP(tmp_9, w2_1, w2_2, w2_4, w_1, w_2, w_3, w_4);
+            SNK_DROP(w_5, w_6, w_7, z_1, z_2, z_3); SNK_CHECK_GC(143);
     Any a_5 = dynamic_getattr_method::a;  SNK_KEEP(a_5);
     Any held143 = py::dyn::is_a_plainly<Lazy>(a_5) ? py::dyn::as_a<Lazy>(a_5)->peek()
-            : py::dyn::callmethod(site_peek_2, a_5, {});  SNK_KEEP(held143); SNK_CHECK(143);
-    Any a_6 = dynamic_getattr_method::a;  SNK_KEEP(a_6);
+            : py::dyn::callmethod(site_peek_2, a_5, {});
+            SNK_KEEP(held143); SNK_DROP(a_5); SNK_CHECK(143);
+    Any a_6 = dynamic_getattr_method::a;
     Any held143_2 = py::dyn::getattr(site_late_1, a_6);  SNK_KEEP(held143_2); SNK_CHECK(143);
     Any b_3 = dynamic_getattr_method::b;  SNK_KEEP(b_3);
-    Any held143_3 = py::dyn::run(py::dyn::Op(49), "hasattr", {b_3, py::box(str("late"))});
-            SNK_KEEP(held143_3); SNK_DROP(a_1, a_2, a_4, a_5, a_6, api_1, api_2, api_3);
-            SNK_DROP(attrs_1, b_1, b_2, b_3, c_1, c_2, c_3, f_1);
-            SNK_DROP(fs_1, g_1, g_10, g_2, g_3, g_4, g_5, g_6);
-            SNK_DROP(g_7, g_8, g_9, lazy_1, lazy_2, lazyvalue_1, r_1, r_2);
-            SNK_DROP(r_3, r_4, r_5, r_6, real_1, rec_1, s_1, s_2);
-            SNK_DROP(s_3, comp, comp_2, held10_2, held10_3, held10_4, held10, held121);
-            SNK_DROP(held121_2, held121_3, held13_2, held13_3, held13_4, held13, held140_2);
-            SNK_DROP(held140_3, held140_4, held140, held22_2, held22_3, held22, held32_2, held32);
-            SNK_DROP(held36, held36_2, held36_3, held46, held46_2, held57, held57_2, held57_3);
-            SNK_DROP(held73_2, held73_3, held73_4, held73_5, held73, held75_2, held75, held86_2);
-            SNK_DROP(held86_3, held86, held97, held97_3, held97_4, held98, held98_2, held98_3);
-            SNK_DROP(tmp_10, tmp_13, tmp_14, tmp_15, tmp_16, tmp_19, tmp_2, tmp_20);
-            SNK_DROP(tmp_3, tmp_6, tmp_7, tmp_9, w2_1, w2_2, w2_4, w_1);
-            SNK_DROP(w_2, w_3, w_4, w_5, w_6, w_7, z_1, z_2); SNK_DROP(z_3); SNK_CHECK_GC(143);
+    Any held143_3 = py::box(py::dyn::hasattr_of(site_late_2, b_3));
+            SNK_KEEP(held143_3); SNK_DROP(b_3); SNK_CHECK_GC(143);
     py::print_in_turn(held143, held143_2, held143_3);
             SNK_DROP(held143, held143_2, held143_3); SNK_CHECK_GC(143);
     // L147: s = Sub(False)

@@ -64,16 +64,16 @@ f 95 142 6 run
 145 14 def p(*a, sep=None, end=None): print(*a, sep=sep, end=end)
 g 161
 162 14 def p(*a, sep=None, end=None): print(*a, sep=sep, end=end)
-f 146 179 14 p
-182 24 def f(x): log.append(x); return x
-f 183 191 24 f
-194 36 def m(v):
+f 146 177 14 p
+180 24 def f(x): log.append(x); return x
+f 181 189 24 f
+192 36 def m(v):
 200 37 match v:
 203 38 case Pt(1): return "one"
 221 39 case Pt(x=y): return y
 237 40 case _: return "no"
 241 37 match v:
-f 195 243 36 m
+f 193 243 36 m
 245 11 run(lambda: {}["a"], KeyError)
 f 246 254 11 <lambda>
 256 12 run(lambda: int("x"), KeyError)

@@ -11,25 +11,25 @@ file dynamic_star_targets.cppm dynamic_star_targets.py
 108 85 return show(0, *b), show(a, *b, 9)
 g 115
 116 85 return show(0, *b), show(a, *b, 9)
-g 130
-131 85 return show(0, *b), show(a, *b, 9)
-f 98 140 83 spread
-142 83 def spread(t):
-146 84 a, *b = t
-154 85 return show(0, *b), show(a, *b, 9)
-g 161
-162 85 return show(0, *b), show(a, *b, 9)
-g 176
-177 85 return show(0, *b), show(a, *b, 9)
-f 143 186 83 spread
-188 83 def spread(t):
-192 84 a, *b = t
-199 85 return show(0, *b), show(a, *b, 9)
-g 206
-207 85 return show(0, *b), show(a, *b, 9)
-g 221
-222 85 return show(0, *b), show(a, *b, 9)
-f 189 231 83 spread
+g 129
+130 85 return show(0, *b), show(a, *b, 9)
+f 98 139 83 spread
+141 83 def spread(t):
+145 84 a, *b = t
+153 85 return show(0, *b), show(a, *b, 9)
+g 160
+161 85 return show(0, *b), show(a, *b, 9)
+g 174
+175 85 return show(0, *b), show(a, *b, 9)
+f 142 184 83 spread
+186 83 def spread(t):
+190 84 a, *b = t
+197 85 return show(0, *b), show(a, *b, 9)
+g 204
+205 85 return show(0, *b), show(a, *b, 9)
+g 218
+219 85 return show(0, *b), show(a, *b, 9)
+f 187 228 83 spread
 file dynamic_star_targets.impl.cpp dynamic_star_targets.py
 29 7 def __init__(self, a, b):
 31 8 self.a = a
@@ -47,79 +47,79 @@ f 76 90 20 pair
 93 28 def named(name):
 97 29 func, *args = TABLE[name]
 108 30 return func(3, *args)
-f 94 115 28 named
-118 33 def crossed(one, two):
-124 34 f, *a = TABLE[one]
-136 35 g, *b = TABLE[two]
-143 36 try:
-145 37 return f(1, *b), g(1, *a)
-l 144 160
-163 39 return str(e)
-l 161 166
-169 36 try:
-f 119 172 33 crossed
-175 42 def again(names):
-179 43 out = []
-189 44 for name in names:
-191 45 func, *args = TABLE[name]
-199 46 out.append(func(1, *args))
-205 47 func = len
-g 211
-212 47 func = len
-216 48 out.append(func(args))
-220 49 return out
-f 176 221 42 again
-223 55 def call(loops):
-228 56 return func(loops, *args)
-f 224 234 55 call
-237 52 def inside(name):
-243 53 func, *args = TABLE[name]
-251 55 def call(loops):
-254 58 return call(2)
-f 238 256 52 inside
-259 62 def changed(name):
-269 63 func, *args = TABLE[name]
-276 64 args.append(1)
-278 65 args[0], last = args[0] * 2, args.pop()
-286 66 return func(last, *args), args[:1], type(args).__name__
-f 260 298 62 changed
-301 69 def middle(t):
-305 70 first, *rest, last = t
-316 71 return first, rest, last
-f 302 317 69 middle
-320 74 def too_few(t):
-324 75 a, b, *rest = t
-336 76 return a + b, rest
-f 321 338 74 too_few
-341 79 def show(a, b, *more):
-346 80 return a, b, more
-f 342 347 79 show
-350 0 
-364 25 TABLE = {"rows": (rows, 8), "words": (words, "ab"), "pair": (pair, 1.5, "x", Pair)}
-g 371
-372 25 TABLE = {"rows": (rows, 8), "words": (words, "ab"), "pair": (pair, 1.5, "x", Pair)}
-g 382
-383 25 TABLE = {"rows": (rows, 8), "words": (words, "ab"), "pair": (pair, 1.5, "x", Pair)}
-g 394
-395 25 TABLE = {"rows": (rows, 8), "words": (words, "ab"), "pair": (pair, 1.5, "x", Pair)}
-406 88 for key in ("rows", "words", "pair"):
-415 89 print(named(key), inside(key))
-425 90 print(crossed("rows", "words"), crossed("rows", "pair"))
-431 91 print(again(["rows", "pair", "words"]))
-436 92 print(changed("rows"), changed("words"))
-442 93 print(middle((1, "a", 2.5, None)), middle([1, 2]))
-450 94 print(spread((1, 2)), spread((1.5, "x", 2)))
-455 95 for t in ((1,), [], (1, 2), (1, 2, 3)):
-466 96 try:
-468 97 print(too_few(t))
-l 467 471
-472 99 print("ValueError:", e)
-l 472 473
-476 100 try:
-478 101 print(spread((1,)))
-l 477 481
-482 103 print("TypeError:", e)
-l 482 483
-f 351 484 1 <module>
-488 0 
-g 540
+f 94 114 28 named
+117 33 def crossed(one, two):
+123 34 f, *a = TABLE[one]
+135 35 g, *b = TABLE[two]
+142 36 try:
+144 37 return f(1, *b), g(1, *a)
+l 143 158
+161 39 return str(e)
+l 159 164
+167 36 try:
+f 118 170 33 crossed
+173 42 def again(names):
+177 43 out = []
+187 44 for name in names:
+189 45 func, *args = TABLE[name]
+197 46 out.append(func(1, *args))
+202 47 func = len
+g 208
+209 47 func = len
+213 48 out.append(func(args))
+217 49 return out
+f 174 218 42 again
+220 55 def call(loops):
+225 56 return func(loops, *args)
+f 221 231 55 call
+234 52 def inside(name):
+240 53 func, *args = TABLE[name]
+248 55 def call(loops):
+251 58 return call(2)
+f 235 253 52 inside
+256 62 def changed(name):
+266 63 func, *args = TABLE[name]
+273 64 args.append(1)
+275 65 args[0], last = args[0] * 2, args.pop()
+283 66 return func(last, *args), args[:1], type(args).__name__
+f 257 294 62 changed
+297 69 def middle(t):
+301 70 first, *rest, last = t
+312 71 return first, rest, last
+f 298 313 69 middle
+316 74 def too_few(t):
+320 75 a, b, *rest = t
+332 76 return a + b, rest
+f 317 334 74 too_few
+337 79 def show(a, b, *more):
+342 80 return a, b, more
+f 338 343 79 show
+346 0 
+360 25 TABLE = {"rows": (rows, 8), "words": (words, "ab"), "pair": (pair, 1.5, "x", Pair)}
+g 367
+368 25 TABLE = {"rows": (rows, 8), "words": (words, "ab"), "pair": (pair, 1.5, "x", Pair)}
+g 378
+379 25 TABLE = {"rows": (rows, 8), "words": (words, "ab"), "pair": (pair, 1.5, "x", Pair)}
+g 390
+391 25 TABLE = {"rows": (rows, 8), "words": (words, "ab"), "pair": (pair, 1.5, "x", Pair)}
+402 88 for key in ("rows", "words", "pair"):
+411 89 print(named(key), inside(key))
+421 90 print(crossed("rows", "words"), crossed("rows", "pair"))
+427 91 print(again(["rows", "pair", "words"]))
+432 92 print(changed("rows"), changed("words"))
+438 93 print(middle((1, "a", 2.5, None)), middle([1, 2]))
+446 94 print(spread((1, 2)), spread((1.5, "x", 2)))
+451 95 for t in ((1,), [], (1, 2), (1, 2, 3)):
+462 96 try:
+464 97 print(too_few(t))
+l 463 467
+468 99 print("ValueError:", e)
+l 468 469
+472 100 try:
+474 101 print(spread((1,)))
+l 473 477
+478 103 print("TypeError:", e)
+l 478 479
+f 347 480 1 <module>
+484 0 
+g 536

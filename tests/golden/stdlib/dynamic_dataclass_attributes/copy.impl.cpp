@@ -98,13 +98,12 @@ Any copy(Any x)
     static constinit const py::dyn::Site site_module_1{"__module__"};
     static constinit const py::dyn::Site site_copy_2{"copy"};
     static constinit const py::dyn::Site site_copy_3{"__copy__"};
-    static constinit const py::dyn::Site site_copy_4{"__copy__"};
     Any cls = py::dyn::unbound();
     Any module_ = py::dyn::unbound();
     Any copier = py::dyn::unbound();
     Any rv = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), x, cls, module_, copier, rv, (Any) tmp_1, (Any) snk_u,
-                    (Any) tmp_16, (Any) tmp_17, (Any) tmp_18);
+                    (Any) tmp_16, (Any) tmp_17);
     cls = py::dyn::type_of(x);  SNK_KEEP(cls); SNK_CHECK(84);
 
     // L86: if cls is list or cls is dict or cls is set:
@@ -154,7 +153,7 @@ Any copy(Any x)
         return tmp_13;
     }
 
-    copier = py::dyn::getattr_or(site_copy_4, x, Any());  SNK_KEEP(copier); SNK_CHECK(96);
+    copier = py::dyn::getattr_or(site_copy_3, x, Any());  SNK_KEEP(copier); SNK_CHECK(96);
     if (!copier.is_none()) {
         // L98: return copier()
         Any tmp_14 = py::dyn::call(copier, {});  SNK_CHECK(98);
@@ -189,8 +188,9 @@ Any copy(Any x)
             SNK_KEEP(tmp_16); SNK_CHECK(105);
     Any tmp_17 = py::dyn::run(py::dyn::Op(49), "list*001", {x, Any(), rv});
             SNK_KEEP(tmp_17); SNK_CHECK(105);
-    Any tmp_18 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_18); SNK_CHECK(105);
-    Any tmp_19 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_16, tmp_17, tmp_18});  SNK_CHECK(105);
+    Any tmp_18 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_DROP(cls, copier, module_, rv, tmp_1, x); SNK_CHECK(105);
+    Any tmp_19 = py::dyn::call_spread(tmp_16, tmp_17, tmp_18);  SNK_CHECK(105);
     return tmp_19;
 }
 
@@ -204,31 +204,24 @@ Any _reduced(Any x, Any how)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_reduce_ex_1{"__reduce_ex__"};
-    static constinit const py::dyn::Site site_reduce_ex_2{"__reduce_ex__"};
     static constinit const py::dyn::Site site_reduce_1{"__reduce__"};
-    static constinit const py::dyn::Site site_reduce_2{"__reduce__"};
     static constinit const py::dyn::Site site_getstate_1{"__getstate__"};
-    static constinit const py::dyn::Site site_getstate_2{"__getstate__"};
     static constinit const py::dyn::Site site_setstate_1{"__setstate__"};
-    static constinit const py::dyn::Site site_setstate_2{"__setstate__"};
     static constinit const py::dyn::Site site_getnewargs_1{"__getnewargs__"};
-    static constinit const py::dyn::Site site_getnewargs_2{"__getnewargs__"};
     static constinit const py::dyn::Site site_getnewargs_ex_1{"__getnewargs_ex__"};
-    static constinit const py::dyn::Site site_getnewargs_ex_2{"__getnewargs_ex__"};
     static constinit const py::dyn::Site site_getinitargs_1{"__getinitargs__"};
-    static constinit const py::dyn::Site site_getinitargs_2{"__getinitargs__"};
     Any reductor = py::dyn::unbound();
     Any name = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), x, how, reductor, name, (Any) tmp_3, (Any) value_1, (Any) tmp_4,
                     (Any) value_2, (Any) tmp_5, (Any) value_3, (Any) tmp_6, (Any) value_4,
                     (Any) tmp_7, (str) tmp_8, (Any) tmp_9, (str) tmp_10, (str) tmp_11);
-    reductor = py::dyn::getattr_or(site_reduce_ex_2, x, Any());  SNK_KEEP(reductor); SNK_CHECK(110);
+    reductor = py::dyn::getattr_or(site_reduce_ex_1, x, Any());  SNK_KEEP(reductor); SNK_CHECK(110);
     if (!reductor.is_none()) {
         // L112: return reductor(4)
         Any tmp_1 = py::dyn::call(reductor, {py::box(Int(4))});  SNK_CHECK(112);
         return tmp_1;
     }
-    reductor = py::dyn::getattr_or(site_reduce_2, x, Any());  SNK_KEEP(reductor); SNK_CHECK(113);
+    reductor = py::dyn::getattr_or(site_reduce_1, x, Any());  SNK_KEEP(reductor); SNK_CHECK(113);
     if (!reductor.is_none()) {
         // L115: return reductor()
         Any tmp_2 = py::dyn::call(reductor, {});  SNK_CHECK(115);
@@ -240,33 +233,33 @@ Any _reduced(Any x, Any how)
     //               else "__getnewargs_ex__" if getattr(x, "__getnewargs_ex__", None) is not None
     //               else "__getinitargs__" if getattr(x, "__getinitargs__", None) is not None else
     //         None)
-    Any tmp_3 = py::dyn::getattr_or(site_getstate_2, x, Any());  SNK_KEEP(tmp_3); SNK_CHECK(117);
+    Any tmp_3 = py::dyn::getattr_or(site_getstate_1, x, Any());  SNK_KEEP(tmp_3); SNK_CHECK(117);
     Any value_1;  SNK_KEEP(value_1);
     if (!tmp_3.is_none()) {
         value_1 = py::box(str("__getstate__"));  SNK_KEEP(value_1);
     } else {
-        Any tmp_4 = py::dyn::getattr_or(site_setstate_2, x, Any());
+        Any tmp_4 = py::dyn::getattr_or(site_setstate_1, x, Any());
                 SNK_KEEP(tmp_4); SNK_CHECK(118);
         Any value_2;  SNK_KEEP(value_2);
         if (!
                 tmp_4.is_none()) {
             value_2 = py::box(str("__setstate__"));  SNK_KEEP(value_2);
         } else {
-            Any tmp_5 = py::dyn::getattr_or(site_getnewargs_2, x, Any());
+            Any tmp_5 = py::dyn::getattr_or(site_getnewargs_1, x, Any());
                     SNK_KEEP(tmp_5); SNK_CHECK(119);
             Any value_3;  SNK_KEEP(value_3);
             if (!
                     tmp_5.is_none()) {
                 value_3 = py::box(str("__getnewargs__"));  SNK_KEEP(value_3);
             } else {
-                Any tmp_6 = py::dyn::getattr_or(site_getnewargs_ex_2, x, Any());
+                Any tmp_6 = py::dyn::getattr_or(site_getnewargs_ex_1, x, Any());
                         SNK_KEEP(tmp_6); SNK_CHECK(120);
                 Any value_4;  SNK_KEEP(value_4);
                 if (!
                         tmp_6.is_none()) {
                     value_4 = py::box(str("__getnewargs_ex__"));  SNK_KEEP(value_4);
                 } else {
-                    Any tmp_7 = py::dyn::getattr_or(site_getinitargs_2, x, Any());
+                    Any tmp_7 = py::dyn::getattr_or(site_getinitargs_1, x, Any());
                             SNK_KEEP(tmp_7); SNK_CHECK(121);
                     value_4 = !
                             tmp_7.is_none() ? py::box(str("__getinitargs__")) : Any();
@@ -494,12 +487,11 @@ Any _deepcopy_other(Any x, Any cls, Any memo)
 
     static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_deepcopy_1{"__deepcopy__"};
-    static constinit const py::dyn::Site site_deepcopy_2{"__deepcopy__"};
     Any copier = py::dyn::unbound();
     Any rv = py::dyn::unbound();
             SNK_ROOTS(x, cls, memo, copier, rv, (Any) snk_u, (Any) tmp_3, (Int) tmp_6, (Any) tmp_7,
                     (Any) tmp_8, (Any) tmp_9, (Any) _reconstruct_1, (Any) tmp_10, (Any) tmp_11,
-                    (Any) tmp_12, (Any) tmp_13);
+                    (Any) tmp_12);
     if (py::any_is_object<BaseException>(x)) {
         // L175: raise TypeError("copying an exception ('%s') is not supported by Snakehead yet" %
         //         cls.__name__)
@@ -523,7 +515,7 @@ Any _deepcopy_other(Any x, Any cls, Any memo)
         return _deepcopy_dict_1;
     }
             SNK_GC();
-    copier = py::dyn::getattr_or(site_deepcopy_2, x, Any());  SNK_KEEP(copier); SNK_CHECK_GC(180);
+    copier = py::dyn::getattr_or(site_deepcopy_1, x, Any());  SNK_KEEP(copier); SNK_CHECK_GC(180);
     if (!copier.is_none()) {
         // L182: return copier(memo)
         Any tmp_4 = py::dyn::call(copier, {memo});  SNK_CHECK(182);
@@ -577,10 +569,9 @@ Any _deepcopy_other(Any x, Any cls, Any memo)
             SNK_KEEP(tmp_10); SNK_CHECK_GC(190);
     Any tmp_11 = py::dyn::run(py::dyn::Op(49), "list*001", {x, memo, rv});
             SNK_KEEP(tmp_11); SNK_CHECK_GC(190);
-    Any tmp_12 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_12); SNK_CHECK_GC(190);
-    Any tmp_13 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_10, tmp_11, tmp_12});
-            SNK_KEEP(tmp_13); SNK_DROP(cls, copier, memo, rv, tmp_10, tmp_11, tmp_12, x);
-            SNK_CHECK_GC(190);
+    Any tmp_12 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_KEEP(tmp_12); SNK_DROP(cls, copier, memo, rv, x); SNK_CHECK_GC(190);
+    Any tmp_13 = py::dyn::call_spread(tmp_10, tmp_11, tmp_12);  SNK_CHECK(190);
     return tmp_13;
 }
 
@@ -920,6 +911,7 @@ Any _flat_attributes(Any x)
 {
     SNK_LIB_FRAME(Any);
 
+    static constinit const py::dyn::Site site_snk_of_1{"_snk_of"};
     static constinit const py::dyn::Site site_snk_held_1{"_snk_held"};
     Any held = py::dyn::unbound();
     Any key = py::dyn::unbound();
@@ -929,8 +921,7 @@ Any _flat_attributes(Any x)
                     (py::dyn::Loop) loop_1);
     // L254: if getattr(x, "_snk_of", None) is None:
     //           return None
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getattr", {x, py::box(str("_snk_of")), Any()});
-            SNK_KEEP(tmp_1); SNK_CHECK(254);
+    Any tmp_1 = py::dyn::getattr_or(site_snk_of_1, x, Any());  SNK_KEEP(tmp_1); SNK_CHECK(254);
     if (tmp_1.is_none()) {
         return Any();
     }
@@ -1015,7 +1006,6 @@ Any _reconstruct(Any x, Any memo, Any func, Any args, Any state_, Any listiter, 
 
     static constinit const py::dyn::Site site_setstate_1{"__setstate__"};
     static constinit const py::dyn::Site site_setstate_2{"__setstate__"};
-    static constinit const py::dyn::Site site_setstate_3{"__setstate__"};
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_items_2{"items"};
     static constinit const py::dyn::Site site_append_1{"append"};
@@ -1073,12 +1063,11 @@ Any _reconstruct(Any x, Any memo, Any func, Any args, Any state_, Any listiter, 
             }
         }
         // L291: y = func(*args)
-        Any tmp_5 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
-                SNK_KEEP(tmp_5); SNK_CHECK_GC(291);
+        Any tmp_5 = py::dyn::positional_of(args);  SNK_KEEP(tmp_5); SNK_CHECK(291);
         Any tmp_6 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                 SNK_KEEP(tmp_6); SNK_CHECK_GC(291);
-        y = py::dyn::run(py::dyn::Op(37), "/*", {func, tmp_5, tmp_6});
-                SNK_KEEP(y); SNK_DROP(tmp_5, tmp_6); SNK_CHECK_GC(291);
+        y = py::dyn::call_spread(func, tmp_5, tmp_6);
+                SNK_KEEP(y); SNK_DROP(tmp_5, tmp_6); SNK_CHECK(291);
     }
     // L292: if deep:
     //           memo[id(x)] = y
@@ -1120,11 +1109,11 @@ Any _reconstruct(Any x, Any memo, Any func, Any args, Any state_, Any listiter, 
         //           if slotstate is not None:
         //               for key, value in slotstate.items():
         //                   __put__(y, key, value)
-        Any tmp_10 = py::box(py::dyn::hasattr_of(site_setstate_2, y));
+        Any tmp_10 = py::box(py::dyn::hasattr_of(site_setstate_1, y));
                 SNK_KEEP(tmp_10); SNK_CHECK_GC(299);
         bool tmp_11 = py::dyn::truth(tmp_10);  SNK_CHECK(299);
         if (tmp_11) {
-            py::dyn::callmethod(site_setstate_3, y, {state_});  SNK_CHECK(300);
+            py::dyn::callmethod(site_setstate_2, y, {state_});  SNK_CHECK(300);
         } else {
             // L302: if isinstance(state, tuple) and len(state) == 2:
             //           state, slotstate = state
@@ -1275,7 +1264,7 @@ Any replace(Any obj, dict<str, Any> changes)
     SNK_LIB_FRAME(Any);
 
     Any func = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), obj, changes, func, (str) tmp_1, (Any) tmp_2, (Any) tmp_3);
+            SNK_ROOTS_IN(py::ctx(), obj, changes, func, (str) tmp_1, (Any) tmp_2);
     func = py::dyn::run(py::dyn::Op(49), "getattr", {obj, py::box(str("__replace__")), Any()});
             SNK_KEEP(func); SNK_CHECK(339);
     if (func.is_none()) {
@@ -1285,11 +1274,11 @@ Any replace(Any obj, dict<str, Any> changes)
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(py::format("replace() does not support ", tmp_1, " objects"))), 341);
     }
+            SNK_DROP(obj);
     // L342: return func(**changes)
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_2); SNK_CHECK(342);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {py::box(changes)});
-            SNK_KEEP(tmp_3); SNK_CHECK(342);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {func, tmp_2, tmp_3});  SNK_CHECK(342);
+    Any tmp_2 = py::dyn::no_arguments();  SNK_KEEP(tmp_2); SNK_CHECK(342);
+    Any tmp_3 = py::dyn::keywords_of(py::box(changes));  SNK_DROP(changes); SNK_CHECK(342);
+    Any tmp_4 = py::dyn::call_spread(func, tmp_2, tmp_3);  SNK_CHECK(342);
     return tmp_4;
 }
 

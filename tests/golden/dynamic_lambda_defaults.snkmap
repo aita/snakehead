@@ -3,37 +3,37 @@ file dynamic_lambda_defaults.cppm dynamic_lambda_defaults.py
 file dynamic_lambda_defaults.impl.cpp dynamic_lambda_defaults.py
 25 4 def t(x): log.append(x); return x
 32 5 def call(f, *a, **k): return f(*a, **k)
-f 33 44 5 call
-51 6 print(call(lambda *a, k=t(1): (a, k), 5), t(2), log)
-f 52 63 6 <lambda>
-66 7 if call(lambda **k: k, a=1): print("yes")
-f 67 72 7 <lambda>
-75 8 for v in call(lambda *a, n=t(3): [a, n], 1, 2): print(v)
-f 76 87 8 <lambda>
-91 9 x = [lambda *a: a, lambda *a, z=t(4): z]
-f 92 97 9 <lambda>
-f 102 113 9 <lambda>
-116 12 while (lambda *a, top=3: i < top)(): i += 1
-f 117 138 12 <lambda>
-145 0 
-155 3 log = []
-157 6 print(call(lambda *a, k=t(1): (a, k), 5), t(2), log)
-g 166
-167 6 print(call(lambda *a, k=t(1): (a, k), 5), t(2), log)
-178 7 if call(lambda **k: k, a=1): print("yes")
-g 184
-185 7 if call(lambda **k: k, a=1): print("yes")
-194 8 for v in call(lambda *a, n=t(3): [a, n], 1, 2): print(v)
-g 203
-204 8 for v in call(lambda *a, n=t(3): [a, n], 1, 2): print(v)
-220 9 x = [lambda *a: a, lambda *a, z=t(4): z]
-g 229
-230 9 x = [lambda *a: a, lambda *a, z=t(4): z]
-g 238
-239 9 x = [lambda *a: a, lambda *a, z=t(4): z]
-249 10 print(x[1](), x[0](1))
-259 11 i = 0
-261 12 while (lambda *a, top=3: i < top)(): i += 1
-270 13 print(i, log)
-f 146 271 1 <module>
-275 0 
+f 33 42 5 call
+49 6 print(call(lambda *a, k=t(1): (a, k), 5), t(2), log)
+f 50 61 6 <lambda>
+64 7 if call(lambda **k: k, a=1): print("yes")
+f 65 70 7 <lambda>
+73 8 for v in call(lambda *a, n=t(3): [a, n], 1, 2): print(v)
+f 74 85 8 <lambda>
+89 9 x = [lambda *a: a, lambda *a, z=t(4): z]
+f 90 95 9 <lambda>
+f 100 111 9 <lambda>
+114 12 while (lambda *a, top=3: i < top)(): i += 1
+f 115 136 12 <lambda>
+143 0 
+153 3 log = []
+155 6 print(call(lambda *a, k=t(1): (a, k), 5), t(2), log)
+g 164
+165 6 print(call(lambda *a, k=t(1): (a, k), 5), t(2), log)
+176 7 if call(lambda **k: k, a=1): print("yes")
+g 182
+183 7 if call(lambda **k: k, a=1): print("yes")
+192 8 for v in call(lambda *a, n=t(3): [a, n], 1, 2): print(v)
+g 201
+202 8 for v in call(lambda *a, n=t(3): [a, n], 1, 2): print(v)
+218 9 x = [lambda *a: a, lambda *a, z=t(4): z]
+g 227
+228 9 x = [lambda *a: a, lambda *a, z=t(4): z]
+g 236
+237 9 x = [lambda *a: a, lambda *a, z=t(4): z]
+247 10 print(x[1](), x[0](1))
+257 11 i = 0
+259 12 while (lambda *a, top=3: i < top)(): i += 1
+268 13 print(i, log)
+f 144 269 1 <module>
+273 0 

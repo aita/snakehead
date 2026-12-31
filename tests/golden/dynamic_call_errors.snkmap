@@ -41,16 +41,16 @@ g 181
 202 48 for kw in ({}, {"zz": 1}, {"a": 5}, {"k": 5}, {"k": 1, "j": 2}, {"c": 1, "b": 2}, {"b": 1, "a": 2}, {"w": 1}, {"dat": 1}, {"Verbose": 1, "data": 2}, {"name_of": 1, "count": 2}):
 236 49 try:
 238 50 f(*args, **kw)
-242 51 print(args, kw, "ok")
-l 237 243
-244 53 print(args, kw, e)
-l 244 246
-f 75 253 41 main
-256 56 main()
-f 257 261 1 <module>
-g 309
-310 56 main()
-g 312
-313 56 main()
-g 315
-316 56 main()
+240 51 print(args, kw, "ok")
+l 237 241
+242 53 print(args, kw, e)
+l 242 244
+f 75 251 41 main
+254 56 main()
+f 255 259 1 <module>
+g 307
+308 56 main()
+g 310
+311 56 main()
+g 313
+314 56 main()

@@ -65,24 +65,24 @@ void snk_h_top()
             double x_3 = nan_sign_formats::x;
             str snk_u_2 = py::format(py::fixed(x_3, 30));  SNK_KEEP(snk_u_2);
             double x_4 = nan_sign_formats::x;
-            str snk_u_3 = py::format(py::format_float(x_4, "f"));  SNK_KEEP(snk_u_3);
+            str snk_u_3 = py::format_float(x_4, "f");  SNK_KEEP(snk_u_3);
             double x_5 = nan_sign_formats::x;
-            py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, py::format(py::format_float(x_5, ".3F")));
+            py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, py::format_float(x_5, ".3F"));
                     SNK_DROP(snk_u, snk_u_1, snk_u_2, snk_u_3); SNK_CHECK(12);
             // L13: print(f"{x:.2e}", f"{x:e}", f"{x:.2g}", f"{x:g}", f"{x:%}", f"{x:.1%}", f"{x}",
             //         f"{x!r}")
             double x_6 = nan_sign_formats::x;
-            str snk_u_4 = py::format(py::format_float(x_6, ".2e"));  SNK_KEEP(snk_u_4);
+            str snk_u_4 = py::format_float(x_6, ".2e");  SNK_KEEP(snk_u_4);
             double x_7 = nan_sign_formats::x;
-            str snk_u_5 = py::format(py::format_float(x_7, "e"));  SNK_KEEP(snk_u_5);
+            str snk_u_5 = py::format_float(x_7, "e");  SNK_KEEP(snk_u_5);
             double x_8 = nan_sign_formats::x;
-            str snk_u_6 = py::format(py::format_float(x_8, ".2g"));  SNK_KEEP(snk_u_6);
+            str snk_u_6 = py::format_float(x_8, ".2g");  SNK_KEEP(snk_u_6);
             double x_9 = nan_sign_formats::x;
-            str snk_u_7 = py::format(py::format_float(x_9, "g"));  SNK_KEEP(snk_u_7);
+            str snk_u_7 = py::format_float(x_9, "g");  SNK_KEEP(snk_u_7);
             double x_10 = nan_sign_formats::x;
-            str snk_u_8 = py::format(py::format_float(x_10, "%"));  SNK_KEEP(snk_u_8);
+            str snk_u_8 = py::format_float(x_10, "%");  SNK_KEEP(snk_u_8);
             double x_11 = nan_sign_formats::x;
-            str snk_u_9 = py::format(py::format_float(x_11, ".1%"));  SNK_KEEP(snk_u_9);
+            str snk_u_9 = py::format_float(x_11, ".1%");  SNK_KEEP(snk_u_9);
             double x_12 = nan_sign_formats::x;
             str snk_u_10 = py::format(x_12);  SNK_KEEP(snk_u_10);
             double x_13 = nan_sign_formats::x;
@@ -132,20 +132,20 @@ void snk_h_top()
             double x_29 = nan_sign_formats::x;
             str snk_u_11 = py::format(py::fixed(x_29, 2));  SNK_KEEP(snk_u_11);
             double x_30 = nan_sign_formats::x;
-            str snk_u_12 = py::format(py::format_float(x_30, "f"));  SNK_KEEP(snk_u_12);
+            str snk_u_12 = py::format_float(x_30, "f");  SNK_KEEP(snk_u_12);
             double x_31 = nan_sign_formats::x;
             str snk_u_13 = py::format(py::fixed(x_31, 0));  SNK_KEEP(snk_u_13);
             double x_32 = nan_sign_formats::x;
-            str snk_u_14 = py::format(py::format_float(x_32, "e"));  SNK_KEEP(snk_u_14);
+            str snk_u_14 = py::format_float(x_32, "e");  SNK_KEEP(snk_u_14);
             double x_33 = nan_sign_formats::x;
-            str snk_u_15 = py::format(py::format_float(x_33, "g"));  SNK_KEEP(snk_u_15);
+            str snk_u_15 = py::format_float(x_33, "g");  SNK_KEEP(snk_u_15);
             double x_34 = nan_sign_formats::x;
-            str snk_u_16 = py::format(py::format_float(x_34, "10.2f"));  SNK_KEEP(snk_u_16);
+            str snk_u_16 = py::format_float(x_34, "10.2f");  SNK_KEEP(snk_u_16);
             double x_35 = nan_sign_formats::x;
-            str snk_u_17 = py::format(py::format_float(x_35, "+.2f"));  SNK_KEEP(snk_u_17);
+            str snk_u_17 = py::format_float(x_35, "+.2f");  SNK_KEEP(snk_u_17);
             double x_36 = nan_sign_formats::x;
             py::print(snk_u_11, snk_u_12, snk_u_13, snk_u_14, snk_u_15, snk_u_16, snk_u_17,
-                    py::format(py::format_float(x_36, " .2f")));
+                    py::format_float(x_36, " .2f"));
                     SNK_DROP(snk_u_11, snk_u_12, snk_u_13, snk_u_14, snk_u_15, snk_u_16, snk_u_17);
                     SNK_CHECK(16);
             // L17: print(format(x, ".3f"), format(x, ""), str(x), repr(x), round(x, 2), str(x) +

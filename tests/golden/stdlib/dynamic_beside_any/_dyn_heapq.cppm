@@ -14,7 +14,8 @@
 //         under the PSF License
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 // Changes: merge() keeps its iterators' values in the heap's entries and takes the next with a
-//         default.
+//         default; the
+// sifts are the runtime's where the heap is a list of dynamic code.
 module;
 
 #include <utility>
@@ -27,7 +28,7 @@ import snakehead;
 namespace snk::_dyn_heapq {
 
 namespace py = snakehead;
-using py::Any;
+using py::Any, py::Int;
 
 void _siftdown(Any heap, Any startpos, Any pos);
 void _siftup(Any heap, Any pos);
@@ -42,31 +43,37 @@ inline Any _done{};
 
 namespace snk::_dyn_heapq {
 
-// L12: def _no_list(what, x):
+// L18: def _heap_down(heap: Any, startpos: int, pos: int, most: bool, /) -> bool:
+SNK_SMALL bool _heap_down(Any heap, Int startpos, Int pos, bool most);
+
+// L22: def _heap_up(heap: Any, pos: int, most: bool, /) -> bool:
+SNK_SMALL bool _heap_up(Any heap, Int pos, bool most);
+
+// L25: def _no_list(what, x):
 SNK_SMALL Any _no_list(Any what, Any x);
 
 }  // namespace snk::_dyn_heapq
 
 export namespace snk::_dyn_heapq {
 
-// L16: def heappush(heap, item, /):
+// L29: def heappush(heap, item, /):
 // Push item onto heap, maintaining the heap invariant.
 void heappush(Any heap, Any item);
 
-// L24: def heappop(heap, /):
+// L37: def heappop(heap, /):
 Any heappop(Any heap);
 
-// L72: def heapify(x, /):
+// L85: def heapify(x, /):
 void heapify(Any x);
 
 }  // namespace snk::_dyn_heapq
 
 namespace snk::_dyn_heapq {
 
-// L90: def _siftdown(heap, startpos, pos):
+// L103: def _siftdown(heap, startpos, pos):
 void _siftdown(Any heap, Any startpos, Any pos);
 
-// L105: def _siftup(heap, pos):
+// L120: def _siftup(heap, pos):
 void _siftup(Any heap, Any pos);
 
 }  // namespace snk::_dyn_heapq

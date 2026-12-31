@@ -24,7 +24,7 @@ constexpr const char* snk_file_ = "dynamic_print_stderr.py";
 // L4: def f(*a, **k):
 SNK_SMALL void f(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
-    SNK_DEF("f", 4, void);  SNK_ROOTS(_dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("f", 4, void);  SNK_ROOTS(_dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
@@ -44,10 +44,9 @@ SNK_SMALL void f(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
             const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(py::box(str("\n"))) : a[2]);
             const auto a3_ = (py::dyn::missing(a[3]) ? static_cast<Any>(py::box(false)) : a[3]);
             if (py::raised()) return Any(); f(a0_, a1_, a2_, a3_); return Any(); });
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(4);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});  SNK_KEEP(tmp_2); SNK_CHECK_GC(4);
-    py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, a, tmp_2});
-            SNK_DROP(_dyn_a, _dyn_k, a, k, tmp_1, tmp_2); SNK_CHECK_GC(4);
+            SNK_KEEP(tmp_1); SNK_DROP(_dyn_a, _dyn_k); SNK_CHECK_GC(4);
+    Any tmp_2 = py::dyn::keywords_of(k);  SNK_DROP(k); SNK_CHECK(4);
+    py::dyn::call_spread(tmp_1, a, tmp_2);  SNK_CHECK(4);
 }
 
 }  // namespace snk::dynamic_print_stderr
@@ -57,8 +56,7 @@ namespace snk::dynamic_print_stderr {
 // L8: lambda *a:
 SNK_SMALL Any _snk_lambda_8_4(tuple_of<Any> _dyn_a)
 {
-    SNK_DEF("<lambda>", 8, Any);
-    SNK_ROOTS(_dyn_a, (Any) a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+    SNK_DEF("<lambda>", 8, Any);  SNK_ROOTS(_dyn_a, (Any) a, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     // L8: print("log", *a, file=sys.stderr)
@@ -80,9 +78,9 @@ SNK_SMALL Any _snk_lambda_8_4(tuple_of<Any> _dyn_a)
             SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {py::box(str("log")), a});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(8);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
-            SNK_KEEP(tmp_4); SNK_DROP(_dyn_a, a, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(8);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_a, a); SNK_CHECK_GC(8);
+    Any tmp_4 = py::dyn::call_spread(tmp_1, tmp_2, tmp_3);  SNK_CHECK(8);
     return tmp_4;
 }
 

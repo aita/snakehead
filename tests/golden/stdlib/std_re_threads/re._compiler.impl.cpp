@@ -427,8 +427,7 @@ void Dis_::dis(Int start, Int end)
                     const bool comp_own_1_2 = comp_2.unshared();
                     for (Int x_2 : prefix.each_asked(prefix_own_2)) {
                                 SNK_KEEP(x_2); SNK_GC_POLL(803);
-                        comp_2.append(py::format(py::format_int(x_2, "#02x")),
-                                py::Asked{comp_own_1_2});
+                        comp_2.append(py::format_int(x_2, "#02x"), py::Asked{comp_own_1_2});
                     }
                     str tmp_15 = str(", ").join(comp_2);  SNK_KEEP(tmp_15);
                     more(py::format("  prefix [", tmp_15, "] (", py::repr(text), ")"));
@@ -1688,7 +1687,7 @@ str _hex_code(list<Int> code)
     const bool code_own_1 = code.unshared();
     const bool comp_own_1 = comp.unshared();  SNK_ROOTS_IN(py::ctx(), code, comp, (Int) x);
     for (Int x : code.each_asked(code_own_1)) {  SNK_KEEP(x);
-        comp.append(py::format(py::format_int(x, "#010x")), py::Asked{comp_own_1});
+        comp.append(py::format_int(x, "#010x"), py::Asked{comp_own_1});
     }
             SNK_DROP(code);
     return py::format("[", str(", ").join(comp), "]");

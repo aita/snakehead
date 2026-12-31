@@ -82,7 +82,7 @@ SNK_SMALL str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> pa
 
 // L122: def abspath(path: StrPath) -> str:
 // Return an absolute path.
-str abspath(std::variant<::snk::snakehead_files::PathLike*, str> path);
+SNK_SMALL str abspath(std::variant<::snk::snakehead_files::PathLike*, str> path);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

@@ -354,7 +354,7 @@ void main()
     bool held80_4 = py::dyn::eq(tmp_20, d);  SNK_CHECK(80);
     Any held80_5 = py::dyn::run(py::dyn::Op(49), "dict/a,b", {py::box(Int(1)), py::box(Int(x))});
             SNK_KEEP(held80_5); SNK_CHECK_GC(80);
-    Any held80_6 = py::dyn::run(py::dyn::Op(49), "dict", {});  SNK_KEEP(held80_6); SNK_CHECK_GC(80);
+    Any held80_6 = py::dyn::empty_dict();  SNK_KEEP(held80_6); SNK_CHECK(80);
     py::print_in_turn(held80, held80_2, held80_3, held80_4, held80_5, held80_6);  SNK_CHECK_GC(80);
     list<Int> vals = [] {
         static constexpr std::int32_t snk_rows_[] = {
@@ -427,9 +427,8 @@ void main()
     // L84: print(chr(65 + y), ord("a") + x, hex(x * 40), oct(x), bin(-x))
     str tmp_24 = py::chr(65 + y);  SNK_KEEP(tmp_24); SNK_CHECK_GC(84);
     Int tmp_25 = py::ord("a");  SNK_KEEP(tmp_25); SNK_CHECK(84);
-    py::print(tmp_24, tmp_25.value() + x, py::format(py::format_int(x * 40, "#x")),
-            py::format(py::format_int(x, "#o")), py::format(py::format_int(-x, "#b")));
-            SNK_CHECK_GC(84);
+    py::print(tmp_24, tmp_25.value() + x, py::format_int(x * 40, "#x"), py::format_int(x, "#o"),
+            py::format_int(-x, "#b"));  SNK_CHECK_GC(84);
 
     SNK_TRY {
         // L87: print(x + s)

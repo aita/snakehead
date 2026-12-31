@@ -304,7 +304,7 @@ l 1256 1260
 2070 114 d.update(other._snk_held())
 2075 116 d.update(other)
 2080 119 def _new(cls, *args):
-2087 121 return cls(*args)
+2086 121 return cls(*args)
 2094 413 def _count_of(item):
 2109 414 return item[1]
 2118 0 
@@ -552,70 +552,70 @@ f 525 560 112 nested
 563 121 def attempt(f, *args):
 569 122 try:
 571 123 print(f(*args))
-l 570 578
-580 125 print(type(e).__name__, e)
-l 579 583
-f 564 584 121 attempt
-587 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
-599 6 import collections
-602 128 attempt(count, [b"hello", "abcab", [1, 2, 1, 2], (1, 2), [], [5]])
-g 610
-611 128 attempt(count, [b"hello", "abcab", [1, 2, 1, 2], (1, 2), [], [5]])
-620 129 attempt(count, [[[], []]])
-g 628
-629 129 attempt(count, [[[], []]])
-637 130 attempt(count, [3])
-g 645
-646 130 attempt(count, [3])
-651 131 attempt(twice, [[1, 2, 1, 2], ["a", "b", "a", "b"], [3], [None, True, 1, 1.0, float("inf"), (1, (2, None))]])
-g 657
-658 131 attempt(twice, [[1, 2, 1, 2], ["a", "b", "a", "b"], [3], [None, True, 1, 1.0, float("inf"), (1, (2, None))]])
-678 132 attempt(odd, [1, 2, 3, 1, 2])
-g 684
-685 132 attempt(odd, [1, 2, 3, 1, 2])
-691 133 attempt(same, [])
-g 697
-698 133 attempt(same, [])
-702 134 attempt(live, [1, 2, 3], collections.defaultdict(int))
-g 708
-709 134 attempt(live, [1, 2, 3], collections.defaultdict(int))
-720 135 attempt(growing, [0])
-g 726
-727 135 attempt(growing, [0])
-731 136 attempt(known, [1, 1, 1], [1, 1, 1], 0)
-g 738
-739 136 attempt(known, [1, 1, 1], [1, 1, 1], 0)
-745 137 attempt(known, [1, 1, 1], [1, 1, 2], -5)
-g 752
-753 137 attempt(known, [1, 1, 1], [1, 1, 2], -5)
-759 138 attempt(known, "aaa", "aaa", 1)
-g 766
-767 138 attempt(known, "aaa", "aaa", 1)
-772 139 attempt(known, [1, 2.0, 2], (1, 2, 2, 2), 1)
-g 779
-780 139 attempt(known, [1, 2.0, 2], (1, 2, 2, 2), 1)
-786 140 attempt(known, [1], [2], None)
-g 793
-794 140 attempt(known, [1], [2], None)
-799 141 attempt(known, [1, 2], [3, 4], "x")
-g 806
-807 141 attempt(known, [1, 2], [3, 4], "x")
-813 142 attempt(nested, ["x", b"y", "x", b"y", b"y"])
-g 819
-820 142 attempt(nested, ["x", b"y", "x", b"y", b"y"])
-f 588 830 1 <module>
-834 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
-g 918
-919 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
-g 921
-922 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
-g 941
-942 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
-g 944
-945 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
-g 947
-948 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
-g 950
-951 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
-g 965
-966 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
+l 570 576
+578 125 print(type(e).__name__, e)
+l 577 581
+f 564 582 121 attempt
+585 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
+597 6 import collections
+600 128 attempt(count, [b"hello", "abcab", [1, 2, 1, 2], (1, 2), [], [5]])
+g 608
+609 128 attempt(count, [b"hello", "abcab", [1, 2, 1, 2], (1, 2), [], [5]])
+618 129 attempt(count, [[[], []]])
+g 626
+627 129 attempt(count, [[[], []]])
+635 130 attempt(count, [3])
+g 643
+644 130 attempt(count, [3])
+649 131 attempt(twice, [[1, 2, 1, 2], ["a", "b", "a", "b"], [3], [None, True, 1, 1.0, float("inf"), (1, (2, None))]])
+g 655
+656 131 attempt(twice, [[1, 2, 1, 2], ["a", "b", "a", "b"], [3], [None, True, 1, 1.0, float("inf"), (1, (2, None))]])
+676 132 attempt(odd, [1, 2, 3, 1, 2])
+g 682
+683 132 attempt(odd, [1, 2, 3, 1, 2])
+689 133 attempt(same, [])
+g 695
+696 133 attempt(same, [])
+700 134 attempt(live, [1, 2, 3], collections.defaultdict(int))
+g 706
+707 134 attempt(live, [1, 2, 3], collections.defaultdict(int))
+718 135 attempt(growing, [0])
+g 724
+725 135 attempt(growing, [0])
+729 136 attempt(known, [1, 1, 1], [1, 1, 1], 0)
+g 736
+737 136 attempt(known, [1, 1, 1], [1, 1, 1], 0)
+743 137 attempt(known, [1, 1, 1], [1, 1, 2], -5)
+g 750
+751 137 attempt(known, [1, 1, 1], [1, 1, 2], -5)
+757 138 attempt(known, "aaa", "aaa", 1)
+g 764
+765 138 attempt(known, "aaa", "aaa", 1)
+770 139 attempt(known, [1, 2.0, 2], (1, 2, 2, 2), 1)
+g 777
+778 139 attempt(known, [1, 2.0, 2], (1, 2, 2, 2), 1)
+784 140 attempt(known, [1], [2], None)
+g 791
+792 140 attempt(known, [1], [2], None)
+797 141 attempt(known, [1, 2], [3, 4], "x")
+g 804
+805 141 attempt(known, [1, 2], [3, 4], "x")
+811 142 attempt(nested, ["x", b"y", "x", b"y", b"y"])
+g 817
+818 142 attempt(nested, ["x", b"y", "x", b"y", b"y"])
+f 586 828 1 <module>
+832 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
+g 916
+917 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
+g 919
+920 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
+g 939
+940 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
+g 942
+943 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
+g 945
+946 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
+g 948
+949 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a
+g 963
+964 3 """for pair in zip(a[:-1], a[1:]): d[pair] += 1, a loop that is lent one pair and reads the lists where they are: keys that are kept, a

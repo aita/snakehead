@@ -14,7 +14,8 @@
 //         under the PSF License
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 // Changes: merge() keeps its iterators' values in the heap's entries and takes the next with a
-//         default.
+//         default; the
+// sifts are the runtime's where the heap is a list of dynamic code.
 module;
 
 #include <cstdint>
@@ -30,19 +31,39 @@ namespace snk::_dyn_heapq {
 namespace py = snakehead;
 using py::Any, py::BaseException, py::IndexError, py::Int, py::RuntimeError, py::TypeError, py::str;
 
-// L12: def _no_list(what, x):
+// L18: def _heap_down(heap: Any, startpos: int, pos: int, most: bool, /) -> bool:
+SNK_SMALL bool _heap_down(Any heap, Int startpos, Int pos, bool most)
+{
+    SNK_LIB_FRAME(bool);
+
+    // L18: def _heap_down(heap: Any, startpos: int, pos: int, most: bool, /) -> bool: ...
+    bool tmp_1 = py::dyn::heap_down(heap, startpos, pos, most);  SNK_CHECK(18);
+    return tmp_1;
+}
+
+// L22: def _heap_up(heap: Any, pos: int, most: bool, /) -> bool:
+SNK_SMALL bool _heap_up(Any heap, Int pos, bool most)
+{
+    SNK_LIB_FRAME(bool);
+
+    // L22: def _heap_up(heap: Any, pos: int, most: bool, /) -> bool: ...
+    bool tmp_1 = py::dyn::heap_up(heap, pos, most);  SNK_CHECK(22);
+    return tmp_1;
+}
+
+// L25: def _no_list(what, x):
 SNK_SMALL Any _no_list(Any what, Any x)
 {
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), what, x, (str) tmp_1, (str) value_1);
 
-    // L13: return TypeError(f"{what} must be list, not {'None' if x is None else
+    // L26: return TypeError(f"{what} must be list, not {'None' if x is None else
     //         type(x).__name__}")
-    str tmp_1 = py::dyn::as_str(py::dyn::plain_text(what));  SNK_KEEP(tmp_1); SNK_CHECK(13);
+    str tmp_1 = py::dyn::as_str(py::dyn::plain_text(what));  SNK_KEEP(tmp_1); SNK_CHECK(26);
     str value_1;  SNK_KEEP(value_1);
     if (x.is_none()) {
         value_1 = "None";  SNK_KEEP(value_1);
     } else {
-        str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {x}));  SNK_CHECK(13);
+        str tmp_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {x}));  SNK_CHECK(26);
         value_1 = tmp_2;  SNK_KEEP(value_1);
     }
             SNK_DROP(what, x);
@@ -54,7 +75,7 @@ SNK_SMALL Any _no_list(Any what, Any x)
 
 namespace snk::_dyn_heapq {
 
-// L16: def heappush(heap, item, /):
+// L29: def heappush(heap, item, /):
 // Push item onto heap, maintaining the heap invariant.
 void heappush(Any heap, Any item)
 {
@@ -63,23 +84,23 @@ void heappush(Any heap, Any item)
     static constinit const py::dyn::Site site_append_1{"append"};
             SNK_ROOTS_IN(py::ctx(), heap, item, (Any) _no_list_1, (Any) startpos, (Int) tmp_3);
     if (!py::any_is_list(heap)) {
-        // L19: raise _no_list("heappush() argument 1", heap)
+        // L32: raise _no_list("heappush() argument 1", heap)
         Any _no_list_1 = _dyn_heapq::_no_list(py::box(str("heappush() argument 1")), heap);
-                SNK_KEEP(_no_list_1); SNK_CHECK(19);
+                SNK_KEEP(_no_list_1); SNK_CHECK(32);
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "to_raise", {_no_list_1});
-                SNK_DROP(_no_list_1); SNK_CHECK(19);
-        BaseException* tmp_2 = py::dyn::to_object<BaseException>(tmp_1, false);  SNK_CHECK(19);
-        SNK_RAISE(tmp_2, 19);
+                SNK_DROP(_no_list_1); SNK_CHECK(32);
+        BaseException* tmp_2 = py::dyn::to_object<BaseException>(tmp_1, false);  SNK_CHECK(32);
+        SNK_RAISE(tmp_2, 32);
     }
-    py::dyn::callmethod(site_append_1, heap, {item});  SNK_DROP(item); SNK_CHECK(20);
-    // L21: _siftdown(heap, 0, len(heap)-1)
+    py::dyn::callmethod(site_append_1, heap, {item});  SNK_DROP(item); SNK_CHECK(33);
+    // L34: _siftdown(heap, 0, len(heap)-1)
     Any startpos = py::box(Int(0));  SNK_KEEP(startpos);
-    Int tmp_3 = py::dyn::len(heap);  SNK_KEEP(tmp_3); SNK_CHECK(21);
+    Int tmp_3 = py::dyn::len(heap);  SNK_KEEP(tmp_3); SNK_CHECK(34);
     Any pos = py::box(tmp_3 - 1);
-    _dyn_heapq::_siftdown(heap, startpos, pos);  SNK_CHECK(21);
+    _dyn_heapq::_siftdown(heap, startpos, pos);  SNK_CHECK(34);
 }
 
-// L24: def heappop(heap, /):
+// L37: def heappop(heap, /):
 Any heappop(Any heap)
 {
     SNK_LIB_FRAME(Any);
@@ -89,38 +110,38 @@ Any heappop(Any heap)
     Any returnitem = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), heap, lastelt, returnitem, (Any) _no_list_1);
     if (!py::any_is_list(heap)) {
-        // L27: raise _no_list("heappop() argument", heap)
+        // L40: raise _no_list("heappop() argument", heap)
         Any _no_list_1 = _dyn_heapq::_no_list(py::box(str("heappop() argument")), heap);
-                SNK_KEEP(_no_list_1); SNK_CHECK(27);
+                SNK_KEEP(_no_list_1); SNK_CHECK(40);
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "to_raise", {_no_list_1});
-                SNK_DROP(_no_list_1); SNK_CHECK(27);
-        BaseException* tmp_2 = py::dyn::to_object<BaseException>(tmp_1, false);  SNK_CHECK(27);
-        SNK_RAISE(tmp_2, 27);
+                SNK_DROP(_no_list_1); SNK_CHECK(40);
+        BaseException* tmp_2 = py::dyn::to_object<BaseException>(tmp_1, false);  SNK_CHECK(40);
+        SNK_RAISE(tmp_2, 40);
     }
-    // L28: if not heap:
+    // L41: if not heap:
     //          raise IndexError("index out of range")
-    bool tmp_3 = py::dyn::truth(heap);  SNK_CHECK(28);
+    bool tmp_3 = py::dyn::truth(heap);  SNK_CHECK(41);
     if (!tmp_3) {
-        // L29: raise IndexError("index out of range")
-        SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 29);
+        // L42: raise IndexError("index out of range")
+        SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 42);
     }
-    lastelt = py::dyn::callmethod(site_pop_1, heap, {});  SNK_KEEP(lastelt); SNK_CHECK(30);
-    // L31: if heap:
+    lastelt = py::dyn::callmethod(site_pop_1, heap, {});  SNK_KEEP(lastelt); SNK_CHECK(43);
+    // L44: if heap:
     //          returnitem = heap[0]
     //          heap[0] = lastelt
     //          _siftup(heap, 0)
     //          return returnitem
-    bool tmp_4 = py::dyn::truth(heap);  SNK_CHECK(31);
+    bool tmp_4 = py::dyn::truth(heap);  SNK_CHECK(44);
     if (tmp_4) {
-        returnitem = py::dyn::getitem(heap, py::box(Int(0)));  SNK_KEEP(returnitem); SNK_CHECK(32);
-        py::dyn::setitem(heap, py::box(Int(0)), lastelt);  SNK_CHECK(33);
-        _dyn_heapq::_siftup(heap, py::box(Int(0)));  SNK_CHECK(34);
+        returnitem = py::dyn::getitem(heap, py::box(Int(0)));  SNK_KEEP(returnitem); SNK_CHECK(45);
+        py::dyn::setitem(heap, py::box(Int(0)), lastelt);  SNK_CHECK(46);
+        _dyn_heapq::_siftup(heap, py::box(Int(0)));  SNK_CHECK(47);
         return returnitem;
     }
     return lastelt;
 }
 
-// L39: def heapreplace(heap, item, /):
+// L52: def heapreplace(heap, item, /):
 Any heapreplace(Any heap, Any item)
 {
     SNK_LIB_FRAME(Any);
@@ -128,28 +149,28 @@ Any heapreplace(Any heap, Any item)
     Any returnitem = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), heap, item, returnitem, (Any) _no_list_1);
     if (!py::any_is_list(heap)) {
-        // L51: raise _no_list("heapreplace() argument 1", heap)
+        // L64: raise _no_list("heapreplace() argument 1", heap)
         Any _no_list_1 = _dyn_heapq::_no_list(py::box(str("heapreplace() argument 1")), heap);
-                SNK_KEEP(_no_list_1); SNK_CHECK(51);
+                SNK_KEEP(_no_list_1); SNK_CHECK(64);
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "to_raise", {_no_list_1});
-                SNK_DROP(_no_list_1); SNK_CHECK(51);
-        BaseException* tmp_2 = py::dyn::to_object<BaseException>(tmp_1, false);  SNK_CHECK(51);
-        SNK_RAISE(tmp_2, 51);
+                SNK_DROP(_no_list_1); SNK_CHECK(64);
+        BaseException* tmp_2 = py::dyn::to_object<BaseException>(tmp_1, false);  SNK_CHECK(64);
+        SNK_RAISE(tmp_2, 64);
     }
-    // L52: if not heap:
+    // L65: if not heap:
     //          raise IndexError("index out of range")
-    bool tmp_3 = py::dyn::truth(heap);  SNK_CHECK(52);
+    bool tmp_3 = py::dyn::truth(heap);  SNK_CHECK(65);
     if (!tmp_3) {
-        // L53: raise IndexError("index out of range")
-        SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 53);
+        // L66: raise IndexError("index out of range")
+        SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 66);
     }
-    returnitem = py::dyn::getitem(heap, py::box(Int(0)));  SNK_KEEP(returnitem); SNK_CHECK(54);
-    py::dyn::setitem(heap, py::box(Int(0)), item);  SNK_DROP(item); SNK_CHECK(55);
-    _dyn_heapq::_siftup(heap, py::box(Int(0)));  SNK_CHECK(56);
+    returnitem = py::dyn::getitem(heap, py::box(Int(0)));  SNK_KEEP(returnitem); SNK_CHECK(67);
+    py::dyn::setitem(heap, py::box(Int(0)), item);  SNK_DROP(item); SNK_CHECK(68);
+    _dyn_heapq::_siftup(heap, py::box(Int(0)));  SNK_CHECK(69);
     return returnitem;
 }
 
-// L60: def heappushpop(heap, item, /):
+// L73: def heappushpop(heap, item, /):
 // Fast version of a heappush followed by a heappop.
 Any heappushpop(Any heap, Any item)
 {
@@ -157,13 +178,13 @@ Any heappushpop(Any heap, Any item)
     SNK_ROOTS_IN(py::ctx(), heap, item, (Any) _no_list_1, (py::shadow::ErasedWide) held);
 
     if (!py::any_is_list(heap)) {
-        // L63: raise _no_list("heappushpop() argument 1", heap)
+        // L76: raise _no_list("heappushpop() argument 1", heap)
         Any _no_list_1 = _dyn_heapq::_no_list(py::box(str("heappushpop() argument 1")), heap);
-                SNK_KEEP(_no_list_1); SNK_CHECK(63);
+                SNK_KEEP(_no_list_1); SNK_CHECK(76);
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "to_raise", {_no_list_1});
-                SNK_DROP(_no_list_1); SNK_CHECK(63);
-        BaseException* tmp_2 = py::dyn::to_object<BaseException>(tmp_1, false);  SNK_CHECK(63);
-        SNK_RAISE(tmp_2, 63);
+                SNK_DROP(_no_list_1); SNK_CHECK(76);
+        BaseException* tmp_2 = py::dyn::to_object<BaseException>(tmp_1, false);  SNK_CHECK(76);
+        SNK_RAISE(tmp_2, 76);
     }
     bool value_1;
     bool quick_1 = false;
@@ -196,35 +217,35 @@ Any heappushpop(Any heap, Any item)
         break;
     }
     if (!quick_1) {
-        bool tmp_3 = py::dyn::truth(heap);  SNK_CHECK(64);
+        bool tmp_3 = py::dyn::truth(heap);  SNK_CHECK(77);
         bool and_1 = tmp_3;
         if (and_1) {
-            Any tmp_4 = py::dyn::getitem(heap, py::box(Int(0)));  SNK_CHECK(64);
-            bool tmp_5 = py::dyn::lt(tmp_4, item);  SNK_CHECK(64);
+            Any tmp_4 = py::dyn::getitem(heap, py::box(Int(0)));  SNK_CHECK(77);
+            bool tmp_5 = py::dyn::lt(tmp_4, item);  SNK_CHECK(77);
             and_1 = tmp_5;
         }
         value_1 = and_1;
     }
     if (value_1) {
-        // L65: if not heap:
+        // L78: if not heap:
         //          raise IndexError("index out of range")  # (emptied by the comparison)
-        bool tmp_6 = py::dyn::truth(heap);  SNK_CHECK(65);
+        bool tmp_6 = py::dyn::truth(heap);  SNK_CHECK(78);
         if (!tmp_6) {
-            // L66: raise IndexError("index out of range")  # (emptied by the comparison)
-            SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 66);
+            // L79: raise IndexError("index out of range")  # (emptied by the comparison)
+            SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 79);
         }
-        // L67: item, heap[0] = heap[0], item
-        Any tmp_7 = py::dyn::getitem(heap, py::box(Int(0)));  SNK_CHECK(67);
+        // L80: item, heap[0] = heap[0], item
+        Any tmp_7 = py::dyn::getitem(heap, py::box(Int(0)));  SNK_CHECK(80);
         auto held = std::pair<Any, Any>{tmp_7, item};  SNK_KEEP(held);
-        auto& [unpacked67, unpacked67_2] = held;
-        item = unpacked67;  SNK_KEEP(item);
-        py::dyn::setitem(heap, py::box(Int(0)), unpacked67_2);  SNK_CHECK(67);
-        _dyn_heapq::_siftup(heap, py::box(Int(0)));  SNK_CHECK(68);
+        auto& [unpacked80, unpacked80_2] = held;
+        item = unpacked80;  SNK_KEEP(item);
+        py::dyn::setitem(heap, py::box(Int(0)), unpacked80_2);  SNK_CHECK(80);
+        _dyn_heapq::_siftup(heap, py::box(Int(0)));  SNK_CHECK(81);
     }
     return item;
 }
 
-// L72: def heapify(x, /):
+// L85: def heapify(x, /):
 void heapify(Any x)
 {
     SNK_LIB_FRAME(void);
@@ -232,35 +253,35 @@ void heapify(Any x)
     Any n = py::dyn::unbound();
     Any i = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), x, n, i, (Any) _no_list_1, (Any) tmp_4, (Any) tmp_5,
-                    (py::RangeLoop<false>) _dyn_i_82_4_range_1, (Int) _dyn_i_82_4);
+                    (py::RangeLoop<false>) _dyn_i_95_4_range_1, (Int) _dyn_i_95_4);
     if (!py::any_is_list(x)) {
-        // L75: raise _no_list("heapify() argument", x)
+        // L88: raise _no_list("heapify() argument", x)
         Any _no_list_1 = _dyn_heapq::_no_list(py::box(str("heapify() argument")), x);
-                SNK_KEEP(_no_list_1); SNK_CHECK(75);
+                SNK_KEEP(_no_list_1); SNK_CHECK(88);
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "to_raise", {_no_list_1});
-                SNK_DROP(_no_list_1); SNK_CHECK(75);
-        BaseException* tmp_2 = py::dyn::to_object<BaseException>(tmp_1, false);  SNK_CHECK(75);
-        SNK_RAISE(tmp_2, 75);
+                SNK_DROP(_no_list_1); SNK_CHECK(88);
+        BaseException* tmp_2 = py::dyn::to_object<BaseException>(tmp_1, false);  SNK_CHECK(88);
+        SNK_RAISE(tmp_2, 88);
     }
-    // L76: n = len(x)
-    Int tmp_3 = py::dyn::len(x);  SNK_CHECK(76);
+    // L89: n = len(x)
+    Int tmp_3 = py::dyn::len(x);  SNK_CHECK(89);
     n = py::box(tmp_3);  SNK_KEEP(n);
-    Any tmp_4 = py::dyn::floordiv(n, py::box(Int(2)));  SNK_KEEP(tmp_4); SNK_DROP(n); SNK_CHECK(82);
+    Any tmp_4 = py::dyn::floordiv(n, py::box(Int(2)));  SNK_KEEP(tmp_4); SNK_DROP(n); SNK_CHECK(95);
     Any tmp_5 = py::dyn::sub(tmp_4, py::box(Int(1)));
-            SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK(82);
-    Any tmp_6 = py::box(py::dyn::index_value(tmp_5));  SNK_DROP(tmp_5); SNK_CHECK(82);
-    Int tmp_7 = py::dyn::to_int(tmp_6);  SNK_CHECK(82);
-    Int _dyn_i_82_4_from_1 = tmp_7;
-    Int _dyn_i_82_4_to_1 = Int(-1);
-    py::RangeLoop<false> _dyn_i_82_4_range_1 =
-            py::RangeLoop<false>(_dyn_i_82_4_from_1, _dyn_i_82_4_to_1, -1);
-            SNK_KEEP(_dyn_i_82_4_range_1);
+            SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK(95);
+    Any tmp_6 = py::box(py::dyn::index_value(tmp_5));  SNK_DROP(tmp_5); SNK_CHECK(95);
+    Int tmp_7 = py::dyn::to_int(tmp_6);  SNK_CHECK(95);
+    Int _dyn_i_95_4_from_1 = tmp_7;
+    Int _dyn_i_95_4_to_1 = Int(-1);
+    py::RangeLoop<false> _dyn_i_95_4_range_1 =
+            py::RangeLoop<false>(_dyn_i_95_4_from_1, _dyn_i_95_4_to_1, -1);
+            SNK_KEEP(_dyn_i_95_4_range_1);
     {
-        Int _dyn_i_82_4;  SNK_KEEP(_dyn_i_82_4);
-        for (; _dyn_i_82_4_range_1.next(_dyn_i_82_4); ) {
-                    SNK_KEEP(_dyn_i_82_4); SNK_KEEP_MOVED(_dyn_i_82_4_range_1);
-            i = py::box(_dyn_i_82_4);  SNK_KEEP(i);
-            _dyn_heapq::_siftup(x, i);  SNK_CHECK(83);
+        Int _dyn_i_95_4;  SNK_KEEP(_dyn_i_95_4);
+        for (; _dyn_i_95_4_range_1.next(_dyn_i_95_4); ) {
+                    SNK_KEEP(_dyn_i_95_4); SNK_KEEP_MOVED(_dyn_i_95_4_range_1);
+            i = py::box(_dyn_i_95_4);  SNK_KEEP(i);
+            _dyn_heapq::_siftup(x, i);  SNK_CHECK(96);
         }
     }
 }
@@ -269,7 +290,7 @@ void heapify(Any x)
 
 namespace snk::_dyn_heapq {
 
-// L90: def _siftdown(heap, startpos, pos):
+// L103: def _siftdown(heap, startpos, pos):
 void _siftdown(Any heap, Any startpos, Any pos)
 {
     SNK_LIB_FRAME(void);
@@ -277,31 +298,39 @@ void _siftdown(Any heap, Any startpos, Any pos)
     Any size = py::dyn::unbound();
     Any parentpos = py::dyn::unbound();
     Any before = py::dyn::unbound();
+    // L104: if _heap_down(heap, startpos, pos, False):
+    //           return
+    Int tmp_1 = py::dyn::to_int(startpos);  SNK_CHECK(104);
+    Int tmp_2 = py::dyn::to_int(pos);  SNK_CHECK(104);
             SNK_ROOTS_IN(py::ctx(), heap, startpos, pos, size, parentpos, before, (Any) value_1,
-                    (Any) tmp_4, (Any) value_2, (Any) tmp_6, (Int) tmp_9, (Any) tmp_12,
+                    (Any) tmp_7, (Any) value_2, (Any) tmp_9, (Int) tmp_12, (Any) tmp_15,
                     (py::shadow::ErasedWide) held);
-    // L91: size = len(heap)
-    Int tmp_1 = py::dyn::len(heap);  SNK_CHECK(91);
-    size = py::box(tmp_1);  SNK_KEEP(size);
-    // L92: if pos >= size:
-    //          raise IndexError("index out of range")
-    bool tmp_2 = py::dyn::ge(pos, size);  SNK_CHECK(92);
-    if (tmp_2) {
-        // L93: raise IndexError("index out of range")
-        SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 93);
+    bool tmp_3 = py::dyn::heap_down(heap, tmp_1, tmp_2, false);  SNK_CHECK(104);
+    if (tmp_3) {
+        return;
     }
-    // L94: while pos > startpos:
-    //          parentpos = (pos - 1) >> 1
-    //          before = heap[pos] < heap[parentpos]
-    //          if len(heap) != size:
-    //              raise RuntimeError("list changed size during iteration")
-    //          if not before:
-    //              break
-    //          heap[parentpos], heap[pos] = heap[pos], heap[parentpos]
-    //          pos = parentpos
+    // L106: size = len(heap)
+    Int tmp_4 = py::dyn::len(heap);  SNK_CHECK(106);
+    size = py::box(tmp_4);  SNK_KEEP(size);
+    // L107: if pos >= size:
+    //           raise IndexError("index out of range")
+    bool tmp_5 = py::dyn::ge(pos, size);  SNK_CHECK(107);
+    if (tmp_5) {
+        // L108: raise IndexError("index out of range")
+        SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 108);
+    }
+    // L109: while pos > startpos:
+    //           parentpos = (pos - 1) >> 1
+    //           before = heap[pos] < heap[parentpos]
+    //           if len(heap) != size:
+    //               raise RuntimeError("list changed size during iteration")
+    //           if not before:
+    //               break
+    //           heap[parentpos], heap[pos] = heap[pos], heap[parentpos]
+    //           pos = parentpos
     while (true) {
-        bool tmp_3 = py::dyn::gt(pos, startpos);  SNK_CHECK(94);
-        if (!tmp_3)
+        bool tmp_6 = py::dyn::gt(pos, startpos);  SNK_CHECK(109);
+        if (!tmp_6)
             break;
         Any value_1;  SNK_KEEP(value_1);
         bool quick_1 = false;
@@ -321,9 +350,9 @@ void _siftdown(Any heap, Any startpos, Any pos)
         }
                 SNK_KEEP(value_1);
         if (!quick_1) {
-            Any tmp_4 = py::dyn::sub(pos, py::box(Int(1)));  SNK_KEEP(tmp_4); SNK_CHECK(95);
-            Any tmp_5 = py::dyn::rshift(tmp_4, py::box(Int(1)));  SNK_DROP(tmp_4); SNK_CHECK(95);
-            value_1 = tmp_5;  SNK_KEEP(value_1); SNK_CHECK(95);
+            Any tmp_7 = py::dyn::sub(pos, py::box(Int(1)));  SNK_KEEP(tmp_7); SNK_CHECK(110);
+            Any tmp_8 = py::dyn::rshift(tmp_7, py::box(Int(1)));  SNK_DROP(tmp_7); SNK_CHECK(110);
+            value_1 = tmp_8;  SNK_KEEP(value_1); SNK_CHECK(110);
         }
         parentpos = value_1;  SNK_KEEP(parentpos); SNK_DROP(value_1);
         Any value_2;  SNK_KEEP(value_2);
@@ -358,39 +387,39 @@ void _siftdown(Any heap, Any startpos, Any pos)
         }
                 SNK_KEEP(value_2);
         if (!quick_2) {
-            Any tmp_6 = py::dyn::getitem(heap, pos);  SNK_KEEP(tmp_6); SNK_CHECK(96);
-            Any tmp_7 = py::dyn::getitem(heap, parentpos);  SNK_CHECK(96);
-            bool tmp_8 = py::dyn::lt(tmp_6, tmp_7);  SNK_DROP(tmp_6); SNK_CHECK(96);
-            value_2 = py::box(tmp_8);  SNK_KEEP(value_2);
+            Any tmp_9 = py::dyn::getitem(heap, pos);  SNK_KEEP(tmp_9); SNK_CHECK(111);
+            Any tmp_10 = py::dyn::getitem(heap, parentpos);  SNK_CHECK(111);
+            bool tmp_11 = py::dyn::lt(tmp_9, tmp_10);  SNK_DROP(tmp_9); SNK_CHECK(111);
+            value_2 = py::box(tmp_11);  SNK_KEEP(value_2);
         }
         before = value_2;  SNK_KEEP(before); SNK_DROP(value_2);
-        // L97: if len(heap) != size:
-        //          raise RuntimeError("list changed size during iteration")
-        Int tmp_9 = py::dyn::len(heap);  SNK_KEEP(tmp_9); SNK_CHECK(97);
-        bool tmp_10 = py::dyn::ne(py::box(tmp_9), size);  SNK_CHECK(97);
-        if (tmp_10) {
-            // L98: raise RuntimeError("list changed size during iteration")
+        // L112: if len(heap) != size:
+        //           raise RuntimeError("list changed size during iteration")
+        Int tmp_12 = py::dyn::len(heap);  SNK_KEEP(tmp_12); SNK_CHECK(112);
+        bool tmp_13 = py::dyn::ne(py::box(tmp_12), size);  SNK_CHECK(112);
+        if (tmp_13) {
+            // L113: raise RuntimeError("list changed size during iteration")
             SNK_RAISE(py::exception_with<RuntimeError>(
-                    py::box(str("list changed size during iteration"))), 98);
+                    py::box(str("list changed size during iteration"))), 113);
         }
-        // L99: if not before:
-        //          break
-        bool tmp_11 = py::dyn::truth(before);  SNK_CHECK(99);
-        if (!tmp_11) {
+        // L114: if not before:
+        //           break
+        bool tmp_14 = py::dyn::truth(before);  SNK_CHECK(114);
+        if (!tmp_14) {
             break;
         }
-        // L101: heap[parentpos], heap[pos] = heap[pos], heap[parentpos]
-        Any tmp_12 = py::dyn::getitem(heap, pos);  SNK_KEEP(tmp_12); SNK_CHECK(101);
-        Any tmp_13 = py::dyn::getitem(heap, parentpos);  SNK_CHECK(101);
-        auto held = std::pair<Any, Any>{tmp_12, tmp_13};  SNK_KEEP(held); SNK_DROP(tmp_12);
-        auto& [unpacked101, unpacked101_2] = held;
-        py::dyn::setitem(heap, parentpos, unpacked101);  SNK_CHECK(101);
-        py::dyn::setitem(heap, pos, unpacked101_2);  SNK_CHECK(101);
+        // L116: heap[parentpos], heap[pos] = heap[pos], heap[parentpos]
+        Any tmp_15 = py::dyn::getitem(heap, pos);  SNK_KEEP(tmp_15); SNK_CHECK(116);
+        Any tmp_16 = py::dyn::getitem(heap, parentpos);  SNK_CHECK(116);
+        auto held = std::pair<Any, Any>{tmp_15, tmp_16};  SNK_KEEP(held); SNK_DROP(tmp_15);
+        auto& [unpacked116, unpacked116_2] = held;
+        py::dyn::setitem(heap, parentpos, unpacked116);  SNK_CHECK(116);
+        py::dyn::setitem(heap, pos, unpacked116_2);  SNK_CHECK(116);
         pos = parentpos;  SNK_KEEP(pos);
     }
 }
 
-// L105: def _siftup(heap, pos):
+// L120: def _siftup(heap, pos):
 void _siftup(Any heap, Any pos)
 {
     SNK_LIB_FRAME(void);
@@ -398,26 +427,33 @@ void _siftup(Any heap, Any pos)
     Any endpos = py::dyn::unbound();
     Any startpos = py::dyn::unbound();
     Any childpos = py::dyn::unbound();
+    // L121: if _heap_up(heap, pos, False):
+    //           return
+    Int tmp_1 = py::dyn::to_int(pos);  SNK_CHECK(121);
             SNK_ROOTS_IN(py::ctx(), heap, pos, endpos, startpos, childpos, (Int) endpos_2,
-                    (Int) pos_2, (Any) tmp_3, (Int) tmp_6, (Any) tmp_7,
-                    (py::shadow::ErasedWide) held, (Any) value_2, (Any) tmp_11, (Any) tmp_15,
-                    (Int) tmp_19, (Any) tmp_21, (py::shadow::ErasedWide) held_2);
-    // L106: endpos = len(heap)
-    Int tmp_1 = py::dyn::len(heap);  SNK_CHECK(106);
-    endpos = py::box(tmp_1);  SNK_KEEP(endpos);
-    startpos = pos;  SNK_KEEP(startpos);
-    // L108: if pos >= endpos:
-    //           raise IndexError("index out of range")
-    bool tmp_2 = py::dyn::ge(pos, endpos);  SNK_CHECK(108);
+                    (Int) pos_2, (Any) tmp_5, (Int) tmp_8, (Any) tmp_9,
+                    (py::shadow::ErasedWide) held, (Any) value_2, (Any) tmp_13, (Any) tmp_17,
+                    (Int) tmp_21, (Any) tmp_23, (py::shadow::ErasedWide) held_2);
+    bool tmp_2 = py::dyn::heap_up(heap, tmp_1, false);  SNK_CHECK(121);
     if (tmp_2) {
-        // L109: raise IndexError("index out of range")
-        SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 109);
+        return;
+    }
+    // L123: endpos = len(heap)
+    Int tmp_3 = py::dyn::len(heap);  SNK_CHECK(123);
+    endpos = py::box(tmp_3);  SNK_KEEP(endpos);
+    startpos = pos;  SNK_KEEP(startpos);
+    // L125: if pos >= endpos:
+    //           raise IndexError("index out of range")
+    bool tmp_4 = py::dyn::ge(pos, endpos);  SNK_CHECK(125);
+    if (tmp_4) {
+        // L126: raise IndexError("index out of range")
+        SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 126);
     }
     bool rest = true;
     if (py::dyn::is_just_int(endpos) && py::dyn::is_just_int(pos)) {
         std::int64_t childpos_2 = 0;
-        Int endpos_2 = py::unbox_int(endpos, nullptr);  SNK_KEEP(endpos_2); SNK_CHECK(110);
-        Int pos_2 = py::unbox_int(pos, nullptr);  SNK_KEEP(pos_2); SNK_CHECK(110);
+        Int endpos_2 = py::unbox_int(endpos, nullptr);  SNK_KEEP(endpos_2); SNK_CHECK(127);
+        Int pos_2 = py::unbox_int(pos, nullptr);  SNK_KEEP(pos_2); SNK_CHECK(127);
         // ints within these bounds: the loop in 64 bits; what it leaves, or all, is the loop below
         if (py::within<61>(endpos_2) && py::within<61>(pos_2)) {
             rest = false;
@@ -463,33 +499,33 @@ void _siftup(Any heap, Any pos)
                         break;
                     }
                     if (!quick_1) {
-                        Any tmp_3 = py::dyn::getitem(heap, py::box(Int(childpos_2)));
-                                SNK_KEEP(tmp_3); SNK_CHECK(114);
-                        Any tmp_4 = py::dyn::getitem(heap, py::box(Int(childpos_2 + 1)));
-                                SNK_CHECK(114);
-                        bool tmp_5 = py::dyn::lt(tmp_3, tmp_4);  SNK_DROP(tmp_3); SNK_CHECK(114);
-                        value_1 = !tmp_5;
+                        Any tmp_5 = py::dyn::getitem(heap, py::box(Int(childpos_2)));
+                                SNK_KEEP(tmp_5); SNK_CHECK(131);
+                        Any tmp_6 = py::dyn::getitem(heap, py::box(Int(childpos_2 + 1)));
+                                SNK_CHECK(131);
+                        bool tmp_7 = py::dyn::lt(tmp_5, tmp_6);  SNK_DROP(tmp_5); SNK_CHECK(131);
+                        value_1 = !tmp_7;
                     }
                     if (value_1) {
                         childpos_2 += 1;
                     }
-                    // L116: if len(heap) != endpos:
+                    // L133: if len(heap) != endpos:
                     //           raise RuntimeError("list changed size during iteration")
-                    Int tmp_6 = py::dyn::len(heap);  SNK_KEEP(tmp_6); SNK_CHECK(116);
-                    if (tmp_6 != py::small(endpos_3)) {
-                        // L117: raise RuntimeError("list changed size during iteration")
+                    Int tmp_8 = py::dyn::len(heap);  SNK_KEEP(tmp_8); SNK_CHECK(133);
+                    if (tmp_8 != py::small(endpos_3)) {
+                        // L134: raise RuntimeError("list changed size during iteration")
                         SNK_RAISE(py::exception_with<RuntimeError>(
-                                py::box(str("list changed size during iteration"))), 117);
+                                py::box(str("list changed size during iteration"))), 134);
                     }
                 }
-                // L118: heap[childpos], heap[pos] = heap[pos], heap[childpos]
-                Any tmp_7 = py::dyn::getitem(heap, py::box(Int(pos_3)));
-                        SNK_KEEP(tmp_7); SNK_CHECK(118);
-                Any tmp_8 = py::dyn::getitem(heap, py::box(Int(childpos_2)));  SNK_CHECK(118);
-                auto held = std::pair<Any, Any>{tmp_7, tmp_8};  SNK_KEEP(held); SNK_DROP(tmp_7);
-                auto& [unpacked118, unpacked118_2] = held;
-                py::dyn::setitem(heap, py::box(Int(childpos_2)), unpacked118);  SNK_CHECK(118);
-                py::dyn::setitem(heap, py::box(Int(pos_3)), unpacked118_2);  SNK_CHECK(118);
+                // L135: heap[childpos], heap[pos] = heap[pos], heap[childpos]
+                Any tmp_9 = py::dyn::getitem(heap, py::box(Int(pos_3)));
+                        SNK_KEEP(tmp_9); SNK_CHECK(135);
+                Any tmp_10 = py::dyn::getitem(heap, py::box(Int(childpos_2)));  SNK_CHECK(135);
+                auto held = std::pair<Any, Any>{tmp_9, tmp_10};  SNK_KEEP(held); SNK_DROP(tmp_9);
+                auto& [unpacked135, unpacked135_2] = held;
+                py::dyn::setitem(heap, py::box(Int(childpos_2)), unpacked135);  SNK_CHECK(135);
+                py::dyn::setitem(heap, py::box(Int(pos_3)), unpacked135_2);  SNK_CHECK(135);
                 pos_3 = childpos_2;
             }
             pos_2 = py::small(pos_3);  SNK_KEEP(pos_2);
@@ -497,7 +533,7 @@ void _siftup(Any heap, Any pos)
         }
     }
     if (rest) {
-        // L110: while pos < endpos >> 1:
+        // L127: while pos < endpos >> 1:
         //           # the smaller child (the larger, of a maxheap) goes up
         //           childpos = 2 * pos + 1
         //           if childpos + 1 < endpos:
@@ -508,9 +544,9 @@ void _siftup(Any heap, Any pos)
         //           heap[childpos], heap[pos] = heap[pos], heap[childpos]
         //           pos = childpos
         while (true) {
-            Any tmp_9 = py::dyn::rshift(endpos, py::box(Int(1)));  SNK_CHECK(110);
-            bool tmp_10 = py::dyn::lt(pos, tmp_9);  SNK_CHECK(110);
-            if (!tmp_10)
+            Any tmp_11 = py::dyn::rshift(endpos, py::box(Int(1)));  SNK_CHECK(127);
+            bool tmp_12 = py::dyn::lt(pos, tmp_11);  SNK_CHECK(127);
+            if (!tmp_12)
                 break;
             Any value_2;  SNK_KEEP(value_2);
             bool quick_2 = false;
@@ -537,10 +573,10 @@ void _siftup(Any heap, Any pos)
             }
                     SNK_KEEP(value_2);
             if (!quick_2) {
-                Any tmp_11 = py::dyn::mul(py::box(Int(2)), pos);  SNK_KEEP(tmp_11); SNK_CHECK(112);
-                Any tmp_12 = py::dyn::add(tmp_11, py::box(Int(1)));
-                        SNK_DROP(tmp_11); SNK_CHECK(112);
-                value_2 = tmp_12;  SNK_KEEP(value_2); SNK_CHECK(112);
+                Any tmp_13 = py::dyn::mul(py::box(Int(2)), pos);  SNK_KEEP(tmp_13); SNK_CHECK(129);
+                Any tmp_14 = py::dyn::add(tmp_13, py::box(Int(1)));
+                        SNK_DROP(tmp_13); SNK_CHECK(129);
+                value_2 = tmp_14;  SNK_KEEP(value_2); SNK_CHECK(129);
             }
             childpos = value_2;  SNK_KEEP(childpos); SNK_DROP(value_2);
             bool value_3;
@@ -571,9 +607,9 @@ void _siftup(Any heap, Any pos)
                 break;
             }
             if (!quick_3) {
-                Any tmp_13 = py::dyn::add(childpos, py::box(Int(1)));  SNK_CHECK(113);
-                bool tmp_14 = py::dyn::lt(tmp_13, endpos);  SNK_CHECK(113);
-                value_3 = tmp_14;  SNK_CHECK(113);
+                Any tmp_15 = py::dyn::add(childpos, py::box(Int(1)));  SNK_CHECK(130);
+                bool tmp_16 = py::dyn::lt(tmp_15, endpos);  SNK_CHECK(130);
+                value_3 = tmp_16;  SNK_CHECK(130);
             }
             if (value_3) {
                 bool value_4;
@@ -612,39 +648,39 @@ void _siftup(Any heap, Any pos)
                     break;
                 }
                 if (!quick_4) {
-                    Any tmp_15 = py::dyn::getitem(heap, childpos);
-                            SNK_KEEP(tmp_15); SNK_CHECK(114);
-                    Any tmp_16 = py::dyn::add(childpos, py::box(Int(1)));  SNK_CHECK(114);
-                    Any tmp_17 = py::dyn::getitem(heap, tmp_16);  SNK_CHECK(114);
-                    bool tmp_18 = py::dyn::lt(tmp_15, tmp_17);  SNK_DROP(tmp_15); SNK_CHECK(114);
-                    value_4 = !tmp_18;
+                    Any tmp_17 = py::dyn::getitem(heap, childpos);
+                            SNK_KEEP(tmp_17); SNK_CHECK(131);
+                    Any tmp_18 = py::dyn::add(childpos, py::box(Int(1)));  SNK_CHECK(131);
+                    Any tmp_19 = py::dyn::getitem(heap, tmp_18);  SNK_CHECK(131);
+                    bool tmp_20 = py::dyn::lt(tmp_17, tmp_19);  SNK_DROP(tmp_17); SNK_CHECK(131);
+                    value_4 = !tmp_20;
                 }
                 if (value_4) {
                     childpos = py::dyn::iadd(childpos, py::box(Int(1)));
-                            SNK_KEEP(childpos); SNK_CHECK(115);
+                            SNK_KEEP(childpos); SNK_CHECK(132);
                 }
-                // L116: if len(heap) != endpos:
+                // L133: if len(heap) != endpos:
                 //           raise RuntimeError("list changed size during iteration")
-                Int tmp_19 = py::dyn::len(heap);  SNK_KEEP(tmp_19); SNK_CHECK(116);
-                bool tmp_20 = py::dyn::ne(py::box(tmp_19), endpos);  SNK_CHECK(116);
-                if (tmp_20) {
-                    // L117: raise RuntimeError("list changed size during iteration")
+                Int tmp_21 = py::dyn::len(heap);  SNK_KEEP(tmp_21); SNK_CHECK(133);
+                bool tmp_22 = py::dyn::ne(py::box(tmp_21), endpos);  SNK_CHECK(133);
+                if (tmp_22) {
+                    // L134: raise RuntimeError("list changed size during iteration")
                     SNK_RAISE(py::exception_with<RuntimeError>(
-                            py::box(str("list changed size during iteration"))), 117);
+                            py::box(str("list changed size during iteration"))), 134);
                 }
             }
-            // L118: heap[childpos], heap[pos] = heap[pos], heap[childpos]
-            Any tmp_21 = py::dyn::getitem(heap, pos);  SNK_KEEP(tmp_21); SNK_CHECK(118);
-            Any tmp_22 = py::dyn::getitem(heap, childpos);  SNK_CHECK(118);
-            auto held_2 = std::pair<Any, Any>{tmp_21, tmp_22};  SNK_KEEP(held_2); SNK_DROP(tmp_21);
-            auto& [unpacked118_3, unpacked118_4] = held_2;
-            py::dyn::setitem(heap, childpos, unpacked118_3);  SNK_CHECK(118);
-            py::dyn::setitem(heap, pos, unpacked118_4);  SNK_CHECK(118);
+            // L135: heap[childpos], heap[pos] = heap[pos], heap[childpos]
+            Any tmp_23 = py::dyn::getitem(heap, pos);  SNK_KEEP(tmp_23); SNK_CHECK(135);
+            Any tmp_24 = py::dyn::getitem(heap, childpos);  SNK_CHECK(135);
+            auto held_2 = std::pair<Any, Any>{tmp_23, tmp_24};  SNK_KEEP(held_2); SNK_DROP(tmp_23);
+            auto& [unpacked135_3, unpacked135_4] = held_2;
+            py::dyn::setitem(heap, childpos, unpacked135_3);  SNK_CHECK(135);
+            py::dyn::setitem(heap, pos, unpacked135_4);  SNK_CHECK(135);
             pos = childpos;  SNK_KEEP(pos);
         }
     }
             SNK_DROP(childpos, endpos);
-    _dyn_heapq::_siftdown(heap, startpos, pos);  SNK_CHECK(120);
+    _dyn_heapq::_siftdown(heap, startpos, pos);  SNK_CHECK(137);
 }
 
 }  // namespace snk::_dyn_heapq
@@ -658,9 +694,9 @@ void snk_h_top()
 
     _dyn_heapq::_done = py::stored_global<Any>(py::dyn::unbound());
 
-    // L331: _done = object()
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_CHECK(331);
-    _dyn_heapq::_done = py::stored_global<Any>(tmp_1);  SNK_CHECK(331);
+    // L352: _done = object()
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_CHECK(352);
+    _dyn_heapq::_done = py::stored_global<Any>(tmp_1);  SNK_CHECK(352);
 }
 
 // The module's initialisation (../../stdlib/_dyn_heapq.py's top): it runs once, at the first import

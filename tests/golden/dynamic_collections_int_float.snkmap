@@ -549,18 +549,18 @@ l 3534 3535
 3771 758 return dict(self.items()) == other
 3778 759 return NotImplemented
 3784 761 def new_child(self, m=None, **kwargs):
-3793 765 if m is None:
-3794 766 m = kwargs
-3798 767 elif kwargs:
-3800 768 m.update(kwargs)
-3804 769 return type(self)(m, *self.maps)
+3792 765 if m is None:
+3793 766 m = kwargs
+3797 767 elif kwargs:
+3799 768 m.update(kwargs)
+3803 769 return type(self)(m, *self.maps)
 3814 772 def fromkeys(cls, iterable, value=None, /):
 3821 774 return cls(dict.fromkeys(iterable, value))
 3831 776 def copy(self):
 3839 778 return type(self)(self.maps[0].copy(), *self.maps[1:])
-3859 780 def __copy__(self):
-3864 781 return self.copy()
-3870 784 def parents(self):
+3860 780 def __copy__(self):
+3865 781 return self.copy()
+3871 784 def parents(self):
 3876 786 return type(self)(*self.maps[1:])
 3886 788 def __setitem__(self, key, value):
 3891 789 self.maps[0][key] = value
@@ -593,9 +593,9 @@ l 4006 4008
 4009 816 try:
 4011 820 return default
 4015 822 def update(self, other=(), /, **kwds):
-4027 823 """D.update([E, ]**F) -> None.  Update D from mapping/iterable E and F."""
-4031 822 def update(self, other=(), /, **kwds):
-4041 824 if hasattr(other, "keys"):
+4028 823 """D.update([E, ]**F) -> None.  Update D from mapping/iterable E and F."""
+4032 822 def update(self, other=(), /, **kwds):
+4042 824 if hasattr(other, "keys"):
 4048 825 for key in other.keys():
 4056 826 self[key] = other[key]
 4064 828 for key, value in other:
@@ -894,7 +894,7 @@ l 5120 5121
 5901 114 d.update(other._snk_held())
 5906 116 d.update(other)
 5911 119 def _new(cls, *args):
-5918 121 return cls(*args)
+5917 121 return cls(*args)
 5925 212 def _is_set(x):
 5929 213 name = type(x).__name__
 5936 214 return isinstance(x, (set, frozenset, _SetView)) or name == "dict_keys" or name == "dict_items"

@@ -9,7 +9,8 @@ def basename(p: PathLike | str) -> str: may allocate; escapes p
 def dirname(p: PathLike | str) -> str: may raise MemoryError, OverflowError; may allocate; escapes p
 def ismount(path: PathLike | str) -> bool: may raise Exception, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, ValueError, UnicodeDecodeError, UnicodeEncodeError, KeyError; may allocate; escapes path
 def expanduser(path: PathLike | str) -> str: may allocate; escapes path
-def normpath(path: PathLike | str) -> str: may raise ValueError; may allocate; escapes path
+def _normal(name: str) -> str: may allocate
+def normpath(path: PathLike | str) -> str: may allocate; escapes path
 def abspath(path: PathLike | str) -> str: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate; escapes path
 def realpath(filename: PathLike | str, strict: AllowMissing | bool) -> str: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, KeyError; may allocate; escapes filename
 def exists(path: PathLike | int | str) -> bool: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError; may allocate; escapes path
@@ -20,4 +21,4 @@ def islink(path: PathLike | str) -> bool: may raise Exception, LookupError, Inde
 def samestat(s1: stat_result, s2: stat_result) -> bool: noalloc
 def samefile(f1: PathLike | int | str, f2: PathLike | int | str) -> bool: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate; escapes f1, f2
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate
-cpp-interface 4bd5a675266494231e33da1761a9189f
+cpp-interface 433b23e0f946edd6080c058073a627f5

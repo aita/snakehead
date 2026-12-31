@@ -346,10 +346,10 @@ void snk_h_top()
                     (Any) row_1, (Any) tag_1, (Int) i_3, (Any) snk_u, (Any) tag_2, (Int) i_4,
                     (Int) i_5, (Any) cell_2, (Int) i_6, (Any) cell_3, (Any) cell_4, (Any) tmp_15,
                     (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (py::shadow::ErasedWide) held_3,
-                    (Any) kw_item_1, (Any) tmp_19, (Any) tmp_20, (Any) kw_1, (Any) tmp_21,
-                    (Any) shown_1, (::snk::xml::etree::ElementTree::Element*) element_5,
-                    (Any) parent_1, (Any) tag_3, (Any) tmp_23, (Any) tostring_1, (Longer*) longer_1,
-                    (Int) held90, (Any) held90_2, (::snk::_dyn_slice::slice*) slice_2, (Any) tmp_24,
+                    (Any) kw_item_1, (Any) tmp_19, (Any) tmp_20, (Any) shown_1,
+                    (::snk::xml::etree::ElementTree::Element*) element_5, (Any) parent_1,
+                    (Any) tag_3, (Any) tmp_23, (Any) tostring_1, (Longer*) longer_1, (Int) held90,
+                    (Any) held90_2, (::snk::_dyn_slice::slice*) slice_2, (Any) tmp_24,
                     (Any) held90_3, (Any) held90_4, (Any) SubElement_5,
                     (::snk::xml::etree::ElementTree::Element*) element_6,
                     (::snk::xml::etree::ElementTree::Element*) element_7,
@@ -357,7 +357,7 @@ void snk_h_top()
                     (Any) _getitem_1, (Any) held96_2, (Any) held96_3, (list<Any>) comp_2, (Any) e_3,
                     (Any) fromstring_1, (Any) tmp_25, (py::dyn::Loop) loop_1, (Any) held97,
                     (Any) fromstring_2, (Int) held97_2, (Any) fromstring_3, (Any) held97_3));
-    ::snk::_dyn_slice::snk_h_init();  SNK_GC();
+    ::snk::_dyn_slice::snk_h_init();  SNK_CHECK_GC(3);
     ::snk::copy::snk_h_init();
     ::snk::xml::etree::ElementTree::snk_h_init();  SNK_CHECK(6);
 
@@ -413,8 +413,8 @@ void snk_h_top()
     Int held43 = py::dyn::len(py::box(a_1));  SNK_KEEP(held43); SNK_CHECK_GC(43);
     ::snk::xml::etree::ElementTree::Element* a_2 = dynamic_xml_children::a;  SNK_KEEP(a_2);
     ::snk::_dyn_slice::slice* slice_1 =
-            py::init_rooted(py::make<::snk::_dyn_slice::slice>(),
-            tuple_of<Any>{Any(), Any(), Any()});  SNK_KEEP(slice_1); SNK_CHECK_GC(43);
+            py::init_rooted(py::make<::snk::_dyn_slice::slice>(), Any(), Any(), Any(),
+            tuple_of<Any>());  SNK_KEEP(slice_1); SNK_CHECK_GC(43);
     Any tmp_1 = py::box(slice_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
     Any held43_2 = a_2->snk_u_ZuZugetitem_Zu(tmp_1);  SNK_KEEP(held43_2); SNK_CHECK(43);
     Any held43_3 = dynamic_xml_children::shown(lambda_closure_2{});
@@ -697,11 +697,10 @@ void snk_h_top()
                     return f(a[0], a1_, a2_, a3_, a4_, a5_); });  SNK_KEEP(tmp_19); SNK_CHECK(74);
             Any tmp_20 = py::dyn::run(py::dyn::Op(49), "list*0",
                     {py::box(dynamic_xml_children::rows)});  SNK_KEEP(tmp_20); SNK_CHECK(74);
-            Any kw_1 = dynamic_xml_children::kw;  SNK_KEEP(kw_1);
-            Any tmp_21 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kw_1});
-                    SNK_KEEP(tmp_21); SNK_CHECK(74);
-            Any tmp_22 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_19, tmp_20, tmp_21});
-                    SNK_DROP(kw_1, tmp_19, tmp_20, tmp_21); SNK_CHECK(74);
+            Any kw_1 = dynamic_xml_children::kw;
+            Any tmp_21 = py::dyn::keywords_of(kw_1);  SNK_CHECK(74);
+            Any tmp_22 = py::dyn::call_spread(tmp_19, tmp_20, tmp_21);
+                    SNK_DROP(tmp_19, tmp_20); SNK_CHECK(74);
             py::print(tmp_22);  SNK_CHECK(74);
         }
     }
@@ -740,8 +739,8 @@ void snk_h_top()
     Any held90_2 = dynamic_xml_children::shown(lambda_closure_5{});
             SNK_KEEP(held90_2); SNK_CHECK(90);
     ::snk::_dyn_slice::slice* slice_2 =
-            py::init_rooted(py::make<::snk::_dyn_slice::slice>(),
-            tuple_of<Any>{Any(), Any(), Any()});  SNK_KEEP(slice_2); SNK_CHECK_GC(90);
+            py::init_rooted(py::make<::snk::_dyn_slice::slice>(), Any(), Any(), Any(),
+            tuple_of<Any>());  SNK_KEEP(slice_2); SNK_CHECK_GC(90);
     Any tmp_24 = py::box(slice_2);  SNK_KEEP(tmp_24); SNK_CHECK_GC(90);
     Any held90_3 = dynamic_xml_children::low->snk_u_ZuZugetitem_Zu(tmp_24);
             SNK_KEEP(held90_3); SNK_CHECK(90);

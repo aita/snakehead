@@ -41,17 +41,15 @@ SNK_SMALL Any Two::_make(Any iterable)
 {
     SNK_DEF("_make", 12, Any);
 
-    Any made = py::dyn::unbound();
-            SNK_ROOTS(this, iterable, made, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    Any made = py::dyn::unbound();  SNK_ROOTS(this, iterable, made, (Any) tmp_1, (Any) tmp_2);
 
     made = py::box(py::type_of(this));  SNK_KEEP(made); SNK_GC();
 
     // L12: Two
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {iterable});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {made, tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(iterable, made, tmp_1, tmp_2); SNK_CHECK_GC(12);
+    Any tmp_1 = py::dyn::positional_of(iterable);  SNK_KEEP(tmp_1); SNK_CHECK(12);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_KEEP(tmp_2); SNK_DROP(iterable); SNK_CHECK_GC(12);
+    Any tmp_3 = py::dyn::call_spread(made, tmp_1, tmp_2);  SNK_CHECK(12);
     return tmp_3;
 }
 
@@ -81,17 +79,15 @@ SNK_SMALL Any Point::_make(Any iterable)
 {
     SNK_DEF("_make", 31, Any);
 
-    Any made = py::dyn::unbound();
-            SNK_ROOTS(this, iterable, made, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    Any made = py::dyn::unbound();  SNK_ROOTS(this, iterable, made, (Any) tmp_1, (Any) tmp_2);
 
     made = py::box(py::type_of(this));  SNK_KEEP(made); SNK_GC();
 
     // L31: Point
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {iterable});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(31);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {made, tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(iterable, made, tmp_1, tmp_2); SNK_CHECK_GC(31);
+    Any tmp_1 = py::dyn::positional_of(iterable);  SNK_KEEP(tmp_1); SNK_CHECK(31);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_KEEP(tmp_2); SNK_DROP(iterable); SNK_CHECK_GC(31);
+    Any tmp_3 = py::dyn::call_spread(made, tmp_1, tmp_2);  SNK_CHECK(31);
     return tmp_3;
 }
 

@@ -489,8 +489,8 @@ void main()
                     ((Any) tmp_33, (Node*) node_25, (Any) tmp_34, (Any) keeper_1, (Any) tmp_35,
                     (Node*) node_26, (Any) snk_u_5, (Node*) node_27, (Any) snk_u_6, (Node*) node_28,
                     (Any) tmp_36, (Any) keeper_2, (Any) tmp_37, (Node*) node_29, (Any) snk_u_7,
-                    (Node*) node_30, (Any) tmp_38, (Any) snk_u_8, (Node*) node_31, (Any) tmp_39,
-                    (Any) tmp_40, (Holder*) armed_1, (Holder*) h,
+                    (Node*) node_30, (Any) tmp_38, (Any) snk_u_8, (Node*) node_31,
+                    (Holder*) armed_1, (Holder*) h,
                     (fn<str(Holder*, Node*)>) part_none_called_151_31,
                     (Node*) part_none_argument1_151_31, (Any) raises_1, (Any) tmp_42,
                     (Node*) node_33, (Node*) node_34, (Node*) node_35, (list<Node*>) tmp_44,
@@ -583,8 +583,7 @@ void main()
             Any tmp_13 = py::dyn::run(py::dyn::Op(49), "dict_of",
                     {snk_u_1, snk_u_2, snk_u_3, py::box(node_14)});
                     SNK_KEEP(tmp_13); SNK_CHECK(130);
-            Any tmp_14 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {tmp_13});
-                    SNK_KEEP(tmp_14); SNK_CHECK(130);
+            Any tmp_14 = py::dyn::keywords_of(tmp_13);  SNK_KEEP(tmp_14); SNK_CHECK(130);
             Any tmp_15 = py::dyn::run(py::dyn::Op(36), "many/*", {tmp_11, tmp_12, tmp_14});
                     SNK_KEEP(tmp_15); SNK_CHECK(130);
             py::print(tmp_15);  SNK_CHECK(130);
@@ -724,10 +723,6 @@ void main()
             Node* node_31 = py::init_rooted(py::make<Node>(), "k");
                     SNK_KEEP(node_31); SNK_CHECK(148);
             Any tmp_39 = py::dyn::run(py::dyn::Op(49), "dict_of", {snk_u_8, py::box(node_31)});
-                    SNK_KEEP(tmp_39); SNK_CHECK(148);
-            Any tmp_40 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {tmp_39});
-                    SNK_KEEP(tmp_40); SNK_CHECK(148);
-            Any tmp_41 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_37, tmp_38, tmp_40});
                     SNK_DROP(closure_1, closure_2, keeper_1, keeper_2, node_1, node_10, node_11);
                     SNK_DROP(node_12, node_13, node_14, node_15, node_16, node_17, node_18);
                     SNK_DROP(node_19, node_2, node_20, node_21, node_22, node_23, node_24, node_25);
@@ -737,8 +732,11 @@ void main()
                     SNK_DROP(tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18);
                     SNK_DROP(tmp_19, tmp_2, tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25);
                     SNK_DROP(tmp_26, tmp_27, tmp_28, tmp_29, tmp_3, tmp_30, tmp_31, tmp_32);
-                    SNK_DROP(tmp_33, tmp_34, tmp_35, tmp_36, tmp_37, tmp_38, tmp_39, tmp_4);
-                    SNK_DROP(tmp_40, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK(148);
+                    SNK_DROP(tmp_33, tmp_34, tmp_35, tmp_36, tmp_4, tmp_5, tmp_6, tmp_7);
+                    SNK_DROP(tmp_8, tmp_9); SNK_CHECK(148);
+            Any tmp_40 = py::dyn::keywords_of(tmp_39);  SNK_CHECK(148);
+            Any tmp_41 = py::dyn::call_spread(tmp_37, tmp_38, tmp_40);
+                    SNK_DROP(tmp_37, tmp_38); SNK_CHECK(148);
             py::print(tmp_41);  SNK_CHECK(148);
             // L149: print(armed("fire" + str(r)).fire())
             Holder* armed_1 = dynamic_callee_keeps::armed(py::format("fire", r));

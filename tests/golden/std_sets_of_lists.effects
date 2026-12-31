@@ -1,0 +1,3 @@
+seen: may raise Exception; may allocate: line 6 allocates a set
+$init: may raise NameError, Exception, MemoryError; may allocate: line 15 allocates a list
+$start: may raise NameError, Exception, MemoryError; may allocate: line 14 calls $init, which allocates a list (line 15)

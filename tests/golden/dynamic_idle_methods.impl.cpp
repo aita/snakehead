@@ -871,9 +871,10 @@ SNK_SMALL Any once(str name, Any func, tuple_of<Any> _dyn_args)
     Any tmp_1 = py::box(name);  SNK_KEEP(tmp_1); SNK_GC();
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {py::box(Int(2)), args});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(120);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(120);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {func, tmp_2, tmp_3});
-            SNK_KEEP(tmp_4); SNK_DROP(_dyn_args, args, func, name, tmp_2, tmp_3); SNK_CHECK_GC(120);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_args, args, name); SNK_CHECK_GC(120);
+    Any tmp_4 = py::dyn::call_spread(func, tmp_2, tmp_3);
+            SNK_KEEP(tmp_4); SNK_DROP(func, tmp_2, tmp_3); SNK_CHECK(120);
     return py::box(std::pair<Any, Any>{tmp_1, tmp_4});
 }
 
@@ -895,8 +896,7 @@ std::variant<double, str> named(Any name)
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*01", {py::box(Int(3)), args});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(125);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(125);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {func, tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(125);
+    Any tmp_3 = py::dyn::call_spread(func, tmp_1, tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(125);
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "union",
             {tmp_3, py::box(str("float | str")), py::box(&py::float_type),
             py::box(&py::StrObject::descriptor)});
@@ -912,10 +912,12 @@ std::variant<double, str> named(Any name)
 // L151: def by_text(o, n):
 SNK_SMALL Any by_text(Maker* o, Int n)
 {
-    SNK_DEF("by_text", 151, Any);  SNK_ROOTS(o, n, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("by_text", 151, Any);
 
+    static constinit const py::dyn::Site site_fill_1{"fill"};
+            SNK_ROOTS(o, n, (Any) tmp_1, (Any) tmp_2);
     // L152: return getattr(o, "fill")(n)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getattr", {py::box(o), py::box(str("fill"))});
+    Any tmp_1 = py::dyn::getattr(site_fill_1, py::box(o));
             SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(152);
     Any tmp_2 = py::dyn::call(tmp_1, {py::box(n)});
             SNK_KEEP(tmp_2); SNK_DROP(n, tmp_1); SNK_CHECK_GC(152);
@@ -932,14 +934,13 @@ void snk_h_top()
                     (Any) snk_u_3, (Any) snk_u_4, (Any) tmp_3, (Any) snk_u_5, (Any) tmp_4,
                     (Any) grid_1, (py::shadow::ErasedWide) held, (str) _dyn_key_157_0_item_1,
                     (str) _dyn_key_157_0_1, (Any) tmp_5, (Any) key_1, (Any) key_2, (Any) tmp_6,
-                    (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (std::variant<double, str>) named_1,
-                    (Any) held161_2, (Maker*) maker_1,
-                    (std::variant<list<Int>, str, std::monostate>) snk_u_6, (Maker*) maker_2,
-                    (std::variant<list<Int>, str, std::monostate>) snk_u_7, (Maker*) maker_3,
-                    (Maker*) m_1, (Maker*) m_2, (Any) unpacked170_4,
+                    (Any) tmp_7, (Any) tmp_9, (std::variant<double, str>) named_1, (Any) held161_2,
+                    (Maker*) maker_1, (std::variant<list<Int>, str, std::monostate>) snk_u_6,
+                    (Maker*) maker_2, (std::variant<list<Int>, str, std::monostate>) snk_u_7,
+                    (Maker*) maker_3, (Maker*) m_1, (Maker*) m_2, (Any) unpacked170_4,
                     (std::pair<Any, Any>) items170_4, (Int) n_1, (Any) func_1, (Int) n_2,
-                    (Any) snk_u_8, (Any) args_1, (Any) tmp_10, (Any) tmp_11);
-    ::snk::_dyn_slice::snk_h_init();  SNK_GC();
+                    (Any) snk_u_8, (Any) args_1, (Any) tmp_10);
+    ::snk::_dyn_slice::snk_h_init();  SNK_CHECK_GC(3);
     dynamic_idle_methods::TABLE = py::stored_global<Any>(py::dyn::unbound());
     dynamic_idle_methods::key = py::stored_global<Any>(py::dyn::unbound());
     dynamic_idle_methods::snk_h_set_key = false;
@@ -1029,11 +1030,9 @@ void snk_h_top()
             Any tmp_7 = py::dyn::run(py::dyn::Op(49), "list*01", {key_1, tmp_6});
                     SNK_KEEP(tmp_7); SNK_CHECK(158);
             Any tmp_8 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-                    SNK_KEEP(tmp_8); SNK_CHECK(158);
-            Any tmp_9 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_5, tmp_7, tmp_8});
-                    SNK_KEEP(tmp_9);
-                    SNK_DROP(_dyn_key_157_0_1, key_1, key_2, tmp_5, tmp_6, tmp_7, tmp_8);
-                    SNK_CHECK(158);
+                    SNK_DROP(_dyn_key_157_0_1, key_1, key_2, tmp_6); SNK_CHECK(158);
+            Any tmp_9 = py::dyn::call_spread(tmp_5, tmp_7, tmp_8);
+                    SNK_KEEP(tmp_9); SNK_DROP(tmp_5, tmp_7); SNK_CHECK(158);
             Any key_3 = dynamic_idle_methods::key;
             std::variant<double, str> named_1 = dynamic_idle_methods::named(key_3);
                     SNK_KEEP(named_1); SNK_CHECK(158);
@@ -1097,9 +1096,9 @@ void snk_h_top()
         Any tmp_10 = py::dyn::run(py::dyn::Op(49), "list*01", {snk_u_8, args_1});
                 SNK_KEEP(tmp_10); SNK_CHECK(173);
         Any tmp_11 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-                SNK_KEEP(tmp_11); SNK_CHECK(173);
-        Any tmp_12 = py::dyn::run(py::dyn::Op(37), "/*", {func_1, tmp_10, tmp_11});
-                SNK_DROP(args_1, func_1, snk_u_8, tmp_10, tmp_11); SNK_CHECK(173);
+                SNK_DROP(args_1, snk_u_8); SNK_CHECK(173);
+        Any tmp_12 = py::dyn::call_spread(func_1, tmp_10, tmp_11);
+                SNK_DROP(func_1, tmp_10); SNK_CHECK(173);
         py::print(tmp_12);  SNK_CHECK(173);
         dynamic_idle_methods::n += 1;
         dynamic_idle_methods::n = py::stored_global<Int>(dynamic_idle_methods::n);

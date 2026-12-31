@@ -136,11 +136,12 @@ void snk_h_top()
     dynamic_class_scope::snk_u_Zudyncls_CZd_w = py::stored_global<Any>(py::box(comp_2));  SNK_GC();
     dynamic_class_scope::snk_u_Zudyncls_CZd_v =
             py::stored_global<Any>(dynamic_class_scope::snk_u_Zudyncls_CZd_x);
-    Any comp_3 = py::dyn::run(py::dyn::Op(49), "dict", {});  SNK_KEEP(comp_3); SNK_CHECK_GC(11);
+    Any comp_3 = py::dyn::empty_dict();  SNK_KEEP(comp_3); SNK_CHECK(11);
     {
         auto&& held = str("a").chars();  SNK_KEEP(held); SNK_GC();
         for (str k : held) {  SNK_KEEP(k); SNK_GC_POLL(11);
-            py::dyn::setitem(comp_3, py::box(k), py::box(dynamic_class_scope::x));  SNK_CHECK(11);
+            py::dyn::include_item(comp_3, py::box(k), py::box(dynamic_class_scope::x));
+                    SNK_CHECK(11);
         }
     }
     dynamic_class_scope::snk_u_Zudyncls_CZd_u = py::stored_global<Any>(comp_3);

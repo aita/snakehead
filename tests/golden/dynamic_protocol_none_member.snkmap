@@ -10,16 +10,16 @@ file dynamic_protocol_none_member.impl.cpp dynamic_protocol_none_member.py
 30 24 def go(self):
 32 25 return 1
 36 0 
-54 9 def go(self): ...
-57 14 size: int
-60 18 go = None
-62 22 size = None
-65 29 go = None
-70 32 n, y, b = No(), Yes(), Below()
-77 33 print(isinstance(n, Goes), isinstance(y, Goes), isinstance(b, Goes))
-112 34 print(isinstance(n, Sized), isinstance(y, Sized), isinstance(b, Sized))
-176 35 print([isinstance(x, p) for x in (n, y, b) for p in (Goes, Sized)])
-f 37 196 1 <module>
-200 0 
-g 274
-g 308
+63 9 def go(self): ...
+66 14 size: int
+69 18 go = None
+71 22 size = None
+74 29 go = None
+79 32 n, y, b = No(), Yes(), Below()
+86 33 print(isinstance(n, Goes), isinstance(y, Goes), isinstance(b, Goes))
+118 34 print(isinstance(n, Sized), isinstance(y, Sized), isinstance(b, Sized))
+179 35 print([isinstance(x, p) for x in (n, y, b) for p in (Goes, Sized)])
+f 37 199 1 <module>
+203 0 
+g 277
+g 311

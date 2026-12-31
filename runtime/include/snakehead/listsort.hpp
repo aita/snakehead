@@ -22,6 +22,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <iterator>
+#include <string_view>
 #include <type_traits>
 #include <utility>
 #include <vector>
@@ -640,6 +641,27 @@ void listsort(K* keys, V* values, std::ptrdiff_t n, Less less)
 {
     ListSort<K, V, Less>::sort(keys, values, n, less);
 }
+
+// A str as a sort's key: its first bytes, as one number that is ordered as they are, and the text, which decides where those are the same
+struct TextKey {
+    std::uint64_t head = 0;
+    const char* text = nullptr;
+    std::size_t size = 0;
+    TextKey() = default;
+    explicit TextKey(std::string_view s) : text(s.data()), size(s.size())
+    {
+        for (std::size_t i = 0; i < 8; i++)
+            head = head << 8 | (i < size ? static_cast<unsigned char>(text[i]) : 0u);
+    }
+    friend bool operator<(const TextKey& a, const TextKey& b)
+    {
+        if (a.head != b.head) [[likely]]
+            return a.head < b.head;
+        if (a.size <= 8 || b.size <= 8)   // (one is the other's start, but for the zeros of either)
+            return a.size < b.size;
+        return std::string_view(a.text + 8, a.size - 8) < std::string_view(b.text + 8, b.size - 8);
+    }
+};
 
 // The places of the keys, key(place) each, sorted by the keys themselves where all are of one plain type, which get() tells and reads:
 // the comparisons are those of the general sort, without a call for each. false, with nothing changed: another type.

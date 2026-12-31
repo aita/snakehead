@@ -43,13 +43,13 @@ bool count::snk_h_step(Any& out)
         n = py::dyn::unbound();
         n = start;
         while (true) {
-            // L62: yield n
+            // L79: yield n
             out = n;  SNK_KEEP(out);
             state = 1;
             return true;
         case 1:;  SNK_LEAVE_PASS();
             sent = py::none_value<decltype(sent)>();
-            // L63: n += step
+            // L80: n += step
             tmp_1 = py::dyn::iadd(n, step);  SNK_LEAVE_PASS();
             n = tmp_1;
         }
@@ -78,23 +78,23 @@ bool count::next(Any& out)
 
 compress::compress(Any data, Any selectors) : data(data), selectors(selectors) {}
 
-// L68: for: the body, to its next yield (false when it ends)
+// L85: for: the body, to its next yield (false when it ends)
 bool compress::body_1(Any& out)
 {
     switch (tstate_1) {
     case 0:
-        while (generator_1->next(snk_h_item68_8)) {
-            // L68: for element, selected in zip(data, selectors):
-            values_1 = py::dyn::as_pair(py::dyn::unpacked(snk_h_item68_8, 2));
+        while (generator_1->next(snk_h_item85_8)) {
+            // L85: for element, selected in zip(data, selectors):
+            values_1 = py::dyn::as_pair(py::dyn::unpacked(snk_h_item85_8, 2));
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            _dyn_element_68_4 = values_1.first;
-            _dyn_selected_68_4 = values_1.second;
-            element = _dyn_element_68_4;
-            selected = _dyn_selected_68_4;
-            // L69: if selected:
+            _dyn_element_85_4 = values_1.first;
+            _dyn_selected_85_4 = values_1.second;
+            element = _dyn_element_85_4;
+            selected = _dyn_selected_85_4;
+            // L86: if selected:
             //          yield element
             tmp_3 = py::dyn::truth(selected);
             if (py::raised()) {
@@ -102,7 +102,7 @@ bool compress::body_1(Any& out)
                 return false;
             }
             if (tmp_3) {
-                // L70: yield element
+                // L87: yield element
                 out = element;
                 tstate_1 = 1;
                 return true;
@@ -134,7 +134,7 @@ bool compress::snk_h_step(Any& out)
     case 0:
         element = py::dyn::unbound();
         selected = py::dyn::unbound();
-        // L68: for element, selected in zip(data, selectors):
+        // L85: for element, selected in zip(data, selectors):
         tmp_1 = py::dyn::zip_of(data, selectors);  SNK_LEAVE_PASS();
         tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_1}));  SNK_LEAVE_PASS();
         generator_1 = tmp_2;
@@ -176,14 +176,14 @@ void compress::snk_h_release()
 
 takewhile::takewhile(Any predicate, Any iterable) : predicate(predicate), iterable(iterable) {}
 
-// L75: for: the body, to its next yield (false when it ends)
+// L92: for: the body, to its next yield (false when it ends)
 bool takewhile::body_1(Any& out)
 {
     switch (tstate_1) {
     case 0:
-        while (generator_1->next(_dyn_element_75_4)) {
-            element = _dyn_element_75_4;
-            // L76: if not predicate(element):
+        while (generator_1->next(_dyn_element_92_4)) {
+            element = _dyn_element_92_4;
+            // L93: if not predicate(element):
             //          break
             tmp_2 = py::dyn::call(predicate, {element});
             if (py::raised()) {
@@ -198,7 +198,7 @@ bool takewhile::body_1(Any& out)
             if (!tmp_3) {
                 break;
             }
-            // L78: yield element
+            // L95: yield element
             out = element;
             tstate_1 = 1;
             return true;
@@ -228,7 +228,7 @@ bool takewhile::snk_h_step(Any& out)
         return py::detail::already_running();
     case 0:
         element = py::dyn::unbound();
-        // L75: for element in iterable:
+        // L92: for element in iterable:
         tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {iterable}));  SNK_LEAVE_PASS();
         generator_1 = tmp_1;
     case 1:;
@@ -269,16 +269,16 @@ void takewhile::snk_h_release()
 
 dropwhile::dropwhile(Any predicate, Any iterable) : predicate(predicate), iterable(iterable) {}
 
-// L85: for: the body, to its next yield (false when it ends)
+// L102: for: the body, to its next yield (false when it ends)
 bool dropwhile::body_1(Any& out)
 {
     switch (tstate_1) {
     case 0:
-        while (generator_1->next(_dyn_element_85_4)) {
-            element = _dyn_element_85_4;
-            // L86: if not predicate(element):
-            //          yield element
-            //          break
+        while (generator_1->next(_dyn_element_102_4)) {
+            element = _dyn_element_102_4;
+            // L103: if not predicate(element):
+            //           yield element
+            //           break
             tmp_3 = py::dyn::call(predicate, {element});
             if (py::raised()) {
                 tstate_1 = 0;
@@ -290,7 +290,7 @@ bool dropwhile::body_1(Any& out)
                 return false;
             }
             if (!tmp_4) {
-                // L87: yield element
+                // L104: yield element
                 out = element;
                 tstate_1 = 1;
                 return true;
@@ -312,14 +312,14 @@ bool dropwhile::body_1(Any& out)
     return false;
 }
 
-// L89: for: the body, to its next yield (false when it ends)
+// L106: for: the body, to its next yield (false when it ends)
 bool dropwhile::body_2(Any& out)
 {
     switch (tstate_2) {
     case 0:
-        while (generator_2->next(_dyn_element_89_4)) {
-            element = _dyn_element_89_4;
-            // L90: yield element
+        while (generator_2->next(_dyn_element_106_4)) {
+            element = _dyn_element_106_4;
+            // L107: yield element
             out = element;
             tstate_2 = 1;
             return true;
@@ -350,10 +350,10 @@ bool dropwhile::snk_h_step(Any& out)
     case 0:
         it = py::dyn::unbound();
         element = py::dyn::unbound();
-        // L84: it = iter(iterable)
+        // L101: it = iter(iterable)
         tmp_1 = py::dyn::iterator_of(iterable);  SNK_LEAVE_PASS();
         it = tmp_1;
-        // L85: for element in it:
+        // L102: for element in it:
         tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {it}));  SNK_LEAVE_PASS();
         generator_1 = tmp_2;
     case 1:;
@@ -362,7 +362,7 @@ bool dropwhile::snk_h_step(Any& out)
             return true;
         }
                 SNK_LEAVE_PASS();
-        // L89: for element in it:
+        // L106: for element in it:
         tmp_5 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {it}));  SNK_LEAVE_PASS();
         generator_2 = tmp_5;
     case 2:;
@@ -404,15 +404,15 @@ void dropwhile::snk_h_release()
 
 filterfalse::filterfalse(Any function, Any iterable) : function(function), iterable(iterable) {}
 
-// L96: for: the body, to its next yield (false when it ends)
+// L113: for: the body, to its next yield (false when it ends)
 bool filterfalse::body_1(Any& out)
 {
     switch (tstate_1) {
     case 0:
-        while (generator_1->next(_dyn_element_96_4)) {
-            element = _dyn_element_96_4;
-            // L97: if not (element if function is None else function(element)):
-            //          yield element
+        while (generator_1->next(_dyn_element_113_4)) {
+            element = _dyn_element_113_4;
+            // L114: if not (element if function is None else function(element)):
+            //           yield element
             if (function.is_none()) {
                 value_1 = element;
             } else {
@@ -429,7 +429,7 @@ bool filterfalse::body_1(Any& out)
                 return false;
             }
             if (!tmp_3) {
-                // L98: yield element
+                // L115: yield element
                 out = element;
                 tstate_1 = 1;
                 return true;
@@ -460,7 +460,7 @@ bool filterfalse::snk_h_step(Any& out)
         return py::detail::already_running();
     case 0:
         element = py::dyn::unbound();
-        // L96: for element in iterable:
+        // L113: for element in iterable:
         tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {iterable}));  SNK_LEAVE_PASS();
         generator_1 = tmp_1;
     case 1:;
@@ -506,9 +506,9 @@ void snk_h_top()
 
     _dyn_itertools::_missing = py::stored_global<Any>(py::dyn::unbound());
 
-    // L12: _missing = object()
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_CHECK(12);
-    _dyn_itertools::_missing = py::stored_global<Any>(tmp_1);  SNK_CHECK(12);
+    // L16: _missing = object()
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_CHECK(16);
+    _dyn_itertools::_missing = py::stored_global<Any>(tmp_1);  SNK_CHECK(16);
 }
 
 // The module's initialisation (../../stdlib/_dyn_itertools.py's top): it runs once, at the first
@@ -551,9 +551,9 @@ void compress::trace_fields(py::Tracer& t) const
     py::trace(t, this->selectors);
     py::trace(t, this->element);
     py::trace(t, this->selected);
-    py::trace(t, this->snk_h_item68_8);
-    py::trace(t, this->_dyn_element_68_4);
-    py::trace(t, this->_dyn_selected_68_4);
+    py::trace(t, this->snk_h_item85_8);
+    py::trace(t, this->_dyn_element_85_4);
+    py::trace(t, this->_dyn_selected_85_4);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
     py::trace(t, this->values_1);
@@ -574,7 +574,7 @@ void takewhile::trace_fields(py::Tracer& t) const
     py::trace(t, this->predicate);
     py::trace(t, this->iterable);
     py::trace(t, this->element);
-    py::trace(t, this->_dyn_element_75_4);
+    py::trace(t, this->_dyn_element_92_4);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
     py::trace(t, this->tmp_3);
@@ -595,8 +595,8 @@ void dropwhile::trace_fields(py::Tracer& t) const
     py::trace(t, this->iterable);
     py::trace(t, this->it);
     py::trace(t, this->element);
-    py::trace(t, this->_dyn_element_85_4);
-    py::trace(t, this->_dyn_element_89_4);
+    py::trace(t, this->_dyn_element_102_4);
+    py::trace(t, this->_dyn_element_106_4);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
     py::trace(t, this->tmp_5);
@@ -621,7 +621,7 @@ void filterfalse::trace_fields(py::Tracer& t) const
     py::trace(t, this->function);
     py::trace(t, this->iterable);
     py::trace(t, this->element);
-    py::trace(t, this->_dyn_element_96_4);
+    py::trace(t, this->_dyn_element_113_4);
     py::trace(t, this->tmp_1);
     py::trace(t, this->value_1);
     py::trace(t, this->tmp_2);

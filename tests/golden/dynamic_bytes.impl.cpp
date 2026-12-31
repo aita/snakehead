@@ -98,19 +98,17 @@ SNK_SMALL Int Ix::snk_u_ZuZuindex_Zu()
 void tr(Any f, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("tr", 31, void);
-    SNK_ROOTS(f, _dyn_a, (Any) a, (Any) r, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (str) print_arg0);
+    SNK_ROOTS(f, _dyn_a, (Any) a, (Any) r, (Any) tmp_1, (Any) tmp_2, (str) print_arg0);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     Any r = py::dyn::unbound();  SNK_KEEP(r);
     SNK_TRY {
         // L33: r = f(*a)
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {a});
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(33);
+        Any tmp_1 = py::dyn::positional_of(a);  SNK_KEEP(tmp_1); SNK_CHECK(33);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(33);
-        Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
-                SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(33);
-        r = tmp_3;  SNK_KEEP(r); SNK_DROP(tmp_3);
+        Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(33);
+        r = tmp_3;  SNK_KEEP(r);
         py::print(r);  SNK_CHECK_GC(34);
     } SNK_EXCEPT(Exception, e) {
         // L36: print(type(e).__name__, e)
@@ -262,6 +260,9 @@ void run(Any b)
     static constinit const py::dyn::Site site_decode_1{"decode"};
     static constinit const py::dyn::Site site_join_1{"join"};
     static constinit const py::dyn::Site site_join_2{"join"};
+    static constinit const py::dyn::Site site_hex_1{"hex"};
+    static constinit const py::dyn::Site site_append_1{"append"};
+    static constinit const py::dyn::Site site_append_2{"append"};
             SNK_ROOTS_GROUPS((b, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
                     (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
                     (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16,
@@ -695,13 +696,11 @@ void run(Any b)
             SNK_CHECK_GC(155);
     // L156: print(getattr(b, "hex")(), hasattr(b, "append"), hasattr(bytearray(), "append"), [m(b)
     //         for m in (len, max, bytes, bytearray)])
-    Any tmp_55 = py::dyn::run(py::dyn::Op(49), "getattr", {b, py::box(str("hex"))});
-            SNK_KEEP(tmp_55); SNK_CHECK_GC(156);
+    Any tmp_55 = py::dyn::getattr(site_hex_1, b);  SNK_KEEP(tmp_55); SNK_CHECK(156);
     Any held156 = py::dyn::call(tmp_55, {});  SNK_KEEP(held156); SNK_CHECK(156);
-    Any held156_2 = py::dyn::run(py::dyn::Op(49), "hasattr", {b, py::box(str("append"))});
+    Any held156_2 = py::box(py::dyn::hasattr_of(site_append_1, b));
             SNK_KEEP(held156_2); SNK_CHECK_GC(156);
-    Any held156_3 = py::dyn::run(py::dyn::Op(49), "hasattr",
-            {py::box(bytearray()), py::box(str("append"))});
+    Any held156_3 = py::box(py::dyn::hasattr_of(site_append_2, py::box(bytearray())));
             SNK_KEEP(held156_3); SNK_CHECK_GC(156);
     list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     Any tmp_56 =

@@ -27,16 +27,16 @@ constexpr const char* snk_file_ = "dynamic_index_apart_names.py";
 // L20: def __init__(self, k):
 void A::init_(Int k)
 {
-    SNK_DEF("__init__", 20, void);  SNK_ROOTS(this, k, (Any) tmp_1);
+    SNK_DEF("__init__", 20, void);
 
+    static constinit const py::dyn::Site site_late_1{"late"};  SNK_ROOTS(this, k, (Any) tmp_1);
     this->v = py::stored<Any>(this, py::box(list<Any>{py::box(k)}));  SNK_GC();
     this->text = py::stored<std::variant<list<Int>, str>>(this,
             std::variant<list<Int>, str>{std::in_place_index<0>, list<Int>{k}});
     if (k < 5) {
         // L24: self.late = [k]
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "setattr",
-                {py::box(this), py::box(str("late")),
-                py::dyn::hand(py::box(list<Any>{py::box(k)}), 100)});
+        Any tmp_1 = py::dyn::setattr_value(site_late_1, py::box(this),
+                py::dyn::hand(py::box(list<Any>{py::box(k)}), 100));
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
         py::dyn::handed_over(tmp_1);  SNK_DROP(tmp_1); SNK_GC();
     }
@@ -45,14 +45,14 @@ void A::init_(Int k)
 // L28: def __init__(self, k):
 SNK_SMALL void B::init_(Int k)
 {
-    SNK_DEF("__init__", 28, void);  SNK_ROOTS(this, k);
+    SNK_DEF("__init__", 28, void);
 
+    static constinit const py::dyn::Site site_late_1{"late"};  SNK_ROOTS(this, k);
     this->v = py::stored<Any>(this, py::box(str("b")));  SNK_GC();
     this->text = py::stored<std::variant<list<Int>, str>>(this,
             std::variant<list<Int>, str>{std::in_place_index<1>, "t"});
     if (k < 5) {
-        py::dyn::run(py::dyn::Op(49), "setattr",
-                {py::box(this), py::box(str("late")), py::box(str("l"))});  SNK_CHECK_GC(32);
+        py::dyn::setattr_value(site_late_1, py::box(this), py::box(str("l")));  SNK_CHECK_GC(32);
     }
 }
 
@@ -80,16 +80,17 @@ Any which(Any o)
     SNK_DEF("which", 35, Any);
 
     static constinit const py::dyn::Site site_v_1{"v"};
+    static constinit const py::dyn::Site site_v_2{"v"};
     Any x = py::dyn::unbound();  SNK_ROOTS(o, x, (Any) part_object, (Any) tmp_1);
     if (py::any_is_object<B>(o)) {
         Any part_object = o;  SNK_KEEP(part_object);
         // L37: B(v=x)
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hasattr", {part_object, py::box(str("v"))});
+        Any tmp_1 = py::box(py::dyn::hasattr_of(site_v_1, part_object));
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(37);
         bool tmp_2 = py::dyn::truth(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(37);
         if (tmp_2) {
             x = py::dyn::is_a<A>(part_object) ? py::dyn::as_a<A>(part_object)->v
-                    : py::dyn::getattr(site_v_1, part_object);  SNK_KEEP(x); SNK_CHECK(37);
+                    : py::dyn::getattr(site_v_2, part_object);  SNK_KEEP(x); SNK_CHECK(37);
             return x;
         }
                 SNK_DROP(part_object);

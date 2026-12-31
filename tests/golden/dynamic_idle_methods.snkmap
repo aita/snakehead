@@ -1,64 +1,69 @@
 snakehead-sourcemap 1
 file _dyn_slice.cppm ../../stdlib/_dyn_slice.py
-37 9 class slice:
+37 11 class slice:
 file _dyn_slice.impl.cpp ../../stdlib/_dyn_slice.py
-30 12 def __init__(self, *args):
-39 13 if not args:
-42 14 raise TypeError("slice expected at least 1 argument, got 0")
-47 15 if len(args) > 3:
-50 16 raise TypeError(f"slice expected at most 3 arguments, got {len(args)}")
-56 17 self.start = args[0] if len(args) > 1 else None
-65 18 self.stop = args[1] if len(args) > 1 else args[0]
-109 19 self.step = args[2] if len(args) == 3 else None
-121 21 def __repr__(self):
-127 22 return f"slice({self.start!r}, {self.stop!r}, {self.step!r})"
-134 24 def __eq__(self, other):
-141 25 if not isinstance(other, slice):
-143 26 return NotImplemented
-148 27 return (self.start, self.stop, self.step) == (other.start, other.stop, other.step)
-163 29 def __hash__(self):
-169 30 return hash((self.start, self.stop, self.step))
-177 32 def indices(self, length, /):
-181 34 if length < 0:
-193 35 raise ValueError("length should not be negative")
-197 36 step = 1 if self.step is None else _index(self.step)
-207 37 if step == 0:
-210 38 raise ValueError("slice step cannot be zero")
-213 39 lower = -1 if step < 0 else 0
-215 40 upper = length - 1 if step < 0 else length
-257 41 start = _bound(self.start, length, lower, upper, upper if step < 0 else lower)
-263 42 stop = _bound(self.stop, length, lower, upper, lower if step < 0 else upper)
-268 43 return start, stop, step
-272 45 def _snk_get(self, of, /):
-277 46 return of[self.start:self.stop:self.step]
-282 48 def _snk_set(self, of, values, /):
-286 49 of[self.start:self.stop:self.step] = values
-290 51 def _snk_del(self, of, /):
-294 52 del of[self.start:self.stop:self.step]
-302 55 def _index(x):
-307 56 if isinstance(x, int):
-308 57 return x
-312 58 if hasattr(x, "__index__"):
-317 59 return x.__index__()
-322 60 raise TypeError("slice indices must be integers or None or have an __index__ method")
-328 63 def _bound(x, length, lower, upper, default):
-332 64 if x is None:
-334 65 return default
-337 66 at = _index(x)
-340 67 if at < 0:
-343 68 return max(at + length, lower)
-349 69 return min(at, upper)
-358 0 
-361 10 __slots__ = ("start", "stop", "step")
-369 0 
-g 414
+30 14 def __init__(self, first=_none_given, second=_none_given, step=None, /, *more):
+50 15 if more:
+53 16 raise TypeError(f"slice expected at most 3 arguments, got {3 + len(more)}")
+61 17 if first is _none_given:
+64 18 raise TypeError("slice expected at least 1 argument, got 0")
+67 19 if second is _none_given:
+77 20 self.start = None
+78 21 self.stop = first
+80 23 self.start = first
+81 24 self.stop = second
+83 25 self.step = step
+87 27 def __repr__(self):
+93 28 return f"slice({self.start!r}, {self.stop!r}, {self.step!r})"
+100 30 def __eq__(self, other):
+107 31 if not isinstance(other, slice):
+109 32 return NotImplemented
+114 33 return (self.start, self.stop, self.step) == (other.start, other.stop, other.step)
+129 35 def __hash__(self):
+135 36 return hash((self.start, self.stop, self.step))
+143 38 def indices(self, length, /):
+147 40 if length < 0:
+159 41 raise ValueError("length should not be negative")
+163 42 step = 1 if self.step is None else _index(self.step)
+173 43 if step == 0:
+176 44 raise ValueError("slice step cannot be zero")
+179 45 lower = -1 if step < 0 else 0
+181 46 upper = length - 1 if step < 0 else length
+223 47 start = _bound(self.start, length, lower, upper, upper if step < 0 else lower)
+229 48 stop = _bound(self.stop, length, lower, upper, lower if step < 0 else upper)
+234 49 return start, stop, step
+238 51 def _snk_get(self, of, /):
+243 52 return of[self.start:self.stop:self.step]
+248 54 def _snk_set(self, of, values, /):
+252 55 of[self.start:self.stop:self.step] = values
+256 57 def _snk_del(self, of, /):
+260 58 del of[self.start:self.stop:self.step]
+268 61 def _index(x):
+273 62 if isinstance(x, int):
+274 63 return x
+278 64 if hasattr(x, "__index__"):
+283 65 return x.__index__()
+288 66 raise TypeError("slice indices must be integers or None or have an __index__ method")
+294 69 def _bound(x, length, lower, upper, default):
+298 70 if x is None:
+300 71 return default
+303 72 at = _index(x)
+306 73 if at < 0:
+309 74 return max(at + length, lower)
+315 75 return min(at, upper)
+324 0 
+336 8 _none_given = object()
+339 14 def __init__(self, first=_none_given, second=_none_given, step=None, /, *more):
+344 12 __slots__ = ("start", "stop", "step")
+352 0 
+g 398
+g 406
+g 409
+g 412
+g 415
 g 418
 g 421
 g 424
-g 427
-g 430
-g 433
-g 436
 file dynamic_idle_methods.cppm dynamic_idle_methods.py
 63 8 class Flat:
 90 45 class Rows(Flat):
@@ -184,73 +189,73 @@ f 784 850 100 rows
 f 854 860 112 words
 863 119 def once(name, func, *args):
 871 120 return name, func(2, *args)
-f 864 878 119 once
-881 123 def named(name):
-887 124 func, *args = TABLE[name]
-895 125 return func(3, *args)
-f 882 910 123 named
+f 864 879 119 once
+882 123 def named(name):
+888 124 func, *args = TABLE[name]
+896 125 return func(3, *args)
+f 883 910 123 named
 913 151 def by_text(o, n):
-918 152 return getattr(o, "fill")(n)
-f 914 923 151 by_text
-926 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
-943 0 
-948 116 TABLE = {"grid": (grid, 9, 3, Flat), "rows": (rows, 8), "words": (words, "ab")}
-g 956
-957 116 TABLE = {"grid": (grid, 9, 3, Flat), "rows": (rows, 8), "words": (words, "ab")}
-g 970
-971 116 TABLE = {"grid": (grid, 9, 3, Flat), "rows": (rows, 8), "words": (words, "ab")}
-g 983
-984 116 TABLE = {"grid": (grid, 9, 3, Flat), "rows": (rows, 8), "words": (words, "ab")}
-995 155 print(grid(1, 9, 3, Flat))
-999 156 print(rows(2, 8))
-1001 157 for key in ("grid", "rows", "words"):
-1012 158 print(once(key, *TABLE[key]), named(key))
-g 1021
-1022 158 print(once(key, *TABLE[key]), named(key))
-1044 159 late = Late()
-1045 160 try:
-1047 161 print(late.a, late.b)
-l 1046 1051
-1052 163 print("AttributeError:", e)
-l 1052 1053
-1055 164 print(Maker().x, Maker(3).x)
-1064 165 m = Maker()
-1069 166 by_text(m, 4)
-1072 167 print(m.x)
-1074 170 func, *args = TABLE["grid"]
-1083 171 n = 1
-1088 172 while n < 3:
-1093 173 print(func(n, *args))
-1104 174 n += 1
-f 927 1110 1 <module>
-1114 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
-g 1230
-1231 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
-g 1235
-1236 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
-g 1239
-1240 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
-g 1246
-1247 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
-g 1253
-1254 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
-g 1256
-1257 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
-g 1259
-1260 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
-g 1288
-1289 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
-g 1293
-1294 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
-g 1300
-1301 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
-g 1307
-1308 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
-g 1329
-1330 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
-g 1332
-1333 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
-g 1354
-1355 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
-g 1360
-1361 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
+920 152 return getattr(o, "fill")(n)
+f 914 925 151 by_text
+928 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
+944 0 
+949 116 TABLE = {"grid": (grid, 9, 3, Flat), "rows": (rows, 8), "words": (words, "ab")}
+g 957
+958 116 TABLE = {"grid": (grid, 9, 3, Flat), "rows": (rows, 8), "words": (words, "ab")}
+g 971
+972 116 TABLE = {"grid": (grid, 9, 3, Flat), "rows": (rows, 8), "words": (words, "ab")}
+g 984
+985 116 TABLE = {"grid": (grid, 9, 3, Flat), "rows": (rows, 8), "words": (words, "ab")}
+996 155 print(grid(1, 9, 3, Flat))
+1000 156 print(rows(2, 8))
+1002 157 for key in ("grid", "rows", "words"):
+1013 158 print(once(key, *TABLE[key]), named(key))
+g 1022
+1023 158 print(once(key, *TABLE[key]), named(key))
+1043 159 late = Late()
+1044 160 try:
+1046 161 print(late.a, late.b)
+l 1045 1050
+1051 163 print("AttributeError:", e)
+l 1051 1052
+1054 164 print(Maker().x, Maker(3).x)
+1063 165 m = Maker()
+1068 166 by_text(m, 4)
+1071 167 print(m.x)
+1073 170 func, *args = TABLE["grid"]
+1082 171 n = 1
+1087 172 while n < 3:
+1092 173 print(func(n, *args))
+1103 174 n += 1
+f 929 1109 1 <module>
+1113 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
+g 1229
+1230 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
+g 1234
+1235 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
+g 1238
+1239 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
+g 1245
+1246 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
+g 1252
+1253 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
+g 1255
+1256 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
+g 1258
+1259 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
+g 1287
+1288 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
+g 1292
+1293 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
+g 1299
+1300 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
+g 1306
+1307 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
+g 1328
+1329 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
+g 1331
+1332 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
+g 1353
+1354 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with
+g 1359
+1360 3 """Methods that no call comes to though the program says their names (Semantic.Apart.idle_defs), and a table's functions called with

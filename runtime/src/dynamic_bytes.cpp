@@ -281,16 +281,16 @@ bytes sought(const Any& x, const BytesHost& host)
 // the ints of an iterable as bytes
 bytes ints_of(const list<Any>& items, const BytesHost& host, const char* what)
 {
-    const bytearray out;
+    std::string out;
+    out.reserve(static_cast<std::size_t>(items.size().value()));
     for (const Any& x : items) {
-        const std::uint8_t b = need_byte(x, host, what);
-        if (raised())
+        const bool at_once = two_small(x, x) && static_cast<std::uint64_t>(x.int_value().value()) < 256;
+        const std::uint8_t b = at_once ? static_cast<std::uint8_t>(x.int_value().value()) : need_byte(x, host, what);
+        if (!at_once && raised())
             return bytes();
-        out.append(Int(b));
-        if (raised())
-            return bytes();
+        out.push_back(static_cast<char>(b));
     }
-    return bytes(out.view());
+    return bytes(out);
 }
 
 Any table_mapped(const Any& self, const Any& table, const Any* removed)
@@ -837,7 +837,7 @@ Any bytes_new(bool array, const Any* args, std::size_t npos, const std::string_v
         return *source;
     if (is_buffer(*source))
         return make(std::string(byte_view(*source)));
-    const Any n = host.index(*source);
+    const Any n = source->type() == &ListObject<Any>::descriptor || source->type() == &tuple_type ? Any() : host.index(*source);
     if (raised())
         return Any();
     if (whole(n)) {
@@ -854,7 +854,7 @@ Any bytes_new(bool array, const Any* args, std::size_t npos, const std::string_v
     if (raised())
         return Any();
     const bytes made = ints_of(items, host, array ? "byte" : "bytes");
-    return raised() ? Any() : make(made.view());
+    return raised() ? Any() : array ? make(made.view()) : box(made);
 }
 
 Any str_encode(const str& s, const Any* args, std::size_t npos, const std::string_view* kw, std::size_t nkw)

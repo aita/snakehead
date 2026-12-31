@@ -114,10 +114,10 @@ l 937 938
 956 103 print(anything(*args))
 g 966
 967 103 print(anything(*args))
-f 812 981 90 main
-984 106 main()
-f 985 989 1 <module>
-g 1057
-1058 106 main()
-g 1061
-1062 106 main()
+f 812 979 90 main
+982 106 main()
+f 983 987 1 <module>
+g 1055
+1056 106 main()
+g 1059
+1060 106 main()

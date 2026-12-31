@@ -30,72 +30,72 @@ f 74 82 10 <lambda>
 84 11 t(lambda: f(1, *x))
 g 95
 96 11 t(lambda: f(1, *x))
-f 85 105 11 <lambda>
-107 12 def s(): xs[1:] = x
-f 108 113 12 s
-115 14 def s2(): xs[::2] = x
-f 116 121 14 s2
-123 16 def u():
-127 17 a, b = x
-f 124 129 16 u
-131 19 def u2():
-135 20 a, *b = x
-f 132 143 19 u2
-145 22 t(lambda: list(x))
-f 146 154 22 <lambda>
-156 23 t(lambda: xs + x)
-f 157 164 23 <lambda>
-166 24 def e(): xs.extend(x)
-f 167 173 24 e
-175 26 def e2():
-180 28 xs += x
-f 176 183 26 e2
-186 7 def h(x, xs):
-197 8 t(lambda: [*x])
-g 201
-202 8 t(lambda: [*x])
-205 9 t(lambda: (*x,))
-g 209
-210 9 t(lambda: (*x,))
-213 10 t(lambda: {*x})
-g 217
-218 10 t(lambda: {*x})
-221 11 t(lambda: f(1, *x))
-g 225
-226 11 t(lambda: f(1, *x))
-228 12 def s(): xs[1:] = x
-230 13 t(s)
-g 233
-234 13 t(s)
-236 14 def s2(): xs[::2] = x
-238 15 t(s2)
-g 241
-242 15 t(s2)
-244 16 def u():
-246 18 t(u)
-g 249
-250 18 t(u)
-252 19 def u2():
-254 21 t(u2)
-g 257
-258 21 t(u2)
-261 22 t(lambda: list(x))
-g 265
-266 22 t(lambda: list(x))
-269 23 t(lambda: xs + x)
-g 273
-274 23 t(lambda: xs + x)
-276 24 def e(): xs.extend(x)
-278 25 t(e)
-g 281
-282 25 t(e)
-284 26 def e2():
-286 29 t(e2)
-g 289
-290 29 t(e2)
-f 187 295 7 h
-298 30 h(1, [1, 2, 3])
-305 31 h(None, [1, 2, 3])
-308 32 h(1.5, [1, 2, 3])
-f 299 311 1 <module>
-315 30 h(1, [1, 2, 3])
+f 85 104 11 <lambda>
+106 12 def s(): xs[1:] = x
+f 107 112 12 s
+114 14 def s2(): xs[::2] = x
+f 115 120 14 s2
+122 16 def u():
+126 17 a, b = x
+f 123 128 16 u
+130 19 def u2():
+134 20 a, *b = x
+f 131 142 19 u2
+144 22 t(lambda: list(x))
+f 145 153 22 <lambda>
+155 23 t(lambda: xs + x)
+f 156 163 23 <lambda>
+165 24 def e(): xs.extend(x)
+f 166 172 24 e
+174 26 def e2():
+179 28 xs += x
+f 175 182 26 e2
+185 7 def h(x, xs):
+196 8 t(lambda: [*x])
+g 200
+201 8 t(lambda: [*x])
+204 9 t(lambda: (*x,))
+g 208
+209 9 t(lambda: (*x,))
+212 10 t(lambda: {*x})
+g 216
+217 10 t(lambda: {*x})
+220 11 t(lambda: f(1, *x))
+g 224
+225 11 t(lambda: f(1, *x))
+227 12 def s(): xs[1:] = x
+229 13 t(s)
+g 232
+233 13 t(s)
+235 14 def s2(): xs[::2] = x
+237 15 t(s2)
+g 240
+241 15 t(s2)
+243 16 def u():
+245 18 t(u)
+g 248
+249 18 t(u)
+251 19 def u2():
+253 21 t(u2)
+g 256
+257 21 t(u2)
+260 22 t(lambda: list(x))
+g 264
+265 22 t(lambda: list(x))
+268 23 t(lambda: xs + x)
+g 272
+273 23 t(lambda: xs + x)
+275 24 def e(): xs.extend(x)
+277 25 t(e)
+g 280
+281 25 t(e)
+283 26 def e2():
+285 29 t(e2)
+g 288
+289 29 t(e2)
+f 186 294 7 h
+297 30 h(1, [1, 2, 3])
+304 31 h(None, [1, 2, 3])
+307 32 h(1.5, [1, 2, 3])
+f 298 310 1 <module>
+314 30 h(1, [1, 2, 3])

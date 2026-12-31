@@ -621,9 +621,19 @@ bool translate_text(std::string& out, const str& s, Append&& append, bool once =
     };
     out.reserve(s.view().size());
     if (s.size() == Int(static_cast<std::int64_t>(s.view().size()))) {   // (ASCII alone)
-        for (const char c : s.view())
-            if (!step(static_cast<unsigned char>(c)))
+        const std::string_view t = s.view();
+        for (std::size_t i = 0; i < t.size();) {
+            // (a run of characters whose own is known and one: in their places at once)
+            char run[256];
+            const std::size_t most = (std::min)(t.size() - i, sizeof run);
+            std::size_t n = 0;
+            for (; n < most && kept[static_cast<unsigned char>(t[i + n])] == One; ++n)
+                run[n] = to[static_cast<unsigned char>(t[i + n])];
+            out.append(run, n);
+            i += n;
+            if (n < most && !step(static_cast<unsigned char>(t[i++])))
                 return false;
+        }
         return true;
     }
     for (const char32_t c : code_points_of(s))
@@ -641,6 +651,11 @@ int parse_int_base(std::string_view text, int base, std::int64_t& out);
 // prefix, as parse_int_base does.
 SNAKEHEAD_RAISES Int parse_big(std::string_view text, int base);
 }  // namespace detail
+
+// The int of the `count` ASCII digits (18 at most) at the character `at`, or -1 (stdlib/datetime.py)
+Int digits_at(const str& s, const Int& at, const Int& count);
+// os.path.normpath() of a POSIX path (stdlib/posixpath.py)
+str posix_normpath(const str& path);
 
 // ord(c)
 SNAKEHEAD_INLINE Int ord(const str& c)
@@ -1317,6 +1332,7 @@ SNAKEHEAD_INLINE TextPart plain_part(const T& v, [[maybe_unused]] std::string*& 
 template <class... Parts>
 str format(const Parts&... parts)
 {
+    // (always a new str, f"{s}" too: the compiler grows s in place after it)
     if constexpr (sizeof...(Parts) > 0 && (detail::is_plain_part<Parts> && ...)) {
         constexpr std::size_t numbers = (std::size_t{0} + ... + (detail::is_number_part<Parts> ? 1 : 0));
         std::string held[numbers + 1];

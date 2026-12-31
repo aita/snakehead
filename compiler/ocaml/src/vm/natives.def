@@ -102,6 +102,8 @@ binascii.base64_data = snakehead::binascii::base64_data
 binascii.base64_text = snakehead::binascii::base64_text
 binascii.hex_data = snakehead::binascii::hex_data
 binascii.hex_text = snakehead::binascii::hex_text
+binascii.qp_data = snakehead::binascii::qp_data
+binascii.qp_text = snakehead::binascii::qp_text
 bit_count = enum_bit_count_
 bytearray.fromhex
 bytearray.new = snakehead::bytearray
@@ -109,11 +111,14 @@ bytearray.of_count
 bytearray.of_ints
 bytearray.of_view
 bytes.fromhex
+bytes.give_back = snakehead::give_back
 bytes.maketrans = snakehead::bytes_maketrans
 bytes.new = snakehead::bytes
+bytes.of_ascii = snakehead::ffi::of_ascii
 bytes.of_count
 bytes.of_ints
 bytes.of_view
+bytes.unset = snakehead::unset_bytes
 chr
 decimal.product = snakehead::decimal::product
 decimal.thread_number = snakehead::decimal::thread_number
@@ -137,6 +142,7 @@ dict.setdefault
 dict.update
 divmod_f
 dyn.bump = snakehead::dyn::bump
+dyn.chain = snakehead::dyn::chain_of
 dyn.hand = snakehead::dyn::hand
 dyn.handed = snakehead::dyn::handed_over
 dyn.has_vars = snakehead::dyn::has_vars
@@ -146,6 +152,10 @@ dyn.note_ordered = snakehead::dyn::note_ordered
 dyn.note_vars = snakehead::dyn::note_vars
 dyn.own_names = snakehead::dyn::own_names
 dyn.set_vars = snakehead::dyn::set_vars
+dyn.heap_down = snakehead::dyn::heap_down
+dyn.heap_up = snakehead::dyn::heap_up
+dyn.starmap = snakehead::dyn::starmap_of
+dyn.zip_longest = snakehead::dyn::zip_longest_of
 encode_ascii = snakehead::encode_ascii
 encode_latin1 = snakehead::encode_latin1
 encode_named = snakehead::encode_named
@@ -464,6 +474,7 @@ str.center
 str.chars
 str.count
 str.count_at
+str.digits_at = snakehead::digits_at
 str.endswith
 str.endswith_any
 str.endswith_at
@@ -491,6 +502,7 @@ str.lstrip
 str.maketrans
 str.maketrans_d
 str.partition
+str.posix_normpath = snakehead::posix_normpath
 str.removeprefix
 str.removesuffix
 str.replace

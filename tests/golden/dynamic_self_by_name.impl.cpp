@@ -107,18 +107,15 @@ SNK_SMALL Any plain(dict<str, Any> _dyn_kw)
 // L41: def says(f, **kw):
 void says(Any f, dict<str, Any> _dyn_kw)
 {
-    SNK_DEF("says", 41, void);
-    SNK_ROOTS(f, _dyn_kw, (Any) kw, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    SNK_DEF("says", 41, void);  SNK_ROOTS(f, (Any) kw, (Any) tmp_1);
 
     Any kw = py::box(_dyn_kw);  SNK_KEEP(kw); SNK_GC();
     SNK_TRY {
         // L43: print(f(**kw))
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kw});
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(43);
-        Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
-                SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(43);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(43);
+        Any tmp_1 = py::dyn::no_arguments();  SNK_KEEP(tmp_1); SNK_CHECK(43);
+        Any tmp_2 = py::dyn::keywords_of(kw);  SNK_CHECK(43);
+        Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK(43);
+        py::print(tmp_3);  SNK_CHECK_GC(43);
     } SNK_EXCEPT(TypeError, e) {
         py::print("TypeError:", py::text_of_exception(e));  SNK_CHECK_GC(45);
     } SNK_END_TRY

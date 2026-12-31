@@ -42,7 +42,7 @@ inline str defpath{};
 inline Optional<str> altsep = Optional<str>{std::monostate{}};
 inline str devnull{};
 
-// L44: def join(a: StrPath, *p: StrPath) -> str:
+// L46: def join(a: StrPath, *p: StrPath) -> str:
 // Join two or more pathname components, inserting '/' as needed.
 // If any component is an absolute path, all previous path components
 // will be discarded.  An empty last part will result in a path that
@@ -50,12 +50,12 @@ inline str devnull{};
 str join(std::variant<::snk::snakehead_files::PathLike*, str> a,
         tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>> p);
 
-// L61: def split(p: StrPath) -> tuple[str, str]:
+// L63: def split(p: StrPath) -> tuple[str, str]:
 // Split a pathname.  Returns tuple "(head, tail)" where "tail" is
 // everything after the final slash.  Either part may be empty.
 std::pair<str, str> split(std::variant<::snk::snakehead_files::PathLike*, str> p);
 
-// L114: def dirname(p: StrPath) -> str:
+// L116: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
 SNK_SMALL str dirname(std::variant<::snk::snakehead_files::PathLike*, str> p);
 

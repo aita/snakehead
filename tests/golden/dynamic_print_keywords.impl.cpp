@@ -25,8 +25,7 @@ constexpr const char* snk_file_ = "dynamic_print_keywords.py";
 // L4: def log(*a, **k):
 SNK_SMALL void log(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
-    SNK_DEF("log", 4, void);
-    SNK_ROOTS(_dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    SNK_DEF("log", 4, void);  SNK_ROOTS(_dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
@@ -51,9 +50,8 @@ SNK_SMALL void log(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
             SNK_KEEP(tmp_1); SNK_CHECK_GC(4);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {py::box(str("LOG")), a});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(4);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});  SNK_KEEP(tmp_3); SNK_CHECK_GC(4);
-    py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
-            SNK_DROP(tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(4);
+    Any tmp_3 = py::dyn::keywords_of(k);  SNK_CHECK(4);
+    py::dyn::call_spread(tmp_1, tmp_2, tmp_3);  SNK_CHECK(4);
 }
 
 // dynamic_print_keywords.py's top, which the initialisation runs.
@@ -112,9 +110,8 @@ void snk_h_top()
             SNK_KEEP(tmp_2); SNK_CHECK_GC(7);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list*00", {py::box(Int(1)), py::box(Int(2))});
             SNK_KEEP(tmp_3); SNK_CHECK_GC(7);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {dynamic_print_keywords::opts});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(7);
-    py::dyn::run(py::dyn::Op(37), "/*", {tmp_2, tmp_3, tmp_4});  SNK_CHECK_GC(7);
+    Any tmp_4 = py::dyn::keywords_of(dynamic_print_keywords::opts);  SNK_KEEP(tmp_4); SNK_CHECK(7);
+    py::dyn::call_spread(tmp_2, tmp_3, tmp_4);  SNK_CHECK(7);
     Any tmp_5 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::print_>,
             fn<void(tuple_of<Any>, Any, Any, Any, Any)>>(::snk::_dyn_builtins::print_,
@@ -138,7 +135,7 @@ void snk_h_top()
     Any tmp_7 = py::dyn::run(py::dyn::Op(49), "kwargs*10",
             {dynamic_print_keywords::opts, py::box(str("end")), py::box(str(".\n"))});
             SNK_KEEP(tmp_7); SNK_CHECK_GC(7);
-    py::dyn::run(py::dyn::Op(37), "/*", {tmp_5, tmp_6, tmp_7});  SNK_CHECK_GC(7);
+    py::dyn::call_spread(tmp_5, tmp_6, tmp_7);  SNK_CHECK(7);
     // L8: log("err", file=sys.stderr); log("fl", flush=True)
     tuple_of<Any> _dyn_a = tuple_of<Any>{py::box(str("err"))};  SNK_KEEP(_dyn_a); SNK_GC();
     ::snk::io::TextIOWrapper* _sys_stderr_1 = ::snk::io::_sys_stderr();

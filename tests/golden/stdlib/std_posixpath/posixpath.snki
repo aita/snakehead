@@ -10,9 +10,10 @@ def splitdrive(p: PathLike | str) -> tuple[str, str]: noalloc; escapes p
 def splitroot(p: PathLike | str) -> tuple[str, str, str]: may allocate; escapes p
 def basename(p: PathLike | str) -> str: may allocate; escapes p
 def dirname(p: PathLike | str) -> str: may raise MemoryError, OverflowError; may allocate; escapes p
-def normpath(path: PathLike | str) -> str: may raise ValueError; may allocate; escapes path
+def _normal(name: str) -> str: may allocate
+def normpath(path: PathLike | str) -> str: may allocate; escapes path
 def _common(a: list[str], b: list[str]) -> int: noalloc
 def commonpath(paths: Iterator[str]) -> str: may raise ValueError; may allocate
 def commonprefix(m: Iterator[str]) -> str: may raise ValueError; may allocate
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate
-cpp-interface d6e2ec878d098754364c5840bf080f07
+cpp-interface 8d581abaf3a0d8cec86c7485ec9f779e

@@ -5,9 +5,10 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// sha1() and sha256() of every length about their blocks, at once and in parts: the processor's
-//         instructions
-// for them (runtime/native/hacl/snakehead_sha_x86.h) give what the C does.
+// The digests of every length about the blocks, at once and in parts: the processor's instructions
+//         for SHA-1 and SHA-256
+// (runtime/native/hacl/snakehead_sha_x86.h) and the steps of the others (snakehead_blocks.h) give
+//         what CPython does.
 module;
 
 #include <string_view>
@@ -17,11 +18,12 @@ module;
 export module std_hashlib_blocks;
 
 import snakehead;
+import hashlib;
 
 namespace snk::std_hashlib_blocks {
 
 namespace py = snakehead;
-using py::bytes, py::str;
+using py::Int, py::bytes, py::str;
 
 }  // namespace snk::std_hashlib_blocks
 
@@ -30,6 +32,13 @@ export namespace snk::std_hashlib_blocks {
 inline bytes DATA{};
 inline str name{};
 inline bool snk_h_set_name{};
+inline Int size{};
+inline bool snk_h_set_size{};
+inline bytes BIG{};
+inline ::snk::hashlib::Hash_* h{};
+inline bool snk_h_set_h{};
+inline Int i{};
+inline bool snk_h_set_i{};
 
 // L10: def all_of(name: str) -> str:
 str all_of(str name);
@@ -39,6 +48,10 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, DATA);
     py::trace(tracer, name);
+    py::trace(tracer, size);
+    py::trace(tracer, BIG);
+    py::trace(tracer, h);
+    py::trace(tracer, i);
 }
 
 // std_hashlib_blocks.py's top, which the initialisation runs.

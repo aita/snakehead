@@ -140,8 +140,7 @@ void says(tuple_of<Any> _dyn_args)
         // L16: print(x.throw(*args))
         Any tmp_1 = py::dyn::method_there(site_throw_1, py::dyn::from_iterator(x));
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
-                SNK_KEEP(tmp_2); SNK_CHECK_GC(16);
+        Any tmp_2 = py::dyn::positional_of(args);  SNK_KEEP(tmp_2); SNK_CHECK(16);
         Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                 SNK_KEEP(tmp_3); SNK_CHECK_GC(16);
         Any tmp_4 = py::dyn::run(py::dyn::Op(36), "throw/*", {tmp_1, tmp_2, tmp_3});

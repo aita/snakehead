@@ -112,7 +112,7 @@ l 589 590
 714 114 d.update(other._snk_held())
 719 116 d.update(other)
 724 119 def _new(cls, *args):
-731 121 return cls(*args)
+730 121 return cls(*args)
 742 0 
 748 28 _nothing = _Nothing()   # (what no dict of the program's holds)
 750 822 def update(self, other=(), /, **kwds):
@@ -159,18 +159,18 @@ f 53 61 6 <lambda>
 70 10 d: object = field(default_factory=lambda: defaultdict(int))
 f 65 77 6 <lambda>
 84 21 def make(cls, **k): return cls(**k)
-f 85 96 21 make
-99 4 from collections import defaultdict
-130 0 
-135 13 d = {"a": 1}
-139 14 x, y = T(**d), T(**d)
-155 15 x.b.append(3); x.c["z"] = 1; x.d["q"] += 1; x.f[1] = 2
-179 16 print(x, y, x.f, y.f)
-192 17 print(T(*[5, "B"]), T(*(6,), e="E"), [t.a for t in map(T, [1, 2])], T(**{"a": 2, "c": 0}))
-234 22 u = make(U, a=9); u.g.add(1); print(u, make(U, a=1).g, make(T, a=3, b=1).b)
+f 85 94 21 make
+97 4 from collections import defaultdict
+127 0 
+132 13 d = {"a": 1}
+136 14 x, y = T(**d), T(**d)
+148 15 x.b.append(3); x.c["z"] = 1; x.d["q"] += 1; x.f[1] = 2
+172 16 print(x, y, x.f, y.f)
+185 17 print(T(*[5, "B"]), T(*(6,), e="E"), [t.a for t in map(T, [1, 2])], T(**{"a": 2, "c": 0}))
+231 22 u = make(U, a=9); u.g.add(1); print(u, make(U, a=1).g, make(T, a=3, b=1).b)
 253 23 try: T(**{})
-l 254 263
-265 24 except TypeError as e: print(e)
-l 264 267
-f 100 268 1 <module>
-272 4 from collections import defaultdict
+l 254 260
+262 24 except TypeError as e: print(e)
+l 261 264
+f 98 265 1 <module>
+269 4 from collections import defaultdict

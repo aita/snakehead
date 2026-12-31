@@ -83,6 +83,23 @@
 #define SNAKEHEAD_GC_PREFETCH(p) static_cast<void>(p)
 #endif
 
+namespace snakehead::gc {
+namespace {
+
+/* Bytes of a cell that its caller writes at once, all of them: they are not cleared before. */
+struct Gap {
+    std::size_t from = 0, size = 0;
+};
+void clear_around(void *p, std::size_t bytes, Gap gap) noexcept
+{
+    std::memset(p, 0, gap.size == 0 ? bytes : gap.from);
+    if (gap.size != 0)
+        std::memset(static_cast<char *>(p) + gap.from + gap.size, 0, bytes - gap.from - gap.size);
+}
+
+}  // namespace
+}  // namespace snakehead::gc
+
 #include "space.inc"
 
 namespace snakehead::gc {
@@ -342,6 +359,7 @@ struct Records {
      * free list, and allocate_slow() makes one its class's current page before it takes a new one. */
     std::vector<PageHeader *> vacant[size_classes];
     std::map<std::uintptr_t, Large> larges;
+    std::vector<std::map<std::uintptr_t, Large>::node_type> spare_nodes;  /* of ones freed: the next ones' */
     Stack grey;
     /* The barrier's log: what was stored into the heap (and what was made)
      * while the mark under way was open, not marked yet. The collector marks
@@ -567,12 +585,12 @@ std::size_t run_pages_for(std::size_t bytes) noexcept
  * memory): of a page of its medium class, or a run of pages of its own. The
  * classes' cursors and free cells are `blocks`, their pages go to `pages`. */
 void *take_block(std::uint16_t id, detail::BlockClass *blocks, std::vector<PageHeader *> &pages, std::size_t bytes,
-                 std::uint64_t swept) noexcept
+                 std::uint64_t swept, Gap gap = {}) noexcept
 {
     if (bytes > medium_max) {
         const std::size_t n = run_pages_for(bytes);
         std::uint32_t committed = 0;
-        PageHeader *pg = take_run(n, page_header + bytes, id, &committed);
+        PageHeader *pg = take_run(n, page_header + bytes, id, &committed, gap);
         if (pg == nullptr)
             return nullptr;
         /* (the header's bytes are zero already, and so is the cell) */
@@ -605,7 +623,7 @@ void *take_block(std::uint16_t id, detail::BlockClass *blocks, std::vector<PageH
         c.limit = static_cast<char *>(p) + pg->cells * cell;
     }
     detail::page_of(p)->used += 1;
-    std::memset(p, 0, bytes);
+    clear_around(p, bytes, gap);
     return p;
 }
 
@@ -722,8 +740,17 @@ double pace() noexcept
     return times;
 }
 
+/* A freed large object's entry out of the table, its node kept for the next one; the entry after it. */
+std::map<std::uintptr_t, Large>::iterator drop_node(Records &r, std::map<std::uintptr_t, Large>::iterator it) noexcept
+{
+    if (r.spare_nodes.size() >= 1024)
+        return r.larges.erase(it);
+    r.spare_nodes.push_back(r.larges.extract(it++));
+    return it;
+}
+
 /* A spare of `bytes` bytes, zeroed (null: none). */
-void *take_spare(Records &r, std::size_t bytes) noexcept
+void *take_spare(Records &r, std::size_t bytes, Gap gap) noexcept
 {
     auto it = r.spares.find(bytes);
     if (it == r.spares.end())
@@ -734,7 +761,7 @@ void *take_spare(Records &r, std::size_t bytes) noexcept
         r.spares.erase(it);
     r.reusable_bytes -= bytes;
     unpoison(p, bytes);
-    std::memset(p, 0, bytes);
+    clear_around(p, bytes, gap);
     return p;
 }
 
@@ -981,25 +1008,40 @@ Records &make_records(Heap &h) noexcept
 
 namespace detail {
 
+Status allocate_large(Heap &h, std::size_t bytes, std::size_t from, std::size_t size, void **out) noexcept
+{
+    Records &r = records(h);
+    if (h.state.id == 0) [[unlikely]]
+        return Status::out_of_memory;
+    void *p = take_spare(r, bytes, {from, size});
+    if (p == nullptr)
+        p = take_block(h.state.id, r.blocks, r.block_pages, bytes, r.sweep_number, {from, size});
+    if (p == nullptr)
+        return Status::out_of_memory;
+    const Cell c = cell_of(p);
+    c.page->alloc[c.word()] |= c.bit();
+    owner(h.state.id).content.store(true, std::memory_order_relaxed);
+    if (r.spare_nodes.empty()) {
+        r.larges[reinterpret_cast<std::uintptr_t>(p)] = Large{bytes, 0, r.sweep_number};
+    } else {
+        auto node = std::move(r.spare_nodes.back());
+        r.spare_nodes.pop_back();
+        node.key() = reinterpret_cast<std::uintptr_t>(p);
+        node.mapped() = Large{bytes, 0, r.sweep_number};
+        r.larges.insert(std::move(node));
+    }
+    count_allocated(h, bytes);
+    *out = p;
+    return Status::ok;
+}
+
 Status allocate_slow(Heap &h, std::size_t bytes, void **out) noexcept
 {
     Records &r = records(h);
     if (h.state.id == 0) [[unlikely]]
         return Status::out_of_memory;  /* (no id left: more heaps than the side table names) */
-    if (bytes > small_max) {
-        void *p = take_spare(r, bytes);
-        if (p == nullptr)
-            p = take_block(h.state.id, r.blocks, r.block_pages, bytes, r.sweep_number);
-        if (p == nullptr)
-            return Status::out_of_memory;
-        const Cell c = cell_of(p);
-        c.page->alloc[c.word()] |= c.bit();
-        owner(h.state.id).content.store(true, std::memory_order_relaxed);
-        r.larges[reinterpret_cast<std::uintptr_t>(p)] = Large{bytes, 0, r.sweep_number};
-        count_allocated(h, bytes);
-        *out = p;
-        return Status::ok;
-    }
+    if (bytes > small_max)
+        return allocate_large(h, bytes, 0, 0, out);
     /* The class's page is full and nothing is free: a vacant page, else a new one. */
     const std::size_t k = (bytes - 1) / alignment;
     const std::size_t cell = (k + 1) * alignment;
@@ -1269,7 +1311,7 @@ void release_large(Heap &h, const void *p) noexcept
     }
     c.page->alloc[c.word()] &= ~c.bit();
     c.page->mark[c.word()] &= ~c.bit();
-    r.larges.erase(it);
+    drop_node(r, it);
     fill_freed(cell, size);
     give_block(r.blocks, cell, size, &r.empty_blocks);
     r.sealed = false;
@@ -1531,7 +1573,7 @@ std::int64_t sweep_larges(Records &r, std::int64_t budget, std::uint64_t *freed)
                 bits->local[c.word()].fetch_and(~c.bit(), std::memory_order_acq_rel);
             give_spare(r, reinterpret_cast<void *>(it->first), l.size);
             *freed += 1;
-            it = r.larges.erase(it);
+            it = drop_node(r, it);
         }
         if (it == r.larges.end())
             r.larges_left = false;

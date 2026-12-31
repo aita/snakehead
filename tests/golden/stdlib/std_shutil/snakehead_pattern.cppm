@@ -64,6 +64,7 @@ struct Pattern : Object {
     bool _ends{};
     str _before{};
     str _after{};
+    Int _star{};
 
     void init_(str pattern, bool fold, str sep = "");
 

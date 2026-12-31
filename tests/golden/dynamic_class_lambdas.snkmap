@@ -167,7 +167,7 @@ f 465 541 65 g
 544 103 def other(self, a):
 546 104 return "other", a
 550 125 def k(o):
-558 126 return o.x(3), hasattr(o, "x"), callable(o.x)
+559 126 return o.x(3), hasattr(o, "x"), callable(o.x)
 f 551 566 125 k
 568 7 __eq__ = lambda self, o: True
 f 569 573 7 <lambda>

@@ -563,18 +563,16 @@ Any nested(Any a)
 void attempt(Any f, tuple_of<Any> _dyn_args)
 {
     SNK_DEF("attempt", 121, void);
-    SNK_ROOTS(f, _dyn_args, (Any) args, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (str) print_arg0);
+    SNK_ROOTS(f, _dyn_args, (Any) args, (Any) tmp_1, (Any) tmp_2, (str) print_arg0);
 
     Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
     SNK_TRY {
         // L123: print(f(*args))
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(123);
+        Any tmp_1 = py::dyn::positional_of(args);  SNK_KEEP(tmp_1); SNK_CHECK(123);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(123);
-        Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
-                SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(123);
-        py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(123);
+        Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(123);
+        py::print(tmp_3);  SNK_CHECK_GC(123);
     } SNK_EXCEPT(Exception, e) {
         // L125: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();

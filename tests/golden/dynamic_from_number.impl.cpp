@@ -51,8 +51,7 @@ void says(tuple_of<Any> _dyn_args)
                 SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
         Any tmp_2 = py::dyn::method_there(site_from_number_1, tmp_1);
                 SNK_KEEP(tmp_2); SNK_CHECK(17);
-        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
-                SNK_KEEP(tmp_3); SNK_CHECK_GC(17);
+        Any tmp_3 = py::dyn::positional_of(args);  SNK_KEEP(tmp_3); SNK_CHECK(17);
         Any tmp_4 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                 SNK_KEEP(tmp_4); SNK_CHECK_GC(17);
         Any tmp_5 = py::dyn::run(py::dyn::Op(36), "from_number/*", {tmp_2, tmp_3, tmp_4});
@@ -73,6 +72,7 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_from_number_1{"from_number"};
     static constinit const py::dyn::Site site_from_number_2{"from_number"};
+    static constinit const py::dyn::Site site_from_number_3{"from_number"};
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
                     (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12,
                     (py::shadow::ErasedWide) held, (Any) x_item_1, (Any) x_1, (Any) tmp_13,
@@ -137,11 +137,11 @@ void snk_h_top()
             SNK_KEEP(held27); SNK_CHECK_GC(27);
     Any tmp_15 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("float"))});
             SNK_KEEP(tmp_15); SNK_CHECK_GC(27);
-    Any held27_2 = py::dyn::run(py::dyn::Op(49), "hasattr", {tmp_15, py::box(str("from_number"))});
+    Any held27_2 = py::box(py::dyn::hasattr_of(site_from_number_2, tmp_15));
             SNK_KEEP(held27_2); SNK_CHECK_GC(27);
     Any tmp_16 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("float"))});
             SNK_KEEP(tmp_16); SNK_CHECK_GC(27);
-    Any tmp_17 = py::dyn::getattr(site_from_number_2, tmp_16);  SNK_KEEP(tmp_17); SNK_CHECK(27);
+    Any tmp_17 = py::dyn::getattr(site_from_number_3, tmp_16);  SNK_KEEP(tmp_17); SNK_CHECK(27);
     Any tmp_18 = py::dyn::run(py::dyn::Op(49), "map",
             {tmp_17, py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});
             SNK_KEEP(tmp_18); SNK_CHECK_GC(27);

@@ -1133,7 +1133,7 @@ SNK_SMALL Any IntEnum::to_bytes(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwd
     Any tmp_1 = py::dyn::method_there(site_to_bytes_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(262);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(262);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(262);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "to_bytes/*", {tmp_1, args, tmp_2});  SNK_CHECK(262);
     return tmp_3;
 }
@@ -1657,7 +1657,7 @@ SNK_SMALL Any StrEnum::capitalize(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_k
     Any tmp_1 = py::dyn::method_there(site_capitalize_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(336);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(336);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(336);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "capitalize/*", {tmp_1, args, tmp_2});
             SNK_CHECK(336);
     return tmp_3;
@@ -1680,7 +1680,7 @@ SNK_SMALL Any StrEnum::casefold(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwd
     Any tmp_1 = py::dyn::method_there(site_casefold_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(339);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(339);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(339);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "casefold/*", {tmp_1, args, tmp_2});  SNK_CHECK(339);
     return tmp_3;
 }
@@ -1702,7 +1702,7 @@ SNK_SMALL Any StrEnum::center(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any tmp_1 = py::dyn::method_there(site_center_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(342);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(342);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(342);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "center/*", {tmp_1, args, tmp_2});  SNK_CHECK(342);
     return tmp_3;
 }
@@ -1724,7 +1724,7 @@ SNK_SMALL Any StrEnum::count(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any tmp_1 = py::dyn::method_there(site_count_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(345);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(345);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(345);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "count/*", {tmp_1, args, tmp_2});  SNK_CHECK(345);
     return tmp_3;
 }
@@ -1746,7 +1746,7 @@ SNK_SMALL Any StrEnum::encode(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any tmp_1 = py::dyn::method_there(site_encode_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(348);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(348);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(348);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "encode/*", {tmp_1, args, tmp_2});  SNK_CHECK(348);
     return tmp_3;
 }
@@ -1768,7 +1768,7 @@ SNK_SMALL Any StrEnum::endswith(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwd
     Any tmp_1 = py::dyn::method_there(site_endswith_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(351);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(351);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(351);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "endswith/*", {tmp_1, args, tmp_2});  SNK_CHECK(351);
     return tmp_3;
 }
@@ -1790,7 +1790,7 @@ SNK_SMALL Any StrEnum::expandtabs(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_k
     Any tmp_1 = py::dyn::method_there(site_expandtabs_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(354);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(354);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(354);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "expandtabs/*", {tmp_1, args, tmp_2});
             SNK_CHECK(354);
     return tmp_3;
@@ -1813,7 +1813,7 @@ SNK_SMALL Any StrEnum::find(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any tmp_1 = py::dyn::method_there(site_find_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(357);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(357);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(357);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "find/*", {tmp_1, args, tmp_2});  SNK_CHECK(357);
     return tmp_3;
 }
@@ -1835,7 +1835,7 @@ SNK_SMALL Any StrEnum::format(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any tmp_1 = py::dyn::method_there(site_format_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(360);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(360);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(360);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "format/*", {tmp_1, args, tmp_2});  SNK_CHECK(360);
     return tmp_3;
 }
@@ -1857,7 +1857,7 @@ SNK_SMALL Any StrEnum::format_map(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_k
     Any tmp_1 = py::dyn::method_there(site_format_map_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(363);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(363);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(363);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "format_map/*", {tmp_1, args, tmp_2});
             SNK_CHECK(363);
     return tmp_3;
@@ -1880,7 +1880,7 @@ SNK_SMALL Any StrEnum::index(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any tmp_1 = py::dyn::method_there(site_index_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(366);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(366);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(366);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "index/*", {tmp_1, args, tmp_2});  SNK_CHECK(366);
     return tmp_3;
 }
@@ -1902,7 +1902,7 @@ SNK_SMALL Any StrEnum::isalnum(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds
     Any tmp_1 = py::dyn::method_there(site_isalnum_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(369);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(369);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(369);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "isalnum/*", {tmp_1, args, tmp_2});  SNK_CHECK(369);
     return tmp_3;
 }
@@ -1924,7 +1924,7 @@ SNK_SMALL Any StrEnum::isalpha(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds
     Any tmp_1 = py::dyn::method_there(site_isalpha_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(372);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(372);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(372);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "isalpha/*", {tmp_1, args, tmp_2});  SNK_CHECK(372);
     return tmp_3;
 }
@@ -1946,7 +1946,7 @@ SNK_SMALL Any StrEnum::isascii_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwd
     Any tmp_1 = py::dyn::method_there(site_isascii_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(375);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(375);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(375);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "isascii/*", {tmp_1, args, tmp_2});  SNK_CHECK(375);
     return tmp_3;
 }
@@ -1968,7 +1968,7 @@ SNK_SMALL Any StrEnum::isdecimal(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kw
     Any tmp_1 = py::dyn::method_there(site_isdecimal_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(378);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(378);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(378);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "isdecimal/*", {tmp_1, args, tmp_2});  SNK_CHECK(378);
     return tmp_3;
 }
@@ -1990,7 +1990,7 @@ SNK_SMALL Any StrEnum::isdigit(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds
     Any tmp_1 = py::dyn::method_there(site_isdigit_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(381);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(381);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(381);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "isdigit/*", {tmp_1, args, tmp_2});  SNK_CHECK(381);
     return tmp_3;
 }
@@ -2012,7 +2012,7 @@ SNK_SMALL Any StrEnum::isidentifier(tuple_of<Any> _dyn_args, dict<str, Any> _dyn
     Any tmp_1 = py::dyn::method_there(site_isidentifier_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(384);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(384);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(384);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "isidentifier/*", {tmp_1, args, tmp_2});
             SNK_CHECK(384);
     return tmp_3;
@@ -2035,7 +2035,7 @@ SNK_SMALL Any StrEnum::islower(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds
     Any tmp_1 = py::dyn::method_there(site_islower_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(387);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(387);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(387);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "islower/*", {tmp_1, args, tmp_2});  SNK_CHECK(387);
     return tmp_3;
 }
@@ -2057,7 +2057,7 @@ SNK_SMALL Any StrEnum::isnumeric(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kw
     Any tmp_1 = py::dyn::method_there(site_isnumeric_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(390);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(390);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(390);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "isnumeric/*", {tmp_1, args, tmp_2});  SNK_CHECK(390);
     return tmp_3;
 }
@@ -2079,7 +2079,7 @@ SNK_SMALL Any StrEnum::isprintable(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_
     Any tmp_1 = py::dyn::method_there(site_isprintable_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(393);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(393);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(393);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "isprintable/*", {tmp_1, args, tmp_2});
             SNK_CHECK(393);
     return tmp_3;
@@ -2102,7 +2102,7 @@ SNK_SMALL Any StrEnum::isspace(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds
     Any tmp_1 = py::dyn::method_there(site_isspace_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(396);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(396);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(396);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "isspace/*", {tmp_1, args, tmp_2});  SNK_CHECK(396);
     return tmp_3;
 }
@@ -2124,7 +2124,7 @@ SNK_SMALL Any StrEnum::istitle(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds
     Any tmp_1 = py::dyn::method_there(site_istitle_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(399);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(399);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(399);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "istitle/*", {tmp_1, args, tmp_2});  SNK_CHECK(399);
     return tmp_3;
 }
@@ -2146,7 +2146,7 @@ SNK_SMALL Any StrEnum::isupper(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds
     Any tmp_1 = py::dyn::method_there(site_isupper_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(402);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(402);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(402);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "isupper/*", {tmp_1, args, tmp_2});  SNK_CHECK(402);
     return tmp_3;
 }
@@ -2168,7 +2168,7 @@ SNK_SMALL Any StrEnum::join(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any tmp_1 = py::dyn::method_there(site_join_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(405);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(405);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(405);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "join/*", {tmp_1, args, tmp_2});  SNK_CHECK(405);
     return tmp_3;
 }
@@ -2190,7 +2190,7 @@ SNK_SMALL Any StrEnum::ljust(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any tmp_1 = py::dyn::method_there(site_ljust_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(408);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(408);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(408);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "ljust/*", {tmp_1, args, tmp_2});  SNK_CHECK(408);
     return tmp_3;
 }
@@ -2212,7 +2212,7 @@ SNK_SMALL Any StrEnum::lower(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any tmp_1 = py::dyn::method_there(site_lower_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(411);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(411);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(411);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "lower/*", {tmp_1, args, tmp_2});  SNK_CHECK(411);
     return tmp_3;
 }
@@ -2234,7 +2234,7 @@ SNK_SMALL Any StrEnum::lstrip(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any tmp_1 = py::dyn::method_there(site_lstrip_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(414);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(414);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(414);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "lstrip/*", {tmp_1, args, tmp_2});  SNK_CHECK(414);
     return tmp_3;
 }
@@ -2256,7 +2256,7 @@ SNK_SMALL Any StrEnum::partition(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kw
     Any tmp_1 = py::dyn::method_there(site_partition_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(417);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(417);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(417);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "partition/*", {tmp_1, args, tmp_2});  SNK_CHECK(417);
     return tmp_3;
 }
@@ -2278,7 +2278,7 @@ SNK_SMALL Any StrEnum::removeprefix(tuple_of<Any> _dyn_args, dict<str, Any> _dyn
     Any tmp_1 = py::dyn::method_there(site_removeprefix_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(420);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(420);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(420);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "removeprefix/*", {tmp_1, args, tmp_2});
             SNK_CHECK(420);
     return tmp_3;
@@ -2301,7 +2301,7 @@ SNK_SMALL Any StrEnum::removesuffix(tuple_of<Any> _dyn_args, dict<str, Any> _dyn
     Any tmp_1 = py::dyn::method_there(site_removesuffix_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(423);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(423);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(423);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "removesuffix/*", {tmp_1, args, tmp_2});
             SNK_CHECK(423);
     return tmp_3;
@@ -2324,7 +2324,7 @@ SNK_SMALL Any StrEnum::replace(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds
     Any tmp_1 = py::dyn::method_there(site_replace_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(426);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(426);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(426);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "replace/*", {tmp_1, args, tmp_2});  SNK_CHECK(426);
     return tmp_3;
 }
@@ -2346,7 +2346,7 @@ SNK_SMALL Any StrEnum::rfind(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any tmp_1 = py::dyn::method_there(site_rfind_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(429);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(429);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(429);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "rfind/*", {tmp_1, args, tmp_2});  SNK_CHECK(429);
     return tmp_3;
 }
@@ -2368,7 +2368,7 @@ SNK_SMALL Any StrEnum::rindex(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any tmp_1 = py::dyn::method_there(site_rindex_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(432);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(432);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(432);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "rindex/*", {tmp_1, args, tmp_2});  SNK_CHECK(432);
     return tmp_3;
 }
@@ -2390,7 +2390,7 @@ SNK_SMALL Any StrEnum::rjust(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any tmp_1 = py::dyn::method_there(site_rjust_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(435);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(435);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(435);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "rjust/*", {tmp_1, args, tmp_2});  SNK_CHECK(435);
     return tmp_3;
 }
@@ -2412,7 +2412,7 @@ SNK_SMALL Any StrEnum::rpartition(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_k
     Any tmp_1 = py::dyn::method_there(site_rpartition_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(438);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(438);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(438);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "rpartition/*", {tmp_1, args, tmp_2});
             SNK_CHECK(438);
     return tmp_3;
@@ -2435,7 +2435,7 @@ SNK_SMALL Any StrEnum::rsplit(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any tmp_1 = py::dyn::method_there(site_rsplit_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(441);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(441);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(441);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "rsplit/*", {tmp_1, args, tmp_2});  SNK_CHECK(441);
     return tmp_3;
 }
@@ -2457,7 +2457,7 @@ SNK_SMALL Any StrEnum::rstrip(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any tmp_1 = py::dyn::method_there(site_rstrip_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(444);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(444);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(444);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "rstrip/*", {tmp_1, args, tmp_2});  SNK_CHECK(444);
     return tmp_3;
 }
@@ -2479,7 +2479,7 @@ SNK_SMALL Any StrEnum::split(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any tmp_1 = py::dyn::method_there(site_split_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(447);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(447);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(447);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "split/*", {tmp_1, args, tmp_2});  SNK_CHECK(447);
     return tmp_3;
 }
@@ -2501,7 +2501,7 @@ SNK_SMALL Any StrEnum::splitlines(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_k
     Any tmp_1 = py::dyn::method_there(site_splitlines_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(450);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(450);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(450);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "splitlines/*", {tmp_1, args, tmp_2});
             SNK_CHECK(450);
     return tmp_3;
@@ -2524,7 +2524,7 @@ SNK_SMALL Any StrEnum::startswith(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_k
     Any tmp_1 = py::dyn::method_there(site_startswith_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(453);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(453);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(453);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "startswith/*", {tmp_1, args, tmp_2});
             SNK_CHECK(453);
     return tmp_3;
@@ -2547,7 +2547,7 @@ SNK_SMALL Any StrEnum::strip(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any tmp_1 = py::dyn::method_there(site_strip_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(456);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(456);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(456);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "strip/*", {tmp_1, args, tmp_2});  SNK_CHECK(456);
     return tmp_3;
 }
@@ -2569,7 +2569,7 @@ SNK_SMALL Any StrEnum::swapcase(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwd
     Any tmp_1 = py::dyn::method_there(site_swapcase_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(459);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(459);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(459);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "swapcase/*", {tmp_1, args, tmp_2});  SNK_CHECK(459);
     return tmp_3;
 }
@@ -2591,7 +2591,7 @@ SNK_SMALL Any StrEnum::title(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any tmp_1 = py::dyn::method_there(site_title_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(462);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(462);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(462);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "title/*", {tmp_1, args, tmp_2});  SNK_CHECK(462);
     return tmp_3;
 }
@@ -2613,7 +2613,7 @@ SNK_SMALL Any StrEnum::translate(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kw
     Any tmp_1 = py::dyn::method_there(site_translate_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(465);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(465);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(465);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "translate/*", {tmp_1, args, tmp_2});  SNK_CHECK(465);
     return tmp_3;
 }
@@ -2635,7 +2635,7 @@ SNK_SMALL Any StrEnum::upper(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any tmp_1 = py::dyn::method_there(site_upper_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(468);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(468);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(468);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "upper/*", {tmp_1, args, tmp_2});  SNK_CHECK(468);
     return tmp_3;
 }
@@ -2657,7 +2657,7 @@ SNK_SMALL Any StrEnum::zfill(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
     Any tmp_1 = py::dyn::method_there(site_zfill_1,
             py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
             SNK_KEEP(tmp_1); SNK_CHECK(471);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_2); SNK_CHECK(471);
+    Any tmp_2 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_2); SNK_CHECK(471);
     Any tmp_3 = py::dyn::run(py::dyn::Op(36), "zfill/*", {tmp_1, args, tmp_2});  SNK_CHECK(471);
     return tmp_3;
 }

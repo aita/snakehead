@@ -102,7 +102,7 @@ file _dyn_vars.impl.cpp ../../stdlib/_dyn_vars.py
 52 51 _note_ordered(self._snk_of)
 53 52 return d
 57 54 held = "_snk_d" if isinstance(self._snk_of, dict) else "_snk_l" if isinstance(self._snk_of, list) else ""
-67 55 return {name.removeprefix("_snk_cached_"): d[name] for name in d if name != held}
+68 55 return {name.removeprefix("_snk_cached_"): d[name] for name in d if name != held}
 86 57 def _snk_named(self):
 91 59 return attributes_to_sort(self._snk_of)
 96 61 def __len__(self):
@@ -185,70 +185,70 @@ file _dyn_vars.impl.cpp ../../stdlib/_dyn_vars.py
 583 155 """The dict of x's attributes in some order: what `sorted(vars(x))` goes over (Dynamic.built_in_values)."""
 586 156 d = _vars_in_any_order(of)
 589 157 return {name.removeprefix("_snk_cached_"): d[name] for name in d}
-604 160 def object_dict(of):
-608 161 if _has_vars(of):
-610 162 return ObjectDict(of)
-615 163 if isinstance(of, type):
-620 164 raise TypeError("the __dict__ of a class is not supported by Snakehead yet")
-623 165 _vars_in_any_order(of)   # (or its TypeError)
-627 166 if hasattr(type(of), "__slots__"):
-634 167 raise TypeError(f"the attributes of a '{type(of).__name__}' object, whose class has __slots__, as a dict are not supported by Snakehead yet")
-642 168 _note_vars(of)
-644 169 return ObjectDict(of)
-649 9 from _dyn_collections import DictBase
-654 0 
-657 37 _no_items = {}   # (what the base holds, which nothing here reads: one for all)
-663 9 from _dyn_collections import DictBase
-g 724
-725 9 from _dyn_collections import DictBase
-g 727
-728 9 from _dyn_collections import DictBase
-g 730
-731 9 from _dyn_collections import DictBase
-g 733
-734 9 from _dyn_collections import DictBase
-g 736
-737 9 from _dyn_collections import DictBase
-g 739
-740 9 from _dyn_collections import DictBase
-g 742
-743 9 from _dyn_collections import DictBase
-g 745
-746 9 from _dyn_collections import DictBase
-g 748
-749 9 from _dyn_collections import DictBase
-g 751
-752 9 from _dyn_collections import DictBase
-g 754
-755 9 from _dyn_collections import DictBase
-g 757
-758 9 from _dyn_collections import DictBase
-g 761
-762 9 from _dyn_collections import DictBase
-g 764
-765 9 from _dyn_collections import DictBase
-g 767
-768 9 from _dyn_collections import DictBase
-g 770
-771 9 from _dyn_collections import DictBase
-g 773
-774 9 from _dyn_collections import DictBase
-g 776
-777 9 from _dyn_collections import DictBase
-g 779
-780 9 from _dyn_collections import DictBase
-g 782
-783 9 from _dyn_collections import DictBase
-g 785
-786 9 from _dyn_collections import DictBase
-g 790
-791 9 from _dyn_collections import DictBase
-g 794
-795 9 from _dyn_collections import DictBase
-g 797
-798 9 from _dyn_collections import DictBase
-g 800
-801 9 from _dyn_collections import DictBase
+603 160 def object_dict(of):
+607 161 if _has_vars(of):
+609 162 return ObjectDict(of)
+614 163 if isinstance(of, type):
+619 164 raise TypeError("the __dict__ of a class is not supported by Snakehead yet")
+622 165 _vars_in_any_order(of)   # (or its TypeError)
+626 166 if hasattr(type(of), "__slots__"):
+633 167 raise TypeError(f"the attributes of a '{type(of).__name__}' object, whose class has __slots__, as a dict are not supported by Snakehead yet")
+641 168 _note_vars(of)
+643 169 return ObjectDict(of)
+648 9 from _dyn_collections import DictBase
+653 0 
+656 37 _no_items = {}   # (what the base holds, which nothing here reads: one for all)
+662 9 from _dyn_collections import DictBase
+g 723
+724 9 from _dyn_collections import DictBase
+g 726
+727 9 from _dyn_collections import DictBase
+g 729
+730 9 from _dyn_collections import DictBase
+g 732
+733 9 from _dyn_collections import DictBase
+g 735
+736 9 from _dyn_collections import DictBase
+g 738
+739 9 from _dyn_collections import DictBase
+g 741
+742 9 from _dyn_collections import DictBase
+g 744
+745 9 from _dyn_collections import DictBase
+g 747
+748 9 from _dyn_collections import DictBase
+g 750
+751 9 from _dyn_collections import DictBase
+g 753
+754 9 from _dyn_collections import DictBase
+g 756
+757 9 from _dyn_collections import DictBase
+g 760
+761 9 from _dyn_collections import DictBase
+g 763
+764 9 from _dyn_collections import DictBase
+g 766
+767 9 from _dyn_collections import DictBase
+g 769
+770 9 from _dyn_collections import DictBase
+g 772
+773 9 from _dyn_collections import DictBase
+g 775
+776 9 from _dyn_collections import DictBase
+g 778
+779 9 from _dyn_collections import DictBase
+g 781
+782 9 from _dyn_collections import DictBase
+g 784
+785 9 from _dyn_collections import DictBase
+g 789
+790 9 from _dyn_collections import DictBase
+g 793
+794 9 from _dyn_collections import DictBase
+g 796
+797 9 from _dyn_collections import DictBase
+g 799
+800 9 from _dyn_collections import DictBase
 file dyn_vars_loop.cppm dyn_vars_loop.py
 30 6 class N:
 52 12 class M:
@@ -277,13 +277,13 @@ f 67 91 25 shown
 124 39 return out
 f 102 125 35 pairs
 128 0 
-151 13 z = 1
-154 42 n = N(a=1, b="x")
-161 43 n.c = 3
-164 44 print(pairs(n), pairs(N()))
-170 45 m = M()
-174 46 m.q = 2
-177 47 setattr(m, "r", [3])
+152 13 z = 1
+155 42 n = N(a=1, b="x")
+162 43 n.c = 3
+165 44 print(pairs(n), pairs(N()))
+172 45 m = M()
+176 46 m.q = 2
+179 47 setattr(m, "r", [3])
 183 48 m.a = "changed"
 190 49 print(pairs(m), pairs(M()))
 197 50 k = K()

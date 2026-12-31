@@ -2577,6 +2577,8 @@ constexpr NativeEntry native_table[] = {
     {"b.copy", NV(x) *r = wbytes(ba(a[0]).copy()); NE},
     {"binascii.hex_text", NV(x) *r = wbytes(snakehead::binascii::hex_text(as_bytes(a[0]))); NE},
     {"binascii.hex_data", NV(x) *r = wbytes(snakehead::binascii::hex_data(as_bytes(a[0]))); NE},
+    {"binascii.qp_data", NV(x) *r = wbytes(snakehead::binascii::qp_data(as_bytes(a[0]), a[1].u != 0)); NE},
+    {"binascii.qp_text", NV(x) *r = wbytes(snakehead::binascii::qp_text(as_bytes(a[0]), a[1].u != 0, a[2].u != 0, a[3].u != 0)); NE},
     {"binascii.base64_text", NV(x) *r = wbytes(snakehead::binascii::base64_text(as_bytes(a[0]), a[1].i != 0)); NE},
     {"binascii.base64_data", NV(x) *r = wbytes(snakehead::binascii::base64_data(as_bytes(a[0]))); NE},
     {"b.erase_slice", NV(x)
@@ -2705,6 +2707,11 @@ constexpr NativeEntry native_table[] = {
     {"dyn.note_ordered", NV(x) *r = wp(nullptr); NE},
     {"dyn.module_is", NV(x) *r = to_w(snakehead::dyn::module_is(to_any(a[0]), as_str(a[1]))); NE},
     {"dyn.own_names", NV(x) *r = to_w(snakehead::dyn::own_names(to_any(a[0]))); NE},
+    {"dyn.heap_down", NV(x) *r = wi(0); NE},   // (False, None: stdlib/_dyn_heapq.py and _dyn_itertools.py do it)
+    {"dyn.heap_up", NV(x) *r = wi(0); NE},
+    {"dyn.starmap", NV(x) *r = wp(nullptr); NE},
+    {"dyn.chain", NV(x) *r = wp(nullptr); NE},
+    {"dyn.zip_longest", NV(x) *r = wp(nullptr); NE},
     {"dyn.hand", NV(x) *r = hand_word(a[0], iv(a[1])); NE},
     {"dyn.handed", NV(x) snakehead::handed_now = 0; *r = a[0]; NE},
     {"list.own", NV(x) if (a[0].p != nullptr) (void)snakehead::dyn::changing_typed(a[0].p); *r = wi(0); NE},
@@ -3123,6 +3130,11 @@ constexpr NativeEntry native_table[] = {
     {"math.pow", NV(x) *r = wf(snakehead::math::pow(a[0].f, a[1].f)); NE},
     {"str.isdecimal", NV(x) *r = wi(as_str(a[0]).isdecimal_()); NE},
     {"str.isnumeric", NV(x) *r = wi(as_str(a[0]).isnumeric_()); NE},
+    {"str.digits_at", NV(x) *r = wI(snakehead::digits_at(as_str(a[0]), iv(a[1]), iv(a[2]))); NE},
+    {"str.posix_normpath", NV(x) *r = of_str(snakehead::posix_normpath(as_str(a[0]))); NE},
+    {"bytes.give_back", NV(x) *r = wp(nullptr); NE},   // (left to the collector)
+    {"bytes.of_ascii", NV(x) *r = wp(nullptr); NE},   // (none: the caller encodes it)
+    {"bytes.unset", NV(x) *r = wbytes(snakehead::unset_bytes(iv(a[0]))); NE},
     {"str.isalnum", NV(x) *r = wi(as_str(a[0]).isalnum_()); NE},
     {"str.istitle", NV(x) *r = wi(as_str(a[0]).istitle_()); NE},
     {"str.isprintable", NV(x) *r = wi(as_str(a[0]).isprintable_()); NE},

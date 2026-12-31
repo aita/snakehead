@@ -17,6 +17,9 @@
 // Changes: a pattern is a list of pieces, not a regular expression.
 module;
 
+#include <cstdint>
+#include <tuple>
+#include <utility>
 #include "snakehead/check.hpp"
 
 module snakehead_pattern;
@@ -26,7 +29,336 @@ import snakehead;
 namespace snk::snakehead_pattern {
 
 namespace py = snakehead;
-using py::str;
+using py::Any, py::Int, py::Object, py::list, py::str;
+
+// L25: def __init__(self, kind: int, chars: str, ranges: list[tuple[str, str]]) -> None:
+void Piece::init_(Int kind, str chars, list<std::pair<str, str>> ranges)
+{
+    this->kind = py::stored<Int>(this, kind);
+    this->chars = py::stored<str>(this, chars);
+    this->ranges = py::stored<list<std::pair<str, str>>>(this, ranges);
+}
+
+// L30: def takes(self, c: str) -> bool:
+bool Piece::takes(str c)
+{
+    Int kind = this->kind;
+    if (kind == snakehead_pattern::LITERAL) {
+        return c == this->chars;
+    }
+    if (kind == snakehead_pattern::ANY) {
+        return true;
+    }
+    if (kind == snakehead_pattern::NEVER) {
+        return false;
+    }
+    bool found = this->chars.contains(c);
+    if (!found) {
+        for (auto [low, high] : this->ranges) {
+            if (low <= c && c <= high) {
+                found = true;
+                break;
+            }
+        }
+    }
+    return found == (kind == snakehead_pattern::SET);
+}
+
+}  // namespace snk::snakehead_pattern
+
+namespace snk::snakehead_pattern {
+
+// L91: def __init__(self, pattern: str, fold: bool, sep: str = "") -> None:
+void Pattern::init_(str pattern, bool fold, str sep)
+{
+    SNK_LIB_FRAME(void);
+
+    this->_sep = py::stored<str>(this, sep);
+    this->_fold = fold;
+            SNK_ROOTS_IN(py::ctx(), this, pattern, sep, (py::shadow::ErasedWide) held,
+                    (list<std::pair<str, str>>) none, (str) c, (list<Piece*>) snk_u, (Int) k_from_1,
+                    (Int) k_to_1, (py::RangeLoop<true>) k_range_1, (Int) k_big_1);
+    this->_pieces = py::stored<list<Piece*>>(this, list<Piece*>());
+    if (fold) {
+        pattern = pattern.lower();  SNK_KEEP(pattern);
+    }
+    this->_ends = sep == "" && pattern.count("*") == 1 && !pattern.contains("?") &&
+            !pattern.contains("[");
+    auto held = pattern.partition("*");  SNK_KEEP(held);
+    auto& [before, _, after] = held;  SNK_CHECK(99);
+    this->_before = py::stored<str>(this, before);
+    this->_after = py::stored<str>(this, after);
+    list<std::pair<str, str>> none;  SNK_KEEP(none);
+    std::int64_t i = 0;
+    std::int64_t n = py::len(pattern).value();
+    while (i < n) {
+        str c = pattern.unchecked(i);  SNK_KEEP(c);
+        i += 1;
+        if (c == "*") {
+            while (i < n && pattern.code_unchecked(i) == U'*') {
+                i += 1;
+            }
+            this->_pieces.append(py::init(py::make<Piece>(), snakehead_pattern::STAR, "", none));
+        } else if (c == "?") {
+            this->_pieces.append(py::init(py::make<Piece>(), snakehead_pattern::ANY, "", none));
+        } else if (c == "[") {
+            std::int64_t j = i;
+            if (j < n && pattern.code_unchecked(j) == U'!') {
+                j += 1;
+            }
+            if (j < n && pattern.code_unchecked(j) == U']') {
+                j += 1;
+            }
+            while (j < n && pattern.code_unchecked(j) != U']') {
+                j += 1;
+            }
+            if (j >= n) {
+                this->_pieces.append(py::init(py::make<Piece>(), snakehead_pattern::LITERAL, "[",
+                        none));
+            } else {
+                // L125: self._pieces.append(_set(pattern[i:j]))
+                list<Piece*> snk_u = this->_pieces;  SNK_KEEP(snk_u);
+                Piece* _set_1 = snakehead_pattern::_set(pattern.slice(i, j));  SNK_CHECK(125);
+                snk_u.append(_set_1);  SNK_DROP(snk_u);
+                i = j + 1;
+            }
+        } else {
+            this->_pieces.append(py::init(py::make<Piece>(), snakehead_pattern::LITERAL, c, none));
+        }
+                SNK_DROP(c);
+    }
+            SNK_DROP(none, pattern);
+    this->_star = py::stored<Int>(this, -1);
+    if (sep == "") {
+        // L132: for k in range(len(self._pieces)):
+        //           if self._pieces[k].kind == STAR:
+        //               if self._star >= 0:
+        //                   self._star = -1
+        //                   break
+        //               self._star = k
+        Int k_from_1 = Int(0);  SNK_KEEP(k_from_1);
+        Int k_to_1 = py::len(this->_pieces);  SNK_KEEP(k_to_1);
+        std::int64_t k_a_1 = 0;
+        std::int64_t k_b_1 = 0;
+        bool k_cut_1 = false;
+        py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
+                SNK_KEEP(k_from_1, k_to_1);
+        if (k_cut_1) {
+            py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
+                    SNK_KEEP(k_range_1);
+            Int k_big_1;  SNK_KEEP(k_big_1);
+            for (; k_range_1.next(k_big_1); ) {  SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1);
+                if (this->_pieces.unchecked(k_big_1.value())->kind == snakehead_pattern::STAR) {
+                    if (this->_star >= 0) {
+                        this->_star = py::stored<Int>(this, -1);
+                        break;
+                    }
+                    this->_star = py::stored<Int>(this, k_big_1);
+                }
+            }
+        } else {
+            for (std::int64_t k = k_a_1; k < k_b_1; k++) {
+                if (this->_pieces.unchecked(k)->kind == snakehead_pattern::STAR) {
+                    if (this->_star >= 0) {
+                        this->_star = py::stored<Int>(this, -1);
+                        break;
+                    }
+                    this->_star = py::small(k);
+                }
+            }
+        }
+    }
+}
+
+// L139: def matches(self, name: str) -> bool:
+bool Pattern::matches(str name)
+{
+    SNK_LIB_FRAME(bool);
+    SNK_ROOTS_IN(py::ctx(), this, name, (list<Piece*>) pieces, (Int) one, (Int) k,
+            (py::RangeLoop<false>) k_range_1, (py::RangeLoop<true>) k_range_2);
+
+    if (this->_fold) {
+        name = name.lower();  SNK_KEEP(name);
+    }
+    if (this->_ends) {
+        return py::len(name) >= py::small(py::len(this->_before).value() +
+                py::len(this->_after).value()) && name.startswith(this->_before) &&
+                name.endswith(this->_after);
+    }
+    list<Piece*> pieces = this->_pieces;  SNK_KEEP(pieces);
+    std::int64_t n = py::len(name).value();
+    std::int64_t m = py::len(pieces).value();
+    Int one = this->_star;  SNK_KEEP(one);
+    Int k;  SNK_KEEP(k);
+    if (one >= 0) {
+        if (n < m - 1) {
+            return false;
+        }
+        Int k_from_1 = Int(m - 1);
+        Int k_to_1 = one;
+        py::RangeLoop<false> k_range_1 = py::RangeLoop<false>(k_from_1, k_to_1, -1);
+                SNK_KEEP(k_range_1);
+        for (; k_range_1.next(k); ) {  SNK_KEEP(k); SNK_KEEP_MOVED(k_range_1);
+            if (!pieces.unchecked(k.value())->takes(name.unchecked(n - m + k.value()))) {
+                return false;
+            }
+        }
+        Int k_from_2 = Int(0);
+        Int k_to_2 = one;
+        py::RangeLoop<true> k_range_2 = py::RangeLoop<true>(k_from_2, k_to_2, 1);
+                SNK_KEEP(k_range_2);
+        for (; k_range_2.next(k); ) {  SNK_KEEP(k); SNK_KEEP_MOVED(k_range_2);
+            // L155: if not pieces[k].takes(name[k]):
+            //           return False
+            Piece* item_1 = nullptr;
+            SNK_REQUIRE(pieces.item(k, item_1), 155);
+            Piece* self_1 = item_1;
+            str item_2{};
+            SNK_REQUIRE(name.item(k, item_2), 155);
+            if (!self_1->takes(item_2)) {
+                return false;
+            }
+        }
+        return true;
+    }
+    Int i = 0;
+    k = 0;  SNK_KEEP(k);
+    Int star = -1;
+    Int tried = 0;
+    while (i < py::small(n)) {
+        if (k < py::small(m) && pieces.unchecked(k.value())->kind == snakehead_pattern::STAR) {
+            star = k;
+            tried = i;
+            k += 1;  SNK_KEEP(k);
+        } else if (k < py::small(m) &&
+                pieces.unchecked(k.value())->takes(name.unchecked(i.value())) &&
+                !(pieces.unchecked(k.value())->kind == snakehead_pattern::ANY &&
+                name.unchecked(i.value()) == this->_sep)) {
+            i += 1;
+            k += 1;  SNK_KEEP(k);
+        } else {
+            // L170: elif star >= 0 and name[tried] != self._sep:
+            //           tried += 1
+            //           i = tried
+            //           k = star + 1
+            //       else:
+            //           return False
+            bool and_1 = star >= 0;
+            if (and_1) {
+                str item_3{};
+                SNK_REQUIRE(name.item(tried, item_3), 170);
+                and_1 = item_3 != this->_sep;
+            }
+            if (and_1) {
+                tried += 1;
+                i = tried;
+                k = py::small(star.value() + 1);  SNK_KEEP(k);
+            } else {
+                return false;
+            }
+        }
+    }
+    while (k < py::small(m) && pieces.unchecked(k.value())->kind == snakehead_pattern::STAR) {
+        k += 1;  SNK_KEEP(k);
+    }
+    return k == py::small(m);
+}
+
+}  // namespace snk::snakehead_pattern
+
+namespace snk::snakehead_pattern {
+
+// L47: def _set(stuff: str) -> Piece:
+// The piece of [stuff].
+Piece* _set(str stuff)
+{
+    SNK_LIB_FRAME(Piece*);
+
+    std::uint64_t chars_room = 0;
+            SNK_ROOTS_IN(py::ctx(), stuff, (str) chars, (list<std::pair<str, str>>) ranges,
+                    (list<str>) chunks, (Int) i, (Int) k, (str) item_1, (str) item_2, (str) item_3,
+                    (py::RangeLoop<true>) k_range_1, (str) chunk);
+    bool negated = stuff.slice(0, 1) == "!";
+    if (negated) {
+        stuff = stuff.slice(1, py::len(stuff));  SNK_KEEP(stuff);
+    }
+    chars_room = 0;
+    str chars = "";  SNK_KEEP(chars);
+    list<std::pair<str, str>> ranges;  SNK_KEEP(ranges);
+    if (!stuff.contains("-")) {
+        chars_room = 0;
+        chars = stuff;  SNK_KEEP(chars);
+    } else {
+        list<str> chunks;  SNK_KEEP(chunks);
+        Int i = 0;  SNK_KEEP(i);
+        std::int64_t n = py::len(stuff).value();
+        Int k = stuff.find("-", 1, n);  SNK_KEEP(k);
+        while (k >= 0) {
+            chunks.append(stuff.slice(i, k));
+            i = k + 1;  SNK_KEEP(i);
+            k = stuff.find("-", k + 3, n);  SNK_KEEP(k);
+        }
+        if (i < py::small(n)) {
+            chunks.append(stuff.slice(i, py::len(stuff)));
+        } else {
+            // L69: chunks[-1] += "-"
+            str item_1{};
+            SNK_REQUIRE(chunks.item(-1, item_1), 69);  SNK_KEEP(item_1);
+            SNK_REQUIRE(chunks.put(-1, item_1 + "-"), 69);  SNK_DROP(item_1);
+        }
+        for (std::int64_t k_i_1 = py::len(chunks).value() - 1; k_i_1 > 0; k_i_1--) {
+            k = k_i_1;  SNK_KEEP(k);
+            // L72: if chunks[k - 1][-1] > chunks[k][0]:
+            //          chunks[k - 1] = chunks[k - 1][:-1] + chunks[k][1:]
+            //          del chunks[k]
+            str item_2{};
+            SNK_REQUIRE(chunks.unchecked(k.value() - 1).item(-1, item_2), 72);  SNK_KEEP(item_2);
+            str item_3{};
+            SNK_REQUIRE(chunks.unchecked(k.value()).item(0, item_3), 72);  SNK_KEEP(item_3);
+            if (item_2 > item_3) {
+                chunks.set_unchecked(k.value() - 1,
+                        chunks.unchecked(k.value() - 1).slice(0, -1) +
+                        chunks.unchecked(k.value()).slice(1,
+                        py::int_constant<std::int64_t{9223372036854775807}>()));
+                chunks.erase(k);  SNK_CHECK(74);
+            }
+                    SNK_DROP(item_2, item_3);
+        }
+        Int k_from_2 = Int(0);
+        Int k_to_2 = py::len(chunks);
+        py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_2, k_to_2, 1);
+                SNK_KEEP(k_range_1);
+        for (; k_range_1.next(k); ) {  SNK_KEEP(k); SNK_KEEP_MOVED(k_range_1);
+            str chunk = chunks.unchecked(k.value());  SNK_KEEP(chunk);
+            std::int64_t start = (k > 0 ? Int(1) : Int(0)).value();
+            std::int64_t end = k < py::small(py::len(chunks).value() - 1)
+                    ? py::len(chunk).value() - 1 : py::len(chunk).value();
+            if (start < end) {
+                chars = py::own::append(chars, chars_room, chunk.slice(start, end));
+                        SNK_KEEP(chars);
+            }
+            if (k > 0) {
+                // L82: ranges.append((chunks[k - 1][-1], chunk[0]))
+                str item_4{};
+                SNK_REQUIRE(chunks.unchecked(k.value() - 1).item(-1, item_4), 82);
+                str item_5{};
+                SNK_REQUIRE(chunk.item(0, item_5), 82);
+                ranges.append(std::pair<str, str>{item_4, item_5});
+            }
+                    SNK_DROP(chunk);
+        }
+    }
+    if (py::len(chars) == 0 && py::len(ranges) == 0) {
+        return py::init(py::make<Piece>(),
+                negated ? snakehead_pattern::ANY : snakehead_pattern::NEVER, "", ranges);
+    }
+    return py::init(py::make<Piece>(), negated ? snakehead_pattern::NOT : snakehead_pattern::SET,
+            py::own::share(chars, chars_room), ranges);
+}
+
+}  // namespace snk::snakehead_pattern
+
+namespace snk::snakehead_pattern {
 
 // ../../stdlib/snakehead_pattern.py's top, which the initialisation runs.
 void snk_h_top()
@@ -60,5 +392,124 @@ void snk_h_init()
         done = false;
     }
 }
+
+// ---- The classes' tables: for the collector and for reflection ----
+
+void Piece::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->kind);
+    py::trace(t, this->chars);
+    py::trace(t, this->ranges);
+}
+
+const py::GcType Piece::gc_type{sizeof(Piece), &py::trace_object<Piece>, nullptr, false, 0,
+        &Piece::descriptor};
+const py::Descriptor Piece::descriptor{"snakehead_pattern.Piece", nullptr, &Piece::gc_type,
+        "snakehead_pattern", py::type_id("snakehead_pattern", "Piece"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Piece>};
+
+void Pattern::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->_sep);
+    py::trace(t, this->_fold);
+    py::trace(t, this->_pieces);
+    py::trace(t, this->_ends);
+    py::trace(t, this->_before);
+    py::trace(t, this->_after);
+    py::trace(t, this->_star);
+}
+
+const py::GcType Pattern::gc_type{sizeof(Pattern), &py::trace_object<Pattern>, nullptr, false, 0,
+        &Pattern::descriptor};
+const py::Descriptor Pattern::descriptor{"snakehead_pattern.Pattern", nullptr, &Pattern::gc_type,
+        "snakehead_pattern", py::type_id("snakehead_pattern", "Pattern"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Pattern>};
+// the names of class Piece for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_Piece_fields_[] = {
+    {"kind", [](Object* o) -> Any { return py::box(static_cast<Piece*>(o)->kind); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Piece*>(o)->kind = py::stored<Int>(o, x); }, true},
+    {"chars", [](Object* o) -> Any { return py::box(static_cast<Piece*>(o)->chars); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<Piece*>(o)->chars = py::stored<str>(o, x); }, true},
+    {"ranges",
+        [](Object* o) -> Any { return py::dyn::box_list(static_cast<Piece*>(o)->ranges,
+        "list[tuple[str, str]]"); }, [](Object* o,
+        const Any& v) { const auto x = py::dyn::given<py::dyn::Given::Keep>(v,
+        [](const Any& v) -> list<std::pair<str, str>> {
+         return py::dyn::to_list_by<std::pair<str, str>>(v, "list[tuple[str, str]]",
+        [](const Any& x) -> std::pair<str, str> {
+         return [](const Any& t) { return std::pair<str, str>{py::dyn::to_str(py::dyn::item(t, 0)),
+        py::dyn::to_str(py::dyn::item(t, 1))}; }(py::dyn::tuple_sized(x, 2, "tuple[str, str]")); });
+        }); if (py::raised()) return; static_cast<Piece*>(o)->ranges =
+        py::stored<list<std::pair<str, str>>>(o, x); }, false,
+        [](Object* o, Object* set, bool fill) {
+         return py::dyn::field_list(o, static_cast<Piece*>(o)->ranges, set, fill); }},
+};
+static const py::dyn::Param snk_dyn_Piece_params0_[] =
+        {{"kind", 0, false}, {"chars", 0, false}, {"ranges", 0, false}};
+static const py::dyn::Param snk_dyn_Piece_params1_[] = {{"c", 0, false}};
+static const py::dyn::Method snk_dyn_Piece_methods_[] = {
+    {"__init__", snk_dyn_Piece_params0_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_str(a[1]);
+        const auto a2_ = py::dyn::given<py::dyn::Given::Keep>(a[2],
+        [](const Any& v) -> list<std::pair<str, str>> {
+         return py::dyn::to_list_by<std::pair<str, str>>(v, "list[tuple[str, str]]",
+        [](const Any& x) -> std::pair<str, str> {
+         return [](const Any& t) { return std::pair<str, str>{py::dyn::to_str(py::dyn::item(t, 0)),
+        py::dyn::to_str(py::dyn::item(t, 1))}; }(py::dyn::tuple_sized(x, 2, "tuple[str, str]")); });
+        }); if (py::raised()) return Any(); static_cast<Piece*>(o)->init_(a0_, a1_, a2_);
+        return Any(); }},
+    {"takes", snk_dyn_Piece_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Piece*>(o)->takes(a0_)); }},
+};
+static const py::dyn::Param snk_dyn_Piece_init_[] =
+        {{"kind", 0, false}, {"chars", 0, false}, {"ranges", 0, false}};
+static const py::dyn::ClassTable snk_dyn_Piece_{&Piece::descriptor, snk_dyn_Piece_fields_, 3,
+        snk_dyn_Piece_methods_, 2, nullptr, 0, nullptr, snk_dyn_Piece_init_, 3,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = py::dyn::to_str(a[1]);
+        const auto a2_ = py::dyn::given<py::dyn::Given::Keep>(a[2],
+        [](const Any& v) -> list<std::pair<str, str>> {
+         return py::dyn::to_list_by<std::pair<str, str>>(v, "list[tuple[str, str]]",
+        [](const Any& x) -> std::pair<str, str> {
+         return [](const Any& t) { return std::pair<str, str>{py::dyn::to_str(py::dyn::item(t, 0)),
+        py::dyn::to_str(py::dyn::item(t, 1))}; }(py::dyn::tuple_sized(x, 2, "tuple[str, str]")); });
+        }); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<Piece>(), a0_, a1_, a2_))); }, "Piece.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<Piece>};
+static const bool snk_dyn_Piece_registered_ = py::dyn::register_class(&snk_dyn_Piece_);
+// the names of class Pattern for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Param snk_dyn_Pattern_params0_[] =
+        {{"pattern", 0, false}, {"fold", 0, false}, {"sep", 0, true}};
+static const py::dyn::Param snk_dyn_Pattern_params1_[] = {{"name", 0, false}};
+static const py::dyn::Method snk_dyn_Pattern_methods_[] = {
+    {"__init__", snk_dyn_Pattern_params0_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_bool(a[1]);
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<str>("") : py::dyn::to_str(a[2]));
+        if (py::raised()) return Any(); static_cast<Pattern*>(o)->init_(a0_, a1_, a2_);
+        return Any(); }},
+    {"matches", snk_dyn_Pattern_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        return py::box(static_cast<Pattern*>(o)->matches(a0_)); }},
+};
+static const py::dyn::Param snk_dyn_Pattern_init_[] =
+        {{"pattern", 0, false}, {"fold", 0, false}, {"sep", 0, true}};
+static const py::dyn::ClassTable snk_dyn_Pattern_{&Pattern::descriptor, nullptr, 0,
+        snk_dyn_Pattern_methods_, 2, nullptr, 0, nullptr, snk_dyn_Pattern_init_, 3,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = py::dyn::to_bool(a[1]);
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<str>("") : py::dyn::to_str(a[2]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<Pattern>(), a0_, a1_, a2_))); }, "Pattern.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<Pattern>};
+static const bool snk_dyn_Pattern_registered_ = py::dyn::register_class(&snk_dyn_Pattern_);
 
 }  // namespace snk::snakehead_pattern

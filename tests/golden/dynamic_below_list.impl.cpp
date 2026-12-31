@@ -509,15 +509,12 @@ void snk_h_top()
     L* l_14 = py::init_rooted(py::make<L>(), py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
             SNK_KEEP(l_14); SNK_CHECK_GC(23);
     Any tmp_32 = py::box(l_14);  SNK_KEEP(tmp_32); SNK_CHECK_GC(23);
-    Any tmp_33 = py::dyn::run(py::dyn::Op(49), "args*1", {tmp_32});
-            SNK_KEEP(tmp_33); SNK_CHECK_GC(23);
+    Any tmp_33 = py::dyn::positional_of(tmp_32);  SNK_KEEP(tmp_33); SNK_CHECK(23);
     D* d_3 = py::init_rooted(py::make<D>(), tuple_of<Any>(),
             dict<str, Any>{{"x", py::box(Int(1))}});  SNK_KEEP(d_3); SNK_CHECK_GC(23);
     Any tmp_34 = py::box(d_3);  SNK_KEEP(tmp_34); SNK_CHECK_GC(23);
-    Any tmp_35 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {tmp_34});
-            SNK_KEEP(tmp_35); SNK_CHECK_GC(23);
-    Any tmp_36 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_31, tmp_33, tmp_35});
-            SNK_KEEP(tmp_36); SNK_CHECK_GC(23);
+    Any tmp_35 = py::dyn::keywords_of(tmp_34);  SNK_KEEP(tmp_35); SNK_CHECK(23);
+    Any tmp_36 = py::dyn::call_spread(tmp_31, tmp_33, tmp_35);  SNK_KEEP(tmp_36); SNK_CHECK(23);
     py::print(tmp_36);  SNK_CHECK_GC(23);
     SNK_TRY {
         // L24: {L(): 1}

@@ -110,26 +110,26 @@ g 441
 454 42 print(ended("x", *names, end=grow(names, "q")), names)
 g 461
 462 42 print(ended("x", *names, end=grow(names, "q")), names)
-480 43 print(only(*names, grow(names, "r")), names)
-g 487
-488 43 print(only(*names, grow(names, "r")), names)
-505 56 names = ["a"]
-508 57 print(Wide(names).cells, Row(*names, last=grow(names, "t")).cells)
-525 77 b = Bag()
-527 78 print(max(gen(2), default=tr(1, 9)))
-548 79 print(max(b, default=tr(2, 9)))
-571 80 print(sum(b, tr(3, 1)), sum(gen(2), start=tr(4, 1)))
-596 81 print(sum((x * y for x in b for y in b), tr(5, 1)))
-617 82 print(max((x for x in b), default=tr(6, 1)))
-641 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
-g 661
-662 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
-677 84 print(list(enumerate(b, tr(9, 1))))
-f 375 692 1 <module>
-696 0 
-g 811
-g 815
-g 835
-g 855
-g 874
-g 887
+479 43 print(only(*names, grow(names, "r")), names)
+g 486
+487 43 print(only(*names, grow(names, "r")), names)
+503 56 names = ["a"]
+506 57 print(Wide(names).cells, Row(*names, last=grow(names, "t")).cells)
+523 77 b = Bag()
+525 78 print(max(gen(2), default=tr(1, 9)))
+546 79 print(max(b, default=tr(2, 9)))
+569 80 print(sum(b, tr(3, 1)), sum(gen(2), start=tr(4, 1)))
+594 81 print(sum((x * y for x in b for y in b), tr(5, 1)))
+615 82 print(max((x for x in b), default=tr(6, 1)))
+639 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
+g 659
+660 83 print(sorted(b, reverse=bool(tr(7, 1))), sorted(gen(2), key=lambda x: -x, reverse=tr(8, 1)))
+675 84 print(list(enumerate(b, tr(9, 1))))
+f 375 690 1 <module>
+694 0 
+g 809
+g 813
+g 833
+g 853
+g 872
+g 885

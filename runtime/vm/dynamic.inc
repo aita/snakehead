@@ -4218,11 +4218,11 @@ bool try_getattr(Word v, std::string_view name, Word* out)
         }
         if (const Func* f = seen_method(c, name)) {
             if (is_property(c, name)) {
-                // a property: its getter runs; an AttributeError it raises is "not there"
+                // a property: its getter runs; an AttributeError it raises is pending, "not there" to who has a default
                 Word self = v;
                 const Word r = call_function(f, &self, 1);
                 if (raised()) {
-                    if (!snakehead::raised_is<snakehead::AttributeError>())
+                    if (!snakehead::raised_is<snakehead::AttributeError>() || !has_method(v, "__getattr__"))
                         return true;
                     snakehead::take_raised();
                     return asked_getattr(v, name, out);
@@ -6672,7 +6672,7 @@ void sort_by_keys(Object* xs, Object* keys, bool reverse)
         places[static_cast<std::size_t>(i)] = reverse ? n - 1 - i : i;
     const auto key = [&](std::int64_t i) { return any_of_element(keys, i); };
     if (n > 1 && !snakehead::detail::sort_plain<std::int64_t>(places, key, [](Word w, std::int64_t& k) { return anyw::is_int48(w) && (k = static_cast<std::int64_t>(w.u << 16) >> 16, true); })
-        && !snakehead::detail::sort_plain<std::string_view>(places, key, [](Word w, std::string_view& k) { return is_plain_str(w) && (k = as_str(w).view(), true); })
+        && !snakehead::detail::sort_plain<snakehead::detail::TextKey>(places, key, [](Word w, snakehead::detail::TextKey& k) { return is_plain_str(w) && (k = snakehead::detail::TextKey(as_str(w).view()), true); })
         && !snakehead::detail::sort_plain<double>(places, key, [](Word w, double& k) { return anyw::is_float(w) && (k = any_float(w), true); }))
         snakehead::detail::listsort(places.data(), static_cast<std::ptrdiff_t>(n), [&](std::int64_t a, std::int64_t b) {
             return !raised() && dyn_compare(DOp::Lt, any_of_element(keys, a), any_of_element(keys, b));
@@ -6952,7 +6952,6 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
                     continue;
                 }
                 acc = box_float(floats.value());
-                adds = Plain;
             }
             acc = dyn_binary(DOp::Add, acc, v);
             if (raised())

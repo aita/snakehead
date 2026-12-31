@@ -8,19 +8,20 @@ Piece.__init__: noraise; noalloc
 Piece.takes: noraise; noalloc
 _set: may raise IndexError, KeyError; may allocate: line 49 allocates a str
 Pattern.__init__: may raise ValueError, IndexError, KeyError; may allocate: line 94 allocates a list
-Pattern.matches: may raise IndexError; may allocate: line 132 allocates a str
-_set_end: may raise IndexError; may allocate: line 207 allocates a str
-_chunks: may raise IndexError, KeyError; may allocate: line 219 allocates a str
-translate_part: may raise IndexError, KeyError; may allocate: line 244 allocates a list
-join_translated_parts: noraise; may allocate: line 295 allocates a str
+Pattern.matches: may raise IndexError; may allocate: line 141 allocates a str
+_set_end: may raise IndexError; may allocate: line 227 allocates a str
+_chunks: may raise IndexError, KeyError; may allocate: line 239 allocates a str
+translate_part: may raise IndexError, KeyError; may allocate: line 264 allocates a list
+join_translated_parts: noraise; may allocate: line 315 allocates a str
 $init: noraise; noalloc
 [../../stdlib/fnmatch.py]
 _normcase: noraise; may allocate: line 27 allocates a str
-fnmatch: may raise ValueError, IndexError, KeyError; may allocate: line 46 calls _normcase, which allocates a str (line 27)
-filter: may raise ValueError, IndexError, KeyError; may allocate: line 51 calls _normcase, which allocates a str (line 27)
-filterfalse: may raise ValueError, IndexError, KeyError; may allocate: line 57 calls _normcase, which allocates a str (line 27)
-fnmatchcase: may raise ValueError, IndexError, KeyError; may allocate: line 67 calls Pattern.__init__, which allocates a list (line 94)
-translate: may raise IndexError, KeyError; may allocate: line 76 calls translate_part, which allocates a list (line 244)
+_pattern: may raise ValueError, IndexError, KeyError; may allocate: line 38 allocates a Pattern object (it escapes: passed to a built-in at line 41)
+fnmatch: may raise ValueError, IndexError, KeyError; may allocate: line 60 calls _normcase, which allocates a str (line 27)
+filter: may raise ValueError, IndexError, KeyError; may allocate: line 65 calls _normcase, which allocates a str (line 27)
+filterfalse: may raise ValueError, IndexError, KeyError; may allocate: line 71 calls _normcase, which allocates a str (line 27)
+fnmatchcase: may raise ValueError, IndexError, KeyError; may allocate: line 81 calls _pattern, which allocates a Pattern object (it escapes: passed to a built-in at line 41) (line 38)
+translate: may raise IndexError, KeyError; may allocate: line 90 calls translate_part, which allocates a list (line 264)
 $init: noraise; may allocate: line 2 calls $init, which allocates a str (line 24)
 [std_fnmatch.py]
 main: may raise IndexError, KeyError, ValueError; may allocate: line 8 allocates a list

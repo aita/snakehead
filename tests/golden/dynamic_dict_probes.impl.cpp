@@ -122,16 +122,16 @@ void main()
     Any snk_u_17 = py::box(std::pair<Any, Any>{tmp_11, py::box(Int(1))});
             SNK_KEEP(snk_u_17); SNK_GC();
     Any tmp_12 = py::dyn::run(py::dyn::Op(49), "dict_of",
-            {snk_u_15, snk_u_16, snk_u_17, py::box(Int(1))});  SNK_KEEP(tmp_12); SNK_CHECK_GC(28);
-    py::dyn::callmethod(site_update_2, tmp_9, {tmp_12});  SNK_CHECK(28);
-    py::print(dynamic_dict_probes::LOG);  SNK_CHECK_GC(29);
-    dynamic_dict_probes::LOG.clear();  SNK_GC();
-    Any comp = py::dyn::run(py::dyn::Op(49), "dict", {});
-            SNK_KEEP(comp);
+            {snk_u_15, snk_u_16, snk_u_17, py::box(Int(1))});
+            SNK_KEEP(tmp_12);
             SNK_DROP(d, snk_u, snk_u_1, snk_u_10, snk_u_11, snk_u_12, snk_u_13, snk_u_14);
             SNK_DROP(snk_u_15, snk_u_16, snk_u_17, snk_u_2, snk_u_3, snk_u_4, snk_u_5, snk_u_6);
-            SNK_DROP(snk_u_7, snk_u_8, snk_u_9, tmp_1, tmp_10, tmp_11, tmp_12, tmp_2);
-            SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(31);
+            SNK_DROP(snk_u_7, snk_u_8, snk_u_9, tmp_1, tmp_10, tmp_11, tmp_2, tmp_3);
+            SNK_DROP(tmp_4, tmp_5, tmp_6, tmp_7, tmp_8); SNK_CHECK_GC(28);
+    py::dyn::callmethod(site_update_2, tmp_9, {tmp_12});  SNK_DROP(tmp_12, tmp_9); SNK_CHECK(28);
+    py::print(dynamic_dict_probes::LOG);  SNK_CHECK_GC(29);
+    dynamic_dict_probes::LOG.clear();  SNK_GC();
+    Any comp = py::dyn::empty_dict();  SNK_KEEP(comp); SNK_CHECK(31);
     for (std::int64_t i = 0; i < 9; ) {  SNK_GC_POLL(31);
         const std::int64_t i_end_1 = py::range_block_end(i, 9, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -140,7 +140,8 @@ void main()
                     SNK_KEEP(tmp_13); SNK_CHECK(31);
             Any snk_u_18 = py::box(std::pair<Any, Any>{tmp_13, py::box(Int(1))});
                     SNK_KEEP(snk_u_18); SNK_DROP(tmp_13);
-            py::dyn::setitem(comp, snk_u_18, py::box(Int(i)));  SNK_DROP(snk_u_18); SNK_CHECK(31);
+            py::dyn::include_item(comp, snk_u_18, py::box(Int(i)));
+                    SNK_DROP(snk_u_18); SNK_CHECK(31);
         }
     }
     d2 = comp;  SNK_DROP(d2, comp);

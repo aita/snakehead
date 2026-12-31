@@ -273,7 +273,7 @@ Any Vec::operator+(Any a0)
 Any lambda_closure_0::operator()(Any s, Any o)
 {
     SNK_DEF_RECURSIVE("<lambda>", 11, Any);
-    SNK_ROOTS(s, o, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5);
+    SNK_ROOTS(s, o, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
 
     // L11: Vec(*map(operator.add, s, o))
     Any snk_u = py::box(&Vec::descriptor);  SNK_KEEP(snk_u); SNK_GC();
@@ -287,11 +287,10 @@ Any lambda_closure_0::operator()(Any s, Any o)
              return f(a[0], a[1]); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "map", {tmp_1, s, o});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(11);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "args*1", {tmp_2});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(11);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_4); SNK_CHECK_GC(11);
-    Any tmp_5 = py::dyn::run(py::dyn::Op(37), "/*", {snk_u, tmp_3, tmp_4});
-            SNK_KEEP(tmp_5); SNK_DROP(o, s, snk_u, tmp_1, tmp_2, tmp_3, tmp_4); SNK_CHECK_GC(11);
+    Any tmp_3 = py::dyn::positional_of(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(11);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_KEEP(tmp_4); SNK_DROP(o, s, tmp_1, tmp_2); SNK_CHECK_GC(11);
+    Any tmp_5 = py::dyn::call_spread(snk_u, tmp_3, tmp_4);  SNK_CHECK(11);
     return tmp_5;
 }
 
@@ -434,14 +433,14 @@ void snk_h_top()
             SNK_KEEP(tmp_27); SNK_CHECK_GC(22);
     Any tmp_28 = py::dyn::run(py::dyn::Op(49), "list*1000", {tmp_20, tmp_22, tmp_24, tmp_27});
             SNK_KEEP(tmp_28); SNK_CHECK_GC(22);
-    Any tmp_29 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_29); SNK_CHECK_GC(22);
-    py::dyn::run(py::dyn::Op(37), "/*", {tmp_18, tmp_28, tmp_29});
+    Any tmp_29 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_KEEP(tmp_29);
             SNK_DROP(_truediv_1, deepcopy_1, print_arg0, print_arg1, print_arg2, print_arg3);
             SNK_DROP(print_arg4, print_arg7, print_arg9, snk_u, tmp_1, tmp_10, tmp_11, tmp_12);
-            SNK_DROP(tmp_13, tmp_14, tmp_17, tmp_18, tmp_19, tmp_2, tmp_20, tmp_21);
-            SNK_DROP(tmp_22, tmp_23, tmp_24, tmp_25, tmp_26, tmp_27, tmp_28, tmp_29);
-            SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, values_1);
-            SNK_DROP(x, x_1, y_1); SNK_CHECK_GC(22);
+            SNK_DROP(tmp_13, tmp_14, tmp_17, tmp_19, tmp_2, tmp_20, tmp_21, tmp_22);
+            SNK_DROP(tmp_23, tmp_24, tmp_25, tmp_26, tmp_27, tmp_3, tmp_4, tmp_5);
+            SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9, values_1, x, x_1, y_1); SNK_CHECK_GC(22);
+    py::dyn::call_spread(tmp_18, tmp_28, tmp_29);  SNK_CHECK(22);
 }
 
 // The module's initialisation (dynamic_program_vector.py's top): it runs once, at the first import

@@ -86,6 +86,8 @@ void read(Hits* o)
 {
     SNK_DEF("read", 30, void);
 
+    static constinit const py::dyn::Site site_seen_1{"seen"};
+    static constinit const py::dyn::Site site_seen_2{"seen"};
     // L31: print(o.seen, o.left, o.seen + 2**63, o.left * o.left, type(o.seen).__name__, getattr(o,
     //         "seen"), hasattr(o, "seen"))
     std::int64_t held31 = o->seen;
@@ -98,9 +100,8 @@ void read(Hits* o)
             SNK_ROOTS(o, held31_3, held31_4, (str) held31_5, (Any) held31_6, (Any) held31_7,
                     (dict<Int, str>) snk_u, (list<Int>) snk_u_1, (str) tmp_1);
     str held31_5 = py::type_attr_name(&py::int_type);  SNK_KEEP(held31_5); SNK_GC();
-    Any held31_6 = py::dyn::run(py::dyn::Op(49), "getattr", {py::box(o), py::box(str("seen"))});
-            SNK_KEEP(held31_6); SNK_CHECK_GC(31);
-    Any held31_7 = py::dyn::run(py::dyn::Op(49), "hasattr", {py::box(o), py::box(str("seen"))});
+    Any held31_6 = py::dyn::getattr(site_seen_1, py::box(o));  SNK_KEEP(held31_6); SNK_CHECK_GC(31);
+    Any held31_7 = py::box(py::dyn::hasattr_of(site_seen_2, py::box(o)));
             SNK_KEEP(held31_7); SNK_CHECK_GC(31);
     py::print_in_turn(held31, held31_2, held31_3, held31_4, held31_5, held31_6, held31_7);
             SNK_DROP(held31_7, held31_5, held31_6); SNK_CHECK_GC(31);

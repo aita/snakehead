@@ -621,11 +621,10 @@ void main()
             -4, {0u, 0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(111);
     str snk_u =
-            py::format(
             py::format_int(
             (
             []() noexcept { static constexpr py::bigint::Constant<4> k{&py::bigint::Big::gc_type, 4,
-            4, {0u, 0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()), "x"));
+            4, {0u, 0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()), "x");
             SNK_KEEP(snk_u); SNK_GC();
     str tmp_3 =
             py::format_int(
@@ -641,16 +640,14 @@ void main()
             -4, {0u, 0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()), ">40");
             SNK_KEEP(tmp_4); SNK_CHECK_GC(111);
     py::print(tmp_1, tmp_2, snk_u, snk_u_1, py::format(tmp_4),
-            py::format(
             py::format_int(
             (
             []() noexcept { static constexpr py::bigint::Constant<4> k{&py::bigint::Big::gc_type, 4,
-            4, {0u, 0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()), "#x")),
-            py::format(
+            4, {0u, 0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()), "#x"),
             py::format_int(
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
-            3, {0u, 0u, 32u}}; return py::bigint::constant_int(k); }()), "#b")));
+            3, {0u, 0u, 32u}}; return py::bigint::constant_int(k); }()), "#b"));
             SNK_DROP(snk_u, snk_u_1, tmp_1, tmp_2, tmp_4); SNK_CHECK_GC(111);
     // L112: print(float(BIG), BIG / 3, int(1e30), int("9" * 40), int("-0x" + "f" * 20, 16),
     //         round(BIG, -25))

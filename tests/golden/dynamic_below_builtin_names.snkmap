@@ -456,7 +456,7 @@ l 2250 2254
 3064 114 d.update(other._snk_held())
 3069 116 d.update(other)
 3074 119 def _new(cls, *args):
-3081 121 return cls(*args)
+3080 121 return cls(*args)
 3088 212 def _is_set(x):
 3092 213 name = type(x).__name__
 3099 214 return isinstance(x, (set, frozenset, _SetView)) or name == "dict_keys" or name == "dict_items"
@@ -640,15 +640,15 @@ g 331
 480 127 def __contains__(self, value):
 485 128 return value in self._snk_l
 494 131 def __getitem__(self, i):
-503 132 if not isinstance(i, int) and hasattr(i, "_snk_get"):
+504 132 if not isinstance(i, int) and hasattr(i, "_snk_get"):
 509 133 return i._snk_get(self._snk_l)
 519 134 return self._snk_l[i]
 538 136 def __setitem__(self, i, value):
-549 137 if not isinstance(i, int) and hasattr(i, "_snk_set"):
+550 137 if not isinstance(i, int) and hasattr(i, "_snk_set"):
 558 138 i._snk_set(self._snk_l, value)
 566 140 self._snk_l[i] = value
 584 142 def __delitem__(self, i):
-595 143 if not isinstance(i, int) and hasattr(i, "_snk_del"):
+596 143 if not isinstance(i, int) and hasattr(i, "_snk_del"):
 604 144 i._snk_del(self._snk_l)
 612 146 del self._snk_l[i]
 630 148 def __eq__(self, other):

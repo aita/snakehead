@@ -117,89 +117,89 @@ g 249
 259 24 return two
 f 230 260 17 f
 262 27 @reg
-f 263 282 27 m
-g 298
-299 27 @reg
-f 286 303 27 <class>K
-305 31 @note(b=2)
-f 306 325 31 n
-g 341
-342 31 @note(b=2)
-f 329 346 31 <class>K
-348 37 @functools.wraps(reg)
-f 349 368 37 w
-g 384
-385 37 @functools.wraps(reg)
-f 372 389 37 <class>K
-391 46 @reg
-f 392 411 46 __repr__
-g 428
-429 46 @reg
-f 415 433 46 <class>L
-435 48 @reg
-f 436 455 48 bad
-g 472
-473 48 @reg
-f 459 477 48 <class>L
-483 40 for call in (lambda: K().m(), lambda: f()(), lambda: top(1), lambda: K().n(2), lambda: f()(1)(2)):
-f 484 492 40 <lambda>
-f 495 504 40 <lambda>
-f 507 514 40 <lambda>
-f 517 525 40 <lambda>
-f 528 540 40 <lambda>
-543 4 import functools
-578 0 
-591 12 @reg
-g 596
-597 12 @reg
-601 16 print([g.__qualname__ for g in top()], [g.__name__ for g in top()], top.__qualname__)
-634 17 def f():
-g 639
-640 17 def f():
-644 25 print(f().__name__, f().kw, f()(1).__qualname__)
-656 27 @reg
-663 31 @note(b=2)
-674 37 @functools.wraps(reg)
-g 680
-681 37 @functools.wraps(reg)
-694 39 print(K.m.__qualname__, K().m(1).__qualname__, K.n.kw, K().n().__qualname__, K.s().__qualname__, K.w.__qualname__, K.w.__name__)
-722 40 for call in (lambda: K().m(), lambda: f()(), lambda: top(1), lambda: K().n(2), lambda: f()(1)(2)):
+f 263 279 27 m
+g 295
+296 27 @reg
+f 283 300 27 <class>K
+302 31 @note(b=2)
+f 303 319 31 n
+g 335
+336 31 @note(b=2)
+f 323 340 31 <class>K
+342 37 @functools.wraps(reg)
+f 343 359 37 w
+g 375
+376 37 @functools.wraps(reg)
+f 363 380 37 <class>K
+382 46 @reg
+f 383 399 46 __repr__
+g 416
+417 46 @reg
+f 403 421 46 <class>L
+423 48 @reg
+f 424 440 48 bad
+g 457
+458 48 @reg
+f 444 462 48 <class>L
+468 40 for call in (lambda: K().m(), lambda: f()(), lambda: top(1), lambda: K().n(2), lambda: f()(1)(2)):
+f 469 477 40 <lambda>
+f 480 489 40 <lambda>
+f 492 499 40 <lambda>
+f 502 510 40 <lambda>
+f 513 525 40 <lambda>
+528 4 import functools
+563 0 
+576 12 @reg
+g 581
+582 12 @reg
+586 16 print([g.__qualname__ for g in top()], [g.__name__ for g in top()], top.__qualname__)
+619 17 def f():
+g 624
+625 17 def f():
+629 25 print(f().__name__, f().kw, f()(1).__qualname__)
+641 27 @reg
+648 31 @note(b=2)
+659 37 @functools.wraps(reg)
+g 665
+666 37 @functools.wraps(reg)
+679 39 print(K.m.__qualname__, K().m(1).__qualname__, K.n.kw, K().n().__qualname__, K.s().__qualname__, K.w.__qualname__, K.w.__name__)
+707 40 for call in (lambda: K().m(), lambda: f()(), lambda: top(1), lambda: K().n(2), lambda: f()(1)(2)):
+g 710
+711 40 for call in (lambda: K().m(), lambda: f()(), lambda: top(1), lambda: K().n(2), lambda: f()(1)(2)):
+g 715
+716 40 for call in (lambda: K().m(), lambda: f()(), lambda: top(1), lambda: K().n(2), lambda: f()(1)(2)):
+g 720
+721 40 for call in (lambda: K().m(), lambda: f()(), lambda: top(1), lambda: K().n(2), lambda: f()(1)(2)):
 g 725
 726 40 for call in (lambda: K().m(), lambda: f()(), lambda: top(1), lambda: K().n(2), lambda: f()(1)(2)):
 g 730
 731 40 for call in (lambda: K().m(), lambda: f()(), lambda: top(1), lambda: K().n(2), lambda: f()(1)(2)):
-g 735
-736 40 for call in (lambda: K().m(), lambda: f()(), lambda: top(1), lambda: K().n(2), lambda: f()(1)(2)):
-g 740
-741 40 for call in (lambda: K().m(), lambda: f()(), lambda: top(1), lambda: K().n(2), lambda: f()(1)(2)):
-g 745
-746 40 for call in (lambda: K().m(), lambda: f()(), lambda: top(1), lambda: K().n(2), lambda: f()(1)(2)):
-760 41 try:
-762 42 call()
-l 761 764
-766 44 print(e)
-l 765 768
-772 46 @reg
-781 48 @reg
-788 50 print(L())
-790 51 try:
-791 52 L().bad()
-l 791 792
-794 54 print(e)
-l 793 796
-f 544 797 1 <module>
-801 4 import functools
-g 888
-889 4 import functools
-g 891
-892 4 import functools
-g 894
-895 4 import functools
-g 897
-898 4 import functools
-g 924
-925 4 import functools
-g 928
-929 4 import functools
-g 931
-932 4 import functools
+745 41 try:
+747 42 call()
+l 746 749
+751 44 print(e)
+l 750 753
+757 46 @reg
+766 48 @reg
+773 50 print(L())
+775 51 try:
+776 52 L().bad()
+l 776 777
+779 54 print(e)
+l 778 781
+f 529 782 1 <module>
+786 4 import functools
+g 873
+874 4 import functools
+g 876
+877 4 import functools
+g 879
+880 4 import functools
+g 882
+883 4 import functools
+g 909
+910 4 import functools
+g 913
+914 4 import functools
+g 916
+917 4 import functools

@@ -82,12 +82,10 @@ str capture(Any f, tuple_of<Any> _dyn_a)
     ::snk::io::_set_sys_stdout(buf);  SNK_CHECK(15);
     SNK_TRY {
         // L16: f(*a)
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {a});
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
+        Any tmp_1 = py::dyn::positional_of(a);  SNK_KEEP(tmp_1); SNK_CHECK(16);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(16);
-        py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
-                SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(16);
+        py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(16);
     } SNK_FINALLY {
         ::snk::io::_set_sys_stdout(saved);  SNK_CHECK(17);
     } SNK_END_TRY

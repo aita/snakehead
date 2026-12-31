@@ -445,8 +445,11 @@ frozenset<T> frozenset_of(const list<T>& xs)
 {
     frozenset<T> out;
     const list<T> items = xs.stable();
-    for (const T& x : items) {
-        out.add_(x);
+    std::size_t begun = 0;
+    if constexpr (decltype(out.object()->table)::begins)
+        begun = out.object()->table.begin(items.object()->items.begin(), items.object()->items.size());
+    for (std::size_t i = begun; i < items.object()->items.size(); ++i) {
+        out.add_(items.unchecked(static_cast<std::int64_t>(i)));
         if (raised()) [[unlikely]]
             break;
     }
@@ -467,8 +470,11 @@ set<T> set_of(const list<T>& xs)
 {
     set<T> out;
     const list<T> items = xs.stable();   // (at one moment, T7)
-    for (const T& x : items) {
-        out.add(x);
+    std::size_t begun = 0;
+    if constexpr (decltype(out.object()->table)::begins)
+        begun = out.object()->table.begin(items.object()->items.begin(), items.object()->items.size());
+    for (std::size_t i = begun; i < items.object()->items.size(); ++i) {
+        out.add(items.unchecked(static_cast<std::int64_t>(i)));
         if (raised()) [[unlikely]]
             break;
     }

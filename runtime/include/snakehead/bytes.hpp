@@ -274,7 +274,11 @@ public:
         return Self::from(out);
     }
 
-    str hex() const { return str(detail::bytes_hex(self().view())); }
+    str hex() const
+    {
+        const std::string text = detail::bytes_hex(self().view());
+        return str::of_counted(text, static_cast<std::int64_t>(text.size()));
+    }
     SNAKEHEAD_INLINE str decode_utf8() const
     {
         return detail::decode_utf8(self().view());
@@ -1171,10 +1175,16 @@ void pop_output(Int which, Int to);
 SNAKEHEAD_RAISES bytes int_to_bytes(Int n, Int length, const str& byteorder, bool is_signed);
 // int.from_bytes(b, byteorder, signed=...): ValueError for another byteorder
 SNAKEHEAD_RAISES Int int_from_bytes(ByteView b, const str& byteorder, bool is_signed);
+// n bytes that the caller writes, all those it keeps (stdlib/io.py's reads)
+bytes unset_bytes(const Int& n);
+void give_back(const bytes& b);   // b's memory, which nothing refers to any more (a small one is left to the collector)
+
 namespace binascii {   // the loops of stdlib/binascii.py (bytes.cpp)
 bytes hex_text(const bytes& data);
 // the bytes of the pairs of hexadecimal digits before the first that is none
 bytes hex_data(const bytes& text);
+bytes qp_data(const bytes& data, bool header);
+bytes qp_text(const bytes& data, bool quotetabs, bool istext, bool header);
 // data as Base64 text, "=" at its end and a line's end with [newline]
 bytes base64_text(const bytes& data, bool newline);
 // the bytes of the groups of four characters of the alphabet that text begins with, before the first group with any other

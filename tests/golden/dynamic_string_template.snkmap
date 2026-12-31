@@ -226,7 +226,7 @@ l 589 590
 714 114 d.update(other._snk_held())
 719 116 d.update(other)
 724 119 def _new(cls, *args):
-731 121 return cls(*args)
+730 121 return cls(*args)
 742 0 
 748 28 _nothing = _Nothing()   # (what no dict of the program's holds)
 750 822 def update(self, other=(), /, **kwds):

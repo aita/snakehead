@@ -587,52 +587,52 @@ g 227
 228 19 return g
 f 218 230 17 loud
 236 26 @loud
-f 237 256 26 text
-g 273
-274 26 @loud
-f 260 278 26 <class>T
-285 3 import enum
-299 0 
-317 5 class S(str, Enum):
-355 6 A = auto()
-368 7 B = 1
-381 8 C = "c"
-399 9 class N(int, Enum):
-404 10 A = 7
-417 11 B = auto()
-436 12 C = "3"
-449 13 D = 2.5
-464 14 E = True
-477 15 print(repr(S.A.value), repr(S.B.value), S.C, S.A == "1", len(S.B), repr(S.A), S("1"))
-507 16 print(repr(N.A.value), repr(N.B.value), N.A + 1, repr(N.C), N.C + 1, repr(N.D), N(8), len(N), N.E.name)
-546 20 K = "k"
-548 26 @loud
-562 21 class T(str, enum.Enum):
-567 22 LOW = K
-583 23 NEG = -3
-596 24 P = f"x{K}"
-614 25 Q = enum.auto() if False else "q"
-632 28 print([m.value for m in T], T.LOW.text(), T("-3").name, T.P == "xk", T.NEG.startswith("-"))
-661 29 class A2(int, enum.Enum):
-666 30 X = enum.auto(); Y = enum.auto(); Z = 10; W = enum.auto()
-733 31 print([m.value for m in A2], A2.W > A2.Z)
-f 286 749 1 <module>
-753 3 import enum
+f 237 253 26 text
+g 270
+271 26 @loud
+f 257 275 26 <class>T
+282 3 import enum
+296 0 
+314 5 class S(str, Enum):
+352 6 A = auto()
+365 7 B = 1
+378 8 C = "c"
+396 9 class N(int, Enum):
+401 10 A = 7
+414 11 B = auto()
+433 12 C = "3"
+446 13 D = 2.5
+461 14 E = True
+474 15 print(repr(S.A.value), repr(S.B.value), S.C, S.A == "1", len(S.B), repr(S.A), S("1"))
+504 16 print(repr(N.A.value), repr(N.B.value), N.A + 1, repr(N.C), N.C + 1, repr(N.D), N(8), len(N), N.E.name)
+543 20 K = "k"
+545 26 @loud
+559 21 class T(str, enum.Enum):
+564 22 LOW = K
+580 23 NEG = -3
+593 24 P = f"x{K}"
+611 25 Q = enum.auto() if False else "q"
+629 28 print([m.value for m in T], T.LOW.text(), T("-3").name, T.P == "xk", T.NEG.startswith("-"))
+658 29 class A2(int, enum.Enum):
+663 30 X = enum.auto(); Y = enum.auto(); Z = 10; W = enum.auto()
+730 31 print([m.value for m in A2], A2.W > A2.Z)
+f 283 746 1 <module>
+750 3 import enum
+g 833
+834 3 import enum
 g 836
 837 3 import enum
-g 839
-840 3 import enum
+g 873
+874 3 import enum
 g 876
 877 3 import enum
-g 879
-880 3 import enum
+g 921
+922 3 import enum
 g 924
 925 3 import enum
 g 927
 928 3 import enum
-g 930
-931 3 import enum
+g 972
+973 3 import enum
 g 975
 976 3 import enum
-g 978
-979 3 import enum

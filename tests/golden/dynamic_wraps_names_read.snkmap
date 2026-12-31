@@ -29,33 +29,33 @@ file dynamic_wraps_names_read.cppm dynamic_wraps_names_read.py
 48 13 @functools.wraps(f)
 file dynamic_wraps_names_read.impl.cpp dynamic_wraps_names_read.py
 25 6 @functools.wraps(f)
-30 7 def inner(*a, **k):
-33 9 return f(*a, **k)
-f 26 37 6 inner
-40 5 def log(f):
-44 6 @functools.wraps(f)
-g 55
-56 6 @functools.wraps(f)
-60 10 return inner
-f 41 61 5 log
-63 13 @functools.wraps(f)
-69 14 def w(*a): return f.__name__, f(*a)
-f 64 77 13 w
-80 12 def pr(f):
-84 13 @functools.wraps(f)
-g 94
-95 13 @functools.wraps(f)
-98 15 return w
-f 81 99 12 pr
-106 16 @pr
-108 17 def one(x): return x
-116 4 import functools
-126 0 
-128 16 @pr
-g 134
-135 16 @pr
-140 18 print(one(1), C.__name__, type(one(2)).__name__, log.__name__, [c.__name__ for c in (C, int)])
-g 152
-153 18 print(one(1), C.__name__, type(one(2)).__name__, log.__name__, [c.__name__ for c in (C, int)])
-f 117 169 1 <module>
-173 4 import functools
+29 7 def inner(*a, **k):
+32 9 return f(*a, **k)
+f 26 35 6 inner
+38 5 def log(f):
+42 6 @functools.wraps(f)
+g 53
+54 6 @functools.wraps(f)
+58 10 return inner
+f 39 59 5 log
+61 13 @functools.wraps(f)
+67 14 def w(*a): return f.__name__, f(*a)
+f 62 76 13 w
+79 12 def pr(f):
+83 13 @functools.wraps(f)
+g 93
+94 13 @functools.wraps(f)
+97 15 return w
+f 80 98 12 pr
+105 16 @pr
+107 17 def one(x): return x
+115 4 import functools
+125 0 
+127 16 @pr
+g 133
+134 16 @pr
+139 18 print(one(1), C.__name__, type(one(2)).__name__, log.__name__, [c.__name__ for c in (C, int)])
+g 151
+152 18 print(one(1), C.__name__, type(one(2)).__name__, log.__name__, [c.__name__ for c in (C, int)])
+f 116 168 1 <module>
+172 4 import functools

@@ -3,15 +3,15 @@ file dynamic_exception_notes.cppm dynamic_exception_notes.py
 0 37 main()
 30 15 class Own(Exception):
 43 9 def note(e, text):
-51 10 if hasattr(e, "add_note"):
-55 11 e.add_note(text)
-57 12 return e
-f 44 58 9 note
-60 9 def note(e, text):
-68 10 if hasattr(e, "add_note"):
-72 11 e.add_note(text)
-74 12 return e
-f 61 75 9 note
+52 10 if hasattr(e, "add_note"):
+56 11 e.add_note(text)
+58 12 return e
+f 44 59 9 note
+61 9 def note(e, text):
+70 10 if hasattr(e, "add_note"):
+74 11 e.add_note(text)
+76 12 return e
+f 62 77 9 note
 file dynamic_exception_notes.impl.cpp dynamic_exception_notes.py
 0 37 main()
 25 5 def notes(e):

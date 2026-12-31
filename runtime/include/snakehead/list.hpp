@@ -2170,6 +2170,10 @@ public:
         return t;
     }
 
+    // ... of one list or tuple alone: its items at once
+    static tuple_of of(const Spread<list<T>>& s) { return tuple_of(s.items.copy()); }
+    static tuple_of of(const Spread<tuple_of>& s) { return s.items; }
+
     // args[i]: with CPython's message for a tuple
     // (a tuple never changes: read with no lock)
     Int size() const { return Int::of_size(this->object()->items.size()); }
@@ -2214,6 +2218,8 @@ private:
     {
         if constexpr (requires { s.items.stable(); }) {   // (as it is at one moment, T7)
             const auto items = s.items.stable();
+            if (this->object()->items.size() == 0)
+                this->object()->items.reserve(items.object()->items.size());
             for (const auto& x : items)
                 this->append(x);
         } else {

@@ -161,27 +161,24 @@ SNK_SMALL Int Q::snk_u_ZuZulen_Zu()
 Any tryit(Any f, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
     SNK_DEF("tryit", 32, Any);
-    SNK_ROOTS(f, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) r, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-            (str) tmp_4);
+    SNK_ROOTS(f, _dyn_k, (Any) a, (Any) k, (Any) r, (Any) tmp_3, (str) tmp_4);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
 
-    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
+    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_DROP(_dyn_k); SNK_GC();
     Any r = py::dyn::unbound();  SNK_KEEP(r);
     SNK_TRY {
         // L34: r = f(*a, **k)
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
-        Any tmp_2 = py::dyn::run(py::dyn::Op(37), "/*", {f, a, tmp_1});
-                SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(34);
-        r = tmp_2;  SNK_KEEP(r); SNK_DROP(tmp_2);
+        Any tmp_1 = py::dyn::keywords_of(k);  SNK_CHECK(34);
+        Any tmp_2 = py::dyn::call_spread(f, a, tmp_1);  SNK_CHECK(34);
+        r = tmp_2;  SNK_KEEP(r);
     } SNK_EXCEPT(Exception, e) {
         // L36: r = (type(e).__name__, str(e))
         Any tmp_3 = py::box(py::type_attr_name(py::type_of(e)));  SNK_KEEP(tmp_3); SNK_GC();
         str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(36);
         r = py::box(std::pair<Any, Any>{tmp_3, py::box(tmp_4)});
                 SNK_KEEP(r); SNK_DROP(tmp_3, tmp_4); SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(_dyn_a, _dyn_k, a, f, k); SNK_PASS();
+    } SNK_END_GUARD  SNK_DROP(a, f, k); SNK_PASS();
     py::print(r);  SNK_CHECK_GC(37);
     return r;
 }
@@ -288,6 +285,8 @@ void main()
     static constinit const py::dyn::Site site_asdict_2{"_asdict"};
     static constinit const py::dyn::Site site_replace_3{"_replace"};
     static constinit const py::dyn::Site site_name_1{"__name__"};
+    static constinit const py::dyn::Site site_asdict_3{"_asdict"};
+    static constinit const py::dyn::Site site_other_1{"_other"};
     static constinit const py::dyn::Site site_count_1{"count"};
             SNK_ROOTS_GROUPS((q, (py::shadow::ErasedWide) held, (Any) MK, (Any) tmp_1, (Any) tmp_2,
                     (Any) tmp_3, (Any) held47, (Any) held47_3, (Int) held47_4, (Any) tmp_4,
@@ -427,14 +426,12 @@ void main()
             {py::box(list<Any>{tmp_20, tmp_21, tmp_22})});  SNK_KEEP(held53); SNK_CHECK_GC(53);
     Any held53_2 = py::dyn::call(mk, {py::box(Int(1)), py::box(str("b"))});
             SNK_KEEP(held53_2); SNK_CHECK_GC(53);
-    Any tmp_23 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_23); SNK_CHECK_GC(53);
+    Any tmp_23 = py::dyn::no_arguments();  SNK_KEEP(tmp_23); SNK_CHECK(53);
     Any tmp_24 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("a")), py::box(Int(1)), py::box(str("b")), py::box(Int(2))});
             SNK_KEEP(tmp_24); SNK_CHECK_GC(53);
-    Any tmp_25 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {tmp_24});
-            SNK_KEEP(tmp_25); SNK_CHECK_GC(53);
-    Any held53_3 = py::dyn::run(py::dyn::Op(37), "/*", {mk, tmp_23, tmp_25});
-            SNK_KEEP(held53_3); SNK_CHECK_GC(53);
+    Any tmp_25 = py::dyn::keywords_of(tmp_24);  SNK_KEEP(tmp_25); SNK_CHECK(53);
+    Any held53_3 = py::dyn::call_spread(mk, tmp_23, tmp_25);  SNK_KEEP(held53_3); SNK_CHECK(53);
     Any tmp_26 = py::dyn::call(mk, {py::box(Int(1))});  SNK_KEEP(tmp_26); SNK_CHECK_GC(53);
     Int held53_4 = py::dyn::len(tmp_26);  SNK_KEEP(held53_4); SNK_CHECK(53);
     Any snk_u_1 = py::box(Int(1));  SNK_KEEP(snk_u_1); SNK_GC();
@@ -603,11 +600,11 @@ void main()
             SNK_KEEP(held74); SNK_CHECK_GC(74);
     Any held74_2 = py::dyn::getattr(site_name_1, r);  SNK_KEEP(held74_2); SNK_CHECK(74);
     Any tmp_65 = py::dyn::call(mk, {py::box(Int(1))});  SNK_KEEP(tmp_65); SNK_CHECK_GC(74);
-    Any held74_3 = py::dyn::run(py::dyn::Op(49), "hasattr", {tmp_65, py::box(str("_asdict"))});
+    Any held74_3 = py::box(py::dyn::hasattr_of(site_asdict_3, tmp_65));
             SNK_KEEP(held74_3); SNK_CHECK_GC(74);
     Any tmp_66 = py::dyn::call(mk, {py::box(Int(1))});  SNK_KEEP(tmp_66); SNK_CHECK_GC(74);
-    Any held74_4 = py::dyn::run(py::dyn::Op(49), "getattr",
-            {tmp_66, py::box(str("_other")), Any()});  SNK_KEEP(held74_4); SNK_CHECK_GC(74);
+    Any held74_4 = py::dyn::getattr_or(site_other_1, tmp_66, Any());
+            SNK_KEEP(held74_4); SNK_CHECK_GC(74);
     Any tmp_67 = py::dyn::call(mk, {py::box(Int(1)), py::box(Int(1))});
             SNK_KEEP(tmp_67); SNK_CHECK_GC(74);
     Any tmp_68 = py::dyn::getattr(site_count_1, tmp_67);  SNK_KEEP(tmp_68); SNK_CHECK(74);
@@ -663,7 +660,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::_dyn_slice::snk_h_init();  SNK_GC();
+    ::snk::_dyn_slice::snk_h_init();  SNK_CHECK_GC(4);
     dynamic_namedtuple_values::snk_u_Zudyncls_PZd_Zufields =
             py::stored_global<Any>(py::dyn::unbound());
 

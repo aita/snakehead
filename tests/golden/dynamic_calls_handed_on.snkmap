@@ -1,0 +1,141 @@
+snakehead-sourcemap 1
+file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
+27 73 def max_(*args, **kwds):
+36 74 return max(*args, **kwds)
+42 156 def sorted_(iterable, /, *, key=None, reverse=False):
+47 157 return sorted(iterable, key=key, reverse=reverse)
+file dynamic_calls_handed_on.cppm dynamic_calls_handed_on.py
+30 31 class C:
+60 7 def w(*a, **k):
+file dynamic_calls_handed_on.impl.cpp dynamic_calls_handed_on.py
+31 32 def __init__(self, x, y=0):
+33 33 self.x = x
+34 34 self.y = y
+38 36 def __call__(self, *a, **k):
+46 37 return (self.x, a, k)
+f 40 47 36 __call__
+50 39 def m(self, a, b=1):
+54 40 return (self.x, a, b)
+f 51 55 39 m
+57 7 def w(*a, **k):
+64 8 return f(*a, **k)
+f 58 67 7 w
+70 6 def deco(f):
+74 7 def w(*a, **k):
+77 10 return w
+g 82
+83 10 return w
+f 71 87 6 deco
+94 13 @deco
+98 15 return (x, y, z)
+f 95 99 13 g
+102 18 @deco
+106 19 def many(*a, **k):
+108 20 return (a, k)
+f 103 109 18 many
+116 23 def two(a, b):
+120 24 return (a, b)
+f 117 121 23 two
+124 27 def posonly(a, /, **k):
+129 28 return (a, k)
+f 125 130 27 posonly
+133 43 def show(f, *a, **k):
+140 44 try:
+142 45 print(f(*a, **k))
+l 141 145
+146 47 print("TypeError", e)
+l 146 147
+f 134 148 43 show
+151 80 def bad(m):
+155 81 try:
+157 82 print(two(**m))
+g 163
+164 82 print(two(**m))
+l 156 170
+171 84 print("TypeError", e)
+l 171 172
+f 152 173 80 bad
+176 92 def grow(*a, **k):
+183 93 k["n"] = 1
+184 94 return k
+f 177 185 92 grow
+188 102 def clear(a, b):
+193 103 l.clear()
+194 104 return (a, b)
+f 189 195 102 clear
+198 0 
+233 13 @deco
+g 240
+241 13 @deco
+249 18 @deco
+g 256
+257 18 @deco
+263 50 show(g, 1)
+265 51 show(g, 1, 5)
+267 52 show(g, 1, z=9)
+269 53 show(g, z=9, x=4)
+271 54 show(g)
+273 55 show(g, 1, 2, 3)
+276 56 show(g, 1, x=1)
+278 57 show(g, 1, q=1)
+280 58 show(many)
+282 59 show(many, 1, 2, a=3)
+286 60 show(two, b=1, a=2)
+g 292
+293 60 show(two, b=1, a=2)
+297 61 show(two, 1)
+g 303
+304 61 show(two, 1)
+308 62 show(two, *[1, 2])
+g 314
+315 62 show(two, *[1, 2])
+319 63 show(posonly, 1, a=2)
+g 325
+326 63 show(posonly, 1, a=2)
+331 64 show(posonly, a=2)
+g 337
+338 64 show(posonly, a=2)
+342 65 show(C(5), 1, k=2)
+347 66 show(C(5).m, 7)
+353 67 show(C(5).m, b=7, a=1)
+359 68 show(max, 1, 5, 2)
+g 367
+368 68 show(max, 1, 5, 2)
+375 69 show(sorted, [3, 1], reverse=True)
+g 382
+383 69 show(sorted, [3, 1], reverse=True)
+391 70 show(dict, a=1)
+394 71 show(5)
+397 72 print(show.__name__, C(*(1,), **{"y": 3}).y)
+g 406
+407 72 print(show.__name__, C(*(1,), **{"y": 3}).y)
+422 73 d = {"a": 1, "b": 2}
+427 74 print(two(**d), two(*(1,), **{"b": 4}), two(*[], **d))
+g 433
+434 74 print(two(**d), two(*(1,), **{"b": 4}), two(*[], **d))
+g 444
+445 74 print(two(**d), two(*(1,), **{"b": 4}), two(*[], **d))
+g 458
+459 74 print(two(**d), two(*(1,), **{"b": 4}), two(*[], **d))
+465 75 big = list(range(30))
+469 76 print(many(*big, **{"k" + str(i): i for i in big}))
+483 77 print(many(*big[:10], **{"k" + str(i): i for i in range(6)}))
+496 87 bad({1: 2})
+500 88 bad({"a": 1, "c": 2})
+505 89 bad({"a": 1, "b": 2, "": 3})
+511 97 k = {"m": 0}
+517 98 print(grow(**k), k)
+g 524
+525 98 print(grow(**k), k)
+534 99 l = [1, 2]
+538 107 print(clear(*l), l)
+g 544
+545 107 print(clear(*l), l)
+555 108 grown = {"p": 1}
+560 109 print(many(**grown, q=grown.update(r=2)), many(**grown, **{"s": grown.pop("p")}), grown)
+f 199 594 1 <module>
+598 0 
+g 651
+g 655
+g 660

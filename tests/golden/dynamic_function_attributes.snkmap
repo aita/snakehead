@@ -66,39 +66,39 @@ f 377 384 57 shadowed
 391 72 return 0
 f 388 392 71 counted
 395 78 def by_import():
-399 79 from math import floor as counted
-402 81 return counted(2.5), hasattr(counted, "data")
-g 411
-412 81 return counted(2.5), hasattr(counted, "data")
-f 396 416 78 by_import
-419 84 def by_class():
-421 88 return counted.data
-429 81 return counted(2.5), hasattr(counted, "data")
-444 0 
-476 12 bench.data = None
-478 13 bench.runs = 0
-481 14 print(bench(3), bench(9))
-488 25 print(hasattr(fib, "cache"), getattr(fib, "cache", "none"))
-496 26 try:
-497 27 fib(3)
-l 497 498
-500 29 print(e)
-l 499 502
-504 30 fib.cache = {}
-509 31 print(fib(30), len(fib.cache), hasattr(fib, "cache"), getattr(fib, "cache")[5])
-524 39 try:
-525 40 count()
-l 525 526
-528 42 print(e)
-l 527 530
-532 53 count.of = None
-535 54 print(outer(), count(), count.of, count.n)
-543 62 n = "its own"
-548 65 print(shadowed(Has()), [count() for _ in range(3)])
-566 66 for count.n in (10, 20):
-581 67 print(count())
-586 75 counted.data = 1
-588 86 data = "the class's"
-592 91 print(counted.data, by_import(), by_class(), counted.data)
-f 445 604 1 <module>
-608 0 
+400 79 from math import floor as counted
+403 81 return counted(2.5), hasattr(counted, "data")
+g 412
+413 81 return counted(2.5), hasattr(counted, "data")
+f 396 417 78 by_import
+420 84 def by_class():
+422 88 return counted.data
+430 81 return counted(2.5), hasattr(counted, "data")
+445 0 
+477 12 bench.data = None
+479 13 bench.runs = 0
+482 14 print(bench(3), bench(9))
+489 25 print(hasattr(fib, "cache"), getattr(fib, "cache", "none"))
+497 26 try:
+498 27 fib(3)
+l 498 499
+501 29 print(e)
+l 500 503
+505 30 fib.cache = {}
+510 31 print(fib(30), len(fib.cache), hasattr(fib, "cache"), getattr(fib, "cache")[5])
+525 39 try:
+526 40 count()
+l 526 527
+529 42 print(e)
+l 528 531
+533 53 count.of = None
+536 54 print(outer(), count(), count.of, count.n)
+544 62 n = "its own"
+549 65 print(shadowed(Has()), [count() for _ in range(3)])
+567 66 for count.n in (10, 20):
+582 67 print(count())
+587 75 counted.data = 1
+589 86 data = "the class's"
+593 91 print(counted.data, by_import(), by_class(), counted.data)
+f 446 605 1 <module>
+609 0 

@@ -35,7 +35,6 @@ using py::Int, py::bytes, py::list, py::str;
 export namespace snk::binascii {
 
 inline bytes HEX_{};
-inline bytes HEX_UPPER_{};
 inline bytes BASE64_{};
 inline list<Int> BASE64_VALUES_ = list<Int>::of_object(nullptr);
 inline list<Int> CRC_ = list<Int>::of_object(nullptr);
@@ -44,10 +43,10 @@ inline list<Int> CRC_ = list<Int>::of_object(nullptr);
 
 namespace snk::binascii {
 
-// L38: def _hex_text(data: bytes, /) -> bytes:
+// L36: def _hex_text(data: bytes, /) -> bytes:
 SNK_SMALL bytes _hex_text(bytes data);
 
-// L56: def _values(alphabet: bytes) -> list[int]:
+// L62: def _values(alphabet: bytes) -> list[int]:
 // the value of each byte in the alphabet, 64 where it has none
 list<Int> _values(bytes alphabet);
 
@@ -55,11 +54,11 @@ list<Int> _values(bytes alphabet);
 
 export namespace snk::binascii {
 
-// L67: def b2a_hex(data: bytes, sep: str = "", bytes_per_sep: int = 1) -> bytes:
+// L73: def b2a_hex(data: bytes, sep: str = "", bytes_per_sep: int = 1) -> bytes:
 // Hexadecimal representation of binary data.
 bytes b2a_hex(bytes data, str sep = "", Int bytes_per_sep = 1);
 
-// L92: def hexlify(data: bytes, sep: str = "", bytes_per_sep: int = 1) -> bytes:
+// L98: def hexlify(data: bytes, sep: str = "", bytes_per_sep: int = 1) -> bytes:
 // Hexadecimal representation of binary data.
 SNK_SMALL bytes hexlify(bytes data, str sep = "", Int bytes_per_sep = 1);
 
@@ -67,14 +66,14 @@ SNK_SMALL bytes hexlify(bytes data, str sep = "", Int bytes_per_sep = 1);
 
 namespace snk::binascii {
 
-// L170: def _crc_table() -> list[int]:
+// L176: def _crc_table() -> list[int]:
 list<Int> _crc_table();
 
 }  // namespace snk::binascii
 
 export namespace snk::binascii {
 
-// L183: def crc32(data: bytes, value: int = 0, /) -> int:
+// L189: def crc32(data: bytes, value: int = 0, /) -> int:
 // Compute CRC-32 incrementally.
 Int crc32(bytes data, Int value = 0);
 
@@ -82,7 +81,6 @@ Int crc32(bytes data, Int value = 0);
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, HEX_);
-    py::trace(tracer, HEX_UPPER_);
     py::trace(tracer, BASE64_);
     py::trace(tracer, BASE64_VALUES_);
     py::trace(tracer, CRC_);

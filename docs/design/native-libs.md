@@ -130,7 +130,9 @@ In this order. Sizes are of the C files that are compiled, versions those CPytho
    their own: kept in the repository (`runtime/native/hacl`, 0.45 MB), compiled only for a program that imports the
    module, whatever `--libs` says. `hmac` is CPython's Python version over them; `pbkdf2_hmac` is in the binding.
    On x86-64 (clang and GCC) SHA-1 and SHA-256 use the processor's SHA instructions where a test when the program runs finds them
-   (`snakehead_sha_x86.h`, Snakehead's own): 0.7 ns a byte for 6.
+   (`snakehead_sha_x86.h`, Snakehead's own): 0.7 ns a byte for 6. MD5, SHA-512 and SHA-3 have their steps written out (`snakehead_blocks.h`).
+   On Linux the system's OpenSSL does the blocks of SHA-512, and of SHA-1 and SHA-256 without such instructions, if the running system
+   has one (`snakehead_openssl.h`: loaded with `dlopen` once a megabyte was hashed). No program needs it, and none is linked with it.
 4. **`compression.zstd`, `bz2`, `lzma`**: the objects, the one-shot functions and the files.
    What reads and writes files is apart from the rest, as a program without files has no `io`: `_bz2`, `_gzip`, `_lzma` and
    `_zstd` have the objects and functions of bytes; `bz2` and the others add the file class and `open()`, and are taken from

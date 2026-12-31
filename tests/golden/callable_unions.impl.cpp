@@ -117,9 +117,9 @@ SNK_SMALL str opt(std::variant<fn<str(Int)>, str, std::monostate> f)
 // L20: def hexa(n: int) -> str:
 SNK_SMALL str hexa(Int n)
 {
-    SNK_DEF("hexa", 20, str);  SNK_ROOTS(n);
+    SNK_DEF("hexa", 20, str);
 
-    return py::format(py::format_int(n, "#x"));
+    return py::format_int(n, "#x");
 }
 
 // L47: def twice(h: Holder[str]) -> str:

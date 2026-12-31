@@ -209,7 +209,7 @@ SNK_SMALL V* V::times(Any n)
 SNK_SMALL Any fold(Any f, Any xs, tuple_of<Any> _dyn_start)
 {
     SNK_DEF("fold", 56, Any);
-    SNK_ROOTS(f, xs, _dyn_start, (Any) start, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+    SNK_ROOTS(f, xs, _dyn_start, (Any) start, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
 
     Any start = py::box(_dyn_start);  SNK_KEEP(start); SNK_GC();
     // L57: return functools.reduce(f, xs, *start)
@@ -227,10 +227,9 @@ SNK_SMALL Any fold(Any f, Any xs, tuple_of<Any> _dyn_start)
             SNK_KEEP(tmp_1); SNK_CHECK_GC(57);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*001", {f, xs, start});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(57);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(57);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
-            SNK_KEEP(tmp_4); SNK_DROP(_dyn_start, f, start, tmp_1, tmp_2, tmp_3, xs);
-            SNK_CHECK_GC(57);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_KEEP(tmp_3); SNK_DROP(_dyn_start, f, start, xs); SNK_CHECK_GC(57);
+    Any tmp_4 = py::dyn::call_spread(tmp_1, tmp_2, tmp_3);  SNK_CHECK(57);
     return tmp_4;
 }
 

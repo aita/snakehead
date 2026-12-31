@@ -1,0 +1,13 @@
+snakehead-interface 1
+module dynamic_typed_iterables (dynamic_typed_iterables.py)
+imports bisect _dyn_bisect math os os.path
+class Up: heap
+  field n: int
+  def __init__(n: int) -> None: noalloc; escapes n
+  def __iter__() -> Iterator[float]: may raise OverflowError, KeyboardInterrupt, RecursionError; may allocate
+def tried(f: Any, _dyn_a: tuple[Any, ...]) -> float | str: may raise AttributeError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation; may allocate; escapes f, _dyn_a
+def $called_fsum_of_math(seq: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, KeyboardInterrupt, Exception, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException; may allocate; escapes seq
+def _genexpr_35_21_gen(_gen_iter: Any) -> Iterator[Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, KeyboardInterrupt, Exception, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException; may allocate; escapes _gen_iter
+def $init() -> None: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, KeyboardInterrupt, OSError, BaseException; may allocate
+def $start() -> None: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, KeyboardInterrupt, OSError, BaseException; may allocate
+cpp-interface ae83e8138f953cea71e8139fd0ed98eb

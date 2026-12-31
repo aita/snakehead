@@ -481,7 +481,7 @@ void errors(Int x)
                     // L160: print(hex(n))
                     SNK_REQUIRE(py::not_none_or(n,
                             "'NoneType' object cannot be interpreted as an integer"), 160);
-                    py::print(py::format(py::format_int(py::not_none(n), "#x")));  SNK_CHECK(160);
+                    py::print(py::format_int(py::not_none(n), "#x"));  SNK_CHECK(160);
                 } else if (k == 27) {
                     // L162: print(round(n))
                     SNK_REQUIRE(py::not_none_or(n, "type NoneType doesn't define __round__ method"),

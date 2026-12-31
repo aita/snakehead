@@ -34,9 +34,13 @@ export namespace snk::_dyn_itertools {
 
 inline Any _missing{};
 
-// L160: def starmap(function, iterable, /):
+}  // namespace snk::_dyn_itertools
+
+namespace snk::_dyn_itertools {
+
+// L182: def _starred(function, iterable):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct starmap final : Generator<Any, Any, Any> {
+struct _starred final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -45,7 +49,7 @@ struct starmap final : Generator<Any, Any, Any> {
     Any function;
     Any iterable;
     Any args;
-    Any _dyn_args_162_4;
+    Any _dyn_args_183_4;
     Iterator<Any>* tmp_1 = nullptr;
     Any tmp_2;
     Any tmp_3;
@@ -54,9 +58,9 @@ struct starmap final : Generator<Any, Any, Any> {
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
 
-    starmap(Any function, Any iterable);
+    _starred(Any function, Any iterable);
 
-    // L162: for: the body, to its next yield (false when it ends)
+    // L183: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -74,6 +78,18 @@ struct starmap final : Generator<Any, Any, Any> {
 
     void trace_fields(py::Tracer& t) const;
 };
+
+// L21: def _starmap(function: Any, iterable: Any, /) -> Any:
+SNK_SMALL Any _starmap(Any function, Any iterable);
+
+}  // namespace snk::_dyn_itertools
+
+export namespace snk::_dyn_itertools {
+
+// L177: def starmap(function, iterable, /):
+// Return an iterator whose values are returned from the function evaluated with an argument tuple
+//         taken from the given sequence.
+Any starmap(Any function, Any iterable);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

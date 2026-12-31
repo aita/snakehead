@@ -743,7 +743,7 @@ l 4081 4082
 4858 114 d.update(other._snk_held())
 4863 116 d.update(other)
 4868 119 def _new(cls, *args):
-4875 121 return cls(*args)
+4874 121 return cls(*args)
 4882 212 def _is_set(x):
 4886 213 name = type(x).__name__
 4893 214 return isinstance(x, (set, frozenset, _SetView)) or name == "dict_keys" or name == "dict_items"

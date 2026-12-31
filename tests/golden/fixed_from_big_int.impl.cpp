@@ -78,7 +78,7 @@ str f(Int k, Int v)
         return py::format(py::format_u64(c, "x"), " ", py::format_u64(c, ","));
     }
     if (k == 15) {
-        return py::format(py::format_u64(c, "d"));
+        return py::format_u64(c, "d");
     }
     if (k == 16) {
         return py::format(static_cast<std::int64_t>(

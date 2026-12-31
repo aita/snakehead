@@ -58,6 +58,7 @@ void snk_h_top()
             SNK_ROOTS((py::stack<Q>) q_obj, (Any) held16, (Any) held16_2, (P*) make_1, (Any) tmp_3,
                     (Any) tmp_4, (Any) tmp_5);
     py::stack<Q> q_obj;  SNK_KEEP(q_obj);
+    static constinit const py::dyn::Site site_nothing_1{"nothing"};
     dynamic_type_values::t = py::stored_global<Any>(py::dyn::unbound());
 
     dynamic_type_values::t = py::stored_global<Any>(py::box(&Q::descriptor));  SNK_GC();
@@ -78,16 +79,15 @@ void snk_h_top()
     // L20: d = {P: 1, Q: 2}
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(&P::descriptor), py::box(Int(1)), py::box(&Q::descriptor), py::box(Int(2))});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(20);
-    dynamic_type_values::d = py::stored_global<Any>(tmp_3);  SNK_CHECK(20);
+            SNK_KEEP(tmp_3); SNK_DROP(make_1, held16_2, held16); SNK_CHECK_GC(20);
+    dynamic_type_values::d = py::stored_global<Any>(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(20);
     // L21: print(d[Q])
     Any tmp_4 = py::dyn::getitem(dynamic_type_values::d, py::box(&Q::descriptor));
             SNK_KEEP(tmp_4); SNK_CHECK_GC(21);
-    py::print(tmp_4);  SNK_CHECK_GC(21);
+    py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(21);
     // L22: print(hasattr(t, "nothing"))
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "hasattr",
-            {dynamic_type_values::t, py::box(str("nothing"))});
-            SNK_KEEP(tmp_5); SNK_DROP(make_1, held16_2, held16, tmp_3, tmp_4); SNK_CHECK_GC(22);
+    Any tmp_5 = py::box(py::dyn::hasattr_of(site_nothing_1, dynamic_type_values::t));
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(22);
     py::print(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(22);
 }
 

@@ -31,15 +31,13 @@ SNK_SMALL Int t(Int x)
 // L5: def call(f, *a, **k):
 SNK_SMALL Any call(Any f, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
-    SNK_DEF("call", 5, Any);
-    SNK_ROOTS(f, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2);
+    SNK_DEF("call", 5, Any);  SNK_ROOTS(f, _dyn_k, (Any) a, (Any) k);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
-    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
+    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_DROP(_dyn_k); SNK_GC();
     // L5: return f(*a, **k)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(37), "/*", {f, a, tmp_1});
-            SNK_KEEP(tmp_2); SNK_DROP(_dyn_a, _dyn_k, a, f, k, tmp_1); SNK_CHECK_GC(5);
+    Any tmp_1 = py::dyn::keywords_of(k);  SNK_DROP(k); SNK_CHECK(5);
+    Any tmp_2 = py::dyn::call_spread(f, a, tmp_1);  SNK_CHECK(5);
     return tmp_2;
 }
 

@@ -90,6 +90,7 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_n_1{"n"};
     static constinit const py::dyn::Site site_n_2{"n"};
+    static constinit const py::dyn::Site site_m_1{"m"};
     static constinit const py::dyn::Site site_items_1{"items"};
             SNK_ROOTS((py::stack<Named>) named_obj, (py::stack<Point>) point_obj,
                     (py::shadow::ErasedWide) held, (Any) _dyn_v_19_0_item_1, (Any) tmp_1,
@@ -158,8 +159,7 @@ void snk_h_top()
             ? py::dyn::as_a<V>(dynamic_getattr_special::v)->n
             : py::dyn::getattr(site_n_2, dynamic_getattr_special::v);
             SNK_KEEP(held25); SNK_CHECK(25);
-    Any held25_2 = py::dyn::run(py::dyn::Op(49), "getattr",
-            {dynamic_getattr_special::v, py::box(str("m")), Any()});
+    Any held25_2 = py::dyn::getattr_or(site_m_1, dynamic_getattr_special::v, Any());
             SNK_KEEP(held25_2); SNK_CHECK_GC(25);
     Any object_dict_or_2 = ::snk::_dyn_vars::object_dict_or(dynamic_getattr_special::v, Any());
             SNK_KEEP(object_dict_or_2); SNK_CHECK_GC(25);

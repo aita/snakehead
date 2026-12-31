@@ -148,6 +148,7 @@ std_base64: binascii, which base64 uses, computes past 32 bits
 std_binascii: binascii computes past 32 bits
 std_calendar_dates: datetime computes past 32 bits
 std_datetime: datetime computes past 32 bits
+std_datetime_sums: datetime computes past 32 bits
 std_decimal: decimal needs ints of any size
 std_decimal_eq_dynamic: decimal needs ints of any size
 std_decimal_eq_other: decimal needs ints of any size
@@ -169,6 +170,7 @@ std_mmap: ints past 32 bits
 std_quopri: binascii, which quopri uses, computes past 32 bits
 std_random: getrandbits() of more bits than an int holds
 std_statistics: statistics needs ints of any size
+std_statistics_counted: statistics needs ints of any size
 std_statistics_spread: statistics needs ints of any size
 std_sys_maxsize: sys.maxsize is 2**31 - 1
 std_time: the clocks in nanoseconds pass 32 bits

@@ -1006,15 +1006,14 @@ Any Pattern::groupindex()
                 SNK_KEEP(_snk_of_b_1); SNK_CHECK(258);
         value_2 = _snk_of_b_1->groupindex();  SNK_KEEP(value_2); SNK_DROP(_snk_of_b_1);
     }
-    dict<str, Int> names = value_2;  SNK_KEEP(names);
+    dict<str, Int> names = value_2;  SNK_KEEP(names); SNK_DROP(value_2);
     // L259: return mappingproxy({name: names[name] for name in names})
-    Any comp = py::dyn::run(py::dyn::Op(49), "dict", {});
-            SNK_KEEP(comp); SNK_DROP(value_2); SNK_CHECK(259);
+    Any comp = py::dyn::empty_dict();  SNK_KEEP(comp); SNK_CHECK(259);
     for (str name : names) {  SNK_KEEP(name);
         Any snk_u = py::box(name);  SNK_KEEP(snk_u);
         Int item_1{};
         SNK_REQUIRE(names.item(name, item_1), 259);  SNK_KEEP(item_1);
-        py::dyn::setitem(comp, snk_u, py::box(item_1));  SNK_DROP(snk_u); SNK_CHECK(259);
+        py::dyn::include_item(comp, snk_u, py::box(item_1));  SNK_DROP(snk_u); SNK_CHECK(259);
     }
             SNK_DROP(names); SNK_CHECK(259);
     Any tmp_1 = py::box(py::init(py::make<mappingproxy>(), comp));  SNK_CHECK(259);

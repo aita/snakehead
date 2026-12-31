@@ -327,7 +327,7 @@ std::size_t cell_bytes(std::size_t size, std::int64_t length)
 // and the unknown offsets are there.
 StrObject* blank(std::size_t bytes, std::size_t size, std::int64_t length, bool index)
 {
-    void* p = allocate(bytes);
+    void* p = allocate_text(bytes, sizeof(StrObject), size);   // (the text is the caller's to write, at once)
     Object* typed = detail::typed_cell<StrObject>(p);
     detail::adopt(p, typed);
     auto* o = detail::construct_typed<StrObject>(p);
@@ -549,6 +549,25 @@ str::str(std::string text) : o_(new_str(text)) {}
 str::str(Joined, const str& a, const str& b) : o_(joined(a, b)) {}
 
 str::str(std::string_view text) : o_(new_str(text)) {}
+Int digits_at(const str& s, const Int& at, const Int& count)
+{
+    const std::string_view whole = s.view();
+    const bool ascii = s.size() == Int(static_cast<std::int64_t>(whole.size()));
+    if (at < 0 || count < 0 || count > s.size() - at)
+        return -1;
+    const str own = ascii ? str() : s.slice(at, at + count);
+    const std::string_view t = ascii ? whole.substr(static_cast<std::size_t>(at.value()), static_cast<std::size_t>(count.value())) : own.view();
+    return snk_digits(t.data(), t.size());
+}
+
+str posix_normpath(const str& path)
+{
+    const std::string_view s = path.view();
+    std::string out(s.size() + 1, '\0');
+    out.resize(snk_posix_normpath(out.data(), s.data(), s.size()));
+    return str(out);
+}
+
 str str::of_counted(std::string_view text, std::int64_t length) { return of_object(new_str(text, length)); }
 
 std::string detail::address_text(const void* p)
@@ -1375,6 +1394,11 @@ str format_magnitude(const snk_spec& p, std::string_view spec_text, bool negativ
 
 str format_int(Int v, std::string_view spec_text)
 {
+    if (spec_text.size() == 2 && spec_text[0] == '#' && (spec_text[1] == 'x' || spec_text[1] == 'b' || spec_text[1] == 'o') && v.is_small()) {   // hex(), bin(), oct()
+        const std::int64_t i = v.value();
+        char text[67];
+        return str(std::string_view(text, snk_radix_text(text, i < 0 ? 0 - static_cast<std::uint64_t>(i) : static_cast<std::uint64_t>(i), i < 0, spec_text[1])));
+    }
     snk_spec p;
     if (!read_spec(p, spec_text))
         return str();

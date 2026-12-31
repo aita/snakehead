@@ -636,18 +636,18 @@ l 3364 3365
 3601 758 return dict(self.items()) == other
 3608 759 return NotImplemented
 3614 761 def new_child(self, m=None, **kwargs):
-3623 765 if m is None:
-3624 766 m = kwargs
-3628 767 elif kwargs:
-3630 768 m.update(kwargs)
-3634 769 return type(self)(m, *self.maps)
+3622 765 if m is None:
+3623 766 m = kwargs
+3627 767 elif kwargs:
+3629 768 m.update(kwargs)
+3633 769 return type(self)(m, *self.maps)
 3644 772 def fromkeys(cls, iterable, value=None, /):
 3651 774 return cls(dict.fromkeys(iterable, value))
 3661 776 def copy(self):
 3669 778 return type(self)(self.maps[0].copy(), *self.maps[1:])
-3688 780 def __copy__(self):
-3693 781 return self.copy()
-3699 784 def parents(self):
+3689 780 def __copy__(self):
+3694 781 return self.copy()
+3700 784 def parents(self):
 3705 786 return type(self)(*self.maps[1:])
 3715 788 def __setitem__(self, key, value):
 3720 789 self.maps[0][key] = value
@@ -680,9 +680,9 @@ l 3833 3835
 3836 816 try:
 3838 820 return default
 3842 822 def update(self, other=(), /, **kwds):
-3854 823 """D.update([E, ]**F) -> None.  Update D from mapping/iterable E and F."""
-3858 822 def update(self, other=(), /, **kwds):
-3868 824 if hasattr(other, "keys"):
+3855 823 """D.update([E, ]**F) -> None.  Update D from mapping/iterable E and F."""
+3859 822 def update(self, other=(), /, **kwds):
+3869 824 if hasattr(other, "keys"):
 3875 825 for key in other.keys():
 3883 826 self[key] = other[key]
 3891 828 for key, value in other:
@@ -712,7 +712,7 @@ l 3833 3835
 4058 114 d.update(other._snk_held())
 4063 116 d.update(other)
 4068 119 def _new(cls, *args):
-4075 121 return cls(*args)
+4074 121 return cls(*args)
 4082 212 def _is_set(x):
 4086 213 name = type(x).__name__
 4093 214 return isinstance(x, (set, frozenset, _SetView)) or name == "dict_keys" or name == "dict_items"
@@ -857,66 +857,72 @@ g 5135
 g 5138
 file _dyn_heapq.cppm ../../stdlib/_dyn_heapq.py
 file _dyn_heapq.impl.cpp ../../stdlib/_dyn_heapq.py
-34 12 def _no_list(what, x):
-40 13 return TypeError(f"{what} must be list, not {'None' if x is None else type(x).__name__}")
-59 16 def heappush(heap, item, /):
-65 18 if not isinstance(heap, list):
-67 19 raise _no_list("heappush() argument 1", heap)
-74 20 heap.append(item)
-76 21 _siftdown(heap, 0, len(heap)-1)
-83 24 def heappop(heap, /):
-88 25 """Pop the smallest item off the heap, maintaining the heap invariant."""
-91 26 if not isinstance(heap, list):
-93 27 raise _no_list("heappop() argument", heap)
-102 28 if not heap:
-105 29 raise IndexError("index out of range")
-107 30 lastelt = heap.pop()    # raises appropriate IndexError if heap is empty
-113 31 if heap:
-115 32 returnitem = heap[0]
-116 33 heap[0] = lastelt
-117 34 _siftup(heap, 0)
-118 35 return returnitem
-120 36 return lastelt
-128 90 def _siftdown(heap, startpos, pos):
-132 91 size = len(heap)
-143 92 if pos >= size:
-146 93 raise IndexError("index out of range")
-157 94 while pos > startpos:
-161 95 parentpos = (pos - 1) >> 1
-184 96 before = heap[pos] < heap[parentpos]
-224 97 if len(heap) != size:
-228 98 raise RuntimeError("list changed size during iteration")
-233 99 if not before:
-235 100 break
-238 101 heap[parentpos], heap[pos] = heap[pos], heap[parentpos]
-244 102 pos = parentpos
-249 105 def _siftup(heap, pos):
-253 106 endpos = len(heap)
-263 107 startpos = pos
-266 108 if pos >= endpos:
-269 109 raise IndexError("index out of range")
-271 110 while pos < endpos >> 1:
-286 112 childpos = 2 * pos + 1
-287 113 if childpos + 1 < endpos:
-288 114 if not heap[childpos] < heap[childpos + 1]:
-329 115 childpos += 1
-333 116 if len(heap) != endpos:
-336 117 raise RuntimeError("list changed size during iteration")
-341 118 heap[childpos], heap[pos] = heap[pos], heap[childpos]
-348 119 pos = childpos
-350 110 while pos < endpos >> 1:
-370 112 childpos = 2 * pos + 1
-401 113 if childpos + 1 < endpos:
-434 114 if not heap[childpos] < heap[childpos + 1]:
-478 115 childpos += 1
-483 116 if len(heap) != endpos:
-487 117 raise RuntimeError("list changed size during iteration")
-492 118 heap[childpos], heap[pos] = heap[pos], heap[childpos]
-498 119 pos = childpos
-502 120 _siftdown(heap, startpos, pos)
-510 0 
-517 331 _done = object()
-523 0 
+35 18 def _heap_down(heap: Any, startpos: int, pos: int, most: bool, /) -> bool: ...
+45 22 def _heap_up(heap: Any, pos: int, most: bool, /) -> bool: ...
+55 25 def _no_list(what, x):
+61 26 return TypeError(f"{what} must be list, not {'None' if x is None else type(x).__name__}")
+80 29 def heappush(heap, item, /):
+86 31 if not isinstance(heap, list):
+88 32 raise _no_list("heappush() argument 1", heap)
+95 33 heap.append(item)
+97 34 _siftdown(heap, 0, len(heap)-1)
+104 37 def heappop(heap, /):
+109 38 """Pop the smallest item off the heap, maintaining the heap invariant."""
+112 39 if not isinstance(heap, list):
+114 40 raise _no_list("heappop() argument", heap)
+123 41 if not heap:
+126 42 raise IndexError("index out of range")
+128 43 lastelt = heap.pop()    # raises appropriate IndexError if heap is empty
+134 44 if heap:
+136 45 returnitem = heap[0]
+137 46 heap[0] = lastelt
+138 47 _siftup(heap, 0)
+139 48 return returnitem
+141 49 return lastelt
+149 103 def _siftdown(heap, startpos, pos):
+153 104 if _heap_down(heap, startpos, pos, False):
+165 105 return
+168 106 size = len(heap)
+172 107 if pos >= size:
+175 108 raise IndexError("index out of range")
+186 109 while pos > startpos:
+190 110 parentpos = (pos - 1) >> 1
+213 111 before = heap[pos] < heap[parentpos]
+253 112 if len(heap) != size:
+257 113 raise RuntimeError("list changed size during iteration")
+262 114 if not before:
+264 115 break
+267 116 heap[parentpos], heap[pos] = heap[pos], heap[parentpos]
+273 117 pos = parentpos
+278 120 def _siftup(heap, pos):
+282 121 if _heap_up(heap, pos, False):
+294 122 return
+297 123 endpos = len(heap)
+299 124 startpos = pos
+302 125 if pos >= endpos:
+305 126 raise IndexError("index out of range")
+307 127 while pos < endpos >> 1:
+322 129 childpos = 2 * pos + 1
+323 130 if childpos + 1 < endpos:
+324 131 if not heap[childpos] < heap[childpos + 1]:
+365 132 childpos += 1
+369 133 if len(heap) != endpos:
+372 134 raise RuntimeError("list changed size during iteration")
+377 135 heap[childpos], heap[pos] = heap[pos], heap[childpos]
+384 136 pos = childpos
+386 127 while pos < endpos >> 1:
+406 129 childpos = 2 * pos + 1
+437 130 if childpos + 1 < endpos:
+470 131 if not heap[childpos] < heap[childpos + 1]:
+514 132 childpos += 1
+519 133 if len(heap) != endpos:
+523 134 raise RuntimeError("list changed size during iteration")
+528 135 heap[childpos], heap[pos] = heap[pos], heap[childpos]
+534 136 pos = childpos
+538 137 _siftdown(heap, startpos, pos)
+546 0 
+553 352 _done = object()
+559 0 
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
 44 128 class partial:
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
@@ -938,39 +944,39 @@ file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 108 149 given = self.args + args if args else self.args
 119 150 if not keywords:
 122 151 return func(*given)
-131 152 return func(*given, **keywords)
-137 153 given = dict(self.keywords)
-139 154 given.update(keywords)
-141 155 return self.func(*self.args, *args, **given)
-152 157 def __repr__(self):
-163 158 args = [repr(self.func)]
-173 159 args.extend([repr(x) for x in self.args])
-186 160 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
-205 161 return f"functools.partial({', '.join(args)})"
-211 18 def reduce(function, iterable, initial=_missing, /):
-215 19 """Apply a function of two arguments cumulatively to the items of an iterable, from left to right."""
-222 18 def reduce(function, iterable, initial=_missing, /):
-226 20 try:
-228 21 it = iter(iterable)
-l 227 230
-232 23 raise TypeError("reduce() arg 2 must support iteration") from None
-l 231 235
-242 24 if initial is _missing:
-244 25 value = next(it, _missing)
-248 26 if value is _missing:
-251 27 raise TypeError("reduce() of empty iterable with no initial value")
-255 29 value = initial
-261 30 for element in it:
-264 31 value = function(value, element)
-267 32 return value
-271 0 
-281 15 _missing = object()
-284 18 def reduce(function, iterable, initial=_missing, /):
-288 35 _kwd_mark = (object(),)
-295 0 
+129 152 return func(*given, **keywords)
+133 153 given = dict(self.keywords)
+135 154 given.update(keywords)
+137 155 return self.func(*self.args, *args, **given)
+147 157 def __repr__(self):
+158 158 args = [repr(self.func)]
+168 159 args.extend([repr(x) for x in self.args])
+181 160 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
+200 161 return f"functools.partial({', '.join(args)})"
+206 18 def reduce(function, iterable, initial=_missing, /):
+210 19 """Apply a function of two arguments cumulatively to the items of an iterable, from left to right."""
+217 18 def reduce(function, iterable, initial=_missing, /):
+221 20 try:
+223 21 it = iter(iterable)
+l 222 225
+227 23 raise TypeError("reduce() arg 2 must support iteration") from None
+l 226 230
+237 24 if initial is _missing:
+239 25 value = next(it, _missing)
+243 26 if value is _missing:
+246 27 raise TypeError("reduce() of empty iterable with no initial value")
+250 29 value = initial
+256 30 for element in it:
+259 31 value = function(value, element)
+262 32 return value
+266 0 
+276 15 _missing = object()
+279 18 def reduce(function, iterable, initial=_missing, /):
+283 35 _kwd_mark = (object(),)
+290 0 
+g 339
 g 344
 g 349
-g 354
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 file _dyn_operator.cppm ../../stdlib/_dyn_operator.py
@@ -1001,23 +1007,23 @@ f 75 176 8 dijkstra
 210 20 return out[::-1]
 f 180 213 17 path
 224 26 P = collections.namedtuple("P", "x y"); p = P(1, y="b"); print(p, p._asdict(), p._replace(x=5), p[0], P._fields, P._make([3, 4]))
-f 225 238 26 _make
-f 243 252 26 __repr__
-255 0 
-277 3 import collections, heapq, functools, operator
-280 0 
-286 21 g = Graph([("a", "b", 7), ("a", "c", 3), ("c", "b", 1.5), ("b", "d", 2)])
-298 22 print(g.dijkstra("a")[0], g.path("a", "d"))
-310 23 c = collections.Counter("mississippi"); print(c.most_common(2), c["z"], sum(c.values()), c - collections.Counter("miss"), sorted(c.elements())[:3])
-351 24 print(functools.reduce(operator.mul, [1, 2, 3, 4]), functools.partial(int, base=2)("101"), dict(collections.ChainMap({"a": 1}, {"a": 2, "b": 3})))
-g 357
-358 24 print(functools.reduce(operator.mul, [1, 2, 3, 4]), functools.partial(int, base=2)("101"), dict(collections.ChainMap({"a": 1}, {"a": 2, "b": 3})))
-384 25 od = collections.OrderedDict([("x", 1), ("y", 2)]); od.move_to_end("x"); print(od, list(od), od == {"x": 1, "y": 2})
-401 26 P = collections.namedtuple("P", "x y"); p = P(1, y="b"); print(p, p._asdict(), p._replace(x=5), p[0], P._fields, P._make([3, 4]))
-f 256 426 1 <module>
-430 0 
-g 488
-g 491
-g 494
-g 514
-g 517
+f 225 236 26 _make
+f 241 250 26 __repr__
+253 0 
+275 3 import collections, heapq, functools, operator
+278 0 
+284 21 g = Graph([("a", "b", 7), ("a", "c", 3), ("c", "b", 1.5), ("b", "d", 2)])
+296 22 print(g.dijkstra("a")[0], g.path("a", "d"))
+308 23 c = collections.Counter("mississippi"); print(c.most_common(2), c["z"], sum(c.values()), c - collections.Counter("miss"), sorted(c.elements())[:3])
+349 24 print(functools.reduce(operator.mul, [1, 2, 3, 4]), functools.partial(int, base=2)("101"), dict(collections.ChainMap({"a": 1}, {"a": 2, "b": 3})))
+g 355
+356 24 print(functools.reduce(operator.mul, [1, 2, 3, 4]), functools.partial(int, base=2)("101"), dict(collections.ChainMap({"a": 1}, {"a": 2, "b": 3})))
+382 25 od = collections.OrderedDict([("x", 1), ("y", 2)]); od.move_to_end("x"); print(od, list(od), od == {"x": 1, "y": 2})
+399 26 P = collections.namedtuple("P", "x y"); p = P(1, y="b"); print(p, p._asdict(), p._replace(x=5), p[0], P._fields, P._make([3, 4]))
+f 254 424 1 <module>
+428 0 
+g 486
+g 489
+g 492
+g 512
+g 515

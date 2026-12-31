@@ -26,6 +26,7 @@
 #include "internal/Hacl_Hash_SHA1.h"
 #define SNAKEHEAD_SHA_1
 #include "snakehead_sha_x86.h"   /* (Snakehead: README.md) */
+#include "snakehead_openssl.h"
 
 #include "Hacl_Streaming_Types.h"
 #include "internal/Hacl_Streaming_Types.h"
@@ -143,9 +144,11 @@ void Hacl_Hash_SHA1_finish(uint32_t *s, uint8_t *dst)
   KRML_MAYBE_FOR5(i, 0U, 5U, 1U, store32_be(dst + i * 4U, s[i]););
 }
 
+static inline void snakehead_sha1_block(void *state, const uint8_t *data) { update((uint32_t *)state, (uint8_t *)data); }
 void Hacl_Hash_SHA1_update_multi(uint32_t *s, uint8_t *blocks, uint32_t n_blocks)
 {
   if (snakehead_sha1(s, blocks, n_blocks)) return;
+  SNAKEHEAD_OPENSSL("SHA1_Update", 20, 64, snakehead_sha1_block, s, blocks, n_blocks);
   for (uint32_t i = 0U; i < n_blocks; i++)
   {
     uint32_t sz = 64U;

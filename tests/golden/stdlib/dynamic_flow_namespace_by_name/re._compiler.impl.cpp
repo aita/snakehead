@@ -415,7 +415,7 @@ void Dis_::dis(Int start, Int end)
                     //         ({text!r})")
                     list<str> comp_2 = list<str>::with_room(py::room_of(prefix));  SNK_KEEP(comp_2);
                     for (Int x_2 : prefix) {  SNK_KEEP(x_2); SNK_GC_POLL(803);
-                        comp_2.append(py::format(py::format_int(x_2, "#02x")));
+                        comp_2.append(py::format_int(x_2, "#02x"));
                     }
                     str tmp_15 = str(", ").join(comp_2);  SNK_KEEP(tmp_15);
                     more(py::format("  prefix [", tmp_15, "] (", py::repr(text), ")"));
@@ -1594,7 +1594,7 @@ str _hex_code(list<Int> code)
     list<str> comp = list<str>::with_room(py::room_of(code));
             SNK_ROOTS_IN(py::ctx(), code, comp, (Int) x);
     for (Int x : code) {  SNK_KEEP(x);
-        comp.append(py::format(py::format_int(x, "#010x")));
+        comp.append(py::format_int(x, "#010x"));
     }
             SNK_DROP(code);
     return py::format("[", str(", ").join(comp), "]");

@@ -91,37 +91,38 @@ file itertools.impl.cpp ../../stdlib/itertools.py
 103 47 def _fits(n: int) -> bool:
 105 49 return -sys.maxsize - 1 <= n <= sys.maxsize
 file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
-39 29 class chain:
-64 52 def _chained(iterables):
-114 58 def count(start=0, step=1):
+39 46 class chain:
+64 69 def _chained(iterables):
+114 75 def count(start=0, step=1):
 file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
-39 53 for it in iterables:
-41 54 for element in it:
-74 55 yield element
-102 53 for it in iterables:
-159 59 """Return a count object whose .__next__() method returns consecutive values."""
-160 60 n = start
-161 61 while True:
-163 62 yield n
-169 63 n += step
-196 35 def __init__(self, *iterables):
-201 36 self._snk_items = _chained(iterables)
-206 39 def from_iterable(iterable):
-211 40 """Alternative chain() constructor taking a single iterable argument that evaluates lazily."""
-212 41 c = chain()
-213 42 c._snk_items = _chained(iterable)
-219 43 return c
-223 45 def __iter__(self):
-225 46 return self
-229 48 def __next__(self):
-234 49 return next(self._snk_items)
-239 0 
-246 12 _missing = object()
-252 0 
-g 326
-g 330
-g 333
-g 336
+39 70 for it in iterables:
+41 71 for element in it:
+74 72 yield element
+102 70 for it in iterables:
+159 76 """Return a count object whose .__next__() method returns consecutive values."""
+160 77 n = start
+161 78 while True:
+163 79 yield n
+169 80 n += step
+196 52 def __init__(self, *iterables):
+202 53 self._snk_items = _chain(iterables) or _chained(iterables)
+212 56 def from_iterable(iterable):
+217 57 """Alternative chain() constructor taking a single iterable argument that evaluates lazily."""
+219 58 c = chain()
+222 59 c._snk_items = _chain(iterable) or _chained(iterable)
+233 60 return c
+237 62 def __iter__(self):
+239 63 return self
+243 65 def __next__(self):
+248 66 return next(self._snk_items)
+257 25 def _chain(iterables: Any, /) -> Any: ...
+271 0 
+278 16 _missing = object()
+284 0 
+g 358
+g 362
+g 365
+g 368
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
 50 54 def sqrt(x: float, /) -> float:
@@ -162,21 +163,21 @@ l 50 51
 f 32 53 14 first
 55 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
 61 0 
-70 4 import itertools
-71 5 import math
-72 10 fold = functools.reduce
-73 0 
-75 11 root = math.sqrt
-g 81
-82 11 root = math.sqrt
-87 18 print(first(4), list(islice([1, 2, 3, 4, 5], 1, None, 2)), list(islice("abcdef", 2)))
-l 97 103
-l 104 105
-l 115 121
-l 122 123
-126 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
-140 20 print(list(itertools.islice(itertools.count(1), 2)))
-l 147 151
-l 152 153
-f 62 155 1 <module>
-159 0 
+71 4 import itertools
+72 5 import math
+73 10 fold = functools.reduce
+74 0 
+76 11 root = math.sqrt
+g 82
+83 11 root = math.sqrt
+88 18 print(first(4), list(islice([1, 2, 3, 4, 5], 1, None, 2)), list(islice("abcdef", 2)))
+l 98 104
+l 105 106
+l 116 122
+l 123 124
+127 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
+142 20 print(list(itertools.islice(itertools.count(1), 2)))
+l 149 153
+l 154 155
+f 62 157 1 <module>
+161 0 

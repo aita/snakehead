@@ -1071,19 +1071,17 @@ namespace snk::dynamic_raising_operations {
 void t(Any name, Any g, tuple_of<Any> _dyn_a)
 {
     SNK_DEF("t", 18, void);
-    SNK_ROOTS(name, g, _dyn_a, (Any) a, (Any) r, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-            (str) print_arg1, (str) tmp_4);
+    SNK_ROOTS(name, g, _dyn_a, (Any) a, (Any) r, (Any) tmp_1, (Any) tmp_2, (str) print_arg1,
+            (str) tmp_4);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     Any r;  SNK_KEEP(r);
     SNK_TRY {
         // L19: r = g(*a)
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {a});
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
+        Any tmp_1 = py::dyn::positional_of(a);  SNK_KEEP(tmp_1); SNK_CHECK(19);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(19);
-        Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {g, tmp_1, tmp_2});
-                SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(19);
+        Any tmp_3 = py::dyn::call_spread(g, tmp_1, tmp_2);  SNK_CHECK(19);
         r = tmp_3;  SNK_KEEP(r);
     } SNK_EXCEPT(Exception, e) {
         // L20: print(name, type(e).__name__, e)

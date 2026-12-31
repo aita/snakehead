@@ -155,12 +155,12 @@ SNK_SMALL str Below::run()
 // L52: def __init__(self, f):
 SNK_SMALL void Always::init_(Any f)
 {
-    SNK_DEF("__init__", 52, void);  SNK_ROOTS(this, f);
+    SNK_DEF("__init__", 52, void);
 
-    py::dyn::run(py::dyn::Op(49), "setattr", {py::box(this), py::box(str("step")), f});
-            SNK_CHECK_GC(53);
-    py::dyn::run(py::dyn::Op(49), "setattr", {py::box(this), py::box(str("make")), f});
-            SNK_DROP(f); SNK_CHECK_GC(54);
+    static constinit const py::dyn::Site site_step_1{"step"};
+    static constinit const py::dyn::Site site_make_1{"make"};  SNK_ROOTS(this, f);
+    py::dyn::setattr_value(site_step_1, py::box(this), f);  SNK_CHECK_GC(53);
+    py::dyn::setattr_value(site_make_1, py::box(this), f);  SNK_DROP(f); SNK_CHECK_GC(54);
 }
 
 // L56: def step(self):

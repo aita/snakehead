@@ -287,8 +287,7 @@ void snk_h_top()
                 comp.append(tmp_1);  SNK_CHECK(44);
             }
                     SNK_KEEP(n); SNK_CHECK(44);
-            Any tmp_2 = py::dyn::run(py::dyn::Op(49), "args*1", {py::box(comp)});
-                    SNK_KEEP(tmp_2); SNK_CHECK(44);
+            Any tmp_2 = py::dyn::positional_of(py::box(comp));  SNK_KEEP(tmp_2); SNK_CHECK(44);
             Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*0",
                     {py::box(str("strict")), py::box(true)});  SNK_KEEP(tmp_3); SNK_CHECK(44);
             Any tmp_4 = py::dyn::run(py::dyn::Op(49), "zip/*", {tmp_2, tmp_3});
@@ -303,8 +302,7 @@ void snk_h_top()
                 comp_2.append(tmp_5);  SNK_CHECK(44);
             }
                     SNK_KEEP(n_2); SNK_CHECK(44);
-            Any tmp_6 = py::dyn::run(py::dyn::Op(49), "args*1", {py::box(comp_2)});
-                    SNK_KEEP(tmp_6); SNK_CHECK(44);
+            Any tmp_6 = py::dyn::positional_of(py::box(comp_2));  SNK_KEEP(tmp_6); SNK_CHECK(44);
             Any tmp_7 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                     SNK_KEEP(tmp_7); SNK_CHECK(44);
             Any tmp_8 = py::dyn::run(py::dyn::Op(49), "zip/*", {tmp_6, tmp_7});

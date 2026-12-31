@@ -90,9 +90,10 @@ Any inner_closure_0::operator()(Any self, tuple_of<Any> _dyn_more)
     // L8: return f(self, *more) * 2
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list*01", {self, more});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(8);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(8);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(_dyn_more, more, self, tmp_1, tmp_2); SNK_CHECK_GC(8);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_KEEP(tmp_2); SNK_DROP(_dyn_more, more, self); SNK_CHECK_GC(8);
+    Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);
+            SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK(8);
     Any tmp_4 = py::dyn::mul(tmp_3, py::box(Int(2)));
             SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(8);
     return tmp_4;
@@ -126,8 +127,7 @@ Any text_closure_1::operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _d
 
     static constinit const py::dyn::Site site_snk_plain_dynamic_enum_flow_Kind_snk_as_text_1{
             "_snk_plain_dynamic_enum_flow_Kind_snk_as_text"};
-            SNK_ROOTS(self, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-                    (Any) tmp_4);
+            SNK_ROOTS(self, _dyn_a, _dyn_k, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
 
@@ -137,11 +137,9 @@ Any text_closure_1::operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _d
     Any tmp_1 = py::dyn::getattr(site_snk_plain_dynamic_enum_flow_Kind_snk_as_text_1,
             py::box(&Kind::descriptor));  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*01", {self, a});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(16);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});  SNK_KEEP(tmp_3); SNK_CHECK_GC(16);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
-            SNK_KEEP(tmp_4); SNK_DROP(_dyn_a, _dyn_k, a, k, self, tmp_1, tmp_2, tmp_3);
-            SNK_CHECK_GC(16);
+            SNK_KEEP(tmp_2); SNK_DROP(_dyn_a, _dyn_k, a, self); SNK_CHECK_GC(16);
+    Any tmp_3 = py::dyn::keywords_of(k);  SNK_DROP(k); SNK_CHECK(16);
+    Any tmp_4 = py::dyn::call_spread(tmp_1, tmp_2, tmp_3);  SNK_CHECK(16);
     return tmp_4;
 }
 

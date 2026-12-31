@@ -22,41 +22,41 @@ file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 108 149 given = self.args + args if args else self.args
 119 150 if not keywords:
 122 151 return func(*given)
-131 152 return func(*given, **keywords)
-137 153 given = dict(self.keywords)
-139 154 given.update(keywords)
-141 155 return self.func(*self.args, *args, **given)
-152 157 def __repr__(self):
-163 158 args = [repr(self.func)]
-172 159 args.extend([repr(x) for x in self.args])
-183 160 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
-200 161 return f"functools.partial({', '.join(args)})"
-206 0 
-216 15 _missing = object()
-219 18 def reduce(function, iterable, initial=_missing, /):
-223 35 _kwd_mark = (object(),)
-230 0 
+129 152 return func(*given, **keywords)
+133 153 given = dict(self.keywords)
+135 154 given.update(keywords)
+137 155 return self.func(*self.args, *args, **given)
+147 157 def __repr__(self):
+158 158 args = [repr(self.func)]
+167 159 args.extend([repr(x) for x in self.args])
+178 160 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
+195 161 return f"functools.partial({', '.join(args)})"
+201 0 
+211 15 _missing = object()
+214 18 def reduce(function, iterable, initial=_missing, /):
+218 35 _kwd_mark = (object(),)
+225 0 
+g 271
 g 276
 g 281
-g 286
 file dynamic_int_base_value.cppm dynamic_int_base_value.py
 38 9 print(b("101"), f(int, "ff", 16), f(int, "0x1f", base=0), f(int, b"12", 8), f(int, "7"), f(int), e(lambda: f(int, 5, 2)), e(lambda: f(int, "9", 8)), e(lambda: f(int, "1", 99)))
 file dynamic_int_base_value.impl.cpp dynamic_int_base_value.py
 30 4 def f(t, *a, **k): return t(*a, **k)
-f 31 41 4 f
-44 5 def e(g):
-49 6 try: return g()
-l 50 53
-55 7 except (TypeError, ValueError) as x: return type(x).__name__, str(x)
-l 54 59
-60 6 try: return g()
-f 45 61 5 e
-63 9 print(b("101"), f(int, "ff", 16), f(int, "0x1f", base=0), f(int, b"12", 8), f(int, "7"), f(int), e(lambda: f(int, 5, 2)), e(lambda: f(int, "9", 8)), e(lambda: f(int, "1", 99)))
-f 64 73 9 <lambda>
-f 76 85 9 <lambda>
-f 88 97 9 <lambda>
-100 3 import functools
-109 8 b = functools.partial(int, base=2)
-119 9 print(b("101"), f(int, "ff", 16), f(int, "0x1f", base=0), f(int, b"12", 8), f(int, "7"), f(int), e(lambda: f(int, 5, 2)), e(lambda: f(int, "9", 8)), e(lambda: f(int, "1", 99)))
-f 101 151 1 <module>
-155 3 import functools
+f 31 40 4 f
+43 5 def e(g):
+48 6 try: return g()
+l 49 52
+54 7 except (TypeError, ValueError) as x: return type(x).__name__, str(x)
+l 53 58
+59 6 try: return g()
+f 44 60 5 e
+62 9 print(b("101"), f(int, "ff", 16), f(int, "0x1f", base=0), f(int, b"12", 8), f(int, "7"), f(int), e(lambda: f(int, 5, 2)), e(lambda: f(int, "9", 8)), e(lambda: f(int, "1", 99)))
+f 63 72 9 <lambda>
+f 75 84 9 <lambda>
+f 87 96 9 <lambda>
+99 3 import functools
+108 8 b = functools.partial(int, base=2)
+118 9 print(b("101"), f(int, "ff", 16), f(int, "0x1f", base=0), f(int, b"12", 8), f(int, "7"), f(int), e(lambda: f(int, 5, 2)), e(lambda: f(int, "9", 8)), e(lambda: f(int, "1", 99)))
+f 100 150 1 <module>
+154 3 import functools

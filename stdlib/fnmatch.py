@@ -28,6 +28,20 @@ def _normcase(s: str) -> str:
     return s
 
 
+# the patterns seen last, as CPython keeps those it compiled
+_kept: dict[str, Pattern] = {}
+
+
+def _pattern(pat: str) -> Pattern:
+    pattern = _kept.get(pat)
+    if pattern is None:
+        pattern = Pattern(pat, False)
+        if len(_kept) >= 256:
+            _kept.clear()
+        _kept[pat] = pattern
+    return pattern
+
+
 def fnmatch(name: str, pat: str) -> bool:
     """Test whether FILENAME matches PATTERN.
 
@@ -43,18 +57,18 @@ def fnmatch(name: str, pat: str) -> bool:
     if the operating system requires it.
     If you don't want this, use fnmatchcase(FILENAME, PATTERN).
     """
-    return Pattern(_normcase(pat), False).matches(_normcase(name))
+    return _pattern(_normcase(pat)).matches(_normcase(name))
 
 
 def filter(names: Iterable[str], pat: str) -> list[str]:
     """Construct a list from those elements of the iterable NAMES that match PAT."""
-    pattern = Pattern(_normcase(pat), False)
+    pattern = _pattern(_normcase(pat))
     return [name for name in names if pattern.matches(_normcase(name))]
 
 
 def filterfalse(names: Iterable[str], pat: str) -> list[str]:
     """Construct a list from those elements of the iterable NAMES that do not match PAT."""
-    pattern = Pattern(_normcase(pat), False)
+    pattern = _pattern(_normcase(pat))
     return [name for name in names if not pattern.matches(_normcase(name))]
 
 
@@ -64,7 +78,7 @@ def fnmatchcase(name: str, pat: str) -> bool:
     This is a version of fnmatch() which doesn't case-normalize
     its arguments.
     """
-    return Pattern(pat, False).matches(name)
+    return _pattern(pat).matches(name)
 
 
 def translate(pat: str) -> str:

@@ -1920,7 +1920,7 @@ def dumps(obj: Any, protocol: int | None = None, *, fix_imports: bool = True) ->
     """
     proto = _protocol(protocol)
     if proto >= 4:
-        data = _snakehead_pickle.plain_dumps(obj, proto)
+        data = _snakehead_pickle.plain_dumps(obj, proto, _program_modules)
         if data is not None:
             return data
     return _Writer(proto, fix_imports).dump(obj)
@@ -1943,5 +1943,5 @@ def loads(data: bytes | bytearray, /, *, fix_imports: bool = True, encoding: str
     string instances as bytes objects.
     """
     stream = data if isinstance(data, bytes) else bytes(data)
-    plain = _snakehead_pickle.plain_loads(stream)
+    plain = _snakehead_pickle.plain_loads(stream, _program_modules)
     return plain[0] if plain is not None else _Reader(stream, fix_imports, encoding, errors).load()

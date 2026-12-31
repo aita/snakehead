@@ -208,10 +208,10 @@ SNK_SMALL void C::init_(bool f)
 {
     SNK_DEF("__init__", 117, void);
 
+    static constinit const py::dyn::Site site_late_1{"late"};
     start(f);  SNK_ROOTS(this);
     if (f) {
-        py::dyn::run(py::dyn::Op(49), "setattr",
-                {py::box(this), py::box(str("late")), py::box(Int(1))});  SNK_CHECK_GC(120);
+        py::dyn::setattr_value(site_late_1, py::box(this), py::box(Int(1)));  SNK_CHECK_GC(120);
     }
     py::set_field(this, &C::end, &C::fields_set_, 1) = 2;
 }
@@ -267,11 +267,11 @@ std::pair<bool, std::variant<Int, str>> Reg::show()
 {
     SNK_DEF("show", 61, std::pair<bool, std::variant<Int, str>>);
 
+    static constinit const py::dyn::Site site_last_1{"last"};
     // L62: return hasattr(self, "last"), getattr(self, "last", "none")
     bool tmp_1 = py::field_is_set(this, &Reg::fields_set_, 2);
             SNK_ROOTS(this, (Any) tmp_2, (std::variant<Int, str>) tmp_3);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "getattr",
-            {py::box(this), py::box(str("last")), py::box(str("none"))});
+    Any tmp_2 = py::dyn::getattr_or(site_last_1, py::box(this), py::box(str("none")));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(62);
     std::variant<Int, str> tmp_3 = py::dyn::to_union<std::variant<Int, str>>(tmp_2, "int | str");
             SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(62);
@@ -367,6 +367,8 @@ void snk_h_top()
             (A*) a_2, (str) tmp_6);
 
     py::stack<Sheets> sheets_obj;  SNK_KEEP(sheets_obj);
+    static constinit const py::dyn::Site site_cache_1{"cache"};
+    static constinit const py::dyn::Site site_other_1{"other"};
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_late_1{"late"};
     static constinit const py::dyn::Site site_late_2{"late"};
@@ -378,11 +380,13 @@ void snk_h_top()
     // L41: w = Store("main")
     Store* store_1 = py::init_rooted(py::make<Store>(), "main");
             SNK_KEEP(store_1); SNK_CHECK_GC(41);
-    dyn_init_calls_method::w = py::stored_global<Store*>(store_1);  SNK_CHECK(41);
+    dyn_init_calls_method::w = py::stored_global<Store*>(store_1);
+            SNK_DROP(store_1); SNK_CHECK(41);
     // L42: t = Sheets(w)
     Sheets* sheets_1 = py::init_rooted(py::make<Sheets>(), dyn_init_calls_method::w, false);
             SNK_KEEP(sheets_1); SNK_CHECK_GC(42);
-    dyn_init_calls_method::t = py::stored_global<Sheets*>(sheets_1);  SNK_CHECK(42);
+    dyn_init_calls_method::t = py::stored_global<Sheets*>(sheets_1);
+            SNK_DROP(sheets_1); SNK_CHECK(42);
     // L43: print(w.root, w.count, t.names, t.width, t.get("A"), t.cache)
     SNK_REQUIRE(py::field_set_ok(dyn_init_calls_method::w, &Store::fields_set_, 0, "root"), 43);
     str snk_u = py::get_field(dyn_init_calls_method::w, &Store::root, &Store::fields_set_, 0,
@@ -400,7 +404,7 @@ void snk_h_top()
     SNK_REQUIRE(py::field_set_ok(dyn_init_calls_method::t, &Sheets::fields_set_, 3, "cache"), 43);
     py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, get_1,
             py::get_field(dyn_init_calls_method::t, &Sheets::cache, &Sheets::fields_set_, 3,
-            "cache"));  SNK_CHECK_GC(43);
+            "cache"));  SNK_DROP(get_1, snk_u, snk_u_2); SNK_CHECK_GC(43);
     SNK_TRY {
         py::init_rooted(sheets_obj.make(), dyn_init_calls_method::w, true);  SNK_CHECK_GC(45);
     } SNK_EXCEPT(AttributeError, e) {
@@ -409,13 +413,10 @@ void snk_h_top()
         py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(47);
     } SNK_END_TRY
     // L48: print(hasattr(t, "cache"), hasattr(t, "other"))
-    Any held48 = py::dyn::run(py::dyn::Op(49), "hasattr",
-            {py::box(dyn_init_calls_method::t), py::box(str("cache"))});
+    Any held48 = py::box(py::dyn::hasattr_of(site_cache_1, py::box(dyn_init_calls_method::t)));
             SNK_KEEP(held48); SNK_CHECK_GC(48);
-    Any held48_2 = py::dyn::run(py::dyn::Op(49), "hasattr",
-            {py::box(dyn_init_calls_method::t), py::box(str("other"))});
-            SNK_KEEP(held48_2); SNK_DROP(get_1, sheets_1, snk_u, snk_u_2, store_1);
-            SNK_CHECK_GC(48);
+    Any held48_2 = py::box(py::dyn::hasattr_of(site_other_1, py::box(dyn_init_calls_method::t)));
+            SNK_KEEP(held48_2); SNK_CHECK_GC(48);
     py::print_in_turn(held48, held48_2);  SNK_DROP(held48_2, held48); SNK_CHECK_GC(48);
     dyn_init_calls_method::snk_u_Zudyncls_RegZd_all =
             py::stored_global<Any>(py::box(list<Any>::to_fill()));  SNK_GC();

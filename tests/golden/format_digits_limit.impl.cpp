@@ -47,7 +47,7 @@ void main()
     format_digits_limit::show(1.5, ".99999999999999999999f");  SNK_CHECK(16);
     format_digits_limit::show(1.5, "9223372036854775808");  SNK_CHECK(17);
     SNK_TRY {
-        py::print(py::format(py::format_float(2.5, ".9000000000000000000f")));  SNK_CHECK_GC(19);
+        py::print(py::format_float(2.5, ".9000000000000000000f"));  SNK_CHECK_GC(19);
     } SNK_EXCEPT(ValueError, e) {
         py::print("ValueError", py::text_of_exception(e));  SNK_CHECK_GC(21);
     } SNK_END_TRY

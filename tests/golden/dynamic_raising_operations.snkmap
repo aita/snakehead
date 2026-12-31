@@ -103,131 +103,131 @@ l 1054 1055
 f 156 1064 81 _dyn_global
 1071 18 def t(name, g, *a):
 1079 19 try: r = g(*a)
-l 1080 1088
-1090 20 except Exception as e: print(name, type(e).__name__, e)
-l 1089 1093
-1095 21 else: print(name, "no error", type(r).__name__)
-l 1094 1098
-f 1072 1099 18 t
-1102 23 def a1(x):
-1120 24 if x: return 1
-1125 25 raise KeyError("wrong")
-f 1103 1126 23 a1
-1129 26 def a2(x):
-1147 27 if not x: raise KeyError("wrong")
-1151 28 return 1
-f 1130 1152 26 a2
-1155 29 def a3(x, y): return x and y
-f 1156 1166 29 a3
-1169 30 def a4(x, y): return x or y
-f 1170 1180 30 a4
-1183 31 def a5(x): return 1 if x else 2
-f 1184 1203 31 a5
-1206 32 def a6(x):
-1235 33 while x: return 3
-1243 34 raise KeyError("wrong")
-f 1207 1244 32 a6
-1247 35 def a7(x):
-1265 36 assert x, "wrong"
-f 1248 1269 35 a7
-1272 37 def a8(x): return [i for i in [1, 2] if x]
-f 1273 1290 37 a8
-1293 38 def a9(x): return bool(x)
-f 1294 1310 38 a9
-1313 39 def b1(x):
-1331 40 if len(x) == 0: raise KeyError("wrong")
-f 1314 1335 39 b1
-1338 41 def b2(x, y):
-1343 42 if x == y: raise KeyError("wrong")
-1348 43 raise KeyError("wrong2")
-f 1339 1349 41 b2
-1352 44 def b3(x, y):
-1357 45 if y in x: raise KeyError("wrong")
-1362 46 raise KeyError("wrong2")
-f 1353 1363 44 b3
-1366 47 def b4(x):
-1372 48 for i in x: raise KeyError("wrong")
-1378 49 raise KeyError("wrong2")
-f 1367 1379 47 b4
-1382 50 def b5(x): return f"{x}" + "a"
-f 1383 1390 50 b5
-1393 51 def b6(x): return [1, 2][x]
-f 1394 1413 51 b6
-1416 52 def b7(x): return {x: 1, B(): 2}
-f 1417 1426 52 b7
-1429 53 def b8(x): return {x: 1}[B()]
-f 1430 1439 53 b8
-1442 54 def b9(x):
-1446 55 print("before", x)
-1448 56 raise KeyError("wrong")
-f 1443 1449 54 b9
-1452 57 def c1(x): return -x or 1
-f 1453 1463 57 c1
-1466 58 def c2(x): return sorted([x, B()])
-f 1467 1475 58 c2
-1478 59 def c3(x): return max(x, B())
-f 1479 1486 59 c3
-1489 60 def c4(x): return x() or 1
-f 1490 1500 60 c4
-1503 61 def c5(x): return float(x) + 1
-f 1504 1510 61 c5
-1513 62 def c6(x): return [1] == [x] or 5
-f 1514 1526 62 c6
-1529 63 def c7(x): return range(x)
-f 1530 1537 63 c7
-1540 64 def c8(x): return "a" * x
-f 1541 1547 64 c8
-1550 65 def c9(x): return x in [B()]
-f 1551 1559 65 c9
-1562 66 def d1(x): return any([x]) or all([x])
-f 1563 1596 66 d1
-1599 67 def d2(x, y):
-1604 68 if (x and y) or y: raise KeyError("wrong")
-1620 69 raise KeyError("wrong")
-f 1600 1621 67 d2
-1624 70 def d3(x): return not (x or 0)
-f 1625 1647 70 d3
-1650 71 def d4(x): return [1, 2, 3][x:]
-f 1651 1675 71 d4
-1678 72 def d5(x):
-1683 74 case 1: raise KeyError("wrong")
-1689 75 raise KeyError("wrong2")
-f 1679 1690 72 d5
-1693 76 def d6(x):
-1697 77 y = 5
-1700 78 y = x if y > 3 and x else 0
-1707 79 return y
-f 1694 1708 76 d6
-1711 22 b = B()
-1719 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
-1769 82 for n in ["a3", "a4", "b2", "b3", "d2"]: t(n, globals()[n], b, 1)
-f 1712 1787 1 <module>
-1791 22 b = B()
-g 1840
-1841 22 b = B()
-g 1843
-1844 22 b = B()
-g 1846
-1847 22 b = B()
-g 1849
-1850 22 b = B()
-g 1852
-1853 22 b = B()
-g 1855
-1856 22 b = B()
-g 1858
-1859 22 b = B()
-g 1861
-1862 22 b = B()
-g 1864
-1865 22 b = B()
-g 1867
-1868 22 b = B()
-g 1870
-1871 22 b = B()
-g 1873
-1874 22 b = B()
-g 1876
-1877 22 b = B()
-g 1879
-1880 22 b = B()
+l 1080 1086
+1088 20 except Exception as e: print(name, type(e).__name__, e)
+l 1087 1091
+1093 21 else: print(name, "no error", type(r).__name__)
+l 1092 1096
+f 1072 1097 18 t
+1100 23 def a1(x):
+1118 24 if x: return 1
+1123 25 raise KeyError("wrong")
+f 1101 1124 23 a1
+1127 26 def a2(x):
+1145 27 if not x: raise KeyError("wrong")
+1149 28 return 1
+f 1128 1150 26 a2
+1153 29 def a3(x, y): return x and y
+f 1154 1164 29 a3
+1167 30 def a4(x, y): return x or y
+f 1168 1178 30 a4
+1181 31 def a5(x): return 1 if x else 2
+f 1182 1201 31 a5
+1204 32 def a6(x):
+1233 33 while x: return 3
+1241 34 raise KeyError("wrong")
+f 1205 1242 32 a6
+1245 35 def a7(x):
+1263 36 assert x, "wrong"
+f 1246 1267 35 a7
+1270 37 def a8(x): return [i for i in [1, 2] if x]
+f 1271 1288 37 a8
+1291 38 def a9(x): return bool(x)
+f 1292 1308 38 a9
+1311 39 def b1(x):
+1329 40 if len(x) == 0: raise KeyError("wrong")
+f 1312 1333 39 b1
+1336 41 def b2(x, y):
+1341 42 if x == y: raise KeyError("wrong")
+1346 43 raise KeyError("wrong2")
+f 1337 1347 41 b2
+1350 44 def b3(x, y):
+1355 45 if y in x: raise KeyError("wrong")
+1360 46 raise KeyError("wrong2")
+f 1351 1361 44 b3
+1364 47 def b4(x):
+1370 48 for i in x: raise KeyError("wrong")
+1376 49 raise KeyError("wrong2")
+f 1365 1377 47 b4
+1380 50 def b5(x): return f"{x}" + "a"
+f 1381 1388 50 b5
+1391 51 def b6(x): return [1, 2][x]
+f 1392 1411 51 b6
+1414 52 def b7(x): return {x: 1, B(): 2}
+f 1415 1424 52 b7
+1427 53 def b8(x): return {x: 1}[B()]
+f 1428 1437 53 b8
+1440 54 def b9(x):
+1444 55 print("before", x)
+1446 56 raise KeyError("wrong")
+f 1441 1447 54 b9
+1450 57 def c1(x): return -x or 1
+f 1451 1461 57 c1
+1464 58 def c2(x): return sorted([x, B()])
+f 1465 1473 58 c2
+1476 59 def c3(x): return max(x, B())
+f 1477 1484 59 c3
+1487 60 def c4(x): return x() or 1
+f 1488 1498 60 c4
+1501 61 def c5(x): return float(x) + 1
+f 1502 1508 61 c5
+1511 62 def c6(x): return [1] == [x] or 5
+f 1512 1524 62 c6
+1527 63 def c7(x): return range(x)
+f 1528 1535 63 c7
+1538 64 def c8(x): return "a" * x
+f 1539 1545 64 c8
+1548 65 def c9(x): return x in [B()]
+f 1549 1557 65 c9
+1560 66 def d1(x): return any([x]) or all([x])
+f 1561 1594 66 d1
+1597 67 def d2(x, y):
+1602 68 if (x and y) or y: raise KeyError("wrong")
+1618 69 raise KeyError("wrong")
+f 1598 1619 67 d2
+1622 70 def d3(x): return not (x or 0)
+f 1623 1645 70 d3
+1648 71 def d4(x): return [1, 2, 3][x:]
+f 1649 1673 71 d4
+1676 72 def d5(x):
+1681 74 case 1: raise KeyError("wrong")
+1687 75 raise KeyError("wrong2")
+f 1677 1688 72 d5
+1691 76 def d6(x):
+1695 77 y = 5
+1698 78 y = x if y > 3 and x else 0
+1705 79 return y
+f 1692 1706 76 d6
+1709 22 b = B()
+1717 81 for n in ["a1", "a2", "a5", "a6", "a7", "a8", "a9", "b1", "b4", "b5", "b6", "b7", "b8", "b9", "c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "d1", "d3", "d4", "d5", "d6"]: t(n, globals()[n], b)
+1767 82 for n in ["a3", "a4", "b2", "b3", "d2"]: t(n, globals()[n], b, 1)
+f 1710 1785 1 <module>
+1789 22 b = B()
+g 1838
+1839 22 b = B()
+g 1841
+1842 22 b = B()
+g 1844
+1845 22 b = B()
+g 1847
+1848 22 b = B()
+g 1850
+1851 22 b = B()
+g 1853
+1854 22 b = B()
+g 1856
+1857 22 b = B()
+g 1859
+1860 22 b = B()
+g 1862
+1863 22 b = B()
+g 1865
+1866 22 b = B()
+g 1868
+1869 22 b = B()
+g 1871
+1872 22 b = B()
+g 1874
+1875 22 b = B()
+g 1877
+1878 22 b = B()

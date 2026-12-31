@@ -20,20 +20,20 @@ f 43 67 101 go
 86 12 return type(x) is int
 f 83 87 11 is_int
 90 15 def tests(v):
-122 16 out = []
-135 17 if type(v) is int:
-140 18 out.append(f(v))
-147 19 if type(v) == int:
-152 20 out.append(f(v))
-159 21 if v.__class__ is int:
-163 22 out.append(f(v))
-170 23 if type(v) in (int, bool):
-179 24 out.append(f(v))
-186 25 if issubclass(type(v), int):
-193 26 out.append(f(v))
-200 27 if type(v) != str:
-205 28 out.append(f(v))
-212 29 if not hasattr(v, "upper"):
+123 16 out = []
+136 17 if type(v) is int:
+141 18 out.append(f(v))
+148 19 if type(v) == int:
+153 20 out.append(f(v))
+160 21 if v.__class__ is int:
+164 22 out.append(f(v))
+171 23 if type(v) in (int, bool):
+180 24 out.append(f(v))
+187 25 if issubclass(type(v), int):
+194 26 out.append(f(v))
+201 27 if type(v) != str:
+206 28 out.append(f(v))
+213 29 if not hasattr(v, "upper"):
 217 30 out.append(f(v))
 224 31 if type(v).__name__ == "int":
 228 32 out.append(f(v))

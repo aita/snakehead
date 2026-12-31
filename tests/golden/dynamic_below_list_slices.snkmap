@@ -35,15 +35,15 @@ g 32
 181 127 def __contains__(self, value):
 186 128 return value in self._snk_l
 195 131 def __getitem__(self, i):
-204 132 if not isinstance(i, int) and hasattr(i, "_snk_get"):
+205 132 if not isinstance(i, int) and hasattr(i, "_snk_get"):
 210 133 return i._snk_get(self._snk_l)
 220 134 return self._snk_l[i]
 239 136 def __setitem__(self, i, value):
-250 137 if not isinstance(i, int) and hasattr(i, "_snk_set"):
+251 137 if not isinstance(i, int) and hasattr(i, "_snk_set"):
 259 138 i._snk_set(self._snk_l, value)
 267 140 self._snk_l[i] = value
 285 142 def __delitem__(self, i):
-296 143 if not isinstance(i, int) and hasattr(i, "_snk_del"):
+297 143 if not isinstance(i, int) and hasattr(i, "_snk_del"):
 305 144 i._snk_del(self._snk_l)
 313 146 del self._snk_l[i]
 331 148 def __eq__(self, other):
@@ -198,65 +198,70 @@ g 1037
 g 1040
 1041 10 from _dyn_collections import DictBase
 file _dyn_slice.cppm ../../stdlib/_dyn_slice.py
-37 9 class slice:
+37 11 class slice:
 file _dyn_slice.impl.cpp ../../stdlib/_dyn_slice.py
-30 12 def __init__(self, *args):
-39 13 if not args:
-42 14 raise TypeError("slice expected at least 1 argument, got 0")
-47 15 if len(args) > 3:
-50 16 raise TypeError(f"slice expected at most 3 arguments, got {len(args)}")
-56 17 self.start = args[0] if len(args) > 1 else None
-65 18 self.stop = args[1] if len(args) > 1 else args[0]
-109 19 self.step = args[2] if len(args) == 3 else None
-121 21 def __repr__(self):
-127 22 return f"slice({self.start!r}, {self.stop!r}, {self.step!r})"
-134 24 def __eq__(self, other):
-141 25 if not isinstance(other, slice):
-143 26 return NotImplemented
-148 27 return (self.start, self.stop, self.step) == (other.start, other.stop, other.step)
-163 29 def __hash__(self):
-169 30 return hash((self.start, self.stop, self.step))
-177 32 def indices(self, length, /):
-181 34 if length < 0:
-193 35 raise ValueError("length should not be negative")
-197 36 step = 1 if self.step is None else _index(self.step)
-207 37 if step == 0:
-210 38 raise ValueError("slice step cannot be zero")
-213 39 lower = -1 if step < 0 else 0
-215 40 upper = length - 1 if step < 0 else length
-257 41 start = _bound(self.start, length, lower, upper, upper if step < 0 else lower)
-263 42 stop = _bound(self.stop, length, lower, upper, lower if step < 0 else upper)
-268 43 return start, stop, step
-272 45 def _snk_get(self, of, /):
-277 46 return of[self.start:self.stop:self.step]
-282 48 def _snk_set(self, of, values, /):
-286 49 of[self.start:self.stop:self.step] = values
-290 51 def _snk_del(self, of, /):
-294 52 del of[self.start:self.stop:self.step]
-302 55 def _index(x):
-307 56 if isinstance(x, int):
-308 57 return x
-312 58 if hasattr(x, "__index__"):
-317 59 return x.__index__()
-322 60 raise TypeError("slice indices must be integers or None or have an __index__ method")
-328 63 def _bound(x, length, lower, upper, default):
-332 64 if x is None:
-334 65 return default
-337 66 at = _index(x)
-340 67 if at < 0:
-343 68 return max(at + length, lower)
-349 69 return min(at, upper)
-358 0 
-361 10 __slots__ = ("start", "stop", "step")
-369 0 
-g 414
+30 14 def __init__(self, first=_none_given, second=_none_given, step=None, /, *more):
+50 15 if more:
+53 16 raise TypeError(f"slice expected at most 3 arguments, got {3 + len(more)}")
+61 17 if first is _none_given:
+64 18 raise TypeError("slice expected at least 1 argument, got 0")
+67 19 if second is _none_given:
+77 20 self.start = None
+78 21 self.stop = first
+80 23 self.start = first
+81 24 self.stop = second
+83 25 self.step = step
+87 27 def __repr__(self):
+93 28 return f"slice({self.start!r}, {self.stop!r}, {self.step!r})"
+100 30 def __eq__(self, other):
+107 31 if not isinstance(other, slice):
+109 32 return NotImplemented
+114 33 return (self.start, self.stop, self.step) == (other.start, other.stop, other.step)
+129 35 def __hash__(self):
+135 36 return hash((self.start, self.stop, self.step))
+143 38 def indices(self, length, /):
+147 40 if length < 0:
+159 41 raise ValueError("length should not be negative")
+163 42 step = 1 if self.step is None else _index(self.step)
+173 43 if step == 0:
+176 44 raise ValueError("slice step cannot be zero")
+179 45 lower = -1 if step < 0 else 0
+181 46 upper = length - 1 if step < 0 else length
+223 47 start = _bound(self.start, length, lower, upper, upper if step < 0 else lower)
+229 48 stop = _bound(self.stop, length, lower, upper, lower if step < 0 else upper)
+234 49 return start, stop, step
+238 51 def _snk_get(self, of, /):
+243 52 return of[self.start:self.stop:self.step]
+248 54 def _snk_set(self, of, values, /):
+252 55 of[self.start:self.stop:self.step] = values
+256 57 def _snk_del(self, of, /):
+260 58 del of[self.start:self.stop:self.step]
+268 61 def _index(x):
+273 62 if isinstance(x, int):
+274 63 return x
+278 64 if hasattr(x, "__index__"):
+283 65 return x.__index__()
+288 66 raise TypeError("slice indices must be integers or None or have an __index__ method")
+294 69 def _bound(x, length, lower, upper, default):
+298 70 if x is None:
+300 71 return default
+303 72 at = _index(x)
+306 73 if at < 0:
+309 74 return max(at + length, lower)
+315 75 return min(at, upper)
+324 0 
+336 8 _none_given = object()
+339 14 def __init__(self, first=_none_given, second=_none_given, step=None, /, *more):
+344 12 __slots__ = ("start", "stop", "step")
+352 0 
+g 398
+g 406
+g 409
+g 412
+g 415
 g 418
 g 421
 g 424
-g 427
-g 430
-g 433
-g 436
 file dynamic_below_list_slices.cppm dynamic_below_list_slices.py
 30 6 class Stack(list):
 41 11 class Loud(list):
@@ -280,41 +285,41 @@ f 94 104 33 <lambda>
 107 3 """Slices of an object whose class is below list: read, stored and deleted, by the class's own methods and by the list's."""
 133 22 s = Stack([1, 2, 3, 4, 5])
 138 23 print(s[0:2], s[::2], s[-2:], s[::-1], s[9:], type(s[0:2]).__name__, s.top())
-182 24 print(s[slice(1, 3)], s[At()], s[At():], s[True])
-201 25 s[1:3] = [20, 30, 40]
-210 26 print(s, len(s))
-215 27 s[::2] = "abc"
-222 28 print(s)
-225 29 del s[1:3]
-232 30 print(s, s.top())
-235 31 del s[At()]
-237 32 print(s)
-244 33 for bad in (lambda: s["a"], lambda: s[1.5], lambda: s[9], lambda: s["a":]):
+180 24 print(s[slice(1, 3)], s[At()], s[At():], s[True])
+198 25 s[1:3] = [20, 30, 40]
+206 26 print(s, len(s))
+211 27 s[::2] = "abc"
+218 28 print(s)
+221 29 del s[1:3]
+227 30 print(s, s.top())
+230 31 del s[At()]
+232 32 print(s)
+239 33 for bad in (lambda: s["a"], lambda: s[1.5], lambda: s[9], lambda: s["a":]):
+g 242
+243 33 for bad in (lambda: s["a"], lambda: s[1.5], lambda: s[9], lambda: s["a":]):
 g 247
 248 33 for bad in (lambda: s["a"], lambda: s[1.5], lambda: s[9], lambda: s["a":]):
 g 252
 253 33 for bad in (lambda: s["a"], lambda: s[1.5], lambda: s[9], lambda: s["a":]):
 g 257
 258 33 for bad in (lambda: s["a"], lambda: s[1.5], lambda: s[9], lambda: s["a":]):
-g 262
-263 33 for bad in (lambda: s["a"], lambda: s[1.5], lambda: s[9], lambda: s["a":]):
-275 34 try:
-277 35 print(bad())
+270 34 try:
+272 35 print(bad())
+l 271 275
+277 37 print(type(e).__name__, e)
 l 276 280
-282 37 print(type(e).__name__, e)
-l 281 285
-288 38 try:
-290 39 s[::2] = [1, 2, 3, 4, 5]
-l 289 300
-302 41 print(e)
-l 301 304
-306 42 w = Loud("xyz")
-311 43 print(w[0], w[1:], w[:1][1])
-f 108 331 1 <module>
-335 3 """Slices of an object whose class is below list: read, stored and deleted, by the class's own methods and by the list's."""
-g 404
-405 3 """Slices of an object whose class is below list: read, stored and deleted, by the class's own methods and by the list's."""
-g 420
-421 3 """Slices of an object whose class is below list: read, stored and deleted, by the class's own methods and by the list's."""
-g 435
-436 3 """Slices of an object whose class is below list: read, stored and deleted, by the class's own methods and by the list's."""
+283 38 try:
+285 39 s[::2] = [1, 2, 3, 4, 5]
+l 284 294
+296 41 print(e)
+l 295 298
+300 42 w = Loud("xyz")
+305 43 print(w[0], w[1:], w[:1][1])
+f 108 325 1 <module>
+329 3 """Slices of an object whose class is below list: read, stored and deleted, by the class's own methods and by the list's."""
+g 398
+399 3 """Slices of an object whose class is below list: read, stored and deleted, by the class's own methods and by the list's."""
+g 414
+415 3 """Slices of an object whose class is below list: read, stored and deleted, by the class's own methods and by the list's."""
+g 429
+430 3 """Slices of an object whose class is below list: read, stored and deleted, by the class's own methods and by the list's."""

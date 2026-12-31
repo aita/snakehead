@@ -61,11 +61,11 @@ Any ObjectDict::_snk_held()
                 {this->_snk_of, py::box(str("dict"))}));  SNK_CHECK(54);
         or_1 = tmp_1;
     }
+            SNK_DROP(known);
     held = py::box(or_1 ? "_snk_d" : py::any_is_list(this->_snk_of) ? str("_snk_l") : str(""));
             SNK_KEEP(held);
     // L55: return {name.removeprefix("_snk_cached_"): d[name] for name in d if name != held}
-    Any comp = py::dyn::run(py::dyn::Op(49), "dict", {});
-            SNK_KEEP(comp); SNK_DROP(known); SNK_CHECK(55);
+    Any comp = py::dyn::empty_dict();  SNK_KEEP(comp); SNK_CHECK(55);
     Any name;  SNK_KEEP(name);
     py::dyn::Loop loop_1 = py::dyn::loop(d);  SNK_KEEP(loop_1); SNK_CHECK(55);
     while (loop_1.next(name)) {  SNK_KEEP(name);
@@ -74,7 +74,7 @@ Any ObjectDict::_snk_held()
             Any tmp_3 = py::dyn::callmethod(site_removeprefix_1, name,
                     {py::box(str("_snk_cached_"))});  SNK_KEEP(tmp_3); SNK_CHECK(55);
             Any tmp_4 = py::dyn::getitem(d, name);  SNK_CHECK(55);
-            py::dyn::setitem(comp, tmp_3, tmp_4);  SNK_DROP(tmp_3); SNK_CHECK(55);
+            py::dyn::include_item(comp, tmp_3, tmp_4);  SNK_DROP(tmp_3); SNK_CHECK(55);
         }
     }
             SNK_KEEP(name); SNK_CHECK(55);
@@ -588,17 +588,16 @@ Any attributes_to_sort(Any of)
             SNK_ROOTS_IN(py::ctx(), of, d, (Any) comp, (Any) name, (py::dyn::Loop) loop_1,
                     (Any) tmp_1);
     d = py::dyn::run(py::dyn::Op(49), "vars", {of, py::box(str("? "))});
-            SNK_KEEP(d); SNK_CHECK(156);
+            SNK_KEEP(d); SNK_DROP(of); SNK_CHECK(156);
     // L157: return {name.removeprefix("_snk_cached_"): d[name] for name in d}
-    Any comp = py::dyn::run(py::dyn::Op(49), "dict", {});
-            SNK_KEEP(comp); SNK_DROP(of); SNK_CHECK(157);
+    Any comp = py::dyn::empty_dict();  SNK_KEEP(comp); SNK_CHECK(157);
     Any name;  SNK_KEEP(name);
     py::dyn::Loop loop_1 = py::dyn::loop(d);  SNK_KEEP(loop_1); SNK_CHECK(157);
     while (loop_1.next(name)) {  SNK_KEEP(name);
         Any tmp_1 = py::dyn::callmethod(site_removeprefix_1, name, {py::box(str("_snk_cached_"))});
                 SNK_KEEP(tmp_1); SNK_CHECK(157);
         Any tmp_2 = py::dyn::getitem(d, name);  SNK_CHECK(157);
-        py::dyn::setitem(comp, tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK(157);
+        py::dyn::include_item(comp, tmp_1, tmp_2);  SNK_DROP(tmp_1); SNK_CHECK(157);
     }
             SNK_KEEP(name); SNK_CHECK(157);
     return comp;

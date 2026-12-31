@@ -50,7 +50,7 @@ SNK_SMALL Any max_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L74: return max(*args, **kwds)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_1); SNK_CHECK(74);
+    Any tmp_1 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_1); SNK_CHECK(74);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "max/*", {args, tmp_1});  SNK_CHECK(74);
     return tmp_2;
 }
@@ -65,7 +65,7 @@ SNK_SMALL Any min_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 
     Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
     // L78: return min(*args, **kwds)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_1); SNK_CHECK(78);
+    Any tmp_1 = py::dyn::keywords_of(kwds);  SNK_KEEP(tmp_1); SNK_CHECK(78);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "min/*", {args, tmp_1});  SNK_CHECK(78);
     return tmp_2;
 }

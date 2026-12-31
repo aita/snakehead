@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <array>
 #include <atomic>
+#include <bit>
 #include <cstdint>
 #include <cstring>
 #include <mutex>
@@ -64,15 +65,17 @@ void raise_lent() { raise_kind(FaultKind::BufferError, "Existing exports of data
 namespace {
 
 // A new bytes object of n zeros: one allocation, the bytes and a NUL after the header.
-BytesObject* new_zero_bytes(std::size_t n)
+BytesObject* bytes_in(void* p, std::size_t n)
 {
-    void* p = allocate(sizeof(BytesObject) + n + 1);
     Object* typed = detail::typed_cell<BytesObject>(p);   // the cell is zeroed: the NUL is there
     detail::adopt(p, typed);
     auto* o = detail::construct_typed<BytesObject>(p);
     o->size = n;
     return o;
 }
+BytesObject* new_zero_bytes(std::size_t n) { return bytes_in(allocate(sizeof(BytesObject) + n + 1), n); }
+// ... whose bytes the caller writes at once, all of them
+BytesObject* new_unset_bytes(std::size_t n) { return bytes_in(allocate_text(sizeof(BytesObject) + n + 1, sizeof(BytesObject), n), n); }
 
 // The bytes objects of one byte, outside every heap as a literal's: one of each, as CPython has (and
 // not const, as there: C code may be given one's bytes and write to them).
@@ -88,7 +91,7 @@ BytesObject* new_bytes_object(std::string_view raw)
 {
     if (raw.size() == 1)
         return &one_bytes[static_cast<unsigned char>(raw[0])].o;
-    BytesObject* o = new_zero_bytes(raw.size());
+    BytesObject* o = new_unset_bytes(raw.size());
     if (!raw.empty())
         std::memcpy(o->data(), raw.data(), raw.size());
     return o;
@@ -504,11 +507,12 @@ std::string bytes_replace(std::string_view s, std::string_view old, std::string_
     }
     std::size_t from = 0;
     std::int64_t done = 0;
+    out.reserve(s.size() + s.size() / 8);
     while (done < count) {
         const std::size_t at = byte_find_in(s, old, from);
         if (at == std::string_view::npos)
             break;
-        out += s.substr(from, at - from);
+        out.append(s, from, at - from);
         out += replacement;
         from = at + old.size();
         ++done;
@@ -649,6 +653,8 @@ std::string bytes_repr(std::string_view s, bool array)
 // writes U+FFFD once for the error range, "backslashreplace" each of its bytes.
 str decode_utf8_with(std::string_view s, Handler handler, std::string_view hname)
 {
+    if (snk_bytes_is_ascii(s.data(), s.size()))
+        return str::of_counted(s, static_cast<std::int64_t>(s.size()));
     std::string out;
     std::size_t from = 0;   // what is decoded already
     for (;;) {
@@ -747,7 +753,7 @@ bytes concat_bytes(std::string_view a, std::string_view b)
 {
     if (a.empty() && b.empty())
         return bytes();
-    BytesObject* o = new_zero_bytes(a.size() + b.size());   // (zeroed: the NUL after them is there too)
+    BytesObject* o = new_unset_bytes(a.size() + b.size());
     if (!a.empty())
         std::memcpy(o->data(), a.data(), a.size());
     if (!b.empty())
@@ -774,7 +780,7 @@ std::string repeat_bytes(std::string_view s, Int times, bool of_bytes)
 bytes encode_utf8_with(const str& s, Handler handler, std::string_view hname)
 {
     const std::string_view t = s.view();
-    if (handler == Handler::SurrogatePass || !snk_utf8_has_surrogate(t.data(), t.size()))
+    if (s.size() == Int(static_cast<std::int64_t>(t.size())) || handler == Handler::SurrogatePass || !snk_utf8_has_surrogate(t.data(), t.size()))
         return bytes(t);
     const std::vector<char32_t> points = points_of(t);
     std::string out;
@@ -1101,6 +1107,13 @@ Int int_from_bytes(ByteView b, const str& byteorder, bool is_signed)
 #endif
 }
 
+void give_back(const bytes& b)
+{
+    if (b.view().size() >= 2048)
+        snakehead::gc::release(b.object());
+}
+bytes unset_bytes(const Int& n) { return n <= 0 ? bytes() : bytes::of_object(new_unset_bytes(static_cast<std::size_t>(n.value()))); }
+
 namespace binascii {
 
 namespace {
@@ -1116,41 +1129,39 @@ constexpr ValueTable base64_values = [] {
         t.of[static_cast<std::uint8_t>(base64_alphabet[i])] = i;
     return t;
 }();
-constexpr ValueTable hex_values = [] {
-    ValueTable t{};
-    for (std::uint8_t& v : t.of)
-        v = 255;
-    for (std::uint8_t i = 0; i < 16; ++i)
-        t.of[static_cast<std::uint8_t>("0123456789abcdef"[i])] = t.of[static_cast<std::uint8_t>("0123456789ABCDEF"[i])] = i;
-    return t;
-}();
 }  // namespace
+
+// (what the core writes: into a new object's own bytes)
+char* text_of(BytesObject* o) { return reinterpret_cast<char*>(o->data()); }
 
 bytes hex_text(const bytes& data)
 {
     const std::string_view s = data.view();
-    std::string out(2 * s.size(), '\0');
-    char* o = out.data();
-    for (const char c : s) {
-        const auto b = static_cast<std::uint8_t>(c);
-        *o++ = "0123456789abcdef"[b >> 4];
-        *o++ = "0123456789abcdef"[b & 15];
-    }
-    return bytes(out);
+    BytesObject* const made = new_unset_bytes(2 * s.size());
+    snk_bytes_hex(text_of(made), s.data(), s.size());
+    return bytes::of_object(made);
 }
 
 bytes hex_data(const bytes& text)
 {
     const std::string_view s = text.view();
-    std::string out(s.size() / 2, '\0');
-    std::size_t n = 0;
-    for (; n < out.size(); ++n) {
-        const std::uint8_t high = hex_values.of[static_cast<std::uint8_t>(s[2 * n])], low = hex_values.of[static_cast<std::uint8_t>(s[2 * n + 1])];
-        if ((high | low) > 15)
-            break;
-        out[n] = static_cast<char>(high << 4 | low);
-    }
-    return bytes(std::string_view(out).substr(0, n));
+    BytesObject* const made = new_unset_bytes(s.size() / 2);
+    const std::size_t n = snk_bytes_from_pairs(text_of(made), s.data(), s.size());
+    return n == s.size() / 2 ? bytes::of_object(made) : bytes(std::string_view(text_of(made), n));
+}
+
+bytes qp_data(const bytes& data, bool header)
+{
+    const std::string_view s = data.view();
+    std::string out(s.size(), '\0');
+    return bytes(std::string_view(out.data(), snk_qp_decode(out.data(), s.data(), s.size(), header)));
+}
+
+bytes qp_text(const bytes& data, bool quotetabs, bool istext, bool header)
+{
+    const std::string_view s = data.view();
+    std::string out(snk_qp_room(s.size()), '\0');
+    return bytes(std::string_view(out.data(), snk_qp_encode(out.data(), s.data(), s.size(), quotetabs, istext, header)));
 }
 
 bytes base64_text(const bytes& data, bool newline)

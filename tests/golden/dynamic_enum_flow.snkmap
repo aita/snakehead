@@ -575,40 +575,40 @@ f 64 70 20 plain
 f 74 82 29 shout
 84 7 def inner(self, *more):
 91 8 return f(self, *more) * 2
-f 85 99 7 inner
-102 6 def twice(f):
-106 7 def inner(self, *more):
-108 9 return inner
-g 113
-114 9 return inner
-f 103 117 6 twice
-123 16 @twice
-f 124 146 16 text
-g 164
-165 16 @twice
-f 150 169 16 <class>Kind
-176 24 def show(k):
-182 25 return k.text()
-f 177 184 24 show
-187 37 def heard(x):
-193 38 return x.shout("!")
-f 188 197 37 heard
-200 3 import enum
-207 0 
-243 16 @twice
-260 12 class Kind(enum.Enum):
-266 13 A = "a"
-277 14 B = "b"
-291 28 class Loud(enum.Enum):
-298 33 Animal = Loud("Animal", "ant bee")
-342 34 Plant = Loud("Plant", names=["oak"])
-365 41 print(show(Kind.A), Kind("b").text("?"), [k.text() for k in Kind], Kind.B.plain())
-399 42 print(heard(Animal.bee), heard(Plant.oak), Animal["ant"].shout(), [a.shout() for a in Animal])
-f 201 437 1 <module>
-441 3 import enum
-g 524
-525 3 import enum
-g 529
-530 3 import enum
-g 564
-565 3 import enum
+f 85 100 7 inner
+103 6 def twice(f):
+107 7 def inner(self, *more):
+109 9 return inner
+g 114
+115 9 return inner
+f 104 118 6 twice
+124 16 @twice
+f 125 144 16 text
+g 162
+163 16 @twice
+f 148 167 16 <class>Kind
+174 24 def show(k):
+180 25 return k.text()
+f 175 182 24 show
+185 37 def heard(x):
+191 38 return x.shout("!")
+f 186 195 37 heard
+198 3 import enum
+205 0 
+241 16 @twice
+258 12 class Kind(enum.Enum):
+264 13 A = "a"
+275 14 B = "b"
+289 28 class Loud(enum.Enum):
+296 33 Animal = Loud("Animal", "ant bee")
+340 34 Plant = Loud("Plant", names=["oak"])
+363 41 print(show(Kind.A), Kind("b").text("?"), [k.text() for k in Kind], Kind.B.plain())
+397 42 print(heard(Animal.bee), heard(Plant.oak), Animal["ant"].shout(), [a.shout() for a in Animal])
+f 199 435 1 <module>
+439 3 import enum
+g 522
+523 3 import enum
+g 527
+528 3 import enum
+g 562
+563 3 import enum

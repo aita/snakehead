@@ -175,6 +175,7 @@ void shlex::init_(Any instream, Any infile, bool posix, Any punctuation_chars)
 {
     SNK_LIB_FRAME(void);
 
+    static constinit const py::dyn::Site site_pushback_chars_1{"_pushback_chars"};
     static constinit const py::dyn::Site site_maketrans_1{"maketrans"};
     static constinit const py::dyn::Site site_fromkeys_1{"fromkeys"};
     static constinit const py::dyn::Site site_maketrans_2{"maketrans"};
@@ -248,8 +249,7 @@ void shlex::init_(Any instream, Any infile, bool posix, Any punctuation_chars)
     //           self.wordchars = self.wordchars.translate(t)
     bool tmp_4 = py::dyn::truth(punctuation_chars);  SNK_CHECK(102);
     if (tmp_4) {
-        py::dyn::run(py::dyn::Op(49), "setattr",
-                {py::box(this), py::box(str("_pushback_chars")), py::box(list<Any>::to_fill())});
+        py::dyn::setattr_value(site_pushback_chars_1, py::box(this), py::box(list<Any>::to_fill()));
                 SNK_CHECK(104);
         this->wordchars = py::stored<str>(this, this->wordchars + "~-./*?=");
         // L108: t = self.wordchars.maketrans(dict.fromkeys(punctuation_chars))
@@ -1856,10 +1856,10 @@ list<str> split(str s, bool comments, bool posix)
 
     static constinit const py::dyn::Site site_whitespace_split_1{"whitespace_split"};
     static constinit const py::dyn::Site site_commenters_1{"commenters"};
-    Any lex = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), s, lex, (shlex*) shlex_1);
+    Any lex = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), s, lex);
     // L346: lex = shlex(s, posix=posix)
     shlex* shlex_1 = py::init_rooted(py::make<shlex>(), py::box(s), Any(), posix, py::box(false));
-            SNK_KEEP(shlex_1); SNK_CHECK(346);
+            SNK_DROP(s); SNK_CHECK(346);
     lex = py::box(shlex_1);  SNK_KEEP(lex);
     static_cast<void>(py::dyn::is_exactly<shlex>(lex)
             ? static_cast<void>(py::dyn::as_a<shlex>(lex)->whitespace_split =
@@ -1872,10 +1872,8 @@ list<str> split(str s, bool comments, bool posix)
                 : py::dyn::setattr(site_commenters_1, lex, py::box(str(""))));  SNK_CHECK(349);
     }
     // L350: return list(lex)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {lex});
-            SNK_DROP(lex, s, shlex_1); SNK_CHECK(350);
-    list<str> tmp_2 = py::dyn::to_list_str(tmp_1);  SNK_CHECK(350);
-    return tmp_2;
+    list<str> tmp_1 = py::dyn::given_strs(lex);  SNK_CHECK(350);
+    return tmp_1;
 }
 
 // L353: def join(split_command: Any) -> str:

@@ -63,20 +63,19 @@ void Told::init_(Any k)
         py::dyn::run(py::dyn::Op(49), "setattr", {snk_u, name, tmp_2});
                 SNK_DROP(snk_u, tmp_2); SNK_CHECK(19);
     }
-            SNK_KEEP(name); SNK_CHECK_GC(18);
+            SNK_DROP(k, loop_1, name, tmp_1); SNK_CHECK_GC(18);
     // L20: self.__dict__.update({"z" + str(i): [i] * 3 for i in range(20)})
     // L20: self.__dict__.update({"z" + str(i): [i] * 3 for i in range(20)})
     Any object_dict_1 = ::snk::_dyn_vars::object_dict(py::box(this));
             SNK_KEEP(object_dict_1); SNK_CHECK_GC(20);
     Any attribute_of_2 = py::dyn::method_held(site_update_1, object_dict_1);
-            SNK_KEEP(attribute_of_2); SNK_CHECK(20);
+            SNK_KEEP(attribute_of_2); SNK_DROP(object_dict_1); SNK_CHECK(20);
     // L20: self.__dict__.update({"z" + str(i): [i] * 3 for i in range(20)})
-    Any comp = py::dyn::run(py::dyn::Op(49), "dict", {});
-            SNK_KEEP(comp); SNK_DROP(k, loop_1, name, object_dict_1, tmp_1); SNK_CHECK_GC(20);
+    Any comp = py::dyn::empty_dict();  SNK_KEEP(comp); SNK_CHECK(20);
     for (std::int64_t i = 0; i < 20; i++) {  SNK_GC();
         Any snk_u_1 = py::box(py::format("z", i));  SNK_KEEP(snk_u_1);
         Any tmp_3 = py::dyn::box_copy(list<Int>{i} * 3);  SNK_CHECK(20);
-        py::dyn::setitem(comp, snk_u_1, tmp_3);  SNK_DROP(snk_u_1); SNK_CHECK(20);
+        py::dyn::include_item(comp, snk_u_1, tmp_3);  SNK_DROP(snk_u_1); SNK_CHECK(20);
     }
     Any attribute_value_2 = py::dyn::call(attribute_of_2, {comp});  SNK_CHECK(20);
 }
@@ -206,18 +205,16 @@ void snk_h_top()
     py::print_in_turn(held37, held37_2, held37_3, held37_4);  SNK_CHECK_GC(37);
     // L38: print(sorted(vars(Rec(**{f"k{i}": "v" * i for i in range(12)})).items()))
     Any snk_u_2 = py::box(&Rec::descriptor);  SNK_KEEP(snk_u_2); SNK_GC();
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "list*", {});  SNK_KEEP(tmp_5); SNK_CHECK_GC(38);
-    Any comp = py::dyn::run(py::dyn::Op(49), "dict", {});  SNK_KEEP(comp); SNK_CHECK_GC(38);
+    Any tmp_5 = py::dyn::no_arguments();  SNK_KEEP(tmp_5); SNK_CHECK(38);
+    Any comp = py::dyn::empty_dict();  SNK_KEEP(comp); SNK_CHECK(38);
     for (std::int64_t i = 0; i < 12; i++) {  SNK_GC();
         Any snk_u_3 = py::box(py::format("k", i));  SNK_KEEP(snk_u_3);
         str value_3 = str("v") * i;  SNK_KEEP(value_3); SNK_CHECK(38);
-        py::dyn::setitem(comp, snk_u_3, py::box(value_3));
+        py::dyn::include_item(comp, snk_u_3, py::box(value_3));
                 SNK_DROP(snk_u_3, value_3); SNK_CHECK(38);
     }
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {comp});
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(38);
-    Any tmp_7 = py::dyn::run(py::dyn::Op(37), "/*", {snk_u_2, tmp_5, tmp_6});
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(38);
+    Any tmp_6 = py::dyn::keywords_of(comp);  SNK_KEEP(tmp_6); SNK_CHECK(38);
+    Any tmp_7 = py::dyn::call_spread(snk_u_2, tmp_5, tmp_6);  SNK_KEEP(tmp_7); SNK_CHECK(38);
     Any attributes_to_sort_2 = ::snk::_dyn_vars::attributes_to_sort(tmp_7);
             SNK_KEEP(attributes_to_sort_2); SNK_CHECK(38);
     Any tmp_8 = py::dyn::callmethod(site_items_1, attributes_to_sort_2, {});

@@ -42,7 +42,7 @@ Any capture(Any fn, tuple_of<Any> _dyn_a)
     SNK_DEF("capture", 35, Any);
     SNK_ROOTS(fn, _dyn_a, (Any) a, (Any) r, (::snk::io::StringIO*) out_,
             (::snk::_dyn_contextlib::redirect_stdout*) redirect_stdout_1, (Any) tmp_1, (Any) tmp_2,
-            (Any) tmp_3, (str) getvalue_1);
+            (str) getvalue_1);
 
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
     Any r = py::dyn::unbound();  SNK_KEEP(r);
@@ -54,13 +54,11 @@ Any capture(Any fn, tuple_of<Any> _dyn_a)
             py::init_rooted(py::make<::snk::_dyn_contextlib::redirect_stdout>(), py::box(out_));
             SNK_KEEP(redirect_stdout_1); SNK_CHECK_GC(37);
     SNK_WITH(redirect_stdout_1, 37, Any) {
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {a});
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(37);
+        Any tmp_1 = py::dyn::positional_of(a);  SNK_KEEP(tmp_1); SNK_CHECK(37);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(37);
-        Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {fn, tmp_1, tmp_2});
-                SNK_KEEP(tmp_3); SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(37);
-        r = tmp_3;  SNK_KEEP(r); SNK_DROP(tmp_3);
+        Any tmp_3 = py::dyn::call_spread(fn, tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(37);
+        r = tmp_3;  SNK_KEEP(r);
     } SNK_END_WITH  SNK_PASS();
     // L38: return r, out.getvalue()
     str getvalue_1 = out_->getvalue();  SNK_KEEP(getvalue_1); SNK_DROP(out_); SNK_CHECK(38);

@@ -47,41 +47,41 @@ f 155 164 73 count
 167 0 
 201 7 BITS = 32
 204 8 top = (1 << (BITS - 2)) + ((1 << (BITS - 2)) - 1)
-217 9 scale = 1.0 / float(top)
-223 10 label = "draw"
-225 11 big = 1 << 70
-232 30 d = Draw(3)
-235 31 print([round(d.step(), 9) for _ in range(4)], d.text(), type(d.k).__name__)
-249 35 unit = 2
-251 42 unit = 2.5
-255 49 print(Below().twice(), Under().twice(), Plain().twice())
-264 53 rate = 3
-267 59 a = Own()
-268 60 b = Own()
-269 61 b.rate = 10
-272 62 print(a.get(), b.get())
-275 63 b.rate = -1
-278 64 print(b.get())
-280 68 made = 0
-283 77 Counted()
-285 78 c = Counted()
-289 79 print(c.count(), Counted().count(), c.count())
-295 83 turns = 5
-298 90 t = Itself()
-300 91 print(t.spend(), t.spend(), Itself.turns, Itself().spend())
-306 95 mark = 7
-309 101 g = Given()
-310 102 setattr(g, "mark", "seven")
-316 103 print(g.show(), Given().show())
-f 168 322 1 <module>
-326 0 
-g 430
-g 434
-g 438
-g 441
-g 478
-g 517
-g 536
-g 539
-g 558
-g 578
+220 9 scale = 1.0 / float(top)
+226 10 label = "draw"
+228 11 big = 1 << 70
+235 30 d = Draw(3)
+238 31 print([round(d.step(), 9) for _ in range(4)], d.text(), type(d.k).__name__)
+252 35 unit = 2
+254 42 unit = 2.5
+258 49 print(Below().twice(), Under().twice(), Plain().twice())
+268 53 rate = 3
+271 59 a = Own()
+272 60 b = Own()
+273 61 b.rate = 10
+276 62 print(a.get(), b.get())
+279 63 b.rate = -1
+282 64 print(b.get())
+284 68 made = 0
+287 77 Counted()
+289 78 c = Counted()
+294 79 print(c.count(), Counted().count(), c.count())
+300 83 turns = 5
+303 90 t = Itself()
+305 91 print(t.spend(), t.spend(), Itself.turns, Itself().spend())
+311 95 mark = 7
+314 101 g = Given()
+315 102 setattr(g, "mark", "seven")
+318 103 print(g.show(), Given().show())
+f 168 324 1 <module>
+328 0 
+g 432
+g 436
+g 440
+g 443
+g 480
+g 519
+g 538
+g 541
+g 560
+g 580

@@ -80,34 +80,34 @@ f 200 204 8 run
 233 38 Tagged.tags.append((cls.__name__, tag))
 f 208 239 36 __init_subclass__
 242 28 def make(k, *a): return Shape.kinds[k](*a)
-f 243 256 28 make
-259 0 
-276 3 registry = {}
-281 9 class RA(Runner): pass
-283 10 class RB(Runner):
-285 12 class RC(RB): pass
-288 13 print(sorted(registry)); print([registry[n]().run() for n in sorted(registry)])
-306 17 kinds = {}
-309 21 kind = "sq"
-311 20 class Sq(Shape):
-312 25 kind = "ci"
-315 24 class Ci(Shape):
-317 29 print(make("sq", 3).area(), make("ci", 2).area(), sorted(Shape.kinds))
-333 34 tags = []
-335 42 x = 1
-338 41 class T1(Tagged, tag="one"):
-341 45 class T2(Tagged):
-344 51 class T3(T2, tag="three"):
-347 55 print(Tagged.tags)
-f 260 348 1 <module>
-352 0 
-g 494
-g 499
-g 519
-g 537
-g 561
-g 564
-g 588
-g 591
-g 612
-g 648
+f 243 255 28 make
+258 0 
+275 3 registry = {}
+280 9 class RA(Runner): pass
+282 10 class RB(Runner):
+284 12 class RC(RB): pass
+287 13 print(sorted(registry)); print([registry[n]().run() for n in sorted(registry)])
+305 17 kinds = {}
+308 21 kind = "sq"
+310 20 class Sq(Shape):
+311 25 kind = "ci"
+314 24 class Ci(Shape):
+316 29 print(make("sq", 3).area(), make("ci", 2).area(), sorted(Shape.kinds))
+332 34 tags = []
+334 42 x = 1
+337 41 class T1(Tagged, tag="one"):
+340 45 class T2(Tagged):
+343 51 class T3(T2, tag="three"):
+346 55 print(Tagged.tags)
+f 259 347 1 <module>
+351 0 
+g 493
+g 498
+g 518
+g 536
+g 560
+g 563
+g 587
+g 590
+g 611
+g 647

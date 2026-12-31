@@ -573,7 +573,7 @@ str _flags_text(Int flags)
             SNK_ROOTS_IN(py::ctx(), flags, names, (py::shadow::ErasedWide) slot_2,
                     (py::shadow::ErasedWide) slot_3);
     if (flags != 0) {
-        names.append(py::format(py::format_int(flags, "#x")));
+        names.append(py::format_int(flags, "#x"));
     }
             SNK_DROP(flags);
     return str("|").join(names);

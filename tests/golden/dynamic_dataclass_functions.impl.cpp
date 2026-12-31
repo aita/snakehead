@@ -73,14 +73,13 @@ SNK_SMALL Any P::_make(Any iterable)
     SNK_DEF("_make", 24, Any);
 
     const py::Descriptor* made = py::type_of(this);
-            SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+            SNK_ROOTS(this, iterable, made, (Any) snk_u, (Any) tmp_1, (Any) tmp_2);
     // L24: P
     Any snk_u = py::box(made);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {iterable});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_2); SNK_CHECK_GC(24);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(37), "/*", {snk_u, tmp_1, tmp_2});
-            SNK_KEEP(tmp_3); SNK_DROP(iterable, made, snk_u, tmp_1, tmp_2); SNK_CHECK_GC(24);
+    Any tmp_1 = py::dyn::positional_of(iterable);  SNK_KEEP(tmp_1); SNK_CHECK(24);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
+            SNK_KEEP(tmp_2); SNK_DROP(iterable, made); SNK_CHECK_GC(24);
+    Any tmp_3 = py::dyn::call_spread(snk_u, tmp_1, tmp_2);  SNK_CHECK(24);
     return tmp_3;
 }
 
@@ -139,18 +138,14 @@ Any e(Any g, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
     SNK_DEF("e", 28, Any);
 
     Any result = {};
-    bool returning = false;
-            SNK_ROOTS(g, _dyn_a, _dyn_k, result, (Any) a, (Any) k, (Any) tmp_1, (Any) tmp_2,
-                    (str) tmp_3);
+    bool returning = false;  SNK_ROOTS(g, _dyn_k, result, (Any) a, (Any) k, (str) tmp_3);
     Any a = py::box(_dyn_a);  SNK_KEEP(a); SNK_GC();
-    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
+    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_DROP(_dyn_k); SNK_GC();
     SNK_TRY {
         // L29: return g(*a, **k)
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
-        Any tmp_2 = py::dyn::run(py::dyn::Op(37), "/*", {g, a, tmp_1});
-                SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(29);
-        result = tmp_2;  SNK_KEEP(result); SNK_DROP(tmp_2);
+        Any tmp_1 = py::dyn::keywords_of(k);  SNK_CHECK(29);
+        Any tmp_2 = py::dyn::call_spread(g, a, tmp_1);  SNK_CHECK(29);
+        result = tmp_2;  SNK_KEEP(result);
         returning = true;
     } SNK_EXCEPT(TypeError, x) {
         returning = false;
@@ -158,7 +153,7 @@ Any e(Any g, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
         str tmp_3 = py::exception_own_str(x);  SNK_KEEP(tmp_3); SNK_CHECK_GC(30);
         result = py::box(tmp_3);  SNK_KEEP(result); SNK_DROP(tmp_3); SNK_GC();
         returning = true;
-    } SNK_END_GUARD  SNK_DROP(_dyn_a, _dyn_k, a, g, k); SNK_PASS();
+    } SNK_END_GUARD  SNK_DROP(a, g, k); SNK_PASS();
     if (returning)
         return result;  SNK_DROP(result);
     return Any();
@@ -167,8 +162,7 @@ Any e(Any g, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 // L37: def r(o, **k):
 Any r(Any o, dict<str, Any> _dyn_k)
 {
-    SNK_DEF_RECURSIVE("r", 37, Any);
-    SNK_ROOTS(o, _dyn_k, (Any) k, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+    SNK_DEF_RECURSIVE("r", 37, Any);  SNK_ROOTS(o, _dyn_k, (Any) k, (Any) tmp_1, (Any) tmp_2);
 
     Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
     // L37: return replace(o, **k)
@@ -181,10 +175,10 @@ Any r(Any o, dict<str, Any> _dyn_k)
             [](const fn<Any(Any, dict<str, Any>)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a1_ = py::dyn::to_dict(a[1]); if (py::raised()) return Any();
             return f(a[0], a1_); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(37);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*0", {o});  SNK_KEEP(tmp_2); SNK_CHECK_GC(37);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {k});  SNK_KEEP(tmp_3); SNK_CHECK_GC(37);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {tmp_1, tmp_2, tmp_3});
-            SNK_KEEP(tmp_4); SNK_DROP(_dyn_k, k, o, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(37);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list*0", {o});
+            SNK_KEEP(tmp_2); SNK_DROP(_dyn_k, o); SNK_CHECK_GC(37);
+    Any tmp_3 = py::dyn::keywords_of(k);  SNK_DROP(k); SNK_CHECK(37);
+    Any tmp_4 = py::dyn::call_spread(tmp_1, tmp_2, tmp_3);  SNK_CHECK(37);
     return tmp_4;
 }
 

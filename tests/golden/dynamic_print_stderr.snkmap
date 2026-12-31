@@ -39,22 +39,22 @@ file dynamic_print_stderr.impl.cpp dynamic_print_stderr.py
 25 4 def f(*a, **k): print(*a, file=sys.stderr, **k)
 g 41
 42 4 def f(*a, **k): print(*a, file=sys.stderr, **k)
-f 26 51 4 f
-58 8 g = lambda *a: print("log", *a, file=sys.stderr)
-g 74
-75 8 g = lambda *a: print("log", *a, file=sys.stderr)
-f 59 87 8 <lambda>
-94 0 
-100 5 print(*[1, 2], file=sys.stderr, sep="-")
-102 6 print(*[1, 2], file=sys.stdout, flush=True)
-104 7 f(1, "x", end="!\n")
-107 8 g = lambda *a: print("log", *a, file=sys.stderr)
-g 113
-114 8 g = lambda *a: print("log", *a, file=sys.stderr)
-117 9 g(3)
-118 10 try: print(*[1], "a", sep=b"")
-l 119 122
-124 11 except TypeError as e: print(e)
-l 123 126
-f 95 127 1 <module>
-131 0 
+f 26 50 4 f
+57 8 g = lambda *a: print("log", *a, file=sys.stderr)
+g 72
+73 8 g = lambda *a: print("log", *a, file=sys.stderr)
+f 58 85 8 <lambda>
+92 0 
+98 5 print(*[1, 2], file=sys.stderr, sep="-")
+100 6 print(*[1, 2], file=sys.stdout, flush=True)
+102 7 f(1, "x", end="!\n")
+105 8 g = lambda *a: print("log", *a, file=sys.stderr)
+g 111
+112 8 g = lambda *a: print("log", *a, file=sys.stderr)
+115 9 g(3)
+116 10 try: print(*[1], "a", sep=b"")
+l 117 120
+122 11 except TypeError as e: print(e)
+l 121 124
+f 93 125 1 <module>
+129 0 

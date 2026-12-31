@@ -254,7 +254,7 @@ l 899 900
 1686 114 d.update(other._snk_held())
 1691 116 d.update(other)
 1696 119 def _new(cls, *args):
-1703 121 return cls(*args)
+1702 121 return cls(*args)
 1710 413 def _count_of(item):
 1725 414 return item[1]
 1734 0 

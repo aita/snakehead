@@ -396,6 +396,7 @@ Any by_import()
 {
     SNK_DEF("by_import", 78, Any);
 
+    static constinit const py::dyn::Site site_data_1{"data"};
     ::snk::math::snk_h_init();  SNK_CHECK(79);
 
     // L81: return counted(2.5), hasattr(counted, "data")
@@ -410,7 +411,7 @@ Any by_import()
             static constexpr py::dyn::FuncInfo info{"floor", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_KEEP(tmp_2); SNK_CHECK_GC(81);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "hasattr", {tmp_2, py::box(str("data"))});
+    Any tmp_3 = py::box(py::dyn::hasattr_of(site_data_1, tmp_2));
             SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(81);
     return py::box(std::pair<Any, Any>{tmp_1, tmp_3});
 }

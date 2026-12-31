@@ -8,11 +8,13 @@
 #pragma once
 
 #ifndef SNAKEHEAD_IN_MODULE
+#include <array>
 #include <atomic>
 #include <cmath>
 #include <cstdint>
 #include <functional>
 #include <initializer_list>
+#include <iterator>
 #include <string>
 #include <type_traits>
 #include <utility>
@@ -382,6 +384,9 @@ list<Any> to_list(const Any& a);
 tuple_of<Any> to_tuple(const Any& a);
 list<Int> to_list_int(const Any& a);
 list<double> to_list_float(const Any& a);
+list<double> given_floats(const Any& x);   // list(x) as one, of any iterable
+list<Int> given_ints(const Any& x);
+list<str> given_strs(const Any& x);
 list<bool> to_list_bool(const Any& a);
 list<str> to_list_str(const Any& a);
 dict<str, Any> to_dict(const Any& a);
@@ -2579,6 +2584,53 @@ constexpr std::uint32_t name_hash(std::string_view s)
     return h;
 }
 
+// The names that builtin() knows, each by its place here
+constexpr std::string_view names_of_builtins[] = {
+    "give_back", "omitted", "notimplemented", "declined", "to_raise", "to_cause", "digits_of", "float_result",
+    "unbound", "bound", "free", "getattr", "hasattr", "setattr", "__put__", "callable", "typename",
+    "dataclass_fields", "fspath", "exact", "typeis", "isinstance_builtin", "dict_of", "dict", "set_of", "set_ofc",
+    "set", "frozenset", "enum_twin", "module_attribute", "bytes_like", "__clone__", "__alias__", "__fill__",
+    "__fields__", "vars", "id", "hash", "method_held", "method_there", "tuple_of", "list", "tuple", "sorted", "sum",
+    "min", "max", "any", "all", "range", "iter", "enumerate", "zip", "map", "filter", "object", "array", "bytes",
+    "bytearray", "str", "int", "float", "bool", "wraps", "typeobj", "type", "union", "isinstance", "abstract",
+    "protocol", "issubclass", "reversed", "pow", "divmod", "round", "format", "floor", "ceil", "trunc", "ord", "chr",
+    "getslice", "setslice", "delslice", "seq_index", "slice_bound", "index_of", "hex", "oct", "bin",
+    "copied",
+};
+constexpr std::size_t n_builtins = std::size(names_of_builtins);
+// Where each name is found: by its hash, then the places after
+constexpr auto builtin_places = [] {
+    std::array<std::uint8_t, 512> at{};
+    for (std::size_t i = 0; i < n_builtins; i++) {
+        std::size_t k = name_hash(names_of_builtins[i]) % at.size();
+        while (at[k] != 0)
+            k = (k + 1) % at.size();
+        at[k] = static_cast<std::uint8_t>(i + 1);
+    }
+    return at;
+}();
+static_assert(n_builtins < 200);
+constexpr int builtin_number(std::string_view name)   // 0: another name
+{
+    for (std::size_t k = name_hash(name) % builtin_places.size(); builtin_places[k] != 0; k = (k + 1) % builtin_places.size())
+        if (names_of_builtins[builtin_places[k] - 1] == name)
+            return builtin_places[k];
+    return 0;
+}
+// What run() is told: a literal's number is made when the program is compiled. 0: no built-in's name, or it has keywords or
+// spread arguments; a name that is no literal has 0 too, and is looked up
+struct RunName {
+    const char* data;
+    std::uint32_t size;
+    std::uint8_t number;
+    template <std::size_t N>
+    consteval RunName(const char (&t)[N])
+        : data(t), size(static_cast<std::uint32_t>(N - 1)), number(static_cast<std::uint8_t>(builtin_number(std::string_view(t, N - 1)))) {}
+    constexpr inline RunName(std::string_view t) : data(t.data()), size(static_cast<std::uint32_t>(t.size())), number(0) {}
+    inline RunName(const std::string& t) : RunName(std::string_view(t)) {}
+    constexpr inline std::string_view text() const { return {data, size}; }
+};
+
 // How the objects of a class answer to an attribute's name, looked up once (dynamic.cpp, answer_of): made when
 // it is first asked for, never changed nor freed, so that any thread may read one.
 struct Answer {
@@ -2660,6 +2712,7 @@ struct Site {
     mutable std::atomic<const Descriptor*> found{&no_type};   // the type that method_there last found to have the method
     template <std::size_t N>
     constexpr Site(const char (&n)[N]) : name(n), size(N - 1), hash(name_hash(std::string_view(n, N - 1))) {}
+    inline explicit Site(std::string_view n) : name(n.data()), size(static_cast<std::uint32_t>(n.size())), hash(name_hash(n)) {}   // (one that stays)
 };
 Any getattr_of(const Site& s, Any o);
 SNAKEHEAD_INLINE Any getattr(const Site& s, Any o)
@@ -2726,6 +2779,7 @@ SNAKEHEAD_INLINE void setattr(const Site& s, Any o, Any v)
 // The set that a set comprehension, or set() of a generator expression, makes: a new one, and an element put into it
 Any empty_set();
 SNAKEHEAD_RAISES void include(const Any& set, const Any& element);
+SNAKEHEAD_RAISES void include_item(const Any& d, const Any& key, const Any& v);   // the same of a dict comprehension
 // o.name(args...), all of them by position
 Any callmethod_of(const Site& s, Any o, std::initializer_list<Any> args);
 SNAKEHEAD_INLINE Any callmethod(const Site& s, Any o, std::initializer_list<Any> args)
@@ -2737,6 +2791,11 @@ SNAKEHEAD_INLINE Any callmethod(const Site& s, Any o, std::initializer_list<Any>
 }
 // o.name(args..., *last), the last of args the values that are spread
 Any callmethod_spread(const Site& s, Any o, std::initializer_list<Any> args);
+// f(*args, **named), the arguments gathered already; **d and no positional ones, as it takes them
+Any call_spread(Any f, Any args, Any named);
+Any keywords_of(Any d);
+Any positional_of(Any xs);
+Any no_arguments();
 // f(args...), all of them by position
 Any call(Any f, std::initializer_list<Any> args);
 
@@ -3057,6 +3116,11 @@ Any plain_text(Any a);
 // (__deepcopy__): what a class lacks is known at the place
 Any getattr_or(const Site& s, Any o, Any d);
 bool hasattr_of(const Site& s, Any o);
+inline Any setattr_value(const Site& s, Any o, Any v)   // setattr(o, name, v), None
+{
+    setattr(s, o, v);
+    return Any();
+}
 inline bool is_not_same(const Any& a, const Any& b) { return !is_same(a, b); }
 void setitem_other(Any a, Any key, Any v);
 inline void setitem(Any a, Any key, Any v)
@@ -3110,7 +3174,7 @@ Any lesser(Any a, Any b);
 Any greater(Any a, Any b);
 
 // The other operations: eval(), and a safe point
-Any run(Op op, std::string_view name, std::initializer_list<Any> args);
+Any run(Op op, RunName name, std::initializer_list<Any> args);
 Any getslice(Any o, Any from, Any to, Any step);
 // o[key] op= v (op an augmented one); and d[key] += v of the dict d, 0 where it has none: a Counter's
 void aug_item(Op op, Any o, Any key, Any v);
@@ -3124,6 +3188,13 @@ Any known_vars(Any x);
 void note_ordered(Any x);
 bool module_is(Any cls, str name);
 bool set_vars(Any of, Any d);
+// heapq's two walks, of a heap whose least item is first or (`most`) whose greatest is
+bool heap_down(Any heap, Int start, Int at, bool most);
+bool heap_up(Any heap, Int at, bool most);
+// itertools' starmap(), chain.from_iterable() and zip_longest(), over any values
+Any starmap_of(Any f, Any xs);
+Any chain_of(Any xs);
+Any zip_longest_of(Any xs, Any fill);
 void setslice(Any o, Any from, Any to, Any step, Any v);
 
 // The iterator eval(Op::Iter) gave, for a for loop

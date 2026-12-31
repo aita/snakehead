@@ -143,17 +143,16 @@ void Rows::init_(Int w, Int h)
 
     py::set_field(this, &Flat::width, &Flat::fields_set_, 0) = py::stored<Int>(this, w);
     py::set_field(this, &Flat::height, &Flat::fields_set_, 1) = py::stored<Int>(this, h);
-            SNK_ROOTS(this, w, h, (Any) comp, (Int) y_from_1, (Int) y_to_1,
-                    (py::RangeLoop<true>) y_range_1, (Int) y_big_1, (Any) snk_u_1, (Any) snk_u);
-    Any comp = py::dyn::run(py::dyn::Op(49), "dict", {});  SNK_KEEP(comp); SNK_CHECK_GC(31);
+    Any comp = py::dyn::empty_dict();  SNK_CHECK(31);
     // L31: {y: [0.0] * w for y in range(h)}
-    Int y_from_1 = Int(0);  SNK_KEEP(y_from_1);
-    Int y_to_1 = h;  SNK_KEEP(y_to_1); SNK_DROP(h);
+    Int y_from_1 = Int(0);
+    Int y_to_1 = h;
     std::int64_t y_a_1 = 0;
     std::int64_t y_b_1 = 0;
     bool y_cut_1 = false;
     py::range_bounds(y_from_1, y_to_1, 1, y_a_1, y_b_1, nullptr, &y_cut_1);
-            SNK_KEEP(y_from_1, y_to_1);
+            SNK_ROOTS(this, w, comp, y_from_1, y_to_1, (py::RangeLoop<true>) y_range_1,
+                    (Int) y_big_1, (Any) snk_u_1, (Any) snk_u);
     if (y_cut_1) {
         py::RangeLoop<true> y_range_1 = py::RangeLoop<true>(y_from_1, y_to_1, 1);
                 SNK_KEEP(y_range_1); SNK_GC();
@@ -164,7 +163,7 @@ void Rows::init_(Int w, Int h)
             Any snk_u_1 = py::box(y_big_1);  SNK_KEEP(snk_u_1);
             list<double> value_1 = list<double>::filled(w, 0.0);  SNK_CHECK(31);
             Any tmp_1 = py::dyn::box_copy(value_1);  SNK_CHECK(31);
-            py::dyn::setitem(comp, snk_u_1, tmp_1);  SNK_DROP(snk_u_1); SNK_CHECK(31);
+            py::dyn::include_item(comp, snk_u_1, tmp_1);  SNK_DROP(snk_u_1); SNK_CHECK(31);
         }
                 SNK_GC();
     } else {
@@ -175,7 +174,7 @@ void Rows::init_(Int w, Int h)
                 Any snk_u = py::box(Int(y));  SNK_KEEP(snk_u);
                 list<double> value_2 = list<double>::filled(w, 0.0);  SNK_CHECK(31);
                 Any tmp_2 = py::dyn::box_copy(value_2);  SNK_CHECK(31);
-                py::dyn::setitem(comp, snk_u, tmp_2);  SNK_DROP(snk_u); SNK_CHECK(31);
+                py::dyn::include_item(comp, snk_u, tmp_2);  SNK_DROP(snk_u); SNK_CHECK(31);
             }
         }
     }
@@ -912,12 +911,10 @@ void fails(Any f, tuple_of<Any> _dyn_args)
     Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
     SNK_TRY {
         // L182: f(*args)
-        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(182);
+        Any tmp_1 = py::dyn::positional_of(args);  SNK_KEEP(tmp_1); SNK_CHECK(182);
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(182);
-        py::dyn::run(py::dyn::Op(37), "/*", {f, tmp_1, tmp_2});
-                SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(182);
+        py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_CHECK(182);
     } SNK_EXCEPT(Exception, e) {
         // L184: print(type(e).__name__, e, [t.name for t in
         //         traceback.extract_tb(e.__traceback__)][1:])
@@ -1000,7 +997,7 @@ void snk_h_top()
     py::stack<Unsure> unsure_obj;  SNK_KEEP(unsure_obj);
     py::stack<Unsure> unsure_obj_1;  SNK_KEEP(unsure_obj_1);
     static constinit const py::dyn::Site site_read_1{"read"};
-    ::snk::_dyn_slice::snk_h_init();  SNK_GC();
+    ::snk::_dyn_slice::snk_h_init();  SNK_CHECK_GC(5);
     ::snk::traceback::snk_h_init();
 
     dynamic_index_apart::said = py::stored_global<list<str>>(list<str>());  SNK_GC();

@@ -118,10 +118,10 @@ void snk_h_top()
                     p_7});  SNK_DROP(p_7); SNK_CHECK(10);
             str snk_u_3 = py::repr(dirname_1);  SNK_KEEP(snk_u_3);
             str p_8 = std_posixpath::p;  SNK_KEEP(p_8);
-            str normpath_1 = ::snk::posixpath::normpath(
+            str snk_u_4 =
+                    py::repr(::snk::posixpath::normpath(
                     std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
-                    p_8});  SNK_DROP(p_8); SNK_CHECK(10);
-            str snk_u_4 = py::repr(normpath_1);  SNK_KEEP(snk_u_4);
+                    p_8}));  SNK_KEEP(snk_u_4); SNK_DROP(p_8);
             str p_9 = std_posixpath::p;
             bool snk_u_5 = ::snk::posixpath::isabs(
                     std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,

@@ -594,7 +594,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::_dyn_slice::snk_h_init();  SNK_GC();
+    ::snk::_dyn_slice::snk_h_init();  SNK_CHECK_GC(3);
 
     dynamic_replaced_methods_of_base::main();  SNK_CHECK(122);
     // L3: """A class that is only a base, whose methods every class below has anew
