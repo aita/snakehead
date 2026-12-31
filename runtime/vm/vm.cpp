@@ -48,8 +48,8 @@
 #endif
 #if SNAKEHEAD_VM_RECORD
 #include <csignal>
-#include <cstdio>
 #include <cstdlib>
+#include <filesystem>
 #include <memory>
 #if defined(_WIN32)
 #include <process.h>
@@ -135,6 +135,8 @@ import snakehead;
 #define SNAKEHEAD_VM_BACKSLASH false
 #endif
 #include "verify.hpp"
+#endif
+#if SNAKEHEAD_VM_LOADING || SNAKEHEAD_VM_RECORD
 #include "../src/files.hpp"
 #endif
 // the natives of the standard modules over C libraries that shvm was built with

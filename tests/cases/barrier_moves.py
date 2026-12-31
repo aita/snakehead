@@ -103,7 +103,8 @@ def move_from_closure(rounds: int) -> int:
     nodes = chain(9)
     for r in range(rounds):
         swap(nodes[r % 9])
-    return sum([node.next.value for node in nodes if node.next is not None]) + (0 if held is None else held.value)
+    total = 0 if held is None else held.value
+    return total + sum([node.next.value for node in nodes if node.next is not None])
 
 
 print(move_fields(chain(40), 1500))

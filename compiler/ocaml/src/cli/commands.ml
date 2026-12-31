@@ -78,7 +78,7 @@ let table = [
     about = "cpp: the C++, the entry point and the source map, into the directory -o DIR (default .).\n\
              hir: the checked program as JSON (docs/design/hir-json.md), to -o PATH or the standard output.\n\
              ast: the normalised syntax tree, to the standard output; it takes no options.\n";
-    takes = [ "o"; "size"; "target"; "value-classes"; "native-bits"; "dump-cpp-tree"; "from-hir"; "analyse" ] @ reading };
+    takes = [ "o"; "size"; "target"; "explain"; "value-classes"; "native-bits"; "dump-cpp-tree"; "from-hir"; "analyse" ] @ reading };
 ]
 
 let find name = List.find_opt (fun c -> c.name = name) table

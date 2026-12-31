@@ -25,12 +25,12 @@
 #include <algorithm>
 #include <bit>
 #include <chrono>
-#include <cstdio>
 #include <cstdlib>
 #include <iterator>
 #include <map>
 #include <mutex>
 #include <set>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -973,7 +973,7 @@ void detail::fail_chunks(std::uint32_t n) noexcept
 #if defined(SNAKEHEAD_DEBUG) || defined(SNAKEHEAD_GC_STRESS)
 void detail::mark_not_counted() noexcept
 {
-    std::fputs("fatal error: a heap marks and is not among those that do (snakehead::gc::detail::heaps_marking)\n", stderr);
+    snakehead::detail::write_whole(true, "fatal error: a heap marks and is not among those that do (snakehead::gc::detail::heaps_marking)\n");
     std::abort();
 }
 #endif

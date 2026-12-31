@@ -15,7 +15,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
     def do_GET(self):
-        body = f"{self.command} {self.path} {self.request_version} {self.headers['X-Test']}".encode()
+        text = f"{self.command} {self.path} {self.request_version} {self.headers['X-Test']}"
+        body = text.encode()
         self.send_response(200)
         self.send_header("Content-Type", "text/plain")
         self.send_header("Content-Length", str(len(body)))
