@@ -148,7 +148,7 @@ TO 13 の残り (3 リリースでの最適化、6 0.5 より後のプラグイ�
 
 | 版 | 書くこと |
 |---|---|
-| **0.5** | 言語モード `snakehead` と `python` (2 節の段階 0 から 5)。S2、S3、S4。名前ごとの `readonly` (7 節、名前が決まれば)。定数 (8 節の C1 から C4): `Final[int]` の埋め込み、ローカルの `Final`、コンパイル時の計算、`python` モードの `Final` の扱い。P7 は、0.5 に予定済みの複素数と一緒に。`ExceptionGroup` と `except*` (S6 のうち。[決定]、互換性の担当が進めている) |
+| **0.5** | 言語モード `snakehead` と `python` (2 節の段階 0 から 5)。S2、S3、S4。名前ごとの `readonly` (7 節、名前が決まれば)。定数 (8 節の C1 から C4): `Final[int]` の埋め込み、ローカルの `Final`、コンパイル時の計算、`python` モードの `Final` の扱い。`.snkmap` のビルドの番号の照合 ([text-file.md](text-file.md)、実装は統合の担当)。P7 は、0.5 に予定済みの複素数と一緒に。`ExceptionGroup` と `except*` (S6 のうち。[決定]、互換性の担当が進めている) |
 | **0.6** | 実行中の差し替えと後から足す属性 (P4)。実行時の `ImportError` と、警告としての `SyntaxWarning` (P6)。`weakref` と `__del__`、回収されたときに動く形で (P3)。S6 の残り (`**kwargs`、`ParamSpec`、`__init__` の外の属性)。非公開の指定 `private` と、モジュール全体の `readonly` (7 節)。`Final[Sequence[...]]` と `Final[Mapping[...]]`、`Once` のクラス (8 節の C5、C7)。docstring、シグネチャ、ソース行の別ファイル化 ([text-file.md](text-file.md))。0.5 に入らなければリストの共有 (B6) |
 | **0.7** | メタクラスと `type(name, bases, dict)` (P2)。REPL と開発時の VM の `eval`、`exec` (P1) |
 | **1.0** | 読むだけのフレームの参照 (P5)。二つの互換性の目標を満たす |
