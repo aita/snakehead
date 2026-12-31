@@ -26,10 +26,31 @@ let modules (k : kind) =
         else if f = "__init__.py" then [ (package, p) ]
         else if Filename.check_suffix f ".py" then [ (name (Filename.chop_suffix f ".py"), p) ] else [])
       (List.sort compare (Array.to_list (Sys.readdir d))) in
-  List.filter_map (fun (n, path) ->
-      if left_out n || List.mem n parts || (List.mem n threaded && not k.threads) then None
-      else if (not k.dynamic) && Semantic.Dynamic.is_dynamic_source (Syntax.Parse.read_file path) then None
-      else Some n) (files "" dir)
+  let all = files "" dir in
+  (* a module that is dynamic code, or comes to one by what it imports: with it a program has dynamic code *)
+  let known = Hashtbl.create 64 in
+  (* (an import of a.b loads a) *)
+  let rec packages n = n :: match String.rindex_opt n '.' with Some k -> packages (String.sub n 0 k) | None -> [] in
+  let rec dynamic n = match Hashtbl.find_opt known n, List.assoc_opt n all with
+    | Some d, _ -> d
+    | None, None -> false
+    | None, Some path ->
+      Hashtbl.replace known n false;
+      let source = Syntax.Parse.read_file path in
+      let rec imports (s : Syntax.Ast.stmt) = (match s.s with
+          | Import names -> List.map (fun (a : Syntax.Ast.alias) -> a.aname) names
+          | ImportFrom (m, names, level) ->
+            let rec above k p = if k = 0 then p else above (k - 1) (match String.rindex_opt p '.' with Some i -> String.sub p 0 i | None -> "") in
+            let base = if level = 0 then "" else above (if Filename.basename path = "__init__.py" then level - 1 else level) n in
+            let m = match m with Some m when base = "" -> m | Some m -> base ^ "." ^ m | None -> base in
+            m :: List.map (fun (a : Syntax.Ast.alias) -> m ^ "." ^ a.aname) names
+          | FunctionDef f -> List.concat_map imports f.body
+          | ClassDef c -> List.concat_map imports c.cbody
+          | _ -> []) @ List.concat_map (List.concat_map imports) (Syntax.Ast_walk.blocks s) in
+      let d = Semantic.Dynamic.is_dynamic_source source || List.exists dynamic (List.concat_map packages (List.concat_map imports (Syntax.Parse.module_ source).body)) in
+      Hashtbl.replace known n d; d in
+  List.filter_map (fun (n, _) ->
+      if left_out n || List.mem n parts || (List.mem n threaded && not k.threads) || ((not k.dynamic) && List.exists dynamic (packages n)) then None else Some n) all
 
 (* The library's first module. Its class does what any class of a user's may do where the library's code meets one: as a type argument, as
    what conforms to a Protocol. Each method keeps what it is given, calls what is not known and raises what it likes *)
@@ -122,8 +143,9 @@ def met(w: Worst) -> None:
     with contextlib.redirect_stdout(w):
         print(os.fspath(w))
     print(hashlib.file_digest(w, "md5").hexdigest())
-    csv.writer(w).writerow(["a"])
-
+|};
+  if List.mem "csv" (modules k) then line {|    csv.writer(w).writerow(["a"])|};
+  Buffer.add_string b {|
 
 if calls:
     met(Worst())
