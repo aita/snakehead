@@ -7,7 +7,8 @@ a cycle.
   every member's declarations, each in its own namespace. A module's declarations keep their order;
   those of the members are interleaved where one needs another's: a base class, a value field, a
   constant, an Enum (what C++ needs complete, or defined, before its use). Every class of the cycle
-  is declared first, so a pointer to another member's class needs nothing more.
+  is declared first, so a pointer to another member's class needs nothing more in a declaration. A
+  body needs the class itself, so the bodies come after every class (body_last).
 - Each member keeps its implementation unit, or its source in the header form.
 - Each member keeps its module name through a forwarding module, or a forwarding header."""
 
@@ -16,8 +17,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from base.chars import APOSTROPHE, BACKSLASH, CLOSE_BRACE, OPEN_BRACE, QUOTE, SLASH, SPACE, is_ident
-from cpp.cpp import DBlank, DComment, Decl, DFunc, DNamespace, DStruct, DText, File
-from cpp.emit import decl_text
+from cpp.cpp import DBlank, DComment, Decl, DFunc, DNamespace, DStruct, DText, File, Func
+from cpp.emit import decl_text, signature
+from cpp.split import is_member_definition, strip_default, words
 
 
 def unit_name(first: str) -> str:
@@ -200,6 +202,74 @@ def uses_of(ns: str, text: bytes) -> list[Use]:
     return out
 
 
+SEEN_FIRST = ["constexpr", "consteval", "auto", "decltype(auto)"]
+
+
+@dataclass
+class Parted:
+    """An atom as what stays in its place and the definition that comes after every declaration."""
+
+    here: list[Atom]
+    last: Atom | None
+
+
+def body_last(a: Atom) -> Parted:
+    """An atom that defines a function an importer compiles (inline, a template or a specialisation), as
+    what stays in its place, a declaration, and the definition, which comes after every declaration of
+    the cycle. Where another member's class is only declared, a pointer to it is no pointer to an
+    Object: C++ takes it for a bool, with no error, in snakehead::box(p) and wherever else an overload
+    takes either. What C++ must see defined before its use stays: a constexpr function, one whose
+    result's type its body gives."""
+    if not a.decls:
+        return Parted([a], None)
+    d = a.decls[-1]
+    match d:
+        case DFunc(f):
+            if any(w in SEEN_FIRST for w in words(f.prefix) + words(f.ret)):
+                return Parted([a], None)
+            params = [strip_default(p) for p in f.params]
+            decls = a.decls[:-1]
+            decls.append(DFunc(Func(f.comment, f.ret, f.name, params, f.qual, f.inits, f.body, f.src, f.prefix, f.fields)))
+            definition = Atom(a.ns, a.exported, decls, a.text, None, a.cls)
+            # a generic class's member function is declared in its class; a specialisation of one is not
+            if is_member_definition(f) and not f.prefix.startswith("template <> "):
+                return Parted([], definition)
+            text = f.prefix + signature(f) + ";"
+            declared: list[Decl] = [DText(text)]
+            return Parted([Atom(a.ns, a.exported, declared, decl_text(declared[0]).encode("utf-8"), a.defines, a.cls)], definition)
+        case _:
+            return Parted([a], None)
+
+
+def only_text(a: Atom) -> str | None:
+    """The text of an atom that is one text line."""
+    if len(a.decls) == 1:
+        d = a.decls[0]
+        match d:
+            case DText(t):
+                return t
+            case _:
+                pass
+    return None
+
+
+def part_bodies(ats: list[Atom], bodies: list[Atom]) -> list[Atom]:
+    """A member's atoms without the bodies that come last, which are added to bodies."""
+    texts = [only_text(a) for a in ats]
+    out: list[Atom] = []
+    for a in ats:
+        parted = body_last(a)
+        last = parted.last
+        if last is None:
+            out.append(a)
+            continue
+        bodies.append(last)
+        for d in parted.here:
+            if only_text(d) not in texts:  # (a specialisation may be declared already: Lowering.Decls)
+                out.append(d)
+    return out
+
+
 def trim(ds: list[Decl]) -> list[Decl]:
     a = 0
     b = len(ds)
@@ -312,8 +382,10 @@ def no_order(names: str, members: list[CycleMember], per: list[list[Atom]], need
 
 
 def merge_decls(names: str, members: list[CycleMember]) -> list[Decl]:
-    """The members' declarations: the forward declarations of their classes, then their atoms."""
-    per = [member_atoms(m) for m in members]
+    """The members' declarations: the forward declarations of their classes, then their atoms, then the
+    bodies of their functions (body_last)."""
+    bodies: list[Atom] = []
+    per = [part_bodies(member_atoms(m), bodies) for m in members]
     # consecutive pieces of one namespace and visibility share one namespace block
     blocks: list[DNamespace] = []
 
@@ -328,7 +400,7 @@ def merge_decls(names: str, members: list[CycleMember]) -> list[Decl]:
             if a.cls is not None:
                 add(a.ns, a.exported, [DText(a.cls)], len(blocks) == 0)
     forward = len(blocks)
-    for a in order_atoms(names, members, per):
+    for a in order_atoms(names, members, per) + bodies:
         add(a.ns, a.exported, a.decls, len(blocks) == forward)
     out: list[Decl] = []
     for b in blocks:
