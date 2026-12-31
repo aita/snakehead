@@ -4,7 +4,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.
 
 **Status: built in part** (2026-12-31): checks, step 1 of section 4, for 0.5, by the owner's word ("checks go into 0.5"). [plugins.md](../plugins.md)
 says how they are used. Rewrites are proposed, with no version, and nothing of them is built. The owner had not decided the shape of
-the checks: what was chosen in building them is **[Proposed]** still, and listed in section 6.
+the checks: what was chosen in building them is listed in section 6, **[Proposed]** still but for C12.
 
 **Goal.** A project, or a library, adds its own steps to the compiler: **checks** (a rule of the project's, a use of a library that is
 wrong) and **rewrites** (a file in another notation, code made from a schema). A plugin is written in Python.
@@ -72,7 +72,7 @@ Checks first: they cannot break a program, and they show whether the tree is a g
 
 ## 6. What was chosen for the checks
 
-Each is **[Proposed]**: built so, and the owner's to change.
+Each but C12 is **[Proposed]**: built so, and the owner's to change.
 
 - **C1. Names.** `build(checks=[...])` as in section 3; on the command line `--plugin FILE`, once for each, since `--checks` is already the
   report on index checks. `--no-plugins` leaves them out, `--no-plugins=TAG,...` some.
@@ -94,9 +94,10 @@ Each is **[Proposed]**: built so, and the owner's to change.
 - **C10. Kept results** are by module, in the user's cache: the key is the module's tree with its types, so that a change elsewhere counts where it
   changes a type here. A check may not carry anything from one module to the next. Files that it reads are named by `plugin.read()`.
 - **C11. A check that fails** (an exception, a file with an error) stops the build.
-- **C12. A project file that names a check runs it**, also when the project is someone else's and only `snakehead check` is asked for, which ran nothing
-  before. Section 3 says that compiling a file someone sent must not run anything: that holds for the sources alone. The documentation says so
-  and names `--no-plugins`. The other way is to ask once for each project, as editors do.
+- **C12. Whether they may run is asked once for each project** (the owner, 2026-12-31: as recommended). A project file may be someone else's, and
+  `snakehead check` ran nothing before there were checks. Yes is kept in the user's state directory, by the project file's real path. Where nobody
+  can answer, it is an error, and `--trust-plugins` lets them run in that command alone. `--plugin` is not asked about: who gives it asks for it.
+  **[Proposed]** in it: a check that changes later is not asked about again; no stops the command, so that checks are never left out in silence.
 
 **Not built**: a check of the whole program at once (each sees one module); comments in the tree (`module.source` has the text); a mend that is applied (section 5);
 the type of a name that is assigned (its value has one).

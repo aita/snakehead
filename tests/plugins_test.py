@@ -38,8 +38,11 @@ class Tester:
         self.vm = vm
         self.update = update
 
-    def run(self, cwd: Path, *argv: str, cache: Path | None = None, **env: str) -> subprocess.CompletedProcess[str]:
-        host = {"SNAKEHEAD_PLUGINS_ON": "vm" if self.vm else "python", "SNAKEHEAD_CACHE_DIR": str(cache or cwd / ".cache")}
+    def run(self, cwd: Path, *argv: str, cache: Path | None = None, trust: bool = True, **env: str) -> subprocess.CompletedProcess[str]:
+        host = {"SNAKEHEAD_PLUGINS_ON": "vm" if self.vm else "python", "SNAKEHEAD_CACHE_DIR": str(cache or cwd / ".cache"),
+                "XDG_STATE_HOME": str(self.tmp / "state"), "LOCALAPPDATA": str(self.tmp / "state")}
+        if trust:
+            argv = (*argv, "--trust-plugins")
         return subprocess.run([str(self.snakehead), *argv], capture_output=True, text=True, encoding="utf-8", cwd=cwd,
                               stdin=subprocess.DEVNULL, env={**os.environ, "PYTHON": sys.executable, **host, **env})
 
@@ -179,6 +182,50 @@ def outputs(t: Tester) -> None:
             raise Failed(f"snakehead {' '.join(command)}: another output with checks")
 
 
+def trust(t: Tester) -> None:
+    """A project file's checks run once the user has said so; --plugin's without a question."""
+    d = t.project("trust", {"rules.py": ONE, "snakehead.build": 'build(checks=["rules.py"])\n', "app.py": "bad = 1\n"})
+    check = ("check", "--no-ast-compare", "app.py")
+    refused = "Nobody has said yet that they may run: give --trust-plugins"
+    expect(t.run(d, *check, trust=False), 1, refused, without=("made of",))
+    expect(t.run(d, *check, "--no-plugins", trust=False), 0, without=("made of",))
+    expect(t.run(d, *check, "--plugin", "rules.py", trust=False), 0, "[t.name]")
+    # (kept reports are no answer, nor is the option one for the next command)
+    expect(t.run(d, *check), 0, "[t.name]")
+    expect(t.run(d, *check, trust=False), 1, refused)
+    (d / "app.py").write_text("# snakehead: trust-plugins\nbad = 1\n")
+    expect(t.run(d, *check, trust=False), 1, "trust-plugins is no option of the source")
+    (d / "app.py").write_text("bad = 1\n")
+    if sys.platform == "win32":
+        return   # (no pseudo-terminal there)
+    import pty
+    def answer(cwd: Path, text: str) -> tuple[int, str]:
+        env = {**os.environ, "PYTHON": sys.executable, "SNAKEHEAD_PLUGINS_ON": "vm" if t.vm else "python",
+               "SNAKEHEAD_CACHE_DIR": str(cwd / ".cache"), "XDG_STATE_HOME": str(d / "state")}
+        ours, theirs = pty.openpty()
+        os.write(ours, text.encode())
+        p = subprocess.Popen([str(t.snakehead), *check], cwd=cwd, stdin=theirs, stdout=theirs, stderr=theirs, env=env)
+        os.close(theirs)
+        said = b""
+        while True:
+            try:
+                part = os.read(ours, 4096)
+            except OSError:
+                break   # (its other end is closed)
+            if not part:
+                break
+            said += part
+        os.close(ours)
+        return p.wait(), said.decode()
+    other = t.project("trust_other", {"rules.py": ONE, "snakehead.build": 'build(checks=["rules.py"])\n', "app.py": "bad = 1\n"})
+    question = "Run them, now and from now on in this project?"
+    for cwd, text, code, asked, ran in ((d, "\n", 1, True, False), (d, "n\n", 1, True, False), (d, "y\n", 0, True, True),
+                                        (d, "", 0, False, True), (other, "n\n", 1, True, False)):
+        got, said = answer(cwd, text)
+        if (got, question in said, "[t.name]" in said) != (code, asked, ran):
+            raise Failed(f"trust, answered {text!r}: exit {got}\n{said}")
+
+
 def same_tree(t: Tester, every: bool) -> None:
     programs = sorted((ROOT / "tests" / "corpus").glob("*.py")) + sorted((ROOT / "tests" / "cases").glob("*.py"))
     programs = programs if every else programs[::10]
@@ -207,7 +254,7 @@ def main() -> int:
     failed = 0
     with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(3) as pool:
         t = Tester(args.snakehead, Path(tmp), vm=args.vm, update=args.update)
-        parts: list[Callable[[Tester], None]] = [reports, types, left_out, errors, kept, outputs]
+        parts: list[Callable[[Tester], None]] = [reports, types, left_out, errors, kept, outputs, trust]
         jobs = [(p.__name__, pool.submit(p, t)) for p in parts]
         if not args.vm:
             jobs.append(("same_tree", pool.submit(same_tree, t, args.every)))

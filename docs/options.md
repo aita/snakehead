@@ -66,7 +66,7 @@ build(release=True, pedantic=True, paths=["../shared"])
 | `int=64`, `bigint=False` | `--int 64`, `--no-bigint` |
 | `static_cxx=True`, `separate_methods=True`, `libs="source"`, `kind="bundle"`, `pack="appimage"` | the options of the same names |
 | `hash_seed=0` | `--hash-seed 0` |
-| `checks=["tools/rules.py"]` | `--plugin` for each: [checks of your own](plugins.md) |
+| `checks=["tools/rules.py"]` | `--plugin` for each, but you are asked once whether they may run: [checks of your own](plugins.md) |
 | `paths=[...]` | more directories to find your modules in (the variable `SNAKEHEADPATH` adds some too) |
 
 `warnings(cpython_diff="off")` sets the level of one kind of warning. What a host or a C library needs in

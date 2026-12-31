@@ -162,6 +162,8 @@ options:
   --plugin FILE      check, cpp, build, run, vm, test, hir: also make the checks of the project's own that the Python file
                      FILE defines (docs/plugins.md); build(checks=["FILE"]) in snakehead.build. It is a program that
                      runs now. May be given several times
+  --trust-plugins    let the checks that the project file names run, in this command. Without it you are asked once for each
+                     project, and where nobody can answer (a CI) it is an error
   --no-plugins[=TAG,...]
                      without the project's own checks, or without those with these tags
   --effects          check: print each function's effects, as the claims @noraise and @noalloc judge
@@ -317,6 +319,7 @@ let take ?(comment = false) o (option : Syntax.Options.t) value =
   match option.name with
   | "project" -> o.project <- value
   | "plugin" -> o.plugins <- o.plugins @ [ text ]
+  | "trust-plugins" -> Driver.Plugins.trusted := true
   | "no-plugins" -> o.no_plugins <- Some text
   | "cc" -> o.cc <- text; o.cc_given <- value
   | "pack" -> o.pack <- value
@@ -467,6 +470,7 @@ let show_options o ~(project : Semantic.Project.t) file (p : Hir.program) =
 let own_checks o (project : Semantic.Project.t) =
   List.iter (fun f -> Option.iter (fun why -> failwith (Printf.sprintf "--plugin names %s, %s" f why)) (Semantic.Project.no_plugin f)) o.plugins;
   Driver.Plugins.off := (match o.no_plugins with Some tags -> List.filter (( <> ) "") (List.map String.trim (String.split_on_char ',' tags)) | None -> []);
+  Driver.Plugins.from_command := o.plugins;
   if o.no_plugins = Some "" then { project with checks = [] } else { project with checks = project.checks @ o.plugins }
 
 (* --gc mini of a program compiled to C++: every unit is built with SNAKEHEAD_GC_MINI

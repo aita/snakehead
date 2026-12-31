@@ -15,9 +15,59 @@ let used : (string, unit) Hashtbl.t = Hashtbl.create 8
 let files () = Hashtbl.fold (fun f () acc -> f :: acc) used []
 
 let absolute f = if Filename.is_relative f then Filename.concat (Sys.getcwd ()) f else f
+(* (a file by one name, whether the project file or --plugin names it) *)
+let real f = try Unix.realpath f with Unix.Unix_error _ -> absolute f
 let digest_file f = match In_channel.with_open_bin f In_channel.input_all with
   | text -> Digest.to_hex (Digest.string text)
   | exception Sys_error _ -> "none"
+
+(* -- who is asked ---------------------------------------------------------------------- *)
+
+(* The files that --plugin named: who gave the command asked for them. Those of a project file are run only once the user
+   has said so for that project, as the project may be someone else's. *)
+let from_command : string list ref = ref []
+
+(* --trust-plugins: they may run, in this command; nothing is kept of it *)
+let trusted = ref false
+
+(* The project files that the user said yes for, one a line (as OCaml writes a str), by their real paths: in the user's
+   state directory, where the REPL's history is, and in no project's *)
+let trusted_file () =
+  let set n = match Sys.getenv_opt n with Some "" | None -> None | some -> some in
+  let under d = Filename.concat (Filename.concat d "snakehead") "trusted_projects" in
+  if Sys.win32 then Option.map under (set "LOCALAPPDATA")
+  else match set "XDG_STATE_HOME" with
+    | Some d when not (Filename.is_relative d) -> Some (under d)
+    | _ -> Option.map (fun h -> under (Filename.concat (Filename.concat h ".local") "state")) (set "HOME")
+
+let ask_trust (project : Semantic.Project.t) =
+  let theirs = List.filter (fun f -> not (List.mem (real f) (List.map real !from_command))) project.checks in
+  match project.pfile with
+  | Some pfile when theirs <> [] && not !trusted ->
+    let line = String.escaped (real pfile) in
+    let file = trusted_file () in
+    let known = match Option.map Syntax.Parse.read_file file with
+      | Some text -> List.mem line (String.split_on_char '\n' text)
+      | None | exception Sys_error _ -> false in
+    if not known then begin
+      let what = Printf.sprintf "%s names checks written in Python, which run with your rights when it is compiled: %s" (String.escaped pfile)
+          (String.concat ", " (List.map String.escaped theirs)) in
+      if not (Unix.isatty Unix.stdin && Unix.isatty Unix.stderr) then
+        failwith (what ^ ". Nobody has said yet that they may run: give --trust-plugins if you trust them, or --no-plugins to compile without them");
+      flush stdout;
+      prerr_string (what ^ "\nRun them, now and from now on in this project? [y/N] ");
+      flush stderr;
+      (match String.lowercase_ascii (String.trim (input_line stdin)) with
+       | "y" | "yes" -> ()
+       | _ | exception End_of_file -> failwith "the project's checks were not run: --no-plugins compiles without them");
+      Option.iter (fun f ->
+          try
+            Toolchain.mkdir_p (Filename.dirname f);
+            Out_channel.with_open_gen [ Open_append; Open_creat; Open_binary ] 0o600 f (fun oc -> output_string oc (line ^ "\n"))
+          with Sys_error why | Unix.Unix_error (_, _, why) -> prerr_endline ("note: the answer could not be kept, and will be asked for again: " ^ why)) file
+    end;
+    trusted := true
+  | _ -> ()
 
 (* -- the process ----------------------------------------------------------------------- *)
 
@@ -183,7 +233,7 @@ let report file j =
   { D.wfile = file; wloc = loc; wtag = Own (J.to_string (J.member "tag" j), mode); what = J.to_string (J.member "text" j); hint = J.to_string (J.member "hint" j); once = None }
 
 let check (project : Semantic.Project.t) (p : Hir.program) =
-  let plugins = List.sort_uniq compare (List.map absolute project.checks) in
+  let plugins = List.sort_uniq compare (List.map real project.checks) in
   (match List.find_opt (fun f -> List.exists (fun g -> g <> f && module_name g = module_name f) plugins) plugins with
    | Some f -> failwith (Printf.sprintf "two files of the project's checks have the name %s: each is imported by its name" (Filename.basename f))
    | None -> ());
@@ -202,6 +252,7 @@ let check (project : Semantic.Project.t) (p : Hir.program) =
         let json = Plugin_tree.module_ p ~own ~file ~name:(python m) ~off:(!off @ List.map fst ts) m in
         let key = Digest.to_hex (Digest.string (String.concat "\n" ([ string_of_int Plugin_tree.version; host_name (); dir ] @ plugins @ [ Yojson.Safe.to_string json ]))) in
         Some (file, ts, json, key)) modules in
+  if asked <> [] then ask_trust project;
   let missing = List.filter (fun (_, _, _, key) -> find key = None) asked in
   if missing <> [] then begin
     let answer, from = run_host ~plugins ~dir (`Assoc [ ("version", `Int Plugin_tree.version); ("modules", `List (List.map (fun (_, _, json, _) -> json) missing)) ]) in

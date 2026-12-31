@@ -61,6 +61,7 @@ let table =
     flag Profile "no-debug" ~cpp:true;
     valued Machine "project" (Text "a project file");
     valued Machine "plugin" (Text "a Python file") ~key:"checks=[...]";
+    flag Machine "trust-plugins";
     valued Machine "cc" (Text "a C++ compiler");
     valued Machine "runtime" (Text "a directory");
     valued Machine "shvm" (Text "a VM");

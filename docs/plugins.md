@@ -34,8 +34,21 @@ game.py:24:8: warning: compare floats with math.isclose() [game.float-equal]
 `snakehead check --plugin tools/rules.py game.py` does it without a project file.
 
 **A plugin is a program that runs when you compile**, with your rights, as a build script does. Only the project file
-and the command line name one, never a comment in a source. So look at the `snakehead.build` of a project that someone sent
-you, or compile it with `--no-plugins`.
+and the command line name one, never a comment in a source. The first time that a project's file names some, the compiler
+asks:
+
+```
+snakehead.build names checks written in Python, which run with your rights when it is compiled: ./tools/rules.py
+Run them, now and from now on in this project? [y/N]
+```
+
+- **Yes** is kept for that project file, by its path, in `~/.local/state/snakehead/trusted_projects`
+  (`XDG_STATE_HOME`; `%LOCALAPPDATA%` on Windows). You are not asked again when the checks change.
+- **No** stops the command. `--no-plugins` compiles without the checks.
+- **Where nobody can answer**, as in a CI or an editor, it is an error: give `--trust-plugins`, which lets them run in
+  that command and keeps nothing.
+
+What `--plugin` names runs without a question, as you asked for it.
 
 ## What a check reports
 
