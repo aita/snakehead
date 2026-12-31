@@ -118,12 +118,18 @@ let mode_name = function As_error -> "error" | Warn -> "warn" | Off -> "off"
 let quiet = ref false
 let all_off () = quiet := true; command.modes <- List.map (fun k -> (k.tag, Off)) kinds
 
+(* The texts of the warnings as they were printed, the last first: a build keeps them, and says them again when nothing has
+   changed (Driver.Build) *)
+let said : string list ref = ref []
+
 (* A warning of no tag, about a comment for the compiler: printed at once, once for a place *)
 let remarked : (string * Ast.loc, unit) Hashtbl.t = Hashtbl.create 4
 let remark ~file (loc : Ast.loc) text =
   if not (!quiet || Hashtbl.mem remarked (file, loc)) then begin
     Hashtbl.replace remarked (file, loc) ();
-    prerr_endline (Printf.sprintf "%s:%d:%d: warning: %s" file loc.line (loc.col + 1) text)
+    let text = Printf.sprintf "%s:%d:%d: warning: %s" file loc.line (loc.col + 1) text in
+    said := text :: !said;
+    prerr_endline text
   end
 
 (* [once]: a cause that does not depend on the site (math's ulps, the hash of a str), printed once
@@ -165,10 +171,6 @@ let format_warning ~severity (w : warning) =
 (* What a tool shows of a warning, or None to leave it out: the REPL shows only the chunk's, at
    its own lines. *)
 let warning_view : (warning -> warning option) ref = ref (fun w -> Some w)
-
-(* Whether the last flush had a warning to show: such a build is not left out as unchanged (Driver.Build),
-   so that its warnings are printed again. *)
-let warned = ref false
 
 (* A build of several kinds checks the program once for each: a warning printed for one is not
    printed for the next. The texts printed so far, when it is to be so. *)
@@ -224,16 +226,16 @@ let take_warnings ~judged ~default =
         | _ -> None) ws in
   ws
 
-let print_warning w =
-  let text = format_warning ~severity:"warning" w in
+let print_text text =
+  said := text :: !said;
   match !printed with
   | Some seen when Hashtbl.mem seen text -> ()
   | seen -> Option.iter (fun seen -> Hashtbl.replace seen text ()) seen; prerr_endline text
+let print_warning w = print_text (format_warning ~severity:"warning" w)
 
 (* [judged]: the ignores that silence nothing unless a warning says otherwise (unused_ignores) *)
 let flush_warnings ?(judged = []) ~default () =
   let ws = take_warnings ~judged ~default in
-  warned := ws <> [];
   let errors = List.filter (fun w -> mode_in w.wfile w.wtag = As_error) ws in
   List.iter (fun w -> if mode_in w.wfile w.wtag = Warn then print_warning w) ws;
   match List.rev errors with

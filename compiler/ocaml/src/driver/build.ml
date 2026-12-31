@@ -1257,6 +1257,11 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
       match previous_inputs inputs_file with
       | Some (files, dirs, old_opts, text) -> not keyed && old_opts = opts && Sys.file_exists exe && inputs_text ~files ~dirs ~opts = text
       | None -> false) in
+  (* the warnings of the program, which are given again where nothing has changed *)
+  let warnings_file = Filename.concat dir (prog_name ^ ".warnings") in
+  let unchanged = unchanged && Sys.file_exists warnings_file in
+  if unchanged then
+    List.iter (fun t -> if t <> "" then Syntax.Diag.print_text t) (String.split_on_char '\000' (Syntax.Parse.read_file warnings_file));
   let functions = ref [] in
   let facts = ref [] in
   (* the modules that ask for their __file__, for lay_data when the front end does not run *)
@@ -1266,6 +1271,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
   let exe = if unchanged then exe
   else begin
     if Sys.file_exists inputs_file then Sys.remove inputs_file;
+    Syntax.Diag.said := [];
     (* a dev build splits them in every toolchain, generic classes' too: MSVC's /Od /Ob1 inlines
        a member defined in its class and writes no inline-frame record for it, so an error in it
        was reported at the line of its call (COMPILER.md "Build profiles") *)
@@ -1639,7 +1645,8 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
          @ List.concat_map (fun o -> List.map fst (dep_files o)) !all_objs
          @ Option.to_list !Semantic.Infer.record_used) in
     let dirs = List.sort_uniq compare (Semantic.Front.search_dirs ~project file @ List.map Filename.dirname module_files) in
-    if not !Syntax.Diag.warned then Toolchain.write_file inputs_file (inputs_text ~files ~dirs ~opts);
+    Toolchain.write_file warnings_file (String.concat "\000" (List.rev !Syntax.Diag.said));
+    Toolchain.write_file inputs_file (inputs_text ~files ~dirs ~opts);
     Syntax.Timing.since "record" record_start;
     functions := g.functions;
     facts := g.facts;
