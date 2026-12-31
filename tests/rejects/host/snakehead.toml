@@ -1,0 +1,25 @@
+# Rejects that need a host API: the entries, nodes, tasks, tables and boundary tests' stubs (tests/hosts),
+# the attrs test's (shapes), and stubs written by hand (handmade*.pyi).
+
+[host]
+stubs = [
+    "tasks.snkstub",
+    "host.snkstub",
+    "mockcore.snkstub",
+    "tables.snkstub",
+    "handmade.snkstub",
+    "handmade_field.snkstub",
+    "shapes.snkstub",
+    "handmade_setter.snkstub",
+    "handmade_exc.snkstub",
+    "handmade_badbase.snkstub",
+    "gate.snkstub",
+    "handmade_noraise.snkstub",
+    "pads.snkstub",
+    "handmade_below.snkstub",
+    "vectors.snkstub",
+    "controls.snkstub",
+    "handmade_items.snkstub",
+    "handmade_iter.snkstub",
+    "marks.snkstub",
+]

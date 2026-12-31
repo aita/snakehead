@@ -384,7 +384,7 @@ def main() -> int:
         error("--native: the program imports threading, and the register VM that the tests run on has one thread", "empty/threads.py", "empty/test_one.py", "--native")
         error("--native: the register VM that the tests run on has no ints of 32 bits", "empty/app.py", "empty/test_one.py", "--native", "--int", "32")
         (here / "engine.cpp").write_text("")
-        (here / "snakehead.build").write_text('build(main="engine.cpp")\n')
+        (here / "snakehead.toml").write_text('[host]\nmain = "engine.cpp"\n')
         error("a program with a host is not tested this way yet", "app.py")
     print("ok" if not failures else f"{len(failures)} failures")
     return 1 if failures else 0

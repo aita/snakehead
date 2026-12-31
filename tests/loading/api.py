@@ -1,4 +1,4 @@
-"""What the program gives the modules it loads (snakehead.build names it in register=)."""
+"""What the program gives the modules it loads (snakehead.toml names it in register=)."""
 from __future__ import annotations
 
 from dataclasses import dataclass

@@ -69,9 +69,9 @@ struct Linked {
     // on a microcontroller
     const Entry* system = nullptr;
     const Class* classes = nullptr;   // the host classes the program uses, so too
-    // the program's image, where a host drives the executable (build(main=...))
+    // the program's image, where a host drives the executable (main in [host])
     const std::uint8_t* (*program)(std::size_t* size) = nullptr;
-    // build(runner=...): the host's function, which runs the body (it makes what the program reads
+    // runner in [host]: the host's function, which runs the body (it makes what the program reads
     // of the host first, as the C++ path's generated main hands it the entry)
     int (*runner)(void (*body)(), int argc, char** argv) = nullptr;
     // the bytes left on the C stack where it is called (runtime/mcu/freertos: the program task's);

@@ -74,7 +74,7 @@ let refuse ~file ~without name why =
   | Some (f, loc) -> Syntax.Diag.file := f; raise (Syntax.Diag.Error (loc, msg))
   | None -> Syntax.Diag.file := file; raise (Syntax.Diag.Error (A.no_loc, msg))
 
-let no_fixed_int = "the register VM has Python's int only: --int 64, 32 or native (build(int=...) in the project file) is of programs compiled to C++"
+let no_fixed_int = "the register VM has Python's int only: --int 64, 32 or native (int in [build] of the project file) is of programs compiled to C++"
 
 (* The program's image, or the error of what the register VM has not (before anything is written); and the C++ glue of a
    host whose functions it calls, where [host] says that the VM is built with it (Vm_cmd.compile_file). [program]:
@@ -84,8 +84,8 @@ let image ?program ~host ~board ~without ~(project : Semantic.Project.t) file =
   let no_host = "the VM has not the program's host" in
   let refused what = failwith (Printf.sprintf "%s: %s: %s: %s" file what no_host without) in
   if not host then begin
-    if project.main <> None then refused "build(main=...)";
-    if project.runner <> None then refused "build(runner=...)"
+    if project.main <> None then refused "main in [host]";
+    if project.runner <> None then refused "runner in [host]"
   end;
   (* (the standard library's own functions of the system are natives of the VM: runtime/vm/system.py) *)
   let loaded () = match List.filter (fun (m : Semantic.Ffi.cmod) -> Semantic.Stdmods.build_file m.mname = None) (Semantic.Ffi.used ()) with
@@ -99,7 +99,7 @@ let image ?program ~host ~board ~without ~(project : Semantic.Project.t) file =
   | image, glue ->
     (* (of a program that loads modules it names what they may import) *)
     if project.register <> Semantic.Project.Reg_none && not (Vmgen.loads_modules ()) then
-      failwith ("not supported by the VM yet: register= in snakehead.build, for a host (on the VM it names what the modules that a program loads with importlib.import_module may import, and this one loads none): " ^ without);
+      failwith ("not supported by the VM yet: modules in [exports] of snakehead.toml, for a host (on the VM it names what the modules that a program loads with importlib.import_module may import, and this one loads none): " ^ without);
     if program <> None && Vmgen.loads_modules () then
       failwith "a program that loads modules (importlib.import_module) is compiled from its source: its HIR does not say what its modules export";
     if not host && !Vmgen.host_calls <> [] then begin

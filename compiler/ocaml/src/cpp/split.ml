@@ -1,5 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
-(* The header form (snakehead build --cxx-modules=off, build(cxx_modules=False)): a module's C++ as an
+(* The header form (snakehead build --cxx-modules=off, cxx-modules = false in [build]): a module's C++ as an
    ordinary header and source instead of a C++20 module.
 
    The header (`m.hpp`, `#pragma once`) holds what a file including it compiles or names: the

@@ -1,4 +1,4 @@
-# error: snakehead.build: register= names bisect, a standard module: only the program's own are registered
+# error: snakehead.toml: register= names bisect, a standard module: only the program's own are registered
 import bisect
 
 

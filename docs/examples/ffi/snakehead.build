@@ -1,2 +1,0 @@
-cffi_modules("m_build.py")
-ffi_library("m", linux="libm.so.6")

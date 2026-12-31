@@ -7,7 +7,7 @@
 icon and a version, moved to a path with a space and letters that are not ASCII and run without FUSE
 (--appimage-extract-and-run); what is in it: the desktop entry, the icon, the notices; the same
 program twice gives the same file; a program with a C library of snakehead.ffi. Then the errors of
---pack and of application(...). AppImage's runtime is fetched once into the user's cache, unless
+--pack and of [application]. AppImage's runtime is fetched once into the user's cache, unless
 SNAKEHEAD_APPIMAGE_RUNTIME names it.
 
 .app (macOS): NOT RUN, here or in the CI, which have no Mac. Its structure is checked, of a bundle with the
@@ -51,9 +51,7 @@ HERE = Path(__file__).parent
 print((HERE / "texts" / "one.txt").read_text(encoding="utf-8"), end="")
 print(HERE.as_posix().endswith("/usr/share/app"))
 """
-PROJECT = """application(name="Star Chart", identifier="org.example.starchart", version="1.2.0",
-            icon="icon.png", terminal=True)
-"""
+PROJECT = '[application]\nname = "Star Chart"\nidentifier = "org.example.starchart"\nversion = "1.2.0"\nicon = "icon.png"\nterminal = true\n'
 DESKTOP = """[Desktop Entry]
 Type=Application
 Name=Star Chart
@@ -68,7 +66,7 @@ FFI = {
     "twice_build.py": 'from cffi import FFI\n\nffibuilder = FFI()\nffibuilder.cdef("int twice(int x);")\n'
                       'ffibuilder.set_source("_twice", \'#include "twice.h"\', libraries=["twice"], include_dirs=["."])\n',
     "calls.py": "from _twice import lib\n\nprint(lib.twice(21))\n",
-    "snakehead.build": 'cffi_modules("twice_build.py")\nffi_library("twice", linux="./libtwice.so")\n',
+    "snakehead.toml": '[ffi]\nbuild-files = ["twice_build.py"]\n\n[ffi.libraries]\ntwice = { linux = "./libtwice.so" }\n',
 }
 
 
@@ -109,7 +107,7 @@ class Test:
 
     def appimage(self) -> None:
         cpu = {"AMD64": "x86_64", "arm64": "aarch64"}.get(platform.machine(), platform.machine())
-        there = self.project("chart", {"app.py": APP, "snakehead.build": PROJECT})
+        there = self.project("chart", {"app.py": APP, "snakehead.toml": PROJECT})
         (there / "icon.png").write_bytes(png(512))
         name = f"Star_Chart-1.2.0-{cpu}.AppImage"
         made = [f"build/pack/{kind}/{name}" for kind in ("native", "bundle")]
@@ -158,7 +156,7 @@ class Test:
         b = self.build(there / "app.py", "--vm", "--standalone", "--pack=file,appimage", "-o", "one")
         self.check("two packings to one file", (b.returncode, b.stderr.strip().endswith("-o one: several files are built, so it takes a directory: -o one/")), (1, True))
         # its data, found by __file__ inside the .AppImage
-        data = self.project("data", {"app.py": READS, "snakehead.build": 'application(name="Reads", data=["texts"])\n'})
+        data = self.project("data", {"app.py": READS, "snakehead.toml": '[application]\nname = "Reads"\ndata = ["texts"]\n'})
         (data / "texts").mkdir()
         (data / "texts" / "one.txt").write_text("one\n", encoding="utf-8")
         status = [self.build(data / "app.py", *options, "--pack=appimage").returncode for options in (["--native"], ["--vm", "--standalone"])]
@@ -178,11 +176,11 @@ class Test:
         # a library that the linker finds by its name is not in it, and the build says so
         (ffi / "one.c").write_text("int one(void) { return 1; }\n", encoding="utf-8")
         subprocess.run(["clang", "-shared", "-fPIC", "-Wl,-soname,libone.so.3", "one.c", "-o", "libone.so"], cwd=ffi, check=True)
-        project = (ffi / "snakehead.build").read_text(encoding="utf-8")
-        (ffi / "snakehead.build").write_text(project + 'build(libraries=["-lone"])\n', encoding="utf-8")
+        project = (ffi / "snakehead.toml").read_text(encoding="utf-8")
+        (ffi / "snakehead.toml").write_text(project + '[host]\nlibraries = ["-lone"]\n', encoding="utf-8")
         named = self.build(ffi / "calls.py", "--pack=appimage", SNAKEHEAD_LINK_FLAGS=f"-L{ffi} -Wl,--no-as-needed")
         self.check("a library linked by its name", (named.returncode, "needs libone.so.3 where it runs, which is not in it" in named.stderr), (0, True))
-        (ffi / "snakehead.build").write_text(project, encoding="utf-8")
+        (ffi / "snakehead.toml").write_text(project, encoding="utf-8")
         b = self.build(ffi / "calls.py", "--pack=appimage")
         moved = self.tmp / "calls.AppImage"
         shutil.copy(ffi / b.stdout.strip(), moved)
@@ -198,7 +196,7 @@ class Test:
         data = self.shvm.read_bytes()
         (version,) = struct.unpack_from("<I", data, data.find(b"SHVM-SLOT-") + 20)
         there = self.project("mac", {"vm.c": MACHO % version, "libSystem.tbd": SYSTEM_LIBRARY, "app.py": APP,
-                                     "snakehead.build": PROJECT.replace("terminal=True", "terminal=False").replace("Star Chart", "Star & Chart")
+                                     "snakehead.toml": PROJECT.replace("terminal=True", "terminal=False").replace("Star Chart", "Star & Chart")
                                      .replace("icon=", 'data=["notes"], icon=')})
         (there / "notes").mkdir()
         (there / "notes" / "read.txt").write_text("read\n", encoding="utf-8")
@@ -237,30 +235,30 @@ class Test:
             self.check(what, (b.returncode, b.stderr.splitlines()[-1:]), (1, [error]))
 
         def project(what: str, text: str, error: str) -> None:
-            (there / "snakehead.build").write_text(text + "\n", encoding="utf-8")
+            (there / "snakehead.toml").write_text(text + "\n", encoding="utf-8")
             b = self.build(app, "--vm", "--standalone", "--pack=appimage")
             self.check(what, (b.returncode, b.stderr.strip().endswith(error)), (1, True))
-            (there / "snakehead.build").unlink()
+            (there / "snakehead.toml").unlink()
 
         refused("an unknown packing", 'snakehead: error: --pack takes file, appimage, app, or several with commas, not "zip"', "--pack=zip")
         refused("bytecode packed", "snakehead: error: --pack=appimage packs an executable: --vm makes none", "--vm", "--pack=appimage")
-        project("an identifier", 'application(identifier="star chart")', "identifier must be names with dots between, of letters, digits and -, as org.example.app")
-        project("an unknown argument", 'application(title="x")', "unknown application argument title")
-        project("an unknown pack=", 'build(pack="zip")', 'pack= takes "file" or "appimage" or "app", or a list of them, not "zip"')
+        project("an identifier", '[application]\nidentifier = "star chart"', "identifier in [application] must be names with dots between, of letters, digits and -, as org.example.app")
+        project("an unknown argument", '[application]\ntitle = "x"', "there is no title in [application]")
+        project("an unknown pack=", '[build]\npack = "zip"', 'pack in [build] takes "file", "appimage" or "app", or an array of them, not "zip"')
         def app_needs(what: str, text: str, error: str) -> None:
-            (there / "snakehead.build").write_text(text + "\n", encoding="utf-8")
+            (there / "snakehead.toml").write_text(text + "\n", encoding="utf-8")
             refused(what, f"snakehead: error: {error}", "--vm", "--standalone", "--pack=app")
-            (there / "snakehead.build").unlink()
+            (there / "snakehead.toml").unlink()
 
-        linked = 'build(libraries=["lib/libone.so.2", "m", "two.a"])'
-        why = ("--pack={}: build(libraries=...) links libone.so.2, and a shared library linked so is not packed: link the static one "
+        linked = '[host]\nlibraries = ["lib/libone.so.2", "m", "two.a"]'
+        why = ("--pack={}: libraries in [host] links libone.so.2, and a shared library linked so is not packed: link the static one "
                "(libone.a), or call it through snakehead.ffi, whose libraries are packed")
-        (there / "snakehead.build").write_text(linked + "\n", encoding="utf-8")
-        refused("a shared library of build(libraries=...)", "snakehead: error: " + why.format("app"), "--native", "--pack=app")
-        (there / "snakehead.build").unlink()
-        app_needs(".app without a name", "application()", "--pack=app needs application(name=...) in snakehead.build")
-        app_needs(".app without an identifier", 'application(name="A")', "--pack=app needs application(identifier=...) in snakehead.build")
-        whole = 'application(name="A", identifier="org.example.a", version="{}", terminal={})'
+        (there / "snakehead.toml").write_text(linked + "\n", encoding="utf-8")
+        refused("a shared library of libraries in [host]", "snakehead: error: " + why.format("app"), "--native", "--pack=app")
+        (there / "snakehead.toml").unlink()
+        app_needs(".app without a name", '', "--pack=app needs name in [application] of snakehead.toml")
+        app_needs(".app without an identifier", '[application]\nname = "A"', "--pack=app needs identifier in [application] of snakehead.toml")
+        whole = '[application]\nname = "A"\nidentifier = "org.example.a"\nversion = "{}"\nterminal = {  }'
         app_needs(".app of a version in words", whole.format("1.2-beta", False),
                   '--pack=app: macOS takes a version of one to three numbers with dots between, not "1.2-beta"')
         app_needs(".app of a terminal program", whole.format("1.2", True), "--pack=app: an .app has no terminal when it is started from "
@@ -269,8 +267,8 @@ class Test:
             app_needs(".app of Linux's executable", whole.format("1.2", False),
                       f"--pack=app is for macOS, and build/bundle-linux-{platform.machine()}/app is for linux")
             (there / "small.png").write_bytes(png(64))
-            project("a small icon", 'application(icon="small.png")', "small.png is 64 x 64 pixels: 512 x 512 or 1024 x 1024 are taken")
-            project("an icon that is no PNG", 'application(icon="app.py")', "app.py is not a PNG file")
+            project("a small icon", '[application]\nicon = "small.png"', "small.png is 64 x 64 pixels: 512 x 512 or 1024 x 1024 are taken")
+            project("an icon that is no PNG", '[application]\nicon = "app.py"', "app.py is not a PNG file")
             r = self.build(app, "--vm", "--standalone", "--pack=appimage", SNAKEHEAD_APPIMAGE_RUNTIME=str(app))
             self.check("another file as the runtime", (r.returncode, "is not AppImage's runtime-" in r.stderr), (1, True))
             empty = self.tmp / "empty"

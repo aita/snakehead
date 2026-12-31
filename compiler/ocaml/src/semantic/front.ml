@@ -134,7 +134,7 @@ let is_stub st n = List.exists (fun (sp : Project.stubspec) -> sp.module_name = 
 let std_importer = ref false
 
 (* The search path an import of the module being resolved looks in: the program's directory,
-   the user's paths (snakehead.build's paths=, SNAKEHEADPATH), then the standard modules'; only
+   the user's paths (paths in [build] of snakehead.toml, SNAKEHEADPATH), then the standard modules'; only
    the standard modules' for an import made by one of them. *)
 let search_path st = Stdmods.without_files (if !std_importer then Stdmods.search_dirs () else st.dirs)
 
@@ -624,7 +624,7 @@ let own_of_loaded m = match !loaded with
   | None -> true
 
 (* What a module's names stand for, for one that is loaded and those of the program that it may import
-   (build(register=...)), by Python's name: its own definitions and what its imports bind. The program's other modules
+   (modules in [exports]), by Python's name: its own definitions and what its imports bind. The program's other modules
    have none ([shown] false). For the image (Vmgen); lifetime: until the next program is loaded. *)
 type export_target = Defined of string * string  (** the C++ module's name, the definition's *) | Module of string
                    | Unnamed  (** a private name that no test file mentions, in a program built for its tests *)
@@ -1143,6 +1143,7 @@ and load_unit_anew ~again ~may st (u : unit_) =
           | None -> read_tree u.path in
         (* what CPython 3.14 warns of when it compiles the tree: always an error here *)
         Syntax.Cpython_warnings.check parsed;
+        if Project.own_module u.path then Syntax.Diag.override ~file:u.display ~name:u.pyname else Hashtbl.remove Syntax.Diag.overridden u.display;
         Syntax.Ignores.note ~file:u.display ~own:(Project.own_module u.path) src;
         Syntax.Options.note ~file:u.display ~own:(Project.own_module u.path) ~main:(u.pyname = st.root_py) src;
         Syntax.Walrus.check parsed;
@@ -1692,7 +1693,7 @@ and bind_key (u : unit_) base t loc =
 and function_import st (u : unit_) fname (s : A.stmt) : (string * entry) list =
   let since = Some s.sloc in
   let unknown (a : A.alias) n =
-    error a.alias_loc "import %s: there is no such module: neither a standard one Snakehead has (docs/stdlib.md), nor a host API (stubs in snakehead.build), nor one of the program's own (no %s.py beside it)" n n in
+    error a.alias_loc "import %s: there is no such module: neither a standard one Snakehead has (docs/stdlib.md), nor a host API (stubs in snakehead.toml), nor one of the program's own (no %s.py beside it)" n n in
   match s.s with
   | A.Import aliases ->
     List.concat_map (fun (a : A.alias) ->
@@ -2342,7 +2343,7 @@ let is_private_in (u : unit_) n =
    class (stdlib/heapq.py) *)
 let objects_variant = Check.objects_variant
 
-(* Whether build(register=...) names the module [u]: one of the program's own *)
+(* Whether modules in [exports] names the module [u]: one of the program's own *)
 let registered (r : Project.register) (u : unit_) =
   match r with
   | Reg_none -> false
@@ -2352,10 +2353,10 @@ let registered (r : Project.register) (u : unit_) =
 (* The program's units, of the load that is going on or was last *)
 let all_units : (string, unit_) Hashtbl.t ref = ref (Hashtbl.create 1)
 
-(* The modules that a module loaded while the program runs may import (build(register=...)), that --open-exports is of and that have containers
+(* The modules that a module loaded while the program runs may import (modules in [exports]), that --open-exports is of and that have containers
    (Syntax.Open_containers): the Python name and the file *)
 let open_exports (project : Project.t) =
-  let by_option (u : unit_) = match project.open_exports with Marked -> false | Every -> true | Named ns -> List.mem u.pyname ns in
+  let by_option (u : unit_) = match project.open_exports with Marked -> false | Every -> true | Named ns -> List.mem u.pyname ns | Ruled _ -> false in
   Hashtbl.fold (fun _ (u : unit_) acc ->
       let src = match Hashtbl.find_opt parsed_files u.path with Some (src, _) -> src | None -> "" in
       if Stdmods.in_dir u.path || not (registered project.register u && by_option u) then acc
@@ -2370,15 +2371,15 @@ let typed_module (project : Project.t) display =
 (* Whether one of them imports what loads modules, as far as the load came *)
 let may_load () = List.exists (Hashtbl.mem !all_units) [ "importlib"; "_snakehead_path" ]
 
-(* What build(register=...) asks that this program does not have, and a main guard whose call would run in
+(* What modules in [exports] asks that this program does not have, and a main guard whose call would run in
    the modules' tops, which a host starts *)
 let check_register (r : Project.register) st (root : unit_) =
   (match r with
    | Reg_modules names ->
      List.iter (fun n ->
          match List.find_opt (fun (u : unit_) -> u.pyname = n) st.order with
-         | None -> error A.no_loc "snakehead.build: register= names %s, which is no module of the program" n
-         | Some u when Stdmods.in_dir u.path -> error A.no_loc "snakehead.build: register= names %s, a standard module: only the program's own are registered" n
+         | None -> error A.no_loc "modules in [exports] of snakehead.toml names %s, which is no module of the program" n
+         | Some u when Stdmods.in_dir u.path -> error A.no_loc "modules in [exports] of snakehead.toml names %s, a standard module: only the program's own are registered" n
          | Some _ -> ()) names
    | Reg_none | Reg_all -> ());
   if r <> Reg_none then begin
@@ -2387,7 +2388,7 @@ let check_register (r : Project.register) st (root : unit_) =
       | [] -> ()
       | (s : A.stmt) :: rest ->
         if W.main_block s <> None && (W.is_main_guard s = None || List.exists (W.is_module_statement ~first:false) rest || List.exists W.is_module_var rest) then
-          error s.sloc "with register= in snakehead.build a host runs the module's top, and this main guard with it: make it one call of a function, at the end of the module";
+          error s.sloc "with modules in [exports] of snakehead.toml a host runs the module's top, and this main guard with it: make it one call of a function, at the end of the module";
         guards rest in
     W.with_module_body ~foreign:root.foreign root.ast.body (fun () -> guards root.ast.body)
   end
@@ -3447,14 +3448,14 @@ let shadow_warnings st =
         Syntax.Diag.file := saved
       end) st.order
 
-(* The search path: the program's directory, snakehead.build's paths=, then SNAKEHEADPATH's
+(* The search path: the program's directory, paths in [build] of snakehead.toml, then SNAKEHEADPATH's
    directories (separated as PYTHONPATH's are). *)
 let search_dirs ~(project : Project.t) source =
   let _, root_dir, _, _, _, _ = root_of source in
   let env_paths = match Sys.getenv_opt "SNAKEHEADPATH" with
     | Some v -> List.filter (fun d -> d <> "") (String.split_on_char (if Sys.win32 then ';' else ':') v)
     | None -> [] in
-  (* the program's directory, the user's paths (snakehead.build's paths=, then SNAKEHEADPATH),
+  (* the program's directory, the user's paths (paths in [build] of snakehead.toml, then SNAKEHEADPATH),
      the standard modules' last *)
   let std = Stdmods.search_dirs () in
   (root_dir :: List.filter (fun d -> not (List.mem d std)) project.paths) @ env_paths @ std
@@ -4049,7 +4050,7 @@ and load_program_once ~first ~again ~project source : program =
   Stdmods.files_allowed := Project.has_files project;
   List.iter (fun f ->
       let m = Ffi.read_build_file f in
-      if Ffi.is_module m.mname then failwith (Printf.sprintf "snakehead.build: two build files generate the module %s" m.mname);
+      if Ffi.is_module m.mname then failwith (Printf.sprintf "snakehead.toml: two build files generate the module %s" m.mname);
       Hashtbl.replace Ffi.modules m.mname m) project.cffi_modules;
   Ffi.library_of := (fun key ->
       let system = if !Ffi.web then "web" else Project.ffi_system () in
@@ -4076,12 +4077,14 @@ and load_program_once ~first ~again ~project source : program =
   (* (before anything is told of the names whose value is not there yet) *)
   if !Syntax.Several_bases.found && Hashtbl.fold (fun _ (u : unit_) n -> if Stdmods.in_dir u.path then n else n + 1) st.units 0 > 1 then raise Syntax.Several_bases.Load_again;
   if Module_values.again () then raise Module_values.Load_again;
-  (match project.dynamic with
-   | Project.Named ns ->
-     List.iter (fun n -> if not (Hashtbl.mem st.units n) then
-                   failwith (Printf.sprintf "--dynamic (build(dynamic=...)): the program has no module %s (it has %s)" n
+  let rec named = function
+    | Project.Named ns ->
+      List.iter (fun n -> if not (Hashtbl.mem st.units n) then
+                   failwith (Printf.sprintf "--dynamic (dynamic in [build]): the program has no module %s (it has %s)" n
                                (String.concat ", " (List.filter_map (fun (u : unit_) -> if Project.own_module u.path then Some u.pyname else None) st.order)))) ns
-   | Marked | Every -> ());
+    | Ruled (d, _) -> named d   (* (its patterns are of a project that may have several programs) *)
+    | Marked | Every -> () in
+  named project.dynamic;
   (* a program that imports threading (T7): how its units are lowered and built *)
   Syntax.Threads.on := !Syntax.Threads.always || Hashtbl.mem st.units "threading";
   Syntax.Threads.alone := false;
@@ -4250,7 +4253,7 @@ and load_program_once ~first ~again ~project source : program =
     List.iter (fun (file, loc, n) ->
         let saved = !Syntax.Diag.file in
         Syntax.Diag.file := file;
-        Syntax.Diag.warn Syntax.Diag.May_diff loc ~hint:"add the module to the program, or its directory to snakehead.build's paths, to take the import"
+        Syntax.Diag.warn Syntax.Diag.May_diff loc ~hint:"add the module to the program, or its directory to snakehead.toml's paths, to take the import"
           "there is no module %s when the program is compiled, so its except clause runs; CPython runs it only where the module is not installed" n;
         Syntax.Diag.file := saved) !not_there;
     List.iter2 (fun (u : unit_) h1 -> u.h1 <- h1) st.order asts;

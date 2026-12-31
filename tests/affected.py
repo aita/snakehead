@@ -304,7 +304,7 @@ def concerned(program: Program, changed: list[str], lines: str) -> str:
             return "cpython-compat/ changed"
         if STUBS.match(path) and "/hosts/" in program.source:   # (corpus_test compares their stubs)
             return f"{path} changed, which writes its stubs"
-        if file == "snakehead.build" and program.source.startswith(folder + "/"):
+        if file == "snakehead.toml" and program.source.startswith(folder + "/"):
             return f"{path} changed"
     if f'"{program.name}"' in lines or f'"{program.source}"' in lines:
         return "its entry in the test's tables changed"

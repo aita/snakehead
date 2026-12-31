@@ -44,7 +44,7 @@ let check_place ~dir name =
 let flags = [ "-DSNAKEHEAD_NATIVE_MODULE=1"; "-fPIC"; "-fno-semantic-interposition"; "-ftls-model=initial-exec" ]
 
 let check (t : Toolchain.t) ~modules =
-  let no fmt = Printf.ksprintf (fun s -> failwith ("compiled modules (build --lib, load_native=True) " ^ s)) fmt in
+  let no fmt = Printf.ksprintf (fun s -> failwith ("compiled modules (build --lib, native = true in [load]) " ^ s)) fmt in
   (match t.kind with
    | Msvc _ | Emscripten _ -> no "are built by clang and GCC alone: a program loads bytecode there (snakehead build --lib --vm)"
    | Clang _ | Gcc _ -> ());

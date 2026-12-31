@@ -1,2 +1,0 @@
-"""Recursion through a host function that calls back into the program (hop.hpp)."""
-stubgen_files("hop.snkstub")

@@ -1855,8 +1855,8 @@ let guard_call_line (m : module_) =
         | Some _, Syntax.Ast.If (_, [ call ], []) -> Some call.sloc.line
         | _ -> acc) None ast.body
 
-(* [entry]: the C++ function the generated main calls (snakehead.build's build(entry=...));
-   without it, the module's `main`; with build(main=...) no main is generated. *)
+(* [entry]: the C++ function the generated main calls (entry in [host] of snakehead.toml);
+   without it, the module's `main`; with main in [host] no main is generated. *)
 let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false) ?(registered = false) (m : module_) : output =
   (* B6: with --timings, record the whole-program facts the lowering reads, so that a
      lowering cache's key can include them (Semantic.Facts). *)
@@ -2158,13 +2158,13 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
     else match entry with
       | None -> internal "no entry point (Restrictions.entry_point rejects it)"
       | Some entry ->
-        (* build(runner=...): the host's function runs the entry (and then, an engine, its frame
+        (* runner in [host]: the host's function runs the entry (and then, an engine, its frame
            loop at script depth 0); it comes from a host module the program's first module imports *)
         let run, host_imports = match runner with
           | Some r -> (r, host_modules)
           | None -> ("snakehead::run_main", []) in
         (* a runner also gets the first module's source file (absolute, with forward slashes) in a
-           development build (build(source_path=True)), where it finds the game's files as CPython
+           development build (source-path = true in [host]), where it finds the game's files as CPython
            finds them next to the script; otherwise nullptr: no path of the build machine is kept
            in the executable *)
         let program_arg = match runner with

@@ -21,7 +21,7 @@ let built_in root =
 let python_args root script = if released root then [ "-B"; script ] else [ script ]   (* (-B: nor does Python write __pycache__ there) *)
 let shared root = if released root then [ "--shared"; Filename.concat (built_in root) "vm" ] else []
 
-(* The VM's options the project file asks for (build(vm_profile=..., vm_options=[...])), as
+(* The VM's options the project file asks for (preset in [vm]), as
    runtime/vm/build.py takes them. *)
 let vm_option_args (project : Semantic.Project.t) =
   (match project.vm_profile with Some p -> [ "--profile"; p ] | None -> [])
@@ -39,7 +39,7 @@ let default_gc ?runtime () =
   | Some l -> let n = String.length prefix in String.sub l n (String.index_from l n '"' - n)
   | None -> failwith (file ^ " does not say DEFAULT_GC")
 
-(* [project] with the collector that --gc names ([gc]) or build(gc=...), among its vm_options; the default one is no option, so that
+(* [project] with the collector that --gc names ([gc]) or gc in [build], among its vm_options; the default one is no option, so that
    its shvm is the one that is built already. A shvm that is given (SNAKEHEAD_SHVM, --shvm) has the one it was built with. *)
 let with_gc ?runtime ?given ~gc (project : Semantic.Project.t) =
   match (match gc with Some _ -> gc | None -> project.gc) with
@@ -210,13 +210,13 @@ let compile_file ?program ?(loaded = ignore) ~(project : Semantic.Project.t) fil
   let glue = match !Vmgen.host_calls with
     | [] when project.main = None && project.runner = None -> None
     | calls ->
-      (* build(runner=...): the host's function runs the image (with the first module's source
-         file where build(source_path=True) asks for it, as the C++ path's main gives it) *)
+      (* runner in [host]: the host's function runs the image (with the first module's source
+         file where source-path = true in [host] asks for it, as the C++ path's main gives it) *)
       let runner = Option.map (fun r ->
           (r, if project.source_path then Some (String.map (fun c -> if c = '\\' then '/' else c) (absolute file)) else None))
           project.runner in
       let text, modules = Vmgen.Host_glue.text ~force_modules:(project.main <> None) ?runner ~abs:absolute p calls in
-      (* a host's own driver (build(main=...)): the image linked in, and the program's first
+      (* a host's own driver (main in [host]): the image linked in, and the program's first
          module as the C++ module the driver imports *)
       if project.main = None then Some ((text, modules), p)
       else Some ((text ^ Vmgen.Host_glue.program_text image, modules), p) in
@@ -311,7 +311,7 @@ let vm_module ~(project : Semantic.Project.t) ~for_tests ?against ~out file =
   import_all ~name ~root files ~rewrite:(fun path ->
       if for_tests && path = file then let source = Syntax.Parse.read_file path in Some (source, Driver.Tests.rewrite (Syntax.Parse.module_ source))
       else None);
-  (* (build(register=...) is the program's: what it exports is known when it runs) *)
+  (* (modules in [exports] is the program's: what it exports is known when it runs) *)
   (* (a class whose second form does not compile has none; and an error anywhere else may be of what they change there) *)
   let compile () = let p = Semantic.Front.load_program ~project:{ project with register = Semantic.Project.Reg_none } root in
     ignore (Opt.run ~vm:true p);

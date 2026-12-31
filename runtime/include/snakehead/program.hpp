@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// The program as a host finds it by name (build(register=True) in snakehead.build; docs/hosts.md, "A
+// The program as a host finds it by name (modules = true in [exports] of snakehead.toml; docs/hosts.md, "A
 // host that finds its script classes by name"): its modules, their functions and their classes, one constant
 // record that the compiler writes, reached through snakehead::program().
 //
@@ -136,6 +136,6 @@ Outcome set(const Program& p, const Self& o, std::string_view name, const Any& v
 extern "C" const snakehead::registry::Program* snakehead_program();
 
 SNAKEHEAD_EXPORT namespace snakehead {
-// (a link error naming snakehead_program: the program was built without register= in its snakehead.build)
+// (a link error naming snakehead_program: the program was built without modules in [exports] of its snakehead.toml)
 inline const registry::Program& program() { return *snakehead_program(); }
 }

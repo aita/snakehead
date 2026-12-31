@@ -37,7 +37,7 @@ struct ModuleEntry {
     std::string file;   // the image's, of a module that was loaded; else empty
     const Image* im = nullptr;
     const Func* init = nullptr;
-    bool shown = false;      // whether it may be imported: a program's only where build(register=...) names it
+    bool shown = false;      // whether it may be imported: a program's only where modules in [exports] names it
     bool imported = false;   // its code ran, or is running (`running`)
     bool running = false;
     struct Name {
@@ -512,7 +512,7 @@ bool find_image(const std::string& name)
     if (f < 0) {
         if (const int compiled = found_on_path({library_name(name)}, &file); compiled >= 0) {
             snakehead::detail::close_file(compiled);
-            throw_text<ModuleNotFoundError>("No module named '" + name + "' (" + file + " is there, but this program loads no modules compiled to C++: load_native=False in its snakehead.build, or a build that has none; bytecode is made with `snakehead build --lib --vm`)");
+            throw_text<ModuleNotFoundError>("No module named '" + name + "' (" + file + " is there, but this program loads no modules compiled to C++: native = false in [load] of its snakehead.toml, or a build that has none; bytecode is made with `snakehead build --lib --vm`)");
         } else if (const int source = found_on_path({name + ".py"}, &file); source >= 0) {
             snakehead::detail::close_file(source);
             throw_text<ModuleNotFoundError>("No module named '" + name + "' (" + file + " is there, but a program loads bytecode: make it with `snakehead build --lib --vm "
@@ -590,7 +590,7 @@ Word import_module(const std::string& name, bool first)
         const std::string part = name.substr(0, end);
         ModuleEntry* next = module_named(part);
         if (refused_by_program(part))
-            return throw_refused<ImportError>("the program does not let the modules that it loads import '" + part + "' (refuse= in its snakehead.build)"), Word();
+            return throw_refused<ImportError>("the program does not let the modules that it loads import '" + part + "' (refuse in [load] of its snakehead.toml)"), Word();
         if (next == nullptr && load_standard(part))
             next = module_named(part);
         if (raised())
@@ -607,7 +607,7 @@ Word import_module(const std::string& name, bool first)
             return throw_text<ModuleNotFoundError>("No module named '" + part + "'" + (package ? "" : "; '" + m->name + "' is not a package")), Word();
         }
         if (!next->shown)
-            return throw_refused<ImportError>("the program has the module '" + part + "' but does not export it: name it in snakehead.build's register="), Word();
+            return throw_refused<ImportError>("the program has the module '" + part + "' but does not export it: name it in modules in [exports] of snakehead.toml"), Word();
 #if SNAKEHEAD_VM_THREADS
         // (another thread that runs its top is waited for)
         bool runs = (!next->imported || next->running) && import_begins("import " + part);

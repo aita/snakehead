@@ -1,2 +1,0 @@
-"""How the tracebacks test is built: the driver, which reads each exception's entries."""
-build(main="tracebacks_run.cpp")

@@ -963,7 +963,7 @@ public:
 #if defined(SNAKEHEAD_HOST_KEEPS)
         if constexpr (std::is_pointer_v<T>)
             static_assert(!requires { typename std::remove_pointer_t<T>::never_shared_; },
-                          "Handle::share() of an object that the program was built to keep on one thread: say build(host_shares=True) in its snakehead.build");
+                          "Handle::share() of an object that the program was built to keep on one thread: say shares = true in [host] in its snakehead.toml");
 #endif
         if (usable() && !anyones()) {
             detail::begin_sharing();
@@ -1042,7 +1042,7 @@ void add_module_roots(RootTracerFn fn, void* data);
 namespace detail {
 [[noreturn]] void sharing_not_declared();   // core.cpp
 }
-inline void begin_sharing() { detail::sharing_not_declared(); }   // (a program built without build(host_shares=True))
+inline void begin_sharing() { detail::sharing_not_declared(); }   // (a program built without shares = true in [host])
 #else
 inline void begin_sharing()
 {
