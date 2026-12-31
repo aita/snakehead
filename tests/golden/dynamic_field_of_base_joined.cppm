@@ -48,7 +48,7 @@ struct Block : State {
     py::member<Block> link{};
 
     // L18: def __init__(self, link, initial, given):
-    SNK_SMALL void init_(Block* link, State* initial, Any given);
+    SNK_SMALL void init_(Block* link, State* initial, std::variant<Int, str, std::monostate> given);
 
     void trace_fields(py::Tracer& t) const;
 };

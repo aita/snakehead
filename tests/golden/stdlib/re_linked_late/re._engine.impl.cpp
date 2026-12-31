@@ -1453,7 +1453,7 @@ bool _charset(list<Int> words, Int ch)
 
     bool ok = true;
     Int i = 0;
-    const bool words_own_1 = words.unshared();
+    py::ListNote words_own_1 = words.look();
             SNK_ROOTS_IN(py::ctx(), words, ch, i, (Int) op, (Int) item_3);
     while (true) {
         // L215: op = words[i]
@@ -1620,7 +1620,7 @@ Int _high_of(list<Int> words, Int fold, bool negated)
     bool some = false;
     bool every = false;
     Int i = 0;
-    const bool words_own_1 = words.unshared();
+    py::ListNote words_own_1 = words.look();
     // L287: while words[i] != FAILURE:
     //           op = words[i]
     //           i += 1
@@ -2499,7 +2499,7 @@ std::int64_t _next_alternative(State* st, Node_* node, std::int64_t i, std::int6
             SNK_ROOTS_IN(py::ctx(), st, alts, (Node_*) alt);
     std::int64_t c = ptr < py::load(st->end) ? py::re::load(py::load(st->text), ptr)
             : static_cast<std::int64_t>(-1);  SNK_DROP(st);
-    const bool alts_own_1 = alts.unshared();
+    py::ListNote alts_own_1 = alts.look();
     while (i < n) {
         // L1276: alt = alts[int(i)]
         Node_* item_1 = nullptr;
@@ -3380,8 +3380,9 @@ void Linker_::trace_fields(py::Tracer& t) const
     py::trace(t, this->refers);
 }
 
-const py::GcType Linker_::gc_type{sizeof(Linker_), &py::trace_object<Linker_>, nullptr, false, 0,
-        &Linker_::descriptor};
+const py::GcType Linker_::gc_type =
+        py::by_words(py::GcType{sizeof(Linker_), &py::trace_object<Linker_>, nullptr, false, 0,
+        &Linker_::descriptor});
 const py::Descriptor Linker_::descriptor{"re._engine._Linker", nullptr, &Linker_::gc_type,
         "re._engine", py::type_id("re._engine", "_Linker"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<Linker_>};
@@ -3459,8 +3460,9 @@ void Repeat_::trace_fields(py::Tracer& t) const
     py::trace(t, this->last_ptr);
 }
 
-const py::GcType Repeat_::gc_type{sizeof(Repeat_), &py::trace_object<Repeat_>, nullptr, false, 0,
-        &Repeat_::descriptor};
+const py::GcType Repeat_::gc_type =
+        py::by_words(py::GcType{sizeof(Repeat_), &py::trace_object<Repeat_>, nullptr, false, 0,
+        &Repeat_::descriptor});
 const py::Descriptor Repeat_::descriptor{"re._engine._Repeat", nullptr, &Repeat_::gc_type,
         "re._engine", py::type_id("re._engine", "_Repeat"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<Repeat_>};
@@ -3480,8 +3482,9 @@ void Frame_::trace_fields(py::Tracer& t) const
     py::trace(t, this->above);
 }
 
-const py::GcType Frame_::gc_type{sizeof(Frame_), &py::trace_object<Frame_>, nullptr, false, 0,
-        &Frame_::descriptor};
+const py::GcType Frame_::gc_type =
+        py::by_words(py::GcType{sizeof(Frame_), &py::trace_object<Frame_>, nullptr, false, 0,
+        &Frame_::descriptor});
 const py::Descriptor Frame_::descriptor{"re._engine._Frame", nullptr, &Frame_::gc_type,
         "re._engine", py::type_id("re._engine", "_Frame"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<Frame_>};

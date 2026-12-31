@@ -41,10 +41,10 @@ void Places::init_(list<Int> b, list<bool> junk, list<bool> sought)
     this->_count = py::stored<list<Int>>(this, list<Int>());
     this->_a = py::stored<list<Int>>(this, list<Int>());
     // L25: self._first = [-1] * len(junk)
-    list<Int> value_1 = list<Int>{-1} * py::len(junk);  SNK_DROP(junk); SNK_CHECK(25);
+    list<Int> value_1 = list<Int>::filled(py::len(junk), -1);  SNK_DROP(junk); SNK_CHECK(25);
     this->_first = py::stored<list<Int>>(this, value_1);
     // L26: self._next = [-1] * len(b)
-    list<Int> value_2 = list<Int>{-1} * py::len(b);  SNK_CHECK(26);
+    list<Int> value_2 = list<Int>::filled(py::len(b), -1);  SNK_CHECK(26);
     this->_next = py::stored<list<Int>>(this, value_2);
     for (std::int64_t j = py::len(b).value() - 1; j > -1; j--) {
         Int x = b.unchecked(j);

@@ -305,27 +305,27 @@ g 281
 file itertools.cppm ../../stdlib/itertools.py
 file itertools.impl.cpp ../../stdlib/itertools.py
 file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
-39 46 class chain:
-64 69 def _chained(iterables):
+39 60 class chain:
+64 83 def _chained(iterables):
 file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
-39 70 for it in iterables:
-41 71 for element in it:
-74 72 yield element
-102 70 for it in iterables:
-149 52 def __init__(self, *iterables):
-155 53 self._snk_items = _chain(iterables) or _chained(iterables)
-165 56 def from_iterable(iterable):
-170 57 """Alternative chain() constructor taking a single iterable argument that evaluates lazily."""
-172 58 c = chain()
-176 59 c._snk_items = _chain(iterable) or _chained(iterable)
-187 60 return c
-191 62 def __iter__(self):
-193 63 return self
-197 65 def __next__(self):
-202 66 return next(self._snk_items)
-211 25 def _chain(iterables: Any, /) -> Any: ...
+39 84 for it in iterables:
+41 85 for element in it:
+74 86 yield element
+102 84 for it in iterables:
+149 66 def __init__(self, *iterables):
+155 67 self._snk_items = _chain(iterables) or _chained(iterables)
+165 70 def from_iterable(iterable):
+170 71 """Alternative chain() constructor taking a single iterable argument that evaluates lazily."""
+172 72 c = chain()
+176 73 c._snk_items = _chain(iterable) or _chained(iterable)
+187 74 return c
+191 76 def __iter__(self):
+193 77 return self
+197 79 def __next__(self):
+202 80 return next(self._snk_items)
+211 26 def _chain(iterables: Any, /) -> Any: ...
 225 0 
-232 16 _missing = object()
+232 17 _missing = object()
 238 0 
 g 301
 g 305
@@ -527,7 +527,7 @@ f 875 999 98 spreads
 f 1003 1084 115 slices
 1086 138 print(issubclass(Node, object), issubclass(Node, Node), issubclass(Node, Calls), issubclass(bool, int), shown(lambda: issubclass(1, Node)))
 f 1087 1095 138 <lambda>
-1098 131 def gets():
+1098 131 def lookups():
 1107 132 nodes = [Node("b", 2), Node("a", 3), Node("ab", 1)]
 1131 133 print([o.name for o in sorted(nodes, key=operator.attrgetter("name"))], [o.n for o in sorted(nodes, key=operator.attrgetter("twice"))])
 1163 134 nodes[0].later = 5
@@ -539,7 +539,7 @@ g 1198
 1232 138 print(issubclass(Node, object), issubclass(Node, Node), issubclass(Node, Calls), issubclass(bool, int), shown(lambda: issubclass(1, Node)))
 g 1247
 1248 138 print(issubclass(Node, object), issubclass(Node, Node), issubclass(Node, Calls), issubclass(bool, int), shown(lambda: issubclass(1, Node)))
-f 1099 1259 131 gets
+f 1099 1259 131 lookups
 1261 144 print([x not in s for x in (1, 2, "a", "c")], shown(lambda: [] in s), 1 in frozenset([1]), "x" in set())
 f 1262 1268 144 <lambda>
 1271 141 def finds():
@@ -571,23 +571,23 @@ f 1359 1438 147 orders
 1452 6 import functools
 1453 7 import itertools
 1454 0 
-1460 158 for part in (chains, pops, steps, spreads, slices, gets, finds, orders):
+1460 158 for part in (chains, pops, steps, spreads, slices, lookups, finds, orders):
 g 1465
-1466 158 for part in (chains, pops, steps, spreads, slices, gets, finds, orders):
+1466 158 for part in (chains, pops, steps, spreads, slices, lookups, finds, orders):
 g 1472
-1473 158 for part in (chains, pops, steps, spreads, slices, gets, finds, orders):
+1473 158 for part in (chains, pops, steps, spreads, slices, lookups, finds, orders):
 g 1479
-1480 158 for part in (chains, pops, steps, spreads, slices, gets, finds, orders):
+1480 158 for part in (chains, pops, steps, spreads, slices, lookups, finds, orders):
 g 1486
-1487 158 for part in (chains, pops, steps, spreads, slices, gets, finds, orders):
+1487 158 for part in (chains, pops, steps, spreads, slices, lookups, finds, orders):
 g 1493
-1494 158 for part in (chains, pops, steps, spreads, slices, gets, finds, orders):
+1494 158 for part in (chains, pops, steps, spreads, slices, lookups, finds, orders):
 g 1500
-1501 158 for part in (chains, pops, steps, spreads, slices, gets, finds, orders):
+1501 158 for part in (chains, pops, steps, spreads, slices, lookups, finds, orders):
 g 1507
-1508 158 for part in (chains, pops, steps, spreads, slices, gets, finds, orders):
+1508 158 for part in (chains, pops, steps, spreads, slices, lookups, finds, orders):
 g 1514
-1515 158 for part in (chains, pops, steps, spreads, slices, gets, finds, orders):
+1515 158 for part in (chains, pops, steps, spreads, slices, lookups, finds, orders):
 1531 159 print(part.__name__)
 1535 160 part()
 f 1442 1539 1 <module>

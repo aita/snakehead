@@ -52,7 +52,7 @@ HERE = ROOT / "tests" / "loading"
 ACROSS = ("function", "keywords", "views", "kinds", "errors", "types", "deep", "operands", "iterators", "given")
 STANDARD = ("shared", "many", "text", "data", "files", "tools", "calls", "raises", "refused", "library")
 DERIVE = ("shapes", "plugins", "errors", "more", "std", "star", "refused", "data", "data_refused", "level", "base", "line", "line_refused")
-PLUGINS = ("hello.py", "maths.py", "pack", "fails.py", "needs.py", "shapes.py", "optionals.py", "one.py", "two.py", "both.py", "calls.py", "held.py",
+PLUGINS = ("hello.py", "maths.py", "pack", "fails.py", "needs.py", "shapes.py", "optionals.py", "one.py", "two.py", "both.py", "calls.py", "stepping.py", "held.py",
            "early.py", "early2.py", "early_late.py", "reads_early.py", "reads_import_plug.py", "reads_called_plug.py", "reads_inside_plug.py", "own_names_plugin.py", "sets.py", *(f"std_{n}.py" for n in STANDARD), *(f"across_{n}.py" for n in ACROSS), *(f"derive_{n}.py" for n in DERIVE), "given_iterables.py", "given_tables.py", "given_functions.py", "given_wrong.py", "open_bare.py", "open_hinted.py", "strict_plug.py")
 
 # what tests/loading/plugins/derive_refused.py prints
@@ -156,14 +156,14 @@ numbers 6
 numbers, maybe 6
 of a class below 4
 own, as objects 0,1,2
-own TypeError expected Iterator[int], got generator
-own, maybe TypeError expected Iterator[int] | None, got generator
-floats TypeError expected Iterator[int], got generator
-words TypeError expected Iterator[int], got generator
-words, as objects TypeError expected Iterator[Any], got generator
-a list TypeError expected Iterator[int], got list
-map TypeError typed code cannot give a loaded module's function to a function that calls it itself, a sort() or a min(), yet (Snakehead)
-filter TypeError typed code cannot give a loaded module's function to a function that calls it itself, a sort() or a min(), yet (Snakehead)
+own 3
+own, maybe 3
+floats TypeError expected int, got float
+words TypeError expected int, got str
+words, as objects a
+a list 3
+map ['<1>', '<2>']
+filter [1]
 """
 NOT_THE_SAME = {   # (dynamic code's limits, which `--dynamic` has too: X | Y and list[X] as values, throw() and close(), ...)
     "str_padding_huge", "alias_beside_module_var", "dataclass_key_object_field", "dict_get_union", "dyn_vars_order_by_path", "dynamic_bool_in_union", "dynamic_exit", "exit_object_parameters", "exit_star_args", "features_generics_unions",

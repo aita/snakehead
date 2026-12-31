@@ -19,13 +19,13 @@ import snakehead;
 namespace snk::dynamic_struct_unset {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::bytes, py::fn, py::str;
+using py::Any, py::Int, py::Object, py::Optional, py::bytes, py::fn, py::str;
 
 }  // namespace snk::dynamic_struct_unset
 
 export namespace snk::dynamic_struct_unset {
 
-Any rd(bytes d, str fmt);
+Any rd(Any d, str fmt);
 
 // L13: class U:
 struct U : Object {
@@ -33,7 +33,7 @@ struct U : Object {
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    SNK_SMALL Any go();
+    Any go();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -51,9 +51,15 @@ struct T : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
+inline Any D{};
 inline Any snk_u_Zudyndef_fZd_t{};
 inline bool snk_h_set_Zudyndef_fZd_t{};
-inline bytes D{};
+inline Any snk_u_Zudyndef_Zdov200_fZd_t{};
+inline bool snk_h_set_Zudyndef_Zdov200_fZd_t{};
+inline Any snk_u_Zudyndef_Zdov250_fZd_t{};
+inline bool snk_h_set_Zudyndef_Zdov250_fZd_t{};
+inline Any snk_u_Zudyndef_Zdov300_fZd_t{};
+inline bool snk_h_set_Zudyndef_Zdov300_fZd_t{};
 inline str LATE{};
 inline bool snk_h_set_LATE{};
 inline str LATER{};
@@ -62,64 +68,77 @@ inline str LAST{};
 inline bool snk_h_set_LAST{};
 inline str F1{};
 inline T* t{};
+inline bool snk_h_set_t{};
 inline str F{};
 inline str G{};
 inline str K{};
 
 // L6: def rd(d, fmt):
-SNK_SMALL Any rd(bytes d, str fmt);
+SNK_SMALL Any rd(Any d, str fmt);
 
 // L8: def use():
-SNK_SMALL Any use();
+Any use();
 
 // L19: def field():
-SNK_SMALL Any field();
+Any field();
 
 // L20: def tr(f):
 Any tr(fn<Any()> f);
 
 // L26: def g1():
-SNK_SMALL Any g1();
+Any g1();
 
 // L37: def change(v):
 SNK_SMALL void change(str v);
 
 // L40: def g():
-SNK_SMALL Any g();
+Any g();
 
 // L43: def g2():
-SNK_SMALL Any g2();
+Any g2();
 
 // L47: def g3():
-SNK_SMALL Any g3();
+Any g3();
 
 // L50: def f(d, fmt, n=-1, t=(1, 2), z=None):
 Any f(Any d, Any fmt, Any n = py::box(Int(-1)), Any t = Any::of_type(&py::dyn::omitted),
         Any z = Any());
 
+// L50: def f(d, fmt, n=-1, t=(1, 2), z=None):
+Any snk_h_ov200_f(Any d, str fmt, Int n = -1, Any t = Any::of_type(&py::dyn::omitted),
+        Any z = Any());
+
+// L50: def f(d, fmt, n=-1, t=(1, 2), z=None):
+Any snk_h_ov250_f(Any d, str fmt, Int n = -1, Any t = Any::of_type(&py::dyn::omitted),
+        Any z = Any());
+
+// L50: def f(d, fmt, n=-1, t=(1, 2), z=None):
+Any snk_h_ov300_f(Any d, str fmt, Int n = -1, Any t = Any::of_type(&py::dyn::omitted),
+        Optional<Int> z = Optional<Int>{py::nothing});
+
 // L52: def h(d, fmt="<h"):
 Any h(Any d, Any fmt = py::box(str("<h")));
 
 // L52: def h(d, fmt="<h"):
-std::tuple<Int> snk_h_ov200_h(bytes d, str fmt = "<h");
+std::tuple<Int> snk_h_ov200_h(Any d, str fmt = "<h");
 
 // L52: def h(d, fmt="<h"):
-std::tuple<Int> snk_h_ov250_h(bytes d, str fmt = "<b");
+std::tuple<Int> snk_h_ov250_h(Any d, str fmt = "<b");
 
 // L52: def h(d, fmt="<h"):
-std::tuple<Int> snk_h_ov300_h(bytes d, str fmt = "<i");
+std::tuple<Int> snk_h_ov300_h(Any d, str fmt = "<i");
 
 // L54: def r(d, fmt, k):
 Any r(Any d, Any fmt, Any k);
 
 // L54: def r(d, fmt, k):
-std::tuple<Int> snk_h_ov200_r(bytes d, str fmt, Int k);
+std::tuple<Int> snk_h_ov200_r(Any d, str fmt, Int k);
 
 // L58: def s(d, fmt):
-SNK_SMALL Any s(bytes d, str fmt);
+Any s(Any d, str fmt);
 
 // L60: def u(d, fmt):
-Any u(bytes d, str fmt);
+Any u(Any d, str fmt);
 
 // L34: lambda d, fmt:
 struct lambda_closure_0 {
@@ -131,8 +150,11 @@ struct lambda_closure_0 {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, snk_u_Zudyndef_fZd_t);
     py::trace(tracer, D);
+    py::trace(tracer, snk_u_Zudyndef_fZd_t);
+    py::trace(tracer, snk_u_Zudyndef_Zdov200_fZd_t);
+    py::trace(tracer, snk_u_Zudyndef_Zdov250_fZd_t);
+    py::trace(tracer, snk_u_Zudyndef_Zdov300_fZd_t);
     py::trace(tracer, LATE);
     py::trace(tracer, LATER);
     py::trace(tracer, LAST);

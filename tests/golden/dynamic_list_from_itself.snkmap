@@ -4,7 +4,7 @@ file dynamic_list_from_itself.cppm dynamic_list_from_itself.py
 42 22 class Node:
 56 28 class Leaf(Node):
 64 40 class Counter:
-109 93 seen.add(max(seen) + 2 if seen else 1)
+111 93 seen.add(max(seen) + 2 if seen else 1)
 file dynamic_list_from_itself.impl.cpp dynamic_list_from_itself.py
 33 23 def __init__(self, name, seen):
 35 24 self.name = name
@@ -77,20 +77,18 @@ f 423 482 90 reached
 503 100 out.append(out[-1] + "b" if out else "a")
 514 101 return out
 f 486 515 97 texts
-518 104 for w in widgets(4):
-539 105 print(w.number, w.before, [p.number for p in w.parts])
-558 106 for x in nodes(3):
-563 107 print(type(x).__name__, x.name, x.seen)
-572 108 c = Counter()
-576 109 for _ in range(3):
-581 110 c.step()
-585 111 print(c.items, ints(4), numbers(3), halves(3))
-593 112 print(later(3), flags(3), reached(3), texts(3))
-f 519 600 1 <module>
-604 104 for w in widgets(4):
-g 732
-733 104 for w in widgets(4):
-g 768
-769 104 for w in widgets(4):
-g 771
-772 104 for w in widgets(4):
+518 0 
+537 104 for w in widgets(4):
+545 105 print(w.number, w.before, [p.number for p in w.parts])
+563 106 for x in nodes(3):
+571 107 print(type(x).__name__, x.name, x.seen)
+587 108 c = Counter()
+591 109 for _ in range(3):
+596 110 c.step()
+600 111 print(c.items, ints(4), numbers(3), halves(3))
+608 112 print(later(3), flags(3), reached(3), texts(3))
+f 519 615 1 <module>
+619 0 
+g 747
+g 783
+g 786

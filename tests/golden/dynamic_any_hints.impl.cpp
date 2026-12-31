@@ -178,82 +178,143 @@ std::variant<double, Int> total(Any xs)
 void main()
 {
     SNK_DEF("main", 40, void);
-    SNK_ROOTS((Vec*) v, (Any) held42, (Any) value_1, (Vec*) vec_1, (Any) held42_2, (Vec*) vec_2,
-            (Any) held42_3, (Any) held42_4, (std::variant<double, Int>) held42_5, (Any) held42_6,
-            (std::variant<double, Int>) total_1, (std::variant<double, Int>) total_2,
-            (std::variant<double, Int>) total_3, (Int) k);
 
-    Vec* v = py::init(py::make<Vec>(), py::box(Int(1)),
-            std::variant<double, Int>{std::in_place_index<0>, 2.5});  SNK_KEEP(v); SNK_CHECK_GC(41);
+    static constinit const py::dyn::Site site_dot_1{"dot"};
+    static constinit const py::dyn::Site site_dot_2{"dot"};
+    static constinit const py::dyn::Site site_dot_3{"dot"};
+    static constinit const py::dyn::Site site_scaled_1{"scaled"};
+    static constinit const py::dyn::Site site_scaled_2{"scaled"};
+    static constinit const py::dyn::Site site_tag_1{"tag"};
+    static constinit const py::dyn::Site site_x_1{"x"};
+    static constinit const py::dyn::Site site_tag_2{"tag"};
+    static constinit const py::dyn::Site site_x_2{"x"};
+    static constinit const py::dyn::Site site_tag_3{"tag"};
+    Any v = py::dyn::unbound();
+            SNK_ROOTS(v, (Vec*) vec_1, (Any) held42, (Any) value_1, (Any) tmp_1, (Vec*) vec_2,
+                    (Any) tmp_2, (Any) held42_2, (Vec*) vec_3, (Any) held42_3, (Any) tmp_3,
+                    (Vec*) tmp_4, (Any) held42_4, (Any) tmp_5, (Vec*) tmp_6,
+                    (std::variant<double, Int>) held42_5, (Any) held42_6, (Any) held45,
+                    (Any) held45_2, (Any) held45_3, (Any) held45_4, (Any) held45_5, (Any) held45_6,
+                    (std::variant<double, Int>) total_1, (std::variant<double, Int>) total_2,
+                    (std::variant<double, Int>) total_3, (Int) k);
+    // L41: v = Vec(1, 2.5)
+    Vec* vec_1 = py::init(py::make<Vec>(), py::box(Int(1)),
+            std::variant<double, Int>{std::in_place_index<0>, 2.5});
+            SNK_KEEP(vec_1); SNK_CHECK_GC(41);
+    v = py::box(vec_1);  SNK_KEEP(v); SNK_DROP(vec_1); SNK_GC();
     // L42: print(v.dot(v), v.dot(Vec(2)), Vec(True).x, v.scaled(0), v.scaled(2).y, v.tag)
-    Any held42 = v->dot(v);  SNK_KEEP(held42); SNK_CHECK(42);
+    Any held42 = py::dyn::callmethod(site_dot_1, v, {v});  SNK_KEEP(held42); SNK_CHECK(42);
     Any value_1;  SNK_KEEP(value_1);
     bool quick_1 = false;
     if (py::quick_room(1)) {
         while (!quick_1) {
-            const Any x_2 = v->x;
-            double real_6 = 0.0;
-            if (!py::dyn::quick_float(x_2, real_6))
+            const py::Descriptor* type_2 = v.type();
+            if (type_2 == &Vec::descriptor) {
+                Vec* const object_2 = py::dyn::as_a<Vec>(v);
+                if (!py::dyn::quick_plain(object_2))
+                    break;
+                const Any x_2 = object_2->x;
+                double real_6 = 0.0;
+                if (!py::dyn::quick_float(x_2, real_6))
+                    break;
+                const double real_7 = real_6 * static_cast<double>(2);
+                const Any y_2 = py::dyn::quick_boxed(object_2->y);
+                double real_8 = 0.0;
+                if (!py::dyn::quick_float(y_2, real_8))
+                    break;
+                const double real_9 = real_8 * static_cast<double>(0);
+                const double real_10 = real_7 + real_9;
+                value_1 = py::box(real_10);
+                quick_1 = true;
                 break;
-            const double real_7 = real_6 * static_cast<double>(2);
-            const Any y_2 = py::dyn::quick_boxed(v->y);
-            double real_8 = 0.0;
-            if (!py::dyn::quick_float(y_2, real_8))
-                break;
-            const double real_9 = real_8 * static_cast<double>(0);
-            const double real_10 = real_7 + real_9;
-            value_1 = py::box(real_10);
-            quick_1 = true;
+            }
             break;
         }
         while (!quick_1) {
-            const Any x_3 = v->x;
-            Any sum_1 = {};
-            if (!py::dyn::quick_mul(x_3, py::box(Int(2)), sum_1))
+            const py::Descriptor* type_3 = v.type();
+            if (type_3 == &Vec::descriptor) {
+                Vec* const object_3 = py::dyn::as_a<Vec>(v);
+                if (!py::dyn::quick_plain(object_3))
+                    break;
+                const Any x_3 = object_3->x;
+                Any sum_1 = {};
+                if (!py::dyn::quick_mul(x_3, py::box(Int(2)), sum_1))
+                    break;
+                const Any y_3 = py::dyn::quick_boxed(object_3->y);
+                Any sum_2 = {};
+                if (!py::dyn::quick_mul(y_3, py::box(Int(0)), sum_2))
+                    break;
+                if (!py::dyn::quick_number(sum_2))
+                    break;
+                Any sum_3 = {};
+                if (!py::dyn::quick_add(sum_1, sum_2, sum_3))
+                    break;
+                value_1 = sum_3;
+                quick_1 = true;
                 break;
-            const Any y_3 = py::dyn::quick_boxed(v->y);
-            Any sum_2 = {};
-            if (!py::dyn::quick_mul(y_3, py::box(Int(0)), sum_2))
-                break;
-            if (!py::dyn::quick_number(sum_2))
-                break;
-            Any sum_3 = {};
-            if (!py::dyn::quick_add(sum_1, sum_2, sum_3))
-                break;
-            value_1 = sum_3;
-            quick_1 = true;
+            }
             break;
         }
     }
             SNK_KEEP(value_1); SNK_GC();
     if (!quick_1) {
-        Vec* vec_1 = py::init(py::make<Vec>(), py::box(Int(2)),
+        Any tmp_1 = py::dyn::method_there(site_dot_2, v);  SNK_KEEP(tmp_1); SNK_CHECK(42);
+        Vec* vec_2 = py::init(py::make<Vec>(), py::box(Int(2)),
                 std::variant<double, Int>{std::in_place_index<1>, 0});
-                SNK_KEEP(vec_1); SNK_CHECK_GC(42);
-        Any dot_1 = v->dot(vec_1);  SNK_DROP(vec_1); SNK_CHECK(42);
-        value_1 = dot_1;  SNK_KEEP(value_1); SNK_CHECK(42);
+                SNK_KEEP(vec_2); SNK_CHECK_GC(42);
+        Any tmp_2 = py::dyn::is_exactly_plainly<Vec>(tmp_1) ? py::dyn::as_a<Vec>(tmp_1)->dot(vec_2)
+                : py::dyn::callmethod(site_dot_3, tmp_1, {py::box(vec_2)});
+                SNK_KEEP(tmp_2); SNK_DROP(tmp_1, vec_2); SNK_CHECK_GC(42);
+        value_1 = tmp_2;  SNK_KEEP(value_1); SNK_DROP(tmp_2); SNK_CHECK(42);
     }
     Any held42_2 = value_1;  SNK_KEEP(held42_2); SNK_DROP(value_1);
-    Vec* vec_2 = py::init(py::make<Vec>(), py::box(true),
+    Vec* vec_3 = py::init(py::make<Vec>(), py::box(true),
             std::variant<double, Int>{std::in_place_index<1>, 0});
-            SNK_KEEP(vec_2); SNK_CHECK_GC(42);
-    Any held42_3 = vec_2->x;  SNK_KEEP(held42_3); SNK_DROP(vec_2);
-    Vec* scaled_1 = v->scaled(0);  SNK_CHECK(42);
-    Any held42_4 = py::box(scaled_1);  SNK_KEEP(held42_4); SNK_GC();
-    Vec* scaled_2 = v->scaled(2);  SNK_CHECK(42);
-    SNK_REQUIRE(py::not_none_attr_ok(scaled_2, "y"), 42);
-    std::variant<double, Int> held42_5 = py::not_none(scaled_2)->y;  SNK_KEEP(held42_5);
-    Any held42_6 = v->tag;  SNK_KEEP(held42_6);
+            SNK_KEEP(vec_3); SNK_CHECK_GC(42);
+    Any held42_3 = vec_3->x;  SNK_KEEP(held42_3); SNK_DROP(vec_3);
+    Any tmp_3 = py::dyn::is_exactly_plainly<Vec>(v) ? py::box(py::dyn::as_a<Vec>(v)->scaled(Int(0)))
+            : py::dyn::callmethod(site_scaled_1, v, {py::box(Int(0))});
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(42);
+    Vec* tmp_4 = py::dyn::to_object<Vec>(tmp_3, true);
+            SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(42);
+    Any held42_4 = py::box(tmp_4);  SNK_KEEP(held42_4); SNK_DROP(tmp_4); SNK_GC();
+    Any tmp_5 = py::dyn::is_exactly_plainly<Vec>(v) ? py::box(py::dyn::as_a<Vec>(v)->scaled(Int(2)))
+            : py::dyn::callmethod(site_scaled_2, v, {py::box(Int(2))});
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(42);
+    Vec* tmp_6 = py::dyn::to_object<Vec>(tmp_5, true);
+            SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK(42);
+    SNK_REQUIRE(py::not_none_attr_ok(tmp_6, "y"), 42);  SNK_GC();
+    std::variant<double, Int> held42_5 = py::not_none(tmp_6)->y;
+            SNK_KEEP(held42_5); SNK_DROP(tmp_6);
+    Any held42_6 = py::dyn::is_exactly<Vec>(v) ? py::dyn::as_a<Vec>(v)->tag
+            : py::dyn::getattr(site_tag_1, v);  SNK_KEEP(held42_6); SNK_CHECK(42);
     py::print_in_turn_with(" ", " ", held42, held42_2, held42_3);
             SNK_DROP(held42, held42_2, held42_3); SNK_CHECK_GC(42);
-    py::print_with(" ", "\n", held42_4, dynamic_any_hints::union_text_(held42_5), held42_6);
-            SNK_DROP(held42_4, held42_5, held42_6); SNK_CHECK_GC(42);
-    v->x = py::stored<Any>(v, py::box(str("text")));  SNK_GC();
-    v->tag = py::stored<Any>(v, py::box(list<Any>{py::box(Int(1)), py::box(str("a"))}));  SNK_GC();
-    py::print(v->x, v->tag, dynamic_any_hints::anything(py::box(Int(1))),
-            dynamic_any_hints::anything(py::box(str("s"))), dynamic_any_hints::anything(Any()),
-            dynamic_any_hints::anything(py::box(list<Any>{py::box(Int(1)), py::box(2.5)})));
-            SNK_DROP(v); SNK_CHECK_GC(45);
+    py::print_with(" ", " ", held42_4, dynamic_any_hints::union_text_(held42_5));
+            SNK_DROP(held42_4, held42_5); SNK_CHECK_GC(42);
+    py::print(held42_6);  SNK_DROP(held42_6); SNK_CHECK_GC(42);
+    static_cast<void>(py::dyn::is_exactly<Vec>(v)
+            ? static_cast<void>(py::dyn::as_a<Vec>(v)->x =
+            py::stored<Any>(py::dyn::as_a<Vec>(v), py::box(str("text"))))
+            : py::dyn::setattr(site_x_1, v, py::box(str("text"))));  SNK_CHECK_GC(43);
+    static_cast<void>(py::dyn::is_exactly<Vec>(v)
+            ? static_cast<void>(py::dyn::as_a<Vec>(v)->tag =
+            py::stored<Any>(py::dyn::as_a<Vec>(v),
+            py::box(list<Any>{py::box(Int(1)), py::box(str("a"))})))
+            : py::dyn::setattr(site_tag_2, v,
+            py::box(list<Any>{py::box(Int(1)), py::box(str("a"))})));  SNK_CHECK_GC(44);
+    // L45: print(v.x, v.tag, anything(1), anything("s"), anything(None), anything([1, 2.5]))
+    Any held45 = py::dyn::is_exactly<Vec>(v) ? py::dyn::as_a<Vec>(v)->x
+            : py::dyn::getattr(site_x_2, v);  SNK_KEEP(held45); SNK_CHECK(45);
+    Any held45_2 = py::dyn::is_exactly<Vec>(v) ? py::dyn::as_a<Vec>(v)->tag
+            : py::dyn::getattr(site_tag_3, v);  SNK_KEEP(held45_2); SNK_DROP(v); SNK_CHECK(45);
+    Any held45_3 = dynamic_any_hints::anything(py::box(Int(1)));  SNK_KEEP(held45_3); SNK_GC();
+    Any held45_4 = dynamic_any_hints::anything(py::box(str("s")));  SNK_KEEP(held45_4); SNK_GC();
+    Any held45_5 = dynamic_any_hints::anything(Any());  SNK_KEEP(held45_5); SNK_GC();
+    Any held45_6 = dynamic_any_hints::anything(py::box(list<Any>{py::box(Int(1)), py::box(2.5)}));
+            SNK_KEEP(held45_6); SNK_GC();
+    py::print_in_turn(held45, held45_2, held45_3, held45_4, held45_5, held45_6);
+            SNK_DROP(held45, held45_2, held45_3, held45_4, held45_5, held45_6); SNK_CHECK_GC(45);
     // L46: print(total([1, 2]), total([1, 0.5]), total((2**70, 1)), LIMIT + 0.5)
     std::variant<double, Int> total_1 =
             dynamic_any_hints::total(py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));

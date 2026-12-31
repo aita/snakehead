@@ -2299,16 +2299,16 @@ g 99
 122 35 _kwd_mark = (object(),)
 129 0 
 file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
-39 90 def takewhile(predicate, iterable, /):
+39 104 def takewhile(predicate, iterable, /):
 file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
-39 92 for element in iterable:
-42 93 if not predicate(element):
-53 94 break
-56 95 yield element
-84 91 """Return successive entries from an iterable as long as the predicate evaluates to true for each entry."""
-86 92 for element in iterable:
+39 106 for element in iterable:
+42 107 if not predicate(element):
+53 108 break
+56 109 yield element
+84 105 """Return successive entries from an iterable as long as the predicate evaluates to true for each entry."""
+86 106 for element in iterable:
 125 0 
-132 16 _missing = object()
+132 17 _missing = object()
 138 0 
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py

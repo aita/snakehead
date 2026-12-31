@@ -213,9 +213,9 @@ void look(::snk::threading::Event* done, list<list<Int>> torn)
         // L52: if any([n % 64 for n in sizes]):
         //          torn.append(sizes)
         bool comp = false;
-        const bool sizes_own_1 = sizes.unshared();
+        py::ListNote sizes_own_1 = sizes.look();
         list<Int> comp_2 = list<Int>::with_room(py::room_of(sizes));  SNK_KEEP(comp_2);
-        const bool comp_own_1 = comp_2.unshared();
+        py::ListNote comp_own_1 = comp_2.look();
         for (Int n : sizes.each_asked(sizes_own_1)) {  SNK_KEEP(n); SNK_GC_POLL(52);
             comp_2.append(py::small(static_cast<std::int64_t>(n.low_bits() & 63ULL)),
                     py::Asked{comp_own_1});

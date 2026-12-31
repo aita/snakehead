@@ -1,104 +1,104 @@
 snakehead-sourcemap 1
 file dynamic_chain_raises.cppm dynamic_chain_raises.py
-56 3 class V:
-96 24 t(lambda a: z(a) < z(2) < z(3), 1); t(lambda a: z(a) < z(2) < z(3), 5); t(lambda a: a < z(2) < 3 < z(4), 1); t(lambda a: a == z("q") != z(4), "q")
-124 25 t(lambda a: [a] < [2] < [3], 1); t(lambda a: a is None is not a, 1); t(lambda a: a < 5 == True, 2)
+29 3 class V:
+69 24 t(lambda a: z(a) < z(2) < z(3), 1); t(lambda a: z(a) < z(2) < z(3), 5); t(lambda a: a < z(2) < 3 < z(4), 1); t(lambda a: a == z("q") != z(4), "q")
+97 25 t(lambda a: [a] < [2] < [3], 1); t(lambda a: a is None is not a, 1); t(lambda a: a < 5 == True, 2)
 file dynamic_chain_raises.impl.cpp dynamic_chain_raises.py
-32 4 def __init__(self, n): self.n = n
-38 5 def __le__(self, o): print("le", self.n); return self.n > 0
-f 39 44 5 __le__
-47 6 def __ge__(self, o): print("ge", self.n); raise ValueError("ge")
-f 48 54 6 __ge__
-57 7 def f(n):
-81 8 if not 5 <= n <= 7: raise OverflowError("x")
-90 9 return n
-f 58 91 7 f
-94 10 def h(n): return 1 < n < 5
-f 95 126 10 h
-129 11 def k(a, b, c):
-153 12 r = a <= b <= c
-161 13 return r
-f 130 162 11 k
-165 14 def w(n):
-169 15 i = 0
-171 16 while 0 <= i < n: i += 1
-212 17 return i
-f 166 213 14 w
-216 18 def t(g, *a):
-222 19 try: print(g(*a))
-l 223 229
-231 20 except Exception as e: print(type(e).__name__, e)
-l 230 233
-f 217 234 18 t
-237 22 def z(x):
-241 23 print("z", x); return x
-f 238 243 22 z
-246 26 def y(a, b):
-253 27 while z(a) < b <= z(10): a += 1; b = b + 1 if b < 9 else 0
-329 28 return [i for i in range(9) if a < i <= b + 6], a if 0 < a < 100 else b
-f 247 413 26 y
-415 24 t(lambda a: z(a) < z(2) < z(3), 1); t(lambda a: z(a) < z(2) < z(3), 5); t(lambda a: a < z(2) < 3 < z(4), 1); t(lambda a: a == z("q") != z(4), "q")
-f 416 442 24 <lambda>
-f 445 471 24 <lambda>
-f 474 501 24 <lambda>
-f 504 523 24 <lambda>
-525 25 t(lambda a: [a] < [2] < [3], 1); t(lambda a: a is None is not a, 1); t(lambda a: a < 5 == True, 2)
-f 526 546 25 <lambda>
-f 549 564 25 <lambda>
-f 567 582 25 <lambda>
+29 4 def __init__(self, n): self.n = n
+35 5 def __le__(self, o): print("le", self.n); return self.n > 0
+f 36 41 5 __le__
+44 6 def __ge__(self, o): print("ge", self.n); raise ValueError("ge")
+f 45 51 6 __ge__
+54 7 def f(n):
+78 8 if not 5 <= n <= 7: raise OverflowError("x")
+87 9 return n
+f 55 88 7 f
+91 10 def h(n): return 1 < n < 5
+f 92 123 10 h
+126 11 def k(a, b, c):
+150 12 r = a <= b <= c
+158 13 return r
+f 127 159 11 k
+162 14 def w(n):
+166 15 i = 0
+168 16 while 0 <= i < n: i += 1
+209 17 return i
+f 163 210 14 w
+213 18 def t(g, *a):
+219 19 try: print(g(*a))
+l 220 226
+228 20 except Exception as e: print(type(e).__name__, e)
+l 227 230
+f 214 231 18 t
+234 22 def z(x):
+238 23 print("z", x); return x
+f 235 240 22 z
+243 26 def y(a, b):
+250 27 while z(a) < b <= z(10): a += 1; b = b + 1 if b < 9 else 0
+324 28 return [i for i in range(9) if a < i <= b + 6], a if 0 < a < 100 else b
+f 244 408 26 y
+410 24 t(lambda a: z(a) < z(2) < z(3), 1); t(lambda a: z(a) < z(2) < z(3), 5); t(lambda a: a < z(2) < 3 < z(4), 1); t(lambda a: a == z("q") != z(4), "q")
+f 411 432 24 <lambda>
+f 435 456 24 <lambda>
+f 459 486 24 <lambda>
+f 489 506 24 <lambda>
+508 25 t(lambda a: [a] < [2] < [3], 1); t(lambda a: a is None is not a, 1); t(lambda a: a < 5 == True, 2)
+f 509 529 25 <lambda>
+f 532 547 25 <lambda>
+f 550 565 25 <lambda>
+568 21 t(f, 5); t(f, "a"); t(f, None); t(f, V(3)); t(f, [1]); t(h, "a"); t(h, 3); t(k, V(1), V(2), 5); t(k, V(0), V(2), 5); t(w, 3); t(w, "a"); t(k, 1, 2, "a"); t(k, 3, 2, "a")
+g 584
 585 21 t(f, 5); t(f, "a"); t(f, None); t(f, V(3)); t(f, [1]); t(h, "a"); t(h, 3); t(k, V(1), V(2), 5); t(k, V(0), V(2), 5); t(w, 3); t(w, "a"); t(k, 1, 2, "a"); t(k, 3, 2, "a")
-g 601
-602 21 t(f, 5); t(f, "a"); t(f, None); t(f, V(3)); t(f, [1]); t(h, "a"); t(h, 3); t(k, V(1), V(2), 5); t(k, V(0), V(2), 5); t(w, 3); t(w, "a"); t(k, 1, 2, "a"); t(k, 3, 2, "a")
-g 610
-611 21 t(f, 5); t(f, "a"); t(f, None); t(f, V(3)); t(f, [1]); t(h, "a"); t(h, 3); t(k, V(1), V(2), 5); t(k, V(0), V(2), 5); t(w, 3); t(w, "a"); t(k, 1, 2, "a"); t(k, 3, 2, "a")
-g 619
-620 21 t(f, 5); t(f, "a"); t(f, None); t(f, V(3)); t(f, [1]); t(h, "a"); t(h, 3); t(k, V(1), V(2), 5); t(k, V(0), V(2), 5); t(w, 3); t(w, "a"); t(k, 1, 2, "a"); t(k, 3, 2, "a")
-g 628
-629 21 t(f, 5); t(f, "a"); t(f, None); t(f, V(3)); t(f, [1]); t(h, "a"); t(h, 3); t(k, V(1), V(2), 5); t(k, V(0), V(2), 5); t(w, 3); t(w, "a"); t(k, 1, 2, "a"); t(k, 3, 2, "a")
-g 638
-639 21 t(f, 5); t(f, "a"); t(f, None); t(f, V(3)); t(f, [1]); t(h, "a"); t(h, 3); t(k, V(1), V(2), 5); t(k, V(0), V(2), 5); t(w, 3); t(w, "a"); t(k, 1, 2, "a"); t(k, 3, 2, "a")
-g 648
-649 21 t(f, 5); t(f, "a"); t(f, None); t(f, V(3)); t(f, [1]); t(h, "a"); t(h, 3); t(k, V(1), V(2), 5); t(k, V(0), V(2), 5); t(w, 3); t(w, "a"); t(k, 1, 2, "a"); t(k, 3, 2, "a")
-g 657
-658 21 t(f, 5); t(f, "a"); t(f, None); t(f, V(3)); t(f, [1]); t(h, "a"); t(h, 3); t(k, V(1), V(2), 5); t(k, V(0), V(2), 5); t(w, 3); t(w, "a"); t(k, 1, 2, "a"); t(k, 3, 2, "a")
-g 667
-668 21 t(f, 5); t(f, "a"); t(f, None); t(f, V(3)); t(f, [1]); t(h, "a"); t(h, 3); t(k, V(1), V(2), 5); t(k, V(0), V(2), 5); t(w, 3); t(w, "a"); t(k, 1, 2, "a"); t(k, 3, 2, "a")
-g 678
-679 21 t(f, 5); t(f, "a"); t(f, None); t(f, V(3)); t(f, [1]); t(h, "a"); t(h, 3); t(k, V(1), V(2), 5); t(k, V(0), V(2), 5); t(w, 3); t(w, "a"); t(k, 1, 2, "a"); t(k, 3, 2, "a")
-g 688
-689 21 t(f, 5); t(f, "a"); t(f, None); t(f, V(3)); t(f, [1]); t(h, "a"); t(h, 3); t(k, V(1), V(2), 5); t(k, V(0), V(2), 5); t(w, 3); t(w, "a"); t(k, 1, 2, "a"); t(k, 3, 2, "a")
-g 697
-698 21 t(f, 5); t(f, "a"); t(f, None); t(f, V(3)); t(f, [1]); t(h, "a"); t(h, 3); t(k, V(1), V(2), 5); t(k, V(0), V(2), 5); t(w, 3); t(w, "a"); t(k, 1, 2, "a"); t(k, 3, 2, "a")
-g 707
-708 21 t(f, 5); t(f, "a"); t(f, None); t(f, V(3)); t(f, [1]); t(h, "a"); t(h, 3); t(k, V(1), V(2), 5); t(k, V(0), V(2), 5); t(w, 3); t(w, "a"); t(k, 1, 2, "a"); t(k, 3, 2, "a")
+g 593
+594 21 t(f, 5); t(f, "a"); t(f, None); t(f, V(3)); t(f, [1]); t(h, "a"); t(h, 3); t(k, V(1), V(2), 5); t(k, V(0), V(2), 5); t(w, 3); t(w, "a"); t(k, 1, 2, "a"); t(k, 3, 2, "a")
+g 602
+603 21 t(f, 5); t(f, "a"); t(f, None); t(f, V(3)); t(f, [1]); t(h, "a"); t(h, 3); t(k, V(1), V(2), 5); t(k, V(0), V(2), 5); t(w, 3); t(w, "a"); t(k, 1, 2, "a"); t(k, 3, 2, "a")
+g 611
+612 21 t(f, 5); t(f, "a"); t(f, None); t(f, V(3)); t(f, [1]); t(h, "a"); t(h, 3); t(k, V(1), V(2), 5); t(k, V(0), V(2), 5); t(w, 3); t(w, "a"); t(k, 1, 2, "a"); t(k, 3, 2, "a")
+g 621
+622 21 t(f, 5); t(f, "a"); t(f, None); t(f, V(3)); t(f, [1]); t(h, "a"); t(h, 3); t(k, V(1), V(2), 5); t(k, V(0), V(2), 5); t(w, 3); t(w, "a"); t(k, 1, 2, "a"); t(k, 3, 2, "a")
+g 631
+632 21 t(f, 5); t(f, "a"); t(f, None); t(f, V(3)); t(f, [1]); t(h, "a"); t(h, 3); t(k, V(1), V(2), 5); t(k, V(0), V(2), 5); t(w, 3); t(w, "a"); t(k, 1, 2, "a"); t(k, 3, 2, "a")
+g 640
+641 21 t(f, 5); t(f, "a"); t(f, None); t(f, V(3)); t(f, [1]); t(h, "a"); t(h, 3); t(k, V(1), V(2), 5); t(k, V(0), V(2), 5); t(w, 3); t(w, "a"); t(k, 1, 2, "a"); t(k, 3, 2, "a")
+g 650
+651 21 t(f, 5); t(f, "a"); t(f, None); t(f, V(3)); t(f, [1]); t(h, "a"); t(h, 3); t(k, V(1), V(2), 5); t(k, V(0), V(2), 5); t(w, 3); t(w, "a"); t(k, 1, 2, "a"); t(k, 3, 2, "a")
+g 661
+662 21 t(f, 5); t(f, "a"); t(f, None); t(f, V(3)); t(f, [1]); t(h, "a"); t(h, 3); t(k, V(1), V(2), 5); t(k, V(0), V(2), 5); t(w, 3); t(w, "a"); t(k, 1, 2, "a"); t(k, 3, 2, "a")
+g 671
+672 21 t(f, 5); t(f, "a"); t(f, None); t(f, V(3)); t(f, [1]); t(h, "a"); t(h, 3); t(k, V(1), V(2), 5); t(k, V(0), V(2), 5); t(w, 3); t(w, "a"); t(k, 1, 2, "a"); t(k, 3, 2, "a")
+g 680
+681 21 t(f, 5); t(f, "a"); t(f, None); t(f, V(3)); t(f, [1]); t(h, "a"); t(h, 3); t(k, V(1), V(2), 5); t(k, V(0), V(2), 5); t(w, 3); t(w, "a"); t(k, 1, 2, "a"); t(k, 3, 2, "a")
+g 690
+691 21 t(f, 5); t(f, "a"); t(f, None); t(f, V(3)); t(f, [1]); t(h, "a"); t(h, 3); t(k, V(1), V(2), 5); t(k, V(0), V(2), 5); t(w, 3); t(w, "a"); t(k, 1, 2, "a"); t(k, 3, 2, "a")
+g 701
+702 21 t(f, 5); t(f, "a"); t(f, None); t(f, V(3)); t(f, [1]); t(h, "a"); t(h, 3); t(k, V(1), V(2), 5); t(k, V(0), V(2), 5); t(w, 3); t(w, "a"); t(k, 1, 2, "a"); t(k, 3, 2, "a")
+707 24 t(lambda a: z(a) < z(2) < z(3), 1); t(lambda a: z(a) < z(2) < z(3), 5); t(lambda a: a < z(2) < 3 < z(4), 1); t(lambda a: a == z("q") != z(4), "q")
+g 711
+712 24 t(lambda a: z(a) < z(2) < z(3), 1); t(lambda a: z(a) < z(2) < z(3), 5); t(lambda a: a < z(2) < 3 < z(4), 1); t(lambda a: a == z("q") != z(4), "q")
 g 718
-719 21 t(f, 5); t(f, "a"); t(f, None); t(f, V(3)); t(f, [1]); t(h, "a"); t(h, 3); t(k, V(1), V(2), 5); t(k, V(0), V(2), 5); t(w, 3); t(w, "a"); t(k, 1, 2, "a"); t(k, 3, 2, "a")
-724 24 t(lambda a: z(a) < z(2) < z(3), 1); t(lambda a: z(a) < z(2) < z(3), 5); t(lambda a: a < z(2) < 3 < z(4), 1); t(lambda a: a == z("q") != z(4), "q")
-g 728
-729 24 t(lambda a: z(a) < z(2) < z(3), 1); t(lambda a: z(a) < z(2) < z(3), 5); t(lambda a: a < z(2) < 3 < z(4), 1); t(lambda a: a == z("q") != z(4), "q")
-g 735
-736 24 t(lambda a: z(a) < z(2) < z(3), 1); t(lambda a: z(a) < z(2) < z(3), 5); t(lambda a: a < z(2) < 3 < z(4), 1); t(lambda a: a == z("q") != z(4), "q")
-g 742
-743 24 t(lambda a: z(a) < z(2) < z(3), 1); t(lambda a: z(a) < z(2) < z(3), 5); t(lambda a: a < z(2) < 3 < z(4), 1); t(lambda a: a == z("q") != z(4), "q")
-g 749
-750 24 t(lambda a: z(a) < z(2) < z(3), 1); t(lambda a: z(a) < z(2) < z(3), 5); t(lambda a: a < z(2) < 3 < z(4), 1); t(lambda a: a == z("q") != z(4), "q")
-754 25 t(lambda a: [a] < [2] < [3], 1); t(lambda a: a is None is not a, 1); t(lambda a: a < 5 == True, 2)
-g 758
-759 25 t(lambda a: [a] < [2] < [3], 1); t(lambda a: a is None is not a, 1); t(lambda a: a < 5 == True, 2)
+719 24 t(lambda a: z(a) < z(2) < z(3), 1); t(lambda a: z(a) < z(2) < z(3), 5); t(lambda a: a < z(2) < 3 < z(4), 1); t(lambda a: a == z("q") != z(4), "q")
+g 725
+726 24 t(lambda a: z(a) < z(2) < z(3), 1); t(lambda a: z(a) < z(2) < z(3), 5); t(lambda a: a < z(2) < 3 < z(4), 1); t(lambda a: a == z("q") != z(4), "q")
+g 732
+733 24 t(lambda a: z(a) < z(2) < z(3), 1); t(lambda a: z(a) < z(2) < z(3), 5); t(lambda a: a < z(2) < 3 < z(4), 1); t(lambda a: a == z("q") != z(4), "q")
+737 25 t(lambda a: [a] < [2] < [3], 1); t(lambda a: a is None is not a, 1); t(lambda a: a < 5 == True, 2)
+g 741
+742 25 t(lambda a: [a] < [2] < [3], 1); t(lambda a: a is None is not a, 1); t(lambda a: a < 5 == True, 2)
+g 748
+749 25 t(lambda a: [a] < [2] < [3], 1); t(lambda a: a is None is not a, 1); t(lambda a: a < 5 == True, 2)
+g 755
+756 25 t(lambda a: [a] < [2] < [3], 1); t(lambda a: a is None is not a, 1); t(lambda a: a < 5 == True, 2)
+759 29 t(y, 7, 8); t(y, 7, "a")
 g 765
-766 25 t(lambda a: [a] < [2] < [3], 1); t(lambda a: a is None is not a, 1); t(lambda a: a < 5 == True, 2)
-g 772
-773 25 t(lambda a: [a] < [2] < [3], 1); t(lambda a: a is None is not a, 1); t(lambda a: a < 5 == True, 2)
+766 29 t(y, 7, 8); t(y, 7, "a")
+g 775
 776 29 t(y, 7, 8); t(y, 7, "a")
-g 782
-783 29 t(y, 7, 8); t(y, 7, "a")
-g 792
-793 29 t(y, 7, 8); t(y, 7, "a")
-f 586 800 1 <module>
-804 21 t(f, 5); t(f, "a"); t(f, None); t(f, V(3)); t(f, [1]); t(h, "a"); t(h, 3); t(k, V(1), V(2), 5); t(k, V(0), V(2), 5); t(w, 3); t(w, "a"); t(k, 1, 2, "a"); t(k, 3, 2, "a")
-g 861
-862 21 t(f, 5); t(f, "a"); t(f, None); t(f, V(3)); t(f, [1]); t(h, "a"); t(h, 3); t(k, V(1), V(2), 5); t(k, V(0), V(2), 5); t(w, 3); t(w, "a"); t(k, 1, 2, "a"); t(k, 3, 2, "a")
-g 865
-866 21 t(f, 5); t(f, "a"); t(f, None); t(f, V(3)); t(f, [1]); t(h, "a"); t(h, 3); t(k, V(1), V(2), 5); t(k, V(0), V(2), 5); t(w, 3); t(w, "a"); t(k, 1, 2, "a"); t(k, 3, 2, "a")
-g 868
-869 21 t(f, 5); t(f, "a"); t(f, None); t(f, V(3)); t(f, [1]); t(h, "a"); t(h, 3); t(k, V(1), V(2), 5); t(k, V(0), V(2), 5); t(w, 3); t(w, "a"); t(k, 1, 2, "a"); t(k, 3, 2, "a")
+f 569 783 1 <module>
+787 21 t(f, 5); t(f, "a"); t(f, None); t(f, V(3)); t(f, [1]); t(h, "a"); t(h, 3); t(k, V(1), V(2), 5); t(k, V(0), V(2), 5); t(w, 3); t(w, "a"); t(k, 1, 2, "a"); t(k, 3, 2, "a")
+g 844
+845 21 t(f, 5); t(f, "a"); t(f, None); t(f, V(3)); t(f, [1]); t(h, "a"); t(h, 3); t(k, V(1), V(2), 5); t(k, V(0), V(2), 5); t(w, 3); t(w, "a"); t(k, 1, 2, "a"); t(k, 3, 2, "a")
+g 848
+849 21 t(f, 5); t(f, "a"); t(f, None); t(f, V(3)); t(f, [1]); t(h, "a"); t(h, 3); t(k, V(1), V(2), 5); t(k, V(0), V(2), 5); t(w, 3); t(w, "a"); t(k, 1, 2, "a"); t(k, 3, 2, "a")
+g 851
+852 21 t(f, 5); t(f, "a"); t(f, None); t(f, V(3)); t(f, [1]); t(h, "a"); t(h, 3); t(k, V(1), V(2), 5); t(k, V(0), V(2), 5); t(w, 3); t(w, "a"); t(k, 1, 2, "a"); t(k, 3, 2, "a")

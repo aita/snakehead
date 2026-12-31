@@ -9,6 +9,9 @@
 //         as in CPython.
 module;
 
+#include <string>
+#include <type_traits>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_seen_dels;
@@ -18,7 +21,31 @@ import snakehead;
 namespace snk::dynamic_seen_dels {
 
 namespace py = snakehead;
-using py::Any, py::Int;
+using py::Any, py::Int, py::Optional, py::list, py::str;
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
 
 }  // namespace snk::dynamic_seen_dels
 
@@ -37,16 +64,16 @@ Int rounds(Int n);
 SNK_SMALL Int branch(Int n);
 
 // L36: def read_after(n):
-Any read_after(Any n);
+Any read_after(Int n);
 
 // L45: def maybe(n):
-Any maybe(Any n);
+str maybe(Int n);
 
 // L55: def again(n):
-Any again(Any n);
+list<std::variant<Int, str>> again(Int n);
 
 // L68: def twice(n):
-Any twice(Any n);
+Optional<str> twice(Int n);
 
 // dynamic_seen_dels.py's top, which the initialisation runs.
 void snk_h_top();

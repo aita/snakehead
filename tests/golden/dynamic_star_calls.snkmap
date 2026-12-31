@@ -50,16 +50,16 @@ g 274
 g 279
 g 284
 file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
-43 182 def _starred(function, iterable):
+43 246 def _starred(function, iterable):
 file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
-39 183 for args in iterable:
-41 184 yield function(*args)
-84 183 for args in iterable:
-125 21 def _starmap(function: Any, iterable: Any, /) -> Any: ...
-141 177 def starmap(function, iterable, /):
-146 179 return _starmap(function, iterable) or _starred(function, iterable)
+39 247 for args in iterable:
+41 248 yield function(*args)
+84 247 for args in iterable:
+125 22 def _starmap(function: Any, iterable: Any, /) -> Any: ...
+141 241 def starmap(function, iterable, /):
+146 243 return _starmap(function, iterable) or _starred(function, iterable)
 156 0 
-163 16 _missing = object()
+163 17 _missing = object()
 169 0 
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py

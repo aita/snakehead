@@ -433,19 +433,19 @@ f 523 531 76 work
 597 93 print(sum(TABLE.items), 3 * ROUNDS * CHANGES)
 600 94 print(sum(TABLE.counts.values()), len(TABLE.log), len(TABLE.seen), sorted(TABLE.names.values()))
 607 95 print([len(xs) for xs in LISTS], [sum(xs) for xs in LISTS])
-624 96 print(WRONG)
-625 98 TABLE.items[0] = 7
-626 99 TABLE.log.clear()
-627 100 TABLE.log.append(1)
-629 101 print(TABLE.items[0], TABLE.log, len(TABLE.seen))
-f 535 634 83 main
-637 2 """Containers that one thread keeps changing, whose lock it is lent (docs/design/threads-gc.md section 14), and that others
-644 6 ROUNDS = 6
-645 7 CHANGES = 1500
-648 21 TABLE = Table()
-651 22 WRONG: list[str] = []
-653 23 GO = threading.Barrier(4)
-659 73 LISTS: list[list[int]] = [[], [], []]
-663 104 main()
-f 638 664 1 <module>
-668 2 """Containers that one thread keeps changing, whose lock it is lent (docs/design/threads-gc.md section 14), and that others
+626 96 print(WRONG)
+627 98 TABLE.items[0] = 7
+628 99 TABLE.log.clear()
+629 100 TABLE.log.append(1)
+631 101 print(TABLE.items[0], TABLE.log, len(TABLE.seen))
+f 535 636 83 main
+639 2 """Containers that one thread keeps changing, whose lock it is lent (docs/design/threads-gc.md section 14), and that others
+646 6 ROUNDS = 6
+647 7 CHANGES = 1500
+650 21 TABLE = Table()
+653 22 WRONG: list[str] = []
+655 23 GO = threading.Barrier(4)
+661 73 LISTS: list[list[int]] = [[], [], []]
+665 104 main()
+f 640 666 1 <module>
+670 2 """Containers that one thread keeps changing, whose lock it is lent (docs/design/threads-gc.md section 14), and that others

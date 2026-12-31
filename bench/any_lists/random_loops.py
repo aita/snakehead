@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Random reductions over list[Any] whose items are of one kind, or nearly: against CPython."""
 import random, sys
 R = random.Random(int(sys.argv[1])); N = int(sys.argv[2])

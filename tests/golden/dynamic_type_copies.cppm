@@ -340,7 +340,7 @@ str snk_h_ov250_named(str x = "none", str sep = "-");
 Any gathers(std::variant<Int, str> x, Any into = Any::of_type(&py::dyn::omitted));
 
 // L96: def as_value(x):
-SNK_SMALL Any as_value(Any x);
+SNK_SMALL bool as_value(std::variant<Int, str> x);
 
 // L100: def counted(x):
 SNK_SMALL Any counted(std::variant<Int, str> x);

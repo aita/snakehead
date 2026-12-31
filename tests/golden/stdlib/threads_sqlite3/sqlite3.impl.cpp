@@ -2570,7 +2570,7 @@ void snk_h_top()
     // L347: sqlite_version_info: tuple[Any, ...] = tuple([int(x) for x in
     //         sqlite_version.split(".")])
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
-    const bool comp_own_1 = comp.unshared();
+    py::ListNote comp_own_1 = comp.look();
     list<str> tmp_1 = py::load_global(sqlite3::sqlite_version).split(".");
             SNK_KEEP(tmp_1); SNK_CHECK(347);
     for (str x : tmp_1) {  SNK_KEEP(x);

@@ -327,8 +327,8 @@ void main()
         }
     }
     list<Int> comp_2 = list<Int>::with_room(py::room_of(ws));  SNK_KEEP(comp_2);
-    const bool ws_own_1 = ws.unshared();
-    const bool comp_own_1 = comp_2.unshared();
+    py::ListNote ws_own_1 = ws.look();
+    py::ListNote comp_own_1 = comp_2.look();
     for (Worker* w_2 : ws.each_asked(ws_own_1)) {  SNK_KEEP(w_2); SNK_GC_POLL(120);
         comp_2.append(py::len(py::load(w_2->seen)), py::Asked{comp_own_1});
     }
@@ -508,8 +508,8 @@ void Point::trace_fields(py::Tracer& t) const
     py::trace(t, this->name);
 }
 
-const py::GcType Point::gc_type{sizeof(Point), &py::trace_object<Point>, nullptr, false, 0,
-        &Point::descriptor};
+const py::GcType Point::gc_type = py::by_words(
+        py::GcType{sizeof(Point), &py::trace_object<Point>, nullptr, false, 0, &Point::descriptor});
 const py::Descriptor Point::descriptor{"Point", nullptr, &Point::gc_type, "__main__",
         py::type_id("__main__", "Point"), py::Kind::Class, 0, py::object_offset_of<Point>};
 
@@ -548,6 +548,6 @@ void Queue::trace_fields(py::Tracer& t) const
     py::trace(t, this->closed);
 }
 
-SNK_CLASS_TABLES(Queue, "Queue", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Queue, "Queue", "__main__");
 
 }  // namespace snk::threads_objects

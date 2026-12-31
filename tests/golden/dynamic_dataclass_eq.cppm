@@ -12,7 +12,6 @@ module;
 #include <cstdint>
 #include <tuple>
 #include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_dataclass_eq;
@@ -112,11 +111,11 @@ struct N : Object {
 };
 inline std::pair<Any, Any> as_tuple_(const N* o) { return {o->v, o->n}; }
 
+inline Any x{};
 inline Any C{};
 inline bool snk_h_set_C{};
 inline Any snk_u_Zudyncls_NZd_Zufields{};
 inline Any ps{};
-inline std::variant<Int, str> x{};
 inline Any _dyn_C_23_0{};
 inline bool snk_h_set_Zudyn_C_23_0{};
 inline V* v{};
@@ -129,10 +128,10 @@ Any f(V* v, Any C);
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
+    py::trace(tracer, x);
     py::trace(tracer, C);
     py::trace(tracer, snk_u_Zudyncls_NZd_Zufields);
     py::trace(tracer, ps);
-    py::trace(tracer, x);
     py::trace(tracer, _dyn_C_23_0);
     py::trace(tracer, v);
 }

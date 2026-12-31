@@ -142,7 +142,7 @@ def replace(obj, /, **changes):
 
     This is especially useful for frozen classes.
     """
-    found = None if isinstance(obj, type) else _dataclass_fields(obj)
+    found = None if isinstance(obj, type) else _found(obj)
     if found is None:
         raise TypeError("replace() should be called on dataclass instances")
     for i in range(0, len(found), 2):

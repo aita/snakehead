@@ -5,10 +5,10 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// itertools for dynamic code: accumulate, chain, compress, count, dropwhile, filterfalse, groupby,
-//         starmap,
-// takewhile and zip_longest over values of any types (compiler/ocaml/src/syntax/twins.ml); the
-//         others are
+// itertools for dynamic code: accumulate, chain, compress, count, cycle, dropwhile, filterfalse,
+//         groupby, islice,
+// pairwise, product, repeat, starmap, takewhile, tee and zip_longest over values of any types
+//         (compiler/ocaml/src/syntax/twins.ml); the others are
 // the typed module's, which take Anys as they are.
 //
 // The docstrings and the shape of the loops are from CPython 3.14's Doc/library/itertools.rst and
@@ -34,7 +34,7 @@ export namespace snk::_dyn_itertools {
 
 inline Any _missing{};
 
-// L32: def accumulate(iterable, func=None, *, initial=None):
+// L46: def accumulate(iterable, func=None, *, initial=None):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct accumulate final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -48,7 +48,7 @@ struct accumulate final : Generator<Any, Any, Any> {
     Any it;
     Any total;
     Any element;
-    Any _dyn_element_41_4;
+    Any _dyn_element_55_4;
     Any tmp_1;
     Any tmp_2;
     bool tmp_3;
@@ -62,7 +62,7 @@ struct accumulate final : Generator<Any, Any, Any> {
 
     accumulate(Any iterable, Any func = Any(), Any initial = Any());
 
-    // L41: for: the body, to its next yield (false when it ends)
+    // L55: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -85,7 +85,7 @@ struct accumulate final : Generator<Any, Any, Any> {
 
 namespace snk::_dyn_itertools {
 
-// L182: def _starred(function, iterable):
+// L246: def _starred(function, iterable):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _starred final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -96,7 +96,7 @@ struct _starred final : Generator<Any, Any, Any> {
     Any function;
     Any iterable;
     Any args;
-    Any _dyn_args_183_4;
+    Any _dyn_args_247_4;
     Iterator<Any>* tmp_1 = nullptr;
     Any tmp_2;
     Any tmp_3;
@@ -107,7 +107,7 @@ struct _starred final : Generator<Any, Any, Any> {
 
     _starred(Any function, Any iterable);
 
-    // L183: for: the body, to its next yield (false when it ends)
+    // L247: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -126,14 +126,14 @@ struct _starred final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L21: def _starmap(function: Any, iterable: Any, /) -> Any:
+// L22: def _starmap(function: Any, iterable: Any, /) -> Any:
 SNK_SMALL Any _starmap(Any function, Any iterable);
 
 }  // namespace snk::_dyn_itertools
 
 export namespace snk::_dyn_itertools {
 
-// L177: def starmap(function, iterable, /):
+// L241: def starmap(function, iterable, /):
 // Return an iterator whose values are returned from the function evaluated with an argument tuple
 //         taken from the given sequence.
 Any starmap(Any function, Any iterable);

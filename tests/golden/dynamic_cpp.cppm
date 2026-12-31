@@ -27,7 +27,7 @@ SNK_SMALL double area(Int w, double h);
 SNK_SMALL str describe(Any v);
 
 // L11: def describe(v):
-str snk_h_ov200_describe(str v);
+str snk_h_ov200_describe(Any v);
 
 // L11: def describe(v):
 str snk_h_ov250_describe(Int v);

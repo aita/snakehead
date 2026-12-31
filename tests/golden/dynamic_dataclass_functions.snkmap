@@ -1614,107 +1614,112 @@ g 312
 459 124 _default_decoder = JSONDecoder()
 467 112 from json.decoder import JSONDecodeError, JSONDecoder
 file _dyn_dataclasses.cppm ../../stdlib/_dyn_dataclasses.py
-38 15 class Field:
+38 23 class Field:
 file _dyn_dataclasses.impl.cpp ../../stdlib/_dyn_dataclasses.py
-36 16 def __init__(self, name, options):
-55 17 self.name = name
-59 18 self.init = options & 8 != 0
-63 19 self.repr = options & 1 != 0
-67 20 self.compare = options & 2 != 0
-71 21 self.kw_only = options & 16 != 0
-78 23 def __repr__(self):
-83 24 raise TypeError("the text of a dataclasses.Field is not supported by Snakehead yet")
-92 27 def _names(obj):
-96 28 """The names of the fields of an object of a dataclass, or None"""
-99 29 if isinstance(obj, type):
-103 30 return None
-105 31 found = _dataclass_fields(obj)
-108 32 return None if found is None else found[::2]
-125 35 def is_dataclass(obj):
-130 38 return _dataclass_fields(obj) is not None
-136 41 def fields(class_or_instance):
-140 42 """Return a tuple describing the fields of this dataclass.
-145 47 found = _dataclass_fields(class_or_instance)
-147 48 if found is None:
-149 49 raise TypeError("must be called with a dataclass type or instance")
-153 50 return tuple([Field(found[i], found[i + 1]) for i in range(0, len(found), 2)])
-193 53 def _asdict_inner(obj, dict_factory):
-203 54 if obj is None or isinstance(obj, (bool, int, float, str, bytes)):
-243 55 return obj
-245 56 names = _names(obj)
-246 57 if names is not None:
-249 58 if dict_factory is dict:
-253 59 return {name: _asdict_inner(getattr(obj, name), dict) for name in names}
-269 60 return dict_factory([(name, _asdict_inner(getattr(obj, name), dict_factory)) for name in names])
-287 61 if isinstance(obj, tuple) and hasattr(obj, "_fields"):
-294 62 return type(obj)(*[_asdict_inner(v, dict_factory) for v in obj])
-314 63 if isinstance(obj, list):
-315 64 return [_asdict_inner(v, dict_factory) for v in obj]
-331 65 if isinstance(obj, tuple):
-334 66 return tuple([_asdict_inner(v, dict_factory) for v in obj])
-359 67 if isinstance(obj, dict):
-372 68 if hasattr(obj, "default_factory"):
-377 69 result = type(obj)(obj.default_factory)
-384 70 for k, v in obj.items():
-392 71 result[_asdict_inner(k, dict_factory)] = _asdict_inner(v, dict_factory)
-400 72 return result
-405 73 if type(obj) is dict:
-411 74 return {_asdict_inner(k, dict_factory): _asdict_inner(v, dict_factory) for k, v in obj.items()}
-430 76 return type(obj)([(_asdict_inner(k, dict_factory), _asdict_inner(v, dict_factory)) for k, v in obj.items()])
-452 77 return copy.deepcopy(obj)
-469 80 def asdict(obj, *, dict_factory=dict):
-482 89 if _names(obj) is None:
-485 90 raise TypeError("asdict() should be called on dataclass instances")
-490 91 return _asdict_inner(obj, dict_factory)
-499 94 def _astuple_inner(obj, tuple_factory):
-509 95 if obj is None or isinstance(obj, (bool, int, float, str, bytes)):
-547 96 return obj
-549 97 names = _names(obj)
-550 98 if names is not None:
-553 99 return tuple_factory([_astuple_inner(getattr(obj, name), tuple_factory) for name in names])
-570 100 if isinstance(obj, tuple) and hasattr(obj, "_fields"):
-577 101 return type(obj)(*[_astuple_inner(v, tuple_factory) for v in obj])
-597 102 if isinstance(obj, list):
-598 103 return [_astuple_inner(v, tuple_factory) for v in obj]
-614 104 if isinstance(obj, tuple):
-617 105 return tuple([_astuple_inner(v, tuple_factory) for v in obj])
-642 106 if isinstance(obj, dict):
-655 107 if hasattr(obj, "default_factory"):
-660 108 result = type(obj)(obj.default_factory)
-667 109 for k, v in obj.items():
-675 110 result[_astuple_inner(k, tuple_factory)] = _astuple_inner(v, tuple_factory)
-683 111 return result
-688 112 if type(obj) is dict:
-694 113 return {_astuple_inner(k, tuple_factory): _astuple_inner(v, tuple_factory) for k, v in obj.items()}
-713 115 return type(obj)([(_astuple_inner(k, tuple_factory), _astuple_inner(v, tuple_factory)) for k, v in obj.items()])
-735 116 return copy.deepcopy(obj)
-751 119 def astuple(obj, *, tuple_factory=tuple):
-764 127 if _names(obj) is None:
-767 128 raise TypeError("astuple() should be called on dataclass instances")
-772 129 return _astuple_inner(obj, tuple_factory)
-777 132 def replace(obj, /, **changes):
-786 133 """Return a new object replacing specified fields with new values.
-790 137 found = None if isinstance(obj, type) else _dataclass_fields(obj)
-801 138 if found is None:
-803 139 raise TypeError("replace() should be called on dataclass instances")
-817 140 for i in range(0, len(found), 2):
-833 141 name = found[i]
-834 142 if found[i + 1] & 8 == 0:
-871 144 if name in changes:
-876 145 raise TypeError(f"field {name} is declared with "
-883 148 continue
-887 149 if name not in changes:
-890 150 changes[name] = getattr(obj, name)
-897 151 return type(obj)(**changes)
-905 12 import copy
-910 0 
-916 80 def asdict(obj, *, dict_factory=dict):
-921 119 def astuple(obj, *, tuple_factory=tuple):
-928 12 import copy
-g 979
-980 12 import copy
-g 982
-983 12 import copy
+36 24 def __init__(self, name, options):
+55 25 self.name = name
+59 26 self.init = options & 8 != 0
+63 27 self.repr = options & 1 != 0
+67 28 self.compare = options & 2 != 0
+71 29 self.kw_only = options & 16 != 0
+78 31 def __repr__(self):
+83 32 raise TypeError("the text of a dataclasses.Field is not supported by Snakehead yet")
+92 15 def _found(x):
+97 16 """The names and the options of the fields by turns, or None: also of a class of a loaded module that @dataclass
+101 18 cls = x if isinstance(x, type) else type(x)
+112 19 every = getattr(cls, "_snk_data_all", None)
+114 20 return _dataclass_fields(x) if every is None else every(cls)
+126 35 def _names(obj):
+130 36 """The names of the fields of an object of a dataclass, or None"""
+133 37 if isinstance(obj, type):
+137 38 return None
+139 39 found = _found(obj)
+141 40 return None if found is None else found[::2]
+158 43 def is_dataclass(obj):
+163 46 return _found(obj) is not None
+168 49 def fields(class_or_instance):
+172 50 """Return a tuple describing the fields of this dataclass.
+177 55 found = _found(class_or_instance)
+178 56 if found is None:
+180 57 raise TypeError("must be called with a dataclass type or instance")
+184 58 return tuple([Field(found[i], found[i + 1]) for i in range(0, len(found), 2)])
+224 61 def _asdict_inner(obj, dict_factory):
+234 62 if obj is None or isinstance(obj, (bool, int, float, str, bytes)):
+274 63 return obj
+276 64 names = _names(obj)
+277 65 if names is not None:
+280 66 if dict_factory is dict:
+284 67 return {name: _asdict_inner(getattr(obj, name), dict) for name in names}
+300 68 return dict_factory([(name, _asdict_inner(getattr(obj, name), dict_factory)) for name in names])
+318 69 if isinstance(obj, tuple) and hasattr(obj, "_fields"):
+325 70 return type(obj)(*[_asdict_inner(v, dict_factory) for v in obj])
+345 71 if isinstance(obj, list):
+346 72 return [_asdict_inner(v, dict_factory) for v in obj]
+362 73 if isinstance(obj, tuple):
+365 74 return tuple([_asdict_inner(v, dict_factory) for v in obj])
+390 75 if isinstance(obj, dict):
+403 76 if hasattr(obj, "default_factory"):
+408 77 result = type(obj)(obj.default_factory)
+415 78 for k, v in obj.items():
+423 79 result[_asdict_inner(k, dict_factory)] = _asdict_inner(v, dict_factory)
+431 80 return result
+436 81 if type(obj) is dict:
+442 82 return {_asdict_inner(k, dict_factory): _asdict_inner(v, dict_factory) for k, v in obj.items()}
+461 84 return type(obj)([(_asdict_inner(k, dict_factory), _asdict_inner(v, dict_factory)) for k, v in obj.items()])
+483 85 return copy.deepcopy(obj)
+500 88 def asdict(obj, *, dict_factory=dict):
+513 97 if _names(obj) is None:
+516 98 raise TypeError("asdict() should be called on dataclass instances")
+521 99 return _asdict_inner(obj, dict_factory)
+530 102 def _astuple_inner(obj, tuple_factory):
+540 103 if obj is None or isinstance(obj, (bool, int, float, str, bytes)):
+578 104 return obj
+580 105 names = _names(obj)
+581 106 if names is not None:
+584 107 return tuple_factory([_astuple_inner(getattr(obj, name), tuple_factory) for name in names])
+601 108 if isinstance(obj, tuple) and hasattr(obj, "_fields"):
+608 109 return type(obj)(*[_astuple_inner(v, tuple_factory) for v in obj])
+628 110 if isinstance(obj, list):
+629 111 return [_astuple_inner(v, tuple_factory) for v in obj]
+645 112 if isinstance(obj, tuple):
+648 113 return tuple([_astuple_inner(v, tuple_factory) for v in obj])
+673 114 if isinstance(obj, dict):
+686 115 if hasattr(obj, "default_factory"):
+691 116 result = type(obj)(obj.default_factory)
+698 117 for k, v in obj.items():
+706 118 result[_astuple_inner(k, tuple_factory)] = _astuple_inner(v, tuple_factory)
+714 119 return result
+719 120 if type(obj) is dict:
+725 121 return {_astuple_inner(k, tuple_factory): _astuple_inner(v, tuple_factory) for k, v in obj.items()}
+744 123 return type(obj)([(_astuple_inner(k, tuple_factory), _astuple_inner(v, tuple_factory)) for k, v in obj.items()])
+766 124 return copy.deepcopy(obj)
+782 127 def astuple(obj, *, tuple_factory=tuple):
+795 135 if _names(obj) is None:
+798 136 raise TypeError("astuple() should be called on dataclass instances")
+803 137 return _astuple_inner(obj, tuple_factory)
+808 140 def replace(obj, /, **changes):
+817 141 """Return a new object replacing specified fields with new values.
+821 145 found = None if isinstance(obj, type) else _found(obj)
+832 146 if found is None:
+834 147 raise TypeError("replace() should be called on dataclass instances")
+848 148 for i in range(0, len(found), 2):
+864 149 name = found[i]
+865 150 if found[i + 1] & 8 == 0:
+902 152 if name in changes:
+907 153 raise TypeError(f"field {name} is declared with "
+914 156 continue
+918 157 if name not in changes:
+921 158 changes[name] = getattr(obj, name)
+928 159 return type(obj)(**changes)
+936 12 import copy
+941 0 
+947 88 def asdict(obj, *, dict_factory=dict):
+952 127 def astuple(obj, *, tuple_factory=tuple):
+959 12 import copy
+g 1010
+1011 12 import copy
+g 1013
+1014 12 import copy
 file dynamic_dataclass_functions.cppm dynamic_dataclass_functions.py
 31 6 class A:
 47 11 class B:

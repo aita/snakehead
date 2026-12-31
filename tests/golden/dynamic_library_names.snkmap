@@ -91,38 +91,86 @@ file itertools.impl.cpp ../../stdlib/itertools.py
 103 47 def _fits(n: int) -> bool:
 105 49 return -sys.maxsize - 1 <= n <= sys.maxsize
 file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
-39 46 class chain:
-64 69 def _chained(iterables):
-114 75 def count(start=0, step=1):
+39 60 class chain:
+64 83 def _chained(iterables):
+114 89 def count(start=0, step=1):
+145 220 def _islice(it, start: int, stop: int, step: int):
 file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
-39 70 for it in iterables:
-41 71 for element in it:
-74 72 yield element
-102 70 for it in iterables:
-159 76 """Return a count object whose .__next__() method returns consecutive values."""
-160 77 n = start
-161 78 while True:
-163 79 yield n
-169 80 n += step
-196 52 def __init__(self, *iterables):
-202 53 self._snk_items = _chain(iterables) or _chained(iterables)
-212 56 def from_iterable(iterable):
-217 57 """Alternative chain() constructor taking a single iterable argument that evaluates lazily."""
-219 58 c = chain()
-222 59 c._snk_items = _chain(iterable) or _chained(iterable)
-233 60 return c
-237 62 def __iter__(self):
-239 63 return self
-243 65 def __next__(self):
-248 66 return next(self._snk_items)
-257 25 def _chain(iterables: Any, /) -> Any: ...
-271 0 
-278 16 _missing = object()
-284 0 
-g 358
-g 362
-g 365
-g 368
+41 84 for it in iterables:
+43 85 for element in it:
+76 86 yield element
+104 84 for it in iterables:
+161 90 """Return a count object whose .__next__() method returns consecutive values."""
+162 91 n = start
+163 92 while True:
+165 93 yield n
+171 94 n += step
+218 222 taken = 0
+222 223 at = start
+223 224 while True:
+228 225 while taken < at:
+234 226 if next(it, _missing) is _missing:
+239 227 return
+244 228 taken += 1
+249 229 if stop != -1 and taken >= stop:
+256 230 return
+261 231 found = next(it, _missing)
+266 232 if found is _missing:
+269 233 return
+274 234 taken += 1
+277 235 at += step
+281 236 if stop != -1 and at > stop:
+287 237 at = stop
+290 238 yield found
+324 66 def __init__(self, *iterables):
+330 67 self._snk_items = _chain(iterables) or _chained(iterables)
+340 70 def from_iterable(iterable):
+345 71 """Alternative chain() constructor taking a single iterable argument that evaluates lazily."""
+347 72 c = chain()
+350 73 c._snk_items = _chain(iterable) or _chained(iterable)
+361 74 return c
+365 76 def __iter__(self):
+367 77 return self
+371 79 def __next__(self):
+376 80 return next(self._snk_items)
+385 26 def _chain(iterables: Any, /) -> Any: ...
+396 33 def _size(x) -> int:
+403 35 if not isinstance(x, int):
+406 36 if not hasattr(x, "__index__"):
+410 37 return -1
+412 38 try:
+414 39 x = x.__index__()
+l 413 416
+417 41 return -1
+l 417 419
+420 38 try:
+423 42 n: int = x
+424 43 return n if -sys.maxsize <= n <= sys.maxsize else -1
+433 191 def islice(iterable, /, *args):
+442 192 """islice(iterable, stop) --> islice object
+448 202 count = len(args)
+452 203 if count < 1:
+455 204 raise TypeError("islice expected at least 2 arguments, got 1")
+460 205 if count > 3:
+463 206 raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
+469 207 first = 0 if count == 1 or args[0] is None else _size(args[0])
+513 208 last = args[0] if count == 1 else args[1]
+557 209 stop = -1 if last is None else _size(last)
+568 210 if stop == -1 and last is not None:
+572 211 raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+578 212 if first < 0 or stop < -1:
+616 213 raise ValueError("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize.")
+621 214 step = 1 if count < 3 or args[2] is None else _size(args[2])
+667 215 if step < 1:
+670 216 raise ValueError("Step for islice() must be a positive integer or None.")
+675 217 return _islice(iter(iterable), first, stop, step)
+685 0 
+692 17 _missing = object()
+698 0 
+g 798
+g 802
+g 805
+g 808
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
 50 54 def sqrt(x: float, /) -> float:

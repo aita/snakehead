@@ -2,21 +2,21 @@ snakehead-interface 1
 module dynamic_replaced_methods_of_base (dynamic_replaced_methods_of_base.py)
 imports _dyn_slice
 class Flat: heap
-  field width: int
-  field height: int
+  field width: Any
+  field height: Any
   field data: list[array[float]]
-  def __init__(w: Any, h: Any) -> None: may raise TypeError, AttributeError, IndexError, OverflowError, ValueError, MemoryError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes w, h
+  def __init__(w: Any, h: Any) -> None: may raise IndexError, OverflowError, ValueError, TypeError, MemoryError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes w, h
   def __getitem__(x_y: Any) -> float: virtual; may raise NotImplementedError; noalloc; overridden in dynamic_replaced_methods_of_base.Rows
   def __setitem__(x_y: Any, val: Any) -> None: virtual; may raise NotImplementedError; noalloc; overridden in dynamic_replaced_methods_of_base.Rows
   def places() -> Iterator[tuple[int, int]]: may raise RecursionError; may allocate; escapes self
-  def copy_from(other: Rows) -> None: virtual; may raise NotImplementedError; noalloc; overridden in dynamic_replaced_methods_of_base.Rows
+  def copy_from(other: Any) -> None: virtual; may raise NotImplementedError; noalloc; overridden in dynamic_replaced_methods_of_base.Rows
 class Rows(Flat): heap
   def __init__(w: int, h: int) -> None: may raise MemoryError, IndexError, OverflowError, ValueError, TypeError, KeyboardInterrupt, RecursionError; may allocate; escapes w, h
   def __getitem__(i: Any) -> float: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes i
   def $ov240___getitem__(i: int) -> array[float]: may raise IndexError; noalloc
   def __setitem__(i: Any, val: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes i, val
   def $ov240___setitem__(i: int, val: array[float]) -> None: may raise TypeError, IndexError, RecursionError; noalloc; escapes val
-  def copy_from(other: Rows) -> None: may raise ValueError, IndexError, OverflowError, TypeError, MemoryError, KeyboardInterrupt, RecursionError; may allocate
+  def copy_from(other: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes other
 class Shape: heap
   field n: int
   def __init__(n: int) -> None: noalloc; escapes n
@@ -38,8 +38,8 @@ class Half(Kept): heap
   field n: int
   def __init__(n: int) -> None: noalloc; escapes n
   def value() -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self
-def main() -> None: may raise MemoryError, IndexError, OverflowError, ValueError, TypeError, KeyboardInterrupt, RecursionError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
-def Flat_places(self: Flat) -> Iterator[tuple[int, int]]: generator; may raise KeyboardInterrupt, RecursionError; noalloc; escapes self
+def main() -> None: may raise MemoryError, IndexError, OverflowError, ValueError, TypeError, KeyboardInterrupt, RecursionError, AttributeError, KeyError, ZeroDivisionError, RuntimeError, AssertionError, NameError, NotImplementedError, StopIteration, UnicodeEncodeError; may allocate
+def Flat_places(self: Flat) -> Iterator[tuple[int, int]]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes self
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, MemoryError, KeyboardInterrupt, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, MemoryError, KeyboardInterrupt, UnicodeEncodeError; may allocate
-cpp-interface 983b3a9f1ccec44f4a948da9b19cf9c6
+cpp-interface 954cc503505c5c2351beec6aa7e857a2

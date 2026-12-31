@@ -5005,7 +5005,7 @@ Match* SequenceMatcher::find_longest_match(Int alo, Optional<Int> ahi, Int blo, 
     Any j = py::dyn::unbound();
     Any k = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, alo, ahi, blo, bhi, i, j, k, (Any) alo_4, (Int) value_1,
-                    (Any) ahi_1, (Any) blo_4, (Int) value_2, (Any) bhi_1, (Any) _snk_longest_1,
+                    (Any) ahi_4, (Any) blo_4, (Int) value_2, (Any) bhi_4, (Any) _snk_longest_1,
                     (std::tuple<Any, Any, Any>) values_1);
     // L456: i, j, k = self._snk_longest(alo, len(self.a) if ahi is None else ahi, blo, len(self.b)
     //         if bhi is None else bhi)
@@ -5018,7 +5018,7 @@ Match* SequenceMatcher::find_longest_match(Int alo, Optional<Int> ahi, Int blo, 
     } else {
         value_1 = *ahi;  SNK_KEEP(value_1);
     }
-    Any ahi_1 = py::box(value_1);  SNK_KEEP(ahi_1);
+    Any ahi_4 = py::box(value_1);  SNK_KEEP(ahi_4);
     Any blo_4 = py::box(blo);  SNK_KEEP(blo_4);
     Int value_2;  SNK_KEEP(value_2);
     if (bhi == none) {
@@ -5027,13 +5027,13 @@ Match* SequenceMatcher::find_longest_match(Int alo, Optional<Int> ahi, Int blo, 
     } else {
         value_2 = *bhi;  SNK_KEEP(value_2);
     }
-    Any bhi_1 = py::box(value_2);  SNK_KEEP(bhi_1);
-    Any _snk_longest_1 = _snk_longest(alo_4, ahi_1, blo_4, bhi_1);
+    Any bhi_4 = py::box(value_2);  SNK_KEEP(bhi_4);
+    Any _snk_longest_1 = _snk_longest(alo_4, ahi_4, blo_4, bhi_4);
             SNK_KEEP(_snk_longest_1); SNK_CHECK(456);
     std::tuple<Any, Any, Any> values_1 =
             [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
             py::dyn::item(t, 1), py::dyn::item(t, 2)}; }(py::dyn::unpacked(_snk_longest_1, 3));
-            SNK_KEEP(values_1); SNK_DROP(_snk_longest_1, ahi, ahi_1, alo, alo_4, bhi, bhi_1, blo);
+            SNK_KEEP(values_1); SNK_DROP(_snk_longest_1, ahi, ahi_4, alo, alo_4, bhi, bhi_4, blo);
             SNK_DROP(blo_4); SNK_CHECK(456);
     i = std::get<0>(values_1);  SNK_KEEP(i);
     j = std::get<1>(values_1);  SNK_KEEP(j);

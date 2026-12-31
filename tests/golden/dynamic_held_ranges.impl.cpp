@@ -100,7 +100,7 @@ Any b(Int n)
 }
 
 // L18: def c(n):
-Int c(std::variant<Int, str> n)
+Int snk_h_ov200_c(std::variant<Int, str> n)
 {
     SNK_DEF("c", 18, Int);
 
@@ -280,8 +280,8 @@ void snk_h_top()
     // L28: print(a(5), b(3), c(4), a(I()), a(True), a(-2))
     Int held28 = dynamic_held_ranges::a(py::box(Int(5)));  SNK_KEEP(held28); SNK_CHECK_GC(28);
     Any held28_2 = dynamic_held_ranges::b(3);  SNK_KEEP(held28_2); SNK_CHECK(28);
-    Int held28_3 = dynamic_held_ranges::c(std::variant<Int, str>{std::in_place_index<0>, 4});
-            SNK_KEEP(held28_3); SNK_CHECK(28);
+    Int held28_3 = dynamic_held_ranges::snk_h_ov200_c(
+            std::variant<Int, str>{std::in_place_index<0>, 4});  SNK_KEEP(held28_3); SNK_CHECK(28);
     Int held28_4 = dynamic_held_ranges::a(py::box(py::make<I>()));
             SNK_KEEP(held28_4); SNK_CHECK_GC(28);
     Int held28_5 = dynamic_held_ranges::a(py::box(true));  SNK_KEEP(held28_5); SNK_CHECK_GC(28);

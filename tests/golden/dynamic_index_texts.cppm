@@ -16,7 +16,7 @@ import snakehead;
 namespace snk::dynamic_index_texts {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Any, py::Object, py::list, py::str;
 
 }  // namespace snk::dynamic_index_texts
 
@@ -100,13 +100,7 @@ inline Shown* s{};
 inline Any made{};
 
 // L40: def put(text, o):
-SNK_SMALL str put(str text, Later* o);
-
-// L40: def put(text, o):
-str snk_h_ov200_put(str text, Int o);
-
-// L40: def put(text, o):
-str snk_h_ov250_put(str text, list<Int> o);
+SNK_SMALL Any put(str text, Any o);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

@@ -248,13 +248,13 @@ SNK_SMALL dict<str, Int> given_back(dict<str, Int> d)
 }
 
 // L78: def failed(f, *args):
-Optional<str> failed(Any f, tuple_of<Any> _dyn_args)
+Any failed(Any f, tuple_of<Any> _dyn_args)
 {
-    SNK_DEF("failed", 78, Optional<str>);
+    SNK_DEF("failed", 78, Any);
 
-    Optional<str> result = {};
-            SNK_ROOTS(f, _dyn_args, result, (Any) args, (Any) tmp_1, (Any) tmp_2,
-                    (Optional<str>) tmp_4, (str) tmp_5);
+    Any result = {};
+    bool returning = false;
+            SNK_ROOTS(f, _dyn_args, result, (Any) args, (Any) tmp_1, (Any) tmp_2, (str) tmp_4);
 
     Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
     SNK_TRY {
@@ -263,16 +263,18 @@ Optional<str> failed(Any f, tuple_of<Any> _dyn_args)
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
                 SNK_KEEP(tmp_2); SNK_CHECK_GC(80);
         Any tmp_3 = py::dyn::call_spread(f, tmp_1, tmp_2);  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(80);
-        Optional<str> tmp_4 = py::dyn::to_union<Optional<str>>(tmp_3, "str | None");
-                SNK_KEEP(tmp_4); SNK_CHECK_GC(80);
-        result = tmp_4;  SNK_KEEP(result);
+        result = tmp_3;  SNK_KEEP(result);
+        returning = true;
     } SNK_EXCEPT(KeyError, e) {
+        returning = false;
         // L82: return "KeyError " + str(e)
-        str tmp_5 = py::exception_str(e);  SNK_KEEP(tmp_5); SNK_CHECK_GC(82);
-        result = Optional<str>{py::some, "KeyError " + tmp_5};
-                SNK_KEEP(result); SNK_DROP(tmp_5); SNK_GC();
-    } SNK_END_TRY
-    return result;
+        str tmp_4 = py::exception_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(82);
+        result = py::box("KeyError " + tmp_4);  SNK_KEEP(result); SNK_DROP(tmp_4); SNK_GC();
+        returning = true;
+    } SNK_END_GUARD  SNK_DROP(_dyn_args, args, f); SNK_PASS();
+    if (returning)
+        return result;  SNK_DROP(result);
+    return Any();
 }
 
 Any lambda_closure_0::operator()(Any _value)
@@ -305,11 +307,11 @@ void main()
             (str) order_strs_1, (dict<str, Int>) e, (dict<str, Int>) same,
             (py::dict_keys<str, Int>) keys, (Any) tmp_8, (Any) steps, (Any) tmp_9, (str) first,
             (list<str>) snk_u_1, (Int) snk_u_2, (Int) item_1, (str) tmp_10, (Any) tmp_11,
-            (Any) tmp_12, (Optional<str>) failed_1, (Optional<Int>) snk_u_4, (Int) total_6,
+            (Any) tmp_12, (Any) held114, (Optional<Int>) held114_2, (Int) held114_4,
             (dict<str, Int>) g, (dict<str, Int>) h, (list<std::pair<str, Int>>) out_,
             (py::shadow::ErasedWide) held, (str) k, (list<str>) comp, (str) k_2,
             (Iterator<str>*) generator_1, (set<Int>) u, (dict<str, Int>) v, (Names*) n,
-            (Int) total_7, (Any) tmp_13, (Any) walk, (Any) tmp_14, (Int) tmp_15, (Any) tmp_16,
+            (Int) total_6, (Any) tmp_13, (Any) walk, (Any) tmp_14, (Int) tmp_15, (Any) tmp_16,
             (Any) held133_2);
 
     py::stack<Names> names_obj;  SNK_KEEP(names_obj);
@@ -423,13 +425,14 @@ void main()
             const auto a1_ = py::dyn::to_str(a[1]); if (py::raised()) return Any(); f(a0_, a1_);
             return Any(); });  SNK_KEEP(tmp_11); SNK_CHECK_GC(114);
     Any tmp_12 = py::dyn::boxed(e);  SNK_KEEP(tmp_12); SNK_CHECK_GC(114);
-    Optional<str> failed_1 = dyn_typed_dict_taken::failed(tmp_11,
-            tuple_of<Any>{tmp_12, py::box(str("a"))});  SNK_KEEP(failed_1); SNK_CHECK_GC(114);
-    Optional<Int> snk_u_4 = e.get_or_none("a");  SNK_KEEP(snk_u_4); SNK_GC();
-    bool snk_u_5 = py::py_eq(e, dict<str, Int>{{"b", 2}, {"k0", 0}, {"k1", 1}});  SNK_GC();
-    Int total_6 = dyn_typed_dict_taken::total(e);  SNK_KEEP(total_6); SNK_CHECK(114);
-    py::print(e, dyn_typed_dict_taken::union_text_(failed_1),
-            dyn_typed_dict_taken::union_text_(snk_u_4), snk_u_5, total_6);  SNK_CHECK_GC(114);
+    Any held114 = dyn_typed_dict_taken::failed(tmp_11, tuple_of<Any>{tmp_12, py::box(str("a"))});
+            SNK_KEEP(held114); SNK_CHECK_GC(114);
+    Optional<Int> held114_2 = e.get_or_none("a");  SNK_KEEP(held114_2); SNK_GC();
+    bool held114_3 = py::py_eq(e, dict<str, Int>{{"b", 2}, {"k0", 0}, {"k1", 1}});  SNK_GC();
+    Int held114_4 = dyn_typed_dict_taken::total(e);  SNK_KEEP(held114_4); SNK_CHECK(114);
+    py::print_with(" ", " ", e);  SNK_CHECK_GC(114);
+    py::print_with(" ", "\n", held114, dyn_typed_dict_taken::union_text_(held114_2), held114_3,
+            held114_4);  SNK_CHECK_GC(114);
     dyn_typed_dict_taken::grow(s, 3);  SNK_CHECK(115);
     py::print(s.sorted(), py::len(s), s.contains(14));  SNK_CHECK_GC(116);
     dict<str, Int> g = dict<str, Int>{{"a", 1}};  SNK_KEEP(g);
@@ -462,10 +465,10 @@ void main()
     Names* n = py::init(names_obj.make(), v, u);  SNK_KEEP(n); SNK_GC();
     n->add("m", 40);  SNK_CHECK(130);
     // L131: print(u, v, n.names is v, n.tags is u, n.total())
-    bool snk_u_6 = py::same_object(n->names, v);
-    bool snk_u_7 = py::same_object(n->tags, u);
-    Int total_7 = n->total();  SNK_KEEP(total_7); SNK_CHECK(131);
-    py::print(u, v, snk_u_6, snk_u_7, total_7);  SNK_CHECK_GC(131);
+    bool snk_u_4 = py::same_object(n->names, v);
+    bool snk_u_5 = py::same_object(n->tags, u);
+    Int total_6 = n->total();  SNK_KEEP(total_6); SNK_CHECK(131);
+    py::print(u, v, snk_u_4, snk_u_5, total_6);  SNK_CHECK_GC(131);
     // L132: walk = iter(u)
     Any tmp_13 = py::dyn::boxed(u);  SNK_KEEP(tmp_13); SNK_CHECK_GC(132);
     Any walk = py::dyn::iterator_of(tmp_13);  SNK_KEEP(walk); SNK_CHECK_GC(132);
@@ -474,9 +477,9 @@ void main()
     Int tmp_15 = py::unbox_int(tmp_14, nullptr);  SNK_KEEP(tmp_15); SNK_CHECK_GC(133);
     bool held133 = n->tags.contains(tmp_15);  SNK_GC();
     Any tmp_16 = py::dyn::run(py::dyn::Op(49), "sorted", {walk});
-            SNK_KEEP(tmp_16); SNK_DROP(corner_1, d, e, failed_1, first, g, generator_1, keys);
-            SNK_DROP(n, order_1, order_2, order_strs_1, out_, s, same, comp);
-            SNK_DROP(held93, held93_2, held97, held97_2, held97_4, k_2, snk_u_1, snk_u_4);
+            SNK_KEEP(tmp_16); SNK_DROP(corner_1, d, e, first, g, generator_1, keys, n);
+            SNK_DROP(order_1, order_2, order_strs_1, out_, s, same, comp, held114);
+            SNK_DROP(held114_2, held93, held93_2, held97, held97_2, held97_4, k_2, snk_u_1);
             SNK_DROP(steps, t, tmp_1, tmp_11, tmp_12, tmp_13, tmp_14, tmp_2);
             SNK_DROP(tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, u); SNK_DROP(v, walk);
             SNK_CHECK_GC(133);

@@ -38,10 +38,10 @@ struct M : Object {
 
 inline Any D{};
 inline Any snk_u_Zudyndef_accZd_got{};
-inline Any snk_u_Zudyndef_kkZd_k{};
-inline bool snk_h_set_Zudyndef_kkZd_k{};
 inline Any snk_u_Zudyndef_MZd_acc2Zd_got{};
 inline bool snk_h_set_Zudyndef_MZd_acc2Zd_got{};
+inline Int snk_u_Zudyndef_kkZd_k{};
+inline bool snk_h_set_Zudyndef_kkZd_k{};
 
 // L9: def g(x):
 struct g_closure_0 {
@@ -130,8 +130,8 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, D);
     py::trace(tracer, snk_u_Zudyndef_accZd_got);
-    py::trace(tracer, snk_u_Zudyndef_kkZd_k);
     py::trace(tracer, snk_u_Zudyndef_MZd_acc2Zd_got);
+    py::trace(tracer, snk_u_Zudyndef_kkZd_k);
 }
 
 // dynamic_struct_parameters.py's top, which the initialisation runs.

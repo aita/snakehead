@@ -26,15 +26,18 @@ l 105 138
 l 139 140
 f 96 143 7 g
 146 19 def f(x, s="a red ball"):
-151 20 print(x in "a red ball", x not in s, x in str(s))
-f 147 158 19 f
-161 5 n = 10 ** 5000
-232 16 g(n); g(1.5)
-234 21 f("red")
-235 22 f("")
-236 23 try: f(3)
-l 237 238
-240 24 except TypeError as e: print(e)
-l 239 242
-f 162 243 1 <module>
-247 5 n = 10 ** 5000
+150 20 print(x in "a red ball", x not in s, x in str(s))
+f 147 151 19 f
+154 19 def f(x, s="a red ball"):
+159 20 print(x in "a red ball", x not in s, x in str(s))
+f 155 166 19 f
+169 5 n = 10 ** 5000
+240 16 g(n); g(1.5)
+242 21 f("red")
+243 22 f("")
+244 23 try: f(3)
+l 245 246
+248 24 except TypeError as e: print(e)
+l 247 250
+f 170 251 1 <module>
+255 5 n = 10 ** 5000

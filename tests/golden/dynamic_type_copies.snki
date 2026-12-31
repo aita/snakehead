@@ -25,7 +25,7 @@ def $ov250_assigns(x: str) -> str: may raise RecursionError; may allocate
 def $ov200_named(x: int, sep: str) -> str: may raise MemoryError, OverflowError; may allocate
 def $ov250_named(x: str, sep: str) -> str: may allocate
 def gathers(x: int | str, into: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x, into
-def as_value(x: Any) -> Any: may raise RecursionError; noalloc
+def as_value(x: int | str) -> bool: noalloc
 def counted(x: int | str) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NotImplementedError, NameError; may allocate; escapes x
 def twice$1(x: int | str) -> int | str: may allocate; escapes x
 def twice$2(x: int | str) -> int | str: may raise MemoryError, OverflowError; may allocate; escapes x
@@ -50,4 +50,4 @@ def $ov250_deep(x: str) -> Any: may raise RecursionError, KeyboardInterrupt; noa
 def main() -> None: may raise KeyboardInterrupt, RecursionError, TypeError, OverflowError, UnicodeEncodeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, MemoryError; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, MemoryError, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, MemoryError, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
-cpp-interface 0b7fd7ef3deb103b6d4a772702f2e1e1
+cpp-interface 83e22d3d818ff39e414de7ba11d95899

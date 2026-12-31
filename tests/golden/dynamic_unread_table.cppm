@@ -101,7 +101,13 @@ SNK_SMALL Any names(Any n);
 SNK_SMALL Any twice(Any x);
 
 // L46: def read(k, x):
-SNK_SMALL Any read(Int k, std::variant<Int, list<double>, str> x);
+Any snk_h_ov200_read(Any k, Int x);
+
+// L46: def read(k, x):
+Any snk_h_ov250_read(Any k, str x);
+
+// L46: def read(k, x):
+Any snk_h_ov300_read(Any k, Any x);
 
 // L50: def main():
 void main();

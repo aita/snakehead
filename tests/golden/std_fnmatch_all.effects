@@ -20,9 +20,15 @@ $init: noraise; may allocate: line 2 calls $init, which allocates a str (line 24
 _as_tuple: noraise; noalloc
 _fits: noraise; noalloc
 _size: may raise OverflowError; noalloc
-repeat: may raise OverflowError; may allocate: line 87 is a generator, whose call allocates its frame
-product: may raise OverflowError, ValueError, IndexError; may allocate: line 508 allocates a list
-_product: may raise IndexError; may allocate: line 514 is a generator, whose call allocates its frame
+repeat: may raise OverflowError; may allocate: line 88 is a generator, whose call allocates its frame
+product: may raise OverflowError, ValueError, IndexError; may allocate: line 590 allocates a list
+_product: may raise IndexError; may allocate: line 596 is a generator, whose call allocates its frame
+_snk_product_mixed_2: may raise OverflowError, IndexError, ValueError; may allocate: line 632 allocates a list
+_product_2: noraise; may allocate: line 635 is a generator, whose call allocates its frame
+_snk_product_mixed_3: may raise OverflowError, IndexError, ValueError; may allocate: line 642 allocates a list
+_product_3: noraise; may allocate: line 645 is a generator, whose call allocates its frame
+_snk_product_mixed_4: may raise OverflowError, IndexError, ValueError; may allocate: line 653 allocates a list
+_product_4: noraise; may allocate: line 656 is a generator, whose call allocates its frame
 [std_fnmatch_all.py]
 $init: may raise OverflowError, ValueError, IndexError, NameError, KeyError, AssertionError; may allocate: line 4 calls $init, which calls $init, which allocates a str (line 24)
 $start: may raise OverflowError, ValueError, IndexError, NameError, KeyError, AssertionError; may allocate: line 4 calls $init, which calls $init, which calls $init, which allocates a str (line 24)

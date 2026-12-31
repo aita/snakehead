@@ -1,44 +1,44 @@
 snakehead-sourcemap 1
 file dynamic_dataclass_eq.cppm dynamic_dataclass_eq.py
-32 6 class V:
-54 11 class P:
-68 15 class Q:
-82 28 class L:
-98 34 class N(NamedTuple):
+31 6 class V:
+53 11 class P:
+67 15 class Q:
+81 28 class L:
+97 34 class N(NamedTuple):
 file dynamic_dataclass_eq.impl.cpp dynamic_dataclass_eq.py
-30 7 def __init__(self, x): self.x = x
-36 8 def __eq__(self, o): return False
-42 9 def __hash__(self): return self.x
-62 29 def __init__(self, n): self.n = n
-68 30 def __eq__(self, o):
-74 31 print("eq", self.n)
-76 32 return self.n == o.n
-f 69 80 30 __eq__
-90 34 class N(NamedTuple):
-f 91 100 34 __repr__
-103 18 def f(v, C):
-111 19 a, b = C(v, 1), C(v, 1)
-117 20 return a == b, a != b, a == a, hash(a) == hash(b) if C is P else 0, [a] == [b], (v,) == (v,), {1: v} == {1: v}, v in [v]
-f 104 148 18 f
-151 0 
-159 21 x = 1
-161 22 x = "a"
-171 23 for C in (P, Q): print(f(V(3), C))
-188 24 v = V(4)
-192 25 print(P(v, 1) in [P(v, 1)], [P(v, 1)] == [P(v, 1)], P((v,), 1) == P((v,), 1), P([v], 1) == P([v], 1))
-229 26 nan = float("nan")
-232 27 print(P(nan, 1) == P(nan, 1), Q(nan, 1) != Q(nan, 1), P([nan], 1) == P([nan], 1))
-254 33 print(P(L(1), 1) == P(L(2), 2), P(L(1), 1) == P(L(1), 2), P(L(1), L(2)) == P(L(1), L(2)))
-278 34 class N(NamedTuple):
-281 37 v = V(1)
-285 38 print(N(v, 1) == N(v, 1), N(V(1), 1) == N(V(1), 1), N(1, 2) == N(1.0, 2), N(nan, 1) == N(nan, 1), N(1, 2) == (1, 2), N([v], 2) in [N([v], 2)])
-323 39 ps = [P(1, 2), P("a", v)]
-333 40 print(ps == [P(1, 2), P("a", v)], P(1, 2) in ps, P(1, 3) not in ps, P(1, 2) != ps[0], (P(1, 2), 1) == (P(1, 2), 1))
-f 152 362 1 <module>
-366 0 
-g 456
-g 460
-g 463
-g 518
-g 522
-g 541
+29 7 def __init__(self, x): self.x = x
+35 8 def __eq__(self, o): return False
+41 9 def __hash__(self): return self.x
+61 29 def __init__(self, n): self.n = n
+67 30 def __eq__(self, o):
+73 31 print("eq", self.n)
+75 32 return self.n == o.n
+f 68 79 30 __eq__
+89 34 class N(NamedTuple):
+f 90 99 34 __repr__
+102 18 def f(v, C):
+110 19 a, b = C(v, 1), C(v, 1)
+116 20 return a == b, a != b, a == a, hash(a) == hash(b) if C is P else 0, [a] == [b], (v,) == (v,), {1: v} == {1: v}, v in [v]
+f 103 147 18 f
+150 0 
+167 21 x = 1
+168 22 x = "a"
+169 23 for C in (P, Q): print(f(V(3), C))
+186 24 v = V(4)
+190 25 print(P(v, 1) in [P(v, 1)], [P(v, 1)] == [P(v, 1)], P((v,), 1) == P((v,), 1), P([v], 1) == P([v], 1))
+227 26 nan = float("nan")
+230 27 print(P(nan, 1) == P(nan, 1), Q(nan, 1) != Q(nan, 1), P([nan], 1) == P([nan], 1))
+252 33 print(P(L(1), 1) == P(L(2), 2), P(L(1), 1) == P(L(1), 2), P(L(1), L(2)) == P(L(1), L(2)))
+276 34 class N(NamedTuple):
+279 37 v = V(1)
+283 38 print(N(v, 1) == N(v, 1), N(V(1), 1) == N(V(1), 1), N(1, 2) == N(1.0, 2), N(nan, 1) == N(nan, 1), N(1, 2) == (1, 2), N([v], 2) in [N([v], 2)])
+321 39 ps = [P(1, 2), P("a", v)]
+331 40 print(ps == [P(1, 2), P("a", v)], P(1, 2) in ps, P(1, 3) not in ps, P(1, 2) != ps[0], (P(1, 2), 1) == (P(1, 2), 1))
+f 151 360 1 <module>
+364 0 
+g 454
+g 458
+g 461
+g 516
+g 520
+g 539

@@ -9,32 +9,32 @@ f 26 37 4 __str__
 40 9 def __repr__(self):
 42 10 return "<shown>"
 46 13 def fails(cause):
-54 14 try:
-55 15 try:
-57 16 raise cause
-l 56 62
-64 18 raise ValueError("outer") from first
-l 63 66
-l 55 67
-70 20 print(e, "|", e.__cause__, "|", repr(e.__cause__), "|", str(e.__context__), "|", f"{e.__cause__} {e.__cause__!r}")
-86 21 return e
-l 68 87
-88 14 try:
-f 47 89 13 fails
-92 32 def last(errors):
-114 33 return errors[-1]
-f 93 117 32 last
-120 24 for cause in [Named(1, 2), Shown("s"), KeyError("k"), OSError(2, "gone", "a.txt")]:
-148 25 fails(cause)
-152 26 try:
-154 27 raise Named("alone")
-l 153 155
-157 29 print(e, e.__cause__, repr(e.__context__), [e.__cause__], f"{e.__context__}")
-l 156 170
-173 36 print(last([Named(3)]), str(last([Named(3), Shown()])), repr(last([Shown()])))
-f 121 185 1 <module>
-189 24 for cause in [Named(1, 2), Shown("s"), KeyError("k"), OSError(2, "gone", "a.txt")]:
-g 247
-248 24 for cause in [Named(1, 2), Shown("s"), KeyError("k"), OSError(2, "gone", "a.txt")]:
-g 260
-261 24 for cause in [Named(1, 2), Shown("s"), KeyError("k"), OSError(2, "gone", "a.txt")]:
+55 14 try:
+56 15 try:
+58 16 raise cause
+l 57 63
+65 18 raise ValueError("outer") from first
+l 64 67
+l 56 68
+71 20 print(e, "|", e.__cause__, "|", repr(e.__cause__), "|", str(e.__context__), "|", f"{e.__cause__} {e.__cause__!r}")
+87 21 return e
+l 69 89
+90 14 try:
+f 47 93 13 fails
+96 32 def last(errors):
+118 33 return errors[-1]
+f 97 121 32 last
+124 24 for cause in [Named(1, 2), Shown("s"), KeyError("k"), OSError(2, "gone", "a.txt")]:
+152 25 fails(cause)
+156 26 try:
+158 27 raise Named("alone")
+l 157 159
+161 29 print(e, e.__cause__, repr(e.__context__), [e.__cause__], f"{e.__context__}")
+l 160 174
+177 36 print(last([Named(3)]), str(last([Named(3), Shown()])), repr(last([Shown()])))
+f 125 189 1 <module>
+193 24 for cause in [Named(1, 2), Shown("s"), KeyError("k"), OSError(2, "gone", "a.txt")]:
+g 251
+252 24 for cause in [Named(1, 2), Shown("s"), KeyError("k"), OSError(2, "gone", "a.txt")]:
+g 264
+265 24 for cause in [Named(1, 2), Shown("s"), KeyError("k"), OSError(2, "gone", "a.txt")]:

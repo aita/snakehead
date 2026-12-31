@@ -53,14 +53,13 @@ std::string union_repr_(const std::variant<Ts...>& v)
 export namespace snk::dynamic_replaced_methods_of_base {
 
 struct Flat;
-struct Rows;
 
 // L7: class Flat:
 struct Flat : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int width{};
-    Int height{};
+    Any width{};
+    Any height{};
     list<py::array<double>> data{};
     Any dyn_attrs_{};
 
@@ -72,7 +71,7 @@ struct Flat : Object {
 
     SNK_SMALL Iterator<std::pair<Int, Int>>* places();
 
-    virtual void copy_from(Rows* other);
+    virtual void copy_from(Any other);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -98,7 +97,7 @@ struct Rows : Flat {
     SNK_SMALL void snk_h_ov240_ZuZusetitem_Zu(Int i, py::array<double> val);
 
     // L48: def copy_from(self, other):
-    void copy_from(Rows* other) override;
+    void copy_from(Any other) override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -205,9 +204,13 @@ struct Flat_places final : Generator<std::pair<Int, Int>, py::NoneType, py::None
     Int y;
     Int x;
     Int y_from_1;
+    Any tmp_1;
+    Int tmp_2;
     Int y_to_1;
     py::RangeLoop<true> y_range_1;
     Int x_from_1;
+    Any tmp_3;
+    Int tmp_4;
     Int x_to_1;
     py::RangeLoop<true> x_range_1;
 

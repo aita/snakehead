@@ -1,22 +1,36 @@
 [../../stdlib/itertools.py]
+_as_tuple: noraise; noalloc
+_fits: noraise; noalloc
+count: noraise; may allocate: line 61 is a generator, whose call allocates its frame
+compress: may raise ValueError, IndexError, TypeError, AttributeError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 167 is a generator, whose call allocates its frame
+islice: may raise TypeError, ValueError; may allocate: line 411 creates a generator, which allocates its frame
+_islice: may raise ValueError, IndexError, TypeError, AttributeError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 414 is a generator, whose call allocates its frame
+_advance: may raise ValueError, IndexError, TypeError, AttributeError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 453 resumes a generator, which may do anything
+_take: may raise ValueError, IndexError, TypeError, AttributeError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 459 resumes a generator, which may do anything
+tee: may raise ValueError, IndexError, TypeError, AttributeError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 518 allocates a list
+_copied: noraise; noalloc
+_TeeData.__init__: noraise; may allocate: line 544 allocates a list
+_TeeData.fill: may raise RuntimeError, ValueError, IndexError, TypeError, AttributeError, KeyError, ZeroDivisionError, OverflowError, AssertionError, NameError, NotImplementedError; may allocate: line 554 calls _take, which resumes a generator, which may do anything (line 459)
+_TeeData.reader: noraise; may allocate: line 563 creates a generator, which allocates its frame
+_TeeData_reader: may raise RuntimeError, ValueError, IndexError, TypeError, AttributeError, KeyError, ZeroDivisionError, OverflowError, AssertionError, NameError, NotImplementedError; may allocate: line 563 is a generator, whose call allocates its frame
 [../../stdlib/_dyn_itertools.py]
-_size: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 20 runs a dynamic operation, which may do anything
-count: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 73 is a generator, whose call allocates its frame
-compress: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 81 is a generator, whose call allocates its frame
-islice: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 179 runs a dynamic operation, which may do anything
-_islice: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 197 is a generator, whose call allocates its frame
-_Read.__init__: noraise; may allocate: line 229 allocates a list
-_Read.fill: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 234 runs a dynamic operation, which may do anything
-_tee.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 256 runs a dynamic operation, which may do anything
+_size: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 36 runs a dynamic operation, which may do anything
+count: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 89 is a generator, whose call allocates its frame
+compress: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 97 is a generator, whose call allocates its frame
+islice: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 202 runs a dynamic operation, which may do anything
+_islice: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 220 is a generator, whose call allocates its frame
+_Read.__init__: noraise; may allocate: line 256 allocates a list
+_Read.fill: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 261 runs a dynamic operation, which may do anything
+_tee.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 283 runs a dynamic operation, which may do anything
 _tee.__iter__: noraise; noalloc
-_tee.__next__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 270 runs a dynamic operation, which may do anything
-_tee.__copy__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 277 allocates a _tee object (it escapes: returned at line 277)
-tee: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 283 runs a dynamic operation, which may do anything
-$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 14 runs a dynamic operation, which may do anything
+_tee.__next__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 297 runs a dynamic operation, which may do anything
+_tee.__copy__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 304 allocates a _tee object (it escapes: returned at line 304)
+tee: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 310 runs a dynamic operation, which may do anything
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 17 runs a dynamic operation, which may do anything
 [dynamic_islice_tee.py]
 Place.__init__: noraise; noalloc
 Place.__index__: may raise RuntimeError; noalloc
 show: noraise; may allocate: line 19 makes a function value, which allocates
 boom: may raise ValueError; may allocate: line 58 is a generator, whose call allocates its frame
-$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 3 calls $init, which runs a dynamic operation, which may do anything (line 14)
-$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 3 calls $init, which calls $init, which runs a dynamic operation, which may do anything (line 14)
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 3 calls $init, which runs a dynamic operation, which may do anything (line 17)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 0 calls $init, which calls $init, which runs a dynamic operation, which may do anything (line 17)

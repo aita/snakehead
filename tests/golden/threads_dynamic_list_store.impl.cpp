@@ -163,14 +163,14 @@ void main()
             SNK_DROP(t, ts);
     // L28: print(sum(c.n for c in xs), sum(len(c.pad) for c in xs), len(xs))
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-    const bool xs_own_1 = xs.unshared();
+    py::ListNote xs_own_1 = xs.look();
     for (Cell* c : xs.each_asked(xs_own_1)) {  SNK_KEEP(c); SNK_POLL(28);
         SNK_REQUIRE(py::not_none_attr_ok(c, "n"), 28);
         sum_of_comp += py::load(py::not_none(c)->n);
                 SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
     }
     Int sum_of_comp_2 = 0;  SNK_KEEP(sum_of_comp_2);
-    const bool xs_own_2 = xs.unshared();
+    py::ListNote xs_own_2 = xs.look();
     for (Cell* c_2 : xs.each_asked(xs_own_2)) {  SNK_KEEP(c_2); SNK_POLL(28);
         SNK_REQUIRE(py::not_none_attr_ok(c_2, "pad"), 28);
         sum_of_comp_2 += py::len(py::load(py::not_none(c_2)->pad));
@@ -219,6 +219,6 @@ void Cell::trace_fields(py::Tracer& t) const
     py::trace(t, this->pad);
 }
 
-SNK_CLASS_TABLES(Cell, "Cell", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Cell, "Cell", "__main__");
 
 }  // namespace snk::threads_dynamic_list_store

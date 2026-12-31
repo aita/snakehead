@@ -222,7 +222,7 @@ void Dis_::dis(Int start, Int end)
                 i += 1;  SNK_KEEP(i);
                 list<Int> mapping;  SNK_KEEP(mapping);
                 std::int64_t j;
-                const bool mapping_own_1 = mapping.unshared();
+                py::ListNote mapping_own_1 = mapping.look();
                 {
                     auto held = code.slice(i, i.value() + 64);  SNK_KEEP(held);
                     for (Int word : held) {  SNK_KEEP(word); SNK_GC_POLL(741);
@@ -413,8 +413,8 @@ void Dis_::dis(Int start, Int end)
                     list<Int> prefix = code.slice(at, at + prefix_len);  SNK_KEEP(prefix);
                     // L802: text = "".join([chr(x) for x in prefix])
                     list<str> comp = list<str>::with_room(py::room_of(prefix));  SNK_KEEP(comp);
-                    const bool prefix_own_1 = prefix.unshared();
-                    const bool comp_own_1 = comp.unshared();
+                    py::ListNote prefix_own_1 = prefix.look();
+                    py::ListNote comp_own_1 = comp.look();
                     for (Int x : prefix.each_asked(prefix_own_1)) {  SNK_KEEP(x); SNK_GC_POLL(802);
                         str tmp_14 = py::chr(x);  SNK_CHECK(802);
                         comp.append(tmp_14, py::Asked{comp_own_1});
@@ -423,8 +423,8 @@ void Dis_::dis(Int start, Int end)
                     // L803: self.more("  prefix [" + ", ".join([f"{x:#02x}" for x in prefix]) + f"]
                     //         ({text!r})")
                     list<str> comp_2 = list<str>::with_room(py::room_of(prefix));  SNK_KEEP(comp_2);
-                    const bool prefix_own_2 = prefix.unshared();
-                    const bool comp_own_1_2 = comp_2.unshared();
+                    py::ListNote prefix_own_2 = prefix.look();
+                    py::ListNote comp_own_1_2 = comp_2.look();
                     for (Int x_2 : prefix.each_asked(prefix_own_2)) {
                                 SNK_KEEP(x_2); SNK_GC_POLL(803);
                         comp_2.append(py::format_int(x_2, "#02x"), py::Asked{comp_own_1_2});
@@ -562,7 +562,7 @@ void _compile_literal(list<Int> code, Int op, Int av, Int flags, Int mode)
             }
             code.append(::snk::re::_constants::LITERAL);
             code.append(lo);
-            const bool code_own_1 = code.unshared();
+            py::ListNote code_own_1 = code.look();
             // L96: for k in EXTRA_CASES[lo]:
             //          code.append(LITERAL)
             //          code.append(k)
@@ -790,8 +790,8 @@ void _compile(list<Int> code, ::snk::re::_parser::SubPattern* pattern, Int flags
                     }
                             SNK_DROP(get_branches_1);
                     code.append(::snk::re::_constants::FAILURE);
-                    const bool tails_own_1 = tails.unshared();
-                    const bool code_own_1 = code.unshared();
+                    py::ListNote tails_own_1 = tails.look();
+                    py::ListNote code_own_1 = code.look();
                     for (Int tail : tails.each_asked(tails_own_1)) {
                                 SNK_KEEP(tail); SNK_GC_POLL(220);
                         SNK_REQUIRE(code.put(tail, code.size_asked(code_own_1) - tail,
@@ -1185,8 +1185,8 @@ std::pair<list<::snk::re::_parser::Item*>, bool> _optimize_charset(
     }
             SNK_DROP(whole);
     list<Int> data{py::len(comps)};  SNK_KEEP(data); SNK_DROP(comps);
-    const bool data_own_1 = data.unshared();
-    const bool mapping_own_1 = mapping.unshared();
+    py::ListNote data_own_1 = data.look();
+    py::ListNote mapping_own_1 = mapping.look();
     for (std::int64_t i = 0; i < 256; i += 4) {
         // L466: data.append(mapping[i] | mapping[i + 1] << 8 | mapping[i + 2] << 16 | mapping[i +
         //         3] << 24)
@@ -1219,7 +1219,7 @@ list<Int> _mk_bitmap(bytearray bits)
     SNK_LIB_FRAME(list<Int>);
 
     list<Int> data;
-    const bool data_own_1 = data.unshared();
+    py::ListNote data_own_1 = data.look();
     // L475: for i in range(0, len(bits), 32):
     //           word = 0
     //           for j in range(32):
@@ -1312,8 +1312,8 @@ list<Int> _generate_overlap_table(list<Int> prefix)
     // L504: table = [0] * len(prefix)
     list<Int> value_1 = list<Int>::filled(py::len(prefix), 0);  SNK_CHECK(504);
     list<Int> table = value_1;  SNK_KEEP(table);
-    const bool prefix_own_1 = prefix.unshared();
-    const bool table_own_1 = table.unshared();
+    py::ListNote prefix_own_1 = prefix.look();
+    py::ListNote table_own_1 = table.look();
     // L505: for i in range(1, len(prefix)):
     //           idx = table[i - 1]
     //           while prefix[i] != prefix[idx]:
@@ -1549,7 +1549,7 @@ Optional<list<::snk::re::_parser::Item*>> _get_charset_prefix(
             list<::snk::re::_parser::Item*> members = first->get_items();
                     SNK_KEEP(members); SNK_CHECK(592);
             if (mode != CASED) {
-                const bool members_own_1 = members.unshared();
+                py::ListNote members_own_1 = members.look();
                 for (::snk::re::_parser::Item* item_item_1 : members.each_asked(members_own_1)) {
                             SNK_KEEP(item_item_1);
                     item = item_item_1;  SNK_KEEP(item);
@@ -1684,8 +1684,8 @@ str _hex_code(list<Int> code)
 {
     // L677: return "[" + ", ".join([f"{x:#010x}" for x in code]) + "]"
     list<str> comp = list<str>::with_room(py::room_of(code));
-    const bool code_own_1 = code.unshared();
-    const bool comp_own_1 = comp.unshared();  SNK_ROOTS_IN(py::ctx(), code, comp, (Int) x);
+    py::ListNote code_own_1 = code.look();
+    py::ListNote comp_own_1 = comp.look();  SNK_ROOTS_IN(py::ctx(), code, comp, (Int) x);
     for (Int x : code.each_asked(code_own_1)) {  SNK_KEEP(x);
         comp.append(py::format_int(x, "#010x"), py::Asked{comp_own_1});
     }
@@ -1749,8 +1749,9 @@ void Prefix_::trace_fields(py::Tracer& t) const
     py::trace(t, this->got_all);
 }
 
-const py::GcType Prefix_::gc_type{sizeof(Prefix_), &py::trace_object<Prefix_>, nullptr, false, 0,
-        &Prefix_::descriptor};
+const py::GcType Prefix_::gc_type =
+        py::by_words(py::GcType{sizeof(Prefix_), &py::trace_object<Prefix_>, nullptr, false, 0,
+        &Prefix_::descriptor});
 const py::Descriptor Prefix_::descriptor{"re._compiler._Prefix", nullptr, &Prefix_::gc_type,
         "re._compiler", py::type_id("re._compiler", "_Prefix"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<Prefix_>};

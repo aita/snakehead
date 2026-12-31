@@ -25,6 +25,6 @@ f 70 77 9 g
 91 13 return "no"
 f 81 92 9 g
 95 16 print(f(True), f(False), f(3), int(True), f(10**30), f("x"))
-124 17 print(g(True), g(False), g(7), g(2.0))
-f 96 133 1 <module>
-137 16 print(f(True), f(False), f(3), int(True), f(10**30), f("x"))
+125 17 print(g(True), g(False), g(7), g(2.0))
+f 96 134 1 <module>
+138 16 print(f(True), f(False), f(3), int(True), f(10**30), f("x"))

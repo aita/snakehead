@@ -44,14 +44,16 @@ SNK_SMALL State* State::with_pending()
 }
 
 // L18: def __init__(self, link, initial, given):
-SNK_SMALL void Block::init_(Block* link, State* initial, Any given)
+SNK_SMALL void Block::init_(Block* link, State* initial,
+        std::variant<Int, str, std::monostate> given)
 {
     SNK_DEF("__init__", 18, void);
 
     State::init_();  SNK_CHECK(19);
     this->link = link;
     this->pending = py::stored<Any>(this, initial->is_pending());
-    this->pending = py::stored<Any>(this, given);
+    this->pending = py::stored<Any>(this,
+            std::visit([](const auto& v) { return py::box(v); }, given));
 }
 
 // L25: def check(given: int) -> bool:
@@ -63,9 +65,7 @@ SNK_SMALL bool check(Int given)
 // dynamic_field_of_base_joined.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<State>) state_obj, (State*) state_1, (Block*) block_1, (State*) state_2,
-            (State*) with_pending_1, (Block*) block_2);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::stack<State>) state_obj, (State*) state_1);
 
     py::stack<State> state_obj;  SNK_KEEP(state_obj);
 
@@ -78,19 +78,14 @@ void snk_h_top()
     // L30: b = Block(None, State(), x[0])
     State* state_1 = py::init(state_obj.make());  SNK_KEEP(state_1); SNK_CHECK_GC(30);
     Block* block_1 = py::init(py::make<Block>(), nullptr, state_1,
-            std::visit([](const auto& v) { return py::box(v); },
-            dynamic_field_of_base_joined::x.unchecked(0)));  SNK_KEEP(block_1); SNK_CHECK_GC(30);
+            dynamic_field_of_base_joined::x.unchecked(0));  SNK_DROP(state_1); SNK_CHECK(30);
     dynamic_field_of_base_joined::b = py::stored_global<Block*>(block_1);  SNK_CHECK(30);
     // L31: c = Block(b, State().with_pending(), x[1])
-    State* state_2 = py::init(py::make<State>());  SNK_KEEP(state_2); SNK_CHECK(31);
-    State* with_pending_1 = state_2->with_pending();  SNK_KEEP(with_pending_1); SNK_CHECK(31);
+    State* state_2 = py::init(py::make<State>());  SNK_CHECK(31);
+    State* with_pending_1 = state_2->with_pending();  SNK_CHECK(31);
     Block* block_2 = py::init(py::make<Block>(), dynamic_field_of_base_joined::b, with_pending_1,
-            std::visit([](const auto& v) { return py::box(v); },
-            dynamic_field_of_base_joined::x.unchecked(1)));
-            SNK_KEEP(block_2); SNK_DROP(block_1, state_1, state_2, with_pending_1);
-            SNK_CHECK_GC(31);
-    dynamic_field_of_base_joined::c = py::stored_global<Block*>(block_2);
-            SNK_DROP(block_2); SNK_CHECK(31);
+            dynamic_field_of_base_joined::x.unchecked(1));  SNK_CHECK(31);
+    dynamic_field_of_base_joined::c = py::stored_global<Block*>(block_2);  SNK_CHECK(31);
     py::print(dynamic_field_of_base_joined::b->pending, dynamic_field_of_base_joined::c->pending,
             py::same_object(dynamic_field_of_base_joined::c->link, dynamic_field_of_base_joined::b),
             dynamic_field_of_base_joined::check(3));  SNK_CHECK_GC(32);
@@ -182,8 +177,10 @@ static const py::dyn::Method snk_dyn_Block_methods_[] = {
     {"__init__", snk_dyn_Block_params0_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<Block>(a[0], true);
-        const auto a1_ = py::dyn::to_object<State>(a[1], false); if (py::raised()) return Any();
-        static_cast<Block*>(o)->init_(a0_, a1_, a[2]); return Any(); }},
+        const auto a1_ = py::dyn::to_object<State>(a[1], false);
+        const auto a2_ = py::dyn::to_union<std::variant<Int, str, std::monostate>>(a[2],
+        "int | str | None"); if (py::raised()) return Any();
+        static_cast<Block*>(o)->init_(a0_, a1_, a2_); return Any(); }},
 };
 static const py::dyn::Param snk_dyn_Block_init_[] =
         {{"link", 0, false}, {"initial", 0, false}, {"given", 0, false}};
@@ -191,9 +188,11 @@ static const py::dyn::ClassTable snk_dyn_Block_{&Block::descriptor, snk_dyn_Bloc
         snk_dyn_Block_methods_, 1, nullptr, 0, nullptr, snk_dyn_Block_init_, 3,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_object<Block>(a[0], true);
-        const auto a1_ = py::dyn::to_object<State>(a[1], false); if (py::raised()) return Any();
+        const auto a1_ = py::dyn::to_object<State>(a[1], false);
+        const auto a2_ = py::dyn::to_union<std::variant<Int, str, std::monostate>>(a[2],
+        "int | str | None"); if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init_rooted(py::make<Block>(), a0_, a1_, a[2]))); }, "Block.__init__", 0, nullptr, 0,
+        py::init_rooted(py::make<Block>(), a0_, a1_, a2_))); }, "Block.__init__", 0, nullptr, 0,
         &py::dyn::clone_object<Block>};
 static const bool snk_dyn_Block_registered_ = py::dyn::register_class(&snk_dyn_Block_);
 

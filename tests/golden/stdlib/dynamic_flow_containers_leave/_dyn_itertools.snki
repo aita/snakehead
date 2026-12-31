@@ -6,4 +6,4 @@ def accumulate(iterable: Any, func: Any, initial: Any) -> Generator[Any, Any, An
 def starmap(function: Any, iterable: Any) -> Any: may raise Exception, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Own; may allocate; escapes function, iterable
 def _starred(function: Any, iterable: Any) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Own; may allocate; escapes function, iterable
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Own; may allocate
-cpp-interface 579ca04b8a75469ef8d405057a549224
+cpp-interface d9858ffe665558238512aa0bfa8100df

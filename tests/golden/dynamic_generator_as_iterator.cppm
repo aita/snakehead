@@ -15,7 +15,7 @@ import snakehead;
 namespace snk::dynamic_generator_as_iterator {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::list, py::str;
+using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator;
 
 }  // namespace snk::dynamic_generator_as_iterator
 
@@ -23,29 +23,28 @@ export namespace snk::dynamic_generator_as_iterator {
 
 // L3: def gen():
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct gen final : Generator<std::variant<Int, str>, py::NoneType, py::NoneType> {
+struct gen final : Generator<Any, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    std::variant<Int, str> z;
+    Any z;
     Any tmp_1;
     bool tmp_2;
-    std::variant<Int, str> value_1;
+    Any value_1;
     Any tmp_3;
-    std::variant<Int, str> tmp_4;
 
     gen();
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(std::variant<Int, str>& out);
+    bool snk_h_step(Any& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(std::variant<Int, str>& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(std::variant<Int, str>& out) override;
+    bool next(Any& out) override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -87,7 +86,7 @@ struct pairs final : Generator<Any, Any, Any> {
 };
 
 // L8: def take(n):
-list<std::variant<Int, str>> take(Int n);
+SNK_SMALL Any take(Int n);
 
 // dynamic_generator_as_iterator.py's top, which the initialisation runs.
 void snk_h_top();
@@ -96,7 +95,7 @@ void snk_h_top();
 //         import of the module (again after one that raised).
 void snk_h_init();
 
-// L2: from itertools import islice def gen():
+// L0: from itertools import islice def gen():
 void snk_h_start();
 
 }  // namespace snk::dynamic_generator_as_iterator

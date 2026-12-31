@@ -22,7 +22,7 @@ using py::Any, py::Int, py::list, py::str;
 export namespace snk::dyn_int_of_bool {
 
 // L3: def f(a):
-Any snk_h_ov200_f(bool a);
+Any snk_h_ov200_f(Any a);
 
 // L3: def f(a):
 list<Int> snk_h_ov250_f(Int a);

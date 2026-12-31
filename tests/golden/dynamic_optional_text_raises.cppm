@@ -78,8 +78,6 @@ struct C : Object {
 
 inline fn<Optional<str>(Int)> h{};
 inline bool snk_h_set_h{};
-inline Any _dyn_h_39_0{};
-inline bool snk_h_set_Zudyn_h_39_0{};
 
 // L20: def f(n):
 SNK_SMALL Optional<str> f(Int n);
@@ -91,7 +89,6 @@ Optional<str> g(Int n);
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, h);
-    py::trace(tracer, _dyn_h_39_0);
 }
 
 // dynamic_optional_text_raises.py's top, which the initialisation runs.
@@ -101,8 +98,7 @@ void snk_h_top();
 //         import of the module (again after one that raised).
 void snk_h_init();
 
-// L0: """The text of an object that may be None, or beside a str, where its __repr__ raises an
-//         exception of the program's.""" class Bad(Exception):
+// L26: print(f(1), f(0)) def g(n):
 void snk_h_start();
 
 }  // namespace snk::dynamic_optional_text_raises

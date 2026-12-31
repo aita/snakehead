@@ -58,7 +58,7 @@ Int total(list<Int> xs)
     Int t = 0;
     std::int64_t n = py::len(xs).value();
     std::int64_t i;
-    const bool xs_own_1 = xs.unshared();
+    py::ListNote xs_own_1 = xs.look();
             SNK_ROOTS(xs, t, (Int) x, (Int) i_from_2, (Int) i_to_2, (py::RangeLoop<true>) i_range_1,
                     (Int) i_big_1);
     for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(32);
@@ -70,11 +70,11 @@ Int total(list<Int> xs)
             t = py::own::add<1>(t, item_1);  SNK_KEEP(t);
         }
     }
-    const bool xs_own_2 = xs.unshared();
+    py::ListNote xs_own_2 = xs.look();
     for (Int x : xs.each_asked(xs_own_2)) {  SNK_KEEP(x); SNK_GC_POLL(34);
         t = py::own::add<1>(t, x);  SNK_KEEP(t);
     }
-    const bool xs_own_3 = xs.unshared();
+    py::ListNote xs_own_3 = xs.look();
     // L36: for i in range(len(xs)):
     //          xs[i] = xs[i] + 1
     //          xs[i] += 1
@@ -117,7 +117,7 @@ Int total(list<Int> xs)
         }
     }
     std::int64_t k = 0;
-    const bool xs_own_4 = xs.unshared();
+    py::ListNote xs_own_4 = xs.look();
     while (py::small(k) < xs.size_asked(xs_own_4)) {  SNK_GC_POLL(40);
         // L41: t += xs[k] * xs[-1]
         Int item_6{};
@@ -137,7 +137,7 @@ Int nested(list<Cell*> cells)
 
     Int t = 0;
     std::int64_t n = py::len(cells).value();
-    const bool cells_own_1 = cells.unshared();  SNK_ROOTS(cells, t, (Cell*) a);
+    py::ListNote cells_own_1 = cells.look();  SNK_ROOTS(cells, t, (Cell*) a);
     for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(49);
         const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -172,7 +172,7 @@ std::pair<Int, Int> tolerant(list<Int> xs, Int rounds)
 
     Int good = 0;
     Int bad = 0;
-    const bool xs_own_1 = xs.unshared();
+    py::ListNote xs_own_1 = xs.look();
     // L62: for _ in range(rounds):
     //          n = len(xs)
     //          try:
@@ -291,11 +291,11 @@ void shorten(Box* box)
 
     list<Int> xs = py::load(box->xs);  SNK_ROOTS(box, xs);
     while (!py::load(box->stop)) {  SNK_GC_POLL(84);
-        const bool xs_own_1 = xs.unshared();
+        py::ListNote xs_own_1 = xs.look();
         while (xs.size_asked(xs_own_1) > 3) {  SNK_GC_POLL(85);
             xs.pop(py::Asked{xs_own_1});  SNK_CHECK(86);
         }
-        const bool xs_own_2 = xs.unshared();
+        py::ListNote xs_own_2 = xs.look();
         for (std::int64_t _ = 0; _ < 60; _++) {  SNK_GC();
             xs.append(7, py::Asked{xs_own_2});
         }
@@ -560,7 +560,7 @@ void clear_slowly(list<Int> xs)
 {
     SNK_DEF("clear_slowly", 149, void);
 
-    const bool xs_own_1 = xs.unshared();  SNK_ROOTS(xs);
+    py::ListNote xs_own_1 = xs.look();  SNK_ROOTS(xs);
     while (xs.size_asked(xs_own_1) > 0) {  SNK_GC_POLL(150);
         xs.pop(py::Asked{xs_own_1});  SNK_CHECK(151);
     }
@@ -570,7 +570,7 @@ void drain_closure_0::operator()()
 {
     SNK_DEF("drain", 155, void);
 
-    const bool own_own_1 = own.unshared();
+    py::ListNote own_own_1 = own.look();
     while (own.size_asked(own_own_1) > 0) {  SNK_GC_POLL(156);
         own.pop(py::Asked{own_own_1});  SNK_CHECK(157);
     }
@@ -666,7 +666,7 @@ Int tables(dict<Int, Int> d, dict<str, Int> names, dict<Int, Cell*> cells, list<
     const bool d_own_1 = d.unshared();
     const bool names_own_1 = names.unshared();
     const bool cells_own_1 = cells.unshared();
-    const bool out_own_1 = out_.unshared();
+    py::ListNote out_own_1 = out_.look();
     // L176: for i in range(n):
     //           d[i % 50] = d.get(i % 50, 0) + i
     //           d[i % 50] += 1
@@ -876,7 +876,7 @@ void grow(::snk::threading::Event* go)
 
     go->wait(Optional<double>{py::nothing});  SNK_DROP(go); SNK_CHECK_GC(233);
     list<Int> xs = py::load(py::load_global(threads_asked::SHARED)->xs);  SNK_KEEP(xs);
-    const bool xs_own_1 = xs.unshared();
+    py::ListNote xs_own_1 = xs.look();
     for (std::int64_t _ = 0; _ < 1500; _++) {  SNK_GC();
         xs.append(7, py::Asked{xs_own_1});
     }
@@ -889,7 +889,7 @@ void drain_when(::snk::threading::Event* go)
 
     go->wait(Optional<double>{py::nothing});  SNK_DROP(go); SNK_CHECK_GC(240);
     list<Int> xs = py::load(py::load_global(threads_asked::SHARED)->xs);  SNK_KEEP(xs);
-    const bool xs_own_1 = xs.unshared();
+    py::ListNote xs_own_1 = xs.look();
     while (xs.size_asked(xs_own_1) > 0) {  SNK_GC_POLL(242);
         xs.pop(py::Asked{xs_own_1});  SNK_CHECK(243);
     }
@@ -1102,7 +1102,7 @@ void Cell::trace_fields(py::Tracer& t) const
     py::trace(t, this->v);
 }
 
-SNK_CLASS_TABLES(Cell, "Cell", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Cell, "Cell", "__main__");
 
 void Box::trace_fields(py::Tracer& t) const
 {
@@ -1114,7 +1114,7 @@ void Box::trace_fields(py::Tracer& t) const
     py::trace(t, this->began);
 }
 
-SNK_CLASS_TABLES(Box, "Box", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Box, "Box", "__main__");
 
 void drain_closure_0::trace_fields(py::Tracer& t) const
 {

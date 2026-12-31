@@ -152,8 +152,8 @@ std::variant<double, Int, std::monostate> half(std::variant<double, Int, std::mo
 }
 
 // L28: def first_over(xs, least):
-std::variant<double, Int, std::monostate> first_over(list<std::variant<double, Int>> xs,
-        std::variant<double, Int> least)
+std::variant<double, Int, std::monostate> snk_h_ov200_first_over(list<std::variant<double, Int>> xs,
+        Int least)
 {
     SNK_DEF("first_over", 28, std::variant<double, Int, std::monostate>);
     SNK_ROOTS(xs, least, (std::variant<double, Int>) x);
@@ -171,46 +171,118 @@ std::variant<double, Int, std::monostate> first_over(list<std::variant<double, I
     return std::variant<double, Int, std::monostate>{std::in_place_index<2>};
 }
 
-// L35: def with_none(x):
-std::variant<double, Int, str> with_none(std::variant<double, Int, std::monostate> x)
+// L28: def first_over(xs, least):
+Optional<Int> snk_h_ov250_first_over(list<Int> xs, double least)
 {
-    SNK_DEF("with_none", 35, std::variant<double, Int, str>);
+    SNK_DEF("first_over", 28, Optional<Int>);
 
-    std::variant<double, Int, str> result = {};
-            SNK_ROOTS(x, result, (std::variant<double, Int>) tmp_1, (str) tmp_2);
+    py::ListNote xs_own_1 = xs.look();  SNK_ROOTS(xs, (Int) x);
+    for (Int x : xs.each_asked(xs_own_1)) {  SNK_KEEP(x); SNK_POLL(29);
+        if (x > least) {  SNK_GC();
+            return Optional<Int>{py::some, x};
+        }
+    }
+    return Optional<Int>{py::nothing};
+}
+
+// L35: def with_none(x):
+Any with_none(Any x)
+{
+    SNK_DEF("with_none", 35, Any);
+
+    Any result = {};  SNK_ROOTS(x, result, (Any) tmp_1, (str) tmp_2);
     SNK_TRY {
         // L37: return x + 1
-        std::variant<double, Int> tmp_1 = py::num::add(x, 1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(37);
-        result =
-                std::visit([](const auto& x) {
-                 return std::variant<double, Int, str>{
-                std::in_place_type<std::decay_t<decltype(x)>>, x}; }, tmp_1);
-                SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
+        Any tmp_1 = py::dyn::add(x, py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(37);
+        result = tmp_1;  SNK_KEEP(result);
     } SNK_EXCEPT(TypeError, e) {
         // L39: return str(e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(39);
-        result = std::variant<double, Int, str>{std::in_place_index<2>, tmp_2};  SNK_KEEP(result);
+        result = py::box(tmp_2);  SNK_KEEP(result); SNK_DROP(tmp_2); SNK_GC();
+    } SNK_END_TRY
+    return result;
+}
+
+// L35: def with_none(x):
+std::variant<Int, str> snk_h_ov200_with_none(Int x)
+{
+    SNK_DEF("with_none", 35, std::variant<Int, str>);
+
+    std::variant<Int, str> result = {};  SNK_ROOTS(x, result, (str) tmp_1);
+    SNK_TRY {
+        result = std::variant<Int, str>{std::in_place_index<0>, x + 1};  SNK_KEEP(result);
+    } SNK_EXCEPT(TypeError, e) {
+        // L39: return str(e)
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
+        result = std::variant<Int, str>{std::in_place_index<1>, tmp_1};  SNK_KEEP(result);
+    } SNK_END_TRY
+    return result;
+}
+
+// L35: def with_none(x):
+std::variant<double, str> snk_h_ov250_with_none(double x)
+{
+    SNK_DEF("with_none", 35, std::variant<double, str>);
+
+    std::variant<double, str> result = {};  SNK_ROOTS(result, (str) tmp_1);
+    SNK_TRY {
+        result = std::variant<double, str>{std::in_place_index<0>, x + 1.0};  SNK_KEEP(result);
+    } SNK_EXCEPT(TypeError, e) {
+        // L39: return str(e)
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(39);
+        result = std::variant<double, str>{std::in_place_index<1>, tmp_1};  SNK_KEEP(result);
     } SNK_END_TRY
     return result;
 }
 
 // L42: def spread(x):
-Any spread(std::variant<double, Int, std::monostate> x)
+Any spread(Any x)
 {
     SNK_DEF("spread", 42, Any);
 
     Any result = {};
     bool returning = false;
-            SNK_ROOTS(x, result, (std::variant<double, Int, std::monostate>) unpacked44_8,
-                    (std::pair<Any, Any>) items44_8, (Any) a, (Any) b, (str) tmp_1);
+    Any a = py::dyn::unbound();
+    Any b = py::dyn::unbound();
+            SNK_ROOTS(x, result, a, b, (Any) unpacked44_8, (std::pair<Any, Any>) items44_8,
+                    (str) tmp_1);
     SNK_TRY {
-        std::variant<double, Int, std::monostate> unpacked44_8 = x;  SNK_KEEP(unpacked44_8);
+        Any unpacked44_8 = x;  SNK_KEEP(unpacked44_8);
         std::pair<Any, Any> items44_8 =
-                py::dyn::as_pair(py::dyn::run(py::dyn::Op(48), "1*0",
-                {std::visit([](const auto& v) { return py::box(v); }, unpacked44_8)}));
+                py::dyn::as_pair(py::dyn::run(py::dyn::Op(48), "1*0", {unpacked44_8}));
                 SNK_KEEP(items44_8); SNK_DROP(unpacked44_8); SNK_CHECK_GC(44);
-        Any a = std::get<0>(items44_8);  SNK_KEEP(a); SNK_GC();
-        Any b = std::get<1>(items44_8);  SNK_KEEP(b); SNK_DROP(items44_8); SNK_GC();
+        a = std::get<0>(items44_8);  SNK_KEEP(a); SNK_GC();
+        b = std::get<1>(items44_8);  SNK_KEEP(b); SNK_DROP(items44_8); SNK_GC();
+        result = py::box(std::pair<Any, Any>{a, b});  SNK_KEEP(result); SNK_GC();
+        returning = true;
+    } SNK_EXCEPT(TypeError, e) {
+        returning = false;
+        // L47: return str(e)
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
+        result = py::box(tmp_1);  SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
+        returning = true;
+    } SNK_END_GUARD  SNK_DROP(a, b, x); SNK_PASS();
+    if (returning)
+        return result;  SNK_DROP(result);
+    return Any();
+}
+
+// L42: def spread(x):
+Any snk_h_ov200_spread(Int x)
+{
+    SNK_DEF("spread", 42, Any);
+
+    Any result = {};
+    bool returning = false;
+            SNK_ROOTS(x, result, (Int) unpacked44_20000008, (std::pair<Any, Any>) items44_20000008,
+                    (Any) a, (Any) b, (str) tmp_1);
+    SNK_TRY {
+        Int unpacked44_20000008 = x;  SNK_KEEP(unpacked44_20000008);
+        std::pair<Any, Any> items44_20000008 =
+                py::dyn::as_pair(py::dyn::run(py::dyn::Op(48), "1*0",
+                {py::box(unpacked44_20000008)}));  SNK_KEEP(items44_20000008); SNK_CHECK_GC(44);
+        Any a = std::get<0>(items44_20000008);  SNK_KEEP(a); SNK_GC();
+        Any b = std::get<1>(items44_20000008);  SNK_KEEP(b); SNK_DROP(items44_20000008); SNK_GC();
         result = py::box(std::pair<Any, Any>{a, b});  SNK_KEEP(result); SNK_DROP(a, b); SNK_GC();
         returning = true;
     } SNK_EXCEPT(TypeError, e) {
@@ -225,19 +297,73 @@ Any spread(std::variant<double, Int, std::monostate> x)
     return Any();
 }
 
-// L50: def kind(x):
-SNK_SMALL std::pair<str, std::variant<double, Int, std::monostate>> kind(
-        std::variant<double, Int, std::monostate> x)
+// L42: def spread(x):
+Any snk_h_ov250_spread(double x)
 {
-    if (x.index() == 1) {
-        return {"int", std::variant<double, Int, std::monostate>{std::in_place_index<1>,
-                *std::get_if<1>(&x) + 1}};
+    SNK_DEF("spread", 42, Any);
+
+    Any result = {};
+    bool returning = false;
+            SNK_ROOTS(result, (std::pair<Any, Any>) items44_25000008, (Any) a, (Any) b,
+                    (str) tmp_1);
+    SNK_TRY {
+        double unpacked44_25000008 = x;
+        std::pair<Any, Any> items44_25000008 =
+                py::dyn::as_pair(py::dyn::run(py::dyn::Op(48), "1*0",
+                {py::box(unpacked44_25000008)}));  SNK_KEEP(items44_25000008); SNK_CHECK_GC(44);
+        Any a = std::get<0>(items44_25000008);  SNK_KEEP(a); SNK_GC();
+        Any b = std::get<1>(items44_25000008);  SNK_KEEP(b); SNK_DROP(items44_25000008); SNK_GC();
+        result = py::box(std::pair<Any, Any>{a, b});  SNK_KEEP(result); SNK_DROP(a, b); SNK_GC();
+        returning = true;
+    } SNK_EXCEPT(TypeError, e) {
+        returning = false;
+        // L47: return str(e)
+        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
+        result = py::box(tmp_1);  SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
+        returning = true;
+    } SNK_END_TRY
+    if (returning)
+        return result;  SNK_DROP(result);
+    return Any();
+}
+
+// L50: def kind(x):
+Any kind(Any x)
+{
+    SNK_DEF("kind", 50, Any);  SNK_ROOTS(x, (Any) tmp_1, (Int) tmp_2, (Any) tmp_3);
+
+    if (py::any_is_int(x)) {
+        // L52: return "int", x + 1
+        Any tmp_1 = py::box(str("int"));  SNK_KEEP(tmp_1); SNK_GC();
+        Int tmp_2 = py::unbox_int(x, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(52);
+        return py::box(std::pair<Any, Any>{tmp_1, py::box(tmp_2 + 1)});
     }
-    if (x.index() == 0) {
-        return {"float", std::variant<double, Int, std::monostate>{std::in_place_index<0>,
-                *std::get_if<0>(&x) + 1.0}};
+            SNK_GC();
+    if (py::any_is_float(x)) {
+        // L54: return "float", x + 1
+        Any tmp_3 = py::box(str("float"));  SNK_KEEP(tmp_3); SNK_GC();
+        double tmp_4 = py::unbox_float(x, nullptr);  SNK_CHECK_GC(54);
+        return py::box(std::pair<Any, Any>{tmp_3, py::box(tmp_4 + 1.0)});
     }
-    return {"none", x};
+            SNK_GC();
+    return py::box(std::pair<Any, Any>{py::box(str("none")), x});
+}
+
+// L50: def kind(x):
+std::pair<str, Int> snk_h_ov200_kind(Int x)
+{
+    return {"int", x + 1};
+}
+
+// L50: def kind(x):
+std::pair<str, double> snk_h_ov250_kind(double x)
+{
+    SNK_DEF("kind", 50, std::pair<str, double>);
+
+    if (py::any_is_int(py::box(x))) {
+        return {"int", x + 1.0};
+    }
+    return {"float", x + 1.0};
 }
 
 std::variant<double, Int> more_closure_0::operator()()
@@ -304,13 +430,12 @@ void main()
             (py::shadow::ErasedWide) held, (Any) x, (Any) tmp_1,
             (std::variant<double, Int, std::monostate>) tmp_2,
             (std::variant<double, Int, std::monostate>) half_1,
-            (std::variant<double, Int, std::monostate>) first_over_1,
-            (std::variant<double, Int, std::monostate>) first_over_2,
-            (std::variant<double, Int, std::monostate>) first_over_3,
-            (std::variant<double, Int, str>) with_none_1,
-            (std::variant<double, Int, str>) with_none_2,
-            (std::variant<double, Int, str>) with_none_3, (Any) held89, (Any) held89_2,
-            (Any) held89_3, (py::shadow::ErasedWide) held_2, (Any) step,
+            (std::variant<double, Int, std::monostate>) ov200_first_over_1,
+            (std::variant<double, Int, std::monostate>) ov200_first_over_2,
+            (Optional<Int>) ov250_first_over_1, (std::variant<Int, str>) held88,
+            (std::variant<double, str>) held88_2, (Any) held88_3, (Any) held89, (Any) held89_2,
+            (Any) held89_3, (std::pair<str, Int>) snk_u, (std::pair<str, double>) ov250_kind_1,
+            (Any) kind_1, (py::shadow::ErasedWide) held_2, (Any) step,
             (fn<std::variant<double, Int>()>) c, (std::variant<double, Int>) result_1,
             (std::variant<double, Int>) result_2, (list<std::variant<double, Int>>) comp_2,
             (std::variant<double, Int>) elt, (dynamic_int_or_float_more::steps*) steps_1,
@@ -365,64 +490,48 @@ void main()
     }
     py::print(py::box(comp));  SNK_CHECK_GC(86);
     // L87: print(first_over([1, 2.5], 1), first_over([1, 2.5], 7), first_over([3], 0.5))
-    std::variant<double, Int, std::monostate> first_over_1 =
-            dynamic_int_or_float_more::first_over(
+    std::variant<double, Int, std::monostate> ov200_first_over_1 =
+            dynamic_int_or_float_more::snk_h_ov200_first_over(
             list<std::variant<double, Int>>{std::variant<double, Int>{std::in_place_index<1>, 1},
-            std::variant<double, Int>{std::in_place_index<0>, 2.5}},
-            std::variant<double, Int>{std::in_place_index<1>, 1});
-            SNK_KEEP(first_over_1); SNK_CHECK(87);
-    std::variant<double, Int, std::monostate> first_over_2 =
-            dynamic_int_or_float_more::first_over(
+            std::variant<double, Int>{std::in_place_index<0>, 2.5}}, 1);
+            SNK_KEEP(ov200_first_over_1); SNK_CHECK(87);
+    std::variant<double, Int, std::monostate> ov200_first_over_2 =
+            dynamic_int_or_float_more::snk_h_ov200_first_over(
             list<std::variant<double, Int>>{std::variant<double, Int>{std::in_place_index<1>, 1},
-            std::variant<double, Int>{std::in_place_index<0>, 2.5}},
-            std::variant<double, Int>{std::in_place_index<1>, 7});
-            SNK_KEEP(first_over_2); SNK_CHECK(87);
-    std::variant<double, Int, std::monostate> first_over_3 =
-            dynamic_int_or_float_more::first_over(
-            list<std::variant<double, Int>>{std::variant<double, Int>{std::in_place_index<1>, 3}},
-            std::variant<double, Int>{std::in_place_index<0>, 0.5});
-            SNK_KEEP(first_over_3); SNK_CHECK(87);
-    py::print(dynamic_int_or_float_more::union_text_(first_over_1),
-            dynamic_int_or_float_more::union_text_(first_over_2),
-            dynamic_int_or_float_more::union_text_(first_over_3));  SNK_CHECK_GC(87);
+            std::variant<double, Int>{std::in_place_index<0>, 2.5}}, 7);
+            SNK_KEEP(ov200_first_over_2); SNK_CHECK(87);
+    Optional<Int> ov250_first_over_1 =
+            dynamic_int_or_float_more::snk_h_ov250_first_over(list<Int>{3}, 0.5);
+            SNK_KEEP(ov250_first_over_1); SNK_CHECK(87);
+    py::print(dynamic_int_or_float_more::union_text_(ov200_first_over_1),
+            dynamic_int_or_float_more::union_text_(ov200_first_over_2),
+            dynamic_int_or_float_more::union_text_(ov250_first_over_1));  SNK_CHECK_GC(87);
     // L88: print(with_none(1), with_none(0.5), with_none(None))
-    std::variant<double, Int, str> with_none_1 =
-            dynamic_int_or_float_more::with_none(
-            std::variant<double, Int, std::monostate>{std::in_place_index<1>, 1});
-            SNK_KEEP(with_none_1); SNK_CHECK(88);
-    std::variant<double, Int, str> with_none_2 =
-            dynamic_int_or_float_more::with_none(
-            std::variant<double, Int, std::monostate>{std::in_place_index<0>, 0.5});
-            SNK_KEEP(with_none_2); SNK_CHECK(88);
-    std::variant<double, Int, str> with_none_3 =
-            dynamic_int_or_float_more::with_none(
-            std::variant<double, Int, std::monostate>{std::in_place_index<2>});
-            SNK_KEEP(with_none_3); SNK_CHECK(88);
-    py::print(dynamic_int_or_float_more::union_text_(with_none_1),
-            dynamic_int_or_float_more::union_text_(with_none_2),
-            dynamic_int_or_float_more::union_text_(with_none_3));  SNK_CHECK_GC(88);
+    std::variant<Int, str> held88 = dynamic_int_or_float_more::snk_h_ov200_with_none(1);
+            SNK_KEEP(held88); SNK_CHECK(88);
+    std::variant<double, str> held88_2 = dynamic_int_or_float_more::snk_h_ov250_with_none(0.5);
+            SNK_KEEP(held88_2); SNK_CHECK(88);
+    Any held88_3 = dynamic_int_or_float_more::with_none(Any());
+            SNK_KEEP(held88_3); SNK_CHECK_GC(88);
+    py::print_with(" ", " ", dynamic_int_or_float_more::union_text_(held88),
+            dynamic_int_or_float_more::union_text_(held88_2));  SNK_CHECK_GC(88);
+    py::print(held88_3);  SNK_CHECK_GC(88);
     // L89: print(spread(1), spread(1.5), spread(None))
-    Any held89 = dynamic_int_or_float_more::spread(
-            std::variant<double, Int, std::monostate>{std::in_place_index<1>, 1});
-            SNK_KEEP(held89); SNK_CHECK(89);
-    Any held89_2 = dynamic_int_or_float_more::spread(
-            std::variant<double, Int, std::monostate>{std::in_place_index<0>, 1.5});
+    Any held89 = dynamic_int_or_float_more::snk_h_ov200_spread(1);  SNK_KEEP(held89); SNK_CHECK(89);
+    Any held89_2 = dynamic_int_or_float_more::snk_h_ov250_spread(1.5);
             SNK_KEEP(held89_2); SNK_CHECK(89);
-    Any held89_3 = dynamic_int_or_float_more::spread(
-            std::variant<double, Int, std::monostate>{std::in_place_index<2>});
-            SNK_KEEP(held89_3); SNK_CHECK(89);
+    Any held89_3 = dynamic_int_or_float_more::spread(Any());  SNK_KEEP(held89_3); SNK_CHECK_GC(89);
     py::print_in_turn(held89, held89_2, held89_3);  SNK_CHECK_GC(89);
-    py::print(dynamic_int_or_float_more::kind(
-            std::variant<double, Int, std::monostate>{std::in_place_index<1>, 1}),
-            dynamic_int_or_float_more::kind(
-            std::variant<double, Int, std::monostate>{std::in_place_index<0>, 1.0}),
-            dynamic_int_or_float_more::kind(
-            std::variant<double, Int, std::monostate>{std::in_place_index<2>}),
-            dynamic_int_or_float_more::kind(
-            std::variant<double, Int, std::monostate>{std::in_place_index<1>,
+    // L90: print(kind(1), kind(1.0), kind(None), kind(2**64))
+    std::pair<str, Int> snk_u = dynamic_int_or_float_more::snk_h_ov200_kind(1);  SNK_KEEP(snk_u);
+    std::pair<str, double> ov250_kind_1 = dynamic_int_or_float_more::snk_h_ov250_kind(1.0);
+            SNK_KEEP(ov250_kind_1); SNK_CHECK(90);
+    Any kind_1 = dynamic_int_or_float_more::kind(Any());  SNK_KEEP(kind_1); SNK_CHECK_GC(90);
+    py::print(snk_u, ov250_kind_1, kind_1,
+            dynamic_int_or_float_more::snk_h_ov200_kind(
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
-            3, {0u, 0u, 16u}}; return py::bigint::constant_int(k); }())}));  SNK_CHECK_GC(90);
+            3, {0u, 0u, 16u}}; return py::bigint::constant_int(k); }())));  SNK_CHECK_GC(90);
     {
         auto held_2 = list<Any>{py::box(Int(1)), py::box(0.5),
                 py::box(
@@ -483,11 +592,10 @@ void main()
             SNK_KEEP(held98_2); SNK_CHECK(98);
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(Int(1)), py::box(str("i")), py::box(2.5), py::box(str("f"))});
-            SNK_KEEP(tmp_4);
-            SNK_DROP(d, first_over_1, first_over_2, first_over_3, item_1, item_2, comp, comp_2);
-            SNK_DROP(comp_3, elt, elt_2, held85, held85_2, held85_3, held89, held89_2);
-            SNK_DROP(held89_3, steps_1, steps_2, with_none_1, with_none_2, with_none_3);
-            SNK_CHECK_GC(98);
+            SNK_KEEP(tmp_4); SNK_DROP(d, item_1, item_2, kind_1, comp, comp_2, comp_3, elt);
+            SNK_DROP(elt_2, held85, held85_2, held85_3, held88, held88_2, held88_3, held89);
+            SNK_DROP(held89_2, held89_3, ov200_first_over_1, ov200_first_over_2);
+            SNK_DROP(ov250_first_over_1, ov250_kind_1, snk_u, steps_1, steps_2); SNK_CHECK_GC(98);
     Any held98_3 = py::dyn::getitem(tmp_4, py::box(std::get<1>(t) * 5.0));
             SNK_KEEP(held98_3); SNK_DROP(t, tmp_4); SNK_CHECK_GC(98);
     bool held98_4 = py::dyn::is_in(py::box(Int(1)),

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """A module that is loaded."""
 from typing import Any
 

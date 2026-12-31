@@ -34,14 +34,17 @@ Any next_round(Any i)
     SNK_DEF("next_round", 7, Any);
 
     Any y = py::dyn::unbound();
+    Any _ = py::dyn::unbound();
     list<str> out_;
-            SNK_ROOTS(i, y, out_, (Int) _, (Int) ZuZu12_8, (Int) i_2, (Any) tmp_2, (Any) tmp_5,
+            SNK_ROOTS(i, y, _, out_, (Int) ZuZu12_8, (Int) i_2, (Any) tmp_2, (Any) tmp_5,
                     (Any) tmp_7, (Any) tmp_8, (Any) tmp_10);
     y = py::box(2.5);  SNK_KEEP(y); SNK_GC();
-    for (std::int64_t _i_1 = 0; _i_1 < 3; ) {  SNK_GC_POLL(10);
-        const std::int64_t _i_1_end_1 = py::range_block_end(_i_1, 3, 1);
-        for (; _i_1 < _i_1_end_1; _i_1++) {  SNK_GC();
-            Int _ = _i_1;  SNK_KEEP(_);
+    for (std::int64_t snk_u_Zudyn_ZuZu10_4 = 0; snk_u_Zudyn_ZuZu10_4 < 3; ) {  SNK_GC_POLL(10);
+        const std::int64_t snk_u_Zudyn_ZuZu10_4_end_1 =
+                py::range_block_end(snk_u_Zudyn_ZuZu10_4, 3, 1);
+        for (; snk_u_Zudyn_ZuZu10_4 < snk_u_Zudyn_ZuZu10_4_end_1; snk_u_Zudyn_ZuZu10_4++) {
+                    SNK_GC();
+            _ = py::box(Int(snk_u_Zudyn_ZuZu10_4));  SNK_KEEP(_);
             i = py::dyn::iadd(i, py::box(Int(1)));  SNK_KEEP(i); SNK_CHECK(11);
             if (py::dyn::is_just_int(i)) {
                 Int ZuZu12_8 = 0;  SNK_KEEP(ZuZu12_8);
@@ -70,8 +73,9 @@ Any next_round(Any i)
                 i = py::box(i_2);  SNK_KEEP(i);
             } else {
                 bool broke12_8 = false;
-                for (std::int64_t _i_2 = 0; _i_2 < 1; _i_2++) {  SNK_GC();
-                    _ = _i_2;  SNK_KEEP(_);
+                for (std::int64_t snk_u_Zudyn_ZuZu12_8 = 0; snk_u_Zudyn_ZuZu12_8 < 1;
+                        snk_u_Zudyn_ZuZu12_8++) {  SNK_GC();
+                    _ = py::box(Int(snk_u_Zudyn_ZuZu12_8));  SNK_KEEP(_);
                     i = py::dyn::iadd(i, py::box(Int(1)));  SNK_KEEP(i); SNK_CHECK(13);
                     bool value_1;
                     bool quick_1 = false;
@@ -161,23 +165,17 @@ Any next_round(Any i)
     }
     // L23: return out, i
     Any tmp_10 = py::dyn::box_list(out_, "list[str]");
-            SNK_KEEP(tmp_10); SNK_DROP(out_, y); SNK_CHECK_GC(23);
+            SNK_KEEP(tmp_10); SNK_DROP(_, out_, y); SNK_CHECK_GC(23);
     return py::box(std::pair<Any, Any>{tmp_10, i});
 }
 
 // L26: def ends_it(i, k):
-std::tuple<std::variant<double, Int>, std::variant<double, Int>, std::variant<double, Int>> ends_it(
-        std::variant<double, Int> i, std::variant<double, Int> k)
+std::tuple<std::variant<double, Int>, Int, double> snk_h_ov200_ends_it(Int i, double k)
 {
-    SNK_DEF("ends_it", 26,
-            std::tuple<std::variant<double, Int>, std::variant<double, Int>,
-            std::variant<double, Int>>);
+    SNK_DEF("ends_it", 26, std::tuple<std::variant<double, Int>, Int, double>);
 
     std::variant<double, Int> total = std::variant<double, Int>{std::in_place_index<1>, 0};
-            SNK_ROOTS(i, k, total, (std::variant<double, Int>) value_1,
-                    (std::variant<double, Int>) value_2, (std::variant<double, Int>) tmp_5,
-                    (std::variant<double, Int>) tmp_6, (Any) snk_u,
-                    (std::variant<double, Int>) tmp_12, (Any) snk_u_1);
+            SNK_ROOTS(i, total, (std::variant<double, Int>) tmp_3, (Any) snk_u);
     // L28: while total < 1000:
     //          n = 0
     //          while n < 4:
@@ -199,201 +197,341 @@ std::tuple<std::variant<double, Int>, std::variant<double, Int>, std::variant<do
         if (!tmp_1)
             break;  SNK_POLL(28);
         std::int64_t n = 0;
-        bool broke30_8 = false;
+        bool broke30_20000008 = false;
         while (n < 4) {  SNK_GC_POLL(30);
             n += 1;
-            std::variant<double, Int> value_1 = py::unset<std::variant<double, Int>>();
-                    SNK_KEEP(value_1);
-            bool quick_1 = false;
-            while (!quick_1) {
-                const Any total_5 = py::dyn::quick_boxed(total);
-                const Any i_11 = py::dyn::quick_boxed(i);
-                const Any k_5 = py::dyn::quick_boxed(k);
-                double left_7 = 0.0;
-                double right_1 = 0.0;
-                if (!py::dyn::quick_floats(i_11, k_5, left_7, right_1))
-                    break;
-                const double real_8 = left_7 * right_1;
-                double real_9 = 0.0;
-                if (!py::dyn::quick_exact(n, real_9))
-                    break;
-                const double real_10 = real_8 + real_9;
-                double real_11 = 0.0;
-                if (!py::dyn::quick_real(total_5, real_11))
-                    break;
-                const double real_12 = real_11 + real_10;
-                value_1 = py::dyn::quick_num(real_12);
-                quick_1 = true;
+            // L32: total += i * k + n
+            double tmp_2 = py::num::to_float(total);  SNK_CHECK(32);
+            double value_1{};
+            SNK_REQUIRE(py::to_float(i, value_1), 32);
+            total = std::variant<double, Int>{std::in_place_index<0>,
+                    tmp_2 + (value_1 * k + static_cast<double>(n))};  SNK_KEEP(total);
+            i = py::own::mod<1>(py::own::add<1>(i * 3, Int(1)), Int(17));  SNK_KEEP(i);
+            if (py::mod(*std::get_if<0>(&total), 7.0) == 0) {
+                broke30_20000008 = true;
                 break;
             }
+        }
+        if (!broke30_20000008) {
+            total = py::num::add(total, 1);  SNK_KEEP(total); SNK_CHECK(37);
+            bool value_2;
+            bool quick_1 = false;
             while (!quick_1) {
-                const Any total_6 = py::dyn::quick_boxed(total);
-                const Any i_12 = py::dyn::quick_boxed(i);
-                const Any k_6 = py::dyn::quick_boxed(k);
+                const Any total_15 = py::dyn::quick_boxed(total);
+                std::int64_t i_30 = 0;
+                if (!py::quick_int(i, i_30))
+                    break;
                 Any sum_1 = {};
-                if (!py::dyn::quick_mul(i_12, k_6, sum_1))
+                if (!py::dyn::quick_add(total_15, py::box(Int(i_30)), sum_1))
                     break;
                 if (!py::dyn::quick_number(sum_1))
                     break;
-                Any sum_2 = {};
-                if (!py::dyn::quick_add(sum_1, py::box(Int(n)), sum_2))
+                std::int64_t n_31 = 0;
+                if (!py::dyn::quick_small(sum_1, n_31))
                     break;
-                if (!py::dyn::quick_number(sum_2))
+                std::int64_t n_32 = 0;
+                if (!py::quick_mod(n_31, 5, n_32))
                     break;
-                Any sum_3 = {};
-                if (!py::dyn::quick_add(total_6, sum_2, sum_3))
-                    break;
-                if (!py::dyn::quick_number(sum_3))
-                    break;
-                value_1 = py::dyn::quick_num(sum_3);
+                value_2 = n_32 == 0;
                 quick_1 = true;
                 break;
             }
-                    SNK_KEEP(value_1);
             if (!quick_1) {
-                std::variant<double, Int> tmp_2 = py::num::mul(i, k);  SNK_CHECK(32);
-                std::variant<double, Int> tmp_3 = py::num::add(tmp_2, n);  SNK_CHECK(32);
-                std::variant<double, Int> tmp_4 = py::num::add(total, tmp_3);  SNK_CHECK(32);
-                value_1 = tmp_4;  SNK_KEEP(value_1); SNK_CHECK(32);
-            }
-            total = value_1;  SNK_KEEP(total);
-            std::variant<double, Int> value_2 = py::unset<std::variant<double, Int>>();
-                    SNK_KEEP(value_2);
-            bool quick_2 = false;
-            while (!quick_2) {
-                const Any i_15 = py::dyn::quick_boxed(i);
-                Any sum_4 = {};
-                if (!py::dyn::quick_mul(i_15, py::box(Int(3)), sum_4))
-                    break;
-                if (!py::dyn::quick_number(sum_4))
-                    break;
-                Any sum_5 = {};
-                if (!py::dyn::quick_add(sum_4, py::box(Int(1)), sum_5))
-                    break;
-                if (!py::dyn::quick_number(sum_5))
-                    break;
-                std::int64_t n_7 = 0;
-                if (!py::dyn::quick_small(sum_5, n_7))
-                    break;
-                std::int64_t n_8 = 0;
-                if (!py::quick_mod(n_7, 17, n_8))
-                    break;
-                value_2 = py::dyn::quick_num(Int(n_8));
-                quick_2 = true;
-                break;
-            }
-                    SNK_KEEP(value_2);
-            if (!quick_2) {
-                std::variant<double, Int> tmp_5 = py::num::mul(i, 3);
-                        SNK_KEEP(tmp_5); SNK_CHECK(33);
-                std::variant<double, Int> tmp_6 = py::num::add(tmp_5, 1);
-                        SNK_KEEP(tmp_6); SNK_CHECK(33);
-                Any snk_u = std::visit([](const auto& v) { return py::box(v); }, tmp_6);
-                        SNK_KEEP(snk_u); SNK_DROP(tmp_5, tmp_6);
-                Any tmp_7 = py::dyn::mod(snk_u, py::box(Int(17)));  SNK_DROP(snk_u); SNK_CHECK(33);
-                std::variant<double, Int> tmp_8 =
-                        py::dyn::to_union<std::variant<double, Int>>(tmp_7, "float | int");
-                        SNK_CHECK(33);
-                value_2 = tmp_8;  SNK_KEEP(value_2); SNK_CHECK(33);
-            }
-            i = value_2;  SNK_KEEP(i);
-            bool value_3;
-            bool quick_3 = false;
-            while (!quick_3) {
-                const Any total_7 = py::dyn::quick_boxed(total);
-                std::int64_t n_9 = 0;
-                if (!py::dyn::quick_small(total_7, n_9))
-                    break;
-                std::int64_t n_10 = 0;
-                if (!py::quick_mod(n_9, 7, n_10))
-                    break;
-                value_3 = n_10 == 0;
-                quick_3 = true;
-                break;
-            }
-            if (!quick_3) {
-                Any tmp_9 =
-                        py::dyn::mod(std::visit([](const auto& v) { return py::box(v); }, total),
-                        py::box(Int(7)));  SNK_CHECK(34);
-                std::variant<double, Int> tmp_10 =
-                        py::dyn::to_union<std::variant<double, Int>>(tmp_9, "float | int");
-                        SNK_CHECK(34);
-                bool tmp_11 = py::num::eq(tmp_10, 0);  SNK_CHECK(34);
-                value_3 = tmp_11;  SNK_CHECK(34);
-            }
-                    SNK_DROP(value_1, value_2);
-            if (value_3) {
-                broke30_8 = true;
-                break;
-            }
-        }
-        if (!broke30_8) {
-            total = py::num::add(total, 1);  SNK_KEEP(total); SNK_CHECK(37);
-            bool value_4;
-            bool quick_4 = false;
-            while (!quick_4) {
-                const Any total_10 = py::dyn::quick_boxed(total);
-                const Any i_18 = py::dyn::quick_boxed(i);
-                Any sum_6 = {};
-                if (!py::dyn::quick_add(total_10, i_18, sum_6))
-                    break;
-                if (!py::dyn::quick_number(sum_6))
-                    break;
-                std::int64_t n_11 = 0;
-                if (!py::dyn::quick_small(sum_6, n_11))
-                    break;
-                std::int64_t n_12 = 0;
-                if (!py::quick_mod(n_11, 5, n_12))
-                    break;
-                value_4 = n_12 == 0;
-                quick_4 = true;
-                break;
-            }
-            if (!quick_4) {
-                std::variant<double, Int> tmp_12 = py::num::add(total, i);
-                        SNK_KEEP(tmp_12); SNK_CHECK(38);
-                Any snk_u_1 = std::visit([](const auto& v) { return py::box(v); }, tmp_12);
-                        SNK_KEEP(snk_u_1); SNK_DROP(tmp_12);
-                Any tmp_13 = py::dyn::mod(snk_u_1, py::box(Int(5)));
-                        SNK_DROP(snk_u_1); SNK_CHECK(38);
-                std::variant<double, Int> tmp_14 =
-                        py::dyn::to_union<std::variant<double, Int>>(tmp_13, "float | int");
+                std::variant<double, Int> tmp_3 = py::num::add(total, i);
+                        SNK_KEEP(tmp_3); SNK_CHECK(38);
+                Any snk_u = std::visit([](const auto& v) { return py::box(v); }, tmp_3);
+                        SNK_KEEP(snk_u); SNK_DROP(tmp_3);
+                Any tmp_4 = py::dyn::mod(snk_u, py::box(Int(5)));  SNK_DROP(snk_u); SNK_CHECK(38);
+                std::variant<double, Int> tmp_5 =
+                        py::dyn::to_union<std::variant<double, Int>>(tmp_4, "float | int");
                         SNK_CHECK(38);
-                bool tmp_15 = py::num::eq(tmp_14, 0);  SNK_CHECK(38);
-                value_4 = tmp_15;  SNK_CHECK(38);
+                bool tmp_6 = py::num::eq(tmp_5, 0);  SNK_CHECK(38);
+                value_2 = tmp_6;  SNK_CHECK(38);
             }
-            if (value_4) {
+            if (value_2) {
                 break;
             }
-            bool value_5;
-            bool quick_5 = false;
-            while (!quick_5) {
-                const Any i_19 = py::dyn::quick_boxed(i);
-                std::int64_t n_13 = 0;
-                if (!py::dyn::quick_small(i_19, n_13))
-                    break;
-                std::int64_t n_14 = 0;
-                if (!py::quick_mod(n_13, 2, n_14))
-                    break;
-                value_5 = n_14 == 0;
-                quick_5 = true;
-                break;
-            }
-            if (!quick_5) {
-                Any tmp_16 = py::dyn::mod(std::visit([](const auto& v) { return py::box(v); }, i),
-                        py::box(Int(2)));  SNK_CHECK(40);
-                std::variant<double, Int> tmp_17 =
-                        py::dyn::to_union<std::variant<double, Int>>(tmp_16, "float | int");
-                        SNK_CHECK(40);
-                bool tmp_18 = py::num::eq(tmp_17, 0);  SNK_CHECK(40);
-                value_5 = tmp_18;  SNK_CHECK(40);
-            }
-            if (value_5) {
-                k = py::num::add(k, 1);  SNK_KEEP(k); SNK_CHECK(41);
+            if (static_cast<std::int64_t>(i.low_bits() & 1ULL) == 0) {
+                k += 1.0;
                 continue;
             }
         }
-        k = py::num::add(k, 2);  SNK_KEEP(k); SNK_CHECK(43);
+        k += 2.0;
+    }
+    return {total, i, k};
+}
+
+// L26: def ends_it(i, k):
+std::tuple<Int, Int, Int> snk_h_ov250_ends_it(Int i, Int k)
+{
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t i_1 = 0;
+            if (!py::quick_int(i, i_1))
+                break;
+            std::int64_t k_1 = 0;
+            if (!py::quick_int(k, k_1))
+                break;
+            bool left_1 = false;
+            std::int64_t n_1 = 0;
+            bool broke30 = false;
+            std::int64_t total_1 = 0;
+            std::int64_t i_3 = i_1;
+            std::int64_t k_2 = k_1;
+            while (true) {
+                if (py::quick_poll()) {
+                    left_1 = true;
+                    break;
+                }
+                const std::int64_t n_2 = n_1;
+                const bool broke30_2 = broke30;
+                const std::int64_t total_2 = total_1;
+                const std::int64_t i_4 = i_3;
+                const std::int64_t k_3 = k_2;
+                if (total_2 < 1000) {
+                    bool left_2 = false;
+                    std::int64_t n_3 = 0;
+                    std::int64_t total_3 = total_2;
+                    std::int64_t i_6 = i_4;
+                    bool broke30_3 = false;
+                    while (true) {
+                        if (py::quick_poll()) {
+                            left_2 = true;
+                            break;
+                        }
+                        const std::int64_t n_4 = n_3;
+                        const std::int64_t total_4 = total_3;
+                        const std::int64_t i_7 = i_6;
+                        const bool broke30_4 = broke30_3;
+                        if (n_4 < 4) {
+                            std::int64_t n_5 = 0;
+                            if (!py::quick_add(n_4, 1, n_5)) {
+                                left_2 = true;
+                                break;
+                            }
+                            std::int64_t n_6 = 0;
+                            if (!py::quick_mul(i_7, k_3, n_6)) {
+                                left_2 = true;
+                                break;
+                            }
+                            std::int64_t n_7 = 0;
+                            if (!py::quick_add(n_6, n_5, n_7)) {
+                                left_2 = true;
+                                break;
+                            }
+                            std::int64_t n_8 = 0;
+                            if (!py::quick_add(total_4, n_7, n_8)) {
+                                left_2 = true;
+                                break;
+                            }
+                            std::int64_t n_9 = 0;
+                            if (!py::quick_mul(i_7, 3, n_9)) {
+                                left_2 = true;
+                                break;
+                            }
+                            std::int64_t n_10 = 0;
+                            if (!py::quick_add(n_9, 1, n_10)) {
+                                left_2 = true;
+                                break;
+                            }
+                            std::int64_t n_11 = 0;
+                            if (!py::quick_mod(n_10, 17, n_11)) {
+                                left_2 = true;
+                                break;
+                            }
+                            std::int64_t n_12 = 0;
+                            if (!py::quick_mod(n_8, 7, n_12)) {
+                                left_2 = true;
+                                break;
+                            }
+                            if (n_12 == 0) {
+                                n_3 = n_5;
+                                total_3 = n_8;
+                                i_6 = n_11;
+                                broke30_3 = true;
+                                break;
+                            }
+                            n_3 = n_5;
+                            total_3 = n_8;
+                            i_6 = n_11;
+                            continue;
+                        }
+                        break;
+                    }
+                    if (left_2) {
+                        left_1 = true;
+                        break;
+                    }
+                    const std::int64_t n_13 = n_3;
+                    const std::int64_t total_5 = total_3;
+                    const std::int64_t i_8 = i_6;
+                    const bool broke30_5 = broke30_3;
+                    if (broke30_5) {
+                        std::int64_t n_14 = 0;
+                        if (!py::quick_add(k_3, 2, n_14)) {
+                            left_1 = true;
+                            break;
+                        }
+                        n_1 = n_13;
+                        broke30 = broke30_5;
+                        total_1 = total_5;
+                        i_3 = i_8;
+                        k_2 = n_14;
+                        continue;
+                    }
+                    std::int64_t n_15 = 0;
+                    if (!py::quick_add(total_5, 1, n_15)) {
+                        left_1 = true;
+                        break;
+                    }
+                    std::int64_t n_16 = 0;
+                    if (!py::quick_add(n_15, i_8, n_16)) {
+                        left_1 = true;
+                        break;
+                    }
+                    std::int64_t n_17 = 0;
+                    if (!py::quick_mod(n_16, 5, n_17)) {
+                        left_1 = true;
+                        break;
+                    }
+                    if (n_17 == 0) {
+                        n_1 = n_13;
+                        broke30 = broke30_5;
+                        total_1 = n_15;
+                        i_3 = i_8;
+                        break;
+                    }
+                    std::int64_t n_18 = 0;
+                    if (!py::quick_mod(i_8, 2, n_18)) {
+                        left_1 = true;
+                        break;
+                    }
+                    if (n_18 == 0) {
+                        std::int64_t n_19 = 0;
+                        if (!py::quick_add(k_3, 1, n_19)) {
+                            left_1 = true;
+                            break;
+                        }
+                        n_1 = n_13;
+                        broke30 = broke30_5;
+                        total_1 = n_15;
+                        i_3 = i_8;
+                        k_2 = n_19;
+                        continue;
+                    }
+                    std::int64_t n_20 = 0;
+                    if (!py::quick_add(k_3, 2, n_20)) {
+                        left_1 = true;
+                        break;
+                    }
+                    n_1 = n_13;
+                    broke30 = broke30_5;
+                    total_1 = n_15;
+                    i_3 = i_8;
+                    k_2 = n_20;
+                    continue;
+                }
+                break;
+            }
+            if (left_1)
+                break;
+            const std::int64_t n_21 = n_1;
+            const bool broke30_6 = broke30;
+            const std::int64_t total_6 = total_1;
+            const std::int64_t i_9 = i_3;
+            const std::int64_t k_4 = k_2;
+            return std::tuple<Int, Int, Int>{Int(total_6), Int(i_9), Int(k_4)};
+        }
+    }
+    static constexpr py::Function fn_{"ends_it", snk_file_, 26};
+    SNK_FRAME(std::tuple<Int, Int, Int>);
+    SNK_ENTER();
+    Int total = 0;
+    while (total < 1000) {  SNK_GC_WITH(i, k, total); SNK_POLL(28);
+        std::int64_t n = 0;
+        bool broke30_25000008 = false;
+        while (n < 4) {  SNK_GC_WITH(i, k, total); SNK_POLL(30);
+            n += 1;
+            total += py::own::add<1>(i * k, py::small(n));
+            i = py::own::mod<1>(py::own::add<1>(i * 3, Int(1)), Int(17));
+            if (total % 7 == 0) {
+                broke30_25000008 = true;
+                break;
+            }
+        }
+        if (!broke30_25000008) {
+            total += 1;
+            if (py::own::mod<1>(total + i, Int(5)) == 0) {
+                break;
+            }
+            if (static_cast<std::int64_t>(i.low_bits() & 1ULL) == 0) {
+                k += 1;
+                continue;
+            }
+        }
+        k += 2;
+    }
+    return {total, i, k};
+}
+
+// L26: def ends_it(i, k):
+std::tuple<std::variant<double, Int>, double, Int> snk_h_ov300_ends_it(double i, Int k)
+{
+    SNK_DEF("ends_it", 26, std::tuple<std::variant<double, Int>, double, Int>);
+
+    std::variant<double, Int> total = std::variant<double, Int>{std::in_place_index<1>, 0};
+            SNK_ROOTS(k, total);
+    // L28: while total < 1000:
+    //          n = 0
+    //          while n < 4:
+    //              n += 1
+    //              total += i * k + n
+    //              i = (i * 3 + 1) % 17
+    //              if total % 7 == 0:
+    //                  break
+    //          else:
+    //              total += 1
+    //              if (total + i) % 5 == 0:
+    //                  break
+    //              if i % 2 == 0:
+    //                  k += 1
+    //                  continue
+    //          k += 2
+    while (true) {  SNK_GC();
+        bool tmp_1 = py::num::lt(total, 1000);  SNK_CHECK(28);
+        if (!tmp_1)
+            break;  SNK_POLL(28);
+        std::int64_t n = 0;
+        bool broke30_30000008 = false;
+        while (n < 4) {  SNK_GC_POLL(30);
+            n += 1;
+            // L32: total += i * k + n
+            double tmp_2 = py::num::to_float(total);  SNK_CHECK(32);
+            double value_1{};
+            SNK_REQUIRE(py::to_float(k, value_1), 32);
+            total = std::variant<double, Int>{std::in_place_index<0>,
+                    tmp_2 + (i * value_1 + static_cast<double>(n))};  SNK_KEEP(total);
+            i = py::mod(i * 3.0 + 1.0, 17.0);
+            if (py::mod(*std::get_if<0>(&total), 7.0) == 0) {
+                broke30_30000008 = true;
+                break;
+            }
+        }
+        if (!broke30_30000008) {
+            total = py::num::add(total, 1);  SNK_KEEP(total); SNK_CHECK(37);
+            // L38: if (total + i) % 5 == 0:
+            //          break
+            double tmp_3 = py::num::to_float(total);  SNK_CHECK(38);
+            if (py::mod(tmp_3 + i, 5.0) == 0) {
+                break;
+            }
+            if (py::mod(i, 2.0) == 0) {
+                k += 1;  SNK_KEEP(k);
+                continue;
+            }
+        }
+        k += 2;  SNK_KEEP(k);
     }
     return {total, i, k};
 }
@@ -485,13 +623,9 @@ std::pair<list<std::pair<Int, Int>>, Int> finds(Int limit)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Int) start_1, (Any) next_round_1, (Int) start_2,
-            (
-            std::tuple<std::variant<double, Int>, std::variant<double, Int>,
-            std::variant<double, Int>>) ends_it_1, (Int) start_3,
-            (
-            std::tuple<std::variant<double, Int>, std::variant<double, Int>,
-            std::variant<double, Int>>) ends_it_2, (Int) start_4, (Any) next_round_2);
+    SNK_ROOTS((Int) start_1, (Any) next_round_1,
+            (std::tuple<std::variant<double, Int>, Int, double>) ov200_ends_it_1,
+            (std::tuple<Int, Int, Int>) ov250_ends_it_1, (Int) start_4, (Any) next_round_2);
 
     for (std::int64_t start_i_1 = 0; start_i_1 < 5; ) {  SNK_GC_POLL(63);
 
@@ -505,35 +639,27 @@ void snk_h_top()
             Int start_1 = dynamic_loop_else_jumps::start;  SNK_KEEP(start_1);
             Any next_round_1 = dynamic_loop_else_jumps::next_round(py::box(start_1));
                     SNK_KEEP(next_round_1); SNK_CHECK(64);
-            Int start_2 = dynamic_loop_else_jumps::start;  SNK_KEEP(start_2);
-            std::tuple<std::variant<double, Int>, std::variant<double, Int>,
-                    std::variant<double, Int>> ends_it_1 =
-                    dynamic_loop_else_jumps::ends_it(
-                    std::variant<double, Int>{std::in_place_index<1>, start_2},
-                    std::variant<double, Int>{std::in_place_index<0>, 2.5});
-                    SNK_KEEP(ends_it_1); SNK_CHECK(64);
-            Int start_3 = dynamic_loop_else_jumps::start;  SNK_KEEP(start_3);
-            std::tuple<std::variant<double, Int>, std::variant<double, Int>,
-                    std::variant<double, Int>> ends_it_2 =
-                    dynamic_loop_else_jumps::ends_it(
-                    std::variant<double, Int>{std::in_place_index<1>, start_3},
-                    std::variant<double, Int>{std::in_place_index<1>, 1});
-                    SNK_KEEP(ends_it_2); SNK_CHECK(64);
+            Int start_2 = dynamic_loop_else_jumps::start;
+            std::tuple<std::variant<double, Int>, Int, double> ov200_ends_it_1 =
+                    dynamic_loop_else_jumps::snk_h_ov200_ends_it(start_2, 2.5);
+                    SNK_KEEP(ov200_ends_it_1); SNK_CHECK(64);
+            Int start_3 = dynamic_loop_else_jumps::start;
+            std::tuple<Int, Int, Int> ov250_ends_it_1 =
+                    dynamic_loop_else_jumps::snk_h_ov250_ends_it(start_3, 1);
+                    SNK_KEEP(ov250_ends_it_1); SNK_CHECK(64);
             Int start_4 = dynamic_loop_else_jumps::start;  SNK_KEEP(start_4);
             std::pair<list<std::pair<Int, Int>>, Int> finds_1 =
                     dynamic_loop_else_jumps::finds(start_4 * 4);  SNK_CHECK(64);
-            py::print(next_round_1, ends_it_1, ends_it_2, finds_1);
-                    SNK_DROP(ends_it_1, ends_it_2, next_round_1); SNK_CHECK(64);
+            py::print(next_round_1, ov200_ends_it_1, ov250_ends_it_1, finds_1);
+                    SNK_DROP(next_round_1, ov200_ends_it_1, ov250_ends_it_1); SNK_CHECK(64);
         }
     }
     // L65: print(next_round(True), ends_it(2.0, 3))
     Any next_round_2 = dynamic_loop_else_jumps::next_round(py::box(true));
             SNK_KEEP(next_round_2); SNK_CHECK_GC(65);
-    std::tuple<std::variant<double, Int>, std::variant<double, Int>,
-            std::variant<double, Int>> ends_it_3 =
-            dynamic_loop_else_jumps::ends_it(std::variant<double, Int>{std::in_place_index<0>, 2.0},
-            std::variant<double, Int>{std::in_place_index<1>, 3});  SNK_CHECK(65);
-    py::print(next_round_2, ends_it_3);  SNK_DROP(next_round_2); SNK_CHECK_GC(65);
+    std::tuple<std::variant<double, Int>, double, Int> ov300_ends_it_1 =
+            dynamic_loop_else_jumps::snk_h_ov300_ends_it(2.0, 3);  SNK_CHECK(65);
+    py::print(next_round_2, ov300_ends_it_1);  SNK_DROP(next_round_2); SNK_CHECK_GC(65);
 }
 
 // The module's initialisation (dynamic_loop_else_jumps.py's top): it runs once, at the first import

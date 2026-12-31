@@ -66,7 +66,7 @@ struct W : Object {
     SNK_SMALL bool eq_(Any o);
 
     // L17: def __ge__(self, o):
-    SNK_SMALL bool snk_u_ZuZuge_Zu(Any o);
+    SNK_SMALL bool snk_u_ZuZuge_Zu(W* o);
 
     // L14: class W:
     bool snk_u_ZuZule_Zu(Any other);

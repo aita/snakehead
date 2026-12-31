@@ -114,7 +114,7 @@ struct Other : Object {
 };
 
 // L62: def total(items):
-Int total(Any items);
+Any total(Any items);
 
 // L69: def names(items):
 list<str> names(list<std::variant<Circle*, Other*, Square*>> items);

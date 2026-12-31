@@ -5,10 +5,10 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// itertools for dynamic code: accumulate, chain, compress, count, dropwhile, filterfalse, groupby,
-//         starmap,
-// takewhile and zip_longest over values of any types (compiler/ocaml/src/syntax/twins.ml); the
-//         others are
+// itertools for dynamic code: accumulate, chain, compress, count, cycle, dropwhile, filterfalse,
+//         groupby, islice,
+// pairwise, product, repeat, starmap, takewhile, tee and zip_longest over values of any types
+//         (compiler/ocaml/src/syntax/twins.ml); the others are
 // the typed module's, which take Anys as they are.
 //
 // The docstrings and the shape of the loops are from CPython 3.14's Doc/library/itertools.rst and
@@ -30,14 +30,14 @@ using py::Any, py::Generator;
 
 _starred::_starred(Any function, Any iterable) : function(function), iterable(iterable) {}
 
-// L183: for: the body, to its next yield (false when it ends)
+// L247: for: the body, to its next yield (false when it ends)
 bool _starred::body_1(Any& out)
 {
     switch (tstate_1) {
     case 0:
-        while (generator_1->next(_dyn_args_183_4)) {
-            args = _dyn_args_183_4;
-            // L184: yield function(*args)
+        while (generator_1->next(_dyn_args_247_4)) {
+            args = _dyn_args_247_4;
+            // L248: yield function(*args)
             tmp_2 = py::dyn::positional_of(args);
             if (py::raised()) {
                 tstate_1 = 0;
@@ -82,7 +82,7 @@ bool _starred::snk_h_step(Any& out)
         return py::detail::already_running();
     case 0:
         args = py::dyn::unbound();
-        // L183: for args in iterable:
+        // L247: for args in iterable:
         tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {iterable}));  SNK_LEAVE_PASS();
         generator_1 = tmp_1;
     case 1:;
@@ -121,13 +121,13 @@ void _starred::snk_h_release()
     hexc_1 = nullptr;
 }
 
-// L21: def _starmap(function: Any, iterable: Any, /) -> Any:
+// L22: def _starmap(function: Any, iterable: Any, /) -> Any:
 SNK_SMALL Any _starmap(Any function, Any iterable)
 {
     SNK_LIB_FRAME(Any);
 
-    // L21: def _starmap(function: Any, iterable: Any, /) -> Any: ...
-    Any tmp_1 = py::dyn::starmap_of(function, iterable);  SNK_CHECK(21);
+    // L22: def _starmap(function: Any, iterable: Any, /) -> Any: ...
+    Any tmp_1 = py::dyn::starmap_of(function, iterable);  SNK_CHECK(22);
     return tmp_1;
 }
 
@@ -135,16 +135,16 @@ SNK_SMALL Any _starmap(Any function, Any iterable)
 
 namespace snk::_dyn_itertools {
 
-// L177: def starmap(function, iterable, /):
+// L241: def starmap(function, iterable, /):
 // Return an iterator whose values are returned from the function evaluated with an argument tuple
 //         taken from the given sequence.
 Any starmap(Any function, Any iterable)
 {
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), function, iterable, (Any) boolop);
 
-    // L179: return _starmap(function, iterable) or _starred(function, iterable)
-    Any boolop = py::dyn::starmap_of(function, iterable);  SNK_KEEP(boolop); SNK_CHECK(179);
-    bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK(179);
+    // L243: return _starmap(function, iterable) or _starred(function, iterable)
+    Any boolop = py::dyn::starmap_of(function, iterable);  SNK_KEEP(boolop); SNK_CHECK(243);
+    bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK(243);
     if (!tmp_1) {
         boolop = py::dyn::from_generator(py::make<_dyn_itertools::_starred>(function, iterable));
                 SNK_KEEP(boolop);
@@ -159,9 +159,9 @@ void snk_h_top()
 
     _dyn_itertools::_missing = py::stored_global<Any>(py::dyn::unbound());
 
-    // L16: _missing = object()
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_CHECK(16);
-    _dyn_itertools::_missing = py::stored_global<Any>(tmp_1);  SNK_CHECK(16);
+    // L17: _missing = object()
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_CHECK(17);
+    _dyn_itertools::_missing = py::stored_global<Any>(tmp_1);  SNK_CHECK(17);
 }
 
 // The module's initialisation (../../stdlib/_dyn_itertools.py's top): it runs once, at the first
@@ -192,7 +192,7 @@ void _starred::trace_fields(py::Tracer& t) const
     py::trace(t, this->function);
     py::trace(t, this->iterable);
     py::trace(t, this->args);
-    py::trace(t, this->_dyn_args_183_4);
+    py::trace(t, this->_dyn_args_247_4);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
     py::trace(t, this->tmp_3);

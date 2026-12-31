@@ -15,8 +15,8 @@ class Told(Num): heap
   def __iadd__(o: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Known, Below, Low; may allocate; escapes self, o
 def show(xs: tuple[Any, ...]) -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Known, Below, Low, KeyboardInterrupt; may allocate
 def operators() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Known, Below, Low, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
-def numbers(n: int) -> Generator[Any, Any, Any]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes n
-def around(n: int) -> Generator[Any, Any, None]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes n
+def numbers(n: int) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Known, Below, Low, KeyboardInterrupt; may allocate; escapes n
+def around(n: int) -> Generator[Any, Any, None]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Known, Below, Low, KeyboardInterrupt; may allocate; escapes n
 def lists() -> Generator[Any, Any, Any]: generator; may raise KeyboardInterrupt, RecursionError; may allocate
 class Bag: heap
   field xs: Any
@@ -49,4 +49,4 @@ def Bag___iter__(self: Bag) -> Generator[Any, Any, Any]: generator; may raise Ty
 def Turns__snk_iterate(self: Turns) -> Generator[Any, Any, Any]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes self
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Known, Below, Low, UnicodeEncodeError, KeyboardInterrupt, UnboundLocalError, BaseException, UnicodeDecodeError, MemoryError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Known, Below, Low, UnicodeEncodeError, KeyboardInterrupt, UnboundLocalError, BaseException, UnicodeDecodeError, MemoryError; may allocate
-cpp-interface 84086315a82507167ee48a62c323dee3
+cpp-interface 7e48b4128ee41bbeb1d3680115720c48

@@ -3,75 +3,115 @@ file dynamic_loop_else_jumps.cppm dynamic_loop_else_jumps.py
 file dynamic_loop_else_jumps.impl.cpp dynamic_loop_else_jumps.py
 32 7 def next_round(i):
 36 8 out = []
-40 9 y = 2.5
-41 10 for _ in range(3):
-45 11 i += 1
-46 12 for _ in range(1):
-52 13 i += 1
-53 14 if i % 3 == 0:
-54 15 break
-58 16 out.append(repr(y))
-61 12 for _ in range(1):
-62 18 if i % 4 == 0:
-63 12 for _ in range(1):
-64 19 continue
-66 20 if (i + 0) % 2 == 0:
-67 21 y = [i]
-70 12 for _ in range(1):
-75 13 i += 1
-76 14 if i % 3 == 0:
-97 15 break
-101 16 out.append(repr(y))
-104 12 for _ in range(1):
-105 18 if i % 4 == 0:
-126 19 continue
-128 20 if (i + 0) % 2 == 0:
-154 21 y = [i]
-158 22 y = {"k": i}
-163 23 return out, i
-f 33 166 7 next_round
-169 26 def ends_it(i, k):
-176 27 total = 0
-197 28 while total < 1000:
-201 29 n = 0
-202 30 while n < 4:
-204 31 n += 1
-205 32 total += i * k + n
-260 33 i = (i * 3 + 1) % 17
-300 34 if total % 7 == 0:
-326 35 break
-330 30 while n < 4:
-331 37 total += 1
-332 38 if (total + i) % 5 == 0:
-366 39 break
-368 40 if i % 2 == 0:
-392 41 k += 1
-393 42 continue
-396 43 k += 2
-398 44 return total, i, k
-f 171 399 26 ends_it
-402 47 def finds(limit):
-406 48 found = []
-407 49 last = 0
-418 50 for a in range(2, limit):
-430 51 for b in range(2, a):
-435 52 last = a * b - b * 2 + a % b
-436 51 for b in range(2, a):
-437 53 if a % b == 0 and b * b <= a * 2:
-438 54 break
-451 51 for b in range(2, a):
-463 52 last = a * b - b * 2 + a % b
-465 53 if a % b == 0 and b * b <= a * 2:
-466 54 break
-472 51 for b in range(2, a):
-473 56 found.append((a, last))
-474 57 last = -1
-475 58 continue
-477 59 last += 1
-481 60 return found, last
-f 403 482 47 finds
-485 63 for start in range(5):
-505 64 print(next_round(start), ends_it(start, 2.5), ends_it(start, 1), finds(start * 4))
-530 65 print(next_round(True), ends_it(2.0, 3))
-f 486 537 1 <module>
-541 63 for start in range(5):
+41 9 y = 2.5
+42 10 for _ in range(3):
+48 11 i += 1
+49 12 for _ in range(1):
+55 13 i += 1
+56 14 if i % 3 == 0:
+57 15 break
+61 16 out.append(repr(y))
+64 12 for _ in range(1):
+65 18 if i % 4 == 0:
+66 12 for _ in range(1):
+67 19 continue
+69 20 if (i + 0) % 2 == 0:
+70 21 y = [i]
+73 12 for _ in range(1):
+79 13 i += 1
+80 14 if i % 3 == 0:
+101 15 break
+105 16 out.append(repr(y))
+108 12 for _ in range(1):
+109 18 if i % 4 == 0:
+130 19 continue
+132 20 if (i + 0) % 2 == 0:
+158 21 y = [i]
+162 22 y = {"k": i}
+167 23 return out, i
+f 33 170 7 next_round
+173 26 def ends_it(i, k):
+177 27 total = 0
+195 28 while total < 1000:
+199 29 n = 0
+200 30 while n < 4:
+202 31 n += 1
+204 32 total += i * k + n
+209 33 i = (i * 3 + 1) % 17
+210 34 if total % 7 == 0:
+211 35 break
+215 30 while n < 4:
+216 37 total += 1
+217 38 if (total + i) % 5 == 0:
+252 39 break
+254 40 if i % 2 == 0:
+255 41 k += 1
+256 42 continue
+259 43 k += 2
+261 44 return total, i, k
+f 174 262 26 ends_it
+265 26 def ends_it(i, k):
+450 27 total = 0
+451 28 while total < 1000:
+452 29 n = 0
+453 30 while n < 4:
+455 31 n += 1
+456 32 total += i * k + n
+457 33 i = (i * 3 + 1) % 17
+458 34 if total % 7 == 0:
+459 35 break
+463 30 while n < 4:
+464 37 total += 1
+465 38 if (total + i) % 5 == 0:
+466 39 break
+468 40 if i % 2 == 0:
+469 41 k += 1
+470 42 continue
+473 43 k += 2
+475 44 return total, i, k
+f 266 476 26 ends_it
+479 26 def ends_it(i, k):
+483 27 total = 0
+501 28 while total < 1000:
+505 29 n = 0
+506 30 while n < 4:
+508 31 n += 1
+510 32 total += i * k + n
+515 33 i = (i * 3 + 1) % 17
+516 34 if total % 7 == 0:
+517 35 break
+521 30 while n < 4:
+522 37 total += 1
+525 38 if (total + i) % 5 == 0:
+527 39 break
+529 40 if i % 2 == 0:
+530 41 k += 1
+531 42 continue
+534 43 k += 2
+536 44 return total, i, k
+f 480 537 26 ends_it
+540 47 def finds(limit):
+544 48 found = []
+545 49 last = 0
+556 50 for a in range(2, limit):
+568 51 for b in range(2, a):
+573 52 last = a * b - b * 2 + a % b
+574 51 for b in range(2, a):
+575 53 if a % b == 0 and b * b <= a * 2:
+576 54 break
+589 51 for b in range(2, a):
+601 52 last = a * b - b * 2 + a % b
+603 53 if a % b == 0 and b * b <= a * 2:
+604 54 break
+610 51 for b in range(2, a):
+611 56 found.append((a, last))
+612 57 last = -1
+613 58 continue
+615 59 last += 1
+619 60 return found, last
+f 541 620 47 finds
+623 63 for start in range(5):
+639 64 print(next_round(start), ends_it(start, 2.5), ends_it(start, 1), finds(start * 4))
+658 65 print(next_round(True), ends_it(2.0, 3))
+f 624 663 1 <module>
+667 63 for start in range(5):

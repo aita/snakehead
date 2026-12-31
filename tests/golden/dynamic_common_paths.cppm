@@ -316,8 +316,8 @@ struct lambda_closure_10 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L131: def gets():
-void gets();
+// L131: def lookups():
+void lookups();
 
 // L144: lambda:
 struct lambda_closure_11 {

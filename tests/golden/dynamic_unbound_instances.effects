@@ -1,8 +1,8 @@
 $ov200_maybe: noraise; may allocate: line 11 allocates a str
 $ov250_maybe: noraise; may allocate: line 11 allocates a str
 last: noraise; noalloc
-Box.$ov200_pick: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 26 allocates a list
-Box.$ov250_pick: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 26 allocates a list
+Box.$ov200_pick: noraise; may allocate: line 26 allocates a list
+Box.$ov250_pick: noraise; may allocate: line 26 allocates a list
 alone: noraise; noalloc
-$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 43 makes the text it prints, which allocates
-$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 43 calls $init, which makes the text it prints, which allocates (line 43)
+$init: noraise; may allocate: line 44 calls $ov200_maybe, which allocates a str (line 11)
+$start: noraise; may allocate: line 43 calls $init, which calls $ov200_maybe, which allocates a str (line 11)

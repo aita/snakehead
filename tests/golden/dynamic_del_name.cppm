@@ -11,6 +11,7 @@ module;
 
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_del_name;
@@ -79,7 +80,7 @@ struct numbers final : Generator<Any, py::NoneType, py::NoneType> {
 };
 
 // L5: def plain(xs):
-SNK_SMALL Any plain(Any xs);
+str plain(Any xs);
 
 // L13: def read_after():
 void read_after();
@@ -88,7 +89,7 @@ void read_after();
 Any on_one_path(bool flag);
 
 // L36: def in_a_loop():
-Any in_a_loop();
+list<std::variant<Int, str>> in_a_loop();
 
 template <class T> SNK_SMALL Any targets(list<T> pairs);
 

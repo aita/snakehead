@@ -379,8 +379,10 @@ template <class AnyStr> void Template_<AnyStr>::trace_fields(py::Tracer& t) cons
     py::trace(t, this->groups);
 }
 
-template <class AnyStr> const py::GcType Template_<AnyStr>::gc_type{sizeof(Template_<AnyStr>),
-        &py::trace_object<Template_<AnyStr>>, nullptr, false, 0, &Template_<AnyStr>::descriptor};
+template <class AnyStr> const py::GcType Template_<AnyStr>::gc_type =
+        snakehead::by_words(snakehead::GcType{sizeof(Template_<AnyStr>),
+        &snakehead::trace_object<Template_<AnyStr>>, nullptr, false, 0,
+        &Template_<AnyStr>::descriptor});
 template <class AnyStr> const py::Descriptor Template_<AnyStr>::descriptor{"re._Template", nullptr,
         &Template_<AnyStr>::gc_type, "re", py::type_id("re", "_Template"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<Template_<AnyStr>>};
@@ -400,7 +402,7 @@ struct Match : Object {
     AnyStr string{};
     Int pos{};
     Int endpos{};
-    Optional<Int> lastindex{};
+    SNK_FIELD(Optional<Int>) lastindex{};
     std::int64_t _begin{};
     std::int64_t _start{};
     std::int64_t _end{};
@@ -1730,8 +1732,8 @@ template <class AnyStr> Template_<AnyStr>* Pattern<AnyStr>::_template(AnyStr rep
     auto& [literals, groups] = held;  SNK_CHECK(573);
     // L574: t = _Template([_encoded(repl, x) for x in literals], groups)
     list<AnyStr> comp = list<AnyStr>::with_room(py::room_of(literals));  SNK_KEEP(comp);
-    const bool literals_own_1 = literals.unshared();
-    const bool comp_own_1 = comp.unshared();
+    py::ListNote literals_own_1 = literals.look();
+    py::ListNote comp_own_1 = comp.look();
     for (str x : literals.each_asked(literals_own_1)) {  SNK_KEEP(x);
         AnyStr _encoded_1 = re::_encoded<AnyStr>(repl, x);  SNK_CHECK(574);
         comp.append(_encoded_1, py::Asked{comp_own_1});

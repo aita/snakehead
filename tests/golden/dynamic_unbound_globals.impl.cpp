@@ -8,6 +8,7 @@ module;
 
 #include <cstdint>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_unbound_globals;
@@ -53,25 +54,29 @@ SNK_SMALL Any early()
 // L18: def bump():
 SNK_SMALL Any bump()
 {
-    SNK_DEF("bump", 18, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("bump", 18, Any);  SNK_ROOTS((std::variant<double, Int>) tmp_1);
 
     // L20: count += 1
     SNK_REQUIRE(py::var_is_set(dynamic_unbound_globals::snk_h_set_count, py::FaultKind::NameError,
             "name 'count' is not defined"), 20);  SNK_GC();
-    Any tmp_1 = py::dyn::iadd(dynamic_unbound_globals::count, py::box(Int(1)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
-    dynamic_unbound_globals::count = py::stored_global<Any>(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(20);
+    std::variant<double, Int> tmp_1 = py::num::add(dynamic_unbound_globals::count, 1);
+            SNK_KEEP(tmp_1); SNK_CHECK(20);
+    dynamic_unbound_globals::count = py::stored_global<std::variant<double, Int>>(tmp_1);
+            SNK_CHECK(20);
     dynamic_unbound_globals::snk_h_set_count = true;
     // L21: return count
     SNK_REQUIRE(py::var_is_set(dynamic_unbound_globals::snk_h_set_count, py::FaultKind::NameError,
             "name 'count' is not defined"), 21);  SNK_GC();
-    return dynamic_unbound_globals::count;
+    return std::visit([](const auto& v) { return py::box(v); }, dynamic_unbound_globals::count);
 }
 
 // L24: def setit(v):
-SNK_SMALL void setit(Any v)
+SNK_SMALL void setit(std::variant<Int, str> v)
 {
-    dynamic_unbound_globals::made = py::stored_global<Any>(v);
+    SNK_DEF("setit", 24, void);
+
+    dynamic_unbound_globals::made = py::stored_global<Any>(
+            std::visit([](const auto& v) { return py::box(v); }, v));
     dynamic_unbound_globals::snk_h_set_made = true;
 }
 
@@ -101,8 +106,6 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_unbound_globals::count = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_unbound_globals::snk_h_set_count = false;
     dynamic_unbound_globals::made = py::stored_global<Any>(py::dyn::unbound());
     dynamic_unbound_globals::snk_h_set_made = false;
     dynamic_unbound_globals::total = py::stored_global<Any>(py::dyn::unbound());
@@ -131,15 +134,21 @@ void snk_h_top()
             SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
     dynamic_unbound_globals::config = py::stored_global<Any>(tmp_1);  SNK_CHECK(36);
     dynamic_unbound_globals::snk_h_set_config = true;
-    dynamic_unbound_globals::count = py::stored_global<Any>(py::box(Int(0)));  SNK_GC();
+    dynamic_unbound_globals::count =
+            py::stored_global<std::variant<double, Int>>(
+            std::variant<double, Int>{std::in_place_index<1>, 0});
     dynamic_unbound_globals::snk_h_set_count = true;
-    dynamic_unbound_globals::count = py::stored_global<Any>(py::box(0.5));  SNK_GC();
+    dynamic_unbound_globals::count =
+            py::stored_global<std::variant<double, Int>>(
+            std::variant<double, Int>{std::in_place_index<0>, 0.5});
     dynamic_unbound_globals::snk_h_set_count = true;
     dynamic_unbound_globals::show(dynamic_unbound_globals::early);  SNK_CHECK(39);
     dynamic_unbound_globals::show(dynamic_unbound_globals::bump);  SNK_CHECK(40);
-    dynamic_unbound_globals::setit(py::box(str("m")));  SNK_GC();
+    dynamic_unbound_globals::setit(std::variant<Int, str>{std::in_place_index<1>, "m"});
+            SNK_CHECK(41);
     dynamic_unbound_globals::show(dynamic_unbound_globals::get);  SNK_CHECK(42);
-    dynamic_unbound_globals::setit(py::box(Int(3)));  SNK_GC();
+    dynamic_unbound_globals::setit(std::variant<Int, str>{std::in_place_index<0>, 3});
+            SNK_CHECK(43);
     dynamic_unbound_globals::show(dynamic_unbound_globals::get);  SNK_CHECK(44);
     if (py::len(py::sys::argv) > 9) {
         dynamic_unbound_globals::made = py::stored_global<Any>(Any());  SNK_GC();

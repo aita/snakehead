@@ -8,7 +8,6 @@
 // import dataclasses and import typing in dynamic code, their names read of the modules.
 module;
 
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_import_dataclasses;
@@ -20,7 +19,7 @@ import abc;
 namespace snk::dynamic_import_dataclasses {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str;
+using py::Any, py::Int, py::Object;
 
 }  // namespace snk::dynamic_import_dataclasses
 
@@ -83,11 +82,11 @@ inline Any snk_u_Zudyncls_EZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_EZd_ZuZumembers_Zu{};
 inline Any snk_u_Zudyncls_IZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_IZd_ZuZumembers_Zu{};
+inline Any x{};
 inline E* snk_u_Zudyncls_EZd_A{};
 inline bool snk_h_set_Zudyncls_EZd_A{};
 inline I* snk_u_Zudyncls_IZd_B{};
 inline bool snk_h_set_Zudyncls_IZd_B{};
-inline std::variant<Int, str> x{};
 
 // L8: def f(x):
 SNK_SMALL Any f(J* x);
@@ -97,9 +96,9 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudyncls_EZd_ZuZumembers_Zu);
     py::trace(tracer, snk_u_Zudyncls_IZd_ZuZumembers_Zu);
+    py::trace(tracer, x);
     py::trace(tracer, snk_u_Zudyncls_EZd_A);
     py::trace(tracer, snk_u_Zudyncls_IZd_B);
-    py::trace(tracer, x);
 }
 
 // dynamic_import_dataclasses.py's top, which the initialisation runs.

@@ -5531,7 +5531,7 @@ Optional<str> _shown_line_ends(Int seen)
     SNK_LIB_FRAME(Optional<str>);
 
     list<str> comp;
-    const bool comp_own_1 = comp.unshared();
+    py::ListNote comp_own_1 = comp.look();
     // L1893: [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
     {
         auto held = list<std::pair<Int, str>>{std::pair<Int, str>{CR_, "\r"},
@@ -5688,8 +5688,9 @@ void IOBase::trace_fields(py::Tracer& t) const
     py::trace(t, this->_holder);
 }
 
-const py::GcType IOBase::gc_type{sizeof(IOBase), &py::trace_object<IOBase>, nullptr, false, 0,
-        &IOBase::descriptor};
+const py::GcType IOBase::gc_type =
+        py::by_words(py::GcType{sizeof(IOBase), &py::trace_object<IOBase>, nullptr, false, 0,
+        &IOBase::descriptor});
 const py::Descriptor IOBase::descriptor{"io.IOBase", nullptr, &IOBase::gc_type, "io",
         py::type_id("io", "IOBase"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<IOBase>};
@@ -5699,8 +5700,9 @@ void BinaryBase_::trace_fields(py::Tracer& t) const
     IOBase::trace_fields(t);
 }
 
-const py::GcType BinaryBase_::gc_type{sizeof(BinaryBase_), &py::trace_object<BinaryBase_>,
-        IOBase::gc_type.finalize, false, 0, &BinaryBase_::descriptor};
+const py::GcType BinaryBase_::gc_type =
+        py::by_words(py::GcType{sizeof(BinaryBase_), &py::trace_object<BinaryBase_>,
+        IOBase::gc_type.finalize, false, 0, &BinaryBase_::descriptor});
 const py::Descriptor BinaryBase_::descriptor{"io._BinaryBase", &IOBase::descriptor,
         &BinaryBase_::gc_type, "io", py::type_id("io", "_BinaryBase"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<BinaryBase_>, 1, py::ancestors<IOBase>};
@@ -5710,8 +5712,9 @@ void RawIOBase::trace_fields(py::Tracer& t) const
     BinaryBase_::trace_fields(t);
 }
 
-const py::GcType RawIOBase::gc_type{sizeof(RawIOBase), &py::trace_object<RawIOBase>,
-        BinaryBase_::gc_type.finalize, false, 0, &RawIOBase::descriptor};
+const py::GcType RawIOBase::gc_type =
+        py::by_words(py::GcType{sizeof(RawIOBase), &py::trace_object<RawIOBase>,
+        BinaryBase_::gc_type.finalize, false, 0, &RawIOBase::descriptor});
 const py::Descriptor RawIOBase::descriptor{"io.RawIOBase", &BinaryBase_::descriptor,
         &RawIOBase::gc_type, "io", py::type_id("io", "RawIOBase"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<RawIOBase>, 2,
@@ -5722,8 +5725,9 @@ void BufferedIOBase::trace_fields(py::Tracer& t) const
     BinaryBase_::trace_fields(t);
 }
 
-const py::GcType BufferedIOBase::gc_type{sizeof(BufferedIOBase), &py::trace_object<BufferedIOBase>,
-        BinaryBase_::gc_type.finalize, false, 0, &BufferedIOBase::descriptor};
+const py::GcType BufferedIOBase::gc_type =
+        py::by_words(py::GcType{sizeof(BufferedIOBase), &py::trace_object<BufferedIOBase>,
+        BinaryBase_::gc_type.finalize, false, 0, &BufferedIOBase::descriptor});
 const py::Descriptor BufferedIOBase::descriptor{"io.BufferedIOBase", &BinaryBase_::descriptor,
         &BufferedIOBase::gc_type, "io", py::type_id("io", "BufferedIOBase"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<BufferedIOBase>, 2,
@@ -5782,8 +5786,9 @@ void TextIOBase::trace_fields(py::Tracer& t) const
     IOBase::trace_fields(t);
 }
 
-const py::GcType TextIOBase::gc_type{sizeof(TextIOBase), &py::trace_object<TextIOBase>,
-        IOBase::gc_type.finalize, false, 0, &TextIOBase::descriptor};
+const py::GcType TextIOBase::gc_type =
+        py::by_words(py::GcType{sizeof(TextIOBase), &py::trace_object<TextIOBase>,
+        IOBase::gc_type.finalize, false, 0, &TextIOBase::descriptor});
 const py::Descriptor TextIOBase::descriptor{"io.TextIOBase", &IOBase::descriptor,
         &TextIOBase::gc_type, "io", py::type_id("io", "TextIOBase"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<TextIOBase>, 1, py::ancestors<IOBase>};
@@ -5830,8 +5835,9 @@ void Standard_::trace_fields(py::Tracer& t) const
     py::trace(t, this->_which);
 }
 
-const py::GcType Standard_::gc_type{sizeof(Standard_), &py::trace_object<Standard_>,
-        BufferedIOBase::gc_type.finalize, false, 0, &Standard_::descriptor};
+const py::GcType Standard_::gc_type =
+        py::by_words(py::GcType{sizeof(Standard_), &py::trace_object<Standard_>,
+        BufferedIOBase::gc_type.finalize, false, 0, &Standard_::descriptor});
 const py::Descriptor Standard_::descriptor{"io._Standard", &BufferedIOBase::descriptor,
         &Standard_::gc_type, "io", py::type_id("io", "_Standard"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<Standard_>, 3,

@@ -44,13 +44,13 @@ bool count::snk_h_step(Any& out)
         n = py::dyn::unbound();
         n = start;
         while (true) {
-            // L77: yield n
+            // L93: yield n
             out = n;  SNK_KEEP(out);
             state = 1;
             return true;
         case 1:;  SNK_LEAVE_PASS();
             sent = py::none_value<decltype(sent)>();
-            // L78: n += step
+            // L94: n += step
             tmp_1 = py::dyn::iadd(n, step);  SNK_LEAVE_PASS();
             n = tmp_1;
         }
@@ -104,7 +104,7 @@ bool _islice::snk_h_step(Any& out)
         taken = py::box(Int(0));
         at = py::box(start);
         while (true) {
-            // L202: while taken < at:
+            // L225: while taken < at:
             //           if next(it, _missing) is _missing:
             //               return
             //           taken += 1
@@ -112,22 +112,22 @@ bool _islice::snk_h_step(Any& out)
                 tmp_1 = py::dyn::lt(taken, at);  SNK_LEAVE_PASS();
                 if (!tmp_1)
                     break;
-                // L203: if next(it, _missing) is _missing:
+                // L226: if next(it, _missing) is _missing:
                 //           return
                 tmp_2 = py::dyn::run(py::dyn::Op(42), "", {it, _dyn_itertools::_missing});
                         SNK_LEAVE_PASS();
                 tmp_3 = py::dyn::is_same(tmp_2, _dyn_itertools::_missing);  SNK_LEAVE_PASS();
                 if (tmp_3) {
-                    // L204: return
+                    // L227: return
                     returned = Any();
                     state = -1;
                     return false;
                 }
-                // L205: taken += 1
+                // L228: taken += 1
                 tmp_4 = py::dyn::iadd(taken, py::box(Int(1)));  SNK_LEAVE_PASS();
                 taken = tmp_4;
             }
-            // L206: if stop != -1 and taken >= stop:
+            // L229: if stop != -1 and taken >= stop:
             //           return
             and_1 = stop != -1;
             if (and_1) {
@@ -135,31 +135,31 @@ bool _islice::snk_h_step(Any& out)
                 and_1 = tmp_5;
             }
             if (and_1) {
-                // L207: return
+                // L230: return
                 returned = Any();
                 state = -1;
                 return false;
             }
-            // L208: found = next(it, _missing)
+            // L231: found = next(it, _missing)
             tmp_6 = py::dyn::run(py::dyn::Op(42), "", {it, _dyn_itertools::_missing});
                     SNK_LEAVE_PASS();
             found = tmp_6;
-            // L209: if found is _missing:
+            // L232: if found is _missing:
             //           return
             tmp_7 = py::dyn::is_same(found, _dyn_itertools::_missing);  SNK_LEAVE_PASS();
             if (tmp_7) {
-                // L210: return
+                // L233: return
                 returned = Any();
                 state = -1;
                 return false;
             }
-            // L211: taken += 1
+            // L234: taken += 1
             tmp_8 = py::dyn::iadd(taken, py::box(Int(1)));  SNK_LEAVE_PASS();
             taken = tmp_8;
-            // L212: at += step
+            // L235: at += step
             tmp_9 = py::dyn::iadd(at, py::box(step));  SNK_LEAVE_PASS();
             at = tmp_9;
-            // L213: if stop != -1 and at > stop:
+            // L236: if stop != -1 and at > stop:
             //           at = stop
             and_2 = stop != -1;
             if (and_2) {
@@ -169,7 +169,7 @@ bool _islice::snk_h_step(Any& out)
             if (and_2) {
                 at = py::box(stop);
             }
-            // L215: yield found
+            // L238: yield found
             out = found;  SNK_KEEP(out);
             state = 1;
             return true;
@@ -199,7 +199,7 @@ bool _islice::next(Any& out)
     return yielded_;
 }
 
-// L17: def _size(x) -> int:
+// L33: def _size(x) -> int:
 // x as a position from 0 to sys.maxsize; -1 for what is none
 Int _size(Any x)
 {
@@ -209,17 +209,17 @@ Int _size(Any x)
     Int result = 0;
     bool returning = false;  SNK_ROOTS_IN(py::ctx(), x, result);
     if (!py::any_is_int(x)) {
-        // L20: if not hasattr(x, "__index__"):
+        // L36: if not hasattr(x, "__index__"):
         //          return -1
         Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hasattr", {x, py::box(str("__index__"))});
-                SNK_CHECK(20);
-        bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(20);
+                SNK_CHECK(36);
+        bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(36);
         if (!tmp_2) {
             return -1;
         }
         SNK_TRY {
-            // L23: x = x.__index__()
-            Any tmp_3 = py::dyn::callmethod(site_index_1, x, {});  SNK_CHECK(23);
+            // L39: x = x.__index__()
+            Any tmp_3 = py::dyn::callmethod(site_index_1, x, {});  SNK_CHECK(39);
             x = tmp_3;  SNK_KEEP(x);
         } SNK_EXCEPT(Exception) {
             result = -1;  SNK_KEEP(result);
@@ -228,7 +228,7 @@ Int _size(Any x)
         if (returning)
             return result;
     }
-    Int n = py::dyn::to_int(x);  SNK_CHECK(26);
+    Int n = py::dyn::to_int(x);  SNK_CHECK(42);
     return std::int64_t{-9223372036854775807} <= n && n <= std::int64_t{9223372036854775807} ? n
             : Int(-1);
 }
@@ -237,14 +237,14 @@ Int _size(Any x)
 
 namespace snk::_dyn_itertools {
 
-// L168: def islice(iterable, /, *args):
+// L191: def islice(iterable, /, *args):
 Any islice(Any iterable, tuple_of<Any> _dyn_args)
 {
     SNK_LIB_FRAME(Any);
     SNK_ROOTS_IN(py::ctx(), iterable, _dyn_args, (Any) args, (Any) count, (Any) first, (Any) last,
-            (Any) stop, (Any) step, (Int) tmp_1, (Any) tmp_4, (str) tmp_5, (Any) tmp_7,
-            (Int) value_1, (Any) value_2, (Int) value_3, (Any) tmp_16, (Int) value_4, (Any) tmp_19,
-            (Int) tmp_20, (Int) tmp_21, (Int) tmp_22);
+            (Any) stop, (Any) step, (Int) tmp_1, (Any) tmp_4, (str) tmp_5, (Any) value_1,
+            (Any) tmp_7, (Int) value_2, (Any) value_3, (Any) value_4, (Int) value_5, (Any) value_7,
+            (Any) tmp_16, (Int) value_8, (Any) tmp_19, (Int) tmp_20, (Int) tmp_21, (Int) tmp_22);
 
     Any args = py::box(_dyn_args);  SNK_KEEP(args);
     Any count = py::dyn::unbound();  SNK_KEEP(count);
@@ -252,125 +252,239 @@ Any islice(Any iterable, tuple_of<Any> _dyn_args)
     Any last = py::dyn::unbound();  SNK_KEEP(last);
     Any stop = py::dyn::unbound();  SNK_KEEP(stop);
     Any step = py::dyn::unbound();  SNK_KEEP(step);
-    // L179: count = len(args)
-    Int tmp_1 = py::dyn::len(args);  SNK_KEEP(tmp_1); SNK_CHECK(179);
+    // L202: count = len(args)
+    Int tmp_1 = py::dyn::len(args);  SNK_KEEP(tmp_1); SNK_CHECK(202);
     count = py::box(tmp_1);  SNK_KEEP(count);
-    // L180: if count < 1:
+    // L203: if count < 1:
     //           raise TypeError("islice expected at least 2 arguments, got 1")
-    bool tmp_2 = py::dyn::lt(count, py::box(Int(1)));  SNK_CHECK(180);
+    bool tmp_2 = py::dyn::lt(count, py::box(Int(1)));  SNK_CHECK(203);
     if (tmp_2) {
-        // L181: raise TypeError("islice expected at least 2 arguments, got 1")
+        // L204: raise TypeError("islice expected at least 2 arguments, got 1")
         SNK_RAISE(py::exception_with<TypeError>(
-                py::box(str("islice expected at least 2 arguments, got 1"))), 181);
+                py::box(str("islice expected at least 2 arguments, got 1"))), 204);
     }
-    // L182: if count > 3:
+    // L205: if count > 3:
     //           raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
-    bool tmp_3 = py::dyn::gt(count, py::box(Int(3)));  SNK_CHECK(182);
+    bool tmp_3 = py::dyn::gt(count, py::box(Int(3)));  SNK_CHECK(205);
     if (tmp_3) {
-        // L183: raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
-        Any tmp_4 = py::dyn::add(count, py::box(Int(1)));  SNK_KEEP(tmp_4); SNK_CHECK(183);
+        // L206: raise TypeError(f"islice expected at most 4 arguments, got {count + 1}")
+        Any tmp_4 = py::dyn::add(count, py::box(Int(1)));  SNK_KEEP(tmp_4); SNK_CHECK(206);
         str tmp_5 = py::dyn::as_str(py::dyn::plain_text(tmp_4));
-                SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK(183);
+                SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK(206);
         SNK_RAISE(py::exception_with<TypeError>(
-                py::box(py::format("islice expected at most 4 arguments, got ", tmp_5))), 183);
+                py::box(py::format("islice expected at most 4 arguments, got ", tmp_5))), 206);
     }
-    // L184: first = 0 if count == 1 or args[0] is None else _size(args[0])
-    bool tmp_6 = py::dyn::eq(count, py::box(Int(1)));  SNK_CHECK(184);
-    bool or_1 = tmp_6;
-    if (!or_1) {
-        Any tmp_7 = py::dyn::getitem(args, py::box(Int(0)));  SNK_KEEP(tmp_7); SNK_CHECK(184);
-        or_1 = tmp_7.is_none();  SNK_DROP(tmp_7);
+    Any value_1;  SNK_KEEP(value_1);
+    bool quick_1 = false;
+    while (!quick_1) {
+        bool is_1 = false;
+        if (!py::dyn::quick_eq(count, py::box(Int(1)), is_1))
+            break;
+        if (is_1) {
+            value_1 = py::box(Int(0));
+            quick_1 = true;
+            break;
+        }
+        std::int64_t size_1 = 0;
+        if (!py::dyn::quick_length(args, size_1))
+            break;
+        std::int64_t at_1 = 0;
+        if (!py::quick_index(0, size_1, at_1))
+            break;
+        const Any item_1 = py::dyn::quick_part(args, at_1);
+        if (item_1.is_none()) {
+            value_1 = py::box(Int(0));
+            quick_1 = true;
+            break;
+        }
+        break;
     }
-    Int value_1;  SNK_KEEP(value_1);
-    if (or_1) {
-        value_1 = Int(0);  SNK_KEEP(value_1);
-    } else {
-        Any tmp_8 = py::dyn::getitem(args, py::box(Int(0)));  SNK_CHECK(184);
-        Int _size_1 = _dyn_itertools::_size(tmp_8);  SNK_CHECK(184);
-        value_1 = _size_1;  SNK_KEEP(value_1);
+            SNK_KEEP(value_1);
+    if (!quick_1) {
+        bool tmp_6 = py::dyn::eq(count, py::box(Int(1)));  SNK_CHECK(207);
+        bool or_1 = tmp_6;
+        if (!or_1) {
+            Any tmp_7 = py::dyn::getitem(args, py::box(Int(0)));  SNK_KEEP(tmp_7); SNK_CHECK(207);
+            or_1 = tmp_7.is_none();  SNK_DROP(tmp_7);
+        }
+        Int value_2;  SNK_KEEP(value_2);
+        if (or_1) {
+            value_2 = Int(0);  SNK_KEEP(value_2);
+        } else {
+            Any tmp_8 = py::dyn::getitem(args, py::box(Int(0)));  SNK_CHECK(207);
+            Int _size_1 = _dyn_itertools::_size(tmp_8);  SNK_CHECK(207);
+            value_2 = _size_1;  SNK_KEEP(value_2);
+        }
+        value_1 = py::box(value_2);  SNK_KEEP(value_1);
     }
-    first = py::box(value_1);  SNK_KEEP(first);
-    // L185: last = args[0] if count == 1 else args[1]
-    bool tmp_9 = py::dyn::eq(count, py::box(Int(1)));  SNK_CHECK(185);
-    Any value_2;  SNK_KEEP(value_2);
-    if (tmp_9) {
-        Any tmp_10 = py::dyn::getitem(args, py::box(Int(0)));  SNK_CHECK(185);
-        value_2 = tmp_10;  SNK_KEEP(value_2);
-    } else {
-        Any tmp_11 = py::dyn::getitem(args, py::box(Int(1)));  SNK_CHECK(185);
-        value_2 = tmp_11;  SNK_KEEP(value_2);
+    first = value_1;  SNK_KEEP(first);
+    Any value_3;  SNK_KEEP(value_3);
+    bool quick_2 = false;
+    while (!quick_2) {
+        bool is_2 = false;
+        if (!py::dyn::quick_eq(count, py::box(Int(1)), is_2))
+            break;
+        if (is_2) {
+            std::int64_t size_3 = 0;
+            if (!py::dyn::quick_length(args, size_3))
+                break;
+            std::int64_t at_3 = 0;
+            if (!py::quick_index(0, size_3, at_3))
+                break;
+            const Any item_3 = py::dyn::quick_part(args, at_3);
+            value_3 = item_3;
+            quick_2 = true;
+            break;
+        }
+        std::int64_t size_4 = 0;
+        if (!py::dyn::quick_length(args, size_4))
+            break;
+        std::int64_t at_4 = 0;
+        if (!py::quick_index(1, size_4, at_4))
+            break;
+        const Any item_4 = py::dyn::quick_part(args, at_4);
+        value_3 = item_4;
+        quick_2 = true;
+        break;
     }
-    last = value_2;  SNK_KEEP(last);
-    // L186: stop = -1 if last is None else _size(last)
-    Int value_3;  SNK_KEEP(value_3);
+            SNK_KEEP(value_3);
+    if (!quick_2) {
+        bool tmp_9 = py::dyn::eq(count, py::box(Int(1)));  SNK_CHECK(208);
+        Any value_4;  SNK_KEEP(value_4);
+        if (tmp_9) {
+            Any tmp_10 = py::dyn::getitem(args, py::box(Int(0)));  SNK_CHECK(208);
+            value_4 = tmp_10;  SNK_KEEP(value_4);
+        } else {
+            Any tmp_11 = py::dyn::getitem(args, py::box(Int(1)));  SNK_CHECK(208);
+            value_4 = tmp_11;  SNK_KEEP(value_4);
+        }
+        value_3 = value_4;  SNK_KEEP(value_3); SNK_DROP(value_4);
+    }
+    last = value_3;  SNK_KEEP(last);
+    // L209: stop = -1 if last is None else _size(last)
+    Int value_5;  SNK_KEEP(value_5);
     if (last.is_none()) {
-        value_3 = Int(-1);  SNK_KEEP(value_3);
+        value_5 = Int(-1);  SNK_KEEP(value_5);
     } else {
-        Int _size_2 = _dyn_itertools::_size(last);  SNK_CHECK(186);
-        value_3 = _size_2;  SNK_KEEP(value_3);
+        Int _size_2 = _dyn_itertools::_size(last);  SNK_CHECK(209);
+        value_5 = _size_2;  SNK_KEEP(value_5);
     }
-    stop = py::box(value_3);  SNK_KEEP(stop);
-    // L187: if stop == -1 and last is not None:
+    stop = py::box(value_5);  SNK_KEEP(stop);
+    // L210: if stop == -1 and last is not None:
     //           raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <=
     //         sys.maxsize.")
-    bool tmp_12 = py::dyn::eq(stop, py::box(Int(-1)));  SNK_CHECK(187);
+    bool tmp_12 = py::dyn::eq(stop, py::box(Int(-1)));  SNK_CHECK(210);
     if (tmp_12 && !last.is_none()) {
-        // L188: raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <=
+        // L211: raise ValueError("Stop argument for islice() must be None or an integer: 0 <= x <=
         //         sys.maxsize.")
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(
                 str(
                 "Stop argument for islice() must be None or an integer: 0 <= x <= sys.maxsize."))),
-                188);
+                211);
     }
-    // L189: if first < 0 or stop < -1:
-    //           raise ValueError("Indices for islice() must be None or an integer: 0 <= x <=
-    //         sys.maxsize.")
-    bool tmp_13 = py::dyn::lt(first, py::box(Int(0)));  SNK_CHECK(189);
-    bool or_2 = tmp_13;
-    if (!or_2) {
-        bool tmp_14 = py::dyn::lt(stop, py::box(Int(-1)));  SNK_CHECK(189);
-        or_2 = tmp_14;
+    bool value_6;
+    bool quick_3 = false;
+    while (!quick_3) {
+        bool is_3 = false;
+        if (!py::dyn::quick_lt(first, py::box(Int(0)), is_3))
+            break;
+        if (is_3) {
+            value_6 = true;
+            quick_3 = true;
+            break;
+        }
+        std::int64_t n_1 = 0;
+        if (!py::quick_sub(0, 1, n_1))
+            break;
+        bool is_4 = false;
+        if (!py::dyn::quick_lt(stop, py::box(Int(n_1)), is_4))
+            break;
+        if (is_4) {
+            value_6 = true;
+            quick_3 = true;
+            break;
+        }
+        value_6 = false;
+        quick_3 = true;
+        break;
     }
-    if (or_2) {
-        // L190: raise ValueError("Indices for islice() must be None or an integer: 0 <= x <=
+    if (!quick_3) {
+        bool tmp_13 = py::dyn::lt(first, py::box(Int(0)));  SNK_CHECK(212);
+        bool or_2 = tmp_13;
+        if (!or_2) {
+            bool tmp_14 = py::dyn::lt(stop, py::box(Int(-1)));  SNK_CHECK(212);
+            or_2 = tmp_14;
+        }
+        value_6 = or_2;
+    }
+    if (value_6) {
+        // L213: raise ValueError("Indices for islice() must be None or an integer: 0 <= x <=
         //         sys.maxsize.")
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(
                 str("Indices for islice() must be None or an integer: 0 <= x <= sys.maxsize."))),
-                190);
+                213);
     }
-    // L191: step = 1 if count < 3 or args[2] is None else _size(args[2])
-    bool tmp_15 = py::dyn::lt(count, py::box(Int(3)));  SNK_CHECK(191);
-    bool or_3 = tmp_15;
-    if (!or_3) {
-        Any tmp_16 = py::dyn::getitem(args, py::box(Int(2)));  SNK_KEEP(tmp_16); SNK_CHECK(191);
-        or_3 = tmp_16.is_none();  SNK_DROP(tmp_16);
+    Any value_7;  SNK_KEEP(value_7);
+    bool quick_4 = false;
+    while (!quick_4) {
+        bool is_5 = false;
+        if (!py::dyn::quick_lt(count, py::box(Int(3)), is_5))
+            break;
+        if (is_5) {
+            value_7 = py::box(Int(1));
+            quick_4 = true;
+            break;
+        }
+        std::int64_t size_5 = 0;
+        if (!py::dyn::quick_length(args, size_5))
+            break;
+        std::int64_t at_5 = 0;
+        if (!py::quick_index(2, size_5, at_5))
+            break;
+        const Any item_5 = py::dyn::quick_part(args, at_5);
+        if (item_5.is_none()) {
+            value_7 = py::box(Int(1));
+            quick_4 = true;
+            break;
+        }
+        break;
     }
-    Int value_4;  SNK_KEEP(value_4);
-    if (or_3) {
-        value_4 = Int(1);  SNK_KEEP(value_4);
-    } else {
-        Any tmp_17 = py::dyn::getitem(args, py::box(Int(2)));  SNK_CHECK(191);
-        Int _size_3 = _dyn_itertools::_size(tmp_17);  SNK_CHECK(191);
-        value_4 = _size_3;  SNK_KEEP(value_4);
+            SNK_KEEP(value_7);
+    if (!quick_4) {
+        bool tmp_15 = py::dyn::lt(count, py::box(Int(3)));  SNK_CHECK(214);
+        bool or_3 = tmp_15;
+        if (!or_3) {
+            Any tmp_16 = py::dyn::getitem(args, py::box(Int(2)));  SNK_KEEP(tmp_16); SNK_CHECK(214);
+            or_3 = tmp_16.is_none();  SNK_DROP(tmp_16);
+        }
+        Int value_8;  SNK_KEEP(value_8);
+        if (or_3) {
+            value_8 = Int(1);  SNK_KEEP(value_8);
+        } else {
+            Any tmp_17 = py::dyn::getitem(args, py::box(Int(2)));  SNK_CHECK(214);
+            Int _size_3 = _dyn_itertools::_size(tmp_17);  SNK_CHECK(214);
+            value_8 = _size_3;  SNK_KEEP(value_8);
+        }
+        value_7 = py::box(value_8);  SNK_KEEP(value_7);
     }
-    step = py::box(value_4);  SNK_KEEP(step);
-    // L192: if step < 1:
+    step = value_7;  SNK_KEEP(step);
+    // L215: if step < 1:
     //           raise ValueError("Step for islice() must be a positive integer or None.")
-    bool tmp_18 = py::dyn::lt(step, py::box(Int(1)));  SNK_CHECK(192);
+    bool tmp_18 = py::dyn::lt(step, py::box(Int(1)));  SNK_CHECK(215);
     if (tmp_18) {
-        // L193: raise ValueError("Step for islice() must be a positive integer or None.")
+        // L216: raise ValueError("Step for islice() must be a positive integer or None.")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("Step for islice() must be a positive integer or None."))), 193);
+                py::box(str("Step for islice() must be a positive integer or None."))), 216);
     }
-            SNK_DROP(_dyn_args, args, count, last, value_2);
-    // L194: return _islice(iter(iterable), first, stop, step)
+            SNK_DROP(_dyn_args, args, count, last, value_1, value_3, value_7);
+    // L217: return _islice(iter(iterable), first, stop, step)
     Any tmp_19 = py::dyn::iterator_of(iterable);
-            SNK_KEEP(tmp_19); SNK_DROP(iterable); SNK_CHECK(194);
-    Int tmp_20 = py::dyn::to_int(first);  SNK_KEEP(tmp_20); SNK_DROP(first); SNK_CHECK(194);
-    Int tmp_21 = py::dyn::to_int(stop);  SNK_KEEP(tmp_21); SNK_DROP(stop); SNK_CHECK(194);
-    Int tmp_22 = py::dyn::to_int(step);  SNK_KEEP(tmp_22); SNK_DROP(step); SNK_CHECK(194);
+            SNK_KEEP(tmp_19); SNK_DROP(iterable); SNK_CHECK(217);
+    Int tmp_20 = py::dyn::to_int(first);  SNK_KEEP(tmp_20); SNK_DROP(first); SNK_CHECK(217);
+    Int tmp_21 = py::dyn::to_int(stop);  SNK_KEEP(tmp_21); SNK_DROP(stop); SNK_CHECK(217);
+    Int tmp_22 = py::dyn::to_int(step);  SNK_KEEP(tmp_22); SNK_DROP(step); SNK_CHECK(217);
     return py::dyn::from_generator(py::make<_dyn_itertools::_islice>(tmp_19, tmp_20, tmp_21,
             tmp_22));
 }
@@ -382,9 +496,9 @@ void snk_h_top()
 
     _dyn_itertools::_missing = py::stored_global<Any>(py::dyn::unbound());
 
-    // L14: _missing = object()
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_CHECK(14);
-    _dyn_itertools::_missing = py::stored_global<Any>(tmp_1);  SNK_CHECK(14);
+    // L17: _missing = object()
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_CHECK(17);
+    _dyn_itertools::_missing = py::stored_global<Any>(tmp_1);  SNK_CHECK(17);
 }
 
 // The module's initialisation (../../stdlib/_dyn_itertools.py's top): it runs once, at the first

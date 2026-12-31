@@ -375,7 +375,7 @@ void snk_h_top()
     // L68: NUMBERS = iter([str(i) for i in range(4000)])
     list<str> comp;  SNK_KEEP(comp);
 
-    const bool comp_own_1 = comp.unshared();
+    py::ListNote comp_own_1 = comp.look();
     for (std::int64_t i = 0; i < 4000; i++) {  SNK_GC();
 
         comp.append(py::to_str(Int(i)), py::Asked{comp_own_1});
@@ -385,7 +385,7 @@ void snk_h_top()
             py::stored_global<Iterator<str>*>(py::iter_list(comp)));  SNK_DROP(comp); SNK_GC();
     // L69: COUNTED = enumerate([str(i) for i in range(2000)], 1 << 70)
     list<str> comp_2;  SNK_KEEP(comp_2);
-    const bool comp_own_1_2 = comp_2.unshared();
+    py::ListNote comp_own_1_2 = comp_2.look();
     for (std::int64_t i_2 = 0; i_2 < 2000; i_2++) {  SNK_GC();
         comp_2.append(py::to_str(Int(i_2)), py::Asked{comp_own_1_2});
     }
@@ -543,7 +543,7 @@ void Thing::trace_fields(py::Tracer& t) const
     py::trace(t, this->dyn_attrs_);
 }
 
-SNK_CLASS_TABLES(Thing, "Thing", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Thing, "Thing", "__main__");
 // the names of class Thing for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::ClassTable snk_dyn_Thing_{&Thing::descriptor, nullptr, 0, nullptr, 0, nullptr,
         0, [](Object* o) -> Any* { return &static_cast<Thing*>(o)->dyn_attrs_; }, nullptr, 0,

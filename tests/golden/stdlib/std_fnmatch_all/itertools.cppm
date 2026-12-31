@@ -13,12 +13,17 @@
 // when the function is called.
 //
 // Combinatoric functions give tuple[T, ...] (Snakehead cannot type a tuple whose length is an
-// argument). zip_longest() takes two iterables of one type, starmap() a function of two arguments,
-// groupby() a key giving the elements' type: narrower than CPython's. Not yet (COMPILER.md, Not
-// yet): chain.from_iterable, starmap and zip_longest of other numbers or types of iterables
-// (their types depend on the number of iterables), groupby with a key of another type (generic
-// overloads), product() of iterables of several types, filterfalse(None, ...), accumulate()
-// with a function of two types, count() of floats.
+// argument); product() of two to four iterables of several types gives a tuple of theirs,
+//         zip_longest() of two too
+// (the _snk_NAME_mixed functions, which the checker takes where the types differ:
+//         Check.mixed_variant), and groupby()
+// takes a key that gives another type. zip_longest() takes two iterables, starmap() a function of
+//         two arguments:
+// narrower than CPython's. Not yet (COMPILER.md, Not yet): chain.from_iterable, starmap and
+//         zip_longest of
+// other numbers of iterables (their types depend on the number of iterables), chain() of several
+//         types,
+// filterfalse(None, ...), accumulate() with a function of two types, count() of floats.
 //
 // Adapted from CPython 3.14: islice() and groupby() follow Modules/itertoolsmodule.c (islice_next,
 // groupby_next, _grouper_next), and count(), cycle(), repeat(), accumulate(), dropwhile(),
@@ -34,6 +39,8 @@
 module;
 
 #include <cstdint>
+#include <tuple>
+#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -55,7 +62,7 @@ Int _size(Int n);
 
 export namespace snk::itertools {
 
-// L87: def repeat[T](object: T, times: int | None = None) -> Iterator[T]:
+// L88: def repeat[T](object: T, times: int | None = None) -> Iterator[T]:
 // repeat(object [,times]) -> create an iterator which returns the object
 // for the specified number of times.  If not specified, returns the object
 // endlessly.
@@ -107,7 +114,7 @@ template <class T> bool repeat<T>::snk_h_step(T& out)
     case 0:
         if (times == none) {
             while (true) {
-                // L94: yield object
+                // L95: yield object
                 out = object;  SNK_KEEP(out);
                 state = 1;
                 return true;
@@ -119,7 +126,7 @@ template <class T> bool repeat<T>::snk_h_step(T& out)
             _to_1 = _size_1;
             _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
             for (; _range_1.next(_); ) {
-                // L97: yield object
+                // L98: yield object
                 out = object;  SNK_KEEP(out);
                 state = 2;
                 return true;
@@ -170,7 +177,7 @@ template <class T> const py::Descriptor repeat<T>::descriptor{"repeat", nullptr,
 
 namespace snk::itertools {
 
-// L514: def _product[T](given: list[list[T]], repeat: int) -> Iterator[tuple[T, ...]]:
+// L596: def _product[T](given: list[list[T]], repeat: int) -> Iterator[tuple[T, ...]]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 template <class T>
 struct _product final : Generator<tuple_of<T>, py::NoneType, py::NoneType> {
@@ -190,11 +197,11 @@ struct _product final : Generator<tuple_of<T>, py::NoneType, py::NoneType> {
     list<T> last;
     T x = snakehead::unset<T>();
     T y = snakehead::unset<T>();
-    std::int64_t snk_h_v_ZuZu530_9 = 0;
-    list<Int> snk_h_comp_530_9;
+    std::int64_t snk_h_v_ZuZu612_9 = 0;
+    list<Int> snk_h_comp_612_9;
     list<Int> at;
-    list<T> snk_h_v_p_531_13;
-    list<T> snk_h_comp_531_13;
+    list<T> snk_h_v_p_613_13;
+    list<T> snk_h_comp_613_13;
     list<T> result;
     std::int64_t i = 0;
     list<T> pool;
@@ -209,8 +216,8 @@ struct _product final : Generator<tuple_of<T>, py::NoneType, py::NoneType> {
     py::iterator_of<list<T>> x_it_1;
     list<T> y_seq_1;
     py::iterator_of<list<T>> y_it_1;
-    list<list<T>> snk_h_v_p_531_13_seq_1;
-    py::iterator_of<list<list<T>>> snk_h_v_p_531_13_it_1;
+    list<list<T>> snk_h_v_p_613_13_seq_1;
+    py::iterator_of<list<list<T>>> snk_h_v_p_613_13_it_1;
     T item_1 = snakehead::unset<T>();
     Int item_2;
     T item_3 = snakehead::unset<T>();
@@ -282,7 +289,7 @@ template <class T> bool _product<T>::snk_h_step(tuple_of<T>& out)
                 while (y_it_1 != y_seq_1.end()) {
                     y = *y_it_1;
                     ++y_it_1;
-                    // L527: yield _as_tuple(x, y)
+                    // L609: yield _as_tuple(x, y)
                     out = itertools::_as_tuple<T>(tuple_of<T>{x, y});  SNK_KEEP(out);
                     state = 1;
                     return true;
@@ -292,28 +299,25 @@ template <class T> bool _product<T>::snk_h_step(tuple_of<T>& out)
             state = -1;
             return false;
         }
-        snk_h_comp_530_9 = list<Int>();
-        for (snk_h_v_ZuZu530_9 = 0; snk_h_v_ZuZu530_9 < n; snk_h_v_ZuZu530_9++) {
-            snk_h_comp_530_9.append(0);
-        }
-        at = snk_h_comp_530_9;
-        snk_h_comp_531_13 = list<T>::with_room(py::room_of(pools));
-        snk_h_v_p_531_13_seq_1 = pools;
-        snk_h_v_p_531_13_it_1 = snk_h_v_p_531_13_seq_1.begin();
-        while (snk_h_v_p_531_13_it_1 != snk_h_v_p_531_13_seq_1.end()) {
-            snk_h_v_p_531_13 = *snk_h_v_p_531_13_it_1;
-            ++snk_h_v_p_531_13_it_1;
-            // L531: [p[0] for p in pools]
+        snk_h_comp_612_9 = list<Int>::same(n, 0);
+        at = snk_h_comp_612_9;
+        snk_h_comp_613_13 = list<T>::with_room(py::room_of(pools));
+        snk_h_v_p_613_13_seq_1 = pools;
+        snk_h_v_p_613_13_it_1 = snk_h_v_p_613_13_seq_1.begin();
+        while (snk_h_v_p_613_13_it_1 != snk_h_v_p_613_13_seq_1.end()) {
+            snk_h_v_p_613_13 = *snk_h_v_p_613_13_it_1;
+            ++snk_h_v_p_613_13_it_1;
+            // L613: [p[0] for p in pools]
             item_1 = py::unfilled<T>();
-            if (!snk_h_v_p_531_13.item(0, item_1)) {
+            if (!snk_h_v_p_613_13.item(0, item_1)) {
                 state = -1;
                 return py::raised_out(this);
             }
-            snk_h_comp_531_13.append(item_1);
+            snk_h_comp_613_13.append(item_1);
         }
-        result = snk_h_comp_531_13;
+        result = snk_h_comp_613_13;
         while (true) {
-            // L533: yield _as_tuple(*result)
+            // L615: yield _as_tuple(*result)
             out = itertools::_as_tuple<T>(tuple_of<T>::of(py::spread(result)));  SNK_KEEP(out);
             state = 2;
             return true;
@@ -321,7 +325,7 @@ template <class T> bool _product<T>::snk_h_step(tuple_of<T>& out)
             i = n - 1;
             while (i >= 0) {
                 pool = pools.unchecked(i);
-                // L537: at[i] += 1
+                // L619: at[i] += 1
                 item_2 = Int{};
                 if (!at.item(i, item_2)) {
                     state = -1;
@@ -332,7 +336,7 @@ template <class T> bool _product<T>::snk_h_step(tuple_of<T>& out)
                     return py::raised_out(this);
                 }
                 if (at.unchecked(i) < py::len(pool)) {
-                    // L539: result[i] = pool[at[i]]
+                    // L621: result[i] = pool[at[i]]
                     item_3 = py::unfilled<T>();
                     if (!pool.item(at.unchecked(i), item_3)) {
                         state = -1;
@@ -345,7 +349,7 @@ template <class T> bool _product<T>::snk_h_step(tuple_of<T>& out)
                     break;
                 }
                 at.set_unchecked(i, 0);
-                // L542: result[i] = pool[0]
+                // L624: result[i] = pool[0]
                 item_4 = py::unfilled<T>();
                 if (!pool.item(0, item_4)) {
                     state = -1;
@@ -397,11 +401,11 @@ template <class T> void _product<T>::trace_fields(py::Tracer& t) const
     py::trace(t, this->last);
     py::trace(t, this->x);
     py::trace(t, this->y);
-    py::trace(t, this->snk_h_v_ZuZu530_9);
-    py::trace(t, this->snk_h_comp_530_9);
+    py::trace(t, this->snk_h_v_ZuZu612_9);
+    py::trace(t, this->snk_h_comp_612_9);
     py::trace(t, this->at);
-    py::trace(t, this->snk_h_v_p_531_13);
-    py::trace(t, this->snk_h_comp_531_13);
+    py::trace(t, this->snk_h_v_p_613_13);
+    py::trace(t, this->snk_h_comp_613_13);
     py::trace(t, this->result);
     py::trace(t, this->i);
     py::trace(t, this->pool);
@@ -416,8 +420,8 @@ template <class T> void _product<T>::trace_fields(py::Tracer& t) const
     py::trace(t, this->x_it_1);
     py::trace(t, this->y_seq_1);
     py::trace(t, this->y_it_1);
-    py::trace(t, this->snk_h_v_p_531_13_seq_1);
-    py::trace(t, this->snk_h_v_p_531_13_it_1);
+    py::trace(t, this->snk_h_v_p_613_13_seq_1);
+    py::trace(t, this->snk_h_v_p_613_13_it_1);
     py::trace(t, this->item_1);
     py::trace(t, this->item_2);
     py::trace(t, this->item_3);
@@ -429,24 +433,407 @@ template <class T> const py::GcType _product<T>::gc_type{sizeof(_product<T>),
 template <class T> const py::Descriptor _product<T>::descriptor{"_product", nullptr,
         &_product<T>::gc_type, nullptr, 0, py::Kind::Class, 0, py::object_offset_of<_product<T>>};
 
-// L42: def _as_tuple[T](*items: T) -> tuple[T, ...]:
+// L635: def _product_2[A, B](a: list[A], b: list[B]) -> Iterator[tuple[A, B]]:
+// A generator: a state machine on the heap; `state` says where next() resumes.
+template <class A, class B>
+struct _product_2 final : Generator<std::pair<A, B>, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
+    using py::Generator<std::pair<A, B>, py::NoneType, py::NoneType>::state;
+    using py::Generator<std::pair<A, B>, py::NoneType, py::NoneType>::sent;
+    using py::Generator<std::pair<A, B>, py::NoneType, py::NoneType>::returned;
+    list<A> a;
+    list<B> b;
+    A x = snakehead::unset<A>();
+    B y = snakehead::unset<B>();
+    list<A> x_seq_1;
+    py::iterator_of<list<A>> x_it_1;
+    list<B> y_seq_1;
+    py::iterator_of<list<B>> y_it_1;
+
+    _product_2(list<A> a, list<B> b);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(std::pair<A, B>& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(std::pair<A, B>& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(std::pair<A, B>& out) override;
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+template <class A, class B> _product_2<A, B>::_product_2(list<A> a, list<B> b) : a(a), b(b) {}
+
+// The machine: runs to the next yield (true) or to the end (false).
+template <class A, class B> bool _product_2<A, B>::snk_h_step(std::pair<A, B>& out)
+{
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
+    case 0:
+        x_seq_1 = a;
+        x_it_1 = x_seq_1.begin();
+        while (x_it_1 != x_seq_1.end()) {
+            x = *x_it_1;
+            ++x_it_1;
+            y_seq_1 = b;
+            y_it_1 = y_seq_1.begin();
+            while (y_it_1 != y_seq_1.end()) {
+                y = *y_it_1;
+                ++y_it_1;
+                // L638: yield (x, y)
+                out = std::pair<A, B>{x, y};  SNK_KEEP(out);
+                state = 1;
+                return true;
+            case 1:;  SNK_LEAVE_PASS();
+            }
+        }
+    }
+    state = -1;
+    return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+template <class A,
+        class B> SNK_ALWAYS_INLINE bool _product_2<A, B>::snk_h_next(std::pair<A, B>& out)
+{
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+template <class A, class B> bool _product_2<A, B>::next(std::pair<A, B>& out)
+{
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
+    const bool yielded_ = snk_h_next(out);
+    py::unlink_running(running_);
+    return yielded_;
+}
+
+template <class A, class B> void _product_2<A, B>::trace_fields(py::Tracer& t) const
+{
+    Generator<std::pair<A, B>, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->a);
+    py::trace(t, this->b);
+    py::trace(t, this->x);
+    py::trace(t, this->y);
+    py::trace(t, this->x_seq_1);
+    py::trace(t, this->x_it_1);
+    py::trace(t, this->y_seq_1);
+    py::trace(t, this->y_it_1);
+}
+
+template <class A, class B> const py::GcType _product_2<A, B>::gc_type{sizeof(_product_2<A, B>),
+        &py::trace_object<_product_2<A, B>>, nullptr, true, 0, &_product_2<A, B>::descriptor};
+template <class A, class B> const py::Descriptor _product_2<A, B>::descriptor{"_product_2", nullptr,
+        &_product_2<A, B>::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<_product_2<A, B>>};
+
+// L645: def _product_3[A, B, C](a: list[A], b: list[B], c: list[C]) -> Iterator[tuple[A, B, C]]:
+// A generator: a state machine on the heap; `state` says where next() resumes.
+template <class A, class B, class C>
+struct _product_3 final : Generator<std::tuple<A, B, C>, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
+    using py::Generator<std::tuple<A, B, C>, py::NoneType, py::NoneType>::state;
+    using py::Generator<std::tuple<A, B, C>, py::NoneType, py::NoneType>::sent;
+    using py::Generator<std::tuple<A, B, C>, py::NoneType, py::NoneType>::returned;
+    list<A> a;
+    list<B> b;
+    list<C> c;
+    A x = snakehead::unset<A>();
+    B y = snakehead::unset<B>();
+    C z = snakehead::unset<C>();
+    list<A> x_seq_1;
+    py::iterator_of<list<A>> x_it_1;
+    list<B> y_seq_1;
+    py::iterator_of<list<B>> y_it_1;
+    list<C> z_seq_1;
+    py::iterator_of<list<C>> z_it_1;
+
+    _product_3(list<A> a, list<B> b, list<C> c);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(std::tuple<A, B, C>& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(std::tuple<A, B, C>& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(std::tuple<A, B, C>& out) override;
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+template <class A, class B, class C> _product_3<A, B, C>::_product_3(list<A> a, list<B> b,
+        list<C> c)
+    : a(a),
+      b(b),
+      c(c)
+{
+}
+
+// The machine: runs to the next yield (true) or to the end (false).
+template <class A, class B, class C> bool _product_3<A, B, C>::snk_h_step(std::tuple<A, B, C>& out)
+{
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
+    case 0:
+        x_seq_1 = a;
+        x_it_1 = x_seq_1.begin();
+        while (x_it_1 != x_seq_1.end()) {
+            x = *x_it_1;
+            ++x_it_1;
+            y_seq_1 = b;
+            y_it_1 = y_seq_1.begin();
+            while (y_it_1 != y_seq_1.end()) {
+                y = *y_it_1;
+                ++y_it_1;
+                z_seq_1 = c;
+                z_it_1 = z_seq_1.begin();
+                while (z_it_1 != z_seq_1.end()) {
+                    z = *z_it_1;
+                    ++z_it_1;
+                    // L649: yield (x, y, z)
+                    out = std::tuple<A, B, C>{x, y, z};  SNK_KEEP(out);
+                    state = 1;
+                    return true;
+                case 1:;  SNK_LEAVE_PASS();
+                }
+            }
+        }
+    }
+    state = -1;
+    return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+template <class A, class B,
+        class C> SNK_ALWAYS_INLINE bool _product_3<A, B, C>::snk_h_next(std::tuple<A, B, C>& out)
+{
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+template <class A, class B, class C> bool _product_3<A, B, C>::next(std::tuple<A, B, C>& out)
+{
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
+    const bool yielded_ = snk_h_next(out);
+    py::unlink_running(running_);
+    return yielded_;
+}
+
+template <class A, class B, class C> void _product_3<A, B, C>::trace_fields(py::Tracer& t) const
+{
+    Generator<std::tuple<A, B, C>, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->a);
+    py::trace(t, this->b);
+    py::trace(t, this->c);
+    py::trace(t, this->x);
+    py::trace(t, this->y);
+    py::trace(t, this->z);
+    py::trace(t, this->x_seq_1);
+    py::trace(t, this->x_it_1);
+    py::trace(t, this->y_seq_1);
+    py::trace(t, this->y_it_1);
+    py::trace(t, this->z_seq_1);
+    py::trace(t, this->z_it_1);
+}
+
+template <class A, class B,
+        class C> const py::GcType _product_3<A, B, C>::gc_type{sizeof(_product_3<A, B, C>),
+        &py::trace_object<_product_3<A, B, C>>, nullptr, true, 0, &_product_3<A, B, C>::descriptor};
+template <class A, class B,
+        class C> const py::Descriptor _product_3<A, B, C>::descriptor{"_product_3", nullptr,
+        &_product_3<A, B, C>::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<_product_3<A, B, C>>};
+
+// L656: def _product_4[A, B, C, D](a: list[A], b: list[B], c: list[C], d: list[D]) ->
+//         Iterator[tuple[A, B, C, D]]:
+// A generator: a state machine on the heap; `state` says where next() resumes.
+template <class A, class B, class C, class D>
+struct _product_4 final : Generator<std::tuple<A, B, C, D>, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
+    using py::Generator<std::tuple<A, B, C, D>, py::NoneType, py::NoneType>::state;
+    using py::Generator<std::tuple<A, B, C, D>, py::NoneType, py::NoneType>::sent;
+    using py::Generator<std::tuple<A, B, C, D>, py::NoneType, py::NoneType>::returned;
+    list<A> a;
+    list<B> b;
+    list<C> c;
+    list<D> d;
+    A x = snakehead::unset<A>();
+    B y = snakehead::unset<B>();
+    C z = snakehead::unset<C>();
+    D w = snakehead::unset<D>();
+    list<A> x_seq_1;
+    py::iterator_of<list<A>> x_it_1;
+    list<B> y_seq_1;
+    py::iterator_of<list<B>> y_it_1;
+    list<C> z_seq_1;
+    py::iterator_of<list<C>> z_it_1;
+    list<D> w_seq_1;
+    py::iterator_of<list<D>> w_it_1;
+
+    _product_4(list<A> a, list<B> b, list<C> c, list<D> d);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(std::tuple<A, B, C, D>& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(std::tuple<A, B, C, D>& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(std::tuple<A, B, C, D>& out) override;
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+template <class A, class B, class C,
+        class D> _product_4<A, B, C, D>::_product_4(list<A> a, list<B> b, list<C> c, list<D> d)
+    : a(a),
+      b(b),
+      c(c),
+      d(d)
+{
+}
+
+// The machine: runs to the next yield (true) or to the end (false).
+template <class A, class B, class C,
+        class D> bool _product_4<A, B, C, D>::snk_h_step(std::tuple<A, B, C, D>& out)
+{
+    const int resume = state;
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
+    switch (resume) {
+    case py::running_state:
+        return py::detail::already_running();
+    case 0:
+        x_seq_1 = a;
+        x_it_1 = x_seq_1.begin();
+        while (x_it_1 != x_seq_1.end()) {
+            x = *x_it_1;
+            ++x_it_1;
+            y_seq_1 = b;
+            y_it_1 = y_seq_1.begin();
+            while (y_it_1 != y_seq_1.end()) {
+                y = *y_it_1;
+                ++y_it_1;
+                z_seq_1 = c;
+                z_it_1 = z_seq_1.begin();
+                while (z_it_1 != z_seq_1.end()) {
+                    z = *z_it_1;
+                    ++z_it_1;
+                    w_seq_1 = d;
+                    w_it_1 = w_seq_1.begin();
+                    while (w_it_1 != w_seq_1.end()) {
+                        w = *w_it_1;
+                        ++w_it_1;
+                        // L661: yield (x, y, z, w)
+                        out = std::tuple<A, B, C, D>{x, y, z, w};  SNK_KEEP(out);
+                        state = 1;
+                        return true;
+                    case 1:;  SNK_LEAVE_PASS();
+                    }
+                }
+            }
+        }
+    }
+    state = -1;
+    return false;
+}
+
+// next() without the running link: for a loop over the generator call, which nothing else holds.
+template <class A, class B, class C,
+        class D> SNK_ALWAYS_INLINE bool _product_4<A, B, C, D>::snk_h_next(
+        std::tuple<A, B, C, D>& out)
+{
+    py::resuming(this);
+    return py::suspending(this, snk_h_step(out));
+}
+
+// The next value into `out`, or false when the generator is finished.
+template <class A, class B, class C,
+        class D> bool _product_4<A, B, C, D>::next(std::tuple<A, B, C, D>& out)
+{
+    py::Unrooted unrooted_;
+    py::RunningLink running_;
+    py::link_running(this, running_);
+    const bool yielded_ = snk_h_next(out);
+    py::unlink_running(running_);
+    return yielded_;
+}
+
+template <class A, class B, class C,
+        class D> void _product_4<A, B, C, D>::trace_fields(py::Tracer& t) const
+{
+    Generator<std::tuple<A, B, C, D>, py::NoneType, py::NoneType>::trace_fields(t);
+    py::trace(t, this->a);
+    py::trace(t, this->b);
+    py::trace(t, this->c);
+    py::trace(t, this->d);
+    py::trace(t, this->x);
+    py::trace(t, this->y);
+    py::trace(t, this->z);
+    py::trace(t, this->w);
+    py::trace(t, this->x_seq_1);
+    py::trace(t, this->x_it_1);
+    py::trace(t, this->y_seq_1);
+    py::trace(t, this->y_it_1);
+    py::trace(t, this->z_seq_1);
+    py::trace(t, this->z_it_1);
+    py::trace(t, this->w_seq_1);
+    py::trace(t, this->w_it_1);
+}
+
+template <class A, class B, class C,
+        class D> const py::GcType _product_4<A, B, C, D>::gc_type{sizeof(_product_4<A, B, C, D>),
+        &py::trace_object<_product_4<A, B, C, D>>, nullptr, true, 0,
+        &_product_4<A, B, C, D>::descriptor};
+template <class A, class B, class C,
+        class D> const py::Descriptor _product_4<A, B, C, D>::descriptor{"_product_4", nullptr,
+        &_product_4<A, B, C, D>::gc_type, nullptr, 0, py::Kind::Class, 0,
+        py::object_offset_of<_product_4<A, B, C, D>>};
+
+// L43: def _as_tuple[T](*items: T) -> tuple[T, ...]:
 template <class T> SNK_SMALL tuple_of<T> _as_tuple(tuple_of<T> items)
 {
     return items;
 }
 
-// L46: def _fits(n: int) -> bool:
+// L47: def _fits(n: int) -> bool:
 // Whether a C integer holds n (a Py_ssize_t).
 SNK_SMALL bool _fits(Int n);
 
-// L51: def _size(n: int) -> int:
+// L52: def _size(n: int) -> int:
 Int _size(Int n);
 
 }  // namespace snk::itertools
 
 export namespace snk::itertools {
 
-// L491: def product[T](*iterables: Iterable[T], repeat: int = 1) -> Iterator[tuple[T, ...]]:
+// L573: def product[T](*iterables: Iterable[T], repeat: int = 1) -> Iterator[tuple[T, ...]]:
 // Cartesian product of input iterables.  Equivalent to nested for-loops.
 //
 // For example, product(A, B) returns the same as:  ((x,y) for x in A for y in B).
@@ -464,29 +851,135 @@ template <class T> Iterator<tuple_of<T>>* product(tuple_of<Iterator<T>*> iterabl
 {
     SNK_LIB_FRAME(Iterator<tuple_of<T>>*);
 
-    // L506: if _size(repeat) < 0:
+    // L588: if _size(repeat) < 0:
     //           raise ValueError("repeat argument cannot be negative")
-    Int _size_1 = itertools::_size(repeat);  SNK_CHECK(506);
+    Int _size_1 = itertools::_size(repeat);  SNK_CHECK(588);
             SNK_ROOTS_IN(py::ctx(), iterables, repeat, _size_1, (list<list<T>>) pools,
                     (Iterator<T>*) it, (list<T>) comp, (T) x, (Iterator<T>*) generator_1);
     if (_size_1 < 0) {
-        // L507: raise ValueError("repeat argument cannot be negative")
+        // L589: raise ValueError("repeat argument cannot be negative")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("repeat argument cannot be negative"))), 507);
+                py::box(str("repeat argument cannot be negative"))), 589);
     }
     list<list<T>> pools = list<list<T>>::with_room(py::room_of(iterables));  SNK_KEEP(pools);
     for (Iterator<T>* it : iterables) {  SNK_KEEP(it);
-        // L510: pools.append([x for x in it])
+        // L592: pools.append([x for x in it])
         list<T> comp;  SNK_KEEP(comp);
         T x = py::unset<T>();  SNK_KEEP(x);
         Iterator<T>* generator_1 = it;  SNK_KEEP(generator_1);
         while (generator_1->next(x)) {  SNK_KEEP(x);
             comp.append(x);
         }
-                SNK_DROP(generator_1, x); SNK_CHECK(510);
+                SNK_DROP(generator_1, x); SNK_CHECK(592);
         pools.append(comp);  SNK_DROP(comp);
     }
     return py::make<itertools::_product<T>>(pools, repeat);
+}
+
+// L630: def _snk_product_mixed_2[A, B](a: Iterable[A], b: Iterable[B], /) -> Iterator[tuple[A, B]]:
+// product() of iterables of several types: of two, three or four.
+template <class A, class B> Iterator<std::pair<A, B>>* _snk_product_mixed_2(Iterator<A>* a,
+        Iterator<B>* b)
+{
+    SNK_LIB_FRAME(Iterator<std::pair<A, B>>*);
+
+    // L632: return _product_2([x for x in a], [y for y in b])
+    list<A> comp;
+    A x = py::unset<A>();
+    Iterator<A>* generator_1 = a;
+            SNK_ROOTS_IN(py::ctx(), b, comp, x, generator_1, (list<B>) comp_2, (B) y,
+                    (Iterator<B>*) generator_2);
+    while (generator_1->next(x)) {  SNK_KEEP(x);
+        comp.append(x);
+    }
+            SNK_DROP(generator_1, x); SNK_CHECK(632);
+    list<B> comp_2;  SNK_KEEP(comp_2);
+    B y = py::unset<B>();  SNK_KEEP(y);
+    Iterator<B>* generator_2 = b;  SNK_KEEP(generator_2); SNK_DROP(b);
+    while (generator_2->next(y)) {  SNK_KEEP(y);
+        comp_2.append(y);
+    }
+            SNK_KEEP(y); SNK_CHECK(632);
+    return py::make<itertools::_product_2<A, B>>(comp, comp_2);
+}
+
+// L641: def _snk_product_mixed_3[A, B, C](a: Iterable[A], b: Iterable[B], c: Iterable[C], /) ->
+//         Iterator[tuple[A, B, C]]:
+template <class A, class B,
+        class C> Iterator<std::tuple<A, B, C>>* _snk_product_mixed_3(Iterator<A>* a, Iterator<B>* b,
+        Iterator<C>* c)
+{
+    SNK_LIB_FRAME(Iterator<std::tuple<A, B, C>>*);
+
+    // L642: return _product_3([x for x in a], [y for y in b], [z for z in c])
+    list<A> comp;
+    A x = py::unset<A>();
+    Iterator<A>* generator_1 = a;
+            SNK_ROOTS_IN(py::ctx(), b, c, comp, x, generator_1, (list<B>) comp_2, (B) y,
+                    (Iterator<B>*) generator_2, (list<C>) comp_3, (C) z,
+                    (Iterator<C>*) generator_3);
+    while (generator_1->next(x)) {  SNK_KEEP(x);
+        comp.append(x);
+    }
+            SNK_DROP(generator_1, x); SNK_CHECK(642);
+    list<B> comp_2;  SNK_KEEP(comp_2);
+    B y = py::unset<B>();  SNK_KEEP(y);
+    Iterator<B>* generator_2 = b;  SNK_KEEP(generator_2); SNK_DROP(b);
+    while (generator_2->next(y)) {  SNK_KEEP(y);
+        comp_2.append(y);
+    }
+            SNK_DROP(generator_2, y); SNK_CHECK(642);
+    list<C> comp_3;  SNK_KEEP(comp_3);
+    C z = py::unset<C>();  SNK_KEEP(z);
+    Iterator<C>* generator_3 = c;  SNK_KEEP(generator_3); SNK_DROP(c);
+    while (generator_3->next(z)) {  SNK_KEEP(z);
+        comp_3.append(z);
+    }
+            SNK_KEEP(z); SNK_CHECK(642);
+    return py::make<itertools::_product_3<A, B, C>>(comp, comp_2, comp_3);
+}
+
+// L652: def _snk_product_mixed_4[A, B, C, D](a: Iterable[A], b: Iterable[B], c: Iterable[C], d:
+//         Iterable[D], /) -> Iterator[tuple[A, B, C, D]]:
+template <class A, class B, class C,
+        class D> Iterator<std::tuple<A, B, C, D>>* _snk_product_mixed_4(Iterator<A>* a,
+        Iterator<B>* b, Iterator<C>* c, Iterator<D>* d)
+{
+    SNK_LIB_FRAME(Iterator<std::tuple<A, B, C, D>>*);
+
+    // L653: return _product_4([x for x in a], [y for y in b], [z for z in c], [w for w in d])
+    list<A> comp;
+    A x = py::unset<A>();
+    Iterator<A>* generator_1 = a;
+            SNK_ROOTS_IN(py::ctx(), b, c, d, comp, x, generator_1, (list<B>) comp_2, (B) y,
+                    (Iterator<B>*) generator_2, (list<C>) comp_3, (C) z, (Iterator<C>*) generator_3,
+                    (list<D>) comp_4, (D) w, (Iterator<D>*) generator_4);
+    while (generator_1->next(x)) {  SNK_KEEP(x);
+        comp.append(x);
+    }
+            SNK_DROP(generator_1, x); SNK_CHECK(653);
+    list<B> comp_2;  SNK_KEEP(comp_2);
+    B y = py::unset<B>();  SNK_KEEP(y);
+    Iterator<B>* generator_2 = b;  SNK_KEEP(generator_2); SNK_DROP(b);
+    while (generator_2->next(y)) {  SNK_KEEP(y);
+        comp_2.append(y);
+    }
+            SNK_DROP(generator_2, y); SNK_CHECK(653);
+    list<C> comp_3;  SNK_KEEP(comp_3);
+    C z = py::unset<C>();  SNK_KEEP(z);
+    Iterator<C>* generator_3 = c;  SNK_KEEP(generator_3); SNK_DROP(c);
+    while (generator_3->next(z)) {  SNK_KEEP(z);
+        comp_3.append(z);
+    }
+            SNK_DROP(generator_3, z); SNK_CHECK(653);
+    list<D> comp_4;  SNK_KEEP(comp_4);
+    D w = py::unset<D>();  SNK_KEEP(w);
+    Iterator<D>* generator_4 = d;  SNK_KEEP(generator_4); SNK_DROP(d);
+    while (generator_4->next(w)) {  SNK_KEEP(w);
+        comp_4.append(w);
+    }
+            SNK_KEEP(w); SNK_CHECK(653);
+    return py::make<itertools::_product_4<A, B, C, D>>(comp, comp_2, comp_3, comp_4);
 }
 
 }  // namespace snk::itertools

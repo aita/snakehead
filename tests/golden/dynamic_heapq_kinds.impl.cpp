@@ -87,13 +87,13 @@ SNK_SMALL str P::repr_()
 }
 
 // L25: def order(items, most=False):
-Any order(Any items, bool most)
+Any order(Any items, Any most)
 {
     SNK_DEF("order", 25, Any);
 
     Any h = py::dyn::unbound();
-            SNK_ROOTS(items, h, (Any) x, (py::dyn::Loop) loop_1, (Any) first, (list<Any>) out_,
-                    (Any) value_1);
+            SNK_ROOTS(items, most, h, (Any) x, (py::dyn::Loop) loop_1, (Any) first,
+                    (list<Any>) out_, (Any) value_1);
     h = py::box(list<Any>::to_fill());  SNK_KEEP(h); SNK_GC();
     Any x;  SNK_KEEP(x);
     // L27: for x in items:
@@ -103,7 +103,12 @@ Any order(Any items, bool most)
     //              heapq.heappush(h, x)
     py::dyn::Loop loop_1 = py::dyn::loop(items);  SNK_KEEP(loop_1); SNK_CHECK_GC(27);
     while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(27);
-        if (most) {
+        // L28: if most:
+        //          heapq.heappush_max(h, x)
+        //      else:
+        //          heapq.heappush(h, x)
+        bool tmp_1 = py::dyn::truth(most);  SNK_CHECK(28);
+        if (tmp_1) {
             ::snk::_dyn_heapq::heappush_max(h, x);  SNK_CHECK(29);
         } else {
             ::snk::_dyn_heapq::heappush(h, x);  SNK_CHECK(31);
@@ -117,12 +122,13 @@ Any order(Any items, bool most)
     // L35: while h:
     //          out.append(heapq.heappop_max(h) if most else heapq.heappop(h))
     while (true) {  SNK_GC();
-        bool tmp_1 = py::dyn::truth(h);  SNK_CHECK(35);
-        if (!tmp_1)
+        bool tmp_2 = py::dyn::truth(h);  SNK_CHECK(35);
+        if (!tmp_2)
             break;  SNK_POLL(35);
         // L36: out.append(heapq.heappop_max(h) if most else heapq.heappop(h))
+        bool tmp_3 = py::dyn::truth(most);  SNK_CHECK(36);
         Any value_1;  SNK_KEEP(value_1);
-        if (most) {
+        if (tmp_3) {
             Any heappop_max_1 = ::snk::_dyn_heapq::heappop_max(h);  SNK_CHECK(36);
             value_1 = heappop_max_1;  SNK_KEEP(value_1);
         } else {
@@ -131,28 +137,33 @@ Any order(Any items, bool most)
         }
         out_.append(value_1);  SNK_DROP(value_1); SNK_CHECK(36);
     }
-            SNK_DROP(h);
+            SNK_DROP(h, most);
     return py::box(std::tuple<Any, Any, Any>{first, items, py::box(out_)});
 }
 
 // L40: def heapify(h, most):
-SNK_SMALL void heapify(Any h, bool most)
+SNK_SMALL void heapify(Any h, Any most)
 {
     SNK_DEF("heapify", 40, void);  SNK_ROOTS(h);
 
-    if (most) {
-        ::snk::_dyn_heapq::heapify_max(h);  SNK_CHECK_GC(42);
+    // L41: if most:
+    //          heapq.heapify_max(h)
+    //      else:
+    //          heapq.heapify(h)
+    bool tmp_1 = py::dyn::truth(most);  SNK_CHECK_GC(41);
+    if (tmp_1) {
+        ::snk::_dyn_heapq::heapify_max(h);  SNK_CHECK(42);
     } else {
-        ::snk::_dyn_heapq::heapify(h);  SNK_CHECK_GC(44);
+        ::snk::_dyn_heapq::heapify(h);  SNK_CHECK(44);
     }
 }
 
 // L47: def push(h, x):
-SNK_SMALL void push(Any h, Any x)
+SNK_SMALL void push(Any h, P* x)
 {
-    SNK_DEF("push", 47, void);
+    SNK_DEF("push", 47, void);  SNK_ROOTS(h, x);
 
-    ::snk::_dyn_heapq::heappush(h, x);  SNK_CHECK_GC(48);
+    ::snk::_dyn_heapq::heappush(h, py::box(x));  SNK_DROP(h, x); SNK_CHECK_GC(48);
 }
 
 // L51: def numbers(n):
@@ -546,19 +557,23 @@ void snk_h_top()
             (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10,
             (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (py::shadow::ErasedWide) held,
             (Any) counted71_15, (std::pair<Int, Any>) values_1, (Any) _dyn_kind_71_0_1,
-            (py::shadow::ErasedWide) held_2, (Any) tmp_15, (Int) i_1, (Any) snk_u, (Any) snk_u_1,
+            (py::shadow::ErasedWide) held_2, (Any) tmp_15, (Int) i_1, (Any) snk_u, (Any) most_1,
             (list<Any>) comp, (list<Int>) numbers_1, (Int) n_2, (Any) kind_1, (Any) items,
-            (Any) order_1, (Any) tmp_17, (list<Any>) comp_2, (py::shadow::ErasedWide) held_3,
-            (Any) kind, (list<Any>) comp_3, (list<Int>) numbers_2, (Int) n_3, (Any) order_2,
-            (Int) tmp_21, (Any) order_3, (Any) tmp_23, (Any) tmp_24, (Any) tmp_25, (Any) tmp_26,
-            (py::shadow::ErasedWide) held_4, (Any) bad_item_1, (py::shadow::ErasedWide) held_5,
-            (Any) bad_1, (Any) h_3, (list<Any>) comp_4, (Any) h_4, (Any) tmp_28, (Any) h_5,
-            (Any) h_6, (Any) n, (Any) tmp_29, (Any) h_7, (str) held98, (Any) h_8, (Any) held98_2);
+            (Any) most_2, (Any) order_1, (Any) tmp_17, (list<Any>) comp_2,
+            (py::shadow::ErasedWide) held_3, (Any) kind, (list<Any>) comp_3, (list<Int>) numbers_2,
+            (Int) n_3, (Any) items_1, (Any) order_2, (Int) tmp_21, (Any) order_3, (Any) tmp_23,
+            (Any) tmp_24, (Any) tmp_25, (Any) tmp_26, (py::shadow::ErasedWide) held_4,
+            (Any) bad_item_1, (py::shadow::ErasedWide) held_5, (Any) bad_1, (Any) h_3,
+            (list<Any>) comp_4, (Any) h_4, (Any) tmp_28, (Any) h_6, (Any) n, (Any) tmp_29,
+            (str) held98, (Any) h_8, (Any) held98_2);
 
     ::snk::_dyn_heapq::snk_h_init();  SNK_CHECK_GC(5);
     ::snk::random::snk_h_init();  SNK_CHECK(6);
     dynamic_heapq_kinds::kind = py::stored_global<Any>(py::dyn::unbound());
     dynamic_heapq_kinds::snk_h_set_kind = false;
+    dynamic_heapq_kinds::most = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_heapq_kinds::snk_h_set_most = false;
+    dynamic_heapq_kinds::nan = py::stored_global<Any>(py::dyn::unbound());
 
     // L8: r = random.Random(1)
     ::snk::random::Random* random_1 =
@@ -677,8 +692,12 @@ void snk_h_top()
             dynamic_heapq_kinds::snk_h_set_kind = true;
             {
                 auto&& held_2 = list<bool>{false, true};  SNK_KEEP(held_2);
-                for (bool most_item_1 : held_2) {  SNK_GC();
-                    dynamic_heapq_kinds::most = most_item_1;  SNK_POLL(72);
+                for (bool _dyn_most_72_4_item_1 : held_2) {  SNK_GC();
+                    dynamic_heapq_kinds::_dyn_most_72_4 = _dyn_most_72_4_item_1;  SNK_POLL(72);
+                    dynamic_heapq_kinds::snk_h_set_Zudyn_most_72_4 = true;
+                    // L72: most
+                    bool _dyn_most_72_4_1 = dynamic_heapq_kinds::_dyn_most_72_4;
+                    dynamic_heapq_kinds::most = py::stored_global<Any>(py::box(_dyn_most_72_4_1));
                     dynamic_heapq_kinds::snk_h_set_most = true;
                     // L73: print(i, most, *order([kind(n) for n in numbers(17)], most))
                     Any tmp_15 =
@@ -706,8 +725,7 @@ void snk_h_top()
                             return Any(); });  SNK_KEEP(tmp_15); SNK_CHECK(73);
                     Int i_1 = dynamic_heapq_kinds::i;  SNK_KEEP(i_1);
                     Any snk_u = py::box(i_1);  SNK_KEEP(snk_u);
-                    bool most_1 = dynamic_heapq_kinds::most;
-                    Any snk_u_1 = py::box(most_1);  SNK_KEEP(snk_u_1);
+                    Any most_1 = dynamic_heapq_kinds::most;  SNK_KEEP(most_1);
                     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
                     list<Int> numbers_1 = dynamic_heapq_kinds::numbers(17);
                             SNK_KEEP(numbers_1); SNK_CHECK(73);
@@ -718,13 +736,13 @@ void snk_h_top()
                         comp.append(tmp_16);  SNK_CHECK(73);
                     }
                     Any items = py::box(comp);  SNK_KEEP(items);
-                    bool most_2 = dynamic_heapq_kinds::most;
+                    Any most_2 = dynamic_heapq_kinds::most;  SNK_KEEP(most_2);
                     Any order_1 = dynamic_heapq_kinds::order(items, most_2);
                             SNK_KEEP(order_1); SNK_CHECK(73);
                     Any tmp_17 = py::dyn::run(py::dyn::Op(49), "list*001",
-                            {snk_u, snk_u_1, order_1});  SNK_KEEP(tmp_17); SNK_CHECK(73);
+                            {snk_u, most_1, order_1});  SNK_KEEP(tmp_17); SNK_CHECK(73);
                     Any tmp_18 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-                            SNK_DROP(items, numbers_1, order_1, comp, snk_u, snk_u_1);
+                            SNK_DROP(items, most_1, most_2, numbers_1, order_1, comp, snk_u);
                             SNK_CHECK(73);
                     py::dyn::call_spread(tmp_15, tmp_17, tmp_18);
                             SNK_DROP(tmp_15, tmp_17); SNK_CHECK(73);
@@ -747,8 +765,9 @@ void snk_h_top()
                 comp_3.append(tmp_19);  SNK_CHECK(74);
             }
                     SNK_DROP(numbers_2);
-            Any order_2 = dynamic_heapq_kinds::order(py::box(comp_3), false);
-                    SNK_KEEP(order_2); SNK_DROP(comp_3); SNK_CHECK(74);
+            Any items_1 = py::box(comp_3);  SNK_KEEP(items_1); SNK_DROP(comp_3);
+            Any order_2 = dynamic_heapq_kinds::order(items_1, py::box(false));
+                    SNK_KEEP(order_2); SNK_DROP(items_1); SNK_CHECK(74);
             Any tmp_20 = py::dyn::getitem(order_2, py::box(Int(2)));
                     SNK_DROP(order_2); SNK_CHECK(74);
             Int tmp_21 = py::dyn::len(tmp_20);  SNK_KEEP(tmp_21); SNK_CHECK(74);
@@ -758,11 +777,11 @@ void snk_h_top()
     py::print(py::box(comp_2));  SNK_CHECK_GC(74);
     // L75: nan = float("nan")
     double tmp_22 = py::parse_float("nan");  SNK_CHECK_GC(75);
-    dynamic_heapq_kinds::nan = tmp_22;  SNK_CHECK(75);
+    dynamic_heapq_kinds::nan = py::stored_global<Any>(py::box(tmp_22));  SNK_GC();
     // L76: print(order([3.0, nan, 1.0, nan, 2.0, 0.5]))
     Any order_3 = dynamic_heapq_kinds::order(
-            py::box(list<Any>{py::box(3.0), py::box(dynamic_heapq_kinds::nan), py::box(1.0),
-            py::box(dynamic_heapq_kinds::nan), py::box(2.0), py::box(0.5)}), false);
+            py::box(list<Any>{py::box(3.0), dynamic_heapq_kinds::nan, py::box(1.0),
+            dynamic_heapq_kinds::nan, py::box(2.0), py::box(0.5)}), py::box(false));
             SNK_KEEP(order_3); SNK_CHECK_GC(76);
     py::print(order_3);  SNK_CHECK_GC(76);
     // L77: for bad in ([3, 1, "a", 2], [(1, 2), (1, "x"), (0, 0)], [None, 1], [1, None, 0]):
@@ -795,8 +814,11 @@ void snk_h_top()
             dynamic_heapq_kinds::snk_h_set_bad = true;
             {
                 auto&& held_5 = list<bool>{false, true};  SNK_KEEP(held_5);
-                for (bool most_item_2 : held_5) {  SNK_GC();
-                    dynamic_heapq_kinds::most = most_item_2;  SNK_POLL(78);
+                for (bool _dyn_most_78_4_item_1 : held_5) {  SNK_GC();
+                    dynamic_heapq_kinds::_dyn_most_78_4 = _dyn_most_78_4_item_1;  SNK_POLL(78);
+                    dynamic_heapq_kinds::snk_h_set_Zudyn_most_78_4 = true;
+                    bool _dyn_most_78_4_1 = dynamic_heapq_kinds::_dyn_most_78_4;
+                    dynamic_heapq_kinds::most = py::stored_global<Any>(py::box(_dyn_most_78_4_1));
                     dynamic_heapq_kinds::snk_h_set_most = true;
                     // L79: h = list(bad)
                     Any bad_1 = dynamic_heapq_kinds::bad;  SNK_KEEP(bad_1);
@@ -807,7 +829,7 @@ void snk_h_top()
                     SNK_TRY {
                         // L81: heapify(h, most)
                         Any h_1 = dynamic_heapq_kinds::h;
-                        bool most_3 = dynamic_heapq_kinds::most;
+                        Any most_3 = dynamic_heapq_kinds::most;
                         dynamic_heapq_kinds::heapify(h_1, most_3);  SNK_CHECK(81);
                         // L82: print(h)
                         Any h_2 = dynamic_heapq_kinds::h;
@@ -834,7 +856,7 @@ void snk_h_top()
     dynamic_heapq_kinds::snk_h_set_h = true;
     // L86: heapify(h, False)
     Any h_4 = dynamic_heapq_kinds::h;  SNK_KEEP(h_4);
-    dynamic_heapq_kinds::heapify(h_4, false);  SNK_CHECK(86);
+    dynamic_heapq_kinds::heapify(h_4, py::box(false));  SNK_CHECK_GC(86);
     dynamic_heapq_kinds::last = py::stored_global<P*>(
             py::init(py::make<P>(), py::box(Int(-1)), Any()));  SNK_GC();
     // L88: last.act = lambda: h.pop() if len(h) == 11 else None
@@ -846,9 +868,8 @@ void snk_h_top()
     dynamic_heapq_kinds::last->act = py::stored<Any>(dynamic_heapq_kinds::last, tmp_28);
     SNK_TRY {
         // L90: push(h, last)
-        Any h_5 = dynamic_heapq_kinds::h;  SNK_KEEP(h_5);
-        dynamic_heapq_kinds::push(h_5, py::box(dynamic_heapq_kinds::last));
-                SNK_DROP(h_5); SNK_CHECK_GC(90);
+        Any h_5 = dynamic_heapq_kinds::h;
+        dynamic_heapq_kinds::push(h_5, dynamic_heapq_kinds::last);  SNK_CHECK(90);
     } SNK_EXCEPT(RuntimeError, e) {
         // L92: print(e, h)
         Any h_6 = dynamic_heapq_kinds::h;  SNK_KEEP(h_6);
@@ -872,9 +893,8 @@ void snk_h_top()
             SNK_DROP(n, tmp_29);
     SNK_TRY {
         // L96: push(h, other)
-        Any h_7 = dynamic_heapq_kinds::h;  SNK_KEEP(h_7);
-        dynamic_heapq_kinds::push(h_7, py::box(dynamic_heapq_kinds::other));
-                SNK_DROP(h_7); SNK_CHECK_GC(96);
+        Any h_7 = dynamic_heapq_kinds::h;
+        dynamic_heapq_kinds::push(h_7, dynamic_heapq_kinds::other);  SNK_CHECK(96);
     } SNK_EXCEPT(AttributeError, e) {
         // L98: print(type(e).__name__, h[:5])
         str held98 = py::type_attr_name(py::type_of(e));  SNK_KEEP(held98); SNK_GC();

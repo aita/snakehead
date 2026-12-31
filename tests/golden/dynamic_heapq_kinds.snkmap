@@ -868,34 +868,34 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 152 129 print(last, end="")
 file dynamic_heapq_kinds.cppm dynamic_heapq_kinds.py
 33 11 class P:
-83 56 lambda n: n,
-90 57 str,
-97 58 lambda n: n / 3,
-104 59 lambda n: n if n % 2 else n / 2,
-111 60 lambda n: (n % 3, str(n)),
-118 61 lambda n: (n % 3, (n % 2, n / 7), "x"),
-125 62 lambda n: (n,) * (n % 4),
-132 63 lambda n: [n % 5, n],
-139 64 lambda n: n + 2**70 if n % 3 else n,
-146 65 lambda n: n % 2 == 0,
-153 66 lambda n: "é" + chr(200 + n * 300),
-160 67 lambda n: bytes([n, 3]),
-167 68 P,
-174 69 lambda n: (n % 2, P(n)),
-181 56 lambda n: n,
-188 58 lambda n: n / 3,
-195 59 lambda n: n if n % 2 else n / 2,
-202 60 lambda n: (n % 3, str(n)),
-209 61 lambda n: (n % 3, (n % 2, n / 7), "x"),
-216 62 lambda n: (n,) * (n % 4),
-223 63 lambda n: [n % 5, n],
-230 64 lambda n: n + 2**70 if n % 3 else n,
-237 65 lambda n: n % 2 == 0,
-244 66 lambda n: "é" + chr(200 + n * 300),
-251 67 lambda n: bytes([n, 3]),
-258 69 lambda n: (n % 2, P(n)),
-265 88 last.act = lambda: h.pop() if len(h) == 11 else None
-272 94 other = P(0, lambda: h.__setitem__(2, 9))
+87 56 lambda n: n,
+94 57 str,
+101 58 lambda n: n / 3,
+108 59 lambda n: n if n % 2 else n / 2,
+115 60 lambda n: (n % 3, str(n)),
+122 61 lambda n: (n % 3, (n % 2, n / 7), "x"),
+129 62 lambda n: (n,) * (n % 4),
+136 63 lambda n: [n % 5, n],
+143 64 lambda n: n + 2**70 if n % 3 else n,
+150 65 lambda n: n % 2 == 0,
+157 66 lambda n: "é" + chr(200 + n * 300),
+164 67 lambda n: bytes([n, 3]),
+171 68 P,
+178 69 lambda n: (n % 2, P(n)),
+185 56 lambda n: n,
+192 58 lambda n: n / 3,
+199 59 lambda n: n if n % 2 else n / 2,
+206 60 lambda n: (n % 3, str(n)),
+213 61 lambda n: (n % 3, (n % 2, n / 7), "x"),
+220 62 lambda n: (n,) * (n % 4),
+227 63 lambda n: [n % 5, n],
+234 64 lambda n: n + 2**70 if n % 3 else n,
+241 65 lambda n: n % 2 == 0,
+248 66 lambda n: "é" + chr(200 + n * 300),
+255 67 lambda n: bytes([n, 3]),
+262 69 lambda n: (n % 2, P(n)),
+269 88 last.act = lambda: h.pop() if len(h) == 11 else None
+276 94 other = P(0, lambda: h.__setitem__(2, 9))
 file dynamic_heapq_kinds.impl.cpp dynamic_heapq_kinds.py
 34 12 def __init__(self, n, act=None):
 36 13 self.n = n
@@ -911,153 +911,153 @@ f 80 87 21 __repr__
 90 25 def order(items, most=False):
 94 26 h = []
 104 27 for x in items:
-106 28 if most:
-107 29 heapq.heappush_max(h, x)
-109 31 heapq.heappush(h, x)
-113 32 first = list(h)
-115 33 heapify(items, most)
-116 34 out = []
-119 35 while h:
-124 36 out.append(heapq.heappop_max(h) if most else heapq.heappop(h))
-135 37 return first, items, out
-f 91 136 25 order
-139 40 def heapify(h, most):
-143 41 if most:
-144 42 heapq.heapify_max(h)
-146 44 heapq.heapify(h)
-f 140 148 40 heapify
-151 47 def push(h, x):
-155 48 heapq.heappush(h, x)
-f 152 156 47 push
-159 51 def numbers(n):
-163 52 return [r.randrange(40) for _ in range(n)]
-f 160 200 51 numbers
-202 56 lambda n: n,
-207 57 str,
-f 208 215 57 <lambda>
-217 58 lambda n: n / 3,
-f 218 225 58 <lambda>
-227 59 lambda n: n if n % 2 else n / 2,
-f 228 242 59 <lambda>
-244 60 lambda n: (n % 3, str(n)),
-f 245 252 60 <lambda>
-254 61 lambda n: (n % 3, (n % 2, n / 7), "x"),
-f 255 266 61 <lambda>
-268 62 lambda n: (n,) * (n % 4),
-f 269 277 62 <lambda>
-279 63 lambda n: [n % 5, n],
-f 280 286 63 <lambda>
-288 64 lambda n: n + 2**70 if n % 3 else n,
-f 289 309 64 <lambda>
-311 65 lambda n: n % 2 == 0,
-f 312 319 65 <lambda>
-321 66 lambda n: "é" + chr(200 + n * 300),
-f 322 335 66 <lambda>
-337 67 lambda n: bytes([n, 3]),
-f 338 345 67 <lambda>
-347 68 P,
-f 348 352 68 <lambda>
-354 69 lambda n: (n % 2, P(n)),
-f 355 361 69 <lambda>
-363 56 lambda n: n,
-368 58 lambda n: n / 3,
-f 369 376 58 <lambda>
-378 59 lambda n: n if n % 2 else n / 2,
-f 379 393 59 <lambda>
-395 60 lambda n: (n % 3, str(n)),
-f 396 403 60 <lambda>
-405 61 lambda n: (n % 3, (n % 2, n / 7), "x"),
-f 406 417 61 <lambda>
-419 62 lambda n: (n,) * (n % 4),
-f 420 428 62 <lambda>
-430 63 lambda n: [n % 5, n],
-f 431 437 63 <lambda>
-439 64 lambda n: n + 2**70 if n % 3 else n,
-f 440 460 64 <lambda>
-462 65 lambda n: n % 2 == 0,
-f 463 470 65 <lambda>
-472 66 lambda n: "é" + chr(200 + n * 300),
-f 473 486 66 <lambda>
-488 67 lambda n: bytes([n, 3]),
-f 489 496 67 <lambda>
-498 69 lambda n: (n % 2, P(n)),
-f 499 505 69 <lambda>
-507 88 last.act = lambda: h.pop() if len(h) == 11 else None
-f 508 526 88 <lambda>
-528 94 other = P(0, lambda: h.__setitem__(2, 9))
-f 529 539 94 <lambda>
-542 0 
-558 5 import heapq
-559 6 import random
-560 0 
-564 8 r = random.Random(1)
-585 55 kinds = [
-g 589
-590 55 kinds = [
-591 57 str,
-593 55 kinds = [
-g 597
-598 55 kinds = [
-g 603
-604 55 kinds = [
-g 609
-610 55 kinds = [
-g 615
-616 55 kinds = [
-g 621
-622 55 kinds = [
-g 627
-628 55 kinds = [
-g 633
-634 55 kinds = [
-g 639
-640 55 kinds = [
-g 645
-646 55 kinds = [
-g 651
-652 55 kinds = [
-g 658
-659 55 kinds = [
-661 57 str,
-663 71 for i, kind in enumerate(kinds):
-678 72 for most in (False, True):
-684 73 print(i, most, *order([kind(n) for n in numbers(17)], most))
-g 696
-697 73 print(i, most, *order([kind(n) for n in numbers(17)], most))
-737 74 print([len(order([kind(n) for n in numbers(300)])[2]) for kind in kinds])
-760 75 nan = float("nan")
-763 76 print(order([3.0, nan, 1.0, nan, 2.0, 0.5]))
-776 77 for bad in ([3, 1, "a", 2], [(1, 2), (1, "x"), (0, 0)], [None, 1], [1, None, 0]):
-796 78 for most in (False, True):
-802 79 h = list(bad)
-807 80 try:
-809 81 heapify(h, most)
-813 82 print(h)
-l 808 815
-818 84 print(h, e)
-l 816 820
-825 85 h = [P(n) for n in range(10)]
-836 86 heapify(h, False)
-838 87 last = P(-1)
-841 88 last.act = lambda: h.pop() if len(h) == 11 else None
-g 844
-845 88 last.act = lambda: h.pop() if len(h) == 11 else None
-847 89 try:
-849 90 push(h, last)
-l 848 852
-854 92 print(e, h)
-l 853 856
-857 93 h = [1, 2, 3, 4, 5]
-862 94 other = P(0, lambda: h.__setitem__(2, 9))
+110 28 if most:
+112 29 heapq.heappush_max(h, x)
+114 31 heapq.heappush(h, x)
+118 32 first = list(h)
+120 33 heapify(items, most)
+121 34 out = []
+124 35 while h:
+129 36 out.append(heapq.heappop_max(h) if most else heapq.heappop(h))
+141 37 return first, items, out
+f 91 142 25 order
+145 40 def heapify(h, most):
+153 41 if most:
+155 42 heapq.heapify_max(h)
+157 44 heapq.heapify(h)
+f 146 159 40 heapify
+162 47 def push(h, x):
+166 48 heapq.heappush(h, x)
+f 163 167 47 push
+170 51 def numbers(n):
+174 52 return [r.randrange(40) for _ in range(n)]
+f 171 211 51 numbers
+213 56 lambda n: n,
+218 57 str,
+f 219 226 57 <lambda>
+228 58 lambda n: n / 3,
+f 229 236 58 <lambda>
+238 59 lambda n: n if n % 2 else n / 2,
+f 239 253 59 <lambda>
+255 60 lambda n: (n % 3, str(n)),
+f 256 263 60 <lambda>
+265 61 lambda n: (n % 3, (n % 2, n / 7), "x"),
+f 266 277 61 <lambda>
+279 62 lambda n: (n,) * (n % 4),
+f 280 288 62 <lambda>
+290 63 lambda n: [n % 5, n],
+f 291 297 63 <lambda>
+299 64 lambda n: n + 2**70 if n % 3 else n,
+f 300 320 64 <lambda>
+322 65 lambda n: n % 2 == 0,
+f 323 330 65 <lambda>
+332 66 lambda n: "é" + chr(200 + n * 300),
+f 333 346 66 <lambda>
+348 67 lambda n: bytes([n, 3]),
+f 349 356 67 <lambda>
+358 68 P,
+f 359 363 68 <lambda>
+365 69 lambda n: (n % 2, P(n)),
+f 366 372 69 <lambda>
+374 56 lambda n: n,
+379 58 lambda n: n / 3,
+f 380 387 58 <lambda>
+389 59 lambda n: n if n % 2 else n / 2,
+f 390 404 59 <lambda>
+406 60 lambda n: (n % 3, str(n)),
+f 407 414 60 <lambda>
+416 61 lambda n: (n % 3, (n % 2, n / 7), "x"),
+f 417 428 61 <lambda>
+430 62 lambda n: (n,) * (n % 4),
+f 431 439 62 <lambda>
+441 63 lambda n: [n % 5, n],
+f 442 448 63 <lambda>
+450 64 lambda n: n + 2**70 if n % 3 else n,
+f 451 471 64 <lambda>
+473 65 lambda n: n % 2 == 0,
+f 474 481 65 <lambda>
+483 66 lambda n: "é" + chr(200 + n * 300),
+f 484 497 66 <lambda>
+499 67 lambda n: bytes([n, 3]),
+f 500 507 67 <lambda>
+509 69 lambda n: (n % 2, P(n)),
+f 510 516 69 <lambda>
+518 88 last.act = lambda: h.pop() if len(h) == 11 else None
+f 519 537 88 <lambda>
+539 94 other = P(0, lambda: h.__setitem__(2, 9))
+f 540 550 94 <lambda>
+553 0 
+570 5 import heapq
+571 6 import random
+572 0 
+579 8 r = random.Random(1)
+600 55 kinds = [
+g 604
+605 55 kinds = [
+606 57 str,
+608 55 kinds = [
+g 612
+613 55 kinds = [
+g 618
+619 55 kinds = [
+g 624
+625 55 kinds = [
+g 630
+631 55 kinds = [
+g 636
+637 55 kinds = [
+g 642
+643 55 kinds = [
+g 648
+649 55 kinds = [
+g 654
+655 55 kinds = [
+g 660
+661 55 kinds = [
+g 666
+667 55 kinds = [
+g 673
+674 55 kinds = [
+676 57 str,
+678 71 for i, kind in enumerate(kinds):
+693 72 for most in (False, True):
+703 73 print(i, most, *order([kind(n) for n in numbers(17)], most))
+g 715
+716 73 print(i, most, *order([kind(n) for n in numbers(17)], most))
+755 74 print([len(order([kind(n) for n in numbers(300)])[2]) for kind in kinds])
+779 75 nan = float("nan")
+782 76 print(order([3.0, nan, 1.0, nan, 2.0, 0.5]))
+795 77 for bad in ([3, 1, "a", 2], [(1, 2), (1, "x"), (0, 0)], [None, 1], [1, None, 0]):
+815 78 for most in (False, True):
+824 79 h = list(bad)
+829 80 try:
+831 81 heapify(h, most)
+835 82 print(h)
+l 830 837
+840 84 print(h, e)
+l 838 842
+847 85 h = [P(n) for n in range(10)]
+858 86 heapify(h, False)
+860 87 last = P(-1)
+863 88 last.act = lambda: h.pop() if len(h) == 11 else None
 g 866
-867 94 other = P(0, lambda: h.__setitem__(2, 9))
-873 95 try:
-875 96 push(h, other)
-l 874 878
-880 98 print(type(e).__name__, h[:5])
-l 879 885
-f 543 886 1 <module>
-890 0 
-g 993
-g 997
-g 1000
+867 88 last.act = lambda: h.pop() if len(h) == 11 else None
+869 89 try:
+871 90 push(h, last)
+l 870 873
+875 92 print(e, h)
+l 874 877
+878 93 h = [1, 2, 3, 4, 5]
+883 94 other = P(0, lambda: h.__setitem__(2, 9))
+g 887
+888 94 other = P(0, lambda: h.__setitem__(2, 9))
+894 95 try:
+896 96 push(h, other)
+l 895 898
+900 98 print(type(e).__name__, h[:5])
+l 899 905
+f 554 906 1 <module>
+910 0 
+g 1013
+g 1017
+g 1020

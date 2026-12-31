@@ -194,21 +194,19 @@ bool in_turn::next(Any& out)
 }
 
 // L12: def clamp(low, x, high):
-std::variant<double, Int> clamp(std::variant<double, Int> low, std::variant<double, Int> x,
-        std::variant<double, Int> high)
+Int snk_h_ov200_clamp(Int low, Int x, Int high)
 {
-    SNK_DEF("clamp", 12, std::variant<double, Int>);
-    SNK_ROOTS(low, x, high, (Any) snk_u, (Any) tmp_1);
+    SNK_DEF("clamp", 12, Int);
 
-    // L13: return max(low, min(x, high))
-    Any snk_u = std::visit([](const auto& v) { return py::box(v); }, low);
-            SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::lesser(std::visit([](const auto& v) { return py::box(v); }, x),
-            std::visit([](const auto& v) { return py::box(v); }, high));
-            SNK_KEEP(tmp_1); SNK_DROP(high, low, x); SNK_CHECK_GC(13);
-    Any tmp_2 = py::dyn::greater(snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1); SNK_CHECK(13);
-    std::variant<double, Int> tmp_3 = py::num::read(tmp_2);  SNK_CHECK(13);
-    return tmp_3;
+    return py::max_of<Int>(low, py::min_of<Int>(x, high));
+}
+
+// L12: def clamp(low, x, high):
+double snk_h_ov250_clamp(double low, double x, double high)
+{
+    SNK_DEF("clamp", 12, double);
+
+    return py::max_of<double>(low, py::min_of<double>(x, high));
 }
 
 // L20: def total(row):
@@ -232,54 +230,35 @@ std::variant<double, Int> total(Any row)
 }
 
 // L27: def scaled(x, by=RATE, times=COUNT):
-SNK_SMALL std::variant<double, Int> scaled(std::variant<double, Int> x,
-        std::variant<double, Int> by, Int times)
+double snk_h_ov200_scaled(Int x, double by, Int times)
 {
-    // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1)) {
-        while (true) {
-            const Any x_2 = py::dyn::quick_boxed(x);
-            const Any by_2 = py::dyn::quick_boxed(by);
-            std::int64_t times_2 = 0;
-            if (!py::quick_int(times, times_2))
-                break;
-            double left_1 = 0.0;
-            double right_1 = 0.0;
-            if (!py::dyn::quick_floats(x_2, by_2, left_1, right_1))
-                break;
-            const double real_6 = left_1 * right_1;
-            double real_7 = 0.0;
-            if (!py::dyn::quick_exact(times_2, real_7))
-                break;
-            const double real_8 = real_6 * real_7;
-            return py::dyn::quick_num(real_8);
-        }
-        while (true) {
-            const Any x_3 = py::dyn::quick_boxed(x);
-            const Any by_3 = py::dyn::quick_boxed(by);
-            std::int64_t times_3 = 0;
-            if (!py::quick_int(times, times_3))
-                break;
-            Any sum_1 = {};
-            if (!py::dyn::quick_mul(x_3, by_3, sum_1))
-                break;
-            if (!py::dyn::quick_number(sum_1))
-                break;
-            Any sum_2 = {};
-            if (!py::dyn::quick_mul(sum_1, py::box(Int(times_3)), sum_2))
-                break;
-            if (!py::dyn::quick_number(sum_2))
-                break;
-            return py::dyn::quick_num(sum_2);
-        }
-    }
-    static constexpr py::Function fn_{"scaled", snk_file_, 27};
-    SNK_FRAME(std::variant<double, Int>);
-    SNK_ENTER();  SNK_ROOTS(times, (std::variant<double, Int>) tmp_1);
+    SNK_DEF_LEAF("scaled", 27, double);
+
     // L28: return x * by * times
-    std::variant<double, Int> tmp_1 = py::num::mul(x, by);  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
-    std::variant<double, Int> tmp_2 = py::num::mul(tmp_1, times);  SNK_CHECK(28);
-    return tmp_2;
+    double value_1{};
+    SNK_REQUIRE(py::to_float(x, value_1), 28);
+    double value_2{};
+    SNK_REQUIRE(py::to_float(times, value_2), 28);
+    return value_1 * by * value_2;
+}
+
+// L27: def scaled(x, by=RATE, times=COUNT):
+Int snk_h_ov250_scaled(Int x, Int by, Int times)
+{
+    return py::own::mul<1>(x * by, times);
+}
+
+// L27: def scaled(x, by=RATE, times=COUNT):
+double snk_h_ov300_scaled(double x, Int by, Int times)
+{
+    SNK_DEF_LEAF("scaled", 27, double);
+
+    // L28: return x * by * times
+    double value_1{};
+    SNK_REQUIRE(py::to_float(by, value_1), 28);
+    double value_2{};
+    SNK_REQUIRE(py::to_float(times, value_2), 28);
+    return x * value_1 * value_2;
 }
 
 // L31: def same(t=PAIR):
@@ -318,11 +297,10 @@ void snk_h_top()
 
     dynamic_types_kept::COUNT = 3;
     dynamic_types_kept::RATE = 1.5;
-            SNK_ROOTS_GROUPS(((std::variant<double, Int>) clamp_1,
-                    (std::variant<double, Int>) clamp_2, (std::variant<double, Int>) clamp_3,
-                    (Any) held54, (Any) held54_2, (Any) held54_3, (Any) held54_4, (Any) held54_5,
-                    (Any) held54_6, (Any) held54_7, (Any) held55_2, (Int) held55_3, (str) held55_7,
-                    (Int) held56, (Any) held56_2, (Any) held56_3, (Any) held56_4, (list<Any>) comp,
+            SNK_ROOTS_GROUPS(((Int) ov200_clamp_1, (Int) ov200_clamp_2, (Any) held54,
+                    (Any) held54_2, (Any) held54_3, (Any) held54_4, (Any) held54_5, (Any) held54_6,
+                    (Any) held54_7, (Any) held55_2, (Int) held55_3, (str) held55_7, (Int) held56,
+                    (Any) held56_2, (Any) held56_3, (Any) held56_4, (list<Any>) comp,
                     (py::shadow::ErasedWide) held, (Int) x, (Any) held56_5, (Int) tmp_1,
                     (std::pair<Int, Int>) tmp_3, (std::pair<double, double>) tmp_4,
                     (list<Int>) held58, (Any) held58_2, (list<str>) held58_3, (list<Int>) comp_2,
@@ -337,16 +315,14 @@ void snk_h_top()
                     (py::shadow::ErasedWide) held_4, (str) n, (Any) tmp_6,
                     (std::variant<double, Int>) total_1, (std::variant<double, Int>) total_2,
                     (std::variant<double, Int>) total_3, (std::variant<double, Int>) total_4,
-                    (py::dyn::Loop) loop_1), ((py::shadow::ErasedWide) held_5,
-                    (Any) _dyn_v_86_0_item_1, (std::tuple<Int, str, double>) taken89_9,
+                    (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held_5),
+                    ((Any) _dyn_v_86_0_item_1, (std::tuple<Int, str, double>) taken89_9,
                     (list<Any>) taken_items89_9, (Any) _dyn_v_89_0_item_1, (Any) tmp_7,
                     (list<Any>) comp_11, (Any) v, (py::dyn::Loop) loop_2, (Any) held93, (Any) tmp_9,
                     (Any) held93_2, (Any) tmp_10, (Any) tmp_11, (Any) held93_3, (Any) held93_4,
                     (Any) tmp_12, (list<Any>) comp_12, (Any) v_4, (py::dyn::Loop) loop_3,
                     (Any) tmp_14, (bytes) snk_u, (list<str>) comp_13, (Any) v_5,
-                    (py::dyn::Loop) loop_4, (str) snk_u_1, (std::variant<double, Int>) scaled_1,
-                    (std::variant<double, Int>) scaled_2, (std::variant<double, Int>) scaled_3,
-                    (std::variant<double, Int>) scaled_4, (list<Int>) own35, (list<Int>) grown_1,
+                    (py::dyn::Loop) loop_4, (str) snk_u_1, (list<Int>) own35, (list<Int>) grown_1,
                     (list<Int>) own35_2, (list<Int>) grown_2, (list<Int>) own35_3,
                     (list<Int>) grown_4, (Box*) box_1, (Any) held101,
                     (std::variant<double, Int>) held101_2,
@@ -360,11 +336,20 @@ void snk_h_top()
             py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}));  SNK_GC();
     dynamic_types_kept::SHARED = py::stored_global<list<Int>>(list<Int>{1});
 
-    dynamic_types_kept::snk_h_default_scaledZd_by =
-            py::stored_global<std::variant<double, Int>>(
-            std::variant<double, Int>{std::in_place_index<0>, dynamic_types_kept::RATE});
+    dynamic_types_kept::snk_h_default_scaledZd_by = dynamic_types_kept::RATE;
 
     dynamic_types_kept::snk_h_default_scaledZd_times =
+            py::stored_global<Int>(dynamic_types_kept::COUNT);
+
+    dynamic_types_kept::snk_h_default_Zdov200_scaledZd_by = dynamic_types_kept::RATE;
+
+    dynamic_types_kept::snk_h_default_Zdov200_scaledZd_times =
+            py::stored_global<Int>(dynamic_types_kept::COUNT);
+
+    dynamic_types_kept::snk_h_default_Zdov250_scaledZd_times =
+            py::stored_global<Int>(dynamic_types_kept::COUNT);
+
+    dynamic_types_kept::snk_h_default_Zdov300_scaledZd_times =
             py::stored_global<Int>(dynamic_types_kept::COUNT);
 
     dynamic_types_kept::snk_h_default_sameZd_t = py::stored_global<Any>(dynamic_types_kept::PAIR);
@@ -385,23 +370,12 @@ void snk_h_top()
     py::print(*std::get_if<1>(&dynamic_types_kept::mixed));  SNK_CHECK_GC(50);
 
     // L53: print(clamp(0, 5, 3), clamp(0.5, 0.25, 2.0), clamp(0, -1, 2))
-    std::variant<double, Int> clamp_1 =
-            dynamic_types_kept::clamp(std::variant<double, Int>{std::in_place_index<1>, 0},
-            std::variant<double, Int>{std::in_place_index<1>, 5},
-            std::variant<double, Int>{std::in_place_index<1>, 3});
-            SNK_KEEP(clamp_1); SNK_CHECK(53);
-    std::variant<double, Int> clamp_2 =
-            dynamic_types_kept::clamp(std::variant<double, Int>{std::in_place_index<0>, 0.5},
-            std::variant<double, Int>{std::in_place_index<0>, 0.25},
-            std::variant<double, Int>{std::in_place_index<0>, 2.0});
-            SNK_KEEP(clamp_2); SNK_CHECK(53);
-    std::variant<double, Int> clamp_3 =
-            dynamic_types_kept::clamp(std::variant<double, Int>{std::in_place_index<1>, 0},
-            std::variant<double, Int>{std::in_place_index<1>, -1},
-            std::variant<double, Int>{std::in_place_index<1>, 2});
-            SNK_KEEP(clamp_3); SNK_CHECK(53);
-    py::print(dynamic_types_kept::union_text_(clamp_1), dynamic_types_kept::union_text_(clamp_2),
-            dynamic_types_kept::union_text_(clamp_3));  SNK_CHECK_GC(53);
+    Int ov200_clamp_1 = dynamic_types_kept::snk_h_ov200_clamp(0, 5, 3);
+            SNK_KEEP(ov200_clamp_1); SNK_CHECK(53);
+    double ov250_clamp_1 = dynamic_types_kept::snk_h_ov250_clamp(0.5, 0.25, 2.0);  SNK_CHECK(53);
+    Int ov200_clamp_2 = dynamic_types_kept::snk_h_ov200_clamp(0, -1, 2);
+            SNK_KEEP(ov200_clamp_2); SNK_CHECK(53);
+    py::print(ov200_clamp_1, ov250_clamp_1, ov200_clamp_2);  SNK_CHECK_GC(53);
     // L54: print(smaller(1, 2.5), smaller(3, 2.5), smaller(True, 2), smaller(1, True), smaller("b",
     //         "a"), smaller(1, 1.0), smaller(1.0, 1))
     Any held54 = dynamic_types_kept::smaller<Int, double>(1, 2.5);  SNK_KEEP(held54); SNK_CHECK(54);
@@ -716,15 +690,14 @@ void snk_h_top()
                 py::with_cause(py::exception_with<RuntimeError>(
                 py::box(str("generator raised StopIteration"))), part_stop), 94);
     } SNK_END_GUARD
-            SNK_DROP(clamp_1, clamp_2, clamp_3, loop_1, loop_2, comp, comp_2, comp_4);
-            SNK_DROP(comp_5, comp_6, comp_7, comp_8, comp_10, comp_11, held54_7, held54_2);
-            SNK_DROP(held54_3, held54_4, held54, held54_5, held54_6, held55_7, held55_2, held56_2);
-            SNK_DROP(held56_3, held56_4, held56_5, held58_6, held58_7, held58_9, held58_2);
-            SNK_DROP(held58_3, held58_4, held58, held59_2, held59_3, held59_4, held59, held59_5);
-            SNK_DROP(held64_2, held64_3, held64, held68_2, held68_3, held68_4, held68, held93_2);
-            SNK_DROP(held93_3, held93, held93_4, taken89_9, taken_items89_9, v, tmp_10, tmp_11);
-            SNK_DROP(tmp_3, tmp_4, tmp_6, tmp_7, tmp_9, total_1, total_2, total_3);
-            SNK_DROP(total_4); SNK_PASS();
+            SNK_DROP(loop_1, loop_2, comp, comp_2, comp_4, comp_5, comp_6, comp_7);
+            SNK_DROP(comp_8, comp_10, comp_11, held54_7, held54_2, held54_3, held54_4, held54);
+            SNK_DROP(held54_5, held54_6, held55_7, held55_2, held56_2, held56_3, held56_4);
+            SNK_DROP(held56_5, held58_6, held58_7, held58_9, held58_2, held58_3, held58_4, held58);
+            SNK_DROP(held59_2, held59_3, held59_4, held59, held59_5, held64_2, held64_3, held64);
+            SNK_DROP(held68_2, held68_3, held68_4, held68, held93_2, held93_3, held93, held93_4);
+            SNK_DROP(taken89_9, taken_items89_9, v, tmp_10, tmp_11, tmp_3, tmp_4, tmp_6);
+            SNK_DROP(tmp_7, tmp_9, total_1, total_2, total_3, total_4); SNK_PASS();
     Any tmp_14 = py::dyn::callmethod(site_join_2, tmp_12, {py::box(comp_12)});
             SNK_KEEP(tmp_14); SNK_DROP(comp_12, tmp_12); SNK_CHECK_GC(94);
     bytes snk_u = py::bytes_literal<"-">().join(
@@ -754,24 +727,15 @@ void snk_h_top()
     py::print(tmp_14, snk_u, snk_u_1);  SNK_DROP(snk_u, snk_u_1, tmp_14); SNK_CHECK_GC(94);
 
     // L97: print(scaled(2), scaled(2, 3), scaled(2, times=1), scaled(1.0, 1, 1))
-    std::variant<double, Int> scaled_1 =
-            dynamic_types_kept::scaled(std::variant<double, Int>{std::in_place_index<1>, 2},
-            dynamic_types_kept::snk_h_default_scaledZd_by,
-            dynamic_types_kept::snk_h_default_scaledZd_times);  SNK_KEEP(scaled_1); SNK_CHECK(97);
-    std::variant<double, Int> scaled_2 =
-            dynamic_types_kept::scaled(std::variant<double, Int>{std::in_place_index<1>, 2},
-            std::variant<double, Int>{std::in_place_index<1>, 3},
-            dynamic_types_kept::snk_h_default_scaledZd_times);  SNK_KEEP(scaled_2); SNK_CHECK(97);
-    std::variant<double, Int> scaled_3 =
-            dynamic_types_kept::scaled(std::variant<double, Int>{std::in_place_index<1>, 2},
-            dynamic_types_kept::snk_h_default_scaledZd_by, 1);  SNK_KEEP(scaled_3); SNK_CHECK(97);
-    std::variant<double, Int> scaled_4 =
-            dynamic_types_kept::scaled(std::variant<double, Int>{std::in_place_index<0>, 1.0},
-            std::variant<double, Int>{std::in_place_index<1>, 1}, 1);
-            SNK_KEEP(scaled_4); SNK_CHECK(97);
-    py::print(dynamic_types_kept::union_text_(scaled_1), dynamic_types_kept::union_text_(scaled_2),
-            dynamic_types_kept::union_text_(scaled_3), dynamic_types_kept::union_text_(scaled_4));
-            SNK_DROP(scaled_1, scaled_2, scaled_3, scaled_4); SNK_CHECK_GC(97);
+    double ov200_scaled_1 = dynamic_types_kept::snk_h_ov200_scaled(2,
+            dynamic_types_kept::snk_h_default_Zdov200_scaledZd_by,
+            dynamic_types_kept::snk_h_default_Zdov200_scaledZd_times);  SNK_CHECK(97);
+    Int snk_u_2 = dynamic_types_kept::snk_h_ov250_scaled(2, 3,
+            dynamic_types_kept::snk_h_default_Zdov250_scaledZd_times);
+    double ov200_scaled_2 = dynamic_types_kept::snk_h_ov200_scaled(2,
+            dynamic_types_kept::snk_h_default_Zdov200_scaledZd_by, 1);  SNK_CHECK(97);
+    double ov300_scaled_1 = dynamic_types_kept::snk_h_ov300_scaled(1.0, 1, 1);  SNK_CHECK(97);
+    py::print(ov200_scaled_1, snk_u_2, ov200_scaled_2, ov300_scaled_1);  SNK_CHECK_GC(97);
     // L98: print(same() is PAIR, same() is same(), same((1, 2)) == PAIR, same("t"))
     bool tmp_16 =
             py::dyn::is_same(dynamic_types_kept::same(dynamic_types_kept::snk_h_default_sameZd_t),
@@ -804,10 +768,10 @@ void snk_h_top()
 
     py::dyn::own_list(own35_3);  SNK_CHECK_GC(35);
     list<Int> grown_3 = dynamic_types_kept::grown(own35_3);  SNK_DROP(own35_3); SNK_CHECK(99);
-    bool snk_u_2 = py::same_object(grown_3, dynamic_types_kept::SHARED);
+    bool snk_u_3 = py::same_object(grown_3, dynamic_types_kept::SHARED);
     list<Int> grown_4 = dynamic_types_kept::grown(list<Int>());
             SNK_KEEP(grown_4); SNK_CHECK_GC(99);
-    py::print(grown_1, grown_2, dynamic_types_kept::SHARED, snk_u_2, grown_4,
+    py::print(grown_1, grown_2, dynamic_types_kept::SHARED, snk_u_3, grown_4,
             dynamic_types_kept::SHARED);  SNK_DROP(grown_1, grown_2, grown_4); SNK_CHECK_GC(99);
     // L100: b = Box()
     Box* box_1 = py::init_rooted(py::make<Box>(),

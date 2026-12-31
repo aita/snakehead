@@ -40,7 +40,7 @@ BOUNDS = {
     "tests/cases/dynamic_list_of_tuples.py": (26, 2731, 0),
     "tests/vm/cases/dynamic_range_past_memory.py": (7, 609, 0),
     "tests/vm/cases/dynamic_cycles.py": (7, 924, 0),
-    "tests/vm/cases/dynamic_library.py": (11, 4728, 3402),
+    "tests/vm/cases/dynamic_library.py": (11, 4620, 5562),
     "compiler/python/print_checker_parts.py": (1, 10974, 2966),
 }
 

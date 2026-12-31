@@ -32,7 +32,7 @@ inline Any items{};
 SNK_SMALL Any pair(Int n);
 
 // L11: def same(a, b):
-SNK_SMALL bool same(Any a, Any b);
+SNK_SMALL Any same(Any a, Any b);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

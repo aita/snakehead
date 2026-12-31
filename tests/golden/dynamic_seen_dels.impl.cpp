@@ -10,6 +10,9 @@
 module;
 
 #include <cstdint>
+#include <string>
+#include <type_traits>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_seen_dels;
@@ -19,7 +22,7 @@ import snakehead;
 namespace snk::dynamic_seen_dels {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::UnboundLocalError, py::list, py::str;
+using py::Any, py::Int, py::Optional, py::UnboundLocalError, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_seen_dels.py";
 
@@ -95,16 +98,16 @@ SNK_SMALL Int branch(Int n)
 }
 
 // L36: def read_after(n):
-Any read_after(Any n)
+Any read_after(Int n)
 {
     SNK_DEF("read_after", 36, Any);
 
     Any result = {};
     bool returning = false;
-    Any x = py::dyn::unbound();
-    x = n;
+    Any x = py::dyn::unbound();  SNK_ROOTS(result, x, (str) tmp_2);
+    x = py::box(n);  SNK_KEEP(x); SNK_GC();
     // L38: del x
-    x = py::dyn::unbound();  SNK_ROOTS(result, x, (str) tmp_2);
+    x = py::dyn::unbound();  SNK_KEEP(x);
     SNK_TRY {
         // L40: return x
         Any tmp_1 = py::dyn::bound(x, "x");  SNK_CHECK(40);
@@ -123,47 +126,39 @@ Any read_after(Any n)
 }
 
 // L45: def maybe(n):
-Any maybe(Any n)
+str maybe(Int n)
 {
-    SNK_DEF("maybe", 45, Any);
+    SNK_DEF("maybe", 45, str);
 
-    Any result = {};
+    str result = {};
     bool returning = false;
-    Any x = py::dyn::unbound();  SNK_ROOTS(result, x, (str) tmp_3);
-    // L46: if n:
-    //          x = 1
-    bool tmp_1 = py::dyn::truth(n);  SNK_CHECK_GC(46);
-    if (tmp_1) {
+    Any x = py::dyn::unbound();  SNK_ROOTS(n, result, x, (str) tmp_2);
+    if (n != 0) {
         x = py::box(Int(1));  SNK_KEEP(x); SNK_GC();
     }
+            SNK_DROP(n);
     SNK_TRY {
         // L49: del x
-        Any tmp_2 = py::dyn::bound(x, "x");  SNK_CHECK(49);
+        Any tmp_1 = py::dyn::bound(x, "x");  SNK_CHECK(49);
         x = py::dyn::unbound();  SNK_KEEP(x);
     } SNK_EXCEPT(UnboundLocalError, e) {
         // L51: return str(e)
-        str tmp_3 = py::exception_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(51);
-        result = py::box(tmp_3);  SNK_KEEP(result); SNK_DROP(tmp_3); SNK_GC();
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(51);
+        result = tmp_2;  SNK_KEEP(result);
         returning = true;
-    } SNK_END_GUARD  SNK_DROP(x); SNK_PASS();
+    } SNK_END_TRY
     if (returning)
-        return result;  SNK_DROP(result);
-    return py::box(str("gone"));
+        return result;
+    return "gone";
 }
 
 // L55: def again(n):
-Any again(Any n)
+list<std::variant<Int, str>> again(Int n)
 {
-    SNK_DEF("again", 55, Any);
+    SNK_DEF("again", 55, list<std::variant<Int, str>>);
 
-    static constinit const py::dyn::Site site_append_1{"append"};
-    static constinit const py::dyn::Site site_append_2{"append"};
-    static constinit const py::dyn::Site site_append_3{"append"};
-    Any out_ = py::dyn::unbound();
     Any x = py::dyn::unbound();
-            SNK_ROOTS(n, out_, x, (Int) i_from_1, (Any) tmp_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) tmp_7, (str) tmp_8);
-    out_ = py::box(list<Any>::to_fill());  SNK_KEEP(out_); SNK_GC();
+    list<std::variant<Int, str>> out_;
     // L57: for i in range(n):
     //          if i:
     //              try:
@@ -172,15 +167,13 @@ Any again(Any n)
     //                  out.append(str(e))
     //          x = i
     //          del x
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Any tmp_1 = py::box(py::dyn::index_value(n));  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(57);
-    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(57);
-    Int i_to_1 = tmp_2;  SNK_KEEP(i_to_1);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
+            SNK_ROOTS(x, out_, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -190,15 +183,15 @@ Any again(Any n)
             if (i_big_1 != 0) {
                 SNK_TRY {
                     // L60: out.append(x)
-                    Any tmp_6 = py::dyn::bound(x, "x");  SNK_CHECK(60);
-                    py::dyn::callmethod(site_append_1, out_, {tmp_6});  SNK_CHECK(60);
+                    Any tmp_1 = py::dyn::bound(x, "x");  SNK_CHECK(60);
+                    std::variant<Int, str> tmp_2 =
+                            py::dyn::to_union<std::variant<Int, str>>(tmp_1, "int | str");
+                            SNK_CHECK(60);
+                    out_.append(tmp_2);
                 } SNK_EXCEPT(UnboundLocalError, e) {
                     // L62: out.append(str(e))
-                    Any tmp_7 = py::dyn::method_there(site_append_2, out_);
-                            SNK_KEEP(tmp_7); SNK_CHECK(62);
-                    str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK(62);
-                    py::dyn::callmethod(site_append_3, tmp_7, {py::box(tmp_8)});
-                            SNK_DROP(tmp_7, tmp_8); SNK_CHECK(62);
+                    str tmp_3 = py::exception_str(e);  SNK_CHECK(62);
+                    out_.append(std::variant<Int, str>{std::in_place_index<1>, tmp_3});
                 } SNK_END_TRY
             }
             x = py::box(i_big_1);  SNK_KEEP(x);
@@ -211,16 +204,16 @@ Any again(Any n)
 }
 
 // L68: def twice(n):
-Any twice(Any n)
+Optional<str> twice(Int n)
 {
-    SNK_DEF("twice", 68, Any);
+    SNK_DEF("twice", 68, Optional<str>);
 
-    Any result = {};
+    Optional<str> result = {};
     bool returning = false;
-    Any x = py::dyn::unbound();
-    x = n;
+    Any x = py::dyn::unbound();  SNK_ROOTS(result, x, (str) tmp_2);
+    x = py::box(n);  SNK_KEEP(x); SNK_GC();
     // L70: del x
-    x = py::dyn::unbound();  SNK_ROOTS(result, x, (str) tmp_2);
+    x = py::dyn::unbound();  SNK_KEEP(x);
     SNK_TRY {
         // L72: del x
         Any tmp_1 = py::dyn::bound(x, "x");  SNK_CHECK(72);
@@ -228,12 +221,12 @@ Any twice(Any n)
     } SNK_EXCEPT(UnboundLocalError, e) {
         // L74: return str(e)
         str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(74);
-        result = py::box(tmp_2);  SNK_KEEP(result); SNK_DROP(tmp_2); SNK_GC();
+        result = Optional<str>{py::some, tmp_2};  SNK_KEEP(result);
         returning = true;
-    } SNK_END_GUARD  SNK_DROP(x); SNK_PASS();
+    } SNK_END_TRY
     if (returning)
-        return result;  SNK_DROP(result);
-    return Any();
+        return result;
+    return Optional<str>{py::nothing};
 }
 
 // dynamic_seen_dels.py's top, which the initialisation runs.
@@ -245,8 +238,8 @@ void snk_h_top()
     //         again(3), twice(1))
     Int held77 = dynamic_seen_dels::f(3);
             SNK_ROOTS(held77, (Int) held77_2, (Int) held77_3, (Int) held77_4, (Int) held77_5,
-                    (Any) held77_6, (Any) held77_7, (Any) held77_8, (Any) held77_9,
-                    (Any) held77_10);
+                    (Any) held77_6, (str) held77_7, (str) held77_8,
+                    (list<std::variant<Int, str>>) held77_9, (Optional<str>) held77_10);
 
     Int held77_2 = dynamic_seen_dels::last(4);  SNK_KEEP(held77_2); SNK_CHECK_GC(77);
 
@@ -256,20 +249,21 @@ void snk_h_top()
 
     Int held77_5 = dynamic_seen_dels::branch(2);  SNK_KEEP(held77_5);
 
-    Any held77_6 = dynamic_seen_dels::read_after(py::box(Int(1)));
-            SNK_KEEP(held77_6); SNK_CHECK_GC(77);
+    Any held77_6 = dynamic_seen_dels::read_after(1);  SNK_KEEP(held77_6); SNK_CHECK(77);
 
-    Any held77_7 = dynamic_seen_dels::maybe(py::box(Int(0)));  SNK_KEEP(held77_7); SNK_CHECK_GC(77);
+    str held77_7 = dynamic_seen_dels::maybe(0);  SNK_KEEP(held77_7); SNK_CHECK(77);
 
-    Any held77_8 = dynamic_seen_dels::maybe(py::box(Int(1)));  SNK_KEEP(held77_8); SNK_CHECK_GC(77);
+    str held77_8 = dynamic_seen_dels::maybe(1);  SNK_KEEP(held77_8); SNK_CHECK(77);
 
-    Any held77_9 = dynamic_seen_dels::again(py::box(Int(3)));  SNK_KEEP(held77_9); SNK_CHECK_GC(77);
+    list<std::variant<Int, str>> held77_9 = dynamic_seen_dels::again(3);
+            SNK_KEEP(held77_9); SNK_CHECK(77);
 
-    Any held77_10 = dynamic_seen_dels::twice(py::box(Int(1)));
-            SNK_KEEP(held77_10); SNK_CHECK_GC(77);
+    Optional<str> held77_10 = dynamic_seen_dels::twice(1);  SNK_KEEP(held77_10); SNK_CHECK(77);
 
-    py::print_in_turn(held77, held77_2, held77_3, held77_4, held77_5, held77_6, held77_7, held77_8,
-            held77_9, held77_10);
+    py::print_with(" ", " ", held77, held77_2, held77_3, held77_4, held77_5);  SNK_CHECK_GC(77);
+
+    py::print_with(" ", "\n", held77_6, held77_7, held77_8, held77_9,
+            dynamic_seen_dels::union_text_(held77_10));
             SNK_DROP(held77_6, held77_7, held77_8, held77_9, held77_10); SNK_CHECK_GC(77);
 }
 

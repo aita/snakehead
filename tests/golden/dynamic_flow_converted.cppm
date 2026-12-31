@@ -10,6 +10,7 @@
 // they are, an object stays the same object, and None is None.
 module;
 
+#include <cstdint>
 #include <string>
 #include <tuple>
 #include <type_traits>
@@ -25,6 +26,16 @@ namespace snk::dynamic_flow_converted {
 
 namespace py = snakehead;
 using py::Any, py::Int, py::Object, py::list, py::str;
+
+}  // namespace snk::dynamic_flow_converted
+
+export namespace snk::dynamic_flow_converted {
+
+inline constexpr const char* snk_file_ = "dynamic_flow_converted.py";
+
+}  // namespace snk::dynamic_flow_converted
+
+namespace snk::dynamic_flow_converted {
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -56,7 +67,9 @@ export namespace snk::dynamic_flow_converted {
 
 struct Leaf;
 struct Queue;
-Queue* start(Any state_, Leaf* work);
+template <class T> Queue* start(T state_, Leaf* work);
+template <> inline Queue* start<Int>(Int state_, Leaf* work);
+template <> inline Queue* start<bool>(bool state_, Leaf* work);
 Any held_in(Any d);
 
 // L7: class Node:
@@ -121,10 +134,41 @@ inline Any NO_NODE{};
 inline Int snk_u_Zudyndef_with_defaultZd_k{};
 
 // L49: def idle(state, work):
-SNK_SMALL Queue* idle(Any state_, Any work);
+SNK_SMALL Queue* idle(Int state_, Any work);
 
-// L53: def start(state, work):
-SNK_SMALL Queue* start(Any state_, Leaf* work);
+template <class T> SNK_SMALL Queue* start(T state_, Leaf* work);
+
+template <> inline Queue* start<Int>(Int state_, Leaf* work)
+{
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::shadow::step_due()) {
+        while (true) {
+            std::int64_t state_1 = 0;
+            if (!py::quick_int(state_, state_1))
+                break;
+            return py::quick_made<Queue, &Queue::first, &Queue::state_>(work,
+                    py::box(Int(state_1)));
+        }
+    }
+    static constexpr py::Function fn_{"start", snk_file_, 53};
+    SNK_FRAME(Queue*);
+    SNK_ENTER();
+    return py::init(py::make<Queue>(), work, py::box(state_));
+}
+
+template <> inline Queue* start<bool>(bool state_, Leaf* work)
+{
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::shadow::step_due()) {
+        while (true) {
+            return py::quick_made<Queue, &Queue::first, &Queue::state_>(work, py::box(state_));
+        }
+    }
+    static constexpr py::Function fn_{"start", snk_file_, 53};
+    SNK_FRAME(Queue*);
+    SNK_ENTER();
+    return py::init(py::make<Queue>(), work, py::box(state_));
+}
 
 // L57: def pick(n):
 Any pick(Int n);

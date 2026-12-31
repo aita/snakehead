@@ -5,10 +5,10 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// itertools for dynamic code: accumulate, chain, compress, count, dropwhile, filterfalse, groupby,
-//         starmap,
-// takewhile and zip_longest over values of any types (compiler/ocaml/src/syntax/twins.ml); the
-//         others are
+// itertools for dynamic code: accumulate, chain, compress, count, cycle, dropwhile, filterfalse,
+//         groupby, islice,
+// pairwise, product, repeat, starmap, takewhile, tee and zip_longest over values of any types
+//         (compiler/ocaml/src/syntax/twins.ml); the others are
 // the typed module's, which take Anys as they are.
 //
 // The docstrings and the shape of the loops are from CPython 3.14's Doc/library/itertools.rst and
@@ -30,7 +30,7 @@ namespace snk::_dyn_itertools {
 namespace py = snakehead;
 using py::Any, py::Generator, py::Int, py::Object;
 
-// L119: def __init__(self, it, key):
+// L133: def __init__(self, it, key):
 void Groups_::init_(Any it, Any key)
 {
     this->it = py::stored<Any>(this, it);
@@ -43,28 +43,28 @@ void Groups_::init_(Any it, Any key)
     this->id = py::stored<Any>(this, py::box(Int(0)));
 }
 
-// L130: def advance(self):
+// L144: def advance(self):
 Any Groups_::advance()
 {
     SNK_LIB_FRAME(Any);
 
     Any value = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, value, (Any) value_1);
     value = py::dyn::run(py::dyn::Op(42), "", {this->it, _dyn_itertools::_missing});
-            SNK_KEEP(value); SNK_CHECK(131);
-    // L132: if value is _missing:
+            SNK_KEEP(value); SNK_CHECK(145);
+    // L146: if value is _missing:
     //           return False
-    bool tmp_1 = py::dyn::is_same(value, _dyn_itertools::_missing);  SNK_CHECK(132);
+    bool tmp_1 = py::dyn::is_same(value, _dyn_itertools::_missing);  SNK_CHECK(146);
     if (tmp_1) {
         return py::box(false);
     }
     this->value = py::stored<Any>(this, value);
     this->fresh = py::stored<Any>(this, py::box(true));
-    // L136: self.now = value if self.key is None else self.key(value)
+    // L150: self.now = value if self.key is None else self.key(value)
     Any value_1;  SNK_KEEP(value_1);
     if (this->key.is_none()) {
         value_1 = value;  SNK_KEEP(value_1);
     } else {
-        Any tmp_2 = py::dyn::call(this->key, {value});  SNK_CHECK(136);
+        Any tmp_2 = py::dyn::call(this->key, {value});  SNK_CHECK(150);
         value_1 = tmp_2;  SNK_KEEP(value_1);
     }
             SNK_DROP(value);
@@ -73,18 +73,18 @@ Any Groups_::advance()
     return py::box(true);
 }
 
-// L140: def in_group(self):
+// L154: def in_group(self):
 Any Groups_::in_group()
 {
     SNK_LIB_FRAME(Any);
 
-    // L141: return self.same or self.now in (self.target,)   # (one object equals itself, and a nan
+    // L155: return self.same or self.now in (self.target,)   # (one object equals itself, and a nan
     //         one of its bits)
     Any boolop = this->same;  SNK_ROOTS_IN(py::ctx(), this, boolop);
-    bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK(141);
+    bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK(155);
     if (!tmp_1) {
         bool tmp_2 = py::dyn::is_in(this->now, py::box(std::tuple<Any>{this->target}));
-                SNK_CHECK(141);
+                SNK_CHECK(155);
         boolop = py::box(tmp_2);  SNK_KEEP(boolop);
     }
     return boolop;
@@ -101,7 +101,7 @@ bool _grouper::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        // L146: while g.id == id:
+        // L160: while g.id == id:
         //           if not g.fresh and not g.advance():
         //               return
         //           if not g.in_group():
@@ -114,7 +114,7 @@ bool _grouper::snk_h_step(Any& out)
             tmp_2 = py::dyn::eq(tmp_1, id);  SNK_LEAVE_PASS();
             if (!tmp_2)
                 break;
-            // L147: if not g.fresh and not g.advance():
+            // L161: if not g.fresh and not g.advance():
             //           return
             tmp_3 = py::dyn::is_exactly<Groups_>(g) ? py::dyn::as_a<Groups_>(g)->fresh
                     : py::dyn::getattr(site_fresh_1, g);  SNK_LEAVE_PASS();
@@ -128,18 +128,18 @@ bool _grouper::snk_h_step(Any& out)
                 and_1 = !tmp_6;
             }
             if (and_1) {
-                // L148: return
+                // L162: return
                 returned = Any();
                 state = -1;
                 return false;
             }
-            // L149: if not g.in_group():
+            // L163: if not g.in_group():
             //           return
             tmp_7 = py::dyn::is_exactly_plainly<Groups_>(g) ? py::dyn::as_a<Groups_>(g)->in_group()
                     : py::dyn::callmethod(site_in_group_1, g, {});  SNK_LEAVE_PASS();
             tmp_8 = py::dyn::truth(tmp_7);  SNK_LEAVE_PASS();
             if (!tmp_8) {
-                // L150: return
+                // L164: return
                 returned = Any();
                 state = -1;
                 return false;
@@ -148,7 +148,7 @@ bool _grouper::snk_h_step(Any& out)
                     ? static_cast<void>(py::dyn::as_a<Groups_>(g)->fresh =
                     py::stored<Any>(py::dyn::as_a<Groups_>(g), py::box(false)))
                     : py::dyn::setattr(site_fresh_2, g, py::box(false)));  SNK_LEAVE_PASS();
-            // L152: yield g.value
+            // L166: yield g.value
             tmp_9 = py::dyn::is_exactly<Groups_>(g) ? py::dyn::as_a<Groups_>(g)->value
                     : py::dyn::getattr(site_value_1, g);  SNK_LEAVE_PASS();
             out = tmp_9;  SNK_KEEP(out);
@@ -196,22 +196,22 @@ bool groupby::snk_h_step(Any& out)
         return py::detail::already_running();
     case 0:
         g = py::dyn::unbound();
-        // L165: g = _Groups(iter(iterable), key)
+        // L179: g = _Groups(iter(iterable), key)
         tmp_1 = py::dyn::iterator_of(iterable);  SNK_LEAVE_PASS();
         g = py::box(py::init(py::make<Groups_>(), tmp_1, key));
         while (true) {
-            // L167: g.id += 1
+            // L181: g.id += 1
             tmp_2 = py::dyn::is_exactly<Groups_>(g) ? py::dyn::as_a<Groups_>(g)->id
                     : py::dyn::getattr(site_id_1, g);  SNK_LEAVE_PASS();
-            snk_h_aug_item167_8 = tmp_2;
-            // L167: g.id += 1
-            tmp_3 = py::dyn::iadd(snk_h_aug_item167_8, py::box(Int(1)));  SNK_LEAVE_PASS();
-            snk_h_aug_item167_8 = tmp_3;
+            snk_h_aug_item181_8 = tmp_2;
+            // L181: g.id += 1
+            tmp_3 = py::dyn::iadd(snk_h_aug_item181_8, py::box(Int(1)));  SNK_LEAVE_PASS();
+            snk_h_aug_item181_8 = tmp_3;
             static_cast<void>(py::dyn::is_exactly<Groups_>(g)
                     ? static_cast<void>(py::dyn::as_a<Groups_>(g)->id =
-                    py::stored<Any>(py::dyn::as_a<Groups_>(g), snk_h_aug_item167_8))
-                    : py::dyn::setattr(site_id_2, g, snk_h_aug_item167_8));  SNK_LEAVE_PASS();
-            // L169: while g.now is _missing or (g.target is not _missing and g.in_group()):
+                    py::stored<Any>(py::dyn::as_a<Groups_>(g), snk_h_aug_item181_8))
+                    : py::dyn::setattr(site_id_2, g, snk_h_aug_item181_8));  SNK_LEAVE_PASS();
+            // L183: while g.now is _missing or (g.target is not _missing and g.in_group()):
             //           if not g.advance():
             //               return
             while (true) {
@@ -236,20 +236,20 @@ bool groupby::snk_h_step(Any& out)
                 }
                 if (!or_1)
                     break;
-                // L170: if not g.advance():
+                // L184: if not g.advance():
                 //           return
                 tmp_10 = py::dyn::is_exactly_plainly<Groups_>(g)
                         ? py::dyn::as_a<Groups_>(g)->advance()
                         : py::dyn::callmethod(site_advance_1, g, {});  SNK_LEAVE_PASS();
                 tmp_11 = py::dyn::truth(tmp_10);  SNK_LEAVE_PASS();
                 if (!tmp_11) {
-                    // L171: return
+                    // L185: return
                     returned = Any();
                     state = -1;
                     return false;
                 }
             }
-            // L172: g.target = g.now
+            // L186: g.target = g.now
             tmp_12 = py::dyn::is_exactly<Groups_>(g) ? py::dyn::as_a<Groups_>(g)->now
                     : py::dyn::getattr(site_now_2, g);  SNK_LEAVE_PASS();
             static_cast<void>(py::dyn::is_exactly<Groups_>(g)
@@ -260,7 +260,7 @@ bool groupby::snk_h_step(Any& out)
                     ? static_cast<void>(py::dyn::as_a<Groups_>(g)->same =
                     py::stored<Any>(py::dyn::as_a<Groups_>(g), py::box(true)))
                     : py::dyn::setattr(site_same_1, g, py::box(true)));  SNK_LEAVE_PASS();
-            // L174: yield (g.target, _grouper(g, g.id))
+            // L188: yield (g.target, _grouper(g, g.id))
             tmp_13 = py::dyn::is_exactly<Groups_>(g) ? py::dyn::as_a<Groups_>(g)->target
                     : py::dyn::getattr(site_target_3, g);  SNK_LEAVE_PASS();
             tmp_14 = py::dyn::is_exactly<Groups_>(g) ? py::dyn::as_a<Groups_>(g)->id
@@ -304,9 +304,9 @@ void snk_h_top()
 
     _dyn_itertools::_missing = py::stored_global<Any>(py::dyn::unbound());
 
-    // L16: _missing = object()
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_CHECK(16);
-    _dyn_itertools::_missing = py::stored_global<Any>(tmp_1);  SNK_CHECK(16);
+    // L17: _missing = object()
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_CHECK(17);
+    _dyn_itertools::_missing = py::stored_global<Any>(tmp_1);  SNK_CHECK(17);
 }
 
 // The module's initialisation (../../stdlib/_dyn_itertools.py's top): it runs once, at the first
@@ -375,7 +375,7 @@ void groupby::trace_fields(py::Tracer& t) const
     py::trace(t, this->iterable);
     py::trace(t, this->key);
     py::trace(t, this->g);
-    py::trace(t, this->snk_h_aug_item167_8);
+    py::trace(t, this->snk_h_aug_item181_8);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
     py::trace(t, this->tmp_3);

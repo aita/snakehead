@@ -8,6 +8,7 @@
 // A library function under another name, given by an assignment at the module's top.
 module;
 
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_library_names;

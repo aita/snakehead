@@ -128,7 +128,7 @@ class Node:
         return self.n * 2
 
 
-def gets():
+def lookups():
     nodes = [Node("b", 2), Node("a", 3), Node("ab", 1)]
     print([o.name for o in sorted(nodes, key=operator.attrgetter("name"))], [o.n for o in sorted(nodes, key=operator.attrgetter("twice"))])
     nodes[0].later = 5
@@ -155,6 +155,6 @@ def orders():
     print([i for _, i in pairs] == list(range(20)) * 2)
 
 
-for part in (chains, pops, steps, spreads, slices, gets, finds, orders):
+for part in (chains, pops, steps, spreads, slices, lookups, finds, orders):
     print(part.__name__)
     part()

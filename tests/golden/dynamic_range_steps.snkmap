@@ -86,38 +86,38 @@ f 668 674 55 say
 761 61 return log
 f 678 762 54 order
 765 78 def anything(a, b, step):
-772 79 out = []
-776 80 try:
-782 81 for i in range(a, b, step):
-790 82 out.append(i)
-793 83 if len(out) > 4:
-795 84 break
-l 777 799
-801 86 out.append(f"{type(e).__name__}: {e}")
-l 800 806
-807 87 return out
-f 766 808 78 anything
-811 90 def main():
-815 91 for a, b in [(0, 10), (10, 0), (0, 0), (-5, 6), (3, 4)]:
-832 92 for step in [1, 2, 3, 7, 100, -1, -2, -3, -100]:
-849 93 print(a, b, step, walk(a, b, step), back(a, b, step))
-858 94 print(doubled(12), leaves(20, 2), leaves(5, 2), leaves(0, 3), changed(7, 3), order([]))
-870 95 big = 1 << 62
-873 96 print(walk(big, big + 5, 2), walk(big * 4, big * 4 - 5, -2), walk(0, big * 8, big * 3), back(-big * 2, big * 2, big))
-884 97 print(list(given(7, 3)), [i for i in range(0, 9, len("abc"))], sum(i * i for i in range(9, 0, -len("ab"))))
-934 98 try:
-935 99 walk(0, 5, len(""))
+769 79 out = []
+772 80 try:
+778 81 for i in range(a, b, step):
+787 82 out.append(i)
+790 83 if len(out) > 4:
+791 84 break
+l 773 795
+797 86 out.append(f"{type(e).__name__}: {e}")
+l 796 801
+803 87 return out
+f 766 806 78 anything
+809 90 def main():
+813 91 for a, b in [(0, 10), (10, 0), (0, 0), (-5, 6), (3, 4)]:
+830 92 for step in [1, 2, 3, 7, 100, -1, -2, -3, -100]:
+847 93 print(a, b, step, walk(a, b, step), back(a, b, step))
+856 94 print(doubled(12), leaves(20, 2), leaves(5, 2), leaves(0, 3), changed(7, 3), order([]))
+868 95 big = 1 << 62
+871 96 print(walk(big, big + 5, 2), walk(big * 4, big * 4 - 5, -2), walk(0, big * 8, big * 3), back(-big * 2, big * 2, big))
+882 97 print(list(given(7, 3)), [i for i in range(0, 9, len("abc"))], sum(i * i for i in range(9, 0, -len("ab"))))
+932 98 try:
+933 99 walk(0, 5, len(""))
+l 933 934
+935 101 print("ValueError:", e)
 l 935 936
-937 101 print("ValueError:", e)
-l 937 938
-939 102 for args in [(0, 9, Index(4)), (Index(1), 5, 2), (0, 9, 2.0), ("a", 9, 1), (0, 9, True), (0, None, 1), (0, 5, 0)]:
-956 103 print(anything(*args))
-g 966
-967 103 print(anything(*args))
-f 812 979 90 main
-982 106 main()
-f 983 987 1 <module>
-g 1055
-1056 106 main()
-g 1059
-1060 106 main()
+937 102 for args in [(0, 9, Index(4)), (Index(1), 5, 2), (0, 9, 2.0), ("a", 9, 1), (0, 9, True), (0, None, 1), (0, 5, 0)]:
+954 103 print(anything(*args))
+g 964
+965 103 print(anything(*args))
+f 810 977 90 main
+980 106 main()
+f 981 985 1 <module>
+g 1053
+1054 106 main()
+g 1057
+1058 106 main()

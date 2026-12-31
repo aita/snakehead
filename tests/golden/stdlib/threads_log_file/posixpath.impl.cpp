@@ -157,7 +157,7 @@ str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> path)
     list<str> parts;  SNK_KEEP(parts);
     Int i = 0;  SNK_KEEP(i);
     std::int64_t n = py::len(name).value();
-    const bool parts_own_1 = parts.unshared();
+    py::ListNote parts_own_1 = parts.look();
     while (i < py::small(n)) {
         if (name.code_unchecked(i.value()) != U'$') {
             parts.append(name.unchecked(i.value()), py::Asked{parts_own_1});

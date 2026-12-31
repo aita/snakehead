@@ -12,7 +12,6 @@ module;
 #include <cstdint>
 #include <tuple>
 #include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_class_numbers;
@@ -66,170 +65,160 @@ Any Numbers::all()
 }
 
 // L35: def used(self, k):
-std::tuple<double, double, Int, Int, Int, double> Numbers::used(std::variant<double, Int> k)
+std::tuple<double, double, Int, Int, Int, double> Numbers::snk_h_ov200_used(Int k)
 {
     // The quick way, which leaves for the body below where a value is not what it takes.
-    if (py::quick_room(1)) {
-        while (true) {
-            const Any k_1 = py::dyn::quick_boxed(k);
-            bool is_1 = false;
-            if (!py::dyn::quick_lt(k_1, py::box(Int(0)), is_1))
+    while (true) {
+        std::int64_t k_1 = 0;
+        if (!py::quick_int(k, k_1))
+            break;
+        if (k_1 < 0) {
+            std::int64_t n_1 = 0;
+            if (!py::quick_add(k_1, 2147483647, n_1))
                 break;
-            if (is_1) {
-                double real_1 = 0.0;
-                if (!py::dyn::quick_real(k_1, real_1))
-                    break;
-                const double real_2 = real_1 + static_cast<double>(2147483647);
-                if (!py::dyn::quick_sum(real_2))
-                    break;
-                const double real_3 = real_2 * 4.6566128752457969e-10;
-                const double real_4 = -0.0;
-                const double real_5 = real_4 * static_cast<double>(1);
-                std::int64_t n_1 = 0;
-                if (!py::quick_sub(0, 32, n_1))
-                    break;
-                std::int64_t n_2 = 0;
-                if (!py::quick_floordiv(n_1, 3, n_2))
-                    break;
-                const Any _dyncls_Numbers_huge_1 =
-                        dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_huge;
-                std::int64_t n_3 = 0;
-                if (!py::dyn::quick_small(_dyncls_Numbers_huge_1, n_3))
-                    break;
-                std::int64_t n_4 = 0;
-                if (!py::quick_mod(n_3, 7, n_4))
-                    break;
-                const Any _dyncls_Numbers_lowest_1 =
-                        dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_lowest;
-                std::int64_t n_5 = 0;
-                if (!py::dyn::quick_small(_dyncls_Numbers_lowest_1, n_5))
-                    break;
-                std::int64_t n_6 = 0;
-                if (!py::quick_sub(n_5, 1, n_6))
-                    break;
-                return std::tuple<double, double, Int, Int, Int, double>{real_3, real_5, Int(n_2),
-                        Int(n_4), Int(n_6), 3.0};
-            }
-            double real_6 = 0.0;
-            if (!py::dyn::quick_real(k_1, real_6))
+            const double real_1 = static_cast<double>(n_1);
+            const double real_2 = real_1 * 4.6566128752457969e-10;
+            const double real_3 = -0.0;
+            const double real_4 = real_3 * static_cast<double>(1);
+            std::int64_t n_2 = 0;
+            if (!py::quick_sub(0, 32, n_2))
                 break;
-            const double real_7 = real_6 * 4.6566128752457969e-10;
-            const double real_8 = -0.0;
-            const double real_9 = real_8 * static_cast<double>(1);
+            std::int64_t n_3 = 0;
+            if (!py::quick_floordiv(n_2, 3, n_3))
+                break;
+            const Any _dyncls_Numbers_huge_1 = dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_huge;
+            std::int64_t n_4 = 0;
+            if (!py::dyn::quick_small(_dyncls_Numbers_huge_1, n_4))
+                break;
+            std::int64_t n_5 = 0;
+            if (!py::quick_mod(n_4, 7, n_5))
+                break;
+            const Any _dyncls_Numbers_lowest_1 =
+                    dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_lowest;
+            std::int64_t n_6 = 0;
+            if (!py::dyn::quick_small(_dyncls_Numbers_lowest_1, n_6))
+                break;
             std::int64_t n_7 = 0;
-            if (!py::quick_sub(0, 32, n_7))
+            if (!py::quick_sub(n_6, 1, n_7))
                 break;
-            std::int64_t n_8 = 0;
-            if (!py::quick_floordiv(n_7, 3, n_8))
-                break;
-            const Any _dyncls_Numbers_huge_2 = dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_huge;
-            std::int64_t n_9 = 0;
-            if (!py::dyn::quick_small(_dyncls_Numbers_huge_2, n_9))
-                break;
-            std::int64_t n_10 = 0;
-            if (!py::quick_mod(n_9, 7, n_10))
-                break;
-            const Any _dyncls_Numbers_lowest_2 =
-                    dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_lowest;
-            std::int64_t n_11 = 0;
-            if (!py::dyn::quick_small(_dyncls_Numbers_lowest_2, n_11))
-                break;
-            std::int64_t n_12 = 0;
-            if (!py::quick_sub(n_11, 1, n_12))
-                break;
-            return std::tuple<double, double, Int, Int, Int, double>{real_7, real_9, Int(n_8),
-                    Int(n_10), Int(n_12), 3.0};
+            return std::tuple<double, double, Int, Int, Int, double>{real_2, real_4, Int(n_3),
+                    Int(n_5), Int(n_7), 3.0};
         }
-        while (true) {
-            const Any k_3 = py::dyn::quick_boxed(k);
-            bool is_3 = false;
-            if (!py::dyn::quick_lt(k_3, py::box(Int(0)), is_3))
-                break;
-            if (is_3) {
-                Any sum_1 = {};
-                if (!py::dyn::quick_add(k_3, py::box(Int(2147483647)), sum_1))
-                    break;
-                if (!py::dyn::quick_number(sum_1))
-                    break;
-                double real_19 = 0.0;
-                if (!py::dyn::quick_real(sum_1, real_19))
-                    break;
-                const double real_20 = real_19 * 4.6566128752457969e-10;
-                const double real_21 = -0.0;
-                const double real_22 = real_21 * static_cast<double>(1);
-                std::int64_t n_25 = 0;
-                if (!py::quick_sub(0, 32, n_25))
-                    break;
-                std::int64_t n_26 = 0;
-                if (!py::quick_floordiv(n_25, 3, n_26))
-                    break;
-                const Any _dyncls_Numbers_huge_5 =
-                        dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_huge;
-                std::int64_t n_27 = 0;
-                if (!py::dyn::quick_small(_dyncls_Numbers_huge_5, n_27))
-                    break;
-                std::int64_t n_28 = 0;
-                if (!py::quick_mod(n_27, 7, n_28))
-                    break;
-                const Any _dyncls_Numbers_lowest_5 =
-                        dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_lowest;
-                std::int64_t n_29 = 0;
-                if (!py::dyn::quick_small(_dyncls_Numbers_lowest_5, n_29))
-                    break;
-                std::int64_t n_30 = 0;
-                if (!py::quick_sub(n_29, 1, n_30))
-                    break;
-                return std::tuple<double, double, Int, Int, Int, double>{real_20, real_22,
-                        Int(n_26), Int(n_28), Int(n_30), 3.0};
-            }
-            double real_23 = 0.0;
-            if (!py::dyn::quick_real(k_3, real_23))
-                break;
-            const double real_24 = real_23 * 4.6566128752457969e-10;
-            const double real_25 = -0.0;
-            const double real_26 = real_25 * static_cast<double>(1);
-            std::int64_t n_31 = 0;
-            if (!py::quick_sub(0, 32, n_31))
-                break;
-            std::int64_t n_32 = 0;
-            if (!py::quick_floordiv(n_31, 3, n_32))
-                break;
-            const Any _dyncls_Numbers_huge_6 = dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_huge;
-            std::int64_t n_33 = 0;
-            if (!py::dyn::quick_small(_dyncls_Numbers_huge_6, n_33))
-                break;
-            std::int64_t n_34 = 0;
-            if (!py::quick_mod(n_33, 7, n_34))
-                break;
-            const Any _dyncls_Numbers_lowest_6 =
-                    dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_lowest;
-            std::int64_t n_35 = 0;
-            if (!py::dyn::quick_small(_dyncls_Numbers_lowest_6, n_35))
-                break;
-            std::int64_t n_36 = 0;
-            if (!py::quick_sub(n_35, 1, n_36))
-                break;
-            return std::tuple<double, double, Int, Int, Int, double>{real_24, real_26, Int(n_32),
-                    Int(n_34), Int(n_36), 3.0};
-        }
+        const double real_5 = static_cast<double>(k_1);
+        const double real_6 = real_5 * 4.6566128752457969e-10;
+        const double real_7 = -0.0;
+        const double real_8 = real_7 * static_cast<double>(1);
+        std::int64_t n_8 = 0;
+        if (!py::quick_sub(0, 32, n_8))
+            break;
+        std::int64_t n_9 = 0;
+        if (!py::quick_floordiv(n_8, 3, n_9))
+            break;
+        const Any _dyncls_Numbers_huge_2 = dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_huge;
+        std::int64_t n_10 = 0;
+        if (!py::dyn::quick_small(_dyncls_Numbers_huge_2, n_10))
+            break;
+        std::int64_t n_11 = 0;
+        if (!py::quick_mod(n_10, 7, n_11))
+            break;
+        const Any _dyncls_Numbers_lowest_2 = dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_lowest;
+        std::int64_t n_12 = 0;
+        if (!py::dyn::quick_small(_dyncls_Numbers_lowest_2, n_12))
+            break;
+        std::int64_t n_13 = 0;
+        if (!py::quick_sub(n_12, 1, n_13))
+            break;
+        return std::tuple<double, double, Int, Int, Int, double>{real_6, real_8, Int(n_9),
+                Int(n_11), Int(n_13), 3.0};
     }
     static constexpr py::Function fn_{"used", snk_file_, 35};
     SNK_FRAME(std::tuple<double, double, Int, Int, Int, double>);
-    SNK_ENTER();  SNK_ROOTS(k, (Int) tmp_3, (Int) tmp_4);
-    // L36: if k < 0:
-    //          k += self.top
-    bool tmp_1 = py::num::lt(k, 0);  SNK_CHECK_GC(36);
-    if (tmp_1) {
-        k = py::num::add(k, 2147483647);  SNK_KEEP(k); SNK_CHECK(37);
+    if (k < 0) {
+        k += 2147483647;
     }
     // L38: return k * self.scale, self.zero * 1, self.minus // 3, self.huge % 7, self.lowest - 1,
     //         self.whole
-    double tmp_2 = py::num::to_float(k);  SNK_DROP(k); SNK_CHECK(38);
-    Int tmp_3 = py::unbox_int(dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_huge, nullptr);
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(38);
-    Int tmp_4 = py::unbox_int(dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_lowest, nullptr);
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(38);
-    return {tmp_2 * 4.6566128752457969e-10, -0.0 * 1.0, -11, tmp_3 % 7, tmp_4 - 1, 3.0};
+    double value_1{};
+    SNK_REQUIRE(py::to_float(k, value_1), 38);
+    Int tmp_1 = py::unbox_int(dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_huge, nullptr);
+            SNK_CHECK(38);
+    Int tmp_2 = py::unbox_int(dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_lowest, nullptr);
+            SNK_CHECK(38);
+    return {value_1 * 4.6566128752457969e-10, -0.0 * 1.0, -11, tmp_1 % 7, tmp_2 - 1, 3.0};
+}
+
+// L35: def used(self, k):
+std::tuple<double, double, Int, Int, Int, double> Numbers::snk_h_ov250_used(double k)
+{
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        if (k < static_cast<double>(0)) {
+            const double real_1 = k + static_cast<double>(2147483647);
+            const double real_2 = real_1 * 4.6566128752457969e-10;
+            const double real_3 = -0.0;
+            const double real_4 = real_3 * static_cast<double>(1);
+            std::int64_t n_1 = 0;
+            if (!py::quick_sub(0, 32, n_1))
+                break;
+            std::int64_t n_2 = 0;
+            if (!py::quick_floordiv(n_1, 3, n_2))
+                break;
+            const Any _dyncls_Numbers_huge_1 = dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_huge;
+            std::int64_t n_3 = 0;
+            if (!py::dyn::quick_small(_dyncls_Numbers_huge_1, n_3))
+                break;
+            std::int64_t n_4 = 0;
+            if (!py::quick_mod(n_3, 7, n_4))
+                break;
+            const Any _dyncls_Numbers_lowest_1 =
+                    dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_lowest;
+            std::int64_t n_5 = 0;
+            if (!py::dyn::quick_small(_dyncls_Numbers_lowest_1, n_5))
+                break;
+            std::int64_t n_6 = 0;
+            if (!py::quick_sub(n_5, 1, n_6))
+                break;
+            return std::tuple<double, double, Int, Int, Int, double>{real_2, real_4, Int(n_2),
+                    Int(n_4), Int(n_6), 3.0};
+        }
+        const double real_5 = k * 4.6566128752457969e-10;
+        const double real_6 = -0.0;
+        const double real_7 = real_6 * static_cast<double>(1);
+        std::int64_t n_7 = 0;
+        if (!py::quick_sub(0, 32, n_7))
+            break;
+        std::int64_t n_8 = 0;
+        if (!py::quick_floordiv(n_7, 3, n_8))
+            break;
+        const Any _dyncls_Numbers_huge_2 = dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_huge;
+        std::int64_t n_9 = 0;
+        if (!py::dyn::quick_small(_dyncls_Numbers_huge_2, n_9))
+            break;
+        std::int64_t n_10 = 0;
+        if (!py::quick_mod(n_9, 7, n_10))
+            break;
+        const Any _dyncls_Numbers_lowest_2 = dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_lowest;
+        std::int64_t n_11 = 0;
+        if (!py::dyn::quick_small(_dyncls_Numbers_lowest_2, n_11))
+            break;
+        std::int64_t n_12 = 0;
+        if (!py::quick_sub(n_11, 1, n_12))
+            break;
+        return std::tuple<double, double, Int, Int, Int, double>{real_5, real_7, Int(n_8),
+                Int(n_10), Int(n_12), 3.0};
+    }
+    static constexpr py::Function fn_{"used", snk_file_, 35};
+    SNK_FRAME(std::tuple<double, double, Int, Int, Int, double>);
+    if (k < 0) {
+        k += 2147483647.0;
+    }
+    // L38: return k * self.scale, self.zero * 1, self.minus // 3, self.huge % 7, self.lowest - 1,
+    //         self.whole
+    Int tmp_1 = py::unbox_int(dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_huge, nullptr);
+            SNK_CHECK(38);
+    Int tmp_2 = py::unbox_int(dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_lowest, nullptr);
+            SNK_CHECK(38);
+    return {k * 4.6566128752457969e-10, -0.0 * 1.0, -11, tmp_1 % 7, tmp_2 - 1, 3.0};
 }
 
 // L52: def read(self):
@@ -284,9 +273,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<Made>) made_obj, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_8,
             (Any) tmp_10, (Any) tmp_11, (list<Any>) comp, (Any) v, (py::dyn::Loop) loop_1,
-            (str) tmp_12, (std::tuple<double, double, Int, Int, Int, double>) used_1,
-            (std::tuple<double, double, Int, Int, Int, double>) used_2, (Any) tmp_13, (Any) tmp_14,
-            (std::tuple<Int, Int, Int, double>) read_1);
+            (str) tmp_12, (Any) tmp_13, (Any) tmp_14, (std::tuple<Int, Int, Int, double>) read_1);
 
     py::stack<Made> made_obj;  SNK_KEEP(made_obj);
     dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_bits =
@@ -438,16 +425,13 @@ void snk_h_top()
             SNK_DROP(loop_1, v); SNK_CHECK_GC(42);
     py::print(py::box(comp));  SNK_DROP(comp); SNK_CHECK_GC(42);
     // L43: print(n.used(-5), n.used(5), n.used(0.25))
-    std::tuple<double, double, Int, Int, Int, double> used_1 =
-            dynamic_class_numbers::n->used(std::variant<double, Int>{std::in_place_index<1>, -5});
-            SNK_KEEP(used_1); SNK_CHECK(43);
-    std::tuple<double, double, Int, Int, Int, double> used_2 =
-            dynamic_class_numbers::n->used(std::variant<double, Int>{std::in_place_index<1>, 5});
-            SNK_KEEP(used_2); SNK_CHECK(43);
-    std::tuple<double, double, Int, Int, Int, double> used_3 =
-            dynamic_class_numbers::n->used(std::variant<double, Int>{std::in_place_index<0>, 0.25});
-            SNK_CHECK(43);
-    py::print(used_1, used_2, used_3);  SNK_DROP(used_1, used_2); SNK_CHECK_GC(43);
+    std::tuple<double, double, Int, Int, Int, double> ov200_used_1 =
+            dynamic_class_numbers::n->snk_h_ov200_used(-5);  SNK_CHECK(43);
+    std::tuple<double, double, Int, Int, Int, double> ov200_used_2 =
+            dynamic_class_numbers::n->snk_h_ov200_used(5);  SNK_CHECK(43);
+    std::tuple<double, double, Int, Int, Int, double> ov250_used_1 =
+            dynamic_class_numbers::n->snk_h_ov250_used(0.25);  SNK_CHECK(43);
+    py::print(ov200_used_1, ov200_used_2, ov250_used_1);  SNK_CHECK_GC(43);
     dynamic_class_numbers::snk_u_Zudyncls_MadeZd_count = py::stored_global<Any>(py::box(Int(0)));
             SNK_GC();
     dynamic_class_numbers::snk_u_Zudyncls_MadeZd_count2 =
@@ -531,15 +515,10 @@ void Stored::trace_fields(py::Tracer& t) const
 
 SNK_CLASS_TABLES(Stored, "Stored", "__main__");
 // the names of class Numbers for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Param snk_dyn_Numbers_params1_[] = {{"k", 0, false}};
 static const py::dyn::Method snk_dyn_Numbers_methods_[] = {
     {"all", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return static_cast<Numbers*>(o)->all(); }},
-    {"used", snk_dyn_Numbers_params1_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_union<std::variant<double, Int>>(a[0], "float | int");
-        if (py::raised()) return Any(); return py::box(static_cast<Numbers*>(o)->used(a0_)); }},
 };
 static const py::dyn::Field snk_dyn_Numbers_attrs_[] = {
     {"bits", [](Object* ) -> Any { return dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_bits; },
@@ -639,7 +618,7 @@ static const py::dyn::Field snk_dyn_Numbers_attrs_[] = {
         &dynamic_class_numbers::snk_u_Zudyncls_NumbersZd_flagged},
 };
 static const py::dyn::ClassTable snk_dyn_Numbers_{&Numbers::descriptor, nullptr, 0,
-        snk_dyn_Numbers_methods_, 2, snk_dyn_Numbers_attrs_, 23,
+        snk_dyn_Numbers_methods_, 1, snk_dyn_Numbers_attrs_, 23,
         [](Object* o) -> Any* { return &static_cast<Numbers*>(o)->dyn_attrs_; }, nullptr, 0,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(py::make<Numbers>())); }, "Numbers", 0, nullptr,

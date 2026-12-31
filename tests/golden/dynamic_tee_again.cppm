@@ -63,7 +63,9 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L5: from itertools import tee def counted(log: list[int]) -> Iterator[int]:
+// L0: """tee() of an iterator that tee() gave: a copy of it, which leaves the iterator where it
+//         is.""" from collections.abc import Iterator from itertools import tee def counted(log:
+//         list[int]) -> Iterator[int]:
 void snk_h_start();
 
 }  // namespace snk::dynamic_tee_again

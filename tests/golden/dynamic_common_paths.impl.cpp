@@ -1094,10 +1094,10 @@ Any lambda_closure_10::operator()()
     return py::box(tmp_1);
 }
 
-// L131: def gets():
-void gets()
+// L131: def lookups():
+void lookups()
 {
-    SNK_DEF("gets", 131, void);
+    SNK_DEF("lookups", 131, void);
 
     static constinit const py::dyn::Site site_name_1{"name"};
     static constinit const py::dyn::Site site_n_1{"n"};
@@ -1242,7 +1242,7 @@ void gets()
             py::dyn::run(py::dyn::Op(49), "issubclass", {tmp_13, tmp_14}));  SNK_CHECK_GC(138);
     Any tmp_15 = py::dyn::function(fn<Any()>(lambda_closure_10{}),
             []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::FuncInfo info{"gets.<locals>.<lambda>", nullptr, 0};
+             static constexpr py::dyn::FuncInfo info{"lookups.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
             SNK_KEEP(tmp_15);
@@ -1454,7 +1454,7 @@ void snk_h_top()
     dynamic_common_paths::part = py::stored_global<Any>(py::dyn::unbound());
     dynamic_common_paths::snk_h_set_part = false;
 
-    // L158: for part in (chains, pops, steps, spreads, slices, gets, finds, orders):
+    // L158: for part in (chains, pops, steps, spreads, slices, lookups, finds, orders):
     //           print(part.__name__)
     //           part()
     Any tmp_1 =
@@ -1493,10 +1493,10 @@ void snk_h_top()
             [](const fn<void()>& f, [[maybe_unused]] const Any* a) -> Any { f(); return Any(); });
             SNK_KEEP(tmp_5); SNK_CHECK_GC(158);
     Any tmp_6 =
-            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_common_paths::gets>, fn<void()>>(
-            dynamic_common_paths::gets,
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_common_paths::lookups>,
+            fn<void()>>(dynamic_common_paths::lookups,
             []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::FuncInfo info{"gets", nullptr, 0}; return &info; }(),
+             static constexpr py::dyn::FuncInfo info{"lookups", nullptr, 0}; return &info; }(),
             [](const fn<void()>& f, [[maybe_unused]] const Any* a) -> Any { f(); return Any(); });
             SNK_KEEP(tmp_6); SNK_CHECK_GC(158);
     Any tmp_7 =

@@ -33,7 +33,7 @@ using py::Any, py::Object, py::dict, py::str;
 
 export namespace snk::_dyn_dataclasses {
 
-// L15: class Field:
+// L23: class Field:
 struct Field : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -44,10 +44,10 @@ struct Field : Object {
     Any kw_only{};
     Any dyn_attrs_{};
 
-    // L16: def __init__(self, name, options):
+    // L24: def __init__(self, name, options):
     void init_(Any name, Any options);
 
-    // L23: def __repr__(self):
+    // L31: def __repr__(self):
     str repr_();
 
     void trace_fields(py::Tracer& t) const;
@@ -56,10 +56,21 @@ struct Field : Object {
 inline Any snk_u_Zudyndef_asdictZd_dict_factory{};
 inline Any snk_u_Zudyndef_astupleZd_tuple_factory{};
 
-// L41: def fields(class_or_instance):
+}  // namespace snk::_dyn_dataclasses
+
+namespace snk::_dyn_dataclasses {
+
+// L15: def _found(x):
+Any _found(Any x);
+
+}  // namespace snk::_dyn_dataclasses
+
+export namespace snk::_dyn_dataclasses {
+
+// L49: def fields(class_or_instance):
 Any fields(Any class_or_instance);
 
-// L132: def replace(obj, /, **changes):
+// L140: def replace(obj, /, **changes):
 Any replace(Any obj, dict<str, Any> _dyn_changes);
 
 // The module variables that hold references: roots of the collector.

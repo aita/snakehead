@@ -22,7 +22,7 @@ import snakehead;
 namespace snk::dynamic_any_at_one_place {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::bytearray, py::bytes, py::fn, py::str;
+using py::Any, py::Int, py::Object, py::bytes, py::fn, py::str;
 
 }  // namespace snk::dynamic_any_at_one_place
 
@@ -48,26 +48,26 @@ struct Ix : Object {
 struct Buf : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    bytearray b{};
+    Any b{};
     Any xs{};
     str t{};
     bytes raw{};
     Any dyn_attrs_{};
 
     // L24: def __init__(self, n):
-    SNK_SMALL void init_(Int n);
+    void init_(Int n);
 
     // L30: def at(self, i):
-    SNK_SMALL Any at(Any i);
+    SNK_SMALL Int at(Any i);
 
     // L33: def item(self, i):
     SNK_SMALL Any item(Any i);
 
     // L36: def ch(self, i):
-    SNK_SMALL Any ch(Any i);
+    SNK_SMALL str ch(Any i);
 
     // L39: def by(self, i):
-    SNK_SMALL Any by(Any i);
+    SNK_SMALL Int by(Any i);
 
     // L42: def put(self, i, v):
     SNK_SMALL Any put(Any i, Any v);
@@ -82,13 +82,13 @@ struct Buf : Object {
     Any cut3(Any lo, Any hi, Any st);
 
     // L56: def fill(self, lo, hi, v):
-    SNK_SMALL Any fill(Any lo, Any hi, Any v);
+    SNK_SMALL Any fill(Int lo, Int hi, Any v);
 
     // L60: def add(self, i, v):
-    Any add(Any i, Any v);
+    SNK_SMALL Any add(Any i, Any v);
 
     // L64: def add1(self, v):
-    Any add1(Any v);
+    SNK_SMALL Any add1(Any v);
 
     // L68: def has(self, v):
     SNK_SMALL std::tuple<bool, bool, bool> has(Any v);
@@ -97,9 +97,11 @@ struct Buf : Object {
 };
 
 inline Any d{};
-inline Buf* c{};
-inline str k{};
+inline Any k{};
 inline bool snk_h_set_k{};
+inline Buf* c{};
+inline str _dyn_k_76_0{};
+inline bool snk_h_set_Zudyn_k_76_0{};
 
 // L16: def show(f):
 void show(fn<Any()> f);
@@ -269,8 +271,9 @@ struct lambda_closure_22 {
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, d);
-    py::trace(tracer, c);
     py::trace(tracer, k);
+    py::trace(tracer, c);
+    py::trace(tracer, _dyn_k_76_0);
 }
 
 // dynamic_any_at_one_place.py's top, which the initialisation runs.

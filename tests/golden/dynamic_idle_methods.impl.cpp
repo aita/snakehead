@@ -34,26 +34,23 @@ using py::operator*;
 constexpr const char* snk_file_ = "dynamic_idle_methods.py";
 
 // L46: def __init__(self, w, h, data=None):
-void Rows::init_(Any w, Any h, Any data)
+void Rows::init_(Int w, Int h, Any data)
 {
     SNK_DEF("__init__", 46, void);
 
-    py::set_field(this, &Flat::width, &Flat::fields_set_, 0) = py::stored<Any>(this, w);
-    py::set_field(this, &Flat::height, &Flat::fields_set_, 1) = py::stored<Any>(this, h);
+    py::set_field(this, &Flat::width, &Flat::fields_set_, 0) = py::stored<Int>(this, w);
+    py::set_field(this, &Flat::height, &Flat::fields_set_, 1) = py::stored<Int>(this, h);
     list<Any> comp = list<Any>::to_fill();
     // L49: [array("d", [0]) * w for y in range(h)]
     Int y_from_1 = Int(0);
-            SNK_ROOTS(this, w, h, data, comp, y_from_1, (Any) tmp_1, (Int) y_to_1,
-                    (py::RangeLoop<true>) y_range_1, (Int) y_big_1, (py::array<double>) tmp_3,
-                    (py::array<double>) tmp_5);
-    Any tmp_1 = py::box(py::dyn::index_value(h));  SNK_KEEP(tmp_1); SNK_DROP(h); SNK_CHECK_GC(49);
-    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(49);
-    Int y_to_1 = tmp_2;  SNK_KEEP(y_to_1);
+    Int y_to_1 = h;
     std::int64_t y_a_1 = 0;
     std::int64_t y_b_1 = 0;
     bool y_cut_1 = false;
     py::range_bounds(y_from_1, y_to_1, 1, y_a_1, y_b_1, nullptr, &y_cut_1);
-            SNK_KEEP(y_from_1, y_to_1);
+            SNK_ROOTS(this, w, data, comp, y_from_1, y_to_1, (py::RangeLoop<true>) y_range_1,
+                    (Int) y_big_1, (py::array<double>) tmp_1, (py::array<double>) value_1,
+                    (py::array<double>) tmp_2, (py::array<double>) value_2);
     if (y_cut_1) {
         py::RangeLoop<true> y_range_1 = py::RangeLoop<true>(y_from_1, y_to_1, 1);
                 SNK_KEEP(y_range_1); SNK_GC();
@@ -61,10 +58,11 @@ void Rows::init_(Any w, Any h, Any data)
         for (; y_range_1.next(y_big_1); ) {
                     SNK_KEEP(y_big_1); SNK_KEEP_MOVED(y_range_1); SNK_GC_POLL(49);
             // L49: [array("d", [0]) * w for y in range(h)]
-            py::array<double> tmp_3 = py::array_of_list<double, 'd'>(list<double>{0.0});
-                    SNK_KEEP(tmp_3); SNK_CHECK(49);
-            Any tmp_4 = py::dyn::mul(py::box(tmp_3), w);  SNK_DROP(tmp_3); SNK_CHECK(49);
-            comp.append(tmp_4);  SNK_CHECK(49);
+            py::array<double> tmp_1 = py::array_of_list<double, 'd'>(list<double>{0.0});
+                    SNK_KEEP(tmp_1); SNK_CHECK(49);
+            py::array<double> value_1 = tmp_1 * w;
+                    SNK_KEEP(value_1); SNK_DROP(tmp_1); SNK_CHECK(49);
+            comp.append(py::box(value_1));  SNK_DROP(value_1); SNK_CHECK(49);
         }
                 SNK_GC();
     } else {
@@ -72,15 +70,16 @@ void Rows::init_(Any w, Any h, Any data)
             const std::int64_t y_end_1 = py::range_block_end(y, y_b_1, 1);
             for (; y < y_end_1; y++) {  SNK_GC();
                 // L49: [array("d", [0]) * w for y in range(h)]
-                py::array<double> tmp_5 = py::array_of_list<double, 'd'>(list<double>{0.0});
-                        SNK_KEEP(tmp_5); SNK_CHECK(49);
-                Any tmp_6 = py::dyn::mul(py::box(tmp_5), w);  SNK_DROP(tmp_5); SNK_CHECK(49);
-                comp.append(tmp_6);  SNK_CHECK(49);
+                py::array<double> tmp_2 = py::array_of_list<double, 'd'>(list<double>{0.0});
+                        SNK_KEEP(tmp_2); SNK_CHECK(49);
+                py::array<double> value_2 = tmp_2 * w;
+                        SNK_KEEP(value_2); SNK_DROP(tmp_2); SNK_CHECK(49);
+                comp.append(py::box(value_2));  SNK_DROP(value_2); SNK_CHECK(49);
             }
         }
     }
             SNK_DROP(w);
-    this->snk_h_own0_data = py::stored<list<Any>>(this, comp);  SNK_DROP(comp);
+    this->snk_h_own0_data = py::stored<Any>(this, py::box(comp));  SNK_DROP(comp); SNK_GC();
     if (!data.is_none()) {
         setup(data);  SNK_CHECK(51);
     }
@@ -90,65 +89,69 @@ void Rows::init_(Any w, Any h, Any data)
 // L53: def __getitem__(self, idx):
 SNK_SMALL double Rows::snk_u_ZuZugetitem_Zu(std::pair<Int, Int> idx)
 {
-    SNK_DEF("__getitem__", 53, double);
+    SNK_DEF("__getitem__", 53, double);  SNK_ROOTS(this, idx, (Any) tmp_1, (Any) tmp_2);
 
     // L55: return self.data[idx[1]][idx[0]]
-    Any item_1{};  SNK_ROOTS(this, idx, item_1, (Any) tmp_1);
-    SNK_REQUIRE(this->snk_h_own0_data.item(std::get<1>(idx), item_1), 55);
-            SNK_KEEP(item_1); SNK_GC();
-    Any tmp_1 = py::dyn::getitem(item_1, py::box(std::get<0>(idx)));
-            SNK_KEEP(tmp_1); SNK_DROP(idx, item_1); SNK_CHECK_GC(55);
-    double tmp_2 = py::unbox_float(tmp_1, nullptr);  SNK_DROP(tmp_1); SNK_CHECK_GC(55);
-    return tmp_2;
+    Any tmp_1 = py::dyn::getitem(this->snk_h_own0_data, py::box(std::get<1>(idx)));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(55);
+    Any tmp_2 = py::dyn::getitem(tmp_1, py::box(std::get<0>(idx)));
+            SNK_KEEP(tmp_2); SNK_DROP(idx, tmp_1); SNK_CHECK_GC(55);
+    double tmp_3 = py::unbox_float(tmp_2, nullptr);  SNK_DROP(tmp_2); SNK_CHECK_GC(55);
+    return tmp_3;
 }
 
 // L53: def __getitem__(self, idx):
 SNK_SMALL py::array<double> Rows::snk_h_ov240_ZuZugetitem_Zu(Int idx)
 {
     SNK_DEF("__getitem__", 53, py::array<double>);
+    SNK_ROOTS(this, idx, (Any) tmp_1, (py::array<double>) tmp_2);
 
     // L57: return self.data[idx]
-    Any item_1{};
-    SNK_REQUIRE(this->snk_h_own0_data.item(idx, item_1), 57);
-    py::array<double> tmp_1 = py::dyn::to_array<double>(item_1);  SNK_CHECK(57);
-    return tmp_1;
+    Any tmp_1 = py::dyn::getitem(this->snk_h_own0_data, py::box(idx));
+            SNK_KEEP(tmp_1); SNK_DROP(idx); SNK_CHECK_GC(57);
+    py::array<double> tmp_2 = py::dyn::to_array<double>(tmp_1);
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(57);
+    return tmp_2;
 }
 
 // L59: def __setitem__(self, idx, val):
 SNK_SMALL void Rows::snk_u_ZuZusetitem_Zu(std::pair<Int, Int> idx, double val)
 {
-    SNK_DEF("__setitem__", 59, void);  SNK_ROOTS(this, idx, (Any) snk_u, (Any) item_1);
+    SNK_DEF("__setitem__", 59, void);  SNK_ROOTS(this, idx, (Any) snk_u, (Any) tmp_1);
 
     // L61: self.data[idx[1]][idx[0]] = val
     Any snk_u = py::box(val);  SNK_KEEP(snk_u); SNK_GC();
-    Any item_1{};
-    SNK_REQUIRE(this->snk_h_own0_data.item(std::get<1>(idx), item_1), 61);
-            SNK_KEEP(item_1); SNK_GC();
-    py::dyn::setitem(item_1, py::box(std::get<0>(idx)), snk_u);
-            SNK_DROP(idx, item_1, snk_u); SNK_CHECK_GC(61);
+    Any tmp_1 = py::dyn::getitem(this->snk_h_own0_data, py::box(std::get<1>(idx)));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(61);
+    py::dyn::setitem(tmp_1, py::box(std::get<0>(idx)), snk_u);
+            SNK_DROP(idx, snk_u, tmp_1); SNK_CHECK_GC(61);
 }
 
 // L59: def __setitem__(self, idx, val):
 SNK_SMALL void Rows::snk_h_ov240_ZuZusetitem_Zu(Int idx, py::array<double> val)
 {
-    SNK_DEF("__setitem__", 59, void);
+    SNK_DEF("__setitem__", 59, void);  SNK_ROOTS(this, idx, val);
 
-    SNK_REQUIRE(this->snk_h_own0_data.put(idx, py::box(val)), 63);  SNK_CHECK(0);
+    py::dyn::setitem(this->snk_h_own0_data, py::box(idx), py::box(val));
+            SNK_DROP(idx, val); SNK_CHECK_GC(63);
 }
 
 // L65: def copy_data_from(self, other):
-void Rows::copy_data_from(Rows* other)
+void Rows::copy_data_from(Any other)
 {
     SNK_DEF("copy_data_from", 65, void);
 
+    static constinit const py::dyn::Site site_own0_data_1{"$own0_data"};
     Any item66_12;
-            SNK_ROOTS(this, other, item66_12, (Any) tmp_1, (py::dyn::Loop) loop_1,
-                    (py::shadow::ErasedWide) held);
     // L66: for l1, l2 in zip(self.data, other.data):
     //          l1[:] = l2
-    Any tmp_1 = py::dyn::zip_of(py::box(this->snk_h_own0_data), py::box(other->snk_h_own0_data));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(66);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(66);
+    Any snk_u = this->snk_h_own0_data;
+            SNK_ROOTS(this, other, item66_12, snk_u, (Any) tmp_1, (Any) tmp_2,
+                    (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held);
+    Any tmp_1 = py::dyn::is_exactly<Rows>(other) ? py::dyn::as_a<Rows>(other)->snk_h_own0_data
+            : py::dyn::getattr(site_own0_data_1, other);  SNK_KEEP(tmp_1); SNK_CHECK_GC(66);
+    Any tmp_2 = py::dyn::zip_of(snk_u, tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(66);
+    py::dyn::Loop loop_1 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK_GC(66);
     while (loop_1.next(item66_12)) {  SNK_KEEP(item66_12); SNK_GC_POLL(66);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item66_12, 2));  SNK_KEEP(held);
         auto& [l1, l2] = held;  SNK_CHECK(66);
@@ -156,7 +159,7 @@ void Rows::copy_data_from(Rows* other)
                 {l1, Any(), Any(), Any(), l2, py::box(&::snk::_dyn_slice::slice::descriptor)});
                 SNK_CHECK(67);
     }
-            SNK_DROP(loop_1, other, item66_12, tmp_1); SNK_CHECK_GC(66);
+            SNK_DROP(loop_1, other, item66_12, snk_u, tmp_1, tmp_2); SNK_CHECK_GC(66);
 }
 
 // L131: def __init__(self):
@@ -219,31 +222,12 @@ bool Flat_indexes::snk_h_step(std::pair<Int, Int>& out)
             state = -1;
             return py::raised_out(this);
         }
-        tmp_1 =
-                py::box(py::dyn::index_value(
-                py::get_field(self, &Flat::height, &Flat::fields_set_, 1, "height")));  SNK_GC();
-        if (py::raised()) {
-            py::tb_here(&fn_, 37);  SNK_GC();
-            state = -1;
-            return py::raised_out(this);
-        }
-        tmp_2 = py::dyn::to_int(tmp_1);
-        if (py::raised()) {
-            py::tb_here(&fn_, 37);  SNK_GC();
-            state = -1;
-            return py::raised_out(this);
-        }
-        y_to_1 = tmp_2;
+        y_to_1 = py::get_field(self, &Flat::height, &Flat::fields_set_, 1, "height");
         y_range_1 = py::RangeLoop<true>(y_from_1, y_to_1, 1);  SNK_GC();
         for (; y_range_1.next(y); ) {  SNK_GC(); SNK_LEAVE_POLL();
             x_from_1 = Int(0);
             SNK_LEAVE_REQUIRE(py::field_set_ok(self, &Flat::fields_set_, 0, "width"), 38);
-            tmp_3 =
-                    py::box(py::dyn::index_value(
-                    py::get_field(self, &Flat::width, &Flat::fields_set_, 0, "width")));
-                    SNK_LEAVE_CHECK(38);
-            tmp_4 = py::dyn::to_int(tmp_3);  SNK_LEAVE_CHECK(38);
-            x_to_1 = tmp_4;
+            x_to_1 = py::get_field(self, &Flat::width, &Flat::fields_set_, 0, "width");
             x_range_1 = py::RangeLoop<true>(x_from_1, x_to_1, 1);
             for (; x_range_1.next(x); ) {  SNK_GC(); SNK_LEAVE_POLL();
                 // L39: yield x, y
@@ -284,23 +268,20 @@ bool Flat_indexes::next(std::pair<Int, Int>& out)
 }
 
 // L9: def __init__(self, w, h, data=None):
-void Flat::init_(Any w, Any h, Any data)
+void Flat::init_(Int w, Int h, Any data)
 {
     SNK_DEF("__init__", 9, void);
 
-    py::set_field(this, &Flat::width, &Flat::fields_set_, 0) = py::stored<Any>(this, w);
-    py::set_field(this, &Flat::height, &Flat::fields_set_, 1) = py::stored<Any>(this, h);
-            SNK_ROOTS(this, w, h, data, (py::array<double>) tmp_1, (Any) snk_u,
-                    (py::array<double>) tmp_4);
+    py::set_field(this, &Flat::width, &Flat::fields_set_, 0) = py::stored<Int>(this, w);
+    py::set_field(this, &Flat::height, &Flat::fields_set_, 1) = py::stored<Int>(this, h);
+            SNK_ROOTS(this, w, h, data, (py::array<double>) tmp_1, (py::array<double>) value_1);
     // L12: self.data = array("d", [0]) * (w * h)
     py::array<double> tmp_1 = py::array_of_list<double, 'd'>(list<double>{0.0});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
-    Any snk_u = py::box(tmp_1);  SNK_KEEP(snk_u); SNK_DROP(tmp_1); SNK_GC();
-    Any tmp_2 = py::dyn::mul(w, h);  SNK_DROP(h, w); SNK_CHECK(12);
-    Any tmp_3 = py::dyn::mul(snk_u, tmp_2);  SNK_DROP(snk_u); SNK_CHECK(12);
-    py::array<double> tmp_4 = py::dyn::to_array<double>(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK_GC(12);
+    py::array<double> value_1 = tmp_1 * (w * h);
+            SNK_KEEP(value_1); SNK_DROP(h, tmp_1, w); SNK_CHECK_GC(12);
     py::set_field(this, &Flat::data, &Flat::fields_set_, 2) =
-            py::stored<py::array<double>>(this, tmp_4);  SNK_DROP(tmp_4);
+            py::stored<py::array<double>>(this, value_1);  SNK_DROP(value_1);
     if (!data.is_none()) {
         setup(data);  SNK_CHECK(14);
     }
@@ -310,140 +291,30 @@ void Flat::init_(Any w, Any h, Any data)
 // L16: def _idx(self, x, y):
 Int Flat::_idx(Int x, Int y)
 {
-    SNK_DEF("_idx", 16, Int);
-    SNK_ROOTS(this, x, y, (Any) part_chained_1, (Any) part_chained_1_2, (Int) value_3, (Any) snk_u,
-            (Any) tmp_5, (Any) tmp_6, (Int) tmp_7);
+    SNK_DEF_LEAF("_idx", 16, Int);
 
     // L17: if 0 <= x < self.width and 0 <= y < self.height:
     //          return y * self.width + x
-    Any part_chained_1 = py::box(x);  SNK_KEEP(part_chained_1); SNK_GC();
-    bool value_1;
-    bool quick_1 = false;
-    while (!quick_1) {
-        bool is_1 = false;
-        if (!py::dyn::quick_le(py::box(Int(0)), part_chained_1, is_1))
-            break;
-        if (is_1) {
-            if (!py::field_is_set(this, &Flat::fields_set_, 0))
-                break;
-            const Any width_1 = this->width;
-            bool is_2 = false;
-            if (!py::dyn::quick_lt(part_chained_1, width_1, is_2))
-                break;
-            if (is_2) {
-                value_1 = true;
-                quick_1 = true;
-                break;
-            }
-            value_1 = false;
-            quick_1 = true;
-            break;
-        }
-        value_1 = false;
-        quick_1 = true;
-        break;
+    bool chain_1 = false;
+    chain_1 = 0 <= x;
+    if (chain_1) {
+        SNK_REQUIRE(py::field_set_ok(this, &Flat::fields_set_, 0, "width"), 17);
+        chain_1 = x < py::get_field(this, &Flat::width, &Flat::fields_set_, 0, "width");
     }
-            SNK_GC();
-    if (!quick_1) {
-        bool tmp_1 = py::dyn::le(py::box(Int(0)), part_chained_1);  SNK_CHECK_GC(17);
-        bool and_1 = tmp_1;
-        if (and_1) {
-            SNK_REQUIRE(py::field_set_ok(this, &Flat::fields_set_, 0, "width"), 17);
-            bool tmp_2 = py::dyn::lt(part_chained_1,
-                    py::get_field(this, &Flat::width, &Flat::fields_set_, 0, "width"));
-                    SNK_CHECK(17);
-            and_1 = tmp_2;
+    if (chain_1) {
+        bool chain_2 = false;
+        chain_2 = 0 <= y;
+        if (chain_2) {
+            SNK_REQUIRE(py::field_set_ok(this, &Flat::fields_set_, 1, "height"), 17);
+            chain_2 = y < py::get_field(this, &Flat::height, &Flat::fields_set_, 1, "height");
         }
-        value_1 = and_1;
-    }
-            SNK_DROP(part_chained_1);
-    bool part_chained_1_result = value_1;
-    if (part_chained_1_result) {
-        Any part_chained_1_2 = py::box(y);  SNK_KEEP(part_chained_1_2); SNK_GC();
-        bool value_2;
-        bool quick_2 = false;
-        while (!quick_2) {
-            bool is_3 = false;
-            if (!py::dyn::quick_le(py::box(Int(0)), part_chained_1_2, is_3))
-                break;
-            if (is_3) {
-                if (!py::field_is_set(this, &Flat::fields_set_, 1))
-                    break;
-                const Any height_1 = this->height;
-                bool is_4 = false;
-                if (!py::dyn::quick_lt(part_chained_1_2, height_1, is_4))
-                    break;
-                if (is_4) {
-                    value_2 = true;
-                    quick_2 = true;
-                    break;
-                }
-                value_2 = false;
-                quick_2 = true;
-                break;
-            }
-            value_2 = false;
-            quick_2 = true;
-            break;
-        }
-                SNK_GC();
-        if (!quick_2) {
-            bool tmp_3 = py::dyn::le(py::box(Int(0)), part_chained_1_2);  SNK_CHECK_GC(17);
-            bool and_2 = tmp_3;
-            if (and_2) {
-                SNK_REQUIRE(py::field_set_ok(this, &Flat::fields_set_, 1, "height"), 17);
-                bool tmp_4 = py::dyn::lt(part_chained_1_2,
-                        py::get_field(this, &Flat::height, &Flat::fields_set_, 1, "height"));
-                        SNK_CHECK(17);
-                and_2 = tmp_4;
-            }
-            value_2 = and_2;
-        }
-                SNK_DROP(part_chained_1_2);
-        bool part_chained_1_result_2 = value_2;
-        if (part_chained_1_result_2) {
-            Int value_3;  SNK_KEEP(value_3);
-            bool quick_3 = false;
-            while (!quick_3) {
-                std::int64_t y_6 = 0;
-                if (!py::quick_int(y, y_6))
-                    break;
-                if (!py::field_is_set(this, &Flat::fields_set_, 0))
-                    break;
-                const Any width_4 = this->width;
-                Any sum_1 = {};
-                if (!py::dyn::quick_mul(py::box(Int(y_6)), width_4, sum_1))
-                    break;
-                std::int64_t x_6 = 0;
-                if (!py::quick_int(x, x_6))
-                    break;
-                Any sum_2 = {};
-                if (!py::dyn::quick_add(sum_1, py::box(Int(x_6)), sum_2))
-                    break;
-                std::int64_t n_1 = 0;
-                if (!py::dyn::quick_small(sum_2, n_1))
-                    break;
-                value_3 = Int(n_1);
-                quick_3 = true;
-                break;
-            }
-                    SNK_KEEP(value_3); SNK_GC();
-            if (!quick_3) {
-                Any snk_u = py::box(y);  SNK_KEEP(snk_u);
-                SNK_REQUIRE(py::field_set_ok(this, &Flat::fields_set_, 0, "width"), 18);  SNK_GC();
-                Any tmp_5 = py::dyn::mul(snk_u,
-                        py::get_field(this, &Flat::width, &Flat::fields_set_, 0, "width"));
-                        SNK_KEEP(tmp_5); SNK_DROP(snk_u); SNK_CHECK(18);
-                Any tmp_6 = py::dyn::add(tmp_5, py::box(x));
-                        SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK_GC(18);
-                Int tmp_7 = py::unbox_int(tmp_6, nullptr);
-                        SNK_KEEP(tmp_7); SNK_DROP(tmp_6); SNK_CHECK_GC(18);
-                value_3 = tmp_7;  SNK_KEEP(value_3); SNK_CHECK(18);
-            }
-            return value_3;
+        if (chain_2) {
+            // L18: return y * self.width + x
+            SNK_REQUIRE(py::field_set_ok(this, &Flat::fields_set_, 0, "width"), 18);
+            return py::own::add<1>(y * py::get_field(this, &Flat::width, &Flat::fields_set_, 0,
+                    "width"), x);
         }
     }
-            SNK_DROP(x, y);
     // L19: raise IndexError
     SNK_RAISE(py::exception_with<IndexError>(), 19);
 }
@@ -451,16 +322,13 @@ Int Flat::_idx(Int x, Int y)
 // L21: def __getitem__(self, x_y):
 double Flat::snk_u_ZuZugetitem_Zu(std::pair<Int, Int> x_y)
 {
-    SNK_DEF("__getitem__", 21, double);
+    SNK_DEF_LEAF("__getitem__", 21, double);
 
-    auto held = x_y;
-    auto& [x, y] = held;
+    auto [x, y] = x_y;
     // L23: return self.data[self._idx(x, y)]
     SNK_REQUIRE(py::field_set_ok(this, &Flat::fields_set_, 2, "data"), 23);
     py::array<double> tmp_1 = py::get_field(this, &Flat::data, &Flat::fields_set_, 2, "data");
-            SNK_ROOTS(this, (py::shadow::ErasedWide) held, (py::array<double>) tmp_1, (Int) _idx_1);
-            SNK_KEEP(held, tmp_1);
-    Int _idx_1 = _idx(x, y);  SNK_KEEP(_idx_1); SNK_CHECK_GC(23);
+    Int _idx_1 = _idx(x, y);  SNK_CHECK(23);
     double item_1{};
     SNK_REQUIRE(tmp_1.item(_idx_1, item_1), 23);
     return item_1;
@@ -469,17 +337,14 @@ double Flat::snk_u_ZuZugetitem_Zu(std::pair<Int, Int> x_y)
 // L25: def __setitem__(self, x_y, val):
 void Flat::snk_u_ZuZusetitem_Zu(std::pair<Int, Int> x_y, double val)
 {
-    SNK_DEF("__setitem__", 25, void);
+    SNK_DEF_LEAF("__setitem__", 25, void);
 
-    auto held = x_y;
-    auto& [x, y] = held;
+    auto [x, y] = x_y;
     // L27: self.data[self._idx(x, y)] = val
     SNK_REQUIRE(py::field_set_ok(this, &Flat::fields_set_, 2, "data"), 27);
     py::array<double> tmp_1 = py::get_field(this, &Flat::data, &Flat::fields_set_, 2, "data");
-            SNK_ROOTS(this, (py::shadow::ErasedWide) held, (py::array<double>) tmp_1);
-            SNK_KEEP(held, tmp_1);
     Int _idx_1 = _idx(x, y);  SNK_CHECK(27);
-    SNK_REQUIRE(tmp_1.put(_idx_1, val), 27);  SNK_DROP(tmp_1); SNK_GC();
+    SNK_REQUIRE(tmp_1.put(_idx_1, val), 27);
 }
 
 // L29: def setup(self, data):
@@ -503,7 +368,7 @@ Iterator<std::pair<Int, Int>>* Flat::indexes()
 }
 
 // L41: def copy_data_from(self, other):
-void Flat::copy_data_from(Rows* other)
+void Flat::copy_data_from(Any other)
 {
     SNK_DEF_LEAF("copy_data_from", 41, void);
 
@@ -528,9 +393,8 @@ void relax(double omega, Flat* G, Int cycles)
     bool p_cut_1 = false;
     py::range_bounds(p_from_1, p_to_1, 1, p_a_1, p_b_1, nullptr, &p_cut_1);
             SNK_ROOTS(G, p_from_1, p_to_1, (py::RangeLoop<true>) p_range_1, (Int) p_big_1,
-                    (Int) y_from_1, (Any) tmp_1, (Int) y_to_1, (py::RangeLoop<true>) y_range_1,
-                    (Int) y_big_1, (Int) x_from_1, (Any) tmp_4, (Int) x_to_1,
-                    (py::RangeLoop<true>) x_range_1, (Int) x_big_1);
+                    (Int) y_from_1, (Int) y_to_1, (py::RangeLoop<true>) y_range_1, (Int) y_big_1,
+                    (Int) x_from_1, (Int) x_to_1, (py::RangeLoop<true>) x_range_1, (Int) x_big_1);
     {
         py::RangeLoop<true> p_range_1 = py::RangeLoop<true>(p_from_1, p_to_1, 1);
                 SNK_KEEP(p_range_1); SNK_GC();
@@ -543,12 +407,8 @@ void relax(double omega, Flat* G, Int cycles)
             //         + 1, y]) + (1.0 - omega) * G[x, y]
             Int y_from_1 = Int(1);  SNK_KEEP(y_from_1);
             SNK_REQUIRE(py::field_set_ok(G, &Flat::fields_set_, 1, "height"), 72);
-            Any tmp_1 =
-                    py::dyn::sub(py::get_field(G, &Flat::height, &Flat::fields_set_, 1, "height"),
-                    py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_CHECK(72);
-            Any tmp_2 = py::box(py::dyn::index_value(tmp_1));  SNK_DROP(tmp_1); SNK_CHECK(72);
-            Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_CHECK(72);
-            Int y_to_1 = tmp_3;  SNK_KEEP(y_to_1);
+            Int y_to_1 = py::get_field(G, &Flat::height, &Flat::fields_set_, 1, "height") - 1;
+                    SNK_KEEP(y_to_1);
             std::int64_t y_a_1 = 0;
             std::int64_t y_b_1 = 0;
             bool y_cut_1 = false;
@@ -565,13 +425,102 @@ void relax(double omega, Flat* G, Int cycles)
                     //         G[x + 1, y]) + (1.0 - omega) * G[x, y]
                     Int x_from_1 = Int(1);  SNK_KEEP(x_from_1);
                     SNK_REQUIRE(py::field_set_ok(G, &Flat::fields_set_, 0, "width"), 73);
-                    Any tmp_4 =
-                            py::dyn::sub(py::get_field(G, &Flat::width, &Flat::fields_set_, 0,
-                            "width"), py::box(Int(1)));  SNK_KEEP(tmp_4); SNK_CHECK(73);
-                    Any tmp_5 = py::box(py::dyn::index_value(tmp_4));
-                            SNK_DROP(tmp_4); SNK_CHECK(73);
-                    Int tmp_6 = py::dyn::to_int(tmp_5);  SNK_CHECK(73);
-                    Int x_to_1 = tmp_6;  SNK_KEEP(x_to_1);
+                    Int x_to_1 = py::get_field(G, &Flat::width, &Flat::fields_set_, 0, "width") - 1;
+                            SNK_KEEP(x_to_1);
+                    // The rounds with small ints and indexes in range; the loop below goes on where
+                    //         this one stops.
+                    std::int64_t x_quick_1 = 0;
+                    std::int64_t x_stop_1 = 0;
+                    if (py::quick_int(x_from_1, x_quick_1) && py::quick_int(x_to_1, x_stop_1)) {
+                                SNK_KEEP(x_from_1, x_to_1);
+                        for (; x_quick_1 < x_stop_1; ) {  SNK_POLL(73);
+                            if (py::type_of(G) != &Flat::descriptor)
+                                break;
+                            std::int64_t y_25 = 0;
+                            if (!py::quick_int(y_big_1, y_25))
+                                break;  SNK_KEEP(y_big_1);
+                            const std::int64_t n_43 = y_25 - 1;
+                            if (!py::field_is_set(G, &Flat::fields_set_, 2))
+                                break;
+                            double* data_1 = nullptr;
+                            std::int64_t data_len_1 = 0;
+                            if (!py::quick_items(G->data, data_1, data_len_1) ||
+                                    !py::field_is_set(G, &Flat::fields_set_, 0))
+                                break;
+                            std::int64_t width_13 = 0;
+                            if (!py::quick_int(G->width, width_13) || 0 > n_43 ||
+                                    !py::field_is_set(G, &Flat::fields_set_, 1))
+                                break;
+                            std::int64_t height_7 = 0;
+                            if (!py::quick_int(G->height, height_7) || n_43 >= height_7)
+                                break;
+                            std::int64_t n_44 = 0;
+                            if (!py::quick_mul(n_43, width_13, n_44))
+                                break;
+                            const std::int64_t n_46 = y_25 + 1;
+                            if (0 > n_46 || n_46 >= height_7)
+                                break;
+                            std::int64_t n_47 = 0;
+                            if (!py::quick_mul(n_46, width_13, n_47) || 0 > y_25 ||
+                                    y_25 >= height_7)
+                                break;
+                            std::int64_t n_50 = 0;
+                            if (!py::quick_mul(y_25, width_13, n_50))
+                                break;
+                            double last_1 = 0.0;
+                            std::int64_t last_at_1 = -1;
+                            const std::int64_t x_end_1 =
+                                    py::range_block_end(x_quick_1, x_stop_1, 1);
+                            for (; x_quick_1 < x_end_1; x_quick_1++) {
+                                if (0 > x_quick_1 || x_quick_1 >= width_13)
+                                    break;
+                                std::int64_t n_45 = 0;
+                                if (!py::quick_add(n_44, x_quick_1, n_45) ||
+                                        !py::quick_inside(n_45, data_len_1))
+                                    break;
+                                std::int64_t n_48 = 0;
+                                if (!py::quick_add(n_47, x_quick_1, n_48) ||
+                                        !py::quick_inside(n_48, data_len_1))
+                                    break;
+                                const std::int64_t n_49 = x_quick_1 - 1;
+                                if (0 > n_49 || n_49 >= width_13)
+                                    break;
+                                std::int64_t n_51 = 0;
+                                if (!py::quick_add(n_50, n_49, n_51) ||
+                                        !py::quick_inside(n_51, data_len_1))
+                                    break;
+                                const std::int64_t n_52 = x_quick_1 + 1;
+                                if (0 > n_52 || n_52 >= width_13)
+                                    break;
+                                std::int64_t n_53 = 0;
+                                if (!py::quick_add(n_50, n_52, n_53) ||
+                                        !py::quick_inside(n_53, data_len_1))
+                                    break;
+                                std::int64_t n_54 = 0;
+                                if (!py::quick_add(n_50, x_quick_1, n_54) ||
+                                        !py::quick_inside(n_54, data_len_1))
+                                    break;
+                                const double item_1 = data_1[n_45];
+                                const double item_2 = data_1[n_48];
+                                double item_3 = last_1;
+                                if (n_51 != last_at_1) {
+                                    item_3 = data_1[n_51];
+                                }
+                                const double item_4 = data_1[n_53];
+                                const double item_5 = data_1[n_54];
+                                const double val_1 = omega * 0.25 *
+                                        (item_1 + item_2 + item_3 + item_4) + (1.0 - omega) *
+                                        item_5;
+                                data_1[n_54] = val_1;
+                                last_1 = val_1;
+                                last_at_1 = n_54;
+                            }
+                            if (x_quick_1 < x_end_1)
+                                break;
+                        }
+                        x_from_1 = Int(x_quick_1);  SNK_KEEP(x_from_1);
+                    } else {  SNK_KEEP(x_from_1, x_to_1);
+                    }
                     std::int64_t x_a_1 = 0;
                     std::int64_t x_b_1 = 0;
                     bool x_cut_1 = false;
@@ -593,13 +542,13 @@ void relax(double omega, Flat* G, Int cycles)
                                     std::pair<Int, Int>{x_big_1 - 1, y_big_1});  SNK_CHECK(74);
                             double _getitem_4 = G->snk_u_ZuZugetitem_Zu(
                                     std::pair<Int, Int>{x_big_1 + 1, y_big_1});  SNK_CHECK(74);
-                            double tmp_7 = omega * 0.25 *
+                            double tmp_1 = omega * 0.25 *
                                     (_getitem_1 + _getitem_2 + _getitem_3 + _getitem_4);
                             double _getitem_5 = G->snk_u_ZuZugetitem_Zu(
                                     std::pair<Int, Int>{x_big_1, y_big_1});  SNK_CHECK(74);
-                            double tmp_8 = (1.0 - omega) * _getitem_5;
+                            double tmp_2 = (1.0 - omega) * _getitem_5;
                             G->snk_u_ZuZusetitem_Zu(std::pair<Int, Int>{x_big_1, y_big_1},
-                                    tmp_7 + tmp_8);  SNK_CHECK(74);
+                                    tmp_1 + tmp_2);  SNK_CHECK(74);
                         }
                     }
                 }
@@ -672,16 +621,9 @@ void factor(Rows* A)
 
     // L88: n = min(A.height, A.width)
     SNK_REQUIRE(py::field_set_ok(A, &Flat::fields_set_, 1, "height"), 88);
-    Any snk_u = py::get_field(A, &Flat::height, &Flat::fields_set_, 1, "height");
+    Int snk_u = py::get_field(A, &Flat::height, &Flat::fields_set_, 1, "height");
     SNK_REQUIRE(py::field_set_ok(A, &Flat::fields_set_, 0, "width"), 88);
-            SNK_ROOTS(A, snk_u, (Any) tmp_1, (Int) n, (Int) j_from_1, (Int) j_to_1,
-                    (py::RangeLoop<true>) j_range_1, (Int) j_big_1, (py::RangeLoop<true>) k_range_1,
-                    (Int) k, (py::RangeLoop<true>) i_range_1, (Int) i,
-                    (py::RangeLoop<true>) m_range_1, (Int) m);
-    Any tmp_1 = py::dyn::lesser(snk_u,
-            py::get_field(A, &Flat::width, &Flat::fields_set_, 0, "width"));
-            SNK_KEEP(tmp_1); SNK_DROP(snk_u); SNK_CHECK_GC(88);
-    Int n = py::unbox_int(tmp_1, nullptr);  SNK_KEEP(n); SNK_DROP(tmp_1); SNK_CHECK_GC(88);
+    Int n = py::min_of<Int>(snk_u, py::get_field(A, &Flat::width, &Flat::fields_set_, 0, "width"));
     // L89: for j in range(n):
     //          if A[j][j] == 0:
     //              raise ValueError("zero pivot")
@@ -691,13 +633,16 @@ void factor(Rows* A)
     //          for i in range(j + 1, n):
     //              for m in range(j + 1, n):
     //                  A[i][m] -= A[i][j] * A[j][m]
-    Int j_from_1 = Int(0);  SNK_KEEP(j_from_1);
-    Int j_to_1 = n;  SNK_KEEP(j_to_1);
+    Int j_from_1 = Int(0);
+    Int j_to_1 = n;
     std::int64_t j_a_1 = 0;
     std::int64_t j_b_1 = 0;
     bool j_cut_1 = false;
     py::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
-            SNK_KEEP(j_from_1, j_to_1);
+            SNK_ROOTS(A, n, j_from_1, j_to_1, (py::RangeLoop<true>) j_range_1, (Int) j_big_1,
+                    (py::RangeLoop<true>) k_range_1, (Int) k, (py::RangeLoop<true>) i_range_1,
+                    (Int) i, (py::RangeLoop<true>) m_range_1, (Int) m,
+                    (py::array<double>) target_2);
     {
         py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_1, j_to_1, 1);
                 SNK_KEEP(j_range_1); SNK_GC();
@@ -759,6 +704,7 @@ void factor(Rows* A)
                             py::array<double> ov240_ZuZugetitem_Zu_4 =
                                     A->snk_h_ov240_ZuZugetitem_Zu(i);  SNK_CHECK(97);
                             py::array<double> target_2 = ov240_ZuZugetitem_Zu_4;
+                                    SNK_KEEP(target_2);
                             double item_4{};
                             SNK_REQUIRE(target_2.item(m, item_4), 97);
                             py::array<double> ov240_ZuZugetitem_Zu_5 =
@@ -770,6 +716,7 @@ void factor(Rows* A)
                             double item_6{};
                             SNK_REQUIRE(ov240_ZuZugetitem_Zu_6.item(m, item_6), 97);
                             SNK_REQUIRE(target_2.put(m, item_4 - item_5 * item_6), 97);
+                                    SNK_DROP(target_2);
                         }
                     }
                 }
@@ -785,11 +732,11 @@ double rows(Int loops, Int n)
     SNK_DEF("rows", 100, double);
     SNK_ROOTS(loops, n, (py::stack<Rows>) rows_obj, (Rows*) A, (std::pair<Int, Int>) item102_8,
             (dynamic_idle_methods::Flat_indexes*) Flat_indexes_1, (py::shadow::ErasedWide) held,
-            (Rows*) lu, (Int) _from_1, (Int) _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1);
+            (Rows*) lu, (Int) _from_1, (Int) _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1,
+            (py::array<double>) put1, (py::array<double>) put2);
 
     py::stack<Rows> rows_obj;  SNK_KEEP(rows_obj);
-    Rows* A = py::init_rooted(py::make<Rows>(), py::box(n), py::box(n), Any());
-            SNK_KEEP(A); SNK_CHECK_GC(101);
+    Rows* A = py::init_rooted(py::make<Rows>(), n, n, Any());  SNK_KEEP(A); SNK_CHECK_GC(101);
     std::pair<Int, Int> item102_8;  SNK_KEEP(item102_8);
     dynamic_idle_methods::Flat_indexes* Flat_indexes_1 =
             py::make<dynamic_idle_methods::Flat_indexes>(A);  SNK_KEEP(Flat_indexes_1);
@@ -805,8 +752,7 @@ double rows(Int loops, Int n)
                 SNK_CHECK(103);
     }
             SNK_DROP(Flat_indexes_1, item102_8); SNK_CHECK(102);
-    Rows* lu = py::init_rooted(rows_obj.make(), py::box(n), py::box(n), Any());
-            SNK_KEEP(lu); SNK_CHECK_GC(104);
+    Rows* lu = py::init_rooted(rows_obj.make(), n, n, Any());  SNK_KEEP(lu); SNK_CHECK_GC(104);
     // L105: for _ in range(loops):
     //           lu.copy_data_from(A)
     //           factor(lu)
@@ -822,7 +768,7 @@ double rows(Int loops, Int n)
         Int _big_1;  SNK_KEEP(_big_1);
         for (; _range_1.next(_big_1); ) {
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(105);
-            lu->copy_data_from(A);  SNK_CHECK(106);
+            lu->copy_data_from(py::box(A));  SNK_CHECK(106);
             dynamic_idle_methods::factor(lu);  SNK_CHECK(107);
         }
                 SNK_GC();
@@ -830,19 +776,19 @@ double rows(Int loops, Int n)
         for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_POLL(105);
             const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {  SNK_GC();
-                lu->copy_data_from(A);  SNK_CHECK(106);
+                lu->copy_data_from(py::box(A));  SNK_CHECK(106);
                 dynamic_idle_methods::factor(lu);  SNK_CHECK(107);
             }
         }
     }
             SNK_DROP(A);
-    py::array<double> put1 = lu->snk_h_ov240_ZuZugetitem_Zu(1);  SNK_CHECK(108);
-    py::array<double> put2 = lu->snk_h_ov240_ZuZugetitem_Zu(0);  SNK_CHECK(108);
-    lu->snk_h_ov240_ZuZusetitem_Zu(0, put1);  SNK_CHECK(108);
-    lu->snk_h_ov240_ZuZusetitem_Zu(1, put2);  SNK_CHECK(108);
+    py::array<double> put1 = lu->snk_h_ov240_ZuZugetitem_Zu(1);  SNK_KEEP(put1); SNK_CHECK(108);
+    py::array<double> put2 = lu->snk_h_ov240_ZuZugetitem_Zu(0);  SNK_KEEP(put2); SNK_CHECK(108);
+    lu->snk_h_ov240_ZuZusetitem_Zu(0, put1);  SNK_DROP(put1); SNK_CHECK(108);
+    lu->snk_h_ov240_ZuZusetitem_Zu(1, put2);  SNK_DROP(put2); SNK_CHECK(108);
     // L109: return lu[n - 1, n - 1] + lu[0][1]
     double _getitem_1 = lu->snk_u_ZuZugetitem_Zu(std::pair<Int, Int>{n - 1, n - 1});
-            SNK_CHECK(109);
+            SNK_DROP(n); SNK_CHECK(109);
     py::array<double> ov240_ZuZugetitem_Zu_1 = lu->snk_h_ov240_ZuZugetitem_Zu(0);  SNK_CHECK(109);
     double item_1{};
     SNK_REQUIRE(ov240_ZuZugetitem_Zu_1.item(1, item_1), 109);
@@ -1186,13 +1132,9 @@ void Flat_indexes::trace_fields(py::Tracer& t) const
     py::trace(t, this->y);
     py::trace(t, this->x);
     py::trace(t, this->y_from_1);
-    py::trace(t, this->tmp_1);
-    py::trace(t, this->tmp_2);
     py::trace(t, this->y_to_1);
     py::trace(t, this->y_range_1);
     py::trace(t, this->x_from_1);
-    py::trace(t, this->tmp_3);
-    py::trace(t, this->tmp_4);
     py::trace(t, this->x_to_1);
     py::trace(t, this->x_range_1);
 }
@@ -1200,14 +1142,16 @@ void Flat_indexes::trace_fields(py::Tracer& t) const
 SNK_GENERATOR_TABLES(Flat_indexes, "Flat_indexes");
 // the names of class Flat for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Flat_fields_[] = {
-    {"width", [](Object* o) -> Any { return static_cast<Flat*>(o)->width; },
-        [](Object* o, const Any& v) { py::set_field(static_cast<Flat*>(o), &Flat::width,
-        &Flat::fields_set_, 0) = py::stored<Any>(o, v); }, false, nullptr,
+    {"width", [](Object* o) -> Any { return py::box(static_cast<Flat*>(o)->width); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        py::set_field(static_cast<Flat*>(o), &Flat::width, &Flat::fields_set_, 0) =
+        py::stored<Int>(o, x); }, true, nullptr,
         [](Object* o) -> bool { return py::field_is_set(static_cast<Flat*>(o), &Flat::fields_set_,
         0); }},
-    {"height", [](Object* o) -> Any { return static_cast<Flat*>(o)->height; },
-        [](Object* o, const Any& v) { py::set_field(static_cast<Flat*>(o), &Flat::height,
-        &Flat::fields_set_, 1) = py::stored<Any>(o, v); }, false, nullptr,
+    {"height", [](Object* o) -> Any { return py::box(static_cast<Flat*>(o)->height); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        py::set_field(static_cast<Flat*>(o), &Flat::height, &Flat::fields_set_, 1) =
+        py::stored<Int>(o, x); }, true, nullptr,
         [](Object* o) -> bool { return py::field_is_set(static_cast<Flat*>(o), &Flat::fields_set_,
         1); }},
     {"data", [](Object* o) -> Any { return py::box(static_cast<Flat*>(o)->data); },
@@ -1227,8 +1171,9 @@ static const py::dyn::Param snk_dyn_Flat_params6_[] = {{"other", 0, false}};
 static const py::dyn::Method snk_dyn_Flat_methods_[] = {
     {"__init__", snk_dyn_Flat_params0_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
-        if (py::raised()) return Any(); static_cast<Flat*>(o)->init_(a[0], a[1], a2_); return Any();
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
+        if (py::raised()) return Any(); static_cast<Flat*>(o)->init_(a0_, a1_, a2_); return Any();
         }},
     {"_idx", snk_dyn_Flat_params1_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
@@ -1256,26 +1201,25 @@ static const py::dyn::Method snk_dyn_Flat_methods_[] = {
          return py::dyn::from_iterator(static_cast<Flat*>(o)->indexes()); }},
     {"copy_data_from", snk_dyn_Flat_params6_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_object<Rows>(a[0], false); if (py::raised()) return Any();
-        static_cast<Flat*>(o)->Flat::copy_data_from(a0_); return Any(); }},
+         static_cast<Flat*>(o)->Flat::copy_data_from(a[0]); return Any(); }},
 };
 static const py::dyn::Param snk_dyn_Flat_init_[] =
         {{"w", 0, false}, {"h", 0, false}, {"data", 0, true}};
 static const py::dyn::ClassTable snk_dyn_Flat_{&Flat::descriptor, snk_dyn_Flat_fields_, 3,
         snk_dyn_Flat_methods_, 7, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Flat*>(o)->dyn_attrs_; }, snk_dyn_Flat_init_, 3,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = py::dyn::to_int(a[1]);
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init_rooted(py::make<Flat>(), a[0], a[1], a2_))); }, "Flat.__init__", 0, nullptr, 0,
+        py::init_rooted(py::make<Flat>(), a0_, a1_, a2_))); }, "Flat.__init__", 0, nullptr, 0,
         &py::dyn::clone_object<Flat>};
 static const bool snk_dyn_Flat_registered_ = py::dyn::register_class(&snk_dyn_Flat_);
 // the names of class Rows for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Rows_fields_[] = {
-    {"$own0_data", [](Object* o) -> Any { return py::box(static_cast<Rows*>(o)->snk_h_own0_data); },
-        [](Object* o, const Any& v) { const auto x = py::dyn::to_list(v); if (py::raised()) return;
-        static_cast<Rows*>(o)->snk_h_own0_data = py::stored<list<Any>>(o, x); }},
+    py::dyn::any_field("$own0_data",
+        [](Object* o) -> Any* { return &static_cast<Rows*>(o)->snk_h_own0_data; }),
 };
 static const py::dyn::Param snk_dyn_Rows_params0_[] =
         {{"w", 0, false}, {"h", 0, false}, {"data", 0, true}};
@@ -1285,8 +1229,9 @@ static const py::dyn::Param snk_dyn_Rows_params3_[] = {{"other", 0, false}};
 static const py::dyn::Method snk_dyn_Rows_methods_[] = {
     {"__init__", snk_dyn_Rows_params0_, 3,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
-        if (py::raised()) return Any(); static_cast<Rows*>(o)->init_(a[0], a[1], a2_); return Any();
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_int(a[1]);
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
+        if (py::raised()) return Any(); static_cast<Rows*>(o)->init_(a0_, a1_, a2_); return Any();
         }},
     {"__getitem__", snk_dyn_Rows_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
@@ -1304,18 +1249,18 @@ static const py::dyn::Method snk_dyn_Rows_methods_[] = {
         static_cast<Rows*>(o)->snk_u_ZuZusetitem_Zu(a0_, a1_); return Any(); }},
     {"copy_data_from", snk_dyn_Rows_params3_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a0_ = py::dyn::to_object<Rows>(a[0], false); if (py::raised()) return Any();
-        static_cast<Rows*>(o)->copy_data_from(a0_); return Any(); }},
+         static_cast<Rows*>(o)->copy_data_from(a[0]); return Any(); }},
 };
 static const py::dyn::Param snk_dyn_Rows_init_[] =
         {{"w", 0, false}, {"h", 0, false}, {"data", 0, true}};
 static const py::dyn::ClassTable snk_dyn_Rows_{&Rows::descriptor, snk_dyn_Rows_fields_, 1,
         snk_dyn_Rows_methods_, 4, nullptr, 0, nullptr, snk_dyn_Rows_init_, 3,
-        []([[maybe_unused]] const Any* a) -> Any {
-         const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_int(a[0]);
+        const auto a1_ = py::dyn::to_int(a[1]);
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
         if (py::raised()) return Any();
         return py::box(static_cast<const Object*>(
-        py::init_rooted(py::make<Rows>(), a[0], a[1], a2_))); }, "Rows.__init__", 0, nullptr, 0,
+        py::init_rooted(py::make<Rows>(), a0_, a1_, a2_))); }, "Rows.__init__", 0, nullptr, 0,
         &py::dyn::clone_object<Rows>};
 static const bool snk_dyn_Rows_registered_ = py::dyn::register_class(&snk_dyn_Rows_);
 // the names of class Late for dynamic code (snakehead::dyn::ClassTable)

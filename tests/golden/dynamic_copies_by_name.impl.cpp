@@ -72,8 +72,11 @@ SNK_SMALL Any Box::scaled(Any k)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) held17, (Any) held17_2, (::snk::_dyn_operator::methodcaller*) methodcaller_1,
-            (Any) snk_u, (Any) held18, (Any) tmp_1, (Any) held18_2);
+
+    static constinit const py::dyn::Site site_scaled_1{"scaled"};
+            SNK_ROOTS((Any) held17, (Any) held17_2,
+                    (::snk::_dyn_operator::methodcaller*) methodcaller_1, (Any) snk_u, (Any) held18,
+                    (Any) tmp_1, (Any) held18_2);
 
     dynamic_copies_by_name::b = py::stored_global<Box*>(py::init(py::make<Box>(), py::box(Int(3))));
             SNK_GC();
@@ -82,18 +85,17 @@ void snk_h_top()
             SNK_KEEP(held17); SNK_CHECK_GC(17);
     Any held17_2 = dynamic_copies_by_name::b->scaled(py::box(0.5));
             SNK_KEEP(held17_2); SNK_CHECK_GC(17);
-    py::print_in_turn(held17, held17_2);  SNK_CHECK_GC(17);
+    py::print_in_turn(held17, held17_2);  SNK_DROP(held17_2, held17); SNK_CHECK_GC(17);
     // L18: print(operator.methodcaller("scaled", 2)(b), getattr(b, "scaled")(1.5))
     ::snk::_dyn_operator::methodcaller* methodcaller_1 =
             py::init(py::make<::snk::_dyn_operator::methodcaller>(), py::box(str("scaled")),
             tuple_of<Any>{py::box(Int(2))}, dict<str, Any>());
             SNK_KEEP(methodcaller_1); SNK_CHECK_GC(18);
-    Any snk_u = py::box(methodcaller_1);  SNK_KEEP(snk_u); SNK_GC();
+    Any snk_u = py::box(methodcaller_1);  SNK_KEEP(snk_u); SNK_DROP(methodcaller_1); SNK_GC();
     Any held18 = py::dyn::call(snk_u, {py::box(dynamic_copies_by_name::b)});
-            SNK_KEEP(held18); SNK_CHECK_GC(18);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "getattr",
-            {py::box(dynamic_copies_by_name::b), py::box(str("scaled"))});
-            SNK_KEEP(tmp_1); SNK_DROP(methodcaller_1, held17_2, held17, snk_u); SNK_CHECK_GC(18);
+            SNK_KEEP(held18); SNK_DROP(snk_u); SNK_CHECK_GC(18);
+    Any tmp_1 = py::dyn::getattr(site_scaled_1, py::box(dynamic_copies_by_name::b));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(18);
     Any held18_2 = py::dyn::call(tmp_1, {py::box(1.5)});
             SNK_KEEP(held18_2); SNK_DROP(tmp_1); SNK_CHECK_GC(18);
     py::print_in_turn(held18, held18_2);  SNK_DROP(held18_2, held18); SNK_CHECK_GC(18);

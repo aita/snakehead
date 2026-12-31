@@ -36,7 +36,10 @@ void snk_h_ov200_g(Int m);
 void snk_h_ov250_g(double m);
 
 // L19: def f(x, s="a red ball"):
-SNK_SMALL void f(Any x, str s = "a red ball");
+void snk_h_ov200_f(str x, str s = "a red ball");
+
+// L19: def f(x, s="a red ball"):
+void snk_h_ov250_f(Any x, str s = "a red ball");
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

@@ -62,12 +62,14 @@ struct Up : Object {
 
 inline Any a{};
 inline Any b{};
+inline Any x{};
+inline bool snk_h_set_x{};
 inline Any u{};
 inline Any k{};
 inline Iterator<Int>* g{};
 inline Reader* r{};
-inline Any x{};
-inline bool snk_h_set_x{};
+inline Any _dyn_x_59_0{};
+inline bool snk_h_set_Zudyn_x_59_0{};
 inline Iterator<str>* c{};
 inline list<Any> xs = list<Any>::of_object(nullptr);
 
@@ -1582,11 +1584,12 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, a);
     py::trace(tracer, b);
+    py::trace(tracer, x);
     py::trace(tracer, u);
     py::trace(tracer, k);
     py::trace(tracer, g);
     py::trace(tracer, r);
-    py::trace(tracer, x);
+    py::trace(tracer, _dyn_x_59_0);
     py::trace(tracer, c);
     py::trace(tracer, xs);
 }

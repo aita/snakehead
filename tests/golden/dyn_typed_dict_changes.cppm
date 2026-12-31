@@ -13,6 +13,7 @@ module;
 
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dyn_typed_dict_changes;
@@ -73,6 +74,12 @@ str result(Any f, tuple_of<Any> _dyn_args);
 
 // L37: def put(d, k, v):
 SNK_SMALL void put(Any d, Any k, Any v);
+
+// L37: def put(d, k, v):
+void snk_h_ov200_put(Any d, Any k, Int v);
+
+// L37: def put(d, k, v):
+void snk_h_ov250_put(Any d, std::variant<double, Int> k, str v);
 
 // L41: def take(d, k):
 SNK_SMALL void take(Any d, Any k);

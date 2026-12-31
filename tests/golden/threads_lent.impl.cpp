@@ -604,7 +604,8 @@ void main()
             py::sorted(py::load(py::load_global(threads_lent::TABLE)->names).values_view().list(),
             false));  SNK_CHECK_GC(94);
     // L95: print([len(xs) for xs in LISTS], [sum(xs) for xs in LISTS])
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(py::load_global(threads_lent::LISTS)));
+            SNK_KEEP(comp_2);
     py::ListNote comp_own_1 = comp_2.look();
     {
         auto held = py::load_global(threads_lent::LISTS);  SNK_KEEP(held);
@@ -612,7 +613,8 @@ void main()
             comp_2.append(py::len(xs), py::Asked{comp_own_1});
         }
     }
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::with_room(py::room_of(py::load_global(threads_lent::LISTS)));
+            SNK_KEEP(comp_3);
     py::ListNote comp_own_1_2 = comp_3.look();
     {
         auto held_2 = py::load_global(threads_lent::LISTS);  SNK_KEEP(held_2);

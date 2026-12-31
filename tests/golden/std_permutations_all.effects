@@ -2,12 +2,12 @@
 _as_tuple: noraise; noalloc
 _fits: noraise; noalloc
 _size: may raise OverflowError; noalloc
-permutations: may raise OverflowError, IndexError, ValueError; may allocate: line 555 allocates a list
-_permutations: may raise IndexError; may allocate: line 563 is a generator, whose call allocates its frame
-combinations: may raise OverflowError, ValueError, IndexError; may allocate: line 604 allocates a list
-_combinations: may raise IndexError; may allocate: line 607 is a generator, whose call allocates its frame
-combinations_with_replacement: may raise OverflowError, ValueError, IndexError; may allocate: line 637 allocates a list
-_combinations_with_replacement: may raise IndexError; may allocate: line 640 is a generator, whose call allocates its frame
+permutations: may raise OverflowError, IndexError, ValueError; may allocate: line 671 allocates a list
+_permutations: may raise IndexError; may allocate: line 679 is a generator, whose call allocates its frame
+combinations: may raise OverflowError, ValueError, IndexError; may allocate: line 720 allocates a list
+_combinations: may raise IndexError; may allocate: line 723 is a generator, whose call allocates its frame
+combinations_with_replacement: may raise OverflowError, ValueError, IndexError; may allocate: line 753 allocates a list
+_combinations_with_replacement: may raise IndexError; may allocate: line 756 is a generator, whose call allocates its frame
 [std_permutations_all.py]
 $init: may raise NameError, OverflowError, IndexError, ValueError, Exception; may allocate: line 7 allocates a list
 $start: may raise NameError, OverflowError, IndexError, ValueError, Exception; may allocate: line 4 calls $init, which allocates a list (line 7)

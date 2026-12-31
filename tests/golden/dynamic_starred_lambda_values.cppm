@@ -17,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_starred_lambda_values {
 
 namespace py = snakehead;
-using py::Any, py::dict, py::list, py::str, py::tuple_of;
+using py::Any, py::Int, py::dict, py::list, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_starred_lambda_values
 

@@ -74,7 +74,7 @@ Any shown(fn<Any()> call)
 }
 
 // L16: def edited(e, what):
-Any edited(Any e, str what)
+Any edited(Any e, Any what)
 {
     SNK_DEF("edited", 16, Any);
 
@@ -88,119 +88,263 @@ Any edited(Any e, str what)
     static constinit const py::dyn::Site site_clear_1{"clear"};
     static constinit const py::dyn::Site site_tag_1{"tag"};
             SNK_ROOTS(e, what, (::snk::xml::etree::ElementTree::Element*) element_1, (Any) snk_u,
-                    (::snk::xml::etree::ElementTree::Element*) element_2, (Any) tmp_1,
-                    (::snk::xml::etree::ElementTree::Element*) element_3, (Any) tmp_2,
-                    (Any) snk_u_1, (Any) tmp_3,
-                    (::snk::xml::etree::ElementTree::Element*) element_4, (Any) tmp_4,
-                    (::snk::xml::etree::ElementTree::Element*) element_5, (Any) tmp_5, (Any) tmp_6,
-                    (::snk::xml::etree::ElementTree::Element*) element_6, (Any) tmp_7,
-                    (::snk::xml::etree::ElementTree::Element*) element_7, (Any) tmp_8, (Int) tmp_9,
-                    (Any) tmp_10, (list<Any>) comp, (Any) c, (py::dyn::Loop) loop_1, (Any) tmp_12,
-                    (Any) tostring_1);
-    if (what == "del") {
+                    (::snk::xml::etree::ElementTree::Element*) element_2, (Any) tmp_5,
+                    (::snk::xml::etree::ElementTree::Element*) element_3, (Any) tmp_6,
+                    (Any) snk_u_1, (Any) tmp_8,
+                    (::snk::xml::etree::ElementTree::Element*) element_4, (Any) tmp_10,
+                    (::snk::xml::etree::ElementTree::Element*) element_5, (Any) tmp_12,
+                    (Any) tmp_14, (::snk::xml::etree::ElementTree::Element*) element_6,
+                    (Any) tmp_15, (::snk::xml::etree::ElementTree::Element*) element_7,
+                    (Any) tmp_16, (Any) tmp_19, (list<Any>) comp, (Any) c, (py::dyn::Loop) loop_1,
+                    (Any) tmp_21, (Any) tostring_1);
+    // L17: if what == "del":
+    //          del e[0]
+    //      elif what == "del slice":
+    //          del e[:]
+    //      elif what == "set":
+    //          e[0] = ET.Element("x")
+    //      elif what == "set slice":
+    //          e[:] = [ET.Element("x"), ET.Element("y")]
+    //      elif what == "insert":
+    //          e.insert(3, ET.Element("x"))
+    //      elif what == "remove":
+    //          e.remove(ET.Element("x"))
+    //      elif what == "extend none":
+    //          e.extend([])
+    //      elif what == "extend":
+    //          e.extend([ET.Element("x"), ET.Element("y")])
+    //      elif what == "clear":
+    //          e.clear()
+    bool tmp_1 = py::dyn::eq(what, py::box(str("del")));  SNK_CHECK_GC(17);
+    if (tmp_1) {
         py::dyn::delitem(e, py::box(Int(0)));  SNK_CHECK_GC(18);
-    } else if (what == "del slice") {
-        py::dyn::run(py::dyn::Op(49), "delslice",
-                {e, Any(), Any(), Any(), py::box(&::snk::_dyn_slice::slice::descriptor)});
-                SNK_CHECK_GC(20);
-    } else if (what == "set") {
-        // L22: e[0] = ET.Element("x")
-        ::snk::xml::etree::ElementTree::Element* element_1 =
-                py::init_rooted(py::make<::snk::xml::etree::ElementTree::Element>(),
-                py::box(str("x")), py::dyn::omitted_value(), dict<str, Any>());
-                SNK_KEEP(element_1); SNK_CHECK_GC(22);
-        Any snk_u = py::box(element_1);  SNK_KEEP(snk_u); SNK_DROP(element_1); SNK_GC();
-        py::dyn::setitem(e, py::box(Int(0)), snk_u);  SNK_DROP(snk_u); SNK_CHECK_GC(22);
-    } else if (what == "set slice") {
-        // L24: e[:] = [ET.Element("x"), ET.Element("y")]
-        ::snk::xml::etree::ElementTree::Element* element_2 =
-                py::init_rooted(py::make<::snk::xml::etree::ElementTree::Element>(),
-                py::box(str("x")), py::dyn::omitted_value(), dict<str, Any>());
-                SNK_KEEP(element_2); SNK_CHECK_GC(24);
-        Any tmp_1 = py::box(element_2);  SNK_KEEP(tmp_1); SNK_GC();
-        ::snk::xml::etree::ElementTree::Element* element_3 =
-                py::init_rooted(py::make<::snk::xml::etree::ElementTree::Element>(),
-                py::box(str("y")), py::dyn::omitted_value(), dict<str, Any>());
-                SNK_KEEP(element_3); SNK_CHECK_GC(24);
-        Any tmp_2 = py::box(element_3);  SNK_KEEP(tmp_2); SNK_GC();
-        Any snk_u_1 = py::box(list<Any>{tmp_1, tmp_2});  SNK_KEEP(snk_u_1); SNK_GC();
-        py::dyn::run(py::dyn::Op(49), "setslice",
-                {e, Any(), Any(), Any(), snk_u_1, py::box(&::snk::_dyn_slice::slice::descriptor)});
-                SNK_DROP(element_2, element_3, snk_u_1, tmp_1, tmp_2); SNK_CHECK_GC(24);
-    } else if (what == "insert") {
-        // L26: e.insert(3, ET.Element("x"))
-        Any tmp_3 = py::dyn::method_there(site_insert_1, e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(26);
-        ::snk::xml::etree::ElementTree::Element* element_4 =
-                py::init_rooted(py::make<::snk::xml::etree::ElementTree::Element>(),
-                py::box(str("x")), py::dyn::omitted_value(), dict<str, Any>());
-                SNK_KEEP(element_4); SNK_CHECK_GC(26);
-        static_cast<void>(py::dyn::is_a_plainly<::snk::xml::etree::ElementTree::Element>(tmp_3)
-                ? (py::dyn::as_a<::snk::xml::etree::ElementTree::Element>(tmp_3)->insert(
-                py::box(Int(3)), py::box(element_4)) , Any())
-                : py::dyn::callmethod(site_insert_2, tmp_3, {py::box(Int(3)), py::box(element_4)}));
-                SNK_DROP(element_4, tmp_3); SNK_CHECK_GC(26);
-    } else if (what == "remove") {
-        // L28: e.remove(ET.Element("x"))
-        Any tmp_4 = py::dyn::method_there(site_remove_1, e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(28);
-        ::snk::xml::etree::ElementTree::Element* element_5 =
-                py::init_rooted(py::make<::snk::xml::etree::ElementTree::Element>(),
-                py::box(str("x")), py::dyn::omitted_value(), dict<str, Any>());
-                SNK_KEEP(element_5); SNK_CHECK_GC(28);
-        static_cast<void>(py::dyn::is_a_plainly<::snk::xml::etree::ElementTree::Element>(tmp_4)
-                ? (py::dyn::as_a<::snk::xml::etree::ElementTree::Element>(tmp_4)->remove(
-                py::box(element_5)) , Any())
-                : py::dyn::callmethod(site_remove_2, tmp_4, {py::box(element_5)}));
-                SNK_DROP(element_5, tmp_4); SNK_CHECK_GC(28);
-    } else if (what == "extend none") {
-        // L30: e.extend([])
-        Any tmp_5 = py::dyn::is_a_plainly<::snk::xml::etree::ElementTree::Element>(e)
-                ? (py::dyn::as_a<::snk::xml::etree::ElementTree::Element>(e)->extend(
-                py::dyn::hand(py::box(list<Any>::to_fill()), -99)) , Any())
-                : py::dyn::callmethod(site_extend_1, e,
-                {py::dyn::hand(py::box(list<Any>::to_fill()), -99)});
-                SNK_KEEP(tmp_5); SNK_CHECK_GC(30);
-        py::dyn::handed_over(tmp_5);  SNK_DROP(tmp_5); SNK_GC();
-    } else if (what == "extend") {
-        // L32: e.extend([ET.Element("x"), ET.Element("y")])
-        Any tmp_6 = py::dyn::method_there(site_extend_2, e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(32);
-        ::snk::xml::etree::ElementTree::Element* element_6 =
-                py::init_rooted(py::make<::snk::xml::etree::ElementTree::Element>(),
-                py::box(str("x")), py::dyn::omitted_value(), dict<str, Any>());
-                SNK_KEEP(element_6); SNK_CHECK_GC(32);
-        Any tmp_7 = py::box(element_6);  SNK_KEEP(tmp_7); SNK_GC();
-        ::snk::xml::etree::ElementTree::Element* element_7 =
-                py::init_rooted(py::make<::snk::xml::etree::ElementTree::Element>(),
-                py::box(str("y")), py::dyn::omitted_value(), dict<str, Any>());
-                SNK_KEEP(element_7); SNK_CHECK_GC(32);
-        Any tmp_8 = py::box(element_7);  SNK_KEEP(tmp_8); SNK_GC();
-        static_cast<void>(py::dyn::is_a_plainly<::snk::xml::etree::ElementTree::Element>(tmp_6)
-                ? (py::dyn::as_a<::snk::xml::etree::ElementTree::Element>(tmp_6)->extend(
-                py::box(list<Any>{tmp_7, tmp_8})) , Any())
-                : py::dyn::callmethod(site_extend_3, tmp_6, {py::box(list<Any>{tmp_7, tmp_8})}));
-                SNK_DROP(element_6, element_7, tmp_6, tmp_7, tmp_8); SNK_CHECK_GC(32);
-    } else if (what == "clear") {
-        static_cast<void>(py::dyn::is_a_plainly<::snk::xml::etree::ElementTree::Element>(e)
-                ? (py::dyn::as_a<::snk::xml::etree::ElementTree::Element>(e)->clear() , Any())
-                : py::dyn::callmethod(site_clear_1, e, {}));  SNK_CHECK_GC(34);
+    } else {
+        // L19: elif what == "del slice":
+        //          del e[:]
+        //      elif what == "set":
+        //          e[0] = ET.Element("x")
+        //      elif what == "set slice":
+        //          e[:] = [ET.Element("x"), ET.Element("y")]
+        //      elif what == "insert":
+        //          e.insert(3, ET.Element("x"))
+        //      elif what == "remove":
+        //          e.remove(ET.Element("x"))
+        //      elif what == "extend none":
+        //          e.extend([])
+        //      elif what == "extend":
+        //          e.extend([ET.Element("x"), ET.Element("y")])
+        //      elif what == "clear":
+        //          e.clear()
+        bool tmp_2 = py::dyn::eq(what, py::box(str("del slice")));  SNK_CHECK_GC(19);
+        if (tmp_2) {
+            py::dyn::run(py::dyn::Op(49), "delslice",
+                    {e, Any(), Any(), Any(), py::box(&::snk::_dyn_slice::slice::descriptor)});
+                    SNK_CHECK_GC(20);
+        } else {
+            // L21: elif what == "set":
+            //          e[0] = ET.Element("x")
+            //      elif what == "set slice":
+            //          e[:] = [ET.Element("x"), ET.Element("y")]
+            //      elif what == "insert":
+            //          e.insert(3, ET.Element("x"))
+            //      elif what == "remove":
+            //          e.remove(ET.Element("x"))
+            //      elif what == "extend none":
+            //          e.extend([])
+            //      elif what == "extend":
+            //          e.extend([ET.Element("x"), ET.Element("y")])
+            //      elif what == "clear":
+            //          e.clear()
+            bool tmp_3 = py::dyn::eq(what, py::box(str("set")));  SNK_CHECK_GC(21);
+            if (tmp_3) {
+                // L22: e[0] = ET.Element("x")
+                ::snk::xml::etree::ElementTree::Element* element_1 =
+                        py::init_rooted(py::make<::snk::xml::etree::ElementTree::Element>(),
+                        py::box(str("x")), py::dyn::omitted_value(), dict<str, Any>());
+                        SNK_KEEP(element_1); SNK_CHECK_GC(22);
+                Any snk_u = py::box(element_1);  SNK_KEEP(snk_u); SNK_DROP(element_1); SNK_GC();
+                py::dyn::setitem(e, py::box(Int(0)), snk_u);  SNK_DROP(snk_u); SNK_CHECK_GC(22);
+            } else {
+                // L23: elif what == "set slice":
+                //          e[:] = [ET.Element("x"), ET.Element("y")]
+                //      elif what == "insert":
+                //          e.insert(3, ET.Element("x"))
+                //      elif what == "remove":
+                //          e.remove(ET.Element("x"))
+                //      elif what == "extend none":
+                //          e.extend([])
+                //      elif what == "extend":
+                //          e.extend([ET.Element("x"), ET.Element("y")])
+                //      elif what == "clear":
+                //          e.clear()
+                bool tmp_4 = py::dyn::eq(what, py::box(str("set slice")));  SNK_CHECK_GC(23);
+                if (tmp_4) {
+                    // L24: e[:] = [ET.Element("x"), ET.Element("y")]
+                    ::snk::xml::etree::ElementTree::Element* element_2 =
+                            py::init_rooted(py::make<::snk::xml::etree::ElementTree::Element>(),
+                            py::box(str("x")), py::dyn::omitted_value(), dict<str, Any>());
+                            SNK_KEEP(element_2); SNK_CHECK_GC(24);
+                    Any tmp_5 = py::box(element_2);  SNK_KEEP(tmp_5); SNK_GC();
+                    ::snk::xml::etree::ElementTree::Element* element_3 =
+                            py::init_rooted(py::make<::snk::xml::etree::ElementTree::Element>(),
+                            py::box(str("y")), py::dyn::omitted_value(), dict<str, Any>());
+                            SNK_KEEP(element_3); SNK_CHECK_GC(24);
+                    Any tmp_6 = py::box(element_3);  SNK_KEEP(tmp_6); SNK_GC();
+                    Any snk_u_1 = py::box(list<Any>{tmp_5, tmp_6});  SNK_KEEP(snk_u_1); SNK_GC();
+                    py::dyn::run(py::dyn::Op(49), "setslice",
+                            {e, Any(), Any(), Any(), snk_u_1,
+                            py::box(&::snk::_dyn_slice::slice::descriptor)});
+                            SNK_DROP(element_2, element_3, snk_u_1, tmp_5, tmp_6); SNK_CHECK_GC(24);
+                } else {
+                    // L25: elif what == "insert":
+                    //          e.insert(3, ET.Element("x"))
+                    //      elif what == "remove":
+                    //          e.remove(ET.Element("x"))
+                    //      elif what == "extend none":
+                    //          e.extend([])
+                    //      elif what == "extend":
+                    //          e.extend([ET.Element("x"), ET.Element("y")])
+                    //      elif what == "clear":
+                    //          e.clear()
+                    bool tmp_7 = py::dyn::eq(what, py::box(str("insert")));  SNK_CHECK_GC(25);
+                    if (tmp_7) {
+                        // L26: e.insert(3, ET.Element("x"))
+                        Any tmp_8 = py::dyn::method_there(site_insert_1, e);
+                                SNK_KEEP(tmp_8); SNK_CHECK(26);
+                        ::snk::xml::etree::ElementTree::Element* element_4 =
+                                py::init_rooted(py::make<::snk::xml::etree::ElementTree::Element>(),
+                                py::box(str("x")), py::dyn::omitted_value(), dict<str, Any>());
+                                SNK_KEEP(element_4); SNK_CHECK_GC(26);
+                        static_cast<void>(
+                                py::dyn::is_a_plainly<::snk::xml::etree::ElementTree::Element>(
+                                tmp_8)
+                                ? (py::dyn::as_a<::snk::xml::etree::ElementTree::Element>(
+                                tmp_8)->insert(py::box(Int(3)), py::box(element_4)) , Any())
+                                : py::dyn::callmethod(site_insert_2, tmp_8,
+                                {py::box(Int(3)), py::box(element_4)}));
+                                SNK_DROP(element_4, tmp_8); SNK_CHECK_GC(26);
+                    } else {
+                        // L27: elif what == "remove":
+                        //          e.remove(ET.Element("x"))
+                        //      elif what == "extend none":
+                        //          e.extend([])
+                        //      elif what == "extend":
+                        //          e.extend([ET.Element("x"), ET.Element("y")])
+                        //      elif what == "clear":
+                        //          e.clear()
+                        bool tmp_9 = py::dyn::eq(what, py::box(str("remove")));  SNK_CHECK_GC(27);
+                        if (tmp_9) {
+                            // L28: e.remove(ET.Element("x"))
+                            Any tmp_10 = py::dyn::method_there(site_remove_1, e);
+                                    SNK_KEEP(tmp_10); SNK_CHECK(28);
+                            ::snk::xml::etree::ElementTree::Element* element_5 =
+                                    py::init_rooted(
+                                    py::make<::snk::xml::etree::ElementTree::Element>(),
+                                    py::box(str("x")), py::dyn::omitted_value(), dict<str, Any>());
+                                    SNK_KEEP(element_5); SNK_CHECK_GC(28);
+                            static_cast<void>(
+                                    py::dyn::is_a_plainly<::snk::xml::etree::ElementTree::Element>(
+                                    tmp_10)
+                                    ? (py::dyn::as_a<::snk::xml::etree::ElementTree::Element>(
+                                    tmp_10)->remove(py::box(element_5)) , Any())
+                                    : py::dyn::callmethod(site_remove_2, tmp_10,
+                                    {py::box(element_5)}));
+                                    SNK_DROP(element_5, tmp_10); SNK_CHECK_GC(28);
+                        } else {
+                            // L29: elif what == "extend none":
+                            //          e.extend([])
+                            //      elif what == "extend":
+                            //          e.extend([ET.Element("x"), ET.Element("y")])
+                            //      elif what == "clear":
+                            //          e.clear()
+                            bool tmp_11 = py::dyn::eq(what, py::box(str("extend none")));
+                                    SNK_CHECK_GC(29);
+                            if (tmp_11) {
+                                // L30: e.extend([])
+                                Any tmp_12 =
+                                        py::dyn::is_a_plainly<::snk::xml::etree::ElementTree::Element>(
+                                        e)
+                                        ? (py::dyn::as_a<::snk::xml::etree::ElementTree::Element>(
+                                        e)->extend(py::dyn::hand(py::box(list<Any>::to_fill()),
+                                        -99)) , Any()) : py::dyn::callmethod(site_extend_1, e,
+                                        {py::dyn::hand(py::box(list<Any>::to_fill()), -99)});
+                                        SNK_KEEP(tmp_12); SNK_CHECK_GC(30);
+                                py::dyn::handed_over(tmp_12);  SNK_DROP(tmp_12); SNK_GC();
+                            } else {
+                                // L31: elif what == "extend":
+                                //          e.extend([ET.Element("x"), ET.Element("y")])
+                                //      elif what == "clear":
+                                //          e.clear()
+                                bool tmp_13 = py::dyn::eq(what, py::box(str("extend")));
+                                        SNK_CHECK_GC(31);
+                                if (tmp_13) {
+                                    // L32: e.extend([ET.Element("x"), ET.Element("y")])
+                                    Any tmp_14 = py::dyn::method_there(site_extend_2, e);
+                                            SNK_KEEP(tmp_14); SNK_CHECK(32);
+                                    ::snk::xml::etree::ElementTree::Element* element_6 =
+                                            py::init_rooted(
+                                            py::make<::snk::xml::etree::ElementTree::Element>(),
+                                            py::box(str("x")), py::dyn::omitted_value(),
+                                            dict<str, Any>());
+                                            SNK_KEEP(element_6); SNK_CHECK_GC(32);
+                                    Any tmp_15 = py::box(element_6);  SNK_KEEP(tmp_15); SNK_GC();
+                                    ::snk::xml::etree::ElementTree::Element* element_7 =
+                                            py::init_rooted(
+                                            py::make<::snk::xml::etree::ElementTree::Element>(),
+                                            py::box(str("y")), py::dyn::omitted_value(),
+                                            dict<str, Any>());
+                                            SNK_KEEP(element_7); SNK_CHECK_GC(32);
+                                    Any tmp_16 = py::box(element_7);  SNK_KEEP(tmp_16); SNK_GC();
+                                    static_cast<void>(
+                                            py::dyn::is_a_plainly<::snk::xml::etree::ElementTree::Element>(
+                                            tmp_14)
+                                            ? (
+                                            py::dyn::as_a<::snk::xml::etree::ElementTree::Element>(
+                                            tmp_14)->extend(py::box(list<Any>{tmp_15, tmp_16})) ,
+                                            Any()) : py::dyn::callmethod(site_extend_3, tmp_14,
+                                            {py::box(list<Any>{tmp_15, tmp_16})}));
+                                            SNK_DROP(element_6, element_7, tmp_14, tmp_15, tmp_16);
+                                            SNK_CHECK_GC(32);
+                                } else {
+                                    // L33: elif what == "clear":
+                                    //          e.clear()
+                                    bool tmp_17 = py::dyn::eq(what, py::box(str("clear")));
+                                            SNK_CHECK_GC(33);
+                                    if (tmp_17) {
+                                        static_cast<void>(
+                                                py::dyn::is_a_plainly<::snk::xml::etree::ElementTree::Element>(
+                                                e)
+                                                ? (
+                                                py::dyn::as_a<::snk::xml::etree::ElementTree::Element>(
+                                                e)->clear() , Any())
+                                                : py::dyn::callmethod(site_clear_1, e, {}));
+                                                SNK_CHECK_GC(34);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
-            SNK_DROP(what);
     // L35: return len(e), [c.tag for c in e], ET.tostring(e)
-    Int tmp_9 = py::dyn::len(e);  SNK_KEEP(tmp_9); SNK_CHECK_GC(35);
-    Any tmp_10 = py::box(tmp_9);  SNK_KEEP(tmp_10); SNK_GC();
+    Int tmp_18 = py::dyn::len(e);  SNK_CHECK(35);
+    Any tmp_19 = py::box(tmp_18);  SNK_KEEP(tmp_19); SNK_GC();
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any c;  SNK_KEEP(c);
     py::dyn::Loop loop_1 = py::dyn::loop(e);  SNK_KEEP(loop_1); SNK_CHECK_GC(35);
     while (loop_1.next(c)) {  SNK_KEEP(c); SNK_GC_POLL(35);
-        Any tmp_11 = py::dyn::is_a<::snk::xml::etree::ElementTree::Element>(c)
+        Any tmp_20 = py::dyn::is_a<::snk::xml::etree::ElementTree::Element>(c)
                 ? py::dyn::as_a<::snk::xml::etree::ElementTree::Element>(c)->tag
                 : py::dyn::getattr(site_tag_1, c);  SNK_CHECK(35);
-        comp.append(tmp_11);  SNK_CHECK(35);
+        comp.append(tmp_20);  SNK_CHECK(35);
     }
             SNK_DROP(loop_1, c); SNK_CHECK_GC(35);
-    Any tmp_12 = py::box(comp);  SNK_KEEP(tmp_12); SNK_DROP(comp); SNK_GC();
+    Any tmp_21 = py::box(comp);  SNK_KEEP(tmp_21); SNK_DROP(comp); SNK_GC();
     Any tostring_1 = ::snk::xml::etree::ElementTree::tostring(e, Any(), Any(), Any(), Any(),
             py::box(true));  SNK_KEEP(tostring_1); SNK_CHECK_GC(35);
-    return py::box(std::tuple<Any, Any, Any>{tmp_10, tmp_12, tostring_1});
+    return py::box(std::tuple<Any, Any, Any>{tmp_19, tmp_21, tostring_1});
 }
 
 Any lambda_closure_0::operator()()
@@ -215,7 +359,7 @@ Any lambda_closure_0::operator()()
     Any e = py::box(element_1);  SNK_KEEP(e); SNK_DROP(element_1);
     SNK_REQUIRE(py::var_is_set(dynamic_xml_children::snk_h_set_what, py::FaultKind::NameError,
             "name 'what' is not defined"), 40);  SNK_GC(); SNK_GC();
-    str what = dynamic_xml_children::what;
+    Any what = dynamic_xml_children::what;
     Any edited_1 = dynamic_xml_children::edited(e, what);  SNK_CHECK(40);
     return edited_1;
 }
@@ -313,8 +457,8 @@ void snk_h_top()
     static constinit const py::dyn::Site site_tag_3{"tag"};
     static constinit const py::dyn::Site site_iter_1{"iter"};
     static constinit const py::dyn::Site site_tag_4{"tag"};
-            SNK_ROOTS_GROUPS(((py::shadow::ErasedWide) held, (str) what_value, (str) held40,
-                    (Any) held40_2, (str) held41, (Any) held41_2,
+            SNK_ROOTS_GROUPS(((py::shadow::ErasedWide) held, (str) _dyn_what_39_0_item_1,
+                    (str) _dyn_what_39_0_1, (Any) what_1, (Any) held40, (Any) what_2, (Any) held41,
                     (::snk::xml::etree::ElementTree::Element*) element_1,
                     (::snk::xml::etree::ElementTree::Element*) a_1, (Int) held43,
                     (::snk::xml::etree::ElementTree::Element*) a_2,
@@ -340,13 +484,13 @@ void snk_h_top()
                     (::snk::xml::etree::ElementTree::Element*) a_14, (Any) held57_2, (Int) held59,
                     (::snk::xml::etree::ElementTree::Element*) a_15, (Any) held59_2,
                     (::snk::xml::etree::ElementTree::Element*) element_4, (Int) i_1, (Any) value_1,
-                    (Any) parent, (Any) tag, (str) tmp_6),
-                    ((Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11,
-                    (Any) tmp_12, (Any) tmp_13, (py::shadow::ErasedWide) held_2, (Any) tag_item_1,
-                    (Any) row_1, (Any) tag_1, (Int) i_3, (Any) snk_u, (Any) tag_2, (Int) i_4,
-                    (Int) i_5, (Any) cell_2, (Int) i_6, (Any) cell_3, (Any) cell_4, (Any) tmp_15,
-                    (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (py::shadow::ErasedWide) held_3,
-                    (Any) kw_item_1, (Any) tmp_19, (Any) tmp_20, (Any) shown_1,
+                    (Any) parent, (Any) tag), ((str) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
+                    (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13,
+                    (py::shadow::ErasedWide) held_2, (Any) tag_item_1, (Any) row_1, (Any) tag_1,
+                    (Int) i_3, (Any) snk_u, (Any) tag_2, (Int) i_4, (Int) i_5, (Any) cell_2,
+                    (Int) i_6, (Any) cell_3, (Any) cell_4, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17,
+                    (Any) tmp_18, (py::shadow::ErasedWide) held_3, (Any) kw_item_1, (Any) tmp_19,
+                    (Any) tmp_20, (Any) shown_1,
                     (::snk::xml::etree::ElementTree::Element*) element_5, (Any) parent_1,
                     (Any) tag_3, (Any) tmp_23, (Any) tostring_1, (Longer*) longer_1, (Int) held90,
                     (Any) held90_2, (::snk::_dyn_slice::slice*) slice_2, (Any) tmp_24,
@@ -360,6 +504,8 @@ void snk_h_top()
     ::snk::_dyn_slice::snk_h_init();  SNK_CHECK_GC(3);
     ::snk::copy::snk_h_init();
     ::snk::xml::etree::ElementTree::snk_h_init();  SNK_CHECK(6);
+    dynamic_xml_children::what = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_xml_children::snk_h_set_what = false;
 
     {
         auto&& held = [] {
@@ -378,24 +524,29 @@ void snk_h_top()
             return py::of_rows<list<str>>(snk_rows_);
         }();  SNK_KEEP(held);
 
-        for (str what_value : held) {  SNK_KEEP(what_value); SNK_GC_POLL(39);
+        for (str _dyn_what_39_0_item_1 : held) {  SNK_KEEP(_dyn_what_39_0_item_1); SNK_GC();
+            dynamic_xml_children::_dyn_what_39_0 = _dyn_what_39_0_item_1;  SNK_POLL(39);
 
 
-            dynamic_xml_children::what = py::stored_global<str>(what_value);
+            dynamic_xml_children::snk_h_set_Zudyn_what_39_0 = true;
+
+            // L39: what
+            str _dyn_what_39_0_1 = dynamic_xml_children::_dyn_what_39_0;
+                    SNK_KEEP(_dyn_what_39_0_1);
+            dynamic_xml_children::what = py::stored_global<Any>(py::box(_dyn_what_39_0_1));
+                    SNK_DROP(_dyn_what_39_0_1);
 
             dynamic_xml_children::snk_h_set_what = true;
             // L40: print(what, shown(lambda: edited(ET.Element("a"), what)))
-            str what_1 = dynamic_xml_children::what;
-            str held40 = what_1;  SNK_KEEP(held40);
-            Any held40_2 = dynamic_xml_children::shown(lambda_closure_0{});
-                    SNK_KEEP(held40_2); SNK_CHECK(40);
-            py::print_in_turn(held40, held40_2);  SNK_DROP(held40, held40_2); SNK_CHECK(40);
+            Any what_1 = dynamic_xml_children::what;  SNK_KEEP(what_1);
+            Any held40 = dynamic_xml_children::shown(lambda_closure_0{});
+                    SNK_KEEP(held40); SNK_CHECK(40);
+            py::print_in_turn(what_1, held40);  SNK_DROP(held40, what_1); SNK_CHECK(40);
             // L41: print(what, shown(lambda: edited(copy.deepcopy(ET.Element("a", k="v")), what)))
-            str what_2 = dynamic_xml_children::what;
-            str held41 = what_2;  SNK_KEEP(held41);
-            Any held41_2 = dynamic_xml_children::shown(lambda_closure_1{});
-                    SNK_KEEP(held41_2); SNK_CHECK(41);
-            py::print_in_turn(held41, held41_2);  SNK_DROP(held41, held41_2); SNK_CHECK(41);
+            Any what_2 = dynamic_xml_children::what;  SNK_KEEP(what_2);
+            Any held41 = dynamic_xml_children::shown(lambda_closure_1{});
+                    SNK_KEEP(held41); SNK_CHECK(41);
+            py::print_in_turn(what_2, held41);  SNK_DROP(held41, what_2); SNK_CHECK(41);
         }
     }
     // L42: a = ET.Element("a")

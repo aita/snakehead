@@ -67,34 +67,29 @@ SNK_SMALL Int Q::triple()
 }
 
 // L15: def f(o):
-SNK_SMALL Int f(P* o)
+SNK_SMALL Int f(Any o)
 {
-    // The quick way, which leaves for the body below where a value is not what it takes.
-    while (true) {
-        std::int64_t x_1 = 0;
-        if (!py::quick_int(o->x, x_1))
-            break;
-        std::int64_t n_1 = 0;
-        if (!py::quick_mul(x_1, 2, n_1))
-            break;
-        std::int64_t n_2 = 0;
-        if (!py::quick_add(n_1, 1, n_2))
-            break;
-        return Int(n_2);
-    }
-    return o->double_() + 1;
+    SNK_DEF("f", 15, Int);
+
+    static constinit const py::dyn::Site site_double_1{"double"};
+            SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Int) tmp_3);
+    // L16: return o.double + 1
+    Any tmp_1 = py::dyn::getattr(site_double_1, o);  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
+    Any tmp_2 = py::dyn::add(tmp_1, py::box(Int(1)));
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(16);
+    Int tmp_3 = py::unbox_int(tmp_2, nullptr);  SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(16);
+    return tmp_3;
 }
 
 // dynamic_properties.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<P>) p_obj, (py::stack<P>) p_obj_1, (Any) held23, (Any) held23_2,
-            (Any) tmp_2, (str) tmp_3, (str) tmp_4, (Q*) q_1, (Any) held49, (Any) held49_2,
-            (P*) tmp_6, (Int) held49_3, (Any) held50, (Any) held50_2, (str) tmp_7);
+    SNK_ROOTS((py::stack<P>) p_obj, (Int) f_1, (Any) held23, (Any) held23_2, (Any) tmp_2,
+            (str) tmp_3, (str) tmp_4, (Q*) q_1, (Any) held49, (Any) held49_2, (Int) held49_3,
+            (Any) held50, (Any) held50_2, (str) tmp_6);
 
     py::stack<P> p_obj;  SNK_KEEP(p_obj);
-    py::stack<P> p_obj_1;  SNK_KEEP(p_obj_1);
     static constinit const py::dyn::Site site_double_1{"double"};
     static constinit const py::dyn::Site site_double_2{"double"};
     static constinit const py::dyn::Site site_bad_1{"bad"};
@@ -110,8 +105,11 @@ void snk_h_top()
     dynamic_properties::p = py::stored_global<Any>(py::dyn::unbound());
     dynamic_properties::q = py::stored_global<Any>(py::dyn::unbound());
 
-    py::print(dynamic_properties::f(py::init(p_obj.make(), 4)));  SNK_CHECK_GC(19);
-    py::print(py::init(p_obj_1.make(), 2)->double_());  SNK_CHECK_GC(20);
+    // L19: print(f(P(4)))
+    Int f_1 = dynamic_properties::f(py::box(py::init(py::make<P>(), 4)));
+            SNK_KEEP(f_1); SNK_CHECK_GC(19);
+    py::print(f_1);  SNK_CHECK_GC(19);
+    py::print(py::init(p_obj.make(), 2)->double_());  SNK_CHECK_GC(20);
     dynamic_properties::p = py::stored_global<Any>(py::box(py::init(py::make<P>(), 3)));  SNK_GC();
     // L22: print(getattr(p, "double"))
     Any tmp_1 = py::dyn::getattr(site_double_1, dynamic_properties::p);  SNK_CHECK(22);
@@ -157,9 +155,7 @@ void snk_h_top()
             SNK_KEEP(held49); SNK_CHECK(49);
     Any held49_2 = py::dyn::getattr(site_triple_1, dynamic_properties::q);
             SNK_KEEP(held49_2); SNK_CHECK(49);
-    P* tmp_6 = py::dyn::to_object<P>(dynamic_properties::q, false);
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(49);
-    Int held49_3 = dynamic_properties::f(tmp_6);  SNK_KEEP(held49_3); SNK_DROP(tmp_6);
+    Int held49_3 = dynamic_properties::f(dynamic_properties::q);  SNK_KEEP(held49_3); SNK_CHECK(49);
     py::print_in_turn(held49, held49_2, held49_3);  SNK_DROP(held49_2, held49); SNK_CHECK_GC(49);
     // L50: print(hasattr(q, "double"), getattr(q, "triple"))
     Any held50 = py::box(py::dyn::hasattr_of(site_double_6, dynamic_properties::q));
@@ -171,8 +167,8 @@ void snk_h_top()
         py::dyn::setattr(site_double_7, dynamic_properties::q, py::box(Int(1)));  SNK_CHECK_GC(52);
     } SNK_EXCEPT(AttributeError, e) {
         // L54: print(e)
-        str tmp_7 = py::exception_str(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(54);
-        py::print(tmp_7);  SNK_DROP(tmp_7); SNK_CHECK_GC(54);
+        str tmp_6 = py::exception_str(e);  SNK_KEEP(tmp_6); SNK_CHECK_GC(54);
+        py::print(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(54);
     } SNK_END_TRY
 }
 

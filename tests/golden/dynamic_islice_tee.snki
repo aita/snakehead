@@ -9,4 +9,4 @@ def show(xs: Any, _dyn_args: tuple[Any, ...]) -> None: may raise UnicodeEncodeEr
 def boom() -> Iterator[int]: generator; may raise ValueError, RecursionError; noalloc
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
-cpp-interface 9a8353e413674b4d5ff73687b21dfab8
+cpp-interface 37f8d15f2e4827b638dfe5597b43f087

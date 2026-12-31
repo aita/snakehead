@@ -57,7 +57,7 @@ inline Any snk_u_Zudyncls_RowZd_PART{};
 inline Row* row{};
 
 // L32: def grow(a, x):
-Any snk_h_ov200_grow(Any a, Any x);
+Any snk_h_ov200_grow(Any a, Int x);
 
 // L32: def grow(a, x):
 std::tuple<py::array<double>, double, Int, Int, list<double>, py::array<double>, py::array<double>,

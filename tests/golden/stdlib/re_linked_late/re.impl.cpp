@@ -301,7 +301,7 @@ template <> std::pair<str, Int> Pattern<str>::subn(std::variant<fn<str(Match<str
             str item_1{};
             SNK_REQUIRE(py::load(template_->literals).item(0, item_1), 552);
             out_.append(item_1);
-            const bool out_own_1 = out_.unshared();
+            py::ListNote out_own_1 = out_.look();
             // L553: for k in range(len(template.groups)):
             //           i = template.groups[k]
             //           if i == 0:
@@ -444,7 +444,7 @@ template <> std::pair<bytes, Int> Pattern<bytes>::subn(
             bytes item_1{};
             SNK_REQUIRE(py::load(template_->literals).item(0, item_1), 552);
             out_.append(item_1);
-            const bool out_own_1 = out_.unshared();
+            py::ListNote out_own_1 = out_.look();
             // L553: for k in range(len(template.groups)):
             //           i = template.groups[k]
             //           if i == 0:
@@ -564,7 +564,7 @@ namespace snk::re {
 str _flags_text(Int flags)
 {
     list<str> names;
-    const bool names_own_1 = names.unshared();
+    py::ListNote names_own_1 = names.look();
     // L194: for value, name in ((2, "re.IGNORECASE"), (4, "re.LOCALE"), (8, "re.MULTILINE"), (16,
     //         "re.DOTALL"),
     {
@@ -592,7 +592,7 @@ str _flags_text(Int flags)
             SNK_ROOTS_IN(py::ctx(), flags, names, (py::shadow::ErasedWide) slot_2,
                     (py::shadow::ErasedWide) slot_3);
     if (flags != 0) {
-        names.append(py::format(py::format_int(flags, "#x")));
+        names.append(py::format_int(flags, "#x"));
     }
             SNK_DROP(flags);
     return str("|").join(names);

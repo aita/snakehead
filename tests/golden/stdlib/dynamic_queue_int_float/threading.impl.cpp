@@ -590,8 +590,8 @@ void Lock::trace_fields(py::Tracer& t) const
     py::trace(t, this->_state);
 }
 
-const py::GcType Lock::gc_type{sizeof(Lock), &py::trace_object<Lock>, nullptr, false, 0,
-        &Lock::descriptor};
+const py::GcType Lock::gc_type = py::by_words(
+        py::GcType{sizeof(Lock), &py::trace_object<Lock>, nullptr, false, 0, &Lock::descriptor});
 const py::Descriptor Lock::descriptor{"threading.Lock", nullptr, &Lock::gc_type, "threading",
         py::type_id("threading", "Lock"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Lock>};
@@ -603,8 +603,8 @@ void RLock::trace_fields(py::Tracer& t) const
     py::trace(t, this->_count);
 }
 
-const py::GcType RLock::gc_type{sizeof(RLock), &py::trace_object<RLock>, nullptr, false, 0,
-        &RLock::descriptor};
+const py::GcType RLock::gc_type = py::by_words(
+        py::GcType{sizeof(RLock), &py::trace_object<RLock>, nullptr, false, 0, &RLock::descriptor});
 const py::Descriptor RLock::descriptor{"threading.RLock", nullptr, &RLock::gc_type, "threading",
         py::type_id("threading", "RLock"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<RLock>};
@@ -616,8 +616,9 @@ void Condition::trace_fields(py::Tracer& t) const
     py::trace(t, this->_waiters);
 }
 
-const py::GcType Condition::gc_type{sizeof(Condition), &py::trace_object<Condition>, nullptr, false,
-        0, &Condition::descriptor};
+const py::GcType Condition::gc_type =
+        py::by_words(py::GcType{sizeof(Condition), &py::trace_object<Condition>, nullptr, false, 0,
+        &Condition::descriptor});
 const py::Descriptor Condition::descriptor{"threading.Condition", nullptr, &Condition::gc_type,
         "threading", py::type_id("threading", "Condition"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<Condition>};

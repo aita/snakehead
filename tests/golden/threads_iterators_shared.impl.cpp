@@ -305,7 +305,7 @@ void snk_h_top()
 
     list<str> comp;  SNK_KEEP(comp);
 
-    const bool comp_own_1 = comp.unshared();
+    py::ListNote comp_own_1 = comp.look();
     for (std::int64_t i = 0; i < 2000; i++) {  SNK_GC();
 
         comp.append(py::to_str(Int(i)), py::Asked{comp_own_1});

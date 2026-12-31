@@ -178,8 +178,8 @@ std::string default_text(const Func::Param& p)
     case 4: return "i" + std::to_string(p.i());
     case 5: {
         char text[40];
-        std::snprintf(text, sizeof text, "f%.17g", p.f());
-        return text;
+        // (as printf's "%.17g")
+        return "f" + std::string(text, std::to_chars(text, text + sizeof text, p.f(), std::chars_format::general, 17).ptr);
     }
     case 6: return "s" + std::string(p.s());
     default: return "";

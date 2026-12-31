@@ -89,7 +89,7 @@ Any snk_h_ov200_becomes(std::variant<double, Int> x, Int n);
 Any snk_h_ov250_becomes(double x, Int n);
 
 // L30: def texts(x):
-SNK_SMALL std::variant<double, Int, str> texts(std::variant<double, Int, str> x);
+std::variant<double, Int, str> texts(Any x);
 
 // L30: def texts(x):
 std::variant<Int, str> snk_h_ov200_texts(std::variant<Int, str> x);
@@ -101,7 +101,7 @@ str snk_h_ov250_texts(str x);
 std::variant<double, str> snk_h_ov300_texts(std::variant<double, str> x);
 
 // L38: def passes(x, n):
-Any passes(Any x, Any n);
+SNK_SMALL Any passes(Any x, Any n);
 
 // L38: def passes(x, n):
 std::variant<double, Int, str> snk_h_ov200_passes(std::variant<double, Int> x, Int n);

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 # snakehead: dynamic
 import random
 from typing import Any

@@ -200,7 +200,7 @@ void reads(Counter* c, list<Int> out_, Int k)
 {
     SNK_DEF("reads", 50, void);
 
-    const bool out_own_1 = out_.unshared();
+    py::ListNote out_own_1 = out_.look();
             SNK_ROOTS(c, out_, k, (Int) sum_of_comp, (py::shadow::ErasedWide) held, (str) w,
                     (Int) max_of_comp, (py::shadow::ErasedWide) held_2, (str) w_2,
                     (Int) item_of_comp, (Int) tmp_1, (py::shadow::ErasedWide) held_3,
@@ -252,7 +252,7 @@ void reads(Counter* c, list<Int> out_, Int k)
             // L53: assert sorted([w for w in WORDS])[0] == "a"
             list<str> comp = list<str>::with_room(py::room_of(py::load_global(threads_opt::WORDS)));
                     SNK_KEEP(comp);
-            const bool comp_own_1 = comp.unshared();
+            py::ListNote comp_own_1 = comp.look();
             {
                 auto held_4 = py::load_global(threads_opt::WORDS);  SNK_KEEP(held_4);
                 for (str w_3 : held_4) {  SNK_KEEP(w_3); SNK_GC_POLL(53);
@@ -354,7 +354,7 @@ void main()
             py::sorted(py::load_global(threads_opt::TOTALS).items_view().list(), false);
             SNK_KEEP(snk_u_1); SNK_GC();
     list<double> comp_4;  SNK_KEEP(comp_4);
-    const bool comp_own_1 = comp_4.unshared();
+    py::ListNote comp_own_1 = comp_4.look();
     {
         auto held = list<str>{"a", "b", "c"};  SNK_KEEP(held);
         for (str w : held) {  SNK_KEEP(w); SNK_GC_POLL(67);
@@ -433,6 +433,6 @@ void Counter::trace_fields(py::Tracer& t) const
     py::trace(t, this->name);
 }
 
-SNK_CLASS_TABLES(Counter, "Counter", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Counter, "Counter", "__main__");
 
 }  // namespace snk::threads_opt

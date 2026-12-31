@@ -211,7 +211,7 @@ void main()
             p->join(Optional<double>{py::nothing});  SNK_CHECK(62);
         }
         list<bytes> pieces;  SNK_KEEP(pieces);
-        const bool some_own_1 = some.unshared();
+        py::ListNote some_own_1 = some.look();
         for (Pieces* p_item_3 : some.each_asked(some_own_1)) {  SNK_KEEP(p_item_3); SNK_GC();
             p = p_item_3;  SNK_KEEP(p); SNK_POLL(64);
             pieces.extend(py::load(p->pieces));
@@ -220,8 +220,8 @@ void main()
         //         10].decode() for i in range(0, len(data), 10)))
         Int snk_u = py::len(pieces);  SNK_KEEP(snk_u);
         list<str> comp_2 = list<str>::with_room(py::room_of(pieces));  SNK_KEEP(comp_2);
-        const bool pieces_own_1 = pieces.unshared();
-        const bool comp_own_1 = comp_2.unshared();
+        py::ListNote pieces_own_1 = pieces.look();
+        py::ListNote comp_own_1 = comp_2.look();
         for (bytes b : pieces.each_asked(pieces_own_1)) {  SNK_KEEP(b); SNK_GC_POLL(66);
             str tmp_3 = b.decode_utf8();  SNK_CHECK(66);
             comp_2.append(tmp_3, py::Asked{comp_own_1});
@@ -229,7 +229,7 @@ void main()
                 SNK_DROP(pieces);
         comp_2.sort(false);  SNK_GC();
         list<str> comp_3;  SNK_KEEP(comp_3);
-        const bool comp_own_1_2 = comp_3.unshared();
+        py::ListNote comp_own_1_2 = comp_3.look();
         Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
         Int i_to_1 = py::len(data);  SNK_KEEP(i_to_1);
         std::int64_t i_a_1 = 0;
@@ -314,7 +314,7 @@ void main()
         // L76: print(g.read(), [records.count(bytes([who]) * 9) for who in range(1, 4)])
         bytes read_3 = g->read(Optional<Int>{py::some, -1});  SNK_KEEP(read_3); SNK_CHECK(76);
         list<Int> comp_6;  SNK_KEEP(comp_6);
-        const bool comp_own_1_3 = comp_6.unshared();
+        py::ListNote comp_own_1_3 = comp_6.look();
         for (std::int64_t who_2 = 1; who_2 < 4; who_2++) {  SNK_GC();
             bytes tmp_7 = bytes::of_ints(list<Int>{who_2});  SNK_KEEP(tmp_7); SNK_CHECK(76);
             bytes value_1 = tmp_7 * 9;  SNK_KEEP(value_1); SNK_DROP(tmp_7); SNK_CHECK(76);

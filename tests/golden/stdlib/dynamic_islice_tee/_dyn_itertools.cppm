@@ -30,7 +30,7 @@ namespace snk::_dyn_itertools {
 namespace py = snakehead;
 using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Object, py::tuple_of;
 
-// L224: class _Read:
+// L251: class _Read:
 // The elements that tee()'s iterators have read (kept; CPython frees them in links of 57).
 struct Read_ : Object {
     static const py::GcType gc_type;
@@ -48,7 +48,7 @@ struct Read_ : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L252: class _tee:
+// L279: class _tee:
 // Iterator wrapped to make it copyable.
 struct _tee : Object {
     static const py::GcType gc_type;
@@ -57,16 +57,16 @@ struct _tee : Object {
     Any _snk_at{};
     Any dyn_attrs_{};
 
-    // L255: def __init__(self, iterable):
+    // L282: def __init__(self, iterable):
     void init_(Any iterable);
 
-    // L264: def __iter__(self):
+    // L291: def __iter__(self):
     SNK_SMALL Any snk_u_ZuZuiter_Zu();
 
-    // L267: def __next__(self):
+    // L294: def __next__(self):
     Any snk_u_ZuZunext_Zu();
 
-    // L275: def __copy__(self):
+    // L302: def __copy__(self):
     // Returns an independent iterator.
     SNK_SMALL Any snk_u_ZuZucopy_Zu();
 
@@ -79,7 +79,7 @@ export namespace snk::_dyn_itertools {
 
 inline Any _missing{};
 
-// L73: def count(start=0, step=1):
+// L89: def count(start=0, step=1):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct count final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -106,7 +106,7 @@ struct count final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L81: def compress(data, selectors):
+// L97: def compress(data, selectors):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct compress final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -118,9 +118,9 @@ struct compress final : Generator<Any, Any, Any> {
     Any selectors;
     Any element;
     Any selected;
-    Any snk_h_item83_8;
-    Any _dyn_element_83_4;
-    Any _dyn_selected_83_4;
+    Any snk_h_item99_8;
+    Any _dyn_element_99_4;
+    Any _dyn_selected_99_4;
     Any tmp_1;
     Iterator<Any>* tmp_2 = nullptr;
     std::pair<Any, Any> values_1;
@@ -131,7 +131,7 @@ struct compress final : Generator<Any, Any, Any> {
 
     compress(Any data, Any selectors);
 
-    // L83: for: the body, to its next yield (false when it ends)
+    // L99: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -154,7 +154,7 @@ struct compress final : Generator<Any, Any, Any> {
 
 namespace snk::_dyn_itertools {
 
-// L197: def _islice(it, start: int, stop: int, step: int):
+// L220: def _islice(it, start: int, stop: int, step: int):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _islice final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -196,7 +196,7 @@ struct _islice final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L17: def _size(x) -> int:
+// L33: def _size(x) -> int:
 // x as a position from 0 to sys.maxsize; -1 for what is none
 Int _size(Any x);
 
@@ -204,10 +204,10 @@ Int _size(Any x);
 
 export namespace snk::_dyn_itertools {
 
-// L168: def islice(iterable, /, *args):
+// L191: def islice(iterable, /, *args):
 Any islice(Any iterable, tuple_of<Any> _dyn_args);
 
-// L280: def tee(iterable, n=2, /):
+// L307: def tee(iterable, n=2, /):
 Any tee(Any iterable, Any n = py::box(Int(2)));
 
 // The module variables that hold references: roots of the collector.

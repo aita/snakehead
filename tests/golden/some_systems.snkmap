@@ -1930,534 +1930,534 @@ file time.cppm ../../stdlib/time.py
 file time.impl.cpp ../../stdlib/time.py
 36 41 def monotonic() -> float:
 file subprocess.cppm ../../stdlib/subprocess.py
-539 84 class SubprocessError(Exception):
-552 121 class TimeoutExpired(SubprocessError):
-586 282 class _Pipes:
-682 400 class Popen[T]:
-780 450 def __init__(self, args: _Command, encoding: str, errors: str) -> None:
-784 451 self.args = args
-785 452 self.pid = 0
-786 453 self.returncode: int | None = None
-787 454 self.encoding = encoding
-788 455 self.errors = errors
-789 457 self._sigint_wait_secs = 0.25
-791 458 self._record = ffi.gc(lib.file_new(-1, 0, 0), lib.file_free)
-794 460 self._in: io.IOBase | None = None
-795 461 self._out: io.IOBase | None = None
-796 462 self._err: io.IOBase | None = None
-797 463 self._communication_started = False
-798 464 self._input = b""
-799 465 self._input_offset = 0
-800 466 self._outs: list[bytes] = []
-801 467 self._errs: list[bytes] = []
-808 469 def _execute(self, args: _Command, executable: StrPath | None, close_fds: bool, shell: bool, cwd: StrPath | None,
-827 472 argv = [args] if isinstance(args, str) else list(args)
-829 473 program = None if executable is None else fspath(executable)
-834 474 if shell:
-835 475 argv = ["/bin/sh", "-c"] + argv
-836 476 if program is not None:
-837 477 argv[0] = program
-841 478 name = argv[0] if program is None else program
-851 479 how = 0
-852 480 given: list[bytes] = []
-853 481 if env is not None:
-854 482 how |= _ENV
-856 483 for k, v in env.items():
-860 484 if "=" in k:
-862 485 raise ValueError("illegal environment variable name")
-866 486 given.append(encode_path(k) + b"=" + encode_path(v))
-875 483 for k, v in env.items():
-882 487 if os.path.dirname(name):
-887 488 programs = [encode_path(name)]
-890 490 programs = [encode_path(os.path.join(d, name)) for d in _exec_path(env)]
-908 491 directory = b""
-909 492 where = ""
-910 493 if cwd is not None:
-911 494 how |= _CWD
-912 495 where = fspath(cwd)
-915 496 directory = encode_path(where)
-918 497 if close_fds or pass_fds:
-919 498 how |= _CLOSE
-921 499 if restore_signals:
-922 500 how |= _SIGNALS
-924 501 if start_new_session:
-925 502 how |= _SESSION
-928 503 kept = " ".join(str(fd) for fd in sorted(set(pass_fds))).encode()
-944 504 r = lib.child_start(self._record, _joined([encode_path(a) for a in argv]), len(argv), _joined(programs), len(programs),
-956 505 _joined(given), len(given), directory, pipes.p2cread, pipes.c2pwrite, pipes.errwrite, kept, len(set(pass_fds)),
-957 504 r = lib.child_start(self._record, _joined([encode_path(a) for a in argv]), len(argv), _joined(programs), len(programs),
-958 505 _joined(given), len(given), directory, pipes.p2cread, pipes.c2pwrite, pipes.errwrite, kept, len(set(pass_fds)),
-959 504 r = lib.child_start(self._record, _joined([encode_path(a) for a in argv]), len(argv), _joined(programs), len(programs),
-971 507 if r < 0:
-972 508 step = lib.child_step()
-974 509 if step == 0:
-976 510 raise os_error(r)
-980 511 raise path_error(r, where if step == 1 else name)
-984 512 self.pid = r
-989 514 def _failed(self, pipes: _Pipes) -> None:
-994 516 for f in [self._in, self._out, self._err]:
-997 517 if f is not None:
-998 518 try:
-999 519 f.close()
+539 85 class SubprocessError(Exception):
+552 122 class TimeoutExpired(SubprocessError):
+586 283 class _Pipes:
+682 401 class Popen[T]:
+780 451 def __init__(self, args: _Command, encoding: str, errors: str) -> None:
+784 452 self.args = args
+785 453 self.pid = 0
+786 454 self.returncode: int | None = None
+787 455 self.encoding = encoding
+788 456 self.errors = errors
+789 458 self._sigint_wait_secs = 0.25
+791 459 self._record = ffi.gc(lib.file_new(-1, 0, 0), lib.file_free)
+794 461 self._in: io.IOBase | None = None
+795 462 self._out: io.IOBase | None = None
+796 463 self._err: io.IOBase | None = None
+797 464 self._communication_started = False
+798 465 self._input = b""
+799 466 self._input_offset = 0
+800 467 self._outs: list[bytes] = []
+801 468 self._errs: list[bytes] = []
+808 470 def _execute(self, args: _Command, executable: StrPath | None, close_fds: bool, shell: bool, cwd: StrPath | None,
+827 473 argv = [args] if isinstance(args, str) else list(args)
+829 474 program = None if executable is None else fspath(executable)
+834 475 if shell:
+835 476 argv = ["/bin/sh", "-c"] + argv
+836 477 if program is not None:
+837 478 argv[0] = program
+841 479 name = argv[0] if program is None else program
+851 480 how = 0
+852 481 given: list[bytes] = []
+853 482 if env is not None:
+854 483 how |= _ENV
+856 484 for k, v in env.items():
+860 485 if "=" in k:
+862 486 raise ValueError("illegal environment variable name")
+866 487 given.append(encode_path(k) + b"=" + encode_path(v))
+875 484 for k, v in env.items():
+882 488 if os.path.dirname(name):
+887 489 programs = [encode_path(name)]
+890 491 programs = [encode_path(os.path.join(d, name)) for d in _exec_path(env)]
+908 492 directory = b""
+909 493 where = ""
+910 494 if cwd is not None:
+911 495 how |= _CWD
+912 496 where = fspath(cwd)
+915 497 directory = encode_path(where)
+918 498 if close_fds or pass_fds:
+919 499 how |= _CLOSE
+921 500 if restore_signals:
+922 501 how |= _SIGNALS
+924 502 if start_new_session:
+925 503 how |= _SESSION
+928 504 kept = " ".join(str(fd) for fd in sorted(set(pass_fds))).encode()
+944 505 r = lib.child_start(self._record, _joined([encode_path(a) for a in argv]), len(argv), _joined(programs), len(programs),
+956 506 _joined(given), len(given), directory, pipes.p2cread, pipes.c2pwrite, pipes.errwrite, kept, len(set(pass_fds)),
+957 505 r = lib.child_start(self._record, _joined([encode_path(a) for a in argv]), len(argv), _joined(programs), len(programs),
+958 506 _joined(given), len(given), directory, pipes.p2cread, pipes.c2pwrite, pipes.errwrite, kept, len(set(pass_fds)),
+959 505 r = lib.child_start(self._record, _joined([encode_path(a) for a in argv]), len(argv), _joined(programs), len(programs),
+971 508 if r < 0:
+972 509 step = lib.child_step()
+974 510 if step == 0:
+976 511 raise os_error(r)
+980 512 raise path_error(r, where if step == 1 else name)
+984 513 self.pid = r
+989 515 def _failed(self, pipes: _Pipes) -> None:
+994 517 for f in [self._in, self._out, self._err]:
+997 518 if f is not None:
+998 519 try:
+999 520 f.close()
 l 999 1000
 l 1001 1001
-1005 522 pipes.close()
-1009 524 def __repr__(self) -> str:
-1015 525 shown = f"<Popen: returncode: {self.returncode} args: {self.args!r}>"
-1018 526 if len(shown) > 80:
-1019 527 shown = shown[:76] + "...>"
-1021 528 return shown
-1027 532 def poll(self) -> int | None:
-1031 535 if self.returncode is None:
-1032 536 code = lib.child_poll(self._record)
-1034 537 if code != _RUNS:
-1035 538 self.returncode = code
-1038 539 return self.returncode
-1042 541 def _wait(self, timeout: int | float | None) -> int:
-1047 542 endtime = 0.0 if timeout is None else _time() + _float(timeout)
-1059 543 while True:
-1060 544 code = self.poll()
-1061 545 if code is not None:
-1062 546 return code
-1065 547 ms = -1
-1066 548 if timeout is not None:
-1067 549 left = endtime - _time()
-1068 550 if left <= 0:
-1070 551 raise TimeoutExpired(self.args, timeout)
-1079 552 ms = int(left * 1000) + 1
-1084 553 if lib.child_sleep(self._record, ms) == EINTR:
-1088 554 check_signals()
-1097 556 def _wait_politely(self, timeout: int | float | None) -> None:
-1103 558 moment = self._sigint_wait_secs if timeout is None else min(self._sigint_wait_secs, _float(timeout))
-1114 559 self._sigint_wait_secs = 0.0   # nothing else should wait
-1115 560 try:
-1116 561 self._wait(moment)
+1005 523 pipes.close()
+1009 525 def __repr__(self) -> str:
+1015 526 shown = f"<Popen: returncode: {self.returncode} args: {self.args!r}>"
+1018 527 if len(shown) > 80:
+1019 528 shown = shown[:76] + "...>"
+1021 529 return shown
+1027 533 def poll(self) -> int | None:
+1031 536 if self.returncode is None:
+1032 537 code = lib.child_poll(self._record)
+1034 538 if code != _RUNS:
+1035 539 self.returncode = code
+1038 540 return self.returncode
+1042 542 def _wait(self, timeout: int | float | None) -> int:
+1047 543 endtime = 0.0 if timeout is None else _time() + _float(timeout)
+1059 544 while True:
+1060 545 code = self.poll()
+1061 546 if code is not None:
+1062 547 return code
+1065 548 ms = -1
+1066 549 if timeout is not None:
+1067 550 left = endtime - _time()
+1068 551 if left <= 0:
+1070 552 raise TimeoutExpired(self.args, timeout)
+1079 553 ms = int(left * 1000) + 1
+1084 554 if lib.child_sleep(self._record, ms) == EINTR:
+1088 555 check_signals()
+1097 557 def _wait_politely(self, timeout: int | float | None) -> None:
+1103 559 moment = self._sigint_wait_secs if timeout is None else min(self._sigint_wait_secs, _float(timeout))
+1114 560 self._sigint_wait_secs = 0.0   # nothing else should wait
+1115 561 try:
+1116 562 self._wait(moment)
 l 1116 1118
 l 1119 1119
-1124 565 def wait(self, timeout: int | float | None = None) -> int:
-1130 567 endtime = 0.0 if timeout is None else _time() + _float(timeout)
-1140 568 try:
-1142 569 return self._wait(timeout)
+1124 566 def wait(self, timeout: int | float | None = None) -> int:
+1130 568 endtime = 0.0 if timeout is None else _time() + _float(timeout)
+1140 569 try:
+1142 570 return self._wait(timeout)
 l 1141 1144
-1145 571 self._wait_politely(None if timeout is None else endtime - _time())
-1150 572 raise
+1145 572 self._wait_politely(None if timeout is None else endtime - _time())
+1150 573 raise
 l 1145 1151
-1152 568 try:
-1157 574 def send_signal(self, sig: int) -> None:
-1165 576 if self.poll() is None:
-1168 577 r = lib.child_signal(self._record, sig)
-1171 578 if r < 0:
-1173 579 raise os_error(r)
-1181 581 def terminate(self) -> None:
-1185 584 self.send_signal(15)
-1190 586 def kill(self) -> None:
-1194 589 self.send_signal(9)
-1199 591 def _leave(self, interrupted: bool) -> None:
-1203 593 if self._out is not None:
-1205 594 self._out.close()
-1208 595 if self._err is not None:
-1210 596 self._err.close()
-1213 597 try:   # Flushing a BufferedWriter may raise an error
-1214 598 if self._in is not None:
-1216 599 self._in.close()
+1152 569 try:
+1157 575 def send_signal(self, sig: int) -> None:
+1165 577 if self.poll() is None:
+1168 578 r = lib.child_signal(self._record, sig)
+1171 579 if r < 0:
+1173 580 raise os_error(r)
+1181 582 def terminate(self) -> None:
+1185 585 self.send_signal(15)
+1190 587 def kill(self) -> None:
+1194 590 self.send_signal(9)
+1199 592 def _leave(self, interrupted: bool) -> None:
+1203 594 if self._out is not None:
+1205 595 self._out.close()
+1208 596 if self._err is not None:
+1210 597 self._err.close()
+1213 598 try:   # Flushing a BufferedWriter may raise an error
+1214 599 if self._in is not None:
+1216 600 self._in.close()
 l 1214 1219
-1220 601 if interrupted:
-1221 603 if self._sigint_wait_secs > 0:
-1222 604 self._wait_politely(None)
-1226 607 self.wait()
+1220 602 if interrupted:
+1221 604 if self._sigint_wait_secs > 0:
+1222 605 self._wait_politely(None)
+1226 608 self.wait()
 l 1220 1229
-1234 611 def _simple(self, input_given: bool, timeout: int | float | None) -> bool:
-1239 613 if self._communication_started and input_given:
-1241 614 raise ValueError("Cannot send input after starting communication")
-1244 615 pipes = (self._in is not None) + (self._out is not None) + (self._err is not None)
-1246 616 return timeout is None and not self._communication_started and pipes <= 1
-1250 618 def _close_in(self) -> None:
-1254 619 try:
-1255 620 if self._in is not None:
-1257 621 self._in.close()
+1234 612 def _simple(self, input_given: bool, timeout: int | float | None) -> bool:
+1239 614 if self._communication_started and input_given:
+1241 615 raise ValueError("Cannot send input after starting communication")
+1244 616 pipes = (self._in is not None) + (self._out is not None) + (self._err is not None)
+1246 617 return timeout is None and not self._communication_started and pipes <= 1
+1250 619 def _close_in(self) -> None:
+1254 620 try:
+1255 621 if self._in is not None:
+1257 622 self._in.close()
 l 1255 1260
 l 1261 1261
-1266 625 def _exchange(self, data: bytes, timeout: int | float | None) -> None:
-1272 627 endtime = 0.0 if timeout is None else _time() + _float(timeout)
-1282 628 try:
-1283 629 self._all_at_once(data, timeout, endtime)
+1266 626 def _exchange(self, data: bytes, timeout: int | float | None) -> None:
+1272 628 endtime = 0.0 if timeout is None else _time() + _float(timeout)
+1282 629 try:
+1283 630 self._all_at_once(data, timeout, endtime)
 l 1283 1284
-1285 631 self._wait_politely(None if timeout is None else endtime - _time())
-1290 632 raise
+1285 632 self._wait_politely(None if timeout is None else endtime - _time())
+1290 633 raise
 l 1285 1291
-1292 634 self._communication_started = True
+1292 635 self._communication_started = True
 l 1292 1293
-1294 635 try:
-1295 636 self.wait(None if timeout is None else endtime - _time())
+1294 636 try:
+1295 637 self.wait(None if timeout is None else endtime - _time())
 l 1295 1298
-1300 638 raise TimeoutExpired(self.args, 0.0 if timeout is None else timeout) from None
+1300 639 raise TimeoutExpired(self.args, 0.0 if timeout is None else timeout) from None
 l 1299 1307
-1311 640 def _all_at_once(self, data: bytes, timeout: int | float | None, endtime: float) -> None:
-1318 641 if not self._communication_started:
-1326 642 if self._in is not None and not self._in.closed:
-1330 643 try:
-1332 644 self._in.flush()
+1311 641 def _all_at_once(self, data: bytes, timeout: int | float | None, endtime: float) -> None:
+1318 642 if not self._communication_started:
+1326 643 if self._in is not None and not self._in.closed:
+1330 644 try:
+1332 645 self._in.flush()
 l 1331 1334
 l 1335 1335
-1336 647 if not data:
-1337 648 self._close_in()
-1341 649 self._input = data
-1344 650 while True:
-1345 651 into = -1
-1346 652 out = -1
-1347 653 err = -1
-1350 654 if self._in is not None and not self._in.closed and self._input:
-1355 655 into = self._in.fileno()
-1361 656 if self._out is not None and not self._out.closed:
-1366 657 out = self._out.fileno()
-1372 658 if self._err is not None and not self._err.closed:
-1377 659 err = self._err.fileno()
-1381 660 if into == -1 and out == -1 and err == -1:
-1382 661 return
-1384 662 ms = -1
-1385 663 if timeout is not None:
-1386 664 left = endtime - _time()
-1387 665 if left <= 0:
-1389 666 raise self._expired(timeout)
-1395 667 ms = int(left * 1000) + 1
-1398 668 ready = lib.child_ready(into, out, err, ms)
-1401 669 if ready == EINTR:
-1402 670 check_signals()
-1403 671 continue
-1405 672 if ready < 0:
-1407 673 raise os_error(ready)
-1410 674 if timeout is not None and _time() > endtime:
-1412 675 raise self._expired(timeout)
-1416 676 if ready & 1:
-1417 677 try:
-1420 678 self._input_offset += os.write(into, self._input[self._input_offset : self._input_offset + 4096])
-1425 679 if self._input_offset >= len(self._input):
-1426 680 self._close_in()
+1336 648 if not data:
+1337 649 self._close_in()
+1341 650 self._input = data
+1344 651 while True:
+1345 652 into = -1
+1346 653 out = -1
+1347 654 err = -1
+1350 655 if self._in is not None and not self._in.closed and self._input:
+1355 656 into = self._in.fileno()
+1361 657 if self._out is not None and not self._out.closed:
+1366 658 out = self._out.fileno()
+1372 659 if self._err is not None and not self._err.closed:
+1377 660 err = self._err.fileno()
+1381 661 if into == -1 and out == -1 and err == -1:
+1382 662 return
+1384 663 ms = -1
+1385 664 if timeout is not None:
+1386 665 left = endtime - _time()
+1387 666 if left <= 0:
+1389 667 raise self._expired(timeout)
+1395 668 ms = int(left * 1000) + 1
+1398 669 ready = lib.child_ready(into, out, err, ms)
+1401 670 if ready == EINTR:
+1402 671 check_signals()
+1403 672 continue
+1405 673 if ready < 0:
+1407 674 raise os_error(ready)
+1410 675 if timeout is not None and _time() > endtime:
+1412 676 raise self._expired(timeout)
+1416 677 if ready & 1:
+1417 678 try:
+1420 679 self._input_offset += os.write(into, self._input[self._input_offset : self._input_offset + 4096])
+1425 680 if self._input_offset >= len(self._input):
+1426 681 self._close_in()
 l 1418 1428
-1429 682 self._close_in()
+1429 683 self._close_in()
 l 1429 1430
-1433 683 if ready & 2:
-1434 684 part = _part(out)
-1435 685 if part:
-1436 686 self._outs.append(part)
-1437 687 elif self._out is not None:
-1439 688 self._out.close()
-1443 689 if ready & 4:
-1444 690 part = _part(err)
-1445 691 if part:
-1446 692 self._errs.append(part)
-1447 693 elif self._err is not None:
-1449 694 self._err.close()
-1458 696 def _expired(self, timeout: int | float) -> TimeoutExpired:
-1464 697 return TimeoutExpired(self.args, timeout, b"".join(self._outs) if self._outs else None, b"".join(self._errs) if self._errs else None)
-1503 715 class _snk_class_Popen_bytes(Popen[bytes]):
-1564 818 class _snk_class_Popen_str(Popen[str]):
+1433 684 if ready & 2:
+1434 685 part = _part(out)
+1435 686 if part:
+1436 687 self._outs.append(part)
+1437 688 elif self._out is not None:
+1439 689 self._out.close()
+1443 690 if ready & 4:
+1444 691 part = _part(err)
+1445 692 if part:
+1446 693 self._errs.append(part)
+1447 694 elif self._err is not None:
+1449 695 self._err.close()
+1458 697 def _expired(self, timeout: int | float) -> TimeoutExpired:
+1464 698 return TimeoutExpired(self.args, timeout, b"".join(self._outs) if self._outs else None, b"".join(self._errs) if self._errs else None)
+1503 716 class _snk_class_Popen_bytes(Popen[bytes]):
+1564 819 class _snk_class_Popen_str(Popen[str]):
 file subprocess.impl.cpp ../../stdlib/subprocess.py
-1632 129 def __init__(self, cmd: _Command, timeout: int | float, output: _Output = None, stderr: _Output = None) -> None:
-1640 130 super().__init__(_argument(cmd), timeout)
-1643 131 self.cmd = cmd
-1645 132 self.timeout = _float(timeout)
-1647 133 self._seconds: int | float = timeout   # (as it was given: what the text shows)
-1648 134 self.output = output
-1649 135 self.stderr = stderr
-1653 137 def __str__(self) -> str:
-1659 138 return f"Command '{_shown(self.cmd)}' timed out after {self._seconds} seconds"
-1665 141 def stdout(self) -> _Output:
-1667 142 return self.output
-1675 286 def __init__(self) -> None:
-1677 287 self.p2cread = -1
-1678 288 self.p2cwrite = -1
-1679 289 self.c2pread = -1
-1680 290 self.c2pwrite = -1
-1681 291 self.errread = -1
-1682 292 self.errwrite = -1
-1683 293 self.devnull = -1
-1684 294 self.pipes: list[int] = []   # the child's ends, which the parent closes
-1689 296 def take_input(self) -> io.FileIO:
-1693 298 raw = io.FileIO(self.p2cwrite, "wb")
-1696 299 self.p2cwrite = -1
-1697 300 return raw
-1701 302 def take_output(self) -> io.FileIO:
-1705 303 raw = io.FileIO(self.c2pread, "rb")
-1708 304 self.c2pread = -1
-1709 305 return raw
-1713 307 def take_errors(self) -> io.FileIO:
-1717 308 raw = io.FileIO(self.errread, "rb")
-1720 309 self.errread = -1
-1721 310 return raw
-1725 312 def null(self) -> int:
-1729 313 if self.devnull == -1:
-1731 314 self.devnull = os.open(os.devnull, os.O_RDWR)
-1737 315 return self.devnull
-1741 317 def open(self, stdin: _File, stdout: _File, stderr: _File) -> None:
-1749 318 if stdin is None:
-1750 320 elif isinstance(stdin, int):
-1751 321 if stdin == PIPE:
-1752 322 self.p2cread, self.p2cwrite = os.pipe()
-1756 323 self.pipes.append(self.p2cread)
-1757 324 elif stdin == DEVNULL:
-1759 325 self.p2cread = self.null()
-1762 327 self.p2cread = stdin
-1766 329 self.p2cread = stdin.fileno()
-1769 330 if stdout is None:
-1770 332 elif isinstance(stdout, int):
-1771 333 if stdout == PIPE:
-1772 334 self.c2pread, self.c2pwrite = os.pipe()
-1776 335 self.pipes.append(self.c2pwrite)
-1777 336 elif stdout == DEVNULL:
-1779 337 self.c2pwrite = self.null()
-1782 339 self.c2pwrite = stdout
-1786 341 self.c2pwrite = stdout.fileno()
-1789 342 if stderr is None:
-1790 344 elif isinstance(stderr, int):
-1791 345 if stderr == PIPE:
-1792 346 self.errread, self.errwrite = os.pipe()
-1796 347 self.pipes.append(self.errwrite)
-1797 348 elif stderr == STDOUT:
-1798 349 self.errwrite = self.c2pwrite if self.c2pwrite != -1 else 1
-1799 350 elif stderr == DEVNULL:
-1801 351 self.errwrite = self.null()
-1804 353 self.errwrite = stderr
-1808 355 self.errwrite = stderr.fileno()
-1815 357 def close_childs(self) -> None:
-1819 359 ends = self.pipes
-1820 360 self.pipes = []
-1821 361 if self.devnull != -1:
-1822 362 ends.append(self.devnull)
-1823 363 self.devnull = -1
-1825 364 for fd in ends:
-1826 365 _close(fd)
-1832 367 def close(self) -> None:
-1836 369 self.close_childs()
-1837 370 for fd in [self.p2cwrite, self.c2pread, self.errread]:
-1840 371 if fd != -1:
-1841 372 _close(fd)
-1855 716 def __init__(self, args: _Command | os.PathLike[str], bufsize: int, executable: StrPath | None, stdin: _File,
-1873 720 super().__init__(_command(args, shell), "", "")
-1875 721 self.stdin: IO[bytes] | None = None
-1876 722 self.stdout: IO[bytes] | None = None
-1877 723 self.stderr: IO[bytes] | None = None
-1878 724 pipes = _Pipes()
-1879 725 try:
-1880 726 pipes.open(stdin, stdout, stderr)
-1882 727 if pipes.p2cwrite != -1:
-1884 728 raw = pipes.take_input()
-1886 729 if bufsize == 0:
-1887 730 self.stdin = raw
-1888 731 self._in = raw
-1890 733 into = io.BufferedWriter(raw, bufsize if bufsize > 1 else 131072)
-1893 734 self.stdin = into
-1894 735 self._in = into
-1898 736 if pipes.c2pread != -1:
-1900 737 raw = pipes.take_output()
-1902 738 if bufsize == 0:
-1903 739 self.stdout = raw
-1904 740 self._out = raw
-1907 742 outof = io.BufferedReader(raw, bufsize if bufsize > 1 else 131072)
-1911 743 self.stdout = outof
-1912 744 self._out = outof
-1915 745 if pipes.errread != -1:
-1917 746 raw = pipes.take_errors()
-1919 747 if bufsize == 0:
-1920 748 self.stderr = raw
-1921 749 self._err = raw
-1924 751 outof = io.BufferedReader(raw, bufsize if bufsize > 1 else 131072)
-1928 752 self.stderr = outof
-1929 753 self._err = outof
-1932 754 self._execute(self.args, executable, close_fds, shell, cwd, env, restore_signals, start_new_session, pass_fds, umask,
+1632 130 def __init__(self, cmd: _Command, timeout: int | float, output: _Output = None, stderr: _Output = None) -> None:
+1640 131 super().__init__(_argument(cmd), timeout)
+1643 132 self.cmd = cmd
+1645 133 self.timeout = _float(timeout)
+1647 134 self._seconds: int | float = timeout   # (as it was given: what the text shows)
+1648 135 self.output = output
+1649 136 self.stderr = stderr
+1653 138 def __str__(self) -> str:
+1659 139 return f"Command '{_shown(self.cmd)}' timed out after {self._seconds} seconds"
+1665 142 def stdout(self) -> _Output:
+1667 143 return self.output
+1675 287 def __init__(self) -> None:
+1677 288 self.p2cread = -1
+1678 289 self.p2cwrite = -1
+1679 290 self.c2pread = -1
+1680 291 self.c2pwrite = -1
+1681 292 self.errread = -1
+1682 293 self.errwrite = -1
+1683 294 self.devnull = -1
+1684 295 self.pipes: list[int] = []   # the child's ends, which the parent closes
+1689 297 def take_input(self) -> io.FileIO:
+1693 299 raw = io.FileIO(self.p2cwrite, "wb")
+1696 300 self.p2cwrite = -1
+1697 301 return raw
+1701 303 def take_output(self) -> io.FileIO:
+1705 304 raw = io.FileIO(self.c2pread, "rb")
+1708 305 self.c2pread = -1
+1709 306 return raw
+1713 308 def take_errors(self) -> io.FileIO:
+1717 309 raw = io.FileIO(self.errread, "rb")
+1720 310 self.errread = -1
+1721 311 return raw
+1725 313 def null(self) -> int:
+1729 314 if self.devnull == -1:
+1731 315 self.devnull = os.open(os.devnull, os.O_RDWR)
+1737 316 return self.devnull
+1741 318 def open(self, stdin: _File, stdout: _File, stderr: _File) -> None:
+1749 319 if stdin is None:
+1750 321 elif isinstance(stdin, int):
+1751 322 if stdin == PIPE:
+1752 323 self.p2cread, self.p2cwrite = os.pipe()
+1756 324 self.pipes.append(self.p2cread)
+1757 325 elif stdin == DEVNULL:
+1759 326 self.p2cread = self.null()
+1762 328 self.p2cread = stdin
+1766 330 self.p2cread = stdin.fileno()
+1769 331 if stdout is None:
+1770 333 elif isinstance(stdout, int):
+1771 334 if stdout == PIPE:
+1772 335 self.c2pread, self.c2pwrite = os.pipe()
+1776 336 self.pipes.append(self.c2pwrite)
+1777 337 elif stdout == DEVNULL:
+1779 338 self.c2pwrite = self.null()
+1782 340 self.c2pwrite = stdout
+1786 342 self.c2pwrite = stdout.fileno()
+1789 343 if stderr is None:
+1790 345 elif isinstance(stderr, int):
+1791 346 if stderr == PIPE:
+1792 347 self.errread, self.errwrite = os.pipe()
+1796 348 self.pipes.append(self.errwrite)
+1797 349 elif stderr == STDOUT:
+1798 350 self.errwrite = self.c2pwrite if self.c2pwrite != -1 else 1
+1799 351 elif stderr == DEVNULL:
+1801 352 self.errwrite = self.null()
+1804 354 self.errwrite = stderr
+1808 356 self.errwrite = stderr.fileno()
+1815 358 def close_childs(self) -> None:
+1819 360 ends = self.pipes
+1820 361 self.pipes = []
+1821 362 if self.devnull != -1:
+1822 363 ends.append(self.devnull)
+1823 364 self.devnull = -1
+1825 365 for fd in ends:
+1826 366 _close(fd)
+1832 368 def close(self) -> None:
+1836 370 self.close_childs()
+1837 371 for fd in [self.p2cwrite, self.c2pread, self.errread]:
+1840 372 if fd != -1:
+1841 373 _close(fd)
+1855 717 def __init__(self, args: _Command | os.PathLike[str], bufsize: int, executable: StrPath | None, stdin: _File,
+1873 721 super().__init__(_command(args, shell), "", "")
+1875 722 self.stdin: IO[bytes] | None = None
+1876 723 self.stdout: IO[bytes] | None = None
+1877 724 self.stderr: IO[bytes] | None = None
+1878 725 pipes = _Pipes()
+1879 726 try:
+1880 727 pipes.open(stdin, stdout, stderr)
+1882 728 if pipes.p2cwrite != -1:
+1884 729 raw = pipes.take_input()
+1886 730 if bufsize == 0:
+1887 731 self.stdin = raw
+1888 732 self._in = raw
+1890 734 into = io.BufferedWriter(raw, bufsize if bufsize > 1 else 131072)
+1893 735 self.stdin = into
+1894 736 self._in = into
+1898 737 if pipes.c2pread != -1:
+1900 738 raw = pipes.take_output()
+1902 739 if bufsize == 0:
+1903 740 self.stdout = raw
+1904 741 self._out = raw
+1907 743 outof = io.BufferedReader(raw, bufsize if bufsize > 1 else 131072)
+1911 744 self.stdout = outof
+1912 745 self._out = outof
+1915 746 if pipes.errread != -1:
+1917 747 raw = pipes.take_errors()
+1919 748 if bufsize == 0:
+1920 749 self.stderr = raw
+1921 750 self._err = raw
+1924 752 outof = io.BufferedReader(raw, bufsize if bufsize > 1 else 131072)
+1928 753 self.stderr = outof
+1929 754 self._err = outof
+1932 755 self._execute(self.args, executable, close_fds, shell, cwd, env, restore_signals, start_new_session, pass_fds, umask,
 l 1880 1935
-1936 757 self._failed(pipes)
-1938 758 raise
+1936 758 self._failed(pipes)
+1938 759 raise
 l 1936 1939
-1940 759 pipes.close_childs()
-1944 762 def text_mode(self) -> bool:
-1946 763 return False
-1950 766 def universal_newlines(self) -> bool:
-1952 767 return False
-1956 769 def __enter__(self) -> "Popen[bytes]":
-1958 770 return self
-1963 772 def __exit__(self, exc_type: type[BaseException] | None, value: BaseException | None, traceback: object) -> None:
-1968 773 self._leave(isinstance(value, KeyboardInterrupt))
-1991 775 def communicate(self, input: bytes | None = None, timeout: int | float | None = None) -> tuple[bytes, bytes]:
-1996 794 out: bytes | None = None
-1997 795 err: bytes | None = None
-2018 796 if self._simple(input is not None and len(input) > 0, timeout):
-2020 797 if self.stdin is not None:
-2021 798 if input is not None and len(input) > 0:
-2022 799 try:
-2024 800 self.stdin.write(input)
+1940 760 pipes.close_childs()
+1944 763 def text_mode(self) -> bool:
+1946 764 return False
+1950 767 def universal_newlines(self) -> bool:
+1952 768 return False
+1956 770 def __enter__(self) -> "Popen[bytes]":
+1958 771 return self
+1963 773 def __exit__(self, exc_type: type[BaseException] | None, value: BaseException | None, traceback: object) -> None:
+1968 774 self._leave(isinstance(value, KeyboardInterrupt))
+1991 776 def communicate(self, input: bytes | None = None, timeout: int | float | None = None) -> tuple[bytes, bytes]:
+1996 795 out: bytes | None = None
+1997 796 err: bytes | None = None
+2018 797 if self._simple(input is not None and len(input) > 0, timeout):
+2020 798 if self.stdin is not None:
+2021 799 if input is not None and len(input) > 0:
+2022 800 try:
+2024 801 self.stdin.write(input)
 l 2023 2026
 l 2027 2027
-2029 803 self._close_in()
-2031 804 if self.stdout is not None:
-2033 805 out = self.stdout.read()
-2038 806 self.stdout.close()
-2041 807 if self.stderr is not None:
-2043 808 err = self.stderr.read()
-2048 809 self.stderr.close()
-2051 810 self.wait()
-2053 812 self._exchange(b"" if input is None else input, timeout)
-2054 813 out = b"".join(self._outs)
-2056 814 err = b"".join(self._errs)
-2059 815 return b"" if out is None else out, b"" if err is None else err
-2068 819 def __init__(self, args: _Command | os.PathLike[str], bufsize: int, executable: StrPath | None, stdin: _File,
-2088 823 super().__init__(_command(args, shell), encoding or "utf-8", errors or "strict")
-2093 824 self.stdin: IO[str] | None = None
-2094 825 self.stdout: IO[str] | None = None
-2095 826 self.stderr: IO[str] | None = None
-2096 827 pipes = _Pipes()
-2097 828 try:
-2098 829 pipes.open(stdin, stdout, stderr)
-2099 830 if pipes.p2cwrite != -1:
-2101 831 raw = io.BufferedWriter(pipes.take_input(), bufsize if bufsize > 1 else 131072)
-2105 832 into = io.TextIOWrapper(raw, self.encoding, self.errors, None, bufsize == 1, bufsize == 0)
-2110 833 self.stdin = into
-2111 834 self._in = into
-2114 835 if pipes.c2pread != -1:
-2116 836 outof = self._reader(pipes.take_output(), bufsize)
-2119 837 self.stdout = outof
-2120 838 self._out = outof
-2122 839 if pipes.errread != -1:
-2124 840 outof = self._reader(pipes.take_errors(), bufsize)
-2127 841 self.stderr = outof
-2128 842 self._err = outof
-2130 843 self._execute(self.args, executable, close_fds, shell, cwd, env, restore_signals, start_new_session, pass_fds, umask,
+2029 804 self._close_in()
+2031 805 if self.stdout is not None:
+2033 806 out = self.stdout.read()
+2038 807 self.stdout.close()
+2041 808 if self.stderr is not None:
+2043 809 err = self.stderr.read()
+2048 810 self.stderr.close()
+2051 811 self.wait()
+2053 813 self._exchange(b"" if input is None else input, timeout)
+2054 814 out = b"".join(self._outs)
+2056 815 err = b"".join(self._errs)
+2059 816 return b"" if out is None else out, b"" if err is None else err
+2068 820 def __init__(self, args: _Command | os.PathLike[str], bufsize: int, executable: StrPath | None, stdin: _File,
+2088 824 super().__init__(_command(args, shell), encoding or "utf-8", errors or "strict")
+2093 825 self.stdin: IO[str] | None = None
+2094 826 self.stdout: IO[str] | None = None
+2095 827 self.stderr: IO[str] | None = None
+2096 828 pipes = _Pipes()
+2097 829 try:
+2098 830 pipes.open(stdin, stdout, stderr)
+2099 831 if pipes.p2cwrite != -1:
+2101 832 raw = io.BufferedWriter(pipes.take_input(), bufsize if bufsize > 1 else 131072)
+2105 833 into = io.TextIOWrapper(raw, self.encoding, self.errors, None, bufsize == 1, bufsize == 0)
+2110 834 self.stdin = into
+2111 835 self._in = into
+2114 836 if pipes.c2pread != -1:
+2116 837 outof = self._reader(pipes.take_output(), bufsize)
+2119 838 self.stdout = outof
+2120 839 self._out = outof
+2122 840 if pipes.errread != -1:
+2124 841 outof = self._reader(pipes.take_errors(), bufsize)
+2127 842 self.stderr = outof
+2128 843 self._err = outof
+2130 844 self._execute(self.args, executable, close_fds, shell, cwd, env, restore_signals, start_new_session, pass_fds, umask,
 l 2098 2133
-2134 846 self._failed(pipes)
-2136 847 raise
+2134 847 self._failed(pipes)
+2136 848 raise
 l 2134 2137
-2138 848 pipes.close_childs()
-2142 850 def _reader(self, raw: io.FileIO, bufsize: int) -> io.TextIOWrapper:
-2147 852 size = 1 if bufsize == 0 else bufsize if bufsize > 1 else 131072
-2149 853 return io.TextIOWrapper(io.BufferedReader(raw, size), self.encoding, self.errors)
-2160 856 def text_mode(self) -> bool:
-2162 857 return True
-2166 860 def universal_newlines(self) -> bool:
-2168 861 return True
-2172 863 def __enter__(self) -> "Popen[str]":
-2174 864 return self
-2179 866 def __exit__(self, exc_type: type[BaseException] | None, value: BaseException | None, traceback: object) -> None:
-2184 867 self._leave(isinstance(value, KeyboardInterrupt))
-2190 869 def _text(self, parts: list[bytes]) -> str:
-2199 871 with io.TextIOWrapper(io.BytesIO(b"".join(parts)), self.encoding, self.errors) as f:
-2208 872 return f.read()
+2138 849 pipes.close_childs()
+2142 851 def _reader(self, raw: io.FileIO, bufsize: int) -> io.TextIOWrapper:
+2147 853 size = 1 if bufsize == 0 else bufsize if bufsize > 1 else 131072
+2149 854 return io.TextIOWrapper(io.BufferedReader(raw, size), self.encoding, self.errors)
+2160 857 def text_mode(self) -> bool:
+2162 858 return True
+2166 861 def universal_newlines(self) -> bool:
+2168 862 return True
+2172 864 def __enter__(self) -> "Popen[str]":
+2174 865 return self
+2179 867 def __exit__(self, exc_type: type[BaseException] | None, value: BaseException | None, traceback: object) -> None:
+2184 868 self._leave(isinstance(value, KeyboardInterrupt))
+2190 870 def _text(self, parts: list[bytes]) -> str:
+2199 872 with io.TextIOWrapper(io.BytesIO(b"".join(parts)), self.encoding, self.errors) as f:
+2208 873 return f.read()
 l 2205 2210
-2211 871 with io.TextIOWrapper(io.BytesIO(b"".join(parts)), self.encoding, self.errors) as f:
-2233 874 def communicate(self, input: str | None = None, timeout: int | float | None = None) -> tuple[str, str]:
-2238 893 out: str | None = None
-2239 894 err: str | None = None
-2262 895 if self._simple(input is not None and len(input) > 0, timeout):
-2264 896 if self.stdin is not None:
-2265 897 if input is not None and len(input) > 0:
-2266 898 try:
-2268 899 self.stdin.write(input)
+2211 872 with io.TextIOWrapper(io.BytesIO(b"".join(parts)), self.encoding, self.errors) as f:
+2233 875 def communicate(self, input: str | None = None, timeout: int | float | None = None) -> tuple[str, str]:
+2238 894 out: str | None = None
+2239 895 err: str | None = None
+2262 896 if self._simple(input is not None and len(input) > 0, timeout):
+2264 897 if self.stdin is not None:
+2265 898 if input is not None and len(input) > 0:
+2266 899 try:
+2268 900 self.stdin.write(input)
 l 2267 2270
 l 2271 2271
-2273 902 self._close_in()
-2275 903 if self.stdout is not None:
-2277 904 out = self.stdout.read()
-2282 905 self.stdout.close()
-2285 906 if self.stderr is not None:
-2287 907 err = self.stderr.read()
-2292 908 self.stderr.close()
-2295 909 self.wait()
-2299 911 data = b"" if input is None else input.encode(self.encoding, self.errors)  # snakehead: ignore[cpython-may-diff]
-2307 912 self._exchange(data, timeout)
-2309 913 out = self._text(self._outs)
-2312 914 err = self._text(self._errs)
-2316 915 return "" if out is None else out, "" if err is None else err
-2321 77 def _snk_on_this_system() -> None:
-2325 79 missing = lib.sys_no_children()
-2327 80 if missing:
-2330 81 raise ImportError(f"subprocess is not supported on {'Windows' if missing == 1 else 'WebAssembly'} yet")
-2341 117 def _float(seconds: int | float) -> float:
-2346 118 return seconds if isinstance(seconds, float) else float(seconds)
-2359 145 def _argument(cmd: _Command) -> Any:
-2364 147 if isinstance(cmd, str):
-2365 148 return cmd
-2367 149 words: list[Any] = [word for word in cmd]
-2375 150 return words
-2379 153 def _shown(cmd: _Command) -> str:
-2383 154 return cmd if isinstance(cmd, str) else str(cmd)
-2413 209 def list2cmdline(seq: list[str]) -> str:
-2417 239 result: list[str] = []
-2418 240 needquote = False
-2421 241 for arg in seq:
-2422 242 bs_buf: list[str] = []
-2424 245 if result:
-2425 246 result.append(' ')
-2428 248 needquote = (" " in arg) or ("\t" in arg) or not arg
-2429 249 if needquote:
-2430 250 result.append('"')
-2433 252 for c in arg:
-2437 253 if c == '\\':
-2438 255 bs_buf.append(c)
-2439 256 elif c == '"':
-2441 258 result.append('\\' * len(bs_buf)*2)
-2444 259 bs_buf = []
-2445 260 result.append('\\"')
-2447 263 if bs_buf:
-2448 264 result.extend(bs_buf)
-2449 265 bs_buf = []
-2451 266 result.append(c)
-2456 269 if bs_buf:
-2457 270 result.extend(bs_buf)
-2460 272 if needquote:
-2461 273 result.extend(bs_buf)
-2462 274 result.append('"')
-2468 276 return ''.join(result)
-2476 375 def _close(fd: int) -> None:
-2480 376 lib.sys_close(fd)   # (an error of it tells nothing here)
-2485 379 def _part(fd: int) -> bytes:
-2489 381 r = lib.sys_read(fd, 65536, 0)
-2492 382 if r < 0:
-2494 383 raise os_error(r)
-2498 384 return taken(r)
-2504 387 def _joined(texts: list[bytes]) -> bytes:
-2508 389 for t in texts:
-2509 390 if b"\0" in t:
-2511 391 raise ValueError("embedded null byte")
-2514 392 return b"\0".join(texts) + b"\0"
-2518 395 def _exec_path(env: dict[str, str] | None) -> list[str]:
-2522 396 path = os.environ.get("PATH") if env is None else env.get("PATH")
-2526 397 return (os.defpath if path is None else path).split(os.pathsep)
-2532 700 def _checked(stdout: _File, startupinfo: int | None, creationflags: int) -> None:
-2537 701 if isinstance(stdout, int) and stdout == STDOUT:
-2539 702 raise ValueError("STDOUT can only be used for stderr")
-2542 703 if creationflags != 0 and os.name != "nt":
-2544 704 raise ValueError("creationflags is only supported on Windows platforms")
-2551 707 def _text_mode(encoding: str | None, errors: str | None, text: bool | None, universal_newlines: bool | None) -> bool:
-2556 708 if text is not None and universal_newlines is not None and universal_newlines != text:
-2559 709 raise SubprocessError("Cannot disambiguate when both text and universal_newlines are supplied but different. Pass one or the other.")
-2565 710 if (encoding is not None and encoding != "") or (errors is not None and errors != ""):
-2566 711 return True
-2568 712 return (text is not None and text) or (universal_newlines is not None and universal_newlines)
-2573 918 def _command(args: _Command | os.PathLike[str], shell: bool) -> _Command:
-2578 920 if isinstance(args, str):
-2579 921 return args
-2581 922 if isinstance(args, list):
-2582 923 return args
-2584 924 if shell:
-2586 925 raise TypeError("path-like args is not allowed when shell is true")
-2589 926 return fspath(args)
-2609 983 def _snk_new_Popen(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPath | None = None,
-2625 992 _checked(stdout, startupinfo, creationflags)
-2631 993 if _text_mode(encoding, errors, text, universal_newlines):
-2640 994 return _snk_class_Popen_str(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
-2652 996 return _snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
-2675 1165 def call(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPath | None = None,
-2693 1180 _checked(stdout, startupinfo, creationflags)
-2694 1181 _text_mode(encoding, errors, text, universal_newlines)
-2709 1182 with _snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
-2717 1184 try:
-2719 1185 return p.wait(timeout)
+2273 903 self._close_in()
+2275 904 if self.stdout is not None:
+2277 905 out = self.stdout.read()
+2282 906 self.stdout.close()
+2285 907 if self.stderr is not None:
+2287 908 err = self.stderr.read()
+2292 909 self.stderr.close()
+2295 910 self.wait()
+2299 912 data = b"" if input is None else input.encode(self.encoding, self.errors)  # snakehead: ignore[cpython-may-diff]
+2307 913 self._exchange(data, timeout)
+2309 914 out = self._text(self._outs)
+2312 915 err = self._text(self._errs)
+2316 916 return "" if out is None else out, "" if err is None else err
+2321 78 def _snk_on_this_system() -> None:
+2325 80 missing = lib.sys_no_children()
+2327 81 if missing:
+2330 82 raise ImportError(f"subprocess is not supported on {'Windows' if missing == 1 else 'WebAssembly'} yet")
+2341 118 def _float(seconds: int | float) -> float:
+2346 119 return seconds if isinstance(seconds, float) else float(seconds)
+2359 146 def _argument(cmd: _Command) -> Any:
+2364 148 if isinstance(cmd, str):
+2365 149 return cmd
+2367 150 words: list[Any] = [word for word in cmd]
+2375 151 return words
+2379 154 def _shown(cmd: _Command) -> str:
+2383 155 return cmd if isinstance(cmd, str) else str(cmd)
+2413 210 def list2cmdline(seq: list[str]) -> str:
+2417 240 result: list[str] = []
+2418 241 needquote = False
+2421 242 for arg in seq:
+2422 243 bs_buf: list[str] = []
+2424 246 if result:
+2425 247 result.append(' ')
+2428 249 needquote = (" " in arg) or ("\t" in arg) or not arg
+2429 250 if needquote:
+2430 251 result.append('"')
+2433 253 for c in arg:
+2437 254 if c == '\\':
+2438 256 bs_buf.append(c)
+2439 257 elif c == '"':
+2441 259 result.append('\\' * len(bs_buf)*2)
+2444 260 bs_buf = []
+2445 261 result.append('\\"')
+2447 264 if bs_buf:
+2448 265 result.extend(bs_buf)
+2449 266 bs_buf = []
+2451 267 result.append(c)
+2456 270 if bs_buf:
+2457 271 result.extend(bs_buf)
+2460 273 if needquote:
+2461 274 result.extend(bs_buf)
+2462 275 result.append('"')
+2468 277 return ''.join(result)
+2476 376 def _close(fd: int) -> None:
+2480 377 lib.sys_close(fd)   # (an error of it tells nothing here)
+2485 380 def _part(fd: int) -> bytes:
+2489 382 r = lib.sys_read(fd, 65536, 0)
+2492 383 if r < 0:
+2494 384 raise os_error(r)
+2498 385 return taken(r)
+2504 388 def _joined(texts: list[bytes]) -> bytes:
+2508 390 for t in texts:
+2509 391 if b"\0" in t:
+2511 392 raise ValueError("embedded null byte")
+2514 393 return b"\0".join(texts) + b"\0"
+2518 396 def _exec_path(env: dict[str, str] | None) -> list[str]:
+2522 397 path = os.environ.get("PATH") if env is None else env.get("PATH")
+2526 398 return (os.defpath if path is None else path).split(os.pathsep)
+2532 701 def _checked(stdout: _File, startupinfo: int | None, creationflags: int) -> None:
+2537 702 if isinstance(stdout, int) and stdout == STDOUT:
+2539 703 raise ValueError("STDOUT can only be used for stderr")
+2542 704 if creationflags != 0 and os.name != "nt":
+2544 705 raise ValueError("creationflags is only supported on Windows platforms")
+2551 708 def _text_mode(encoding: str | None, errors: str | None, text: bool | None, universal_newlines: bool | None) -> bool:
+2556 709 if text is not None and universal_newlines is not None and universal_newlines != text:
+2559 710 raise SubprocessError("Cannot disambiguate when both text and universal_newlines are supplied but different. Pass one or the other.")
+2565 711 if (encoding is not None and encoding != "") or (errors is not None and errors != ""):
+2566 712 return True
+2568 713 return (text is not None and text) or (universal_newlines is not None and universal_newlines)
+2573 919 def _command(args: _Command | os.PathLike[str], shell: bool) -> _Command:
+2578 921 if isinstance(args, str):
+2579 922 return args
+2581 923 if isinstance(args, list):
+2582 924 return args
+2584 925 if shell:
+2586 926 raise TypeError("path-like args is not allowed when shell is true")
+2589 927 return fspath(args)
+2609 984 def _snk_new_Popen(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPath | None = None,
+2625 993 _checked(stdout, startupinfo, creationflags)
+2631 994 if _text_mode(encoding, errors, text, universal_newlines):
+2640 995 return _snk_class_Popen_str(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
+2652 997 return _snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
+2675 1166 def call(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPath | None = None,
+2693 1181 _checked(stdout, startupinfo, creationflags)
+2694 1182 _text_mode(encoding, errors, text, universal_newlines)
+2709 1183 with _snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
+2717 1185 try:
+2719 1186 return p.wait(timeout)
 l 2718 2722
-2724 1187 p.kill()
-2726 1189 raise
+2724 1188 p.kill()
+2726 1190 raise
 l 2723 2727
-2728 1184 try:
+2728 1185 try:
 l 2715 2730
-2731 1182 with _snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
+2731 1183 with _snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
 2735 8 """Subprocesses with accessible I/O streams
 2740 48 import os
 2745 8 """Subprocesses with accessible I/O streams

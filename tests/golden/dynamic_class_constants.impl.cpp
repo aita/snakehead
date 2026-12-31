@@ -52,14 +52,14 @@ SNK_SMALL Int Own::get()
 }
 
 // L85: def spend(self):
-Int Itself::spend()
+Any Itself::spend()
 {
-    SNK_DEF("spend", 85, Int);
+    SNK_DEF("spend", 85, Any);
 
     static constinit const py::dyn::Site site_turns_1{"turns"};
     static constinit const py::dyn::Site site_turns_2{"turns"};
     static constinit const py::dyn::Site site_turns_3{"turns"};
-            SNK_ROOTS(this, (Any) tmp_1, (Int) aug_item86_8, (Any) tmp_2, (Int) tmp_3);
+            SNK_ROOTS(this, (Any) tmp_1, (Int) aug_item86_8, (Any) tmp_2);
     // L86: self.turns -= 1
     Any tmp_1 = py::dyn::getattr(site_turns_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(86);
     Int aug_item86_8 = py::unbox_int(tmp_1, nullptr);
@@ -68,22 +68,18 @@ Int Itself::spend()
     py::dyn::setattr(site_turns_2, py::box(this), py::box(aug_item86_8));  SNK_CHECK_GC(86);
     // L87: return self.turns
     Any tmp_2 = py::dyn::getattr(site_turns_3, py::box(this));  SNK_KEEP(tmp_2); SNK_CHECK_GC(87);
-    Int tmp_3 = py::unbox_int(tmp_2, nullptr);  SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK_GC(87);
-    return tmp_3;
+    return tmp_2;
 }
 
 // L97: def show(self):
-SNK_SMALL std::variant<Int, str> Given::show()
+SNK_SMALL Any Given::show()
 {
-    SNK_DEF("show", 97, std::variant<Int, str>);
+    SNK_DEF("show", 97, Any);
 
-    static constinit const py::dyn::Site site_mark_1{"mark"};
-            SNK_ROOTS(this, (Any) tmp_1, (std::variant<Int, str>) tmp_2);
+    static constinit const py::dyn::Site site_mark_1{"mark"};  SNK_ROOTS(this, (Any) tmp_1);
     // L98: return self.mark
     Any tmp_1 = py::dyn::getattr(site_mark_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(98);
-    std::variant<Int, str> tmp_2 = py::dyn::to_union<std::variant<Int, str>>(tmp_1, "int | str");
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(98);
-    return tmp_2;
+    return tmp_1;
 }
 
 // L13: def __init__(self, seed):
@@ -175,8 +171,8 @@ void snk_h_top()
                     (Any) snk_u_2, (str) text_1, (str) snk_u_3, (std::variant<double, Int>) twice_1,
                     (std::variant<double, Int>) twice_2, (std::variant<double, Int>) twice_3,
                     (Int) get_1, (Counted*) counted_1, (Int) count_1, (Counted*) counted_2,
-                    (Int) count_2, (Int) spend_1, (Int) spend_2, (Int) tmp_9,
-                    (std::variant<Int, str>) show_1, (std::variant<Int, str>) show_2);
+                    (Int) count_2, (Any) held91, (Any) held91_2, (Int) held91_3, (Any) held91_4,
+                    (Any) held103, (Any) held103_2);
     py::stack<Counted> counted_obj;  SNK_KEEP(counted_obj);
     static constinit const py::dyn::Site site_mark_1{"mark"};
     dynamic_class_constants::snk_u_Zudyncls_DrawZd_BITS =
@@ -302,12 +298,13 @@ void snk_h_top()
 
     dynamic_class_constants::t = py::stored_global<Itself*>(py::make<Itself>());
     // L91: print(t.spend(), t.spend(), Itself.turns, Itself().spend())
-    Int spend_1 = dynamic_class_constants::t->spend();  SNK_KEEP(spend_1); SNK_CHECK(91);
-    Int spend_2 = dynamic_class_constants::t->spend();  SNK_KEEP(spend_2); SNK_CHECK(91);
-    Int tmp_9 = py::unbox_int(dynamic_class_constants::snk_u_Zudyncls_ItselfZd_turns, nullptr);
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(91);
-    Int spend_3 = py::make<Itself>()->spend();  SNK_CHECK(91);
-    py::print(spend_1, spend_2, tmp_9, spend_3);  SNK_CHECK_GC(91);
+    Any held91 = dynamic_class_constants::t->spend();  SNK_KEEP(held91); SNK_CHECK(91);
+    Any held91_2 = dynamic_class_constants::t->spend();  SNK_KEEP(held91_2); SNK_CHECK(91);
+    Int held91_3 = py::unbox_int(dynamic_class_constants::snk_u_Zudyncls_ItselfZd_turns, nullptr);
+            SNK_KEEP(held91_3); SNK_CHECK_GC(91);
+    Any held91_4 = py::make<Itself>()->spend();  SNK_KEEP(held91_4); SNK_CHECK(91);
+    py::print_in_turn(held91, held91_2, held91_3, held91_4);
+            SNK_DROP(held91_2, held91_4, held91); SNK_CHECK_GC(91);
     dynamic_class_constants::snk_u_Zudyncls_GivenZd_mark = py::stored_global<Any>(py::box(Int(7)));
             SNK_GC();
 
@@ -315,12 +312,9 @@ void snk_h_top()
     py::dyn::setattr_value(site_mark_1, py::box(dynamic_class_constants::g), py::box(str("seven")));
             SNK_CHECK_GC(102);
     // L103: print(g.show(), Given().show())
-    std::variant<Int, str> show_1 = dynamic_class_constants::g->show();
-            SNK_KEEP(show_1); SNK_CHECK(103);
-    std::variant<Int, str> show_2 = py::make<Given>()->show();  SNK_KEEP(show_2); SNK_CHECK(103);
-    py::print(dynamic_class_constants::union_text_(show_1),
-            dynamic_class_constants::union_text_(show_2));
-            SNK_DROP(show_1, show_2); SNK_CHECK_GC(103);
+    Any held103 = dynamic_class_constants::g->show();  SNK_KEEP(held103); SNK_CHECK(103);
+    Any held103_2 = py::make<Given>()->show();  SNK_KEEP(held103_2); SNK_CHECK(103);
+    py::print_in_turn(held103, held103_2);  SNK_DROP(held103_2, held103); SNK_CHECK_GC(103);
 }
 
 // The module's initialisation (dynamic_class_constants.py's top): it runs once, at the first import
@@ -558,7 +552,7 @@ static const bool snk_dyn_Counted_registered_ = py::dyn::register_class(&snk_dyn
 static const py::dyn::Method snk_dyn_Itself_methods_[] = {
     {"spend", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Itself*>(o)->spend()); }},
+         return static_cast<Itself*>(o)->spend(); }},
 };
 static const py::dyn::Field snk_dyn_Itself_attrs_[] = {
     {"turns", [](Object* ) -> Any { return dynamic_class_constants::snk_u_Zudyncls_ItselfZd_turns;
@@ -577,8 +571,8 @@ static const bool snk_dyn_Itself_registered_ = py::dyn::register_class(&snk_dyn_
 // the names of class Given for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Method snk_dyn_Given_methods_[] = {
     {"show", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::dyn::boxed(static_cast<Given*>(o)->show()); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<Given*>(o)->show();
+        }},
 };
 static const py::dyn::Field snk_dyn_Given_attrs_[] = {
     {"mark", [](Object* ) -> Any { return dynamic_class_constants::snk_u_Zudyncls_GivenZd_mark; },

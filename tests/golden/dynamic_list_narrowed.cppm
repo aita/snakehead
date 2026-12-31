@@ -30,10 +30,7 @@ export namespace snk::dynamic_list_narrowed {
 void change(Any xs, Int v);
 
 // L24: def refuses(xs, v):
-Int snk_h_ov200_refuses(Any xs, Optional<Int> v);
-
-// L24: def refuses(xs, v):
-void snk_h_ov250_refuses(std::pair<Int, Int> xs, Int v);
+Int refuses(Any xs, Optional<Int> v);
 
 // L31: def heaps():
 void heaps();

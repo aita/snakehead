@@ -27,7 +27,7 @@ using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::str, py::tu
 export namespace snk::dynamic_evaluation_order {
 
 struct Bag;
-str grow(Any xs, str x);
+Any grow(Any xs, str x);
 
 // L5: class Square:
 struct Square : Object {
@@ -158,7 +158,7 @@ struct Bag_ZuZuiter_Zu final : Generator<Int, py::NoneType, py::NoneType> {
 SNK_SMALL void show(Square* s);
 
 // L27: def grow(xs, x):
-SNK_SMALL str grow(Any xs, str x);
+SNK_SMALL Any grow(Any xs, str x);
 
 // L32: def only(*a, start="", end=""):
 SNK_SMALL Any only(tuple_of<Any> _dyn_a, Any start = py::box(str("")), Any end = py::box(str("")));

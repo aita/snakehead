@@ -21,7 +21,7 @@ import snakehead;
 namespace snk::dynamic_list_unions {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::TypeError, py::list, py::none, py::str;
+using py::Any, py::Int, py::Object, py::TypeError, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_list_unions.py";
 
@@ -44,33 +44,62 @@ SNK_SMALL str T::repr_()
 }
 
 // L13: def flat(x):
-SNK_SMALL Int flat(std::variant<Int, list<Int>> x)
+Int snk_h_ov200_flat(list<Int> x)
 {
     SNK_DEF("flat", 13, Int);
 
-    if (x.index() == 1) {
-        return py::list_sum(*std::get_if<1>(&x));
-    }
-    return *std::get_if<0>(&x);
+    return py::list_sum(x);
+}
+
+// L13: def flat(x):
+Int snk_h_ov250_flat(Int x)
+{
+    return x;
 }
 
 // L19: def names(x=None):
-std::variant<list<str>, str> names(std::variant<list<str>, str, std::monostate> x)
+SNK_SMALL Any names(Any x)
 {
-    SNK_DEF("names", 19, std::variant<list<str>, str>);  SNK_ROOTS(x, (list<str>) own24);
+    SNK_DEF("names", 19, Any);
 
-    if (x == none) {
-        x = std::variant<list<str>, str, std::monostate>{std::in_place_index<0>, list<str>()};
+    static constinit const py::dyn::Site site_append_1{"append"};  SNK_ROOTS(x);
+    if (x.is_none()) {
+        x = py::box(list<Any>::to_fill());  SNK_KEEP(x); SNK_GC();
+    } else {
+        if (py::any_is_str(x)) {
+            x = py::box(list<Any>{x});  SNK_KEEP(x); SNK_GC();
+        }
+                SNK_GC();
+    }
+            SNK_GC();
+    py::dyn::callmethod(site_append_1, x, {py::box(str("end"))});  SNK_CHECK_GC(24);
+    return x;
+}
+
+// L19: def names(x=None):
+std::variant<list<str>, str> snk_h_ov200_names(std::variant<list<str>, str> x)
+{
+    SNK_DEF("names", 19, std::variant<list<str>, str>);
+    SNK_ROOTS(x, (Any) tmp_1, (list<str>) own24);
+
+    // L20: if x is None:
+    //          x = []
+    //      elif isinstance(x, str):
+    //          x = [x]
+    Any tmp_1 = py::dyn::boxed(x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
+    if (tmp_1.is_none()) {
+        x = std::variant<list<str>, str>{std::in_place_index<0>, list<str>()};
                 SNK_KEEP(x); SNK_GC();
     } else if (x.index() == 1) {
-        x = std::variant<list<str>, str, std::monostate>{std::in_place_index<0>,
-                list<str>{*std::get_if<1>(&x)}};  SNK_KEEP(x); SNK_GC();
+        x = std::variant<list<str>, str>{std::in_place_index<0>, list<str>{*std::get_if<1>(&x)}};
+                SNK_KEEP(x); SNK_GC();
     }
+            SNK_DROP(tmp_1); SNK_GC();
     // L24: x.append("end")
     list<str> own24 = *std::get_if<0>(&x);  SNK_KEEP(own24); SNK_GC();
     py::dyn::own_list(own24);  SNK_CHECK_GC(24);
-    own24.append("end");  SNK_DROP(own24);
-    return std::variant<list<str>, str>{std::in_place_index<0>, *std::get_if<0>(&x)};
+    own24.append("end");
+    return x;
 }
 
 // L28: def pick(k):
@@ -107,35 +136,34 @@ void snk_h_top()
 
     dynamic_list_unions::keep = py::stored_global<list<str>>(list<str>{"a"});
     // L37: print(flat([1, 2]), flat(3), names(), names("q"), names(keep), keep)
-    Int flat_1 = dynamic_list_unions::flat(
-            std::variant<Int, list<Int>>{std::in_place_index<1>, list<Int>{1, 2}});  SNK_CHECK(37);
-    Int flat_2 = dynamic_list_unions::flat(std::variant<Int, list<Int>>{std::in_place_index<0>, 3});
-            SNK_CHECK(37);
-            SNK_ROOTS(flat_1, flat_2, (std::variant<list<str>, str>) names_1,
-                    (std::variant<list<str>, str>) names_2, (std::variant<list<str>, str>) names_3,
-                    (Int) i_1, (std::variant<T*, list<Int>, str>) pick_1,
+    Int held37 = dynamic_list_unions::snk_h_ov200_flat(list<Int>{1, 2});  SNK_CHECK(37);
+    Int held37_2 = dynamic_list_unions::snk_h_ov250_flat(3);
+            SNK_ROOTS(held37, held37_2, (Any) held37_3, (std::variant<list<str>, str>) held37_4,
+                    (Any) tmp_1, (Any) held37_5, (list<str>) held37_6, (Int) i_1,
+                    (std::variant<T*, list<Int>, str>) pick_1,
                     (std::variant<T*, list<Int>, str>) p_1, (Any) held40,
                     (std::variant<T*, list<Int>, str>) p_2, (str) held40_2,
-                    (std::variant<T*, list<Int>, str>) p_3, (Any) tmp_1, (str) tmp_2,
+                    (std::variant<T*, list<Int>, str>) p_3, (Any) tmp_2, (str) tmp_3,
                     (str) held40_3, (std::variant<T*, list<Int>, str>) p_4,
-                    (std::variant<T*, list<Int>, str>) p_5, (Any) tmp_3, (Any) tmp_4,
+                    (std::variant<T*, list<Int>, str>) p_5, (Any) tmp_4, (Any) tmp_5,
                     (Any) held40_5, (std::variant<T*, list<Int>, str>) p_6,
                     (std::variant<T*, list<Int>, str>) p_7, (list<Int>) own42,
                     (std::variant<T*, list<Int>, str>) p_8, (std::variant<T*, list<Int>, str>) p_9,
                     (Int) snk_u, (std::variant<T*, list<Int>, str>) p_10,
                     (std::variant<T*, list<Int>, str>) p_11);
-    std::variant<list<str>, str> names_1 =
-            dynamic_list_unions::names(std::variant<list<str>, str, std::monostate>{
-            std::in_place_index<2>});  SNK_KEEP(names_1); SNK_CHECK_GC(37);
-    std::variant<list<str>, str> names_2 =
-            dynamic_list_unions::names(std::variant<list<str>, str, std::monostate>{
-            std::in_place_index<1>, "q"});  SNK_KEEP(names_2); SNK_CHECK(37);
-    std::variant<list<str>, str> names_3 =
-            dynamic_list_unions::names(std::variant<list<str>, str, std::monostate>{
-            std::in_place_index<0>, dynamic_list_unions::keep});  SNK_KEEP(names_3); SNK_CHECK(37);
-    py::print(flat_1, flat_2, dynamic_list_unions::union_text_(names_1),
-            dynamic_list_unions::union_text_(names_2), dynamic_list_unions::union_text_(names_3),
-            dynamic_list_unions::keep);  SNK_CHECK_GC(37);
+    Any held37_3 = dynamic_list_unions::names(Any());  SNK_KEEP(held37_3); SNK_CHECK_GC(37);
+    std::variant<list<str>, str> held37_4 =
+            dynamic_list_unions::snk_h_ov200_names(
+            std::variant<list<str>, str>{std::in_place_index<1>, "q"});
+            SNK_KEEP(held37_4); SNK_CHECK(37);
+    Any tmp_1 = py::dyn::box_list(dynamic_list_unions::keep, "list[str]");
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(37);
+    Any held37_5 = dynamic_list_unions::names(tmp_1);  SNK_KEEP(held37_5); SNK_CHECK(37);
+    list<str> held37_6 = dynamic_list_unions::keep;  SNK_KEEP(held37_6);
+    py::print_with(" ", " ", held37, held37_2);  SNK_CHECK_GC(37);
+    py::print_with(" ", " ", held37_3, dynamic_list_unions::union_text_(held37_4));
+            SNK_CHECK_GC(37);
+    py::print(held37_5, held37_6);  SNK_CHECK_GC(37);
     for (std::int64_t i_i_1 = 0; i_i_1 < 3; ) {  SNK_GC_POLL(38);
         const std::int64_t i_i_1_end_1 = py::range_block_end(i_i_1, 3, 1);
         for (; i_i_1 < i_i_1_end_1; i_i_1++) {  SNK_GC();
@@ -155,16 +183,16 @@ void snk_h_top()
             str held40_2 = str(dynamic_list_unions::union_repr_(p_2));
                     SNK_KEEP(held40_2); SNK_CHECK(40);
             std::variant<T*, list<Int>, str> p_3 = dynamic_list_unions::p;  SNK_KEEP(p_3);
-            Any tmp_1 = py::dyn::boxed(p_3);  SNK_KEEP(tmp_1); SNK_CHECK(40);
-            str tmp_2 = py::dyn::as_str(py::dyn::plain_text(tmp_1));
-                    SNK_KEEP(tmp_2); SNK_CHECK(40);
-            str held40_3 = py::format(tmp_2);  SNK_KEEP(held40_3);
+            Any tmp_2 = py::dyn::boxed(p_3);  SNK_KEEP(tmp_2); SNK_CHECK(40);
+            str tmp_3 = py::dyn::as_str(py::dyn::plain_text(tmp_2));
+                    SNK_KEEP(tmp_3); SNK_CHECK(40);
+            str held40_3 = py::format(tmp_3);  SNK_KEEP(held40_3);
             std::variant<T*, list<Int>, str> p_4 = dynamic_list_unions::p;  SNK_KEEP(p_4);
             bool held40_4 = p_4.index() == 0;
             std::variant<T*, list<Int>, str> p_5 = dynamic_list_unions::p;  SNK_KEEP(p_5);
-            Any tmp_3 = py::dyn::boxed(p_5);  SNK_KEEP(tmp_3); SNK_CHECK(40);
-            Any tmp_4 = py::dyn::type_of(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(40);
-            Any held40_5 = py::dyn::getattr(site_name_1, tmp_4);  SNK_KEEP(held40_5); SNK_CHECK(40);
+            Any tmp_4 = py::dyn::boxed(p_5);  SNK_KEEP(tmp_4); SNK_CHECK(40);
+            Any tmp_5 = py::dyn::type_of(tmp_4);  SNK_KEEP(tmp_5); SNK_CHECK(40);
+            Any held40_5 = py::dyn::getattr(site_name_1, tmp_5);  SNK_KEEP(held40_5); SNK_CHECK(40);
             py::print_in_turn(held40, held40_2, held40_3, held40_4, held40_5);  SNK_CHECK(40);
             // L41: if isinstance(p, list):
             //          p.append(4)
@@ -187,19 +215,19 @@ void snk_h_top()
             SNK_TRY {
                 // L45: print(len(p))
                 std::variant<T*, list<Int>, str> p_11 = dynamic_list_unions::p;  SNK_KEEP(p_11);
-                Any tmp_5 = py::dyn::boxed(p_11);  SNK_DROP(p_11); SNK_CHECK(45);
-                Int tmp_6 = py::dyn::len(tmp_5);  SNK_CHECK(45);
-                py::print(tmp_6);  SNK_CHECK(45);
+                Any tmp_6 = py::dyn::boxed(p_11);  SNK_DROP(p_11); SNK_CHECK(45);
+                Int tmp_7 = py::dyn::len(tmp_6);  SNK_CHECK(45);
+                py::print(tmp_7);  SNK_CHECK(45);
             } SNK_EXCEPT(TypeError, e) {
                 // L47: print(e)
-                str tmp_7 = py::exception_str(e);  SNK_CHECK(47);
-                py::print(tmp_7);  SNK_CHECK(47);
+                str tmp_8 = py::exception_str(e);  SNK_CHECK(47);
+                py::print(tmp_8);  SNK_CHECK(47);
             } SNK_END_GUARD
                     SNK_DROP(p_1, p_2, p_3, p_4, p_5, p_6, pick_1, held40);
-                    SNK_DROP(held40_2, held40_3, held40_5, tmp_1, tmp_2, tmp_3, tmp_4); SNK_PASS();
+                    SNK_DROP(held40_2, held40_3, held40_5, tmp_2, tmp_3, tmp_4, tmp_5); SNK_PASS();
         }
     }
-            SNK_DROP(names_1, names_2, names_3);
+            SNK_DROP(held37_3, held37_4, held37_5, held37_6, tmp_1);
     dynamic_list_unions::vals = py::stored_global<list<Any>>(
             list<Any>{py::box(Int(1)), py::box(str("a")),
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});  SNK_GC();

@@ -55,121 +55,121 @@ f 239 282 21 becomes
 322 27 return kinds, x
 f 286 325 21 becomes
 328 30 def texts(x):
-333 31 if isinstance(x, int):
-335 32 x = str(x) + "!"
-339 33 if isinstance(x, str):
-341 34 return x * 2
-344 35 return x
-f 329 345 30 texts
-348 30 def texts(x):
-352 31 if isinstance(x, int):
-354 32 x = str(x) + "!"
-358 33 if isinstance(x, str):
-360 34 return x * 2
-363 35 return x
-f 349 364 30 texts
-367 30 def texts(x):
-372 31 if isinstance(x, int):
-373 32 x = str(x) + "!"
-377 34 return x * 2
-f 368 379 30 texts
-382 30 def texts(x):
-386 31 if isinstance(x, int):
-387 32 x = str(x) + "!"
-391 33 if isinstance(x, str):
-393 34 return x * 2
-396 35 return x
-f 383 397 30 texts
-400 38 def passes(x, n):
-407 40 x = x * 0.5 if n else x
-417 41 return texts(x)
-f 401 426 38 passes
-429 38 def passes(x, n):
-434 40 x = x * 0.5 if n else x
-445 41 return texts(x)
-f 430 451 38 passes
-454 38 def passes(x, n):
-458 40 x = x * 0.5 if n else x
-460 41 return texts(x)
-f 455 465 38 passes
-468 44 def halves(x, k):
-488 45 x += k
-489 46 x //= 2
-491 47 return x
-f 469 492 44 halves
-495 44 def halves(x, k):
-518 45 x += k
-519 46 x //= 2
-521 47 return x
-f 496 522 44 halves
-525 44 def halves(x, k):
-530 45 x += k
-532 46 x //= 2
-533 47 return x
-f 526 534 44 halves
-537 50 def mandel(w, h, top):
-541 51 count = 0
-543 52 y = 0
-551 53 while y < h:
-555 54 x = 0
-556 55 while x < w:
-573 56 if x * 3.0 / w - top < y * 2.0 / h - 1:
-578 57 count = count + 1
-580 58 x = x + 1
-582 55 while x < w:
-593 56 if x * 3.0 / w - top < y * 2.0 / h - 1:
-640 57 count = count + 1
-642 58 x = x + 1
-645 59 y = y + 1
-648 60 return count
-f 538 649 50 mandel
-652 50 def mandel(w, h, top):
-759 51 count = 0
-760 52 y = 0
-761 53 while y < h:
-762 54 x = 0
-763 55 while x < w:
-766 56 if x * 3.0 / w - top < y * 2.0 / h - 1:
-776 57 count = count + 1
-778 58 x = x + 1
-780 59 y = y + 1
-782 60 return count
-f 653 783 50 mandel
-786 50 def mandel(w, h, top):
-898 51 count = 0
-899 52 y = 0
-900 53 while y < h:
-901 54 x = 0
-902 55 while x < w:
-905 56 if x * 3.0 / w - top < y * 2.0 / h - 1:
-917 57 count = count + 1
-919 58 x = x + 1
-921 59 y = y + 1
-923 60 return count
-f 787 924 50 mandel
-927 72 def told(name, x):
-931 73 print(name, x)
-f 928 932 72 told
-935 76 def main():
-950 77 told("collatz", collatz(1, 30))
-954 78 told("collatz", collatz(1.0, 6))
-958 79 told("becomes", becomes(7, 3))
-963 80 told("becomes", becomes(1.5, 2))
-967 81 told("texts", [texts(3), texts("ab"), texts(2.5)])
-985 82 told("passes", [passes(3, 0), passes(3, 1), passes(2.5, 0)])
-1004 83 told("halves", [halves(7, 2), halves(7.5, 2), halves(7, 0.5), halves(True, 1)])
-1023 84 told("mandel", [mandel(8, 6, 2.0), mandel(4, 4.0, 2)])
-1029 85 b = Box(3)
-1031 86 told("scaled", [b.scaled(2), b.scaled(0.5)])
-1035 87 try:
-1037 88 told("mixed", collatz("a", 3))
-l 1036 1040
-1042 90 print(type(e).__name__, e)
-l 1041 1044
-f 936 1045 76 main
-1048 93 main()
-f 1049 1053 1 <module>
-g 1097
-1098 93 main()
-g 1101
-1102 93 main()
+334 31 if isinstance(x, int):
+336 32 x = str(x) + "!"
+341 33 if isinstance(x, str):
+343 34 return x * 2
+349 35 return x
+f 329 356 30 texts
+359 30 def texts(x):
+363 31 if isinstance(x, int):
+365 32 x = str(x) + "!"
+369 33 if isinstance(x, str):
+371 34 return x * 2
+374 35 return x
+f 360 375 30 texts
+378 30 def texts(x):
+383 31 if isinstance(x, int):
+384 32 x = str(x) + "!"
+388 34 return x * 2
+f 379 390 30 texts
+393 30 def texts(x):
+397 31 if isinstance(x, int):
+398 32 x = str(x) + "!"
+402 33 if isinstance(x, str):
+404 34 return x * 2
+407 35 return x
+f 394 408 30 texts
+411 38 def passes(x, n):
+417 40 x = x * 0.5 if n else x
+427 41 return texts(x)
+f 412 430 38 passes
+433 38 def passes(x, n):
+438 40 x = x * 0.5 if n else x
+449 41 return texts(x)
+f 434 453 38 passes
+456 38 def passes(x, n):
+460 40 x = x * 0.5 if n else x
+462 41 return texts(x)
+f 457 467 38 passes
+470 44 def halves(x, k):
+490 45 x += k
+491 46 x //= 2
+493 47 return x
+f 471 494 44 halves
+497 44 def halves(x, k):
+520 45 x += k
+521 46 x //= 2
+523 47 return x
+f 498 524 44 halves
+527 44 def halves(x, k):
+532 45 x += k
+534 46 x //= 2
+535 47 return x
+f 528 536 44 halves
+539 50 def mandel(w, h, top):
+543 51 count = 0
+545 52 y = 0
+553 53 while y < h:
+557 54 x = 0
+558 55 while x < w:
+575 56 if x * 3.0 / w - top < y * 2.0 / h - 1:
+580 57 count = count + 1
+582 58 x = x + 1
+584 55 while x < w:
+595 56 if x * 3.0 / w - top < y * 2.0 / h - 1:
+642 57 count = count + 1
+644 58 x = x + 1
+647 59 y = y + 1
+650 60 return count
+f 540 651 50 mandel
+654 50 def mandel(w, h, top):
+761 51 count = 0
+762 52 y = 0
+763 53 while y < h:
+764 54 x = 0
+765 55 while x < w:
+768 56 if x * 3.0 / w - top < y * 2.0 / h - 1:
+778 57 count = count + 1
+780 58 x = x + 1
+782 59 y = y + 1
+784 60 return count
+f 655 785 50 mandel
+788 50 def mandel(w, h, top):
+900 51 count = 0
+901 52 y = 0
+902 53 while y < h:
+903 54 x = 0
+904 55 while x < w:
+907 56 if x * 3.0 / w - top < y * 2.0 / h - 1:
+919 57 count = count + 1
+921 58 x = x + 1
+923 59 y = y + 1
+925 60 return count
+f 789 926 50 mandel
+929 72 def told(name, x):
+933 73 print(name, x)
+f 930 934 72 told
+937 76 def main():
+952 77 told("collatz", collatz(1, 30))
+956 78 told("collatz", collatz(1.0, 6))
+960 79 told("becomes", becomes(7, 3))
+965 80 told("becomes", becomes(1.5, 2))
+969 81 told("texts", [texts(3), texts("ab"), texts(2.5)])
+987 82 told("passes", [passes(3, 0), passes(3, 1), passes(2.5, 0)])
+1006 83 told("halves", [halves(7, 2), halves(7.5, 2), halves(7, 0.5), halves(True, 1)])
+1025 84 told("mandel", [mandel(8, 6, 2.0), mandel(4, 4.0, 2)])
+1031 85 b = Box(3)
+1033 86 told("scaled", [b.scaled(2), b.scaled(0.5)])
+1037 87 try:
+1039 88 told("mixed", collatz("a", 3))
+l 1038 1042
+1044 90 print(type(e).__name__, e)
+l 1043 1046
+f 938 1047 76 main
+1050 93 main()
+f 1051 1055 1 <module>
+g 1099
+1100 93 main()
+g 1103
+1104 93 main()

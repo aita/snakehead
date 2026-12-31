@@ -75,7 +75,7 @@ void taken_at(Int n)
     SNK_DEF("taken_at", 12, void);
 
     list<std::variant<Int, str>> mine;
-    const bool mine_own_1 = mine.unshared();
+    py::ListNote mine_own_1 = mine.look();
     // L14: for i in range(n):
     //          mine.append(ITEMS.pop((i * 37) % 100))
     //          while mine:
@@ -376,7 +376,7 @@ void main()
     Int tmp_2 = py::len(py::load_global(threads_dynamic_pop::EQUAL));  SNK_CHECK(79);
     std::int64_t held79 = tmp_2.value();
     list<std::variant<Same*, str>> comp_3;  SNK_KEEP(comp_3);
-    const bool comp_own_1 = comp_3.unshared();
+    py::ListNote comp_own_1 = comp_3.look();
     {
         auto held = py::load_global(threads_dynamic_pop::EQUAL);  SNK_KEEP(held);
         for (std::variant<Same*, str> x : held) {  SNK_KEEP(x); SNK_GC_POLL(79);

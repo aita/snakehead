@@ -294,9 +294,9 @@ void Rows::snk_u_ZuZusetitem_Zu(Any at, Any v)
 // L49: def __init__(self):
 SNK_SMALL void Early::init_()
 {
-    SNK_DEF("__init__", 49, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 49, void);
 
-    this->log = py::stored<list<str>>(this, list<str>());  SNK_GC();
+    this->log = py::stored<Any>(this, py::box(list<Any>::to_fill()));  SNK_GC_WITH(this);
     // L51: self.cells = {}
     Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(51);
     this->cells = py::stored<Any>(this, tmp_1);
@@ -307,13 +307,16 @@ std::variant<Int, str> Early::snk_u_ZuZugetitem_Zu(Any key)
 {
     SNK_DEF("__getitem__", 53, std::variant<Int, str>);
 
-    this->log.append("get");
-    // L55: what = "pair" if isinstance(key, tuple) else "one"
-    bool tmp_1 = py::dyn::is_tuple_value(key);  SNK_CHECK(55);
+    static constinit const py::dyn::Site site_append_1{"append"};
+    static constinit const py::dyn::Site site_append_2{"append"};
             SNK_ROOTS(this, key, (str) what, (str) tmp_3, (py::shadow::ErasedWide) held,
                     (Any) tmp_4, (std::variant<Int, str>) tmp_6);
+    py::dyn::callmethod(site_append_1, this->log, {py::box(str("get"))});  SNK_CHECK_GC(54);
+    // L55: what = "pair" if isinstance(key, tuple) else "one"
+    bool tmp_1 = py::dyn::is_tuple_value(key);  SNK_CHECK(55);
     str what = tmp_1 ? str("pair") : str("one");  SNK_KEEP(what); SNK_GC();
-    this->log.append(what);  SNK_DROP(what);
+    py::dyn::callmethod(site_append_2, this->log, {py::box(what)});
+            SNK_DROP(what); SNK_CHECK_GC(56);
     // L57: if not isinstance(key, tuple):
     //          return "row " + str(key)
     bool tmp_2 = py::dyn::is_tuple_value(key);  SNK_CHECK(57);
@@ -334,11 +337,13 @@ std::variant<Int, str> Early::snk_u_ZuZugetitem_Zu(Any key)
 }
 
 // L62: def __setitem__(self, key, v):
-void Early::snk_u_ZuZusetitem_Zu(Any key, Any v)
+void Early::snk_u_ZuZusetitem_Zu(Any key, std::variant<Int, str> v)
 {
     SNK_DEF("__setitem__", 62, void);
 
-    this->log.append("set");
+    static constinit const py::dyn::Site site_append_1{"append"};
+            SNK_ROOTS(this, key, v, (Any) tmp_2, (Any) snk_u, (Any) snk_u_1, (Any) tmp_5);
+    py::dyn::callmethod(site_append_1, this->log, {py::box(str("set"))});  SNK_CHECK_GC(63);
     // L64: if isinstance(key, tuple) and key[0] == 9:
     //          raise KeyError(key)
     //      elif isinstance(key, tuple):
@@ -348,7 +353,7 @@ void Early::snk_u_ZuZusetitem_Zu(Any key, Any v)
     //      else:
     //          self.cells[key] = v
     bool tmp_1 = py::dyn::is_tuple_value(key);  SNK_CHECK(64);
-    bool and_1 = tmp_1;  SNK_ROOTS(this, key, v, (Any) tmp_2, (Any) snk_u, (Any) tmp_5);
+    bool and_1 = tmp_1;
     if (and_1) {
         Any tmp_2 = py::dyn::getitem(key, py::box(Int(0)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(64);
         bool tmp_3 = py::dyn::eq(tmp_2, py::box(Int(9)));  SNK_DROP(tmp_2); SNK_CHECK_GC(64);
@@ -367,9 +372,11 @@ void Early::snk_u_ZuZusetitem_Zu(Any key, Any v)
         bool tmp_4 = py::dyn::is_tuple_value(key);  SNK_CHECK(66);
         if (tmp_4) {
             // L67: self.cells[key[0]] = v
-            Any snk_u = this->cells;  SNK_KEEP(snk_u);
+            Any snk_u = std::visit([](const auto& v) { return py::box(v); }, v);
+                    SNK_KEEP(snk_u); SNK_GC();
+            Any snk_u_1 = this->cells;  SNK_KEEP(snk_u_1);
             Any tmp_5 = py::dyn::getitem(key, py::box(Int(0)));  SNK_KEEP(tmp_5); SNK_CHECK_GC(67);
-            py::dyn::setitem(snk_u, tmp_5, v);  SNK_CHECK(67);
+            py::dyn::setitem(snk_u_1, tmp_5, snk_u);  SNK_CHECK(67);
         } else {
             // L68: elif key == 7:
             //          raise ValueError("seven")
@@ -380,7 +387,8 @@ void Early::snk_u_ZuZusetitem_Zu(Any key, Any v)
                 // L69: raise ValueError("seven")
                 SNK_RAISE(py::exception_with<ValueError>(py::box(str("seven"))), 69);
             } else {
-                py::dyn::setitem(this->cells, key, v);  SNK_CHECK(71);
+                py::dyn::setitem(this->cells, key,
+                        std::visit([](const auto& v) { return py::box(v); }, v));  SNK_CHECK_GC(71);
             }
         }
     }
@@ -505,69 +513,65 @@ SNK_SMALL Any say(Any x, str what)
 }
 
 // L137: def swap(m, i, j):
-SNK_SMALL void swap(Rows* m, Any i, Any j)
+void swap(Any m, Int i, Int j)
 {
     SNK_DEF("swap", 137, void);
-    SNK_ROOTS(m, i, j, (Any) _getitem_1, (py::shadow::ErasedWide) held);
+    SNK_ROOTS(m, i, j, (Any) tmp_1, (Any) tmp_2, (py::shadow::ErasedWide) held);
 
     // L138: m[i], m[j] = m[j], m[i]
-    Any _getitem_1 = m->snk_u_ZuZugetitem_Zu(j);  SNK_KEEP(_getitem_1); SNK_CHECK_GC(138);
-    Any _getitem_2 = m->snk_u_ZuZugetitem_Zu(i);  SNK_CHECK(138);
-    auto held = std::pair<Any, Any>{_getitem_1, _getitem_2};  SNK_KEEP(held); SNK_DROP(_getitem_1);
+    Any tmp_1 = py::dyn::getitem(m, py::box(j));  SNK_KEEP(tmp_1); SNK_CHECK_GC(138);
+    Any tmp_2 = py::dyn::getitem(m, py::box(i));  SNK_KEEP(tmp_2); SNK_CHECK_GC(138);
+    auto held = std::pair<Any, Any>{tmp_1, tmp_2};  SNK_KEEP(held); SNK_DROP(tmp_1, tmp_2);
     auto& [unpacked138, unpacked138_2] = held;
-    m->snk_u_ZuZusetitem_Zu(i, unpacked138);  SNK_DROP(i); SNK_CHECK(138);
-    m->snk_u_ZuZusetitem_Zu(j, unpacked138_2);  SNK_CHECK(138);
+    py::dyn::setitem(m, py::box(i), unpacked138);  SNK_DROP(i); SNK_CHECK_GC(138);
+    py::dyn::setitem(m, py::box(j), unpacked138_2);  SNK_DROP(j, m); SNK_CHECK_GC(138);
 }
 
 // L141: def order(m):
-void order(Rows* m)
+void order(Any m)
 {
     SNK_DEF("order", 141, void);
-    SNK_ROOTS(m, (Any) _getitem_1, (Any) say_1, (Any) _getitem_2, (py::shadow::ErasedWide) held,
-            (Any) say_3, (Any) say_4, (Any) say_5, (Any) say_6, (Any) say_7, (Any) say_8,
-            (Any) say_9, (Any) say_10);
+    SNK_ROOTS(m, (Any) tmp_1, (Any) say_1, (Any) tmp_2, (py::shadow::ErasedWide) held, (Any) say_3,
+            (Any) say_4, (Any) say_5, (Any) say_6, (Any) say_7, (Any) say_8, (Any) say_9,
+            (Any) say_10);
 
     // L142: m[say(0, "index 1")], m[say(1, "index 2")] = say(m[1], "value 1"), say(m[0], "value 2")
-    Any _getitem_1 = m->snk_u_ZuZugetitem_Zu(py::box(Int(1)));
-            SNK_KEEP(_getitem_1); SNK_CHECK_GC(142);
-    Any say_1 = dynamic_index_apart::say(_getitem_1, "value 1");
-            SNK_KEEP(say_1); SNK_DROP(_getitem_1);
-    Any _getitem_2 = m->snk_u_ZuZugetitem_Zu(py::box(Int(0)));
-            SNK_KEEP(_getitem_2); SNK_CHECK_GC(142);
-    Any say_2 = dynamic_index_apart::say(_getitem_2, "value 2");  SNK_DROP(_getitem_2);
+    Any tmp_1 = py::dyn::getitem(m, py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(142);
+    Any say_1 = dynamic_index_apart::say(tmp_1, "value 1");  SNK_KEEP(say_1); SNK_DROP(tmp_1);
+    Any tmp_2 = py::dyn::getitem(m, py::box(Int(0)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(142);
+    Any say_2 = dynamic_index_apart::say(tmp_2, "value 2");  SNK_DROP(tmp_2);
     auto held = std::pair<Any, Any>{say_1, say_2};  SNK_KEEP(held); SNK_DROP(say_1);
     auto& [unpacked142, unpacked142_2] = held;
     // L142: m[say(0, "index 1")], m[say(1, "index 2")] = say(m[1], "value 1"), say(m[0], "value 2")
     Any say_3 = dynamic_index_apart::say(py::box(Int(0)), "index 1");  SNK_KEEP(say_3); SNK_GC();
-    m->snk_u_ZuZusetitem_Zu(say_3, unpacked142);  SNK_DROP(say_3); SNK_CHECK(142);
+    py::dyn::setitem(m, say_3, unpacked142);  SNK_DROP(say_3); SNK_CHECK(142);
     // L142: m[say(0, "index 1")], m[say(1, "index 2")] = say(m[1], "value 1"), say(m[0], "value 2")
     Any say_4 = dynamic_index_apart::say(py::box(Int(1)), "index 2");  SNK_KEEP(say_4); SNK_GC();
-    m->snk_u_ZuZusetitem_Zu(say_4, unpacked142_2);  SNK_DROP(say_4); SNK_CHECK(142);
+    py::dyn::setitem(m, say_4, unpacked142_2);  SNK_DROP(say_4); SNK_CHECK(142);
     // L143: m[say(2, "index 3"), say(1, "index 4")] = say(5.5, "value 3")
     Any say_5 = dynamic_index_apart::say(py::box(5.5), "value 3");  SNK_KEEP(say_5); SNK_GC();
     Any say_6 = dynamic_index_apart::say(py::box(Int(2)), "index 3");  SNK_KEEP(say_6); SNK_GC();
     Any say_7 = dynamic_index_apart::say(py::box(Int(1)), "index 4");  SNK_KEEP(say_7); SNK_GC();
-    m->snk_u_ZuZusetitem_Zu(py::box(std::pair<Any, Any>{say_6, say_7}), say_5);
+    py::dyn::setitem(m, py::box(std::pair<Any, Any>{say_6, say_7}), say_5);
             SNK_DROP(say_5, say_6, say_7); SNK_CHECK_GC(143);
     // L144: say(m, "object")[say(1, "index 5")] = say([8.0, 9.0, 10.0], "value 4")
     Any say_8 = dynamic_index_apart::say(
             py::box(list<Any>{py::box(8.0), py::box(9.0), py::box(10.0)}), "value 4");
             SNK_KEEP(say_8); SNK_GC();
-    Any say_9 = dynamic_index_apart::say(py::box(m), "object");
-            SNK_KEEP(say_9); SNK_DROP(m); SNK_GC();
+    Any say_9 = dynamic_index_apart::say(m, "object");  SNK_KEEP(say_9); SNK_DROP(m);
     Any say_10 = dynamic_index_apart::say(py::box(Int(1)), "index 5");  SNK_KEEP(say_10); SNK_GC();
     py::dyn::setitem(say_9, say_10, say_8);  SNK_CHECK(144);
 }
 
 // L147: def total(m, w, h):
-Any total(Flat* m, Int w, Int h)
+Any total(Any m, Int w, Int h)
 {
     SNK_DEF("total", 147, Any);
 
     Any t = py::dyn::unbound();
             SNK_ROOTS(m, w, h, t, (Int) y_from_1, (Int) y_to_1, (py::RangeLoop<true>) y_range_1,
                     (Int) y_big_1, (Int) x_from_1, (Int) x_to_1, (py::RangeLoop<true>) x_range_1,
-                    (Int) x_big_1, (Any) value_2, (Any) tmp_1, (Any) value_1, (Any) tmp_3);
+                    (Int) x_big_1, (Any) tmp_1, (Any) tmp_3);
     t = py::box(0.0);  SNK_KEEP(t); SNK_GC();
     // L149: for y in range(h):
     //           for x in range(w):
@@ -600,189 +604,24 @@ Any total(Flat* m, Int w, Int h)
                 Int x_big_1;  SNK_KEEP(x_big_1);
                 for (; x_range_1.next(x_big_1); ) {
                             SNK_KEEP(x_big_1); SNK_KEEP_MOVED(x_range_1); SNK_GC_POLL(150);
-                    Any value_2;  SNK_KEEP(value_2);
-                    bool quick_2 = false;
-                    if (py::quick_room(1)) {
-                        while (!quick_2) {
-                            double real_7 = 0.0;
-                            if (!py::dyn::quick_real(t, real_7))
-                                break;
-                            const double real_8 = real_7 * 0.5;
-                            std::int64_t x_1 = 0;
-                            if (!py::quick_int(x_big_1, x_1))
-                                break;
-                            std::int64_t y_2 = 0;
-                            if (!py::quick_int(y_big_1, y_2))
-                                break;
-                            const py::Descriptor* type_2 = py::type_of(m);
-                            if (type_2 == &Flat::descriptor) {
-                                if (!py::field_is_set(m, &Flat::fields_set_, 2))
-                                    break;
-                                const Any data_3 = m->data;
-                                if (!py::field_is_set(m, &Flat::fields_set_, 0))
-                                    break;
-                                std::int64_t width_3 = 0;
-                                if (!py::quick_int(m->width, width_3))
-                                    break;
-                                std::int64_t n_5 = 0;
-                                if (!py::quick_mul(y_2, width_3, n_5))
-                                    break;
-                                std::int64_t n_6 = 0;
-                                if (!py::quick_add(n_5, x_1, n_6))
-                                    break;
-                                std::int64_t size_3 = 0;
-                                if (!py::dyn::quick_length(data_3, size_3))
-                                    break;
-                                std::int64_t at_3 = 0;
-                                if (!py::quick_index(n_6, size_3, at_3))
-                                    break;
-                                const Any item_3 = py::dyn::quick_part(data_3, at_3);
-                                double real_9 = 0.0;
-                                if (!py::dyn::quick_real(item_3, real_9))
-                                    break;
-                                const double real_10 = real_8 + real_9;
-                                value_2 = py::box(real_10);
-                                quick_2 = true;
-                                break;
-                            }
-                            if (type_2 == &Late::descriptor) {
-                                if (!py::field_is_set(static_cast<Late*>(m), &Flat::fields_set_, 2))
-                                    break;
-                                const Any data_4 = static_cast<Late*>(m)->data;
-                                if (!py::field_is_set(static_cast<Late*>(m), &Flat::fields_set_, 0))
-                                    break;
-                                std::int64_t width_4 = 0;
-                                if (!py::quick_int(static_cast<Late*>(m)->width, width_4))
-                                    break;
-                                std::int64_t n_7 = 0;
-                                if (!py::quick_mul(y_2, width_4, n_7))
-                                    break;
-                                std::int64_t n_8 = 0;
-                                if (!py::quick_add(n_7, x_1, n_8))
-                                    break;
-                                std::int64_t size_4 = 0;
-                                if (!py::dyn::quick_length(data_4, size_4))
-                                    break;
-                                std::int64_t at_4 = 0;
-                                if (!py::quick_index(n_8, size_4, at_4))
-                                    break;
-                                const Any item_4 = py::dyn::quick_part(data_4, at_4);
-                                double real_11 = 0.0;
-                                if (!py::dyn::quick_real(item_4, real_11))
-                                    break;
-                                const double real_12 = real_8 + real_11;
-                                value_2 = py::box(real_12);
-                                quick_2 = true;
-                                break;
-                            }
-                            break;
-                        }
-                    }
-                            SNK_KEEP(value_2);
-                    if (!quick_2) {
-                        Any tmp_1 = py::dyn::mul(t, py::box(0.5));  SNK_KEEP(tmp_1); SNK_CHECK(151);
-                        Any _getitem_1 = m->snk_u_ZuZugetitem_Zu(
-                                py::box(std::pair<Any, Any>{py::box(x_big_1), py::box(y_big_1)}));
-                                SNK_CHECK(151);
-                        Any tmp_2 = py::dyn::add(tmp_1, _getitem_1);
-                                SNK_DROP(tmp_1); SNK_CHECK(151);
-                        value_2 = tmp_2;  SNK_KEEP(value_2); SNK_CHECK(151);
-                    }
-                    t = value_2;  SNK_KEEP(t); SNK_DROP(value_2);
+                    // L151: t = t * 0.5 + m[x, y]
+                    Any tmp_1 = py::dyn::mul(t, py::box(0.5));  SNK_KEEP(tmp_1); SNK_CHECK(151);
+                    Any tmp_2 = py::dyn::getitem(m,
+                            py::box(std::pair<Any, Any>{py::box(x_big_1), py::box(y_big_1)}));
+                            SNK_CHECK(151);
+                    t = py::dyn::add(tmp_1, tmp_2);  SNK_KEEP(t); SNK_DROP(tmp_1); SNK_CHECK(151);
                 }
             } else {
                 for (std::int64_t x = x_a_1; x < x_b_1; ) {  SNK_GC_POLL(150);
                     const std::int64_t x_end_1 = py::range_block_end(x, x_b_1, 1);
                     for (; x < x_end_1; x++) {  SNK_GC();
-                        Any value_1;  SNK_KEEP(value_1);
-                        bool quick_1 = false;
-                        if (py::quick_room(1)) {
-                            while (!quick_1) {
-                                double real_1 = 0.0;
-                                if (!py::dyn::quick_real(t, real_1))
-                                    break;
-                                const double real_2 = real_1 * 0.5;
-                                std::int64_t y_1 = 0;
-                                if (!py::quick_int(y_big_1, y_1))
-                                    break;
-                                const py::Descriptor* type_1 = py::type_of(m);
-                                if (type_1 == &Flat::descriptor) {
-                                    if (!py::field_is_set(m, &Flat::fields_set_, 2))
-                                        break;
-                                    const Any data_1 = m->data;
-                                    if (!py::field_is_set(m, &Flat::fields_set_, 0))
-                                        break;
-                                    std::int64_t width_1 = 0;
-                                    if (!py::quick_int(m->width, width_1))
-                                        break;
-                                    std::int64_t n_1 = 0;
-                                    if (!py::quick_mul(y_1, width_1, n_1))
-                                        break;
-                                    std::int64_t n_2 = 0;
-                                    if (!py::quick_add(n_1, x, n_2))
-                                        break;
-                                    std::int64_t size_1 = 0;
-                                    if (!py::dyn::quick_length(data_1, size_1))
-                                        break;
-                                    std::int64_t at_1 = 0;
-                                    if (!py::quick_index(n_2, size_1, at_1))
-                                        break;
-                                    const Any item_1 = py::dyn::quick_part(data_1, at_1);
-                                    double real_3 = 0.0;
-                                    if (!py::dyn::quick_real(item_1, real_3))
-                                        break;
-                                    const double real_4 = real_2 + real_3;
-                                    value_1 = py::box(real_4);
-                                    quick_1 = true;
-                                    break;
-                                }
-                                if (type_1 == &Late::descriptor) {
-                                    if (!py::field_is_set(static_cast<Late*>(m), &Flat::fields_set_,
-                                            2))
-                                        break;
-                                    const Any data_2 = static_cast<Late*>(m)->data;
-                                    if (!py::field_is_set(static_cast<Late*>(m), &Flat::fields_set_,
-                                            0))
-                                        break;
-                                    std::int64_t width_2 = 0;
-                                    if (!py::quick_int(static_cast<Late*>(m)->width, width_2))
-                                        break;
-                                    std::int64_t n_3 = 0;
-                                    if (!py::quick_mul(y_1, width_2, n_3))
-                                        break;
-                                    std::int64_t n_4 = 0;
-                                    if (!py::quick_add(n_3, x, n_4))
-                                        break;
-                                    std::int64_t size_2 = 0;
-                                    if (!py::dyn::quick_length(data_2, size_2))
-                                        break;
-                                    std::int64_t at_2 = 0;
-                                    if (!py::quick_index(n_4, size_2, at_2))
-                                        break;
-                                    const Any item_2 = py::dyn::quick_part(data_2, at_2);
-                                    double real_5 = 0.0;
-                                    if (!py::dyn::quick_real(item_2, real_5))
-                                        break;
-                                    const double real_6 = real_2 + real_5;
-                                    value_1 = py::box(real_6);
-                                    quick_1 = true;
-                                    break;
-                                }
-                                break;
-                            }
-                        }
-                                SNK_KEEP(value_1);
-                        if (!quick_1) {
-                            Any tmp_3 = py::dyn::mul(t, py::box(0.5));
-                                    SNK_KEEP(tmp_3); SNK_CHECK(151);
-                            Any _getitem_2 = m->snk_u_ZuZugetitem_Zu(
-                                    py::box(std::pair<Any, Any>{py::box(Int(x)),
-                                    py::box(y_big_1)}));  SNK_CHECK(151);
-                            Any tmp_4 = py::dyn::add(tmp_3, _getitem_2);
-                                    SNK_DROP(tmp_3); SNK_CHECK(151);
-                            value_1 = tmp_4;  SNK_KEEP(value_1); SNK_CHECK(151);
-                        }
-                        t = value_1;  SNK_KEEP(t); SNK_DROP(value_1);
+                        // L151: t = t * 0.5 + m[x, y]
+                        Any tmp_3 = py::dyn::mul(t, py::box(0.5));  SNK_KEEP(tmp_3); SNK_CHECK(151);
+                        Any tmp_4 = py::dyn::getitem(m,
+                                py::box(std::pair<Any, Any>{py::box(Int(x)), py::box(y_big_1)}));
+                                SNK_CHECK(151);
+                        t = py::dyn::add(tmp_3, tmp_4);
+                                SNK_KEEP(t); SNK_DROP(tmp_3); SNK_CHECK(151);
                     }
                 }
             }
@@ -793,7 +632,7 @@ Any total(Flat* m, Int w, Int h)
 }
 
 // L155: def rows(m, h):
-Any rows(Rows* m, Int h)
+Any rows(Any m, Int h)
 {
     SNK_DEF("rows", 155, Any);
 
@@ -815,11 +654,11 @@ Any rows(Rows* m, Int h)
                     SNK_KEEP(y_big_1); SNK_KEEP_MOVED(y_range_1); SNK_GC_POLL(156);
             list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
             Any c;  SNK_KEEP(c);
-            Any _getitem_1 = m->snk_u_ZuZugetitem_Zu(py::box(y_big_1));  SNK_CHECK(156);
-            py::dyn::Loop loop_1 = py::dyn::loop(_getitem_1);  SNK_KEEP(loop_1); SNK_CHECK(156);
+            Any tmp_1 = py::dyn::getitem(m, py::box(y_big_1));  SNK_CHECK(156);
+            py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK(156);
             while (loop_1.next(c)) {  SNK_KEEP(c); SNK_GC_POLL(156);
-                Any tmp_1 = py::dyn::mul(c, py::box(Int(2)));  SNK_CHECK(156);
-                comp_2.append(tmp_1);  SNK_CHECK(156);
+                Any tmp_2 = py::dyn::mul(c, py::box(Int(2)));  SNK_CHECK(156);
+                comp_2.append(tmp_2);  SNK_CHECK(156);
             }
                     SNK_DROP(loop_1, c); SNK_CHECK(156);
             comp.append(py::box(comp_2));  SNK_DROP(comp_2); SNK_CHECK(156);
@@ -831,36 +670,30 @@ Any rows(Rows* m, Int h)
 }
 
 // L159: def change(m):
-Int change(Rows* m)
+Int change(Any m)
 {
     SNK_DEF("change", 159, Int);
-    SNK_ROOTS(m, (Any) object160_4, (std::pair<Int, Int>) key161_6, (Any) aug_item161_4,
-            (Any) snk_u, (Any) _getitem_1, (py::shadow::ErasedWide) held, (Int) x,
-            (py::shadow::ErasedWide) held_2);
+    SNK_ROOTS(m, (Any) object160_4, (std::pair<Int, Int>) key161_6, (Any) snk_u, (Any) tmp_1,
+            (py::shadow::ErasedWide) held, (Int) x, (py::shadow::ErasedWide) held_2);
 
-    Any object160_4 = m->snk_u_ZuZugetitem_Zu(py::box(Int(1)));
+    Any object160_4 = py::dyn::getitem(m, py::box(Int(1)));
             SNK_KEEP(object160_4); SNK_CHECK_GC(160);
     py::dyn::aug_item(py::dyn::Op(50), object160_4, py::box(Int(0)), py::box(Int(3)));
             SNK_CHECK_GC(160);
     std::pair<Int, Int> key161_6 = std::pair<Int, Int>{1, 1};  SNK_KEEP(key161_6);
-    Any aug_item161_4 = m->snk_u_ZuZugetitem_Zu(py::box(key161_6));
-            SNK_KEEP(aug_item161_4); SNK_CHECK_GC(161);
-    aug_item161_4 = py::dyn::iadd(aug_item161_4, py::box(Int(4)));
-            SNK_KEEP(aug_item161_4); SNK_CHECK_GC(161);
-    m->snk_u_ZuZusetitem_Zu(py::box(key161_6), aug_item161_4);  SNK_CHECK_GC(161);
+    py::dyn::aug_item(py::dyn::Op(50), m, py::box(key161_6), py::box(Int(4)));  SNK_CHECK_GC(161);
     // L162: m[0][1:] = [6.0, 7.0]
     Any snk_u = py::box(list<Any>{py::box(6.0), py::box(7.0)});  SNK_KEEP(snk_u); SNK_GC();
-    Any _getitem_1 = m->snk_u_ZuZugetitem_Zu(py::box(Int(0)));
-            SNK_KEEP(_getitem_1); SNK_CHECK_GC(162);
+    Any tmp_1 = py::dyn::getitem(m, py::box(Int(0)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(162);
     py::dyn::run(py::dyn::Op(49), "setslice",
-            {_getitem_1, py::box(Int(1)), Any(), Any(), snk_u,
+            {tmp_1, py::box(Int(1)), Any(), Any(), snk_u,
             py::box(&::snk::_dyn_slice::slice::descriptor)});
-            SNK_DROP(_getitem_1, aug_item161_4, key161_6, object160_4, snk_u); SNK_CHECK_GC(162);
+            SNK_DROP(key161_6, object160_4, snk_u, tmp_1); SNK_CHECK_GC(162);
     auto held = std::tuple<Int, double, std::pair<Int, Int>>{1, 2.5, std::pair<Int, Int>{3, 4}};
             SNK_KEEP(held);
     auto& [unpacked163, unpacked163_2, unpacked163_3] = held;
     Int x = unpacked163;  SNK_KEEP(x);
-    m->snk_u_ZuZusetitem_Zu(py::box(std::pair<Any, Any>{py::box(Int(2)), py::box(Int(0))}),
+    py::dyn::setitem(m, py::box(std::pair<Any, Any>{py::box(Int(2)), py::box(Int(0))}),
             py::box(unpacked163_2));  SNK_DROP(m); SNK_CHECK_GC(163);
     auto held_2 = unpacked163_3;  SNK_KEEP(held_2);
     auto& [a, b] = held_2;
@@ -879,23 +712,24 @@ SNK_SMALL Int either(Unsure* u, bool flag)
 }
 
 // L172: def maybe(e, there):
-std::variant<Int, str> maybe(Early* e, bool there)
+std::variant<Int, str> maybe(Any e, bool there)
 {
     SNK_DEF("maybe", 172, std::variant<Int, str>);
 
     std::variant<Int, str> result = {};
-    Early* r = there ? e : nullptr;
-            SNK_ROOTS(result, r, (std::variant<Int, str>) _getitem_1, (str) tmp_1);
+    Any r = py::dyn::unbound();
+            SNK_ROOTS(e, result, r, (Any) tmp_1, (std::variant<Int, str>) tmp_2, (str) tmp_3);
+    r = there ? e : Any();  SNK_KEEP(r); SNK_DROP(e); SNK_GC();
     SNK_TRY {
         // L175: return r[1]
-        SNK_REQUIRE(py::not_none_or(r, "'NoneType' object is not subscriptable"), 175);  SNK_GC();
-        std::variant<Int, str> _getitem_1 = py::not_none(r)->snk_u_ZuZugetitem_Zu(py::box(Int(1)));
-                SNK_KEEP(_getitem_1); SNK_CHECK_GC(175);
-        result = _getitem_1;  SNK_KEEP(result);
+        Any tmp_1 = py::dyn::getitem(r, py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(175);
+        std::variant<Int, str> tmp_2 = py::dyn::to_union<std::variant<Int, str>>(tmp_1,
+                "int | str");  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(175);
+        result = tmp_2;  SNK_KEEP(result);
     } SNK_EXCEPT(TypeError, ex) {
         // L177: return str(ex)
-        str tmp_1 = py::exception_own_str(ex);  SNK_KEEP(tmp_1); SNK_CHECK_GC(177);
-        result = std::variant<Int, str>{std::in_place_index<1>, tmp_1};  SNK_KEEP(result);
+        str tmp_3 = py::exception_own_str(ex);  SNK_KEEP(tmp_3); SNK_CHECK_GC(177);
+        result = std::variant<Int, str>{std::in_place_index<1>, tmp_3};  SNK_KEEP(result);
     } SNK_END_TRY
     return result;
 }
@@ -980,31 +814,40 @@ SNK_SMALL void bad_seven(Any e)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Unsure>) unsure_obj, (py::stack<Unsure>) unsure_obj_1, (Rows*) rows_1,
-            (Flat*) flat_1, (Any) v, (Any) tmp_1, (Int) y_2, (Any) v_1, (Any) tmp_2, (Int) y_4,
-            (Any) held207, (Any) held207_2, (Any) held207_3, (Int) held207_4, (Any) held207_5,
-            (Int) held207_6, (Int) held207_7, (Any) _getitem_1, (Any) _getitem_2,
-            (py::shadow::ErasedWide) held, (Any) snk_u, (Int) tmp_3, (Early*) early_1,
-            (Below*) below_1, (py::shadow::ErasedWide) held_2, (Early*) e_item_1, (Any) v_2,
-            (Early*) e_1, (Any) v_3, (Early*) e_2, (Early*) e_3, (std::variant<Int, str>) held215,
-            (Early*) e_4, (std::variant<Int, str>) held215_2, (Early*) e_5, (list<str>) held215_3,
-            (Early*) e_6, (Any) held215_4, (Early*) e_7, (std::variant<Int, str>) held215_5,
-            (Early*) e_8, (std::variant<Int, str>) held215_6, (Any) tmp_4, (Early*) e_9,
-            (Any) tmp_5, (Early*) e_10, (Any) tmp_6, (Any) held220, (Int) held220_2,
-            (Int) held220_3, (Any) held220_4, (Any) snk_u_1, (Any) tmp_7, (Int) either_1,
-            (Int) either_2, (Named*) named_1, (Int) snk_u_2, (Int) _getitem_3, (Any) tmp_8);
 
+    static constinit const py::dyn::Site site_data_1{"data"};
+    static constinit const py::dyn::Site site_size_1{"size"};
+    static constinit const py::dyn::Site site_data_2{"data"};
+    static constinit const py::dyn::Site site_log_1{"log"};
+    static constinit const py::dyn::Site site_cells_1{"cells"};
+            SNK_ROOTS((py::stack<Unsure>) unsure_obj, (py::stack<Unsure>) unsure_obj_1,
+                    (Rows*) rows_1, (Flat*) flat_1, (Any) snk_u, (Any) tmp_1, (Int) y_2, (Any) v,
+                    (Any) tmp_2, (Int) y_4, (Any) held207, (Any) held207_2, (Any) held207_3,
+                    (Int) held207_4, (Any) held207_5, (Int) held207_6, (Any) held207_7, (Any) tmp_3,
+                    (Any) tmp_4, (py::shadow::ErasedWide) held, (Any) tmp_5, (Int) tmp_6,
+                    (Early*) early_1, (Below*) below_1, (py::shadow::ErasedWide) held_2,
+                    (Early*) _dyn_e_212_0_item_1, (Early*) _dyn_e_212_0_1, (Any) snk_u_1, (Any) e_1,
+                    (Any) snk_u_2, (Any) e_2, (Any) e_3, (Any) held215, (Any) e_4, (Any) held215_2,
+                    (Any) e_5, (Any) held215_3, (Any) e_6, (Any) held215_4, (Any) e_7,
+                    (std::variant<Int, str>) held215_5, (Any) e_8,
+                    (std::variant<Int, str>) held215_6, (Any) tmp_7, (Any) e_9, (Any) e_10,
+                    (Any) tmp_9, (Any) held220, (Int) held220_2, (Int) held220_3, (Any) held220_4,
+                    (Any) snk_u_3, (Any) tmp_10, (Int) either_1, (Int) either_2, (Named*) named_1,
+                    (Int) snk_u_4, (Int) _getitem_1, (Any) tmp_11);
     py::stack<Unsure> unsure_obj;  SNK_KEEP(unsure_obj);
     py::stack<Unsure> unsure_obj_1;  SNK_KEEP(unsure_obj_1);
     static constinit const py::dyn::Site site_read_1{"read"};
     ::snk::_dyn_slice::snk_h_init();  SNK_CHECK_GC(5);
     ::snk::traceback::snk_h_init();
+    dynamic_index_apart::r = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_index_apart::e = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_index_apart::snk_h_set_e = false;
 
     dynamic_index_apart::said = py::stored_global<list<str>>(list<str>());  SNK_GC();
 
     // L199: r = Rows(3, 2)
     Rows* rows_1 = py::init_rooted(py::make<Rows>(), 3, 2);  SNK_KEEP(rows_1); SNK_CHECK_GC(199);
-    dynamic_index_apart::r = py::stored_global<Rows*>(rows_1);  SNK_CHECK(199);
+    dynamic_index_apart::r = py::stored_global<Any>(py::box(rows_1));  SNK_GC();
     // L200: f = Flat(3, 2)
     Flat* flat_1 = py::init_rooted(py::make<Flat>(), 3, 2);  SNK_KEEP(flat_1); SNK_CHECK_GC(200);
     dynamic_index_apart::f = py::stored_global<Flat*>(flat_1);  SNK_CHECK(200);
@@ -1025,13 +868,13 @@ void snk_h_top()
                     Int y_1 = dynamic_index_apart::y;
                     double value_2{};
                     SNK_REQUIRE(py::to_float(y_1, value_2), 203);
-                    Any v = py::box(value_1 + value_2 * 10.0);  SNK_KEEP(v);
+                    Any snk_u = py::box(value_1 + value_2 * 10.0);  SNK_KEEP(snk_u);
                     Int x_2 = dynamic_index_apart::x;
                     Any tmp_1 = py::box(x_2);  SNK_KEEP(tmp_1);
                     Int y_2 = dynamic_index_apart::y;  SNK_KEEP(y_2);
-                    dynamic_index_apart::r->snk_u_ZuZusetitem_Zu(
-                            py::box(std::pair<Any, Any>{tmp_1, py::box(y_2)}), v);
-                            SNK_DROP(tmp_1, v); SNK_CHECK(203);
+                    py::dyn::setitem(dynamic_index_apart::r,
+                            py::box(std::pair<Any, Any>{tmp_1, py::box(y_2)}), snk_u);
+                            SNK_DROP(snk_u, tmp_1); SNK_CHECK(203);
                     // L204: f[x, y] = x - y * 10.0
                     Int x_3 = dynamic_index_apart::x;
                     double value_3{};
@@ -1039,59 +882,58 @@ void snk_h_top()
                     Int y_3 = dynamic_index_apart::y;
                     double value_4{};
                     SNK_REQUIRE(py::to_float(y_3, value_4), 204);
-                    Any v_1 = py::box(value_3 - value_4 * 10.0);  SNK_KEEP(v_1);
+                    Any v = py::box(value_3 - value_4 * 10.0);  SNK_KEEP(v);
                     Int x_4 = dynamic_index_apart::x;
                     Any tmp_2 = py::box(x_4);  SNK_KEEP(tmp_2);
                     Int y_4 = dynamic_index_apart::y;  SNK_KEEP(y_4);
                     dynamic_index_apart::f->snk_u_ZuZusetitem_Zu(
-                            py::box(std::pair<Any, Any>{tmp_2, py::box(y_4)}), v_1);
-                            SNK_DROP(tmp_2, v_1); SNK_CHECK(204);
+                            py::box(std::pair<Any, Any>{tmp_2, py::box(y_4)}), v);
+                            SNK_DROP(tmp_2, v); SNK_CHECK(204);
                 }
             }
         }
     }
-    dynamic_index_apart::swap(dynamic_index_apart::r, py::box(Int(0)), py::box(Int(1)));
-            SNK_CHECK_GC(205);
+    dynamic_index_apart::swap(dynamic_index_apart::r, 0, 1);  SNK_CHECK(205);
     dynamic_index_apart::order(dynamic_index_apart::r);  SNK_CHECK(206);
     // L207: print(total(r, 3, 2), total(f, 3, 2), rows(r, 2), change(r), r.data, f.size(),
     //         r.size())
     Any held207 = dynamic_index_apart::total(dynamic_index_apart::r, 3, 2);
             SNK_KEEP(held207); SNK_CHECK(207);
-    Any held207_2 = dynamic_index_apart::total(dynamic_index_apart::f, 3, 2);
-            SNK_KEEP(held207_2); SNK_CHECK(207);
+    Any held207_2 = dynamic_index_apart::total(py::box(dynamic_index_apart::f), 3, 2);
+            SNK_KEEP(held207_2); SNK_CHECK_GC(207);
     Any held207_3 = dynamic_index_apart::rows(dynamic_index_apart::r, 2);
             SNK_KEEP(held207_3); SNK_CHECK(207);
     Int held207_4 = dynamic_index_apart::change(dynamic_index_apart::r);
             SNK_KEEP(held207_4); SNK_CHECK(207);
-    SNK_REQUIRE(py::field_set_ok(dynamic_index_apart::r, &Flat::fields_set_, 2, "data"), 207);
-    Any held207_5 = py::get_field(dynamic_index_apart::r, &Flat::data, &Flat::fields_set_, 2,
-            "data");  SNK_KEEP(held207_5);
+    Any held207_5 = py::dyn::getattr(site_data_1, dynamic_index_apart::r);
+            SNK_KEEP(held207_5); SNK_CHECK(207);
     Int held207_6 = dynamic_index_apart::f->size();  SNK_KEEP(held207_6); SNK_CHECK(207);
-    Int held207_7 = dynamic_index_apart::r->size();  SNK_KEEP(held207_7); SNK_CHECK(207);
+    Any held207_7 = py::dyn::is_a_plainly<Flat>(dynamic_index_apart::r)
+            ? py::box(py::dyn::as_a<Flat>(dynamic_index_apart::r)->size())
+            : py::dyn::callmethod(site_size_1, dynamic_index_apart::r, {});
+            SNK_KEEP(held207_7); SNK_CHECK_GC(207);
     py::print_in_turn(held207, held207_2, held207_3, held207_4, held207_5, held207_6, held207_7);
             SNK_CHECK_GC(207);
     py::print(dynamic_index_apart::said);  SNK_CHECK_GC(208);
     // L209: top = r[0]
-    Any _getitem_1 = dynamic_index_apart::r->snk_u_ZuZugetitem_Zu(py::box(Int(0)));
-            SNK_KEEP(_getitem_1); SNK_CHECK_GC(209);
-    dynamic_index_apart::top = py::stored_global<Any>(_getitem_1);  SNK_CHECK(209);
+    Any tmp_3 = py::dyn::getitem(dynamic_index_apart::r, py::box(Int(0)));
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(209);
+    dynamic_index_apart::top = py::stored_global<Any>(tmp_3);  SNK_CHECK(209);
     // L210: r[0], r[1] = r[1], top
-    Any _getitem_2 = dynamic_index_apart::r->snk_u_ZuZugetitem_Zu(py::box(Int(1)));
-            SNK_KEEP(_getitem_2); SNK_CHECK_GC(210);
-    auto held = std::pair<Any, Any>{_getitem_2, dynamic_index_apart::top};  SNK_KEEP(held);
+    Any tmp_4 = py::dyn::getitem(dynamic_index_apart::r, py::box(Int(1)));
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(210);
+    auto held = std::pair<Any, Any>{tmp_4, dynamic_index_apart::top};  SNK_KEEP(held);
     auto& [unpacked210, unpacked210_2] = held;
-    dynamic_index_apart::r->snk_u_ZuZusetitem_Zu(py::box(Int(0)), unpacked210);  SNK_CHECK_GC(210);
-    dynamic_index_apart::r->snk_u_ZuZusetitem_Zu(py::box(Int(1)), unpacked210_2);
-            SNK_CHECK_GC(210);
+    py::dyn::setitem(dynamic_index_apart::r, py::box(Int(0)), unpacked210);  SNK_CHECK_GC(210);
+    py::dyn::setitem(dynamic_index_apart::r, py::box(Int(1)), unpacked210_2);  SNK_CHECK_GC(210);
     // L211: print(r.data, len(f.data))
-    SNK_REQUIRE(py::field_set_ok(dynamic_index_apart::r, &Flat::fields_set_, 2, "data"), 211);
-    Any snk_u = py::get_field(dynamic_index_apart::r, &Flat::data, &Flat::fields_set_, 2, "data");
-            SNK_KEEP(snk_u);
+    Any tmp_5 = py::dyn::getattr(site_data_2, dynamic_index_apart::r);
+            SNK_KEEP(tmp_5); SNK_CHECK(211);
     SNK_REQUIRE(py::field_set_ok(dynamic_index_apart::f, &Flat::fields_set_, 2, "data"), 211);
-    Int tmp_3 =
+    Int tmp_6 =
             py::dyn::len(py::get_field(dynamic_index_apart::f, &Flat::data, &Flat::fields_set_, 2,
-            "data"));  SNK_KEEP(tmp_3); SNK_CHECK(211);
-    py::print(snk_u, tmp_3);  SNK_CHECK_GC(211);
+            "data"));  SNK_KEEP(tmp_6); SNK_CHECK(211);
+    py::print(tmp_5, tmp_6);  SNK_CHECK_GC(211);
     // L212: for e in (Early(), Below()):
     //           e[1] = "a"
     //           e[2, 3] = "b"
@@ -1102,54 +944,57 @@ void snk_h_top()
     Below* below_1 = py::init_rooted(py::make<Below>());  SNK_KEEP(below_1); SNK_CHECK_GC(212);
     {
         auto&& held_2 = list<Early*>{early_1, below_1};  SNK_KEEP(held_2);
-        for (Early* e_item_1 : held_2) {  SNK_KEEP(e_item_1); SNK_GC();
-            dynamic_index_apart::e = e_item_1;  SNK_POLL(212);
+        for (Early* _dyn_e_212_0_item_1 : held_2) {  SNK_KEEP(_dyn_e_212_0_item_1); SNK_GC();
+            dynamic_index_apart::_dyn_e_212_0 = _dyn_e_212_0_item_1;  SNK_POLL(212);
+            dynamic_index_apart::snk_h_set_Zudyn_e_212_0 = true;
+            Early* _dyn_e_212_0_1 = dynamic_index_apart::_dyn_e_212_0;  SNK_KEEP(_dyn_e_212_0_1);
+            dynamic_index_apart::e = py::stored_global<Any>(py::box(_dyn_e_212_0_1));
             dynamic_index_apart::snk_h_set_e = true;
             // L213: e[1] = "a"
-            Any v_2 = py::box(str("a"));  SNK_KEEP(v_2);
-            Early* e_1 = dynamic_index_apart::e;  SNK_KEEP(e_1);
-            e_1->snk_u_ZuZusetitem_Zu(py::box(Int(1)), v_2);  SNK_CHECK(213);
+            Any snk_u_1 = py::box(str("a"));  SNK_KEEP(snk_u_1);
+            Any e_1 = dynamic_index_apart::e;  SNK_KEEP(e_1);
+            py::dyn::setitem(e_1, py::box(Int(1)), snk_u_1);  SNK_CHECK(213);
             // L214: e[2, 3] = "b"
-            Any v_3 = py::box(str("b"));  SNK_KEEP(v_3);
-            Early* e_2 = dynamic_index_apart::e;  SNK_KEEP(e_2);
-            e_2->snk_u_ZuZusetitem_Zu(py::box(
-                    std::pair<Any, Any>{py::box(Int(2)), py::box(Int(3))}), v_3);  SNK_CHECK(214);
+            Any snk_u_2 = py::box(str("b"));  SNK_KEEP(snk_u_2);
+            Any e_2 = dynamic_index_apart::e;  SNK_KEEP(e_2);
+            py::dyn::setitem(e_2, py::box(std::pair<Any, Any>{py::box(Int(2)), py::box(Int(3))}),
+                    snk_u_2);  SNK_CHECK(214);
             // L215: print(e[4], e[5, 6], e.log, e.cells, maybe(e, True), maybe(e, False))
-            Early* e_3 = dynamic_index_apart::e;  SNK_KEEP(e_3);
-            std::variant<Int, str> held215 = e_3->snk_u_ZuZugetitem_Zu(py::box(Int(4)));
+            Any e_3 = dynamic_index_apart::e;  SNK_KEEP(e_3);
+            Any held215 = py::dyn::getitem(e_3, py::box(Int(4)));
                     SNK_KEEP(held215); SNK_CHECK(215);
-            Early* e_4 = dynamic_index_apart::e;  SNK_KEEP(e_4);
-            std::variant<Int, str> held215_2 =
-                    e_4->snk_u_ZuZugetitem_Zu(py::box(
-                    std::pair<Any, Any>{py::box(Int(5)), py::box(Int(6))}));
+            Any e_4 = dynamic_index_apart::e;  SNK_KEEP(e_4);
+            Any held215_2 = py::dyn::getitem(e_4,
+                    py::box(std::pair<Any, Any>{py::box(Int(5)), py::box(Int(6))}));
                     SNK_KEEP(held215_2); SNK_CHECK(215);
-            Early* e_5 = dynamic_index_apart::e;  SNK_KEEP(e_5);
-            list<str> held215_3 = e_5->log;  SNK_KEEP(held215_3);
-            Early* e_6 = dynamic_index_apart::e;  SNK_KEEP(e_6);
-            Any held215_4 = e_6->cells;  SNK_KEEP(held215_4);
-            Early* e_7 = dynamic_index_apart::e;  SNK_KEEP(e_7);
+            Any e_5 = dynamic_index_apart::e;  SNK_KEEP(e_5);
+            Any held215_3 = py::dyn::is_a<Early>(e_5) ? py::dyn::as_a<Early>(e_5)->log
+                    : py::dyn::getattr(site_log_1, e_5);  SNK_KEEP(held215_3); SNK_CHECK(215);
+            Any e_6 = dynamic_index_apart::e;  SNK_KEEP(e_6);
+            Any held215_4 = py::dyn::is_a<Early>(e_6) ? py::dyn::as_a<Early>(e_6)->cells
+                    : py::dyn::getattr(site_cells_1, e_6);  SNK_KEEP(held215_4); SNK_CHECK(215);
+            Any e_7 = dynamic_index_apart::e;  SNK_KEEP(e_7);
             std::variant<Int, str> held215_5 = dynamic_index_apart::maybe(e_7, true);
                     SNK_KEEP(held215_5); SNK_CHECK(215);
-            Early* e_8 = dynamic_index_apart::e;  SNK_KEEP(e_8);
+            Any e_8 = dynamic_index_apart::e;  SNK_KEEP(e_8);
             std::variant<Int, str> held215_6 = dynamic_index_apart::maybe(e_8, false);
                     SNK_KEEP(held215_6); SNK_CHECK(215);
-            py::print_with(" ", " ", dynamic_index_apart::union_text_(held215),
-                    dynamic_index_apart::union_text_(held215_2), held215_3);  SNK_CHECK(215);
+            py::print_in_turn_with(" ", " ", held215, held215_2, held215_3);  SNK_CHECK(215);
             py::print_with(" ", "\n", held215_4, dynamic_index_apart::union_text_(held215_5),
                     dynamic_index_apart::union_text_(held215_6));  SNK_CHECK(215);
             // L216: fails(bad_set, e)
-            Any tmp_4 =
+            Any tmp_7 =
                     py::dyn::module_function<py::dyn::FunctionTag<&dynamic_index_apart::bad_set>,
                     fn<void(Any)>>(dynamic_index_apart::bad_set,
                     []() -> const py::dyn::FuncInfo* {
                      static constexpr py::dyn::Param ps[] = {{"e", 0, false}};
                     static constexpr py::dyn::FuncInfo info{"bad_set", ps, 1}; return &info; }(),
                     [](const fn<void(Any)>& f, [[maybe_unused]] const Any* a) -> Any { f(a[0]);
-                    return Any(); });  SNK_KEEP(tmp_4); SNK_CHECK(216);
-            Early* e_9 = dynamic_index_apart::e;  SNK_KEEP(e_9);
-            dynamic_index_apart::fails(tmp_4, tuple_of<Any>{py::box(e_9)});  SNK_CHECK(216);
+                    return Any(); });  SNK_KEEP(tmp_7); SNK_CHECK(216);
+            Any e_9 = dynamic_index_apart::e;  SNK_KEEP(e_9);
+            dynamic_index_apart::fails(tmp_7, tuple_of<Any>{e_9});  SNK_CHECK(216);
             // L217: fails(bad_seven, e)
-            Any tmp_5 =
+            Any tmp_8 =
                     py::dyn::module_function<py::dyn::FunctionTag<&dynamic_index_apart::bad_seven>,
                     fn<void(Any)>>(dynamic_index_apart::bad_seven,
                     []() -> const py::dyn::FuncInfo* {
@@ -1157,25 +1002,23 @@ void snk_h_top()
                     static constexpr py::dyn::FuncInfo info{"bad_seven", ps, 1}; return &info; }(),
                     [](const fn<void(Any)>& f, [[maybe_unused]] const Any* a) -> Any { f(a[0]);
                     return Any(); });
-                    SNK_KEEP(tmp_5); SNK_DROP(e_1, e_2, e_3, e_4, e_5, e_6, e_7, e_8);
-                    SNK_DROP(e_9, held215, held215_2, held215_3, held215_4, held215_5, held215_6);
-                    SNK_DROP(tmp_4, v_2, v_3); SNK_CHECK(217);
-            Early* e_10 = dynamic_index_apart::e;  SNK_KEEP(e_10);
-            dynamic_index_apart::fails(tmp_5, tuple_of<Any>{py::box(e_10)});
-                    SNK_DROP(e_10, tmp_5); SNK_CHECK(217);
+                    SNK_DROP(_dyn_e_212_0_1, e_1, e_2, e_3, e_4, e_5, e_6, e_7);
+                    SNK_DROP(e_8, e_9, held215, held215_2, held215_3, held215_4, held215_5);
+                    SNK_DROP(held215_6, snk_u_1, snk_u_2, tmp_7); SNK_CHECK(217);
+            Any e_10 = dynamic_index_apart::e;  SNK_KEEP(e_10);
+            dynamic_index_apart::fails(tmp_8, tuple_of<Any>{e_10});  SNK_DROP(e_10); SNK_CHECK(217);
         }
     }
     // L218: fails(bad_get, r)
-    Any tmp_6 =
+    Any tmp_9 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_index_apart::bad_get>,
             fn<Any(Any)>>(dynamic_index_apart::bad_get,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"m", 0, false}};
             static constexpr py::dyn::FuncInfo info{"bad_get", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(218);
-    dynamic_index_apart::fails(tmp_6, tuple_of<Any>{py::box(dynamic_index_apart::r)});
-            SNK_CHECK_GC(218);
+            SNK_KEEP(tmp_9); SNK_CHECK_GC(218);
+    dynamic_index_apart::fails(tmp_9, tuple_of<Any>{dynamic_index_apart::r});  SNK_CHECK(218);
     dynamic_index_apart::g = py::stored_global<Gone*>(py::make<Gone>());
     // L220: print(list(g), g[1, 2, 3], g[3], sum(g), 4 in list(g))
     Any held220 = py::dyn::run(py::dyn::Op(49), "list", {py::box(dynamic_index_apart::g)});
@@ -1187,12 +1030,12 @@ void snk_h_top()
             SNK_KEEP(held220_3); SNK_CHECK_GC(220);
     Any held220_4 = py::dyn::run(py::dyn::Op(49), "sum", {py::box(dynamic_index_apart::g)});
             SNK_KEEP(held220_4); SNK_CHECK_GC(220);
-    Any snk_u_1 = py::box(Int(4));  SNK_KEEP(snk_u_1); SNK_GC();
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "list", {py::box(dynamic_index_apart::g)});
-            SNK_KEEP(tmp_7);
-            SNK_DROP(_getitem_1, _getitem_2, flat_1, rows_1, held207_2, held207_3, held207_5);
-            SNK_DROP(held207, snk_u, tmp_6); SNK_CHECK_GC(220);
-    bool held220_5 = py::dyn::is_in(snk_u_1, tmp_7);  SNK_DROP(snk_u_1, tmp_7); SNK_CHECK(220);
+    Any snk_u_3 = py::box(Int(4));  SNK_KEEP(snk_u_3); SNK_GC();
+    Any tmp_10 = py::dyn::run(py::dyn::Op(49), "list", {py::box(dynamic_index_apart::g)});
+            SNK_KEEP(tmp_10);
+            SNK_DROP(flat_1, rows_1, held207_2, held207_3, held207_5, held207, held207_7, tmp_3);
+            SNK_DROP(tmp_4, tmp_5, tmp_9); SNK_CHECK_GC(220);
+    bool held220_5 = py::dyn::is_in(snk_u_3, tmp_10);  SNK_DROP(snk_u_3, tmp_10); SNK_CHECK(220);
     py::print_in_turn(held220, held220_2, held220_3, held220_4, held220_5);
             SNK_DROP(held220_4, held220); SNK_CHECK_GC(220);
     // L221: print(either(Unsure(), True), either(Unsure(), False))
@@ -1207,16 +1050,16 @@ void snk_h_top()
     dynamic_index_apart::n->snk_h_ov240_ZuZusetitem_Zu(1, "x");  SNK_CHECK(223);
     dynamic_index_apart::n->snk_u_ZuZusetitem_Zu(std::pair<Int, Int>{2, 0}, "y");  SNK_CHECK(224);
     // L225: print(n[3], n[4, 5], n.held, type(n).__name__)
-    Int snk_u_2 = dynamic_index_apart::n->snk_h_ov240_ZuZugetitem_Zu(3);  SNK_KEEP(snk_u_2);
-    Int _getitem_3 = dynamic_index_apart::n->snk_u_ZuZugetitem_Zu(std::pair<Int, Int>{4, 5});
-            SNK_KEEP(_getitem_3); SNK_CHECK(225);
-    py::print(snk_u_2, _getitem_3, dynamic_index_apart::n->held,
+    Int snk_u_4 = dynamic_index_apart::n->snk_h_ov240_ZuZugetitem_Zu(3);  SNK_KEEP(snk_u_4);
+    Int _getitem_1 = dynamic_index_apart::n->snk_u_ZuZugetitem_Zu(std::pair<Int, Int>{4, 5});
+            SNK_KEEP(_getitem_1); SNK_CHECK(225);
+    py::print(snk_u_4, _getitem_1, dynamic_index_apart::n->held,
             py::type_attr_name(py::type_of(dynamic_index_apart::n)));  SNK_CHECK_GC(225);
     dynamic_index_apart::late = py::stored_global<Late*>(py::init(py::make<Late>()));
     // L227: fails(late.read)
-    Any tmp_8 = py::dyn::getattr(site_read_1, py::box(dynamic_index_apart::late));
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(227);
-    dynamic_index_apart::fails(tmp_8, tuple_of<Any>());  SNK_DROP(tmp_8); SNK_CHECK_GC(227);
+    Any tmp_11 = py::dyn::getattr(site_read_1, py::box(dynamic_index_apart::late));
+            SNK_KEEP(tmp_11); SNK_CHECK_GC(227);
+    dynamic_index_apart::fails(tmp_11, tuple_of<Any>());  SNK_DROP(tmp_11); SNK_CHECK_GC(227);
     dynamic_index_apart::late->fill();  SNK_CHECK(228);
     // L229: print(late.read(), late.width)
     Any held229 = dynamic_index_apart::late->read();  SNK_CHECK(229);
@@ -1409,15 +1252,7 @@ static const py::dyn::ClassTable snk_dyn_Rows_{&Rows::descriptor, nullptr, 0, sn
 static const bool snk_dyn_Rows_registered_ = py::dyn::register_class(&snk_dyn_Rows_);
 // the names of class Early for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Early_fields_[] = {
-    {"log",
-        [](Object* o) -> Any { return py::dyn::box_list(static_cast<Early*>(o)->log, "list[str]");
-        },
-        [](Object* o, const Any& v) { const auto x =
-        py::dyn::given<py::dyn::Given::Keep>(v,
-        [](const Any& v) -> list<str> { return py::dyn::to_list_str(v); });
-        if (py::raised()) return; static_cast<Early*>(o)->log = py::stored<list<str>>(o, x); },
-        false, [](Object* o, Object* set,
-        bool fill) { return py::dyn::field_list(o, static_cast<Early*>(o)->log, set, fill); }},
+    py::dyn::any_field("log", [](Object* o) -> Any* { return &static_cast<Early*>(o)->log; }),
     py::dyn::any_field("cells", [](Object* o) -> Any* { return &static_cast<Early*>(o)->cells; }),
 };
 static const py::dyn::Param snk_dyn_Early_params1_[] = {{"key", 0, false}};
@@ -1431,7 +1266,9 @@ static const py::dyn::Method snk_dyn_Early_methods_[] = {
          return py::dyn::boxed(static_cast<Early*>(o)->snk_u_ZuZugetitem_Zu(a[0])); }},
     {"__setitem__", snk_dyn_Early_params2_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<Early*>(o)->snk_u_ZuZusetitem_Zu(a[0], a[1]); return Any(); }},
+         const auto a1_ = py::dyn::to_union<std::variant<Int, str>>(a[1], "int | str");
+        if (py::raised()) return Any(); static_cast<Early*>(o)->snk_u_ZuZusetitem_Zu(a[0], a1_);
+        return Any(); }},
 };
 static const py::dyn::ClassTable snk_dyn_Early_{&Early::descriptor, snk_dyn_Early_fields_, 2,
         snk_dyn_Early_methods_, 3, nullptr, 0,

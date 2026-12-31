@@ -213,11 +213,20 @@ bool numbers::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
+        k = py::dyn::unbound();
         got = py::dyn::unbound();
-        k = 0;
-        while (k < n) {  SNK_GC(); SNK_LEAVE_POLL();
+        k = py::box(Int(0));  SNK_GC();
+        // L87: while k < n:
+        //          got = yield k
+        //          if got is not None:
+        //              yield got
+        //          k += 1
+        while (true) {  SNK_GC();
+            tmp_1 = py::dyn::lt(k, py::box(n));  SNK_LEAVE_CHECK(87);
+            if (!tmp_1)
+                break;  SNK_LEAVE_POLL();
             // L88: got = yield k
-            out = py::box(k);  SNK_KEEP(out);
+            out = k;  SNK_KEEP(out);
             state = 1;
             return true;
         case 1:;  SNK_LEAVE_CHECK(88);
@@ -230,7 +239,9 @@ bool numbers::snk_h_step(Any& out)
             case 2:;  SNK_LEAVE_CHECK(90);
                 sent = py::none_value<decltype(sent)>();
             }
-            k += 1;
+            // L91: k += 1
+            tmp_2 = py::dyn::iadd(k, py::box(Int(1)));  SNK_LEAVE_CHECK(91);
+            k = tmp_2;
         }
         // L92: return "end"
         returned = py::box(str("end"));  SNK_GC();
@@ -1603,8 +1614,10 @@ void numbers::trace_fields(py::Tracer& t) const
 {
     Generator<Any, Any, Any>::trace_fields(t);
     py::trace(t, this->n);
-    py::trace(t, this->got);
     py::trace(t, this->k);
+    py::trace(t, this->got);
+    py::trace(t, this->tmp_1);
+    py::trace(t, this->tmp_2);
 }
 
 SNK_GENERATOR_TABLES(numbers, "numbers");

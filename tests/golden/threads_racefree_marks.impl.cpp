@@ -321,7 +321,7 @@ Int change(Store* s, Int i, Int k)
     if (was.index() == 0) {
         out_.append(*std::get_if<0>(&was));  SNK_GC();
     }
-    out_.append(std::get<0>(py::load(s->both)));  SNK_GC();
+    out_.append(py::load(std::get<0>(s->both)));  SNK_GC();
     // L128: s.both = (pair(n), "both" + name)
     Node* pair_10 = threads_racefree_marks::pair(n);  SNK_KEEP(pair_10); SNK_CHECK(128);
     py::store(s, s->both, py::stored<std::pair<Node*, str>>(s,
@@ -349,7 +349,7 @@ Int change(Store* s, Int i, Int k)
     Int result_1 = py::load(s->call)();  SNK_KEEP(result_1); SNK_DROP(s); SNK_CHECK_GC(134);
     Int total = result_1;  SNK_KEEP(total);
     threads_racefree_marks::churn(6);  SNK_CHECK(135);
-    const bool out_own_1 = out_.unshared();
+    py::ListNote out_own_1 = out_.look();
     for (Node* x : out_.each_asked(out_own_1)) {  SNK_KEEP(x); SNK_GC_POLL(136);
         if (x->whole() != 0) {
             return -1;
@@ -399,7 +399,7 @@ void main()
     SNK_DEF("main", 152, void);
 
     list<list<Int>> comp;
-    const bool comp_own_1 = comp.unshared();
+    py::ListNote comp_own_1 = comp.look();
             SNK_ROOTS(comp, (list<list<Int>>) bads, (list<::snk::threading::Thread*>) comp_2,
                     (fn<void(Int, list<Int>)>) function, (list<Int>) item_1, (fn<void()>) _call2_1,
                     (list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
@@ -453,7 +453,7 @@ void main()
             bool comp_3 = true;
             list<bool> comp_4 = list<bool>::with_room(py::room_of(py::load(s->items)));
                     SNK_KEEP(comp_4);
-            const bool comp_own_1_2 = comp_4.unshared();
+            py::ListNote comp_own_1_2 = comp_4.look();
             {
                 auto held_2 = py::load(s->items);  SNK_KEEP(held_2);
                 for (Node* x : held_2) {  SNK_KEEP(x); SNK_GC_POLL(163);
@@ -558,15 +558,15 @@ void Node::trace_fields(py::Tracer& t) const
     py::trace(t, this->next);
 }
 
-SNK_CLASS_TABLES(Node, "Node", "__main__");
+SNK_CLASS_TABLES_BY_WORDS(Node, "Node", "__main__");
 
 void Key::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->n);
 }
 
-const py::GcType Key::gc_type{sizeof(Key), &py::trace_object<Key>, nullptr, false, 0,
-        &Key::descriptor};
+const py::GcType Key::gc_type = py::by_words(
+        py::GcType{sizeof(Key), &py::trace_object<Key>, nullptr, false, 0, &Key::descriptor});
 const py::Descriptor Key::descriptor{"Key", nullptr, &Key::gc_type, "__main__",
         py::type_id("__main__", "Key"), py::Kind::Class, 0, py::object_offset_of<Key>};
 

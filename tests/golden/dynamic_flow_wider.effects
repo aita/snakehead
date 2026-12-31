@@ -37,8 +37,8 @@ other_way: may raise TypeError, AttributeError, ValueError, IndexError, KeyError
 Told.__iadd__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low; may allocate: line 46 runs a dynamic operation, which may do anything
 show: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low; may allocate: line 50 allocates a list
 operators: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low, BaseException; may allocate: line 54 allocates a Num object (it escapes: stored in a literal at line 54)
-numbers: noraise; may allocate: line 85 is a generator, whose call allocates its frame
-around: noraise; may allocate: line 95 is a generator, whose call allocates its frame
+numbers: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low; may allocate: line 85 is a generator, whose call allocates its frame
+around: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low; may allocate: line 95 is a generator, whose call allocates its frame
 lists: noraise; may allocate: line 100 is a generator, whose call allocates its frame
 Bag.__init__: noraise; noalloc
 Bag.__iter__: noraise; may allocate: line 109 creates a generator, which allocates its frame

@@ -85,7 +85,7 @@ void snk_h_top()
 
     list<P> comp;  SNK_KEEP(comp);
 
-    const bool comp_own_1 = comp.unshared();
+    py::ListNote comp_own_1 = comp.look();
     for (std::int64_t i = 0; i < 1200; ) {  SNK_GC_POLL(22);
 
         const std::int64_t i_end_1 = py::range_block_end(i, 1200, 1);
@@ -106,7 +106,7 @@ void snk_h_top()
     py::store_global(threads_remove_equal::SS, py::stored_global<list<Same*>>(comp_2));
             SNK_DROP(comp_2);
     list<std::variant<P, str>> comp_3;  SNK_KEEP(comp_3);
-    const bool comp_own_1_2 = comp_3.unshared();
+    py::ListNote comp_own_1_2 = comp_3.look();
     for (std::int64_t i_3 = 0; i_3 < 1000; ) {  SNK_GC_POLL(24);
         const std::int64_t i_end_1_3 = py::range_block_end(i_3, 1000, 1);
         for (; i_3 < i_end_1_3; i_3++) {  SNK_GC();
@@ -119,7 +119,7 @@ void snk_h_top()
     py::store_global(threads_remove_equal::US,
             py::stored_global<list<std::variant<P, str>>>(comp_3));  SNK_DROP(comp_3);
     list<Int> comp_4;  SNK_KEEP(comp_4);
-    const bool comp_own_1_3 = comp_4.unshared();
+    py::ListNote comp_own_1_3 = comp_4.look();
     for (std::int64_t i_4 = 0; i_4 < 1400; i_4++) {  SNK_GC();
         comp_4.append(py::small(py::mod64(i_4, 7)), py::Asked{comp_own_1_3});
     }
@@ -182,7 +182,7 @@ void snk_h_top()
     Int snk_u_2 = py::len(py::load_global(threads_remove_equal::SS));  SNK_KEEP(snk_u_2);
     list<Int> comp_6 = list<Int>::with_room(py::room_of(py::load_global(threads_remove_equal::SS)));
             SNK_KEEP(comp_6);
-    const bool comp_own_1_4 = comp_6.unshared();
+    py::ListNote comp_own_1_4 = comp_6.look();
     {
         auto held_3 = py::load_global(threads_remove_equal::SS);  SNK_KEEP(held_3);
         for (Same* s : held_3) {  SNK_KEEP(s); SNK_GC_POLL(43);
@@ -241,8 +241,8 @@ void Same::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
 }
 
-const py::GcType Same::gc_type{sizeof(Same), &py::trace_object<Same>, nullptr, false, 0,
-        &Same::descriptor};
+const py::GcType Same::gc_type = py::by_words(
+        py::GcType{sizeof(Same), &py::trace_object<Same>, nullptr, false, 0, &Same::descriptor});
 const py::Descriptor Same::descriptor{"Same", nullptr, &Same::gc_type, "__main__",
         py::type_id("__main__", "Same"), py::Kind::Class, 0, py::object_offset_of<Same>};
 

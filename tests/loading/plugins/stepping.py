@@ -1,4 +1,4 @@
-"""Iterators given to typed code (../steps.py), which takes their values without a test: only those that yield what it says."""
+"""Iterators given to typed code (../steps.py), which has to be given what its hint says: the values of another iterable are converted, or refused, one by one."""
 import steps_api as api
 
 

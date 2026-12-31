@@ -5,10 +5,10 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// itertools for dynamic code: accumulate, chain, compress, count, dropwhile, filterfalse, groupby,
-//         starmap,
-// takewhile and zip_longest over values of any types (compiler/ocaml/src/syntax/twins.ml); the
-//         others are
+// itertools for dynamic code: accumulate, chain, compress, count, cycle, dropwhile, filterfalse,
+//         groupby, islice,
+// pairwise, product, repeat, starmap, takewhile, tee and zip_longest over values of any types
+//         (compiler/ocaml/src/syntax/twins.ml); the others are
 // the typed module's, which take Anys as they are.
 //
 // The docstrings and the shape of the loops are from CPython 3.14's Doc/library/itertools.rst and
@@ -32,7 +32,7 @@ using py::Any, py::BaseException, py::Generator, py::Iterator, py::Object, py::t
 
 export namespace snk::_dyn_itertools {
 
-// L46: class chain:
+// L60: class chain:
 // Return a chain object whose .__next__() method returns elements from the
 // first iterable until it is exhausted, then elements from the next
 // iterable, until all of the iterables are exhausted.
@@ -59,7 +59,7 @@ inline Any _missing{};
 
 namespace snk::_dyn_itertools {
 
-// L69: def _chained(iterables):
+// L83: def _chained(iterables):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _chained final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -70,8 +70,8 @@ struct _chained final : Generator<Any, Any, Any> {
     Any iterables;
     Any it;
     Any element;
-    Any _dyn_it_70_4;
-    Any _dyn_element_71_8;
+    Any _dyn_it_84_4;
+    Any _dyn_element_85_8;
     Iterator<Any>* tmp_1 = nullptr;
     Iterator<Any>* tmp_2 = nullptr;
     Iterator<Any>* generator_1 = nullptr;
@@ -83,10 +83,10 @@ struct _chained final : Generator<Any, Any, Any> {
 
     explicit _chained(Any iterables);
 
-    // L70: for: the body, to its next yield (false when it ends)
+    // L84: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
-    // L71: for: the body, to its next yield (false when it ends)
+    // L85: for: the body, to its next yield (false when it ends)
     bool body_2(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -105,7 +105,7 @@ struct _chained final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L25: def _chain(iterables: Any, /) -> Any:
+// L26: def _chain(iterables: Any, /) -> Any:
 SNK_SMALL Any _chain(Any iterables);
 
 }  // namespace snk::_dyn_itertools

@@ -14,19 +14,19 @@ file dynamic_isinstance_unions.impl.cpp dynamic_isinstance_unions.py
 f 35 60 14 g
 63 34 def h(x):
 73 35 return [
-79 38 isinstance(x, list | dict),
-87 35 return [
-f 64 89 34 h
-92 46 def k(x):
-96 47 if isinstance(x, int | float):
-98 48 return x * 2
-102 49 if isinstance(x, str | None):
-104 50 return x or "none"
-113 51 return type(x).__name__
-f 93 116 46 k
-119 5 n = 0
-130 23 print(g())
-135 43 print([h(x) for x in (1, None, B(), "s", [], {}, 1.5)])
+80 38 isinstance(x, list | dict),
+88 35 return [
+f 64 91 34 h
+94 46 def k(x):
+98 47 if isinstance(x, int | float):
+100 48 return x * 2
+104 49 if isinstance(x, str | None):
+106 50 return x or "none"
+115 51 return type(x).__name__
+f 95 118 46 k
+121 5 n = 0
+132 23 print(g())
+137 43 print([h(x) for x in (1, None, B(), "s", [], {}, 1.5)])
 160 54 print([k(x) for x in (1, 2.5, "", None, [], "q", True)])
-f 120 176 1 <module>
+f 122 176 1 <module>
 180 5 n = 0

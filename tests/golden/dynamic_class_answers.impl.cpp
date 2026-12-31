@@ -220,42 +220,56 @@ SNK_SMALL void Ray::init_(Point* start, Point* end)
 // L50: def at(self, t):
 SNK_SMALL Vec* Ray::at(Optional<double> t)
 {
+    SNK_DEF("at", 50, Vec*);  SNK_ROOTS(this, (Vec*) scale_1);
+
+    // L51: return self.way.scale(t)
+    Vec* scale_1 = this->way->scale(t);  SNK_KEEP(scale_1); SNK_CHECK_GC(51);
+    return scale_1;
+}
+
+// L50: def at(self, t):
+SNK_SMALL Vec* Ray::snk_h_ov200_at(Int t)
+{
     // The quick way, which leaves for the body below where a value is not what it takes.
     if (py::quick_room(2) && !py::shadow::step_due()) {
         while (true) {
-            const Any t_2 = py::dyn::quick_boxed(t);
+            std::int64_t t_2 = 0;
+            if (!py::quick_int(t, t_2))
+                break;
             Vec* const way_2 = this->way;
-            if (!(t_2.is_none() || py::dyn::quick_number(t_2)))
-                break;
             const Any x_2 = py::dyn::quick_boxed(way_2->x);
-            double left_1 = 0.0;
-            double right_1 = 0.0;
-            if (!py::dyn::quick_floats(t_2, x_2, left_1, right_1))
+            double real_7 = 0.0;
+            if (!py::dyn::quick_float(x_2, real_7))
                 break;
-            const double real_6 = left_1 * right_1;
+            double real_8 = 0.0;
+            if (!py::dyn::quick_exact(t_2, real_8))
+                break;
+            const double real_9 = real_8 * real_7;
             const Any y_2 = py::dyn::quick_boxed(way_2->y);
-            double left_2 = 0.0;
-            double right_2 = 0.0;
-            if (!py::dyn::quick_floats(t_2, y_2, left_2, right_2))
+            double real_10 = 0.0;
+            if (!py::dyn::quick_float(y_2, real_10))
                 break;
-            const double real_7 = left_2 * right_2;
-            return py::quick_made<Vec, &Vec::x, &Vec::y>(py::dyn::quick_num(real_6),
-                    py::dyn::quick_num(real_7));
+            double real_11 = 0.0;
+            if (!py::dyn::quick_exact(t_2, real_11))
+                break;
+            const double real_12 = real_11 * real_10;
+            return py::quick_made<Vec, &Vec::x, &Vec::y>(py::dyn::quick_num(real_9),
+                    py::dyn::quick_num(real_12));
         }
         while (true) {
-            const Any t_3 = py::dyn::quick_boxed(t);
-            Vec* const way_3 = this->way;
-            if (!(t_3.is_none() || py::dyn::quick_number(t_3)))
+            std::int64_t t_3 = 0;
+            if (!py::quick_int(t, t_3))
                 break;
+            Vec* const way_3 = this->way;
             const Any x_3 = py::dyn::quick_boxed(way_3->x);
             Any sum_1 = {};
-            if (!py::dyn::quick_mul(t_3, x_3, sum_1))
+            if (!py::dyn::quick_mul(py::box(Int(t_3)), x_3, sum_1))
                 break;
             if (!py::dyn::quick_number(sum_1))
                 break;
             const Any y_3 = py::dyn::quick_boxed(way_3->y);
             Any sum_2 = {};
-            if (!py::dyn::quick_mul(t_3, y_3, sum_2))
+            if (!py::dyn::quick_mul(py::box(Int(t_3)), y_3, sum_2))
                 break;
             if (!py::dyn::quick_number(sum_2))
                 break;
@@ -265,17 +279,7 @@ SNK_SMALL Vec* Ray::at(Optional<double> t)
     }
     static constexpr py::Function fn_{"at", snk_file_, 50};
     SNK_FRAME(Vec*);
-    SNK_ENTER();  SNK_ROOTS(this, (Vec*) scale_1);
-    // L51: return self.way.scale(t)
-    Vec* scale_1 = this->way->scale(t);  SNK_KEEP(scale_1); SNK_CHECK_GC(51);
-    return scale_1;
-}
-
-// L50: def at(self, t):
-SNK_SMALL Vec* Ray::snk_h_ov200_at(Int t)
-{
-    SNK_DEF("at", 50, Vec*);  SNK_ROOTS(this, (Vec*) ov200_scale_1);
-
+    SNK_ENTER();  SNK_ROOTS(this, (Vec*) ov200_scale_1);
     // L51: return self.way.scale(t)
     Vec* ov200_scale_1 = this->way->snk_h_ov200_scale(t);
             SNK_KEEP(ov200_scale_1); SNK_CHECK_GC(51);
@@ -285,8 +289,27 @@ SNK_SMALL Vec* Ray::snk_h_ov200_at(Int t)
 // L50: def at(self, t):
 SNK_SMALL Vec* Ray::snk_h_ov250_at(double t)
 {
-    SNK_DEF("at", 50, Vec*);  SNK_ROOTS(this, (Vec*) ov250_scale_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2) && !py::shadow::step_due()) {
+        while (true) {
+            Vec* const way_1 = this->way;
+            const Any x_1 = py::dyn::quick_boxed(way_1->x);
+            double real_1 = 0.0;
+            if (!py::dyn::quick_real(x_1, real_1))
+                break;
+            const double real_2 = t * real_1;
+            const Any y_1 = py::dyn::quick_boxed(way_1->y);
+            double real_3 = 0.0;
+            if (!py::dyn::quick_real(y_1, real_3))
+                break;
+            const double real_4 = t * real_3;
+            return py::quick_made<Vec, &Vec::x, &Vec::y>(py::dyn::quick_num(real_2),
+                    py::dyn::quick_num(real_4));
+        }
+    }
+    static constexpr py::Function fn_{"at", snk_file_, 50};
+    SNK_FRAME(Vec*);
+    SNK_ENTER();  SNK_ROOTS(this, (Vec*) ov250_scale_1);
     // L51: return self.way.scale(t)
     Vec* ov250_scale_1 = this->way->snk_h_ov250_scale(t);
             SNK_KEEP(ov250_scale_1); SNK_CHECK_GC(51);
@@ -515,33 +538,41 @@ Vec* Vec::snk_h_ov200_scale(Int k)
     // The quick way, which leaves for the body below where a value is not what it takes.
     if (py::quick_room(1) && !py::shadow::step_due()) {
         while (true) {
-            const Any k_2 = py::dyn::quick_boxed(k);
+            std::int64_t k_2 = 0;
+            if (!py::quick_int(k, k_2))
+                break;
             const Any x_2 = py::dyn::quick_boxed(this->x);
-            double left_1 = 0.0;
-            double right_1 = 0.0;
-            if (!py::dyn::quick_floats(k_2, x_2, left_1, right_1))
+            double real_7 = 0.0;
+            if (!py::dyn::quick_float(x_2, real_7))
                 break;
-            const double real_6 = left_1 * right_1;
+            double real_8 = 0.0;
+            if (!py::dyn::quick_exact(k_2, real_8))
+                break;
+            const double real_9 = real_8 * real_7;
             const Any y_2 = py::dyn::quick_boxed(this->y);
-            double left_2 = 0.0;
-            double right_2 = 0.0;
-            if (!py::dyn::quick_floats(k_2, y_2, left_2, right_2))
+            double real_10 = 0.0;
+            if (!py::dyn::quick_float(y_2, real_10))
                 break;
-            const double real_7 = left_2 * right_2;
-            return py::quick_made<Vec, &Vec::x, &Vec::y>(py::dyn::quick_num(real_6),
-                    py::dyn::quick_num(real_7));
+            double real_11 = 0.0;
+            if (!py::dyn::quick_exact(k_2, real_11))
+                break;
+            const double real_12 = real_11 * real_10;
+            return py::quick_made<Vec, &Vec::x, &Vec::y>(py::dyn::quick_num(real_9),
+                    py::dyn::quick_num(real_12));
         }
         while (true) {
-            const Any k_3 = py::dyn::quick_boxed(k);
+            std::int64_t k_3 = 0;
+            if (!py::quick_int(k, k_3))
+                break;
             const Any x_3 = py::dyn::quick_boxed(this->x);
             Any sum_1 = {};
-            if (!py::dyn::quick_mul(k_3, x_3, sum_1))
+            if (!py::dyn::quick_mul(py::box(Int(k_3)), x_3, sum_1))
                 break;
             if (!py::dyn::quick_number(sum_1))
                 break;
             const Any y_3 = py::dyn::quick_boxed(this->y);
             Any sum_2 = {};
-            if (!py::dyn::quick_mul(k_3, y_3, sum_2))
+            if (!py::dyn::quick_mul(py::box(Int(k_3)), y_3, sum_2))
                 break;
             if (!py::dyn::quick_number(sum_2))
                 break;
@@ -561,14 +592,32 @@ Vec* Vec::snk_h_ov200_scale(Int k)
 // L20: def scale(self, k):
 Vec* Vec::snk_h_ov250_scale(double k)
 {
-    SNK_DEF("scale", 20, Vec*);  SNK_ROOTS(this, (std::variant<double, Int>) x_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::shadow::step_due()) {
+        while (true) {
+            const Any x_1 = py::dyn::quick_boxed(this->x);
+            double real_1 = 0.0;
+            if (!py::dyn::quick_real(x_1, real_1))
+                break;
+            const double real_2 = k * real_1;
+            const Any y_1 = py::dyn::quick_boxed(this->y);
+            double real_3 = 0.0;
+            if (!py::dyn::quick_real(y_1, real_3))
+                break;
+            const double real_4 = k * real_3;
+            return py::quick_made<Vec, &Vec::x, &Vec::y>(py::dyn::quick_num(real_2),
+                    py::dyn::quick_num(real_4));
+        }
+    }
+    static constexpr py::Function fn_{"scale", snk_file_, 20};
+    SNK_FRAME(Vec*);
+    SNK_ENTER();  SNK_ROOTS(this, (std::variant<double, Int>) x_2);
     // L21: return Vec(k * self.x, k * self.y)
     double tmp_1 = py::num::to_float(this->x);  SNK_CHECK_GC(21);
-    std::variant<double, Int> x_1 = std::variant<double, Int>{std::in_place_index<0>, k * tmp_1};
-            SNK_KEEP(x_1);
+    std::variant<double, Int> x_2 = std::variant<double, Int>{std::in_place_index<0>, k * tmp_1};
+            SNK_KEEP(x_2);
     double tmp_2 = py::num::to_float(this->y);  SNK_CHECK(21);
-    return py::init(py::make<Vec>(), x_1,
+    return py::init(py::make<Vec>(), x_2,
             std::variant<double, Int>{std::in_place_index<0>, k * tmp_2});
 }
 

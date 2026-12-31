@@ -214,7 +214,7 @@ bool Pattern::matches(str name)
         if (n < m - 1) {
             return false;
         }
-        const bool pieces_own_1 = pieces.unshared();
+        py::ListNote pieces_own_1 = pieces.look();
         Int k_from_1 = Int(m - 1);
         Int k_to_1 = one;
         py::RangeLoop<false> k_range_1 = py::RangeLoop<false>(k_from_1, k_to_1, -1);
@@ -228,7 +228,7 @@ bool Pattern::matches(str name)
                 return false;
             }
         }
-        const bool pieces_own_2 = pieces.unshared();
+        py::ListNote pieces_own_2 = pieces.look();
         Int k_from_2 = Int(0);
         Int k_to_2 = one;
         py::RangeLoop<true> k_range_2 = py::RangeLoop<true>(k_from_2, k_to_2, 1);
@@ -251,7 +251,7 @@ bool Pattern::matches(str name)
     k = 0;  SNK_KEEP(k);
     Int star = -1;
     Int tried = 0;
-    const bool pieces_own_3 = pieces.unshared();
+    py::ListNote pieces_own_3 = pieces.look();
     while (i < py::small(n)) {
         // L163: if k < m and pieces[k].kind == STAR:
         //           star = k
@@ -326,7 +326,7 @@ bool Pattern::matches(str name)
             }
         }
     }
-    const bool pieces_own_4 = pieces.unshared();
+    py::ListNote pieces_own_4 = pieces.look();
     // L176: while k < m and pieces[k].kind == STAR:
     //           k += 1
     while (true) {
@@ -372,7 +372,7 @@ Piece* _set(str stuff)
         Int i = 0;  SNK_KEEP(i);
         std::int64_t n = py::len(stuff).value();
         Int k = stuff.find("-", 1, n);  SNK_KEEP(k);
-        const bool chunks_own_1 = chunks.unshared();
+        py::ListNote chunks_own_1 = chunks.look();
         while (k >= 0) {
             chunks.append(stuff.slice(i, k), py::Asked{chunks_own_1});
             i = k + 1;  SNK_KEEP(i);
@@ -386,7 +386,7 @@ Piece* _set(str stuff)
             SNK_REQUIRE(chunks.item(-1, item_1), 69);  SNK_KEEP(item_1);
             SNK_REQUIRE(chunks.put(-1, item_1 + "-"), 69);  SNK_DROP(item_1);
         }
-        const bool chunks_own_2 = chunks.unshared();
+        py::ListNote chunks_own_2 = chunks.look();
         for (std::int64_t k_i_1 = chunks.size_asked(chunks_own_2).value() - 1; k_i_1 > 0; k_i_1--) {
             k = k_i_1;  SNK_KEEP(k);
             // L72: if chunks[k - 1][-1] > chunks[k][0]:
@@ -405,8 +405,8 @@ Piece* _set(str stuff)
             }
                     SNK_DROP(item_2, item_3);
         }
-        const bool chunks_own_3 = chunks.unshared();
-        const bool ranges_own_1 = ranges.unshared();
+        py::ListNote chunks_own_3 = chunks.look();
+        py::ListNote ranges_own_1 = ranges.look();
         Int k_from_2 = Int(0);
         Int k_to_2 = chunks.size_asked(chunks_own_3);
         py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_2, k_to_2, 1);
@@ -485,8 +485,8 @@ void Piece::trace_fields(py::Tracer& t) const
     py::trace(t, this->ranges);
 }
 
-const py::GcType Piece::gc_type{sizeof(Piece), &py::trace_object<Piece>, nullptr, false, 0,
-        &Piece::descriptor};
+const py::GcType Piece::gc_type = py::by_words(
+        py::GcType{sizeof(Piece), &py::trace_object<Piece>, nullptr, false, 0, &Piece::descriptor});
 const py::Descriptor Piece::descriptor{"snakehead_pattern.Piece", nullptr, &Piece::gc_type,
         "snakehead_pattern", py::type_id("snakehead_pattern", "Piece"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<Piece>};
@@ -502,8 +502,9 @@ void Pattern::trace_fields(py::Tracer& t) const
     py::trace(t, this->_star);
 }
 
-const py::GcType Pattern::gc_type{sizeof(Pattern), &py::trace_object<Pattern>, nullptr, false, 0,
-        &Pattern::descriptor};
+const py::GcType Pattern::gc_type =
+        py::by_words(py::GcType{sizeof(Pattern), &py::trace_object<Pattern>, nullptr, false, 0,
+        &Pattern::descriptor});
 const py::Descriptor Pattern::descriptor{"snakehead_pattern.Pattern", nullptr, &Pattern::gc_type,
         "snakehead_pattern", py::type_id("snakehead_pattern", "Pattern"), py::Kind::Class,
         py::DescFlags::identity_eq, py::object_offset_of<Pattern>};

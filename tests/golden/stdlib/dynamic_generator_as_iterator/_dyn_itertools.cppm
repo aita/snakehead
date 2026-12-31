@@ -34,7 +34,7 @@ export namespace snk::_dyn_itertools {
 
 inline Any _missing{};
 
-// L73: def count(start=0, step=1):
+// L89: def count(start=0, step=1):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct count final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -65,7 +65,7 @@ struct count final : Generator<Any, Any, Any> {
 
 namespace snk::_dyn_itertools {
 
-// L197: def _islice(it, start: int, stop: int, step: int):
+// L220: def _islice(it, start: int, stop: int, step: int):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _islice final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -107,7 +107,7 @@ struct _islice final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L17: def _size(x) -> int:
+// L33: def _size(x) -> int:
 // x as a position from 0 to sys.maxsize; -1 for what is none
 Int _size(Any x);
 
@@ -115,7 +115,7 @@ Int _size(Any x);
 
 export namespace snk::_dyn_itertools {
 
-// L168: def islice(iterable, /, *args):
+// L191: def islice(iterable, /, *args):
 Any islice(Any iterable, tuple_of<Any> _dyn_args);
 
 // The module variables that hold references: roots of the collector.

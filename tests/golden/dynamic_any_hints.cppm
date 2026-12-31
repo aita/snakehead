@@ -80,7 +80,7 @@ inline Int LIMIT{};
 SNK_SMALL Any anything(Any x);
 
 // L30: def total(xs: Any) -> Any:
-Any total(Any xs);
+std::variant<double, Int> total(Any xs);
 
 // L40: def main() -> None:
 void main();

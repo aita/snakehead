@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MIT
 """Lists that change while a for loop of dynamic code walks them."""
 
 

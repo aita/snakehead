@@ -44,8 +44,10 @@ struct Longer : ::snk::xml::etree::ElementTree::Element {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline str what{};
+inline Any what{};
 inline bool snk_h_set_what{};
+inline str _dyn_what_39_0{};
+inline bool snk_h_set_Zudyn_what_39_0{};
 inline ::snk::xml::etree::ElementTree::Element* a{};
 inline bool snk_h_set_a{};
 inline ::snk::xml::etree::ElementTree::Element* grown{};
@@ -72,7 +74,7 @@ inline ::snk::xml::etree::ElementTree::Element* top{};
 Any shown(fn<Any()> call);
 
 // L16: def edited(e, what):
-Any edited(Any e, str what);
+Any edited(Any e, Any what);
 
 // L40: lambda:
 struct lambda_closure_0 {
@@ -127,6 +129,7 @@ struct lambda_closure_6 {
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, what);
+    py::trace(tracer, _dyn_what_39_0);
     py::trace(tracer, a);
     py::trace(tracer, grown);
     py::trace(tracer, seen);
