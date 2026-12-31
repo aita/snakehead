@@ -172,6 +172,24 @@ The tests of today's units, and for what is new:
 | A class's hidden last field, `<attrs>`, was taken for the first field of a class below it | `Richards` gave a wrong answer |
 | The number of a type was read as that of an operation (22: `is not`) | `Havlak` crashed. **No test had so many types**; `test.py anys` has now |
 
-**Not done**: a function that takes an object for one of a class below its declared one, without a word in the image, is refused where it reads a field (`fn` in `Richards`: two of four). The compiler knows the class; the image does not say it.
+**Not done then** (section 12): a function that takes an object for one of a class below its declared one, without a word in the image, was refused where it reads a field (`fn` in `Richards`: two of four).
 
 **Tested**: `values` and `anys` are new. They, `functions`, `methods`, `same` and `two` in 146 ways each; 170 random programs, 1 too slow; the repository's 1,713 programs (61,106 pieces of code in 1,245 of them); `tests/vm_jit_test.py` with it and without; each program of section 8 of [mir-bench.md](mir-bench.md) checks its own result. Not tested: what section 9 says; loading a module while a unit is under way; the native stack of a thread.
+
+## 12. What `Bounce` and `Richards` wanted (2026-12-31, last)
+
+**`Bounce`** had all its time in one loop's code. It was the code's quality, no missing optimisation:
+
+- **A field was read by three instructions**: the address copied, the offset added, the load. A constant offset is now part of the load or store (`Allocation.fold` in `snkx64/alloc.py`). The loop's function went from 3,061 instructions to 1,661.
+- `x | 0`, `x + 0` and their like are left out (`flat.py`, `NEUTRAL`).
+- **`abs` called the VM**: 15% of the time.
+- **Two polls in each round**: the way back from a body that was put in was taken for a loop.
+
+What is left is branches that are hard to foresee, and the polls.
+
+**`Richards`**: the compiler gives a parameter the class that all its values' classes have above them, and lets the function read the fields of the one below that it means. The image said only the first. Now the variable's register has the class whose fields it is asked for (`taken_for` in `vmgen.ml`), unless it is asked for those of two that are not above each other. **The image's form did not change.** Images that the verifier looks at are as before: they say it in another way.
+
+The last call that was left there was an error: a function value's form was recorded in the first version of a block only.
+
+**Tested**: as section 11, on this code: the six programs in 146 ways each (`two` before the last changes), 80 random programs, 1 too slow, the repository's 1,713; `tests/vm_test.py` for the images; `tests/vm_jit_test.py`. There the bound for the code that a REPL leaves behind is 4 KB with MIR, where it was 2: the pieces are smaller and fill the holes in another order. It does not grow: the same after 60 definitions and after 200.
+

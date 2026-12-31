@@ -7,8 +7,8 @@ to come with the optimiser, not built).
 **Done since the first trial**: fields, `None`, `is`; stores and lists of `Any`s; short functions put into the loop; what the VM does for the code (objects, strs,
 dicts, natives). **Next**, by what stops loops now:
 
-- **Functions as units**: all three steps are built (`docs/design/mir-functions.md`, 9 to 11), attributes and methods of `Any`s too. Next: what an object is taken for where the
-  image does not say it (`Richards`), then what the programs spend in the VM: new objects, function values and the collector (`Havlak`, `Storage`, `DeltaBlue`).
+- **Functions as units**: all steps are built (`docs/design/mir-functions.md`, 9 to 12), attributes and methods of `Any`s too. Next: new objects and their `__init__` in the
+  code, and lists (`Storage`, `Havlak`): that is where most of the VM's time is. Then what each `do` of the VM costs (`mir_do`), and `Permute`, which LuaJIT has at half the time.
 - A copy of a build's directory is newer than the sources: touch `runtime/vm/vm.cpp` and `jit/*`, or the VM's part is not built again.
 - **Reads that were done before** are left out since 2026-12-31 (`snkbe/loads.py`, `mir-vm.md`, 7). `Bounce` gains, no other: MIR's code has a small part of most programs'
   time. So functions as units come first.
