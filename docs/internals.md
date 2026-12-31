@@ -189,12 +189,15 @@ compiles one program, or `snakehead build` one program per run):
 | `Library_apart.building`, `used` | whether the program is the standard library itself, its users unseen; whether it may take the C++ made so (`Build.generate_shared`) | the process; one build |
 | `Library_apart.whole`, `excluded` | what `snakehead prebuild NAME` checks whole, and the functions it found not to compile | the process |
 | `Syntax.Seen.answers` | what a check asked of the file system (`Driver.Check_cache`): the front end asks through `Syntax.Seen` alone | the process, once `on` |
+| `Library_store.known`, `Front.version_at`, `stamp_of` | the standard modules' files read, and the numbers that stand for what they were made of | the process |
+| `Library_store.current` | the options that these files go by; None: none are taken | one program: `Front.load_program` sets it |
 | `Opt.off` | the rewrites of the HIR left out (`-X no-opt`) | the process: the command sets it |
 | `Facts.carried` | the facts a rewrite read, by the body it decided on | one program: `Opt.run` resets it |
 | `Effects.recursive`, `any_generator_raises`, `fn_raises` | the recursive functions, what generators and function values raise | one program: set by `Effects.raises_and_fails` |
 | `Escape.summaries`, `frame_sites`, `heap_reasons`, `reports` | parameter summaries, where each allocation site's object lives | one program: set by `Escape.run` |
 | `Touches.table` | what each function and method may change: lengths, elements, fields by name, rebound module variables | one program: set by `Touches.compute` (from `Relations.program`) |
 | `Relations.indexes`, `nonzeros`, `counts`, `filled`, `expr_bounds`, `aug_bounds` | what relations prove of each index, divisor, shift count, `pop()` and int operation, by the expression (the node) or the statement's id | one program: set by `Relations.program`, before the raise sets |
+| `Relations.walked` | the bodies that were walked, with what `Touches` answered and what they cost: one that is as it was keeps its answers where the analyses run again (`SNAKEHEAD_RELATIONS_AGAIN=1`: none does; `=verify` compares) | one program: `Relations.program` resets it, but for `~again` |
 | `Levels.func_levels` | side-effect levels of functions and methods | one program: set by `Levels.compute` |
 | `Cnames.includes`, `used_modules`, `fixed_helper`, `union_helper` | what the module being lowered needs | one module: reset by `Decls.lower_module` |
 | `Lctx.var_table` | the function being lowered | one function |
@@ -345,6 +348,10 @@ python tests/check_cache_test.py [--shard K/N] [NAME ...]  # `check` says the sa
                                                     # of edits, one for each kind of question that a check puts to the file system
 python tests/shared_library_test.py [--shard K/N] [--fraction N] [NAME ...]  # a development build's standard modules have the C++ that all programs share, or one of the program's own with a reason;
                                                     # the shared texts come out the same each time, wherever they are made
+python tests/library_store_test.py [--parts state,files,programs] [--shard K/N] [NAME ...]  # the files of the standard modules (Library_store): all that the compiler holds after a load is
+                                                    # the same with them for each module of stdlib/, whichever table it is in; cut, damaged, moved and old files; the tests' programs (an hour on 4 cores)
+python tests/relations_again_test.py [--shard K/N] [NAME ...]  # the proofs that a function keeps where the analyses run again after the rewrites: the same C++ as with every function
+                                                    # walked again (20 minutes on 4 cores)
 python tests/reuse_test.py                          # inference reusing instances across runs gives what whole-program restarts give
 python tests/infer_random_test.py [-n N --seed S]  # random programs without hints: inference ends, and gives what starting over at each record gives
 python tests/cli_test.py                            # errors of no place (a missing file, an unknown toolchain, no entry point) in the one format

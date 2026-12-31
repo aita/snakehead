@@ -36,7 +36,7 @@ let last = ref 0
 
 (* The bodies checked that left nothing behind: the stamp, the name, the place. [counted]: how far each of the checker's counters went
    (Check.reuse_counters); [made]: the classes of C types that there were. Lifetime: one program *)
-type pass = { counted : int array; made : (string * Hir.cls * Cdata_check.data) list }
+type pass = { counted : int array; made : string list }
 let passed : (int * string * A.loc, pass) Hashtbl.t = Hashtbl.create 256
 
 (* Those left out of this run, by the module, the name and the place: what checks each. Lifetime: one check of the program *)
@@ -45,8 +45,18 @@ let waiting : (string * string * A.loc, unit -> unit) Hashtbl.t = Hashtbl.create
 (* The modules of this check so far, the last first *)
 let so_far : (string * int) list ref = ref []
 
+(* The stamps of the modules whose bodies' passes a file has ([known_bodies]), by the path and the state. Lifetime: one program *)
+let from_store : (string * bool list, int) Hashtbl.t = Hashtbl.create 16
+
+(* The order of the modules' tops (Check.check_init_order), which reads the bodies that those call and so has them checked again: a run of the
+   inference in typed code leaves it to the check that counts. A run that ends in an error is done once more with it, as what
+   the order is wrong in may come first ([order_too], Infer.run). *)
+let order_too = ref false
+let order_left_out = ref false
+let leaves_order ~typed = Lazy.force enabled && not (Lazy.force verified) && typed && not !order_too && (order_left_out := true; true)
+
 let start_check () = so_far := []; Hashtbl.reset stamps; Hashtbl.reset waiting
-let reset () = start_check (); Hashtbl.reset known; Hashtbl.reset passed
+let reset () = start_check (); Hashtbl.reset known; Hashtbl.reset passed; Hashtbl.reset from_store
 
 let ask md name loc =
   match Hashtbl.find_opt waiting (md, name, loc) with
@@ -93,11 +103,29 @@ let declares_gaps ~(empty : A.expr -> bool) ~(constrained : A.classdef -> bool) 
     | _ -> List.exists (List.exists (stmt ~place)) (W.blocks s) in
   List.exists (stmt ~place:`Top) m.body
 
+(* What is known of a standard module's bodies before the program is looked at (Library_store): those that pass where the program's state is
+   [in_state], in each module that has the tree and the imports that [of_stamp] stands for *)
+type stored = { of_stamp : string; in_state : bool list; bodies : (string * A.loc * pass) list }
+
+let known_bodies ~path (s : stored) =
+  match Hashtbl.find_opt from_store (path, s.in_state) with
+  | Some stamp -> stamp
+  | None ->
+    incr last;
+    Hashtbl.replace from_store (path, s.in_state) !last;
+    List.iter (fun (name, loc, p) -> Hashtbl.replace passed (!last, name, loc) p) s.bodies;
+    !last
+
+(* The bodies that passed in the module [cname] in this run, to be kept; None: it is not settled *)
+let bodies_of cname = Option.map (fun stamp ->
+    Hashtbl.fold (fun (s, name, loc) p l -> if s = stamp then (name, loc, p) :: l else l) passed []) (Hashtbl.find_opt stamps cname)
+
 (* The module [cname] at [path] is about to be checked with [tree]; [deps]: the C++ names of those it imports; [settled]: whether it may be
-   (None: it may not) *)
-let note ~path ~cname ~(tree : A.module_) ~deps ~state settled =
+   (None: it may not); [stored]: what is known of the bodies of a standard one *)
+let note ~path ~cname ~(tree : A.module_) ~deps ~state ~stored settled =
   if Lazy.force enabled then begin
     let stamp = match settled with
+      | Some _ when stored <> None && List.for_all (Hashtbl.mem stamps) deps -> known_bodies ~path (Option.get stored)
       | Some settled when List.for_all (Hashtbl.mem stamps) deps ->
         let known_as = Option.value (Hashtbl.find_opt known path) ~default:[] in
         let same s = s.before = !so_far && s.state = state && (s.tree == tree || compare s.tree tree = 0) in

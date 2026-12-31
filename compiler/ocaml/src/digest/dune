@@ -1,0 +1,3 @@
+; run while the compiler is built (cli/dune)
+(executable
+ (name digest))

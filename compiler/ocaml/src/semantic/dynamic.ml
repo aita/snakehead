@@ -266,7 +266,10 @@ let rec field_orders (body : A.stmt list) =
    attribute, which comes before those of a class below. With each, the attributes it is for: those that an exception holds
    itself are none of vars()'s (Check.dyn_vars). Lifetime: one program (Front.load_program). *)
 let unordered : (string, string list) Hashtbl.t = Hashtbl.create 4
-let not_in_order n xs = Hashtbl.replace unordered n (xs @ Option.value (Hashtbl.find_opt unordered n) ~default:[])
+let not_in_order_now : (string * string list) list ref = ref []   (* those of the module being loaded, the last first (Library_store) *)
+let not_in_order n xs =
+  not_in_order_now := (n, xs) :: !not_in_order_now;
+  Hashtbl.replace unordered n (xs @ Option.value (Hashtbl.find_opt unordered n) ~default:[])
 
 (* The fields __init__ sets, declared Any (those of [annotated] excepted): the first `self.x = v` of
    its own statements is `self.x: Any = v`; one that a statement's every path sets (an if's two

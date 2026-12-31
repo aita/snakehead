@@ -828,6 +828,24 @@ let emit_ast o =
   | text -> print_endline text
   | exception Syntax.Diag.Error (l, msg) -> prerr_endline (Syntax.Diag.format ~file l msg); exit 1
 
+(* The files of the standard modules (Driver.Library_units), which every command takes: `library-unit`, one module's, is what a process of
+   the compiler runs for them, and `library-units [-o DIR]` makes all, beside the compiler, for a package of Snakehead *)
+let () =
+  match List.tl (Array.to_list Sys.argv) with
+  | [ "library-unit"; options; root; name ] ->
+    Semantic.Library_store.compiler := Compiler_digest.value;
+    Driver.Library_units.write (Semantic.Library_store.options_of_text options) root name;
+    exit 0
+  | "library-units" :: ([] | [ "-o"; _ ] as rest) ->
+    Semantic.Library_store.compiler := Compiler_digest.value;
+    if Sys.win32 then Syntax.Implicit_import.target := Some "Windows";
+    let root = match rest with [ _; d ] -> d | _ -> Driver.Library_units.beside in
+    (match Driver.Library_units.write_all ~jobs:(max 1 (Domain.recommended_domain_count ())) root with
+     | n, [] -> Printf.printf "%d modules: %s\n" n root; exit 0
+     | _, failed -> prerr_endline ("snakehead library-units: failed: " ^ String.concat ", " failed); exit 1
+     | exception (Failure m | Sys_error m) -> prerr_endline ("snakehead library-units: " ^ m); exit 1)
+  | _ -> Driver.Library_units.use ~compiler:Compiler_digest.value
+
 let () =
   match List.tl (Array.to_list Sys.argv) with
   | [ "--version" ] -> print_endline ("snakehead " ^ Version.number)
