@@ -61,7 +61,7 @@ void Tree::init_(str name, Tree* up)
     this->t = py::stored<std::tuple<Int, str, double>>(this,
             std::tuple<Int, str, double>{1, "a", 2.5});
     this->tp = py::stored<std::pair<P*, Int>>(this,
-            std::pair<P*, Int>{py::init(py::make<P>(), 3), 4});
+            std::pair<P*, Int>{py::init_fresh(py::make<P>(), 3), 4});
     this->tt = py::stored<tuple_of<Int>>(this, tuple_of<Int>{1, 2, 3});
     this->o = py::stored<Optional<Int>>(this, Optional<Int>{py::nothing});
     this->u = py::stored<std::variant<Int, str>>(this,
@@ -71,7 +71,7 @@ void Tree::init_(str name, Tree* up)
     this->any = py::stored<Any>(this,
             py::box(dict<str, Any>{{"k", py::box(list<Any>{py::box(Int(1))})}}));  SNK_GC();
     this->ps = py::stored<list<P*>>(this,
-            list<P*>{py::init(py::make<P>(), 1), py::init(py::make<P>(), 2)});
+            list<P*>{py::init_fresh(py::make<P>(), 1), py::init_fresh(py::make<P>(), 2)});
     this->pairs = py::stored<list<std::pair<Int, str>>>(this,
             list<std::pair<Int, str>>{std::pair<Int, str>{1, "x"}, std::pair<Int, str>{2, "y"}});
     this->big = py::stored<Int>(this,

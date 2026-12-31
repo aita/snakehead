@@ -305,8 +305,8 @@ g 1955
 g 1958
 file dynamic_plain_keys.cppm dynamic_plain_keys.py
 35 7 Point = namedtuple("Point", "x y")
-53 10 class Same:
-91 45 print(sorted(Counter(zip(words[:-1], words[1:])).items())[:3], max(Counter(words), key=lambda w: (words.count(w), w)))
+58 10 class Same:
+96 45 print(sorted(Counter(zip(words[:-1], words[1:])).items())[:3], max(Counter(words), key=lambda w: (words.count(w), w)))
 file dynamic_plain_keys.impl.cpp dynamic_plain_keys.py
 41 7 Point = namedtuple("Point", "x y")
 f 42 52 7 __repr__

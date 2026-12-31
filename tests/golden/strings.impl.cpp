@@ -91,7 +91,7 @@ void main()
             SNK_DROP(snk_u_1, snk_u_2, snk_u_3, tmp_3); SNK_CHECK_GC(20);
     // L21: print(f"{s!r} {s!s} {Named('box', 3)}")
     str tmp_4 = py::repr(s);  SNK_KEEP(tmp_4); SNK_GC();
-    str _format_1 = py::init(named_obj.make(), "box", 3)->format_("");
+    str _format_1 = py::init_fresh(named_obj.make(), "box", 3)->format_("");
             SNK_KEEP(_format_1); SNK_CHECK_GC(21);
     py::print(py::format(tmp_4, " ", s, " ", _format_1));
             SNK_DROP(_format_1, s, tmp_4); SNK_CHECK_GC(21);

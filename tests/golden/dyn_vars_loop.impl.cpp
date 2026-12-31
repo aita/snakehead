@@ -210,7 +210,7 @@ void snk_h_top()
     Any held52 = py::dyn::is_exactly_plainly<K>(k_3) ? py::dyn::as_a<K>(k_3)->shown()
             : py::dyn::callmethod(site_shown_1, k_3, {});
             SNK_KEEP(held52); SNK_DROP(k_3); SNK_CHECK(52);
-    Any held52_2 = dyn_vars_loop::pairs(py::box(py::init(py::make<P>(), 1, "y")));
+    Any held52_2 = dyn_vars_loop::pairs(py::box(py::init_fresh(py::make<P>(), 1, "y")));
             SNK_KEEP(held52_2); SNK_CHECK_GC(52);
     py::print_in_turn(held52, held52_2);  SNK_DROP(held52_2, held52); SNK_CHECK_GC(52);
     // L53: for name in vars(n):

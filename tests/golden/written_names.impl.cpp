@@ -270,12 +270,14 @@ void main()
     Words* v = words_obj_1.make(py::KeyOrder<4>{3, 2, 1, 0}, "t", "s", 3, 4);
             SNK_KEEP(v); SNK_GC();
     py::print(v, w->eq_(v));  SNK_DROP(v, w); SNK_CHECK_GC(52);
-    py::print(py::init(pair_obj.make(), 1, 2)->eq_(py::init(pair_obj_1.make(), 1, 3)),
-            py::init(pair_obj_2.make(), 1, 2)->eq_(py::init(pair_obj_3.make(), 1, 2)),
-            py::init(pair_obj_4.make(), 1, 2)->lt_(py::init(pair_obj_5.make(), 1, 3)));  SNK_GC();
-    Base* a = py::init(derived_obj.make(), 1, 2);  SNK_KEEP(a); SNK_GC();
-    Base* b = py::init(derived_obj_1.make(), 1, 3);  SNK_KEEP(b); SNK_GC();
-    py::print(a->eq_(b), a->eq_(py::init(derived_obj_2.make(), 1, 2)));  SNK_DROP(a, b); SNK_GC();
+    py::print(py::init_fresh(pair_obj.make(), 1, 2)->eq_(py::init_fresh(pair_obj_1.make(), 1, 3)),
+            py::init_fresh(pair_obj_2.make(), 1, 2)->eq_(py::init_fresh(pair_obj_3.make(), 1, 2)),
+            py::init_fresh(pair_obj_4.make(), 1, 2)->lt_(py::init_fresh(pair_obj_5.make(), 1, 3)));
+            SNK_GC();
+    Base* a = py::init_fresh(derived_obj.make(), 1, 2);  SNK_KEEP(a); SNK_GC();
+    Base* b = py::init_fresh(derived_obj_1.make(), 1, 3);  SNK_KEEP(b); SNK_GC();
+    py::print(a->eq_(b), a->eq_(py::init_fresh(derived_obj_2.make(), 1, 2)));
+            SNK_DROP(a, b); SNK_GC();
     py::print(Point{1, 2}.lt_(Point{1, 3}), Point{1, 3}.le_(Point{1, 2}));  SNK_GC();
     // L58: print(list(counter(3)))
     list<Int> comp;  SNK_KEEP(comp);

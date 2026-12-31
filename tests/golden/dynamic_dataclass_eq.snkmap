@@ -2,9 +2,9 @@ snakehead-sourcemap 1
 file dynamic_dataclass_eq.cppm dynamic_dataclass_eq.py
 31 6 class V:
 53 11 class P:
-67 15 class Q:
-81 28 class L:
-97 34 class N(NamedTuple):
+72 15 class Q:
+91 28 class L:
+107 34 class N(NamedTuple):
 file dynamic_dataclass_eq.impl.cpp dynamic_dataclass_eq.py
 29 7 def __init__(self, x): self.x = x
 35 8 def __eq__(self, o): return False
@@ -26,19 +26,19 @@ f 103 147 18 f
 169 23 for C in (P, Q): print(f(V(3), C))
 186 24 v = V(4)
 190 25 print(P(v, 1) in [P(v, 1)], [P(v, 1)] == [P(v, 1)], P((v,), 1) == P((v,), 1), P([v], 1) == P([v], 1))
-223 26 nan = float("nan")
-226 27 print(P(nan, 1) == P(nan, 1), Q(nan, 1) != Q(nan, 1), P([nan], 1) == P([nan], 1))
-245 33 print(P(L(1), 1) == P(L(2), 2), P(L(1), 1) == P(L(1), 2), P(L(1), L(2)) == P(L(1), L(2)))
-269 34 class N(NamedTuple):
-272 37 v = V(1)
-276 38 print(N(v, 1) == N(v, 1), N(V(1), 1) == N(V(1), 1), N(1, 2) == N(1.0, 2), N(nan, 1) == N(nan, 1), N(1, 2) == (1, 2), N([v], 2) in [N([v], 2)])
-309 39 ps = [P(1, 2), P("a", v)]
-318 40 print(ps == [P(1, 2), P("a", v)], P(1, 2) in ps, P(1, 3) not in ps, P(1, 2) != ps[0], (P(1, 2), 1) == (P(1, 2), 1))
-f 151 342 1 <module>
-346 0 
-g 436
-g 440
-g 443
-g 498
-g 502
-g 521
+227 26 nan = float("nan")
+230 27 print(P(nan, 1) == P(nan, 1), Q(nan, 1) != Q(nan, 1), P([nan], 1) == P([nan], 1))
+252 33 print(P(L(1), 1) == P(L(2), 2), P(L(1), 1) == P(L(1), 2), P(L(1), L(2)) == P(L(1), L(2)))
+276 34 class N(NamedTuple):
+279 37 v = V(1)
+283 38 print(N(v, 1) == N(v, 1), N(V(1), 1) == N(V(1), 1), N(1, 2) == N(1.0, 2), N(nan, 1) == N(nan, 1), N(1, 2) == (1, 2), N([v], 2) in [N([v], 2)])
+321 39 ps = [P(1, 2), P("a", v)]
+331 40 print(ps == [P(1, 2), P("a", v)], P(1, 2) in ps, P(1, 3) not in ps, P(1, 2) != ps[0], (P(1, 2), 1) == (P(1, 2), 1))
+f 151 359 1 <module>
+363 0 
+g 453
+g 457
+g 460
+g 515
+g 519
+g 538

@@ -1734,8 +1734,9 @@ void held(Plain* p, Plain* q, Color c, list<str> seen)
     py::stack<Below> below_obj_3;  SNK_KEEP(below_obj_3);
     SNK_TRY {
         // L812: Holder(p) == Holder(q)
-        bool eq_1 = py::init(holder_obj.make(), p,
-                Color::RED)->eq_(py::init(holder_obj_1.make(), q, Color::RED));  SNK_CHECK_GC(812);
+        bool eq_1 = py::init_fresh(holder_obj.make(), p,
+                Color::RED)->eq_(py::init_fresh(holder_obj_1.make(), q, Color::RED));
+                SNK_CHECK_GC(812);
         seen.append("after Holder(p) == Holder(q)");  SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         // L815: print(e)
@@ -1744,8 +1745,9 @@ void held(Plain* p, Plain* q, Color c, list<str> seen)
     } SNK_END_TRY
     SNK_TRY {
         // L817: Holder(p) != Holder(q)
-        bool ne_1 = !py::init(holder_obj_2.make(), p,
-                Color::RED)->eq_(py::init(holder_obj_3.make(), q, Color::RED));  SNK_CHECK_GC(817);
+        bool ne_1 = !py::init_fresh(holder_obj_2.make(), p,
+                Color::RED)->eq_(py::init_fresh(holder_obj_3.make(), q, Color::RED));
+                SNK_CHECK_GC(817);
         seen.append("after Holder(p) != Holder(q)");  SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         // L820: print(e)
@@ -1754,8 +1756,9 @@ void held(Plain* p, Plain* q, Color c, list<str> seen)
     } SNK_END_TRY
     SNK_TRY {
         // L822: Below(p) == Below(q)
-        bool eq_2 = py::init(below_obj.make(), p,
-                Color::RED)->eq_(py::init(below_obj_1.make(), q, Color::RED));  SNK_CHECK_GC(822);
+        bool eq_2 = py::init_fresh(below_obj.make(), p,
+                Color::RED)->eq_(py::init_fresh(below_obj_1.make(), q, Color::RED));
+                SNK_CHECK_GC(822);
         seen.append("after Below(p) == Below(q)");  SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         // L825: print(e)
@@ -1763,8 +1766,8 @@ void held(Plain* p, Plain* q, Color c, list<str> seen)
         py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(825);
     } SNK_END_TRY
     SNK_TRY {
-        py::py_contains(list<Holder*>{py::init(py::make<Holder>(), p, Color::RED)},
-                py::init(py::make<Holder>(), q, Color::RED));  SNK_CHECK_GC(827);
+        py::py_contains(list<Holder*>{py::init_fresh(py::make<Holder>(), p, Color::RED)},
+                py::init_fresh(py::make<Holder>(), q, Color::RED));  SNK_CHECK_GC(827);
         seen.append("after Holder(q) in [Holder(p)]");  SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         // L830: print(e)
@@ -1772,7 +1775,7 @@ void held(Plain* p, Plain* q, Color c, list<str> seen)
         py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(830);
     } SNK_END_TRY
     SNK_TRY {
-        py::init(holder_obj_4.make(), p, Color::RED)->str_();  SNK_CHECK_GC(832);
+        py::init_fresh(holder_obj_4.make(), p, Color::RED)->str_();  SNK_CHECK_GC(832);
         seen.append("after str(Holder(p))");  SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         // L835: print(e)
@@ -1780,7 +1783,7 @@ void held(Plain* p, Plain* q, Color c, list<str> seen)
         py::print(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK_GC(835);
     } SNK_END_TRY
     SNK_TRY {
-        py::init(below_obj_2.make(), p, Color::RED)->str_();  SNK_CHECK_GC(837);
+        py::init_fresh(below_obj_2.make(), p, Color::RED)->str_();  SNK_CHECK_GC(837);
         seen.append("after str(Below(p))");  SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         // L840: print(e)
@@ -1788,7 +1791,7 @@ void held(Plain* p, Plain* q, Color c, list<str> seen)
         py::print(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(840);
     } SNK_END_TRY
     SNK_TRY {
-        py::init(holder_obj_5.make(), q, c)->str_();  SNK_CHECK_GC(842);
+        py::init_fresh(holder_obj_5.make(), q, c)->str_();  SNK_CHECK_GC(842);
         seen.append("after str(Holder(q, c))");  SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         // L845: print(e)
@@ -1797,7 +1800,7 @@ void held(Plain* p, Plain* q, Color c, list<str> seen)
     } SNK_END_TRY
     SNK_TRY {
         // L847: f"{Below(q, c)}"
-        str _format_1 = py::init(below_obj_3.make(), q, c)->format_("");
+        str _format_1 = py::init_fresh(below_obj_3.make(), q, c)->format_("");
                 SNK_KEEP(_format_1); SNK_CHECK_GC(847);
         py::format(_format_1);  SNK_GC();
         seen.append("after f'{Below(q, c)}'");  SNK_DROP(_format_1); SNK_GC();
@@ -1807,7 +1810,7 @@ void held(Plain* p, Plain* q, Color c, list<str> seen)
         py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(850);
     } SNK_END_TRY
     SNK_TRY {
-        str(repr_text(list<Holder*>{py::init(py::make<Holder>(), q, c)}));  SNK_CHECK_GC(852);
+        str(repr_text(list<Holder*>{py::init_fresh(py::make<Holder>(), q, c)}));  SNK_CHECK_GC(852);
         seen.append("after str([Holder(q, c)])");  SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
         // L855: print(e)
@@ -1855,17 +1858,17 @@ void main()
     list<str> seen;  SNK_KEEP(seen);
     special_methods_raise::plain(py::init(py::make<Plain>(), 2), py::init(py::make<Plain>(), 1),
             seen);  SNK_CHECK_GC(874);
-    special_methods_raise::frozen(py::init(py::make<Frozen>(), 2), py::init(py::make<Frozen>(), 1),
-            seen);  SNK_CHECK(875);
-    special_methods_raise::named(py::init(py::make<Named>(), 2), py::init(py::make<Named>(), 1),
-            seen);  SNK_CHECK(876);
+    special_methods_raise::frozen(py::init_fresh(py::make<Frozen>(), 2),
+            py::init_fresh(py::make<Frozen>(), 1), seen);  SNK_CHECK(875);
+    special_methods_raise::named(py::init_fresh(py::make<Named>(), 2),
+            py::init_fresh(py::make<Named>(), 1), seen);  SNK_CHECK(876);
     special_methods_raise::enum_(Color::BLUE, Color::RED, seen);  SNK_CHECK(877);
     special_methods_raise::held(py::init(py::make<Plain>(), 2), py::init(py::make<Plain>(), 1),
             Color::BLUE, seen);  SNK_CHECK(878);
     for (std::int64_t i = 1; i < 4; ) {  SNK_GC_POLL(879);
         const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            special_methods_raise::differs(py::init(differs_obj.make(), py::small(i)), seen);
+            special_methods_raise::differs(py::init_fresh(differs_obj.make(), py::small(i)), seen);
                     SNK_CHECK(880);
         }
     }

@@ -3,8 +3,8 @@ file match_subclass_patterns.cppm match_subclass_patterns.py
 30 7 class A:
 41 12 class B(A):
 57 21 class P:
-70 26 class Q(P):
-83 65 class K:
+74 26 class Q(P):
+92 65 class K:
 file match_subclass_patterns.impl.cpp match_subclass_patterns.py
 28 8 def name(self) -> str:
 30 9 return "A"

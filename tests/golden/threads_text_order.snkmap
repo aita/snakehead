@@ -82,9 +82,9 @@ l 313 317
 file threads_text_order.cppm threads_text_order.py
 55 7 class Shown:
 78 24 class Pair:
-100 29 class Holder:
-115 37 class Swap:
-133 71 class Pop:
+105 29 class Holder:
+120 37 class Swap:
+138 71 class Pop:
 file threads_text_order.impl.cpp threads_text_order.py
 g 29
 g 35

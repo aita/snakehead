@@ -354,7 +354,7 @@ file dynamic_bare_hints.cppm dynamic_bare_hints.py
 28 11 class Bag:
 45 23 class Row:
 60 29 class Point(NamedTuple):
-81 34 class Shape:
+86 34 class Shape:
 file dynamic_bare_hints.impl.cpp dynamic_bare_hints.py
 27 15 def __init__(self, items: list) -> None:
 31 16 self.items = items
@@ -424,17 +424,17 @@ f 201 232 98 shown
 424 92 r = Row([1, "b"], {1: "one", "k": 2})
 432 93 r.cells.append(None)
 440 94 print(r, Point((1, "p"), ["t", 5]))
-445 95 print(pairs([(1, 2), ("a", None)], {"a": [1, "z"]}), numbered({3, 1, 2}, (1,)))
-459 104 print(shown({"a": 1}, [1, "b"]), shown(3), shown(None, "s"), shown({}, []))
-475 105 Shape.known["k"] = 1
-478 106 Shape().order.append(None)
-484 107 print(Shape.known, Shape.weights, Shape().order, collect(1, 2))
-494 108 print(r == Row([1, "b", None], {1: "one", "k": 2}), r != Row([1.0, "b", None], {True: "one", "k": 2}), r in [Row([], {}), r])
-f 236 528 1 <module>
-532 5 import collections
-g 617
-618 5 import collections
-g 675
-676 5 import collections
-g 678
-679 5 import collections
+446 95 print(pairs([(1, 2), ("a", None)], {"a": [1, "z"]}), numbered({3, 1, 2}, (1,)))
+460 104 print(shown({"a": 1}, [1, "b"]), shown(3), shown(None, "s"), shown({}, []))
+476 105 Shape.known["k"] = 1
+479 106 Shape().order.append(None)
+485 107 print(Shape.known, Shape.weights, Shape().order, collect(1, 2))
+495 108 print(r == Row([1, "b", None], {1: "one", "k": 2}), r != Row([1.0, "b", None], {True: "one", "k": 2}), r in [Row([], {}), r])
+f 236 529 1 <module>
+533 5 import collections
+g 618
+619 5 import collections
+g 676
+677 5 import collections
+g 679
+680 5 import collections

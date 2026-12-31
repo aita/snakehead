@@ -5,17 +5,17 @@ file class_constants.cppm class_constants.py
 187 66 class Right(Triangle):
 199 71 class Plain(Shape):
 208 76 class Item:
-233 88 class Stack[T]:
-249 92 def __init__(self) -> None:
-253 93 self.items: list[T] = []
-f 250 254 92 __init__
-257 95 def push(self, x: T) -> bool:
-259 96 if len(self.items) >= self.LIMIT:
-260 97 return False
-262 98 self.items.append(x)
-263 99 return True
-278 102 class AppError(Exception):
-293 107 class NotFound(AppError):
+238 88 class Stack[T]:
+254 92 def __init__(self) -> None:
+258 93 self.items: list[T] = []
+f 255 259 92 __init__
+262 95 def push(self, x: T) -> bool:
+264 96 if len(self.items) >= self.LIMIT:
+265 97 return False
+267 98 self.items.append(x)
+268 99 return True
+283 102 class AppError(Exception):
+298 107 class NotFound(AppError):
 file class_constants.impl.cpp class_constants.py
 g 37
 g 43

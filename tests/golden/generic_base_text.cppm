@@ -32,6 +32,10 @@ struct Rank : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int n);
+    inline void init_fresh_(Int n)
+    {
+        this->n = py::stored_fresh<Int>(this, n);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -48,6 +52,10 @@ struct Low : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int n);
+    inline void init_fresh_(Int n)
+    {
+        this->n = py::stored_fresh<Int>(this, n);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -64,6 +72,10 @@ struct Top : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int k);
+    inline void init_fresh_(Int k)
+    {
+        this->k = py::stored_fresh<Int>(this, k);
+    }
 
     // (the __repr__ @dataclass generates)
     virtual str repr_() const;

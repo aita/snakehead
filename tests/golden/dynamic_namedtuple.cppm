@@ -34,6 +34,11 @@ struct F : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any a, Any b = py::box(Int(0)));
+    inline void init_fresh_(Any a, Any b = py::box(Int(0)))
+    {
+        this->a = py::stored_fresh<Any>(this, a);
+        this->b = py::stored_fresh<Any>(this, b);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -48,6 +53,11 @@ struct M : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any x, Any y = py::box(Int(2)));
+    inline void init_fresh_(Any x, Any y = py::box(Int(2)))
+    {
+        this->x = py::stored_fresh<Any>(this, x);
+        this->y = py::stored_fresh<Any>(this, y);
+    }
 
     // L19: def total(self):
     SNK_SMALL Any total();
@@ -71,6 +81,10 @@ struct Q : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any k);
+    inline void init_fresh_(Any k)
+    {
+        this->k = py::stored_fresh<Any>(this, k);
+    }
 
     // L29: def __eq__(self, other):
     SNK_SMALL bool eq_(Any other);

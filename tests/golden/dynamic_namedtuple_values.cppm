@@ -33,6 +33,11 @@ struct P : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int a, Any b = Any());
+    inline void init_fresh_(Int a, Any b = Any())
+    {
+        this->a = py::stored_fresh<Int>(this, a);
+        this->b = py::stored_fresh<Any>(this, b);
+    }
 
     // L8: NamedTuple
     SNK_SMALL str repr_();

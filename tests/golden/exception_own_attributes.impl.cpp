@@ -119,7 +119,8 @@ SNK_SMALL void outside(Exception* e)
 
     py::exception_set_value(e, -1,
             py::box(tuple_of<Any>{py::box(py::make<Shown>()),
-            py::box(py::init(py::make<Point>(), 2)), py::box(1.5), Any()}));  SNK_DROP(e); SNK_GC();
+            py::box(py::init_fresh(py::make<Point>(), 2)), py::box(1.5), Any()}));
+            SNK_DROP(e); SNK_GC();
 }
 
 // L65: def as_base(e: BaseException) -> str:
@@ -223,7 +224,7 @@ void main()
                     SNK_DROP(as_base_5, tmp_2, tmp_3); SNK_CHECK(94);
         }
     }
-    Done* d = py::init_rooted(py::make<Done>(), py::init(py::make<Point>(), 4));
+    Done* d = py::init_rooted(py::make<Done>(), py::init_fresh(py::make<Point>(), 4));
             SNK_KEEP(d); SNK_CHECK_GC(95);
     // L96: print(as_base(d), isinstance(d.value, Point))
     str as_base_6 = exception_own_attributes::as_base(d);  SNK_KEEP(as_base_6); SNK_CHECK(96);

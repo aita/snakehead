@@ -4,10 +4,10 @@ file frame_reuse_shapes.cppm frame_reuse_shapes.py
 41 12 class Sub(Acc):
 53 20 class V:
 63 26 class Pair:
-76 65 class Guard:
-91 158 def gen(n: int) -> Iterator[int]:
-162 169 def step(k: int) -> int:
-170 174 get: Callable[[], int] = lambda: a.n
+81 65 class Guard:
+96 158 def gen(n: int) -> Iterator[int]:
+167 169 def step(k: int) -> int:
+175 174 get: Callable[[], int] = lambda: a.n
 file frame_reuse_shapes.impl.cpp frame_reuse_shapes.py
 28 7 def __init__(self, n: int, big: list[int]) -> None:
 30 8 self.n = n
@@ -108,52 +108,52 @@ f 329 348 116 values
 356 127 p = Pair(Acc(1, [1]), 0)
 358 128 for i in range(4):
 361 129 p = Pair(Acc(p.left.n + 1, p.left.big), p.k + i)
-366 130 return p.left.n * 100 + p.k + p.left.big[0]
-f 352 370 126 nested_objects
-373 133 def containers() -> int:
-377 134 xs = [1, 2]
-378 135 d = {1: 2}
-381 136 for i in range(4):
-382 137 xs = [xs[1], xs[0] + xs[1]]
-383 138 d = {i: d.get(i - 1, 1) + len(d)}
-385 139 t = 0
-386 140 for i in range(3):
-389 141 ys = [i, t]
-390 142 for y in ys:
-393 143 ys = [y + 1, ys[0]]
-394 144 t += ys[0] + ys[1]
-400 145 return xs[0] * 100 + xs[1] + d[3] + t
-f 374 404 133 containers
-407 148 def targets() -> int:
-411 149 t = 0
-412 150 for a in [Acc(1, [1]), Acc(2, [2])]:
-416 151 for i in range(2):
-419 152 a = Acc(a.n + i, a.big)
-420 153 t += a.n
-424 154 t += a.big[0]
-429 155 return t
-f 408 430 148 targets
-432 169 def step(k: int) -> int:
-437 170 b = Acc(k, [k])
-438 171 for i in range(3):
-441 172 b = Acc(b.n + a.n, b.big + [i])
-444 173 return b.n + len(b.big)
-f 433 445 169 step
-447 174 get: Callable[[], int] = lambda: a.n
-453 166 def closure() -> int:
-463 167 a = Acc(1, [1])
-465 169 def step(k: int) -> int:
-466 174 get: Callable[[], int] = lambda: a.n
-467 175 t = 0
-468 176 for i in range(3):
-472 177 a = Acc(a.n + step(i), [i])
-476 178 t += get()
-479 179 return t
-f 454 480 166 closure
-483 182 def main() -> None:
-492 183 print(through_call(), through_field(), in_finally(), in_with(), nested(), in_while())
-504 184 print(conditional(0), conditional(1), two_locals(), values(), nested_objects(), containers(), targets())
-517 185 print(list(gen(4)), closure(), peek(fresh(3)))
-f 484 528 182 main
-531 188 main()
-f 532 536 1 <module>
+367 130 return p.left.n * 100 + p.k + p.left.big[0]
+f 352 371 126 nested_objects
+374 133 def containers() -> int:
+378 134 xs = [1, 2]
+379 135 d = {1: 2}
+382 136 for i in range(4):
+383 137 xs = [xs[1], xs[0] + xs[1]]
+384 138 d = {i: d.get(i - 1, 1) + len(d)}
+386 139 t = 0
+387 140 for i in range(3):
+390 141 ys = [i, t]
+391 142 for y in ys:
+394 143 ys = [y + 1, ys[0]]
+395 144 t += ys[0] + ys[1]
+401 145 return xs[0] * 100 + xs[1] + d[3] + t
+f 375 405 133 containers
+408 148 def targets() -> int:
+412 149 t = 0
+413 150 for a in [Acc(1, [1]), Acc(2, [2])]:
+417 151 for i in range(2):
+420 152 a = Acc(a.n + i, a.big)
+421 153 t += a.n
+425 154 t += a.big[0]
+430 155 return t
+f 409 431 148 targets
+433 169 def step(k: int) -> int:
+438 170 b = Acc(k, [k])
+439 171 for i in range(3):
+442 172 b = Acc(b.n + a.n, b.big + [i])
+445 173 return b.n + len(b.big)
+f 434 446 169 step
+448 174 get: Callable[[], int] = lambda: a.n
+454 166 def closure() -> int:
+464 167 a = Acc(1, [1])
+466 169 def step(k: int) -> int:
+467 174 get: Callable[[], int] = lambda: a.n
+468 175 t = 0
+469 176 for i in range(3):
+473 177 a = Acc(a.n + step(i), [i])
+477 178 t += get()
+480 179 return t
+f 455 481 166 closure
+484 182 def main() -> None:
+493 183 print(through_call(), through_field(), in_finally(), in_with(), nested(), in_while())
+505 184 print(conditional(0), conditional(1), two_locals(), values(), nested_objects(), containers(), targets())
+518 185 print(list(gen(4)), closure(), peek(fresh(3)))
+f 485 529 182 main
+532 188 main()
+f 533 537 1 <module>

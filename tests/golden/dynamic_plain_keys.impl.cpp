@@ -166,7 +166,7 @@ void snk_h_top()
             SNK_KEEP(tmp_2); SNK_GC();
     Any tmp_3 = py::box(std::pair<Any, Any>{py::box(true), py::box(Int(2))});
             SNK_KEEP(tmp_3); SNK_GC();
-    Any tmp_4 = py::box(py::init(py::make<Point>(), py::box(Int(1)), py::box(Int(2))));
+    Any tmp_4 = py::box(py::init_fresh(py::make<Point>(), py::box(Int(1)), py::box(Int(2))));
             SNK_KEEP(tmp_4); SNK_GC();
     Any tmp_5 = py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(str("2"))});
             SNK_KEEP(tmp_5); SNK_GC();

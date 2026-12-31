@@ -17,7 +17,7 @@ file class_slots.cppm class_slots.py
 169 74 self.value = value
 170 75 self.next = next
 187 79 class D:
-209 85 class Err(Exception):
+214 85 class Err(Exception):
 file class_slots.impl.cpp class_slots.py
 g 30
 36 9 def __init__(self, x: int, y: int) -> None:

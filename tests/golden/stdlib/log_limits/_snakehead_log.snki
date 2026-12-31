@@ -116,4 +116,4 @@ def enabled(level: int) -> bool: noalloc
 def bind() -> Logger: may allocate
 def logger(name: str) -> Logger: may allocate; escapes name
 def $init() -> None: may raise IndexError, KeyError; may allocate
-cpp-interface eefbd1882c7b28aa6c24f02dd56409de
+cpp-interface 5298d40ab6bf49f726fbadc9d6f11ee2

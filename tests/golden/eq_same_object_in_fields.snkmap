@@ -2,17 +2,17 @@ snakehead-sourcemap 1
 file eq_same_object_in_fields.cppm eq_same_object_in_fields.py
 32 9 class Never:
 47 18 class N(NamedTuple):
-64 23 class Deep(NamedTuple):
-83 29 class F(NamedTuple):
-97 33 class M(NamedTuple):
-115 39 class D:
-132 45 class G:
-148 50 class T:
-165 56 class Maybe:
-182 61 class Declines:
-198 75 class DD:
-214 80 class ND(NamedTuple):
-231 85 class TD(TypedDict):
+69 23 class Deep(NamedTuple):
+94 29 class F(NamedTuple):
+108 33 class M(NamedTuple):
+131 39 class D:
+153 45 class G:
+173 50 class T:
+195 56 class Maybe:
+217 61 class Declines:
+233 75 class DD:
+254 80 class ND(NamedTuple):
+276 85 class TD(TypedDict):
 file eq_same_object_in_fields.impl.cpp eq_same_object_in_fields.py
 30 10 def __init__(self, x: int) -> None:
 32 11 self.x = x
@@ -61,12 +61,12 @@ f 195 273 90 more
 357 113 print(d == Deep((a, 1), [a], N(a, 1)), d == Deep((b, 1), [a], n), d == Deep((a, 1), [b], n))
 368 114 print(M(a, "s") == M(a, "s"), M(None, "s") == M(None, "s"))
 374 115 print(D(a, 1) == D(a, 1), D(a, 1) != D(a, 1), G(a) == G(a))
-380 116 e = D(a, 1)
-381 117 g = G(a)
-383 118 print(e == e, e != e, g == g, [e] == [e], [D(a, 1)] == [D(a, 1)])
-391 119 print(T((a, 1), n) == T((a, 1), N(a, 1)), T((a, 1), n) == T((b, 1), n))
-398 120 nan = float("nan")
-399 121 print((nan,) == (nan,), F(nan) == F(nan), F(1.0) == F(1.0))
-f 277 401 102 main
-404 124 main()
-f 405 409 1 <module>
+381 116 e = D(a, 1)
+382 117 g = G(a)
+384 118 print(e == e, e != e, g == g, [e] == [e], [D(a, 1)] == [D(a, 1)])
+392 119 print(T((a, 1), n) == T((a, 1), N(a, 1)), T((a, 1), n) == T((b, 1), n))
+399 120 nan = float("nan")
+400 121 print((nan,) == (nan,), F(nan) == F(nan), F(1.0) == F(1.0))
+f 277 402 102 main
+405 124 main()
+f 406 410 1 <module>

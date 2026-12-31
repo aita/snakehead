@@ -2,9 +2,9 @@ snakehead-sourcemap 1
 file dataclass_hash_fields.cppm dataclass_hash_fields.py
 89 11 class K:
 107 30 class P:
-133 39 class T:
-156 45 class N:
-178 50 class S:
+141 39 class T:
+169 45 class N:
+195 50 class S:
 file dataclass_hash_fields.impl.cpp dataclass_hash_fields.py
 g 38
 g 52

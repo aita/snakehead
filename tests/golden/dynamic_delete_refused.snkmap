@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file dynamic_delete_refused.cppm dynamic_delete_refused.py
 30 7 class P(NamedTuple):
-46 11 class C:
+50 11 class C:
 file dynamic_delete_refused.impl.cpp dynamic_delete_refused.py
 34 15 def drop(o, k):
 38 16 del o[k]

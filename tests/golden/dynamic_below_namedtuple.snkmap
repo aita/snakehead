@@ -3,13 +3,13 @@ file collections.cppm ../../stdlib/collections.py
 file collections.impl.cpp ../../stdlib/collections.py
 file dynamic_below_namedtuple.cppm dynamic_below_namedtuple.py
 28 5 Base_0 = namedtuple("Base_0", "x y")
-49 6 class P_0(Base_0):
-61 11 class B_1(NamedTuple):
-82 14 class P_1(B_1):
-94 20 class Token_2(namedtuple("Token_2", ["kind", "value"], defaults=[None])):
-119 28 class Point_3(namedtuple("PointBase", "x y")):
-149 38 class Named_3(collections.namedtuple("Named_3", "name")): pass
-169 40 class Q_3(Point_3):
+54 6 class P_0(Base_0):
+66 11 class B_1(NamedTuple):
+92 14 class P_1(B_1):
+104 20 class Token_2(namedtuple("Token_2", ["kind", "value"], defaults=[None])):
+134 28 class Point_3(namedtuple("PointBase", "x y")):
+169 38 class Named_3(collections.namedtuple("Named_3", "name")): pass
+193 40 class Q_3(Point_3):
 file dynamic_below_namedtuple.impl.cpp dynamic_below_namedtuple.py
 34 5 Base_0 = namedtuple("Base_0", "x y")
 f 35 48 5 _make
@@ -52,21 +52,21 @@ f 288 295 41 __repr__
 405 28 class Point_3(namedtuple("PointBase", "x y")):
 408 38 class Named_3(collections.namedtuple("Named_3", "name")): pass
 413 39 p = Point_3.at("3,4"); print(p, p.r2, p + Point_3(1, 1), p.origin, Named_3("z"), p < Point_3(3, 5), hash(p) == hash((3, 4)), p._asdict(), Point_3._fields, sorted([Point_3(2, 1), Point_3(1, 9)]))
-446 42 q = Q_3(1, 2); print(q, q._replace(y=0), q.r2, type(q._replace(y=0)).__name__, Q_3._make([5, 6]))
-f 299 467 1 <module>
-471 0 
-g 602
-g 605
-g 631
-g 655
-g 682
-g 704
-g 707
-g 710
-g 744
-g 747
-g 750
-g 753
-g 789
-g 792
-g 816
+447 42 q = Q_3(1, 2); print(q, q._replace(y=0), q.r2, type(q._replace(y=0)).__name__, Q_3._make([5, 6]))
+f 299 468 1 <module>
+472 0 
+g 603
+g 606
+g 632
+g 656
+g 683
+g 705
+g 708
+g 711
+g 745
+g 748
+g 751
+g 754
+g 790
+g 793
+g 817

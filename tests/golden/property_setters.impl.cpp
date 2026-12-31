@@ -214,7 +214,7 @@ void main()
     double celsius_6 = lim->celsius();  SNK_CHECK(98);
     double raw_1 = lim->raw();  SNK_DROP(lim); SNK_CHECK(98);
     py::print(celsius_6, raw_1);  SNK_GC();
-    Account* a = py::init(py::make<Account>(), "ann", 0);  SNK_KEEP(a);
+    Account* a = py::init_fresh(py::make<Account>(), "ann", 0);  SNK_KEEP(a);
     // L100: a.euros = five()
     Int five_1 = property_setters::five();  SNK_CHECK(100);
     a->snk_h_set_euros(five_1);

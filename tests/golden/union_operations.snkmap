@@ -2,8 +2,8 @@ snakehead-sourcemap 1
 file union_operations.cppm union_operations.py
 0 90 main()
 125 14 class Tagged:
-141 19 class Node:
-154 25 class Counter:
+147 19 class Node:
+160 25 class Counter:
 file union_operations.impl.cpp union_operations.py
 0 90 main()
 g 39

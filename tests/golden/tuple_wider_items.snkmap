@@ -3,7 +3,7 @@ file tuple_wider_items.cppm tuple_wider_items.py
 32 9 class Animal:
 47 17 class Dog(Animal):
 59 23 class Record:
-84 66 def keys(n: int) -> Iterator[tuple[object, ...]]:
+91 66 def keys(n: int) -> Iterator[tuple[object, ...]]:
 file tuple_wider_items.impl.cpp tuple_wider_items.py
 32 10 def __init__(self, name: str) -> None:
 34 11 self.name = name
@@ -65,11 +65,11 @@ f 232 237 76 made
 345 89 print(sounds(dogs), sounds(many), first((rex, 3)), first(dogs))
 371 90 print(ints(ii), ints(run), ints((1, "a")), some(ii), some(run), some(None))
 408 91 record = Record(ii, (3, "x"))
-412 92 key: tuple[object, ...] = mixed
-417 93 print(len(record.key), record.note, len(key), [len(k) for k in keys(3)], shown(wide(7)))
-431 94 held: list[tuple[object, ...]] = []
-433 95 held.append(ii)
-436 96 held.append(run)
-446 97 print([shown(t) for t in held], ii, mixed)
-f 241 456 1 <module>
-460 81 ii = (1, 2)
+413 92 key: tuple[object, ...] = mixed
+418 93 print(len(record.key), record.note, len(key), [len(k) for k in keys(3)], shown(wide(7)))
+432 94 held: list[tuple[object, ...]] = []
+434 95 held.append(ii)
+437 96 held.append(run)
+447 97 print([shown(t) for t in held], ii, mixed)
+f 241 457 1 <module>
+461 81 ii = (1, 2)

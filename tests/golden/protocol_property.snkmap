@@ -6,20 +6,20 @@ file protocol_property.cppm protocol_property.py
 381 45 class Property:
 405 68 class Below(Property):
 417 75 class Data:
-496 89 class Kennel:
-508 94 class House:
-581 105 class Cat:
-597 114 class Callback:
-609 119 def show(x: Named) -> None:
-614 120 pet = x.pet
-616 121 print(x.name, len(x.name), x.greet(2), None if pet is None else pet.sound)
-f 610 624 119 show
-630 128 def sound(o: Owner) -> str:
-635 129 return o.animal.sound
-f 631 637 128 sound
-640 132 def largest(a: Sized, b: Sized) -> int:
-646 133 return a.size if a.size > b.size else b.size
-f 642 657 132 largest
+502 89 class Kennel:
+514 94 class House:
+587 105 class Cat:
+603 114 class Callback:
+615 119 def show(x: Named) -> None:
+620 120 pet = x.pet
+622 121 print(x.name, len(x.name), x.greet(2), None if pet is None else pet.sound)
+f 616 630 119 show
+636 128 def sound(o: Owner) -> str:
+641 129 return o.animal.sound
+f 637 643 128 sound
+646 132 def largest(a: Sized, b: Sized) -> int:
+652 133 return a.size if a.size > b.size else b.size
+f 648 663 132 largest
 file protocol_property.impl.cpp protocol_property.py
 28 7 def __init__(self, sound: str) -> None:
 30 8 self.sound = sound

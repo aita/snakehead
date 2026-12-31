@@ -183,7 +183,7 @@ void main()
             SNK_DROP(d, e, p, print_arg3, print_arg4); SNK_CHECK_GC(91);
     // L92: print(Q(1, None), first([3, 4]), apply(lambda x: x + 1, [1, 2]), shadow([4], 5), go(C(),
     //         UserId(3), "t.a"))
-    Q* snk_u = py::init(py::make<Q>(), 1, Optional<Int>{py::nothing});  SNK_KEEP(snk_u);
+    Q* snk_u = py::init_fresh(py::make<Q>(), 1, Optional<Int>{py::nothing});  SNK_KEEP(snk_u);
     Int first_1 = module_forms::first<Int>(list<Int>{3, 4});  SNK_KEEP(first_1); SNK_CHECK(92);
     fn<Int(Int)> f = lambda_closure_1{};
     list<Int> apply_1 = module_forms::apply(f, list<Int>{1, 2});  SNK_KEEP(apply_1); SNK_CHECK(92);

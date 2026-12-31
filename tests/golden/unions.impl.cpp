@@ -152,7 +152,7 @@ void main()
     // L66: print(size(Point(2, 3)), size(Circle(1.0)))
     double size_1 =
             unions::size(std::variant<Circle*, Point*>{std::in_place_index<1>,
-            py::init(point_obj.make(), 2, 3)});  SNK_CHECK_GC(66);
+            py::init_fresh(point_obj.make(), 2, 3)});  SNK_CHECK_GC(66);
     double size_2 =
             unions::size(std::variant<Circle*, Point*>{std::in_place_index<0>,
             py::init(circle_obj.make(), 1.0)});  SNK_CHECK_GC(66);

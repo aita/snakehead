@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file type_statement.cppm type_statement.py
 29 18 class Circle:
-45 23 class Rect:
-61 54 class Held:
-100 73 print(total([c, Rect(2.0, 3.0)]), speed("fast"), twice(lambda x: x * 3, 2), first(), first(c))
+49 23 class Rect:
+70 54 class Held:
+109 73 print(total([c, Rect(2.0, 3.0)]), speed("fast"), twice(lambda x: x * 3, 2), first(), first(c))
 file type_statement.impl.cpp type_statement.py
 g 32
 g 45

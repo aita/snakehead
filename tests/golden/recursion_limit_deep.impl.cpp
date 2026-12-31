@@ -182,7 +182,7 @@ std::variant<Leaf, Sum*> nested(Int n)
         Int i_big_1;
         for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(e, i_range_1, i_big_1); SNK_POLL(31);
             e = std::variant<Leaf, Sum*>{std::in_place_index<1>,
-                    py::init(py::make<Sum>(), e, Leaf{i_big_1})};
+                    py::init_fresh(py::make<Sum>(), e, Leaf{i_big_1})};
         }
                 SNK_GC_WITH(e);
     } else {
@@ -190,7 +190,7 @@ std::variant<Leaf, Sum*> nested(Int n)
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC_WITH(e);
                 e = std::variant<Leaf, Sum*>{std::in_place_index<1>,
-                        py::init(py::make<Sum>(), e, Leaf{i})};
+                        py::init_fresh(py::make<Sum>(), e, Leaf{i})};
             }
         }
     }

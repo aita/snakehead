@@ -228,8 +228,8 @@ void main()
             SNK_KEEP(named_of_2);
     Named* named_of_3 = py::make<Named_of<Below*>>(py::init(py::make<Below>()));
             SNK_KEEP(named_of_3);
-    Named* named_of_4 = py::make<Named_of<Data*>>(py::init(py::make<Data>(), "d", 3, nullptr));
-            SNK_KEEP(named_of_4);
+    Named* named_of_4 = py::make<Named_of<Data*>>(
+            py::init_fresh(py::make<Data>(), "d", 3, nullptr));  SNK_KEEP(named_of_4);
     Cat* cat_1 = py::init_rooted(py::make<Cat>());  SNK_KEEP(cat_1); SNK_CHECK_GC(141);
     list<Named*> for_all{named_of_1, named_of_2, named_of_3, named_of_4,
             py::make<Named_of<Cat*>>(cat_1)};
@@ -241,7 +241,7 @@ void main()
     protocol_property::show<Field*>(py::init(field_obj.make(), "g"));  SNK_CHECK_GC(144);
     protocol_property::show<Below*>(py::init(below_obj.make()));  SNK_CHECK_GC(145);
     list<NamedSized*> both{py::make<NamedSized_of<Field*>>(py::init(py::make<Field>(), "h")),
-            py::make<NamedSized_of<Data*>>(py::init(py::make<Data>(), "e", 4, nullptr)),
+            py::make<NamedSized_of<Data*>>(py::init_fresh(py::make<Data>(), "e", 4, nullptr)),
             py::make<NamedSized_of<Property*>>(py::init(py::make<Property>()))};  SNK_KEEP(both);
     // L147: print(total(both), [b.name for b in both], stored(both[2]), stored())
     Int total_1 = protocol_property::total(both);  SNK_KEEP(total_1); SNK_CHECK(147);
@@ -264,10 +264,10 @@ void main()
     str sound_2 = protocol_property::sound<House*>(house_obj.make());
             SNK_KEEP(sound_2); SNK_CHECK_GC(148);
     Int largest_1 = protocol_property::largest<Data*, Field*>(
-            py::init(data_obj.make(), "a", 1, nullptr), py::init(field_obj_1.make(), "b"));
+            py::init_fresh(data_obj.make(), "a", 1, nullptr), py::init(field_obj_1.make(), "b"));
             SNK_KEEP(largest_1); SNK_CHECK_GC(148);
     Int largest_2 = protocol_property::largest<Data*, Property*>(
-            py::init(data_obj_1.make(), "a", 7, nullptr), py::init(property_obj.make()));
+            py::init_fresh(data_obj_1.make(), "a", 7, nullptr), py::init(property_obj.make()));
             SNK_KEEP(largest_2); SNK_CHECK_GC(148);
     py::print(sound_1, sound_2, largest_1, largest_2);
             SNK_DROP(sound_1, sound_2); SNK_CHECK_GC(148);

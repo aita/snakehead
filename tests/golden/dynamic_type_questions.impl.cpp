@@ -227,9 +227,12 @@ bool values::snk_h_step(Any& out)
             return py::raised_out(this);
         }
         tmp_22 = py::box(py::make<Plain>());  SNK_GC();
-        tmp_23 = py::box(py::init(py::make<Pair>(), py::box(Int(1)), py::box(Int(2))));  SNK_GC();
-        tmp_24 = py::box(py::init(py::make<Below>(), py::box(Int(3)), py::box(Int(4))));  SNK_GC();
-        tmp_25 = py::box(py::init(py::make<Point>(), py::box(Int(5)), py::box(Int(6))));  SNK_GC();
+        tmp_23 = py::box(py::init_fresh(py::make<Pair>(), py::box(Int(1)), py::box(Int(2))));
+                SNK_GC();
+        tmp_24 = py::box(py::init_fresh(py::make<Below>(), py::box(Int(3)), py::box(Int(4))));
+                SNK_GC();
+        tmp_25 = py::box(py::init_fresh(py::make<Point>(), py::box(Int(5)), py::box(Int(6))));
+                SNK_GC();
         if (!py::var_is_set(dynamic_type_questions::snk_h_set_Zudyncls_ColourZd_RED,
                 py::FaultKind::NameError, "name '_dyncls_Colour$_RED' is not defined")) {
             py::tb_here(&fn_, 36);  SNK_GC();

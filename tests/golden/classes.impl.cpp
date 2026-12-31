@@ -160,8 +160,8 @@ void main()
     P p = P{1.0, -2.0}.operator+(P{0.5, 0.5});  SNK_KEEP(p);
     py::print(p.x, p.y, p.norm1());  SNK_DROP(p); SNK_GC();
     Box* b = py::init_rooted(box_obj.make(), 3);  SNK_KEEP(b); SNK_CHECK_GC(73);
-    b->items.append(py::init(py::make<Item>(), 2, 1.0));
-    b->items.append(py::init(py::make<Item>(), 5, 0.25));
+    b->items.append(py::init_fresh(py::make<Item>(), 2, 1.0));
+    b->items.append(py::init_fresh(py::make<Item>(), 5, 0.25));
     // L76: print(b.size, len(b.items), b.items[1], b.opened)
     Int print_arg0 = b->size;  SNK_KEEP(print_arg0);
     std::int64_t print_arg1 = py::len(b->items).value();

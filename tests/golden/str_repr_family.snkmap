@@ -12,7 +12,7 @@ file str_repr_family.cppm str_repr_family.py
 292 77 class Money:
 313 85 class Euros(Money):
 328 105 class Point:
-350 110 class Pixel(Point):
+355 110 class Pixel(Point):
 file str_repr_family.impl.cpp str_repr_family.py
 0 196 main()
 g 30

@@ -51,6 +51,10 @@ struct Row : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int count = 0);
+    inline void init_fresh_(Int count = 0)
+    {
+        this->count = py::stored_fresh<Int>(this, count);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

@@ -242,7 +242,7 @@ Box* make(Int n)
             py::own::mod<1>(n * 8, Int(7)).value() + py::own::mod<1>(n * 9, Int(7)).value() +
             py::own::mod<1>(n * 10, Int(7)).value() + py::own::mod<1>(n * 11, Int(7)).value(),
             1009) + 3);
-    return py::init(py::make<Box>(), n);
+    return py::init_fresh(py::make<Box>(), n);
     SNK_LARGE_FRAME_END();
 }
 
@@ -449,7 +449,8 @@ std::variant<Box*, Int, str> either(Int n, bool boxed)
             py::own::mod<1>(n * 10, Int(7)).value() + py::own::mod<1>(n * 11, Int(7)).value(),
             1009) + 3);
     return boxed ? std::variant<Box*, Int, str>{std::in_place_index<0>,
-            py::init(py::make<Box>(), n)} : std::variant<Box*, Int, str>{std::in_place_index<1>, n};
+            py::init_fresh(py::make<Box>(), n)}
+            : std::variant<Box*, Int, str>{std::in_place_index<1>, n};
     SNK_LARGE_FRAME_END();
 }
 
@@ -860,7 +861,7 @@ Box* inner_closure_0::operator()(Int n)
             py::own::mod<1>(n * 8, Int(7)).value() + py::own::mod<1>(n * 9, Int(7)).value() +
             py::own::mod<1>(n * 10, Int(7)).value() + py::own::mod<1>(n * 11, Int(7)).value(),
             1009) + 3);
-    return py::init(py::make<Box>(), n + k);
+    return py::init_fresh(py::make<Box>(), n + k);
     SNK_LARGE_FRAME_END();
 }
 

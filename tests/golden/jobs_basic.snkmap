@@ -2,7 +2,7 @@ snakehead-sourcemap 1
 file jobs_basic.cppm jobs_basic.py
 0 101 main()
 36 15 class Tally:
-50 21 class Overflow(Exception):
+56 21 class Overflow(Exception):
 file jobs_basic.impl.cpp jobs_basic.py
 0 101 main()
 39 22 def __init__(self, limit: int) -> None:

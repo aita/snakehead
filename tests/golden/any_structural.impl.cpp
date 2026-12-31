@@ -227,8 +227,8 @@ void main()
     list<Any> things{tmp_1, py::box(polygon_1), py::box(py::init(py::make<Shape>(), "dot")),
             py::box(py::init(py::make<Version>(), 1, 2, list<str>())),
             py::box(py::init(py::make<Release>(), 2, 0, list<str>{"x"}, "big")),
-            py::box(py::init(py::make<Span>(), "s", list<Int>{1, 2, 3})), py::box(py::make<Oops>()),
-            py::box(str("text")), py::box(Int(4))};
+            py::box(py::init_fresh(py::make<Span>(), "s", list<Int>{1, 2, 3})),
+            py::box(py::make<Oops>()), py::box(str("text")), py::box(Int(4))};
             SNK_KEEP(things); SNK_DROP(polygon_1, tmp_1); SNK_GC();
     for (Any t : things) {  SNK_KEEP(t); SNK_GC_POLL(93);
         // L94: print(classify(t))

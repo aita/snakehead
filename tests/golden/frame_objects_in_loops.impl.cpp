@@ -101,7 +101,7 @@ bool P::eq_(const P* other) const
 // L157: def add(self, o: "P") -> "P":
 SNK_SMALL P* P::add(P* o)
 {
-    return py::init(py::make<P>(), this->x + o->x, this->y + o->y);
+    return py::init_fresh(py::make<P>(), this->x + o->x, this->y + o->y);
 }
 
 // L160: def swap(self) -> "P":
@@ -711,7 +711,7 @@ str f10(Int k)
     py::stack<P> p_obj_4;  SNK_KEEP(p_obj_4);
     py::stack<P> p_obj_5;  SNK_KEEP(p_obj_5);
     py::stack<P> p_obj_6;  SNK_KEEP(p_obj_6);
-    P* p = py::init(p_obj.make(), 0, 1);  SNK_KEEP(p); SNK_GC();
+    P* p = py::init_fresh(p_obj.make(), 0, 1);  SNK_KEEP(p); SNK_GC();
     // L167: for i in range(k):
     //           q = P(i, i + 1)
     //           p = p.add(q)
@@ -732,11 +732,11 @@ str f10(Int k)
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(167);
-            P* q = py::init(py::make<P>(), i_big_1, i_big_1 + 1);  SNK_KEEP(q);
+            P* q = py::init_fresh(py::make<P>(), i_big_1, i_big_1 + 1);  SNK_KEEP(q);
             p = p->add(q);  SNK_KEEP(p);
             P* r = q->swap();  SNK_KEEP(r);
             p = p->add(r);  SNK_KEEP(p);
-            q = py::init(py::make<P>(), q->y, r->x);  SNK_KEEP(q); SNK_DROP(r);
+            q = py::init_fresh(py::make<P>(), q->y, r->x);  SNK_KEEP(q); SNK_DROP(r);
             p = i_big_1 == 2 ? q : p;  SNK_KEEP(p); SNK_DROP(q);
         }
                 SNK_GC();
@@ -744,28 +744,28 @@ str f10(Int k)
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(167);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
-                P* q = py::init(py::make<P>(), i, Int(i) + 1);  SNK_KEEP(q);
+                P* q = py::init_fresh(py::make<P>(), i, Int(i) + 1);  SNK_KEEP(q);
                 p = p->add(q);  SNK_KEEP(p);
                 P* r = q->swap();  SNK_KEEP(r);
                 p = p->add(r);  SNK_KEEP(p);
-                q = py::init(py::make<P>(), q->y, r->x);  SNK_KEEP(q); SNK_DROP(r);
+                q = py::init_fresh(py::make<P>(), q->y, r->x);  SNK_KEEP(q); SNK_DROP(r);
                 p = i == 2 ? q : p;  SNK_KEEP(p); SNK_DROP(q);
             }
         }
     }
-    P* a = py::init(p_obj_1.make(), 1, 2);  SNK_KEEP(a); SNK_GC();
+    P* a = py::init_fresh(p_obj_1.make(), 1, 2);  SNK_KEEP(a); SNK_GC();
     P* b = a;  SNK_KEEP(b);
     b->x = 9;
-    P* c = k > 100 ? py::init(p_obj_2.make(), 1, 2) : a;  SNK_KEEP(c); SNK_DROP(k); SNK_GC();
+    P* c = k > 100 ? py::init_fresh(p_obj_2.make(), 1, 2) : a;  SNK_KEEP(c); SNK_DROP(k); SNK_GC();
     c->y = 7;  SNK_DROP(c);
     // L179: return f"{p} {a} {b == P(9, 7)} {P(3, 4)} {P(1, 2) == P(1, 2)} {a is b}"
     str _format_1 = p->format_("");  SNK_KEEP(_format_1); SNK_DROP(p); SNK_CHECK(179);
     str _format_2 = a->format_("");  SNK_KEEP(_format_2); SNK_CHECK(179);
-    bool tmp_1 = b->eq_(py::init(p_obj_3.make(), 9, 7));  SNK_GC();
-    str _format_3 = py::init(p_obj_4.make(), 3, 4)->format_("");
+    bool tmp_1 = b->eq_(py::init_fresh(p_obj_3.make(), 9, 7));  SNK_GC();
+    str _format_3 = py::init_fresh(p_obj_4.make(), 3, 4)->format_("");
             SNK_KEEP(_format_3); SNK_CHECK_GC(179);
     return py::format(_format_1, " ", _format_2, " ", tmp_1, " ", _format_3, " ",
-            py::init(p_obj_5.make(), 1, 2)->eq_(py::init(p_obj_6.make(), 1, 2)), " ",
+            py::init_fresh(p_obj_5.make(), 1, 2)->eq_(py::init_fresh(p_obj_6.make(), 1, 2)), " ",
             py::same_object(a, b));
 }
 

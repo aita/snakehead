@@ -31,27 +31,27 @@ f 153 159 38 pop
 162 41 def size(self) -> int:
 164 42 return len(self.items)
 180 46 class Pair[K, V]:
-g 209
-g 222
-242 53 class Unit:
-260 97 class Tagged[T]:
-285 105 class Tag:
-298 112 class Mark[T]:
-g 313
-319 115 def same(self, x: T) -> T:
-321 116 return x
-333 100 def __init__(self, v: T) -> None:
-337 101 self.tag = Tag("x")
-338 102 self.v: T = v
-f 334 339 100 __init__
-342 57 def unbox[T](b: Box[T]) -> T:
-344 58 return b.get()
-348 61 def fill[T](s: Stack[T], xs: list[T]) -> Stack[T]:
-352 62 for x in xs:
-353 63 s.push(x)
-355 64 return s
-f 349 356 61 fill
-359 70 b.apply(lambda x: x * 10)
+g 215
+g 228
+248 53 class Unit:
+270 97 class Tagged[T]:
+295 105 class Tag:
+308 112 class Mark[T]:
+g 323
+329 115 def same(self, x: T) -> T:
+331 116 return x
+343 100 def __init__(self, v: T) -> None:
+347 101 self.tag = Tag("x")
+348 102 self.v: T = v
+f 344 349 100 __init__
+352 57 def unbox[T](b: Box[T]) -> T:
+354 58 return b.get()
+358 61 def fill[T](s: Stack[T], xs: list[T]) -> Stack[T]:
+362 62 for x in xs:
+363 63 s.push(x)
+365 64 return s
+f 359 366 61 fill
+369 70 b.apply(lambda x: x * 10)
 file generic_classes.impl.cpp generic_classes.py
 0 120 main()
 g 32

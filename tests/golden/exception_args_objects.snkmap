@@ -4,10 +4,10 @@ file exception_args_objects.cppm exception_args_objects.py
 51 21 class SK(K):
 62 26 class T:
 81 38 class P:
-97 43 class MyErr(Exception):
-105 47 class Bad:
-118 61 class Deep(T):
-129 66 class Own(Exception):
+102 43 class MyErr(Exception):
+110 47 class Bad:
+123 61 class Deep(T):
+134 66 class Own(Exception):
 file exception_args_objects.impl.cpp exception_args_objects.py
 25 8 def __init__(self, n: int) -> None:
 27 9 self.n = n

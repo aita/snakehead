@@ -68,6 +68,10 @@ struct Name : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str text);
+    inline void init_fresh_(str text)
+    {
+        this->text = py::stored_fresh<str>(this, text);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

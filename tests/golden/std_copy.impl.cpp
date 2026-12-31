@@ -164,7 +164,7 @@ void main()
             SNK_KEEP(tmp_2); SNK_CHECK_GC(64);
     Int snk_u_5 = tmp_2->n;  SNK_KEEP(snk_u_5);
     py::print(snk_u_4, snk_u_5);  SNK_CHECK_GC(64);
-    Frozen* f = py::init(py::make<Frozen>(), 1, list<str>{"x"});  SNK_KEEP(f);
+    Frozen* f = py::init_fresh(py::make<Frozen>(), 1, list<str>{"x"});  SNK_KEEP(f);
     // L66: g = copy.deepcopy(f)
     Any deepcopy_4 = ::snk::copy::deepcopy(py::box(f), Any());
             SNK_KEEP(deepcopy_4); SNK_CHECK_GC(66);

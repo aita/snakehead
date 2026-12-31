@@ -197,11 +197,11 @@ file dynamic_class_called.cppm dynamic_class_called.py
 72 45 class Below(Late):
 84 52 class Failed(Exception):
 97 60 Pair = namedtuple("Pair", "a b")
-118 63 class Copied:
-134 76 class First:
-147 82 class Bare:
-159 88 class Quiet(Exception):
-171 94 class Stored:
+123 63 class Copied:
+139 76 class First:
+152 82 class Bare:
+164 88 class Quiet(Exception):
+176 94 class Stored:
 file dynamic_class_called.impl.cpp dynamic_class_called.py
 32 32 def __init__(self, x):
 37 33 if x is not None:

@@ -3,8 +3,8 @@ file tuple_of_unions.cppm tuple_of_unions.py
 0 73 main()
 57 9 class A:
 69 14 class B:
-84 18 class Base:
-95 23 class Sub(Base):
+88 18 class Base:
+99 23 class Sub(Base):
 file tuple_of_unions.impl.cpp tuple_of_unions.py
 0 73 main()
 g 31

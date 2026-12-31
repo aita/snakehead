@@ -130,7 +130,7 @@ SNK_SMALL Int Box::refill()
 {
     SNK_DEF_LEAF("refill", 48, Int);
 
-    this->leaf = py::init(py::make<Leaf>(), 5);
+    this->leaf = py::init_fresh(py::make<Leaf>(), 5);
     reset();
     // L52: return self.leaf.v
     SNK_REQUIRE(py::not_none_attr_ok(this->leaf, "v"), 52);
@@ -144,7 +144,7 @@ Int Box::guarded(bool fail)
 
     Int n;
     SNK_TRY {
-        this->leaf = py::init(py::make<Leaf>(), 4);
+        this->leaf = py::init_fresh(py::make<Leaf>(), 4);
         // L57: n = self.leaf.v + step(fail)
         SNK_REQUIRE(py::not_none_attr_ok(this->leaf, "v"), 57);
         Int tmp_1 = py::not_none(this->leaf)->v;
@@ -277,11 +277,11 @@ SNK_SMALL Int link(Box* a, Box* b)
 {
     SNK_DEF_LEAF("link", 63, Int);
 
-    a->leaf = py::init(py::make<Leaf>(), 1);
+    a->leaf = py::init_fresh(py::make<Leaf>(), 1);
     // L66: x = a.leaf.v
     SNK_REQUIRE(py::not_none_attr_ok(a->leaf, "v"), 66);
     Int x = py::not_none(a->leaf)->v;
-    b->leaf = py::init(py::make<Leaf>(), 2);
+    b->leaf = py::init_fresh(py::make<Leaf>(), 2);
     // L68: return x * 10 + b.leaf.v
     SNK_REQUIRE(py::not_none_attr_ok(b->leaf, "v"), 68);
     return py::own::add<1>(x * 10, py::not_none(b->leaf)->v);
@@ -292,7 +292,7 @@ SNK_SMALL str tested_again(Box* b, Optional<Int> n, std::variant<Int, str, std::
 {
     SNK_DEF("tested_again", 71, str);
 
-    b->leaf = py::init(py::make<Leaf>(), 3);  SNK_ROOTS(b, n, u, (str) s, (str) value_1);
+    b->leaf = py::init_fresh(py::make<Leaf>(), 3);  SNK_ROOTS(b, n, u, (str) s, (str) value_1);
     str s = b->leaf != none ? str("set") : str("unset");  SNK_KEEP(s); SNK_DROP(b); SNK_GC();
     if (n != none && u != none && u.index() == 0) {
         if (n == none || u == none) {
@@ -414,8 +414,8 @@ void optional_fields_printed()
     py::stack<Pair> pair_obj;  SNK_KEEP(pair_obj);
     py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
     py::stack<Holder> holder_obj_1;  SNK_KEEP(holder_obj_1);
-    Tree* a = py::init(py::make<Tree>(), 1, nullptr);  SNK_KEEP(a);
-    Tree* b = py::init(py::make<Tree>(), 2, a);  SNK_KEEP(b);
+    Tree* a = py::init_fresh(py::make<Tree>(), 1, nullptr);  SNK_KEEP(a);
+    Tree* b = py::init_fresh(py::make<Tree>(), 2, a);  SNK_KEEP(b);
     // L140: print(a)
     str _str_1 = a->str_();  SNK_CHECK(140);
     py::print(_str_1);  SNK_CHECK_GC(140);
@@ -439,17 +439,18 @@ void optional_fields_printed()
     str tmp_4 = str(repr_text(b->parent));  SNK_KEEP(tmp_4); SNK_CHECK_GC(144);
     py::print(snk_u, snk_u_1, tmp_3, tmp_4);
             SNK_DROP(snk_u, snk_u_1, tmp_3, tmp_4); SNK_CHECK_GC(144);
-    Pair* p = py::init(pair_obj.make(), a,
-            py::init(py::make<Pair>(), nullptr, nullptr, list<Tree*>{nullptr, b}), list<Tree*>());
-            SNK_KEEP(p); SNK_GC();
+    Pair* p = py::init_fresh(pair_obj.make(), a,
+            py::init_fresh(py::make<Pair>(), nullptr, nullptr, list<Tree*>{nullptr, b}),
+            list<Tree*>());  SNK_KEEP(p); SNK_GC();
     // L146: print(p)
     str _str_4 = p->str_();  SNK_CHECK(146);
     py::print(_str_4);  SNK_CHECK_GC(146);
     py::print(list<Tree*>{a->parent, b->parent}, p->kids);  SNK_DROP(b, p); SNK_CHECK_GC(147);
     // L148: print(Holder(Named("x")), Holder(None))
-    Holder* print_arg0 = py::init(holder_obj.make(), py::init(py::make<Named>(), "x"));
+    Holder* print_arg0 = py::init_fresh(holder_obj.make(), py::init(py::make<Named>(), "x"));
             SNK_KEEP(print_arg0); SNK_GC();
-    Holder* print_arg1 = py::init(holder_obj_1.make(), nullptr);  SNK_KEEP(print_arg1); SNK_GC();
+    Holder* print_arg1 = py::init_fresh(holder_obj_1.make(), nullptr);
+            SNK_KEEP(print_arg1); SNK_GC();
     py::print(py::text_of(print_arg0), py::text_of(print_arg1));
             SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(148);
     list<Tree*> xs{nullptr, a};

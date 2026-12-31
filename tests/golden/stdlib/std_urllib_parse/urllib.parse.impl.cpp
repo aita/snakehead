@@ -1173,7 +1173,7 @@ SNK_SMALL SplitResult* urlsplit(str url, str scheme, bool allow_fragments)
             parse::_split(url, Optional<str>{py::some, scheme}, allow_fragments);
             SNK_KEEP(held); SNK_DROP(scheme);
     auto& [found, netloc, path, query, fragment] = held;  SNK_CHECK(526);
-    return py::init(py::make<SplitResult>(), found == none ? "" : *found,
+    return py::init_fresh(py::make<SplitResult>(), found == none ? "" : *found,
             netloc == none ? "" : *netloc, path, query == none ? "" : *query,
             fragment == none ? "" : *fragment);
 }
@@ -1210,7 +1210,7 @@ ParseResult* urlparse(str url, str scheme, bool allow_fragments)
             params = values_1.second;  SNK_KEEP(params);
         }
     }
-    return py::init(py::make<ParseResult>(), split->scheme, split->netloc, path, params,
+    return py::init_fresh(py::make<ParseResult>(), split->scheme, split->netloc, path, params,
             split->query, split->fragment);
 }
 
@@ -1378,7 +1378,7 @@ SNK_SMALL DefragResult* urldefrag(str url)
                 SNK_KEEP(defrag); SNK_DROP(n, p, q, s);
     }
             SNK_DROP(url);
-    return py::init(py::make<DefragResult>(), defrag, frag == none ? "" : *frag);
+    return py::init_fresh(py::make<DefragResult>(), defrag, frag == none ? "" : *frag);
 }
 
 // ../../stdlib/urllib/parse.py's top, which the initialisation runs.

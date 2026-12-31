@@ -445,7 +445,7 @@ file nan_containers.cppm nan_containers.py
 0 107 main()
 58 9 class Vec(NamedTuple):
 75 15 class Box:
-90 34 class Odd:
+94 34 class Odd:
 file nan_containers.impl.cpp nan_containers.py
 0 107 main()
 g 33

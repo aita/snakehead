@@ -227,7 +227,7 @@ void main()
     }
             SNK_DROP(o);
     {
-        auto&& held_2 = list<Any>{py::box(py::init(py::make<Point>(), 1)),
+        auto&& held_2 = list<Any>{py::box(py::init_fresh(py::make<Point>(), 1)),
                 py::box(py::init(py::make<Money>(), 3))};  SNK_KEEP(held_2); SNK_GC();
         for (Any p : held_2) {  SNK_KEEP(p); SNK_GC_POLL(44);
             // L45: print(p + 2)

@@ -126,7 +126,7 @@ SNK_SMALL double half(double x)
 // L22: he(maxsize=2) def half(x: float) -> float:
 ::snk::functools::CacheInfo* snk_h_info_half()
 {
-    return py::init(py::make<::snk::functools::CacheInfo>(), nan_containers::snk_h_hits_half,
+    return py::init_fresh(py::make<::snk::functools::CacheInfo>(), nan_containers::snk_h_hits_half,
             nan_containers::snk_h_misses_half, Optional<Int>{py::some, 2},
             py::len(nan_containers::snk_h_cache_half));
 }
@@ -209,7 +209,7 @@ SNK_SMALL Int pair(double x, Int n)
 // L28: def pair(x: float, n: int) -> int:
 ::snk::functools::CacheInfo* snk_h_info_pair()
 {
-    return py::init(py::make<::snk::functools::CacheInfo>(), nan_containers::snk_h_hits_pair,
+    return py::init_fresh(py::make<::snk::functools::CacheInfo>(), nan_containers::snk_h_hits_pair,
             nan_containers::snk_h_misses_pair, Optional<Int>{py::nothing},
             py::len(nan_containers::snk_h_cache_pair));
 }
@@ -353,8 +353,8 @@ void lists(double n)
     py::print(py::py_eq(list<list<double>>{list<double>{n}}, list<list<double>>{list<double>{n}}),
             list<double>{n, 1.0} < list<double>{n, 2.0}, list<double>{n} <= list<double>{n},
             py::max_of(list<double>{n, 1.0}, list<double>{n, 2.0}));  SNK_GC();
-    py::print(n == n, n != n, py::init(box_obj.make(), n)->eq_(py::init(box_obj_1.make(), n)));
-            SNK_GC();
+    py::print(n == n, n != n, py::init_fresh(box_obj.make(),
+            n)->eq_(py::init_fresh(box_obj_1.make(), n)));  SNK_GC();
     ::snk::collections::deque<double>* q =
             py::init_rooted(deque_obj.make(), py::iter_list(list<double>{n, 1.0}),
             Optional<Int>{py::nothing});  SNK_KEEP(q); SNK_CHECK_GC(86);

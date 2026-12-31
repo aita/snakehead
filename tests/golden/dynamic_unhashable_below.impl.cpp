@@ -152,12 +152,13 @@ void snk_h_top()
     Any tmp_5 = py::box(py::init(py::make<K>(), py::box(Int(3))));  SNK_KEEP(tmp_5); SNK_GC();
     {
         auto&& held = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5,
-                py::box(py::init(py::make<D1>(), py::box(Int(1)))),
-                py::box(py::init(py::make<D2>(), py::box(Int(1)))),
-                py::box(py::init(py::make<D5>(), py::box(Int(3)))),
-                py::box(py::init(py::make<D6>(), py::box(Int(3)))),
-                py::box(py::init(py::make<D7>(), py::box(Int(3)), py::box(Int(2)))),
-                py::box(py::init(py::make<D8>(), py::box(Int(1))))};  SNK_KEEP(held); SNK_GC();
+                py::box(py::init_fresh(py::make<D1>(), py::box(Int(1)))),
+                py::box(py::init_fresh(py::make<D2>(), py::box(Int(1)))),
+                py::box(py::init_fresh(py::make<D5>(), py::box(Int(3)))),
+                py::box(py::init_fresh(py::make<D6>(), py::box(Int(3)))),
+                py::box(py::init_fresh(py::make<D7>(), py::box(Int(3)), py::box(Int(2)))),
+                py::box(py::init_fresh(py::make<D8>(), py::box(Int(1))))};
+                SNK_KEEP(held); SNK_GC();
         for (Any h_item_1 : held) {  SNK_KEEP(h_item_1); SNK_GC();
             dynamic_unhashable_below::h = h_item_1;  SNK_POLL(39);
             dynamic_unhashable_below::snk_h_set_h = true;

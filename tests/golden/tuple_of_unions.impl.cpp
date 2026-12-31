@@ -87,7 +87,7 @@ SNK_SMALL Optional<std::pair<std::variant<A, B*>, str>> maybe(Int k)
             : Optional<std::pair<std::variant<A, B*>, str>>{py::some,
             k == 1
             ? std::pair<std::variant<A, B*>, str>{
-            std::variant<A, B*>{std::in_place_index<1>, py::init(py::make<B>(), "q")}, "s"}
+            std::variant<A, B*>{std::in_place_index<1>, py::init_fresh(py::make<B>(), "q")}, "s"}
             : std::pair<std::variant<A, B*>, str>{std::variant<A, B*>{std::in_place_index<0>, A{k}},
             "t"}};
 }
@@ -123,14 +123,14 @@ void main()
     str show_3 = tuple_of_unions::show(
             std::pair<str, std::variant<A, B*, std::monostate>>{"b",
             std::variant<A, B*, std::monostate>{std::in_place_index<1>,
-            py::init(py::make<B>(), "z")}});  SNK_CHECK(44);
+            py::init_fresh(py::make<B>(), "z")}});  SNK_CHECK(44);
     py::print(snk_u, snk_u_1, show_1, show_2, show_3);
             SNK_DROP(show_1, show_2, snk_u, snk_u_1); SNK_CHECK_GC(44);
     list<std::pair<Int, std::variant<A, B*>>> xs{
             std::pair<Int, std::variant<A, B*>>{1,
             std::variant<A, B*>{std::in_place_index<0>, A{2}}}};  SNK_KEEP(xs);
     xs.append(std::pair<Int, std::variant<A, B*>>{2,
-            std::variant<A, B*>{std::in_place_index<1>, py::init(py::make<B>(), "w")}});
+            std::variant<A, B*>{std::in_place_index<1>, py::init_fresh(py::make<B>(), "w")}});
     list<std::pair<str, Optional<str>>> ys{
             std::pair<str, Optional<str>>{"k", Optional<str>{py::nothing}},
             std::pair<str, Optional<str>>{"l", Optional<str>{py::some, "v"}}};  SNK_KEEP(ys);
@@ -184,7 +184,7 @@ void main()
     std::pair<Base*, list<std::variant<A, B*>>> o =
             std::pair<Base*, list<std::variant<A, B*>>>{py::make<Sub>(),
             list<std::variant<A, B*>>{std::variant<A, B*>{std::in_place_index<0>, A{1}},
-            std::variant<A, B*>{std::in_place_index<1>, py::init(py::make<B>(), "b")}}};
+            std::variant<A, B*>{std::in_place_index<1>, py::init_fresh(py::make<B>(), "b")}}};
             SNK_KEEP(o);
     // L62: print(o[0].name(), o[1])
     str name_1 = std::get<0>(o)->name();  SNK_KEEP(name_1); SNK_GC();

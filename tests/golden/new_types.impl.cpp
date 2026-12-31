@@ -129,9 +129,9 @@ void main()
     }
     // L49: us = {a: User(a, Name("ann")), b: User(b, Name("bob"))}
     str taken49_21 = "ann";
-    User* snk_u = py::init(py::make<User>(), a, taken49_21);
+    User* snk_u = py::init_fresh(py::make<User>(), a, taken49_21);
     str taken49_46 = "bob";
-    User* snk_u_1 = py::init(py::make<User>(), b, taken49_46);
+    User* snk_u_1 = py::init_fresh(py::make<User>(), b, taken49_46);
     dict<Int, User*> us = dict<Int, User*>{{a, snk_u}, {b, snk_u_1}};  SNK_KEEP(us);
     // L50: print(find(us, a), find(us, UserId(9)), us[b], sorted(us))
     str find_1 = new_types::find(us, a);  SNK_KEEP(find_1); SNK_CHECK(50);

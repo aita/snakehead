@@ -37,6 +37,11 @@ struct Name : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str first, str last);
+    inline void init_fresh_(str first, str last)
+    {
+        this->first = py::stored_fresh<str>(this, first);
+        this->last = py::stored_fresh<str>(this, last);
+    }
 
     // (object.__format__: str(self), for an empty spec)
     str format_(str);

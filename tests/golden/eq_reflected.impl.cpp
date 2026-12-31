@@ -274,7 +274,7 @@ void main()
     py::print(value_1, value_2);  SNK_GC();
     py::print("dataclass field");  SNK_GC();
     // L115: print(Holder(b1) == Holder(s))
-    bool eq_7 = py::init(holder_obj.make(), b1)->eq_(py::init(holder_obj_1.make(), s));
+    bool eq_7 = py::init_fresh(holder_obj.make(), b1)->eq_(py::init_fresh(holder_obj_1.make(), s));
             SNK_CHECK_GC(115);
     py::print(eq_7);  SNK_GC();
     py::print("TypedDict field");  SNK_GC();

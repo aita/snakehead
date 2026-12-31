@@ -122,9 +122,10 @@ void main()
     double item_2{};
     SNK_REQUIRE(d.item("b", item_2), 52);
     py::print(item_1 + item_2 + 0.0);  SNK_GC();
-    Body* b = py::init(py::make<Body>(), 5.0, Optional<double>{py::nothing});  SNK_KEEP(b);
-    py::print(b->mass * 1.0, py::init(py::make<Body>(), 1.0, Optional<double>{py::nothing})->mass +
-            0.0, py::init(py::make<Body>(), 2.0, Optional<double>{py::some, 3.0})->drag != none);
+    Body* b = py::init_fresh(py::make<Body>(), 5.0, Optional<double>{py::nothing});  SNK_KEEP(b);
+    py::print(b->mass * 1.0, py::init_fresh(py::make<Body>(), 1.0,
+            Optional<double>{py::nothing})->mass + 0.0,
+            py::init_fresh(py::make<Body>(), 2.0, Optional<double>{py::some, 3.0})->drag != none);
             SNK_DROP(b); SNK_GC();
     // L55: print(maybe(-1), maybe(4) is None)
     Optional<double> maybe_1 = int_to_float::maybe(-1);  SNK_KEEP(maybe_1); SNK_CHECK(55);

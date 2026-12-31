@@ -282,12 +282,12 @@ void run(Int k, Int n)
             s = str(repr_text(list<Int>{1, n}));  SNK_KEEP(s); SNK_CHECK_GC(68);
             py::print("after", py::len(s));  SNK_GC();
         } else if (k == 4) {
-            s = str(repr_text(py::init(d_obj.make(), n, list<Int>())));
+            s = str(repr_text(py::init_fresh(d_obj.make(), n, list<Int>())));
                     SNK_KEEP(s); SNK_CHECK_GC(71);
             py::print("after", py::len(s));  SNK_GC();
         } else if (k == 5) {
             // L74: s = f"{D(1, [n])} {(n, 1)} {[{'a': n}]}"
-            str _format_1 = py::init(d_obj_1.make(), 1, list<Int>{n})->format_("");
+            str _format_1 = py::init_fresh(d_obj_1.make(), 1, list<Int>{n})->format_("");
                     SNK_KEEP(_format_1); SNK_CHECK_GC(74);
             str tmp_1 = str(py::repr_text(std::pair<Int, Int>{n, 1}));
                     SNK_KEEP(tmp_1); SNK_CHECK_GC(74);

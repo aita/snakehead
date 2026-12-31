@@ -80,38 +80,45 @@ void snk_h_top()
 
     // L27: print(E(1) == E(1), E(1, 2) == E(1, 3), E(1) != E(1), E(1) == E(2), E(1) in [E(1)],
     //         same(E(1), E(1, 5)))
-    bool snk_u = py::init(e_obj.make(), 1, 1)->eq_(py::init(e_obj_1.make(), 1, 1));  SNK_GC();
-    bool snk_u_1 = py::init(e_obj_2.make(), 1, 2)->eq_(py::init(e_obj_3.make(), 1, 3));  SNK_GC();
-    bool snk_u_2 = !py::init(e_obj_4.make(), 1, 1)->eq_(py::init(e_obj_5.make(), 1, 1));  SNK_GC();
-    bool snk_u_3 = py::init(e_obj_6.make(), 1, 1)->eq_(py::init(e_obj_7.make(), 2, 1));  SNK_GC();
-    bool snk_u_4 = py::py_contains(list<E*>{py::init(py::make<E>(), 1, 1)},
-            py::init(py::make<E>(), 1, 1));  SNK_GC();
-    bool same_1 = dataclass_eq_false_below::same(py::init(e_obj_8.make(), 1, 1),
-            py::init(e_obj_9.make(), 1, 5));  SNK_CHECK_GC(27);
+    bool snk_u = py::init_fresh(e_obj.make(), 1, 1)->eq_(py::init_fresh(e_obj_1.make(), 1, 1));
+            SNK_GC();
+    bool snk_u_1 = py::init_fresh(e_obj_2.make(), 1, 2)->eq_(py::init_fresh(e_obj_3.make(), 1, 3));
+            SNK_GC();
+    bool snk_u_2 = !py::init_fresh(e_obj_4.make(), 1, 1)->eq_(py::init_fresh(e_obj_5.make(), 1, 1));
+            SNK_GC();
+    bool snk_u_3 = py::init_fresh(e_obj_6.make(), 1, 1)->eq_(py::init_fresh(e_obj_7.make(), 2, 1));
+            SNK_GC();
+    bool snk_u_4 = py::py_contains(list<E*>{py::init_fresh(py::make<E>(), 1, 1)},
+            py::init_fresh(py::make<E>(), 1, 1));  SNK_GC();
+    bool same_1 = dataclass_eq_false_below::same(py::init_fresh(e_obj_8.make(), 1, 1),
+            py::init_fresh(e_obj_9.make(), 1, 5));  SNK_CHECK_GC(27);
     py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, same_1);  SNK_GC();
     // L28: print([E(1)] == [E(1, 7)], F(1) == F(1, 4), F(2) in [F(1), F(2)], [E(3),
     //         E(1)].index(E(1)), [E(1)].count(E(1)))
-    bool snk_u_5 = py::py_eq(list<E*>{py::init(py::make<E>(), 1, 1)},
-            list<E*>{py::init(py::make<E>(), 1, 7)});  SNK_GC();
-    bool snk_u_6 = py::init(f_obj.make(), 1, 1)->eq_(py::init(f_obj_1.make(), 1, 4));  SNK_GC();
-    bool snk_u_7 =
-            py::py_contains(list<F*>{py::init(py::make<F>(), 1, 1), py::init(py::make<F>(), 2, 1)},
-            py::init(py::make<F>(), 2, 1));  SNK_GC();
-    Int tmp_1 = py::py_index(list<E*>{py::init(py::make<E>(), 3, 1), py::init(py::make<E>(), 1, 1)},
-            py::init(py::make<E>(), 1, 1));  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
-    py::print(snk_u_5, snk_u_6, snk_u_7, tmp_1,
-            py::py_count(list<E*>{py::init(py::make<E>(), 1, 1)}, py::init(py::make<E>(), 1, 1)));
-            SNK_CHECK_GC(28);
-    py::print(py::py_eq(std::pair<E*, Int>{py::init(py::make<E>(), 1, 1), 2},
-            std::pair<E*, Int>{py::init(py::make<E>(), 1, 9), 2}),
-            py::py_eq(dict<Int, E*>{{1, py::init(py::make<E>(), 1, 1)}},
-            dict<Int, E*>{{1, py::init(py::make<E>(), 1, 1)}}),
-            py::init(i_obj.make(), 1) == py::init(i_obj_1.make(), 1),
-            py::py_contains(list<I*>{py::init(py::make<I>(), 1)}, py::init(py::make<I>(), 1)));
+    bool snk_u_5 = py::py_eq(list<E*>{py::init_fresh(py::make<E>(), 1, 1)},
+            list<E*>{py::init_fresh(py::make<E>(), 1, 7)});  SNK_GC();
+    bool snk_u_6 = py::init_fresh(f_obj.make(), 1, 1)->eq_(py::init_fresh(f_obj_1.make(), 1, 4));
             SNK_GC();
-    dataclass_eq_false_below::e = py::stored_global<E*>(py::init(py::make<E>(), 1, 1));
+    bool snk_u_7 =
+            py::py_contains(list<F*>{py::init_fresh(py::make<F>(), 1, 1),
+            py::init_fresh(py::make<F>(), 2, 1)}, py::init_fresh(py::make<F>(), 2, 1));  SNK_GC();
+    Int tmp_1 =
+            py::py_index(list<E*>{py::init_fresh(py::make<E>(), 3, 1),
+            py::init_fresh(py::make<E>(), 1, 1)}, py::init_fresh(py::make<E>(), 1, 1));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
+    py::print(snk_u_5, snk_u_6, snk_u_7, tmp_1,
+            py::py_count(list<E*>{py::init_fresh(py::make<E>(), 1, 1)},
+            py::init_fresh(py::make<E>(), 1, 1)));  SNK_CHECK_GC(28);
+    py::print(py::py_eq(std::pair<E*, Int>{py::init_fresh(py::make<E>(), 1, 1), 2},
+            std::pair<E*, Int>{py::init_fresh(py::make<E>(), 1, 9), 2}),
+            py::py_eq(dict<Int, E*>{{1, py::init_fresh(py::make<E>(), 1, 1)}},
+            dict<Int, E*>{{1, py::init_fresh(py::make<E>(), 1, 1)}}),
+            py::init_fresh(i_obj.make(), 1) == py::init_fresh(i_obj_1.make(), 1),
+            py::py_contains(list<I*>{py::init_fresh(py::make<I>(), 1)},
+            py::init_fresh(py::make<I>(), 1)));  SNK_GC();
+    dataclass_eq_false_below::e = py::stored_global<E*>(py::init_fresh(py::make<E>(), 1, 1));
     dataclass_eq_false_below::o = py::stored_global<E*>(py::len("a") == 1
-            ? py::init(py::make<E>(), 1, 1) : nullptr);
+            ? py::init_fresh(py::make<E>(), 1, 1) : nullptr);
     py::print(py::objects_eq(dataclass_eq_false_below::e, dataclass_eq_false_below::o),
             py::py_eq(dataclass_eq_false_below::o, dataclass_eq_false_below::e),
             dataclass_eq_false_below::o != none);  SNK_GC();

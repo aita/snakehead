@@ -137,15 +137,15 @@ void snk_h_top()
     dynamic_match_args_dataclass::snk_u_Zudyncls_GZd_ZuZumatch_args_Zu =
             py::stored_global<Any>(py::box(std::tuple<Any>{py::box(str("b"))}));  SNK_GC();
     // L26: print(f(D(6)), g(E(7)), f(F(8)), h(G(9)), G.__match_args__)
-    Any held26 = dynamic_match_args_dataclass::f(py::box(py::init(py::make<D>(), 6)));
+    Any held26 = dynamic_match_args_dataclass::f(py::box(py::init_fresh(py::make<D>(), 6)));
             SNK_KEEP(held26); SNK_CHECK_GC(26);
-    Any held26_2 = dynamic_match_args_dataclass::g(py::init(py::make<E>(), 7));
+    Any held26_2 = dynamic_match_args_dataclass::g(py::init_fresh(py::make<E>(), 7));
             SNK_KEEP(held26_2); SNK_CHECK(26);
     Any tmp_1 = py::dyn::call(dynamic_match_args_dataclass::F, {py::box(Int(8))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
     Any held26_3 = dynamic_match_args_dataclass::f(tmp_1);
             SNK_KEEP(held26_3); SNK_DROP(tmp_1); SNK_CHECK(26);
-    Any held26_4 = dynamic_match_args_dataclass::h(py::init(py::make<G>(), 9));
+    Any held26_4 = dynamic_match_args_dataclass::h(py::init_fresh(py::make<G>(), 9));
             SNK_KEEP(held26_4); SNK_CHECK(26);
     Any held26_5 = dynamic_match_args_dataclass::snk_u_Zudyncls_GZd_ZuZumatch_args_Zu;
             SNK_KEEP(held26_5);

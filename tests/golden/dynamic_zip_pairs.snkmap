@@ -1,35 +1,35 @@
 snakehead-sourcemap 1
 file dynamic_zip_pairs.cppm dynamic_zip_pairs.py
 34 41 Two = namedtuple("Two", "x y")
-52 44 class Odd:
-79 8 def raising():
-105 49 def same(a, b, c):
-110 50 return (a, b) == c, (a, b) != c, c == (a, b)
-f 106 116 49 same
-118 49 def same(a, b, c):
-125 50 return (a, b) == c, (a, b) != c, c == (a, b)
-f 119 137 49 same
-139 49 def same(a, b, c):
-144 50 return (a, b) == c, (a, b) != c, c == (a, b)
-f 140 150 49 same
-152 49 def same(a, b, c):
-157 50 return (a, b) == c, (a, b) != c, c == (a, b)
-f 153 163 49 same
-165 49 def same(a, b, c):
-171 50 return (a, b) == c, (a, b) != c, c == (a, b)
-f 166 183 49 same
-185 49 def same(a, b, c):
-190 50 return (a, b) == c, (a, b) != c, c == (a, b)
-f 186 196 49 same
-198 49 def same(a, b, c):
-203 50 return (a, b) == c, (a, b) != c, c == (a, b)
-f 199 209 49 same
-211 49 def same(a, b, c):
-218 50 return (a, b) == c, (a, b) != c, c == (a, b)
-f 212 230 49 same
-232 49 def same(a, b, c):
-237 50 return (a, b) == c, (a, b) != c, c == (a, b)
-f 233 243 49 same
+57 44 class Odd:
+84 8 def raising():
+110 49 def same(a, b, c):
+115 50 return (a, b) == c, (a, b) != c, c == (a, b)
+f 111 121 49 same
+123 49 def same(a, b, c):
+130 50 return (a, b) == c, (a, b) != c, c == (a, b)
+f 124 142 49 same
+144 49 def same(a, b, c):
+149 50 return (a, b) == c, (a, b) != c, c == (a, b)
+f 145 155 49 same
+157 49 def same(a, b, c):
+162 50 return (a, b) == c, (a, b) != c, c == (a, b)
+f 158 168 49 same
+170 49 def same(a, b, c):
+176 50 return (a, b) == c, (a, b) != c, c == (a, b)
+f 171 188 49 same
+190 49 def same(a, b, c):
+195 50 return (a, b) == c, (a, b) != c, c == (a, b)
+f 191 201 49 same
+203 49 def same(a, b, c):
+208 50 return (a, b) == c, (a, b) != c, c == (a, b)
+f 204 214 49 same
+216 49 def same(a, b, c):
+223 50 return (a, b) == c, (a, b) != c, c == (a, b)
+f 217 235 49 same
+237 49 def same(a, b, c):
+242 50 return (a, b) == c, (a, b) != c, c == (a, b)
+f 238 248 49 same
 file dynamic_zip_pairs.impl.cpp dynamic_zip_pairs.py
 36 41 Two = namedtuple("Two", "x y")
 f 37 47 41 __repr__

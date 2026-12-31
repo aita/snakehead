@@ -373,11 +373,11 @@ void main()
     py::print(py::text_of(c), print_arg1_2, print_arg2_2);
             SNK_DROP(c, print_arg2_2); SNK_CHECK_GC(107);
     // L108: print(Base(1) == Base(1, 0), Derived(1) == Derived(1, 0, 0), Derived(1, 2, 3))
-    bool print_arg0 = py::init(base_obj.make(), 1, 0)->eq_(py::init(base_obj_1.make(), 1, 0));
-            SNK_GC();
-    bool print_arg1_3 = py::init(derived_obj.make(), 1, 0,
-            0)->eq_(py::init(derived_obj_1.make(), 1, 0, 0));  SNK_GC();
-    Derived* print_arg2_3 = py::init(derived_obj_2.make(), 1, 2, 3);
+    bool print_arg0 = py::init_fresh(base_obj.make(), 1,
+            0)->eq_(py::init_fresh(base_obj_1.make(), 1, 0));  SNK_GC();
+    bool print_arg1_3 = py::init_fresh(derived_obj.make(), 1, 0,
+            0)->eq_(py::init_fresh(derived_obj_1.make(), 1, 0, 0));  SNK_GC();
+    Derived* print_arg2_3 = py::init_fresh(derived_obj_2.make(), 1, 2, 3);
             SNK_KEEP(print_arg2_3); SNK_GC();
     py::print(print_arg0, print_arg1_3, py::text_of(print_arg2_3));
             SNK_DROP(print_arg2_3); SNK_CHECK_GC(108);
@@ -401,11 +401,12 @@ void main()
     // L111: print(Shape("a", 3) in shapes)
     Shape* shape_3 = py::init(py::make<Shape>(), "a", 3);  SNK_KEEP(shape_3); SNK_CHECK(111);
     py::print(py::py_contains(shapes, shape_3));  SNK_DROP(shape_3, shapes); SNK_GC();
-    Node* root = py::init(py::make<Node>(), 1, nullptr);
-    Leaf* leaf = py::init(py::make<Leaf>(), 2, root, 0.5);  SNK_KEEP(leaf);
+    Node* root = py::init_fresh(py::make<Node>(), 1, nullptr);
+    Leaf* leaf = py::init_fresh(py::make<Leaf>(), 2, root, 0.5);  SNK_KEEP(leaf);
     // L114: print(leaf, leaf.parent, Leaf(3, leaf))
     Node* print_arg1_4 = leaf->parent;  SNK_KEEP(print_arg1_4);
-    Leaf* print_arg2_4 = py::init(leaf_obj.make(), 3, leaf, 0.0);  SNK_KEEP(print_arg2_4); SNK_GC();
+    Leaf* print_arg2_4 = py::init_fresh(leaf_obj.make(), 3, leaf, 0.0);
+            SNK_KEEP(print_arg2_4); SNK_GC();
     py::print_with(" ", " ", py::text_of(leaf));  SNK_DROP(leaf); SNK_CHECK_GC(114);
     // L114: print(leaf, leaf.parent, Leaf(3, leaf))
     str value_1 = py::format(print_arg1_4);

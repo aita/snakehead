@@ -221,10 +221,11 @@ void main()
     // L91: shapes: list[Shape] = [Circle(1.0), Rect("rect", 2.0, 3.0), Square(4.0), Rect("wide",
     //         200.0, 1.0), Shape("blob")]
     Circle* circle_1 = py::init(py::make<Circle>(), 1.0);  SNK_CHECK(91);
-    Rect* rect_1 = py::init(py::make<Rect>(), "rect", 2.0, 3.0);
+    Rect* rect_1 = py::init_fresh(py::make<Rect>(), "rect", 2.0, 3.0);
     Square* square_1 = py::init(py::make<Square>(), 4.0);  SNK_CHECK(91);
-    list<Shape*> shapes{circle_1, rect_1, square_1, py::init(py::make<Rect>(), "wide", 200.0, 1.0),
-            py::init(py::make<Shape>(), "blob")};
+    list<Shape*> shapes{circle_1, rect_1, square_1,
+            py::init_fresh(py::make<Rect>(), "wide", 200.0, 1.0),
+            py::init_fresh(py::make<Shape>(), "blob")};
             SNK_ROOTS(shapes, (Shape*) s, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
                     (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) tmp_10,
                     (Any) tmp_11, (list<Any>) values, (Any) v, (py::shadow::ErasedWide) held,
@@ -252,7 +253,7 @@ void main()
     Square* square_2 = py::init(py::make<Square>(), 1.0);  SNK_CHECK(94);
     Any tmp_11 = py::box(square_2);  SNK_KEEP(tmp_11); SNK_GC();
     list<Any> values{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, tmp_10, tmp_11,
-            py::box(py::init(py::make<Shape>(), "x"))};
+            py::box(py::init_fresh(py::make<Shape>(), "x"))};
             SNK_KEEP(values); SNK_DROP(tmp_1, tmp_10, tmp_11, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
             SNK_DROP(tmp_7, tmp_8, tmp_9); SNK_GC();
     for (Any v : values) {  SNK_KEEP(v); SNK_GC_POLL(95);
@@ -262,8 +263,8 @@ void main()
     }
             SNK_DROP(values);
     {
-        auto&& held = list<Pair*>{py::init(py::make<Pair>(), 0, "a"),
-                py::init(py::make<Pair>(), 9, "x"), py::init(py::make<Pair>(), 2, "x")};
+        auto&& held = list<Pair*>{py::init_fresh(py::make<Pair>(), 0, "a"),
+                py::init_fresh(py::make<Pair>(), 9, "x"), py::init_fresh(py::make<Pair>(), 2, "x")};
                 SNK_KEEP(held);
         for (Pair* p : held) {  SNK_KEEP(p); SNK_GC_POLL(97);
             // L98: print(pair_text(p))

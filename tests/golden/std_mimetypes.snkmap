@@ -2147,7 +2147,7 @@ file urllib.cppm ../../stdlib/urllib/__init__.py
 file urllib.impl.cpp ../../stdlib/urllib/__init__.py
 file urllib.parse.cppm ../../stdlib/urllib/parse.py
 49 293 class SplitResult(NamedTuple):
-85 320 class ParseResult(NamedTuple):
+93 320 class ParseResult(NamedTuple):
 file urllib.parse.impl.cpp ../../stdlib/urllib/parse.py
 51 301 def username(self) -> str | None:
 56 302 return _userinfo(self.netloc)[0]

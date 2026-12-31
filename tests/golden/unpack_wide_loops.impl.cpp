@@ -391,8 +391,8 @@ void snk_h_top()
     list<str> with_ctx_1 = unpack_wide_loops::with_ctx(comp_5);  SNK_DROP(comp_5); SNK_CHECK(48);
     py::print(comp_4, with_ctx_1);  SNK_DROP(comp_4); SNK_CHECK_GC(48);
     unpack_wide_loops::rows = py::stored_global<list<Row*>>(
-            list<Row*>{py::init(py::make<Row>(), "a", "b", "c", "d", "e", "f"),
-            py::init(py::make<Row>(), "1", "2", "3", "4", "5", "6")});
+            list<Row*>{py::init_fresh(py::make<Row>(), "a", "b", "c", "d", "e", "f"),
+            py::init_fresh(py::make<Row>(), "1", "2", "3", "4", "5", "6")});
     {
         auto&& held_9 = unpack_wide_loops::rows;  SNK_KEEP(held_9);
         for (Row* item50_4 : held_9) {  SNK_KEEP(item50_4); SNK_GC_POLL(50);

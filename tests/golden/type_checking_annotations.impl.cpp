@@ -60,7 +60,7 @@ SNK_SMALL void main()
     SNK_DEF("main", 35, void);  SNK_ROOTS((py::stack<Page>) page_obj, (Page*) page, (Int) snk_u);
 
     py::stack<Page> page_obj;  SNK_KEEP(page_obj);
-    Page* page = py::init(page_obj.make(), nullptr, list<::snk::string::Template*>());
+    Page* page = py::init_fresh(page_obj.make(), nullptr, list<::snk::string::Template*>());
             SNK_KEEP(page); SNK_GC();
     py::print(page->title == none, py::len(page->parts), type_checking_annotations::shown == none);
             SNK_DROP(page); SNK_GC();

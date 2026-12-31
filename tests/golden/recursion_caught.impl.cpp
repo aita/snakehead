@@ -305,9 +305,9 @@ void method()
 }
 
 // L50: def apply(f: Callable[[int], int], n: int) -> int:
-Int apply(fn<Int(Int)> f, Int n)
+SNK_SMALL Int apply(fn<Int(Int)> f, Int n)
 {
-    SNK_DEF_RECURSIVE("apply", 50, Int);  SNK_ROOTS(f, (Int) result_1);
+    SNK_DEF("apply", 50, Int);  SNK_ROOTS(f, (Int) result_1);
 
     // L51: return f(n)
     Int result_1 = f(n);  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(51);
@@ -327,7 +327,7 @@ Int via(Int n)
 
 Int lambda_closure_0::operator()(Int n)
 {
-    SNK_DEF_RECURSIVE("<lambda>", 64, Int);  SNK_ROOTS((Int) via_1);
+    SNK_DEF("<lambda>", 64, Int);  SNK_ROOTS((Int) via_1);
 
     // L64: via(n)
     Int via_1 = recursion_caught::via(n);  SNK_KEEP(via_1); SNK_CHECK_GC(64);

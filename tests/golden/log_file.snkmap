@@ -2607,12 +2607,12 @@ l 1999 2003
 2065 19 import os
 file _snakehead_log.cppm ../../stdlib/_snakehead_log.py
 99 129 class Record:
-139 173 class _BuiltIn:
-153 207 class _Planned:
-168 289 class _Tee:
-183 316 class _Pipe:
-200 342 class _State:
-219 469 class Logger:
+155 173 class _BuiltIn:
+169 207 class _Planned:
+184 289 class _Tee:
+199 316 class _Pipe:
+216 342 class _State:
+235 469 class Logger:
 file _snakehead_log.impl.cpp ../../stdlib/_snakehead_log.py
 59 145 def with_values(self) -> Record:
 64 147 return self._with_values({})

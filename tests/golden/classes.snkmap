@@ -3,11 +3,11 @@ file classes.cppm classes.py
 0 86 main()
 36 16 class P:
 52 28 class Item:
-71 33 class Box:
-85 40 class Shelf:
-98 48 class Base:
-113 56 class Derived(Base):
-124 61 class Cursor:
+76 33 class Box:
+90 40 class Shelf:
+103 48 class Base:
+118 56 class Derived(Base):
+129 61 class Cursor:
 file classes.impl.cpp classes.py
 0 86 main()
 34 20 def __add__(self, o: "P") -> "P":

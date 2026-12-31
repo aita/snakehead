@@ -4,7 +4,7 @@ file dynamic_class_functions.cppm dynamic_class_functions.py
 59 30 class B(A):
 70 35 class C(B):
 78 39 class I(NamedTuple):
-116 71 table = {"m": B.m, "v": lambda o: o.v}
+120 71 table = {"m": B.m, "v": lambda o: o.v}
 file dynamic_class_functions.impl.cpp dynamic_class_functions.py
 29 9 def __init__(self, v):
 31 10 self.v = v

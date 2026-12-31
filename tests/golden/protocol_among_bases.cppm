@@ -295,6 +295,10 @@ struct Data : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str name);
+    inline void init_fresh_(str name)
+    {
+        this->name = py::stored_fresh<str>(this, name);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

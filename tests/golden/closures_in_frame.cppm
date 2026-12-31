@@ -154,7 +154,7 @@ struct lambda_closure_0 {
 
 template <class A, class B> void lambda_closure_0<A, B>::operator()(A x)
 {
-    SNK_DEF_RECURSIVE("<lambda>", 35, void);  SNK_ROOTS((B) result_1);
+    SNK_DEF("<lambda>", 35, void);  SNK_ROOTS((B) result_1);
 
     // L35: out.append(f(x))
     B result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(35);
@@ -190,7 +190,7 @@ SNK_SMALL void keep(fn<Int(Int)> f);
 void keep_far(fn<Int(Int)> f, Int deep);
 
 // L54: def twice(f: Callable[[int], int], x: int) -> int:
-Int twice(fn<Int(Int)> f, Int x);
+SNK_SMALL Int twice(fn<Int(Int)> f, Int x);
 
 // L62: def add(x: int) -> int:
 struct add_closure_1 {

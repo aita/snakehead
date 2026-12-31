@@ -97,6 +97,10 @@ struct Circle : Object {
 
     // (the __init__ @dataclass generates)
     void init_(double r);
+    inline void init_fresh_(double r)
+    {
+        this->r = r;
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -111,6 +115,11 @@ struct Rect : Object {
 
     // (the __init__ @dataclass generates)
     void init_(double w, double h);
+    inline void init_fresh_(double w, double h)
+    {
+        this->w = w;
+        this->h = h;
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -134,6 +143,11 @@ struct Pair : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int a, str b);
+    inline void init_fresh_(Int a, str b)
+    {
+        this->a = py::stored_fresh<Int>(this, a);
+        this->b = py::stored_fresh<str>(this, b);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

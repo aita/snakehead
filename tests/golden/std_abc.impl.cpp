@@ -111,7 +111,7 @@ void main()
     SNK_ROOTS((py::stack<Tag>) tag_obj, (list<Shape*>) shapes, (Shape*) s);
 
     py::stack<Tag> tag_obj;  SNK_KEEP(tag_obj);
-    list<Shape*> shapes{py::init(py::make<Square>(), 2.0), py::init(py::make<Circle>(), 1.0)};
+    list<Shape*> shapes{py::init(py::make<Square>(), 2.0), py::init_fresh(py::make<Circle>(), 1.0)};
             SNK_KEEP(shapes);
     for (Shape* s : shapes) {  SNK_KEEP(s); SNK_GC_POLL(55);
         // L56: print(s.describe())

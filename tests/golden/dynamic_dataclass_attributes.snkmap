@@ -229,11 +229,11 @@ g 339
 340 12 import copy
 file dynamic_dataclass_attributes.cppm dynamic_dataclass_attributes.py
 31 10 class L:
-54 17 class M(L):
-72 22 class P:
-82 40 class G:
-106 61 class A:
-126 83 class F:
+58 17 class M(L):
+81 22 class P:
+91 40 class G:
+115 61 class A:
+135 83 class F:
 file dynamic_dataclass_attributes.impl.cpp dynamic_dataclass_attributes.py
 g 36
 g 42

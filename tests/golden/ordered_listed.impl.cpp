@@ -145,8 +145,8 @@ void snk_h_top()
     Int print_arg0 = ordered_listed::of_list<Int>(list<Int>{3, 1, 2});
             SNK_KEEP(print_arg0); SNK_CHECK_GC(48);
     D* print_arg1 = ordered_listed::of_list<D*>(
-            list<D*>{py::init(py::make<D>(), 2, "x"), py::init(py::make<D>(), 1, "z"),
-            py::init(py::make<D>(), 1, "a")});  SNK_KEEP(print_arg1); SNK_CHECK(49);
+            list<D*>{py::init_fresh(py::make<D>(), 2, "x"), py::init_fresh(py::make<D>(), 1, "z"),
+            py::init_fresh(py::make<D>(), 1, "a")});  SNK_KEEP(print_arg1); SNK_CHECK(49);
     V* of_list_1 = ordered_listed::of_list<V*>(
             list<V*>{py::init(py::make<V>(), 5), py::init(py::make<V>(), 1),
             py::init(py::make<V>(), 3)});  SNK_CHECK(50);

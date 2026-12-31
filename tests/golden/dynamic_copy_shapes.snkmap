@@ -878,10 +878,10 @@ file dynamic_copy_shapes.cppm dynamic_copy_shapes.py
 98 40 class Itself:
 110 45 class States:
 122 50 Point = collections.namedtuple("Point", "x y")
-145 140 return lambda memo: "asked for " + name
-152 134 class Asked:
-168 144 class BelowAsked(Asked):
-183 118 print(refused(i for i in [1]), copy.copy(Deep(5)).x, copy.copy([1, [2]]), copy.copy(Point(1, 2)))
+150 140 return lambda memo: "asked for " + name
+157 134 class Asked:
+173 144 class BelowAsked(Asked):
+188 118 print(refused(i for i in [1]), copy.copy(Deep(5)).x, copy.copy([1, [2]]), copy.copy(Point(1, 2)))
 file dynamic_copy_shapes.impl.cpp dynamic_copy_shapes.py
 43 18 def __init__(self, x):
 45 19 self.x = x

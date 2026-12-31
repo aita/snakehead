@@ -2,9 +2,9 @@ snakehead-sourcemap 1
 file default_values_computed.cppm default_values_computed.py
 29 15 class P:
 43 23 class Item:
-62 49 class C:
-76 61 class D(C):
-131 70 def late(w: int = W, tup: tuple[int, list[int]] = (W, [W]), up: Callable[[int], int] = lambda v: v + W) -> int:
+67 49 class C:
+81 61 class D(C):
+136 70 def late(w: int = W, tup: tuple[int, list[int]] = (W, [W]), up: Callable[[int], int] = lambda v: v + W) -> int:
 file default_values_computed.impl.cpp default_values_computed.py
 27 18 def __init__(self, n: int = W) -> None:
 29 19 self.n = n

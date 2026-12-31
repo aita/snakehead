@@ -133,11 +133,11 @@ void main()
             SNK_KEEP(print_arg3); SNK_CHECK_GC(76);
     str print_arg4 = protocol_among_bases::read<Below*>(py::init(below_obj.make(), "b"));
             SNK_KEEP(print_arg4); SNK_CHECK_GC(76);
-    str print_arg5 = protocol_among_bases::word<Data*>(py::init(data_obj.make(), "q"));
+    str print_arg5 = protocol_among_bases::word<Data*>(py::init_fresh(data_obj.make(), "q"));
             SNK_KEEP(print_arg5); SNK_CHECK_GC(76);
-    str print_arg6 = protocol_among_bases::read<Data*>(py::init(data_obj_1.make(), "r"));
+    str print_arg6 = protocol_among_bases::read<Data*>(py::init_fresh(data_obj_1.make(), "r"));
             SNK_KEEP(print_arg6); SNK_CHECK_GC(76);
-    Data* print_arg7 = py::init(data_obj_2.make(), "s");  SNK_KEEP(print_arg7); SNK_GC();
+    Data* print_arg7 = py::init_fresh(data_obj_2.make(), "s");  SNK_KEEP(print_arg7); SNK_GC();
     py::print(print_arg0, print_arg1, print_arg2, print_arg3, print_arg4, print_arg5, print_arg6,
             py::text_of(print_arg7));
             SNK_DROP(print_arg0, print_arg2, print_arg3, print_arg4, print_arg5, print_arg6);

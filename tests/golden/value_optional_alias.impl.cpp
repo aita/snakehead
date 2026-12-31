@@ -81,8 +81,8 @@ void run()
 {
     SNK_DEF("run", 26, void);
 
-    Mem* m = py::init(py::make<Mem>(), Optional<Reg>{py::nothing}, 4);
-    Mem* n = py::init(py::make<Mem>(), Optional<Reg>{py::some, Reg{3}}, 8);
+    Mem* m = py::init_fresh(py::make<Mem>(), Optional<Reg>{py::nothing}, 4);
+    Mem* n = py::init_fresh(py::make<Mem>(), Optional<Reg>{py::some, Reg{3}}, 8);
             SNK_ROOTS(m, n, (str) describe_1, (str) describe_2, (str) describe_3);
     py::print(m, n, m->base == none, n->base != none);  SNK_CHECK_GC(29);
     // L30: print(describe(), describe(Reg(5)), describe(n.base), m == Mem(None, 4))
@@ -93,7 +93,7 @@ void run()
     str describe_3 = value_optional_alias::describe(n->base);
             SNK_KEEP(describe_3); SNK_DROP(n); SNK_CHECK(30);
     py::print(describe_1, describe_2, describe_3,
-            m->eq_(py::init(py::make<Mem>(), Optional<Reg>{py::nothing}, 4)));
+            m->eq_(py::init_fresh(py::make<Mem>(), Optional<Reg>{py::nothing}, 4)));
             SNK_DROP(describe_1, describe_2, describe_3, m); SNK_CHECK_GC(30);
 }
 

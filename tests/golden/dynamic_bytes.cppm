@@ -65,6 +65,14 @@ struct Rec : Object {
     // (the __init__ @dataclass generates)
     void init_(bytes tag, bytearray buf, Optional<bytes> opt = Optional<bytes>{py::nothing},
             Int n = 0);
+    inline void init_fresh_(bytes tag, bytearray buf,
+            Optional<bytes> opt = Optional<bytes>{py::nothing}, Int n = 0)
+    {
+        this->tag = py::stored_fresh<bytes>(this, tag);
+        this->buf = py::stored_fresh<bytearray>(this, buf);
+        this->opt = py::stored_fresh<Optional<bytes>>(this, opt);
+        this->n = py::stored_fresh<Int>(this, n);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

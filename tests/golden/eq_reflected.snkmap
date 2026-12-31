@@ -7,7 +7,7 @@ file eq_reflected.cppm eq_reflected.py
 121 45 class Left:
 138 54 class Right(Left):
 147 59 class Holder:
-162 63 class Entry(TypedDict):
+166 63 class Entry(TypedDict):
 file eq_reflected.impl.cpp eq_reflected.py
 g 35
 41 15 def __init__(self, v: int) -> None:

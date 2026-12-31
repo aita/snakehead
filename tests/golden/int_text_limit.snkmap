@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file int_text_limit.cppm int_text_limit.py
 26 9 class D:
-48 14 class W:
-66 50 def gen(n: int) -> Iterator[str]:
-116 90 s = max([str(n), "a"], key=lambda x: len(x))
+53 14 class W:
+71 50 def gen(n: int) -> Iterator[str]:
+121 90 s = max([str(n), "a"], key=lambda x: len(x))
 file int_text_limit.impl.cpp int_text_limit.py
 g 32
 g 38

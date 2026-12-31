@@ -113,7 +113,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     // L46: shapes: list[Rect] = [Rect(2.0, 3.0), Square(4.0)]
-    Rect* rect_1 = py::init(py::make<Rect>(), 2.0, 3.0);
+    Rect* rect_1 = py::init_fresh(py::make<Rect>(), 2.0, 3.0);
     Square* square_1 = py::init(py::make<Square>(), 4.0);  SNK_CHECK(46);
     properties::shapes = py::stored_global<list<Rect*>>(list<Rect*>{rect_1, square_1});
             SNK_ROOTS((py::shadow::ErasedWide) held, (Rect*) s_item_1, (Rect*) s_1, (str) label_1,

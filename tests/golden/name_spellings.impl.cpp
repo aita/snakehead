@@ -239,7 +239,7 @@ void classes()
 {
     SNK_DEF("classes", 100, void);
 
-    Shape_* s = py::init(py::make<Shape_>(), 4, 3);
+    Shape_* s = py::init_fresh(py::make<Shape_>(), 4, 3);
     // L102: print(s, s._area(), [k for k in s._corners()], type(s).__name__)
     Int print_arg1 = s->_area();
     list<Int> comp;

@@ -423,6 +423,12 @@ struct Data : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str name, Int size, Animal* pet = nullptr);
+    inline void init_fresh_(str name, Int size, Animal* pet = nullptr)
+    {
+        this->name = py::stored_fresh<str>(this, name);
+        this->size = py::stored_fresh<Int>(this, size);
+        this->pet.fresh(pet);
+    }
 
     // L80: def greet(self, n: int) -> str:
     SNK_SMALL str greet(Int n);

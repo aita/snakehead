@@ -262,9 +262,9 @@ file time.impl.cpp ../../stdlib/time.py
 file threads_objects.cppm threads_objects.py
 0 160 main()
 28 8 class Point:
-48 14 class Account:
-68 34 class Worker(Thread):
-85 47 class Queue:
+54 14 class Account:
+74 34 class Worker(Thread):
+91 47 class Queue:
 file threads_objects.impl.cpp threads_objects.py
 0 160 main()
 g 37

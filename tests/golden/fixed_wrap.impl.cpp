@@ -311,7 +311,7 @@ void main()
     std::uint64_t west_1 = fixed_wrap::west(h8);  SNK_CHECK(117);
     std::uint64_t east_1 = fixed_wrap::east(h8);  SNK_CHECK(117);
     py::print(h8, py::fixed_lshift<std::uint64_t>(h8, 1), snk_u, west_1, east_1);  SNK_GC();
-    Board* b = py::init(board_obj.make(), static_cast<std::uint64_t>(65535),
+    Board* b = py::init_fresh(board_obj.make(), static_cast<std::uint64_t>(65535),
             py::fixed_or<std::uint64_t>(RANK_8, static_cast<std::uint64_t>(71776119061217280)));
             SNK_KEEP(b); SNK_GC();
     std::uint64_t occ = b->occupied();
@@ -395,7 +395,7 @@ void main()
             static_cast<std::uint8_t>(3)));
     py::print(counts, py::sorted(list<std::uint64_t>{h8, static_cast<std::uint64_t>(1), ALL},
             false));  SNK_DROP(counts); SNK_GC();
-    Drone* d = py::init(py::make<Drone>(), static_cast<std::int32_t>(5));  SNK_KEEP(d);
+    Drone* d = py::init_fresh(py::make<Drone>(), static_cast<std::int32_t>(5));  SNK_KEEP(d);
     py::reflect::set(d, "armour", py::box(Int(std::int64_t{1099511627783})));  SNK_CHECK_GC(139);
     // L140: print(d.armour, d)
     std::int64_t print_arg0 = static_cast<std::int64_t>(d->armour);

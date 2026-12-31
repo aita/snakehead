@@ -5,7 +5,7 @@ file functools.impl.cpp ../../stdlib/functools.py
 g 51
 file functools_cache_objects.cppm functools_cache_objects.py
 36 8 class P:
-61 13 class Q:
+66 13 class Q:
 file functools_cache_objects.impl.cpp functools_cache_objects.py
 g 37
 g 43

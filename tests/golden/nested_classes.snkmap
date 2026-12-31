@@ -2,24 +2,24 @@ snakehead-sourcemap 1
 file nested_classes.cppm nested_classes.py
 0 169 main()
 284 15 class Node:
-310 28 class Error(Exception):
-324 35 self.make: Callable[[int], Tree.Node] = lambda v: self.Node(v, self.root)
-332 11 class Tree:
-350 71 class Unit:
-361 70 class Point:
-429 84 class Row(TypedDict):
-445 87 class Box[T]:
-458 88 def __init__(self, item: T) -> None:
-460 89 self.item = item
-476 54 class Shape:
-496 107 class Center(Shape.Point):
-507 106 class Circle(Shape):
-519 118 class Db:
-547 116 class Conf:
-570 43 def values(self) -> Iterator[int]:
-594 127 def label(x: Shape.Named) -> str:
-600 128 return x.label()
-f 596 602 127 label
+317 28 class Error(Exception):
+331 35 self.make: Callable[[int], Tree.Node] = lambda v: self.Node(v, self.root)
+339 11 class Tree:
+357 71 class Unit:
+368 70 class Point:
+436 84 class Row(TypedDict):
+452 87 class Box[T]:
+465 88 def __init__(self, item: T) -> None:
+467 89 self.item = item
+483 54 class Shape:
+503 107 class Center(Shape.Point):
+514 106 class Circle(Shape):
+526 118 class Db:
+559 116 class Conf:
+582 43 def values(self) -> Iterator[int]:
+606 127 def label(x: Shape.Named) -> str:
+612 128 return x.label()
+f 608 614 127 label
 file nested_classes.impl.cpp nested_classes.py
 0 169 main()
 g 36

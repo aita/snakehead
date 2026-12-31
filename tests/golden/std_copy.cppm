@@ -176,6 +176,11 @@ struct Frozen : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int size, list<str> names);
+    inline void init_fresh_(Int size, list<str> names)
+    {
+        this->size = py::stored_fresh<Int>(this, size);
+        this->names = py::stored_fresh<list<str>>(this, names);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

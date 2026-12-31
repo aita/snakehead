@@ -248,7 +248,7 @@ void snk_h_top()
             py::stored_global<list<str>>(list<str>{"first"});
 
     default_values_computed::snk_h_default_CZd_nZd_item =
-            py::stored_global<Item*>(py::init(py::make<Item>(), "i", list<str>()));  SNK_GC();
+            py::stored_global<Item*>(py::init_fresh(py::make<Item>(), "i", list<str>()));  SNK_GC();
     default_values_computed::snk_h_class_CZd_seen = py::stored_global<list<str>>(list<str>());
             SNK_GC();
     // L62: noisy(3)

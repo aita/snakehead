@@ -131,7 +131,7 @@ void main()
     py::stack<Scene> scene_obj;  SNK_KEEP(scene_obj);
     py::stack<Fragile> fragile_obj;  SNK_KEEP(fragile_obj);
     Square* sq = py::init(py::make<Square>(), 2.0);  SNK_KEEP(sq);
-    Circle* c = py::init(py::make<Circle>(), "circle", 1.0);  SNK_KEEP(c);
+    Circle* c = py::init_fresh(py::make<Circle>(), "circle", 1.0);  SNK_KEEP(c);
     // L107: print(describe(sq), describe(c), label(sq), label(c))
     str describe_1 = protocols::describe<Square*>(sq);  SNK_KEEP(describe_1); SNK_CHECK_GC(107);
     str describe_2 = protocols::describe<Circle*>(c);  SNK_KEEP(describe_2); SNK_CHECK(107);

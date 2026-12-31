@@ -40,6 +40,11 @@ struct Two : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any x, Any y);
+    inline void init_fresh_(Any x, Any y)
+    {
+        this->x = py::stored_fresh<Any>(this, x);
+        this->y = py::stored_fresh<Any>(this, y);
+    }
 
     // L41: Two = namedtuple("Two", "x y") class Odd:
     SNK_SMALL str repr_();

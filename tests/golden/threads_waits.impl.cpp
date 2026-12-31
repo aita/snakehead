@@ -178,9 +178,9 @@ SNK_SMALL void on_result()
 }
 
 // L82: def begin(wait: Callable[[], None]) -> None:
-void begin(fn<void()> wait)
+SNK_SMALL void begin(fn<void()> wait)
 {
-    SNK_DEF_RECURSIVE("begin", 82, void);  SNK_ROOTS(wait);
+    SNK_DEF("begin", 82, void);  SNK_ROOTS(wait);
 
     py::load_global(threads_waits::STARTED)->set();  SNK_CHECK_GC(83);
     wait();  SNK_DROP(wait); SNK_CHECK_GC(84);

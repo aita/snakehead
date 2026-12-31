@@ -10,9 +10,9 @@ file dataclass_inheritance.cppm dataclass_inheritance.py
 153 54 class Plain(Square):
 164 61 class Custom(Polygon):
 181 71 class Base:
-204 77 class Derived(Base):
-223 82 class Node:
-243 88 class Leaf(Node):
+209 77 class Derived(Base):
+234 82 class Node:
+259 88 class Leaf(Node):
 file dataclass_inheritance.impl.cpp dataclass_inheritance.py
 0 118 main()
 30 10 def describe(self) -> str:
@@ -77,4 +77,4 @@ f 314 320 92 show
 404 112 root = Node(1)
 405 113 leaf = Leaf(2, root, 0.5)
 407 114 print(leaf, leaf.parent, Leaf(3, leaf))
-f 324 416 96 main
+f 324 417 96 main

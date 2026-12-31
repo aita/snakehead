@@ -118,11 +118,11 @@ void plain()
         }
     }
             SNK_DROP(b);
-    D* d = py::init(d_obj.make(), 1, "d");  SNK_KEEP(d); SNK_GC();
+    D* d = py::init_fresh(d_obj.make(), 1, "d");  SNK_KEEP(d); SNK_GC();
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(55);
         const std::int64_t i_end_3 = py::range_block_end(i, 4, 1);
         for (; i < i_end_3; i++) {  SNK_GC();
-            d = py::init(py::make<D>(), d->n + py::small(i), d->name);  SNK_KEEP(d);
+            d = py::init_fresh(py::make<D>(), d->n + py::small(i), d->name);  SNK_KEEP(d);
             py::print(d->n, d->name);  SNK_CHECK(57);
         }
     }

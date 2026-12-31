@@ -46,37 +46,40 @@ void snk_h_top()
     py::stack<J> j_obj;  SNK_KEEP(j_obj);
     py::stack<J> j_obj_1;  SNK_KEEP(j_obj_1);
     py::stack<K> k_obj;  SNK_KEEP(k_obj);
-    py::print(py::box(py::init(j_obj.make(), py::box(Int(1)))),
-            py::box(py::init(j_obj_1.make(), py::box(str("a")))));  SNK_CHECK_GC(7);
-    py::print(py::box(py::init(k_obj.make(), py::box(Int(1)))));  SNK_CHECK_GC(11);
+    py::print(py::box(py::init_fresh(j_obj.make(), py::box(Int(1)))),
+            py::box(py::init_fresh(j_obj_1.make(), py::box(str("a")))));  SNK_CHECK_GC(7);
+    py::print(py::box(py::init_fresh(k_obj.make(), py::box(Int(1)))));  SNK_CHECK_GC(11);
     // L12: print(f"{K(1)}", str(K(2)), repr(K(3)))
     str tmp_1 =
-            py::dyn::as_str(py::dyn::plain_text(py::box(py::init(py::make<K>(), py::box(Int(1))))));
+            py::dyn::as_str(py::dyn::plain_text(
+            py::box(py::init_fresh(py::make<K>(), py::box(Int(1))))));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(12);
     str snk_u = py::format(tmp_1);  SNK_KEEP(snk_u); SNK_GC();
     str tmp_2 =
-            py::dyn::as_str(py::dyn::str_text(py::box(py::init(py::make<K>(), py::box(Int(2))))));
+            py::dyn::as_str(py::dyn::str_text(
+            py::box(py::init_fresh(py::make<K>(), py::box(Int(2))))));
             SNK_KEEP(tmp_2); SNK_CHECK_GC(12);
     str tmp_3 =
-            py::dyn::as_str(py::dyn::repr_text(py::box(py::init(py::make<K>(), py::box(Int(3))))));
+            py::dyn::as_str(py::dyn::repr_text(
+            py::box(py::init_fresh(py::make<K>(), py::box(Int(3))))));
             SNK_KEEP(tmp_3); SNK_CHECK_GC(12);
     py::print(snk_u, tmp_2, tmp_3);  SNK_CHECK_GC(12);
     // L13: print([K(1)], (K("a"), 2), {"k": K(None)}, [J([1])], f"{[J(1)]}")
-    Any held13 = py::box(list<Any>{py::box(py::init(py::make<K>(), py::box(Int(1))))});
+    Any held13 = py::box(list<Any>{py::box(py::init_fresh(py::make<K>(), py::box(Int(1))))});
             SNK_KEEP(held13); SNK_GC();
     Any held13_2 =
-            py::box(std::pair<Any, Any>{py::box(py::init(py::make<K>(), py::box(str("a")))),
+            py::box(std::pair<Any, Any>{py::box(py::init_fresh(py::make<K>(), py::box(str("a")))),
             py::box(Int(2))});  SNK_KEEP(held13_2); SNK_GC();
     Any held13_3 = py::dyn::run(py::dyn::Op(49), "dict_of",
-            {py::box(str("k")), py::box(py::init(py::make<K>(), Any()))});
+            {py::box(str("k")), py::box(py::init_fresh(py::make<K>(), Any()))});
             SNK_KEEP(held13_3); SNK_DROP(snk_u, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(13);
     Any held13_4 =
             py::box(
-            list<Any>{py::box(py::init(py::make<J>(), py::box(list<Any>{py::box(Int(1))})))});
+            list<Any>{py::box(py::init_fresh(py::make<J>(), py::box(list<Any>{py::box(Int(1))})))});
             SNK_KEEP(held13_4); SNK_GC();
     str tmp_4 =
             py::dyn::as_str(py::dyn::plain_text(
-            py::box(list<Any>{py::box(py::init(py::make<J>(), py::box(Int(1))))})));
+            py::box(list<Any>{py::box(py::init_fresh(py::make<J>(), py::box(Int(1))))})));
             SNK_KEEP(tmp_4); SNK_CHECK_GC(13);
     str held13_5 = py::format(tmp_4);  SNK_KEEP(held13_5); SNK_DROP(tmp_4); SNK_GC();
     py::print_in_turn(held13, held13_2, held13_3, held13_4, held13_5);

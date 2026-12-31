@@ -84,12 +84,12 @@ void main()
     py::stack<B> b_obj;  SNK_KEEP(b_obj);
     py::stack<C> c_obj;  SNK_KEEP(c_obj);
     py::stack<C> c_obj_1;  SNK_KEEP(c_obj_1);
-    py::print(str(repr_text(py::init(a_obj.make(), 1))));  SNK_CHECK_GC(31);
-    py::print(py::format(str(repr_text(py::init(b_obj.make(), 1)))));  SNK_CHECK_GC(32);
+    py::print(str(repr_text(py::init_fresh(a_obj.make(), 1))));  SNK_CHECK_GC(31);
+    py::print(py::format(str(repr_text(py::init_fresh(b_obj.make(), 1)))));  SNK_CHECK_GC(32);
     // L33: print("%r" % C(1), C(2))
-    str print_arg0 = py::format(str(repr_text(py::init(c_obj.make(), 1))));
+    str print_arg0 = py::format(str(repr_text(py::init_fresh(c_obj.make(), 1))));
             SNK_KEEP(print_arg0); SNK_GC();
-    C* print_arg1 = py::init(c_obj_1.make(), 2);  SNK_KEEP(print_arg1); SNK_GC();
+    C* print_arg1 = py::init_fresh(c_obj_1.make(), 2);  SNK_KEEP(print_arg1); SNK_GC();
     py::print(print_arg0, py::text_of(print_arg1));
             SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(33);
 }

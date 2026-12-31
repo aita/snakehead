@@ -135,8 +135,8 @@ void run()
     fn<Int()> make_1 = py::init(py::make<K>())->make();  SNK_KEEP(make_1); SNK_CHECK(58);
     Int snk_u_1 = make_1();  SNK_KEEP(snk_u_1); SNK_DROP(make_1); SNK_GC();
     py::print(snk_u, snk_u_1);  SNK_DROP(snk_u); SNK_CHECK_GC(58);
-    P* p = py::init(p_obj.make(), 1, 2, "a");  SNK_KEEP(p); SNK_GC();
-    py::print(p, p->eq_(py::init(p_obj_1.make(), 1, 2, "a")), p->snk_u_eq_ + p->snk_u_hash_,
+    P* p = py::init_fresh(p_obj.make(), 1, 2, "a");  SNK_KEEP(p); SNK_GC();
+    py::print(p, p->eq_(py::init_fresh(p_obj_1.make(), 1, 2, "a")), p->snk_u_eq_ + p->snk_u_hash_,
             p->snk_u_lt_, p->snk_u_format_());  SNK_DROP(p); SNK_CHECK_GC(60);
 }
 

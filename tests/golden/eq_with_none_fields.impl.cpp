@@ -62,7 +62,7 @@ SNK_SMALL Optional<V> getv(Int k)
 // L25: def gete(k: int) -> E | None:
 SNK_SMALL E* gete(Int k)
 {
-    return k != 0 ? py::init(py::make<E>(), 1, Optional<V>{py::nothing}, nullptr) : nullptr;
+    return k != 0 ? py::init_fresh(py::make<E>(), 1, Optional<V>{py::nothing}, nullptr) : nullptr;
 }
 
 // eq_with_none_fields.py's top, which the initialisation runs.
@@ -102,14 +102,14 @@ void snk_h_top()
             eq_with_none_fields::e = py::stored_global<E*>(eq_with_none_fields::gete(k_2));
             eq_with_none_fields::snk_h_set_e = true;
             // L33: print(E(1) == e, e == E(1), E(1) != e, e == None)
-            E* e_1 = py::init(py::make<E>(), 1, Optional<V>{py::nothing}, nullptr);
+            E* e_1 = py::init_fresh(py::make<E>(), 1, Optional<V>{py::nothing}, nullptr);
             E* e_2 = eq_with_none_fields::e;
             bool eq_1 = py::objects_eq(e_1, e_2);  SNK_CHECK(33);
             E* e_3 = eq_with_none_fields::e;  SNK_KEEP(e_3);
             bool value_1 =
-                    py::py_eq(e_3, py::init(py::make<E>(), 1, Optional<V>{py::nothing}, nullptr));
-                    SNK_DROP(e_3); SNK_CHECK(33);
-            E* e_4 = py::init(py::make<E>(), 1, Optional<V>{py::nothing}, nullptr);
+                    py::py_eq(e_3, py::init_fresh(py::make<E>(), 1, Optional<V>{py::nothing},
+                    nullptr));  SNK_DROP(e_3); SNK_CHECK(33);
+            E* e_4 = py::init_fresh(py::make<E>(), 1, Optional<V>{py::nothing}, nullptr);
             E* e_5 = eq_with_none_fields::e;
             bool ne_1 = !py::objects_eq(e_4, e_5);  SNK_CHECK(33);
             E* e_6 = eq_with_none_fields::e;
@@ -119,19 +119,20 @@ void snk_h_top()
     }
     // L34: print(A(1, V(2), A(3)) == A(1, V(2), A(3)), A(1, V(2)) == A(1), A(1) == A(1, None,
     //         A(1)), A(1, None, A(1)) == A(1))
-    bool eq_2 = py::init(py::make<A>(), 1, Optional<V>{py::some, V{2}},
-            py::init(py::make<A>(), 3, Optional<V>{py::nothing}, nullptr))->eq_(
-            py::init(py::make<A>(), 1, Optional<V>{py::some, V{2}},
-            py::init(py::make<A>(), 3, Optional<V>{py::nothing}, nullptr)));  SNK_CHECK_GC(34);
-    bool eq_3 = py::init(py::make<A>(), 1, Optional<V>{py::some, V{2}},
-            nullptr)->eq_(py::init(py::make<A>(), 1, Optional<V>{py::nothing}, nullptr));
+    bool eq_2 = py::init_fresh(py::make<A>(), 1, Optional<V>{py::some, V{2}},
+            py::init_fresh(py::make<A>(), 3, Optional<V>{py::nothing}, nullptr))->eq_(
+            py::init_fresh(py::make<A>(), 1, Optional<V>{py::some, V{2}},
+            py::init_fresh(py::make<A>(), 3, Optional<V>{py::nothing}, nullptr)));
+            SNK_CHECK_GC(34);
+    bool eq_3 = py::init_fresh(py::make<A>(), 1, Optional<V>{py::some, V{2}},
+            nullptr)->eq_(py::init_fresh(py::make<A>(), 1, Optional<V>{py::nothing}, nullptr));
             SNK_CHECK(34);
-    bool eq_4 = py::init(py::make<A>(), 1, Optional<V>{py::nothing},
-            nullptr)->eq_(py::init(py::make<A>(), 1, Optional<V>{py::nothing},
-            py::init(py::make<A>(), 1, Optional<V>{py::nothing}, nullptr)));  SNK_CHECK(34);
-    bool eq_5 = py::init(py::make<A>(), 1, Optional<V>{py::nothing},
-            py::init(py::make<A>(), 1, Optional<V>{py::nothing}, nullptr))->eq_(
-            py::init(py::make<A>(), 1, Optional<V>{py::nothing}, nullptr));  SNK_CHECK(34);
+    bool eq_4 = py::init_fresh(py::make<A>(), 1, Optional<V>{py::nothing},
+            nullptr)->eq_(py::init_fresh(py::make<A>(), 1, Optional<V>{py::nothing},
+            py::init_fresh(py::make<A>(), 1, Optional<V>{py::nothing}, nullptr)));  SNK_CHECK(34);
+    bool eq_5 = py::init_fresh(py::make<A>(), 1, Optional<V>{py::nothing},
+            py::init_fresh(py::make<A>(), 1, Optional<V>{py::nothing}, nullptr))->eq_(
+            py::init_fresh(py::make<A>(), 1, Optional<V>{py::nothing}, nullptr));  SNK_CHECK(34);
     py::print(eq_2, eq_3, eq_4, eq_5);  SNK_GC();
 }
 

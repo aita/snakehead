@@ -291,7 +291,8 @@ void main()
     } SNK_END_TRY
     SNK_TRY {
         // L123: print(D(b, 1))
-        str _str_1 = py::init(d_obj.make(), b, 1)->str_();  SNK_KEEP(_str_1); SNK_CHECK_GC(123);
+        str _str_1 = py::init_fresh(d_obj.make(), b, 1)->str_();
+                SNK_KEEP(_str_1); SNK_CHECK_GC(123);
         py::print(_str_1);  SNK_DROP(_str_1); SNK_CHECK_GC(123);
     } SNK_EXCEPT(Bad, e) {
         py::print("dc", py::text_of_exception(e));  SNK_CHECK_GC(125);
@@ -307,7 +308,7 @@ void main()
     } SNK_END_TRY
     SNK_TRY {
         // L131: print(D(a, 1) == D(b, 1))
-        bool eq_2 = py::init(d_obj_1.make(), a, 1)->eq_(py::init(d_obj_2.make(), b, 1));
+        bool eq_2 = py::init_fresh(d_obj_1.make(), a, 1)->eq_(py::init_fresh(d_obj_2.make(), b, 1));
                 SNK_CHECK_GC(131);
         py::print(eq_2);  SNK_GC();
     } SNK_EXCEPT(Bad, e) {

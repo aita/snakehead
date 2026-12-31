@@ -96,6 +96,11 @@ struct Pair : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any a, Any b);
+    inline void init_fresh_(Any a, Any b)
+    {
+        this->a = py::stored_fresh<Any>(this, a);
+        this->b = py::stored_fresh<Any>(this, b);
+    }
 
     // L37: NamedTuple
     SNK_SMALL str repr_();
@@ -114,6 +119,11 @@ struct Loose : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any a, Any b);
+    inline void init_fresh_(Any a, Any b)
+    {
+        this->a = py::stored_fresh<Any>(this, a);
+        this->b = py::stored_fresh<Any>(this, b);
+    }
 
     // L42: Loose = namedtuple("Loose", "a b") @dataclass(frozen=True) class Frozen:
     SNK_SMALL str repr_();
@@ -131,6 +141,10 @@ struct Frozen : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any a);
+    inline void init_fresh_(Any a)
+    {
+        this->a = py::stored_fresh<Any>(this, a);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -145,6 +159,10 @@ struct Data : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any a);
+    inline void init_fresh_(Any a)
+    {
+        this->a = py::stored_fresh<Any>(this, a);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

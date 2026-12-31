@@ -87,7 +87,7 @@ Pixel* brighter(Pixel* p, Int by)
     std::uint8_t channel_1 = fixed_width::channel(p->r, by);  SNK_CHECK(46);
     std::uint8_t channel_2 = fixed_width::channel(p->g, by);  SNK_CHECK(46);
     std::uint8_t channel_3 = fixed_width::channel(p->b, by);  SNK_CHECK(46);
-    return py::init(py::make<Pixel>(), channel_1, channel_2, channel_3, p->alpha);
+    return py::init_fresh(py::make<Pixel>(), channel_1, channel_2, channel_3, p->alpha);
 }
 
 // L49: def total(xs: list[i32]) -> int:
@@ -135,7 +135,7 @@ void main()
             static_cast<std::int32_t>(1))), py::truediv(static_cast<std::int64_t>(u->hp), 4),
             static_cast<std::int64_t>(py::fixed_sub<std::int32_t>(LIMIT, u->hp)));  SNK_GC();
     Pixel* p = fixed_width::brighter(
-            py::init(pixel_obj.make(), static_cast<std::uint8_t>(250),
+            py::init_fresh(pixel_obj.make(), static_cast<std::uint8_t>(250),
             static_cast<std::uint8_t>(10), static_cast<std::uint8_t>(0), static_cast<float>(1.0)),
             10);  SNK_KEEP(p); SNK_CHECK_GC(68);
     // L69: print(p, p.r + p.g, p.alpha)

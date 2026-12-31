@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file dataclass_exceptions.cppm dataclass_exceptions.py
 29 7 class Ex(Exception):
-44 11 class Below(Ex):
-53 16 class More(Ex):
+48 11 class Below(Ex):
+57 16 class More(Ex):
 file dataclass_exceptions.impl.cpp dataclass_exceptions.py
 g 32
 g 45

@@ -349,10 +349,10 @@ void snk_h_top()
     bool tmp_16 = py::dyn::gt(tmp_14, tmp_15);  SNK_DROP(tmp_14, tmp_15); SNK_CHECK(15);
     py::print(tmp_3, tmp_6, tmp_9, part_order, tmp_13, tmp_16);  SNK_GC();
     // L21: print(P(1) < P(2), P(2) <= P(2))
-    bool tmp_17 = py::dyn::lt(py::box(py::init(py::make<P>(), 1)),
-            py::box(py::init(py::make<P>(), 2)));  SNK_CHECK_GC(21);
-    bool tmp_18 = py::dyn::le(py::box(py::init(py::make<P>(), 2)),
-            py::box(py::init(py::make<P>(), 2)));  SNK_CHECK_GC(21);
+    bool tmp_17 = py::dyn::lt(py::box(py::init_fresh(py::make<P>(), 1)),
+            py::box(py::init_fresh(py::make<P>(), 2)));  SNK_CHECK_GC(21);
+    bool tmp_18 = py::dyn::le(py::box(py::init_fresh(py::make<P>(), 2)),
+            py::box(py::init_fresh(py::make<P>(), 2)));  SNK_CHECK_GC(21);
     py::print(tmp_17, tmp_18);  SNK_GC();
 }
 

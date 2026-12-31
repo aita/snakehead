@@ -34,7 +34,7 @@ void snk_u_totalZpZflocalsZgZpSum::init_(Int n)
 SNK_SMALL snk_u_totalZpZflocalsZgZpSum* snk_u_totalZpZflocalsZgZpSum::add(
         snk_u_totalZpZflocalsZgZpSum* other)
 {
-    return py::init(py::make<snk_u_totalZpZflocalsZgZpSum>(), this->n + other->n);
+    return py::init_fresh(py::make<snk_u_totalZpZflocalsZgZpSum>(), this->n + other->n);
 }
 
 // L24: def __init__(self, name: str) -> None:
@@ -114,9 +114,10 @@ Int total(list<Int> xs)
     py::stack<snk_u_totalZpZflocalsZgZpSum> sum_obj;  SNK_KEEP(sum_obj);
     py::stack<snk_u_totalZpZflocalsZgZpSum> sum_obj_1;  SNK_KEEP(sum_obj_1);
 
-    snk_u_totalZpZflocalsZgZpSum* out_ = py::init(sum_obj.make(), 0);  SNK_KEEP(out_); SNK_GC();
+    snk_u_totalZpZflocalsZgZpSum* out_ = py::init_fresh(sum_obj.make(), 0);
+            SNK_KEEP(out_); SNK_GC();
     for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(16);
-        out_ = out_->add(py::init(sum_obj_1.make(), x));  SNK_KEEP(out_);
+        out_ = out_->add(py::init_fresh(sum_obj_1.make(), x));  SNK_KEEP(out_);
     }
     return out_->n;
 }
@@ -164,7 +165,7 @@ Int snk_h_value_squaresZpZflocalsZgZpSquareZd_of(snk_u_squaresZpZflocalsZgZpSqua
 // L36: def of(self, x: int) -> int:
 ::snk::functools::CacheInfo* snk_h_info_squaresZpZflocalsZgZpSquareZd_of()
 {
-    return py::init(py::make<::snk::functools::CacheInfo>(),
+    return py::init_fresh(py::make<::snk::functools::CacheInfo>(),
             local_classes::snk_h_hits_squaresZpZflocalsZgZpSquareZd_of,
             local_classes::snk_h_misses_squaresZpZflocalsZgZpSquareZd_of,
             Optional<Int>{py::nothing},

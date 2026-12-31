@@ -257,21 +257,23 @@ void main()
         total += a * b;  SNK_KEEP(total);
     }
             SNK_DROP(points);
-    py::print(total, py::init(grade_obj.make(), "math",
-            3)->lt_(py::init(grade_obj_1.make(), "math", 4)),
-            py::init(grade_obj_2.make(), "art", 9)->gt_(py::init(grade_obj_3.make(), "math", 1)));
-            SNK_CHECK_GC(52);
+    py::print(total, py::init_fresh(grade_obj.make(), "math",
+            3)->lt_(py::init_fresh(grade_obj_1.make(), "math", 4)),
+            py::init_fresh(grade_obj_2.make(), "art",
+            9)->gt_(py::init_fresh(grade_obj_3.make(), "math", 1)));  SNK_CHECK_GC(52);
     set<Point> seen = set<Point>{p, Point{3, -4}, q};  SNK_KEEP(seen); SNK_DROP(p);
     py::print(py::len(seen), seen.contains(Point{1, 0}));  SNK_DROP(seen); SNK_GC();
-    dict<Grade*, str> best = dict<Grade*, str>{{py::init(py::make<Grade>(), "art", 9), "top"}};
-    best.set(py::init(py::make<Grade>(), "art", 9), "still top");
+    dict<Grade*, str> best = dict<Grade*, str>{
+            {py::init_fresh(py::make<Grade>(), "art", 9), "top"}};
+    best.set(py::init_fresh(py::make<Grade>(), "art", 9), "still top");
     py::print(best);  SNK_CHECK_GC(57);
-    Person* ann = py::init(person_obj.make(), "Ann", 31, list<str>{"a"});  SNK_KEEP(ann); SNK_GC();
+    Person* ann = py::init_fresh(person_obj.make(), "Ann", 31, list<str>{"a"});
+            SNK_KEEP(ann); SNK_GC();
     ann->tags.append("b");
     py::print(ann, ann->name,
-            ann->eq_(py::init(person_obj_1.make(), "Ann", 31, list<str>{"a", "b"})));
+            ann->eq_(py::init_fresh(person_obj_1.make(), "Ann", 31, list<str>{"a", "b"})));
             SNK_CHECK_GC(60);
-    Person* older = py::init(person_obj_2.make(), ann->name, 32, ann->tags);
+    Person* older = py::init_fresh(person_obj_2.make(), ann->name, 32, ann->tags);
             SNK_KEEP(older); SNK_GC();
     py::print(older->age, py::len(older->tags), older->eq_(ann));
             SNK_DROP(ann, older); SNK_CHECK_GC(62);

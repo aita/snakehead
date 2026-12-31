@@ -109,7 +109,7 @@ A* first(Optional<dict<Int, A*>> d)
     SNK_DEF("first", 40, A*);
 
     if (d == none) {
-        return py::init(py::make<A>(), 0);
+        return py::init_fresh(py::make<A>(), 0);
     }
             SNK_ROOTS(d, (py::shadow::ErasedWide) held, (A*) item_1);
     {
@@ -134,7 +134,7 @@ SNK_SMALL Int by_class(std::variant<B*, dict<A*, Int>, Int> d)
     if (d.index() == 1) {
         // L51: return d[A(1)]
         Int item_1{};
-        SNK_REQUIRE((*std::get_if<1>(&d)).item(py::init(py::make<A>(), 1), item_1), 51);
+        SNK_REQUIRE((*std::get_if<1>(&d)).item(py::init_fresh(py::make<A>(), 1), item_1), 51);
                 SNK_KEEP(item_1); SNK_GC();
         return item_1;
     }
@@ -156,7 +156,8 @@ SNK_SMALL bool two(Optional<dict<bool, Int>> d, Optional<dict<A*, Int>> e)
     Int item_1{};  SNK_ROOTS(d, e, item_1);
     SNK_REQUIRE((*d).item(true, item_1), 60);  SNK_KEEP(item_1); SNK_DROP(d); SNK_GC();
     return item_1 == 1 && py::py_eq(e,
-            Optional<dict<A*, Int>>{py::some, dict<A*, Int>{{py::init(py::make<A>(), 1), 2}}});
+            Optional<dict<A*, Int>>{py::some,
+            dict<A*, Int>{{py::init_fresh(py::make<A>(), 1), 2}}});
 }
 
 // L63: def grown(s: set[int] | None) -> int:
@@ -300,11 +301,11 @@ void main()
     // L124: print(objects({"a": A(3)}), objects(A(4)), objects(None))
     Int objects_1 = union_containers_narrowed::objects(
             std::variant<A*, dict<str, A*>, std::monostate>{std::in_place_index<1>,
-            dict<str, A*>{{"a", py::init(py::make<A>(), 3)}}});
+            dict<str, A*>{{"a", py::init_fresh(py::make<A>(), 3)}}});
             SNK_KEEP(objects_1); SNK_CHECK(124);
     Int objects_2 = union_containers_narrowed::objects(
             std::variant<A*, dict<str, A*>, std::monostate>{std::in_place_index<0>,
-            py::init(a_obj.make(), 4)});  SNK_KEEP(objects_2); SNK_CHECK_GC(124);
+            py::init_fresh(a_obj.make(), 4)});  SNK_KEEP(objects_2); SNK_CHECK_GC(124);
     Int objects_3 = union_containers_narrowed::objects(
             std::variant<A*, dict<str, A*>, std::monostate>{std::in_place_index<2>});
             SNK_CHECK(124);
@@ -312,10 +313,11 @@ void main()
     // L125: print(first({1: A(1), 2: A(2)}), first({1: A(1)}), first(None))
     A* print_arg0 = union_containers_narrowed::first(
             Optional<dict<Int, A*>>{py::some,
-            dict<Int, A*>{{1, py::init(py::make<A>(), 1)}, {2, py::init(py::make<A>(), 2)}}});
-            SNK_KEEP(print_arg0); SNK_CHECK(125);
+            dict<Int, A*>{{1, py::init_fresh(py::make<A>(), 1)},
+            {2, py::init_fresh(py::make<A>(), 2)}}});  SNK_KEEP(print_arg0); SNK_CHECK(125);
     A* print_arg1 = union_containers_narrowed::first(
-            Optional<dict<Int, A*>>{py::some, dict<Int, A*>{{1, py::init(py::make<A>(), 1)}}});
+            Optional<dict<Int, A*>>{py::some,
+            dict<Int, A*>{{1, py::init_fresh(py::make<A>(), 1)}}});
             SNK_KEEP(print_arg1); SNK_CHECK(125);
     A* print_arg2 = union_containers_narrowed::first(Optional<dict<Int, A*>>{py::nothing});
             SNK_KEEP(print_arg2); SNK_CHECK(125);
@@ -324,22 +326,23 @@ void main()
     // L126: print(by_class({A(1): 9}), by_class(B(3)), by_class(7))
     Int by_class_1 = union_containers_narrowed::by_class(
             std::variant<B*, dict<A*, Int>, Int>{std::in_place_index<1>,
-            dict<A*, Int>{{py::init(py::make<A>(), 1), 9}}});  SNK_KEEP(by_class_1); SNK_CHECK(126);
+            dict<A*, Int>{{py::init_fresh(py::make<A>(), 1), 9}}});
+            SNK_KEEP(by_class_1); SNK_CHECK(126);
     Int by_class_2 = union_containers_narrowed::by_class(
             std::variant<B*, dict<A*, Int>, Int>{std::in_place_index<0>,
-            py::init(py::make<B>(), 3)});  SNK_KEEP(by_class_2); SNK_CHECK(126);
+            py::init_fresh(py::make<B>(), 3)});  SNK_KEEP(by_class_2); SNK_CHECK(126);
     Int by_class_3 = union_containers_narrowed::by_class(
             std::variant<B*, dict<A*, Int>, Int>{std::in_place_index<2>, 7});  SNK_CHECK(126);
     py::print(by_class_1, by_class_2, by_class_3);  SNK_CHECK_GC(126);
     // L127: print(two({True: 1}, {A(1): 2}), two({True: 1}, {A(1): 3}), two(None, None))
     bool two_1 = union_containers_narrowed::two(
             Optional<dict<bool, Int>>{py::some, dict<bool, Int>{{true, 1}}},
-            Optional<dict<A*, Int>>{py::some, dict<A*, Int>{{py::init(py::make<A>(), 1), 2}}});
-            SNK_CHECK(127);
+            Optional<dict<A*, Int>>{py::some,
+            dict<A*, Int>{{py::init_fresh(py::make<A>(), 1), 2}}});  SNK_CHECK(127);
     bool two_2 = union_containers_narrowed::two(
             Optional<dict<bool, Int>>{py::some, dict<bool, Int>{{true, 1}}},
-            Optional<dict<A*, Int>>{py::some, dict<A*, Int>{{py::init(py::make<A>(), 1), 3}}});
-            SNK_CHECK(127);
+            Optional<dict<A*, Int>>{py::some,
+            dict<A*, Int>{{py::init_fresh(py::make<A>(), 1), 3}}});  SNK_CHECK(127);
     bool two_3 = union_containers_narrowed::two(Optional<dict<bool, Int>>{py::nothing},
             Optional<dict<A*, Int>>{py::nothing});  SNK_CHECK(127);
     py::print(two_1, two_2, two_3);  SNK_GC();

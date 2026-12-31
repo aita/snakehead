@@ -491,7 +491,7 @@ void main()
     list<Any> tcall_arg0_5{py::box(Int(1))};  SNK_KEEP(tcall_arg0_5); SNK_GC();
     str tcall_arg1 = py::to_str(Int(2));  SNK_KEEP(tcall_arg1); SNK_GC();
     if (tcall_type_5 == &Pair::descriptor) {
-        tcall_value_5 = py::init(pair_obj.make(), py::box(tcall_arg0_5), py::box(tcall_arg1));
+        tcall_value_5 = py::init_fresh(pair_obj.make(), py::box(tcall_arg0_5), py::box(tcall_arg1));
                 SNK_KEEP(tcall_value_5); SNK_GC();
     } else {
         SNK_RAISE(py::exception_with<TypeError>(
@@ -508,7 +508,7 @@ void main()
     Pair* pair = tcall_value_5;  SNK_KEEP(pair); SNK_DROP(tcall_value_5);
     dynamic_class_called::churn(py::box(Int(20)));  SNK_CHECK_GC(128);
     // L129: print(pair, pair._replace(b=[3]))
-    Pair* held129 = py::init(pair_obj_1.make(), pair->a, py::box(list<Any>{py::box(Int(3))}));
+    Pair* held129 = py::init_fresh(pair_obj_1.make(), pair->a, py::box(list<Any>{py::box(Int(3))}));
             SNK_KEEP(held129); SNK_GC();
     py::print_in_turn(pair, held129);  SNK_DROP(pair, held129); SNK_CHECK_GC(129);
     // L130: print(copy.deepcopy(Copied("z")).x)

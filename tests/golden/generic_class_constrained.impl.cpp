@@ -296,12 +296,12 @@ void main()
     Int snk_u_7 = h->y;
     double total_2 = h->total();  SNK_DROP(h); SNK_CHECK(90);
     py::print(snk_u_6, snk_u_7, total_2);  SNK_CHECK_GC(90);
-    Pair<Int>* p = py::init(pair_obj.make(), 2, 3);  SNK_KEEP(p); SNK_GC();
+    Pair<Int>* p = py::init_fresh(pair_obj.make(), 2, 3);  SNK_KEEP(p); SNK_GC();
     // L92: print(p, p.total(), p.twice())
     Int print_arg1 = p->total();  SNK_KEEP(print_arg1); SNK_CHECK(92);
     Int print_arg2 = p->twice();  SNK_KEEP(print_arg2); SNK_CHECK(92);
     py::print(py::text_of(p), print_arg1, print_arg2);  SNK_DROP(p); SNK_CHECK_GC(92);
-    Pair<double>* q = py::init(pair_obj_1.make(), 1.5, 2.5);  SNK_KEEP(q); SNK_GC();
+    Pair<double>* q = py::init_fresh(pair_obj_1.make(), 1.5, 2.5);  SNK_KEEP(q); SNK_GC();
     // L94: print(q, q.total(), q.twice())
     double print_arg1_2 = q->total();  SNK_CHECK(94);
     double print_arg2_2 = q->twice();  SNK_CHECK(94);

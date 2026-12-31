@@ -87,11 +87,11 @@ void snk_h_top()
     generic_hashed::keys = py::stored_global<Keys*>(keys_1);  SNK_DROP(keys_1); SNK_CHECK(80);
     // L81: print(keys.put(Other("a", Key(1)), "x"), keys.put(Other("a", Key(1)), "y"),
     //         keys.put(Other("a", Key(2)), "z"))
-    Int put_4 = generic_hashed::keys->put(py::init(py::make<Other>(), "a", Key{1}), "x");
+    Int put_4 = generic_hashed::keys->put(py::init_fresh(py::make<Other>(), "a", Key{1}), "x");
             SNK_KEEP(put_4); SNK_CHECK(81);
-    Int put_5 = generic_hashed::keys->put(py::init(py::make<Other>(), "a", Key{1}), "y");
+    Int put_5 = generic_hashed::keys->put(py::init_fresh(py::make<Other>(), "a", Key{1}), "y");
             SNK_KEEP(put_5); SNK_CHECK(81);
-    Int put_6 = generic_hashed::keys->put(py::init(py::make<Other>(), "a", Key{2}), "z");
+    Int put_6 = generic_hashed::keys->put(py::init_fresh(py::make<Other>(), "a", Key{2}), "z");
             SNK_CHECK(81);
     py::print(put_4, put_5, put_6);  SNK_CHECK_GC(81);
     // L82: bag: Bag[P] = Bag()

@@ -112,8 +112,8 @@ void main()
     for (std::int64_t i = 0; i < 10; ) {  SNK_GC_POLL(55);
         const std::int64_t i_end_1 = py::range_block_end(i, 10, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            comp.set(py::init(py::make<P>(), py::init(py::make<K>(), py::small(i)), py::small(i),
-                    py::to_str(Int(i)), std::pair<Int, str>{i, "a"}, i > 2), i);
+            comp.set(py::init_fresh(py::make<P>(), py::init(py::make<K>(), py::small(i)),
+                    py::small(i), py::to_str(Int(i)), std::pair<Int, str>{i, "a"}, i > 2), i);
         }
     }
     dict<P*, Int> d = comp;  SNK_KEEP(d); SNK_DROP(comp);
@@ -122,7 +122,7 @@ void main()
     // L58: print(d[P(K(3), 3, "3", (3, "a"), True)], LOG)
     Int item_1{};
     SNK_REQUIRE(
-            d.item(py::init(py::make<P>(), py::init(py::make<K>(), 3), 3, "3",
+            d.item(py::init_fresh(py::make<P>(), py::init(py::make<K>(), 3), 3, "3",
             std::pair<Int, str>{3, "a"}, true), item_1), 58);  SNK_KEEP(item_1); SNK_GC();
     py::print(item_1, dataclass_hash_fields::LOG);  SNK_CHECK_GC(58);
     dataclass_hash_fields::LOG.clear();  SNK_GC();
@@ -130,7 +130,7 @@ void main()
     for (std::int64_t i_2 = 0; i_2 < 12; ) {  SNK_GC_POLL(60);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 12, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
-            comp_2.set(py::init(py::make<T>(), py::small(i_2),
+            comp_2.set(py::init_fresh(py::make<T>(), py::small(i_2),
                     py::init(py::make<K>(), py::small(py::mod64(i_2, 3)))), i_2);
         }
     }
@@ -141,8 +141,8 @@ void main()
     for (std::int64_t i_3 = 0; i_3 < 9; ) {  SNK_GC_POLL(63);
         const std::int64_t i_end_1_3 = py::range_block_end(i_3, 9, 1);
         for (; i_3 < i_end_1_3; i_3++) {  SNK_GC();
-            comp_3.set(py::init(py::make<N>(),
-                    py::init(py::make<T>(), py::small(i_3),
+            comp_3.set(py::init_fresh(py::make<N>(),
+                    py::init_fresh(py::make<T>(), py::small(i_3),
                     py::init(py::make<K>(), py::small(py::mod64(i_3, 3))))), i_3);
         }
     }
@@ -151,7 +151,7 @@ void main()
     dataclass_hash_fields::LOG.clear();  SNK_GC();
     set<S*> comp_4;  SNK_KEEP(comp_4);
     for (P* p : d) {  SNK_KEEP(p); SNK_GC_POLL(66);
-        comp_4.add(py::init(py::make<S>(), p));
+        comp_4.add(py::init_fresh(py::make<S>(), p));
     }
             SNK_DROP(d); SNK_CHECK(66);
     set<S*> s = comp_4;  SNK_KEEP(s); SNK_DROP(comp_4);

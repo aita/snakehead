@@ -215,6 +215,11 @@ struct Item : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str kind, Int n = 1);
+    inline void init_fresh_(str kind, Int n = 1)
+    {
+        this->kind = py::stored_fresh<str>(this, kind);
+        this->n = py::stored_fresh<Int>(this, n);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

@@ -74,20 +74,20 @@ SNK_SMALL A* mk()
     SNK_DEF("mk", 19, A*);
 
     py::print("mk");  SNK_GC();
-    return py::init(py::make<A>(), 1, "q");
+    return py::init_fresh(py::make<A>(), 1, "q");
 }
 
 // L28: def ch(h: H) -> H:
 SNK_SMALL H* ch(H* h)
 {
-    h->a = py::init(py::make<A>(), 100, "changed");
+    h->a = py::init_fresh(py::make<A>(), 100, "changed");
     return h;
 }
 
 // L33: def later(h: H) -> int:
 SNK_SMALL Int later(H* h)
 {
-    h->a = py::init(py::make<A>(), 50, "later");
+    h->a = py::init_fresh(py::make<A>(), 50, "later");
     return 5;
 }
 
@@ -115,19 +115,19 @@ void snk_h_top()
     py::stack<A> a_obj_4;  SNK_KEEP(a_obj_4);
 
     replace_of_expression::h = py::stored_global<H*>(
-            py::init(py::make<H>(), py::init(py::make<A>(), 1, "z"), nullptr));
+            py::init_fresh(py::make<H>(), py::init_fresh(py::make<A>(), 1, "z"), nullptr));
     // L25: print(replace(h.a, x=3), replace(mk(), y="w"), replace([h][0], a=A(9, "")), h)
     A* part_replaced = replace_of_expression::h->a;  SNK_KEEP(part_replaced);
-    A* part_replaced_result = py::init(a_obj.make(), 3, part_replaced->y);
+    A* part_replaced_result = py::init_fresh(a_obj.make(), 3, part_replaced->y);
             SNK_KEEP(part_replaced_result); SNK_DROP(part_replaced); SNK_GC();
     A* print_arg0 = part_replaced_result;  SNK_KEEP(print_arg0); SNK_DROP(part_replaced_result);
     A* part_replaced_2 = replace_of_expression::mk();  SNK_KEEP(part_replaced_2); SNK_CHECK(25);
-    A* part_replaced_result_2 = py::init(a_obj_1.make(), part_replaced_2->x, "w");
+    A* part_replaced_result_2 = py::init_fresh(a_obj_1.make(), part_replaced_2->x, "w");
             SNK_KEEP(part_replaced_result_2); SNK_DROP(part_replaced_2); SNK_GC();
     A* print_arg1 = part_replaced_result_2;  SNK_KEEP(print_arg1); SNK_DROP(part_replaced_result_2);
     H* part_replaced_3 = list<H*>{replace_of_expression::h}.unchecked(0);
             SNK_KEEP(part_replaced_3);
-    H* part_replaced_result_3 = py::init(h_obj.make(), py::init(py::make<A>(), 9, ""),
+    H* part_replaced_result_3 = py::init_fresh(h_obj.make(), py::init_fresh(py::make<A>(), 9, ""),
             part_replaced_3->b);
             SNK_KEEP(part_replaced_result_3); SNK_DROP(part_replaced_3); SNK_GC();
     H* print_arg2 = part_replaced_result_3;  SNK_KEEP(print_arg2); SNK_DROP(part_replaced_result_3);
@@ -149,7 +149,7 @@ void snk_h_top()
     A* part_replaced_4 = ch_1->a;  SNK_KEEP(part_replaced_4);
 
     Int later_1 = replace_of_expression::later(replace_of_expression::h);  SNK_KEEP(later_1);
-    A* part_replaced_result_4 = py::init(a_obj_2.make(), later_1, part_replaced_4->y);
+    A* part_replaced_result_4 = py::init_fresh(a_obj_2.make(), later_1, part_replaced_4->y);
             SNK_KEEP(part_replaced_result_4); SNK_DROP(part_replaced_4); SNK_GC();
 
     A* print_arg0_2 = part_replaced_result_4;  SNK_DROP(part_replaced_result_4);
@@ -164,8 +164,8 @@ void snk_h_top()
     py::print(print_text0_2, py::text_of(print_arg1_2));
             SNK_DROP(print_arg1_2, print_text0_2); SNK_CHECK_GC(38);
     replace_of_expression::hh = py::stored_global<H*>(
-            py::init(py::make<H>(), py::init(py::make<A>(), 1, "a"),
-            py::init(py::make<H>(), py::init(py::make<A>(), 2, "b"), nullptr)));
+            py::init_fresh(py::make<H>(), py::init_fresh(py::make<A>(), 1, "a"),
+            py::init_fresh(py::make<H>(), py::init_fresh(py::make<A>(), 2, "b"), nullptr)));
     if (replace_of_expression::hh->b != none) {
         // L41: print(replace(hh.b, a=replace(hh.b.a, y="new")), replace(replace(hh.a, x=8),
         //         y="both"))
@@ -174,20 +174,20 @@ void snk_h_top()
         H* part_replaced_5 = py::not_none(replace_of_expression::hh->b);  SNK_KEEP(part_replaced_5);
         SNK_REQUIRE(py::not_none_attr_ok(replace_of_expression::hh->b, "a"), 41);
         A* part_replaced_6 = py::not_none(replace_of_expression::hh->b)->a;
-        A* part_replaced_result_5 = py::init(py::make<A>(), part_replaced_6->x, "new");
+        A* part_replaced_result_5 = py::init_fresh(py::make<A>(), part_replaced_6->x, "new");
                 SNK_KEEP(part_replaced_result_5);
-        H* part_replaced_result_6 = py::init(h_obj_1.make(), part_replaced_result_5,
+        H* part_replaced_result_6 = py::init_fresh(h_obj_1.make(), part_replaced_result_5,
                 part_replaced_5->b);
                 SNK_KEEP(part_replaced_result_6); SNK_DROP(part_replaced_5, part_replaced_result_5);
                 SNK_GC();
         H* print_arg0_3 = part_replaced_result_6;
                 SNK_KEEP(print_arg0_3); SNK_DROP(part_replaced_result_6);
         A* part_replaced_7 = replace_of_expression::hh->a;  SNK_KEEP(part_replaced_7);
-        A* part_replaced_result_7 = py::init(a_obj_3.make(), 8, part_replaced_7->y);
+        A* part_replaced_result_7 = py::init_fresh(a_obj_3.make(), 8, part_replaced_7->y);
                 SNK_KEEP(part_replaced_result_7); SNK_DROP(part_replaced_7); SNK_GC();
         A* part_replaced_8 = part_replaced_result_7;
                 SNK_KEEP(part_replaced_8); SNK_DROP(part_replaced_result_7);
-        A* part_replaced_result_8 = py::init(a_obj_4.make(), part_replaced_8->x, "both");
+        A* part_replaced_result_8 = py::init_fresh(a_obj_4.make(), part_replaced_8->x, "both");
                 SNK_KEEP(part_replaced_result_8); SNK_DROP(part_replaced_8); SNK_GC();
         A* print_arg1_3 = part_replaced_result_8;
                 SNK_KEEP(print_arg1_3); SNK_DROP(part_replaced_result_8);

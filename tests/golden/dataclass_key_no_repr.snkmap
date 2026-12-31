@@ -12,12 +12,12 @@ file dataclass_key_no_repr.impl.cpp dataclass_key_no_repr.py
 g 50
 56 22 def main() -> None:
 60 23 d = {P(K(1), 1): 1}
-62 24 try:
-64 25 print(d[P(K(2), 1)])
-l 63 68
-69 27 print("KeyError")
-l 69 70
-72 28 print(d[P(K(1), 1)])
-f 57 76 22 main
-79 31 main()
-f 80 84 1 <module>
+63 24 try:
+65 25 print(d[P(K(2), 1)])
+l 64 69
+70 27 print("KeyError")
+l 70 71
+73 28 print(d[P(K(1), 1)])
+f 57 77 22 main
+80 31 main()
+f 81 85 1 <module>

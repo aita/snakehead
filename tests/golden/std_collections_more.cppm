@@ -39,6 +39,10 @@ struct N : Object {
 
     // (the __init__ @dataclass generates)
     void init_(::snk::collections::deque<N*>* c);
+    inline void init_fresh_(::snk::collections::deque<N*>* c)
+    {
+        this->c.fresh(c);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

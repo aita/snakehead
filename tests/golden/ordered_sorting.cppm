@@ -80,6 +80,11 @@ struct D : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int a, str b);
+    inline void init_fresh_(Int a, str b)
+    {
+        this->a = py::stored_fresh<Int>(this, a);
+        this->b = py::stored_fresh<str>(this, b);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

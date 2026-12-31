@@ -191,8 +191,8 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 46 74 return max(*args, **kwds)
 file dynamic_bytes.cppm dynamic_bytes.py
 56 10 class Rec:
-79 17 class Free:
-93 23 class Ix:
+87 17 class Free:
+101 23 class Ix:
 file dynamic_bytes.impl.cpp dynamic_bytes.py
 g 42
 g 51

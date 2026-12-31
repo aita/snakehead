@@ -133,22 +133,22 @@ void main()
     py::stack<Sub> sub_obj;  SNK_KEEP(sub_obj);
     py::stack<Base> base_obj;  SNK_KEEP(base_obj);
     dict<K*, str> d = dict<K*, str>{
-            {py::init(py::make<K>(), 1, Optional<str>{py::nothing}), "none"},
-            {py::init(py::make<K>(), 1, Optional<str>{py::some, "a"}), "a"}};  SNK_KEEP(d);
+            {py::init_fresh(py::make<K>(), 1, Optional<str>{py::nothing}), "none"},
+            {py::init_fresh(py::make<K>(), 1, Optional<str>{py::some, "a"}), "a"}};  SNK_KEEP(d);
     // L47: print(d[K(1, "a")], d[K(1, None)], K(1, None))
     str item_1{};
-    SNK_REQUIRE(d.item(py::init(py::make<K>(), 1, Optional<str>{py::some, "a"}), item_1), 47);
+    SNK_REQUIRE(d.item(py::init_fresh(py::make<K>(), 1, Optional<str>{py::some, "a"}), item_1), 47);
             SNK_KEEP(item_1); SNK_GC();
     str item_2{};
-    SNK_REQUIRE(d.item(py::init(py::make<K>(), 1, Optional<str>{py::nothing}), item_2), 47);
+    SNK_REQUIRE(d.item(py::init_fresh(py::make<K>(), 1, Optional<str>{py::nothing}), item_2), 47);
             SNK_KEEP(item_2); SNK_GC();
-    py::print(item_1, item_2, py::init(py::make<K>(), 1, Optional<str>{py::nothing}));
+    py::print(item_1, item_2, py::init_fresh(py::make<K>(), 1, Optional<str>{py::nothing}));
             SNK_CHECK_GC(47);
-    N* n = py::init(py::make<N>(), 1, Optional<str>{py::nothing});  SNK_KEEP(n);
+    N* n = py::init_fresh(py::make<N>(), 1, Optional<str>{py::nothing});  SNK_KEEP(n);
     // L49: print(n, n.t, n == N(1, None), N(1, "z").t.upper())
     Optional<str> snk_u = n->t;  SNK_KEEP(snk_u);
-    bool snk_u_1 = n->eq_(py::init(py::make<N>(), 1, Optional<str>{py::nothing}));
-    Optional<str> value_1 = py::init(py::make<N>(), 1, Optional<str>{py::some, "z"})->t;
+    bool snk_u_1 = n->eq_(py::init_fresh(py::make<N>(), 1, Optional<str>{py::nothing}));
+    Optional<str> value_1 = py::init_fresh(py::make<N>(), 1, Optional<str>{py::some, "z"})->t;
             SNK_KEEP(value_1);
     SNK_REQUIRE(py::not_none_attr_ok(value_1, "upper"), 49);
     py::print(n, maybe_none_places::union_text_(snk_u), snk_u_1, py::not_none(value_1).upper());

@@ -2,7 +2,7 @@ snakehead-sourcemap 1
 file fixed_wrap.cppm fixed_wrap.py
 0 145 main()
 47 22 class Board:
-92 31 class Drone:
+97 31 class Drone:
 file fixed_wrap.impl.cpp fixed_wrap.py
 0 145 main()
 g 42

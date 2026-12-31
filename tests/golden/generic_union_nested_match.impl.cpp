@@ -101,21 +101,21 @@ void snk_h_top()
 
     generic_union_nested_match::empty = Nil{};
     generic_union_nested_match::a = py::stored_global<Cons<std::variant<Part<Int>*, Text<str>*>>*>(
-            py::init(py::make<Cons<std::variant<Part<Int>*, Text<str>*>>>(),
+            py::init_fresh(py::make<Cons<std::variant<Part<Int>*, Text<str>*>>>(),
             std::variant<Part<Int>*, Text<str>*>{std::in_place_index<1>,
-            py::init(py::make<Text<str>>(), "a")},
+            py::init_fresh(py::make<Text<str>>(), "a")},
             std::variant<Cons<std::variant<Part<Int>*, Text<str>*>>*, Nil>{std::in_place_index<1>,
             generic_union_nested_match::empty}));
     generic_union_nested_match::b = py::stored_global<Cons<std::variant<Part<Int>*, Text<str>*>>*>(
-            py::init(py::make<Cons<std::variant<Part<Int>*, Text<str>*>>>(),
+            py::init_fresh(py::make<Cons<std::variant<Part<Int>*, Text<str>*>>>(),
             std::variant<Part<Int>*, Text<str>*>{std::in_place_index<0>,
-            py::init(py::make<Part<Int>>(), 4)},
+            py::init_fresh(py::make<Part<Int>>(), 4)},
             std::variant<Cons<std::variant<Part<Int>*, Text<str>*>>*, Nil>{std::in_place_index<0>,
             generic_union_nested_match::a}));
     generic_union_nested_match::c = py::stored_global<Cons<std::variant<Part<Int>*, Text<str>*>>*>(
-            py::init(py::make<Cons<std::variant<Part<Int>*, Text<str>*>>>(),
+            py::init_fresh(py::make<Cons<std::variant<Part<Int>*, Text<str>*>>>(),
             std::variant<Part<Int>*, Text<str>*>{std::in_place_index<1>,
-            py::init(py::make<Text<str>>(), "")},
+            py::init_fresh(py::make<Text<str>>(), "")},
             std::variant<Cons<std::variant<Part<Int>*, Text<str>*>>*, Nil>{std::in_place_index<0>,
             generic_union_nested_match::b}));
             SNK_ROOTS((py::shadow::ErasedWide) held,
@@ -152,9 +152,9 @@ void snk_h_top()
     std::pair<str, str> in_generic_2 =
             generic_union_nested_match::in_generic<str>(
             std::variant<Cons<std::variant<Part<str>*, Text<str>*>>*, Nil>{std::in_place_index<0>,
-            py::init(py::make<Cons<std::variant<Part<str>*, Text<str>*>>>(),
+            py::init_fresh(py::make<Cons<std::variant<Part<str>*, Text<str>*>>>(),
             std::variant<Part<str>*, Text<str>*>{std::in_place_index<0>,
-            py::init(py::make<Part<str>>(), "p")},
+            py::init_fresh(py::make<Part<str>>(), "p")},
             std::variant<Cons<std::variant<Part<str>*, Text<str>*>>*, Nil>{std::in_place_index<1>,
             generic_union_nested_match::empty})}, "q");  SNK_CHECK(58);
     py::print(in_generic_2);  SNK_CHECK_GC(58);

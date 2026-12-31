@@ -142,6 +142,11 @@ struct Version : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int major, Int minor);
+    inline void init_fresh_(Int major, Int minor)
+    {
+        this->major = py::stored_fresh<Int>(this, major);
+        this->minor = py::stored_fresh<Int>(this, minor);
+    }
 
     // (the __repr__ @dataclass generates)
     virtual str repr_() const;

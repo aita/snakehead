@@ -3,7 +3,7 @@ file value_optional_fields.cppm value_optional_fields.py
 0 51 main()
 58 11 class Reg:
 73 16 class Mem:
-96 25 class Slot:
+101 25 class Slot:
 file value_optional_fields.impl.cpp value_optional_fields.py
 0 51 main()
 g 31

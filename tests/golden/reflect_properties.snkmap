@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file reflect_properties.cppm reflect_properties.py
 37 12 class Rect:
-103 33 class Square(Rect):
+108 33 class Square(Rect):
 file reflect_properties.impl.cpp reflect_properties.py
 39 17 def area(self) -> float:
 41 18 return self.w * self.h

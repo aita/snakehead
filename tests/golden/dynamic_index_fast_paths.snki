@@ -31,4 +31,4 @@ def is_tuple(x: Any) -> Any: may raise TypeError, AttributeError, ValueError, In
 def absolute(x: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
 def $init() -> None: may raise MemoryError, IndexError, OverflowError, ValueError, TypeError, KeyboardInterrupt, RecursionError, NameError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NotImplementedError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise MemoryError, IndexError, OverflowError, ValueError, TypeError, KeyboardInterrupt, RecursionError, NameError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, AssertionError, NotImplementedError, UnicodeEncodeError; may allocate
-cpp-interface 78bcbcdafc040d76bde48de98932bce2
+cpp-interface 8194fb5e18a188f088d8d1fc9e474d5a

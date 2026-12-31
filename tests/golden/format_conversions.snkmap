@@ -5,11 +5,11 @@ file format_conversions.cppm format_conversions.py
 85 18 class B(A):
 93 22 class C:
 111 31 class D:
-132 38 class Base:
-140 42 class E(Base):
-154 54 def g[T: A](x: T) -> str:
-159 55 return f"{x!s}|{x!r:>4}|{x}|{x:z}"
-f 155 165 54 g
+136 38 class Base:
+144 42 class E(Base):
+158 54 def g[T: A](x: T) -> str:
+163 55 return f"{x!s}|{x!r:>4}|{x}|{x:z}"
+f 159 169 54 g
 file format_conversions.impl.cpp format_conversions.py
 0 84 main()
 31 8 def __format__(self, spec: str) -> str:
@@ -53,6 +53,6 @@ g 82
 236 76 one = {1: a}
 238 77 print(str([a, b]), f"{[a, b]}", f"{one}", f"{(a, b)!s:>10}")
 245 78 print(f"{D()!s}|{D()!r}|{D()}|{D():x}|{E()!s}|{E()}|{E():x}")
-251 79 x = 3
-253 80 print(f"{x!s}{x!r}{x!s:>3}{x + 1!r:<3}|{2.5!s:>5}|{'s'!r:>5}|{True!s:>5}")
-f 108 259 58 main
+252 79 x = 3
+254 80 print(f"{x!s}{x!r}{x!s:>3}{x + 1!r:<3}|{2.5!s:>5}|{'s'!r:>5}|{True!s:>5}")
+f 108 260 58 main

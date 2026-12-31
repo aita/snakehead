@@ -53,6 +53,11 @@ struct D : Object {
 
     // (the __init__ @dataclass generates)
     void init_(V* v, Int n);
+    inline void init_fresh_(V* v, Int n)
+    {
+        this->v.fresh(v);
+        this->n = py::stored_fresh<Int>(this, n);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -75,6 +80,10 @@ struct E : Object {
 
     // (the __init__ @dataclass generates)
     void init_(D* d);
+    inline void init_fresh_(D* d)
+    {
+        this->d.fresh(d);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

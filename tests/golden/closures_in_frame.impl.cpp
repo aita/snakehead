@@ -209,9 +209,9 @@ void keep_far(fn<Int(Int)> f, Int deep)
 }
 
 // L54: def twice(f: Callable[[int], int], x: int) -> int:
-Int twice(fn<Int(Int)> f, Int x)
+SNK_SMALL Int twice(fn<Int(Int)> f, Int x)
 {
-    SNK_DEF_RECURSIVE("twice", 54, Int);  SNK_ROOTS(f, (Int) result_1, (Int) result_2);
+    SNK_DEF("twice", 54, Int);  SNK_ROOTS(f, (Int) result_1, (Int) result_2);
 
     // L55: return f(f(x))
     Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(55);
@@ -550,7 +550,7 @@ Int counted(list<Int> xs)
 
 Int lambda_closure_14::operator()(Int x)
 {
-    SNK_DEF_RECURSIVE("<lambda>", 148, Int);  SNK_ROOTS((Int) result_1);
+    SNK_DEF("<lambda>", 148, Int);  SNK_ROOTS((Int) result_1);
 
     // L148: f(x) + total(node)
     Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(148);

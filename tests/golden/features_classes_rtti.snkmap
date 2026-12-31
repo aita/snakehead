@@ -6,8 +6,8 @@ file features_classes_rtti.cppm features_classes_rtti.py
 471 59 class Point:
 519 69 class Bag:
 565 76 class Rank:
-619 82 class Options:
-661 88 class WithInitVar:
+624 82 class Options:
+671 88 class WithInitVar:
 file features_classes_rtti.impl.cpp features_classes_rtti.py
 35 14 def __init__(self, name: str) -> None:
 37 15 self.name = name

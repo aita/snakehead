@@ -99,7 +99,7 @@ SNK_SMALL Int fib(Int n)
 // L7: def fib(n: int) -> int:
 ::snk::functools::CacheInfo* snk_h_info_fib()
 {
-    return py::init(py::make<::snk::functools::CacheInfo>(), functools_cache::snk_h_hits_fib,
+    return py::init_fresh(py::make<::snk::functools::CacheInfo>(), functools_cache::snk_h_hits_fib,
             functools_cache::snk_h_misses_fib, Optional<Int>{py::nothing},
             py::len(functools_cache::snk_h_cache_fib));
 }
@@ -196,9 +196,9 @@ SNK_SMALL str small(Int x, str y, double z)
 // L12: he(maxsize=2) def small(x: int, y: str = "a", *, z: float = 1.0) -> str:
 ::snk::functools::CacheInfo* snk_h_info_small()
 {
-    return py::init(py::make<::snk::functools::CacheInfo>(), functools_cache::snk_h_hits_small,
-            functools_cache::snk_h_misses_small, Optional<Int>{py::some, 2},
-            py::len(functools_cache::snk_h_cache_small));
+    return py::init_fresh(py::make<::snk::functools::CacheInfo>(),
+            functools_cache::snk_h_hits_small, functools_cache::snk_h_misses_small,
+            Optional<Int>{py::some, 2}, py::len(functools_cache::snk_h_cache_small));
 }
 
 // L12: e(maxsize=2) def small(x: int, y: str = "a", *, z: float = 1.0) -> str:
@@ -281,7 +281,7 @@ SNK_SMALL void say(str s)
 // L18: ls.lru_cache def say(s: str) -> None:
 ::snk::functools::CacheInfo* snk_h_info_say()
 {
-    return py::init(py::make<::snk::functools::CacheInfo>(), functools_cache::snk_h_hits_say,
+    return py::init_fresh(py::make<::snk::functools::CacheInfo>(), functools_cache::snk_h_hits_say,
             functools_cache::snk_h_misses_say, Optional<Int>{py::some, 128},
             py::len(functools_cache::snk_h_cache_say));
 }
@@ -349,7 +349,7 @@ SNK_SMALL Int zero(Int x)
 // L23: he(maxsize=0) def zero(x: int) -> int:
 ::snk::functools::CacheInfo* snk_h_info_zero()
 {
-    return py::init(py::make<::snk::functools::CacheInfo>(), functools_cache::snk_h_hits_zero,
+    return py::init_fresh(py::make<::snk::functools::CacheInfo>(), functools_cache::snk_h_hits_zero,
             functools_cache::snk_h_misses_zero, Optional<Int>{py::some, 0},
             py::len(functools_cache::snk_h_cache_zero));
 }
@@ -435,7 +435,7 @@ SNK_SMALL double bad(double x)
 // L29: def bad(x: float) -> float:
 ::snk::functools::CacheInfo* snk_h_info_bad()
 {
-    return py::init(py::make<::snk::functools::CacheInfo>(), functools_cache::snk_h_hits_bad,
+    return py::init_fresh(py::make<::snk::functools::CacheInfo>(), functools_cache::snk_h_hits_bad,
             functools_cache::snk_h_misses_bad, Optional<Int>{py::nothing},
             py::len(functools_cache::snk_h_cache_bad));
 }

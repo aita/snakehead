@@ -426,8 +426,8 @@ file dynamic_getattr_method.cppm dynamic_getattr_method.py
 392 102 class E:
 414 110 class Endless:
 437 118 class P:
-470 126 class Lazy:
-514 144 class Sub(Lazy):
+474 126 class Lazy:
+518 144 class Sub(Lazy):
 file dynamic_getattr_method.impl.cpp dynamic_getattr_method.py
 30 4 def __init__(self, target): self._t = target
 36 5 def __getattr__(self, name): return getattr(self._t, name)

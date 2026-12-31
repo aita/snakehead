@@ -123,9 +123,9 @@ void snk_h_top()
             Optional<std::pair<Int, C*>>{py::some, std::pair<Int, C*>{0, py::init(py::make<C>())}},
             Optional<double>{py::some, 1.5});  SNK_CHECK(58);
     optional_equals_none::classes(nullptr, Optional<Value>{py::nothing});  SNK_CHECK(59);
-    optional_equals_none::classes(py::init(data_obj.make(), 1, nullptr),
+    optional_equals_none::classes(py::init_fresh(data_obj.make(), 1, nullptr),
             Optional<Value>{py::some, Value{0}});  SNK_CHECK_GC(60);
-    optional_equals_none::classes(py::init(data_obj_1.make(), 1, py::init(py::make<Below>())),
+    optional_equals_none::classes(py::init_fresh(data_obj_1.make(), 1, py::init(py::make<Below>())),
             Optional<Value>{py::some, Value{1}});  SNK_CHECK_GC(61);
 }
 

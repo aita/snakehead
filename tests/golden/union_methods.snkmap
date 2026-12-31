@@ -3,7 +3,7 @@ file union_methods.cppm union_methods.py
 54 5 class A:
 76 20 class B:
 99 36 class C:
-114 110 class Pair:
+118 110 class Pair:
 file union_methods.impl.cpp union_methods.py
 29 6 def __init__(self) -> None:
 31 7 self.n = 1

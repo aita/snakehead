@@ -588,7 +588,7 @@ void snk_h_top()
             py::text_of(print_arg3_2));
             SNK_DROP(print_arg0_2, print_arg1_2, print_arg3_2); SNK_CHECK_GC(84);
     numeric_class::p = py::stored_global<Body<double>*>(
-            py::init(py::make<Body<double>>(), py::init(py::make<Vec<double>>(), 0.0, 0.0),
+            py::init_fresh(py::make<Body<double>>(), py::init(py::make<Vec<double>>(), 0.0, 0.0),
             py::init(py::make<Vec<double>>(), 1.0, 0.5), 2.0));
     numeric_class::p->step();
     numeric_class::p->step();
@@ -599,7 +599,7 @@ void snk_h_top()
     py::print(py::text_of(print_arg0_3), py::text_of(print_arg1_3), py::text_of(print_arg2_3));
             SNK_DROP(print_arg0_3, print_arg1_3, print_arg2_3); SNK_CHECK_GC(88);
     numeric_class::q = py::stored_global<Body<std::int32_t>*>(
-            py::init(py::make<Body<std::int32_t>>(),
+            py::init_fresh(py::make<Body<std::int32_t>>(),
             py::init(py::make<Vec<std::int32_t>>(), static_cast<std::int32_t>(2147483647),
             static_cast<std::int32_t>(0)),
             py::init(py::make<Vec<std::int32_t>>(), static_cast<std::int32_t>(1),

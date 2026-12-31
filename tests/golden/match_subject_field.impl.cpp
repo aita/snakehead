@@ -65,7 +65,8 @@ Int Y::go()
         return -1;
     } else if (subject.index() == 0) {
         this->x->e = py::stored<std::variant<A*, B*>>(this->x,
-                std::variant<A*, B*>{std::in_place_index<1>, py::init(py::make<B>(), "changed")});
+                std::variant<A*, B*>{std::in_place_index<1>,
+                py::init_fresh(py::make<B>(), "changed")});
         // L92: return len(self.x.e.s)
         SNK_REQUIRE(py::holds_member<1>(this->x->e, "field 'e' of 'X'", "B", "A|B"), 92);
         return py::len((*std::get_if<1>(&this->x->e))->s);
@@ -73,9 +74,9 @@ Int Y::go()
         // L94: print(self.x.e.s)
         SNK_REQUIRE(py::holds_member<1>(this->x->e, "field 'e' of 'X'", "B", "A|B"), 94);
         py::print((*std::get_if<1>(&this->x->e))->s);  SNK_CHECK_GC(94);
-        this->x = py::init(py::make<X>(),
-                std::variant<A*, B*>{std::in_place_index<0>, py::init(py::make<A>(), 1)}, nullptr,
-                std::variant<Int, str>{std::in_place_index<0>, 1});
+        this->x = py::init_fresh(py::make<X>(),
+                std::variant<A*, B*>{std::in_place_index<0>, py::init_fresh(py::make<A>(), 1)},
+                nullptr, std::variant<Int, str>{std::in_place_index<0>, 1});
         return 0;
     }
 }
@@ -206,12 +207,12 @@ void snk_h_top()
     py::stack<Y> y_obj_1;  SNK_KEEP(y_obj_1);
 
     match_subject_field::a = py::stored_global<X*>(
-            py::init(py::make<X>(), std::variant<A*, B*>{std::in_place_index<0>,
-            py::init(py::make<A>(), 3)}, nullptr,
+            py::init_fresh(py::make<X>(), std::variant<A*, B*>{std::in_place_index<0>,
+            py::init_fresh(py::make<A>(), 3)}, nullptr,
             std::variant<Int, str>{std::in_place_index<0>, 4}));
     match_subject_field::b = py::stored_global<X*>(
-            py::init(py::make<X>(), std::variant<A*, B*>{std::in_place_index<1>,
-            py::init(py::make<B>(), "xy")}, py::init(py::make<A>(), 6),
+            py::init_fresh(py::make<X>(), std::variant<A*, B*>{std::in_place_index<1>,
+            py::init_fresh(py::make<B>(), "xy")}, py::init_fresh(py::make<A>(), 6),
             std::variant<Int, str>{std::in_place_index<1>, "abc"}));
     // L67: print(f(a), f(b), g(a), g(b), k(a), k(b), r(a, True), r(a, False), r(b, True))
     Int f_1 = match_subject_field::f(match_subject_field::a);  SNK_CHECK(67);

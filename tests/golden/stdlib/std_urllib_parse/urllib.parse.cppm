@@ -54,6 +54,11 @@ struct DefragResult : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str url, str fragment);
+    inline void init_fresh_(str url, str fragment)
+    {
+        this->url = py::stored_fresh<str>(this, url);
+        this->fragment = py::stored_fresh<str>(this, fragment);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -80,6 +85,14 @@ struct SplitResult : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str scheme, str netloc, str path, str query, str fragment);
+    inline void init_fresh_(str scheme, str netloc, str path, str query, str fragment)
+    {
+        this->scheme = py::stored_fresh<str>(this, scheme);
+        this->netloc = py::stored_fresh<str>(this, netloc);
+        this->path = py::stored_fresh<str>(this, path);
+        this->query = py::stored_fresh<str>(this, query);
+        this->fragment = py::stored_fresh<str>(this, fragment);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -120,6 +133,15 @@ struct ParseResult : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str scheme, str netloc, str path, str params, str query, str fragment);
+    inline void init_fresh_(str scheme, str netloc, str path, str params, str query, str fragment)
+    {
+        this->scheme = py::stored_fresh<str>(this, scheme);
+        this->netloc = py::stored_fresh<str>(this, netloc);
+        this->path = py::stored_fresh<str>(this, path);
+        this->params = py::stored_fresh<str>(this, params);
+        this->query = py::stored_fresh<str>(this, query);
+        this->fragment = py::stored_fresh<str>(this, fragment);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

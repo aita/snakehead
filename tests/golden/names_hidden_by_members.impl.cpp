@@ -99,7 +99,8 @@ str A::go(Color c, V* v)
     Int tmp_8 = py::int_text(names_hidden_by_members::free(1));  SNK_KEEP(tmp_8); SNK_CHECK_GC(44);
     str value_1 = py::format(tmp_1, " ", tmp_2, " ", tmp_3, " ", tmp_4, " ", c, " ", tmp_5, " ",
             tmp_6, " ", _format_1, " ", tmp_7, " ", fs, " ", tmp_8, " ",
-            v->eq_(py::init(v_obj.make(), 1)), " ", py::mod(7.5, 2.0), " ", py::floordiv(7.5, 2.0));
+            v->eq_(py::init_fresh(v_obj.make(), 1)), " ", py::mod(7.5, 2.0), " ",
+            py::floordiv(7.5, 2.0));
             SNK_KEEP(value_1); SNK_DROP(_format_1, fs, tmp_2, tmp_4, tmp_5, tmp_7, v);
             SNK_CHECK_GC(44);
     return value_1;
@@ -150,7 +151,7 @@ void snk_h_top()
     py::stack<A> a_obj_2;  SNK_KEEP(a_obj_2);
 
     // L54: print(A().go(Color.RED, V(1)))
-    str go_1 = py::init(a_obj.make())->go(Color::RED, py::init(v_obj.make(), 1));
+    str go_1 = py::init(a_obj.make())->go(Color::RED, py::init_fresh(v_obj.make(), 1));
             SNK_KEEP(go_1); SNK_CHECK_GC(54);
     py::print(go_1);  SNK_DROP(go_1); SNK_CHECK_GC(54);
     // L55: print(A().total(), A().lam())

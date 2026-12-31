@@ -288,26 +288,27 @@ void removed_between_reads()
 {
     SNK_DEF("removed_between_reads", 59, void);
 
-    list<Item*> xs{py::init(py::make<Item>(), 1), py::init(py::make<Item>(), 2),
-            py::init(py::make<Item>(), 3), py::init(py::make<Item>(), 4)};
+    list<Item*> xs{py::init_fresh(py::make<Item>(), 1), py::init_fresh(py::make<Item>(), 2),
+            py::init_fresh(py::make<Item>(), 3), py::init_fresh(py::make<Item>(), 4)};
     // L64: print(len(xs), drop(xs, Item(2)), len(xs))
     Int snk_u = py::len(xs);
-    Int drop_1 = hunted::drop(xs, py::init(py::make<Item>(), 2));  SNK_CHECK(64);
+    Int drop_1 = hunted::drop(xs, py::init_fresh(py::make<Item>(), 2));  SNK_CHECK(64);
             SNK_ROOTS(xs, snk_u, drop_1, (Int) t, (Int) tmp_4);
     py::print(snk_u, drop_1, py::len(xs));  SNK_CHECK_GC(64);
     // L65: t = xs[-1].v + drop(xs, Item(4)) * 100 + xs[-1].v * 10000
     Item* item_1 = nullptr;
     SNK_REQUIRE(xs.item(-1, item_1), 65);
     Int tmp_1 = item_1->v;
-    Int drop_2 = hunted::drop(xs, py::init(py::make<Item>(), 4));  SNK_CHECK(65);
+    Int drop_2 = hunted::drop(xs, py::init_fresh(py::make<Item>(), 4));  SNK_CHECK(65);
     Int tmp_2 = py::own::add<2>(tmp_1, drop_2 * 100);
     Item* item_2 = nullptr;
     SNK_REQUIRE(xs.item(-1, item_2), 65);
     Int tmp_3 = item_2->v * 10000;
     Int t = py::own::add<3>(tmp_2, tmp_3);  SNK_KEEP(t);
     // L66: print(t, xs.index(Item(3)), xs.count(Item(1)))
-    Int tmp_4 = py::py_index(xs, py::init(py::make<Item>(), 3));  SNK_KEEP(tmp_4); SNK_CHECK_GC(66);
-    py::print(t, tmp_4, py::py_count(xs, py::init(py::make<Item>(), 1)));
+    Int tmp_4 = py::py_index(xs, py::init_fresh(py::make<Item>(), 3));
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(66);
+    py::print(t, tmp_4, py::py_count(xs, py::init_fresh(py::make<Item>(), 1)));
             SNK_DROP(xs); SNK_CHECK_GC(66);
 }
 
@@ -434,8 +435,8 @@ void narrowed_in_values()
 {
     SNK_DEF("narrowed_in_values", 128, void);
 
-    Link* lst = py::init(py::make<Link>(), 1,
-            py::init(py::make<Link>(), 2, py::init(py::make<Link>(), 3, nullptr)));
+    Link* lst = py::init_fresh(py::make<Link>(), 1,
+            py::init_fresh(py::make<Link>(), 2, py::init_fresh(py::make<Link>(), 3, nullptr)));
     // L132: a = lst.nxt is not None and lst.nxt.v == 2
     bool and_1 = lst->nxt != none;
     if (and_1) {
@@ -622,21 +623,23 @@ void self_holding_dataclass()
 
     py::stack<Twig> twig_obj;  SNK_KEEP(twig_obj);
     py::stack<Twig> twig_obj_1;  SNK_KEEP(twig_obj_1);
-    Twig* a = py::init(twig_obj.make(), 0,
-            list<Twig*>{py::init(py::make<Twig>(), 1, list<Twig*>()),
-            py::init(py::make<Twig>(), 2,
-            list<Twig*>{py::init(py::make<Twig>(), 3, list<Twig*>())})});  SNK_KEEP(a); SNK_GC();
-    Twig* b = py::init(twig_obj_1.make(), 0,
-            list<Twig*>{py::init(py::make<Twig>(), 1, list<Twig*>()),
-            py::init(py::make<Twig>(), 2,
-            list<Twig*>{py::init(py::make<Twig>(), 3, list<Twig*>())})});  SNK_KEEP(b); SNK_GC();
+    Twig* a = py::init_fresh(twig_obj.make(), 0,
+            list<Twig*>{py::init_fresh(py::make<Twig>(), 1, list<Twig*>()),
+            py::init_fresh(py::make<Twig>(), 2,
+            list<Twig*>{py::init_fresh(py::make<Twig>(), 3, list<Twig*>())})});
+            SNK_KEEP(a); SNK_GC();
+    Twig* b = py::init_fresh(twig_obj_1.make(), 0,
+            list<Twig*>{py::init_fresh(py::make<Twig>(), 1, list<Twig*>()),
+            py::init_fresh(py::make<Twig>(), 2,
+            list<Twig*>{py::init_fresh(py::make<Twig>(), 3, list<Twig*>())})});
+            SNK_KEEP(b); SNK_GC();
     // L237: print(a, a == b, a.kids[1] in b.kids, b.kids.count(Twig(1, [])))
     bool eq_1 = a->eq_(b);  SNK_KEEP(b); SNK_CHECK(237);
     bool print_arg1 = eq_1;
     Twig* item_1 = nullptr;
     SNK_REQUIRE(a->kids.item(1, item_1), 237);
     bool print_arg2 = py::py_contains(b->kids, item_1);  SNK_CHECK_GC(237);
-    Int print_arg3 = py::py_count(b->kids, py::init(py::make<Twig>(), 1, list<Twig*>()));
+    Int print_arg3 = py::py_count(b->kids, py::init_fresh(py::make<Twig>(), 1, list<Twig*>()));
             SNK_KEEP(print_arg3); SNK_CHECK_GC(237);
     py::print(py::text_of(a), print_arg1, print_arg2, print_arg3);  SNK_CHECK_GC(237);
     // L238: b.kids[1].kids[0].v = 4

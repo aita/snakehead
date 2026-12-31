@@ -702,20 +702,20 @@ file collections.impl.cpp ../../stdlib/collections.py
 73 46 return IndexError("deque index out of range" if fits else "cannot fit 'int' into an index-sized integer")
 file std_collections_more.cppm std_collections_more.py
 35 10 class N:
-56 14 class M:
-74 29 class Tree[T]:
-g 94
-100 30 def __init__(self, v: T, kids: "list[Tree[T]]") -> None:
-102 31 self.v = v
-103 32 self.kids = kids
-107 34 def __repr__(self) -> str:
-113 35 return f"Tree({self.v!r}, {self.kids!r})"
-f 108 117 34 __repr__
-135 43 d: defaultdict[str, int] = defaultdict(int, {"a": 1})
-142 46 d |= defaultdict(int, {"c": 3})
-149 64 f: defaultdict[int, int] = defaultdict(int)
-156 102 d.default_factory = int
-163 114 print(OrderedDict(a=1) == Counter(a=1), Counter(a=1) == OrderedDict(a=2), Counter(a=1) != defaultdict(int, a=1))
+60 14 class M:
+78 29 class Tree[T]:
+g 98
+104 30 def __init__(self, v: T, kids: "list[Tree[T]]") -> None:
+106 31 self.v = v
+107 32 self.kids = kids
+111 34 def __repr__(self) -> str:
+117 35 return f"Tree({self.v!r}, {self.kids!r})"
+f 112 121 34 __repr__
+139 43 d: defaultdict[str, int] = defaultdict(int, {"a": 1})
+146 46 d |= defaultdict(int, {"c": 3})
+153 64 f: defaultdict[int, int] = defaultdict(int)
+160 102 d.default_factory = int
+167 114 print(OrderedDict(a=1) == Counter(a=1), Counter(a=1) == OrderedDict(a=2), Counter(a=1) != defaultdict(int, a=1))
 file std_collections_more.impl.cpp std_collections_more.py
 g 35
 g 51

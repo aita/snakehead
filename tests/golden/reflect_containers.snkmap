@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file reflect_containers.cppm reflect_containers.py
 105 16 class Point:
-136 21 class Bag:
+140 21 class Bag:
 file reflect_containers.impl.cpp reflect_containers.py
 54 33 def read_all(b: Bag, name: str) -> None:
 58 34 try:

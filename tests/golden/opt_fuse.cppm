@@ -36,6 +36,10 @@ struct Row : Object {
 
     // (the __init__ @dataclass generates)
     void init_(list<Int> cells);
+    inline void init_fresh_(list<Int> cells)
+    {
+        this->cells = py::stored_fresh<list<Int>>(this, cells);
+    }
 
     // L109: def total(self) -> int:
     Int total();

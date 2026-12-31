@@ -131,7 +131,7 @@ void show(Int k)
         py::print(value_1);  SNK_DROP(value_1); SNK_CHECK_GC(42);
     } else if (k == 4) {
         // L44: print(Box(Bad(), 1))
-        str _str_1 = py::init(box_obj.make(), py::make<Bad>(), 1)->str_();
+        str _str_1 = py::init_fresh(box_obj.make(), py::make<Bad>(), 1)->str_();
                 SNK_KEEP(_str_1); SNK_CHECK_GC(44);
         py::print(_str_1);  SNK_DROP(_str_1); SNK_CHECK_GC(44);
     } else if (k == 5) {

@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file class_named_object.cppm class_named_object.py
 26 6 class Object:
-42 11 class Holder:
+46 11 class Holder:
 file class_named_object.impl.cpp class_named_object.py
 g 29
 g 42

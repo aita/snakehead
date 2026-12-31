@@ -48,6 +48,11 @@ struct Cons : Object {
 
     // (the __init__ @dataclass generates)
     void init_(T head, std::variant<Cons<T>*, Nil> tail);
+    inline void init_fresh_(T head, std::variant<Cons<T>*, Nil> tail)
+    {
+        this->head = py::stored_fresh<T>(this, head);
+        this->tail = py::stored_fresh<std::variant<Cons<T>*, Nil>>(this, tail);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -81,6 +86,10 @@ struct Text : Object {
 
     // (the __init__ @dataclass generates)
     void init_(T a);
+    inline void init_fresh_(T a)
+    {
+        this->a = py::stored_fresh<T>(this, a);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -112,6 +121,10 @@ struct Part : Object {
 
     // (the __init__ @dataclass generates)
     void init_(T a);
+    inline void init_fresh_(T a)
+    {
+        this->a = py::stored_fresh<T>(this, a);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

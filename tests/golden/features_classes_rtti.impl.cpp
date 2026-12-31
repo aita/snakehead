@@ -383,11 +383,11 @@ void main()
     list<Int> print_arg1 = py::init(bag_obj_1.make(), list<Int>{1, 2}, "b")->items;
             SNK_KEEP(print_arg1); SNK_GC();
     py::print(py::text_of(bag), print_arg1);  SNK_DROP(bag, print_arg1); SNK_CHECK_GC(135);
-    Rank* r1 = py::init(rank_obj.make(), 10, "a");  SNK_KEEP(r1); SNK_DROP(a); SNK_GC();
-    Rank* r2 = py::init(rank_obj_1.make(), 20, "b");  SNK_KEEP(r2); SNK_DROP(b); SNK_GC();
+    Rank* r1 = py::init_fresh(rank_obj.make(), 10, "a");  SNK_KEEP(r1); SNK_DROP(a); SNK_GC();
+    Rank* r2 = py::init_fresh(rank_obj_1.make(), 20, "b");  SNK_KEEP(r2); SNK_DROP(b); SNK_GC();
     py::print(r1, r1->lt_(r2), r1->le_(r1), r2->gt_(r1));  SNK_DROP(r1, r2); SNK_CHECK_GC(138);
     // L139: print(Options(verbose=True))
-    str _str_2 = py::init(options_obj.make(), true, 1)->str_();
+    str _str_2 = py::init_fresh(options_obj.make(), true, 1)->str_();
             SNK_KEEP(_str_2); SNK_CHECK_GC(139);
     py::print(_str_2);  SNK_DROP(_str_2); SNK_CHECK_GC(139);
     // L140: print(WithInitVar(3, 4))

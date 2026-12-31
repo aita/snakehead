@@ -229,52 +229,52 @@ g 680
 file dynamic_object_dict_kinds.cppm dynamic_object_dict_kinds.py
 45 3 class P: pass
 65 11 class D:
-100 15 class A:
-138 19 class B(A):
-171 24 class SL:
-201 27 class Child(SL):
-237 4 def f(x):
-243 5 try: return vars(x)
-l 244 248
-250 6 except TypeError as e: return "TypeError", str(e)
-l 249 255
-256 5 try: return vars(x)
-f 238 257 4 f
-259 4 def f(x):
-265 5 try: return vars(x)
-l 266 270
-272 6 except TypeError as e: return "TypeError", str(e)
-l 271 277
-278 5 try: return vars(x)
-f 260 279 4 f
-281 4 def f(x):
-287 5 try: return vars(x)
-l 288 292
-294 6 except TypeError as e: return "TypeError", str(e)
-l 293 299
-300 5 try: return vars(x)
-f 282 301 4 f
-303 4 def f(x):
-309 5 try: return vars(x)
-l 310 314
-316 6 except TypeError as e: return "TypeError", str(e)
-l 315 321
-322 5 try: return vars(x)
-f 304 323 4 f
-325 4 def f(x):
-331 5 try: return vars(x)
-l 332 336
-338 6 except TypeError as e: return "TypeError", str(e)
-l 337 343
-344 5 try: return vars(x)
-f 326 345 4 f
-347 4 def f(x):
-353 5 try: return vars(x)
-l 354 358
-360 6 except TypeError as e: return "TypeError", str(e)
-l 359 365
-366 5 try: return vars(x)
-f 348 367 4 f
+105 15 class A:
+143 19 class B(A):
+176 24 class SL:
+206 27 class Child(SL):
+242 4 def f(x):
+248 5 try: return vars(x)
+l 249 253
+255 6 except TypeError as e: return "TypeError", str(e)
+l 254 260
+261 5 try: return vars(x)
+f 243 262 4 f
+264 4 def f(x):
+270 5 try: return vars(x)
+l 271 275
+277 6 except TypeError as e: return "TypeError", str(e)
+l 276 282
+283 5 try: return vars(x)
+f 265 284 4 f
+286 4 def f(x):
+292 5 try: return vars(x)
+l 293 297
+299 6 except TypeError as e: return "TypeError", str(e)
+l 298 304
+305 5 try: return vars(x)
+f 287 306 4 f
+308 4 def f(x):
+314 5 try: return vars(x)
+l 315 319
+321 6 except TypeError as e: return "TypeError", str(e)
+l 320 326
+327 5 try: return vars(x)
+f 309 328 4 f
+330 4 def f(x):
+336 5 try: return vars(x)
+l 337 341
+343 6 except TypeError as e: return "TypeError", str(e)
+l 342 348
+349 5 try: return vars(x)
+f 331 350 4 f
+352 4 def f(x):
+358 5 try: return vars(x)
+l 359 363
+365 6 except TypeError as e: return "TypeError", str(e)
+l 364 370
+371 5 try: return vars(x)
+f 353 372 4 f
 file dynamic_object_dict_kinds.impl.cpp dynamic_object_dict_kinds.py
 36 17 def __init__(self): self.p2 = 1; self.p1 = 2; self.setup()
 f 37 43 17 __init__

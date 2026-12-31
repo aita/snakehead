@@ -59,6 +59,11 @@ struct Box : Object {
 
     // (the __init__ @dataclass generates)
     void init_(double w, Int n);
+    inline void init_fresh_(double w, Int n)
+    {
+        this->w = w;
+        this->n = py::stored_fresh<Int>(this, n);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Box* snk_h_other) const;

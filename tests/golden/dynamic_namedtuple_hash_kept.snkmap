@@ -187,11 +187,11 @@ g 551
 1194 0 
 file dynamic_namedtuple_hash_kept.cppm dynamic_namedtuple_hash_kept.py
 32 7 Point = collections.namedtuple("Point", "x y")
-55 8 Other = collections.namedtuple("Other", "x y")
-76 11 class Below(Point):
-85 15 class Counted:
-103 29 class Key:
-127 43 class Late:
+60 8 Other = collections.namedtuple("Other", "x y")
+86 11 class Below(Point):
+95 15 class Counted:
+113 29 class Key:
+137 43 class Late:
 file dynamic_namedtuple_hash_kept.impl.cpp dynamic_namedtuple_hash_kept.py
 39 7 Point = collections.namedtuple("Point", "x y")
 f 40 54 7 _make
@@ -239,52 +239,52 @@ f 195 208 46 __hash__
 335 64 c = copy.deepcopy(k)
 337 65 print(c.x.n, hash(c) == hash((Key(2), "k")), hash(k) == hash((Key(1), "k")), c == k)
 359 66 late = Point(Late(), 0)
-362 67 for i in range(2):
-363 68 try:
-365 69 print(hash(late) == hash((late.x, 0)))
-l 364 371
-373 71 print(e)
-l 372 375
-376 72 Late.ready = True
-379 73 zero = Point(None, None)
-382 74 print(hash(zero) == hash((None, None)), {zero: 1}[(None, None)], {(None, None): 2}[zero])
-396 75 seen = {}
-397 76 for i in range(500):
-400 77 s = Point(Below(i % 7, "a"), Point(i % 3, None))
-406 78 seen[s] = seen.get(s, 0) + 1
-414 79 print(len(seen), sorted([(k.x.x, k.y.x, n) for k, n in seen.items()])[:3])
-f 212 441 52 main
-444 4 import collections
-448 5 import copy
-449 0 
-458 7 Point = collections.namedtuple("Point", "x y")
-461 8 Other = collections.namedtuple("Other", "x y")
-464 16 asked = 0
-466 44 ready = False
-469 82 main()
-f 445 470 1 <module>
-474 4 import collections
-g 581
-582 4 import collections
-g 584
-585 4 import collections
-g 615
-616 4 import collections
-g 618
-619 4 import collections
-g 659
-660 4 import collections
-g 662
-663 4 import collections
-g 665
-666 4 import collections
-g 694
-695 4 import collections
-g 697
-698 4 import collections
-g 700
-701 4 import collections
-g 703
-704 4 import collections
-g 717
-718 4 import collections
+363 67 for i in range(2):
+364 68 try:
+366 69 print(hash(late) == hash((late.x, 0)))
+l 365 372
+374 71 print(e)
+l 373 376
+377 72 Late.ready = True
+380 73 zero = Point(None, None)
+383 74 print(hash(zero) == hash((None, None)), {zero: 1}[(None, None)], {(None, None): 2}[zero])
+397 75 seen = {}
+398 76 for i in range(500):
+401 77 s = Point(Below(i % 7, "a"), Point(i % 3, None))
+407 78 seen[s] = seen.get(s, 0) + 1
+415 79 print(len(seen), sorted([(k.x.x, k.y.x, n) for k, n in seen.items()])[:3])
+f 212 442 52 main
+445 4 import collections
+449 5 import copy
+450 0 
+459 7 Point = collections.namedtuple("Point", "x y")
+462 8 Other = collections.namedtuple("Other", "x y")
+465 16 asked = 0
+467 44 ready = False
+470 82 main()
+f 446 471 1 <module>
+475 4 import collections
+g 582
+583 4 import collections
+g 585
+586 4 import collections
+g 616
+617 4 import collections
+g 619
+620 4 import collections
+g 660
+661 4 import collections
+g 663
+664 4 import collections
+g 666
+667 4 import collections
+g 695
+696 4 import collections
+g 698
+699 4 import collections
+g 701
+702 4 import collections
+g 704
+705 4 import collections
+g 718
+719 4 import collections

@@ -7,7 +7,7 @@ file any_structural.cppm any_structural.py
 66 26 class Version:
 84 33 class Release(Version):
 99 37 class Span(NamedTuple):
-113 42 class Oops(Exception):
+118 42 class Oops(Exception):
 file any_structural.impl.cpp any_structural.py
 0 118 main()
 28 10 def __init__(self, name: str) -> None:

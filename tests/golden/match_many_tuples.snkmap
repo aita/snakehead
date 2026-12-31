@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file match_many_tuples.cppm match_many_tuples.py
 27 8 class Num:
-40 13 class Text:
+44 13 class Text:
 file match_many_tuples.impl.cpp match_many_tuples.py
 37 17 def which(a: Num | Text, b: Num | Text) -> str:
 41 18 match (a, b):
@@ -102,5 +102,5 @@ file match_many_tuples.impl.cpp match_many_tuples.py
 f 38 414 17 which
 417 85 for k in range(-1, 31):
 445 86 print(which(Num(k), Num(k * k)), which(Num(k), Text("t")), which(Text("a"), Text(str(k))), which(Text("a"), Num(k)))
-f 418 479 1 <module>
-483 85 for k in range(-1, 31):
+f 418 480 1 <module>
+484 85 for k in range(-1, 31):

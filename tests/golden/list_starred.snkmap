@@ -2,9 +2,9 @@ snakehead-sourcemap 1
 file list_starred.cppm list_starred.py
 0 221 main()
 28 8 class A:
-44 13 class B:
-60 33 class C(A):
-76 22 def count(n: int) -> Iterator[int]:
+48 13 class B:
+68 33 class C(A):
+89 22 def count(n: int) -> Iterator[int]:
 file list_starred.impl.cpp list_starred.py
 0 221 main()
 g 32
@@ -49,9 +49,9 @@ f 261 552 55 many
 606 210 print(xs, ys, [*range(3), 10], [*(4, 5)], [*"ab", "c"], [*{"k": 1, "l": 2}])
 642 211 print([*count(2), 7, *count(1)], chain(5), [*(x + 1 for x in xs), 0])
 671 212 items: list[A | B] = [A(1), *[B("b")], *[A(2)]]
-680 213 some: list[int | None] = [None, *xs]
-688 214 print(items, some, [[1], *[[2, 3]]], sum([1, *xs]))
-696 215 for v in [*xs, 1000]:
-700 216 print(v, end=" ")
-703 217 print()
-f 556 704 203 main
+682 213 some: list[int | None] = [None, *xs]
+690 214 print(items, some, [[1], *[[2, 3]]], sum([1, *xs]))
+698 215 for v in [*xs, 1000]:
+702 216 print(v, end=" ")
+705 217 print()
+f 556 706 203 main

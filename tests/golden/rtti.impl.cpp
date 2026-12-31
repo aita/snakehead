@@ -154,13 +154,13 @@ void structural()
     str print_text2 = py::type_repr(print_arg2);
             SNK_KEEP(print_text2); SNK_DROP(print_arg2); SNK_GC();
     py::print(print_text2, print_arg3);  SNK_DROP(print_text2); SNK_CHECK_GC(77);
-    list<Unit*> units{py::init(py::make<Unit>(), "u"), py::init(py::make<Tank>(), "t", 9)};
-            SNK_KEEP(units);
+    list<Unit*> units{py::init_fresh(py::make<Unit>(), "u"),
+            py::init_fresh(py::make<Tank>(), "t", 9)};  SNK_KEEP(units);
     for (Unit* u : units) {  SNK_KEEP(u); SNK_GC_POLL(79);
         // L80: print(u, type(u).__name__, u == Tank("t", 9), hasattr(u, "LIMIT"), getattr(u,
         //         "LIMIT"), getattr(u, "armor", -1))
         str print_arg1_2 = py::type_attr_name(py::type_of(u));  SNK_KEEP(print_arg1_2);
-        bool print_arg2_2 = u->eq_(py::init(tank_obj.make(), "t", 9));
+        bool print_arg2_2 = u->eq_(py::init_fresh(tank_obj.make(), "t", 9));
         Int value_1;  SNK_KEEP(value_1);
         if (py::is<Tank>(u)) {
             SNK_REQUIRE((py::attr_ok<Tank, Unit>(u, "armor")), 80);

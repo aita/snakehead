@@ -39,6 +39,11 @@ struct Pair : Object {
 
     // (the __init__ @dataclass generates)
     void init_(A first, B second);
+    inline void init_fresh_(A first, B second)
+    {
+        this->first = py::stored_fresh<A>(this, first);
+        this->second = py::stored_fresh<B>(this, second);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Pair<A, B>* snk_h_other) const;
@@ -85,6 +90,11 @@ struct Point : Object {
 
     // (the __init__ @dataclass generates)
     void init_(T x, T y);
+    inline void init_fresh_(T x, T y)
+    {
+        this->x = py::stored_fresh<T>(this, x);
+        this->y = py::stored_fresh<T>(this, y);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -142,6 +152,10 @@ struct Leaf : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str name);
+    inline void init_fresh_(str name)
+    {
+        this->name = py::stored_fresh<str>(this, name);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -162,6 +176,11 @@ struct Branch : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str label, list<Leaf*> leaves);
+    inline void init_fresh_(str label, list<Leaf*> leaves)
+    {
+        this->label = py::stored_fresh<str>(this, label);
+        this->leaves = py::stored_fresh<list<Leaf*>>(this, leaves);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

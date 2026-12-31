@@ -2,7 +2,7 @@ snakehead-sourcemap 1
 file int_to_float.cppm int_to_float.py
 0 64 main()
 56 6 class Body:
-69 11 class Mover:
+75 11 class Mover:
 file int_to_float.impl.cpp int_to_float.py
 0 64 main()
 37 12 def __init__(self, x: float, y: float = 0) -> None:
@@ -41,10 +41,10 @@ f 73 83 32 maybe
 120 52 print(d["a"] + d["b"] + 0.0)
 125 53 b = Body(5)
 126 54 print(b.mass * 1.0, Body().mass + 0.0, Body(2, 3).drag is not None)
-130 55 print(maybe(-1), maybe(4) is None)
-134 56 t: tuple[float, float] = (1, 2)
-135 57 print(t[0] + t[1] + 0.0)
-136 58 n = 7
-137 59 y: float = n
-138 60 print(y * 1.0)
-f 87 139 38 main
+131 55 print(maybe(-1), maybe(4) is None)
+135 56 t: tuple[float, float] = (1, 2)
+136 57 print(t[0] + t[1] + 0.0)
+137 58 n = 7
+138 59 y: float = n
+139 60 print(y * 1.0)
+f 87 140 38 main

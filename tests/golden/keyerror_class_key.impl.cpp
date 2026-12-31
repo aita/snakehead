@@ -78,7 +78,7 @@ void classes()
                     // L29: print(u.pop(B("q")))
                     Int tmp_1 =
                             u.pop(std::variant<A, B*>{std::in_place_index<1>,
-                            py::init(py::make<B>(), "q")});  SNK_CHECK(29);
+                            py::init_fresh(py::make<B>(), "q")});  SNK_CHECK(29);
                     py::print(tmp_1);  SNK_CHECK(29);
                 } else if (i == 2) {
                     // L31: print(d[A(3)])

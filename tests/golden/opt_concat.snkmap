@@ -2,20 +2,20 @@ snakehead-sourcemap 1
 file opt_concat.cppm opt_concat.py
 0 157 main()
 32 18 class Name:
-56 97 def lines(n: int) -> Iterator[str]:
-97 54 def turn() -> str:
-116 103 def total[T: (int, str)](xs: list[T]) -> str:
-121 104 out = "of "
-123 105 for x in xs:
-125 106 out = out + str(x) + " "
-128 107 return "(" + out + ")" + str(len(xs))
-f 117 129 103 total
-131 103 def total[T: (int, str)](xs: list[T]) -> str:
-136 104 out = "of "
-138 105 for x in xs:
-139 106 out = out + str(x) + " "
-141 107 return "(" + out + ")" + str(len(xs))
-f 132 142 103 total
+61 97 def lines(n: int) -> Iterator[str]:
+102 54 def turn() -> str:
+121 103 def total[T: (int, str)](xs: list[T]) -> str:
+126 104 out = "of "
+128 105 for x in xs:
+130 106 out = out + str(x) + " "
+133 107 return "(" + out + ")" + str(len(xs))
+f 122 134 103 total
+136 103 def total[T: (int, str)](xs: list[T]) -> str:
+141 104 out = "of "
+143 105 for x in xs:
+144 106 out = out + str(x) + " "
+146 107 return "(" + out + ")" + str(len(xs))
+f 137 147 103 total
 file opt_concat.impl.cpp opt_concat.py
 0 157 main()
 g 32

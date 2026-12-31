@@ -163,7 +163,7 @@ void main()
     py::print(literals::warm(Color::RED), literals::warm(Color::GREEN), literals::flag(true));
             SNK_CHECK_GC(84);
     py::print(literals::first_word("b"), literals::first_word("c"));  SNK_CHECK_GC(85);
-    Job* j = py::init(py::make<Job>(), "build", "slow");  SNK_KEEP(j);
+    Job* j = py::init_fresh(py::make<Job>(), "build", "slow");  SNK_KEEP(j);
     py::print(j->str_());  SNK_CHECK_GC(87);
     j->mode = py::stored<str>(j, "fast");
     // L89: print(j.mode, speed(j.mode))

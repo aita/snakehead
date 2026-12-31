@@ -3,28 +3,28 @@ file urllib.cppm ../../stdlib/urllib/__init__.py
 file urllib.impl.cpp ../../stdlib/urllib/__init__.py
 file urllib.parse.cppm ../../stdlib/urllib/parse.py
 49 285 class DefragResult(NamedTuple):
-72 293 class SplitResult(NamedTuple):
-111 320 class ParseResult(NamedTuple):
-237 191 def urlencode[V: (str, int, float, bool)](query: dict[str, V], doseq: bool = False, safe: str = "",
-242 194 out: list[str] = []
-247 195 for k, v in query.items():
-253 196 out.append(quote_plus(k, safe, encoding, errors) + "=" + quote_plus(str(v), safe, encoding, errors))
-264 197 return "&".join(out)
-267 191 def urlencode[V: (str, int, float, bool)](query: dict[str, V], doseq: bool = False, safe: str = "",
-272 194 out: list[str] = []
-277 195 for k, v in query.items():
-283 196 out.append(quote_plus(k, safe, encoding, errors) + "=" + quote_plus(str(v), safe, encoding, errors))
-295 197 return "&".join(out)
-298 191 def urlencode[V: (str, int, float, bool)](query: dict[str, V], doseq: bool = False, safe: str = "",
-303 194 out: list[str] = []
-308 195 for k, v in query.items():
-314 196 out.append(quote_plus(k, safe, encoding, errors) + "=" + quote_plus(str(v), safe, encoding, errors))
-325 197 return "&".join(out)
-328 191 def urlencode[V: (str, int, float, bool)](query: dict[str, V], doseq: bool = False, safe: str = "",
-333 194 out: list[str] = []
-338 195 for k, v in query.items():
-344 196 out.append(quote_plus(k, safe, encoding, errors) + "=" + quote_plus(str(v), safe, encoding, errors))
-355 197 return "&".join(out)
+77 293 class SplitResult(NamedTuple):
+124 320 class ParseResult(NamedTuple):
+259 191 def urlencode[V: (str, int, float, bool)](query: dict[str, V], doseq: bool = False, safe: str = "",
+264 194 out: list[str] = []
+269 195 for k, v in query.items():
+275 196 out.append(quote_plus(k, safe, encoding, errors) + "=" + quote_plus(str(v), safe, encoding, errors))
+286 197 return "&".join(out)
+289 191 def urlencode[V: (str, int, float, bool)](query: dict[str, V], doseq: bool = False, safe: str = "",
+294 194 out: list[str] = []
+299 195 for k, v in query.items():
+305 196 out.append(quote_plus(k, safe, encoding, errors) + "=" + quote_plus(str(v), safe, encoding, errors))
+317 197 return "&".join(out)
+320 191 def urlencode[V: (str, int, float, bool)](query: dict[str, V], doseq: bool = False, safe: str = "",
+325 194 out: list[str] = []
+330 195 for k, v in query.items():
+336 196 out.append(quote_plus(k, safe, encoding, errors) + "=" + quote_plus(str(v), safe, encoding, errors))
+347 197 return "&".join(out)
+350 191 def urlencode[V: (str, int, float, bool)](query: dict[str, V], doseq: bool = False, safe: str = "",
+355 194 out: list[str] = []
+360 195 for k, v in query.items():
+366 196 out.append(quote_plus(k, safe, encoding, errors) + "=" + quote_plus(str(v), safe, encoding, errors))
+377 197 return "&".join(out)
 file urllib.parse.impl.cpp ../../stdlib/urllib/parse.py
 g 49
 55 289 def geturl(self) -> str:

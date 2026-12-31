@@ -7,7 +7,7 @@ file math.impl.cpp ../../stdlib/math.py
 71 46 inf: Final = float("inf")
 file value_dataclass_own_eq_keys.cppm value_dataclass_own_eq_keys.py
 32 10 class Never:
-53 21 class Signed:
+57 21 class Signed:
 file value_dataclass_own_eq_keys.impl.cpp value_dataclass_own_eq_keys.py
 36 13 def __eq__(self, other: object) -> bool:
 38 14 return False

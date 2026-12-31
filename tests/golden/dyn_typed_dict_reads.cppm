@@ -38,6 +38,11 @@ struct Item : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str name, Int n);
+    inline void init_fresh_(str name, Int n)
+    {
+        this->name = py::stored_fresh<str>(this, name);
+        this->n = py::stored_fresh<Int>(this, n);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

@@ -172,7 +172,7 @@ void snk_h_top()
     str snk_u_2 = show_3.slice(0, 26);  SNK_KEEP(snk_u_2); SNK_DROP(show_3); SNK_GC();
     str tmp_1 = str(repr_text(list<V*>{py::make<V>()}));  SNK_KEEP(tmp_1); SNK_CHECK_GC(37);
     str snk_u_3 = tmp_1.slice(0, 23);  SNK_KEEP(snk_u_3); SNK_DROP(tmp_1); SNK_GC();
-    str _str_1 = py::init(d_obj.make(), py::make<V>(), 1)->str_();
+    str _str_1 = py::init_fresh(d_obj.make(), py::make<V>(), 1)->str_();
             SNK_KEEP(_str_1); SNK_CHECK_GC(37);
     str snk_u_4 = _str_1.slice(0, 26);  SNK_KEEP(snk_u_4); SNK_DROP(_str_1); SNK_GC();
     str tmp_2 = str(repr_text(dict<Int, V*>{{1, py::make<V>()}}));

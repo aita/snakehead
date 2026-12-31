@@ -179,23 +179,23 @@ file bisect.impl.cpp ../../stdlib/bisect.py
 file std_heapq_objects.cppm std_heapq_objects.py
 29 10 class Job:
 52 25 class Task:
-88 35 heapq.heappush(self.heap, job)
-94 38 return heapq.heappop(self.heap)
-100 30 class Queue:
-130 47 heapq.heapify(jobs)
-137 50 heapq.heapreplace(jobs, Job(4, "r")),
-144 51 heapq.heappushpop(jobs, Job(0, "p")),
-151 52 heapq.heappushpop(jobs, Job(-0, "z")),
-158 56 heapq.heappush(jobs, Job(-1, "bad"))
-167 59 xs = sorted([Job(n, "x") for n in [1, 3, 3, 5]])
-174 62 bisect(xs, j),
-181 63 bisect_left(xs, j),
-188 64 bisect_right(xs, j, 0, 2),
-195 65 bisect_left(xs, j, lo=2),
-202 67 insort(xs, j)
-209 68 insort_left(xs, Job(3, "first"))
-216 72 heapq.heappush(tasks, t)
-223 74 print(heapq.heappop(tasks))
+93 35 heapq.heappush(self.heap, job)
+99 38 return heapq.heappop(self.heap)
+105 30 class Queue:
+135 47 heapq.heapify(jobs)
+142 50 heapq.heapreplace(jobs, Job(4, "r")),
+149 51 heapq.heappushpop(jobs, Job(0, "p")),
+156 52 heapq.heappushpop(jobs, Job(-0, "z")),
+163 56 heapq.heappush(jobs, Job(-1, "bad"))
+172 59 xs = sorted([Job(n, "x") for n in [1, 3, 3, 5]])
+179 62 bisect(xs, j),
+186 63 bisect_left(xs, j),
+193 64 bisect_right(xs, j, 0, 2),
+200 65 bisect_left(xs, j, lo=2),
+207 67 insort(xs, j)
+214 68 insort_left(xs, Job(3, "first"))
+221 72 heapq.heappush(tasks, t)
+228 74 print(heapq.heappop(tasks))
 file std_heapq_objects.impl.cpp std_heapq_objects.py
 g 30
 36 11 def __init__(self, at: int, name: str) -> None:

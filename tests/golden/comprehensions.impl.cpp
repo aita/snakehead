@@ -553,7 +553,7 @@ void main()
     list<Int> comp_26;  SNK_KEEP(comp_26);
     list<P*> comp_27;  SNK_KEEP(comp_27);
     for (Int x_25 : ws) {  SNK_KEEP(x_25); SNK_GC_POLL(82);
-        comp_27.append(py::init(py::make<P>(), x_25));
+        comp_27.append(py::init_fresh(py::make<P>(), x_25));
     }
     for (P* p : comp_27) {  SNK_KEEP(p); SNK_GC_POLL(82);
         comp_26.append(p->x);

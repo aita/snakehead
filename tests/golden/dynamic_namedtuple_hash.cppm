@@ -41,6 +41,11 @@ struct Point : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any x, Any y);
+    inline void init_fresh_(Any x, Any y)
+    {
+        this->x = py::stored_fresh<Any>(this, x);
+        this->y = py::stored_fresh<Any>(this, y);
+    }
 
     // L7: Point = collections.namedtuple("Point", ["x", "y"]) Nothing =
     //         collections.namedtuple("Nothing", []) Many = collections.namedtuple("Many", ["a",
@@ -60,6 +65,7 @@ struct Nothing : Object {
 
     // (the __init__ @dataclass generates)
     void init_();
+    inline void init_fresh_() {}
 
     void trace_fields(py::Tracer&) const;
 };
@@ -82,6 +88,14 @@ struct Many : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Any a, Any b, Any c, Any d, Any e);
+    inline void init_fresh_(Any a, Any b, Any c, Any d, Any e)
+    {
+        this->a = py::stored_fresh<Any>(this, a);
+        this->b = py::stored_fresh<Any>(this, b);
+        this->c = py::stored_fresh<Any>(this, c);
+        this->d = py::stored_fresh<Any>(this, d);
+        this->e = py::stored_fresh<Any>(this, e);
+    }
 
     // L9: Many = collections.namedtuple("Many", ["a", "b", "c", "d", "e"]) class
     //         Typed(typing.NamedTuple):
@@ -103,6 +117,12 @@ struct Typed : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int n, str name, std::pair<Int, str> pair);
+    inline void init_fresh_(Int n, str name, std::pair<Int, str> pair)
+    {
+        this->n = py::stored_fresh<Int>(this, n);
+        this->name = py::stored_fresh<str>(this, name);
+        this->pair = py::stored_fresh<std::pair<Int, str>>(this, pair);
+    }
 
     // L12: typing.NamedTuple
     SNK_SMALL str repr_();

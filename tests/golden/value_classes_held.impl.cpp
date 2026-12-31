@@ -407,8 +407,9 @@ SNK_SMALL void use1()
     py::stack<B1> b1_obj;  SNK_KEEP(b1_obj);
     py::stack<B1> b1_obj_1;  SNK_KEEP(b1_obj_1);
     V1* v = py::init(py::make<V1>(), 1);  SNK_KEEP(v);
-    B1* b = py::init(b1_obj.make(), list<V1*>{v}, 1);  SNK_KEEP(b); SNK_GC();
-    B1* same = py::init(b1_obj_1.make(), list<V1*>{v}, 1);  SNK_KEEP(same); SNK_DROP(v); SNK_GC();
+    B1* b = py::init_fresh(b1_obj.make(), list<V1*>{v}, 1);  SNK_KEEP(b); SNK_GC();
+    B1* same = py::init_fresh(b1_obj_1.make(), list<V1*>{v}, 1);
+            SNK_KEEP(same); SNK_DROP(v); SNK_GC();
     py::print(b->eq_(same));  SNK_DROP(b, same); SNK_GC();
 }
 
@@ -418,8 +419,8 @@ SNK_SMALL void use2()
     SNK_DEF("use2", 50, void);
 
     V2* v = py::init(py::make<V2>(), 1);
-    B2* b = py::init(py::make<B2>(), std::pair<V2*, Int>{v, 2}, 1);
-    B2* same = py::init(py::make<B2>(), std::pair<V2*, Int>{v, 2}, 1);  SNK_ROOTS(b, same);
+    B2* b = py::init_fresh(py::make<B2>(), std::pair<V2*, Int>{v, 2}, 1);
+    B2* same = py::init_fresh(py::make<B2>(), std::pair<V2*, Int>{v, 2}, 1);  SNK_ROOTS(b, same);
     py::print(b->eq_(same));  SNK_DROP(b, same); SNK_GC();
 }
 
@@ -432,8 +433,8 @@ SNK_SMALL void use3()
     py::stack<B3> b3_obj;  SNK_KEEP(b3_obj);
     py::stack<B3> b3_obj_1;  SNK_KEEP(b3_obj_1);
     V3* v = py::init(py::make<V3>(), 1);  SNK_KEEP(v);
-    B3* b = py::init(b3_obj.make(), dict<str, V3*>{{"a", v}}, 1);  SNK_KEEP(b); SNK_GC();
-    B3* same = py::init(b3_obj_1.make(), dict<str, V3*>{{"a", v}}, 1);
+    B3* b = py::init_fresh(b3_obj.make(), dict<str, V3*>{{"a", v}}, 1);  SNK_KEEP(b); SNK_GC();
+    B3* same = py::init_fresh(b3_obj_1.make(), dict<str, V3*>{{"a", v}}, 1);
             SNK_KEEP(same); SNK_DROP(v); SNK_GC();
     py::print(b->eq_(same));  SNK_DROP(b, same); SNK_GC();
 }
@@ -447,8 +448,9 @@ SNK_SMALL void use4()
     py::stack<B4> b4_obj;  SNK_KEEP(b4_obj);
     py::stack<B4> b4_obj_1;  SNK_KEEP(b4_obj_1);
     V4* v = py::init(py::make<V4>(), 1);  SNK_KEEP(v);
-    B4* b = py::init(b4_obj.make(), list<V4*>{v}, 1);  SNK_KEEP(b); SNK_GC();
-    B4* same = py::init(b4_obj_1.make(), list<V4*>{v}, 1);  SNK_KEEP(same); SNK_DROP(v); SNK_GC();
+    B4* b = py::init_fresh(b4_obj.make(), list<V4*>{v}, 1);  SNK_KEEP(b); SNK_GC();
+    B4* same = py::init_fresh(b4_obj_1.make(), list<V4*>{v}, 1);
+            SNK_KEEP(same); SNK_DROP(v); SNK_GC();
     py::print(b->eq_(same), b->eq_(b));  SNK_DROP(b, same); SNK_GC();
 }
 
@@ -458,8 +460,9 @@ void use5()
     SNK_DEF("use5", 121, void);
 
     V5* v = py::init(py::make<V5>(), 1);
-    B5* b = py::init(py::make<B5>(), v, 1);
-    B5* same = py::init(py::make<B5>(), v, 1);  SNK_ROOTS(b, same, (Int) snk_u_1, (Int) tmp_1);
+    B5* b = py::init_fresh(py::make<B5>(), v, 1);
+    B5* same = py::init_fresh(py::make<B5>(), v, 1);
+            SNK_ROOTS(b, same, (Int) snk_u_1, (Int) tmp_1);
     // L125: print(b in [b], [b].count(b), [b].index(b), same in [b])
     bool snk_u = py::py_contains(list<B5*>{b}, b);  SNK_GC();
     Int snk_u_1 = py::py_count(list<B5*>{b}, b);  SNK_KEEP(snk_u_1); SNK_GC();
@@ -475,8 +478,8 @@ void use6()
 
     py::stack<B6> b6_obj;  SNK_KEEP(b6_obj);
     V6* v = py::init(py::make<V6>(), 1);  SNK_KEEP(v);
-    B6* b = py::init(py::make<B6>(), v, 1);  SNK_KEEP(b);
-    B6* same = py::init(b6_obj.make(), v, 1);  SNK_KEEP(same); SNK_DROP(v); SNK_GC();
+    B6* b = py::init_fresh(py::make<B6>(), v, 1);  SNK_KEEP(b);
+    B6* same = py::init_fresh(b6_obj.make(), v, 1);  SNK_KEEP(same); SNK_DROP(v); SNK_GC();
     py::print(py::len(set<B6*>{b, b}),
             value_classes_held::union_text_(dict<B6*, Int>{{b, 1}}.get_or_none(b)), same->n);
             SNK_DROP(b, same); SNK_CHECK_GC(149);
@@ -489,8 +492,8 @@ SNK_SMALL void use7()
 
     py::stack<B7> b7_obj;  SNK_KEEP(b7_obj);
     V7* v = py::init(py::make<V7>(), 1);  SNK_KEEP(v);
-    B7* b = py::init(py::make<B7>(), v, 1);  SNK_KEEP(b);
-    B7* same = py::init(b7_obj.make(), v, 1);  SNK_KEEP(same); SNK_DROP(v); SNK_GC();
+    B7* b = py::init_fresh(py::make<B7>(), v, 1);  SNK_KEEP(b);
+    B7* same = py::init_fresh(b7_obj.make(), v, 1);  SNK_KEEP(same); SNK_DROP(v); SNK_GC();
     py::print(py::py_eq(std::pair<B7*, Int>{b, 1}, std::pair<B7*, Int>{b, 1}),
             py::py_eq(list<B7*>{b}, list<B7*>{b}), same->n);  SNK_DROP(b, same); SNK_CHECK_GC(173);
 }
@@ -504,8 +507,8 @@ SNK_SMALL void use8()
     py::stack<B8> b8_obj;  SNK_KEEP(b8_obj);
     py::stack<B8> b8_obj_1;  SNK_KEEP(b8_obj_1);
     V8* v = py::init(py::make<V8>(), 1);  SNK_KEEP(v);
-    B8* b = py::init(b8_obj.make(), v, 1);  SNK_KEEP(b); SNK_GC();
-    B8* same = py::init(b8_obj_1.make(), v, 1);  SNK_KEEP(same); SNK_DROP(v); SNK_GC();
+    B8* b = py::init_fresh(b8_obj.make(), v, 1);  SNK_KEEP(b); SNK_GC();
+    B8* same = py::init_fresh(b8_obj_1.make(), v, 1);  SNK_KEEP(same); SNK_DROP(v); SNK_GC();
     py::print(b->eq_(b), b->eq_(same));  SNK_DROP(b, same); SNK_GC();
 }
 
@@ -523,26 +526,27 @@ void others()
     py::stack<NotEqual> notequal_obj;  SNK_KEEP(notequal_obj);
     py::stack<OwnKey> ownkey_obj;  SNK_KEEP(ownkey_obj);
     py::stack<Setter> setter_obj;  SNK_KEEP(setter_obj);
-    Is* p = py::init(is_obj.make(), py::init(py::make<Plain>(), 1), 2);  SNK_KEEP(p); SNK_GC();
+    Is* p = py::init_fresh(is_obj.make(), py::init(py::make<Plain>(), 1), 2);
+            SNK_KEEP(p); SNK_GC();
     Is* q = p;  SNK_KEEP(q);
     py::print(py::same_object(p, q),
-            py::same_object(p, py::init(is_obj_1.make(), py::init(py::make<Plain>(), 1), 2)),
+            py::same_object(p, py::init_fresh(is_obj_1.make(), py::init(py::make<Plain>(), 1), 2)),
             p->v->get());  SNK_DROP(p, q); SNK_CHECK_GC(299);
     NotEqual* v = py::init(notequal_obj.make(), 1);  SNK_KEEP(v); SNK_GC();
     py::print(v->ne_(py::box(v)));  SNK_DROP(v); SNK_GC();
     Hashed* h = py::init(py::make<Hashed>(), 3);
-    Key* k = py::init(py::make<Key>(), h);
+    Key* k = py::init_fresh(py::make<Key>(), h);
     // L304: print({k: 1}[k])
     Int item_1{};
     SNK_REQUIRE((dict<Key*, Int>{{k, 1}}.item(k, item_1)), 304);  SNK_KEEP(item_1); SNK_GC();
     py::print(item_1);  SNK_CHECK_GC(304);
-    OwnKey* o = py::init(py::make<OwnKey>(), py::init(py::make<Hashed2>(), 3));  SNK_KEEP(o);
+    OwnKey* o = py::init_fresh(py::make<OwnKey>(), py::init(py::make<Hashed2>(), 3));  SNK_KEEP(o);
     // L306: print({o: 2}[o], OwnKey(Hashed2(3)) in {o: 2})
     Int item_2{};
     SNK_REQUIRE((dict<OwnKey*, Int>{{o, 2}}.item(o, item_2)), 306);  SNK_KEEP(item_2); SNK_GC();
     py::print(item_2,
             dict<OwnKey*, Int>{{o, 2}}.contains(
-            py::init(ownkey_obj.make(), py::init(py::make<Hashed2>(), 3))));
+            py::init_fresh(ownkey_obj.make(), py::init(py::make<Hashed2>(), 3))));
             SNK_DROP(o); SNK_CHECK_GC(306);
     Setter* s = py::init(setter_obj.make(), 1);  SNK_KEEP(s); SNK_GC();
     s->snk_h_set_y(5);  SNK_CHECK(308);
@@ -551,8 +555,8 @@ void others()
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(310);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            comp.append(py::init(py::make<Wider>(), py::init(py::make<Wide>(), 1.0, 2.0, 3.0, 4.0),
-                    py::small(i)));
+            comp.append(py::init_fresh(py::make<Wider>(),
+                    py::init(py::make<Wide>(), 1.0, 2.0, 3.0, 4.0), py::small(i)));
         }
     }
     list<Wider*> ws = comp;  SNK_KEEP(ws); SNK_DROP(comp);

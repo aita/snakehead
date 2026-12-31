@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file match_or_tested.cppm match_or_tested.py
 30 7 class Neg:
-43 12 class Test:
-57 18 class Leaf:
-70 26 class Holder:
+47 12 class Test:
+66 18 class Leaf:
+83 26 class Holder:
 file match_or_tested.impl.cpp match_or_tested.py
 52 30 def last(h: Holder) -> int:
 56 31 match h.e:
@@ -37,8 +37,8 @@ f 89 133 40 first
 174 51 match e:
 f 137 175 50 three
 178 60 nodes: list[Node] = [Neg(1), Test("none", 2), Test("leaf", 3), Leaf(4), Test("y", 5), Test("z", 6)]
-195 61 print([last(Holder(e)) for e in nodes])
-209 62 print([first(e) for e in nodes])
-219 63 print([three(e) for e in nodes], three(None))
-f 179 235 1 <module>
-239 60 nodes: list[Node] = [Neg(1), Test("none", 2), Test("leaf", 3), Leaf(4), Test("y", 5), Test("z", 6)]
+197 61 print([last(Holder(e)) for e in nodes])
+212 62 print([first(e) for e in nodes])
+222 63 print([three(e) for e in nodes], three(None))
+f 179 238 1 <module>
+242 60 nodes: list[Node] = [Neg(1), Test("none", 2), Test("leaf", 3), Leaf(4), Test("y", 5), Test("z", 6)]

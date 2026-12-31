@@ -232,6 +232,11 @@ struct Box : Object {
 
     // (the __init__ @dataclass generates)
     void init_(S* s, Int n);
+    inline void init_fresh_(S* s, Int n)
+    {
+        this->s.fresh(s);
+        this->n = py::stored_fresh<Int>(this, n);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Box* snk_h_other) const;

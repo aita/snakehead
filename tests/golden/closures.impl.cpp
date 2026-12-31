@@ -330,9 +330,9 @@ void main()
             SNK_KEEP(compose_1); SNK_DROP(add5); SNK_CHECK(108);
     Int result_4 = compose_1(Int(4));  SNK_KEEP(result_4); SNK_DROP(compose_1); SNK_CHECK_GC(108);
     py::print(result_3, result_4);  SNK_CHECK_GC(108);
-    list<Item*> items{py::init(py::make<Item>(), "apple", 120),
-            py::init(py::make<Item>(), "pear", 80), py::init(py::make<Item>(), "fig", 300)};
-            SNK_KEEP(items);
+    list<Item*> items{py::init_fresh(py::make<Item>(), "apple", 120),
+            py::init_fresh(py::make<Item>(), "pear", 80),
+            py::init_fresh(py::make<Item>(), "fig", 300)};  SNK_KEEP(items);
     std::int64_t limit = 100;
     // L111: print(count_if(items, lambda it: it.price > limit), count_if(items, lambda it:
     //         len(it.name) == 4))

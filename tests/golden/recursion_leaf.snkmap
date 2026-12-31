@@ -2,13 +2,13 @@ snakehead-sourcemap 1
 file recursion_leaf.cppm recursion_leaf.py
 0 259 main()
 32 22 class Point:
-55 38 class Row:
-71 50 class Block:
-88 62 class Large:
-104 173 class Made:
-117 186 class Text:
-128 191 class Shown(Text):
-178 212 f: Callable[[int], int] = lambda v: v
+60 38 class Row:
+76 50 class Block:
+93 62 class Large:
+109 173 class Made:
+122 186 class Text:
+133 191 class Shown(Text):
+183 212 f: Callable[[int], int] = lambda v: v
 file recursion_leaf.impl.cpp recursion_leaf.py
 0 259 main()
 33 26 def total(self) -> int:

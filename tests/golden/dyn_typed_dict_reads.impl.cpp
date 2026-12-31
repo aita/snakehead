@@ -53,7 +53,7 @@ void Shop::init_()
             dict<str, dict<str, Int>>{{"a", dict<str, Int>{{"b", 1}}}, {"c", dict<str, Int>()}});
             SNK_GC();
     this->items = py::stored<dict<str, Item*>>(this,
-            dict<str, Item*>{{"i", py::init(py::make<Item>(), "i", 1)}});
+            dict<str, Item*>{{"i", py::init_fresh(py::make<Item>(), "i", 1)}});
     this->flags = py::stored<dict<Int, bool>>(this, dict<Int, bool>{{1, true}, {2, false}});
     this->empty = py::stored<dict<str, Int>>(this, dict<str, Int>());  SNK_GC();
     this->nums = py::stored<set<Int>>(this, py::set_constant<Int>({5, 1, 9, 33}));  SNK_GC();
@@ -426,7 +426,7 @@ void main()
             ? py::dyn::boxed(py::dyn::as_a<Shop>(shop->value)->items)
             : py::dyn::getattr(site_items_1, shop->value);  SNK_KEEP(tmp_15); SNK_CHECK_GC(131);
     Any tmp_16 = py::dyn::run(py::dyn::Op(49), "dict_of",
-            {py::box(str("i")), py::box(py::init(py::make<Item>(), "i", 1))});
+            {py::box(str("i")), py::box(py::init_fresh(py::make<Item>(), "i", 1))});
             SNK_KEEP(tmp_16); SNK_CHECK_GC(131);
     dyn_typed_dict_reads::both("items", tmp_15, tmp_16, dyn_typed_dict_reads::DICT);
             SNK_CHECK(131);

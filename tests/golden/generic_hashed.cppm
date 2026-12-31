@@ -56,6 +56,11 @@ struct Other : Object {
 
     // (the __init__ @dataclass generates)
     void init_(str s, const Key& k);
+    inline void init_fresh_(str s, const Key& k)
+    {
+        this->s = py::stored_fresh<str>(this, s);
+        this->k = py::stored_fresh<Key>(this, k);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

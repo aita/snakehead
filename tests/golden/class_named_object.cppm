@@ -30,6 +30,10 @@ struct Object_ : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int n);
+    inline void init_fresh_(Int n)
+    {
+        this->n = py::stored_fresh<Int>(this, n);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -47,6 +51,11 @@ struct Holder : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Object_* o, list<Object_*> more);
+    inline void init_fresh_(Object_* o, list<Object_*> more)
+    {
+        this->o.fresh(o);
+        this->more = py::stored_fresh<list<Object_*>>(this, more);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

@@ -438,7 +438,8 @@ void snk_h_top()
             : py::dyn::callmethod(site_append_2, tmp_17, {Any()}));  SNK_CHECK_GC(93);
     // L94: print(r, Point((1, "p"), ["t", 5]))
     Any held94 = dynamic_bare_hints::r;  SNK_KEEP(held94);
-    Point* held94_2 = py::init(point_obj.make(), tuple_of<Any>{py::box(Int(1)), py::box(str("p"))},
+    Point* held94_2 = py::init_fresh(point_obj.make(),
+            tuple_of<Any>{py::box(Int(1)), py::box(str("p"))},
             list<Any>{py::box(str("t")), py::box(Int(5))});  SNK_KEEP(held94_2); SNK_GC();
     py::print_in_turn(held94, held94_2);  SNK_CHECK_GC(94);
     // L95: print(pairs([(1, 2), ("a", None)], {"a": [1, "z"]}), numbered({3, 1, 2}, (1,)))

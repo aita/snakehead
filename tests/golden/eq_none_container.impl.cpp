@@ -91,12 +91,12 @@ void main()
     bool value_2 = py::py_eq(ks, ys);  SNK_DROP(ks, ys); SNK_CHECK_GC(29);
     py::print(tmp_4, value_1, value_2);  SNK_GC();
     // L30: print(H(k) == H(None), H(None) == H(k), H(None) == H(None))
-    bool eq_1 = py::init(h_obj.make(), k)->eq_(py::init(h_obj_1.make(), nullptr));
+    bool eq_1 = py::init_fresh(h_obj.make(), k)->eq_(py::init_fresh(h_obj_1.make(), nullptr));
             SNK_CHECK_GC(30);
-    bool eq_2 = py::init(h_obj_2.make(), nullptr)->eq_(py::init(h_obj_3.make(), k));
+    bool eq_2 = py::init_fresh(h_obj_2.make(), nullptr)->eq_(py::init_fresh(h_obj_3.make(), k));
             SNK_DROP(k); SNK_CHECK_GC(30);
-    bool eq_3 = py::init(h_obj_4.make(), nullptr)->eq_(py::init(h_obj_5.make(), nullptr));
-            SNK_CHECK_GC(30);
+    bool eq_3 = py::init_fresh(h_obj_4.make(),
+            nullptr)->eq_(py::init_fresh(h_obj_5.make(), nullptr));  SNK_CHECK_GC(30);
     py::print(eq_1, eq_2, eq_3);  SNK_GC();
     list<K*> zs{py::init(py::make<K>(), 2), nullptr};  SNK_KEEP(zs);
     py::py_remove(zs, nullptr);  SNK_CHECK_GC(32);

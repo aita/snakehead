@@ -4,10 +4,10 @@ file match_or_nested.cppm match_or_nested.py
 59 8 class TInt:
 73 13 class TStr:
 87 18 class TList:
-106 23 class TFun:
-127 29 class TPair:
-148 96 class Shape:
-162 103 class Dot(Shape):
+110 23 class TFun:
+138 29 class TPair:
+166 96 class Shape:
+180 103 class Dot(Shape):
 file match_or_nested.impl.cpp match_or_nested.py
 0 190 main()
 g 30
@@ -146,19 +146,19 @@ f 1048 1083 155 ends
 1092 167 li, ls = TList(i), TList(s)
 1098 168 f = TFun((i, s), i)
 1124 169 ts: list[Ty] = [i, s, li, ls, f, TFun((), s), TList(li), TFun((), ls), TPair(i, ls, 0), TPair(li, s, 2), TPair(s, li, 3),
-1179 171 print([ints(t) for t in ts])
-1187 172 for t in ts:
-1191 173 print(inner(t), captured_last(t))
-1195 174 print(loop(ts), loop([li, i, s]), loop([i, TFun((), s), s]))
-1211 175 for sh in [Dot("d", (0, 4), []), Shape("s", (0, 4), [1, 2, 3]), Shape("s", (5, 0), []), Shape("any", (1, 2), []),
-1222 177 print(shapes(sh))
-1227 178 print(shapes(None))
-1229 179 more: list[Ty] = [TFun((s, i, s), s), TFun((s,), s), TList(TFun((s, s), i))]
-1251 180 for t in ts + more:
-1257 181 print(params(t))
-1263 182 print(ends(()), ends((s,)), ends((s, i, li)))
-1276 183 for d in [{"a": [1, 2]}, {"b": [1, 2]}, {"a": [1], "b": [7], "c": [3]}, {"a": [6]}, {"d": [4, 5, 6]}, {"e": [1]}]:
-1285 184 print(table(d))
-1290 185 print([[both(a, b) for b in ts[2:9]] for a in ts[2:9]])
-1309 186 print([[two(a, b) for b in ts[:8]] for a in ts[:8]])
-f 1087 1327 165 main
+1182 171 print([ints(t) for t in ts])
+1190 172 for t in ts:
+1194 173 print(inner(t), captured_last(t))
+1198 174 print(loop(ts), loop([li, i, s]), loop([i, TFun((), s), s]))
+1215 175 for sh in [Dot("d", (0, 4), []), Shape("s", (0, 4), [1, 2, 3]), Shape("s", (5, 0), []), Shape("any", (1, 2), []),
+1226 177 print(shapes(sh))
+1231 178 print(shapes(None))
+1233 179 more: list[Ty] = [TFun((s, i, s), s), TFun((s,), s), TList(TFun((s, s), i))]
+1255 180 for t in ts + more:
+1261 181 print(params(t))
+1267 182 print(ends(()), ends((s,)), ends((s, i, li)))
+1280 183 for d in [{"a": [1, 2]}, {"b": [1, 2]}, {"a": [1], "b": [7], "c": [3]}, {"a": [6]}, {"d": [4, 5, 6]}, {"e": [1]}]:
+1289 184 print(table(d))
+1294 185 print([[both(a, b) for b in ts[2:9]] for a in ts[2:9]])
+1313 186 print([[two(a, b) for b in ts[:8]] for a in ts[:8]])
+f 1087 1331 165 main

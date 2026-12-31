@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file replace_of_expression.cppm replace_of_expression.py
 30 8 class A:
-47 14 class H:
+52 14 class H:
 file replace_of_expression.impl.cpp replace_of_expression.py
 g 34
 g 47

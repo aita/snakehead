@@ -72,6 +72,12 @@ struct Box : Object {
     // (the __init__ @dataclass generates)
     void init_(std::variant<double, Int> v,
             std::variant<double, Int> w = std::variant<double, Int>{std::in_place_index<1>, 7});
+    inline void init_fresh_(std::variant<double, Int> v,
+            std::variant<double, Int> w = std::variant<double, Int>{std::in_place_index<1>, 7})
+    {
+        this->v = py::stored_fresh<std::variant<double, Int>>(this, v);
+        this->w = py::stored_fresh<std::variant<double, Int>>(this, w);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;
@@ -151,7 +157,7 @@ template <> inline void one<Int>(Int v)
     py::print(show_1, show_none_1, show_str_1, show_default_1, show_default_2,
             dynamic_int_or_float::union_text_(snk_u), dynamic_int_or_float::union_text_(result_2));
             SNK_CHECK_GC(52);
-    Box* b = py::init(py::make<Box>(), std::variant<double, Int>{std::in_place_index<1>, v},
+    Box* b = py::init_fresh(py::make<Box>(), std::variant<double, Int>{std::in_place_index<1>, v},
             std::variant<double, Int>{std::in_place_index<1>, 7});  SNK_KEEP(b);
     // L54: print(b, b.v, isinstance(b.v, int))
     std::variant<double, Int> print_arg1 = b->v;  SNK_KEEP(print_arg1);
@@ -311,7 +317,7 @@ template <> inline void one<double>(double v)
     py::print(show_1, show_none_1, show_str_1, show_default_1, show_default_2,
             dynamic_int_or_float::union_text_(snk_u), dynamic_int_or_float::union_text_(result_2));
             SNK_CHECK_GC(52);
-    Box* b = py::init(py::make<Box>(), std::variant<double, Int>{std::in_place_index<0>, v},
+    Box* b = py::init_fresh(py::make<Box>(), std::variant<double, Int>{std::in_place_index<0>, v},
             std::variant<double, Int>{std::in_place_index<1>, 7});  SNK_KEEP(b);
     // L54: print(b, b.v, isinstance(b.v, int))
     std::variant<double, Int> print_arg1 = b->v;  SNK_KEEP(print_arg1);

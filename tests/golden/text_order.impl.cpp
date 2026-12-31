@@ -270,11 +270,11 @@ void snk_h_top()
             SNK_KEEP(value_12); SNK_DROP(_format_13, tmp_8, value_10, value_11); SNK_CHECK_GC(64);
     py::print(value_12);  SNK_DROP(value_12); SNK_CHECK_GC(64);
     // L65: print(f"{Pair(shown, count)} {count} {Pair(shown, count)}")
-    str _format_14 = py::init(pair_obj.make(), text_order::shown, text_order::count)->format_("");
-            SNK_KEEP(_format_14); SNK_CHECK_GC(65);
+    str _format_14 = py::init_fresh(pair_obj.make(), text_order::shown,
+            text_order::count)->format_("");  SNK_KEEP(_format_14); SNK_CHECK_GC(65);
     Int tmp_9 = py::int_text(text_order::count);  SNK_KEEP(tmp_9); SNK_CHECK_GC(65);
-    str _format_15 = py::init(pair_obj_1.make(), text_order::shown, text_order::count)->format_("");
-            SNK_KEEP(_format_15); SNK_CHECK_GC(65);
+    str _format_15 = py::init_fresh(pair_obj_1.make(), text_order::shown,
+            text_order::count)->format_("");  SNK_KEEP(_format_15); SNK_CHECK_GC(65);
     str value_13 = py::format(_format_14, " ", tmp_9, " ", _format_15);
             SNK_KEEP(value_13); SNK_DROP(_format_14, _format_15); SNK_CHECK_GC(65);
     py::print(value_13);  SNK_DROP(value_13); SNK_CHECK_GC(65);

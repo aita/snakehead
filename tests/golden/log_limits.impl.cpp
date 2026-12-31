@@ -514,8 +514,8 @@ ValueError* made(ValueError* cause, Int i)
     dict<str, Any> values = dict<str, Any>{{"msg", py::box(Int(1))}, {"msg_", py::box(Int(2))},
             {"time", py::box(Int(3))}, {"a", py::box(Int(4))}, {"msg__", py::box(Int(5))}};
             SNK_GC_WITH(r, values);
-    return py::init(py::make<::snk::_snakehead_log::Record>(), r->time_ns, r->level, r->logger,
-            r->msg, values, r->file,
+    return py::init_fresh(py::make<::snk::_snakehead_log::Record>(), r->time_ns, r->level,
+            r->logger, r->msg, values, r->file,
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
             3, {167772160u, 407897377u, 8673617u}}; return py::bigint::constant_int(k); }()),

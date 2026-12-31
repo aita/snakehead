@@ -24,21 +24,21 @@ file total_ordering.cppm total_ordering.py
 82 40 class ByGt:
 109 54 class ByGe:
 137 69 class Version:
-171 77 class Pre(Version):
-182 83 class Half:
-202 96 class Whole(Half):
-219 103 class Inherits(Half):
-236 108 class Raises:
-265 116 def largest[T: Ordered](xs: list[T]) -> T:
-270 117 best = xs[0]
-276 118 for x in xs[1:]:
-281 119 if x > best:
-283 120 best = x
-286 121 return best
-f 266 287 116 largest
-290 144 max(vs),
-297 145 sorted(vs),
-304 149 print(largest([ByLe(4), ByLe(7)]).n, reduce(lambda a, b: a if a >= b else b, vs))
+176 77 class Pre(Version):
+187 83 class Half:
+207 96 class Whole(Half):
+224 103 class Inherits(Half):
+241 108 class Raises:
+270 116 def largest[T: Ordered](xs: list[T]) -> T:
+275 117 best = xs[0]
+281 118 for x in xs[1:]:
+286 119 if x > best:
+288 120 best = x
+291 121 return best
+f 271 292 116 largest
+295 144 max(vs),
+302 145 sorted(vs),
+309 149 print(largest([ByLe(4), ByLe(7)]).n, reduce(lambda a, b: a if a >= b else b, vs))
 file total_ordering.impl.cpp total_ordering.py
 23 13 def __init__(self, n: int) -> None:
 25 14 self.n = n
@@ -166,13 +166,13 @@ f 527 540 149 <lambda>
 852 144 max(vs),
 854 145 sorted(vs),
 856 146 Pre(1, 1) >= Version(1, 1),
-862 147 Version(1, 1) >= Pre(1, 1),
-877 142 print(
-880 149 print(largest([ByLe(4), ByLe(7)]).n, reduce(lambda a, b: a if a >= b else b, vs))
-889 150 try:
-891 151 print(Raises() >= Raises())
-l 890 897
-899 153 print(e)
-l 898 901
-f 544 902 1 <module>
-906 4 import functools
+863 147 Version(1, 1) >= Pre(1, 1),
+878 142 print(
+881 149 print(largest([ByLe(4), ByLe(7)]).n, reduce(lambda a, b: a if a >= b else b, vs))
+890 150 try:
+892 151 print(Raises() >= Raises())
+l 891 898
+900 153 print(e)
+l 899 902
+f 544 903 1 <module>
+907 4 import functools

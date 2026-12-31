@@ -1,13 +1,13 @@
 snakehead-sourcemap 1
 file exhausted_cases.cppm exhausted_cases.py
 93 9 class Circle:
-106 14 class Rect:
-120 20 class Dot:
-129 25 class Pair(NamedTuple):
-146 123 class Box[T]:
-159 124 def __init__(self, x: T) -> None:
-161 125 self.x = x
-176 166 class Holder:
+110 14 class Rect:
+129 20 class Dot:
+138 25 class Pair(NamedTuple):
+160 123 class Box[T]:
+173 124 def __init__(self, x: T) -> None:
+175 125 self.x = x
+190 166 class Holder:
 file exhausted_cases.impl.cpp exhausted_cases.py
 52 167 def __init__(self, held: Circle | Rect) -> None:
 54 168 self.held = held

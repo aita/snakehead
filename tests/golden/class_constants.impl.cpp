@@ -326,10 +326,10 @@ void main()
     Shape* make_3 = class_constants::make(1);  SNK_KEEP(make_3); SNK_CHECK(128);
     py::print(get0_names_3, get0_sides_2, make_3->snk_h_get0_SCALE());
             SNK_DROP(make_3, get0_names_3); SNK_CHECK_GC(128);
-    Item* i = py::init(item_obj.make(), "a", 1);  SNK_KEEP(i); SNK_GC();
+    Item* i = py::init_fresh(item_obj.make(), "a", 1);  SNK_KEEP(i); SNK_GC();
     // L130: print(i, i.ok(), Item("c", 2).ok(), Item.rate, i.names, Item.KINDS)
     bool print_arg1 = i->ok();  SNK_CHECK(130);
-    bool print_arg2 = py::init(item_obj_1.make(), "c", 2)->ok();  SNK_CHECK_GC(130);
+    bool print_arg2 = py::init_fresh(item_obj_1.make(), "c", 2)->ok();  SNK_CHECK_GC(130);
     list<str> print_arg4 = i->snk_h_get0_names();  SNK_KEEP(print_arg4);
     tuple_of<str> print_arg5 = class_constants::snk_h_class_ItemZd_KINDS;  SNK_KEEP(print_arg5);
     py::print(py::text_of(i), print_arg1, print_arg2, Item::rate, print_arg4, print_arg5);

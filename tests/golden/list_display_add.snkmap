@@ -2,7 +2,7 @@ snakehead-sourcemap 1
 file list_display_add.cppm list_display_add.py
 31 8 class A:
 46 13 class B:
-64 35 class H:
+68 35 class H:
 file list_display_add.impl.cpp list_display_add.py
 g 28
 g 34
@@ -20,20 +20,20 @@ f 75 82 21 g
 85 25 xs: list[A | B] = [A(0)]
 95 26 print(f(xs), g(xs))
 99 27 xs += [B("z")]
-102 28 xs.extend([A(4)])
-104 29 ys: list[int | None] = [1]
-106 30 print(xs, ys + [None], [None] + ys)
-110 31 n = 3
-112 32 print([1, 2] + [n], ys + ([None] if n > 2 else []), xs + [] == xs, g([]) + [A(7)])
-125 40 h = H()
-127 41 h.xs += [A(1)]
-129 42 h.xs = [B("q")] + h.xs
-132 43 d: dict[str, list[A | B]] = {"k": []}
-135 44 d["k"] += [B("v")]
-142 45 zs: list[tuple[str, int | None]] = []
-144 46 zs += [("a", None)]
-148 47 zs = zs + [("b", 1)]
-151 48 fl: list[float] = [1.5] + [2.5]
-153 49 print(h.xs, d, zs, fl)
-f 86 155 1 <module>
-159 25 xs: list[A | B] = [A(0)]
+103 28 xs.extend([A(4)])
+105 29 ys: list[int | None] = [1]
+107 30 print(xs, ys + [None], [None] + ys)
+111 31 n = 3
+113 32 print([1, 2] + [n], ys + ([None] if n > 2 else []), xs + [] == xs, g([]) + [A(7)])
+126 40 h = H()
+128 41 h.xs += [A(1)]
+130 42 h.xs = [B("q")] + h.xs
+133 43 d: dict[str, list[A | B]] = {"k": []}
+136 44 d["k"] += [B("v")]
+143 45 zs: list[tuple[str, int | None]] = []
+145 46 zs += [("a", None)]
+149 47 zs = zs + [("b", 1)]
+152 48 fl: list[float] = [1.5] + [2.5]
+154 49 print(h.xs, d, zs, fl)
+f 86 156 1 <module>
+160 25 xs: list[A | B] = [A(0)]

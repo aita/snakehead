@@ -36,6 +36,10 @@ struct L : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int h = 0);
+    inline void init_fresh_(Int h = 0)
+    {
+        this->h = py::stored_fresh<Int>(this, h);
+    }
 
     // (the __repr__ @dataclass generates)
     virtual str repr_() const;
@@ -58,6 +62,11 @@ struct M : L {
 
     // (the __init__ @dataclass generates)
     void init_(Int h = 0, str z = "z");
+    inline void init_fresh_(Int h = 0, str z = "z")
+    {
+        this->h = py::stored_fresh<Int>(this, h);
+        this->z = py::stored_fresh<str>(this, z);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const override;
@@ -130,6 +139,10 @@ struct F : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int a = 1);
+    inline void init_fresh_(Int a = 1)
+    {
+        this->a = py::stored_fresh<Int>(this, a);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

@@ -275,7 +275,7 @@ file collections.impl.cpp ../../stdlib/collections.py
 file std_deque.cppm std_deque.py
 31 8 class E:
 47 20 class P:
-75 179 print(fs, sum(fs, 0.0), max(fs), sorted(fs, reverse=True), list(map(str, fs)))
+80 179 print(fs, sum(fs, 0.0), max(fs), sorted(fs, reverse=True), list(map(str, fs)))
 file std_deque.impl.cpp std_deque.py
 31 9 def __init__(self, d: "deque[E]") -> None:
 33 10 self.d = d
@@ -449,37 +449,37 @@ f 276 280 179 <lambda>
 430 171 show("maxlen 0", z)
 431 172 ps = deque([P(1, "a"), P(2, "b")])
 437 173 print(ps, P(2, "b") in ps, ps.index(P(2, "b")), ps.count(P(3, "c")))
-443 174 ps.remove(P(1, "a"))
-445 175 print(ps, ps == deque([P(2, "b")]))
-453 176 n: deque[deque[int]] = deque([deque([1]), deque([2])])
-466 177 print(n, deque([2]) in n)
-471 178 fs = deque([1.5, 2.5])
-476 179 print(fs, sum(fs, 0.0), max(fs), sorted(fs, reverse=True), list(map(str, fs)))
-l 482 491
-l 492 493
-l 504 512
-l 513 514
-l 524 527
-l 528 529
-l 540 544
-l 545 546
-550 180 for i, x in enumerate(deque("ab")):
-567 181 print(i, x)
-l 561 570
-l 571 572
-573 182 it = iter(d)
-575 183 print(next(it), next(it))
-578 184 d.pop()
-579 185 try:
-580 186 next(it)
-l 580 581
-583 188 print(e)
-l 582 585
-586 189 for how in range(11):
-589 190 mutate(how)
-592 191 errors()
-f 284 593 121 main
-596 4 from collections import deque
-600 194 main()
-f 597 601 1 <module>
-605 4 from collections import deque
+444 174 ps.remove(P(1, "a"))
+446 175 print(ps, ps == deque([P(2, "b")]))
+454 176 n: deque[deque[int]] = deque([deque([1]), deque([2])])
+467 177 print(n, deque([2]) in n)
+472 178 fs = deque([1.5, 2.5])
+477 179 print(fs, sum(fs, 0.0), max(fs), sorted(fs, reverse=True), list(map(str, fs)))
+l 483 492
+l 493 494
+l 505 513
+l 514 515
+l 525 528
+l 529 530
+l 541 545
+l 546 547
+551 180 for i, x in enumerate(deque("ab")):
+568 181 print(i, x)
+l 562 571
+l 572 573
+574 182 it = iter(d)
+576 183 print(next(it), next(it))
+579 184 d.pop()
+580 185 try:
+581 186 next(it)
+l 581 582
+584 188 print(e)
+l 583 586
+587 189 for how in range(11):
+590 190 mutate(how)
+593 191 errors()
+f 284 594 121 main
+597 4 from collections import deque
+601 194 main()
+f 598 602 1 <module>
+606 4 from collections import deque

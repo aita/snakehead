@@ -205,24 +205,24 @@ void main()
     str drop_first_2 = c->drop_first();  SNK_CHECK(84);
     str drop_first_3 = c->drop_first();  SNK_DROP(c); SNK_CHECK(84);
     py::print(drop_first_1, drop_first_2, drop_first_3);  SNK_CHECK_GC(84);
-    Tagged* a = py::init(py::make<Tagged>(),
+    Tagged* a = py::init_fresh(py::make<Tagged>(),
             std::variant<Int, str, std::monostate>{std::in_place_index<0>, 1},
             list<std::variant<Int, str>>{std::variant<Int, str>{std::in_place_index<0>, 1},
             std::variant<Int, str>{std::in_place_index<1>, "x"}});  SNK_KEEP(a);
     py::print(
-            a->eq_(py::init(py::make<Tagged>(),
+            a->eq_(py::init_fresh(py::make<Tagged>(),
             std::variant<Int, str, std::monostate>{std::in_place_index<0>, 1},
             list<std::variant<Int, str>>{std::variant<Int, str>{std::in_place_index<0>, 1},
             std::variant<Int, str>{std::in_place_index<1>, "x"}})),
-            a->eq_(py::init(py::make<Tagged>(),
+            a->eq_(py::init_fresh(py::make<Tagged>(),
             std::variant<Int, str, std::monostate>{std::in_place_index<1>, "1"},
             list<std::variant<Int, str>>{std::variant<Int, str>{std::in_place_index<0>, 1},
             std::variant<Int, str>{std::in_place_index<1>, "x"}})),
-            a->eq_(py::init(py::make<Tagged>(),
+            a->eq_(py::init_fresh(py::make<Tagged>(),
             std::variant<Int, str, std::monostate>{std::in_place_index<0>, 1},
             list<std::variant<Int, str>>{std::variant<Int, str>{std::in_place_index<1>, "1"},
             std::variant<Int, str>{std::in_place_index<1>, "x"}})),
-            !a->eq_(py::init(py::make<Tagged>(),
+            !a->eq_(py::init_fresh(py::make<Tagged>(),
             std::variant<Int, str, std::monostate>{std::in_place_index<2>},
             list<std::variant<Int, str>>())));  SNK_DROP(a); SNK_GC();
 }

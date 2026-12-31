@@ -60,6 +60,11 @@ struct D : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x, D* y = nullptr);
+    inline void init_fresh_(Int x, D* y = nullptr)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+        this->y.fresh(y);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

@@ -1,10 +1,10 @@
 snakehead-sourcemap 1
 file union_fields.cppm union_fields.py
 55 8 class A:
-69 14 class B:
-83 20 class C:
-92 29 class D:
-105 34 class Plain:
+74 14 class B:
+93 20 class C:
+102 29 class D:
+120 34 class Plain:
 file union_fields.impl.cpp union_fields.py
 50 35 def __init__(self, line: int) -> None:
 54 36 self.line = line

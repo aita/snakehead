@@ -512,8 +512,8 @@ file random.cpp ../../stdlib/random.py
 file mixed.hpp mixed.py
 0 107 main()
 30 14 class Item:
-50 20 class Node:
-64 64 def evens(n: int) -> Iterator[int]:
+56 20 class Node:
+70 64 def evens(n: int) -> Iterator[int]:
 file mixed.cpp mixed.py
 0 107 main()
 g 29
@@ -586,16 +586,16 @@ f 171 188 53 minmax
 237 93 if i % 4 == 1:
 238 94 continue
 240 95 items.append(Item(i, float(i) * SCALE))
-241 96 if len(items) > 6:
-242 97 break
-245 98 s = 0.0
-246 99 for it in items:
-247 100 s += it.weight
-250 101 print("items", len(items), s, items[-1])
-256 102 flag = len(items) > 3 and s > 1.0 or len(items) == 0
-257 103 print("flag", flag, not flag)
-f 192 258 72 main
-261 4 import random
-f 262 266 1 <module>
-284 72 def main() -> None:
-289 107 main()
+242 96 if len(items) > 6:
+243 97 break
+246 98 s = 0.0
+247 99 for it in items:
+248 100 s += it.weight
+251 101 print("items", len(items), s, items[-1])
+257 102 flag = len(items) > 3 and s > 1.0 or len(items) == 0
+258 103 print("flag", flag, not flag)
+f 192 259 72 main
+262 4 import random
+f 263 267 1 <module>
+285 72 def main() -> None:
+290 107 main()

@@ -4,64 +4,64 @@ file ordered_sorting.cppm ordered_sorting.py
 52 26 class Loud(V):
 63 32 class Bad(V):
 75 38 class D:
-111 79 self.xs.sort()
-120 83 return max(self.xs)
-129 71 class Bag[T: Ordered]:
-151 72 def __init__(self) -> None:
-155 73 self.xs: list[T] = []
-f 152 156 72 __init__
-159 75 def add(self, x: T) -> None:
-161 76 self.xs.append(x)
-165 78 def take(self) -> list[T]:
-170 79 self.xs.sort()
-173 80 return self.xs
-f 166 174 78 take
-177 82 def top(self) -> T:
-182 83 return max(self.xs)
-f 178 186 82 top
-204 88 return min(self.xs)
-213 86 class SubBag[T: Ordered](Bag[T]):
-225 87 def low(self) -> T:
-230 88 return min(self.xs)
-f 226 234 87 low
-257 79 self.xs.sort()
-f 258 264 79 <lambda>
-266 83 return max(self.xs)
-f 267 273 83 <lambda>
-277 88 return min(self.xs)
-f 278 284 88 <lambda>
-287 44 return sorted(xs)[len(xs) // 2]
-f 295 301 44 <lambda>
-306 43 def middle[T: Ordered](xs: list[T]) -> T:
-311 44 return sorted(xs)[len(xs) // 2]
-f 307 316 43 middle
-319 47 def outer[T: Ordered](xs: list[T]) -> T:
-324 48 return middle(xs)
-f 320 326 47 outer
-329 52 return min(xs), max(xs)
-f 337 343 52 <lambda>
-f 356 362 52 <lambda>
-367 51 def ends[T: Ordered](xs: list[T]) -> tuple[T, T]:
-372 52 return min(xs), max(xs)
-f 368 376 51 ends
-379 56 return max(a, b)
-f 387 393 56 <lambda>
-398 55 def larger[T: Ordered](a: T, b: T) -> T:
-403 56 return max(a, b)
-f 399 407 55 larger
-410 60 return min(xs, default=other)
-f 418 424 60 <lambda>
-429 59 def least[T: Ordered](xs: list[T], other: T) -> T:
-434 60 return min(xs, default=other)
-f 430 437 59 least
-440 64 xs.sort(reverse=True)
-f 448 454 64 <lambda>
-459 63 def down[T: Ordered](xs: list[T]) -> None:
-463 64 xs.sort(reverse=True)
-f 460 464 63 down
-467 67 def only_ints[T: Ordered](xs: list[T]) -> list[T]:
-471 68 return sorted(xs, reverse=True)
-f 468 472 67 only_ints
+116 79 self.xs.sort()
+125 83 return max(self.xs)
+134 71 class Bag[T: Ordered]:
+156 72 def __init__(self) -> None:
+160 73 self.xs: list[T] = []
+f 157 161 72 __init__
+164 75 def add(self, x: T) -> None:
+166 76 self.xs.append(x)
+170 78 def take(self) -> list[T]:
+175 79 self.xs.sort()
+178 80 return self.xs
+f 171 179 78 take
+182 82 def top(self) -> T:
+187 83 return max(self.xs)
+f 183 191 82 top
+209 88 return min(self.xs)
+218 86 class SubBag[T: Ordered](Bag[T]):
+230 87 def low(self) -> T:
+235 88 return min(self.xs)
+f 231 239 87 low
+262 79 self.xs.sort()
+f 263 269 79 <lambda>
+271 83 return max(self.xs)
+f 272 278 83 <lambda>
+282 88 return min(self.xs)
+f 283 289 88 <lambda>
+292 44 return sorted(xs)[len(xs) // 2]
+f 300 306 44 <lambda>
+311 43 def middle[T: Ordered](xs: list[T]) -> T:
+316 44 return sorted(xs)[len(xs) // 2]
+f 312 321 43 middle
+324 47 def outer[T: Ordered](xs: list[T]) -> T:
+329 48 return middle(xs)
+f 325 331 47 outer
+334 52 return min(xs), max(xs)
+f 342 348 52 <lambda>
+f 361 367 52 <lambda>
+372 51 def ends[T: Ordered](xs: list[T]) -> tuple[T, T]:
+377 52 return min(xs), max(xs)
+f 373 381 51 ends
+384 56 return max(a, b)
+f 392 398 56 <lambda>
+403 55 def larger[T: Ordered](a: T, b: T) -> T:
+408 56 return max(a, b)
+f 404 412 55 larger
+415 60 return min(xs, default=other)
+f 423 429 60 <lambda>
+434 59 def least[T: Ordered](xs: list[T], other: T) -> T:
+439 60 return min(xs, default=other)
+f 435 442 59 least
+445 64 xs.sort(reverse=True)
+f 453 459 64 <lambda>
+464 63 def down[T: Ordered](xs: list[T]) -> None:
+468 64 xs.sort(reverse=True)
+f 465 469 63 down
+472 67 def only_ints[T: Ordered](xs: list[T]) -> list[T]:
+476 68 return sorted(xs, reverse=True)
+f 473 477 67 only_ints
 file ordered_sorting.impl.cpp ordered_sorting.py
 21 9 def __init__(self, n: int, tag: str = "") -> None:
 23 10 self.n = n

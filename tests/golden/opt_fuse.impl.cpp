@@ -1446,9 +1446,9 @@ void main()
     opt_fuse::effects();  SNK_CHECK(171);
     opt_fuse::empty(list<Int>{1}.slice(1, py::int_constant<std::int64_t{9223372036854775807}>()));
             SNK_CHECK_GC(172);
-    opt_fuse::nested(list<Row*>{py::init(py::make<Row>(), list<Int>{1, 2, 3}),
-            py::init(py::make<Row>(), list<Int>{10, 0}),
-            py::init(py::make<Row>(), list<Int>{7, 7, 7, 7})});  SNK_CHECK(173);
+    opt_fuse::nested(list<Row*>{py::init_fresh(py::make<Row>(), list<Int>{1, 2, 3}),
+            py::init_fresh(py::make<Row>(), list<Int>{10, 0}),
+            py::init_fresh(py::make<Row>(), list<Int>{7, 7, 7, 7})});  SNK_CHECK(173);
     // L174: print(list(running([2, 9, 4])))
     list<Int> comp;  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);

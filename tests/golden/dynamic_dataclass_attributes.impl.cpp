@@ -399,9 +399,9 @@ void snk_h_top()
     dynamic_dataclass_attributes::generated(py::init(py::make<G>(), 0, list<Int>()));
             SNK_CHECK_GC(56);
     // L57: print(M(5), M(5) == M(5))
-    M* print_arg0 = py::init(m_obj.make(), 5, "z");  SNK_KEEP(print_arg0); SNK_GC();
-    bool print_arg1 = py::init(m_obj_1.make(), 5, "z")->eq_(py::init(m_obj_2.make(), 5, "z"));
-            SNK_GC();
+    M* print_arg0 = py::init_fresh(m_obj.make(), 5, "z");  SNK_KEEP(print_arg0); SNK_GC();
+    bool print_arg1 = py::init_fresh(m_obj_1.make(), 5,
+            "z")->eq_(py::init_fresh(m_obj_2.make(), 5, "z"));  SNK_GC();
     py::print(py::text_of(print_arg0), print_arg1);  SNK_DROP(print_arg0); SNK_CHECK_GC(57);
 
     // L79: print(swap(A(3)))
@@ -412,7 +412,7 @@ void snk_h_top()
             SNK_GC();
     dynamic_dataclass_attributes::snk_h_set_Zudyncls_FZd_k = true;
 
-    dynamic_dataclass_attributes::refused(py::init(py::make<F>(), 1));  SNK_CHECK(97);
+    dynamic_dataclass_attributes::refused(py::init_fresh(py::make<F>(), 1));  SNK_CHECK(97);
 }
 
 // The module's initialisation (dynamic_dataclass_attributes.py's top): it runs once, at the first

@@ -103,7 +103,7 @@ file string.impl.cpp ../../stdlib/string.py
 259 66 return _is_id_start(c) or ("0" <= c <= "9")
 file type_checking_reads.cppm type_checking_reads.py
 34 64 class Holder:
-67 80 print(list(map(lambda pi: pi + 1.0, [1.0])))
+71 80 print(list(map(lambda pi: pi + 1.0, [1.0])))
 file type_checking_reads.impl.cpp type_checking_reads.py
 38 67 def get(self) -> float:
 40 68 return self.pi

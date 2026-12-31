@@ -158,7 +158,7 @@ void write(Cell* c, Int who, ::snk::threading::Event* stop)
         py::store(c, c->text, py::stored<str>(c, value_6));
         // L55: c.link = Cell(n, (f"q{n}", n), "leaf")
         str value_7 = py::format("q", n);  SNK_CHECK(55);
-        py::store(c, c->link, py::init(py::make<Cell>(),
+        py::store(c, c->link, py::init_fresh(py::make<Cell>(),
                 std::variant<Int, str, std::monostate>{std::in_place_index<0>, n},
                 std::pair<str, Int>{value_7, n}, "leaf", nullptr));
     }
@@ -539,7 +539,7 @@ void main()
     bool snk_u_5 = py::py_eq(tmp_1, comp_3);  SNK_DROP(comp_3, tmp_1); SNK_GC();
     py::print(snk_u_4, snk_u_5, xs);  SNK_DROP(xs); SNK_CHECK_GC(128);
 
-    Cell* c = py::init(py::make<Cell>(),
+    Cell* c = py::init_fresh(py::make<Cell>(),
             std::variant<Int, str, std::monostate>{std::in_place_index<0>, 0},
             std::pair<str, Int>{"p0", 0}, "text 0", nullptr);  SNK_KEEP(c);
     ::snk::threading::Event* stop = py::init_rooted(py::make<::snk::threading::Event>());

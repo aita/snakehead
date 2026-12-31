@@ -47,7 +47,7 @@ SNK_SMALL Int P2::dist(P2* b)
 // L52: @chk def plus(self, o: "P2") -> "P2":
 SNK_SMALL P2* P2::_decorated_decorators_methods_classes_2_P2_plus(P2* o)
 {
-    return py::init(py::make<P2>(), this->x + o->x);
+    return py::init_fresh(py::make<P2>(), this->x + o->x);
 }
 
 // L52: chk def plus(self, o: "P2") -> "P2":
@@ -226,8 +226,8 @@ void main()
     Int val_1 = b->val();  SNK_KEEP(val_1); SNK_DROP(b); SNK_CHECK(105);
     str get_2 = py::init(box_obj_1.make(), "s")->get();  SNK_KEEP(get_2); SNK_CHECK_GC(105);
     py::print(get_1, val_1, get_2);  SNK_DROP(get_2); SNK_CHECK_GC(105);
-    auto held = std::pair<P2*, P2*>{py::init(py::make<P2>(), 1), py::init(py::make<P2>(), 5)};
-            SNK_KEEP(held);
+    auto held = std::pair<P2*, P2*>{py::init_fresh(py::make<P2>(), 1),
+            py::init_fresh(py::make<P2>(), 5)};  SNK_KEEP(held);
     auto& [p, q] = held;
     // L107: print(p.dist(q), q.dist(p), p.plus(q).x, p == q)
     Int snk_u = p->dist(q);  SNK_KEEP(snk_u);

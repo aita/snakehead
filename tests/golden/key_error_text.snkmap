@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file key_error_text.cppm key_error_text.py
 153 18 class Spot:
-178 23 class Named:
+183 23 class Named:
 file key_error_text.impl.cpp key_error_text.py
 g 38
 g 44

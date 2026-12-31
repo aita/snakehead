@@ -16,11 +16,11 @@ f 90 94 28 __init__
 163 59 print(self.tag, self.x)
 f 160 164 58 show
 180 63 class Pair[T: (int, float)]:
-g 212
-g 225
-231 67 def total(self) -> T:
-235 68 return self.a + self.b
-f 232 236 67 total
+g 217
+g 230
+236 67 def total(self) -> T:
+240 68 return self.a + self.b
+f 237 241 67 total
 file generic_class_constrained.impl.cpp generic_class_constrained.py
 0 104 main()
 28 11 def __init__(self, x: T) -> None:

@@ -563,10 +563,10 @@ file abc.cppm ../../stdlib/abc.py
 file abc.impl.cpp ../../stdlib/abc.py
 file dynamic_import_dataclasses.cppm dynamic_import_dataclasses.py
 30 5 class J:
-43 9 class E(enum.Enum): A = 1
-51 10 class I(enum.IntEnum): B = 2
-59 11 class S(abc.ABC):
-71 14 class T(S):
+48 9 class E(enum.Enum): A = 1
+56 10 class I(enum.IntEnum): B = 2
+64 11 class S(abc.ABC):
+76 14 class T(S):
 file dynamic_import_dataclasses.impl.cpp dynamic_import_dataclasses.py
 34 13 def f(self): ...
 f 35 40 13 f

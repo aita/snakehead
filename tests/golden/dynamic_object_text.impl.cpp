@@ -156,12 +156,12 @@ void snk_h_top()
     py::stack<E> e_obj;  SNK_KEEP(e_obj);
     py::stack<V> v_obj;  SNK_KEEP(v_obj);
     dynamic_object_text::d = py::stored_global<D*>(
-            py::init(py::make<D>(), py::init(py::make<V>(), 1), 2));
+            py::init_fresh(py::make<D>(), py::init(py::make<V>(), 1), 2));
     dynamic_object_text::f(dynamic_object_text::d, list<V*>{py::init(py::make<V>(), 1)});
             SNK_CHECK_GC(18);
     // L18: print(cut(str(E(d))), cut(str({"a": d})), cut(str((V(1), 1))), cut(str([V(3)])),
     //         cut(str(V(2))))
-    str _str_1 = py::init(e_obj.make(), dynamic_object_text::d)->str_();
+    str _str_1 = py::init_fresh(e_obj.make(), dynamic_object_text::d)->str_();
             SNK_KEEP(_str_1); SNK_CHECK_GC(18);
     str cut_1 = dynamic_object_text::cut(_str_1);  SNK_KEEP(cut_1); SNK_DROP(_str_1); SNK_CHECK(18);
     str tmp_1 = str(repr_text(dict<str, D*>{{"a", dynamic_object_text::d}}));

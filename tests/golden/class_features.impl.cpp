@@ -182,18 +182,18 @@ void main()
     Item* c = py::init_rooted(py::make<Item>(), "apple", list<str>{"green"}, 1);
             SNK_KEEP(c); SNK_CHECK_GC(70);
     py::print(a->eq_(b), a->eq_(c), !a->eq_(c));  SNK_KEEP(b, c); SNK_GC();
-    Bag* bag1 = py::init(bag_obj.make(), list<Item*>{a, c}, dict<str, Int>{{"x", 1}}, nullptr);
-            SNK_KEEP(bag1); SNK_GC();
+    Bag* bag1 = py::init_fresh(bag_obj.make(), list<Item*>{a, c}, dict<str, Int>{{"x", 1}},
+            nullptr);  SNK_KEEP(bag1); SNK_GC();
     // L73: bag2 = Bag([b, Item("APPLE", ["green"])], {"x": 1})
     Item* item_1 = py::init_rooted(py::make<Item>(), "APPLE", list<str>{"green"}, 1);
             SNK_KEEP(item_1); SNK_CHECK_GC(73);
-    Bag* bag2 = py::init(bag_obj_1.make(), list<Item*>{b, item_1}, dict<str, Int>{{"x", 1}},
+    Bag* bag2 = py::init_fresh(bag_obj_1.make(), list<Item*>{b, item_1}, dict<str, Int>{{"x", 1}},
             nullptr);  SNK_KEEP(bag2); SNK_DROP(item_1); SNK_GC();
-    Bag* bag3 = py::init(bag_obj_2.make(), list<Item*>{b}, dict<str, Int>{{"x", 2}}, nullptr);
+    Bag* bag3 = py::init_fresh(bag_obj_2.make(), list<Item*>{b}, dict<str, Int>{{"x", 2}}, nullptr);
             SNK_KEEP(bag3); SNK_GC();
     py::print(bag1->eq_(bag2), bag1->eq_(bag3),
-            bag1->eq_(py::init(bag_obj_3.make(), list<Item*>{a, c}, dict<str, Int>{{"x", 1}}, a)));
-            SNK_DROP(bag1, bag2, bag3); SNK_GC();
+            bag1->eq_(py::init_fresh(bag_obj_3.make(), list<Item*>{a, c}, dict<str, Int>{{"x", 1}},
+            a)));  SNK_DROP(bag1, bag2, bag3); SNK_GC();
     list<Item*> items{a, c};  SNK_KEEP(items); SNK_DROP(c);
     // L77: print(b in items, Item("pear", []) in items, Item("pear", []) not in items)
     bool snk_u = py::py_contains(items, b);  SNK_GC();
@@ -230,12 +230,13 @@ void main()
             SNK_KEEP(item_7); SNK_DROP(a); SNK_GC();
     py::print(snk_u_3, item_7, seen.contains(py::init(key_obj_3.make(), 2, "b")));
             SNK_DROP(b, item_7, seen); SNK_CHECK_GC(86);
-    set<Point*> pts = set<Point*>{py::init(py::make<Point>(), 1, 2),
-            py::init(py::make<Point>(), 2, 1), py::init(py::make<Point>(), 0, 5)};  SNK_KEEP(pts);
-    py::print(py::len(pts), pts.contains(py::init(point_obj.make(), 3, 0)),
-            pts.contains(py::init(point_obj_1.make(), 1, 1)),
-            py::init(point_obj_2.make(), 1, 2)->eq_(py::init(point_obj_3.make(), 3, 0)));
-            SNK_DROP(pts); SNK_GC();
+    set<Point*> pts = set<Point*>{py::init_fresh(py::make<Point>(), 1, 2),
+            py::init_fresh(py::make<Point>(), 2, 1), py::init_fresh(py::make<Point>(), 0, 5)};
+            SNK_KEEP(pts);
+    py::print(py::len(pts), pts.contains(py::init_fresh(point_obj.make(), 3, 0)),
+            pts.contains(py::init_fresh(point_obj_1.make(), 1, 1)),
+            py::init_fresh(point_obj_2.make(), 1,
+            2)->eq_(py::init_fresh(point_obj_3.make(), 3, 0)));  SNK_DROP(pts); SNK_GC();
     Money m{1234};  SNK_KEEP(m);
     // L90: print(m, repr(m), str(m), f"{m}", [m, Money(5)])
     str print_arg1_2 = str(py::repr_text(m));  SNK_KEEP(print_arg1_2); SNK_CHECK_GC(90);

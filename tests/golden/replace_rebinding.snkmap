@@ -2,7 +2,7 @@ snakehead-sourcemap 1
 file replace_rebinding.cppm replace_rebinding.py
 0 38 main()
 29 8 class P:
-53 25 def change() -> int:
+58 25 def change() -> int:
 file replace_rebinding.impl.cpp replace_rebinding.py
 0 38 main()
 g 33

@@ -109,20 +109,21 @@ void main()
     py::stack<Quiet> quiet_obj;  SNK_KEEP(quiet_obj);
     py::stack<Plain> plain_obj;  SNK_KEEP(plain_obj);
     // L66: print(Ranks([Rank(1)]), [Ranks([Rank(2)])])
-    Ranks* print_arg0 = py::init(ranks_obj.make(), list<Rank*>{py::init(py::make<Rank>(), 1)});
-            SNK_KEEP(print_arg0); SNK_GC();
+    Ranks* print_arg0 = py::init(ranks_obj.make(),
+            list<Rank*>{py::init_fresh(py::make<Rank>(), 1)});  SNK_KEEP(print_arg0); SNK_GC();
     list<Ranks*> print_arg1{py::init(py::make<Ranks>(),
-            list<Rank*>{py::init(py::make<Rank>(), 2)})};  SNK_KEEP(print_arg1);
+            list<Rank*>{py::init_fresh(py::make<Rank>(), 2)})};  SNK_KEEP(print_arg1);
     py::print_in_turn(py::text_of(print_arg0), print_arg1);
             SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(66);
-    generic_base_text::show(py::init(more_obj.make(), list<Rank*>{py::init(py::make<Rank>(), 3)}));
-            SNK_CHECK_GC(67);
-    generic_base_text::show(py::init(quiet_obj.make(), list<Low*>{py::init(py::make<Low>(), 4)}));
-            SNK_CHECK_GC(68);
+    generic_base_text::show(py::init(more_obj.make(),
+            list<Rank*>{py::init_fresh(py::make<Rank>(), 3)}));  SNK_CHECK_GC(67);
+    generic_base_text::show(py::init(quiet_obj.make(),
+            list<Low*>{py::init_fresh(py::make<Low>(), 4)}));  SNK_CHECK_GC(68);
     generic_base_text::show(plain_obj.make());  SNK_CHECK_GC(69);
     // L70: ts: list[Top] = [LowBox(Low(5)), Top(6)]
-    LowBox* lowbox_1 = py::init(py::make<LowBox>(), py::init(py::make<Low>(), 5));  SNK_CHECK(70);
-    list<Top*> ts{lowbox_1, py::init(py::make<Top>(), 6)};
+    LowBox* lowbox_1 = py::init(py::make<LowBox>(), py::init_fresh(py::make<Low>(), 5));
+            SNK_CHECK(70);
+    list<Top*> ts{lowbox_1, py::init_fresh(py::make<Top>(), 6)};
     // L71: print(ts, ts[0])
     Top* print_arg1_2 = ts.unchecked(0);  SNK_KEEP(print_arg1_2);
     // L71: print(ts, ts[0])

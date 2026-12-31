@@ -218,10 +218,10 @@ void main()
             (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
             (::snk::threading::Thread*) t_item_2);
 
-    Q* q = py::init(py::make<Q>(), list<list<Int>>{list<Int>{1}, list<Int>{2}, list<Int>{3}},
+    Q* q = py::init_fresh(py::make<Q>(), list<list<Int>>{list<Int>{1}, list<Int>{2}, list<Int>{3}},
             dict<str, list<Int>>{{"k", list<Int>{1}}}, py::init(py::make<P>(), 1, 2, list<str>()));
             SNK_KEEP(q); SNK_GC();
-    Q* r = py::init(py::make<Q>(), list<list<Int>>{list<Int>{1}, list<Int>{2}, list<Int>{3}},
+    Q* r = py::init_fresh(py::make<Q>(), list<list<Int>>{list<Int>{1}, list<Int>{2}, list<Int>{3}},
             dict<str, list<Int>>{{"k", list<Int>{1}}}, py::init(py::make<P>(), 1, 2, list<str>()));
             SNK_KEEP(r); SNK_GC();
     list<Int> out_;  SNK_KEEP(out_);

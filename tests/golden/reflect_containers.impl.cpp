@@ -107,7 +107,7 @@ void snk_h_top()
             "list[Point]");  SNK_KEEP(tmp_4); SNK_CHECK_GC(51);
     reflect_containers::ps = py::stored_global<list<Point*>>(tmp_4);
             SNK_DROP(tmp_4); SNK_CHECK(51);
-    reflect_containers::ps.append(py::init(py::make<Point>(), 7));
+    reflect_containers::ps.append(py::init_fresh(py::make<Point>(), 7));
     // L53: print(b.points[0].x)
     Point* item_1 = nullptr;
     SNK_REQUIRE(reflect_containers::b->points.item(0, item_1), 53);  SNK_KEEP(item_1);

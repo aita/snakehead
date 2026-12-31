@@ -214,7 +214,7 @@ Int snk_h_value_GridZd_ways(const Grid& self, Int x, Int y)
 // L13: def ways(self, x: int, y: int) -> int:
 ::snk::functools::CacheInfo* snk_h_info_GridZd_ways()
 {
-    return py::init(py::make<::snk::functools::CacheInfo>(),
+    return py::init_fresh(py::make<::snk::functools::CacheInfo>(),
             functools_cache_methods::snk_h_hits_GridZd_ways,
             functools_cache_methods::snk_h_misses_GridZd_ways, Optional<Int>{py::nothing},
             py::len(functools_cache_methods::snk_h_cache_GridZd_ways));
@@ -283,7 +283,7 @@ str snk_h_value_GridZd_name(const Grid& self, str p, Int n)
 // L21: he(maxsize=2) def name(self, p: str = "g", *, n: int = 1) -> str:
 ::snk::functools::CacheInfo* snk_h_info_GridZd_name()
 {
-    return py::init(py::make<::snk::functools::CacheInfo>(),
+    return py::init_fresh(py::make<::snk::functools::CacheInfo>(),
             functools_cache_methods::snk_h_hits_GridZd_name,
             functools_cache_methods::snk_h_misses_GridZd_name, Optional<Int>{py::some, 2},
             py::len(functools_cache_methods::snk_h_cache_GridZd_name));
@@ -336,7 +336,7 @@ void snk_h_value_GridZd_show(const Grid& self)
 // L26: def show(self) -> None:
 ::snk::functools::CacheInfo* snk_h_info_GridZd_show()
 {
-    return py::init(py::make<::snk::functools::CacheInfo>(),
+    return py::init_fresh(py::make<::snk::functools::CacheInfo>(),
             functools_cache_methods::snk_h_hits_GridZd_show,
             functools_cache_methods::snk_h_misses_GridZd_show, Optional<Int>{py::nothing},
             py::len(functools_cache_methods::snk_h_cache_GridZd_show));
@@ -397,7 +397,7 @@ Int snk_h_value_NodeZd_total(Node* self, Int n)
 // L42: def total(self, n: int) -> int:
 ::snk::functools::CacheInfo* snk_h_info_NodeZd_total()
 {
-    return py::init(py::make<::snk::functools::CacheInfo>(),
+    return py::init_fresh(py::make<::snk::functools::CacheInfo>(),
             functools_cache_methods::snk_h_hits_NodeZd_total,
             functools_cache_methods::snk_h_misses_NodeZd_total, Optional<Int>{py::nothing},
             py::len(functools_cache_methods::snk_h_cache_NodeZd_total));

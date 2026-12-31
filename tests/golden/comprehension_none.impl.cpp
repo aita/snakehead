@@ -112,7 +112,7 @@ void main()
     // L38: print(slots, count(slots))
     Int count_1 = comprehension_none::count(slots);  SNK_CHECK(38);
     py::print(slots, count_1);  SNK_CHECK(38);
-    SNK_REQUIRE(slots.put(1, py::init(py::make<Node>(), 5)), 39);  SNK_GC();
+    SNK_REQUIRE(slots.put(1, py::init_fresh(py::make<Node>(), 5)), 39);  SNK_GC();
     // L40: print(slots, count(slots))
     Int count_2 = comprehension_none::count(slots);  SNK_CHECK(40);
     py::print(slots, count_2);  SNK_DROP(slots); SNK_CHECK_GC(40);
@@ -136,7 +136,7 @@ void main()
     }
 
     list<list<Node*>> grid = comp;  SNK_DROP(comp);
-    SNK_REQUIRE(grid.unchecked(1).put(0, py::init(py::make<Node>(), 1)), 43);
+    SNK_REQUIRE(grid.unchecked(1).put(0, py::init_fresh(py::make<Node>(), 1)), 43);
     py::print(grid);  SNK_CHECK_GC(44);
 
     dict<str, Node*> comp_3;  SNK_KEEP(comp_3);
@@ -152,7 +152,7 @@ void main()
     }
 
     dict<str, Node*> by_name = comp_3;  SNK_DROP(comp_3);
-    by_name.set("b", py::init(py::make<Node>(), 2));
+    by_name.set("b", py::init_fresh(py::make<Node>(), 2));
     py::print(by_name);  SNK_CHECK_GC(48);
 
     list<Sized*> comp_4;  SNK_KEEP(comp_4);
@@ -201,7 +201,7 @@ void main()
         for (; i < i_end_1; i++) {  SNK_GC();
 
             comp_7.append(py::mod64(i, 2) != 0 ? nullptr
-                    : py::init(py::make<Node>(), py::small(i)));
+                    : py::init_fresh(py::make<Node>(), py::small(i)));
         }
     }
 

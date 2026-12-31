@@ -5,16 +5,16 @@ file class_declared_fields.cppm class_declared_fields.py
 66 15 class Num(Expr):
 104 21 class Add(Expr):
 146 28 class Bare(Expr):
-182 32 class Own(Expr):
-205 37 class Point:
-251 50 class Named(Point):
-282 59 class Box[T]:
-298 63 def __init__(self, item: T) -> None:
-300 64 self.item = item
-317 67 class Counted(Point):
-346 73 class Failure(Exception):
-376 81 class Shape:
-407 93 class Square(Shape):
+186 32 class Own(Expr):
+209 37 class Point:
+255 50 class Named(Point):
+286 59 class Box[T]:
+302 63 def __init__(self, item: T) -> None:
+304 64 self.item = item
+321 67 class Counted(Point):
+350 73 class Failure(Exception):
+380 81 class Shape:
+411 93 class Square(Shape):
 file class_declared_fields.impl.cpp class_declared_fields.py
 0 154 main()
 g 53

@@ -2,8 +2,8 @@ snakehead-sourcemap 1
 file name_spellings.cppm name_spellings.py
 0 115 main()
 104 83 class _Shape:
-132 90 def _corners(self) -> Iterator[int]:
-158 49 def inner() -> int:
+137 90 def _corners(self) -> Iterator[int]:
+163 49 def inner() -> int:
 file name_spellings.impl.cpp name_spellings.py
 0 115 main()
 g 40

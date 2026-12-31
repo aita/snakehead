@@ -104,7 +104,7 @@ Record* Record::_with_values(dict<str, Any> values)
 // L158: def _holding(self, values: dict[str, Any]) -> Record:
 SNK_SMALL Record* Record::_holding(dict<str, Any> values)
 {
-    return py::init(py::make<Record>(), py::load(this->time_ns), py::load(this->level),
+    return py::init_fresh(py::make<Record>(), py::load(this->time_ns), py::load(this->level),
             py::load(this->logger), py::load(this->msg), values, py::load(this->file),
             py::load(this->line), py::load(this->func), py::load(this->thread),
             py::load(this->span),
@@ -567,8 +567,8 @@ void _deliver(dict<str, Any> values, str logger, Int level, str msg, str file, I
             }
                     SNK_DROP(stack);
             fn<void(Record*)> sink = value_1;  SNK_KEEP(sink); SNK_DROP(value_1);
-            sink(py::init(py::make<Record>(), py::log::now(), level, logger, msg, values, file,
-                    line, func, thread, "", "", ""));  SNK_DROP(sink); SNK_CHECK(380);
+            sink(py::init_fresh(py::make<Record>(), py::log::now(), level, logger, msg, values,
+                    file, line, func, thread, "", "", ""));  SNK_DROP(sink); SNK_CHECK(380);
         } SNK_EXCEPT(Exception, e) {
             _snakehead_log::_sink_raised(e);
         } SNK_FINALLY {

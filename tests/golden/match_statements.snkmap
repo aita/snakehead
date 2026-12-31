@@ -2,9 +2,9 @@ snakehead-sourcemap 1
 file match_statements.cppm match_statements.py
 0 261 main()
 96 17 class Point:
-110 23 class Line:
-124 29 class Circle:
-137 34 class Box:
+115 23 class Line:
+134 29 class Circle:
+152 34 class Box:
 file match_statements.impl.cpp match_statements.py
 0 261 main()
 56 35 def __init__(self, w: int, h: int) -> None:
@@ -202,15 +202,15 @@ f 549 580 210 rows
 676 244 for t in [(0, 0), (0, 3), (5, 0), (-5, 0), (2, 3)]:
 682 245 print(pair(t))
 687 246 print(nested([Point(0, 0), Point(1, 1), Point(2, 2)]))
-692 247 print(nested([Point(3, 1), Point(3, 7)]))
-697 248 print(nested([Point(3, 1)]))
-701 249 print(nested([]))
-704 250 for x, y in [(0, 0), (0, 2), (2, 0), (3, 3), (1, 2)]:
-711 251 print(grid(x, y))
-716 252 print(settings({"width": 3, "height": 4, "depth": 5}))
-720 253 print(settings({"width": 0}))
-723 254 print(settings({"width": 7}))
-726 255 print(settings({"depth": 1, "color": 2}))
-729 256 print(maybe(None), maybe(21))
-732 257 print(rows([("apples", 0), ("pears", 500), ("plums", 7)]))
-f 584 736 224 main
+693 247 print(nested([Point(3, 1), Point(3, 7)]))
+698 248 print(nested([Point(3, 1)]))
+702 249 print(nested([]))
+705 250 for x, y in [(0, 0), (0, 2), (2, 0), (3, 3), (1, 2)]:
+712 251 print(grid(x, y))
+717 252 print(settings({"width": 3, "height": 4, "depth": 5}))
+721 253 print(settings({"width": 0}))
+724 254 print(settings({"width": 7}))
+727 255 print(settings({"depth": 1, "color": 2}))
+730 256 print(maybe(None), maybe(21))
+733 257 print(rows([("apples", 0), ("pears", 500), ("plums", 7)]))
+f 584 737 224 main

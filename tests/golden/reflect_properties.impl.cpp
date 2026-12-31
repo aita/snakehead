@@ -139,7 +139,7 @@ void snk_h_top()
     // L65: for o in [Rect(2.0, 3.0), Square(4.0)]:
     //          for n in ["area", "broken", "bad", "w"]:
     //              show(o, n)
-    Rect* rect_1 = py::init(py::make<Rect>(), 2.0, 3.0);
+    Rect* rect_1 = py::init_fresh(py::make<Rect>(), 2.0, 3.0);
     Square* square_1 = py::init(py::make<Square>(), 4.0);  SNK_CHECK(65);
             SNK_ROOTS(rect_1, square_1, (py::shadow::ErasedWide) held, (Rect*) o_item_1,
                     (py::shadow::ErasedWide) held_2, (str) n_item_1, (str) print_arg0,
@@ -167,7 +167,7 @@ void snk_h_top()
             }
         }
     }
-    reflect_properties::r = py::stored_global<Rect*>(py::init(py::make<Rect>(), 1.0, 1.0));
+    reflect_properties::r = py::stored_global<Rect*>(py::init_fresh(py::make<Rect>(), 1.0, 1.0));
 
     reflect_properties::write(reflect_properties::r, "area");  SNK_CHECK_GC(78);
     SNK_TRY {

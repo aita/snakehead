@@ -185,7 +185,8 @@ Any lambda_closure_5::operator()()
     // L50: M(1, [2]) == (1, [2])
     bool tmp_1 =
             py::dyn::eq(
-            py::box(py::init(py::make<M>(), py::box(Int(1)), py::box(list<Any>{py::box(Int(2))}))),
+            py::box(py::init_fresh(py::make<M>(), py::box(Int(1)),
+            py::box(list<Any>{py::box(Int(2))}))),
             py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(list<Any>{py::box(Int(2))})}));
             SNK_CHECK_GC(50);
     return py::box(tmp_1);
@@ -199,7 +200,7 @@ Any lambda_closure_6::operator()()
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hash",
             {
             py::box(
-            list<M*>{py::init(py::make<M>(), py::box(Int(1)),
+            list<M*>{py::init_fresh(py::make<M>(), py::box(Int(1)),
             py::box(list<Any>{py::box(Int(2))}))}.unchecked(0))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
     return tmp_1;
@@ -224,8 +225,9 @@ Any lambda_closure_8::operator()()
             {
             py::box(
             list<Any>{
-            py::box(list<M*>{py::init(py::make<M>(), py::box(Int(3)), py::box(Int(2)))}.unchecked(
-            0)), py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(9))}), m})});
+            py::box(
+            list<M*>{py::init_fresh(py::make<M>(), py::box(Int(3)), py::box(Int(2)))}.unchecked(0)),
+            py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(9))}), m})});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(53);
     return tmp_1;
 }
@@ -238,9 +240,9 @@ Any lambda_closure_9::operator()()
     bool tmp_1 =
             py::dyn::eq(
             py::box(
-            list<M*>{py::init(py::make<M>(),
+            list<M*>{py::init_fresh(py::make<M>(),
             py::box(std::pair<Any, Any>{py::box(Int(1)),
-            py::box(py::init(py::make<M>(), py::box(Int(4)), py::box(Int(2))))}),
+            py::box(py::init_fresh(py::make<M>(), py::box(Int(4)), py::box(Int(2))))}),
             py::box(Int(2)))}.unchecked(0)),
             py::box(
             std::pair<Any, Any>{
@@ -275,9 +277,11 @@ void main()
             py::dyn::item(t, 1), py::dyn::item(t, 2)};
             }(
             py::dyn::unpacked(
-            py::box(list<Any>{py::box(py::init(py::make<F>(), py::box(Int(3)), py::box(Int(0)))),
-            py::box(py::init(py::make<M>(), py::box(Int(1)), py::box(Int(2)))),
-            py::box(py::init(py::make<Q>(), py::box(Int(5))))}), 3));  SNK_KEEP(held); SNK_GC();
+            py::box(
+            list<Any>{py::box(py::init_fresh(py::make<F>(), py::box(Int(3)), py::box(Int(0)))),
+            py::box(py::init_fresh(py::make<M>(), py::box(Int(1)), py::box(Int(2)))),
+            py::box(py::init_fresh(py::make<Q>(), py::box(Int(5))))}), 3));
+            SNK_KEEP(held); SNK_GC();
     auto& [f, m, q] = held;  SNK_CHECK(44);
     dynamic_namedtuple::t(py::in_frame(lambda_frame.make(lambda_closure_0{f})));  SNK_CHECK(45);
     dynamic_namedtuple::t(py::in_frame(lambda_frame_1.make(lambda_closure_1{f})));  SNK_CHECK(46);

@@ -1,11 +1,11 @@
 snakehead-sourcemap 1
 file namedtuple_as_object.cppm namedtuple_as_object.py
 30 5 class P(NamedTuple):
-46 10 class V(NamedTuple):
-62 15 class One(NamedTuple):
-78 19 class Deep(NamedTuple):
-94 25 class Plain:
-102 39 class Listed(NamedTuple):
+51 10 class V(NamedTuple):
+72 15 class One(NamedTuple):
+92 19 class Deep(NamedTuple):
+114 25 class Plain:
+122 39 class Listed(NamedTuple):
 file namedtuple_as_object.impl.cpp namedtuple_as_object.py
 63 29 def n(o: object) -> str:
 70 30 if isinstance(o, tuple):

@@ -270,8 +270,8 @@ file threads_races.cppm threads_races.py
 0 158 main()
 33 10 class Key:
 54 24 class Cell:
-91 97 def add(k: int) -> None:
-99 106 u = Thread(target=lambda: add(6))
+99 97 def add(k: int) -> None:
+107 106 u = Thread(target=lambda: add(6))
 file threads_races.impl.cpp threads_races.py
 0 158 main()
 30 13 def __init__(self, n: int) -> None:

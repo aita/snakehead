@@ -205,8 +205,8 @@ void main()
     Int where_2 = class_declared_fields::where(a->left);  SNK_CHECK(117);
     py::print(where_1, where_2);  SNK_CHECK_GC(117);
     {
-        auto&& held = list<Expr*>{py::init(py::make<Bare>(), "b"), py::init(py::make<Own>(), 5),
-                py::make<Expr>(), a};  SNK_KEEP(held);
+        auto&& held = list<Expr*>{py::init_fresh(py::make<Bare>(), "b"),
+                py::init(py::make<Own>(), 5), py::make<Expr>(), a};  SNK_KEEP(held);
         for (Expr* e : held) {  SNK_KEEP(e); SNK_GC_POLL(118);
             // L119: print(try_where(e))
             str try_where_1 = class_declared_fields::try_where(e);  SNK_CHECK(119);
@@ -217,8 +217,8 @@ void main()
     str shown_1 = shape_obj.make()->shown();  SNK_KEEP(shown_1); SNK_CHECK_GC(120);
     str shown_2 = square_obj.make()->shown();  SNK_KEEP(shown_2); SNK_CHECK_GC(120);
     py::print(shown_1, shown_2, Square::sides);  SNK_DROP(shown_1, shown_2); SNK_CHECK_GC(120);
-    Bare* b = py::init(bare_obj.make(), "c");  SNK_KEEP(b); SNK_GC();
-    Bare* d = py::init(bare_obj_1.make(), "d");  SNK_KEEP(d); SNK_GC();
+    Bare* b = py::init_fresh(bare_obj.make(), "c");  SNK_KEEP(b); SNK_GC();
+    Bare* d = py::init_fresh(bare_obj_1.make(), "d");  SNK_KEEP(d); SNK_GC();
     py::set_field(b, &Expr::loc, &Expr::fields_set_, 0, &Expr::fields_order_, 0) = 7;
     // L124: print(b, where(b), hasattr(d, "loc"), hasattr(b, "loc"))
     Int print_arg1 = class_declared_fields::where(b);  SNK_KEEP(print_arg1); SNK_CHECK(124);

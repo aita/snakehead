@@ -3,9 +3,9 @@ file class_features.cppm class_features.py
 0 95 main()
 31 9 class Item:
 58 21 class Bag:
-75 27 class Key:
-97 42 class Point:
-119 56 class Money:
+81 27 class Key:
+103 42 class Point:
+130 56 class Money:
 file class_features.impl.cpp class_features.py
 0 95 main()
 g 37
@@ -56,8 +56,8 @@ f 135 144 62 __repr__
 225 85 seen[Key(2, "b")] = "other"
 227 86 print(len(seen), seen[Key(1, "a")], Key(2, "b") in seen)
 233 87 pts: set[Point] = {Point(1, 2), Point(2, 1), Point(0, 5)}
-235 88 print(len(pts), Point(3, 0) in pts, Point(1, 1) in pts, Point(1, 2) == Point(3, 0))
-239 89 m = Money(1234)
-241 90 print(m, repr(m), str(m), f"{m}", [m, Money(5)])
-251 91 items.remove(Item("pear", []))
-f 148 254 66 main
+236 88 print(len(pts), Point(3, 0) in pts, Point(1, 1) in pts, Point(1, 2) == Point(3, 0))
+240 89 m = Money(1234)
+242 90 print(m, repr(m), str(m), f"{m}", [m, Money(5)])
+252 91 items.remove(Item("pear", []))
+f 148 255 66 main

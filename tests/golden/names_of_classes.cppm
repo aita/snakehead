@@ -150,6 +150,11 @@ struct D : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int A, str helper = "x");
+    inline void init_fresh_(Int A, str helper = "x")
+    {
+        this->A = py::stored_fresh<Int>(this, A);
+        this->helper = py::stored_fresh<str>(this, helper);
+    }
 
     void trace_fields(py::Tracer& t) const;
 };

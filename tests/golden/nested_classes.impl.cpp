@@ -309,13 +309,13 @@ Iterator<Int>* Tree::values()
 // L50: def single(cls, v: int) -> Node:
 snk_u_TreeZpNode* Tree::single(Int v)
 {
-    return py::init(py::make<snk_u_TreeZpNode>(), v, nullptr, nullptr);
+    return py::init_fresh(py::make<snk_u_TreeZpNode>(), v, nullptr, nullptr);
 }
 
 // L35: lambda v:
 snk_u_TreeZpNode* lambda_closure_0::operator()(Int v)
 {
-    return py::init(py::make<snk_u_TreeZpNode>(), v, self_->root, nullptr);
+    return py::init_fresh(py::make<snk_u_TreeZpNode>(), v, self_->root, nullptr);
 }
 
 // L131: def main() -> None:
@@ -389,13 +389,13 @@ void main()
         py::print("error", py::text_of_exception(e), print_arg2_2, print_arg3, print_arg4,
                 print_arg5);  SNK_DROP(print_arg3, print_arg4, print_arg5); SNK_CHECK_GC(140);
     } SNK_END_GUARD  SNK_DROP(t); SNK_PASS();
-    snk_u_TreeZpNode* n = py::init(tree_node_obj.make(), 5,
-            py::init(py::make<snk_u_TreeZpNode>(), 6, nullptr, nullptr), nullptr);
+    snk_u_TreeZpNode* n = py::init_fresh(tree_node_obj.make(), 5,
+            py::init_fresh(py::make<snk_u_TreeZpNode>(), 6, nullptr, nullptr), nullptr);
             SNK_KEEP(n); SNK_GC();
     // L142: print(n, isinstance(n, Tree.Node), n == Tree.Node(5, Tree.Node(6)), Tree.single(3))
     bool eq_1 =
-            n->eq_(py::init(tree_node_obj_1.make(), 5,
-            py::init(py::make<snk_u_TreeZpNode>(), 6, nullptr, nullptr), nullptr));
+            n->eq_(py::init_fresh(tree_node_obj_1.make(), 5,
+            py::init_fresh(py::make<snk_u_TreeZpNode>(), 6, nullptr, nullptr), nullptr));
             SNK_CHECK_GC(142);
     bool print_arg2_3 = eq_1;
     snk_u_TreeZpNode* print_arg3_2 = py::class_object<Tree>()->single(3);
@@ -501,15 +501,15 @@ void main()
     py::print(label_1, Shape_Kind_label_1, row, box->item + 1, box != none,
             py::type_attr_name(py::type_of(box)));
             SNK_DROP(Shape_Kind_label_1, box, label_1, row); SNK_CHECK_GC(162);
-    Conf* conf = py::init(conf_obj.make(), "a", py::init(py::make<snk_u_ConfZpDb>(), "h", 3),
+    Conf* conf = py::init(conf_obj.make(), "a", py::init_fresh(py::make<snk_u_ConfZpDb>(), "h", 3),
             dict<str, snk_u_ConfZpDb*>());  SNK_KEEP(conf); SNK_GC();
-    conf->more.set("x", py::init(py::make<snk_u_ConfZpDb>(), "h", 1));
+    conf->more.set("x", py::init_fresh(py::make<snk_u_ConfZpDb>(), "h", 1));
     // L165: print(conf, conf.db == Conf.Db("h", 3), {conf.db: 1}[Conf.Db("h", 3)])
-    bool print_arg1_4 = conf->db->eq_(py::init(conf_db_obj.make(), "h", 3));  SNK_GC();
+    bool print_arg1_4 = conf->db->eq_(py::init_fresh(conf_db_obj.make(), "h", 3));  SNK_GC();
     Int item_1{};
     SNK_REQUIRE(
             (dict<snk_u_ConfZpDb*, Int>{{conf->db, 1}}.item(
-            py::init(py::make<snk_u_ConfZpDb>(), "h", 3), item_1)), 165);
+            py::init_fresh(py::make<snk_u_ConfZpDb>(), "h", 3), item_1)), 165);
             SNK_KEEP(item_1); SNK_GC();
     Int print_arg2_5 = item_1;  SNK_KEEP(print_arg2_5);
     py::print(py::text_of(conf), print_arg1_4, print_arg2_5);  SNK_DROP(conf); SNK_CHECK_GC(165);

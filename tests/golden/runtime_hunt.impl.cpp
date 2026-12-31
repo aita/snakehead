@@ -301,7 +301,7 @@ void dataclass_repr()
     // L145: print(d)
     str _str_3 = d->str_();  SNK_DROP(d); SNK_CHECK(145);
     py::print(_str_3);  SNK_CHECK_GC(145);
-    Spelled* sp = py::init(py::make<Spelled>(), 1, 2, nullptr);
+    Spelled* sp = py::init_fresh(py::make<Spelled>(), 1, 2, nullptr);
     sp->other = sp;
     // L148: print(sp)
     str _str_4 = sp->str_();  SNK_CHECK(148);

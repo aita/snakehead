@@ -89,6 +89,11 @@ struct Card : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int rank, str suit);
+    inline void init_fresh_(Int rank, str suit)
+    {
+        this->rank = py::stored_fresh<Int>(this, rank);
+        this->suit = py::stored_fresh<str>(this, suit);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

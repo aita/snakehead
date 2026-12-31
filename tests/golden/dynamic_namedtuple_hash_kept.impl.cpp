@@ -237,7 +237,7 @@ void main()
     // L53: p = Point(Counted(4), 2)
     Any tmp_1 = py::box(py::init(py::make<Counted>(), py::box(Int(4))));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(53);
-    Point* p = py::init(py::make<Point>(), tmp_1, py::box(Int(2)));  SNK_KEEP(p); SNK_GC();
+    Point* p = py::init_fresh(py::make<Point>(), tmp_1, py::box(Int(2)));  SNK_KEEP(p); SNK_GC();
     Any first = py::dyn::run(py::dyn::Op(49), "hash", {py::box(p)});
             SNK_KEEP(first); SNK_CHECK_GC(54);
     // L55: print(first == hash(p), first == hash((Counted(4), 2)))
@@ -258,13 +258,13 @@ void main()
     bool tmp_8 = py::dyn::is_in(py::box(p), counts);  SNK_CHECK_GC(57);
     Any tmp_9 = py::box(py::init(py::make<Counted>(), py::box(Int(4))));
             SNK_KEEP(tmp_9); SNK_CHECK_GC(57);
-    bool tmp_10 = py::dyn::is_in(py::box(py::init(py::make<Point>(), tmp_9, py::box(Int(2)))),
+    bool tmp_10 = py::dyn::is_in(py::box(py::init_fresh(py::make<Point>(), tmp_9, py::box(Int(2)))),
             counts);  SNK_CHECK_GC(57);
     bool tmp_11 = py::dyn::gt(dynamic_namedtuple_hash_kept::snk_u_Zudyncls_CountedZd_asked,
             py::box(Int(0)));  SNK_CHECK_GC(57);
     py::print(tmp_7, tmp_8, tmp_10, tmp_11);  SNK_CHECK_GC(57);
-    Point* q = py::init(py::make<Point>(), py::box(Int(1)),
-            py::box(py::init(py::make<Point>(), py::box(Int(2)), py::box(Int(3)))));
+    Point* q = py::init_fresh(py::make<Point>(), py::box(Int(1)),
+            py::box(py::init_fresh(py::make<Point>(), py::box(Int(2)), py::box(Int(3)))));
             SNK_KEEP(q); SNK_GC();
     // L59: print(hash(q) == hash((1, (2, 3))), hash(q) == hash(Other(1, Other(2, 3))),
     //         hash(Below(1, 2)) == hash((1, 2)))
@@ -280,19 +280,19 @@ void main()
             SNK_KEEP(tmp_15); SNK_CHECK_GC(59);
     Any tmp_16 = py::dyn::run(py::dyn::Op(49), "hash",
             {
-            py::box(py::init(py::make<Other>(), py::box(Int(1)),
-            py::box(py::init(py::make<Other>(), py::box(Int(2)), py::box(Int(3))))))});
+            py::box(py::init_fresh(py::make<Other>(), py::box(Int(1)),
+            py::box(py::init_fresh(py::make<Other>(), py::box(Int(2)), py::box(Int(3))))))});
             SNK_KEEP(tmp_16); SNK_CHECK_GC(59);
     bool tmp_17 = py::dyn::eq(tmp_15, tmp_16);  SNK_CHECK(59);
     Any tmp_18 = py::dyn::run(py::dyn::Op(49), "hash",
-            {py::box(py::init(py::make<Below>(), py::box(Int(1)), py::box(Int(2))))});
+            {py::box(py::init_fresh(py::make<Below>(), py::box(Int(1)), py::box(Int(2))))});
             SNK_KEEP(tmp_18); SNK_CHECK_GC(59);
     Any tmp_19 = py::dyn::run(py::dyn::Op(49), "hash",
             {py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))})});
             SNK_KEEP(tmp_19); SNK_CHECK_GC(59);
     bool tmp_20 = py::dyn::eq(tmp_18, tmp_19);  SNK_CHECK(59);
     py::print(tmp_14, tmp_17, tmp_20);  SNK_GC();
-    Point* r = py::init(py::make<Point>(), py::box(Int(9)), q->y);  SNK_KEEP(r); SNK_GC();
+    Point* r = py::init_fresh(py::make<Point>(), py::box(Int(9)), q->y);  SNK_KEEP(r); SNK_GC();
     // L61: print(hash(r) == hash((9, (2, 3))), hash(q) == hash((1, (2, 3))), hash(copy.copy(q)) ==
     //         hash(q))
     Any tmp_21 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(r)});
@@ -321,7 +321,7 @@ void main()
     // L62: k = Point(Key(1), "k")
     Any tmp_30 = py::box(py::init(py::make<Key>(), py::box(Int(1))));
             SNK_KEEP(tmp_30); SNK_CHECK_GC(62);
-    Point* k = py::init(py::make<Point>(), tmp_30, py::box(str("k")));  SNK_KEEP(k); SNK_GC();
+    Point* k = py::init_fresh(py::make<Point>(), tmp_30, py::box(str("k")));  SNK_KEEP(k); SNK_GC();
     // L63: print(hash(k) == hash((Key(1), "k")))
     Any tmp_31 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(k)});
             SNK_KEEP(tmp_31); SNK_CHECK_GC(63);
@@ -357,7 +357,8 @@ void main()
     py::print(tmp_36, tmp_40, tmp_44, tmp_45);  SNK_CHECK_GC(65);
     // L66: late = Point(Late(), 0)
     Any tmp_46 = py::box(py::make<Late>());  SNK_KEEP(tmp_46); SNK_CHECK_GC(66);
-    Point* late = py::init(py::make<Point>(), tmp_46, py::box(Int(0)));  SNK_KEEP(late); SNK_GC();
+    Point* late = py::init_fresh(py::make<Point>(), tmp_46, py::box(Int(0)));
+            SNK_KEEP(late); SNK_GC();
     std::int64_t i;
     for (std::int64_t i = 0; i < 2; i++) {  SNK_GC();
         SNK_TRY {
@@ -376,7 +377,7 @@ void main()
         dynamic_namedtuple_hash_kept::snk_u_Zudyncls_LateZd_ready =
                 py::stored_global<Any>(py::box(true));
     }
-    Point* zero = py::init(py::make<Point>(), Any(), Any());  SNK_KEEP(zero); SNK_GC();
+    Point* zero = py::init_fresh(py::make<Point>(), Any(), Any());  SNK_KEEP(zero); SNK_GC();
     // L74: print(hash(zero) == hash((None, None)), {zero: 1}[(None, None)], {(None, None):
     //         2}[zero])
     Any tmp_51 = py::dyn::run(py::dyn::Op(49), "hash", {py::box(zero)});
@@ -397,11 +398,11 @@ void main()
     for (std::int64_t i = 0; i < 500; ) {  SNK_GC_POLL(76);
         const std::int64_t i_end_1 = py::range_block_end(i, 500, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            Point* s = py::init(py::make<Point>(),
-                    py::box(py::init(py::make<Below>(), py::box(Int(py::mod64(i, 7))),
+            Point* s = py::init_fresh(py::make<Point>(),
+                    py::box(py::init_fresh(py::make<Below>(), py::box(Int(py::mod64(i, 7))),
                     py::box(str("a")))),
-                    py::box(py::init(py::make<Point>(), py::box(Int(py::mod64(i, 3))), Any())));
-                    SNK_KEEP(s);
+                    py::box(py::init_fresh(py::make<Point>(), py::box(Int(py::mod64(i, 3))),
+                    Any())));  SNK_KEEP(s);
             // L78: seen[s] = seen.get(s, 0) + 1
             Any tmp_55 = py::dyn::callmethod(site_get_1, seen, {py::box(s), py::box(Int(0))});
                     SNK_KEEP(tmp_55); SNK_CHECK(78);

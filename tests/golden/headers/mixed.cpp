@@ -109,7 +109,7 @@ SNK_SMALL Int tick(str label, Int n)
 // L31: def make(n: int, weight: float = 2.5, tag: int = 7) -> Item:
 SNK_SMALL Item* make(Int n, double weight, Int tag)
 {
-    return py::init(py::make<Item>(), n, weight, tag);
+    return py::init_fresh(py::make<Item>(), n, weight, tag);
 }
 
 // L35: def chain(n: int) -> Node:
@@ -237,7 +237,8 @@ void main()
         if (py::mod64(i, 4) == 1) {
             continue;
         }
-        items.append(py::init(py::make<Item>(), py::small(i), static_cast<double>(i) * SCALE, -1));
+        items.append(py::init_fresh(py::make<Item>(), py::small(i), static_cast<double>(i) * SCALE,
+                -1));
         if (py::len(items) > 6) {
             break;
         }

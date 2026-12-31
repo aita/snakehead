@@ -1,8 +1,8 @@
 snakehead-sourcemap 1
 file unpack_wide_loops.cppm unpack_wide_loops.py
 32 5 class Row(NamedTuple):
-103 25 def gen(xs: list[T10]) -> Iterator[str]:
-151 60 print(a, b, s(j), max(xs)[0], sorted(xs, key=lambda q: -q[5])[0])
+112 25 def gen(xs: list[T10]) -> Iterator[str]:
+160 60 print(a, b, s(j), max(xs)[0], sorted(xs, key=lambda q: -q[5])[0])
 file unpack_wide_loops.impl.cpp unpack_wide_loops.py
 g 39
 58 26 for a, b, c, d, e, f, g, h, i, j in xs:

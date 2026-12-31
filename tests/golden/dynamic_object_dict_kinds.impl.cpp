@@ -115,10 +115,10 @@ void snk_h_top()
             SNK_DROP(held8_2, held8_3, held8_4, held8); SNK_CHECK_GC(8);
     // L14: print(f(D([1])), D(1).__dict__)
     Any held14 = dynamic_object_dict_kinds::f<D*>(
-            py::init(py::make<D>(), py::box(list<Any>{py::box(Int(1))}), 2));
+            py::init_fresh(py::make<D>(), py::box(list<Any>{py::box(Int(1))}), 2));
             SNK_KEEP(held14); SNK_CHECK_GC(14);
     Any held14_2 = ::snk::_dyn_vars::object_dict(
-            py::box(py::init(py::make<D>(), py::box(Int(1)), 2)));
+            py::box(py::init_fresh(py::make<D>(), py::box(Int(1)), 2)));
             SNK_KEEP(held14_2); SNK_CHECK_GC(14);
     py::print_in_turn(held14, held14_2);  SNK_DROP(held14_2, held14); SNK_CHECK_GC(14);
     dynamic_object_dict_kinds::snk_u_Zudyncls_AZd_k = py::stored_global<Any>(py::box(Int(1)));

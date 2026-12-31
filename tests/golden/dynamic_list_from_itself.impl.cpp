@@ -82,7 +82,8 @@ list<Widget*> widgets(Int n)
                     comp_2.append(w_2);  SNK_CHECK(18);
                 }
             }
-            made.append(py::init(py::make<Widget>(), i_big_1, before, comp_2));  SNK_CHECK(18);
+            made.append(py::init_fresh(py::make<Widget>(), i_big_1, before, comp_2));
+                    SNK_CHECK(18);
         }
                 SNK_GC_WITH(made);
     }

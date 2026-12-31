@@ -70,8 +70,8 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     class_named_object::h = py::stored_global<Holder*>(
-            py::init(py::make<Holder>(), py::init(py::make<Object_>(), 1),
-            list<Object_*>{py::init(py::make<Object_>(), 2)}));
+            py::init_fresh(py::make<Holder>(), py::init_fresh(py::make<Object_>(), 1),
+            list<Object_*>{py::init_fresh(py::make<Object_>(), 2)}));
     // L20: print(h, h.first().n + h.o.n)
     Holder* print_arg0 = class_named_object::h;
     Object_* first_1 = class_named_object::h->first();  SNK_CHECK(20);

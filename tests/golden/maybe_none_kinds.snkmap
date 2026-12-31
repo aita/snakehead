@@ -2,10 +2,10 @@ snakehead-sourcemap 1
 file maybe_none_kinds.cppm maybe_none_kinds.py
 0 132 main()
 127 16 class P:
-150 22 class V:
-177 48 return (lambda x: x + k) if k else None
-201 100 def inner() -> str:
-209 105 g: Callable[[int], str | Any] = lambda q: text(q)
+155 22 class V:
+182 48 return (lambda x: x + k) if k else None
+206 100 def inner() -> str:
+214 105 g: Callable[[int], str | Any] = lambda q: text(q)
 file maybe_none_kinds.impl.cpp maybe_none_kinds.py
 0 132 main()
 g 42

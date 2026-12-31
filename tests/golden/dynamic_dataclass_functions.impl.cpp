@@ -268,11 +268,12 @@ void snk_h_top()
     py::print(py::box(dynamic_dataclass_functions::l));  SNK_CHECK_GC(33);
     // L34: for o in [F(1), F((1, F(2))), Q(), C(4, [A(5)]), A(1, P(A(1), 2)), A(1,
     //         collections.defaultdict(list, a=[F(1)]))]: print(dump(o))
-    Any tmp_7 = py::box(py::init(py::make<F>(), py::box(Int(1)), 1.5));  SNK_KEEP(tmp_7); SNK_GC();
+    Any tmp_7 = py::box(py::init_fresh(py::make<F>(), py::box(Int(1)), 1.5));
+            SNK_KEEP(tmp_7); SNK_GC();
     Any tmp_8 =
-            py::box(py::init(py::make<F>(),
+            py::box(py::init_fresh(py::make<F>(),
             py::box(std::pair<Any, Any>{py::box(Int(1)),
-            py::box(py::init(py::make<F>(), py::box(Int(2)), 1.5))}), 1.5));
+            py::box(py::init_fresh(py::make<F>(), py::box(Int(2)), 1.5))}), 1.5));
             SNK_KEEP(tmp_8); SNK_GC();
     Any tmp_9 = py::box(py::init(py::make<Q>(), 1));  SNK_KEEP(tmp_9); SNK_GC();
     Any y_2 = Any();  SNK_KEEP(y_2); SNK_GC();
@@ -284,14 +285,15 @@ void snk_h_top()
     Any y_4 = Any();  SNK_KEEP(y_4); SNK_GC();
     Any tmp_13 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_13); SNK_CHECK_GC(34);
     Any u = py::box(py::init(py::make<A>(), 1, y_4, tmp_13));  SNK_KEEP(u); SNK_GC();
-    Any y_5 = py::box(py::init(py::make<P>(), u, py::box(Int(2))));  SNK_KEEP(y_5); SNK_GC();
+    Any y_5 = py::box(py::init_fresh(py::make<P>(), u, py::box(Int(2))));  SNK_KEEP(y_5); SNK_GC();
     Any tmp_14 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_14); SNK_CHECK_GC(34);
     Any tmp_15 = py::box(py::init(py::make<A>(), 1, y_5, tmp_14));  SNK_KEEP(tmp_15); SNK_GC();
     Any tmp_16 = py::box(&py::list_type);  SNK_KEEP(tmp_16); SNK_CHECK_GC(34);
     ::snk::_dyn_collections::defaultdict* defaultdict_1 =
             py::init_rooted(py::make<::snk::_dyn_collections::defaultdict>(), tmp_16, Any(),
             dict<str, Any>{
-            {"a", py::box(list<Any>{py::box(py::init(py::make<F>(), py::box(Int(1)), 1.5))})}});
+            {"a",
+            py::box(list<Any>{py::box(py::init_fresh(py::make<F>(), py::box(Int(1)), 1.5))})}});
             SNK_KEEP(defaultdict_1); SNK_CHECK_GC(34);
     Any tmp_17 = py::box(defaultdict_1);  SNK_KEEP(tmp_17); SNK_CHECK_GC(34);
     Any tmp_18 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_18); SNK_CHECK_GC(34);
@@ -315,7 +317,7 @@ void snk_h_top()
     Any tmp_21 = py::box(str("a"));  SNK_KEEP(tmp_21); SNK_GC();
     Any tmp_22 = Any();  SNK_KEEP(tmp_22); SNK_GC();
     Any tmp_23 = py::box(py::init(py::make<Plain>()));  SNK_KEEP(tmp_23); SNK_GC();
-    Any tmp_24 = py::box(py::init(py::make<P>(), py::box(Int(1)), py::box(Int(2))));
+    Any tmp_24 = py::box(py::init_fresh(py::make<P>(), py::box(Int(1)), py::box(Int(2))));
             SNK_KEEP(tmp_24); SNK_GC();
     Any tmp_25 = py::box(&A::descriptor);  SNK_KEEP(tmp_25); SNK_GC();
     Any y_6 = Any();  SNK_KEEP(y_6); SNK_GC();
@@ -461,7 +463,7 @@ void snk_h_top()
     Any held38 = dynamic_dataclass_functions::r(dynamic_dataclass_functions::b,
             dict<str, Any>{{"k", py::box(Int(1))}});  SNK_KEEP(held38); SNK_CHECK_GC(38);
     Any held38_2 = dynamic_dataclass_functions::r(
-            py::box(py::init(py::make<F>(), py::box(Int(1)), 1.5)),
+            py::box(py::init_fresh(py::make<F>(), py::box(Int(1)), 1.5)),
             dict<str, Any>{{"p", py::box(str("z"))}});  SNK_KEEP(held38_2); SNK_CHECK_GC(38);
     Any tmp_41 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_dataclass_functions::r>,
@@ -485,7 +487,7 @@ void snk_h_top()
              const auto a1_ = py::dyn::to_dict(a[1]); if (py::raised()) return Any();
             return f(a[0], a1_); });  SNK_KEEP(tmp_42); SNK_CHECK_GC(38);
     Any held38_4 = dynamic_dataclass_functions::e(tmp_42,
-            tuple_of<Any>{py::box(py::init(py::make<F>(), py::box(Int(1)), 1.5))},
+            tuple_of<Any>{py::box(py::init_fresh(py::make<F>(), py::box(Int(1)), 1.5))},
             dict<str, Any>{{"nope", py::box(Int(1))}});  SNK_KEEP(held38_4); SNK_CHECK_GC(38);
     Any y_7 = Any();  SNK_KEEP(y_7); SNK_GC();
     Any tmp_43 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_43); SNK_CHECK_GC(38);
@@ -505,13 +507,15 @@ void snk_h_top()
     Any held39 = ::snk::_dyn_dataclasses::asdict(dynamic_dataclass_functions::b,
             py::box(&::snk::_dyn_collections::OrderedDict::descriptor));
             SNK_KEEP(held39); SNK_CHECK_GC(39);
-    Any obj = py::box(py::init(py::make<F>(), py::box(Int(1)), 1.5));  SNK_KEEP(obj); SNK_GC();
+    Any obj = py::box(py::init_fresh(py::make<F>(), py::box(Int(1)), 1.5));
+            SNK_KEEP(obj); SNK_GC();
     Any tmp_45 = py::box(&py::list_type);  SNK_KEEP(tmp_45); SNK_CHECK_GC(39);
     Any held39_2 = ::snk::_dyn_dataclasses::astuple(obj, tmp_45);
             SNK_KEEP(held39_2); SNK_CHECK(39);
     Any asdict_1 = ::snk::_dyn_dataclasses::asdict(
-            py::box(py::init(py::make<F>(), py::box(list<Any>{py::box(Int(1)), py::box(str("x"))}),
-            1.5)), py::dyn::omitted_value());  SNK_KEEP(asdict_1); SNK_CHECK_GC(39);
+            py::box(py::init_fresh(py::make<F>(),
+            py::box(list<Any>{py::box(Int(1)), py::box(str("x"))}), 1.5)),
+            py::dyn::omitted_value());  SNK_KEEP(asdict_1); SNK_CHECK_GC(39);
     str held39_3 = ::snk::json::dumps(asdict_1, false, true, true, true, Any(), Any(), Any(), Any(),
             false, dict<str, Any>());  SNK_KEEP(held39_3); SNK_CHECK_GC(39);
     py::print_in_turn(held39, held39_2, held39_3);  SNK_CHECK_GC(39);

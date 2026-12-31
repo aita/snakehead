@@ -254,7 +254,7 @@ struct lambda_closure_1 {
 
 template <class T> T lambda_closure_1<T>::operator()(T v)
 {
-    SNK_DEF_RECURSIVE("<lambda>", 87, T);  SNK_ROOTS((T) result_1);
+    SNK_DEF("<lambda>", 87, T);  SNK_ROOTS((T) result_1);
 
     // L87: f(v)
     T result_1 = f(v);  SNK_KEEP(result_1); SNK_CHECK_GC(87);

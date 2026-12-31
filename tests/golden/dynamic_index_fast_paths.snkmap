@@ -10,8 +10,8 @@ file dynamic_index_fast_paths.cppm dynamic_index_fast_paths.py
 68 35 class Raises:
 80 40 class Bare:
 89 44 class Pair(NamedTuple):
-110 52 class Sized:
-122 57 Point = namedtuple("Point", "x y")
+115 52 class Sized:
+127 57 Point = namedtuple("Point", "x y")
 file dynamic_index_fast_paths.impl.cpp dynamic_index_fast_paths.py
 29 11 def __init__(self, w, h):
 33 12 self.data = [array("d", [0]) * w for y in range(h)]

@@ -69,7 +69,7 @@ bool lambda_closure_3::operator()(str shorter_arg0)
 
 Name* lambda_closure_4::operator()(str shorter_arg0)
 {
-    return py::init(py::make<Name>(), shorter_arg0);
+    return py::init_fresh(py::make<Name>(), shorter_arg0);
 }
 
 Int lambda_closure_5::operator()(str shorter_arg0)

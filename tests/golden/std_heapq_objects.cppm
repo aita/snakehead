@@ -57,6 +57,11 @@ struct Task : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int priority, str name);
+    inline void init_fresh_(Int priority, str name)
+    {
+        this->priority = py::stored_fresh<Int>(this, priority);
+        this->name = py::stored_fresh<str>(this, name);
+    }
 
     // (the __repr__ @dataclass generates)
     str repr_() const;

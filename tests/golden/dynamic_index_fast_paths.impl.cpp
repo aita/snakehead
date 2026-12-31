@@ -369,8 +369,8 @@ void snk_h_top()
 
     {
         auto&& held_4 = list<Any>{py::box(py::make<Two>()), py::box(py::make<Raises>()),
-                py::box(py::make<Bare>()), py::box(py::init(py::make<Pair>(), 3, 4)),
-                py::box(py::init(py::make<Point>(), py::box(Int(1)), py::box(Int(2))))};
+                py::box(py::make<Bare>()), py::box(py::init_fresh(py::make<Pair>(), 3, 4)),
+                py::box(py::init_fresh(py::make<Point>(), py::box(Int(1)), py::box(Int(2))))};
                 SNK_KEEP(held_4); SNK_GC();
 
         for (Any box_item_1 : held_4) {  SNK_KEEP(box_item_1); SNK_GC();
@@ -403,7 +403,7 @@ void snk_h_top()
             }
         }
     }
-    py::print(py::init(pair_obj.make(), 3, 4)->total());  SNK_CHECK_GC(92);
+    py::print(py::init_fresh(pair_obj.make(), 3, 4)->total());  SNK_CHECK_GC(92);
 
     {
         auto&& held_6 = str("dfbBhHiIqQ").chars();  SNK_KEEP(held_6); SNK_GC();
@@ -564,8 +564,8 @@ void snk_h_top()
             SNK_KEEP(tmp_23); SNK_CHECK_GC(106);
     Any tmp_24 = py::dyn::run(py::dyn::Op(49), "set_of", {py::box(Int(1))});
             SNK_KEEP(tmp_24); SNK_CHECK_GC(106);
-    Any tmp_25 = py::box(py::init(py::make<Pair>(), 1, 2));  SNK_KEEP(tmp_25); SNK_GC();
-    Any tmp_26 = py::box(py::init(py::make<Point>(), py::box(Int(1)), py::box(Int(2))));
+    Any tmp_25 = py::box(py::init_fresh(py::make<Pair>(), 1, 2));  SNK_KEEP(tmp_25); SNK_GC();
+    Any tmp_26 = py::box(py::init_fresh(py::make<Point>(), py::box(Int(1)), py::box(Int(2))));
             SNK_KEEP(tmp_26); SNK_GC();
     Any tmp_27 = py::box(py::make<Bare>());  SNK_KEEP(tmp_27); SNK_GC();
     Rows* rows_10 = py::init_rooted(py::make<Rows>(), 1, 1);  SNK_KEEP(rows_10); SNK_CHECK_GC(106);

@@ -242,10 +242,11 @@ void main()
     py::print(tmp_32, value_2, value_3, py::format(py::format_str(tmp_33, ">10")));
             SNK_DROP(tmp_32, tmp_33, value_2, value_3); SNK_CHECK_GC(77);
     // L78: print(f"{D()!s}|{D()!r}|{D()}|{D():x}|{E()!s}|{E()}|{E():x}")
-    str _str_7 = py::init(d_obj.make(), 1)->str_();  SNK_KEEP(_str_7); SNK_CHECK_GC(78);
-    str tmp_34 = str(repr_text(py::init(d_obj_1.make(), 1)));  SNK_KEEP(tmp_34); SNK_CHECK_GC(78);
-    py::print(py::format(_str_7, "|", tmp_34, "|", py::init(d_obj_2.make(), 1)->format_(""), "|",
-            py::init(d_obj_3.make(), 1)->format_("x"), "|", e_obj.make()->str_(), "|",
+    str _str_7 = py::init_fresh(d_obj.make(), 1)->str_();  SNK_KEEP(_str_7); SNK_CHECK_GC(78);
+    str tmp_34 = str(repr_text(py::init_fresh(d_obj_1.make(), 1)));
+            SNK_KEEP(tmp_34); SNK_CHECK_GC(78);
+    py::print(py::format(_str_7, "|", tmp_34, "|", py::init_fresh(d_obj_2.make(), 1)->format_(""),
+            "|", py::init_fresh(d_obj_3.make(), 1)->format_("x"), "|", e_obj.make()->str_(), "|",
             e_obj_1.make()->format_(""), "|", e_obj_2.make()->format_("x")));
             SNK_DROP(_str_7, tmp_34); SNK_CHECK_GC(78);
     std::int64_t x = 3;

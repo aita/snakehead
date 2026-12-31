@@ -1,7 +1,7 @@
 snakehead-sourcemap 1
 file match_object_sequences.cppm match_object_sequences.py
 31 5 class P(NamedTuple):
-47 10 class Other:
+52 10 class Other:
 file match_object_sequences.impl.cpp match_object_sequences.py
 36 14 def shown(o: object) -> str:
 40 15 match o:

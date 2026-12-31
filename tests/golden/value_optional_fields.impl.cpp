@@ -64,7 +64,7 @@ bool Mem::eq_(const Mem* other) const
 // L20: def with_base(self, base: Reg | None) -> "Mem":
 SNK_SMALL Mem* Mem::with_base(Optional<Reg> base)
 {
-    return py::init(py::make<Mem>(), base, this->disp);
+    return py::init_fresh(py::make<Mem>(), base, this->disp);
 }
 
 // (the __init__ @dataclass generates)
@@ -108,10 +108,10 @@ void main()
 {
     SNK_DEF("main", 35, void);
 
-    Mem* m = py::init(py::make<Mem>(), Optional<Reg>{py::some, Reg{3}}, 8);
+    Mem* m = py::init_fresh(py::make<Mem>(), Optional<Reg>{py::some, Reg{3}}, 8);
             SNK_ROOTS(m, (Mem*) n, (str) describe_1, (str) describe_2, (str) describe_3, (Slot*) s);
     py::print(m->disp);  SNK_CHECK_GC(37);
-    Mem* n = py::init(py::make<Mem>(), Optional<Reg>{py::nothing}, 4);  SNK_KEEP(n);
+    Mem* n = py::init_fresh(py::make<Mem>(), Optional<Reg>{py::nothing}, 4);  SNK_KEEP(n);
     py::print(n->base == none, m->base == none, m->base != none);  SNK_GC();
     py::print(m);  SNK_CHECK_GC(40);
     py::print(n);  SNK_CHECK_GC(41);
@@ -125,9 +125,9 @@ void main()
             SNK_CHECK(42);
     py::print(describe_1, describe_2, describe_3, describe_4);
             SNK_DROP(describe_1, describe_2, describe_3); SNK_CHECK_GC(42);
-    py::print(m->eq_(py::init(py::make<Mem>(), Optional<Reg>{py::some, Reg{3}}, 8)), m->eq_(n));
-            SNK_DROP(m, n); SNK_GC();
-    Slot* s = py::init(py::make<Slot>(), Optional<Reg>{py::nothing});  SNK_KEEP(s);
+    py::print(m->eq_(py::init_fresh(py::make<Mem>(), Optional<Reg>{py::some, Reg{3}}, 8)),
+            m->eq_(n));  SNK_DROP(m, n); SNK_GC();
+    Slot* s = py::init_fresh(py::make<Slot>(), Optional<Reg>{py::nothing});  SNK_KEEP(s);
     // L45: print(s, s.reg is None)
     bool print_arg1 = s->reg == none;
     py::print(py::text_of(s), print_arg1);  SNK_CHECK_GC(45);

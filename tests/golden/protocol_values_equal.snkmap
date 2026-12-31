@@ -7,16 +7,16 @@ file protocol_values_equal.cppm protocol_values_equal.py
 144 46 class Raising:
 211 58 class Tag:
 227 67 class Box:
-243 72 def below(xs: list[S], x: Named) -> bool:
-248 73 return x in xs
-f 244 251 72 below
-254 76 def search(xs: list[S], x: S) -> None:
-258 77 try:
-260 78 print(x in xs, xs.count(x), xs.index(x))
-l 259 264
-266 80 print(e)
-l 265 268
-f 255 269 76 search
+248 72 def below(xs: list[S], x: Named) -> bool:
+253 73 return x in xs
+f 249 256 72 below
+259 76 def search(xs: list[S], x: S) -> None:
+263 77 try:
+265 78 print(x in xs, xs.count(x), xs.index(x))
+l 264 269
+271 80 print(e)
+l 270 273
+f 260 274 76 search
 file protocol_values_equal.impl.cpp protocol_values_equal.py
 23 12 def get(self) -> int:
 25 13 return 1

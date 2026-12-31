@@ -224,21 +224,21 @@ f 74 105 30 read
 153 52 b.hit()
 154 53 print(h.seen, a.seen, b.seen, a.left, b.left, a.poked, b.named)
 155 54 r = Row(2**62 - 1)
-156 55 r.add()
-157 56 r.add()
-159 57 print(r, Row() == r)
-161 58 boxes = [h.seen, h.left, h]
-163 59 boxes[0] += 1
-168 60 boxes[2].hit()
-174 61 print(boxes[:2], h.seen)
-f 124 175 40 main
-178 4 import copy
-184 64 main()
-f 179 185 1 <module>
-189 4 import copy
-g 251
-252 4 import copy
-g 254
-255 4 import copy
-g 272
-273 4 import copy
+157 55 r.add()
+158 56 r.add()
+160 57 print(r, Row() == r)
+162 58 boxes = [h.seen, h.left, h]
+164 59 boxes[0] += 1
+169 60 boxes[2].hit()
+175 61 print(boxes[:2], h.seen)
+f 124 176 40 main
+179 4 import copy
+185 64 main()
+f 180 186 1 <module>
+190 4 import copy
+g 252
+253 4 import copy
+g 255
+256 4 import copy
+g 273
+274 4 import copy

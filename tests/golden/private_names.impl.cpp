@@ -157,7 +157,7 @@ void run()
     py::print(snk_u_2, snk_u_3, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(63);
     py::print(py::init(_under_obj.make())->x(), py::init(_under_obj_1.make())->snk_u_ZuUnder_Zux);
             SNK_CHECK_GC(64);
-    D* d = py::init(d_obj.make(), 5, 2);  SNK_KEEP(d); SNK_GC();
+    D* d = py::init_fresh(d_obj.make(), 5, 2);  SNK_KEEP(d); SNK_GC();
     // L66: print(d.total(), d)
     Int print_arg0 = d->total();  SNK_KEEP(print_arg0);
     py::print(print_arg0, py::text_of(d));  SNK_DROP(d); SNK_CHECK_GC(66);

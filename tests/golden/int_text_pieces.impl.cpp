@@ -276,11 +276,12 @@ void snk_h_top()
             std::variant<Int, str>{std::in_place_index<0>, 2}, list<Int>{3});  SNK_CHECK(41);
     py::print(loc_1, loc_2);  SNK_DROP(loc_1); SNK_CHECK_GC(41);
 
-    int_text_pieces::h(py::init(d_obj.make(), int_text_pieces::n, nullptr),
-            py::init(d_obj_1.make(), 1, py::init(py::make<D>(), int_text_pieces::n, nullptr)),
+    int_text_pieces::h(py::init_fresh(d_obj.make(), int_text_pieces::n, nullptr),
+            py::init_fresh(d_obj_1.make(), 1,
+            py::init_fresh(py::make<D>(), int_text_pieces::n, nullptr)),
             std::variant<D*, str>{std::in_place_index<0>,
-            py::init(d_obj_2.make(), int_text_pieces::n, nullptr)});  SNK_CHECK_GC(63);
-    int_text_pieces::h(py::init(d_obj_3.make(), 1, nullptr), nullptr,
+            py::init_fresh(d_obj_2.make(), int_text_pieces::n, nullptr)});  SNK_CHECK_GC(63);
+    int_text_pieces::h(py::init_fresh(d_obj_3.make(), 1, nullptr), nullptr,
             std::variant<D*, str>{std::in_place_index<1>, "s"});  SNK_CHECK_GC(64);
 }
 

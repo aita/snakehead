@@ -3,9 +3,9 @@ file frame_objects_in_loops.cppm frame_objects_in_loops.py
 26 8 class Node:
 49 25 class Keeper:
 66 153 class P:
-97 245 class Ctx:
-116 135 def f8(k: int) -> Iterator[int]:
-171 108 return lambda: c.bump()
+102 245 class Ctx:
+121 135 def f8(k: int) -> Iterator[int]:
+176 108 return lambda: c.bump()
 file frame_objects_in_loops.impl.cpp frame_objects_in_loops.py
 26 9 def __init__(self, n: int, next: "Node | None" = None) -> None:
 30 10 self.n = n

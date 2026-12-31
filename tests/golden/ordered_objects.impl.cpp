@@ -362,8 +362,8 @@ void main()
     py::print(snk_u, snk_u_1);  SNK_CHECK_GC(135);
     // L136: print(largest([Card(2, "h"), Card(2, "s")]), largest([Point(1, 2), Point(1, 9)]))
     Card* print_arg0 = ordered_objects::largest<Card*>(
-            list<Card*>{py::init(py::make<Card>(), 2, "h"), py::init(py::make<Card>(), 2, "s")});
-            SNK_KEEP(print_arg0); SNK_CHECK(136);
+            list<Card*>{py::init_fresh(py::make<Card>(), 2, "h"),
+            py::init_fresh(py::make<Card>(), 2, "s")});  SNK_KEEP(print_arg0); SNK_CHECK(136);
     Point print_arg1 = ordered_objects::largest<Point>(list<Point>{Point{1, 2}, Point{1, 9}});
             SNK_KEEP(print_arg1); SNK_CHECK(136);
     py::print_in_turn(py::text_of(print_arg0), print_arg1);
@@ -376,8 +376,8 @@ void main()
     Int print_arg0_2 = clamp_1->n;  SNK_KEEP(print_arg0_2);
     Int print_arg1_2 = ordered_objects::clamp<Int>(3, 1, 5);
             SNK_KEEP(print_arg1_2); SNK_CHECK(137);
-    Card* print_arg2 = ordered_objects::clamp<Card*>(py::init(py::make<Card>(), 1, "a"),
-            py::init(py::make<Card>(), 2, "a"), py::init(py::make<Card>(), 3, "a"));
+    Card* print_arg2 = ordered_objects::clamp<Card*>(py::init_fresh(py::make<Card>(), 1, "a"),
+            py::init_fresh(py::make<Card>(), 2, "a"), py::init_fresh(py::make<Card>(), 3, "a"));
             SNK_KEEP(print_arg2); SNK_CHECK(137);
     py::print(print_arg0_2, print_arg1_2, py::text_of(print_arg2));
             SNK_DROP(print_arg2); SNK_CHECK_GC(137);
@@ -389,8 +389,9 @@ void main()
     std::pair<bool, bool> same_2 = ordered_objects::same<Version*>(
             py::init(version_obj_2.make(), 1, ""), py::init(version_obj_3.make(), 2, ""));
             SNK_KEEP(same_2); SNK_CHECK_GC(138);
-    std::pair<bool, bool> same_3 = ordered_objects::same<Card*>(py::init(card_obj.make(), 1, "a"),
-            py::init(card_obj_1.make(), 1, "a"));  SNK_KEEP(same_3); SNK_CHECK_GC(138);
+    std::pair<bool, bool> same_3 = ordered_objects::same<Card*>(
+            py::init_fresh(card_obj.make(), 1, "a"), py::init_fresh(card_obj_1.make(), 1, "a"));
+            SNK_KEEP(same_3); SNK_CHECK_GC(138);
     std::pair<bool, bool> same_4 = ordered_objects::same<Point>(Point{1, 2}, Point{1, 2});
             SNK_CHECK(138);
     py::print(same_1, same_2, same_3, same_4);  SNK_DROP(same_1, same_2, same_3); SNK_GC();
@@ -431,9 +432,9 @@ void main()
     bool has_2 = py::init(range_obj_1.make(), py::init(py::make<Version>(), 1, ""),
             py::init(py::make<Version>(), 5, ""))->has(py::init(version_obj_8.make(), 3, ""));
             SNK_CHECK_GC(146);
-    bool has_3 = py::init(range_obj_2.make(), py::init(py::make<Card>(), 1, "a"),
-            py::init(py::make<Card>(), 1, "c"))->has(py::init(card_obj_2.make(), 1, "b"));
-            SNK_CHECK_GC(146);
+    bool has_3 = py::init(range_obj_2.make(), py::init_fresh(py::make<Card>(), 1, "a"),
+            py::init_fresh(py::make<Card>(), 1, "c"))->has(
+            py::init_fresh(card_obj_2.make(), 1, "b"));  SNK_CHECK_GC(146);
     py::print(has_1, has_2, has_3);  SNK_GC();
     list<Version*> vs{py::init(py::make<Version>(), 1, ""), py::init(py::make<Version>(), 3, ""),
             py::init(py::make<Version>(), 5, "")};  SNK_KEEP(vs);

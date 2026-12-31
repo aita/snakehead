@@ -125,10 +125,11 @@ void snk_h_top()
     py::print(comp_2);  SNK_CHECK_GC(53);
 
     callable_module_function::o = py::stored_global<Opts*>(
-            py::init(py::make<Opts>(), callable_module_function::yes, "o"));
+            py::init_fresh(py::make<Opts>(), callable_module_function::yes, "o"));
     // L56: print(o.check(), Opts(no).check())
     bool snk_u_1 = callable_module_function::o->check();
-    bool snk_u_2 = py::init(opts_obj.make(), callable_module_function::no, "o")->check();  SNK_GC();
+    bool snk_u_2 = py::init_fresh(opts_obj.make(), callable_module_function::no, "o")->check();
+            SNK_GC();
     py::print(snk_u_1, snk_u_2);  SNK_GC();
 
     callable_module_function::k = py::stored_global<Counter*>(py::init(py::make<Counter>()));

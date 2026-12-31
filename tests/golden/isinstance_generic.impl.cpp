@@ -204,13 +204,13 @@ void main()
     py::print(b != none, true, eq_1, eq_2);  SNK_DROP(b); SNK_GC();
     std::variant<Leaf<Int>*, Node<Int>*> l1 =
             std::variant<Leaf<Int>*, Node<Int>*>{std::in_place_index<0>,
-            py::init(py::make<Leaf<Int>>(), 1)};  SNK_KEEP(l1);
+            py::init_fresh(py::make<Leaf<Int>>(), 1)};  SNK_KEEP(l1);
     std::variant<Leaf<Int>*, Node<Int>*> l2 =
             std::variant<Leaf<Int>*, Node<Int>*>{std::in_place_index<0>,
-            py::init(py::make<Leaf<Int>>(), 2)};
+            py::init_fresh(py::make<Leaf<Int>>(), 2)};
     std::variant<Leaf<Int>*, Node<Int>*> n =
             std::variant<Leaf<Int>*, Node<Int>*>{std::in_place_index<1>,
-            py::init(py::make<Node<Int>>(), l1, l2)};  SNK_KEEP(n);
+            py::init_fresh(py::make<Node<Int>>(), l1, l2)};  SNK_KEEP(n);
     // L110: print(
     //           total(n), total(l1), total(Node(n, n)), isinstance(n, Leaf), isinstance(n, Node)
     //       )
@@ -218,7 +218,7 @@ void main()
     Int total_2 = isinstance_generic::total(l1);  SNK_KEEP(total_2); SNK_DROP(l1); SNK_CHECK(111);
     Int total_3 = isinstance_generic::total(
             std::variant<Leaf<Int>*, Node<Int>*>{std::in_place_index<1>,
-            py::init(py::make<Node<Int>>(), n, n)});  SNK_KEEP(total_3); SNK_CHECK(111);
+            py::init_fresh(py::make<Node<Int>>(), n, n)});  SNK_KEEP(total_3); SNK_CHECK(111);
     py::print(
             py::line_arg(total_1), total_2, total_3, n.index() == 0, n.index() == 1);
             SNK_DROP(n); SNK_CHECK_GC(111);

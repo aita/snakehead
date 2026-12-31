@@ -18,7 +18,7 @@ f 105 109 24 __eq__
 148 34 self.k = k
 149 35 self.v = v
 166 77 class Leaf[T]:
-197 82 class Node[T]:
+201 82 class Node[T]:
 file isinstance_generic.impl.cpp isinstance_generic.py
 25 8 def name(self) -> str:
 27 9 return "A"

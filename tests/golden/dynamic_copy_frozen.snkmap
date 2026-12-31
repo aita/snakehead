@@ -185,8 +185,8 @@ g 551
 1195 0 
 file dynamic_copy_frozen.cppm dynamic_copy_frozen.py
 27 9 class P(NamedTuple):
-52 17 class F:
-66 23 class Box:
+59 17 class F:
+79 23 class Box:
 file dynamic_copy_frozen.impl.cpp dynamic_copy_frozen.py
 35 9 class P(NamedTuple):
 f 36 50 9 _make

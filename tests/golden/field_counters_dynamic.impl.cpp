@@ -152,11 +152,12 @@ void main()
     b->seen = std::int64_t{1099511627776};
     b->hit();
     py::print(h->seen, a->seen, b->seen, a->left, b->left, a->poked, b->named);  SNK_CHECK_GC(53);
-    Row* r = py::init(row_obj.make(), std::int64_t{4611686018427387903});  SNK_KEEP(r); SNK_GC();
+    Row* r = py::init_fresh(row_obj.make(), std::int64_t{4611686018427387903});
+            SNK_KEEP(r); SNK_GC();
     r->add();
     r->add();
     // L57: print(r, Row() == r)
-    bool print_arg1 = py::init(row_obj_1.make(), 0)->eq_(r);  SNK_KEEP(r); SNK_GC();
+    bool print_arg1 = py::init_fresh(row_obj_1.make(), 0)->eq_(r);  SNK_KEEP(r); SNK_GC();
     py::print(py::text_of(r), print_arg1);  SNK_CHECK_GC(57);
     list<Any> boxes{py::box(Int(h->seen)), py::box(Int(h->left)), py::box(h)};
             SNK_KEEP(boxes); SNK_GC();

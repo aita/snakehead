@@ -7,15 +7,15 @@ file math.impl.cpp ../../stdlib/math.py
 file opt_fuse.cppm opt_fuse.py
 0 183 main()
 32 106 class Row:
-55 124 def running(xs: list[int]) -> Iterator[int]:
-105 27 print(sorted(x * 7 % 5 for x in xs), sorted([x % 3 for x in xs], reverse=True), sorted([x for x in xs], key=lambda x: (x % 3, -x)))
-140 134 def add(x: int) -> int:
-152 142 def largest[T: (int, str)](xs: list[T]) -> T:
-157 143 return max([x for x in xs])
-f 153 172 142 largest
-174 142 def largest[T: (int, str)](xs: list[T]) -> T:
-179 143 return max([x for x in xs])
-f 175 194 142 largest
+59 124 def running(xs: list[int]) -> Iterator[int]:
+109 27 print(sorted(x * 7 % 5 for x in xs), sorted([x % 3 for x in xs], reverse=True), sorted([x for x in xs], key=lambda x: (x % 3, -x)))
+144 134 def add(x: int) -> int:
+156 142 def largest[T: (int, str)](xs: list[T]) -> T:
+161 143 return max([x for x in xs])
+f 157 176 142 largest
+178 142 def largest[T: (int, str)](xs: list[T]) -> T:
+183 143 return max([x for x in xs])
+f 179 198 142 largest
 file opt_fuse.impl.cpp opt_fuse.py
 0 183 main()
 32 109 def total(self) -> int:

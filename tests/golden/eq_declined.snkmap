@@ -6,7 +6,7 @@ file eq_declined.cppm eq_declined.py
 106 38 class Draft:   # compared only once it has a number
 123 49 class Odd:
 144 63 class Pen:
-160 68 class Kennel(Dog):
+165 68 class Kennel(Dog):
 file eq_declined.impl.cpp eq_declined.py
 29 8 def __init__(self, name: str) -> None:
 31 9 self.name = name

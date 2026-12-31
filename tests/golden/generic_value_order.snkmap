@@ -3,22 +3,22 @@ file generic_value_order.cppm generic_value_order.py
 27 10 class V:
 51 27 class Bad:
 72 42 class P:
-87 46 def less[T: Ordered](x: T, y: T) -> bool:
-92 47 return x < y
-f 88 94 46 less
-97 51 return sorted(xs)
-f 105 111 51 <lambda>
-116 50 def order[T: Ordered](xs: list[T]) -> list[T]:
-121 51 return sorted(xs)
-f 117 124 50 order
-127 55 return min(xs)
-f 135 141 55 <lambda>
-146 54 def least[T: Ordered](xs: list[T]) -> T:
-151 55 return min(xs)
-f 147 153 54 least
-156 58 def holds[T](xs: list[T], x: T) -> bool:
-160 59 return x in xs
-f 157 161 58 holds
+91 46 def less[T: Ordered](x: T, y: T) -> bool:
+96 47 return x < y
+f 92 98 46 less
+101 51 return sorted(xs)
+f 109 115 51 <lambda>
+120 50 def order[T: Ordered](xs: list[T]) -> list[T]:
+125 51 return sorted(xs)
+f 121 128 50 order
+131 55 return min(xs)
+f 139 145 55 <lambda>
+150 54 def least[T: Ordered](xs: list[T]) -> T:
+155 55 return min(xs)
+f 151 157 54 least
+160 58 def holds[T](xs: list[T], x: T) -> bool:
+164 59 return x in xs
+f 161 165 58 holds
 file generic_value_order.impl.cpp generic_value_order.py
 21 11 def __init__(self, n: int) -> None:
 23 12 self.n = n

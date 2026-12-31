@@ -4,8 +4,8 @@ file names_of_classes.cppm names_of_classes.py
 107 53 return lambda: B()
 113 26 class A:
 145 57 class D:
-158 88 class Fib:
-176 102 class S:
+163 88 class Fib:
+181 102 class S:
 file names_of_classes.impl.cpp names_of_classes.py
 29 15 def __init__(self) -> None:
 31 16 self.v = 1

@@ -8,8 +8,8 @@ file typing_self.cppm typing_self.py
 119 92 class File(Resource):
 132 105 class Vec:
 154 121 class Tree:
-185 45 def chain(self) -> Iterator[Self]:
-210 93 def lines(self) -> Iterator[str]:
+191 45 def chain(self) -> Iterator[Self]:
+216 93 def lines(self) -> Iterator[str]:
 file typing_self.impl.cpp typing_self.py
 0 164 main()
 25 59 def __init__(self, name: str = "circle") -> None:
@@ -137,5 +137,5 @@ l 652 656
 l 657 658
 660 158 print(Vec.unit() + Vec(2, 3), Vec(1, 2).times(3))
 661 159 t = Tree(1, Tree(2), Tree(3, Tree(4)))
-665 160 print(t.total(), t.copy())
-f 501 668 138 main
+667 160 print(t.total(), t.copy())
+f 501 670 138 main

@@ -81,7 +81,7 @@ void Account::pay(Int n, str who)
             // L28: self.last = Point(n, n / 2, who)
             double truediv_1{};
             SNK_REQUIRE(py::truediv(n, 2, truediv_1), 28);
-            py::store(this, this->last, py::init(py::make<Point>(), n, truediv_1, who));
+            py::store(this, this->last, py::init_fresh(py::make<Point>(), n, truediv_1, who));
         } SNK_END_WITH  SNK_GC();
     }
             SNK_DROP(n, who); SNK_PASS();
@@ -447,7 +447,7 @@ void main()
         py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(155);
     }
     // L156: print("end", last == Point(1, 0.5, "x"), repr(last)[:8], a.owner)
-    bool snk_u_5 = last->eq_(py::init(point_obj.make(), 1, 0.5, "x"));  SNK_GC();
+    bool snk_u_5 = last->eq_(py::init_fresh(point_obj.make(), 1, 0.5, "x"));  SNK_GC();
     str tmp_1 = str(repr_text(last));  SNK_KEEP(tmp_1); SNK_DROP(last); SNK_CHECK_GC(156);
     py::print("end", snk_u_5, tmp_1.slice(0, 8), py::load(a->owner));
             SNK_DROP(a, tmp_1); SNK_CHECK_GC(156);

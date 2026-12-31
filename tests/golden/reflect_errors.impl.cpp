@@ -141,8 +141,8 @@ void main()
     SNK_DEF("main", 71, void);
 
     Packed* p = py::init(py::make<Packed>(), 1, 2.0);  SNK_CHECK(72);
-    Drone* d = py::init(py::make<Drone>(), 3, 1.0, static_cast<float>(0.5), nullptr);
-    Label* lab = py::init(py::make<Label>(), "a", 1);
+    Drone* d = py::init_fresh(py::make<Drone>(), 3, 1.0, static_cast<float>(0.5), nullptr);
+    Label* lab = py::init_fresh(py::make<Label>(), "a", 1);
     Plain* pl = py::init(py::make<Plain>(), 1, "t", Optional<Int>{py::nothing}, 0);
     str n;
             SNK_ROOTS(p, d, lab, pl, n, (py::shadow::ErasedWide) held, (str) n_item_1,

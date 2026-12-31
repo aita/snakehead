@@ -64,6 +64,12 @@ struct Bag : Object {
 
     // (the __init__ @dataclass generates)
     void init_(list<Item*> items, dict<str, Int> counts, Item* owner = nullptr);
+    inline void init_fresh_(list<Item*> items, dict<str, Int> counts, Item* owner = nullptr)
+    {
+        this->items = py::stored_fresh<list<Item*>>(this, items);
+        this->counts = py::stored_fresh<dict<str, Int>>(this, counts);
+        this->owner.fresh(owner);
+    }
 
     // (the __eq__ @dataclass generates)
     bool eq_(const Bag* snk_h_other) const;
@@ -102,6 +108,11 @@ struct Point : Object {
 
     // (the __init__ @dataclass generates)
     void init_(Int x, Int y);
+    inline void init_fresh_(Int x, Int y)
+    {
+        this->x = py::stored_fresh<Int>(this, x);
+        this->y = py::stored_fresh<Int>(this, y);
+    }
 
     // L46: def __eq__(self, other: object) -> bool:
     SNK_SMALL bool eq_(Point* other);

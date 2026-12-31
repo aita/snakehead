@@ -219,9 +219,9 @@ SNK_SMALL Iterator<Int>* cached(Int n)
 // L8: def cached(n: int) -> Iterator[int]:
 ::snk::functools::CacheInfo* snk_h_info_cached()
 {
-    return py::init(py::make<::snk::functools::CacheInfo>(), generator_kept_by::snk_h_hits_cached,
-            generator_kept_by::snk_h_misses_cached, Optional<Int>{py::nothing},
-            py::len(generator_kept_by::snk_h_cache_cached));
+    return py::init_fresh(py::make<::snk::functools::CacheInfo>(),
+            generator_kept_by::snk_h_hits_cached, generator_kept_by::snk_h_misses_cached,
+            Optional<Int>{py::nothing}, py::len(generator_kept_by::snk_h_cache_cached));
 }
 
 // L8: def cached(n: int) -> Iterator[int]:

@@ -181,8 +181,8 @@ void snk_h_top()
     str print_arg2 = ordered_sorting::outer<str>(list<str>{"b", "a"});
             SNK_KEEP(print_arg2); SNK_CHECK(95);
     D* print_arg3 = ordered_sorting::outer<D*>(
-            list<D*>{py::init(py::make<D>(), 1, "x"), py::init(py::make<D>(), 0, "y"),
-            py::init(py::make<D>(), 1, "a")});  SNK_KEEP(print_arg3); SNK_CHECK(96);
+            list<D*>{py::init_fresh(py::make<D>(), 1, "x"), py::init_fresh(py::make<D>(), 0, "y"),
+            py::init_fresh(py::make<D>(), 1, "a")});  SNK_KEEP(print_arg3); SNK_CHECK(96);
     py::print(print_arg0, print_arg1, print_arg2, py::text_of(print_arg3));
             SNK_DROP(print_arg1, print_arg2, print_arg3); SNK_CHECK_GC(92);
     // L98: lo, hi = ends(vs)

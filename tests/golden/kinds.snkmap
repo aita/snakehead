@@ -4,8 +4,8 @@ file creatures.cppm creatures.py
 44 15 class Dog(Animal):
 59 24 class Puppy(Dog):
 72 31 class Tag:
-95 37 class Badge(Tag):
-113 41 class Spot(NamedTuple):
+99 37 class Badge(Tag):
+122 41 class Spot(NamedTuple):
 file creatures.impl.cpp creatures.py
 27 8 def __init__(self, name: str) -> None:
 29 9 self.name = name

@@ -154,7 +154,7 @@ void main()
             SNK_DROP(seen); SNK_GC();
     py::print(list<Mode>{Mode::SAFE, Mode::FAST},
             py::format(str(repr_text(Mode::FAST)), " ", Mode::SAFE));  SNK_CHECK_GC(124);
-    Order* o = py::init(order_obj.make(), 7, Mode::FAST);  SNK_KEEP(o); SNK_GC();
+    Order* o = py::init_fresh(order_obj.make(), 7, Mode::FAST);  SNK_KEEP(o); SNK_GC();
     // L126: print(o, o.mode == Mode.FAST, o.mode != Mode.SAFE)
     bool print_arg1 = o->mode == Mode::FAST;
     bool print_arg2 = o->mode != Mode::SAFE;

@@ -332,7 +332,8 @@ void main()
             std::tuple<Int, bool, Int, bool, Int>{now_19, eq_2, now_20, eq_3, now_21};
     py::print(snk_u_2, snk_u_3);  SNK_DROP(snk_u_2); SNK_CHECK_GC(84);
     // L85: print(bools(D(a) == D(b), now(), xs == [b, a], now()))
-    bool eq_4 = py::init(d_obj.make(), a)->eq_(py::init(d_obj_1.make(), b));  SNK_CHECK_GC(85);
+    bool eq_4 = py::init_fresh(d_obj.make(), a)->eq_(py::init_fresh(d_obj_1.make(), b));
+            SNK_CHECK_GC(85);
     Int now_22 = runtime_calls_order::now();  SNK_KEEP(now_22); SNK_CHECK(85);
     bool value_3 = py::py_eq(xs, list<K*>{b, a});  SNK_CHECK_GC(85);
     Int now_23 = runtime_calls_order::now();  SNK_CHECK(85);
@@ -349,11 +350,12 @@ void main()
     Int tmp_22 = py::len(d);  SNK_CHECK(86);
     py::print(ints_4, tmp_21, now_25, tmp_22);  SNK_DROP(ints_4); SNK_CHECK_GC(86);
     // L87: print(F(a) == F(b), now(), {F(a), F(b)} == {F(b)}, now())
-    bool eq_5 = py::init(f_obj.make(), a)->eq_(py::init(f_obj_1.make(), b));  SNK_CHECK_GC(87);
+    bool eq_5 = py::init_fresh(f_obj.make(), a)->eq_(py::init_fresh(f_obj_1.make(), b));
+            SNK_CHECK_GC(87);
     Int now_26 = runtime_calls_order::now();  SNK_KEEP(now_26); SNK_CHECK(87);
-    set<F*> tmp_23 = set<F*>{py::init(py::make<F>(), a), py::init(py::make<F>(), b)};
+    set<F*> tmp_23 = set<F*>{py::init_fresh(py::make<F>(), a), py::init_fresh(py::make<F>(), b)};
             SNK_CHECK(87);
-    set<F*> tmp_24 = set<F*>{py::init(py::make<F>(), b)};  SNK_CHECK(87);
+    set<F*> tmp_24 = set<F*>{py::init_fresh(py::make<F>(), b)};  SNK_CHECK(87);
     bool value_4 = py::py_eq(tmp_23, tmp_24);  SNK_CHECK_GC(87);
     Int now_27 = runtime_calls_order::now();  SNK_CHECK(87);
     py::print(eq_5, now_26, value_4, now_27);  SNK_CHECK_GC(87);

@@ -55,7 +55,7 @@ str P::str_()
 // L24: def v(self) -> int:
 Int Q::v()
 {
-    print_top_order::d = py::stored_global<D*>(py::init(py::make<D>(), 5, 6));
+    print_top_order::d = py::stored_global<D*>(py::init_fresh(py::make<D>(), 5, 6));
     return 9;
 }
 
@@ -89,7 +89,7 @@ void snk_h_top()
     py::stack<P> p_obj_5;  SNK_KEEP(p_obj_5);
 
     print_top_order::n = 0;
-    print_top_order::d = py::stored_global<D*>(py::init(py::make<D>(), 1, 2));
+    print_top_order::d = py::stored_global<D*>(py::init_fresh(py::make<D>(), 1, 2));
 
     print_top_order::q = py::stored_global<Q*>(py::make<Q>());
     // L37: print(P(), n, sep=side())
@@ -107,7 +107,7 @@ void snk_h_top()
     // L39: print(replace(d, a=q.v), d)
     D* part_replaced = print_top_order::d;  SNK_KEEP(part_replaced);
     Int v_1 = print_top_order::q->v();  SNK_KEEP(v_1);
-    D* part_replaced_result = py::init(d_obj.make(), v_1, part_replaced->b);
+    D* part_replaced_result = py::init_fresh(d_obj.make(), v_1, part_replaced->b);
             SNK_KEEP(part_replaced_result); SNK_DROP(part_replaced); SNK_GC();
     D* print_arg0_3 = part_replaced_result;  SNK_KEEP(print_arg0_3); SNK_DROP(part_replaced_result);
     D* print_arg1_3 = print_top_order::d;  SNK_KEEP(print_arg1_3);

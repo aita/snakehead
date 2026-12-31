@@ -9,7 +9,7 @@ file rtti.cppm rtti.py
 162 49 class Point:
 171 59 class Movie(TypedDict):
 185 64 class Unit:
-208 70 class Tank(Unit):
+212 70 class Tank(Unit):
 file rtti.impl.cpp rtti.py
 0 161 main()
 31 12 def __init__(self, name: str) -> None:

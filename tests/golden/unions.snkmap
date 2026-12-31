@@ -2,8 +2,8 @@ snakehead-sourcemap 1
 file unions.cppm unions.py
 0 104 main()
 126 16 class Point:
-139 21 class Circle:
-154 56 class Slot:
+144 21 class Circle:
+159 56 class Slot:
 file unions.impl.cpp unions.py
 0 104 main()
 40 22 def __init__(self, r: float) -> None:

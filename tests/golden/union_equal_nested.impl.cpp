@@ -79,28 +79,28 @@ void snk_h_top()
     bool tmp_2 = union_equal_nested::ds.items_view().contains(union_equal_nested::k);
             SNK_CHECK_GC(18);
     py::print(py::py_eq(union_equal_nested::ds, union_equal_nested::es), snk_u_1, tmp_2,
-            py::init(py::make<R>(),
+            py::init_fresh(py::make<R>(),
             std::variant<double, Int, std::monostate>{std::in_place_index<1>, 1},
             list<std::variant<double, Int, str>>{
             std::variant<double, Int, str>{std::in_place_index<1>, 2}})->eq_(
-            py::init(py::make<R>(),
+            py::init_fresh(py::make<R>(),
             std::variant<double, Int, std::monostate>{std::in_place_index<0>, 1.0},
             list<std::variant<double, Int, str>>{
             std::variant<double, Int, str>{std::in_place_index<0>, 2.0}})),
-            py::init(py::make<R>(),
+            py::init_fresh(py::make<R>(),
             std::variant<double, Int, std::monostate>{std::in_place_index<2>},
             list<std::variant<double, Int, str>>{
             std::variant<double, Int, str>{std::in_place_index<1>, 2}})->eq_(
-            py::init(py::make<R>(),
+            py::init_fresh(py::make<R>(),
             std::variant<double, Int, std::monostate>{std::in_place_index<1>, 0},
             list<std::variant<double, Int, str>>{
             std::variant<double, Int, str>{std::in_place_index<1>, 2}})),
             py::py_contains(
-            list<R*>{py::init(py::make<R>(),
+            list<R*>{py::init_fresh(py::make<R>(),
             std::variant<double, Int, std::monostate>{std::in_place_index<0>, 1.0},
             list<std::variant<double, Int, str>>{
             std::variant<double, Int, str>{std::in_place_index<2>, "x"}})},
-            py::init(py::make<R>(),
+            py::init_fresh(py::make<R>(),
             std::variant<double, Int, std::monostate>{std::in_place_index<1>, 1},
             list<std::variant<double, Int, str>>{
             std::variant<double, Int, str>{std::in_place_index<2>, "x"}})));  SNK_GC();

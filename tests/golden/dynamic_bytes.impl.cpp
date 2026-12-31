@@ -507,7 +507,7 @@ void run(Any b)
     Any tmp_32 = py::dyn::run(py::dyn::Op(49), "bytearray", {b});
             SNK_KEEP(tmp_32); SNK_CHECK_GC(120);
     bytearray tmp_33 = py::dyn::to_bytearray(tmp_32);  SNK_KEEP(tmp_33); SNK_CHECK_GC(120);
-    Rec* r = py::init(py::make<Rec>(), tmp_31, tmp_33, Optional<bytes>{py::nothing}, 0);
+    Rec* r = py::init_fresh(py::make<Rec>(), tmp_31, tmp_33, Optional<bytes>{py::nothing}, 0);
             SNK_KEEP(r);
     r->buf.append(1);  SNK_CHECK(121);
     // L122: r.opt = b
