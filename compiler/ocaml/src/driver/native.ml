@@ -137,7 +137,7 @@ let libraries = [
   { name = "ssl"; modules = [ "ssl" ]; header = "ssl.h";
     test = "#include <openssl/ssl.h>\n#if OPENSSL_VERSION_MAJOR < 3\n#error OpenSSL 3 is needed\n#endif\nint main(void) { return TLS_method() == 0 || OpenSSL_version_num() == 0; }\n";
     pkg = "openssl"; link = "ssl crypto"; windows = "libssl libcrypto crypt32 ws2_32"; port = []; sources = none;
-    install = "OpenSSL 3; Debian, Ubuntu: apt install libssl-dev; Fedora: dnf install openssl-devel" } ]
+    install = "Debian, Ubuntu: apt install libssl-dev; Fedora: dnf install openssl-devel" } ]
 
 let in_repository l = l.sources.urls = [] && l.sources.files <> []
 
@@ -346,9 +346,12 @@ let from_sources (toolchain : Toolchain.t) l ~runtime ~cache ~dir =
 
 (* The error of a library that is not there, at the import that needs it. *)
 let missing l why =
-  let msg = Printf.sprintf "import of %s: the library %s was not found%s: install it (%s)%s" (List.hd l.modules) l.name why l.install
+  (* (the program may have ssl through another module that it imports: docs/design/socket.md, 3) *)
+  let tls = l.name = "ssl" in
+  let what = if tls then "https and TLS need OpenSSL 3, which" else Printf.sprintf "import of %s: the library %s" (List.hd l.modules) l.name in
+  let msg = Printf.sprintf "%s was not found%s: install it (%s)%s" what why l.install
       (if why = "" || no_sources l then "" else Printf.sprintf ", or put %s into the directory that SNAKEHEAD_NATIVE_SOURCES names" l.sources.archive) in
-  match Semantic.Stdmods.import_place l.modules with
+  match Semantic.Stdmods.import_place (if tls then l.modules @ [ "urllib.request"; "http.client"; "http.server" ] else l.modules) with
   | Some (file, loc) -> Syntax.Diag.file := file; Syntax.Diag.error loc "%s" msg
   | None -> failwith msg
 

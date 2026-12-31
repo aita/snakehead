@@ -46,6 +46,8 @@ The build links the system's OpenSSL 3 into a program that
 The other programs, those with `http.client`, `http.server` or `wsgiref` alone, need no OpenSSL. `Syntax.Network_names` moves the three
 names to a module of their own, `_http_tls`, before the imports are read.
 
+Where the build finds no OpenSSL 3, it stops at the import that needs it: "https and TLS need OpenSSL 3, which was not found: install it (...)".
+
 No sources are pinned: OpenSSL is to have the system's security updates. How it gets to Windows and macOS is **[Open]** (SPEC.md 10).
 
 Certificates are checked by default, against the system's: OpenSSL's default paths, or Windows' certificate stores.
