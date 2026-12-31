@@ -1,0 +1,162 @@
+@@
+log_call fs loc { A.desc = A.Name (n, _); loc } fn.name None args kws
+==
+log_call fs loc (a_name n loc) fn.name None args kws
+@@
+let error = Syntax.Diag.error
+==
+let error = Syntax.Diag.error
+
+(* the type that an expression writes, where a value stands *)
+let written_type menv (e : A.expr) = ann_ty menv (A.as_hint e)
+@@
+let ty = ann_ty fs.menv f in
+==
+let ty = written_type fs.menv f in
+@@
+match ann_ty fs.menv base with TClass i
+==
+match written_type fs.menv base with TClass i
+@@
+let t = ann_ty fs.menv f in
+==
+let t = written_type fs.menv f in
+@@
+match ann_ty fs.menv f with
+==
+match written_type fs.menv f with
+@@
+let u = ann_ty fs.menv t in
+==
+let u = written_type fs.menv t in
+@@
+let target = ann_ty fs.menv t in
+==
+let target = written_type fs.menv t in
+@@
+(try ann_ty fs.menv t with Syntax.Diag.Error _ -> TNone)
+==
+(try written_type fs.menv t with Syntax.Diag.Error _ -> TNone)
+@@
+(try ann_ty fs.menv t = TAny with
+==
+(try written_type fs.menv t = TAny with
+@@
+let sig_ty (t : A.expr) = match t.desc with A.Constant A.None_ -> TNone | _ -> ann_ty fs.menv t in
+==
+let sig_ty (t : A.expr) = match t.desc with A.Constant A.None_ -> TNone | _ -> written_type fs.menv t in
+@@
+    | A.Constant A.None_ -> TNone
+    | _ -> ann_ty fs.menv t in
+==
+    | A.Constant A.None_ -> TNone
+    | _ -> written_type fs.menv t in
+@@
+Dynamic.constant_default args.defaults
+==
+(fun d -> Dynamic.constant_default (A.to_syntax d)) args.defaults
+@@
+Dynamic.constant_default (List.nth args.defaults i)
+==
+Dynamic.constant_default (A.to_syntax (List.nth args.defaults i))
+@@
+(fun v -> W.const_value (constants v))
+==
+(fun v -> W.const_value (constants (Lower.of_syntax v)))
+@@
+  let keyed = Log_calls.keywords shown kws in
+==
+  let keyed = List.map2 (fun (n, _) (k : A.keyword) -> (n, k.value)) (Log_calls.keywords shown (List.map A.keyword_to_syntax kws)) kws in
+@@
+Log_calls.line_of f loc
+==
+Log_calls.line_of (A.to_syntax f) loc
+@@
+  match W.choice st with
+  | Some loop when Typed_loops.is_refused loop ->
+==
+  match W.choice st with
+  | Some loop when Typed_loops.is_refused { S.s = S.Pass; sloc = loop.sloc } ->
+@@
+Dynamic.to_declare ~params:[] [ st ]
+==
+Dynamic.to_declare ~params:[] [ Lower.back_stmt st ]
+@@
+with _ -> A.mk (A.Name (text, A.Made)) loc) }
+==
+with _ -> S.mk (S.Name text) loc) }
+@@
+None -> Some (A.mk (A.Name ((match retv with TVar n -> n | _ -> "?"), A.Made)) loc)) } in
+==
+None -> Some (S.mk (S.Name (match retv with TVar n -> n | _ -> "?")) loc)) } in
+@@
+    let f' = match (Syntax.Mangle.stmt (fun n -> if n = "self" then held else n) { A.s = A.FunctionDef f; sloc = loc }).s with
+      | A.FunctionDef f' -> f' | _ -> assert false in
+==
+    let f' = match (Syntax.Mangle.stmt (fun n -> if n = "self" then held else n) { S.s = S.FunctionDef (Lower.back_def f); sloc = loc }).s with
+      | S.FunctionDef f' -> Lower.of_def f' | _ -> assert false in
+@@
+A.AnnAssign (a_name it loc, a_name "Any" loc, Some v, true)
+==
+A.AnnAssign (a_name it loc, Dynamic.any_ann loc, Some v, true)
+@@
+Dynamic.target_names g.target
+==
+W.target_names g.target
+@@
+    Syntax.Mangle.expr held e
+==
+    Lower.of_syntax (Syntax.Mangle.expr held (A.to_syntax e))
+@@
+  let reader = A.mk (A.Subscript (name "Callable", A.mk (A.Tuple [ A.mk (A.List []) loc; any ]) loc)) loc in
+==
+  let reader = S.mk (S.Subscript (S.mk (S.Name "Callable") loc, S.mk (S.Tuple [ S.mk (S.List []) loc; any ]) loc)) loc in
+@@
+returns = Some (A.mk (A.Subscript (name "Iterator", any)) loc);
+==
+returns = Some (S.mk (S.Subscript (S.mk (S.Name "Iterator") loc, any)) loc);
+@@
+  cm_ast : A.module_;
+==
+  cm_ast : S.module_;
+@@
+(ann : A.expr)
+==
+(ann : A.hint)
+@@
+desc = A.Call ({ desc = A.Name (name, _); loc = gloc }, [], []);
+==
+desc = A.Call ({ desc = A.Name (name, A.Made); loc = gloc }, [], []);
+@@
+List.exists used (c.bases @ c.cdecorators)
+==
+List.exists used (List.map Lower.of_syntax c.bases @ c.cdecorators)
+@@
+Syntax.Decorate.gives_back ~called f.fast |
+==
+Syntax.Decorate.gives_back ~called (Lower.back_def f.fast) |
+@@
+?(imported = []) (m : A.module_) =
+  let menv_ = ref None in
+==
+?(imported = []) (tree : S.module_) =
+  let m = Lower.module_ tree in
+  let menv_ = ref None in
+@@
+?imports ?imported (m : A.module_) : module_ =
+==
+?imports ?imported (m : S.module_) : module_ =
+@@
+(Early_reads.may_read ~beside m.body)
+==
+(Early_reads.may_read ~beside tree.body)
+@@
+          | [ { s = A.FunctionDef fd; _ } ] -> fd
+          | _ -> failwith "internal error: Ffi.signature_text" in
+==
+          | [ { s = S.FunctionDef fd; _ } ] -> Lower.of_def fd
+          | _ -> failwith "internal error: Ffi.signature_text" in
+@@
+Bare_hints.falls body then body @ [ Dynamic.returns_none (List.hd (List.rev body)) ] else body in
+==
+Bare_hints.falls (Lower.back_block body) then body @ [ Lower.of_stmt (Dynamic.returns_none (Lower.back_stmt (List.hd (List.rev body)))) ] else body in

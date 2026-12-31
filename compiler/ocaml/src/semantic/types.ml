@@ -1325,7 +1325,7 @@ let note_var (v : var) = Hashtbl.replace hinted_vars v.vid ()
 let note_param (v : var) (x : Syntax.Ast.arg) =
   Hashtbl.replace param_places v.vid (!cur_mod, x.aloc);
   match x.annotation with Some a when written_ann a -> note_var v | _ -> ()
-let note_ret (f : Syntax.Ast.funcdef) = match (f.returns, f.body) with
+let note_ret (f : H1.Tree.funcdef) = match (f.returns, f.body) with
   | Some r, st :: _ when written_ann r -> Hashtbl.replace hinted_rets (!cur_mod, st.sloc) ()
   | _ -> ()
 (* ... the fields' of the whole program's loads, for an __init__ that a later one replays *)

@@ -172,7 +172,7 @@ let choose (p : program) (units : unit_ list) : (string * string) list =
   (* as a frozen dataclass it would be held by reference (Decl.may_be_value) *)
   let unsure (k : cls) =
     let own (u : unit_) = u.cname = k.cmod && List.exists (fun (s : A.stmt) -> match s.s with
-        | A.ClassDef c -> c.cname = k.cname && not (Own_eq.sure_of_itself c (List.map (fun (f : field) -> (f.fname, f.fty)) k.fields))
+        | A.ClassDef c -> c.cname = k.cname && not (Own_eq.sure_of_itself (H1.Lower.of_class c) (List.map (fun (f : field) -> (f.fname, f.fty)) k.fields))
         | _ -> false) u.ast.body in
     List.exists own units in
   List.iter (fun (u : unit_) ->

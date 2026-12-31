@@ -9,6 +9,7 @@
 open Hir
 open Semantic
 open Context
+module A = H1.Tree
 module W = Hirjson.Write
 module N = Narrow
 
@@ -61,7 +62,8 @@ type question = { what : string; text : string; expected : ty option; about : cl
 type answer = Value of expr | Block of stmt list | Unit | Error of A.loc * string
 type crossing = { q : question; before : state; mutable after : state; mutable gave : answer; mutable inner : crossing list }
 
-let whole f x = Tree_text.written f x
+let whole e = Tree_text.written Tree_text.expr (A.to_syntax e)
+let block b = Tree_text.block (H1.Lower.back_block b)   (* (the port reads the syntax tree: docs/design/hir-check.md, stage 5) *)
 
 (* The narrowings recorded with the tests of a block's ifs (Context.match_narrowing), by the place of
    the if among those of the block, in the order they are written *)
@@ -85,12 +87,12 @@ let tests_of (b : A.stmt list) =
 let question : type a. a Crossing.asked -> question = fun asked ->
   let q ?expected ?about ?(tests = []) what loc text = { what; text; expected; about; loc; tests } in
   match asked with
-  | Expr (e, expected) -> q ?expected "expr" e.loc (whole Tree_text.expr e)
-  | Cond e -> q "cond" e.loc (whole Tree_text.expr e)
-  | Call (loc, f, args, kws, expected) -> q ?expected "call" loc (whole Tree_text.expr (A.mk (A.Call (f, args, kws)) loc))
-  | Block b -> q "block" (match b with s :: _ -> s.sloc | [] -> A.no_loc) (Tree_text.block b) ~tests:(tests_of b)
-  | Stmt s -> q "stmt" s.sloc (Tree_text.block [ s ]) ~tests:(tests_of [ s ])
-  | Match (loc, x, cs) -> q "match" loc (Tree_text.block [ { A.s = A.Match (x, cs); sloc = loc } ])
+  | Expr (e, expected) -> q ?expected "expr" e.loc (whole e)
+  | Cond e -> q "cond" e.loc (whole e)
+  | Call (loc, f, args, kws, expected) -> q ?expected "call" loc (whole (A.mk (A.Call (f, args, kws)) loc))
+  | Block b -> q "block" (match b with s :: _ -> s.sloc | [] -> A.no_loc) (block b) ~tests:(tests_of b)
+  | Stmt s -> q "stmt" s.sloc (block [ s ]) ~tests:(tests_of [ s ])
+  | Match (loc, x, cs) -> q "match" loc (block [ { A.s = A.Match (x, cs); sloc = loc } ])
   | Fields c -> q "fields" c.cloc "" ~about:c
 
 let answer : type a. a Crossing.asked -> a -> answer = fun asked v ->
@@ -194,7 +196,7 @@ let global w (g : global) : W.json = match g with
 let beside result w =
   let states = Hashtbl.create 64 in
   let environment = W.list (fun (md, names) ->
-      let tree = match Hashtbl.find_opt Check.module_bodies md with Some b -> Tree_text.block b | None -> "" in
+      let tree = match Hashtbl.find_opt Check.module_bodies md with Some b -> block b | None -> "" in
       (* the members of its own Enums of dynamic code, each with the one it is another name of *)
       let enums = List.filter_map (function
           | n, GClass c when c.cmod = md && c.cname = n -> Option.map (fun ms -> (n, ms)) (Dynamic.enum_members c)

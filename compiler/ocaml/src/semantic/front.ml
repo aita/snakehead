@@ -31,6 +31,8 @@ let type_only_reads : (string, (string * A.loc) list) Hashtbl.t = Hashtbl.create
 
 let error = Syntax.Diag.error
 
+let const_shape e = Decl.const_shape (H1.Lower.of_syntax e)
+
 (* The module's C++ name: the file's name made an identifier (my-prog -> my_prog,
    class -> class_). *)
 let identifier base =
@@ -1192,7 +1194,7 @@ and load_unit_anew ~again ~may st (u : unit_) =
             ~note:(fun tree ->
                 if not (Stdmods.in_dir u.path) then Hashtbl.replace Dropped_hints.trees u.path (u.display, tree);
                 if not whole then (Hashtbl.replace Anys.trees u.path (u.display, tree); ignore (Anys.start u.path)))
-            (Def_defaults.module_ ~const_shape:Decl.const_shape ~dynamic ~inferred:(not whole) (Class_consts.unpacked ast))
+            (Def_defaults.module_ ~const_shape ~dynamic ~inferred:(not whole) (Class_consts.unpacked ast))
           |> fun tree -> dyn := Some !Dynamic.told_of; tree
         end
         else
@@ -1209,7 +1211,7 @@ and load_unit_anew ~again ~may st (u : unit_) =
           let ast = Syntax.Exit_args.module_ ast in
           let ast = if marked || Stdmods.in_dir u.path then ast else Late_attributes.module_ ast in
           constants := ast;
-          Def_defaults.module_ ~const_shape:Decl.const_shape ~dynamic ~inferred:true (Class_consts.module_ ~const_shape:Decl.const_shape ~md:u.cname ast) in
+          Def_defaults.module_ ~const_shape ~dynamic ~inferred:true (Class_consts.module_ ~const_shape ~md:u.cname ast) in
       (* the modules of snakehead.ffi it imports (Ffi): the checker sees their lib as a module of
          host functions *)
       Ffi.scan ~cname:u.cname ast.body;
@@ -3946,6 +3948,7 @@ and load_program_once ~first ~again ~project source : program =
   all_classes := [];
   attr_checks := [];
   Check.reflect_checks := [];
+  H1.Walk.var_cache := [];
   program_reflects := false; Effects.runtime_text := [];
   ne_defaults := [];
   Type_args.reset (); Numeric_args.reset (); Decl.protocol_calls := []; Eq_object.reset (); Closed_world.reset ();

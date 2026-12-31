@@ -129,6 +129,7 @@ experiment (made to measure, not a part of a release); dropped.
 | Self-hosting: porting the VM's generator | built in part | [docs/design/self-hosting-vm.md](docs/design/self-hosting-vm.md) |
 | Self-hosting: porting the checker | built in part | [docs/design/self-hosting-checker.md](docs/design/self-hosting-checker.md) |
 | Self-hosting: the files a part of the checker is tested with | built | [docs/design/checker-replay.md](docs/design/checker-replay.md) |
+| Checking types on the HIR in place of the syntax tree | the checker of bodies reads it, for 0.5 | [docs/design/hir-check.md](docs/design/hir-check.md) |
 | One grammar for two parsers: polypact | built | [docs/design/parser-generator.md](docs/design/parser-generator.md) |
 | The host API: containers, operators, parameters | built | [docs/design/host-api.md](docs/design/host-api.md) |
 | snakehead.ffi in the register VM: what it would take | proposed | [docs/design/ffi.md](docs/design/ffi.md) |

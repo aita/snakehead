@@ -1,0 +1,22 @@
+@@
+  let bool_ = A.mk (A.Name ("bool", A.Made)) loc and none_ = A.mk (A.Constant A.None_) loc in
+==
+  let bool_ = S.mk (S.Name "bool") loc and none_ = S.mk (S.Constant A.None_) loc in
+@@
+returns = Some (A.mk (A.BinOp (bool_, A.BitOr, none_)) loc) };
+==
+returns = Some (S.mk (S.BinOp (bool_, A.BitOr, none_)) loc) };
+@@
+[ _; { annotation = Some { desc = A.Name ("object", _); _ }; _ } ]
+==
+[ _; { annotation = Some { desc = S.Name "object"; _ }; _ } ]
+@@
+{ f with body = fst (Syntax.Read_params.rebound other f.body) }
+==
+{ f with body = Lower.of_body (fst (Syntax.Read_params.rebound other (Lower.back_block f.body))) }
+@@
+        let body = Syntax.Overloads.for_overload ~classes:[ "$other" ] ~apart f.body
+            ~heads:(fun p -> if p = other && not (Hashtbl.mem assigned p) then Some [ "$other" ] else None) in
+==
+        let body = Syntax.Overloads.for_overload ~classes:[ "$other" ] ~apart (Lower.back_block f.body)
+            ~heads:(fun p -> if p = other && not (Hashtbl.mem assigned p) then Some [ "$other" ] else None) |> Lower.of_body in

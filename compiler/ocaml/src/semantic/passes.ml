@@ -522,7 +522,7 @@ let cpython_diffs (p : program) =
   (* a method's warning once, under its own name: a generator method's or an Enum's method's
      function (Tree_walk) and the method itself (Tree.walk) are both on a cycle *)
   let recursion_warned = Hashtbl.create 16 in
-  let func ~recursive ~loc ~name (fast : Syntax.Ast.funcdef) ~generator b =
+  let func ~recursive ~loc ~name (fast : H1.Tree.funcdef) ~generator b =
     if recursive && not (Names.is_made name) && not (Hashtbl.mem recursion_warned (!cur_mod, loc)) then begin
       Hashtbl.replace recursion_warned (!cur_mod, loc) ();
       (* 8.1 item 3 *)
@@ -531,7 +531,7 @@ let cpython_diffs (p : program) =
         (if name = "lambda" then "this lambda" else Option.value (Syntax.Ctxmgr.source_name name loc.line) ~default:name)
     end;
     (* a @contextmanager function's generator: its __exit__ finishes or closes it (Syntax.Ctxmgr) *)
-    if generator && W.yield_in_cleanup fast.body && not (Syntax.Ctxmgr.is_generated loc) then
+    if generator && H1.Walk.yield_in_cleanup fast.body && not (Syntax.Ctxmgr.is_generated loc) then
       (* 8.1 item 1 *)
       may loc ~hint:"close it (g.close()) or run it to its end where it is dropped; a for loop left early closes it"
         "generator %s yields inside try/finally or with: dropped unfinished, it is closed later than CPython closes it (when the collector reclaims it, or at the program's end)" name;

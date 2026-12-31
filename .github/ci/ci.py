@@ -495,7 +495,7 @@ UNSEEN = (
 # and what a program's result does not see, whose own key has the C++ generated for it: the compiler up to that C++, the
 # programs, the tests that are not corpus_test's
 UNSEEN_BY_PROGRAMS = re.compile(
-    r"compiler/(python|polypact)/|compiler/ocaml/(tests|formal)/|compiler/ocaml/src/(syntax|hir|hirjson|semantic|opt|lower|cpp|fmt|term|formal)/"
+    r"compiler/(python|polypact)/|compiler/ocaml/(tests|formal)/|compiler/ocaml/src/(syntax|h1|hir|hirjson|semantic|opt|lower|cpp|fmt|term|formal)/"
     r"|stdlib/(?!.*_build\.py$).*\.py$|tests/|tools/|mypy\.ini$|snakehead-formal\.opam$")
 FETCHES = ("programs-clang", "build-msvc", "ship-linux", "suites", "suites-cpp")   # (from the network: never carried)
 

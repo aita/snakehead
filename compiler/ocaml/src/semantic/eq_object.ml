@@ -8,8 +8,11 @@
    comparison asks, is left out again. *)
 
 open Hir
-module A = Syntax.Ast
-module W = Syntax.Ast_walk
+module A = H1.Tree
+module W = H1.Walk
+module S = Syntax.Ast
+module SW = Syntax.Ast_walk
+module Lower = H1.Lower
 
 let name = Dunders.eq_object
 
@@ -26,11 +29,11 @@ let own_only (own : string list) (f : A.funcdef) =
   match f.fargs.posonlyargs @ f.fargs.args with
   | [ _; other ] ->
     let mine (e : A.expr) = match e.desc with
-      | A.Call ({ desc = A.Name "isinstance"; _ }, [ { desc = A.Name x; _ }; t ], []) when x = other.name ->
-        List.for_all (fun (t : A.expr) -> match t.desc with A.Name n -> List.mem n own | _ -> false) (match t.desc with A.Tuple ts -> ts | _ -> [ t ])
+      | A.Call ({ desc = A.Name ("isinstance", _); _ }, [ { desc = A.Name (x, _); _ }; t ], []) when x = other.name ->
+        List.for_all (fun (t : A.expr) -> match t.desc with A.Name (n, _) -> List.mem n own | _ -> false) (match t.desc with A.Tuple ts -> ts | _ -> [ t ])
       | _ -> false in
     let no (b : A.stmt list) = match b with
-      | { A.s = A.Return (Some { desc = A.Name "NotImplemented" | A.Constant (A.Bool false); _ }); _ } :: _ -> true
+      | { A.s = A.Return (Some { desc = A.Name ("NotImplemented", _) | A.Constant (A.Bool false); _ }); _ } :: _ -> true
       | _ -> false in
     let body = match f.body with { A.s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } :: b -> b | b -> b in
     (match body with
@@ -49,16 +52,16 @@ let bool_as_int (m : meth) =
   match m.mast.fargs.posonlyargs @ m.mast.fargs.args with
   | [ _; other ] ->
     let rec ok (e : A.expr) = match e.desc with
-      | A.Name n -> n <> other.name
-      | A.Call ({ desc = A.Name "isinstance"; _ }, [ { desc = A.Name n; _ }; t ], []) when n = other.name -> no_bool t
-      | A.Call ({ desc = A.Name ("int" | "float"); _ }, [ x ], []) -> operand x
+      | A.Name (n, _) -> n <> other.name
+      | A.Call ({ desc = A.Name ("isinstance", _); _ }, [ { desc = A.Name (n, _); _ }; t ], []) when n = other.name -> no_bool t
+      | A.Call ({ desc = A.Name (("int" | "float"), _); _ }, [ x ], []) -> operand x
       | A.Compare (x, _, xs) -> List.for_all operand (x :: xs)
       | A.BinOp (x, _, y) -> operand x && operand y
       | A.Attribute (x, _) -> operand x
       | _ -> List.for_all ok (W.children e)
     and operand (e : A.expr) = (match e.desc with A.Name _ -> true | _ -> ok e)
     and no_bool (t : A.expr) = match t.desc with
-      | A.Name n -> n <> "bool"
+      | A.Name (n, _) -> n <> "bool"
       | A.Tuple ts -> List.for_all no_bool ts
       | _ -> false in
     let rec stmt (s : A.stmt) = List.for_all ok (W.stmt_exprs s) && List.for_all (List.for_all stmt) (W.blocks s)
@@ -74,16 +77,16 @@ let next () = incr copies; 60 + (!copies mod 200)
 let one_type_each other (body : A.stmt list) =
   let rec block b = List.map (fun s -> stmt (W.map_blocks block s)) b
   and stmt (s : A.stmt) = match s.s with
-    | A.If (({ desc = A.Call (({ desc = A.Name "isinstance"; _ } as f), [ ({ desc = A.Name x; _ } as o); t ], []); _ } as c), yes, no) when x = other ->
+    | A.If (({ desc = A.Call (({ desc = A.Name ("isinstance", _); _ } as f), [ ({ desc = A.Name (x, _); _ } as o); t ], []); _ } as c), yes, no) when x = other ->
       let ts = match t.desc with A.Tuple ts -> ts | _ -> [ t ] in
-      let has n = List.exists (fun (t : A.expr) -> t.desc = A.Name n) ts in
-      let ts = List.concat_map (fun (t : A.expr) -> if t.desc = A.Name "int" && not (has "bool") then [ { t with desc = A.Name "bool" }; t ] else [ t ]) ts in
-      let ts = List.stable_sort (fun (a : A.expr) (b : A.expr) -> compare (b.desc = A.Name "bool") (a.desc = A.Name "bool")) ts in
+      let has n = List.exists (fun (t : A.expr) -> A.is_name n t) ts in
+      let ts = List.concat_map (fun (t : A.expr) -> if A.is_name "int" t && not (has "bool") then [ { t with desc = A.Name ("bool", A.Made) }; t ] else [ t ]) ts in
+      let ts = List.stable_sort (fun (a : A.expr) (b : A.expr) -> compare (A.is_name "bool" b) (A.is_name "bool" a)) ts in
       let test (t : A.expr) = { c with desc = A.Call (f, [ o; t ], []) } in
       let rec chain first = function
         | [] -> no
         | t :: rest ->
-          let body = if first then yes else Syntax.Decorate.copy_body (next ()) yes in
+          let body = if first then yes else W.copy_body (next ()) yes in
           [ { s with s = A.If (test t, body, chain false rest) } ] in
       (match chain true ts with [ s ] -> s | _ -> s)
     | _ -> s in
@@ -92,17 +95,17 @@ let one_type_each other (body : A.stmt list) =
 let copy (s : A.stmt) (f : A.funcdef) =
   let k = next () in
   let other = (List.nth (f.fargs.posonlyargs @ f.fargs.args) 1).name in
-  let body = one_type_each other (Syntax.Decorate.copy_body k f.body) in
+  let body = one_type_each other (W.copy_body k f.body) in
   let none (e : A.expr) = match e.desc with
-    | A.Name "NotImplemented" -> { e with desc = A.Constant A.None_ }
-    | A.Attribute (({ desc = A.Call ({ desc = A.Name "super"; _ }, [], []); _ } as b), "__eq__") -> { e with desc = A.Attribute (b, name) }
+    | A.Name ("NotImplemented", _) -> { e with desc = A.Constant A.None_ }
+    | A.Attribute (({ desc = A.Call ({ desc = A.Name ("super", _); _ }, [], []); _ } as b), "__eq__") -> { e with desc = A.Attribute (b, name) }
     | _ -> e in
   let loc = A.copied k s.sloc in
   Syntax.Ctxmgr.name_source name loc.line f.fname;
   Hashtbl.replace Syntax.Diag.shown_names name f.fname;
-  let bool_ = A.mk (A.Name "bool") loc and none_ = A.mk (A.Constant A.None_) loc in
-  { A.s = A.FunctionDef { f with fname = name; decorators = []; body = List.map (Syntax.Ctxmgr.map_stmt none) body;
-                                 returns = Some (A.mk (A.BinOp (bool_, A.BitOr, none_)) loc) }; sloc = loc }
+  let bool_ = S.mk (S.Name "bool") loc and none_ = S.mk (S.Constant A.None_) loc in
+  { A.s = A.FunctionDef { f with fname = name; decorators = []; body = List.map (W.map_stmt none) body;
+                                 returns = Some (S.mk (S.BinOp (bool_, A.BitOr, none_)) loc) }; sloc = loc }
 
 (* The classes of a module, before their members are declared, with the copies in their bodies *)
 let expand (menv : Context.menv) classes =
@@ -114,7 +117,7 @@ let expand (menv : Context.menv) classes =
   let rec names (c : cls) = c.cname :: (match c.base with Some b -> names (generic_of b) | None -> []) in
   let asks_above (f : A.funcdef) =
     List.exists (fun (s : A.stmt) -> List.exists (W.exists_expr (fun (e : A.expr) -> match e.desc with
-        | A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, [], []); _ }, "__eq__") -> true
+        | A.Attribute ({ desc = A.Call ({ desc = A.Name ("super", _); _ }, [], []); _ }, "__eq__") -> true
         | _ -> false)) (List.concat_map (fun s -> W.stmt_exprs s @ List.concat_map (List.concat_map W.stmt_exprs) (W.blocks s)) [ s ])) f.body in
   (* In a module of dynamic code `other: object` is an Any already, and __eq__ itself is asked of every value, but where it
      overrides one that took its class so (Decl.declare_method) *)
@@ -125,7 +128,7 @@ let expand (menv : Context.menv) classes =
         | _ -> true) in
   let wants (c : cls) (f : A.funcdef) =
     (match f.fargs.posonlyargs @ f.fargs.args with
-     | [ _; { annotation = Some { desc = A.Name "object"; _ }; _ } ] -> true
+     | [ _; { annotation = Some { desc = S.Name "object"; _ }; _ } ] -> true
      | _ -> false)
     && not (takes_any c)
     && f.fargs.vararg = None && f.fargs.kwonlyargs = [] && f.fargs.kwarg = None
@@ -149,15 +152,15 @@ let expand (menv : Context.menv) classes =
         (* (in __eq__ itself `other` is an object of the class: isinstance() of an int is False there) *)
         let other = (List.nth (f.fargs.posonlyargs @ f.fargs.args) 1).name in
         (* (`other = convert(other)`: a local of its own from there on) *)
-        let f = { f with body = fst (Syntax.Read_params.rebound other f.body) } in
+        let f = { f with body = Lower.of_body (fst (Syntax.Read_params.rebound other (Lower.back_block f.body))) } in
         let assigned = W.assigned_names f.body in
         (* (nor of a class of another family: a class has one base) *)
         let apart = Hashtbl.fold (fun n (g : Context.global) acc -> match g with
             | GClass k when k.ckind = CKPlain && not (related k cls) -> n :: acc
             | _ -> acc) menv.globals [] in
         (* ("$other", the name of no class: it may be typed as a base's) *)
-        let body = Syntax.Overloads.for_overload ~classes:[ "$other" ] ~apart f.body
-            ~heads:(fun p -> if p = other && not (Hashtbl.mem assigned p) then Some [ "$other" ] else None) in
+        let body = Syntax.Overloads.for_overload ~classes:[ "$other" ] ~apart (Lower.back_block f.body)
+            ~heads:(fun p -> if p = other && not (Hashtbl.mem assigned p) then Some [ "$other" ] else None) |> Lower.of_body in
         let eq (t : A.stmt) = if t == d then { t with s = A.FunctionDef { f with body } } else t in
         (cls, { c with cbody = List.map eq c.cbody @ [ copy d f ] }, s)
       | _ -> (cls, c, s)) classes
@@ -178,7 +181,7 @@ let checked (c : cls) (m : meth) (check : A.stmt list -> stmt list) =
       let at = m.mloc in
       let mk d = A.mk d at in
       let text = Printf.sprintf "== of a %s and a value of another type is not supported yet: line %d of its __eq__: %s" c.cname l.line why in
-      Some (check [ { A.s = A.Raise (Some (mk (A.Call (mk (A.Name (Context.Hidden.builtin "TypeError")), [ mk (A.Constant (A.Str text)) ], []))), None); sloc = at } ])
+      Some (check [ { A.s = A.Raise (Some (mk (A.Call (mk (A.Name (Context.Hidden.builtin "TypeError", A.Made)), [ mk (A.Constant (A.Str text)) ], []))), None); sloc = at } ])
 
 let program (p : program) =
   let gone = ref [] in

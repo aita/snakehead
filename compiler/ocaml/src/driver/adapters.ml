@@ -28,7 +28,7 @@
      v NAME          a class attribute (Check.const_getter asks for its value)
      x NAME WHY      none that a class below may have of its own
      n NAME WHY      a class that none can derive from *)
-module A = Syntax.Ast
+module A = H1.Tree
 open Hir
 
 type made = { python : string; name : string; path : string; text : string; facts : string; classes : string list; lines : ((string * string) * string) list; said : (string * string) list }
@@ -181,8 +181,8 @@ let class_ other (c : cls) =
          | Some { fopts = { ffactory = Some e; _ }; _ } ->
            let no () = cannot "whose parameter %s has a default_factory that is no name" p.pname in
            (match e.desc with
-            | A.List [] -> Some "[]" | A.Dict ([], []) -> Some "{}" | A.Call ({ desc = A.Name "set"; _ }, [], []) -> Some "set()"
-            | A.Call ({ desc = A.Name n; _ }, [], []) when is_name n ->
+            | A.List [] -> Some "[]" | A.Dict ([], []) -> Some "{}" | A.Call ({ desc = A.Name ("set", _); _ }, [], []) -> Some "set()"
+            | A.Call ({ desc = A.Name (n, _); _ }, [], []) when is_name n ->
               (match Option.bind (Hashtbl.find_opt Semantic.Context.pctx.module_globals c.cmod) (fun g -> Hashtbl.find_opt g n) with
                | Some (GClass _ | GFunc _) -> Some ("_m." ^ n ^ "()")
                | _ -> no ())
