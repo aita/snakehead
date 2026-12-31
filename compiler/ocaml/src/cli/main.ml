@@ -35,6 +35,11 @@ let usage =
   vm FILE            compile to an image for the register VM (FILE.shbc, -o PATH); with --run,
                      run it with shvm (docs/design/microcontroller.md); --uses PATH: also the list of the
                      instructions and natives it uses, a header for a firmware with no others
+  prebuild [NAME...] make beforehand what the first builds and checks would make: the standard library's C++ that
+                     development builds share, and a whole check of the packages and modules NAME (default: all
+                     on the project's paths), each of their functions, called or not. --objects: the library's
+                     objects for the toolchain (--cc) too; -o DIR: the library's C++ into DIR, to ship as
+                     library-cpp beside the compiler; -j N: up to N at the same time
   repl [FILE [ARGS]] the REPL, after FILE has run, if one is given, with its names: each chunk is
                      compiled here and runs on the device (shvm --repl, or --device CMD: a command
                      speaking its protocol on stdin/stdout); %reload MODULE loads a changed module again;
@@ -411,6 +416,13 @@ let parse_opts ?tests args =
   go args;
   o
 
+(* prebuild's words without -o DIR and -j N, which are of the whole *)
+let rec without_output = function
+  | ("-o" | "-j" | "--jobs") :: _ :: rest -> without_output rest
+  | w :: rest when String.starts_with ~prefix:"-j" w -> without_output rest
+  | w :: rest -> w :: without_output rest
+  | [] -> []
+
 (* The options of the program in the comment at the top of its main file (docs/design/source-options.md): the command
    line's win. [uses]: whether the command has a use for an option about how it is built. *)
 let take_comment o ~uses file =
@@ -623,7 +635,41 @@ let () =
        with
        | Syntax.Diag.Error (l, msg) -> prerr_endline (Syntax.Diag.format ~file:!Syntax.Diag.file l msg); exit 1
        | Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1)
-    | _ -> prerr_string usage; exit 2
+    | _ ->
+      let unit, rest = match rest with "--unit" :: n :: rest -> (Some n, rest) | _ -> (None, rest) in
+      let objects = List.mem "--objects" rest in
+      let words = List.filter (fun w -> w <> "--objects") rest in
+      let o = parse_opts ~tests:[] words in
+      let names = Option.to_list o.file @ Option.value o.tests ~default:[] in
+      (try
+         if o.release = Some true then failwith "prebuild: a release build has all of its C++ from the program: --objects makes a development build's";
+         (* (a program of no file, beside the project's) *)
+         let here = Filename.concat (Sys.getcwd ()) "snk_prebuild.py" in
+         let start = if unit <> None then begin
+             Option.iter exit (Driver.Check_cache.again ());
+             Driver.Check_cache.start ~prune:Driver.Build.prune_cache
+           end in
+         start;
+         let project = Semantic.Project.load ?project:o.project here in
+         let root = match project.pfile with Some f -> Filename.concat (Filename.dirname f) "snk_prebuild.py" | None -> here in
+         Syntax.Diag.project.pedantic <- Some project.pedantic;
+         Syntax.Diag.project.modes <- project.warnings;
+         match unit with
+         | Some n ->
+           let failed = Driver.Prebuild.check_unit ~project ~root n in
+           List.iter prerr_endline failed;
+           print_endline (if failed = [] then n ^ ": ok" else Printf.sprintf "%s: %d error%s" n (List.length failed) (if List.length failed = 1 then "" else "s"));
+           let code = if failed = [] then 0 else 1 in
+           Driver.Check_cache.ended := Some code;
+           exit code
+         | None ->
+           let jobs = match o.jobs with Some n -> n | None -> Driver.Jobs.default_count () in
+           (* (what goes to each part: the options, not the names) *)
+           let words = List.filter (fun w -> not (List.mem w names)) (without_output words) in
+           exit (if Driver.Prebuild.run ~project ~root ~jobs ~objects ~out:o.out ~words names > 0 then 1 else 0)
+       with
+       | Syntax.Diag.Error (l, msg) -> prerr_endline (Syntax.Diag.format ~file:!Syntax.Diag.file l msg); exit 1
+       | Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1)
   end;
   if cmd = "repl" then begin
     (* the options end where the file is: what is after it is the program's (python -i FILE ARGS) *)
@@ -711,11 +757,6 @@ let () =
   if o.analyse && not (cmd = "hir" && o.from_hir) then begin
     prerr_endline "--analyse goes with hir --from-hir (a program just checked is analysed)";
     exit 2
-  end;
-  (* (not where it writes a file, or asks a CPython that may be another next time) *)
-  if cmd = "check" && not o.ast_compare && o.write_record = None && !Semantic.Certificates.file = None then begin
-    Option.iter exit (Driver.Check_cache.again ());
-    Driver.Check_cache.start ~prune:Driver.Build.prune_cache
   end;
   (* (not where it writes a file, or asks a CPython that may be another next time) *)
   if cmd = "check" && not o.ast_compare && o.write_record = None && !Semantic.Certificates.file = None then begin
@@ -972,5 +1013,5 @@ let () =
     let file = if !Syntax.Diag.file <> "" then !Syntax.Diag.file else file in
     (* an import of a module Snakehead does not support: the error that names what to use *)
     let l, msg = Semantic.Stdmods.explain ~file l msg in
-    prerr_endline (Syntax.Diag.format ~file l msg); Driver.Check_cache.ended := Some 1; Driver.Check_cache.ended := Some 1; exit 1
+    prerr_endline (Syntax.Diag.format ~file l msg); Driver.Check_cache.ended := Some 1; exit 1
   | Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1

@@ -16,6 +16,15 @@ let apart () = !building || !used
 (* (a decorator that the compiler knows, whose function is its type alone, and a list that is no code) *)
 let left_out ~md n = n = "__all__" || (md = "contextlib" && n = "contextmanager")
 
+(* The modules that `snakehead prebuild` checks whole, whoever calls what of them, and of these the functions and classes found not to compile
+   (Driver.Prebuild): by the Python name *)
+let whole : string list ref = ref []
+let excluded : (string * string) list ref = ref []
+
+(* Whether the definition [n] of the module [md] is reached though nothing may call it ([std]: of the library) *)
+let reached ~std ~md n =
+  ((!building && std) || List.mem md !whole) && not (left_out ~md n || List.mem (md, n) !excluded)
+
 (* Every method that is written only where the program asks for it, of each class of the library *)
 let all_traits () =
   let quietly f = try f () with Syntax.Diag.Error _ | Failure _ -> () in

@@ -140,7 +140,8 @@ let make (k : kind) dir =
   (try Sys.remove (path made_file) with Sys_error _ -> ());
   Toolchain.write_file (path root_file) (root_text k);
   Semantic.Library_apart.building := true;
-  Syntax.Diag.quiet := true;
+  (* (of the library: nothing to mend for who builds) *)
+  Syntax.Diag.warning_view := (fun _ -> None);
   let g = Build.generate ~project:Semantic.Project.empty (path root_file) in
   let std n = n <> g.root_name in
   List.iter (fun (n, h, c) ->

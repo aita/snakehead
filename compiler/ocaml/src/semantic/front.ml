@@ -2367,9 +2367,11 @@ let reach ?(register = Project.Reg_none) st (root : unit_) =
     || (match s.s with A.FunctionDef f -> List.exists uses f.body | A.ClassDef c -> List.exists uses c.cbody | _ -> false) in
   let finds_types = List.exists (fun (u : unit_) -> List.exists uses u.ast.body) st.order in
   if finds_types then List.iter (fun (u : unit_) -> Hashtbl.iter (fun k _ -> visit u k) u.defs) st.order;
-  (* the library compiled apart: what a user of it may call *)
-  if !Library_apart.building then
-    List.iter (fun (u : unit_) -> if Stdmods.in_dir u.path then Hashtbl.iter (fun k _ -> if not (Library_apart.left_out ~md:u.pyname k) then visit u k) u.defs) st.order;
+  (* the library compiled apart, and what is built beforehand: all that a user may call *)
+  if !Library_apart.building || !Library_apart.whole <> [] then
+    List.iter (fun (u : unit_) ->
+        let std = Stdmods.in_dir u.path in
+        Hashtbl.iter (fun k _ -> if Library_apart.reached ~std ~md:u.pyname k then visit u k) u.defs) st.order;
   (* pickle is told which modules are the program's: it takes no object of another's by its private fields *)
   let own (u : unit_) = not (Stdmods.in_dir u.path) && not (Enum_twins.is_twin u.pyname) in
   List.iter (fun (p : unit_) ->
