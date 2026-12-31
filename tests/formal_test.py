@@ -186,6 +186,7 @@ INTERP_GAPS = {
 UNTYPED = {
     # (operators and iteration that only a library or the runtime calls: the flow of types knows them, no call is seen)
     ("tests/cases/dynamic_abstract_made.py", "Shape.describe"): "what a method and a property that are abstract give",
+    ("tests/cases/dynamic_generator_held_sent.py", "shown"): "x, a generator from a list that holds an int too: what its send() gives",
     ("tests/cases/dynamic_int_or_float_more.py", "first_over"): "xs, lists of ints and floats",
     ("tests/cases/dynamic_number_unions_quick.py", "weights"): "u, a list of ints, then of ints and floats",
     **{("tests/cases/dynamic_number_unions_quick.py", u): "self.things, a list of tuples of objects of two classes" for u in ("Scene.__init__", "Scene.clear")},
