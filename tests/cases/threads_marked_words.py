@@ -40,7 +40,9 @@ WRONG: list[str] = []
 
 
 def check(leaf: Leaf | None) -> None:
-    if leaf is not None and (leaf.text != f"leaf {leaf.n}" or leaf.big != leaf.n + 2**80):
+    if leaf is None:
+        return
+    if leaf.text != f"leaf {leaf.n}" or leaf.big != leaf.n + 2**80:
         WRONG.append("a leaf")
 
 
@@ -62,7 +64,8 @@ def move(w: World, me: int, rounds: int) -> None:
         a.text = f"slot {r}"
         a.big = r + 2**70 if r % 2 else r
         big = b.big
-        if not (0 <= big < 4000 or 2**70 <= big < 2**70 + 4000) or not b.text.startswith("slot "):
+        fine = 0 <= big < 4000 or 2**70 <= big < 2**70 + 4000
+        if not fine or not b.text.startswith("slot "):
             WRONG.append("a slot's own")
         a.many = [Leaf(r), b.many[0]] if len(b.many) < 40 else [Leaf(r)]
         check(a.many[-1])

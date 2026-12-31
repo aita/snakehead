@@ -3158,9 +3158,9 @@ let reset_hook : (unit -> unit) ref = ref ignore
 let reset () = solved := false; Hashtbl.reset array_imports; Hashtbl.reset collection_imports; st := None; plain_state := None; full_state := None; Hashtbl.reset live; Hashtbl.reset rejected; Hashtbl.reset postponed; loads := 0; !reset_hook ()
 
 (* The rounds of tries at the end of the loads (Front.typed_more: the names that are Anys and have a type here are checked without their Any)
-   after the first, SNAKEHEAD_FLOW_ROUNDS. By default there are none, not the first either (-1): they were about a third of the checks of the programs
-   measured, no benchmark ran slower without them, and as many names ended as Anys but for one in a hundred (docs/design/flow-types.md, 4) *)
-let rounds = match Option.bind (Sys.getenv_opt "SNAKEHEAD_FLOW_ROUNDS") int_of_string_opt with Some n -> n | None -> -1
+   after the first, SNAKEHEAD_FLOW_ROUNDS; -1: not the first either. They are what types a function called by name out of a table (tests/table_calls_test.py), and
+   what the rounds past the second typed ran no faster (docs/design/flow-types.md, 4) *)
+let rounds = match Option.bind (Sys.getenv_opt "SNAKEHEAD_FLOW_ROUNDS") int_of_string_opt with Some n -> n | None -> 1
 
 (* SNAKEHEAD_FLOW=off: without the pass *)
 let off () = Sys.getenv_opt "SNAKEHEAD_FLOW" = Some "off"

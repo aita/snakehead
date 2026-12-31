@@ -102,14 +102,12 @@ their own.
 
 ## 4. How it meets the inference
 
-**Since 2026-12-30 the tries below are off by default** (`SNAKEHEAD_FLOW_ROUNDS=1` turns them on as they were): the solver's types are
-hints from the second load on (section 9), and what is an `Any` when those loads end stays one. The tries were a load for each round and
+**The tries below without any round** (`SNAKEHEAD_FLOW_ROUNDS=-1`; by default there is one after the first): the solver's types are
+hints from the second load on (section 9), and what is an `Any` when those loads end stays one. The tries are a load for each round and
 the loads before them again. Without them, of 645 programs with every module dynamic (the tests' dynamic code, `tests/flow`, four of pyperformance):
 4,886 loads to 4,338 and 7,569 checks to 6,484; `check` of pyperformance's pyflate 4.1 s to 2.4 s, of its raytrace 3.3 s to
-1.6 s. Of 17,472 names without a hint 10,773 were `Any`s and 10,890 are: more in 103 programs, fewer in 26, as a name that is tried may give its place
-to others. No benchmark ran slower: are-we-fast-yet 0.99 of the time before (CD 0.86, with 36 `Any`s for 71), six of pyperformance 1.00,
-its pyflate and raytrace the same. What differs from CPython where a type is not known does so in more programs: a `with m:` of an `m` that is an `Any`
-now gives `__exit__` None for the traceback ([differences.md](../differences.md)), as in `tests/cases/exit_super.py` without its hints.
+1.6 s. 1% more names are `Any`s. That was the default on the branch it was measured on (2026-12-30), and is not since the types of a function called by name out of a table
+came (`tests/table_calls_test.py`: scimark's loops lose their quick copies without the tries), and as two random programs then gave typed code a None.
 
 **When.** The sets are of the program as it is written, whatever the compiler then makes of a name, so they are
 found once: in the first load (`Front.load_program_once`), where the modules with the marker are still taken as
@@ -430,7 +428,7 @@ solver costs. Giving `Vector._storage` and `Dictionary._buckets` the hint `list[
 The first load is that of an ordinary program, without hints of the solver's: a program that passes it is the same with
 the marker as without, which SPEC.md 3.2 says and `tests/marker_test.py` holds. The solver runs in it too. Where the load does not
 pass, nothing of it is kept, and in the next one every name for which the solver has one type gets that hint at once, and the inference finds the rest. The checker judges as ever. A
-hinted name that an error or an `Any` reaches loses its hint in the next load (with `SNAKEHEAD_FLOW_ROUNDS=1` one that is an `Any` at the end is tried
+hinted name that an error or an `Any` reaches loses its hint in the next load (one that is an `Any` at the end is tried
 once more, as in section 4). A program that ends with every name of a module an `Any` is loaded again in today's order.
 `SNAKEHEAD_FLOW_WAVES=N`: today's order after N loads that took hints away. Where the solver has too few hints for
 this order (`Flow.worth`), today's order goes on from the first load, which is the same in both.

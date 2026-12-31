@@ -44,6 +44,8 @@ let rec expr use (e : A.expr) =
   (match e.desc with
    | A.Name n when List.mem n listing -> raise Open
    | A.Attribute (_, n) when List.mem n listing && not (List.mem n built_in_listing) -> raise Open
+   (* (a copy of a method, for a constant or for a type, is called by the method's own name on an object whose class is not known) *)
+   | A.Attribute (_, n) when Names.is_hidden n -> use n; Option.iter use (Hashtbl.find_opt Syntax.Diag.shown_names n)
    | A.Name n | A.Attribute (_, n) -> use n
    | A.Constant (A.Str s) -> List.iter use (words s)
    | A.Call (f, args, _) when (match f.desc with A.Name n | A.Attribute (_, n) -> List.mem n by_name | _ -> false) ->
