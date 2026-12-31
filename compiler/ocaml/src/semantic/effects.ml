@@ -508,7 +508,9 @@ let note_raise_tables () =
 
 let value_raises (t : ty) =
   note_raise_tables ();
-  let r = if !loads || !Stdmods.library_alone then [ Exceptions.base_exc ] else [] in
+  (* (one that dynamic code gave may be any callable, and what it gives back has to be of the type) *)
+  let given = Hashtbl.length Types.dynamic_mods > 0 in
+  let r = if !loads || !Stdmods.library_alone || given then [ Exceptions.base_exc ] else [] in
   let r = List.fold_left (fun acc (t', rs) -> if ty_match t t' then union acc rs else acc) r !fn_raises in
   Facts.note "value-raises" (ty_name t) (fun () -> fact_names r); r
 
