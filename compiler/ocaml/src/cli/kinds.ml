@@ -98,8 +98,8 @@ let refuse ~file ~kind name why =
   | None -> Syntax.Diag.file := file; raise (Syntax.Diag.Error (A.no_loc, msg))
 
 (* The program's image, or the error of what the register VM has not (before a kind of the build
-   writes anything) *)
-let image ~kind ~(project : Semantic.Project.t) file =
+   writes anything); and the glue of its host's C++ API ([own_vm]: a bundle, whose VM is then built with it) *)
+let image ~kind ~own_vm ~(project : Semantic.Project.t) file =
   if not !Syntax.Int_mode.bigint then
     failwith (Printf.sprintf "%s runs on the register VM, which has Python's int only: --int 64, 32 or native (--no-bigint; build(int=...) in the project file) is of programs compiled to C++" (noun kind));
   let p, settable = Driver.Exports.load_vm ~project file in
@@ -111,7 +111,7 @@ let image ~kind ~(project : Semantic.Project.t) file =
   let why n = Printf.sprintf "%s runs on a VM without the program's host" n in
   let host what = failwith (Printf.sprintf "%s: %s: %s, build it with --kind=native (or run it with snakehead vm --run)" file what (why (noun kind))) in
   if project.main <> None then host "build(main=...)";
-  if project.runner <> None then host "build(runner=...)";
+  if project.runner <> None && not own_vm then host "build(runner=...)";
   ignore (Opt.run ~vm:true p);
   Vm_cmd.give_beside project;
   match Vmgen.compile p with
@@ -120,13 +120,13 @@ let image ~kind ~(project : Semantic.Project.t) file =
   | image ->
     (* (of a program that loads modules it names what they may import) *)
     if project.register <> Semantic.Project.Reg_none && not (Vmgen.loads_modules ()) then host "build(register=...)";
-    if !Vmgen.host_calls <> [] then begin
+    if !Vmgen.host_calls <> [] && not own_vm then begin
       let stubs = List.map (fun (sp : Semantic.Project.stubspec) -> sp.module_name) project.stubs in
       match List.find_opt (fun n -> import_of n <> None) stubs with
       | Some n -> refuse ~file ~kind n why
       | None -> host "a host's C++ API"
     end;
-    image
+    (image, if own_vm then Vm_cmd.host_glue ~project file p image else None)
 
 (* DIR/bytecode/PROGRAM.shbc, with the notices beside it: the standard modules' code is in it *)
 let write_bytecode ?runtime ~project ~build_dir file image =

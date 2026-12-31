@@ -217,6 +217,7 @@ and plain_key t = match desc t with
 and ty_arg t = if is_unit t then "bool" else ty t
 
 and builtin n args = match n, args with
+  | ("Unix.file_descr" | "Unix.file_perm"), _ -> "int"   (* (what Host_unix takes and gives) *)
   | ("int" | "char" | "int64" | "Stdlib.Int64.t" | "Stdlib.Uchar.t" | "int32" | "Stdlib.Int32.t"), _ -> "int"
   | ("string" | "String.t" | "Stdlib.String.t"), _ -> "bytes"
   | ("bytes" | "Stdlib.Buffer.t" | "Stdlib.Bytes.t"), _ -> "bytearray"
@@ -2277,6 +2278,7 @@ and stdcall ?result ~params env n f args : block * pe =
     else let c = comparer loc (List.hd args).exp_type in two (fun a b -> binary n 5 (call ~k:Const c [ a; b ]) (atom "0"))
   | ("compare" | "String.compare" | "Int.compare" | "Char.compare"), _ ->
     (match first_type () with
+     | Number when fst (head (List.hd args).exp_type) = "float" -> two (fun a b -> call ~k:Const (rt "compare_float") [ a; b ])
      | Number -> two (fun a b -> call ~k:Const (rt "compare_int") [ a; b ])
      | Bytes -> two (fun a b -> call ~k:Const (rt "compare_bytes") [ a; b ])
      | _ -> let c = comparer loc (List.hd args).exp_type in two (fun a b -> call ~k:Const c [ a; b ]))

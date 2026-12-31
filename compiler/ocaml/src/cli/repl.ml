@@ -620,7 +620,8 @@ let send ?(quiet = false) d image =
     if i < String.length all then
       match Unix.write_substring d.dev_in all i (String.length all - i) with
       | k -> write (i + k)
-      | exception Unix.Unix_error (Unix.EINTR, _, _) -> write i in
+      | exception Unix.Unix_error (Unix.EINTR, _, _) -> write i
+      | exception Unix.Unix_error (e, _, _) -> raise (Sys_error (Unix.error_message e)) in
   write 0;
   (* the device's output, shown as it comes, until its end mark: "\x1e", the status and a newline. A
      program's own "\x1e" comes twice from a device that says `escaped`; an answer is between "\x1eA" and "\x1eZ" *)
@@ -641,6 +642,7 @@ let send ?(quiet = false) d image =
   let rec wait () =
     match Unix.read d.dev_out buf 0 (Bytes.length buf) with
     | exception Unix.Unix_error (Unix.EINTR, _, _) -> wait ()
+    | exception Unix.Unix_error (e, _, _) -> raise (Sys_error (Unix.error_message e))
     | 0 -> prerr_endline "repl: the device closed the connection"; exit 1
     | n ->
       for i = 0 to n - 1 do byte (Bytes.get buf i) done;

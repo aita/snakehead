@@ -890,7 +890,7 @@ let run () =
         failwith ("--shvm is the VM a bundle is made of: --kind=" ^ String.concat "," kinds ^ " makes none");
       if List.length kinds > 1 || o.pgo then Syntax.Diag.once_a_build ();
       (* the image first, which is checked before any kind writes a file *)
-      let image = Option.map (fun kind -> place kind; Kinds.image ~kind ~project file) (List.find_opt Kinds.on_vm kinds) in
+      let image = Option.map (fun kind -> place kind; Kinds.image ~kind ~own_vm:(kinds = [ "bundle" ] && o.shvm = None) ~project file) (List.find_opt Kinds.on_vm kinds) in
       let loading = Vmgen.loads_modules () in
       (* (of the program as the image has it: a compiled kind loads it again) *)
       let needs = List.map (fun (l : Driver.Native.t) -> l.name) (Driver.Native.needed ()) in
@@ -898,12 +898,20 @@ let run () =
           match kind with
           | "bytecode" ->
             place kind;
-            let out = laid (Kinds.write_bytecode ?runtime:o.runtime ~project ~build_dir file (Option.get image)) in
+            let out = laid (Kinds.write_bytecode ?runtime:o.runtime ~project ~build_dir file (fst (Option.get image))) in
             (out, fun () -> Driver.Toolchain.run ~program:true (Vm_cmd.shvm ?runtime:o.runtime ~libs ~project ~loading ()) (out :: o.args))
           | "bundle" ->
-            let shvm = Vm_cmd.shvm_to_ship ?runtime:o.runtime ?given:o.shvm ~loading ~libs:libs_to_ship ~project () in
+            let shvm = match Option.bind image snd with
+              | None -> Vm_cmd.shvm_to_ship ?runtime:o.runtime ?given:o.shvm ~loading ~libs:libs_to_ship ~project ()
+              | Some ((text, modules), program) ->
+                (* (a VM of the program's own, with its host in it) *)
+                let dir = Filename.concat build_dir "bundle-vm" in
+                Driver.Toolchain.mkdir_p dir;
+                let glue = Filename.concat dir "host.cpp" in
+                if not (Sys.file_exists glue && Syntax.Parse.read_file glue = text) then Out_channel.with_open_bin glue (fun oc -> output_string oc text);
+                Vm_cmd.shvm_with_host ?runtime:o.runtime ~loading ~ship:true ~libs:libs_to_ship ~project ~program ~glue:(Vm_cmd.absolute glue) ~modules dir in
             place kind;
-            let out = laid (Kinds.write_bundle ?runtime:o.runtime ~needs ~project ~build_dir ~shvm file (Option.get image)) in
+            let out = laid (Kinds.write_bundle ?runtime:o.runtime ~needs ~project ~build_dir ~shvm file (fst (Option.get image))) in
             (out, fun () -> Driver.Toolchain.run ~program:true out o.args)
           | _ -> compiled kind) kinds in
       if cmd = "build" then
@@ -937,7 +945,7 @@ let run () =
       else begin
         if o.release <> None then failwith "--release and --dev are of compiled C++: give them with test --native";
         let project = Vm_cmd.with_gc ?runtime:o.runtime ~gc:o.gc t.project in
-        let image = Kinds.image ~kind:"bytecode" ~project t.source in
+        let image = fst (Kinds.image ~kind:"bytecode" ~own_vm:false ~project t.source) in
         let out = Kinds.write_bytecode ?runtime:o.runtime ~project ~build_dir t.source image in
         let shvm = Vm_cmd.shvm ?runtime:o.runtime ~libs ~project ~loading:true ~building:(fun () -> prerr_endline "note: building the register VM with runtime/vm/build.py, once") () in
         Test_cmd.run ~t ~dir:build_dir ~each:(List.mem "--each-file" rest) ~options:test_options (shvm, [ out ]) ~note:None

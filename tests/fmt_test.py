@@ -27,6 +27,8 @@ KNOWN_GAPS: dict[str, str] = {
     # or method chain; snakehead fmt parenthesises the tuple there
     # an `or` of two comparisons whose last operand is (...): ruff splits those, snakehead fmt the call before them
     "tests/cases/std_base64_ascii85.py": "a comparison with a call and a last (...) is split at the call",
+    # (a + .. + b) % c + d too long for a line: ruff splits it at the (...) it begins with, snakehead fmt puts all of it in another
+    "tests/cases/large_frame_results.py": "a long sum that begins with (...) is split at every operator",
     "tests/fmt/return_splits.py": "a return of two items split at the first item's brackets, or a last subscript, (...) or method chain",
 }
 

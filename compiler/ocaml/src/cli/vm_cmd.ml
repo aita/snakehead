@@ -146,12 +146,16 @@ let give_beside project =
 (* The program's image, and the C++ glue of the host functions it calls with whether the glue
    imports the runtime as a C++ module (none where it calls none: the plain shvm runs it).
    [program]: [file]'s program, read back from its HIR's JSON. *)
-let compile_file ?program ~(project : Semantic.Project.t) file =
+let rec compile_file ?program ~(project : Semantic.Project.t) file =
   let p = match program with Some p -> p | None -> let p, settable = Driver.Exports.load_vm ~project file in Vmgen.settable := settable; Vmgen.offer := Driver.Exports.offer; p in
   ignore (Opt.run ~vm:true p);
   give_beside project;
   let image = Vmgen.compile ~shared:(!Semantic.Front.loads && project.main = None && project.runner = None) p in
-  let glue = match !Vmgen.host_calls with
+  (image, host_glue ~project file p image)
+
+(* [p]'s image just compiled: the glue, and the program it is of *)
+and host_glue ~project file p image =
+  match !Vmgen.host_calls with
     | [] when project.main = None && project.runner = None -> None
     | calls ->
       (* build(runner=...): the host's function runs the image (with the first module's source
@@ -163,12 +167,11 @@ let compile_file ?program ~(project : Semantic.Project.t) file =
       (* a host's own driver (build(main=...)): the image linked in, and the program's first
          module as the C++ module the driver imports *)
       if project.main = None then Some ((text, modules), p)
-      else Some ((text ^ Vmgen.Host_glue.program_text image, modules), p) in
-  (image, glue)
+      else Some ((text ^ Vmgen.Host_glue.program_text image, modules), p)
 
 (* shvm with a program's host glue and its hosts' sources (runtime/vm/build.py --host-glue), built
    into DIR. *)
-let shvm_with_host ?runtime ?entry ?(loading = false) ~libs ~(project : Semantic.Project.t) ~(program : Hir.program) ~glue ~modules dir =
+let shvm_with_host ?runtime ?entry ?(loading = false) ?(ship = false) ~libs ~(project : Semantic.Project.t) ~(program : Hir.program) ~glue ~modules dir =
   let root = runtime_root ?runtime () in
   let script = Filename.concat root "runtime/vm/build.py" in
   let python = match Sys.getenv_opt "PYTHON" with Some p -> p | None -> if Sys.win32 then "python" else "python3" in
@@ -187,6 +190,7 @@ let shvm_with_host ?runtime ?entry ?(loading = false) ~libs ~(project : Semantic
              @ (match project.main with Some m -> [ "--host-main"; absolute m ] | None -> [])
              @ (if modules then [ "--modules" ] else [])
              @ (if loading then [ "--loading" ] else [])
+             @ (if ship then [ "--ship" ] else [])
              @ vm_option_args project @ native_args ~runtime:(Filename.concat (runtime_root ?runtime ()) "runtime") ~libs ~dir in
   match Driver.Toolchain.first_line python args with
   | Some path when path <> "" -> path
