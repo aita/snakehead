@@ -271,8 +271,8 @@ let names = [
    ("_expand _from _index _mark _part _several _to _whole",
     "_begin _count _end _mark0 _mark1 _mark2 _mark3 _marks _start"));
   (("re", "Pattern"),
-   ("_counted _findall_groups _findall_texts _found _left _split_texts _state _template",
-    "_code _istext _names _nothing _program _states _templates"));
+   ("_counted _findall_groups _findall_texts _found _left _program _split_texts _state _template",
+    "_code _istext _linked _names _nothing _states _templates"));
   (("re._engine", "Program"),
    ("_look_ahead",
     ""));

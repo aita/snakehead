@@ -153,8 +153,8 @@ NAMES: dict[str, str] = {
         "_start"
     ),
     "re.Pattern": (
-        "_counted _findall_groups _findall_texts _found _left _split_texts _state _template _code _istext _names "
-        "_nothing _program _states _templates"
+        "_counted _findall_groups _findall_texts _found _left _program _split_texts _state _template _code _istext "
+        "_linked _names _nothing _states _templates"
     ),
     "re._engine.Program": "_look_ahead",
     "re._parser.Tokenizer": "_advance",
