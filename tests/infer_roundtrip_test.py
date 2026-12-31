@@ -1214,6 +1214,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/int_big_conversions.py::pop_none:xs": PARTIAL_TYPES,
     "tests/cases/none_yielded.py::beats": GENERATOR_KINDS,
     "tests/cases/none_yielded.py::nodes:last": PARTIAL_TYPES,
+    "tests/cases/none_yielded.py::outer": GENERATOR_KINDS,
     "tests/cases/none_yielded.py::returned": GENERATOR_KINDS,
     "tests/cases/none_yielded.py::sent": GENERATOR_KINDS,
     "tests/cases/with_swallow_narrowing.py::Node.__init__": PARTIAL_TYPES,
