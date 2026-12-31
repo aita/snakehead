@@ -84,6 +84,10 @@
 #define SNAKEHEAD_GC_PREFETCH(p) static_cast<void>(p)
 #endif
 
+namespace snakehead::detail {
+int write_whole(bool err, std::string_view text);   // (str.hpp: text.cpp)
+}
+
 namespace snakehead::gc {
 namespace {
 

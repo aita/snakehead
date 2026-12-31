@@ -1310,6 +1310,8 @@ let class_method_calls : (string, (int * string list) list) Hashtbl.t = Hashtbl.
 let overload_signature menv ~const ~is_method (s : A.stmt) (f : A.funcdef) (impl : signature) : signature =
   let nd = List.length f.fargs.defaults in
   let sg = signature ~const ~loc:s.sloc ~none_params:true menv { f with fargs = { f.fargs with defaults = [] } } ~is_method in
+  (* (in dynamic code a generic function has no hints left, its overloads neither: the result is no None) *)
+  let sg = if f.returns = None && impl.ret = TAny then { sg with ret = TAny } else sg in
   let n = List.length sg.params in
   (* the positional ones with a default, then the keyword-only ones *)
   let npos = n - List.length f.fargs.kwonlyargs in
