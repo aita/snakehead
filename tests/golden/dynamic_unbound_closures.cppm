@@ -106,6 +106,7 @@ Any counted(Int i);
 
 // L65: def n():
 struct n_closure_6 {
+    static constexpr bool made_anew = true;
     Int operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -113,6 +114,7 @@ struct n_closure_6 {
 
 // L68: def n():
 struct n_closure_7 {
+    static constexpr bool made_anew = true;
     Int operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -132,6 +134,7 @@ struct a_closure_8 {
 
 // L77: def b():
 struct b_closure_9 {
+    static constexpr bool made_anew = true;
     Int operator()();
 
     void trace_fields(py::Tracer&) const;

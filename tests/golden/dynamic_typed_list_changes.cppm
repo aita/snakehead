@@ -149,6 +149,7 @@ void tries(Any f, tuple_of<Any> _dyn_a);
 //         -99) tries(l.pop, "a") tries(l.insert, None, 1) l.clear() print(l) tries(l.pop) def
 //         steps(l):
 struct _genexpr_47_12_closure_0 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -158,6 +159,7 @@ struct _genexpr_47_12_closure_0 {
 //         -99) tries(l.pop, "a") tries(l.insert, None, 1) l.clear() print(l) tries(l.pop) def
 //         steps(l):
 struct _genexpr_47_12_closure_1 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;

@@ -123,11 +123,11 @@ file dynamic_coroutines_driven.cppm dynamic_coroutines_driven.py
 406 48 async def price(self, item):
 444 114 async def inner(k):
 517 100 lambda: fibonacci(1).send(1),
-524 101 lambda: twice().send(None),
-531 102 lambda: no_awaitable().send(None),
-538 103 lambda: c.send(None),
-545 104 lambda: iter(c),
-552 105 lambda: next(c),
+525 101 lambda: twice().send(None),
+533 102 lambda: no_awaitable().send(None),
+541 103 lambda: c.send(None),
+549 104 lambda: iter(c),
+557 105 lambda: next(c),
 file dynamic_coroutines_driven.impl.cpp dynamic_coroutines_driven.py
 46 16 async def fibonacci(n: int) -> int:
 62 17 if n <= 1:

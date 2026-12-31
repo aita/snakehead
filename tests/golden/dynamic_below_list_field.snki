@@ -28,4 +28,4 @@ def _genexpr_33_57_gen(_gen_iter: Any) -> Iterator[Any]: generator; may raise Ty
 def _genexpr_36_8_gen(_gen_iter: Any) -> Iterator[Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes _gen_iter
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface c35b65a30ee8ffaa6009cf5fb6eb7f45
+cpp-interface 2bdfacf73639090cc8f271637e9a0323

@@ -277,6 +277,7 @@ struct Outer;
 
 // L90: lambda x:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()(Any x);
     void trace_fields(py::Tracer&) const;
 };
@@ -432,6 +433,7 @@ Any raises(Int v);
 
 // L112: def inner():
 struct inner_closure_0 {
+    static constexpr bool made_anew = true;
     snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpDeep* operator()();
 
     void trace_fields(py::Tracer&) const;

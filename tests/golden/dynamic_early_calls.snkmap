@@ -16,11 +16,11 @@ file dynamic_early_calls.cppm dynamic_early_calls.py
 96 58 def __iter__(self):
 127 73 gen = (V8 for i in [1])
 192 69 tried(lambda o: o.zz(), q)
-199 70 tried(lambda o: o == 1, q)
-209 73 gen = (V8 for i in [1])
-216 75 table = [lambda: V9]
-230 89 tried(lambda o: o.zz(), q)
-237 90 tried(lambda o: o == 1, q)
+200 70 tried(lambda o: o == 1, q)
+211 73 gen = (V8 for i in [1])
+219 75 table = [lambda: V9]
+235 89 tried(lambda o: o.zz(), q)
+243 90 tried(lambda o: o == 1, q)
 file dynamic_early_calls.impl.cpp dynamic_early_calls.py
 25 12 def go(self):
 31 13 return self.step() + 1

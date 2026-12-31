@@ -3,9 +3,9 @@ file dynamic_decorated_qualnames.cppm dynamic_decorated_qualnames.py
 29 37 class C:
 42 6 def inner(*args):
 64 15 @told
-88 26 def inner(*args):
-110 33 @names
-120 41 def b(): return 1
+89 26 def inner(*args):
+111 33 @names
+122 41 def b(): return 1
 file dynamic_decorated_qualnames.impl.cpp dynamic_decorated_qualnames.py
 26 6 def inner(*args):
 34 7 print("call", fn.__name__)

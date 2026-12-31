@@ -43,6 +43,7 @@ SNK_SMALL Any f(O* o, str name, fn<Any(Any, Any)> getattr);
 
 // L10: def getattr(o, n):
 struct getattr_closure_1 {
+    static constexpr bool made_anew = true;
     str operator()(O* o, str n);
 
     void trace_fields(py::Tracer&) const;
@@ -62,6 +63,7 @@ Any snk_h_ov250_h(O* o, str name);
 
 // L15: lambda o, n:
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     Any operator()(Any o, Any n);
 
     void trace_fields(py::Tracer&) const;
@@ -72,6 +74,7 @@ list<Any> k(O* o, str name);
 
 // L8: lambda o, n:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any o, Any n);
 
     void trace_fields(py::Tracer&) const;

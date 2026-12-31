@@ -11,4 +11,4 @@ class Hist(_dyn_collections.deque): heap
   def append(x: Any) -> None: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error; may allocate; escapes self, x
 def $init() -> None: may raise RecursionError, UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate
 def $start() -> None: may raise RecursionError, UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt; may allocate
-cpp-interface f23f09a5fd15df87865336d0b405461b
+cpp-interface d046dc93be88a2e62ba720b7e57cd32e

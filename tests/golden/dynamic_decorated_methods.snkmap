@@ -31,10 +31,10 @@ file dynamic_decorated_methods.cppm dynamic_decorated_methods.py
 134 17 def w(*a, **k):
 143 16 def deco(f):
 158 30 @log
-168 35 @times(2)
-178 40 @log
-188 45 @log
-198 59 @log
+169 35 @times(2)
+180 40 @log
+191 45 @log
+202 59 @log
 file dynamic_decorated_methods.impl.cpp dynamic_decorated_methods.py
 46 42 for i in range(n):
 66 43 yield i + self.x

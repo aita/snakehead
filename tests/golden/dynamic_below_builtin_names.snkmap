@@ -872,7 +872,7 @@ file dynamic_below_builtin_names.cppm dynamic_below_builtin_names.py
 164 75 class U(dict):
 181 81 class K(dict):
 220 37 list.sort(l, key=lambda x: -x); list.insert(l, 0, 9); list.extend(l, [7]); list.remove(l, 3); list.reverse(l); list.append(l, 5); l.append(6)
-233 89 for f in (lambda: K(None), lambda: K().update(None), lambda: K(5), lambda: K([1]), lambda: K().update(3), lambda: K({}, {}), lambda: K().update({}, {}), lambda: P(None), lambda: P(5), lambda: P().extend(None)):
+234 89 for f in (lambda: K(None), lambda: K().update(None), lambda: K(5), lambda: K([1]), lambda: K().update(3), lambda: K({}, {}), lambda: K().update({}, {}), lambda: P(None), lambda: P(5), lambda: P().extend(None)):
 file dynamic_below_builtin_names.impl.cpp dynamic_below_builtin_names.py
 31 8 def get(self, k, d=None): return "own"
 f 32 36 8 get

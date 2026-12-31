@@ -374,8 +374,8 @@ file dynamic_struct_scopes.cppm dynamic_struct_scopes.py
 61 51 class Q:
 75 55 class W:
 108 18 def j(): return [rd(D, F) for F in ("<b", "<i")], (lambda F: rd(D, F))("<I"), list(rd(D, F) for F in ["<b"])
-118 20 def inner(): return rd(D, F)
-129 23 def inner(F="<b"): return rd(D, F)
+119 20 def inner(): return rd(D, F)
+130 23 def inner(F="<b"): return rd(D, F)
 file dynamic_struct_scopes.impl.cpp dynamic_struct_scopes.py
 29 38 def __enter__(self): return "<b"
 35 39 def __exit__(self, *a): pass

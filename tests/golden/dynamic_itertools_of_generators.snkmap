@@ -445,13 +445,13 @@ file dynamic_itertools_of_generators.cppm dynamic_itertools_of_generators.py
 60 13 def endless():
 89 104 for x in (y + 1 for y in h):
 132 34 show("takewhile", h, list(itertools.takewhile(lambda x: x < 2, h)))
-139 36 for x in itertools.dropwhile(lambda x: x < 2, h):
-146 48 for x in itertools.filterfalse(lambda x: x % 2 == 0, h):
-153 80 for k, g in itertools.groupby(h, lambda x: x // 2):
-160 104 for x in (y + 1 for y in h):
-167 115 functools.reduce(lambda a, b: a // (2 - b), h)
-174 123 print(list(itertools.islice(endless(), 3)), list(itertools.takewhile(lambda x: x < 3, endless())), heapq.nsmallest(2, gen()))
-181 126 show("endless takewhile", h, list(itertools.takewhile(lambda x: x < 6, h)))
+140 36 for x in itertools.dropwhile(lambda x: x < 2, h):
+148 48 for x in itertools.filterfalse(lambda x: x % 2 == 0, h):
+156 80 for k, g in itertools.groupby(h, lambda x: x // 2):
+164 104 for x in (y + 1 for y in h):
+172 115 functools.reduce(lambda a, b: a // (2 - b), h)
+180 123 print(list(itertools.islice(endless(), 3)), list(itertools.takewhile(lambda x: x < 3, endless())), heapq.nsmallest(2, gen()))
+188 126 show("endless takewhile", h, list(itertools.takewhile(lambda x: x < 6, h)))
 file dynamic_itertools_of_generators.impl.cpp dynamic_itertools_of_generators.py
 49 9 for i in range(n):
 68 10 yield i

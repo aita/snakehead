@@ -327,6 +327,7 @@ struct TextCalendar;
 //         a(formatstring(headers, colwidth, c).rstrip()) a('\n'*l) height = max(len(cal) for cal in
 //         row) for j in range(height):
 struct _genexpr_435_20_closure_0 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_colwidth, Any _gen_self,
             Any theyear);
     void trace_fields(py::Tracer&) const;
@@ -345,6 +346,7 @@ struct lambda_closure_1 {
 // L439: (header for k in months) a(formatstring(headers, colwidth, c).rstrip()) a('\n'*l) height =
 //         max(len(cal) for cal in row) for j in range(height):
 struct _genexpr_439_22_closure_2 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter, fn<Any()> _gen_read_header);
     void trace_fields(py::Tracer&) const;
 };

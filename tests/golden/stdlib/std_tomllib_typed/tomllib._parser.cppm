@@ -226,6 +226,7 @@ Any create_list_rule(Any src, Any pos, Any out_);
 
 // L379: (header + key[:i] for i in range(1, len(key))) for cont_key in relative_path_cont_keys:
 struct _genexpr_379_30_closure_0 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter, Any header, fn<Any()> _gen_read_key);
 
     void trace_fields(py::Tracer&) const;

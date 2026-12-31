@@ -372,7 +372,7 @@ g 1421
 1422 115 _AS_INT = 0  # its __index__()
 file std_struct_dynamic_formats.cppm std_struct_dynamic_formats.py
 30 15 for g in (struct.calcsize, struct.Struct, lambda f: struct.unpack(f, b"1234"), lambda f: struct.pack(f, 5), lambda f: struct.unpack_from(f, bytearray(b"12345678"), 1),
-51 16 lambda f: list(struct.iter_unpack(f, b"12345678")), into, lambda f: struct.Struct(f).unpack(b"abcd")):
+54 16 lambda f: list(struct.iter_unpack(f, b"12345678")), into, lambda f: struct.Struct(f).unpack(b"abcd")):
 file std_struct_dynamic_formats.impl.cpp std_struct_dynamic_formats.py
 27 7 def into(f):
 31 8 b = bytearray(9)

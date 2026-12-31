@@ -9,10 +9,10 @@ file dynamic_namedtuple.cppm dynamic_namedtuple.py
 135 48 t(lambda: (m.total(), str(m), m, tuple(m), m == (1, 2), m._replace(y=7).total(), m._asdict()))
 143 49 t(lambda: (q == 3, hash(q), q == (9,), (9,) == q, [q].index((8,))))
 151 50 t(lambda: M(1, [2]) == (1, [2]))
-158 51 t(lambda: hash([M(1, [2])][0]))
-165 52 t(lambda: m < (1, 3))
-173 53 t(lambda: sorted([[M(3)][0], (1, 9), m]))
-181 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
+159 51 t(lambda: hash([M(1, [2])][0]))
+167 52 t(lambda: m < (1, 3))
+175 53 t(lambda: sorted([[M(3)][0], (1, 9), m]))
+183 54 t(lambda: [M((1, M(4)))][0] == ((1, (4, 2)), 2))
 file dynamic_namedtuple.impl.cpp dynamic_namedtuple.py
 40 19 def total(self):
 45 20 return self.x + self.y

@@ -58,7 +58,7 @@ file dynamic_singledispatch.cppm dynamic_singledispatch.py
 43 18 class C(B): pass
 51 33 class Sq:
 80 15 def show_seq(x, sep=","): return "seq " + sep.join(show(i) for i in x)
-152 25 show.register(type(None), lambda x, sep=",": "none")
+153 25 show.register(type(None), lambda x, sep=",": "none")
 file dynamic_singledispatch.impl.cpp dynamic_singledispatch.py
 27 34 def __init__(self, a): self.a = a
 46 15 def show_seq(x, sep=","): return "seq " + sep.join(show(i) for i in x)

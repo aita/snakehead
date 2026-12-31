@@ -268,10 +268,10 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 443 239 return values
 file dynamic_below_dict_rebound.cppm dynamic_below_dict_rebound.py
 35 13 def h(self, k): return dict.get(self, k)
-41 8 class D(dict):
-67 24 class Zero(dict):
-81 26 class One(dict):
-95 37 class X(defaultdict):
+42 8 class D(dict):
+68 24 class Zero(dict):
+82 26 class One(dict):
+96 37 class X(defaultdict):
 file dynamic_below_dict_rebound.impl.cpp dynamic_below_dict_rebound.py
 32 9 def __init__(self, *a):
 42 10 dict.__init__(self, *a)

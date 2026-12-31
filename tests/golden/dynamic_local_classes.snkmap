@@ -422,11 +422,11 @@ file dynamic_local_classes.cppm dynamic_local_classes.py
 196 81 class Item(Base):
 231 95 class P:
 279 90 return [Item(x) for x in xs], (lambda x: Item(x))(0), Item
-285 79 class Outer:
-314 113 class Deep:
-341 126 class Node:
-397 131 def __iter__(self):
-434 112 def inner():
+286 79 class Outer:
+315 113 class Deep:
+342 126 class Node:
+398 131 def __iter__(self):
+435 112 def inner():
 file dynamic_local_classes.impl.cpp dynamic_local_classes.py
 32 9 def name(self):
 36 10 return "base of " + type(self).__name__

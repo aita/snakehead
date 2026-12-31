@@ -9,11 +9,11 @@ file dynamic_namedtuple_class.cppm dynamic_namedtuple_class.py
 106 36 def d2():
 114 45 t(lambda: mk._fields)
 122 46 t(lambda: Q._fields)
-129 47 t(lambda: mk._make([1, "c"]))
-137 48 t(lambda: Q._make([1, "c"]))
-144 49 t(lambda: mk._make([1]))
-152 50 t(lambda: mk._make([1, 2, 3]))
-160 51 t(lambda: Q._make((5, "z"))._replace(a=6))
+130 47 t(lambda: mk._make([1, "c"]))
+138 48 t(lambda: Q._make([1, "c"]))
+146 49 t(lambda: mk._make([1]))
+154 50 t(lambda: mk._make([1, 2, 3]))
+162 51 t(lambda: Q._make((5, "z"))._replace(a=6))
 file dynamic_namedtuple_class.impl.cpp dynamic_namedtuple_class.py
 33 8 class Q(NamedTuple):
 f 34 48 8 _make

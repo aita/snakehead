@@ -10,25 +10,25 @@ file dynamic_replaced_methods.cppm dynamic_replaced_methods.py
 78 51 class Always:
 99 70 class Sized:
 117 83 self.show = lambda: "shown"
-123 78 class Lengthy(Sized):
-137 90 class Kinds:
-158 116 class Kept:
-173 129 class A:
-185 132 class run:
-201 131 class B(A):
-209 136 class E(A):
-221 139 class Base:
-238 143 def __init__(self): self.take = lambda: "k2"
-244 142 class K2(Base):
-256 144 class K3(Base): take = str
-264 149 class Field(A):
-287 16 t.total = lambda: v
-307 22 setattr(b, "total", lambda: 1.5)
-314 67 print(Always(lambda: 5).both(), Always(len).step([1, 2]), Always.make())
-321 107 k.plain = lambda: 11
-328 108 k.named = lambda: 12
-335 145 print(go(A()), go(B()), go(E(lambda: "field")))
-342 155 print(go(Field(lambda: "held")))
+124 78 class Lengthy(Sized):
+138 90 class Kinds:
+159 116 class Kept:
+174 129 class A:
+186 132 class run:
+202 131 class B(A):
+210 136 class E(A):
+222 139 class Base:
+239 143 def __init__(self): self.take = lambda: "k2"
+246 142 class K2(Base):
+258 144 class K3(Base): take = str
+266 149 class Field(A):
+289 16 t.total = lambda: v
+309 22 setattr(b, "total", lambda: 1.5)
+317 67 print(Always(lambda: 5).both(), Always(len).step([1, 2]), Always.make())
+325 107 k.plain = lambda: 11
+333 108 k.named = lambda: 12
+341 145 print(go(A()), go(B()), go(E(lambda: "field")))
+349 155 print(go(Field(lambda: "held")))
 file dynamic_replaced_methods.impl.cpp dynamic_replaced_methods.py
 26 5 def __init__(self, n):
 30 6 self.n = n

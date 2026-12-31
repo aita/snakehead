@@ -41,6 +41,7 @@ Any f(str p, str s);
 
 // L13: lambda m:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any m);
 
     void trace_fields(py::Tracer&) const;

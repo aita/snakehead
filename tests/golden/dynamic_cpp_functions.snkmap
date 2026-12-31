@@ -10,11 +10,11 @@ file dynamic_cpp_functions.cppm dynamic_cpp_functions.py
 80 28 def evens(limit: int) -> Iterator[int]:
 107 15 def both(x):
 122 45 inc = lambda v, by=1: v + by
-129 48 table = {"sq": p, "inc": inc, "neg": lambda v: -v}
-143 52 for call in (lambda: p(), lambda: p(1, 2, 3), lambda: p(1, sides=2), lambda: p(2, base=1), lambda: inc()):
-186 61 print(sorted(words, key=len), sorted(words, key=lambda w: w[-1], reverse=True))
-193 62 print(min(words, key=len), max(words, key=lambda w: (len(w), w)))
-200 66 nums.sort(key=lambda v: -v, reverse=True)
+130 48 table = {"sq": p, "inc": inc, "neg": lambda v: -v}
+146 52 for call in (lambda: p(), lambda: p(1, 2, 3), lambda: p(1, sides=2), lambda: p(2, base=1), lambda: inc()):
+189 61 print(sorted(words, key=len), sorted(words, key=lambda w: w[-1], reverse=True))
+197 62 print(min(words, key=len), max(words, key=lambda w: (len(w), w)))
+205 66 nums.sort(key=lambda v: -v, reverse=True)
 file dynamic_cpp_functions.impl.cpp dynamic_cpp_functions.py
 42 22 n = start
 43 23 while True:

@@ -7504,24 +7504,24 @@ file xml.etree.ElementTree.cppm ../../stdlib/xml/etree/ElementTree.py
 347 1431 class TreeBuilder:
 413 1553 class XMLParser:
 463 1924 qnames, key=lambda n: n.split('}', 1))}
-497 1743 class C14NWriterTarget:
-565 403 def iter(self, tag=None):
-620 440 def itertext(self):
-669 1350 def read_events(self):
-701 1805 def _iter_namespaces(self, ns_stack, _reversed=reversed):
-748 135 def iselement(element):
-753 137 return hasattr(element, 'tag')
-789 809 def add_qname(qname):
-808 877 _serialize_xml(lambda text: out.append(text), elem, qnames, namespaces, short_empty_elements=short_empty_elements)
-821 902 key=lambda x: x[1]):  # sort on prefix
-843 969 key=lambda x: x[1]):  # sort on prefix
-861 1024 key=lambda x: x[1]):  # sort on prefix
-914 1189 def tostringlist(element, encoding=None, method=None, *,
-925 1192 return [tostring(element, encoding, method, xml_declaration=xml_declaration,
-934 1240 def _indent_children(elem, level):
-968 1408 def fromstring(text, parser=None):
-973 1410 return XML(text, parser)
-1001 1805 def _iter_namespaces(self, ns_stack, _reversed=reversed):
+499 1743 class C14NWriterTarget:
+567 403 def iter(self, tag=None):
+622 440 def itertext(self):
+671 1350 def read_events(self):
+703 1805 def _iter_namespaces(self, ns_stack, _reversed=reversed):
+750 135 def iselement(element):
+755 137 return hasattr(element, 'tag')
+791 809 def add_qname(qname):
+810 877 _serialize_xml(lambda text: out.append(text), elem, qnames, namespaces, short_empty_elements=short_empty_elements)
+823 902 key=lambda x: x[1]):  # sort on prefix
+847 969 key=lambda x: x[1]):  # sort on prefix
+867 1024 key=lambda x: x[1]):  # sort on prefix
+922 1189 def tostringlist(element, encoding=None, method=None, *,
+933 1192 return [tostring(element, encoding, method, xml_declaration=xml_declaration,
+942 1240 def _indent_children(elem, level):
+976 1408 def fromstring(text, parser=None):
+981 1410 return XML(text, parser)
+1009 1805 def _iter_namespaces(self, ns_stack, _reversed=reversed):
 file xml.etree.ElementTree.impl.cpp ../../stdlib/xml/etree/ElementTree.py
 84 530 def __init__(self, text_or_uri, tag=None):
 90 531 if tag:

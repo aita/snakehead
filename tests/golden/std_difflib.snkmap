@@ -43,25 +43,25 @@ file difflib.cppm ../../stdlib/difflib.py
 540 1137 def unified_diff(a: Any, b: Any, fromfile: str = '', tofile: str = '', fromfiledate: str = '',
 665 1222 def context_diff(a: Any, b: Any, fromfile: str = '', tofile: str = '', fromfiledate: str = '',
 811 1333 def decode(s):
-821 1321 def diff_bytes(dfunc: Any, a: Any, b: Any, fromfile: bytes = b'', tofile: bytes = b'',
-887 915 def _dump(self, tag, x, lo, hi):
-927 920 def _plain_replace(self, a, alo, ahi, b, blo, bhi):
-978 1026 def _fancy_helper(self, a, alo, ahi, b, blo, bhi):
-1033 1038 def _qformat(self, aline, bline, atags, btags):
-1073 934 def _fancy_replace(self, a, alo, ahi, b, blo, bhi):
-1216 874 def compare(self, a: Any, b: Any) -> Iterator[str]:
-1321 1347 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
-1354 1445 def _line_iterator(diff_lines_iterator):
-1466 1531 def _line_pair_iterator(line_iterator):
-1512 1558 def _mdiff(fromlines, tolines, context=None, linejunk=None,
-1590 2080 def restore(delta: Any, which: int) -> Iterator[str]:
-1634 1872 def _line_wrapper(self,diffs):
-1735 1082 def IS_LINE_JUNK(line: str, pat: Any = None) -> bool:
-1739 1096 if pat is None:
-1740 1098 return line.strip() in '#'
-1743 1101 return pat(line) is not None
-1761 1103 def IS_CHARACTER_JUNK(ch: str, ws: str = " \t") -> bool:
-1763 1119 return ch in ws
+822 1321 def diff_bytes(dfunc: Any, a: Any, b: Any, fromfile: bytes = b'', tofile: bytes = b'',
+888 915 def _dump(self, tag, x, lo, hi):
+928 920 def _plain_replace(self, a, alo, ahi, b, blo, bhi):
+979 1026 def _fancy_helper(self, a, alo, ahi, b, blo, bhi):
+1034 1038 def _qformat(self, aline, bline, atags, btags):
+1074 934 def _fancy_replace(self, a, alo, ahi, b, blo, bhi):
+1217 874 def compare(self, a: Any, b: Any) -> Iterator[str]:
+1322 1347 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
+1355 1445 def _line_iterator(diff_lines_iterator):
+1467 1531 def _line_pair_iterator(line_iterator):
+1513 1558 def _mdiff(fromlines, tolines, context=None, linejunk=None,
+1591 2080 def restore(delta: Any, which: int) -> Iterator[str]:
+1635 1872 def _line_wrapper(self,diffs):
+1736 1082 def IS_LINE_JUNK(line: str, pat: Any = None) -> bool:
+1740 1096 if pat is None:
+1741 1098 return line.strip() in '#'
+1744 1101 return pat(line) is not None
+1762 1103 def IS_CHARACTER_JUNK(ch: str, ws: str = " \t") -> bool:
+1764 1119 return ch in ws
 file difflib.impl.cpp ../../stdlib/difflib.py
 g 69
 75 54 def __init__(self, a: int, b: int, size: int) -> None:

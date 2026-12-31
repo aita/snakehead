@@ -37,6 +37,7 @@ struct _snk_lambda_4_8_closure_0 {
 
 // L5: urn g(1)
 struct _snk_lambda_5_18_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()(tuple_of<Any> _dyn_a, Any k, dict<str, Any> _dyn_z);
 
     void trace_fields(py::Tracer&) const;

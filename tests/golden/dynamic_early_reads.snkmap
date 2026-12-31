@@ -6,8 +6,8 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 file dynamic_early_reads.cppm dynamic_early_reads.py
 25 14 class K:
 61 33 tried(lambda: GIVEN)
-68 35 tried(lambda a: a + a, k)
-75 45 tried(lambda a: a + a, k)
+69 35 tried(lambda a: a + a, k)
+77 45 tried(lambda a: a + a, k)
 file dynamic_early_reads.impl.cpp dynamic_early_reads.py
 24 15 def __init__(self, x):
 26 16 self.x = x

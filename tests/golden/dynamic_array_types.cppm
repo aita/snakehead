@@ -69,6 +69,7 @@ SNK_SMALL Any later(str code);
 
 // L64: lambda code, xs:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any code, Any xs);
 
     void trace_fields(py::Tracer&) const;

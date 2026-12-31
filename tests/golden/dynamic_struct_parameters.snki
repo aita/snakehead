@@ -11,4 +11,4 @@ class M: heap
   def acc2(d: bytes, fmt: str, got: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, UnicodeEncodeError, Exception; may allocate; escapes d, fmt, got
 def $init() -> None: may raise UnicodeEncodeError, struct.error, Exception, TypeError, AttributeError, OverflowError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnboundLocalError; may allocate
 def $start() -> None: may raise UnicodeEncodeError, struct.error, Exception, TypeError, AttributeError, OverflowError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnboundLocalError; may allocate
-cpp-interface cf777a717ed78dac1e349beed862609f
+cpp-interface 0eb8274f5f8059ad0198d2f043e51d8f

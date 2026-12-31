@@ -61,6 +61,7 @@ SNK_SMALL void f5(Any count, Any name_of, Any data, Any verbose = py::box(false)
 
 // L42: def inner(q, *, w):
 struct inner_closure_0 {
+    static constexpr bool made_anew = true;
     void operator()(Any q, Any w);
 
     void trace_fields(py::Tracer&) const;
@@ -76,6 +77,7 @@ struct lambda_closure_1 {
 
 // L46: lambda z:
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     Any operator()(Any z);
 
     void trace_fields(py::Tracer&) const;

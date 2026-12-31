@@ -2843,8 +2843,9 @@ public:
     {
         using Impl = FnImpl<std::decay_t<F>, R, A...>;
 #if !defined(SNAKEHEAD_MCU)
-        // a closure that captured nothing is the same each time: one object for all, of static storage (as class_object())
-        if constexpr (std::is_empty_v<std::decay_t<F>>) {
+        // a closure that captured nothing is the same each time: one object for all, of static storage (as class_object());
+        // not in a program with dynamic code, which may ask whether two are one
+        if constexpr (std::is_empty_v<std::decay_t<F>> && !requires { std::decay_t<F>::made_anew; }) {
             if constexpr (std::is_trivially_default_constructible_v<std::decay_t<F>>) {
                 static constinit Impl object{std::decay_t<F>{}};   // (a constant: no guard to test)
                 o_ = &object;

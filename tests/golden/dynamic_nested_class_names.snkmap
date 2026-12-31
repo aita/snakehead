@@ -565,8 +565,8 @@ file dynamic_nested_class_names.cppm dynamic_nested_class_names.py
 84 9 class Outer:
 94 30 class Sub(Outer.Item):
 127 46 attempt(lambda: Outer.Color(5))
-134 47 attempt(lambda: color("a"))
-142 48 attempt(lambda: Outer.Num(5))
+135 47 attempt(lambda: color("a"))
+143 48 attempt(lambda: Outer.Num(5))
 file dynamic_nested_class_names.impl.cpp dynamic_nested_class_names.py
 24 16 def __init__(self, v):
 28 17 self.v = v

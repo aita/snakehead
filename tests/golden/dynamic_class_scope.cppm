@@ -62,6 +62,7 @@ inline str x{};
 
 // L12: lambda:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -69,6 +70,7 @@ struct lambda_closure_0 {
 
 // L15: =x:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
@@ -84,6 +86,7 @@ struct lambda_closure_2 {
 
 // L15: x=x:
 struct lambda_closure_3 {
+    static constexpr bool made_anew = true;
     Any operator()(Any _dyn_default_15_8_0);
 
     void trace_fields(py::Tracer&) const;

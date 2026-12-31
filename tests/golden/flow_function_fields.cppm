@@ -64,6 +64,7 @@ struct Task : Object {
 
 // L26: def add(record, step):
 struct add_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any record, Any step);
 
     void trace_fields(py::Tracer&) const;
@@ -71,6 +72,7 @@ struct add_closure_0 {
 
 // L30: def double(record, step):
 struct double_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()(Any record, Any step);
 
     void trace_fields(py::Tracer&) const;
@@ -109,6 +111,7 @@ template <> inline list<Any> each<str>(list<str> xs, py::fn<Any(Any)> f)
 
 // L55: lambda x:
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
@@ -116,6 +119,7 @@ struct lambda_closure_2 {
 
 // L55: lambda s:
 struct lambda_closure_3 {
+    static constexpr bool made_anew = true;
     Any operator()(Any s);
 
     void trace_fields(py::Tracer&) const;

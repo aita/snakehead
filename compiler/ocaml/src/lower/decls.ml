@@ -491,6 +491,8 @@ let lower_closure ?(out_of_line = false) (m : module_) src (f : func) : C.decl *
     | Some c -> [ C.MField ((if c.value then cls_cpp c else cls_cpp c ^ "*"), "self_", C.NoInit) ]
     | None -> [] in
   let fields = self_field @ List.map (fun (v : var) -> C.MField (var_ty v, v.cname_, C.NoInit)) f.captures in
+  (* (one that captures nothing is one object each time, which no typed code can tell; dynamic code compares functions) *)
+  let fields = if fields = [] && Hashtbl.length Semantic.Types.dynamic_mods > 0 then [ C.MText "static constexpr bool made_anew = true;" ] else fields in
   (* in a method, the class and the closure need each other: operator() is defined after
      the class *)
   if out_of_line then

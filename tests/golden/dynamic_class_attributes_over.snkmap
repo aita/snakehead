@@ -42,17 +42,17 @@ file dynamic_class_attributes_over.cppm dynamic_class_attributes_over.py
 130 41 class H: pass
 139 61 class S:
 176 43 Shown.__repr__ = lambda self: "x"
-183 44 Shown.__str__ = lambda self: "s"
-190 45 E.__eq__ = lambda self, o: True
-197 46 E.__hash__ = lambda self: 1
-204 47 H.__len__ = lambda self: 0
-211 48 H.__bool__ = lambda self: False
-218 49 H.__getitem__ = lambda self, i: 0
-225 50 H.__call__ = lambda self: 0
-232 51 H.__iter__ = lambda self: iter([])
-239 52 H.__contains__ = lambda self, x: True
-246 53 H.__add__ = lambda self, x: 1
-253 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
+184 44 Shown.__str__ = lambda self: "s"
+192 45 E.__eq__ = lambda self, o: True
+200 46 E.__hash__ = lambda self: 1
+208 47 H.__len__ = lambda self: 0
+216 48 H.__bool__ = lambda self: False
+224 49 H.__getitem__ = lambda self, i: 0
+232 50 H.__call__ = lambda self: 0
+240 51 H.__iter__ = lambda self: iter([])
+248 52 H.__contains__ = lambda self, x: True
+256 53 H.__add__ = lambda self, x: 1
+264 56 for f in (lambda: len(H()), lambda: H()[0], lambda: list(H()), lambda: H() + 1):
 file dynamic_class_attributes_over.impl.cpp dynamic_class_attributes_over.py
 30 8 def a(self): return 1
 36 10 def b(self): return 2

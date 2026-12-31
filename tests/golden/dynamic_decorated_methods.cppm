@@ -156,6 +156,7 @@ namespace snk::dynamic_decorated_methods {
 
 // L30: og def go(self, x, y=2):
 struct go_closure_3 {
+    static constexpr bool made_anew = true;
     Any operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k);
 
     void trace_fields(py::Tracer&) const;
@@ -166,6 +167,7 @@ Any _snk_function_dynamic_decorated_methods_M_snk_as_go();
 
 // L35: imes(2) @log def twice(self, x):
 struct twice_closure_4 {
+    static constexpr bool made_anew = true;
     Any operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k);
 
     void trace_fields(py::Tracer&) const;
@@ -176,6 +178,7 @@ Any _snk_function_dynamic_decorated_methods_M_snk_as_twice();
 
 // L40: og def gen(self, n):
 struct gen_closure_5 {
+    static constexpr bool made_anew = true;
     Any operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k);
 
     void trace_fields(py::Tracer&) const;
@@ -186,6 +189,7 @@ Any _snk_function_dynamic_decorated_methods_M_snk_as_gen();
 
 // L45: og def __add__(self, o):
 struct snk_u_ZuZuadd_Zu_closure_6 {
+    static constexpr bool made_anew = true;
     Any operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k);
 
     void trace_fields(py::Tracer&) const;
@@ -196,6 +200,7 @@ Any snk_u_Zusnk_function_dynamic_decorated_methods_M_snk_as_ZuZuadd_Zu();
 
 // L59: og def go(self, x, y=3):
 struct go_closure_7 {
+    static constexpr bool made_anew = true;
     Any operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k);
 
     void trace_fields(py::Tracer&) const;

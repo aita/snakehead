@@ -67,7 +67,7 @@ file dynamic_slice_objects.cppm dynamic_slice_objects.py
 109 74 class Text:
 128 90 class Echo:
 170 67 for bad in (lambda: slice(), lambda: slice(1, 2, 3, 4), lambda: slice(1, 2, 0).indices(3), lambda: [1][slice("a", None)], lambda: slice(0).indices(-1), lambda: {}[s], lambda: s.nope):
-219 99 print(turned(lambda: Echo()), turned(lambda: [1, 2]), turned(lambda: "ab"))
+226 99 print(turned(lambda: Echo()), turned(lambda: [1, 2]), turned(lambda: "ab"))
 file dynamic_slice_objects.impl.cpp dynamic_slice_objects.py
 g 29
 35 4 def __init__(self, xs): self.xs = list(xs)

@@ -461,12 +461,14 @@ struct C14NWriterTarget;
 
 // L1924: lambda n:
 struct lambda_closure_10 {
+    static constexpr bool made_anew = true;
     Any operator()(Any n);
     void trace_fields(py::Tracer&) const;
 };
 
 // L1924: lambda n:
 struct lambda_closure_11 {
+    static constexpr bool made_anew = true;
     Any operator()(Any n);
     void trace_fields(py::Tracer&) const;
 };
@@ -819,6 +821,7 @@ void _snk_write(list<str> out_, Any elem, Any qnames, Any namespaces, Any short_
 
 // L902: lambda x:
 struct lambda_closure_3 {
+    static constexpr bool made_anew = true;
     Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
@@ -826,6 +829,7 @@ struct lambda_closure_3 {
 
 // L902: lambda x:
 struct lambda_closure_4 {
+    static constexpr bool made_anew = true;
     Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
@@ -841,6 +845,7 @@ Any _snk_elements(Any root);
 
 // L969: lambda x:
 struct lambda_closure_5 {
+    static constexpr bool made_anew = true;
     Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
@@ -848,6 +853,7 @@ struct lambda_closure_5 {
 
 // L969: lambda x:
 struct lambda_closure_6 {
+    static constexpr bool made_anew = true;
     Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
@@ -859,6 +865,7 @@ void _serialize_xml(Any write, Any elem, Any qnames, Any namespaces, Any short_e
 
 // L1024: lambda x:
 struct lambda_closure_7 {
+    static constexpr bool made_anew = true;
     Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
@@ -866,6 +873,7 @@ struct lambda_closure_7 {
 
 // L1024: lambda x:
 struct lambda_closure_8 {
+    static constexpr bool made_anew = true;
     Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
@@ -999,6 +1007,7 @@ export namespace snk::xml::etree::ElementTree {
 
 // L1805: reversed
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any _value);
 
     void trace_fields(py::Tracer&) const;

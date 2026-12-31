@@ -639,12 +639,12 @@ file std_sqlite3_functions.cppm std_sqlite3_functions.py
 144 16 def q(s, *p): return show(lambda: con.execute(s, p).fetchall())
 171 32 return lambda: v
 185 71 show(lambda: con.create_function("typ", 1, bad)); return 1
-201 17 con.create_function("typ", 1, lambda x: type(x).__name__)
-208 36 con.create_function("det", 1, lambda x: x * 2, deterministic=True); q("select det(21)")
-215 37 show(lambda: con.create_function("n" * 300, 1, bad))
-222 67 con.create_function("log", 1, lambda x: print("log", x)); con.executescript("select log(5); create trigger g after insert on t begin select log(new.a); end; insert into t values (9, 9);")
-229 74 con.close(); show(lambda: con.create_function("x", 1, bad)); show(lambda: con.create_aggregate("x", 1, S))
-243 121 other.create_function("deep", 1, lambda x: con.execute("select busy(?)", (x,)).fetchone()[0])
+202 17 con.create_function("typ", 1, lambda x: type(x).__name__)
+210 36 con.create_function("det", 1, lambda x: x * 2, deterministic=True); q("select det(21)")
+218 37 show(lambda: con.create_function("n" * 300, 1, bad))
+226 67 con.create_function("log", 1, lambda x: print("log", x)); con.executescript("select log(5); create trigger g after insert on t begin select log(new.a); end; insert into t values (9, 9);")
+234 74 con.close(); show(lambda: con.create_function("x", 1, bad)); show(lambda: con.create_aggregate("x", 1, S))
+250 121 other.create_function("deep", 1, lambda x: con.execute("select busy(?)", (x,)).fetchone()[0])
 file std_sqlite3_functions.impl.cpp std_sqlite3_functions.py
 36 39 def __init__(self): self.n = 0; print("init")
 f 37 42 39 __init__

@@ -91,6 +91,7 @@ SNK_SMALL Any count(tuple_of<Any> _dyn_a);
 
 // L50: lambda:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -98,6 +99,7 @@ struct lambda_closure_0 {
 
 // L50: lambda:
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;
@@ -105,6 +107,7 @@ struct lambda_closure_1 {
 
 // L56: lambda:
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;

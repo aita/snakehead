@@ -59,6 +59,7 @@ template <class K> struct Counter;
 // L823: lambda item:
 template <class K>
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Int operator()(std::pair<K, Int> item);
     void trace_fields(py::Tracer&) const;
 };

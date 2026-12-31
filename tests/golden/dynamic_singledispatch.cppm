@@ -124,6 +124,7 @@ SNK_SMALL Any snk_u_Zudecorated_ZuZd_2(str x, Any sep = py::box(str(",")));
 
 // L15: (show(i) for i in x) class A:
 struct _genexpr_15_50_closure_1 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -150,6 +151,7 @@ export namespace snk::dynamic_singledispatch {
 
 // L25: lambda x, sep=",":
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any x, Any sep = py::box(str(",")));
 
     void trace_fields(py::Tracer&) const;

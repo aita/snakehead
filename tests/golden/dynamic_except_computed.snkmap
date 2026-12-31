@@ -2017,7 +2017,7 @@ file dynamic_except_computed.cppm dynamic_except_computed.py
 63 73 def w(*a):
 73 72 def deco(f):
 96 25 print(attempt(lambda: 1 / 0), attempt(lambda: {}["k"], KeyError), attempt(lambda: {}["k"], (ValueError, LookupError)))
-117 26 print(attempt(lambda: int("x"), KeyError), attempt(lambda: open("/nope/x"), KeyError), attempt(lambda: (3).foo, KeyError), attempt(lambda: 5, KeyError))
+120 26 print(attempt(lambda: int("x"), KeyError), attempt(lambda: open("/nope/x"), KeyError), attempt(lambda: (3).foo, KeyError), attempt(lambda: 5, KeyError))
 file dynamic_except_computed.impl.cpp dynamic_except_computed.py
 32 48 def go(self):
 37 49 try: {}["a"]

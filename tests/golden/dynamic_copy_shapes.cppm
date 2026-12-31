@@ -240,6 +240,7 @@ void own_memo();
 
 // L118: (i for i in [1])
 struct _genexpr_118_17_closure_0 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;

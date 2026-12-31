@@ -180,6 +180,7 @@ void bound(Any x);
 
 // L31: (x for x in [4, 5, 6])
 struct _genexpr_31_27_closure_0 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -187,6 +188,7 @@ struct _genexpr_31_27_closure_0 {
 
 // L49: (x for x in "a")
 struct _genexpr_49_50_closure_1 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;

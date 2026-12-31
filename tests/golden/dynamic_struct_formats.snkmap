@@ -384,9 +384,9 @@ l 123 126
 139 67 return b"".join(struct.pack("<hh", *p) for p in points) + b"".join(
 f 105 141 66 join
 147 55 lambda: struct.unpack("<HH", b"abc"),
-154 56 lambda: struct.unpack_from("<H", data, 100),
-161 57 lambda: struct.unpack("<%dH" % 3, data),
-168 58 lambda: struct.unpack("<Hy", data),
+155 56 lambda: struct.unpack_from("<H", data, 100),
+163 57 lambda: struct.unpack("<%dH" % 3, data),
+171 58 lambda: struct.unpack("<Hy", data),
 file dynamic_struct_formats.impl.cpp dynamic_struct_formats.py
 32 11 def head(data):
 37 12 name, a, b = HEAD.unpack_from(data, 0)

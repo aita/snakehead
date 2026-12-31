@@ -1693,31 +1693,31 @@ file calendar.cppm ../../stdlib/calendar.py
 254 111 class _Names:
 282 201 class Calendar:
 329 435 names = (self.formatmonthname(theyear, k, colwidth, False)
-347 439 headers = (header for k in months)
-363 341 class TextCalendar(Calendar):
-392 461 class HTMLCalendar(Calendar):
-461 216 def iterweekdays(self) -> Iterator[int]:
-494 259 def itermonthdays3(self, year: int, month: int) -> Iterator[Any]:
-564 224 def itermonthdates(self, year: int, month: int) -> Iterator[datetime.date]:
-604 237 def itermonthdays(self, year: int, month: int) -> Iterator[Any]:
-661 251 def itermonthdays2(self, year: int, month: int) -> Iterator[Any]:
-708 277 def itermonthdays4(self, year: int, month: int) -> Iterator[Any]:
-758 435 names = (self.formatmonthname(theyear, k, colwidth, False)
-802 439 headers = (header for k in months)
-843 137 def isleap(year: int) -> bool:
-845 139 return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
-901 602 def firstweekday() -> int:
-907 603 return c.getfirstweekday()
-918 612 def monthcalendar(year: int, month: int) -> list[Any]:
-925 613 return c.monthdayscalendar(year, month)
-934 616 def prweek(theweek: Any, width: int) -> None:
-940 617 c.prweek(theweek, width)
-947 620 def week(theweek: Any, width: int) -> str:
-954 621 return c.formatweek(theweek, width)
-963 624 def weekheader(width: int) -> str:
-970 625 return c.formatweekheader(width)
-1003 653 def format(cols: Any, colwidth: int = _colwidth, spacing: int = _spacing) -> None:
-1008 655 print(formatstring(cols, colwidth, spacing))
+348 439 headers = (header for k in months)
+365 341 class TextCalendar(Calendar):
+394 461 class HTMLCalendar(Calendar):
+463 216 def iterweekdays(self) -> Iterator[int]:
+496 259 def itermonthdays3(self, year: int, month: int) -> Iterator[Any]:
+566 224 def itermonthdates(self, year: int, month: int) -> Iterator[datetime.date]:
+606 237 def itermonthdays(self, year: int, month: int) -> Iterator[Any]:
+663 251 def itermonthdays2(self, year: int, month: int) -> Iterator[Any]:
+710 277 def itermonthdays4(self, year: int, month: int) -> Iterator[Any]:
+760 435 names = (self.formatmonthname(theyear, k, colwidth, False)
+804 439 headers = (header for k in months)
+845 137 def isleap(year: int) -> bool:
+847 139 return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+903 602 def firstweekday() -> int:
+909 603 return c.getfirstweekday()
+920 612 def monthcalendar(year: int, month: int) -> list[Any]:
+927 613 return c.monthdayscalendar(year, month)
+936 616 def prweek(theweek: Any, width: int) -> None:
+942 617 c.prweek(theweek, width)
+949 620 def week(theweek: Any, width: int) -> str:
+956 621 return c.formatweek(theweek, width)
+965 624 def weekheader(width: int) -> str:
+972 625 return c.formatweekheader(width)
+1005 653 def format(cols: Any, colwidth: int = _colwidth, spacing: int = _spacing) -> None:
+1010 655 print(formatstring(cols, colwidth, spacing))
 file calendar.impl.cpp ../../stdlib/calendar.py
 50 43 def __init__(self, month: int) -> None:
 54 44 super().__init__(month)

@@ -151,6 +151,7 @@ SNK_SMALL Int key(std::pair<Int, Int> x);
 
 // L113: lambda x:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
@@ -159,6 +160,7 @@ struct lambda_closure_0 {
 // L157: s.sort(reverse=True) print([w.n for w in ws][:10], count) ws.sort(key=lambda w: w.n % 10)
 //         print([w.n for w in ws][:10], count)
 struct lambda_closure_1 {
+    static constexpr bool made_anew = true;
     bool operator()(C* snk_h_left, C* snk_h_right);
 
     void trace_fields(py::Tracer&) const;
@@ -166,6 +168,7 @@ struct lambda_closure_1 {
 
 // L159: lambda w:
 struct lambda_closure_2 {
+    static constexpr bool made_anew = true;
     Int operator()(C* w);
 
     void trace_fields(py::Tracer&) const;

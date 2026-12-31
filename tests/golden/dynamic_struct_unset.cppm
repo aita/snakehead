@@ -142,6 +142,7 @@ Any u(Any d, str fmt);
 
 // L34: lambda d, fmt:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any d, Any fmt);
 
     void trace_fields(py::Tracer&) const;

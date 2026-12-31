@@ -338,12 +338,12 @@ file dynamic_itertools_held.cppm dynamic_itertools_held.py
 60 14 def endless():
 89 105 for x in (y + 1 for y in h):
 132 35 show("takewhile", h, list(itertools.takewhile(lambda x: x < 2, h)))
-139 37 for x in itertools.dropwhile(lambda x: x < 2, h):
-146 49 for x in itertools.filterfalse(lambda x: x % 2 == 0, h):
-153 81 for k, g in itertools.groupby(h, lambda x: x // 2):
-160 105 for x in (y + 1 for y in h):
-167 116 functools.reduce(lambda a, b: a // (2 - b), h)
-174 126 show("endless takewhile", h, list(itertools.takewhile(lambda x: x < 6, h)))
+140 37 for x in itertools.dropwhile(lambda x: x < 2, h):
+148 49 for x in itertools.filterfalse(lambda x: x % 2 == 0, h):
+156 81 for k, g in itertools.groupby(h, lambda x: x // 2):
+164 105 for x in (y + 1 for y in h):
+172 116 functools.reduce(lambda a, b: a // (2 - b), h)
+180 126 show("endless takewhile", h, list(itertools.takewhile(lambda x: x < 6, h)))
 file dynamic_itertools_held.impl.cpp dynamic_itertools_held.py
 49 10 for i in range(n):
 69 11 yield i

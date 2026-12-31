@@ -94,6 +94,7 @@ void f(str name, Any v);
 
 // L22: (x for x in [1])
 struct _genexpr_22_12_closure_0 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;

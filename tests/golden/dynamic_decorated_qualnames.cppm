@@ -62,6 +62,7 @@ export namespace snk::dynamic_decorated_qualnames {
 
 // L15: @told def nested(x):
 struct _decorated_nested_closure_1 {
+    static constexpr bool made_anew = true;
     Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
@@ -108,6 +109,7 @@ export namespace snk::dynamic_decorated_qualnames {
 
 // L33: @names def nested(x):
 struct snk_u_Zudecorated_nestedZd_2_closure_3 {
+    static constexpr bool made_anew = true;
     Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
@@ -118,6 +120,7 @@ Any around();
 
 // L41: def b():
 struct b_closure_4 {
+    static constexpr bool made_anew = true;
     Any operator()();
 
     void trace_fields(py::Tracer&) const;

@@ -86,6 +86,7 @@ Any rd(str t);
 
 // L9: (str(i) for i in [1, 2]); print(repr(b.getvalue())) import csv
 struct _genexpr_9_69_closure_0 {
+    static constexpr bool made_anew = true;
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;

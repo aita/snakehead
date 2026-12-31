@@ -54,6 +54,7 @@ inline bool snk_h_set_bad{};
 
 // L17: lambda p:
 struct lambda_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any p);
 
     void trace_fields(py::Tracer&) const;

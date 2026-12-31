@@ -1,20 +1,20 @@
 snakehead-sourcemap 1
 file dynamic_next_genexp.cppm dynamic_next_genexp.py
 32 5 def find(self, k, d=None): return next((x for x in self.xs if x == k), d)
-45 6 def first(self): return next(x * 2 for x in self.xs)
-51 3 class T:
-73 5 def find(self, k, d=None): return next((x for x in self.xs if x == k), d)
-f 74 90 5 find
-f 93 109 5 find
-117 8 print(t.find("a"), t.find(9), t.find(9, "no"), t.first(), next((i for i, x in enumerate(t.xs) if x == 2.5), -1))
-157 11 print([next((y for y in t.xs if type(y) is type(x)), None) for x in [1, "q", 1.0, None]])
-197 13 print(next((k for k, v in d.items() if v == 2), "none"), next((k for k in d if k > "z"), ""), next(iter(d)), next((c for c in "xyz" if c > "x")))
-311 5 def find(self, k, d=None): return next((x for x in self.xs if x == k), d)
-388 6 def first(self): return next(x * 2 for x in self.xs)
-425 17 it = (x for x in xs if x > k)
-476 8 print(t.find("a"), t.find(9), t.find(9, "no"), t.first(), next((i for i, x in enumerate(t.xs) if x == 2.5), -1))
-483 11 print([next((y for y in t.xs if type(y) is type(x)), None) for x in [1, "q", 1.0, None]])
-490 13 print(next((k for k, v in d.items() if v == 2), "none"), next((k for k in d if k > "z"), ""), next(iter(d)), next((c for c in "xyz" if c > "x")))
+47 6 def first(self): return next(x * 2 for x in self.xs)
+54 3 class T:
+76 5 def find(self, k, d=None): return next((x for x in self.xs if x == k), d)
+f 77 93 5 find
+f 96 112 5 find
+120 8 print(t.find("a"), t.find(9), t.find(9, "no"), t.first(), next((i for i, x in enumerate(t.xs) if x == 2.5), -1))
+160 11 print([next((y for y in t.xs if type(y) is type(x)), None) for x in [1, "q", 1.0, None]])
+200 13 print(next((k for k, v in d.items() if v == 2), "none"), next((k for k in d if k > "z"), ""), next(iter(d)), next((c for c in "xyz" if c > "x")))
+314 5 def find(self, k, d=None): return next((x for x in self.xs if x == k), d)
+391 6 def first(self): return next(x * 2 for x in self.xs)
+428 17 it = (x for x in xs if x > k)
+480 8 print(t.find("a"), t.find(9), t.find(9, "no"), t.first(), next((i for i, x in enumerate(t.xs) if x == 2.5), -1))
+488 11 print([next((y for y in t.xs if type(y) is type(x)), None) for x in [1, "q", 1.0, None]])
+496 13 print(next((k for k, v in d.items() if v == 2), "none"), next((k for k in d if k > "z"), ""), next(iter(d)), next((c for c in "xyz" if c > "x")))
 file dynamic_next_genexp.impl.cpp dynamic_next_genexp.py
 24 4 def __init__(self, xs): self.xs = xs
 30 6 def first(self): return next(x * 2 for x in self.xs)

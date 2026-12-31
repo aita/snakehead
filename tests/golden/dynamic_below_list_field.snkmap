@@ -388,11 +388,11 @@ file dynamic_below_list_field.cppm dynamic_below_list_field.py
 143 33 print(r, len(r), Row((1, 2)), Row("ab"), Row({3: 4}), Row(x * x for x in range(4)), Row(range(3)), Row(Row([5])))
 185 36 r.extend(x for x in (7, 8))
 227 33 print(r, len(r), Row((1, 2)), Row("ab"), Row({3: 4}), Row(x * x for x in range(4)), Row(range(3)), Row(Row([5])))
-239 36 r.extend(x for x in (7, 8))
-246 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
-288 48 lambda: r.index(1000), lambda: r.remove(1000), lambda: Row().pop()):
-309 59 m.sort(key=lambda x: -x, reverse=True)
-316 61 print(tried(lambda: Row([1, "a"]).sort()))
+240 36 r.extend(x for x in (7, 8))
+248 47 for bad in (lambda: r.pop("a"), lambda: r.pop(99), lambda: r.insert(None, 1), lambda: r.extend(5), lambda: Row(5), lambda: r["a"],
+296 48 lambda: r.index(1000), lambda: r.remove(1000), lambda: Row().pop()):
+320 59 m.sort(key=lambda x: -x, reverse=True)
+328 61 print(tried(lambda: Row([1, "a"]).sort()))
 file dynamic_below_list_field.impl.cpp dynamic_below_list_field.py
 33 18 def __init__(self, n):
 35 19 self.n = n

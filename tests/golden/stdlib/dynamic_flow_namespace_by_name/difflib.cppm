@@ -941,6 +941,7 @@ struct context_diff final : Generator<str, py::NoneType, py::NoneType> {
 
 // L1333: def decode(s):
 struct decode_closure_0 {
+    static constexpr bool made_anew = true;
     Any operator()(Any s);
 
     void trace_fields(py::Tracer&) const;

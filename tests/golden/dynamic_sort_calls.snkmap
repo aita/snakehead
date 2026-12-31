@@ -320,8 +320,8 @@ file dynamic_sort_calls.cppm dynamic_sort_calls.py
 102 82 class Grows:
 116 136 class C:
 153 113 print([heapq.heappop(h) for _ in range(12)], heapq.nsmallest(5, xs), heapq.nlargest(5, xs), heapq.nsmallest(3, xs, key=lambda x: -x))
-161 157 ws.sort(reverse=True)
-168 159 ws.sort(key=lambda w: w.n % 10)
+162 157 ws.sort(reverse=True)
+170 159 ws.sort(key=lambda w: w.n % 10)
 file dynamic_sort_calls.impl.cpp dynamic_sort_calls.py
 35 11 def __init__(self, seed):
 37 12 self.n = seed

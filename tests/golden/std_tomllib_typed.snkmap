@@ -7451,12 +7451,12 @@ file tomllib._parser.cppm ../../stdlib/tomllib/_parser.py
 101 237 class NestedDict:
 120 271 class Output:
 160 379 relative_path_cont_keys = (header + key[:i] for i in range(1, len(key)))
-255 460 def parse_one_line_basic_str(src, pos):
-259 461 pos += 1
-261 462 return parse_basic_str(src, pos, multiline=False)
-275 550 def parse_basic_str_escape_multiline(src, pos):
-280 551 return parse_basic_str_escape(src, pos, multiline=True)
-304 723 def safe_parse_float(float_str):
+256 460 def parse_one_line_basic_str(src, pos):
+260 461 pos += 1
+262 462 return parse_basic_str(src, pos, multiline=False)
+276 550 def parse_basic_str_escape_multiline(src, pos):
+281 551 return parse_basic_str_escape(src, pos, multiline=True)
+305 723 def safe_parse_float(float_str):
 file tomllib._parser.impl.cpp ../../stdlib/tomllib/_parser.py
 31 75 def __init__(self, msg: str, doc: str, pos: int) -> None:
 35 76 lineno = doc.count("\n", 0, pos) + 1

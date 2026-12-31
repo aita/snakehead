@@ -1,16 +1,16 @@
 snakehead-sourcemap 1
 file dynamic_genexp_stop.cppm dynamic_genexp_stop.py
 35 20 tried(lambda: sum(stop(x) for x in xs)),
-42 21 tried(lambda: list(stop(x) for x in xs)),
-49 22 tried(lambda: set(stop(x) for x in xs)),
-56 23 tried(lambda: tuple(stop(x) for x in xs)),
-63 26 tried(lambda: sorted(stop(x) for x in xs)),
-70 27 tried(lambda: min(stop(x) for x in xs)),
-77 28 tried(lambda: any(stop(x) for x in xs)),
-84 29 tried(lambda: all(stop(x) for x in xs)),
-91 32 tried(lambda: max(stop(x) for x in xs)),
-98 33 tried(lambda: [stop(x) for x in xs]),
-105 34 tried(lambda: ",".join(str(stop(x)) for x in xs)),
+43 21 tried(lambda: list(stop(x) for x in xs)),
+51 22 tried(lambda: set(stop(x) for x in xs)),
+59 23 tried(lambda: tuple(stop(x) for x in xs)),
+67 26 tried(lambda: sorted(stop(x) for x in xs)),
+75 27 tried(lambda: min(stop(x) for x in xs)),
+83 28 tried(lambda: any(stop(x) for x in xs)),
+91 29 tried(lambda: all(stop(x) for x in xs)),
+99 32 tried(lambda: max(stop(x) for x in xs)),
+107 33 tried(lambda: [stop(x) for x in xs]),
+115 34 tried(lambda: ",".join(str(stop(x)) for x in xs)),
 file dynamic_genexp_stop.impl.cpp dynamic_genexp_stop.py
 26 5 def stop(x):
 32 6 if x == 7:
