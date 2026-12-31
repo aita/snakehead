@@ -117,8 +117,7 @@ SNK_SMALL bool RLock::acquire(bool blocking, double timeout)
     SNK_LIB_FRAME(bool);
 
     threading::_check_timeout(blocking, timeout);  SNK_CHECK(142);
-            SNK_ROOTS_IN(py::ctx(), this, (Int) me);
-    Int me = py::threading::get_ident();  SNK_KEEP(me);
+    Int me = py::threading::get_ident();
     if (py::load(this->_owner) == me) {
         py::store(this, this->_count, py::stored<Int>(this, py::load(this->_count) + 1));
         return true;
@@ -161,7 +160,7 @@ SNK_SMALL bool RLock::locked()
 // L166: def __enter__(self) -> bool:
 bool RLock::enter_()
 {
-    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this);
+    SNK_LIB_FRAME(bool);
 
     // L167: return self.acquire()
     bool acquire_1 = acquire(true, -1.0);  SNK_CHECK(167);
@@ -181,8 +180,6 @@ SNK_SMALL bool RLock::exit_(BaseException*)
 // L174: def _acquire_restore(self, count: int, owner: int) -> None:
 SNK_SMALL void RLock::_acquire_restore(Int count, Int owner)
 {
-    SNK_ROOTS_IN(py::ctx(), this, count, owner);
-
     py::threading::lock_restore(py::load(this->_block));
     py::store(this, this->_count, py::stored<Int>(this, count));
     py::store(this, this->_owner, py::stored<Int>(this, owner));
@@ -234,14 +231,13 @@ bool Condition::acquire(bool blocking, double timeout)
 {
     SNK_LIB_FRAME(bool);
 
-    Lock* lock = py::load(this->_lock);  SNK_ROOTS_IN(py::ctx(), this, lock, (RLock*) rlock);
+    Lock* lock = py::load(this->_lock);
     if (lock != none) {
         // L219: return lock.acquire(blocking, timeout)
         bool acquire_1 = lock->acquire(blocking, timeout);  SNK_CHECK(219);
         return acquire_1;
     }
-            SNK_DROP(lock);
-    RLock* rlock = py::load(this->_rlock);  SNK_KEEP(rlock);
+    RLock* rlock = py::load(this->_rlock);
     if (!(rlock != none)) {
         py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(221);
     }
@@ -288,7 +284,7 @@ SNK_SMALL bool Condition::locked()
 // L243: def __enter__(self) -> bool:
 SNK_SMALL bool Condition::enter_()
 {
-    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this);
+    SNK_LIB_FRAME(bool);
 
     // L244: return self.acquire()
     bool acquire_1 = acquire(true, -1.0);  SNK_CHECK(244);
@@ -310,7 +306,7 @@ bool Condition::_is_owned()
 {
     SNK_LIB_FRAME(bool);
 
-    Lock* lock = py::load(this->_lock);  SNK_ROOTS_IN(py::ctx(), this, lock, (RLock*) rlock);
+    Lock* lock = py::load(this->_lock);
     if (lock != none) {
         // L253: if lock.acquire(False):
         //           lock.release()
@@ -322,8 +318,7 @@ bool Condition::_is_owned()
         }
         return true;
     }
-            SNK_DROP(lock);
-    RLock* rlock = py::load(this->_rlock);  SNK_KEEP(rlock);
+    RLock* rlock = py::load(this->_rlock);
     if (!(rlock != none)) {
         py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(258);
     }
@@ -343,11 +338,12 @@ bool Condition::_is_owned()
 bool Condition::wait(Optional<double> timeout)
 {
     SNK_LIB_FRAME(bool);
-    SNK_ROOTS_IN(py::ctx(), this, (Lock*) waiter, (RLock*) rlock, (Int) count, (Lock*) value_1);
 
     // L272: if not self._is_owned():
     //           raise RuntimeError("cannot wait on un-acquired lock")
     bool _is_owned_1 = _is_owned();  SNK_CHECK(272);
+            SNK_ROOTS_IN(py::ctx(), this, (Lock*) waiter, (RLock*) rlock, (Int) count,
+                    (Lock*) value_1);
     if (!_is_owned_1) {
         // L273: raise RuntimeError("cannot wait on un-acquired lock")
         SNK_RAISE(py::exception_with<RuntimeError>(py::box(str("cannot wait on un-acquired lock"))),
@@ -432,11 +428,12 @@ bool Condition::wait_for(fn<bool()> predicate, Optional<double> timeout)
 // called, a RuntimeError is raised.
 void Condition::notify(Int n)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, n, (list<Lock*>) waiters);
+    SNK_LIB_FRAME(void);
 
     // L328: if not self._is_owned():
     //           raise RuntimeError("cannot notify on un-acquired lock")
     bool _is_owned_1 = _is_owned();  SNK_CHECK(328);
+            SNK_ROOTS_IN(py::ctx(), this, n, (list<Lock*>) waiters);
     if (!_is_owned_1) {
         // L329: raise RuntimeError("cannot notify on un-acquired lock")
         SNK_RAISE(py::exception_with<RuntimeError>(
@@ -548,7 +545,7 @@ Int Barrier::wait(Optional<double> timeout)
             } SNK_END_TRY
             if (returning)
                 return;
-        } SNK_END_WITH  SNK_GC();
+        } SNK_END_WITH
     }
             SNK_PASS();
     return result;
@@ -773,7 +770,7 @@ void Thread::run()
 // or until the optional timeout occurs.
 void Thread::join(Optional<double> timeout)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
+    SNK_LIB_FRAME(void);
 
     if (py::load(this->_started) == 0) {
         // L627: raise RuntimeError("cannot join thread before it is started")
@@ -933,16 +930,16 @@ str _newname(str target)
 {
     SNK_LIB_FRAME(str);
 
-    Int n;  SNK_ROOTS_IN(py::ctx(), target, n, (py::shadow::ErasedWide) held);
+    Int n;
     {
-        auto held = py::load_global(threading::_counter_lock);  SNK_KEEP(held);
+        auto held = py::load_global(threading::_counter_lock);
         SNK_WITH(held, 569, bool) {
             py::store_global(threading::_counter,
                     py::stored_global<Int>(py::load_global(threading::_counter) + 1));
-            n = py::load_global(threading::_counter);  SNK_KEEP(n);
+            n = py::load_global(threading::_counter);
         } SNK_END_WITH
     }
-            SNK_PASS();
+            SNK_PASS();  SNK_ROOTS_IN(py::ctx(), target, n, (py::shadow::ErasedWide) slot_2);
     if (target != "") {
         // L573: return f"Thread-{n} ({target})"
         str value_1 = py::format("Thread-", n, " (", target, ")");  SNK_CHECK(573);

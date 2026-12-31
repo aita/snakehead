@@ -157,10 +157,7 @@ std::pair<Int, Int> minmax(list<Int> xs)
 {
     SNK_DEF("minmax", 53, std::pair<Int, Int>);
 
-    // L54: lo = xs[0]
-    Int item_1{};
-    SNK_REQUIRE(xs.item(0, item_1), 54);
-    Int lo = item_1;
+    Int lo = xs.unchecked(0);
     Int hi = xs.unchecked(0);
     for (Int x : xs) {  SNK_POLL(56);
         if (x < lo) {

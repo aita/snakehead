@@ -43,45 +43,45 @@ f 32 38 15 visit
 57 47 self.calls += 1
 58 48 if n == 0:
 59 49 return 0
-63 50 return self.down(n - 1) + 1
-f 54 65 46 down
-68 54 def __init__(self, n: int) -> None:
-72 55 self.n = n
-73 56 self.next: Chain | None = None
-74 57 if n > 0:
-76 58 self.next = Chain(n - 1)
-f 69 80 54 __init__
-83 60 def length(self) -> int:
-87 61 nxt = self.next
-89 62 return 1 if nxt is None else 1 + nxt.length()
-f 84 97 60 length
-100 24 def ping(n: int) -> int:
-104 25 if n == 1:
-106 26 raise Other()
-108 27 if n <= 0:
-109 28 return 0
-113 29 return pong(n - 1)
-f 101 115 24 ping
-118 32 def pong(n: int) -> int:
-122 33 if n == 7:
-124 34 raise Bad()
-128 35 return ping(n - 1) + countdown(n)
-f 119 131 32 pong
-134 38 def caller(n: int) -> int:
-139 39 return ping(n) + twice(n)
-f 135 141 38 caller
-144 65 def main() -> None:
-158 66 print(walk(Deep(1), 0), walk(Shallow(2), 0), walk(Node(3), 0))
-166 67 print(caller(4))
-168 68 for n in [1, 8, -1]:
-171 69 try:
-173 70 print(ping(n), countdown(n))
-l 172 176
-177 72 print("other", n)
-l 177 178
-179 74 print("bad", n)
-l 179 180
-183 75 c = Counter()
-185 76 print(c.down(5), c.calls)
-188 77 print(Chain(4).length())
-f 145 191 65 main
+62 50 return self.down(n - 1) + 1
+f 54 64 46 down
+67 54 def __init__(self, n: int) -> None:
+71 55 self.n = n
+72 56 self.next: Chain | None = None
+73 57 if n > 0:
+75 58 self.next = Chain(n - 1)
+f 68 79 54 __init__
+82 60 def length(self) -> int:
+86 61 nxt = self.next
+88 62 return 1 if nxt is None else 1 + nxt.length()
+f 83 96 60 length
+99 24 def ping(n: int) -> int:
+103 25 if n == 1:
+105 26 raise Other()
+107 27 if n <= 0:
+108 28 return 0
+112 29 return pong(n - 1)
+f 100 114 24 ping
+117 32 def pong(n: int) -> int:
+121 33 if n == 7:
+123 34 raise Bad()
+127 35 return ping(n - 1) + countdown(n)
+f 118 130 32 pong
+133 38 def caller(n: int) -> int:
+138 39 return ping(n) + twice(n)
+f 134 140 38 caller
+143 65 def main() -> None:
+157 66 print(walk(Deep(1), 0), walk(Shallow(2), 0), walk(Node(3), 0))
+165 67 print(caller(4))
+167 68 for n in [1, 8, -1]:
+170 69 try:
+172 70 print(ping(n), countdown(n))
+l 171 175
+176 72 print("other", n)
+l 176 177
+178 74 print("bad", n)
+l 178 179
+182 75 c = Counter()
+184 76 print(c.down(5), c.calls)
+187 77 print(Chain(4).length())
+f 144 190 65 main

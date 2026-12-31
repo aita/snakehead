@@ -808,6 +808,10 @@ let ranges_cache : Ranges.result Lazy.t Bodies.t = Bodies.create 64
 (* each module's source, by its C++ module name, for the reasons' quotes *)
 let mod_texts : (string, loc -> string) Hashtbl.t = Hashtbl.create 8
 
+(* What Field_ranges knows over the whole program, once it does: the ranges of fields, of parameters, of results *)
+type whole = { field : cls -> field -> Ranges.range option; given : var -> Ranges.range option; result : callee -> Ranges.range option }
+let whole : whole option ref = ref None
+
 let with_ranges (params : param list) (body : stmt list) k =
   if not !Syntax.Int_mode.bigint then k ()
   else begin
@@ -816,7 +820,10 @@ let with_ranges (params : param list) (body : stmt list) k =
       | Some r -> r
       | None ->
         let text = Option.value (Hashtbl.find_opt mod_texts !cur_mod) ~default:(fun _ -> "the expression") in
-        let r = lazy (Ranges.analyse ~text ~params:(List.map (fun (p : param) -> p.pvar) params) body) in
+        let params = List.map (fun (p : param) -> p.pvar) params in
+        let r = lazy (match !whole with
+            | None -> Ranges.analyse ~text ~params body
+            | Some w -> Ranges.analyse ~text ~fields:w.field ~given:w.given ~result:w.result ~params body) in
         Bodies.replace ranges_cache body r;
         r
     in
@@ -1750,6 +1757,32 @@ let runtime_calls_unsafe (e : expr) : unsafe option =
     runs [ "__eq__" ] r
   | _ -> None
 
+(* `E & m` of a constant m from 0 to 2**64 - 1, and `E % 2**k`: only E's low 64 bits are read (Lexpr.low_mask), so what + - * & | ^
+   and a shift by a constant make on the way is no int. The operands that are computed as they are. Asked by the lowering's
+   own round alone (allocations_again), as the claims go by the ranges *)
+let low_operands (e : expr) =
+  let constant (m : expr) = if Types.int_folded m then Types.const_big m else None in
+  let rec leaves (x : expr) = match x.e with
+    | _ when Types.int_folded x -> []
+    | Arith (Syntax.Ast.(Add | Sub | Mult | BitAnd | BitOr | BitXor), a, b) when x.ty = TInt && a.ty = TInt && b.ty = TInt -> leaves a @ leaves b
+    | Arith (Syntax.Ast.LShift, a, n) when x.ty = TInt && a.ty = TInt && (match Types.const_value n with Some k -> Types.const_exact n && Int64.compare k 0L >= 0 | None -> false) -> leaves a
+    | Neg a when x.ty = TInt && a.ty = TInt -> leaves a
+    | _ -> [ x ] in
+  let module B = Syntax.Bigint in
+  let masks m = B.sign m >= 0 && B.compare m (B.pow2 64) < 0 in
+  if !whole = None || e.ty <> TInt || Types.int_folded e || arith_tested e then None
+  else match e.e with
+    | Arith (Syntax.Ast.BitAnd, a, b) when a.ty = TInt && b.ty = TInt -> (
+      match (constant a, constant b) with
+      | None, Some m when masks m -> Some (leaves a)
+      | Some m, None when masks m -> Some (leaves b)
+      | _ -> None)
+    | Arith (Syntax.Ast.Mod, a, b) when a.ty = TInt && b.ty = TInt -> (
+      match constant b with
+      | Some m when B.sign m > 0 && B.is_zero (B.logand m (B.pred m)) && masks (B.pred m) -> Some (leaves a)
+      | _ -> None)
+    | _ -> None
+
 let rec printed_plainly (t : ty) =
   match t with
   | TInt | TFloat | TBool | TStr | TNone | TFixed _ | TEnum _ -> true
@@ -1809,7 +1842,7 @@ and expr_unsafe_ (e : expr) : unsafe option =
     first (subs (List.filter_map (function FLit _ -> None | FValue x | FFixed (x, _) -> Some x) parts))
       (lazy (here (Some "allocates a str")))
   | Arith (_, a, b) ->
-    first (subs [ a; b ]) (lazy (here (operator_makes e.ty)))
+    first (subs (Option.value (low_operands e) ~default:[ a; b ])) (lazy (here (operator_makes e.ty)))
   | Index (a, b) -> first (subs [ a; b ]) (lazy (here (if a.ty = TStr then Some "allocates a str" else None)))
   | Operator (_, _, m, a, b) -> first (subs [ a; b ]) (lazy (meth_unsafe e.loc m))
   | Closure _ | FuncRef _ | GenericRef _ -> here (Some "makes a function value, which allocates")
@@ -2716,13 +2749,8 @@ let body_reaches_step ~recursive ~(unsafe : unsafe option) params body =
       for_steps := true;
       Fun.protect ~finally:(fun () -> for_steps := false) (fun () -> List.exists stmt_reaches_step body))
 
-let claims_and_rules (p : program) =
-  Bodies.reset ranges_cache;
-  Hashtbl.reset mod_texts;
-  List.iter (fun (m : module_) -> Hashtbl.replace mod_texts m.mod_name (Ranges.source_text m.source)) p.modules;
-  let funcs = program_funcs p and meths = program_meths p in
-  Hashtbl.reset raise_sites;
-  Hashtbl.reset raise_busy;
+(* Why each function may allocate, and the functions that a collection may run in *)
+let allocations funcs meths =
   (* allocation: a fixed point too (a site only ever appears), evaluating again only the
      functions that read one that changed, as rounds over every function would
      (reads_of looks at no method's overrides: with_overrides, and its cache, are for
@@ -2765,7 +2793,17 @@ let claims_and_rules (p : program) =
       | M me ->
         enter_mod me.mcls.cmod;
         if not (meth_steps me) && with_tparams (me.mast.type_params @ (generic_of me.mcls).tparams) (fun () -> body_reaches_step ~recursive:(is_recursive_meth me) ~unsafe:me.munsafe me.msig.params me.mbody) then found i (meth_key me)
-      | V _ | S _ -> ());
+      | V _ | S _ -> ())
+
+let claims_and_rules (p : program) =
+  whole := None;
+  Bodies.reset ranges_cache;
+  Hashtbl.reset mod_texts;
+  List.iter (fun (m : module_) -> Hashtbl.replace mod_texts m.mod_name (Ranges.source_text m.source)) p.modules;
+  let funcs = program_funcs p and meths = program_meths p in
+  Hashtbl.reset raise_sites;
+  Hashtbl.reset raise_busy;
+  allocations funcs meths;
   check_noalloc funcs meths;
   check_noraise funcs meths;
   check_noraise_texts funcs meths;
@@ -2828,6 +2866,18 @@ let claims_and_rules (p : program) =
   job_raises := settled !job_raises;
   fn_raises := List.map (fun (t, rs) -> (t, settled rs)) !fn_raises;
   converting := false
+
+(* The allocations again, with what is known over the whole program: an int that no function alone shows to be small may be
+   (`n - 1` of a parameter that is given small ints), and one that makes none, nor calls what does, needs no frame of roots and no
+   safe point. For the lowering alone: the claims and the messages are judged without, so that they do not turn on a program's
+   other modules. After Field_ranges, on the bodies that are lowered; a site only ever goes. *)
+let allocations_again (w : whole) (p : program) =
+  let funcs = program_funcs p and meths = program_meths p in
+  whole := Some w;
+  Bodies.reset ranges_cache;
+  List.iter (fun (f : func) -> if f.extern = None && f.body <> [] then f.unsafe <- None) funcs;
+  List.iter (fun (m : meth) -> if m.mhost = None && m.mbody <> [] then m.munsafe <- None) meths;
+  allocations funcs meths
 
 (* The effects report (snakehead check --effects): one line per function and method, with what
    the two claims (SPEC.md 4.5) would find: "noraise" or what it may raise, "noalloc" or the first

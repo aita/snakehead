@@ -49,9 +49,9 @@ double mixed(std::int64_t n)
     SNK_DEF("mixed", 23, double);
 
     double acc = 0.0;
-    for (std::int64_t i = 1; i < n; ) {  SNK_GC_POLL(25);
+    for (std::int64_t i = 1; i < n; ) {  SNK_POLL(25);
         const std::int64_t i_end_1 = py::range_block_end(i, n, 2);
-        for (; i < i_end_1; i += 2) {  SNK_GC();
+        for (; i < i_end_1; i += 2) {
             acc += py::truediv(i, n) + static_cast<double>(i * STEP);
         }
     }
@@ -162,9 +162,10 @@ void main()
     SNK_DEF("main", 57, void);
 
     // L58: print(triangle(LIMIT), mixed(5), weighted([3, 1, 4, 1, 5]))
-    std::int64_t triangle_1 = ints::triangle(LIMIT);  SNK_CHECK_GC(58);
-    double mixed_1 = ints::mixed(5);  SNK_CHECK(58);
-    Int weighted_1 = ints::weighted(list<Int>{3, 1, 4, 1, 5});  SNK_CHECK(58);
+    std::int64_t triangle_1 = ints::triangle(LIMIT);  SNK_CHECK(58);
+    double mixed_1 = ints::mixed(5);  SNK_CHECK(58);  SNK_ROOTS((Int) weighted_1);
+    Int weighted_1 = ints::weighted(list<Int>{3, 1, 4, 1, 5});
+            SNK_KEEP(weighted_1); SNK_CHECK_GC(58);
     py::print(triangle_1, mixed_1, weighted_1);  SNK_CHECK_GC(58);
     ints::floors();  SNK_CHECK(59);
     // L60: print(last_index([2, 7, 2, 9], 2), countdown(10), LIMIT * 2)

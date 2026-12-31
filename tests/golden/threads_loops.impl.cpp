@@ -421,7 +421,7 @@ void reads(Int rounds, list<Int> out_)
         auto held_13 = py::load(py::load_global(threads_loops::s)->lock);  SNK_KEEP(held_13);
         SNK_WITH(held_13, 89, bool) {
             out_.append(n);
-        } SNK_END_WITH  SNK_GC();
+        } SNK_END_WITH
     }
             SNK_PASS();
 }

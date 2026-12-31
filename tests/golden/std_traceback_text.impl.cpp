@@ -97,8 +97,7 @@ std::int64_t down(std::int64_t n)
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("bottom"))), 29);
     }
     // L30: return down(n - 1) + 1
-    std::int64_t down_1 = std_traceback_text::down(py::counted_to(n - 1, "down(n)"));
-            SNK_CHECK_GC(30);
+    std::int64_t down_1 = std_traceback_text::down(n - 1);  SNK_CHECK(30);
     return py::counted_to(down_1 + 1, "down(return)");
 }
 
@@ -154,7 +153,7 @@ void main()
 
     py::stack<Temp> temp_obj;  SNK_KEEP(temp_obj);
     SNK_TRY {
-        std_traceback_text::down(6);  SNK_CHECK_GC(62);
+        std_traceback_text::down(6);  SNK_CHECK(62);
     } SNK_EXCEPT(ValueError, e) {
         // L64: print(lines(e.__traceback__))
         list<Int> lines_1 = std_traceback_text::lines(py::exception_traceback_read(e));

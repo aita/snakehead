@@ -81,7 +81,7 @@ void Account::pay(std::int64_t n, str who)
                     : Optional<str>{py::nothing}));
             py::store(this, this->last, py::init_rooted(py::make<Point>(), py::small(n),
                     py::truediv(n, 2), who));  SNK_GC();
-        } SNK_END_WITH  SNK_GC();
+        } SNK_END_WITH
     }
             SNK_DROP(who); SNK_PASS();
     Optional<str> note = py::load(this->note);  SNK_KEEP(note);
@@ -146,7 +146,7 @@ void Queue::put(str s)
             }
             py::load(this->items).append(s);
             py::load(this->cond)->notify_all();  SNK_CHECK_GC(59);
-        } SNK_END_WITH  SNK_GC();
+        } SNK_END_WITH
     }
             SNK_PASS();
 }
@@ -169,8 +169,8 @@ Optional<str> Queue::get()
             }
             str s = py::load(this->items).pop(0);  SNK_KEEP(s); SNK_CHECK_GC(67);
             py::load(this->cond)->notify_all();  SNK_CHECK(68);
-            result = Optional<str>{py::some, s};  SNK_KEEP(result); SNK_DROP(s);
-        } SNK_END_WITH  SNK_GC();
+            result = Optional<str>{py::some, s};  SNK_KEEP(result);
+        } SNK_END_WITH
     }
             SNK_PASS();
     return result;
@@ -186,7 +186,7 @@ void Queue::close()
         SNK_WITH(held, 72, bool) {
             py::store(this->closed, true);
             py::load(this->cond)->notify_all();  SNK_CHECK_GC(74);
-        } SNK_END_WITH  SNK_GC();
+        } SNK_END_WITH
     }
             SNK_PASS();
 }
@@ -227,7 +227,6 @@ void consume(Queue* q, str name)
         Int tmp_2 = py::parse_int(item_1);  SNK_CHECK(96);
         n += tmp_2;  SNK_KEEP(n);
     }
-            SNK_DROP(q);
     {
         auto held = py::load_global(threads_objects::results_lock);  SNK_KEEP(held);
         SNK_WITH(held, 97, bool) {
@@ -235,10 +234,10 @@ void consume(Queue* q, str name)
                 auto held_2 = py::load_global(threads_objects::results_lock);  SNK_KEEP(held_2);
                 SNK_WITH(held_2, 98, bool) {
                     py::load_global(threads_objects::results).set(name, n);
-                } SNK_END_WITH  SNK_GC();
+                } SNK_END_WITH
             }
                     SNK_PASS();
-        } SNK_END_WITH  SNK_GC();
+        } SNK_END_WITH
     }
             SNK_PASS();
 }

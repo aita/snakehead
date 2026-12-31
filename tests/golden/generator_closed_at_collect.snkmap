@@ -66,19 +66,19 @@ f 456 475 50 use
 486 65 return x
 489 66 s = "s" * n
 491 67 r = deep(n - 1)
-493 68 return r + len(s)
-f 479 494 60 deep
-497 3 import gc
-501 6 log: list[str] = []
-503 71 use(1)
-504 72 gc.collect()
-505 73 print(sorted(log))
-506 74 log.clear()
-508 75 print(deep(5), sorted(log))
-510 76 for i in range(3):
-515 77 n = len(log)
-518 78 use(2)
-519 79 gc.collect()
-521 80 print(len(log) - n)
-f 498 526 1 <module>
-530 3 import gc
+492 68 return r + len(s)
+f 479 493 60 deep
+496 3 import gc
+500 6 log: list[str] = []
+502 71 use(1)
+503 72 gc.collect()
+504 73 print(sorted(log))
+505 74 log.clear()
+507 75 print(deep(5), sorted(log))
+509 76 for i in range(3):
+514 77 n = len(log)
+517 78 use(2)
+518 79 gc.collect()
+520 80 print(len(log) - n)
+f 497 525 1 <module>
+529 3 import gc

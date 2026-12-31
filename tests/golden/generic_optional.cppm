@@ -237,10 +237,7 @@ template <class T> SNK_SMALL Optional<T> Vector<T>::at(std::int64_t i)
     if (py::small(i) >= tmp_1) {
         return py::none_of<T>();
     }
-    // L53: return self.storage[i]
-    Optional<T> item_1 = py::unfilled<Optional<T>>();
-    SNK_REQUIRE(this->storage.item(i, item_1), 53);
-    return item_1;
+    return this->storage.unchecked(i);
 }
 
 // L55: def append(self, x: T) -> None:
@@ -938,11 +935,11 @@ template <class T> void drive(str name, list<T> xs, fn<str(Optional<T>)> show)
     SNK_ROOTS(name, xs, show, (py::stack<Vector<T>>) vector_obj, (py::stack<Map<T>>) map_obj,
             (Vector<T>*) v, (T) x, (T) x_item_1, (Optional<T>) at_2, (list<T>) seen,
             (fn<void(T)>) result_1, (Int) tmp_1, (str) result_2, (str) result_3, (Int) n,
-            (Node<T>*) h, (Int) i, (T) counted213_16, (str) result_4, (str) result_5, (T) either_1,
-            (Map<T>*) m, (T) counted219_16, (str) result_7, (str) result_8, (str) result_9,
-            (str) result_10, (str) result_11, (str) result_12, (str) result_13, (str) result_14,
-            (str) result_15, (list<T>) tmp_2, (str) result_16, (list<T>) tmp_3, (str) result_17,
-            (list<T>) tmp_4, (list<std::pair<str, Int>>) comp,
+            (Optional<T>) o, (Node<T>*) h, (Int) i, (T) counted213_16, (str) result_4,
+            (str) result_5, (T) either_1, (Map<T>*) m, (T) counted219_16, (str) result_7,
+            (str) result_8, (str) result_9, (str) result_10, (str) result_11, (str) result_12,
+            (str) result_13, (str) result_14, (str) result_15, (list<T>) tmp_2, (str) result_16,
+            (list<T>) tmp_3, (str) result_17, (list<T>) tmp_4, (list<std::pair<str, Int>>) comp,
             (list<std::pair<Optional<T>, Int>>) pairs_1, (list<std::pair<Optional<T>, Int>>) tmp_5,
             (py::shadow::ErasedWide) held, (list<bool>) comp_2, (Optional<T>) x_3,
             (generic_optional::spaced<T>*) spaced_1, (str) result_19, (list<T>) tmp_6,
@@ -977,13 +974,14 @@ template <class T> void drive(str name, list<T> xs, fn<str(Optional<T>)> show)
     py::print(" seen", tmp_1, result_2, result_3);
             SNK_DROP(result_2, result_3, seen); SNK_CHECK_GC(203);
     Int n = 0;  SNK_KEEP(n);
-    while (v->first != v->last) {  SNK_GC_POLL(205);
-        Optional<T> o = v->remove_first();  SNK_CHECK(206);
+    while (v->first != v->last) {  SNK_POLL(205);
+        Optional<T> o = v->remove_first();  SNK_KEEP(o); SNK_CHECK(206);
         if (o == none) {
-            n += 100;  SNK_KEEP(n);
+            n += 100;  SNK_KEEP(n); SNK_GC_BIG(n);
         } else {
-            n += 1;  SNK_KEEP(n);
+            n += 1;  SNK_KEEP(n); SNK_GC_BIG(n);
         }
+                SNK_DROP(o);
     }
     // L211: print(" removed", n, v.remove_first() is None, v.count_none())
     Optional<T> remove_first_1 = v->remove_first();  SNK_CHECK(211);

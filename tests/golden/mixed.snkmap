@@ -551,49 +551,49 @@ f 126 140 35 chain
 152 50 return k
 f 144 153 45 length
 156 53 def minmax(xs: list[int]) -> tuple[int, int]:
-161 54 lo = xs[0]
-164 55 hi = xs[0]
-165 56 for x in xs:
-166 57 if x < lo:
-167 58 lo = x
-169 59 if x > hi:
-170 60 hi = x
-173 61 return lo, hi
-f 157 174 53 minmax
-177 72 def main() -> None:
-184 73 a = make(3)
-185 74 b = make(4, tag=9)
-186 75 c = make(5, weight=0.25)
-187 76 print(a, b, c)
-189 77 print(tick("ab", 2) + tick("cde", 3) * tick("f", 1))
-194 78 print(length(chain(5)), length(None))
-198 79 lo, hi = minmax([5, -3, 9, 0, 9, -7])
-200 80 print("minmax", lo, hi)
-201 81 for x in [-7, -1, 0, 1, 7]:
-204 82 print(x // 2, x % 3, -x // 3, x % -4)
-209 83 for v in evens(7):
-211 84 print("even", v)
-214 85 y = 2.0
-215 86 print(1 < y < 3, 0 < y < 1, f"{y * SCALE:.2f}", LIMIT)
-217 87 random.seed(7)
-218 88 first = random.random()
-219 89 second = random.random()
-220 90 print(first < 1.0, second < 1.0, first != second)
-221 91 items: list[Item] = []
-222 92 for i in range(LIMIT):
-223 93 if i % 4 == 1:
-224 94 continue
-226 95 items.append(Item(i, float(i) * SCALE))
-228 96 if len(items) > 6:
-229 97 break
-232 98 s = 0.0
-233 99 for it in items:
-234 100 s += it.weight
-237 101 print("items", len(items), s, items[-1])
-243 102 flag = len(items) > 3 and s > 1.0 or len(items) == 0
-244 103 print("flag", flag, not flag)
-f 178 245 72 main
-248 4 import random
-f 249 253 1 <module>
-271 72 def main() -> None:
-276 107 main()
+160 54 lo = xs[0]
+161 55 hi = xs[0]
+162 56 for x in xs:
+163 57 if x < lo:
+164 58 lo = x
+166 59 if x > hi:
+167 60 hi = x
+170 61 return lo, hi
+f 157 171 53 minmax
+174 72 def main() -> None:
+181 73 a = make(3)
+182 74 b = make(4, tag=9)
+183 75 c = make(5, weight=0.25)
+184 76 print(a, b, c)
+186 77 print(tick("ab", 2) + tick("cde", 3) * tick("f", 1))
+191 78 print(length(chain(5)), length(None))
+195 79 lo, hi = minmax([5, -3, 9, 0, 9, -7])
+197 80 print("minmax", lo, hi)
+198 81 for x in [-7, -1, 0, 1, 7]:
+201 82 print(x // 2, x % 3, -x // 3, x % -4)
+206 83 for v in evens(7):
+208 84 print("even", v)
+211 85 y = 2.0
+212 86 print(1 < y < 3, 0 < y < 1, f"{y * SCALE:.2f}", LIMIT)
+214 87 random.seed(7)
+215 88 first = random.random()
+216 89 second = random.random()
+217 90 print(first < 1.0, second < 1.0, first != second)
+218 91 items: list[Item] = []
+219 92 for i in range(LIMIT):
+220 93 if i % 4 == 1:
+221 94 continue
+223 95 items.append(Item(i, float(i) * SCALE))
+225 96 if len(items) > 6:
+226 97 break
+229 98 s = 0.0
+230 99 for it in items:
+231 100 s += it.weight
+234 101 print("items", len(items), s, items[-1])
+240 102 flag = len(items) > 3 and s > 1.0 or len(items) == 0
+241 103 print("flag", flag, not flag)
+f 175 242 72 main
+245 4 import random
+f 246 250 1 <module>
+268 72 def main() -> None:
+273 107 main()

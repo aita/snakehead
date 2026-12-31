@@ -192,9 +192,11 @@ let fields (p : program) bodies : (key * (R.range, string) result) list =
 let of_program (f : func) = f.extern = None && not (Stdmods.is_std_module f.fmod) && not (Hashtbl.mem Types.dynamic_mods f.fmod)
 let special name = String.starts_with ~prefix:"__" name && String.ends_with ~suffix:"__" name
 
-(* Each parameter of plain int that has no writer but the calls that name its function, with its default (and zero, as if it
-   were given first, so that each has a value); and the results of these functions, each with its body *)
-let parameters (p : program) bodies : ([ `Param of var | `Result of stmt list ] * key * R.range) list =
+(* Each parameter of plain int that has no writer but the calls that name its function, with its default (None: it has a value
+   once a call of it is met, and its function is not looked at before); and the results of these functions, each with its body,
+   and with zero, as if it were given first *)
+let named_only : (string, param list * stmt list) Hashtbl.t = Hashtbl.create 64   (* by key, the functions that calls by name alone run *)
+let parameters (p : program) bodies : ([ `Param of var | `Result of stmt list ] * key * R.range option) list =
   let used = Hashtbl.create 64 and names = Hashtbl.create 16 in
   let whole = ref false in
   let expr (x : expr) = match x.e with
@@ -214,14 +216,15 @@ let parameters (p : program) bodies : ([ `Param of var | `Result of stmt list ] 
       List.iter (iter_stmt (fun s -> List.iter (iter_expr expr) (stmt_exprs s))) b) bodies;
   let classes = program_classes p in
   List.iter (fun (c : cls) -> if is_protocol c then List.iter (fun (m : meth) -> Hashtbl.replace names m.mname ()) c.methods) classes;
-  let of_body key result ret (ps : param list) body =
-    (if ret = TInt then [ (`Result body, result, R.point B.zero) ] else []) @
+  let of_body fkey key result ret (ps : param list) body =
+    Hashtbl.add named_only fkey (ps, body);
+    (if ret = TInt then [ (`Result body, result, Some (R.point B.zero)) ] else []) @
     let assigned = lazy (R.defined_ids body) in
     List.filter_map (fun (q : param) ->
         let v = q.pvar in
         let small = match q.pdefault with
-          | None -> Some (R.point B.zero)
-          | Some d -> (match Types.const_big d with Some n when B.bit_length n < 31 -> Some (R.hull (R.point B.zero) (R.point n)) | _ -> None) in
+          | None -> Some None
+          | Some d -> (match Types.const_big d with Some n when B.bit_length n < 31 -> Some (Some (R.point n)) | _ -> None) in
         if q.pty <> TInt || v.vty <> TInt || v.boxed || v.vglobal <> None || v.vforward <> None || q.pkind = VarArgs || q.pkind = KwArgs
            || List.mem v.vid (Lazy.force assigned) then None
         else Option.map (fun r -> (`Param v, key q, r)) small) ps in
@@ -233,7 +236,7 @@ let parameters (p : program) bodies : ([ `Param of var | `Result of stmt list ] 
     List.concat_map (fun (m : module_) -> List.concat_map (function
         | IFunc f when of_program f && f.generator = None && f.mono = [] && f.captures = [] && f.fast.type_params = [] && f.fast.decorators = []
                        && not (Hashtbl.mem used (func_key f)) && not (Hashtbl.mem names f.name)
-                       && (match m.main with Some g -> g != f | None -> true) -> of_body (func_param f) (func_result f) f.fsig.ret f.fsig.params f.body
+                       && (match m.main with Some g -> g != f | None -> true) -> of_body (func_key f) (func_param f) (func_result f) f.fsig.ret f.fsig.params f.body
         | _ -> []) m.items) p.modules
     @ List.concat_map (fun (c : cls) ->
         if Stdmods.is_std_module c.cmod || c.cbuiltin || c.chost <> None || c.value || Hashtbl.mem Types.dynamic_mods c.cmod
@@ -246,7 +249,7 @@ let parameters (p : program) bodies : ([ `Param of var | `Result of stmt list ] 
                  && (m.mname = "__init__" || not (special m.mname || overrides ()))
                  && (m.mast.decorators = [] || is_static_method m) && m.mbody <> []
                  && not (Hashtbl.mem used (meth_key m)) && not (Hashtbl.mem names m.mname)
-              then of_body (meth_param m) (meth_result m) m.msig.ret m.msig.params m.mbody else []) c.methods) classes
+              then of_body (meth_key m) (meth_param m) (meth_result m) m.msig.ret m.msig.params m.mbody else []) c.methods) classes
 
 (* -- what runs nothing of the program's and cannot raise --------------------------------- *)
 
@@ -307,9 +310,15 @@ let step_of (x : expr) : key option =
 
 let small_step (op : A.binop) x = (op = Add || op = Sub) && match Types.const_big x with Some n -> B.compare (B.abs n) longest_step <= 0 | None -> false
 
+(* The ends that a step is tested at (runtime/include/snakehead/int.hpp, counted_least and counted_most): 61 bits, so that
+   what is a little more or less, or a sum of two, is a small int without a test *)
+let step_lo = B.neg (B.pow2 61)
+let step_hi = B.pred (B.pow2 61)
+let needs_test (r : R.range) = not (R.within step_lo step_hi r)
+
 (* What is left of a range after the test *)
 let tested (r : R.range) =
-  let within b = R.bmin (R.bmax b (Fin R.small_lo)) (Fin R.small_hi) in
+  let within b = R.bmin (R.bmax b (Fin step_lo)) (Fin step_hi) in
   R.make (within r.lo) (within r.hi)
 
 let named_object (o : expr) = match o.e with
@@ -320,8 +329,8 @@ let named_object (o : expr) = match o.e with
 (* The values a body gives the fields, each place's hull, when they hold what [known] says before it.
    [follow]: whether nothing sees a value before the body's own next step. [mark]: told of each store. [steps]: the places
    that are stepped with a test. [gives]: told of the place, the expression, a step of the place itself, and the range, of
-   each store and argument *)
-let written ?(mark = fun _ _ _ -> ()) ?(gives = fun _ _ _ -> ()) ?(steps = Named.empty) ~follow (known : place Keys.t) ((params : param list), (body : stmt list)) : place Keys.t =
+   each store and argument. [awaited]: the parameters that no call was met of, which take what is given here *)
+let written ?(mark = fun _ _ _ -> ()) ?(gives = fun _ _ _ -> ()) ?(steps = Named.empty) ?(awaited = Named.empty) ~follow (known : place Keys.t) ((params : param list), (body : stmt list)) : place Keys.t =
   let found = R.analyse ~params:(List.map (fun (p : param) -> p.pvar) params) body
       ~fields:(fun c f -> if f.fty <> TInt then None else Option.bind (key c f) (fun k -> Option.map (fun p -> p.held) (Keys.find_opt k known)))
       ~given:(fun v -> Option.bind (owner v) (fun k -> Option.map (fun p -> p.held) (Keys.find_opt k known)))
@@ -369,8 +378,7 @@ let written ?(mark = fun _ _ _ -> ()) ?(gives = fun _ _ _ -> ()) ?(steps = Named
       match own with Some o -> R.meet o r | None -> r
   (* what is known where the condition holds, and where it does not *)
   and cuts env (c : expr) : env * env =
-    let cut env (x : expr) (op : R.op) (other : R.range) =
-      let r = R.cut_by [ { R.fv = 0; fop = op; flo = other.lo; fhi = other.hi; fvars = [] } ] 0 (ev env x) in
+    let into env (x : expr) (r : R.range) =
       match x.e with
       | Local v when R.factable v -> { env with vars = Vars.add v.vid r env.vars }
       | Field (o, c, f) when follow -> (
@@ -378,13 +386,25 @@ let written ?(mark = fun _ _ _ -> ()) ?(gives = fun _ _ _ -> ()) ?(steps = Named
         | Some n, Some k -> { env with mine = Mine.add (n, k) r env.mine }
         | _ -> env)
       | _ -> env in
+    let cut env (x : expr) (op : R.op) (other : R.range) =
+      into env x (R.cut_by [ { R.fv = 0; fop = op; flo = other.lo; fhi = other.hi; fvars = [] } ] 0 (ev env x)) in
+    (* x != n: where n is an end of what x may be, the end is the next *)
+    let apart env (x : expr) (y : expr) =
+      match Types.const_big y with
+      | Some n when x.ty = TInt ->
+        let r = ev env x in
+        let lo = if r.lo = Fin n then R.Fin (B.add n B.one) else r.lo and hi = if r.hi = Fin n then R.Fin (B.pred n) else r.hi in
+        if (lo == r.lo && hi == r.hi) || R.bcmp lo hi > 0 then env else into env x (R.make lo hi)
+      | _ -> env in
+    let differ env a b = if (a : expr).ty <> TInt || (b : expr).ty <> TInt then env else apart (apart env a b) b a in
     let pair env op (a : expr) (b : expr) =
       if a.ty <> TInt || b.ty <> TInt then env
       else let ra = ev env a and rb = ev env b in cut (cut env a op rb) b (R.turned op) ra in
     let rel (op : A.cmpop) = match op with Lt -> Some R.Lt | LtE -> Some R.Le | Gt -> Some R.Gt | GtE -> Some R.Ge | Eq -> Some R.Eq | _ -> None in
     if not (quiet c) then (env, env)
     else match c.e with
-      | Compare (NotEq, a, b) -> (env, pair env R.Eq a b)
+      | Compare (NotEq, a, b) -> (differ env a b, pair env R.Eq a b)
+      | Compare (Eq, a, b) -> (pair env R.Eq a b, differ env a b)
       | Compare (op, a, b) -> (
         match rel op with
         | Some o -> (pair env o a b, match R.opposite o with Some n -> pair env n a b | None -> env)
@@ -408,7 +428,7 @@ let written ?(mark = fun _ _ _ -> ()) ?(gives = fun _ _ _ -> ()) ?(steps = Named
     let give targets args =
       let rec go = function
         | Some k :: ks, (a : expr) :: xs ->
-          (if Keys.mem k known then
+          (if Keys.mem k known || Named.mem k awaited then
              let r = ev (Lazy.force at) a in
              add k ~settled:true (stepped_to k a r));
           gives k (Some a) (lazy (ev (Lazy.force at) a));
@@ -498,8 +518,9 @@ let written ?(mark = fun _ _ _ -> ()) ?(gives = fun _ _ _ -> ()) ?(steps = Named
 let inside (a : R.range) (b : R.range) = R.bcmp b.lo a.lo <= 0 && R.bcmp a.hi b.hi <= 0
 let fits = R.in_small
 
-(* From the third round a bound that grows goes to the next of these, and past the last there is none. (Not to the
-   program's constants, which may be thousands: what a clamp brings back is found again by the round down) *)
+(* From the third round a bound that grows goes to the next of these, or of the constants that the place is compared with
+   (compared_with), and past the last there is none. (Not to all of the program's constants, which may be thousands: what a
+   clamp brings back is found again by the round down) *)
 let bounds = List.sort B.compare (List.concat_map (fun k -> let n = B.pow2 k in [ B.pred n; B.neg n ]) [ 8; 16; 32; 48 ])
 
 (* Fields may still wait for each other, one a round: a chain of them longer than this has no ranges *)
@@ -509,6 +530,25 @@ let widen bounds (old : R.range) (r : R.range) : R.range =
   let up b = match List.find_opt (fun n -> R.bcmp (R.Fin n) b >= 0) bounds with Some n -> R.Fin n | None -> R.PosInf in
   let down b = match List.find_opt (fun n -> R.bcmp (R.Fin n) b <= 0) (List.rev bounds) with Some n -> R.Fin n | None -> R.NegInf in
   R.make (if R.bcmp r.lo old.lo < 0 then down r.lo else old.lo) (if R.bcmp r.hi old.hi > 0 then up r.hi else old.hi)
+
+(* The constants that a parameter or a field is compared with, and their neighbours: `if n != 1: f(n - 1)` ends at 1, which no
+   round down finds, as the test takes away one value and not all that are past it. The first few *)
+let compared_with all : B.t list Keys.t =
+  let found = ref Keys.empty in
+  let note (x : expr) (y : expr) =
+    match Types.const_big y, step_of x with
+    | Some n, Some k when B.bit_length n <= 48 ->
+      found := Keys.update k (fun ns ->
+          let ns = Option.value ns ~default:[] in
+          if List.length ns >= 8 || List.exists (B.equal n) ns then Some ns else Some (n :: ns)) !found
+    | _ -> () in
+  let rec along = function a :: (b :: _ as rest) -> note a b; note b a; along rest | _ -> () in
+  List.iter (fun ((_ : param list), b) -> List.iter (iter_stmt (fun s ->
+      List.iter (iter_expr (fun (x : expr) -> match x.e with
+          | Compare (_, a, b) when a.ty = TInt && b.ty = TInt -> along [ a; b ]
+          | Chain (xs, _) -> along xs
+          | _ -> ())) (stmt_exprs s))) b) all;
+  Keys.map (fun ns -> List.concat_map (fun n -> [ B.pred n; n; B.add n B.one ]) ns) !found
 
 (* What a body stores into and reads *)
 let touched (known : place Keys.t) ((params : param list), (b : stmt list)) =
@@ -531,33 +571,52 @@ let touched (known : place Keys.t) ((params : param list), (b : stmt list)) =
          | _ -> ())) (stmt_exprs s))) b;
   (!stores, !reads)
 
-let solve ?(steps = Named.empty) ~follow (first : place Keys.t) all : place Keys.t =
-  let writers = List.filter_map (fun body -> match touched first body with [], _ -> None | stores, reads -> Some (body, stores @ reads)) all in
+(* [awaited]: the parameters that have no value before a call gives them one. What no call that runs gives one is of a function
+   that does not run, and is as if it were given zero: every body is looked at in the end *)
+let solve ?(steps = Named.empty) ?(awaited = Named.empty) ~follow (first : place Keys.t) all : place Keys.t =
+  let zero = { settled = R.point B.zero; held = R.point B.zero } in
+  let writers = List.filter_map (fun body -> match touched (Named.fold (fun k -> Keys.add k zero) awaited first) body with [], _ -> None | stores, reads -> Some (body, stores @ reads)) all in
   (* each body's stores, as long as the places that it names say what they did *)
-  let last = List.map (fun (body, names) -> (body, names, ref None)) writers in
+  let last = List.map (fun (((params, _) as body), names) ->
+      (body, names, List.filter (fun k -> Named.mem k awaited) (List.filter_map (fun (p : param) -> owner p.pvar) params), ref None)) writers in
+  let limits = compared_with all in
+  let bounds_of k = match Keys.find_opt k limits with Some ns -> List.sort_uniq B.compare (ns @ bounds) | None -> bounds in
+  let waiting = ref awaited and first = ref first in
   let collect known =
-    List.fold_left (fun acc (body, names, memo) ->
-        let given = List.map (fun k -> Keys.find_opt k known) names in
+    List.fold_left (fun acc (body, names, own, memo) ->
+        if List.exists (fun k -> Named.mem k !waiting && not (Keys.mem k known)) own then acc else
+        let given = List.map (fun k -> (Keys.find_opt k known, Named.mem k !waiting)) names in
         let out = match !memo with
           | Some (g, out) when g = given -> out
-          | _ -> let out = written ~steps ~follow known body in memo := Some (given, out); out in
+          | _ -> let out = written ~steps ~awaited:!waiting ~follow known body in memo := Some (given, out); out in
         Keys.union (fun _ a b -> Some { settled = R.hull a.settled b.settled; held = R.hull a.held b.held }) acc out)
-      (Keys.filter (fun k _ -> Keys.mem k known) first) last in
-  let holds known = Keys.for_all (fun k (p : place) -> let q = Keys.find k known in inside p.settled q.settled && inside p.held q.held) (collect known) in
+      (Keys.filter (fun k _ -> Keys.mem k known) !first) last in
+  let holds known = Keys.for_all (fun k (p : place) -> match Keys.find_opt k known with Some q -> inside p.settled q.settled && inside p.held q.held | None -> false) (collect known) in
   let rec grow turn known =
     let found = collect known in
     let next = Keys.mapi (fun k (p : place) ->
         let q = Keys.find k found in
-        let one a b = if inside b a then a else if turn < 2 then R.hull a b else widen bounds a b in
+        let one a b = if inside b a then a else if turn < 2 then R.hull a b else widen (bounds_of k) a b in
         let settled = one p.settled q.settled in
         let next = { settled; held = R.hull settled (one p.held q.held) } in
         (* (the widening may pass the end, which no step does) *)
         if Named.mem k steps then { settled = tested next.settled; held = tested next.held } else next) known in
+    let next = Keys.union (fun _ a _ -> Some a) next (Keys.filter (fun k _ -> Named.mem k !waiting && not (Keys.mem k known)) found) in
     (* (one past the small ints is an int as any other, and what is read of it has no range; not yet in the first rounds, where
        a place has too few of its values: 100 // n while n is zero alone) *)
     let early = turn < 2 && Keys.exists (fun _ p -> not (fits p.held)) next in
-    let next = Keys.filter_map (fun k p -> if fits p.held then Some p else if early then Some (Keys.find k known) else None) next in
-    if not early && Keys.equal ( = ) next known then known
+    let next = Keys.filter_map (fun k p -> if fits p.held then Some p else if early then Keys.find_opt k known else None) next in
+    (* (a place that is out is not waited for: its function runs) *)
+    waiting := Named.filter (fun k -> Keys.mem k next || not (Keys.mem k known || Keys.mem k found)) !waiting;
+    let left = Named.filter (fun k -> not (Keys.mem k next)) !waiting in
+    if not early && Keys.equal ( = ) next known then
+      if Named.is_empty left then known
+      else begin
+        let zeros = Named.fold (fun k -> Keys.add k zero) left in
+        waiting := Named.empty;
+        first := zeros !first;
+        grow (turn + 1) (zeros next)
+      end
     else if turn < most_rounds then grow (turn + 1) next
     else begin
       (* what still grows is out, with all that is stored beside a read of it *)
@@ -566,12 +625,13 @@ let solve ?(steps = Named.empty) ~follow (first : place Keys.t) all : place Keys
       Keys.iter (fun k p -> if Keys.find_opt k next <> Some p then Hashtbl.replace out k ()) known;
       let rec spread () =
         let before = Hashtbl.length out in
-        List.iter (fun (_, names, _) -> if List.exists gone names then List.iter (fun k -> Hashtbl.replace out k ()) names) last;
+        List.iter (fun (_, names, _, _) -> if List.exists gone names then List.iter (fun k -> Hashtbl.replace out k ()) names) last;
         if Hashtbl.length out > before then spread () in
       spread ();
       Keys.filter (fun k _ -> not (gone k)) next
     end in
-  let known = grow 0 first in
+  let known = grow 0 !first in
+  waiting := Named.empty;
   (* once down: what the widening gave too much, where the smaller ranges hold too *)
   let less = Keys.map (fun (p : place) -> { p with held = R.hull p.settled p.held }) (collect known) in
   if holds less then less else if holds known then known else Keys.empty
@@ -583,10 +643,10 @@ let most_bits = 48
 
 (* The places that may be stepped, given the ranges [known]: each value stored is within 2**48, or a step from one of them.
    (Not one that is only a small int, which may be near the end: the program would stop where nothing counted) *)
-let stepping (first : place Keys.t) known all : Named.t =
+let stepping (first : place Keys.t) ~awaited known all : Named.t =
   let given = ref [] in
   let near = R.within (B.neg (B.pow2 most_bits)) (B.pow2 most_bits) in
-  let gives k x r = if Keys.mem k first && not (Keys.mem k known) then
+  let gives k x r = if (Keys.mem k first || Named.mem k awaited) && not (Keys.mem k known) then
       given := (k, match x with
         | None -> `Step k
         | Some _ when near (Lazy.force r) -> `Near
@@ -596,7 +656,7 @@ let stepping (first : place Keys.t) known all : Named.t =
     let next = Named.filter (fun k -> List.for_all (fun (k', how) -> k' <> k || match how with
         | `Near -> true | `Other -> false | `Step from -> Named.mem from set) !given) set in
     if Named.equal next set then set else keep next in
-  keep (List.fold_left (fun set (k, _) -> if near (Keys.find k first).held then Named.add k set else set) Named.empty !given)
+  keep (List.fold_left (fun set (k, _) -> if (match Keys.find_opt k first with Some p -> near p.held | None -> true) then Named.add k set else set) Named.empty !given)
 
 (* Why no field of the program has a range, where none has *)
 let whole ~unseen =
@@ -617,6 +677,7 @@ let program ~unseen (p : program) =
   Hashtbl.iter (fun _ all -> List.iter (fun ((v : var), _) -> v.raw <- false) all) owners;
   Hashtbl.reset owners;
   Hashtbl.reset returns;
+  Hashtbl.reset named_only;
   if whole ~unseen = None then begin
     let all = bodies p in
     let alone r = { settled = r; held = r } in
@@ -626,28 +687,35 @@ let program ~unseen (p : program) =
         | `Param (v : var) -> Hashtbl.replace owners v.vid ((v, k) :: Option.value (Hashtbl.find_opt owners v.vid) ~default:[])
         | `Result (s :: _ as b) -> Hashtbl.replace returns s.id (b, k)
         | `Result [] -> ()) given;
-    let args = List.fold_left (fun acc (_, k, r) -> Keys.add k (alone r) acc) Keys.empty given in
-    let first = Keys.union (fun _ a _ -> Some a) fields args in
-    if not (Keys.is_empty first) then begin
+    let args = List.fold_left (fun acc (_, k, _) -> Named.add k acc) Named.empty given in
+    let awaited = List.fold_left (fun acc (_, k, r) -> if r = None then Named.add k acc else acc) Named.empty given in
+    let given_first = List.fold_left (fun acc (_, k, r) -> match r with Some r -> Keys.add k (alone r) acc | None -> acc) Keys.empty given in
+    let first = Keys.union (fun _ a _ -> Some a) fields given_first in
+    if not (Keys.is_empty first && Named.is_empty awaited) then begin
       let follow = follow () in
       (* (a place that is stepped gives others a range, and those may let another be stepped) *)
       let rec more turn steps known =
-        let steps' = Named.union steps (stepping first known all) in
+        let steps' = Named.union steps (stepping first ~awaited known all) in
         if turn = 0 || Named.equal steps' steps then (steps, known)
         else
-          let known' = solve ~steps:steps' ~follow first all in
+          let known' = solve ~steps:steps' ~awaited ~follow first all in
           if Keys.cardinal known' <= Keys.cardinal known then (steps, known) else more (turn - 1) steps' known' in
-      let steps, known = more 3 Named.empty (solve ~follow first all) in
+      let steps, known = more 3 Named.empty (solve ~awaited ~follow first all) in
       let of_fields want = Keys.filter (fun k _ -> Keys.mem k fields && Named.mem k steps = want) known in
       proven := of_fields false;
       counters := Keys.map (fun (p : place) -> p.held) (of_fields true);
-      params := Keys.filter_map (fun k (p : place) -> if Keys.mem k args then Some p.held else None) known;
+      params := Keys.filter_map (fun k (p : place) -> if Named.mem k args then Some p.held else None) known;
       stepped := Named.filter (fun k -> Keys.mem k !params) steps;
       List.iter (fun (what, k, _) -> match what with `Param (v : var) when Keys.mem k !params -> v.raw <- true | _ -> ()) given
     end;
     Option.iter (fun k -> proven := Keys.update k (Option.map (fun (p : place) ->
-        match p.held.hi with Fin n -> { p with held = R.make p.held.lo (Fin (B.pred n)) } | _ -> p)) !proven) !narrowed
+        match p.held.hi with Fin n -> { p with held = R.make p.held.lo (Fin (B.pred n)) } | _ -> p)) !proven) !narrowed;
   end
+
+(* Whether a function may allocate, with these ranges (Effects.allocations_again) *)
+let allocations (p : program) =
+  if not (Keys.is_empty !proven && Keys.is_empty !counters && Keys.is_empty !params) then
+    Effects.allocations_again { field = range; given = param; result } p
 
 (* -- for a checker ------------------------------------------------------------------------- *)
 

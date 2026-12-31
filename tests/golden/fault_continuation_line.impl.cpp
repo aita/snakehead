@@ -28,15 +28,12 @@ SNK_SMALL Int pick(list<Int> xs, std::int64_t i)
     // L7: return (xs[0] +
     //             xs[1] +
     //             xs[i])
+    Int tmp_1 = xs.unchecked(0) +
+            xs.unchecked(1);
     Int item_1{};
-    SNK_REQUIRE(xs.item(0, item_1), 7);
-    Int item_2{};
-    SNK_REQUIRE(xs.item(1, item_2), 8);
-    Int item_3{};
-    SNK_REQUIRE(xs.item(i, item_3), 9);
-    return py::own::add<1>(item_1 +
-            item_2,
-            py::line_arg(item_3));
+    SNK_REQUIRE(xs.item(i, item_1), 9);
+    return py::own::add<1>(tmp_1,
+            py::line_arg(item_1));
 }
 
 // L12: def main() -> None:

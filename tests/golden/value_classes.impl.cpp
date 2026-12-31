@@ -237,13 +237,13 @@ Vec far_(const Ray& r, std::int64_t n)
     SNK_DEF_RECURSIVE("far", 134, Vec);
 
     // L135: return r.at(1.0) if n == 0 else far(Ray(r.at(1.0), r.dir), n - 1)
-    Vec value_1 = py::unset<Vec>();  SNK_ROOTS(value_1, (Vec) far_1);
+    Vec value_1;
     if (n == 0) {
-        value_1 = r.at(1.0);  SNK_KEEP(value_1);
+        value_1 = r.at(1.0);
     } else {
         Vec far_1 = value_classes::far_(Ray{r.at(1.0), r.dir}, py::counted_to(n - 1, "far(n)"));
-                SNK_KEEP(far_1); SNK_CHECK_GC(135);
-        value_1 = far_1;  SNK_KEEP(value_1);
+                SNK_CHECK(135);
+        value_1 = far_1;
     }
     return value_1;
 }

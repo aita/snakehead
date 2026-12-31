@@ -461,8 +461,8 @@ Int f9(std::int64_t k, std::int64_t depth)
         return a->n;
     }
     // L148: b = Node(f9(k + 1, depth - 1))
-    Int f9_1 = frame_objects_in_loops::f9(py::counted_to(k + 1, "f9(k)"),
-            py::counted_to(depth - 1, "f9(depth)"));  SNK_KEEP(f9_1); SNK_CHECK_GC(148);
+    Int f9_1 = frame_objects_in_loops::f9(py::counted_to(k + 1, "f9(k)"), depth - 1);
+            SNK_KEEP(f9_1); SNK_CHECK_GC(148);
     Node* b = py::init_rooted(node_obj_1.make(), f9_1, nullptr);  SNK_KEEP(b); SNK_CHECK_GC(148);
     // L149: return a.n * 3 + b.n + a.bump()
     Int tmp_1 = py::own::add<1>(a->n * 3, b->n);  SNK_KEEP(tmp_1); SNK_DROP(b);

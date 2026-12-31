@@ -165,7 +165,7 @@ void Thread::run()
 // or until the optional timeout occurs.
 void Thread::join(Optional<double> timeout)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
+    SNK_LIB_FRAME(void);
 
     if (py::load(this->_started) == 0) {
         // L627: raise RuntimeError("cannot join thread before it is started")
@@ -307,16 +307,16 @@ str _newname(str target)
 {
     SNK_LIB_FRAME(str);
 
-    Int n;  SNK_ROOTS_IN(py::ctx(), target, n, (py::shadow::ErasedWide) held);
+    Int n;
     {
-        auto held = py::load_global(threading::_counter_lock);  SNK_KEEP(held);
+        auto held = py::load_global(threading::_counter_lock);
         SNK_WITH(held, 569, bool) {
             py::store_global(threading::_counter,
                     py::stored_global<Int>(py::load_global(threading::_counter) + 1));
-            n = py::load_global(threading::_counter);  SNK_KEEP(n);
+            n = py::load_global(threading::_counter);
         } SNK_END_WITH
     }
-            SNK_PASS();
+            SNK_PASS();  SNK_ROOTS_IN(py::ctx(), target, n, (py::shadow::ErasedWide) slot_2);
     if (target != "") {
         // L573: return f"Thread-{n} ({target})"
         str value_1 = py::format("Thread-", n, " (", target, ")");  SNK_CHECK(573);

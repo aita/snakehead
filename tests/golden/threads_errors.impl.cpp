@@ -126,7 +126,7 @@ std::int64_t endless(std::int64_t n)
 
     // L29: return endless(n + 1) + 1
     std::int64_t endless_1 = threads_errors::endless(py::counted_to(n + 1, "endless(n)"));
-            SNK_CHECK_GC(29);
+            SNK_CHECK(29);
     return py::counted_to(endless_1 + 1, "endless(return)");
 }
 
@@ -139,7 +139,7 @@ void recurse(list<str> out_, ::snk::threading::Event* gate)
     // L34: out.append(str(deep(800)))
     Int deep_1 = threads_errors::deep(800);  SNK_CHECK(34);
     str tmp_1 = py::to_str(deep_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
-    out_.append(tmp_1);  SNK_DROP(tmp_1);
+    out_.append(tmp_1);
     SNK_TRY {
         threads_errors::endless(0);  SNK_CHECK(36);
     } SNK_EXCEPT(RecursionError) {
@@ -174,7 +174,7 @@ void chain(::snk::threading::Lock* lock)
             SNK_RAISE(py::with_cause(py::exception_with<ValueError>(py::box(str("second"))), e),
                     64);
         } SNK_END_TRY
-    } SNK_END_WITH  SNK_PASS(); SNK_GC();
+    } SNK_END_WITH  SNK_PASS();
 }
 
 // L67: def main() -> None:

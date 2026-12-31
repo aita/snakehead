@@ -5,7 +5,7 @@ class Scale: heap
   field n: int
   def __init__(n: int) -> None: noalloc; escapes n
   def by(x: int) -> int: may allocate
-  def even(x: int) -> bool: may raise ZeroDivisionError; may allocate
+  def even(x: int) -> bool: may raise ZeroDivisionError; noalloc
   def both(a: int, b: int) -> int: may allocate
 class Plain: heap
   def go(n: int) -> int: virtual; noalloc; escapes n; overridden in infer_method_values.Double

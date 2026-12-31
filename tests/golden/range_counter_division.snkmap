@@ -19,11 +19,11 @@ f 56 73 15 loop
 80 25 return [i / 2 for i in range(a, b)]
 f 77 96 24 past
 99 28 print(halves(4), pairs(3), loop(5))
-113 29 print(past(2**70, 2**70 + 2))
-121 30 try:
-123 31 print(past(2**1100, 2**1100 + 1))
-l 122 137
-139 33 print(e)
-l 138 141
-f 100 142 1 <module>
-146 28 print(halves(4), pairs(3), loop(5))
+111 29 print(past(2**70, 2**70 + 2))
+119 30 try:
+121 31 print(past(2**1100, 2**1100 + 1))
+l 120 135
+137 33 print(e)
+l 136 139
+f 100 140 1 <module>
+144 28 print(halves(4), pairs(3), loop(5))

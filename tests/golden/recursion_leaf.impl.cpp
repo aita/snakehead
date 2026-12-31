@@ -1342,7 +1342,7 @@ std::int64_t deepest(std::int64_t kind, Point* p, std::int64_t depth)
         if (kind == 0) {
             recursion_leaf::leaf(py::small(depth));  SNK_GC();
         } else if (kind == 1) {
-            recursion_leaf::caller(depth);  SNK_GC();
+            recursion_leaf::caller(depth);
         } else if (kind == 2) {
             p->total();  SNK_GC();
         } else if (kind == 3) {

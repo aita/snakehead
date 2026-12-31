@@ -93,7 +93,7 @@ bool is_even(std::int64_t n)
         return true;
     }
     // L39: return is_odd(n - 1)
-    bool is_odd_1 = recursion::is_odd(py::counted_to(n - 1, "is_odd(n)"));  SNK_CHECK_GC(39);
+    bool is_odd_1 = recursion::is_odd(n - 1);  SNK_CHECK(39);
     return is_odd_1;
 }
 
@@ -106,7 +106,7 @@ bool is_odd(std::int64_t n)
         return false;
     }
     // L45: return is_even(n - 1)
-    bool is_even_1 = recursion::is_even(py::counted_to(n - 1, "is_even(n)"));  SNK_CHECK_GC(45);
+    bool is_even_1 = recursion::is_even(n - 1);  SNK_CHECK(45);
     return is_even_1;
 }
 

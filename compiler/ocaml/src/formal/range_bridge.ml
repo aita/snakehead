@@ -295,7 +295,7 @@ and gift st (fl : flow) (k : key option) (x : expr) : F.cnd =
   match Option.bind k fl.given with
   | Some r when is_int x ->
     fl.gifts <- fl.gifts + 1;
-    let small : F.range = { F.lo = F.Fin0 (z Ranges.small_lo); hi = F.Fin0 (z Ranges.small_hi) } in
+    let small : F.range = { F.lo = F.Fin0 (z Field_ranges.step_lo); hi = F.Fin0 (z Field_ranges.step_hi) } in
     let tested k = Field_ranges.Named.mem k !Field_ranges.stepped || Field_ranges.Keys.mem k !Field_ranges.counters in
     let e e = if tested (Option.get k) && (match Field_ranges.step_of x with Some from -> tested from | None -> false) then F.EMeet (small, e) else e in
     (* (its locals read precisely where that says enough: not where a test inside the expression says more) *)

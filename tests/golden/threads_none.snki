@@ -4,7 +4,7 @@ imports threading
 class Node: heap
   field n: int
   def __init__(n: int) -> None: noalloc; escapes n
-  def twice() -> int: may allocate
+  def twice() -> int: noalloc
 def flips(rounds: int) -> None: may raise KeyboardInterrupt, RecursionError; may allocate
 def reads(kinds: set[str], wrong: list[int]) -> None: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate
 def main() -> None: may raise KeyboardInterrupt, RuntimeError, ValueError, OverflowError, RecursionError; may allocate

@@ -134,12 +134,7 @@ list<Int> snk_h_ov2_apply(fn<Int(Int)> f, Iterator<Int>* xs)
 // L57: def shadow(t: list[int], field: int) -> int:
 SNK_SMALL Int shadow(list<Int> t, std::int64_t field)
 {
-    SNK_DEF_LEAF("shadow", 57, Int);
-
-    // L58: enum = t[0] + field
-    Int item_1{};
-    SNK_REQUIRE(t.item(0, item_1), 58);
-    Int enum_ = item_1 + py::small(field);
+    Int enum_ = t.unchecked(0) + py::small(field);
     return enum_;
 }
 
@@ -161,7 +156,7 @@ void main()
             (py::stack<P>) p_obj_1, (py::stack<C>) c_obj, (py::stack<Clock>) clock_obj,
             (py::stack<Noted>) noted_obj, (::snk::collections::deque<Int>*) d,
             (::snk::collections::deque<Int>*) e, (P*) p, (P*) print_arg3, (Color) print_arg4,
-            (Q*) snk_u, (Int) first_1, (list<Int>) apply_1, (Int) shadow_1, (str) go_1, (Clock*) k,
+            (Q*) snk_u, (Int) first_1, (list<Int>) apply_1, (Int) snk_u_1, (str) go_1, (Clock*) k,
             (py::shadow::ErasedWide) held, (C*) c);
 
     py::stack<::snk::collections::deque<Int>> deque_obj;  SNK_KEEP(deque_obj);
@@ -189,9 +184,9 @@ void main()
     Int first_1 = module_forms::first<Int>(list<Int>{3, 4});  SNK_KEEP(first_1); SNK_CHECK(92);
     fn<Int(Int)> f = lambda_closure_1{};
     list<Int> apply_1 = module_forms::apply(f, list<Int>{1, 2});  SNK_KEEP(apply_1); SNK_CHECK(92);
-    Int shadow_1 = module_forms::shadow(list<Int>{4}, 5);  SNK_KEEP(shadow_1); SNK_CHECK(92);
+    Int snk_u_1 = module_forms::shadow(list<Int>{4}, 5);  SNK_KEEP(snk_u_1);
     str go_1 = module_forms::go<C*>(c_obj.make(), 3, "t.a");  SNK_KEEP(go_1); SNK_CHECK_GC(92);
-    py::print(snk_u, first_1, apply_1, shadow_1, go_1);
+    py::print(snk_u, first_1, apply_1, snk_u_1, go_1);
             SNK_DROP(apply_1, go_1, snk_u); SNK_CHECK_GC(92);
     Clock* k = py::init(clock_obj.make(), 4);  SNK_KEEP(k); SNK_GC();
     py::print(k->t, py::init(noted_obj.make())->note, Named::enum_, Named::double_);

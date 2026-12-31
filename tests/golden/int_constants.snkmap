@@ -71,38 +71,38 @@ f 231 259 90 fns
 279 98 return f(n) - h()
 f 273 282 95 lam
 285 107 def cmps(n: int, xs: list[int], d: dict[int, int]) -> list[bool]:
-291 108 return [n < TOP, TOP > n, n == LOW, LOW <= n <= TOP, TOP in xs, TOP in d, n in (1, 2), n != MID, xs[0] == TOP]
-f 286 297 107 cmps
-300 111 def getters(d: dict[int, int]) -> int:
-305 112 return d.get(TOP, LOW) + d.setdefault(LOW, TOP) + d.pop(MID, TOP)
-f 301 309 111 getters
-312 115 def obj() -> object:
-316 116 return TOP
-f 313 317 115 obj
-321 120 def held(c: C, xs: list[int]) -> bool:
-325 121 c.n = 9223372036854775807
-326 122 xs[0] = 2**100
-331 123 xs[1] = -MID - 1
-332 124 return c.n < TOP or xs[1] < LOW
-f 322 333 120 held
-336 127 def main() -> None:
-357 129 print(P(), P(TOP), N(TOP), C().n, C().k, C(TOP).n, ret(), ret_const(), opt(True), opt(False), either(True, 1), default())
-385 130 print(aug(5), aug(TOP), local(3), local(12), shows(4))
-392 131 print(fns(3), lam(4), list(gen(2)), cmps(5, [TOP], {TOP: 1}), cmps(TOP, [3], {}))
-408 132 print(getters({TOP: 4}), getters({}), isinstance(obj(), int), g)
-415 133 g = TOP
-416 134 print(g)
-417 136 case 9223372036854775807:
-418 137 print("top")
-420 139 print("other")
-422 140 c = C()
-424 141 xs = [0, 0]
-426 142 print(held(c, xs), c.n, xs)
-428 143 a, b = TOP, LOW
-432 144 a, b = b, a
-435 145 print(a, b)
-f 337 436 127 main
-439 15 g = 9223372036854775806
-446 148 main()
-f 440 447 1 <module>
-451 15 g = 9223372036854775806
+289 108 return [n < TOP, TOP > n, n == LOW, LOW <= n <= TOP, TOP in xs, TOP in d, n in (1, 2), n != MID, xs[0] == TOP]
+f 286 292 107 cmps
+295 111 def getters(d: dict[int, int]) -> int:
+300 112 return d.get(TOP, LOW) + d.setdefault(LOW, TOP) + d.pop(MID, TOP)
+f 296 304 111 getters
+307 115 def obj() -> object:
+311 116 return TOP
+f 308 312 115 obj
+316 120 def held(c: C, xs: list[int]) -> bool:
+320 121 c.n = 9223372036854775807
+321 122 xs[0] = 2**100
+326 123 xs[1] = -MID - 1
+327 124 return c.n < TOP or xs[1] < LOW
+f 317 328 120 held
+331 127 def main() -> None:
+352 129 print(P(), P(TOP), N(TOP), C().n, C().k, C(TOP).n, ret(), ret_const(), opt(True), opt(False), either(True, 1), default())
+380 130 print(aug(5), aug(TOP), local(3), local(12), shows(4))
+387 131 print(fns(3), lam(4), list(gen(2)), cmps(5, [TOP], {TOP: 1}), cmps(TOP, [3], {}))
+403 132 print(getters({TOP: 4}), getters({}), isinstance(obj(), int), g)
+410 133 g = TOP
+411 134 print(g)
+412 136 case 9223372036854775807:
+413 137 print("top")
+415 139 print("other")
+417 140 c = C()
+419 141 xs = [0, 0]
+421 142 print(held(c, xs), c.n, xs)
+423 143 a, b = TOP, LOW
+427 144 a, b = b, a
+430 145 print(a, b)
+f 332 431 127 main
+434 15 g = 9223372036854775806
+441 148 main()
+f 435 442 1 <module>
+446 15 g = 9223372036854775806

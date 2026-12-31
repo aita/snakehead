@@ -54,10 +54,7 @@ std::pair<Int, Int> bounds(list<Int> xs)
 {
     SNK_DEF("bounds", 27, std::pair<Int, Int>);
 
-    // L28: lo = xs[0]
-    Int item_1{};
-    SNK_REQUIRE(xs.item(0, item_1), 28);
-    Int lo = item_1;
+    Int lo = xs.unchecked(0);
     Int hi = xs.unchecked(0);
     for (Int x : xs) {  SNK_POLL(30);
         if (x < lo) {

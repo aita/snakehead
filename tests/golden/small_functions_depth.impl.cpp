@@ -98,7 +98,7 @@ bool even(std::int64_t n)
     if (n == 0) {
         value_1 = true;
     } else {
-        bool odd_1 = small_functions_depth::odd(py::counted_to(n - 1, "odd(n)"));  SNK_CHECK_GC(32);
+        bool odd_1 = small_functions_depth::odd(py::counted_to(n - 1, "odd(n)"));  SNK_CHECK(32);
         value_1 = odd_1;
     }
     return value_1;
@@ -114,8 +114,7 @@ bool odd(std::int64_t n)
     if (n == 0) {
         value_1 = false;
     } else {
-        bool even_1 = small_functions_depth::even(py::counted_to(n - 1, "even(n)"));
-                SNK_CHECK_GC(36);
+        bool even_1 = small_functions_depth::even(py::counted_to(n - 1, "even(n)"));  SNK_CHECK(36);
         value_1 = even_1;
     }
     return value_1;
@@ -142,16 +141,15 @@ SNK_SMALL std::int64_t four(std::int64_t n)
 // L51: def down(n: int, t: Table) -> float:
 double down(std::int64_t n, Table* t)
 {
-    SNK_DEF_RECURSIVE("down", 51, double);  SNK_ROOTS(t);
+    SNK_DEF_RECURSIVE("down", 51, double);
 
     if (n == 0) {
         // L53: return t.add(1, 1, 0.5)
-        double add_1 = t->add(1, 1, 0.5);  SNK_CHECK_GC(53);
+        double add_1 = t->add(1, 1, 0.5);  SNK_CHECK(53);
         return add_1;
     }
     // L54: return down(n - 1, t) + four(n) - n
-    double down_1 = small_functions_depth::down(py::counted_to(n - 1, "down(n)"), t);
-            SNK_DROP(t); SNK_CHECK_GC(54);
+    double down_1 = small_functions_depth::down(n - 1, t);  SNK_CHECK(54);
     double value_1 = static_cast<double>(small_functions_depth::four(n));
     return down_1 + value_1 - static_cast<double>(n);
 }

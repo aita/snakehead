@@ -26,7 +26,7 @@ class Turns: heap
   field k: int
   def __init__() -> None: noalloc
   def __iter__() -> Any: may raise RecursionError; noalloc; escapes self
-  def __next__() -> Any: may raise StopIteration, RecursionError; may allocate
+  def __next__() -> Any: may raise StopIteration, RecursionError; noalloc
   def _snk_iterate() -> Generator[Any, Any, Any]: may raise RecursionError; may allocate; escapes self
 def generators() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Known, Below, Low, UnicodeEncodeError, KeyboardInterrupt, BaseException, UnboundLocalError; may allocate
 class Known(Exception): heap
@@ -46,7 +46,7 @@ def copies() -> None: may raise TypeError, AttributeError, ValueError, IndexErro
 def until(n: int) -> int | None: may raise KeyboardInterrupt, RecursionError; noalloc; escapes n
 def buffers() -> None: may raise IndexError, UnicodeDecodeError, MemoryError, ValueError, UnicodeEncodeError, TypeError, AttributeError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Known, Below, Low, KeyboardInterrupt; may allocate
 def Bag___iter__(self: Bag) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Known, Below, Low, BaseException, KeyboardInterrupt; may allocate; escapes self
-def Turns__snk_iterate(self: Turns) -> Generator[Any, Any, Any]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes self
+def Turns__snk_iterate(self: Turns) -> Generator[Any, Any, Any]: generator; may raise KeyboardInterrupt, RecursionError; noalloc; escapes self
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Known, Below, Low, UnicodeEncodeError, KeyboardInterrupt, UnboundLocalError, BaseException, UnicodeDecodeError, MemoryError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, Known, Below, Low, UnicodeEncodeError, KeyboardInterrupt, UnboundLocalError, BaseException, UnicodeDecodeError, MemoryError; may allocate
 cpp-interface 1c3caa1e85180cd4f454c0e09186249d

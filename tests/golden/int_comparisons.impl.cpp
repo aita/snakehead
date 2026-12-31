@@ -183,8 +183,7 @@ void main()
     // L82: print(same(n), same(n + 1), count_below(n - 2, n + 4, n + 1), count_range(n + 2))
     bool snk_u = int_comparisons::same(n);
     bool snk_u_1 = int_comparisons::same(n + 1);
-    std::int64_t count_below_1 = int_comparisons::count_below(n - 2, n + 4, n + 1);
-            SNK_CHECK_GC(82);
+    std::int64_t count_below_1 = int_comparisons::count_below(n - 2, n + 4, n + 1);  SNK_CHECK(82);
     std::int64_t count_range_1 = int_comparisons::count_range(n + 2);  SNK_CHECK(82);
     py::print(snk_u, snk_u_1, count_below_1, count_range_1);  SNK_CHECK_GC(82);
     int_comparisons::literals(n);  SNK_CHECK(83);

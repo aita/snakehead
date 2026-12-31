@@ -92,7 +92,7 @@ std::int64_t pairs(std::int64_t rounds);
 Int enumerated(std::int64_t rounds);
 
 // L79: def replaced(d: dict[int, Node], k: int, n: Node) -> int:
-SNK_SMALL std::int64_t replaced(dict<Int, Node*> d, Int k, Node* n);
+SNK_SMALL Int replaced(dict<Int, Node*> d, Int k, Node* n);
 
 // L84: def comprehended(rounds: int) -> int:
 Int comprehended(std::int64_t rounds);

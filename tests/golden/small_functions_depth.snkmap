@@ -60,60 +60,60 @@ f 80 89 26 add
 f 93 105 31 even
 108 35 def odd(n: int) -> bool:
 113 36 return False if n == 0 else even(n - 1)
-f 109 122 35 odd
-125 39 def one(n: int) -> int:
-127 40 return n + 1
-131 43 def two(n: int) -> int:
-133 44 return one(one(n))
-137 47 def four(n: int) -> int:
-139 48 return two(two(n))
-143 51 def down(n: int, t: Table) -> float:
-147 52 if n == 0:
-149 53 return t.add(1, 1, 0.5)
-153 54 return down(n - 1, t) + four(n) - n
-f 144 157 51 down
-160 4 import traceback
-178 57 t = Table(3, 2)
-181 58 t.put(2, 1, 4.0)
-183 59 print(t.add(2, 1, 1.5), t.get((0, 0)), four(3), down(100, t), even(10), odd(7))
-190 60 try:
-191 61 t.add(3, 0, 1.0)
-l 191 192
-194 63 print(e, [f.name for f in traceback.extract_tb(e.__traceback__)])
-l 193 204
-205 64 try:
-206 65 even(1000000)
+f 109 121 35 odd
+124 39 def one(n: int) -> int:
+126 40 return n + 1
+130 43 def two(n: int) -> int:
+132 44 return one(one(n))
+136 47 def four(n: int) -> int:
+138 48 return two(two(n))
+142 51 def down(n: int, t: Table) -> float:
+146 52 if n == 0:
+148 53 return t.add(1, 1, 0.5)
+152 54 return down(n - 1, t) + four(n) - n
+f 143 155 51 down
+158 4 import traceback
+176 57 t = Table(3, 2)
+179 58 t.put(2, 1, 4.0)
+181 59 print(t.add(2, 1, 1.5), t.get((0, 0)), four(3), down(100, t), even(10), odd(7))
+188 60 try:
+189 61 t.add(3, 0, 1.0)
+l 189 190
+192 63 print(e, [f.name for f in traceback.extract_tb(e.__traceback__)])
+l 191 202
+203 64 try:
+204 65 even(1000000)
+l 204 205
+206 67 print("RecursionError")
 l 206 207
-208 67 print("RecursionError")
-l 208 209
-210 68 try:
-211 69 odd(1000000)
+208 68 try:
+209 69 odd(1000000)
+l 209 210
+211 71 print("RecursionError")
 l 211 212
-213 71 print("RecursionError")
-l 213 214
-215 72 try:
-216 73 down(1000000, t)
+213 72 try:
+214 73 down(1000000, t)
+l 214 215
+216 75 print("RecursionError")
 l 216 217
-218 75 print("RecursionError")
-l 218 219
-221 76 print(sys.getrecursionlimit() > 0, down(5, t))
-227 77 for a in (array("f", [1.5, 2.25, -3.0]), array("d", [1.5, 2.25, -3.0])):
-237 78 a[-1] = 0.1
-240 79 print(a[0], a[-2], a[2], [x for x in a])
-269 80 for whole in (array("b", [-1, 5]), array("B", [255, 5]), array("h", [-300, 5]), array("H", [65535, 5]), array("i", [-70000, 5]),
-279 81 array("I", [4294967295, 5]), array("l", [-1 << 31, 5]), array("L", [4294967295, 5]), array("q", [-1 << 63, 5]),
-281 80 for whole in (array("b", [-1, 5]), array("B", [255, 5]), array("h", [-300, 5]), array("H", [65535, 5]), array("i", [-70000, 5]),
-288 82 array("Q", [(1 << 64) - 1, 5])):
-294 80 for whole in (array("b", [-1, 5]), array("B", [255, 5]), array("h", [-300, 5]), array("H", [65535, 5]), array("i", [-70000, 5]),
-296 81 array("I", [4294967295, 5]), array("l", [-1 << 31, 5]), array("L", [4294967295, 5]), array("q", [-1 << 63, 5]),
-297 82 array("Q", [(1 << 64) - 1, 5])):
-298 80 for whole in (array("b", [-1, 5]), array("B", [255, 5]), array("h", [-300, 5]), array("H", [65535, 5]), array("i", [-70000, 5]),
-302 83 whole[1] = 77
-305 84 print(whole.typecode, whole[0], whole[-1], sum(whole))
-316 85 try:
-318 86 whole[2]
-l 317 321
-323 88 print(e)
-l 322 325
-f 161 328 1 <module>
-332 4 import traceback
+219 76 print(sys.getrecursionlimit() > 0, down(5, t))
+225 77 for a in (array("f", [1.5, 2.25, -3.0]), array("d", [1.5, 2.25, -3.0])):
+235 78 a[-1] = 0.1
+238 79 print(a[0], a[-2], a[2], [x for x in a])
+267 80 for whole in (array("b", [-1, 5]), array("B", [255, 5]), array("h", [-300, 5]), array("H", [65535, 5]), array("i", [-70000, 5]),
+277 81 array("I", [4294967295, 5]), array("l", [-1 << 31, 5]), array("L", [4294967295, 5]), array("q", [-1 << 63, 5]),
+279 80 for whole in (array("b", [-1, 5]), array("B", [255, 5]), array("h", [-300, 5]), array("H", [65535, 5]), array("i", [-70000, 5]),
+286 82 array("Q", [(1 << 64) - 1, 5])):
+292 80 for whole in (array("b", [-1, 5]), array("B", [255, 5]), array("h", [-300, 5]), array("H", [65535, 5]), array("i", [-70000, 5]),
+294 81 array("I", [4294967295, 5]), array("l", [-1 << 31, 5]), array("L", [4294967295, 5]), array("q", [-1 << 63, 5]),
+295 82 array("Q", [(1 << 64) - 1, 5])):
+296 80 for whole in (array("b", [-1, 5]), array("B", [255, 5]), array("h", [-300, 5]), array("H", [65535, 5]), array("i", [-70000, 5]),
+300 83 whole[1] = 77
+303 84 print(whole.typecode, whole[0], whole[-1], sum(whole))
+314 85 try:
+316 86 whole[2]
+l 315 319
+321 88 print(e)
+l 320 323
+f 159 326 1 <module>
+330 4 import traceback

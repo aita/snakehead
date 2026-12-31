@@ -2758,7 +2758,7 @@ and spread_call spec args =
 and machine_arg fx key ((x : expr), (c, k)) =   (* (or what a function returns) *)
   let module F = Semantic.Field_ranges in
   let r = Semantic.Ranges.of_expr (Lazy.force fx.place.ranges) x in
-  if F.Named.mem key !F.stepped && F.step_of x <> None && not (Semantic.Ranges.in_small r) then
+  if F.Named.mem key !F.stepped && F.step_of x <> None && F.needs_test r then
     let _, func, name = key in
     counted_value (Printf.sprintf "%s(%s)" (F.written_name func) name) c k
   else proven ~line:x.loc.line (F.Keys.find key !F.params) (to64 c k) (as_int_k c k)

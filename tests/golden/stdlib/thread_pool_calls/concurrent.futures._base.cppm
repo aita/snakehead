@@ -799,14 +799,10 @@ template <class T> bool Future<T>::cancelled()
 {
     SNK_LIB_FRAME(bool);
 
-    bool result_1 = false;  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
-    {
-        auto held = py::load(this->_condition);  SNK_KEEP(held);
-        SNK_WITH(held, 123, bool) {
-            result_1 = py::load(this->_state) == CANCELLED_ || py::load(this->_state) == NOTIFIED_;
-        } SNK_END_WITH
-    }
-            SNK_PASS();
+    bool result_1 = false;
+    SNK_WITH(py::load(this->_condition), 123, bool) {
+        result_1 = py::load(this->_state) == CANCELLED_ || py::load(this->_state) == NOTIFIED_;
+    } SNK_END_WITH  SNK_PASS();
     return result_1;
 }
 
@@ -816,14 +812,10 @@ template <class T> bool Future<T>::running()
 {
     SNK_LIB_FRAME(bool);
 
-    bool result_1 = false;  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
-    {
-        auto held = py::load(this->_condition);  SNK_KEEP(held);
-        SNK_WITH(held, 128, bool) {
-            result_1 = py::load(this->_state) == RUNNING_;
-        } SNK_END_WITH
-    }
-            SNK_PASS();
+    bool result_1 = false;
+    SNK_WITH(py::load(this->_condition), 128, bool) {
+        result_1 = py::load(this->_state) == RUNNING_;
+    } SNK_END_WITH  SNK_PASS();
     return result_1;
 }
 
@@ -833,14 +825,10 @@ template <class T> bool Future<T>::done()
 {
     SNK_LIB_FRAME(bool);
 
-    bool result_1 = false;  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
-    {
-        auto held = py::load(this->_condition);  SNK_KEEP(held);
-        SNK_WITH(held, 133, bool) {
-            result_1 = py::load(this->_state) >= CANCELLED_;
-        } SNK_END_WITH
-    }
-            SNK_PASS();
+    bool result_1 = false;
+    SNK_WITH(py::load(this->_condition), 133, bool) {
+        result_1 = py::load(this->_state) >= CANCELLED_;
+    } SNK_END_WITH  SNK_PASS();
     return result_1;
 }
 
@@ -859,9 +847,9 @@ template <class T> void Future<T>::add_done_callback(py::fn<Any(Future<T>*)> fn)
 {
     SNK_LIB_FRAME(void);
 
-    bool returning = false;  SNK_ROOTS_IN(py::ctx(), this, fn, (py::shadow::ErasedWide) held);
+    bool returning = false;
     {
-        auto held = py::load(this->_condition);  SNK_KEEP(held);
+        auto held = py::load(this->_condition);
         SNK_WITH(held, 148, bool) {
             if (py::load(this->_state) < CANCELLED_) {
                 py::load(this->_done_callbacks).append(fn);  SNK_CHECK(150);
@@ -872,7 +860,7 @@ template <class T> void Future<T>::add_done_callback(py::fn<Any(Future<T>*)> fn)
     }
             SNK_PASS();
     if (returning)
-        return;
+        return;  SNK_ROOTS_IN(py::ctx(), this, fn, (py::shadow::ErasedWide) slot_2);
     _call_back(fn);  SNK_CHECK(152);
 }
 
@@ -1156,20 +1144,14 @@ template <class T> list<Future<T>*> _install(list<Future<T>*> fs, Waiter_<T>* wa
     SNK_LIB_FRAME(list<Future<T>*>);
 
     list<Future<T>*> ended;
-            SNK_ROOTS_IN(py::ctx(), fs, waiter, ended, (Future<T>*) f,
-                    (py::shadow::ErasedWide) held);
-    for (Future<T>* f : fs) {  SNK_KEEP(f);
-        {
-            auto held = py::load(f->_condition);  SNK_KEEP(held);
-            SNK_WITH(held, 268, bool) {
-                if (py::load(f->_state) >= NOTIFIED_) {
-                    ended.append(f);
-                } else {
-                    py::load(f->_waiters).append(waiter);
-                }
-            } SNK_END_WITH
-        }
-                SNK_PASS();
+    for (Future<T>* f : fs) {
+        SNK_WITH(py::load(f->_condition), 268, bool) {
+            if (py::load(f->_state) >= NOTIFIED_) {
+                ended.append(f);
+            } else {
+                py::load(f->_waiters).append(waiter);
+            }
+        } SNK_END_WITH  SNK_PASS();
     }
     return ended;
 }

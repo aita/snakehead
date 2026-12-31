@@ -7,7 +7,7 @@ class Held: heap
 class Bound: heap
   field held: Held
   def __init__() -> None: may raise RecursionError; may allocate
-  def go() -> None: may allocate
+  def go() -> None: noalloc
 class Own: heap
   field n: int
   def __init__(n: int) -> None: noalloc; escapes n

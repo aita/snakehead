@@ -53,7 +53,7 @@ struct Node : Object {
     str leave();
 
     // L21: def twice(self) -> int:
-    std::int64_t twice();
+    Int twice();
 
     // L26: def grown(self, k: int) -> int:
     SNK_SMALL std::int64_t grown(std::int64_t k);

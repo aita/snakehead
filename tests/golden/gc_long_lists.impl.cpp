@@ -62,10 +62,8 @@ list<Item*> nest(std::int64_t depth, std::int64_t width)
                 }
             }
             list<Item*> row = comp;
-            // L24: row[width // 2].held = held
-            Item* item_1 = nullptr;
-            SNK_REQUIRE(row.item(py::floordiv64(width, 2), item_1), 24);
-            item_1->held = py::stored<list<Item*>>(item_1, held);
+            row.unchecked(py::floordiv64(width, 2))->held =
+                    py::stored<list<Item*>>(row.unchecked(py::floordiv64(width, 2)), held);
             held = row;
         }
     }

@@ -2614,7 +2614,7 @@ SNK_SMALL void FileIO::_start_buffer(Int size)
 // L777: def _pending(self) -> int:
 SNK_SMALL Int FileIO::_pending()
 {
-    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this);
+    SNK_LIB_FRAME(Int);
 
     // L778: return lib.file_pending(self._file)
     Int file_pending_1 = py::ffi::int_result(
@@ -2915,11 +2915,12 @@ SNK_SMALL bool BufferedWriter::readable()
 // L1182: def _settle(self) -> None:
 SNK_SMALL void BufferedWriter::_settle()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (Int) _pending_1);
+    SNK_LIB_FRAME(void);
 
     // L1183: if self.raw._pending() > 0:
     //            self.raw._flush_pending()
-    Int _pending_1 = py::load(this->raw)->_pending();  SNK_KEEP(_pending_1); SNK_CHECK(1183);
+    Int _pending_1 = py::load(this->raw)->_pending();  SNK_CHECK(1183);
+            SNK_ROOTS_IN(py::ctx(), this, _pending_1);
     if (_pending_1 > 0) {
         py::load(this->raw)->_flush_pending();  SNK_CHECK(1184);
     }
@@ -2974,10 +2975,10 @@ Int BufferedWriter::seek(Int offset, Int whence)
 // L1207: def tell(self) -> int:
 SNK_SMALL Int BufferedWriter::tell()
 {
-    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this, (Int) seek_1);
+    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this);
 
     // L1208: return self.raw.seek(0, 1) + self.raw._pending()
-    Int seek_1 = py::load(this->raw)->seek(0, 1);  SNK_KEEP(seek_1); SNK_CHECK(1208);
+    Int seek_1 = py::load(this->raw)->seek(0, 1);  SNK_CHECK(1208);
     Int _pending_1 = py::load(this->raw)->_pending();  SNK_CHECK(1208);
     return seek_1 + _pending_1;
 }
@@ -6483,8 +6484,6 @@ SNK_SMALL void _request_collection()
 // The file for this thread alone, once no other has it; False where this one has it already.
 SNK_SMALL bool _claim(IOBase* file)
 {
-    SNK_ROOTS_IN(py::ctx(), file);
-
     return py::threading::claim(file);
 }
 

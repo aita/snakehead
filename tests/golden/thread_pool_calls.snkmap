@@ -1076,85 +1076,85 @@ l 5099 5100
 5116 2241 def __next__(self) -> str:
 5127 63 def _request_collection() -> None:
 5134 69 def _claim(file: IOBase) -> bool:
-5142 75 def _leave(file: IOBase) -> None: ...
-5148 81 def _claim_now(file: IOBase) -> bool: ...
-5154 85 def _leave_now(file: IOBase) -> None: ...
-5160 400 def _open_path(path: str, flags: int, closefd: bool) -> int:
-5164 401 if not closefd:
-5166 402 raise ValueError("Cannot use closefd=False with file name")
-5169 403 name = encode_path(path)
-5170 404 fd = lib.sys_open(name, flags)
-5173 405 while fd == EINTR:
-5174 406 check_signals()
-5175 407 fd = lib.sys_open(name, flags)
-5180 408 if fd < 0:
-5182 409 raise path_error(fd, path)
-5185 410 r = lib.sys_check(fd)
-5187 411 if r < 0:
-5188 412 lib.sys_close(fd)
-5190 413 raise path_error(r, path)
-5193 414 return fd
-5197 417 def _checked_descriptor(fd: int) -> int:
-5201 418 if fd < 0:
-5203 419 raise ValueError("negative file descriptor")
-5205 420 r = lib.sys_check(fd)
-5207 421 if r < 0:
-5209 422 raise os_error(r)
-5212 423 return fd
-5216 426 def _name_of(file: str | PathLike | int) -> str | int:
-5219 427 if isinstance(file, int):
-5220 428 return file
-5222 429 return fspath(file)
-5230 1641 def _codec_kind(encoding: str) -> int:
-5234 1644 if encoding.lower().replace("-", "_").replace(" ", "_") == "utf_8_sig":
-5235 1645 return 1
-5239 1647 return 0 if len("\xe9".encode(encoding, "replace")) == 2 else 2  # snakehead: ignore[cpython-may-diff]
-5244 1654 def _open_kept_output() -> int: ...
-5250 1658 def _close_kept_output(number: int, /) -> None: ...
-5256 1662 def _take_kept_output(number: int, /) -> str: ...
-5264 1666 def _push_output(which: int, to: int, /) -> None:
-5270 1672 def _pop_output(which: int, to: int, /) -> None: ...
-5276 1833 def _line_ends(text: str) -> int:
-5278 1834 crs = text.count("\r")
-5279 1835 if crs == 0:
-5280 1836 return _LF if "\n" in text else 0
-5282 1837 crlfs = text.count("\r\n")
-5283 1838 seen = _CRLF if crlfs > 0 else 0
-5284 1839 if crs > crlfs:
-5285 1840 seen |= _CR
-5287 1841 if text.count("\n") > crlfs:
-5288 1842 seen |= _LF
-5290 1843 return seen
-5294 1846 def _shown_line_ends(seen: int) -> str | None:
-5298 1847 found = [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
-5312 1848 if not found:
-5313 1849 return None
-5317 1850 if len(found) > 1:
-5320 1852 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
-5327 1853 return found[0]
-5333 1856 def _check_newline(newline: str | None) -> None:
-5337 1857 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
-5340 1858 raise ValueError(f"illegal newline value: {newline}")
-5347 2600 def _write_output(which: int, data: bytes, /) -> int:
-5353 2606 def _flush_output(which: int, /) -> int: ...
-5360 2610 def _output_lines(which: int, on: bool, /) -> None:
-5369 2654 def _ignored(file: str, e: OSError) -> None:
-5376 2657 _sys_stderr().write(f"Exception ignored while finalizing file {file}:\n{type(e).__name__}: {e}\n")
-5390 2688 def _sys_stderr() -> TextIOWrapper:
-5394 2691 made = _stderr
-5395 2692 if made is not None:
-5396 2693 return made
-5399 2694 f = TextIOWrapper(_Standard(2), errors="backslashreplace", line_buffering=True)
-5403 2695 f.mode = "w"
-5404 2696 _stderr = f
-5405 2697 return f
-5409 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-5411 2649 _stdin: TextIOWrapper | None = None
-5412 2650 _stdout: TextIOWrapper | None = None
-5413 2651 _stderr: TextIOWrapper | None = None
-5415 2702 _stdout_now: TextIOBase | None = None
-5416 2703 _stderr_now: TextIOBase | None = None
-5421 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+5140 75 def _leave(file: IOBase) -> None: ...
+5146 81 def _claim_now(file: IOBase) -> bool: ...
+5152 85 def _leave_now(file: IOBase) -> None: ...
+5158 400 def _open_path(path: str, flags: int, closefd: bool) -> int:
+5162 401 if not closefd:
+5164 402 raise ValueError("Cannot use closefd=False with file name")
+5167 403 name = encode_path(path)
+5168 404 fd = lib.sys_open(name, flags)
+5171 405 while fd == EINTR:
+5172 406 check_signals()
+5173 407 fd = lib.sys_open(name, flags)
+5178 408 if fd < 0:
+5180 409 raise path_error(fd, path)
+5183 410 r = lib.sys_check(fd)
+5185 411 if r < 0:
+5186 412 lib.sys_close(fd)
+5188 413 raise path_error(r, path)
+5191 414 return fd
+5195 417 def _checked_descriptor(fd: int) -> int:
+5199 418 if fd < 0:
+5201 419 raise ValueError("negative file descriptor")
+5203 420 r = lib.sys_check(fd)
+5205 421 if r < 0:
+5207 422 raise os_error(r)
+5210 423 return fd
+5214 426 def _name_of(file: str | PathLike | int) -> str | int:
+5217 427 if isinstance(file, int):
+5218 428 return file
+5220 429 return fspath(file)
+5228 1641 def _codec_kind(encoding: str) -> int:
+5232 1644 if encoding.lower().replace("-", "_").replace(" ", "_") == "utf_8_sig":
+5233 1645 return 1
+5237 1647 return 0 if len("\xe9".encode(encoding, "replace")) == 2 else 2  # snakehead: ignore[cpython-may-diff]
+5242 1654 def _open_kept_output() -> int: ...
+5248 1658 def _close_kept_output(number: int, /) -> None: ...
+5254 1662 def _take_kept_output(number: int, /) -> str: ...
+5262 1666 def _push_output(which: int, to: int, /) -> None:
+5268 1672 def _pop_output(which: int, to: int, /) -> None: ...
+5274 1833 def _line_ends(text: str) -> int:
+5276 1834 crs = text.count("\r")
+5277 1835 if crs == 0:
+5278 1836 return _LF if "\n" in text else 0
+5280 1837 crlfs = text.count("\r\n")
+5281 1838 seen = _CRLF if crlfs > 0 else 0
+5282 1839 if crs > crlfs:
+5283 1840 seen |= _CR
+5285 1841 if text.count("\n") > crlfs:
+5286 1842 seen |= _LF
+5288 1843 return seen
+5292 1846 def _shown_line_ends(seen: int) -> str | None:
+5296 1847 found = [end for bit, end in [(_CR, "\r"), (_LF, "\n"), (_CRLF, "\r\n")] if seen & bit]
+5310 1848 if not found:
+5311 1849 return None
+5315 1850 if len(found) > 1:
+5318 1852 raise TypeError("newlines: the text has line ends of several kinds, which str | None cannot hold here")
+5325 1853 return found[0]
+5331 1856 def _check_newline(newline: str | None) -> None:
+5335 1857 if newline is not None and newline not in ("", "\n", "\r", "\r\n"):
+5338 1858 raise ValueError(f"illegal newline value: {newline}")
+5345 2600 def _write_output(which: int, data: bytes, /) -> int:
+5351 2606 def _flush_output(which: int, /) -> int: ...
+5358 2610 def _output_lines(which: int, on: bool, /) -> None:
+5367 2654 def _ignored(file: str, e: OSError) -> None:
+5374 2657 _sys_stderr().write(f"Exception ignored while finalizing file {file}:\n{type(e).__name__}: {e}\n")
+5388 2688 def _sys_stderr() -> TextIOWrapper:
+5392 2691 made = _stderr
+5393 2692 if made is not None:
+5394 2693 return made
+5397 2694 f = TextIOWrapper(_Standard(2), errors="backslashreplace", line_buffering=True)
+5401 2695 f.mode = "w"
+5402 2696 _stderr = f
+5403 2697 return f
+5407 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+5409 2649 _stdin: TextIOWrapper | None = None
+5410 2650 _stdout: TextIOWrapper | None = None
+5411 2651 _stderr: TextIOWrapper | None = None
+5413 2702 _stdout_now: TextIOBase | None = None
+5414 2703 _stderr_now: TextIOBase | None = None
+5419 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file threading.cppm ../../stdlib/threading.py
 56 92 class Lock:
 97 126 class RLock:
@@ -1186,222 +1186,221 @@ file threading.impl.cpp ../../stdlib/threading.py
 110 138 self._count: int = 0
 115 140 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
 119 142 _check_timeout(blocking, timeout)
-121 143 me = get_ident()
-122 144 if self._owner == me:
-123 145 self._count += 1
-124 146 return True
-126 147 rc = _lock_acquire(self._block, blocking, timeout)
-128 148 if rc:
-129 149 self._owner = me
-130 150 self._count = 1
-132 151 return rc
-137 153 def release(self) -> None:
-141 155 if self._owner != get_ident():
-143 156 raise RuntimeError("cannot release un-acquired lock")
-146 157 self._count -= 1
-148 158 if self._count == 0:
-149 159 self._owner = 0
-150 160 _lock_release(self._block)
-156 162 def locked(self) -> bool:
-158 164 return _lock_locked(self._block)
-162 166 def __enter__(self) -> bool:
-167 167 return self.acquire()
-173 169 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
-177 170 self.release()
-182 174 def _acquire_restore(self, count: int, owner: int) -> None:
-186 175 _lock_restore(self._block)
-187 176 self._count = count
-188 177 self._owner = owner
-192 179 def _release_save(self) -> int:
-196 180 if self._count == 0:
-199 181 raise RuntimeError("cannot release un-acquired lock")
-202 182 count = self._count
-203 183 self._count = 0
-204 184 self._owner = 0
-205 185 _lock_release(self._block)
-206 186 return count
-210 188 def _is_owned(self) -> bool:
-212 189 return self._owner == get_ident()
-216 203 def __init__(self, lock: Lock | RLock | None = None) -> None:
-218 205 self._lock: Lock | None = None
-219 206 self._rlock: RLock | None = None
-220 207 if lock is None:
-221 208 self._rlock = RLock()
-222 209 elif isinstance(lock, Lock):
-223 210 self._lock = lock
-225 212 self._rlock = lock
-228 213 self._waiters: list[Lock] = []
-233 215 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
-237 217 lock = self._lock
-238 218 if lock is not None:
-240 219 return lock.acquire(blocking, timeout)
-244 220 rlock = self._rlock
-245 221 assert rlock is not None
-249 222 return rlock.acquire(blocking, timeout)
-255 224 def release(self) -> None:
-259 226 lock = self._lock
-260 227 if lock is not None:
-261 228 lock.release()
-262 229 return
-264 230 rlock = self._rlock
-265 231 assert rlock is not None
-268 232 rlock.release()
-273 234 def locked(self) -> bool:
-277 236 lock = self._lock
-278 237 if lock is not None:
-279 238 return lock.locked()
-281 239 rlock = self._rlock
-282 240 assert rlock is not None
-285 241 return rlock.locked()
-289 243 def __enter__(self) -> bool:
-294 244 return self.acquire()
-300 246 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
-304 247 self.release()
-309 249 def _is_owned(self) -> bool:
-313 251 lock = self._lock
-314 252 if lock is not None:
-318 253 if lock.acquire(False):
-320 254 lock.release()
-321 255 return False
-323 256 return True
-326 257 rlock = self._rlock
-327 258 assert rlock is not None
-330 259 return rlock._is_owned()
-343 261 def wait(self, timeout: float | None = None) -> bool:
-350 272 if not self._is_owned():
-353 273 raise RuntimeError("cannot wait on un-acquired lock")
-356 274 waiter = Lock()
-357 275 waiter.acquire()
-358 276 self._waiters.append(waiter)
-359 277 rlock = self._rlock
-360 278 count = 0
-361 279 if rlock is not None:
-362 280 count = rlock._release_save()
-364 282 self.release()
-366 283 gotit = False
-367 284 try:  # restore state no matter what (e.g., KeyboardInterrupt)
-368 285 if timeout is None:
-370 286 gotit = waiter.acquire()
-372 287 elif timeout > 0:
-374 288 gotit = waiter.acquire(True, timeout)
-378 290 gotit = waiter.acquire(False)
-l 368 381
-382 292 if rlock is not None:
-383 293 rlock._acquire_restore(count, get_ident())
-384 294 elif self._lock is not None:
-386 295 _lock_restore(self._lock)
-390 296 if not gotit and waiter in self._waiters:
-391 297 self._waiters.remove(waiter)
-l 382 393
-394 298 return gotit
-403 300 def wait_for(self, predicate: Callable[[], bool], timeout: float | None = None) -> bool:
-407 307 waittime = timeout
-408 308 endtime = -1.0
-410 309 result = predicate()
-412 310 while not result:
-413 311 if waittime is not None:
-414 312 if endtime < 0:
-415 313 endtime = _time() + waittime
-417 315 waittime = endtime - _time()
-419 316 if waittime <= 0:
-420 317 break
-424 318 self.wait(waittime)
-426 319 result = predicate()
-429 320 return result
-437 322 def notify(self, n: int = 1) -> None:
-443 328 if not self._is_owned():
-446 329 raise RuntimeError("cannot notify on un-acquired lock")
-449 330 waiters = self._waiters
-450 331 while len(waiters) > 0 and n > 0:
-451 332 waiter = waiters.pop(0)
-452 333 waiter.release()
-453 334 n -= 1
-462 336 def notify_all(self) -> None:
-466 342 self.notify(len(self._waiters))
-470 357 def __init__(self) -> None:
-474 358 self._cond = Condition(Lock())
-477 359 self._flag = False
-482 361 def is_set(self) -> bool:
-484 363 return self._flag
-492 365 def set(self) -> None:
-496 371 with self._cond:
-499 372 self._flag = True
-500 373 self._cond.notify_all()
-l 498 501
-503 371 with self._cond:
-511 375 def clear(self) -> None:
-515 381 with self._cond:
-518 382 self._flag = False
-l 517 519
-521 381 with self._cond:
-532 384 def wait(self, timeout: float | None = None) -> bool:
-537 393 with self._cond:
-540 394 signaled = self._flag
-541 395 if not signaled:
-543 396 signaled = self._cond.wait(timeout)
-546 397 return signaled
-l 539 547
-549 393 with self._cond:
-560 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
-564 593 self._target = target
-566 595 self.name = _newname(_target_name) if name is None or name == "" else name
-574 596 self._ident: int = 0  # set before the thread runs
-575 597 self._started: int = 0
-576 598 self._done: int = 0
-584 600 def start(self) -> None:
-588 606 _thread_start(self, self.name, self.run)
-598 608 def run(self) -> None:
-602 615 target = self._target
-603 616 if target is not None:
-604 617 target()
-614 619 def join(self, timeout: float | None = None) -> None:
-618 626 if self._started == 0:
-620 627 raise RuntimeError("cannot join thread before it is started")
-623 628 if self._ident == get_ident():
-625 629 raise RuntimeError("cannot join current thread")
-628 630 if timeout is None:
-629 631 _thread_join(self, -1.0)
-631 633 _check_range(timeout)
-632 634 _thread_join(self, max(timeout, 0.0))
-638 637 def ident(self) -> int | None:
-640 639 ident = self._ident
-641 640 return ident if ident != 0 else None
-646 642 def is_alive(self) -> bool:
-648 644 return self._started != 0 and not _thread_done(self)
-654 34 def get_ident() -> int:
-664 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
-674 49 def _lock_release(lock: Lock) -> None: ...
-682 53 def _lock_locked(lock: Lock) -> bool: ...
-688 58 def _lock_restore(lock: Lock) -> None: ...
-694 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
-702 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
-712 70 def _thread_done(thread: Thread) -> bool: ...
-718 74 def _isnan(x: float) -> bool: ...
-724 77 def _check_range(timeout: float) -> None:
-728 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
-730 79 raise ValueError("Invalid value NaN (not a number)")
-733 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
-736 81 raise OverflowError("timestamp out of range for platform time_t")
-742 84 def _check_timeout(blocking: bool, timeout: float) -> None:
-746 85 _check_range(timeout)
-747 86 if not blocking and timeout != -1.0:
-749 87 raise ValueError("can't specify a timeout for a non-blocking call")
-752 88 if timeout < 0 and timeout != -1.0:
-754 89 raise ValueError("timeout value must be a non-negative number")
-760 346 def _time() -> float: ...
-766 567 def _newname(target: str) -> str:
-771 569 with _counter_lock:
-774 570 _counter += 1
-776 571 n = _counter
-l 773 777
-779 569 with _counter_lock:
-780 572 if target != "":
-782 573 return f"Thread-{n} ({target})"
-787 574 return f"Thread-{n}"
-796 30 TIMEOUT_MAX: float = 9223372036.0
-800 400 _counter_lock = Lock()
-802 401 _counter: int = 0
-807 30 TIMEOUT_MAX: float = 9223372036.0
+120 143 me = get_ident()
+121 144 if self._owner == me:
+122 145 self._count += 1
+123 146 return True
+125 147 rc = _lock_acquire(self._block, blocking, timeout)
+127 148 if rc:
+128 149 self._owner = me
+129 150 self._count = 1
+131 151 return rc
+136 153 def release(self) -> None:
+140 155 if self._owner != get_ident():
+142 156 raise RuntimeError("cannot release un-acquired lock")
+145 157 self._count -= 1
+147 158 if self._count == 0:
+148 159 self._owner = 0
+149 160 _lock_release(self._block)
+155 162 def locked(self) -> bool:
+157 164 return _lock_locked(self._block)
+161 166 def __enter__(self) -> bool:
+166 167 return self.acquire()
+172 169 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
+176 170 self.release()
+181 174 def _acquire_restore(self, count: int, owner: int) -> None:
+183 175 _lock_restore(self._block)
+184 176 self._count = count
+185 177 self._owner = owner
+189 179 def _release_save(self) -> int:
+193 180 if self._count == 0:
+196 181 raise RuntimeError("cannot release un-acquired lock")
+199 182 count = self._count
+200 183 self._count = 0
+201 184 self._owner = 0
+202 185 _lock_release(self._block)
+203 186 return count
+207 188 def _is_owned(self) -> bool:
+209 189 return self._owner == get_ident()
+213 203 def __init__(self, lock: Lock | RLock | None = None) -> None:
+215 205 self._lock: Lock | None = None
+216 206 self._rlock: RLock | None = None
+217 207 if lock is None:
+218 208 self._rlock = RLock()
+219 209 elif isinstance(lock, Lock):
+220 210 self._lock = lock
+222 212 self._rlock = lock
+225 213 self._waiters: list[Lock] = []
+230 215 def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
+234 217 lock = self._lock
+235 218 if lock is not None:
+237 219 return lock.acquire(blocking, timeout)
+240 220 rlock = self._rlock
+241 221 assert rlock is not None
+245 222 return rlock.acquire(blocking, timeout)
+251 224 def release(self) -> None:
+255 226 lock = self._lock
+256 227 if lock is not None:
+257 228 lock.release()
+258 229 return
+260 230 rlock = self._rlock
+261 231 assert rlock is not None
+264 232 rlock.release()
+269 234 def locked(self) -> bool:
+273 236 lock = self._lock
+274 237 if lock is not None:
+275 238 return lock.locked()
+277 239 rlock = self._rlock
+278 240 assert rlock is not None
+281 241 return rlock.locked()
+285 243 def __enter__(self) -> bool:
+290 244 return self.acquire()
+296 246 def __exit__(self, t: type[BaseException] | None, v: BaseException | None, tb: object) -> None:
+300 247 self.release()
+305 249 def _is_owned(self) -> bool:
+309 251 lock = self._lock
+310 252 if lock is not None:
+314 253 if lock.acquire(False):
+316 254 lock.release()
+317 255 return False
+319 256 return True
+321 257 rlock = self._rlock
+322 258 assert rlock is not None
+325 259 return rlock._is_owned()
+338 261 def wait(self, timeout: float | None = None) -> bool:
+344 272 if not self._is_owned():
+349 273 raise RuntimeError("cannot wait on un-acquired lock")
+352 274 waiter = Lock()
+353 275 waiter.acquire()
+354 276 self._waiters.append(waiter)
+355 277 rlock = self._rlock
+356 278 count = 0
+357 279 if rlock is not None:
+358 280 count = rlock._release_save()
+360 282 self.release()
+362 283 gotit = False
+363 284 try:  # restore state no matter what (e.g., KeyboardInterrupt)
+364 285 if timeout is None:
+366 286 gotit = waiter.acquire()
+368 287 elif timeout > 0:
+370 288 gotit = waiter.acquire(True, timeout)
+374 290 gotit = waiter.acquire(False)
+l 364 377
+378 292 if rlock is not None:
+379 293 rlock._acquire_restore(count, get_ident())
+380 294 elif self._lock is not None:
+382 295 _lock_restore(self._lock)
+386 296 if not gotit and waiter in self._waiters:
+387 297 self._waiters.remove(waiter)
+l 378 389
+390 298 return gotit
+399 300 def wait_for(self, predicate: Callable[[], bool], timeout: float | None = None) -> bool:
+403 307 waittime = timeout
+404 308 endtime = -1.0
+406 309 result = predicate()
+408 310 while not result:
+409 311 if waittime is not None:
+410 312 if endtime < 0:
+411 313 endtime = _time() + waittime
+413 315 waittime = endtime - _time()
+415 316 if waittime <= 0:
+416 317 break
+420 318 self.wait(waittime)
+422 319 result = predicate()
+425 320 return result
+433 322 def notify(self, n: int = 1) -> None:
+439 328 if not self._is_owned():
+443 329 raise RuntimeError("cannot notify on un-acquired lock")
+446 330 waiters = self._waiters
+447 331 while len(waiters) > 0 and n > 0:
+448 332 waiter = waiters.pop(0)
+449 333 waiter.release()
+450 334 n -= 1
+459 336 def notify_all(self) -> None:
+463 342 self.notify(len(self._waiters))
+467 357 def __init__(self) -> None:
+471 358 self._cond = Condition(Lock())
+474 359 self._flag = False
+479 361 def is_set(self) -> bool:
+481 363 return self._flag
+489 365 def set(self) -> None:
+493 371 with self._cond:
+496 372 self._flag = True
+497 373 self._cond.notify_all()
+l 495 498
+500 371 with self._cond:
+508 375 def clear(self) -> None:
+512 381 with self._cond:
+513 382 self._flag = False
+l 512 514
+525 384 def wait(self, timeout: float | None = None) -> bool:
+530 393 with self._cond:
+533 394 signaled = self._flag
+534 395 if not signaled:
+536 396 signaled = self._cond.wait(timeout)
+539 397 return signaled
+l 532 540
+542 393 with self._cond:
+553 585 def __init__(self, *, target: Callable[[], None] | None = None, name: str | None = None,
+557 593 self._target = target
+559 595 self.name = _newname(_target_name) if name is None or name == "" else name
+567 596 self._ident: int = 0  # set before the thread runs
+568 597 self._started: int = 0
+569 598 self._done: int = 0
+577 600 def start(self) -> None:
+581 606 _thread_start(self, self.name, self.run)
+591 608 def run(self) -> None:
+595 615 target = self._target
+596 616 if target is not None:
+597 617 target()
+607 619 def join(self, timeout: float | None = None) -> None:
+611 626 if self._started == 0:
+613 627 raise RuntimeError("cannot join thread before it is started")
+616 628 if self._ident == get_ident():
+618 629 raise RuntimeError("cannot join current thread")
+621 630 if timeout is None:
+622 631 _thread_join(self, -1.0)
+624 633 _check_range(timeout)
+625 634 _thread_join(self, max(timeout, 0.0))
+631 637 def ident(self) -> int | None:
+633 639 ident = self._ident
+634 640 return ident if ident != 0 else None
+639 642 def is_alive(self) -> bool:
+641 644 return self._started != 0 and not _thread_done(self)
+647 34 def get_ident() -> int:
+657 45 def _lock_acquire(lock: Lock, blocking: bool, timeout: float) -> bool: ...
+667 49 def _lock_release(lock: Lock) -> None: ...
+675 53 def _lock_locked(lock: Lock) -> bool: ...
+681 58 def _lock_restore(lock: Lock) -> None: ...
+687 62 def _thread_start(thread: Thread, name: str, run: Callable[[], None]) -> None: ...
+695 66 def _thread_join(thread: Thread, timeout: float) -> bool: ...
+705 70 def _thread_done(thread: Thread) -> bool: ...
+711 74 def _isnan(x: float) -> bool: ...
+717 77 def _check_range(timeout: float) -> None:
+721 78 if _isnan(timeout):  # (not timeout != timeout: math::isnan in modules.hpp says why)
+723 79 raise ValueError("Invalid value NaN (not a number)")
+726 80 if timeout > TIMEOUT_MAX or timeout < -TIMEOUT_MAX:
+729 81 raise OverflowError("timestamp out of range for platform time_t")
+735 84 def _check_timeout(blocking: bool, timeout: float) -> None:
+739 85 _check_range(timeout)
+740 86 if not blocking and timeout != -1.0:
+742 87 raise ValueError("can't specify a timeout for a non-blocking call")
+745 88 if timeout < 0 and timeout != -1.0:
+747 89 raise ValueError("timeout value must be a non-negative number")
+753 346 def _time() -> float: ...
+759 567 def _newname(target: str) -> str:
+764 569 with _counter_lock:
+767 570 _counter += 1
+769 571 n = _counter
+l 766 770
+772 569 with _counter_lock:
+773 572 if target != "":
+775 573 return f"Thread-{n} ({target})"
+780 574 return f"Thread-{n}"
+789 30 TIMEOUT_MAX: float = 9223372036.0
+793 400 _counter_lock = Lock()
+795 401 _counter: int = 0
+800 30 TIMEOUT_MAX: float = 9223372036.0
 file time.cppm ../../stdlib/time.py
 file time.impl.cpp ../../stdlib/time.py
 38 41 def monotonic() -> float:
@@ -1607,138 +1606,137 @@ l 774 787
 793 119 return True
 798 121 def cancelled(self) -> bool:
 803 123 with self._condition:
-806 124 return self._state == _CANCELLED or self._state == _NOTIFIED
-l 805 807
-809 123 with self._condition:
-815 126 def running(self) -> bool:
-820 128 with self._condition:
-823 129 return self._state == _RUNNING
-l 822 824
-826 128 with self._condition:
-832 131 def done(self) -> bool:
-837 133 with self._condition:
-840 134 return self._state >= _CANCELLED
-l 839 841
-843 133 with self._condition:
-858 136 def add_done_callback(self, fn: "Callable[[Future[T]], object]") -> None:
-863 148 with self._condition:
-866 149 if self._state < _CANCELLED:
-867 150 self._done_callbacks.append(fn)
-868 151 return
-l 865 871
-873 148 with self._condition:
-876 152 self._call_back(fn)
-882 154 def _wait(self, timeout: float | None) -> None:
-886 156 if self._state < _CANCELLED:
-887 157 self._condition.wait(timeout)
-889 158 if self._state == _CANCELLED or self._state == _NOTIFIED:
-892 159 raise CancelledError()
-894 160 if self._state != _FINISHED:
-896 161 raise TimeoutError()
-917 163 def result(self, timeout: float | None = None) -> T:
-924 181 with self._condition:
-927 182 self._wait(timeout)
-928 183 if self._exception is not None:
-930 184 raise self._exception
-936 185 return self._result[0]
-l 926 939
-941 181 with self._condition:
-961 187 def exception(self, timeout: float | None = None) -> BaseException | None:
-967 204 with self._condition:
-970 205 self._wait(timeout)
-971 206 return self._exception
-l 969 972
-974 204 with self._condition:
-989 209 def set_running_or_notify_cancel(self) -> bool:
-997 221 with self._condition:
-1000 222 if self._state == _CANCELLED:
-1001 223 self._state = _NOTIFIED
-1002 224 for waiter in self._waiters:
-1005 225 waiter.add(self, False)
-1008 226 return False
-1011 227 if self._state == _PENDING:
-1012 228 self._state = _RUNNING
-1013 229 return True
-1018 230 sys.stderr.write(f"Future {id(self)} in unexpected state: {_NAMES[self._state]}\n")
-1027 231 raise RuntimeError("Future in unexpected state")
-l 999 1029
-1031 221 with self._condition:
-1036 233 def _end(self, raised: bool) -> None:
-1040 234 self._state = _FINISHED
-1042 235 for waiter in self._waiters:
-1045 236 waiter.add(self, raised)
-1048 237 self._condition.notify_all()
-1055 239 def set_result(self, result: T) -> None:
-1060 244 with self._condition:
-1063 245 if self._state >= _CANCELLED:
-1065 246 raise InvalidStateError(f"{_NAMES[self._state]}: {self!r}")
-1071 247 self._result.append(result)
-1072 248 self._end(False)
-l 1062 1073
-1076 249 self._invoke_callbacks()
-1083 251 def set_exception(self, exception: BaseException | None) -> None:
-1089 256 with self._condition:
-1092 257 if self._state >= _CANCELLED:
-1094 258 raise InvalidStateError(f"{_NAMES[self._state]}: {self!r}")
-1100 259 self._exception = exception
-1101 260 self._end(True)
-l 1091 1102
-1105 261 self._invoke_callbacks()
-1109 341 def __init__(self, done: set[Future[T]], not_done: set[Future[T]]) -> None:
-1112 342 self.done = done
-1113 343 self.not_done = not_done
-1118 345 def _pair(self) -> tuple[set[Future[T]], set[Future[T]]]:
-1120 347 return (self.done, self.not_done)
-1124 349 def __iter__(self) -> Iterator[set[Future[T]]]:
-1130 353 def __len__(self) -> int:
-1132 354 return 2
-1136 356 def __getitem__(self, i: int) -> set[Future[T]]:
-1141 357 return [self.done, self.not_done][i]
-1154 264 def _install[T](fs: list[Future[T]], waiter: _Waiter[T]) -> list[Future[T]]:
-1158 266 ended: list[Future[T]] = []
-1161 267 for f in fs:
-1162 268 with f._condition:
-1165 269 if f._state >= _NOTIFIED:
-1166 270 ended.append(f)
-1168 272 f._waiters.append(waiter)
-l 1164 1170
-1172 268 with f._condition:
-1174 273 return ended
-1178 276 def _remove[T](fs: list[Future[T]], waiter: _Waiter[T]) -> None:
-1183 277 for f in fs:
-1184 278 with f._condition:
-1187 279 if waiter in f._waiters:
-1188 280 f._waiters.remove(waiter)
-l 1186 1190
-1192 278 with f._condition:
-1197 283 def _distinct[T](fs: Iterable[Future[T]]) -> list[Future[T]]:
-1201 284 seen: set[Future[T]] = set()
-1202 285 out: list[Future[T]] = []
-1210 286 for f in fs:
-1212 287 if f not in seen:
-1213 288 seen.add(f)
-1214 289 out.append(f)
-1218 290 return out
-1251 360 def wait[T](fs: Iterable[Future[T]], timeout: float | None = None,
-1260 387 futures = _distinct(fs)
-1261 388 waiter: _Waiter[T] = _Waiter(len(futures), return_when == FIRST_COMPLETED, return_when == FIRST_EXCEPTION)
-1263 389 done = _install(futures, waiter)
-1264 390 with waiter.lock:
-1267 391 for f in done:
-1268 392 waiter.count(f._exception is not None)
-l 1266 1270
-1272 390 with waiter.lock:
-1273 393 if len(done) < len(futures):
-1274 394 if return_when != FIRST_COMPLETED and return_when != FIRST_EXCEPTION and return_when != ALL_COMPLETED:
-1276 395 _remove(futures, waiter)
-1278 396 raise ValueError(f"Invalid return condition: {return_when!r}")
-1281 397 waiter.event.wait(timeout)
-1282 398 _remove(futures, waiter)
-1286 399 with waiter.lock:
-1290 400 ended = set(done + waiter.finished)
-l 1288 1292
-1294 399 with waiter.lock:
-1296 401 return DoneAndNotDoneFutures(ended, {f for f in futures if f not in ended})
+804 124 return self._state == _CANCELLED or self._state == _NOTIFIED
+l 803 805
+806 123 with self._condition:
+811 126 def running(self) -> bool:
+816 128 with self._condition:
+817 129 return self._state == _RUNNING
+l 816 818
+819 128 with self._condition:
+824 131 def done(self) -> bool:
+829 133 with self._condition:
+830 134 return self._state >= _CANCELLED
+l 829 831
+832 133 with self._condition:
+846 136 def add_done_callback(self, fn: "Callable[[Future[T]], object]") -> None:
+851 148 with self._condition:
+854 149 if self._state < _CANCELLED:
+855 150 self._done_callbacks.append(fn)
+856 151 return
+l 853 859
+861 148 with self._condition:
+864 152 self._call_back(fn)
+870 154 def _wait(self, timeout: float | None) -> None:
+874 156 if self._state < _CANCELLED:
+875 157 self._condition.wait(timeout)
+877 158 if self._state == _CANCELLED or self._state == _NOTIFIED:
+880 159 raise CancelledError()
+882 160 if self._state != _FINISHED:
+884 161 raise TimeoutError()
+905 163 def result(self, timeout: float | None = None) -> T:
+912 181 with self._condition:
+915 182 self._wait(timeout)
+916 183 if self._exception is not None:
+918 184 raise self._exception
+924 185 return self._result[0]
+l 914 927
+929 181 with self._condition:
+949 187 def exception(self, timeout: float | None = None) -> BaseException | None:
+955 204 with self._condition:
+958 205 self._wait(timeout)
+959 206 return self._exception
+l 957 960
+962 204 with self._condition:
+977 209 def set_running_or_notify_cancel(self) -> bool:
+985 221 with self._condition:
+988 222 if self._state == _CANCELLED:
+989 223 self._state = _NOTIFIED
+990 224 for waiter in self._waiters:
+993 225 waiter.add(self, False)
+996 226 return False
+999 227 if self._state == _PENDING:
+1000 228 self._state = _RUNNING
+1001 229 return True
+1006 230 sys.stderr.write(f"Future {id(self)} in unexpected state: {_NAMES[self._state]}\n")
+1015 231 raise RuntimeError("Future in unexpected state")
+l 987 1017
+1019 221 with self._condition:
+1024 233 def _end(self, raised: bool) -> None:
+1028 234 self._state = _FINISHED
+1030 235 for waiter in self._waiters:
+1033 236 waiter.add(self, raised)
+1036 237 self._condition.notify_all()
+1043 239 def set_result(self, result: T) -> None:
+1048 244 with self._condition:
+1051 245 if self._state >= _CANCELLED:
+1053 246 raise InvalidStateError(f"{_NAMES[self._state]}: {self!r}")
+1059 247 self._result.append(result)
+1060 248 self._end(False)
+l 1050 1061
+1064 249 self._invoke_callbacks()
+1071 251 def set_exception(self, exception: BaseException | None) -> None:
+1077 256 with self._condition:
+1080 257 if self._state >= _CANCELLED:
+1082 258 raise InvalidStateError(f"{_NAMES[self._state]}: {self!r}")
+1088 259 self._exception = exception
+1089 260 self._end(True)
+l 1079 1090
+1093 261 self._invoke_callbacks()
+1097 341 def __init__(self, done: set[Future[T]], not_done: set[Future[T]]) -> None:
+1100 342 self.done = done
+1101 343 self.not_done = not_done
+1106 345 def _pair(self) -> tuple[set[Future[T]], set[Future[T]]]:
+1108 347 return (self.done, self.not_done)
+1112 349 def __iter__(self) -> Iterator[set[Future[T]]]:
+1118 353 def __len__(self) -> int:
+1120 354 return 2
+1124 356 def __getitem__(self, i: int) -> set[Future[T]]:
+1129 357 return [self.done, self.not_done][i]
+1142 264 def _install[T](fs: list[Future[T]], waiter: _Waiter[T]) -> list[Future[T]]:
+1146 266 ended: list[Future[T]] = []
+1147 267 for f in fs:
+1148 268 with f._condition:
+1149 269 if f._state >= _NOTIFIED:
+1150 270 ended.append(f)
+1152 272 f._waiters.append(waiter)
+l 1148 1154
+1156 273 return ended
+1160 276 def _remove[T](fs: list[Future[T]], waiter: _Waiter[T]) -> None:
+1165 277 for f in fs:
+1166 278 with f._condition:
+1169 279 if waiter in f._waiters:
+1170 280 f._waiters.remove(waiter)
+l 1168 1172
+1174 278 with f._condition:
+1179 283 def _distinct[T](fs: Iterable[Future[T]]) -> list[Future[T]]:
+1183 284 seen: set[Future[T]] = set()
+1184 285 out: list[Future[T]] = []
+1192 286 for f in fs:
+1194 287 if f not in seen:
+1195 288 seen.add(f)
+1196 289 out.append(f)
+1200 290 return out
+1233 360 def wait[T](fs: Iterable[Future[T]], timeout: float | None = None,
+1242 387 futures = _distinct(fs)
+1243 388 waiter: _Waiter[T] = _Waiter(len(futures), return_when == FIRST_COMPLETED, return_when == FIRST_EXCEPTION)
+1245 389 done = _install(futures, waiter)
+1246 390 with waiter.lock:
+1249 391 for f in done:
+1250 392 waiter.count(f._exception is not None)
+l 1248 1252
+1254 390 with waiter.lock:
+1255 393 if len(done) < len(futures):
+1256 394 if return_when != FIRST_COMPLETED and return_when != FIRST_EXCEPTION and return_when != ALL_COMPLETED:
+1258 395 _remove(futures, waiter)
+1260 396 raise ValueError(f"Invalid return condition: {return_when!r}")
+1263 397 waiter.event.wait(timeout)
+1264 398 _remove(futures, waiter)
+1268 399 with waiter.lock:
+1272 400 ended = set(done + waiter.finished)
+l 1270 1274
+1276 399 with waiter.lock:
+1278 401 return DoneAndNotDoneFutures(ended, {f for f in futures if f not in ended})
 file concurrent.futures._base.impl.cpp ../../stdlib/concurrent/futures/_base.py
 40 2 """Futures, and what waits for several of them.
 43 13 import threading
@@ -2121,119 +2119,119 @@ file concurrent.futures.thread.impl.cpp ../../stdlib/concurrent/futures/thread.p
 79 174 self.ended = False
 83 176 def number(self) -> int:
 88 177 with self.lock:
-91 178 self.made += 1
-92 179 return self.made - 1
-l 90 93
-95 177 with self.lock:
-100 181 def opened(self, executor: ThreadPoolExecutor) -> None:
-104 182 with self.lock:
-107 183 self.open.append(executor)
-108 184 if not self.told:
-109 185 self.told = True
-110 186 _at_end(self.end)
-l 106 112
-114 182 with self.lock:
-118 188 def closed(self, executor: ThreadPoolExecutor) -> None:
-122 189 with self.lock:
-125 190 if executor in self.open:
-126 191 self.open.remove(executor)
-l 124 128
-130 189 with self.lock:
-134 193 def end(self) -> None:
-141 194 with self.lock:
-144 195 self.ended = True
-145 196 still = list(self.open)
-l 143 146
-148 194 with self.lock:
-149 197 for executor in still:
-150 198 executor._wake()
-165 73 def __init__(self, max_workers: int | None = None, thread_name_prefix: str = "") -> None:
-170 81 if max_workers is None:
-171 82 max_workers = min(32, _usable_cores() + 4)
-174 83 if max_workers <= 0:
-176 84 raise ValueError("max_workers must be greater than 0")
-179 85 self._max_workers = max_workers
-182 86 self._work: deque[_Work] = deque()
-186 87 self._changed = threading.Condition(threading.Lock())
-189 88 self._idle = 0  # the threads that wait and that no call was given to
-190 89 self._threads: list[threading.Thread] = []
-192 90 self._shutdown = False
-194 91 self._thread_name_prefix = thread_name_prefix or f"ThreadPoolExecutor-{_pools.number()}"
-206 93 def _put(self, work: _Work) -> None:
-212 94 with self._changed:
-215 95 if self._shutdown:
-217 96 raise RuntimeError("cannot schedule new futures after shutdown")
-220 97 if _pools.ended:
-222 98 raise RuntimeError("cannot schedule new futures after interpreter shutdown")
-226 99 self._work.append(work)
-227 100 if self._idle > 0:
-228 101 self._idle -= 1
-229 102 self._changed.notify()
-230 103 elif len(self._threads) < self._max_workers:
-231 104 if len(self._threads) == 0:
-232 105 _pools.opened(self)
-237 106 thread = threading.Thread(name=f"{self._thread_name_prefix}_{len(self._threads)}", target=self._worker)
-246 107 thread.start()
-247 108 self._threads.append(thread)
-l 214 249
-251 94 with self._changed:
-256 110 def _next(self) -> _Work | None:
-261 112 with self._changed:
-264 113 while len(self._work) == 0:
-265 114 if self._shutdown or _pools.ended:
-266 115 return None
-269 116 self._idle += 1
-270 117 self._changed.wait()
-273 118 return self._work.popleft()
-l 263 275
-277 112 with self._changed:
-282 120 def _worker(self) -> None:
-286 121 while True:
-287 122 work = self._next()
-288 123 if work is None:
-289 124 return
-291 125 work.run()
-296 127 def _wake(self) -> None:
-300 128 with self._changed:
-303 129 self._changed.notify_all()
-l 302 304
-306 128 with self._changed:
-322 131 def shutdown(self, wait: bool = True, *, cancel_futures: bool = False) -> None:
-326 145 dropped: list[_Work] = []
-331 146 with self._changed:
-334 147 self._shutdown = True
-335 148 if cancel_futures:
-337 149 dropped = list(self._work)
-l 342 346
-l 347 348
-350 150 self._work.clear()
-352 151 self._changed.notify_all()
-l 333 353
-355 146 with self._changed:
-356 152 for work in dropped:
-357 153 work.cancel()
-359 154 _pools.closed(self)
-360 155 if wait:
-361 156 for thread in self._threads:
-364 157 thread.join()
-371 159 def __enter__(self) -> Self:
-373 160 return self
-377 162 def __exit__(self, exc_type: object, exc_val: object, exc_tb: object) -> None:
-382 163 self.shutdown(wait=True)
-391 35 def _usable_cores() -> int: ...
-397 40 def _at_end(run: Callable[[], None]) -> None: ...
-408 215 def call() -> Any:
-412 216 fn()
-413 217 return None
-417 214 def _none0(fn: Callable[[], None]) -> Callable[[], Any]:
-419 215 def call() -> Any:
-420 218 return call
-428 330 def _end_time(timeout: float | None) -> float:
-430 331 return 0.0 if timeout is None else timeout + time.monotonic()
-438 3 """Implements ThreadPoolExecutor.
-442 26 from ._base import Future
-444 201 _pools = _Pools()
-450 3 """Implements ThreadPoolExecutor.
+89 178 self.made += 1
+90 179 return self.made - 1
+l 88 91
+92 177 with self.lock:
+96 181 def opened(self, executor: ThreadPoolExecutor) -> None:
+100 182 with self.lock:
+103 183 self.open.append(executor)
+104 184 if not self.told:
+105 185 self.told = True
+106 186 _at_end(self.end)
+l 102 108
+110 182 with self.lock:
+114 188 def closed(self, executor: ThreadPoolExecutor) -> None:
+118 189 with self.lock:
+121 190 if executor in self.open:
+122 191 self.open.remove(executor)
+l 120 124
+126 189 with self.lock:
+130 193 def end(self) -> None:
+137 194 with self.lock:
+140 195 self.ended = True
+141 196 still = list(self.open)
+l 139 142
+144 194 with self.lock:
+145 197 for executor in still:
+146 198 executor._wake()
+161 73 def __init__(self, max_workers: int | None = None, thread_name_prefix: str = "") -> None:
+166 81 if max_workers is None:
+167 82 max_workers = min(32, _usable_cores() + 4)
+170 83 if max_workers <= 0:
+172 84 raise ValueError("max_workers must be greater than 0")
+175 85 self._max_workers = max_workers
+178 86 self._work: deque[_Work] = deque()
+182 87 self._changed = threading.Condition(threading.Lock())
+185 88 self._idle = 0  # the threads that wait and that no call was given to
+186 89 self._threads: list[threading.Thread] = []
+188 90 self._shutdown = False
+190 91 self._thread_name_prefix = thread_name_prefix or f"ThreadPoolExecutor-{_pools.number()}"
+202 93 def _put(self, work: _Work) -> None:
+208 94 with self._changed:
+211 95 if self._shutdown:
+213 96 raise RuntimeError("cannot schedule new futures after shutdown")
+216 97 if _pools.ended:
+218 98 raise RuntimeError("cannot schedule new futures after interpreter shutdown")
+222 99 self._work.append(work)
+223 100 if self._idle > 0:
+224 101 self._idle -= 1
+225 102 self._changed.notify()
+226 103 elif len(self._threads) < self._max_workers:
+227 104 if len(self._threads) == 0:
+228 105 _pools.opened(self)
+233 106 thread = threading.Thread(name=f"{self._thread_name_prefix}_{len(self._threads)}", target=self._worker)
+242 107 thread.start()
+243 108 self._threads.append(thread)
+l 210 245
+247 94 with self._changed:
+252 110 def _next(self) -> _Work | None:
+257 112 with self._changed:
+260 113 while len(self._work) == 0:
+261 114 if self._shutdown or _pools.ended:
+262 115 return None
+265 116 self._idle += 1
+266 117 self._changed.wait()
+269 118 return self._work.popleft()
+l 259 271
+273 112 with self._changed:
+278 120 def _worker(self) -> None:
+282 121 while True:
+283 122 work = self._next()
+284 123 if work is None:
+285 124 return
+287 125 work.run()
+292 127 def _wake(self) -> None:
+296 128 with self._changed:
+299 129 self._changed.notify_all()
+l 298 300
+302 128 with self._changed:
+318 131 def shutdown(self, wait: bool = True, *, cancel_futures: bool = False) -> None:
+322 145 dropped: list[_Work] = []
+327 146 with self._changed:
+330 147 self._shutdown = True
+331 148 if cancel_futures:
+333 149 dropped = list(self._work)
+l 338 342
+l 343 344
+346 150 self._work.clear()
+348 151 self._changed.notify_all()
+l 329 349
+351 146 with self._changed:
+352 152 for work in dropped:
+353 153 work.cancel()
+355 154 _pools.closed(self)
+356 155 if wait:
+357 156 for thread in self._threads:
+360 157 thread.join()
+367 159 def __enter__(self) -> Self:
+369 160 return self
+373 162 def __exit__(self, exc_type: object, exc_val: object, exc_tb: object) -> None:
+378 163 self.shutdown(wait=True)
+387 35 def _usable_cores() -> int: ...
+393 40 def _at_end(run: Callable[[], None]) -> None: ...
+404 215 def call() -> Any:
+408 216 fn()
+409 217 return None
+413 214 def _none0(fn: Callable[[], None]) -> Callable[[], Any]:
+415 215 def call() -> Any:
+416 218 return call
+424 330 def _end_time(timeout: float | None) -> float:
+426 331 return 0.0 if timeout is None else timeout + time.monotonic()
+434 3 """Implements ThreadPoolExecutor.
+438 26 from ._base import Future
+440 201 _pools = _Pools()
+446 3 """Implements ThreadPoolExecutor.
 file concurrent.futures.cppm ../../stdlib/concurrent/futures/__init__.py
 file concurrent.futures.impl.cpp ../../stdlib/concurrent/futures/__init__.py
 30 8 from ._base import (ALL_COMPLETED, FIRST_COMPLETED, FIRST_EXCEPTION, BrokenExecutor, CancelledError, Future,

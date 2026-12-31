@@ -33,10 +33,7 @@ Int total(list<Int> xs)
 {
     SNK_DEF("total", 10, Int);
 
-    // L11: t = xs[0] * 0
-    Int item_1{};
-    SNK_REQUIRE(xs.item(0, item_1), 11);
-    Int t = item_1 * 0;
+    Int t = xs.unchecked(0) * 0;
     for (Int x : xs) {  SNK_GC_WITH(xs, t, x); SNK_POLL(12);
         t = py::own::add<1>(t, x);
     }

@@ -68,7 +68,7 @@ bool same(str s)
 
     list<str> comp;
             SNK_ROOTS(s, comp, (py::shadow::ErasedWide) held, (str) c, (list<str>) chars, (Int) i,
-                    (py::shadow::ErasedWide) held_2, (str) tmp_1, (list<str>) tmp_2, (Int) tmp_3);
+                    (py::shadow::ErasedWide) held_2, (str) tmp_1, (list<str>) tmp_2);
     {
         auto&& held = s.chars();  SNK_KEEP(held); SNK_GC();
         for (str c : held) {  SNK_KEEP(c); SNK_GC_POLL(26);
@@ -110,7 +110,7 @@ bool same(str s)
         list<str> tmp_2 = chars.slice(a, b, 3);  SNK_KEEP(tmp_2); SNK_CHECK(39);
         bool or_1 = tmp_1 != str("").join(tmp_2);  SNK_DROP(tmp_1, tmp_2);
         if (!or_1) {
-            Int tmp_3 = s.find(chars.unchecked(j), a);  SNK_KEEP(tmp_3);
+            Int tmp_3 = s.find(chars.unchecked(j), a);
             std::int64_t index_from_1 = str_index_compare::index_from(chars,
                     py::line_arg(chars.unchecked(j)), a.value());  SNK_CHECK(40);
             or_1 = tmp_3 != py::small(index_from_1);
@@ -139,28 +139,17 @@ std::int64_t index_from(list<str> chars, str c, std::int64_t start)
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(chars, c, i_range_1);
         Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_GC_WITH(chars, c, i_range_1, i_big_1); SNK_POLL(48);
-            // L49: if chars[i] == c:
-            //          return i
-            str item_1{};
-            SNK_REQUIRE(chars.item(i_big_1, item_1), 49);
-            if (item_1 == c) {
+        for (; i_range_1.next(i_big_1); ) {  SNK_POLL(48);
+            if (chars.unchecked(i_big_1.value()) == c) {
                 return i_big_1.value();
             }
         }
-                SNK_GC();
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(48);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
-                // L49: if chars[i] == c:
-                //          return i
-                str item_2{};
-                SNK_REQUIRE(chars.item(i, item_2), 49);
-                if (item_2 == c) {
+                if (chars.unchecked(i) == c) {
                     return i;
                 }
             }

@@ -62,15 +62,15 @@ f 154 175 70 fixed
 178 80 def main() -> None:
 182 81 n = 2**53
 184 82 print(same(n), same(n + 1), count_below(n - 2, n + 4, n + 1), count_range(n + 2))
-190 83 literals(n)
-191 84 literals(n + 2)
-192 85 top = 2**62 - 1 + 2**62
-193 86 limits(top, -top - 1)
-194 87 negatives(-n)
-195 88 negatives(-n - 1)
-196 89 counters(n + 1)
-197 90 constants(n)
-198 91 constants(n + 1)
-199 92 floats(n, n + 1)
-200 93 fixed(top)
-f 179 201 80 main
+189 83 literals(n)
+190 84 literals(n + 2)
+191 85 top = 2**62 - 1 + 2**62
+192 86 limits(top, -top - 1)
+193 87 negatives(-n)
+194 88 negatives(-n - 1)
+195 89 counters(n + 1)
+196 90 constants(n)
+197 91 constants(n + 1)
+198 92 floats(n, n + 1)
+199 93 fixed(top)
+f 179 200 80 main

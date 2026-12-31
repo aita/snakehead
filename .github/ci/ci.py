@@ -320,6 +320,7 @@ JOBS = [
         py("tests/model_test.py", "--seed", "1", "--count", "60", "--vm"),
         py("tests/ranges_random_test.py", "--seed", "1", "--count", "20"),
         py("tests/field_ranges_random_test.py", "--seed", "1", "--count", "20"),
+        py("tests/entry_facts_random_test.py", "--seed", "1", "--count", "20"),
         py("tests/quick_loops_random_test.py", "--seeds", "0:20"),
         py("tests/quick_random_test.py", "--seeds", "0:2"),
         py("tests/generic_optional_random_test.py", "--seeds", "0:20", "--vm"),

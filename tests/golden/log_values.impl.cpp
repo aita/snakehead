@@ -114,7 +114,7 @@ void fail(std::int64_t depth)
         // L73: raise ValueError("bad\nvalue")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("bad\nvalue"))), 73);
     }
-    log_values::fail(py::counted_to(depth - 1, "fail(depth)"));  SNK_CHECK_GC(74);
+    log_values::fail(depth - 1);  SNK_CHECK(74);
 }
 
 // L77: def scalars() -> None:
@@ -673,7 +673,7 @@ void exceptions()
             (Optional<dict<str, Any>>) made_146_60_);
 
     SNK_TRY {
-        log_values::fail(1);  SNK_CHECK_GC(126);
+        log_values::fail(1);  SNK_CHECK(126);
     } SNK_EXCEPT(ValueError, e) {
         if (py::log::on<"log_values", 40>()) {
             Optional<dict<str, Any>> made_128_36_ =
@@ -713,7 +713,7 @@ void exceptions()
     } SNK_END_TRY
     SNK_TRY {
         SNK_TRY {
-            log_values::fail(0);  SNK_CHECK_GC(134);
+            log_values::fail(0);  SNK_CHECK(134);
         } SNK_EXCEPT(ValueError, e) {
             // L136: raise KeyError("k") from e
             SNK_RAISE(py::with_cause(py::exception_with<KeyError>(py::box(str("k"))), e), 136);
@@ -733,7 +733,7 @@ void exceptions()
     } SNK_END_TRY
     SNK_TRY {
         SNK_TRY {
-            log_values::fail(0);  SNK_CHECK_GC(141);
+            log_values::fail(0);  SNK_CHECK(141);
         } SNK_EXCEPT(ValueError) {
             // L143: raise KeyError()
             SNK_RAISE(py::exception_with<KeyError>(), 143);

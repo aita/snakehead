@@ -193,17 +193,17 @@ bool published(Shared* s)
 {
     SNK_DEF("published", 111, bool);
 
-    bool good = true;  SNK_ROOTS(s, (Int) got);
+    bool good = true;
     for (std::int64_t _ = 0; _ < 300; ) {  SNK_POLL(114);
         const std::int64_t _end_1 = py::range_block_end(_, 300, 1);
         for (; _ < _end_1; _++) {
             py::store(s->count, 0);
             py::store(s, s->box, nullptr);
-            Int got = 0;  SNK_KEEP(got);
+            Int got = 0;
             while (got == 0) {  SNK_POLL(118);
                 Node* box = py::load(s->box);
                 if (box != none) {
-                    got = py::load(box->n);  SNK_KEEP(got);
+                    got = py::load(box->n);
                 }
             }
             if (py::small(py::load(s->count)) != got) {

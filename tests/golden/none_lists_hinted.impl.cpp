@@ -44,9 +44,9 @@ Int f(std::int64_t k)
     list<Optional<Int>> ys = comp;  SNK_KEEP(ys); SNK_DROP(comp);
     list<Optional<str>> zs{Optional<str>{py::nothing}, Optional<str>{py::nothing}};  SNK_KEEP(zs);
     list<Optional<Int>> ws = list<Optional<Int>>::filled(3, Optional<Int>{py::nothing});
-            SNK_KEEP(ws);
-    SNK_REQUIRE(xs.put(0, py::init(py::make<D>(), 3)), 9);
-    SNK_REQUIRE(ys.put(1, Optional<Int>{py::some, 5}), 9);  SNK_GC();
+            SNK_KEEP(ws); SNK_GC();
+    xs.set_unchecked(0, py::init(py::make<D>(), 3));
+    ys.set_unchecked(1, Optional<Int>{py::some, 5});
     zs.set_unchecked(0, Optional<str>{py::some, "a"});
     ws.set_unchecked(2, Optional<Int>{py::some, 1});
     D* x = xs.unchecked(0);

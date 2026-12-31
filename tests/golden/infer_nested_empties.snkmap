@@ -37,80 +37,80 @@ f 98 106 28 group_c
 113 40 [[] for _ in range(n)])
 120 39 g = (
 121 41 for x in xs:
-123 42 g[x % n].append(x)
-129 43 return g
-f 110 130 38 buckets
-133 49 def graph(es):
-137 50 g = {}
-139 51 for a, b in es:
-141 52 g.setdefault(a, {})
-143 53 g[a][b] = 1.5
-147 54 return g
-f 134 148 49 graph
-151 57 def rows(n):
-155 58 m = []
-156 59 for i in range(n):
-159 60 m.append([])
-160 61 for j in range(i):
-163 62 m[i].append(j)
-168 63 return m
-f 152 169 57 rows
-172 69 def countdown(n):
-177 70 if n == 0:
-178 71 return []
-181 72 return [n] + countdown(n - 1)
-f 173 185 69 countdown
-188 75 def pair(n):
-192 76 if n == 0:
-193 77 return (0, [])
-195 78 return (n, [str(n)])
-f 189 196 75 pair
-199 81 def table(n):
-203 82 if n < 0:
-204 83 return {}
-206 84 return {n: "x"}
-f 200 207 81 table
-210 90 def h(xs):
-214 91 out = None
-215 92 for x in xs:
-216 93 if out is None:
-217 94 out = []
-219 95 out.append(x)
-221 96 return out
-f 211 222 90 h
-225 99 def adj(es):
-229 100 d = {}
-234 101 for a, b in es:
-236 102 if a not in d:
-237 103 d[a] = set()
-240 104 d[a].add(b)
-245 105 return {k: sorted(v) for k, v in d.items()}
-f 226 256 99 adj
-259 129 def comp(n):
-263 131 {i: [] for i in range(n)})
-272 130 d = (
-274 132 d[0].append("s")
-277 134 {i: set() for i in range(n)})
-284 133 e = (
-286 135 e[1].add(2.5)
-289 136 return d, e
-f 260 290 129 comp
-293 139 def deep(ps):
-297 140 t = {}
-300 141 for a, b, v in ps:
-303 142 t.setdefault(a, {}).setdefault(b, []).append(v)
-307 143 return t
-f 294 308 139 deep
-311 12 print(f(3), f(0))
-327 25 print(group([1, 2, 3]))
-331 35 print(group_c(["a", "bb", "c"]))
-336 46 print(buckets([1, 2, 3], 2))
-341 66 print(graph([("a", "b"), ("a", "c")]), rows(3))
-348 87 print(countdown(3), pair(0), pair(2), table(-1), table(2))
-360 108 print(h([1, 2]), h([]), adj([(1, 2), (1, 3)]))
-371 124 g = G()
-373 125 g.add(1, "x")
-374 126 print(g.edges, g.grid)
-377 146 print(comp(2), deep([(1, "a", 2.0), (1, "b", 3.0)]))
-f 312 384 1 <module>
-388 12 print(f(3), f(0))
+122 42 g[x % n].append(x)
+124 43 return g
+f 110 125 38 buckets
+128 49 def graph(es):
+132 50 g = {}
+134 51 for a, b in es:
+136 52 g.setdefault(a, {})
+138 53 g[a][b] = 1.5
+142 54 return g
+f 129 143 49 graph
+146 57 def rows(n):
+150 58 m = []
+151 59 for i in range(n):
+154 60 m.append([])
+155 61 for j in range(i):
+158 62 m[i].append(j)
+163 63 return m
+f 147 164 57 rows
+167 69 def countdown(n):
+172 70 if n == 0:
+173 71 return []
+176 72 return [n] + countdown(n - 1)
+f 168 180 69 countdown
+183 75 def pair(n):
+187 76 if n == 0:
+188 77 return (0, [])
+190 78 return (n, [str(n)])
+f 184 191 75 pair
+194 81 def table(n):
+198 82 if n < 0:
+199 83 return {}
+201 84 return {n: "x"}
+f 195 202 81 table
+205 90 def h(xs):
+209 91 out = None
+210 92 for x in xs:
+211 93 if out is None:
+212 94 out = []
+214 95 out.append(x)
+216 96 return out
+f 206 217 90 h
+220 99 def adj(es):
+224 100 d = {}
+229 101 for a, b in es:
+231 102 if a not in d:
+232 103 d[a] = set()
+235 104 d[a].add(b)
+240 105 return {k: sorted(v) for k, v in d.items()}
+f 221 251 99 adj
+254 129 def comp(n):
+258 131 {i: [] for i in range(n)})
+267 130 d = (
+269 132 d[0].append("s")
+272 134 {i: set() for i in range(n)})
+279 133 e = (
+281 135 e[1].add(2.5)
+284 136 return d, e
+f 255 285 129 comp
+288 139 def deep(ps):
+292 140 t = {}
+295 141 for a, b, v in ps:
+298 142 t.setdefault(a, {}).setdefault(b, []).append(v)
+302 143 return t
+f 289 303 139 deep
+306 12 print(f(3), f(0))
+322 25 print(group([1, 2, 3]))
+326 35 print(group_c(["a", "bb", "c"]))
+331 46 print(buckets([1, 2, 3], 2))
+336 66 print(graph([("a", "b"), ("a", "c")]), rows(3))
+343 87 print(countdown(3), pair(0), pair(2), table(-1), table(2))
+355 108 print(h([1, 2]), h([]), adj([(1, 2), (1, 3)]))
+366 124 g = G()
+368 125 g.add(1, "x")
+369 126 print(g.edges, g.grid)
+372 146 print(comp(2), deep([(1, "a", 2.0), (1, "b", 3.0)]))
+f 307 379 1 <module>
+383 12 print(f(3), f(0))

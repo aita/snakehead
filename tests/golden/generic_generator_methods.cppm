@@ -1019,8 +1019,8 @@ template <class T> void Box<T>::swap(std::int64_t i, std::int64_t j)
     // L24: self.items[i] = self.items[j]
     T item_2 = py::unfilled<T>();
     SNK_REQUIRE(this->items.item(j, item_2), 24);
-    this->items.set(i, item_2);
-    this->items.set(j, a);
+    this->items.set_unchecked(i, item_2);
+    this->items.set_unchecked(j, a);
 }
 
 // L27: def walk(self) -> Iterator[T]:

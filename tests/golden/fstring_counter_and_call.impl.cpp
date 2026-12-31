@@ -33,12 +33,11 @@ SNK_SMALL str one(Int n)
 // L9: def two(a: list[int]) -> str:
 SNK_SMALL str two(list<Int> a)
 {
-    SNK_DEF("two", 9, str);
+    SNK_DEF("two", 9, str);  SNK_ROOTS(a, (str) one_1);
 
     // L10: return f"{one(a[0])} {one(1)}"
-    Int item_1{};
-    SNK_REQUIRE(a.item(0, item_1), 10);  SNK_ROOTS((str) one_1);
-    str one_1 = fstring_counter_and_call::one(item_1);  SNK_KEEP(one_1); SNK_CHECK_GC(10);
+    str one_1 = fstring_counter_and_call::one(a.unchecked(0));
+            SNK_KEEP(one_1); SNK_DROP(a); SNK_CHECK_GC(10);
     str one_2 = fstring_counter_and_call::one(1);  SNK_CHECK(10);
     return py::format(one_1, " ", one_2);
 }

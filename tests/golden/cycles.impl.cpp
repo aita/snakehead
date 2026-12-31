@@ -58,9 +58,8 @@ std::int64_t Counter::down(std::int64_t n)
     if (n == 0) {
         return 0;
     }
-            SNK_ROOTS(this);
     // L50: return self.down(n - 1) + 1
-    std::int64_t down_1 = down(py::counted_to(n - 1, "Counter.down(n)"));  SNK_CHECK_GC(50);
+    std::int64_t down_1 = down(n - 1);  SNK_CHECK(50);
     return py::counted_to(down_1 + 1, "Counter.down(return)");
 }
 

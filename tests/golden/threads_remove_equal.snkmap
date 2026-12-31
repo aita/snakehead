@@ -107,6 +107,6 @@ f 48 70 28 work
 158 40 t.start()
 163 41 for t in ts:
 172 42 t.join()
-180 43 print(len(PS), P(True, 1) in PS, len(SS), [s.n for s in SS].count(0), len(US), US.count("other"), len(NS), NS.count(3))
-f 74 199 1 <module>
-203 2 """xs.remove(x) by threads at once, where the elements compare by their __eq__: one equal element goes for each."""
+179 43 print(len(PS), P(True, 1) in PS, len(SS), [s.n for s in SS].count(0), len(US), US.count("other"), len(NS), NS.count(3))
+f 74 198 1 <module>
+202 2 """xs.remove(x) by threads at once, where the elements compare by their __eq__: one equal element goes for each."""

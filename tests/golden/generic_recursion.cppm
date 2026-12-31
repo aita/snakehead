@@ -72,8 +72,8 @@ template <class T> std::int64_t Node<T>::count()
         return 1;
     }
     // L66: return 1 + self.next.count()
-    SNK_REQUIRE(py::not_none_attr_ok(this->next, "count"), 66);  SNK_ROOTS(this);
-    std::int64_t count_1 = py::not_none(this->next)->count();  SNK_CHECK_GC(66);
+    SNK_REQUIRE(py::not_none_attr_ok(this->next, "count"), 66);
+    std::int64_t count_1 = py::not_none(this->next)->count();  SNK_CHECK(66);
     return py::counted_to(1 + count_1, "Node.count(return)");
 }
 

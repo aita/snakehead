@@ -33,7 +33,7 @@ Int walk(::snk::arcade::board::Board* b, list<Move> moves)
     std::int64_t row = 0;
     std::int64_t col = 0;
     std::int64_t step = 1;
-    for (Move m : moves) {  SNK_GC_WITH(b, moves, m); SNK_POLL(18);
+    for (Move m : moves) {  SNK_POLL(18);
         if (m == Move::RIGHT) {
             col += 1;
         } else {

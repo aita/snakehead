@@ -38,9 +38,9 @@ std::int64_t Walker::walk(std::int64_t n)
 {
     SNK_DEF_RECURSIVE("walk", 32, std::int64_t);
 
-    this->steps = py::counted(this->steps, 1, "Walker.steps");  SNK_ROOTS(this);
+    this->steps = py::counted(this->steps, 1, "Walker.steps");
     // L34: return self.walk(n + 1) + 1
-    std::int64_t walk_1 = walk(py::counted_to(n + 1, "Walker.walk(n)"));  SNK_CHECK_GC(34);
+    std::int64_t walk_1 = walk(py::counted_to(n + 1, "Walker.walk(n)"));  SNK_CHECK(34);
     return py::counted_to(walk_1 + 1, "Walker.walk(return)");
 }
 
@@ -57,13 +57,14 @@ SNK_SMALL str Deep::repr_()
 
     py::Unrooted unrooted_;
     // L116: return "Deep" + str(down(0) if self.n == 2 else self.n)
-    Int value_1;  SNK_ROOTS(this, value_1, (str) value_2);
+    Int value_1;
     if (this->n == 2) {
-        std::int64_t down_1 = recursion_caught::down(0);  SNK_CHECK_GC(116);
-        value_1 = py::small(down_1);  SNK_KEEP(value_1);
+        std::int64_t down_1 = recursion_caught::down(0);  SNK_CHECK(116);
+        value_1 = py::small(down_1);
     } else {
-        value_1 = py::small(this->n);  SNK_KEEP(value_1);
+        value_1 = py::small(this->n);
     }
+            SNK_ROOTS(value_1, (str) value_2);
     str value_2 = py::format("Deep", value_1);  SNK_KEEP(value_2); SNK_CHECK_GC(116);
     return value_2;
 }
@@ -73,9 +74,8 @@ SNK_SMALL bool Deep::eq_(Deep* other)
 {
     SNK_DEF("__eq__", 118, bool);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(other);
     // L119: return isinstance(other, Deep) and down(0) == other.n
-    std::int64_t down_1 = recursion_caught::down(0);  SNK_CHECK_GC(119);
+    std::int64_t down_1 = recursion_caught::down(0);  SNK_CHECK(119);
     return down_1 == other->n;
 }
 
@@ -262,8 +262,7 @@ std::int64_t down(std::int64_t n)
 
     recursion_caught::reached = py::stored_global<Int>(n);
     // L14: return down(n + 1) + 1
-    std::int64_t down_1 = recursion_caught::down(py::counted_to(n + 1, "down(n)"));
-            SNK_CHECK_GC(14);
+    std::int64_t down_1 = recursion_caught::down(py::counted_to(n + 1, "down(n)"));  SNK_CHECK(14);
     return py::counted_to(down_1 + 1, "down(return)");
 }
 
@@ -273,12 +272,12 @@ void plain()
     SNK_DEF("plain", 17, void);
 
     SNK_TRY {
-        recursion_caught::down(0);  SNK_CHECK_GC(19);
+        recursion_caught::down(0);  SNK_CHECK(19);
     } SNK_EXCEPT(RecursionError) {
         py::print("caught at", recursion_caught::reached);  SNK_CHECK_GC(21);
     } SNK_END_TRY
     SNK_TRY {
-        recursion_caught::down(0);  SNK_CHECK_GC(23);
+        recursion_caught::down(0);  SNK_CHECK(23);
     } SNK_EXCEPT(RecursionError, e) {
         py::print("again at", recursion_caught::reached, py::type_attr_name(py::type_of(e)));
                 SNK_CHECK_GC(25);
@@ -411,12 +410,12 @@ SNK_SMALL Int key(Int n)
     SNK_DEF("key", 99, Int);
 
     // L100: return down(0) if n == 2 else n
-    Int value_1;  SNK_ROOTS(n, value_1);
+    Int value_1;
     if (n == 2) {
-        std::int64_t down_1 = recursion_caught::down(0);  SNK_CHECK_GC(100);
-        value_1 = py::small(down_1);  SNK_KEEP(value_1);
+        std::int64_t down_1 = recursion_caught::down(0);  SNK_CHECK(100);
+        value_1 = py::small(down_1);
     } else {
-        value_1 = n;  SNK_KEEP(value_1);
+        value_1 = n;
     }
     return value_1;
 }

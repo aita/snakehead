@@ -37,33 +37,32 @@ g 41
 202 49 def __init__(self, by: float) -> None:
 204 50 self.by = by
 208 40 def item(xs: list[str], i: SupportsIndex) -> str:
-213 41 return xs[i]
-f 209 216 40 item
-219 44 def size(x: SupportsAbs[int], y: SupportsAbs[float]) -> float:
-222 45 return abs(x) + abs(y)
-227 56 def show(m: More) -> str:
-232 57 return f"{m['id']} {m.get('note')} {'at' in m} {len(m)}"
-f 228 238 56 show
-241 60 def main() -> None:
-259 61 p = Point(3, 0.5)
-260 62 print(p, p.x, p.y, p == Point(3, 0.5), Point(y=1.5, x=2), Empty())
-261 63 movie: Movie = {"title": "Alien", "year": 1979}
-262 64 part: Partial = {"size": 3}
-263 65 print(movie, movie["year"], part, part.get("name"), "name" in part)
-267 66 more: More = {"id": 1, "note": "n"}
-270 67 print(more, show(more), show({"id": 2, "at": p, "tag": "t"}))
-274 68 most: Most = {"last": True, "id": 4}
-276 69 print(most, most["last"])
-277 70 both: Both = {"title": "Aliens", "year": 1986, "rate": 8.5}
-279 71 both["size"] = 9
-280 72 print(both)
-282 73 print(whole(2.75), whole(-3), ratio(3, 2), ratio(1.5, 0.5), ratio(1, 4.0))
-290 74 print(item(["a", "b"], 1), size(-3, -2.5), Scale(2.0).of(3.9), Scale(0.5).of(4, times=3))
-295 75 try:
-297 76 print(ratio(1, 0.0))
-l 296 299
-301 78 print(e)
-l 300 303
-f 242 304 60 main
-307 81 main()
-f 308 312 1 <module>
+210 41 return xs[i]
+214 44 def size(x: SupportsAbs[int], y: SupportsAbs[float]) -> float:
+217 45 return abs(x) + abs(y)
+222 56 def show(m: More) -> str:
+227 57 return f"{m['id']} {m.get('note')} {'at' in m} {len(m)}"
+f 223 233 56 show
+236 60 def main() -> None:
+254 61 p = Point(3, 0.5)
+255 62 print(p, p.x, p.y, p == Point(3, 0.5), Point(y=1.5, x=2), Empty())
+256 63 movie: Movie = {"title": "Alien", "year": 1979}
+257 64 part: Partial = {"size": 3}
+258 65 print(movie, movie["year"], part, part.get("name"), "name" in part)
+262 66 more: More = {"id": 1, "note": "n"}
+265 67 print(more, show(more), show({"id": 2, "at": p, "tag": "t"}))
+269 68 most: Most = {"last": True, "id": 4}
+271 69 print(most, most["last"])
+272 70 both: Both = {"title": "Aliens", "year": 1986, "rate": 8.5}
+274 71 both["size"] = 9
+275 72 print(both)
+277 73 print(whole(2.75), whole(-3), ratio(3, 2), ratio(1.5, 0.5), ratio(1, 4.0))
+285 74 print(item(["a", "b"], 1), size(-3, -2.5), Scale(2.0).of(3.9), Scale(0.5).of(4, times=3))
+290 75 try:
+292 76 print(ratio(1, 0.0))
+l 291 294
+296 78 print(e)
+l 295 298
+f 237 299 60 main
+302 81 main()
+f 303 307 1 <module>

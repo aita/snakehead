@@ -30,10 +30,10 @@ std::int64_t work(std::int64_t n)
     SNK_DEF("work", 10, std::int64_t);
 
     std::int64_t total = 0;
-    for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(12);
+    for (std::int64_t i = 0; i < n; ) {  SNK_POLL(12);
         const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
         for (; i < i_end_1; i++) {
-            if (i == 3) {  SNK_GC();
+            if (i == 3) {
                 // L14: raise Stop("at", i)
                 SNK_RAISE(py::exception_with<Stop>(py::box(str("at")), py::box(Int(i))), 14);
             }
@@ -51,7 +51,7 @@ str guarded(std::int64_t n)
     str result = {};  SNK_ROOTS(result, (str) tmp_1);
     SNK_TRY {
         // L21: return str(work(n))
-        std::int64_t work_1 = keyboard_interrupt::work(n);  SNK_CHECK_GC(21);
+        std::int64_t work_1 = keyboard_interrupt::work(n);  SNK_CHECK(21);
         str tmp_1 = py::to_str(Int(work_1));  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
         result = tmp_1;  SNK_KEEP(result);
     } SNK_EXCEPT(Exception) {

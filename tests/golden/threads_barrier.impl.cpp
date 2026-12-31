@@ -26,13 +26,13 @@ constexpr const char* snk_file_ = "threads_barrier.py";
 // L13: def note(text: str) -> None:
 void note(str text)
 {
-    SNK_DEF("note", 13, void);  SNK_ROOTS(text, (py::shadow::ErasedWide) held);
+    SNK_DEF("note", 13, void);
 
     {
-        auto held = py::load_global(threads_barrier::lock);  SNK_KEEP(held);
+        auto held = py::load_global(threads_barrier::lock);
         SNK_WITH(held, 14, bool) {
             py::load_global(threads_barrier::log).append(text);
-        } SNK_END_WITH  SNK_GC();
+        } SNK_END_WITH
     }
             SNK_PASS();
 }
@@ -63,8 +63,7 @@ SNK_SMALL void action()
 void run(::snk::threading::Barrier* barrier, list<Int> indexes)
 {
     SNK_DEF_RECURSIVE("run", 33, void);
-    SNK_ROOTS(barrier, indexes, (py::shadow::ErasedWide) held, (Int) i,
-            (py::shadow::ErasedWide) held_2);
+    SNK_ROOTS(barrier, indexes, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
 
     for (std::int64_t _ = 0; _ < 50; ) {  SNK_GC_POLL(34);
         const std::int64_t _end_1 = py::range_block_end(_, 50, 1);
@@ -79,7 +78,7 @@ void run(::snk::threading::Barrier* barrier, list<Int> indexes)
                 } SNK_END_WITH
             }
                     SNK_PASS();
-            Int i = barrier->wait(Optional<double>{py::nothing});  SNK_KEEP(i); SNK_CHECK(37);
+            Int i = barrier->wait(Optional<double>{py::nothing});  SNK_CHECK(37);
             {
                 auto held_2 = py::load_global(threads_barrier::lock);  SNK_KEEP(held_2);
                 SNK_WITH(held_2, 38, bool) {
@@ -169,7 +168,7 @@ void waits(::snk::threading::Barrier* barrier, Optional<double> timeout)
 // L67: def until_waiting(barrier: Barrier, n: int) -> None:
 void until_waiting(::snk::threading::Barrier* barrier, std::int64_t n)
 {
-    SNK_DEF("until_waiting", 67, void);  SNK_ROOTS(barrier);
+    SNK_DEF("until_waiting", 67, void);
 
     while (barrier->n_waiting() < py::small(n)) {  SNK_POLL(68);
     }

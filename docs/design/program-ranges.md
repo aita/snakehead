@@ -56,8 +56,8 @@ nor the order is trusted. `tests/field_ranges_cost_test.py` has the programs tha
 
 **Counters.** `self.n += 1` has no bound, and a proof would need one of the steps a program takes. So a field that has no range is held as a machine integer all the
 same where every store into it is within 2**48, or a step of at most 256: `+=` or `-=`, or `self.last = n + 1` with `n` another place that is stepped (a counter, or a parameter: below). Each step is `snakehead::counted(n, 1, "C.n")`, one comparison
-with the end of the small ints, and past it the program stops with a fatal error ([differences.md](../differences.md)). The limit is that of the other fields, 62 bits and not the
-64 of an overflow test: so a read is that of any proven small int, with no case of a big one that it would have to make. It is an error that no
+with the end of 61 bits, and past it the program stops with a fatal error ([differences.md](../differences.md)). The limit is one bit under the small ints and not the
+64 of an overflow test: so a read is that of any proven small int, with no case of a big one that it would have to make, and what the program makes of it (`n - 1`, `i + j` of two) is one too. It is an error that no
 `try` catches rather than an exception, because an exception would give each method that counts something to raise, and its callers a test. What the test leaves is a range as any other, and other places are proven
 from it. A field that steps one way alone keeps its other bound: from 0 up it is never negative.
 
@@ -98,16 +98,17 @@ A parameter or a result of plain `int` whose every value is proven to be a small
 fixed point as the fields, in the same table of the same module (`Field_ranges.params`), since each gives the other its range: `self.size = size`, `self.f(self.n)`, `return self.seed`.
 
 ```python
-def _permute(self, n: int) -> None:       # called with 7, and with n - 1: a machine integer, tested at the call
+def _permute(self, n: int) -> None:       # called with 7, and with n - 1: from 1 to 7, proven
     self._count += 1
     if n != 1:
-        self._permute(n - 1)              # _permute(snakehead::counted_to(n - 1, "Permute._permute(n)"))
+        self._permute(n - 1)
         for i in range(n - 2, -1, -1):    # a loop in 64 bits, as n is
-            self._swap(n - 1, i)          # i of _swap: within 62 bits by the same test; its j: 0 to 5, proven
+            self._swap(n - 1, i)          # i of _swap: 1 to 6; its j: 0 to 5
 ```
 
 **What has a range.** The parameters and the result of a function that only calls by its name reach: each argument, with the parameter's default, is a value given to the parameter, and each `return` one of
-the result's. Zero counts as given too, so that each place has a value from the start. Left as an `int` of any size:
+the result's. A parameter without a default has no value before a call that gives it one, and its function is not looked at until then
+(zero as a first value would undo it: `if n != 1: f(n - 1)` goes on from 0 without an end). A function that no call reaches gets zero in the end. A result has zero from the start. Left as an `int` of any size:
 
 | Function | Why |
 |---|---|
@@ -121,13 +122,21 @@ A call that this list forgot does not compile: an `Int` does not convert to a `s
 
 **Steps.** `self.f(n - 1)` has no bound, for the reason that `self.n += 1` has none. So a parameter or a result is *stepped*, as a counter is, where each value
 given to it is within 2**48, or a stepped place's own value with a constant of at most 256 added or taken away (`f(n - 1)`, `f(self.depth + 1)`, `return 1 + f(x)`). Such a value is tested where it is
-given, unless its range says that it is a small int, and past 62 bits the program stops with a fatal error, which CPython has not
+given, unless its range says that it is within 61 bits, and past them the program stops with a fatal error, which CPython has not
 ([differences.md](../differences.md); decided by the owner). A value that is only known to be a small int (`h & (2**62 - 1)`) makes no place stepped: it may be at the end where nothing counted.
 
-**The order.** The fixed point is found without steps; then the places that may be stepped, given what it proved, and the fixed point again with their steps cut to 62 bits; up to three times, since what a stepped place gives
+**Where a step ends.** `if n != 1` takes one value away, so a range ends there only if 1 is its end. The widening stops at the constants that a place is compared with and at their neighbours (`compared_with`), as at the powers of two:
+7, then 6 and 7, then 2 to 7, then 1 to 7, which stays. A place that ends is proven, and no step of it is tested.
+
+**The order.** The fixed point is found without steps; then the places that may be stepped, given what it proved, and the fixed point again with their steps cut to 61 bits; up to three times, since what a stepped place gives
 may let another be stepped. A place past 62 bits is out from the third round, not before: `100 // n` has no range while the only `n` seen is zero.
 
 **Who reads it**: the lowering alone, as for fields. The raise sets, `@noalloc`, `--ranges` and the depth at which `RecursionError` is raised are as they were.
+
+**Allocations, again.** Whether a function may allocate decides its frame of roots, its safe points and the test after a call of it. An int operation counts as an allocation where it may make a big int, and
+the ranges of one body alone say that of `n - 1`, for any parameter `n`. So once the ranges of the program are known the allocations are found again with them (`Effects.allocations_again`), on the bodies that are lowered:
+`Permute._permute` and `Queens.place_queen` keep no frame, and their loops ask for an interrupt alone. In that round the steps of `E & mask` are no ints either, as the lowering computes them in 64 bits. The claims (`@noalloc`), `--effects`
+and the document of the HIR are judged before it, without the program's ranges: a message would turn on another module.
 
 **For a checker.** `snakehead-formal fields` takes a parameter's range as given in its body and a result's at each call, and shows by the same rules that each argument, each default and each returned value is inside.
 A body with an assignment expression (`:=`) is not checked, and counted. `narrow-fields` narrows these ranges too.
@@ -135,6 +144,32 @@ A body with an assignment expression (`:=`) is not checked, and counted. `narrow
 **Tests**: `tests/cases/param_ranges.py`; `tests/field_ranges_random_test.py` has methods and functions of int parameters, and with `--stores` CPython compares each argument with its range; `analyses_test.py` compares the port's.
 
 **Not built**: a place for each caller (`TileMap.at`, below); a step by another place (`other = 3 - a - b` of Towers has no range); the parameters of methods that are overridden, as one place.
+
+## Lengths at a call, as built
+
+`self._v[i]` in `_swap(self, i, j)` raises nothing where the list has more items than i can count. The relations of one function
+([relations.md](relations.md)) know neither. `Entry_facts` (`compiler/ocaml/src/semantic/entry_facts.ml`) finds what holds where a function starts: the bounds of its int
+parameters, which are here already, and how many items a list has at least that is given to a parameter, or that a field of `self` holds, at every call.
+
+- **The questions** are the lists that an index reads and that nothing proves long enough, in a function that calls by name alone run. A caller that has such a list from its own caller is asked about in turn.
+- **An answer** is what `Relations` knows at the call: each function with such a call is walked, with what is known where it starts itself. So whatever ends a fact in a function ends it here: a store into a field of the name, a call
+  that may change a length (`Touches`), another name of the same list. The least of the calls; a function that no call was met of waits. The fixed point starts from above and is done when a round changes nothing, at most 12 rounds, else nothing is known.
+  A call that the walk did not come to knows nothing.
+- **What it gives**: where an index is proven by it that was not, the analyses run again (`Passes.analyse_again`), as after a rewrite. So the function raises no IndexError, its callers test for none, and it is what `unchecked` reads in the C++. A divisor and a
+  shift's count gain by the bounds too.
+- **Not** in a program with threads, or with `--no-relations`; not for a list that a comprehension or another object's field holds. The claims and the messages of `check` are found without it.
+
+**Measured** (are-we-fast-yet's programs with hints, clang 18, `--release`, times C++, the fastest of seven runs in turns on a shared machine; before is without parameters' ranges):
+
+| | before | with parameters' ranges | with allocations again and lengths |
+|---|---:|---:|---:|
+| Permute | 5.1 | 3.7 | 2.4 |
+| Queens | 4.0 | 2.6 | 1.1 |
+| Sieve | 2.0 | 1.7 | 1.0 |
+
+Towers gains nothing: its pile numbers are `3 - a - b`, which no range of one place bounds.
+
+**Tests**: `tests/cases/entry_lengths.py`; `tests/entry_facts_random_test.py`, random classes that shorten, replace and share their lists.
 
 ## What it could gain, simulated
 

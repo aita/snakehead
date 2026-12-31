@@ -265,12 +265,11 @@ void slices(Int k)
         Int whole_7 = threads_long_list::whole(std::get<1>(p));  SNK_CHECK(101);
         total += whole_7;  SNK_KEEP(total);
     }
-            SNK_DROP(pairs);
     {
         auto held = py::load_global(threads_long_list::LOCK);  SNK_KEEP(held);
         SNK_WITH(held, 102, bool) {
             py::load_global(threads_long_list::TOTAL).append(total);
-        } SNK_END_WITH  SNK_GC();
+        } SNK_END_WITH
     }
             SNK_PASS();
 }

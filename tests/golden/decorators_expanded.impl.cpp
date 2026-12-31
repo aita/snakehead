@@ -268,12 +268,12 @@ std::int64_t _decorated_down(std::int64_t n)
     SNK_DEF_RECURSIVE("down", 81, std::int64_t);
 
     // L83: return 0 if n <= 0 else down(n - 1)
-    Int value_1;  SNK_ROOTS(value_1);
+    Int value_1;
     if (n <= 0) {
-        value_1 = Int(0);  SNK_KEEP(value_1);
+        value_1 = Int(0);
     } else {
-        std::int64_t down_1 = decorators_expanded::down(n - 1);  SNK_CHECK_GC(83);
-        value_1 = py::small(down_1);  SNK_KEEP(value_1);
+        std::int64_t down_1 = decorators_expanded::down(n - 1);  SNK_CHECK(83);
+        value_1 = py::small(down_1);
     }
     return value_1.value();
 }
@@ -288,7 +288,7 @@ std::int64_t down(std::int64_t x)
     SNK_DEF_RECURSIVE("wrapper", 81, std::int64_t);
 
     // L15: return f(f(x))
-    std::int64_t _decorated_down_1 = decorators_expanded::_decorated_down(x);  SNK_CHECK_GC(15);
+    std::int64_t _decorated_down_1 = decorators_expanded::_decorated_down(x);  SNK_CHECK(15);
     std::int64_t _decorated_down_2 = decorators_expanded::_decorated_down(_decorated_down_1);
             SNK_CHECK(15);
     return _decorated_down_2;

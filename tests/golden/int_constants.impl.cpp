@@ -286,14 +286,9 @@ SNK_SMALL list<bool> cmps(Int n, list<Int> xs, dict<Int, Int> d)
 {
     SNK_DEF("cmps", 107, list<bool>);  SNK_ROOTS(n, xs, d);
 
-    // L108: return [n < TOP, TOP > n, n == LOW, LOW <= n <= TOP, TOP in xs, TOP in d, n in (1, 2),
-    //         n != MID, xs[0] == TOP]
-    bool tmp_1 = xs.contains(py::int_constant<TOP>());  SNK_GC();
-    bool tmp_2 = d.contains(py::int_constant<TOP>());  SNK_DROP(d); SNK_GC();
-    Int item_1{};
-    SNK_REQUIRE(xs.item(0, item_1), 108);
-    return list<bool>{n < TOP, TOP > n, n == LOW, LOW <= n && n <= TOP, tmp_1, tmp_2,
-            n == 1 || n == 2, n != MID, item_1 == TOP};
+    return list<bool>{n < TOP, TOP > n, n == LOW, LOW <= n && n <= TOP,
+            xs.contains(py::int_constant<TOP>()), d.contains(py::int_constant<TOP>()),
+            n == 1 || n == 2, n != MID, xs.unchecked(0) == TOP};
 }
 
 // L111: def getters(d: dict[int, int]) -> int:

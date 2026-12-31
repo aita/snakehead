@@ -387,12 +387,12 @@ void main()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((::snk::io::BufferedWriter*) tmp_1, (::snk::io::BufferedWriter*) w_value,
-            (Int) i_value_from_1, (Int) i_value_to_1, (py::RangeLoop<true>) i_value_range_1,
-            (Int) i_value_big_1, (Int) tmp_2, (Int) i_2, (Int) tmp_4, (Int) i_4);
 
-    ::snk::io::snk_h_init();  SNK_GC();
-    ::snk::os::snk_h_init();  SNK_CHECK(6);
+    ::snk::io::snk_h_init();
+            SNK_ROOTS((::snk::io::BufferedWriter*) tmp_1, (::snk::io::BufferedWriter*) w_value,
+                    (Int) i_value_from_1, (Int) i_value_to_1, (py::RangeLoop<true>) i_value_range_1,
+                    (Int) i_value_big_1, (Int) tmp_2, (Int) i_2, (Int) tmp_4, (Int) i_4);
+    ::snk::os::snk_h_init();  SNK_CHECK_GC(6);
     ::snk::tempfile::snk_h_init();  SNK_CHECK(7);
     ::snk::threading::snk_h_init();
 

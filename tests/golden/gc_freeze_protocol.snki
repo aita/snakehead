@@ -15,7 +15,7 @@ class Rope: heap
   field parts: list[int]
   field unit: str
   def __init__(n: int) -> None: may raise ValueError, RecursionError; may allocate; escapes n
-  def size() -> int: may allocate
+  def size() -> int: noalloc
 def rename(xs: list[Named], turn: int) -> None: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate; escapes turn
 def churn() -> int: may raise ValueError, KeyboardInterrupt, RecursionError; may allocate
 def main() -> None: may raise KeyboardInterrupt, RecursionError, ValueError, IndexError; may allocate

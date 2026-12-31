@@ -38,9 +38,9 @@ SNK_SMALL void Free::init_(std::int64_t n)
 // L28: def go(b: Base[int]) -> None:
 SNK_SMALL void go(Base<Int>* b)
 {
-    SNK_DEF("go", 28, void);  SNK_ROOTS(b);
+    SNK_DEF("go", 28, void);
 
-    py::print(py::load(b->t));  SNK_DROP(b); SNK_CHECK_GC(29);
+    py::print(py::load(b->t));  SNK_CHECK(29);
 }
 
 // L32: def main() -> None:

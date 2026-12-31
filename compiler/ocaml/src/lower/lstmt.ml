@@ -405,7 +405,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let machine = Semantic.Field_ranges.range c f in
     let cx, co = (match (machine, List.nth xs 0) with
         | Some _, (cx, k) when Semantic.Field_ranges.is_counter c f && Semantic.Field_ranges.step_of x <> None
-                               && not (Semantic.Ranges.in_small (Semantic.Ranges.of_expr (Lazy.force fx.place.ranges) x)) ->
+                               && Semantic.Field_ranges.needs_test (Semantic.Ranges.of_expr (Lazy.force fx.place.ranges) x) ->
           counted_value (c.cname ^ "." ^ f.fname) cx k
         | Some r, (cx, k) -> proven ~line:s.sloc.line r (to64 cx k) (as_int_k cx k)
         | None, x' -> fst (int_value fx.place x x')), fst (List.nth xs 1) in

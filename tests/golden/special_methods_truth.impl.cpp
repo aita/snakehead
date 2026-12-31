@@ -40,7 +40,7 @@ Int A::snk_u_ZuZulen_Zu()
 // L15: def __len__(self) -> int:
 SNK_SMALL Int B::snk_u_ZuZulen_Zu()
 {
-    return this->n * 2;
+    return py::small(this->n * 2);
 }
 
 // L19: def pick(a: A | None) -> int:

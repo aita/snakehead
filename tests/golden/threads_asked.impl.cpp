@@ -492,8 +492,8 @@ void clear_slowly(list<Int> xs)
 {
     SNK_DEF("clear_slowly", 149, void);
 
-    const bool xs_own_1 = xs.unshared();  SNK_ROOTS(xs);
-    while (xs.size_asked(xs_own_1) > 0) {  SNK_GC_POLL(150);
+    const bool xs_own_1 = xs.unshared();
+    while (xs.size_asked(xs_own_1) > 0) {  SNK_POLL(150);
         xs.pop(py::Asked{xs_own_1});  SNK_CHECK(151);
     }
 }
@@ -503,7 +503,7 @@ void drain_closure_0::operator()()
     SNK_DEF("drain", 155, void);
 
     const bool own_own_1 = own.unshared();
-    while (own.size_asked(own_own_1) > 0) {  SNK_GC_POLL(156);
+    while (own.size_asked(own_own_1) > 0) {  SNK_POLL(156);
         own.pop(py::Asked{own_own_1});  SNK_CHECK(157);
     }
 }
@@ -582,7 +582,6 @@ std::int64_t shares_by_closure(list<Int> own)
             }
         }
     }
-            SNK_DROP(own);
     t->join(Optional<double>{py::nothing});  SNK_CHECK(169);
     return good;
 }
@@ -788,7 +787,6 @@ std::int64_t with_drain(std::int64_t which)
         std::int64_t shares_by_call_1 = threads_asked::shares_by_call(own, go);  SNK_CHECK(251);
         value_1 = py::small(shares_by_call_1);  SNK_KEEP(value_1);
     }
-            SNK_DROP(go, own);
     std::int64_t good = value_1.value();
     t->join(Optional<double>{py::nothing});  SNK_CHECK(252);
     return good;

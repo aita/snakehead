@@ -57,13 +57,13 @@ double loop(std::int64_t n)
     SNK_DEF("loop", 15, double);
 
     double total = 0.0;
-    for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(17);
+    for (std::int64_t i = 0; i < n; ) {  SNK_POLL(17);
         const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
-        for (; i < i_end_1; i++) {  SNK_GC();
+        for (; i < i_end_1; i++) {
             total += py::truediv(i, 4);
-            for (std::int64_t j = 0; j < i; ) {  SNK_GC_POLL(19);
+            for (std::int64_t j = 0; j < i; ) {  SNK_POLL(19);
                 const std::int64_t j_end_1 = py::range_block_end(j, i, 1);
-                for (; j < j_end_1; j++) {  SNK_GC();
+                for (; j < j_end_1; j++) {
                     total += py::truediv(i + j, 8) + py::truediv(j, 2);
                 }
             }
@@ -98,17 +98,15 @@ list<double> past(Int a, Int b)
 // range_counter_division.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((list<double>) halves_1, (list<std::pair<double, bool>>) pairs_1, (str) tmp_1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((list<double>) halves_1, (str) tmp_1);
 
     // L28: print(halves(4), pairs(3), loop(5))
 
     list<double> halves_1 = range_counter_division::halves(4);
             SNK_KEEP(halves_1); SNK_CHECK_GC(28);
-    list<std::pair<double, bool>> pairs_1 = range_counter_division::pairs(3);
-            SNK_KEEP(pairs_1); SNK_CHECK(28);
+    list<std::pair<double, bool>> pairs_1 = range_counter_division::pairs(3);  SNK_CHECK(28);
     double loop_1 = range_counter_division::loop(5);  SNK_CHECK(28);
-    py::print(halves_1, pairs_1, loop_1);  SNK_DROP(halves_1, pairs_1); SNK_CHECK_GC(28);
+    py::print(halves_1, pairs_1, loop_1);  SNK_DROP(halves_1); SNK_CHECK_GC(28);
     // L29: print(past(2**70, 2**70 + 2))
     list<double> past_1 = range_counter_division::past(
             (

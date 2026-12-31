@@ -83,7 +83,8 @@ SNK_SMALL bool text(str s, std::int64_t i)
     // L26: return s[i] == "(" or s[i] in "ab" or s[i] == s[0]
     char32_t code_1{};
     SNK_REQUIRE(s.code(i, code_1), 26);  SNK_ROOTS(s, code_1);
-    return code_1 == U'(' || py::text_has("ab", s.code_at(i)) || s[i] == s.unchecked(0);
+    return code_1 == U'(' || py::text_has("ab", s.code_unchecked(i)) ||
+            s.unchecked(i) == s.unchecked(0);
 }
 
 // L29: def key(d: dict[tuple[int, float], str], k: int, f: float) -> str:
@@ -114,8 +115,8 @@ SNK_SMALL std::int64_t by(bytearray b, std::int64_t i, std::int64_t v)
     SNK_DEF("by", 37, std::int64_t);
 
     SNK_REQUIRE(b.put(i, py::small(v)), 38);
-    SNK_REQUIRE(b.put(i, b[i] + 1), 39);
-    return b[i].value();
+    SNK_REQUIRE(b.put(i, b.unchecked(i) + 1), 39);
+    return b.unchecked(i).value();
 }
 
 // L43: def one(n: int, xs: list[int], big: int, d: dict[str, int], e: dict[str, list[int]], b:

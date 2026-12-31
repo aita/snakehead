@@ -277,14 +277,10 @@ template <class T> Int Queue<T>::qsize()
 {
     SNK_LIB_FRAME(Int);
 
-    Int result = 0;  SNK_ROOTS_IN(py::ctx(), this, result, (py::shadow::ErasedWide) held);
-    {
-        auto held = py::load(this->mutex);  SNK_KEEP(held);
-        SNK_WITH(held, 86, bool) {
-            result = _qsize();  SNK_KEEP(result);
-        } SNK_END_WITH
-    }
-            SNK_PASS();
+    Int result = 0;
+    SNK_WITH(py::load(this->mutex), 86, bool) {
+        result = _qsize();
+    } SNK_END_WITH  SNK_PASS();
     return result;
 }
 
@@ -294,14 +290,10 @@ template <class T> bool Queue<T>::empty()
 {
     SNK_LIB_FRAME(bool);
 
-    bool result = false;  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
-    {
-        auto held = py::load(this->mutex);  SNK_KEEP(held);
-        SNK_WITH(held, 91, bool) {
-            result = !(_qsize() != 0);
-        } SNK_END_WITH
-    }
-            SNK_PASS();
+    bool result = false;
+    SNK_WITH(py::load(this->mutex), 91, bool) {
+        result = !(_qsize() != 0);
+    } SNK_END_WITH  SNK_PASS();
     return result;
 }
 
@@ -311,16 +303,12 @@ template <class T> bool Queue<T>::full()
 {
     SNK_LIB_FRAME(bool);
 
-    bool result = false;  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
-    {
-        auto held = py::load(this->mutex);  SNK_KEEP(held);
-        SNK_WITH(held, 96, bool) {
-            // L97: return 0 < self.maxsize <= self._qsize()
-            Int tmp_1 = py::load(this->maxsize);
-            result = 0 < tmp_1 && tmp_1 <= _qsize();
-        } SNK_END_WITH
-    }
-            SNK_PASS();
+    bool result = false;
+    SNK_WITH(py::load(this->mutex), 96, bool) {
+        // L97: return 0 < self.maxsize <= self._qsize()
+        Int tmp_1 = py::load(this->maxsize);
+        result = 0 < tmp_1 && tmp_1 <= _qsize();
+    } SNK_END_WITH  SNK_PASS();
     return result;
 }
 

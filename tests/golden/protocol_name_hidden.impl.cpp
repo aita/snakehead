@@ -47,9 +47,9 @@ Int tot(list<snk_h_type_Shape*> xs)
 
     // L27: return sum(x.area() for x in xs)
     Int sum_of_comp = 0;
-    for (snk_h_type_Shape* x : xs) {  SNK_GC_WITH(xs, sum_of_comp, x); SNK_POLL(27);
+    for (snk_h_type_Shape* x : xs) {  SNK_POLL(27);
         Int area_1 = x->area();  SNK_CHECK(27);
-        sum_of_comp += area_1;
+        sum_of_comp += area_1;  SNK_GC_BIG_WITH(sum_of_comp, xs, sum_of_comp);
     }
     return sum_of_comp;
 }

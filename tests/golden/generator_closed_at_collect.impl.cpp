@@ -477,7 +477,7 @@ void use(std::int64_t k)
 // L60: def deep(n: int) -> int:
 Int deep(std::int64_t n)
 {
-    SNK_DEF_RECURSIVE("deep", 60, Int);  SNK_ROOTS((str) value_1, (str) s, (Int) r);
+    SNK_DEF_RECURSIVE("deep", 60, Int);  SNK_ROOTS((str) value_1, (str) s);
 
     if (n == 0) {
         generator_closed_at_collect::use(1);  SNK_CHECK_GC(62);
@@ -487,9 +487,8 @@ Int deep(std::int64_t n)
     }
     // L66: s = "s" * n
     str value_1 = str("s") * n;  SNK_KEEP(value_1); SNK_CHECK_GC(66);
-    str s = value_1;  SNK_KEEP(s);
-    Int r = generator_closed_at_collect::deep(py::counted_to(n - 1, "deep(n)"));
-            SNK_KEEP(r); SNK_DROP(value_1); SNK_CHECK_GC(67);
+    str s = value_1;  SNK_KEEP(s); SNK_DROP(value_1);
+    Int r = generator_closed_at_collect::deep(n - 1);  SNK_CHECK(67);
     return r + py::len(s);
 }
 

@@ -583,6 +583,7 @@ let analyse_once ~trial ~again (p : program) =
   Jobs_check.program p;
   Unset.classes p;
   Cdata_views.program p;
+  if not again then Relations.forget_starts ();   (* (what the calls of another program say) *)
   Relations.program p ~text:Ranges.source_text;
   Effects.raises_and_fails p;
   Escape.run p ~is_recursive:(function `F f -> Effects.is_recursive_func f | `M m -> Effects.is_recursive_meth m)

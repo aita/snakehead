@@ -59,9 +59,9 @@ void main()
             SNK_KEEP(held, comp);
     for (std::int64_t x = 0; x < 6; ) {  SNK_GC_POLL(12);
         const std::int64_t x_end_1 = py::range_block_end(x, 6, 1);
-        for (; x < x_end_1; x++) {  SNK_GC();
+        for (; x < x_end_1; x++) {
             y = py::small(assignment_expr_comprehensions::f(x));  SNK_KEEP(held);
-            if (static_cast<std::int64_t>(y.low_bits() & 1ULL) == 0) {
+            if (static_cast<std::int64_t>(y.low_bits() & 1ULL) == 0) {  SNK_GC();
                 comp.append(y);
             }
         }

@@ -303,13 +303,7 @@ SNK_SMALL void aug_target_once(list<Int> xs)
     Int item_1{};
     SNK_REQUIRE(xs.item(target_1, item_1), 76);
     SNK_REQUIRE(xs.put(target_1, py::floordiv(item_1, Int(3))), 76);
-    // L77: print(xs[0], xs[1], xs[2])
-    Int snk_u = xs.unchecked(0);
-    Int item_2{};
-    SNK_REQUIRE(xs.item(1, item_2), 77);
-    Int item_3{};
-    SNK_REQUIRE(xs.item(2, item_3), 77);
-    py::print(snk_u, item_2, item_3);  SNK_CHECK(77);
+    py::print(xs.unchecked(0), xs.unchecked(1), xs.unchecked(2));  SNK_CHECK(77);
 }
 
 // L80: def range_bounds() -> int:

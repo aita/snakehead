@@ -1,7 +1,7 @@
 snakehead-interface 1
 module functools_cache_names (functools_cache_names.py)
 imports functools
-def _decorated_f(len: int, int_: str) -> int: may allocate
+def _decorated_f(len: int, int_: str) -> int: noalloc
 def $cached_f($how: int, len: int, int_: str) -> int: may raise IndexError, KeyError; may allocate; escapes $how, len, int_
 def $value_f(len: int, int_: str) -> int: may raise IndexError, KeyError; may allocate; escapes len, int_
 def f(len: int, int_: str) -> int: may raise IndexError, KeyError, RecursionError; may allocate; escapes len, int_

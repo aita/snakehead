@@ -19,21 +19,21 @@ f 35 46 12 total
 53 20 held = NONE
 54 21 for d in range(depth):
 57 23 row = [Item(d * 1000 + i, NONE) for i in range(width)]
-66 24 row[width // 2].held = held
-69 25 held = row
-72 26 return held
-f 50 73 19 nest
-76 29 def main() -> None:
-83 30 deep = nest(7, 520)
-84 31 texts = [[str(i * 1000 + j) for j in range(3)] for i in range(40)]
-96 32 for turn in range(3):
-99 33 gc.collect()
-100 34 junk = [Item(i, NONE) for i in range(300)]   # (takes the place of what was freed by mistake)
-109 35 print(turn, len(junk), total(deep), sum(len(t) for row in texts for t in row))
-118 36 deep.append(Item(turn, NONE))
-f 77 121 29 main
-124 3 import gc
-128 16 NONE: list[Item] = []
-130 39 main()
-f 125 131 1 <module>
-135 3 import gc
+65 24 row[width // 2].held = held
+67 25 held = row
+70 26 return held
+f 50 71 19 nest
+74 29 def main() -> None:
+81 30 deep = nest(7, 520)
+82 31 texts = [[str(i * 1000 + j) for j in range(3)] for i in range(40)]
+94 32 for turn in range(3):
+97 33 gc.collect()
+98 34 junk = [Item(i, NONE) for i in range(300)]   # (takes the place of what was freed by mistake)
+107 35 print(turn, len(junk), total(deep), sum(len(t) for row in texts for t in row))
+116 36 deep.append(Item(turn, NONE))
+f 75 119 29 main
+122 3 import gc
+126 16 NONE: list[Item] = []
+128 39 main()
+f 123 129 1 <module>
+133 3 import gc

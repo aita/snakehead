@@ -6,7 +6,7 @@ class Count: heap
   field stop: int
   def __init__(stop: int) -> None: noalloc; escapes stop
   def __iter__() -> Count: noalloc; escapes self
-  def __next__() -> int: virtual; may raise StopIteration; may allocate; overridden in iterator_classes.Doubled
+  def __next__() -> int: virtual; may raise StopIteration; noalloc; overridden in iterator_classes.Doubled
   def _snk_iterate() -> Iterator[int]: virtual; may raise RecursionError; may allocate; escapes self; overridden in iterator_classes.Doubled
 class Doubled(Count): heap
   def __next__() -> int: may raise StopIteration, RecursionError; may allocate

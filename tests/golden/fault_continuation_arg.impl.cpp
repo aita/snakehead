@@ -39,12 +39,11 @@ SNK_SMALL str pick(list<str> xs, std::int64_t i)
 
     // L16: return join(xs[0],
     //                  xs[i])
+    str a = xs.unchecked(0);
     str item_1{};
-    SNK_REQUIRE(xs.item(0, item_1), 16);
-    str item_2{};
-    SNK_REQUIRE(xs.item(i, item_2), 17);  SNK_ROOTS_IN(py::ctx(), item_2);
-    return fault_continuation_arg::join(item_1,
-            py::line_arg(item_2));
+    SNK_REQUIRE(xs.item(i, item_1), 17);  SNK_ROOTS_IN(py::ctx(), item_1);
+    return fault_continuation_arg::join(a,
+            py::line_arg(item_1));
 }
 
 // L20: def main() -> None:

@@ -15,8 +15,8 @@ def _decorated_greet$_2(name: str) -> str: may raise RecursionError; may allocat
 def greet(name: str) -> str: may raise RecursionError; may allocate
 def _decorated_nothing() -> None: may raise RecursionError; noalloc
 def nothing() -> None: may raise RecursionError; noalloc
-def _decorated_down(n: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
-def down(x: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
+def _decorated_down(n: int) -> int: may raise RecursionError, KeyboardInterrupt; noalloc
+def down(x: int) -> int: may raise RecursionError, KeyboardInterrupt; noalloc
 def main() -> None: may raise RecursionError, KeyboardInterrupt, UnicodeEncodeError, ValueError; may allocate
 def $init() -> None: may raise RecursionError, KeyboardInterrupt, UnicodeEncodeError, ValueError; may allocate
 def $start() -> None: may raise RecursionError, KeyboardInterrupt, UnicodeEncodeError, ValueError; may allocate

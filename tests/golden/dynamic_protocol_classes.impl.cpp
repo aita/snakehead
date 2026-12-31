@@ -46,8 +46,8 @@ Int total(list<Square*> shapes)
 
     // L24: return sum([s.area() for s in shapes])
     Int sum_of_comp = 0;
-    for (Square* s : shapes) {  SNK_GC_WITH(shapes, sum_of_comp, s); SNK_POLL(24);
-        sum_of_comp += s->area();
+    for (Square* s : shapes) {  SNK_POLL(24);
+        sum_of_comp += s->area();  SNK_GC_BIG_WITH(sum_of_comp, shapes, sum_of_comp);
     }
     return sum_of_comp;
 }

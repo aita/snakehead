@@ -1863,13 +1863,13 @@ void Pipes_::close_childs()
 {
     SNK_LIB_FRAME(void);
 
-    list<Int> ends = py::load(this->pipes);  SNK_ROOTS_IN(py::ctx(), this, ends, (Int) fd);
+    list<Int> ends = py::load(this->pipes);  SNK_ROOTS_IN(py::ctx(), this, ends);
     py::store(this, this->pipes, py::stored<list<Int>>(this, list<Int>()));
     if (py::load(this->devnull) != -1) {
         ends.append(py::load(this->devnull));
         py::store(this, this->devnull, py::stored<Int>(this, -1));
     }
-    for (Int fd : ends) {  SNK_KEEP(fd);
+    for (Int fd : ends) {
         subprocess::_close(fd);  SNK_CHECK(365);
     }
 }
@@ -1878,13 +1878,13 @@ void Pipes_::close_childs()
 // There is no child: every end that no file has.
 void Pipes_::close()
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held, (Int) fd);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held);
 
     close_childs();  SNK_CHECK(369);
     {
         auto held = list<Int>{py::load(this->p2cwrite), py::load(this->c2pread),
                 py::load(this->errread)};  SNK_KEEP(held);
-        for (Int fd : held) {  SNK_KEEP(fd);
+        for (Int fd : held) {
             if (fd != -1) {
                 subprocess::_close(fd);  SNK_CHECK(372);
             }
@@ -2455,7 +2455,7 @@ SNK_SMALL str _shown(std::variant<list<str>, str> cmd)
 // L375: def _close(fd: int) -> None:
 SNK_SMALL void _close(Int fd)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), fd);
+    SNK_LIB_FRAME(void);
 
     py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_close_, fd));  SNK_CHECK(376);
 }

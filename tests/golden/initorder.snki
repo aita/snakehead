@@ -9,7 +9,7 @@ class Box: heap
 class Point: heap
   field v: int
   def __init__(v: int) -> None: noalloc; escapes v
-  def __eq__(other: Point) -> bool: may allocate
+  def __eq__(other: Point) -> bool: noalloc
   def __hash__() -> int: noalloc
 def helper() -> int: noalloc
 def no_later() -> int: noalloc

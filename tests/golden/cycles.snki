@@ -12,7 +12,7 @@ def caller(n: int) -> int: may raise Other, walker.Bad, RecursionError, Keyboard
 class Counter: heap
   field calls: int
   def __init__() -> None: noalloc
-  def down(n: int) -> int: may raise RecursionError, KeyboardInterrupt; may allocate
+  def down(n: int) -> int: may raise RecursionError, KeyboardInterrupt; noalloc
 class Chain: heap
   field n: int
   field next: Chain | None

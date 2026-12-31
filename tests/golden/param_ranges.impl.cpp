@@ -84,9 +84,8 @@ void Marks::visit(std::int64_t depth, std::int64_t left)
     if (this->last < depth + 1) {
         this->last = py::counted_to(depth + 1, "Marks.last");
     }
-            SNK_ROOTS(this);
     if (left > 0) {
-        visit(py::counted_to(depth + 1, "Marks.visit(depth)"), left - 1);  SNK_CHECK_GC(172);
+        visit(py::counted_to(depth + 1, "Marks.visit(depth)"), left - 1);  SNK_CHECK(172);
     }
 }
 
@@ -137,8 +136,7 @@ std::int64_t down(std::int64_t n, list<Int> seen)
     }
     seen.append(py::small(n));  SNK_ROOTS(seen);
     // L25: return 1 + down(n - 1, seen)
-    std::int64_t down_1 = param_ranges::down(py::counted_to(n - 1, "down(n)"), seen);
-            SNK_CHECK_GC(25);
+    std::int64_t down_1 = param_ranges::down(n - 1, seen);  SNK_CHECK_GC(25);
     return py::counted_to(1 + down_1, "down(return)");
 }
 
@@ -285,15 +283,15 @@ std::int64_t tak(std::int64_t x, std::int64_t y, std::int64_t z)
     SNK_DEF_RECURSIVE("tak", 89, std::int64_t);
 
     // L90: return z if y >= x else tak(tak(x - 1, y, z), tak(y - 1, z, x), tak(z - 1, x, y))
-    Int value_1;  SNK_ROOTS(value_1);
+    Int value_1;
     if (y >= x) {
-        value_1 = py::small(z);  SNK_KEEP(value_1);
+        value_1 = py::small(z);
     } else {
-        std::int64_t tak_1 = param_ranges::tak(x - 1, y, z);  SNK_CHECK_GC(90);
+        std::int64_t tak_1 = param_ranges::tak(x - 1, y, z);  SNK_CHECK(90);
         std::int64_t tak_2 = param_ranges::tak(y - 1, z, x);  SNK_CHECK(90);
         std::int64_t tak_3 = param_ranges::tak(z - 1, x, y);  SNK_CHECK(90);
         std::int64_t tak_4 = param_ranges::tak(tak_1, tak_2, tak_3);  SNK_CHECK(90);
-        value_1 = py::small(tak_4);  SNK_KEEP(value_1);
+        value_1 = py::small(tak_4);
     }
     return value_1.value();
 }
@@ -320,10 +318,9 @@ void snk_h_top()
             (py::stack<Counted>) counted_obj_1, (Int) near_the_end_1, (Int) snk_u,
             (Int) near_the_end_2, (str) defaults_1, (str) defaults_2, (str) defaults_3,
             (str) defaults_4, (Int) assigned_1, (Int) assigned_2, (Int) apply_1, (Int) snk_u_1,
-            (Int) snk_u_2, (Int) fib_1, (list<Int>) comp, (py::shadow::ErasedWide) held, (Base*) o,
-            (Int) ask_1, (Ring<str>*) ring_1, (py::shadow::ErasedWide) held_2, (str) word_item_1,
-            (str) back_1, (str) back_2, (Ring<Int>*) ring_2, (Int) key_1, (Int) key_2, (Int) put_1,
-            (Int) put_2);
+            (Int) snk_u_2, (list<Int>) comp, (py::shadow::ErasedWide) held, (Base*) o, (Int) ask_1,
+            (Ring<str>*) ring_1, (py::shadow::ErasedWide) held_2, (str) word_item_1, (str) back_1,
+            (str) back_2, (Ring<Int>*) ring_2, (Int) key_1, (Int) key_2, (Int) put_1, (Int) put_2);
 
     py::stack<Answers> answers_obj;  SNK_KEEP(answers_obj);
     py::stack<Answers> answers_obj_1;  SNK_KEEP(answers_obj_1);
@@ -388,7 +385,7 @@ void snk_h_top()
     Int snk_u_3 = param_ranges::more();
     py::print(snk_u_1, snk_u_2, snk_u_3);  SNK_CHECK_GC(188);
     // L189: print(fib(20), tak(12, 8, 4))
-    Int fib_1 = param_ranges::fib(20);  SNK_KEEP(fib_1); SNK_CHECK(189);
+    Int fib_1 = param_ranges::fib(20);  SNK_CHECK(189);
     std::int64_t tak_1 = param_ranges::tak(12, 8, 4);  SNK_CHECK(189);
     py::print(fib_1, tak_1);  SNK_CHECK_GC(189);
     param_ranges::log = py::stored_global<list<Int>>(list<Int>());  SNK_GC();

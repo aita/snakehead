@@ -49,7 +49,7 @@ class Slot: heap
   def __init__() -> None: noalloc
   def clear() -> None: noalloc
   def read(how: int) -> None: may raise RecursionError, ValueError, OverflowError, ZeroDivisionError, UnicodeEncodeError; may allocate
-def far(r: Ray, n: int) -> Vec: may raise RecursionError, KeyboardInterrupt; may allocate
+def far(r: Ray, n: int) -> Vec: may raise RecursionError, KeyboardInterrupt; noalloc
 def pair(n: int) -> tuple[Vec, Big]: may raise OverflowError; noalloc; escapes n
 def fails(x: float) -> Vec: may raise ValueError, RecursionError; noalloc; escapes x
 class P: value dataclass frozen

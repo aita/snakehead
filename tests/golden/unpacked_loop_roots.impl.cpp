@@ -351,9 +351,9 @@ Int enumerated(std::int64_t rounds)
 }
 
 // L79: def replaced(d: dict[int, Node], k: int, n: Node) -> int:
-SNK_SMALL std::int64_t replaced(dict<Int, Node*> d, Int k, Node* n)
+SNK_SMALL Int replaced(dict<Int, Node*> d, Int k, Node* n)
 {
-    SNK_DEF("replaced", 79, std::int64_t);  SNK_ROOTS(d, k, n, (Node*) node_1);
+    SNK_DEF("replaced", 79, Int);  SNK_ROOTS(d, k, n, (Node*) node_1);
 
     // L80: d[k] = Node(n.v + 1)
     Node* node_1 = py::init_rooted(py::make<Node>(), n->v + 1);
@@ -361,7 +361,7 @@ SNK_SMALL std::int64_t replaced(dict<Int, Node*> d, Int k, Node* n)
     d.set(k, node_1);  SNK_DROP(d, k, node_1);
     // L81: return waste(20)
     std::int64_t waste_1 = unpacked_loop_roots::waste(20);  SNK_CHECK(81);
-    return waste_1;
+    return py::small(waste_1);
 }
 
 // L84: def comprehended(rounds: int) -> int:
@@ -394,8 +394,7 @@ Int comprehended(std::int64_t rounds)
                 for (auto held_2 : held) {  SNK_KEEP(held_2); SNK_GC();
                     auto& [k, n] = held_2;  SNK_POLL(88);
                     // L88: [(replaced(d, k, n), n.v, n.name) for k, n in d.items()]
-                    std::int64_t replaced_1 = unpacked_loop_roots::replaced(d, k, n);
-                            SNK_CHECK(88);
+                    Int replaced_1 = unpacked_loop_roots::replaced(d, k, n);  SNK_CHECK(88);
                     comp_2.append(std::tuple<Int, Int, str>{replaced_1, n->v, n->name});
                 }
             }

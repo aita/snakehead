@@ -95,10 +95,7 @@ void h(std::variant<Int, str> s, double x, list<std::pair<Int, str>> xs)
     SNK_REQUIRE(py::to_float(unpacked41, value_1), 41);
     x = value_1;
     py::print(x > 1, n);  SNK_CHECK(42);
-    // L43: s, t = xs[0]
-    std::pair<Int, str> item_1{};
-    SNK_REQUIRE(xs.item(0, item_1), 43);
-    auto [unpacked43, t] = item_1;
+    auto [unpacked43, t] = xs.unchecked(0);
     s = std::variant<Int, str>{std::in_place_index<0>, unpacked43};
     py::print(*std::get_if<0>(&s), t);  SNK_CHECK(44);
     auto [unpacked45, unpacked45_2] =

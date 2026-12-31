@@ -31,7 +31,7 @@ export namespace snk::int_large_products {
 Int spread(Int bits, std::int64_t seed);
 
 // L15: def folded(n: int) -> int:
-SNK_SMALL Int folded(Int n);
+SNK_SMALL std::int64_t folded(Int n);
 
 // L19: def products() -> int:
 Int products();

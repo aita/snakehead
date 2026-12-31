@@ -51,17 +51,17 @@ file isinstance_after_call.impl.cpp isinstance_after_call.py
 f 111 127 52 shared
 130 65 def in_loop(nodes: list[Node]) -> list[str]:
 134 66 out: list[str] = []
-136 67 first = nodes[0]
-139 68 if isinstance(first.v, int):
-140 69 return out
-142 70 for n in nodes:
-143 71 out.append("str" if isinstance(first.v, str) else "int")
-144 72 n.flip()
-146 73 return out
-f 131 147 65 in_loop
-150 76 print(Node("a").kind(), Node("a").still(), Node(1).still())
-167 77 print(Tree(Tree(None)).by_isinstance(), Tree(Tree(None)).by_none())
-174 78 print(shared("a"), shared(1))
-181 79 print(in_loop([Node("a"), Node("b")]))
-f 151 187 1 <module>
-191 76 print(Node("a").kind(), Node("a").still(), Node(1).still())
+135 67 first = nodes[0]
+136 68 if isinstance(first.v, int):
+137 69 return out
+139 70 for n in nodes:
+140 71 out.append("str" if isinstance(first.v, str) else "int")
+141 72 n.flip()
+143 73 return out
+f 131 144 65 in_loop
+147 76 print(Node("a").kind(), Node("a").still(), Node(1).still())
+164 77 print(Tree(Tree(None)).by_isinstance(), Tree(Tree(None)).by_none())
+171 78 print(shared("a"), shared(1))
+178 79 print(in_loop([Node("a"), Node("b")]))
+f 148 184 1 <module>
+188 76 print(Node("a").kind(), Node("a").still(), Node(1).still())

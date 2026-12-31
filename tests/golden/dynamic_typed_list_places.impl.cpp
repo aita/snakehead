@@ -86,7 +86,7 @@ list<Int> Canvas::col(std::int64_t y0, std::int64_t n)
             // L26: buf[y] = buf[y] + 1
             Int item_1{};
             SNK_REQUIRE(buf.item(y, item_1), 26);
-            buf.set(y, item_1 + 1);
+            buf.set_unchecked(y, item_1 + 1);
         }
     }
     return buf;
@@ -114,10 +114,10 @@ void fill(B* b, std::int64_t at, list<Int> row)
     Int item_1{};
     SNK_REQUIRE(b->buf.item(at, item_1), 38);  SNK_KEEP(item_1);
     py::print(snk_u, item_1, b->buf.slice(0, at + 1));  SNK_DROP(snk_u); SNK_CHECK_GC(38);
-    b->buf.set(at, 9);
+    b->buf.set_unchecked(at, 9);
     // L40: b.buf[at] += 1
     list<Int> target_1 = b->buf;
-    target_1.set(at, target_1[at] + 1);
+    target_1.set_unchecked(at, target_1.unchecked(at) + 1);
     b->buf.erase(at);  SNK_CHECK_GC(41);
     b->buf.erase_slice(at, at + 1);  SNK_CHECK_GC(42);
     // L43: print(b.buf, b.fs[at], b.fs[at:])

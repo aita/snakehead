@@ -118,8 +118,8 @@ void main()
     SNK_DEF("main", 60, void);
     SNK_ROOTS((py::stack<Kept>) kept_obj, (Kept*) k, (py::shadow::ErasedWide) held,
             (Int) greatest_1, (Int) snk_u, (Int) snk_u_1, (Int) snk_u_2, (Int) greatest_2,
-            (Int) least_1, (Int) snk_u_3, (Int) snk_u_4, (Int) loop_1, (Int) loop_2, (Int) loop_3,
-            (Int) loop_4);
+            (Int) least_1, (Int) snk_u_3, (Int) snk_u_4, (Int) loop_1, (Int) loop_2, (Int) snk_u_5,
+            (Int) snk_u_6, (Int) loop_3, (Int) loop_4);
 
     py::stack<Kept> kept_obj;  SNK_KEEP(kept_obj);
     Kept* k = py::init(kept_obj.make(), 5000);  SNK_KEEP(k); SNK_GC();
@@ -143,7 +143,8 @@ void main()
                     loop_1, loop_2, both_1);  SNK_CHECK(63);
             // L64: print(max(k.chosen(b), direct(b, 1)), chosen(b, 2) + 1, loop(3) - loop(1))
             Int snk_u_5 = py::max_of<Int>(k->chosen(b), machine_ints_large::direct(b, 1));
-            Int snk_u_6 = machine_ints_large::chosen(b, 2) + 1;
+                    SNK_KEEP(snk_u_5);
+            Int snk_u_6 = machine_ints_large::chosen(b, 2) + 1;  SNK_KEEP(snk_u_6);
             Int loop_3 = machine_ints_large::loop(3);  SNK_KEEP(loop_3); SNK_CHECK(64);
             Int loop_4 = machine_ints_large::loop(1);  SNK_KEEP(loop_4); SNK_CHECK(64);
             py::print(snk_u_5, snk_u_6, loop_3 - loop_4);  SNK_CHECK(64);

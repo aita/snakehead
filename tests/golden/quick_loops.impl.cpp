@@ -740,7 +740,7 @@ void lambda_closure_1::operator()()
 {
     SNK_DEF("<lambda>", 160, void);
 
-    quick_loops::carried(quick_loops::xs, 0.5, -3, 6);  SNK_CHECK_GC(160);
+    quick_loops::carried(quick_loops::xs, 0.5, -3, 6);  SNK_CHECK(160);
 }
 
 void lambda_closure_2::operator()()

@@ -119,12 +119,7 @@ list<list<Int>> buckets(list<Int> xs, std::int64_t n)
     }
     list<list<Int>> g = comp;  SNK_KEEP(g); SNK_DROP(comp);
     for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(41);
-        // L42: g[x % n].append(x)
-        Int mod_1{};
-        SNK_REQUIRE(py::mod(x, py::small(n), mod_1), 42);
-        list<Int> item_1 = py::unfilled<list<Int>>();
-        SNK_REQUIRE(g.item(mod_1, item_1), 42);
-        item_1.append(x);
+        g.unchecked((x % py::small(n)).value()).append(x);
     }
     return g;
 }
@@ -179,7 +174,7 @@ list<Int> countdown(std::int64_t n)
     }
     // L72: return [n] + countdown(n - 1)
     list<Int> tmp_1 = list<Int>{n};  SNK_KEEP(tmp_1);
-    list<Int> countdown_1 = infer_nested_empties::countdown(py::counted_to(n - 1, "countdown(n)"));
+    list<Int> countdown_1 = infer_nested_empties::countdown(n - 1);
             SNK_KEEP(countdown_1); SNK_CHECK_GC(72);
     return tmp_1 + countdown_1;
 }

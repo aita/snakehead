@@ -9,17 +9,17 @@ class B(A): heap
   field b: int
   field b2: int
   def __init__(v: int) -> None: may raise RecursionError; noalloc; escapes v
-  def m() -> int: virtual; may allocate; overridden in released_int_slots.C
+  def m() -> int: virtual; noalloc; overridden in released_int_slots.C
 class C(B): heap
   field c: int
   field c2: int
   def __init__(v: int) -> None: may raise RecursionError; noalloc; escapes v
-  def m() -> int: virtual; may allocate; overridden in released_int_slots.D
+  def m() -> int: virtual; noalloc; overridden in released_int_slots.D
 class D(C): heap
   field d: int
   field d2: int
   def __init__(v: int) -> None: may raise RecursionError; noalloc; escapes v
-  def m() -> int: may allocate
+  def m() -> int: noalloc
 class Keep: heap
   field keep: list[A]
   field many: bool

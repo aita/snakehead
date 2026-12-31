@@ -427,11 +427,11 @@ Iterator<std::pair<Int, str>>* Pairs::_snk_iterate()
 // L35: def __next__(self):
 Int Even::snk_u_ZuZunext_Zu()
 {
-    SNK_DEF("__next__", 35, Int);  SNK_ROOTS(this, (Int) k);
+    SNK_DEF("__next__", 35, Int);
 
-    Int k = R::snk_u_ZuZunext_Zu();  SNK_KEEP(k); SNK_CHECK_GC(36);
-    while (static_cast<std::int64_t>(k.low_bits() & 1ULL) != 0) {  SNK_GC_POLL(37);
-        k = R::snk_u_ZuZunext_Zu();  SNK_KEEP(k); SNK_CHECK(38);
+    Int k = R::snk_u_ZuZunext_Zu();  SNK_CHECK(36);
+    while (static_cast<std::int64_t>(k.low_bits() & 1ULL) != 0) {  SNK_POLL(37);
+        k = R::snk_u_ZuZunext_Zu();  SNK_CHECK(38);
     }
     return k;
 }

@@ -2614,7 +2614,7 @@ SNK_SMALL void FileIO::_start_buffer(Int size)
 // L777: def _pending(self) -> int:
 SNK_SMALL Int FileIO::_pending()
 {
-    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this);
+    SNK_LIB_FRAME(Int);
 
     // L778: return lib.file_pending(self._file)
     Int file_pending_1 = py::ffi::int_result(
@@ -5133,8 +5133,6 @@ SNK_SMALL void _request_collection()
 // The file for this thread alone, once no other has it; False where this one has it already.
 SNK_SMALL bool _claim(IOBase* file)
 {
-    SNK_ROOTS_IN(py::ctx(), file);
-
     return py::threading::claim(file);
 }
 
