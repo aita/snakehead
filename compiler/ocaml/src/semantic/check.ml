@@ -18644,7 +18644,7 @@ let module_init ?keep menv mod_name ~loc stmts =
         mine.given_up <- true;
         top_scope := top; Narrow.top_rebound := rebound; mctx.closures <- closures;
         Hashtbl.reset pending_vars; Hashtbl.iter (Hashtbl.replace pending_vars) waiting;
-        from (); attempt () in
+        from.again (); attempt () in
     Fun.protect ~finally:(fun () -> Implicit.cur_root := root) attempt
   end
 
