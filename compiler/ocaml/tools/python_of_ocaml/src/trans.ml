@@ -2353,7 +2353,11 @@ and stdcall ?result ~params env n f args : block * pe =
     let perm = List.mapi (fun i fn -> let before = List.filteri (fun j x -> j < i && x = fn) last in if fn then k + List.length before else List.length before) last in
     let g = std_function loc n in
     let key_ty = match args with _ :: k :: _ -> k.exp_type | _ -> Predef.type_int in
-    let args = List.map (fun a -> match a.exp_desc with Texp_construct (_, { cstr_name = "()"; _ }, _) -> None | _ -> Some a) args in
+    let args = List.map (fun a -> match a.exp_desc with
+        | Texp_construct (_, { cstr_name = "()"; _ }, _) -> None
+        (* (Sys.getcwd as a value: fun x -> Sys.getcwd x) *)
+        | Texp_ident (Path.Pident i, _, _) when (match Hashtbl.find_opt vars (Ident.unique_name i) with Some { kind = Unit; _ } -> true | _ -> false) -> None
+        | _ -> Some a) args in
     if List.mem None args then (let pre, vs = arguments env (List.map (fun a -> (a, false)) (List.filter_map Fun.id args)) in (pre, call g vs))
     else
       let pre, vs = arguments ~perm env (List.map (fun a -> (Option.get a, true)) args) in

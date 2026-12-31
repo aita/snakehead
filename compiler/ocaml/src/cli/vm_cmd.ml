@@ -400,10 +400,10 @@ let write_glue ~(project : Semantic.Project.t) ~out glue =
 (* `snakehead merge-pgo FILE... -o PATH`: one file of PGO data, of raw records, tables of places and other such files.
    What is in it so far is the types that came (docs/design/bytecode-aot.md, 5.2) *)
 let merge_pgo ~out files =
-  let types, figures = Vmgen.Seen.of_files (List.map (fun f -> (f, Syntax.Parse.read_file f)) files) in
+  let types, figures = Vmgen.Types_seen.of_files (List.map (fun f -> (f, Syntax.Parse.read_file f)) files) in
   List.iter (fun d -> prerr_endline ("note: an image ran whose table of places is not among the files (its digest is " ^ d ^ "): what came to it is left out"))
     (List.sort_uniq compare figures.unknown);
-  let text = Vmgen.Seen.to_text types in
+  let text = Vmgen.Types_seen.to_text types in
   match out with
   | Some o -> Out_channel.with_open_bin o (fun oc -> output_string oc text)
   | None -> print_string text

@@ -12,7 +12,7 @@ let kind_name k = (if k.dynamic then "dynamic" else "typed") ^ if k.threads then
 let kind_of_name n = List.find_opt (fun k -> kind_name k = n) kinds
 
 (* What the text is made of: the compiler, stdlib/ and the system it is for (Syntax.Implicit_import.target; the sources read sys.platform) *)
-let key = lazy (Standard.key () ^ "-" ^ String.lowercase_ascii Sys.os_type)
+let key = lazy (Standard.key () ^ "-" ^ (if Sys.win32 then "win32" else "unix"))
 
 type t = {
   dir : string;

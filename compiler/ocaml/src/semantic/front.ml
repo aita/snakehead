@@ -777,14 +777,14 @@ let recorded_bodies : (string * bool list, Unchanged.stored) Hashtbl.t = Hashtbl
    that at the next load of the program these may have more than its loading told *)
 let compared : (string, unit) Hashtbl.t = Hashtbl.create 16
 
-let file_of (u : unit_) : (stored, Unchanged.stored) Library_store.file option =
-  Library_store.find ~parts:(fun s -> [ Obj.repr s.unit_.key; Obj.repr s.said ]) ~pyname:u.pyname ~cname:u.cname ~source_path:u.path
-
-(* What a kept module is, to compare two *)
-let as_text k =
-  let bindings t = List.sort compare (Hashtbl.fold (fun k v l -> (k, v) :: l) t []) in
-  (k.kast, k.kparsed, (bindings k.kdefs, bindings k.kdefs0, bindings k.knames, bindings k.kaliases, bindings k.kexported),
-   (bindings k.ktop_lines, bindings k.kforeign), (k.noted, k.constants, k.scanned, k.dyn), k.kreads, List.sort compare k.kuses, k.told)
+(* What reads, makes and compares them (Driver.Library_bytes): the file of a module, a stamp of its source's digest, its state and what it imports, what its
+   loading told, and that told again *)
+let file_of : (unit_ -> (stored, Unchanged.stored) Library_store.file option) ref = ref (fun (_ : unit_) -> (None : (stored, Unchanged.stored) Library_store.file option))
+let stamp : (string -> kept_key -> (string * string) list -> string) ref = ref (fun _ (_ : kept_key) _ -> "")
+let said : (file:string -> cname:string -> unordered:(string * string list) list -> A.module_ list -> Library_store.told) ref =
+  ref (fun ~file:_ ~cname:_ ~unordered _ -> { Library_store.entries = []; unordered; walrus = false })
+let say : (Library_store.told -> unit) ref = ref (fun (_ : Library_store.told) -> ())
+let same_said : (first:bool -> Library_store.told -> Library_store.told -> bool) ref = ref (fun ~first:_ (_ : Library_store.told) (_ : Library_store.told) -> true)
 
 let key_now (u : unit_) =
   { held = Class_consts.held ~md:u.cname; defaults = Def_defaults.computed_in u.display;
@@ -1014,26 +1014,23 @@ and load_unit ?(again = false) st (u : unit_) =
 
 (* The variant of [u] in its file for the state that the program has *)
 and stored_variant (u : unit_) =
-  match file_of u with
+  match !file_of u with
   | Some { variants = _ :: _ as l; _ } -> let key = key_now u in List.find_opt (fun s -> s.unit_.key = key) l
   | _ -> None
 
 and take_stored st (u : unit_) s =
   let k = { s.unit_ with version = version_for s.stamp; kdeps = List.map (fun (n, d) -> (n, version_for d)) s.on } in
-  take_kept st u k && (Library_store.tell s.said; Hashtbl.replace kept_units u.path k; true)
+  take_kept st u k && (!say s.said; Hashtbl.replace kept_units u.path k; true)
 
 (* (SNAKEHEAD_LIBRARY_STORE=verify) [u], just made, and its file's variant *)
 and compare_stored (u : unit_) =
-  match Hashtbl.find_opt kept_units u.path, file_of u with
+  match Hashtbl.find_opt kept_units u.path, !file_of u with
   | Some k, Some f when Hashtbl.mem version_of u.pyname ->
     (match List.find_opt (fun s -> s.unit_.key = k.key) f.variants with
      | Some s when List.for_all (fun (n, d) -> Option.bind (Hashtbl.find_opt version_of n) (Hashtbl.find_opt stamp_of) = Some d) s.on ->
        let now : Library_store.told = said_of u k and first = not (Hashtbl.mem compared u.path) in
        Hashtbl.replace compared u.path ();
-       let told = now.unordered = s.said.unordered && now.walrus = s.said.walrus
-                  && List.for_all2 (fun now kept -> List.for_all (fun e -> List.exists (fun x -> compare x e = 0) now) kept
-                                                    && (not first || List.compare_lengths now kept = 0)) now.entries s.said.entries in
-       let same = List.map fst k.kdeps = List.map fst s.on && compare (as_text k) (as_text s.unit_) = 0 && told in
+       let same = List.map fst k.kdeps = List.map fst s.on && not (!kept_differ k s.unit_) && !same_said ~first now s.said in
        if same then begin
          let version = version_for s.stamp in
          Hashtbl.replace version_of u.pyname version; Hashtbl.replace kept_units u.path { k with version }
@@ -1043,7 +1040,7 @@ and compare_stored (u : unit_) =
   | _ -> ()
 
 and said_of (u : unit_) (k : kept) =
-  Library_store.told ~file:u.display ~cname:u.cname ~unordered:!unordered_last
+  !said ~file:u.display ~cname:u.cname ~unordered:!unordered_last
     (k.kast :: k.kparsed :: k.noted :: k.scanned :: (match k.dyn with Some (a, b) -> [ a; b ] | None -> []))
 
 (* [u] as [k] has it; whether it could be: a module that it imports may be another now, and [u] is loaded then *)
@@ -1109,7 +1106,7 @@ and keep st (u : unit_) key dyn (noted, constants, scanned) =
     Hashtbl.replace version_of u.pyname version;
     if !recording then begin
       let on = List.map (fun (n, v) -> (n, Hashtbl.find stamp_of v)) k.kdeps in
-      let stamp = Digest.to_hex (Digest.string (Marshal.to_string (Digest.file u.path, Library_store.anywhere key, on) [ Marshal.No_sharing ])) in
+      let stamp = !stamp (Digest.file u.path) key on in
       Hashtbl.replace stamp_of version stamp;
       let made = Option.value (Hashtbl.find_opt recorded u.cname) ~default:[] in
       if not (List.exists (fun s -> s.stamp = stamp) made) then
@@ -3604,7 +3601,7 @@ let bodies_known (u : unit_) ~state =
   if !recording || Lazy.force Unchanged.verified || Lazy.force Library_store.verified || not (Stdmods.in_dir u.path) then None
   else match Option.bind (Hashtbl.find_opt version_of u.pyname) (Hashtbl.find_opt stamp_of), Hashtbl.find_opt kept_units u.path with
     | Some stamp, Some k when k.kast == u.ast ->
-      Option.bind (file_of u) (fun f -> List.find_opt (fun (b : Unchanged.stored) -> b.of_stamp = stamp && b.in_state = state) f.bodies)
+      Option.bind (!file_of u) (fun f -> List.find_opt (fun (b : Unchanged.stored) -> b.of_stamp = stamp && b.in_state = state) f.bodies)
     | _ -> None
 
 let record_bodies ~state (u : unit_) =
@@ -4495,7 +4492,7 @@ let load_program ?(project : Project.t = Project.empty) source : program =
 let library_unit ~project name : (string * (stored, Unchanged.stored) Library_store.file) list =
   recording := true;
   let units = Hashtbl.create 16 in
-  let program = Filename.concat (Filename.concat Filename.current_dir_name "<library>") "unit.py" in
+  let program = Filename.concat (Filename.concat "." "<library>") "unit.py" in
   (* (its function without hints is there for the inference to run) *)
   let text = Printf.sprintf "import %s\n\n\ndef same(x):\n    return x\n\n\nsame(1)\n" name in
   let load marker =

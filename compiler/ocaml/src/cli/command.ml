@@ -871,6 +871,7 @@ let library_files () =
 
 let run_command () =
   Driver.Kept_same.on ();
+  Driver.Library_bytes.on ();
   library_files ();
   Driver.Loadable.version := Version.number;
   match List.tl (Array.to_list Sys.argv) with

@@ -379,7 +379,7 @@ let load_module ~(project : Semantic.Project.t) file =
   Settable.loading @@ fun chosen ->
   let own = text chosen in
   let load = with_made ~alone:true ~project ~view file (fun _ -> own) in
-  fun () -> load []
+  { Settable.load = (fun () -> load []) }
 
 (* The program of [file] for the register VM, which finds the names of its own modules itself, and the image and the names of the
    standard ones beside it (Vmgen.beside): [settable module name] says which variables a loaded module may set *)

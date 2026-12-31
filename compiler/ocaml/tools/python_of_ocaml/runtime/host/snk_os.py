@@ -50,6 +50,22 @@ def wait(process: int, block: bool) -> int:
     return 1 + 256 * os.WEXITSTATUS(status) if os.WIFEXITED(status) else 2 + 256 * os.WTERMSIG(status)
 
 
+def wait_any() -> int:
+    try:
+        pid, status = os.wait()
+    except OSError as e:
+        return -(e.errno or errno.EINVAL)
+    return 65536 * pid + (1 + 256 * os.WEXITSTATUS(status) if os.WIFEXITED(status) else 2 + 256 * os.WTERMSIG(status))
+
+
+def dup2(file: int, as_: int) -> int:
+    try:
+        os.dup2(file, as_)
+    except OSError as e:
+        return -(e.errno or errno.EINVAL)
+    return 0
+
+
 def tell_end(process: int, to: int) -> None:
     def told() -> None:
         r = wait(process, True)
