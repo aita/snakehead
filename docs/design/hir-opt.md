@@ -175,6 +175,30 @@ Before the check, `Syntax.Held_ranges` takes a range out of its local in dynamic
 same block, is the int `n` and `for _ in range(times)`, which counts on machine ints. What `range(n)` raises of an `n` that is no int is raised where
 it stood. Test: `tests/cases/dynamic_held_ranges.py`.
 
+### spread (built)
+
+A loop over a call of a generator of `itertools`, written out as the generator's own loops, with the caller's
+body where the `yield` is: no element comes through a call of `next()`. Built for `chain()` and `pairwise()`.
+
+- **Lemma.** The caller's body runs exactly while the generator is suspended at its one `yield`, so in the place
+  of the `yield` it keeps the order of all that is taken and seen. A `break`, a `return` or an exception of the body
+  leaves the generator suspended for good, and it holds nothing to close.
+- *Preconditions*, in this order: the body holds no `yield` or `await`; no source is unpacked (`chain(*xs)`); every
+  source is a list, whose iterator closes nothing and reads by index up to the length it has then, as a loop over the
+  list does; the elements of `pairwise()` are ints, floats, strs or tuples of those (what its hidden local holds
+  before the first).
+- A `break` of the body leaves both loops of `chain()`: it sets a hidden flag, which the outer loop tests.
+- `Spread.given` says that the call is certain to run the library's function. Where a program may put another
+  function in its place, it is to say no.
+
+Nanoseconds for a loop over lists of 1000 elements (clang 18, release; the VM as
+`snakehead vm --run` has it), typed or not:
+
+| | C++ before | after | VM before | after | PyPy 3.11 |
+|---|---|---|---|---|---|
+| `for x in chain(d, d): t += x` | 8536 | 2783 | 85456 | 5348 | 2771 |
+| `for a, b in pairwise(d): t += b - a` | 13892 | 1615 | 43902 | 6971 | 5470 |
+
 ### fuse (built)
 
 `C` is `sum`, `min`, `max`, `len` or `sorted`, and its argument a comprehension's list `v`.
