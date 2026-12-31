@@ -74,8 +74,8 @@ INTERRUPT, TO_STEP, FAILS, COUNT, MARKING, WORDS, LAST, NFRAMES, FRAME_LAST, REG
 NEAR_PLACES = [x for x in PLACES if x not in ["vm.fails", "vm.last", "vm.loop", "vm.words", "vm.function"]]  # the VM's own variables and functions
 # functions of the VM's that take values, for what the VM's natives would do with registers (mir.inc)
 QUICK = 60
-Q_SLICE, Q_COPY, Q_EXTEND, Q_SET_SLICE, Q_POP, Q_INSERT, Q_METHOD, Q_ITERATOR, Q_GENERATOR, Q_GEN_END, Q_HANDLING, Q_BOX, Q_POW, Q_TO_INT, Q_BITS, Q_RANDOM, Q_STEP, Q_FILL, Q_TAKEN, Q_SPLICE = range(QUICK, QUICK + 20)
-NEAR_QUICK = [f"vm {k}" for k in [*range(QUICK, Q_METHOD + 1), Q_GEN_END, Q_BOX, Q_POW, Q_TO_INT, Q_BITS, Q_RANDOM, Q_FILL, Q_SPLICE]]
+Q_SLICE, Q_COPY, Q_EXTEND, Q_SET_SLICE, Q_POP, Q_INSERT, Q_METHOD, Q_ITERATOR, Q_GENERATOR, Q_GEN_END, Q_HANDLING, Q_BOX, Q_POW, Q_TO_INT, Q_BITS, Q_RANDOM, Q_STEP, Q_FILL, Q_TAKEN, Q_SPLICE, Q_TUPLE_OF, Q_NEW_SET, Q_SET = range(QUICK, QUICK + 23)
+NEAR_QUICK = [f"vm {k}" for k in [*range(QUICK, Q_METHOD + 1), Q_GEN_END, Q_BOX, Q_POW, Q_TO_INT, Q_BITS, Q_RANDOM, Q_FILL, Q_SPLICE, Q_TUPLE_OF, Q_NEW_SET]]
 METHODS = {"add": 1, "append": 2, "pop": 3, "remove": 4}  # of the VM's own sets and lists
 PURE = [MOV, LOADK, LOADI, LOADNIL, LOADB, ADDI, SUBI, NEGI, LLEN]  # what may stand between the operations on a list that is not made (held_from)
 MOST_HELD = 4  # such lists at once
@@ -686,14 +686,24 @@ class Unit(Front):
                 left, on = m.branch(self.core("not under", [self.core("add", [x, m.number(T_I64, -8)]), m.number(T_I64, 0xFFFFFFFFFFF8)]), -1, no, -1, no)
                 slow.append(left)
                 m.enter([on] if on >= 0 else no, no, 0)
+                index = self.have(i)
+                if self.get(i) == K_ANY:
+                    index, far = self.op("py::any::try_int", [index])
+                    left, on = m.branch(far, -1, no, -1, no)
+                    slow.append(left)
+                    m.enter([on] if on >= 0 else no, no, 0)
+                if self.get(i) == K_INT:
+                    left, on = m.branch(self.core("set", [self.core("and", [index, m.number(T_I64, 1)]), m.number(T_I64, 0)]), -1, no, -1, no)
+                    slow.append(left)
+                    m.enter([on] if on >= 0 else no, no, 0)
                 held = self.core("load word", [x])
                 other, on = m.branch(self.core("is set", [held, self.core("load word in fixed", [self.place(WORDS)])]), -1, no, -1, no)
-                if what == D_ITEM and self.get(i) == K_SMALL and self.header == 16:  # (or a tuple of them)
+                if what == D_ITEM and self.header == 16:  # (or a tuple of them)
                     m.enter([other] if other >= 0 else no, no, 0)
                     other, same = m.branch(self.core("is set", [held, self.core("word of", [self.need(TUPLE_TYPE, 0)])]), -1, no, -1, no)
                     m.enter([same] if same >= 0 else no, no, 0)
                     # (its number of items, and 1 << 32 for that all are Anys)
-                    head, k = self.core("load word in fixed", [self.offset(x, 8)]), self.core("lshr", [self.have(i), m.number(T_I64, 1)])
+                    head, k = self.core("load word in fixed", [self.offset(x, 8)]), self.core("lshr", [index, m.number(T_I64, 1)])
                     left, same = m.branch(self.core("is set", [self.core("lshr", [head, m.number(T_I64, 32)]), m.number(T_I64, 1)]), -1, no, -1, no)
                     slow.append(left)
                     m.enter([same] if same >= 0 else no, no, 0)
@@ -703,16 +713,7 @@ class Unit(Front):
                     ways.append(m.go(-1, [self.core("load word in fixed", [self.offset(self.core("ptradd", [x, self.core("shl", [k, m.number(T_I64, 3)])]), 16)])]))
                 slow.append(other)
                 m.enter([on] if on >= 0 else no, no, 0)
-                k = self.have(i)
-                if self.get(i) == K_ANY:
-                    k, far = self.op("py::any::try_int", [k])
-                    left, on = m.branch(far, -1, no, -1, no)
-                    slow.append(left)
-                    m.enter([on] if on >= 0 else no, no, 0)
-                if self.get(i) == K_INT:
-                    left, on = m.branch(self.core("set", [self.core("and", [k, m.number(T_I64, 1)]), m.number(T_I64, 0)]), -1, no, -1, no)
-                    slow.append(left)
-                    m.enter([on] if on >= 0 else no, no, 0)
+                k = index
                 left, on = m.branch(self.core("not under", [k, self.op("py::list::len", [x])[0]]), -1, no, -1, no)
                 slow.append(left)
                 m.enter([on] if on >= 0 else no, no, 0)
@@ -726,6 +727,12 @@ class Unit(Front):
                     ways.append(m.go(-1, [m.number(T_I64, 0)]))
         elif op == DYN and what == D_ITER and c == 1 and x >= 0 and self.header == 16:
             ways += self.iterates(x, slow)
+        elif op == DYN and what == D_BUILTIN and (self.image.constants[(self.f.code[pc + 1] >> 8) - 1] == "tuple_of" and c == 1 and x >= 0 or self.image.constants[(self.f.code[pc + 1] >> 8) - 1] == "set" and c == 0):
+            # (a tuple of a list of Anys; an empty set)
+            y = self.runtime(f"vm {Q_NEW_SET}", [], [], [T_I64], ["writes(vm)"]) if x < 0 else self.runtime(f"vm {Q_TUPLE_OF}", [x], [T_I64], [T_I64], ["writes(vm)"])
+            left, on = m.branch(self.core("none of", [y, m.number(T_I64, 0)]), -1, no, -1, [y])
+            slow.append(left)
+            ways.append(on)
         elif op == DYN and what == D_BUILTIN and x >= 0 and self.image.constants[(self.f.code[pc + 1] >> 8) - 1] == "union":
             # (what passes is given as it is: an int or a None, if one did before, and an object of the type that did)
             passes = self.core("load word", [self.offset(self.place(CELL + pc), 8)])
@@ -884,7 +891,7 @@ class Unit(Front):
         self.dirty |= 1 << a
 
     def length(self, pc: int) -> int:
-        """len() of an Any: of a list of them in the code."""
+        """len() of an Any: of a list of them, a tuple or a set in the code."""
         m = self.b
         _, a, b, _ = self.parts(pc)
         no: list[int] = []
@@ -894,10 +901,18 @@ class Unit(Front):
         left, on = m.branch(self.core("not under", [self.core("add", [x, m.number(T_I64, -8)]), m.number(T_I64, 0xFFFFFFFFFFF8)]), -1, no, -1, no)
         slow.append(left)
         m.enter([on] if on >= 0 else no, no, 0)
-        left, on = m.branch(self.core("is set", [self.core("load word in fixed", [x]), self.core("load word in fixed", [self.place(WORDS)])]), -1, no, -1, no)
-        slow.append(left)
+        held = self.core("load word in fixed", [x])
+        other, on = m.branch(self.core("is set", [held, self.core("load word in fixed", [self.place(WORDS)])]), -1, no, -1, no)
         m.enter([on] if on >= 0 else no, no, 0)
         ways = [m.go(-1, [self.op("py::list::len", [x])[0]])]
+        if self.header == 16:
+            for kind in [self.place(Q_SET), self.need(TUPLE_TYPE, 0)]:
+                m.enter([other] if other >= 0 else no, no, 0)
+                other, on = m.branch(self.core("is set", [held, self.core("word of", [kind])]), -1, no, -1, no)
+                m.enter([on] if on >= 0 else no, no, 0)
+                n = self.core("load word", [self.offset(x, 32)]) if len(ways) == 1 else self.core("and", [self.core("load word in fixed", [self.offset(x, 8)]), m.number(T_I64, 0xFFFFFFFF)])
+                ways.append(m.go(-1, [self.core("shl", [n, m.number(T_I64, 1)])]))
+        slow.append(other)
         m.enter([e for e in slow if e >= 0], no, 0)
         self.dynamic_slow(pc)
         ways.append(m.go(-1, [self.core("load word in vm", [self.offset(self.file, 8 * a)])]))
@@ -2251,6 +2266,8 @@ class Unit(Front):
             return True
         if name == "fixed.op":
             return self.fixed(pc)
+        if name in ["range_count", "range_last"] and max(t, self.get(a + 1)) <= K_INT:
+            return self.of_range(a, name == "range_last")
         if name == "math.sqrt" and t == K_FLOAT:
             self.fails()
             self.guard(self.core("fcmp lt", [self.have(a), m.real(T_F64, 0.0)]))
@@ -2291,6 +2308,25 @@ class Unit(Front):
         ways = [m.go(-1, no)]
         self.by_vm_else(pc, slow, ways)
         m.enter([e for e in ways if e >= 0], no, 0)
+        return True
+
+    def of_range(self, a: int, last: bool) -> bool:
+        """reversed(range(x, y, 1)): its first value, x - 1 if it has none; or how many it has."""
+        m = self.b
+        x, y, step = self.have(a), self.have(a + 1), m.find(self.have(a + 2))
+        if m.what[step] != INT or m.num[step] != 2:
+            return False
+        self.fails()
+        for r, v in [(a, x), (a + 1, y)]:
+            if self.get(r) == K_INT:
+                self.tested("py::int::large", [v])
+        below = self.core("not below", [x, y])
+        if last:
+            self.guard(self.core("none of", [x, m.number(T_I64, -(1 << 63))]))
+            self.env[a] = self.core("sub", [self.core("select", [below, x, y]), m.number(T_I64, 2)])
+        else:
+            n = self.tested("py::int::fast_sub", [y, x])[0]
+            self.env[a] = self.core("select", [below, m.number(T_I64, 0), n])
         return True
 
     def fixed(self, pc: int) -> bool:

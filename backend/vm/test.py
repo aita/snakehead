@@ -3360,9 +3360,54 @@ def many(n):
     return s
 
 
+def items(n):
+    kinds = [(1, "b", 2.5, None), [4, 5, 6], (7,), ("x", (8, 9), [10])]
+    at = [0, 1, 2, -1, 3, True, 1 << 50, -(1 << 70), 0.0]
+    s = ""
+    for i in range(n):
+        xs = kinds[i % 4]
+        k = at[i % 7 if i % 31 else i % 9]
+        try:
+            s += str(xs[k])
+        except (IndexError, TypeError) as e:
+            s += type(e).__name__[0]
+    return s
+
+
+def sizes(n):
+    some = [{1, 2}, (1, 2, 3), set(), (), [1], {1: 2, 3: 4}, "four", frozenset([1, 2, 3]), range(9), b"ab"]
+    s = 0
+    for i in range(n):
+        s = s * 3 % 1000003 + len(some[i % len(some)])
+        one = set()
+        for k in range(i % 12):
+            one.add(some[1][k % 3] + k * (i % 3))
+        s += len(one) + len(tuple(x for x in one)) + sum(tuple([k * i for k in range(i % 7)]))
+        if i % 60 == 7:
+            some[2] = one
+    return s
+
+
+def backwards(n):
+    s = 0
+    for i in range(n):
+        for k in reversed(range(i % 6)):
+            s = s * 2 % 1000003 + k
+        for k in reversed(range(i % 5 - 2, i % 3)):
+            s = s * 2 % 1000003 + k
+        for k in reversed(range(2 ** 62 - 3 + i % 2, 2 ** 62 - i % 3)):
+            s += k % 1000
+        for k in reversed(range(-(2 ** 62), -(2 ** 62) + i % 3)):
+            s += k % 1000
+        for k in reversed(range(9, i % 9, -2)):
+            s += k
+    return s
+
+
 def main():
     print(held(600), held(300, (4, 5)), shown(300), whats(800), powers(500), wrong(60))
     print(words(600), many(700))
+    print(items(400), sizes(500), backwards(300))
 
 
 main()
