@@ -2,12 +2,12 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: a design, not built** (2026-12-31). The goal is the owner's: 「mIRの当面の目標はpypy, lua jitより早くする」. It follows [mir-calls.md](mir-calls.md), whose section 6 asks for it; the distance to PyPy and LuaJIT is in [mir-bench.md](mir-bench.md), section 5.
+**Status: step 1 of section 6 is built** (2026-12-31), as a trial and off by default; the rest is a design. Section 9 has what came of it. The goal is the owner's: 「mIRの当面の目標はpypy, lua jitより早くする」. It follows [mir-calls.md](mir-calls.md), whose section 6 asks for it; the distance to PyPy and LuaJIT is in [mir-bench.md](mir-bench.md), section 5.
 
 - **A function becomes a native one**: values go in and come out in the processor's registers, and a unit calls another directly.
 - **The VM's frames are written only when a unit is left**, by each function on the way out. In a model by hand this takes half the time of writing them at each call.
 - **Nothing new is asked of the collector**: today's units never run while it works, and that stays so.
-- First come `Permute`, `Queens` and `Towers`, which are behind LuaJIT by 1.8 to 4.4 times and spend over nine tenths of their time in such calls.
+- First came `Permute`, `Queens` and `Towers`, which were behind LuaJIT by 1.8 to 4.4 times and spent over nine tenths of their time in such calls.
 
 ## 1. What was measured for it
 
@@ -91,3 +91,30 @@ The tests of today's units, and for what is new:
 2. **Whether a poll at each entry is felt** in the smallest functions. The model has it, and is fast enough.
 3. **Compile time**: functions are more and longer than loops. The compiler still works on the program's own thread ([mir-thread.md](mir-thread.md)).
 4. **Versions for the types of arguments** (an `Any` that is an int here and a float there): one unit for each function at first.
+
+## 9. Step 1, built (2026-12-31)
+
+`snkpy/unit.py` (`begin_whole`, `call_unit`, `way_in`, `last_words`), `runtime/vm/jit/mir.inc` (`mir_left`, `optimise`), the stencils `WHOLE` and `WHOLE_HOT`. The figures are in [mir-bench.md](mir-bench.md), section 6. **`Permute` with hints takes 15 ms, where 20 was the limit for going on.**
+
+**As designed**: the arguments' form, the status, the frames, the entry's questions, the limit of 1,000. What differs, or was not foreseen:
+
+- **A function without a loop or a call has a unit for other units only.** The way in from the VM costs more than such a function gains: `Richards` and `Json` were 15 to 30% slower until this.
+- **A function that will have no unit, or such a one, loses the count at its entry**: calls go past it.
+- **An `UNBOX` to a list, a str or an object of a class** was missing, and stopped nearly all code without hints. It compares the object's type with the one that was met there, as today's JIT does, and has the VM look at another.
+- **A function that finds values in other registers than its parameters'** is refused: what a function value caught is there.
+- **A callee without a unit yet** may be waited for 2,000 times; then it counts as one that has none.
+- `SNAKEHEAD_VM_MIR=..,why,stats` says where functions' code was left most often.
+
+**What the tests found**, all mended: two errors that loops had too. A constant that is an `Any`'s word was taken for a float where a field, a list or a native reads it; now it is refused if the reader is not known. And `print`'s `sep` and `end` were not known to be read.
+
+**Tested**: `test.py functions`, which is new (recursion through exceptions, large ints, many arguments, the collector, tracebacks, `RecursionError`), in 146 ways with guards that fail; 370 random programs, 3 of them too slow; the repository's 1,714 programs, with 45,527 pieces of code in 1,202 of them; `tests/vm_jit_test.py` with it and without. Not tested: random programs that call themselves; the stress collector, as before; several threads.
+
+**What stands in the way next**, by where code is left or refused:
+
+| | |
+|---|---|
+| `Richards` | a call of a function value; `==` of objects of a union; a global that is `None` or an object |
+| `Json` | `==` of a str and `None` or a str (`_is_white_space` and its like): the VM could do it |
+| `CD` | dynamic operations with a name (34), `free_var` |
+| `Json`, `DeltaBlue`, `Storage` | **left at the entry while the collector marks**, tens of thousands of times: a function that stores a reference is not entered then. The barrier itself, in the cold code, would end that |
+| all | `raise` is no instruction of a unit's: it is left there, which counts as a failure |

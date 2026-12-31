@@ -227,3 +227,29 @@ The owner: 「mIRの当面の目標はpypy, lua jitより早くする」. are-we
 4. **MIR's own code** for `Bounce` and `Mandelbrot`: what it does worse than PyPy there was not looked at.
 
 Leaving out more reads is not in the list: it helps none of these.
+
+## 6. With functions as units, step 1 (2026-12-31, later)
+
+The same measurement of the same day's code with [mir-functions.md](mir-functions.md)'s first step; the columns are section 5's.
+
+| | JIT | MIR | MIR, hints | PyPy | LuaJIT | PyPy / MIR | LuaJIT / MIR | PyPy / hints | LuaJIT / hints |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Richards | 239.1 (306.5) | 250.7 (290.5) | 159.6 (180.1) | 66.8 (74.5) | 389.3 (433.1) | 0.27 | 1.55 | 0.42 | 2.44 |
+| DeltaBlue | 61.9 (73.3) | 64.6 (73.0) | – | 48.7 (53.0) | 133.6 (171.5) | 0.75 | 2.07 | – | – |
+| Json | 118.2 (119.5) | 118.8 (126.8) | – | 83.4 (131.9) | 69.3 (74.9) | 0.70 | 0.58 | – | – |
+| CD | 166.7 (185.9) | 185.1 (191.4) | 92.6 (109.4) | 156.7 (163.7) | 259.4 (283.7) | 0.85 | 1.40 | 1.69 | 2.80 |
+| Havlak | 850.0 (1061.1) | 882.5 (996.2) | 756.1 (840.5) | 621.3 (660.5) | 3067.9 (3530.6) | 0.70 | 3.48 | 0.82 | 4.06 |
+| Bounce | 188.7 (206.9) | 89.6 (98.9) | 76.3 (93.8) | 54.3 (59.0) | 134.7 (145.6) | 0.61 | 1.50 | 0.71 | 1.76 |
+| List | 19.2 (25.5) | 7.4 (9.5) | 10.9 (11.4) | 131.2 (138.4) | 62.1 (65.4) | 17.68 | 8.37 | 12.05 | 5.71 |
+| Permute | 39.4 (51.0) | 24.7 (28.7) | 15.3 (17.2) | 124.9 (130.0) | 12.1 (14.6) | 5.06 | 0.49 | 8.18 | 0.79 |
+| Queens | 54.8 (63.7) | 21.2 (27.5) | 21.8 (23.1) | 81.1 (90.4) | 36.8 (42.2) | 3.83 | 1.74 | 3.72 | 1.69 |
+| Sieve | 70.6 (75.3) | 28.6 (35.8) | 32.7 (37.0) | 61.7 (66.9) | 56.3 (61.4) | 2.15 | 1.97 | 1.88 | 1.72 |
+| Storage | 91.9 (146.4) | 76.6 (86.3) | 81.4 (91.4) | 63.1 (66.0) | 122.5 (125.4) | 0.82 | 1.60 | 0.78 | 1.50 |
+| Towers | 29.7 (31.8) | 19.2 (20.5) | 17.3 (17.7) | 134.8 (145.1) | 21.1 (23.7) | 7.03 | 1.10 | 7.79 | 1.22 |
+| Mandelbrot | 61.7 (73.9) | 33.6 (40.5) | 39.3 (43.2) | 41.8 (45.3) | 34.1 (38.6) | 1.24 | 1.02 | 1.06 | 0.87 |
+| NBody | 51.0 (57.3) | 27.3 (35.6) | 30.9 (35.2) | 110.9 (118.1) | 36.1 (38.3) | 4.07 | 1.32 | 3.59 | 1.17 |
+
+- **Geometric means: 1.65 (PyPy) and 1.55 (LuaJIT) without hints**, where they were 1.12 and 1.05; 2.08 and 1.80 with them (1.38 and 1.19).
+- **`Queens`, `Towers` and `List` gain 1.5 to 3 times over today's JIT**, `Permute` 1.6 without hints and 2.6 with them. Of LuaJIT `Queens` is ahead now; `Towers` is level.
+- **Still behind, without hints, by more than 20%**: PyPy in `Richards`, `DeltaBlue`, `Json`, `Havlak`, `Bounce`; LuaJIT in `Permute` and `Json`. `Storage` (0.82) is just within the noise.
+- `Richards`, `Json`, `CD`, `DeltaBlue` and `Havlak` are as they were: their functions are refused or left, by the table in mir-functions.md, section 9.
