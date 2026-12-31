@@ -1120,6 +1120,7 @@ log_colors
 log_dynamic
 log_dynamic_stored
 log_file
+log_in_copies
 log_inject
 log_levels
 log_limits
