@@ -3,108 +3,120 @@ file string.cppm ../../stdlib/string.py
 file string.impl.cpp ../../stdlib/string.py
 file collections.cppm ../../stdlib/collections.py
 file collections.impl.cpp ../../stdlib/collections.py
+file _dyn_ascii.cppm ../../stdlib/_dyn_ascii.py
+file _dyn_ascii.impl.cpp ../../stdlib/_dyn_ascii.py
 file _dyn_string.cppm ../../stdlib/_dyn_string.py
-53 23 class Template:
-83 31 def _snk_pieces(self):
+54 26 class Template:
+84 36 def _snk_pieces(self):
 file _dyn_string.impl.cpp ../../stdlib/_dyn_string.py
-46 32 """The template's parts in turn: (what stands there, its identifier or None, whether it is valid)"""
-55 33 t = self.template
-61 34 n = len(t)
-63 35 i = 0
-92 36 while i < n:
-97 37 j = t.find("$", i)
-102 38 if j < 0:
-105 39 yield t[i:], None, True
-113 40 return
-119 41 if j > i:
-122 42 yield t[i:j], None, True
-131 43 k = j + 1
-137 44 if t[k:k + 1] == "$":
-142 45 yield "$", None, True
-149 46 i = k + 1
-151 47 continue
-154 48 braced = t[k:k + 1] == "{"
-160 49 if braced:
-163 50 k += 1
-166 51 first = k
-170 52 if k < n and _is_start(t[k]):
-181 53 while k < n and _is_id(t[k]):
-193 54 k += 1
-201 55 if k == first or braced and t[k:k + 1] != "}":
-216 56 yield j + 1, None, False
-224 57 i = j + 1
-226 58 continue
-229 59 name = t[first:k]
-233 60 if braced:
-236 61 k += 1
-240 62 yield t[j:k], name, True
-246 63 i = k
-272 26 def __init__(self, template):
-276 27 if type(self) is not Template:
-279 28 raise TypeError("a class derived from string.Template is not supported by Snakehead yet")
-284 29 self.template = template
-289 31 def _snk_pieces(self):
-295 65 def _invalid(self, i):
-300 66 lines = self.template[:i].splitlines(keepends=True)
-318 67 if not lines:
-320 68 colno = 1
-321 69 lineno = 1
-324 71 colno = i - len("".join(lines[:-1]))
-332 72 lineno = len(lines)
-337 73 raise ValueError("Invalid placeholder in string: line %d, col %d" % (lineno, colno))
-343 75 def substitute(self, mapping=_nothing, /, **kws):
-374 76 out = []
-376 77 for text, name, valid in self._snk_pieces():
-389 78 if not valid:
-391 79 self._invalid(text)
-393 80 if name is None:
-394 81 out.append(text)
-400 82 elif name in kws:
-403 83 out.append(str(kws[name]))
-412 85 out.append(str(mapping[name]))
-425 86 return "".join(out)
-431 88 def safe_substitute(self, mapping=_nothing, /, **kws):
-465 89 out = []
-467 90 for text, name, valid in self._snk_pieces():
-489 91 if not valid:
-491 92 out.append("$")
-492 93 elif name is None:
-493 94 out.append(text)
-502 95 elif name in kws:
-505 96 out.append(str(kws[name]))
-513 98 try:
-515 99 out.append(str(mapping[name]))
-l 514 522
-523 101 out.append(text)
-l 523 524
-531 102 return "".join(out)
-537 104 def is_valid(self):
-541 105 for _, _, valid in self._snk_pieces():
-560 106 if not valid:
-562 107 return False
-566 108 return True
-570 110 def get_identifiers(self):
-575 111 ids = []
-584 112 for _, name, _ in self._snk_pieces():
-597 113 if name is not None and name not in ids:
-600 114 ids.append(name)
-605 115 return ids
-613 12 def _is_start(c):
-621 13 return c == "_" or c.isascii() and c.isalpha()
-638 16 def _is_id(c):
-646 17 return c == "_" or c.isascii() and c.isalnum()
-667 0 
-678 20 _nothing = {}
-681 75 def substitute(self, mapping=_nothing, /, **kws):
-684 88 def safe_substitute(self, mapping=_nothing, /, **kws):
-690 0 
-g 794
-g 797
-g 800
-g 803
-g 809
-g 815
-g 818
+48 37 """The template's parts in turn: (what stands there, its identifier or None, whether it is valid)"""
+57 38 t = self.template
+63 39 n = len(t)
+65 40 i = 0
+94 41 while i < n:
+99 42 j = t.find("$", i)
+104 43 if j < 0:
+107 44 yield t[i:], None, True
+115 45 return
+121 46 if j > i:
+124 47 yield t[i:j], None, True
+133 48 k = j + 1
+139 49 if t[k : k + 1] == "$":
+144 50 yield "$", None, True
+151 51 i = k + 1
+153 52 continue
+156 53 braced = t[k : k + 1] == "{"
+162 54 if braced:
+165 55 k += 1
+168 56 first = k
+172 57 if k < n and _is_start(t[k]):
+183 58 while k < n and _is_id(t[k]):
+195 59 k += 1
+203 60 if k == first or braced and t[k : k + 1] != "}":
+218 61 yield j + 1, None, False
+226 62 i = j + 1
+228 63 continue
+231 64 name = t[first:k]
+235 65 if braced:
+238 66 k += 1
+242 67 yield t[j:k], name, True
+248 68 i = k
+274 29 def __init__(self, template):
+278 30 if type(self) is not Template:
+282 31 raise TypeError(
+287 34 self.template = template
+292 36 def _snk_pieces(self):
+298 70 def _invalid(self, i):
+303 71 lines = self.template[:i].splitlines(keepends=True)
+321 72 if not lines:
+323 73 colno = 1
+324 74 lineno = 1
+327 76 colno = i - len("".join(lines[:-1]))
+335 77 lineno = len(lines)
+342 79 "Invalid placeholder in string: line %d, col %d" % (lineno, colno)
+345 78 raise ValueError(
+346 79 "Invalid placeholder in string: line %d, col %d" % (lineno, colno)
+350 82 def substitute(self, mapping=_nothing, /, **kws):
+381 83 out = []
+383 84 for text, name, valid in self._snk_pieces():
+396 85 if not valid:
+398 86 self._invalid(text)
+400 87 if name is None:
+401 88 out.append(text)
+407 89 elif name in kws:
+410 90 out.append(str(kws[name]))
+419 92 out.append(str(mapping[name]))
+432 93 return "".join(out)
+438 95 def safe_substitute(self, mapping=_nothing, /, **kws):
+472 96 out = []
+474 97 for text, name, valid in self._snk_pieces():
+496 98 if not valid:
+498 99 out.append("$")
+499 100 elif name is None:
+500 101 out.append(text)
+509 102 elif name in kws:
+512 103 out.append(str(kws[name]))
+520 105 try:
+522 106 out.append(str(mapping[name]))
+l 521 529
+530 108 out.append(text)
+l 530 531
+538 109 return "".join(out)
+544 111 def is_valid(self):
+548 112 for _, _, valid in self._snk_pieces():
+567 113 if not valid:
+569 114 return False
+573 115 return True
+577 117 def get_identifiers(self):
+582 118 ids = []
+591 119 for _, name, _ in self._snk_pieces():
+604 120 if name is not None and name not in ids:
+607 121 ids.append(name)
+612 122 return ids
+620 15 def _is_start(c):
+628 16 return c == "_" or c.isascii() and c.isalpha()
+645 19 def _is_id(c):
+653 20 return c == "_" or c.isascii() and c.isalnum()
+674 12 from _dyn_ascii import ascii
+678 0 
+685 23 _nothing = {}
+688 82 def substitute(self, mapping=_nothing, /, **kws):
+691 95 def safe_substitute(self, mapping=_nothing, /, **kws):
+697 12 from _dyn_ascii import ascii
+g 801
+802 12 from _dyn_ascii import ascii
+g 804
+805 12 from _dyn_ascii import ascii
+g 807
+808 12 from _dyn_ascii import ascii
+g 810
+811 12 from _dyn_ascii import ascii
+g 816
+817 12 from _dyn_ascii import ascii
+g 822
+823 12 from _dyn_ascii import ascii
+g 825
+826 12 from _dyn_ascii import ascii
 file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
 43 16 class DictBase:
 128 108 class defaultdict(DictBase):

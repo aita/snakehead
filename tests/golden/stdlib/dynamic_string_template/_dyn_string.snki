@@ -1,6 +1,6 @@
 snakehead-interface 1
 module _dyn_string (../../stdlib/_dyn_string.py)
-imports 
+imports _dyn_ascii
 def _is_start(c: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes c
 def _is_id(c: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes c
 class Template: heap
@@ -14,4 +14,4 @@ class Template: heap
   def get_identifiers() -> Any: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self
 def Template__snk_pieces(self: Template) -> Generator[Any, Any, Any]: generator; may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-cpp-interface ebecad2b4e6f40091e50f7257b2bad82
+cpp-interface 3a17b30440379adedfdbc61c80751867

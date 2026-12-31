@@ -32,27 +32,27 @@ f 127 132 28 __sub__
 183 37 return (self.x, o, more)
 f 179 184 36 __add__
 187 40 def main():
-194 41 for o in [Money(1), Coin(2)]:
-205 42 print(o + 3, o - 3, o * 3, o / 3)
-212 43 print(o.__add__(3), o.__add__(3, 4), o.__add__(3, more=5), o.__sub__(), o.__truediv__(1, 2, k=3))
-229 44 for p in [Point(1), Money(3)]:
-234 45 print(p + 2)
-f 188 238 40 main
-241 48 main()
-f 242 246 1 <module>
-g 315
-316 48 main()
-g 319
-320 48 main()
-g 324
-325 48 main()
-g 329
-330 48 main()
-g 333
-334 48 main()
-g 352
-353 48 main()
-g 357
-358 48 main()
-g 378
-379 48 main()
+197 41 for o in [Money(1), Coin(2)]:
+202 42 print(o + 3, o - 3, o * 3, o / 3)
+213 43 print(o.__add__(3), o.__add__(3, 4), o.__add__(3, more=5), o.__sub__(), o.__truediv__(1, 2, k=3))
+230 44 for p in [Point(1), Money(3)]:
+235 45 print(p + 2)
+f 188 239 40 main
+242 48 main()
+f 243 247 1 <module>
+g 316
+317 48 main()
+g 320
+321 48 main()
+g 325
+326 48 main()
+g 330
+331 48 main()
+g 334
+335 48 main()
+g 353
+354 48 main()
+g 358
+359 48 main()
+g 379
+380 48 main()

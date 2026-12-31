@@ -1624,8 +1624,8 @@ file _dyn_contextlib.impl.cpp ../../stdlib/_dyn_contextlib.py
 35 14 from _dyn_coroutines import awaited, coroutine
 40 15 from _dyn_functools import update_wrapper
 41 0 
-45 171 _snk_which = 1
-48 203 _snk_which = 2
+45 291 _snk_which = 1
+48 323 _snk_which = 2
 54 14 from _dyn_coroutines import awaited, coroutine
 file dynamic_stdout_assigned.cppm dynamic_stdout_assigned.py
 28 33 class Tee:

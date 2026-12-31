@@ -5186,9 +5186,7 @@ struct FormatArgs {
     Word item(Word v, std::int64_t index) { return dyn_getitem(v, box_int(index)); }
     std::string text(Word v, char conversion, const std::string& spec)
     {
-        if (conversion == 'a')
-            return throw_refused<TypeError>("the conversion !a is not supported by Snakehead's dynamic code yet"), std::string();
-        Word x = conversion == 0 ? v : of_str(str(any_text(v, conversion == 's')));
+        Word x = conversion == 0 ? v : of_str(str(conversion == 'a' ? snakehead::dyn::ascii_of(any_text(v, false)) : any_text(v, conversion == 's')));
         if (raised())
             return std::string();
         const Word shown = dyn_exec(DOp::Format, spec, &x, 1);

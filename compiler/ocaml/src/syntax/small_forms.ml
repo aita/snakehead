@@ -5,6 +5,7 @@
        __class__ (in a method of C)           C
        x.__class__(a)                         type(x)(a)
        x.__str__(), __repr__, __hash__        str(x), repr(x), hash(x)
+       ascii(x), f"{x!a}"                     of stdlib/_dyn_ascii.py
        __hash__ = None (in a class's body)    def __hash__(self): raise TypeError(f"unhashable type: '{type(self).__name__}'")
        x = property(_get, _set) (the same)    @property
                                               def x(self): return C._get(self)
@@ -182,7 +183,25 @@ let by_function (m : A.module_) : A.module_ =
     | _ -> e in
   { A.body = List.map (Ctxmgr.map_stmt expr) m.body }
 
+(* ascii(x) and f"{x!a}" *)
+let ascii (m : A.module_) : A.module_ =
+  let used = ref false in
+  let name = "_snk_of_ascii" in
+  let own = Implicit_import.binds "ascii" m.body in
+  let has_ascii t = let n = String.length t in let rec at i = i + 1 < n && ((t.[i] = '!' && t.[i + 1] = 'a') || at (i + 1)) in at 0 in
+  let expr (e : A.expr) = match e.desc with
+    | A.Name "ascii" when not own -> used := true; { e with desc = A.Name name }
+    (* (a format that is read as it runs) *)
+    | A.Call (({ desc = A.Attribute (({ desc = A.Constant (A.Str t); _ } as f), "format"); _ } as g), args, kws) when has_ascii t ->
+      let first = A.mk (A.Subscript (A.mk (A.List [ f ]) f.loc, A.mk (A.Constant (A.Int "0")) f.loc)) f.loc in
+      { e with desc = A.Call ({ g with desc = A.Attribute (first, "format") }, args, kws) }
+    | A.FormattedValue (v, 97, spec) -> used := true; { e with desc = A.FormattedValue (A.mk (A.Call (A.mk (A.Name name) v.loc, [ v ], [])) v.loc, -1, spec) }
+    | _ -> e in
+  let body = List.map (Ctxmgr.map_stmt expr) m.body in
+  if !used then { A.body = Implicit_import.add ~m:"_dyn_ascii" ~as_:name "ascii" body } else m
+
 let module_ (m : A.module_) : A.module_ =
+  let m = ascii m in
   let m = by_function { A.body = List.map plain_targets m.body } in
   let m = { A.body = List.concat_map (fun (s : A.stmt) -> match s.s with
       | A.ClassDef c -> let before, cbody = decorated_static c in before @ [ { s with s = A.ClassDef { c with cbody } } ]

@@ -28,7 +28,7 @@ let names = [
   ("re", [ "Pattern"; "Match"; "compile"; "match"; "fullmatch"; "search"; "sub"; "subn"; "split"; "findall"; "finditer"; "escape" ]);
   ("contextlib", [ "redirect_stdout"; "redirect_stderr"; "RedirectStream"; "contextmanager"; "GeneratorContextManager"; "asynccontextmanager"; "AsyncGeneratorContextManager"; "aclosing"; "ExitStack" ]);
   ("math", [ "prod" ]);
-  ("string", [ "Template" ]);
+  ("string", [ "Template"; "Formatter" ]);
   ("random", [ "choice"; "choices"; "sample"; "triangular" ]);
   ("colorsys", [ "rgb_to_yiq"; "yiq_to_rgb"; "rgb_to_hls"; "hls_to_rgb"; "rgb_to_hsv"; "hsv_to_rgb" ]);
   ("statistics", [ "mean"; "harmonic_mean"; "median"; "median_low"; "median_high"; "mode"; "multimode"; "quantiles"; "variance"; "pvariance";

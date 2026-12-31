@@ -482,7 +482,6 @@ bool format(const Any& a, std::string_view spec, Any& out)
     }
 }
 
-namespace {
 // ascii(): a repr with each code point beyond ASCII escaped
 std::string ascii_of(const std::string& text)
 {
@@ -499,6 +498,7 @@ std::string ascii_of(const std::string& text)
     return out;
 }
 
+namespace {
 // printf's d, x, X and o of an int of any size: the precision a least number of digits, the zeros
 // of the 0 flag after the sign and the prefix
 std::string percent_int(const Int& v, char type, const std::string& flags, bool left, std::int64_t width, std::int64_t prec)
@@ -5868,9 +5868,9 @@ struct FormatArgs {
     Any item(const Any& v, std::int64_t index) { return eval(Op::GetItem, "", {v, Any::of_int(Int(index))}); }
     std::string text(const Any& v, char conversion, const std::string& s)
     {
-        if (conversion == 'a')
-            return not_yet("the conversion !a"), std::string();
-        const Any x = conversion == 0 ? v : eval(conversion == 'r' ? Op::Repr : Op::Str, "", {v});
+        Any x = conversion == 0 ? v : eval(conversion == 's' ? Op::Str : Op::Repr, "", {v});
+        if (conversion == 'a' && !raised())
+            x = of_str(str(ascii_of(str_of(x).text())));
         if (raised())
             return std::string();
         const Any shown = eval(Op::Format, s, {x});

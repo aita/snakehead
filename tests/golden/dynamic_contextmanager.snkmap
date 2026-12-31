@@ -156,8 +156,8 @@ g 234
 244 14 from _dyn_coroutines import awaited, coroutine
 249 15 from _dyn_functools import update_wrapper
 250 0 
-254 171 _snk_which = 1
-257 203 _snk_which = 2
+254 291 _snk_which = 1
+257 323 _snk_which = 2
 263 14 from _dyn_coroutines import awaited, coroutine
 g 329
 330 14 from _dyn_coroutines import awaited, coroutine

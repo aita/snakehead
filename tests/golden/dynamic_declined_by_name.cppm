@@ -92,12 +92,14 @@ struct M : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
+inline Any x{};
+inline bool snk_h_set_x{};
 inline Any f{};
 inline bool snk_h_set_f{};
 inline A* a{};
 inline bool snk_h_set_a{};
-inline Any x{};
-inline bool snk_h_set_x{};
+inline Any _dyn_x_86_0{};
+inline bool snk_h_set_Zudyn_x_86_0{};
 inline M* o{};
 inline bool snk_h_set_o{};
 
@@ -134,10 +136,10 @@ SNK_SMALL bool add(A* a, Int b);
 SNK_SMALL bool less(T* a, T* b);
 
 // L82: def eq(a, b):
-SNK_SMALL Any eq(Any a, Any b);
+Any eq(M* a, Any b);
 
 // L90: def le(a, b):
-SNK_SMALL Any le(Any a, Any b);
+SNK_SMALL bool le(M* a, Int b);
 
 // L94: def lt(a, b):
 Any lt(M* a, M* b);
@@ -148,9 +150,10 @@ SNK_SMALL Any taken(Any o);
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
+    py::trace(tracer, x);
     py::trace(tracer, f);
     py::trace(tracer, a);
-    py::trace(tracer, x);
+    py::trace(tracer, _dyn_x_86_0);
     py::trace(tracer, o);
 }
 

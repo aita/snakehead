@@ -131,11 +131,11 @@ struct Keep : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any w{};
 inline Any three{};
 inline bool snk_h_set_three{};
 inline Any r{};
 inline bool snk_h_set_r{};
+inline W* w{};
 
 // L59: def gen(m: W):
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -181,7 +181,7 @@ Any noexc(W* m);
 Int fin(W* m);
 
 // L81: def callit(o):
-SNK_SMALL Any callit(Any o);
+SNK_SMALL Any callit(W* o);
 
 // L142: def keep(k: Keep):
 void keep(Keep* k);
@@ -189,9 +189,9 @@ void keep(Keep* k);
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, w);
     py::trace(tracer, three);
     py::trace(tracer, r);
+    py::trace(tracer, w);
 }
 
 // dynamic_exit.py's top, which the initialisation runs.

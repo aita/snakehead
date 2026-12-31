@@ -59,11 +59,9 @@ struct T : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any s{};
+inline S* s{};
 inline Any k{};
 inline bool snk_h_set_k{};
-inline Any _dyn_k_26_0{};
-inline bool snk_h_set_Zudyn_k_26_0{};
 
 // L16: def f(k):
 Any f(Any k);
@@ -132,7 +130,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, s);
     py::trace(tracer, k);
-    py::trace(tracer, _dyn_k_26_0);
 }
 
 // dynamic_return_print.py's top, which the initialisation runs.
@@ -142,7 +139,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L0: """return print(a, b): None, whatever the values printed are.""" class S:
+// L25: s = S() for k in [1, "a", T(), [T(), 2]]:
 void snk_h_start();
 
 }  // namespace snk::dynamic_return_print

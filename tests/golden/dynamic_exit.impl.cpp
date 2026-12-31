@@ -369,13 +369,13 @@ Int fin(W* m)
 }
 
 // L81: def callit(o):
-SNK_SMALL Any callit(Any o)
+SNK_SMALL Any callit(W* o)
 {
     SNK_DEF("callit", 81, Any);
 
     static constinit const py::dyn::Site site_exit_1{"__exit__"};  SNK_ROOTS(o, (Any) tmp_1);
     // L82: return o.__exit__(1, "two", [3])
-    Any tmp_1 = py::dyn::callmethod(site_exit_1, o,
+    Any tmp_1 = py::dyn::callmethod(site_exit_1, py::box(o),
             {py::box(Int(1)), py::box(str("two")), py::box(list<Any>{py::box(Int(3))})});
             SNK_KEEP(tmp_1); SNK_DROP(o); SNK_CHECK_GC(82);
     return tmp_1;
@@ -426,7 +426,6 @@ void snk_h_top()
                     (py::shadow::ErasedWide) held_4, (py::shadow::ErasedWide) held_5, (str) tmp_12,
                     (Keep*) keep_1);
     py::stack<Mixed> mixed_obj;  SNK_KEEP(mixed_obj);
-    dynamic_exit::w = py::stored_global<Any>(py::dyn::unbound());
     dynamic_exit::three = py::stored_global<Any>(py::dyn::unbound());
     dynamic_exit::snk_h_set_three = false;
 
@@ -507,18 +506,17 @@ void snk_h_top()
                 SNK_KEEP(tmp_10); SNK_CHECK_GC(76);
         py::print(tmp_9, tmp_10);  SNK_DROP(tmp_10, tmp_9); SNK_CHECK_GC(76);
     } SNK_END_TRY
-    dynamic_exit::w = py::stored_global<Any>(py::box(py::init(py::make<W>(), py::box(Int(5)))));
-            SNK_GC();
+    dynamic_exit::w = py::stored_global<W*>(py::init(py::make<W>(), py::box(Int(5))));  SNK_GC();
     // L78: print(w.__exit__(None, None, None))
-    Any tmp_11 = py::dyn::callmethod(site_exit_1, dynamic_exit::w, {Any(), Any(), Any()});
+    Any tmp_11 = py::dyn::callmethod(site_exit_1, py::box(dynamic_exit::w), {Any(), Any(), Any()});
             SNK_KEEP(tmp_11); SNK_CHECK_GC(78);
     py::print(tmp_11);  SNK_DROP(tmp_11); SNK_CHECK_GC(78);
 
     // L85: print(callit(W(7)), callit(V("s")))
-    Any held85 = dynamic_exit::callit(py::box(py::init(py::make<W>(), py::box(Int(7)))));
+    Any held85 = dynamic_exit::callit(py::init(py::make<W>(), py::box(Int(7))));
             SNK_KEEP(held85); SNK_CHECK_GC(85);
 
-    Any held85_2 = dynamic_exit::callit(py::box(py::init(py::make<V>(), py::box(str("s")))));
+    Any held85_2 = dynamic_exit::callit(py::init(py::make<V>(), py::box(str("s"))));
             SNK_KEEP(held85_2); SNK_CHECK_GC(85);
 
     py::print_in_turn(held85, held85_2);  SNK_DROP(held85_2, held85); SNK_CHECK_GC(85);

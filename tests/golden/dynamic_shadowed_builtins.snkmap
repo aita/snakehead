@@ -2435,23 +2435,23 @@ g 228
 257 277 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
 264 15 from _dyn_class_parts import attributes as _attributes
 file _dyn_contextlib.cppm ../../stdlib/_dyn_contextlib.py
-36 170 class RedirectStream:
-65 186 class redirect_stdout(RedirectStream):
+36 290 class RedirectStream:
+65 306 class redirect_stdout(RedirectStream):
 file _dyn_contextlib.impl.cpp ../../stdlib/_dyn_contextlib.py
-35 173 def __init__(self, new_target):
-42 174 if not hasattr(new_target, "_snk_redirect"):
-48 175 raise TypeError(f"the output goes to an io.StringIO or an open file here, not to {type(new_target).__name__!r}")
-55 176 self._new_target = new_target
-59 178 def __enter__(self):
-69 179 self._new_target._snk_redirect(self._snk_which, True)
-73 180 return self._new_target
-77 182 def __exit__(self, exctype, excinst, exctb):
-87 183 self._new_target._snk_redirect(self._snk_which, False)
+35 293 def __init__(self, new_target):
+42 294 if not hasattr(new_target, "_snk_redirect"):
+48 295 raise TypeError(f"the output goes to an io.StringIO or an open file here, not to {type(new_target).__name__!r}")
+55 296 self._new_target = new_target
+59 298 def __enter__(self):
+69 299 self._new_target._snk_redirect(self._snk_which, True)
+73 300 return self._new_target
+77 302 def __exit__(self, exctype, excinst, exctb):
+87 303 self._new_target._snk_redirect(self._snk_which, False)
 94 14 from _dyn_coroutines import awaited, coroutine
 99 15 from _dyn_functools import update_wrapper
 100 0 
-104 171 _snk_which = 1
-107 203 _snk_which = 2
+104 291 _snk_which = 1
+107 323 _snk_which = 2
 113 14 from _dyn_coroutines import awaited, coroutine
 g 167
 168 14 from _dyn_coroutines import awaited, coroutine
