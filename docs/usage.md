@@ -168,7 +168,7 @@ can check: like CPython's extension modules, they may do whatever the program ma
   - Keep the libraries in a directory of their own, not beside the executable: a module `ssl` is `libssl.so`, as the system's is. `build --lib` stops where a module `libgreet.py` is beside
     `greet.py`, as CPython would take the library for that one.
   - A module that has a class deriving from one of the program's, of another module's or of the library's does not compile so yet: load that one as bytecode. No class of another
-    module derives from one of a compiled module either. Not with `--static-cxx`, nor in the file that `build --vm --standalone` makes: such a program loads the `.shbc`, or says why it cannot load the library.
+    module derives from one of a compiled module either. Not in a program that imports `threading`, which runs on the VM alone where it loads modules, and takes bytecode. Not with `--static-cxx`, nor in the file that `build --vm --standalone` makes: such a program loads the `.shbc`, or says why it cannot load the library.
   - A changed module is found by the next run of the program, not by one that is running.
   - What it does otherwise than the same module as bytecode: its functions and classes are there from the start of its top, also for a module that it imports and that imports it back; `memoryview()`
     and what else dynamic code compiled to C++ does not have is a `TypeError`; and the standard modules that it imports, but for the small ones that are copies in it, are the VM's. So a generic method of an object
