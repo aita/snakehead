@@ -7,7 +7,7 @@
 open Hir
 module Rewrite = Rewrite
 
-let rewrites : Rewrite.t list = [ Simplify.rewrite; Fuse.rewrite; Concat.rewrite; Probe.rewrite; Bounds.rewrite ]
+let rewrites : Rewrite.t list = [ Inline.rewrite; Simplify.rewrite; Fuse.rewrite; Concat.rewrite; Probe.rewrite; Bounds.rewrite ]
 
 (* -- the switches ------------------------------------------------------------------ *)
 
@@ -28,11 +28,16 @@ let names ~where text =
   if ns = [] then failwith (where ^ " names no rewrite");
   ns
 
+(* [inline]: whether functions go into the places of their calls, which is for the speed of an optimised native build: not
+   for a build for size, nor the dev profile, whose functions a debugger steps into as written, nor WebAssembly, whose
+   fatal errors read the functions from the engine's stack. SNAKEHEAD_INLINE=1 has it in every build, for a test *)
+let inlines ~inline = match Sys.getenv_opt "SNAKEHEAD_INLINE" with Some "1" -> true | Some "0" -> false | _ -> inline
+
 (* What to leave out: the command line's --no-opt[=NAMES] ([Some ""]: all), then the environment's
    SNAKEHEAD_NO_OPT (1: all; 0 or empty: not set), then the project's build(opt=...). [small]: a build for size
    (--size=small), which has no loop twice. *)
-let configure ~small ~(command : string option) ~(project : Semantic.Project.opt) =
-  off := (if small then [ Bounds.rewrite.name; quick ] else []) @ (match (command, Sys.getenv_opt "SNAKEHEAD_NO_OPT", project) with
+let configure ~inline ~small ~(command : string option) ~(project : Semantic.Project.opt) =
+  off := (if inlines ~inline then [] else [ Inline.rewrite.name ]) @ (if small then [ Bounds.rewrite.name; quick ] else []) @ (match (command, Sys.getenv_opt "SNAKEHEAD_NO_OPT", project) with
       | Some "", _, _ -> all
       | Some text, _, _ -> names ~where:"--no-opt" text
       | None, Some "1", _ -> all
@@ -55,6 +60,7 @@ type report = (string * Rewrite.verdict list) list
    facts a rewrite reads are kept for the lowering of the function they are of ([owner],
    Semantic.Facts.carry). *)
 let rewrite_body ~owner ~params active (body : stmt list) =
+  Rewrite.owner := owner;
   Semantic.Facts.carrying owner @@ fun () ->
   Semantic.Effects.with_ranges params body @@ fun () ->
   List.fold_left (fun (b, changed, met) (r : Rewrite.t) ->
@@ -136,7 +142,9 @@ let run_all ~vm active (p : program) : report =
    cheaper there as it is *)
 let run ?(vm = false) (p : program) : report =
   Fuse.for_vm := vm;
-  run_all ~vm (List.filter (fun (r : Rewrite.t) -> not (List.mem r.name !off)) rewrites) p
+  Hashtbl.reset Inline.sizes;
+  (* (the VM's code has calls taken in of its own: Vm.Inline) *)
+  run_all ~vm (List.filter (fun (r : Rewrite.t) -> not (List.mem r.name !off || (vm && r == Inline.rewrite))) rewrites) p
 
 (* What a program with dynamic code is, checked, whatever the switches say (Lend) *)
 let () = Semantic.Front.lend := fun p -> Semantic.Given.fix p; Lend.prepare p; ignore (run_all ~vm:false [ Lend.rewrite; Lend.own; Lend.hand ] p)

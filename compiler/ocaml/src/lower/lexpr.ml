@@ -345,7 +345,7 @@ let proven_bounds (r : Semantic.Ranges.range) =
 let proven ~line (r : Semantic.Ranges.range) c exact =
   match proven_bounds r with
   | Some (lo, hi) when !Syntax.Int_mode.assert_ranges ->
-    C.Call (C.Id "snakehead::proven", [ exact; C.Id (int_literal lo); C.Id (int_literal hi); C.Id (string_of_int line) ])
+    C.Call (C.Id "snakehead::proven", [ exact; C.Id (int_literal lo); C.Id (int_literal hi); C.Id (string_of_int (Syntax.Ast.line_written line)) ])
   | _ -> c
 
 (* An int past the small ints (big integers on): a constant with a Big's layout in the program's data
@@ -753,7 +753,7 @@ let unchecked_index (l : expr) (_ : expr) = An.unchecked l
    proven_at and the others): an index proven to be inside, or not to raise; a container proven not
    to be empty; a divisor not 0; a count not negative. *)
 let asserted () = !Syntax.Int_mode.assert_ranges
-let proven_call f args (l : loc) = C.Call (C.Id ("snakehead::" ^ f), args @ [ C.Id (string_of_int l.line) ])
+let proven_call f args (l : loc) = C.Call (C.Id ("snakehead::" ^ f), args @ [ C.Id (string_of_int (Syntax.Ast.line_written l.line)) ])
 
 let proven_operand (op : Syntax.Ast.binop) (b : expr) c =
   if not (asserted ()) || Semantic.Types.const_value b <> None then c

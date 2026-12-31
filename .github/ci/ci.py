@@ -282,7 +282,7 @@ JOBS = [
     # (the two of the corpus on a machine each: at once on one they took twice as long)
     Job("vm-corpus", PUSH, LLVM, [py("tests/vm_test.py", "--corpus", SNAKEHEAD_VM_JIT="1"),
                                   py("tests/vm_test.py", "--corpus", "--gc", "checked", SNAKEHEAD_VM_JIT="1"), py("tests/vm_jit_test.py"), py("tests/vm_fixed_test.py"),
-                                  py("tests/vm_inline_test.py", "--seeds", "60")], 2),
+                                  py("tests/vm_inline_test.py", "--seeds", "60"), py("tests/inline_test.py", "--seeds", "12")], 2),
     # (the boards' collector, whole: `snakehead vm` has the incremental one by itself)
     Job("vm-corpus-mini", NIGHT, LLVM, [py("tests/vm_test.py", "--corpus", "--gc", "mini", SNAKEHEAD_VM_JIT="1")]),
     Job("vm-corpus-no-opt", NIGHT, LLVM, [py("tests/vm_test.py", "--corpus", SNAKEHEAD_NO_OPT="1", SNAKEHEAD_VM_INLINE="0", SNAKEHEAD_VM_JIT="off")]),   # (a machine of its own: one build directory)

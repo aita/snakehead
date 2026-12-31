@@ -18,6 +18,9 @@ type ctx = {
 (* A named rewrite. [body] gives a body rewritten, and says in the context whether it changed it. *)
 type t = { name : string; body : ctx -> stmt list -> stmt list }
 
+(* The function whose body is at hand (its Hir.func_key or meth_key), set by Opt *)
+let owner = ref ""
+
 (* The precondition of a candidate that does not hold, as the report says it. *)
 exception Refused of string
 
@@ -25,6 +28,7 @@ let refuse fmt = Printf.ksprintf (fun why -> raise (Refused why)) fmt
 
 (* The candidate [what] at [at]: what [f] makes of it, or [keep] where it refuses. *)
 let candidate cx ~at ~what ~keep f =
+  let at = Syntax.Ast.written at in
   let note refused = cx.verdicts <- { rule = cx.rule_; at; what; refused } :: cx.verdicts in
   match f () with
   | x -> cx.changed <- true; note None; x

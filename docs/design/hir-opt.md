@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: built** (checked 2026-12-25). `presize` was tried and dropped.
+**Status: built** (checked 2026-12-31). `presize` was tried and dropped.
 
 The plan, the measurements it rests on, and each rewrite's preconditions, written as lemmas to be
 proven later on a formal model of the HIR.
@@ -438,3 +438,67 @@ gives one of the runs the program had:
 - `str` literals of more than 64 bytes are made at each evaluation.
 - The port of the VM's generator (`compiler/python/vm/vmgen.py`) is compared with `snakehead vm --no-opt`: the stage itself
   is not ported.
+
+### inline (built)
+
+- **A small function that calls nothing, in the place of a call of it.** `if self.get(r, c):` becomes the statements of `get`, with
+  `return e` as an assignment to a name that the condition reads. Clang inlined such functions already (`SNK_SMALL`), but could not
+  take out what the lowering had written for the call: the exception test after it, the caller's frame, and what the analyses did
+  not know past it (a range, a list's index tested before, a value that needs no root).
+
+  *Which*: a function or method that begins no activation (`Effects.leaves`: the rule by which it counts no depth), with at most
+  as many expressions and statements as `SNK_SMALL` allows (48), those of what goes into it counted in it; of the same module;
+  called by its name (no virtual method, function value or operator); not generic, no class or static method, no method of a value
+  class. In an `__init__`, no method of the object being made. Under a loop over a range, none that reads or writes an array's
+  items: such a loop has a quick copy with the method in it (quick-loops.md).
+
+  *Where*: optimised native builds with clang, GCC or MSVC (`--release`, `--pgo`, `test --native`). Not the dev profile, where a
+  debugger steps into functions as they are written; not `--size=small`; not WebAssembly, where a fatal error reads the functions
+  from the engine's stack. The VM's code has a pass of its own (bytecode-opt.md, 7). `--no-opt=inline` leaves it out,
+  `SNAKEHEAD_INLINE=1` has it in every build and `=0` in none, for a test.
+
+  *Order of evaluation*: each argument is evaluated once, in the call's order, into a new name. A constant, `self` and a local that
+  the function does not assign, and no other argument either, are read where they are used.
+
+  *RecursionError* comes where it did: what goes away counted no depth, and the caller counts, or does not, as it did before
+  (`Effects.leaf_as_written`).
+
+  *Tracebacks* have both entries. A line of the code put in is a number no file reaches, which stands for the function, the line in it
+  and the call's line, which may be such a number itself (`Ast.take_in`). The C++ writes it as `SNK_IN(17, {{"get", snk_file_, 9}, 10})`,
+  a constant of which only the failing path reads the address. So no analysis or lowering had to learn of it but where it prints a line.
+
+**An exception with a text** (`raise ValueError("...")`) is now one of no arguments, numbers or strings for `Effects.leaves`, as its
+comment said: the text was boxed for the exception's `args`, and so every function with such a `raise` counted its depth. This is
+in every profile.
+
+| instructions, `bench/instructions.py` | without hints | with |
+|---|---:|---:|
+| Queens | -16.0% | -17.0% |
+| Towers | -19.3% | -20.0% |
+| Permute | -7.3% | -7.4% |
+| Richards | -0.4% | -4.4% |
+| `bench/dynamic/attrs.py` | -7.4% | |
+| the others of are-we-fast-yet | within 0.5% | within 0.5% |
+
+| time, the fastest of nine runs in turns | without hints | with |
+|---|---:|---:|
+| Queens | -17% | -20% |
+| Towers | -16% | -18% |
+| Permute | 0% | -6% |
+
+What was found on the way:
+
+- **Permute written out by hand took 11 to 13% more time**, and the pass's does not. By hand the two copies share the caller's name `tmp`, which
+  lives across the recursive call and so has a place in the frame, stored to at each swap; the pass gives each copy a
+  name of its own, which has none. With names of their own the hand's version is nearer (+7%); the rest was not looked into.
+- **CD first took 3% more.** Two analyses took every `Comp` for a loop that allocates (so callers got safe points and frames), and the quick ways through
+  functions (quick-functions.md) and loops knew calls, not their bodies. All four now know the code put in by its names (`Hir.taken_in`).
+- **Another module's functions** were tried: Bounce -0.2%, Storage 0 and -1.4%, the others 0. Not built: it would need the names private to a module, its file
+  in the traceback, and rebuilding importers when a body changes.
+
+**The VM's pass and this one** (`vm/inline.ml`) cannot share the code of the decision: that one judges instructions, this one
+the HIR. The rules agree. Of the names that stand for one function each, on the 11 programs of are-we-fast-yet with calls to compare, 137 functions called are
+taken by both rules, 529 by neither, 68 by the VM's alone and none by this one alone. Most of the 68 make an object whose `__init__` is the program's, format a
+text, or call `math`. The first is the next thing to widen `Effects.leaves` by, if anything (`Vector3D.minus` of CD).
+
+Left for later: a function with a `return` on one of several ways through a branch.

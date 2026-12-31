@@ -138,6 +138,15 @@ def generated_ctor(c: Cls) -> bool:
     return True
 
 
+def unboxed(x: Expr) -> Expr:
+    """What is boxed as an Any, one of an exception's args."""
+    match x.e:
+        case Call(CBuiltin(Builtin("any_box")), [y]):
+            return y
+        case _:
+            return x
+
+
 class Leaves:
     """The keys (func_key, meth_key) of the functions and methods that begin no activation."""
 
@@ -293,7 +302,8 @@ class Leaves:
         """Whether x makes a built-in exception, of no arguments or of numbers and strings."""
         match x.e:
             case Call(CBuiltin(Builtin("runtime", form="function", cpp=name)), xs):
-                return name.startswith("snakehead::exception_with<") and all(plain(a.ty) for a in xs) and self.quiet_all(xs)
+                given = [unboxed(a) for a in xs]
+                return name.startswith("snakehead::exception_with<") and all(plain(a.ty) for a in given) and self.quiet_all(given)
             case _:
                 return False
 
