@@ -45,15 +45,15 @@ struct Handler : ::snk::http::server::BaseHTTPRequestHandler {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L87: class Files(http.server.SimpleHTTPRequestHandler):
+// L88: class Files(http.server.SimpleHTTPRequestHandler):
 struct Files : ::snk::http::server::SimpleHTTPRequestHandler {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    // L88: def log_message(self, format, *args):
+    // L89: def log_message(self, format, *args):
     SNK_SMALL void log_message(str format, tuple_of<Any> _dyn_args) override;
 
-    // L88: def log_message(self, format, *args):
+    // L89: def log_message(self, format, *args):
     SNK_SMALL void snk_h_own_11_log_message_Files(Any format, tuple_of<Any> _dyn_args);
 
     void trace_fields(py::Tracer& t) const;
@@ -62,19 +62,19 @@ struct Files : ::snk::http::server::SimpleHTTPRequestHandler {
 inline Any snk_u_Zudyncls_HandlerZd_protocol_version{};
 inline list<Any> lines = list<Any>::of_object(nullptr);
 
-// L41: def shown(r):
+// L42: def shown(r):
 Any shown(Any r);
 
-// L49: def ask(c, method, path, body=None, headers=None):
+// L50: def ask(c, method, path, body=None, headers=None):
 Any ask(Any c, Any method, Any path, Any body = Any(), Any headers = Any());
 
-// L58: def running(server):
+// L59: def running(server):
 SNK_SMALL ::snk::threading::Thread* running(Any server);
 
-// L64: def own():
+// L65: def own():
 void own();
 
-// L92: def files():
+// L93: def files():
 void files();
 
 // The module variables that hold references: roots of the collector.

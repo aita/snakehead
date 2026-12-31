@@ -392,8 +392,8 @@ void snk_h_top()
             SNK_DROP(tmp_34, tmp_35, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(319);
 }
 
-// The module's initialisation (<snakehead_sockets.py> (its Enums in dynamic code)'s top): it
-//         runs once, at the first import of the module (again after one that raised).
+// The module's initialisation (<snakehead_sockets.py> (its Enums in dynamic code)'s top): it runs
+//         once, at the first import of the module (again after one that raised).
 void snk_h_init()
 {
     static constinit py::threading::Import done;
