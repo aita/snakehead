@@ -10,7 +10,6 @@
 // base's own calls find it.
 module;
 
-#include <cstdint>
 #include "snakehead/check.hpp"
 
 module generic_base_override_bare;
@@ -23,11 +22,11 @@ namespace py = snakehead;
 using py::Int, py::list, py::str;
 
 // L23: def _put(self, item):
-SNK_SMALL void Numbers::_put(std::int64_t item)
+SNK_SMALL void Numbers::_put(Int item)
 {
-    SNK_DEF("_put", 23, void);  SNK_ROOTS(this);
+    SNK_DEF("_put", 23, void);  SNK_ROOTS(this, item);
 
-    Base<Int>::_put(py::small(item + 1));  SNK_GC();
+    Base<Int>::_put(item + 1);  SNK_DROP(item); SNK_GC();
 }
 
 // L28: def _put(self, item):
@@ -39,11 +38,14 @@ SNK_SMALL void Texts::_put(str item)
 }
 
 // L41: def shown(self, key, value):
-SNK_SMALL str Own::shown(str key, std::int64_t value)
+SNK_SMALL str Own::shown(str key, Int value)
 {
-    SNK_DEF("shown", 41, str);  SNK_ROOTS(key);
+    SNK_DEF("shown", 41, str);  SNK_ROOTS(key, value, (str) value_1);
 
-    return py::format(key.upper(), value + 1);
+    // L42: return key.upper() + str(value + 1)
+    str value_1 = py::format(key.upper(), value + 1);
+            SNK_KEEP(value_1); SNK_DROP(key, value); SNK_CHECK_GC(42);
+    return value_1;
 }
 
 // generic_base_override_bare.py's top, which the initialisation runs.

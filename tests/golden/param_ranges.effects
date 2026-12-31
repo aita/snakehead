@@ -32,6 +32,12 @@ Ring.put: may raise IndexError; may allocate: line 154 makes an int that has no 
 Ring.back: may raise IndexError; may allocate: line 157 makes an int that has no range (`self.at` is a field of plain int), which may be a big int, which allocates
 Marks.__init__: noraise; noalloc
 Marks.visit: noraise; may allocate: line 169 makes an int that has no range (`depth` is a parameter of plain int), which may be a big int, which allocates
+Shelf.__init__: noraise; noalloc
+Shelf.key: noraise; noalloc
+Shelf.put: noraise; may allocate: line 217 makes an int that has no range (`self.puts` is a field of plain int), which may be a big int, which allocates
+Numbers.key: noraise; may allocate: line 223 makes an int that has no range (`v` is a parameter of plain int), which may be a big int, which allocates
+Numbers.put: noraise; may allocate: line 226 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+Counted.own: noraise; may allocate: line 231 makes an int that has no range (`j` is a parameter of plain int), which may be a big int, which allocates
 $init: may raise MemoryError, NameError, IndexError; may allocate: line 175 calls least, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 9)
 $start: may raise MemoryError, NameError, IndexError; may allocate: line 175 calls $init, which calls least, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 9)
 more (line 77): noraise; may allocate: line 79 makes an int that has no range (`n` is shared with a closure that assigns it), which may be a big int, which allocates

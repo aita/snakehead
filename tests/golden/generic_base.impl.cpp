@@ -88,11 +88,11 @@ Int IntBox::double_()
 }
 
 // L61: def put(self, item: int) -> None:
-void IntBox::put(std::int64_t item)
+void IntBox::put(Int item)
 {
-    SNK_DEF("put", 61, void);  SNK_ROOTS(this);
+    SNK_DEF("put", 61, void);  SNK_ROOTS(this, item);
 
-    Box<Int>::put(py::small(item + 100));  SNK_GC();
+    Box<Int>::put(item + 100);  SNK_DROP(item); SNK_GC();
 }
 
 // L65: def kind() -> str:

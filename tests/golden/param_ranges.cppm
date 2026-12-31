@@ -212,6 +212,80 @@ struct Marks : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
+// L209: class Shelf[K, V]:
+template <class K, class V>
+struct Shelf : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    std::int64_t puts{};
+
+    // L210: def __init__(self) -> None:
+    SNK_SMALL void init_();
+
+    // L213: def key(self, v: V, i: int) -> int:
+    virtual Int key(V v, Int i);
+
+    // L216: def put(self, i: int) -> int:
+    virtual Int put(Int i);
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L210: def __init__(self) -> None:
+template <class K, class V> SNK_SMALL void Shelf<K, V>::init_()
+{
+    this->puts = 0;
+}
+
+// L213: def key(self, v: V, i: int) -> int:
+template <class K, class V> Int Shelf<K, V>::key(V v, Int i)
+{
+    return i;
+}
+
+// L216: def put(self, i: int) -> int:
+template <class K, class V> Int Shelf<K, V>::put(Int i)
+{
+    this->puts = py::counted(this->puts, 1, "Shelf.puts");
+    return i + py::small(this->puts);
+}
+
+template <class K, class V> void Shelf<K, V>::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->puts);
+}
+
+template <class K, class V> const py::GcType Shelf<K, V>::gc_type{sizeof(Shelf<K, V>),
+        &py::trace_object<Shelf<K, V>>, nullptr, false, 0, &Shelf<K, V>::descriptor};
+template <class K, class V> const py::Descriptor Shelf<K, V>::descriptor{"Shelf", nullptr,
+        &Shelf<K, V>::gc_type, "__main__", py::type_id("__main__", "Shelf"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<Shelf<K, V>>};
+
+// L221: class Numbers(Shelf[str, int]):
+struct Numbers : Shelf<str, Int> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+
+    // L222: def key(self, v: int, i: int) -> int:
+    SNK_SMALL Int key(Int v, Int i) override;
+
+    // L225: def put(self, i: int) -> int:
+    SNK_SMALL Int put(Int i) override;
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L229: class Counted(Numbers):
+struct Counted : Numbers {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+
+    // L230: def own(self, j: int) -> int:
+    SNK_SMALL std::int64_t own(std::int64_t j);
+
+    void trace_fields(py::Tracer& t) const;
+};
+
 inline list<Int> seen = list<Int>::of_object(nullptr);
 inline fn<Int()> more{};
 inline list<Int> log = list<Int>::of_object(nullptr);
@@ -221,6 +295,8 @@ inline Ring<str>* r{};
 inline str word{};
 inline bool snk_h_set_word{};
 inline Marks* m{};
+inline Shelf<str, Int>* shelf{};
+inline Shelf<str, Int>* numbers{};
 
 // L8: def least(n: int) -> int:
 SNK_SMALL std::int64_t least(std::int64_t n);
@@ -312,6 +388,8 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, r);
     py::trace(tracer, word);
     py::trace(tracer, m);
+    py::trace(tracer, shelf);
+    py::trace(tracer, numbers);
 }
 
 // param_ranges.py's top, which the initialisation runs.

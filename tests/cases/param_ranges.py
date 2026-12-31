@@ -201,3 +201,36 @@ print(r.back(1), r.back(3), r.at, r.count, Ring(2, 0).back(1))
 m = Marks()
 m.visit(0, 12)
 print(m.last, m.depth)
+
+
+# A method of a class below a generic one that gives its type parameter as int: it overrides, whatever the base's arguments are
+
+
+class Shelf[K, V]:
+    def __init__(self) -> None:
+        self.puts = 0
+
+    def key(self, v: V, i: int) -> int:
+        return i
+
+    def put(self, i: int) -> int:
+        self.puts += 1
+        return i + self.puts
+
+
+class Numbers(Shelf[str, int]):
+    def key(self, v: int, i: int) -> int:
+        return v + i
+
+    def put(self, i: int) -> int:
+        return i * 2
+
+
+class Counted(Numbers):
+    def own(self, j: int) -> int:
+        return j + 1
+
+
+shelf: Shelf[str, int] = Shelf()
+numbers: Shelf[str, int] = Numbers()
+print(shelf.key(3, 4), numbers.key(3, 2**70), shelf.put(5), numbers.put(2**62), Counted().own(4), Counted().put(2), shelf.puts)

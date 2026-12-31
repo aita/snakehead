@@ -90,6 +90,24 @@ void Marks::visit(std::int64_t depth, std::int64_t left)
     }
 }
 
+// L222: def key(self, v: int, i: int) -> int:
+SNK_SMALL Int Numbers::key(Int v, Int i)
+{
+    return v + i;
+}
+
+// L225: def put(self, i: int) -> int:
+SNK_SMALL Int Numbers::put(Int i)
+{
+    return i * 2;
+}
+
+// L230: def own(self, j: int) -> int:
+SNK_SMALL std::int64_t Counted::own(std::int64_t j)
+{
+    return j + 1;
+}
+
 // L8: def least(n: int) -> int:
 SNK_SMALL std::int64_t least(std::int64_t n)
 {
@@ -298,16 +316,20 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<Answers>) answers_obj, (py::stack<Answers>) answers_obj_1,
-            (py::stack<Ring<Int>>) ring_obj, (Int) near_the_end_1, (Int) snk_u,
+            (py::stack<Ring<Int>>) ring_obj, (py::stack<Counted>) counted_obj,
+            (py::stack<Counted>) counted_obj_1, (Int) near_the_end_1, (Int) snk_u,
             (Int) near_the_end_2, (str) defaults_1, (str) defaults_2, (str) defaults_3,
             (str) defaults_4, (Int) assigned_1, (Int) assigned_2, (Int) apply_1, (Int) snk_u_1,
             (Int) snk_u_2, (Int) fib_1, (list<Int>) comp, (py::shadow::ErasedWide) held, (Base*) o,
             (Int) ask_1, (Ring<str>*) ring_1, (py::shadow::ErasedWide) held_2, (str) word_item_1,
-            (str) back_1, (str) back_2, (Ring<Int>*) ring_2);
+            (str) back_1, (str) back_2, (Ring<Int>*) ring_2, (Int) key_1, (Int) key_2, (Int) put_1,
+            (Int) put_2);
 
     py::stack<Answers> answers_obj;  SNK_KEEP(answers_obj);
     py::stack<Answers> answers_obj_1;  SNK_KEEP(answers_obj_1);
     py::stack<Ring<Int>> ring_obj;  SNK_KEEP(ring_obj);
+    py::stack<Counted> counted_obj;  SNK_KEEP(counted_obj);
+    py::stack<Counted> counted_obj_1;  SNK_KEEP(counted_obj_1);
 
     py::print(param_ranges::least(std::int64_t{-4611686018427387903}), param_ranges::least(0),
             param_ranges::most(std::int64_t{4611686018427387902}),
@@ -430,6 +452,22 @@ void snk_h_top()
     param_ranges::m = py::stored_global<Marks*>(py::init(py::make<Marks>()));
     param_ranges::m->visit(0, 12);  SNK_CHECK(202);
     py::print(param_ranges::m->last, param_ranges::m->depth);  SNK_CHECK_GC(203);
+
+    param_ranges::shelf = py::stored_global<Shelf<str, Int>*>(
+            py::init(py::make<Shelf<str, Int>>()));
+    param_ranges::numbers = py::stored_global<Shelf<str, Int>*>(py::init(py::make<Numbers>()));
+    // L236: print(shelf.key(3, 4), numbers.key(3, 2**70), shelf.put(5), numbers.put(2**62),
+    //         Counted().own(4), Counted().put(2), shelf.puts)
+    Int key_1 = param_ranges::shelf->key(3, 4);  SNK_KEEP(key_1);
+    Int key_2 = param_ranges::numbers->key(3,
+            (
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()));  SNK_KEEP(key_2);
+    Int put_1 = param_ranges::shelf->put(5);  SNK_KEEP(put_1);
+    Int put_2 = param_ranges::numbers->put(py::int_constant<std::int64_t{4611686018427387904}>());
+            SNK_KEEP(put_2);
+    py::print(key_1, key_2, put_1, put_2, py::init(counted_obj.make())->own(4),
+            py::init(counted_obj_1.make())->put(2), param_ranges::shelf->puts);  SNK_CHECK_GC(236);
 }
 
 // The module's initialisation (param_ranges.py's top): it runs once, at the first import of the
@@ -497,6 +535,28 @@ void Marks::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(Marks, "Marks", "__main__");
+
+void Numbers::trace_fields(py::Tracer& t) const
+{
+    Shelf<str, Int>::trace_fields(t);
+}
+
+const py::GcType Numbers::gc_type{sizeof(Numbers), &py::trace_object<Numbers>,
+        Shelf<str, Int>::gc_type.finalize, false, 0, &Numbers::descriptor};
+const py::Descriptor Numbers::descriptor{"Numbers", &Shelf<str, Int>::descriptor, &Numbers::gc_type,
+        "__main__", py::type_id("__main__", "Numbers"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Numbers>, 1, py::ancestors<Shelf<str, Int>>};
+
+void Counted::trace_fields(py::Tracer& t) const
+{
+    Numbers::trace_fields(t);
+}
+
+const py::GcType Counted::gc_type{sizeof(Counted), &py::trace_object<Counted>,
+        Numbers::gc_type.finalize, false, 0, &Counted::descriptor};
+const py::Descriptor Counted::descriptor{"Counted", &Numbers::descriptor, &Counted::gc_type,
+        "__main__", py::type_id("__main__", "Counted"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<Counted>, 2, py::ancestors<Shelf<str, Int>, Numbers>};
 
 void more_closure_0::trace_fields(py::Tracer& t) const
 {

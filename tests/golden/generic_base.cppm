@@ -86,7 +86,7 @@ struct IntBox : Box<Int> {
 
     SNK_SMALL Int double_();
 
-    SNK_SMALL void put(std::int64_t item) override;
+    SNK_SMALL void put(Int item) override;
 
     SNK_SMALL str kind() override;
 

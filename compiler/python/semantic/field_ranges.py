@@ -261,11 +261,13 @@ class Names:
 
 
 def above(c: Cls) -> list[Cls]:
+    """The classes above, as they are declared: a generic one itself, which has the methods, and not what it is with its arguments."""
     out: list[Cls] = []
     b = c.base
     while b is not None:
-        out.append(b)
-        b = b.base
+        g = generic_of(b)
+        out.append(g)
+        b = g.base
     return out
 
 

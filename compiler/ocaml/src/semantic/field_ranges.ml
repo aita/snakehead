@@ -143,6 +143,10 @@ let stored_by_name bodies =
   List.iter (fun (_, b) -> List.iter (iter_stmt (fun s -> List.iter (iter_expr expr) (stmt_exprs s))) b) bodies;
   names
 
+(* The classes above, as they are declared: a generic one itself, which has the methods, and not what it is with its
+   arguments *)
+let rec above (c : cls) = match c.base with None -> [] | Some b -> let g = generic_of b in g :: above g
+
 let rec below (c : cls) = List.concat_map (fun d -> d :: below d) c.subclasses
 
 (* Each int field that a class of the program declares: what it holds before the first store (zero, which the member
@@ -160,13 +164,13 @@ let fields (p : program) bodies : (key * (R.range, string) result) list =
     else if c.dataclass then Some "its __init__ is generated: a dataclass or a NamedTuple"
     else if c.value then Some "a class held by value"
     else if c.ckind <> CKPlain then Some "not an ordinary class"
-    else if List.exists (fun (b : cls) -> b.chost <> None || b.cbuiltin) (strict_ancestors c) then Some "below a class of the host's or a built-in one"
+    else if List.exists (fun (b : cls) -> b.chost <> None || b.cbuiltin) (above c) then Some "below a class of the host's or a built-in one"
     else None in
   let declares name (c : cls) = List.exists (fun (f : field) -> f.fname = name) (generic_of c).fields
                                 || List.exists (fun (f : field) -> f.fname = name) (generic_of c).dfields in
   List.concat_map (fun (c : cls) ->
       let kind = kind c in
-      let kin = lazy (strict_ancestors c @ below c) in
+      let kin = lazy (above c @ below c) in
       List.filter_map (fun (f : field) ->
           let first () = match f.fdefault with
             | None -> Ok (R.point B.zero)
@@ -233,13 +237,13 @@ let parameters (p : program) bodies : ([ `Param of var | `Result of stmt list ] 
         | _ -> []) m.items) p.modules
     @ List.concat_map (fun (c : cls) ->
         if Stdmods.is_std_module c.cmod || c.cbuiltin || c.chost <> None || c.value || Hashtbl.mem Types.dynamic_mods c.cmod
-           || is_protocol c || List.exists (fun (b : cls) -> b.chost <> None || b.cbuiltin) (strict_ancestors c)
+           || is_protocol c || List.exists (fun (b : cls) -> b.chost <> None || b.cbuiltin) (above c)
            || Hashtbl.length Types.dynamic_mods > 0 (* (its methods are in a table for dynamic code) *) then []
         else
           List.concat_map (fun (m : meth) ->
-              let above () = List.exists (fun (b : cls) -> List.exists (fun (n : meth) -> n.mname = m.mname) b.methods) (strict_ancestors c) in
+              let overrides () = List.exists (fun (b : cls) -> List.exists (fun (n : meth) -> n.mname = m.mname) b.methods) (above c) in
               if m.mhost = None && (not m.mvirtual) && m.moverrides = [] && m.mmono = [] && m.mast.type_params = []
-                 && (m.mname = "__init__" || not (special m.mname || above ()))
+                 && (m.mname = "__init__" || not (special m.mname || overrides ()))
                  && (m.mast.decorators = [] || is_static_method m) && m.mbody <> []
                  && not (Hashtbl.mem used (meth_key m)) && not (Hashtbl.mem names m.mname)
               then of_body (meth_param m) (meth_result m) m.msig.ret m.msig.params m.mbody else []) c.methods) classes
