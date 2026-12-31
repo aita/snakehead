@@ -14151,15 +14151,26 @@ and none_target fs loc (target : A.expr) op (value : A.expr) =
 
 (* Whether the target is a name or a field of one that holds an int | float of dynamic code *)
 and number_target fs (target : A.expr) =
-  let holds (x : expr) = num_union (match x.e with UnionGet (y, _) | NarrowedAs (y, _, _, _) -> y.ty | _ -> x.ty) in
+  (* (or a union of others that no operator changes in their place: a str, a bytes, None) *)
+  let plain = function
+    | TUnion ts -> List.for_all (function TInt | TFloat | TStr | TBytes | TNone -> true | _ -> false) ts
+    | t -> num_union t in
+  let holds (x : expr) = plain (match x.e with UnionGet (y, _) | NarrowedAs (y, _, _, _) -> y.ty | _ -> x.ty) in
+  let own (x : A.expr) = match x.desc with A.Name (n, _) -> not (Hashtbl.mem fs.cells n) && lookup_local fs n <> None | A.Constant _ -> true | _ -> false in
   dynamic_now () && match target.desc with
-  | A.Name (n, _) -> (match lookup_local fs n with Some v -> num_union v.vty | None -> false)
+  | A.Name (n, _) -> (match lookup_local fs n with Some v -> plain v.vty | None -> false)
+  | A.Subscript (({ desc = A.Name _; _ } as b), i) when own b && own i ->
+    (match check_expr_ fs b with
+     | { ty = TList e; _ } -> plain e
+     | _ -> false
+     | exception Syntax.Diag.Error _ -> false)
   | A.Attribute ({ desc = A.Name _; _ }, _) -> (match check_expr_ fs target with x -> holds x | exception Syntax.Diag.Error _ -> false)
   | _ -> false
 
 and check_aug_assign_ fs loc (target : A.expr) op (value : A.expr) =
   (* (numbers change in no place: x = x op value, whichever of the two the result is) *)
-  if number_target fs target then check_stmt fs { A.s = A.Assign ([ target ], A.mk (A.BinOp (target, op, value)) loc); sloc = loc } else
+  let rec binds (e : A.expr) = (match e.desc with A.NamedExpr _ -> true | _ -> false) || List.exists binds (W.children e) in
+  if number_target fs target && not (binds value) then check_stmt fs { A.s = A.Assign ([ target ], A.mk (A.BinOp (target, op, value)) loc); sloc = loc } else
   let target = Option.value (class_attr_target fs target) ~default:target in
   no_const_target fs loc target;
   match enum_member_set fs loc target (inplace_call loc op target value) with

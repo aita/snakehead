@@ -3883,7 +3883,7 @@ let proves ~contents = (fun cname loc t ->
               | Obj (k, _) -> List.exists (fun b -> let b = s.classes.(b) in b.top && b.cu.cname = c.cmod && b.cdef.cname = c.cname) s.classes.(k).mro
               | _ -> false in
             let rec of_type t = match t with
-              | Hir.TInt -> (fun a -> a = Int) | TFloat -> (fun a -> a = Float) | TBool -> (fun a -> a = Bool) | TStr -> (fun a -> a = Str) | TBytes -> (fun a -> a = Bytes)
+              | Hir.TInt -> (fun a -> a = Int) | TFloat -> (fun a -> a = Float) | TBool -> (fun a -> a = Bool) | TStr -> (fun a -> a = Str) | TBytes -> (fun a -> a = Bytes) | TByteArray -> (fun a -> a = Barr)
               | TArray TFloat -> (fun a -> a = Arr true) | TArray TInt -> (fun a -> a = Arr false)
               | TNone -> (fun a -> a = None_)
               | TTuple ts when List.for_all Types.num_union ts -> (function
@@ -3892,14 +3892,14 @@ let proves ~contents = (fun cname loc t ->
                   | _ -> false)
               | TUnion ts -> let ts = List.map of_type ts in (fun a -> List.exists (fun f -> f a) ts)
               | TClass c -> is_a c | TOptional (TClass c) -> (fun a -> a = None_ || is_a c a)
-              | TTuple ts when contents && Types.plain_tuple t && not !Types.identity_asked ->
+              | TTuple ts when Types.plain_tuple t && not !Types.identity_asked ->
                 (* (a tuple in a list that an Any holds: each read of it there makes one anew, which nothing asks of) *)
                 let fs = List.map of_type ts in
                 (function
                   | Tup (g, n) -> n = List.length ts && List.for_all Fun.id (List.mapi (fun i f -> match Hashtbl.find_opt s.places (Item (g, i)) with
                       | Some { v = Of x; _ } -> S.for_all f x | _ -> false) fs) && (Types.tuples_made := true; true)
                   | _ -> false)
-              | TOptional t when contents -> let f = of_type t in (fun a -> a = None_ || f a)
+              | TOptional t when contents || Types.plain_tuple t -> let f = of_type t in (fun a -> a = None_ || f a)
               | TList e when contents -> (function
                   | Lst g ->
                     (* (the sets are merged by the places of the source: project; a value may still name a copy's) *)
