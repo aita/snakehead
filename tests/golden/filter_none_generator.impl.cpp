@@ -151,7 +151,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     // L12: print(list(filter(None, [0, 1, 2])))
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
 
     Int elt;
             SNK_ROOTS(comp, elt, (Iterator<Int>*) generator_1, (list<Int>) comp_2, (Int) elt_2,
@@ -170,7 +170,7 @@ void snk_h_top()
             SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK(12);
     py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(12);
     // L13: print(list(filter(None, gen(3))))
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     Int elt_2;  SNK_KEEP(elt_2);
     Iterator<Int>* generator_2 = py::filter_true(py::make<filter_none_generator::gen>(3));
             SNK_KEEP(generator_2); SNK_GC();
@@ -184,7 +184,7 @@ void snk_h_top()
     } SNK_END_GUARD  SNK_DROP(generator_2); SNK_CHECK(13);
     py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(13);
     // L14: print(list(filter(None, sgen(3))))
-    list<str> comp_3;  SNK_KEEP(comp_3);
+    list<str> comp_3 = list<str>::to_fill();  SNK_KEEP(comp_3);
     str elt_3;  SNK_KEEP(elt_3);
     Iterator<str>* generator_3 = py::filter_true(py::make<filter_none_generator::sgen>(3));
             SNK_KEEP(generator_3); SNK_GC();
@@ -198,7 +198,7 @@ void snk_h_top()
     } SNK_END_GUARD  SNK_DROP(generator_3, elt_3); SNK_CHECK(14);
     py::print(comp_3);  SNK_DROP(comp_3); SNK_CHECK_GC(14);
     // L15: print(list(map(abs, gen(3))))
-    list<Int> comp_4;  SNK_KEEP(comp_4);
+    list<Int> comp_4 = list<Int>::to_fill();  SNK_KEEP(comp_4);
     Int elt_4;  SNK_KEEP(elt_4);
     fn<Int(Int)> snk_u = lambda_closure_0{};
     Iterator<Int>* snk_u_1 = py::make<filter_none_generator::gen>(3);
@@ -213,7 +213,7 @@ void snk_h_top()
     } SNK_END_GUARD  SNK_DROP(generator_4); SNK_CHECK(15);
     py::print(comp_4);  SNK_DROP(comp_4); SNK_CHECK_GC(15);
     // L16: print(list(filter(lambda v: v > 0, gen(3))))
-    list<Int> comp_5;  SNK_KEEP(comp_5);
+    list<Int> comp_5 = list<Int>::to_fill();  SNK_KEEP(comp_5);
     Int elt_5;  SNK_KEEP(elt_5);
     fn<bool(Int)> snk_u_2 = lambda_closure_1{};
     Iterator<Int>* snk_u_3 = py::make<filter_none_generator::gen>(3);

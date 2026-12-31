@@ -1,4 +1,4 @@
-"""What is proven in a program with threads (tests/relations/threads.threads.txt, `--host-threads`):
+"""What is proven in a program with threads (tests/relations/threads.threads.txt, `-X host-threads`):
 only of a list the function made and never let out of it, and of what cannot change. Without
 threads (threads.txt) every index here is proven."""
 

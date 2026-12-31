@@ -251,8 +251,8 @@ g 803
 804 9 from _dyn_collections import DictBase
 file dynamic_vars_order_quick.cppm dynamic_vars_order_quick.py
 0 39 main()
-37 10 class Point:
-90 16 class Some(Point):
+38 10 class Point:
+91 16 class Some(Point):
 file dynamic_vars_order_quick.impl.cpp dynamic_vars_order_quick.py
 0 39 main()
 48 17 def __init__(self, go: Any, x: Any) -> None:
@@ -260,24 +260,24 @@ file dynamic_vars_order_quick.impl.cpp dynamic_vars_order_quick.py
 56 19 if go:
 59 20 super().__init__(x)
 f 49 62 17 __init__
-69 10 class Point:
-71 13 tags: int = field(default_factory=lambda: 5)
-79 23 def names(p):
-84 24 out = []
-90 25 for k, v in vars(p).items():
-97 26 out.append(k)
-100 27 return out
-f 80 101 23 names
-104 30 def main():
-112 31 b = Some(True, 3)
-114 32 e = Some(False, 0)
-117 33 print(names(b), names(e))
-123 34 setattr(e, ['w'][0], 1)
-128 35 print(names(b), names(e), e.w, hasattr(e, 'y'))
-f 105 140 30 main
-143 0 
-f 144 148 1 <module>
-166 30 def main():
-171 39 main()
-g 250
-251 39 main()
+65 10 class Point:
+67 13 tags: int = field(default_factory=lambda: 5)
+71 23 def names(p):
+76 24 out = []
+82 25 for k, v in vars(p).items():
+89 26 out.append(k)
+92 27 return out
+f 72 93 23 names
+96 30 def main():
+104 31 b = Some(True, 3)
+106 32 e = Some(False, 0)
+109 33 print(names(b), names(e))
+115 34 setattr(e, ['w'][0], 1)
+120 35 print(names(b), names(e), e.w, hasattr(e, 'y'))
+f 97 132 30 main
+135 0 
+f 136 140 1 <module>
+158 30 def main():
+163 39 main()
+g 242
+243 39 main()

@@ -35,9 +35,9 @@ SNK_SMALL bool V::snk_u_ZuZult_Zu(V* other)
 // L15: def __init__(self) -> None:
 SNK_SMALL void H::init_()
 {
-    SNK_DEF("__init__", 15, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 15, void);
 
-    this->items = py::stored<list<V*>>(this, list<V*>());  SNK_GC();
+    this->items = py::stored<list<V*>>(this, list<V*>::to_fill());
 }
 
 // L18: def get(self) -> list[V]:

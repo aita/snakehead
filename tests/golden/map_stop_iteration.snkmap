@@ -38,36 +38,52 @@ l 266 267
 273 31 print(max(m), next(iter(map(f, map(f, [2, 3]))), "none"))
 f 246 299 23 nexts
 302 42 def main() -> None:
-316 43 nexts()
-317 44 g = inside([1, 2, 3])
-319 45 print(next(g), next(g))
-322 46 try:
-324 47 print(next(g))
-l 323 326
-327 49 print("RuntimeError", e)
-l 327 328
-329 50 xs = [0, 1, 2, 3]
-330 51 for how in range(9):
-333 52 try:
-334 53 if how == 0:
-337 54 for x in map(f, xs): print(x)
-344 55 elif how == 1: print(list(map(f, xs)))
-356 56 elif how == 2:
-359 57 for y in filter(p, xs): print(y)
-366 58 elif how == 3: print([a + 1 for a in map(f, xs)])
-378 59 elif how == 4:
-379 60 m = map(f, xs)
-382 61 print(next(m), next(m), next(m, -1))
-386 62 elif how == 5:
-387 63 for i, z in enumerate(map(f, xs)): print(i, z)
-401 64 elif how == 6:
-404 65 for u, w in zip(map(f, xs), xs): print(u, w)
-415 66 elif how == 7: print(sum(map(f, xs)))
-429 67 else: print(sorted(map(f, xs)), tuple(filter(p, xs)))
-451 68 print("after", how)
-l 334 452
-454 70 print(how, type(e).__name__, e)
-l 453 457
-f 303 460 42 main
-463 73 main()
-f 464 468 1 <module>
+317 43 nexts()
+318 44 g = inside([1, 2, 3])
+320 45 print(next(g), next(g))
+323 46 try:
+325 47 print(next(g))
+l 324 327
+328 49 print("RuntimeError", e)
+l 328 329
+330 50 xs = [0, 1, 2, 3]
+331 51 for how in range(9):
+334 52 try:
+335 53 if how == 0:
+336 54 for x in map(f, xs): print(x)
+l 341 344
+l 345 346
+353 55 elif how == 1: print(list(map(f, xs)))
+l 361 363
+l 364 365
+373 56 elif how == 2:
+374 57 for y in filter(p, xs): print(y)
+l 379 382
+l 383 384
+393 58 elif how == 3: print([a + 1 for a in map(f, xs)])
+l 401 403
+l 404 405
+413 59 elif how == 4:
+414 60 m = map(f, xs)
+417 61 print(next(m), next(m), next(m, -1))
+421 62 elif how == 5:
+422 63 for i, z in enumerate(map(f, xs)): print(i, z)
+l 429 432
+l 433 434
+444 64 elif how == 6:
+447 65 for u, w in zip(map(f, xs), xs): print(u, w)
+458 66 elif how == 7: print(sum(map(f, xs)))
+l 466 468
+l 469 470
+480 67 else: print(sorted(map(f, xs)), tuple(filter(p, xs)))
+l 486 488
+l 489 490
+l 504 506
+l 507 508
+520 68 print("after", how)
+l 335 521
+523 70 print(how, type(e).__name__, e)
+l 522 526
+f 303 529 42 main
+532 73 main()
+f 533 537 1 <module>

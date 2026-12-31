@@ -106,7 +106,7 @@ str attrgetter::repr_()
 
     py::Unrooted unrooted_;
     // L341: return f"operator.attrgetter({', '.join([repr(a) for a in self._snk_attrs])})"
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     Any a;  SNK_ROOTS_IN(py::ctx(), this, comp, a, (py::dyn::Loop) loop_1);
     py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_attrs);  SNK_KEEP(loop_1); SNK_CHECK(341);
     while (loop_1.next(a)) {  SNK_KEEP(a);

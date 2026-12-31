@@ -6,5 +6,5 @@ def member(v: str | tuple[Any, ...] | None) -> str: may raise RecursionError; ma
 def packed(xs: tuple[Any, ...]) -> tuple[Any, ...]: noalloc; escapes xs
 def twice(n: int) -> int: may allocate
 def stores(b: Box) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate; escapes b
-def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, BaseException; may allocate
 cpp-interface 771c684a32c0561c9b8ee1dc5cf63eca

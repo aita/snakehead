@@ -45,7 +45,7 @@ Int fill(Int n)
                 SNK_GC_WITH(total, i_range_1);
         Int i_big_1;
         for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(total, i_range_1, i_big_1); SNK_POLL(9);
-            list<Int> comp;
+            list<Int> comp = list<Int>::to_fill();
             for (std::int64_t k = 0; k < 4 + (i_big_1 % 60).value(); ) {
                         SNK_GC_WITH(total, i_range_1, i_big_1, comp); SNK_POLL(10);
                 const std::int64_t k_end_2 = py::range_block_end(k, 4 + (i_big_1 % 60).value(), 1);
@@ -61,11 +61,10 @@ Int fill(Int n)
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(total); SNK_POLL(9);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC_WITH(total);
-                list<Int> comp;
-                for (std::int64_t k = 0; k < 4 + (Int(i) % 60).value(); ) {
+                list<Int> comp = list<Int>::to_fill();
+                for (std::int64_t k = 0; k < 4 + py::mod64(i, 60); ) {
                             SNK_GC_WITH(total, comp); SNK_POLL(10);
-                    const std::int64_t k_end_1 =
-                            py::range_block_end(k, 4 + (Int(i) % 60).value(), 1);
+                    const std::int64_t k_end_1 = py::range_block_end(k, 4 + py::mod64(i, 60), 1);
                     for (; k < k_end_1; k++) {  SNK_GC_WITH(total, comp);
                         comp.append(py::own::add<1>(Int(7) + i, py::small(k)));
                     }
@@ -102,15 +101,13 @@ std::tuple<Int, Int, Int> tables(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(found, held, looked, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1, (set<Int>) some, (set<str>) names, (dict<Int, str>) by,
-                    (set<Int>) comp, (Int) elt_from_2, (Int) elt_to_2,
+            SNK_ROOTS(found, held, looked, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (set<Int>) some, (set<str>) names, (dict<Int, str>) by, (set<Int>) comp,
                     (py::RangeLoop<true>) elt_range_2, (Int) elt_big_2, (set<Int>) more,
                     (set<Int>) tmp_2, (py::shadow::ErasedWide) held_2, (set<Int>) held_one,
-                    (Int) sum_of_comp, (py::shadow::ErasedWide) held_3, (Int) k, (Int) elt_from_1,
-                    (Int) elt_to_1, (py::RangeLoop<true>) elt_range_1, (Int) elt_big_1,
-                    (set<Int>) tmp_3, (py::shadow::ErasedWide) held_4,
-                    (py::shadow::ErasedWide) held_5);
+                    (Int) sum_of_comp, (py::shadow::ErasedWide) held_3, (Int) k,
+                    (py::RangeLoop<true>) elt_range_1, (Int) elt_big_1, (set<Int>) tmp_3,
+                    (py::shadow::ErasedWide) held_4, (py::shadow::ErasedWide) held_5);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -124,13 +121,12 @@ std::tuple<Int, Int, Int> tables(Int n)
             dict<Int, str> by = dict<Int, str>{{i_big_1, "a"}, {i_big_1 + 5, "b"}};  SNK_KEEP(by);
             // L23: more = set(range(i % 40))
             set<Int> comp;  SNK_KEEP(comp);
-            Int elt_from_2 = Int(0);  SNK_KEEP(elt_from_2);
-            Int elt_to_2 = i_big_1 % 40;  SNK_KEEP(elt_to_2);
+            Int elt_from_2 = Int(0);
+            Int elt_to_2 = i_big_1 % 40;
             std::int64_t elt_a_2 = 0;
             std::int64_t elt_b_2 = 0;
             bool elt_cut_2 = false;
             py::range_bounds(elt_from_2, elt_to_2, 1, elt_a_2, elt_b_2, nullptr, &elt_cut_2);
-                    SNK_KEEP(elt_from_2, elt_to_2);
             {
                 py::RangeLoop<true> elt_range_2 = py::RangeLoop<true>(elt_from_2, elt_to_2, 1);
                         SNK_KEEP(elt_range_2);
@@ -176,13 +172,12 @@ std::tuple<Int, Int, Int> tables(Int n)
                 dict<Int, str> by = dict<Int, str>{{i, "a"}, {Int(i) + 5, "b"}};  SNK_KEEP(by);
                 // L23: more = set(range(i % 40))
                 set<Int> comp;  SNK_KEEP(comp);
-                Int elt_from_1 = Int(0);  SNK_KEEP(elt_from_1);
-                Int elt_to_1 = Int(i) % 40;  SNK_KEEP(elt_to_1);
+                Int elt_from_1 = Int(0);
+                Int elt_to_1 = py::small(py::mod64(i, 40));
                 std::int64_t elt_a_1 = 0;
                 std::int64_t elt_b_1 = 0;
                 bool elt_cut_1 = false;
                 py::range_bounds(elt_from_1, elt_to_1, 1, elt_a_1, elt_b_1, nullptr, &elt_cut_1);
-                        SNK_KEEP(elt_from_1, elt_to_1);
                 if (elt_cut_1) {
                     py::RangeLoop<true> elt_range_1 = py::RangeLoop<true>(elt_from_1, elt_to_1, 1);
                             SNK_KEEP(elt_range_1);
@@ -244,7 +239,7 @@ Int zeros(Int n)
     std::int64_t k_b_1 = 0;
     bool k_cut_1 = false;
     py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-            SNK_ROOTS(sum_of_comp, k_from_1, k_to_1, (py::RangeLoop<true>) k_range_1, (Int) k_big_1,
+            SNK_ROOTS(sum_of_comp, (py::RangeLoop<true>) k_range_1, (Int) k_big_1,
                     (Int) sum_of_comp_2, (bytearray) tmp_1, (Int) b, (bytearray) tmp_2);
     if (k_cut_1) {
         py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);

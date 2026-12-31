@@ -220,12 +220,13 @@ void main()
 
     Q* q = py::init_rooted(py::make<Q>(), list<list<Int>>{list<Int>{1}, list<Int>{2}, list<Int>{3}},
             dict<str, list<Int>>{{"k", list<Int>{1}}},
-            py::init_rooted(py::make<P>(), 1, 2, list<str>()));  SNK_KEEP(q); SNK_GC();
+            py::init_rooted(py::make<P>(), 1, 2, list<str>::to_fill()));  SNK_KEEP(q); SNK_GC();
     Q* r = py::init_rooted(py::make<Q>(), list<list<Int>>{list<Int>{1}, list<Int>{2}, list<Int>{3}},
             dict<str, list<Int>>{{"k", list<Int>{1}}},
-            py::init_rooted(py::make<P>(), 1, 2, list<str>()));  SNK_KEEP(r); SNK_GC();
-    list<Int> out_;  SNK_KEEP(out_);
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+            py::init_rooted(py::make<P>(), 1, 2, list<str>::to_fill()));  SNK_KEEP(r); SNK_GC();
+    list<Int> out_ = list<Int>::to_fill();  SNK_KEEP(out_);
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp);
     for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(62);
         const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
         for (; k < k_end_1; k++) {  SNK_GC();

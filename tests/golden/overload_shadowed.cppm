@@ -51,13 +51,12 @@ template <class T> Int count(list<T> x, Int y)
             std::variant<Int, str>{std::in_place_index<0>, 2},
             std::variant<Int, str>{std::in_place_index<1>, "b"},
             std::variant<Int, str>{std::in_place_index<1>, "c"}};
-    list<Int> comp;
-            SNK_ROOTS(x, y, mixed, comp, (std::variant<Int, str>) y_2, (list<Int>) texts,
-                    (dict<Int, bool>) comp_2, (std::variant<Int, str>) counted14_49,
-                    (py::shadow::ErasedWide) held, (dict<Int, bool>) is_text,
-                    (fn<bool(std::variant<Int, str>)>) told, (Int) tmp_1,
+    list<Int> comp = list<Int>::to_fill();
+            SNK_ROOTS(x, y, mixed, comp, (list<Int>) texts, (dict<Int, bool>) comp_2,
+                    (std::variant<Int, str>) counted14_49, (py::shadow::ErasedWide) held,
+                    (dict<Int, bool>) is_text, (fn<bool(std::variant<Int, str>)>) told, (Int) tmp_1,
                     (py::shadow::ErasedWide) held_2, (Int) tmp_3, (Int) tmp_4);
-    for (std::variant<Int, str> y_2 : mixed) {  SNK_KEEP(y_2); SNK_POLL(13);
+    for (std::variant<Int, str> y_2 : mixed) {  SNK_POLL(13);
         if (y_2.index() == 1) {  SNK_GC();
             comp.append(1);
         }
@@ -137,13 +136,12 @@ template <class T> Int snk_h_ov1_count(dict<str, T> x, Int y)
             std::variant<Int, str>{std::in_place_index<0>, 2},
             std::variant<Int, str>{std::in_place_index<1>, "b"},
             std::variant<Int, str>{std::in_place_index<1>, "c"}};
-    list<Int> comp;
-            SNK_ROOTS(x, y, mixed, comp, (std::variant<Int, str>) y_2, (list<Int>) texts,
-                    (dict<Int, bool>) comp_2, (std::variant<Int, str>) counted14_4100049,
-                    (py::shadow::ErasedWide) held, (dict<Int, bool>) is_text,
-                    (fn<bool(std::variant<Int, str>)>) told, (Int) tmp_1,
+    list<Int> comp = list<Int>::to_fill();
+            SNK_ROOTS(x, y, mixed, comp, (list<Int>) texts, (dict<Int, bool>) comp_2,
+                    (std::variant<Int, str>) counted14_4100049, (py::shadow::ErasedWide) held,
+                    (dict<Int, bool>) is_text, (fn<bool(std::variant<Int, str>)>) told, (Int) tmp_1,
                     (py::shadow::ErasedWide) held_2, (Int) tmp_3, (Int) tmp_4);
-    for (std::variant<Int, str> y_2 : mixed) {  SNK_KEEP(y_2); SNK_POLL(13);
+    for (std::variant<Int, str> y_2 : mixed) {  SNK_POLL(13);
         if (y_2.index() == 1) {  SNK_GC();
             comp.append(1);
         }

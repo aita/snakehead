@@ -125,7 +125,6 @@ REFUSED: dict[str, str] = {
     "cases/slice_objects": "isinstance() of a slice",
     "cases/std_counted_args": "reduce(initial=...)",
     "cases/typing_self_more": "add_note() of an Any",
-    "cases/union_operations": "an augmented assignment to a narrowed field",
     **dict.fromkeys(("cases/generic_generator_methods", "cases/generic_optional", "cases/protocol_generic", "cases/value_classes_generic"), GENERIC),
 }
 # (read by CPython when the program runs)
@@ -206,9 +205,9 @@ def expected(program: Path) -> bytes | None:
 def outcome(program: Path, want: bytes, cc: str | None) -> tuple[str, str]:
     """'same', 'differs' or 'refused', and why; compiled with [cc], or on the VM."""
     if cc is None:
-        command = [SNAKEHEAD, "vm", program.name, "--run", "--dynamic", "-o", program.stem + ".shbc"]
+        command = [SNAKEHEAD, "run", program.name, "--dynamic", "--build-dir", program.stem + "_vm"]
     else:
-        command = [SNAKEHEAD, "run", program.name, "--dynamic", "--cc", cc, "--no-debug", "-o", program.stem + "_" + cc]
+        command = [SNAKEHEAD, "run", "--native", program.name, "--dynamic", "--cc", cc, "--no-debug", "--build-dir", program.stem + "_" + cc]
     _, out, err = run([*command], program.parent, timeout=600)
     if out == want:
         return "same", ""

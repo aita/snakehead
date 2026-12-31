@@ -90,7 +90,7 @@ void empty()
 {
     SNK_DEF("empty", 24, void);
 
-    list<Int> xs;  SNK_ROOTS(xs, (Int) tmp_1, (Int) tmp_2, (str) tmp_3);
+    list<Int> xs = list<Int>::to_fill();  SNK_ROOTS(xs, (Int) tmp_1, (Int) tmp_2, (str) tmp_3);
     // L26: print(max(xs, key=lambda x: -x, default=3))
     Int tmp_1 = py::list_max_by(xs, lambda_closure_3{}, 3);  SNK_KEEP(tmp_1); SNK_CHECK_GC(26);
     py::print(tmp_1);  SNK_CHECK_GC(26);
@@ -107,7 +107,7 @@ void empty()
 
 Int key_closure_5::operator()(Int x)
 {
-    SNK_DEF("key", 34, Int);
+    SNK_DEF_LEAF("key", 34, Int);
 
     xs.append(x);
     if (x == 2) {

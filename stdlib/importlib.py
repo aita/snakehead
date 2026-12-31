@@ -3,7 +3,7 @@
 """importlib: import_module, for a module that the program names while it runs.
 
 It is found among the modules imported already, then among the program's own, then on sys.path, which starts
-empty: there it is NAME.shbc, which `snakehead vm --module NAME.py` makes (CPython finds NAME.py). The image is
+empty: there it is NAME.shbc, which `snakehead build --lib --vm NAME.py` makes (CPython finds NAME.py). The image is
 verified before anything of it runs. The register VM runs it, which a program compiled to C++ holds for that
 (docs/design/loading.md).
 """

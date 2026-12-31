@@ -58,7 +58,7 @@ class Inherits(Half): heap
   def __ge__(other: Half) -> bool: may raise RecursionError; noalloc
 class Raises: heap
   def __eq__(other: Raises) -> bool: may raise RecursionError, KeyboardInterrupt; noalloc
-  def __lt__(other: Raises) -> bool: may raise ValueError, RecursionError; noalloc
+  def __lt__(other: Raises) -> bool: may raise ValueError; noalloc
   def __le__(other: Raises) -> bool: may raise ValueError, RecursionError, KeyboardInterrupt; noalloc
   def __gt__(other: Raises) -> bool: may raise ValueError, RecursionError, KeyboardInterrupt; noalloc
   def __ge__(other: Raises) -> bool: may raise ValueError, RecursionError; noalloc

@@ -33,7 +33,7 @@ list<Int> gen(Int n)
 {
     SNK_DEF("gen", 22, list<Int>);
 
-    list<Int> out_;
+    list<Int> out_ = list<Int>::to_fill();
     // L24: for i in range(n):
     //          if hasattr(time, "ticks_ms") and n > 1 or i == 2:
     //              out.append(i)

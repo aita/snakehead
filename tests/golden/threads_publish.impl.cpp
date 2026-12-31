@@ -31,8 +31,8 @@ SNK_SMALL void Box::init_()
     SNK_DEF("__init__", 8, void);
 
     py::store(this, this->n, 0);
-    py::store(this, this->s, py::stored<str>(this, ""));  SNK_ROOTS(this);
-    py::store(this, this->xs, py::stored<list<str>>(this, list<str>()));  SNK_GC();
+    py::store(this, this->s, py::stored<str>(this, ""));
+    py::store(this, this->xs, py::stored<list<str>>(this, list<str>::to_fill()));
 }
 
 // L17: def churn(n: int) -> int:
@@ -50,8 +50,8 @@ Int churn(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(total, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (str) tmp_1, (str) tmp_2);
+            SNK_ROOTS(total, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) tmp_1,
+                    (str) tmp_2);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();

@@ -61,7 +61,7 @@ def check(seed: int, a: argparse.Namespace, tmp: Path) -> str:
         return f"CPython: {want.stderr[-300:]}"
     for typed in (False, True):
         image = tmp / f"p{seed}.{typed}.shbc"
-        made = subprocess.run([str(a.snakehead), "vm", str(src), "-o", str(image)], capture_output=True, text=True, env={**os.environ, **({"SNAKEHEAD_VM_TYPED": "1"} if typed else {})})
+        made = subprocess.run([str(a.snakehead), "build", "--vm", str(src), "-o", str(image)], capture_output=True, text=True, env={**os.environ, **({"SNAKEHEAD_VM_TYPED": "1"} if typed else {})})
         if made.returncode != 0:
             return f"does not compile: {made.stderr[-300:]}"
         for way in WAYS:

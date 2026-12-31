@@ -24,7 +24,7 @@ following:
 - A file is named as it was built, and a statement of several lines shows its first.
 - Frames of library code are left out.
 - A program that is shipped without its `.snkmap` file beside it prints the frames without their source
-  lines.
+  lines. So does one with the `.snkmap` of another build, or a damaged one, beside it.
 - On the register VM a program that ends in `if __name__ == "__main__": main()` has no `<module>` frame
   above `main`.
 
@@ -56,7 +56,7 @@ and makes a smaller program; a fatal error may then lack the Python line.
 ## C++ debuggers
 
 gdb, lldb and Visual Studio debug the generated C++, not your Python: there are no breakpoints on `.py`
-lines. `snakehead cpp program.py -o out` writes the C++ to read. Views that show an `int`'s value are in
+lines. `snakehead emit cpp program.py -o out` writes the C++ to read. Views that show an `int`'s value are in
 `runtime/debug/`:
 
 ```

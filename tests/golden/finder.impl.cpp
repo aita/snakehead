@@ -29,12 +29,11 @@ void load(str name)
     SNK_DEF("load", 9, void);
 
     bool returning = false;
-            SNK_ROOTS(name, (const py::Descriptor*) t, (const py::Descriptor*) ftype_value,
-                    (str) ftype_name, (str) ftype_attr, (::snk::addons::Plugin*) tcall_value,
-                    (const py::Descriptor*) tcall_type, (::snk::addons::Plugin*) p, (str) snk_u,
-                    (str) snk_u_1, (str) run_1, (fn<str(str)>) rmeth_value,
-                    (::snk::addons::Plugin*) rmeth_obj, (str) rmeth_name, (fn<str(str)>) shout,
-                    (str) result_1);
+            SNK_ROOTS(name, (const py::Descriptor*) t, (str) ftype_name, (str) ftype_attr,
+                    (::snk::addons::Plugin*) tcall_value, (const py::Descriptor*) tcall_type,
+                    (::snk::addons::Plugin*) p, (str) snk_u, (str) snk_u_1, (str) run_1,
+                    (fn<str(str)>) rmeth_value, (::snk::addons::Plugin*) rmeth_obj,
+                    (str) rmeth_name, (fn<str(str)>) shout, (str) result_1);
     const py::Descriptor* t;
     SNK_TRY {
         const py::Descriptor* ftype_value;
@@ -49,13 +48,13 @@ void load(str name)
         }
                 SNK_DROP(ftype_attr); SNK_GC();
         if (ftype_name == "Plugin") {
-            ftype_value = &::snk::addons::Plugin::descriptor;  SNK_KEEP(ftype_value);
+            ftype_value = &::snk::addons::Plugin::descriptor;
         } else if (ftype_name == "Settings") {
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
                     11);
         } else if (ftype_name == "__main__.Plugin") {
-            ftype_value = &::snk::addons::Plugin::descriptor;  SNK_KEEP(ftype_value);
+            ftype_value = &::snk::addons::Plugin::descriptor;
         } else if (ftype_name == "__main__.Settings") {
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
@@ -81,13 +80,13 @@ void load(str name)
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
                     11);
         } else if (ftype_name == "addons.Plugin") {
-            ftype_value = &::snk::addons::Plugin::descriptor;  SNK_KEEP(ftype_value);
+            ftype_value = &::snk::addons::Plugin::descriptor;
         } else if (ftype_name == "addons.Settings") {
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
                     11);
         } else if (ftype_name == "addons.Upper") {
-            ftype_value = &::snk::addons::Upper::descriptor;  SNK_KEEP(ftype_value);
+            ftype_value = &::snk::addons::Upper::descriptor;
         } else if (ftype_name == "addons.dataclass") {
             SNK_RAISE(py::exception_with<TypeError>(
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
@@ -109,10 +108,10 @@ void load(str name)
                     py::box(py::format("'", ftype_name, "' is not a class derived from Plugin"))),
                     11);
         } else {
-            ftype_value = none;  SNK_KEEP(ftype_value);
+            ftype_value = none;
         }
                 SNK_DROP(ftype_name);
-        t = ftype_value;  SNK_KEEP(t); SNK_DROP(ftype_value);
+        t = ftype_value;  SNK_KEEP(t);
     } SNK_EXCEPT(TypeError, e) {
         py::print("TypeError:", py::text_of_exception(e));  SNK_CHECK_GC(13);
         returning = true;

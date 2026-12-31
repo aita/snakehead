@@ -45,8 +45,7 @@ void shown(str path)
             std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
             ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>) open_1,
             (::snk::io::TextIOWrapper*) tmp_1, (::snk::io::TextIOWrapper*) f, (str) line,
-            (::snk::io::TextIOWrapper_ZuZuiter_Zu*) TextIOWrapper_iter_1, (Int) tmp_2,
-            (char32_t) code_1);
+            (::snk::io::TextIOWrapper_ZuZuiter_Zu*) TextIOWrapper_iter_1, (Int) tmp_2);
 
     // L11: with open(path, encoding="utf-8") as f:
     //          for line in f:
@@ -78,12 +77,11 @@ void shown(str path)
             } else {
                 // L15: elif line[2] == ":":
                 //          line = line[13:]
-                char32_t code_1{};  SNK_KEEP(code_1);
+                char32_t code_1{};
                 SNK_REQUIRE(line.code(2, code_1), 15);
                 if (code_1 == U':') {
                     line = line.slice(13, py::len(line));  SNK_KEEP(line);
                 }
-                        SNK_DROP(code_1);
             }
             py::print_with(" ", "",
                     ::snk::os::path::basename(std::variant<::snk::snakehead_files::PathLike*, str>{
@@ -278,7 +276,7 @@ void sizes(str d)
     }
             SNK_GC();
     // L44: print(sorted(n for n in os.listdir(d) if n.startswith("r.log")))
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     list<str> listdir_1 = ::snk::os::listdir(
             std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
             std::in_place_index<1>, d});  SNK_KEEP(listdir_1); SNK_CHECK(44);
@@ -315,7 +313,7 @@ void sizes(str d)
                         SNK_KEEP(f);
                 // L47: print(name, [line[line.index('"msg"'):line.index(',"pad"') if '"pad"' in
                 //         line else line.index(',"file"')] for line in f])
-                list<str> comp_2;  SNK_KEEP(comp_2);
+                list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
                 str line;  SNK_KEEP(line);
                 ::snk::io::TextIOWrapper_ZuZuiter_Zu* TextIOWrapper_iter_1 =
                         py::make<::snk::io::TextIOWrapper_ZuZuiter_Zu>(f);

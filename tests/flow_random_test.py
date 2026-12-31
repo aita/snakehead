@@ -541,9 +541,9 @@ def one(a: argparse.Namespace, seed: int, env: dict[str, str]) -> str:
             if not held & {"*", maker.given}:
                 return f"seed {seed}: the operand may be {maker.given}, which is not in {sorted(held)}"
         if a.cc:
-            got = run([str(a.snakehead), "run", "p.py"], at, env)
+            got = run([str(a.snakehead), "run", "--native", "p.py"], at, env)
         else:
-            made = run([str(a.snakehead), "vm", "p.py", "-o", "p.img"], at, env)
+            made = run([str(a.snakehead), "build", "--vm", "p.py", "-o", "p.img"], at, env)
             if made[0] != 0:
                 return f"seed {seed}: refused: {(made[1] + made[2]).strip().splitlines()[-1]}"
             got = run([str(a.shvm), "p.img"], at, env)

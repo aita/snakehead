@@ -264,13 +264,13 @@ f 74 80 11 v
 83 3 def g(n):
 87 4 r = 1
 89 5 for i in range(2, n + 1): r *= i
-119 6 return r
-f 84 120 3 g
-123 0 
-131 9 n = 0
-133 14 a = A("q"); print(a.v, a.v is a.v, a.v, A.n); b = A(2); print(b.v)
-148 15 a.v = 5; print(a.v, a.__dict__["v"])
-f 124 156 1 <module>
-160 0 
-g 206
-g 209
+118 6 return r
+f 84 119 3 g
+122 0 
+130 9 n = 0
+132 14 a = A("q"); print(a.v, a.v is a.v, a.v, A.n); b = A(2); print(b.v)
+147 15 a.v = 5; print(a.v, a.__dict__["v"])
+f 123 155 1 <module>
+159 0 
+g 205
+g 208

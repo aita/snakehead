@@ -30,41 +30,41 @@ g 30
 182 44 raise ValueError("slice step cannot be zero")
 185 45 lower = -1 if step < 0 else 0
 187 46 upper = length - 1 if step < 0 else length
-229 47 start = _bound(self.start, length, lower, upper, upper if step < 0 else lower)
-235 48 stop = _bound(self.stop, length, lower, upper, lower if step < 0 else upper)
-240 49 return start, stop, step
-244 51 def _snk_get(self, of, /):
-249 52 return of[self.start:self.stop:self.step]
-254 54 def _snk_set(self, of, values, /):
-258 55 of[self.start:self.stop:self.step] = values
-262 57 def _snk_del(self, of, /):
-266 58 del of[self.start:self.stop:self.step]
-274 61 def _index(x):
-279 62 if isinstance(x, int):
-280 63 return x
-284 64 if hasattr(x, "__index__"):
-289 65 return x.__index__()
-294 66 raise TypeError("slice indices must be integers or None or have an __index__ method")
-300 69 def _bound(x, length, lower, upper, default):
-304 70 if x is None:
-306 71 return default
-309 72 at = _index(x)
-312 73 if at < 0:
-315 74 return max(at + length, lower)
-321 75 return min(at, upper)
-330 0 
-342 8 _none_given = object()
-345 14 def __init__(self, first=_none_given, second=_none_given, step=None, /, *more):
-350 12 __slots__ = ("start", "stop", "step")
-358 0 
-g 404
-g 412
-g 415
-g 418
-g 421
-g 424
-g 427
-g 430
+228 47 start = _bound(self.start, length, lower, upper, upper if step < 0 else lower)
+234 48 stop = _bound(self.stop, length, lower, upper, lower if step < 0 else upper)
+239 49 return start, stop, step
+243 51 def _snk_get(self, of, /):
+248 52 return of[self.start:self.stop:self.step]
+253 54 def _snk_set(self, of, values, /):
+257 55 of[self.start:self.stop:self.step] = values
+261 57 def _snk_del(self, of, /):
+265 58 del of[self.start:self.stop:self.step]
+273 61 def _index(x):
+278 62 if isinstance(x, int):
+279 63 return x
+283 64 if hasattr(x, "__index__"):
+288 65 return x.__index__()
+293 66 raise TypeError("slice indices must be integers or None or have an __index__ method")
+299 69 def _bound(x, length, lower, upper, default):
+303 70 if x is None:
+305 71 return default
+308 72 at = _index(x)
+311 73 if at < 0:
+314 74 return max(at + length, lower)
+320 75 return min(at, upper)
+329 0 
+341 8 _none_given = object()
+344 14 def __init__(self, first=_none_given, second=_none_given, step=None, /, *more):
+349 12 __slots__ = ("start", "stop", "step")
+357 0 
+g 403
+g 411
+g 414
+g 417
+g 420
+g 423
+g 426
+g 429
 file dynamic_slice_objects.cppm dynamic_slice_objects.py
 29 3 class Vec:
 57 21 class S:

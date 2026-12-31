@@ -2,13 +2,60 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: decided by the owner for 0.5 in the seven points of section 11, nothing built** (2026-12-30). What section 11 does not name is **[Proposed]**. The owner's words: 「型検査の結果を含めて検査の結果を保存できるようにする / ライブラリはあらかじめビルドできるようにしておく / C++のコードをいつ生成するかは検討」: the results of the checks, the types among them, can be
+**Status: decided by the owner for 0.5 in the seven points of section 11; built in part** (2026-12-31: section 0 says what, and what is not). What section 11 does not name is **[Proposed]**. The owner's words: 「型検査の結果を含めて検査の結果を保存できるようにする / ライブラリはあらかじめビルドできるようにしておく / C++のコードをいつ生成するかは検討」: the results of the checks, the types among them, can be
 kept; libraries can be built beforehand; when the C++ is generated is to be looked at.
 Marks: **measured** (here, section 2, or on the page linked), **read** (in the code at `827bbb5d`), *est.* (a guess).
 
 It builds on [separate-compilation.md](separate-compilation.md), called *SC* here, and does not repeat it: the unit (SC 3), the remedies O, S, T, G, J for what later code can undo (SC 5), and the test that
 a lost fact is found (SC 11) hold as they are. **Inference across a border (SC 6) does not**: the owner decided two language modes the same day, `snakehead` and `cpython` (`types-and-options.md` (`claude/05-types-design`), called *TO* here), and with them what a unit shows to others; sections 3, 4, 6 and 8 follow that. New here: what exactly is kept now that the HIR is H1 and H2, libraries as something one can build, the choice of when the C++ is made, and figures.
 Pages on other branches: `hir-check.md` (`claude/05-hir-check`), `ir-layers.md` (`claude/05-bytecode-design`), and `loading.md` as it is on `claude/05-loading` (its sections 9 to 13).
+
+## 0. What is built
+
+| step of section 10 | state |
+|---|---|
+| 0 | on `claude/05-speed-misc`, not here |
+| 1, 2: units kept in memory, the format | **not built** (below) |
+| 3: the library shipped | **its C++ is** (`snakehead prebuild -o`, `library-cpp` beside the compiler), its H2 is not |
+| 4: the library's C++ once for dev | **built**, another way than planned (below) |
+| 5: the program's units, third-party packages, `prebuild` | `prebuild` is **built**, and what `check` said is kept **for a whole program**; units are not |
+| 6: release from kept H2 | not built, as there is none |
+| 7: `app.exports` | **built**: `Driver.Given_out`, `build --lib --vm --against` |
+
+**The shared C++ of the library** ([build.md](../build.md#build-speed-the-header-form-by-default)). The plan was to give each analysis an open form (SC, remedy O) and so to have each module's text
+come out the same in every program. Built instead: the whole library is compiled once as a program of its own, all of it reached, and its text taken by every
+development build. What its users may do comes from a class in that program's first module, whose methods keep what they are given, call what is not known and
+raise what they like (`Driver.Shared_library.root_text`): it stands where a type parameter or a Protocol does, so the analyses that see a whole program find the worst by
+themselves. Function values raise anything, as in a program that loads modules. Every method that is written on demand is written (remedy T).
+
+What the program's own analyses say of a library function stays true of the shared text, since both compile the same Python; what must agree is the **shape** of the C++:
+layouts, signatures, names, virtual functions. That is compared, header against header, for each module and program (`Cppgen.Declared`), and a module that lacks
+something keeps the program's own C++, with those that import it (remedy J, for these modules alone). A name that the C++ hides another by is chosen module by
+module for this.
+
+**`check` keeps what it said, for a program and not for a unit**: every file read or looked for is noted with the answer (`Syntax.Seen`), so nothing that a check rests on
+is left out by oversight, and an edit makes all of the program checked again.
+
+**Why no units of the check.** The inference and the search for names that are `Any`s go over the whole program again and again, with the library in it, and leave their findings in tables that no
+module owns; steps 1 and 2 need those taken apart first. For `check` of a program with `re` (0.17 s) the parts that they would save are: loading 0.06, inference 0.03, bodies 0.03, analyses 0.04.
+
+**Units with no path between them at the same time** (SC 3): `prebuild` checks each package in a process of its own, several at once. Within one program it would lose: of 400 modules (3.3 s without the
+order of initialisation, which step 0 mends) the check of all modules is 0.36 s, loading 0.47 and the analyses of the whole program 2.43; a process for each unit would have to
+send its checked trees back, which takes longer than the 0.36 s.
+
+**Measured** (4 cores, Linux, clang 18, 2026-12-31):
+
+| | |
+|---|---|
+| `check` of a program that has not changed: `re`; `pathlib`; `argparse` | 0.30 to 0.02 s; 0.32 to 0.02; 1.37 to 0.03 |
+| ... of one that has changed | as before: the criterion of step 3 (0.1 s with `re`) is **not met** |
+| standard modules' objects that dev builds of 1,023 programs of the tests compiled, by four checkouts | 1,892, now 783 |
+| of 111 programs that import something, those whose standard modules are all shared | 101 |
+| are-we-fast-yet in dev, 12 programs | the same on average, 6% slower at worst (Havlak) |
+| `bench/stdlib` in dev, 102 operations | 1% slower on average. Generic containers are 13 to 37% slower in loops of nothing else: `heapq`, `bisect`, `deque.append`, `ChainMap.get`. Their items may be of any class, whose methods may raise. So a program that imports `heapq`, `bisect` or `collections` itself has its own C++ of them |
+| the four texts | 35 s to make, together; 51 MB, not compressed |
+| a second program with `re`: in the compiler | over 1 s as before: the criterion of step 4 (0.3 s) is **not met**, as its analyses still take the library with it |
+| the first dev build that uses a module | slower, as said in section 7: 15.9 s in place of 9.0 for `re` and `json`; after `prebuild --objects` (some 5 minutes) 3.3 s |
 
 ## 1. In short
 
@@ -22,7 +69,7 @@ Pages on other branches: `hir-check.md` (`claude/05-hir-check`), `ir-layers.md` 
 
 ## 2. Measured
 
-A 4-core Linux container, clang 18, the compiler of `827bbb5d` with timers added in a copy (not in the tree); medians of five runs where a row has seconds of one program, else one run. `check` is run with `--no-ast-compare` unless said.
+A 4-core Linux container, clang 18, the compiler of `827bbb5d` with timers added in a copy (not in the tree); medians of five runs where a row has seconds of one program, else one run. `check` is run with `-X no-ast-compare` unless said.
 
 ### 2.1 Where `check` spends its time
 
@@ -74,7 +121,7 @@ writing it takes 0.33 s, longer than the check it would save.
 
 ### 2.4 The library's C++ from program to program
 
-`snakehead cpp` of 176 programs of the tests that import something (every fourth), comments left out:
+`snakehead emit cpp` of 176 programs of the tests that import something (every fourth), comments left out:
 
 | | uses of a standard module's file | different texts | served by each file's commonest text |
 |---|---|---|---|
@@ -95,6 +142,24 @@ What clang needs for the library's modules, summed over its jobs; a build on 4 c
 
 With the library's objects there, a second program with `re` still took 2.6 to 3.2 s: clang 1.2 for its own file, and **1.3 to 1.8 s in the compiler itself**, most of it on the library: analyses 0.3, rewrites 0.3, lowering 0.14 to 0.2, key plan 0.24. That part H2 alone does not remove. It goes when the C++ is not made again.
 
+### 2.5 Step 0, built
+
+In 0.5, on `tools/buildbench.py`'s programs (4 cores, clang 18, one run after another on a quiet machine):
+
+| `check` | before | after |
+|---|---|---|
+| wide, 100 modules | 1.0 s | 0.4 s |
+| wide, 400 | 22.6 s | 2.4 to 3.0 s |
+| chain, 400 | 28.9 s | 2.5 s |
+| wide, 400, each module with a variable and four statements at its top that call its classes | 38.5 s (without the comparison with `ast`) | 5.2 s |
+
+- `check` compares with CPython's `ast` only with `-X ast-compare`.
+- `check_init_order` goes by `Init_facts`: what a body reads and binds, calls, makes and imports, collected once. And it follows a
+  function again only where a module is missing on which what it did before rested: a module with nothing to run at its top never is one. That, and not the walk through
+  the expressions, was the cost of the wide program: none of its 400 modules has a statement at its top, so that none counted as run, and each function of `core` was
+  followed for each of 400 sets of modules.
+- The same C++, errors and warnings on 4,214 programs of the tests and on 4,200 random ones of up to seven modules. `tests/check_counts_test.py` counts the functions followed.
+
 ## 3. What is kept
 
 Five parts for each unit, in SC's files. What differs from SC 4 is in bold.
@@ -110,7 +175,7 @@ Five parts for each unit, in SC's files. What differs from SC 4 is in bold.
 **Inference's results** are kept in three forms, for three readers:
 
 1. as the types in H2. **Not in the shape**: a user of the unit reads written hints alone, so an edit of a body never makes a user stale. What inference found for a `cpython` unit's public names is kept with the findings, for reports and for a release build's speed;
-2. as a list of places with the hint found, what `--show-inferred`, `--emit-annotated` and an editor show (`Infer.report`), so that these need no second run;
+2. as a list of places with the hint found, what `--report=types`, `-X emit-annotated` and an editor show (`Infer.report`), so that these need no second run;
 3. for `cpython` modules (dynamic code), which names are held as boxes, and why (`Anys_report`).
 
 Not kept is how inference came there (the records of its runs): a unit whose key changed is inferred from nothing. [trust-hints.md](trust-hints.md), row c of its section 5, has the finer grain, a component of functions, and can come inside a unit later.
@@ -226,7 +291,7 @@ A plain consequence for S4 of build-speed.md: the common instances (`list[int]`,
 With the modes a loaded module is in the mode it says, as any module, and its own hints are read by that mode (TO 5.2, 8); in the REPL too it keeps the mode it was built in, and TO 8's border is between it and what is typed (TO 9, as `claude/05-shared-bytecode` has it). Today a loaded module is compiled alone, as dynamic code with its hints taken off, since "the program's types are not known there" (loading.md, 9, item 2), and the image has no hash of an interface. The shape is what is missing there:
 
 - **What the program gives out**: `snakehead build` of a program with `register=` writes, beside it, the **shapes of the registered modules**, with nothing private, no body and no facts: `app.exports` (the name is open). It is what an author of plug-ins gets from the program's author, and holds no source.
-- **`snakehead vm --module --against app.exports plug.py`** then reads the program's types:
+- **`snakehead build --lib --vm --against app.exports plug.py`** then reads the program's types:
   - *first use, no change of the image's form*: errors are found when the plug-in is compiled: a name that is not there, a wrong number of arguments, a type that never fits. The code stays dynamic code, and conversion at the call stays as it is.
   - *second, later*: calls without a search by name, and hints that are kept. That puts assumptions into the image, so it must carry **the digest of each name it uses** (a function's signature, a class's shape), not of the whole module: a program that only adds something still takes old plug-ins. A digest that differs gives the `ImportError` that loading.md, section 3, planned, or the dynamic way for that name.
 - **Safety does not rest on it**: the image's verifier works as now, and the shape only says more, earlier.
@@ -260,7 +325,7 @@ Each is measured before the next begins, and each can be the last. The order dif
 | **4** | **Its C++ once for dev** (section 7, C) | over the 176 programs of 2.4, **one text for each module and key**; the second program with `re` spends under 0.3 s in the compiler; dev's run time on are-we-fast-yet no more than 10% worse; release's C++ byte for byte what it was | 1, 3 |
 | **5** | **The program's own units and third-party packages**: keys, the final pass, failed units, kept warnings, `prebuild` | SC 11's test, all four parts, with a random row of edits; every part of the key left out on purpose is found by it; the edit of one body at 100 modules: front end under 0.15 s | 2; SC 12.1 and 12.2 decided |
 | **6** | **Release from kept H2** | the same C++ as from sources, byte for byte | 5 |
-| **7** | **`app.exports`** for loaded modules: first use | an error in a plug-in's use of the program is found by `vm --module --against`; an image made with and without it is the same byte for byte | 2 (the shape), `claude/05-loading` merged |
+| **7** | **`app.exports`** for loaded modules: first use | an error in a plug-in's use of the program is found by `build --lib --vm --against`; an image made with and without it is the same byte for byte | 2 (the shape), `claude/05-loading` merged |
 
 **The largest risk is step 1**: what the checker leaves in global tables. There are some 700 tables and references in the front end's modules, 175 places that empty one (**read**), and nobody has a list of which belong to a module. A table that is forgotten gives a program that is right alone and wrong after another. The comparison of the same unit
 in two processes is there for that, and it is why step 1 has no file: a fault is then one of the split, not of the format.
@@ -289,3 +354,49 @@ By the owner, 2026-12-30, as passed on by the session that coordinates the work:
 - Whether the bodies of the library stay the same when a program has `cpython` modules (dynamic code): today's text has copies of functions for `Any`s there (`random`, 2.4). If they cannot be made part of the unit, dynamic programs get a configuration of their own, and the library three or four in place of two.
 - The 4,255 bodies were checked within programs that import one module each, not as open units, and the dynamic modules only where another module uses them. That none fails says that their types hold, not that no refusal of SC 5 (G) awaits.
 - Windows, MSVC and WebAssembly were not measured, nor users' packages: the programs are the tests'.
+
+## 13. Built: the standard library's files
+
+(2026-12-31, before steps 1 to 3 and beside them: no unit of section 3, and nothing here waits for one.) What made it possible without taking the
+checker's tables apart: a program of dynamic code is loaded several times in one process, so there was already what a load takes of a standard module from
+the load before (`Front.kept`, with the state that it goes by, `kept_key`), and what a run of the inference need not check again
+(`Unchanged`). Both are now written to files by a process that loads the module and nothing else, and read by every program (`Library_store`, `Driver.Library_units`).
+
+- **Kept, for each module**: its tree as the loader leaves it, the names it binds, what its rewriting tells in tables (`Library_store.tables`), and the bodies that pass, whole modules checked.
+- **Not kept**: the checked bodies, the analyses' findings, C++. The check that counts and the analyses still go over the library with each program, so `check` with `re` is not yet the 0.1 s of step 3.
+- **A program that changes what a module becomes** (it assigns a class attribute of it, dynamic code asks for more of its names as `Any`) makes that module itself, as before, and those that import it.
+- **The key**: a digest of the compiler's sources and its OCaml (`cli/compiler_digest.ml`), the names of the files in `stdlib/`, the options and variables of the environment; in the file the source's digest and a stamp of each module that it imports. An option that changes a standard module's
+  tree and is in none of them is a fault that `=verify` shows.
+- **`Marshal`, against section 4**: these files hold trees of the compiler's own, for the compiler of the same sources alone, and are read as they are; a digest comes first. What section 4 has against it, readers in other languages and formats that last, does not apply. They are of no use to a compiler in Python, which has to write its own.
+- **How it is known that no table is forgotten**: `compiler/ocaml/tests/program_state` goes over all that the compiler holds, by the roots of the OCaml program, and `tests/library_store_test.py` compares that with the files and without, for each module of `stdlib/`. It found every table of the list.
+- **What another process makes, not the program that needs it**: so no file can hold anything of a program.
+
+**Measured** (4 cores, Linux; the least of nine runs of `check`, in ms, which differ by a tenth from one time to another; the instructions are callgrind's and do not):
+
+| program | without | with | instructions |
+|---|---|---|---|
+| nothing imported | 16 | 18 | |
+| `json` | 87 | 77 | 25% fewer |
+| `re` | 247 | 195 | 25% fewer |
+| `pathlib` | 272 | 191 | 38% fewer |
+| `argparse`, typed | 1,111 | 1,017 | |
+| `argparse`, dynamic | 2,158 | 1,838 | |
+| `bench/stdlib/b_csv.py`; `b_codec.py` | 563; 579 | 438; 469 | |
+
+Of `re`'s 250 ms loading was 61 and is 10 to 16; inference was 46 and is 27 (what the modules declare is still declared in each run); the check that counts (38) and the analyses (75) are as they were.
+The first use of a module: `check` with `re` 0.86 s, once. All of the library beforehand: 28 s, two sets of options of 9.7 MB each, 8.8 MB together compressed.
+
+### What is left: the check that counts, and the analyses (0.6)
+
+Decided by the owner, 2026-12-31: 「段階 C はフロントエンド置き換えの後、0.6 の最初にする」: this comes after the front end is replaced, first in 0.6. What was learnt for it:
+
+- **What it would save** (`check` with `re`, ms, **measured**): the check of the library's bodies 38, the analyses 75, of which raises 15, claims 18 to 20, restrictions 18; for dynamic `argparse` 340 to 380 and 610. A build has more that is the library's: after the rewrites the analyses run
+  again (135 for `re`, 300 before section 13's work), lowering 142, writing 67. The last two are the shared C++'s matter (section 0 on `claude/05-check-cache-impl`), not this one's.
+- **The bodies** (*est.* 600 to 900 lines). To be kept in a file they need: their classes, functions and fields found again by name in the program that reads them; the numbers of variables, statements and allocation sites moved; the tables that are asked by such a number (`Defassign.covering`,
+  `exception_sites`, `Check.flags` ...) kept with them; and none of the fields of section 3's second row. Which tables these are need not be guessed: `program_state` can be called after the check as it is now after the load (`Front.on_loaded`).
+- **The analyses** (*est.* 800 to 1,500 lines, most of them in `Effects`). What a library's function raises is not its own: a class of the program that derives from one of its classes, and any function value of the program, change it (`Effects.fn_raises`, `any_generator_raises`). So a summary has to say what it takes from its callers, not a set. This is the hard part.
+- **A number is not always one**: the class of a C type is made once for a program, in whichever run of the inference meets it first, and its `__eq__`'s parameter has a number that another variable may have too (`Cdata_check`). It has no body, so nothing goes wrong by it today. Numbers that are moved would have to know of it.
+- **Proofs** (`Relations`) are kept within one process only (`Relations.walked`). In a file they would need a key of the body's content, and a key that lacks something takes away the test of an index that is needed. Decided against for 0.5.
+- **A front end in Python** cannot read these files, nor write them (`Marshal`, and `Obj` for the tables of several types; both in `Library_store`, and two calls in `Front`). Where `Library_store.compiler` is empty nothing is read or written and every module is made as before, so it can do without; for its own it needs a form of
+  its own. What carries over is what is kept and by which key, `kept_key`, the list of the tables, and the two tests. Whether the translator takes `Library_store` as it is was not tried.
+- **Not tried** here: macOS and Windows.

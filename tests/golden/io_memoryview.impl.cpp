@@ -236,7 +236,7 @@ void read(str path, bytearray a)
             (::snk::snakehead_memoryview::memoryview*) _part_4, (Int) _filled_by_6, (bytearray) big,
             (::snk::pathlib::Path*) path_2, (::snk::pathlib::Path*) self_2, (list<Int>) comp_2,
             (bytes) tmp_5, (::snk::snakehead_memoryview::memoryview*) whole, (Int) at,
-            (::snk::io::BufferedReader*) tmp_6, (::snk::io::BufferedReader*) f_2, (Int) n,
+            (::snk::io::BufferedReader*) tmp_6, (::snk::io::BufferedReader*) f_2,
             (fn<Int(bytearray)>) readinto_6, (::snk::snakehead_memoryview::memoryview*) _part_5,
             (Int) snk_u, (Int) crc32_1, (Int) crc32_2);
 
@@ -364,7 +364,7 @@ void read(str path, bytearray a)
             str>>{std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*, str>{
             std::in_place_index<2>, path}});  SNK_KEEP(path_2); SNK_CHECK_GC(44);
     ::snk::pathlib::Path* self_2 = path_2;  SNK_KEEP(self_2); SNK_DROP(path_2);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     for (std::int64_t i = 0; i < 20000; ) {  SNK_GC_POLL(44);
         const std::int64_t i_end_1 = py::range_block_end(i, 20000, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -397,7 +397,7 @@ void read(str path, bytearray a)
                 SNK_KEEP(f_2);
         f = f_2;  SNK_KEEP(f);
         at = 0;  SNK_KEEP(at);
-        Int n;  SNK_KEEP(n);
+        Int n;
         // L48: while n := f.readinto(whole[at : at + 7_000]):
         //          at += n
         while (true) {  SNK_GC();
@@ -408,7 +408,7 @@ void read(str path, bytearray a)
                     SNK_KEEP(_part_5); SNK_CHECK(48);
             Int _filled_by_7 = _part_5->_filled_by(readinto_6);
                     SNK_DROP(_part_5, readinto_6); SNK_CHECK(48);
-            n = _filled_by_7;  SNK_KEEP(n);
+            n = _filled_by_7;
             if (!(n != 0))
                 break;  SNK_POLL(48);
             at += n;  SNK_KEEP(at);
@@ -431,7 +431,7 @@ void in_memory(bytearray a)
             (::snk::snakehead_memoryview::memoryview*) v, (::snk::io::BytesIO*) b,
             (::snk::snakehead_memoryview::memoryview*) _part_1, (Int) write_1, (Int) write_2,
             (bytes) getvalue_1, (fn<Int(bytearray)>) readinto,
-            (::snk::snakehead_memoryview::memoryview*) _part_2, (Int) _filled_by_1, (Int) value_1,
+            (::snk::snakehead_memoryview::memoryview*) _part_2, (Int) _filled_by_1,
             (str) print_arg0);
 
     py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;  SNK_KEEP(memoryview_obj);
@@ -467,16 +467,16 @@ void in_memory(bytearray a)
         for (; k < k_end_1; k++) {  SNK_GC();
             SNK_TRY {
                 // L62: print(b.write(v) if k == 0 else b.readinto(v))
-                Int value_1;  SNK_KEEP(value_1);
+                Int value_1;
                 if (k == 0) {
                     bytes _bytes_2 = v->_bytes();  SNK_CHECK(62);
                     Int write_3 = b->write(_bytes_2);  SNK_CHECK(62);
-                    value_1 = write_3;  SNK_KEEP(value_1);
+                    value_1 = write_3;
                 } else {
                     Int _filled_by_2 = v->_filled_by(
                             py::bind_method(b, &::snk::io::BufferedIOBase::readinto));
                             SNK_CHECK(62);
-                    value_1 = _filled_by_2;  SNK_KEEP(value_1);
+                    value_1 = _filled_by_2;
                 }
                 py::print(value_1);  SNK_CHECK(62);
             } SNK_EXCEPT_OF(Exception, (TypeError, ValueError), e) {

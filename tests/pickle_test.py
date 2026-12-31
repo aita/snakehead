@@ -185,7 +185,7 @@ def main() -> int:
         file = out / f"{program}-{args.seed}-{args.fuzz}.bin"
         file.write_bytes(b"".join(len(s).to_bytes(4, "little") + s for s in made))
         image = out / f"{program}.shbc"
-        c = subprocess.run([str(args.snakehead), "vm", source.name, "-o", str(image)], cwd=HERE, capture_output=True, text=True)
+        c = subprocess.run([str(args.snakehead), "build", "--vm", source.name, "-o", str(image)], cwd=HERE, capture_output=True, text=True)
         if c.returncode != 0:
             print(c.stderr + f"FAIL: {source.name} does not compile for the VM")
             return 1
@@ -194,7 +194,7 @@ def main() -> int:
             if args.sanitize:
                 env["SNAKEHEAD_CLANG_FLAGS"] = f"-fsanitize={args.sanitize}"
             where = out / ("cpp" + (f"-{args.sanitize}" if args.sanitize else ""))
-            c = subprocess.run([str(args.snakehead), "build", source.name, "-o", str(where)], cwd=HERE, capture_output=True, text=True, env=env)
+            c = subprocess.run([str(args.snakehead), "build", source.name, "--build-dir", str(where)], cwd=HERE, capture_output=True, text=True, env=env)
             exe = next(where.rglob(f"{program}.exe"), None)
             if c.returncode != 0 or exe is None:
                 print(c.stdout + c.stderr + f"FAIL: {source.name} does not build")
@@ -230,10 +230,10 @@ def main() -> int:
 def edges(program: str, args: argparse.Namespace, shvm: Path, out: Path, env: dict[str, str]) -> int:
     """A program of tests/pickle on each engine, against its text"""
     text = HERE / f"{program}.txt"
-    command = [str(args.snakehead), "vm", f"{program}.py", "-o", str(out / f"{program}.shbc"), "--run"]
+    command = [str(args.snakehead), "run", f"{program}.py", "--build-dir", str(out / f"{program}_vm")]
     runs = [("vm", subprocess.run(command, cwd=HERE, capture_output=True, text=True, env=dict(env, SNAKEHEAD_SHVM=str(shvm))))]
     if args.compiled:
-        runs.append(("cpp", subprocess.run([str(args.snakehead), "run", f"{program}.py", "-o", str(out / program)], cwd=HERE, capture_output=True, text=True, env=env)))
+        runs.append(("cpp", subprocess.run([str(args.snakehead), "run", "--native", f"{program}.py", "--build-dir", str(out / program)], cwd=HERE, capture_output=True, text=True, env=env)))
     if args.update:
         text.write_text(runs[0][1].stdout, encoding="utf-8")
     failures = 0

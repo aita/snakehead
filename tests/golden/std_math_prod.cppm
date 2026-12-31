@@ -23,7 +23,7 @@ using py::Int, py::list;
 export namespace snk::std_math_prod {
 
 // L6: def total(xs: list[int]) -> int:
-SNK_SMALL Int total(list<Int> xs);
+Int total(list<Int> xs);
 
 // std_math_prod.py's top, which the initialisation runs.
 void snk_h_top();

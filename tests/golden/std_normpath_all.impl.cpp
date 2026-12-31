@@ -66,7 +66,7 @@ void snk_h_top()
                 while (generator_1->next(p)) {  SNK_GC_POLL(13);
                     std_normpath_all::snk_h_set_p = true;
                     // L14: text += posixpath.normpath("".join([pieces[i] for i in p])) + "|"
-                    list<str> comp;  SNK_KEEP(comp);
+                    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
                     list<Int> p_1 = std_normpath_all::p;  SNK_KEEP(p_1);
                     for (Int i : p_1) {  SNK_KEEP(i); SNK_GC_POLL(14);
                         str item_1{};
@@ -131,7 +131,7 @@ void snk_h_top()
     for (; i_range_1.next(std_normpath_all::i); ) {  SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(35);
         std_normpath_all::snk_h_set_i = true;
         {
-            auto&& held_2 = str("x/:é٣").chars();  SNK_KEEP(held_2);
+            auto&& held_2 = str("x/:é٣").each_char();  SNK_KEEP(held_2);
             for (str c_item_1 : held_2) {  SNK_KEEP(c_item_1); SNK_GC();
                 std_normpath_all::c = c_item_1;  SNK_POLL(36);
                 std_normpath_all::snk_h_set_c = true;

@@ -78,8 +78,8 @@ SNK_SMALL void Score::init_()
 {
     SNK_DEF("__init__", 186, void);
 
-    this->points = 0;  SNK_ROOTS(this);
-    this->log = py::stored<list<str>>(this, list<str>());  SNK_GC();
+    this->points = 0;
+    this->log = py::stored<list<str>>(this, list<str>::to_fill());
 }
 
 // L243: def __init__(self, code: int) -> None:
@@ -2882,9 +2882,9 @@ bool Counter_double<double>::next(py::Awaitable*& out)
 // L39: def __init__(self) -> None:
 void Counter::init_()
 {
-    SNK_DEF("__init__", 39, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 39, void);
 
-    this->ticks = py::stored<list<Int>>(this, list<Int>());  SNK_GC();
+    this->ticks = py::stored<list<Int>>(this, list<Int>::to_fill());
 }
 
 // L42: async def tick(self, n: int) -> int:
@@ -2940,7 +2940,7 @@ void setup()
             SNK_KEEP(f); SNK_CHECK_GC(269);
     py::host_call_allocating(mockcore::spawn, py::make<tasks::waiter>("w-fail", f));
             SNK_CHECK_GC(270);
-    list<BaseException*> seen_fail;  SNK_KEEP(seen_fail);
+    list<BaseException*> seen_fail = list<BaseException*>::to_fill();  SNK_KEEP(seen_fail);
     py::host_call_allocating(mockcore::spawn, py::make<tasks::witness>("x-fail-1", f, seen_fail));
             SNK_CHECK_GC(272);
     py::host_call_allocating(mockcore::spawn, py::make<tasks::witness>("x-fail-2", f, seen_fail));
@@ -2953,7 +2953,7 @@ void setup()
             SNK_KEEP(s); SNK_CHECK_GC(276);
     py::host_call_allocating(mockcore::spawn, py::make<tasks::waiter>("w-cancel", s));
             SNK_CHECK_GC(277);
-    list<BaseException*> seen_cancel;  SNK_KEEP(seen_cancel);
+    list<BaseException*> seen_cancel = list<BaseException*>::to_fill();  SNK_KEEP(seen_cancel);
     py::host_call_allocating(mockcore::spawn,
             py::make<tasks::witness>("x-cancel-1", s, seen_cancel));  SNK_CHECK_GC(279);
     py::host_call_allocating(mockcore::spawn,
@@ -2989,7 +2989,7 @@ Int churn(Int r)
 {
     SNK_DEF("churn", 297, Int);
 
-    list<list<Int>> junk;
+    list<list<Int>> junk = list<list<Int>>::to_fill();
     for (std::int64_t i = 0; i < 40; i++) {  SNK_GC_WITH(r, junk);
         junk.append(list<Int>{r, i, r * py::small(i)});
     }

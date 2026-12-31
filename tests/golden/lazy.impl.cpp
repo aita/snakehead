@@ -27,7 +27,7 @@ SNK_SMALL list<Int> made()
     SNK_DEF("made", 5, list<Int>);
 
     ::snk::registry::log("lazy");  SNK_GC();
-    return list<Int>();
+    return list<Int>::to_fill();
 }
 
 // lazy.py's top, which the initialisation runs.

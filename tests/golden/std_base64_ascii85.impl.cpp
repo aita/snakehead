@@ -63,7 +63,8 @@ void ascii85()
     bytes randbytes_1 = ::snk::random::randbytes(100);  SNK_CHECK(11);
     list<bytes> samples{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, tmp_10,
             tmp_11, tmp_12,
-            tmp_13, tmp_14, randbytes_1};
+            tmp_13, tmp_14,
+            randbytes_1};
             SNK_KEEP(samples);
             SNK_DROP(tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_2, tmp_3);
             SNK_DROP(tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9);

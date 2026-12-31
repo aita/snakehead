@@ -578,10 +578,6 @@ Any deco2(Any f)
     return inner;
 }
 
-}  // namespace snk::dynamic_shadowed_builtins
-
-namespace snk::dynamic_shadowed_builtins {
-
 // L25: @deco @deco2 def named(a, b=2):
 // doc
 SNK_SMALL Any _decorated_named(Any a, Any b)
@@ -616,10 +612,6 @@ SNK_SMALL std::pair<tuple_of<Int>, Int> _snk_lambda_58_7(tuple_of<Int> a, Int k)
 {
     return {a, k};
 }
-
-}  // namespace snk::dynamic_shadowed_builtins
-
-namespace snk::dynamic_shadowed_builtins {
 
 // L59: def pr(*a, **k):
 SNK_SMALL void pr(tuple_of<Int> a, py::dict<str, Any> _dyn_k)
@@ -773,7 +765,7 @@ Any mm(Any x)
 // L77: def bad(x):
 bool bad(Int x)
 {
-    SNK_DEF("bad", 77, bool);
+    SNK_DEF_LEAF("bad", 77, bool);
 
     if (x == 2) {
         // L78: raise ValueError("two")
@@ -842,11 +834,11 @@ void snk_h_top()
                     (Seq*) self_3, (::snk::_dyn_slice::slice*) slice_2, (Any) tmp_18,
                     (Any) held57_3, (tuple_of<Int>) a, (Any) snk_u, (Any) snk_u_1, (Any) snk_u_2,
                     (Any) held76, (Any) held76_2, (Any) held76_3, (Int) tmp_19, (str) tmp_20,
-                    (py::list<Int>) part_display, (py::list<Int>) comp, (Int) elt,
-                    (fn<bool(Int)>) predicate, (::snk::itertools::takewhile<Int>*) takewhile_1,
-                    (CC*) c_1, (Any) held93, (CC*) c_2, (Any) held93_2, (Any) _dyncls_E2_members_1,
-                    (E2*) e2_1, (Any) tmp_22, (E2*) tmp_23, (Any) tmp_24, (str) held96,
-                    (Any) snk_u_3, (Any) tmp_26), ((Any) held96_2, (Any) tmp_27, (Any) held96_3));
+                    (py::list<Int>) part_display, (py::list<Int>) comp, (py::list<Int>) from2_elt,
+                    (Int) now1_elt, (CC*) c_1, (Any) held93, (CC*) c_2, (Any) held93_2,
+                    (Any) _dyncls_E2_members_1, (E2*) e2_1, (Any) tmp_22, (E2*) tmp_23,
+                    (Any) tmp_24, (str) held96, (Any) snk_u_3, (Any) tmp_26, (Any) held96_2),
+                    ((Any) tmp_27, (Any) held96_3));
     py::stack<Sq> sq_obj;  SNK_KEEP(sq_obj);
     static constinit const py::dyn::Site site_zip_1{"zip"};
     static constinit const py::dyn::Site site_x_1{"x"};
@@ -1076,27 +1068,25 @@ void snk_h_top()
     } SNK_END_TRY
 
     // L85: print([*it.takewhile(lambda v: v < 2, [1, 2, 1])])
-    py::list<Int> part_display;  SNK_KEEP(part_display);
+    py::list<Int> part_display = py::list<Int>::to_fill();  SNK_KEEP(part_display);
 
-    py::list<Int> comp;  SNK_KEEP(comp);
+    py::list<Int> comp = py::list<Int>::to_fill();  SNK_KEEP(comp);
 
-    Int elt;  SNK_KEEP(elt);
+    py::list<Int> from2_elt{1, 2, 1};  SNK_KEEP(from2_elt);
 
-    fn<bool(Int)> predicate = lambda_closure_1{};  SNK_KEEP(predicate);
-    ::snk::itertools::takewhile<Int>* takewhile_1 =
-            py::make<::snk::itertools::takewhile<Int>>(predicate,
-            py::iter_list(py::list<Int>{1, 2, 1}));
-            SNK_KEEP(takewhile_1); SNK_DROP(predicate); SNK_GC();
-    SNK_TRY {
-        while (takewhile_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(85);
+    for (Int now1_elt : from2_elt) {  SNK_KEEP(now1_elt); SNK_GC_POLL(85);
 
 
-            comp.append(elt);
+        if (!(now1_elt < 2)) {
+            break;
         }
-                SNK_KEEP(elt); SNK_CHECK(85);
-    } SNK_FINALLY {
-        py::close_generator(takewhile_1);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(takewhile_1); SNK_PASS();
+
+        Int elt = now1_elt;
+
+        comp.append(elt);
+    }
+            SNK_DROP(from2_elt);
+
     part_display.extend(comp);  SNK_DROP(comp); SNK_GC();
 
     py::print(part_display);  SNK_DROP(part_display); SNK_CHECK_GC(85);

@@ -117,7 +117,7 @@ dynamic code that is seen whole.
 **With `SNAKEHEAD_FLOW_FIRST=0` the inference runs as it did** ([dynamic-speed.md](dynamic-speed.md), section 2), to its end. Then the
 names that it left `Any` and for which the solver has one type are **tried**: the program is loaded once more with
 those names out of the set of `Any`s and the solver's type as their hint (`Front.load_program`, `typed_more`).
-`Infer` writes the hints with its own writer before its runs, marked as inferred: they are in `--show-inferred`, in
+`Infer` writes the hints with its own writer before its runs, marked as inferred: they are in `--report=types`, in
 `snakehead annotate`'s output and in the record of hints like the others.
 
 | set | hint |
@@ -170,7 +170,7 @@ hold anything, and where.
 
 **Measured** (2026-12-26), on the rules of [dynamic-speed.md](dynamic-speed.md) that type an attribute by the one
 class that has it and call stored methods by name: are-we-fast-yet with the marker, the names without a hint that
-are `Any` (`snakehead check --show-inferred`) and the seconds of `check`.
+are `Any` (`snakehead check --report=types`) and the seconds of `check`.
 
 | | names | `Any` without the pass | with it | s without | s with |
 |---|---:|---:|---:|---:|---:|
@@ -233,8 +233,8 @@ one that goes where it is not followed holds anything. While it is known what it
   `Final` or not, `TABLE[k] = ...`, `update`, a function that registers entries, a loop, a comprehension, `dict(...)`, `{**a, ...}`, `a | b`.
   It is not asked when an entry is put in: one that is stored after the calls counts for them too. `Final` and `__all__` tell nothing
   that the sets do not (`Final` lets the contents change).
-- An entry that is a list (`[f, 1, 2]`) is one set for all its items, so `*entry` of it is anything.
-- More than 64 tuples in one place, or an `*args` with a hint, are anything.
+- An entry that is a list (`[f, 1, 2]`) has no length of its own in the sets: `*entry` of it is anything, though `entry[1]` is known by its place (section 19).
+- More than 64 tuples in one place (those of one long display are one: section 19), or an `*args` with a hint, are anything.
 - The functions of a table have no one `Callable` that says them all. Each gets the hints of its own set: it is an `Any` in the table, and
   a call through that converts to its types. Functions that are in no tuple keep the rule of section 4.
 
@@ -267,7 +267,7 @@ the name itself stays whole: what is narrower is what is assigned, passed and re
   random loops, branches and `try`, on the VM against CPython.
 - **Order**: the definitions of a program shuffled give the same sets.
 - **No program slower or refused**: the tests of dynamic code and of inference as they are; the count of names
-  that are `Any` (`check --show-inferred`) with the pass and without it.
+  that are `Any` (`check --report=types`) with the pass and without it.
 
 ## 7. Objects kept apart by the place that makes them
 
@@ -413,7 +413,7 @@ solver costs. Giving `Vector._storage` and `Dictionary._buckets` the hint `list[
    print(Box(1).data, Other(2).data)
    ```
 
-   `snakehead check --dynamic --show-inferred` tells `self.data: float | list[int]`; with the field called `zqdata` it is two fields again. In
+   `snakehead check --dynamic --report=types` tells `self.data: float | list[int]`; with the field called `zqdata` it is two fields again. In
    pyperformance's scimark (`array` in one class, a list of arrays in the one below) there is no such union: `data` is an `Any`, and with the import
    all 7 fields of its classes are. Called directly its sor takes 10.9 ms and not 5.5, lu 7.0 and not 4.4, monte_carlo 27 and not 1.6
    (measured 2026-12-30). That the other six fall for the same reason is a guess. What to try: ask `left` and `strange` (section 3) of the
@@ -618,7 +618,7 @@ through the module. A place in code that runs for which the solver has no set co
 and not met again, the program is loaded with nothing apart. Where the inference then has an `Any` for an object that the solver knew
 (`Class_consts.Together`), it is loaded from the start with the classes of that place as they are written and the others still apart (at most three times;
 `Apart.refused`); where the solver's hints are given up for the program so written, with nothing apart. `SNAKEHEAD_APART=0` is without it, `SNAKEHEAD_DYNAMIC_WHY=1` says
-what was put apart. A traceback, an error and `--show-inferred` have the names as they are written, but for a field's in the last.
+what was put apart. A traceback, an error and `--report=types` have the names as they are written, but for a field's in the last.
 
 **What it gives** (pyperformance's scimark, a Xeon at 2.3 GHz, clang, ms a call; the first column has the shortest ways of dynamic code for them, but none of these types):
 
@@ -850,3 +850,35 @@ In dynamic code, a function that gives a value on some paths and reaches its end
 
 Tests: `tests/infer/gathered.py`, `generators_from.py`, `heap_lists.py`, `iterator_classes.py`, `empty_holders.py`, `class_attributes.py`, `late_attributes.py`, `method_values.py`,
 `lambda_tables.py`, `empty_defaults.py`, `mixed_iterables.py`, `spread_arguments.py`, `tests/cases/dynamic_method_family_results.py`, and the `tests/cases/dynamic_*.py` of the same names.
+
+## 19. Values that were an `Any` though they have one type
+
+`tests/anys_count.py` counts the names that are an `Any` in the programs without hints (the benchmarks, `tests/corpus`, `tests/cases`; `--groups dynamic` for the
+rest of the tests' dynamic code), by what the inference says of each and by the first cause in the solver. `--examples N` and `--list` name them, `--json FILE` and
+`--compare FILE` hold two compilers against each other. What stands behind it is `SNAKEHEAD_ANYS_SHOW=1` with `check --show-inferred` (`Anys_list`), a line for each
+`Any`, and `SNAKEHEAD_FLOW_WHY`, which also says what is "not followed", "called by anything" and "too many there".
+
+What the solver follows since, the most frequent causes first:
+
+- **Records told apart by a constant in them** (`Flow.tagged`, `unpacked_with`). `out.append(("line", x, y, c))` and `out.append(("text", s, at))` go into one list, and
+  a function asks `k = op[0]` and then `if k == "line":`. Under that test `op` is the tuples whose place 0 may be that text, so `op[1]` has the type of theirs. Tests by `==`,
+  `!=` and `in` count, with constants that are texts or ints, also through the names that a loop or an unpacking binds with it (`for depth, kind, t in vis`).
+- **What a loop's names hold in its body** (`loops`, `among`): the items of what it goes through, not all that the name holds in the function.
+- **Lists used as records** (`positioned`, `put_at`, `at_place`): the items of `[x, y, name]` are known by their places too, up to the 64th. An `append` and a store by an index that is
+  not known go to every place. What moves the items (`insert`, `pop`, `sort`, `del`, a slice stored into) makes every place hold all of them (`moved`).
+- **`struct`** (`Flow.unpacked`): `unpack`, `unpack_from`, `iter_unpack` and a `Struct`'s, by the formats that the argument may be. One value of each letter, so a tuple of
+  its length. A format that is not known gives anything.
+- **Objects of standard modules** (`Std`): what a function or a class of the library gives by its hint is an object of that class, and its methods and fields give what their hints
+  say (`std_member`). `open()` is by its mode. A class that the program derives from, `memoryview`, `slice` and those with a `__call__` are not among them.
+- **Tuples whose length is not known** (`Tups`): `tuple(xs)`, `t[1:]`, `t * n`, and a sum of two.
+- **Methods of built-in containers as values** (`Meth`): `put = out.append`. Two of them that are compared are anything to the list they belong to.
+- **Long tables** (`share_sites`): a display of more than 16 rows of one form is one row for the solver, where it was more than a set holds and so anything.
+- **An operator between two kinds that have none** (`"a" ^ 1`) gives nothing: it raises.
+
+And the inference: a class whose name starts with `_` is a type for another module of a program with dynamic code (`Types.mixed_mods`); a proved `Any` is also read as a union with bytes, as an optional
+number, as a `bytearray` and as a tuple (`Types.read_as_proved`); `x op= v` of a union of plain values, and `xs[i] op= v`, give the union that the operator gives. A field of a tuple
+is not read as another tuple in a program that asks which object a value is (`Anys.remade`), since such a read makes a new one.
+
+What is left is mostly not one type: a display of several kinds of values, a function given to code that the compiler does not see, a field that several kinds are stored in.
+
+Tests: `tests/flow/shape_records.py`, whose sets are written in it, and `tests/cases/dynamic_tagged_records.py`.

@@ -15,10 +15,11 @@
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (snakehead/stdlib/LICENSE-CPYTHON in
 // this repository). Changes: typeshed's types on the public signatures; no __class_getitem__ and no
-// __slots__.
+// __slots__; a node is a number, and what CPython's _NodeInfo has is in lists.
 module;
 
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module graphlib;
@@ -28,8 +29,8 @@ import snakehead;
 namespace snk::graphlib {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Generator, py::Iterator, py::Object, py::ValueError,
-        py::tuple_of;
+using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Object, py::Optional,
+        py::ValueError, py::list, py::tuple_of;
 
 }  // namespace snk::graphlib
 
@@ -37,30 +38,7 @@ export namespace snk::graphlib {
 
 struct TopologicalSorter;
 
-}  // namespace snk::graphlib
-
-namespace snk::graphlib {
-
-// L25: class _NodeInfo:
-struct NodeInfo_ : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Any node{};
-    Any npredecessors{};
-    Any successors{};
-    Any dyn_attrs_{};
-
-    // L26: def __init__(self, node):
-    SNK_SMALL void init_(Any node);
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-}  // namespace snk::graphlib
-
-export namespace snk::graphlib {
-
-// L40: class CycleError(ValueError):
+// L29: class CycleError(ValueError):
 // Subclass of ValueError raised by TopologicalSorter.prepare if cycles
 // exist in the working graph.
 //
@@ -78,22 +56,28 @@ struct CycleError : ValueError {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L55: class TopologicalSorter:
+// L44: class TopologicalSorter:
 // Provides functionality to topologically sort a graph of hashable nodes
 struct TopologicalSorter : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any _node2info{};
-    Any _ready_nodes{};
-    Any _npassedout{};
-    Any _nfinished{};
+    Any _snk_node2number{};
+    list<Any> _snk_nodes = py::unfilled<list<Any>>();
+    list<Int> _snk_npredecessors = py::unfilled<list<Int>>();
+    list<list<Int>> _snk_successors = py::unfilled<list<list<Int>>>();
+    list<list<Any>> _snk_given = py::unfilled<list<list<Any>>>();
+    Optional<list<Any>> _ready_nodes{};
+    Int _npassedout{};
+    Int _nfinished{};
     Any dyn_attrs_{};
 
     void init_(Any graph = Any());
 
-    Any _get_nodeinfo(Any node);
+    Int _snk_number(Any node);
 
     void add(Any node, tuple_of<Any> predecessors);
+
+    void _snk_add(Any node, tuple_of<Any> predecessors);
 
     void prepare();
 
@@ -105,7 +89,7 @@ struct TopologicalSorter : Object {
 
     void done(tuple_of<Any> nodes);
 
-    Any _find_cycle();
+    Optional<list<Any>> _find_cycle();
 
     SNK_SMALL Iterator<Any>* static_order();
 
@@ -114,10 +98,12 @@ struct TopologicalSorter : Object {
 
 inline Any snk_u_ZuZuall_Zu{};
 inline bool snk_h_set_ZuZuall_Zu{};
-inline Any NODE_OUT_{};
-inline Any NODE_DONE_{};
+inline Int NODE_OUT_{};
+inline Int NODE_DONE_{};
+inline Int UNSEEN_{};
+inline Int LEFT_{};
 
-// L253: def static_order(self) -> Iterator[Any]:
+// L286: def static_order(self) -> Iterator[Any]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct TopologicalSorter_static_order final : Generator<Any, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -128,7 +114,7 @@ struct TopologicalSorter_static_order final : Generator<Any, py::NoneType, py::N
     static inline constinit const py::dyn::Site site_done_1{"done"};
     TopologicalSorter* self = nullptr;
     Any node_group;
-    Any _dyn_from_265_12;
+    Any _dyn_from_298_12;
     bool is_active_1;
     tuple_of<Any> get_ready_1;
     Iterator<Any>* tmp_1 = nullptr;
@@ -141,7 +127,7 @@ struct TopologicalSorter_static_order final : Generator<Any, py::NoneType, py::N
 
     explicit TopologicalSorter_static_order(TopologicalSorter* self);
 
-    // L265: for: the body, to its next yield (false when it ends)
+    // L298: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -166,6 +152,8 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_ZuZuall_Zu);
     py::trace(tracer, NODE_OUT_);
     py::trace(tracer, NODE_DONE_);
+    py::trace(tracer, UNSEEN_);
+    py::trace(tracer, LEFT_);
 }
 
 // ../../stdlib/graphlib.py's top, which the initialisation runs.

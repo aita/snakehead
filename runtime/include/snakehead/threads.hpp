@@ -59,7 +59,7 @@ void stopping_point(bool rooted) noexcept;
 // it any more, wait_for_readers(), and it is unmapped. A view's read has no safe point between the test of its place and
 // the load, so a thread that was at a safe point, or in a wait, since the first step reads no more of it. Its callers
 // are at a point where the thread may wait. Nobody is stopped, and roots do not matter.
-// A thread that comes to no safe point (a long C function; with --shipping a loop that neither allocates nor waits) is
+// A thread that comes to no safe point (a long C function; with --no-interrupt-checks a loop that neither allocates nor waits) is
 // waited for as long. False: a request to interrupt came first, which this thread is to take, and nothing is known.
 [[nodiscard]] bool wait_for_readers() noexcept;
 // The same for who closes an open list (lock.hpp), in the middle of an operation: every other thread was at a safe point since, or in a wait,

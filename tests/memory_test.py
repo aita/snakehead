@@ -19,7 +19,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LIMIT_MB = 64
 # 200 deep, what a mark spread over several steps has not freed yet (a safe point a level; 620 without)
-LIMITS = {"recursion": 320}
+# a walk of 16 million characters past ascii, about 500 MB of strs that none holds (the str itself is 36 MB)
+LIMITS = {"recursion": 320, "str_walked": 200}
 
 # name -> (definitions, the statements of a step: i the step, t the total)
 WAYS = {
@@ -90,14 +91,16 @@ WAYS = {
     # (what it makes on the way down is garbage at once)
     "recursion": ("def plus_one(a: int) -> int:\n    return a + 1\n\n\ndef down(n: int, a: int) -> int:\n    if n == 0:\n        return 0\n    c = plus_one(a) & 7\n    return down(n - 1, a) + c\n",
                   "if i % 200 == 0:\n    t += down(200, huge)"),
+    # for c in s past ascii, whose body makes nothing: the walk's own strs are collected (once, MANY)
+    "str_walked": ("", 'last = ""\nfor c in walked:\n    last = c\nt += len(last)'),
 }
 
 
-MANY = {"character_read": 8000000, "character_compared": 8000000, "character_in_a_function": 8000000,
+MANY = {"str_walked": 1, "character_read": 8000000, "character_compared": 8000000, "character_in_a_function": 8000000,
         "int_of_a_float": 2000000, "big_constant": 3000000, "field_list_display": 2000000, "field_dict_display": 1000000, "field_closure": 3000000, "local_display": 3000000}
 # what a step uses that is made before the loop
 MADE = {"b.": "b = Slots()", "loud[": "loud: dict[Loud, int] = {}", "heavy[": "heavy: dict[Heavy, int] = {Heavy(5): 1}\n    hk = Heavy(5)", "with g:": "g = Guard()",
-        "blob": "blob = b\"b\" * 500000", "room": "room = bytearray(500000)", "table": "table = {k: k for k in range(5000)}", "row": "row = tuple([k for k in range(65536)])",
+        "walked": "walked = \"\u00e9\" * 16000000", "blob": "blob = b\"b\" * 500000", "room": "room = bytearray(500000)", "table": "table = {k: k for k in range(5000)}", "row": "row = tuple([k for k in range(65536)])",
         "group": "group = {k for k in range(8000)}", "line": "line = [k for k in range(65536)]", "wide": "wide = \"\u65e5\u672c\u8a9e\u00e9a\""}
 
 
@@ -188,7 +191,7 @@ def main() -> int:
             src = Path(tmp) / f"{stem}.py"
             src.write_text(text, encoding="utf-8")
             r = subprocess.run([str(args.snakehead), "build", str(src), "--cc", args.cc, "--release", "--no-debug", "--runtime", str(ROOT / "runtime"),
-                                "-o", str(Path(tmp) / "out")], capture_output=True, text=True, cwd=ROOT)
+                                "--build-dir", str(Path(tmp) / "out")], capture_output=True, text=True, cwd=ROOT)
             if r.returncode:
                 print((r.stdout + r.stderr)[-3000:])
                 return 1

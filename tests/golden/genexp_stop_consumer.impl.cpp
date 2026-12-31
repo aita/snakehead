@@ -294,9 +294,9 @@ SNK_SMALL void stop()
 str runs(Int k, list<H*> hs, dict<H*, Int> d)
 {
     SNK_DEF("runs", 54, str);
-    SNK_ROOTS(k, hs, d, (set<H*>) comp, (H*) h, (set<H*>) comp_2, (H*) h_2, (Int) sum_of_comp,
-            (H*) h_6, (str) tmp_3, (Int) sum_of_comp_2, (H*) h_7, (Int) item_1, (str) tmp_4,
-            (H*) h_8, (str) tmp_7, (set<H*>) comp_6, (H*) h_9);
+    SNK_ROOTS(hs, d, (set<H*>) comp, (H*) h, (set<H*>) comp_2, (H*) h_2, (Int) sum_of_comp,
+            (str) tmp_3, (Int) sum_of_comp_2, (H*) h_7, (Int) item_1, (str) tmp_4, (H*) h_8,
+            (str) tmp_7, (set<H*>) comp_6, (H*) h_9);
 
     if (k == 0) {
         // L57: return str(len(set(h for h in hs)))
@@ -426,7 +426,7 @@ str runs(Int k, list<H*> hs, dict<H*, Int> d)
         // L67: return str(sum(h.n for h in hs if h))
         Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
         SNK_TRY {
-            for (H* h_6 : hs) {  SNK_KEEP(h_6); SNK_POLL(67);
+            for (H* h_6 : hs) {  SNK_POLL(67);
                 bool _bool_4 = h_6->snk_u_ZuZubool_Zu();  SNK_CHECK(67);
                 if (_bool_4) {
                     sum_of_comp += h_6->n;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
@@ -538,7 +538,7 @@ void main()
         }
     }
     // L94: z: float | None = next((x for x in [0.5] if x > 1), 4)
-    list<double> comp;  SNK_KEEP(comp);
+    list<double> comp = list<double>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held_2 = list<double>{0.5};  SNK_KEEP(held_2);
         for (double x : held_2) {  SNK_GC_POLL(94);

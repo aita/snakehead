@@ -63,7 +63,7 @@ str Bag::repr_()
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_items_1{"items"};
     // L18: return "Bag(" + ", ".join(f"{k}={v!r}" for k, v in self.__dict__.items()) + ")"
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     bool part_running = false;
             SNK_ROOTS(this, comp, (Any) item18_67, (Any) tmp_1, (py::dyn::Loop) loop_1,
                     (py::shadow::ErasedWide) held, (str) tmp_3, (str) tmp_4);
@@ -207,7 +207,7 @@ void snk_h_top()
             SNK_KEEP(object_dict_1); SNK_CHECK(9);
     Any tmp_2 = py::dyn::callmethod(site_items_1, object_dict_1, {});
             SNK_KEEP(tmp_2); SNK_CHECK(9);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK_GC(9);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK_GC(9);
     while (loop_1.next(item9_4)) {  SNK_KEEP(item9_4); SNK_GC_POLL(9);
         // L9: for k, v in c.__dict__.items(): print(k, v)
         std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(item9_4, 2));

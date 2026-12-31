@@ -397,7 +397,7 @@ void places()
             SNK_KEEP(elt); SNK_DROP(numbers_1); SNK_CHECK(63);
     py::print(sum_of_comp);  SNK_CHECK_GC(63);
     // L64: print([calls(i) for i in range(2)])
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 2; ) {  SNK_GC_POLL(64);
         const std::int64_t i_end_1 = py::range_block_end(i, 2, 1);
         for (; i < i_end_1; i++) {  SNK_GC();

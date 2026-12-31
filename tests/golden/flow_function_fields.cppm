@@ -11,6 +11,7 @@
 //         call them.
 module;
 
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module flow_function_fields;
@@ -79,14 +80,32 @@ struct double_closure_1 {
 // L25: def chain():
 Any chain();
 
-// L39: def each(xs, f):
-template <class T> list<T> each(list<T> xs, py::fn<T(T)> f)
-{
-    SNK_DEF("each", 39, list<T>);
+template <class T> SNK_SMALL list<std::variant<Int, str>> each(list<T> xs, py::fn<T(T)> f);
 
-    list<T> out_ = list<T>::with_room(py::room_of(xs));  SNK_ROOTS(xs, f, out_, (T) x);
-    for (T x : xs) {  SNK_KEEP(x); SNK_GC_POLL(41);
-        out_.append(f(x));  SNK_CHECK(42);
+template <> inline list<std::variant<Int, str>> each<Int>(list<Int> xs, py::fn<Int(Int)> f)
+{
+    SNK_DEF("each", 39, list<std::variant<Int, str>>);
+
+    list<std::variant<Int, str>> out_ = list<std::variant<Int, str>>::with_room(py::room_of(xs));
+            SNK_ROOTS(xs, f, out_, (Int) x);
+    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(41);
+        // L42: out.append(f(x))
+        Int result_1 = f(x);  SNK_CHECK(42);
+        out_.append(std::variant<Int, str>{std::in_place_index<0>, result_1});
+    }
+    return out_;
+}
+
+template <> inline list<std::variant<Int, str>> each<str>(list<str> xs, py::fn<str(str)> f)
+{
+    SNK_DEF("each", 39, list<std::variant<Int, str>>);
+
+    list<std::variant<Int, str>> out_ = list<std::variant<Int, str>>::with_room(py::room_of(xs));
+            SNK_ROOTS(xs, f, out_, (str) x);
+    for (str x : xs) {  SNK_KEEP(x); SNK_GC_POLL(41);
+        // L42: out.append(f(x))
+        str result_1 = f(x);  SNK_CHECK(42);
+        out_.append(std::variant<Int, str>{std::in_place_index<1>, result_1});
     }
     return out_;
 }

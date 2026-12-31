@@ -117,8 +117,7 @@ void main()
             (py::shadow::ErasedWide) held, (Int) k_item_1, (Bag*) b,
             (py::shadow::ErasedWide) held_2, (Int) k_item_2,
             (std::variant<Int, str, std::monostate>) x, (std::variant<Int, str, std::monostate>) y,
-            (std::variant<Int, str, std::monostate>) z, (Int) walk_1, (Int) q, (Node*) node,
-            (Optional<Int>) w);
+            (Int) walk_1, (Int) q, (Node*) node, (Optional<Int>) w);
 
     py::stack<Node> node_obj;  SNK_KEEP(node_obj);
     Node* m;
@@ -211,11 +210,10 @@ void main()
             // L70: if (z := val(k)) is None:
             //          print("None")
             std::variant<Int, str, std::monostate> z = assignment_expr_narrowing::val(k);
-                    SNK_KEEP(z); SNK_CHECK(70);
+                    SNK_CHECK(70);
             if (z == none) {
                 py::print("None");
             }
-                    SNK_DROP(z);
         }
     }
     // L72: print(walk(Node(1, Node(2, Node(3)))), walk(None))

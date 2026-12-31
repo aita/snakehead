@@ -28,7 +28,7 @@ Int f(list<Int> xs)
 {
     SNK_DEF("f", 8, Int);
 
-    list<Int> h;  SNK_ROOTS(xs, h, (Int) x, (Int) t);
+    list<Int> h = list<Int>::to_fill();  SNK_ROOTS(xs, h, (Int) x, (Int) t);
     for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(10);
         ::snk::heapq::heappush<Int>(h, x);  SNK_CHECK(11);
     }
@@ -43,7 +43,7 @@ dict<str, Int> dijkstra(dict<str, list<std::pair<str, Int>>> graph, str start)
     SNK_DEF("dijkstra", 16, dict<str, Int>);
 
     dict<str, Int> dist = dict<str, Int>{{start, 0}};
-    list<std::pair<Int, str>> heap;
+    list<std::pair<Int, str>> heap = list<std::pair<Int, str>>::to_fill();
             SNK_ROOTS(graph, start, dist, heap, (py::shadow::ErasedWide) held,
                     (list<std::pair<str, Int>>) item_2, (py::shadow::ErasedWide) held_2, (Int) nd);
     ::snk::heapq::heappush<std::pair<Int, str>>(heap, std::pair<Int, str>{0, start});
@@ -91,7 +91,7 @@ dict<str, Int> dijkstra(dict<str, list<std::pair<str, Int>>> graph, str start)
 // dynamic_heap_lists.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Int) f_1, (dict<str, Int>) dijkstra_1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Int) f_1);
 
     // L32: print(f([3, 1, 2]))
 
@@ -103,8 +103,8 @@ void snk_h_top()
             {"a", list<std::pair<str, Int>>{std::pair<str, Int>{"b", 1},
             std::pair<str, Int>{"c", 5}}},
             {"b", list<std::pair<str, Int>>{std::pair<str, Int>{"c", 2}}},
-            {"c", list<std::pair<str, Int>>()}}, "a");  SNK_KEEP(dijkstra_1); SNK_CHECK_GC(33);
-    py::print(dijkstra_1);  SNK_DROP(dijkstra_1); SNK_CHECK_GC(33);
+            {"c", list<std::pair<str, Int>>::to_fill()}}, "a");  SNK_CHECK(33);
+    py::print(dijkstra_1);  SNK_CHECK_GC(33);
 }
 
 // The module's initialisation (dynamic_heap_lists.py's top): it runs once, at the first import of

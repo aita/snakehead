@@ -5,8 +5,8 @@ def heappush[T](heap: list[T], item: T) -> None: may raise TypeError, IndexError
 def heappop[T](heap: list[T]) -> T: may raise IndexError, TypeError, KeyError; may allocate
 def _siftdown[T](heap: list[T], startpos: int, pos: int) -> None: may raise IndexError, TypeError; noalloc
 def _siftup[T](heap: list[T], pos: int) -> None: may raise IndexError, TypeError; may allocate
-def _heappush_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> None: may raise TypeError, IndexError, RuntimeError; may allocate; escapes item
-def _heappop_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> T: may raise IndexError, TypeError, KeyError, RuntimeError; may allocate
-def _siftdown_objects[T](heap: list[T], startpos: int, pos: int, less: Callable[[T, T], bool]) -> None: may raise IndexError, RuntimeError, TypeError; may allocate
-def _siftup_objects[T](heap: list[T], pos: int, less: Callable[[T, T], bool]) -> None: may raise IndexError, RuntimeError, TypeError; may allocate
-cpp-interface 5fb70d1e6dbd9c7fdfb4ff8f6259b8c4
+def _heappush_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> None: may raise TypeError, IndexError, BaseException, RuntimeError; may allocate; escapes item
+def _heappop_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> T: may raise IndexError, TypeError, KeyError, BaseException, RuntimeError; may allocate
+def _siftdown_objects[T](heap: list[T], startpos: int, pos: int, less: Callable[[T, T], bool]) -> None: may raise IndexError, BaseException, RuntimeError, TypeError; may allocate
+def _siftup_objects[T](heap: list[T], pos: int, less: Callable[[T, T], bool]) -> None: may raise IndexError, BaseException, RuntimeError, TypeError; may allocate
+cpp-interface 1d094cb835d8e1828efed286c811aff7

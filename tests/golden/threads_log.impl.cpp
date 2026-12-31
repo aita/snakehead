@@ -31,9 +31,9 @@ constexpr const char* snk_file_ = "threads_log.py";
 // L9: def __init__(self) -> None:
 SNK_SMALL void Lines::init_()
 {
-    SNK_DEF("__init__", 9, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 9, void);
 
-    py::store(this, this->lines, py::stored<list<str>>(this, list<str>()));  SNK_GC();
+    py::store(this, this->lines, py::stored<list<str>>(this, list<str>::to_fill()));
 }
 
 // L12: def write(self, s: str, /) -> int:
@@ -47,21 +47,20 @@ SNK_SMALL Int Lines::write(str s)
 void work(Int k, Int n)
 {
     SNK_DEF("work", 17, void);
-    SNK_ROOTS(k, n, (::snk::_snakehead_log::Logger*) mine, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Optional<dict<str, Any>>) made_20_41_);
+    SNK_ROOTS(k, n, (::snk::_snakehead_log::Logger*) mine, (py::RangeLoop<true>) i_range_1,
+            (Int) i_big_1, (Optional<dict<str, Any>>) made_20_41_);
 
     ::snk::_snakehead_log::Logger* mine =
             ::snk::_snakehead_log::_logger("threads_log", py::log::converted("worker", k));
             SNK_KEEP(mine); SNK_GC();
     // L19: for i in range(n):
     //          mine.info("step", i=i, xs=[k, i])
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1); SNK_DROP(n);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;  SNK_DROP(n);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -225,7 +224,8 @@ void main()
             (::snk::threading::Thread*) turning);
 
     Lines* lines = py::init_rooted(py::make<Lines>());  SNK_KEEP(lines); SNK_CHECK_GC(40);
-    list<::snk::_snakehead_log::Record*> kept;  SNK_KEEP(kept);
+    list<::snk::_snakehead_log::Record*> kept = list<::snk::_snakehead_log::Record*>::to_fill();
+            SNK_KEEP(kept);
     // L42: log.configure(sink=log.tee((0, log.Json(lines)), (0, kept.append)))
     fn<void(::snk::_snakehead_log::Record*)> Json_1 =
             ::snk::_snakehead_log::Json(py::make<::snk::_snakehead_log::SupportsWrite_of<Lines*>>(
@@ -244,7 +244,8 @@ void main()
     ::snk::_snakehead_log::configure(Optional<Int>{py::nothing},
             Optional<dict<str, Int>>{py::nothing}, tee_1, Optional<list<str>>{py::nothing},
             Optional<dict<str, Any>>{py::nothing});  SNK_CHECK(42);
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp);
     for (std::int64_t k_2 = 0; k_2 < 4; ) {  SNK_GC_POLL(43);
         const std::int64_t k_end_1_2 = py::range_block_end(k_2, 4, 1);
         for (; k_2 < k_end_1_2; k_2++) {  SNK_GC();
@@ -294,7 +295,7 @@ void main()
     for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(49);
         const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
-            list<str> comp_4;  SNK_KEEP(comp_4);
+            list<str> comp_4 = list<str>::to_fill();  SNK_KEEP(comp_4);
             py::ListNote comp_own_1_2 = comp_4.look();
             {
                 auto held_2 = py::load(lines->lines);  SNK_KEEP(held_2);
@@ -310,7 +311,7 @@ void main()
             Int snk_u_2 = py::len(order);  SNK_KEEP(snk_u_2);
             bool comp_5 = true;
             py::ListNote order_own_1 = order.look();
-            list<bool> comp_6;  SNK_KEEP(comp_6);
+            list<bool> comp_6 = list<bool>::to_fill();  SNK_KEEP(comp_6);
             std::int64_t count52_77 = 0;
             py::ListNote comp_own_1_3 = comp_6.look();
             for (str counted52_77 : order.each_asked(order_own_1)) {
@@ -375,14 +376,15 @@ void main()
     ::snk::_snakehead_log::configure(Optional<Int>{py::nothing},
             Optional<dict<str, Int>>{py::nothing}, Text_1, Optional<list<str>>{py::nothing},
             Optional<dict<str, Any>>{py::nothing});  SNK_CHECK(56);
-    list<Int> counts;  SNK_KEEP(counts);
+    list<Int> counts = list<Int>::to_fill();  SNK_KEEP(counts);
     ::snk::_snakehead_log::Capture* cap;
     {
         auto held_4 = ::snk::_snakehead_log::capture();  SNK_KEEP(held_4);
         SNK_WITH(held_4, 58, ::snk::_snakehead_log::Capture* cap_1) {
                     SNK_KEEP(cap_1);
             cap = cap_1;  SNK_KEEP(cap);
-            list<::snk::threading::Thread*> comp_11;  SNK_KEEP(comp_11);
+            list<::snk::threading::Thread*> comp_11 = list<::snk::threading::Thread*>::to_fill();
+                    SNK_KEEP(comp_11);
             for (std::int64_t k_3 = 0; k_3 < 3; ) {  SNK_GC_POLL(59);
                 const std::int64_t k_end_1_3 = py::range_block_end(k_3, 3, 1);
                 for (; k_3 < k_end_1_3; k_3++) {  SNK_GC();

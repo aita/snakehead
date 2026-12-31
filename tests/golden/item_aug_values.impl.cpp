@@ -42,11 +42,11 @@ void main()
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(xs, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (list<Int>) inner, (list<list<Int>>) ll, (list<Int>) old_1, (list<Int>) old_2,
-                    (list<double>) fs, (dict<str, Int>) d, (dict<str, list<Int>>) runs,
-                    (list<Int>) old_3, (dict<str, set<str>>) tags, (set<str>) alias,
-                    (set<str>) old_4, (bytearray) b, (list<str>) ss);
+            SNK_ROOTS(xs, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (list<Int>) inner,
+                    (list<list<Int>>) ll, (list<Int>) old_1, (list<Int>) old_2, (list<double>) fs,
+                    (dict<str, Int>) d, (dict<str, list<Int>>) runs, (list<Int>) old_3,
+                    (dict<str, set<str>>) tags, (set<str>) alias, (set<str>) old_4, (bytearray) b,
+                    (list<str>) ss);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();

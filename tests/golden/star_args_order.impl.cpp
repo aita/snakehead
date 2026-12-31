@@ -138,7 +138,7 @@ void plain_calls(list<str> names)
             py::line_arg(join_1),
             py::line_arg(join_2),
             py::line_arg(join_3),
-            py::line_arg(ended_1));  SNK_DROP(ended_1, join_1, join_2, join_3); SNK_CHECK_GC(54);
+            py::line_arg(ended_1));  SNK_DROP(ended_1, join_1, join_2, join_3); SNK_CHECK_GC(50);
 }
 
 // L58: def renew(row: Row, x: str) -> str:
@@ -204,7 +204,7 @@ void main()
             (tuple_of<Int>) held83_2, (Int) pop_2, (Int) total_2, (list<str>) held84,
             (str) held84_2, (Row*) row, (tuple_of<str>) held85, (str) grow_7, (str) with_1,
             (str) grow_8, (Row*) row_1, (Wide*) wide_1, (list<str>) snk_u, (tuple_of<str>) held90,
-            (str) grow_9, (str) join_6, (tuple_of<str>) held91, (str) grow_10, (str) join_7);
+            (str) grow_9, (tuple_of<str>) held91, (str) grow_10, (str) join_7);
 
     py::stack<Row> row_obj;  SNK_KEEP(row_obj);
     py::stack<Row> row_obj_1;  SNK_KEEP(row_obj_1);
@@ -238,9 +238,9 @@ void main()
     py::print(join_2);  SNK_DROP(join_2); SNK_CHECK_GC(79);
     // L80: print(join(*names, *[grow(names, k) for k in "ef"]))
     tuple_of<str> held80 = tuple_of<str>::of(py::spread(names));  SNK_KEEP(held80); SNK_GC();
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     {
-        auto&& held = str("ef").chars();  SNK_KEEP(held); SNK_GC();
+        auto&& held = str("ef").each_char();  SNK_KEEP(held); SNK_GC();
         for (str k_2 : held) {  SNK_KEEP(k_2); SNK_GC_POLL(80);
             str grow_5 = star_args_order::grow(names, k_2);
             comp.append(grow_5);
@@ -307,7 +307,7 @@ void main()
             tuple_of<str> held90 = tuple_of<str>::of(py::spread(names));  SNK_KEEP(held90);
             str grow_9 = star_args_order::grow(names, py::to_str(Int(i)));  SNK_KEEP(grow_9);
             str join_6 = star_args_order::join(tuple_of<str>::of(py::spread(held90), grow_9));
-                    SNK_KEEP(join_6); SNK_DROP(grow_9, held90); SNK_CHECK(90);
+                    SNK_DROP(grow_9, held90); SNK_CHECK(90);
             if (py::len(join_6) > 40) {
                 // L91: print(i, join(*names, grow(names, "m")).count("m"))
                 tuple_of<str> held91 = tuple_of<str>::of(py::spread(names));  SNK_KEEP(held91);
@@ -316,7 +316,6 @@ void main()
                         SNK_KEEP(join_7); SNK_DROP(grow_10, held91); SNK_CHECK(91);
                 py::print(i, join_7.count("m"));  SNK_DROP(join_7); SNK_CHECK(91);
             }
-                    SNK_DROP(join_6);
         }
     }
 }

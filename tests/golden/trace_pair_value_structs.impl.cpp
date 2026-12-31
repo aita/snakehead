@@ -73,7 +73,7 @@ void main()
 {
     SNK_DEF("main", 29, void);
 
-    list<Move*> moves;
+    list<Move*> moves = list<Move*>::to_fill();
             SNK_ROOTS(moves, (Move*) m, (Int) total, (Move*) m_item_1,
                     (Optional<std::pair<Reg, Reg>>) p, (Optional<std::tuple<Reg, Reg, Reg>>) t,
                     (Optional<std::pair<Reg, Reg>>) first);

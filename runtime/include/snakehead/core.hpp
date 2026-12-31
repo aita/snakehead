@@ -660,8 +660,9 @@ SNAKEHEAD_INLINE std::conditional_t<detail::has_init<T>, unbuilt<T>, T*> make()
 }
 #endif
 
-// An object with `more` bytes after it in its cell, for what it holds (list<T>::with_room): zeroed as it is
-#if !defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_STORE_ENTRY) && !defined(SNAKEHEAD_MCU)
+// An object with `more` bytes after it in its cell, for what it holds (list<T>::with_room): zeroed as it is.
+// (Not with the mini collector: it moves objects, and the pointer into the object's own cell would stay behind.)
+#if !defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_STORE_ENTRY) && !defined(SNAKEHEAD_MCU) && !defined(SNAKEHEAD_GC_MINI)
 #define SNAKEHEAD_ITEMS_INSIDE 1
 template <class T>
     requires(!detail::has_init<T>)
@@ -1118,9 +1119,26 @@ void add_own_roots(RootTracerFn fn, void* data);
 // mark is under way is shaded, so the mark cannot miss it. Generated code stores through it
 // (`o->name = snakehead::shaded(s)`); member<T> fields and the containers' own stores shade inside.
 namespace detail {
+// (by value and out of line: a caller keeps no tracer, and no address of the value, in its frame for it)
+template <class T>
+SNAKEHEAD_COLD void shade_value(T v)
+{
+    Tracer t;
+    trace(t, v);
+}
 template <class T>
 SNAKEHEAD_INLINE const T& only_shaded(const T& v)
 {
+    if constexpr (std::is_pointer_v<T> && std::is_object_v<std::remove_pointer_t<T>>) {
+        if constexpr (std::is_base_of_v<Object, std::remove_cv_t<std::remove_pointer_t<T>>>)
+            snakehead::gc::shade_ref(v);
+        return v;
+    }
+    if constexpr (std::is_trivially_copyable_v<T> && sizeof(T) <= 2 * sizeof(void*)) {
+        if (snakehead::gc::may_mark()) [[unlikely]]
+            shade_value<T>(v);
+        return v;
+    }
     if (snakehead::gc::marking()) [[unlikely]] {
         Tracer t;
         if constexpr (std::is_trivially_copy_constructible_v<T> && sizeof(T) <= 64) {
@@ -1908,6 +1926,8 @@ struct Buffer : Object {
 inline constexpr std::size_t buffer_header = 16;
 // Its bytes are the caller's to write before the collector reads them; `zeroed`: all 0.
 void* new_buffer(std::size_t bytes, bool zeroed = false);
+// one that is not cleared, where it is large: whoever has it reads nothing that was not written
+void* new_buffer_unfilled(std::size_t bytes);
 
 // The most bytes the runtime asks for in one request: the collector's reserved range, and at most
 // half of size_t's range, so that a header added to it, and a capacity doubled, still fit (on a
@@ -2054,11 +2074,17 @@ public:
         if (n > capacity())
             grow(n);
     }
+    // ... for elements that assign() or push_back() writes: what is past them is not 0, as assign_zero() has it
+    void reserve_unfilled(std::size_t n)
+    {
+        if (n > capacity())
+            grow<false>(n);
+    }
     void push_back(const T& v)
     {
         const T copy = v;   // v may be an element: copied before a grow moves them
         if (size() == capacity())
-            grow(size() + 1);
+            grow<false>(size() + 1);
         publish(&copy, &copy + 1);
         write_item(data_ + size(), copy);
         write_size(size() + 1);
@@ -2176,7 +2202,7 @@ public:
             return;
         }
         write_size(0);
-        reserve(static_cast<std::size_t>(std::distance(first, last)));
+        reserve_unfilled(static_cast<std::size_t>(std::distance(first, last)));
         publish(first, last);
         if constexpr (by_bytes && std::is_pointer_v<It>) {
             if constexpr (std::is_same_v<std::remove_cv_t<std::remove_pointer_t<It>>, T>) {
@@ -2429,13 +2455,15 @@ private:
             return false;
     }
 
+    // Clear=false: for elements that are written before anyone reads them, `zeroed`: all of it 0 (assign_zero)
+    template <bool Clear = true>
     void grow(std::size_t need, bool zeroed = false)
     {
         // (overflow-safe: past max_own_bytes the heap could never hold it, the fatal error)
         const auto room = static_cast<std::size_t>(grown_capacity(capacity(), need, sizeof(T), max_own_bytes));
         if (room == 0) [[unlikely]]
             gc_failed(snakehead::gc::Status::out_of_memory);
-        auto* block = static_cast<char*>(new_buffer(room * sizeof(T), zeroed));   // (what is past the elements is never read)
+        auto* block = static_cast<char*>(Clear || !by_bytes ? new_buffer(room * sizeof(T), zeroed) : new_buffer_unfilled(room * sizeof(T)));   // (what is past the elements is never read)
         auto* data = reinterpret_cast<T*>(block + buffer_header);
         publish_block(reinterpret_cast<Object*>(block));  // (its elements are published already)
         if constexpr (by_bytes)
@@ -2962,10 +2990,11 @@ public:
     friend bool operator==(const fn& f, std::nullptr_t) { return f.o_ == nullptr; }
     friend bool operator!=(const fn& f, std::nullptr_t) { return f.o_ != nullptr; }
     friend bool operator==(const fn& f, none_t) { return f.o_ == nullptr; }
-    // from a closure's struct or a function: a new heap object holding it
+    // from a closure's struct or a function: a new heap object holding it (snakehead::make: the struct is of the program's namespace, where a
+    // function named make may take any type)
     template <class F, class = std::enable_if_t<!std::is_same_v<std::decay_t<F>, fn> &&
                                                 std::is_invocable_r_v<R, std::decay_t<F>&, A...>>>
-    fn(F f) : o_(make<FnImpl<std::decay_t<F>, R, A...>>(f))
+    fn(F f) : o_(snakehead::make<FnImpl<std::decay_t<F>, R, A...>>(f))
     {
     }
     R operator()(A... a) const

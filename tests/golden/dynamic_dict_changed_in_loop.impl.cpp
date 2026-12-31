@@ -88,10 +88,10 @@ void main()
                     (list<bool>) comp, (py::shadow::ErasedWide) held_6, (std::pair<Int, str>) k_2,
                     (py::shadow::ErasedWide) held_7, (std::pair<Int, str>) k_item_3,
                     (py::shadow::ErasedWide) held_8, (std::pair<Int, str>) k_item_4,
-                    (py::shadow::ErasedWide) held_9, (Int) v_item_2, (Int) print_arg0,
-                    (Int) print_arg2, (dict<std::pair<Int, str>, Int>) print_arg4,
-                    (dict<K*, Int>) o, (K*) q, (str) tmp_1, (dict<double, Int>) f,
-                    (py::shadow::ErasedWide) held_10, (str) tmp_2);
+                    (py::shadow::ErasedWide) held_9, (Int) print_arg0, (Int) print_arg2,
+                    (dict<std::pair<Int, str>, Int>) print_arg4, (dict<K*, Int>) o, (K*) q,
+                    (str) tmp_1, (dict<double, Int>) f, (py::shadow::ErasedWide) held_10,
+                    (str) tmp_2);
     for (std::int64_t act_value = 0; act_value < 4; ) {  SNK_GC_POLL(18);
         const std::int64_t act_value_end_1 = py::range_block_end(act_value, 4, 1);
         for (; act_value < act_value_end_1; act_value++) {  SNK_GC();
@@ -176,7 +176,7 @@ void main()
                                         SNK_CHECK(52);
                             } else if (how == 5) {
                                 // L56: print([bool(d.pop(k, 0)) for k in d])
-                                list<bool> comp;  SNK_KEEP(comp);
+                                list<bool> comp = list<bool>::to_fill();  SNK_KEEP(comp);
                                 {
                                     auto&& held_6 = d->value;  SNK_KEEP(held_6);
                                     for (std::pair<Int, str> k_2 : held_6) {
@@ -206,7 +206,7 @@ void main()
                                         k = k_item_4;  SNK_KEEP(k); SNK_POLL(63);
                                         {
                                             auto&& held_9 = d->value.values();  SNK_KEEP(held_9);
-                                            for (Int v_item_2 : held_9) {  SNK_KEEP(v_item_2);
+                                            for (Int v_item_2 : held_9) {
                                                 v = v_item_2;  SNK_KEEP(v); SNK_POLL(64);
                                                 seen->value += v;  SNK_GC_BIG(seen->value);
                                             }

@@ -90,7 +90,7 @@ Int churn(Int n)
 {
     SNK_DEF("churn", 33, Int);
 
-    list<list<Int>> kept;
+    list<list<Int>> kept = list<list<Int>>::to_fill();
     // L35: for i in range(n):
     //          kept.append([i, i + 1])
     //          if len(kept) > 100:
@@ -101,7 +101,7 @@ Int churn(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(kept, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(kept, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -133,7 +133,7 @@ list<str> names(py::Traceback* tb)
 {
     SNK_DEF("names", 42, list<str>);
 
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
             SNK_ROOTS(comp, (list<::snk::traceback::FrameSummary*>) extract_tb_1,
                     (::snk::traceback::FrameSummary*) frame);
     // L43: [frame.name for frame in traceback.extract_tb(tb)]
@@ -151,7 +151,7 @@ void main()
 {
     SNK_DEF("main", 46, void);
 
-    list<Report*> comp;
+    list<Report*> comp = list<Report*>::to_fill();
             SNK_ROOTS(comp, (list<Report*>) reports, (Int) churn_1, (Report*) r, (Report*) r_2,
                     (set<str>) comp_2, (Report*) r_3, (list<str>) names_1);
     for (std::int64_t i = 0; i < 50; ) {  SNK_GC_POLL(47);

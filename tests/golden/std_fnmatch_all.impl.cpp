@@ -29,13 +29,13 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((list<str>) comp, (tuple_of<str>) p_2, (Iterator<tuple_of<str>>*) generator_1,
-            (Iterator<tuple_of<str>>*) generator_2, (list<str>) p_1, (Int) sum_of_comp,
-            (Int) count13_45, (list<str>) found_1, (str) counted13_45,
+            (Iterator<tuple_of<str>>*) generator_2, (list<str>) p_1, (Iterator<str>*) names,
+            (Int) sum_of_comp, (Int) count13_45, (list<str>) found_1, (str) counted13_45,
             (py::shadow::ErasedWide) held, (list<bool>) comp_3, (list<str>) found_3, (str) x_2);
 
     ::snk::fnmatch::snk_h_init();  SNK_GC();
 
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
 
     for (std::int64_t n = 0; n < 5; ) {  SNK_GC_POLL(7);
 
@@ -91,9 +91,10 @@ void snk_h_top()
                             SNK_DROP(p_1);
                     std_fnmatch_all::snk_h_set_pattern = true;
                     // L12: found = fnmatch.filter(names, pattern)
-                    Iterator<str>* names = py::iter_list(std_fnmatch_all::names);
+                    Iterator<str>* names = py::iter_list(std_fnmatch_all::names);  SNK_KEEP(names);
                     str pattern_1 = std_fnmatch_all::pattern;
-                    list<str> filter_1 = ::snk::fnmatch::filter(names, pattern_1);  SNK_CHECK(12);
+                    list<str> filter_1 = ::snk::fnmatch::filter(names, pattern_1);
+                            SNK_DROP(names); SNK_CHECK(12);
                     std_fnmatch_all::found = py::stored_global<list<str>>(filter_1);  SNK_CHECK(12);
                     std_fnmatch_all::snk_h_set_found = true;
                     // L13: places = sum([len(x) * i for i, x in enumerate(found)])
@@ -117,7 +118,7 @@ void snk_h_top()
                             py::own::mod<1>(py::own::add<1>(tmp_1, places_1), Int(1000000007)));
                     // L15: assert all([fnmatch.fnmatchcase(x, pattern) for x in found])
                     bool comp_2 = true;
-                    list<bool> comp_3;  SNK_KEEP(comp_3);
+                    list<bool> comp_3 = list<bool>::to_fill();  SNK_KEEP(comp_3);
                     list<str> found_3 = std_fnmatch_all::found;  SNK_KEEP(found_3);
                     for (str x_2 : found_3) {  SNK_KEEP(x_2); SNK_GC_POLL(15);
                         str pattern_2 = std_fnmatch_all::pattern;

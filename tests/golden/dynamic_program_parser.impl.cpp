@@ -239,16 +239,16 @@ void Parser::init_(str s)
 // L18: def peek(self):
 Token* Parser::peek()
 {
-    SNK_DEF("peek", 18, Token*);  SNK_ROOTS(this, (Token*) value_2, (Token*) _getitem_1);
+    SNK_DEF("peek", 18, Token*);
 
     // L18: return self.toks[0] if self.toks else None
-    Token* value_2;
+    Token* value_2;  SNK_ROOTS(this, (Token*) _getitem_1);
     if (this->toks->snk_u_ZuZulen_Zu() != 0) {
         Token* _getitem_1 = this->toks->snk_u_ZuZugetitem_Zu(0);
                 SNK_KEEP(_getitem_1); SNK_CHECK_GC(18);
-        value_2 = _getitem_1;  SNK_KEEP(value_2);
+        value_2 = _getitem_1;
     } else {
-        value_2 = nullptr;  SNK_KEEP(value_2);
+        value_2 = nullptr;
     }
     return value_2;
 }
@@ -265,10 +265,10 @@ std::variant<double, Int> Parser::expr(Int p)
     static constinit const py::dyn::Site site_get_4{"get"};
     static constinit const py::dyn::Site site_OPS_1{"OPS"};
     static constinit const py::dyn::Site site_PREC_2{"PREC"};
-            SNK_ROOTS(this, p, (Token*) t, (std::variant<double, Int>) left,
-                    (std::variant<double, Int>) value_2, (Any) tmp_7, (Any) tmp_8, (Token*) n,
-                    (Any) tmp_11, (Any) tmp_12, (Any) tmp_14, (Any) tmp_15, (Any) snk_u,
-                    (Any) tmp_16, (Any) tmp_17, (Int) tmp_18, (std::variant<double, Int>) expr_2);
+            SNK_ROOTS(this, p, (Token*) t, (std::variant<double, Int>) left, (Any) tmp_7,
+                    (Any) tmp_8, (Token*) n, (Any) tmp_11, (Any) tmp_12, (Any) tmp_14, (Any) tmp_15,
+                    (Any) snk_u, (Any) tmp_16, (Any) tmp_17, (Int) tmp_18,
+                    (std::variant<double, Int>) expr_2);
     Token* t = this->toks->popleft();  SNK_KEEP(t); SNK_CHECK_GC(20);
     std::variant<double, Int> left;  SNK_KEEP(left);
     // L21: if t.val == "(": left = self.expr(); self.toks.popleft()
@@ -293,17 +293,15 @@ std::variant<double, Int> Parser::expr(Int p)
             bool tmp_3 = py::dyn::eq(t->kind, py::box(str("NUM")));  SNK_CHECK_GC(23);
             if (tmp_3) {
                 bool tmp_4 = py::dyn::is_in(py::box(str(".")), t->val);  SNK_CHECK_GC(23);
-                std::variant<double, Int> value_2;  SNK_KEEP(value_2);
+                std::variant<double, Int> value_2;
                 if (tmp_4) {
                     double tmp_5 = py::dyn::number_of(t->val);  SNK_CHECK(23);
                     value_2 = std::variant<double, Int>{std::in_place_index<0>, tmp_5};
-                            SNK_KEEP(value_2);
                 } else {
                     Int tmp_6 = py::dyn::whole_of(t->val);  SNK_CHECK(23);
                     value_2 = std::variant<double, Int>{std::in_place_index<1>, tmp_6};
-                            SNK_KEEP(value_2);
                 }
-                left = value_2;  SNK_KEEP(left); SNK_DROP(value_2);
+                left = value_2;  SNK_KEEP(left);
             } else {
                 Any tmp_7 = py::dyn::method_there(site_get_1, this->env);
                         SNK_KEEP(tmp_7); SNK_CHECK(24);
@@ -421,7 +419,7 @@ void snk_h_top()
             py::box(std::pair<Any, Any>{py::box(str("OP")), py::box(str("[-+*/()=]"))}),
             py::box(std::pair<Any, Any>{py::box(str("WS")), py::box(str("\\s+"))})}));  SNK_GC();
     // L9: RX = re.compile("|".join(f"(?P<{n}>{p})" for n, p in SPEC))
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     bool part_running = false;
     SNK_TRY {
         Any item9_49;  SNK_KEEP(item9_49);
@@ -506,7 +504,7 @@ void snk_h_top()
         }
     }
     // L29: print(list(Lexer("a = 1")))
-    list<Token*> comp_2;  SNK_KEEP(comp_2);
+    list<Token*> comp_2 = list<Token*>::to_fill();  SNK_KEEP(comp_2);
     Token* elt = nullptr;
     dynamic_program_parser::Lexer_ZuZuiter_Zu* Lexer_iter_1 =
             py::make<dynamic_program_parser::Lexer_ZuZuiter_Zu>(

@@ -120,7 +120,7 @@ list<Int> snk_h_ov2_apply(fn<Int(Int)> f, Iterator<Int>* xs)
 {
     SNK_DEF("apply", 53, list<Int>);
 
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     Int t;
     // L54: [f(t) for t in xs]
     Iterator<Int>* generator_1 = xs;  SNK_ROOTS(f, comp, t, generator_1);

@@ -1619,10 +1619,10 @@ SNK_SMALL str terminal_size::repr_()
 // Return the size of the terminal window as (columns, lines).
 terminal_size* get_terminal_size(Int fd)
 {
-    SNK_LIB_FRAME(terminal_size*);  SNK_ROOTS_IN(py::ctx(), fd, (Int) r);
+    SNK_LIB_FRAME(terminal_size*);  SNK_ROOTS_IN(py::ctx(), fd);
 
     Int r = py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_terminal_, fd));
-            SNK_KEEP(r); SNK_DROP(fd); SNK_CHECK(699);
+            SNK_DROP(fd); SNK_CHECK(699);
     if (r < 0) {
         // L701: raise os_error(r)
         OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(701);

@@ -36,6 +36,8 @@
 #include <execinfo.h>
 #include <unistd.h>
 #include <unwind.h>
+#elif defined(__APPLE__)
+#include <mach-o/dyld.h>
 #endif
 #if defined(_WIN32)
 #define WIN32_LEAN_AND_MEAN
@@ -263,6 +265,17 @@ struct MapFile {
     std::vector<std::pair<unsigned long, unsigned long>> lambdas;
 };
 
+// The number of this build's <program>.snkmap (Driver.Build.map_text; 0: not said, as in a program that a build of the user's own compiles)
+constinit unsigned long long map_number = 0;
+
+unsigned long long number_of(std::string_view text)
+{
+    unsigned long long h = 0xbf29ce484222325;
+    for (const char c : text)
+        h = (h ^ static_cast<unsigned char>(c)) * 0x100000001b3 & 0x3fffffffffffffff;
+    return h;
+}
+
 // The text of <program>.snkmap beside the executable (beside the .js on WebAssembly); empty where
 // there is none.
 std::string source_map_text()
@@ -282,6 +295,11 @@ std::string source_map_text()
     const ssize_t n = readlink("/proc/self/exe", exe, sizeof exe);
     if (n > 0)
         path.assign(exe, static_cast<std::size_t>(n));
+#elif defined(__APPLE__)
+    char exe[4096];
+    std::uint32_t n = sizeof exe;
+    if (_NSGetExecutablePath(exe, &n) == 0)
+        path = exe;
 #endif
     if (path.empty())
         return {};
@@ -309,7 +327,9 @@ const std::vector<MapFile>& source_map()
     if (loaded)
         return files;
     loaded = true;
-    const std::string text = source_map_text();
+    std::string text = source_map_text();
+    if (map_number != 0 && number_of(text) != map_number)
+        text.clear();   // (another build's, or damaged: its lines would be of another text. As where there is none)
     std::size_t start = 0;
     while (start < text.size()) {
         std::size_t end = text.find('\n', start);
@@ -1482,3 +1502,7 @@ void add_source_lookup(SourceLookup find)
 }
 
 }  // namespace snakehead
+
+// (called by the build's <program>_map.cpp before main: Driver.Build.map_text)
+extern "C" void snakehead_source_map_is(unsigned long long number);
+extern "C" void snakehead_source_map_is(unsigned long long number) { snakehead::map_number = number; }

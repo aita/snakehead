@@ -32,12 +32,12 @@ Any Walk::go(Int n, Any seen)
     SNK_DEF_RECURSIVE("go", 22, Any);
 
     // L23: return seen if n == 0 else self.go(n - 1, seen)
-    Any value_1;  SNK_ROOTS(this, n, seen, value_1, (Any) go_1);
+    Any value_1;  SNK_ROOTS(this, n, (Any) go_1);
     if (n == 0) {
-        value_1 = seen;  SNK_KEEP(value_1);
+        value_1 = seen;
     } else {
         Any go_1 = go(n - 1, seen);  SNK_KEEP(go_1); SNK_CHECK_GC(23);
-        value_1 = go_1;  SNK_KEEP(value_1);
+        value_1 = go_1;
     }
     return value_1;
 }
@@ -93,8 +93,7 @@ Any through(Int x, Any acc)
 Any grown(Any xs, Any acc)
 {
     SNK_DEF_RECURSIVE("grown", 11, Any);
-    SNK_ROOTS(xs, acc, (Any) value_1, (Any) value_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-            (Any) tmp_6);
+    SNK_ROOTS(xs, acc, (Any) value_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6);
 
     // L11: ()
 
@@ -117,9 +116,9 @@ Any grown(Any xs, Any acc)
             SNK_KEEP(value_1); SNK_GC();
     if (!quick_1) {
         bool tmp_2 = py::dyn::truth(xs);  SNK_CHECK(12);
-        Any value_2;  SNK_KEEP(value_2);
+        Any value_2;
         if (!tmp_2) {
-            value_2 = acc;  SNK_KEEP(value_2);
+            value_2 = acc;
         } else {
             Any tmp_3 = py::dyn::getslice(xs, py::box(Int(1)), Any(), Any());
                     SNK_KEEP(tmp_3); SNK_CHECK_GC(12);
@@ -129,7 +128,7 @@ Any grown(Any xs, Any acc)
             Any tmp_6 = py::dyn::add(acc, py::box(std::tuple<Any>{tmp_5}));
                     SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK_GC(12);
             Any grown_1 = recursion_defaults::grown(tmp_3, tmp_6);  SNK_CHECK(12);
-            value_2 = grown_1;  SNK_KEEP(value_2);
+            value_2 = grown_1;
         }
         value_1 = value_2;  SNK_KEEP(value_1);
     }

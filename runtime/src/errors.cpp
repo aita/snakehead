@@ -1406,6 +1406,13 @@ void tb_here(const Function* f, std::int32_t line)
 #endif
 }
 
+void tb_here(const Function* f, const TakenIn* at)
+{
+    for (; at->function.name != nullptr; at++)
+        tb_here(&at->function, at->line);
+    tb_here(f, at->line);
+}
+
 void raise_kind(FaultKind kind, const char* text) { raise_kind(kind, text, std::strlen(text)); }
 void raise_kind(FaultKind kind, const char* text, std::size_t size)
 {
@@ -1464,6 +1471,12 @@ void detail::stop_iteration_left(bool coroutine)
     c.handling = stop;   // (its __context__ too, as CPython's _PyErr_FormatFromCause sets it)
     raise(e);
     c.handling = outer;
+}
+
+void detail::stop_iteration_ends()
+{
+    if (is_instance(ctx().raised, &StopIteration::descriptor))
+        static_cast<void>(take_raised());
 }
 
 static void raise_key(const Any& key)

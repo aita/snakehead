@@ -98,7 +98,7 @@ SNK_SMALL str Tag::show()
     } else {
         value_1 = Int(0);
     }
-    std::int64_t legs = value_1.value();  SNK_ROOTS(this, value_1, (str) value_2);
+    std::int64_t legs = value_1.value();  SNK_ROOTS(this, (str) value_2);
     // L36: return f"{type(self).__name__} {self.value} {legs} {self.scale}"
     str value_2 = py::format(py::type_attr_name(py::type_of(this)), " ",
             class_make_types::union_text_(this->value), " ", legs, " ", this->scale);
@@ -393,7 +393,7 @@ SNK_SMALL void Listed::init_(list<Int> value, Animal* animal, Int scale)
 // L50: class Listed(Tag):
 Tag* Listed::snk_h_new_0_Tag_1(std::variant<Int, str, std::monostate> maker_arg0)
 {
-    SNK_LIB_DEF(Tag*);
+    SNK_LIB_FRAME(Tag*);
 
     if (maker_arg0.index() == 0) {
         // L50: class Listed(Tag):
@@ -425,7 +425,7 @@ Tag* Listed::snk_h_new_0_Tag_1(std::variant<Int, str, std::monostate> maker_arg0
 Tag* Listed::snk_h_new_0_Tag_1_animal(std::variant<Int, str, std::monostate> maker_arg0,
         Animal* maker_arg1)
 {
-    SNK_LIB_DEF(Tag*);
+    SNK_LIB_FRAME(Tag*);
 
     if (maker_arg0.index() == 0) {
         // L50: class Listed(Tag):
@@ -457,7 +457,7 @@ Tag* Listed::snk_h_new_0_Tag_1_animal(std::variant<Int, str, std::monostate> mak
 Tag* Listed::snk_h_new_0_Tag_3(std::variant<Int, str, std::monostate> maker_arg0,
         Animal* maker_arg1, Int maker_arg2)
 {
-    SNK_LIB_DEF(Tag*);
+    SNK_LIB_FRAME(Tag*);
 
     if (maker_arg0.index() == 0) {
         // L50: class Listed(Tag):

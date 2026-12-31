@@ -35,13 +35,14 @@ let rec body_size ~generic key recursive body : int option =
     let rec e (x : expr) =
       add 1;
       (match x.e with
+       | Comp (b, v) when taken_in v -> List.iter s b   (* (as the function it was) *)
        | Comp _ | Closure _ -> raise Large
        | Call ((Func f | Generic (f, _)), _, _) -> callee (generic_func f) (func_size_ f)
        | Call ((Method m | GenericMethod (m, _) | Super m), _, _) | Operator (_, _, m, _, _) -> callee (generic_meth m) (meth_size_ m)
        | Call _ | CallValue _ -> add call_size
        | _ -> ());
-      List.iter e (children x) in
-    let rec s (x : stmt) =
+      List.iter e (children x)
+    and s (x : stmt) =
       add 1;
       (match x.s with
        | Raise (Some { e = Call (Builtin { bk = Runtime; _ }, [], _); _ }, _) -> add call_size

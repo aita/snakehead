@@ -1517,8 +1517,8 @@ void main()
 
     Tree* t = py::init(py::make<Tree>(), 1,
             list<Tree*>{py::init(py::make<Tree>(), 2,
-            list<Tree*>{py::init(py::make<Tree>(), 3, list<Tree*>())}),
-            py::init(py::make<Tree>(), 4, list<Tree*>())});  SNK_KEEP(t); SNK_GC();
+            list<Tree*>{py::init(py::make<Tree>(), 3, list<Tree*>::to_fill())}),
+            py::init(py::make<Tree>(), 4, list<Tree*>::to_fill())});  SNK_KEEP(t);
     generator_values::Tree_walk* Tree_walk_1 = py::make<generator_values::Tree_walk>(t);
             SNK_KEEP(Tree_walk_1);
     while (Tree_walk_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(210);
@@ -1550,7 +1550,7 @@ void main()
             SNK_DROP(shapes);
     Iterator<Int>* fb = py::make<generator_values::fib>();  SNK_KEEP(fb);
     // L219: print([next(fb) for _ in range(10)])
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t ZuZu219_10 = 0; ZuZu219_10 < 10; ZuZu219_10++) {  SNK_GC();
         Int tmp_18 = py::next_or_stop(fb);  SNK_CHECK(219);
         comp.append(tmp_18);

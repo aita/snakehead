@@ -47,27 +47,27 @@ f 31 39 7 bad
 65 20 print(min([
 68 21 bad(x)
 76 20 print(min([
-80 24 elif k == 2:
-85 25 print(len([
-87 26 bad(x)
-90 25 print(len([
-91 29 elif k == 3:
-97 30 print(sum([
-101 32 bad(x)
-102 31 0 +
-103 32 bad(x)
-105 30 print(sum([
-106 35 elif k == 4:
-111 36 print(sorted([
-114 37 bad(x)
-117 36 print(sorted([
-f 43 120 13 one
-123 4 import traceback
-129 42 for k in range(5):
-136 43 try:
-138 44 one(k, [1, 2])
-l 137 140
-142 46 print(k, traceback.extract_tb(e.__traceback__)[1].lineno)
-l 141 150
-f 124 153 1 <module>
-157 4 import traceback
+81 24 elif k == 2:
+86 25 print(len([
+88 26 bad(x)
+91 25 print(len([
+92 29 elif k == 3:
+98 30 print(sum([
+102 32 bad(x)
+103 31 0 +
+104 32 bad(x)
+106 30 print(sum([
+107 35 elif k == 4:
+112 36 print(sorted([
+115 37 bad(x)
+118 36 print(sorted([
+f 43 121 13 one
+124 4 import traceback
+130 42 for k in range(5):
+137 43 try:
+139 44 one(k, [1, 2])
+l 138 141
+143 46 print(k, traceback.extract_tb(e.__traceback__)[1].lineno)
+l 142 151
+f 125 154 1 <module>
+158 4 import traceback

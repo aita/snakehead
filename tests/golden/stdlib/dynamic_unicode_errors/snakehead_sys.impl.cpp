@@ -56,10 +56,13 @@ SNK_SMALL str float_info::repr_()
     //              f"epsilon={self.epsilon}, radix={self.radix}, rounds={self.rounds})")
     str value_1 = py::format("sys.float_info(max=", this->max, ", max_exp=", this->max_exp,
             ", max_10_exp=", this->max_10_exp, ", min=", this->min, ", min_exp=",
-            py::line_arg(this->min_exp), ", min_10_exp=", this->min_10_exp, ", dig=", this->dig,
-                    ", mant_dig=", this->mant_dig, ", epsilon=",
-            py::line_arg(this->epsilon), ", radix=", this->radix, ", rounds=", this->rounds, ")");
-            SNK_CHECK(52);
+            py::line_arg(this->min_exp), ", min_10_exp=",
+            py::line_arg(this->min_10_exp), ", dig=",
+            py::line_arg(this->dig), ", mant_dig=",
+            py::line_arg(this->mant_dig), ", epsilon=",
+            py::line_arg(this->epsilon), ", radix=",
+            py::line_arg(this->radix), ", rounds=",
+            py::line_arg(this->rounds), ")");  SNK_CHECK(50);
     return value_1;
 }
 

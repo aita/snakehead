@@ -11,8 +11,8 @@
    runs those runs to their end, turns each function's instances into one signature (joins:
    T | None and a nominal base; then a bare type parameter where the body never inspects the
    values; a union where it narrows them; constraints last, checked once per constraint), and
-   writes the result into the tree, into `snakehead check --show-inferred`'s lines, into the source
-   text (`--emit-annotated`, until `snakehead fmt` prints the filled tree) and into the record of
+   writes the result into the tree, into `snakehead check --report=types`'s lines, into the source
+   text (`-X emit-annotated`, until `snakehead fmt` prints the filled tree) and into the record of
    written hints (D6: a recorded hint unchanged in the source is inferred again). *)
 
 module A = H1.Tree
@@ -1017,7 +1017,7 @@ module Record = struct
     String.length k > String.length p && String.sub k 0 (String.length p) = p
 
   let read path : t =
-    if not (Sys.file_exists path) then []
+    if not (Syntax.Seen.file_exists path) then []
     else
       List.filter_map (fun l ->
           match String.index_opt l '\t' with
@@ -1123,7 +1123,7 @@ let run ~(stubs : Project.stubspec list) ?(flow = fun () -> ([], [])) ~(check : 
       | _ -> List.iter (List.iter bases) (W.blocks s) in
     List.iter (fun (u : unit_in) -> List.iter bases u.ast.body) units;
     List.iter (fun (sp : Project.stubspec) ->
-        if Sys.file_exists sp.output then
+        if Syntax.Seen.file_exists sp.output then
           List.iter (fun (s : A.stmt) -> match s.s with A.ClassDef c -> Hashtbl.replace stub_classes c.cname c | _ -> ())
             (H1.Lower.module_ (Syntax.Parse.module_ (Syntax.Parse.read_file sp.output))).body) stubs;
     let fns = functions units in
@@ -1170,7 +1170,10 @@ let run ~(stubs : Project.stubspec list) ?(flow = fun () -> ([], [])) ~(check : 
       incr runs;
       Implicit.start_run ~reuse;
       Implicit.active := true;
+      Unchanged.order_left_out := false;
       let again () = !Implicit.again > 0 || (!Implicit.reused > 0 && not !Anys.trial) in
+      (* (an error of the order of a module's top comes before one of a later module: the run is done with it) *)
+      let order_too () = !Unchanged.order_left_out && (Unchanged.order_too := true; true) in
       let settled n = if n > 500 then (incr Syntax.Check_counts.unsettled; failwith "type inference did not settle") in
       match (try check (List.map (fun (u : unit_in) -> u.ast) units)
              with Implicit.Unfilled (l, msg, file) -> Syntax.Diag.file := file; raise (Syntax.Diag.Error (l, msg))) with
@@ -1186,12 +1189,14 @@ let run ~(stubs : Project.stubspec list) ?(flow = fun () -> ([], [])) ~(check : 
           | Some _ when Hashtbl.length Types.mixed_mods > 0 && Implicit.unsettled () <> None ->
             List.iter (fun k -> Implicit.set_partial k "Any") (Implicit.unsettled_each ());
             loop (n + 1) reuse
+          | Some _ when order_too () -> loop (n + 1) false
           | Some (l, msg, file) -> Syntax.Diag.file := file; raise (Syntax.Diag.Error (l, Implicit.reword msg))
           | None -> ())
       | exception (Implicit.Restart | Implicit.Settled) ->
         Implicit.active := false;
         settled n;
         loop (n + 1) (if !Implicit.local then Implicit.reuse_enabled () else reuse)
+      | exception (Syntax.Diag.Error _ | Failure _ | Implicit.Pending _) when not (again ()) && order_too () -> Implicit.active := false; loop (n + 1) false
       | exception Syntax.Diag.Error (l, msg) when not (again ()) -> Implicit.active := false; raise (Syntax.Diag.Error (l, Implicit.reword msg))
       (* (no function of that name was under way: what checked it stopped before its end) *)
       | exception Implicit.Pending k when not (again ()) ->
@@ -1201,6 +1206,7 @@ let run ~(stubs : Project.stubspec list) ?(flow = fun () -> ([], [])) ~(check : 
       | exception ((Class_consts.Load_again | Class_consts.Together | Anys.Widened | Implicit.Endless) as e) -> Implicit.active := false; raise e   (* (the program is loaded anew) *)
       | exception e -> Implicit.active := false; if again () then (settled n; loop (n + 1) false) else raise e in
     Implicit.starts_over := false; Implicit.runs_checked := 0;
+    Unchanged.order_too := false;
     (try loop 0 (Implicit.reuse_enabled ())
      with Implicit.Endless ->
        Implicit.active := false;
@@ -1393,7 +1399,7 @@ let retry_later (r : result) moved ~file (loc : A.loc) =
   | Some ff -> ff.forms <- List.tl ff.forms; moved := ff :: !moved; true
   | None -> false
 
-(* -- --show-inferred ---------------------------------------------------------------------- *)
+(* -- --report=types ---------------------------------------------------------------------- *)
 
 (* A line's text with the program's own names *)
 let as_written s = Syntax.Made.written_name (Syntax.Own_member.written s)
@@ -1449,7 +1455,7 @@ let report (r : result) =
   let lines = List.stable_sort (fun (d, l, _) (d', l', _) -> compare (order d, l) (order d', l')) lines in
   List.map (fun (d, l, s) -> Printf.sprintf "%s:%d: %s" d l s) lines
 
-(* -- --emit-annotated: the source with the hints written in ------------------------------- *)
+(* -- -X emit-annotated: the source with the hints written in ------------------------------- *)
 
 (* The source of [u] with the hints inserted as text (a stand-in for `snakehead fmt`, which will
    print the filled tree): parameters, results, type parameters, `name: T = value`, and the

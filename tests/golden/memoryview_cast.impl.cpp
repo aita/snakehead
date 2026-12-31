@@ -132,7 +132,7 @@ void kinds(::snk::snakehead_memoryview::memoryview* v)
             list<Int> tolist_1 = c->value->tolist();  SNK_KEEP(tolist_1); SNK_CHECK(27);
             Int _item_1 = c->value->_item(0);  SNK_KEEP(_item_1); SNK_CHECK(27);
             Int _item_2 = c->value->_item(-1);  SNK_KEEP(_item_2); SNK_CHECK(27);
-            list<Int> comp;  SNK_KEEP(comp);
+            list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
             Int elt;  SNK_KEEP(elt);
             ::snk::snakehead_memoryview::memoryview_ZuZuiter_Zu* memoryview_iter_1 =
                     py::make<::snk::snakehead_memoryview::memoryview_ZuZuiter_Zu>(c->value);
@@ -147,7 +147,7 @@ void kinds(::snk::snakehead_memoryview::memoryview* v)
                     SNK_DROP(format_1, shape_1, comp, strides_1, tolist_1, tolist_2); SNK_CHECK(27);
             // L28: print(list(reversed(c)) == c.tolist()[::-1], c.tobytes() == v.tobytes(), c.hex()
             //         == v.hex(), sum(c), c.cast("B") == v)
-            list<Int> comp_2;  SNK_KEEP(comp_2);
+            list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
             Int elt_2;  SNK_KEEP(elt_2);
             ::snk::snakehead_memoryview::memoryview_ZuZureversed_Zu* memoryview_reversed_1 =
                     py::make<::snk::snakehead_memoryview::memoryview_ZuZureversed_Zu>(c->value);
@@ -631,8 +631,8 @@ void stores(bytearray a)
                     (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj_1,
                     (py::stack<::snk::snakehead_memoryview::memoryview>) memoryview_obj_2,
                     (::snk::snakehead_memoryview::memoryview*) v, (py::shadow::ErasedWide) held,
-                    (py::shadow::ErasedWide) held_2, (std::pair<Int, Int>) value_1,
-                    (py::shadow::ErasedWide) held_3, (Int) _item_1, (Int) _item_2, (Int) _item_3,
+                    (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3, (Int) _item_1,
+                    (Int) _item_2, (Int) _item_3,
                     (::snk::snakehead_memoryview::memoryview*) memoryview_1,
                     (::snk::snakehead_memoryview::memoryview*) memoryview_2,
                     (::snk::snakehead_memoryview::memoryview*) ro);
@@ -664,21 +664,20 @@ void stores(bytearray a)
                     SNK_CHECK(58);
             // L59: low, high = (-(1 << bits - 1), (1 << bits - 1) - 1) if signed else (0, (1 <<
             //         bits) - 1)
-            std::pair<Int, Int> value_1;  SNK_KEEP(value_1);
+            std::pair<Int, Int> value_1;
             if (signed_) {
                 Int lshift_1{};
                 SNK_REQUIRE(py::lshift(Int(1), bits - 1, lshift_1), 59);
                 Int lshift_2{};
                 SNK_REQUIRE(py::lshift(Int(1), bits - 1, lshift_2), 59);
                 value_1 = std::pair<Int, Int>{py::own::neg(lshift_1),
-                        py::own::sub<1>(lshift_2, Int(1))};  SNK_KEEP(value_1);
+                        py::own::sub<1>(lshift_2, Int(1))};
             } else {
                 Int lshift_3{};
                 SNK_REQUIRE(py::lshift(Int(1), bits, lshift_3), 59);
                 value_1 = std::pair<Int, Int>{0, py::own::sub<1>(lshift_3, Int(1))};
-                        SNK_KEEP(value_1);
             }
-            auto held_3 = value_1;  SNK_KEEP(held_3); SNK_DROP(value_1);
+            auto held_3 = value_1;  SNK_KEEP(held_3);
             auto& [low_value, high_value] = held_3;
             low->value = py::stored<Int>(low, low_value);
             high->value = py::stored<Int>(high, high_value);

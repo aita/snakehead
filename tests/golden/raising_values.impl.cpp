@@ -79,7 +79,7 @@ list<Int> apply_all(list<fn<Int(Int)>> fs, Int x)
 {
     SNK_DEF("apply_all", 28, list<Int>);
 
-    list<Int> out_;  SNK_ROOTS(fs, x, out_, (fn<Int(Int)>) f);
+    list<Int> out_ = list<Int>::to_fill();  SNK_ROOTS(fs, x, out_, (fn<Int(Int)>) f);
     for (fn<Int(Int)> f : fs) {  SNK_KEEP(f); SNK_GC_POLL(30);
         SNK_TRY {
             // L32: out.append(f(x))

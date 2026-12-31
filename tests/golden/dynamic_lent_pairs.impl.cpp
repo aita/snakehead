@@ -83,7 +83,7 @@ Any Odd::snk_u_ZuZumissing_Zu(Any key)
 // L27: class Odd(dict):
 ::snk::_dyn_bases::DictObject* Odd::snk_h_new_1_DictObject_0()
 {
-    SNK_LIB_DEF(::snk::_dyn_bases::DictObject*);
+    SNK_LIB_FRAME(::snk::_dyn_bases::DictObject*);
 
     // L27: class Odd(dict):
     //          def __init__(self, items):
@@ -148,13 +148,12 @@ Any Grows::snk_u_ZuZumissing_Zu(Any key)
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_list_3{"list_"};
     static constinit const py::dyn::Site site_append_2{"append"};
-            SNK_ROOTS(this, (Any) tmp_1, (Int) tmp_3, (Any) tmp_4, (Any) tmp_6, (Any) tmp_7,
-                    (Int) tmp_9);
+            SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_4, (Any) tmp_6, (Any) tmp_7, (Int) tmp_9);
     // L84: if len(self.list_) < 9:
     //          self.list_.append(len(self.list_))
     Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(84);
     Any tmp_2 = py::dyn::getattr(site_list_1, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(84);
-    Int tmp_3 = py::dyn::len(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(84);
+    Int tmp_3 = py::dyn::len(tmp_2);  SNK_CHECK(84);
     if (tmp_3 < 9) {
         // L85: self.list_.append(len(self.list_))
         Any tmp_4 = py::box(this);  SNK_KEEP(tmp_4); SNK_CHECK_GC(85);

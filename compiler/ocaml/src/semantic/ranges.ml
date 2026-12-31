@@ -1189,7 +1189,7 @@ let conversions (r : result) = r.conversions
 (* the range of an augmented assignment's value, by its statement *)
 let aug (r : result) (s : stmt) : range option = Option.map (fun (_, i) -> i.range) (Hashtbl.find_opt r.augs s.id)
 
-(* -- snakehead check --ranges ----------------------------------------------------------- *)
+(* -- snakehead check --report=ranges ----------------------------------------------------------- *)
 
 (* a bound as written: in decimal below a million, else as a power of two give or take a
    power of two or a number far smaller where it is one (2**60, 2**31 - 1, 2**91 - 2**60) *)
@@ -1235,7 +1235,7 @@ let show_info (i : info) =
     in
     Printf.sprintf "none%s; %s" part (Option.value i.range.why ~default:"")
 
-(* what --ranges prints of one function: each local, then each int expression in the order of
+(* what --report=ranges prints of one function: each local, then each int expression in the order of
    the source, an augmented assignment's value, a read that facts cut, and the conversions
    that may allocate *)
 let func_lines ~text name ~params body =

@@ -712,7 +712,7 @@ struct cycle final : Generator<Any, Any, Any> {
 
 namespace snk::_dyn_itertools {
 
-// L387: def _pairs(iterator):
+// L389: def _pairs(iterator):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _pairs final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -723,7 +723,7 @@ struct _pairs final : Generator<Any, Any, Any> {
     Any iterator;
     Any a;
     Any b;
-    Any _dyn_b_391_4;
+    Any _dyn_b_393_4;
     Any tmp_1;
     Any tmp_2;
     Any tmp_3;
@@ -735,7 +735,7 @@ struct _pairs final : Generator<Any, Any, Any> {
 
     explicit _pairs(Any iterator);
 
-    // L391: for: the body, to its next yield (false when it ends)
+    // L393: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -785,7 +785,7 @@ Any tee(Any iterable, Any n = py::box(Int(2)));
 // L325: def zip_longest(*iterables, fillvalue=None):
 Any zip_longest(tuple_of<Any> _dyn_iterables, Any fillvalue = Any());
 
-// L396: def pairwise(iterable, /):
+// L398: def pairwise(iterable, /):
 // Return an iterator of overlapping pairs taken from the input iterator.
 SNK_SMALL Any pairwise(Any iterable);
 

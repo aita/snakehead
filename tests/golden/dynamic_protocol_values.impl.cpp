@@ -50,7 +50,7 @@ void Late::init_()
     SNK_DEF("__init__", 46, void);  SNK_ROOTS(this, (py::shadow::ErasedWide) held, (str) name);
 
     {
-        auto&& held = str("xy").chars();  SNK_KEEP(held); SNK_GC();
+        auto&& held = str("xy").each_char();  SNK_KEEP(held); SNK_GC();
         for (str name : held) {  SNK_KEEP(name); SNK_GC_POLL(47);
             py::dyn::run(py::dyn::Op(49), "setattr",
                     {py::box(this), py::box(name), py::box(Int(0))});  SNK_CHECK(48);
@@ -212,7 +212,7 @@ void snk_h_top()
         }
     }
     // L83: print([isinstance(v, (p, int)) for v in values for p in protocols].count(True))
-    list<bool> comp_3;  SNK_KEEP(comp_3);
+    list<bool> comp_3 = list<bool>::to_fill();  SNK_KEEP(comp_3);
     list<Any> values_2 = dynamic_protocol_values::values;  SNK_KEEP(values_2);
     for (Any v_2 : values_2) {  SNK_KEEP(v_2); SNK_GC_POLL(83);
         {

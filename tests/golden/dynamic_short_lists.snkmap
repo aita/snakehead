@@ -56,102 +56,102 @@ g 32
 513 159 def __rsub__(self, other):
 544 160 return other - self._value_ if number(other) else NotImplemented
 559 162 def __mul__(self, other):
-567 163 if other is None or own(other) and hasattr(other, "__rmul__"):
-583 164 return NotImplemented
-586 165 return self._value_ * plain(other)
-633 167 def __rmul__(self, other):
-658 168 return other * self._value_
-667 170 def __truediv__(self, other):
-673 171 return self._value_ / plain(other) if number(other) else NotImplemented
-689 173 def __rtruediv__(self, other):
-712 174 return other / self._value_ if number(other) else NotImplemented
-727 176 def __floordiv__(self, other):
-732 177 return self._value_ // plain(other) if number(other) else NotImplemented
-748 179 def __rfloordiv__(self, other):
-771 180 return other // self._value_ if number(other) else NotImplemented
-786 182 def __mod__(self, other):
-791 183 return self._value_ % plain(other) if number(other) else NotImplemented
-807 185 def __rmod__(self, other):
-830 186 return other % self._value_ if number(other) else NotImplemented
-845 188 def __pow__(self, other):
-850 189 return self._value_ ** plain(other) if number(other) else NotImplemented
-866 191 def __rpow__(self, other):
-871 192 return other**self._value_ if number(other) else NotImplemented
-886 194 def __lshift__(self, other):
-891 195 return self._value_ << plain(other) if number(other) else NotImplemented
-907 197 def __rlshift__(self, other):
-930 198 return other << self._value_ if number(other) else NotImplemented
-945 200 def __rshift__(self, other):
-950 201 return self._value_ >> plain(other) if number(other) else NotImplemented
-966 203 def __rrshift__(self, other):
-989 204 return other >> self._value_ if number(other) else NotImplemented
-1004 206 def __and__(self, other):
-1009 207 return self._value_ & plain(other) if number(other) else NotImplemented
-1025 209 def __rand__(self, other):
-1046 210 return other & self._value_ if number(other) else NotImplemented
-1061 212 def __or__(self, other):
-1066 213 return self._value_ | plain(other) if number(other) else NotImplemented
-1082 215 def __ror__(self, other):
-1103 216 return other | self._value_ if number(other) else NotImplemented
-1118 218 def __xor__(self, other):
-1123 219 return self._value_ ^ plain(other) if number(other) else NotImplemented
-1139 221 def __rxor__(self, other):
-1160 222 return other ^ self._value_ if number(other) else NotImplemented
-1175 224 def __divmod__(self, other):
-1180 225 return divmod(self._value_, plain(other))
-1189 227 def __rdivmod__(self, other):
-1194 228 return divmod(other, self._value_)
-1203 231 def real(self):
-1208 232 return self._value_
-1213 235 def imag(self):
-1215 236 return 0
-1219 239 def numerator(self):
-1224 240 return self._value_
-1229 243 def denominator(self):
-1231 244 return 1
-1235 246 def conjugate(self):
-1241 247 return self._value_.conjugate()
-1250 249 def is_integer(self):
-1256 250 return self._value_.is_integer()
-1265 252 def as_integer_ratio(self):
-1271 253 return self._value_.as_integer_ratio()
-1280 255 def bit_length(self):
-1286 256 return self._value_.bit_length()
-1295 258 def bit_count(self):
-1301 259 return self._value_.bit_count()
-1310 261 def to_bytes(self, *args, **kwds):
-1322 262 return self._value_.to_bytes(*args, **kwds)
-1333 269 def _auto_(members, name, start):
-1339 271 return name.lower()
-1344 273 def __str__(self):
-1349 274 return self._value_
-1357 276 def __format__(self, spec):
-1363 277 return format(self._value_, spec)
-1373 279 def __hash__(self):
-1379 280 return hash(self._value_)
-1389 282 def __len__(self):
-1403 283 return len(self._value_)
-1411 285 def __iter__(self):
-1416 286 return iter(self._value_)
-1424 288 def __contains__(self, part):
-1442 289 return plain(part) in self._value_
-1450 291 def __getitem__(self, key):
-1471 292 return self._value_[key]
-1480 294 def __eq__(self, other):
-1499 295 return self._value_ == plain(other)
-1508 297 def __ne__(self, other):
-1526 298 return self._value_ != plain(other)
-1535 300 def __lt__(self, other):
-1541 301 return self._value_ < plain(other) if isinstance(other, str) else NotImplemented
-1558 303 def __le__(self, other):
-1565 304 return (
-1567 305 self._value_ <= plain(other) if isinstance(other, str) else NotImplemented
-1579 304 return (
-1583 308 def __gt__(self, other):
-1588 309 return self._value_ > plain(other) if isinstance(other, str) else NotImplemented
-1605 311 def __ge__(self, other):
-1612 312 return (
-1614 313 self._value_ >= plain(other) if isinstance(other, str) else NotImplemented
+566 163 if other is None or own(other) and hasattr(other, "__rmul__"):
+582 164 return NotImplemented
+585 165 return self._value_ * plain(other)
+631 167 def __rmul__(self, other):
+656 168 return other * self._value_
+665 170 def __truediv__(self, other):
+671 171 return self._value_ / plain(other) if number(other) else NotImplemented
+687 173 def __rtruediv__(self, other):
+710 174 return other / self._value_ if number(other) else NotImplemented
+725 176 def __floordiv__(self, other):
+730 177 return self._value_ // plain(other) if number(other) else NotImplemented
+746 179 def __rfloordiv__(self, other):
+769 180 return other // self._value_ if number(other) else NotImplemented
+784 182 def __mod__(self, other):
+789 183 return self._value_ % plain(other) if number(other) else NotImplemented
+805 185 def __rmod__(self, other):
+828 186 return other % self._value_ if number(other) else NotImplemented
+843 188 def __pow__(self, other):
+848 189 return self._value_ ** plain(other) if number(other) else NotImplemented
+864 191 def __rpow__(self, other):
+869 192 return other**self._value_ if number(other) else NotImplemented
+884 194 def __lshift__(self, other):
+889 195 return self._value_ << plain(other) if number(other) else NotImplemented
+905 197 def __rlshift__(self, other):
+928 198 return other << self._value_ if number(other) else NotImplemented
+943 200 def __rshift__(self, other):
+948 201 return self._value_ >> plain(other) if number(other) else NotImplemented
+964 203 def __rrshift__(self, other):
+987 204 return other >> self._value_ if number(other) else NotImplemented
+1002 206 def __and__(self, other):
+1007 207 return self._value_ & plain(other) if number(other) else NotImplemented
+1023 209 def __rand__(self, other):
+1044 210 return other & self._value_ if number(other) else NotImplemented
+1059 212 def __or__(self, other):
+1064 213 return self._value_ | plain(other) if number(other) else NotImplemented
+1080 215 def __ror__(self, other):
+1101 216 return other | self._value_ if number(other) else NotImplemented
+1116 218 def __xor__(self, other):
+1121 219 return self._value_ ^ plain(other) if number(other) else NotImplemented
+1137 221 def __rxor__(self, other):
+1158 222 return other ^ self._value_ if number(other) else NotImplemented
+1173 224 def __divmod__(self, other):
+1178 225 return divmod(self._value_, plain(other))
+1187 227 def __rdivmod__(self, other):
+1192 228 return divmod(other, self._value_)
+1201 231 def real(self):
+1206 232 return self._value_
+1211 235 def imag(self):
+1213 236 return 0
+1217 239 def numerator(self):
+1222 240 return self._value_
+1227 243 def denominator(self):
+1229 244 return 1
+1233 246 def conjugate(self):
+1239 247 return self._value_.conjugate()
+1248 249 def is_integer(self):
+1254 250 return self._value_.is_integer()
+1263 252 def as_integer_ratio(self):
+1269 253 return self._value_.as_integer_ratio()
+1278 255 def bit_length(self):
+1284 256 return self._value_.bit_length()
+1293 258 def bit_count(self):
+1299 259 return self._value_.bit_count()
+1308 261 def to_bytes(self, *args, **kwds):
+1320 262 return self._value_.to_bytes(*args, **kwds)
+1331 269 def _auto_(members, name, start):
+1337 271 return name.lower()
+1342 273 def __str__(self):
+1347 274 return self._value_
+1355 276 def __format__(self, spec):
+1361 277 return format(self._value_, spec)
+1371 279 def __hash__(self):
+1377 280 return hash(self._value_)
+1387 282 def __len__(self):
+1401 283 return len(self._value_)
+1409 285 def __iter__(self):
+1414 286 return iter(self._value_)
+1422 288 def __contains__(self, part):
+1440 289 return plain(part) in self._value_
+1448 291 def __getitem__(self, key):
+1469 292 return self._value_[key]
+1478 294 def __eq__(self, other):
+1497 295 return self._value_ == plain(other)
+1506 297 def __ne__(self, other):
+1524 298 return self._value_ != plain(other)
+1533 300 def __lt__(self, other):
+1539 301 return self._value_ < plain(other) if isinstance(other, str) else NotImplemented
+1556 303 def __le__(self, other):
+1563 304 return (
+1565 305 self._value_ <= plain(other) if isinstance(other, str) else NotImplemented
+1578 304 return (
+1582 308 def __gt__(self, other):
+1587 309 return self._value_ > plain(other) if isinstance(other, str) else NotImplemented
+1604 311 def __ge__(self, other):
+1611 312 return (
+1613 313 self._value_ >= plain(other) if isinstance(other, str) else NotImplemented
 1626 312 return (
 1630 316 def __add__(self, other):
 1672 317 if own(other) and hasattr(other, "__radd__"):
@@ -647,119 +647,119 @@ f 129 135 140 __hash__
 f 139 262 42 look
 265 6 import enum
 269 0 
-322 10 c = 7
-324 34 class N(NamedTuple):
-329 38 class C(enum.Enum):
-335 39 R = 1
-346 74 p = P(1)
-347 75 q = P(2)
-348 76 q.z = 5
-349 77 for r in (1, 2):
-370 78 for o in (
-382 88 [1],
-383 78 for o in (
-384 90 {},
-385 78 for o in (
-g 391
-392 78 for o in (
-396 88 [1],
-397 90 {},
-398 78 for o in (
-405 93 print(look(o) if o is not look else look(o)[1:])
-g 413
-414 93 print(look(o) if o is not look else look(o)[1:])
-435 94 q.x = 9
-437 95 print(look(p))
-440 96 p.x = 3
-442 97 print(look(p), look(q))
-448 112 l = []
-450 113 l.append(B(0, l))
-453 114 print(all(l), len(l))
-474 116 any([0, "", None, [], False, 0.0]),
-487 117 any([0, 1]),
-497 120 all((1, "a", [])),
-509 121 all([1, 2.5, True]),
-521 115 print(
-523 130 try:
-525 131 any([0, R()])
-l 524 538
-539 133 print("raised", e)
-l 539 540
-542 145 l2 = [1, 2, 3, 4]
-547 146 l2.append(H(l2))
-549 147 l2.append(9)
-552 148 print(len(set(l2)), l2)
-560 149 try:
-561 150 set([1, [2]])
-l 561 564
-566 152 print(e)
-l 565 568
-569 153 for n in (0, 1, 4, 5, 6, 13, 30, 200):
-595 155 list(set([i * 37 % 101 for i in range(n)])),
-628 156 list(frozenset(tuple([str(i * 7 % 10) for i in range(n)])))
-663 157 == list(set([str(i * 7 % 10) for i in range(n)])),
-698 156 list(frozenset(tuple([str(i * 7 % 10) for i in range(n)])))
-699 157 == list(set([str(i * 7 % 10) for i in range(n)])),
-700 154 print(
-701 155 list(set([i * 37 % 101 for i in range(n)])),
-702 156 list(frozenset(tuple([str(i * 7 % 10) for i in range(n)])))
-709 160 set([1, 1.0, True, 2**70, 2**70, -1, -2, "a", "a", (1, 2), (1, 2), None])
-724 161 == {1, 2**70, -1, -2, "a", (1, 2), None}
-733 160 set([1, 1.0, True, 2**70, 2**70, -1, -2, "a", "a", (1, 2), (1, 2), None])
-734 161 == {1, 2**70, -1, -2, "a", (1, 2), None}
-735 159 print(
-736 160 set([1, 1.0, True, 2**70, 2**70, -1, -2, "a", "a", (1, 2), (1, 2), None])
-747 164 sorted([3, 1, 2]),
-748 165 sorted([3, 1, 2], reverse=True),
-749 166 sorted([3, True, 1, 0]),
-752 167 sorted([2**70, 1, -5]),
-759 168 sorted((5, 5, -1, 2**62)),
-764 169 sorted([]),
-766 170 sorted([2, 1.5]),
-769 171 sorted(range(20, 0, -1)),
-772 163 print(
-774 173 l3 = [4, -2, 9]
-775 174 l3.sort()
-776 175 print(l3)
-777 176 l3.sort(reverse=True)
-778 177 print(l3)
-780 178 print(bytes([1, 2, 255]), bytearray([]), bytes(range(40)))
-791 179 for bad in ([256], [-1], ["a"], [1, 2**80]):
-805 180 try:
-807 181 bytes(bad)
-l 806 809
-811 183 print(type(e).__name__, e)
-l 810 814
-817 184 xs = [3, 1, 3]
-819 185 print({k: 1 for k in xs}, {k: str(k) for k in "abca"}, dict())
-835 186 for n in range(12):
-844 187 ys = [(i * 13 - 20) * (1 if i % 2 else 8) for i in range(n)]
-880 188 print(list(set(ys)), list(frozenset(ys + ys)), sum(ys), hex(n * 77 - 300), oct(n), bin(-n))
-909 189 print(list(set([y % 4 for y in ys])), all(ys), any(ys), tuple(ys) == tuple(list(ys)))
-947 190 print(sum([2**60, 2**61, 2**62, 2**62, 5]), sum([True, 2]), sum([1, 2.5]), hex(2**70), hex(True), bin(-(2**62)))
-972 191 print([hex(v) + bin(v) + oct(v) for v in (0, 1, -1, 7, 8, 255, -256, 2**61, -(2**61), 2**63, -(2**64))])
-991 192 print([bytes(list(range(n)))[-3:] for n in (0, 1, 64, 65, 200)], bytes([True, 2]))
-1010 193 print({k: v for k, v in [(1, 2), (1.0, 3), ("a", 4), ((1, 2), 5), (None, 6)]}, {i % 7: i for i in range(100)})
-1030 194 try:
-1032 195 print({k: 1 for k in [[1]]})
-l 1031 1042
-1044 197 print(e)
-l 1043 1046
-f 266 1047 1 <module>
-1051 6 import enum
-g 1165
-1166 6 import enum
-g 1169
-1170 6 import enum
-g 1192
-1193 6 import enum
-g 1276
-1277 6 import enum
-g 1285
-1286 6 import enum
-g 1305
-1306 6 import enum
-g 1332
-1333 6 import enum
-g 1340
-1341 6 import enum
+319 10 c = 7
+321 34 class N(NamedTuple):
+326 38 class C(enum.Enum):
+332 39 R = 1
+343 74 p = P(1)
+344 75 q = P(2)
+345 76 q.z = 5
+346 77 for r in (1, 2):
+367 78 for o in (
+379 88 [1],
+380 78 for o in (
+381 90 {},
+382 78 for o in (
+g 388
+389 78 for o in (
+393 88 [1],
+394 90 {},
+395 78 for o in (
+402 93 print(look(o) if o is not look else look(o)[1:])
+g 410
+411 93 print(look(o) if o is not look else look(o)[1:])
+432 94 q.x = 9
+434 95 print(look(p))
+437 96 p.x = 3
+439 97 print(look(p), look(q))
+445 112 l = []
+447 113 l.append(B(0, l))
+450 114 print(all(l), len(l))
+471 116 any([0, "", None, [], False, 0.0]),
+484 117 any([0, 1]),
+494 120 all((1, "a", [])),
+506 121 all([1, 2.5, True]),
+518 115 print(
+520 130 try:
+522 131 any([0, R()])
+l 521 535
+536 133 print("raised", e)
+l 536 537
+539 145 l2 = [1, 2, 3, 4]
+544 146 l2.append(H(l2))
+546 147 l2.append(9)
+549 148 print(len(set(l2)), l2)
+557 149 try:
+558 150 set([1, [2]])
+l 558 561
+563 152 print(e)
+l 562 565
+566 153 for n in (0, 1, 4, 5, 6, 13, 30, 200):
+588 155 list(set([i * 37 % 101 for i in range(n)])),
+617 156 list(frozenset(tuple([str(i * 7 % 10) for i in range(n)])))
+646 157 == list(set([str(i * 7 % 10) for i in range(n)])),
+677 156 list(frozenset(tuple([str(i * 7 % 10) for i in range(n)])))
+678 157 == list(set([str(i * 7 % 10) for i in range(n)])),
+679 154 print(
+680 155 list(set([i * 37 % 101 for i in range(n)])),
+681 156 list(frozenset(tuple([str(i * 7 % 10) for i in range(n)])))
+688 160 set([1, 1.0, True, 2**70, 2**70, -1, -2, "a", "a", (1, 2), (1, 2), None])
+703 161 == {1, 2**70, -1, -2, "a", (1, 2), None}
+712 160 set([1, 1.0, True, 2**70, 2**70, -1, -2, "a", "a", (1, 2), (1, 2), None])
+713 161 == {1, 2**70, -1, -2, "a", (1, 2), None}
+714 159 print(
+715 160 set([1, 1.0, True, 2**70, 2**70, -1, -2, "a", "a", (1, 2), (1, 2), None])
+726 164 sorted([3, 1, 2]),
+727 165 sorted([3, 1, 2], reverse=True),
+728 166 sorted([3, True, 1, 0]),
+731 167 sorted([2**70, 1, -5]),
+738 168 sorted((5, 5, -1, 2**62)),
+743 169 sorted([]),
+745 170 sorted([2, 1.5]),
+748 171 sorted(range(20, 0, -1)),
+751 163 print(
+753 173 l3 = [4, -2, 9]
+754 174 l3.sort()
+755 175 print(l3)
+756 176 l3.sort(reverse=True)
+757 177 print(l3)
+759 178 print(bytes([1, 2, 255]), bytearray([]), bytes(range(40)))
+770 179 for bad in ([256], [-1], ["a"], [1, 2**80]):
+784 180 try:
+786 181 bytes(bad)
+l 785 788
+790 183 print(type(e).__name__, e)
+l 789 793
+796 184 xs = [3, 1, 3]
+798 185 print({k: 1 for k in xs}, {k: str(k) for k in "abca"}, dict())
+814 186 for n in range(12):
+819 187 ys = [(i * 13 - 20) * (1 if i % 2 else 8) for i in range(n)]
+851 188 print(list(set(ys)), list(frozenset(ys + ys)), sum(ys), hex(n * 77 - 300), oct(n), bin(-n))
+874 189 print(list(set([y % 4 for y in ys])), all(ys), any(ys), tuple(ys) == tuple(list(ys)))
+911 190 print(sum([2**60, 2**61, 2**62, 2**62, 5]), sum([True, 2]), sum([1, 2.5]), hex(2**70), hex(True), bin(-(2**62)))
+936 191 print([hex(v) + bin(v) + oct(v) for v in (0, 1, -1, 7, 8, 255, -256, 2**61, -(2**61), 2**63, -(2**64))])
+955 192 print([bytes(list(range(n)))[-3:] for n in (0, 1, 64, 65, 200)], bytes([True, 2]))
+974 193 print({k: v for k, v in [(1, 2), (1.0, 3), ("a", 4), ((1, 2), 5), (None, 6)]}, {i % 7: i for i in range(100)})
+994 194 try:
+996 195 print({k: 1 for k in [[1]]})
+l 995 1006
+1008 197 print(e)
+l 1007 1010
+f 266 1011 1 <module>
+1015 6 import enum
+g 1129
+1130 6 import enum
+g 1133
+1134 6 import enum
+g 1156
+1157 6 import enum
+g 1240
+1241 6 import enum
+g 1249
+1250 6 import enum
+g 1269
+1270 6 import enum
+g 1296
+1297 6 import enum
+g 1304
+1305 6 import enum

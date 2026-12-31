@@ -554,7 +554,7 @@ void others()
     Setter* s = py::init(setter_obj.make(), 1);  SNK_KEEP(s); SNK_GC();
     s->snk_h_set_y(5);  SNK_CHECK(308);
     py::print(s->y());  SNK_DROP(s); SNK_CHECK_GC(309);
-    list<Wider*> comp;  SNK_KEEP(comp);
+    list<Wider*> comp = list<Wider*>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(310);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC();

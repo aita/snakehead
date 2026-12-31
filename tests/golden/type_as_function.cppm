@@ -128,7 +128,8 @@ template <class T> list<T> read_all(fn<T(str)> parse, str text)
 {
     SNK_DEF("read_all", 23, list<T>);
 
-    list<T> comp;  SNK_ROOTS(parse, text, comp, (py::shadow::ErasedWide) held, (str) x);
+    list<T> comp = list<T>::to_fill();
+            SNK_ROOTS(parse, text, comp, (py::shadow::ErasedWide) held, (str) x);
     {
         auto&& held = text.split();  SNK_KEEP(held); SNK_GC();
         for (str x : held) {  SNK_KEEP(x); SNK_GC_POLL(24);
@@ -192,12 +193,12 @@ template <class T> SNK_SMALL Optional<T> maybe(str text, fn<T(str)> f)
     SNK_DEF("maybe", 43, Optional<T>);
 
     // L44: return None if f is None else f(text)
-    Optional<T> value_1 = py::unset<Optional<T>>();  SNK_ROOTS(text, f, value_1, (T) result_1);
+    Optional<T> value_1 = py::unset<Optional<T>>();  SNK_ROOTS(f, (T) result_1);
     if (f == none) {
-        value_1 = py::none_of<T>();  SNK_KEEP(value_1);
+        value_1 = py::none_of<T>();
     } else {
         T result_1 = f(text);  SNK_KEEP(result_1); SNK_CHECK_GC(44);
-        value_1 = py::some_of<T>(result_1);  SNK_KEEP(value_1);
+        value_1 = py::some_of<T>(result_1);
     }
     return value_1;
 }

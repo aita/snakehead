@@ -127,7 +127,7 @@ list<Int> comp(dict<Int, Int> d)
 {
     SNK_DEF("comp", 32, list<Int>);
 
-    list<Int> comp_2;  SNK_ROOTS(d, comp_2, (Int) k);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_ROOTS(d, comp_2, (Int) k);
     for (Int k : d) {  SNK_KEEP(k); SNK_GC_POLL(33);
         // L33: [d.pop(k) for k in d]
         Int tmp_1 = d.pop(k);  SNK_CHECK(33);

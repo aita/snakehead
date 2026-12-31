@@ -285,7 +285,7 @@ str of_big(std::variant<V, W*> x)
 
     // L128: return str(x.n) if big(x) else "w"
     bool part_said = type_is::big(x);
-    bool part_is = x.index() == 0;  SNK_ROOTS(x, (str) value_1, (str) tmp_1);
+    bool part_is = x.index() == 0;  SNK_ROOTS(x, (str) tmp_1);
     if (part_said && !part_is) {
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(str("big() gave True for a value that is not of its TypeIs[V]"))), 128);
@@ -294,12 +294,12 @@ str of_big(std::variant<V, W*> x)
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(str("big() gave False for a value of its TypeIs[V]"))), 128);
     }
-    str value_1;  SNK_KEEP(value_1);
+    str value_1;
     if (part_is) {
         str tmp_1 = py::to_str((*std::get_if<0>(&x)).n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(128);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        value_1 = tmp_1;
     } else {
-        value_1 = "w";  SNK_KEEP(value_1);
+        value_1 = "w";
     }
     return value_1;
 }
@@ -382,19 +382,19 @@ void main()
             std::variant<Int, str>{std::in_place_index<1>, "b"}};  SNK_KEEP(xs);
     // L139: print([x + "." for x in xs if is_str(x)], [x + 1 for x in xs if not is_str(x)], [x for
     //         x in xs if Reader.is_int(x)])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     for (std::variant<Int, str> x : xs) {  SNK_KEEP(x); SNK_POLL(139);
         if (x.index() == 1) {  SNK_GC();
             comp.append(*std::get_if<1>(&x) + ".");
         }
     }
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     for (std::variant<Int, str> x_2 : xs) {  SNK_KEEP(x_2); SNK_POLL(139);
         if (!(x_2.index() == 1)) {  SNK_GC();
             comp_2.append(*std::get_if<0>(&x_2) + 1);
         }
     }
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
     for (std::variant<Int, str> x_3 : xs) {  SNK_KEEP(x_3); SNK_GC_POLL(139);
         bool part_said = Reader::is_int(std::visit([](const auto& v) { return py::box(v); }, x_3));
                 SNK_CHECK(139);

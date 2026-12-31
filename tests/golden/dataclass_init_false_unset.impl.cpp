@@ -121,7 +121,7 @@ void main()
     } SNK_EXCEPT(AttributeError, e) {
         py::print("repr:", py::text_of_exception(e));  SNK_CHECK_GC(33);
     } SNK_END_TRY
-    list<str> keys;  SNK_KEEP(keys);
+    list<str> keys = list<str>::to_fill();  SNK_KEEP(keys);
     str k;  SNK_KEEP(k);
     Any val;  SNK_KEEP(val);
     // L35: for k, val in vars(t).items():
@@ -141,7 +141,7 @@ void main()
     py::print(keys);  SNK_DROP(keys); SNK_CHECK_GC(37);
     py::set_field(t, &Temp::label, &Temp::fields_set_, 0, &Temp::fields_order_, 1) =
             py::stored<str>(t, "z");
-    list<str> keys2;  SNK_KEEP(keys2);
+    list<str> keys2 = list<str>::to_fill();  SNK_KEEP(keys2);
     // L40: for k, val in vars(t).items():
     //          keys2.append(k)
     dict<str, Any> tmp_3 = py::reflect::vars(t);  SNK_KEEP(tmp_3); SNK_CHECK_GC(40);

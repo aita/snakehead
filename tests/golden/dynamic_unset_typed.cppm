@@ -46,7 +46,7 @@ struct gen final : Generator<Any, Any, Any> {
     Any n;
     std::int64_t q = 0;
     bool snk_h_is_set_q;
-    std::int64_t snk_h_read69_10_32 = 0;
+    std::int64_t snk_h_read69_10_45 = 0;
     bool tmp_1;
 
     explicit gen(Any n);

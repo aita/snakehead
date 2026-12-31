@@ -187,13 +187,13 @@ SNK_SMALL bytes BZ2File::_snk_packed(bytes data)
     SNK_LIB_FRAME(bytes);
 
     // L100: return b"" if self._compressor is None else self._compressor.compress(data)
-    bytes value_1;  SNK_ROOTS_IN(py::ctx(), this, data, value_1);
+    bytes value_1;  SNK_ROOTS_IN(py::ctx(), this, data);
     if (this->_compressor == none) {
-        value_1 = py::bytes_literal<"">();  SNK_KEEP(value_1);
+        value_1 = py::bytes_literal<"">();
     } else {
         SNK_REQUIRE(py::not_none_attr_ok(this->_compressor, "compress"), 100);
         bytes compress_1 = py::not_none(this->_compressor)->compress(data);  SNK_CHECK(100);
-        value_1 = compress_1;  SNK_KEEP(value_1);
+        value_1 = compress_1;
     }
     return value_1;
 }
@@ -204,13 +204,13 @@ SNK_SMALL bytes BZ2File::_snk_rest()
     SNK_LIB_FRAME(bytes);
 
     // L103: return b"" if self._compressor is None else self._compressor.flush()
-    bytes value_1;  SNK_ROOTS_IN(py::ctx(), this, value_1);
+    bytes value_1;  SNK_ROOTS_IN(py::ctx(), this);
     if (this->_compressor == none) {
-        value_1 = py::bytes_literal<"">();  SNK_KEEP(value_1);
+        value_1 = py::bytes_literal<"">();
     } else {
         SNK_REQUIRE(py::not_none_attr_ok(this->_compressor, "flush"), 103);
         bytes flush_1 = py::not_none(this->_compressor)->flush();  SNK_CHECK(103);
-        value_1 = flush_1;  SNK_KEEP(value_1);
+        value_1 = flush_1;
     }
     return value_1;
 }
@@ -223,7 +223,7 @@ SNK_SMALL bytes BZ2File::_snk_rest()
 // case the line may be incomplete). Returns b'' if already at EOF.
 bytes BZ2File::readline(Optional<Int> size)
 {
-    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), this, size);
+    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), this);
 
     if (size == none) {
         // L113: raise TypeError("Integer argument expected")
@@ -243,7 +243,7 @@ bytes BZ2File::readline(Optional<Int> size)
 // so far equals or exceeds size.
 list<bytes> BZ2File::readlines(Optional<Int> size)
 {
-    SNK_LIB_FRAME(list<bytes>);  SNK_ROOTS_IN(py::ctx(), this, size);
+    SNK_LIB_FRAME(list<bytes>);  SNK_ROOTS_IN(py::ctx(), this);
 
     if (size == none) {
         // L124: raise TypeError("Integer argument expected")

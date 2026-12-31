@@ -243,7 +243,7 @@ void generated(G* o)
     Any snk_u = py::box(comp);  SNK_KEEP(snk_u); SNK_GC();
     const py::Descriptor* tcall_type = py::type_of(o);  SNK_KEEP(tcall_type);
     if (tcall_type == &G::descriptor) {
-        tcall_value = py::init_rooted(g_obj.make(), 0, list<Int>());
+        tcall_value = py::init_rooted(g_obj.make(), 0, list<Int>::to_fill());
                 SNK_KEEP(tcall_value); SNK_GC();
     } else {
         SNK_RAISE(py::exception_with<TypeError>(
@@ -398,8 +398,8 @@ void snk_h_top()
             py::stored_global<Any>(py::box(Int(0)));  SNK_GC();
     dynamic_dataclass_attributes::snk_h_set_Zudyncls_GZd_level = true;
 
-    dynamic_dataclass_attributes::generated(py::init_rooted(py::make<G>(), 0, list<Int>()));
-            SNK_CHECK_GC(56);
+    dynamic_dataclass_attributes::generated(
+            py::init_rooted(py::make<G>(), 0, list<Int>::to_fill()));  SNK_CHECK_GC(56);
     // L57: print(M(5), M(5) == M(5))
     M* print_arg0 = py::init_rooted(m_obj.make(), 5, "z");  SNK_KEEP(print_arg0); SNK_GC();
     bool print_arg1 = py::init_rooted(m_obj_1.make(), 5,
@@ -630,7 +630,7 @@ static const py::dyn::ClassTable snk_dyn_G_{&G::descriptor, snk_dyn_G_fields_, 2
         snk_dyn_G_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(0) : py::dyn::to_int(a[0]));
-        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<list<Int>>(list<Int>())
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<list<Int>>(list<Int>::to_fill())
         : py::dyn::given<py::dyn::Given::Keep>(a[1],
         [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); }));
         if (py::raised()) return Any();

@@ -140,7 +140,7 @@ SNK_SMALL str first(std::variant<Say*, Int> v)
 // L43: def last(v: Say | None) -> str:
 SNK_SMALL str last(Say* v)
 {
-    SNK_DEF("last", 43, str);  SNK_ROOTS(v, (str) value_1);
+    SNK_DEF("last", 43, str);  SNK_ROOTS((str) value_1);
 
     if (v == none) {
         return "none";
@@ -166,7 +166,7 @@ SNK_SMALL str again(Say* v)
         SNK_REQUIRE(py::field_set_ok(v, &Say::fields_set_, 0, "n"), 54);
         and_1 = py::get_field(v, &Say::n, &Say::fields_set_, 0, "n") == 0;
     }
-            SNK_ROOTS(v, (str) value_1);
+            SNK_ROOTS((str) value_1);
     if (and_1) {
         return "zero";
     } else if (py::field_is_set(v, &Say::fields_set_, 0)) {
@@ -216,8 +216,8 @@ void main()
             (py::stack<Later>) later_obj, (list<std::variant<Say*, Int>>) vs,
             (std::variant<Say*, Int>) v, (list<Say*>) ws, (Say*) w, (Say*) say_2, (Say*) say_3,
             (Quiet*) quiet_5, (Quiet*) quiet_6, (py::shadow::ErasedWide) held, (Say*) x,
-            (Quiet*) subject, (Int) m, (Int) k, (py::shadow::ErasedWide) held_2, (Int) k_item_1,
-            (Base*) d, (Later*) o, (Any) tmp_3, (Quiet*) quiet_7, (list<Any>) anys, (Any) y);
+            (Quiet*) subject, (Int) k, (py::shadow::ErasedWide) held_2, (Int) k_item_1, (Later*) o,
+            (Any) tmp_3, (Quiet*) quiet_7, (list<Any>) anys, (Any) y);
 
     py::stack<Quiet> quiet_obj;  SNK_KEEP(quiet_obj);
     py::stack<Child> child_obj;  SNK_KEEP(child_obj);
@@ -267,7 +267,7 @@ void main()
     if (py::field_is_set(subject, &Say::fields_set_, 0)) {
         // L116: m
         SNK_REQUIRE(py::field_set_ok(subject, &Say::fields_set_, 0, "n"), 116);
-        Int m = py::get_field(subject, &Say::n, &Say::fields_set_, 0, "n");  SNK_KEEP(m);
+        Int m = py::get_field(subject, &Say::n, &Say::fields_set_, 0, "n");
         if (m > 0) {
             matched = true;
             py::print("guarded");  SNK_GC();
@@ -283,7 +283,7 @@ void main()
         auto&& held_2 = list<Int>{0, 1};  SNK_KEEP(held_2);
         for (Int k_item_1 : held_2) {  SNK_KEEP(k_item_1); SNK_GC();
             k = k_item_1;  SNK_KEEP(k); SNK_POLL(120);
-            Base* d = py::init(child_obj.make(), k);  SNK_KEEP(d); SNK_CHECK(121);
+            Base* d = py::init(child_obj.make(), k);  SNK_CHECK(121);
             // L123: Base(n=0)
             bool and_1 = py::field_is_set(d, &Base::fields_set_, 0);
             if (and_1) {
@@ -305,7 +305,6 @@ void main()
                     py::print("other");
                 }
             }
-                    SNK_DROP(d);
         }
     }
     Later* o = py::init(later_obj.make());  SNK_KEEP(o); SNK_CHECK_GC(129);

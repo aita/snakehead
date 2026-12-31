@@ -1372,10 +1372,6 @@ void _dyn_co_thrown::snk_h_release()
     hprev_1 = nullptr;
 }
 
-}  // namespace snk::dynamic_await_known
-
-namespace snk::dynamic_await_known {
-
 Wait_ZuZuawait_Zu::Wait_ZuZuawait_Zu(Wait* self) : self(self) {}
 
 // The machine: runs to the next yield (true) or to the end (false).

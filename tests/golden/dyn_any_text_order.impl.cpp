@@ -91,13 +91,13 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_append_1{"append"};
     dyn_any_text_order::g = py::stored_global<A*>(nullptr);
+    dyn_any_text_order::seen = py::stored_global<list<std::variant<A*, str, std::monostate>>>(
+            list<std::variant<A*, str, std::monostate>>::to_fill());
+
+    dyn_any_text_order::g = py::stored_global<A*>(py::init(py::make<A>(), 1));
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
                     (py::shadow::ErasedWide) held, (Any) v_item_1, (Any) tmp_5, (Any) held29,
                     (Any) held29_2, (std::variant<A*, str, std::monostate>) item_1, (Any) held29_3);
-    dyn_any_text_order::seen = py::stored_global<list<std::variant<A*, str, std::monostate>>>(
-            list<std::variant<A*, str, std::monostate>>());  SNK_GC();
-
-    dyn_any_text_order::g = py::stored_global<A*>(py::init(py::make<A>(), 1));
     // L25: for v in (A(5), 3, "s", [A(7)], None, 2.5):
     //          show(v, g)
     Any tmp_1 = py::box(py::init(py::make<A>(), 5));  SNK_KEEP(tmp_1); SNK_GC();

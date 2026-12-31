@@ -202,20 +202,19 @@ bytes b16decode(std::variant<bytearray, bytes, str> s, bool casefold)
 // Encode a bytestring into a bytes object containing multiple lines of base-64 data.
 bytes encodebytes(std::variant<bytearray, bytes> s)
 {
-    SNK_ROOTS_IN(py::ctx(), (bytes) data, (bytearray) out_, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+    SNK_ROOTS_IN(py::ctx(), (bytes) data, (bytearray) out_, (py::RangeLoop<true>) i_range_1,
+            (Int) i_big_1);
 
     bytes data = base64::_plain(s);  SNK_KEEP(data);
     bytearray out_ = bytearray();  SNK_KEEP(out_);
     // L389: for i in range(0, len(data), _MAXBINSIZE):
     //           out.extend(binascii.b2a_base64(data[i:i + _MAXBINSIZE]))
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = py::len(data);  SNK_KEEP(i_to_1);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = py::len(data);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 57, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 57);
                 SNK_KEEP(i_range_1);
@@ -258,7 +257,7 @@ void snk_h_top()
     // L194: _a85alphabet = b"".join([bytes([i]) for i in range(33, 118)])
     bytes snk_u = py::bytes_literal<"">();  SNK_KEEP(snk_u);
 
-    list<bytes> comp;  SNK_KEEP(comp);
+    list<bytes> comp = list<bytes>::to_fill();  SNK_KEEP(comp);
 
     for (std::int64_t i = 33; i < 118; i++) {
         bytes tmp_3 = bytes::of_ints(list<Int>{i});  SNK_CHECK(194);

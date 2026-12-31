@@ -37,11 +37,10 @@ SNK_SMALL void Item::init_(Int n)
 // L12: def __init__(self) -> None:
 SNK_SMALL void Shelf::init_()
 {
-    SNK_DEF("__init__", 12, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 12, void);
 
-    py::store(this, this->items, py::stored<list<Item*>>(this, list<Item*>()));  SNK_GC();
-    py::store(this, this->lists, py::stored<list<list<Item*>>>(this, list<list<Item*>>()));
-            SNK_GC();
+    py::store(this, this->items, py::stored<list<Item*>>(this, list<Item*>::to_fill()));
+    py::store(this, this->lists, py::stored<list<list<Item*>>>(this, list<list<Item*>>::to_fill()));
 }
 
 Int lambda_closure_0::operator()(Item* x)
@@ -67,8 +66,7 @@ void sorts(list<Item*> xs, Int rounds)
     bool i_value_cut_1 = false;
     py::range_bounds(i_value_from_1, i_value_to_1, 1, i_value_a_1, i_value_b_1, nullptr,
             &i_value_cut_1);
-            SNK_ROOTS(xs, i, i_value_from_1, i_value_to_1, (py::RangeLoop<true>) i_value_range_1,
-                    (Int) i_value_big_1);
+            SNK_ROOTS(xs, i, (py::RangeLoop<true>) i_value_range_1, (Int) i_value_big_1);
     if (i_value_cut_1) {
         py::RangeLoop<true> i_value_range_1 = py::RangeLoop<true>(i_value_from_1, i_value_to_1, 1);
                 SNK_KEEP(i_value_range_1); SNK_GC();
@@ -102,7 +100,7 @@ void reads(list<Item*> xs, Int rounds, ::snk::threading::Lock* lock, list<Int> o
     SNK_DEF("reads", 25, void);
 
     Int wrong = 0;
-    list<str> made;
+    list<str> made = list<str>::to_fill();
     py::ListNote made_own_1 = made.look();
     // L28: for i in range(rounds):
     //          for x in xs.copy():
@@ -115,9 +113,9 @@ void reads(list<Item*> xs, Int rounds, ::snk::threading::Lock* lock, list<Int> o
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(xs, lock, out_, wrong, made, i_from_1, i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (py::shadow::ErasedWide) held,
-                    (Item*) x, (str) tmp_1, (py::shadow::ErasedWide) held_2, (str) tmp_2);
+            SNK_ROOTS(xs, lock, out_, wrong, made, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (py::shadow::ErasedWide) held, (Item*) x, (str) tmp_1,
+                    (py::shadow::ErasedWide) held_2, (str) tmp_2);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -160,7 +158,7 @@ void reads(list<Item*> xs, Int rounds, ::snk::threading::Lock* lock, list<Int> o
                     }
                 }
                 // L32: made.append("m" * (i % 50))
-                str value_4 = str("m") * (Int(i) % 50);  SNK_CHECK(32);
+                str value_4 = str("m") * py::small(py::mod64(i, 50));  SNK_CHECK(32);
                 made.append(value_4, py::Asked{made_own_1});
             }
         }
@@ -185,7 +183,7 @@ Int churn(Int rounds)
 {
     SNK_DEF("churn", 43, Int);
 
-    list<list<Int>> kept;
+    list<list<Int>> kept = list<list<Int>>::to_fill();
     py::ListNote kept_own_1 = kept.look();
     // L45: for i in range(rounds):
     //          kept.append([i, i + 1])
@@ -197,7 +195,7 @@ Int churn(Int rounds)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(kept, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(kept, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -248,15 +246,15 @@ void own(Shelf* shelf, Int rounds)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS(shelf, mine, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1,
-                    (list<Item*>) comp, (list<Item*>) snk_u_1, (list<Item*>) snk_u);
+            SNK_ROOTS(shelf, mine, (py::RangeLoop<true>) _range_1, (Int) _big_1, (list<Item*>) comp,
+                    (list<Item*>) snk_u_1, (list<Item*>) snk_u);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                 SNK_KEEP(_range_1); SNK_GC();
         Int _big_1;  SNK_KEEP(_big_1);
         for (; _range_1.next(_big_1); ) {
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(53);
-            list<Item*> comp;  SNK_KEEP(comp);
+            list<Item*> comp = list<Item*>::to_fill();  SNK_KEEP(comp);
             for (std::int64_t i = 0; i < 40; ) {  SNK_GC_POLL(54);
                 const std::int64_t i_end_2 = py::range_block_end(i, 40, 1);
                 for (; i < i_end_2; i++) {  SNK_GC();
@@ -277,7 +275,7 @@ void own(Shelf* shelf, Int rounds)
         for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_POLL(53);
             const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {  SNK_GC();
-                list<Item*> comp;  SNK_KEEP(comp);
+                list<Item*> comp = list<Item*>::to_fill();  SNK_KEEP(comp);
                 for (std::int64_t i = 0; i < 40; ) {  SNK_GC_POLL(54);
                     const std::int64_t i_end_1 = py::range_block_end(i, 40, 1);
                     for (; i < i_end_1; i++) {  SNK_GC();
@@ -315,7 +313,7 @@ void main()
 
     py::stack<Shelf> shelf_obj;  SNK_KEEP(shelf_obj);
     Shelf* shelf = py::init_rooted(shelf_obj.make());  SNK_KEEP(shelf); SNK_CHECK_GC(61);
-    list<Item*> comp;  SNK_KEEP(comp);
+    list<Item*> comp = list<Item*>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 200; ) {  SNK_GC_POLL(62);
         const std::int64_t i_end_1 = py::range_block_end(i, 200, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -326,8 +324,9 @@ void main()
     }
     py::store(shelf, shelf->items, py::stored<list<Item*>>(shelf, comp));  SNK_DROP(comp);
     ::snk::threading::Lock* lock = py::init(py::make<::snk::threading::Lock>());  SNK_KEEP(lock);
-    list<Int> out_;  SNK_KEEP(out_);
-    list<::snk::threading::Thread*> comp_2;  SNK_KEEP(comp_2);
+    list<Int> out_ = list<Int>::to_fill();  SNK_KEEP(out_);
+    list<::snk::threading::Thread*> comp_2 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_2);
     for (std::int64_t ZuZu65_9 = 0; ZuZu65_9 < 2; ) {  SNK_GC_POLL(65);
         const std::int64_t ZuZu65_9_end_1 = py::range_block_end(ZuZu65_9, 2, 1);
         for (; ZuZu65_9 < ZuZu65_9_end_1; ZuZu65_9++) {  SNK_GC();
@@ -342,7 +341,8 @@ void main()
     }
     list<::snk::threading::Thread*> ts = comp_2;  SNK_KEEP(ts); SNK_DROP(comp_2);
     // L66: ts += [Thread(target=reads, args=(shelf.items, 60, lock, out)) for _ in range(2)]
-    list<::snk::threading::Thread*> comp_3;  SNK_KEEP(comp_3);
+    list<::snk::threading::Thread*> comp_3 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_3);
     for (std::int64_t ZuZu66_10 = 0; ZuZu66_10 < 2; ) {  SNK_GC_POLL(66);
         const std::int64_t ZuZu66_10_end_1 = py::range_block_end(ZuZu66_10, 2, 1);
         for (; ZuZu66_10 < ZuZu66_10_end_1; ZuZu66_10++) {  SNK_GC();

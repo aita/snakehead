@@ -126,8 +126,7 @@ std::pair<str, str> splitext(std::variant<::snk::snakehead_files::PathLike*, str
 {
     SNK_LIB_FRAME(std::pair<str, str>);
 
-    str name = ::snk::snakehead_files::fspath(p);
-            SNK_ROOTS_IN(py::ctx(), p, name, (Int) dot, (char32_t) code_1);
+    str name = ::snk::snakehead_files::fspath(p);  SNK_ROOTS_IN(py::ctx(), p, name, (Int) dot);
     std::int64_t start = name.rfind("/").value() + 1;
     Int dot = name.rfind(".");  SNK_KEEP(dot);
     if (dot >= py::small(start)) {
@@ -135,12 +134,11 @@ std::pair<str, str> splitext(std::variant<::snk::snakehead_files::PathLike*, str
         while (py::small(i) < dot) {
             // L91: if name[i] != ".":
             //          return name[:dot], name[dot:]
-            char32_t code_1{};  SNK_KEEP(code_1);
+            char32_t code_1{};
             SNK_REQUIRE(name.code(i, code_1), 91);
             if (code_1 != U'.') {
                 return {name.slice(0, dot), name.slice(dot, py::len(name))};
             }
-                    SNK_DROP(code_1);
             i += 1;
         }
     }
@@ -277,11 +275,11 @@ str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> path)
 {
     str name = ::snk::snakehead_files::fspath(path);
             SNK_ROOTS_IN(py::ctx(), path, name, (list<str>) parts, (Int) i, (Int) end,
-                    (str) variable, (Optional<str>) value);
+                    (Optional<str>) value);
     if (!name.contains("$")) {
         return name;
     }
-    list<str> parts;  SNK_KEEP(parts);
+    list<str> parts = list<str>::to_fill();  SNK_KEEP(parts);
     Int i = 0;  SNK_KEEP(i);
     std::int64_t n = py::len(name).value();
     while (i < py::small(n)) {
@@ -291,24 +289,24 @@ str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> path)
             continue;
         }
         Int end;  SNK_KEEP(end);
-        str variable;  SNK_KEEP(variable);
+        str variable;
         if (i.value() + 1 < n && name.code_unchecked(i.value() + 1) == U'{') {
             end = name.find("}", i.value() + 2);  SNK_KEEP(end);
             if (end < 0) {
                 parts.append(name.slice(i, py::len(name)));
                 break;
             }
-            variable = name.slice(i.value() + 2, end);  SNK_KEEP(variable);
+            variable = name.slice(i.value() + 2, end);
             end += 1;  SNK_KEEP(end);
         } else {
             end = py::small(i.value() + 1);  SNK_KEEP(end);
             while (end < py::small(n) && posixpath::_is_word(name.unchecked(end.value()))) {
                 end += 1;  SNK_KEEP(end);
             }
-            variable = name.slice(i.value() + 1, end);  SNK_KEEP(variable);
+            variable = name.slice(i.value() + 1, end);
         }
         Optional<str> value = ::snk::snakehead_osbase::environ_->get(variable,
-                Optional<str>{py::nothing});  SNK_KEEP(value); SNK_DROP(variable);
+                Optional<str>{py::nothing});  SNK_KEEP(value);
         parts.append(value == none ? name.slice(i, end) : *value);  SNK_DROP(value);
         i = end;  SNK_KEEP(i);
     }
@@ -373,22 +371,22 @@ str realpath(std::variant<::snk::snakehead_files::PathLike*, str> filename,
     str name = ::snk::snakehead_files::fspath(filename);
     bool missing = strict.index() == 0;
             SNK_ROOTS_IN(py::ctx(), filename, strict, name, (list<str>) rest, (Int) count,
-                    (str) value_1, (str) path, (dict<str, str>) resolved, (set<str>) pending,
-                    (str) part, (str) newpath, (str) target, (list<str>) parts);
+                    (str) path, (dict<str, str>) resolved, (set<str>) pending, (str) part,
+                    (str) newpath, (str) target, (list<str>) parts);
     bool strictly = strict.index() == 1 ? *std::get_if<1>(&strict) : true;  SNK_DROP(strict);
     list<str> rest = name.split("/");  SNK_KEEP(rest); SNK_CHECK(219);
     rest.reverse();
     Int count = py::len(rest);  SNK_KEEP(count);
     // L222: path = "/" if name.startswith("/") else getcwd()
-    str value_1;  SNK_KEEP(value_1);
+    str value_1;
     if (name.startswith("/")) {
-        value_1 = "/";  SNK_KEEP(value_1);
+        value_1 = "/";
     } else {
         str getcwd_1 = ::snk::snakehead_osbase::getcwd();  SNK_CHECK(222);
-        value_1 = getcwd_1;  SNK_KEEP(value_1);
+        value_1 = getcwd_1;
     }
             SNK_DROP(name);
-    str path = value_1;  SNK_KEEP(path); SNK_DROP(value_1);
+    str path = value_1;  SNK_KEEP(path);
     dict<str, str> resolved;  SNK_KEEP(resolved);
     set<str> pending;  SNK_KEEP(pending);
     while (count > 0) {
@@ -506,7 +504,7 @@ str relpath(std::variant<::snk::snakehead_files::PathLike*, str> path,
             : ::snk::snakehead_files::fspath(
             py::union_cast<std::variant<::snk::snakehead_files::PathLike*, str>>(start));
             SNK_KEEP(begin);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     // L279: [x for x in abspath(begin).split("/") if x]
     str abspath_1 = posixpath::abspath(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, begin});
@@ -518,7 +516,7 @@ str relpath(std::variant<::snk::snakehead_files::PathLike*, str> path,
         }
     }
     list<str> start_parts = comp;  SNK_KEEP(start_parts); SNK_DROP(comp);
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     // L280: [x for x in abspath(name).split("/") if x]
     str abspath_2 = posixpath::abspath(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, name});
@@ -567,12 +565,12 @@ str commonpath(Iterator<str>* paths)
     SNK_LIB_FRAME(str);
 
     // L296: names = list(paths)
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     str elt;
     Iterator<str>* generator_1 = paths;
             SNK_ROOTS_IN(py::ctx(), paths, comp, elt, generator_1, (list<str>) names, (str) path,
-                    (str) path_item_1, (list<str>) comp_2, (list<str>) common,
-                    (py::shadow::ErasedWide) held, (str) path_item_2, (list<str>) comp_3);
+                    (list<str>) comp_2, (list<str>) common, (py::shadow::ErasedWide) held,
+                    (list<str>) comp_3);
     while (generator_1->next(elt)) {  SNK_KEEP(elt);
         comp.append(elt);
     }
@@ -586,7 +584,7 @@ str commonpath(Iterator<str>* paths)
             SNK_DROP(generator_1, comp, elt);
     bool absolute = names.unchecked(0).startswith("/");
     str path;  SNK_KEEP(path);
-    for (str path_item_1 : names) {  SNK_KEEP(path_item_1);
+    for (str path_item_1 : names) {
         path = path_item_1;  SNK_KEEP(path);
         if (path.startswith("/") != absolute) {
             // L302: raise ValueError("Can't mix absolute and relative paths")
@@ -594,7 +592,7 @@ str commonpath(Iterator<str>* paths)
                     py::box(str("Can't mix absolute and relative paths"))), 302);
         }
     }
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     // L303: [c for c in names[0].split("/") if c and c != "."]
     list<str> tmp_1 = names.unchecked(0).split("/");  SNK_CHECK(303);
     for (str c : tmp_1) {
@@ -606,11 +604,11 @@ str commonpath(Iterator<str>* paths)
     {
         auto&& held = names.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
                 SNK_KEEP(held);
-        for (str path_item_2 : held) {  SNK_KEEP(path_item_2);
+        for (str path_item_2 : held) {
             path = path_item_2;  SNK_KEEP(path);
             // L305: common = common[: _common(common, [c for c in path.split("/") if c and c !=
             //         "."])]
-            list<str> comp_3;  SNK_KEEP(comp_3);
+            list<str> comp_3 = list<str>::to_fill();  SNK_KEEP(comp_3);
             list<str> tmp_2 = path.split("/");  SNK_CHECK(305);
             for (str c_2 : tmp_2) {
                 if (py::len(c_2) != 0 && c_2 != ".") {
@@ -707,12 +705,11 @@ str commonprefix(Iterator<str>* m)
     SNK_LIB_FRAME(str);
 
     // L405: names = list(m)
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     str elt;
     Iterator<str>* generator_1 = m;
             SNK_ROOTS_IN(py::ctx(), m, comp, elt, generator_1, (list<str>) names, (str) s1,
-                    (str) s2, (py::shadow::ErasedWide) held, (str) counted410_16,
-                    (py::shadow::ErasedWide) held_2);
+                    (str) s2, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
     while (generator_1->next(elt)) {  SNK_KEEP(elt);
         comp.append(elt);
     }
@@ -725,8 +722,8 @@ str commonprefix(Iterator<str>* m)
     str s2 = py::list_max(names);  SNK_KEEP(s2); SNK_DROP(names); SNK_CHECK(409);
     std::int64_t count410_16 = 0;
     {
-        auto&& held = s1.chars();  SNK_KEEP(held);
-        for (str counted410_16 : held) {  SNK_KEEP(counted410_16);
+        auto&& held = s1.each_char();  SNK_KEEP(held);
+        for (str counted410_16 : held) {
             auto held_2 = std::pair<Int, str>{count410_16, counted410_16};  SNK_KEEP(held_2);
             auto& [i, c] = held_2;
             count410_16 += 1;

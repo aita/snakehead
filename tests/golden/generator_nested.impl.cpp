@@ -373,7 +373,7 @@ list<Int> scaled(list<Int> xs, Int k)
 
     fn<Iterator<Int>*(Int)> each = each_closure_0{xs, offset, k};
 
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     Int y;  SNK_ROOTS(each, comp, y, (Iterator<Int>*) result_1, (Iterator<Int>*) generator_1);
     // L15: [y for y in each(1)]
 

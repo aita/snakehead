@@ -186,26 +186,26 @@ f 111 116 11 f
 119 12 def m(v):
 125 13 match v:
 130 14 case {"a": x, **rest}: return x, rest
-165 15 return None
-f 120 166 12 m
-169 3 """dict(x), {**x}, f(**x), update(x) and a mapping pattern of a class below dict with a __getitem__, keys() or get() of its own."""
-188 0 
-192 16 for c in (D, Ks, G):
-199 17 d = c(a=1, b=2)
-205 18 out = [dict(d), {**d}, f(**d), {"z": 0} | d, m(d)]
-g 217
-218 18 out = [dict(d), {**d}, f(**d), {"z": 0} | d, m(d)]
-234 19 e = {}; e.update(d); out.append(e)
-244 20 n = c(); n.update(d); out.append(sorted(n.items()))
-262 21 print(c.__name__, out)
-270 24 print(dict(Low(k=3)), dict(D(D(a=1))), D({"a": 1}).copy())
-f 170 293 1 <module>
-297 3 """dict(x), {**x}, f(**x), update(x) and a mapping pattern of a class below dict with a __getitem__, keys() or get() of its own."""
-g 373
-374 3 """dict(x), {**x}, f(**x), update(x) and a mapping pattern of a class below dict with a __getitem__, keys() or get() of its own."""
-g 389
-390 3 """dict(x), {**x}, f(**x), update(x) and a mapping pattern of a class below dict with a __getitem__, keys() or get() of its own."""
-g 392
-393 3 """dict(x), {**x}, f(**x), update(x) and a mapping pattern of a class below dict with a __getitem__, keys() or get() of its own."""
-g 408
-409 3 """dict(x), {**x}, f(**x), update(x) and a mapping pattern of a class below dict with a __getitem__, keys() or get() of its own."""
+166 15 return None
+f 120 167 12 m
+170 3 """dict(x), {**x}, f(**x), update(x) and a mapping pattern of a class below dict with a __getitem__, keys() or get() of its own."""
+189 0 
+193 16 for c in (D, Ks, G):
+200 17 d = c(a=1, b=2)
+206 18 out = [dict(d), {**d}, f(**d), {"z": 0} | d, m(d)]
+g 218
+219 18 out = [dict(d), {**d}, f(**d), {"z": 0} | d, m(d)]
+235 19 e = {}; e.update(d); out.append(e)
+245 20 n = c(); n.update(d); out.append(sorted(n.items()))
+263 21 print(c.__name__, out)
+271 24 print(dict(Low(k=3)), dict(D(D(a=1))), D({"a": 1}).copy())
+f 171 294 1 <module>
+298 3 """dict(x), {**x}, f(**x), update(x) and a mapping pattern of a class below dict with a __getitem__, keys() or get() of its own."""
+g 374
+375 3 """dict(x), {**x}, f(**x), update(x) and a mapping pattern of a class below dict with a __getitem__, keys() or get() of its own."""
+g 390
+391 3 """dict(x), {**x}, f(**x), update(x) and a mapping pattern of a class below dict with a __getitem__, keys() or get() of its own."""
+g 393
+394 3 """dict(x), {**x}, f(**x), update(x) and a mapping pattern of a class below dict with a __getitem__, keys() or get() of its own."""
+g 409
+410 3 """dict(x), {**x}, f(**x), update(x) and a mapping pattern of a class below dict with a __getitem__, keys() or get() of its own."""

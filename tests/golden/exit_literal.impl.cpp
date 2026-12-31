@@ -78,7 +78,7 @@ str narrowed()
 {
     SNK_DEF("narrowed", 31, str);
     SNK_ROOTS((py::stack<Quiet>) quiet_obj, (Optional<Int>) x, (py::shadow::ErasedWide) held,
-            (Int) tmp_1, (str) value_1, (str) tmp_2);
+            (Int) tmp_1, (str) tmp_2);
 
     py::stack<Quiet> quiet_obj;  SNK_KEEP(quiet_obj);
     Optional<Int> x = Optional<Int>{py::nothing};  SNK_KEEP(x);
@@ -93,12 +93,12 @@ str narrowed()
     }
             SNK_PASS();
     // L36: return "none" if x is None else str(x + 1)
-    str value_1;  SNK_KEEP(value_1);
+    str value_1;
     if (x == none) {
-        value_1 = "none";  SNK_KEEP(value_1);
+        value_1 = "none";
     } else {
         str tmp_2 = py::to_str(*x + 1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(36);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        value_1 = tmp_2;
     }
     return value_1;
 }

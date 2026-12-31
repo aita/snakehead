@@ -887,10 +887,10 @@ def _deque_items(d, state):
 def _deque_items_reversed(d, state):
     i = len(d)
     while True:
+        if i == 0:   # (looked at before the state, unlike _deque_items, as CPython's does)
+            return
         if d._snk_state != state:
             raise RuntimeError("deque mutated during iteration")
-        if i == 0:
-            return
         i -= 1
         yield d[i]
 

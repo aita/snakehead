@@ -660,7 +660,7 @@ void snk_h_top()
     Any tmp_27 = py::box(deque_3);  SNK_KEEP(tmp_27); SNK_CHECK_GC(18);
     Any held18_5 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_27});
             SNK_KEEP(held18_5); SNK_CHECK_GC(18);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     Any elt;  SNK_KEEP(elt);
     ::snk::_dyn_collections::deque* deque_4 =
             py::init_rooted(py::make<::snk::_dyn_collections::deque>(), py::box(str("xy")), Any());

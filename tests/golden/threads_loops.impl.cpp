@@ -96,7 +96,7 @@ list<Item*> items(Int k)
 {
     SNK_DEF("items", 28, list<Item*>);
 
-    list<Item*> comp;  SNK_ROOTS(k, comp);
+    list<Item*> comp = list<Item*>::to_fill();  SNK_ROOTS(k, comp);
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(29);
         const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -113,7 +113,7 @@ Int churn(Int k)
 {
     SNK_DEF("churn", 45, Int);
 
-    list<str> kept;
+    list<str> kept = list<str>::to_fill();
     py::ListNote kept_own_1 = kept.look();
     // L47: for i in range(k):
     //          kept.append(f"{i}")
@@ -125,7 +125,7 @@ Int churn(Int k)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(kept, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(kept, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -187,8 +187,8 @@ void replaces(Int rounds)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
+            SNK_ROOTS((py::RangeLoop<true>) i_range_1, (Int) i_big_1, (py::shadow::ErasedWide) held,
+                    (py::shadow::ErasedWide) held_2);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -282,8 +282,8 @@ void reads(Int rounds, list<Int> out_)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(out_, n, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (Item*) x, (py::shadow::ErasedWide) held, (Item*) x_item_4,
+            SNK_ROOTS(out_, n, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Item*) x,
+                    (py::shadow::ErasedWide) held, (Item*) x_item_4,
                     (py::shadow::ErasedWide) held_2, (Item*) x_item_5,
                     (py::shadow::ErasedWide) held_3, (Item*) x_item_6,
                     (py::shadow::ErasedWide) held_4, (Item*) counted82_20, (Int) k,
@@ -465,7 +465,8 @@ Int own()
         auto held = py::load(py::load_global(threads_loops::s)->a);  SNK_KEEP(held);
         for (Item* x : held) {  SNK_KEEP(x); SNK_GC_POLL(95);
             py::store(py::load_global(threads_loops::s)->a,
-                    py::stored<list<Item*>>(py::load_global(threads_loops::s), list<Item*>()));
+                    py::stored<list<Item*>>(py::load_global(threads_loops::s),
+                    list<Item*>::to_fill()));
             threads_loops::churn(30);  SNK_CHECK(97);
             // L98: n += check(x)
             Int check_1 = threads_loops::check(x);  SNK_CHECK(98);
@@ -491,10 +492,10 @@ void main()
 {
     SNK_DEF("main", 105, void);
 
-    list<Int> out_;
+    list<Int> out_ = list<Int>::to_fill();
     // L107: ts = [Thread(target=reads, args=(150, out)) for _ in range(3)] +
     //         [Thread(target=replaces, args=(400,))]
-    list<::snk::threading::Thread*> comp;
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
             SNK_ROOTS(out_, comp, (fn<void()>) _call2_1, (fn<void()>) _call1_1,
                     (::snk::threading::Thread*) thread_2, (list<::snk::threading::Thread*>) ts,
                     (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,

@@ -73,7 +73,7 @@ cycles in a chain of twenty-one.
   type says.
 - An array of C floats (`'f'`), one of unsigned longs, a negative index, an int past 62 bits, a field not set: the loop itself does those rounds.
 
-`--no-opt=quick` (`SNAKEHEAD_NO_OPT=quick`) is without the copies, as a build for size is.
+`-X no-opt=quick` (`SNAKEHEAD_NO_OPT=quick`) is without the copies, as a build for size is.
 
 ## Measured
 

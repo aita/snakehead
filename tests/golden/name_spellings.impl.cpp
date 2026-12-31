@@ -242,7 +242,7 @@ void classes()
     Shape_* s = py::init_rooted(py::make<Shape_>(), 4, 3);  SNK_KEEP(s); SNK_GC();
     // L102: print(s, s._area(), [k for k in s._corners()], type(s).__name__)
     Int print_arg1 = s->_area();  SNK_KEEP(print_arg1);
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int k;  SNK_KEEP(k);
     name_spellings::Shape_ZuZucorners* Shape_corners_1 =
             py::make<name_spellings::Shape_ZuZucorners>(s);  SNK_KEEP(Shape_corners_1);
@@ -262,7 +262,7 @@ void classes()
                 SNK_CHECK_GC(103);
     }
     bool snk_u_1 = static_cast<Color_>(member_1) == Color_::GREEN;
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     {
         auto&& held = enum_members_(Color_{});  SNK_KEEP(held); SNK_GC();
         for (Color_ c : held) {  SNK_KEEP(c); SNK_GC_POLL(103);

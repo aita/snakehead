@@ -189,7 +189,7 @@ Int snk_h_cached_double(Int how, Q* q, Int k)
     SNK_LIB_FRAME(Int);
 
     std::tuple<Int, Q*, Int> key = std::tuple<Int, Q*, Int>{how, q, k};
-    Int result;  SNK_ROOTS_IN(py::ctx(), q, k, key, result, (Int) tmp_3);
+    Int result;  SNK_ROOTS_IN(py::ctx(), q, k, key, result);
     // L33: functools.lru_cache(maxsize=3, typed=False)
 
     bool tmp_1 = functools_cache_objects::snk_h_cache_double.contains(key);  SNK_CHECK(33);
@@ -217,8 +217,7 @@ Int snk_h_cached_double(Int how, Q* q, Int k)
     bool tmp_2 = !functools_cache_objects::snk_h_cache_double.contains(key);  SNK_CHECK(33);
     if (tmp_2) {
         // L33: functools.lru_cache(maxsize=3, typed=False)
-        Int tmp_3 = py::len(functools_cache_objects::snk_h_cache_double);
-                SNK_KEEP(tmp_3); SNK_CHECK(33);
+        Int tmp_3 = py::len(functools_cache_objects::snk_h_cache_double);  SNK_CHECK(33);
         if (tmp_3 >= 3) {
             functools_cache_objects::snk_h_cache_double.drop_first();  SNK_CHECK(33);
         }
@@ -512,7 +511,7 @@ void snk_h_top()
             py::line_arg(cached_show_4),
             py::line_arg(cached_show_5));
             SNK_DROP(cached_show_1, cached_show_2, cached_show_3, cached_show_4, cached_show_5);
-            SNK_CHECK_GC(55);
+            SNK_CHECK_GC(50);
     // L57: print(Q(3).twice(), Q(3).twice(), double(Q(3), 3), double.cache_info())
     Int twice_1 = py::init(py::make<Q>(), 3)->twice();  SNK_KEEP(twice_1); SNK_CHECK(57);
     Int twice_2 = py::init(py::make<Q>(), 3)->twice();  SNK_KEEP(twice_2); SNK_CHECK(57);

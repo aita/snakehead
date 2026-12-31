@@ -158,7 +158,7 @@ Int lambda_closure_2::operator()(Int x)
 // L37: def one(k: int) -> Iterator[int]:
 Iterator<Int>* one(Int k)
 {
-    SNK_DEF("one", 37, Iterator<Int>*);  SNK_ROOTS(k, (fn<Int(Int)>) snk_u);
+    SNK_DEF("one", 37, Iterator<Int>*);  SNK_ROOTS((fn<Int(Int)>) snk_u);
 
     if (k == 0) {
         return py::iter_list(list<Int>{1, 2, 3});

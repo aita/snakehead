@@ -37,25 +37,26 @@ Any Box::pick(Any x, Any bind)
         y = list<Any>{x};  SNK_KEEP(y);
         is_set_y = true;
     }
+    bool missed = false;
     SNK_TRY {
         // L28: return y
         if (!is_set_y) {
-            SNK_RAISE(py::exception_with<UnboundLocalError>(
-                    py::box(
-                    str(
-                    "cannot access local variable 'y' where it is not associated with a value"))),
-                    28);
+            missed = true;
+            return;
         }
         list<Any> read28 = y;
         result = py::box(read28);  SNK_KEEP(result); SNK_GC();
         returning = true;
     } SNK_EXCEPT(UnboundLocalError) {
         returning = false;
-        result = x;  SNK_KEEP(result);
-        returning = true;
-    } SNK_END_GUARD  SNK_DROP(x, y); py::expect_none_left();
+        missed = true;
+    } SNK_END_GUARD  SNK_DROP(y); py::expect_none_left(); SNK_GC();
+    if (missed) {
+        return x;
+    }
+            SNK_DROP(x);
     if (returning)
-        return result;  SNK_DROP(result); SNK_GC();
+        return result;  SNK_DROP(result);
     return Any();
 }
 
@@ -72,15 +73,12 @@ Any Box::snk_h_ov200_pick(Int x, bool bind)
         y = list<Int>{x};
         is_set_y = true;
     }
-            SNK_ROOTS(this, x, result, y, (list<Int>) read28, (Any) tmp_1);
+    bool missed = false;  SNK_ROOTS(this, x, result, y, (list<Int>) read28, (Any) tmp_1);
     SNK_TRY {
         // L28: return y
         if (!is_set_y) {
-            SNK_RAISE(py::exception_with<UnboundLocalError>(
-                    py::box(
-                    str(
-                    "cannot access local variable 'y' where it is not associated with a value"))),
-                    28);
+            missed = true;
+            return;
         }
         list<Int> read28 = y;  SNK_KEEP(read28);
         Any tmp_1 = py::dyn::box_list(read28, "list[int]");
@@ -89,9 +87,12 @@ Any Box::snk_h_ov200_pick(Int x, bool bind)
         returning = true;
     } SNK_EXCEPT(UnboundLocalError) {
         returning = false;
-        result = py::box(x);  SNK_KEEP(result); SNK_GC();
-        returning = true;
-    } SNK_END_GUARD  SNK_DROP(x, y); SNK_PASS();
+        missed = true;
+    } SNK_END_GUARD  SNK_DROP(y); SNK_PASS();
+    if (missed) {
+        return py::box(x);
+    }
+            SNK_DROP(x);
     if (returning)
         return result;  SNK_DROP(result);
     return Any();
@@ -110,15 +111,12 @@ Any Box::snk_h_ov250_pick(str x, bool bind)
         y = list<str>{x};
         is_set_y = true;
     }
-            SNK_ROOTS(this, x, result, y, (list<str>) read28, (Any) tmp_1);
+    bool missed = false;  SNK_ROOTS(this, x, result, y, (list<str>) read28, (Any) tmp_1);
     SNK_TRY {
         // L28: return y
         if (!is_set_y) {
-            SNK_RAISE(py::exception_with<UnboundLocalError>(
-                    py::box(
-                    str(
-                    "cannot access local variable 'y' where it is not associated with a value"))),
-                    28);
+            missed = true;
+            return;
         }
         list<str> read28 = y;  SNK_KEEP(read28);
         Any tmp_1 = py::dyn::box_list(read28, "list[str]");
@@ -127,9 +125,12 @@ Any Box::snk_h_ov250_pick(str x, bool bind)
         returning = true;
     } SNK_EXCEPT(UnboundLocalError) {
         returning = false;
-        result = py::box(x);  SNK_KEEP(result); SNK_GC();
-        returning = true;
-    } SNK_END_GUARD  SNK_DROP(x, y); SNK_PASS();
+        missed = true;
+    } SNK_END_GUARD  SNK_DROP(y); SNK_PASS();
+    if (missed) {
+        return py::box(x);
+    }
+            SNK_DROP(x);
     if (returning)
         return result;  SNK_DROP(result);
     return Any();
@@ -224,23 +225,22 @@ Any alone(bool bind)
         y = 1;
         is_set_y = true;
     }
-            SNK_ROOTS(result);
+    bool missed = false;
     SNK_TRY {
         if (!is_set_y) {
             // L37: y
-            SNK_RAISE(py::exception_with<UnboundLocalError>(
-                    py::box(
-                    str(
-                    "cannot access local variable 'y' where it is not associated with a value"))),
-                    37);
+            missed = true;
+            return;
         }
         // L37: y
     } SNK_EXCEPT(UnboundLocalError) {
-        result = py::box(str("a name alone is read"));  SNK_KEEP(result); SNK_GC();
-        returning = true;
-    } SNK_END_GUARD  py::expect_none_left();
+        missed = true;
+    } SNK_END_GUARD  SNK_ROOTS(result); py::expect_none_left(); SNK_GC();
+    if (missed) {
+        return py::box(str("a name alone is read"));
+    }
     if (returning)
-        return result;  SNK_DROP(result); SNK_GC();
+        return result;  SNK_DROP(result);
     return py::box(str("bound"));
 }
 

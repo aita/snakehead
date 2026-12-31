@@ -43,7 +43,7 @@ void outer(Int base)
     scale = Int();
 
     fn<str(Int, tuple_of<Int>, Int, str)> f = f_closure_0{};
-            SNK_ROOTS(scale, f_k_default, f, (str) result_1, (str) result_2, (str) result_3,
+            SNK_ROOTS(f_k_default, f, (str) result_1, (str) result_2, (str) result_3,
                     (list<Int>) xs, (str) result_4);
     // L11: print(f(1))
 

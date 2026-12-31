@@ -86,8 +86,7 @@ SNK_SMALL bytes Compress_::flush(Int mode)
 
     // L196: if _c_int(mode) == Z_NO_FLUSH:
     //           return b""
-    Int _c_int_1 = zlib::_c_int(mode);  SNK_CHECK(196);
-            SNK_ROOTS_IN(py::ctx(), this, mode, _c_int_1);
+    Int _c_int_1 = zlib::_c_int(mode);  SNK_CHECK(196);  SNK_ROOTS_IN(py::ctx(), this, mode);
     if (_c_int_1 == Z_NO_FLUSH) {
         return py::bytes_literal<"">();
     }
@@ -312,13 +311,13 @@ bytes decompress(bytes data, Int wbits, Int bufsize)
     // L378: if _c_ssize_t(bufsize) < 0:
     //           raise ValueError("bufsize must be non-negative")
     Int _c_ssize_t_1 = zlib::_c_ssize_t(bufsize);  SNK_CHECK(378);
-            SNK_ROOTS_IN(py::ctx(), data, wbits, bufsize, _c_ssize_t_1);
+            SNK_ROOTS_IN(py::ctx(), data, bufsize);
     if (_c_ssize_t_1 < 0) {
         // L379: raise ValueError("bufsize must be non-negative")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("bufsize must be non-negative"))),
                 379);
     }
-    Any reply = py::zlib::decompress(data, wbits, bufsize);  SNK_DROP(bufsize, wbits);
+    Any reply = py::zlib::decompress(data, wbits, bufsize);  SNK_DROP(bufsize);
     zlib::_check(reply);  SNK_CHECK(381);
     // L382: return _data(reply)
     bytes tmp_1 = py::zlib::data(reply);  SNK_CHECK(382);

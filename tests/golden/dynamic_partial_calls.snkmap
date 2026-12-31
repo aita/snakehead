@@ -109,24 +109,37 @@ g 448
 456 34 for f, args, kwargs in [
 457 35 (functools.partial(three), (), {}),
 458 34 for f, args, kwargs in [
+459 35 (functools.partial(three), (), {}),
+460 34 for f, args, kwargs in [
+461 35 (functools.partial(three), (), {}),
 462 36 (functools.partial(three, 1, 2), (3,), {}),
 g 469
 470 36 (functools.partial(three, 1, 2), (3,), {}),
 478 34 for f, args, kwargs in [
 479 36 (functools.partial(three, 1, 2), (3,), {}),
 480 34 for f, args, kwargs in [
+481 36 (functools.partial(three, 1, 2), (3,), {}),
+482 34 for f, args, kwargs in [
+483 36 (functools.partial(three, 1, 2), (3,), {}),
 484 37 (functools.partial(three, 1), (), {"a": 2}),
 g 491
 492 37 (functools.partial(three, 1), (), {"a": 2}),
 500 34 for f, args, kwargs in [
 501 37 (functools.partial(three, 1), (), {"a": 2}),
 502 34 for f, args, kwargs in [
+503 37 (functools.partial(three, 1), (), {"a": 2}),
+505 34 for f, args, kwargs in [
+506 37 (functools.partial(three, 1), (), {"a": 2}),
 507 38 (functools.partial(three, 1), (), {"d": 2}),
 g 514
 515 38 (functools.partial(three, 1), (), {"d": 2}),
 523 34 for f, args, kwargs in [
 524 38 (functools.partial(three, 1), (), {"d": 2}),
 525 34 for f, args, kwargs in [
+526 38 (functools.partial(three, 1), (), {"d": 2}),
+528 34 for f, args, kwargs in [
+529 38 (functools.partial(three, 1), (), {"d": 2}),
+530 34 for f, args, kwargs in [
 545 40 try:
 547 41 print(f(*args, **kwargs))
 l 546 554

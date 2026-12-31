@@ -1,0 +1,29 @@
+Random.__init__: noraise; noalloc
+Random.below: may raise ZeroDivisionError; may allocate: line 12 makes an int that has no range (`self.x` is a field of plain int), which may be a big int, which allocates
+drive: may raise ZeroDivisionError, IndexError, AssertionError, KeyError, OverflowError, RuntimeError, MemoryError; may allocate: line 18 allocates a dict
+changed: may raise OverflowError, MemoryError, IndexError, KeyError; may allocate: line 90 allocates a list
+text: noraise; may allocate: line 122 allocates a str
+long_text: noraise; may allocate: line 126 allocates a str
+wide_text: may raise MemoryError, OverflowError; may allocate: line 130 allocates a str
+whole: noraise; may allocate: line 134 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+huge: noraise; may allocate: line 138 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+low_bits: noraise; may allocate: line 142 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+real: may raise OverflowError; noalloc
+pair: noraise; may allocate: line 150 makes an int that has no range (`i` is a parameter of plain int), which may be a big int, which allocates
+mixed: noraise; may allocate: line 154 allocates a str
+nested: may raise OverflowError; may allocate: line 158 calls long_text, which allocates a str (line 126)
+main: may raise ZeroDivisionError, IndexError, AssertionError, KeyError, OverflowError, RuntimeError, MemoryError; may allocate: line 162 allocates a list
+$init: may raise ZeroDivisionError, IndexError, AssertionError, KeyError, OverflowError, RuntimeError, MemoryError; may allocate: line 192 calls main, which allocates a list (line 162)
+$start: may raise ZeroDivisionError, IndexError, AssertionError, KeyError, OverflowError, RuntimeError, MemoryError; may allocate: line 192 calls $init, which calls main, which allocates a list (line 162)
+place (line 21): noraise; noalloc
+store (line 27): may raise IndexError; may allocate: line 28 calls a function value, which may do anything
+place (line 21): noraise; noalloc
+store (line 27): may raise IndexError; may allocate: line 28 calls a function value, which may do anything
+place (line 21): noraise; noalloc
+store (line 27): may raise IndexError; may allocate: line 28 calls a function value, which may do anything
+place (line 21): noraise; noalloc
+store (line 27): may raise IndexError; may allocate: line 28 calls a function value, which may do anything
+place (line 21): noraise; noalloc
+store (line 27): may raise IndexError; may allocate: line 28 calls a function value, which may do anything
+place (line 21): noraise; noalloc
+store (line 27): may raise IndexError; may allocate: line 28 calls a function value, which may do anything

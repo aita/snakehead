@@ -33,7 +33,7 @@ void change(::snk::threading::Event* done)
 {
     SNK_DEF("change", 13, void);
 
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     py::ListNote comp_own_1 = comp.look();
             SNK_ROOTS(done, comp, (list<str>) new_, (set<Int>) keys, (set<Int>) comp_2,
                     (dict<Int, Int>) comp_3);
@@ -95,7 +95,7 @@ void look(::snk::threading::Event* done, list<str> torn)
 {
     SNK_DEF("look", 35, void);
 
-    list<Int> none;
+    list<Int> none = list<Int>::to_fill();
     set<Int> no_keys;
     dict<Int, Int> no_table;
     py::ListNote torn_own_1 = torn.look();
@@ -108,11 +108,11 @@ void look(::snk::threading::Event* done, list<str> torn)
                     (std::pair<str, Int>) tmp_10, (std::pair<str, Int>) tmp_11,
                     (std::pair<str, Int>) tmp_12, (std::pair<str, Int>) tmp_14,
                     (std::pair<str, Int>) tmp_16, (std::pair<str, Int>) tmp_17,
-                    (std::pair<str, Int>) tmp_18, (Int) value_2, (std::pair<str, Int>) tmp_20,
+                    (std::pair<str, Int>) tmp_18, (std::pair<str, Int>) tmp_20,
                     (std::pair<str, Int>) tmp_22, (list<std::pair<str, Int>>) sizes,
                     (py::shadow::ErasedWide) held);
     while (!done->is_set()) {  SNK_GC_POLL(39);
-        list<Int> more;  SNK_KEEP(more);
+        list<Int> more = list<Int>::to_fill();  SNK_KEEP(more);
         more.extend(py::load_global(threads_whole_reads::ONES));
         more += py::load_global(threads_whole_reads::ONES);  SNK_KEEP(more);
         // L43: sizes = [
@@ -152,7 +152,7 @@ void look(::snk::threading::Event* done, list<str> torn)
         std::pair<str, Int> tmp_4 = std::pair<str, Int>{"spread",
                 threads_whole_reads::count(tuple_of<Int>::of(
                 py::spread(py::load_global(threads_whole_reads::ONES))))};  SNK_KEEP(tmp_4);
-        list<Int> part_display;  SNK_KEEP(part_display);
+        list<Int> part_display = list<Int>::to_fill();  SNK_KEEP(part_display);
         part_display.extend(py::load_global(threads_whole_reads::ONES));
         std::pair<str, Int> tmp_5 = std::pair<str, Int>{"display", py::len(part_display)};
                 SNK_KEEP(tmp_5); SNK_DROP(part_display);
@@ -186,13 +186,13 @@ void look(::snk::threading::Event* done, list<str> torn)
         std::pair<str, Int> tmp_18 = std::pair<str, Int>{"join bytes",
                 py::len(py::bytes_literal<"">().join(py::load_global(threads_whole_reads::BYTES)))};
                 SNK_KEEP(tmp_18);
-        Int value_2;  SNK_KEEP(value_2);
+        Int value_2;
         if (py::len(py::load_global(threads_whole_reads::ONES)) != 0) {
             str tmp_19 = str(repr_text(py::load_global(threads_whole_reads::ONES)));  SNK_CHECK(60);
             value_2 = py::small(py::len(
-                    py::line_arg(tmp_19)).value() - 2 + 2);  SNK_KEEP(value_2);
+                    py::line_arg(tmp_19)).value() - 2 + 2);
         } else {
-            value_2 = Int(0);  SNK_KEEP(value_2);
+            value_2 = Int(0);
         }
         std::pair<str, Int> tmp_20 = std::pair<str, Int>{"repr", value_2};  SNK_KEEP(tmp_20);
         set<Int> tmp_21 = py::set_of(py::load_global(threads_whole_reads::KEYS));  SNK_CHECK(61);
@@ -243,10 +243,11 @@ void main()
 
     ::snk::threading::Event* done = py::init_rooted(py::make<::snk::threading::Event>());
             SNK_KEEP(done); SNK_GC();
-    list<str> torn;  SNK_KEEP(torn);
+    list<str> torn = list<str>::to_fill();  SNK_KEEP(torn);
     // L79: ts = [Thread(target=look, args=(done, torn)) for _ in range(2)] + [Thread(target=change,
     //         args=(done,))]
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp);
     for (std::int64_t ZuZu79_9 = 0; ZuZu79_9 < 2; ) {  SNK_GC_POLL(79);
         const std::int64_t ZuZu79_9_end_1 = py::range_block_end(ZuZu79_9, 2, 1);
         for (; ZuZu79_9 < ZuZu79_9_end_1; ZuZu79_9++) {  SNK_GC();
@@ -288,12 +289,11 @@ void snk_h_top()
 
     ::snk::threading::snk_h_init();  SNK_GC();
 
-    py::store_global(threads_whole_reads::ONES, py::stored_global<list<Int>>(list<Int>()));
-            SNK_GC();
-    py::store_global(threads_whole_reads::WORDS, py::stored_global<list<str>>(list<str>()));
-            SNK_GC();
-    py::store_global(threads_whole_reads::BYTES, py::stored_global<list<bytes>>(list<bytes>()));
-            SNK_GC();
+    py::store_global(threads_whole_reads::ONES, py::stored_global<list<Int>>(list<Int>::to_fill()));
+    py::store_global(threads_whole_reads::WORDS,
+            py::stored_global<list<str>>(list<str>::to_fill()));
+    py::store_global(threads_whole_reads::BYTES,
+            py::stored_global<list<bytes>>(list<bytes>::to_fill()));
     py::store_global(threads_whole_reads::KEYS, py::stored_global<set<Int>>(set<Int>()));  SNK_GC();
     py::store_global(threads_whole_reads::TABLE,
             py::stored_global<dict<Int, Int>>(dict<Int, Int>()));  SNK_GC();

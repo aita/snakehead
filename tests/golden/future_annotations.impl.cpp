@@ -92,7 +92,7 @@ Node* Node::add(Int value)
 {
     SNK_DEF("add", 18, Node*);  SNK_ROOTS(this, value, (Node*) child);
 
-    Node* child = py::init_rooted(py::make<Node>(), value, this->tree, list<Node*>());
+    Node* child = py::init_rooted(py::make<Node>(), value, this->tree, list<Node*>::to_fill());
             SNK_KEEP(child); SNK_DROP(value); SNK_GC();
     this->children.append(child);  SNK_CHECK(20);
     if (this->tree != none) {
@@ -117,7 +117,7 @@ void Tree::init_(Int root_value)
     SNK_DEF("__init__", 34, void);
 
     this->count = 1;  SNK_ROOTS(this, root_value);
-    this->root = py::init_rooted(py::make<Node>(), root_value, nullptr, list<Node*>());
+    this->root = py::init_rooted(py::make<Node>(), root_value, nullptr, list<Node*>::to_fill());
             SNK_DROP(root_value); SNK_GC();
     this->root->tree = this;
 }
@@ -150,8 +150,7 @@ Node* Tree::deepest()
 // L50: def build(values: list[int]) -> Tree:
 Tree* build(list<Int> values)
 {
-    SNK_DEF("build", 50, Tree*);
-    SNK_ROOTS(values, (Tree*) tree, (Node*) node, (Int) v, (Node*) value_1);
+    SNK_DEF("build", 50, Tree*);  SNK_ROOTS(values, (Tree*) tree, (Node*) node, (Int) v);
 
     Tree* tree = py::init_rooted(py::make<Tree>(), 0);  SNK_KEEP(tree); SNK_CHECK_GC(51);
     Node* node = tree->root;  SNK_KEEP(node);
@@ -160,12 +159,12 @@ Tree* build(list<Int> values)
         Node* value_1;
         if (static_cast<std::int64_t>(v.low_bits() & 1ULL) == 0) {
             Node* add_1 = node->add(v);  SNK_CHECK(54);
-            value_1 = add_1;  SNK_KEEP(value_1);
+            value_1 = add_1;
         } else {
             Node* add_2 = tree->root->add(v);  SNK_CHECK(54);
-            value_1 = add_2;  SNK_KEEP(value_1);
+            value_1 = add_2;
         }
-        node = value_1;  SNK_KEEP(node); SNK_DROP(value_1);
+        node = value_1;  SNK_KEEP(node);
     }
     return tree;
 }
@@ -224,7 +223,7 @@ void main()
     Int depth_1 = future_annotations::depth(tree->root);  SNK_CHECK(72);
     py::print(snk_u_1, depth_1);  SNK_CHECK_GC(72);
     // L73: print([n.value for n in tree.root.walk()])
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Node* n = nullptr;
     future_annotations::Node_walk* Node_walk_1 =
             py::make<future_annotations::Node_walk>(tree->root);

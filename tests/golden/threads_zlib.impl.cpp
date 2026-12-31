@@ -36,7 +36,7 @@ void pack(Int seed)
         const std::int64_t turn_end_1 = py::range_block_end(turn, 4, 1);
         for (; turn < turn_end_1; turn++) {  SNK_GC();
             // L13: data = bytes([(i * i * seed + turn) % 251 for i in range(3000)]) * 40
-            list<Int> comp;  SNK_KEEP(comp);
+            list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
             py::ListNote comp_own_1 = comp.look();
             for (std::int64_t i = 0; i < 3000; i++) {  SNK_GC();
                 comp.append(py::own::mod<1>(
@@ -93,8 +93,7 @@ void churn(Int rounds)
     std::int64_t n_b_1 = 0;
     bool n_cut_1 = false;
     py::range_bounds(n_from_1, n_to_1, 1, n_a_1, n_b_1, nullptr, &n_cut_1);
-            SNK_ROOTS(n_from_1, n_to_1, (py::RangeLoop<true>) n_range_1, (Int) n_big_1,
-                    (str) tmp_1);
+            SNK_ROOTS((py::RangeLoop<true>) n_range_1, (Int) n_big_1, (str) tmp_1);
     if (n_cut_1) {
         py::RangeLoop<true> n_range_1 = py::RangeLoop<true>(n_from_1, n_to_1, 1);
                 SNK_KEEP(n_range_1); SNK_GC();
@@ -163,10 +162,9 @@ void snk_h_top()
     ::snk::threading::snk_h_init();  SNK_GC();
     ::snk::zlib::snk_h_init();
 
-    py::store_global(threads_zlib::results, py::stored_global<list<bytes>>(list<bytes>()));
-            SNK_GC();
-    py::store_global(threads_zlib::kept, py::stored_global<list<list<str>>>(list<list<str>>()));
-            SNK_GC();
+    py::store_global(threads_zlib::results, py::stored_global<list<bytes>>(list<bytes>::to_fill()));
+    py::store_global(threads_zlib::kept,
+            py::stored_global<list<list<str>>>(list<list<str>>::to_fill()));
     py::store_global(threads_zlib::lock,
             py::stored_global<::snk::threading::Lock*>(
             py::init(py::make<::snk::threading::Lock>())));
@@ -178,12 +176,12 @@ void snk_h_top()
     py::store_global(threads_zlib::shared,
             py::stored_global<::snk::zlib::Compress_*>(compressobj_1));
             SNK_DROP(compressobj_1); SNK_CHECK(30);
-    py::store_global(threads_zlib::pieces, py::stored_global<list<bytes>>(list<bytes>()));
-            SNK_GC();
+    py::store_global(threads_zlib::pieces, py::stored_global<list<bytes>>(list<bytes>::to_fill()));
 
     // L44: threads = [threading.Thread(target=pack, args=(s,)) for s in (3, 5, 7)] +
     //         [threading.Thread(target=churn, args=(20000,))]
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp);
 
     {
         auto held = list<Int>{3, 5, 7};  SNK_KEEP(held);
@@ -212,7 +210,8 @@ void snk_h_top()
     // L45: threads += [threading.Thread(target=feed, args=(n,)) for n in range(3)]
     list<::snk::threading::Thread*> old_1 = py::load_own_global(threads_zlib::threads);
             SNK_KEEP(old_1);
-    list<::snk::threading::Thread*> comp_2;  SNK_KEEP(comp_2);
+    list<::snk::threading::Thread*> comp_2 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_2);
     for (std::int64_t n = 0; n < 3; ) {  SNK_GC_POLL(45);
         const std::int64_t n_end_1 = py::range_block_end(n, 3, 1);
         for (; n < n_end_1; n++) {  SNK_GC();

@@ -20,7 +20,7 @@ PYPY = os.environ.get("PYPY", "pypy3")
 def build(job):
     name, mode = job
     out = os.path.join(OUT, mode, name)
-    command = [SNAKEHEAD, "build", os.path.join(HERE, name + ".py"), "--release", "-j", "1", "-o", out]
+    command = [SNAKEHEAD, "build", os.path.join(HERE, name + ".py"), "--release", "-j", "1", "--build-dir", out]
     done = subprocess.run(command + (["--dynamic"] if mode == "dynamic" else []), capture_output=True, text=True)
     if done.returncode:
         print(f"{name} ({mode}): {done.stdout[-1500:]}{done.stderr[-1500:]}", file=sys.stderr)

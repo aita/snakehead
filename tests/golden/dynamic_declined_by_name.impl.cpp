@@ -49,9 +49,9 @@ SNK_SMALL Int A::operator/(Any o)
 
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_eq_1{"__eq__"};
-    Any r = py::dyn::unbound();  SNK_ROOTS(o, r, (Any) me);
+    Any r = py::dyn::unbound();  SNK_ROOTS(o, (Any) me);
     Any me = py::box(this);  SNK_KEEP(me); SNK_CHECK_GC(15);
-    r = py::dyn::callmethod(site_eq_1, me, {o});  SNK_KEEP(r); SNK_CHECK(16);
+    r = py::dyn::callmethod(site_eq_1, me, {o});  SNK_CHECK(16);
     return 6;
 }
 

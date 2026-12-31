@@ -32,10 +32,10 @@ _snk_product_mixed_4: may raise OverflowError, ValueError, IndexError; may alloc
 _product_4: noraise; may allocate: line 656 is a generator, whose call allocates its frame
 permutations: may raise OverflowError, ValueError, IndexError; may allocate: line 671 allocates a list
 _permutations: may raise IndexError; may allocate: line 679 is a generator, whose call allocates its frame
-combinations: may raise OverflowError, ValueError, IndexError; may allocate: line 720 allocates a list
-_combinations: may raise IndexError; may allocate: line 723 is a generator, whose call allocates its frame
-combinations_with_replacement: may raise OverflowError, ValueError, IndexError; may allocate: line 753 allocates a list
-_combinations_with_replacement: may raise IndexError; may allocate: line 756 is a generator, whose call allocates its frame
+combinations: may raise OverflowError, ValueError, IndexError; may allocate: line 721 allocates a list
+_combinations: may raise IndexError; may allocate: line 724 is a generator, whose call allocates its frame
+combinations_with_replacement: may raise OverflowError, ValueError, IndexError; may allocate: line 756 allocates a list
+_combinations_with_replacement: may raise IndexError; may allocate: line 759 is a generator, whose call allocates its frame
 _GroupBy_groups: may raise OverflowError, ValueError, IndexError; may allocate: line 267 is a generator, whose call allocates its frame
 _GroupBy_grouper: may raise OverflowError, ValueError, IndexError; may allocate: line 282 is a generator, whose call allocates its frame
 _GroupByKey_groups: may raise OverflowError, ValueError, IndexError; may allocate: line 320 is a generator, whose call allocates its frame

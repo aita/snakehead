@@ -5,8 +5,16 @@
 // compile in a second (docs/design/jit.md).
 #pragma once
 
+#if __STDC_HOSTED__
 #include <cstddef>
 #include <cstdint>
+#else   // (the stencils: always for Linux, whose C++ library a Mac does not have; clang's own headers are enough)
+#include <stddef.h>
+#include <stdint.h>
+namespace std {
+using ::int32_t, ::int64_t, ::size_t, ::uint8_t, ::uint16_t, ::uint32_t, ::uint64_t, ::uintptr_t;
+}
+#endif
 
 namespace snakehead::vm::jit {
 

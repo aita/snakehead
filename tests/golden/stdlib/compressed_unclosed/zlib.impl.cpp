@@ -88,7 +88,7 @@ SNK_SMALL bytes Compress_::flush(Int mode)
     // L196: if _c_int(mode) == Z_NO_FLUSH:
     //           return b""
     Int _c_int_1 = zlib::_c_int(mode);  SNK_CHECK(196);
-            SNK_ROOTS_IN(py::ctx(), this, mode, _c_int_1, (Any) reply);
+            SNK_ROOTS_IN(py::ctx(), this, mode, (Any) reply);
     if (_c_int_1 == Z_NO_FLUSH) {
         return py::bytes_literal<"">();
     }
@@ -193,7 +193,7 @@ bytes Decompress_::decompress(bytes data, Int max_length)
     // L255: if _c_ssize_t(max_length) < 0:
     //           raise ValueError("max_length must be non-negative")
     Int _c_ssize_t_1 = zlib::_c_ssize_t(max_length);  SNK_CHECK(255);
-            SNK_ROOTS_IN(py::ctx(), this, data, max_length, _c_ssize_t_1, (Any) reply);
+            SNK_ROOTS_IN(py::ctx(), this, data, max_length, (Any) reply);
     if (_c_ssize_t_1 < 0) {
         // L256: raise ValueError("max_length must be non-negative")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("max_length must be non-negative"))),
@@ -226,7 +226,7 @@ bytes Decompress_::flush(Int length)
     // L270: if _c_ssize_t(length) <= 0:
     //           raise ValueError("length must be greater than zero")
     Int _c_ssize_t_1 = zlib::_c_ssize_t(length);  SNK_CHECK(270);
-            SNK_ROOTS_IN(py::ctx(), this, length, _c_ssize_t_1, (bytes) data, (Any) reply);
+            SNK_ROOTS_IN(py::ctx(), this, length, (bytes) data, (Any) reply);
     if (_c_ssize_t_1 <= 0) {
         // L271: raise ValueError("length must be greater than zero")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("length must be greater than zero"))),
@@ -325,7 +325,7 @@ bytes ZlibDecompressor_::decompress(bytes data, Int max_length)
     SNK_LIB_FRAME(bytes);
 
     Int limit = zlib::_c_ssize_t(max_length);  SNK_CHECK(336);
-            SNK_ROOTS_IN(py::ctx(), this, data, limit, (bytes) given, (bytes) out_);
+            SNK_ROOTS_IN(py::ctx(), this, data, limit, (bytes) given);
     if (this->eof) {
         // L338: raise EOFError("End of stream already reached")
         SNK_RAISE(py::exception_with<EOFError>(py::box(str("End of stream already reached"))), 338);
@@ -333,12 +333,11 @@ bytes ZlibDecompressor_::decompress(bytes data, Int max_length)
     bytes given = py::len(this->_input) != 0 ? this->_input + data : data;
             SNK_KEEP(given); SNK_DROP(data);
     this->_input = py::stored<bytes>(this, py::bytes_literal<"">());
-    bytes out_ = py::bytes_literal<"">();  SNK_KEEP(out_);
+    bytes out_ = py::bytes_literal<"">();
     if (limit == 0) {
         this->_input = py::stored<bytes>(this, given);
     } else {
-        out_ = this->_stream->decompress(given, limit > 0 ? limit : Int(0));
-                SNK_KEEP(out_); SNK_CHECK(345);
+        out_ = this->_stream->decompress(given, limit > 0 ? limit : Int(0));  SNK_CHECK(345);
         this->_input = py::stored<bytes>(this, this->_stream->unconsumed_tail);
     }
     this->eof = this->_stream->eof;

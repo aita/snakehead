@@ -10,6 +10,7 @@
 module;
 
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_chain_raises;
@@ -36,10 +37,10 @@ struct V : Object {
     SNK_SMALL void init_(Int n);
 
     // L5: def __le__(self, o):
-    SNK_SMALL bool snk_u_ZuZule_Zu(Any o);
+    SNK_SMALL bool snk_u_ZuZule_Zu(std::variant<V*, Int, str> o);
 
     // L6: def __ge__(self, o):
-    bool snk_u_ZuZuge_Zu(Any o);
+    bool snk_u_ZuZuge_Zu(std::variant<V*, Int> o);
 
     void trace_fields(py::Tracer& t) const;
 };

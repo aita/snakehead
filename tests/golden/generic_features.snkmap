@@ -64,11 +64,11 @@ f 256 262 87 <lambda>
 278 87 step: Callable[[T], T] = lambda v: f(v)
 279 88 y = x
 282 89 for _ in range(times):
-296 90 y = step(y)
-310 91 out.append(y)
-312 92 return out
-f 271 313 84 map_with
-316 125 print(map_with([1, 2], lambda v: v * 3, 2), map_with(["x"], lambda s: s + "!", 3))
+295 90 y = step(y)
+309 91 out.append(y)
+311 92 return out
+f 271 312 84 map_with
+315 125 print(map_with([1, 2], lambda v: v * 3, 2), map_with(["x"], lambda s: s + "!", 3))
 file generic_features.impl.cpp generic_features.py
 0 133 main()
 29 9 def __init__(self, name: str) -> None:

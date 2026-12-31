@@ -98,7 +98,7 @@ std::variant<double, Int> PowerA::up(Int k)
             SNK_KEEP(snk_u); SNK_GC();
     Any tmp_1 = py::dyn::arith(py::dyn::Op(7), py::box(Int(2)), py::box(k));
             SNK_KEEP(tmp_1); SNK_DROP(k); SNK_CHECK_GC(135);
-    Any tmp_2 = py::dyn::add(snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1); SNK_CHECK(135);
+    Any tmp_2 = py::dyn::iadd(snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1); SNK_CHECK(135);
     std::variant<double, Int> tmp_3 = py::num::read(tmp_2);  SNK_CHECK(135);
     this->n = py::stored<std::variant<double, Int>>(this, tmp_3);
     return this->n;
@@ -445,7 +445,7 @@ std::variant<double, Int> power_f(Int n)
     Any snk_u = std::visit([](const auto& v) { return py::box(v); }, t);  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_1 = py::dyn::arith(py::dyn::Op(7), py::box(Int(2)), py::box(n));
             SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(119);
-    Any tmp_2 = py::dyn::add(snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1); SNK_CHECK(119);
+    Any tmp_2 = py::dyn::iadd(snk_u, tmp_1);  SNK_DROP(snk_u, tmp_1); SNK_CHECK(119);
     t = py::num::read(tmp_2);  SNK_KEEP(t); SNK_CHECK(119);
     return t;
 }
@@ -468,7 +468,7 @@ std::variant<double, Int> power_g(list<Int> ds)
         Any snk_u = py::box(d);  SNK_KEEP(snk_u);
         Any tmp_1 = py::dyn::arith(py::dyn::Op(7), py::box(Int(2)), py::box(i));  SNK_CHECK(126);
         Any tmp_2 = py::dyn::mul(snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(126);
-        Any tmp_3 = py::dyn::add(snk_u_1, tmp_2);  SNK_DROP(snk_u_1); SNK_CHECK(126);
+        Any tmp_3 = py::dyn::iadd(snk_u_1, tmp_2);  SNK_DROP(snk_u_1); SNK_CHECK(126);
         t = py::num::read(tmp_3);  SNK_KEEP(t); SNK_CHECK(126);
     }
     return t;

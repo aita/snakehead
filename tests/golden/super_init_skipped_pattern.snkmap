@@ -93,9 +93,9 @@ f 186 209 62 of_any
 297 125 case Base(n=5):
 303 126 print("five")
 305 128 print("other")
-311 129 o = Later()
-312 130 o.show()
-314 131 anys: list[Any] = [Say(1), Quiet(0), 3]
-318 132 for y in anys:
-320 133 print(of_any(y))
-f 213 323 106 main
+310 129 o = Later()
+311 130 o.show()
+313 131 anys: list[Any] = [Say(1), Quiet(0), 3]
+317 132 for y in anys:
+319 133 print(of_any(y))
+f 213 322 106 main

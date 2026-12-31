@@ -30,6 +30,7 @@
 #include <map>
 #include <mutex>
 #include <set>
+#include <string_view>
 #include <utility>
 #include <vector>
 
@@ -82,6 +83,10 @@
 #else
 #define SNAKEHEAD_GC_PREFETCH(p) static_cast<void>(p)
 #endif
+
+namespace snakehead::detail {
+int write_whole(bool err, std::string_view text);   // (str.hpp: text.cpp)
+}
 
 namespace snakehead::gc {
 namespace {
@@ -1064,6 +1069,21 @@ void detail::stored_slow([[maybe_unused]] State &s, [[maybe_unused]] const void 
     s.stored_cursor = s.stored_base;
     *s.stored_cursor++ = holder;
 #endif
+}
+
+#if defined(SNAKEHEAD_DEBUG) || defined(SNAKEHEAD_GC_STRESS)
+void detail::mark_not_counted() noexcept
+{
+    snakehead::detail::write_whole(true, "fatal error: a heap marks and is not among those that do (snakehead::gc::detail::heaps_marking)\n");
+    std::abort();
+}
+#endif
+
+void detail::shade_now(const Object *o) noexcept
+{
+    Heap &h = *current;
+    if (h.state.marking)
+        log_store(h, o);
 }
 
 void detail::log_slow(Heap &h, const Object *o) noexcept
@@ -2222,7 +2242,7 @@ void start_mark(Heap &h, Records &r) noexcept
     take_back_unreached(h);
     /* which shared cycle this mark answers, if one is marking */
     r.mark_cycle = detail::shared_marking.load(std::memory_order_acquire) ? g_cycle.load(std::memory_order_acquire) : 0;
-    h.state.marking = true;
+    detail::set_marking(h, true);
     h.state.mark_asked = false;
     Tracer t = marker(h);
     mark_roots(h, r, t);
@@ -2429,7 +2449,7 @@ Status end_mark(Heap &h, Records &r, KeepBudget &b) noexcept
     const bool cross_heap = r.cross_heap;
     auto &rs = r.rescans;
     rs.erase(std::remove_if(rs.begin(), rs.end(), [&r](Object *o) { return !is_marked(r, o); }), rs.end());
-    s.marking = false;
+    detail::set_marking(h, false);
     /* (both stacks are empty until the next mark: one chunk each stays) */
     r.grey.trim(1);
     r.log.trim(1);
@@ -2460,9 +2480,9 @@ Status end_mark(Heap &h, Records &r, KeepBudget &b) noexcept
      * object this heap reaches: the cycle no longer waits for this heap */
     if (r.mark_cycle != 0 && h.state.id != 0)
         owner(h.state.id).acked_cycle.store(r.mark_cycle, std::memory_order_release);
-    if (cross_heap)
-        return Status::cross_heap;
-    return verified ? Status::ok : Status::mark_missed;
+    if (!verified)  /* (the worse of the two) */
+        return Status::mark_missed;
+    return cross_heap ? Status::cross_heap : Status::ok;
 }
 
 Status finish_mark(Heap &h, Records &r, KeepBudget &b) noexcept
@@ -2671,6 +2691,7 @@ Heap::~Heap() noexcept
         release_id(state.id);
     }
     state.id = 0;
+    detail::set_marking(*this, false);  /* (its mark, if one was under way, is no more) */
     delete records;
     records = nullptr;
 }

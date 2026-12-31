@@ -116,17 +116,9 @@ inline B* b{};
 inline str n{};
 inline bool snk_h_set_n{};
 
-}  // namespace snk::dynamic_raising_operations
-
-namespace snk::dynamic_raising_operations {
-
 // L81: for n in ["a3", "a4", "b2", "b3", "d2"]:
 Any _dyn_global(Any name, Any other = Any(), Any has_other = py::box(false),
         Any there = py::box(false));
-
-}  // namespace snk::dynamic_raising_operations
-
-export namespace snk::dynamic_raising_operations {
 
 // L18: def t(name, g, *a):
 void t(Any name, Any g, tuple_of<Any> _dyn_a);

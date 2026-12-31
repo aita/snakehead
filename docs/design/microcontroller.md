@@ -27,7 +27,7 @@ Built so far (section 9 has the measurements):
   simulator.
 - `snakehead run --gc mini`.
 - The register VM (`runtime/vm`), its bytecode backend in the OCaml compiler (`compiler/ocaml/src/vm`,
-  `snakehead vm`), and the tethered REPL (`snakehead repl`). The VM runs on desktops (`shvm`), on
+  `snakehead build --vm`), and the tethered REPL (`snakehead repl`). The VM runs on desktops (`shvm`), on
   QEMU's Cortex-M3 under FreeRTOS with the REPL on the serial line, and builds for the Pico.
 - The Pico (RP2040) build: `runtime/mcu/boards/pico`, for the VM's REPL or a compiled program.
 
@@ -206,7 +206,8 @@ builtins and the C++ code compiled ahead of time.
   then cached in a per-image table. The image itself stays read-only.
 - **Exceptions.** Each function has a table of handlers, each covering a pc range. A raise sets the
   runtime's pending exception, as compiled code does. The VM then unwinds to the innermost handler
-  whose range contains the pc.
+  whose range contains the pc. A handler with the register 0xffff (image version 36) is of a clause that cannot tell
+  whether there is an exception: an instruction that fails under it goes there and makes none ([exceptions.md](exceptions.md)).
 
 ## 4. Registers
 
@@ -323,7 +324,7 @@ We do **not** split the registers physically into separate banks for ints, float
     §4.2a): an int register, an int field, a `list[int]` element, a dict's int value and an
     `IntBox` are all traced so, and moved when the arena compacts.
   - The word is the only change: the bytecode, the images and the opcodes are as before.
-  - `--no-bigint` and `--int 64`, `32` or `native` are of programs compiled to C++: with the VM they
+  - `--int 64`, `32` and `native` are of programs compiled to C++: with the VM they
     are an error.
   - On a Cortex-M0+, a 64-bit add is two instructions; multiply and divide are library calls
     (`__aeabi_lmul`, `__aeabi_ldivmod`). The big-int code adds about 23 KB of text on the Pico.
@@ -412,7 +413,7 @@ What the bytecode has for a JIT:
 - **Frames are plain register windows,** so a side exit can rebuild an interpreter frame.
 - **Type feedback** for dynamic opcodes is collected in their cache slots.
 
-A baseline JIT by copy-and-patch, for desktops, is built on this bytecode as an option, for x86-64 Linux: [jit.md](jit.md)
+A baseline JIT by copy-and-patch, for desktops, is built on this bytecode as an option, for x86-64 Linux and arm64 Linux and macOS: [jit.md](jit.md)
 has how it works and what it measured. It is decided to be on by default in 0.4.
 
 ### One bytecode for the interpreter and a JIT
@@ -471,7 +472,7 @@ host, a host that embeds the VM, wherever clang or GCC is installed; never on a 
 
 ## 8. The REPL (tethered)
 
-As built ([repl.md](repl.md) has the details): `snakehead repl [FILE [ARGS]] [--device CMD] [--typed]`.
+As built ([repl.md](repl.md) has the details): `snakehead repl [FILE [-- ARGS]] [--device CMD] [--typed]`.
 What is typed is dynamic code (section 9.8: `x = 5` then `x = "s"` is fine), unless `--typed`. The host's
 side is `compiler/ocaml/src/cli/repl.ml`. It keeps the definitions typed so far (`def`, `class`, imports,
 annotated variables) as syntax trees and, of the statements that ran, the names of their variables.
@@ -523,7 +524,7 @@ stdio, or a serial port through `socat`. The design as first written:
   (section 9.14).
 - `boards/posix`: FreeRTOS on Linux threads.
 
-`runtime/mcu/build.py PROGRAM.py --board B --run` compiles the program with `snakehead cpp`, builds
+`runtime/mcu/build.py PROGRAM.py --board B --run` compiles the program with `snakehead emit cpp`, builds
 the runtime, the collector, FreeRTOS and the board, links them and runs the result. The program's
 `main` runs in a FreeRTOS task.
 
@@ -577,7 +578,7 @@ section 9.14.
 | VM: loader, linker, dispatch loop, natives | `runtime/vm/vm.cpp`, `vm.hpp` | ~2,000 lines then (now vm.cpp ~8,600, and `dynamic.inc` ~6,300) |
 | Desktop runner | `runtime/vm/shvm_main.cpp`, built by `runtime/vm/build.py` | |
 | Backend: HIR to images | `compiler/ocaml/src/vm/vmgen.ml` | ~1,400 lines then (~4,800 now) |
-| Commands | `snakehead vm FILE [-o IMG] [--run]`, `snakehead repl [--device CMD]` (`compiler/ocaml/src/cli/vm_cmd.ml`, `repl.ml`) | |
+| Commands | `snakehead build --vm FILE [-o IMG]`, `snakehead run`, `snakehead repl [--device CMD]` (`compiler/ocaml/src/cli/vm_cmd.ml`, `repl.ml`) | |
 | Board firmware | `runtime/mcu/vm_main.cpp`; `runtime/mcu/build.py --vm`; `runtime/mcu/boards/pico` | |
 | Tests | `tests/vm_test.py`: `tests/vm/cases/*.py` against CPython, a REPL transcript, and with `--corpus` every program of `tests/corpus_test.py` the VM compiles (section 9.5) | |
 
@@ -1078,7 +1079,7 @@ a typed module instead). Other modules keep today's checks.
     appended to inside its loop is read to its current end;
   - stage 5: every `tests/vm/cases/dynamic_*.py` runs through the C++ path in the corpus test
     and gives CPython's output, exit status and report.
-  What is left stops: when it compiles, with "... does not compile to C++ yet (snakehead vm
+  What is left stops: when it compiles, with "... does not compile to C++ yet (snakehead run
   runs it)" (an `Any` converted to a type the runtime has no conversion for), else when it runs,
   with a TypeError "... does not run on the C++ path yet" (a parameter of a class type of a
   function or method called from dynamic code, a default that is a nested def's local). A str, a
@@ -1750,7 +1751,7 @@ The VM corpus is all 314 programs, all as CPython.
 ### 9.13 Host calls
 
 A program that calls a host's C++ function (a `.pyi` stub's function, `extern` on the HIR) runs
-on a shvm built for it. `snakehead vm prog.py` writes, beside the image, `prog.host.cpp`: one
+on a shvm built for it. `snakehead run prog.py` (or `build --vm -X host-glue`) writes, beside the image, `prog.host.cpp`: one
 native per host function the program calls, each reading its arguments' words, calling the
 function as the C++ path's code would call it (the same lowering, `Lexpr.host_call`, and the same
 emitter), and writing the result's word; then a table, `snakehead_vm_host_natives[]`, of the
@@ -1761,7 +1762,7 @@ with the project's host sources, include directories and defines, into `<image>.
 runtime's objects are shared between such builds (`build/vm/`), so a second program's shvm
 compiles only its glue and its hosts.
 
-A host given as C++ modules (`.cppm`) is built with the runtime as a module as well (`--modules`:
+A host given as C++ modules (`.cppm`) is built with the runtime as a module as well (`--cxx-modules`:
 the runtime's `snakehead` module, its implementation units, and the VM importing it); the VM
 itself compiles both ways, its containers' tracing being an overload found by ADL rather than a
 specialization of the runtime's templates. Conversions between words and the host's parameter
@@ -1801,7 +1802,7 @@ with fields of its own is refused at load: the VM's exception object has the bas
 
 **Embedding.** A project built with `build(main="driver.cpp")` is the host's own program calling
 the script: its driver calls the script's functions as the C++ path's driver would
-(`import snk.<module>;` then `snk::<module>::f(...)`). `snakehead vm` writes that module,
+(`import snk.<module>;` then `snk::<module>::f(...)`). `snakehead run` writes that module,
 `<image>.entry.cppm`: one wrapper per function of plain types (no generic, generator or host
 function), each converting its arguments to words and calling `snakehead::vm::call("module.f",
 words, n)`. The image's bytes are linked into the glue (`snakehead_vm_program`), and the driver

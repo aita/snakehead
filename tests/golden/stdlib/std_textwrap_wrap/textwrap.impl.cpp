@@ -67,21 +67,21 @@ SNK_SMALL void TextWrapper::init_(Int width, str initial_indent, str subsequent_
 list<str> TextWrapper::_split(str text)
 {
     SNK_LIB_FRAME(list<str>);
-    SNK_ROOTS_IN(py::ctx(), this, text, (py::shadow::ErasedWide) held, (str) c, (list<str>) chunks,
-            (Int) i, (Int) j);
+    SNK_ROOTS_IN(py::ctx(), this, text, (py::shadow::ErasedWide) held, (list<str>) chunks, (Int) i,
+            (Int) j);
 
     if (this->expand_tabs) {
         text = text.expandtabs(this->tabsize);  SNK_KEEP(text); SNK_CHECK(165);
     }
     if (this->replace_whitespace) {
         {
-            auto&& held = str("\t\n\013\014\r ").slice(0, -1).chars();  SNK_KEEP(held);
-            for (str c : held) {  SNK_KEEP(c);
+            auto&& held = str("\t\n\013\014\r ").slice(0, -1).each_char();  SNK_KEEP(held);
+            for (str c : held) {
                 text = text.replace(c, " ");  SNK_KEEP(text);
             }
         }
     }
-    list<str> chunks;  SNK_KEEP(chunks);
+    list<str> chunks = list<str>::to_fill();  SNK_KEEP(chunks);
     Int i = 0;  SNK_KEEP(i);
     std::int64_t n = py::len(text).value();
     bool hyphens = this->break_on_hyphens;
@@ -141,8 +141,8 @@ void TextWrapper::_handle_long_word(list<str> reversed_chunks, list<str> cur_lin
     SNK_LIB_FRAME(void);
 
     Int space_left = width < 1 ? Int(1) : width - cur_len;
-            SNK_ROOTS_IN(py::ctx(), this, reversed_chunks, cur_line, space_left, (Int) end,
-                    (str) chunk, (Int) hyphen, (list<bool>) comp_2, (py::shadow::ErasedWide) held);
+            SNK_ROOTS_IN(py::ctx(), reversed_chunks, cur_line, (Int) end, (str) chunk, (Int) hyphen,
+                    (list<bool>) comp_2, (py::shadow::ErasedWide) held);
     if (this->break_long_words && space_left > 0) {
         Int end = space_left;  SNK_KEEP(end);
         // L204: chunk = reversed_chunks[-1]
@@ -155,9 +155,9 @@ void TextWrapper::_handle_long_word(list<str> reversed_chunks, list<str> cur_lin
             //           end = hyphen + 1
             if (hyphen > 0) {
                 bool comp = false;
-                list<bool> comp_2;  SNK_KEEP(comp_2);
+                list<bool> comp_2 = list<bool>::to_fill();  SNK_KEEP(comp_2);
                 {
-                    auto&& held = chunk.slice(0, hyphen).chars();  SNK_KEEP(held);
+                    auto&& held = chunk.slice(0, hyphen).each_char();  SNK_KEEP(held);
                     for (str c : held) {
                         comp_2.append(c != "-");
                     }
@@ -189,7 +189,7 @@ list<str> TextWrapper::_wrap_chunks(list<str> chunks)
 {
     SNK_LIB_FRAME(list<str>);
 
-    list<str> lines;
+    list<str> lines = list<str>::to_fill();
             SNK_ROOTS_IN(py::ctx(), this, chunks, lines, (str) value_1, (Optional<Int>) max_lines,
                     (str) indent, (list<str>) cur_line, (Int) cur_len, (Int) width,
                     (str) prev_line);
@@ -212,7 +212,7 @@ list<str> TextWrapper::_wrap_chunks(list<str> chunks)
     }
     chunks.reverse();
     while (py::len(chunks) != 0) {
-        list<str> cur_line;  SNK_KEEP(cur_line);
+        list<str> cur_line = list<str>::to_fill();  SNK_KEEP(cur_line);
         Int cur_len = 0;  SNK_KEEP(cur_len);
         indent = py::len(lines) != 0 ? this->subsequent_indent : this->initial_indent;
                 SNK_KEEP(indent);
@@ -245,8 +245,8 @@ list<str> TextWrapper::_wrap_chunks(list<str> chunks)
         if (py::len(cur_line) != 0) {
             if (max_lines == none || py::small(py::len(lines).value() + 1) < *max_lines ||
                     (py::len(chunks) == 0 ||
-                    this->drop_whitespace && py::len(chunks) == 1 &&
-                            py::len(chunks.unchecked(0).strip()) == 0) && cur_len <= width) {
+                    this->drop_whitespace && py::len(chunks) == 1 && py::len(
+                    chunks.unchecked(0).strip()) == 0) && cur_len <= width) {
                 lines.append(indent + str("").join(cur_line));
             } else {
                 while (py::len(cur_line) != 0) {
@@ -403,7 +403,8 @@ bool _hyphen_break(str text, Int j)
         if (and_2) {
             str item_4{};
             SNK_REQUIRE(text.item(j.value() - 1, item_4), 57);
-            and_2 = textwrap::_is_letter(item_4);
+            and_2 = textwrap::_is_letter(
+                    py::line_arg(item_4));
         }
         or_1 = and_2;
     }
@@ -451,7 +452,7 @@ Int _chunk_end(str text, Int i, bool hyphens)
         }
         return j;
     }
-            SNK_ROOTS_IN(py::ctx(), text, i, j, (str) item_1);
+            SNK_ROOTS_IN(py::ctx(), text, j);
     if (hyphens) {
         // L80: if i and text[i] == "-" and _is_word_punct(text[i - 1]):
         //          end = _dashes_then_word(text, i)
@@ -459,17 +460,15 @@ Int _chunk_end(str text, Int i, bool hyphens)
         //              return end
         if (i != 0 && text.code_at(i) == U'-') {
             str item_1{};
-            SNK_REQUIRE(text.item(i.value() - 1, item_1), 80);  SNK_KEEP(item_1);
+            SNK_REQUIRE(text.item(i.value() - 1, item_1), 80);
             if (textwrap::_is_word_punct(item_1)) {
                 Int end = textwrap::_dashes_then_word(text, i);  SNK_CHECK(81);
                 if (end != 0) {
                     return end;
                 }
             }
-                    SNK_DROP(item_1);
         }
     }
-            SNK_DROP(i);
     while (j < py::small(n) && !py::text_has("\t\n\013\014\r ", text.code_at(j))) {
         if (hyphens) {
             // L87: if text[j] == "-" and _hyphen_break(text, j):
@@ -580,7 +579,7 @@ str shorten(str text, Int width, str initial_indent, str subsequent_indent, bool
 // consist solely of whitespace characters.
 str indent(str text, str prefix, fn<bool(str)> predicate)
 {
-    list<str> prefixed_lines;
+    list<str> prefixed_lines = list<str>::to_fill();
             SNK_ROOTS_IN(py::ctx(), text, prefix, predicate, prefixed_lines,
                     (py::shadow::ErasedWide) held, (str) line);
     {

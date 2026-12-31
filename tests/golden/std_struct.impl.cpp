@@ -30,7 +30,7 @@ void snk_h_top()
             (str) prefix_5, (list<Int>) comp_3, (str) codes_3, (py::shadow::ErasedWide) held_4,
             (str) c_3, (str) prefix_6, (py::shadow::ErasedWide) held_5, (str) f_item_1,
             (str) snk_u_1, (str) f_2, (py::shadow::ErasedWide) held_6, (str) f_item_2, (str) f_3,
-            (::snk::struct_::Struct*) struct_1, (Int) attribute_value_7);
+            (::snk::struct_::Struct*) struct_1);
 
     ::snk::struct_::snk_h_init();  SNK_GC();
 
@@ -59,10 +59,10 @@ void snk_h_top()
             // L8: print(repr(prefix), [struct.calcsize(prefix + c) for c in codes])
             str prefix_3 = std_struct::prefix;
             str snk_u = py::repr(prefix_3);  SNK_KEEP(snk_u);
-            list<Int> comp;  SNK_KEEP(comp);
+            list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
             str codes_1 = std_struct::codes;  SNK_KEEP(codes_1);
             {
-                auto&& held_2 = codes_1.chars();  SNK_KEEP(held_2);
+                auto&& held_2 = codes_1.each_char();  SNK_KEEP(held_2);
                 for (str c : held_2) {  SNK_KEEP(c); SNK_GC_POLL(8);
                     str prefix_4 = std_struct::prefix;  SNK_KEEP(prefix_4);
                     Int calcsize_1 = ::snk::struct_::calcsize(
@@ -73,10 +73,10 @@ void snk_h_top()
             }
             py::print(snk_u, comp);  SNK_DROP(comp, snk_u); SNK_CHECK(8);
             // L9: print([struct.calcsize(prefix + "c" + c) for c in codes])
-            list<Int> comp_2;  SNK_KEEP(comp_2);
+            list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
             str codes_2 = std_struct::codes;  SNK_KEEP(codes_2);
             {
-                auto&& held_3 = codes_2.chars();  SNK_KEEP(held_3);
+                auto&& held_3 = codes_2.each_char();  SNK_KEEP(held_3);
                 for (str c_2 : held_3) {  SNK_KEEP(c_2); SNK_GC_POLL(9);
                     str prefix_5 = std_struct::prefix;  SNK_KEEP(prefix_5);
                     Int calcsize_2 = ::snk::struct_::calcsize(
@@ -87,10 +87,10 @@ void snk_h_top()
             }
             py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK(9);
             // L10: print([struct.calcsize(prefix + "B3" + c + "0" + c) for c in codes])
-            list<Int> comp_3;  SNK_KEEP(comp_3);
+            list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
             str codes_3 = std_struct::codes;  SNK_KEEP(codes_3);
             {
-                auto&& held_4 = codes_3.chars();  SNK_KEEP(held_4);
+                auto&& held_4 = codes_3.each_char();  SNK_KEEP(held_4);
                 for (str c_3 : held_4) {  SNK_KEEP(c_3); SNK_GC_POLL(10);
                     str prefix_6 = std_struct::prefix;  SNK_KEEP(prefix_6);
                     Int calcsize_3 = ::snk::struct_::calcsize(
@@ -183,14 +183,14 @@ void snk_h_top()
     std_struct::s = py::stored_global<::snk::struct_::Struct*>(struct_1);
             SNK_DROP(struct_1); SNK_CHECK(21);
     // L22: print(s.size, s.format)
-    Int attribute_value_7;  SNK_KEEP(attribute_value_7);
+    Int attribute_value_7;
     if (py::field_is_set(std_struct::s, &::snk::struct_::Struct::fields_set_, 0)) {
         SNK_REQUIRE(py::field_set_ok(std_struct::s, &::snk::struct_::Struct::fields_set_, 0,
                 "size"), 22);
         attribute_value_7 = py::get_field(std_struct::s, &::snk::struct_::Struct::size,
-                &::snk::struct_::Struct::fields_set_, 0, "size");  SNK_KEEP(attribute_value_7);
+                &::snk::struct_::Struct::fields_set_, 0, "size");
     } else {
-        attribute_value_7 = ::snk::struct_::snk_h_class_StructZd_size;  SNK_KEEP(attribute_value_7);
+        attribute_value_7 = ::snk::struct_::snk_h_class_StructZd_size;
     }
     py::print(attribute_value_7, std_struct::s->format);  SNK_CHECK_GC(22);
 }

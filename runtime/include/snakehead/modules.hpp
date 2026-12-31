@@ -9,6 +9,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstring>
+#include <limits>
 #include <variant>
 #endif
 
@@ -100,7 +101,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE double log_of(double x, double r)
 }
 
 // CPython's PyLong_FromDouble of a whole float: an infinity or a nan pending (the result 0); past
-// 64 bits a big int (with --no-bigint an int's overflow, a fault)
+// 64 bits a big int (with --int=native an int's overflow, a fault)
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int whole(double r)
 {
     expect_clear();
@@ -391,6 +392,11 @@ Any plain_loads(const bytes& data, const str& modules);
 SNAKEHEAD_EXPORT namespace snakehead::loading {
 
 Any import_module(const str& name);
+// ... what the imports of a compiled module that is loaded are (stdlib/_snakehead_load.py; docs/design/loading.md, 4)
+Any import_first(const str& name);
+Any import_from(const str& module, const str& name);
+void star(const str& module, const str& taken);
+bool star_has(const str& module, const str& name);
 list<str> search_path();
 void provide(const str& name, const str& names, const Any& get, const Any& set);   // a module of the program's (stdlib/importlib.py)
 // ... and the classes that a loaded module may derive from (runtime/vm/derived.inc)
@@ -483,7 +489,7 @@ SNAKEHEAD_INLINE double read_float(ByteView b, At at, Int size, bool little)
     if (exponent == 0)
         x = std::ldexp(mantissa, -24);
     else if (exponent == 31)
-        x = mantissa == 0 ? HUGE_VAL : NAN;
+        x = mantissa == 0 ? HUGE_VAL : std::numeric_limits<double>::quiet_NaN();
     else
         x = std::ldexp(1024 + mantissa, exponent - 25);
     return (v & 0x8000) != 0 ? -x : x;
@@ -935,7 +941,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int parse_int_base(const str& s, Int base)
 
 // int(f) for a float: toward zero; nan is a ValueError and an infinity an OverflowError, as
 // CPython raises them (pending, the result 0); a value beyond 64 bits is a big int (with
-// --no-bigint an int's overflow, a fault).
+// --int=native an int's overflow, a fault).
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int to_int(double f)
 {
     expect_clear();
@@ -974,7 +980,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE std::int64_t round_bits(double x) { return det
 // abs(x) for a float
 inline double abs(double x) { return std::fabs(x); }
 
-// abs(x) for an int (with --no-bigint the most negative int, whose negation does not fit, wraps
+// abs(x) for an int (with --int=native the most negative int, whose negation does not fit, wraps
 // to itself)
 SNAKEHEAD_INLINE Int abs_int(Int x) { return x.sign() < 0 ? -x : x; }
 

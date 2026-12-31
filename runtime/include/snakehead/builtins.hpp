@@ -25,7 +25,7 @@ SNAKEHEAD_EXPORT namespace snakehead {
 
 // round(x) of a float: the nearest int, a half to the even one; nan is a ValueError and an
 // infinity an OverflowError, as CPython raises them (pending, the result 0); a result beyond 64
-// bits is a big int (with --no-bigint an int's overflow, a fault).
+// bits is a big int (with --int=native an int's overflow, a fault).
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE Int round_float(double x)
 {
     expect_clear();
@@ -65,7 +65,7 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE double round_float_digits(double x, Int ndigit
 }
 
 // round(n, ndigits) of an int: n itself for ndigits >= 0, otherwise rounded to a multiple of
-// 10 ** -ndigits, a half to even (with --no-bigint a result beyond 64 bits wraps modulo 2**64, as
+// 10 ** -ndigits, a half to even (with --int=native a result beyond 64 bits wraps modulo 2**64, as
 // int arithmetic does, specification 3.3).
 #if SNAKEHEAD_BIGINT
 inline Int round_int_digits(Int n, Int ndigits)
@@ -338,10 +338,10 @@ public:
     {
         std::vector<T> items;
         each([&](const T& item) { items.push_back(item); });
-        std::sort(items.begin(), items.end(), [](const T& a, const T& b) { return detail::sort_less(a, b); });
         list<T> out;
         for (const T& item : items)
             out.append(item);
+        out.sort();   // (CPython's sort: a float that is no number is in no order with the others, which std::sort may not be given)
         return out;
     }
 
@@ -349,9 +349,7 @@ public:
     friend frozenset operator|(const frozenset& a, const frozenset& b)
     {
         frozenset out;
-        out.o_->table.merge(a.o_->table);
-        if (a.o_ != b.o_)
-            out.o_->table.merge(b.o_->table);
+        out.o_->table.union_of(a.o_->table, b.o_->table);
         return out;
     }
     friend frozenset operator&(const frozenset& a, const frozenset& b)
@@ -405,6 +403,13 @@ private:
     set<T> set_() const { return set<T>::of_object(o_); }
     SetObject<T>* o_;
 };
+
+// Whether xs[i] is there, and whether a number divides another: asked before the operation where the clause of its try
+// cannot tell its exception from a jump (branch: docs/design/exceptions.md)
+template <class C, class I>
+SNAKEHEAD_INLINE bool reaches(const C& xs, I i) { return detail::in_reach(i, xs.size().value()); }
+template <class T>
+SNAKEHEAD_INLINE bool divides(const T& by) { return !(by == T(0)); }
 
 template <class T>
 Int len(const frozenset<T>& s)

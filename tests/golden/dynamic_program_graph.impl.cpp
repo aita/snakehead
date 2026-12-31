@@ -51,7 +51,7 @@ void Graph::init_(Any edges)
     this->adj = py::stored<Any>(this, tmp_2);
     Any item7_12;  SNK_KEEP(item7_12);
     // L7: for a, b, w in edges: self.adj[a][b] = w; self.adj[b][a] = w
-    py::dyn::Loop loop_1 = py::dyn::loop(edges);  SNK_KEEP(loop_1); SNK_CHECK_GC(7);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(edges);  SNK_KEEP(loop_1); SNK_CHECK_GC(7);
     while (loop_1.next(item7_12)) {  SNK_KEEP(item7_12); SNK_GC_POLL(7);
         std::tuple<Any, Any, Any> held =
                 [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),
@@ -144,7 +144,7 @@ Any Graph::dijkstra(Any s)
                 : py::dyn::is_a_plainly<::snk::_dyn_collections::DictBase>(tmp_8)
                 ? py::dyn::as_a<::snk::_dyn_collections::DictBase>(tmp_8)->items()
                 : py::dyn::callmethod(site_items_1, tmp_8, {});  SNK_DROP(tmp_8); SNK_CHECK(13);
-        py::dyn::Loop loop_1 = py::dyn::loop(tmp_9);  SNK_KEEP(loop_1); SNK_CHECK(13);
+        py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_9);  SNK_KEEP(loop_1); SNK_CHECK(13);
         while (loop_1.next(item13_16)) {  SNK_KEEP(item13_16); SNK_GC_POLL(13);
             auto held = py::dyn::as_pair(py::dyn::unpacked(item13_16, 2));  SNK_KEEP(held);
             auto& [_dyn_v_13_12, _dyn_w_13_12] = held;  SNK_CHECK(13);
@@ -185,13 +185,13 @@ Any Graph::path(Any s, Any t)
     Any _ = py::dyn::unbound();
     Any prev = py::dyn::unbound();
     Any out_ = py::dyn::unbound();
-            SNK_ROOTS(this, s, t, _, prev, out_, (Any) dijkstra_1, (std::pair<Any, Any>) values_1,
+            SNK_ROOTS(this, s, t, prev, out_, (Any) dijkstra_1, (std::pair<Any, Any>) values_1,
                     (Any) tmp_3, (Any) tmp_6);
     // L18: _, prev = self.dijkstra(s); out = [t]
     Any dijkstra_1 = dijkstra(s);  SNK_KEEP(dijkstra_1); SNK_CHECK_GC(18);
     std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(dijkstra_1, 2));
             SNK_KEEP(values_1); SNK_DROP(dijkstra_1); SNK_CHECK_GC(18);
-    _ = values_1.first;  SNK_DROP(_);
+    _ = values_1.first;
     prev = values_1.second;  SNK_KEEP(prev); SNK_DROP(values_1);
     out_ = py::box(list<Any>{t});  SNK_KEEP(out_); SNK_DROP(t); SNK_GC();
     // L19: while out[-1] != s: out.append(prev[out[-1]])

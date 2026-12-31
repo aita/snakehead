@@ -89,24 +89,24 @@ f 31 36 9 __init__
 39 14 def work(xs, k, rounds):
 47 15 for r in range(rounds):
 65 16 for i in range(len(xs)):
-78 17 if i % 4 == k:
-80 18 xs[i] = Cell(r)
-94 16 for i in range(len(xs)):
-107 17 if i % 4 == k:
-109 18 xs[i] = Cell(r)
-117 17 if i % 4 == k:
-119 18 xs[i] = Cell(r)
-f 40 128 14 work
-131 21 def main():
-139 22 xs = [None] * 64
-140 23 ts = [threading.Thread(target=work, args=(xs, k, 300)) for k in range(4)]
-155 24 for t in ts:
-157 25 t.start()
-159 26 for t in ts:
-161 27 t.join()
-165 28 print(sum(c.n for c in xs), sum(len(c.pad) for c in xs), len(xs))
-f 132 180 21 main
-183 3 """Four threads store objects into the items of one list of no known type, each into its own places, while all
-189 31 main()
-f 184 190 1 <module>
-194 3 """Four threads store objects into the items of one list of no known type, each into its own places, while all
+77 17 if i % 4 == k:
+79 18 xs[i] = Cell(r)
+93 16 for i in range(len(xs)):
+105 17 if i % 4 == k:
+107 18 xs[i] = Cell(r)
+115 17 if i % 4 == k:
+117 18 xs[i] = Cell(r)
+f 40 126 14 work
+129 21 def main():
+137 22 xs = [None] * 64
+138 23 ts = [threading.Thread(target=work, args=(xs, k, 300)) for k in range(4)]
+154 24 for t in ts:
+156 25 t.start()
+158 26 for t in ts:
+160 27 t.join()
+164 28 print(sum(c.n for c in xs), sum(len(c.pad) for c in xs), len(xs))
+f 130 179 21 main
+182 3 """Four threads store objects into the items of one list of no known type, each into its own places, while all
+188 31 main()
+f 183 189 1 <module>
+193 3 """Four threads store objects into the items of one list of no known type, each into its own places, while all

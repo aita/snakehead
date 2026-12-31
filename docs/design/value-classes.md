@@ -121,6 +121,10 @@ The class has an `__init__` that only copies its parameters, or is a plain `@dat
 above, and is defined in the function's module. For a local it is not generic. `x` is bound once in its function, before its reads and in their block or one around it; no nested function or
 lambda names it, and no field of it is stored. The function has no decorator, is no generator, overrides nothing and is not overridden, and is never used as a value. Anything else leaves the object as it is.
 
+**`==` of two of them.** A `@dataclass` with its own `==`, whose fields are `int`, `str`, `bool`, `bytes` or `float`: `a == b` of two such locals is `a.x == b.x and a.y == b.y`.
+Where one is made in the comparison, `Item(i) == Item(3)`, it is `(i, "x") == (3, "x")`, which computes all the arguments first, as CPython does. That form is not for a class with a
+`float`: a tuple finds a NaN equal to itself by its identity, and the class does not. The library benchmark "dataclass new+eq" takes 2.0 ns a turn, and took 7.0.
+
 This too is written into the tree for the second check, and left out first where that check fails. `SNAKEHEAD_SPLIT_OBJECTS=off` turns it off, `=show` prints what is taken apart.
 
 CD with hints makes a `_InsertResult` for each insertion. With integers and collections as on `claude/05-typed-speed` and `claude/05-gc-speed`, the mean of ten iterations:
@@ -160,15 +164,15 @@ added for functions that only give objects back.
 - **Output**, tracebacks included. `__init__` cannot raise, so no traceback has a line for it. The depth at which `RecursionError` comes may differ, as it may
   by inlining (docs/differences.md has it).
 - **The VM**, which keeps objects: the walk is not run for an image. Only `build` and `run` hold a class so; `check`, `hir` and `cpp`,
-  which do not know whether a host will use the program, show and write what the first check found (`cpp --values`: what `build` compiles).
+  which do not know whether a host will use the program, show and write what the first check found (`emit cpp -X value-classes`: what `build` compiles).
 - **The port** (`compiler/python`) reads the HIR, in which the classes are objects, and the C++ tree, in which they are values:
-  `selfhost_test.py` compares the trees of `snakehead cpp --values`, which writes what `build` compiles.
+  `selfhost_test.py` compares the trees of `snakehead emit cpp --values`, which writes what `build` compiles.
 
 Memory does: a list of a million references to one object is a million copies.
 
 ## How a user sees it
 
-`snakehead check --values app.py` prints a line for each class of the shape, and why the others are objects:
+`snakehead check --report=values app.py` prints a line for each class of the shape, and why the others are objects:
 
 ```
 app.py:12: Vec is held by value (24 bytes)
@@ -198,5 +202,5 @@ users, as any change of a class's layout does. In the dev profile the classes ar
 - `tests/cases/value_classes_held.py`: what holds one.
 - `tests/formal_test.py --corpus`: the verified checks and the interpreter on each program with its classes held by value
   (`snakehead-formal check --values`, `interp --values`).
-- `tests/checks/values`: the report of the three. Their golden files are written with `--values`.
+- `tests/checks/values`: the report of the three. Their golden files are written with `-X value-classes`.
 - `corpus_test.py` and `expect_test.py` build with `SNAKEHEAD_VALUE_CLASSES=check`: 85 classes of the test programs are values.

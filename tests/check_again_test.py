@@ -6,7 +6,7 @@
 
 A run of the inference does not check a body again that it is known to say nothing new of, and a load of the program takes the trees of the
 standard modules from the load before; with SNAKEHEAD_CHECK_AGAIN=1 every run checks every body and every load makes every tree. Both give the same for each program of the tests: the exit code, the errors and warnings, and the whole checked
-program as JSON (`snakehead hir`), which the C++ and the VM's image are made from. Each program is taken as it is, without the
+program as JSON (`snakehead emit hir`), which the C++ and the VM's image are made from. Each program is taken as it is, without the
 hints of its functions, and without them as dynamic code, which takes the most runs. The test fails too if nothing was left out.
 """
 from __future__ import annotations
@@ -78,7 +78,7 @@ def main() -> int:
                 file = Path(tmp) / form / p.parent.name / p.name
                 file.parent.mkdir(parents=True, exist_ok=True)
                 file.write_text(text, encoding="utf-8")
-            cmd = [str(args.snakehead.resolve()), "hir", str(file), *options]
+            cmd = [str(args.snakehead.resolve()), "emit", "hir", str(file), *options]
             now, now_said, less = result(cmd, ROOT, again="")
             ref, ref_said, most = result(cmd, ROOT, again="1")
             wrong = ""

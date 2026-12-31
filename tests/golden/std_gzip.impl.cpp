@@ -87,15 +87,15 @@ void main()
     SNK_DEF("main", 27, void);
     SNK_ROOTS((py::stack<::snk::random::Random>) random_obj, (::snk::random::Random*) rng,
             (bytes) packed, (py::shadow::ErasedWide) held, (Int) size, (list<Int>) comp,
-            (Int) ZuZu30_21_from_1, (Int) ZuZu30_21_to_1, (py::RangeLoop<true>) ZuZu30_21_range_1,
-            (Int) ZuZu30_21_big_1, (bytes) data, (py::shadow::ErasedWide) held_2, (Int) level,
-            (bytes) snk_u, (bytes) text, (bytes) snk_u_3, (bytes) decompress_3, (bytes) value_1,
-            (bytes) decompress_4, (bytes) value_2, (bytes) decompress_5, (str) tried_1,
-            (str) tried_2, (str) tried_3, (str) tried_4, (dict<Int, bytes>) fields, (bytes) snk_u_5,
-            (list<bytes>) comp_2, (py::shadow::ErasedWide) held_3, (Int) bit, (bytes) extra,
-            (bytes) whole, (str) tried_5, (str) tried_6, (py::shadow::ErasedWide) held_4, (Int) cut,
-            (str) value_3, (py::shadow::ErasedWide) held_5, (Int) at, (str) value_4, (bytes) tmp_3,
-            (Int) item_2, (bytes) tmp_4, (py::shadow::ErasedWide) held_6, (Int) bad, (str) tmp_6);
+            (py::RangeLoop<true>) ZuZu30_21_range_1, (Int) ZuZu30_21_big_1, (bytes) data,
+            (py::shadow::ErasedWide) held_2, (Int) level, (bytes) snk_u, (bytes) text,
+            (bytes) snk_u_3, (bytes) decompress_3, (bytes) value_1, (bytes) decompress_4,
+            (bytes) value_2, (bytes) decompress_5, (str) tried_1, (str) tried_2, (str) tried_3,
+            (str) tried_4, (dict<Int, bytes>) fields, (bytes) snk_u_5, (list<bytes>) comp_2,
+            (py::shadow::ErasedWide) held_3, (Int) bit, (bytes) extra, (bytes) whole, (str) tried_5,
+            (str) tried_6, (py::shadow::ErasedWide) held_4, (Int) cut, (str) value_3,
+            (py::shadow::ErasedWide) held_5, (Int) at, (str) value_4, (bytes) tmp_3, (Int) item_2,
+            (bytes) tmp_4, (py::shadow::ErasedWide) held_6, (Int) bad, (str) tmp_6);
 
     py::stack<::snk::random::Random> random_obj;  SNK_KEEP(random_obj);
     ::snk::random::Random* rng = py::init_rooted(random_obj.make(), Optional<Int>{py::some, 5});
@@ -105,14 +105,14 @@ void main()
         auto&& held = list<Int>{0, 1, 100, 5000, 70000};  SNK_KEEP(held);
         for (Int size : held) {  SNK_KEEP(size); SNK_GC_POLL(29);
             // L30: data = bytes([rng.randrange(1 + size % 250) for _ in range(size)])
-            list<Int> comp;  SNK_KEEP(comp);
-            Int ZuZu30_21_from_1 = Int(0);  SNK_KEEP(ZuZu30_21_from_1);
-            Int ZuZu30_21_to_1 = size;  SNK_KEEP(ZuZu30_21_to_1);
+            list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
+            Int ZuZu30_21_from_1 = Int(0);
+            Int ZuZu30_21_to_1 = size;
             std::int64_t ZuZu30_21_a_1 = 0;
             std::int64_t ZuZu30_21_b_1 = 0;
             bool ZuZu30_21_cut_1 = false;
             py::range_bounds(ZuZu30_21_from_1, ZuZu30_21_to_1, 1, ZuZu30_21_a_1, ZuZu30_21_b_1,
-                    nullptr, &ZuZu30_21_cut_1);  SNK_KEEP(ZuZu30_21_from_1, ZuZu30_21_to_1);
+                    nullptr, &ZuZu30_21_cut_1);
             if (ZuZu30_21_cut_1) {
                 py::RangeLoop<true> ZuZu30_21_range_1 =
                         py::RangeLoop<true>(ZuZu30_21_from_1, ZuZu30_21_to_1, 1);
@@ -200,7 +200,7 @@ void main()
         for (; flag < flag_end_1; flag += 2) {  SNK_GC();
             // L41: extra = b"".join([fields[bit] for bit in (4, 8, 16, 2) if flag & bit])
             bytes snk_u_5 = py::bytes_literal<"">();  SNK_KEEP(snk_u_5);
-            list<bytes> comp_2;  SNK_KEEP(comp_2);
+            list<bytes> comp_2 = list<bytes>::to_fill();  SNK_KEEP(comp_2);
             {
                 auto&& held_3 = list<Int>{4, 8, 16, 2};  SNK_KEEP(held_3);
                 for (Int bit : held_3) {  SNK_KEEP(bit); SNK_GC_POLL(41);

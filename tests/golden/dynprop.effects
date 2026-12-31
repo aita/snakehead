@@ -15,5 +15,5 @@ member: noraise; may allocate: line 25 allocates a str
 packed: noraise; noalloc
 twice: noraise; may allocate: line 34 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
 stores: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 38 calls Box.$set_level, which makes an int that has no range (`self.stores` is a field of plain int), which may be a big int, which allocates (line 21)
-main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 64 allocates a Box object (its field _level is a str | None)
+main: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 64 allocates a Box object (its field _level is a str | None)
 lambda (line 71): noraise; noalloc

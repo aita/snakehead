@@ -13,9 +13,23 @@ file std_math_prod.cppm std_math_prod.py
 file std_math_prod.impl.cpp std_math_prod.py
 25 6 def total(xs: list[int]) -> int:
 30 7 return prod(xs)
-f 26 33 6 total
-36 2 import math
-47 10 print(prod([1, 2, 3]), prod([1.5, 2.0]), prod(range(1, 25)), prod([2, 3], start=4), prod([2.0], start=3), total([]))
-62 11 print(math.prod([x * x for x in (1, 2, 3)]), prod((0.5, 4.0)), prod((1, 1, 0)))
-f 37 76 1 <module>
-80 2 import math
+32 598 
+33 7 return prod(xs)
+f 26 38 6 total
+41 2 import math
+49 10 print(prod([1, 2, 3]), prod([1.5, 2.0]), prod(range(1, 25)), prod([2, 3], start=4), prod([2.0], start=3), total([]))
+51 598 
+58 10 print(prod([1, 2, 3]), prod([1.5, 2.0]), prod(range(1, 25)), prod([2, 3], start=4), prod([2.0], start=3), total([]))
+67 598 
+69 10 print(prod([1, 2, 3]), prod([1.5, 2.0]), prod(range(1, 25)), prod([2, 3], start=4), prod([2.0], start=3), total([]))
+78 598 
+80 10 print(prod([1, 2, 3]), prod([1.5, 2.0]), prod(range(1, 25)), prod([2, 3], start=4), prod([2.0], start=3), total([]))
+111 11 print(math.prod([x * x for x in (1, 2, 3)]), prod((0.5, 4.0)), prod((1, 1, 0)))
+120 598 
+121 11 print(math.prod([x * x for x in (1, 2, 3)]), prod((0.5, 4.0)), prod((1, 1, 0)))
+128 598 
+129 11 print(math.prod([x * x for x in (1, 2, 3)]), prod((0.5, 4.0)), prod((1, 1, 0)))
+134 598 
+135 11 print(math.prod([x * x for x in (1, 2, 3)]), prod((0.5, 4.0)), prod((1, 1, 0)))
+f 42 141 1 <module>
+145 2 import math

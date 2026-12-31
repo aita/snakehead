@@ -239,13 +239,13 @@ SNK_SMALL bytes ZstdFile::_snk_packed(bytes data)
     SNK_LIB_FRAME(bytes);
 
     // L115: return b"" if self._compressor is None else self._compressor.compress(data)
-    bytes value_1;  SNK_ROOTS_IN(py::ctx(), this, data, value_1);
+    bytes value_1;  SNK_ROOTS_IN(py::ctx(), this, data);
     if (this->_compressor == none) {
-        value_1 = py::bytes_literal<"">();  SNK_KEEP(value_1);
+        value_1 = py::bytes_literal<"">();
     } else {
         SNK_REQUIRE(py::not_none_attr_ok(this->_compressor, "compress"), 115);
         bytes compress_1 = py::not_none(this->_compressor)->compress(data, 0);  SNK_CHECK(115);
-        value_1 = compress_1;  SNK_KEEP(value_1);
+        value_1 = compress_1;
     }
     return value_1;
 }
@@ -257,7 +257,7 @@ bytes ZstdFile::_snk_rest()
 
     static constinit const py::dyn::Site site_last_mode_1{"last_mode"};
     static constinit const py::dyn::Site site_flush_1{"flush"};
-    Any c = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, c, (Any) tmp_1, (Any) value_2);
+    Any c = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, c, (Any) tmp_1);
     c = py::box(this->_compressor);  SNK_KEEP(c);
     // L119: return b"" if c is None or c.last_mode == 2 else c.flush(2)
     bool or_1 = c.is_none();
@@ -268,14 +268,14 @@ bytes ZstdFile::_snk_rest()
         bool tmp_2 = py::dyn::eq(tmp_1, py::box(Int(2)));  SNK_DROP(tmp_1); SNK_CHECK(119);
         or_1 = tmp_2;
     }
-    Any value_2;  SNK_KEEP(value_2);
+    Any value_2;
     if (or_1) {
-        value_2 = py::box(py::bytes_literal<"">());  SNK_KEEP(value_2);
+        value_2 = py::box(py::bytes_literal<"">());
     } else {
         Any tmp_3 = py::dyn::is_exactly_plainly<::snk::_zstd::ZstdCompressor>(c)
                 ? py::box(py::dyn::as_a<::snk::_zstd::ZstdCompressor>(c)->flush(Int(2)))
                 : py::dyn::callmethod(site_flush_1, c, {py::box(Int(2))});  SNK_CHECK(119);
-        value_2 = tmp_3;  SNK_KEEP(value_2);
+        value_2 = tmp_3;
     }
     bytes tmp_4 = py::dyn::to_bytes(value_2);  SNK_CHECK(119);
     return tmp_4;

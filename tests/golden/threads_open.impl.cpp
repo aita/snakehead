@@ -38,7 +38,7 @@ void Data::init_()
     py::store(this, this->own, py::stored<list<Int>>(this, list<Int>::filled(SIZE, 0)));  SNK_GC();
     py::store(this, this->reals, py::stored<list<double>>(this, list<double>::filled(SIZE, 0.0)));
             SNK_GC();
-    list<list<Int>> comp;  SNK_KEEP(comp);
+    list<list<Int>> comp = list<list<Int>>::to_fill();  SNK_KEEP(comp);
     py::ListNote comp_own_1 = comp.look();
     for (std::int64_t r = 0; r < 8; r++) {  SNK_GC();
         comp.append(list<Int>{r} * SIZE, py::Asked{comp_own_1});
@@ -91,8 +91,8 @@ void whole(Data* d)
         const std::int64_t r_end_1 = py::range_block_end(r, ROUNDS, 1);
         for (; r < r_end_1; r++) {  SNK_GC();
             list<Int> now = py::mod64(r, 3) == 0 ? py::load(d->rising).copy() : py::mod64(r, 3) == 1
-                    ? py::load(d->rising).slice(0, SIZE) : py::load(d->rising) + list<Int>();
-                    SNK_KEEP(now);
+                    ? py::load(d->rising).slice(0, SIZE)
+                    : py::load(d->rising) + list<Int>::to_fill();  SNK_KEEP(now);
             // L50: if any(now[i] < now[i + 1] for i in range(SIZE - 1)) or now[0] - now[-1] > 1:
             //          wrong("elements of two moments")
             bool comp = false;
@@ -155,7 +155,7 @@ void whole(Data* d)
 void own_places(Data* d, Int me)
 {
     SNK_DEF_RECURSIVE("own_places", 63, void);
-    SNK_ROOTS(d, me, (Int) s, (Int) i, (py::RangeLoop<true>) i_range_1, (Int) big, (Int) item_1,
+    SNK_ROOTS(d, me, (Int) s, (Int) i, (py::RangeLoop<true>) i_range_1, (Int) big,
             (py::RangeLoop<true>) i_range_2, (list<Int>) a, (list<Int>) b);
 
     py::load_global(threads_open::GO)->wait(Optional<double>{py::nothing});  SNK_CHECK_GC(65);
@@ -181,7 +181,7 @@ void own_places(Data* d, Int me)
             // L72: if d.own[me] != big:
             //          wrong("a big int")
             Int item_1{};
-            SNK_REQUIRE(py::load(d->own).item(me, item_1), 72);  SNK_KEEP(item_1);
+            SNK_REQUIRE(py::load(d->own).item(me, item_1), 72);
             if (item_1 != big) {
                 threads_open::wrong("a big int");
             }
@@ -236,8 +236,7 @@ void own_places(Data* d, Int me)
 //         are stored under the lock.
 void lengths(Data* d)
 {
-    SNK_DEF_RECURSIVE("lengths", 91, void);
-    SNK_ROOTS(d, (Int) total, (list<Int>) row, (Int) item_3, (str) value_1, (str) text);
+    SNK_DEF_RECURSIVE("lengths", 91, void);  SNK_ROOTS(d, (Int) total, (list<Int>) row);
 
     py::load_global(threads_open::GO)->wait(Optional<double>{py::nothing});  SNK_CHECK_GC(93);
     Int total;  SNK_KEEP(total);
@@ -282,7 +281,7 @@ void lengths(Data* d)
                 // L112: if row[0] != 7:
                 //           wrong("a row")
                 Int item_3{};
-                SNK_REQUIRE(row.item(0, item_3), 112);  SNK_KEEP(item_3);
+                SNK_REQUIRE(row.item(0, item_3), 112);
                 if (item_3 != 7) {
                     threads_open::wrong("a row");
                 }
@@ -291,27 +290,26 @@ void lengths(Data* d)
             std::int64_t i;
             for (std::int64_t i = 0; i < SIZE; i++) {  SNK_GC();
                 // L115: d.names[i] = d.names[(i + 1) % SIZE] if r % 2 else str(r)
-                str value_1;  SNK_KEEP(value_1);
+                str value_1;
                 if (py::mod64(r, 2) != 0) {
                     str item_4{};
                     SNK_REQUIRE(py::load(d->names).item(py::mod64(i + 1, SIZE), item_4), 115);
-                    value_1 = item_4;  SNK_KEEP(value_1);
+                    value_1 = item_4;
                 } else {
-                    value_1 = py::to_str(Int(r));  SNK_KEEP(value_1);
+                    value_1 = py::to_str(Int(r));
                 }
-                SNK_REQUIRE(py::load(d->names).put(i, value_1), 115);  SNK_DROP(value_1);
+                SNK_REQUIRE(py::load(d->names).put(i, value_1), 115);
             }
-            str text = "";  SNK_KEEP(text);
+            str text = "";
             for (std::int64_t i = 0; i < SIZE; i++) {
                 // L118: text = d.names[i]
                 str item_5{};
                 SNK_REQUIRE(py::load(d->names).item(i, item_5), 118);
-                text = item_5;  SNK_KEEP(text);
+                text = item_5;
             }
             if (py::len(text) == 0) {
                 threads_open::wrong("a name");
             }
-                    SNK_DROP(text);
         }
     }
 }
@@ -324,20 +322,18 @@ Int alone(Data* d)
     list<Int> xs = py::load(d->left);
     Int total = 0;
     py::ListNote xs_own_1 = xs.look();
-            SNK_ROOTS(xs, total, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1, (Int) x);
+            SNK_ROOTS(xs, total, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Int) x);
     for (std::int64_t r = 0; r < 400; ) {  SNK_GC_POLL(139);
         const std::int64_t r_end_1 = py::range_block_end(r, 400, 1);
         for (; r < r_end_1; r++) {  SNK_GC();
             // L140: for i in range(len(xs)):
             //           total += xs[i]
-            Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-            Int i_to_1 = xs.size_asked(xs_own_1);  SNK_KEEP(i_to_1);
+            Int i_from_1 = Int(0);
+            Int i_to_1 = xs.size_asked(xs_own_1);
             std::int64_t i_a_1 = 0;
             std::int64_t i_b_1 = 0;
             bool i_cut_1 = false;
             py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                    SNK_KEEP(i_from_1, i_to_1);
             if (i_cut_1) {
                 py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                         SNK_KEEP(i_range_1);
@@ -407,7 +403,7 @@ void snk_h_top()
     Data* data_1 = py::init_rooted(py::make<Data>());  SNK_KEEP(data_1); SNK_CHECK_GC(24);
     py::store_global(threads_open::DATA, py::stored_global<Data*>(data_1));
             SNK_DROP(data_1); SNK_CHECK(24);
-    py::store_global(threads_open::WRONG, py::stored_global<list<str>>(list<str>()));  SNK_GC();
+    py::store_global(threads_open::WRONG, py::stored_global<list<str>>(list<str>::to_fill()));
     py::store_global(threads_open::STOP,
             py::stored_global<::snk::threading::Event*>(
             py::init_rooted(py::make<::snk::threading::Event>())));  SNK_GC();
@@ -456,7 +452,8 @@ void snk_h_top()
     py::store_global(threads_open::threads,
             py::stored_own_global<list<::snk::threading::Thread*>>(
             list<::snk::threading::Thread*>{thread_1, thread_2,
-            thread_3, thread_4,
+            thread_3,
+            thread_4,
             thread_5}));  SNK_DROP(thread_1, thread_2, thread_3, thread_4, thread_5);
     ::snk::threading::Thread* t_value;
     {

@@ -34,7 +34,7 @@ void snk_h_top()
             (list<std::pair<Int, Optional<str>>>) comp_3, (Any) tmp_2,
             (::snk::sqlite3::Cursor*) execute_1,
             (::snk::sqlite3::Cursor_ZuZuiter_Zu*) Cursor_iter_1, (Any) row_1, (Any) row_2,
-            (tuple_of<Any>) unpacked14_8, (Any) v_1, (Int) tmp_3, (Any) s_1, (str) value_1);
+            (tuple_of<Any>) unpacked14_8, (Any) v_1, (Int) tmp_3, (Any) s_1);
 
     ::snk::sqlite3::snk_h_init();  SNK_CHECK_GC(3);
 
@@ -48,13 +48,13 @@ void snk_h_top()
             ::snk::sqlite3::snk_h_default_ConnectionZd_executeZd_parameters);  SNK_CHECK_GC(6);
     // L7: con.executemany("insert into t values (?, ?)", [(i * 3, "text " + str(i)) for i in
     //         range(5)])
-    list<std::pair<Int, str>> comp;  SNK_KEEP(comp);
+    list<std::pair<Int, str>> comp = list<std::pair<Int, str>>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 5; i++) {  SNK_GC();
         comp.append(std::pair<Int, str>{i * 3, py::format("text ", i)});
     }
     std_sqlite3_many::con->executemany("insert into t values (?, ?)", py::dyn::box_copy(comp));
             SNK_CHECK_GC(7);
-    list<std::pair<Int, str>> comp_2;  SNK_KEEP(comp_2);
+    list<std::pair<Int, str>> comp_2 = list<std::pair<Int, str>>::to_fill();  SNK_KEEP(comp_2);
     for (std::int64_t i_2 = 0; i_2 < 2; i_2++) {  SNK_GC();
         comp_2.append(std::pair<Int, str>{i_2 * 3 + 1, py::format("kept ", i_2)});
     }
@@ -63,7 +63,8 @@ void snk_h_top()
     Any tmp_1 = py::dyn::box_list(std_sqlite3_many::rows, "list[tuple[int, str]]");
             SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
     std_sqlite3_many::con->executemany("insert into t values (?, ?)", tmp_1);  SNK_CHECK_GC(9);
-    list<std::pair<Int, Optional<str>>> comp_3;  SNK_KEEP(comp_3);
+    list<std::pair<Int, Optional<str>>> comp_3 = list<std::pair<Int, Optional<str>>>::to_fill();
+            SNK_KEEP(comp_3);
     for (std::int64_t n = 0; n < 2; n++) {  SNK_GC();
         comp_3.append(std::pair<Int, Optional<str>>{n, Optional<str>{py::nothing}});
     }
@@ -120,16 +121,16 @@ void snk_h_top()
                 Any v_2 = std_sqlite3_many::v;
                 Int tmp_3 = py::unbox_int(v_2, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK(16);
                 Any s_1 = std_sqlite3_many::s;  SNK_KEEP(s_1);
-                str value_1;  SNK_KEEP(value_1);
+                str value_1;
                 if (py::any_is_str(s_1)) {
                     Any s_2 = std_sqlite3_many::s;
                     str tmp_4 = py::unbox_str(s_2, nullptr);  SNK_CHECK(16);
-                    value_1 = tmp_4;  SNK_KEEP(value_1);
+                    value_1 = tmp_4;
                 } else {
-                    value_1 = "none";  SNK_KEEP(value_1);
+                    value_1 = "none";
                 }
                         SNK_DROP(s_1);
-                py::print(tmp_3, value_1);  SNK_DROP(value_1); SNK_CHECK(16);
+                py::print(tmp_3, value_1);  SNK_CHECK(16);
             }
                     SNK_DROP(v_1);
         }

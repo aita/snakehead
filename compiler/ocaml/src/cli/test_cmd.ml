@@ -8,7 +8,7 @@ let compile_module ?(quiet = false) ~(project : Semantic.Project.t) ~out (h : Te
   Driver.Toolchain.mkdir_p out;
   let options = match project.pfile with Some p -> [ "--project"; p ] | None -> [] in
   let null = Unix.openfile (if Sys.win32 then "NUL" else "/dev/null") [ Unix.O_WRONLY ] 0 in
-  let argv = Array.of_list ([ Sys.executable_name; "vm"; "--module"; "--for-tests"; h.path; "-o"; Filename.concat out (h.name ^ ".shbc") ] @ options) in
+  let argv = Array.of_list ([ Sys.executable_name; "build"; "--lib"; "--vm"; "-X"; "for-tests"; h.path; "-o"; Filename.concat out (h.name ^ ".shbc") ] @ options) in
   let pid = Unix.create_process argv.(0) argv Unix.stdin null (if quiet then null else Unix.stderr) in
   Unix.close null;
   snd (Unix.waitpid [] pid) = Unix.WEXITED 0
@@ -31,27 +31,46 @@ let compile_pytest ~project ~dir =
     Out_channel.with_open_bin path (fun oc -> output_string oc text);
     path in
   match Option.map copy source with
-  | Some path when compile_module ~quiet:true ~project ~out { Tests.path; name = "pytest"; tests = []; whole = None; syntax = None; around = []; derived = []; imports = []; mentions = []; sets = [] } -> out
+  | Some path when compile_module ~quiet:true ~project ~out { Tests.path; name = "pytest"; tests = []; whole = None; syntax = None; around = []; derived = []; imports = []; mentions = []; sets = []; binds = []; hooks = None } -> out
   | _ -> failwith "stdlib/snakehead_test/pytest.py is not there, or does not compile"
 
 (* [each]: a process for each file, where pytest has one for all *)
 let run ~(t : Tests.t) ~dir ~note ~each ~options command =
   let dir = Driver.Toolchain.mkdir_p dir; Unix.realpath dir in   (* (a test may change the current directory) *)
-  if t.conftests <> [] then Printf.printf "note: not read: %s (what they set up or choose is not so here)\n%!" (String.concat ", " t.conftests);
+  if t.settings <> [] then Printf.printf "note: not read: %s (what they set up or choose is not so here)\n%!" (String.concat ", " t.settings);
   let pytest = compile_pytest ~project:t.project ~dir in
+  (* each conftest.py: the directory of its image, or why none of the tests below it can run *)
+  let conftests = List.map (fun ((c : Tests.file), helpers) ->
+      let where = match c.syntax, c.whole, c.hooks with
+        | Some why, _, _ | None, Some why, _ -> Error why
+        | None, None, Some hook -> Error (Printf.sprintf "%s has %s, and pytest's hooks and settings are not supported by Snakehead's pytest yet" (Filename.basename c.path) hook)
+        | None, None, None ->
+          Option.to_result ~none:(c.path ^ " does not compile as a module that is loaded") (compile ~project:t.project ~dir c helpers) in
+      (c.path, (c, where))) t.conftests in
+  let tmp = Filename.concat dir "tmp" in
+  (* (what the last run's tests wrote into their tmp_path) *)
+  let rec remove p =
+    match (Unix.lstat p).st_kind with
+    | Unix.S_DIR -> Array.iter (fun f -> remove (Filename.concat p f)) (Sys.readdir p); Unix.rmdir p
+    | _ -> Sys.remove p
+    | exception Unix.Unix_error _ -> () in
+  (try remove tmp with Unix.Unix_error _ | Sys_error _ -> ());
   let seen = ref [] in
   let planned = List.map (fun ((f : Tests.file), helpers) ->
-      let where = match f.whole with
+      let uses = Option.value (List.assoc_opt f.path t.uses) ~default:[] in
+      let broken = List.find_map (fun p -> match snd (List.assoc p conftests) with Error why -> Some why | Ok _ -> None) uses in
+      let where = match if f.whole <> None then f.whole else if f.hooks = Some "pytest_plugins" then Some "pytest_plugins: plugins are not supported by Snakehead's pytest yet" else broken with
         | Some why -> Error why
         | None when (not each) && List.mem_assoc f.name !seen ->
           Error (Printf.sprintf "%s has the same name, and one process has one module of a name (rename one, or give --each-file)" (List.assoc f.name !seen))
         | None when f.syntax <> None -> Error ""
         | None -> Option.to_result ~none:"it does not compile as a module that is loaded" (compile ~project:t.project ~dir f helpers) in
       seen := (f.name, f.path) :: !seen;
-      (f, where)) t.files in
+      (f, where, uses)) t.files in
   let plan = Filename.concat dir "plan.txt" and running = Filename.concat dir "running.txt" in
   let go files =
-    Out_channel.with_open_bin plan (fun oc -> output_string oc (Tests.plan options ~runs:t.runs files));
+    let made = List.filter_map (fun (_, (c, where)) -> match where with Ok d -> Some (c, d) | Error _ -> None) conftests in
+    Out_channel.with_open_bin plan (fun oc -> output_string oc (Tests.plan options ~runs:t.runs ~tmp ~initial:t.initial ~conftests:made files));
     Out_channel.with_open_bin running ignore;
     let exe, args = command in
     let n = Driver.Toolchain.run ~program:true exe (args @ [ plan; running; pytest ]) in

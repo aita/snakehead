@@ -56,7 +56,7 @@ bool B::loop(Int n)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS(this, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1);
+            SNK_ROOTS(this, (py::RangeLoop<true>) _range_1, (Int) _big_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                 SNK_KEEP(_range_1); SNK_GC();
@@ -201,8 +201,8 @@ Any U::many(Int k)
     // L43: a = super().bench()
     S::bench();  SNK_CHECK(43);
             SNK_ROOTS(this, k, (Any) part_none, (Any) a, (Any) part_none_2, (Any) b,
-                    (Any) part_none_3, (Any) part_none_4, (list<Any>) comp, (Int) i_from_1,
-                    (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) part_none_6,
+                    (Any) part_none_3, (Any) part_none_4, (list<Any>) comp,
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) part_none_6,
                     (Any) part_none_7, (Any) boolop, (Any) shorter_value_3, (Optional<Int>) tmp_4,
                     (Any) shorter_value_4, (Any) part_none_8, (Any) shorter_value_5);
     Any part_none = Any();  SNK_KEEP(part_none); SNK_GC();
@@ -221,13 +221,12 @@ Any U::many(Int k)
         bool tmp_1 = py::dyn::truth(part_none_4);  SNK_DROP(part_none_4); SNK_CHECK(45);
         if (!tmp_1) {
             list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
-            Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-            Int i_to_1 = k;  SNK_KEEP(i_to_1);
+            Int i_from_1 = Int(0);
+            Int i_to_1 = k;
             std::int64_t i_a_1 = 0;
             std::int64_t i_b_1 = 0;
             bool i_cut_1 = false;
             py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                    SNK_KEEP(i_from_1, i_to_1);
             if (i_cut_1) {
                 py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                         SNK_KEEP(i_range_1); SNK_GC();

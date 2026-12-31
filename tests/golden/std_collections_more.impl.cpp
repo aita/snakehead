@@ -177,12 +177,12 @@ void main()
             (std::pair<std::pair<Int, Int>, Int>) tmp_4, (::snk::collections::deque<N*>*) deque_1,
             (N*) print_arg0, (::snk::collections::deque<N*>*) deque_2, (Iterator<N*>*) tmp_5,
             (::snk::collections::deque<N*>*) deque_3, (N*) print_arg1_4, (str) _str_2, (M*) m,
-            (str) _str_3, (str) _str_4, (str) _str_5, (fn<Int()>) value100_24, (str) shown_text,
+            (str) _str_3, (str) _str_4, (str) _str_5, (fn<Int()>) value100_24,
             (::snk::collections::defaultdict<str, Int>*) object100_4, (str) _str_6,
             (fn<Int()>) value102_24, (::snk::collections::defaultdict<str, Int>*) object102_4,
             (Int) print_arg1_5, (::snk::collections::defaultdict<str, Int>*) other, (str) _str_7,
-            (fn<Int()>) value106_24), ((::snk::collections::defaultdict<str, Int>*) object106_4,
-            (fn<Int()>) made, (Int) _getitem_1,
+            (fn<Int()>) value106_24, (::snk::collections::defaultdict<str, Int>*) object106_4),
+            ((fn<Int()>) made, (Int) _getitem_1,
             (::snk::collections::defaultdict<str, Int>*) print_arg1_6,
             (::snk::collections::Counter<str>*) x, (::snk::collections::Counter<str>*) print_arg0_2,
             (::snk::collections::Counter<str>*) print_arg1_7,
@@ -373,8 +373,8 @@ void main()
 
     // L89: print(Tree(1, [Tree(2, [])]))
     str _str_2 = py::init(tree_obj.make(), 1,
-            list<Tree<Int>*>{py::init(py::make<Tree<Int>>(), 2, list<Tree<Int>*>())})->str_();
-            SNK_KEEP(_str_2); SNK_CHECK_GC(89);
+            list<Tree<Int>*>{py::init(py::make<Tree<Int>>(), 2,
+            list<Tree<Int>*>::to_fill())})->str_();  SNK_KEEP(_str_2); SNK_CHECK_GC(89);
     py::print(_str_2);  SNK_CHECK_GC(89);
     M* m = py::init_rooted(py::make<M>());  SNK_KEEP(m); SNK_CHECK_GC(90);
     m->q->append(m);  SNK_CHECK(91);
@@ -394,7 +394,7 @@ void main()
 
     fn<Int()> value100_24 = nullptr;  SNK_KEEP(value100_24);
 
-    str shown_text = "<function>";  SNK_KEEP(shown_text);
+    str shown_text = "<function>";
 
     ::snk::collections::defaultdict<str, Int>* object100_4 = d;  SNK_KEEP(object100_4);
 
@@ -405,7 +405,7 @@ void main()
     str _str_6 = d->str_();  SNK_KEEP(_str_6); SNK_CHECK(101);
     py::print(_str_6);  SNK_CHECK_GC(101);
     fn<Int()> value102_24 = lambda_closure_3{};  SNK_KEEP(value102_24);
-    shown_text = "<class 'int'>";  SNK_KEEP(shown_text);
+    shown_text = "<class 'int'>";
     ::snk::collections::defaultdict<str, Int>* object102_4 = d;  SNK_KEEP(object102_4);
     object102_4->default_factory = py::stored<fn<Int()>>(object102_4, value102_24);
     object102_4->_shown = py::stored<str>(object102_4, shown_text);
@@ -419,7 +419,7 @@ void main()
     str _str_7 = other->str_();  SNK_KEEP(_str_7); SNK_CHECK(105);
     py::print(_str_7);  SNK_CHECK_GC(105);
     fn<Int()> value106_24 = std_collections_more::one;  SNK_KEEP(value106_24);
-    shown_text = "<function>";  SNK_KEEP(shown_text);
+    shown_text = "<function>";
     ::snk::collections::defaultdict<str, Int>* object106_4 = d;  SNK_KEEP(object106_4);
     object106_4->default_factory = py::stored<fn<Int()>>(object106_4, value106_24);
     object106_4->_shown = py::stored<str>(object106_4, shown_text);
@@ -428,7 +428,7 @@ void main()
     Int _getitem_1 = d->snk_u_ZuZugetitem_Zu("newer");  SNK_KEEP(_getitem_1); SNK_CHECK(108);
     py::print(made == none, _getitem_1);  SNK_CHECK_GC(108);
     fn<Int()> value109_24 = other->default_factory;
-    shown_text = other->_shown;  SNK_KEEP(shown_text);
+    shown_text = other->_shown;
     ::snk::collections::defaultdict<str, Int>* object109_4 = d;
     object109_4->default_factory = py::stored<fn<Int()>>(object109_4, value109_24);
             SNK_DROP(_as_dict_1, _str_1, _str_2, _str_3, _str_4, _str_5, _str_6, _str_7);
@@ -437,7 +437,7 @@ void main()
             SNK_DROP(other, plain, same, aug_item54_4, object100_4, object102_4, object106_4);
             SNK_DROP(print_arg0, print_arg1_3, print_arg1_4, print_arg2, print_arg2_2, print_arg3);
             SNK_DROP(value100_24, value102_24, value106_24, snk_u_1, tmp_1, tmp_5);
-    object109_4->_shown = py::stored<str>(object109_4, shown_text);  SNK_DROP(shown_text);
+    object109_4->_shown = py::stored<str>(object109_4, shown_text);
     // L110: print(d, d.copy())
     ::snk::collections::defaultdict<str, Int>* print_arg1_6 = d->copy();
             SNK_KEEP(print_arg1_6); SNK_CHECK(110);

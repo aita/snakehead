@@ -68,7 +68,7 @@ str grown(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(s, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(s, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -85,7 +85,8 @@ str grown(Int n)
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(8);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
-                s = py::own::append(s, s_room, py::to_str(Int(i) % 10));  SNK_KEEP(s);
+                s = py::own::append(s, s_room, py::to_str(py::small(py::mod64(i, 10))));
+                        SNK_KEEP(s);
                 if (py::hash_str(s) != py::hash_str("k" + str("0123456789").slice(0, Int(i) + 1))) {
                     py::print("wrong", i);
                 }

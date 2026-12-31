@@ -157,7 +157,7 @@ bool ObjectDict::eq_(Any other)
 
     py::Unrooted unrooted_;
             SNK_ROOTS_IN(py::ctx(), this, other, (Any) _snk_named_1, (ObjectDict*) tmp_1,
-                    (Any) _snk_held_1, (Any) value_4, (::snk::_dyn_collections::DictBase*) tmp_5);
+                    (Any) _snk_held_1, (::snk::_dyn_collections::DictBase*) tmp_5);
     if (py::any_is_object<ObjectDict>(other)) {
         // L75: return self._snk_named() == other._snk_named()
         Any _snk_named_1 = _snk_named();  SNK_KEEP(_snk_named_1); SNK_CHECK(75);
@@ -182,15 +182,15 @@ bool ObjectDict::eq_(Any other)
     // L78: return self._snk_held() == (other._snk_held() if isinstance(other, DictBase) else other)
     //         # (its own == may show the order)
     Any _snk_held_1 = _snk_held();  SNK_KEEP(_snk_held_1); SNK_CHECK(78);
-    Any value_4;  SNK_KEEP(value_4);
+    Any value_4;
     if (py::any_is_object<::snk::_dyn_collections::DictBase>(other)) {
         ::snk::_dyn_collections::DictBase* tmp_5 =
                 py::unbox_object<::snk::_dyn_collections::DictBase>(other, nullptr);
                 SNK_KEEP(tmp_5); SNK_CHECK(78);
         Any _snk_held_2 = tmp_5->_snk_held();  SNK_DROP(tmp_5); SNK_CHECK(78);
-        value_4 = _snk_held_2;  SNK_KEEP(value_4);
+        value_4 = _snk_held_2;
     } else {
-        value_4 = other;  SNK_KEEP(value_4);
+        value_4 = other;
     }
     bool tmp_6 = py::dyn::eq(_snk_held_1, value_4);  SNK_CHECK(78);
     return tmp_6;
@@ -314,20 +314,20 @@ str ObjectDict::repr_()
 Any ObjectDict::snk_u_ZuZuor_Zu(Any other)
 {
     SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), this, other, (Any) _snk_held_1, (Any) value_2,
+    SNK_ROOTS_IN(py::ctx(), this, other, (Any) _snk_held_1,
             (::snk::_dyn_collections::DictBase*) tmp_1);
 
     // L107: return self._snk_held() | (other._snk_held() if isinstance(other, DictBase) else other)
     Any _snk_held_1 = _snk_held();  SNK_KEEP(_snk_held_1); SNK_CHECK(107);
-    Any value_2;  SNK_KEEP(value_2);
+    Any value_2;
     if (py::any_is_object<::snk::_dyn_collections::DictBase>(other)) {
         ::snk::_dyn_collections::DictBase* tmp_1 =
                 py::unbox_object<::snk::_dyn_collections::DictBase>(other, nullptr);
                 SNK_KEEP(tmp_1); SNK_CHECK(107);
         Any _snk_held_2 = tmp_1->_snk_held();  SNK_DROP(tmp_1); SNK_CHECK(107);
-        value_2 = _snk_held_2;  SNK_KEEP(value_2);
+        value_2 = _snk_held_2;
     } else {
-        value_2 = other;  SNK_KEEP(value_2);
+        value_2 = other;
     }
     Any tmp_2 = py::dyn::bit_or(_snk_held_1, value_2);  SNK_CHECK(107);
     return tmp_2;

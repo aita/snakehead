@@ -78,7 +78,7 @@ def suites() -> list[tuple[str, Path, list[str]]]:
 
 def look(snakehead: Path, program: tuple[str, Path, list[str]]) -> Found:
     name, path, options = program
-    r = subprocess.run([str(snakehead), "check", "--no-ast-compare", "--show-inferred", *options, path.name],
+    r = subprocess.run([str(snakehead), "check", "-X", "no-ast-compare", "--report=types", *options, path.name],
                        capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=path.parent,
                        env={**os.environ, "SNAKEHEAD_DYNAMIC_WHY": "1"})
     # (of the last order that the compiler loaded it in: the one with the solver first is given up where it loses them)

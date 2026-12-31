@@ -96,9 +96,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dict_display_probes::LOG = py::stored_global<list<Int>>(list<Int>());  SNK_GC();
+    dict_display_probes::LOG = py::stored_global<list<Int>>(list<Int>::to_fill());
 
-    dict_display_probes::main();  SNK_CHECK(44);
+    dict_display_probes::main();  SNK_CHECK_GC(44);
 }
 
 // The module's initialisation (dict_display_probes.py's top): it runs once, at the first import of

@@ -155,7 +155,7 @@ template <> inline list<str> names<Either*>(Either* o)
 {
     SNK_DEF("names", 37, list<str>);
 
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
             SNK_ROOTS(comp, (dict<str, Any>) tmp_1, (py::shadow::ErasedWide) held,
                     (py::shadow::ErasedWide) held_2);
     // L38: [k for k, v in vars(o).items()]
@@ -175,7 +175,7 @@ template <> inline list<str> names<Tried*>(Tried* o)
 {
     SNK_DEF("names", 37, list<str>);
 
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
             SNK_ROOTS(comp, (dict<str, Any>) tmp_1, (py::shadow::ErasedWide) held,
                     (py::shadow::ErasedWide) held_2);
     // L38: [k for k, v in vars(o).items()]
@@ -195,7 +195,7 @@ template <> inline list<str> names<Below*>(Below* o)
 {
     SNK_DEF("names", 37, list<str>);
 
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
             SNK_ROOTS(comp, (dict<str, Any>) tmp_1, (py::shadow::ErasedWide) held,
                     (py::shadow::ErasedWide) held_2);
     // L38: [k for k, v in vars(o).items()]

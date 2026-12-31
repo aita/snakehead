@@ -1,0 +1,6 @@
+snakehead-interface 1
+module html (../../stdlib/html/__init__.py)
+imports html.entities
+def escape(s: str, quote: bool) -> str: may allocate; escapes s
+def $init() -> None: may raise RuntimeError, ValueError; may allocate
+cpp-interface f2d3ade59d7d05eadabc9120359cc9df

@@ -11,8 +11,8 @@ program.) What it does is written beside it:
     NAME.trace          its stderr when an exception that nothing catches ends it (status 1)
     NAME.err            what `snakehead check` says of a program that is refused (it is not run)
     NAME.warn           the warnings `snakehead check` gives of one that is accepted
-    NAME.inferred.txt   what `snakehead check --show-inferred` prints
-    NAME.options.txt    what `snakehead check --show-options` prints
+    NAME.inferred.txt   what `snakehead check --report=types` prints
+    NAME.options.txt    what `snakehead check --report=options` prints
     NAME.annotate.txt   what `snakehead annotate --diff` prints
 
 In a page, a line `<!-- from: examples/FILE -->` before a fenced block says that the block is that
@@ -50,8 +50,8 @@ ONLY_ON: dict[str, str] = {"ffi": "linux"}   # (its project file names libm.so.6
 
 # what `check` or `annotate` prints, by the expected file's suffix
 COMMANDS = {
-    ".inferred.txt": ["check", "--show-inferred"],
-    ".options.txt": ["check", "--show-options"],
+    ".inferred.txt": ["check", "--report=types"],
+    ".options.txt": ["check", "--report=options"],
     ".annotate.txt": ["annotate", "--diff"],
 }
 
@@ -163,11 +163,11 @@ class Program:
                 (EXAMPLES / f"{self.name}.out").write_text(p.stdout, encoding="utf-8")
             self.ran(run([sys.executable, self.file, *self.args], self.cwd), "CPython")
         if self.name not in NOT_ON_VM:
-            self.ran(run([sh, "vm", "--run", self.file, "-o", f"{self.build}.shbc", *self.vm_args()], self.cwd), "vm --run")
+            self.ran(run([sh, "run", self.file, "--build-dir", f"{self.build}-vm", *self.vm_args()], self.cwd), "run")
         if not self.compiled:
             return self.bad
         options = ["--release"] if self.release else []
-        p = run([sh, "build", self.file, "-o", str(self.build), *options], self.cwd)
+        p = run([sh, "build", self.file, "--build-dir", str(self.build), *options], self.cwd)
         if p.returncode:
             self.bad.append(f"build: status {p.returncode}\n{p.stderr}")
             return self.bad

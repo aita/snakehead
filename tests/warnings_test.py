@@ -23,7 +23,7 @@ WASM_MARK = "warnings_test: cc wasm"
 
 
 def check(snakehead: Path, *argv: str) -> subprocess.CompletedProcess[str]:
-    return subprocess.run([str(snakehead), "check", "--no-ast-compare", *argv], capture_output=True, text=True,
+    return subprocess.run([str(snakehead), "check", "-X", "no-ast-compare", *argv], capture_output=True, text=True,
                           cwd=ROOT, stdin=subprocess.DEVNULL)
 
 
@@ -37,12 +37,12 @@ def main() -> int:
     for case in sorted(CASES.glob("*.py")) + sorted(CASES.glob("*/*.py")):
         total += 1
         rel = case.relative_to(ROOT).as_posix()
-        # a case about 64-bit int arithmetic (SPEC.md 3.3 with --no-bigint) says so
+        # a case about 64-bit int arithmetic (SPEC.md 3.3 with --int=native) says so
         text = case.read_text(encoding="utf-8")
-        extra = ["--no-bigint"] if NO_BIGINT_MARK in text else []
+        extra = ["--int=native"] if NO_BIGINT_MARK in text else []
         # a case about a module that WebAssembly does not have
         if WASM_MARK in text:
-            extra += ["--cc", "wasm"]
+            extra += ["--target=wasm"]
         r = check(args.snakehead, rel, *extra)
         expected_file = case.with_suffix(".expected")
         if args.update:
@@ -57,19 +57,19 @@ def main() -> int:
     may = "tests/warnings/may_diff.py"
     raises = "tests/warnings/init_import/init_import.py"
     options = [
-        (diff, ["--no-cpython-diff-warnings"], 0, lambda err: ": warning:" not in err),
         (diff, ["--cpython-diff-warnings=off"], 0, lambda err: ": warning:" not in err),
-        (diff, ["--no-cpython-may-diff-warnings"], 0, lambda err: "[cpython-diff]" in err),
+        (diff, ["--cpython-diff-warnings=off"], 0, lambda err: ": warning:" not in err),
+        (diff, ["--cpython-may-diff-warnings=off"], 0, lambda err: "[cpython-diff]" in err),
         (diff, ["--cpython-diff-warnings=error"], 1,
          lambda err: ": warning:" not in err and "error: differs from CPython: an int where a float" in err),
         (diff, ["--cpython-diff-warnings=maybe"], 2, lambda err: "takes error, warn or off, not " in err),
-        (may, ["--no-cpython-may-diff-warnings"], 0, lambda err: ": warning:" not in err),
-        (may, ["--no-cpython-diff-warnings"], 0, lambda err: "[cpython-may-diff]" in err),
+        (may, ["--cpython-may-diff-warnings=off"], 0, lambda err: ": warning:" not in err),
+        (may, ["--cpython-diff-warnings=off"], 0, lambda err: "[cpython-may-diff]" in err),
         (may, ["--cpython-may-diff-warnings=error"], 1,
          lambda err: ": warning:" not in err and "error: may differ from CPython: fact is on a cycle" in err),
         # code that always raises (D1): its own tag
-        (raises, ["--no-always-raises-warnings"], 0, lambda err: ": warning:" not in err),
-        (raises, ["--no-cpython-diff-warnings", "--no-cpython-may-diff-warnings"], 0, lambda err: "[always-raises]" in err),
+        (raises, ["--always-raises-warnings=off"], 0, lambda err: ": warning:" not in err),
+        (raises, ["--cpython-diff-warnings=off", "--cpython-may-diff-warnings=off"], 0, lambda err: "[always-raises]" in err),
         (raises, ["--always-raises-warnings=error"], 1,
          lambda err: ": warning:" not in err and "error: always raises: `from ioimp.a import LIMIT`" in err),
         # an import cycle's modules run each other's initialisation once: no recursion

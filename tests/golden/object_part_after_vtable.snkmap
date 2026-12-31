@@ -46,7 +46,7 @@ f 140 158 51 names
 233 76 total = 0
 234 77 for p in kept:
 236 78 total += p.x if isinstance(p, Labelled) and not isinstance(p, Skipping) else 0
-247 79 print(total)
-f 162 248 58 main
-251 82 main()
-f 252 256 1 <module>
+246 79 print(total)
+f 162 247 58 main
+250 82 main()
+f 251 255 1 <module>

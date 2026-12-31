@@ -227,41 +227,41 @@ g 30
 182 44 raise ValueError("slice step cannot be zero")
 185 45 lower = -1 if step < 0 else 0
 187 46 upper = length - 1 if step < 0 else length
-229 47 start = _bound(self.start, length, lower, upper, upper if step < 0 else lower)
-235 48 stop = _bound(self.stop, length, lower, upper, lower if step < 0 else upper)
-240 49 return start, stop, step
-244 51 def _snk_get(self, of, /):
-249 52 return of[self.start:self.stop:self.step]
-254 54 def _snk_set(self, of, values, /):
-258 55 of[self.start:self.stop:self.step] = values
-262 57 def _snk_del(self, of, /):
-266 58 del of[self.start:self.stop:self.step]
-274 61 def _index(x):
-279 62 if isinstance(x, int):
-280 63 return x
-284 64 if hasattr(x, "__index__"):
-289 65 return x.__index__()
-294 66 raise TypeError("slice indices must be integers or None or have an __index__ method")
-300 69 def _bound(x, length, lower, upper, default):
-304 70 if x is None:
-306 71 return default
-309 72 at = _index(x)
-312 73 if at < 0:
-315 74 return max(at + length, lower)
-321 75 return min(at, upper)
-330 0 
-342 8 _none_given = object()
-345 14 def __init__(self, first=_none_given, second=_none_given, step=None, /, *more):
-350 12 __slots__ = ("start", "stop", "step")
-358 0 
-g 404
-g 412
-g 415
-g 418
-g 421
-g 424
-g 427
-g 430
+228 47 start = _bound(self.start, length, lower, upper, upper if step < 0 else lower)
+234 48 stop = _bound(self.stop, length, lower, upper, lower if step < 0 else upper)
+239 49 return start, stop, step
+243 51 def _snk_get(self, of, /):
+248 52 return of[self.start:self.stop:self.step]
+253 54 def _snk_set(self, of, values, /):
+257 55 of[self.start:self.stop:self.step] = values
+261 57 def _snk_del(self, of, /):
+265 58 del of[self.start:self.stop:self.step]
+273 61 def _index(x):
+278 62 if isinstance(x, int):
+279 63 return x
+283 64 if hasattr(x, "__index__"):
+288 65 return x.__index__()
+293 66 raise TypeError("slice indices must be integers or None or have an __index__ method")
+299 69 def _bound(x, length, lower, upper, default):
+303 70 if x is None:
+305 71 return default
+308 72 at = _index(x)
+311 73 if at < 0:
+314 74 return max(at + length, lower)
+320 75 return min(at, upper)
+329 0 
+341 8 _none_given = object()
+344 14 def __init__(self, first=_none_given, second=_none_given, step=None, /, *more):
+349 12 __slots__ = ("start", "stop", "step")
+357 0 
+g 403
+g 411
+g 414
+g 417
+g 420
+g 423
+g 426
+g 429
 file functools.cppm ../../stdlib/functools.py
 file functools.impl.cpp ../../stdlib/functools.py
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
@@ -367,11 +367,11 @@ g 180
 g 183
 184 314 return obj
 file dynamic_common_paths.cppm dynamic_common_paths.py
-33 57 class Own(list):
-44 84 class Calls:
-65 121 class Node:
-88 18 def numbers(n):
-120 40 def growing(one):
+34 57 class Own(list):
+45 84 class Calls:
+66 121 class Node:
+89 18 def numbers(n):
+121 40 def growing(one):
 145 73 def ends():
 168 107 def given(o):
 214 40 def growing(one):
@@ -413,194 +413,194 @@ f 91 116 127 twice
 143 22 yield i
 c 122 152 18 numbers
 196 41 yield one
-206 42 one.append(9)
-215 43 yield one
-c 186 228 40 growing
-268 74 yield 1
-279 75 return 8
-c 258 285 73 ends
-325 108 yield o.default(*[4])
-342 109 yield o.default(*(4, 5), **{})
-384 110 yield o.named(*(4,), **{"k": 5, "j": 6})
-427 111 yield o.rest(*[1])
-c 315 446 107 given
-477 11 def shown(f, *args):
-487 12 try:
-489 13 return f(*args)
+205 42 one.append(9)
+212 43 yield one
+c 186 224 40 growing
+264 74 yield 1
+275 75 return 8
+c 254 281 73 ends
+321 108 yield o.default(*[4])
+337 109 yield o.default(*(4, 5), **{})
+378 110 yield o.named(*(4,), **{"k": 5, "j": 6})
+420 111 yield o.rest(*[1])
+c 311 438 107 given
+469 11 def shown(f, *args):
+479 12 try:
+481 13 return f(*args)
+l 480 487
+490 15 return f"{type(e).__name__}: {e}"
 l 488 495
-498 15 return f"{type(e).__name__}: {e}"
-l 496 503
-504 12 try:
-f 478 507 11 shown
-509 40 def growing(one):
-f 510 514 40 growing
-517 25 def chains():
-525 26 chain = itertools.chain
-541 27 print(list(chain([1, 2], (3,), "ab", {4: 5}, range(2), [], numbers(2))))
-556 28 print(list(chain.from_iterable([[1, 2], (), (3, 4)])))
-565 29 print(shown(list, chain([1], 5, [2])))
-574 30 c = chain([1, 2], numbers(9), [7])
-580 31 print(next(c), shown(list, c))
-586 32 c = chain([1, 2, 3], [4])
-590 33 print(next(c), next(c), list(c), list(c))
-597 34 one = [1]
-598 35 c = chain(one, one)
-599 36 next(c)
-600 37 one.append(2)
-605 38 print(list(c), sum(chain(one, one)), sorted(chain([3, 1], (2,))), tuple(chain([1], [2])))
-621 40 def growing(one):
-623 44 print(list(chain.from_iterable(growing([1, 2]))))
-f 518 638 25 chains
-641 47 def pops():
-657 48 xs = [1, 2, 3]
-662 49 print(xs.pop(), xs.pop(), xs, xs.pop(), xs, shown(xs.pop))
-671 50 try:
-672 51 xs.pop()
-l 672 673
-675 53 print(e)
-l 674 677
-678 54 s = {5}
-683 55 print(s.pop(), s, shown(s.pop))
-691 60 print(Own([1]).pop())
-f 642 696 47 pops
-699 63 def bound(it):
-705 64 return it.__next__
-f 700 707 63 bound
-709 73 def ends():
-f 710 714 73 ends
-717 67 def steps():
-721 68 n = bound(iter([1, 2]))
-733 69 print(n(), n(), shown(n), shown(n))
-741 70 g = bound(numbers(9))
-745 71 print(g(), g(), g(), shown(g), shown(g))
-755 73 def ends():
-757 76 e = bound(ends())
-761 77 e()
-762 78 try:
-763 79 e()
-l 763 764
-766 81 print("ended with", stop.value)
-l 765 768
-f 718 769 67 steps
-771 101 print(shown(lambda: o.plain(*xs)), shown(lambda: o.default(*xs)), shown(lambda: o.rest(*xs)), shown(lambda: o.rest(0, *xs)))
-f 772 784 101 <lambda>
-f 787 800 101 <lambda>
-f 803 815 101 <lambda>
-f 818 828 101 <lambda>
-830 102 print(shown(lambda: o.named(*xs)))
-f 831 843 102 <lambda>
-845 103 print(shown(lambda: o.rest(1, *5)))
-f 846 856 103 <lambda>
-858 104 o.rest = lambda *a: ("own", a)
-f 859 864 104 <lambda>
-866 107 def given(o):
-f 867 871 107 given
-874 98 def spreads():
-882 99 o = Calls()
-897 100 for xs in ([], [1], (1, 2), [1, 2, 3], "xy", {3: 4}, range(2), list(range(20))):
-917 101 print(shown(lambda: o.plain(*xs)), shown(lambda: o.default(*xs)), shown(lambda: o.rest(*xs)), shown(lambda: o.rest(0, *xs)))
-g 921
-922 101 print(shown(lambda: o.plain(*xs)), shown(lambda: o.default(*xs)), shown(lambda: o.rest(*xs)), shown(lambda: o.rest(0, *xs)))
-g 929
-930 101 print(shown(lambda: o.plain(*xs)), shown(lambda: o.default(*xs)), shown(lambda: o.rest(*xs)), shown(lambda: o.rest(0, *xs)))
-g 937
-938 101 print(shown(lambda: o.plain(*xs)), shown(lambda: o.default(*xs)), shown(lambda: o.rest(*xs)), shown(lambda: o.rest(0, *xs)))
+496 12 try:
+f 470 499 11 shown
+501 40 def growing(one):
+f 502 506 40 growing
+509 25 def chains():
+517 26 chain = itertools.chain
+533 27 print(list(chain([1, 2], (3,), "ab", {4: 5}, range(2), [], numbers(2))))
+548 28 print(list(chain.from_iterable([[1, 2], (), (3, 4)])))
+557 29 print(shown(list, chain([1], 5, [2])))
+566 30 c = chain([1, 2], numbers(9), [7])
+572 31 print(next(c), shown(list, c))
+578 32 c = chain([1, 2, 3], [4])
+582 33 print(next(c), next(c), list(c), list(c))
+589 34 one = [1]
+590 35 c = chain(one, one)
+591 36 next(c)
+592 37 one.append(2)
+597 38 print(list(c), sum(chain(one, one)), sorted(chain([3, 1], (2,))), tuple(chain([1], [2])))
+613 40 def growing(one):
+615 44 print(list(chain.from_iterable(growing([1, 2]))))
+f 510 629 25 chains
+632 47 def pops():
+648 48 xs = [1, 2, 3]
+653 49 print(xs.pop(), xs.pop(), xs, xs.pop(), xs, shown(xs.pop))
+662 50 try:
+663 51 xs.pop()
+l 663 664
+666 53 print(e)
+l 665 668
+669 54 s = {5}
+674 55 print(s.pop(), s, shown(s.pop))
+682 60 print(Own([1]).pop())
+f 633 687 47 pops
+690 63 def bound(it):
+696 64 return it.__next__
+f 691 698 63 bound
+700 73 def ends():
+f 701 705 73 ends
+708 67 def steps():
+712 68 n = bound(iter([1, 2]))
+724 69 print(n(), n(), shown(n), shown(n))
+732 70 g = bound(numbers(9))
+736 71 print(g(), g(), g(), shown(g), shown(g))
+746 73 def ends():
+748 76 e = bound(ends())
+752 77 e()
+753 78 try:
+754 79 e()
+l 754 755
+757 81 print("ended with", stop.value)
+l 756 759
+f 709 760 67 steps
+762 101 print(shown(lambda: o.plain(*xs)), shown(lambda: o.default(*xs)), shown(lambda: o.rest(*xs)), shown(lambda: o.rest(0, *xs)))
+f 763 775 101 <lambda>
+f 778 791 101 <lambda>
+f 794 806 101 <lambda>
+f 809 819 101 <lambda>
+821 102 print(shown(lambda: o.named(*xs)))
+f 822 834 102 <lambda>
+836 103 print(shown(lambda: o.rest(1, *5)))
+f 837 847 103 <lambda>
+849 104 o.rest = lambda *a: ("own", a)
+f 850 855 104 <lambda>
+857 107 def given(o):
+f 858 862 107 given
+865 98 def spreads():
+873 99 o = Calls()
+887 100 for xs in ([], [1], (1, 2), [1, 2, 3], "xy", {3: 4}, range(2), list(range(20))):
+907 101 print(shown(lambda: o.plain(*xs)), shown(lambda: o.default(*xs)), shown(lambda: o.rest(*xs)), shown(lambda: o.rest(0, *xs)))
+g 911
+912 101 print(shown(lambda: o.plain(*xs)), shown(lambda: o.default(*xs)), shown(lambda: o.rest(*xs)), shown(lambda: o.rest(0, *xs)))
+g 919
+920 101 print(shown(lambda: o.plain(*xs)), shown(lambda: o.default(*xs)), shown(lambda: o.rest(*xs)), shown(lambda: o.rest(0, *xs)))
+g 927
+928 101 print(shown(lambda: o.plain(*xs)), shown(lambda: o.default(*xs)), shown(lambda: o.rest(*xs)), shown(lambda: o.rest(0, *xs)))
+g 935
+936 101 print(shown(lambda: o.plain(*xs)), shown(lambda: o.default(*xs)), shown(lambda: o.rest(*xs)), shown(lambda: o.rest(0, *xs)))
+941 102 print(shown(lambda: o.named(*xs)))
 g 945
-946 101 print(shown(lambda: o.plain(*xs)), shown(lambda: o.default(*xs)), shown(lambda: o.rest(*xs)), shown(lambda: o.rest(0, *xs)))
-951 102 print(shown(lambda: o.named(*xs)))
-g 955
-956 102 print(shown(lambda: o.named(*xs)))
-965 103 print(shown(lambda: o.rest(1, *5)))
-g 969
-970 103 print(shown(lambda: o.rest(1, *5)))
-974 104 o.rest = lambda *a: ("own", a)
-g 982
-983 104 o.rest = lambda *a: ("own", a)
-987 105 print(o.rest(*[1, 2]))
-991 107 def given(o):
-993 112 print(list(given(o)))
-f 875 999 98 spreads
-1002 115 def slices():
-1025 116 xs = list(range(10))
-1031 117 print(xs[slice(3)], xs[slice(2, 5)], xs[slice(None, None, 3)], slice(1, None), slice(None), slice(1, 2, 3))
-1060 118 print(shown(slice), shown(slice, 1, 2, 3, 4), slice(1, 2) == slice(1, 2, None), slice(5).indices(3))
-f 1003 1084 115 slices
-1086 138 print(issubclass(Node, object), issubclass(Node, Node), issubclass(Node, Calls), issubclass(bool, int), shown(lambda: issubclass(1, Node)))
-f 1087 1095 138 <lambda>
-1098 131 def lookups():
-1107 132 nodes = [Node("b", 2), Node("a", 3), Node("ab", 1)]
-1131 133 print([o.name for o in sorted(nodes, key=operator.attrgetter("name"))], [o.n for o in sorted(nodes, key=operator.attrgetter("twice"))])
-1163 134 nodes[0].later = 5
-1167 135 print(operator.attrgetter("later")(nodes[0]), shown(operator.attrgetter("later"), nodes[1]), shown(operator.attrgetter("name", "n"), nodes[2]))
-1191 136 f = functools.partial(pow, 2)
-g 1198
-1199 136 f = functools.partial(pow, 2)
-1207 137 print(f(5), f(5, 7), f(exp=3), functools.partial(Calls().default, 1)(), functools.partial(Calls().rest, 1, 2)(3, 4, 5))
-1232 138 print(issubclass(Node, object), issubclass(Node, Node), issubclass(Node, Calls), issubclass(bool, int), shown(lambda: issubclass(1, Node)))
-g 1247
-1248 138 print(issubclass(Node, object), issubclass(Node, Node), issubclass(Node, Calls), issubclass(bool, int), shown(lambda: issubclass(1, Node)))
-f 1099 1259 131 lookups
-1261 144 print([x not in s for x in (1, 2, "a", "c")], shown(lambda: [] in s), 1 in frozenset([1]), "x" in set())
-f 1262 1268 144 <lambda>
-1271 141 def finds():
-1276 142 s = {1, "a", 2.0, (3,), True, 10**30}
-1292 143 print([x in s for x in (1, 2, 3, "a", "b", 1.0, True, False, (3,), 10**30, None, -1)])
-1311 144 print([x not in s for x in (1, 2, "a", "c")], shown(lambda: [] in s), 1 in frozenset([1]), "x" in set())
-g 1325
-1326 144 print([x not in s for x in (1, 2, "a", "c")], shown(lambda: [] in s), 1 in frozenset([1]), "x" in set())
-f 1272 1338 141 finds
-1340 150 print(sorted(texts, key=lambda t: t[1:]), max(texts), min(texts))
-f 1341 1348 150 <lambda>
-1350 154 pairs.sort(key=lambda p: p[0])
-f 1351 1355 154 <lambda>
-1358 147 def orders():
-1362 148 texts = ["b", "", "a\0", "a", "a\0\0", "abcdefgh", "abcdefg", "abcdefghi", "abcdefgh\0", "é", "日本", "z", "\U0001f600", "\uffff", "abcdefgha", "abcdefghb"]
-1377 149 print(sorted(texts), sorted(texts, reverse=True) == sorted(texts)[::-1])
-1388 150 print(sorted(texts, key=lambda t: t[1:]), max(texts), min(texts))
-g 1393
-1394 150 print(sorted(texts, key=lambda t: t[1:]), max(texts), min(texts))
-1403 151 texts.sort(key=len, reverse=True)
-g 1409
-1410 151 texts.sort(key=len, reverse=True)
-1414 152 print(texts)
-1417 153 pairs = [("same", i) for i in range(20)] + [("same text of some length", i) for i in range(20)]
-1427 154 pairs.sort(key=lambda p: p[0])
-1429 155 print([i for _, i in pairs] == list(range(20)) * 2)
-f 1359 1438 147 orders
-1441 3 """What loops call most, by the short way and by what the short way leaves alone: list(chain), a list's pop, a bound __next__,
-1452 6 import functools
-1453 7 import itertools
-1454 0 
-1460 158 for part in (chains, pops, steps, spreads, slices, lookups, finds, orders):
-g 1465
-1466 158 for part in (chains, pops, steps, spreads, slices, lookups, finds, orders):
-g 1472
-1473 158 for part in (chains, pops, steps, spreads, slices, lookups, finds, orders):
-g 1479
-1480 158 for part in (chains, pops, steps, spreads, slices, lookups, finds, orders):
-g 1486
-1487 158 for part in (chains, pops, steps, spreads, slices, lookups, finds, orders):
-g 1493
-1494 158 for part in (chains, pops, steps, spreads, slices, lookups, finds, orders):
-g 1500
-1501 158 for part in (chains, pops, steps, spreads, slices, lookups, finds, orders):
-g 1507
-1508 158 for part in (chains, pops, steps, spreads, slices, lookups, finds, orders):
-g 1514
-1515 158 for part in (chains, pops, steps, spreads, slices, lookups, finds, orders):
-1531 159 print(part.__name__)
-1535 160 part()
-f 1442 1539 1 <module>
-1543 3 """What loops call most, by the short way and by what the short way leaves alone: list(chain), a list's pop, a bound __next__,
-g 1710
-1711 3 """What loops call most, by the short way and by what the short way leaves alone: list(chain), a list's pop, a bound __next__,
-g 1736
-1737 3 """What loops call most, by the short way and by what the short way leaves alone: list(chain), a list's pop, a bound __next__,
-g 1739
-1740 3 """What loops call most, by the short way and by what the short way leaves alone: list(chain), a list's pop, a bound __next__,
-g 1743
-1744 3 """What loops call most, by the short way and by what the short way leaves alone: list(chain), a list's pop, a bound __next__,
-g 1747
-1748 3 """What loops call most, by the short way and by what the short way leaves alone: list(chain), a list's pop, a bound __next__,
-g 1767
-1768 3 """What loops call most, by the short way and by what the short way leaves alone: list(chain), a list's pop, a bound __next__,
+946 102 print(shown(lambda: o.named(*xs)))
+955 103 print(shown(lambda: o.rest(1, *5)))
+g 959
+960 103 print(shown(lambda: o.rest(1, *5)))
+964 104 o.rest = lambda *a: ("own", a)
+g 972
+973 104 o.rest = lambda *a: ("own", a)
+977 105 print(o.rest(*[1, 2]))
+981 107 def given(o):
+983 112 print(list(given(o)))
+f 866 989 98 spreads
+992 115 def slices():
+1015 116 xs = list(range(10))
+1021 117 print(xs[slice(3)], xs[slice(2, 5)], xs[slice(None, None, 3)], slice(1, None), slice(None), slice(1, 2, 3))
+1050 118 print(shown(slice), shown(slice, 1, 2, 3, 4), slice(1, 2) == slice(1, 2, None), slice(5).indices(3))
+f 993 1074 115 slices
+1076 138 print(issubclass(Node, object), issubclass(Node, Node), issubclass(Node, Calls), issubclass(bool, int), shown(lambda: issubclass(1, Node)))
+f 1077 1085 138 <lambda>
+1088 131 def lookups():
+1097 132 nodes = [Node("b", 2), Node("a", 3), Node("ab", 1)]
+1121 133 print([o.name for o in sorted(nodes, key=operator.attrgetter("name"))], [o.n for o in sorted(nodes, key=operator.attrgetter("twice"))])
+1153 134 nodes[0].later = 5
+1157 135 print(operator.attrgetter("later")(nodes[0]), shown(operator.attrgetter("later"), nodes[1]), shown(operator.attrgetter("name", "n"), nodes[2]))
+1181 136 f = functools.partial(pow, 2)
+g 1188
+1189 136 f = functools.partial(pow, 2)
+1197 137 print(f(5), f(5, 7), f(exp=3), functools.partial(Calls().default, 1)(), functools.partial(Calls().rest, 1, 2)(3, 4, 5))
+1222 138 print(issubclass(Node, object), issubclass(Node, Node), issubclass(Node, Calls), issubclass(bool, int), shown(lambda: issubclass(1, Node)))
+g 1237
+1238 138 print(issubclass(Node, object), issubclass(Node, Node), issubclass(Node, Calls), issubclass(bool, int), shown(lambda: issubclass(1, Node)))
+f 1089 1249 131 lookups
+1251 144 print([x not in s for x in (1, 2, "a", "c")], shown(lambda: [] in s), 1 in frozenset([1]), "x" in set())
+f 1252 1258 144 <lambda>
+1261 141 def finds():
+1266 142 s = {1, "a", 2.0, (3,), True, 10**30}
+1282 143 print([x in s for x in (1, 2, 3, "a", "b", 1.0, True, False, (3,), 10**30, None, -1)])
+1301 144 print([x not in s for x in (1, 2, "a", "c")], shown(lambda: [] in s), 1 in frozenset([1]), "x" in set())
+g 1315
+1316 144 print([x not in s for x in (1, 2, "a", "c")], shown(lambda: [] in s), 1 in frozenset([1]), "x" in set())
+f 1262 1328 141 finds
+1330 150 print(sorted(texts, key=lambda t: t[1:]), max(texts), min(texts))
+f 1331 1338 150 <lambda>
+1340 154 pairs.sort(key=lambda p: p[0])
+f 1341 1345 154 <lambda>
+1348 147 def orders():
+1352 148 texts = ["b", "", "a\0", "a", "a\0\0", "abcdefgh", "abcdefg", "abcdefghi", "abcdefgh\0", "é", "日本", "z", "\U0001f600", "\uffff", "abcdefgha", "abcdefghb"]
+1367 149 print(sorted(texts), sorted(texts, reverse=True) == sorted(texts)[::-1])
+1378 150 print(sorted(texts, key=lambda t: t[1:]), max(texts), min(texts))
+g 1383
+1384 150 print(sorted(texts, key=lambda t: t[1:]), max(texts), min(texts))
+1393 151 texts.sort(key=len, reverse=True)
+g 1399
+1400 151 texts.sort(key=len, reverse=True)
+1404 152 print(texts)
+1407 153 pairs = [("same", i) for i in range(20)] + [("same text of some length", i) for i in range(20)]
+1417 154 pairs.sort(key=lambda p: p[0])
+1419 155 print([i for _, i in pairs] == list(range(20)) * 2)
+f 1349 1428 147 orders
+1431 3 """What loops call most, by the short way and by what the short way leaves alone: list(chain), a list's pop, a bound __next__,
+1442 6 import functools
+1443 7 import itertools
+1444 0 
+1450 158 for part in (chains, pops, steps, spreads, slices, lookups, finds, orders):
+g 1455
+1456 158 for part in (chains, pops, steps, spreads, slices, lookups, finds, orders):
+g 1462
+1463 158 for part in (chains, pops, steps, spreads, slices, lookups, finds, orders):
+g 1469
+1470 158 for part in (chains, pops, steps, spreads, slices, lookups, finds, orders):
+g 1476
+1477 158 for part in (chains, pops, steps, spreads, slices, lookups, finds, orders):
+g 1483
+1484 158 for part in (chains, pops, steps, spreads, slices, lookups, finds, orders):
+g 1490
+1491 158 for part in (chains, pops, steps, spreads, slices, lookups, finds, orders):
+g 1497
+1498 158 for part in (chains, pops, steps, spreads, slices, lookups, finds, orders):
+g 1504
+1505 158 for part in (chains, pops, steps, spreads, slices, lookups, finds, orders):
+1521 159 print(part.__name__)
+1525 160 part()
+f 1432 1529 1 <module>
+1533 3 """What loops call most, by the short way and by what the short way leaves alone: list(chain), a list's pop, a bound __next__,
+g 1700
+1701 3 """What loops call most, by the short way and by what the short way leaves alone: list(chain), a list's pop, a bound __next__,
+g 1726
+1727 3 """What loops call most, by the short way and by what the short way leaves alone: list(chain), a list's pop, a bound __next__,
+g 1729
+1730 3 """What loops call most, by the short way and by what the short way leaves alone: list(chain), a list's pop, a bound __next__,
+g 1733
+1734 3 """What loops call most, by the short way and by what the short way leaves alone: list(chain), a list's pop, a bound __next__,
+g 1737
+1738 3 """What loops call most, by the short way and by what the short way leaves alone: list(chain), a list's pop, a bound __next__,
+g 1757
+1758 3 """What loops call most, by the short way and by what the short way leaves alone: list(chain), a list's pop, a bound __next__,

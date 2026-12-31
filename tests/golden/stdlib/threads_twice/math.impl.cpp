@@ -82,7 +82,7 @@ double fsum(Iterator<double>* seq)
 {
     SNK_LIB_FRAME(double);
 
-    list<double> partials;
+    list<double> partials = list<double>::to_fill();
     double special_sum = 0.0;
     double inf_sum = 0.0;
     double item;
@@ -126,8 +126,8 @@ double fsum(Iterator<double>* seq)
     //           if n < len(partials):
     //               del partials[n:]
     Iterator<double>* generator_1 = seq;
-            SNK_ROOTS_IN(py::ctx(), partials, generator_1, (Int) j_from_1, (Int) j_to_1,
-                    (py::RangeLoop<true>) j_range_1, (Int) j_big_1);
+            SNK_ROOTS_IN(py::ctx(), partials, generator_1, (py::RangeLoop<true>) j_range_1,
+                    (Int) j_big_1);
     while (generator_1->next(item)) {
         x = item;
         double xsave = x;
@@ -144,13 +144,12 @@ double fsum(Iterator<double>* seq)
         //               partials[i] = lo
         //               i += 1
         //           x = hi
-        Int j_from_1 = Int(0);  SNK_KEEP(j_from_1);
-        Int j_to_1 = partials.size_asked(partials_own_1);  SNK_KEEP(j_to_1);
+        Int j_from_1 = Int(0);
+        Int j_to_1 = partials.size_asked(partials_own_1);
         std::int64_t j_a_1 = 0;
         std::int64_t j_b_1 = 0;
         bool j_cut_1 = false;
         py::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
-                SNK_KEEP(j_from_1, j_to_1);
         if (j_cut_1) {
             py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_1, j_to_1, 1);
                     SNK_KEEP(j_range_1);

@@ -63,7 +63,7 @@ let region_resume fx sx (s : stmt) k ~what (lower_body : fctx -> sctx -> C.stmt 
   let g = Option.get fx.gen in
   let fn = Printf.sprintf "body_%d" k and tstate = Printf.sprintf "tstate_%d" k in
   let sub = { next_state = 0; state_var = tstate; exit_value = "0"; top = false; shared = g.shared } in
-  let sx_body = { in_lambda = false; loop = sx.loop; crossed = sx.loop <> None; guard_depth = 0; in_tail = false } in
+  let sx_body = { in_lambda = false; loop = sx.loop; crossed = sx.loop <> None; guard_depth = 0; in_tail = false; miss = no_miss; clause = no_miss } in
   let body = in_ctx fx { fx with gen = Some sub } (fun fx' -> lower_body fx' sx_body) in
   let hexc = Printf.sprintf "hexc_%d" k in
   add_member fx k (C.MField ("int", tstate, C.Eq (C.Id "0")));
@@ -295,7 +295,7 @@ let rec lfor_value fx sx (s : stmt) (v : var) (g : expr) (b : stmt list) =
       let w = C.s (C.While (C.Call (C.Arrow (C.Id gv, "next"), [ C.Id v.cname_ ]), loop_flags lp (polled fx sx' s (lblock fx sx' b)))) in
       comment :: mark (pre @ [ decl; w; check_stmt fx sx ])
     end else begin
-      let inner = { in_lambda = true; crossed = false; loop = Some lp; guard_depth = sx.guard_depth + 1; in_tail = false } in
+      let inner = { in_lambda = true; crossed = false; loop = Some lp; guard_depth = sx.guard_depth + 1; in_tail = false; miss = no_miss; clause = no_miss } in
       let w = C.s (C.While (C.Call (C.Arrow (C.Id gv, "next"), [ C.Id v.cname_ ]), loop_flags lp (polled fx inner s (lblock fx inner b)))) in
       let has_return, _, _ = escapes b ~in_loop:true in
       let after =
@@ -323,7 +323,11 @@ and lfor_any fx sx (s : stmt) (v : var) (over : expr) (b : stmt list) =
       (* (a list with a type is given as it is) *)
       let lowered = List.map (fun (x : expr) -> lexpr fx sx (match x.e with Call (Builtin { bk = Dyn "reflist"; _ }, [ y ], _) -> y | _ -> x)) xs in
       (List.concat_map fst lowered, C.Call (C.Id "snakehead::dyn::loop_pairs", List.map snd lowered))
-    | _ -> (pre, C.Call (C.Id "snakehead::dyn::loop", [ c ])) in
+    | _ ->
+      (* (for a, b in x: the item has a name of the compiler's own, which only the unpacking after it reads) *)
+      let rec item (e : expr) = match e.e with Local x -> x.vid = v.vid | Call (_, [ y ], _) -> item y | _ -> false in
+      let apart = String.starts_with ~prefix:"$item" v.vname && (match b with { s = Unpack (_, e); _ } :: _ -> item e | _ -> false) in
+      (pre, C.Call (C.Id (if apart then "snakehead::dyn::loop_apart" else "snakehead::dyn::loop"), [ c ])) in
   let loop = fresh fx "loop" in
   let body = loop_flags lp (polled fx sx s (lblock fx { sx with loop = Some lp; crossed = false } b)) in
   C.s (C.Comment (stmt_comment fx.src s.sloc))

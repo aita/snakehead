@@ -78,8 +78,7 @@ void raised(Optional<Int> v)
 str asserted(Optional<Int> v)
 {
     SNK_DEF("asserted", 33, str);
-    SNK_ROOTS(v, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (str) value_1,
-            (str) tmp_1);
+    SNK_ROOTS(v, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (str) tmp_1);
 
     {
         auto&& held = py::init(py::make<Guard>(), true);  SNK_KEEP(held);
@@ -97,12 +96,12 @@ str asserted(Optional<Int> v)
     }
             SNK_PASS();
     // L36: return "none" if v is None else str(v)
-    str value_1;  SNK_KEEP(value_1);
+    str value_1;
     if (v == none) {
-        value_1 = "none";  SNK_KEEP(value_1);
+        value_1 = "none";
     } else {
         str tmp_1 = py::to_str(*v);  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        value_1 = tmp_1;
     }
     return value_1;
 }
@@ -110,8 +109,7 @@ str asserted(Optional<Int> v)
 // L39: def field(x: Node) -> str:
 str field(Node* x)
 {
-    SNK_DEF("field", 39, str);
-    SNK_ROOTS(x, (py::shadow::ErasedWide) held, (str) value_1, (str) tmp_1);
+    SNK_DEF("field", 39, str);  SNK_ROOTS(x, (py::shadow::ErasedWide) held, (str) tmp_1);
 
     {
         auto&& held = py::init(py::make<Guard>(), true);  SNK_KEEP(held);
@@ -124,13 +122,13 @@ str field(Node* x)
     }
             SNK_PASS();
     // L43: return "none" if x.n is None else str(x.n)
-    str value_1;  SNK_KEEP(value_1);
+    str value_1;
     if (x->n == none) {
-        value_1 = "none";  SNK_KEEP(value_1);
+        value_1 = "none";
     } else {
         SNK_REQUIRE(py::holds_member<0>(x->n, "field 'n' of 'Node'", "int", "int|NoneType"), 43);
         str tmp_1 = py::to_str(*x->n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(43);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        value_1 = tmp_1;
     }
     return value_1;
 }

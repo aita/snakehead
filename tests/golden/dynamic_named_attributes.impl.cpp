@@ -72,7 +72,7 @@ SNK_SMALL Any P::twice()
 // L22: def none(self):
 void P::none()
 {
-    SNK_DEF("none", 22, void);
+    SNK_DEF_LEAF("none", 22, void);
 
     // L23: raise AttributeError("none here")
     SNK_RAISE(py::exception_with<AttributeError>(py::box(str("none here"))), 23);
@@ -439,7 +439,7 @@ void snk_h_top()
             SNK_DROP(tmp_7, xs_2);
     py::print(py::box(comp_2));  SNK_DROP(comp_2); SNK_CHECK_GC(81);
     // L82: print([hex(v) for v in (0, 255, -1, 2**62, -(2**63), 2**64)], bin(10), oct(-9))
-    list<str> comp_3;  SNK_KEEP(comp_3);
+    list<str> comp_3 = list<str>::to_fill();  SNK_KEEP(comp_3);
     {
         auto&& held_3 = list<Int>{0, 255, -1, py::int_constant<std::int64_t{4611686018427387904}>(),
                 py::int_constant<(-std::int64_t{9223372036854775807} - 1)>(),

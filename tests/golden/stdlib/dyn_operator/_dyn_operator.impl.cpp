@@ -104,7 +104,7 @@ str itemgetter::repr_()
 
     py::Unrooted unrooted_;
     // L308: return f"operator.itemgetter({', '.join([repr(i) for i in self._snk_items])})"
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     Any i;  SNK_ROOTS_IN(py::ctx(), this, comp, i, (py::dyn::Loop) loop_1);
     py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_items);  SNK_KEEP(loop_1); SNK_CHECK(308);
     while (loop_1.next(i)) {  SNK_KEEP(i);
@@ -194,7 +194,7 @@ str attrgetter::repr_()
 
     py::Unrooted unrooted_;
     // L341: return f"operator.attrgetter({', '.join([repr(a) for a in self._snk_attrs])})"
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     Any a;  SNK_ROOTS_IN(py::ctx(), this, comp, a, (py::dyn::Loop) loop_1);
     py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_attrs);  SNK_KEEP(loop_1); SNK_CHECK(341);
     while (loop_1.next(a)) {  SNK_KEEP(a);
@@ -277,7 +277,7 @@ str methodcaller::repr_()
     Any item365_38;  SNK_KEEP(item365_38);
     Any tmp_6 = py::dyn::callmethod(site_items_1, this->_snk_kwargs, {});
             SNK_KEEP(tmp_6); SNK_CHECK(365);
-    py::dyn::Loop loop_2 = py::dyn::loop(tmp_6);  SNK_KEEP(loop_2); SNK_CHECK(365);
+    py::dyn::Loop loop_2 = py::dyn::loop_apart(tmp_6);  SNK_KEEP(loop_2); SNK_CHECK(365);
     while (loop_2.next(item365_38)) {  SNK_KEEP(item365_38);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item365_38, 2));  SNK_KEEP(held);
         auto& [k, v] = held;  SNK_CHECK(365);

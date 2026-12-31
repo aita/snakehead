@@ -2,7 +2,7 @@
 // struct of two words (SNAKEHEAD_I128_STRUCT forces it here), against clang's __int128: sums,
 // differences and products of 64-bit values, which is what the compiler computes on it, and
 // Int::from_i128 of each result against the decimal text of the native value. Also
-// snakehead::proven (--assert-ranges) where the range holds. Built and run by
+// snakehead::proven (-X assert-ranges) where the range holds. Built and run by
 // tests/runtime_test.py; exits 0 when every check holds.
 #define SNAKEHEAD_I128_STRUCT 1
 #include "snakehead/snakehead.hpp"
@@ -87,7 +87,7 @@ int main()
         const std::int64_t a = next(), b = next() >> (i % 64);
         check(a, b);
     }
-    // --assert-ranges: a range that holds gives the value back
+    // -X assert-ranges: a range that holds gives the value back
     expect(proven(Int(5) * Int(7), 0, 100, 1) == 35, "proven", 5, 7);
     expect(proven(Int(-3), -3, -3, 1) == -3, "proven at the edge", -3, -3);
 #endif

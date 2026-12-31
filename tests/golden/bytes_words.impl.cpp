@@ -127,9 +127,7 @@ void at(bytes data, Int i)
     //         "little")]
     std::int64_t part_bytes_word;
             SNK_ROOTS(data, i, (Int) tmp_1, (Int) part_bytes_word_2, (Int) tmp_2, (Int) tmp_3,
-                    (list<Int>) out_, (Int) part_struct_at, (Int) part_struct_at_2,
-                    (Int) part_struct_at_3, (Int) part_struct_at_4, (bytes) part_struct_item_4,
-                    (str) tmp_4);
+                    (list<Int>) out_, (bytes) part_struct_item_4, (str) tmp_4);
     if (0 <= i && 0 <= py::small(py::len(data).value() - 4) - i) {
         part_bytes_word = py::structs::read_uint(data, i, 4, true).value();
     } else {
@@ -164,52 +162,48 @@ void at(bytes data, Int i)
             SNK_KEEP(out_);
     SNK_TRY {
         // L31: out.append(struct.unpack_from("<iH", data, i)[1])
-        Int part_struct_at;  SNK_KEEP(part_struct_at);
+        Int part_struct_at;
         if (0 <= i && 0 <= py::small(py::len(data).value() - 6) - i) {
-            part_struct_at = i;  SNK_KEEP(part_struct_at);
+            part_struct_at = i;
         } else {
             Int _start_1 = ::snk::struct_::_start(py::len(data), i, 6);  SNK_CHECK(31);
             part_struct_at =
                     py::small(static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL));
-                    SNK_KEEP(part_struct_at);
         }
         std::int64_t part_struct_item =
                 py::structs::read_uint(data, part_struct_at + 4, 2, true).value();
         out_.append(py::small(part_struct_item));
         // L32: out.append(struct.unpack_from("<iH", data, i)[-2])
-        Int part_struct_at_2;  SNK_KEEP(part_struct_at_2);
+        Int part_struct_at_2;
         if (0 <= i && 0 <= py::small(py::len(data).value() - 6) - i) {
-            part_struct_at_2 = i;  SNK_KEEP(part_struct_at_2);
+            part_struct_at_2 = i;
         } else {
             Int _start_2 = ::snk::struct_::_start(py::len(data), i, 6);  SNK_CHECK(32);
             part_struct_at_2 =
                     py::small(static_cast<std::int64_t>(_start_2.low_bits() & 281474976710655ULL));
-                    SNK_KEEP(part_struct_at_2);
         }
         std::int64_t part_struct_item_2 =
                 py::structs::read_int(data, part_struct_at_2, 4, true).value();
         out_.append(py::small(part_struct_item_2));
         // L33: out.append(struct.unpack_from(">Q", data, i)[0])
-        Int part_struct_at_3;  SNK_KEEP(part_struct_at_3);
+        Int part_struct_at_3;
         if (0 <= i && 0 <= py::small(py::len(data).value() - 8) - i) {
-            part_struct_at_3 = i;  SNK_KEEP(part_struct_at_3);
+            part_struct_at_3 = i;
         } else {
             Int _start_3 = ::snk::struct_::_start(py::len(data), i, 8);  SNK_CHECK(33);
             part_struct_at_3 =
                     py::small(static_cast<std::int64_t>(_start_3.low_bits() & 281474976710655ULL));
-                    SNK_KEEP(part_struct_at_3);
         }
         Int part_struct_item_3 = py::structs::read_uint(data, part_struct_at_3, 8, false);
         out_.append(part_struct_item_3);
         // L34: print(struct.unpack_from("2s?d", data, i)[0], end=" ")
-        Int part_struct_at_4;  SNK_KEEP(part_struct_at_4);
+        Int part_struct_at_4;
         if (0 <= i && 0 <= py::small(py::len(data).value() - 16) - i) {
-            part_struct_at_4 = i;  SNK_KEEP(part_struct_at_4);
+            part_struct_at_4 = i;
         } else {
             Int _start_4 = ::snk::struct_::_start(py::len(data), i, 16);  SNK_CHECK(34);
             part_struct_at_4 =
                     py::small(static_cast<std::int64_t>(_start_4.low_bits() & 281474976710655ULL));
-                    SNK_KEEP(part_struct_at_4);
         }
         bytes part_struct_item_4 = py::structs::read_bytes(data, part_struct_at_4, 2);
                 SNK_KEEP(part_struct_item_4); SNK_GC();
@@ -505,9 +499,8 @@ void rebound()
 {
     SNK_DEF("rebound", 77, void);
     SNK_ROOTS((py::stack<Order>) order_obj, (Order*) o, (bytes) part_struct_buffer,
-            (Int) part_struct_at, (bytes) part_struct_buffer_2, (Int) part_struct_at_2,
-            (bytes) data, (bytes) part_struct_buffer_3, (Int) part_struct_offset_3,
-            (Int) part_struct_at_3);
+            (bytes) part_struct_buffer_2, (bytes) data, (bytes) part_struct_buffer_3,
+            (Int) part_struct_offset_3);
 
     py::stack<Order> order_obj;  SNK_KEEP(order_obj);
     Order* o = py::init_rooted(order_obj.make());  SNK_KEEP(o); SNK_CHECK_GC(78);
@@ -515,31 +508,29 @@ void rebound()
     //         o.step())[0])
     bytes part_struct_buffer = o->data;  SNK_KEEP(part_struct_buffer);
     Int part_struct_offset = o->step();  SNK_CHECK(80);
-    Int part_struct_at;  SNK_KEEP(part_struct_at);
+    Int part_struct_at;
     if (0 <= part_struct_offset && 0 <= py::small(py::len(part_struct_buffer).value() - 2) -
             part_struct_offset) {
-        part_struct_at = part_struct_offset;  SNK_KEEP(part_struct_at);
+        part_struct_at = part_struct_offset;
     } else {
         Int _start_1 = ::snk::struct_::_start(py::len(part_struct_buffer), part_struct_offset, 2);
                 SNK_CHECK(80);
         part_struct_at =
                 py::small(static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL));
-                SNK_KEEP(part_struct_at);
     }
     std::int64_t part_struct_item = py::structs::read_uint(part_struct_buffer, part_struct_at, 2,
             true).value();  SNK_DROP(part_struct_buffer);
     bytes part_struct_buffer_2 = o->data;  SNK_KEEP(part_struct_buffer_2);
     Int part_struct_offset_2 = o->step();  SNK_DROP(o); SNK_CHECK(80);
-    Int part_struct_at_2;  SNK_KEEP(part_struct_at_2);
+    Int part_struct_at_2;
     if (0 <= part_struct_offset_2 &&
             0 <= py::small(py::len(part_struct_buffer_2).value() - 2) - part_struct_offset_2) {
-        part_struct_at_2 = part_struct_offset_2;  SNK_KEEP(part_struct_at_2);
+        part_struct_at_2 = part_struct_offset_2;
     } else {
         Int _start_2 = ::snk::struct_::_start(py::len(part_struct_buffer_2), part_struct_offset_2,
                 2);  SNK_CHECK(80);
         part_struct_at_2 =
                 py::small(static_cast<std::int64_t>(_start_2.low_bits() & 281474976710655ULL));
-                SNK_KEEP(part_struct_at_2);
     }
     std::int64_t part_struct_item_2 =
             py::structs::read_uint(part_struct_buffer_2, part_struct_at_2, 2, true).value();
@@ -552,16 +543,15 @@ void rebound()
     bytes part_struct_buffer_3 = held_read82_35;  SNK_KEEP(part_struct_buffer_3);
     data = py::bytes_literal<"\011\010\007\006\005">();  SNK_KEEP(data); SNK_GC();
     Int part_struct_offset_3 = data.index(8);  SNK_KEEP(part_struct_offset_3); SNK_CHECK_GC(82);
-    Int part_struct_at_3;  SNK_KEEP(part_struct_at_3);
+    Int part_struct_at_3;
     if (0 <= part_struct_offset_3 &&
             0 <= py::small(py::len(part_struct_buffer_3).value() - 2) - part_struct_offset_3) {
-        part_struct_at_3 = part_struct_offset_3;  SNK_KEEP(part_struct_at_3);
+        part_struct_at_3 = part_struct_offset_3;
     } else {
         Int _start_3 = ::snk::struct_::_start(py::len(part_struct_buffer_3), part_struct_offset_3,
                 2);  SNK_CHECK(82);
         part_struct_at_3 =
                 py::small(static_cast<std::int64_t>(_start_3.low_bits() & 281474976710655ULL));
-                SNK_KEEP(part_struct_at_3);
     }
     std::int64_t part_struct_item_3 =
             py::structs::read_uint(part_struct_buffer_3, part_struct_at_3, 2, true).value();
@@ -584,7 +574,7 @@ void main()
     SNK_DEF("main", 89, void);
 
     // L90: data = bytes(i * 37 % 256 for i in range(64))
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
             SNK_ROOTS(comp, (bytes) data, (std::tuple<Int, Int, Int>) total_1,
                     (std::tuple<Int, Int, Int>) total_2, (std::tuple<Int, Int, Int>) total_3,
                     (Int) past_the_end_1, (Int) i, (py::shadow::ErasedWide) held, (Int) i_item_1,

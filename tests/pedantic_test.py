@@ -127,7 +127,7 @@ WRONG = [
     ('warnings(always_raises="off")\nwarnings(cpython_diff="off")', [], "warnings(...) may appear only once"),
     ('build(pedantic="yes")', [], "pedantic must be True or False"),
     ("", ["--unused-ignore-warnings=yes"], "takes error, warn or off, not "),
-    ("", ["--pedantic-warnings=error"], "unknown option --pedantic-warnings=error"),
+    ("", ["--pedantic-warnings=error"], "there is no option --pedantic-warnings"),
 ]
 
 
@@ -141,7 +141,7 @@ def outputs(snakehead: Path, case: Path) -> str:
     own = re.findall(r"^# pedantic_test: (.*)$", case.read_text(encoding="utf-8"), re.M)
     out = []
     for options in [[], ["--pedantic"], *(["--pedantic", *line.split()] for line in own)]:
-        r = run(snakehead, "check", "--no-ast-compare", rel, *options)
+        r = run(snakehead, "check", "-X", "no-ast-compare", rel, *options)
         # (a module found by paths= is named by its whole path)
         # (on Windows with both kinds of slash)
         said = re.sub(r"^\S+\.py(?=:\d)", lambda m: m[0].replace("\\", "/"), r.stderr, flags=re.M)
@@ -157,7 +157,7 @@ def marked(snakehead: Path, tmp: str, case: str) -> str | None:
     source = body if "raw" in how else MARKED_HEAD + body
     path = Path(tmp) / f"marked_{name}.py"
     path.write_text(source, encoding="utf-8")
-    r = run(snakehead, "check", "--no-ast-compare", str(path), *([] if "none" in how else ["--pedantic"]))
+    r = run(snakehead, "check", "-X", "no-ast-compare", str(path), *([] if "none" in how else ["--pedantic"]))
     left = [(int(m[1]), m[2]) for m in re.finditer(rf"^{re.escape(str(path))}:(\d+):\d+: (.*(?:error|warning).*)$", r.stderr, re.M)]
     if r.returncode != 0 and not left:
         return f"{name}: exit {r.returncode}\n{r.stderr}"
@@ -177,8 +177,8 @@ def marked(snakehead: Path, tmp: str, case: str) -> str | None:
 def generated(snakehead: Path, case: Path, options: list[str]) -> dict[str, bytes] | str:
     """The C++ of a program with its source map, and the types inference found; or the error."""
     with tempfile.TemporaryDirectory() as tmp:
-        r = run(snakehead, "cpp", str(case), "-o", tmp, *options)
-        shown = run(snakehead, "check", "--no-ast-compare", "--show-inferred", str(case), *options)
+        r = run(snakehead, "emit", "cpp", str(case), "-o", tmp, *options)
+        shown = run(snakehead, "check", "-X", "no-ast-compare", "--report=types", str(case), *options)
         if r.returncode != 0 or shown.returncode != 0:
             return r.stderr + shown.stderr
         files = {p.relative_to(tmp).as_posix(): p.read_bytes() for p in sorted(Path(tmp).rglob("*")) if p.is_file()}
@@ -215,7 +215,7 @@ def main() -> int:
         program.write_text("print(1)\n", encoding="utf-8")
         for text, options, error in WRONG:
             (Path(tmp) / "snakehead.build").write_text(text + "\n", encoding="utf-8")
-            r = run(args.snakehead, "check", "--no-ast-compare", str(program), *options)
+            r = run(args.snakehead, "check", "-X", "no-ast-compare", str(program), *options)
             if r.returncode == 0 or error not in r.stderr:
                 print(f"FAIL {text!r} {options}: expected an error with {error!r}, got (exit {r.returncode})\n{r.stderr}")
                 failed += 1
@@ -228,7 +228,7 @@ def main() -> int:
                 path = Path(tmp) / f"op{k}.py"
                 path.write_text(f"{mark}\n" + PROGRAM.replace("{code}", code), encoding="utf-8")
                 (Path(tmp) / "snakehead.build").write_text("", encoding="utf-8")
-                r = run(args.snakehead, "check", "--no-ast-compare", str(path), *options)
+                r = run(args.snakehead, "check", "-X", "no-ast-compare", str(path), *options)
                 if (r.returncode == 0) != allowed or (options and not allowed and "[unchecked-any]" not in r.stderr):
                     return f"{code!r} ({mark}): expected it to be {'allowed' if allowed else 'refused'}, got (exit {r.returncode})\n{r.stderr}"
                 # the words are typed code's, where that has some for an Any there

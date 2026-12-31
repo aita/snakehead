@@ -8,6 +8,7 @@ type scope = Of_module | Meaning | Build | Profile | Machine
 
 type values =
   | Flag
+  | Switch  (** alone, or =on, or =off, which takes back what another place says *)
   | One of string list
   | Several of string list  (** one or more of them with commas; read by who takes it (Kinds) *)
   | Text of string  (** anything: what it is, for a message *)
@@ -19,10 +20,15 @@ type t = {
   scope : scope;
   cpp : bool;  (** of a program compiled to C++ alone *)
   key : string option;  (** as build(...) in the project file has it *)
+  internal : bool;  (** for work on the compiler and its tests: the command line has it as -X NAME[=VALUE] *)
 }
 
-let flag ?(cpp = false) ?key scope name = { name; values = Flag; scope; cpp; key }
-let valued ?(cpp = false) ?key scope name values = { name; values; scope; cpp; key }
+let flag ?(cpp = false) ?key scope name = { name; values = Flag; scope; cpp; key; internal = false }
+let valued ?(cpp = false) ?key scope name values = { name; values; scope; cpp; key; internal = false }
+let internal o = { o with internal = true }
+
+(* What `check --report=` prints *)
+let reports = [ "effects"; "ranges"; "values"; "rewrites"; "escapes"; "bounds"; "relations"; "types"; "options" ]
 
 (* What --hash-seed takes: a seed as the runtime's SNAKEHEAD_HASH_SEED, in digits alone *)
 let hash_seed_of_text s =
@@ -32,105 +38,106 @@ let hash_seed_of_text s =
   else None
 
 let table =
-  [ valued Of_module "dynamic" (Flag_or "the names of modules") ~key:"dynamic=True"; flag Of_module "pedantic" ~key:"pedantic=True"; flag Of_module "no-pedantic" ]
-  @ List.concat_map (fun (k : Diag.kind) ->
-      [ valued Of_module (k.name ^ "-warnings") (One [ "error"; "warn"; "off" ]); flag Of_module ("no-" ^ k.name ^ "-warnings") ]) Diag.kinds
+  [ valued Of_module "dynamic" (Flag_or "the names of modules") ~key:"dynamic=True"; valued Of_module "pedantic" Switch ~key:"pedantic=True" ]
+  @ List.map (fun (k : Diag.kind) -> valued Of_module (k.name ^ "-warnings") (One [ "error"; "warn"; "off" ])) Diag.kinds
   @ [
     valued Meaning "int" (One [ "big"; "native"; "64"; "32" ]) ~key:"int=...";
     valued Meaning "open-exports" (Flag_or "the names of modules") ~key:"open_exports=True";
-    flag Meaning "no-bigint" ~key:"int=\"native\"";
-    valued Meaning "threads" (One [ "racy"; "atomic"; "always" ]) ~cpp:true;   (* (always: a test's) *)
-    valued Build "gc" (One [ "mini"; "incremental"; "generational"; "default" ]);
-    valued Build "kind" (Several [ "native"; "bytecode"; "bundle"; "wasm" ]) ~key:"kind=...";
-    valued Build "libs" (One [ "auto"; "system"; "static"; "source" ]) ~key:"libs=...";
+    valued Meaning "threads" (One [ "racy"; "atomic"; "always" ]) ~cpp:true ~key:"threads=\"racy\"";   (* (always: a test's) *)
+    (* the form a program is built in (docs/design/build-kinds.md) *)
+    flag Build "vm" ~key:"vm=True";
+    flag Build "standalone" ~key:"standalone=True";
+    valued Build "target" (One [ "wasm" ]) ~key:"target=\"wasm\"";
+    valued Build "gc" (One [ "mini"; "incremental"; "generational"; "default" ]) ~key:"gc=...";
+    valued Build "c-libs" (One [ "auto"; "system"; "static"; "source" ]) ~key:"c_libs=...";
     flag Build "static-cxx" ~cpp:true ~key:"static_cxx=True";
-    flag Build "separate-methods" ~key:"separate_methods=True";
-    flag Build "modules" ~cpp:true ~key:"modules=True";
-    flag Build "no-modules" ~cpp:true;
-    flag Build "no-eager-free" ~cpp:true;
-    flag Build "assert-ranges" ~cpp:true;
+    flag Build "separate-methods" ~cpp:true ~key:"separate_methods=True";
+    valued Build "cxx-modules" Switch ~cpp:true ~key:"cxx_modules=True";
     valued Build "hash-seed" (Text "a number, 0 to 4294967295") ~cpp:true ~key:"hash_seed=...";
-    flag Build "host-threads" ~key:"host_threads=True";
-    flag Build "host-shares" ~key:"host_shares=True";
-    flag Build "host-enters" ~key:"host_enters=True";
+    internal (flag Build "no-eager-free" ~cpp:true);
+    internal (flag Build "assert-ranges" ~cpp:true);
+    internal (flag Build "host-threads" ~key:"host_threads=True");
+    internal (flag Build "host-shares" ~key:"host_shares=True");
+    internal (flag Build "host-enters" ~key:"host_enters=True");
     flag Profile "release" ~cpp:true ~key:"release=True";
     flag Profile "dev" ~cpp:true;
     valued Profile "size" (One [ "small"; "normal" ]) ~cpp:true ~key:"size=...";
     flag Profile "debug-checks" ~cpp:true;
     flag Profile "no-debug" ~cpp:true;
+    flag Machine "native";
+    flag Machine "lib";
+    valued Machine "pack" (Several [ "file"; "appimage"; "app" ]) ~key:"pack=...";
     valued Machine "project" (Text "a project file");
-    valued Machine "cc" (Text "a C++ compiler");
+    valued Machine "build-dir" (Text "a directory");
+    valued Machine "cc" (Text "a C++ compiler") ~cpp:true;
     valued Machine "runtime" (Text "a directory");
     valued Machine "shvm" (Text "a VM");
     valued Machine "device" (Text "a command");
     valued Machine "cpu" (Text "a processor's name") ~cpp:true ~key:"cpu=...";
     flag Machine "pgo" ~cpp:true;
-    valued Machine "native-bits" (One [ "32"; "64" ]);
-    valued Machine "pack" (Several [ "file"; "appimage"; "app" ]) ~key:"pack=...";
-    flag Machine "shipping" ~cpp:true;
+    valued Machine "pgo-generate" (Flag_or "a file");
+    flag Machine "no-interrupt-checks" ~cpp:true;
     valued Machine "jobs" (Text "a number");
-    valued Machine "record" (Text "a file");
-    valued Machine "write-record" (Text "a file");
-    valued Machine "certificates" (Text "a file");
-    valued Machine "dump-cpp-tree" (Text "a file");
-    valued Machine "uses" (Text "a file");
-    valued Machine "no-opt" (Flag_or "the rewrites' names") ~key:"opt=...";
     flag Machine "explain" ~cpp:true;
-    flag Machine "timings" ~cpp:true ]
-  @ List.map (flag Machine) [ "run"; "module"; "for-tests"; "from-hir"; "analyse"; "typed"; "no-ast-compare"; "effects"; "escapes"; "checks"; "no-relations"; "relations"; "ranges";
-                              "opts"; "values"; "show-inferred"; "emit-annotated"; "show-options" ]
+    flag Machine "timings" ~cpp:true;
+    valued Machine "report" (Several reports);
+    valued Machine "against" (Text "a file") ]
+  @ List.map (flag Machine) [ "typed"; "objects"; "check"; "diff"; "each-file"; "continue-on-collection-errors" ]
+  @ List.map internal
+    ([ valued Machine "native-bits" (One [ "32"; "64" ]);
+       valued Machine "record" (Text "a file");
+       valued Machine "write-record" (Text "a file");
+       valued Machine "certificates" (Text "a file");
+       valued Machine "dump-cpp-tree" (Text "a file");
+       valued Machine "uses" (Text "a file");
+       valued Machine "library-cpp" (Text "a kind of the library's C++");
+       valued Machine "no-opt" (Flag_or "the rewrites' names") ~key:"opt=..." ]
+     @ List.map (flag Machine) [ "for-tests"; "from-hir"; "analyse"; "host-glue"; "value-classes"; "ast-compare"; "no-ast-compare"; "no-relations"; "emit-annotated"; "unit" ])
 
 let find name = List.find_opt (fun o -> o.name = name) table
 
 (* "big, native, 64 or 32" *)
 let rec either = function [] -> "" | [ x ] -> x | [ x; y ] -> x ^ " or " ^ y | x :: rest -> x ^ ", " ^ either rest
-let choices o = match o.values with One vs | Several vs -> vs | Flag | Text _ | Flag_or _ -> []
+let choices o = match o.values with One vs | Several vs -> vs | Switch -> [ "on"; "off" ] | Flag | Text _ | Flag_or _ -> []
 let takes o = either (choices o)
 
-(* What an option says, by what it is about: --no-bigint is --int native, and --dev is no --release. Two options of one
+(* What an option says, by what it is about: --native is no --vm, and --dev is no --release. Two options of one
    subject and another answer contradict each other. *)
 let says o value =
   let value = Option.value value ~default:"on" in
   match o.name with
-  | "no-bigint" -> ("int", "native")
-  | "no-pedantic" -> ("pedantic", "off")
-  | "no-modules" -> ("modules", "off")
+  | "native" -> ("vm", "off")
   | "dev" -> ("release", "off")
-  | n when o.scope = Of_module && String.starts_with ~prefix:"no-" n -> (String.sub n 3 (String.length n - 3), "off")
   | n -> (n, value)
 let subject o = fst (says o None)
 
 let shown name = function Some v -> name ^ "=" ^ v | None -> name
 
-exception Wrong of string
+(* As the command line has it *)
+let as_given o value = (if o.internal then "-X " else "--") ^ shown o.name value
 
-(* The option at the head of a command's arguments, with its value and what is left: --NAME, --NAME=VALUE or
-   --NAME VALUE. None: no option of the table. Wrong: one with a value that it does not take. *)
-let of_arguments args =
-  match args with
-  | x :: rest when String.length x > 2 && String.starts_with ~prefix:"--" x ->
-    let body = String.sub x 2 (String.length x - 2) in
-    let name, value = match String.index_opt body '=' with
-      | Some i -> (String.sub body 0 i, Some (String.sub body (i + 1) (String.length body - i - 1)))
-      | None -> (body, None) in
-    Option.bind (find name) (fun o ->
-        let checked v rest = match o.values with
-          | One vs when not (List.mem v vs) -> raise (Wrong (Printf.sprintf "--%s takes %s, not %s" name (takes o) v))
-          | _ -> Some (o, Some v, rest) in
-        match o.values, value, rest with
-        | Flag, None, _ | Flag_or _, None, _ -> Some (o, None, rest)
-        | Flag, Some _, _ -> None
-        | _, Some v, _ -> checked v rest
-        | _, None, v :: rest -> checked v rest
-        | _, None, [] -> raise (Wrong (Printf.sprintf "--%s takes %s" name (match o.values with Text what | Flag_or what -> what | _ -> takes o))))
-  | _ -> None
-
-(* -- the comment at a file's top ------------------------------------------------------- *)
-
-type word = { option : t; value : string option; loc : Ast.loc }
-
-let marker = "# snakehead:"
-let lines_read = 10   (* the lines of the file that may have it *)
+(* Options that are gone, by the words that say the same now: as the comment has them *)
+let renamed name value =
+  let report = function
+    | "effects" | "ranges" | "values" | "escapes" | "relations" as r -> Some r
+    | "opts" -> Some "rewrites" | "checks" -> Some "bounds" | "show-inferred" -> Some "types" | "show-options" -> Some "options"
+    | _ -> None in
+  let tag = "-warnings" in
+  match name, value with
+  | "no-bigint", _ -> Some "int=native"
+  | "no-pedantic", _ -> Some "pedantic=off"
+  | "modules", _ -> Some "cxx-modules"
+  | "no-modules", _ -> Some "cxx-modules=off"
+  | "libs", Some v -> Some ("c-libs=" ^ v)
+  | "libs", None -> Some "c-libs"
+  | "shipping", _ -> Some "no-interrupt-checks"
+  | "kind", Some "bytecode" -> Some "vm"
+  | "kind", Some "bundle" -> Some "vm, standalone"
+  | "kind", Some "wasm" -> Some "target=wasm"
+  | "kind", Some "native" -> Some "native"
+  | "kind", _ -> Some "vm"
+  | _ when String.starts_with ~prefix:"no-" name && String.ends_with ~suffix:tag name -> Some (String.sub name 3 (String.length name - 3) ^ "=off")
+  | _ -> Option.map (fun r -> "report=" ^ r) (report name)
 
 (* How far two names are apart: the letters put in, left out or changed *)
 let distance a b =
@@ -145,6 +152,60 @@ let distance a b =
         above := was
       done) a;
   row.(n)
+
+(* ": did you mean NAME?", where one of the names is near *)
+let near name names =
+  match List.sort compare (List.map (fun n -> (distance name n, n)) names) with
+  | (d, n) :: _ when d <= max 1 ((String.length name + 1) / 3) -> ": did you mean " ^ n ^ "?"
+  | _ -> ""
+
+exception Wrong of string
+
+let split_word w = match String.index_opt w '=' with
+  | Some i -> (String.sub w 0 i, Some (String.sub w (i + 1) (String.length w - i - 1)))
+  | None -> (w, None)
+
+(* The option at the head of a command's arguments, with its value and what is left: --NAME, --NAME=VALUE or
+   --NAME VALUE; of an internal one -X NAME or -X NAME=VALUE. None: the head is no option. Wrong: one that there is not,
+   or with a value that it does not take. *)
+let of_arguments args =
+  let read ~internal word rest =
+    let name, value = split_word word in
+    let dashes n = if internal then "-X " ^ n else "--" ^ n in
+    match find name with
+    | None ->
+      raise (Wrong (match (if internal then None else renamed name value) with
+          | Some now -> Printf.sprintf "there is no option %s any more: write --%s" (dashes name) (String.concat " --" (List.map String.trim (String.split_on_char ',' now)))
+          | None ->
+            Printf.sprintf "there is no option %s%s" (dashes name)
+              (near (dashes name) (List.filter_map (fun o -> if o.internal = internal then Some (dashes o.name) else None) table))))
+    | Some o when o.internal && not internal -> raise (Wrong (Printf.sprintf "--%s is written -X %s: it is for work on the compiler" name (shown name value)))
+    | Some o when internal && not o.internal -> raise (Wrong (Printf.sprintf "-X %s is written --%s" name (shown name value)))
+    | Some o ->
+      let bad v = raise (Wrong (Printf.sprintf "%s takes %s, not %s" (dashes name) (takes o) v)) in
+      let checked v rest = match o.values with
+        | One _ | Switch when not (List.mem v (choices o)) -> bad v
+        | _ -> (o, Some v, rest) in
+      (match o.values, value with
+       | (Flag | Flag_or _ | Switch), None -> (o, None, rest)
+       | Flag, Some _ -> raise (Wrong (dashes name ^ " takes no value"))
+       | _, Some v -> checked v rest
+       | _, None ->
+         match rest with
+         | v :: rest when not internal -> checked v rest
+         | _ -> raise (Wrong (Printf.sprintf "%s takes %s" (dashes name) (match o.values with Text what -> what | _ -> takes o)))) in
+  match args with
+  | "-X" :: w :: rest -> Some (read ~internal:true w rest)
+  | [ "-X" ] -> raise (Wrong "-X takes an option for work on the compiler: snakehead --help internal")
+  | x :: rest when String.length x > 2 && String.starts_with ~prefix:"--" x -> Some (read ~internal:false (String.sub x 2 (String.length x - 2)) rest)
+  | _ -> None
+
+(* -- the comment at a file's top ------------------------------------------------------- *)
+
+type word = { option : t; value : string option; loc : Ast.loc }
+
+let marker = "# snakehead:"
+let lines_read = 10   (* the lines of the file that may have it *)
 
 let of_words (words : (Ast.loc * string) list) : word list =
   let error = Diag.error in
@@ -167,12 +228,14 @@ let of_words (words : (Ast.loc * string) list) : word list =
         error loc "an option's value stands after a =: write %s=%s" first more_text
       | None when more_text <> "" && find first <> None -> error loc "%s takes no value here, and options are parted by commas" first
       | None ->
-        let near = List.sort compare (List.map (fun o -> (distance name o.name, o.name)) (List.filter (fun o -> o.scope <> Machine && o.scope <> Profile) table)) in
-        error loc "there is no option %s%s" name (match near with (d, n) :: _ when d <= max 1 (String.length name / 3) -> ": did you mean " ^ n ^ "?" | _ -> "")
+        (match renamed name value with
+         | Some "native" -> error loc "there is no option kind any more: leave it out, the program is compiled to C++ without it"
+         | Some now when name <> "shipping" && not (String.starts_with ~prefix:"report=" now) -> error loc "there is no option %s any more: write %s" name now
+         | _ -> error loc "there is no option %s%s" name (near name (List.filter_map (fun o -> if o.scope <> Machine && o.scope <> Profile then Some o.name else None) table)))
       | Some ({ scope = (Profile | Machine) as scope; _ } as o) ->
-        error loc "%s is no option of the source, %s: give --%s on the command line%s" name
+        error loc "%s is no option of the source, %s: give %s on the command line%s" name
           (if scope = Profile then "as the same program is built both ways" else "but of the machine or of one command")
-          name (match o.key with Some k -> Printf.sprintf ", or build(%s) in snakehead.build" k | None -> "")
+          (as_given o None) (match o.key with Some k -> Printf.sprintf ", or build(%s) in snakehead.build" k | None -> "")
       | Some o ->
         let more, rest = match o.values, value with
           | Several vs, Some _ ->
@@ -188,6 +251,7 @@ let of_words (words : (Ast.loc * string) list) : word list =
          | Text what, Some v when name = "hash-seed" && hash_seed_of_text v = None -> error loc "%s takes %s, not %s" name what v
          | (One _ | Several _), Some v ->
            List.iter (fun v -> if not (List.mem v known) then error loc "%s takes %s, not %s" name (either known) v) (String.split_on_char ',' v)
+         | Switch, Some v when not (List.mem v known) -> error loc "%s takes %s, not %s" name (either known) v
          | _ -> ());
         { option = o; value = Option.map (fun v -> String.concat "," (v :: more)) value; loc } :: read rest in
   let read = read words in
@@ -323,7 +387,7 @@ let set_warnings (s : Diag.settings) o value =
 (* Whether it is what the compiler does with no option *)
 let is_default o value =
   match says o value with
-  | ("int", "big") | ("threads", "atomic") | ("gc", "default") | ("kind", "native") | ("libs", "auto") | ("size", "normal") | (("modules" | "pedantic" | "release"), "off") -> true
+  | ("int", "big") | ("threads", "atomic") | ("gc", "default") | ("c-libs", "auto") | ("size", "normal") | (("cxx-modules" | "pedantic" | "release" | "vm"), "off") -> true
   | about, answer when String.ends_with ~suffix:"-warnings" about ->
     (match Diag.tag_named (String.sub about 0 (String.length about - 9)) with
      | Some tag -> Diag.mode_name (Diag.kind_of tag).default = answer
@@ -349,7 +413,7 @@ let compiled_with o = match subject o with
 
 (* The options of a module as it is read: the errors in them; its warnings' levels, for a module of the program's own; and
    of an imported one ([main] false) what it demands of the program. [file]: as errors name it. *)
-let of_loaded = ref false   (* `snakehead vm --module` *)
+let of_loaded = ref false   (* `snakehead build --lib --vm` *)
 let note ~file ~own ~main src =
   let words, others = comments src in
   if own then List.iter (fun (loc, why) -> Diag.remark ~file loc why) others;

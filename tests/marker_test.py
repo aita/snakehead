@@ -4,8 +4,8 @@ is the same program with it.
 
     python tests/marker_test.py [NAME ...]
 
-For each program of tests/cases and tests/infer without the line that compiles, `snakehead hir` and
-`snakehead hir --dynamic` print the same document, so both back ends are given the same program. The
+For each program of tests/cases and tests/infer without the line that compiles, `snakehead emit hir` and
+`snakehead emit hir --dynamic` print the same document, so both back ends are given the same program. The
 others are listed: in CONVERTS an int reaches a float whose type no hint gives, which an ordinary
 module converts and dynamic code, as CPython, does not; in WHEN_RUN a value's type is known only when it
 runs (`2 ** k` of an int without a hint, a SystemExit's code, a struct format that is no constant, whether
@@ -29,7 +29,7 @@ WHEN_RUN = {"exception_own_attributes.py", "hash_of_large.py", "int_big.py", "in
 
 
 def hir(path: Path, *options: str) -> subprocess.CompletedProcess[bytes]:
-    return subprocess.run([SNAKEHEAD, "hir", *options, path], capture_output=True, cwd=ROOT)
+    return subprocess.run([SNAKEHEAD, "emit", "hir", *options, path], capture_output=True, cwd=ROOT)
 
 
 def check(path: Path) -> tuple[str, str]:

@@ -67,7 +67,7 @@ SNK_SMALL bool B::snk_u_ZuZubool_Zu()
 // L27: def __index__(self):
 Int Raises::snk_u_ZuZuindex_Zu()
 {
-    SNK_DEF("__index__", 27, Int);
+    SNK_DEF_LEAF("__index__", 27, Int);
 
     // L28: raise ValueError("no")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("no"))), 28);
@@ -272,7 +272,7 @@ void main()
     str c;  SNK_KEEP(c);
     Any v;  SNK_KEEP(v);
     {
-        auto&& held_2 = str("bBhHiIlLqQnN").chars();  SNK_KEEP(held_2); SNK_GC();
+        auto&& held_2 = str("bBhHiIlLqQnN").each_char();  SNK_KEEP(held_2); SNK_GC();
         for (str c_item_1 : held_2) {  SNK_KEEP(c_item_1); SNK_GC();
             c = c_item_1;  SNK_KEEP(c); SNK_POLL(52);
             {
@@ -351,7 +351,7 @@ void main()
         }
     }
     {
-        auto&& held_4 = str("efd").chars();  SNK_KEEP(held_4); SNK_GC();
+        auto&& held_4 = str("efd").each_char();  SNK_KEEP(held_4); SNK_GC();
         for (str c_item_2 : held_4) {  SNK_KEEP(c_item_2); SNK_GC();
             c = c_item_2;  SNK_KEEP(c); SNK_POLL(60);
             {

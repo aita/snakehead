@@ -60,29 +60,29 @@ f 624 696 46 hit
 703 55 self.things = [(Ball(Vec(1, 2), 3), "ball"), (Wall(Vec(0, 1)), "wall"), (Ball(Vec(0.5, 9), 0.25), "small")]
 f 700 722 54 __init__
 725 57 def clear(self, o, to):
-1274 58 for thing, name in self.things:
-1277 59 t = thing.hit(o, to.minus(o).unit())
-1292 60 if t is not None and t > 0.001:
-1293 61 return name
-1297 62 return "nothing"
-f 726 1298 57 clear
-1301 65 def shown(v):
-1306 66 return repr(v.x), repr(v.y)
-f 1302 1311 65 shown
-1314 69 def attempt(f):
-1320 70 try:
-1322 71 return f()
-l 1321 1325
-1328 73 return type(e).__name__, str(e)
-l 1326 1333
-1334 70 try:
-f 1315 1337 69 attempt
-1340 76 def weights(n):
-1350 77 u = [1] * n
-1354 78 for _ in range(3):
-1357 79 u = [sum(a * 0.5 for a in u) + i for i in range(n)]
+1273 58 for thing, name in self.things:
+1276 59 t = thing.hit(o, to.minus(o).unit())
+1291 60 if t is not None and t > 0.001:
+1292 61 return name
+1296 62 return "nothing"
+f 726 1297 57 clear
+1300 65 def shown(v):
+1305 66 return repr(v.x), repr(v.y)
+f 1301 1310 65 shown
+1313 69 def attempt(f):
+1319 70 try:
+1321 71 return f()
+l 1320 1324
+1327 73 return type(e).__name__, str(e)
+l 1325 1332
+1333 70 try:
+f 1314 1336 69 attempt
+1339 76 def weights(n):
+1349 77 u = [1] * n
+1353 78 for _ in range(3):
+1356 79 u = [sum(a * 0.5 for a in u) + i for i in range(n)]
 1391 80 return u, [type(x).__name__ for x in [1] * 2]
-f 1341 1399 76 weights
+f 1340 1399 76 weights
 1402 83 def total(xs):
 1406 84 s = 0
 1410 85 for x in xs:

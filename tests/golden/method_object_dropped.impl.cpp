@@ -44,14 +44,14 @@ str Node::leave()
     SNK_DEF("leave", 15, str);
 
     this->holder->node = nullptr;
-    list<list<Int>> comp;
+    list<list<Int>> comp = list<list<Int>>::to_fill();
             SNK_ROOTS(this, comp, (list<list<Int>>) junk, (list<str>) comp_2, (list<str>) more,
                     (str) value_1);
     for (std::int64_t i = 0; i < 50; i++) {  SNK_GC();
         comp.append(list<Int>{i});
     }
     list<list<Int>> junk = comp;  SNK_KEEP(junk); SNK_DROP(comp);
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     for (std::int64_t i_2 = 0; i_2 < 3; i_2++) {  SNK_GC();
         comp_2.append(py::format(i_2, this->name));
     }

@@ -30,7 +30,7 @@ list<Int> forward(Int start, Int stop, Int step)
 {
     SNK_DEF("forward", 13, list<Int>);
 
-    list<Int> out_;
+    list<Int> out_ = list<Int>::to_fill();
     Int i;
             SNK_ROOTS(start, stop, step, out_, i, (py::RangeLoop<true>) i_range_1,
                     (py::RangeLoop<false>) i_range_2, (py::RangeLoop<true>) i_range_3,
@@ -92,7 +92,7 @@ list<Int> backward_by(Int start, Int stop, Int step)
 {
     SNK_DEF("backward_by", 34, list<Int>);
 
-    list<Int> out_;
+    list<Int> out_ = list<Int>::to_fill();
     std::int64_t i;
             SNK_ROOTS(start, stop, step, out_, (Int) i_from_1, (Int) i_to_1, (Int) i_by_1,
                     (py::RangeLoop<false>) i_range_1, (Int) i_big_1, (Int) i_from_3, (Int) i_to_3,
@@ -229,30 +229,29 @@ list<Int> backward_by(Int start, Int stop, Int step)
 void main()
 {
     SNK_DEF("main", 51, void);
-    SNK_ROOTS((list<Int>) value_1, (list<Int>) xs, (list<Int>) big, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (list<Int>) forward_1,
-            (list<Int>) forward_3, (list<Int>) forward_4, (list<Int>) forward_5,
-            (list<Int>) backward_1, (list<Int>) backward_2, (list<Int>) backward_3,
-            (list<Int>) backward_by_1, (list<Int>) backward_by_3, (list<Int>) backward_by_5,
-            (list<Int>) backward_by_6, (list<Int>) backward_5, (list<Int>) backward_by_8,
-            (Int) total, (Int) i_from_2, (Int) i_to_2, (Int) i_by_1, (Int) i_from_4, (Int) i_to_4,
-            (Int) i_by_2);
+    SNK_ROOTS((list<Int>) value_1, (list<Int>) xs, (list<Int>) big, (py::RangeLoop<true>) i_range_1,
+            (Int) i_big_1, (list<Int>) forward_1, (list<Int>) forward_3, (list<Int>) forward_4,
+            (list<Int>) forward_5, (list<Int>) backward_1, (list<Int>) backward_2,
+            (list<Int>) backward_3, (list<Int>) backward_by_1, (list<Int>) backward_by_3,
+            (list<Int>) backward_by_5, (list<Int>) backward_by_6, (list<Int>) backward_5,
+            (list<Int>) backward_by_8, (Int) total, (Int) i_from_2, (Int) i_to_2, (Int) i_by_1,
+            (Int) i_from_4, (Int) i_to_4, (Int) i_by_2);
 
     // L52: xs = [0] * (2 + len(sys.argv))
     list<Int> value_1 = list<Int>::filled(2 + py::len(py::sys::argv).value(), 0);
             SNK_KEEP(value_1); SNK_CHECK_GC(52);
     list<Int> xs = value_1;  SNK_KEEP(xs); SNK_DROP(value_1);
-    list<Int> big;  SNK_KEEP(big);
+    list<Int> big = list<Int>::to_fill();  SNK_KEEP(big);
     std::int64_t i;
     // L55: for i in range(1, len(xs), HI):
     //          big.append(i)
-    Int i_from_1 = Int(1);  SNK_KEEP(i_from_1);
-    Int i_to_1 = py::len(xs);  SNK_KEEP(i_to_1);
+    Int i_from_1 = Int(1);
+    Int i_to_1 = py::len(xs);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, std::int64_t{9223372036854775807}, i_a_1, i_b_1, nullptr,
-            &i_cut_1);  SNK_KEEP(i_from_1, i_to_1);
+            &i_cut_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 =
                 py::RangeLoop<true>(i_from_1, i_to_1, std::int64_t{9223372036854775807});

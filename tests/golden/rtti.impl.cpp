@@ -138,7 +138,7 @@ void structural()
     SNK_DEF("structural", 74, void);
     SNK_ROOTS((py::stack<Movie>) movie_obj, (py::stack<Tank>) tank_obj,
             (const py::Descriptor*) print_arg2, (str) print_text0, (str) print_text2,
-            (list<Unit*>) units, (Unit*) u, (str) print_arg1_2, (Int) value_1, (Int) print_arg5);
+            (list<Unit*>) units, (Unit*) u, (str) print_arg1_2, (Int) print_arg5);
 
     py::stack<Movie> movie_obj;  SNK_KEEP(movie_obj);
     py::stack<Tank> tank_obj;  SNK_KEEP(tank_obj);
@@ -161,12 +161,12 @@ void structural()
         //         "LIMIT"), getattr(u, "armor", -1))
         str print_arg1_2 = py::type_attr_name(py::type_of(u));  SNK_KEEP(print_arg1_2);
         bool print_arg2_2 = u->eq_(py::init_rooted(tank_obj.make(), "t", 9));
-        Int value_1;  SNK_KEEP(value_1);
+        Int value_1;
         if (py::is<Tank>(u)) {
             SNK_REQUIRE((py::attr_ok<Tank, Unit>(u, "armor")), 80);
-            value_1 = py::narrowed_cast<Tank, Unit>(u)->armor;  SNK_KEEP(value_1);
+            value_1 = py::narrowed_cast<Tank, Unit>(u)->armor;
         } else {
-            value_1 = Int(-1);  SNK_KEEP(value_1);
+            value_1 = Int(-1);
         }
         Int print_arg5 = value_1;  SNK_KEEP(print_arg5);
         py::print(py::text_of(u), print_arg1_2, print_arg2_2, true, Unit::LIMIT, print_arg5);

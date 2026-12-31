@@ -38,7 +38,7 @@ cannot be a list of cases.
 4. an error that is not about types (a statement not built yet) stays an error.
 
 So a program whose names all have hints compiles to the same code with the marker and without. Test:
-`snakehead hir` of each such program gives the same document in both, so that both back ends are covered
+`snakehead emit hir` of each such program gives the same document in both, so that both back ends are covered
 (`tests/marker_test.py`; all but 7 of 692: three convert an int to an inferred float, the next table, and four have a `2 ** k` or a
 `SystemExit.code` whose type is known only when it runs).
 
@@ -511,7 +511,7 @@ it is the same code either way.
   loops in one another where no copy is dropped, in 1.2 to 1.5 times (`cpp`, up to 0.45 s more) and 1.4 to 2.4 times (the VM, up to 0.5 s more).
 - **A bytearray's length** is asked at each access, as the loop may call what changes it.
 - **What is told of the program** is told once: the copy's places are the loop's (`Ast.loop_copies`), its names are hidden ones, a warning in it is
-  not printed, and `check` and `annotate` make no copies (but `check --certificates`, whose proofs are those of what is built).
+  not printed, and `check` and `annotate` make no copies (but `check -X certificates`, whose proofs are those of what is built).
 - `SNAKEHEAD_TYPED_LOOPS=0` makes no copy, `=all` one of every loop that can have one, for a test.
 
 **Measured** on the engine: 99.2 million instructions a frame become 59.1, near the 57 of the hints by hand; five loops are written twice, 0.8% more
@@ -694,7 +694,7 @@ instructions left are the program's own code (its frames, its arithmetic), and n
 
 A str that is all ASCII keeps its hash, as CPython's do (in the word of its length, which is its size). A str or a small int is looked up in a dict of dynamic code by its hash and its bits alone, in the call or the VM's loop; every other key by `__hash__` and `__eq__`.
 
-**How many names are `Any`** (`snakehead check --show-inferred` prints it). A game engine of 3,400 lines without hints, which draws walls and floors into a list of ints:
+**How many names are `Any`** (`snakehead check --report=types` prints it). A game engine of 3,400 lines without hints, which draws walls and floors into a list of ints:
 
 | | names | `Any` |
 |---|---:|---:|

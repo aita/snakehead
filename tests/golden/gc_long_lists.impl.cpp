@@ -69,7 +69,7 @@ list<Item*> nest(Int depth, Int width)
         Int d_big_1;
         for (; d_range_1.next(d_big_1); ) {
                     SNK_GC_WITH(width, held, d_range_1, d_big_1); SNK_POLL(21);
-            list<Item*> comp;
+            list<Item*> comp = list<Item*>::to_fill();
             Int i_from_2 = Int(0);
             Int i_to_2 = width;
             std::int64_t i_a_2 = 0;
@@ -98,7 +98,7 @@ list<Item*> nest(Int depth, Int width)
         for (std::int64_t d = d_a_1; d < d_b_1; ) {  SNK_GC_WITH(width, held); SNK_POLL(21);
             const std::int64_t d_end_1 = py::range_block_end(d, d_b_1, 1);
             for (; d < d_end_1; d++) {  SNK_GC_WITH(width, held);
-                list<Item*> comp;
+                list<Item*> comp = list<Item*>::to_fill();
                 // L23: [Item(d * 1000 + i, NONE) for i in range(width)]
                 Int i_from_1 = Int(0);
                 Int i_to_1 = width;
@@ -143,14 +143,14 @@ void main()
     SNK_DEF("main", 29, void);
     SNK_ROOTS((list<Item*>) deep, (list<list<str>>) comp, (list<str>) comp_2,
             (list<list<str>>) texts, (list<Item*>) comp_3, (Int) snk_u, (Int) total_1,
-            (Int) sum_of_comp, (list<str>) row, (str) t);
+            (Int) sum_of_comp, (list<str>) row);
 
     list<Item*> deep = gc_long_lists::nest(7, 520);  SNK_KEEP(deep); SNK_CHECK_GC(30);
-    list<list<str>> comp;  SNK_KEEP(comp);
+    list<list<str>> comp = list<list<str>>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 40; ) {  SNK_GC_POLL(31);
         const std::int64_t i_end_1 = py::range_block_end(i, 40, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            list<str> comp_2;  SNK_KEEP(comp_2);
+            list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
             for (std::int64_t j = 0; j < 3; j++) {  SNK_GC();
                 comp_2.append(py::to_str(Int(i * 1000 + j)));
             }
@@ -162,7 +162,7 @@ void main()
         const std::int64_t turn_end_1 = py::range_block_end(turn, 3, 1);
         for (; turn < turn_end_1; turn++) {  SNK_GC();
             ::snk::gc::collect(2);  SNK_CHECK(33);
-            list<Item*> comp_3;  SNK_KEEP(comp_3);
+            list<Item*> comp_3 = list<Item*>::to_fill();  SNK_KEEP(comp_3);
             for (std::int64_t i_2 = 0; i_2 < 300; ) {  SNK_GC_POLL(34);
                 const std::int64_t i_end_1_2 = py::range_block_end(i_2, 300, 1);
                 for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
@@ -175,7 +175,7 @@ void main()
             Int total_1 = gc_long_lists::total(deep);  SNK_KEEP(total_1); SNK_CHECK(35);
             Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
             for (list<str> row : texts) {  SNK_KEEP(row); SNK_GC_POLL(35);
-                for (str t : row) {  SNK_KEEP(t); SNK_POLL(35);
+                for (str t : row) {  SNK_POLL(35);
                     sum_of_comp += py::len(t);  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
                 }
             }
@@ -190,9 +190,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    gc_long_lists::NONE = py::stored_global<list<Item*>>(list<Item*>());  SNK_GC();
+    gc_long_lists::NONE = py::stored_global<list<Item*>>(list<Item*>::to_fill());
 
-    gc_long_lists::main();  SNK_CHECK(39);
+    gc_long_lists::main();  SNK_CHECK_GC(39);
 }
 
 // The module's initialisation (gc_long_lists.py's top): it runs once, at the first import of the

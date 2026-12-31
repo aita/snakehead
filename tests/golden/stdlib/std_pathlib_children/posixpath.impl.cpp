@@ -287,22 +287,22 @@ str realpath(std::variant<::snk::snakehead_files::PathLike*, str> filename,
     str name = ::snk::snakehead_files::fspath(filename);
     bool missing = strict.index() == 0;
             SNK_ROOTS_IN(py::ctx(), filename, strict, name, (list<str>) rest, (Int) count,
-                    (str) value_1, (str) path, (dict<str, str>) resolved, (set<str>) pending,
-                    (str) part, (str) newpath, (str) target, (list<str>) parts);
+                    (str) path, (dict<str, str>) resolved, (set<str>) pending, (str) part,
+                    (str) newpath, (str) target, (list<str>) parts);
     bool strictly = strict.index() == 1 ? *std::get_if<1>(&strict) : true;  SNK_DROP(strict);
     list<str> rest = name.split("/");  SNK_KEEP(rest); SNK_CHECK(219);
     rest.reverse();
     Int count = py::len(rest);  SNK_KEEP(count);
     // L222: path = "/" if name.startswith("/") else getcwd()
-    str value_1;  SNK_KEEP(value_1);
+    str value_1;
     if (name.startswith("/")) {
-        value_1 = "/";  SNK_KEEP(value_1);
+        value_1 = "/";
     } else {
         str getcwd_1 = ::snk::snakehead_osbase::getcwd();  SNK_CHECK(222);
-        value_1 = getcwd_1;  SNK_KEEP(value_1);
+        value_1 = getcwd_1;
     }
             SNK_DROP(name);
-    str path = value_1;  SNK_KEEP(path); SNK_DROP(value_1);
+    str path = value_1;  SNK_KEEP(path);
     dict<str, str> resolved;  SNK_KEEP(resolved);
     set<str> pending;  SNK_KEEP(pending);
     while (count > 0) {

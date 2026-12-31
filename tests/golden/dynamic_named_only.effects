@@ -22,6 +22,6 @@ Sub.hook: noraise; noalloc
 unused: noraise; may allocate: line 66 allocates a list
 handler: noraise; may allocate: line 71 allocates a str
 last: noraise; noalloc
-$init: may raise IndexError, KeyError, TypeError, AttributeError, ValueError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 80 allocates a list
-$start: may raise IndexError, KeyError, TypeError, AttributeError, ValueError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 4 calls $init, which allocates a list (line 80)
+$init: may raise IndexError, KeyError, TypeError, AttributeError, ValueError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 80 allocates a list
+$start: may raise IndexError, KeyError, TypeError, AttributeError, ValueError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 4 calls $init, which allocates a list (line 80)
 lambda (line 88): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 88 calls Tool.key, which runs a dynamic operation, which may do anything (line 29)

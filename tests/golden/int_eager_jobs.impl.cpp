@@ -72,7 +72,7 @@ void main()
             (Int) whole, (py::Future<Int>*) f, (Int) r);
 
     py::Executor* ex = py::make_executor();  SNK_KEEP(ex); SNK_CHECK_GC(17);
-    list<py::Future<Int>*> comp;  SNK_KEEP(comp);
+    list<py::Future<Int>*> comp = list<py::Future<Int>*>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t k_2 = 1; k_2 < 9; k_2++) {  SNK_GC();
         // L18: [ex.submit(total, 2**70 + k, 20000) for k in range(1, 9)]
         py::Future<Int>* tmp_1 = py::submit_job(ex,

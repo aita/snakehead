@@ -21,7 +21,9 @@
 #include <bcrypt.h>
 #elif !defined(__wasm__) && !defined(SNAKEHEAD_MCU)
 #include <unistd.h>
+#if !defined(__APPLE__)   // (iOS's SDK has no such header)
 #include <sys/random.h>
+#endif
 #endif
 #endif
 
@@ -198,6 +200,9 @@ bool system_random(void* out, std::size_t n)
         got = getrandom(out, n, GRND_NONBLOCK);
     while (got < 0 && errno == EINTR);
     return got == static_cast<ssize_t>(n);   // (so few come whole or not at all)
+#elif defined(__APPLE__)
+    arc4random_buf(out, n);
+    return true;
 #else
     return getentropy(out, n) == 0;
 #endif

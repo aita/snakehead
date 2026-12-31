@@ -194,7 +194,7 @@ list<std::variant<Int, str>> take(Int n)
     SNK_DEF("take", 8, list<std::variant<Int, str>>);
 
     // L9: return list(islice(gen(), n))
-    list<std::variant<Int, str>> comp;
+    list<std::variant<Int, str>> comp = list<std::variant<Int, str>>::to_fill();
     std::variant<Int, str> elt;
     Iterator<std::variant<Int, str>>* iterable = py::make<dynamic_generator_as_iterator::gen>();
             SNK_ROOTS(n, comp, elt, (Iterator<std::variant<Int, str>>*) islice_1,

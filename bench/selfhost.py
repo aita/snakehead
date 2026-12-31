@@ -8,7 +8,7 @@ compiled by Snakehead and the port under CPython doing the same work (replay.ml 
 
 Prints Markdown: the seconds of each step over the corpus's trees (the header form), the fastest of
 --runs passes for each program; the peak resident memory over the whole corpus, over the largest
-tree alone and over nothing (the process itself); and what the dump adds to `snakehead cpp`.
+tree alone and over nothing (the process itself); and what the dump adds to `snakehead emit cpp`.
 """
 from __future__ import annotations
 
@@ -78,11 +78,11 @@ def main() -> int:
         for dump in (False, True):
             t = time.perf_counter()
             for _, file in ok[::4]:
-                option = ["--dump-cpp-tree", str(out / "t.json")] if dump else []
-                subprocess.run([str(main_exe), "cpp", str(ROOT / file), "-o", str(out / "files"), *option], check=True, capture_output=True)
+                option = ["-X", f"dump-cpp-tree={out / 't.json'}"] if dump else []
+                subprocess.run([str(main_exe), "emit", "cpp", str(ROOT / file), "-o", str(out / "files"), *option], check=True, capture_output=True)
             seconds[dump] = time.perf_counter() - t
         n = len(ok[::4])
-        print(f"\n`snakehead cpp` of {n} programs: {seconds[False] / n * 1000:.1f} ms each, with --dump-cpp-tree {seconds[True] / n * 1000:.1f} ms")
+        print(f"\n`snakehead emit cpp` of {n} programs: {seconds[False] / n * 1000:.1f} ms each, with -X dump-cpp-tree {seconds[True] / n * 1000:.1f} ms")
     return 0
 
 

@@ -49,7 +49,7 @@ constexpr NativeRule native_rules[] = {
     {"bytes.fromhex", "s>M"}, {"bytes.new", ">M"}, {"bytes.of_count", "i>M"}, {"bytes.of_ints", "J>M"}, {"bytes.of_view", "B>M"},
     {"chr", "i>s"}, {"decline", ">b"}, {"divmod_f", "ff>f"},
     {"dyn.has_vars", "a>b"}, {"dyn.known_vars", "a>a"}, {"dyn.module_is", "as>b"}, {"dyn.note_ordered", "a>n"}, {"dyn.note_vars", "a>n"},
-    {"dyn.own_names", "a>b"}, {"dyn.set_vars", "aa>b"},
+    {"dyn.own_names", "a>b"}, {"dyn.set_vars", "aa>b"}, {"dyn.bump", "aaa>n"},
     {"encode_ascii", "s>M"}, {"encode_latin1", "s>M"}, {"encode_named", "sss>M"},
     {"chr", "i>s"}, {"decline", ">b"}, {"divmod_f", "ff>f"}, {"dyn.chain", "a>a"}, {"dyn.heap_down", "aiib>b"}, {"dyn.heap_up", "aib>b"},
     {"dyn.starmap", "aa>a"}, {"dyn.zip_longest", "aa>a"}, {"encode_ascii", "s>M"}, {"encode_latin1", "s>M"}, {"encode_named", "sss>M"},
@@ -806,7 +806,7 @@ struct Verifier {
                 h.cls = static_cast<std::int32_t>(r.u32());
                 h.reg = r.u16();
                 (void)r.u16();
-                if (h.start > h.end || h.end > f.ncode || h.target >= f.ncode || h.reg >= f.nregs || h.cls < -2)
+                if (h.start > h.end || h.end > f.ncode || h.target >= f.ncode || (h.reg >= f.nregs && h.reg != 0xffff) || h.cls < -2)
                     refuse(std::string(f.name) + ": a handler out of range");
                 f.handlers.push_back(h);
             }
@@ -1832,9 +1832,10 @@ struct Verifier {
                     const Val e = ref(h.cls < 0 ? s_exc : class_type(classrefs[static_cast<std::size_t>(h.cls)]));
                     if (h.cls >= 0 && !is_exception(e.t))
                         refuse(std::string(f.name) + ": a handler of a class that is no exception");
-                    if (const std::uint32_t t = f.regtypes[h.reg]; t != nothing && !fits(e, t))
+                    if (const std::uint32_t t = h.reg == 0xffff ? nothing : f.regtypes[h.reg]; t != nothing && !fits(e, t))
                         refuse(std::string(f.name) + ": a handler's register of another type");
-                    caught[h.reg] = e;
+                    if (h.reg != 0xffff)
+                        caught[h.reg] = e;
                     for (Val& v : caught)
                         if (v.k == V_BOOL)
                             v.x = 0;
@@ -1894,7 +1895,7 @@ struct Verifier {
         if (const std::uint32_t version = r.u16(); version != image_version)
             refuse("it is an image of version " + std::to_string(version) + ", where this program runs version " + std::to_string(image_version));
         if (r.u16() != 1)
-            refuse("it is a program, not a module (snakehead vm --module makes one)");
+            refuse("it is a program, not a module (snakehead build --lib --vm makes one)");
         read_consts();
         read_types();
         read_functions();
@@ -1930,6 +1931,7 @@ struct Verifier {
         const std::string name = own.substr(0, own.size() - 1);
         if (const std::string_view n = text(); n != name)
             refuse("it is the image of the module '" + std::string(n) + "'");
+        (void)text();   // (its sources' digest: loading.inc)
         std::vector<std::string_view> seen;
         const std::uint32_t modules = count(13);
         for (std::uint32_t i = 0; i < modules; i++) {

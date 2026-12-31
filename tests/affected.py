@@ -178,6 +178,7 @@ SUITES = [
     suite("re", 60, r"stdlib/re/", r"runtime/(src|include/snakehead)/re\.", r"tests/re/", args="--random 5000"),
     suite("int_fuzz", 60, r"runtime/(src|include/snakehead)/(int|bigint|core_bigint|core_number|core/)", r"compiler/ocaml/src/(semantic/(ranges|numeric)|lower/(lexpr|fuse|temps))",
           args="--count 2 -j 2", part="int_fuzz_test's other seeds"),
+    suite("spread_fuzz", 60, r"compiler/ocaml/src/opt/", r"stdlib/(itertools|_dyn_itertools|collections|functools)", args="--count 8 -j 2", part="spread_fuzz_test's other seeds"),
     suite("int_word_fuzz", 60, r"runtime/(src|include/snakehead)/(int|bigint|core_bigint|core_number|core/)", r"compiler/ocaml/src/(semantic/(ranges|numeric)|lower/(lexpr|fuse|temps))",
           args="--count 2 -j 2", part="int_word_fuzz_test's other seeds"),
     suite("int_size", 200, r"compiler/ocaml/src/syntax/int_mode\.ml", r"runtime/include/snakehead/int\.hpp", r"tests/int_size/"),
@@ -321,7 +322,7 @@ def digest(parts: Iterable[bytes]) -> str:
 
 # what each path's files are written by; the formatter, the REPL's terminal, `snakehead hir`'s JSON
 # and the proofs' bridge are linked into the executable, but generate nothing
-NOT_GENERATING = re.compile(r"compiler/ocaml/(tests|formal|src/(fmt|term|hirjson|formal))/|compiler/ocaml/src/cli/(repl|complete|help)\.ml|stdlib/LICENSE")
+NOT_GENERATING = re.compile(r"compiler/ocaml/(tests|formal|src/(fmt|term|hirjson|formal))/|compiler/ocaml/src/cli/(repl|complete|help|commands)\.ml|stdlib/LICENSE")
 ONLY_VM = re.compile(r"compiler/ocaml/src/vm/|compiler/ocaml/src/cli/vm_cmd\.ml")
 
 
@@ -340,8 +341,10 @@ class Compiler:
     stdlib: Path
     cache: Path
     records: dict[str, dict[str, dict[str, str]]] = field(default_factory=dict)   # form -> program -> file -> digest
+    new_words: bool = True        # (whether its command line is 0.5's: the one before has no --help)
 
     def load(self) -> None:
+        self.new_words = subprocess.run([str(self.exe), "--help"], capture_output=True).returncode == 0
         for form, key in self.keys.items():
             path = self.cache / "generated" / f"{form}-{key}.json.gz"
             self.records[form] = json.loads(gzip.decompress(path.read_bytes())) if path.exists() else {}
@@ -371,7 +374,11 @@ def generate(compiler: Compiler, program: Program, form: str, words: dict[str, s
         out = Path(tmp, "out")
         out.mkdir()
         # (as the two tests do: corpus_test gives the whole path, vm_test runs in the program's directory)
-        argv = ["cpp", str(source), "-o", str(out)] if form == "cpp" else ["vm", source.name, "-o", str(out / "image.shbc")]
+        where = str(source) if form == "cpp" else source.name
+        if compiler.new_words:
+            argv = ["emit", "cpp", where, "-o", str(out)] if form == "cpp" else ["build", "--vm", "-X", "host-glue", where, "-o", str(out / "image.shbc")]
+        else:
+            argv = [form, where, "-o", str(out if form == "cpp" else out / "image.shbc")]
         r = subprocess.run([str(compiler.exe), *argv], cwd=ROOT if form == "cpp" else source.parent, env=env, capture_output=True, timeout=900)
 
         def plain(data: bytes) -> bytes:

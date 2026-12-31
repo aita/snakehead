@@ -141,11 +141,17 @@ f 80 107 43 work
 159 65 print(
 160 66 " ".join(outs[0]) == " ".join(outs[1]) == " ".join(outs[2]),
 161 65 print(
-f 111 174 57 main
-177 1 """An operation on a shared container that ends in an error leaves it usable: its lock is let go."""
-183 5 LIST: list[int] = [1, 2, 3]
-184 6 BYTES = bytearray(b"abc")
-f 178 187 1 <module>
-191 1 """An operation on a shared container that ends in an error leaves it usable: its lock is let go."""
-207 57 def main() -> None:
-212 73 main()
+162 66 " ".join(outs[0]) == " ".join(outs[1]) == " ".join(outs[2]),
+164 65 print(
+165 66 " ".join(outs[0]) == " ".join(outs[1]) == " ".join(outs[2]),
+166 65 print(
+168 66 " ".join(outs[0]) == " ".join(outs[1]) == " ".join(outs[2]),
+174 65 print(
+f 111 176 57 main
+179 1 """An operation on a shared container that ends in an error leaves it usable: its lock is let go."""
+185 5 LIST: list[int] = [1, 2, 3]
+186 6 BYTES = bytearray(b"abc")
+f 180 189 1 <module>
+193 1 """An operation on a shared container that ends in an error leaves it usable: its lock is let go."""
+209 57 def main() -> None:
+214 73 main()

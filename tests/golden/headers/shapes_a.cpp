@@ -69,7 +69,7 @@ void snk_h_top()
 
     ::snk::shapes_b::snk_h_init();  SNK_CHECK(11);
 
-    shapes_a::registry = py::stored_global<list<Shape*>>(list<Shape*>());  SNK_GC();
+    shapes_a::registry = py::stored_global<list<Shape*>>(list<Shape*>::to_fill());
     shapes_a::count = 0;
 
     py::print("shapes_a: end");  SNK_GC();

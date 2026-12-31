@@ -63,7 +63,9 @@ Int garbage()
     SNK_DEF("garbage", 37, Int);
 
     list<std::variant<::snk::threading::Condition*, ::snk::threading::Event*,
-            ::snk::threading::Lock*, Node*>> kept;  SNK_ROOTS(kept);
+            ::snk::threading::Lock*, Node*>> kept =
+            list<std::variant<::snk::threading::Condition*, ::snk::threading::Event*,
+            ::snk::threading::Lock*, Node*>>::to_fill();  SNK_ROOTS(kept);
     for (std::int64_t i = 0; i < 700; ) {  SNK_GC_POLL(40);
         const std::int64_t i_end_1 = py::range_block_end(i, 700, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -375,7 +377,7 @@ void snk_h_top()
             SNK_KEEP(tmp_2); SNK_DROP(_call0_1, thread_1, tmp_1); SNK_CHECK_GC(32);
     py::store_global(threads_waits::FUTURE, py::stored_global<py::Future<Int>*>(tmp_2));
             SNK_DROP(tmp_2); SNK_CHECK(32);
-    py::store_global(threads_waits::OUT_, py::stored_global<list<str>>(list<str>()));  SNK_GC();
+    py::store_global(threads_waits::OUT_, py::stored_global<list<str>>(list<str>::to_fill()));
     py::store_global(threads_waits::STARTED,
             py::stored_global<::snk::threading::Event*>(
             py::init_rooted(py::make<::snk::threading::Event>())));  SNK_GC();

@@ -52,7 +52,7 @@ void Shared::run(Int n)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS(this, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1,
+            SNK_ROOTS(this, (py::RangeLoop<true>) _range_1, (Int) _big_1,
                     (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
@@ -114,7 +114,8 @@ void snk_h_top()
     Shared* shared_1 = py::init_rooted(py::make<Shared>());  SNK_KEEP(shared_1); SNK_CHECK_GC(24);
     py::store_global(field_ranges_threads::s, py::stored_global<Shared*>(shared_1));
             SNK_DROP(shared_1); SNK_CHECK(24);
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp);
     for (std::int64_t ZuZu25_5 = 0; ZuZu25_5 < 3; ) {  SNK_GC_POLL(25);
         const std::int64_t ZuZu25_5_end_1 = py::range_block_end(ZuZu25_5, 3, 1);
         for (; ZuZu25_5 < ZuZu25_5_end_1; ZuZu25_5++) {  SNK_GC();

@@ -103,8 +103,11 @@ void snk_h_top()
             SNK_KEEP(tmp_19); SNK_DROP(deque_1, tmp_11, tmp_13, tmp_7); SNK_CHECK_GC(15);
     {
         auto&& held = list<Any>{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_8, tmp_9, tmp_10,
-                tmp_12, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, py::box(str("ab")),
-                        py::box(Int(5)), Any()};  SNK_KEEP(held); SNK_GC();
+                tmp_12,
+                tmp_14,
+                tmp_15, tmp_16, tmp_17,
+                tmp_18,
+                tmp_19, py::box(str("ab")), py::box(Int(5)), Any()};  SNK_KEEP(held); SNK_GC();
 
         for (Any values_item_1 : held) {  SNK_KEEP(values_item_1); SNK_GC();
             dynamic_unpack_texts::values = values_item_1;  SNK_POLL(14);

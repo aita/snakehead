@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 """Small functions in the place of their calls, in the bytecode of a whole program, before its image is written
 (compiler/ocaml/src/vm/inline.ml, docs/design/bytecode-opt.md, 7: which functions, why the recursion limit stays, and what
-a line of an instruction taken in is). Each step is the OCaml's, in its order: the images are the same bytes."""
+a line of an instruction taken in is; its places, for the table beside an image, are not ported). Each step is the OCaml's, in its order: the images are the same bytes."""
 
 from __future__ import annotations
 

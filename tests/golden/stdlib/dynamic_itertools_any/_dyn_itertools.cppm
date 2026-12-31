@@ -390,12 +390,17 @@ struct repeat final : Generator<Any, Any, Any> {
     Any object;
     Any times;
     Any _;
-    Int snk_u_Zudyn_ZuZu383_4;
-    Int snk_u_Zudyn_ZuZu383_4_from_1;
-    Any tmp_1;
-    Int tmp_2;
-    Int snk_u_Zudyn_ZuZu383_4_to_1;
-    py::RangeLoop<true> snk_u_Zudyn_ZuZu383_4_range_1;
+    Any snk_h_part_chained_0_383_11;
+    bool snk_h_part_chained_0_result_383_11;
+    Int snk_u_Zudyn_ZuZu385_4;
+    bool tmp_1;
+    bool and_1;
+    bool tmp_2;
+    Int snk_u_Zudyn_ZuZu385_4_from_1;
+    Any tmp_3;
+    Int tmp_4;
+    Int snk_u_Zudyn_ZuZu385_4_to_1;
+    py::RangeLoop<true> snk_u_Zudyn_ZuZu385_4_range_1;
 
     repeat(Any object, Any times = Any());
 
@@ -416,7 +421,7 @@ struct repeat final : Generator<Any, Any, Any> {
 
 namespace snk::_dyn_itertools {
 
-// L387: def _pairs(iterator):
+// L389: def _pairs(iterator):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _pairs final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -427,7 +432,7 @@ struct _pairs final : Generator<Any, Any, Any> {
     Any iterator;
     Any a;
     Any b;
-    Any _dyn_b_391_4;
+    Any _dyn_b_393_4;
     Any tmp_1;
     Any tmp_2;
     Any tmp_3;
@@ -439,7 +444,7 @@ struct _pairs final : Generator<Any, Any, Any> {
 
     explicit _pairs(Any iterator);
 
-    // L391: for: the body, to its next yield (false when it ends)
+    // L393: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -458,7 +463,7 @@ struct _pairs final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L401: def _products(pools):
+// L403: def _products(pools):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _products final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -471,12 +476,12 @@ struct _products final : Generator<Any, Any, Any> {
     Any pool;
     Any x;
     Any y;
-    Any _dyn_pool_403_4;
-    Any snk_h_v_x_404_17;
-    Any snk_h_v_y_404_17;
-    list<Any> snk_h_comp_404_17;
-    Any _dyn_x_405_4;
-    Any _dyn_y_406_8;
+    Any _dyn_pool_405_4;
+    Any snk_h_v_x_406_17;
+    Any snk_h_v_y_406_17;
+    list<Any> snk_h_comp_406_17;
+    Any _dyn_x_407_4;
+    Any _dyn_y_408_8;
     Any tmp_1;
     py::dyn::Loop loop_1;
     py::dyn::Loop loop_2;
@@ -496,10 +501,10 @@ struct _products final : Generator<Any, Any, Any> {
 
     explicit _products(Any pools);
 
-    // L405: for: the body, to its next yield (false when it ends)
+    // L407: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
-    // L406: for: the body, to its next yield (false when it ends)
+    // L408: for: the body, to its next yield (false when it ends)
     bool body_2(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -532,11 +537,11 @@ Any islice(Any iterable, tuple_of<Any> _dyn_args);
 // L311: def tee(iterable, n=2, /):
 Any tee(Any iterable, Any n = py::box(Int(2)));
 
-// L396: def pairwise(iterable, /):
+// L398: def pairwise(iterable, /):
 // Return an iterator of overlapping pairs taken from the input iterator.
 SNK_SMALL Any pairwise(Any iterable);
 
-// L410: def product(*iterables, repeat=1):
+// L412: def product(*iterables, repeat=1):
 Any product(tuple_of<Any> _dyn_iterables, Any repeat = py::box(Int(1)));
 
 // The module variables that hold references: roots of the collector.

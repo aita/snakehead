@@ -532,7 +532,7 @@ SNK_SMALL double radians(double x)
 // 5.0
 double hypot(tuple_of<double> coordinates)
 {
-    list<double> vec;
+    list<double> vec = list<double>::to_fill();
     double biggest = 0.0;
     bool found_nan = false;
     for (double c : coordinates) {
@@ -559,19 +559,19 @@ double dist(Iterator<double>* p, Iterator<double>* q)
     SNK_LIB_FRAME(double);
 
     // L329: ps = list(p)
-    list<double> comp;
+    list<double> comp = list<double>::to_fill();
     double elt;
     Iterator<double>* generator_1 = p;
             SNK_ROOTS_IN(py::ctx(), q, comp, generator_1, (list<double>) ps, (list<double>) comp_2,
                     (Iterator<double>*) generator_2, (list<double>) qs, (list<double>) vec,
-                    (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     while (generator_1->next(elt)) {
         comp.append(elt);
     }
             SNK_DROP(generator_1); SNK_CHECK(329);
     list<double> ps = comp;  SNK_KEEP(ps); SNK_DROP(comp);
     // L330: qs = list(q)
-    list<double> comp_2;  SNK_KEEP(comp_2);
+    list<double> comp_2 = list<double>::to_fill();  SNK_KEEP(comp_2);
     double elt_2;
     Iterator<double>* generator_2 = q;  SNK_KEEP(generator_2); SNK_DROP(q);
     while (generator_2->next(elt_2)) {
@@ -584,7 +584,7 @@ double dist(Iterator<double>* p, Iterator<double>* q)
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(str("both points must have the same number of dimensions"))), 332);
     }
-    list<double> vec;  SNK_KEEP(vec);
+    list<double> vec = list<double>::to_fill();  SNK_KEEP(vec);
     double biggest = 0.0;
     bool found_nan = false;
     // L336: for i in range(len(ps)):
@@ -593,13 +593,12 @@ double dist(Iterator<double>* p, Iterator<double>* q)
     //           found_nan = found_nan or isnan(x)
     //           if x > biggest:
     //               biggest = x
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = py::len(ps);  SNK_KEEP(i_to_1);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = py::len(ps);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1);
@@ -1018,7 +1017,7 @@ double fsum(Iterator<double>* seq)
 {
     SNK_LIB_FRAME(double);
 
-    list<double> partials;
+    list<double> partials = list<double>::to_fill();
     double special_sum = 0.0;
     double inf_sum = 0.0;
     double item;
@@ -1062,8 +1061,8 @@ double fsum(Iterator<double>* seq)
     //           if n < len(partials):
     //               del partials[n:]
     Iterator<double>* generator_1 = seq;
-            SNK_ROOTS_IN(py::ctx(), partials, generator_1, (Int) j_from_1, (Int) j_to_1,
-                    (py::RangeLoop<true>) j_range_1, (Int) j_big_1);
+            SNK_ROOTS_IN(py::ctx(), partials, generator_1, (py::RangeLoop<true>) j_range_1,
+                    (Int) j_big_1);
     while (generator_1->next(item)) {
         x = item;
         double xsave = x;
@@ -1079,13 +1078,12 @@ double fsum(Iterator<double>* seq)
         //               partials[i] = lo
         //               i += 1
         //           x = hi
-        Int j_from_1 = Int(0);  SNK_KEEP(j_from_1);
-        Int j_to_1 = py::len(partials);  SNK_KEEP(j_to_1);
+        Int j_from_1 = Int(0);
+        Int j_to_1 = py::len(partials);
         std::int64_t j_a_1 = 0;
         std::int64_t j_b_1 = 0;
         bool j_cut_1 = false;
         py::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
-                SNK_KEEP(j_from_1, j_to_1);
         if (j_cut_1) {
             py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_1, j_to_1, 1);
                     SNK_KEEP(j_range_1);
@@ -1195,8 +1193,7 @@ double fsum(Iterator<double>* seq)
 Int factorial(Int n)
 {
     SNK_LIB_FRAME(Int);
-    SNK_ROOTS_IN(py::ctx(), n, (Int) r, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+    SNK_ROOTS_IN(py::ctx(), n, (Int) r, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
     if (n < 0) {
         // L689: raise ValueError("factorial() not defined for negative values")
@@ -1211,13 +1208,12 @@ Int factorial(Int n)
     Int r = 1;  SNK_KEEP(r);
     // L693: for i in range(2, n + 1):
     //           r *= i
-    Int i_from_1 = Int(2);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n + 1;  SNK_KEEP(i_to_1); SNK_DROP(n);
+    Int i_from_1 = Int(2);
+    Int i_to_1 = n + 1;  SNK_DROP(n);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1);
@@ -1251,8 +1247,8 @@ namespace snk::math {
 // Greatest Common Divisor.
 Int gcd(tuple_of<Int> integers)
 {
-    Int g = 0;  SNK_ROOTS_IN(py::ctx(), integers, g, (Int) a);
-    for (Int a : integers) {  SNK_KEEP(a);
+    Int g = 0;  SNK_ROOTS_IN(py::ctx(), integers, g);
+    for (Int a : integers) {
         g = py::math::gcd2(g, a);  SNK_KEEP(g);
     }
     return g;
@@ -1271,8 +1267,8 @@ Int lcm(tuple_of<Int> integers)
             return 0;
         }
     }
-    Int r = 1;  SNK_ROOTS_IN(py::ctx(), integers, a, r, (Int) a_item_2, (Int) floordiv_1);
-    for (Int a_item_2 : integers) {  SNK_KEEP(a_item_2);
+    Int r = 1;  SNK_ROOTS_IN(py::ctx(), integers, a, r, (Int) floordiv_1);
+    for (Int a_item_2 : integers) {
         a = a_item_2;  SNK_KEEP(a);
         // L722: q = r // gcd(r, a)
         Int floordiv_1{};
@@ -1426,7 +1422,7 @@ Int comb(Int n, Int k)
         }
         return r;
     }
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     // L782: [n - k + j for j in range(1, k + 1)]
     Int j_from_1 = Int(1);
     Int j_to_1 = k + 1;
@@ -1575,8 +1571,8 @@ Int comb(Int n, Int k)
 Int perm(Int n, Optional<Int> k)
 {
     SNK_LIB_FRAME(Int);
-    SNK_ROOTS_IN(py::ctx(), n, k, (Int) r, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+    SNK_ROOTS_IN(py::ctx(), n, k, (Int) r, (Int) i_from_1, (py::RangeLoop<true>) i_range_1,
+            (Int) i_big_1);
 
     if (k == none) {
         // L822: return factorial(n)
@@ -1600,12 +1596,11 @@ Int perm(Int n, Optional<Int> k)
     // L831: for i in range(k):
     //           r *= n - i
     Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = *k;  SNK_KEEP(i_to_1); SNK_DROP(k);
+    Int i_to_1 = *k;  SNK_DROP(k);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);  SNK_KEEP(i_from_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1);

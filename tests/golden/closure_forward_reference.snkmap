@@ -206,12 +206,12 @@ l 584 585
 f 568 593 164 narrowed
 596 117 saved: list[Callable[[], int]] = []
 606 179 print(narrowed())
-609 180 print(two_closures())
-612 181 print(called_in_loop())
-615 182 print(via_global())
-618 183 print(via_attribute())
-621 184 print(uncaught_message())
-624 185 print(annotated(), mutual(10), mutual(7), nested_levels(), rebound())
-634 186 print(outer(), outer2(), outer4(), outer5())
-f 597 639 1 <module>
-643 117 saved: list[Callable[[], int]] = []
+610 180 print(two_closures())
+613 181 print(called_in_loop())
+616 182 print(via_global())
+619 183 print(via_attribute())
+622 184 print(uncaught_message())
+625 185 print(annotated(), mutual(10), mutual(7), nested_levels(), rebound())
+635 186 print(outer(), outer2(), outer4(), outer5())
+f 597 640 1 <module>
+644 117 saved: list[Callable[[], int]] = []

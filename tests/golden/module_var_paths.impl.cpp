@@ -88,12 +88,12 @@ void snk_h_top()
     } SNK_EXCEPT(Skip) {
         module_var_paths::VALUE = py::stored_global<Int>(-1);
     } SNK_END_TRY
-    module_var_paths::WHOLE = py::stored_global<list<Int>>(list<Int>());  SNK_GC();
+    module_var_paths::WHOLE = py::stored_global<list<Int>>(list<Int>::to_fill());
     if (py::len(py::sys::argv) >= 0) {
         module_var_paths::WHOLE.append(1);
     }
     module_var_paths::CFG = 3;
-    module_var_paths::main();  SNK_CHECK(42);
+    module_var_paths::main();  SNK_CHECK_GC(42);
 }
 
 // The module's initialisation (module_var_paths.py's top): it runs once, at the first import of the

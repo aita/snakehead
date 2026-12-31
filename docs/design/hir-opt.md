@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: built** (checked 2026-12-25). `presize` was tried and dropped.
+**Status: built** (checked 2026-12-31). `presize` was tried and dropped.
 
 The plan, the measurements it rests on, and each rewrite's preconditions, written as lemmas to be
 proven later on a formal model of the HIR.
@@ -16,7 +16,7 @@ the rewrites, is none of them: it writes what the lists of dynamic code need whe
 ## Where it runs
 
 ```
-check -> analyses, verdicts -> [snakehead hir writes here] -> rewrites -> analyses again -> C++ | VM
+check -> analyses, verdicts -> [snakehead emit hir writes here] -> rewrites -> analyses again -> C++ | VM
 ```
 
 - **It reads** what the first run of the analyses found: what an expression may raise and whether
@@ -25,21 +25,21 @@ check -> analyses, verdicts -> [snakehead hir writes here] -> rewrites -> analys
   claims, ranges, levels and raise sets are those of the code that is compiled. The second run's
   cost is small (below), and one rule, "every fact is of the program compiled", is simpler to keep
   than a list of the facts each rewrite preserves.
-- **HIR JSON** (`snakehead hir`) is written before the rewrites. `cpp --from-hir` and
-  `vm --from-hir` rewrite what they read, as a program just checked.
-- **The reports** of `snakehead check` (`--effects`, `--escapes`, `--ranges`, `--checks`) are of the
-  program as written; `--opts` is the rewrites' own.
+- **HIR JSON** (`snakehead emit hir`) is written before the rewrites. `cpp -X from-hir` and
+  `vm -X from-hir` rewrite what they read, as a program just checked.
+- **The reports** of `snakehead check` (`--report=effects`, `--report=escapes`, `--report=ranges`, `--report=bounds`) are of the
+  program as written; `--report=rewrites` is the rewrites' own.
 
 ### Whether a program is accepted
 
-It must not depend on `--no-opt`, the verdicts of `@noalloc` and `@noraise` included. Two ways:
+It must not depend on `-X no-opt`, the verdicts of `@noalloc` and `@noraise` included. Two ways:
 
 1. **Judge before the rewrites** (recommended, and built). The first run of the analyses decides:
    its errors and warnings are the program's. The second run decides nothing; an error in it is
    the compiler's (`internal error`), as one of the lowering's assertions is.
 2. Let the specified rewrites count: `@noalloc` would accept `sum([x * 2 for x in xs])`. The
    preconditions would then be part of the language: a change of one, or of an analysis one
-   reads, could reject a program that compiled, and `--no-opt` would have to keep the
+   reads, could reject a program that compiled, and `-X no-opt` would have to keep the
    verdict of the rewrites it does not run.
 
 With the first, a claim is about the source, stays put when the compiler gets better or worse, and
@@ -53,11 +53,11 @@ must be so after. The second run checks it, since it judges the claims too.
 
 | | |
 |---|---|
-| `--no-opt` | no rewrite |
-| `--no-opt=NAME[,NAME]` | all but these; `quick`: no quick copies of loops and no quick ways through functions, which are the lowering's ([quick-loops.md](quick-loops.md), [quick-functions.md](quick-functions.md)) |
+| `-X no-opt` | no rewrite |
+| `-X no-opt=NAME[,NAME]` | all but these; `quick`: no quick copies of loops and no quick ways through functions, which are the lowering's ([quick-loops.md](quick-loops.md), [quick-functions.md](quick-functions.md)); `branch`: an exception object wherever something fails, which the back ends else leave out where the clause cannot tell ([exceptions.md](exceptions.md)) |
 | `SNAKEHEAD_NO_OPT=1`, `SNAKEHEAD_NO_OPT=NAME,...` | the same, for a test suite |
 | `build(opt=False)`, `build(opt=["NAME", ...])` | in `snakehead.build`: no rewrite, or these alone |
-| `snakehead check --opts FILE` | each rewrite applied, with its line, and each candidate turned down with the first precondition that failed |
+| `snakehead check --report=rewrites FILE` | each rewrite applied, with its line, and each candidate turned down with the first precondition that failed |
 
 The command line is over the environment, which is over the project file. An unknown name is
 an error in each.
@@ -175,6 +175,53 @@ Before the check, `Syntax.Held_ranges` takes a range out of its local in dynamic
 same block, is the int `n` and `for _ in range(times)`, which counts on machine ints. What `range(n)` raises of an `n` that is no int is raised where
 it stood. Test: `tests/cases/dynamic_held_ranges.py`.
 
+### spread (built)
+
+A loop over a call of a generator of `itertools`, or over a deque, written out as the generator's own loops, with the
+caller's body where the `yield` is: no element comes through a call of `next()`. Built for `chain()`, `pairwise()`, `count()`,
+`repeat()`, `cycle()`, `takewhile()`, `accumulate()`, `islice()`, a deque's `__iter__` and `__reversed__`; and
+`functools.reduce()`, a loop of its own, is written out where it is called. So are loops over `map()` of one source,
+`filter()`, `zip()` and `reversed()` of lists, whose iterators are the runtime's, `math.prod()` of ints or floats, and `with contextlib.suppress(E):`, which becomes a `try` with an empty `except E`.
+
+- **Lemma.** The caller's body runs exactly while the generator is suspended at its one `yield`, so in the place
+  of the `yield` it keeps the order of all that is taken and seen. A `break`, a `return` or an exception of the body
+  leaves the generator suspended for good, and it holds nothing to close.
+- *Preconditions*: the body holds no `yield` or `await`; nothing is unpacked (`chain(*xs)`); every
+  source is a list, whose iterator closes nothing and reads by index up to the length it has then, as a loop over the
+  list does. The source of `takewhile()`, `accumulate()` and `islice()`, and of `reduce()` with an initial value, may be another of
+  these generators: the lemma holds of the inner one, whose caller is the outer one.
+- `pairwise()` and `accumulate()`: the elements are ints, floats, strs or tuples of those (what a hidden local holds
+  before the first); without a function, `accumulate()` adds ints or floats alone.
+- `islice()`: the step is a constant, and each other limit is an int or None by its text. Limits that are not constants are tested where
+  the call is, and wrong ones go to the call itself, which raises. Of another generator it takes one element more
+  than CPython does, so it is written out only where to take one is seen by nothing (no function is called, no deque is read).
+- A deque's state is compared before each element and once after the last, as `_deque_items` does; `_deque_items_reversed` sees
+  the end first. Its two lists are read anew for each element: `reverse()` exchanges them and is no change of the state. A class of
+  the program's that has another `__iter__` leaves all loops over deques as they are.
+- A `break` of the body leaves both loops of `chain()` and `cycle()`: it sets a hidden flag, which the outer loop tests.
+- A function given as a lambda whose result is an expression that raises nothing is written out too: that it is not called
+  is seen by nothing. Any other is called, so that a traceback has it.
+- A StopIteration that the function given to one of them raises is that iterator's own end, as in C: where the function may raise
+  one, by its raise set, each call is in a `try` whose handler leaves the loop.
+- `Spread.given` says that the call is certain to run the library's function. Where a program may put another
+  function in its place, it is to say no.
+
+Nanoseconds for each element of a loop over 1000 (clang 18, release), typed or not:
+
+| | before | after | PyPy 3.11 |
+|---|---|---|---|
+| `chain(d, d)` | 4.3 | 0.8 | 0.8 |
+| `pairwise(d)` | 13.9 | 1.3 | 4.8 |
+| `accumulate(d)` | 6.0 | 1.3 | 4.7 |
+| `islice(d, 10, 1000, 2)` | 14.5 | 0.8 | 54 |
+| `takewhile(lambda v: v < 1000, count())` | 8.1 | 1.3 | 3.5 |
+| `islice(cycle([1, 2, 3]), 1000)` | 13.0 | 1.3 | 2.3 |
+| `reduce(lambda a, b: a + b, d)` | 2.9 | 1.1 | 0.8 |
+| a deque | 8.8 | 1.3 | 1.2 |
+| `with suppress(KeyError): ...` | 35 | 0.8 | 0.7 |
+
+Tests: `tests/modules/opt_spread`, `tests/modules/opt_spread_own`, and random programs against CPython, `tests/spread_fuzz_test.py`.
+
 ### fuse (built)
 
 `C` is `sum`, `min`, `max`, `len` or `sorted`, and its argument a comprehension's list `v`.
@@ -283,6 +330,34 @@ others +0.0%).
 A chain of five pieces: 1174 instructions to 494 (-58%). `len(b"some bytes")` 200 times 200 times in the
 VM, start included: 59.5 M to 18.3 M.
 
+### literals (built)
+
+A list, a set or a dict of constants, written where it is looked into, is not made: `k in {1, 3, 6}`, `w not in ["a", "b"]`, `{"n": 1, "e": 2}[k]`,
+`{...}.get(k)` and `{...}.get(k, x)`. `k` is compared with each constant (`in_literals`, `literal_item` and the others of `dict.hpp`; for a local, `or` of `==`).
+
+- **Lemma.** Nothing but the look-up has the container, and what comes out of it is a constant: neither its identity nor its order is to be seen. `==` of
+  ints, strs and floats is what their hashes and `__eq__` say, and runs none of the program's code. `k` is evaluated where it was, once. A key that is
+  missing raises the `KeyError` of `k`.
+- *Preconditions*: at most 64 elements, each an int, a str without a NUL or (in a list or a set) a float; a dict's keys differ, and its values are ints, strs, bools or floats
+  (in dynamic code `None` too); `k` is of the elements' type.
+- **Dynamic code**: a `k` that is a str, a small int or `None` when it runs is compared (`dyn::in_literal_set` and the others). For any other the container is made and
+  looked into as before: its `__hash__` and `__eq__` run in CPython's order, and an unhashable one's `TypeError` is the same.
+- Not a static object made once: it would be a root of the collector, published to the threads, and one for each heap of a job. No object at all is faster too.
+- A container that has a name, is looped over, or holds something that is no constant (`{"+": add}[op]`) is left. The VM has `in` with a local alone; the rest it makes.
+
+Instructions a round, with the loop's own (callgrind, `--release`):
+
+| | before | now |
+|---|---:|---:|
+| `(i & 7) in {1, 3, 6}` | 1357 | 14 |
+| `i & 7 in [1, 3, 6]` | 71 | 14 |
+| `{"n": 1, "e": 2, "s": 3, "w": 4}[w]` | 880 | 34 |
+| the same with `.get(w, 0)` | 1079 | 31 |
+| dynamic: `x in {"n", "s", 3}` | 1637 | 46 |
+| dynamic: `{"n": 1, "e": 2, "s": 3, 5: 4}[x]` | 1732 | 62 |
+
+Tests: `tests/opts/literals.py`, `tests/cases/literals_looked_into.py`, `tests/cases/dynamic_literals_looked_into.py`.
+
 ### probe (built)
 
 - **One lookup.** `d[k] = d.get(k, c) + x` becomes `d.add_or(k, c, x)`, an operation of the runtime's dict, and so
@@ -345,7 +420,7 @@ VM, start included: 59.5 M to 18.3 M.
   copy's place, and what is beyond a bound goes to the loop of `Any`s, so there is no third version.
 - Not on the VM, whose ints are tagged words either way, nor with ints of a fixed size.
 
-| columns of textured, shaded pixels (12.8 million), release | as it was | with | ints that wrap (`--no-bigint`) |
+| columns of textured, shaded pixels (12.8 million), release | as it was | with | ints that wrap (`--int=native`) |
 |---|---|---|---|
 | with hints: instructions | 2,102 M | 1,090 M | 931 M |
 | the same, ms | 90 | 46 | 46 |
@@ -357,7 +432,38 @@ VM, start included: 59.5 M to 18.3 M.
 Of 3,002 innermost loops of the test programs and benchmarks 5 have a copy (and those written for it); the C++ of all golden files
 grows by 167 lines of 505,000, the engine of dynamic-speed.md section 9 by 0.1% of its machine code. A build for size
 (`--size=small`) has none. `tests/ranges_random_test.py` (typed) and `tests/typed_loops_random_test.py --cpp` (dynamic) have every
-loop that can be written twice so, with values at the bounds; `--assert-ranges` checks each proof as the program runs.
+loop that can be written twice so, with values at the bounds; `-X assert-ranges` checks each proof as the program runs.
+
+### Functions given by their type (built, not a rewrite)
+
+`xs.for_each(lambda x: ...)`. A function value is an object on the heap that holds the closure's captures and is called through a pointer. A function that only calls
+its parameter needs neither. In an optimised native build it is a C++ template of the parameter's type (`lower/by_type.ml`):
+
+    template <class F_fn> void for_each(F_fn fn)
+
+A call gives it the closure's struct as it is, and Clang sees the code that is called. Anything else is given as the `snakehead::fn` it was.
+
+*Which*: a parameter of a function's type, with no default, that the body only calls or passes on to such a parameter. It is not assigned, and no closure captures it.
+The function or method overrides nothing and is not overridden, is no generator, is never a value itself, has at most 150
+expressions, and is not of the standard library. The program is seen whole and has no dynamic code. Both functions are still there, so tracebacks and the depth of
+`RecursionError` stay. A local def that is only called or given so is its struct too.
+
+*What a closure captures* (`Escape.through_closures`, in the same builds). An object captured by a closure, or whose bound method is given, used to escape for that. Now it
+escapes only where the function value does, or inside the closure's body. So `node_pool` of Havlak's `find_loops` is in the frame. `check` and `hir`, and the verified
+analysis, keep the old rule: more is on the heap for them, never less.
+
+`SNAKEHEAD_BY_TYPE=1` has both in every native build, for the tests, and `=0` in none.
+
+are-we-fast-yet's Havlak with hints at the size the suite runs it at, one iteration, with integers and collections as on `claude/05-typed-speed` and `claude/05-gc-speed`:
+
+| | instructions | misses of a 2 MB cache |
+|---|---:|---:|
+| before | 1.92G | 14.7M |
+| functions by type | 1.62G | 13.1M |
+| and captures | 1.55G | 12.2M |
+| the suite's C++ | 1.13G | |
+
+`bench/instructions.py` looks for the loops 2 times and not 51, and Havlak is nearer to C++ there than at the size the suite runs it at.
 
 ### presize (tried, dropped; in another form built)
 
@@ -401,11 +507,11 @@ Linux x86-64:
 
 The sum of floats is left as it is for the VM: its steps written out took 23% more instructions than the
 native that adds a list. This is the one place where the two back ends are given different HIR, and
-`snakehead check --opts` reports the C++ path's.
+`snakehead check --report=rewrites` reports the C++ path's.
 
 A function there has 256 registers, one for each local. A body that rewritten would need more than 200, by a
-count of its locals and of the operands an expression holds, is left as it is written, so that `snakehead vm`
-takes the programs it takes with `--no-opt`.
+count of its locals and of the operands an expression holds, is left as it is written, so that `snakehead build --vm`
+takes the programs it takes with `-X no-opt`.
 
 `concat` makes f-strings of at most 32 pieces, since the VM holds each piece in a register; a longer
 chain is the sum of several.
@@ -436,5 +542,122 @@ gives one of the runs the program had:
 ## Left
 
 - `str` literals of more than 64 bytes are made at each evaluation.
-- The port of the VM's generator (`compiler/python/vm/vmgen.py`) is compared with `snakehead vm --no-opt`: the stage itself
+- The port of the VM's generator (`compiler/python/vm/vmgen.py`) is compared with `snakehead build --vm -X no-opt`: the stage itself
   is not ported.
+
+### inline (built)
+
+- **A small function that calls nothing, in the place of a call of it.** `if self.get(r, c):` becomes the statements of `get`, with
+  `return e` as an assignment to a name that the condition reads. Clang inlined such functions already (`SNK_SMALL`), but could not
+  take out what the lowering had written for the call: the exception test after it, the caller's frame, and what the analyses did
+  not know past it (a range, a list's index tested before, a value that needs no root).
+
+  *Which*: a function or method that begins no activation (`Effects.leaves`: the rule by which it counts no depth), with at most
+  as many expressions and statements as `SNK_SMALL` allows (48), those of what goes into it counted in it; of the same module;
+  called by its name (no virtual method, function value or operator); not generic, no class or static method, no method of a value
+  class. In an `__init__`, no method of the object being made. Under a loop over a range, none that reads or writes an array's
+  items: such a loop has a quick copy with the method in it (quick-loops.md).
+
+  *Where*: optimised native builds with clang, GCC or MSVC (`--release`, `--pgo`, `test --native`). Not the dev profile, where a
+  debugger steps into functions as they are written; not `--size=small`; not WebAssembly, where a fatal error reads the functions
+  from the engine's stack. The VM's code has a pass of its own (bytecode-opt.md, 7). `-X no-opt=inline` leaves it out,
+  `SNAKEHEAD_INLINE=1` has it in every build and `=0` in none, for a test.
+
+  *Order of evaluation*: each argument is evaluated once, in the call's order, into a new name. A constant, `self` and a local that
+  the function does not assign, and no other argument either, are read where they are used.
+
+  *RecursionError* comes where it did: what goes away counted no depth, and the caller counts, or does not, as it did before
+  (`Effects.leaf_as_written`).
+
+  *Tracebacks* have both entries. A line of the code put in is a number no file reaches, which stands for the function, the line in it
+  and the call's line, which may be such a number itself (`Ast.take_in`). The C++ writes it as `SNK_IN(17, {{"get", snk_file_, 9}, 10})`,
+  a constant of which only the failing path reads the address. So no analysis or lowering had to learn of it but where it prints a line.
+
+- **The short way of a function that calls itself, in its own calls.** Where the body begins with a test of the parameters and one
+  side of it calls nothing, that side goes into each call the function makes of itself, and the call stays for the other:
+
+  ```python
+  if n - 1 == 1 and room(1):       # snakehead::quick_room: one more activation would not be past the limit
+      ...                          # what _permute(1) does
+  else:
+      self._permute(n - 1)
+  ```
+
+  Permute calls itself 8,660 times a run, 5,040 of them with `n == 1`, and each such call saved every register the loop needs
+  (perf-experiments.md). Where there is no room the call is made, and raises `RecursionError` with the traceback it had, so the depth is
+  exactly what it was; `tests/inline_test.py` compares it at each depth around the limit. *Preconditions*: the test reads parameters and constants
+  (fields too, where nothing stands before it) and cannot raise; what stands before it calls nothing and assigns nothing it reads; the
+  side is as small as any function put in. Only the function's own calls, not those of functions that call each other.
+
+**An exception with a text** (`raise ValueError("...")`) is now one of no arguments, numbers or strings for `Effects.leaves`, as its
+comment said: the text was boxed for the exception's `args`, and so every function with such a `raise` counted its depth. This is
+in every profile.
+
+| instructions, `bench/instructions.py` | without hints | with |
+|---|---:|---:|
+| Queens | -16.0% | -17.0% |
+| Towers | -19.3% | -20.0% |
+| Permute | -7.3% | -7.4% |
+| Richards | -0.4% | -4.4% |
+| `bench/dynamic/attrs.py` | -7.4% | |
+| the others of are-we-fast-yet | within 0.5% | within 0.5% |
+
+| time, the fastest of five runs in turns | without hints | with |
+|---|---:|---:|
+| Queens | -18% | -21% |
+| Towers | -23% | -24% |
+| Permute | -21% | -23% |
+
+Without the short ways Towers was at -16% and -18%, Permute at 0% and -6%. By hand Permute's went to -38% and -46% (optimization-survey.md): one test there stands before two calls.
+
+What was found on the way:
+
+- **Permute written out by hand took 11 to 13% more time**, and the pass's does not. By hand the two copies share the caller's name `tmp`, which
+  lives across the recursive call and so has a place in the frame, stored to at each swap; the pass gives each copy a
+  name of its own, which has none. With names of their own the hand's version is nearer (+7%); the rest was not looked into.
+- **CD first took 3% more.** Two analyses took every `Comp` for a loop that allocates (so callers got safe points and frames), and the quick ways through
+  functions (quick-functions.md) and loops knew calls, not their bodies. All four now know the code put in by its names (`Hir.taken_in`).
+- **Another module's functions** were tried: Bounce -0.2%, Storage 0 and -1.4%, the others 0. Not built: it would need the names private to a module, its file
+  in the traceback, and rebuilding importers when a body changes.
+
+**The VM's pass and this one** (`vm/inline.ml`) cannot share the code of the decision: that one judges instructions, this one
+the HIR. The rules agree. Of the names that stand for one function each, on the 11 programs of are-we-fast-yet with calls to compare, 137 functions called are
+taken by both rules, 529 by neither, 68 by the VM's alone and none by this one alone. Most of the 68 make an object whose `__init__` is the program's, format a
+text, or call `math`. The first is the next thing to widen `Effects.leaves` by, if anything (`Vector3D.minus` of CD).
+
+Left for later: a function with a `return` on one of several ways through a branch.
+
+**The checker that python_of_ocaml makes** (measured 2026-12-31 on `worktree-purrfect-sleeping-breeze` with this pass put on it) gains nothing from it:
+
+| in the whole checker, by the source | as written | with the pass |
+|---|---:|---:|
+| calls of its functions | 67,820 | 66,603 |
+| closures in a frame, on the heap | 8,981, 6,114 | the same |
+| `Some` in a frame, on the heap | 1,043, 3,392 | 1,068, 3,442 |
+| `Cons` in a frame, on the heap | 651, 7,203 | 661, 7,223 |
+
+Its lexer takes 1% more instructions. What such code needs is how long its objects live, counted under CPython while the checker checks two programs of `tests/cases`:
+
+| gone before this returns | the function that makes it | its caller too | and that one's |
+|---|---:|---:|---:|
+| `Some` (8,225 and 35,317 made) | 16%, 14% | 49%, 39% | 84%, 85% |
+| `Cons` (41,132 and 126,904 made) | 13%, 5% | 39%, 37% | 57%, 66% |
+
+So the frame alone, without inlining, has little left to take. Results that are an option and are tested at once (`hashtbl_find_opt`, `map_find_opt`, `option_map`) are the
+clear case. Most `Cons` are made by `children`, `list_map`, `stmt_exprs` and `of_array`: lists of any length, or made by functions too large to go into their callers; these need
+the loop over them written into one, not a frame.
+
+**An option that is tested at once**: three ways to write a function that looks a key up in a generic table and gives an option, and a loop that calls it, by hand
+(clang 18, `--release`; ns are the fastest of nine runs):
+
+| | instructions a call | ns a call |
+|---|---:|---:|
+| `Some[V] \| None`, as python_of_ocaml writes it | 120 | 7.6 |
+| the function written into its caller, whose `Some` is then in the frame | 95 | 5.5 |
+| `tuple[V] \| None`, a value | 71 | 3.8 |
+| `V \| None`, for comparison: not the same where V may be None | 62 | 3.3 |
+
+So putting such calls in place gains about half of what the value does, and only where they are put in place. To put them there the pass would have to take generic functions, those of
+other modules with their private names, and those that call others, whose depth is then to be counted in the caller. A tuple needs none of it, and holds an option in a field or a list as a value too.
+python_of_ocaml's `run_format` with every `Some` written as a tuple gives the same answers under CPython and compiled, for 1.4% fewer instructions and no less time: it makes few options.
+In the checker `Some` is one in five or six of the `Some` and `Cons` made; the whole checker was not built this way.

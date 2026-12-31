@@ -16,8 +16,7 @@ This note extends
 | `32` | 32 bits that wrap |
 | `native` | 32 on a target whose pointers are 32 bits, 64 elsewhere, and 64 on WebAssembly, whose arithmetic is |
 
-`--no-bigint` and `build(bigint=False)` mean `native`. `--int` and `--no-bigint` together are an error
-unless they agree.
+(Until 0.5 `--no-bigint` and `build(bigint=False)` said `native` too.)
 
 **Why.** On the GBA's ARM7TDMI ([consoles.md](consoles.md), section 6), in cycles: an `Int` of any
 size takes 76 for `+` and 206 for `*`, 64 bits that wrap 16 and 129, 32 bits 4 and 4. A `list[int]`
@@ -83,15 +82,15 @@ whether one fits goes through its `wrap` and `fits`: OCaml's own 64-bit wrap is 
   A microcontroller's build compiles everything at once and leaves that out.
 - **Hosts** see no difference: an `int` crosses as `std::int64_t`. One that does not fit raises
   `OverflowError` on its way into the program. `snakehead.ffi` does the same for `long long` and `size_t`.
-- `snakehead cpp` alone does not know its target: `--native-bits 32` says what `native` is, and a
+- `snakehead emit cpp` alone does not know its target: `-X native-bits=32` says what `native` is, and a
   board's build gives it (`runtime/mcu/build.py`).
 
 ## 4. What has no fixed size
 
-- **The register VM** has `big` only; `snakehead vm` refuses another size. An image does not say
+- **The register VM** has `big` only; the VM refuses another size. An image does not say
   what it was made for, and the VM's registers are 64 bits, shared with floats, so 32 would save it no
   RAM.
-- **`--assert-ranges`** is of `big`. The range rules themselves are verified for every size: the theorem behind them
+- **`-X assert-ranges`** is of `big`. The range rules themselves are verified for every size: the theorem behind them
   (`ranges_sound`, formal/theories/Ranges.v) has the number of bits as a parameter, and `snakehead-formal check --int 32`
   checks each function's ranges by it, as CI does for every test program. The formal interpreter has `big` and 64 only.
 

@@ -2391,6 +2391,11 @@ void log_slow(Heap &, const Object *o) noexcept
 #else
 void log_slow(Heap &, const Object *) noexcept {}
 #endif
+void shade_now(const Object *o) noexcept
+{
+    if (current->state.marking)
+        log_slow(*current, o);
+}
 void fail_chunks(std::uint32_t) noexcept {}
 
 }  // namespace detail

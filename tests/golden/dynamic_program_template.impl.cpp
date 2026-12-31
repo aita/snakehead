@@ -403,8 +403,8 @@ Any Template::render(Any ctx, Any nodes)
                     (Any) value_4, (str) tmp_12, (Any) tmp_16, (Any) seq, (Int) count37_32,
                     (Any) counted37_32, (Any) value_6, (py::dyn::Loop) loop_2,
                     (py::shadow::ErasedWide) held, (Any) tmp_18, (Any) tmp_19, (Any) snk_u_1,
-                    (Any) snk_u, (Any) tmp_20, (Any) tmp_21, (Int) tmp_25, (Any) tmp_26,
-                    (Any) tmp_28, (str) tmp_30);
+                    (Any) snk_u, (Any) tmp_20, (Any) tmp_21, (Any) tmp_26, (Any) tmp_28,
+                    (str) tmp_30);
     res = py::box(list<Any>::to_fill());  SNK_KEEP(res); SNK_GC();
     Any n;  SNK_KEEP(n);
     // L32: for n in self.root if nodes is None else nodes:
@@ -556,7 +556,7 @@ Any Template::render(Any ctx, Any nodes)
                         or_4 = tmp_24;
                     }
                     if (or_4) {
-                        Int tmp_25 = py::dyn::len(n);  SNK_KEEP(tmp_25); SNK_CHECK(38);
+                        Int tmp_25 = py::dyn::len(n);  SNK_CHECK(38);
                         if (tmp_25 == 4) {
                             Any tmp_26 = py::dyn::getitem(n, py::box(Int(0)));
                                     SNK_KEEP(tmp_26); SNK_CHECK(38);

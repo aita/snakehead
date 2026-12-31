@@ -59,8 +59,7 @@ Int rounds(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(t, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (list<Int>) part);
+            SNK_ROOTS(t, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (list<Int>) part);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -161,8 +160,8 @@ Any again(Any n)
     static constinit const py::dyn::Site site_append_3{"append"};
     Any out_ = py::dyn::unbound();
     Any x = py::dyn::unbound();
-            SNK_ROOTS(n, out_, x, (Int) i_from_1, (Any) tmp_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) tmp_7, (str) tmp_8);
+            SNK_ROOTS(n, out_, x, (Int) i_from_1, (Any) tmp_1, (py::RangeLoop<true>) i_range_1,
+                    (Int) i_big_1, (Any) tmp_7, (str) tmp_8);
     out_ = py::box(list<Any>::to_fill());  SNK_KEEP(out_); SNK_GC();
     // L57: for i in range(n):
     //          if i:
@@ -175,12 +174,11 @@ Any again(Any n)
     Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
     Any tmp_1 = py::box(py::dyn::index_value(n));  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(57);
     Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(57);
-    Int i_to_1 = tmp_2;  SNK_KEEP(i_to_1);
+    Int i_to_1 = tmp_2;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);  SNK_KEEP(i_from_1);
     {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();

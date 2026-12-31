@@ -21,7 +21,7 @@ import functools;
 namespace snk::decorators_expanded {
 
 namespace py = snakehead;
-using py::Int, py::Iterator, py::fn, py::list, py::str, py::tuple_of;
+using py::Int, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "decorators_expanded.py";
 
@@ -49,20 +49,19 @@ fn<Int(Int)> twice(fn<Int(Int)> f)
 Int inner_closure_1::operator()(Int x)
 {
     SNK_DEF_RECURSIVE("inner", 22, Int);
-    SNK_ROOTS((Int) result_1, (Int) total, (Int) _from_1, (Int) _to_1,
-            (py::RangeLoop<true>) _range_1, (Int) _big_1);
+    SNK_ROOTS((Int) result_1, (Int) total, (py::RangeLoop<true>) _range_1, (Int) _big_1);
 
     // L23: total = f(x)
     Int result_1 = f(x);  SNK_KEEP(result_1); SNK_CHECK_GC(23);
     Int total = result_1;  SNK_KEEP(total);
     // L24: for _ in range(m):
     //          total += n
-    Int _from_1 = Int(0);  SNK_KEEP(_from_1);
-    Int _to_1 = m;  SNK_KEEP(_to_1);
+    Int _from_1 = Int(0);
+    Int _to_1 = m;
     std::int64_t _a_1 = 0;
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
-    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);  SNK_KEEP(_from_1, _to_1);
+    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                 SNK_KEEP(_range_1); SNK_GC();
@@ -289,12 +288,12 @@ Int _decorated_down(Int n)
     SNK_DEF_RECURSIVE("down", 81, Int);
 
     // L83: return 0 if n <= 0 else down(n - 1)
-    Int value_1;  SNK_ROOTS(n, value_1, (Int) down_1);
+    Int value_1;  SNK_ROOTS(n, (Int) down_1);
     if (n <= 0) {
-        value_1 = Int(0);  SNK_KEEP(value_1);
+        value_1 = Int(0);
     } else {
         Int down_1 = decorators_expanded::down(n - 1);  SNK_KEEP(down_1); SNK_CHECK_GC(83);
-        value_1 = down_1;  SNK_KEEP(value_1);
+        value_1 = down_1;
     }
     return value_1;
 }
@@ -323,8 +322,8 @@ void main()
     // L87: print(inc(1), dec(5), down(3))
     Int inc_1 = decorators_expanded::inc(1);  SNK_CHECK(87);
             SNK_ROOTS(inc_1, (Int) dec_1, (str) area_1, (str) area_2, (str) area_3, (str) greet_1,
-                    (fn<Int(Int)>) g, (list<Int>) comp, (list<Int>) comp_2, (Int) elt,
-                    (Iterator<Int>*) tmp_1, (Iterator<Int>*) generator_1);
+                    (fn<Int(Int)>) g, (list<Int>) comp, (list<Int>) comp_2, (list<Int>) from2_elt,
+                    (Int) now1_elt);
     Int dec_1 = decorators_expanded::dec(5);  SNK_KEEP(dec_1); SNK_CHECK_GC(87);
     Int down_1 = decorators_expanded::down(3);  SNK_CHECK(87);
     py::print(inc_1, dec_1, down_1);  SNK_CHECK_GC(87);
@@ -343,7 +342,7 @@ void main()
     decorators_expanded::nothing();  SNK_CHECK(90);
     fn<Int(Int)> g = decorators_expanded::inc;  SNK_KEEP(g);
     // L92: print([g(i) for i in range(3)], list(map(inc, [5, 6])))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(92);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -352,15 +351,13 @@ void main()
         }
     }
             SNK_DROP(g);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
-    Int elt;  SNK_KEEP(elt);
-    Iterator<Int>* tmp_1 = py::map_iter(decorators_expanded::inc, py::iter_list(list<Int>{5, 6}));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(92);
-    Iterator<Int>* generator_1 = tmp_1;  SNK_KEEP(generator_1); SNK_DROP(tmp_1);
-    while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(92);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
+    list<Int> from2_elt{5, 6};  SNK_KEEP(from2_elt);
+    for (Int now1_elt : from2_elt) {  SNK_KEEP(now1_elt); SNK_GC_POLL(92);
+        Int elt = decorators_expanded::inc(now1_elt);  SNK_CHECK(92);
         comp_2.append(elt);
     }
-            SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK(92);
+            SNK_DROP(from2_elt);
     py::print(comp, comp_2);  SNK_DROP(comp, comp_2); SNK_CHECK_GC(92);
 }
 

@@ -104,7 +104,7 @@ bool Below::exit_(const py::Descriptor* a_given, BaseException* b_given, py::Tra
     a = py::box(str("changed"));  SNK_KEEP(a); SNK_GC();
     b->value = py::stored<Any>(b, py::box(py::format("b", py::len(exit_object_parameters::kept))));
             SNK_GC();
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 3000; i++) {  SNK_GC();
         comp.append(py::to_str(Int(i)));
     }

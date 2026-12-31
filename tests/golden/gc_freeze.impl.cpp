@@ -21,8 +21,8 @@ import gc;
 namespace snk::gc_freeze {
 
 namespace py = snakehead;
-using py::Generator, py::Int, py::Iterator, py::Optional, py::dict, py::fn, py::list, py::none,
-        py::set, py::str;
+using py::Generator, py::Int, py::Iterator, py::Optional, py::RuntimeError, py::dict, py::fn,
+        py::list, py::none, py::set, py::str;
 
 constexpr const char* snk_file_ = "gc_freeze.py";
 
@@ -35,8 +35,8 @@ SNK_SMALL void Node::init_(Int n, Node* next)
     this->next = next;  SNK_ROOTS(this, (str) value_1);
     // L14: self.name = f"node {n}"
     str value_1 = py::format("node ", n);  SNK_KEEP(value_1); SNK_CHECK_GC(14);
-    this->name = py::stored<str>(this, value_1);  SNK_DROP(value_1);
-    this->tags = py::stored<list<str>>(this, list<str>());  SNK_GC();
+    this->name = py::stored<str>(this, value_1);
+    this->tags = py::stored<list<str>>(this, list<str>::to_fill());
     this->size = 1;
 }
 
@@ -105,7 +105,7 @@ list<str> names(Node* node)
 {
     SNK_DEF("names", 19, list<str>);
 
-    list<str> out_;
+    list<str> out_ = list<str>::to_fill();
     while (node != none) {  SNK_GC_WITH(node, out_); SNK_POLL(21);
         out_.append(node->name);
         node = node->next;
@@ -121,7 +121,7 @@ Int churn()
     SNK_ROOTS((list<Node*>) comp, (Node*) node_1, (list<Node*>) junk, (list<str>) comp_2);
 
     ::snk::gc::collect(2);  SNK_CHECK_GC(29);
-    list<Node*> comp;  SNK_KEEP(comp);
+    list<Node*> comp = list<Node*>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 400; ) {  SNK_GC_POLL(30);
         const std::int64_t i_end_1 = py::range_block_end(i, 400, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -134,7 +134,7 @@ Int churn()
         }
     }
     list<Node*> junk = comp;  SNK_KEEP(junk); SNK_DROP(comp);
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     for (std::int64_t i_2 = 0; i_2 < 400; i_2++) {  SNK_GC();
         comp_2.append(py::format("junk ", i_2, " ", i_2 * i_2));
     }
@@ -178,22 +178,23 @@ Int lambda_closure_1::operator()(Node* k)
 void main()
 {
     SNK_DEF("main", 53, void);
-    SNK_ROOTS((list<Node*>) comp, (list<Node*>) nodes, (list<Int>) ints, (list<Int>) big,
-            (dict<Int, Node*>) comp_2, (dict<Int, Node*>) table, (dict<str, Int>) counts,
-            (set<str>) comp_3, (set<str>) seen, (Node*) node_3,
-            (::snk::collections::deque<Node*>*) line, (Iterator<Node*>*) gen, (fn<Node*()>) step,
-            (Node*) node_4, (Node*) item_2, (str) value_1, (Node*) item_3, (Node*) node_9,
-            (Node*) tmp_1, (Node*) tmp_2, (py::shadow::ErasedWide) held, (Node*) result_1,
-            (Node*) result_2, (py::shadow::ErasedWide) held_2, (Int) sum_of_comp, (Node*) k_2,
+    SNK_ROOTS((py::stack<::snk::collections::deque<Node*>>) deque_obj, (list<Node*>) comp,
+            (list<Node*>) nodes, (list<Int>) ints, (list<Int>) big, (dict<Int, Node*>) comp_2,
+            (dict<Int, Node*>) table, (dict<str, Int>) counts, (set<str>) comp_3, (set<str>) seen,
+            (Node*) node_3, (::snk::collections::deque<Node*>*) line, (Iterator<Node*>*) gen,
+            (fn<Node*()>) step, (Node*) node_4, (Node*) item_2, (str) value_1, (Node*) item_3,
+            (Node*) node_9, (Node*) tmp_1, (Node*) tmp_2, (py::shadow::ErasedWide) held,
+            (Node*) result_1, (Node*) result_2, (py::shadow::ErasedWide) held_2, (Int) sum_of_comp,
             (Node*) item_5, (list<list<str>>) comp_4, (Node*) k_3, (list<list<str>>) comp_5,
             (Node*) k_4, (list<Int>) comp_6, (Node*) k_5, (Int) snk_u_2, (Int) snk_u_3,
             (Int) snk_u_4, (Int) item_7, (Int) sum_of_comp_2, (py::shadow::ErasedWide) held_3,
-            (Node*) k_6, (Int) sum_of_comp_3, (Node*) k_7, (Iterator<Node*>*) generator_1,
+            (Int) sum_of_comp_3, (::snk::collections::deque<Node*>*) from1_k, (Int) state1_k,
             (Node*) _getitem_1, (Node*) first, (Node*) node_10, (list<str>) comp_7, (Node*) k_8,
             (list<str>) names_3, (Node*) _getitem_2);
 
+    py::stack<::snk::collections::deque<Node*>> deque_obj;  SNK_KEEP(deque_obj);
     py::print(::snk::gc::get_freeze_count());  SNK_CHECK_GC(54);
-    list<Node*> comp;  SNK_KEEP(comp);
+    list<Node*> comp = list<Node*>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i_2 = 0; i_2 < 50; ) {  SNK_GC_POLL(55);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 50, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
@@ -231,9 +232,8 @@ void main()
     Node* node_3 = py::init_rooted(py::make<Node>(), 7, nullptr);
             SNK_KEEP(node_3); SNK_CHECK_GC(61);
     ::snk::collections::deque<Node*>* line =
-            py::init_rooted(py::make<::snk::collections::deque<Node*>>(),
-            py::iter_list(list<Node*>{node_3}), Optional<Int>{py::nothing});
-            SNK_KEEP(line); SNK_DROP(node_3); SNK_CHECK_GC(61);
+            py::init_rooted(deque_obj.make(), py::iter_list(list<Node*>{node_3}),
+            Optional<Int>{py::nothing});  SNK_KEEP(line); SNK_DROP(node_3); SNK_CHECK_GC(61);
     Iterator<Node*>* gen = py::make<gc_freeze::numbers>();  SNK_KEEP(gen);
     fn<Node*()> step = gc_freeze::counter();  SNK_KEEP(step); SNK_CHECK(63);
     py::next_or_stop(gen);  SNK_CHECK_GC(64);
@@ -311,7 +311,7 @@ void main()
     gc_freeze::churn();  SNK_CHECK(89);
     // L90: print(sum(k.n for k in nodes), len(nodes), nodes[0].name, nodes[-1].name)
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-    for (Node* k_2 : nodes) {  SNK_KEEP(k_2); SNK_POLL(90);
+    for (Node* k_2 : nodes) {  SNK_POLL(90);
         sum_of_comp += k_2->n;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
     }
     Int snk_u = py::len(nodes);
@@ -324,20 +324,20 @@ void main()
     Node* item_6 = nullptr;
     SNK_REQUIRE(nodes.item(-4, item_6), 91);
     bool snk_u_1 = item_6->next == none;
-    list<list<str>> comp_4;  SNK_KEEP(comp_4);
+    list<list<str>> comp_4 = list<list<str>>::to_fill();  SNK_KEEP(comp_4);
     for (Node* k_3 : nodes) {  SNK_KEEP(k_3); SNK_POLL(91);
         if (k_3->next != none) {  SNK_GC();
             list<str> names_1 = gc_freeze::names(k_3);  SNK_CHECK(91);
             comp_4.append(names_1);
         }
     }
-    list<list<str>> comp_5;  SNK_KEEP(comp_5);
+    list<list<str>> comp_5 = list<list<str>>::to_fill();  SNK_KEEP(comp_5);
     for (Node* k_4 : nodes) {  SNK_KEEP(k_4); SNK_POLL(91);
         if (py::len(k_4->tags) != 0) {  SNK_GC();
             comp_5.append(k_4->tags);
         }
     }
-    list<Int> comp_6;  SNK_KEEP(comp_6);
+    list<Int> comp_6 = list<Int>::to_fill();  SNK_KEEP(comp_6);
     for (Node* k_5 : nodes) {  SNK_KEEP(k_5); SNK_POLL(91);
         if (k_5->size > 1) {  SNK_GC();
             comp_6.append(k_5->size);
@@ -356,22 +356,33 @@ void main()
     Int sum_of_comp_2 = 0;  SNK_KEEP(sum_of_comp_2);
     {
         auto&& held_3 = table.values();  SNK_KEEP(held_3); SNK_GC();
-        for (Node* k_6 : held_3) {  SNK_KEEP(k_6); SNK_POLL(93);
+        for (Node* k_6 : held_3) {  SNK_POLL(93);
             sum_of_comp_2 += k_6->n;  SNK_KEEP(sum_of_comp_2); SNK_GC_BIG(sum_of_comp_2);
         }
     }
     Int sum_of_comp_3 = 0;  SNK_KEEP(sum_of_comp_3);
-    Node* k_7 = nullptr;
-    Iterator<Node*>* _iter_1 = line->snk_u_ZuZuiter_Zu();
-    Iterator<Node*>* generator_1 = _iter_1;  SNK_KEEP(generator_1);
-    SNK_TRY {
-        while (generator_1->next(k_7)) {  SNK_KEEP(k_7); SNK_GC_POLL(93);
-            sum_of_comp_3 += k_7->n;  SNK_KEEP(sum_of_comp_3);
+    ::snk::collections::deque<Node*>* from1_k = line;  SNK_KEEP(from1_k);
+    Int state1_k = from1_k->_state;  SNK_KEEP(state1_k);
+    std::int64_t n1_k = py::len(from1_k->_left).value() + py::len(from1_k->_right).value();
+    for (std::int64_t k1_k = 0; k1_k < n1_k + 1; k1_k++) {  SNK_POLL(93);
+        if (from1_k->_state != state1_k) {  SNK_GC();
+            SNK_RAISE(py::exception_with<RuntimeError>(
+                    py::box(str("deque mutated during iteration"))), 93);
         }
-                SNK_KEEP(k_7);
-    } SNK_FINALLY {
-        py::close_generator(generator_1);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(generator_1, k_7); SNK_CHECK(93);
+        if (k1_k == n1_k) {
+            break;
+        }
+        std::int64_t i1_k = k1_k;
+        std::int64_t left1_k = py::len(from1_k->_left).value();
+        Node* k_7;
+        if (i1_k < left1_k) {
+            k_7 = from1_k->_left.unchecked(left1_k - 1 - i1_k);
+        } else {
+            k_7 = from1_k->_right.unchecked(i1_k - left1_k);
+        }
+        sum_of_comp_3 += k_7->n;  SNK_KEEP(sum_of_comp_3); SNK_GC_BIG(sum_of_comp_3);
+    }
+            SNK_DROP(from1_k);
     Node* _getitem_1 = line->snk_u_ZuZugetitem_Zu(-1);  SNK_KEEP(_getitem_1); SNK_CHECK(93);
     py::print(sum_of_comp_2, sum_of_comp_3, _getitem_1->name);
             SNK_DROP(_getitem_1); SNK_CHECK_GC(93);

@@ -269,25 +269,25 @@ void g(std::variant<Dbl*, Prop*> x)
     SNK_DEF("g", 43, void);
 
     Int i;
-            SNK_ROOTS(x, i, (Iterator<Int>*) value_1, (Iterator<Int>*) items_1,
-                    (Iterator<Int>*) items_2, (Iterator<Int>*) generator_1, (list<Int>) comp,
-                    (Int) i_2, (Iterator<Int>*) value_2, (Iterator<Int>*) items_3,
-                    (Iterator<Int>*) items_4, (Iterator<Int>*) generator_2, (Int) sum_of_comp,
-                    (Int) elt, (Iterator<Int>*) value_3, (Iterator<Int>*) items_5,
-                    (Iterator<Int>*) items_6, (Iterator<Int>*) generator_3);
     // L44: for i in x.items():
     //          print(i)
     Iterator<Int>* value_1;
+            SNK_ROOTS(x, i, (Iterator<Int>*) items_1, (Iterator<Int>*) items_2,
+                    (Iterator<Int>*) generator_1, (list<Int>) comp, (Int) i_2,
+                    (Iterator<Int>*) items_3, (Iterator<Int>*) items_4,
+                    (Iterator<Int>*) generator_2, (Int) sum_of_comp, (Int) elt,
+                    (Iterator<Int>*) items_5, (Iterator<Int>*) items_6,
+                    (Iterator<Int>*) generator_3);
     if (x.index() == 0) {
         Iterator<Int>* items_1 = (*std::get_if<0>(&x))->items();
                 SNK_KEEP(items_1); SNK_CHECK_GC(44);
-        value_1 = items_1;  SNK_KEEP(value_1); SNK_DROP(items_1);
+        value_1 = items_1;  SNK_DROP(items_1);
     } else {
         Iterator<Int>* items_2 = (*std::get_if<1>(&x))->items();
                 SNK_KEEP(items_2); SNK_CHECK_GC(44);
-        value_1 = items_2;  SNK_KEEP(value_1); SNK_DROP(items_2);
+        value_1 = items_2;  SNK_DROP(items_2);
     }
-    Iterator<Int>* generator_1 = value_1;  SNK_KEEP(generator_1); SNK_DROP(value_1);
+    Iterator<Int>* generator_1 = value_1;  SNK_KEEP(generator_1);
     SNK_TRY {
         while (generator_1->next(i)) {  SNK_KEEP(i); SNK_GC_POLL(44);
             py::print(i);  SNK_CHECK(45);
@@ -297,19 +297,19 @@ void g(std::variant<Dbl*, Prop*> x)
         py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1); SNK_CHECK(44);
     // L46: print([i for i in x.items()], sum(x.items()))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int i_2;  SNK_KEEP(i_2);
     Iterator<Int>* value_2;
     if (x.index() == 0) {
         Iterator<Int>* items_3 = (*std::get_if<0>(&x))->items();
                 SNK_KEEP(items_3); SNK_CHECK_GC(46);
-        value_2 = items_3;  SNK_KEEP(value_2); SNK_DROP(items_3);
+        value_2 = items_3;  SNK_DROP(items_3);
     } else {
         Iterator<Int>* items_4 = (*std::get_if<1>(&x))->items();
                 SNK_KEEP(items_4); SNK_CHECK_GC(46);
-        value_2 = items_4;  SNK_KEEP(value_2); SNK_DROP(items_4);
+        value_2 = items_4;  SNK_DROP(items_4);
     }
-    Iterator<Int>* generator_2 = value_2;  SNK_KEEP(generator_2); SNK_DROP(value_2);
+    Iterator<Int>* generator_2 = value_2;  SNK_KEEP(generator_2);
     SNK_TRY {
         while (generator_2->next(i_2)) {  SNK_KEEP(i_2); SNK_GC_POLL(46);
             comp.append(i_2);
@@ -324,14 +324,14 @@ void g(std::variant<Dbl*, Prop*> x)
     if (x.index() == 0) {
         Iterator<Int>* items_5 = (*std::get_if<0>(&x))->items();
                 SNK_KEEP(items_5); SNK_CHECK_GC(46);
-        value_3 = items_5;  SNK_KEEP(value_3); SNK_DROP(items_5);
+        value_3 = items_5;  SNK_DROP(items_5);
     } else {
         Iterator<Int>* items_6 = (*std::get_if<1>(&x))->items();
                 SNK_KEEP(items_6); SNK_CHECK_GC(46);
-        value_3 = items_6;  SNK_KEEP(value_3); SNK_DROP(items_6);
+        value_3 = items_6;  SNK_DROP(items_6);
     }
             SNK_DROP(x);
-    Iterator<Int>* generator_3 = value_3;  SNK_KEEP(generator_3); SNK_DROP(value_3);
+    Iterator<Int>* generator_3 = value_3;  SNK_KEEP(generator_3);
     SNK_TRY {
         while (generator_3->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(46);
             sum_of_comp += elt;  SNK_KEEP(sum_of_comp);
@@ -379,7 +379,7 @@ void main()
             py::init(box_obj_2.make(), list<Int>{1})->snk_u_ZuZucall_Zu());  SNK_CHECK_GC(51);
     // L52: print(list(Gen()(4)))
     Iterator<Int>* taken52_15 = py::make<Gen>()->snk_u_ZuZucall_Zu(4);  SNK_CHECK(52);
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     Iterator<Int>* generator_1 = taken52_15;  SNK_KEEP(generator_1);
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(52);

@@ -2146,7 +2146,9 @@ let read_as_proved ~target (e : expr) =
     | t when num_union t -> Some (DynTo (target, LKeep))
     (* (a new tuple, which only its identity would tell) *)
     | TTuple ts when List.for_all num_union ts && not !identity_asked -> tuples_made := true; Some (DynTo (target, LKeep))
-    | TUnion ts when dyn_reads_as target && List.for_all (fun t -> t = TNone || t = TInt || t = TFloat || t = TStr || same_object t) ts -> Some (DynTo (target, LKeep))
+    | TUnion ts when dyn_reads_as target && List.for_all (fun t -> t = TNone || t = TInt || t = TFloat || t = TStr || t = TBytes || same_object t) ts -> Some (DynTo (target, LKeep))
+    | TByteArray | TOptional (TInt | TFloat | TStr | TBytes | TByteArray) -> Some (DynTo (target, LKeep))
+    | (TTuple _ | TOptional (TTuple _)) when dyn_reads_as target && plain_tuple target && not !identity_asked -> tuples_made := true; Some (DynTo (target, LKeep))
     | _ -> None in
   (* (a parameter's default is no place for a read with a test: the variable of one that its def computes) *)
   let default = !Def_defaults.checking <> None

@@ -560,8 +560,7 @@ Any IntEnum::operator*(Any other)
 {
     SNK_LIB_FRAME(Any);
 
-    py::Unrooted unrooted_;
-            SNK_ROOTS_IN(py::ctx(), this, other, (Any) own_1, (Any) value_1, (Any) snk_u);
+    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, other, (Any) own_1, (Any) snk_u);
     // L163: if other is None or own(other) and hasattr(other, "__rmul__"):
     //           return NotImplemented
     bool or_1 = other.is_none();
@@ -583,7 +582,7 @@ Any IntEnum::operator*(Any other)
         Any tmp_4 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(164);
         return tmp_4;
     }
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     bool quick_1 = false;
     while (!quick_1) {
         if (!py::field_is_set(this, &Enum::fields_set_, 1))
@@ -617,14 +616,13 @@ Any IntEnum::operator*(Any other)
         quick_1 = true;
         break;
     }
-            SNK_KEEP(value_1);
     if (!quick_1) {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 165);
         Any snk_u = py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_");
                 SNK_KEEP(snk_u);
         Any plain_1 = _enum::plain(other);  SNK_CHECK(165);
         Any tmp_5 = py::dyn::mul(snk_u, plain_1);  SNK_CHECK(165);
-        value_1 = tmp_5;  SNK_KEEP(value_1); SNK_CHECK(165);
+        value_1 = tmp_5;  SNK_CHECK(165);
     }
     return value_1;
 }
@@ -1575,7 +1573,8 @@ SNK_SMALL bool StrEnum::snk_u_ZuZule_Zu(Any other)
     } else {
         bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
                 SNK_CHECK(305);
-        value_2 = tmp_2;
+        value_2 =
+                tmp_2;
     }
     return value_2;
 }
@@ -1622,7 +1621,8 @@ SNK_SMALL bool StrEnum::snk_u_ZuZuge_Zu(Any other)
     } else {
         bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
                 SNK_CHECK(313);
-        value_2 = tmp_2;
+        value_2 =
+                tmp_2;
     }
     return value_2;
 }
@@ -3022,7 +3022,7 @@ Any Enum::_add_(Any members, Any member)
         Any tmp_7 = py::dyn::add(tmp_6, py::box(Int(1)));
                 SNK_KEEP(tmp_7); SNK_DROP(tmp_6); SNK_CHECK(53);
         py::dyn::setattr(site_sort_order_2, member,
-                py::line_arg(tmp_7));  SNK_DROP(tmp_7); SNK_CHECK(53);
+                py::line_arg(tmp_7));  SNK_DROP(tmp_7); SNK_CHECK(52);
     }
             SNK_KEEP(_dyn_m_48_8); SNK_DROP(loop_1); SNK_CHECK(48);
     // L55: members[member._name_] = member
@@ -3155,12 +3155,12 @@ SNK_SMALL Any plain(Any v)
     SNK_LIB_FRAME(Any);
     static constinit const py::dyn::Site site_value_1{"_value_"};
     // L76: return v._value_ if isinstance(v, (IntEnum, StrEnum)) else v
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), v, value_1);
+    Any value_1;  SNK_ROOTS_IN(py::ctx(), v);
     if (py::any_is_object<IntEnum>(v) || py::any_is_object<StrEnum>(v)) {
         Any tmp_1 = py::dyn::getattr(site_value_1, v);  SNK_CHECK(76);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        value_1 = tmp_1;
     } else {
-        value_1 = v;  SNK_KEEP(value_1);
+        value_1 = v;
     }
     return value_1;
 }

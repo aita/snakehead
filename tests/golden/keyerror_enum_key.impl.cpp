@@ -30,9 +30,7 @@ constexpr const char* snk_file_ = "keyerror_enum_key.py";
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Int) i_1, (Int) i_2, (Int) i_3, (Int) i_4, (Int) item_4, (Int) i_5, (Int) i_6,
-            (Int) i_7, (Int) i_8, (Int) i_9, (Int) i_10, (Int) i_11, (Int) print_arg0,
-            (str) print_arg2, (Int) snk_u, (set<Col>) tmp_3);
+    SNK_ROOTS((Int) item_4, (Int) print_arg0, (str) print_arg2, (Int) snk_u, (set<Col>) tmp_3);
 
     keyerror_enum_key::de = py::stored_global<dict<Col, Int>>(dict<Col, Int>());  SNK_GC();
     keyerror_enum_key::dn = py::stored_global<dict<N, Int>>(dict<N, Int>());  SNK_GC();
@@ -73,7 +71,7 @@ void snk_h_top()
                 //          del db[False]
                 //      else:
                 //          print(db.pop(True))
-                Int i_1 = keyerror_enum_key::i;  SNK_KEEP(i_1);
+                Int i_1 = keyerror_enum_key::i;
                 if (i_1 == 0) {
                     // L26: print(de[Col.G])
                     Int item_1{};
@@ -102,7 +100,7 @@ void snk_h_top()
                     //          del db[False]
                     //      else:
                     //          print(db.pop(True))
-                    Int i_2 = keyerror_enum_key::i;  SNK_KEEP(i_2);
+                    Int i_2 = keyerror_enum_key::i;
                     if (i_2 == 1) {
                         // L28: print(dn[N.A])
                         Int item_2{};
@@ -129,7 +127,7 @@ void snk_h_top()
                         //          del db[False]
                         //      else:
                         //          print(db.pop(True))
-                        Int i_3 = keyerror_enum_key::i;  SNK_KEEP(i_3);
+                        Int i_3 = keyerror_enum_key::i;
                         if (i_3 == 2) {
                             // L30: print(db[True])
                             Int item_3{};
@@ -154,7 +152,7 @@ void snk_h_top()
                             //          del db[False]
                             //      else:
                             //          print(db.pop(True))
-                            Int i_4 = keyerror_enum_key::i;  SNK_KEEP(i_4);
+                            Int i_4 = keyerror_enum_key::i;
                             if (i_4 == 3) {
                                 // L32: print(df[frozenset([Col.G])])
                                 Int item_4{};
@@ -179,7 +177,7 @@ void snk_h_top()
                                 //          del db[False]
                                 //      else:
                                 //          print(db.pop(True))
-                                Int i_5 = keyerror_enum_key::i;  SNK_KEEP(i_5);
+                                Int i_5 = keyerror_enum_key::i;
                                 if (i_5 == 4) {
                                     // L34: print(dt[(Col.R, False)])
                                     Int item_5{};
@@ -201,7 +199,7 @@ void snk_h_top()
                                     //          del db[False]
                                     //      else:
                                     //          print(db.pop(True))
-                                    Int i_6 = keyerror_enum_key::i;  SNK_KEEP(i_6);
+                                    Int i_6 = keyerror_enum_key::i;
                                     if (i_6 == 5) {
                                         keyerror_enum_key::sc.remove(Col::R);  SNK_CHECK(36);
                                     } else {
@@ -217,7 +215,7 @@ void snk_h_top()
                                         //          del db[False]
                                         //      else:
                                         //          print(db.pop(True))
-                                        Int i_7 = keyerror_enum_key::i;  SNK_KEEP(i_7);
+                                        Int i_7 = keyerror_enum_key::i;
                                         if (i_7 == 6) {
                                             // L38: print(de.pop(Col.R))
                                             Int tmp_1 = keyerror_enum_key::de.pop(Col::R);
@@ -234,7 +232,7 @@ void snk_h_top()
                                             //          del db[False]
                                             //      else:
                                             //          print(db.pop(True))
-                                            Int i_8 = keyerror_enum_key::i;  SNK_KEEP(i_8);
+                                            Int i_8 = keyerror_enum_key::i;
                                             if (i_8 == 7) {
                                                 keyerror_enum_key::de.erase(Col::R);  SNK_CHECK(40);
                                             } else {
@@ -246,7 +244,7 @@ void snk_h_top()
                                                 //          del db[False]
                                                 //      else:
                                                 //          print(db.pop(True))
-                                                Int i_9 = keyerror_enum_key::i;  SNK_KEEP(i_9);
+                                                Int i_9 = keyerror_enum_key::i;
                                                 if (i_9 == 8) {
                                                     // L42: de[Col.G] += 1
                                                     Col target_1 = Col::G;
@@ -260,7 +258,6 @@ void snk_h_top()
                                                     //      else:
                                                     //          print(db.pop(True))
                                                     Int i_10 = keyerror_enum_key::i;
-                                                            SNK_KEEP(i_10);
                                                     if (i_10 == 9) {
                                                         // L44: print(ds["a"])
                                                         Int item_7{};
@@ -273,7 +270,6 @@ void snk_h_top()
                                                         //      else:
                                                         //          print(db.pop(True))
                                                         Int i_11 = keyerror_enum_key::i;
-                                                                SNK_KEEP(i_11);
                                                         if (i_11 == 10) {
                                                             keyerror_enum_key::db.erase(false);
                                                                     SNK_CHECK(46);

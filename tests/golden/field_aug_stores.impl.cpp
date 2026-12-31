@@ -90,9 +90,9 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     field_aug_stores::name = py::stored_global<str>("m");
-    field_aug_stores::parts = py::stored_global<list<str>>(list<str>());  SNK_GC();
+    field_aug_stores::parts = py::stored_global<list<str>>(list<str>::to_fill());
 
-    field_aug_stores::main();  SNK_CHECK(49);
+    field_aug_stores::main();  SNK_CHECK_GC(49);
 }
 
 // The module's initialisation (field_aug_stores.py's top): it runs once, at the first import of the
