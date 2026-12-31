@@ -38,8 +38,7 @@ SNK_SMALL void N::init_(Int v)
 Int work(Int n)
 {
     SNK_DEF("work", 12, Int);
-    SNK_ROOTS((py::stack<N>) n_obj, (Int) t, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+    SNK_ROOTS((py::stack<N>) n_obj, (Int) t, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
     py::stack<N> n_obj;  SNK_KEEP(n_obj);
     Int t = 0;  SNK_KEEP(t);
@@ -52,7 +51,6 @@ Int work(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();

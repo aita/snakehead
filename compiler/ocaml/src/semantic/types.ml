@@ -90,20 +90,46 @@ let rec shape depth = function
 
 (* pctx.instances by what they are of. What is found here counts where it is among those still: a check that is given up
    puts back those there were. *)
-let instance_table : (string * int, cls) Hashtbl.t = Hashtbl.create 256
+type kept_instance = { icls : cls; mutable live : bool }
+let instance_table : (string * int, kept_instance) Hashtbl.t = Hashtbl.create 256
+let instance_key (g : cls) (args : ty list) = (g.cname, List.fold_left (fun h t -> (31 * h + shape 3 t) land max_int) 0 args)
+
+(* Which are among pctx.instances: [live], as of the list that [instance_stack] begins with (each with the list as it was once
+   it was added). A list that is put back is mostly an earlier one, whose later instances are taken off. *)
+let instance_stack : (cls list * kept_instance) list ref = ref []
+let sync_instances () =
+  let rec off () = match !instance_stack with
+    | (l, i) :: rest when l != pctx.instances -> i.live <- false; instance_stack := rest; off ()
+    | _ -> () in
+  if (match !instance_stack with (l, _) :: _ -> l != pctx.instances | [] -> pctx.instances <> []) then begin
+    off ();
+    if !instance_stack = [] then begin
+      let rec nodes acc = function [] -> acc | _ :: rest as l -> nodes (l :: acc) rest in
+      List.iter (fun l ->
+          let i = List.hd l in
+          let g = Option.value i.origin ~default:i in
+          match List.find_opt (fun k -> k.icls == i) (Hashtbl.find_all instance_table (instance_key g i.targs)) with
+          | Some k -> k.live <- true; instance_stack := (l, k) :: !instance_stack
+          | None -> ()) (nodes [] pctx.instances)
+    end
+  end
 
 let rec instantiate (g : cls) (args : ty list) : cls =
   let own = List.map (fun (p : A.type_param) -> TVar p.tname) g.tparams in
   if (match fctx.cls with Some c -> c == g | None -> false) && List.length args = List.length own && List.for_all2 equal_ty own args then g   (* Box[T] in Box itself *)
   else
-    let key = (g.cname, List.fold_left (fun h t -> (31 * h + shape 3 t) land max_int) 0 args) in
-    match List.find_opt (fun i -> (match i.origin with Some g' -> g' == g | None -> false) && List.for_all2 equal_ty i.targs args && List.memq i pctx.instances)
+    let key = instance_key g args in
+    sync_instances ();
+    match List.find_opt (fun k -> k.live && (match k.icls.origin with Some g' -> g' == g | None -> false) && List.for_all2 equal_ty k.icls.targs args)
             (Hashtbl.find_all instance_table key) with
-    | Some i -> i
+    | Some k -> k.icls
     | None ->
       let i = { g with targs = args; origin = Some g; selfty = None; base = instance_base g args; fields = []; methods = []; tparams = [] } in
+      sync_instances ();   (* (its base may be one that is new) *)
       pctx.instances <- i :: pctx.instances;
-      Hashtbl.add instance_table key i;
+      let k = { icls = i; live = true } in
+      Hashtbl.add instance_table key k;
+      instance_stack := (pctx.instances, k) :: !instance_stack;
       Type_args.note args;
       i
 

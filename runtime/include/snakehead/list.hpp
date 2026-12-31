@@ -2079,10 +2079,10 @@ public:
     ListObject<T>* object() const { return o_; }
     // (what a function apart is called on: this handle's own address, given away, would keep it in memory)
     SNAKEHEAD_INLINE list itself() const { return list(o_, detail::Adopt{}); }
-    static list of_object(ListObject<T>* o) { return list(o, detail::Adopt{}); }
+    static constexpr list of_object(ListObject<T>* o) { return list(o, detail::Adopt{}); }
 
 private:
-    list(ListObject<T>* o, detail::Adopt) : o_(o) {}
+    constexpr list(ListObject<T>* o, detail::Adopt) : o_(o) {}
     ListObject<T>* o_;
 };
 
@@ -2457,7 +2457,7 @@ class tuple_of : public list<T> {
 public:
     tuple_of() = default;
     tuple_of(std::initializer_list<T> items) : list<T>(items) {}
-    explicit tuple_of(const list<T>& items) : list<T>(items) {}   // takes that list's object
+    explicit constexpr tuple_of(const list<T>& items) : list<T>(items) {}   // takes that list's object
 
     // the items in order, each spread one (snakehead::spread) by its elements
     template <class... Parts>

@@ -109,7 +109,7 @@ SNK_SMALL std::variant<Int, str> parse(str text)
     SNK_REQUIRE(text.item(0, item_1), 45);
     if (item_1 >= "0" && text.unchecked(0) <= "9") {
         // L46: return int(text)
-        Int tmp_1 = py::parse_int(text);  SNK_CHECK(46); SNK_GC_WITH(text, tmp_1);
+        Int tmp_1 = py::parse_int(text);  SNK_CHECK(46); SNK_GC_WITH(tmp_1);
         return std::variant<Int, str>{std::in_place_index<0>, tmp_1};
     }
     return std::variant<Int, str>{std::in_place_index<1>, text};

@@ -97,7 +97,7 @@ name of them has a type:
 |---|---:|---:|---:|---:|---:|
 | CPython 3.14 | 0.0132 | 0.0618 | 0.0173 | 0.0710 | 0.0526 |
 | `snakehead run` | 0.0099 | 0.0193 | 0.0075 | 0.0298 | 0.0228 |
-| `snakehead build --release --no-debug` | 0.0020 | 0.0095 | 0.0011 | 0.0033 | 0.0014 |
+| `snakehead build --release --debug=none` | 0.0020 | 0.0095 | 0.0011 | 0.0033 | 0.0014 |
 | the same with every name an `Any` | 0.0031 | 0.0087 | 0.0085 | 0.0100 | 0.0186 |
 
 Where the range rules prove an `int` fits 64 bits, the compiler computes it as a machine integer
@@ -224,7 +224,7 @@ the optimised build, the one to ship and to time:
 | clang, no lld | `-O0`; the platform's linker, with a note (not on Windows, where dev does not use lld) | `-O3` without link-time optimisation, with a note |
 | MSVC | `/Od /Ob1`; `link.exe /INCREMENTAL` | `/O2 /GL`; `link.exe /LTCG` |
 | GCC | `-O0`; lld when found | `-O3`; lld when found (no link-time optimisation) |
-| Emscripten | `-O0` | `-O2`, and `-O1` in the link (no link-time optimisation); with `--no-debug` `-O2` in the link (wasm-opt, which would lose the debug information's inlined functions) |
+| Emscripten | `-O0` | `-O2`, and `-O1` in the link (no link-time optimisation); with `--debug=none` `-O2` in the link (wasm-opt, which would lose the debug information's inlined functions) |
 
 MSVC compiles generated C++ with its standard preprocessor, `/Zc:preprocessor` (`snakehead/roots.hpp` stops with an error without it):
 a host with a build of its own that includes a generated header needs the option too.
@@ -233,7 +233,10 @@ a host with a build of its own that includes a generated header needs the option
   release build for size before speed: `-Oz` with clang and Emscripten, `-Os` with GCC, `/O1` with
   MSVC, in a directory of its own (`<toolchain>-release-small`). The program does the same, its error
   texts and tracebacks included. On x86-64 Linux `print("hi")`, stripped, is 228 KB instead of 279; aobench
-  takes 24% longer, and `str()` of an int nearly twice as long. The dev profile stays as it is. For
+  takes 24% longer, and `str()` of an int nearly twice as long. The dev profile stays as it is. Objects are made by one
+  function of the runtime's and not in the place, as also in any release build of more than 8 MB of C++ (`Build.is_large`),
+  which some 200 bytes at each place make slow to compile and no faster. With lld and without debug information a release links with `--icf=safe`: functions of the same
+  code are one where nothing takes their address. For
   the microcontroller boards see [design/consoles.md](design/consoles.md), section 4. What is smaller still changes results,
   so it is asked for by itself: `--int 64` or `32` (SPEC.md 3.3).
 - **`--cpu NAME`** (or `build(cpu="NAME")` in snakehead.build, which `--cpu baseline` overrides) is a release
@@ -264,16 +267,21 @@ a host with a build of its own that includes a generated header needs the option
   the loop that calls it. It takes 10% of the instructions of `tests/corpus/aobench.py` and 15% of the load churn of
   `bench/host_frames` away, nothing of most programs', for 7 to 10% more code (GCC: 12%) and a build that takes as long
   for a small program and a quarter longer for one of 7,000 lines. Emscripten keeps `-O2`, as its code is downloaded.
-- **Debug information is a separate choice**, `--no-debug`, in both profiles: `-g` (and on Windows
+- **Debug information is a separate choice**, `--debug=full`, `lines` or `none`, in both profiles (or `build(debug="lines")` in
+  snakehead.build, which the command line overrides): `-g` (and on Windows
   `-gcodeview`; `/Zi` with MSVC) by default. It is what gives a fatal error's report its line
   numbers, in the release profile as in dev (a traceback has its own without it); it costs no instruction a program runs, but the size of the executable.
   A release build without it is linked for size too on Linux: the symbol table is left out, and with
   lld what nothing refers to: `print("hello")` is 306 KB instead of 438, `tests/corpus/aobench.py` 434
   instead of 546, at the same speed. A profiler or a debugger then has no names: profile a build with
   debug information, whose code is the same but for tail merging.
+- **`--debug=lines`** leaves out the types and the variables (`-gline-tables-only`; GCC's `-g1`): the report of an error reads
+  nothing else, but a debugger shows no variables. **It is what a release build of a large program has unless `--debug=full` is
+  given** (more than 8 MB of C++, `Build.is_large`): they were three quarters of the bitcode that its link reads
+  ([design/build-speed.md](design/build-speed.md#a-large-program)). MSVC has no such kind: there `lines` is `full`.
 - **The runtime's debug checks** (`SNAKEHEAD_DEBUG`) are the dev profile's. `--release` leaves them
   out; **`--release --debug-checks`** has the optimiser and the checks together, for a host's own
-  tests of an optimised build. (`--no-debug` leaves them out of a dev build too, unless
+  tests of an optimised build. (`--debug=none` leaves them out of a dev build too, unless
   `--debug-checks` is given.) They look for mistakes of a host, of the runtime and of the compiler,
   never of a script, and stop the program with the fatal error "a host broke its contract" or the
   like:
@@ -352,7 +360,7 @@ a host with a build of its own that includes a generated header needs the option
   bitcode is not linked by GNU ld once lld is gone, nor one built without the debug checks with a
   program built with them. `--explain` prints their compiles as `compile (runtime) NAME`.
 - Run times are measured on `release`: the build commands of `tools/bench_drafts` pass `--release`
-  (with `--no-debug`).
+  (with `--debug=none`).
 
 Only what is reachable from the roots (`main`, or for a module a host drives its public names)
 is checked and compiled. `tests/hosts/reentry` is a script against a
@@ -518,6 +526,19 @@ The header form is the default ("The header form", above). Three changes came wi
   write the header's PDB, and an object of the cache would name another directory's.
 - **To clear the shared cache, delete its directory.** The next build makes what it needs; one already
   built stays up to date.
+- **A precompiled header of the program's own headers** (`Build.program_pch`; clang, the header form): where the units to
+  compile would read more than 10 MB of generated headers between them (`SNAKEHEAD_PROGRAM_PCH_FROM`), these are precompiled
+  first, going on from the runtime's, as `<program>-pch.pch`. Each source includes the headers of all the modules it reaches, so
+  a program of many modules had them parsed, and what they use of the templates instantiated, once for each. The objects are
+  the same with it, and no key holds it. A module's header that
+  reaches a host's is not among them, as its macros would be seen by other modules.
+- **The longest compiles begin first** (`Jobs`: by the size of the source), as one begun last runs alone.
+- **The C++ of a large program is made by several processes** (`Driver.Workers`; more than 1 MB of Python,
+  `SNAKEHEAD_WORKERS_FROM`; not on Windows, in the module form, with an import cycle or with `--timings`): after the analyses
+  Snakehead forks as many as there are jobs, or fewer where the memory free would not hold them (Linux), and each lowers and
+  prints some of the modules. The files are the same.
+  `--timings` records facts of the program that take long to write down for a large one: its total is not that of an
+  ordinary build.
 - **A precompiled header of the runtime's headers** (`Build.runtime_pch`): the header form's
   units each include `snakehead/snakehead.hpp`, `snakehead/check.hpp` and
   `snakehead/class/class.hpp`, about 9,000 lines; one precompiled header of them (clang's `-include-pch`, MSVC's `/Yu`), cached by the

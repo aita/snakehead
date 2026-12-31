@@ -191,8 +191,7 @@ list<::snk::threading::Thread*> start(::snk::threading::Barrier* barrier, Int n,
     bool ZuZu73_14_cut_1 = false;
     py::range_bounds(ZuZu73_14_from_1, ZuZu73_14_to_1, 1, ZuZu73_14_a_1, ZuZu73_14_b_1, nullptr,
             &ZuZu73_14_cut_1);
-            SNK_ROOTS(barrier, comp, ZuZu73_14_from_1, ZuZu73_14_to_1,
-                    (py::RangeLoop<true>) ZuZu73_14_range_1, (Int) ZuZu73_14_big_1,
+            SNK_ROOTS(barrier, comp, (py::RangeLoop<true>) ZuZu73_14_range_1, (Int) ZuZu73_14_big_1,
                     (fn<void()>) _call2_1, (fn<void()>) _call2_2,
                     (list<::snk::threading::Thread*>) threads, (::snk::threading::Thread*) t);
     if (ZuZu73_14_cut_1) {

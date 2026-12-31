@@ -333,6 +333,25 @@ let union a b =
           | None -> more at (if List.memq c found then found else c :: found) rest in
     match more a [] b with [] -> a | found -> a @ List.rev found
 
+(* Answers about a class that do not change within a computation ([keeping], raises_and_fails), which asks them of every
+   expression at each round: by the class and a name. *)
+let kept_answers : (string * string, cls * bool) Hashtbl.t list ref = ref []
+let keep_answer table (c : cls) name f =
+  match !kept_answers with
+  | [] -> f ()
+  | tables ->
+    let t = List.nth tables table in
+    let k = (c.cname, name) in
+    match List.find_opt (fun (d, _) -> d == c) (Hashtbl.find_all t k) with
+    | Some (_, r) -> r
+    | None -> let r = f () in Hashtbl.add t k (c, r); r
+let forget_kept = ref (fun () -> ())   (* (kept_dunders, below) *)
+let keeping_answers f =
+  let before = !kept_answers in
+  kept_answers := [ Hashtbl.create 256; Hashtbl.create 256 ];
+  !forget_kept ();
+  Fun.protect ~finally:(fun () -> kept_answers := before; !forget_kept ()) f
+
 (* What the runtime runs of the program's code: classes_in, runtime_dunder, default_runs *)
 include Runtime_calls
 
@@ -349,7 +368,7 @@ let generator_of (c : cls) name =
 
 let generates (c : cls) name = generator_of c name <> None
 
-let generated_key (c : cls) name = let g = Option.value (generator_of c name) ~default:(generic_of c) in Printf.sprintf "g:%s:%s.%s" g.cmod g.cname name
+let generated_key (c : cls) name = let g = Option.value (generator_of c name) ~default:(generic_of c) in String.concat "" [ "g:"; g.cmod; ":"; g.cname; "."; name ]
 
 let generated_nodes : (string, int) Hashtbl.t = Hashtbl.create 8
 let generated_of : (int, cls * string) Hashtbl.t = Hashtbl.create 8
@@ -370,6 +389,7 @@ let generated_node (c : cls) name =
 
 (* Whether the generated [name] of [c] is on a cycle (it counts its depth: Lower.Decls). *)
 let is_recursive_generated (c : cls) name =
+  keep_answer 0 c name @@ fun () ->
   let k = generated_key c name in
   let r = Hashtbl.mem recursive k in
   Facts.note "generated-recursive" k (fun () -> fact_bool r); r
@@ -504,11 +524,21 @@ let note_raise_tables () =
   Facts.note "generator-raises" "-" (fun () -> fact_digest (fact_names !any_generator_raises));
   Facts.note "job-raises" "-" (fun () -> fact_digest (fact_names !job_raises))
 
+(* (asked of every call of a function value, again at each round, and a large program makes values of a thousand function types:
+   what it found is kept by the type while [fn_raises] is the same list) *)
+let kept_value_raises : ((ty * cls list) list * (int, ty * cls list) Hashtbl.t) ref = ref ([], Hashtbl.create 1)
 let value_raises (t : ty) =
   note_raise_tables ();
-  let r = if !loads then [ Exceptions.base_exc ] else [] in
-  let r = List.fold_left (fun acc (t', rs) -> if ty_match t t' then union acc rs else acc) r !fn_raises in
-  Facts.note "value-raises" (ty_name t) (fun () -> fact_names r); r
+  if fst !kept_value_raises != !fn_raises then kept_value_raises := (!fn_raises, Hashtbl.create 64);
+  let kept = snd !kept_value_raises and key = Types.shape 3 t in
+  let found = match List.find_opt (fun (u, _) -> u == t || equal_ty u t) (Hashtbl.find_all kept key) with
+    | Some (_, r) -> r
+    | None ->
+      let r = List.fold_left (fun acc (t', rs) -> if ty_match t t' then union acc rs else acc) [] !fn_raises in
+      Hashtbl.add kept key (t, r); r in
+  let r = if !loads then union [ Exceptions.base_exc ] found else found in
+  if !Facts.enabled then Facts.note "value-raises" (ty_name t) (fun () -> fact_names r);
+  r
 
 (* The classes the runtime's own functions raise, by their C++ name (Hir.builtin_info.bcall), as
    CPython's do (C1 part 2). Int arithmetic raises none: it wraps (SPEC.md 3.3).
@@ -626,6 +656,7 @@ let is_exception_text = function
 (* Whether the method [name] a dataclass generates, [c]'s or a subclass's, reads a field that may be unset
    (Lower.Decls.require_set: AttributeError) *)
 let rec generated_reads_unset (c : cls) name =
+  keep_answer 1 c name @@ fun () ->
   (match generator_of c name with
    | Some g -> List.exists (fun (f : field) -> (if name = "__repr__" then f.fopts.frepr else f.fopts.fcompare) && checked_field c f.fname <> None) g.dfields
    | None -> false)
@@ -1159,16 +1190,39 @@ let op_raises (e : expr) =
 (* What the methods the runtime calls on the objects [x] may hold raise: __str__, __repr__ and
    __format__ where it makes their text, __eq__ and __hash__ where it compares or hashes them
    (the same methods Callgraph's edges name, calls_of). *)
+(* What it is made of: a class raised, or what a function or a method raises, each where it is met first *)
+type raised_by = Raised of cls | By_func of func | By_meth of meth
+let same_raised a b = match a, b with
+  | Raised c, Raised d -> c == d
+  | By_func f, By_func g -> f == g
+  | By_meth m, By_meth n -> m == n
+  | (Raised _ | By_func _ | By_meth _), _ -> false
+(* (within [keeping_answers] by the type: a union of a hundred classes asks each of them for each method, to find a few) *)
+let kept_dunders : (int * bool option * string list, ty * raised_by list) Hashtbl.t = Hashtbl.create 64
+let () = forget_kept := fun () -> Hashtbl.reset kept_dunders
+let dunders_raised ?repr names (t : ty) =
+  let found = ref [] in
+  let add r = if not (List.exists (same_raised r) !found) then found := r :: !found in
+  if List.mem "__repr__" names then List.iter (fun f -> add (By_func f)) (enum_texts ?repr t);
+  List.iter (fun c ->
+      List.iter (fun n ->
+          let name = generated_dunder_name n in
+          if generated_reads_unset c name then add (Raised Exceptions.attribute_error);
+          if generates c name && is_recursive_generated c name then add (Raised Exceptions.recursion_error);
+          List.iter (function Callgraph.V m -> add (By_meth m) | _ -> ()) (runtime_dunder c n)) names) (classes_for names t);
+  List.rev !found
 let dunders_raises ?repr names (x : expr) =
-  List.fold_left (fun acc c ->
-      List.fold_left (fun acc n ->
-          let acc = if generated_reads_unset c (generated_dunder_name n) then union acc [ Exceptions.attribute_error ] else acc in
-          let acc = if is_recursive_generated c (generated_dunder_name n) && generates c (generated_dunder_name n)
-            then union acc [ Exceptions.recursion_error ] else acc in
-          List.fold_left (fun acc node -> match node with Callgraph.V m -> union acc (callee_raises (Method m)) | _ -> acc) acc (runtime_dunder c n))
-        acc names)
-    (if List.mem "__repr__" names then List.fold_left (fun acc f -> union acc (callee_raises (Func f))) [] (enum_texts ?repr x.ty) else [])
-    (classes_for names x.ty)
+  let by =
+    if !kept_answers = [] then dunders_raised ?repr names x.ty
+    else
+      let key = (Types.shape 3 x.ty, repr, names) in
+      match List.find_opt (fun (u, _) -> u == x.ty || equal_ty u x.ty) (Hashtbl.find_all kept_dunders key) with
+      | Some (_, l) -> l
+      | None -> let l = dunders_raised ?repr names x.ty in Hashtbl.add kept_dunders key (x.ty, l); l in
+  List.fold_left (fun acc r -> match r with
+      | Raised c -> union acc [ c ]
+      | By_func f -> union acc (callee_raises (Func f))
+      | By_meth m -> union acc (callee_raises (Method m))) [] by
 
 let text_dunders = [ "__str__"; "__repr__"; "__format__" ]
 let key_dunders = [ "__eq__"; "__hash__" ]
@@ -2266,6 +2320,7 @@ let raises_and_fails (p : program) =
   Hashtbl.reset overrides_cache;
   Hashtbl.reset generated_nodes;
   Hashtbl.reset generated_of;
+  Hashtbl.reset kept_enum_texts;
   texted_enums := List.concat_map (fun (m : module_) ->
       List.filter_map (function IEnum en when en.estr <> None || en.erepr <> None -> Some en | _ -> None) m.items) p.modules;
   note_held_texts (List.map (fun (f : func) -> f.body) funcs @ List.map (fun (m : meth) -> m.mbody) meths);
@@ -2379,12 +2434,19 @@ let raises_and_fails (p : program) =
     if scyc.(i) then Hashtbl.replace script_recursive (Callgraph.key_string calls.nodes.(i)) ()
   done;
   let update_values () =
-    fn_raises := List.fold_left (fun acc (t, rs) ->
-        let rs = rs () in
-        if rs = [] then acc
-        else match List.find_opt (fun (t', _) -> equal_ty t t') acc with
-          | Some (_, old) -> (t, union old rs) :: List.filter (fun (t', _) -> not (equal_ty t t')) acc
-          | None -> (t, rs) :: acc) [] !value_sites in
+    (* the last one met first; each type once *)
+    let met = Hashtbl.create 64 and count = ref 0 in
+    List.iter (fun (t, rs) ->
+        match rs () with
+        | [] -> ()
+        | rs ->
+          incr count;
+          let key = Types.shape 3 t in
+          match List.find_opt (fun e -> let _, t', _ = !e in equal_ty t t') (Hashtbl.find_all met key) with
+          | Some e -> let _, _, old = !e in e := (!count, t, union old rs)
+          | None -> Hashtbl.add met key (ref (!count, t, rs))) !value_sites;
+    fn_raises := List.map (fun (_, t, rs) -> (t, rs))
+        (List.sort (fun (a, _, _) (b, _, _) -> Int.compare b a) (Hashtbl.fold (fun _ e acc -> !e :: acc) met [])) in
   (* A fixed point over the raise sets and fail flags, the program's generators' raise set
      and the function values' (any_generator_raises, fn_raises). It gives what rounds over
      every function, in the order of [roots], would (Callgraph.Worklist): each round first
@@ -2427,6 +2489,7 @@ let raises_and_fails (p : program) =
       let before = !fn_raises in
       update_values ();
       let fn_changed = not (same_fn_raises before !fn_raises) in
+      if not fn_changed then fn_raises := before;   (* (what value_raises keeps is of the list) *)
       (* the next round's generators' set reads the function values' *)
       if fn_changed then shared_stale := true;
       if List.map (fun (_, rs) -> List.length rs) !fn_raises <> List.map (fun (_, rs) -> List.length rs) before then
@@ -2458,7 +2521,7 @@ let raises_and_fails (p : program) =
   any_generator_raises := [];
   job_raises := [];
   Bodies.reset ranges_cache;
-  Callgraph.Worklist.run w ~round ~eval
+  keeping_answers (fun () -> Callgraph.Worklist.run w ~round ~eval)
 
 (* A next(g) or g.send(v) of a generator's own body (not of a closure in it) where no try around
    it catches StopIteration (an except clause naming it or a base of it) and no with around it

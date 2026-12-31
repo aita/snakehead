@@ -94,7 +94,7 @@ def main() -> None:
     if o.translate or o.check:
         return
     # (each method compiled once, in its module: the build without link-time optimisation would write it in every one)
-    compiled = ["--cc", o.cc, "--release", "--no-debug", "--separate-methods", f"--size={o.size}", "--timings", "-j", str(o.jobs)]
+    compiled = ["--cc", o.cc, "--release", "--debug=none", "--separate-methods", f"--size={o.size}", "-j", str(o.jobs)]
     form = ["--vm"] if o.vm else ["--vm", "--standalone"] if o.standalone else compiled
     step("build", lambda: run([OCAML, "build", program, *form, "--build-dir", out / "build"], more={} if o.lto else {"SNAKEHEAD_LTO": "0"}))
     # (the newest that the build wrote: DIR/<toolchain>-<profile>/, DIR/bundle-<system>/, DIR/bytecode/)

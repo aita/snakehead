@@ -628,6 +628,13 @@ SNAKEHEAD_COLD BaseException* make_plain_exception(const GcType* type);
     && !defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_STORE_ENTRY)
 #define SNAKEHEAD_MAKE_IN_PLACE 1
 namespace detail {
+// In a large program (SNAKEHEAD_SHARED_CELLS: Build.shares_cells) what is the same for every type is out of line (core.cpp):
+// written out at each place that makes an object it is 200 bytes, and was a quarter of the code. A small one has
+// it inline, which is some 3% faster.
+// A cell for an object of `bytes` bytes, whose type its maker writes: what it holds is not zeroed.
+SNAKEHEAD_NOINLINE void* cell_in_place(std::size_t bytes, const GcType* type);
+// A zeroed cell with its type written `offset` bytes into it, known to the collector (typed_cell and adopt).
+SNAKEHEAD_NOINLINE void* object_cell(std::size_t bytes, const GcType* type, std::size_t offset);
 template <class T>
 concept made_plainly = requires { requires T::made_plainly; };
 template <class T>
@@ -639,6 +646,25 @@ SNAKEHEAD_INLINE T* write_first_values(void* p)
     snakehead::gc::replace_type(o->type, &T::gc_type);
     return o;
 }
+// A cell of `bytes` for an object of the runtime's that the caller builds at once, whole, with its type: null where
+// it takes the long way (a large one, a full page, a mark or a sweep under way).
+SNAKEHEAD_INLINE void* cell_in_place(std::size_t bytes)
+{
+    snakehead::gc::Heap& heap = snakehead::gc::current_heap();
+    if (bytes > snakehead::gc::small_max || snakehead::gc::detail::collecting(heap.state)) [[unlikely]]
+        return nullptr;
+    void* p = snakehead::gc::detail::take_cell(heap, bytes);
+    if (p != nullptr) [[likely]]
+        ctx().allocations += 1;
+    return p;
+}
+#if defined(SNAKEHEAD_SHARED_CELLS)
+template <class T>
+SNAKEHEAD_INLINE T* make_in_place()
+{
+    return write_first_values<T>(cell_in_place(sizeof(T), &T::gc_type));
+}
+#else
 template <class T>
 SNAKEHEAD_NOINLINE T* make_aside(snakehead::gc::Heap& heap)
 {
@@ -658,18 +684,7 @@ T* make_in_place()
     ctx().allocations += 1;
     return write_first_values<T>(p);
 }
-// A cell of `bytes` for an object of the runtime's that the caller builds at once, whole, with its type: null where
-// it takes the long way (a large one, a full page, a mark or a sweep under way).
-SNAKEHEAD_INLINE void* cell_in_place(std::size_t bytes)
-{
-    snakehead::gc::Heap& heap = snakehead::gc::current_heap();
-    if (bytes > snakehead::gc::small_max || snakehead::gc::detail::collecting(heap.state)) [[unlikely]]
-        return nullptr;
-    void* p = snakehead::gc::detail::take_cell(heap, bytes);
-    if (p != nullptr) [[likely]]
-        ctx().allocations += 1;
-    return p;
-}
+#endif
 }  // namespace detail
 #endif
 template <class T, class... Args>
@@ -685,7 +700,11 @@ std::conditional_t<detail::has_init<T>, unbuilt<T>, T*> make(Args&&... args)
         return static_cast<T*>(detail::make_plain_exception(&T::gc_type));
 #endif
     snakehead::gc::Heap& heap = snakehead::gc::current_heap();
+#if defined(SNAKEHEAD_MAKE_IN_PLACE) && defined(SNAKEHEAD_SHARED_CELLS)
+    void* p = detail::object_cell(sizeof(T), &T::gc_type, detail::object_offset<T>);
+#else
     void* p = detail::new_cell_for<T>(heap);
+#endif
 #if defined(SNAKEHEAD_GC_STRESS)
     detail::fill_unset(p, sizeof(T));
     detail::typed_cell<T>(p);
@@ -899,19 +918,34 @@ void trace(Tracer& t, const std::pair<A, B>& v);
 // The alternatives that are plain pointers to objects are one case, whichever is held: they are the same bytes, and
 // each a word that is the object's address (not in a class with a vtable, whose header is after it).
 template <class T>
-inline constexpr bool is_word_edge = false;
+inline constexpr bool plain_reference = false;
 template <class T>
     requires std::is_class_v<T>
-inline constexpr bool is_word_edge<T*> = std::is_base_of_v<Object, T> && !std::is_polymorphic_v<T>;
+inline constexpr bool plain_reference<T*> = std::is_base_of_v<Object, T> && !std::is_polymorphic_v<T>;
 template <class... Ts, std::size_t... I>
 void trace_alternatives(Tracer& t, const std::variant<Ts...>& v, std::index_sequence<I...>)
 {
+#if (defined(__GLIBCXX__) || defined(_LIBCPP_VERSION)) && !defined(SNAKEHEAD_GC_MINI) && !defined(SNAKEHEAD_THREADS)
+    // (of a large union, one test of a word's bits)
+    if constexpr (sizeof...(Ts) > 4 && sizeof...(Ts) <= 64) {
+        constexpr std::uint64_t plain = ((plain_reference<Ts> ? std::uint64_t{1} << I : 0) | ...);
+        if (const std::size_t at = v.index(); at < 64 && (plain >> at & 1) != 0) {
+            // (these libraries keep the value at the start)
+            const Object* o;
+            std::memcpy(&o, static_cast<const void*>(&v), sizeof o);
+            t.mark(o);
+            return;
+        }
+        ((!plain_reference<Ts> && v.index() == I ? trace(t, *std::get_if<I>(&v)) : void()), ...);
+        return;
+    }
+#endif
     const std::size_t at = v.index();
     const void* word = nullptr;
-    ((is_word_edge<Ts> && at == I ? void(word = std::get_if<I>(&v)) : void()), ...);
+    ((plain_reference<Ts> && at == I ? void(word = std::get_if<I>(&v)) : void()), ...);
     if (word != nullptr)
         t.edge(*static_cast<Object* const*>(word));
-    ((!is_word_edge<Ts> && at == I ? trace(t, *std::get_if<I>(&v)) : void()), ...);
+    ((!plain_reference<Ts> && at == I ? trace(t, *std::get_if<I>(&v)) : void()), ...);
 }
 template <class... Ts>
 void trace(Tracer& t, const std::variant<Ts...>& v)
@@ -1189,15 +1223,30 @@ void add_own_roots(RootTracerFn fn, void* data);
 // mark is under way is shaded, so the mark cannot miss it. Generated code stores through it
 // (`o->name = snakehead::shaded(s)`); member<T> fields and the containers' own stores shade inside.
 namespace detail {
+// A union of many has a test for each: out of line, once for the type.
+template <class T>
+inline constexpr bool long_union = false;
+template <class... Ts>
+inline constexpr bool long_union<std::variant<Ts...>> = sizeof...(Ts) > 4;
+template <class T>
+SNAKEHEAD_COLD void shade(const T& v)
+{
+    Tracer t;
+    trace(t, v);
+}
 template <class T>
 SNAKEHEAD_INLINE const T& only_shaded(const T& v)
 {
     if (snakehead::gc::marking()) [[unlikely]] {
-        Tracer t;
-        if constexpr (std::is_trivially_copy_constructible_v<T> && sizeof(T) <= 64) {
+        if constexpr (long_union<T>) {
+            const T copy = v;   // (the address of v itself would keep it in memory on the way past)
+            shade(copy);
+        } else if constexpr (std::is_trivially_copy_constructible_v<T> && sizeof(T) <= 64) {
+            Tracer t;
             const T copy = v;   // (a value whose address is taken here would be kept in memory on the other way too)
             trace(t, copy);
         } else {
+            Tracer t;
             trace(t, v);
         }
     }

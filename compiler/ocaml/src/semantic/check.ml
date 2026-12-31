@@ -18742,6 +18742,22 @@ let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Has
   (* the function values made so far: their types, and the modules their makers' imports had run
      (as local_inited), which have run whenever one is called *)
   let taken : (ty * func * string list) list ref = ref [] in
+  (* ... those of each function; and those that a call of a type may run, with the list they were looked for in, which only
+     grows at its front *)
+  let taken_of : (string, ty * func * string list) Hashtbl.t = Hashtbl.create 64 in
+  let matching : (int, ty * ((ty * func * string list) list * (ty * func * string list) list) ref) Hashtbl.t = Hashtbl.create 64 in
+  let taken_as (t : ty) =
+    let key = Types.shape 3 t in
+    let kept = match List.find_opt (fun (u, _) -> equal_ty u t) (Hashtbl.find_all matching key) with
+      | Some (_, k) -> k
+      | None -> let k = ref ([], []) in Hashtbl.add matching key (t, k); k in
+    let upto, found = !kept in
+    let rec fresh l = if l == upto then found else match l with
+        | ((t', _, _) as x) :: rest -> let more = fresh rest in if ty_match t t' then x :: more else more
+        | [] -> found in
+    let found = fresh !taken in
+    kept := (!taken, found);
+    found in
   (* the module of the code being followed *)
   let reader = ref mod_name in
   List.iter (fun (s : stmt) ->
@@ -18823,8 +18839,8 @@ let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Has
       and elements (t : ty) = match t with TList e | TSet e | TFrozenSet e | TTupleOf e | TIter e -> e | TDict (k, _) -> k | t -> t
       (* a call of a function value of type [t] *)
       and value_call (t : ty) =
-        calls_here := t :: !calls_here;
-        List.iter (fun (t', f, ran) -> if ty_match t t' then after ran (fun () -> func f)) !taken
+        if not (List.exists (equal_ty t) !calls_here) then calls_here := t :: !calls_here;
+        List.iter (fun (_, f, ran) -> after ran (fun () -> func f)) (taken_as t)
       and after ran follow =
         let saved = !local_inited in
         local_inited := List.filter (fun md -> not (List.mem md saved)) ran @ saved;
@@ -18832,7 +18848,11 @@ let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Has
         local_inited := saved
       (* a function value made: followed where a call may run it *)
       and take (t : ty) (f : func) =
-        if not (List.exists (fun (t', f', ran) -> f' == f && equal_ty t t' && ran = !local_inited) !taken) then taken := (t, f, !local_inited) :: !taken;
+        let key = func_key f in
+        if not (List.exists (fun (t', f', ran) -> f' == f && equal_ty t t' && ran = !local_inited) (Hashtbl.find_all taken_of key)) then begin
+          let made = (t, f, !local_inited) in
+          taken := made :: !taken; Hashtbl.add taken_of key made
+        end;
         if List.exists (fun t' -> ty_match t' t) !calls_here then func f
       and callbacks (xs : expr list) = List.iter (fun (y : expr) -> match y.ty with TFunc _ -> value_call y.ty | _ -> ()) xs
       and expr ~direct who (x : expr) =
@@ -19316,7 +19336,9 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
     let order_stmts = (match init_fn with Some i -> i.body | None -> []) @ guard_call in
     (* (a chunk of the REPL runs after all that was typed before it, in whatever order the program has it) *)
     let in_order = not (root && !Class_consts.open_ended) in
-    if order_stmts <> [] && in_order then check_init_order ~cyclic ~read_later:(Early_reads.may_read ~beside m.body) ~defs_at ~tops:(List.map (fun (s : A.stmt) -> s.sloc) m.body) ~mod_name ?init:init_fn order_stmts init_vars;
+    if order_stmts <> [] && in_order then
+      Runtime_calls.keeping_classes (fun () ->
+          check_init_order ~cyclic ~read_later:(Early_reads.may_read ~beside m.body) ~defs_at ~tops:(List.map (fun (s : A.stmt) -> s.sloc) m.body) ~mod_name ?init:init_fn order_stmts init_vars);
     Option.iter (fun (i : func) -> if List.exists (fun (v : var) -> v.vmaybe) init_vars then i.body <- set_flags i.body) init_fn;
     (* a function that rebinds such a variable (`global x`) sets its flag too *)
     let flag_functions = List.exists (fun (v : var) -> v.vmaybe && is_rebound v) init_vars in

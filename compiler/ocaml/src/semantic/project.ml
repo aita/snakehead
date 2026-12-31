@@ -227,6 +227,7 @@ type t = {
   release : bool;  (** the release profile by default: build(release=True) (--dev overrides it) *)
   cpu : string option;  (** the processor a release build is for: build(cpu="x86-64-v3") (--cpu overrides it) *)
   separate_methods : bool;  (** a release build's methods compiled in their module alone: build(separate_methods=True) *)
+  debug : string option;  (** full, lines or none: build(debug=...) (--debug overrides it) *)
   small : bool;  (** a release build for size before speed: build(size="small") (--size overrides it) *)
   int_size : Syntax.Int_mode.size option;
       (** build(int="big" | "native" | 64 | 32) *)
@@ -280,7 +281,7 @@ type t = {
 }
 
 let empty = { pfile = None; given = []; pack = []; application = None; vm = false; standalone = false; target = None; run_native = false; gc = None; racy = false; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
-          include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; separate_methods = false; small = false; cpu = None; int_size = None; hash_seed = None; host_threads = false; host_shares = false; host_enters = false; register = Reg_none; refuse = []; open_exports = Marked; pedantic = false; warnings = []; dynamic = Marked; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
+          include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; separate_methods = false; debug = None; small = false; cpu = None; int_size = None; hash_seed = None; host_threads = false; host_shares = false; host_enters = false; register = Reg_none; refuse = []; open_exports = Marked; pedantic = false; warnings = []; dynamic = Marked; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
 
 (* The modules of --dynamic=NAME[,NAME] *)
 let dynamic_named text = Named (List.filter (( <> ) "") (List.map String.trim (String.split_on_char ',' text)))
@@ -397,6 +398,7 @@ let read path : t =
                   | VStr "big" -> Big
                   | VStr "native" -> Native
                   | _ -> error loc "int= takes \"big\", \"native\", 64 or 32") }
+            | "debug" -> p := { !p with debug = Some (choice loc "debug" v) }
             | "size" ->
               p := { !p with small = choice loc "size" v = "small" }
             | "hash_seed" ->

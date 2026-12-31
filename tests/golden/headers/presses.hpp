@@ -81,14 +81,6 @@ void constructors();
 // L93: def numbers() -> None:
 void numbers();
 
-// L112: total print(f([1.0, 2.0], 2.0), f(4.0, 0.5)) def errors() -> None:
-struct lambda_closure_0 {
-    double operator()(std::variant<double, list<double>> snk_u_ZuZusnakehead_a0,
-            double snk_u_ZuZusnakehead_a1);
-
-    void trace_fields(py::Tracer&) const;
-};
-
 // L102: def spreads() -> None:
 // A list is spread where it stands, whatever the arguments after it do to it.
 void spreads();

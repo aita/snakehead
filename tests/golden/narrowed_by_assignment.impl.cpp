@@ -67,11 +67,11 @@ SNK_SMALL Int g(std::variant<Int, str> v, bool c)
 // L31: def h(n: Node | None) -> int:
 Int h(Node* n)
 {
-    SNK_DEF("h", 31, Int);  SNK_ROOTS(n, (py::stack<Node>) node_obj);
+    SNK_DEF("h", 31, Int);  SNK_ROOTS((py::stack<Node>) node_obj);
 
     py::stack<Node> node_obj;  SNK_KEEP(node_obj);
     while (n != none) {  SNK_POLL(32);
-        n = n->nxt;  SNK_KEEP(n);
+        n = n->nxt;
         if (n == none) {  SNK_GC();
             n = py::init_rooted(node_obj.make(), 9, nullptr);  SNK_CHECK(35);
             return n->k;

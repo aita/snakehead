@@ -29,8 +29,7 @@ constexpr const char* snk_file_ = "threads_memoryview.py";
 // L5: def fill(v: memoryview, k: int) -> None:
 void fill(::snk::snakehead_memoryview::memoryview* v, Int k)
 {
-    SNK_DEF("fill", 5, void);
-    SNK_ROOTS(v, k, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+    SNK_DEF("fill", 5, void);  SNK_ROOTS(v, k, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
     for (std::int64_t r = 0; r < 3; ) {  SNK_GC_POLL(6);
         const std::int64_t r_end_1 = py::range_block_end(r, 3, 1);
@@ -44,7 +43,6 @@ void fill(::snk::snakehead_memoryview::memoryview* v, Int k)
             std::int64_t i_b_1 = 0;
             bool i_cut_1 = false;
             py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                    SNK_KEEP(i_from_1, i_to_1);
             if (i_cut_1) {
                 py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                         SNK_KEEP(i_range_1);

@@ -20,7 +20,7 @@ let source_options =
       | _ -> None) O.table
 
 (* How C++ is compiled, for the commands that do *)
-let compiling = [ "cc"; "release"; "dev"; "size"; "cpu"; "no-debug"; "debug-checks"; "jobs"; "explain"; "build-dir" ]
+let compiling = [ "cc"; "release"; "dev"; "size"; "cpu"; "debug"; "debug-checks"; "jobs"; "explain"; "build-dir" ]
 let reading = [ "project"; "runtime"; "record"; "no-opt"; "no-relations" ]
 
 let table = [
@@ -123,7 +123,7 @@ let options = [
   ("c-libs", "--c-libs=MODE", "the C libraries of standard modules (zlib): auto (the system's, else from\nsource; the default), system, static or source");
   ("cxx-modules", "--cxx-modules[=off]", "write C++20 modules, not headers and sources");
   ("gc", "--gc mini|incremental|default", "the collector (docs/memory.md)");
-  ("no-debug", "--no-debug", "no debug information");
+  ("debug", "--debug=full|lines|none", "the debug information of the C++: all, the lines alone, or none; the default is\nfull, but lines for a large release");
   ("debug-checks", "--debug-checks", "the runtime's checks in a release too");
   ("no-interrupt-checks", "--no-interrupt-checks", "under a host: a running script cannot be interrupted, for what is shipped");
   ("shvm", "--shvm PATH", "the VM to use, which may be another system's for --standalone; default\nSNAKEHEAD_SHVM, or one built once");

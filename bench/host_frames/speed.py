@@ -106,7 +106,7 @@ def build(load: str, tree: Path, label: str) -> Path:
     places = [tree / "_build/default/compiler" / place / "main.exe" for place in ("ocaml/src/cli", "bin")]
     new = (tree / "compiler/ocaml/src/cli/commands.ml").exists()   # (the command line of 0.5)
     must([str(next((p for p in places if p.exists()), places[0])), "build", str(here / f"{load}.py"), "--project", str(here / f"{load}.build"),
-          "--cc", "clang", "--release", *(["--cxx-modules", "--no-debug", "--build-dir"] if new else ["--modules", "--no-debug", "-o"]), str(out)], cwd=tree)
+          "--cc", "clang", "--release", *(["--cxx-modules", "--debug=none", "--build-dir"] if new else ["--modules", "--debug=none", "-o"]), str(out)], cwd=tree)
     return sorted(out.glob(f"*-release/{load}.exe"))[0]
 
 

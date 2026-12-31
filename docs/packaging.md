@@ -107,7 +107,7 @@ directory. The program finds them as under CPython, `Path(__file__).parent / "im
   `Contents/Resources`. The program finds it from its own file, wherever that was moved. Ship the data with it: without
   it, opening a file is a FileNotFoundError that names the place. An executable in a `bin/` looks in `../share/<program>` first, where
   there is one, as an installed program does.
-- The path on the build machine is not in what is built to be moved, but for an executable's debug information: `--no-debug` leaves
+- The path on the build machine is not in what is built to be moved, but for an executable's debug information: `--debug=none` leaves
   that out.
 - `wasm` in a browser: `__file__` is in the root of Emscripten's own file system, and the build puts no data there.
 
