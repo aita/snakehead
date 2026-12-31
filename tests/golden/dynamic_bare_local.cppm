@@ -33,7 +33,7 @@ void never();
 
 // L28: lambda:
 struct lambda_closure_0 {
-    py::Cell<Any>* n;
+    Any n;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -41,7 +41,7 @@ struct lambda_closure_0 {
 
 // L28: lambda:
 struct lambda_closure_1 {
-    py::Cell<Any>* s;
+    Any s;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -49,7 +49,7 @@ struct lambda_closure_1 {
 
 // L28: lambda:
 struct lambda_closure_2 {
-    py::Cell<Any>* l;
+    Any l;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -57,7 +57,7 @@ struct lambda_closure_2 {
 
 // L28: lambda:
 struct lambda_closure_3 {
-    py::Cell<Any>* n;
+    Any n;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -65,7 +65,7 @@ struct lambda_closure_3 {
 
 // L28: lambda:
 struct lambda_closure_4 {
-    py::Cell<Any>* s;
+    Any s;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -73,7 +73,7 @@ struct lambda_closure_4 {
 
 // L28: lambda:
 struct lambda_closure_5 {
-    py::Cell<Any>* l;
+    Any l;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;

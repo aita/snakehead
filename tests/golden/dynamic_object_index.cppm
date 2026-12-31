@@ -46,7 +46,7 @@ SNK_SMALL Any pick(Any x);
 
 // L33: lambda:
 struct lambda_closure_0 {
-    py::Cell<Any>* xs;
+    Any xs;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -54,7 +54,7 @@ struct lambda_closure_0 {
 
 // L34: lambda:
 struct lambda_closure_1 {
-    py::Cell<Any>* xs;
+    Any xs;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;

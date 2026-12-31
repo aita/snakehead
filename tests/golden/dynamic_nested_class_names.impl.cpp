@@ -76,8 +76,7 @@ Any lambda_closure_1::operator()()
     SNK_DEF("<lambda>", 47, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L47: color("a")
-    Any tmp_1 = py::dyn::call(color->value, {py::box(str("a"))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
+    Any tmp_1 = py::dyn::call(color, {py::box(str("a"))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
     return tmp_1;
 }
 
@@ -95,22 +94,19 @@ Any lambda_closure_2::operator()()
 void main()
 {
     SNK_DEF("main", 41, void);
+    SNK_ROOTS((py::stack<snk_u_OuterZpItemZpDeep>) outer_item_deep_obj,
+            (py::stack<snk_u_OuterZpItemZpDeep>) outer_item_deep_obj_1,
+            (py::stack<py::fn_object<fn<Any()>, lambda_closure_1>>) lambda_frame, (Any) color,
+            (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (snk_u_OuterZpItemZpDeep*) outer_item_deep_1,
+            (py::shadow::ErasedWide) held, (Any) x, (Any) held43, (Any) held43_2, (str) tmp_4,
+            (str) held43_3, (Any) held43_4, (str) held43_5, (str) held43_6,
+            (snk_u_OuterZpItemZpDeep*) outer_item_deep_2, (str) print_arg0, (str) print_arg1);
 
-    py::Cell<Any>* color = py::make<py::Cell<Any>>();
-            SNK_ROOTS(color, (py::stack<snk_u_OuterZpItemZpDeep>) outer_item_deep_obj,
-                    (py::stack<snk_u_OuterZpItemZpDeep>) outer_item_deep_obj_1,
-                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_1>>) lambda_frame,
-                    (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-                    (snk_u_OuterZpItemZpDeep*) outer_item_deep_1, (py::shadow::ErasedWide) held,
-                    (Any) x, (Any) held43, (Any) held43_2, (str) tmp_4, (str) held43_3,
-                    (Any) held43_4, (str) held43_5, (str) held43_6,
-                    (snk_u_OuterZpItemZpDeep*) outer_item_deep_2, (str) print_arg0,
-                    (str) print_arg1);
     py::stack<snk_u_OuterZpItemZpDeep> outer_item_deep_obj;  SNK_KEEP(outer_item_deep_obj);
     static constinit const py::dyn::Site site_qualname_1{"__qualname__"};
     py::stack<snk_u_OuterZpItemZpDeep> outer_item_deep_obj_1;  SNK_KEEP(outer_item_deep_obj_1);
     py::stack<py::fn_object<fn<Any()>, lambda_closure_1>> lambda_frame;  SNK_KEEP(lambda_frame);
-    color->value = py::stored<Any>(color, py::dyn::unbound());
+    Any color = py::dyn::unbound();  SNK_KEEP(color);
     // L42: for x in [Outer.Item(1), Sub(1), Outer.Color.RED, Outer.Num.ONE, Outer.Error("q"),
     //         Outer.Item.Deep(1).v]:
     //          print(x, [x], f"{x!r}", type(x), type(x).__name__, type(x).__qualname__)
@@ -154,9 +150,8 @@ void main()
             SNK_KEEP(outer_item_deep_2); SNK_CHECK_GC(44);
     py::print(py::type_attr_qualname(py::type_of(outer_item_deep_2)));
             SNK_DROP(outer_item_deep_2); SNK_CHECK_GC(44);
-    color->value = py::stored<Any>(color,
-            py::box(list<const py::Descriptor*>{&snk_u_OuterZpColor::descriptor}.unchecked(0)));
-            SNK_GC();
+    color = py::box(list<const py::Descriptor*>{&snk_u_OuterZpColor::descriptor}.unchecked(0));
+            SNK_KEEP(color); SNK_GC();
     dynamic_nested_class_names::attempt(lambda_closure_0{});  SNK_CHECK(46);
     dynamic_nested_class_names::attempt(py::in_frame(lambda_frame.make(lambda_closure_1{color})));
             SNK_DROP(color); SNK_CHECK(47);

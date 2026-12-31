@@ -74,9 +74,8 @@ Int lambda_closure_1::operator()()
     SNK_DEF("<lambda>", 17, Int);
 
     // L17: base + y
-    Int tmp_1 = base->value;
-    Int tmp_2 = py::free_var(y->value, snk_h_bound_y->value, "y");  SNK_CHECK(17);
-    return tmp_1 + tmp_2;
+    Int tmp_1 = py::free_var(y->value, snk_h_bound_y->value, "y");  SNK_CHECK(17);
+    return base + tmp_1;
 }
 
 // L12: def outer2() -> int:
@@ -84,17 +83,16 @@ Int outer2()
 {
     SNK_DEF("outer2", 12, Int);
 
-    py::Cell<Int>* base = py::make<py::Cell<Int>>();
     py::Cell<Int>* y = py::make<py::Cell<Int>>();
     py::Cell<bool>* bound_y = py::make<py::Cell<bool>>();
-    base->value = 0;  SNK_ROOTS(base, y, bound_y, (list<fn<Int()>>) fs, (Int) result_1);
+    std::int64_t base = 0;
     for (std::int64_t i = 0; i < 3; i++) {
-        base->value += i;  SNK_GC_BIG(base->value);
+        base += i;
     }
-    list<fn<Int()>> fs;  SNK_KEEP(fs);
-    fs.append(lambda_closure_1{y, bound_y, base});  SNK_DROP(base); SNK_CHECK(17);
-    y->value = 10;  SNK_DROP(y);
-    bound_y->value = true;  SNK_DROP(bound_y);
+    list<fn<Int()>> fs;
+    fs.append(lambda_closure_1{y, bound_y, base});  SNK_CHECK(17);
+    y->value = 10;
+    bound_y->value = true;  SNK_ROOTS(fs, (Int) result_1);
     // L19: return fs[0]()
     Int result_1 = fs.unchecked(0)();  SNK_KEEP(result_1); SNK_DROP(fs); SNK_CHECK_GC(19);
     return result_1;

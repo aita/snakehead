@@ -59,29 +59,29 @@ file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
 309 117 def decorating_function(user_function):
 314 118 return _lru_cache_wrapper(user_function, maxsize, typed)
 325 104 def lru_cache(maxsize=128, typed=False):
-333 110 if isinstance(maxsize, int):
-335 111 maxsize = max(maxsize, 0)
-337 112 elif maxsize is not None:
-341 113 if not callable(maxsize):
-346 114 raise TypeError("Expected first argument to be an integer, a callable, or None")
-351 115 return _lru_cache_wrapper(maxsize, 128, False)   # @lru_cache without parentheses
-357 117 def decorating_function(user_function):
-361 120 return decorating_function
-g 366
-373 123 def cache(user_function, /):
-378 125 return _lru_cache_wrapper(user_function, None, False)
-385 0 
-395 15 _missing = object()
-398 18 def reduce(function, iterable, initial=_missing, /):
-402 35 _kwd_mark = (object(),)
-409 0 
+330 110 if isinstance(maxsize, int):
+332 111 maxsize = max(maxsize, 0)
+334 112 elif maxsize is not None:
+338 113 if not callable(maxsize):
+343 114 raise TypeError("Expected first argument to be an integer, a callable, or None")
+348 115 return _lru_cache_wrapper(maxsize, 128, False)   # @lru_cache without parentheses
+354 117 def decorating_function(user_function):
+358 120 return decorating_function
+g 363
+370 123 def cache(user_function, /):
+375 125 return _lru_cache_wrapper(user_function, None, False)
+382 0 
+392 15 _missing = object()
+395 18 def reduce(function, iterable, initial=_missing, /):
+399 35 _kwd_mark = (object(),)
+406 0 
+g 479
 g 482
-g 485
+g 520
 g 523
-g 526
+g 528
 g 531
 g 534
-g 537
 file nan_containers_dynamic.cppm nan_containers_dynamic.py
 0 98 main()
 58 9 class Vec(NamedTuple):

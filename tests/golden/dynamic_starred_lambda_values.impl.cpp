@@ -29,7 +29,7 @@ Any _snk_lambda_4_8_closure_0::operator()(tuple_of<Any> _dyn_a, Any k)
     // L4: o + 1
     bool tmp_1 = py::dyn::is_omitted(k);  SNK_CHECK_GC(4);
     if (tmp_1) {
-        k = snk_u_Zudyndef_fZd_Zusnk_lambda_4_8Zd_k->value;  SNK_KEEP(k);
+        k = snk_u_Zudyndef_fZd_Zusnk_lambda_4_8Zd_k;  SNK_KEEP(k);
     }
     return py::box(std::pair<Any, Any>{a, k});
 }
@@ -48,16 +48,14 @@ Any f(Int o)
 {
     SNK_DEF("f", 3, Any);
 
-    py::Cell<Any>* snk_u_Zudyndef_fZd_Zusnk_lambda_4_8Zd_k = py::make<py::Cell<Any>>();
-    snk_u_Zudyndef_fZd_Zusnk_lambda_4_8Zd_k->value =
-            py::stored<Any>(snk_u_Zudyndef_fZd_Zusnk_lambda_4_8Zd_k, py::dyn::unbound());
+    Any snk_u_Zudyndef_fZd_Zusnk_lambda_4_8Zd_k = py::dyn::unbound();
     Any g = py::dyn::unbound();
             SNK_ROOTS(o, snk_u_Zudyndef_fZd_Zusnk_lambda_4_8Zd_k, g,
                     (fn<Any(tuple_of<Any>, Any)>) _snk_lambda_4_8,
                     (fn<Any(tuple_of<Any>, Any, dict<str, Any>)>) _snk_lambda_5_18, (Any) tmp_1,
                     (Any) result_1);
-    snk_u_Zudyndef_fZd_Zusnk_lambda_4_8Zd_k->value =
-            py::stored<Any>(snk_u_Zudyndef_fZd_Zusnk_lambda_4_8Zd_k, py::box(o + 1));  SNK_GC();
+    snk_u_Zudyndef_fZd_Zusnk_lambda_4_8Zd_k = py::box(o + 1);
+            SNK_KEEP(snk_u_Zudyndef_fZd_Zusnk_lambda_4_8Zd_k); SNK_GC();
     fn<Any(tuple_of<Any>, Any)> _snk_lambda_4_8 =
             _snk_lambda_4_8_closure_0{snk_u_Zudyndef_fZd_Zusnk_lambda_4_8Zd_k};
             SNK_KEEP(_snk_lambda_4_8);

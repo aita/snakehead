@@ -20,38 +20,38 @@ f 75 81 28 <lambda>
 f 84 90 28 <lambda>
 f 93 99 28 <lambda>
 102 20 def sometimes(c):
-109 21 n: int
-114 24 if c:
-115 25 n = 1
-116 26 s = "a"
-117 27 l = [n]
-124 28 for read in [lambda: n, lambda: s, lambda: l]:
-g 128
-129 28 for read in [lambda: n, lambda: s, lambda: l]:
-g 134
-135 28 for read in [lambda: n, lambda: s, lambda: l]:
-g 140
-141 28 for read in [lambda: n, lambda: s, lambda: l]:
-145 29 try:
-147 30 print(read())
-l 146 149
-150 32 print(type(e).__name__)
-l 150 151
-154 33 try:
-156 34 print(n, s, l)
-l 155 160
-162 36 print(e)
-l 161 164
-f 103 165 20 sometimes
-168 39 def hint_only():
-172 40 x: int
-173 41 return 1
-f 169 174 39 hint_only
-177 4 a = 5
-183 44 print(outside())
-184 45 never()
-185 46 sometimes(True)
-186 47 sometimes(False)
-188 48 print(hint_only())
-f 178 190 1 <module>
-194 4 a = 5
+106 21 n: int
+111 24 if c:
+112 25 n = 1
+113 26 s = "a"
+114 27 l = [n]
+121 28 for read in [lambda: n, lambda: s, lambda: l]:
+g 125
+126 28 for read in [lambda: n, lambda: s, lambda: l]:
+g 131
+132 28 for read in [lambda: n, lambda: s, lambda: l]:
+g 137
+138 28 for read in [lambda: n, lambda: s, lambda: l]:
+142 29 try:
+144 30 print(read())
+l 143 146
+147 32 print(type(e).__name__)
+l 147 148
+151 33 try:
+153 34 print(n, s, l)
+l 152 157
+159 36 print(e)
+l 158 161
+f 103 162 20 sometimes
+165 39 def hint_only():
+169 40 x: int
+170 41 return 1
+f 166 171 39 hint_only
+174 4 a = 5
+180 44 print(outside())
+181 45 never()
+182 46 sometimes(True)
+183 47 sometimes(False)
+185 48 print(hint_only())
+f 175 187 1 <module>
+191 4 a = 5

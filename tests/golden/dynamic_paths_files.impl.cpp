@@ -57,7 +57,7 @@ void t_closure_0::operator()(Any n, Any f)
     } SNK_EXCEPT(Exception, e) {
         r = py::box(py::type_attr_name(py::type_of(e)));  SNK_KEEP(r); SNK_GC();
     } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
-    py::dyn::callmethod(site_append_1, out_->value, {py::box(std::pair<Any, Any>{n, r})});
+    py::dyn::callmethod(site_append_1, out_, {py::box(std::pair<Any, Any>{n, r})});
             SNK_CHECK_GC(10);
 }
 
@@ -123,8 +123,7 @@ Any lambda_closure_4::operator()()
     SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (std::variant<Int, str>) tmp_3, (Int) getsize_1);
 
     // L15: os.path.getsize(q)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "fspath", {q->value});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "fspath", {q});  SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "union",
             {tmp_1, py::box(str("int | str")), py::box(&py::int_type),
             py::box(&py::StrObject::descriptor)});  SNK_KEEP(tmp_2); SNK_CHECK_GC(15);
@@ -143,7 +142,7 @@ Any lambda_closure_5::operator()()
     SNK_DEF("<lambda>", 15, Any);
 
     // L15: len(glob.glob(q))
-    str tmp_1 = py::dyn::to_str(q->value);  SNK_CHECK(15);  SNK_ROOTS((list<str>) glob_1);
+    str tmp_1 = py::dyn::to_str(q);  SNK_CHECK(15);  SNK_ROOTS((list<str>) glob_1);
     list<str> glob_1 = ::snk::glob::glob(tmp_1,
             std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
             std::in_place_index<2>}, false, false);  SNK_KEEP(glob_1); SNK_CHECK_GC(15);
@@ -187,8 +186,7 @@ Any lambda_closure_7::operator()()
             (Any) tmp_3, (str) copy_1);
 
     // L17: os.path.basename(shutil.copy(q, os.path.join(p, "b.txt")))
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "fspath", {q->value});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "fspath", {q});  SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
     str tmp_2 = py::dyn::to_str(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(17);
     std::variant<::snk::snakehead_files::PathLike*, str> src =
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, tmp_2};
@@ -291,8 +289,7 @@ Any lambda_closure_10::operator()()
 
     // L19: os.rename(q, os.path.join(p, "c.txt"))
     // L19: os.rename(q, os.path.join(p, "c.txt"))
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "fspath", {q->value});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "fspath", {q});  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
     str tmp_2 = py::dyn::to_str(tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(19);
     std::variant<::snk::snakehead_files::PathLike*, str> src =
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, tmp_2};
@@ -441,32 +438,27 @@ Any lambda_closure_17::operator()()
 Any g(Any p)
 {
     SNK_DEF("g", 5, Any);
+    SNK_ROOTS(p, (py::stack<py::fn_object<fn<void(Any, Any)>, t_closure_0>>) t_frame, (Any) out_,
+            (Any) q, (Any) f, (fn<void(Any, Any)>) t, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
+            (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (str) tmp_8,
+            (std::variant<::snk::snakehead_files::PathLike*, str>) a, (str) join_1, (Any) tmp_9,
+            (str) tmp_10,
+            (
+            std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
+            ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>) open_1,
+            (::snk::io::TextIOWrapper*) tmp_11, (::snk::io::TextIOWrapper*) _dyn_as_14_25,
+            (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17,
+            (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (Any) tmp_23,
+            (Any) tmp_24, (Any) tmp_25, (Any) tmp_26, (Any) tmp_27, (Any) tmp_28, (Any) tmp_29,
+            (Any) tmp_30, (Any) tmp_31, (Any) tmp_32, (Any) tmp_33, (Any) tmp_34, (Any) tmp_35,
+            (Any) tmp_36, (Any) tmp_37, (Any) tmp_38, (Any) tmp_39);
 
-    py::Cell<Any>* out_ = py::make<py::Cell<Any>>();
-    py::Cell<Any>* q = py::make<py::Cell<Any>>();
-            SNK_ROOTS(p, out_, q,
-                    (py::stack<py::fn_object<fn<void(Any, Any)>, t_closure_0>>) t_frame, (Any) f,
-                    (fn<void(Any, Any)>) t, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
-                    (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (str) tmp_8,
-                    (std::variant<::snk::snakehead_files::PathLike*, str>) a, (str) join_1,
-                    (Any) tmp_9, (str) tmp_10,
-                    (
-                    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
-                    ::snk::io::BufferedWriter*, ::snk::io::FileIO*,
-                    ::snk::io::TextIOWrapper*>) open_1, (::snk::io::TextIOWrapper*) tmp_11,
-                    (::snk::io::TextIOWrapper*) _dyn_as_14_25, (Any) tmp_12, (Any) tmp_13,
-                    (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18,
-                    (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (Any) tmp_23,
-                    (Any) tmp_24, (Any) tmp_25, (Any) tmp_26, (Any) tmp_27, (Any) tmp_28,
-                    (Any) tmp_29, (Any) tmp_30, (Any) tmp_31, (Any) tmp_32, (Any) tmp_33,
-                    (Any) tmp_34, (Any) tmp_35, (Any) tmp_36, (Any) tmp_37, (Any) tmp_38,
-                    (Any) tmp_39);
     py::stack<py::fn_object<fn<void(Any, Any)>, t_closure_0>> t_frame;  SNK_KEEP(t_frame);
     static constinit const py::dyn::Site site_write_1{"write"};
-    out_->value = py::stored<Any>(out_, py::dyn::unbound());
-    q->value = py::stored<Any>(q, py::dyn::unbound());
+    Any out_ = py::dyn::unbound();  SNK_KEEP(out_);
+    Any q = py::dyn::unbound();  SNK_KEEP(q);
     Any f = py::dyn::unbound();  SNK_KEEP(f);
-    out_->value = py::stored<Any>(out_, py::box(list<Any>()));  SNK_GC();
+    out_ = py::box(list<Any>());  SNK_KEEP(out_); SNK_GC();
     fn<void(Any, Any)> t = py::in_frame(t_frame.make(t_closure_0{out_}));  SNK_KEEP(t);
     // L11: t("mk", lambda: os.makedirs(p))
     Any tmp_1 = py::box(str("mk"));  SNK_KEEP(tmp_1); SNK_GC();
@@ -504,10 +496,9 @@ Any g(Any p)
             tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>>{
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, "a.txt"}});
             SNK_KEEP(join_1);
-    q->value = py::stored<Any>(q, py::box(join_1));  SNK_GC();
+    q = py::box(join_1);  SNK_KEEP(q); SNK_GC();
     // L14: with open(q, "w") as f: f.write("k=1\n")
-    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "fspath", {q->value});
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(14);
+    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "fspath", {q});  SNK_KEEP(tmp_9); SNK_CHECK_GC(14);
     str tmp_10 = py::dyn::to_str(tmp_9);  SNK_KEEP(tmp_10); SNK_CHECK(14);
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
             ::snk::io::FileIO*, ::snk::io::TextIOWrapper*> open_1 =
@@ -653,7 +644,7 @@ Any g(Any p)
             SNK_DROP(tmp_3, tmp_30, tmp_31, tmp_32, tmp_33, tmp_34, tmp_35, tmp_36);
             SNK_DROP(tmp_37, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(21);
     t(tmp_38, tmp_39);  SNK_DROP(tmp_38, tmp_39); SNK_CHECK_GC(21);
-    return out_->value;
+    return out_;
 }
 
 // dynamic_paths_files.py's top, which the initialisation runs.

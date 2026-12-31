@@ -1,0 +1,36 @@
+arms: noraise; may allocate: line 23 makes a function value, which allocates
+chosen: noraise; may allocate: line 39 makes a function value, which allocates
+later: noraise; may allocate: line 46 makes a function value, which allocates
+loops: noraise; may allocate: line 57 allocates a list
+after_loop: noraise; may allocate: line 71 makes a function value, which allocates
+handled: noraise; may allocate: line 76 allocates a list
+counted: noraise; may allocate: line 98 makes a function value, which allocates
+nested: noraise; may allocate: line 111 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+nested_later: noraise; may allocate: line 123 makes a function value, which allocates
+parameter: noraise; may allocate: line 133 makes a function value, which allocates
+itself: noraise; may allocate: line 144 makes a function value, which allocates
+subject: noraise; may allocate: line 153 makes a function value, which allocates
+main: noraise; may allocate: line 165 calls arms, which makes a function value, which allocates (line 23)
+$init: noraise; may allocate: line 174 calls main, which calls arms, which makes a function value, which allocates (line 23)
+$start: noraise; may allocate: line 174 calls $init, which calls main, which calls arms, which makes a function value, which allocates (line 23)
+lambda (line 23): noraise; noalloc
+lambda (line 25): noraise; may allocate: line 25 makes an int that has no range (`n` is a local of the enclosing function), which may be a big int, which allocates
+lambda (line 28): noraise; noalloc
+f (line 39): noraise; noalloc
+lambda (line 46): noraise; noalloc
+lambda (line 61): noraise; noalloc
+lambda (line 63): noraise; may allocate: line 63 makes an int that has no range (`w` is a local of the enclosing function), which may be a big int, which allocates
+lambda (line 71): noraise; noalloc
+lambda (line 78): noraise; noalloc
+lambda (line 86): noraise; noalloc
+bump (line 98): noraise; may allocate: line 100 makes an int that has no range (`n` is shared with a closure that assigns it), which may be a big int, which allocates
+lambda (line 101): noraise; noalloc
+inner (line 114): noraise; may allocate: line 115 makes an int that has no range (`y` is a local of the enclosing function), which may be a big int, which allocates
+outer (line 113): noraise; may allocate: line 114 makes a function value, which allocates
+lambda (line 124): noraise; noalloc
+outer (line 123): noraise; may allocate: line 124 makes a function value, which allocates
+lambda (line 133): noraise; noalloc
+g (line 136): noraise; noalloc
+go (line 144): noraise; may allocate: line 145 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+go (line 147): noraise; may allocate: line 148 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+lambda (line 153): noraise; noalloc

@@ -777,8 +777,8 @@ Any _encoding_of(Any file);
 
 // L809: def add_qname(qname):
 struct add_qname_closure_1 {
-    py::Cell<Any>* namespaces;
-    py::Cell<Any>* qnames;
+    Any namespaces;
+    Any qnames;
     Any default_namespace;
     void operator()(Any qname);
 
@@ -910,7 +910,7 @@ void dump(Any elem);
 
 // L1240: def _indent_children(elem, level):
 struct _indent_children_closure_9 {
-    py::Cell<Any>* indentations;
+    Any indentations;
     Any space;
     py::Cell<fn<void(Any, Any)>>* _indent_children;
     void operator()(Any elem, Any level);

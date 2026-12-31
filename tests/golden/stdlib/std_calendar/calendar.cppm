@@ -337,7 +337,7 @@ struct _genexpr_435_20_closure_0 {
 //         a(formatstring(headers, colwidth, c).rstrip()) a('\n'*l) height = max(len(cal) for cal in
 //         row) for j in range(height):
 struct lambda_closure_1 {
-    py::Cell<Any>* colwidth;
+    Any colwidth;
     Any operator()();
     void trace_fields(py::Tracer& t) const;
 };
@@ -352,7 +352,7 @@ struct _genexpr_439_22_closure_2 {
 // L439: (header for k in months) a(formatstring(headers, colwidth, c).rstrip()) a('\n'*l) height =
 //         max(len(cal) for cal in row) for j in range(height):
 struct lambda_closure_3 {
-    py::Cell<Any>* header;
+    Any header;
     Any operator()();
     void trace_fields(py::Tracer& t) const;
 };

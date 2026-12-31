@@ -1139,7 +1139,7 @@ Iterator<Any>* _genexpr_379_30_closure_0::operator()(Any _gen_iter, Any header,
 
 Any lambda_closure_1::operator()()
 {
-    return key->value;
+    return key;
 }
 
 // L372: def key_value_rule(src, pos, out, header, parse_float):
@@ -1147,7 +1147,6 @@ Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float)
 {
     SNK_LIB_FRAME(Any);
 
-    py::Cell<Any>* key = py::make<py::Cell<Any>>();
     static constinit const py::dyn::Site site_flags_1{"flags"};
     static constinit const py::dyn::Site site_is_1{"is_"};
     static constinit const py::dyn::Site site_is_2{"is_"};
@@ -1161,7 +1160,7 @@ Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float)
     static constinit const py::dyn::Site site_get_or_create_nest_1{"get_or_create_nest"};
     static constinit const py::dyn::Site site_flags_4{"flags"};
     static constinit const py::dyn::Site site_set_1{"set"};
-    key->value = py::stored<Any>(key, py::dyn::unbound());
+    Any key = py::dyn::unbound();
     Any value = py::dyn::unbound();
     Any key_parent = py::dyn::unbound();
     Any key_stem = py::dyn::unbound();
@@ -1171,8 +1170,8 @@ Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float)
     Any nest = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), src, pos, out_, header, parse_float, key, value, key_parent,
                     key_stem, abs_key_parent, relative_path_cont_keys, cont_key, nest,
-                    (Any) parse_key_value_pair_1, (std::tuple<Any, Any, Any>) values_1,
-                    (Any) key_value, (Any) tmp_1, (Any) tmp_2, (std::pair<Any, Any>) values_2,
+                    (Any) parse_key_value_pair_1, (std::tuple<Any, Any, Any>) values_1, (Any) tmp_1,
+                    (Any) tmp_2, (std::pair<Any, Any>) values_2,
                     (fn<Iterator<Any>*(Any, Any, fn<Any()>)>) _genexpr_379_30, (Any) snk_u,
                     (Int) tmp_3, (Any) snk_u_1, (Any) tmp_4, (Any) tmp_5, (Any) genexpr_379_30,
                     (Any) _dyn_cont_key_380_4, (py::dyn::Loop) loop_1, (Any) tmp_6, (Any) tmp_7,
@@ -1188,13 +1187,12 @@ Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float)
             py::dyn::item(t, 1), py::dyn::item(t, 2)};
             }(py::dyn::unpacked(parse_key_value_pair_1, 3));  SNK_KEEP(values_1); SNK_CHECK(375);
     pos = std::get<0>(values_1);  SNK_KEEP(pos);
-    Any key_value = std::get<1>(values_1);  SNK_KEEP(key_value);
+    key = std::get<1>(values_1);  SNK_KEEP(key);
     value = std::get<2>(values_1);  SNK_KEEP(value);
-    key->value = py::stored<Any>(key, key_value);
     // L376: key_parent, key_stem = key[:-1], key[-1]
-    Any tmp_1 = py::dyn::getslice(key->value, Any(), py::box(Int(-1)), Any());
+    Any tmp_1 = py::dyn::getslice(key, Any(), py::box(Int(-1)), Any());
             SNK_KEEP(tmp_1); SNK_CHECK(376);
-    Any tmp_2 = py::dyn::getitem(key->value, py::box(Int(-1)));  SNK_KEEP(tmp_2); SNK_CHECK(376);
+    Any tmp_2 = py::dyn::getitem(key, py::box(Int(-1)));  SNK_KEEP(tmp_2); SNK_CHECK(376);
     std::pair<Any, Any> values_2 = std::pair<Any, Any>{tmp_1, tmp_2};  SNK_KEEP(values_2);
     key_parent = values_2.first;  SNK_KEEP(key_parent);
     key_stem = values_2.second;  SNK_KEEP(key_stem);
@@ -1205,7 +1203,7 @@ Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float)
             SNK_KEEP(_genexpr_379_30);
 
     Any snk_u = py::box(Int(1));  SNK_KEEP(snk_u);
-    Int tmp_3 = py::dyn::len(key->value);  SNK_KEEP(tmp_3); SNK_CHECK(379);
+    Int tmp_3 = py::dyn::len(key);  SNK_KEEP(tmp_3); SNK_CHECK(379);
     Any snk_u_1 = py::box(tmp_3);  SNK_KEEP(snk_u_1);
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "range", {snk_u, snk_u_1});
             SNK_KEEP(tmp_4); SNK_CHECK(379);
@@ -1343,7 +1341,7 @@ Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float)
         Any tmp_30 = py::dyn::is_exactly<Output>(out_) ? py::dyn::as_a<Output>(out_)->flags
                 : py::dyn::getattr(site_flags_4, out_);  SNK_KEEP(tmp_30); SNK_CHECK(401);
         Any tmp_31 = py::dyn::method_there(site_set_1, tmp_30);  SNK_KEEP(tmp_31); SNK_CHECK(401);
-        Any tmp_32 = py::dyn::add(header, key->value);  SNK_KEEP(tmp_32); SNK_CHECK(401);
+        Any tmp_32 = py::dyn::add(header, key);  SNK_KEEP(tmp_32); SNK_CHECK(401);
         SNK_REQUIRE(py::var_is_set(_parser::snk_h_set_Zudyncls_FlagsZd_FROZZEN,
                 py::FaultKind::NameError, "name '_dyncls_Flags$_FROZEN' is not defined"), 401);
         py::dyn::run(py::dyn::Op(36), "set/recursive",
@@ -1351,7 +1349,7 @@ Any key_value_rule(Any src, Any pos, Any out_, Any header, Any parse_float)
                 SNK_DROP(tmp_30, tmp_31, tmp_32); SNK_CHECK(401);
     }
             SNK_DROP(_dyn_cont_key_380_4, _genexpr_379_30, abs_key_parent, cont_key);
-            SNK_DROP(genexpr_379_30, header, key, key_parent, key_value, loop_1, out_, parse_float);
+            SNK_DROP(genexpr_379_30, header, key, key_parent, loop_1, out_, parse_float);
             SNK_DROP(parse_key_value_pair_1, relative_path_cont_keys, snk_u, snk_u_1, src, tmp_1);
             SNK_DROP(tmp_15, tmp_16, tmp_17, tmp_2, tmp_4, tmp_5, values_1, values_2);
     py::dyn::setitem(nest, key_stem, value);  SNK_CHECK(402);

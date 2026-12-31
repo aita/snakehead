@@ -52,7 +52,7 @@ SNK_SMALL void show(Any a, Any b = py::box(str("")));
 // L34: def cut():
 struct cut_closure_0 {
     py::Cell<Any>* s;
-    py::Cell<Any>* t;
+    Any t;
     void operator()();
 
     void trace_fields(py::Tracer& t) const;

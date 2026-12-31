@@ -335,7 +335,7 @@ Any w_closure_7::operator()(tuple_of<Any> _dyn_a)
                 //          print("try", i, e)
                 bool tmp_6 = py::dyn::as_bool(
                         py::dyn::run(py::dyn::Op(49), "isinstance",
-                        {py::box(_snk_caught_77_16), exc->value}));  SNK_CHECK(77);
+                        {py::box(_snk_caught_77_16), exc}));  SNK_CHECK(77);
                 if (tmp_6) {
                     e = py::box(_snk_caught_77_16);  SNK_KEEP(e);
                     SNK_TRY {
@@ -384,21 +384,19 @@ Any deco_closure_8::operator()(Any f)
 }
 
 // L71: def retry(times, exc=Exception):
-Any retry(Any times, Any exc_arg)
+Any retry(Any times, Any exc)
 {
-    SNK_DEF("retry", 71, Any);
+    SNK_DEF("retry", 71, Any);  SNK_ROOTS(times, exc, (fn<Any(Any)>) deco, (Any) tmp_2);
 
-    py::Cell<Any>* exc = py::make<py::Cell<Any>>();
-    exc->value = py::shaded(exc_arg);  SNK_ROOTS(times, exc, (fn<Any(Any)>) deco, (Any) tmp_2);
     // L71: Exception
 
-    bool tmp_1 = py::dyn::is_omitted(exc->value);  SNK_CHECK_GC(71);
+    bool tmp_1 = py::dyn::is_omitted(exc);  SNK_CHECK_GC(71);
     if (tmp_1) {
         // L71: Exception
         SNK_REQUIRE(py::var_is_set(dynamic_except_computed::snk_h_set_Zudyndef_retryZd_exc,
                 py::FaultKind::NameError, "name '_dyndef_retry$_exc' is not defined"), 71);
                 SNK_GC();
-        exc->value = py::stored<Any>(exc, dynamic_except_computed::snk_u_Zudyndef_retryZd_exc);
+        exc = dynamic_except_computed::snk_u_Zudyndef_retryZd_exc;  SNK_KEEP(exc);
     }
     fn<Any(Any)> deco = deco_closure_8{times, exc};  SNK_KEEP(deco);
 

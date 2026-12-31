@@ -74,8 +74,7 @@ Any lambda_closure_0::operator()()
 
     static constinit const py::dyn::Site site_clear_1{"clear"};  SNK_ROOTS((Any) tmp_1);
     // L25: big.clear()
-    Any tmp_1 = py::dyn::callmethod(site_clear_1, big->value, {});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
+    Any tmp_1 = py::dyn::callmethod(site_clear_1, big, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
     return tmp_1;
 }
 
@@ -145,21 +144,20 @@ void main()
 {
     SNK_DEF("main", 23, void);
 
-    py::Cell<Any>* big = py::make<py::Cell<Any>>();
     py::Cell<Any>* s = py::make<py::Cell<Any>>();
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_add_1{"add"};
     static constinit const py::dyn::Site site_add_2{"add"};
     static constinit const py::dyn::Site site_add_3{"add"};
     static constinit const py::dyn::Site site_discard_1{"discard"};
-    big->value = py::stored<Any>(big, py::dyn::unbound());
+    Any big = py::dyn::unbound();
     s->value = py::stored<Any>(s, py::dyn::unbound());
     Any t = py::dyn::unbound();
     Any acts = py::dyn::unbound();
     Any r = py::dyn::unbound();
-            SNK_ROOTS(big, s, t, acts, r, (Any) comp, (Any) tmp_1, (Any) tmp_2, (Any) snk_u,
-                    (Int) tmp_3, (list<str>) ops, (str) op, (Any) comp_2, (Any) comp_3, (Any) tmp_4,
-                    (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) snk_u_1, (K*) x);
+            SNK_ROOTS(s, big, t, acts, r, (Any) comp, (Any) tmp_1, (Any) tmp_2, (Int) tmp_3,
+                    (list<str>) ops, (str) op, (Any) comp_2, (Any) comp_3, (Any) tmp_4, (Any) tmp_5,
+                    (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) snk_u, (K*) x);
     Any comp = py::dyn::empty_set();  SNK_KEEP(comp); SNK_CHECK_GC(24);
     for (std::int64_t i = 0; i < 3000; ) {  SNK_GC_POLL(24);
         const std::int64_t i_end_1 = py::range_block_end(i, 3000, 1);
@@ -168,7 +166,7 @@ void main()
                     SNK_CHECK(24);
         }
     }
-    big->value = py::stored<Any>(big, comp);
+    big = comp;  SNK_KEEP(big);
     // L25: ACT.append(lambda: big.clear())
     Any tmp_1 = py::dyn::function(fn<Any()>(lambda_closure_0{big}),
             []() -> const py::dyn::FuncInfo* {
@@ -178,13 +176,12 @@ void main()
             SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
     py::dyn::callmethod(site_append_1, dynamic_set_changed_by_eq::ACT, {tmp_1});  SNK_CHECK(25);
     // L26: big.add(K(-1, 2900))
-    Any tmp_2 = py::dyn::method_there(site_add_1, big->value);  SNK_KEEP(tmp_2); SNK_CHECK(26);
+    Any tmp_2 = py::dyn::method_there(site_add_1, big);  SNK_KEEP(tmp_2); SNK_CHECK(26);
     py::dyn::callmethod(site_add_2, tmp_2, {py::box(py::init(py::make<K>(), -1, 2900))});
             SNK_CHECK_GC(26);
     // L27: print(big, len(big))
-    Any snk_u = big->value;  SNK_KEEP(snk_u);
-    Int tmp_3 = py::dyn::len(big->value);  SNK_KEEP(tmp_3); SNK_CHECK(27);
-    py::print(snk_u, tmp_3);  SNK_CHECK_GC(27);
+    Int tmp_3 = py::dyn::len(big);  SNK_KEEP(tmp_3); SNK_CHECK(27);
+    py::print(big, tmp_3);  SNK_CHECK_GC(27);
     list<str> ops = [] {
         static constexpr py::TextRow snk_rows_[] = {
             "add",
@@ -257,8 +254,8 @@ void main()
                 // L34: ACT[:] = [acts[act]]
                 Any tmp_8 = py::dyn::getitem(acts, py::box(Int(act)));
                         SNK_KEEP(tmp_8); SNK_CHECK(34);
-                Any snk_u_1 = py::box(list<Any>{tmp_8});  SNK_KEEP(snk_u_1);
-                py::dyn::setslice(dynamic_set_changed_by_eq::ACT, Any(), Any(), Any(), snk_u_1);
+                Any snk_u = py::box(list<Any>{tmp_8});  SNK_KEEP(snk_u);
+                py::dyn::setslice(dynamic_set_changed_by_eq::ACT, Any(), Any(), Any(), snk_u);
                         SNK_CHECK(34);
                 K* x = py::init(py::make<K>(), 77, 1);  SNK_KEEP(x);
                 r = Any();  SNK_KEEP(r);
@@ -318,7 +315,7 @@ void main()
                     str tmp_21 = py::exception_str(e);  SNK_CHECK(65);
                     py::print(tmp_21);  SNK_CHECK(65);
                 } SNK_END_GUARD
-                        SNK_DROP(comp_2, comp_3, snk_u_1, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8);
+                        SNK_DROP(comp_2, comp_3, snk_u, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8);
                         SNK_DROP(x); SNK_PASS();
                 py::dyn::setslice(dynamic_set_changed_by_eq::ACT, Any(), Any(), Any(),
                         py::box(list<Any>()));  SNK_CHECK(66);

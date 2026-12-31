@@ -312,7 +312,7 @@ Any decorating_function_closure_0::operator()(Any user_function)
 
     // L118: return _lru_cache_wrapper(user_function, maxsize, typed)
     _lru_cache_wrapper* _lru_cache_wrapper_1 =
-            py::init_rooted(py::make<_lru_cache_wrapper>(), user_function, maxsize->value, typed);
+            py::init_rooted(py::make<_lru_cache_wrapper>(), user_function, maxsize, typed);
             SNK_DROP(user_function); SNK_CHECK(118);
     return py::box(_lru_cache_wrapper_1);
 }
@@ -322,23 +322,20 @@ Any decorating_function_closure_0::operator()(Any user_function)
 //
 // If *maxsize* is set to None, the LRU features are disabled and the cache
 // can grow without bound.
-Any lru_cache(Any maxsize_arg, Any typed)
+Any lru_cache(Any maxsize, Any typed)
 {
     SNK_LIB_FRAME(Any);
+    SNK_ROOTS_IN(py::ctx(), maxsize, typed, (Int) tmp_1, (fn<Any(Any)>) decorating_function);
 
-    py::Cell<Any>* maxsize = py::make<py::Cell<Any>>();
-    maxsize->value = py::shaded(maxsize_arg);
-            SNK_ROOTS_IN(py::ctx(), typed, maxsize, (Int) tmp_1,
-                    (fn<Any(Any)>) decorating_function);
-    if (py::any_is_int(maxsize->value)) {
+    if (py::any_is_int(maxsize)) {
         // L111: maxsize = max(maxsize, 0)
-        Int tmp_1 = py::unbox_int(maxsize->value, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK(111);
-        maxsize->value = py::stored<Any>(maxsize, py::box(py::max_of<Int>(tmp_1, 0)));
-    } else if (!maxsize->value.is_none()) {
+        Int tmp_1 = py::unbox_int(maxsize, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK(111);
+        maxsize = py::box(py::max_of<Int>(tmp_1, 0));  SNK_KEEP(maxsize);
+    } else if (!maxsize.is_none()) {
         // L113: if not callable(maxsize):
         //           raise TypeError("Expected first argument to be an integer, a callable, or
         //         None")
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "callable", {maxsize->value});  SNK_CHECK(113);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "callable", {maxsize});  SNK_CHECK(113);
         bool tmp_3 = py::dyn::truth(tmp_2);  SNK_CHECK(113);
         if (!tmp_3) {
             // L114: raise TypeError("Expected first argument to be an integer, a callable, or
@@ -349,7 +346,7 @@ Any lru_cache(Any maxsize_arg, Any typed)
         }
         // L115: return _lru_cache_wrapper(maxsize, 128, False)   # @lru_cache without parentheses
         _lru_cache_wrapper* _lru_cache_wrapper_1 =
-                py::init_rooted(py::make<_lru_cache_wrapper>(), maxsize->value, py::box(Int(128)),
+                py::init_rooted(py::make<_lru_cache_wrapper>(), maxsize, py::box(Int(128)),
                 py::box(false));  SNK_CHECK(115);
         return py::box(_lru_cache_wrapper_1);
     }

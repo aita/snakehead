@@ -285,8 +285,7 @@ Any lambda_closure_91::operator()()
     SNK_DEF("<lambda>", 141, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L141: next(steps)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(42), "", {steps->value});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(141);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(42), "", {steps});  SNK_KEEP(tmp_1); SNK_CHECK_GC(141);
     return tmp_1;
 }
 
@@ -296,12 +295,11 @@ Any lambda_closure_92::operator()()
 
     static constinit const py::dyn::Site site_nums_1{"nums"};  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
     // L143: [shop.nums, next(each)][1] in s
-    Any tmp_1 = py::dyn::is_exactly<Shop>(shop->value)
-            ? py::dyn::boxed(py::dyn::as_a<Shop>(shop->value)->nums)
-            : py::dyn::getattr(site_nums_1, shop->value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(143);
+    Any tmp_1 = py::dyn::is_exactly<Shop>(shop) ? py::dyn::boxed(py::dyn::as_a<Shop>(shop)->nums)
+            : py::dyn::getattr(site_nums_1, shop);  SNK_KEEP(tmp_1); SNK_CHECK_GC(143);
     Any tmp_2 = py::dyn::run(py::dyn::Op(42), "", {each});  SNK_KEEP(tmp_2); SNK_CHECK_GC(143);
-    Any snk_u = list<Any>{tmp_1, tmp_2}.unchecked(1);  SNK_DROP(tmp_1, tmp_2);
-    bool tmp_3 = py::dyn::is_in(snk_u, s->value);  SNK_CHECK(143);
+    bool tmp_3 = py::dyn::is_in(list<Any>{tmp_1, tmp_2}.unchecked(1), s);
+            SNK_DROP(tmp_1, tmp_2); SNK_CHECK(143);
     return py::box(tmp_3);
 }
 
@@ -310,9 +308,6 @@ void main()
 {
     SNK_DEF("main", 123, void);
 
-    py::Cell<Any>* shop = py::make<py::Cell<Any>>();
-    py::Cell<Any>* s = py::make<py::Cell<Any>>();
-    py::Cell<Any>* steps = py::make<py::Cell<Any>>();
     static constinit const py::dyn::Site site_words_1{"words"};
     static constinit const py::dyn::Site site_names_1{"names"};
     static constinit const py::dyn::Site site_costs_1{"costs"};
@@ -342,66 +337,60 @@ void main()
     static constinit const py::dyn::Site site_items_4{"items"};
     static constinit const py::dyn::Site site_items_5{"items"};
     static constinit const py::dyn::Site site_n_1{"n"};
-    shop->value = py::stored<Any>(shop, py::dyn::unbound());
+    Any shop = py::dyn::unbound();
     Any d = py::dyn::unbound();
-    s->value = py::stored<Any>(s, py::dyn::unbound());
+    Any s = py::dyn::unbound();
     Any keys = py::dyn::unbound();
     Any items = py::dyn::unbound();
-    steps->value = py::stored<Any>(steps, py::dyn::unbound());
-            SNK_ROOTS_GROUPS((shop, s, steps, d, keys, items, (Shop*) shop_1, (Any) tmp_1,
+    Any steps = py::dyn::unbound();
+            SNK_ROOTS_GROUPS((shop, d, s, keys, items, steps, (Shop*) shop_1, (Any) tmp_1,
                     (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
                     (Any) tmp_8, (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) snk_u, (Any) tmp_12,
                     (Any) snk_u_1, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16,
                     (Any) tmp_17, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (Any) tmp_21,
-                    (Any) tmp_22, (std::pair<Any, Any>) values_1, (Any) s_value, (Any) tmp_23,
-                    (Any) tmp_24, (Any) held136_3, (Any) tmp_25, (Any) tmp_26, (Any) tmp_27,
-                    (Any) tmp_28, (Any) tmp_29, (Any) tmp_30, (Any) tmp_31,
-                    (std::tuple<Any, Any, Any>) values_2, (Any) steps_value, (Int) held140,
-                    (Any) held140_2, (Any) held140_3, (Any) tmp_32, (Any) held140_4,
+                    (Any) tmp_22, (std::pair<Any, Any>) values_1, (Any) tmp_23, (Any) tmp_24,
+                    (Any) held136_3, (Any) tmp_25, (Any) tmp_26, (Any) tmp_27, (Any) tmp_28,
+                    (Any) tmp_29, (Any) tmp_30, (Any) tmp_31, (std::tuple<Any, Any, Any>) values_2,
+                    (Int) held140, (Any) held140_2, (Any) held140_3, (Any) tmp_32, (Any) held140_4,
                     (Int) held140_6, (Any) tmp_33, (str) result_2, (Any) each, (Any) tmp_34,
                     (str) result_3, (Any) tmp_35, (Any) tmp_36, (Any) held146, (Any) tmp_37,
-                    (Any) held146_2, (Any) tmp_38, (Any) tmp_39, (Any) tmp_40),
-                    ((Any) tmp_41, (Any) tmp_42, (Any) tmp_43, (Any) tmp_44, (Any) tmp_45,
-                    (Any) tmp_46, (Any) tmp_47, (Any) held146_5));
+                    (Any) held146_2, (Any) tmp_38, (Any) tmp_39, (Any) tmp_40, (Any) tmp_41,
+                    (Any) tmp_42), ((Any) tmp_43, (Any) tmp_44, (Any) tmp_45, (Any) tmp_46,
+                    (Any) tmp_47, (Any) held146_5));
     // L124: shop = Shop()
     Shop* shop_1 = py::init_rooted(py::make<Shop>());  SNK_KEEP(shop_1); SNK_CHECK_GC(124);
-    shop->value = py::stored<Any>(shop, py::box(shop_1));  SNK_GC();
+    shop = py::box(shop_1);  SNK_KEEP(shop); SNK_GC();
     // L125: both("words", shop.words, {"a": 1, "b": 2, "c": 3}, DICT)
-    Any tmp_1 = py::dyn::is_exactly<Shop>(shop->value)
-            ? py::dyn::boxed(py::dyn::as_a<Shop>(shop->value)->words)
-            : py::dyn::getattr(site_words_1, shop->value);  SNK_KEEP(tmp_1); SNK_CHECK_GC(125);
+    Any tmp_1 = py::dyn::is_exactly<Shop>(shop) ? py::dyn::boxed(py::dyn::as_a<Shop>(shop)->words)
+            : py::dyn::getattr(site_words_1, shop);  SNK_KEEP(tmp_1); SNK_CHECK_GC(125);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("a")), py::box(Int(1)), py::box(str("b")), py::box(Int(2)),
             py::box(str("c")), py::box(Int(3))});  SNK_KEEP(tmp_2); SNK_CHECK_GC(125);
     dyn_typed_dict_reads::both("words", tmp_1, tmp_2, dyn_typed_dict_reads::DICT);  SNK_CHECK(125);
     // L126: both("names", shop.names, {3: "x", 1: "y", -1: "z"}, DICT)
-    Any tmp_3 = py::dyn::is_exactly<Shop>(shop->value)
-            ? py::dyn::boxed(py::dyn::as_a<Shop>(shop->value)->names)
-            : py::dyn::getattr(site_names_1, shop->value);  SNK_KEEP(tmp_3); SNK_CHECK_GC(126);
+    Any tmp_3 = py::dyn::is_exactly<Shop>(shop) ? py::dyn::boxed(py::dyn::as_a<Shop>(shop)->names)
+            : py::dyn::getattr(site_names_1, shop);  SNK_KEEP(tmp_3); SNK_CHECK_GC(126);
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(Int(3)), py::box(str("x")), py::box(Int(1)), py::box(str("y")),
             py::box(Int(-1)), py::box(str("z"))});  SNK_KEEP(tmp_4); SNK_CHECK_GC(126);
     dyn_typed_dict_reads::both("names", tmp_3, tmp_4, dyn_typed_dict_reads::DICT);  SNK_CHECK(126);
     // L127: both("costs", shop.costs, {"a": 1.5, "b": 2.0}, DICT)
-    Any tmp_5 = py::dyn::is_exactly<Shop>(shop->value)
-            ? py::dyn::boxed(py::dyn::as_a<Shop>(shop->value)->costs)
-            : py::dyn::getattr(site_costs_1, shop->value);  SNK_KEEP(tmp_5); SNK_CHECK_GC(127);
+    Any tmp_5 = py::dyn::is_exactly<Shop>(shop) ? py::dyn::boxed(py::dyn::as_a<Shop>(shop)->costs)
+            : py::dyn::getattr(site_costs_1, shop);  SNK_KEEP(tmp_5); SNK_CHECK_GC(127);
     Any tmp_6 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("a")), py::box(1.5), py::box(str("b")), py::box(2.0)});
             SNK_KEEP(tmp_6); SNK_CHECK_GC(127);
     dyn_typed_dict_reads::both("costs", tmp_5, tmp_6, dyn_typed_dict_reads::DICT);  SNK_CHECK(127);
     // L128: both("lists", shop.lists, {"a": [1, 2], "b": []}, DICT)
-    Any tmp_7 = py::dyn::is_exactly<Shop>(shop->value)
-            ? py::dyn::boxed(py::dyn::as_a<Shop>(shop->value)->lists)
-            : py::dyn::getattr(site_lists_1, shop->value);  SNK_KEEP(tmp_7); SNK_CHECK_GC(128);
+    Any tmp_7 = py::dyn::is_exactly<Shop>(shop) ? py::dyn::boxed(py::dyn::as_a<Shop>(shop)->lists)
+            : py::dyn::getattr(site_lists_1, shop);  SNK_KEEP(tmp_7); SNK_CHECK_GC(128);
     Any tmp_8 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("a")), py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}),
             py::box(str("b")), py::box(list<Any>())});  SNK_KEEP(tmp_8); SNK_CHECK_GC(128);
     dyn_typed_dict_reads::both("lists", tmp_7, tmp_8, dyn_typed_dict_reads::DICT);  SNK_CHECK(128);
     // L129: both("places", shop.places, {(0, 1): "p", (1, 0): "q"}, DICT)
-    Any tmp_9 = py::dyn::is_exactly<Shop>(shop->value)
-            ? py::dyn::boxed(py::dyn::as_a<Shop>(shop->value)->places)
-            : py::dyn::getattr(site_places_1, shop->value);  SNK_KEEP(tmp_9); SNK_CHECK_GC(129);
+    Any tmp_9 = py::dyn::is_exactly<Shop>(shop) ? py::dyn::boxed(py::dyn::as_a<Shop>(shop)->places)
+            : py::dyn::getattr(site_places_1, shop);  SNK_KEEP(tmp_9); SNK_CHECK_GC(129);
     Any tmp_10 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(std::pair<Any, Any>{py::box(Int(0)), py::box(Int(1))}), py::box(str("p")),
             py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(0))}), py::box(str("q"))});
@@ -409,9 +398,8 @@ void main()
     dyn_typed_dict_reads::both("places", tmp_9, tmp_10, dyn_typed_dict_reads::DICT);
             SNK_CHECK(129);
     // L130: both("nested", shop.nested, {"a": {"b": 1}, "c": {}}, DICT)
-    Any tmp_11 = py::dyn::is_exactly<Shop>(shop->value)
-            ? py::dyn::boxed(py::dyn::as_a<Shop>(shop->value)->nested)
-            : py::dyn::getattr(site_nested_1, shop->value);  SNK_KEEP(tmp_11); SNK_CHECK_GC(130);
+    Any tmp_11 = py::dyn::is_exactly<Shop>(shop) ? py::dyn::boxed(py::dyn::as_a<Shop>(shop)->nested)
+            : py::dyn::getattr(site_nested_1, shop);  SNK_KEEP(tmp_11); SNK_CHECK_GC(130);
     Any snk_u = py::box(str("a"));  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_12 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("b")), py::box(Int(1))});
             SNK_KEEP(tmp_12); SNK_CHECK_GC(130);
@@ -422,62 +410,52 @@ void main()
     dyn_typed_dict_reads::both("nested", tmp_11, tmp_14, dyn_typed_dict_reads::DICT);
             SNK_CHECK(130);
     // L131: both("items", shop.items, {"i": Item("i", 1)}, DICT)
-    Any tmp_15 = py::dyn::is_exactly<Shop>(shop->value)
-            ? py::dyn::boxed(py::dyn::as_a<Shop>(shop->value)->items)
-            : py::dyn::getattr(site_items_1, shop->value);  SNK_KEEP(tmp_15); SNK_CHECK_GC(131);
+    Any tmp_15 = py::dyn::is_exactly<Shop>(shop) ? py::dyn::boxed(py::dyn::as_a<Shop>(shop)->items)
+            : py::dyn::getattr(site_items_1, shop);  SNK_KEEP(tmp_15); SNK_CHECK_GC(131);
     Any tmp_16 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("i")), py::box(py::init_fresh(py::make<Item>(), "i", 1))});
             SNK_KEEP(tmp_16); SNK_CHECK_GC(131);
     dyn_typed_dict_reads::both("items", tmp_15, tmp_16, dyn_typed_dict_reads::DICT);
             SNK_CHECK(131);
     // L132: both("flags", shop.flags, {1: True, 2: False}, DICT)
-    Any tmp_17 = py::dyn::is_exactly<Shop>(shop->value)
-            ? py::dyn::boxed(py::dyn::as_a<Shop>(shop->value)->flags)
-            : py::dyn::getattr(site_flags_1, shop->value);  SNK_KEEP(tmp_17); SNK_CHECK_GC(132);
+    Any tmp_17 = py::dyn::is_exactly<Shop>(shop) ? py::dyn::boxed(py::dyn::as_a<Shop>(shop)->flags)
+            : py::dyn::getattr(site_flags_1, shop);  SNK_KEEP(tmp_17); SNK_CHECK_GC(132);
     Any tmp_18 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(Int(1)), py::box(true), py::box(Int(2)), py::box(false)});
             SNK_KEEP(tmp_18); SNK_CHECK_GC(132);
     dyn_typed_dict_reads::both("flags", tmp_17, tmp_18, dyn_typed_dict_reads::DICT);
             SNK_CHECK(132);
     // L133: both("empty", shop.empty, {}, DICT)
-    Any tmp_19 = py::dyn::is_exactly<Shop>(shop->value)
-            ? py::dyn::boxed(py::dyn::as_a<Shop>(shop->value)->empty)
-            : py::dyn::getattr(site_empty_1, shop->value);  SNK_KEEP(tmp_19); SNK_CHECK_GC(133);
+    Any tmp_19 = py::dyn::is_exactly<Shop>(shop) ? py::dyn::boxed(py::dyn::as_a<Shop>(shop)->empty)
+            : py::dyn::getattr(site_empty_1, shop);  SNK_KEEP(tmp_19); SNK_CHECK_GC(133);
     Any tmp_20 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_20); SNK_CHECK_GC(133);
     dyn_typed_dict_reads::both("empty", tmp_19, tmp_20, dyn_typed_dict_reads::DICT);
             SNK_CHECK(133);
     // L135: d, s = shop.words, shop.nums
-    Any tmp_21 = py::dyn::is_exactly<Shop>(shop->value)
-            ? py::dyn::boxed(py::dyn::as_a<Shop>(shop->value)->words)
-            : py::dyn::getattr(site_words_2, shop->value);  SNK_KEEP(tmp_21); SNK_CHECK_GC(135);
-    Any tmp_22 = py::dyn::is_exactly<Shop>(shop->value)
-            ? py::dyn::boxed(py::dyn::as_a<Shop>(shop->value)->nums)
-            : py::dyn::getattr(site_nums_1, shop->value);  SNK_KEEP(tmp_22); SNK_CHECK_GC(135);
+    Any tmp_21 = py::dyn::is_exactly<Shop>(shop) ? py::dyn::boxed(py::dyn::as_a<Shop>(shop)->words)
+            : py::dyn::getattr(site_words_2, shop);  SNK_KEEP(tmp_21); SNK_CHECK_GC(135);
+    Any tmp_22 = py::dyn::is_exactly<Shop>(shop) ? py::dyn::boxed(py::dyn::as_a<Shop>(shop)->nums)
+            : py::dyn::getattr(site_nums_1, shop);  SNK_KEEP(tmp_22); SNK_CHECK_GC(135);
     std::pair<Any, Any> values_1 = std::pair<Any, Any>{tmp_21, tmp_22};  SNK_KEEP(values_1);
     d = values_1.first;  SNK_KEEP(d);
-    Any s_value = values_1.second;  SNK_KEEP(s_value);
-    s->value = py::stored<Any>(s, s_value);
+    s = values_1.second;  SNK_KEEP(s);
     // L136: print(shop.words is d, shop.nums is s, shop.same(d), id(shop.words) == id(d), d is
     //         shop.empty)
-    Any tmp_23 = py::dyn::is_exactly<Shop>(shop->value)
-            ? py::dyn::boxed(py::dyn::as_a<Shop>(shop->value)->words)
-            : py::dyn::getattr(site_words_3, shop->value);  SNK_KEEP(tmp_23); SNK_CHECK_GC(136);
+    Any tmp_23 = py::dyn::is_exactly<Shop>(shop) ? py::dyn::boxed(py::dyn::as_a<Shop>(shop)->words)
+            : py::dyn::getattr(site_words_3, shop);  SNK_KEEP(tmp_23); SNK_CHECK_GC(136);
     bool held136 = py::dyn::is_same(tmp_23, d);  SNK_CHECK_GC(136);
-    Any tmp_24 = py::dyn::is_exactly<Shop>(shop->value)
-            ? py::dyn::boxed(py::dyn::as_a<Shop>(shop->value)->nums)
-            : py::dyn::getattr(site_nums_2, shop->value);  SNK_KEEP(tmp_24); SNK_CHECK_GC(136);
-    bool held136_2 = py::dyn::is_same(tmp_24, s->value);  SNK_CHECK_GC(136);
-    Any held136_3 = py::dyn::callmethod(site_same_1, shop->value, {d});
+    Any tmp_24 = py::dyn::is_exactly<Shop>(shop) ? py::dyn::boxed(py::dyn::as_a<Shop>(shop)->nums)
+            : py::dyn::getattr(site_nums_2, shop);  SNK_KEEP(tmp_24); SNK_CHECK_GC(136);
+    bool held136_2 = py::dyn::is_same(tmp_24, s);  SNK_CHECK_GC(136);
+    Any held136_3 = py::dyn::callmethod(site_same_1, shop, {d});
             SNK_KEEP(held136_3); SNK_CHECK(136);
-    Any tmp_25 = py::dyn::is_exactly<Shop>(shop->value)
-            ? py::dyn::boxed(py::dyn::as_a<Shop>(shop->value)->words)
-            : py::dyn::getattr(site_words_4, shop->value);  SNK_KEEP(tmp_25); SNK_CHECK_GC(136);
+    Any tmp_25 = py::dyn::is_exactly<Shop>(shop) ? py::dyn::boxed(py::dyn::as_a<Shop>(shop)->words)
+            : py::dyn::getattr(site_words_4, shop);  SNK_KEEP(tmp_25); SNK_CHECK_GC(136);
     Any tmp_26 = py::dyn::id_of(tmp_25);  SNK_KEEP(tmp_26); SNK_CHECK(136);
     Any tmp_27 = py::dyn::id_of(d);  SNK_KEEP(tmp_27); SNK_CHECK(136);
     bool held136_4 = py::dyn::eq(tmp_26, tmp_27);  SNK_CHECK(136);
-    Any tmp_28 = py::dyn::is_exactly<Shop>(shop->value)
-            ? py::dyn::boxed(py::dyn::as_a<Shop>(shop->value)->empty)
-            : py::dyn::getattr(site_empty_2, shop->value);  SNK_KEEP(tmp_28); SNK_CHECK_GC(136);
+    Any tmp_28 = py::dyn::is_exactly<Shop>(shop) ? py::dyn::boxed(py::dyn::as_a<Shop>(shop)->empty)
+            : py::dyn::getattr(site_empty_2, shop);  SNK_KEEP(tmp_28); SNK_CHECK_GC(136);
     bool held136_5 = py::dyn::is_same(d, tmp_28);  SNK_CHECK_GC(136);
     py::print_in_turn(held136, held136_2, held136_3, held136_4, held136_5);  SNK_CHECK_GC(136);
     // L137: keys, items, steps = d.keys(), d.items(), iter(d)
@@ -488,12 +466,11 @@ void main()
             SNK_KEEP(values_2);
     keys = std::get<0>(values_2);  SNK_KEEP(keys); SNK_GC();
     items = std::get<1>(values_2);  SNK_KEEP(items); SNK_GC();
-    Any steps_value = std::get<2>(values_2);  SNK_KEEP(steps_value); SNK_GC();
-    steps->value = py::stored<Any>(steps, steps_value);
-    py::dyn::run(py::dyn::Op(42), "", {steps->value});  SNK_CHECK_GC(138);
-    static_cast<void>(py::dyn::is_exactly_plainly<Shop>(shop->value)
-            ? (py::dyn::as_a<Shop>(shop->value)->grow() , Any())
-            : py::dyn::callmethod(site_grow_1, shop->value, {}));  SNK_CHECK_GC(139);
+    steps = std::get<2>(values_2);  SNK_KEEP(steps); SNK_GC();
+    py::dyn::run(py::dyn::Op(42), "", {steps});  SNK_CHECK_GC(138);
+    static_cast<void>(py::dyn::is_exactly_plainly<Shop>(shop)
+            ? (py::dyn::as_a<Shop>(shop)->grow() , Any())
+            : py::dyn::callmethod(site_grow_1, shop, {}));  SNK_CHECK_GC(139);
     // L140: print(len(d), d["new"], list(keys), list(items)[-1], 100 in s, len(s))
     Int held140 = py::dyn::len(d);  SNK_KEEP(held140); SNK_CHECK(140);
     Any held140_2 = py::dyn::getitem(d, py::box(str("new")));
@@ -504,8 +481,8 @@ void main()
             SNK_KEEP(tmp_32); SNK_CHECK_GC(140);
     Any held140_4 = py::dyn::getitem(tmp_32, py::box(Int(-1)));
             SNK_KEEP(held140_4); SNK_CHECK_GC(140);
-    bool held140_5 = py::dyn::is_in(py::box(Int(100)), s->value);  SNK_CHECK_GC(140);
-    Int held140_6 = py::dyn::len(s->value);  SNK_KEEP(held140_6); SNK_CHECK(140);
+    bool held140_5 = py::dyn::is_in(py::box(Int(100)), s);  SNK_CHECK_GC(140);
+    Int held140_6 = py::dyn::len(s);  SNK_KEEP(held140_6); SNK_CHECK(140);
     py::print_in_turn(held140, held140_2, held140_3, held140_4, held140_5, held140_6);
             SNK_CHECK_GC(140);
     // L141: print(result(lambda: next(steps)))
@@ -518,66 +495,58 @@ void main()
     str result_2 = dyn_typed_dict_reads::result(tmp_33, tuple_of<Any>());
             SNK_KEEP(result_2); SNK_CHECK_GC(141);
     py::print(result_2);  SNK_CHECK_GC(141);
-    Any each = py::dyn::iterator_of(s->value);  SNK_KEEP(each); SNK_CHECK_GC(142);
+    Any each = py::dyn::iterator_of(s);  SNK_KEEP(each); SNK_CHECK_GC(142);
     // L143: print(result(lambda: [shop.nums, next(each)][1] in s))
     Any tmp_34 = py::dyn::function(fn<Any()>(lambda_closure_92{shop, each, s}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", nullptr, 0};
             return &info; }(),
             [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
-            SNK_KEEP(tmp_34); SNK_DROP(d, each, items, keys, result_2, s, s_value, shop_1);
-            SNK_DROP(held136_3, held140_2, held140_3, held140_4, snk_u, snk_u_1, steps);
-            SNK_DROP(steps_value, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_15);
-            SNK_DROP(tmp_16, tmp_17, tmp_18, tmp_19, tmp_2, tmp_20, tmp_21, tmp_22);
-            SNK_DROP(tmp_23, tmp_24, tmp_25, tmp_26, tmp_27, tmp_28, tmp_29, tmp_3);
-            SNK_DROP(tmp_30, tmp_31, tmp_32, tmp_33, tmp_4, tmp_5, tmp_6, tmp_7);
-            SNK_DROP(tmp_8, tmp_9, values_1, values_2); SNK_CHECK_GC(143);
+            SNK_KEEP(tmp_34); SNK_DROP(d, each, items, keys, result_2, s, shop_1, held136_3);
+            SNK_DROP(held140_2, held140_3, held140_4, snk_u, snk_u_1, steps, tmp_1, tmp_10);
+            SNK_DROP(tmp_11, tmp_12, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18);
+            SNK_DROP(tmp_19, tmp_2, tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25);
+            SNK_DROP(tmp_26, tmp_27, tmp_28, tmp_29, tmp_3, tmp_30, tmp_31, tmp_32);
+            SNK_DROP(tmp_33, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, values_1);
+            SNK_DROP(values_2); SNK_CHECK_GC(143);
     str result_3 = dyn_typed_dict_reads::result(tmp_34, tuple_of<Any>());
             SNK_KEEP(result_3); SNK_DROP(tmp_34); SNK_CHECK_GC(143);
     py::print(result_3);  SNK_DROP(result_3); SNK_CHECK_GC(143);
     // L145: shop.lists["a"].append(3)
-    Any tmp_35 = py::dyn::is_exactly<Shop>(shop->value)
-            ? py::dyn::boxed(py::dyn::as_a<Shop>(shop->value)->lists)
-            : py::dyn::getattr(site_lists_2, shop->value);  SNK_KEEP(tmp_35); SNK_CHECK_GC(145);
+    Any tmp_35 = py::dyn::is_exactly<Shop>(shop) ? py::dyn::boxed(py::dyn::as_a<Shop>(shop)->lists)
+            : py::dyn::getattr(site_lists_2, shop);  SNK_KEEP(tmp_35); SNK_CHECK_GC(145);
     Any tmp_36 = py::dyn::getitem(tmp_35, py::box(str("a")));
             SNK_KEEP(tmp_36); SNK_DROP(tmp_35); SNK_CHECK_GC(145);
     py::dyn::callmethod(site_append_1, tmp_36, {py::box(Int(3))});
             SNK_DROP(tmp_36); SNK_CHECK_GC(145);
     // L146: print(shop.lists, shop.nested["a"], shop.nested["a"] is shop.nested["a"],
     //         shop.items["i"] is shop.items["i"], shop.items["i"].n)
-    Any held146 = py::dyn::is_exactly<Shop>(shop->value)
-            ? py::dyn::boxed(py::dyn::as_a<Shop>(shop->value)->lists)
-            : py::dyn::getattr(site_lists_3, shop->value);  SNK_KEEP(held146); SNK_CHECK_GC(146);
-    Any tmp_37 = py::dyn::is_exactly<Shop>(shop->value)
-            ? py::dyn::boxed(py::dyn::as_a<Shop>(shop->value)->nested)
-            : py::dyn::getattr(site_nested_2, shop->value);  SNK_KEEP(tmp_37); SNK_CHECK_GC(146);
+    Any held146 = py::dyn::is_exactly<Shop>(shop) ? py::dyn::boxed(py::dyn::as_a<Shop>(shop)->lists)
+            : py::dyn::getattr(site_lists_3, shop);  SNK_KEEP(held146); SNK_CHECK_GC(146);
+    Any tmp_37 = py::dyn::is_exactly<Shop>(shop) ? py::dyn::boxed(py::dyn::as_a<Shop>(shop)->nested)
+            : py::dyn::getattr(site_nested_2, shop);  SNK_KEEP(tmp_37); SNK_CHECK_GC(146);
     Any held146_2 = py::dyn::getitem(tmp_37, py::box(str("a")));
             SNK_KEEP(held146_2); SNK_DROP(tmp_37); SNK_CHECK_GC(146);
-    Any tmp_38 = py::dyn::is_exactly<Shop>(shop->value)
-            ? py::dyn::boxed(py::dyn::as_a<Shop>(shop->value)->nested)
-            : py::dyn::getattr(site_nested_3, shop->value);  SNK_KEEP(tmp_38); SNK_CHECK_GC(146);
+    Any tmp_38 = py::dyn::is_exactly<Shop>(shop) ? py::dyn::boxed(py::dyn::as_a<Shop>(shop)->nested)
+            : py::dyn::getattr(site_nested_3, shop);  SNK_KEEP(tmp_38); SNK_CHECK_GC(146);
     Any tmp_39 = py::dyn::getitem(tmp_38, py::box(str("a")));
             SNK_KEEP(tmp_39); SNK_DROP(tmp_38); SNK_CHECK_GC(146);
-    Any tmp_40 = py::dyn::is_exactly<Shop>(shop->value)
-            ? py::dyn::boxed(py::dyn::as_a<Shop>(shop->value)->nested)
-            : py::dyn::getattr(site_nested_4, shop->value);  SNK_KEEP(tmp_40); SNK_CHECK_GC(146);
+    Any tmp_40 = py::dyn::is_exactly<Shop>(shop) ? py::dyn::boxed(py::dyn::as_a<Shop>(shop)->nested)
+            : py::dyn::getattr(site_nested_4, shop);  SNK_KEEP(tmp_40); SNK_CHECK_GC(146);
     Any tmp_41 = py::dyn::getitem(tmp_40, py::box(str("a")));
             SNK_KEEP(tmp_41); SNK_DROP(tmp_40); SNK_CHECK_GC(146);
     bool held146_3 = py::dyn::is_same(tmp_39, tmp_41);  SNK_DROP(tmp_39, tmp_41); SNK_CHECK_GC(146);
-    Any tmp_42 = py::dyn::is_exactly<Shop>(shop->value)
-            ? py::dyn::boxed(py::dyn::as_a<Shop>(shop->value)->items)
-            : py::dyn::getattr(site_items_3, shop->value);  SNK_KEEP(tmp_42); SNK_CHECK_GC(146);
+    Any tmp_42 = py::dyn::is_exactly<Shop>(shop) ? py::dyn::boxed(py::dyn::as_a<Shop>(shop)->items)
+            : py::dyn::getattr(site_items_3, shop);  SNK_KEEP(tmp_42); SNK_CHECK_GC(146);
     Any tmp_43 = py::dyn::getitem(tmp_42, py::box(str("i")));
             SNK_KEEP(tmp_43); SNK_DROP(tmp_42); SNK_CHECK_GC(146);
-    Any tmp_44 = py::dyn::is_exactly<Shop>(shop->value)
-            ? py::dyn::boxed(py::dyn::as_a<Shop>(shop->value)->items)
-            : py::dyn::getattr(site_items_4, shop->value);  SNK_KEEP(tmp_44); SNK_CHECK_GC(146);
+    Any tmp_44 = py::dyn::is_exactly<Shop>(shop) ? py::dyn::boxed(py::dyn::as_a<Shop>(shop)->items)
+            : py::dyn::getattr(site_items_4, shop);  SNK_KEEP(tmp_44); SNK_CHECK_GC(146);
     Any tmp_45 = py::dyn::getitem(tmp_44, py::box(str("i")));
             SNK_KEEP(tmp_45); SNK_DROP(tmp_44); SNK_CHECK_GC(146);
     bool held146_4 = py::dyn::is_same(tmp_43, tmp_45);  SNK_DROP(tmp_43, tmp_45); SNK_CHECK_GC(146);
-    Any tmp_46 = py::dyn::is_exactly<Shop>(shop->value)
-            ? py::dyn::boxed(py::dyn::as_a<Shop>(shop->value)->items)
-            : py::dyn::getattr(site_items_5, shop->value);
+    Any tmp_46 = py::dyn::is_exactly<Shop>(shop) ? py::dyn::boxed(py::dyn::as_a<Shop>(shop)->items)
+            : py::dyn::getattr(site_items_5, shop);
             SNK_KEEP(tmp_46); SNK_DROP(shop); SNK_CHECK_GC(146);
     Any tmp_47 = py::dyn::getitem(tmp_46, py::box(str("i")));
             SNK_KEEP(tmp_47); SNK_DROP(tmp_46); SNK_CHECK_GC(146);

@@ -99,8 +99,7 @@ void cut_closure_0::operator()()
     SNK_DEF("cut", 34, void);  SNK_ROOTS((Any) tmp_1);
 
     // L36: s &= t
-    Any tmp_1 = py::dyn::arith(py::dyn::Op(60), s->value, t->value);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
+    Any tmp_1 = py::dyn::arith(py::dyn::Op(60), s->value, t);  SNK_KEEP(tmp_1); SNK_CHECK_GC(36);
     s->value = py::stored<Any>(s, tmp_1);  SNK_CHECK(36);
 }
 
@@ -110,17 +109,16 @@ void main()
     SNK_DEF("main", 30, void);
 
     py::Cell<Any>* s = py::make<py::Cell<Any>>();
-    py::Cell<Any>* t = py::make<py::Cell<Any>>();
     static constinit const py::dyn::Site site_add_1{"add"};
     static constinit const py::dyn::Site site_add_2{"add"};
     static constinit const py::dyn::Site site_update_1{"update"};
     s->value = py::stored<Any>(s, py::dyn::unbound());
-    t->value = py::stored<Any>(t, py::dyn::unbound());
+    Any t = py::dyn::unbound();
     Any d = py::dyn::unbound();
             SNK_ROOTS(s, t, d, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-                    (Any) tmp_6, (Any) tmp_7, (fn<void()>) cut, (Any) tmp_8, (Any) a, (Any) tmp_10,
-                    (Any) tmp_11, (Any) snk_u, (Any) tmp_12, (Any) snk_u_1, (Any) tmp_13, (Any) a_1,
-                    (Any) b, (Any) tmp_16, (Any) tmp_17);
+                    (Any) tmp_6, (fn<void()>) cut, (Any) tmp_7, (Any) a, (Any) tmp_9, (Any) tmp_10,
+                    (Any) snk_u, (Any) tmp_11, (Any) snk_u_1, (Any) tmp_12, (Any) a_1, (Any) b,
+                    (Any) tmp_15, (Any) tmp_16);
     // L31: s = {K(1), K(2), K(3)}
     Any tmp_1 = py::box(py::init(py::make<K>(), 1));  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
     Any tmp_2 = py::box(py::init(py::make<K>(), 2));  SNK_KEEP(tmp_2); SNK_CHECK_GC(31);
@@ -131,48 +129,46 @@ void main()
     // L32: t = {K(3), K(1)}
     Any tmp_5 = py::box(py::init(py::make<K>(), 3));  SNK_KEEP(tmp_5); SNK_CHECK_GC(32);
     Any tmp_6 = py::box(py::init(py::make<K>(), 1));  SNK_KEEP(tmp_6); SNK_CHECK_GC(32);
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "set_of", {tmp_5, tmp_6});
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(32);
-    t->value = py::stored<Any>(t, tmp_7);  SNK_CHECK(32);
+    t = py::dyn::run(py::dyn::Op(49), "set_of", {tmp_5, tmp_6});  SNK_KEEP(t); SNK_CHECK_GC(32);
 
     fn<void()> cut = cut_closure_0{s, t};  SNK_KEEP(cut);
 
     dynamic_set_small_table::ACT.append(cut);  SNK_CHECK(38);
     // L39: show(K(3) in s, s)
-    Any tmp_8 = py::box(py::init(py::make<K>(), 3));  SNK_KEEP(tmp_8); SNK_CHECK_GC(39);
-    bool tmp_9 = py::dyn::is_in(tmp_8, s->value);  SNK_CHECK(39);
-    Any a = py::box(tmp_9);  SNK_KEEP(a); SNK_GC();
+    Any tmp_7 = py::box(py::init(py::make<K>(), 3));  SNK_KEEP(tmp_7); SNK_CHECK_GC(39);
+    bool tmp_8 = py::dyn::is_in(tmp_7, s->value);  SNK_CHECK(39);
+    Any a = py::box(tmp_8);  SNK_KEEP(a); SNK_GC();
     dynamic_set_small_table::show(a, s->value);  SNK_CHECK(39);
     dynamic_set_small_table::ACT.append(cut);  SNK_CHECK(40);
     // L41: s.add(K(4))
-    Any tmp_10 = py::dyn::method_there(site_add_1, s->value);  SNK_KEEP(tmp_10); SNK_CHECK(41);
-    py::dyn::callmethod(site_add_2, tmp_10, {py::box(py::init(py::make<K>(), 4))});
+    Any tmp_9 = py::dyn::method_there(site_add_1, s->value);  SNK_KEEP(tmp_9); SNK_CHECK(41);
+    py::dyn::callmethod(site_add_2, tmp_9, {py::box(py::init(py::make<K>(), 4))});
             SNK_CHECK_GC(41);
     dynamic_set_small_table::show(s->value, py::box(str("")));  SNK_CHECK_GC(42);
     // L43: d = {K(1): 1, K(2): 2, K(3): 3}
-    Any tmp_11 = py::box(py::init(py::make<K>(), 1));  SNK_KEEP(tmp_11); SNK_CHECK_GC(43);
+    Any tmp_10 = py::box(py::init(py::make<K>(), 1));  SNK_KEEP(tmp_10); SNK_CHECK_GC(43);
     Any snk_u = py::box(Int(1));  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_12 = py::box(py::init(py::make<K>(), 2));  SNK_KEEP(tmp_12); SNK_CHECK_GC(43);
+    Any tmp_11 = py::box(py::init(py::make<K>(), 2));  SNK_KEEP(tmp_11); SNK_CHECK_GC(43);
     Any snk_u_1 = py::box(Int(2));  SNK_KEEP(snk_u_1); SNK_GC();
-    Any tmp_13 = py::box(py::init(py::make<K>(), 3));  SNK_KEEP(tmp_13); SNK_CHECK_GC(43);
+    Any tmp_12 = py::box(py::init(py::make<K>(), 3));  SNK_KEEP(tmp_12); SNK_CHECK_GC(43);
     d = py::dyn::run(py::dyn::Op(49), "dict_of",
-            {tmp_11, snk_u, tmp_12, snk_u_1, tmp_13, py::box(Int(3))});
+            {tmp_10, snk_u, tmp_11, snk_u_1, tmp_12, py::box(Int(3))});
             SNK_KEEP(d); SNK_CHECK_GC(43);
     // L44: show(d == d, d != d)
-    bool tmp_14 = py::dyn::eq(d, d);  SNK_CHECK(44);
-    Any a_1 = py::box(tmp_14);  SNK_KEEP(a_1); SNK_GC();
-    bool tmp_15 = py::dyn::ne(d, d);  SNK_CHECK(44);
-    Any b = py::box(tmp_15);  SNK_KEEP(b); SNK_GC();
+    bool tmp_13 = py::dyn::eq(d, d);  SNK_CHECK(44);
+    Any a_1 = py::box(tmp_13);  SNK_KEEP(a_1); SNK_GC();
+    bool tmp_14 = py::dyn::ne(d, d);  SNK_CHECK(44);
+    Any b = py::box(tmp_14);  SNK_KEEP(b); SNK_GC();
     dynamic_set_small_table::show(a_1, b);  SNK_CHECK(44);
     py::dyn::callmethod(site_update_1, s->value, {d});  SNK_CHECK(45);
     dynamic_set_small_table::show(s->value, py::box(str("")));  SNK_CHECK_GC(46);
     // L47: show(set(d), frozenset(d))
-    Any tmp_16 = py::dyn::run(py::dyn::Op(49), "set", {d});  SNK_KEEP(tmp_16); SNK_CHECK_GC(47);
-    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "frozenset", {d});
-            SNK_KEEP(tmp_17); SNK_DROP(a, a_1, b, cut, d, s, snk_u, snk_u_1);
-            SNK_DROP(t, tmp_1, tmp_10, tmp_11, tmp_12, tmp_13, tmp_2, tmp_3);
-            SNK_DROP(tmp_4, tmp_5, tmp_6, tmp_7, tmp_8); SNK_CHECK_GC(47);
-    dynamic_set_small_table::show(tmp_16, tmp_17);  SNK_CHECK(47);
+    Any tmp_15 = py::dyn::run(py::dyn::Op(49), "set", {d});  SNK_KEEP(tmp_15); SNK_CHECK_GC(47);
+    Any tmp_16 = py::dyn::run(py::dyn::Op(49), "frozenset", {d});
+            SNK_KEEP(tmp_16); SNK_DROP(a, a_1, b, cut, d, s, snk_u, snk_u_1);
+            SNK_DROP(t, tmp_1, tmp_10, tmp_11, tmp_12, tmp_2, tmp_3, tmp_4);
+            SNK_DROP(tmp_5, tmp_6, tmp_7, tmp_9); SNK_CHECK_GC(47);
+    dynamic_set_small_table::show(tmp_15, tmp_16);  SNK_CHECK(47);
 }
 
 // dynamic_set_small_table.py's top, which the initialisation runs.

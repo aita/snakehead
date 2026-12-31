@@ -2118,73 +2118,73 @@ g 380
 381 82 return w
 f 369 384 72 deco
 387 71 def retry(times, exc=Exception):
-403 72 def deco(f):
-406 84 return deco
-g 410
-411 84 return deco
-f 388 413 71 retry
-420 87 @retry(2, ValueError)
-425 89 return int(s)
-f 421 427 87 parsed
-433 25 print(attempt(lambda: 1 / 0), attempt(lambda: {}["k"], KeyError), attempt(lambda: {}["k"], (ValueError, LookupError)))
-f 434 441 25 <lambda>
-f 444 452 25 <lambda>
-f 455 463 25 <lambda>
-465 26 print(attempt(lambda: int("x"), KeyError), attempt(lambda: open("/nope/x"), KeyError), attempt(lambda: (3).foo, KeyError), attempt(lambda: 5, KeyError))
-f 466 472 26 <lambda>
-f 475 495 26 <lambda>
-f 498 505 26 <lambda>
-f 508 512 26 <lambda>
-515 3 def attempt(f, exc=Exception, log=print, **kw):
-520 0 
-538 3 def attempt(f, exc=Exception, log=print, **kw):
-g 551
-552 3 def attempt(f, exc=Exception, log=print, **kw):
-563 25 print(attempt(lambda: 1 / 0), attempt(lambda: {}["k"], KeyError), attempt(lambda: {}["k"], (ValueError, LookupError)))
-g 566
-567 25 print(attempt(lambda: 1 / 0), attempt(lambda: {}["k"], KeyError), attempt(lambda: {}["k"], (ValueError, LookupError)))
-g 573
-574 25 print(attempt(lambda: 1 / 0), attempt(lambda: {}["k"], KeyError), attempt(lambda: {}["k"], (ValueError, LookupError)))
-g 580
-581 25 print(attempt(lambda: 1 / 0), attempt(lambda: {}["k"], KeyError), attempt(lambda: {}["k"], (ValueError, LookupError)))
-589 26 print(attempt(lambda: int("x"), KeyError), attempt(lambda: open("/nope/x"), KeyError), attempt(lambda: (3).foo, KeyError), attempt(lambda: 5, KeyError))
-g 592
-593 26 print(attempt(lambda: int("x"), KeyError), attempt(lambda: open("/nope/x"), KeyError), attempt(lambda: (3).foo, KeyError), attempt(lambda: 5, KeyError))
-g 599
-600 26 print(attempt(lambda: int("x"), KeyError), attempt(lambda: open("/nope/x"), KeyError), attempt(lambda: (3).foo, KeyError), attempt(lambda: 5, KeyError))
-g 606
-607 26 print(attempt(lambda: int("x"), KeyError), attempt(lambda: open("/nope/x"), KeyError), attempt(lambda: (3).foo, KeyError), attempt(lambda: 5, KeyError))
-g 613
-614 26 print(attempt(lambda: int("x"), KeyError), attempt(lambda: open("/nope/x"), KeyError), attempt(lambda: (3).foo, KeyError), attempt(lambda: 5, KeyError))
-619 38 print(nested(ValueError), nested(KeyError))
-624 47 errors = (KeyError,)
-627 51 R().go()
-629 54 ERRS = (KeyError, ValueError)
-632 55 try:
-634 56 {}["a"]
-l 633 637
-640 57 except ERRS as e:
-644 58 print(repr(e))
-l 648 653
-l 654 656
-660 57 except ERRS as e:
-l 638 662
-664 61 def default(errs=ERRS):
-667 68 default()
-669 71 def retry(times, exc=Exception):
-675 87 @retry(2, ValueError)
-g 683
-684 87 @retry(2, ValueError)
-692 92 print(parsed("4"))
-695 93 try:
-696 94 parsed("x")
-l 696 697
-698 96 print("gave up:", e)
-l 701 704
-l 705 707
-l 698 708
-710 99 through(ValueError)
-f 516 711 1 <module>
-715 3 def attempt(f, exc=Exception, log=print, **kw):
-g 780
-781 3 def attempt(f, exc=Exception, log=print, **kw):
+401 72 def deco(f):
+404 84 return deco
+g 408
+409 84 return deco
+f 388 411 71 retry
+418 87 @retry(2, ValueError)
+423 89 return int(s)
+f 419 425 87 parsed
+431 25 print(attempt(lambda: 1 / 0), attempt(lambda: {}["k"], KeyError), attempt(lambda: {}["k"], (ValueError, LookupError)))
+f 432 439 25 <lambda>
+f 442 450 25 <lambda>
+f 453 461 25 <lambda>
+463 26 print(attempt(lambda: int("x"), KeyError), attempt(lambda: open("/nope/x"), KeyError), attempt(lambda: (3).foo, KeyError), attempt(lambda: 5, KeyError))
+f 464 470 26 <lambda>
+f 473 493 26 <lambda>
+f 496 503 26 <lambda>
+f 506 510 26 <lambda>
+513 3 def attempt(f, exc=Exception, log=print, **kw):
+518 0 
+536 3 def attempt(f, exc=Exception, log=print, **kw):
+g 549
+550 3 def attempt(f, exc=Exception, log=print, **kw):
+561 25 print(attempt(lambda: 1 / 0), attempt(lambda: {}["k"], KeyError), attempt(lambda: {}["k"], (ValueError, LookupError)))
+g 564
+565 25 print(attempt(lambda: 1 / 0), attempt(lambda: {}["k"], KeyError), attempt(lambda: {}["k"], (ValueError, LookupError)))
+g 571
+572 25 print(attempt(lambda: 1 / 0), attempt(lambda: {}["k"], KeyError), attempt(lambda: {}["k"], (ValueError, LookupError)))
+g 578
+579 25 print(attempt(lambda: 1 / 0), attempt(lambda: {}["k"], KeyError), attempt(lambda: {}["k"], (ValueError, LookupError)))
+587 26 print(attempt(lambda: int("x"), KeyError), attempt(lambda: open("/nope/x"), KeyError), attempt(lambda: (3).foo, KeyError), attempt(lambda: 5, KeyError))
+g 590
+591 26 print(attempt(lambda: int("x"), KeyError), attempt(lambda: open("/nope/x"), KeyError), attempt(lambda: (3).foo, KeyError), attempt(lambda: 5, KeyError))
+g 597
+598 26 print(attempt(lambda: int("x"), KeyError), attempt(lambda: open("/nope/x"), KeyError), attempt(lambda: (3).foo, KeyError), attempt(lambda: 5, KeyError))
+g 604
+605 26 print(attempt(lambda: int("x"), KeyError), attempt(lambda: open("/nope/x"), KeyError), attempt(lambda: (3).foo, KeyError), attempt(lambda: 5, KeyError))
+g 611
+612 26 print(attempt(lambda: int("x"), KeyError), attempt(lambda: open("/nope/x"), KeyError), attempt(lambda: (3).foo, KeyError), attempt(lambda: 5, KeyError))
+617 38 print(nested(ValueError), nested(KeyError))
+622 47 errors = (KeyError,)
+625 51 R().go()
+627 54 ERRS = (KeyError, ValueError)
+630 55 try:
+632 56 {}["a"]
+l 631 635
+638 57 except ERRS as e:
+642 58 print(repr(e))
+l 646 651
+l 652 654
+658 57 except ERRS as e:
+l 636 660
+662 61 def default(errs=ERRS):
+665 68 default()
+667 71 def retry(times, exc=Exception):
+673 87 @retry(2, ValueError)
+g 681
+682 87 @retry(2, ValueError)
+690 92 print(parsed("4"))
+693 93 try:
+694 94 parsed("x")
+l 694 695
+696 96 print("gave up:", e)
+l 699 702
+l 703 705
+l 696 706
+708 99 through(ValueError)
+f 514 709 1 <module>
+713 3 def attempt(f, exc=Exception, log=print, **kw):
+g 778
+779 3 def attempt(f, exc=Exception, log=print, **kw):

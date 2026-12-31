@@ -106,7 +106,7 @@ SNK_SMALL Any popped(Any d);
 
 // L141: lambda:
 struct lambda_closure_91 {
-    py::Cell<Any>* steps;
+    Any steps;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
@@ -114,9 +114,9 @@ struct lambda_closure_91 {
 
 // L143: lambda:
 struct lambda_closure_92 {
-    py::Cell<Any>* shop;
+    Any shop;
     Any each;
-    py::Cell<Any>* s;
+    Any s;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;

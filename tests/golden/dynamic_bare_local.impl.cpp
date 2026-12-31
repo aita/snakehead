@@ -49,7 +49,7 @@ Any lambda_closure_0::operator()()
     SNK_DEF_LEAF("<lambda>", 28, Any);
 
     // L28: n
-    Any tmp_1 = py::dyn::free(n->value, "n");  SNK_CHECK(28);
+    Any tmp_1 = py::dyn::free(n, "n");  SNK_CHECK(28);
     return tmp_1;
 }
 
@@ -58,7 +58,7 @@ Any lambda_closure_1::operator()()
     SNK_DEF_LEAF("<lambda>", 28, Any);
 
     // L28: s
-    Any tmp_1 = py::dyn::free(s->value, "s");  SNK_CHECK(28);
+    Any tmp_1 = py::dyn::free(s, "s");  SNK_CHECK(28);
     return tmp_1;
 }
 
@@ -67,7 +67,7 @@ Any lambda_closure_2::operator()()
     SNK_DEF_LEAF("<lambda>", 28, Any);
 
     // L28: l
-    Any tmp_1 = py::dyn::free(l->value, "l");  SNK_CHECK(28);
+    Any tmp_1 = py::dyn::free(l, "l");  SNK_CHECK(28);
     return tmp_1;
 }
 
@@ -76,7 +76,7 @@ Any lambda_closure_3::operator()()
     SNK_DEF_LEAF("<lambda>", 28, Any);
 
     // L28: n
-    Any tmp_1 = py::dyn::free(n->value, "n");  SNK_CHECK(28);
+    Any tmp_1 = py::dyn::free(n, "n");  SNK_CHECK(28);
     return tmp_1;
 }
 
@@ -85,7 +85,7 @@ Any lambda_closure_4::operator()()
     SNK_DEF_LEAF("<lambda>", 28, Any);
 
     // L28: s
-    Any tmp_1 = py::dyn::free(s->value, "s");  SNK_CHECK(28);
+    Any tmp_1 = py::dyn::free(s, "s");  SNK_CHECK(28);
     return tmp_1;
 }
 
@@ -94,7 +94,7 @@ Any lambda_closure_5::operator()()
     SNK_DEF_LEAF("<lambda>", 28, Any);
 
     // L28: l
-    Any tmp_1 = py::dyn::free(l->value, "l");  SNK_CHECK(28);
+    Any tmp_1 = py::dyn::free(l, "l");  SNK_CHECK(28);
     return tmp_1;
 }
 
@@ -103,18 +103,15 @@ void sometimes(bool c)
 {
     SNK_DEF("sometimes", 20, void);
 
-    py::Cell<Any>* n = py::make<py::Cell<Any>>();
-    py::Cell<Any>* s = py::make<py::Cell<Any>>();
-    py::Cell<Any>* l = py::make<py::Cell<Any>>();
-    n->value = py::stored<Any>(n, py::dyn::unbound());
-    s->value = py::stored<Any>(s, py::dyn::unbound());
-    l->value = py::stored<Any>(l, py::dyn::unbound());
+    Any n = py::dyn::unbound();
+    Any s = py::dyn::unbound();
+    Any l = py::dyn::unbound();
             SNK_ROOTS(n, s, l, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (py::shadow::ErasedWide) held,
                     (Any) read, (str) tmp_8);
     if (c) {
-        n->value = py::stored<Any>(n, py::box(Int(1)));  SNK_GC();
-        s->value = py::stored<Any>(s, py::box(str("a")));  SNK_GC();
-        l->value = py::stored<Any>(l, py::box(list<Any>{n->value}));  SNK_GC();
+        n = py::box(Int(1));  SNK_KEEP(n); SNK_GC();
+        s = py::box(str("a"));  SNK_KEEP(s); SNK_GC();
+        l = py::box(list<Any>{n});  SNK_KEEP(l); SNK_GC();
     }
     // L28: for read in [lambda: n, lambda: s, lambda: l]:
     //          try:
@@ -153,9 +150,9 @@ void sometimes(bool c)
     }
     SNK_TRY {
         // L34: print(n, s, l)
-        Any tmp_5 = py::dyn::bound(n->value, "n");  SNK_CHECK(34);
-        Any tmp_6 = py::dyn::bound(s->value, "s");  SNK_CHECK(34);
-        Any tmp_7 = py::dyn::bound(l->value, "l");  SNK_CHECK(34);
+        Any tmp_5 = py::dyn::bound(n, "n");  SNK_CHECK(34);
+        Any tmp_6 = py::dyn::bound(s, "s");  SNK_CHECK(34);
+        Any tmp_7 = py::dyn::bound(l, "l");  SNK_CHECK(34);
         py::print(tmp_5, tmp_6, tmp_7);  SNK_CHECK_GC(34);
     } SNK_EXCEPT(UnboundLocalError, e) {
         // L36: print(e)

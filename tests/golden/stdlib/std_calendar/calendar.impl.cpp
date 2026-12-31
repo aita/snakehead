@@ -1358,8 +1358,6 @@ str TextCalendar::formatyear(Int theyear, Int w, Int l, Int c, Int m)
 {
     SNK_LIB_FRAME(str);
 
-    py::Cell<Any>* colwidth = py::make<py::Cell<Any>>();
-    py::Cell<Any>* header = py::make<py::Cell<Any>>();
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_center_1{"center"};
     static constinit const py::dyn::Site site_center_2{"center"};
@@ -1368,10 +1366,10 @@ str TextCalendar::formatyear(Int theyear, Int w, Int l, Int c, Int m)
     static constinit const py::dyn::Site site_append_3{"append"};
     static constinit const py::dyn::Site site_append_4{"append"};
     static constinit const py::dyn::Site site_join_1{"join"};
-    colwidth->value = py::stored<Any>(colwidth, py::dyn::unbound());
+    Any colwidth = py::dyn::unbound();
     Any v = py::dyn::unbound();
     Any a = py::dyn::unbound();
-    header->value = py::stored<Any>(header, py::dyn::unbound());
+    Any header = py::dyn::unbound();
     Any i = py::dyn::unbound();
     Any row = py::dyn::unbound();
     Any months = py::dyn::unbound();
@@ -1385,7 +1383,7 @@ str TextCalendar::formatyear(Int theyear, Int w, Int l, Int c, Int m)
     l = py::max_of<Int>(1, l);
     c = py::max_of<Int>(2, c);
             SNK_ROOTS_GROUPS_IN(py::ctx(),
-                    (this, theyear, w, l, c, m, colwidth, header, v, a, i, row, months, names,
+                    (this, theyear, w, l, c, m, colwidth, v, a, header, i, row, months, names,
                     headers, height, j, weeks, cal, (str) tmp_1, (Any) tmp_2, (Any) tmp_3,
                     (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (str) value_1, (str) formatweekheader_1,
                     (list<Any>) yeardays2calendar_1, (Any) counted431_24,
@@ -1400,15 +1398,15 @@ str TextCalendar::formatyear(Int theyear, Int w, Int l, Int c, Int m)
                     (py::RangeLoop<true>) _dyn_j_445_12_range_1, (Int) _dyn_j_445_12_big_1,
                     (Any) _dyn_cal_447_16, (py::dyn::Loop) loop_2, (Int) tmp_21, (Any) tmp_23,
                     (str) formatweek_1), ((str) formatstring_3, (str) value_5));
-    colwidth->value = py::stored<Any>(colwidth,
-            py::box(py::own::sub<1>(py::own::mul<1>(w + 1, Int(7)), Int(1))));
+    colwidth = py::box(py::own::sub<1>(py::own::mul<1>(w + 1, Int(7)), Int(1)));
+            SNK_KEEP(colwidth);
     v = py::box(list<Any>());  SNK_KEEP(v);
     a = py::dyn::getattr(site_append_1, v);  SNK_KEEP(a); SNK_CHECK(427);
     // L428: a(repr(theyear).center(colwidth*m+c*(m-1)).rstrip())
     str tmp_1 = py::to_str(theyear);  SNK_KEEP(tmp_1); SNK_CHECK(428);
     Any tmp_2 = py::dyn::method_there(site_center_1, py::box(tmp_1));
             SNK_KEEP(tmp_2); SNK_CHECK(428);
-    Any tmp_3 = py::dyn::mul(colwidth->value, py::box(m));  SNK_KEEP(tmp_3); SNK_CHECK(428);
+    Any tmp_3 = py::dyn::mul(colwidth, py::box(m));  SNK_KEEP(tmp_3); SNK_CHECK(428);
     Any tmp_4 = py::dyn::add(tmp_3, py::box(py::own::mul<2>(c, m - 1)));
             SNK_KEEP(tmp_4); SNK_CHECK(428);
     Any tmp_5 = py::dyn::callmethod(site_center_2, tmp_2, {tmp_4});
@@ -1420,7 +1418,7 @@ str TextCalendar::formatyear(Int theyear, Int w, Int l, Int c, Int m)
     py::dyn::call(a, {py::box(value_1)});  SNK_CHECK(429);
     // L430: header = self.formatweekheader(w)
     str formatweekheader_1 = formatweekheader(w);  SNK_KEEP(formatweekheader_1); SNK_CHECK(430);
-    header->value = py::stored<Any>(header, py::box(formatweekheader_1));
+    header = py::box(formatweekheader_1);  SNK_KEEP(header);
     std::int64_t count431_24 = 0;
     // L431: for (i, row) in enumerate(self.yeardays2calendar(theyear, m)):
     //           # months in this row
@@ -1477,7 +1475,7 @@ str TextCalendar::formatyear(Int theyear, Int w, Int l, Int c, Int m)
                 SNK_KEEP(genexpr_435_20);
         names = genexpr_435_20;  SNK_KEEP(names);
         // L437: a(formatstring(names, colwidth, c).rstrip())
-        Int tmp_15 = py::dyn::to_int(colwidth->value);  SNK_KEEP(tmp_15); SNK_CHECK(437);
+        Int tmp_15 = py::dyn::to_int(colwidth);  SNK_KEEP(tmp_15); SNK_CHECK(437);
         str formatstring_1 = calendar::formatstring(names, tmp_15, c);
                 SNK_KEEP(formatstring_1); SNK_CHECK(437);
         py::dyn::call(a, {py::box(formatstring_1.rstrip())});  SNK_CHECK(437);
@@ -1492,7 +1490,7 @@ str TextCalendar::formatyear(Int theyear, Int w, Int l, Int c, Int m)
                 _genexpr_439_22(tmp_16, lambda_closure_3{header}));  SNK_KEEP(genexpr_439_22);
         headers = genexpr_439_22;  SNK_KEEP(headers);
         // L440: a(formatstring(headers, colwidth, c).rstrip())
-        Int tmp_17 = py::dyn::to_int(colwidth->value);  SNK_KEEP(tmp_17); SNK_CHECK(440);
+        Int tmp_17 = py::dyn::to_int(colwidth);  SNK_KEEP(tmp_17); SNK_CHECK(440);
         str formatstring_2 = calendar::formatstring(headers, tmp_17, c);
                 SNK_KEEP(formatstring_2); SNK_CHECK(440);
         py::dyn::call(a, {py::box(formatstring_2.rstrip())});  SNK_CHECK(440);
@@ -1592,7 +1590,7 @@ str TextCalendar::formatyear(Int theyear, Int w, Int l, Int c, Int m)
                 }
                         SNK_DROP(_dyn_cal_447_16, loop_2); SNK_CHECK(447);
                 // L452: a(formatstring(weeks, colwidth, c).rstrip())
-                Int tmp_25 = py::dyn::to_int(colwidth->value);  SNK_CHECK(452);
+                Int tmp_25 = py::dyn::to_int(colwidth);  SNK_CHECK(452);
                 str formatstring_3 = calendar::formatstring(weeks, tmp_25, c);
                         SNK_KEEP(formatstring_3); SNK_CHECK(452);
                 py::dyn::call(a, {py::box(formatstring_3.rstrip())});
@@ -1641,7 +1639,7 @@ Iterator<Any>* _genexpr_435_20_closure_0::operator()(Any _gen_iter, fn<Any()> _g
 //         row) for j in range(height):
 Any lambda_closure_1::operator()()
 {
-    return colwidth->value;
+    return colwidth;
 }
 
 // L439: (header for k in months) a(formatstring(headers, colwidth, c).rstrip()) a('\n'*l) height =
@@ -1655,7 +1653,7 @@ Iterator<Any>* _genexpr_439_22_closure_2::operator()(Any _gen_iter, fn<Any()> _g
 //         max(len(cal) for cal in row) for j in range(height):
 Any lambda_closure_3::operator()()
 {
-    return header->value;
+    return header;
 }
 
 // L487: def formatday(self, day: int, weekday: int) -> str:
