@@ -124,12 +124,15 @@ let begins_nothing ~known (b : stmt list) =
     | Call (Builtin { bk = Append; _ }, xs, _) -> all e xs
     | Call (Builtin { bk = AnyGet t; _ }, [ a ], _) -> plain t && e a
     | Call (Builtin { bk = Runtime; info = { bcall = CFunc "snakehead::abs_int"; _ } }, [ a ], _) -> e a   (* (abs() of an int) *)
+    | Call (Builtin { bk = Runtime; info = { bcall = CFunc ("snakehead::same_object" | "snakehead::dyn::own_list"); _ } }, xs, _) -> all e xs
     | _ -> false in
   let list_place (a : expr) i = (match a.ty with TList _ | TArray _ -> true | _ -> false) && e a && e i in
   (* (a built-in exception of no arguments, or of numbers and strings) *)
   let raised (x : expr) = match x.e with
     | Call (Builtin { bk = Runtime; info = { bcall = CFunc f; _ } }, xs, _) ->
-      String.starts_with ~prefix:"snakehead::exception_with<" f && all (fun (a : expr) -> plain a.ty && e a) xs
+      (* (each is boxed as an Any, one of the exception's args) *)
+      let unboxed (a : expr) = match a.e with Call (Builtin { bk = AnyBox; _ }, [ y ], _) -> y | _ -> a in
+      String.starts_with ~prefix:"snakehead::exception_with<" f && all (fun (a : expr) -> let a = unboxed a in plain a.ty && e a) xs
     | _ -> false in
   let rec st (s : stmt) = match s.s with
     | Assign (_, a) | Unpack (_, a) | ExprStmt a -> e a
@@ -150,6 +153,8 @@ let begins_nothing ~known (b : stmt list) =
    whatever a later pass makes of the body. *)
 let leaves : (string, unit) Hashtbl.t = Hashtbl.create 64
 
+let rec every_override (m : meth) = List.concat_map (fun o -> o :: every_override o) m.moverrides
+
 let find_leaves (p : program) =
   Hashtbl.reset leaves;
   largest_value := List.fold_left (fun n c -> if c.value then max n (value_bytes (TClass c)) else n) 0 (program_classes p);
@@ -167,9 +172,10 @@ let find_leaves (p : program) =
   (* the room of each: its own frame and those of all that it calls. None: it counts, or is being asked about (a recursion counts) *)
   let rooms = Hashtbl.create 256 in
   let called = function
-    | Func f -> Some (func_key f)
-    | Method m when not m.mvirtual && m.mhost = None -> Some (meth_key m)
-    | _ -> None in
+    | Func f -> [ func_key f ]
+    (* (a virtual one: whichever of them it comes to) *)
+    | Method m when List.for_all (fun (m : meth) -> m.mhost = None) (m :: every_override m) -> List.map meth_key (m :: every_override m)
+    | _ -> [] in
   (* what a loop of the runtime may call each round (sorted()'s key, a comparison): it counts where it calls a function, since only
      a caller that counts has a safe point after a call that allocates, and that loop has none of its own *)
   let given = Hashtbl.create 64 and got = Hashtbl.create 64 in
@@ -194,7 +200,10 @@ let find_leaves (p : program) =
         | Some all ->
           List.fold_left (fun most (ps, b) ->
               let below = ref 0 in
-              let known callee = not (Hashtbl.mem given key) && match Option.bind (called callee) room with Some n -> below := !below + n; true | None -> false in
+              let known callee = not (Hashtbl.mem given key) && match List.map room (called callee) with
+                | [] -> false
+                | rooms when List.mem None rooms -> false
+                | rooms -> below := !below + List.fold_left (fun n r -> max n (Option.get r)) 0 rooms; true in
               match most with
               | Some n when begins_nothing ~known b ->
                 let own = frame_bytes ~whole:false ps b + !below in
@@ -1283,7 +1292,7 @@ let exception_texts (e : expr) : meth list =
 
 (* A dict's views and clear() run no method of its keys. *)
 let runs_no_key = function
-  | CMethod ("keys" | "values" | "items" | "keys_view" | "values_view" | "items_view" | "clear") -> true
+  | CMethod ("keys" | "values" | "items" | "keys_view" | "values_view" | "items_view" | "clear") | CFunc ("snakehead::same_object" | "snakehead::dyn::own_list") -> true
   | _ -> false
 
 (* What the runtime runs of the program's code inside the operation [e] itself raises: those
@@ -1527,7 +1536,7 @@ let dc_factory_allocates (f : field) =
   Printf.sprintf "allocates a %s (the default_factory of field %s)" what f.fname
 
 (* Every override of [m], and theirs: what a call of [m] may dispatch to. *)
-let rec all_overrides (m : meth) = List.concat_map (fun o -> o :: all_overrides o) m.moverrides
+let all_overrides = every_override
 
 (* The functions and methods a thread may stop in (find_stops, below), by key. *)
 let stopping : (string, unit) Hashtbl.t = Hashtbl.create 64

@@ -1634,7 +1634,7 @@ public:
             return unfilled<list>();
         list out = with_room(static_cast<std::size_t>(count));
         if (count != 0)
-            out.o_->items.assign(static_cast<std::size_t>(count), x);
+            out.o_->items.fill_new(static_cast<std::size_t>(count), x);
         return out;
     }
     // [x for _ in range(n)] of a constant x: raises nothing, and more than the memory holds is the fatal error
@@ -1645,7 +1645,7 @@ public:
         if (count <= 0)
             return list();
         list out = with_room(static_cast<std::size_t>(count));
-        out.o_->items.assign(static_cast<std::size_t>(count), x);
+        out.o_->items.fill_new(static_cast<std::size_t>(count), x);
         return out;
     }
     static list repeated(const list& a, std::int64_t n, std::uint64_t count)

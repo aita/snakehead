@@ -2154,6 +2154,20 @@ public:
         write_size(n);
     }
 
+    // n elements v of a list just made with room for them (list<T>::with_room), whose place is all 0
+    SNAKEHEAD_INLINE void fill_new(std::size_t n, const T& v)
+    {
+        if constexpr (std::is_trivially_copyable_v<T> && (sizeof(T) == 8 || sizeof(T) == 16)) {
+            std::uint64_t words[sizeof(T) / 8];
+            std::memcpy(words, static_cast<const void*>(&v), sizeof(T));
+            if ((words[0] | words[sizeof(T) / 8 - 1]) == 0) {
+                write_size(n);
+                return;
+            }
+        }
+        assign(n, v);
+    }
+
     // the block, and the elements' pointer into it, which a moving collector's update of
     // buffer_ leaves behind (docs/design/moving_gc.md, 4.2). Called after the elements are
     // traced: a compaction updates the fields before it moves the blocks, so the elements are

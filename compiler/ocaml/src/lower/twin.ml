@@ -1265,11 +1265,14 @@ let attempt ?(typed = false) st code = match code () with
 
 (* The quick way through the function whose body is [body], to be before it; [] where there is none *)
 let before fx (m : module_) ~(global : expr -> C.expr option) ~(self : cls option) ~static ~counts ~recursive (sg : signature) (body : stmt list) : C.stmt list =
-  if not (allowed ()) || recursive || body = []
+  let typed = not (Hashtbl.mem Semantic.Types.dynamic_mods m.mod_name) in
+  let puts = ref false in
+  if typed then List.iter (iter_stmt (fun (s : stmt) -> match s.s with SetIndex _ -> puts := true | _ -> ())) body;
+  if not (allowed ()) || recursive || body = [] || (typed && not !puts)
      || List.exists (fun (p : param) -> p.pvar.boxed || p.pvar.vglobal <> None) sg.params
      || (match self with Some c -> not (plain_class c) | None -> false) then []
   else begin
-    let typed = not (Hashtbl.mem Semantic.Types.dynamic_mods m.mod_name) in
+    let names = Hashtbl.copy fx.names in
     let counted = if counts then 1 else 0 in
     let self = match self with Some c when not static -> Some (object_ c (id "this")) | Some c -> Some (Class c) | None -> None in
     let one kinds =
@@ -1281,7 +1284,10 @@ let before fx (m : module_) ~(global : expr -> C.expr option) ~(self : cls optio
             | (p : param) :: ps -> argument st env p.pname p.pty (id p.pvar.cname_) (fun env v -> bind env ps ((p.pvar.vid, v) :: vars)) in
           bind (around ?self ~counted ret) sg.params []) in
     match ways ~unfinished:(id "true") one with
-    | [] -> []
+    | [] ->
+      (* (the body's names are as if nothing had been tried) *)
+      if typed then (Hashtbl.reset fx.names; Hashtbl.iter (Hashtbl.replace fx.names) names);
+      []
     | code -> line (C.Comment [ "The quick way, which leaves for the body below where a value is not what it takes." ]) :: code
   end
 
