@@ -58,6 +58,30 @@ def read(text: str) -> dict[str, set[str]]:
     return table
 
 
+def as_written(sets: dict[str, set[str]]) -> dict[str, set[str]]:
+    """The sets by the names of the source: the compiler gives a decorated def f a name of its own, _decorated_f (a method m
+    of C: _decorated_module_C_m), and its f is the decorator's wrapper copied for it, at the same line. The record's f is
+    the def; what it has of a wrapper is under the wrapper's own name and line."""
+    names: dict[tuple[str, str], set[str]] = {}   # (of the functions at a line of a file)
+    for key in sets:
+        kind, *rest = key.split(" ")
+        if kind in "vru":
+            names.setdefault((rest[0], rest[1]), set()).add(rest[2])
+    source_name = {(*place, made): name for place, there in names.items() for made in there if made.startswith("_decorated_")
+                   for name in there if name != made and made.endswith("_" + name)}
+    copies = {(file, line, name) for (file, line, _), name in source_name.items()}
+    written = {}
+    for key, types in sets.items():
+        kind, *rest = key.split(" ")
+        function = tuple(rest[:3])
+        if kind in "vru" and function in copies:
+            continue
+        if kind in "vru" and function in source_name:
+            key = " ".join([kind, *rest[:2], source_name[function], *rest[3:]])
+        written[key] = types
+    return written
+
+
 def outside(recorded: dict[str, set[str]], sets: dict[str, set[str]]) -> tuple[int, list[str]]:
     """How many names were compared, and the recorded types that are in no set."""
     reached = {" ".join(k.split(" ")[1:4]) for k in sets if k[0] in "vr"}
@@ -133,7 +157,7 @@ def check(snakehead: Path, path: Path, tmp: str) -> tuple[str, int, list[str]]:
         return "not recorded", 0, []
     if not out.exists():
         return "not recorded", 0, []
-    compared, bad = outside(read(out.read_text(encoding="utf-8")), sets)
+    compared, bad = outside(read(out.read_text(encoding="utf-8")), as_written(sets))
     return ("FAIL" if bad else "ok"), compared, bad
 
 
@@ -290,7 +314,7 @@ def main() -> int:
                     failed += 1
                     print(f"FAIL are-we-fast-yet, {name}: {sets if isinstance(sets, str) else 'not recorded'}")
                     continue
-                compared, bad = outside(read(out.read_text(encoding="utf-8")), sets)
+                compared, bad = outside(read(out.read_text(encoding="utf-8")), as_written(sets))
                 names += compared
                 counts["ok" if not bad else "FAIL"] = counts.get("ok" if not bad else "FAIL", 0) + 1
                 if bad:
