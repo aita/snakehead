@@ -15064,6 +15064,7 @@ and check_return fs loc (v : A.expr option) =
          warn_return_any rejects returning it where the result is not Any *)
       if target <> TAny && mypy_reads_as_any v then
         error v.loc "returning getattr()'s result directly: mypy --strict reads it as Any (warn_return_any); assign it to an annotated variable first";
+      let x = if target = TNone then call_alone x else x in
       let x = expect_ty v.loc ~target (as_iterator target x) in
       Some (match fctx.meth with
           | Some { mname = "__eq__" | "__ne__"; _ } when fs.outer = None -> Dunders.answer x
