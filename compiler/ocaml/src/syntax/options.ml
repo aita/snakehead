@@ -77,6 +77,8 @@ let table =
     flag Machine "pgo" ~cpp:true;
     flag Machine "no-interrupt-checks" ~cpp:true;
     valued Machine "jobs" (Text "a number");
+    valued Machine "against" (Text "a file");
+    flag Machine "objects" ~cpp:true;
     flag Machine "explain" ~cpp:true;
     flag Machine "timings" ~cpp:true;
     valued Machine "report" (Several reports) ]
@@ -88,6 +90,8 @@ let table =
        valued Machine "certificates" (Text "a file");
        valued Machine "dump-cpp-tree" (Text "a file");
        valued Machine "uses" (Text "a file");
+       valued Machine "library-cpp" (Text "a form of the library");
+       valued Machine "unit" (Text "a module");
        valued Machine "no-opt" (Flag_or "the rewrites' names") ~key:"opt=..." ]
      @ List.map (flag Machine) [ "for-tests"; "from-hir"; "analyse"; "host-glue"; "value-classes"; "no-ast-compare"; "no-relations"; "emit-annotated" ])
 

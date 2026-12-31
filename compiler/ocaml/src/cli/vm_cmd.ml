@@ -319,8 +319,12 @@ let import_all ~name ~root ?(rewrite = fun _ -> None) files =
 (* `snakehead build --lib --vm FILE`: the image of a module, or of the package in a directory, alone, which a program
    loads while it runs (importlib.import_module; docs/design/loading.md, 3). It is compiled as the import of a
    program that has no other statement, and that program is left out. *)
-let vm_module ~(project : Semantic.Project.t) ~for_tests ~out file =
+let vm_module ~(project : Semantic.Project.t) ~for_tests ?against ~out file =
   let name, dir, file, files = module_files file in
+  (* (before it is compiled, by its source alone: the image does not depend on what the file says) *)
+  Option.iter (fun path ->
+      let given = Driver.Given_out.read path in
+      List.iter (fun (_, f) -> Syntax.Diag.file := f; Driver.Given_out.check given (Syntax.Parse.module_ (Syntax.Parse.read_file f))) files) (Option.join against);
   let root = Filename.concat dir "<load>.py" in
   import_all ~name ~root files ~rewrite:(fun path ->
       if for_tests && path = file then let source = Syntax.Parse.read_file path in Some (source, Driver.Tests.rewrite (Syntax.Parse.module_ source))

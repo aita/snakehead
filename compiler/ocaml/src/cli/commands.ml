@@ -33,7 +33,7 @@ let table = [
     about = "Prints where the result is: in DIR/<compiler>-<system>-<profile>/ (--build-dir DIR, default build), or\n\
              where -o says. Without --vm or --target=wasm it is an executable compiled from C++.\n\
              A second build compiles only what changed. `build --pgo FILE -- ARGS` runs the program with ARGS.\n";
-    takes = [ "o"; "vm"; "native"; "standalone"; "target"; "lib"; "pack"; "pgo"; "shvm"; "no-interrupt-checks"; "timings"; "from-hir"; "uses"; "host-glue"; "for-tests" ] @ compiling @ reading };
+    takes = [ "o"; "vm"; "native"; "standalone"; "target"; "lib"; "pack"; "pgo"; "shvm"; "no-interrupt-checks"; "timings"; "from-hir"; "uses"; "host-glue"; "for-tests"; "against" ] @ compiling @ reading };
   { name = "check"; args = "FILE"; summary = "report what would not compile; build nothing"; sources = true;
     about = "The tree is compared with CPython's ast when python is present.\n";
     takes = [ "report"; "target"; "native-bits"; "certificates"; "write-record"; "emit-annotated"; "no-ast-compare" ] @ reading };
@@ -61,15 +61,17 @@ let table = [
     takes = [ "check"; "project"; "runtime"; "cc"; "build-dir" ] };
   { name = "symbolize"; args = "PROG.js [REPORT]"; summary = "name the lines in an error report of a WebAssembly build"; sources = false;
     about = "REPORT is a file, or the standard input: a report printed where `snakehead run` did not run the program.\n"; takes = [] };
-  { name = "prebuild"; args = ""; summary = "build what is otherwise built when it is first needed"; sources = false;
-    about = "The VM that run, test and repl use, and the standard library for the modules that programs load. For the\n\
-             image of a CI or an installer. Prints the files.\n";
-    takes = [ "project"; "runtime"; "gc" ] };
+  { name = "prebuild"; args = "[NAME...]"; summary = "build what is otherwise built when it is first needed"; sources = false;
+    about = "The VM that run, test and repl use, the standard library for the modules that programs load, and the C++\n\
+             of the standard library that development builds share. For the image of a CI or an installer.\n\
+             With NAMEs, packages or modules on the project's paths, it checks these instead, each of their functions,\n\
+             called or not. With -o DIR it writes the library's C++ alone, to ship as library-cpp beside the compiler.\n";
+    takes = [ "project"; "gc"; "objects"; "o"; "library-cpp"; "unit"; "size"; "static-cxx"; "separate-methods" ] @ compiling @ reading };
   { name = "emit"; args = "cpp|hir|ast FILE"; summary = "write what the compiler makes on the way: C++, HIR, syntax tree"; sources = true;
     about = "cpp: the C++, the entry point and the source map, into the directory -o DIR (default .).\n\
              hir: the checked program as JSON (docs/design/hir-json.md), to -o PATH or the standard output.\n\
              ast: the normalised syntax tree, to the standard output; it takes no options.\n";
-    takes = [ "o"; "size"; "target"; "value-classes"; "native-bits"; "dump-cpp-tree"; "from-hir"; "analyse" ] @ reading };
+    takes = [ "o"; "size"; "target"; "value-classes"; "native-bits"; "dump-cpp-tree"; "from-hir"; "analyse"; "explain" ] @ reading };
 ]
 
 let find name = List.find_opt (fun c -> c.name = name) table
@@ -137,6 +139,8 @@ let options = [
   ("pedantic", "--pedantic[=off]", "code that is likely broken is an error");
   ("cpython-diff-warnings", "--TAG-warnings=error|warn|off", "one kind of warning: " ^ String.concat ", " (List.filteri (fun i _ -> i < 3) Syntax.Diag.tag_names)
       ^ ",\n" ^ String.concat ", " (List.filteri (fun i _ -> i >= 3) Syntax.Diag.tag_names));
+  ("against", "--against APP.exports", "with --lib --vm: what the program gives, which its build writes beside it; an error\nwhere FILE asks for something else");
+  ("objects", "--objects", "the shared library's objects too, for the C++ compiler");
   ("explain", "--explain", "print each file compiled again");
   ("timings", "--timings", "print the seconds of each stage; <program>.timings.json has the parts");
   ("jobs", "-j N, --jobs N", "compiles at a time (default SNAKEHEAD_JOBS, or the number of cores)");

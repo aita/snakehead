@@ -150,7 +150,7 @@ let read_snkstub path : stubspec =
    entry (Ffi.web). *)
 let ffi_system () =
   if Sys.win32 then "windows"
-  else if Sys.file_exists "/System/Library/CoreServices" then "macos"
+  else if Syntax.Seen.file_exists "/System/Library/CoreServices" then "macos"
   else "linux"
 
 (* A library of ffi_library: an entry with a directory part is a file of the project's, made
@@ -515,7 +515,7 @@ let read path : t =
                     if parts = [] || List.mem ".." parts || not (Filename.is_relative d) || String.contains d ':' then
                       error loc "data= takes files and directories inside the project file's directory, not %S" d;
                     let d = String.concat "/" parts in
-                    if not (Sys.file_exists (Filename.concat dir d)) then error loc "data= names %s, which does not exist" d;
+                    if not (Syntax.Seen.file_exists (Filename.concat dir d)) then error loc "data= names %s, which does not exist" d;
                     d) (strs loc k v) }
             | "terminal" -> { a with terminal = bool_ loc k v }
             | _ -> error loc "unknown application argument %s" k) no_application kws) }
@@ -571,7 +571,7 @@ let read path : t =
 let find_for source =
   let rec up d =
     let cand = Filename.concat d "snakehead.build" in
-    if Sys.file_exists cand then Some cand
+    if Syntax.Seen.file_exists cand then Some cand
     else
       let parent = Filename.dirname d in
       if parent = d then None else up parent

@@ -2,13 +2,60 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: decided by the owner for 0.5 in the seven points of section 11, nothing built** (2026-12-30). What section 11 does not name is **[Proposed]**. The owner's words: 「型検査の結果を含めて検査の結果を保存できるようにする / ライブラリはあらかじめビルドできるようにしておく / C++のコードをいつ生成するかは検討」: the results of the checks, the types among them, can be
+**Status: decided by the owner for 0.5 in the seven points of section 11; built in part** (2026-12-31: section 0 says what, and what is not). What section 11 does not name is **[Proposed]**. The owner's words: 「型検査の結果を含めて検査の結果を保存できるようにする / ライブラリはあらかじめビルドできるようにしておく / C++のコードをいつ生成するかは検討」: the results of the checks, the types among them, can be
 kept; libraries can be built beforehand; when the C++ is generated is to be looked at.
 Marks: **measured** (here, section 2, or on the page linked), **read** (in the code at `827bbb5d`), *est.* (a guess).
 
 It builds on [separate-compilation.md](separate-compilation.md), called *SC* here, and does not repeat it: the unit (SC 3), the remedies O, S, T, G, J for what later code can undo (SC 5), and the test that
 a lost fact is found (SC 11) hold as they are. **Inference across a border (SC 6) does not**: the owner decided two language modes the same day, `snakehead` and `cpython` (`types-and-options.md` (`claude/05-types-design`), called *TO* here), and with them what a unit shows to others; sections 3, 4, 6 and 8 follow that. New here: what exactly is kept now that the HIR is H1 and H2, libraries as something one can build, the choice of when the C++ is made, and figures.
 Pages on other branches: `hir-check.md` (`claude/05-hir-check`), `ir-layers.md` (`claude/05-bytecode-design`), and `loading.md` as it is on `claude/05-loading` (its sections 9 to 13).
+
+## 0. What is built
+
+| step of section 10 | state |
+|---|---|
+| 0 | on `claude/05-speed-misc`, not here |
+| 1, 2: units kept in memory, the format | **not built** (below) |
+| 3: the library shipped | **its C++ is** (`snakehead prebuild -o`, `library-cpp` beside the compiler), its H2 is not |
+| 4: the library's C++ once for dev | **built**, another way than planned (below) |
+| 5: the program's units, third-party packages, `prebuild` | `prebuild` is **built**, and what `check` said is kept **for a whole program**; units are not |
+| 6: release from kept H2 | not built, as there is none |
+| 7: `app.exports` | **built**: `Driver.Given_out`, `build --lib --vm --against` |
+
+**The shared C++ of the library** ([build.md](../build.md#build-speed-the-header-form-by-default)). The plan was to give each analysis an open form (SC, remedy O) and so to have each module's text
+come out the same in every program. Built instead: the whole library is compiled once as a program of its own, all of it reached, and its text taken by every
+development build. What its users may do comes from a class in that program's first module, whose methods keep what they are given, call what is not known and
+raise what they like (`Driver.Shared_library.root_text`): it stands where a type parameter or a Protocol does, so the analyses that see a whole program find the worst by
+themselves. Function values raise anything, as in a program that loads modules. Every method that is written on demand is written (remedy T).
+
+What the program's own analyses say of a library function stays true of the shared text, since both compile the same Python; what must agree is the **shape** of the C++:
+layouts, signatures, names, virtual functions. That is compared, header against header, for each module and program (`Cppgen.Declared`), and a module that lacks
+something keeps the program's own C++, with those that import it (remedy J, for these modules alone). A name that the C++ hides another by is chosen module by
+module for this.
+
+**`check` keeps what it said, for a program and not for a unit**: every file read or looked for is noted with the answer (`Syntax.Seen`), so nothing that a check rests on
+is left out by oversight, and an edit makes all of the program checked again.
+
+**Why no units of the check.** The inference and the search for names that are `Any`s go over the whole program again and again, with the library in it, and leave their findings in tables that no
+module owns; steps 1 and 2 need those taken apart first. For `check` of a program with `re` (0.17 s) the parts that they would save are: loading 0.06, inference 0.03, bodies 0.03, analyses 0.04.
+
+**Units with no path between them at the same time** (SC 3): `prebuild` checks each package in a process of its own, several at once. Within one program it would lose: of 400 modules (3.3 s without the
+order of initialisation, which step 0 mends) the check of all modules is 0.36 s, loading 0.47 and the analyses of the whole program 2.43; a process for each unit would have to
+send its checked trees back, which takes longer than the 0.36 s.
+
+**Measured** (4 cores, Linux, clang 18, 2026-12-31):
+
+| | |
+|---|---|
+| `check` of a program that has not changed, `--no-ast-compare`: `re`; `pathlib`; `argparse` | 0.30 to 0.02 s; 0.32 to 0.02; 1.37 to 0.03 |
+| ... of one that has changed | as before: the criterion of step 3 (0.1 s with `re`) is **not met** |
+| standard modules' objects that dev builds of 1,023 programs of the tests compiled, by four checkouts | 1,892, now 783 |
+| of 111 programs that import something, those whose standard modules are all shared | 101 |
+| are-we-fast-yet in dev, 12 programs | the same on average, 6% slower at worst (Havlak) |
+| `bench/stdlib` in dev, 102 operations | 1% slower on average. Generic containers are 13 to 37% slower in loops of nothing else: `heapq`, `bisect`, `deque.append`, `ChainMap.get`. Their items may be of any class, whose methods may raise |
+| the four texts | 35 s to make, together; 51 MB, not compressed |
+| a second program with `re`: in the compiler | over 1 s as before: the criterion of step 4 (0.3 s) is **not met**, as its analyses still take the library with it |
+| the first dev build that uses a module | slower, as said in section 7: 15.9 s in place of 9.0 for `re` and `json`; after `prebuild --objects` (some 5 minutes) 3.3 s |
 
 ## 1. In short
 

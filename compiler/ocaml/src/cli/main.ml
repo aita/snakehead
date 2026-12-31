@@ -37,6 +37,10 @@ type opts = {
   mutable write_record : string option;
   mutable jobs : int option;
   mutable for_tests : bool;  (** the library is a test file (Tests.rewrite) *)
+  mutable against : string option;  (** build --lib --vm --against PATH: what the program gives (Driver.Given_out) *)
+  mutable objects : bool;  (** prebuild --objects *)
+  mutable library_cpp : string option;  (** prebuild -X library-cpp=FORM, which prebuild runs itself *)
+  mutable unit_ : string option;  (** ... and -X unit=NAME *)
   mutable uses : string option;  (** build --vm -X uses=PATH *)
   mutable host_glue : bool;  (** build --vm -X host-glue *)
   mutable device : string option;  (** repl --device CMD *)
@@ -98,6 +102,10 @@ let take ?(comment = false) o (option : Syntax.Options.t) value =
   | "dump-cpp-tree" -> Driver.Tree_dump.path := value
   | "for-tests" -> o.for_tests <- true
   | "uses" -> o.uses <- value
+  | "against" -> o.against <- value
+  | "objects" -> o.objects <- true
+  | "library-cpp" -> o.library_cpp <- value
+  | "unit" -> o.unit_ <- value
   | "host-glue" -> o.host_glue <- true
   | "device" -> o.device <- value
   | "from-hir" -> o.from_hir <- true
@@ -157,7 +165,7 @@ let no_options () =
   { files = []; args = []; out = None; build_dir = None; cc = "clang"; vm = None; standalone = false; target = None; lib = false; pack = None; gc = None; shvm = None;
     cpp_options = []; runtime = None; debug = true; debug_checks = false; release = None; cpu = None; pgo = false; small = None; separate_methods = false; static_cxx = false;
     shipping = false; ast_compare = true; reports = []; value_classes = false; no_opt = None; project = None; explain = false; modules = None; emit_annotated = false; write_record = None;
-    jobs = None; for_tests = false; uses = None; host_glue = false; device = None; typed_repl = false; libs = None; int_size = None; threads = false; open_exports = None; dynamic = None;
+    jobs = None; for_tests = false; against = None; objects = false; library_cpp = None; unit_ = None; uses = None; host_glue = false; device = None; typed_repl = false; libs = None; int_size = None; threads = false; open_exports = None; dynamic = None;
     from_hir = false; analyse = false; check = false; diff = false; each_file = false; tests = { Driver.Tests.go_on = false; expression = None; stop_at_first = false };
     given = []; from_comment = [] }
 
@@ -275,7 +283,7 @@ let guarded ?(explain = false) ~file f =
     let file = if !Syntax.Diag.file <> "" then !Syntax.Diag.file else file in
     (* an import of a module Snakehead does not support: the error that names what to use *)
     let l, msg = if explain then Semantic.Stdmods.explain ~file l msg else (l, msg) in
-    prerr_endline (Syntax.Diag.format ~file l msg); exit 1
+    prerr_endline (Syntax.Diag.format ~file l msg); Driver.Check_cache.ended := Some 1; exit 1
   | Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1
 
 (* -- the commands of files ---------------------------------------------------------------- *)
@@ -392,18 +400,50 @@ let repl o =
   let project = if o.device <> None then project else Vm_cmd.with_gc ?runtime:o.runtime ~gc:o.gc project in
   Vm_cmd.repl ~project ?runtime:o.runtime ~device:o.device ~dynamic:(not o.typed_repl) ~program:(match file with Some f -> f :: o.args | None -> []) ()
 
-(* snakehead prebuild: what run, test and repl build when they first need it (docs/design/check-cache.md, 5, adds the
-   project's packages) *)
+(* The options of prebuild for each part that it runs in a process of its own: as given, without what is of the whole *)
+let words_of_part o =
+  List.concat_map (fun ((g : Syntax.Options.t), v) ->
+      if List.mem g.name [ "objects"; "jobs"; "library-cpp"; "unit"; "gc" ] then []
+      else if g.internal then [ "-X"; Syntax.Options.shown g.name v ] else [ "--" ^ Syntax.Options.shown g.name v ]) o.given
+
+(* snakehead prebuild: what run, test, repl and the first builds and checks make when they first need it (docs/design/check-cache.md, 5) *)
 let prebuild o =
   guarded ~file:"" @@ fun () ->
-  if o.files <> [] then wrong ~cmd:"prebuild" "it takes no FILE";
-  let project = Option.value (project_here o) ~default:Semantic.Project.empty in
-  let project = Vm_cmd.with_gc ?runtime:o.runtime ~gc:o.gc project in
-  let building () = prerr_endline "note: building the register VM with runtime/vm/build.py" in
-  print_endline (Vm_cmd.shvm ?runtime:o.runtime ~project ~building ());
-  print_endline (Vm_cmd.shvm ?runtime:o.runtime ~project ~loading:true ~building ());
-  print_endline (Lazy.force Driver.Standard.path);
-  exit 0
+  match o.library_cpp with
+  | Some k ->
+    (match Driver.Library_files.kind_of_name k with
+     | Some k -> Driver.Shared_library.make k (Option.get o.out)
+     | None -> failwith ("-X library-cpp: " ^ k ^ " is none of " ^ String.concat ", " (List.map Driver.Library_files.kind_name Driver.Library_files.kinds)))
+  | None ->
+    if o.release = Some true then failwith "prebuild: a release build has all of its C++ from the program: --objects makes a development build's";
+    if o.unit_ <> None then begin
+      Option.iter exit (Driver.Check_cache.again ());
+      Driver.Check_cache.start ~prune:Driver.Build.prune_cache
+    end;
+    (* (a program of no file, beside the project's) *)
+    let here = Filename.concat (Sys.getcwd ()) "snk_prebuild.py" in
+    let project = Semantic.Project.load ?project:o.project here in
+    let root = match project.pfile with Some f -> Filename.concat (Filename.dirname f) "snk_prebuild.py" | None -> here in
+    Syntax.Diag.project.pedantic <- Some project.pedantic;
+    Syntax.Diag.project.modes <- project.warnings;
+    match o.unit_ with
+    | Some n ->
+      let failed = Driver.Prebuild.check_unit ~project ~root n in
+      List.iter prerr_endline failed;
+      print_endline (if failed = [] then n ^ ": ok" else Printf.sprintf "%s: %d error%s" n (List.length failed) (if List.length failed = 1 then "" else "s"));
+      let code = if failed = [] then 0 else 1 in
+      Driver.Check_cache.ended := Some code;
+      exit code
+    | None ->
+      if o.out = None && o.files = [] then begin
+        let project = Vm_cmd.with_gc ?runtime:o.runtime ~gc:o.gc project in
+        let building () = prerr_endline "note: building the register VM with runtime/vm/build.py" in
+        print_endline (Vm_cmd.shvm ?runtime:o.runtime ~project ~building ());
+        print_endline (Vm_cmd.shvm ?runtime:o.runtime ~project ~loading:true ~building ());
+        print_endline (Lazy.force Driver.Standard.path)
+      end;
+      let jobs = match o.jobs with Some n -> n | None -> Driver.Jobs.default_count () in
+      exit (if Driver.Prebuild.run ~project ~root ~jobs ~objects:o.objects ~out:o.out ~words:(words_of_part o) o.files > 0 then 1 else 0)
 
 (* -- the commands of a program -------------------------------------------------------------- *)
 
@@ -432,7 +472,7 @@ let check o ~(project : Semantic.Project.t) file =
         | [] -> ())
    | None -> ());
   if has "types" then List.iter print_endline (Semantic.Anys_report.lines p @ Option.to_list (Syntax.Check_counts.unsettled_text ()));
-  if o.emit_annotated then exit 0;
+  if o.emit_annotated then (Driver.Check_cache.ended := Some 0; exit 0);
   (* a program of several modules: each module's lines under its name *)
   if has "values" then List.iter print_endline (Semantic.Value_classes.lines ());
   if has "effects" then
@@ -490,7 +530,8 @@ let check o ~(project : Semantic.Project.t) file =
        in
        go (List.combine files dumps));
   if has "options" then show_options o ~project file p;
-  print_endline (file ^ ": ok")
+  print_endline (file ^ ": ok");
+  Driver.Check_cache.ended := Some 0
 
 let emit_hir o ?program ~project file =
   let p = match program with
@@ -507,7 +548,8 @@ let emit_hir o ?program ~project file =
 let emit_cpp o ?program ~(project : Semantic.Project.t) file =
   let modules = Option.value o.modules ~default:project.modules in
   Semantic.Value_classes.enabled := o.value_classes;
-  let g = try Driver.Build.generate ?program ~project ~modules file
+  let share = Driver.Build.library_setting () = Some "1" && program = None && Driver.Build.may_share ~modules project in
+  let g = try (if share then Driver.Build.generate_shared ~explain:o.explain ~file else fun make -> make ()) (fun () -> Driver.Build.generate ?program ~project ~modules file)
     with Driver.Build.Runtime_header_host why ->
       failwith (why ^ ": the module form imports the runtime as a module, so it needs the header form (build falls back to it)") in
   let cppms, main_cpp, register_cpp, smap, spis = Driver.Build.write_generated (Option.value o.out ~default:".") g in
@@ -551,7 +593,7 @@ let library o ~libs ~(project : Semantic.Project.t) (form : Kinds.form) file =
     Syntax.Int_mode.set Syntax.Int_mode.Big;
     (* (what Driver.Standard runs) *)
     if file = Driver.Standard.name then Vm_cmd.vm_standard ~out:(Option.get o.out)
-    else Vm_cmd.vm_module ~project ~for_tests:o.for_tests ~out:o.out file
+    else Vm_cmd.vm_module ~project ~for_tests:o.for_tests ~against:o.against ~out:o.out file
   | Native | Wasm when file = Driver.Std_library.name ->
     let build_dir = build_dir_of o in
     let t = program_toolchain o ~wasm:false ~release:true ~static_cxx:false project ~build_dir in
@@ -705,6 +747,12 @@ let of_program cmd o =
   if o.analyse && not (cmd = "hir" && o.from_hir) then no "-X analyse" "goes with emit hir -X from-hir (a program just checked is analysed)";
   if o.from_hir && o.int_size <> None then no "--int" "is of a program's check: its HIR says what int is";
   if o.from_hir && o.dynamic <> None then no "--dynamic" "is of a program's check: its HIR says which modules are dynamic code";
+  if o.against <> None && not (o.lib && o.vm = Some true) then no "--against" "is of a module for a program to load: build --lib --vm FILE --against APP.exports";
+  (* (not where it writes a file, or asks a CPython that may be another next time) *)
+  if cmd = "check" && not o.ast_compare && o.write_record = None && !Semantic.Certificates.file = None then begin
+    Option.iter exit (Driver.Check_cache.again ());
+    Driver.Check_cache.start ~prune:Driver.Build.prune_cache
+  end;
   guarded ~explain:true ~file @@ fun () ->
   (* a program read from its HIR: its source's name stands for FILE from here on *)
   let program, file =

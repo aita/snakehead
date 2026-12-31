@@ -13,7 +13,7 @@ options. Options can also be written in the source or in `snakehead.build`: [Opt
 | `fmt FILE` | formats as `ruff format` does (`--diff`, `--check`) |
 | `annotate FILE` | writes the inferred type hints into the source (`--diff`, `--check`), and records them in [`snakehead.hints`](no-hints.md#when-a-type-is-found) |
 | `emit cpp FILE -o DIR` | writes the C++ to read or to build yourself (`emit hir`: the checked program as JSON) |
-| `prebuild` | builds beforehand what `run`, `test` and `repl` build when they first need it: for the image of a CI |
+| `prebuild [NAME...]` | makes beforehand what `run`, `test`, `repl` and the first builds and checks make when they first need it ([below](#building-beforehand)) |
 | `stubgen`, `symbolize` | [a C++ host's stubs](hosts.md); the lines of a [WebAssembly](packaging.md) error report |
 
 For CI: `fmt` and `annotate` with `--check` or `--diff` change nothing; `fmt` exits with 1 where a file
@@ -54,6 +54,19 @@ Options you are likely to use with `build`, and with `run --native`:
 | `--dynamic`, `--pedantic` | [dynamic code](no-hints.md#dynamic-code); [stricter errors](options.md#--pedantic) |
 
 A second `build` compiles only what changed.
+
+## Building beforehand
+
+`snakehead prebuild` is for a CI image, an installer or a new checkout. Nothing needs it: what is missing is made at its first use.
+
+- It builds the VM that `run`, `test` and `repl` use, and the standard library for modules that programs load.
+- It makes the C++ of the standard library that [development builds share](build.md#build-speed-the-header-form-by-default), about a minute once for
+  each version of Snakehead. With `--objects` it compiles that C++ too, for the toolchain `--cc` names (some minutes): the first build
+  of a program then compiles the program's own files alone. Modules that need a C library (`zlib`, `sqlite3`...) are left to the first build that uses them.
+- It checks packages and modules whole: `snakehead prebuild NAME...`, or without a name all on the project's paths (`build(paths=[...])` in
+  `snakehead.build`, `SNAKEHEADPATH`). `snakehead check` looks at what a program reaches; this looks at every function with hints, called or not, and prints
+  each one that does not compile. Several names are checked at the same time (`-j N`). The exit code is 1 where one has errors.
+- `-o DIR` writes the library's C++ to DIR, to ship as `library-cpp` beside the compiler's executable. One of another version is not used.
 
 ## The two profiles
 
@@ -150,6 +163,10 @@ CPython runs the same files, from `greet.py`.
 **A program that loads what strangers wrote** (mods, users' scripts) says `build(load_native=False)` in its project file. Without it the program also loads modules compiled to machine code, `libNAME.so`, which nothing
 can check: like CPython's extension modules, they may do whatever the program may. Bytecode is checked before it runs. For the same reason, put no directory on `sys.path` that others can write to.
 
+- **Its errors before it runs**: `build` and `run` write `app.exports` beside the program, the names that it gives and what each takes, without a body and
+  without a private name. `snakehead build --lib --vm plugins/greet.py --against app.exports` then refuses a name that the program does not give, a call with
+  other arguments than the function or class takes, and a constant for a parameter that never takes one of its type. It looks at names that an import at the module's
+  top gives and nothing else in the module binds. The image is the same as without, and the file is the same for an author with another version of Snakehead.
 - **Where it is found**: among the modules imported already, then the program's own, then `NAME.shbc` in the directories of
   `sys.path`, which is empty until the program adds to it. A package is one image: `snakehead build --lib --vm plugins/pack` makes
   `plugins/pack.shbc` of `plugins/pack/__init__.py` and all its modules.

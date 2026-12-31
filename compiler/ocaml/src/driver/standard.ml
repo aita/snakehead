@@ -16,8 +16,10 @@ let key () =
         let p = Filename.concat d f in
         if Sys.is_directory p then (if f = "__pycache__" then [] else files p) else if Filename.check_suffix f ".py" then [ p ] else [])
       (List.sort compare (Array.to_list (Sys.readdir d))) in
-  let source = String.concat "\n" (List.map (fun f -> f ^ " " ^ Digest.to_hex (Digest.file f)) (if dir = "" then [] else files dir)) in
-  String.sub (Digest.to_hex (Digest.string (Digest.to_hex (Digest.file Sys.executable_name) ^ "\n" ^ source))) 0 24 ^ size ()
+  (* (the same wherever stdlib/ lies) *)
+  let named f = String.sub f (String.length dir) (String.length f - String.length dir) in
+  let source = String.concat "\n" (List.map (fun f -> named f ^ " " ^ Digest.to_hex (Digest.file f)) (if dir = "" then [] else files dir)) in
+  String.sub (Digest.to_hex (Digest.string (Lazy.force Cache.compiler ^ "\n" ^ source))) 0 24 ^ size ()
 
 (* The image's file *)
 let path = lazy (
