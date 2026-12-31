@@ -3875,7 +3875,7 @@ bool exception_attr(Word v, std::string_view name, Word* out)
     snakehead::Any r;
     if (any_kind(v) != A_OBJ || !is_instance(v.p, &BaseException::descriptor))
         return false;
-    if (name == "add_note") {
+    if (name == "add_note" || name == "with_traceback") {
         *out = new_native_bound(v, name);
         return true;
     }
@@ -5257,6 +5257,8 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
             return out;
         else if (name == "add_note" && n == 2 && is_instance(v.p, &BaseException::descriptor))
             return add_note_of(v, args[1]);
+        else if (name == "with_traceback" && n == 2 && is_instance(v.p, &BaseException::descriptor))
+            return snakehead::dyn::with_traceback_of(to_any(v), to_any(args[1])), raised() ? Word() : v;
 #if SNAKEHEAD_VM_LOADING
         else if (find_method(c, "_snk_getattr") != nullptr)   // (pytest.mark.skip(...))
             fn = dyn_getattr(v, name);
@@ -5730,6 +5732,8 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
     }
     if (name == "add_note" && n == 2 && any_kind(v) == A_OBJ && is_instance(v.p, &BaseException::descriptor))
         return add_note_of(v, args[1]);
+    if (name == "with_traceback" && n == 2 && any_kind(v) == A_OBJ && is_instance(v.p, &BaseException::descriptor))
+        return snakehead::dyn::with_traceback_of(to_any(v), to_any(args[1])), raised() ? Word() : v;
     return no_method(v, name), Word();
 }
 

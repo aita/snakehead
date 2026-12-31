@@ -486,6 +486,9 @@ auto to_object(const Any& a, [[maybe_unused]] bool optional) -> std::conditional
     else
         return static_cast<T*>(a.object());
 }
+// a traceback of dynamic code (e.__traceback__) where typed code takes one; `optional`: or None
+Traceback* traceback_of(const Any& a, bool optional);
+Any with_traceback_of(const Any& e, const Any& tb);
 // str(a) and repr(a)
 std::string text(const Any& a, bool as_str);
 // a typed list where dynamic code takes an Any (s.split()): a copy into a list[Any], as the VM's

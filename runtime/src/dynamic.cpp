@@ -2833,7 +2833,7 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
     if (!has_table(v)) {
         if (exception ? exception_attr(v.object(), name, out) : number_attr(v, name, out))
             return true;
-        if (!(exception && name == "add_note") && !has_builtin_method(type_name(v), name))
+        if (!(exception && (name == "add_note" || name == "with_traceback")) && !has_builtin_method(type_name(v), name))
             return false;
         out = native_bound_of(v, name);
         return true;
@@ -2877,7 +2877,7 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
         out = native_bound_of(v, name);
         return true;
     }
-    if (exception && name == "add_note") {
+    if (exception && (name == "add_note" || name == "with_traceback")) {
         out = native_bound_of(v, name);
         return true;
     }
@@ -6615,6 +6615,8 @@ Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n, 
                 return out;
         if (name == "add_note" && n == 1 && is_exception_value(self))
             return add_note_of(self, args[0]), Any();
+        if (name == "with_traceback" && n == 1 && is_exception_value(self))
+            return with_traceback_of(self, args[0]);
         if (Any f; asked_getattr(self, name, f))
             return raised() ? Any() : call_spec(f, s, args, held);
         return attribute_error(self, name), Any();
@@ -6750,6 +6752,8 @@ Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n, 
     }
     if (name == "add_note" && n == 1 && is_exception_value(self))
         return add_note_of(self, args[0]), Any();
+    if (name == "with_traceback" && n == 1 && is_exception_value(self))
+        return with_traceback_of(self, args[0]);
     if (is_bound(self) && !name.starts_with("__"))
         return no_method_attribute(name), Any();
     if (!known(self) && !is_tuple(self) && view_kind(self) < 0 && !is_range(self) && !is_iter(self) && !(is_func(self) && !name.starts_with("__")))
@@ -8124,6 +8128,10 @@ bool exception_attr(Object* o, std::string_view name, Any& out)
         out = Any::of_bool(static_cast<const BaseException*>(o)->suppress_context);
         return true;
     }
+    if (name == "__traceback__") {
+        out = box(static_cast<const Object*>(static_cast<const BaseException*>(o)->traceback));
+        return true;
+    }
     const int at = own_value_at(o, name);
     if (at < 0)
         return false;
@@ -8178,9 +8186,10 @@ bool set_exception_attr(Object* o, std::string_view name, const Any& v, const An
         return exception_set_suppress_context(e, v.bool_value()), true;
     }
     if (name == "__traceback__") {
-        if (!v.is_none())
-            return type_error("__traceback__ must be a traceback or None"), true;
-        store(e->traceback, static_cast<Traceback*>(nullptr));
+        Traceback* const tb = traceback_of(v, true);
+        if (raised())
+            return take_raised(), type_error("__traceback__ must be a traceback or None"), true;
+        store(e->traceback, stored(e, tb));
         return true;
     }
     if (const int at = own_value_at(o, name); at >= 0)
@@ -8194,8 +8203,40 @@ bool set_exception_attr(Object* o, std::string_view name, const Any& v, const An
     return cause ? exception_set_cause(e, other) : exception_set_context(e, other), true;
 }
 
+Traceback* traceback_of(const Any& a, bool optional)
+{
+    if (optional && a.is_none())
+        return nullptr;
+    if (a.object() == nullptr || known(a) || !is_instance(a.object(), &Traceback::descriptor))
+        return expected(a, "traceback"), nullptr;
+    return static_cast<Traceback*>(a.object());
+}
+
+Any with_traceback_of(const Any& e, const Any& tb)
+{
+    Traceback* const given = traceback_of(tb, true);
+    if (raised())
+        return take_raised(), type_error("__traceback__ must be a traceback or None"), Any();
+    with_traceback(static_cast<BaseException*>(e.object()), given);
+    return e;
+}
+
 bool number_attr(const Any& x, std::string_view name, Any& out)
 {
+    if (x.object() != nullptr && !known(x) && is_instance(x.object(), &Traceback::descriptor)) {
+        const auto* const tb = static_cast<const Traceback*>(x.object());
+        if (name == "tb_next")
+            out = box(static_cast<const Object*>(tb->next));
+        else if (name == "tb_lineno")
+            out = Any::of_int(Int(tb->line));
+        else if (name == "tb_frame" || name == "tb_lasti")
+            type_error("the attribute '" + std::string(name) + "' of a traceback is not supported by Snakehead (frames and bytecode cannot be inspected)");
+        else if (name.starts_with("__"))
+            return false;
+        else
+            attribute_error(x, name);
+        return true;
+    }
     if (is_array(x) && name != "__hash__")
         return array_attribute(x, name, out);
     if (is_range(x) && (name == "start" || name == "stop" || name == "step")) {

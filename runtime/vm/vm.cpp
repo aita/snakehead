@@ -2736,6 +2736,7 @@ constexpr NativeEntry native_table[] = {
     {"tb.name", NV(x) *r = of_str(snakehead::traceback_name(static_cast<Traceback*>(a[0].p))); NE},
     {"tb.filename", NV(x) *r = of_str(snakehead::traceback_filename(static_cast<Traceback*>(a[0].p))); NE},
     {"tb.source", NV(x) *r = of_str(snakehead::traceback_source(static_cast<Traceback*>(a[0].p))); NE},
+    {"tb.of", NV(x) *r = wp(snakehead::dyn::traceback_of(to_any(a[0]), a[1].i != 0)); NE},
     {"exc.type_name", NV(x) *r = of_str(snakehead::exception_type_name(static_cast<BaseException*>(a[0].p))); NE},
     {"exc.report_str", NV(x) *r = of_str(snakehead::exception_report_str(static_cast<BaseException*>(a[0].p))); NE},
     {"view.new", NV(x) *r = tview_new(a[0]); NE},

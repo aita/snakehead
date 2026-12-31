@@ -3160,11 +3160,14 @@ and attribute_read (b : expr) attr =
 and generator_body fs = W.contains_yield fs.body_ast
 
 (* e.add_note(note) and e.with_traceback(tb) (SPEC.md 4.2): tb a traceback (__exit__'s) or None *)
+and as_traceback (x : expr) = if x.ty = TAny && dynamic_now () then dyn_to x.loc ~target:(TOptional TTraceback) x else x
+
 and exception_method fs loc (b : expr) (c : cls) attr args kws =
   if kws <> [] then error loc "%s() takes no keyword arguments" attr;
   let x = match args with
     | [ a ] -> check_expr fs a
     | _ -> error loc "%s() takes exactly one argument (%d given)" attr (List.length args) in
+  let x = if attr = "with_traceback" then as_traceback x else x in
   match attr with
   | "add_note" ->
     if x.ty <> TStr then error x.loc "add_note() takes a str (CPython raises TypeError for a %s)" (ty_name x.ty);
@@ -8272,16 +8275,7 @@ and call_global fs ?expected loc n args kws =
   | Some (GClass c) when is_protocol c || Hashtbl.mem Syntax.Dyn_protocols.names (c.cmod, c.cname) -> error loc "%s is a Protocol: it cannot be made" c.cname
   | Some (GClass c) when c.cbuiltin && subclass c (base_exception fs.menv) ->
     builtin_exception fs loc c args kws
-  | Some (GClass c) when subclass c (base_exception fs.menv) && init_source c = `None ->
-    (* an exception class of the program's with no __init__: BaseException's takes any positional
-       arguments, its args (SPEC.md 4.2) *)
-    Stdmods.check_instantiable loc c;
-    note_made loc c;
-    if kws <> [] then error loc "%s() takes no keyword arguments (CPython raises TypeError)" c.cname;
-    let xs = List.map (fun (a : A.expr) -> exception_arg (check_expr fs ~expected:TAny a)) args in
-    let site = fresh_site () in
-    Hashtbl.replace exception_sites site Boxed;
-    mk (Call (Ctor (c, site), xs, List.init (List.length xs) Fun.id)) (TClass c) loc
+  | Some (GClass c) when subclass c (base_exception fs.menv) && init_source c = `None -> construct fs loc c args kws
   | Some (GClass c) ->
     if c.cbuiltin then error loc "creating a built-in exception is not supported yet: define a subclass";
     construct fs loc c args kws
@@ -11417,13 +11411,28 @@ and type_call fs loc (t : expr) (k : cls) (args : A.expr list) (kws : A.keyword 
   let is_class (d : cls) = mk (Compare (A.Eq, mk (Local tv) t.ty loc, mk (TypeRef (TClass d)) (TType (TClass d)) loc)) TBool loc in
   let other =
     type_error (Printf.sprintf "a class derived from %s that this call does not know (calling a type[%s] makes the program's classes known where it is checked)" k.cname k.cname) in
-  let last = if k.cbuiltin then other else [ mk_stmt (If (is_class k, make k, other)) loc ] in
+  (* (the built-in exceptions, but for those made of an encoding's five arguments) *)
+  let classes = if not (subclass k Exceptions.base_exc && k.cbuiltin) then classes else
+      List.filter (fun (d : cls) -> d != k && subclass d k && not (subclass d (Exceptions.find "UnicodeError") && d.cname <> "UnicodeError")) (List.map snd Exceptions.classes) @ classes in
+  let last = [ mk_stmt (If (is_class k, make k, other)) loc ] in
   let dispatch = List.fold_left (fun rest d -> [ mk_stmt (If (is_class d, make d, rest)) loc ]) last classes in
   mk (Comp ((set_t :: List.map snd pos) @ List.map snd kw @ dispatch, res)) (TClass self) loc
 
 and construct fs loc (c : cls) args kws =
   if is_protocol c then error loc "%s is a Protocol: it cannot be made" c.cname;
-  match if dynamic_now () then Stdmods.missing_abstract c else None with
+  if c.cbuiltin && subclass c Exceptions.base_exc then builtin_exception fs loc c args kws
+  else if subclass c Exceptions.base_exc && init_source c = `None then begin
+    (* an exception class of the program's with no __init__: BaseException's takes any positional
+       arguments, its args (SPEC.md 4.2) *)
+    Stdmods.check_instantiable loc c;
+    note_made loc c;
+    if kws <> [] then error loc "%s() takes no keyword arguments (CPython raises TypeError)" c.cname;
+    let xs = List.map (fun (a : A.expr) -> exception_arg (check_expr fs ~expected:TAny a)) args in
+    let site = fresh_site () in
+    Hashtbl.replace exception_sites site Boxed;
+    mk (Call (Ctor (c, site), xs, List.init (List.length xs) Fun.id)) (TClass c) loc
+  end
+  else match if dynamic_now () then Stdmods.missing_abstract c else None with
   | Some text ->   (* (CPython's TypeError as it runs) *)
     let e desc = A.mk desc loc in
     let raised = check_block fs [ { A.s = A.Raise (Some (a_call (Hidden.builtin "TypeError") [ e (A.Constant (A.Str text)) ] loc), None); sloc = loc } ] in
@@ -16199,7 +16208,7 @@ and assign_field_ fs loc (target : A.expr) f (value : A.expr) =
        evaluates it, so the object must be a name *)
     match obj.e, obj.ty with
     | (Local _ | Self), TClass c ->
-      let x = check_expr fs ~expected:(TOptional TTraceback) value in
+      let x = as_traceback (check_expr fs ~expected:(TOptional TTraceback) value) in
       (match x.ty with
        | TTraceback | TOptional TTraceback | TNone -> ()
        | t -> error x.loc "__traceback__ takes a traceback or None, not %s" (ty_name t));

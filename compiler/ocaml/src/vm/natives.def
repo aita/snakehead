@@ -549,6 +549,7 @@ tb.filename = snakehead::traceback_filename
 tb.lineno = snakehead::traceback_lineno
 tb.name = snakehead::traceback_name
 tb.next = snakehead::traceback_next
+tb.of = snakehead::dyn::traceback_of
 tb.source = snakehead::traceback_source
 td.add = snakehead::key_add
 td.check = snakehead::key_check

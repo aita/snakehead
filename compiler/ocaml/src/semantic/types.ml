@@ -1219,7 +1219,7 @@ let rec unboxable (t : ty) =
     else None in
   match t with
   | TNone | TBool | TInt | TFloat | TStr | TBytes | TByteArray | TAny -> None
-  | TArray _ when Hashtbl.length dynamic_mods > 0 -> None
+  | TArray _ | TTraceback | TOptional TTraceback when Hashtbl.length dynamic_mods > 0 -> None
   | TLiteral (b, _) -> unboxable b
   | TMaybe t -> unboxable t
   | TVar n when Hashtbl.mem protocol_tvars n -> class_problem (Hashtbl.find protocol_tvars n)   (* a Protocol parameter *)
@@ -1622,7 +1622,7 @@ let rec dyn_reads_as (t : ty) =
      its own types' values *)
   | TFunc (ps, r) -> List.for_all (fun p -> p = TAny) ps && (r = TAny || r = TNone)
   | TIter t | TGen (t, _, _) -> t = TAny
-  | TClass _ | TEnum _ -> unboxable t = None
+  | TClass _ | TEnum _ | TTraceback -> unboxable t = None
   | TTuple ts -> List.for_all dyn_reads_as ts   (* a copy *)
   (* (it becomes the typed one, or a copy where that is only read: Semantic.Given) *)
   | TDict (k, v) -> table t && dyn_reads_as k && dyn_reads_as v

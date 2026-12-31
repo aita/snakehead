@@ -2644,6 +2644,13 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
        let base = window fc loc args order in
        abc fc "DYN" d base (List.length args));
     word fc (id lor (k lsl 8))
+  | DynTo ((TTraceback | TOptional TTraceback) as t, _) ->
+    let base = temps loc fc 2 in
+    into fc (arg 0) base;
+    abc fc "LOADB" (base + 1) (if t = TTraceback then 0 else 1) 0;
+    abx fc "CALLN" base 2;
+    word fc (native "tb.of");
+    if base <> d then abc fc "MOV" d base 0
   | DynTo (t, lent) ->
     let r = expr fc (arg 0) in
     abc fc "DYNTO" d r (lent_number lent); word fc (type_index loc t)

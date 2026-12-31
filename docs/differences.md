@@ -210,7 +210,7 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   once; `Annotated` extras and metadata are constants. Each is a fault or a rejection, in
   `tests/expect/reflect` and `tests/rejects/reflect_*`.
 - The attributes that CPython's own exception classes have are set there, as in CPython (`args`, `__cause__`, `__context__`,
-  `__suppress_context__`, `__traceback__`, in dynamic code to None alone, `value`, `code`, `errno`, `strerror`, `filename`, `filename2`): `self.code = n`
+  `__suppress_context__`, `__traceback__`, `value`, `code`, `errno`, `strerror`, `filename`, `filename2`): `self.code = n`
   below `SystemExit` makes no field, so `e.code` is an `int | str | None` in typed code, as mypy has it, and a hint of the program's own on it is a
   compile-time error (`tests/rejects/exception_attribute_annotated.py`). Those that `str()` shows and that are not held here (`msg` below `ImportError`;
   `msg`, `filename` and `lineno` below `SyntaxError`; a `UnicodeError`'s) are refused in an `__init__` (`exception_attribute_shown.py`); in dynamic code, setting them, or
