@@ -4141,7 +4141,7 @@ and load_program_once ~first ~again ~project source : program =
           "there is no module %s when the program is compiled, so its except clause runs; CPython runs it only where the module is not installed" n;
         Syntax.Diag.file := saved) !not_there;
     List.iter2 (fun (u : unit_) h1 -> u.h1 <- h1) st.order asts;
-    let reachable (u : unit_) = List.filter (fun n -> not (List.mem (u.pyname ^ "." ^ n) dropped)) (reached u) in
+    let reachable (u : unit_) = List.filter (fun n -> not (List.mem (u.pyname ^ "." ^ n) dropped)) (reached u) @ Value_classes.added u.cname in
     let imported (u : unit_) = Hashtbl.fold (fun k _ acc -> k :: acc) u.names [] @ Hashtbl.fold (fun k _ acc -> k :: acc) u.aliases [] in
     let checked : (string, module_) Hashtbl.t = Hashtbl.create 8 in
     (* (what a run of the inference need not check again: Unchanged) *)
@@ -4257,6 +4257,7 @@ and load_program_once ~first ~again ~project source : program =
       let fns, vars = Flow.hints (flow_units source_tree) in
       (List.map (fun (h : Flow.fn_hint) -> (h.fu, h.floc, h.params, h.ret)) fns, List.map (fun (h : Flow.var_hint) -> (h.vu, h.vloc, h.target, h.hint)) vars)
     end in
+  Value_classes.current := Value_classes.nothing;
   let inferred, units = Syntax.Timing.phase "infer" (fun () ->
       Infer.run ~stubs:project.stubs ~flow ~check:(fun asts -> ignore (check_all ~dropped:[] asts)) units) in
   Infer.last := Some inferred;
@@ -4272,8 +4273,9 @@ and load_program_once ~first ~again ~project source : program =
           | H1.Tree.FunctionDef f when List.mem (u.cname, s.sloc) inferred.dropped -> Some (u.py ^ "." ^ f.fname)
           | _ -> None) u.ast.body) units in
   (* the ordinary classes held by value: none in the first check, which finds them (Value_classes) *)
-  let by_value = ref [] in
-  let tree (u : Infer.unit_in) = Value_classes.rewrite !by_value { cname = u.cname; ast = Infer.apply inferred u } in
+  let by_value = Value_classes.current in
+  let split = ref Split_objects.nothing in
+  let tree (u : Infer.unit_in) = Value_classes.rewrite !by_value (Split_objects.rewrite !split { cname = u.cname; ast = Infer.apply inferred u }) in
   (* a function whose hints have several forms is written in its first; where the checker
      rejects it inside the function, in the next *)
   let rec attempt () =
@@ -4309,26 +4311,42 @@ and load_program_once ~first ~again ~project source : program =
   V.report := [];
   let p =
     if not seen_whole then p
-    else match Syntax.Timing.phase "value classes" (fun () ->
-        Value_classes.choose p (List.map (fun (u : unit_) -> { Value_classes.cname = u.cname; ast = u.h1 }) st.order)) with
-      | [] -> p
-      | names ->
+    else begin
+      let trees = List.map (fun (u : unit_) -> { Value_classes.cname = u.cname; ast = u.h1 }) st.order in
+      let choose based = Syntax.Timing.phase "value classes" (fun () ->
+          Value_classes.choose ~based p trees) in
+      let plan = choose true in
+      let apart (plan : Value_classes.plan) = if Sys.getenv_opt "SNAKEHEAD_SPLIT_OBJECTS" = Some "off" then Split_objects.nothing else Split_objects.choose p trees plan.names in
+      let parts = apart plan in
+      if Sys.getenv_opt "SNAKEHEAD_SPLIT_OBJECTS" = Some "show" then List.iter prerr_endline (Split_objects.lines parts);
+      if plan.names = [] && Split_objects.is_empty parts then p
+      else begin
         (* checked again with them; what the program is warned for is the first check's *)
         let warnings = !Syntax.Diag.warnings and file = !Syntax.Diag.file in
-        let checked_with names =
-          by_value := names;
+        let checked_with ?(parts = Split_objects.nothing) plan =
+          by_value := plan;
+          split := parts;
           (* (numbered on from the check before: the analyses keep tables by these numbers) *)
           let _, _, _, gens = !snapshot in
           snapshot := (!next_id, !next_site, Context.pctx.var_count, gens);
           checked () in
-        let p = match checked_with names with
+        (* (one that fails: without the objects taken apart, without the classes that have a base, then without any) *)
+        let rec tried ?(parts = Split_objects.nothing) (plan : Value_classes.plan) = match checked_with ~parts plan with
           | p -> p
           | exception ((Syntax.Diag.Error _ | Failure _) as e) when Value_classes.setting () <> Some "check" ->
-            Value_classes.gave_up (match e with Syntax.Diag.Error (_, m) | Failure m -> m | _ -> "");
             Syntax.Diag.file := file;
-            checked_with [] in
+            if not (Split_objects.is_empty parts) then tried plan else
+            let rest = if plan.based = [] then Value_classes.nothing else choose false in
+            if rest.names <> [] then tried rest
+            else begin
+              Value_classes.gave_up (match e with Syntax.Diag.Error (_, m) | Failure m -> m | _ -> "");
+              checked_with Value_classes.nothing
+            end in
+        let p = tried ~parts plan in
         Syntax.Diag.warnings := warnings;
-        p in
+        p
+      end
+    end in
   let root_m = p.root in
   Anys.finish_run ();
   enter_mod root_m.mod_name;
