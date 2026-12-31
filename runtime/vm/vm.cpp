@@ -1554,10 +1554,11 @@ template <class F>
 
 // A whole collection now, where one may run
 // (at_point: a safe point of the VM's loop, which holds nothing beside its registers; a loop under it may)
-void collect_now(bool at_point = false)
+void collect_now(bool at_point = false, bool beneath = false)
 {
 #if defined(SNAKEHEAD_GC_MINI)
     static_cast<void>(at_point);
+    static_cast<void>(beneath);
     (void)snakehead::gc::collect();
 #else
     if (!may_collect())
@@ -1568,7 +1569,7 @@ void collect_now(bool at_point = false)
         const auto st = snakehead::gc::collect();
         return marking && st == snakehead::gc::Status::ok ? snakehead::gc::collect() : st;
     };
-    if (const auto st = with_stack(vm_loops > (at_point ? 1 : 0), whole); st != snakehead::gc::Status::ok)
+    if (const auto st = with_stack(beneath || vm_loops > (at_point ? 1 : 0), whole); st != snakehead::gc::Status::ok)
         vm_fatal(st == snakehead::gc::Status::mark_missed ? "a store into the heap that the collector was not told of" : "the collector refused");
 #endif
 }
@@ -1584,7 +1585,8 @@ SNAKEHEAD_COLD void step_now()
     snakehead::gc::mini::set_roots_known(false);
 }
 #elif !defined(SNAKEHEAD_GC_MINI)
-SNAKEHEAD_COLD void step_now()
+// (`beneath`: machine code is under way that holds references in its registers and on the C stack: jit/mir.inc)
+SNAKEHEAD_COLD void step_now(bool beneath = false)
 {
     if (!may_collect()) {
         snakehead::gc::postpone_step();
@@ -1596,12 +1598,12 @@ SNAKEHEAD_COLD void step_now()
     }
 #if defined(SNAKEHEAD_GC_STRESS)
     // (what the dead registers above the top frame still name is no root: a store that was missed shows)
-    if (nframes > 0)
+    if (nframes > 0 && !beneath)
         for (Word* w = frames[nframes - 1].base + frames[nframes - 1].fn->nregs; w < regs_used; w++)
             w->u = 0;
     static const bool whole = std::getenv("SNAKEHEAD_VM_GC_STEPS") == nullptr;   // (else a step of test mode at each)
     if (whole)
-        return collect_now();
+        return collect_now(false, beneath);
 #else
     if (!snakehead::gc::step_due()) {
         snakehead::gc::decline_step();
@@ -1618,7 +1620,7 @@ SNAKEHEAD_COLD void step_now()
 #endif
         return snakehead::gc::collect_paced(100'000);
     };
-    if (const auto st = with_stack(vm_loops > 1, steps); st != snakehead::gc::Status::ok)
+    if (const auto st = with_stack(beneath || vm_loops > 1, steps); st != snakehead::gc::Status::ok)
         vm_fatal(st == snakehead::gc::Status::mark_missed ? "a store into the heap that the collector was not told of" : "the collector refused");
 }
 #endif

@@ -680,6 +680,73 @@ extern "C" [[gnu::naked]] void mir_shade()
         ret
     )");
 }
+// A step of the collector that is due, at a loop's head or a function's entry: the code goes on behind it with every register as it was. What it
+// holds is on the C stack then, which is scanned
+extern "C" [[gnu::used]] void mir_step_now()
+{
+#if defined(SNAKEHEAD_GC_MINI)
+    gc_point();
+#else
+    step_now(true);
+#endif
+}
+extern "C" [[gnu::naked]] void mir_step_gc()
+{
+    __asm__(R"(
+        pushq %rbp
+        movq %rsp, %rbp
+        pushq %rcx
+        pushq %rdx
+        pushq %rsi
+        pushq %rdi
+        pushq %r8
+        pushq %r9
+        pushq %r10
+        pushq %r11
+        subq $264, %rsp
+        andq $-16, %rsp
+        movups %xmm0, (%rsp)
+        movups %xmm1, 16(%rsp)
+        movups %xmm2, 32(%rsp)
+        movups %xmm3, 48(%rsp)
+        movups %xmm4, 64(%rsp)
+        movups %xmm5, 80(%rsp)
+        movups %xmm6, 96(%rsp)
+        movups %xmm7, 112(%rsp)
+        movups %xmm8, 128(%rsp)
+        movups %xmm9, 144(%rsp)
+        movups %xmm10, 160(%rsp)
+        movups %xmm11, 176(%rsp)
+        movups %xmm12, 192(%rsp)
+        movups %xmm13, 208(%rsp)
+        call mir_step_now
+        movups (%rsp), %xmm0
+        movups 16(%rsp), %xmm1
+        movups 32(%rsp), %xmm2
+        movups 48(%rsp), %xmm3
+        movups 64(%rsp), %xmm4
+        movups 80(%rsp), %xmm5
+        movups 96(%rsp), %xmm6
+        movups 112(%rsp), %xmm7
+        movups 128(%rsp), %xmm8
+        movups 144(%rsp), %xmm9
+        movups 160(%rsp), %xmm10
+        movups 176(%rsp), %xmm11
+        movups 192(%rsp), %xmm12
+        movups 208(%rsp), %xmm13
+        leaq -64(%rbp), %rsp
+        popq %r11
+        popq %r10
+        popq %r9
+        popq %r8
+        popq %rdi
+        popq %rsi
+        popq %rdx
+        popq %rcx
+        popq %rbp
+        ret
+    )");
+}
 // Whether calls of the loop's function count for its unit, or go past the count
 void mir_counts(const MirLoop* loop, bool counts)
 {
@@ -1003,10 +1070,15 @@ const void* mir_type_box(const Descriptor* d)
     return o;
 }
 static_assert(align8(sizeof(FnObj)) == 56 && offsetof(VTuple, tref) == 12 && TREF_UNKNOWN <= 0xFFFFFFFFu);   // (unit.py, makes_other)
+#if !defined(SNAKEHEAD_GC_MINI) && !defined(SNAKEHEAD_GC_STRESS) && !defined(SNAKEHEAD_GC_DEBUG) && !defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_STORE_ENTRY)
+#define SNAKEHEAD_MIR_MAKES 1
+#else
+#define SNAKEHEAD_MIR_MAKES 0
+#endif
 // What the code needs to make an object itself, as new_object() and new_list() do (unit.py, cell and makes)
 const void* mir_made(std::int64_t what, std::uint32_t n, const Image* im)
 {
-#if !defined(SNAKEHEAD_GC_MINI) && !defined(SNAKEHEAD_GC_STRESS) && !defined(SNAKEHEAD_GC_DEBUG) && !defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_STORE_ENTRY)
+#if SNAKEHEAD_MIR_MAKES
     namespace gd = snakehead::gc::detail;
     using List = ListObject<Word>;
     static_assert(snakehead::gc::page_size == 0x10000 && gd::page_header == 0x630 && offsetof(gd::PageHeader, alloc) == 0x28 && snakehead::gc::alignment == 16);
@@ -1014,9 +1086,6 @@ const void* mir_made(std::int64_t what, std::uint32_t n, const Image* im)
     static_assert(offsetof(gd::State, sweeping) == offsetof(gd::State, marking) + 1 && offsetof(gd::State, marking) % 8 == 0);
     static_assert(sizeof(List) == 40 && snakehead::detail::buffer_header == 16 && align8(sizeof(VObj)) == 16);
     gd::SizeClass* const classes = snakehead::gc::current_heap().state.classes;
-    constexpr bool makes = true;
-#else
-    constexpr bool makes = false;
 #endif
     static const std::uint64_t none[3] = {};   // (no cell is free: the VM makes it)
     switch (what) {
@@ -1034,7 +1103,8 @@ const void* mir_made(std::int64_t what, std::uint32_t n, const Image* im)
     case 9: init_tuple_class(); return &tuple_class.gctype;
     default: break;
     }
-    if constexpr (makes) {
+#if SNAKEHEAD_MIR_MAKES
+    {
         if (what == 4)
             return &classes[n];
         const VClass* const c = im->classrefs[n & 0xFFFFF].vc;
@@ -1042,6 +1112,7 @@ const void* mir_made(std::int64_t what, std::uint32_t n, const Image* im)
         if (c != nullptr && !c->exception && c->field_offset == 16 && c->fields.size() == fields && !c->gctype.rescan && c->gctype.finalize == nullptr)
             return &classes[(16 + 8 * fields - 1) / 16];
     }
+#endif
     return none;
 }
 // A typed tuple as an Any
@@ -1142,7 +1213,7 @@ const void* mir_place(std::int64_t which, MirLoop* loop)
                                                 reinterpret_cast<const void*>(&mir_set_slice), reinterpret_cast<const void*>(&mir_pop), reinterpret_cast<const void*>(&mir_insert), reinterpret_cast<const void*>(&mir_method),
                                                 &dyniter_class.gctype, &gen_class.gctype, reinterpret_cast<const void*>(&mir_gen_end), &ctx().handling,
                                                 reinterpret_cast<const void*>(&mir_box_typed), reinterpret_cast<const void*>(&mir_pow), reinterpret_cast<const void*>(&mir_to_int), reinterpret_cast<const void*>(&mir_bits),
-                                                reinterpret_cast<const void*>(&mir_random)};
+                                                reinterpret_cast<const void*>(&mir_random), reinterpret_cast<const void*>(&mir_step_gc)};
             return quick[which - 60];
         }
         if (which < 60)

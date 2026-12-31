@@ -281,7 +281,7 @@ STENCIL(HEAD)
 STENCIL(HEAD_HOT)
 {
     Loop* const l = reinterpret_cast<Loop*>(H64(J_CELL));
-    if (unlikely(STOP))
+    if (unlikely(J_interrupt != 0))   // (a step of the collector it takes itself)
         NEXT;
     const void* code = l->code;
     if (unlikely(code == nullptr || l->fails < 0)) {
@@ -304,7 +304,7 @@ STENCIL(WHOLE)
 STENCIL(WHOLE_HOT)
 {
     Loop* const l = reinterpret_cast<Loop*>(H64(J_CELL));
-    if (unlikely(STOP))
+    if (unlikely(J_interrupt != 0))   // (a step of the collector it takes itself)
         NEXT;
     const void* code = l->code;
     if (unlikely(code == nullptr || l->fails < 0)) {

@@ -72,7 +72,7 @@ INTERRUPT, TO_STEP, FAILS, COUNT, MARKING, WORDS, LAST, NFRAMES, FRAME_LAST, REG
 NEAR_PLACES = [x for x in PLACES if x not in ["vm.fails", "vm.last", "vm.loop", "vm.words", "vm.function"]]  # the VM's own variables and functions
 # functions of the VM's that take values, for what the VM's natives would do with registers (mir.inc)
 QUICK = 60
-Q_SLICE, Q_COPY, Q_EXTEND, Q_SET_SLICE, Q_POP, Q_INSERT, Q_METHOD, Q_ITERATOR, Q_GENERATOR, Q_GEN_END, Q_HANDLING, Q_BOX, Q_POW, Q_TO_INT, Q_BITS, Q_RANDOM = range(QUICK, QUICK + 16)
+Q_SLICE, Q_COPY, Q_EXTEND, Q_SET_SLICE, Q_POP, Q_INSERT, Q_METHOD, Q_ITERATOR, Q_GENERATOR, Q_GEN_END, Q_HANDLING, Q_BOX, Q_POW, Q_TO_INT, Q_BITS, Q_RANDOM, Q_STEP = range(QUICK, QUICK + 17)
 NEAR_QUICK = [f"vm {k}" for k in [*range(QUICK, Q_METHOD + 1), Q_GEN_END, Q_BOX, Q_POW, Q_TO_INT, Q_BITS, Q_RANDOM]]
 METHODS = {"add": 1, "append": 2, "pop": 3, "remove": 4}  # of the VM's own sets and lists
 PURE = [MOV, LOADK, LOADI, LOADNIL, LOADB, ADDI, SUBI, NEGI, LLEN]  # what may stand between the operations on a list that is not made (held_from)
@@ -2753,15 +2753,19 @@ class Unit(Front):
         return self.have(r) if t == K_ANY else self.core("word of", [self.have(r)])
 
     def poll(self, pc: int) -> None:
-        """At a loop's head: leaves where the VM has something to do."""
+        """At a loop's head: leaves where the VM has something to do, and lets the collector take a step that is due."""
         way = self.leaves(pc, self.regs, False)
-        for which in [INTERRUPT, TO_STEP]:
-            if which == INTERRUPT:
-                asked = self.core("load byte", [self.place(which)])
-            else:
-                asked = self.core("not below", [self.core("load word", [self.place(which)]), self.b.number(T_I64, 0)])
-            _, on = self.b.branch(asked, way.block, [], -1, [])
-            self.b.enter([on] if on >= 0 else [], [], 0)
+        _, on = self.b.branch(self.core("load byte", [self.place(INTERRUPT)]), way.block, [], -1, [])
+        self.b.enter([on] if on >= 0 else [], [], 0)
+        self.collects()
+
+    def collects(self) -> None:
+        m = self.b
+        no: list[int] = []
+        due, on = m.branch(self.core("not below", [self.core("load word", [self.place(TO_STEP)]), m.number(T_I64, 0)]), -1, no, -1, no)
+        m.enter([due] if due >= 0 else no, no, 0)
+        self.runtime(f"!vm {Q_STEP}", [m.number(T_I64, 0)], [T_I64], [], ["writes(vm)"])
+        m.enter([e for e in [m.go(-1, no), on] if e >= 0], no, 0)
 
     def load(self, r: int, t: int, where: int = -1) -> int:
         """What VM register r holds, of type t. `where`: the registers, if not the VM's own."""
@@ -2814,8 +2818,9 @@ class Unit(Front):
         ask = [self.core("load byte", [self.place(INTERRUPT)]), -1, -1]
         for k in range(len(ask)):
             if k == 1:
-                ask[k] = self.core("not below", [self.core("load word", [self.place(TO_STEP)]), m.number(T_I64, 0)])
-            elif k == 2:
+                self.collects()
+                continue
+            if k == 2:
                 last = self.core("word of", [self.offset(self.frame, FRAME * deepest)])
                 ask[k] = self.core("not under", [last, self.core("load word", [self.place(UNIT_LAST)])])
             _, on = m.branch(ask[k], way.block, [], -1, [])
