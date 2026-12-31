@@ -1260,6 +1260,19 @@ SNAKEHEAD_INLINE const T& stored_global(const T& v)
 // The store of a quick way (compiler/ocaml/src/lower/twin.ml): the value is shaded after it is stored, from its place, so that it is in
 // a register until then. (Nothing is marked between the two.)
 namespace detail {
+// Whether a value may hold a reference: not a number (`int | float`), but a big int
+template <class T>
+SNAKEHEAD_INLINE bool may_refer(const T&) noexcept { return true; }
+SNAKEHEAD_INLINE bool may_refer(const std::variant<double, Int>& v) noexcept
+{
+#if SNAKEHEAD_BIGINT
+    const Int* const n = std::get_if<1>(&v);
+    return n != nullptr && !n->is_small();
+#else
+    (void)v;
+    return false;
+#endif
+}
 template <class T>
 SNAKEHEAD_COLD void shade_place(const T& place)
 {
@@ -1276,7 +1289,7 @@ SNAKEHEAD_INLINE void quick_store(H* holder, Place& place, const T& v)
     (void)holder;
     place = v;
     if constexpr (!std::is_arithmetic_v<T>)
-        if (snakehead::gc::marking()) [[unlikely]]
+        if (snakehead::gc::marking() && detail::may_refer(v)) [[unlikely]]
             detail::shade_place<Place>(place);
 #endif
 }
