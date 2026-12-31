@@ -94,6 +94,7 @@ experiment (made to measure, not a part of a release); dropped.
 | Hints: what they bind, an option that ignores them, and unhinted code compiled faster | proposed, for 0.5 | [docs/design/trust-hints.md](docs/design/trust-hints.md) |
 | The kinds of build (native, bytecode, bundle, wasm) and their packing (.AppImage, .app) | built | [docs/design/build-kinds.md](docs/design/build-kinds.md) |
 | The performance budget: what each mechanism costs against C++, and what could go | built in part | [docs/design/performance-budget.md](docs/design/performance-budget.md) |
+| What OCaml, the JVM and others optimise: what is built here, what is being worked on, and the bound of what is left | measured | [docs/design/optimization-survey.md](docs/design/optimization-survey.md) |
 | Large displays of literals as constant tables, not temporaries in one frame | built | [docs/design/displays.md](docs/design/displays.md) |
 | Rewrites of the HIR: the stage, `simplify`, `fuse`, `concat` and `probe` | built | [docs/design/hir-opt.md](docs/design/hir-opt.md) |
 | The quick copy of a loop over arrays of floats: every test, and no more | built | [docs/design/quick-loops.md](docs/design/quick-loops.md) |
