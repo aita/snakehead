@@ -641,7 +641,7 @@ If step 0 shows little, 5 is still worth doing for loaded modules, and the recor
 
 By the owner, 2026-12-27:
 
-1. **The order** of SPEC.md 10 stays: the build from a recorded run before the JIT. Steps 0 and 1 come first and serve both, with one record.
+1. **The order**: steps 0 and 1 come first, with one record. **The JIT does not wait for the build from a recorded run** (the owner, 2026-12-31: 「P2 を前提から外して JIT を先に進めて」); until then it was the other way round, as SPEC.md 10 has it. That build is looked at again later, its version open.
 2. **The optimiser waits for MIR's native back end.** The VM gets no emitter of its own before that.
 3. **A run from source without inference over the program** is an option, for dynamic modules. The default stays as it is until the gain is measured.
 4. **The program's own dynamic modules on the VM**: named one by one in the project file, and only after step 2.
