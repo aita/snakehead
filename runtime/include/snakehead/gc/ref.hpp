@@ -36,7 +36,8 @@ public:
 #endif
         changed(this);
         p_ = p;
-        shade(p);
+        if (detail::current->state.marking) [[unlikely]]  /* (asked before p is made an Object *, which looks whether it is null) */
+            shade(p);
         return *this;
     }
     Ref &operator=(const Ref &other) noexcept { return *this = other.p_; }
