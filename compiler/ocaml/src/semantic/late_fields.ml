@@ -83,6 +83,11 @@ let set_by_family trees : string -> string -> bool =
       end in
     sets name
 
+(* What is known of them now, to be known again in another program with the same classes (Front.go_on_from) *)
+let kept () =
+  let again t = let old = Hashtbl.copy t in fun () -> Hashtbl.reset t; Hashtbl.iter (Hashtbl.replace t) old in
+  let seen = again seen and given = again given and rejected = again rejected and was = !shown in
+  fun () -> seen (); given (); rejected (); shown := was
 let reset () = shown := false; Hashtbl.reset stored; Hashtbl.reset seen; Hashtbl.reset given; Hashtbl.reset rejected
 let start_run () = Hashtbl.reset stored
 

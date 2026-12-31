@@ -3511,6 +3511,38 @@ let reset_generic_tables () =
 exception Turned_gave_up
 let extra_loads = ref 0
 
+(* What the loads of a program in the order with the solver first came to, name by name: the Anys with their causes, the names without their
+   hint, those that no hint was taken for, and the attributes that are declared (Late_fields). A program that is loaded from the start for its
+   copies for types (Type_copies) goes on from there: it is the same but for the copies, whose names are new, and a load for each step to
+   the same names would take as long again as the whole program did. A name that is an Any or lost its hint is that again where the solver
+   has the same hint for it; one that has another, now that calls are of the copies, has it tried. A few names may be Anys so that would be none
+   if all were looked for anew, so that is done for a program that took fewer than [many_loads], and where this comes to nothing. Lifetime: from the end of the program
+   without the copies to that of the one with them *)
+type settled = { s_some : string list; s_names : (Anys.key * Anys.cause option) list; s_postponed : Anys.key list;
+                 s_untaken : (Anys.key * string list) list; s_late : unit -> unit;
+                 s_left : Anys.key list;  (** the names that were Anys from the start (Anys.start) and are none at the end *)
+                 s_fell_back : bool  (** the tries at the end were given up for the load before them (typed_more) *) }
+let settled : settled option ref = ref None
+let many_loads = 16
+let note_settled ~fell_back =
+  let keys t = Hashtbl.fold (fun k () acc -> k :: acc) t [] in
+  let names = keys Anys.names in
+  settled := Some { s_some = keys Anys.some; s_names = List.map (fun k -> (k, Hashtbl.find_opt Anys.causes k)) names;
+                    (* (one that the last tries typed has its hint) *)
+                    s_postponed = List.filter (fun k -> Hashtbl.mem Anys.names k || not (Hashtbl.mem Flow.live k)) (keys Flow.postponed);
+                    s_untaken = List.map (fun k -> (k, Flow.texts_of k)) (List.sort_uniq compare (names @ keys Flow.rejected));
+                    s_late = Late_fields.kept ();
+                    s_left = List.filter (fun k -> not (Hashtbl.mem Anys.names k)) (keys Anys.from_start); s_fell_back = fell_back }
+let go_on_from s =
+  List.iter (fun p -> Hashtbl.replace Anys.some p ()) s.s_some;
+  List.iter (fun k -> Hashtbl.replace Anys.not_at_start k ()) s.s_left;
+  let still = Hashtbl.create 64 in
+  List.iter (fun (k, texts) -> if Flow.texts_of k = texts then (Hashtbl.replace still k (); Hashtbl.replace Flow.rejected k ())) s.s_untaken;
+  List.iter (fun (k, cause) -> if Hashtbl.mem still k then (Hashtbl.replace Anys.names k (); Option.iter (Hashtbl.replace Anys.causes k) cause)) s.s_names;
+  List.iter (fun k -> Hashtbl.replace Flow.postponed k ()) s.s_postponed
+(* The first load of such a program ends when it is solved: that it is no ordinary one is known *)
+exception Goes_on
+
 (* The program of [source]. The marker of dynamic code is a permission (SPEC.md 3.2): a module with it is
    checked as an ordinary one first, its types inferred; one that does not pass is taken again with the names
    concerned as Anys, more of them until it does, at last all of them (Anys). The error of a program that does
@@ -3524,10 +3556,11 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
   Project.main_path := (let path, _, _, _, _, _ = root_of source in path);
   Hashtbl.reset Dynamic.gives_more; Dynamic.forget_given (); Hashtbl.reset Dynamic.hooked; Hashtbl.reset Dynamic.hook_facts; Dynamic.found_more := false; Const_params.reset (); Type_copies.reset (); Apart.reset (); Hashtbl.reset Dynamic.unordered;
   let first_id = !next_id and first_site = !next_site and first_var = Context.pctx.var_count in
+  if not !Type_copies.on then settled := None;
   Pools.on := false;
   forget_sources (); Unchanged.reset (); Hashtbl.reset kept_units; last_reach := None; last_unreached := None; Hashtbl.reset Types.hinted_sites;
   Hashtbl.reset Syntax.Own_member.names; Hashtbl.reset Syntax.Own_member.sought; Hashtbl.reset Syntax.Several_bases.exported; Hashtbl.reset Syntax.Several_bases.unions;
-  let runs = ref 0 in
+  let runs = ref 0 and late_known = ref false and turned_order = ref false and fell_back = ref false in
   (* (the first load is that of an ordinary program: one that passes is the same with the marker as without, SPEC.md 3.2.
      Where it does not, the solver's hints come into the next) *)
   let hints_wait = ref (Flow.first () && not (Flow.off ())) in
@@ -3574,6 +3607,12 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     | exception (Syntax.Diag.Error _ | Failure _ | Anys.Widened) when Hashtbl.length Anys.std_added > 0 -> once_more (); go false
     | _ when lay_back None -> go false
     | exception ((Syntax.Diag.Error _ | Failure _ | Anys.Widened) as e) when lay_back (Some e) -> go false
+    | exception Goes_on ->
+      hints_wait := false; Flow.all_names := true; Anys.flow_first := true;
+      once_more ();
+      Option.iter go_on_from !settled;
+      Anys.trial := true;
+      go false
     (* (what was one name for a field and a method are two in the next) *)
     (* (a class of several bases that another module may read: Syntax.Several_bases) *)
     | exception Syntax.Several_bases.Load_again -> go again
@@ -3583,7 +3622,10 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     | exception Syntax.Diag.Error (l, m) when Module_values.refuse l m -> go true
     | exception Anys.Widened when List.fold_left (fun any (_, l, m, _) -> Module_values.refuse l m || any) false !Anys.failures -> go true
     | _ when !Typed_loops.dropped -> go again
-    | _ when Late_fields.more Anys.trees -> once_more (); go false
+    | _ when Late_fields.more Anys.trees ->
+      (* (all of those that the program without the copies had. Not sooner: a load that ends early sees no call of a method of an object in one) *)
+      if !Type_copies.on && not !late_known then (late_known := true; Option.iter (fun s -> s.s_late ()) !settled);
+      once_more (); go false
     | p ->
       if Hashtbl.length Anys.some > 0 && (dynamic_copies (); Anys.close ()) then (Anys.trial := true; go false)
       (* (... and the parameters with the solver's hint that a call by name reaches, which does not convert to their type. A field
@@ -3677,7 +3719,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
           "nothing in the program calls %s, so its types are not inferred and it is not compiled" name) !Infer.notes;
     Infer.notes := [];
     Syntax.Diag.file := file in
-  let finish p =
+  let finish ?(kept = true) p =
     if Sys.getenv_opt "SNAKEHEAD_FLOW_STATS" <> None then prerr_endline (Printf.sprintf "loads: %d, names that are Anys: %d, Anys read as proved: %d" !Flow.every_load (Hashtbl.length Anys.names) !Types.converted);
     never_called ();
     let left_out = List.map (fun (display, loc, name) -> (display, loc, name, false)) !Infer.dynamic_notes @ (match !unreached_now with
@@ -3691,7 +3733,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     Hint_conflicts.check p;
     Unchecked.warn ~reported p;
     Syntax.Diag.flush_warnings ~judged:(judged_ignores p) ~default:source ();
-    if Hashtbl.length Types.dynamic_mods > 0 then !lend p;
+    if kept && Hashtbl.length Types.dynamic_mods > 0 then !lend p;
     if Lazy.force Syntax.Check_counts.enabled then Syntax.Check_counts.report ();
     p in
   (* (one name for a field and a method stays an error with every name an Any, which may fail for that sooner) *)
@@ -3704,6 +3746,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
      they were (Flow; docs/design/flow-types.md, 4). *)
   (* (in the turned order the load before the tries had the solver's hints) *)
   let as_it_was () =
+    fell_back := true;
     if not (Flow.first ()) || Flow.off () then go false
     else (Flow.all_names := true; Anys.flow_first := true;
           Fun.protect ~finally:(fun () -> Flow.all_names := false; Anys.flow_first := false) (fun () -> go false)) in
@@ -3806,12 +3849,14 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
         prerr_endline (Printf.sprintf "flow first: solved %b, %d names have the solver's hint, %d lost it, %d names are Anys, %d loads; the solver took %.3f s"
                          !Flow.solved (Hashtbl.length Flow.live) !laid_back (Hashtbl.length Anys.names) !runs !Flow.seconds);
       Flow.all_names := false; Anys.flow_first := false;
+      turned_order := not !Flow.gave_up;
       (* (it ended with every name of a module an Any, which the present order may do better than: that order, from
          the start. The solver's sets stay) *)
       if Hashtbl.fold (fun path () any -> any || not (Stdmods.in_dir path)) Anys.whole false && !Flow.solved then raise Turned_gave_up
       else
       (* (the names that an Any reached, and are Anys now: tried without it, as in the present order) *)
-      if !Flow.solved && Hashtbl.fold (fun k () any -> any || Flow.candidate k) Anys.names false then typed_more p else p
+      if !Flow.solved && Hashtbl.fold (fun k () any -> any || Flow.candidate k) Anys.names false
+         && not (match !settled with Some s -> !Type_copies.on && s.s_fell_back | None -> false) then typed_more p else p
     end in
   (* (from the start, in the order that a program is first loaded in) *)
   let together () =
@@ -3848,11 +3893,16 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
         Flow.gave_up := false; flag := true;
         Fun.protect ~finally:(fun () -> flag := false; Const_params.keep := false; Flow.gave_up := was) (fun () -> extra_loads := loads; load_program ~project source) in
       Type_copies.note_anys ();
+      if !turned_order && !runs >= many_loads then note_settled ~fell_back:!fell_back;
       (* (what is told is of the program as it is written) *)
-      ignore (finish p);
+      ignore (finish ~kept:false p);
       Const_params.keep := true;
       Syntax.Diag.already_said (fun () ->
-          try again Type_copies.on with Syntax.Diag.Error _ | Failure _ | Type_copies.Gave_up | Not_found | Invalid_argument _ as e ->
+          let with_copies () = try again Type_copies.on with
+            | (Syntax.Diag.Error _ | Failure _ | Type_copies.Gave_up | Not_found | Invalid_argument _) when Option.is_some !settled ->
+              if !Dynamic.why then prerr_endline "copies for types: looked for anew";
+              settled := None; Const_params.keep := true; again Type_copies.on in
+          try with_copies () with Syntax.Diag.Error _ | Failure _ | Type_copies.Gave_up | Not_found | Invalid_argument _ as e ->
             if !Dynamic.why then prerr_endline ("copies for types: given up, for: " ^ (match e with Syntax.Diag.Error (l, m) -> Printf.sprintf "%d: %s" l.line m | e -> Printexc.to_string e));
             again Type_copies.barred)
     end in
@@ -4228,7 +4278,8 @@ and load_program_once ~first ~again ~project source : program =
      && whole_program ~project st root reached then begin
     Syntax.Timing.phase "flow" (fun () -> Flow.solve_once (flow_units as_loaded));
     if !Type_copies.on && constants_passed ~project st then (Flow.reset (); raise Class_consts.Load_again);
-    if Apart.found (flow_units as_loaded) then (Flow.reset (); raise Class_consts.Load_again)
+    if Apart.found (flow_units as_loaded) then (Flow.reset (); raise Class_consts.Load_again);
+    if !Type_copies.on && Option.is_some !settled && Flow.first () && !Flow.solved && Flow.worth () then raise Goes_on
   end;
   Option.iter (fun (file, e) -> absent_read := None; absent_ended := true; Syntax.Diag.file := file; raise e) !absent_read;
   incr Flow.every_load; Types.converted := 0;
