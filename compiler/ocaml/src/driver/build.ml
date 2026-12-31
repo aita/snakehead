@@ -186,6 +186,7 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
   let members_of u = List.map (fun (m : Hir.module_) -> m.mod_name) (List.assoc u cycles) in
   Lowering.Cnames.note_hidden_types ~host:(project.main <> None || project.entry <> None) p;
   Lowering.Shadow.note_finalized !Hir.all_classes;
+  Lowering.By_type.start ~whole:(!Semantic.Value_classes.enabled && !Semantic.Value_classes.off = None) ~func_variants:Lowering.Lexpr.func_variants ~meth_variants:Lowering.Lexpr.meth_variants p;
   Lowering.Known_classes.start ~vars_of:(fun m -> fst (Lowering.Decls.module_vars m)) p;
   let lowered = List.map (fun (m : Hir.module_) ->
       let root = m == p.root in
@@ -1143,6 +1144,10 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
                "modules " ^ string_of_bool modules;
                "include_dirs " ^ String.concat " " project.include_dirs;
                "defines " ^ String.concat " " project.defines ] in
+  (* function values by their C++ type, a copy of code for each: where the C++ compiler optimises for speed *)
+  let by_type = match Sys.getenv_opt "SNAKEHEAD_BY_TYPE" with
+    | Some "0" -> false | Some "1" -> true
+    | _ -> t.profile <> Toolchain.Dev && (match t.kind with Emscripten _ -> false | Clang _ | Gcc _ | Msvc _ -> true) in
   (* the whole build's: these, and what only the link and the generated C++ depend on *)
   let opts = object_opts @
              [ "host_threads " ^ string_of_bool !Semantic.Relations.host_threads;
@@ -1159,6 +1164,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
                "record " ^ Option.value !Semantic.Infer.record_file ~default:"";
                "stdlib " ^ String.concat " " (Semantic.Stdmods.search_dirs ());
                "shadow_stack " ^ Option.value (Sys.getenv_opt "SNAKEHEAD_SHADOW_STACK") ~default:"";
+               "by_type " ^ string_of_bool by_type;
                "value_classes " ^ Option.value (Semantic.Value_classes.setting ()) ~default:"";
                "snakehead " ^ file_digest Sys.executable_name;
                (* which runtime, not its newest file alone: another checkout's may be as new to the second *)
@@ -1193,7 +1199,9 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
     Syntax.Threads.host_keeps := Semantic.Project.host_keeps project;
     Syntax.Threads.host_enters := Semantic.Project.enters project;
     Semantic.Value_classes.enabled := true;
-    let g = Fun.protect ~finally:(fun () -> Syntax.Threads.whole := false; Semantic.Value_classes.enabled := false) @@ fun () -> generate ~project ~modules ~header_hosts:(Toolchain.runtime_global t) ~split_members:(Toolchain.methods_apart t) file in
+    Lowering.By_type.enabled := by_type;
+    Semantic.Escape.through_closures := by_type;
+    let g = Fun.protect ~finally:(fun () -> Syntax.Threads.whole := false; Semantic.Value_classes.enabled := false; Lowering.By_type.enabled := false; Semantic.Escape.through_closures := false) @@ fun () -> generate ~project ~modules ~header_hosts:(Toolchain.runtime_global t) ~split_members:(Toolchain.methods_apart t) file in
     if explain then List.iter print_endline (Semantic.Value_classes.lines ());
     let loads = !Semantic.Front.loads in
     if loads then check_loads t ~modules;

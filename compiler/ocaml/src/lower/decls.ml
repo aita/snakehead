@@ -188,7 +188,7 @@ let default_text (p : param) =
 (* A parameter; [by_value]: one the body assigns (a value struct is then copied, not const&);
    [defaults]: false on a prototype, whose definition has them. *)
 let param_decl ?(q = "") ?(by_value = []) ?(defaults = true) (p : param) =
-  (if List.mem p.pvar.vid by_value || p.pvar.boxed then cty ~q p.pty else param_ty ~q p.pty)
+  (if By_type.is_param p.pvar then By_type.type_name p.pvar else if List.mem p.pvar.vid by_value || p.pvar.boxed then cty ~q p.pty else param_ty ~q p.pty)
   ^ " " ^ (if p.pvar.boxed then boxed_param_name p.pvar else p.pvar.cname_) ^ (if defaults then default_text p else "")
 
 (* A function's parameters: C++ default arguments only where every parameter after has one
@@ -324,17 +324,19 @@ let assigned_params (ps : param list) (body : stmt list) =
 let claim_locs a b = List.sort (fun (x : Syntax.Ast.loc) y -> compare x.line y.line) (Option.to_list a @ Option.to_list b)
 
 (* `template <class T, class U> ` before a generic function *)
-let template_head (tps : Syntax.Ast.type_param list) =
+let template_head ?(by_type = []) (tps : Syntax.Ast.type_param list) =
   match tps with
-  | [] -> ""
+  | [] when by_type = [] -> ""
   | tps ->
     (* a Protocol parameter's type parameter: constrained by the Protocol's concept *)
     let kind (t : Syntax.Ast.type_param) = match Hashtbl.find_opt protocol_tvars t.tname with
       | Some p -> qualify p.cmod (Protocol_cpp.concept_name p)
       | None -> "class" in
-    "template <" ^ String.concat ", " (List.map (fun (t : Syntax.Ast.type_param) -> kind t ^ " " ^ Semantic.Names.cpp t.tname) tps) ^ "> "
+    "template <" ^ String.concat ", " (List.map (fun (t : Syntax.Ast.type_param) -> kind t ^ " " ^ Semantic.Names.cpp t.tname) tps @ List.map (fun n -> "class " ^ n) by_type) ^ "> "
 
-let template_prefix (f : func) = template_head f.fast.type_params
+(* (with the types of the function values it is given by their type: By_type) *)
+let template_prefix (f : func) = template_head ~by_type:(By_type.heads f.fsig.params) f.fast.type_params
+let meth_head (me : meth) = template_head ~by_type:(By_type.heads me.msig.params) me.mast.type_params
 
 (* The shadow stack's frame, when the measurement asks for one (Shadow): the parameters that
    are references (not a boxed one, whose cell is a local), and `this` in a method of a class
@@ -376,7 +378,7 @@ let with_quick (m : module_) ~quick ~once f =
 let lower_func (m : module_) src (f : func) : C.decl =
   in_fact_scope ~body:(func_key f) (fact_owner_func f) @@ fun () ->
   let fx = make_fctx m src ~ret:f.fsig.ret ~self_cls:None ~params:f.fsig.params ~body:f.body ~gen:None ~is_exit:false in
-  let quick = if !Lctx.init_of <> None || f.captures <> [] || f.generator <> None || f.fast.type_params <> [] then []
+  let quick = if !Lctx.init_of <> None || f.captures <> [] || f.generator <> None || template_prefix f <> "" then []
     else Twin.before fx m ~global:(quick_name fx) ~self:None ~static:true ~counts:(Semantic.Effects.counts_func f) ~recursive:(Semantic.Effects.is_recursive_func f) f.fsig f.body in
   let body = finish_body fx (with_quick m ~quick ~once:(!Lctx.init_of <> None) (fun () -> lblock fx top_sx f.body)) in
   let body = shadow_frame ~recursive:(Semantic.Effects.is_recursive_func f) ~allocates:(Semantic.Effects.func_steps f) ~enter:(Semantic.Effects.counts_func f) ~hir:f.body f.fsig.params body in
@@ -388,7 +390,7 @@ let lower_func (m : module_) src (f : func) : C.decl =
   C.DFunc { comment = header_comment src ~decorators:(claim_locs f.noalloc f.noraise) f.floc_ @ doc_comment f.fdoc; ret = ret_cty f.fsig.ret;
             name = func_decl_cpp f;
             params = param_decls ~by_value:(assigned_params f.fsig.params f.body)
-                ~defaults:(f.fast.type_params = [] || not (Hashtbl.mem !prototyped f.name)) f.fsig.params;
+                ~defaults:(template_prefix f = "" || not (Hashtbl.mem !prototyped f.name)) f.fsig.params;
             qual = ""; inits = [];
             body; fields = []; fsrc = Some (def_id m f.floc_); prefix = template_prefix f ^ small_prefix (Semantic.Small.func_size f) }
 
@@ -826,7 +828,7 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
   let own = if owns_self c me then Some (fresh_plain fx "self") else None in
   let fx = { fx with self_via = own } in
   in_init := me.mname = "__init__";
-  let quick = if is_exit || me.mast.type_params <> [] then []
+  let quick = if is_exit || meth_head me <> "" then []
     else Twin.before fx m ~global:(quick_name fx) ~self:(Some c) ~static:(static_member me) ~counts:(Semantic.Effects.counts_meth me) ~recursive:(Semantic.Effects.is_recursive_meth me) me.msig me.mbody in
   let body = Fun.protect ~finally:(fun () -> in_init := false) (fun () -> finish_body fx (with_quick m ~quick ~once:(own <> None || is_exit) (fun () -> lblock fx top_sx me.mbody))) in
   let body = match own with Some n -> C.s (C.Decl ("const " ^ cls_cpp c, n, C.Eq (C.Un ("*", C.Id "this")))) :: body | None -> body in
@@ -876,14 +878,14 @@ let lower_method_one ?(out_of_line = false) (m : module_) src (c : cls) (me : me
   let f = { C.comment = header_comment src ~decorators:(claim_locs me.mnoalloc me.mnoraise) me.mloc @ doc_comment me.mdoc; ret; name = method_cpp_name me;
              params; qual = method_qual c me; inits = []; body;
              fields; fsrc = Some (def_id m me.mloc);
-             prefix = template_head me.mast.type_params ^ small_prefix (Semantic.Small.meth_size me) ^ method_prefix c me } in
+             prefix = meth_head me ^ small_prefix (Semantic.Small.meth_size me) ^ method_prefix c me } in
   if not out_of_line then (C.MFunc f, [])
   else
     (* declared in the struct, defined after every class (it uses one defined later) *)
     (C.MText (Printf.sprintf "%s%s %s(%s)%s;" f.prefix ret f.name (String.concat ", " params) f.qual),
      [ C.DBlank;
        C.DFunc { f with name = cls_cpp c ^ "::" ^ f.name; params = params_def;
-                        prefix = template_head c.tparams ^ template_head me.mast.type_params;
+                        prefix = template_head c.tparams ^ meth_head me;
                         qual = (if c.value && not (static_member me) then " const" else "") } ])
 
 (* A constrained generic method checked once per combination of its constraints

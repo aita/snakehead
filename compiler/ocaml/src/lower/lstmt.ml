@@ -394,7 +394,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let decl = (Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Init s.id)) && fx.gen = None in
     let pre, init = lvalue_init fx sx x ~decl in
     let main =
-      if decl then C.s (C.Decl (var_ty v, v.cname_, init))
+      if decl then C.s (C.Decl ((match init with C.Eq (C.Braced (Some closure, _)) when By_type.is_local v -> closure | _ -> var_ty v), v.cname_, init))
       else match init with
         | C.Eq e -> C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), e)))
         | C.Brace xs -> C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), C.Braced (None, xs))))

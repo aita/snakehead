@@ -2915,6 +2915,13 @@ and lcall_k fx sx ~top (e : expr) callee args order : C.stmt list * C.expr * ik 
     | Super { mhost = None; _ } | Ctor ({ chost = None; _ }, _) | Builtin { info = { bcall = CMethod "append"; _ }; _ } ->
       List.map2 (fun x ck -> int_value fx.place x ck) args kargs
     | _ -> kargs in
+  (* a function value for a parameter that takes it by its type: a closure's struct as it is, or a fn *)
+  let kargs = if Hashtbl.length By_type.taken = 0 then kargs else
+      let first = match callee with Method _ | GenericMethod _ | Super _ -> 1 | _ -> 0 in
+      List.mapi (fun i ((x : expr), (c, k)) -> match x.ty, x.e with
+          | TFunc _, (Closure _ | Local _ | BoundMethod (_, { mhost = None; _ })) -> (c, k)
+          | TFunc _, _ when By_type.takes callee (i - first) -> (C.Call (C.Id (cty x.ty), [ c ]), k)
+          | _ -> (c, k)) (List.combine args kargs) in
   let cargs = List.map fst kargs in
   let mark = call_mark callee in
   let ce =
