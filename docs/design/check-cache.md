@@ -320,3 +320,18 @@ the load before (`Front.kept`, with the state that it goes by, `kept_key`), and 
 
 Of `re`'s 250 ms loading was 61 and is 10 to 16; inference was 46 and is 27 (what the modules declare is still declared in each run); the check that counts (38) and the analyses (75) are as they were.
 The first use of a module: `check` with `re` 0.86 s, once. All of the library beforehand: 28 s, two sets of options of 9.7 MB each, 8.8 MB together compressed.
+
+### What is left: the check that counts, and the analyses (0.6)
+
+Decided by the owner, 2026-12-31: 「段階 C はフロントエンド置き換えの後、0.6 の最初にする」: this comes after the front end is replaced, first in 0.6. What was learnt for it:
+
+- **What it would save** (`check` with `re`, ms, **measured**): the check of the library's bodies 38, the analyses 75, of which raises 15, claims 18 to 20, restrictions 18; for dynamic `argparse` 340 to 380 and 610. A build has more that is the library's: after the rewrites the analyses run
+  again (135 for `re`, 300 before section 13's work), lowering 142, writing 67. The last two are the shared C++'s matter (section 0 on `claude/05-check-cache-impl`), not this one's.
+- **The bodies** (*est.* 600 to 900 lines). To be kept in a file they need: their classes, functions and fields found again by name in the program that reads them; the numbers of variables, statements and allocation sites moved; the tables that are asked by such a number (`Defassign.covering`,
+  `exception_sites`, `Check.flags` ...) kept with them; and none of the fields of section 3's second row. Which tables these are need not be guessed: `program_state` can be called after the check as it is now after the load (`Front.on_loaded`).
+- **The analyses** (*est.* 800 to 1,500 lines, most of them in `Effects`). What a library's function raises is not its own: a class of the program that derives from one of its classes, and any function value of the program, change it (`Effects.fn_raises`, `any_generator_raises`). So a summary has to say what it takes from its callers, not a set. This is the hard part.
+- **A number is not always one**: the class of a C type is made once for a program, in whichever run of the inference meets it first, and its `__eq__`'s parameter has a number that another variable may have too (`Cdata_check`). It has no body, so nothing goes wrong by it today. Numbers that are moved would have to know of it.
+- **Proofs** (`Relations`) are kept within one process only (`Relations.walked`). In a file they would need a key of the body's content, and a key that lacks something takes away the test of an index that is needed. Decided against for 0.5.
+- **A front end in Python** cannot read these files, nor write them (`Marshal`, and `Obj` for the tables of several types; both in `Library_store`, and two calls in `Front`). Where `Library_store.compiler` is empty nothing is read or written and every module is made as before, so it can do without; for its own it needs a form of
+  its own. What carries over is what is kept and by which key, `kept_key`, the list of the tables, and the two tests. Whether the translator takes `Library_store` as it is was not tried.
+- **Not tried** here: macOS and Windows.
