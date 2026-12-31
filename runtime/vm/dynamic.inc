@@ -2934,6 +2934,7 @@ Word gen_send(GenObj* g, Word v);
 Word dyn_iter(Word v, bool stepped);
 bool enum_members(Word v, Word* out);
 bool enum_find(Word members, Word x, Word* out);
+Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const Names& kws);
 bool dyn_step(DynIter* it, Word* out);
 void dyn_setitem(Word v, Word key, Word x);
 
@@ -2980,8 +2981,12 @@ bool dyn_contains(Word c, Word x)
     bool r = false;
     if (snakehead::dyn::contains(cc, xx, r))
         return r;
-    if (Word members, m; enum_members(c, &members))
-        return enum_find(members, x, &m);
+    if (Word members, m; enum_members(c, &members)) {
+        if (enum_find(members, x, &m))
+            return true;
+        Word asked[2] = {c, x};
+        return !raised() && any_truth(dyn_callmethod_kw(asked, 2, "_contained_", {})) && !raised();
+    }
     if (is_range(c)) {
         const auto* r = static_cast<const DynIter*>(c.p);
         if (any_kind(x) != A_INT && any_kind(x) != A_BOOL) {
@@ -3071,7 +3076,8 @@ Word enum_list(Word members)
     Object* names = dyn_aslist(members).p;   // (of a dict: it raises nothing)
     for (std::int64_t i = 0; i < list_size(names); i++) {
         const Word name = any_of_element(names, i), m = dyn_getitem(members, name);
-        if (Word own; !raised() && try_getattr(m, "_name_", &own) && !raised() && any_equal(own, name))
+        if (Word own, at; !raised() && try_getattr(m, "_name_", &own) && !raised() && any_equal(own, name)   // (a Flag's of several bits: no part of the class)
+                          && !(try_getattr(m, "_sort_order_", &at) && any_kind(at) == A_INT && any_Int(at) < 0))
             out.append(m);
         if (raised())
             break;
@@ -6743,6 +6749,10 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
             return throw_text<TypeError>("reversed() takes no keyword arguments"), Word();
         if (npos != 1)
             return throw_text<TypeError>("reversed expected 1 argument, got " + std::to_string(npos)), Word();
+        if (Word members; enum_members(x[0], &members))
+            shade_word(x[0] = enum_list(members));
+        if (raised())
+            return Word();
         if (Word out; dunder(x[0], "__reversed__", nullptr, 0, &out))
             return out;
         shade_word(x[0] = as_tuple_w(x[0]));
@@ -7757,6 +7767,9 @@ Word dyn_call_any(Word* x, std::uint32_t n, const Names& kws)
                 if (n != 2 || !kws.empty())
                     return throw_text<TypeError>(std::string(snakehead::type_short_name(d)) + "(...) of an Enum takes a member's value"), Word();
                 if (enum_find(members, x[1], &m))
+                    return raised() ? Word() : m;
+                Word asked[2] = {x[0], x[1]};
+                if (m = dyn_callmethod_kw(asked, 2, "_missed_", {}); raised() || any_kind(m) != A_NONE)
                     return raised() ? Word() : m;
                 return throw_text<ValueError>(any_text(x[1], false) + " is not a valid " + std::string(snakehead::type_attr_qualname(d).view())), Word();
             }

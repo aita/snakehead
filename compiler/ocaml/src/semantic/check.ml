@@ -7973,6 +7973,7 @@ and memo_call fs loc (fn : func) (args : A.expr list) (kws : A.keyword list) xs 
 and enum_class_value fs (v : expr) =
   match v.e with
   | TypeRef (TClass c) when dynamic_now () && Dynamic.is_enum_class c -> to_any v.loc v
+  | _ when dynamic_now () && (match v.ty with TType (TClass c) -> Dynamic.is_enum_class c | _ -> false) -> to_any v.loc v   (* (type(self)) *)
   | _ -> v
 
 (* -- struct (Struct_expand) -- *)
@@ -8163,8 +8164,8 @@ and call_global fs ?expected loc n args kws =
     match List.map (check_expr fs) args with
     | [ { ty = TIter y; _ } as g; { ty = TIter _; _ } as like ] -> call_builtin (GenOp "copy") (TOptional (TIter y)) loc [ g; like ]
     | _ -> error loc "internal error: _copied() takes two iterators")
-  | Some (GClass { cname = "Enum"; cmod; _ }) when cmod = Dynamic.enum_module && !cur_mod <> cmod ->
-    error loc "Enum(...) is supported as NAME = Enum(\"NAME\", names) at a module's top: write a class statement"
+  | Some (GClass { cname; cmod; _ }) when (cmod = Dynamic.enum_module && cname = "Enum" || cmod = "_flags" && cname = "Flag") && !cur_mod <> cmod ->
+    error loc "%s(...) is supported as NAME = %s(\"NAME\", names) at a module's top: write a class statement" cname cname
   | Some (GClass c) when Dynamic.is_enum_class c ->
     if List.length args <> 1 || kws <> [] then error loc "%s(...) of an Enum takes a member's value" n;
     let member () = dyn "call" TAny loc [ to_any loc (check_expr fs (A.mk (A.Name n) loc)); to_any loc (as_bound (check_expr fs (List.hd args))) ] in
@@ -14567,7 +14568,7 @@ and covering_match fs (subject : A.expr) (cases : A.match_case list) =
   let subject_class = match subject.desc with
     | A.Name n when dynamic_now () -> (match lookup_local fs n with Some { vty = TClass c; _ } -> Some c | _ -> None)
     | _ -> None in
-  match Option.bind subject_class (fun c -> Option.map (fun ms -> (c, ms)) (Dynamic.enum_members c)) with
+  match Option.bind subject_class (fun c -> if Dynamic.is_flag_class c then None else Option.map (fun ms -> (c, ms)) (Dynamic.enum_members c)) with
   | None -> cases
   | Some (c, members) ->
     let rec covered (p : A.pattern) = match p.p with

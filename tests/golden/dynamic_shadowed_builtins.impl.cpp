@@ -240,21 +240,26 @@ SNK_SMALL Any snk_u_OuterZpP::snk_u_ZuZugetattr_Zu(Any n)
 }
 
 // L51: class E(str, en.Enum):
-SNK_SMALL str snk_u_OuterZpE::str_()
+str snk_u_OuterZpE::str_()
 {
     SNK_DEF("__str__", 51, str);
 
     py::Unrooted unrooted_;
-    static constinit const py::dyn::Site site_name_1{"_name_"};
-            SNK_ROOTS(this, (Any) snk_u, (Any) tmp_1);
+    static constinit const py::dyn::Site site_name_1{"__name__"};
+    static constinit const py::dyn::Site site_name_2{"_name_"};
+            SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_3, (Any) snk_u, (Any) tmp_4);
     // L51: class E(str, en.Enum):
     //          A = "a"
-    Any snk_u = py::box(str("E."));  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
-    Any tmp_2 = py::dyn::getattr(site_name_1, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(51);
-    Any tmp_3 = py::dyn::add(snk_u, tmp_2);  SNK_CHECK(51);
-    str tmp_4 = py::dyn::to_str(tmp_3);  SNK_CHECK(51);
-    return tmp_4;
+    Any tmp_2 = py::dyn::type_of(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(51);
+    Any tmp_3 = py::dyn::getattr(site_name_1, tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(51);
+    Any snk_u = py::box(str("."));  SNK_KEEP(snk_u); SNK_GC();
+    Any tmp_4 = py::box(this);  SNK_KEEP(tmp_4); SNK_CHECK_GC(51);
+    Any tmp_5 = py::dyn::getattr(site_name_2, tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(51);
+    Any tmp_6 = py::dyn::add(snk_u, tmp_5);  SNK_DROP(snk_u); SNK_CHECK(51);
+    Any tmp_7 = py::dyn::add(tmp_3, tmp_6);  SNK_CHECK(51);
+    str tmp_8 = py::dyn::to_str(tmp_7);  SNK_CHECK(51);
+    return tmp_8;
 }
 
 // L51: class E(str, en.Enum):
@@ -363,21 +368,26 @@ SNK_SMALL void CC::snk_h_set_v(Any value)
 }
 
 // L94: class E2(int, en.Enum):
-SNK_SMALL str E2::str_()
+str E2::str_()
 {
     SNK_DEF("__str__", 94, str);
 
     py::Unrooted unrooted_;
-    static constinit const py::dyn::Site site_name_1{"_name_"};
-            SNK_ROOTS(this, (Any) snk_u, (Any) tmp_1);
+    static constinit const py::dyn::Site site_name_1{"__name__"};
+    static constinit const py::dyn::Site site_name_2{"_name_"};
+            SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_3, (Any) snk_u, (Any) tmp_4);
     // L94: class E2(int, en.Enum):
     //          ONE = 1
-    Any snk_u = py::box(str("E2."));  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(94);
-    Any tmp_2 = py::dyn::getattr(site_name_1, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(94);
-    Any tmp_3 = py::dyn::add(snk_u, tmp_2);  SNK_CHECK(94);
-    str tmp_4 = py::dyn::to_str(tmp_3);  SNK_CHECK(94);
-    return tmp_4;
+    Any tmp_2 = py::dyn::type_of(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(94);
+    Any tmp_3 = py::dyn::getattr(site_name_1, tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(94);
+    Any snk_u = py::box(str("."));  SNK_KEEP(snk_u); SNK_GC();
+    Any tmp_4 = py::box(this);  SNK_KEEP(tmp_4); SNK_CHECK_GC(94);
+    Any tmp_5 = py::dyn::getattr(site_name_2, tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(94);
+    Any tmp_6 = py::dyn::add(snk_u, tmp_5);  SNK_DROP(snk_u); SNK_CHECK(94);
+    Any tmp_7 = py::dyn::add(tmp_3, tmp_6);  SNK_CHECK(94);
+    str tmp_8 = py::dyn::to_str(tmp_7);  SNK_CHECK(94);
+    return tmp_8;
 }
 
 // L94: class E2(int, en.Enum):

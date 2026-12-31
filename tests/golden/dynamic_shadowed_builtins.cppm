@@ -109,7 +109,7 @@ struct snk_u_OuterZpE : ::snk::_enum::StrEnum {
     static const py::Descriptor descriptor;
 
     // L51: class E(str, en.Enum):
-    SNK_SMALL str str_() override;
+    str str_() override;
 
     // L51: class E(str, en.Enum):
     SNK_SMALL str format_(str spec) override;
@@ -180,7 +180,7 @@ struct E2 : ::snk::_enum::IntEnum {
     static const py::Descriptor descriptor;
 
     // L94: class E2(int, en.Enum):
-    SNK_SMALL str str_() override;
+    str str_() override;
 
     // L94: class E2(int, en.Enum):
     SNK_SMALL str format_(str spec) override;

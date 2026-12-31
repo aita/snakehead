@@ -481,7 +481,7 @@ is an error when it is typed, and nothing of that chunk runs:
 
 - `class` inside an `if` or another block is not supported.
 - An error of the checker (`error: ...`) has no counterpart in CPython: the construct is outside the
-  language, or what dynamic code can hold (a Flag's value in a variable, "Not yet" below).
+  language, or what dynamic code can hold (a typed module's Flag in an untyped name, "Not yet" below).
 - `import threading` is refused, and a module that imports it: the register VM runs one thread.
 - With `--typed` a function that uses a name not bound yet is refused: define that first.
 - A hint that is a number's type, `str`, `bool` or a class is checked: `f("a")` of `def f(x: int)` is a
@@ -635,17 +635,18 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   error with both lines; give one of the two another name. That holds of a dataclass's field with a default over a base's
   read-only property too, where CPython has the field. A private member that only Snakehead's own standard library has is no such name ([classes.md](classes.md)).
 
-- An `Enum`, `IntEnum` or `StrEnum` of dynamic code is a class of its own there (`stdlib/_enum.py`), whose
-  members are objects: they are held, compared, iterated, looked up (`C["RED"]`, `C(1)`) and matched as in
-  CPython, and so are those of a typed module that dynamic code imports. Not yet: a member called `name` or `value`, `Flag` and `IntFlag`, and
-  the Enums of a standard module or of one in an import cycle with the dynamic one, whose members dynamic
-  code does not hold in an untyped name; `_missing_`, `__new__`, `_generate_next_value_` and `_ignore_`;
-  another base class beside `Enum`; a base `Enum` of another module; an Enum made by a call but for
-  `E = Enum("E", names)` at a module's top, the names and the values written there as literals; a member that is not written as a
-  literal where the Enum has an `__init__`. `C.__members__` is a dict, not a read-only view, and typed code
+- An `Enum`, `IntEnum`, `StrEnum`, `Flag` or `IntFlag` of dynamic code is a class of its own there (`stdlib/_enum.py`,
+  `stdlib/_flags.py`), whose members are objects: they are held, compared, iterated, looked up (`C["RED"]`, `C(1)`), combined and matched
+  as in CPython, and so are those of an Enum of a typed module that dynamic code imports. `__new__`, `__init__`, `_missing_`,
+  `_generate_next_value_`, `_ignore_`, `nonmember()`, `boundary=`, `@unique` and `@verify` are CPython's too. Not yet, each a clear error: a member
+  called `name` or `value`; a method as a member (`@member`); `_numeric_repr_`; `__init_subclass__`; a member of an `IntEnum` or a `StrEnum` whose
+  `__new__` gives it a `_value_` that is not the int or the str it is; another built-in type beside `Enum` (`class F(float, Enum)`) and a dataclass there; a base `Enum`
+  of another module; an Enum made by a call but for `E = Enum("E", names)` at a module's top, the names and the values written there
+  as literals; `@global_enum`; a typed module's `Flag`, and the Enums of a standard module or of one in an import cycle with the dynamic one, whose
+  members dynamic code does not hold in an untyped name. `C.__members__` is a dict, not a read-only view, and typed code
   that imports such an Enum of a dynamic module reads a member's `value` as an `Any`. A `StrEnum`'s member is
   taken where a str is by a str's methods, `ord()`, a str parameter and `%`, not by every built-in
-  (`print(sep=)`).
+  (`print(sep=)`). An Enum in a function whose body asks nothing of the call is made when the module starts, and so is an error that its members raise.
 - What those have not: a `Field` of `fields()` has `name`, `init`, `repr`, `compare` and `kw_only`, not `type`, `default`,
   `default_factory`, `hash` or `metadata`; a `Template` has no `delimiter`, `idpattern` or `braceidpattern`, and no class derives
   from it. A method of a standard class called by its name for an operand it does not take, `d.__sub__(5)`, is a TypeError, where

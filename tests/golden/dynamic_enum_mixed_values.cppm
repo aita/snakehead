@@ -28,7 +28,7 @@ struct S : ::snk::_enum::StrEnum {
     static const py::Descriptor descriptor;
 
     // L5: class S(str, Enum):
-    SNK_SMALL str str_() override;
+    str str_() override;
 
     // L5: class S(str, Enum):
     SNK_SMALL str format_(str spec) override;
@@ -42,7 +42,7 @@ struct N : ::snk::_enum::IntEnum {
     static const py::Descriptor descriptor;
 
     // L9: class N(int, Enum):
-    SNK_SMALL str str_() override;
+    str str_() override;
 
     // L9: class N(int, Enum):
     SNK_SMALL str format_(str spec) override;
@@ -59,7 +59,7 @@ struct T : ::snk::_enum::StrEnum {
     SNK_SMALL Any _snk_plain_dynamic_enum_mixed_values_T_snk_as_text();
 
     // L21: class T(str, enum.Enum):
-    SNK_SMALL str str_() override;
+    str str_() override;
 
     // L21: class T(str, enum.Enum):
     SNK_SMALL str format_(str spec) override;
@@ -73,7 +73,7 @@ struct A2 : ::snk::_enum::IntEnum {
     static const py::Descriptor descriptor;
 
     // L29: class A2(int, enum.Enum):
-    SNK_SMALL str str_() override;
+    str str_() override;
 
     // L29: class A2(int, enum.Enum):
     SNK_SMALL str format_(str spec) override;
@@ -83,6 +83,8 @@ struct A2 : ::snk::_enum::IntEnum {
 
 inline Any snk_u_Zudyncls_SZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_SZd_ZuZumembers_Zu{};
+inline Any snk_u_Zudyncls_SZd_Zuraw_{};
+inline bool snk_h_set_Zudyncls_SZd_Zuraw_{};
 inline Any snk_u_Zudyncls_SZd_A{};
 inline bool snk_h_set_Zudyncls_SZd_A{};
 inline Any snk_u_Zudyncls_SZd_B{};
@@ -91,6 +93,8 @@ inline Any snk_u_Zudyncls_SZd_C{};
 inline bool snk_h_set_Zudyncls_SZd_C{};
 inline Any snk_u_Zudyncls_NZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_NZd_ZuZumembers_Zu{};
+inline Any snk_u_Zudyncls_NZd_Zuraw_{};
+inline bool snk_h_set_Zudyncls_NZd_Zuraw_{};
 inline Any snk_u_Zudyncls_NZd_A{};
 inline bool snk_h_set_Zudyncls_NZd_A{};
 inline Any snk_u_Zudyncls_NZd_B{};
@@ -105,6 +109,8 @@ inline Any K{};
 inline Any snk_u_Zudyncls_TZd_text{};
 inline Any snk_u_Zudyncls_TZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_TZd_ZuZumembers_Zu{};
+inline Any snk_u_Zudyncls_TZd_Zuraw_{};
+inline bool snk_h_set_Zudyncls_TZd_Zuraw_{};
 inline Any snk_u_Zudyncls_TZd_LOW{};
 inline bool snk_h_set_Zudyncls_TZd_LOW{};
 inline Any snk_u_Zudyncls_TZd_NEG{};
@@ -115,6 +121,8 @@ inline Any snk_u_Zudyncls_TZd_Q{};
 inline bool snk_h_set_Zudyncls_TZd_Q{};
 inline Any snk_u_Zudyncls_A2Zd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_A2Zd_ZuZumembers_Zu{};
+inline Any snk_u_Zudyncls_A2Zd_Zuraw_{};
+inline bool snk_h_set_Zudyncls_A2Zd_Zuraw_{};
 inline Any snk_u_Zudyncls_A2Zd_X{};
 inline bool snk_h_set_Zudyncls_A2Zd_X{};
 inline Any snk_u_Zudyncls_A2Zd_Y{};
@@ -157,10 +165,12 @@ export namespace snk::dynamic_enum_mixed_values {
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudyncls_SZd_ZuZumembers_Zu);
+    py::trace(tracer, snk_u_Zudyncls_SZd_Zuraw_);
     py::trace(tracer, snk_u_Zudyncls_SZd_A);
     py::trace(tracer, snk_u_Zudyncls_SZd_B);
     py::trace(tracer, snk_u_Zudyncls_SZd_C);
     py::trace(tracer, snk_u_Zudyncls_NZd_ZuZumembers_Zu);
+    py::trace(tracer, snk_u_Zudyncls_NZd_Zuraw_);
     py::trace(tracer, snk_u_Zudyncls_NZd_A);
     py::trace(tracer, snk_u_Zudyncls_NZd_B);
     py::trace(tracer, snk_u_Zudyncls_NZd_C);
@@ -169,11 +179,13 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, K);
     py::trace(tracer, snk_u_Zudyncls_TZd_text);
     py::trace(tracer, snk_u_Zudyncls_TZd_ZuZumembers_Zu);
+    py::trace(tracer, snk_u_Zudyncls_TZd_Zuraw_);
     py::trace(tracer, snk_u_Zudyncls_TZd_LOW);
     py::trace(tracer, snk_u_Zudyncls_TZd_NEG);
     py::trace(tracer, snk_u_Zudyncls_TZd_P);
     py::trace(tracer, snk_u_Zudyncls_TZd_Q);
     py::trace(tracer, snk_u_Zudyncls_A2Zd_ZuZumembers_Zu);
+    py::trace(tracer, snk_u_Zudyncls_A2Zd_Zuraw_);
     py::trace(tracer, snk_u_Zudyncls_A2Zd_X);
     py::trace(tracer, snk_u_Zudyncls_A2Zd_Y);
     py::trace(tracer, snk_u_Zudyncls_A2Zd_ZZ);

@@ -1908,8 +1908,8 @@ and class_def ctx (st : A.stmt) (c : A.classdef) =
         if not (List.mem n k.excs) then k.excs <- n :: k.excs
       (* (the enum module's classes: what they give an Enum beside its members is not followed) *)
       | A.Name n, Top when (match global u n 0 with
-          | Place (Glob (m, x)) -> List.mem x [ "Enum"; "IntEnum"; "StrEnum" ]
-                                   && (match Hashtbl.find_opt s.by_cname m with Some v -> v.std && (v.py = "enum" || v.py = "_enum") | None -> false)
+          | Place (Glob (m, x)) -> List.mem x [ "Enum"; "IntEnum"; "StrEnum"; "Flag"; "IntFlag" ]
+                                   && (match Hashtbl.find_opt s.by_cname m with Some v -> v.std && (v.py = "enum" || v.py = "_enum" || v.py = "_flags") | None -> false)
           | Builtin _ -> List.mem n [ "Enum"; "IntEnum"; "StrEnum" ]   (* (the compiler's own enum) *)
           | _ -> false) -> k.outside <- true; k.enum <- true
       | _, Of s when S.cardinal s = 1 && (match S.choose s with Cls _ -> true | _ -> false) ->

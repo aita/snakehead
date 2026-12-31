@@ -52,6 +52,8 @@ inline Any snk_u_Zudyncls_CZd_q{};
 inline Any snk_u_Zudyncls_CZd_p{};
 inline Any snk_u_Zudyncls_EZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_EZd_ZuZumembers_Zu{};
+inline Any snk_u_Zudyncls_EZd_Zuraw_{};
+inline bool snk_h_set_Zudyncls_EZd_Zuraw_{};
 inline Any snk_u_Zudyncls_EZd_A{};
 inline bool snk_h_set_Zudyncls_EZd_A{};
 inline Any snk_u_Zudyncls_EZd_B{};
@@ -103,6 +105,7 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_Zudyncls_CZd_q);
     py::trace(tracer, snk_u_Zudyncls_CZd_p);
     py::trace(tracer, snk_u_Zudyncls_EZd_ZuZumembers_Zu);
+    py::trace(tracer, snk_u_Zudyncls_EZd_Zuraw_);
     py::trace(tracer, snk_u_Zudyncls_EZd_A);
     py::trace(tracer, snk_u_Zudyncls_EZd_B);
     py::trace(tracer, snk_u_Zudyncls_EZd_D);

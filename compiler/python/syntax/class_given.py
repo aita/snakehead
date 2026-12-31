@@ -44,7 +44,30 @@ from syntax.pyast import (
 
 CLASS_METHODS = ["__init_subclass__", "__new__", "__class_getitem__"]
 PLAIN_DECORATORS = ["property", "cached_property", "setter", "getter", "deleter", "override", "final", "abstractmethod"]
-KINDS = {"dict": ("DictObject", "_snk_dict_base"), "list": ("ListObject", "_snk_list_base")}
+# the class of a class below a built-in type, and the name that a module has for it
+KINDS = {
+    "dict": ("DictObject", "_snk_dict_base"),
+    "list": ("ListObject", "_snk_list_base"),
+    "set": ("SetObject", "_snk_set_base"),
+    "frozenset": ("FrozenSetObject", "_snk_frozenset_base"),
+    "int": ("IntObject", "_snk_int_base"),
+    "float": ("FloatObject", "_snk_float_base"),
+    "str": ("StrObject", "_snk_str_base"),
+    "bytes": ("BytesObject", "_snk_bytes_base"),
+    "tuple": ("TupleObject", "_snk_tuple_base"),
+}
+VALUE_KINDS = ["int", "float", "str", "bytes", "tuple"]  # those of stdlib/_dyn_values.py, the others of _dyn_bases.py
+MADE_WHOLE = ["frozenset"] + VALUE_KINDS  # whose value __new__ makes of the class's argument, for good
+
+
+def is_value_base(b: Expr) -> bool:
+    match b.e:
+        case Name(n):
+            return n in VALUE_KINDS
+        case Subscript(Expr(e=Name("tuple")), _):
+            return True
+        case _:
+            return False
 
 
 def takes_self(a: Arguments) -> bool:
@@ -332,7 +355,7 @@ def dotted(x: Expr) -> str:
 
 class Meanings:
     """What the names of the module are, as far as it says so: a class's bases, what `from m import n as k` brings and what k = n
-    gives, by which a class is known to be below dict or list. The compiler has all the program's modules in one table; here the
+    gives, by which a class is known to be below a built-in type. The compiler has all the program's modules in one table; here the
     module itself is "", and what is another's is not known."""
 
     def __init__(self, kinds: list[str], ss: list[Stmt]) -> None:
@@ -362,7 +385,8 @@ class Meanings:
         match s.s:
             case ClassDef() as c:
                 for b in c.bases:
-                    self.mean(c.name, b)
+                    if len(c.bases) == 1 or not is_value_base(b):  # (class C(str, Enum) is an Enum)
+                        self.mean(c.name, b)
                 self.block(c.body)
             case Assign([Expr(e=Name(n))], v):
                 if dotted(v) != "":
@@ -390,7 +414,7 @@ class Meanings:
                     self.block(block)
 
     def above(self, n: str) -> list[str]:
-        """Which of "dict" and "list" the class n of the module is below."""
+        """Which of KINDS the class n of the module is below."""
         found: list[str] = []
         self.up("", n, [], found)
         return sorted(found)
@@ -418,12 +442,13 @@ class Meanings:
 
 
 class BuiltinBases:
-    """class D(dict) as class D(_snk_dict_base), which holds a dict; D's __init__ makes it first, as dict.__new__ does."""
+    """class D(dict) as class D(_snk_dict_base), which holds a dict; D's __init__ makes it first, as dict.__new__ does.
+    Of int and the others whose value never changes, that is made of the __init__'s argument."""
 
     def __init__(self, noted: list[Stmt], ss: list[Stmt]) -> None:
         """noted: the module as it is before the passes, whose names Meanings reads"""
-        self.kinds = [n for n in ["dict", "list"] if not any(binds(n, s) for s in ss)]
-        self.meanings = Meanings([n for n in ["dict", "list"] if not any(binds(n, s) for s in noted)], noted)
+        self.kinds = [n for n in KINDS if not any(binds(n, s) for s in ss)]
+        self.meanings = Meanings([n for n in KINDS if not any(binds(n, s) for s in noted)], noted)
         self.used: list[str] = []
 
     def base(self, b: Expr) -> Expr:
@@ -446,11 +471,11 @@ class BuiltinBases:
             case _:
                 return x
 
-    def method(self, mine: list[str], s: Stmt) -> Stmt:
+    def method(self, cname: str, mine: list[str], s: Stmt) -> Stmt:
         """A method of a class below `mine`: dict.m(self, ...) is the base class's, and __init__ begins with _snk_start()."""
         match s.s:
             case FunctionDef() as f:
-                own = started(s)
+                own = started(cname, mine, s)
                 return map_block(lambda x: self.held(mine, x), [own])[0] if own_self(f) else own
             case _:
                 return s
@@ -468,8 +493,8 @@ class BuiltinBases:
                     if defined(t) == "__iter__":
                         what = "with an __iter__ of its own is not supported yet"
                         raise SourceError(t.loc, f"a class below {mine[0]} {what}")
-                body = self.block([self.method(mine, t) for t in c.body])
-                bases = [self.base(b) for b in c.bases]
+                body = self.block([self.method(c.name, mine, t) for t in c.body])
+                bases = [b if len(c.bases) > 1 and is_value_base(b) else self.base(b) for b in c.bases]
                 return Stmt(ClassDef(c.name, bases, c.keywords, body, c.decorators, c.type_params), s.loc)
             case _:
                 return map_blocks(self.block, s)
@@ -478,17 +503,26 @@ class BuiltinBases:
         out = self.block(ss)
         for n in reversed(self.used):
             cls, name = KINDS[n]
-            out = after_future([import_one("_dyn_bases", cls, name, import_at(out))], out)
+            home = "_dyn_values" if n in VALUE_KINDS else "_dyn_bases"
+            out = after_future([import_one(home, cls, name, import_at(out))], out)
         return out
 
 
-def started(s: Stmt) -> Stmt:
+def started(cname: str, mine: list[str], s: Stmt) -> Stmt:
     match s.s:
         case FunctionDef(name="__init__") as f:
             args = f.args.posonlyargs + f.args.args
             if len(args) == 0:
                 return s
-            start = Expr(Call(Expr(Attribute(name_expr(args[0].name, s.loc), "_snk_start"), s.loc), [], []), s.loc)
+            given: list[Expr] = []
+            if any(k in MADE_WHOLE for k in mine):
+                a = f.args
+                if a.vararg is not None or a.kwarg is not None or len(a.kwonlyargs) > 0 or len(args) > 2:
+                    what = f"takes more than the value of the {mine[0]}, which CPython's {mine[0]}.__new__ refuses unless"
+                    more = "the class has a __new__ of its own: not supported yet"
+                    raise SourceError(s.loc, f"{cname}.__init__ {what} {more}")
+                given = [name_expr(x.name, s.loc) for x in args[1:]]
+            start = Expr(Call(Expr(Attribute(name_expr(args[0].name, s.loc), "_snk_start"), s.loc), given, []), s.loc)
             body = [Stmt(ExprStmt(start), s.loc)] + f.body
             return Stmt(FunctionDef(f.name, f.args, body, f.decorators, f.returns, f.type_params, f.is_async), s.loc)
         case _:

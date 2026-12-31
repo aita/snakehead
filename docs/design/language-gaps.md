@@ -22,7 +22,8 @@ With several bases and the rest of "Built" together, over every file of the surv
 |---|---:|---:|---:|---:|
 | several bases alone | 3521 | 775 | 177 | 2611 |
 | with "Built" but its last row | 3594 | 769 | 191 | 2530 |
-| with all of "Built" | 3732 | 768 | 231 | 2352 |
+| with all of "Built" as of its first rows on classes | 3732 | 768 | 231 | 2352 |
+| with the rows on built-in bases, exception groups and `complex` | 4026 | 765 | 216 | 2076 |
 
 No program that was the same before is another now. Of the ones that differ, most differ in an error's text alone.
 
@@ -50,6 +51,7 @@ The first four rows are in 0.4.0, the rest is for 0.5. Each in dynamic code, on 
 | iterators that go on after an exception, `generator.close()`'s value, `_order_` of an Enum | `stdlib/_dyn_itertools.py`, the runtimes, `stdlib/_enum.py` |
 | a class below `set`, `frozenset`, `int`, `float`, `str`, `bytes` or `tuple`, as below `dict` and `list` before | `semantic/dynamic.ml`, `syntax/new_method.ml`, `stdlib/_dyn_bases.py`, `stdlib/_dyn_values.py` |
 | `ExceptionGroup`, `BaseExceptionGroup`, `except*`; `except A, B:` without parentheses (PEP 758) | `syntax/except_star.ml`, `stdlib/snakehead_groups.py` |
+| the rest of `enum`: `Flag` and `IntFlag` as values of dynamic code with every boundary, `__new__`, `_missing_`, `_generate_next_value_`, `_ignore_`, `nonmember()`, `unique()`, `verify()`, members from any expression, `A = B = 1`, `A, B = 1, 2` | `semantic/dynamic.ml` (`enum_class`), `stdlib/_enum.py`, `stdlib/_flags.py` |
 | `complex`, `cmath`, a negative number to a fractional power (typed code has the first two) | `syntax/complex_forms.ml`, `stdlib/snakehead_complex.py` |
 
 Async generators wait for an event loop, without which a program can drive one only by hand.

@@ -111,6 +111,8 @@ let why_not (ps : param list) (ret : ty) =
 let pickled (c : cls) =
   (* (a class with a __new__ is found the same way: Syntax.New_method) *)
   Hir.find_method c Syntax.New_method.make <> None
+  (* (and so is an Enum with one, and a Flag, whose values make members: stdlib/_enum.py, stdlib/_flags.py) *)
+  || Semantic.Dynamic.is_flag_class c || Semantic.Dynamic.is_enum_class c && Semantic.Dynamic.has_new c
   || Hashtbl.mem Semantic.Types.dynamic_mods "pickle" && Semantic.Stdmods.is_std_module "pickle"
   && (not (Semantic.Stdmods.is_std_module c.cmod) || (c.cmod = "datetime" && c.cname = "date"))
 

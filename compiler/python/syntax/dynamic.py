@@ -120,7 +120,6 @@ RESULTS = {
     "__float__": "float",
 }
 EXCEPTIONS = ["Error", "Exception", "Warning", "Exit", "Interrupt", "Iteration"]
-FLAGS = ["Flag", "IntFlag"]  # Enums whose members are values of the compiler's own
 
 
 def none(loc: Loc) -> Expr:
@@ -928,7 +927,7 @@ def class_attrs(ss: list[Stmt], given: Given) -> list[Stmt]:
     for i, s in enumerate(ss):
         match s.s:
             # (a Flag's assignments are its members)
-            case ClassDef() as c if not any(base_name(b) in FLAGS for b in c.bases):
+            case ClassDef() as c:
                 rest: list[Stmt] = []
                 after: list[Stmt] = []
                 attrs: list[tuple[str, Expr, Loc]] = []

@@ -4645,7 +4645,8 @@ list<Any> enum_list(const Any& members)
         const std::optional<Any> m = dict_find(members, name);   // (what __members__ holds may be anything)
         if (raised())
             return out;
-        if (Any own; object_getattr(*m, "_name_", own) && !raised() && equal(own, name))
+        if (Any own, at; object_getattr(*m, "_name_", own) && !raised() && equal(own, name)   // (a Flag's of several bits: no part of the class)
+                         && !(object_getattr(*m, "_sort_order_", at) && is_intlike(at) && int_of(at) < 0))
             out.append(*m);
         if (raised())
             return out;
@@ -5320,7 +5321,7 @@ bool contains_any(const Any& c, const Any& x)
             return p.at >= 0;
     bool in = false;
     if (Any members, m; enum_members(c, members))
-        return enum_find(members, x, m);
+        return enum_find(members, x, m) || (!raised() && truth(eval(Op::CallMethod, "_contained_", {c, x})) && !raised());
     Any item = x;
     if (is_bytes_like(c)) {   // (an error names what was given)
         if (const Any at = indexed(x); raised() || is_intlike(at))
@@ -6429,6 +6430,8 @@ Any call_spec(const Any& f, const Spec& s, const Any* args, bool held = true)
             if (s.npos != 1 || s.nkw != 0)
                 return type_error(shown() + "(...) of an Enum takes a member's value"), Any();
             if (!enum_find(members, args[0], m) && !raised())
+                m = eval(Op::CallMethod, "_missed_", {f, args[0]});
+            if (!raised() && m.kind() == Kind::None)
                 return raise_built(FaultKind::ValueError, [&] { return text(args[0], false) + " is not a valid " + type_attr_qualname(f.type_value()).text(); }), Any();
             return m;
         }
@@ -7727,6 +7730,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return type_error("reversed() takes no keyword arguments"), Any();
         if (npos != 1)
             return type_error("reversed expected 1 argument, got " + std::to_string(npos)), Any();
+        if (Any members; enum_members(x[0], members))
+            return eval(Op::Builtin, "reversed", {list_any(enum_list(members))});
         if (Any r; dunder(x[0], "__reversed__"_site, nullptr, 0, r))
             return r;
         if (is_range(x[0])) {
@@ -8576,6 +8581,8 @@ bool enum_prim(const Any& a, bool text, Any& out)
         if (d->module != nullptr && d->module[0] == '_') {
             if (std::strcmp(d->module, "_enum") == 0 && type_short_name(d) == std::string_view(text ? "StrEnum" : "IntEnum"))
                 return enum_member_value(a, out);
+            if (!text && std::strcmp(d->module, "_flags") == 0 && type_short_name(d) == std::string_view("IntFlag"))
+                return enum_member_value(a, out);
             if (std::strcmp(d->module, "_dyn_values") == 0 && type_short_name(d) == std::string_view(text ? "StrObject" : "IntObject"))
                 return enum_member_value(a, out);
         }
@@ -8811,6 +8818,8 @@ bool subclass_of(const Descriptor* d, const Descriptor* t)
         const std::string_view name = type_short_name(b);
         if (std::strcmp(b->module, "_enum") == 0
             && ((t == &int_type && name == "IntEnum") || (t == &StrObject::descriptor && name == "StrEnum")))
+            return true;
+        if (t == &int_type && std::strcmp(b->module, "_flags") == 0 && name == "IntFlag")
             return true;
         if (std::strcmp(b->module, "collections") == 0 && name == "DictBase" && t == builtin_type("dict"))
             return true;

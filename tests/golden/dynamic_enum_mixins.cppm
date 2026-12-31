@@ -6,126 +6,22 @@
 // does not read like the Python.
 module;
 
-#include <array>
-#include <cstdint>
-#include <string>
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_enum_mixins;
 
 import snakehead;
 import _enum;
+import _flags;
 
 namespace snk::dynamic_enum_mixins {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Optional, py::list, py::str;
+using py::Any, py::str;
 
 }  // namespace snk::dynamic_enum_mixins
 
 export namespace snk::dynamic_enum_mixins {
-
-// L11: class P(enum.IntFlag):
-enum class P : std::int64_t { R = 4, W = 2, X = 1 };
-inline constexpr py::Descriptor P_type_{"P", nullptr, nullptr, "__main__",
-        py::type_id("__main__", "P"), py::Kind::Enum};
-
-// the members of one bit, which iteration and len() count
-inline constexpr std::array<P, 3> enum_members_(P)
-{
-    return {P::R, P::W, P::X};
-}
-
-inline Int enum_value_(P c) { return static_cast<std::int64_t>(c); }
-
-// a member's name, or its members' joined by | (bits no member has as a number); empty for none
-inline std::string enum_flag_name_(P c)
-{
-    constexpr std::int64_t values[] = {4, 2, 1};
-    constexpr const char* names[] = {"R", "W", "X"};
-    return py::flag_name(static_cast<std::int64_t>(c), values, names, 3);
-}
-
-inline Optional<str> enum_name_or_none_(P c)
-{
-    std::string name = enum_flag_name_(c);
-    if (name.empty())
-        return std::monostate{};
-    return str(name);
-}
-
-// P(value): any value of no negative bits, -1 for a negative one (then the caller raises
-//         ValueError)
-inline std::int64_t enum_index_(P, Int value)
-{
-    return value.value() >= 0 ? value.value() : -1;
-}
-
-// the error's message (not inlined: the error is then reported at the caller's line; the
-// caller's line number, unused, keeps two calls from being merged)
-[[gnu::noinline]] inline const char* enum_missing_(P, Int value, int)
-{
-    static std::string message;
-    message = "<flag 'P'> invalid value " + py::to_text(value);
-    return message.c_str();
-}
-
-// P[name]: the member's value, -1 for none (then the caller raises KeyError)
-inline std::int64_t enum_name_index_(P, const str& name)
-{
-    if (name == "R")
-        return 4;
-    if (name == "W")
-        return 2;
-    if (name == "X")
-        return 1;
-    return -1;
-}
-
-// combinations
-inline P operator|(P a,
-        P b) { return static_cast<P>(static_cast<std::int64_t>(a) | static_cast<std::int64_t>(b)); }
-inline P operator&(P a,
-        P b) { return static_cast<P>(static_cast<std::int64_t>(a) & static_cast<std::int64_t>(b)); }
-inline P operator^(P a,
-        P b) { return static_cast<P>(static_cast<std::int64_t>(a) ^ static_cast<std::int64_t>(b)); }
-inline P enum_invert_(P a) { return static_cast<P>(
-        py::flag_invert(static_cast<std::int64_t>(a), 7)); }
-inline bool enum_contains_(P whole,
-        P part) { return (static_cast<std::int64_t>(whole) & static_cast<std::int64_t>(part)) ==
-        static_cast<std::int64_t>(part); }
-
-// a value's members of one bit in definition order, and its bits (iterating and len() of a value)
-inline list<P> enum_value_members_(P v)
-{
-    list<P> out;
-    for (P c : enum_members_(P{}))
-        if (enum_contains_(v, c))
-            out.append(c);
-    return out;
-}
-inline Int enum_bit_count_(P v)
-{
-    std::int64_t n = 0;
-    for (auto bits = static_cast<std::uint64_t>(static_cast<std::int64_t>(v)); bits != 0;
-        bits &= bits - 1)
-        ++n;
-    return n;
-}
-
-inline std::string to_text(P c) { return py::to_text(enum_value_(c)); } 
-        // str() of an IntFlag value: its value
-
-inline std::string repr_text(P c)
-{
-    std::string name = enum_flag_name_(c);
-    return std::string("<P") + (name.empty() ? "" : "." + name) + ": " +
-        py::to_text(enum_value_(c)) + ">";
-}
-
-inline std::uint64_t hash_key(P c) { return py::hash_key(static_cast<std::int64_t>(c)); }
-inline bool key_equal(P a, P b) { return a == b; }
 
 // L5: class S(str, Enum):
 struct S : ::snk::_enum::StrEnum {
@@ -133,7 +29,7 @@ struct S : ::snk::_enum::StrEnum {
     static const py::Descriptor descriptor;
 
     // L5: class S(str, Enum):
-    SNK_SMALL str str_() override;
+    str str_() override;
 
     // L5: class S(str, Enum):
     SNK_SMALL str format_(str spec) override;
@@ -147,10 +43,18 @@ struct N : ::snk::_enum::IntEnum {
     static const py::Descriptor descriptor;
 
     // L7: class N(int, enum.Enum):
-    SNK_SMALL str str_() override;
+    str str_() override;
 
     // L7: class N(int, enum.Enum):
     SNK_SMALL str format_(str spec) override;
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L11: class P(enum.IntFlag):
+struct P : ::snk::_flags::IntFlag {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -181,6 +85,16 @@ inline Any snk_u_Zudyncls_NZd_ONE{};
 inline bool snk_h_set_Zudyncls_NZd_ONE{};
 inline Any snk_u_Zudyncls_NZd_TWO{};
 inline bool snk_h_set_Zudyncls_NZd_TWO{};
+inline Any snk_u_Zudyncls_PZd_ZuZumembers_Zu{};
+inline bool snk_h_set_Zudyncls_PZd_ZuZumembers_Zu{};
+inline Any snk_u_Zudyncls_PZd_Zuflags_{};
+inline bool snk_h_set_Zudyncls_PZd_Zuflags_{};
+inline Any snk_u_Zudyncls_PZd_R{};
+inline bool snk_h_set_Zudyncls_PZd_R{};
+inline Any snk_u_Zudyncls_PZd_W{};
+inline bool snk_h_set_Zudyncls_PZd_W{};
+inline Any snk_u_Zudyncls_PZd_X{};
+inline bool snk_h_set_Zudyncls_PZd_X{};
 inline Any snk_u_Zudyncls_ColorZd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_ColorZd_ZuZumembers_Zu{};
 inline Any snk_u_Zudyncls_ColorZd_RED{};
@@ -199,6 +113,11 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_u_Zudyncls_NZd_ZuZumembers_Zu);
     py::trace(tracer, snk_u_Zudyncls_NZd_ONE);
     py::trace(tracer, snk_u_Zudyncls_NZd_TWO);
+    py::trace(tracer, snk_u_Zudyncls_PZd_ZuZumembers_Zu);
+    py::trace(tracer, snk_u_Zudyncls_PZd_Zuflags_);
+    py::trace(tracer, snk_u_Zudyncls_PZd_R);
+    py::trace(tracer, snk_u_Zudyncls_PZd_W);
+    py::trace(tracer, snk_u_Zudyncls_PZd_X);
     py::trace(tracer, snk_u_Zudyncls_ColorZd_ZuZumembers_Zu);
     py::trace(tracer, snk_u_Zudyncls_ColorZd_RED);
     py::trace(tracer, snk_u_Zudyncls_ColorZd_GREEN);

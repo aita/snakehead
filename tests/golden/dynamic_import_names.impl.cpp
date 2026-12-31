@@ -217,22 +217,30 @@ SNK_SMALL Any S::up()
 }
 
 // L31: class S(str, enum.Enum):
-SNK_SMALL str S::str_()
+str S::str_()
 {
     SNK_DEF("__str__", 31, str);
 
     py::Unrooted unrooted_;
-    static constinit const py::dyn::Site site_name_1{"_name_"};
-            SNK_ROOTS(this, (Any) snk_u, (Any) tmp_1);
+    static constinit const py::dyn::Site site_name_1{"__name__"};
+    static constinit const py::dyn::Site site_name_2{"_name_"};
+            SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) snk_u, (Any) tmp_4);
     // L31: class S(str, enum.Enum):
     //          A = "a"
     //          def up(self): return self.value.upper()
-    Any snk_u = py::box(str("S."));  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(31);
-    Any tmp_2 = py::dyn::getattr(site_name_1, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(31);
-    Any tmp_3 = py::dyn::add(snk_u, tmp_2);  SNK_CHECK(31);
-    str tmp_4 = py::dyn::to_str(tmp_3);  SNK_CHECK(31);
-    return tmp_4;
+    Any tmp_2 = py::dyn::type_of(tmp_1);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(31);
+    Any tmp_3 = py::dyn::is_exactly<::snk::_dyn_functools::singledispatch>(tmp_2)
+            ? py::dyn::as_a<::snk::_dyn_functools::singledispatch>(tmp_2)->snk_u_ZuZuname_Zu
+            : py::dyn::getattr(site_name_1, tmp_2);
+            SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK(31);
+    Any snk_u = py::box(str("."));  SNK_KEEP(snk_u); SNK_GC();
+    Any tmp_4 = py::box(this);  SNK_KEEP(tmp_4); SNK_CHECK_GC(31);
+    Any tmp_5 = py::dyn::getattr(site_name_2, tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(31);
+    Any tmp_6 = py::dyn::add(snk_u, tmp_5);  SNK_DROP(snk_u); SNK_CHECK(31);
+    Any tmp_7 = py::dyn::add(tmp_3, tmp_6);  SNK_CHECK(31);
+    str tmp_8 = py::dyn::to_str(tmp_7);  SNK_CHECK(31);
+    return tmp_8;
 }
 
 // L31: class S(str, enum.Enum):
@@ -255,21 +263,29 @@ SNK_SMALL str S::format_(str spec)
 }
 
 // L34: class N(int, enum.Enum):
-SNK_SMALL str N::str_()
+str N::str_()
 {
     SNK_DEF("__str__", 34, str);
 
     py::Unrooted unrooted_;
-    static constinit const py::dyn::Site site_name_1{"_name_"};
-            SNK_ROOTS(this, (Any) snk_u, (Any) tmp_1);
+    static constinit const py::dyn::Site site_name_1{"__name__"};
+    static constinit const py::dyn::Site site_name_2{"_name_"};
+            SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) snk_u, (Any) tmp_4);
     // L34: class N(int, enum.Enum):
     //          ONE = 1
-    Any snk_u = py::box(str("N."));  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(34);
-    Any tmp_2 = py::dyn::getattr(site_name_1, tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(34);
-    Any tmp_3 = py::dyn::add(snk_u, tmp_2);  SNK_CHECK(34);
-    str tmp_4 = py::dyn::to_str(tmp_3);  SNK_CHECK(34);
-    return tmp_4;
+    Any tmp_2 = py::dyn::type_of(tmp_1);  SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(34);
+    Any tmp_3 = py::dyn::is_exactly<::snk::_dyn_functools::singledispatch>(tmp_2)
+            ? py::dyn::as_a<::snk::_dyn_functools::singledispatch>(tmp_2)->snk_u_ZuZuname_Zu
+            : py::dyn::getattr(site_name_1, tmp_2);
+            SNK_KEEP(tmp_3); SNK_DROP(tmp_2); SNK_CHECK(34);
+    Any snk_u = py::box(str("."));  SNK_KEEP(snk_u); SNK_GC();
+    Any tmp_4 = py::box(this);  SNK_KEEP(tmp_4); SNK_CHECK_GC(34);
+    Any tmp_5 = py::dyn::getattr(site_name_2, tmp_4);  SNK_DROP(tmp_4); SNK_CHECK(34);
+    Any tmp_6 = py::dyn::add(snk_u, tmp_5);  SNK_DROP(snk_u); SNK_CHECK(34);
+    Any tmp_7 = py::dyn::add(tmp_3, tmp_6);  SNK_CHECK(34);
+    str tmp_8 = py::dyn::to_str(tmp_7);  SNK_CHECK(34);
+    return tmp_8;
 }
 
 // L34: class N(int, enum.Enum):
