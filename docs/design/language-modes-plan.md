@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: 5 節までは決定、6 節の N1 と 7 節の形と時期は決定 (`readonly` の名前は未決)、8 節は決定、6 節のほかの直し方と 9 節は提案。コードと SPEC.md は未着手** (2026-12-31)。設計は [types-and-options.md](types-and-options.md) (以下 TO) と [shared-bytecode.md](shared-bytecode.md)。オーナーは 0.5 に入れると決めた。0.5 の取り込み (`claude/05-next`) の上で始める。
+**Status: 5 節までは決定、6 節の N1 と 7 節の形と時期は決定 (`readonly` の名前は未決)、8 節は決定、9 節は決定、6 節のほかの直し方は提案。コードと SPEC.md は未着手** (2026-12-31)。設計は [types-and-options.md](types-and-options.md) (以下 TO) と [shared-bytecode.md](shared-bytecode.md)。オーナーは 0.5 に入れると決めた。0.5 の取り込み (`claude/05-next`) の上で始める。
 
 **方針 (オーナー、2026-12-31、中央の伝達による)**:
 - 「1.0までは後方互換性は気にしなくてよい」。古い書き方の別名も、警告だけの期間も置かない。
@@ -148,8 +148,8 @@ TO 13 の残り (3 リリースでの最適化、6 0.5 より後のプラグイ�
 
 | 版 | 書くこと |
 |---|---|
-| **0.5** | 言語モード `snakehead` と `python` (2 節の段階 0 から 5)。S2、S3、S4。名前ごとの `readonly` (7 節、名前が決まれば)。定数 (8 節の C1 から C4): `Final[int]` の埋め込み、ローカルの `Final`、コンパイル時の計算、`python` モードの `Final` の扱い。`.snkmap` のビルドの番号の照合 ([text-file.md](text-file.md)、実装は統合の担当)。VM のスレッドは一本ずつ実行する暫定の形で出す (下の項)。別の担当が進める 5 件 (下の項)。P7 は、0.5 に予定済みの複素数と一緒に。`ExceptionGroup` と `except*` (S6 のうち。[決定]、互換性の担当が進めている) |
-| **0.6** | 実行中の差し替えと後から足す属性 (P4)。実行時の `ImportError` と、警告としての `SyntaxWarning` (P6)。`weakref` と `__del__`、回収されたときに動く形で (P3)。S6 の残り (`**kwargs`、`ParamSpec`、`__init__` の外の属性)。非公開の指定 `private` と、モジュール全体の `readonly` (7 節)。`Final[Sequence[...]]` と `Final[Mapping[...]]`、`Once` のクラス (8 節の C5、C7)。docstring、シグネチャ、ソース行の別ファイル化 ([text-file.md](text-file.md))。`std::variant` を `snakehead::Union` に置き換える (下の項)。VM のスレッドを、GIL なしで並列に動く形に置き換える (下の項)。0.5 に入らなければリストの共有 (B6) |
+| **0.5** | 言語モード `snakehead` と `python` (2 節の段階 0 から 5)。S2、S3、S4。名前ごとの `readonly` (7 節、名前が決まれば)。定数 (8 節の C1 から C4): `Final[int]` の埋め込み、ローカルの `Final`、コンパイル時の計算、`python` モードの `Final` の扱い。`.snkmap` のビルドの番号の照合 ([text-file.md](text-file.md)、実装は統合の担当)。VM のスレッドは一本ずつ実行する暫定の形で出す (下の項)。別の担当が進める 5 件 (下の項)。パッケージのための Q1、Q2、Q3、Q6 と、間に合えば `warnings` (9 節)。ライブラリの `build --lib` と、Linux のネイティブ (下の項)。検査プラグインの初回確認 (下の項)。P7 は、0.5 に予定済みの複素数と一緒に。`ExceptionGroup` と `except*` (S6 のうち。[決定]、互換性の担当が進めている) |
+| **0.6** | 実行中の差し替えと後から足す属性 (P4)。実行時の `ImportError` と、警告としての `SyntaxWarning` (P6)。`weakref` と `__del__`、回収されたときに動く形で (P3)。S6 の残り (`**kwargs`、`ParamSpec`、`__init__` の外の属性)。非公開の指定 `private` と、モジュール全体の `readonly` (7 節)。`Final[Sequence[...]]` と `Final[Mapping[...]]`、`Once` のクラス (8 節の C5、C7)。docstring、シグネチャ、ソース行の別ファイル化 ([text-file.md](text-file.md))。`std::variant` を `snakehead::Union` に置き換える (下の項)。VM のスレッドを、GIL なしで並列に動く形に置き換える (下の項)。0.5 に入らなければリストの共有 (B6)。Q4 と Q5 の残り (9 節)。ライブラリの型付きの import と継承、パッケージの形式 `roe` (下の項) |
 | **0.7** | メタクラスと `type(name, bases, dict)` (P2)。REPL と開発時の VM の `eval`、`exec` (P1)。`asyncio` とタスクシステムの実装 (設計は 0.5)。`async with`、`async for`、非同期ジェネレータ |
 | **1.0** | 読むだけのフレームの参照 (P5)。二つの互換性の目標を満たす |
 
@@ -157,6 +157,11 @@ TO 13 の残り (3 リリースでの最適化、6 0.5 より後のプラグイ�
 - **`asyncio`** (オーナー、2026-12-31、中央の中継: 「asyncio は推奨どおりで」)。設計は `claude/05-asyncio-design` (`b4bd002dfa`) の `docs/design/asyncio.md`。ほかの版に関わる決定は二つ:
   - **A1**: 0.6 の VM の並列化は、ヒープをスレッドとは別のもの、持ち場 (コアごとのヒープとタスクの列) ごと別のスレッドに受け渡せる形で作る。一体で作ると、0.7 のタスクシステムで作り直しになる。
   - **A2**: `async with`、`async for`、非同期ジェネレータは 0.6 に前倒しせず、0.7 で一緒に入れる。イベントループがなければ使い道がほとんどないため。
+- **ライブラリ** (オーナー、2026-12-31、中央の中継。設計は `claude/05-libraries-design` の `docs/design/libraries.md`):
+  - **決定**: `build --lib` で作る。既定はネイティブ、`--vm` を付けるとバイトコード。`build --plugin` はこれに置き換わる。Snakehead 向けのパッケージの形式の名前は **`roe`** (設計文書の仮の名前 `creel` に代わる)。
+  - **版の案**: 0.5 は名前の変更と Linux のネイティブまで。型付きの import、継承、パッケージなどは 0.6。
+- **検査プラグイン** (同じ中継、`claude/05-check-plugins` の `docs/design/plugins.md`、C12): プロジェクトファイルが検査を指定していても、そのプロジェクトで初めて動かすときに確認を取る。他人のプロジェクトを `check` しただけでコードが動くのを防ぐ。
+- **GC** (同じ中継、`claude/05-short-lived` の `docs/design/short-lived.md`): 空きセルの連なりからの確保を実装する。世代別は、まず選べる機能として出し、既定にはしない。**版は中継になく、未定。**
 - **ASGI は計画に入れない** (同: 「asgiは外してよい」)。WSGI の `wsgiref` は 0.5 のまま。
 - **VM のスレッド** (オーナー、2026-12-31、中央の中継: 選択肢の「暫定として 0.5 に残し、0.6 で置き換える」)。C++ にコンパイルしたプログラムのスレッドは今も GIL なしで、変わらない。
   - **0.5 は暫定**: 計算するスレッドは一度に一本だけで、待つ間にほかが進む。CPython の GIL と同じ方式 (`claude/05-next` の `docs/design/vm-threads.md`)。
@@ -428,7 +433,7 @@ conn.get()              # 代入の前は RuntimeError
 
 ## 9. PyPI のパッケージが通るために
 
-**[提案]** きっかけは、ライブラリ設計の担当の測定 (`claude/05-libraries-design` の `docs/design/libraries.md`、10.4): 純 Python の 30 個のうち、`--dynamic` の `check` を通ったのは 1 個。12 個は `# type: ignore` で最初に止まる。注釈を消しても 1 個のままなので、**最初の壁を一つ除くだけでは足りない**。
+**[決定]** (オーナー、2026-12-31、中央の中継: 「すべて推奨で進めて」)。きっかけは、ライブラリ設計の担当の測定 (`claude/05-libraries-design` の `docs/design/libraries.md`、10.4): 純 Python の 30 個のうち、`--dynamic` の `check` を通ったのは 1 個。12 個は `# type: ignore` で最初に止まる。注釈を消しても 1 個のままなので、**最初の壁を一つ除くだけでは足りない**。
 
 ### 9.1 何が壁になるか
 
@@ -449,9 +454,9 @@ conn.get()              # 代入の前は RuntimeError
 | 10 | モジュールの `__getattr__` | 対象外 (8.1 の 26) |
 | 9 | `ABCMeta` 以外のメタクラス | P2、0.7 |
 
-### 9.2 案
+### 9.2 すること
 
-| | 案 | 時期 | 理由 |
+| | すること | 時期 | 理由 |
 |---|---|---|---|
 | **Q1** | `python` モードでは `# type: ignore`、`# type: T`、`# mypy:` をただの注釈として読み飛ばす | **0.5、段階 0** | このモードではヒントも注釈なので、当然の扱い。字句解析の一か所 (`lexer.ml` の `type_comment`) で済む |
 | **Q2** | `snakehead` モードでも `# type: ignore` を**受け付ける。ただし、何も黙らせない**: Snakehead 自身のエラーはそのまま出す。`# type: T` は今と同じエラー | 0.5、段階 4 | mypy `--strict` は、必要な `# type: ignore` を通す。今は書いてあるだけで止まり、目標に反する。`# type: T` は mypy が型として読むので、黙って飛ばすと違う型になる |
