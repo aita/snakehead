@@ -171,7 +171,7 @@ from vm.vm_types import (
 )
 
 # The standard modules over a C library: Stdmods.native_modules
-NATIVE_MODULES = ["zlib", "sqlite3", "hashlib", "bz2", "lzma", "zstd"]
+NATIVE_MODULES = ["zlib", "sqlite3", "hashlib", "bz2", "lzma", "zstd", "socket", "ssl"]
 
 # The math natives' parameters: f a float, i an int (runtime/include/snakehead/modules.hpp)
 MATH = {

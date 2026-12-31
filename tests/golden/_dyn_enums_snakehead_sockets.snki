@@ -1,0 +1,7 @@
+snakehead-interface 1
+module _dyn_enums_snakehead_sockets (../../<snakehead_sockets.py> (its Enums in dynamic code))
+imports _enum snakehead_sockets
+class AddressFamily(_enum.IntEnum): heap
+class SocketKind(_enum.IntEnum): heap
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, socket.gaierror, socket.herror, KeyboardInterrupt, Exception, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException, TimeoutError; may allocate
+cpp-interface 339d2f6c1f7e023d83cd0a7bb3240c30

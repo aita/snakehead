@@ -760,7 +760,16 @@ static const py::dyn::Method snk_dyn_Condition_methods_[] = {
         ? static_cast<Optional<double>>(Optional<double>{py::nothing})
         : py::dyn::to_union<Optional<double>>(a[0], "float | None"));
         if (py::raised()) return Any(); return py::box(static_cast<Condition*>(o)->wait(a0_)); }},
-    {"wait_for", snk_dyn_Condition_params8_, 2, nullptr},
+    {"wait_for", snk_dyn_Condition_params8_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_callable<bool>(a[0], "Callable[[], bool]",
+        [](const Any& f) -> bool { const Any r = py::dyn::call(f, {});
+        if (py::raised()) return py::unfilled<bool>(); return py::dyn::to_bool(r); });
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<double>>(Optional<double>{py::nothing})
+        : py::dyn::to_union<Optional<double>>(a[1], "float | None"));
+        if (py::raised()) return Any();
+        return py::box(static_cast<Condition*>(o)->wait_for(a0_, a1_)); }},
     {"notify", snk_dyn_Condition_params9_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(1) : py::dyn::to_int(a[0]));

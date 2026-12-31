@@ -441,7 +441,18 @@ static const py::dyn::Param snk_dyn_Thread_params0_[] =
         {{"target", 2, true}, {"name", 2, true}, {"_target_name", 2, true}};
 static const py::dyn::Param snk_dyn_Thread_params3_[] = {{"timeout", 0, true}};
 static const py::dyn::Method snk_dyn_Thread_methods_[] = {
-    {"__init__", snk_dyn_Thread_params0_, 3, nullptr},
+    {"__init__", snk_dyn_Thread_params0_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<fn<void()>>(nullptr)
+        : [](const Any& o) -> fn<void()> { return o.is_none() ? fn<void()>(nullptr)
+        : py::dyn::to_callable<void>(o, "Callable[[], None]",
+        [](const Any& f) -> void { static_cast<void>(py::dyn::call(f, {})); }); }(a[0]));
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[1], "str | None"));
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<str>("") : py::dyn::to_str(a[2]));
+        if (py::raised()) return Any(); static_cast<Thread*>(o)->init_(a0_, a1_, a2_); return Any();
+        }},
     {"start", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Thread*>(o)->start();
         return Any(); }},
@@ -466,7 +477,19 @@ static const py::dyn::Param snk_dyn_Thread_init_[] =
         {{"target", 2, true}, {"name", 2, true}, {"_target_name", 2, true}};
 static const py::dyn::ClassTable snk_dyn_Thread_{&Thread::descriptor, snk_dyn_Thread_fields_, 4,
         snk_dyn_Thread_methods_, 5, snk_dyn_Thread_attrs_, 1, nullptr, snk_dyn_Thread_init_, 3,
-        nullptr, "Thread.__init__", 0, nullptr, 0, &py::dyn::clone_object<Thread>};
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<fn<void()>>(nullptr)
+        : [](const Any& o) -> fn<void()> { return o.is_none() ? fn<void()>(nullptr)
+        : py::dyn::to_callable<void>(o, "Callable[[], None]",
+        [](const Any& f) -> void { static_cast<void>(py::dyn::call(f, {})); }); }(a[0]));
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<str>>(Optional<str>{py::nothing})
+        : py::dyn::to_union<Optional<str>>(a[1], "str | None"));
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<str>("") : py::dyn::to_str(a[2]));
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<Thread>(), a0_, a1_, a2_))); }, "Thread.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<Thread>};
 static const bool snk_dyn_Thread_registered_ = py::dyn::register_class(&snk_dyn_Thread_);
 
 }  // namespace snk::threading

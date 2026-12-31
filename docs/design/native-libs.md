@@ -2,8 +2,8 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: built in part** (checked 2026-12-25). Built: `zlib`, `sqlite3`, `hashlib`, `bz2`, `lzma` and `compression.zstd`; not built:
-`xml.parsers.expat`, `xml.etree` and `ssl`.
+**Status: built in part** (checked 2026-12-25). Built: `zlib`, `sqlite3`, `hashlib`, `bz2`, `lzma`, `compression.zstd` and `ssl` ([socket.md](socket.md); the system's OpenSSL alone, no sources); not built:
+`xml.parsers.expat` and `xml.etree`.
 
 Modules that CPython writes over a C library
 (`zlib`, `sqlite3`, ...) use that library here too, and are not ported to Python. A program that imports none

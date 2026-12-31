@@ -2038,7 +2038,7 @@ template <class Sig>
 const Descriptor FnBox<Sig>::descriptor{"function", nullptr, &FnBox<Sig>::gc_type, "builtins", 0, Kind::Function,
                                         DescFlags::dyn_function, object_offset_of<FnBox<Sig>>};
 
-#if defined(SNAKEHEAD_VM_BORDER)   // (a program that loads modules, whose functions typed code takes)
+// A function of dynamic code's that typed code takes (Thread(target=server.serve_forever))
 bool is_callable(const Any& a);
 template <class R, class... A>
 struct AnyCallable {
@@ -2055,7 +2055,6 @@ const Any* called_by(const fn<R(A...)>& f)
     using Impl = FnImpl<AnyCallable<R, A...>, R, A...>;
     return f.object() != nullptr && f.object()->type == &Impl::gc_type ? &static_cast<const Impl*>(f.object())->f.f : nullptr;
 }
-#endif
 
 // f as an Any: thunk converts the arguments and calls it (null: its parameters or result are of a
 // type dynamic code does not pass yet)
@@ -2070,7 +2069,6 @@ Any function(fn<Sig> f, const FuncInfo* info, typename FnBox<Sig>::Thunk thunk)
     return Any::of_object(&FnBox<Sig>::descriptor, b);
 }
 
-#if defined(SNAKEHEAD_VM_BORDER)
 // An Any where typed code takes a Callable: the function itself, where it is typed code's own of that type, else one that
 // calls it as dynamic code does (how: the arguments boxed, the result converted)
 template <class R, class... A>
@@ -2082,7 +2080,6 @@ fn<R(A...)> to_callable(const Any& a, const char* want, typename AnyCallable<R, 
         return expected(a, want), fn<R(A...)>();
     return fn<R(A...)>(AnyCallable<R, A...>{a, how});
 }
-#endif
 
 // The object of a module's function as a value, one for all who read it, as CPython's (h is h):
 // Tag is a type of the function's own, the slot is filled where it is first read.
@@ -2262,10 +2259,9 @@ SNAKEHEAD_INLINE Generator<Any, Any, Any>* to_generator(const Any& a)
 }
 Any iterator_of(const Any& v);   // iter(v)
 
-#if defined(SNAKEHEAD_VM_BORDER)   // (a program that loads modules)
 Any steps_over(const Any& v);                  // iter(v), of any iterable, for step_iterator
 bool step_iterator(const Any& it, Any& out);   // its next value; false: it has none, or raised
-// What a loaded module gives where typed code takes an Iterator[T]: its values, each converted when it is asked for
+// What dynamic code gives where typed code takes an Iterator[T]: its values, each converted when it is asked for
 template <class T>
 struct AnySteps final : Iterator<T> {
     static const GcType gc_type;
@@ -2299,7 +2295,6 @@ Iterator<T>* to_steps(const Any& a, T (*as)(const Any& x))
     const Any it = steps_over(a);
     return raised() ? nullptr : make<AnySteps<T>>(it, as);
 }
-#endif
 
 // -- the operations as compiled code calls them ------------------------------------------------
 //

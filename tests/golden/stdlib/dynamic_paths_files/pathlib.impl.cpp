@@ -3588,7 +3588,18 @@ static const py::dyn::Method snk_dyn_Path_methods_[] = {
         const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<bool>(false)
         : py::dyn::to_bool(a[2])); if (py::raised()) return Any();
         return py::dyn::from_iterator(static_cast<Path*>(o)->rglob(a0_, a1_, a2_)); }},
-    {"walk", snk_dyn_Path_params23_, 3, nullptr},
+    {"walk", snk_dyn_Path_params23_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<bool>(true)
+        : py::dyn::to_bool(a[0])); const auto a1_ =
+        (py::dyn::missing(a[1]) ? static_cast<fn<void(OSError*)>>(nullptr)
+        : [](const Any& o) -> fn<void(OSError*)> { return o.is_none() ? fn<void(OSError*)>(nullptr)
+        : py::dyn::to_callable<void, OSError*>(o, "Callable[[OSError], None]",
+        [](const Any& f, OSError* a0) -> void { static_cast<void>(py::dyn::call(f, {py::box(a0)}));
+        }); }(a[1]));
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<bool>(false)
+        : py::dyn::to_bool(a[2])); if (py::raised()) return Any();
+        return py::dyn::from_iterator(static_cast<Path*>(o)->walk(a0_, a1_, a2_)); }},
     {"absolute", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<Path*>(o)->absolute()); }},

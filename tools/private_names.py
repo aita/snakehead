@@ -121,6 +121,8 @@ class Library:
         if given := re.fullmatch(r"_snk_class_(\w+)_(?:str|bytes)", cname):  # (Popen[str])
             return self.cpython((module, given[1]))
         places = {(module.removeprefix("_dyn_"), cname), (module.removeprefix("_"), cname)} | {n for n in self.means if self.cls(n) == name}
+        if module == "_http_tls":  # (syntax/network_names.ml)
+            places |= {("http.client", cname), ("http.server", cname)}
         found: list[type] = []
         for m, n in sorted(places):
             try:

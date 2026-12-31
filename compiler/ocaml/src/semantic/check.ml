@@ -5348,7 +5348,9 @@ and check_call_ fs ?expected loc (f : A.expr) args kws : expr =
     (match List.assoc_opt n Exceptions.classes with
      | Some c -> builtin_exception fs loc c args kws
      | None -> call_builtin_fn fs loc n args kws)
-  | _ when dynamic_now () && spreads_args (spread_literals args) kws && dyn_spreadable fs f && not (struct_packs fs f args kws) -> dyn_spread_call fs loc f (spread_literals args) kws
+  | _ when dynamic_now () && spreads_args (spread_literals args) kws && dyn_spreadable fs f && not (struct_packs fs f args kws)
+           (* (not a bridge's call of the method behind it, Decl.bridge_to: no name that is looked up) *)
+           && not (match f.desc with A.Attribute (_, attr) -> String.starts_with ~prefix:Hir.own_prefix attr | _ -> false) -> dyn_spread_call fs loc f (spread_literals args) kws
   | _ when dynamic_now () && spreads_args args [] && not (spreads_args (spread_literals args) []) -> check_call fs ?expected loc f (spread_literals args) kws
   | A.Name (n, _) when (match lookup_local fs n with Some v -> local_func fs v <> None | None -> false) ->
     call_local_func fs loc f (Option.get (lookup_local fs n)) args kws
@@ -10394,7 +10396,7 @@ and overload_args fs (args : A.expr list) kws =
 
 (* The signatures of a method's overloads (Decl.declare_method_overloads), as class [c] sees them *)
 and method_overloads (c : cls) (m : meth) =
-  if implicit_meth m then None
+  if implicit_meth m || (Hashtbl.mem dynamic_mods m.mcls.cmod && (dynamic_now () || Decl.by_name m)) then None
   else
     Option.map (List.map (fun ((sg : signature), _) ->
         { params = List.map (fun p -> { p with pty = member_ty c p.pty }) sg.params; ret = member_ty c sg.ret }))
@@ -10449,6 +10451,7 @@ and overload_pick ?(skip = 0) fs loc name ~std (sigs : signature list) (impl : s
       let k = Option.get (List.find_index (equal_ty r) ts) in
       call_rt (runtime ~allocates:nothing ~fails:true (CFunc (Printf.sprintf "snakehead::overload_member<%d>" k))) r loc [ call ]
     | TOptional _, r -> call_rt (runtime ~allocates:nothing ~fails:true (CFunc "snakehead::overload_not_none")) r loc [ call ]
+    | TAny, r when not (any_reads_as r) -> dyn_to loc ~target:r call   (* (a dynamic standard module's) *)
     | TAny, r -> any_get call r   (* the box read as the overload's type, its tag checked *)
     | _ -> assert false
 

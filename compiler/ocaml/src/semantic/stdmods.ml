@@ -103,7 +103,7 @@ let is_cpp_decorator (d : A.expr) = match d.desc with A.Call ({ desc = A.Name "c
 
 (* The standard modules over a C library (docs/design/native-libs.md): the C++ namespace of the functions of
    each, snakehead::NAME, which are in a program that imports it alone (runtime/native/NAME.cpp). *)
-let native_modules = [ "zlib"; "sqlite3"; "hashlib"; "bz2"; "lzma"; "zstd" ]
+let native_modules = [ "zlib"; "sqlite3"; "hashlib"; "bz2"; "lzma"; "zstd"; "socket"; "ssl" ]
 
 (* "snakehead::zlib::crc32": ("zlib", "crc32") *)
 let native_function f =
@@ -226,7 +226,6 @@ let jobs = "write `from concurrent.futures import InterpreterPoolExecutor, Futur
 
 let unsupported = [
    
-  ("socket", "the network comes from a host API, a stub named in snakehead.build");
   ("signal", "a compiled program does not handle signals");
   ("asyncio", jobs); ("multiprocessing", jobs); ("concurrent", jobs);
   ("ctypes", "use snakehead.ffi, a static subset of cffi's API mode: a build file with cdef and set_source, named in snakehead.build's cffi_modules(...), and `from _mod import lib` (ctypes itself waits for the register VM)");
@@ -237,7 +236,7 @@ let top n = List.hd (String.split_on_char '.' n)
 (* Files and the operating system (docs/design/files.md): open() and these modules, for a program
    with a generated main, or as build(files=True | False) of snakehead.build says
    (Project.has_files; Front.load_program sets it). Without them, the import is the error above. *)
-let files_modules = [ "io"; "os"; "errno"; "ntpath"; "glob"; "shutil"; "tempfile"; "pathlib"; "subprocess"; "mmap" ]
+let files_modules = [ "io"; "os"; "errno"; "ntpath"; "glob"; "shutil"; "tempfile"; "pathlib"; "subprocess"; "mmap"; "socket"; "ssl"; "socketserver"; "http.client"; "http.server"; "urllib.request"; "wsgiref" ]
 let files_allowed = ref true
 
 (* What a build without files finds first: posixpath with the functions that read the string alone. *)
@@ -251,7 +250,7 @@ let unsupported_message n =
   if n = "concurrent.futures" then None else
   (* concurrent's other modules by their own names (concurrent.interpreters) *)
   let m = if top n = "concurrent" && n <> "concurrent" then n else top n in
-  if List.mem m files_modules then
+  if List.mem m files_modules || List.mem n files_modules then
     if !files_allowed then None else Some (Printf.sprintf "import of %s: this build has no files (%s)" n files_refused)
   else
   Option.map (fun why -> Printf.sprintf "import of %s: Snakehead does not support the module %s (%s)" n m why)
