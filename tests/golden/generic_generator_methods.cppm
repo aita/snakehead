@@ -49,7 +49,7 @@ template <class T>
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<T> items{};
+    list<T> items = snakehead::unfilled<snakehead::list<T>>();
 
     SNK_SMALL void init_();
 
@@ -146,7 +146,7 @@ struct Largest : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Optional<T> best{};
-    list<Optional<T>> seen{};
+    list<Optional<T>> seen = snakehead::unfilled<snakehead::list<snakehead::Optional<T>>>();
 
     // L82: def __init__(self) -> None:
     SNK_SMALL void init_();

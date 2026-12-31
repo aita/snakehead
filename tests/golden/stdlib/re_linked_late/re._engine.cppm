@@ -139,8 +139,8 @@ struct Node_ : Object {
     std::int64_t fold{};
     bool negated{};
     bool whole{};
-    list<Int> words{};
-    list<Node_*> alts{};
+    list<Int> words = py::unfilled<list<Int>>();
+    list<Node_*> alts = py::unfilled<list<Node_*>>();
 
     // L177: def __init__(self, op: i64) -> None:
     void init_(std::int64_t op);
@@ -153,7 +153,7 @@ struct Node_ : Object {
 struct Linker_ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> code{};
+    list<Int> code = py::unfilled<list<Int>>();
     bool istext{};
     Int at{};
     bool refers{};
@@ -348,13 +348,13 @@ struct State : Object {
     std::int64_t start{};
     std::int64_t end{};
     std::int64_t ptr{};
-    list<std::int64_t> marks{};
+    list<std::int64_t> marks = py::unfilled<list<std::int64_t>>();
     std::int64_t lastmark{};
     std::int64_t lastindex{};
     bool must_advance{};
     bool match_all{};
     py::member<Repeat_> repeat{};
-    list<std::int64_t> saved{};
+    list<std::int64_t> saved = py::unfilled<list<std::int64_t>>();
     std::int64_t steps{};
     py::member<Frame_> top{};
 

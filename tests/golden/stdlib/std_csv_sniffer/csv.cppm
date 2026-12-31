@@ -161,8 +161,8 @@ struct Parser_ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     py::member<csv::_core::Dialect> dialect{};
-    list<str> fields{};
-    list<str> _chars{};
+    list<str> fields = py::unfilled<list<str>>();
+    list<str> _chars = py::unfilled<list<str>>();
     Int size{};
     Int state_{};
 
@@ -244,7 +244,7 @@ struct DictReader : Object {
 struct DictWriter : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<str> fieldnames{};
+    list<str> fieldnames = py::unfilled<list<str>>();
     str restval{};
     str extrasaction{};
     py::member<SupportsWrite> _file{};
@@ -291,7 +291,7 @@ struct DictWriter : Object {
 struct Sniffer : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<str> preferred{};
+    list<str> preferred = py::unfilled<list<str>>();
 
     SNK_SMALL void init_();
 

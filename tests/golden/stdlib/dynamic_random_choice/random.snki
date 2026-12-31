@@ -62,4 +62,4 @@ def choice[T](seq: list[T]) -> T: may raise IndexError, OverflowError, ValueErro
 def sample[T](population: Iterator[T], k: int) -> list[T]: may raise ValueError, TypeError, ZeroDivisionError, OverflowError, IndexError, MemoryError; may allocate
 def choices[T](population: list[T], weights: Iterator[float] | None, cum_weights: Iterator[float] | None, k: int) -> list[T]: may raise ValueError, OverflowError, IndexError, TypeError; may allocate
 def $init() -> None: may raise ValueError, IndexError; may allocate
-cpp-interface c1fd90e000abe54fcdd10f5aff6f9978
+cpp-interface 76d1b66319ad1e445265d54313fb1f7d

@@ -93,6 +93,8 @@ def main() -> int:
     for d in sorted(p for p in (ROOT / "tests" / "cycles").iterdir() if p.is_dir() and not (p / "inferred.txt").exists()):
         if all(is_dynamic(p) for p in d.rglob("*.py")):
             continue
+        if d.name == "copiedbox":
+            continue   # its two modules of dynamic code have no hints, and the program calls what is in them
         groups.append((d.relative_to(ROOT).as_posix(), sorted(d.rglob("*.py")), d, []))
     groups.append(("tests/cache/farm", sorted((ROOT / "tests" / "cache" / "farm").glob("*.py")), ROOT / "tests" / "cache" / "farm", []))
     groups.append(("tests/escapes", sorted((ROOT / "tests" / "escapes").glob("*.py")), ROOT / "tests" / "escapes", []))

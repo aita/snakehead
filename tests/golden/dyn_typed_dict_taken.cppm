@@ -58,8 +58,8 @@ export namespace snk::dyn_typed_dict_taken {
 struct Names : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    dict<str, Int> names{};
-    set<Int> tags{};
+    dict<str, Int> names = py::unfilled<dict<str, Int>>();
+    set<Int> tags = py::unfilled<set<Int>>();
     Any dyn_attrs_{};
 
     // L9: def __init__(self, names: dict[str, int], tags: set[int]) -> None:

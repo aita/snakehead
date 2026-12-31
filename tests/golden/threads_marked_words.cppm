@@ -53,7 +53,7 @@ struct Slot : Object {
     py::member<Slot> next{};
     str text{};
     Int big{};
-    list<Leaf*> many{};
+    list<Leaf*> many = py::unfilled<list<Leaf*>>();
 
     // L18: def __init__(self, n: int) -> None:
     SNK_SMALL void init_(Int n);
@@ -78,8 +78,8 @@ struct Mixed : Object {
 struct World : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Slot*> slots{};
-    list<Mixed*> mixed{};
+    list<Slot*> slots = py::unfilled<list<Slot*>>();
+    list<Mixed*> mixed = py::unfilled<list<Mixed*>>();
 
     // L33: def __init__(self) -> None:
     void init_();

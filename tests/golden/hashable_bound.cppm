@@ -223,7 +223,7 @@ template <class K, class V>
 struct Memo : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    dict<K, V> known{};
+    dict<K, V> known = snakehead::unfilled<snakehead::dict<K, V>>();
 
     // L93: def __init__(self) -> None:
     SNK_SMALL void init_();

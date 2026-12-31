@@ -806,13 +806,17 @@ str repeat(const str& s, std::int64_t times)
                    [&](char* out) { snk_bytes_repeat(out, t.data(), t.size(), static_cast<std::size_t>(count)); });
 }
 
-str repr(const str& s)
+// The quote that CPython's repr() of t has
+static char quote_of(std::string_view t)
+{
+    return t.find('\'') != std::string_view::npos && t.find('"') == std::string_view::npos ? '"' : '\'';
+}
+
+void detail::put_repr(std::string& out, const str& s)
 {
     const std::string_view t = s.view();
-    const bool double_quotes =
-        t.find('\'') != std::string_view::npos && t.find('"') == std::string_view::npos;
-    const char quote = double_quotes ? '"' : '\'';
-    std::string out(1, quote);
+    const char quote = quote_of(t);
+    out += quote;
     char piece[256];
     for (std::size_t at = 0; at < t.size();) {
         const snk_piece p = snk_text_repr(piece, sizeof piece, t.data(), t.size(), quote, at);
@@ -820,10 +824,42 @@ str repr(const str& s)
         at = p.at;
     }
     out += quote;
+}
+
+str repr(const str& s)
+{
+    const std::string_view t = s.view();
+    if (t.size() <= 128) {   // (its text is mostly one piece)
+        const char quote = quote_of(t);
+        char text[258];
+        const snk_piece p = snk_text_repr(text + 1, 256, t.data(), t.size(), quote, 0);
+        if (p.at >= t.size()) {
+            text[0] = text[p.size + 1] = quote;
+            return str(std::string_view(text, p.size + 2));
+        }
+    }
+    std::string out;
+    detail::put_repr(out, s);
     return str(std::move(out));
 }
 
 namespace detail {
+str bytes_hex(std::string_view s)
+{
+    return written(s.size() * 2, static_cast<std::int64_t>(s.size() * 2), [&](char* out) { snk_bytes_hex(out, s.data(), s.size()); });
+}
+
+str decode_latin1(std::string_view s)
+{
+    if (snk_bytes_is_ascii(s.data(), s.size()))
+        return str::of_counted(s, static_cast<std::int64_t>(s.size()));
+    std::size_t two = 0;   // the bytes that are two in UTF-8
+    for (const char c : s)
+        two += static_cast<unsigned char>(c) >> 7;
+    return written(s.size() + two, static_cast<std::int64_t>(s.size()),
+                   [&](char* out) { (void)snk_utf8_from_latin1(out, s.data(), s.size()); });
+}
+
 std::vector<char32_t> code_points_of(const str& s) { return decode_all(s.view()); }
 void append_code_point(std::string& out, char32_t c) { encode(c, out); }
 }  // namespace detail

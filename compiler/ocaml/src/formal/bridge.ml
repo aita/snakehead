@@ -3781,7 +3781,7 @@ let source_fill u : Semantic.Infer.fn_fill option =
 (* A lambda's parameters and result are never annotated *)
 let source_def u : H1.Tree.funcdef option =
   match[@warning "-4"] source_fill u, u with
-  | Some ff, _ -> Some (H1.Lower.of_def ff.fdef)
+  | Some ff, _ -> Some ff.fdef
   | None, (UFunc f | UVal (FClo f)) when f.name = "lambda" -> Some f.fast
   | None, _ -> None
 

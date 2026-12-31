@@ -25,7 +25,7 @@ struct C : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int v{};
-    dict<Int, Int> d{};
+    dict<Int, Int> d = py::unfilled<dict<Int, Int>>();
 
     // L3: def __init__(self) -> None:
     SNK_SMALL void init_();

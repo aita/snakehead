@@ -107,7 +107,7 @@ struct ParseError : Exception {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Pos pos{};
-    list<str> expected{};
+    list<str> expected = py::unfilled<list<str>>();
 
     // L20: def __init__(self, pos: Pos, expected: list[str]) -> None:
     SNK_SMALL void init_(const Pos& pos, list<str> expected);

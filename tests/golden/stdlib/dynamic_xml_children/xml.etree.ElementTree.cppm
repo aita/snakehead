@@ -380,7 +380,7 @@ struct lambda_closure_8 {
 struct SnkWriter_ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<str> out_{};
+    list<str> out_ = py::unfilled<list<str>>();
     Any qnames{};
     Any short_empty_elements{};
     bool short_{};
@@ -462,8 +462,8 @@ struct XMLPullParser : Object {
 struct TreeBuilder : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Any> _snk_data{};
-    list<Any> _snk_elem{};
+    list<Any> _snk_data = py::unfilled<list<Any>>();
+    list<Any> _snk_elem = py::unfilled<list<Any>>();
     Any _snk_last{};
     Any _snk_root{};
     Any _snk_tail{};

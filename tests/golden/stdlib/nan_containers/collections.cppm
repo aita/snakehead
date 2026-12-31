@@ -75,8 +75,8 @@ template <class T>
 struct deque : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<T> _left{};
-    list<T> _right{};
+    list<T> _left = snakehead::unfilled<snakehead::list<T>>();
+    list<T> _right = snakehead::unfilled<snakehead::list<T>>();
     Int _limit{};
     Int _state{};
     bool _in_repr{};
@@ -188,7 +188,7 @@ template <class K>
 struct Counter : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    dict<K, Int> _d{};
+    dict<K, Int> _d = snakehead::unfilled<snakehead::dict<K, snakehead::Int>>();
 
     SNK_SMALL void init_(Iterator<K>* iterable = nullptr,
             Optional<dict<K, Int>> _mapping =

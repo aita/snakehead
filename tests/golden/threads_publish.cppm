@@ -35,7 +35,7 @@ struct Box : Object {
     static const py::Descriptor descriptor;
     Int n{};
     str s{};
-    list<str> xs{};
+    list<str> xs = py::unfilled<list<str>>();
 
     // L8: def __init__(self) -> None:
     SNK_SMALL void init_();

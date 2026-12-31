@@ -38,8 +38,8 @@ inline constexpr char reflect_pool_[] = "names\000modules\000find\000";
 struct Table_ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    dict<str, str> names{};
-    dict<str, str> modules{};
+    dict<str, str> names = py::unfilled<dict<str, str>>();
+    dict<str, str> modules = py::unfilled<dict<str, str>>();
 
     // L229: def __init__(self, names: dict[str, str], modules: dict[str, str]) -> None:
     SNK_SMALL void init_(dict<str, str> names, dict<str, str> modules);

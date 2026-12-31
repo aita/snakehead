@@ -30,7 +30,7 @@ struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int k{};
-    list<str> names{};
+    list<str> names = py::unfilled<list<str>>();
     py::member<Node> nxt{};
 
     // L7: def __init__(self, k: int, nxt: "Node | None") -> None:

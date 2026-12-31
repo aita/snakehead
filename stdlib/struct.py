@@ -125,6 +125,8 @@ def _int(value: int, code: str, size: int, signed: bool) -> int:
     # (by what the bits above say: the limits of 8 bytes are no ints where an int has 64 bits)
     bits = 8 * size
     above = value >> (bits - 1)
+    if above == 0:
+        return value
     if code == "P":
         # (a pointer takes a signed or an unsigned value)
         if above < -1 or value >> bits > 0:

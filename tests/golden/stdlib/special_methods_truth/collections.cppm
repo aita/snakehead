@@ -75,8 +75,8 @@ template <class T>
 struct deque : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<T> _left{};
-    list<T> _right{};
+    list<T> _left = snakehead::unfilled<snakehead::list<T>>();
+    list<T> _right = snakehead::unfilled<snakehead::list<T>>();
     Int _limit{};
     Int _state{};
     bool _in_repr{};
@@ -193,7 +193,7 @@ struct defaultdict : Object {
     fn<V()> default_factory{};
     str _shown{};
     bool _in_repr{};
-    dict<K, V> _d{};
+    dict<K, V> _d = snakehead::unfilled<snakehead::dict<K, V>>();
 
     // (object.__str__: its __repr__)
     str str_();
@@ -498,7 +498,7 @@ template <class K>
 struct Counter : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    dict<K, Int> _d{};
+    dict<K, Int> _d = snakehead::unfilled<snakehead::dict<K, snakehead::Int>>();
 
     // (object.__str__: its __repr__)
     str str_();

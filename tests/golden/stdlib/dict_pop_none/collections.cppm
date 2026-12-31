@@ -80,7 +80,7 @@ struct defaultdict : Object {
     fn<V()> default_factory{};
     str _shown{};
     bool _in_repr{};
-    dict<K, V> _d{};
+    dict<K, V> _d = snakehead::unfilled<snakehead::dict<K, V>>();
 
     // L386: def __init__(self, default_factory: Callable[[], V] | None = None, iterable:
     //         Iterable[tuple[K, V]] | None = None, /, *, _mapping: dict[K, V] | None = None,
@@ -514,8 +514,8 @@ template <class K, class V>
 struct OrderedDict : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    dict<K, V> _d{};
-    dict<K, Link_<K>*> _map{};
+    dict<K, V> _d = snakehead::unfilled<snakehead::dict<K, V>>();
+    dict<K, Link_<K>*> _map = snakehead::unfilled<snakehead::dict<K, Link_<K>*>>();
     py::member<Link_<K>> _first{};
     py::member<Link_<K>> _last{};
     Int _state{};
@@ -621,7 +621,7 @@ template <class K>
 struct Counter : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    dict<K, Int> _d{};
+    dict<K, Int> _d = snakehead::unfilled<snakehead::dict<K, snakehead::Int>>();
 
     // (object.__str__: its __repr__)
     str str_();

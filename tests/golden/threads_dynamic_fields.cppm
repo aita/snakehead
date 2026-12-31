@@ -34,7 +34,7 @@ struct Node : Object {
     Int n{};
     double f{};
     str s{};
-    list<Int> xs{};
+    list<Int> xs = py::unfilled<list<Int>>();
     Any dyn_attrs_{};
 
     // L11: def __init__(self, v):

@@ -42,7 +42,7 @@ template <class T>
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Optional<T>> items{};
+    list<Optional<T>> items = snakehead::unfilled<snakehead::list<snakehead::Optional<T>>>();
 
     SNK_SMALL void init_();
 

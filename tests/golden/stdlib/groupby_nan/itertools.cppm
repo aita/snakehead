@@ -64,10 +64,10 @@ struct GroupBy_ : Object {
     static const py::Descriptor descriptor;
     Iterator<T>* it{};
     fn<T(T)> key{};
-    list<T> value{};
+    list<T> value = snakehead::unfilled<snakehead::list<T>>();
     bool fresh{};
-    list<T> currkey{};
-    list<T> tgtkey{};
+    list<T> currkey = snakehead::unfilled<snakehead::list<T>>();
+    list<T> tgtkey = snakehead::unfilled<snakehead::list<T>>();
     bool same{};
     Int id{};
 
@@ -110,9 +110,9 @@ struct GroupByKey_ : Object {
     static const py::Descriptor descriptor;
     Iterator<T>* it{};
     fn<K(T)> key{};
-    list<T> value{};
-    list<K> currkey{};
-    list<K> tgtkey{};
+    list<T> value = snakehead::unfilled<snakehead::list<T>>();
+    list<K> currkey = snakehead::unfilled<snakehead::list<K>>();
+    list<K> tgtkey = snakehead::unfilled<snakehead::list<K>>();
     bool same{};
     Int id{};
 

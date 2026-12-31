@@ -282,7 +282,8 @@ JOBS = [
     # (the two of the corpus on a machine each: at once on one they took twice as long)
     Job("vm-corpus", PUSH, LLVM, [py("tests/vm_test.py", "--corpus", SNAKEHEAD_VM_JIT="1"),
                                   py("tests/vm_test.py", "--corpus", "--gc", "checked", SNAKEHEAD_VM_JIT="1"), py("tests/vm_jit_test.py"), py("tests/vm_fixed_test.py"),
-                                  py("tests/vm_inline_test.py", "--seeds", "60")], 2),
+                                  py("tests/vm_inline_test.py", "--seeds", "60"),
+                                  py("tests/str_grow_random_test.py")], 2),
     # (the boards' collector, whole: `snakehead vm` has the incremental one by itself)
     Job("vm-corpus-mini", NIGHT, LLVM, [py("tests/vm_test.py", "--corpus", "--gc", "mini", SNAKEHEAD_VM_JIT="1")]),
     Job("vm-corpus-no-opt", NIGHT, LLVM, [py("tests/vm_test.py", "--corpus", SNAKEHEAD_NO_OPT="1", SNAKEHEAD_VM_INLINE="0", SNAKEHEAD_VM_JIT="off")]),   # (a machine of its own: one build directory)
@@ -304,14 +305,15 @@ JOBS = [
         py("tests/runtime_test.py", "--tsan", "--only", "threads"),
         py("tests/runtime_test.py", "--sanitize", "--only", "threads"),
         py("runtime/tests/gc/build.py", "--tsan"),
-        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "thread"),
-        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "thread", "--stress"),
-        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "address", "--stress"),
-    ]),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "thread", sharded=True),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "thread", "--stress", sharded=True),
+        py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "address", "--stress", sharded=True),
+    ], 2),
     Job("threads-clang-builds", TURN[1], FFI, [
-        py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "thread", sharded=True),
-        py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "thread", "--stress", sharded=True),
-        py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "address", "--stress", sharded=True),
+        # (few programs are for --racy: not sharded)
+        py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "thread"),
+        py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "thread", "--stress"),
+        py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "address", "--stress"),
         py("tests/corpus_test.py", "--cc", "clang", "--threads", "--release", sharded=True),
         # the optimiser with the runtime's debug checks, which a release build leaves out
         py("tests/corpus_test.py", "--cc", "clang", "--threads", "--release", "--debug-checks", sharded=True),

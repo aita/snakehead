@@ -312,7 +312,7 @@ DISPLAYS = {# (list displays: of values of several types, and of tuples of narro
             # (copies for the types of each call; a list of None or of nothing, stored into later)
             ("dynamic_common_paths.py", "lambda (value)"), ("dynamic_pickle_objects.py", "lambda (value)"), ("dynamic_type_copies.py", "counted"),
             *((f"{f}.py", "SequenceMatcher._SequenceMatcher__chain_b") for f in ("dynamic_flow_namespace_by_name", "std_difflib", "std_difflib_bytes", "std_difflib_random")),
-            ("dynamic_next_genexp.py", "T.$ov200_find"), ("std_difflib_random.py", "HtmlDiff._convert_flags"), ("dynamic_bare_local.py", "lambda (value)"),
+            ("exception_late_parts.py", "$init"), ("dynamic_next_genexp.py", "T.$ov200_find"), ("std_difflib_random.py", "HtmlDiff._convert_flags"), ("dynamic_bare_local.py", "lambda (value)"),
             ("dynamic_typed_list_changes.py", "$ov200_change"), ("dynamic_typed_list_changes.py", "$ov250_change"),
             ("dynamic_star_calls.py", "$init"), ("dynamic_tuples_put.py", "main"),
             # (the flow of types sees what the calls and the paths give; the verified inference the first of it, or nothing)
@@ -815,6 +815,25 @@ BROKEN = (": REJECTED", "but RAISES", "FRAME OBJECT", "A FIELD MAY", "AN OBJECT 
           "A CLASS OF A TYPE PARAMETER", "OF A TYPE PARAMETER'S CLASS")
 
 
+# Generic functions that the verified checker refuses as they are written, once for every type, and takes in each of their instances.
+ONCE_GAPS = {
+    "tests/cases/value_classes_generic.py": {"Node.__init__", "Chain.put"},   # (made for a class at each of two type parameters, from another generic class)
+}
+
+
+def but_once_gaps(at: str, r: subprocess.CompletedProcess) -> subprocess.CompletedProcess:
+    """A check's result without the refusals of ONCE_GAPS (by the name as written, of a copy for a class held by value too), which
+    must be there."""
+    known = ONCE_GAPS.get(at)
+    if known is None or r.returncode != 1:
+        return r
+    refused = {re.sub(r"\$\d+", "", name) for name in re.findall(r"^generic (.*): REJECTED by the verified checker$", r.stdout, re.M)}
+    rest = re.sub(r"^generic .*: REJECTED by the verified checker\n", "", r.stdout, flags=re.M)
+    if refused != known or any(w in rest for w in BROKEN):
+        return r
+    return subprocess.CompletedProcess(r.args, 0, rest, r.stderr)
+
+
 def told(stderr: str) -> str:
     """What a run says on stderr but the compiler's warnings."""
     return "\n".join(l for l in stderr.splitlines() if ": warning: " not in l and not l.startswith("  hint: "))
@@ -837,7 +856,7 @@ def as_built(snakehead: Path, exe: Path, python: str, f: Path, plain: subprocess
     does where it did not."""
     at = f.relative_to(ROOT).as_posix()
     n: Counter[str] = Counter()
-    r = formal(exe, "check", f, None, *options)
+    r = but_once_gaps(at, formal(exe, "check", f, None, *options))
     if r.returncode == 0 and re.fullmatch(r"(?:held by value: .*\n)?rewritten: 0 places\n|held by value: 0 classes\n", r.stdout):
         return n, ""
     n[what] = 1
@@ -877,13 +896,16 @@ def corpus_program(snakehead: Path, exe: Path, python: str, f: Path, new: bool) 
     n: Counter[str] = Counter()
     why: Counter[str] = Counter()
     out = ""
-    r = check(exe, f)
+    at = f.relative_to(ROOT).as_posix()
+    r = but_once_gaps(at, check(exe, f))
+    if at in ONCE_GAPS and r.returncode == 0 and "REJECTED" not in check(exe, f).stdout:
+        out += f"FAIL {at}: the verified checker takes its generic functions as they are written: no more of ONCE_GAPS\n"
+        n["failed"] += 1
     # an opaque part's verdicts: verified alone, or given the compiler's summaries of it
     given = "verified given the compiler's"
     n["accepted"] = r.stdout.count(": accepted")
     n["opaque"] = len(re.findall(r": accepted with \d+ opaque part", r.stdout))
     n["rejected"] = r.stdout.count(": REJECTED")
-    at = f.relative_to(ROOT).as_posix()
     names += [what for what in re.findall(r"^(.*: outside the slice \(rejected by the verified checker: .*\))$", r.stdout, re.M)]
     for m in re.finditer(r": outside the slice \((.*)\)$", r.stdout, re.M):
         n["outside"] += 1
@@ -938,7 +960,7 @@ def corpus_program(snakehead: Path, exe: Path, python: str, f: Path, new: bool) 
         return n, why, out, names
     # the ranges once more, of ints that wrap (a literal past their bits is an error there)
     for bits in "64", "32":
-        w = formal(exe, "check", f, None, "--int", bits)
+        w = but_once_gaps(at, formal(exe, "check", f, None, "--int", bits))
         if m := re.search(r"^int ranges: (\d+) functions? verified", w.stdout, re.M):
             n["ranged_" + bits] = int(m.group(1))
         if died(w) or "AN INT " in w.stdout or (w.returncode != 0 and ": error: " not in w.stderr):
@@ -1007,6 +1029,7 @@ def corpus_program(snakehead: Path, exe: Path, python: str, f: Path, new: bool) 
 # inference finds the value's own, narrower type; a method of each class of a hierarchy, whose own is
 # the narrower one; a __repr__ or a __hash__ that only raises or exits, which the compiler takes to give a str, an int.
 NARROWER = {# a field, a local or a parameter that starts as None or empty, whose later values the verified inference does not see
+            ("value_classes_apart.py", "Node.__init__"),
             ("enum_isinstance_union.py", "g"),   # (the first call's enum; another gives an int)
             ("dynamic_any_hints.py", "Vec.__init__"), ("generator_kinds.py", "main"), ("heapq_objects_expression.py", "H.__init__"), ("recursion_defaults.py", "Walk.go"), ("threads_dynamic_list_store.py", "work"), ("threads_opt.py", "Counter.__init__"), ("threads_unshared.py", "Later.__init__"),
             ("dynamic_bare_hints.py", "pick"), ("typing_cast.py", "pick"), ("typing_cast.py", "maybe"), ("typing_cast.py", "widen"), ("typing_cast.py", "describe"),

@@ -2,7 +2,8 @@ snakehead-interface 1
 module posixpath (../../stdlib/posixpath.py)
 imports errno_ snakehead_files snakehead_osbase
 def join(a: PathLike | str, p: tuple[PathLike | str, ...]) -> str: may raise RecursionError, KeyboardInterrupt; may allocate; escapes a
-def split(p: PathLike | str) -> tuple[str, str]: may raise RecursionError, KeyboardInterrupt, MemoryError, OverflowError; may allocate; escapes p
+def split(p: PathLike | str) -> tuple[str, str]: may raise RecursionError, KeyboardInterrupt, IndexError; may allocate; escapes p
+def _head_end(name: str, i: int) -> int: may raise IndexError; may allocate; escapes i
 def basename(p: PathLike | str) -> str: may raise RecursionError, KeyboardInterrupt; may allocate; escapes p
 def _is_word(c: str) -> bool: noalloc
 def expandvars(path: PathLike | str) -> str: may raise RecursionError, KeyboardInterrupt; may allocate; escapes path
@@ -21,4 +22,4 @@ def getmtime(filename: PathLike | int | str) -> float: may raise Exception, Inde
 def samestat(s1: stat_result, s2: stat_result) -> bool: noalloc
 def samefile(f1: PathLike | int | str, f2: PathLike | int | str) -> bool: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, RecursionError, KeyboardInterrupt; may allocate; escapes f1, f2
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate
-cpp-interface b02fec7e6353ee34248f40a706b1002a
+cpp-interface fcad955202b53340708bc298a929e609

@@ -76,7 +76,7 @@ struct Span : Object {
 struct Counter : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> ticks{};
+    list<Int> ticks = py::unfilled<list<Int>>();
 
     SNK_SMALL void init_();
 
@@ -92,7 +92,7 @@ struct Score : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int points{};
-    list<str> log{};
+    list<str> log = py::unfilled<list<str>>();
 
     // L186: def __init__(self) -> None:
     SNK_SMALL void init_();

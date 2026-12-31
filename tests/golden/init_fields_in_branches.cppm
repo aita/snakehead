@@ -277,7 +277,7 @@ struct Kind : Object {
     static const py::Descriptor descriptor;
     str kind{};
     str v{};
-    list<str> tail{};
+    list<str> tail = py::unfilled<list<str>>();
 
     // L86: def __init__(self, v: int | str | None) -> None:
     SNK_SMALL void init_(std::variant<Int, str, std::monostate> v);
