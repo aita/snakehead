@@ -114,6 +114,10 @@ experiment (made to measure, not a part of a release); dropped.
 | Types in the bytecode: classes, fields, typed instructions, built to measure what they give | experiment, off by default | [docs/design/typed-ops.md](docs/design/typed-ops.md) |
 | The JIT after 0.4: an optimising tier, deoptimisation, what the bytecode carries, compiled code beside it | decided in part, not built | [docs/design/jit.md](docs/design/jit.md#9-after-04-tiers-and-a-jit-beside-compiled-code) |
 | Small functions and objects taken out of the register VM's bytecode, measured with a prototype | experiment | [docs/design/bytecode-opt.md](docs/design/bytecode-opt.md) |
+| Lists of `Any` that hold one kind (0.5): the built-ins, and loops | built in part | [docs/design/any-lists.md](docs/design/any-lists.md) |
+| Types, hints and their options as one form: two language modes | decided, not built | [docs/design/types-and-options.md](docs/design/types-and-options.md) |
+| One bytecode for both language modes | not taken | [docs/design/shared-bytecode.md](docs/design/shared-bytecode.md) |
+| The runtime: C++ with a border in C; in Snakehead's own languages, weighed | decided, not built | [docs/design/own-runtime.md](docs/design/own-runtime.md) |
 | The compiler's forms of a program, from the syntax tree to MIR, looked at together | decided, not built | [docs/design/ir-layers.md](docs/design/ir-layers.md) |
 | Bytecode as the way into MIR ahead of time: weighed against the HIR; the JIT's record written out for both | not taken; the record decided, not built | [docs/design/bytecode-aot.md](docs/design/bytecode-aot.md) |
 | The REPL on a desktop: sessions, editing, completion, files, speed | built in part | [docs/design/repl.md](docs/design/repl.md) |
