@@ -211,6 +211,8 @@ struct DescFlags {
     // == of its objects is `is`: neither the class nor one above it has an __eq__ or an __ne__, written,
     // generated or stored by the program
     static constexpr std::uint16_t identity_eq = 1 << 6;
+    // a value that is made again at each read, so that two objects may be one to `is` (C.m of dynamic code)
+    static constexpr std::uint16_t read_again = 1 << 7;
 };
 
 // Every heap object derives from Object: the collector's header (its type: snakehead::gc::Object), in

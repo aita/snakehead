@@ -51,6 +51,9 @@ The first four rows are in 0.4.0, the rest is for 0.5. Each in dynamic code, on 
 | iterators that go on after an exception, `generator.close()`'s value, `_order_` of an Enum | `stdlib/_dyn_itertools.py`, the runtimes, `stdlib/_enum.py` |
 | a class below `set`, `frozenset`, `int`, `float`, `str`, `bytes` or `tuple`, as below `dict` and `list` before | `semantic/dynamic.ml`, `syntax/new_method.ml`, `stdlib/_dyn_bases.py`, `stdlib/_dyn_values.py` |
 | `ExceptionGroup`, `BaseExceptionGroup`, `except*`; `except A, B:` without parentheses (PEP 758) | `syntax/except_star.ml`, `stdlib/snakehead_groups.py` |
+| `__mro__`, `mro()`, `__bases__`, `__base__`, `__subclasses__()`, a class's `__dict__`, `dir()` | `syntax/class_facts.ml`, `stdlib/_dyn_classes.py` |
+| attributes that a program gives any function: a decorator's, a closure's, a method's; `f.__module__`, `o.m.__func__`, `o.m.__self__` | the runtimes (`function_dict`), `syntax/function_attrs.ml`, `syntax/docs.ml` |
+| in a class's body: `...`, a first parameter of any name or none (`*args`), `staticmethod(f)` and `classmethod(f)`, a function that the body calls or decorates with, `m.x = v` of a method; `s = super()` | `syntax/class_forms.ml` |
 | the rest of `enum`: `Flag` and `IntFlag` as values of dynamic code with every boundary, `__new__`, `_missing_`, `_generate_next_value_`, `_ignore_`, `nonmember()`, `unique()`, `verify()`, members from any expression, `A = B = 1`, `A, B = 1, 2` | `semantic/dynamic.ml` (`enum_class`), `stdlib/_enum.py`, `stdlib/_flags.py` |
 | `complex`, `cmath`, a negative number to a fractional power (typed code has the first two) | `syntax/complex_forms.ml`, `stdlib/snakehead_complex.py` |
 
@@ -83,13 +86,11 @@ Async generators wait for an event loop, without which a program can drive one o
 | `property(f, g)` called | 16 | small |
 | `Generic`, `TypeVarTuple`, `ParamSpec`, `type` statements in functions and with parameters, `TypeAliasType` | 50 | medium |
 | slices given to a class's own `__getitem__`; `a, *b = obj` of such a class | 15 | small |
-| `super().f` as a value, `super(C, self)`, `__class__` in a method | 17 | small |
 | `...` as a value | 11 | small |
 | descriptors: `__get__`, `__set__`, `__set_name__`; `__setattr__` | 14 | medium |
 | `sys.exc_info()`, `__hash__ = None`, `operator.__lt__`, keyword arguments to a function value | 25 | small |
 | loops and `if` in a class body | 28 | medium |
-| attributes of functions and classes: `__annotations__`, `__doc__`, `__defaults__`, `__mro__`, `__bases__` | 40 | medium |
-| `dir()`, `locals()` | 29 | medium |
+| `__annotations__`, `__defaults__`, `__code__` of a function; `locals()` | 45 | medium |
 | template strings (3.14) | 3 | medium |
 
 ## To be supported later

@@ -580,6 +580,8 @@ type.name
 type.of
 type.ref
 type.repr
+types.about = snakehead::dyn::about_type
+types.attributes = snakehead::dyn::function_attributes
 ue.decode_object
 ue.encode_object
 ue.encoding

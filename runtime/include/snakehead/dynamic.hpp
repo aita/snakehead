@@ -217,6 +217,11 @@ void note_absent(const Any& v, std::string_view name);
 // and all of them, for dir(): CPython's of the built-in type named (each between blanks), after what
 // every object has; what every object has alone for a type that is none of those
 std::string builtin_names(std::string_view type);
+// [its base or None, those names in one str or None for a class of the program or of its library]: of a type (stdlib/_dyn_classes.py)
+Any about_type(const Any& type);
+// the dict of the attributes that the program gave a function, or None for another value (the same)
+Any function_attributes(const Any& f);
+void about_type(const Any& type, Any& base, Any& names);
 // whether CPython has the attribute __name__ of what no list above tells: an object of a class of the program (has_dict: one
 // without __slots__), an exception, or, by its type's name, a function, a method, a generator, an iterator or a class
 // (class_name: which)
@@ -2579,7 +2584,7 @@ inline Any getitem(Any a, Any key)
 bool is_same_other(const Any& a, const Any& b);
 inline bool is_same(const Any& a, const Any& b)
 {
-    const auto of_a_class = [](const Any& v) { return v.kind() == Kind::Class && (v.type()->flags & DescFlags::dyn_function) == 0; };
+    const auto of_a_class = [](const Any& v) { return v.kind() == Kind::Class && (v.type()->flags & (DescFlags::dyn_function | DescFlags::read_again)) == 0; };
     if (of_a_class(a) || of_a_class(b)) [[likely]]
         return a.type() == b.type() && a.object() == b.object();
     if (a.kind() == Kind::Type && b.kind() == Kind::Type)

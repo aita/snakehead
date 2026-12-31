@@ -4,6 +4,7 @@
 writes them where they are, in the object's fields.
 """
 
+from _dyn_class_parts import attributes
 from _dyn_collections import DictBase
 
 
@@ -13,10 +14,20 @@ class ObjectDict(DictBase):
         self._snk_d = {}
 
     def _snk_held(self):
-        d = vars(self._snk_of)   # (a TypeError where the order of the attributes is not known)
+        d = vars(
+            self._snk_of
+        )  # (a TypeError where the order of the attributes is not known)
         # (a cached_property's value by its own name; without the dict or the list that a class below one holds)
-        held = "_snk_d" if isinstance(self._snk_of, dict) else "_snk_l" if isinstance(self._snk_of, list) else ""
-        return {name.removeprefix("_snk_cached_"): d[name] for name in d if name != held}
+        held = (
+            "_snk_d"
+            if isinstance(self._snk_of, dict)
+            else "_snk_l"
+            if isinstance(self._snk_of, list)
+            else ""
+        )
+        return {
+            name.removeprefix("_snk_cached_"): d[name] for name in d if name != held
+        }
 
     def _snk_named(self):
         """The same for what does not show their order."""
@@ -39,7 +50,9 @@ class ObjectDict(DictBase):
             return self._snk_named() == other._snk_named()
         if type(other) is dict:
             return self._snk_named() == other
-        return self._snk_held() == (other._snk_held() if isinstance(other, DictBase) else other)   # (its own == may show the order)
+        return self._snk_held() == (
+            other._snk_held() if isinstance(other, DictBase) else other
+        )  # (its own == may show the order)
 
     def keys(self):
         return self._snk_held().keys()
@@ -59,7 +72,9 @@ class ObjectDict(DictBase):
     def __delitem__(self, key):
         if key not in self._snk_named():
             raise KeyError(key)
-        raise TypeError("removing an attribute through __dict__ is not supported by Snakehead yet: del x.name")
+        raise TypeError(
+            "removing an attribute through __dict__ is not supported by Snakehead yet: del x.name"
+        )
 
     def __getitem__(self, key):
         return self._snk_named()[key]
@@ -68,7 +83,9 @@ class ObjectDict(DictBase):
         return repr(self._snk_held())
 
     def __or__(self, other):
-        return self._snk_held() | (other._snk_held() if isinstance(other, DictBase) else other)
+        return self._snk_held() | (
+            other._snk_held() if isinstance(other, DictBase) else other
+        )
 
     def __ror__(self, other):
         return other | self._snk_held()
@@ -122,7 +139,12 @@ def attributes_to_sort(of):
 def object_dict(of):
     if isinstance(of, type):
         raise TypeError("the __dict__ of a class is not supported by Snakehead yet")
-    _vars_in_any_order(of)   # (or its TypeError)
+    own = attributes(of)
+    if own is not None:  # (a function's)
+        return own
+    _vars_in_any_order(of)  # (or its TypeError)
     if hasattr(type(of), "__slots__"):
-        raise TypeError(f"the attributes of a '{type(of).__name__}' object, whose class has __slots__, as a dict are not supported by Snakehead yet")
+        raise TypeError(
+            f"the attributes of a '{type(of).__name__}' object, whose class has __slots__, as a dict are not supported by Snakehead yet"
+        )
     return ObjectDict(of)

@@ -2057,7 +2057,9 @@ let class_attrs (body : A.stmt list) =
             | A.AnnAssign ({ desc = A.Name n; _ }, _, Some v, _) when Hashtbl.mem Class_consts.stored_hinted (c.cname, n) && c.cdecorators = [] && Syntax.Nested.kind c = None ->
               Left (n, v, b.sloc)
             | _ -> Right b) c.cbody in
-        let rest = slots_of c @ rest in
+        let rest = match rest with
+          | ({ s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } as doc) :: rest -> doc :: slots_of c @ rest
+          | _ -> slots_of c @ rest in
         let late = List.map (fun n -> (n, A.mk (A.Name unbound_name) s.sloc, { s.sloc with A.line = s.sloc.end_line; col = s.sloc.end_col })) (given_names c.cname) in
         let attrs = attrs @ late in
         List.iter (fun (n, _, (at : A.loc)) ->

@@ -2858,6 +2858,7 @@ bool dyn_compare(DOp op, Word a, Word b)
     }
     if (op == DOp::Is || op == DOp::IsNot) {
         const bool same = a.u == b.u || same_typebox(a, b) || same_value(a, b)
+                          || (is_native_bound(a) && is_native_bound(b) && is_typebox(fields_of(static_cast<DynIter*>(a.p)->src.p)[0]) && any_equal(a, b))   // (C.m, a value of its own at each read)
                           || (is_field_list(a) && is_field_list(b) && static_cast<FieldListW*>(a.p)->of == static_cast<FieldListW*>(b.p)->of);
 #if SNAKEHEAD_VM_LOADING
         if (!same && snakehead::dyn::watching_lists && any_kind(a) == A_OBJ && any_kind(b) == A_OBJ && a.p != nullptr && b.p != nullptr) [[unlikely]]
@@ -3646,6 +3647,7 @@ Word of_class(Word o, Word x)
     for (std::uint32_t i = 0; i < f->ncap; i++)
         b->caps()[i] = f->caps()[i];
     b->wraps = f->wraps;
+    b->of = f;
     b->loose = f->fn->nparams == 0 || (!f->fn->params.empty() && f->fn->params[0].kind > 1)
                || f->fn->ptypes.size() == 0 || f->fn->ptypes[0] == 0 || !f->fn->image->types[f->fn->ptypes[0] - 1].any_value();
     return wp(b);
@@ -3850,16 +3852,76 @@ bool native_bound_text(Word w, std::string* out)
     return true;
 }
 
+// The attributes that the program gave its functions (function_dicts in runtime/src/dynamic.cpp)
+Word function_key(Word f)
+{
+    const auto method = [&](const Descriptor* type, std::string_view name) {
+        for (const Descriptor* d = type; d != nullptr; d = d->base)
+            for (const auto& [n, c] : linker.classes)
+                if (c->descp == d && std::any_of(c->methods.begin(), c->methods.end(), [&](const auto& m) { return m.first == name; }))
+                    return new_native_bound(box_type(d), name);
+        return wp(nullptr);
+    };
+    if (is_bound(f)) {
+        const FnObj* const b = static_cast<const FnObj*>(f.p);
+        if (b->of != nullptr)
+            return wp(b->of);
+        const std::string_view n = b->fn->qualname;
+        return method(script_class(wp(b->self_)) == nullptr ? nullptr : script_class(wp(b->self_))->descp, n.substr(n.rfind('.') + 1));   // (npos + 1: all of it)
+    }
+    if (is_native_bound(f)) {
+        const Word* const bound = fields_of(static_cast<DynIter*>(f.p)->src.p);
+        return is_typebox(bound[0]) ? method(reinterpret_cast<const Descriptor*>(fields_of(bound[0].p)[0].p), as_str(bound[1]).view()) : wp(nullptr);
+    }
+    return any_kind(f) == A_OBJ && f.p->type == &fn_class_gctype() && function_type(f) == nullptr ? f : wp(nullptr);
+}
+Word dyn_exec(DOp op, std::string_view name, Word* x, std::uint32_t n);
+Word dyn_builtin(std::string_view name, Word* x, std::uint32_t n);
+Word function_dict(Word f, bool make)
+{
+    if (function_dicts.p == nullptr && !make)
+        return wp(nullptr);
+    const Word key = function_key(f);
+    if (key.p == nullptr)
+        return key;
+    if (function_dicts.p == nullptr)
+        shade_word(function_dicts = dyn_builtin("dict", nullptr, 0));
+    if (dyn_contains(function_dicts, key))
+        return dyn_getitem(function_dicts, key);
+    if (!make)
+        return wp(nullptr);
+    const Word own = dyn_builtin("dict", nullptr, 0);
+    dyn_setitem(function_dicts, key, own);
+    return own;
+}
+// f.name = x: false for what is no function of the program's
+bool function_setattr(Word f, std::string_view name, Word x)
+{
+    if (is_bound(f) || function_key(f).p == nullptr)
+        return false;
+    if ((name == "__name__" || name == "__qualname__") && !(any_kind(x) == A_OBJ && x.p->type == &StrObject::gc_type))
+        return throw_text<TypeError>(std::string(name) + " must be set to a string object"), true;
+    if (name.starts_with("__") && name.ends_with("__") && name != "__name__" && name != "__qualname__" && name != "__doc__" && name != "__module__" && name != "__wrapped__")
+        return throw_refused<TypeError>("setting the " + std::string(name) + " of a function is not supported in dynamic code yet"), true;
+    dyn_setitem(function_dict(f, true), of_str(str(name)), x);
+    return true;
+}
+
 // a function value's __name__ and __qualname__
 Word dyn_getattr(Word v, std::string_view name);
 bool function_attr(Word v, std::string_view name, Word* out)
 {
+    if (function_dicts.p != nullptr && any_kind(v) == A_OBJ && (v.p->type == &fn_class_gctype() || is_native_bound(v)))
+        if (const Word own = function_dict(v, false); own.p != nullptr && dyn_contains(own, of_str(str(name))))
+            return *out = dyn_getitem(own, of_str(str(name))), true;
     if (any_kind(v) == A_OBJ && v.p->type == &fn_class_gctype() && static_cast<FnObj*>(v.p)->wraps != nullptr
         && (name == "__name__" || name == "__qualname__" || name == "__wrapped__")) {
         const Word of = wp(static_cast<FnObj*>(v.p)->wraps);
         *out = name == "__wrapped__" ? of : dyn_getattr(of, name);
         return true;
     }
+    if (is_bound(v) && (name == "__self__" || name == "__func__"))
+        return *out = name == "__self__" ? wp(static_cast<const FnObj*>(v.p)->self_) : function_key(v), true;
     if (name != "__name__" && name != "__qualname__")
         return false;
     if (is_native_bound(v)) {
@@ -4228,6 +4290,9 @@ void delete_attribute(Word v, const std::string& name)
             return throw_refused<TypeError>("deleting '" + name + "' of a '" + short_name(c) + "', which is set in another module or has a hint, is not supported in dynamic code yet");
         if (is_property(c, name))
             return throw_text<AttributeError>("property '" + name + "' of '" + short_name(c) + "' object has no deleter");
+    } else if (const Word own = any_kind(v) == A_OBJ ? function_dict(v, false) : wp(nullptr); own.p != nullptr) {
+        if (Word at[2] = {own, of_str(str(name))}; dyn_contains(own, at[1]))
+            return (void)dyn_exec(DOp::DelItem, "", at, 2);
     } else if (is_typebox(v) || any_kind(v) == A_OBJ)
         return throw_refused<TypeError>("deleting an attribute of a '" + std::string(any_type_name(v)) + "' is not supported in dynamic code yet");
     return throw_text<AttributeError>("'" + std::string(any_type_name(v)) + "' object has no attribute '" + name + "'");
@@ -4245,6 +4310,8 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
     if (is_module(v))
         return module_setattr(v, name, x);
 #endif
+    if (any_kind(v) == A_OBJ && (v.p->type == &fn_class_gctype() || is_native_bound(v)) && function_setattr(v, name, x))
+        return;
     if (is_typebox(v)) {   // C.n = x: C's own variable, and that of its copies
         const Descriptor* const own = reinterpret_cast<const Descriptor*>(fields_of(v.p)[0].p);
         bool there = false;
@@ -4339,6 +4406,8 @@ void dyn_setattr(Word v, std::string_view name, Word x, bool put = false)
     if (is_typebox(v))
         return throw_text<TypeError>("setting the attribute '" + std::string(name) + "' of the class '"
                                      + std::string(snakehead::type_attr_name(reinterpret_cast<const Descriptor*>(fields_of(v.p)[0].p)).view()) + "' is not supported by Snakehead yet");
+    if (is_bound(v))
+        return throw_text<AttributeError>("'method' object has no attribute '" + std::string(name) + "' and no __dict__ for setting new attributes");
     return snakehead::dyn::attribute_store_error(to_any(v), name);
 }
 
@@ -5220,6 +5289,7 @@ Word add_note_of(Word e, Word note)
     return snakehead::exception_add_note(static_cast<BaseException*>(e.p), as_str(note)), wp(nullptr);
 }
 
+Word dyn_call_any(Word* x, std::uint32_t n, const Names& kws);
 Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const Names& kws)
 {
     SNAKEHEAD_VM_DEFER(foreign(args[0]), defer(DOp::CallMethod, with_names(name, kws), args, n))
@@ -5245,6 +5315,10 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
             set_add(v.p, args[1]);
             return wp(nullptr);
         }
+    }
+    if (Word f; function_dicts.p != nullptr && any_kind(v) == A_OBJ && (v.p->type == &fn_class_gctype() || is_native_bound(v)) && function_attr(v, name, &f)) {
+        shade_word(args[0] = f);
+        return dyn_call_any(args, n, kws);
     }
     if (const VClass* c = script_class(v)) {
         if (const Func* f = called_method(c, name); f != nullptr && own_attr(c, v.p, name) == nullptr)
@@ -7446,6 +7520,10 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         if (any_kind(x[0]) == A_OBJ && x[0].p->type == &fn_class_gctype() && any_kind(x[1]) == A_OBJ) {
             static_cast<FnObj*>(x[0].p)->wraps = x[1].p;
             shade_word(wp(x[1].p));
+            if (Word theirs = function_dict(x[1], false); theirs.p != nullptr) {   // (its __dict__ too)
+                Word both[2] = {function_dict(x[0], true), theirs};
+                (void)dyn_callmethod_kw(both, 2, "update", {});
+            }
         }
         return x[0];
     }
@@ -7854,10 +7932,28 @@ Word pickle_classes()
             out.append(box_type(c->descp));
     return wp(out.object());
 }
+Word function_attributes(Word f) { return function_dict(f, true); }
+Word types_about(Word type)
+{
+    snakehead::Any base, names;
+    snakehead::dyn::about_type(to_any(type), base, names);
+    list<Word> out;
+    out.append(from_any(base));
+    out.append(from_any(names));
+    return wp(out.object());
+}
 Word pickle_blank(Word type)
 {
     VClass* c = pickled_class(type);
-    return c == nullptr || c->exception ? wp(nullptr) : wp(new_object(c));
+    if (c == nullptr || c->exception)
+        return wp(nullptr);
+#if SNAKEHEAD_VM_LOADING
+    if (c->image->loaded)   // (code that the program did not come with reads a field of another type without asking whether it is set)
+        for (std::size_t i = 0; i < c->fields.size(); i++)
+            if (!c->fields[i].starts_with('<') && c->image->types[c->field_types[i]].tag != T_ANY)
+                return wp(nullptr);
+#endif
+    return wp(new_object(c));
 }
 // Dyn_tables.held_text's
 std::string held_text(const Image* im, std::uint32_t t)

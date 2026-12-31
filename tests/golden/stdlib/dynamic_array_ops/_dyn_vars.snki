@@ -1,6 +1,6 @@
 snakehead-interface 1
 module _dyn_vars (../../stdlib/_dyn_vars.py)
-imports _dyn_collections
+imports _dyn_class_parts _dyn_collections
 class ObjectDict(_dyn_collections.DictBase): heap
   field _snk_of: Any
   def __init__(of: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other; may allocate; escapes of

@@ -669,8 +669,13 @@ prog.py:4:16: warning: differs from CPython: an int where a float is expected is
   (`compiler/ocaml/src/syntax/module_stores.ml`), by the module that imports `m` first. The other modules of the standard library that use `re` (`argparse`, `string`) go on
   with its own functions, where CPython's call the new ones. `from m import f` of such a name is an error at compile time.
 - `memoryview()` in dynamic code compiles, and is a TypeError where it runs.
-- An attribute of a function of dynamic code (`f.data = None`) is reached by the function's own name in its module: of `g = f`, `g.data` is the
-  `AttributeError` of a function that has none, and so it is for a nested or a decorated function.
+- The attributes that dynamic code gives a function (`fn.tag = x`, `w.calls += 1`) are the function's, whatever holds it; `vars(f)` and `f.__dict__` have them.
+  An assignment to `__defaults__`, `__code__`, `__kwdefaults__` or `__annotations__` of a function is an error, and so are their reads. A function with attributes is never freed.
+- `C.__mro__`, `C.mro()`, `C.__bases__`, `C.__base__`, `C.__subclasses__()`, a class's `__dict__` (`vars(C)`) and `dir(x)` of dynamic code answer from what the class
+  statements say (`syntax/class_facts.ml`, `stdlib/_dyn_classes.py`). A base that is no value here (`ABC`, `Generic`, `Protocol`, `NamedTuple`, `IntEnum`), a class of typed code or of the
+  standard library is an error that says so, but for exceptions, `Enum` and `Flag`. A class's `__dict__` has a `staticmethod`'s, a `classmethod`'s and a
+  `property`'s entry as an object of its own kind, which `isinstance()` does not take for one; a value that dataclass() put there (`__dataclass_fields__`) is an error to read, and a name given
+  with `setattr(type(self), ...)` is not in it. `__subclasses__()` of a built-in type is an error. `dir()` of a module and without an argument is not supported.
 - `globals()` in dynamic code is read by one name at a time (`globals()[n]`, `.get(n)`, `n in globals()`): a module, `__name__` and the like are a
   TypeError there.
 - Dynamic code has `deque`, `defaultdict`, `Counter`, `OrderedDict`, `ChainMap`, `heapq`, `bisect`, `operator`,

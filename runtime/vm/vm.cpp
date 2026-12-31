@@ -387,6 +387,8 @@ Word of_class(Word o, Word x);
 bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member = false);
 Word pickle_classes();   // (dynamic.inc)
 Word pickle_blank(Word type);
+Word types_about(Word type);
+Word function_attributes(Word f);
 Word pickle_facts(Word type);
 std::string set_text(Object* s);
 void throw_key(Word key);
@@ -1614,8 +1616,11 @@ std::uint64_t live_bytes()
 // What stands for a default that its def computed (snakehead::dyn::omitted) as an Any: one object, made where it is first asked for
 Word omitted_box;
 Word complex_zero = wp(nullptr);   // 0j, once the program has complex numbers (dyn_binary)
+Word function_dicts = wp(nullptr);   // the attributes that the program gave its functions (dynamic.inc)
 void trace_register_file(Tracer& t, void*) noexcept
 {
+    if (function_dicts.p != nullptr)
+        t.edge(function_dicts.p);
     if (omitted_box.p != nullptr)
         t.edge(omitted_box.p);
     if (complex_zero.p != nullptr)
@@ -2943,6 +2948,8 @@ constexpr NativeEntry native_table[] = {
     {"log.set_deliver", NV(x) *r = wp(nullptr); NE},   // (a host's own records reach the built-in sinks alone here)
     {"log.now", NV(x) *r = wI(snakehead::log::now()); NE},
     {"log.thread", NV(x) *r = wI(snakehead::log::thread()); NE},
+    {"types.attributes", NV(x) *r = function_attributes(a[0]); NE},
+    {"types.about", NV(x) *r = types_about(a[0]); NE},
     {"pickle.classes", NV(x) *r = pickle_classes(); NE},
     {"pickle.blank", NV(x) *r = pickle_blank(a[0]); NE},
     {"pickle.facts", NV(x) *r = pickle_facts(a[0]); NE},
@@ -5832,6 +5839,7 @@ struct FnObj : Object {
     Object* self_;   // a bound method's object, else null
     std::uint32_t ncap;
     Object* wraps = nullptr;   // the function that functools.wraps() says it wraps, whose names it has, or null
+    Object* of = nullptr;   // (with self_: the function value that a class attribute gave, by which its attributes are found, or null)
     bool loose = false;   // (with self_: a function given as a class attribute that takes the object as any argument: in its *args, converted)
     Word* caps() { return reinterpret_cast<Word*>(reinterpret_cast<char*>(this) + align8(sizeof(FnObj))); }
 };
@@ -5843,6 +5851,7 @@ void trace_fn(snakehead::gc::Object* g, Tracer& t) noexcept
         o->fn = o->fn->again;
     t.edge(o->self_);
     t.edge(o->wraps);
+    t.edge(o->of);
     // the captures go to the registers after the parameters (call_value, CALLF): typed as those
     Word* c = o->caps();
     const auto& rt = o->fn->rtypes;
@@ -5888,6 +5897,7 @@ FnObj* new_fn(const Func* f, Object* self, std::uint32_t ncap)
     o->ncap = ncap;
     o->loose = false;
     o->wraps = nullptr;
+    o->of = nullptr;
     return o;
 }
 

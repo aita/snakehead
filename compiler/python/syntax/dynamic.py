@@ -941,7 +941,8 @@ def class_attrs(ss: list[Stmt], given: Given) -> list[Stmt]:
                             attrs.append((n, v, t.loc))
                         case _:
                             rest.append(t)
-                rest = slots_of(c) + rest
+                doc = 1 if len(rest) > 0 and is_doc(rest[0]) else 0
+                rest = rest[:doc] + slots_of(c) + rest[doc:]
                 end = Loc(s.loc.end_line, s.loc.end_col, s.loc.end_line, s.loc.end_col)
                 attrs.extend([(n, name_expr(UNBOUND, s.loc), end) for n in given.names(c.name)])
                 for n, _, loc in attrs:

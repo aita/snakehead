@@ -2067,7 +2067,11 @@ struct NativeBound : Object {
     void trace_fields(Tracer& t) const { trace(t, self); trace(t, name); }
 };
 const GcType NativeBound::gc_type = heap_type<NativeBound>();
-const Descriptor NativeBound::descriptor = detail::runtime_descriptor<NativeBound>("builtin_function_or_method");
+const Descriptor NativeBound::descriptor = [] {
+    Descriptor d = detail::runtime_descriptor<NativeBound>("builtin_function_or_method");
+    d.flags |= DescFlags::read_again;
+    return d;
+}();
 
 bool is_native_bound(const Any& a) { return a.type() == &NativeBound::descriptor; }
 NativeBound* native_bound(const Any& a) { return static_cast<NativeBound*>(a.object()); }
@@ -2742,6 +2746,12 @@ void missing_self(const Descriptor* t, std::string_view name)
     type_error(type_attr_qualname(t).text() + "." + std::string(name) + "() missing 1 required positional argument: 'self'");
 }
 
+Any& function_dicts();
+bool function_attr(const Any& f, std::string_view name, Any& out);
+bool function_key(const Any& f, Any& key);
+Any function_dict(const Any& f, bool make);
+std::optional<Any> dict_find(const Any& d, const Any& key);
+void dict_set(const Any& d, const Any& key, const Any& v);
 Any native_bound_of(const Any& self, std::string_view name)
 {
     return native_bound_to(self, of_str(str(name)));
@@ -2797,6 +2807,8 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
         out = native_bound_of(v, name);
         return true;
     }
+    if (!function_dicts().is_none() && (is_func(v) || is_bound(v) || is_native_bound(v)) && function_attr(v, name, out))
+        return true;
     if (is_func(v) && !func_obj(v)->wrapped.is_none() && (name == "__name__" || name == "__qualname__" || name == "__wrapped__")) {
         out = func_obj(v)->wrapped;
         return name == "__wrapped__" || object_getattr(Any(out), name, out);
@@ -2809,6 +2821,12 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
         out = of_str(str(n));
         return true;
     }
+    if (is_bound(v) && name == "__self__") {
+        out = bound_obj(v)->self;
+        return true;
+    }
+    if (is_bound(v) && name == "__func__")
+        return function_key(v, out);
     if (is_bound(v) && (name == "__name__" || name == "__qualname__") && bound_obj(v)->method == nullptr)
         return object_getattr(bound_obj(v)->func, name, out);
     if (is_bound(v) && name == "__name__") {
@@ -2919,6 +2937,77 @@ bool lacks_attribute(const Any& v, std::string_view name)
     return v.object() != nullptr && !known(v) && is_instance(v.object(), &BaseException::descriptor) && (name == "__notes__" || !name.starts_with("__"));
 }
 
+// The attributes that the program gave its functions, f.count = 0: a dict of dicts, by the function. (A function value is made where
+// one is read, more than once; two of one def in one call are equal, and so found by one key.)
+Any& function_dicts()
+{
+    static Any all;
+    static const bool rooted = (snakehead::add_root_tracer([](Tracer& t, void* data) noexcept { trace(t, *static_cast<Any*>(data)); }, &all), true);
+    (void)rooted;
+    return all;
+}
+// What f's attributes are kept by: f, the function of a bound method, a class's method as the class has it; false for another value
+bool function_key(const Any& f, Any& key)
+{
+    const auto method = [&](const Descriptor* type, std::string_view name) {
+        const Descriptor* of;
+        if (own_method_of(type, name, of) == nullptr)
+            return false;
+        key = native_bound_of(Any::of_type(of), name);
+        return true;
+    };
+    if (is_bound(f)) {
+        if (bound_obj(f)->method != nullptr)
+            return method(bound_obj(f)->self.type(), bound_name(bound_obj(f)));
+        key = bound_obj(f)->func;
+        return true;
+    }
+    if (is_native_bound(f))
+        return native_bound(f)->self.kind() == Kind::Type && method(native_bound(f)->self.type_value(), str_of(native_bound(f)->name).view());
+    key = f;
+    return is_func(f) && shown_name(func_obj(f)->info).data() == func_obj(f)->info->name;
+}
+// the function's own dict, or None where it has none yet and `make` is not asked for
+Any function_dict(const Any& f, bool make)
+{
+    Any& all = function_dicts();
+    Any key;
+    if ((all.is_none() && !make) || !function_key(f, key))
+        return Any();
+    if (all.is_none())
+        all = stored_global(eval(Op::Builtin, "dict", {}));
+    if (const std::optional<Any> own = dict_find(all, key))
+        return *own;
+    if (!make)
+        return Any();
+    const Any own = eval(Op::Builtin, "dict", {});
+    dict_set(all, key, own);
+    return own;
+}
+bool function_attr(const Any& f, std::string_view name, Any& out)
+{
+    const Any own = function_dict(f, false);
+    if (own.is_none())
+        return false;
+    const std::optional<Any> x = dict_find(own, of_str(str(name)));
+    if (x)
+        out = *x;
+    return x.has_value();
+}
+// f.name = x: false for what is no function of the program's
+bool function_setattr(const Any& f, std::string_view name, const Any& x)
+{
+    Any key;
+    if (is_bound(f) || !function_key(f, key))
+        return false;
+    if ((name == "__name__" || name == "__qualname__") && !is_str(x))
+        return type_error(std::string(name) + " must be set to a string object"), true;
+    if (name.starts_with("__") && name.ends_with("__") && name != "__name__" && name != "__qualname__" && name != "__doc__" && name != "__module__" && name != "__wrapped__")
+        return refusal("setting the " + std::string(name) + " of a function is not supported in dynamic code yet"), true;
+    dict_set(function_dict(f, true), of_str(str(name)), x);
+    return true;
+}
+
 list<Any> values_of(const Any& v, const char* no_items = nullptr);
 // setattr(v, name, x): a field, or an attribute after __init__ (where v's class keeps them);
 // put: of an object being made, as object.__setattr__ (a frozen one's too); true too where it raised
@@ -2943,6 +3032,8 @@ bool object_setattr(const Any& v, std::string_view name, const Any& x, bool put 
         if (raised() || set_exception_attr(v.object(), name, x, items))
             return true;
     }
+    if (function_setattr(v, name, x))
+        return true;
     if (!has_table(v))
         return false;
     if (!put && namedtuple_table(v) != nullptr)
@@ -3005,6 +3096,9 @@ void delete_attribute(const Any& v, const std::string& name)
             return refusal("deleting '" + name + "' of a " + quoted(v) + ", which is set in another module or has a hint, is not supported in dynamic code yet");
         if (const ClassMember c = find_member(v, name); c.attr != nullptr && c.attr->set == &property_set)
             return raise_built(FaultKind::AttributeError, [&] { return "property '" + name + "' of " + quoted(v) + " object has no deleter"; });
+    } else if (const Any own = function_dict(v, false); !own.is_none()) {
+        if (dict_find(own, of_str(str(name))))
+            return (void)eval(Op::DelItem, "", {own, of_str(str(name))});
     } else if (v.kind() == Kind::Type || v.object() != nullptr)
         return refusal("deleting an attribute of a " + quoted(v) + " is not supported in dynamic code yet");
     return raise_built(FaultKind::AttributeError, [&] { return quoted(v) + " object has no attribute '" + name + "'"; });
@@ -6630,6 +6724,8 @@ Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n, 
         if ((n == 1 || n == 2) && name == "get" && is_dict(self))
             return dict_method(self, name, args, n);
     }
+    if (Any f; !function_dicts().is_none() && (is_func(self) || is_bound(self) || is_native_bound(self)) && function_attr(self, name, f))
+        return call_spec(f, s, args, held);
     if (self.kind() == Kind::Type) {   // dict.fromkeys(xs), str.upper(s)
         const Any f = eval(Op::GetAttr, name, {self});
         return raised() ? Any() : call_spec(f, s, args, held);
@@ -7656,6 +7752,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
     if (is("wraps")) {   // functools.wraps(x[1])(x[0])
         if (is_func(x[0]))
             store(func_obj(x[0])->wrapped, stored<Any>(func_obj(x[0]), x[1]));
+        if (const Any theirs = function_dict(x[1], false); !theirs.is_none())   // (its __dict__ too)
+            (void)eval(Op::CallMethod, "update", {function_dict(x[0], true), theirs});
         return x[0];
     }
     if (is("typeobj"))   // a built-in type by its name
@@ -8562,6 +8660,44 @@ const Descriptor* held_base(const Any& v, const Descriptor* t)
     }
     return nullptr;
 }
+
+void about_type(const Any& type, Any& base_out, Any& names_out)
+{
+    const Descriptor* const d = type.type_value();
+    const bool exception = is_subtype(d, &BaseException::descriptor);
+    const bool own = d->module != nullptr && std::strcmp(d->module, "builtins") != 0;
+    const Descriptor* base = d == &PlainObject::descriptor ? nullptr : &PlainObject::descriptor;
+    if (d == &bool_type)
+        base = &int_type;
+    else if ((own || exception) && d->base != nullptr)
+        base = d->base;
+    base_out = base == nullptr ? Any() : Any::of_type(base);
+    std::string names = own ? "" : builtin_names(type_short_name(d));
+    if (exception && !own) {
+        names += "__setstate__ add_note with_traceback __cause__ __context__ __dict__ __suppress_context__ __traceback__ args ";
+        const auto below = [&](const Descriptor& k, const char* more) { if (is_subtype(d, &k)) names += more; };
+        below(OSError::descriptor, "characters_written errno filename filename2 strerror ");
+        below(StopIteration::descriptor, "value ");
+        below(SystemExit::descriptor, "code ");
+        if (const std::string_view n = type_short_name(d); n == "AttributeError")
+            names += "name obj ";
+        else if (n == "NameError" || n == "UnboundLocalError")
+            names += "name ";
+        else if (n == "ImportError" || n == "ModuleNotFoundError")
+            names += "msg name name_from path ";
+        else if (n == "UnicodeEncodeError" || n == "UnicodeDecodeError" || n == "UnicodeTranslateError")
+            names += "encoding end object reason start ";
+    }
+    names_out = own ? Any() : of_str(str(std::string_view(names)));
+}
+Any about_type(const Any& type)
+{
+    Any base, names;
+    about_type(type, base, names);
+    return list_any(list<Any>{base, names});
+}
+
+Any function_attributes(const Any& f) { return function_dict(f, true); }
 
 bool own_member_value(const Any& a, Any& out)
 {
@@ -9511,6 +9647,8 @@ static char pairs_of(const Any& a, DynPair pair, void* data)
 // a is b (dynamic.hpp's is_same, for what is no object of a class)
 bool is_same_other(const Any& a, const Any& b)
 {
+    if (is_native_bound(a) && is_native_bound(b) && native_bound(a)->self.kind() == Kind::Type)   // (C.m, a value of its own at each read)
+        return equal(a, b);
     // (numbers by their value, as in PyPy: a float by its bits, and there is one nan, as there is one empty tuple)
     const auto same_value = [&] {
         if (a.kind() != Kind::Float)

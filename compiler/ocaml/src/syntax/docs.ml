@@ -5,6 +5,8 @@
        print(g.__doc__)    -->    _snk_note_docs("m", {"f": "...", "C": None, "C.m": "..."})
                                   print(_snk_doc_of(g))
 
+   x.__module__ of a function is asked the same way (_snk_module_of).
+
    [asked]: whether some module of the program does so, which is known once it is loaded (Front loads it again then). *)
 
 module A = Ast
@@ -67,13 +69,15 @@ let module_ ~name ~dynamic (m : A.module_) : A.module_ =
   let ask (e : A.expr) (x : A.expr) = match x.desc with
     | A.Name n when List.mem_assoc n here && not (Hashtbl.mem (Lazy.force inner) n) -> constant e (List.assoc n here)
     | _ -> runs := true; { e with desc = A.Call (A.mk (A.Name "_snk_doc_of") e.loc, [ x ], []) } in
+  let modules = ref false in
   let expr (e : A.expr) = match e.desc, own with
+    | A.Attribute (x, "__module__"), _ when dynamic -> modules := true; { e with desc = A.Call (A.mk (A.Name "_snk_module_of") e.loc, [ x ], []) }
     | A.Name "__doc__", Some doc -> constant e doc
     | A.Attribute (x, "__doc__"), _ when dynamic -> ask e x
     | A.Call ({ desc = A.Name "getattr"; _ }, x :: { desc = A.Constant (A.Str "__doc__"); _ } :: ([] | [ _ ]), []), _ when dynamic -> ask e x
     | _ -> e in
   (* (a store of x.__doc__ stays the error it is) *)
-  let rec stores (e : A.expr) = match e.desc with A.Attribute (_, "__doc__") -> true | A.Tuple xs | A.List xs -> List.exists stores xs | _ -> false in
+  let rec stores (e : A.expr) = match e.desc with A.Attribute (_, ("__doc__" | "__module__")) -> true | A.Tuple xs | A.List xs -> List.exists stores xs | _ -> false in
   let rec stmt (s : A.stmt) : A.stmt = match s.s with
     | A.Assign (ts, v) when List.exists stores ts -> { s with s = A.Assign (ts, Ctxmgr.map_expr expr v) }
     | A.AnnAssign (t, h, v, simple) -> { s with s = A.AnnAssign (t, h, Option.map (Ctxmgr.map_expr expr) v, simple) }
@@ -90,7 +94,8 @@ let module_ ~name ~dynamic (m : A.module_) : A.module_ =
       let bare = Ctxmgr.map_stmt expr (W.map_blocks (fun b -> Queue.push b kept; []) s) in
       W.map_blocks (fun _ -> List.map stmt (Queue.pop kept)) bare in
   let body = List.map stmt m.body in
-  if !runs then asked := true;
+  if !runs || !modules then asked := true;
+  let body = if not !modules then body else Implicit_import.add ~m:"_dyn_docs" ~as_:"_snk_module_of" "module_of" body in
   let body = if not !runs then body else Implicit_import.add ~m:"_dyn_docs" ~as_:"_snk_doc_of" "doc_of" body in
   if not (dynamic && !asked_at_load) then { A.body }
   else begin

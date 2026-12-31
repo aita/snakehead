@@ -13200,7 +13200,8 @@ and once fs value (e : A.expr) : A.expr * stmt list =
       (not (Dunders.assigns_name value))
       && match lookup_local fs n with
       | Some v -> v.vglobal = None && not (Hashtbl.mem fs.cells v.vname) && not (List.mem n fs.nonlocals)
-      | None -> n = "self" && fs.self_cls <> None)
+      (* (a function's own name: the function that has its attributes) *)
+      | None -> (n = "self" && fs.self_cls <> None) || (match global_of fs n with Some (GFunc _) -> dynamic_now () | _ -> false))
     | _ -> false in
   if kept then (e, []) else
     let v = as_bound (check_any fs e) in
@@ -13554,7 +13555,8 @@ and aug_by_item fs loc (target : A.expr) op (value : A.expr) =
           (not (Dunders.assigns_name value))
           && match lookup_local fs n with
           | Some v -> v.vglobal = None && not (Hashtbl.mem fs.cells v.vname) && not (List.mem n fs.nonlocals)
-          | None -> false)
+          (* (a function's own name: the function that has its attributes) *)
+          | None -> (match global_of fs n with Some (GFunc _) -> dynamic_now () | _ -> false))
         | _ -> false) in
   let once name (e : A.expr) = if kept e then ([], e) else (check_stmt fs (a_assign name e loc), a_name name e.loc) in
   let pre, target = match target.desc with

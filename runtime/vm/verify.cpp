@@ -41,6 +41,7 @@ struct NativeRule {
     std::string_view name, rule;
 };
 constexpr NativeRule native_rules[] = {
+    {"pickle.blank", "a>a"}, {"types.about", "a>a"}, {"types.attributes", "a>a"},   // (pickle_blank: None for a class that has more than Anys)
     // (the last argument of the "b." ones: which of their other arguments are left out)
     {"b.add", "BBi>B"}, {"b.contains", "BBi>b"}, {"b.contains_i", "Bii>b"}, {"b.decode_ascii", "Bi>s"}, {"b.decode_latin1", "Bi>s"},
     {"b.decode_named", "Bssi>s"}, {"b.decode_utf8", "Bi>s"}, {"b.eq", "BBi>b"}, {"b.get", "Bii>i"}, {"b.hex", "Bi>s"}, {"b.len", "Bi>i"},
