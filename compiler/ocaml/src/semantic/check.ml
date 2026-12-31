@@ -16160,10 +16160,22 @@ and del_item fs loc (t : A.expr) =
     one (ExprStmt (call_builtin_ DelItem TNone loc [ d'; k' ] [ 0; 1 ]))
   | _ -> error loc "del is supported only as del d[k] or del xs[i] yet"
 
+(* A nested generator whose yields can be inferred: one of plain parameters that is sent nothing and returns no value
+   ([nested_generator] has the rest of what it cannot be) *)
+and plain_generator (f : A.funcdef) =
+  let a = f.fargs in
+  let rec other (s : A.stmt) = match s.s with
+    | A.FunctionDef _ | A.ClassDef _ -> false
+    | A.Return (Some { desc = A.Constant A.None_; _ }) -> false
+    | A.Return (Some _) | A.Assign (_, { desc = A.Yield _ | A.YieldFrom _; _ }) | A.AnnAssign (_, _, Some { desc = A.Yield _ | A.YieldFrom _; _ }, _) -> true
+    | _ -> List.exists (List.exists other) (W.blocks s) in
+  a.posonlyargs = [] && a.vararg = None && a.kwonlyargs = [] && a.kwarg = None && a.defaults = []
+  && fctx.type_params = [] && W.nonlocal_names f.body = [] && not (List.exists other f.body)
+
 (* A nested def: a closure, assigned to its name *)
 and nested_def fs loc (f : A.funcdef) =
   let implicit = !Implicit.active && (f.returns = None || List.exists (fun (x : A.arg) -> x.annotation = None) (f.fargs.args @ f.fargs.kwonlyargs))
-                 && not (String.contains f.fname '\'') && not (f.is_async || W.contains_yield f.body) in
+                 && not (String.contains f.fname '\'') && not f.is_async && (not (W.contains_yield f.body) || plain_generator f) in
   if implicit then begin
     (* a nested function whose types are inferred: each call checks it for its argument types,
        under a name of its own *)
@@ -16173,7 +16185,8 @@ and nested_def fs loc (f : A.funcdef) =
     let call _ tys =
       closure_instance ~home loc key tys names (fun i ->
           incr count;
-          let retv = Implicit.fresh_var "r" (Implicit.PRet i) in
+          let is_gen = W.contains_yield f.body in
+          let retv = if is_gen then Implicit.fresh_var "y" (Implicit.PYield i) else Implicit.fresh_var "r" (Implicit.PRet i) in
           let args = List.mapi (fun k (x : A.arg) ->
               match (x.annotation, List.nth_opt tys k) with
               | None, Some t ->
@@ -16182,9 +16195,13 @@ and nested_def fs loc (f : A.funcdef) =
               | _ -> x) f.fargs.args in
           let f' = { f with fname = f.fname ^ "'" ^ string_of_int !count; fargs = { f.fargs with args };
                             returns = (match f.returns with Some r -> Some r | None -> Some (S.mk (S.Name (match retv with TVar n -> n | _ -> "?")) loc)) } in
-          ignore (nested_def fs loc f');
+          (* (of a generator the body alone is checked, for what it yields: the def with its hints is made when they are known) *)
+          ignore (if is_gen then nested_generator ~yields:retv fs loc { f' with returns = f.returns } else nested_def fs loc f');
           match f.returns with
           | Some r -> ann_ty fs.menv r
+          | None when is_gen -> (match i.yields with
+              | Some y -> TIter y
+              | None -> error loc "cannot infer what %s yields: add a hint, e.g. `-> Iterator[int]`" f.fname)
           | None -> (match i.binding with Some t -> t | None -> TNone)) in
     ignore (declare_var fs loc f.fname (function_value key f.fname call));
     []
@@ -16323,7 +16340,7 @@ and called_as_value fs loc n (f : func) =
    closure of the nested function's name that makes it. What it captures is read when it is
    made, as a closure reads it: a variable assigned again, or nonlocal in it, is not
    supported. *)
-and nested_generator fs loc (f : A.funcdef) =
+and nested_generator ?yields fs loc (f : A.funcdef) =
   let mentions_self = lazy (
     let used = Hashtbl.create 16 in
     W.names_in_stmt used { A.s = A.FunctionDef f; sloc = loc };
@@ -16335,7 +16352,7 @@ and nested_generator fs loc (f : A.funcdef) =
       | S.FunctionDef f' -> Lower.of_def f' | _ -> assert false in
     let set = if lookup_local fs held <> None then []
       else check_stmt fs { A.s = A.Assign ([ A.mk (A.Name (held, A.Made)) loc ], A.mk (A.Name ("self", A.Made)) loc); sloc = loc } in
-    set @ nested_generator fs loc f'
+    set @ nested_generator ?yields fs loc f'
   end else
   let a = f.fargs in
   if a.posonlyargs <> [] || a.vararg <> None || a.kwonlyargs <> [] || a.kwarg <> None || a.defaults <> [] then
@@ -16346,7 +16363,10 @@ and nested_generator fs loc (f : A.funcdef) =
       let t = match x.annotation with Some t -> ann_ty fs.menv t | None -> error x.aloc "parameter %s needs a type annotation" x.name in
       { pname = x.name; pty = t; pdefault = None; pvar = (let v = new_var x.name t in note_param v x; v); pkind = Positional }) a.args in
   note_ret f;
-  let ret = match f.returns with Some r -> if type_is_of fs.menv r <> None then TBool else ann_ty fs.menv r | None -> error loc "function %s needs a return annotation" f.fname in
+  let ret = match (f.returns, yields) with
+    | Some r, _ -> if type_is_of fs.menv r <> None then TBool else ann_ty fs.menv r
+    | None, Some y -> TIter y
+    | None, None -> error loc "function %s needs a return annotation" f.fname in
   let fsig, generator = generator_of loc f { params; ret } in
   let var = declare_var fs loc f.fname (TFunc (List.map (fun p -> p.pty) params, fsig.ret)) in
   note_var var;   (* (a def, not a value of unknown making: Types.to_any) *)
@@ -16365,6 +16385,7 @@ and nested_generator fs loc (f : A.funcdef) =
         if n > 1 || v.boxed then
           error loc "%s is assigned again: a nested generator sharing it is not supported yet (copy it into a local first)" v.vname)
     inner.captures;
+  if yields <> None then [] else
   let rec fresh_name k =
     let n = if k = 1 then f.fname ^ "_gen" else Printf.sprintf "%s_gen%d" f.fname k in
     if Hashtbl.mem fs.menv.globals n || List.exists (fun (g : func) -> g.name = n) mctx.lifted then fresh_name (k + 1) else n in

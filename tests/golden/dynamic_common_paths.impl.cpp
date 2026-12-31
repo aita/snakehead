@@ -32,8 +32,8 @@ import operator_;
 namespace snk::dynamic_common_paths {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Generator, py::IndexError, py::Int, py::Object, py::StopIteration,
-        py::ValueError, py::dict, py::fn, py::list, py::str, py::tuple_of;
+using py::Any, py::Exception, py::Generator, py::IndexError, py::Int, py::Iterator, py::Object,
+        py::StopIteration, py::ValueError, py::dict, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_common_paths.py";
 
@@ -179,10 +179,10 @@ bool numbers::next(Int& out)
 
 namespace snk::dynamic_common_paths {
 
-growing_gen::growing_gen(Any one) : one(one) {}
+growing_gen::growing_gen(list<Any> one) : one(one) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool growing_gen::snk_h_step(Any& out)
+bool growing_gen::snk_h_step(list<Any>& out)
 {
     SNK_PART_OF("growing", 40);
 
@@ -202,10 +202,7 @@ bool growing_gen::snk_h_step(Any& out)
             state = -1;
             return py::raised_out(this);
         }
-        sent = py::none_value<decltype(sent)>();  SNK_GC();
-        static_cast<void>(py::dyn::is_a_plainly<::snk::_dyn_bases::ListObject>(one)
-                ? (py::dyn::as_a<::snk::_dyn_bases::ListObject>(one)->append(py::box(Int(9))) ,
-                Any()) : py::dyn::callmethod(site_append_1, one, {py::box(Int(9))}));  SNK_GC();
+        one.append(py::box(Int(9)));  SNK_GC();
         if (py::raised()) {
             py::tb_here(&fn_, 42);  SNK_GC();
             state = -1;
@@ -221,14 +218,13 @@ bool growing_gen::snk_h_step(Any& out)
             state = -1;
             return py::raised_out(this);
         }
-        sent = py::none_value<decltype(sent)>();  SNK_GC();
     }
     state = -1;
     return false;
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool growing_gen::snk_h_next(Any& out)
+SNK_ALWAYS_INLINE bool growing_gen::snk_h_next(list<Any>& out)
 {
     if (!py::resume()) {
         if (state != py::running_state)
@@ -241,7 +237,7 @@ SNK_ALWAYS_INLINE bool growing_gen::snk_h_next(Any& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool growing_gen::next(Any& out)
+bool growing_gen::next(list<Any>& out)
 {
     py::Unrooted unrooted_;
     py::RunningLink running_;
@@ -337,7 +333,6 @@ bool given_gen::snk_h_step(Any& out)
             state = -1;
             return py::raised_out(this);
         }
-        sent = py::none_value<decltype(sent)>();  SNK_GC();
         // L109: yield o.default(*(4, 5), **{})
         tmp_2 = py::dyn::method_there(site_default_2, o);  SNK_GC();
         if (py::raised()) {
@@ -379,7 +374,6 @@ bool given_gen::snk_h_step(Any& out)
             state = -1;
             return py::raised_out(this);
         }
-        sent = py::none_value<decltype(sent)>();  SNK_GC();
         // L110: yield o.named(*(4,), **{"k": 5, "j": 6})
         tmp_7 = py::dyn::method_there(site_named_1, o);  SNK_GC();
         if (py::raised()) {
@@ -422,7 +416,6 @@ bool given_gen::snk_h_step(Any& out)
             state = -1;
             return py::raised_out(this);
         }
-        sent = py::none_value<decltype(sent)>();  SNK_GC();
         // L111: yield o.rest(*[1])
         tmp_12 = py::dyn::callmethod(site_rest_1, o, {py::box(Int(1))});  SNK_GC();
         if (py::raised()) {
@@ -439,7 +432,6 @@ bool given_gen::snk_h_step(Any& out)
             state = -1;
             return py::raised_out(this);
         }
-        sent = py::none_value<decltype(sent)>();  SNK_GC();
     }
     state = -1;
     return false;
@@ -506,9 +498,9 @@ Any shown(Any f, tuple_of<Any> _dyn_args)
     return Any();
 }
 
-Generator<Any, Any, Any>* growing_closure_0::operator()(Any one)
+Iterator<list<Any>>* growing_closure_0::operator()(list<Any> one)
 {
-    SNK_DEF("growing", 40, Generator<Any, Any, Any>*);
+    SNK_DEF("growing", 40, Iterator<list<Any>>*);
 
     return py::make<dynamic_common_paths::growing_gen>(one);
 }
@@ -533,8 +525,8 @@ void chains()
                     (Any) held33, (Any) held33_2, (Any) held33_3, (Any) held33_4, (Any) held38,
                     (Any) tmp_16, (Any) held38_2, (Any) tmp_17, (Any) tmp_18, (Any) held38_3,
                     (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (Any) held38_4,
-                    (fn<Generator<Any, Any, Any>*(Any)>) growing, (Any) tmp_22,
-                    (Generator<Any, Any, Any>*) result_1, (Any) tmp_23, (Any) tmp_24);
+                    (fn<Iterator<list<Any>>*(list<Any>)>) growing, (Any) tmp_22,
+                    (Iterator<list<Any>>*) result_1, (Any) tmp_23, (Any) tmp_24);
     chain = py::box(&::snk::_dyn_itertools::snk_h_type_chain::descriptor);
             SNK_KEEP(chain); SNK_GC();
     // L27: print(list(chain([1, 2], (3,), "ab", {4: 5}, range(2), [], numbers(2))))
@@ -618,15 +610,14 @@ void chains()
             SNK_KEEP(held38_4); SNK_CHECK_GC(38);
     py::print_in_turn(held38, held38_2, held38_3, held38_4);  SNK_CHECK_GC(38);
 
-    fn<Generator<Any, Any, Any>*(Any)> growing = growing_closure_0{};  SNK_KEEP(growing);
+    fn<Iterator<list<Any>>*(list<Any>)> growing = growing_closure_0{};  SNK_KEEP(growing);
     // L44: print(list(chain.from_iterable(growing([1, 2]))))
     Any tmp_22 = py::dyn::method_there(site_from_iterable_2, chain);
             SNK_KEEP(tmp_22); SNK_CHECK(44);
-    Generator<Any, Any, Any>* result_1 =
-            growing(py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}));
+    Iterator<list<Any>>* result_1 = growing(list<Any>{py::box(Int(1)), py::box(Int(2))});
             SNK_KEEP(result_1); SNK_CHECK_GC(44);
     Any tmp_23 = py::dyn::callmethod(site_from_iterable_3, tmp_22,
-            {py::dyn::from_generator(result_1)});  SNK_KEEP(tmp_23); SNK_CHECK_GC(44);
+            {py::dyn::from_iterator(result_1)});  SNK_KEEP(tmp_23); SNK_CHECK_GC(44);
     Any tmp_24 = py::dyn::run(py::dyn::Op(49), "list", {tmp_23});
             SNK_KEEP(tmp_24); SNK_DROP(c, chain, growing, one, result_1, shown_1, held31, held31_2);
             SNK_DROP(held33, held33_2, held33_3, held33_4, held38, held38_2, held38_3, held38_4);
@@ -863,9 +854,9 @@ Any _snk_lambda_104_13_closure_8::operator()(tuple_of<Any> _dyn_a)
     return py::box(std::pair<Any, Any>{py::box(str("own")), a});
 }
 
-Generator<Any, Any, Any>* given_closure_9::operator()(Any o)
+Iterator<Any>* given_closure_9::operator()(Any o)
 {
-    SNK_DEF("given", 107, Generator<Any, Any, Any>*);
+    SNK_DEF("given", 107, Iterator<Any>*);
 
     return py::make<dynamic_common_paths::given_gen>(o);
 }
@@ -887,8 +878,7 @@ void spreads()
                     (Any) tmp_10, (Any) held101_2, (Any) tmp_11, (Any) held101_3, (Any) tmp_12,
                     (Any) held101_4, (Any) tmp_13, (Any) tmp_14, (Any) shown_2,
                     (fn<Any(tuple_of<Any>)>) _snk_lambda_104_13, (Any) tmp_15, (Any) tmp_16,
-                    (fn<Generator<Any, Any, Any>*(Any)>) given,
-                    (Generator<Any, Any, Any>*) result_1, (Any) tmp_17);
+                    (fn<Iterator<Any>*(Any)>) given, (Iterator<Any>*) result_1, (Any) tmp_17);
     o->value = py::stored<Any>(o, py::box(py::make<Calls>()));  SNK_GC();
     // L100: for xs in ([], [1], (1, 2), [1, 2, 3], "xy", {3: 4}, range(2), list(range(20))):
     //           print(shown(lambda: o.plain(*xs)), shown(lambda: o.default(*xs)), shown(lambda:
@@ -988,10 +978,10 @@ void spreads()
             SNK_KEEP(tmp_16); SNK_CHECK_GC(105);
     py::print(tmp_16);  SNK_CHECK_GC(105);
 
-    fn<Generator<Any, Any, Any>*(Any)> given = given_closure_9{};  SNK_KEEP(given);
+    fn<Iterator<Any>*(Any)> given = given_closure_9{};  SNK_KEEP(given);
     // L112: print(list(given(o)))
-    Generator<Any, Any, Any>* result_1 = given(o->value);  SNK_KEEP(result_1); SNK_CHECK_GC(112);
-    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "list", {py::dyn::from_generator(result_1)});
+    Iterator<Any>* result_1 = given(o->value);  SNK_KEEP(result_1); SNK_CHECK_GC(112);
+    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "list", {py::dyn::from_iterator(result_1)});
             SNK_KEEP(tmp_17);
             SNK_DROP(_snk_lambda_104_13, given, o, result_1, shown_2, comp, tmp_14, tmp_15);
             SNK_DROP(tmp_16, xs); SNK_CHECK_GC(112);
@@ -1616,7 +1606,7 @@ SNK_GENERATOR_TABLES(numbers, "numbers");
 
 void growing_gen::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, Any, Any>::trace_fields(t);
+    Generator<list<Any>, py::NoneType, py::NoneType>::trace_fields(t);
     py::trace(t, this->one);
 }
 
@@ -1631,7 +1621,7 @@ SNK_GENERATOR_TABLES(ends_gen, "ends_gen");
 
 void given_gen::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, Any, Any>::trace_fields(t);
+    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
     py::trace(t, this->o);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
