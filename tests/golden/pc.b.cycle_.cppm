@@ -48,13 +48,7 @@ export namespace snk::pc::a {
 
 inline std::int64_t snk_h_at{};
 inline Int LIMIT{};
-
-// The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
-{
-    py::trace(tracer, snk_h_at);
-    py::trace(tracer, LIMIT);
-}
+inline void snk_h_trace(py::Tracer& snk_h_tracer, void*) noexcept;
 
 // pc/a.py's top, which the initialisation runs.
 void snk_h_top();
@@ -62,5 +56,12 @@ void snk_h_top();
 // The module's initialisation (pc/a.py's top): it runs once, at the first import of the module
 //         (again after one that raised).
 void snk_h_init();
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+{
+    py::trace(tracer, snk_h_at);
+    py::trace(tracer, LIMIT);
+}
 
 }  // namespace snk::pc::a

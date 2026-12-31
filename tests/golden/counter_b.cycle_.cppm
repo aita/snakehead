@@ -26,13 +26,7 @@ inline Int first{};
 
 // L7: def current() -> int:
 SNK_SMALL Int current();
-
-// The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
-{
-    py::trace(tracer, count);
-    py::trace(tracer, first);
-}
+inline void snk_h_trace(py::Tracer& snk_h_tracer, void*) noexcept;
 
 // counter_b.py's top, which the initialisation runs.
 void snk_h_top();
@@ -54,13 +48,7 @@ export namespace snk::counter_a {
 
 inline Int count{};
 inline Int seen{};
-
-// The module variables that hold references: roots of the collector.
-inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
-{
-    py::trace(tracer, count);
-    py::trace(tracer, seen);
-}
+inline void snk_h_trace(py::Tracer& snk_h_tracer, void*) noexcept;
 
 // counter_a.py's top, which the initialisation runs.
 void snk_h_top();
@@ -68,5 +56,27 @@ void snk_h_top();
 // The module's initialisation (counter_a.py's top): it runs once, at the first import of the module
 //         (again after one that raised).
 void snk_h_init();
+
+}  // namespace snk::counter_a
+
+export namespace snk::counter_b {
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+{
+    py::trace(tracer, count);
+    py::trace(tracer, first);
+}
+
+}  // namespace snk::counter_b
+
+export namespace snk::counter_a {
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+{
+    py::trace(tracer, count);
+    py::trace(tracer, seen);
+}
 
 }  // namespace snk::counter_a
