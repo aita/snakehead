@@ -9,6 +9,7 @@
     python backend/vm/test.py ... anys      # attributes, methods and calls of values of no known type
     python backend/vm/test.py ... slices    # slices, insert, pop, sets, tuples and iterators by the functions that take values
 python backend/vm/test.py ... generators # from yield to yield, by whoever takes the values
+python backend/vm/test.py ... mixed     # tuples as Anys, isinstance, powers, int(), ints of 32 bits, methods of the VM's own objects
 python backend/vm/test.py ... random [--seeds 200] [--first 0]  # random loops over ints and floats
     python backend/vm/test.py ... lose [--seeds 60]                 # an exit without one register must be noticed
     python backend/vm/test.py ... corpus                            # the repository's own programs
@@ -2581,6 +2582,165 @@ main()
 '''
 
 
+# Tuples that are made Anys and tuples again, `isinstance`, powers, roots, int(), ints of 32 bits (in random), len and methods of the VM's own
+MIXED_ANYS = '''
+import math
+import random
+
+
+class A:
+    def __init__(self, x):
+        self.x = x
+
+
+class B(A):
+    pass
+
+
+class C(B):
+    pass
+
+
+class D:
+    x = 3
+
+
+class Xs(list):
+    pass
+
+
+def place(i):
+    return i, i % 3
+
+
+def named(i):
+    return "n" + str(i), i * 0.5, A(i)
+
+
+def held(n, given=None):
+    s = 0
+    for i in range(n):
+        at = given
+        if at is None:
+            at = place(i)
+        s += at[0] * 2 + at[1]
+        who = None
+        if i % 3:
+            who = named(i)
+        if who is not None:
+            s += len(who[0]) + who[1] + who[2].x
+        if i % 101 == 5:
+            kept = [at, who]
+            s += len(kept) + (kept[0] == (i, i % 3)) + (kept[1] is None)
+    return s
+
+
+def out(i, at=None):
+    if at is None:
+        at = place(i)
+    if i % 7 == 0:
+        return at
+    return at[1], at[0]
+
+
+def shown(n):
+    s = ""
+    for i in range(n):
+        t = out(i)
+        if i % 50 == 0:
+            s += str(t) + str(out(i, (1.5, "a")))
+    return s
+
+
+def whats(n):
+    all = [A(1), B(2), C(3), D(), None, 3, "x", 2.5, [1], (1, 2)]
+    s = 0
+    for i in range(n):
+        o = all[i % len(all)]
+        if isinstance(o, B):
+            s += 1
+        elif isinstance(o, A):
+            s += 10
+        elif isinstance(o, (D, int)):
+            s += 100
+        elif isinstance(o, str) or o is None:
+            s += 1000
+        if isinstance(o, C):
+            s += 5
+    return s
+
+
+def powers(n):
+    s = 0.0
+    z = 0
+    for i in range(n):
+        x = i * 0.25 - 3
+        s += x ** 2 + abs(x) ** 0.5 + z ** 2 + (x + 100) ** -1.5
+        s += math.sqrt(abs(x)) + int(x * 7) + int(1e17 + i)
+        if i % 40 == 0:
+            z = z * 0.5 if z else i
+    return s
+
+
+def wrong(n):
+    s = ""
+    for i in range(n):
+        x = 20.0 - i
+        try:
+            s += str(int(math.sqrt(x)))
+            s += str(int((x - 19) ** -1))
+            s += str(int(x * 1e300) > 0)
+            s += str(int((x * 1e200) ** 2 * 0))
+        except (ValueError, ZeroDivisionError, OverflowError) as e:
+            s += type(e).__name__[0]
+    return s
+
+
+def words(n):
+    random.seed(7)
+    s = 0
+    for i in range(n):
+        s ^= random.getrandbits(i % 40 + 1)
+        s += random.randrange(i + 1) + random.randrange(1 << 20)
+        s += (i * 12345).bit_length() + (-i).bit_length() + (1 << i % 90).bit_length()
+    return s
+
+
+def many(n):
+    s = 0
+    own = Xs()
+    some = [A(k) for k in range(5)]
+    for i in range(n):
+        own.append(i)
+        for o in ["ab", [1, 2, 3], (1,), {1: 2}, {4, 5}, own]:
+            s += len(o)
+        if len(own) > 9:
+            own.pop(0)
+            own.remove(own[2])
+        a = some[i % 5]
+        some.remove(a)
+        some.append(a)
+        s += some[0].x
+        try:
+            if i % 90 == 3:
+                some.remove(own)
+        except ValueError as e:
+            s += len(str(e))
+        xs = [1, "a", None, 2.5, a]
+        xs.remove(xs[i % 5])
+        s += len(xs)
+    return s
+
+
+def main():
+    print(held(600), held(300, (4, 5)), shown(300), whats(800), powers(500), wrong(60))
+    print(words(600), many(700))
+
+
+main()
+'''
+
+
 
 class Runner:
     def __init__(self, shvm: str, snakehead: str, more: str) -> None:
@@ -2708,7 +2868,7 @@ def corpus(t: Runner, d: Path, images: Path | None) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["two", "same", "functions", "methods", "values", "anys", "makes", "slices", "generators", "random", "lose", "corpus"])
+    ap.add_argument("what", choices=["two", "same", "functions", "methods", "values", "anys", "makes", "slices", "generators", "mixed", "random", "lose", "corpus"])
     ap.add_argument("--shvm", required=True)
     ap.add_argument("--snakehead", required=True)
     ap.add_argument("--seeds", type=int, default=100)
@@ -2730,8 +2890,8 @@ def main() -> int:
         a.images.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         d = Path(tmp)
-        if a.what in ["two", "same", "functions", "methods", "values", "anys", "makes", "slices", "generators"]:
-            bad = one_program(t, d, "two", TWO) if a.what == "two" else one_program(t, d, a.what, {"same": SAME, "functions": FUNCTIONS, "methods": METHODS, "values": VALUES, "anys": ANYS, "makes": MAKES, "slices": SLICES, "generators": GENERATORS}[a.what])
+        if a.what in ["two", "same", "functions", "methods", "values", "anys", "makes", "slices", "generators", "mixed"]:
+            bad = one_program(t, d, "mixed_anys", MIXED_ANYS, "--dynamic") if a.what == "mixed" else one_program(t, d, "two", TWO) if a.what == "two" else one_program(t, d, a.what, {"same": SAME, "functions": FUNCTIONS, "methods": METHODS, "values": VALUES, "anys": ANYS, "makes": MAKES, "slices": SLICES, "generators": GENERATORS}[a.what])
             if a.what == "makes":
                 bad += one_program(t, d, "makes_anys", MAKES_ANYS, "--dynamic")
             if a.what == "slices":

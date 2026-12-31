@@ -58,7 +58,7 @@ for number in [DLEN, DGET, DSET, DIN, LIN, ISINST, POWI, POWF, FDIVF, MODF, PARS
 
 # dynamic operations (runtime/include/snakehead/dynamic.hpp, Op)
 D_IS, D_ISNOT, D_NEG, D_TRUTH, D_GETATTR, D_SETATTR, D_METHOD, D_CALL, D_SETITEM = 21, 22, 23, 27, 34, 35, 36, 37, 39
-D_IN, D_NOTIN, D_INT, D_FLOAT = 19, 20, 31, 32
+D_IN, D_NOTIN, D_INT, D_FLOAT, D_POW = 19, 20, 31, 32, 7
 OF_VM = [3, *range(7, 13), D_IN, D_NOTIN, 23, 24, 25, 26, 29, 30, D_INT, D_FLOAT, 33, 40, 42, 43, 44, 45, 46, 47]  # @, ** .. ^, in, not in, -x, +x, ~x, abs, str, repr, int, float, format, a list of, next, iter, slices, del
 BUILTINS = ["tuple", "list", "range", "dict", "frozenset", "sorted", "sum", "min", "max", "any", "all", "abs", "divmod", "enumerate", "zip", "reversed", "map", "filter", "ord", "chr", "hash", "round"]  # what the VM calls, whose result is an Any
 UNBOUND = 4  # the word of a local of dynamic code that is not set yet
@@ -72,8 +72,8 @@ INTERRUPT, TO_STEP, FAILS, COUNT, MARKING, WORDS, LAST, NFRAMES, FRAME_LAST, REG
 NEAR_PLACES = [x for x in PLACES if x not in ["vm.fails", "vm.last", "vm.loop", "vm.words", "vm.function"]]  # the VM's own variables and functions
 # functions of the VM's that take values, for what the VM's natives would do with registers (mir.inc)
 QUICK = 60
-Q_SLICE, Q_COPY, Q_EXTEND, Q_SET_SLICE, Q_POP, Q_INSERT, Q_METHOD, Q_ITERATOR, Q_GENERATOR, Q_GEN_END, Q_HANDLING = range(QUICK, QUICK + 11)
-NEAR_QUICK = [f"vm {k}" for k in [*range(QUICK, Q_METHOD + 1), Q_GEN_END]]
+Q_SLICE, Q_COPY, Q_EXTEND, Q_SET_SLICE, Q_POP, Q_INSERT, Q_METHOD, Q_ITERATOR, Q_GENERATOR, Q_GEN_END, Q_HANDLING, Q_BOX, Q_POW, Q_TO_INT, Q_BITS, Q_RANDOM = range(QUICK, QUICK + 16)
+NEAR_QUICK = [f"vm {k}" for k in [*range(QUICK, Q_METHOD + 1), Q_GEN_END, Q_BOX, Q_POW, Q_TO_INT, Q_BITS, Q_RANDOM]]
 METHODS = {"add": 1, "append": 2, "pop": 3, "remove": 4}  # of the VM's own sets and lists
 PURE = [MOV, LOADK, LOADI, LOADNIL, LOADB, ADDI, SUBI, NEGI, LLEN]  # what may stand between the operations on a list that is not made (held_from)
 MOST_HELD = 4  # such lists at once
@@ -327,11 +327,19 @@ class Unit(Front):
         if op == RESUME:
             self.regs[a], self.regs[a + 1] = self.stepped(pc), K_BOOL
             return
+        if op == INTO:  # (an object of which nothing is known here is what the function takes)
+            into = self.f.regions[self.f.region(self.jump(pc))]
+            for i in range(len(into.params)):
+                if self.regs[into.shift + i] == K_OBJECT and into.params[i] >= 0 and self.k.mir[self.k.at(into.params[i])] == self.k.ref:
+                    self.regs[into.shift + i] = self.k.at(into.params[i])
         if op == GEN or op == YIELD:
             if not self.gen:
                 raise Refused("a yield")
             if op == YIELD:
                 self.get(a)
+            return
+        if op == UNBOX and c & 1 == 0 and self.is_tuple(self.k.at(self.f.code[pc + 1])) and (self.get(b) == K_ANY or self.get(b) == self.k.at(self.f.code[pc + 1])):
+            self.set(a, self.k.at(self.f.code[pc + 1]))
             return
         if op == DYNTO:
             self.fits(self.get(b), self.f.code[pc + 1])
@@ -398,6 +406,16 @@ class Unit(Front):
         """The type of what a call gives."""
         return self.k.of(self.flow.given_by(f.name)) if f.name in self.image.functions else self.k.at(f.result)
 
+    def is_tuple(self, t: int) -> bool:
+        """A tuple of numbers, strs and objects of classes, whose items an Any has as Anys."""
+        of = self.k.all[t] if t >= 0 else [-1]
+        return of[0] == im.TUPLE and len(of) > 1 and all([self.image.types[x][0] in [im.INT, im.FLOAT, im.BOOL, im.STR, im.CLASS] for x in of[1:]])
+
+    def boxed_tuple(self, x: int, t: int) -> int:
+        """The Any of a tuple."""
+        n = self.image.types.index(self.k.all[t])
+        return self.runtime(f"vm {Q_BOX}", [x, self.b.number(T_I64, n), self.place(FUNCTION + ITSELF)], [T_PTR, T_I64, T_PTR], [T_I64], ["writes(vm)"])
+
     def value_form(self, pc: int) -> list[int]:
         """The types that the function value takes which was met at a CALLF, and what it gives."""
         if pc not in self.seen_words or self.seen_words[pc] < 6:
@@ -430,6 +448,8 @@ class Unit(Front):
             if t <= K_BOOL or tag in [im.CLASS, im.STR] or tag == im.OPT and self.image.types[self.k.all[t][1]][0] in [im.CLASS, im.STR]:
                 return t
             return UNSET
+        if op == BOX and c == 0 and self.is_tuple(self.get(b)) and self.get(b) == self.k.at(self.f.code[pc + 1]):
+            return self.get(b)  # (made an Any where one is wanted: most often the next is made this again)
         if op == BOX and self.type_in(pc) not in [im.INT, im.FLOAT, im.BOOL]:
             return K_ANY if self.get(b) > K_FLOAT and self.get(b) != K_ANY else UNSET
         if op == ANYIS:
@@ -442,8 +462,11 @@ class Unit(Front):
         if op == DYN and what == D_BUILTIN and self.image.constants[(self.f.code[pc + 1] >> 8) - 1] == "unbound":
             return K_ANY
         first, second = self.get(b) if op == DYN2 or c else K_NONE, self.get(c if op == DYN2 else b + 1) if op == DYN2 or c > 1 else K_NONE
-        if first not in [K_ANY, K_STR, K_NONE] and self.k.mir[first] != self.k.ref and first <= K_FLOAT and second <= K_FLOAT:
-            return UNSET
+        if first <= K_FLOAT and second <= K_FLOAT:
+            if op == DYN2 and what == D_POW and K_INT not in [first, second] and K_FLOAT in [first, second]:
+                return K_FLOAT
+            if op != DYN2 or what not in OF_VM:
+                return UNSET
         if op == DYN and what == D_BUILTIN:
             name = self.image.constants[(self.f.code[pc + 1] >> 8) - 1]
             if name == "exact" and first <= K_INT and self.f.code[pc - 1] & 255 == LOADK and self.image.constants[self.f.code[pc - 1] >> 16] == "int":
@@ -541,6 +564,15 @@ class Unit(Front):
             return
         if op == ANYIS and self.told(pc) >= 0:
             self.env[a] = m.number(T_I8, self.told(pc))
+            return
+        if op == DYN2 and gives == K_FLOAT and what == D_POW:
+            self.fails()
+            out = self.runtime(f"vm {Q_POW}", [self.number(self.get(r), self.have(r), False) for r in [b, c]], [T_F64, T_F64], [T_F64, T_I64], [])
+            self.guard(self.core("none of", [out + 1, m.number(T_I64, 0)]))
+            self.env[a] = out
+            return
+        if op == DYN and what == D_INT and self.get(b) == K_FLOAT:
+            self.env[a] = self.quickly(pc, Q_TO_INT, [self.have(b)], K_INT)
             return
         no: list[int] = []
         slow: list[int] = []
@@ -781,6 +813,22 @@ class Unit(Front):
         self.dynamic_slow(pc)
         ways.append(m.go(-1, [self.core("load word in vm", [self.offset(self.file, 8 * a)])]))
         return m.enter([e for e in ways if e >= 0], [T_I64], 1)[0]
+
+    def quickly(self, pc: int, which: int, floats: list[int], gives: int) -> int:
+        """What a function gives for these floats, or where it has no answer the VM."""
+        m = self.b
+        a = self.f.code[pc] >> 8 & 255
+        no: list[int] = []
+        self.fails()
+        out = self.runtime(f"vm {which}", floats, [T_F64] * len(floats), [self.passed(gives), T_I64], [])
+        far, on = m.branch(self.core("none of", [out + 1, m.number(T_I64, 0)]), -1, no, -1, [out])
+        m.enter([far] if far >= 0 else no, no, 0)
+        if self.f.code[pc] & 255 == DYN:
+            self.dynamic_slow(pc)
+        else:
+            self.do(pc)
+        self.dirty |= 1 << a
+        return m.enter([e for e in [on, m.go(-1, [self.load(a, gives)])] if e >= 0], [self.passed(gives)], 1)[0]
 
     def instance(self, pc: int) -> int:
         """ISINST: by the object's type, for those that were met here the answer is in the cell."""
@@ -1266,6 +1314,8 @@ class Unit(Front):
             super().note(to, k, e)
 
     def convert(self, x: int, t: int, to: int) -> int:
+        if to == K_ANY and self.is_tuple(t):
+            return self.boxed_tuple(x, t)
         if to == K_ANY and t <= K_INT:  # (it was tested where it was made)
             return self.op("py::any::of_small", [x])[0]
         return super().convert(x, t, to)
@@ -1302,14 +1352,14 @@ class Unit(Front):
     # ---- the instructions
 
     def one(self, pc: int) -> None:
-        op, a, _, _ = self.parts(pc)
+        op, a, b, _ = self.parts(pc)
         if (op == BOX or op == DYN2) and self.by_any(pc) == UNSET:
             self.fails()  # (with what the registers hold before)
         if op == IS:
             _, _, b, c = self.parts(pc)
             same = self.b.number(T_I8, 0)
             if self.words(b, c):
-                same = self.core("none of", [self.as_word(b), self.as_word(c)])
+                same = self.core("none of", [self.as_word(b, True), self.as_word(c, True)])
             self.env[a] = same
             return
         if op == GEN:
@@ -1317,9 +1367,19 @@ class Unit(Front):
         if op == YIELD:
             self.yields(pc)
             return
+        if op == BOX and self.is_tuple(self.regs_after[a]) or op == UNBOX and self.is_tuple(self.regs_after[a]) and self.get(b) == self.regs_after[a]:
+            self.env[a] = self.have(b)
+            return
+        if op == UNBOX and self.is_tuple(self.regs_after[a]):  # (the VM makes it of the Anys)
+            self.hand_over(pc)
+            raised = self.runtime(f"vm {UNBOXES}", [*self.where(pc), self.place(CELL + pc)], [T_PTR, T_PTR, T_PTR, T_PTR], [T_I64], ["raises", "writes(vm)"])
+            self.raises_if(pc, raised)
+            self.dirty |= 1 << a
+            self.env[a] = self.core("load ref in vm", [self.offset(self.file, 8 * a)])
+            return
         if op == NOTNONE:
             if self.get(a) == K_NONE or self.get(a) > K_BOOL:
-                self.guard(self.core("none of", [self.as_word(a), self.b.number(T_I64, 0)]))
+                self.guard(self.core("none of", [self.as_word(a, True), self.b.number(T_I64, 0)]))
             return
         if self.by_any(pc) != UNSET:
             self.any_op(pc)
@@ -1398,7 +1458,7 @@ class Unit(Front):
             size = self.core("load word", [self.offset(self.read(b, self.k.ref), 8)])
             self.env[a] = self.core("set", [self.core("shl", [size, self.b.number(T_I64, 2)]), self.b.number(T_I64, 0)])
         elif op == TRUTH and self.truth_of(pc) != 0:
-            x = self.op("py::list::len", [self.read(b, self.k.ref)])[0] if self.truth_of(pc) == 1 else self.as_word(b)
+            x = self.op("py::list::len", [self.read(b, self.k.ref)])[0] if self.truth_of(pc) == 1 else self.as_word(b, True)
             self.env[a] = self.core("set", [x, self.b.number(T_I64, 0)])
         elif op == CHECK:
             if self.get(a) != K_BOOL:
@@ -1481,6 +1541,10 @@ class Unit(Front):
             pass
         elif op == RESUME:
             self.steps(pc)
+        elif op == POWF and self.get(b) == K_FLOAT and self.get(c) == K_FLOAT:
+            self.env[a] = self.quickly(pc, Q_POW, [self.have(b), self.have(c)], K_FLOAT)
+        elif op == F2I and self.get(b) == K_FLOAT:
+            self.env[a] = self.quickly(pc, Q_TO_INT, [self.have(b)], K_INT)
         elif op == ISINST and (self.get(b) == K_NONE or self.k.mir[self.get(b)] == self.k.ref):
             self.env[a] = self.instance(pc)
         elif (op == CALLN or op == LSLICE) and self.quick(pc):
@@ -2001,7 +2065,25 @@ class Unit(Front):
         name = self.image.natives[self.f.code[pc + 1]]
         a = self.f.code[pc] >> 8 & 255
         m = self.b
+        if name == "random.word":
+            self.env[a] = self.runtime(f"vm {Q_RANDOM}", [], [], [T_I64], ["writes(vm)"])
+            return True
+        if self.f.code[pc] >> 16 & 255 == 0:
+            return False
         t = self.get(a)
+        if name == "int.bit_length" and t <= K_INT:
+            self.fails()
+            out = self.runtime(f"vm {Q_BITS}", [self.have(a)], [T_I64], [T_I64], [])
+            self.guard(self.core("none of", [out, m.number(T_I64, 1)]))
+            self.env[a] = out
+            return True
+        if name == "fixed.op":
+            return self.fixed(pc)
+        if name == "math.sqrt" and t == K_FLOAT:
+            self.fails()
+            self.guard(self.core("fcmp lt", [self.have(a), m.real(T_F64, 0.0)]))
+            self.env[a] = self.core("fsqrt", [self.have(a)])
+            return True
         if name == "type.ref" and t == K_SMALL:
             x = m.find(self.have(a))
             if m.what[x] != INT:
@@ -2027,8 +2109,8 @@ class Unit(Front):
             done.append(m.go(-1, [self.core("load word in vm", [self.offset(self.file, 8 * a)])]))
             self.env[a] = m.enter([e for e in done if e >= 0], [T_I64], 1)[0]
             return True
-        elif name == "list.own" and self.type_of(a)[0] == im.LIST and self.type_of(a)[2] in [0, 1, 2, 4]:  # (no copy, by its type)
-            kind = self.core("word of", [self.need(MADE_LIST, self.type_of(a)[2])])
+        elif name == "list.own" and self.list_kind(a) >= 0:  # (no copy, by its type)
+            kind = self.core("word of", [self.need(MADE_LIST, self.list_kind(a))])
             far, on = m.branch(self.core("is set", [self.core("load word", [self.read(a, self.k.ref)]), kind]), -1, no, -1, no)
         else:
             return False
@@ -2038,6 +2120,42 @@ class Unit(Front):
         self.by_vm_else(pc, slow, ways)
         m.enter([e for e in ways if e >= 0], no, 0)
         return True
+
+    def fixed(self, pc: int) -> bool:
+        """An operation of ints of 8, 16 or 32 bits that wraps: + - * & | ^ << >>, or the wrapping alone."""
+        m = self.b
+        a = self.f.code[pc] >> 8 & 255
+        code = m.find(self.have(a + 2))
+        if m.what[code] != INT or self.get(a) > K_INT or self.get(a + 1) > K_INT:
+            return False
+        what, width = m.num[code] // 2 >> 4, m.num[code] // 2 & 15
+        by = m.find(self.have(a + 1))
+        bits = 8 << (width & 3)
+        shift = what in [8, 9]
+        if width in [3, 7] or what not in [0, 1, 2, 5, 6, 7, 8, 9, 11] or shift and m.what[by] == INT and not 0 <= m.num[by] < 2 * bits:
+            return False
+        self.fails()
+        x, y = self.have(a), self.have(a + 1)
+        for r, v in [(a, x), (a + 1, y)]:
+            if self.get(r) == K_INT and not (r > a and what == 11):
+                self.tested("py::int::large", [v])
+        one = m.number(T_I64, 1)
+        x = self.core("ashr", [x, one])
+        if what == 9:
+            x = self.wrapped(x, bits, width < 4)
+        if shift:
+            if m.what[by] != INT:
+                self.guard(self.core("not under", [y, m.number(T_I64, 2 * bits)]))
+            x = self.core("shl" if what == 8 else "ashr", [x, self.core("ashr", [y, one])])
+        elif what != 11:
+            x = self.core(["add", "sub", "mul", "", "", "and", "either", "xor"][what], [x, self.core("ashr", [y, one])])
+        self.env[a] = self.core("shl", [self.wrapped(x, bits, width < 4), one])
+        return True
+
+    def wrapped(self, x: int, bits: int, signed: bool) -> int:
+        """The low bits of a number."""
+        n = self.b.number(T_I64, 64 - bits)
+        return self.core("ashr", [self.core("shl", [x, n]), n]) if signed else self.core("and", [x, self.b.number(T_I64, (1 << bits) - 1)])
 
     def type_as_any(self, r: int) -> int:
         """The object that dynamic code has for the type in register r, if that is known; or -1."""
@@ -2625,9 +2743,11 @@ class Unit(Front):
             if (w.env[r] < 0 or not self.live[w.pc] >> r & 1) and r not in written:
                 self.core("store word in vm", [self.b.number(T_I64, 0), self.offset(self.file, 8 * r)])
 
-    def as_word(self, r: int) -> int:
-        """What the VM's register r would hold, of a None, an Any or an object."""
+    def as_word(self, r: int, raw: bool = False) -> int:
+        """What the VM's register r would hold, of a None, an Any or an object. `raw`: only whether it is None is wanted."""
         t = self.get(r)
+        if not raw and self.known[self.pc] and self.known[self.pc][r] == K_ANY and self.is_tuple(t):
+            return self.boxed_tuple(self.have(r), t)
         if t == K_NONE:
             return self.b.number(T_I64, 0)
         return self.have(r) if t == K_ANY else self.core("word of", [self.have(r)])
@@ -3070,7 +3190,9 @@ class Unit(Front):
         """A value into a VM register whose type is `to`."""
         if t == UNSET:
             raise Refused("a register that holds nothing")
-        if t == K_OBJECT or self.k.mir[t] == self.k.ref or t == K_ANY:
+        if to == K_ANY and self.is_tuple(t):
+            self.core("store word in vm", [self.boxed_tuple(x, t), at])
+        elif t == K_OBJECT or self.k.mir[t] == self.k.ref or t == K_ANY:
             self.core("store word in vm", [x, at])
         elif to == K_CLASH:
             raise Refused("a number in a register that may hold an Any there")

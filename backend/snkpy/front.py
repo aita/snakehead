@@ -287,7 +287,7 @@ class Front(Code):
 
     def set(self, r: int, t: int) -> None:
         # (a variable's register: its declared type says more than "a reference")
-        if t == K_OBJECT and self.f.type_at(self.pc, r) >= 0:
+        if (t == K_OBJECT or t > K_OBJECT and self.k.all[t][0] == im.LIST and self.k.all[t][1] < 0) and self.f.type_at(self.pc, r) >= 0:
             t = self.k.at(self.f.type_at(self.pc, r))
         self.regs[r] = t
 
@@ -696,7 +696,7 @@ class Front(Code):
             return kit.simple(op, f64, [T_F64, T_F64], [T_I8], more)
         if op in ["fadd", "fsub", "fmul"]:
             return kit.simple(op, f64, [T_F64, T_F64], [T_F64])
-        if op in ["fneg", "fabs"]:
+        if op in ["fneg", "fabs", "fsqrt"]:
             return kit.simple(op, f64, [T_F64], [T_F64])
         if op == "not":
             return kit.simple("icmp", kit.types[T_I8], [T_I8, T_I8], [T_I8], "eq")
@@ -1146,7 +1146,10 @@ class Front(Code):
         elif op == CMPIF:
             w1 = self.f.code[pc + 1]
             if w1 >= 8:
-                raise Refused("a float compared with an int")
+                if not self.guarded:
+                    raise Refused("a float compared with an int")
+                self.env[a] = self.compared(w1 - 8, self.read(b, T_F64), self.number(K_INT, self.read(c, K.int), True), True)
+                return
             x1, y1 = self.read(b, K.int), self.read(c, T_F64)
             if self.guarded:
                 out = self.compared(w1, self.number(K_INT, x1, True), y1, True)

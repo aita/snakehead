@@ -1044,6 +1044,34 @@ const void* mir_made(std::int64_t what, std::uint32_t n, const Image* im)
     }
     return none;
 }
+// A typed tuple as an Any
+extern "C" std::uint64_t mir_box_typed(Object* o, std::uint64_t type, const Func* f) { return box_as(wp(o), f->image, static_cast<std::uint32_t>(type)).u; }
+struct MirFloat {
+    double value;
+    std::uint64_t done;
+};
+// x ** y where nothing can be raised
+extern "C" MirFloat mir_pow(double x, double y)
+{
+    if (!std::isfinite(x) || !std::isfinite(y))
+        return {0, 0};
+    const double r = y == 2.0 ? snakehead::squared(x) : snakehead::library_pow(x, y);   // (as fpow)
+    return {r, std::isfinite(r) ? 1u : 0u};
+}
+// int.bit_length() of a small one; 1: it is large
+extern "C" std::uint64_t mir_bits(std::uint64_t x)
+{
+    const auto v = static_cast<std::int64_t>(x) >> 1;
+    return (x & 1) != 0 ? 1 : static_cast<std::uint64_t>(std::bit_width(static_cast<std::uint64_t>(v < 0 ? -v : v))) << 1;
+}
+extern "C" std::uint64_t mir_random() { return static_cast<std::uint64_t>(wI(snakehead::random::word()).u); }
+// int(x), if that is a small one
+extern "C" MirWord mir_to_int(double x)
+{
+    if (!(x > -4e18 && x < 4e18))
+        return {0, 0};
+    return {static_cast<std::uint64_t>(static_cast<std::int64_t>(x)) << 1, 1};
+}
 // An iterator of dynamic code as the code reads it (unit.py, steps)
 static_assert(offsetof(DynIter, src) == 8 && offsetof(DynIter, index) == 24 && offsetof(DynIter, stop) == 32 && offsetof(DynIter, step) == 40 && offsetof(DynIter, kind) == 48
               && offsetof(DynIter, back) == 56 && DI_RANGE == 4 && DI_SEQ == 0);
@@ -1112,7 +1140,9 @@ const void* mir_place(std::int64_t which, MirLoop* loop)
         if (which >= 60 && which < 100) {   // (unit.py, QUICK)
             static const void* const quick[] = {reinterpret_cast<const void*>(&mir_slice), reinterpret_cast<const void*>(&mir_copy), reinterpret_cast<const void*>(&mir_extend),
                                                 reinterpret_cast<const void*>(&mir_set_slice), reinterpret_cast<const void*>(&mir_pop), reinterpret_cast<const void*>(&mir_insert), reinterpret_cast<const void*>(&mir_method),
-                                                &dyniter_class.gctype, &gen_class.gctype, reinterpret_cast<const void*>(&mir_gen_end), &ctx().handling};
+                                                &dyniter_class.gctype, &gen_class.gctype, reinterpret_cast<const void*>(&mir_gen_end), &ctx().handling,
+                                                reinterpret_cast<const void*>(&mir_box_typed), reinterpret_cast<const void*>(&mir_pow), reinterpret_cast<const void*>(&mir_to_int), reinterpret_cast<const void*>(&mir_bits),
+                                                reinterpret_cast<const void*>(&mir_random)};
             return quick[which - 60];
         }
         if (which < 60)
