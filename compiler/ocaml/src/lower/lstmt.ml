@@ -736,7 +736,7 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     (* `for k, v in ...`: the hidden loop variable unpacked first becomes a structured binding *)
     let unpacked = match b with
       | { s = Unpack (vs, { e = Local h; _ }); id; _ } :: rest
-        when h.vid = v.vid && header
+        when h.vid = v.vid && String.starts_with ~prefix:"$" v.vname && header   (* (`for t in ...: k, v = t` may read t again) *)
              && List.for_all (fun (x : var) -> Hashtbl.find_opt fx.place.decisions x.vid = Some (An.Init id)) vs ->
         Some (vs, rest)
       | _ -> None

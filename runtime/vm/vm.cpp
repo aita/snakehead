@@ -3559,29 +3559,40 @@ constexpr NativeEntry native_table[] = {
     {"fixed.f32", NV(x) *r = wf(fixed_f32(a[0].f)); NE},
     // a for loop's step over a dict: its size as at the start (CPython's dictiter), the dict again
     // a for loop over a dict (dict.hpp's iterator, CPython's dictiter): the next live entry's
-    // position from a[1] (-1: the end), with a[2] entries left of the a[3] the dict had at the
+    // position from a[0] (-1: the end), with a[1] entries left of the a[2] the dict a[3] had at the
     // start; "changed size" and "keys changed" raised as CPython's
-    {"dict.next_pos", NV(x)
+    {"dict.step", NV(x)
         auto next = [&](auto* o) -> std::int64_t {
             const auto& t = o->table;
-            if (static_cast<std::int64_t>(t.used) != iv(a[3]).value()) {
+            if (static_cast<std::int64_t>(t.used) != iv(a[2]).value()) {
                 raise_text<RuntimeError>("dictionary changed size during iteration");
                 return -1;
             }
-            std::int64_t i = std::max(iv(a[1]).value(), static_cast<std::int64_t>(t.front));
+            std::int64_t i = std::max(iv(a[0]).value(), static_cast<std::int64_t>(t.front));
             const auto size = static_cast<std::int64_t>(t.entries.size());
             while (i < size && !t.entries[static_cast<std::size_t>(i)].live)
                 ++i;
             if (i >= size)
                 return -1;
-            if (iv(a[2]).value() == 0) {
+            if (iv(a[1]).value() == 0) {
                 raise_text<RuntimeError>("dictionary keys changed during iteration");
                 return -1;
             }
             return i;
         };
-        *r = wI(is_dict_s(a[0].p) ? next(static_cast<VDictS*>(a[0].p))
-                : is_a_dict(a[0].p) ? next(static_cast<VDictA*>(a[0].p)) : next(static_cast<VDictI*>(a[0].p))); NE},
+        Object* const d = a[3].p;
+        *r = wI(is_dict_s(d) ? next(static_cast<VDictS*>(d)) : is_a_dict(d) ? next(static_cast<VDictA*>(d)) : next(static_cast<VDictI*>(d))); NE},
+    // the key and the value of the entry at a[0] of the dict a[1]
+    {"dict.key_at", NV(x)
+        const auto i = static_cast<std::size_t>(iv(a[0]).value());
+        Object* const d = a[1].p;
+        *r = is_dict_s(d) ? of_str(static_cast<VDictS*>(d)->table.entries[i].key) : is_a_dict(d) ? static_cast<VDictA*>(d)->table.entries[i].key.w
+                          : wI(static_cast<VDictI*>(d)->table.entries[i].key); NE},
+    {"dict.value_at", NV(x)
+        const auto i = static_cast<std::size_t>(iv(a[0]).value());
+        Object* const d = a[1].p;
+        *r = is_dict_s(d) ? static_cast<VDictS*>(d)->table.entries[i].value : is_a_dict(d) ? static_cast<VDictA*>(d)->table.entries[i].value
+                          : static_cast<VDictI*>(d)->table.entries[i].value; NE},
     // reversed() of a dict: its entries' end, then the live entry before position a[1] (-1 none),
     // its size still a[2] (CPython's dictreviter)
     {"dict.end_pos", NV(x)
@@ -4788,6 +4799,7 @@ inline double any_float(Word w)   // an A_FLOAT word's value
 // snakehead::Any; false for anything else, a zero divisor included (an int result beyond 48 bits
 // is boxed as box_int boxes one: an IntBox).
 inline bool dyn_fast(snakehead::dyn::Op op, const Word* x, Word* out);
+bool dyn_contains_fast(Word x, Word s, Word* out);   // dynamic.inc
 // ... of two ints of 48 bits, in the loop itself: what most operands are
 [[gnu::always_inline]] inline bool dyn_ints(snakehead::dyn::Op op, Word a, Word b, Word* out)
 {
@@ -4844,6 +4856,13 @@ inline bool dyn_fast(snakehead::dyn::Op op, const Word* x, Word* out)
             return true;
         }
         return false;
+    case Op::Contains:
+        return dyn_contains_fast(a, x[1], out);
+    case Op::NotContains:
+        if (!dyn_contains_fast(a, x[1], out))
+            return false;
+        *out = wi(out->i == 0 ? 1 : 0);
+        return true;
     case Op::Neg: case Op::Pos: case Op::Abs:
         if (anyw::is_int48(a)) {
             const std::int64_t i = static_cast<std::int64_t>(a.u << 16) >> 16;

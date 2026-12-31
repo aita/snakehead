@@ -1196,6 +1196,20 @@ JH(h_set_add)
     R[opA(ins)].u = 0;
     return 0;
 }
+// d.get(k) and d.get(k, x) of a dict of Anys (DSETADD, with its type)
+JH(h_dict_get)
+{
+    const Word* const x = R + opB(ins);
+    const auto& table = static_cast<VDictA*>(x[0].p)->table;
+    const Place p = place_of(table, x[1]);
+    if (p.at == AnyTable::ask)
+        return h_dyn(R, ins, im, ip, cell);
+    if (p.at >= 0)
+        R[opA(ins)] = table.entries[static_cast<std::size_t>(p.at)].value;
+    else
+        R[opA(ins)] = opC(ins) == 3 ? x[2] : wp(nullptr);
+    return 0;
+}
 JH(h_cmpif)
 {
     R[opA(ins)] = wi(compare_mixed(R[opB(ins)], R[opC(ins)], ip[1]) ? 1 : 0);
@@ -2013,11 +2027,14 @@ bool Compiler::dynamic(std::uint32_t pc, std::uint32_t w)
     case DOp::CallMethod: {
         const std::string_view name = const_name(im, w >> 8);
         // (append: of a list of Anys with room; the rest is FILL's, a class's own append too)
-        const bool add = name == "add" && opC(ins) == 2;
-        dyn_call(pc, name == "append" && opC(ins) == 2 ? ST_DAPPEND : add ? ST_DSETADD : name.find('/') == std::string_view::npos ? ST_DCALL : ST_FILL);
+        const bool add = name == "add" && opC(ins) == 2, got = name == "get" && (opC(ins) == 2 || opC(ins) == 3);
+        dyn_call(pc, name == "append" && opC(ins) == 2 ? ST_DAPPEND : add || got ? ST_DSETADD : name.find('/') == std::string_view::npos ? ST_DCALL : ST_FILL);
         if (add) {
             pieces.back().v[H_P] = reinterpret_cast<std::uint64_t>(&set_class.gctype);
             pieces.back().v[H_helper] = reinterpret_cast<std::uint64_t>(&h_set_add);
+        } else if (got) {
+            pieces.back().v[H_P] = reinterpret_cast<std::uint64_t>(&VDictA::gc_type);
+            pieces.back().v[H_helper] = reinterpret_cast<std::uint64_t>(&h_dict_get);
         }
         return true;
     }

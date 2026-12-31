@@ -586,19 +586,32 @@ def reversed_range(g: Gen, code: Code, line: int, v: Var, a: Expr, z: Expr, k: E
 
 
 def for_dict(g: Gen, code: Code, line: int, v: Var, d: Expr, mode: int, body: list[Stmt]) -> None:
-    """Over a dict or a view of one, by position in its entries as CPython's dictiter (dict.next_pos): a key
+    """Over a dict or a view of one, by position in its entries as CPython's dictiter (dict.step): a key
     deleted and another added go on; its size checked at each step."""
     w = code.temps(4, line)
-    into(g, code, d, w)
-    top, jf, item = dict_walk_head(g, code, line, w, mode, d.ty)
-    step_var(g, code, line, v, item)
+    into(g, code, d, w + 3)
+    # (for k, v in d.items(): the pair has a name of the compiler's own, which nothing else reads)
+    pair: list[Var] = []
+    if mode == 2 and v.name.startswith("$item") and len(body) > 0:
+        match body[0].s:
+            case Unpack([a, b], Expr(Local(x))) if x.id == v.id:
+                pair = [a, b]
+                body = body[1:]
+            case _:
+                pass
+    top, jf, item = dict_walk_head(g, code, line, w, mode, d.ty, apart=len(pair) > 0)
+    if len(pair) > 0:
+        step_var(g, code, line, pair[0], item)
+        step_var(g, code, line, pair[1], item + 1)
+    else:
+        step_var(g, code, line, v, item)
     one = code.temp(line)
     code.abx(LOADI, one, 1 + BIAS)
     loop = open_loop(code)
     stmts(g, code, body)
     code.patch_here(loop.conts)
-    code.abc(ADDI, w + 1, w + 1, one)
-    code.abc(SUBI, w + 2, w + 2, one)
+    code.abc(ADDI, w, w, one)
+    code.abc(SUBI, w + 1, w + 1, one)
     code.jump_to(LOOP, 0, top)
     code.loops.pop()
     code.patch(jf, code.here())

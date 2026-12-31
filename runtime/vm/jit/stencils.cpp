@@ -1366,7 +1366,7 @@ STENCIL(DAPPEND)
     REG(A).i = 0;
     NEXT;
 }
-// s.add(v) of a set (its type J_P), by the VM's function; a class's own add is FILL's
+// s.add(v) of a set and d.get(k) of a dict (its type J_P), by the VM's function; a class's own is FILL's
 STENCIL(DSETADD)
 {
     const u64 b = REG(B).u;

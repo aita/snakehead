@@ -70,38 +70,52 @@ def dict_walked(x: Expr) -> tuple[Expr, int] | None:
             return None
 
 
-def dict_walk_head(g: Gen, code: Code, line: int, w: int, mode: int, ty: Ty, size: int = -1) -> tuple[int, int, int]:
-    """The head of a walk over the dict in register w (w + 1 .. w + 3 its state, set here): the loop's top, the
-    jump out at its end (to patch), and the register of the step's item."""
+def dict_walk_head(
+    g: Gen, code: Code, line: int, w: int, mode: int, ty: Ty, size: int = -1, apart: bool = False
+) -> tuple[int, int, int]:
+    """The head of a walk over the dict in register w + 3 (w .. w + 2 its state, set here: the position, the
+    entries left and the size): the loop's top, the jump out at its end (to patch), and the registers of the step's
+    item: one, or with apart the key's and the value's, with no tuple made."""
     if size >= 0:
-        code.abc(MOV, w + 3, size, 0)  # its size when iter() made the iterator
+        code.abc(MOV, w + 2, size, 0)  # its size when iter() made the iterator
     else:
-        code.abc(DLEN, w + 3, w, 0)
-    code.abx(LOADI, w + 1, BIAS)
-    code.abc(MOV, w + 2, w + 3, 0)
+        code.abc(DLEN, w + 2, w + 3, 0)
+    code.abx(LOADI, w, BIAS)
+    code.abc(MOV, w + 1, w + 2, 0)
     zero = code.temp(line)
     code.abx(LOADI, zero, BIAS)
     c = code.temps(4, line)
     top = code.here()
-    for k in range(4):
-        code.abc(MOV, c + k, w + k, 0)
-    native(g, code, c, 4, "dict.next_pos")
-    code.abc(MOV, w + 1, c, 0)
-    jf = code.jump_words(JFGEI, w + 1, zero, 0)
-    code.abc(MOV, c, w, 0)
-    code.abc(MOV, c + 1, w + 1, 0)
+    native(g, code, w, 4, "dict.step")
+    jf = code.jump_words(JFGEI, w, zero, 0)
+    if mode != 2:
+        walked_part(g, code, line, w, mode, ty, c)
+        return (top, jf, c)
+    if apart:
+        walked_part(g, code, line, w, 0, ty, c)
+        walked_part(g, code, line, w, 1, ty, c + 1)
+        return (top, jf, c)
+    code.abc(MOV, c, w + 3, 0)
+    code.abc(MOV, c + 1, w, 0)
     code.abx(LOADI, c + 2, mode + BIAS)
     pair = 0
-    if mode == 2:
-        match base_ty(ty):
-            case TDict(key, value):
-                pair = type_index(g, TTuple((key, value)), line)
-            case _:
-                pass
+    match base_ty(ty):
+        case TDict(key, value):
+            pair = type_index(g, TTuple((key, value)), line)
+        case _:
+            pass
     code.abx(LOADI, c + 3, pair + BIAS)
     native(g, code, c, 4, "dict.item_at")
     walked_item(g, code, line, mode, ty, c)
     return (top, jf, c)
+
+
+def walked_part(g: Gen, code: Code, line: int, w: int, mode: int, ty: Ty, c: int) -> None:
+    """The key (mode 0) or the value (1) of the entry that the walk in w is at, in register c."""
+    code.abc(MOV, c, w, 0)
+    code.abc(MOV, c + 1, w + 3, 0)
+    native(g, code, c, 2, "dict.key_at" if mode == 0 else "dict.value_at")
+    walked_item(g, code, line, mode, ty, c)
 
 
 def walked_item(g: Gen, code: Code, line: int, mode: int, ty: Ty, c: int) -> None:
@@ -254,12 +268,12 @@ def iter_generator(g: Gen, line: int, op: str, tys: list[Ty], owned: list[bool],
     match op:
         case "dictiter0" | "dictiter1" | "dictiter2":
             w = code.temps(4, 0)
-            code.abc(MOV, w, 0, 0)
+            code.abc(MOV, w + 3, 0, 0)
             again, out, item = dict_walk_head(g, code, line, w, int(op[8:]), tys[0], 1)
             walk.ends.append(out)
             code.abc(YIELD, item, 0, 0)
-            code.abc(ADDI, w + 1, w + 1, one)
-            code.abc(SUBI, w + 2, w + 2, one)
+            code.abc(ADDI, w, w, one)
+            code.abc(SUBI, w + 1, w + 1, one)
             code.jump_to(LOOP, 0, again)
         case "dictrev0" | "dictrev1" | "dictrev2":
             dict_backwards(g, code, walk, int(op[7:]), tys[0], line)

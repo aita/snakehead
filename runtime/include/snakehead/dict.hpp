@@ -97,6 +97,8 @@ constexpr bool plain_key<std::variant<Ts...>> = ((plain_key<Ts> || std::is_same_
 // insertion order, and an open-addressed index of their positions. A removed
 // entry stays where it is, marked dead (and as a tombstone in the index), until
 // an insertion rebuilds the table. An iteration watches `used`, as CPython's does.
+// While CPython's index has eight slots, of five entries at most, there is no index: they are looked at one by one,
+// and no key is hashed.
 //
 // In a program with threads (T7, SPEC.md 5.3) an operation on a table runs under its holder's lock
 // (locked()), which no user code may run under. Where a key's __hash__ and __eq__ are the program's
@@ -163,29 +165,48 @@ struct Table {
     };
     static_assert(!reads_unlocked || HeapVec<Entry>::whole_item);
     HeapVec<Entry> entries;
-    HeapVec<std::int64_t> index;   // -1 empty, else a position in entries
+    static constexpr std::int64_t unused = -1, gone = -2;
+    HeapVec<std::int64_t> index;   // unused, gone (an entry removed was there), or a position in entries; empty: at most `few` entries
     std::int64_t used = 0;             // live entries
     std::int64_t size = 0;             // the slots CPython's index has now: when the entries move depends on them
-    std::int64_t filled = 0;           // positions placed in the index: entries, and those pop_last dropped
+    std::int64_t filled = 0;           // entries placed since the table was made, those removed too
     std::size_t front = 0;             // every entry before it is dead: where a walk starts (a queue's or a cache's dict)
 
     // The position of key's entry, or -1.
-    std::int64_t find(const K& key) const { return index.empty() ? -1 : find(key, hash_key(key)); }
+    std::int64_t find(const K& key) const { return index.empty() ? find_few(key) : find(key, hash_key(key)); }
     std::int64_t find(const K& key, std::uint64_t hash) const
     {
         if (index.empty())
-            return -1;
+            return find_few(key);
         const std::size_t mask = index.size() - 1;
         for (auto slot = static_cast<std::size_t>(hash) & mask;; slot = (slot + 1) & mask) {
             const std::int64_t at = index[slot];
-            if (at < 0)
+            if (at == unused)
                 return -1;
             if (static_cast<std::size_t>(at) >= entries.size()) [[unlikely]]
-                continue;   // an entry pop_last dropped
+                continue;   // gone
             const Entry& e = entries[static_cast<std::size_t>(at)];
             if (e.live && key_equal(e.key, key))
                 return at;
         }
+    }
+
+    static constexpr std::int64_t few = 5;   // usable(8)
+    std::int64_t find_few(const K& key) const
+    {
+        const Entry* const all = entries.begin();
+        for (std::size_t i = front, n = entries.size(); i < n; ++i)
+            if (all[i].live && key_equal(all[i].key, key))
+                return static_cast<std::int64_t>(i);
+        return -1;
+    }
+    // The key's hash for find() and put(), or 0 where neither will look at it
+    std::uint64_t hash_wanted(const K& key) const { return index.empty() && filled < few ? 0 : hash_key(key); }
+    // find(), and the hash remove_at() is to have
+    std::int64_t find_to_remove(const K& key, std::uint64_t& hash) const
+    {
+        hash = index.empty() ? 0 : hash_key(key);
+        return find(key, hash);
     }
 
     // f(at, the key's hash) under the lock of the table's holder (an address inside the object), with
@@ -205,7 +226,7 @@ struct Table {
     // Insert or replace (a replaced key keeps its position); the entry's position.
     std::int64_t insert(const K& key, V value)
     {
-        const std::uint64_t hash = hash_key(key);
+        const std::uint64_t hash = hash_wanted(key);
         const std::int64_t at = find(key, hash);
         if (at < 0)
             return append(key, std::move(value), hash);
@@ -245,12 +266,15 @@ struct Table {
             slot = std::move(value);
     }
 
-    void remove_at(std::int64_t at)
+    void remove_at(std::int64_t at) { remove_at(at, index.empty() ? 0 : hash_key(entries[static_cast<std::size_t>(at)].key)); }
+    void remove_at(std::int64_t at, std::uint64_t hash)
     {
         Entry& e = entries.in_place(static_cast<std::size_t>(at));
         dropping(e.key);
         dropping(e.value);
         write_whole(e.live, false);
+        if (!index.empty())
+            forget(at, hash);
         set_used(used - 1);
         if (static_cast<std::size_t>(at) == front)
             skip_dead();
@@ -261,10 +285,8 @@ struct Table {
             ++front;
     }
 
-    // Remove the last live entry and the dead ones after it, and give it (used > 0). Their
-    // positions stay in the index, as CPython's popitem leaves dummies there: `filled` counts
-    // them, so that an insertion rebuilds the index in time. A new entry may take such a
-    // position; a lookup that meets it in the old slot compares its key as in any other.
+    // Remove the last live entry and the dead ones after it, and give it (used > 0). `filled` counts
+    // them still, as CPython counts the dummies its popitem leaves, so that an insertion moves the entries when its does.
     Entry pop_last()
     {
         while (!entries[entries.size() - 1].live)
@@ -272,6 +294,8 @@ struct Table {
         Entry e = entries[entries.size() - 1];
         dropping(e.key);
         dropping(e.value);
+        if (!index.empty())
+            forget(static_cast<std::int64_t>(entries.size()) - 1, hash_key(e.key));
         entries.pop_back();
         set_used(used - 1);
         front = std::min(front, entries.size());
@@ -362,10 +386,11 @@ struct Table {
             if (lock->load(std::memory_order_acquire) != before)   // (the four are of one moment)
                 continue;
             Read r = Read::absent;
-            std::size_t left = size;   // (a table seen while it changes may have no empty place)
-            for (std::size_t slot = h & (size - 1); left != 0; slot = (slot + 1) & (size - 1), --left) {
-                const std::int64_t at = load_word_after(slots[slot]);
-                if (at < 0)
+            const bool all_of_them = size == 0;   // (find_few)
+            std::size_t left = all_of_them ? count : size;   // (a table seen while it changes may have no empty place)
+            for (std::size_t slot = all_of_them ? 0 : h & (size - 1); left != 0; slot = all_of_them ? slot + 1 : (slot + 1) & (size - 1), --left) {
+                const std::int64_t at = all_of_them ? static_cast<std::int64_t>(slot) : load_word_after(slots[slot]);
+                if (at == unused)
                     break;
                 if (static_cast<std::size_t>(at) >= count) [[unlikely]]
                     continue;
@@ -387,6 +412,41 @@ struct Table {
     }
 #endif
 
+    // The first n items, few or 15 at most, into this new table, which has room for them and nothing else knows
+    template <class Item>
+    SNAKEHEAD_INLINE void begin(const Item* items, std::size_t n)
+    {
+        if (n > static_cast<std::size_t>(few))
+            return begin_hashed(items, n);
+        for (const Item* x = items; x != items + n; ++x) {
+            if (const std::int64_t at = find_few(x->first); at >= 0) [[unlikely]]
+                entries.in_place(static_cast<std::size_t>(at)).value = x->second;
+            else
+                entries.push_back_unshared(Entry{x->first, x->second, true});
+        }
+        used = filled = static_cast<std::int64_t>(entries.size());
+        size = n != 0 ? 8 : 0;
+    }
+    template <class Item>
+    void begin_hashed(const Item* items, std::size_t n)
+    {
+        presize(static_cast<std::int64_t>(n));
+        entries.reserve(n);
+        for (const Item* x = items; x != items + n; ++x) {
+            const std::uint64_t hash = hash_key(x->first);
+            if (const std::int64_t at = find(x->first, hash); at >= 0) [[unlikely]] {
+                entries.in_place(static_cast<std::size_t>(at)).value = x->second;
+                continue;
+            }
+            entries.push_back_unshared(Entry{x->first, x->second, true});
+            place(used, hash);
+            used += 1;
+        }
+    }
+    // What a new table of n entries, 15 at most, takes: places for entries, and the index's slots
+    static std::size_t places_for(std::size_t n) { return n; }
+    static std::size_t slots_for(std::size_t n) { return n <= static_cast<std::size_t>(few) ? 0 : n <= 10 ? 16 : 32; }
+
 private:
     SNAKEHEAD_INLINE void set_used(std::int64_t n) { write_whole(used, n); }
     static std::int64_t usable(std::int64_t slots) { return slots * 2 / 3; }
@@ -401,7 +461,7 @@ private:
             }
             entries.push_back(e);
         }
-        index.assign(other.index.size(), -1);
+        index.assign(other.index.size(), unused);
         for (std::size_t i = 0; i < other.index.size(); ++i)
             index.write_item(&index[i], other.index[i]);
         set_used(other.used);
@@ -412,30 +472,54 @@ private:
 
     void place(std::int64_t position, std::uint64_t hash)
     {
+        filled += 1;
+        if (index.empty())
+            return;
         const std::size_t mask = index.size() - 1;
         auto slot = static_cast<std::size_t>(hash) & mask;
         while (index[slot] >= 0)
             slot = (slot + 1) & mask;
         index.write_item(&index[slot], position);
-        filled += 1;
+    }
+    // `at` out of the index. Its place is free for a new entry; with nothing after it, for a search to end at too: a key
+    // that is taken out and put back over and over leaves no trail that each search walks.
+    void forget(std::int64_t at, std::uint64_t hash)
+    {
+        const std::size_t mask = index.size() - 1;
+        auto slot = static_cast<std::size_t>(hash) & mask;
+        while (index[slot] != at)
+            slot = (slot + 1) & mask;
+        if (index[(slot + 1) & mask] != unused) {
+            index.write_item(&index[slot], gone);
+            return;
+        }
+        do {
+            index.write_item(&index[slot], unused);
+            slot = (slot - 1) & mask;
+        } while (index[slot] == gone);
     }
 
     // CPython's dictresize: the smallest size of at least `need` slots, without the dead entries.
     // The index itself has twice the slots from the first growth on, so that it is made anew at
-    // every other one: a dict only added to needs no more of it.
+    // every other one: a dict only added to needs no more of it. One of eight slots has none.
     void resize(std::int64_t need)
     {
         const bool first = size == 0;
         size = 8;
         while (size < need)
             size *= 2;
-        if (filled == static_cast<std::int64_t>(entries.size()) && used == filled && index.size() >= static_cast<std::size_t>(size))
+        if (filled == static_cast<std::int64_t>(entries.size()) && used == filled && (size == 8 ? index.empty() : index.size() >= static_cast<std::size_t>(size)))
             return;   // (nothing dead: no entry moves)
         rearranging(this);
         entries.erase_if([](const Entry& e) { return !e.live; });
         front = 0;
-        index.assign(static_cast<std::size_t>(first || size == 8 ? size : size * 2), -1);
         filled = 0;
+        if (size == 8) {
+            index.clear();
+            filled = used;
+            return;
+        }
+        index.assign(static_cast<std::size_t>(first ? size : size * 2), unused);
         for (std::size_t i = 0; i < entries.size(); ++i)
             place(static_cast<std::int64_t>(i), hash_key(entries[i].key));
     }
@@ -1077,6 +1161,9 @@ struct HashedTable {
         if (n > 5)
             resize(std::min((n * 3 + 1) / 2, std::int64_t{1} << 17));
     }
+    // (Table's: resize() takes room for as many entries as the index has)
+    static std::size_t slots_for(std::size_t n) { return n <= 5 ? 8 : n <= 10 ? 16 : 32; }
+    static std::size_t places_for(std::size_t n) { return static_cast<std::size_t>(usable(slots_for(n))); }
 
     // The position of key's entry, or -1 (also with an exception pending).
     std::int64_t find(const K& key) const
@@ -1259,6 +1346,8 @@ struct HashedTable {
         return static_cast<std::int64_t>(entries.size()) - 1;
     }
 
+    std::int64_t find_to_remove(const K& key, std::uint64_t&) const { return find(key); }
+    void remove_at(std::int64_t at, std::uint64_t) { remove_at(at); }
     void remove_at(std::int64_t at)
     {
         Entry& e = entries.in_place(static_cast<std::size_t>(at));
@@ -1529,8 +1618,13 @@ template <class K, class V>
 class dict {
 public:
     dict() : o_(make<DictObject<K, V>>()) {}
-    dict(std::initializer_list<std::pair<K, V>> items) : dict()
+    dict(std::initializer_list<std::pair<K, V>> items) : o_(made_for(items.size()))
     {
+        if constexpr (detail::plain_key<K> && !atomic_operations)
+            if (items.size() <= 15) {
+                o_->table.begin(items.begin(), items.size());
+                return;
+            }
         display(static_cast<std::int64_t>(items.size()), [&](std::int64_t i) { return items.begin()[i].first; }, [&](std::int64_t i) { return items.begin()[i].second; });
     }
 
@@ -1745,7 +1839,7 @@ public:
             return;
         }
         auto& table = o_->table;
-        const std::uint64_t hash = hash_key(key);
+        const std::uint64_t hash = table.hash_wanted(key);
         const std::int64_t at = table.find(key, hash);
         if (at >= 0) {
             V& slot = table.entries.in_place(static_cast<std::size_t>(at)).value;
@@ -1920,17 +2014,19 @@ public:
                 return (void)missing(key), unfilled<V>();
             return *v;
         }
-        const std::int64_t at = o_->table.used == 0 ? -1 : o_->table.find(key);   // (an empty dict's hashes no key, as CPython's)
+        std::uint64_t hash = 0;
+        const std::int64_t at = o_->table.used == 0 ? -1 : o_->table.find_to_remove(key, hash);   // (an empty dict's hashes no key, as CPython's)
         if (at < 0) [[unlikely]]
             return (void)missing(key), unfilled<V>();
-        return take(at);
+        return take(at, hash);
     }
     SNAKEHEAD_INLINE V pop(const K& key, V otherwise) const
     {
         if constexpr (atomic_operations)
             return take_out(key).value_or(std::move(otherwise));
-        const std::int64_t at = o_->table.used == 0 ? -1 : o_->table.find(key);
-        return at < 0 ? otherwise : take(at);
+        std::uint64_t hash = 0;
+        const std::int64_t at = o_->table.used == 0 ? -1 : o_->table.find_to_remove(key, hash);
+        return at < 0 ? otherwise : take(at, hash);
     }
     // d.pop(key, None) where V has no None of its own: get_or_none()'s result
     SNAKEHEAD_INLINE auto pop_or_none(const K& key) const -> decltype(this->get_or_none(key))
@@ -1939,16 +2035,18 @@ public:
             const std::optional<V> v = take_out(key);
             return v ? some_of<V>(*v) : none_of<V>();
         }
-        const std::int64_t at = o_->table.used == 0 ? -1 : o_->table.find(key);
-        return at < 0 ? none_of<V>() : some_of<V>(take(at));
+        std::uint64_t hash = 0;
+        const std::int64_t at = o_->table.used == 0 ? -1 : o_->table.find_to_remove(key, hash);
+        return at < 0 ? none_of<V>() : some_of<V>(take(at, hash));
     }
     // d.pop(key) of dynamic code: the value, which may be None, or nothing where the key is absent
     SNAKEHEAD_INLINE std::optional<V> pop_found(const K& key) const
     {
         if constexpr (atomic_operations)
             return take_out(key);
-        const std::int64_t at = o_->table.used == 0 ? -1 : o_->table.find(key);
-        return at < 0 ? std::optional<V>() : std::optional<V>(take(at));
+        std::uint64_t hash = 0;
+        const std::int64_t at = o_->table.used == 0 ? -1 : o_->table.find_to_remove(key, hash);
+        return at < 0 ? std::optional<V>() : std::optional<V>(take(at, hash));
     }
 
     // del d[key]: a KeyError when absent
@@ -1959,10 +2057,11 @@ public:
                 (void)missing(key);
             return;
         }
-        const std::int64_t at = o_->table.find(key);
+        std::uint64_t hash = 0;
+        const std::int64_t at = o_->table.find_to_remove(key, hash);
         if (at < 0) [[unlikely]]
             return (void)missing(key);
-        o_->table.remove_at(at);
+        o_->table.remove_at(at, hash);
     }
 
     void clear() const
@@ -2040,7 +2139,7 @@ public:
             return made >= 0 ? o_->table.entries[static_cast<std::size_t>(made)].value : otherwise;
         }
         else {
-            const std::uint64_t h = hash_key(key);
+            const std::uint64_t h = o_->table.hash_wanted(key);
             const std::int64_t at = o_->table.find(key, h);
             if (at >= 0)
                 return o_->table.entries[static_cast<std::size_t>(at)].value;
@@ -2297,19 +2396,41 @@ private:
         if constexpr (!detail::plain_key<K>)
             if (popped && size() == Int(0))   // (an empty dict's pop() hashes no key, its del does, as CPython's)
                 return v;
-        o_->table.template locked<Locked>(key, [&](std::int64_t at, std::uint64_t) {
+        o_->table.template locked<Locked>(key, [&](std::int64_t at, std::uint64_t hash) {
             if (at < 0)
                 return;
             v = o_->table.entries[static_cast<std::size_t>(at)].value;
-            o_->table.remove_at(at);
+            o_->table.remove_at(at, hash);
         });
         return v;
     }
-    V take(std::int64_t at) const
+    V take(std::int64_t at, std::uint64_t hash) const
     {
         V value = o_->table.entries[static_cast<std::size_t>(at)].value;
-        o_->table.remove_at(at);
+        o_->table.remove_at(at, hash);
         return value;
+    }
+
+    // A new dict for n entries, a small one with its table in its own cell (HeapVec::start_inside)
+    static DictObject<K, V>* made_for([[maybe_unused]] std::size_t n)
+    {
+#if defined(SNAKEHEAD_ITEMS_INSIDE)
+        using Table = detail::DictTable<K, V>;
+        using Entry = typename Table::Entry;
+        if constexpr (alignof(Entry) <= 8 && sizeof(DictObject<K, V>) % 8 == 0)
+            if (n != 0 && n <= 15) {
+                const std::size_t slots = Table::slots_for(n), places = Table::places_for(n);
+                if (const std::size_t more = slots * sizeof(std::int64_t) + places * sizeof(Entry); more <= 512) {
+                    auto* const o = make_larger<DictObject<K, V>>(more);
+                    auto* const at = reinterpret_cast<std::int64_t*>(o + 1);
+                    if (slots != 0)
+                        o->table.index.start_inside(at, slots);
+                    o->table.entries.start_inside(reinterpret_cast<Entry*>(at + slots), places);
+                    return o;
+                }
+            }
+#endif
+        return make<DictObject<K, V>>();
     }
 
     DictObject<K, V>* o_;
