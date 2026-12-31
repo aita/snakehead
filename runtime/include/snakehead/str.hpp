@@ -711,6 +711,9 @@ Int digits_at(const str& s, const Int& at, const Int& count);
 str posix_normpath(const str& path);
 
 // ord(c)
+// ord(s[i]), whose code point the compiler reads with no str of it (str::code_at)
+SNAKEHEAD_INLINE Int ord_code(char32_t c) { return static_cast<std::int32_t>(c); }
+
 SNAKEHEAD_INLINE Int ord(const str& c)
 {
     const std::int32_t code = detail::single_code_point(c);
