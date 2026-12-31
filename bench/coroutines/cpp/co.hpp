@@ -110,6 +110,10 @@ struct Fiber : snakehead::Object {
         snakehead::trace(t, passed);
         t.edge(error);
         t.edge(outer);
+#if defined(SNAKEHEAD_GC_CONSERVATIVE)
+        if (state == suspended && conservative)   // (the registers of the processor lie on it too)
+            snakehead::gc::conservative::mark_range(t, mine.sp, stack + stack_bytes(), &snakehead::detail::Buffer::gc_type);
+#endif
         if (state == suspended) {
             t.edge(mine.handling);
             for (auto* f = static_cast<const snakehead::shadow::Frame*>(mine.shadow); f != nullptr; f = f->prev)
@@ -243,7 +247,10 @@ SNAKEHEAD_NOINLINE inline Int suspend(Int v)
         snakehead_host_fault("RuntimeError", text, sizeof text - 1);
         return 0;
     }
-    if (snakehead::gc::unrooted_frames() != snakehead::ctx().rooted_depth) {
+#if defined(SNAKEHEAD_GC_CONSERVATIVE)
+    f->conservative = snakehead::gc::unrooted_frames() != snakehead::ctx().rooted_depth;
+#endif
+    if (snakehead::gc::unrooted_frames() != snakehead::ctx().rooted_depth && !f->conservative) {
         // a frame of the runtime or of a host lies between: what it holds is in no root
         const char text[] = "attempt to yield across a C++ call";
         snakehead_host_fault("RuntimeError", text, sizeof text - 1);

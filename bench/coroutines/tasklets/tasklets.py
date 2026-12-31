@@ -121,7 +121,13 @@ def switch_to(to: tasklet) -> None:
         return
     state.next = to
     if me is not state.main:
-        suspend()
+        try:
+            suspend()
+        except RuntimeError:                     # C++ lies between: as if it had not been asked
+            if me in state.queue:
+                state.queue.remove(me)
+            state.queue.appendleft(to)
+            raise
         go_on(me)
         return
     while True:

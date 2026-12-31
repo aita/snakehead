@@ -13,6 +13,7 @@ x86-64 Linux. `$SNK` is the compiler (`_build/default/compiler/ocaml/src/cli/mai
 | `mir/wasmfx.wat`, `mir/wasmfx.cjs` | WebAssembly's own stack switching, in Chromium |
 | `tasklets/tasklets.py`, `program.py` | Stackless Python's tasklets and channels, over the C++ path (`cpp/coro.py`) and the patched VM (`vm/coro.py`); PyPy's own to compare with (`pypy/`) |
 | `tasklets/shared.py`, `gone.py` | a state machine in a tasklet, functions out of a table, a stop within a `try`; blocked ones that are dropped |
+| `tasklets/calls.py` | a stop beneath 32 sorts of call in code without hints. With `SNAKEHEAD_CLANG_FLAGS=-DSNAKEHEAD_GC_CONSERVATIVE` a coroutine of the C++ path stops beneath C++ too |
 | `others.py` | greenlet, Lua, LuaJIT |
 
 ```bash
