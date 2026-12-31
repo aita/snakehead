@@ -47,8 +47,8 @@ class Case:
     def found(self, st: State) -> str:
         out = [f"{self.index(st.start)}-{self.index(st.ptr)}"]
         for g in range(self.program.groups):
-            if 2 * g + 1 <= st.lastmark and st.marks[2 * g] >= 0 and st.marks[2 * g + 1] >= 0:
-                out.append(f"{self.index(st.marks[2 * g])}-{self.index(st.marks[2 * g + 1])}")
+            if 2 * g + 1 <= st.lastmark and st.mark(2 * g) >= 0 and st.mark(2 * g + 1) >= 0:
+                out.append(f"{self.index(st.mark(2 * g))}-{self.index(st.mark(2 * g + 1))}")
             else:
                 out.append("x")
         out.append(str(int(st.lastindex)))

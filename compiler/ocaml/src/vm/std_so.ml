@@ -38,9 +38,13 @@ let member (c : cls) name = Option.get c.chost ^ "." ^ name
 
 let python_name (m : module_) = Option.value (Hashtbl.find_opt mod_pynames m.mod_name) ~default:m.mod_name
 
+(* What takes the marks off again *)
+let undo : (unit -> unit) list ref = ref []
+let unmark () = List.iter (fun f -> f ()) !undo; undo := []; active := false
+
 (* Marks what the program [p] has of these modules, before its image is made *)
 let mark (p : program) =
-  if !active then
+  if !active && !undo = [] then
     List.iter (fun (m : module_) ->
         let py = python_name m in
         if List.mem py modules && (match Hashtbl.find_opt mod_files m.mod_name with Some f -> Semantic.Stdmods.in_dir f | None -> false) then begin
@@ -48,9 +52,12 @@ let mark (p : program) =
           List.iter (function
               (* (an exception is raised and caught inside: Driver.Std_library.text has entries of classes that derive from nothing) *)
               | IClass c when c.base = None ->
+                undo := (fun () -> c.chost <- None; List.iter (fun (k : meth) -> k.mhost <- None) c.methods) :: !undo;
                 c.chost <- Some (prefix ^ py ^ "." ^ c.cname);
                 List.iter (fun (k : meth) -> k.mhost <- extern (c.cname ^ "." ^ k.mname)) c.methods
               (* (its start, and what is a native of the VM's already) *)
-              | IFunc f when f.extern = None && not (Semantic.Names.is_hidden f.name) -> f.extern <- extern f.name
+              | IFunc f when f.extern = None && not (Semantic.Names.is_hidden f.name) ->
+                undo := (fun () -> f.extern <- None) :: !undo;
+                f.extern <- extern f.name
               | _ -> ()) m.items
         end) p.modules
