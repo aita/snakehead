@@ -1317,7 +1317,9 @@ let decorated_methods (body : A.stmt list) =
    not set yet. *)
 let slots_of (c : A.classdef) =
   let any loc = A.mk (A.Name "Any") loc in
-  let set = List.concat_map (fun (b : A.stmt) -> match b.s with A.FunctionDef f -> assigned_fields ~surely:false f.body | _ -> []) c.cbody in
+  let set = List.concat_map (fun (b : A.stmt) -> match b.s with A.FunctionDef f -> assigned_fields ~surely:false f.body
+      | A.AnnAssign ({ desc = A.Name n; _ }, _, _, _) -> [ n ]   (* a field that the body declares *)
+      | _ -> []) c.cbody in
   List.concat_map (fun (b : A.stmt) -> match b.s with
       | A.Assign ([ ({ desc = A.Name "__slots__"; _ } as t) ], v) | A.AnnAssign (({ desc = A.Name "__slots__"; _ } as t), _, Some v, _) ->
         let names = match v.desc with A.Tuple xs | A.List xs | A.Set xs -> xs | _ -> [ v ] in
@@ -1908,7 +1910,9 @@ let class_attrs (body : A.stmt list) =
               Syntax.Diag.error b.sloc "%s = None in a class (the operation taken away) is not supported yet" n
             | A.Assign ([ { desc = A.Name n; _ } ], v) -> Left (n, v, b.sloc)
             | _ -> Right b) c.cbody in
-        let rest = slots_of c @ rest in
+        let rest = match rest with   (* (a docstring stays the body's first statement) *)
+          | ({ A.s = A.Expr { desc = A.Constant (A.Str _); _ }; _ } as doc) :: rest -> doc :: slots_of c @ rest
+          | rest -> slots_of c @ rest in
         let late = List.map (fun n -> (n, A.mk (A.Name unbound_name) s.sloc, { s.sloc with A.line = s.sloc.end_line; col = s.sloc.end_col })) (given_names c.cname) in
         let attrs = attrs @ late in
         List.iter (fun (n, _, (at : A.loc)) ->
@@ -1956,7 +1960,10 @@ let stored : (string, unit) Hashtbl.t = Hashtbl.create 64
 let any_stored = ref false
 let any_own_stored = ref false
 (* (at the prompt a later chunk may store any; a standard module's own code calls its own methods all the same) *)
-let is_stored n = !any_stored || !any_own_stored || (!late_names && not (Stdmods.in_std_module ())) || Hashtbl.mem stored n
+(* (nor the generator that Syntax.Ctxmgr makes of a @contextmanager method: CPython has no attribute of its name) *)
+let is_stored n =
+  not (String.starts_with ~prefix:"_contextmanager_" n)
+  && (!any_stored || !any_own_stored || (!late_names && not (Stdmods.in_std_module ())) || Hashtbl.mem stored n)
 (* ... in a class body: what may hide a property, which goes before an object's own attribute *)
 let class_stored : (string, unit) Hashtbl.t = Hashtbl.create 64
 let is_class_stored n = !late_names || Hashtbl.mem class_stored n || is_given n
