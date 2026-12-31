@@ -931,6 +931,7 @@ struct Func {
     mutable const unsigned char* unit = nullptr;
     mutable bool no_unit = false;
     mutable std::uint64_t unit_form = 0;   // how the unit takes its arguments and gives its result (unit.py, form_number)
+    mutable const unsigned char* any_unit = nullptr;   // the same for a call of dynamic code, which has Anys and wants one (null: there is none)
     // (the calls and loop rounds left before it is asked for: jit::ready)
     mutable std::uint32_t countdown = 1;
     mutable bool met = false;

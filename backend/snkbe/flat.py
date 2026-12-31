@@ -262,7 +262,9 @@ class Flat:
 
     def enter(self, edges: list[int], types: list[int], n: int) -> list[int]:
         """Goes on where these edges meet, which have no block yet: its first n parameters, as values. The block before goes on if it
-        only leads here, and a parameter that is the same from everywhere is that."""
+        only leads here, and a parameter that is the same from everywhere is that. An edge of -1 is one that is not taken."""
+        if -1 in edges:
+            edges = [e for e in edges if e >= 0]
         if not edges:
             self.here = -1
             return [self.fresh(t) for t in types[:n]]

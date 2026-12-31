@@ -80,6 +80,131 @@ extern "C" std::int64_t mir_eqt(Word* R, const std::uint32_t* ip, const Func* f)
         return 2;
     return static_cast<std::int64_t>(h_eqt(R, ins, f->image, ip, nullptr));
 }
+std::uint64_t mir_epoch = 0;   // how often a class's objects were given methods of their own (hides): what a cell holds of a call is of one
+static_assert(M_BOXRET == 8 && offsetof(FnObj, fn) == 8 && offsetof(FnObj, self_) == 16);   // (unit.py, call_any)
+// The function that a call of dynamic code leads to, if its arguments and its result pass as they are (by its any_unit); null: another way.
+// The cell keeps it, by the object's type or the function value's function
+extern "C" const Func* mir_target(Word* R, const std::uint32_t* ip, const Func* f, Cell* cell)
+{
+    const Image* const im = f->image;
+    const std::uint32_t ins = *ip, w = dyn_word(im, ip);
+    const Word* const x = R + opB(ins);
+    std::uint32_t skip;
+    bool fn_value;
+    std::uint8_t flags;
+    if (!anyw::is_ref(x[0]))
+        return nullptr;
+    const Func* const to = dyn_direct(static_cast<DOp>(w & 0xff), x, opC(ins), im, w, nullptr, &skip, &fn_value, &flags);
+    if (to == nullptr || (flags & ~(D_BOX | D_CONVERT)) != D_DIRECT || to->rtype == 0)
+        return nullptr;
+    const auto* const o = fn_value ? static_cast<const FnObj*>(x[0].p) : nullptr;
+    const VClass* const c = fn_value ? nullptr : script_class(x[0]);
+    if (o != nullptr ? o->self_ != nullptr || o->ncap != 0 : c == nullptr || snakehead::load(c->hides))
+        return nullptr;
+    cell->place[0] = reinterpret_cast<std::uint64_t>(o != nullptr ? static_cast<const void*>(o->fn) : x[0].p->type);
+    cell->place[1] = reinterpret_cast<std::uint64_t>(to);
+    cell->place[2] = mir_epoch;
+    return to;
+}
+// Whether the word is an Any that parameter i takes as it is; the cell learns its type
+extern "C" std::int64_t mir_param(const Func* f, std::uint64_t i, std::uint64_t word, Cell* cell)
+{
+    Word w, v;
+    w.u = word;
+    if (f->ptypes[static_cast<std::uint32_t>(i)] == 0 || !plain_word(f->image, f->ptypes[static_cast<std::uint32_t>(i)] - 1, w, &v) || v.u != w.u)
+        return 0;
+    if (anyw::is_ref(w))
+        cell->place[0] = reinterpret_cast<std::uint64_t>(w.p->type);
+    return 1;
+}
+// An int as an Any, where it may be a large one
+extern "C" std::uint64_t mir_box(std::uint64_t word)
+{
+    Word w;
+    w.u = word;
+    return box_int(iv(w)).u;
+}
+// An operation of dynamic code, or an Any made another type: 0; 1 if it raised; 2, with nothing done, where the way that runs no code of
+// the program has no answer. The cell learns an attribute's place, as today's JIT has it (h_attr), or a type that DYNTO leaves as it is
+extern "C" std::int64_t mir_dyn(Word* R, const std::uint32_t* ip, const Func* f, Cell* cell)
+{
+    const Image* const im = f->image;
+    const std::uint32_t ins = *ip, a = opA(ins), b = opB(ins);
+    const auto answer = [&](bool known, Word v) -> std::int64_t {
+        if (raised())
+            return 1;
+        if (!known)
+            return 2;
+        R[a] = v;
+        return 0;
+    };
+    if ((ins & 0xff) == DYNTO) {
+        const Word w = R[b], v = dyn_convert(w, im, ip[1], nullptr, static_cast<Given>(opC(ins)));
+        if (raised())
+            return 1;
+        const TypeDesc* d = &im->types[ip[1]];
+        if (d->tag == T_OPT)
+            d = &im->types[d->a];
+        if (v.u == w.u && anyw::is_ref(w) && (d->tag == T_CLASS || d->tag == T_STR))
+            learn(cell, reinterpret_cast<std::uint64_t>(w.p->type));
+        R[a] = v;
+        return 0;
+    }
+    if ((ins & 0xff) == ANYIS)
+        return static_cast<std::int64_t>(h_anyis(R, ins, im, ip, cell));
+    const std::uint32_t w = dyn_word(im, ip);   // (the interpreter makes a DYN a QDYN)
+    const auto op = static_cast<DOp>(w & 0xff);
+    const Word x[3] = {R[b], (ins & 0xff) == DYN2 ? R[opC(ins)] : opC(ins) > 1 ? R[b + 1] : Word{}, (ins & 0xff) != DYN2 && opC(ins) > 2 ? R[b + 2] : Word{}};
+    Word v;
+    v.u = 0;
+    bool known = false;
+    switch (op) {
+    case DOp::GetAttr:
+    case DOp::SetAttr: {
+        const VClass* const c = script_class(x[0]);
+        if (c == nullptr)
+            return 2;
+        FieldEntry own;
+        FieldEntry* e = (ins & 0xff) == QDYN ? &im->qslots[ip[1]]->field : entry_at<FieldEntry>(ip + 2, c);
+        if (e == nullptr)
+            e = &own;
+        Word pair[2] = {x[0], x[1]};
+        known = dyn_attr_fast(op, pair, const_name(im, w >> 8), e, &v);
+        const auto cls = reinterpret_cast<std::uint64_t>(&c->gctype);
+        if (known && !raised() && e->c == c && e->at >= 0 && e->at % 8 == 0 && e->at / 8 <= 0xffff && (cls >> 48) == 0)
+            learn(cell, cls | static_cast<std::uint64_t>(e->at / 8) << 48);
+        return answer(known, v);
+    }
+    case DOp::Is:
+    case DOp::IsNot: return static_cast<std::int64_t>(h_is_any(R, ins, im, ip, cell));
+    case DOp::GetItem: known = item_fast(x, &v); return answer(known, v);
+    case DOp::SetItem: known = setitem_fast(x); v.u = 0; return answer(known, v);
+    case DOp::Truth:
+        known = dyn_fast(op, x, &v);
+        if (!known && anyw::is_ref(x[0]) && x[0].p->type == &StrObject::gc_type) {
+            v = wi(as_str(x[0]).size().value() != 0 ? 1 : 0);
+            known = true;
+        } else if (!known && script_class(x[0]) == nullptr && any_kind(x[0]) == A_OBJ && is_list_object(x[0].p)) {
+            v = wi(list_size(x[0].p) != 0 ? 1 : 0);
+            known = true;
+        }
+        return answer(known, v);
+    case DOp::Builtin: {   // (an int or a str that has to be one; whether an object has a method of its class: itself then)
+        if (const_name(im, w >> 8) == "exact") {
+            known = as_str(x[1]).view() == "int" ? any_kind(x[0]) == A_INT : anyw::is_ref(x[0]) && x[0].p->type == &StrObject::gc_type;
+            return answer(known, x[0]);
+        }
+        const VClass* const c = const_name(im, w >> 8) == "method_there" ? script_class(x[0]) : nullptr;
+        if (c == nullptr || seen_method(c, as_str(x[1]).view()) == nullptr)
+            return 2;
+        learn(cell, reinterpret_cast<std::uint64_t>(x[0].p->type));
+        return answer(true, x[0]);
+    }
+    default:
+        known = equal_fast(op, x[0], x[1], &v, nullptr) || dyn_ints(op, x[0], x[1], &v) || dyn_fast(op, x, &v) || dyn_strs(op, x[0], x[1], &v);
+        return answer(known, v);
+    }
+}
 // A reference (or an Any's word) in rax was stored into an object while the collector marks. The code that calls it keeps its values in
 // any register
 extern "C" [[gnu::used]] void mir_shade_word(std::uint64_t w)
@@ -173,7 +298,7 @@ extern "C" std::uint64_t mir_left(Word* R, std::uint64_t zero, std::uint64_t inf
         mir.ways[std::string(loop->fn->name) + (loop->pc == whole_pc ? "" : " at " + std::to_string(loop->pc)) + " left at " + std::to_string(static_cast<std::uint32_t>(status))
                  + ((status & raised_bit) != 0 ? " raising" : absent != nullptr ? " for " + std::string(absent->name) + (absent->no_unit ? ", never" : ", none yet") : "")]++;
     if (absent != nullptr) {
-        if (absent->no_unit || ++loop->waits > mir_waits) {
+        if (absent->no_unit || absent->unit != nullptr || ++loop->waits > mir_waits) {
             loop->fails--;
             loop->last = -1 - static_cast<std::int64_t>(static_cast<std::uint32_t>(status));
         } else if (absent->jit == nullptr) {
@@ -188,7 +313,7 @@ extern "C" std::uint64_t mir_left(Word* R, std::uint64_t zero, std::uint64_t inf
         }
     }
     if (loop->fails < 0 && loop->pc == whole_pc) {   // (its next call from outside asks for another)
-        loop->fn->unit = nullptr;
+        loop->fn->unit = loop->fn->any_unit = nullptr;
         loop->left = 0;
         mir_counts(loop, true);
     }
@@ -230,6 +355,12 @@ const void* mir_place(std::int64_t which, MirLoop* loop)
     case 17: return reinterpret_cast<const void*>(&mir_shade);
     case 18: return reinterpret_cast<const void*>(&mir_eqt);
     case 19: return &StrObject::gc_type;
+    case 20: case 26: return reinterpret_cast<const void*>(&mir_dyn);
+    case 21: return reinterpret_cast<const void*>(&mir_target);
+    case 22: return reinterpret_cast<const void*>(&mir_param);
+    case 23: return reinterpret_cast<const void*>(&mir_box);
+    case 24: return &mir_epoch;
+    case 25: return &fn_class_gctype();
     default:
         if (which >= std::int64_t{1} << 43) {
             auto& c = loop->cells[which];
@@ -286,7 +417,7 @@ long mir_layout()
     static_assert(align8(sizeof(VTuple)) == align8(sizeof(VObj)) && offsetof(VClass, set_slot) < 65536);
     static_assert(sizeof(Frame) == 48 && offsetof(Frame, ip) == 8 && offsetof(Frame, base) == 16 && offsetof(Frame, ret) == 24 && offsetof(Frame, mode) == 26
                   && offsetof(Frame, gen) == 32 && offsetof(Frame, jret) == 40);   // (unit.py, write_frames)
-    static_assert(offsetof(VClass, vtable) < 65536 && offsetof(Func, unit) < 32768 && offsetof(Func, unit_form) == offsetof(Func, unit) + 16);
+    static_assert(offsetof(VClass, vtable) < 65536 && offsetof(Func, unit) < 32768 && offsetof(Func, unit_form) == offsetof(Func, unit) + 16 && offsetof(Func, any_unit) == offsetof(Func, unit) + 24);
     return static_cast<long>(plain | offsetof(VClass, set_slot) << 16 | offsetof(VClass, vtable) << 32 | offsetof(Func, unit) << 48);
 }
 
@@ -336,7 +467,7 @@ const void* optimise(Word* R, Frame*, MirLoop* loop)
     if (loop->code != nullptr) {   // it left by guards too often, or where it wants to know what an Any holds
         loop->code = nullptr;
         if (loop->pc == whole_pc)
-            loop->fn->unit = nullptr;   // (no function's code is under way when the VM is at work)
+            loop->fn->unit = loop->fn->any_unit = nullptr;   // (no function's code is under way when the VM is at work)
         {
             const std::lock_guard<std::mutex> held(cache_lock);
             give_back(loop->at, loop->size);
@@ -399,7 +530,7 @@ const void* optimise(Word* R, Frame*, MirLoop* loop)
         }
         return nullptr;
     }
-    const std::size_t places = static_cast<std::size_t>(out[3]), from = 4 + 2 * places, records = static_cast<std::size_t>(out[n - 1]),
+    const std::size_t places = static_cast<std::size_t>(out[4]), from = 5 + 2 * places, records = static_cast<std::size_t>(out[n - 1]),
         size = static_cast<std::size_t>(n) - 1 - records - from;
     loop->recorded.assign(&out[from + size], &out[from + size + records]);
     std::fill(std::begin(loop->seen), std::end(loop->seen), not_seen);
@@ -407,8 +538,8 @@ const void* optimise(Word* R, Frame*, MirLoop* loop)
     for (std::size_t i = 0; i < size; i++)
         b[i] = static_cast<unsigned char>(out[from + i]);
     for (std::size_t i = 0; i < places; i++) {
-        const auto to = reinterpret_cast<std::uint64_t>(mir_place(out[5 + 2 * i], loop));
-        std::memcpy(&b[static_cast<std::size_t>(out[4 + 2 * i])], &to, 8);
+        const auto to = reinterpret_cast<std::uint64_t>(mir_place(out[6 + 2 * i], loop));
+        std::memcpy(&b[static_cast<std::size_t>(out[5 + 2 * i])], &to, 8);
     }
     {
         const std::lock_guard<std::mutex> held(cache_lock);
@@ -432,6 +563,7 @@ const void* optimise(Word* R, Frame*, MirLoop* loop)
     if (loop->pc == whole_pc) {
         fn->unit_form = static_cast<std::uint64_t>(out[2]);
         fn->unit = cache.base + loop->at + static_cast<std::uint32_t>(out[1]);   // (behind the way in from the VM)
+        fn->any_unit = out[3] != 0 ? cache.base + loop->at + out[3] : nullptr;
     }
     if (mir.why)   // (for whoever samples where the time goes)
         snakehead::write_line(snakehead::Stream::err, "mir code: " + std::to_string(reinterpret_cast<std::uint64_t>(loop->code)) + " " + std::to_string(size) + " " + std::string(fn->name)

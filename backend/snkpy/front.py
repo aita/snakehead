@@ -72,26 +72,24 @@ R_NONE, R_A, R_B, R_BC, R_AB, R_ABC, R_AC, R_FROM_A, R_FROM_B, R_SLICE, R_NEWEXC
 READS = [R_BC] * 256
 for code in [NOP, LOADK, LOADI, LOADNIL, LOADB, JMP, LOOP, RET0, NEW, NEWDICT, GETG]:
     READS[code] = R_NONE
-for code in [MOV, NEGI, INVI, NEGF, I2F, NOT, GETF, LLEN, DLEN, STRLEN, BOX, ANYIS, UNBOX, TOSTR, REPR, FIXED, EXCSTR, DKEYS, GETFC, DYNTO]:
+for code in [MOV, NEGI, INVI, NEGF, I2F, NOT, GETF, LLEN, DLEN, STRLEN, BOX, ANYIS, UNBOX, TOSTR, REPR, FIXED, EXCSTR, DKEYS, GETFC, DYNTO, BIND, BINDV]:
     READS[code] = R_B
 for code in [DVALUES, DITEMS, TGET, TRUTH, ISINST, F2I, PARSEI, PARSEF, ABSI, ABSF]:
     READS[code] = R_B
-for code in [JT, JF, RET, SETG, NOTNONE, RAISE]:
+for code in [JT, JF, RET, SETG, NOTNONE, RAISE, RERAISE]:
     READS[code] = R_A
-for code in [CALL, CALLV, CALLN, PRINT, INTO]:
+for code in [CALL, CALLV, CALLN, CALLF, PRINT, INTO]:
     READS[code] = R_FROM_A
-for code in [NEWLIST, DYN, JOIN, NEWTUP]:
+for code in [NEWLIST, DYN, JOIN, NEWTUP, FUNC]:  # (FUNC: what it closes over)
     READS[code] = R_FROM_B
 for code in [SLICE, LSLICE]:
     READS[code] = R_SLICE
-for code in [DDEL, *range(JFEQI, JFGEF + 1), LAPPEND, *range(LAPPENDI, LAPPENDR + 1)]:
+for code in [DDEL, *range(JFEQI, JFGEF + 1), LAPPEND, *range(LAPPENDI, LAPPENDR + 1), LAPPENDV]:
     READS[code] = R_AB
-for code in [FORLT, FORGT, DSET, LSET, *range(LSETI, LSETR + 1)]:
+for code in [FORLT, FORGT, DSET, LSET, *range(LSETI, LSETR + 1), LSETV]:
     READS[code] = R_ABC
 # (what is not translated, and may read more than its fields say: any register, for all that is known here)
-for code in [CALLM, CALLF, GEN, YIELD, RESUME, FUNC, BIND, BINDV, RERAISE, ECHO, LFIND, QDYN]:
-    READS[code] = R_ANY
-for code in [LGETV, LSETV, LAPPENDV, HALT]:
+for code in [CALLM, GEN, YIELD, RESUME, ECHO, QDYN, HALT]:
     READS[code] = R_ANY
 READS[SETF], READS[SETFS], READS[NEWEXC], READS[CHECK] = R_AC, R_AC, R_NEWEXC, R_CHECK
 WRITES = [True] * 256  # its register a
@@ -135,6 +133,7 @@ class Front(Code):
         self.versions = 0  # of a block at most, if that is said
         self.recording = -1  # the function's number, where the general form records
         self.guarded = guarded
+        self.tells_lost = False  # a register whose value is not known is K_CLASH, and not UNSET as one that nothing was put in
         self.whole = entry < 0  # entered as it is called; else at a pc, `regs` being what the registers hold there
         self.forced = -1  # a test: this guard asks `snk_force` whether to fail
         self.guards = 0
@@ -189,6 +188,8 @@ class Front(Code):
         if how == R_FROM_A:
             if op == PRINT and c & 2:  # (and what goes between, and at the end)
                 b += 2
+            if op == CALLF:  # (the function value, and the arguments behind it)
+                b += 1
             return ((1 << b) - 1) << a
         if how == R_FROM_B:
             return ((1 << c) - 1) << b
@@ -216,7 +217,7 @@ class Front(Code):
         if how == R_AC:
             return [a, c]
         if how == R_FROM_A:
-            return list(range(a, a + b + (2 if op == PRINT and c & 2 else 0)))
+            return list(range(a, a + b + (2 if op == PRINT and c & 2 else 1 if op == CALLF else 0)))
         if how == R_FROM_B:
             return list(range(b, b + c))
         if how == R_SLICE:
@@ -235,6 +236,7 @@ class Front(Code):
         for pc in range(len(code)):
             if self.at[pc] >= 0:
                 self.masks[pc] = self.read_mask(pc)
+        caught = [[h for h in self.f.handlers if h.start <= pc < h.end] for pc in range(len(code))] if self.f.handlers else []
         blocks = [self.block(s) for s in self.starts]
         for some in blocks:
             to = self.jump(some[-1])
@@ -255,9 +257,17 @@ class Front(Code):
                         bit = 1 << (w >> 8 & 255)
                         now = (now | bit) - bit
                     now |= self.masks[pc]
+                    if caught:  # (what raises has written nothing)
+                        for h in caught[pc]:
+                            now |= self.wanted_by(h)
                     if self.live[pc] != now:
                         self.live[pc] = now
                         changed = changed or j == 0
+
+    def wanted_by(self, h: im.Handler) -> int:
+        """What a handler reads of what was there before it."""
+        bit = 1 << h.register  # (gets the exception)
+        return (self.live[h.target] | bit) - bit
 
     # ---- types
 
@@ -285,6 +295,9 @@ class Front(Code):
         if plain == K_ANY:
             return K_ANY
         ref = self.k.ref
+        # (an object's word is what an Any of it is)
+        if self.tells_lost and (a == K_ANY and (b == K_NONE or self.mir(b) == ref) or b == K_ANY and (a == K_NONE or self.mir(a) == ref)):
+            return K_ANY
         if a != K_NONE and self.mir(a) != ref or b != K_NONE and self.mir(b) != ref:
             return K_CLASH
         # (the general form knows more of it, where it is a variable: its declared type)
@@ -594,7 +607,7 @@ class Front(Code):
         out = [UNSET] * len(regs)
         live = self.live[to]
         for r in range(len(regs)):
-            if live >> r & 1 and regs[r] != K_CLASH:
+            if live >> r & 1 and (regs[r] != K_CLASH or self.tells_lost):
                 out[r] = regs[r]
         return out
 
@@ -626,8 +639,10 @@ class Front(Code):
         for r in range(len(regs)):
             if old[r] != UNSET and want[r] != UNSET:
                 t = self.joined(old[r], want[r], plain[r] if plain and plain[r] != UNSET else K_CLASH)
-                if t != K_CLASH:
+                if t != K_CLASH or self.tells_lost:
                     now[r] = t
+            elif self.tells_lost and old[r] != want[r]:
+                now[r] = K_CLASH
         if now == old:
             return -1
         have[-1] = now
@@ -904,7 +919,7 @@ class Front(Code):
         args: list[int] = []
         there = have[k]
         for r in range(len(there)):
-            if there[r] != UNSET and there[r] != K_NONE:
+            if there[r] != UNSET and there[r] != K_NONE and there[r] != K_CLASH:
                 args.append(self.value(r, there[r]))
         self.regs = before
         return self.made[to][k], k, args
@@ -1286,7 +1301,7 @@ class Front(Code):
         """Begins version v of the block at s: what the registers hold. False: nothing leads there."""
         m = self.b
         self.regs = list(self.before[s][v])
-        taken = [r for r in range(len(self.regs)) if self.regs[r] != UNSET and self.regs[r] != K_NONE]
+        taken = [r for r in range(len(self.regs)) if self.regs[r] != UNSET and self.regs[r] != K_NONE and self.regs[r] != K_CLASH]
         types = [self.mir(self.regs[r]) for r in taken]
         if not self.named:
             types = [self.kit.core[t] for t in types]

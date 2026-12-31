@@ -1166,6 +1166,7 @@ std::int64_t always_due = 0;   // (each back edge is the interpreter's, with its
 
 const void* optimise(Word* R, Frame* fr, MirLoop* loop);   // (mir.inc)
 std::uint32_t mir_after = 0;
+extern std::uint64_t mir_epoch;
 #if defined(SNAKEHEAD_GC_MINI)
 std::int64_t never_due = -1;
 #endif
@@ -2243,6 +2244,7 @@ void free_retired()
 // the start again, for the code made of what it calls now.
 void hides(const VClass* c)
 {
+    mir_epoch++;
     const std::lock_guard<std::mutex> held(targets_lock);
     for (auto& [of, t] : targets)
         if (std::get<0>(of) == c)
@@ -2257,7 +2259,7 @@ void forget(const Func* f)
         return;
     retired.emplace_back(f, const_cast<FnCode*>(f->jit));
     f->jit_code = nullptr;   // (a call of f in code that stays leaves for the interpreter)
-    f->unit = nullptr;
+    f->unit = f->any_unit = nullptr;
     f->jit = nullptr;
 }
 // The name that a REPL's definition of a function had before (`f$3`: f$2, `C$2.m`: C.m); empty for another

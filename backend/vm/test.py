@@ -5,6 +5,8 @@
     python backend/vm/test.py ... same      # one object by two names: what was read before a store must not be taken again
     python backend/vm/test.py ... functions # functions that call each other and themselves, left at every depth
     python backend/vm/test.py ... methods   # methods of several classes, == of all kinds, references stored while the collector marks
+    python backend/vm/test.py ... values    # calls of function values, bound methods and closures; what always raises, with a result that nothing uses
+    python backend/vm/test.py ... anys      # attributes, methods and calls of values of no known type
     python backend/vm/test.py ... random [--seeds 200] [--first 0]  # random loops over ints and floats
     python backend/vm/test.py ... lose [--seeds 60]                 # an exit without one register must be noticed
     python backend/vm/test.py ... corpus                            # the repository's own programs
@@ -533,6 +535,436 @@ main()
 '''
 
 
+VALUES = '''
+from __future__ import annotations
+
+from collections.abc import Callable
+from typing import Any
+
+
+class P:
+    kind = "p"
+
+    def __init__(self, v: int, w: float) -> None:
+        self.v = v
+        self.w = w
+        self.o: int | None = None
+        self.z: Any = v
+        self.next: P | None = None
+
+    def add(self, k: int) -> int:
+        self.v += k
+        return self.v
+
+    def mix(self, x: float, s: str = "s") -> float:
+        self.w = self.w + x
+        return self.w + len(s)
+
+    def none(self) -> None:
+        self.o = self.v if self.o is None else None
+
+    def itself(self) -> P:
+        return self
+
+    def fails(self, k: int) -> int:
+        if k % 7 == 3:
+            raise ValueError(k)
+        return k * self.v
+
+
+class Q(P):
+    kind = "q"
+
+    def add(self, k: int) -> int:
+        self.v = self.v * 3 % 1000003 + k
+        return -self.v
+
+
+# function values
+def double(x: int) -> int:
+    return x * 2
+
+
+def halves(x: int) -> int:
+    if x == 13:
+        raise KeyError(x)
+    return x // 2
+
+
+def real(x: float) -> float:
+    return x * 1.5
+
+
+def far(x: int) -> int:
+    return x + 2**61 + 2**60
+
+
+def quiet(x: int) -> None:
+    global seen
+    seen += x
+
+
+seen = 0
+
+
+def applied(f: Callable[[int], int], n: int) -> int:
+    t = 0
+    for i in range(n):
+        t += f(i)
+    return t
+
+
+def twice(f: Callable[[int], int], x: int) -> int:
+    return f(f(x))
+
+
+def each(f: Callable[[int], None], n: int) -> None:
+    for i in range(n):
+        f(i)
+
+
+def floats(f: Callable[[float], float], n: int) -> float:
+    t = 0.0
+    for i in range(n):
+        t += f(t * 0.25)
+    return t
+
+
+def folded(f: Callable[[int, int], int], xs: list[int]) -> int:
+    t = xs[0]
+    for x in xs:
+        t = f(t, x)
+    return t
+
+
+def adder(k: int) -> Callable[[int], int]:
+    def add(x: int) -> int:
+        return x + k
+
+    return add
+
+
+def counter() -> Callable[[int], int]:
+    n = 0
+
+    def count(x: int) -> int:
+        nonlocal n
+        n += x
+        return n
+
+    return count
+
+
+def caught(f: Callable[[int], int], n: int) -> int:
+    t = 0
+    for i in range(n):
+        try:
+            t += f(i)
+        except KeyError:
+            t += 1000
+    return t
+
+
+# what always raises, inlined, and whose result nothing uses
+def divides(p: P, by: int) -> int:
+    p.v += 2**61
+    n = 7 // by
+    p.v = min(p.v, 100)
+    return n
+
+
+def attempt(p: P, what: int) -> str:
+    try:
+        if what == 1:
+            divides(p, 0)
+        else:
+            divides(p, 2)
+    except ZeroDivisionError as e:
+        return type(e).__name__
+    return "-"
+
+
+def main() -> None:
+    for turn in range(3):
+        p, q = P(3, 0.5), Q(4, 1.5)
+        print(applied(double, 40), applied(halves, 13), applied(adder(3), 40), applied(counter(), 40), applied(p.add, 20), applied(q.add, 20))
+        print(applied(far, 12), applied(lambda x: x * x, 30), applied(lambda x: x + turn, 30), twice(far, 1), twice(halves, 100), twice(p.add, 2))
+        each(quiet, 30)
+        each(lambda x: None, 30)
+        print(seen, floats(real, 20), floats(lambda x: x + 1.0, 20), floats(lambda x: 0.5, 5))
+        print(folded(lambda a, b: a * b % 1000 + 1, [3, 4, 5, 6] * 8), folded(lambda a, b: max(a, b), [3, 9, 5]), folded(lambda a, b: a + b * 2**58, [1, 2, 3] * 5))
+        print([caught(f, 30) for f in (double, halves, adder(1), halves)])
+        h = P(0, 0.0)
+        print([attempt(h, k % 3) for k in range(24)], h.v)
+
+
+main()
+'''
+
+
+ANYS = '''
+# snakehead: dynamic
+from __future__ import annotations
+
+from collections.abc import Callable
+from typing import Any
+
+
+class P:
+    kind = "p"
+
+    def __init__(self, v: int, w: float) -> None:
+        self.v = v
+        self.w = w
+        self.o: int | None = None
+        self.z: Any = v
+        self.next: P | None = None
+
+    def add(self, k: int) -> int:
+        self.v += k
+        return self.v
+
+    def mix(self, x: float, s: str = "s") -> float:
+        self.w = self.w + x
+        return self.w + len(s)
+
+    def none(self) -> None:
+        self.o = self.v if self.o is None else None
+
+    def itself(self) -> P:
+        return self
+
+    def fails(self, k: int) -> int:
+        if k % 7 == 3:
+            raise ValueError(k)
+        return k * self.v
+
+
+class Q(P):
+    kind = "q"
+
+    def add(self, k: int) -> int:
+        self.v = self.v * 3 % 1000003 + k
+        return -self.v
+
+
+class R:
+    """The same names, and other types under them."""
+
+    def __init__(self) -> None:
+        self.v = 1.5
+        self.w = 2
+        self.o = "o"
+        self.z: Any = None
+
+    def add(self, k):
+        self.v += k
+        return self.v if self.v < 1000 else "far"
+
+    def mix(self, x):
+        self.w += 2**59
+        return self.w
+
+
+class Raw:
+    def __init__(self) -> None:
+        self.a = 0
+
+    def get(self):
+        return self.a
+
+    def put(self, a):
+        self.a = a
+        return self
+
+
+# an Any's attributes
+def reads(o, n):
+    t = 0
+    for i in range(n):
+        t = t + o.v
+        t = t + o.w
+        if o.z is None:
+            t += 1
+    return t
+
+
+def writes(o, p: P, n: int):
+    """`o` may be `p`: what was read of one is read again behind a store in the other."""
+    t = 0
+    for i in range(n):
+        a = p.v
+        o.v = a + 1
+        b = p.v
+        o.z = b
+        c: Any = p.z
+        p.v = b + 2
+        t = t + a + b + c + o.v
+    return t
+
+
+def wrong(o, k):
+    """A value that the field does not take, and a name that is not there."""
+    out = ""
+    for i in range(12):
+        try:
+            if i % 4 == k:
+                o.v = "text"
+            elif i % 4 == k + 1:
+                o.nothing = i
+                out += str(o.nothing)
+            else:
+                out += str(o.missing)
+        except (TypeError, AttributeError) as e:
+            out += type(e).__name__[0]
+    return out
+
+
+# an Any's methods
+def calls(o, n):
+    t = 0
+    for i in range(n):
+        x = o.add(i)
+        t = x if isinstance(x, str) else t + x
+        if isinstance(t, str):
+            t = 0
+        t += o.mix(0.5)
+    return t
+
+
+def odd(o, xs):
+    """Arguments that the method does not take, or takes as another type."""
+    out = ""
+    for x in xs:
+        try:
+            out += f"{o.add(x)} "
+        except TypeError:
+            out += "T "
+        try:
+            out += f"{o.mix(x)} "
+        except TypeError:
+            out += "t "
+        try:
+            out += f"{o.mix(x, 'four')} "
+        except TypeError:
+            out += "u "
+    return out
+
+
+def raising(o, n):
+    t = 0
+    for i in range(n):
+        try:
+            t += o.fails(i)
+        except ValueError as e:
+            t -= int(str(e))
+        o.none()
+        if o.itself() is o:
+            t += 1
+    return t
+
+
+def untyped(o, n):
+    for i in range(n):
+        o = o.put(o.get() + i)
+        if i % 5 == 0:
+            o.put(o.get() + 0.5)
+    return o.get()
+
+
+def tree(o, d):
+    if d == 0:
+        return o.add(1)
+    return tree(o, d - 1) + tree(o, d - 1)
+
+
+def double(x: int) -> int:
+    return x * 2
+
+
+def halves(x: int) -> int:
+    if x == 13:
+        raise KeyError(x)
+    return x // 2
+
+
+def real(x: float) -> float:
+    return x * 1.5
+
+
+def far(x: int) -> int:
+    return x + 2**61 + 2**60
+
+
+def any_called(f, n, x):
+    t = 0
+    for i in range(n):
+        try:
+            t = t + f(x)
+        except TypeError:
+            t = t + 1
+        except KeyError:
+            t = t + 2
+    return t
+
+
+def hidden(o, n):
+    """An object is given an attribute of the method's name while the loop runs."""
+    t = 0
+    for i in range(n):
+        if i == n // 2:
+            try:
+                o.add = double
+            except (TypeError, AttributeError) as e:
+                t += 5
+        t += o.add(i)
+    return t
+
+
+# what a register holds is not known where ways meet, and the loop is left behind them
+def meets(n: int, o):
+    t = 0
+    for i in range(n):
+        match i % 4:
+            case 0:
+                x = i * 2
+                t += x
+            case 1:
+                y = "text" * (i % 3)
+                t += len(y)
+            case 2:
+                z = o.v
+                t += 1 if z == 3 else 2
+            case _:
+                w = i * 0.5
+                t += int(w)
+        if [i % 3, 1] == [t % 3, 1]:
+            t += 1
+    return t
+
+
+def main() -> None:
+    for turn in range(3):
+        p, q, r, s = P(3, 0.5), Q(4, 1.5), R(), Raw()
+        for o in (p, q, r, p):
+            print(reads(o, 20), calls(o, 20), reads(o, 5))
+        print(writes(p, p, 12), writes(q, p, 12), writes(r, p, 12), p.v, q.v, r.v, p.z, q.z)
+        for o in (P(5, 0.5), Q(6, 0.5), R()):
+            print(wrong(o, 0), wrong(o, 1), wrong(o, 2))
+        print(odd(P(1, 0.5), [1, True, 2**65, 1.5, 2**40]), odd(Q(1, 0.5), ["a", 3, None, 4]), odd(R(), [1, 2.5, True, 2**70]))
+        print(raising(p, 30), raising(q, 30), p.o, q.o)
+        print(untyped(s, 40), untyped(Raw(), 3))
+        print(tree(p, 6), tree(r, 5), tree(q, 6), p.v, q.v)
+        for f in (double, halves, real, far, p.add, q.mix):
+            print(any_called(f, 6, 4), any_called(f, 6, 13), any_called(f, 6, 2.5), any_called(f, 6, "x"), any_called(f, 6, True))
+        print(hidden(P(1, 1.0), 20), hidden(R(), 20))
+        print(meets(60, p), meets(60, r), meets(60, P(3, 0.0)))
+
+
+main()
+'''
+
+
 OBJECTS = """
 G = 3
 H: P | None = None
@@ -963,7 +1395,7 @@ def corpus(t: Runner, d: Path, images: Path | None) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["two", "same", "functions", "methods", "random", "lose", "corpus"])
+    ap.add_argument("what", choices=["two", "same", "functions", "methods", "values", "anys", "random", "lose", "corpus"])
     ap.add_argument("--shvm", required=True)
     ap.add_argument("--snakehead", required=True)
     ap.add_argument("--seeds", type=int, default=100)
@@ -985,8 +1417,8 @@ def main() -> int:
         a.images.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         d = Path(tmp)
-        if a.what in ["two", "same", "functions", "methods"]:
-            bad = one_program(t, d, "two", TWO) if a.what == "two" else one_program(t, d, a.what, {"same": SAME, "functions": FUNCTIONS, "methods": METHODS}[a.what])
+        if a.what in ["two", "same", "functions", "methods", "values", "anys"]:
+            bad = one_program(t, d, "two", TWO) if a.what == "two" else one_program(t, d, a.what, {"same": SAME, "functions": FUNCTIONS, "methods": METHODS, "values": VALUES, "anys": ANYS}[a.what])
         elif a.what == "corpus":
             bad = corpus(t, d, a.images)
         else:
