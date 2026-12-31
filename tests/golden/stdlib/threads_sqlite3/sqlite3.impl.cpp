@@ -203,7 +203,7 @@ Statement_* Connection::_snk_statement_of(str sql)
     // L849: if len(sql.encode()) > _limit(self._snk_handle, SQLITE_LIMIT_SQL_LENGTH, -1):
     //           raise DataError("query string is too large")
     bytes tmp_2 = py::encode_utf8(sql);  SNK_CHECK(849);
-    Int tmp_3 = py::len(tmp_2);  SNK_KEEP(tmp_3);
+    Int tmp_3 = py::own::spent(tmp_2, py::len(tmp_2));  SNK_KEEP(tmp_3);
     Int tmp_4 = py::sqlite3::limit(py::load(this->_snk_handle), SQLITE_LIMIT_SQL_LENGTH, -1);
             SNK_KEEP(tmp_4); SNK_CHECK(849);
     if (tmp_3 > tmp_4) {
@@ -1749,7 +1749,7 @@ Cursor* Cursor::executescript(str sql_script)
     //         -1):
     //           raise DataError("query string is too large")
     bytes tmp_1 = py::encode_utf8(sql_script);  SNK_CHECK(697);
-    Int tmp_2 = py::len(tmp_1);  SNK_KEEP(tmp_2);
+    Int tmp_2 = py::own::spent(tmp_1, py::len(tmp_1));  SNK_KEEP(tmp_2);
     Int tmp_3 = py::sqlite3::limit(py::load(connection->_snk_handle), SQLITE_LIMIT_SQL_LENGTH, -1);
             SNK_KEEP(tmp_3); SNK_CHECK(697);
     if (tmp_2 > tmp_3) {

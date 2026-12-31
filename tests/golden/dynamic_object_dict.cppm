@@ -73,7 +73,7 @@ struct Bag : Object {
     str str_();
 
     // L17: def __init__(self, **kw):
-    SNK_SMALL void init_(dict<str, Any> _dyn_kw);
+    void init_(dict<str, Any> _dyn_kw);
 
     // L18: def __repr__(self):
     str repr_();
@@ -107,7 +107,7 @@ inline Bag* e2{};
 inline bool snk_h_set_e2{};
 
 // L5: def f(o):
-SNK_SMALL Any f(Any o);
+Any f(Any o);
 
 // L22: def g(**kw):
 SNK_SMALL Any g(dict<str, Any> _dyn_kw);

@@ -2205,3 +2205,31 @@ import string, functools
 functools.reduce(max, [], None) is None
 string.Template("$a").safe_substitute()
 string.Template("$a").safe_substitute()
+=== a module as a value, asked for more names as they are typed
+import math, json, os.path
+m = math
+m.sqrt(4)
+m.pi
+def f(q, n): return getattr(q, n)
+
+f(math, "floor")(2.5), f(m, "sqrt")(9)
+try: m.nope
+except AttributeError as e: print(e)
+
+m is math
+def g(): return m.cos(0) + m.sqrt(16)
+
+g()
+m.tan(0)
+g()
+xs = [math, json, os.path]
+xs[1].dumps([1]), xs[2].join("a", "b")
+[k.__name__ for k in xs[:2]]
+class K:
+    lib = json
+    def go(self): return self.lib.loads("[1, 2]")
+
+K().go()
+hasattr(m, "digits"), hasattr(xs[0], "gcd")
+math = 5
+xs[0].gcd(4, 6), math

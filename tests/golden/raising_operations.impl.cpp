@@ -240,7 +240,7 @@ str op(Int k, Int n, Int z, str s, list<Int> xs, double f)
         } else if (k == 38) {
             // L50: r = s.encode("ascii").decode()
             bytes tmp_27 = py::encode_ascii(s);  SNK_KEEP(tmp_27); SNK_CHECK_GC(50);
-            str tmp_28 = tmp_27.decode_utf8();
+            str tmp_28 = py::own::spent(tmp_27, tmp_27.decode_utf8());
                     SNK_KEEP(tmp_28); SNK_DROP(tmp_27); SNK_CHECK_GC(50);
             r = tmp_28;  SNK_KEEP(r); SNK_DROP(tmp_28);
         } else if (k == 39) {

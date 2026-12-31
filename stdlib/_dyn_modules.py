@@ -21,9 +21,11 @@ class module:
 _made = {}
 
 
-def module_of(name, get):
-    """The object of a module: one, wherever it is read."""
+def module_of(name, get, session=False):
+    """The object of a module: one, wherever it is read. session: the REPL's, whose `get` has more names than before."""
     found = _made.get(name)
     if found is None:
         found = _made[name] = module(name, get)
+    elif session:
+        found._snk_get = get
     return found

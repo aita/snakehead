@@ -2252,6 +2252,7 @@ Word set_inplace(Word s, Word t, std::int64_t code)
 }
 
 snakehead::Any to_any(Word w);
+void dyn_bump(Word d, Word key, Word v);
 Word from_any(const snakehead::Any& a);
 #if SNAKEHEAD_VM_BORDER
 snakehead::Any argument_over(Word w);   // (border.inc)
@@ -2808,7 +2809,7 @@ constexpr NativeEntry native_table[] = {
     {"str.title", NV(x) *r = of_str(as_str(a[0]).title()); NE},
     {"str.capitalize", NV(x) *r = of_str(as_str(a[0]).capitalize()); NE},
     {"list.pop", NV(x) *r = visit_list(a[0].p, [&](auto l) { return to_w(n > 1 ? l.pop(iv(a[1])) : l.pop()); }); NE},
-    {"dyn.bump", NV(x) snakehead::dyn::bump(to_any(a[0]), to_any(a[1]), to_any(a[2])); *r = wp(nullptr); NE},
+    {"dyn.bump", NV(x) dyn_bump(a[0], a[1], a[2]); *r = wp(nullptr); NE},
     {"dyn.has_vars", NV(x) *r = to_w(snakehead::dyn::has_vars(to_any(a[0]))); NE},
     {"dyn.note_vars", NV(x) snakehead::dyn::note_vars(to_any(a[0])); *r = wp(nullptr); NE},
     // (the VM's objects are not the runtime's: stdlib/_dyn_vars.py goes the general way)

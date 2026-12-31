@@ -1125,9 +1125,9 @@ struct SetAs {
         {
             const LockedRead hold(at(of));
             const auto& t = at(of)->table;
-            if (i < 0 || i >= static_cast<std::int64_t>(t.slots.size()) || t.slots[static_cast<std::size_t>(i)].at < 0)
+            if (i < 0 || i >= static_cast<std::int64_t>(t.slots.size()) || !t.slots[static_cast<std::size_t>(i)].live())
                 return false;
-            x.emplace(t.entries[static_cast<std::size_t>(t.slots[static_cast<std::size_t>(i)].at)].key);
+            x.emplace(t.entries[t.slots[static_cast<std::size_t>(i)].position()].key);
         }
         if (key != nullptr)
             *key = boxed_as<H>(*x);
@@ -1147,7 +1147,7 @@ struct SetAs {
             return 0;
         const auto& s = t.slots[static_cast<std::size_t>(i)];
         *hash = s.hash;
-        return s.at >= 0 ? 1 : s.at == t.dummy ? 2 : 0;
+        return s.live() ? 1 : s.at == t.dummy ? 2 : 0;
     }
     static bool fits(const Any& key, const Any&)
     {
@@ -1679,11 +1679,11 @@ S to_set_by(const Any& a, const char* type, Given how, F convert)
         const set<T> out;
         auto* const o = out.object();
         auto& t = o->table;
-        t.slots.assign(slots.size(), typename detail::SetTable<T>::Slot{t.unused, 0});
+        t.slots.assign_zero(slots.size());
         for (std::size_t i = 0; i < slots.size(); i++) {
             if (slots[i].state == 1) {
-                t.slots.in_place(i) = {static_cast<std::int64_t>(t.entries.size()), slots[i].hash};
                 t.entries.push_back({stored(o, T(made[Int(t.used)])), true});
+                t.slots.in_place(i) = {static_cast<std::int64_t>(t.entries.size()), slots[i].hash};
                 t.used++;
             } else if (slots[i].state == 2) {
                 t.slots.in_place(i) = {t.dummy, slots[i].hash};

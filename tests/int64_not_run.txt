@@ -15,6 +15,7 @@ dynamic_hash_of_large: hash() of an int past 64 bits
 dynamic_int_or_float: ints past 64 bits
 dynamic_int_or_float_more: ints past 64 bits
 dynamic_issubclass: decimal needs ints of any size
+dynamic_short_ways: it imports statistics, which needs ints of any size
 dynamic_statistics: decimal needs ints of any size
 dynamic_statistics_ints: it imports statistics, which needs ints of any size
 dynamic_statistics_kept: fractions needs ints of any size

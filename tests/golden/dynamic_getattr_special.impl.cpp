@@ -65,7 +65,7 @@ Point* Point::moved(Int by)
 }
 
 // L15: def got(o):
-Any got(Any o)
+SNK_SMALL Any got(Any o)
 {
     SNK_DEF("got", 15, Any);
 

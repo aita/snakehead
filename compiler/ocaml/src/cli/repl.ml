@@ -698,6 +698,7 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
   (* dynamic code (docs/design/microcontroller.md, 9.8) unless --typed *)
   if dynamic then Semantic.Dynamic.forced := [ file ];
   Semantic.Dynamic.late_names := dynamic;
+  if dynamic then Semantic.Module_values.session := file;
   Semantic.Class_consts.all_plain := true;
   Semantic.Class_consts.open_ended := true;
   let dev_out, dev_in = Unix.open_process cmd in
@@ -798,7 +799,7 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
       | A.FunctionDef _ | A.ClassDef _ -> []
       | _ -> List.concat_map (List.concat_map values) (W.blocks s) in
     let values = List.concat_map values p.body in
-    let place l = match chunk_at l with Some c -> (c.name, l - c.from + 1) | None -> ("<stdin>", l) in
+    let place l = if l >= Semantic.Module_values.first_line then ("<stdin>", 1) else match chunk_at l with Some c -> (c.name, l - c.from + 1) | None -> ("<stdin>", l) in
     let sources = if List.mem "lines" device.features then
         let used = List.filter_map chunk_at (first :: List.map (fun c -> c.first) p.redo) in
         List.filter_map (fun c -> if List.memq c used then Some (c.name, c.text) else None) !chunks
@@ -1168,7 +1169,9 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
       let l = { A.line = first; col = 0; end_line = last; end_col = 7 + String.length m } in
       let import n = { A.s = A.Import [ { A.aname = n; asname = Some "$reloaded"; alias_loc = l } ]; sloc = l } in
       let plan = { after; own = []; body = []; redo = List.map snd fresh; loose_here = []; reloads = import m :: List.map import (List.filter (( <> ) m) modules) } in
+      Repl_chunk.forget_values ();
       let back () =
+        Repl_chunk.forget_values ();
         Hashtbl.reset loaded; Hashtbl.iter (Hashtbl.replace loaded) before;
         Hashtbl.reset Vmgen.Chunk.device_modules; Hashtbl.iter (Hashtbl.replace Vmgen.Chunk.device_modules) names_before in
       match attempt plan ~first ~last with

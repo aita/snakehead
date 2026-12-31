@@ -22,7 +22,7 @@ file math.impl.cpp ../../../stdlib/math.py
 50 54 def sqrt(x: float, /) -> float:
 62 46 inf: Final = float("inf")
 70 47 nan: Final = float("nan")
-73 749 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+73 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
 78 46 inf: Final = float("inf")
 file compat.cppm compat.py
 file compat.impl.cpp compat.py

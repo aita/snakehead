@@ -45,7 +45,7 @@ namespace snk::math {
 namespace py = snakehead;
 using py::Int, py::ValueError, py::list, py::str;
 
-// L752: def comb(n: int, k: int, /) -> int:
+// L753: def comb(n: int, k: int, /) -> int:
 // Number of ways to choose k items from n items without repetition and without order.
 //
 // Evaluates to n! / (k! * (n - k)!) when k <= n and evaluates
@@ -62,14 +62,14 @@ Int comb(Int n, Int k)
     SNK_LIB_FRAME(Int);
 
     if (n < 0) {
-        // L766: raise ValueError("n must be a non-negative integer")
+        // L767: raise ValueError("n must be a non-negative integer")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("n must be a non-negative integer"))),
-                766);
+                767);
     }
     if (k < 0) {
-        // L768: raise ValueError("k must be a non-negative integer")
+        // L769: raise ValueError("k must be a non-negative integer")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("k must be a non-negative integer"))),
-                768);
+                769);
     }
     if (k > n) {
         return 0;
@@ -78,7 +78,7 @@ Int comb(Int n, Int k)
     Int r;
     if (n <= math::COMB_SMALL_) {
         py::replace(r, Int(1));
-        // L774: for i in range(k):
+        // L775: for i in range(k):
         //           r = r * (n - i) // (i + 1)
         Int i_from_1 = Int(0);
         Int i_to_1 = k;
@@ -100,7 +100,7 @@ Int comb(Int n, Int k)
         return r;
     }
     list<Int> comp;
-    // L781: [n - k + j for j in range(1, k + 1)]
+    // L782: [n - k + j for j in range(1, k + 1)]
     Int j_from_1 = Int(1);
     Int j_to_1 = k + 1;
     std::int64_t j_a_1 = 0;
@@ -119,12 +119,12 @@ Int comb(Int n, Int k)
         }
     }
     list<Int> factors = comp;
-    // L782: composite = [False] * (k + 1)
-    list<bool> value_1 = list<bool>::filled(k + 1, false);  SNK_CHECK(782);
+    // L783: composite = [False] * (k + 1)
+    list<bool> value_1 = list<bool>::filled(k + 1, false);  SNK_CHECK(783);
     list<bool> composite = value_1;
     Int first = py::own::add<1>(n - k, Int(1));
     Int e;
-    // L784: for p in range(2, k + 1):
+    // L785: for p in range(2, k + 1):
     //           if composite[p]:
     //               continue
     //           m = 2 * p
@@ -170,14 +170,14 @@ Int comb(Int n, Int k)
                     py::small(py::mod64(p_big_1.value() - (first % p_big_1).value(),
                     p_big_1.value()));
             while (e > 0) {
-                // L798: while e > 0 and factors[j] % p == 0:
+                // L799: while e > 0 and factors[j] % p == 0:
                 //           factors[j] //= p
                 //           e -= 1
                 while (true) {
                     bool and_1 = e > 0;
                     if (and_1) {
                         Int item_1{};
-                        SNK_REQUIRE(factors.item(j, item_1), 798);
+                        SNK_REQUIRE(factors.item(j, item_1), 799);
                         and_1 = item_1 % p_big_1 == 0;
                     }
                     if (!and_1)
@@ -207,14 +207,14 @@ Int comb(Int n, Int k)
             }
             Int j = py::small(py::mod64(p - (first % py::small(p)).value(), p));
             while (e > 0) {
-                // L798: while e > 0 and factors[j] % p == 0:
+                // L799: while e > 0 and factors[j] % p == 0:
                 //           factors[j] //= p
                 //           e -= 1
                 while (true) {
                     bool and_2 = e > 0;
                     if (and_2) {
                         Int item_2{};
-                        SNK_REQUIRE(factors.item(j, item_2), 798);
+                        SNK_REQUIRE(factors.item(j, item_2), 799);
                         and_2 = item_2 % py::small(p) == 0;
                     }
                     if (!and_2)

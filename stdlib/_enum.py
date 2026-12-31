@@ -77,7 +77,7 @@ def plain(v):
 
 
 def number(v) -> bool:
-    return isinstance(v, (int, float))
+    return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
 
 
 class IntEnum(Enum):

@@ -67,7 +67,7 @@ void main()
             py::line_arg(tmp_6));  SNK_DROP(snk_u, tmp_4, tmp_6); SNK_CHECK_GC(14);
     // L16: print("Ünï".encode("utf-8").decode("latin-1"))
     bytes tmp_7 = py::encode_utf8("Ünï");  SNK_KEEP(tmp_7); SNK_CHECK_GC(16);
-    py::print(tmp_7.decode_latin1());  SNK_DROP(tmp_7); SNK_CHECK_GC(16);
+    py::print(py::own::spent(tmp_7, tmp_7.decode_latin1()));  SNK_DROP(tmp_7); SNK_CHECK_GC(16);
     // L17: print(describe(b"\x00\x10\xab\xff"), b"".hex())
     str describe_1 = bytes_methods::describe(py::bytes_literal<"\000\020\253\377">());
             SNK_KEEP(describe_1); SNK_CHECK_GC(17);

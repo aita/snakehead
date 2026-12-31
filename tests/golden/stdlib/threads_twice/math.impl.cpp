@@ -123,7 +123,8 @@ double fsum(Iterator<double>* seq)
     //                   else:
     //                       partials.append(x)
     //                   n += 1
-    //           del partials[n:]
+    //           if n < len(partials):
+    //               del partials[n:]
     Iterator<double>* generator_1 = seq;
             SNK_ROOTS_IN(py::ctx(), partials, generator_1, (Int) j_from_1, (Int) j_to_1,
                     (py::RangeLoop<true>) j_range_1, (Int) j_big_1);
@@ -212,13 +213,15 @@ double fsum(Iterator<double>* seq)
                 n += 1;
             }
         }
-        partials.erase_slice(n, nullptr);  SNK_CHECK(651);
+        if (py::small(n) < py::len(partials)) {
+            partials.erase_slice(n, nullptr);  SNK_CHECK(652);
+        }
     }
             SNK_DROP(generator_1); SNK_CHECK(620);
     if (special_sum != 0.0) {
         if (py::math::isnan(inf_sum)) {
-            // L654: raise ValueError("-inf + inf in fsum")
-            SNK_RAISE(py::exception_with<ValueError>(py::box(str("-inf + inf in fsum"))), 654);
+            // L655: raise ValueError("-inf + inf in fsum")
+            SNK_RAISE(py::exception_with<ValueError>(py::box(str("-inf + inf in fsum"))), 655);
         }
         return special_sum;
     }

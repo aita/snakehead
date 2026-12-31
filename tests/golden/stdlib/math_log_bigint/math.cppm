@@ -110,7 +110,7 @@ SNK_SMALL double log10(std::variant<double, Int> x);
 
 namespace snk::math {
 
-// L726: def _bit_length(n: int) -> int:
+// L727: def _bit_length(n: int) -> int:
 // n.bit_length() of an n >= 0.
 SNK_SMALL Int _bit_length(Int n);
 

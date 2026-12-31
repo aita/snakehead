@@ -458,14 +458,16 @@ struct SetTable : std::conditional_t<atomic_operations && !plain_key<K>, TableVe
     using in_container = void;   // (container_of)
 #endif
     static constexpr std::uint64_t linear_probes = 9;
-    static constexpr std::int64_t unused = -1, dummy = -2;
+    static constexpr std::int64_t unused = 0, dummy = -1;
     struct Entry {
         K key;
         bool live;
     };
     struct Slot {
-        std::int64_t at;   // unused, dummy, or a position in entries
+        std::int64_t at;   // unused, dummy, or one more than a position in entries (zeroed storage is unused slots)
         std::int64_t hash;
+        bool live() const { return at > 0; }
+        std::size_t position() const { return static_cast<std::size_t>(at) - 1; }
     };
     HeapVec<Entry> entries;
     HeapVec<Slot> slots;      // empty: eight unused ones, made by the first add
@@ -518,12 +520,12 @@ struct SetTable : std::conditional_t<atomic_operations && !plain_key<K>, TableVe
     bool add(const K& key, std::int64_t h)
     {
         if (slots.empty())
-            slots.assign(8, Slot{unused, 0});
+            slots.assign_zero(8);
         Seek s = seek(key, h, true);
         while (s.what == Seek::Changed
                || (s.what == Seek::Free && s.dummy_slot >= 0 && slots[static_cast<std::size_t>(s.dummy_slot)].at != dummy)) {   // (an __eq__ took it)
             if (slots.empty())
-                slots.assign(8, Slot{unused, 0});
+                slots.assign_zero(8);
             s = seek(key, h, true);
         }
         if (s.what != Seek::Free)
@@ -544,7 +546,7 @@ struct SetTable : std::conditional_t<atomic_operations && !plain_key<K>, TableVe
         for (; i < n && used < 5; ++i) {
             const std::int64_t h = element_hash(from[i]);
             std::uint64_t perturb = static_cast<std::uint64_t>(h), at = perturb & 7;
-            while (small[at].at != unused && !(small[at].hash == h && key_equal(entries[static_cast<std::size_t>(small[at].at)].key, from[i]))) {
+            while (small[at].at != unused && !(small[at].hash == h && key_equal(entries[small[at].position()].key, from[i]))) {
                 perturb >>= 5;
                 at = (at * 5 + 1 + perturb) & 7;
             }
@@ -552,11 +554,11 @@ struct SetTable : std::conditional_t<atomic_operations && !plain_key<K>, TableVe
                 continue;
             (void)stored(this, from[i]);
             entries.push_back(Entry{from[i], true});
-            small[at] = Slot{used, h};
             used += 1;
+            small[at] = Slot{used, h};   // (its position, and one)
         }
         const bool full = used == 5;
-        slots.assign(full ? 32 : 8, Slot{unused, 0});
+        slots.assign_zero(full ? 32 : 8);
         for (std::size_t k = 0; k < 8; ++k)
             if (small[k].at != unused) {
                 if (full)
@@ -572,7 +574,7 @@ struct SetTable : std::conditional_t<atomic_operations && !plain_key<K>, TableVe
     void add_at(const Seek& s, const K& key, std::int64_t h)
     {
         if (slots.empty())
-            slots.assign(8, Slot{unused, 0});
+            slots.assign_zero(8);
         const std::int64_t at = place(key);
         used += 1;
         if (s.dummy_slot >= 0 && slots[static_cast<std::size_t>(s.dummy_slot)].at == dummy) {   // (an __eq__ after it may have filled it)
@@ -604,7 +606,7 @@ struct SetTable : std::conditional_t<atomic_operations && !plain_key<K>, TableVe
     void discard_at(std::size_t slot)
     {
         Slot& s = slots.in_place(slot);
-        Entry& e = entries.in_place(static_cast<std::size_t>(s.at));
+        Entry& e = entries.in_place(s.position());
         dropping(e.key);
         e.live = false;
         s = Slot{dummy, -1};
@@ -638,9 +640,9 @@ struct SetTable : std::conditional_t<atomic_operations && !plain_key<K>, TableVe
     void each(F&& f) const
     {
         for (std::size_t i = 0; i < slots.size(); ++i)
-            if (slots[i].at >= 0) {
+            if (slots[i].live()) {
                 const std::int64_t h = slots[i].hash;
-                const K key = entries[static_cast<std::size_t>(slots[i].at)].key;
+                const K key = entries[slots[i].position()].key;
                 if (!f(key, h))
                     return;
             }
@@ -664,7 +666,7 @@ struct SetTable : std::conditional_t<atomic_operations && !plain_key<K>, TableVe
             return;
         }
         if (slots.empty())
-            slots.assign(8, Slot{unused, 0});
+            slots.assign_zero(8);
         if (mask() == other.mask() && other.fill == other.used) {
             copy_slots(other);
             return;
@@ -741,7 +743,7 @@ struct SetTable : std::conditional_t<atomic_operations && !plain_key<K>, TableVe
     {
         table_moved(other.mask());
         slots.clear();
-        slots.assign(other.mask() + 1, Slot{unused, 0});
+        slots.assign_zero(other.mask() + 1);
         copy_slots(other);
         changed();
     }
@@ -805,9 +807,9 @@ private:
                 const Locked hold(this);
                 if (held) {
                     const Slot now = tables == made && !slots.empty() ? slots[p.j] : Slot{unused, 0};
-                    bool there = now.at >= 0 && now.hash == h;
+                    bool there = now.live() && now.hash == h;
                     if constexpr (std::is_pointer_v<K>)
-                        there = there && entries[static_cast<std::size_t>(now.at)].key == *held;
+                        there = there && entries[now.position()].key == *held;
                     else
                         there = there && now.at == held_at;
                     if (!there)
@@ -838,7 +840,7 @@ private:
                     if (s.at == dummy) {
                         p.last_dummy = static_cast<std::int64_t>(p.j);
                     } else if (s.hash == h) {
-                        held = entries[static_cast<std::size_t>(s.at)].key;
+                        held = entries[s.position()].key;
                         held_at = s.at;
                         break;
                     }
@@ -887,7 +889,7 @@ private:
                 }
                 if (s.hash != h)
                     continue;
-                const K held = entries[static_cast<std::size_t>(s.at)].key;
+                const K held = entries[s.position()].key;
                 if constexpr (std::is_pointer_v<K>)
                     if (held == key)   // the same object: no __eq__
                         return {Seek::Found, static_cast<std::size_t>(j), -1};
@@ -897,9 +899,9 @@ private:
                         return {Seek::Failed, 0, -1};
                     if (!(adding && equal)) {
                         const Slot now = tables == made ? slots[j] : Slot{unused, 0};
-                        bool kept = now.at >= 0 && now.hash == h;
+                        bool kept = now.live() && now.hash == h;
                         if constexpr (std::is_pointer_v<K>)
-                            kept = kept && entries[static_cast<std::size_t>(now.at)].key == held;
+                            kept = kept && entries[now.position()].key == held;
                         else
                             kept = kept && now.at == s.at;
                         if (!kept)
@@ -940,9 +942,9 @@ private:
         if (size == 8 && mask() == 7 && fill == used)
             return;
         HeapVec<Slot> fresh;
-        fresh.assign(size, Slot{unused, 0});
+        fresh.assign_zero(size);
         for (const Slot& s : slots)
-            if (s.at >= 0)
+            if (s.live())
                 insert_clean(fresh, s);
         table_moved(size - 1);
         slots.swap(fresh);
@@ -958,23 +960,23 @@ private:
         for (std::size_t i = 0; i < other.slots.size(); ++i) {
             const Slot s = other.slots[i];
             slots.in_place(i) = s;
-            if (s.at >= 0) {
+            if (s.live()) {
                 slots.in_place(i).at = unused;   // (place may move the entries the slots name)
-                slots.in_place(i).at = place(other.entries[static_cast<std::size_t>(s.at)].key);
+                slots.in_place(i).at = place(other.entries[s.position()].key);
                 ++used;
             }
         }
         fill = other.fill;
     }
 
-    // key among the entries, its position; the dead ones dropped when they are more than half
+    // key among the entries, what its slot has as `at`; the dead ones dropped when they are more than half
     std::int64_t place(const K& key)
     {
         (void)stored(this, key);   // the write barrier (and T7's store entry: the table is its set's member)
         if (entries.size() >= 16 && entries.size() > 2 * static_cast<std::size_t>(used) && !slots.empty())
             compact();
         entries.push_back(Entry{key, true});
-        return static_cast<std::int64_t>(entries.size() - 1);
+        return static_cast<std::int64_t>(entries.size());
     }
 
     void compact()
@@ -986,8 +988,8 @@ private:
         rearranging(this);
         entries.erase_if([](const Entry& e) { return !e.live; });
         for (Slot& s : slots)
-            if (s.at >= 0)
-                s.at = moved[static_cast<std::size_t>(s.at)];
+            if (s.live())
+                s.at = moved[s.position()] + 1;
     }
 };
 

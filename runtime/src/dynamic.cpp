@@ -3819,7 +3819,7 @@ constexpr std::uint64_t LINEAR_PROBES = 9;
 
 void table_reset(SetObj* s, std::uint64_t size)
 {
-    s->table.assign(static_cast<std::size_t>(size), SetSlot{});
+    s->table.assign_zero(static_cast<std::size_t>(size));   // (SetSlot{})
     s->mask = size - 1;
     s->tables++;
 }
@@ -4038,7 +4038,7 @@ void set_resize(SetObj* s, std::int64_t minused)
     if (size == 8 && s->mask == 7 && s->fill == s->used)
         return;   // no dummies, so nothing to do
     detail::HeapVec<SetSlot> table;
-    table.assign(static_cast<std::size_t>(size), SetSlot{});
+    table.assign_zero(static_cast<std::size_t>(size));
     for (const SetSlot& e : s->table)
         if (e.live())
             insert_clean(table, size - 1, e.key, e.hash);
@@ -11176,6 +11176,9 @@ namespace {
             return x;
         if (a->what == Answer::OfClass && a->field->set != &property_set)
             return of_class(o, a->field->get(o.object_unchecked()));
+        // (an attribute that may not be set, which is)
+        if (a->what != Answer::OfClass && a->field != nullptr && a->field->set != &property_set && a->field->has != nullptr && a->field->has(o.object_unchecked()))
+            return settled(field_get(a->field, o.object_unchecked()));
     }
     return run(Op::GetAttr, std::string_view(s.name, s.size), {o});
 }
@@ -11546,6 +11549,14 @@ Any getitem_other(Any a, Any key)
         } else if (a.type() == &ByteArrayObject::descriptor) {
             if (const std::int64_t b = bytearray::of_object(static_cast<ByteArrayObject*>(a.object_unchecked())).at_or_none(i); b >= 0) [[likely]]
                 return Any::of_int(Int(b));
+        }
+    }
+    // (a slice object: takes_slice)
+    if (key.kind() == Kind::Class && (a.type() == list_desc() || a.type() == &tuple_type || a.type() == &StrObject::descriptor)) {
+        if (const Answer* const m = answer_of("_snk_get"_site, key); m->plain && m->nparams == 1) {
+            Asking asking;
+            if (const Any r = m->call(key.object_unchecked(), &a); !said_no(asking, r))
+                return r;
         }
     }
     // (an object of a class of the program's own: none of the types that the rest asks for)
@@ -12105,6 +12116,16 @@ bool StarIter::next(Any& out)
     Any given;
     if (!next_of(it, given))
         return false;
+    if (given.type() == &tuple_type && is_func(f)) [[likely]] {
+        const LargeFrame frame(0);
+        if (!frame.in())
+            return false;
+        const auto& items = items_in(given)->items;
+        out = call_function(func_obj(f), items.begin(), items.size(), nullptr, 0, true);
+        if (raised_is<StopIteration>())
+            return detail::function_stopped(this, stop);
+        return !raised();
+    }
     // (a list may be changed by what is called: its items now)
     const list<Any> own = given.type() == &tuple_type ? list_of(given) : values_of(given);
     if (raised())

@@ -600,39 +600,52 @@ void append_code_point(std::string& out, char32_t c);   // UTF-8
 template <class Append>
 bool translate_text(std::string& out, const str& s, Append&& append, bool once = true)
 {
-    enum : unsigned char { Unknown, One, Dropped, Longer };
-    unsigned char kept[128] = {};
-    char to[128];
+    // of an ASCII character: the byte it becomes, and above it how many it becomes (0 or 1), or that it is to be asked
+    constexpr unsigned ask = 0x200;
+    std::uint16_t known[128];
+    std::fill(std::begin(known), std::end(known), static_cast<std::uint16_t>(ask));
     std::string text;
     const auto step = [&](char32_t c) {
         if (!once || c >= 128)
             return static_cast<bool>(append(out, c));
-        if (kept[c] == Unknown || kept[c] == Longer) {
-            text.clear();
-            if (!append(text, c))
-                return false;
-            kept[c] = text.size() == 1 ? One : text.empty() ? Dropped : Longer;
-            to[c] = text.empty() ? '\0' : text[0];
-            out += text;
-        } else if (kept[c] == One) {
-            out.push_back(to[c]);
+        if (known[c] < ask) {
+            if (known[c] != 0)
+                out.push_back(static_cast<char>(known[c] & 0xff));
+            return true;
         }
+        text.clear();
+        if (!append(text, c))
+            return false;
+        if (text.size() <= 1)
+            known[c] = text.empty() ? std::uint16_t{0} : static_cast<std::uint16_t>(0x100 | static_cast<unsigned char>(text[0]));
+        out += text;
         return true;
     };
     out.reserve(s.view().size());
     if (s.size() == Int(static_cast<std::int64_t>(s.view().size()))) {   // (ASCII alone)
         const std::string_view t = s.view();
         for (std::size_t i = 0; i < t.size();) {
-            // (a run of characters whose own is known and one: in their places at once)
-            char run[256];
-            const std::size_t most = (std::min)(t.size() - i, sizeof run);
+            // (a run of characters that are known: in their places at once, eight by eight)
+            char run[256 + 24];
             std::size_t n = 0;
-            for (; n < most && kept[static_cast<unsigned char>(t[i + n])] == One; ++n)
-                run[n] = to[static_cast<unsigned char>(t[i + n])];
+            while (n < 256 && t.size() - i >= 8) {
+                unsigned seen = 0;
+                std::size_t to = n;
+                for (std::size_t k = 0; k < 8; ++k) {
+                    const unsigned v = known[static_cast<unsigned char>(t[i + k])];
+                    seen |= v;
+                    run[to] = static_cast<char>(v);
+                    to += v >> 8;
+                }
+                if (seen >= ask)
+                    break;
+                n = to;
+                i += 8;
+            }
             out.append(run, n);
-            i += n;
-            if (n < most && !step(static_cast<unsigned char>(t[i++])))
-                return false;
+            for (const std::size_t end = (std::min)(t.size(), i + 8); i < end; ++i)
+                if (!step(static_cast<unsigned char>(t[i])))
+                    return false;
         }
         return true;
     }

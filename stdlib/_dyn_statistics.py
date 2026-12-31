@@ -11,6 +11,14 @@ is imported here.
 
 import math
 import statistics
+from typing import Any
+
+from snakehead.pragma import cpp
+
+
+# d[key] += n, 0 where d has no key
+@cpp("snakehead::dyn::bump", allocates="allocates")
+def _bump(d: Any, key: Any, n: Any, /) -> None: ...
 
 
 def _exact_ratio(x):
@@ -276,7 +284,7 @@ def _counts(data):
     x = None
     try:
         for x in data:
-            counts[x] = counts.get(x, 0) + 1
+            _bump(counts, x, 1)
     except TypeError:
         hash(x)  # (Counter's error for a value that has none)
         raise

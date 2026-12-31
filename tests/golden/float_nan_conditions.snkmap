@@ -6,7 +6,7 @@ file math.impl.cpp ../../stdlib/math.py
 64 564 def isfinite(x: float, /) -> bool:
 70 46 inf: Final = float("inf")
 78 47 nan: Final = float("nan")
-81 749 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+81 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
 86 46 inf: Final = float("inf")
 file float_nan_conditions.cppm float_nan_conditions.py
 file float_nan_conditions.impl.cpp float_nan_conditions.py

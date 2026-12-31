@@ -444,21 +444,47 @@ Any IntEnum::operator+(Any other)
 // L153: def __radd__(self, other):
 SNK_SMALL Any IntEnum::snk_u_ZuZuradd_Zu(Any other)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        if (py::dyn::is_a<IntEnum>(other)) {
+            if (!py::field_is_set(this, &Enum::fields_set_, 1))
+                break;
+            const Any _value_2 = this->_value_;
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(other, _value_2, left_1, right_1))
+                break;
+            const double real_4 = left_1 + right_1;
+            return py::box(real_4);
+        }
+        break;
+    }
+    while (true) {
+        if (py::dyn::is_a<IntEnum>(other)) {
+            if (!py::field_is_set(this, &Enum::fields_set_, 1))
+                break;
+            const Any _value_3 = this->_value_;
+            Any sum_1 = {};
+            if (!py::dyn::quick_add(other, _value_3, sum_1))
+                break;
+            return sum_1;
+        }
+        break;
+    }
     SNK_LIB_FRAME(Any);
-
     // L154: return other + self._value_ if number(other) else NotImplemented
-    Any value_2;  SNK_ROOTS_IN(py::ctx(), this, other, value_2);
+    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
     if (_enum::number(other)) {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 154);
         Any tmp_1 = py::dyn::add(other,
                 py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
                 SNK_CHECK(154);
-        value_2 = tmp_1;  SNK_KEEP(value_2);
+        value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(154);
-        value_2 = tmp_2;  SNK_KEEP(value_2);
+        value_1 = tmp_2;  SNK_KEEP(value_1);
     }
-    return value_2;
+    return value_1;
 }
 
 // L156: def __sub__(self, other):
@@ -486,21 +512,47 @@ Any IntEnum::operator-(Any other)
 // L159: def __rsub__(self, other):
 SNK_SMALL Any IntEnum::snk_u_ZuZursub_Zu(Any other)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        if (py::dyn::is_a<IntEnum>(other)) {
+            if (!py::field_is_set(this, &Enum::fields_set_, 1))
+                break;
+            const Any _value_2 = this->_value_;
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(other, _value_2, left_1, right_1))
+                break;
+            const double real_4 = left_1 - right_1;
+            return py::box(real_4);
+        }
+        break;
+    }
+    while (true) {
+        if (py::dyn::is_a<IntEnum>(other)) {
+            if (!py::field_is_set(this, &Enum::fields_set_, 1))
+                break;
+            const Any _value_3 = this->_value_;
+            Any sum_1 = {};
+            if (!py::dyn::quick_sub(other, _value_3, sum_1))
+                break;
+            return sum_1;
+        }
+        break;
+    }
     SNK_LIB_FRAME(Any);
-
     // L160: return other - self._value_ if number(other) else NotImplemented
-    Any value_2;  SNK_ROOTS_IN(py::ctx(), this, other, value_2);
+    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
     if (_enum::number(other)) {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 160);
         Any tmp_1 = py::dyn::sub(other,
                 py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
                 SNK_CHECK(160);
-        value_2 = tmp_1;  SNK_KEEP(value_2);
+        value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(160);
-        value_2 = tmp_2;  SNK_KEEP(value_2);
+        value_1 = tmp_2;  SNK_KEEP(value_1);
     }
-    return value_2;
+    return value_1;
 }
 
 // L162: def __mul__(self, other):
@@ -636,21 +688,39 @@ Any IntEnum::operator/(Any other)
 // L173: def __rtruediv__(self, other):
 SNK_SMALL Any IntEnum::snk_u_ZuZurtruediv_Zu(Any other)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        if (py::dyn::is_a<IntEnum>(other)) {
+            if (!py::field_is_set(this, &Enum::fields_set_, 1))
+                break;
+            const Any _value_1 = this->_value_;
+            double real_1 = 0.0;
+            if (!py::dyn::quick_real(other, real_1))
+                break;
+            double real_2 = 0.0;
+            if (!py::dyn::quick_real(_value_1, real_2))
+                break;
+            if (real_2 == 0.0)
+                break;
+            const double ratio_1 = real_1 / real_2;
+            return py::box(ratio_1);
+        }
+        break;
+    }
     SNK_LIB_FRAME(Any);
-
     // L174: return other / self._value_ if number(other) else NotImplemented
-    Any value_2;  SNK_ROOTS_IN(py::ctx(), this, other, value_2);
+    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
     if (_enum::number(other)) {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 174);
         Any tmp_1 = py::dyn::truediv(other,
                 py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
                 SNK_CHECK(174);
-        value_2 = tmp_1;  SNK_KEEP(value_2);
+        value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(174);
-        value_2 = tmp_2;  SNK_KEEP(value_2);
+        value_1 = tmp_2;  SNK_KEEP(value_1);
     }
-    return value_2;
+    return value_1;
 }
 
 // L176: def __floordiv__(self, other):
@@ -677,21 +747,39 @@ Any IntEnum::snk_u_ZuZufloordiv_Zu(Any other)
 // L179: def __rfloordiv__(self, other):
 SNK_SMALL Any IntEnum::snk_u_ZuZurfloordiv_Zu(Any other)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        if (py::dyn::is_a<IntEnum>(other)) {
+            if (!py::field_is_set(this, &Enum::fields_set_, 1))
+                break;
+            const Any _value_1 = this->_value_;
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(other, n_1))
+                break;
+            std::int64_t n_2 = 0;
+            if (!py::dyn::quick_small(_value_1, n_2))
+                break;
+            std::int64_t n_3 = 0;
+            if (!py::quick_floordiv(n_1, n_2, n_3))
+                break;
+            return py::box(Int(n_3));
+        }
+        break;
+    }
     SNK_LIB_FRAME(Any);
-
     // L180: return other // self._value_ if number(other) else NotImplemented
-    Any value_2;  SNK_ROOTS_IN(py::ctx(), this, other, value_2);
+    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
     if (_enum::number(other)) {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 180);
         Any tmp_1 = py::dyn::floordiv(other,
                 py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
                 SNK_CHECK(180);
-        value_2 = tmp_1;  SNK_KEEP(value_2);
+        value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(180);
-        value_2 = tmp_2;  SNK_KEEP(value_2);
+        value_1 = tmp_2;  SNK_KEEP(value_1);
     }
-    return value_2;
+    return value_1;
 }
 
 // L182: def __mod__(self, other):
@@ -718,21 +806,39 @@ Any IntEnum::snk_u_ZuZumod_Zu(Any other)
 // L185: def __rmod__(self, other):
 SNK_SMALL Any IntEnum::snk_u_ZuZurmod_Zu(Any other)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        if (py::dyn::is_a<IntEnum>(other)) {
+            if (!py::field_is_set(this, &Enum::fields_set_, 1))
+                break;
+            const Any _value_1 = this->_value_;
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(other, n_1))
+                break;
+            std::int64_t n_2 = 0;
+            if (!py::dyn::quick_small(_value_1, n_2))
+                break;
+            std::int64_t n_3 = 0;
+            if (!py::quick_mod(n_1, n_2, n_3))
+                break;
+            return py::box(Int(n_3));
+        }
+        break;
+    }
     SNK_LIB_FRAME(Any);
-
     // L186: return other % self._value_ if number(other) else NotImplemented
-    Any value_2;  SNK_ROOTS_IN(py::ctx(), this, other, value_2);
+    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
     if (_enum::number(other)) {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 186);
         Any tmp_1 = py::dyn::mod(other,
                 py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
                 SNK_CHECK(186);
-        value_2 = tmp_1;  SNK_KEEP(value_2);
+        value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(186);
-        value_2 = tmp_2;  SNK_KEEP(value_2);
+        value_1 = tmp_2;  SNK_KEEP(value_1);
     }
-    return value_2;
+    return value_1;
 }
 
 // L188: def __pow__(self, other):
@@ -800,21 +906,39 @@ Any IntEnum::snk_u_ZuZulshift_Zu(Any other)
 // L197: def __rlshift__(self, other):
 SNK_SMALL Any IntEnum::snk_u_ZuZurlshift_Zu(Any other)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        if (py::dyn::is_a<IntEnum>(other)) {
+            if (!py::field_is_set(this, &Enum::fields_set_, 1))
+                break;
+            const Any _value_1 = this->_value_;
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(other, n_1))
+                break;
+            std::int64_t n_2 = 0;
+            if (!py::dyn::quick_small(_value_1, n_2))
+                break;
+            std::int64_t n_3 = 0;
+            if (!py::quick_lshift(n_1, n_2, n_3))
+                break;
+            return py::box(Int(n_3));
+        }
+        break;
+    }
     SNK_LIB_FRAME(Any);
-
     // L198: return other << self._value_ if number(other) else NotImplemented
-    Any value_2;  SNK_ROOTS_IN(py::ctx(), this, other, value_2);
+    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
     if (_enum::number(other)) {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 198);
         Any tmp_1 = py::dyn::lshift(other,
                 py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
                 SNK_CHECK(198);
-        value_2 = tmp_1;  SNK_KEEP(value_2);
+        value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(198);
-        value_2 = tmp_2;  SNK_KEEP(value_2);
+        value_1 = tmp_2;  SNK_KEEP(value_1);
     }
-    return value_2;
+    return value_1;
 }
 
 // L200: def __rshift__(self, other):
@@ -841,21 +965,39 @@ Any IntEnum::snk_u_ZuZurshift_Zu(Any other)
 // L203: def __rrshift__(self, other):
 SNK_SMALL Any IntEnum::snk_u_ZuZurrshift_Zu(Any other)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        if (py::dyn::is_a<IntEnum>(other)) {
+            if (!py::field_is_set(this, &Enum::fields_set_, 1))
+                break;
+            const Any _value_1 = this->_value_;
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(other, n_1))
+                break;
+            std::int64_t n_2 = 0;
+            if (!py::dyn::quick_small(_value_1, n_2))
+                break;
+            std::int64_t n_3 = 0;
+            if (!py::quick_rshift(n_1, n_2, n_3))
+                break;
+            return py::box(Int(n_3));
+        }
+        break;
+    }
     SNK_LIB_FRAME(Any);
-
     // L204: return other >> self._value_ if number(other) else NotImplemented
-    Any value_2;  SNK_ROOTS_IN(py::ctx(), this, other, value_2);
+    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
     if (_enum::number(other)) {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 204);
         Any tmp_1 = py::dyn::rshift(other,
                 py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
                 SNK_CHECK(204);
-        value_2 = tmp_1;  SNK_KEEP(value_2);
+        value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(204);
-        value_2 = tmp_2;  SNK_KEEP(value_2);
+        value_1 = tmp_2;  SNK_KEEP(value_1);
     }
-    return value_2;
+    return value_1;
 }
 
 // L206: def __and__(self, other):
@@ -882,21 +1024,37 @@ Any IntEnum::snk_u_ZuZuand_Zu(Any other)
 // L209: def __rand__(self, other):
 SNK_SMALL Any IntEnum::snk_u_ZuZurand_Zu(Any other)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        if (py::dyn::is_a<IntEnum>(other)) {
+            if (!py::field_is_set(this, &Enum::fields_set_, 1))
+                break;
+            const Any _value_1 = this->_value_;
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(other, n_1))
+                break;
+            std::int64_t n_2 = 0;
+            if (!py::dyn::quick_small(_value_1, n_2))
+                break;
+            const std::int64_t n_3 = n_1 & n_2;
+            return py::box(Int(n_3));
+        }
+        break;
+    }
     SNK_LIB_FRAME(Any);
-
     // L210: return other & self._value_ if number(other) else NotImplemented
-    Any value_2;  SNK_ROOTS_IN(py::ctx(), this, other, value_2);
+    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
     if (_enum::number(other)) {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 210);
         Any tmp_1 = py::dyn::bit_and(other,
                 py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
                 SNK_CHECK(210);
-        value_2 = tmp_1;  SNK_KEEP(value_2);
+        value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(210);
-        value_2 = tmp_2;  SNK_KEEP(value_2);
+        value_1 = tmp_2;  SNK_KEEP(value_1);
     }
-    return value_2;
+    return value_1;
 }
 
 // L212: def __or__(self, other):
@@ -923,21 +1081,37 @@ Any IntEnum::snk_u_ZuZuor_Zu(Any other)
 // L215: def __ror__(self, other):
 SNK_SMALL Any IntEnum::snk_u_ZuZuror_Zu(Any other)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        if (py::dyn::is_a<IntEnum>(other)) {
+            if (!py::field_is_set(this, &Enum::fields_set_, 1))
+                break;
+            const Any _value_1 = this->_value_;
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(other, n_1))
+                break;
+            std::int64_t n_2 = 0;
+            if (!py::dyn::quick_small(_value_1, n_2))
+                break;
+            const std::int64_t n_3 = n_1 | n_2;
+            return py::box(Int(n_3));
+        }
+        break;
+    }
     SNK_LIB_FRAME(Any);
-
     // L216: return other | self._value_ if number(other) else NotImplemented
-    Any value_2;  SNK_ROOTS_IN(py::ctx(), this, other, value_2);
+    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
     if (_enum::number(other)) {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 216);
         Any tmp_1 = py::dyn::bit_or(other,
                 py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
                 SNK_CHECK(216);
-        value_2 = tmp_1;  SNK_KEEP(value_2);
+        value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(216);
-        value_2 = tmp_2;  SNK_KEEP(value_2);
+        value_1 = tmp_2;  SNK_KEEP(value_1);
     }
-    return value_2;
+    return value_1;
 }
 
 // L218: def __xor__(self, other):
@@ -964,21 +1138,37 @@ Any IntEnum::snk_u_ZuZuxor_Zu(Any other)
 // L221: def __rxor__(self, other):
 SNK_SMALL Any IntEnum::snk_u_ZuZurxor_Zu(Any other)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        if (py::dyn::is_a<IntEnum>(other)) {
+            if (!py::field_is_set(this, &Enum::fields_set_, 1))
+                break;
+            const Any _value_1 = this->_value_;
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(other, n_1))
+                break;
+            std::int64_t n_2 = 0;
+            if (!py::dyn::quick_small(_value_1, n_2))
+                break;
+            const std::int64_t n_3 = n_1 ^ n_2;
+            return py::box(Int(n_3));
+        }
+        break;
+    }
     SNK_LIB_FRAME(Any);
-
     // L222: return other ^ self._value_ if number(other) else NotImplemented
-    Any value_2;  SNK_ROOTS_IN(py::ctx(), this, other, value_2);
+    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
     if (_enum::number(other)) {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 222);
         Any tmp_1 = py::dyn::bit_xor(other,
                 py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
                 SNK_CHECK(222);
-        value_2 = tmp_1;  SNK_KEEP(value_2);
+        value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(222);
-        value_2 = tmp_2;  SNK_KEEP(value_2);
+        value_1 = tmp_2;  SNK_KEEP(value_1);
     }
-    return value_2;
+    return value_1;
 }
 
 // L224: def __divmod__(self, other):
@@ -2978,7 +3168,7 @@ SNK_SMALL Any plain(Any v)
 // L79: def number(v) -> bool:
 SNK_SMALL bool number(Any v)
 {
-    return py::dyn::is_int(v) || py::any_is_float(v);
+    return py::any_is_object<IntEnum>(v) || py::dyn::is_int(v) || py::any_is_float(v);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

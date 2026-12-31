@@ -8,7 +8,7 @@ file math.impl.cpp ../../stdlib/math.py
 75 406 return _floor(x)
 80 46 inf: Final = float("inf")
 88 47 nan: Final = float("nan")
-91 749 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+91 750 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
 96 46 inf: Final = float("inf")
 file dynamic_function_attributes.cppm dynamic_function_attributes.py
 31 61 class Has:

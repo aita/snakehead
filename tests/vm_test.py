@@ -623,6 +623,11 @@ def repl_reload(cmd: list[str], env: dict[str, str]) -> int:
         ("%reload json\n", ["%reload: json is a standard module"]),
         {"m3.py": "from enum import Enum\nclass E(Enum):\n    A = 1\ndef same(e: E) -> bool: return e == E.A\n"},
         ("import m3\ne = m3.E.A\nm3.same(e), m3.E.A is e\n%reload m3\nm3.same(m3.E.A), m3.E.A is e, m3.E(1) is m3.E.A\n", ["(True, True)", "(True, False, True)"]),
+        # (modules as values: one that another module of the session read, asked for names it does not write)
+        {"m4.py": "# snakehead: dynamic\nimport math\nx = math\ndef get(): return math\n", "m5.py": "k = 1\ndef f(): return k\n"},
+        ("import m4, m5\ny = m4.x\ny.floor(2.5)\nm4.get().ceil(2.5), y is m4.get()\ny.gcd(4, 6)\nz = m5\nz.f(), z.k\n", ["2", "(3, True)", "2", "(1, 1)"]),
+        {"m5.py": "k = 2\ndef f(): return k * 10\n"},
+        ("%reload m5\nz.f(), z.k, y.floor(3.5)\n", ["(20, 2, 3)"]),
     ]
     with tempfile.TemporaryDirectory() as d:
         p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, cwd=d, env=env)
