@@ -598,6 +598,7 @@ SNAKEHEAD_INLINE auto object_pointer(const T& c)   // a list, a dict, a set, a b
 }
 }  // namespace detail
 template <class A, class B>
+    requires(!std::is_same_v<A, Any> && !std::is_same_v<B, Any>)
 SNAKEHEAD_INLINE bool same_object(const A& a, const B& b)
 {
     return detail::object_pointer(a) == detail::object_pointer(b);

@@ -3491,4 +3491,19 @@ inline std::string repr_text(const Any& a) { return dyn::text(a, false); }
 // repr() of an Any the shared runtime makes itself (errors.cpp)
 std::string any_repr_text(const Any& a);
 
+// x is o, of an Any and an object of a class (or None): whether the Any holds that very object.
+template <class B>
+    requires(!std::is_same_v<B, Any>)
+SNAKEHEAD_INLINE bool same_object(const Any& a, const B& b)
+{
+    const auto p = detail::object_pointer(b);
+    return p != nullptr ? a.object() == static_cast<const Object*>(p) : a.kind() == Kind::None;
+}
+template <class B>
+    requires(!std::is_same_v<B, Any>)
+SNAKEHEAD_INLINE bool same_object(const B& b, const Any& a)
+{
+    return same_object(a, b);
+}
+
 }  // namespace snakehead

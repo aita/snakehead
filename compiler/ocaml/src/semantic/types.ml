@@ -2152,8 +2152,10 @@ let never_comes : (string -> A.loc -> bool) ref = ref (fun _ _ -> false)
 let proved_why : (string -> A.loc -> string) ref = ref (fun _ _ -> "")   (* what is there, for SNAKEHEAD_DYNAMIC_WHY=1 *)
 (* (the read is exact, an int is no float and a bool no int, and gives the object itself: a value that is not of the
    type, which would be a fault of the proof, is a TypeError, never another value) *)
+let plain_class = function TClass c -> c.ckind = CKPlain && not c.value && c.chost = None && unboxable (TClass c) = None | _ -> false
+let plain_object = function TOptional t | t -> plain_class t
 let read_as_proved ~target (e : expr) =
-  let same_object = function TClass c -> c.ckind = CKPlain && not c.value && c.chost = None && unboxable (TClass c) = None | _ -> false in
+  let same_object = plain_class in
   let bk = match target with
     | TInt | TFloat | TBool | TStr | TBytes -> Some (AnyGet target)
     | TArray _ -> Some (DynTo (target, LKeep))

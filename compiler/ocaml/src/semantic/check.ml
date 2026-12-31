@@ -4349,6 +4349,16 @@ and compare_checked fs loc ops xs =
     when mixed_now () && (let typed (x : expr) = match (x.ty, x.e) with (TTuple _ | TTupleOf _), TupleLit _ -> false | (TTuple _ | TTupleOf _), _ -> true | _ -> false in
                           typed x || typed y) ->
     error loc "`is` of a tuple with a type, which is no object"   (* (made into an Any it is a new one each time) *)
+  (* (an object of a class of the program, or None, beside an Any or another such: the pointers alone, and no Any is made) *)
+  | [ (A.Is | A.IsNot) as op ], [ x; y ]
+    when dynamic_now () && (match (x.ty, y.ty) with
+        | TAny, TAny -> false
+        | TAny, t | t, TAny -> plain_object t
+        | t, u -> plain_object t && plain_object u && (match (identity_class t, identity_class u) with
+            | Some a, Some b -> subclass a b || subclass b a
+            | _ -> false)) ->
+    let same = call_rt (runtime ~allocates:nothing ~level:Pure ~escape:ArgsPrinted (CFunc "snakehead::same_object")) TBool loc [ x; y ] in
+    if op = A.IsNot then mk (Not same) TBool loc else same
   | [ (A.Is | A.IsNot) as op ], [ x; y ] when x.ty = TAny || y.ty = TAny ->
     (* x is obj of an Any and an object: whether the box holds that very object *)
     let other = if x.ty = TAny then y else x in
