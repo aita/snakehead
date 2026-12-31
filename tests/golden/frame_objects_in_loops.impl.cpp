@@ -324,11 +324,11 @@ list<Int> f2(Int k)
 list<Int> f3(Int k)
 {
     SNK_DEF("f3", 70, list<Int>);
-    SNK_ROOTS(k, (py::stack<Node>) node_obj, (list<Int>) out_, (Node*) best, (Int) i_from_1,
-            (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    list<Int> out_;  SNK_KEEP(out_);
+    py::stack<Node> node_obj;
+    list<Int> out_;
+            SNK_ROOTS(k, node_obj, out_, (Node*) best, (Int) i_from_1, (Int) i_to_1,
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     Node* best = py::init_rooted(node_obj.make(), -1, nullptr);  SNK_KEEP(best); SNK_CHECK_GC(72);
     // L73: for i in range(k):
     //          c = Node(i * 7 % 5)
@@ -376,13 +376,12 @@ list<Int> f3(Int k)
 list<Int> f4(Int k)
 {
     SNK_DEF("f4", 81, list<Int>);
-    SNK_ROOTS(k, (py::stack<Node>) node_obj, (py::stack<Node>) node_obj_1, (list<Int>) out_,
-            (Node*) c, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-            (Int) old);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    py::stack<Node> node_obj_1;  SNK_KEEP(node_obj_1);
-    list<Int> out_;  SNK_KEEP(out_);
+    py::stack<Node> node_obj;
+    py::stack<Node> node_obj_1;
+    list<Int> out_;
+            SNK_ROOTS(k, node_obj, (py::stack<Node>) node_obj_1, out_, (Node*) c, (Int) i_from_1,
+                    (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Int) old);
     Node* c = py::init_rooted(node_obj.make(), 100, nullptr);  SNK_KEEP(c); SNK_CHECK_GC(83);
     // L84: for i in range(k):
     //          old = c.n
@@ -404,7 +403,7 @@ list<Int> f4(Int k)
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(84);
-            Int old = c->n;  SNK_KEEP(old);
+            Int old = c->n;  SNK_KEEP(old, node_obj_1);
             c = py::init_rooted(node_obj_1.make(), old + 1, nullptr);  SNK_KEEP(c); SNK_CHECK(86);
             out_.append(c->n);
             if (i_big_1 == 3) {
@@ -415,7 +414,7 @@ list<Int> f4(Int k)
                 SNK_GC();
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; i++) {  SNK_GC_POLL(84);
-            Int old = c->n;  SNK_KEEP(old);
+            Int old = c->n;  SNK_KEEP(old, node_obj_1);
             c = py::init_rooted(node_obj_1.make(), old + 1, nullptr);  SNK_KEEP(c); SNK_CHECK(86);
             out_.append(c->n);
             if (i == 3) {
@@ -432,12 +431,12 @@ list<Int> f4(Int k)
 list<Int> f5(Int k)
 {
     SNK_DEF("f5", 95, list<Int>);
-    SNK_ROOTS(k, (py::stack<Node>) node_obj, (list<Int>) out_, (Node*) c, (Int) i_from_1,
-            (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Int) floordiv_1,
-            (Int) floordiv_2);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    list<Int> out_;  SNK_KEEP(out_);
+    py::stack<Node> node_obj;
+    list<Int> out_;
+            SNK_ROOTS(k, node_obj, out_, (Node*) c, (Int) i_from_1, (Int) i_to_1,
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Int) floordiv_1,
+                    (Int) floordiv_2);
     Node* c = py::init_rooted(node_obj.make(), 0, nullptr);  SNK_KEEP(c); SNK_CHECK_GC(97);
     // L98: for i in range(k):
     //          try:
@@ -604,10 +603,10 @@ list<Int> f6(Int k)
 Int f7(Int k)
 {
     SNK_DEF("f7", 123, Int);
-    SNK_ROOTS(k, (py::stack<Keeper>) keeper_obj, (Int) t, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
-    py::stack<Keeper> keeper_obj;  SNK_KEEP(keeper_obj);
+    py::stack<Keeper> keeper_obj;
+            SNK_ROOTS(k, keeper_obj, (Int) t, (Int) i_from_1, (Int) i_to_1,
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     Keeper* kp = py::init_rooted(keeper_obj.make());  SNK_CHECK_GC(124);
     Int t = 0;  SNK_KEEP(t);
     // L126: for i in range(k):
@@ -667,18 +666,17 @@ Int f7(Int k)
 Int f9(Int k, Int depth)
 {
     SNK_DEF_RECURSIVE("f9", 144, Int);
-    SNK_ROOTS(k, depth, (py::stack<Node>) node_obj, (py::stack<Node>) node_obj_1, (Int) f9_1,
-            (Int) tmp_1);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    py::stack<Node> node_obj_1;  SNK_KEEP(node_obj_1);
+    py::stack<Node> node_obj;
+    py::stack<Node> node_obj_1;
+            SNK_ROOTS(k, depth, node_obj, (py::stack<Node>) node_obj_1, (Int) f9_1, (Int) tmp_1);
     Node* a = py::init_rooted(node_obj.make(), k, nullptr);  SNK_CHECK_GC(145);
     if (depth == 0) {
         return a->n;
     }
     // L148: b = Node(f9(k + 1, depth - 1))
     Int f9_1 = frame_objects_in_loops::f9(k + 1, depth - 1);
-            SNK_KEEP(f9_1); SNK_DROP(depth, k); SNK_CHECK(148);
+            SNK_KEEP(f9_1); SNK_DROP(depth, k); SNK_CHECK(148); SNK_KEEP(node_obj_1);
     Node* b = py::init_rooted(node_obj_1.make(), f9_1, nullptr);  SNK_CHECK_GC(148);
     // L149: return a.n * 3 + b.n + a.bump()
     Int tmp_1 = py::own::add<1>(a->n * 3, b->n);  SNK_KEEP(tmp_1);
@@ -690,19 +688,19 @@ Int f9(Int k, Int depth)
 str f10(Int k)
 {
     SNK_DEF("f10", 165, str);
-    SNK_ROOTS(k, (py::stack<P>) p_obj, (py::stack<P>) p_obj_1, (py::stack<P>) p_obj_2,
-            (py::stack<P>) p_obj_3, (py::stack<P>) p_obj_4, (py::stack<P>) p_obj_5,
-            (py::stack<P>) p_obj_6, (P*) p, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (P*) q, (P*) r, (P*) a, (P*) b,
-            (str) _format_1, (str) _format_2, (str) _format_3);
 
-    py::stack<P> p_obj;  SNK_KEEP(p_obj);
-    py::stack<P> p_obj_1;  SNK_KEEP(p_obj_1);
-    py::stack<P> p_obj_2;  SNK_KEEP(p_obj_2);
-    py::stack<P> p_obj_3;  SNK_KEEP(p_obj_3);
-    py::stack<P> p_obj_4;  SNK_KEEP(p_obj_4);
-    py::stack<P> p_obj_5;  SNK_KEEP(p_obj_5);
-    py::stack<P> p_obj_6;  SNK_KEEP(p_obj_6);
+    py::stack<P> p_obj;
+    py::stack<P> p_obj_1;
+    py::stack<P> p_obj_2;
+    py::stack<P> p_obj_3;
+    py::stack<P> p_obj_4;
+    py::stack<P> p_obj_5;
+    py::stack<P> p_obj_6;
+            SNK_ROOTS(k, p_obj, (py::stack<P>) p_obj_1, (py::stack<P>) p_obj_2,
+                    (py::stack<P>) p_obj_3, (py::stack<P>) p_obj_4, (py::stack<P>) p_obj_5,
+                    (py::stack<P>) p_obj_6, (P*) p, (Int) i_from_1, (Int) i_to_1,
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (P*) q, (P*) r, (P*) a, (P*) b,
+                    (str) _format_1, (str) _format_2, (str) _format_3);
     P* p = py::init_fresh(p_obj.make(), 0, 1);  SNK_KEEP(p); SNK_GC();
     // L167: for i in range(k):
     //           q = P(i, i + 1)
@@ -745,17 +743,18 @@ str f10(Int k)
             }
         }
     }
+            SNK_KEEP(p_obj_1);
     P* a = py::init_fresh(p_obj_1.make(), 1, 2);  SNK_KEEP(a); SNK_GC();
     P* b = a;  SNK_KEEP(b);
-    b->x = 9;
+    b->x = 9;  SNK_KEEP(p_obj_2);
     P* c = k > 100 ? py::init_fresh(p_obj_2.make(), 1, 2) : a;  SNK_DROP(k); SNK_GC_WITH(c);
     c->y = 7;
     // L179: return f"{p} {a} {b == P(9, 7)} {P(3, 4)} {P(1, 2) == P(1, 2)} {a is b}"
     str _format_1 = p->format_("");  SNK_KEEP(_format_1); SNK_DROP(p); SNK_CHECK(179);
-    str _format_2 = a->format_("");  SNK_KEEP(_format_2); SNK_CHECK(179);
-    bool tmp_1 = b->eq_(py::init_fresh(p_obj_3.make(), 9, 7));  SNK_GC();
+    str _format_2 = a->format_("");  SNK_KEEP(_format_2); SNK_CHECK(179); SNK_KEEP(p_obj_3);
+    bool tmp_1 = b->eq_(py::init_fresh(p_obj_3.make(), 9, 7));  SNK_GC(); SNK_KEEP(p_obj_4);
     str _format_3 = py::init_fresh(p_obj_4.make(), 3, 4)->format_("");
-            SNK_KEEP(_format_3); SNK_CHECK_GC(179);
+            SNK_KEEP(_format_3); SNK_CHECK_GC(179); SNK_KEEP(p_obj_5, p_obj_6);
     return py::format(_format_1, " ", _format_2, " ", tmp_1, " ", _format_3, " ",
             py::init_fresh(p_obj_5.make(), 1, 2)->eq_(py::init_fresh(p_obj_6.make(), 1, 2)), " ",
             py::same_object(a, b));
@@ -765,11 +764,9 @@ str f10(Int k)
 list<Int> f11(Int k)
 {
     SNK_DEF("f11", 182, list<Int>);
-    SNK_ROOTS((py::stack<Node>) node_obj, (list<Int>) out_, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Node*) a, (Node*) b);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    list<Int> out_;  SNK_KEEP(out_);
+    py::stack<Node> node_obj;
+    list<Int> out_;
     // L184: for i in range(k):
     //           a = Node(i)
     //           b = a
@@ -785,11 +782,12 @@ list<Int> f11(Int k)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(k, out_, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;
+                SNK_ROOTS((py::stack<Node>) node_obj, out_, i_range_1, i_big_1, (Node*) a,
+                        (Node*) b);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(184);
             Node* a = py::init_rooted(py::make<Node>(), i_big_1, nullptr);  SNK_CHECK(185);
@@ -799,7 +797,7 @@ list<Int> f11(Int k)
             out_.append(py::own::add<1>(a->n * 100, b->n));
             for (std::int64_t j = 0; j < 2; ) {  SNK_GC_POLL(189);
                 const std::int64_t j_end_2 = py::range_block_end(j, 2, 1);
-                for (; j < j_end_2; j++) {  SNK_GC();
+                for (; j < j_end_2; j++) {  SNK_GC(); SNK_KEEP(node_obj);
                     b = py::init_rooted(node_obj.make(), py::small(j) + a->n, nullptr);
                             SNK_KEEP(b); SNK_CHECK(190);
                     a->tags = py::stored<list<Int>>(a, b->tags);
@@ -809,7 +807,7 @@ list<Int> f11(Int k)
             out_.append(py::list_sum(a->tags));  SNK_DROP(a);
         }
                 SNK_GC();
-    } else {
+    } else {  SNK_ROOTS((py::stack<Node>) node_obj, out_, (Node*) a, (Node*) b);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(184);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
@@ -820,7 +818,7 @@ list<Int> f11(Int k)
                 out_.append(py::own::add<1>(a->n * 100, b->n));
                 for (std::int64_t j = 0; j < 2; ) {  SNK_GC_POLL(189);
                     const std::int64_t j_end_1 = py::range_block_end(j, 2, 1);
-                    for (; j < j_end_1; j++) {  SNK_GC();
+                    for (; j < j_end_1; j++) {  SNK_GC(); SNK_KEEP(node_obj);
                         b = py::init_rooted(node_obj.make(), py::small(j) + a->n, nullptr);
                                 SNK_KEEP(b); SNK_CHECK(190);
                         a->tags = py::stored<list<Int>>(a, b->tags);
@@ -838,17 +836,17 @@ list<Int> f11(Int k)
 list<Int> f12(Int k)
 {
     SNK_DEF("f12", 196, list<Int>);
-    SNK_ROOTS(k, (py::stack<Node>) node_obj, (list<Int>) out_, (Node*) n, (Int) i);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    list<Int> out_;  SNK_KEEP(out_);
-    Node* n = nullptr;  SNK_KEEP(n);
-    Int i = 0;  SNK_KEEP(i);
+    py::stack<Node> node_obj;
+    list<Int> out_;
+    Node* n = nullptr;
+    Int i = 0;  SNK_ROOTS(k, (py::stack<Node>) node_obj, out_, n, i);
     while (true) {  SNK_GC_POLL(200);
         if (n != none && static_cast<std::int64_t>(n->n.low_bits() & 3ULL) == 3) {
             out_.append(n->n);
             break;
         }
+                SNK_KEEP(node_obj);
         n = py::init_rooted(node_obj.make(), i, nullptr);  SNK_KEEP(n); SNK_CHECK(204);
         i += 1;  SNK_KEEP(i);
         if (i > k) {
@@ -863,12 +861,12 @@ list<Int> f12(Int k)
 Int f13(Int k)
 {
     SNK_DEF("f13", 212, Int);
-    SNK_ROOTS(k, (py::stack<Node>) node_obj, (py::stack<Node>) node_obj_1, (Node*) c,
-            (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-            (Node*) node_1, (Node*) node_2);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    py::stack<Node> node_obj_1;  SNK_KEEP(node_obj_1);
+    py::stack<Node> node_obj;
+    py::stack<Node> node_obj_1;
+            SNK_ROOTS(k, node_obj, (py::stack<Node>) node_obj_1, (Node*) c, (Int) i_from_1,
+                    (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Node*) node_1,
+                    (Node*) node_2);
     Node* c = py::init_rooted(node_obj.make(), 0, nullptr);  SNK_KEEP(c); SNK_CHECK_GC(213);
     // L214: for i in range(k):
     //           c = Node(c.n + i)
@@ -901,7 +899,7 @@ Int f13(Int k)
     // L216: e = Node(1, Node(2, Node(3)))
     Node* node_1 = py::init_rooted(py::make<Node>(), 3, nullptr);  SNK_KEEP(node_1); SNK_CHECK(216);
     Node* node_2 = py::init_rooted(py::make<Node>(), 2, node_1);
-            SNK_KEEP(node_2); SNK_DROP(node_1); SNK_CHECK(216);
+            SNK_KEEP(node_2); SNK_DROP(node_1); SNK_CHECK(216); SNK_KEEP(node_obj_1);
     Node* e = py::init_rooted(node_obj_1.make(), 1, node_2);  SNK_DROP(node_2); SNK_CHECK_GC(216);
     // L217: assert e.next is not None and e.next.next is not None
     bool and_1 = e->next != none;
@@ -924,13 +922,12 @@ Int f13(Int k)
 list<Int> f14(Int k)
 {
     SNK_DEF("f14", 221, list<Int>);
-    SNK_ROOTS(k, (py::stack<Node>) node_obj, (py::stack<Node>) node_obj_1, (list<Int>) out_,
-            (Node*) n, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
-            (Int) i_big_1);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    py::stack<Node> node_obj_1;  SNK_KEEP(node_obj_1);
-    list<Int> out_;  SNK_KEEP(out_);
+    py::stack<Node> node_obj;
+    py::stack<Node> node_obj_1;
+    list<Int> out_;
+            SNK_ROOTS(k, node_obj, (py::stack<Node>) node_obj_1, out_, (Node*) n, (Int) i_from_1,
+                    (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     Node* n = py::init_rooted(node_obj.make(), 5, nullptr);  SNK_KEEP(n); SNK_CHECK_GC(223);
     // L224: for i in range(k):
     //           for j in range(3):
@@ -954,7 +951,7 @@ list<Int> f14(Int k)
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(224);
             for (std::int64_t j = 0; j < 3; ) {  SNK_GC_POLL(225);
                 const std::int64_t j_end_2 = py::range_block_end(j, 3, 1);
-                for (; j < j_end_2; j++) {  SNK_GC();
+                for (; j < j_end_2; j++) {  SNK_GC(); SNK_KEEP(node_obj_1);
                     n = py::init_rooted(node_obj_1.make(), i_big_1 * py::small(j), nullptr);
                             SNK_KEEP(n); SNK_CHECK(226);
                     if (j == 1) {
@@ -972,7 +969,7 @@ list<Int> f14(Int k)
             for (; i < i_end_1; i++) {  SNK_GC();
                 for (std::int64_t j = 0; j < 3; ) {  SNK_GC_POLL(225);
                     const std::int64_t j_end_1 = py::range_block_end(j, 3, 1);
-                    for (; j < j_end_1; j++) {  SNK_GC();
+                    for (; j < j_end_1; j++) {  SNK_GC(); SNK_KEEP(node_obj_1);
                         n = py::init_rooted(node_obj_1.make(), Int(i) * py::small(j), nullptr);
                                 SNK_KEEP(n); SNK_CHECK(226);
                         if (j == 1) {
@@ -1043,13 +1040,13 @@ list<Int> f15(Int k)
 list<Int> f16(Int k)
 {
     SNK_DEF("f16", 257, list<Int>);
-    SNK_ROOTS(k, (py::stack<Node>) node_obj, (py::stack<Ctx>) ctx_obj, (list<Int>) out_, (Node*) m,
-            (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-            (Node*) node_1, (Node*) n, (Node*) node_2, (Node*) n_2);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    py::stack<Ctx> ctx_obj;  SNK_KEEP(ctx_obj);
-    list<Int> out_;  SNK_KEEP(out_);
+    py::stack<Node> node_obj;
+    py::stack<Ctx> ctx_obj;
+    list<Int> out_;
+            SNK_ROOTS(k, node_obj, (py::stack<Ctx>) ctx_obj, out_, (Node*) m, (Int) i_from_1,
+                    (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Node*) node_1,
+                    (Node*) n, (Node*) node_2, (Node*) n_2);
     Node* m = py::init_rooted(node_obj.make(), 77, nullptr);  SNK_KEEP(m); SNK_CHECK_GC(259);
     // L260: for i in range(k):
     //           with Ctx(Node(i)) as n:
@@ -1076,7 +1073,7 @@ list<Int> f16(Int k)
             //           out.append(10 // (i - 1))
             Node* node_1 = py::init_rooted(py::make<Node>(), i_big_1, nullptr);
                     SNK_KEEP(node_1); SNK_CHECK(261);
-            {
+            {  SNK_KEEP(ctx_obj);
                 auto&& held = py::init(ctx_obj.make(), node_1);
                 SNK_WITH(held, 261, Node* n) {
                             SNK_KEEP(n);
@@ -1102,7 +1099,7 @@ list<Int> f16(Int k)
                 //           out.append(10 // (i - 1))
                 Node* node_2 = py::init_rooted(py::make<Node>(), i, nullptr);
                         SNK_KEEP(node_2); SNK_CHECK(261);
-                {
+                {  SNK_KEEP(ctx_obj);
                     auto&& held_2 = py::init(ctx_obj.make(), node_2);
                     SNK_WITH(held_2, 261, Node* n) {
                                 SNK_KEEP_AS(n_2, n);

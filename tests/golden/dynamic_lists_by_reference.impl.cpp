@@ -193,14 +193,14 @@ void clear_closure_4::operator()(list<Int> l)
 void main()
 {
     SNK_DEF("main", 50, void);
-    SNK_ROOTS((py::stack<T>) t_obj, (Any) r, (list<Int>) xs, (Any) tmp_1, (Any) held54, (Any) tmp_2,
-            (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Int) tmp_6, (Any) tmp_7, (C*) c,
-            (list<C*>) snk_u, (C*) item_1, (Any) tmp_8, (Any) tmp_9, (fn<void(list<Int>)>) srt,
-            (fn<Int(list<Int>)>) walk, (Int) result_1, (fn<Any(Any)>) back,
-            (fn<void(list<Int>)>) clear);
 
-    py::stack<T> t_obj;  SNK_KEEP(t_obj);
-    Any r = py::dyn::unbound();  SNK_KEEP(r);
+    py::stack<T> t_obj;
+    Any r = py::dyn::unbound();
+            SNK_ROOTS(t_obj, r, (list<Int>) xs, (Any) tmp_1, (Any) held54, (Any) tmp_2, (Any) tmp_3,
+                    (Any) tmp_4, (Any) tmp_5, (Int) tmp_6, (Any) tmp_7, (C*) c, (list<C*>) snk_u,
+                    (C*) item_1, (Any) tmp_8, (Any) tmp_9, (fn<void(list<Int>)>) srt,
+                    (fn<Int(list<Int>)>) walk, (Int) result_1, (fn<Any(Any)>) back,
+                    (fn<void(list<Int>)>) clear);
     T* t = py::init_rooted(t_obj.make());  SNK_CHECK_GC(51);
     list<Int> xs{1, 2};  SNK_KEEP(xs);
     // L53: r = grow(xs, 7)

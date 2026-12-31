@@ -101,9 +101,8 @@ SNK_SMALL Optional<Int> maybe_int(Int n)
 void garbage()
 {
     SNK_DEF("garbage", 238, void);
-    SNK_ROOTS((py::stack<Vector<Obj*>>) vector_obj, (list<Held<Eq*>*>) held, (Obj*) o);
 
-    py::stack<Vector<Obj*>> vector_obj;  SNK_KEEP(vector_obj);
+    py::stack<Vector<Obj*>> vector_obj;  SNK_ROOTS(vector_obj, (list<Held<Eq*>*>) held, (Obj*) o);
     Vector<Obj*>* v = py::init_rooted(vector_obj.make(), 2);  SNK_CHECK_GC(240);
     list<Held<Eq*>*> held;  SNK_KEEP(held);
     Obj* o;
@@ -301,29 +300,31 @@ str lambda_closure_17::operator()(Optional<Int> x)
 void main()
 {
     SNK_DEF("main", 263, void);
-    SNK_ROOTS((py::stack<Node<Eq*>>) node_obj, (list<Obj*>) xs, (fn<str(Obj*)>) show,
-            (list<Eq*>) xs_1, (fn<str(Eq*)>) show_1, (list<Int>) xs_2,
-            (fn<str(Optional<Int>)>) show_2, (list<str>) xs_3, (fn<str(Optional<str>)>) show_3,
-            (list<double>) xs_4, (fn<str(Optional<double>)>) show_4, (list<bool>) xs_5,
-            (fn<str(Optional<bool>)>) show_5, (list<Color>) xs_6, (fn<str(Optional<Color>)>) show_6,
-            (list<Pt>) xs_7, (fn<str(Optional<Pt>)>) show_7, (list<list<Int>>) xs_8,
-            (fn<str(Optional<list<Int>>)>) show_8, (list<Optional<Int>>) some, (list<Eq*>) objs,
-            (list<std::variant<Int, str>>) mixed,
-            (list<std::variant<Int, str, std::monostate>>) three, (Optional<Int>) first_or_1,
-            (Obj*) first_or_2, (Eq*) x, (fn<str(Eq*)>) f_1, (str) through_1, (Optional<Int>) x_1,
-            (fn<str(Optional<Int>)>) f_2, (str) through_2, (Optional<Pt>) first_or_3,
-            (Optional<Pt>) first_or_4, (dict<Optional<Pt>, Int>) snk_u_1,
-            (Optional<Int>) first_or_5, (Optional<Int>) first_or_6, (Int) item_1, (fn<Int(Int)>) f,
-            (str) text_1, (str) text_2, (Held<Eq*>*) held, (Held<Eq*>*) other, (Held<Int>*) ints,
-            (Held<double>*) floats, (Held<Color>*) colors, (Held<str>*) strs,
-            (list<Node<str>*>) print_arg3, (Node<double>*) print_arg4, (Node<Color>*) print_arg5,
-            (Node<list<Int>>*) print_arg6, (str) print_text3);
 
-    py::stack<Node<Eq*>> node_obj;  SNK_KEEP(node_obj);
+    py::stack<Node<Eq*>> node_obj;
     // L264: drive("Obj", [Obj(1), Obj(2), Obj(3)], lambda x: repr(x))
     list<Obj*> xs = list<Obj*>{py::init(py::make<Obj>(), 1), py::init(py::make<Obj>(), 2),
-            py::init(py::make<Obj>(), 3)};  SNK_KEEP(xs);
-    fn<str(Obj*)> show = lambda_closure_3{};  SNK_KEEP(show);
+            py::init(py::make<Obj>(), 3)};
+    fn<str(Obj*)> show = lambda_closure_3{};
+            SNK_ROOTS((py::stack<Node<Eq*>>) node_obj, xs, show, (list<Eq*>) xs_1,
+                    (fn<str(Eq*)>) show_1, (list<Int>) xs_2, (fn<str(Optional<Int>)>) show_2,
+                    (list<str>) xs_3, (fn<str(Optional<str>)>) show_3, (list<double>) xs_4,
+                    (fn<str(Optional<double>)>) show_4, (list<bool>) xs_5,
+                    (fn<str(Optional<bool>)>) show_5, (list<Color>) xs_6,
+                    (fn<str(Optional<Color>)>) show_6, (list<Pt>) xs_7,
+                    (fn<str(Optional<Pt>)>) show_7, (list<list<Int>>) xs_8,
+                    (fn<str(Optional<list<Int>>)>) show_8, (list<Optional<Int>>) some,
+                    (list<Eq*>) objs, (list<std::variant<Int, str>>) mixed,
+                    (list<std::variant<Int, str, std::monostate>>) three,
+                    (Optional<Int>) first_or_1, (Obj*) first_or_2, (Eq*) x, (fn<str(Eq*)>) f_1,
+                    (str) through_1, (Optional<Int>) x_1, (fn<str(Optional<Int>)>) f_2,
+                    (str) through_2, (Optional<Pt>) first_or_3, (Optional<Pt>) first_or_4,
+                    (dict<Optional<Pt>, Int>) snk_u_1, (Optional<Int>) first_or_5,
+                    (Optional<Int>) first_or_6, (Int) item_1, (fn<Int(Int)>) f, (str) text_1,
+                    (str) text_2, (Held<Eq*>*) held, (Held<Eq*>*) other, (Held<Int>*) ints,
+                    (Held<double>*) floats, (Held<Color>*) colors, (Held<str>*) strs,
+                    (list<Node<str>*>) print_arg3, (Node<double>*) print_arg4,
+                    (Node<Color>*) print_arg5, (Node<list<Int>>*) print_arg6, (str) print_text3);
     generic_optional::drive<Obj*>("Obj", xs, show);  SNK_CHECK(264);
     // L265: drive("Eq", [Eq(1), Eq(2), Eq(1)], lambda x: repr(x))
     list<Eq*> xs_1 = list<Eq*>{py::init(py::make<Eq>(), 1), py::init(py::make<Eq>(), 2),
@@ -474,7 +475,7 @@ void main()
             SNK_DROP(colors, floats); SNK_CHECK_GC(298);
     Held<str>* strs = py::init(py::make<Held<str>>(), Optional<str>{py::some, "a"},
             std::pair<Optional<str>, Int>{Optional<str>{py::nothing}, 1}, list<Optional<str>>());
-            SNK_KEEP(strs); SNK_GC();
+            SNK_KEEP(strs); SNK_GC(); SNK_KEEP(node_obj);
     // L300: print(ints, strs, Node(Eq(1), None, None), [Node("a", "b", None)], Node(1.5, 2.5,
     //         None), Node(Color.RED, None, None), Node([1], [2], None))
     Node<Eq*>* print_arg2 = py::init(node_obj.make(), py::init(py::make<Eq>(), 1), nullptr,

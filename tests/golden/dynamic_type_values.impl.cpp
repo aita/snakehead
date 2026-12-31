@@ -54,17 +54,17 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_name_1{"__name__"};
-            SNK_ROOTS((py::stack<Q>) q_obj, (Any) held16, (Any) held16_2, (P*) make_1, (Any) tmp_3,
-                    (Any) tmp_4);
-    py::stack<Q> q_obj;  SNK_KEEP(q_obj);
+    py::stack<Q> q_obj;
     dynamic_type_values::t = py::stored_global<Any>(py::dyn::unbound());
 
     dynamic_type_values::t = py::stored_global<Any>(py::box(&Q::descriptor));  SNK_GC();
+            SNK_ROOTS((py::stack<Q>) q_obj, (Any) held16, (Any) held16_2, (P*) make_1, (Any) tmp_3,
+                    (Any) tmp_4);
     // L16: print(t.__name__, t)
     Any held16 = py::dyn::getattr(site_name_1, dynamic_type_values::t);
             SNK_KEEP(held16); SNK_CHECK(16);
     Any held16_2 = dynamic_type_values::t;  SNK_KEEP(held16_2);
-    py::print(held16, held16_2);  SNK_CHECK_GC(16);
+    py::print(held16, held16_2);  SNK_CHECK_GC(16); SNK_KEEP(q_obj);
     // L17: print(type(Q(1)) is t, t == Q, t is P)
     bool tmp_1 = py::dyn::is_same(py::box(py::type_of(py::init(q_obj.make(), 1))),
             dynamic_type_values::t);  SNK_CHECK_GC(17);

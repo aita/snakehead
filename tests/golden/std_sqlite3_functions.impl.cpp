@@ -195,10 +195,9 @@ Any lambda_closure_7::operator()()
 Any q(str s, tuple_of<Any> _dyn_p)
 {
     SNK_DEF("q", 16, Any);
-    SNK_ROOTS(s, (py::stack<py::fn_object<fn<Any()>, lambda_closure_7>>) lambda_frame, (Any) p);
 
-    py::stack<py::fn_object<fn<Any()>, lambda_closure_7>> lambda_frame;  SNK_KEEP(lambda_frame);
-    Any p = py::box(_dyn_p);  SNK_KEEP(p); SNK_GC();
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_7>> lambda_frame;
+    Any p = py::box(_dyn_p);  SNK_GC_WITH(s, _dyn_p, p);  SNK_ROOTS(s, lambda_frame, p);
     // L16: return show(lambda: con.execute(s, p).fetchall())
     std_sqlite3_functions::show(py::in_frame(lambda_frame.make(lambda_closure_7{s, p})));
             SNK_DROP(p, s); SNK_CHECK(16);

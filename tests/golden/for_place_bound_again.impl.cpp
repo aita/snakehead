@@ -194,16 +194,15 @@ Int of_module()
 void main()
 {
     SNK_DEF("main", 81, void);
-    SNK_ROOTS((py::stack<World>) world_obj, (py::stack<World>) world_obj_1,
-            (py::stack<Pile<str>>) pile_obj, (Int) run_1, (list<str>) comp, (Int) local_1,
-            (Int) numbered_1, (str) keys_1);
 
-    py::stack<World> world_obj;  SNK_KEEP(world_obj);
-    py::stack<World> world_obj_1;  SNK_KEEP(world_obj_1);
-    py::stack<Pile<str>> pile_obj;  SNK_KEEP(pile_obj);
+    py::stack<World> world_obj;
+    py::stack<World> world_obj_1;
+    py::stack<Pile<str>> pile_obj;
+            SNK_ROOTS(world_obj, (py::stack<World>) world_obj_1, (py::stack<Pile<str>>) pile_obj,
+                    (Int) run_1, (list<str>) comp, (Int) local_1, (Int) numbered_1, (str) keys_1);
     // L82: print(World(3000).run(), World(8).big())
     World* world_1 = py::init_rooted(world_obj.make(), 3000);  SNK_CHECK_GC(82);
-    Int run_1 = world_1->run();  SNK_KEEP(run_1); SNK_CHECK(82);
+    Int run_1 = world_1->run();  SNK_KEEP(run_1); SNK_CHECK(82); SNK_KEEP(world_obj_1);
     World* world_2 = py::init_rooted(world_obj_1.make(), 8);  SNK_CHECK_GC(82);
     Int big_1 = world_2->big();  SNK_CHECK(82);
     py::print(run_1, big_1);  SNK_CHECK_GC(82);
@@ -213,6 +212,7 @@ void main()
         str value_1 = py::to_str(Int(i)) * 3;  SNK_CHECK(83);
         comp.append(value_1);
     }
+            SNK_KEEP(pile_obj);
     list<str> walk_1 = py::init(pile_obj.make(), comp)->walk();
             SNK_DROP(comp); SNK_CHECK(83); SNK_GC_WITH(walk_1);
     py::print(walk_1);  SNK_CHECK_GC(83);

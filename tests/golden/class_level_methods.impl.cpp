@@ -743,34 +743,36 @@ Temperature* lambda_closure_1::operator()()
 void main()
 {
     SNK_DEF("main", 189, void);
-    SNK_ROOTS((py::stack<Point>) point_obj, (py::stack<Point>) point_obj_1,
-            (py::stack<Counter>) counter_obj, (py::stack<Counter>) counter_obj_1,
-            (py::stack<Sub>) sub_obj, (py::stack<Sub>) sub_obj_1, (py::stack<Sub>) sub_obj_2,
-            (str) names_1, (Temperature*) t, (str) show_1, (Temperature*) zero_1,
-            (Temperature*) zero_2, (Temperature*) from_fahrenheit_1, (py::shadow::ErasedWide) held,
-            (Temperature*) x, (str) show_2, (Temperature*) zero_3, (str) show_3, (list<str>) comp,
-            (list<str>) comp_2, (list<Temperature*>) many_2, (Temperature*) m_2, (Shape*) shape_1,
-            (Square*) square_1, (Unit*) unit_1, (Shape*) build_1, (list<Shape*>) shapes, (Shape*) s,
-            (str) about_1, (Shape*) build_3, (str) describe_1, (str) describe_2,
-            (Point*) print_arg0, (Point*) print_arg1, (Point*) print_arg2, (Point*) print_arg3,
-            (Int) snk_u_1, (Int) snk_u_2, (Int) snk_u_3, (Int) snk_u_4, (Int) snk_u_5,
-            (list<Int>) comp_3, (Int) v, (class_level_methods::Counter_upto*) Counter_upto_1,
-            (list<Int>) comp_4, (Int) v_2, (Iterator<Int>*) generator_1, (list<str>) comp_5,
-            (str) v_3, (class_level_methods::Counter_named*) Counter_named_1, (list<str>) comp_6,
-            (str) v_4, (class_level_methods::Counter_named*) Counter_named_2, (Int) apply_1,
-            (Counter*) counter_3, (fn<Shape*()>) maker, (Shape*) result_1, (str) print_arg0_2,
-            (Int) print_arg2_2, (Int) print_arg3_2);
 
-    py::stack<Point> point_obj;  SNK_KEEP(point_obj);
-    py::stack<Point> point_obj_1;  SNK_KEEP(point_obj_1);
-    py::stack<Counter> counter_obj;  SNK_KEEP(counter_obj);
-    py::stack<Counter> counter_obj_1;  SNK_KEEP(counter_obj_1);
-    py::stack<Sub> sub_obj;  SNK_KEEP(sub_obj);
-    py::stack<Sub> sub_obj_1;  SNK_KEEP(sub_obj_1);
-    py::stack<Sub> sub_obj_2;  SNK_KEEP(sub_obj_2);
+    py::stack<Point> point_obj;
+    py::stack<Point> point_obj_1;
+    py::stack<Counter> counter_obj;
+    py::stack<Counter> counter_obj_1;
+    py::stack<Sub> sub_obj;
+    py::stack<Sub> sub_obj_1;
+    py::stack<Sub> sub_obj_2;
     // L190: print(Temperature.to_celsius(212.0), Temperature.names(3), Temperature.names(2,
     //         sep="-"))
     double snk_u = Temperature::to_celsius(212.0);
+            SNK_ROOTS((py::stack<Point>) point_obj, (py::stack<Point>) point_obj_1,
+                    (py::stack<Counter>) counter_obj, (py::stack<Counter>) counter_obj_1,
+                    (py::stack<Sub>) sub_obj, (py::stack<Sub>) sub_obj_1,
+                    (py::stack<Sub>) sub_obj_2, (str) names_1, (Temperature*) t, (str) show_1,
+                    (Temperature*) zero_1, (Temperature*) zero_2, (Temperature*) from_fahrenheit_1,
+                    (py::shadow::ErasedWide) held, (Temperature*) x, (str) show_2,
+                    (Temperature*) zero_3, (str) show_3, (list<str>) comp, (list<str>) comp_2,
+                    (list<Temperature*>) many_2, (Temperature*) m_2, (Shape*) shape_1,
+                    (Square*) square_1, (Unit*) unit_1, (Shape*) build_1, (list<Shape*>) shapes,
+                    (Shape*) s, (str) about_1, (Shape*) build_3, (str) describe_1, (str) describe_2,
+                    (Point*) print_arg0, (Point*) print_arg1, (Point*) print_arg2,
+                    (Point*) print_arg3, (Int) snk_u_1, (Int) snk_u_2, (Int) snk_u_3, (Int) snk_u_4,
+                    (Int) snk_u_5, (list<Int>) comp_3, (Int) v,
+                    (class_level_methods::Counter_upto*) Counter_upto_1, (list<Int>) comp_4,
+                    (Int) v_2, (Iterator<Int>*) generator_1, (list<str>) comp_5, (str) v_3,
+                    (class_level_methods::Counter_named*) Counter_named_1, (list<str>) comp_6,
+                    (str) v_4, (class_level_methods::Counter_named*) Counter_named_2, (Int) apply_1,
+                    (Counter*) counter_3, (fn<Shape*()>) maker, (Shape*) result_1,
+                    (str) print_arg0_2, (Int) print_arg2_2, (Int) print_arg3_2);
     str names_1 = py::class_object<Temperature>()->names(3, ",");
             SNK_KEEP(names_1); SNK_CHECK_GC(190);
     str names_2 = py::class_object<Temperature>()->names(2, "-");
@@ -874,19 +876,19 @@ void main()
     Int snk_u_1 = py::len(on_axis_1->tags);  SNK_KEEP(snk_u_1);
     Point* on_axis_2 = py::class_object<Point>()->on_axis(1);
             SNK_CHECK(208); SNK_GC_WITH(on_axis_2);
-    Int snk_u_2 = py::len(on_axis_2->tags);  SNK_KEEP(snk_u_2);
+    Int snk_u_2 = py::len(on_axis_2->tags);  SNK_KEEP(snk_u_2, point_obj, point_obj_1);
     py::print(snk_u_1, snk_u_2, Point::dist(py::init(point_obj.make(), 1, 7, list<str>()),
             py::init(point_obj_1.make(), 2, 3, list<str>())));  SNK_CHECK_GC(208);
     py::print(Vec{}.unit(), Vec{}.unit().norm2(), Vec::dot(Vec{1.0, 2.0}, Vec{3.0, 4.0}));
-            SNK_CHECK_GC(209);
-
+            SNK_CHECK_GC(209); SNK_KEEP(counter_obj);
     // L211: print(Counter(-3).start, Counter(3).step, Sub(5).start, Sub(5).step)
+
     Counter* counter_1 = py::init_rooted(counter_obj.make(), -3);  SNK_CHECK_GC(211);
-    Int snk_u_3 = counter_1->start;  SNK_KEEP(snk_u_3);
+    Int snk_u_3 = counter_1->start;  SNK_KEEP(snk_u_3, counter_obj_1);
     Counter* counter_2 = py::init_rooted(counter_obj_1.make(), 3);  SNK_CHECK_GC(211);
-    Int snk_u_4 = counter_2->step;  SNK_KEEP(snk_u_4);
+    Int snk_u_4 = counter_2->step;  SNK_KEEP(snk_u_4, sub_obj);
     Sub* sub_1 = py::init_rooted(sub_obj.make(), 5);  SNK_CHECK_GC(211);
-    Int snk_u_5 = sub_1->start;  SNK_KEEP(snk_u_5);
+    Int snk_u_5 = sub_1->start;  SNK_KEEP(snk_u_5, sub_obj_1);
     Sub* sub_2 = py::init_rooted(sub_obj_1.make(), 5);  SNK_CHECK_GC(211);
     py::print(snk_u_3, snk_u_4, snk_u_5, sub_2->step);  SNK_CHECK_GC(211);
     // L212: print([v for v in Counter.upto(5)], [v for v in Sub(1).upto(3)])
@@ -899,7 +901,7 @@ void main()
     }
             SNK_KEEP(v); SNK_DROP(Counter_upto_1); SNK_CHECK(212);
     list<Int> comp_4;  SNK_KEEP(comp_4);
-    Int v_2;  SNK_KEEP(v_2);
+    Int v_2;  SNK_KEEP(v_2, sub_obj_2);
     Sub* sub_3 = py::init_rooted(sub_obj_2.make(), 1);  SNK_CHECK_GC(212);
     Iterator<Int>* upto_1 = sub_3->upto(3);  SNK_CHECK(212);
     Iterator<Int>* generator_1 = upto_1;  SNK_KEEP(generator_1);

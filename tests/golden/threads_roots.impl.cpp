@@ -371,19 +371,19 @@ void held_up(::snk::threading::Event* started, Int n)
 void main()
 {
     SNK_DEF("main", 169, void);
-    SNK_ROOTS((py::stack<Waits>) waits_obj, (py::stack<Spins>) spins_obj,
-            (py::stack<Above>) above_obj, (Int) want, (list<str>) bad,
-            (::snk::threading::Event*) started, (fn<void()>) _call2_1,
-            (::snk::threading::Thread*) t, (list<Node*>) xs, (list<Node*>) ys, (Int) got);
 
-    py::stack<Waits> waits_obj;  SNK_KEEP(waits_obj);
-    py::stack<Spins> spins_obj;  SNK_KEEP(spins_obj);
-    py::stack<Above> above_obj;  SNK_KEEP(above_obj);
+    py::stack<Waits> waits_obj;
+    py::stack<Spins> spins_obj;
+    py::stack<Above> above_obj;
+            SNK_ROOTS((py::stack<Waits>) waits_obj, (py::stack<Spins>) spins_obj,
+                    (py::stack<Above>) above_obj, (Int) want, (list<str>) bad,
+                    (::snk::threading::Event*) started, (fn<void()>) _call2_1,
+                    (::snk::threading::Thread*) t, (list<Node*>) xs, (list<Node*>) ys, (Int) got);
     // L170: want = total(make(200, 7))
     list<Node*> make_1 = threads_roots::make(200, 7);  SNK_CHECK(170);
-    Int want = threads_roots::total(make_1);  SNK_KEEP(want); SNK_CHECK(170);
-    Waits* waits = waits_obj.make();  SNK_GC();
-    Spins* spins = py::init(spins_obj.make());  SNK_GC();
+    Int want = threads_roots::total(make_1);  SNK_KEEP(want); SNK_CHECK(170); SNK_KEEP(waits_obj);
+    Waits* waits = waits_obj.make();  SNK_GC(); SNK_KEEP(spins_obj);
+    Spins* spins = py::init(spins_obj.make());  SNK_GC(); SNK_KEEP(above_obj);
     Above* above = above_obj.make();  SNK_GC();
     list<str> bad;  SNK_KEEP(bad);
     for (std::int64_t r = 0; r < 2; ) {  SNK_GC_POLL(175);

@@ -68,16 +68,17 @@ SNK_SMALL void Late::init_(Int k)
 void main()
 {
     SNK_DEF("main", 33, void);
-    SNK_ROOTS((py::stack<Lazy>) lazy_obj, (py::stack<Lazy>) lazy_obj_1, (py::stack<Late>) late_obj,
-            (py::stack<Late>) late_obj_1, (Int) value_1, (Int) value_2, (Int) value_5,
-            (Int) value_7, (str) name, (Base*) ok, (Any) v, (dict<str, Any>) tmp_2,
-            (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Lazy*) c, (Any) u);
 
-    py::stack<Lazy> lazy_obj;  SNK_KEEP(lazy_obj);
-    py::stack<Lazy> lazy_obj_1;  SNK_KEEP(lazy_obj_1);
-    py::stack<Late> late_obj;  SNK_KEEP(late_obj);
-    py::stack<Late> late_obj_1;  SNK_KEEP(late_obj_1);
-    Lazy* a = py::init(lazy_obj.make(), true);  SNK_CHECK_GC(34);
+    py::stack<Lazy> lazy_obj;
+    py::stack<Lazy> lazy_obj_1;
+    py::stack<Late> late_obj;
+    py::stack<Late> late_obj_1;
+            SNK_ROOTS(lazy_obj, (py::stack<Lazy>) lazy_obj_1, (py::stack<Late>) late_obj,
+                    (py::stack<Late>) late_obj_1, (Int) value_1, (Int) value_2, (Int) value_5,
+                    (Int) value_7, (str) name, (Base*) ok, (Any) v, (dict<str, Any>) tmp_2,
+                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Lazy*) c,
+                    (Any) u);
+    Lazy* a = py::init(lazy_obj.make(), true);  SNK_CHECK_GC(34); SNK_KEEP(lazy_obj_1);
     Lazy* b = py::init(lazy_obj_1.make(), false);  SNK_CHECK_GC(35);
     py::print(py::field_is_set(a, &Base::fields_set_, 0),
             py::field_is_set(b, &Base::fields_set_, 0), true,
@@ -116,8 +117,8 @@ void main()
     } else {
         value_4 = "none";
     }
-    py::print(snk_u, value_4);  SNK_CHECK_GC(39);
-    Base* x = py::init(late_obj.make(), 1);  SNK_CHECK_GC(40);
+    py::print(snk_u, value_4);  SNK_CHECK_GC(39); SNK_KEEP(late_obj);
+    Base* x = py::init(late_obj.make(), 1);  SNK_CHECK_GC(40); SNK_KEEP(late_obj_1);
     Base* y = py::init(late_obj_1.make(), 0);  SNK_CHECK_GC(41);
     // L42: print(hasattr(x, "extra"), hasattr(y, "extra"), getattr(x, "extra", -1), getattr(y,
     //         "extra", -1))

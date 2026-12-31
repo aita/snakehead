@@ -35,11 +35,10 @@ void f()
     SNK_DEF("f", 2, void);
 
     py::Cell<Any>* s = py::make<py::Cell<Any>>();
-            SNK_ROOTS(s, (py::stack<py::fn_object<fn<Any()>, rd_closure_0>>) rd_frame,
-                    (Any) result_1);
-    py::stack<py::fn_object<fn<Any()>, rd_closure_0>> rd_frame;  SNK_KEEP(rd_frame);
+    py::stack<py::fn_object<fn<Any()>, rd_closure_0>> rd_frame;
     s->value = py::stored<Any>(s, py::dyn::unbound());
-    s->value = py::stored<Any>(s, py::box(Int(5)));  SNK_GC();
+    s->value = py::stored<Any>(s, py::box(Int(5)));  SNK_GC_WITH(s);
+            SNK_ROOTS(s, rd_frame, (Any) result_1);
 
     fn<Any()> rd = py::in_frame(rd_frame.make(rd_closure_0{s}));
 
@@ -81,10 +80,9 @@ void k()
     SNK_DEF("k", 18, void);
 
     py::Cell<Any>* s = py::make<py::Cell<Any>>();
-            SNK_ROOTS(s, (py::stack<py::fn_object<fn<void()>, up_closure_1>>) up_frame);
-    py::stack<py::fn_object<fn<void()>, up_closure_1>> up_frame;  SNK_KEEP(up_frame);
+    py::stack<py::fn_object<fn<void()>, up_closure_1>> up_frame;
     s->value = py::stored<Any>(s, py::dyn::unbound());
-    s->value = py::stored<Any>(s, py::box(Int(1)));  SNK_GC();
+    s->value = py::stored<Any>(s, py::box(Int(1)));  SNK_GC_WITH(s);  SNK_ROOTS(s, up_frame);
 
     fn<void()> up = py::in_frame(up_frame.make(up_closure_1{s}));
 
@@ -128,10 +126,9 @@ void m()
     SNK_DEF("m", 40, void);
 
     py::Cell<Any>* s = py::make<py::Cell<Any>>();
-            SNK_ROOTS(s, (py::stack<py::fn_object<fn<str()>, rd_closure_2>>) rd_frame);
-    py::stack<py::fn_object<fn<str()>, rd_closure_2>> rd_frame;  SNK_KEEP(rd_frame);
+    py::stack<py::fn_object<fn<str()>, rd_closure_2>> rd_frame;
     s->value = py::stored<Any>(s, py::dyn::unbound());
-    s->value = py::stored<Any>(s, py::box(Int(0)));  SNK_GC();
+    s->value = py::stored<Any>(s, py::box(Int(0)));  SNK_GC_WITH(s);  SNK_ROOTS(s, rd_frame);
 
     fn<str()> rd = py::in_frame(rd_frame.make(rd_closure_2{s}));
 

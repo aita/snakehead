@@ -295,12 +295,12 @@ f 283 305 88 refused
 394 44 level = 0
 398 56 generated(G())
 401 57 print(M(5), M(5) == M(5))
-407 79 print(swap(A(3)))
-410 85 k = 2
-414 97 refused(F())
-f 309 415 1 <module>
-419 5 import copy
-g 645
-646 5 import copy
-g 648
-649 5 import copy
+408 79 print(swap(A(3)))
+411 85 k = 2
+415 97 refused(F())
+f 309 416 1 <module>
+420 5 import copy
+g 646
+647 5 import copy
+g 649
+650 5 import copy

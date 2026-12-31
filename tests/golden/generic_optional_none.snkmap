@@ -72,9 +72,9 @@ f 34 46 59 told
 68 94 print(handed_on(n), handed_on(c))
 f 50 72 92 read_back
 75 96 def main() -> None:
-84 97 n: int | None = None
-85 98 s: list[int | None] = [None, 1]
-87 99 print(f(n), g(n), h(s), f(1), g("a"), h([1, 2]))
+80 97 n: int | None = None
+81 98 s: list[int | None] = [None, 1]
+83 99 print(f(n), g(n), h(s), f(1), g("a"), h([1, 2]))
 94 100 c: Cell[int | None] = Cell()
 96 101 print(c.put(None), c.put(4), c.get(), c.swap(None), c.swap(3), c.get_or(9), c.walrus())
 108 102 c.put(None)

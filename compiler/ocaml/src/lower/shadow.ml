@@ -802,7 +802,9 @@ let unroot_index f =
    from its value on, it is among the given, or is not mentioned again: it never names an object that is gone.
    [candidate]: the locals that may hold a reference, by name; [rooted]: those with a slot under a frame;
    [bare]: the function has no frame and says so to the check mode (no_step), whose safe points are then all of the form
-   that knows it. Framed where the body is not of the kinds seen here. *)
+   that knows it. Framed where the body is not of the kinds seen here, or a safe point would be given more than [most_given]:
+   each has a copy of them, whose place in the stack an unoptimised build keeps apart. *)
+let most_given = 24
 type scope = { mutable declared : string list; mutable rest : mentions; around : mentions (* the loop whose body it is *) }
 
 let rec keep_stmts (keep : C.stmt -> bool) (xs : C.stmt list) : C.stmt list =
@@ -830,6 +832,10 @@ let points_given ~candidate ~always ~rooted ~bare ~null ~(params : string list) 
         let later = both s.rest later in
         go (both s.around later) (List.filter (fun v -> always v || mentioned v later) (List.rev s.declared) @ acc) out in
     go nothing [] scopes in
+  let without held vs =
+    let vs = List.filter (fun v -> not (List.mem v held)) vs in
+    if List.compare_length_with vs most_given > 0 then raise Framed;
+    vs in
   let rec block ?(around = nothing) ?(after = nothing) ?(names = []) scopes held (xs : C.stmt list) =
     let s = { declared = []; rest = nothing; around } in
     let scopes = s :: { declared = []; rest = after; around = nothing } :: scopes in
@@ -848,14 +854,14 @@ let points_given ~candidate ~always ~rooted ~bare ~null ~(params : string list) 
   and one scopes held (x : C.stmt) =
     match x.st with
     | C.Test (C.TSafepoint l) when !Syntax.Threads.on ->
-      let vs = List.filter (fun v -> not (List.mem v held)) (live scopes) in
+      let vs = without held (live scopes) in
       if vs = [] && not bare then x
       else begin
         List.iter (fun v -> Hashtbl.replace given v ()) vs;
         { x with st = C.Test (C.TRequire (C.Call (C.Id polled_with, List.map (fun v -> C.Id v) vs), l)) }
       end
     | C.ExprS (C.Call (C.Id f, xs)) when f = safe_point_fn || f = safe_point_big_fn && not !Syntax.Threads.on ->
-      let vs = List.filter (fun v -> not (List.mem v held)) (live scopes) in
+      let vs = without held (live scopes) in
       if vs = [] && not bare then x
       else begin
         List.iter (fun v -> Hashtbl.replace given v ()) vs;
@@ -1197,6 +1203,19 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(by_name = false) ?(rec
             decls a; decls c
           | _ -> ()) xs in
     decls body;
+    (* The objects' storages that a statement makes one in: its own expressions, and the statements inside it *)
+    let rec makes_in (e : C.expr) = match e with
+      | C.Call (C.Lined (_, g), xs) -> makes_in (C.Call (g, xs))
+      | C.Call (C.Dot (C.Id store, "make"), xs) when Hashtbl.mem stacks store -> store :: List.concat_map makes_in xs
+      | C.Call (g, xs) -> makes_in g @ List.concat_map makes_in xs
+      | C.Bin (_, a, b) | C.Index (a, b) -> makes_in a @ makes_in b
+      | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> makes_in a
+      | C.Cond (a, b, c) -> makes_in a @ makes_in b @ makes_in c
+      | C.Braced (_, xs) -> List.concat_map makes_in xs
+      | C.Id _ | C.Line _ | C.Rows _ -> [] in
+    let makes_own (x : C.stmt) = if Hashtbl.length stacks = 0 then [] else List.concat_map makes_in (own_exprs x) |> List.sort_uniq compare in
+    let rec makes (x : C.stmt) = makes_own x <> [] || List.exists makes (sub_stmts x) in
+    let makes x = Hashtbl.length stacks > 0 && makes x in
     (* A local whose one value, from its declaration on, is an object in the function's frame: the object's storage has a slot,
        through which the collector traces its fields, and the pointer itself refers to no heap (Slot<stack<T>>). *)
     let in_frame = Hashtbl.create 4 and others = Hashtbl.create 16 in
@@ -1463,7 +1482,11 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(by_name = false) ?(rec
               | C.Decl (_, name, (C.Brace [] | C.Eq (C.Call (C.Id _, []) | C.Id "nullptr") as i)), ({ C.st = C.Test (C.TRequire (ok, _)); _ }, _) :: _ when (match i with C.Eq (C.Call (C.Id f, [])) -> is_unfilled f | _ -> true) -> slotted name && List.mem name (outs ok)
               | _ -> false in
             (* (x first: the names it binds are those the rest means) *)
+            let made = List.filter slotted (makes_own x) in
             let x = match st ~later:after x with d :: _ when given -> [ d ] | x -> x in
+            (* an object's storage is a slot from right before the object is made: of the many that the branches of a function
+               have, a call fills few *)
+            let x = List.map store made @ x in
             (* (no store of a local whose slot is emptied right after it) *)
             let x = if gone = [] then x else List.filter_map (fun (s : C.stmt) -> match s.st with
                 | C.ExprS (C.Call (C.Id f, [ C.Id _; v ])) when starts root_fn f -> (
@@ -1474,7 +1497,7 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(by_name = false) ?(rec
                 | _ -> Some s) x in
             x @ List.map (fun v -> C.s (C.ExprS (unroot (index v)))) gone @ go rest in
         go (ends ?held ~later xs)
-      and one (x : C.stmt) = match st ~later:true x with [ y ] -> y | ys -> { x with st = C.Block ys }
+      and one (x : C.stmt) = match blk ~later:true [ x ] with [ y ] -> y | ys -> { x with st = C.Block ys }
       and st ~later (x : C.stmt) : C.stmt list =
         let loop = blk ~later:true and blk = blk ~later in
         let x = valued x in
@@ -1486,11 +1509,10 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(by_name = false) ?(rec
           [ { x with st = C.Decl (t, name, C.Eq (C.Id "nullptr")) } ]
         | C.Decl (t, name, i) ->
           let d = { x with st = C.Decl (t, name, init i) } in
-          (* an object's storage is a slot from its declaration, made or not *)
           (* a local declared with no initialiser is default-constructed (a new list), except a
              raw pointer, which holds nothing yet: its slot stays null *)
           let after = List.filter (fun v -> v <> name) (List.concat_map outs (init_exprs i)) |> List.map store in
-          if slotted name && (i <> C.NoInit || is_stack t || not (pointer t)) then d :: store name :: after else d :: after
+          if slotted name && not (is_stack t) && (i <> C.NoInit || not (pointer t)) then d :: store name :: after else d :: after
         | C.ExprS e -> { x with st = C.ExprS (ex e) } :: restore [ e ]
         | C.Return e -> [ { x with st = C.Return (Option.map ex e) } ]
         | C.If (c, a, d) -> let r = restore [ c ] in
@@ -1536,18 +1558,18 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(by_name = false) ?(rec
       else begin
         (* "live": the frame is pushed before the first statement of the body in which a
            collection may run, so that a path that returns before it (a leaf) pushes none; the
-           locals declared by then are stored as it is pushed. An object's storage, and a pointer
+           locals declared by then are stored as it is pushed. An object made in the function's frame, and a pointer
            declared with no value, whose slot must stay null until it has one, end that prefix. *)
         let rec split before = function
           | (x : C.stmt) :: rest
-            when not (stmt_collects x)
+            when not (stmt_collects x) && not (makes x)
               && (match x.st with
-                  | C.Decl (t, name, i) -> not (slotted name && (is_stack t || (i = C.NoInit && pointer t)))
+                  | C.Decl (t, name, i) -> not (slotted name && i = C.NoInit && pointer t)
                   | _ -> true) -> split (x :: before) rest
           | rest -> (List.rev before, rest) in
         let before, rest = split [] body in
         let held = List.filter_map (fun (x : C.stmt) -> match x.st with
-            | C.Decl (_, name, _) when slotted name -> Some name
+            | C.Decl (t, name, _) when slotted name && not (is_stack t) -> Some name
             | _ -> None) before in
         List.map valued before @ head @ List.map store held @ blk ~held:(List.map fst params @ held) ~later:false rest
       end in
@@ -1561,7 +1583,6 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(by_name = false) ?(rec
         let rec keeps (x : C.stmt) = match x.st with C.Decl (_, v, _) | C.ForEach (_, v, _, _) when Hashtbl.mem kept_whole v -> true | _ -> List.exists keeps (sub_stmts x) in
         (* (one declared in a block inside: its slot is there past the block's end) *)
         let heavy (x : C.stmt) = calls x || Hashtbl.length kept_whole > 0 && List.exists keeps (match x.st with C.ForEach _ -> [ x ] | _ -> sub_stmts x) in
-        let a_stack (x : C.stmt) = match x.st with C.Decl (_, v, _) -> is_stack_of v | _ -> false in
         let declared xs = List.filter_map (fun (x : C.stmt) -> match x.st with C.Decl (_, v, _) when candidate v -> Some v | _ -> None) xs in
         let frames : (C.stmt * string list) list ref = ref [] and nulls = Hashtbl.create 8 in
         (* the locals that eager freeing gives back to the heap: a slot is never left with the old value *)
@@ -1589,8 +1610,9 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(by_name = false) ?(rec
           let rec inside (xs : C.stmt list) = match xs with
             | [] -> ()
             | x :: rest ->
+              List.iter (fun v -> Hashtbl.replace need v ()) (makes_own x);
               (match x.st with
-               | C.Decl (_, v, _) when is_stack_of v || Hashtbl.mem kept_whole v || (refers v && List.exists heavy rest) -> Hashtbl.replace need v ()
+               | C.Decl (_, v, _) when Hashtbl.mem kept_whole v || (refers v && List.exists heavy rest) -> Hashtbl.replace need v ()
                | C.ForEach (_, v, _, a) when Hashtbl.mem kept_whole v || refers v && List.exists heavy a -> Hashtbl.replace need v ()
                | C.WithGuard _ -> Option.iter (fun k -> Hashtbl.replace need k ()) (List.assq_opt x !as_keys)
                | _ -> ());
@@ -1645,46 +1667,30 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(by_name = false) ?(rec
           end in
         (* The frames of a block: one before the first statement under which a collection may run, but where that is an if
            whose branches need one and nothing after it does: then one in each that needs it, with its own locals only.
-           An object's storage goes into the one branch that names it, where that branch leaves the function. *)
+           An object made in the function's frame has its slot in the frame of the branch that makes it, where nothing collects
+           after the branch, or the branch leaves the function. *)
         let rec place ~held ~after (xs : C.stmt list) =
-          if not (List.exists (fun x -> heavy x || a_stack x) xs) then xs
+          if not (List.exists (fun x -> heavy x || makes x) xs) then xs
           else
             let rec split before = function
-              | x :: rest when not (heavy x) -> split (x :: before) rest
+              | x :: rest when not (heavy x || makes x) -> split (x :: before) rest
               | rest -> (List.rev before, rest) in
             let before, rest = split [] xs in
-            let stores, plain_before = List.partition a_stack before in
-            let names_of = List.filter_map (fun (x : C.stmt) -> match x.st with C.Decl (_, v, _) -> Some v | _ -> None) in
-            let without_stacks = stores = [] in
-            let framed_here () =
-              (* (from the first object's storage on) *)
-              let rec split before = function
-                | x :: rest when not (heavy x || a_stack x) -> split (x :: before) rest
-                | rest -> (List.rev before, rest) in
-              let before, rest = split [] xs in
-              before @ region ~held:(held @ declared before) ~after rest in
+            let framed_here () = before @ region ~held:(held @ declared before) ~after rest in
+            let stays b = List.exists keeps b || List.exists makes b in
             match rest with
             | ({ C.st = C.If (c, a, d); _ } as x) :: rest
-              when not (but_points (fun () -> collects c))
-                && not (List.exists a_stack rest)
+              when not (but_points (fun () -> collects c)) && makes_own x = []
                 && (let on = List.exists heavy rest in
-                    let ok b = leaves b || (not on || not (List.exists heavy b)) && (not (List.exists keeps b) || not (List.exists stmt_collects (rest @ after))) in
+                    let ok b = leaves b || (not on || not (List.exists heavy b)) && (not (stays b) || not (List.exists stmt_collects (rest @ after))) in
                     ok a && ok d) ->
-              let around = both (mentions_all plain_before) (both (mentions_in [ c ]) (mentions_all rest)) in
-              let ma = mentions_all a and md = mentions_all d in
-              let into b other v = leaves b && not (mentioned v around) && not (mentioned v other) in
-              if not without_stacks
-              && not (List.for_all (fun v -> into a md v || into d ma v) (names_of stores)) then framed_here ()
-              else begin
-                let to_a, to_d = List.partition (fun (x : C.stmt) -> match x.st with C.Decl (_, v, _) -> into a md v | _ -> false) stores in
-                let held = held @ declared plain_before in
-                let arm b = place ~held ~after:(rest @ after) b in
-                let a = arm (to_a @ a) in
-                let d = arm (to_d @ d) in
-                plain_before @ { x with C.st = C.If (c, a, d) } :: place ~held ~after rest
-              end
-            | ({ C.st = C.Block a; _ } as x) :: rest when without_stacks && not (List.exists (fun x -> heavy x || a_stack x) rest)
-                                                               && not (List.exists keeps a && List.exists stmt_collects (rest @ after)) ->
+              let held = held @ declared before in
+              let arm b = place ~held ~after:(rest @ after) b in
+              let a = arm a in
+              let d = arm d in
+              before @ { x with C.st = C.If (c, a, d) } :: place ~held ~after rest
+            | ({ C.st = C.Block a; _ } as x) :: rest when not (List.exists (fun x -> heavy x || makes x) rest)
+                                                               && not (stays a && List.exists stmt_collects (rest @ after)) ->
               let held = held @ declared before in
               before @ { x with C.st = C.Block (place ~held ~after:(rest @ after) a) } :: rest
             | _ -> framed_here () in

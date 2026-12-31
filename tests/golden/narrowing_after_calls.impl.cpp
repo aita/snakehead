@@ -411,18 +411,18 @@ Int swap2_closure_1::operator()()
 void main()
 {
     SNK_DEF("main", 147, void);
-    SNK_ROOTS((py::stack<py::fn_object<fn<Int()>, swap_closure_0>>) swap_frame,
-            (py::stack<H>) h_obj,
-            (py::stack<py::fn_object<fn<Int()>, swap2_closure_1>>) swap2_frame, (A*) a, (str) n1_1,
-            (str) n2_1, (py::shadow::ErasedWide) held, (str) n3_1, (str) n3_2, (H*) h, (str) n4_1,
-            (str) n5_1, (str) n5_2, (A*) r, (Iterator<Int>*) g, (Int) tmp_1, (list<Int>) comp,
-            (Int) elt, (Iterator<Int>*) generator_1, (str) n9_1, (str) n9_2, (str) n9_3,
-            (str) n10_1, (str) n10_2);
 
-    py::stack<py::fn_object<fn<Int()>, swap_closure_0>> swap_frame;  SNK_KEEP(swap_frame);
-    py::stack<H> h_obj;  SNK_KEEP(h_obj);
-    py::stack<py::fn_object<fn<Int()>, swap2_closure_1>> swap2_frame;  SNK_KEEP(swap2_frame);
-    A* a = py::init(py::make<A>(), 4);  SNK_KEEP(a);
+    py::stack<py::fn_object<fn<Int()>, swap_closure_0>> swap_frame;
+    py::stack<H> h_obj;
+    py::stack<py::fn_object<fn<Int()>, swap2_closure_1>> swap2_frame;
+    A* a = py::init(py::make<A>(), 4);
+            SNK_ROOTS((py::stack<py::fn_object<fn<Int()>, swap_closure_0>>) swap_frame,
+                    (py::stack<H>) h_obj,
+                    (py::stack<py::fn_object<fn<Int()>, swap2_closure_1>>) swap2_frame, a,
+                    (str) n1_1, (str) n2_1, (py::shadow::ErasedWide) held, (str) n3_1, (str) n3_2,
+                    (H*) h, (str) n4_1, (str) n5_1, (str) n5_2, (A*) r, (Iterator<Int>*) g,
+                    (Int) tmp_1, (list<Int>) comp, (Int) elt, (Iterator<Int>*) generator_1,
+                    (str) n9_1, (str) n9_2, (str) n9_3, (str) n10_1, (str) n10_2);
     // L149: print(n1(a, a.clear), n1(a, a.clear))
     str n1_1 = narrowing_after_calls::n1(a, py::bind_method(a, &A::clear));
             SNK_KEEP(n1_1); SNK_CHECK_GC(149);
@@ -443,12 +443,12 @@ void main()
     str n3_2 = narrowing_after_calls::n3(p, 1);  SNK_KEEP(n3_2); SNK_CHECK(153);
     str n3_3 = narrowing_after_calls::n3(nullptr, 1);  SNK_CHECK(153);
     py::print(n3_1, n3_2, n3_3);  SNK_DROP(n3_1, n3_2); SNK_CHECK_GC(153);
-    H* h = py::init(py::make<H>(), py::init(py::make<B>(), 6));  SNK_KEEP(h);
+    H* h = py::init(py::make<H>(), py::init(py::make<B>(), 6));  SNK_KEEP(h, swap_frame);
 
     fn<Int()> swap = py::in_frame(swap_frame.make(swap_closure_0{h}));
 
     // L160: print(n4(h, swap), n4(H(A(1)), swap))
-    str n4_1 = narrowing_after_calls::n4(h, swap);  SNK_KEEP(n4_1); SNK_CHECK(160);
+    str n4_1 = narrowing_after_calls::n4(h, swap);  SNK_KEEP(n4_1); SNK_CHECK(160); SNK_KEEP(h_obj);
     str n4_2 = narrowing_after_calls::n4(py::init(h_obj.make(), py::init(py::make<A>(), 1)), swap);
             SNK_CHECK(160); SNK_GC_WITH(n4_2);
     py::print(n4_1, n4_2);  SNK_DROP(n4_1); SNK_CHECK_GC(160);
@@ -509,7 +509,8 @@ void main()
     str n10_3 = narrowing_after_calls::n10(
             std::variant<Int, list<Int>, str>{std::in_place_index<1>, list<Int>{1, 2}});
             SNK_CHECK(170);
-    py::print(n10_1, n10_2, n10_3);  SNK_DROP(n10_1, n10_2); SNK_CHECK_GC(170);
+    py::print(n10_1, n10_2, n10_3);
+            SNK_DROP(n10_1, n10_2); SNK_CHECK_GC(170); SNK_KEEP(swap2_frame);
 
     fn<Int()> swap2 = py::in_frame(swap2_frame.make(swap2_closure_1{h}));
 

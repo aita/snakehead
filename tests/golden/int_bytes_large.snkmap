@@ -572,10 +572,10 @@ f 146 225 34 edges
 267 52 data = random.randbytes(200000)
 268 53 print(len(data), data[:8].hex(), data[-8:].hex(), sum(list(data)))
 273 54 print(hash(random.getrandbits(1000001)), random.randbytes(5).hex(), random.getrandbits(70))
-279 55 own = random.Random(12)
-282 56 print(own.randbytes(200000) == data)
-f 229 284 46 main
-287 3 import random
-293 59 main()
-f 288 294 1 <module>
-298 3 import random
+280 55 own = random.Random(12)
+283 56 print(own.randbytes(200000) == data)
+f 229 285 46 main
+288 3 import random
+294 59 main()
+f 289 295 1 <module>
+299 3 import random

@@ -315,6 +315,20 @@ void snk_h_top()
 
     static constinit const py::dyn::Site site_update_1{"update"};
     static constinit const py::dyn::Site site_update_2{"update"};
+    py::stack<ByStr> bystr_obj;
+    static constinit const py::dyn::Site site_last_1{"last"};
+    static constinit const py::dyn::Site site_value_1{"value"};
+    static constinit const py::dyn::Site site_last_2{"last"};
+    static constinit const py::dyn::Site site_value_2{"value"};
+    static constinit const py::dyn::Site site_at_1{"at"};
+    static constinit const py::dyn::Site site_gone_1{"gone"};
+    static constinit const py::dyn::Site site_at_2{"at"};
+    py::stack<ByInt> byint_obj;
+    static constinit const py::dyn::Site site_log_1{"log"};
+    dynamic_index_methods::update = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_index_methods::seen = py::stored_global<Any>(py::dyn::unbound());
+
+    dynamic_index_methods::both = py::stored_global<ByBoth*>(py::make<ByBoth>());
             SNK_ROOTS((py::stack<ByStr>) bystr_obj, (py::stack<ByInt>) byint_obj, (Added*) added_1,
                     (Any) aug_item137_0, (Any) aug_item138_0, (Any) tmp_1, (Any) tmp_2,
                     (list<Any>) comp, (Any) x, (py::dyn::Loop) loop_1, (Any) held141,
@@ -326,20 +340,6 @@ void snk_h_top()
                     (Any) held144_6, (Any) held144_7, (Any) held145, (Any) held145_2,
                     (Any) held145_3, (Any) held145_4, (Seen*) seen_1, (Any) held148,
                     (Any) held148_3);
-    py::stack<ByStr> bystr_obj;  SNK_KEEP(bystr_obj);
-    static constinit const py::dyn::Site site_last_1{"last"};
-    static constinit const py::dyn::Site site_value_1{"value"};
-    static constinit const py::dyn::Site site_last_2{"last"};
-    static constinit const py::dyn::Site site_value_2{"value"};
-    static constinit const py::dyn::Site site_at_1{"at"};
-    static constinit const py::dyn::Site site_gone_1{"gone"};
-    static constinit const py::dyn::Site site_at_2{"at"};
-    py::stack<ByInt> byint_obj;  SNK_KEEP(byint_obj);
-    static constinit const py::dyn::Site site_log_1{"log"};
-    dynamic_index_methods::update = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_index_methods::seen = py::stored_global<Any>(py::dyn::unbound());
-
-    dynamic_index_methods::both = py::stored_global<ByBoth*>(py::make<ByBoth>());
     dynamic_index_methods::both->snk_u_ZuZusetitem_Zu(py::box(str("p")), py::box(1.5));
             SNK_CHECK_GC(126);
     dynamic_index_methods::both->snk_u_ZuZusetitem_Zu(
@@ -387,7 +387,7 @@ void snk_h_top()
         comp.append(x);  SNK_CHECK(141);
     }
             SNK_KEEP(x); SNK_CHECK_GC(141);
-    Any held141 = py::box(comp);  SNK_KEEP(held141); SNK_GC();
+    Any held141 = py::box(comp);  SNK_KEEP(held141); SNK_GC(); SNK_KEEP(bystr_obj);
     Any held141_2 = bystr_obj.make()->snk_u_ZuZugetitem_Zu("a");
             SNK_KEEP(held141_2); SNK_CHECK_GC(141);
     Any held141_3 = dynamic_index_methods::both->snk_u_ZuZugetitem_Zu(std::pair<Int, Int>{1, 2});
@@ -472,7 +472,7 @@ void snk_h_top()
             py::box(str("ab")));  SNK_KEEP(held145); SNK_CHECK_GC(145);
     Any held145_2 = py::dyn::getattr(site_at_2, py::box(dynamic_index_methods::library));
             SNK_KEEP(held145_2); SNK_CHECK_GC(145);
-    Any held145_3 = dynamic_index_methods::added->held;  SNK_KEEP(held145_3);
+    Any held145_3 = dynamic_index_methods::added->held;  SNK_KEEP(held145_3, byint_obj);
     Any held145_4 = byint_obj.make()->snk_u_ZuZugetitem_Zu(1);
             SNK_KEEP(held145_4); SNK_CHECK_GC(145);
     py::print_in_turn(held145, held145_2, held145_3, held145_4);  SNK_CHECK_GC(145);

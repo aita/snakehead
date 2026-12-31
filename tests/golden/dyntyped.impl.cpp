@@ -120,14 +120,15 @@ SNK_SMALL void Holder::swap(Shape* shape)
 void main()
 {
     SNK_DEF("main", 77, void);
-    SNK_ROOTS((py::stack<Holder>) holder_obj, (py::stack<Node>) node_obj, (Any) make_1, (Box*) b,
-            (Any) deepcopy_1, (Box*) c, (Any) copy_1, (Box*) s, (Node*) n, (Node*) m,
-            (Any) deepcopy_2, (Node*) k, (list<Node*>) snk_u, (Node*) node_1, (Int) snk_u_1,
-            (Node*) item_1, (Int) snk_u_2, (Int) snk_u_3, (Node*) item_2, (Int) snk_u_5,
-            (Node*) item_3, (list<Int>) shared, (list<D*>) ds, (Any) tmp_1, (Any) deepcopy_3);
 
-    py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
+    py::stack<Holder> holder_obj;
+    py::stack<Node> node_obj;
+            SNK_ROOTS((py::stack<Holder>) holder_obj, (py::stack<Node>) node_obj, (Any) make_1,
+                    (Box*) b, (Any) deepcopy_1, (Box*) c, (Any) copy_1, (Box*) s, (Node*) n,
+                    (Node*) m, (Any) deepcopy_2, (Node*) k, (list<Node*>) snk_u, (Node*) node_1,
+                    (Int) snk_u_1, (Node*) item_1, (Int) snk_u_2, (Int) snk_u_3, (Node*) item_2,
+                    (Int) snk_u_5, (Node*) item_3, (list<Int>) shared, (list<D*>) ds, (Any) tmp_1,
+                    (Any) deepcopy_3);
     ::snk::loose::use(py::box(py::init(py::make<Guard>(), 1)), py::box(false));  SNK_CHECK_GC(78);
     ::snk::loose::use(py::box(py::init(py::make<Guard>(), 2)), py::box(true));  SNK_CHECK_GC(79);
     SNK_TRY {
@@ -199,12 +200,12 @@ void main()
     D* item_4 = nullptr;
     SNK_REQUIRE(es.item(0, item_4), 106);
     item_4->a.append(3);
-    py::print(es, ds);  SNK_DROP(ds); SNK_CHECK_GC(107);
+    py::print(es, ds);  SNK_DROP(ds); SNK_CHECK_GC(107); SNK_KEEP(holder_obj);
     Holder* h = py::init(holder_obj.make(),
             py::make<Shape_of<Square*>>(py::init(py::make<Square>(), 2.0)));  SNK_GC();
     h->swap(py::make<Shape_of<Square*>>(py::init(py::make<Square>(), 3.0)));
     // L110: print(h.shape.area(), Node("a", n).first is n)
-    double area_1 = h->shape->area();  SNK_CHECK(110);
+    double area_1 = h->shape->area();  SNK_CHECK(110); SNK_KEEP(node_obj);
     Node* node_2 = py::init_rooted(node_obj.make(), "a", n);  SNK_CHECK_GC(110);
     py::print(area_1, py::same_object(node_2->first, n));  SNK_DROP(n); SNK_GC();
 }

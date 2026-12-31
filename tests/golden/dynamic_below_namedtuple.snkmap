@@ -42,31 +42,31 @@ f 273 281 38 __repr__
 284 41 def __repr__(self): return "Q_3" + super().__repr__()
 f 285 292 41 __repr__
 295 0 
-335 5 Base_0 = namedtuple("Base_0", "x y")
-338 8 p = P_0(1, 2); print(p, p.norm(), p == (1, 2), P_0(y=3, x=1), p._replace(x=5), isinstance(p, tuple), p[0])
-361 11 class B_1(NamedTuple):
-364 16 p = P_1(1); print(p, p.norm(), p == (1, 2))
-377 20 class Token_2(namedtuple("Token_2", ["kind", "value"], defaults=[None])):
-380 23 t = Token_2("a"); print(t, repr(t), t.value, Token_2("b", 2)); k, v = t; print(k, v)
-400 30 origin = "o"
-402 28 class Point_3(namedtuple("PointBase", "x y")):
-405 38 class Named_3(collections.namedtuple("Named_3", "name")): pass
-410 39 p = Point_3.at("3,4"); print(p, p.r2, p + Point_3(1, 1), p.origin, Named_3("z"), p < Point_3(3, 5), hash(p) == hash((3, 4)), p._asdict(), Point_3._fields, sorted([Point_3(2, 1), Point_3(1, 9)]))
-444 42 q = Q_3(1, 2); print(q, q._replace(y=0), q.r2, type(q._replace(y=0)).__name__, Q_3._make([5, 6]))
-f 296 465 1 <module>
-469 0 
-g 600
-g 603
-g 629
-g 653
-g 680
-g 702
-g 705
-g 708
-g 742
-g 745
-g 748
-g 751
-g 787
-g 790
-g 814
+326 5 Base_0 = namedtuple("Base_0", "x y")
+329 8 p = P_0(1, 2); print(p, p.norm(), p == (1, 2), P_0(y=3, x=1), p._replace(x=5), isinstance(p, tuple), p[0])
+362 11 class B_1(NamedTuple):
+365 16 p = P_1(1); print(p, p.norm(), p == (1, 2))
+378 20 class Token_2(namedtuple("Token_2", ["kind", "value"], defaults=[None])):
+381 23 t = Token_2("a"); print(t, repr(t), t.value, Token_2("b", 2)); k, v = t; print(k, v)
+401 30 origin = "o"
+403 28 class Point_3(namedtuple("PointBase", "x y")):
+406 38 class Named_3(collections.namedtuple("Named_3", "name")): pass
+411 39 p = Point_3.at("3,4"); print(p, p.r2, p + Point_3(1, 1), p.origin, Named_3("z"), p < Point_3(3, 5), hash(p) == hash((3, 4)), p._asdict(), Point_3._fields, sorted([Point_3(2, 1), Point_3(1, 9)]))
+445 42 q = Q_3(1, 2); print(q, q._replace(y=0), q.r2, type(q._replace(y=0)).__name__, Q_3._make([5, 6]))
+f 296 466 1 <module>
+470 0 
+g 601
+g 604
+g 630
+g 654
+g 681
+g 703
+g 706
+g 709
+g 743
+g 746
+g 749
+g 752
+g 788
+g 791
+g 815

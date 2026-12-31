@@ -497,7 +497,7 @@ l 287 288
 l 289 290
 f 275 291 58 sets
 294 71 def lists(n: float) -> None:
-308 72 xs = [1.0, n, 2.0, n]
+302 72 xs = [1.0, n, 2.0, n]
 310 73 print(n in xs, xs.index(n), xs.count(n), xs == [1.0, n, 2.0, n], xs != list(xs))
 314 74 xs.remove(n)
 315 75 print(xs, 3.0 in xs, 2.0 in xs, xs.count(2.0))
@@ -510,30 +510,30 @@ f 275 291 58 sets
 340 82 us: list[float | str] = ["a", n]
 342 83 print(n in os, os == [None, n], n in us, us == ["a", n], None in os)
 350 84 print([[n]] == [[n]], [n, 1.0] < [n, 2.0], [n] <= [n], max([n, 1.0], [n, 2.0]))
-353 85 print(n == n, n != n, Box(n) == Box(n))
-355 86 q = deque([n, 1.0])
-359 87 print(n in q, q.count(n), Counter([n, n, 1.0])[n])
-f 295 365 71 lists
-368 90 def main() -> None:
-376 91 n = float("nan")
-377 92 dicts(n)
-378 93 sets(n)
-379 94 lists(n)
-380 95 half(n)
-381 96 half(n)
-382 97 pair(n, 1)
-383 98 pair(n, 1)
-384 99 pair(n, 2)
-385 100 print(calls, half.cache_info(), pair.cache_info())
-387 101 o = Odd()
-389 102 print(o in deque([o]), o in deque([Odd()]), o in [o], o == o)
-399 103 print(hash(n) == hash(n), hash((n, 1)) == hash((n, 1)))
-f 369 402 90 main
-405 1 """One nan in containers of typed code is found where it was put, as CPython finds the same float
-409 19 calls: list[str] = []
-411 22 @lru_cache(maxsize=2)
-419 28 @cache
-f 406 426 1 <module>
-430 1 """One nan in containers of typed code is found where it was put, as CPython finds the same float
-449 90 def main() -> None:
-454 107 main()
+354 85 print(n == n, n != n, Box(n) == Box(n))
+356 86 q = deque([n, 1.0])
+360 87 print(n in q, q.count(n), Counter([n, n, 1.0])[n])
+f 295 366 71 lists
+369 90 def main() -> None:
+377 91 n = float("nan")
+378 92 dicts(n)
+379 93 sets(n)
+380 94 lists(n)
+381 95 half(n)
+382 96 half(n)
+383 97 pair(n, 1)
+384 98 pair(n, 1)
+385 99 pair(n, 2)
+386 100 print(calls, half.cache_info(), pair.cache_info())
+388 101 o = Odd()
+390 102 print(o in deque([o]), o in deque([Odd()]), o in [o], o == o)
+400 103 print(hash(n) == hash(n), hash((n, 1)) == hash((n, 1)))
+f 370 403 90 main
+406 1 """One nan in containers of typed code is found where it was put, as CPython finds the same float
+410 19 calls: list[str] = []
+412 22 @lru_cache(maxsize=2)
+420 28 @cache
+f 407 427 1 <module>
+431 1 """One nan in containers of typed code is found where it was put, as CPython finds the same float
+450 90 def main() -> None:
+455 107 main()

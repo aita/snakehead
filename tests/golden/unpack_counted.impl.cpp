@@ -453,22 +453,24 @@ Int lambda_closure_0::operator()(str key)
 void main()
 {
     SNK_DEF("main", 66, void);
-    SNK_ROOTS((py::stack<P>) p_obj, (std::pair<Int, Int>) size_1, (list<Int>) unpacked69_4,
-            (Int) unpacked69, (Int) unpacked69_2, (list<Int>) xs, (list<Int>) unpacked72_4, (Int) a,
-            (Int) b, (list<Int>) unpacked73_4, (Int) unpacked73, (Int) unpacked73_2,
-            (py::shadow::ErasedWide) held, (list<Int>) item75_8, (list<Int>) unpacked75_8, (Int) i,
-            (Int) j, (list<Int>) comp, (py::shadow::ErasedWide) held_2, (list<Int>) item77_21,
-            (list<Int>) unpacked77_21, (py::shadow::ErasedWide) held_3, (list<Int>) unpacked78_5,
-            (Int) m, (Int) n, (Int) o, (list<Int>) unpacked80_4, (Int) unpacked80, (Int) y, (Int) _,
-            (dict<str, Int>) unpacked82_4, (list<str>) items82_4, (str) k, (str) v,
-            (fn<Int(str)>) snk_u, (Iterator<Int>*) unpacked84_4, (list<Int>) items84_4,
-            (Int) part_item_2, (Iterator<Int>*) generator_1, (Int) f, (Int) g,
-            (list<Int>) unpacked86_4, (Int) unpacked86, (list<Int>) unpacked88_4);
 
-    py::stack<P> p_obj;  SNK_KEEP(p_obj);
+    py::stack<P> p_obj;
+            SNK_ROOTS((py::stack<P>) p_obj, (std::pair<Int, Int>) size_1, (list<Int>) unpacked69_4,
+                    (Int) unpacked69, (Int) unpacked69_2, (list<Int>) xs, (list<Int>) unpacked72_4,
+                    (Int) a, (Int) b, (list<Int>) unpacked73_4, (Int) unpacked73,
+                    (Int) unpacked73_2, (py::shadow::ErasedWide) held, (list<Int>) item75_8,
+                    (list<Int>) unpacked75_8, (Int) i, (Int) j, (list<Int>) comp,
+                    (py::shadow::ErasedWide) held_2, (list<Int>) item77_21,
+                    (list<Int>) unpacked77_21, (py::shadow::ErasedWide) held_3,
+                    (list<Int>) unpacked78_5, (Int) m, (Int) n, (Int) o, (list<Int>) unpacked80_4,
+                    (Int) unpacked80, (Int) y, (Int) _, (dict<str, Int>) unpacked82_4,
+                    (list<str>) items82_4, (str) k, (str) v, (fn<Int(str)>) snk_u,
+                    (Iterator<Int>*) unpacked84_4, (list<Int>) items84_4, (Int) part_item_2,
+                    (Iterator<Int>*) generator_1, (Int) f, (Int) g, (list<Int>) unpacked86_4,
+                    (Int) unpacked86, (list<Int>) unpacked88_4);
     // L67: print(size("3x4"))
     std::pair<Int, Int> size_1 = unpack_counted::size("3x4");  SNK_KEEP(size_1); SNK_CHECK(67);
-    py::print(size_1);  SNK_CHECK_GC(67);
+    py::print(size_1);  SNK_CHECK_GC(67); SNK_KEEP(p_obj);
     P* p = py::init(p_obj.make());  SNK_GC();
     list<Int> unpacked69_4{5, 6};  SNK_KEEP(unpacked69_4);
     if (py::len(unpacked69_4) < 2) {

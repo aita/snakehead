@@ -959,20 +959,16 @@ Int _parse_hextet(str hextet)
 Int _v6_from_string(str text)
 {
     SNK_LIB_FRAME(Int);
-    SNK_ROOTS_IN(py::ctx(), text, (py::stack<IPv4Address>) ipv4address_obj, (Int) result,
-            (str) shorten, (list<str>) parts, (Int) v4, (str) tmp_1, (Int) skip, (Int) i, (Int) hi,
-            (Int) lo, (Int) value, (py::RangeLoop<true>) i_range_1, (py::RangeLoop<true>) i_range_2,
-            (str) tmp_2);
 
-    py::stack<IPv4Address> ipv4address_obj;  SNK_KEEP(ipv4address_obj);
-    Int result = 0;  SNK_KEEP(result);
+    py::stack<IPv4Address> ipv4address_obj;
+    Int result = 0;
     if (py::len(text) == 0) {
         // L304: raise AddressValueError("Address cannot be empty")
         SNK_RAISE(py::exception_with<AddressValueError>(py::box(str("Address cannot be empty"))),
                 304);
     }
     if (py::len(text) > 45) {
-        str shorten = text;  SNK_KEEP(shorten);
+        str shorten = text;  SNK_ROOTS_IN(py::ctx(), text, result, shorten);
         if (py::len(shorten) > 100) {
             // L308: shorten = f"{text[:45]}({len(text) - 90} chars elided){text[-45:]}"
             str value_1 = py::format(text.slice(0, 45), "(", py::len(text).value() - 90,
@@ -984,6 +980,10 @@ Int _v6_from_string(str text)
                 py::box(py::format("At most 45 characters expected in ", py::repr(shorten)))), 309);
     }
     std::int64_t max_parts = 9;
+            SNK_ROOTS_IN(py::ctx(), text, (py::stack<IPv4Address>) ipv4address_obj, result,
+                    (list<str>) parts, (Int) v4, (str) tmp_1, (Int) skip, (Int) i, (Int) hi,
+                    (Int) lo, (Int) value, (py::RangeLoop<true>) i_range_1,
+                    (py::RangeLoop<true>) i_range_2, (str) tmp_2);
     list<str> parts = text.split(":", max_parts);  SNK_KEEP(parts); SNK_CHECK(311);
     if (py::len(parts) < 3) {
         // L313: raise AddressValueError(f"At least 3 parts expected in {text!r}")
@@ -993,6 +993,7 @@ Int _v6_from_string(str text)
     if (parts[-1].contains(".")) {
         Int v4;  SNK_KEEP(v4);
         SNK_TRY {
+                    SNK_KEEP(ipv4address_obj);
             // L316: v4 = IPv4Address(parts.pop())._ip
             IPv4Address* ipv4address_1 = py::init_rooted(ipv4address_obj.make(),
                     std::variant<bytes, Int, str>{std::in_place_index<2>, parts.pop()});

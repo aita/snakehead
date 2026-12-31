@@ -93,19 +93,19 @@ l 285 286
 290 107 return t
 f 241 291 98 changed
 294 110 def main() -> None:
-302 111 xs = [1, 3, 5, 7, 9]
-304 112 print([bisect(xs, x) for x in range(11)], bisect([], 3))
-315 113 print(between(xs, 1, 4), between(xs, 4, 4), between(xs, 0, 99), between(xs, -1, 2))
-318 114 ys = [i32(x) for x in (5, -2, 9, 0, 5)]
-327 115 insertion_sort(ys)
-329 116 print(ys, count_positive([1, -1, 2]))
-332 117 print(rotate(xs, 2), rotate(xs, -7), rotate([], 3))
-338 118 print(drain([1, 2, 3]), drain([]), spread(100, 7), spread(1, 0), spread(10**30, 7))
-346 119 r = Ring(3)
-347 120 for i in range(5):
-350 121 r.push(i)
-353 122 print(r.items, r.at)
-355 123 print(caught(xs, 2), caught(xs, -1), caught(xs, 5))
-359 124 same = [1, 2, 3, 4]
-361 125 print(changed(same, same), changed([1, 2, 3], [4, 5, 6]))
-f 295 365 110 main
+299 111 xs = [1, 3, 5, 7, 9]
+301 112 print([bisect(xs, x) for x in range(11)], bisect([], 3))
+314 113 print(between(xs, 1, 4), between(xs, 4, 4), between(xs, 0, 99), between(xs, -1, 2))
+317 114 ys = [i32(x) for x in (5, -2, 9, 0, 5)]
+326 115 insertion_sort(ys)
+328 116 print(ys, count_positive([1, -1, 2]))
+331 117 print(rotate(xs, 2), rotate(xs, -7), rotate([], 3))
+337 118 print(drain([1, 2, 3]), drain([]), spread(100, 7), spread(1, 0), spread(10**30, 7))
+345 119 r = Ring(3)
+346 120 for i in range(5):
+349 121 r.push(i)
+352 122 print(r.items, r.at)
+354 123 print(caught(xs, 2), caught(xs, -1), caught(xs, 5))
+358 124 same = [1, 2, 3, 4]
+360 125 print(changed(same, same), changed([1, 2, 3], [4, 5, 6]))
+f 295 364 110 main

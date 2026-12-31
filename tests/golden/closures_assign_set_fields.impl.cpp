@@ -58,12 +58,13 @@ void act_closure_0::operator()()
 void f(Int op)
 {
     SNK_DEF("f", 21, void);
-    SNK_ROOTS(op, (py::stack<py::fn_object<fn<void()>, act_closure_0>>) act_frame, (H*) h,
-            (Int) snk_u, (set<K*>) item_1);
 
-    py::stack<py::fn_object<fn<void()>, act_closure_0>> act_frame;  SNK_KEEP(act_frame);
+    py::stack<py::fn_object<fn<void()>, act_closure_0>> act_frame;
+            SNK_ROOTS(op, (py::stack<py::fn_object<fn<void()>, act_closure_0>>) act_frame, (H*) h,
+                    (Int) snk_u, (set<K*>) item_1);
     H* h = py::init_rooted(py::make<H>());  SNK_KEEP(h); SNK_CHECK(22);
     set<K*> o = set<K*>{py::init(py::make<K>(), 3), py::init(py::make<K>(), 4)};
+            SNK_KEEP(act_frame);
 
     fn<void()> act = py::in_frame(act_frame.make(act_closure_0{h, o}));
 
@@ -86,10 +87,10 @@ void act_closure_1::operator()()
 void j()
 {
     SNK_DEF("j", 33, void);
-    SNK_ROOTS((py::stack<py::fn_object<fn<void()>, act_closure_1>>) act_frame, (H*) h);
 
-    py::stack<py::fn_object<fn<void()>, act_closure_1>> act_frame;  SNK_KEEP(act_frame);
-    H* h = py::init_rooted(py::make<H>());  SNK_KEEP(h); SNK_CHECK(34);
+    py::stack<py::fn_object<fn<void()>, act_closure_1>> act_frame;
+            SNK_ROOTS((py::stack<py::fn_object<fn<void()>, act_closure_1>>) act_frame, (H*) h);
+    H* h = py::init_rooted(py::make<H>());  SNK_KEEP(h); SNK_CHECK(34); SNK_KEEP(act_frame);
 
     fn<void()> act = py::in_frame(act_frame.make(act_closure_1{h}));
 

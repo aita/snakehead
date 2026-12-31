@@ -94,11 +94,12 @@ Int lazy()
 // L38: def told() -> str:
 str told()
 {
-    SNK_DEF("told", 38, str);  SNK_ROOTS((py::stack<Runner>) runner_obj, (str) result);
+    SNK_DEF("told", 38, str);
 
-    py::stack<Runner> runner_obj;  SNK_KEEP(runner_obj);
-    str result = {};  SNK_KEEP(result);
+    py::stack<Runner> runner_obj;
+    str result = {};  SNK_ROOTS((py::stack<Runner>) runner_obj, result);
     SNK_TRY {
+                SNK_KEEP(runner_obj);
         // L40: return "" if Runner().start() == -1 else "?"
         Int start_1 = runner_obj.make()->start();  SNK_CHECK(40); SNK_GC_WITH(start_1);
         result = start_1 == -1 ? str("") : str("?");  SNK_KEEP(result); SNK_GC();

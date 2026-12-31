@@ -163,10 +163,8 @@ list<Int> late_binding()
     SNK_DEF("late_binding", 36, list<Int>);
 
     py::Cell<Int>* x = py::make<py::Cell<Int>>();
-            SNK_ROOTS(x, (py::stack<py::fn_object<fn<Int()>, lambda_closure_3>>) lambda_frame,
-                    (Int) first);
-    py::stack<py::fn_object<fn<Int()>, lambda_closure_3>> lambda_frame;  SNK_KEEP(lambda_frame);
-    x->value = 1;
+    py::stack<py::fn_object<fn<Int()>, lambda_closure_3>> lambda_frame;
+    x->value = 1;  SNK_ROOTS(x, lambda_frame, (Int) first);
     fn<Int()> f = py::in_frame(lambda_frame.make(lambda_closure_3{x}));
     // L39: first = f()
     Int result_1 = f();  SNK_CHECK(39); SNK_GC_WITH(result_1);
@@ -306,6 +304,8 @@ void main()
     SNK_DEF("main", 122, void);
 
     py::Cell<Int>* total = py::make<py::Cell<Int>>();
+    py::stack<py::fn_object<fn<void(Int)>, remember_closure_7>> remember_frame;
+    py::stack<py::fn_object<fn<void()>, add_seen_closure_8>> add_seen_frame;
             SNK_ROOTS(total,
                     (py::stack<py::fn_object<fn<void(Int)>, remember_closure_7>>) remember_frame,
                     (py::stack<py::fn_object<fn<void()>, add_seen_closure_8>>) add_seen_frame,
@@ -314,10 +314,6 @@ void main()
                     (fn<str(str)>) add, (list<Int>) late_binding_1, (Int) factorial_1, (Button*) b,
                     (Vec) v, (fn<Vec(double)>) s, (Vec) snk_u, (Account*) acct, (fn<Int(Int)>) dep,
                     (Int) result_7, (Account*) sav, (fn<double(Vec)>) dot_v, (list<Int>) seen);
-    py::stack<py::fn_object<fn<void(Int)>, remember_closure_7>> remember_frame;
-            SNK_KEEP(remember_frame);
-    py::stack<py::fn_object<fn<void()>, add_seen_closure_8>> add_seen_frame;
-            SNK_KEEP(add_seen_frame);
     auto held = closure_cells::make_counter(10);  SNK_KEEP(held);
     auto& [bump, peek] = held;  SNK_CHECK(123);
     // L124: print(bump(), bump(), peek())
@@ -371,7 +367,7 @@ void main()
     py::print(apply_twice_2);  SNK_CHECK_GC(143);
     fn<double(Vec)> dot_v = py::bind_method(v, &Vec::dot);  SNK_KEEP(dot_v); SNK_DROP(v); SNK_GC();
     py::print(dot_v(Vec{3.0, 4.0}));  SNK_DROP(dot_v); SNK_GC();
-    list<Int> seen;  SNK_KEEP(seen);
+    list<Int> seen;  SNK_KEEP(seen, remember_frame);
 
     fn<void(Int)> remember = py::in_frame(remember_frame.make(remember_closure_7{seen}));
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(150);
@@ -380,7 +376,7 @@ void main()
             remember(Int(i * i));
         }
     }
-    total->value = 0;
+    total->value = 0;  SNK_KEEP(add_seen_frame);
 
     fn<void()> add_seen = py::in_frame(add_seen_frame.make(add_seen_closure_8{seen, total}));
     add_seen();  SNK_CHECK_GC(158);
@@ -407,9 +403,8 @@ void deep_closure_10::operator()()
 Int outer_closure_11::operator()()
 {
     SNK_DEF("outer", 173, Int);
-    SNK_ROOTS((py::stack<py::fn_object<fn<void()>, deep_closure_10>>) deep_frame);
 
-    py::stack<py::fn_object<fn<void()>, deep_closure_10>> deep_frame;  SNK_KEEP(deep_frame);
+    py::stack<py::fn_object<fn<void()>, deep_closure_10>> deep_frame;  SNK_ROOTS(deep_frame);
     fn<void()> deep = py::in_frame(deep_frame.make(deep_closure_10{total}));
     deep();  SNK_CHECK_GC(177);
     return total->value;
@@ -422,16 +417,15 @@ std::pair<Int, Int> assigned_inside()
 
     py::Cell<Int>* k = py::make<py::Cell<Int>>();
     py::Cell<Int>* total = py::make<py::Cell<Int>>();
-            SNK_ROOTS(k, total,
-                    (py::stack<py::fn_object<fn<void(Int)>, setk_closure_9>>) setk_frame,
-                    (py::stack<py::fn_object<fn<Int()>, outer_closure_11>>) outer_frame,
-                    (Int) tmp_1);
-    py::stack<py::fn_object<fn<void(Int)>, setk_closure_9>> setk_frame;  SNK_KEEP(setk_frame);
-    py::stack<py::fn_object<fn<Int()>, outer_closure_11>> outer_frame;  SNK_KEEP(outer_frame);
+    py::stack<py::fn_object<fn<void(Int)>, setk_closure_9>> setk_frame;
+    py::stack<py::fn_object<fn<Int()>, outer_closure_11>> outer_frame;
     k->value = 1;
     total->value = 0;
+            SNK_ROOTS(k, total, setk_frame,
+                    (py::stack<py::fn_object<fn<Int()>, outer_closure_11>>) outer_frame,
+                    (Int) tmp_1);
 
-    fn<void(Int)> setk = py::in_frame(setk_frame.make(setk_closure_9{k}));
+    fn<void(Int)> setk = py::in_frame(setk_frame.make(setk_closure_9{k}));  SNK_KEEP(outer_frame);
 
     fn<Int()> outer = py::in_frame(outer_frame.make(outer_closure_11{total}));
     setk(Int(5));  SNK_GC();

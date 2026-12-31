@@ -2203,7 +2203,7 @@ file subprocess.impl.cpp ../../stdlib/subprocess.py
 1887 371 if fd != -1:
 1888 372 _close(fd)
 1902 716 def __init__(self, args: _Command | os.PathLike[str], bufsize: int, executable: StrPath | None, stdin: _File,
-1920 720 super().__init__(_command(args, shell), "", "")
+1916 720 super().__init__(_command(args, shell), "", "")
 1922 721 self.stdin: IO[bytes] | None = None
 1923 722 self.stdout: IO[bytes] | None = None
 1924 723 self.stderr: IO[bytes] | None = None
@@ -2271,139 +2271,139 @@ l 2077 2077
 2112 814 err = b"".join(self._errs)
 2114 815 return b"" if out is None else out, b"" if err is None else err
 2123 819 def __init__(self, args: _Command | os.PathLike[str], bufsize: int, executable: StrPath | None, stdin: _File,
-2142 823 super().__init__(_command(args, shell), encoding or "utf-8", errors or "strict")
-2147 824 self.stdin: IO[str] | None = None
-2148 825 self.stdout: IO[str] | None = None
-2149 826 self.stderr: IO[str] | None = None
-2150 827 pipes = _Pipes()
-2151 828 try:
-2152 829 pipes.open(stdin, stdout, stderr)
-2153 830 if pipes.p2cwrite != -1:
-2155 831 raw = io.BufferedWriter(pipes.take_input(), bufsize if bufsize > 1 else 131072)
-2159 832 into = io.TextIOWrapper(raw, self.encoding, self.errors, None, bufsize == 1, bufsize == 0)
-2164 833 self.stdin = into
-2165 834 self._in = into
-2168 835 if pipes.c2pread != -1:
-2170 836 outof = self._reader(pipes.take_output(), bufsize)
-2173 837 self.stdout = outof
-2174 838 self._out = outof
-2176 839 if pipes.errread != -1:
-2178 840 outof = self._reader(pipes.take_errors(), bufsize)
-2181 841 self.stderr = outof
-2182 842 self._err = outof
-2184 843 self._execute(self.args, executable, close_fds, shell, cwd, env, restore_signals, start_new_session, pass_fds, umask,
-l 2152 2187
-2188 846 self._failed(pipes)
-2190 847 raise
-l 2188 2191
-2192 848 pipes.close_childs()
-2196 850 def _reader(self, raw: io.FileIO, bufsize: int) -> io.TextIOWrapper:
-2201 852 size = 1 if bufsize == 0 else bufsize if bufsize > 1 else 131072
-2203 853 return io.TextIOWrapper(io.BufferedReader(raw, size), self.encoding, self.errors)
-2215 856 def text_mode(self) -> bool:
-2217 857 return True
-2221 860 def universal_newlines(self) -> bool:
-2223 861 return True
-2227 863 def __enter__(self) -> "Popen[str]":
-2229 864 return self
-2234 866 def __exit__(self, exc_type: type[BaseException] | None, value: BaseException | None, traceback: object) -> None:
-2239 867 self._leave(isinstance(value, KeyboardInterrupt))
-2245 869 def _text(self, parts: list[bytes]) -> str:
-2254 871 with io.TextIOWrapper(io.BytesIO(b"".join(parts)), self.encoding, self.errors) as f:
-2263 872 return f.read()
-l 2260 2265
-2266 871 with io.TextIOWrapper(io.BytesIO(b"".join(parts)), self.encoding, self.errors) as f:
-2288 874 def communicate(self, input: str | None = None, timeout: int | float | None = None) -> tuple[str, str]:
-2293 893 out: str | None = None
-2294 894 err: str | None = None
-2316 895 if self._simple(input is not None and len(input) > 0, timeout):
-2321 896 if self.stdin is not None:
-2322 897 if input is not None and len(input) > 0:
-2323 898 try:
-2325 899 self.stdin.write(input)
-l 2324 2328
-l 2329 2329
-2331 902 self._close_in()
-2334 903 if self.stdout is not None:
-2336 904 out = self.stdout.read()
-2342 905 self.stdout.close()
-2346 906 if self.stderr is not None:
-2348 907 err = self.stderr.read()
-2354 908 self.stderr.close()
-2358 909 self.wait()
-2362 911 data = b"" if input is None else input.encode(self.encoding, self.errors)  # snakehead: ignore[cpython-may-diff]
-2372 912 self._exchange(data, timeout)
-2374 913 out = self._text(self._outs)
-2377 914 err = self._text(self._errs)
-2380 915 return "" if out is None else out, "" if err is None else err
-2385 77 def _snk_on_this_system() -> None:
-2389 79 missing = lib.sys_no_children()
-2391 80 if missing:
-2394 81 raise ImportError(f"subprocess is not supported on {'Windows' if missing == 1 else 'WebAssembly'} yet")
-2405 117 def _float(seconds: int | float) -> float:
-2410 118 return seconds if isinstance(seconds, float) else float(seconds)
-2423 145 def _argument(cmd: _Command) -> Any:
-2425 147 if isinstance(cmd, str):
-2426 148 return cmd
-2428 149 words: list[Any] = [word for word in cmd]
-2434 150 return words
-2438 153 def _shown(cmd: _Command) -> str:
-2442 154 return cmd if isinstance(cmd, str) else str(cmd)
-2446 375 def _close(fd: int) -> None:
-2450 376 lib.sys_close(fd)   # (an error of it tells nothing here)
-2455 379 def _part(fd: int) -> bytes:
-2459 381 r = lib.sys_read(fd, 65536, 0)
-2462 382 if r < 0:
-2464 383 raise os_error(r)
-2468 384 return taken(r)
-2474 387 def _joined(texts: list[bytes]) -> bytes:
-2478 389 for t in texts:
-2479 390 if b"\0" in t:
-2481 391 raise ValueError("embedded null byte")
-2484 392 return b"\0".join(texts) + b"\0"
-2488 395 def _exec_path(env: dict[str, str] | None) -> list[str]:
-2492 396 path = os.environ.get("PATH") if env is None else env.get("PATH")
-2497 397 return (os.defpath if path is None else path).split(os.pathsep)
-2503 700 def _checked(stdout: _File, startupinfo: int | None, creationflags: int) -> None:
-2508 701 if isinstance(stdout, int) and stdout == STDOUT:
-2510 702 raise ValueError("STDOUT can only be used for stderr")
-2513 703 if creationflags != 0 and os.name != "nt":
-2515 704 raise ValueError("creationflags is only supported on Windows platforms")
-2522 707 def _text_mode(encoding: str | None, errors: str | None, text: bool | None, universal_newlines: bool | None) -> bool:
-2527 708 if text is not None and universal_newlines is not None and universal_newlines != text:
-2530 709 raise SubprocessError("Cannot disambiguate when both text and universal_newlines are supplied but different. Pass one or the other.")
-2536 710 if (encoding is not None and encoding != "") or (errors is not None and errors != ""):
-2537 711 return True
-2539 712 return (text is not None and text) or (universal_newlines is not None and universal_newlines)
-2544 918 def _command(args: _Command | os.PathLike[str], shell: bool) -> _Command:
-2549 920 if isinstance(args, str):
-2550 921 return args
-2552 922 if isinstance(args, list):
-2553 923 return args
-2555 924 if shell:
-2557 925 raise TypeError("path-like args is not allowed when shell is true")
-2560 926 return fspath(args)
-2580 983 def _snk_new_Popen(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPath | None = None,
-2596 992 _checked(stdout, startupinfo, creationflags)
-2602 993 if _text_mode(encoding, errors, text, universal_newlines):
-2611 994 return _snk_class_Popen_str(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
-2624 996 return _snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
-2647 1165 def call(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPath | None = None,
-2665 1180 _checked(stdout, startupinfo, creationflags)
-2666 1181 _text_mode(encoding, errors, text, universal_newlines)
-2681 1182 with _snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
-2689 1184 try:
-2691 1185 return p.wait(timeout)
-l 2690 2694
-2696 1187 p.kill()
-2698 1189 raise
-l 2695 2699
-2700 1184 try:
-l 2687 2702
-2703 1182 with _snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
-2707 8 """Subprocesses with accessible I/O streams
-2712 48 import os
-2717 8 """Subprocesses with accessible I/O streams
+2138 823 super().__init__(_command(args, shell), encoding or "utf-8", errors or "strict")
+2146 824 self.stdin: IO[str] | None = None
+2147 825 self.stdout: IO[str] | None = None
+2148 826 self.stderr: IO[str] | None = None
+2149 827 pipes = _Pipes()
+2150 828 try:
+2151 829 pipes.open(stdin, stdout, stderr)
+2152 830 if pipes.p2cwrite != -1:
+2154 831 raw = io.BufferedWriter(pipes.take_input(), bufsize if bufsize > 1 else 131072)
+2158 832 into = io.TextIOWrapper(raw, self.encoding, self.errors, None, bufsize == 1, bufsize == 0)
+2163 833 self.stdin = into
+2164 834 self._in = into
+2167 835 if pipes.c2pread != -1:
+2169 836 outof = self._reader(pipes.take_output(), bufsize)
+2172 837 self.stdout = outof
+2173 838 self._out = outof
+2175 839 if pipes.errread != -1:
+2177 840 outof = self._reader(pipes.take_errors(), bufsize)
+2180 841 self.stderr = outof
+2181 842 self._err = outof
+2183 843 self._execute(self.args, executable, close_fds, shell, cwd, env, restore_signals, start_new_session, pass_fds, umask,
+l 2151 2186
+2187 846 self._failed(pipes)
+2189 847 raise
+l 2187 2190
+2191 848 pipes.close_childs()
+2195 850 def _reader(self, raw: io.FileIO, bufsize: int) -> io.TextIOWrapper:
+2200 852 size = 1 if bufsize == 0 else bufsize if bufsize > 1 else 131072
+2202 853 return io.TextIOWrapper(io.BufferedReader(raw, size), self.encoding, self.errors)
+2214 856 def text_mode(self) -> bool:
+2216 857 return True
+2220 860 def universal_newlines(self) -> bool:
+2222 861 return True
+2226 863 def __enter__(self) -> "Popen[str]":
+2228 864 return self
+2233 866 def __exit__(self, exc_type: type[BaseException] | None, value: BaseException | None, traceback: object) -> None:
+2238 867 self._leave(isinstance(value, KeyboardInterrupt))
+2244 869 def _text(self, parts: list[bytes]) -> str:
+2253 871 with io.TextIOWrapper(io.BytesIO(b"".join(parts)), self.encoding, self.errors) as f:
+2262 872 return f.read()
+l 2259 2264
+2265 871 with io.TextIOWrapper(io.BytesIO(b"".join(parts)), self.encoding, self.errors) as f:
+2287 874 def communicate(self, input: str | None = None, timeout: int | float | None = None) -> tuple[str, str]:
+2292 893 out: str | None = None
+2293 894 err: str | None = None
+2315 895 if self._simple(input is not None and len(input) > 0, timeout):
+2320 896 if self.stdin is not None:
+2321 897 if input is not None and len(input) > 0:
+2322 898 try:
+2324 899 self.stdin.write(input)
+l 2323 2327
+l 2328 2328
+2330 902 self._close_in()
+2333 903 if self.stdout is not None:
+2335 904 out = self.stdout.read()
+2341 905 self.stdout.close()
+2345 906 if self.stderr is not None:
+2347 907 err = self.stderr.read()
+2353 908 self.stderr.close()
+2357 909 self.wait()
+2361 911 data = b"" if input is None else input.encode(self.encoding, self.errors)  # snakehead: ignore[cpython-may-diff]
+2371 912 self._exchange(data, timeout)
+2373 913 out = self._text(self._outs)
+2376 914 err = self._text(self._errs)
+2379 915 return "" if out is None else out, "" if err is None else err
+2384 77 def _snk_on_this_system() -> None:
+2388 79 missing = lib.sys_no_children()
+2390 80 if missing:
+2393 81 raise ImportError(f"subprocess is not supported on {'Windows' if missing == 1 else 'WebAssembly'} yet")
+2404 117 def _float(seconds: int | float) -> float:
+2409 118 return seconds if isinstance(seconds, float) else float(seconds)
+2422 145 def _argument(cmd: _Command) -> Any:
+2424 147 if isinstance(cmd, str):
+2425 148 return cmd
+2427 149 words: list[Any] = [word for word in cmd]
+2433 150 return words
+2437 153 def _shown(cmd: _Command) -> str:
+2441 154 return cmd if isinstance(cmd, str) else str(cmd)
+2445 375 def _close(fd: int) -> None:
+2449 376 lib.sys_close(fd)   # (an error of it tells nothing here)
+2454 379 def _part(fd: int) -> bytes:
+2458 381 r = lib.sys_read(fd, 65536, 0)
+2461 382 if r < 0:
+2463 383 raise os_error(r)
+2467 384 return taken(r)
+2473 387 def _joined(texts: list[bytes]) -> bytes:
+2477 389 for t in texts:
+2478 390 if b"\0" in t:
+2480 391 raise ValueError("embedded null byte")
+2483 392 return b"\0".join(texts) + b"\0"
+2487 395 def _exec_path(env: dict[str, str] | None) -> list[str]:
+2491 396 path = os.environ.get("PATH") if env is None else env.get("PATH")
+2496 397 return (os.defpath if path is None else path).split(os.pathsep)
+2502 700 def _checked(stdout: _File, startupinfo: int | None, creationflags: int) -> None:
+2507 701 if isinstance(stdout, int) and stdout == STDOUT:
+2509 702 raise ValueError("STDOUT can only be used for stderr")
+2512 703 if creationflags != 0 and os.name != "nt":
+2514 704 raise ValueError("creationflags is only supported on Windows platforms")
+2521 707 def _text_mode(encoding: str | None, errors: str | None, text: bool | None, universal_newlines: bool | None) -> bool:
+2526 708 if text is not None and universal_newlines is not None and universal_newlines != text:
+2529 709 raise SubprocessError("Cannot disambiguate when both text and universal_newlines are supplied but different. Pass one or the other.")
+2535 710 if (encoding is not None and encoding != "") or (errors is not None and errors != ""):
+2536 711 return True
+2538 712 return (text is not None and text) or (universal_newlines is not None and universal_newlines)
+2543 918 def _command(args: _Command | os.PathLike[str], shell: bool) -> _Command:
+2548 920 if isinstance(args, str):
+2549 921 return args
+2551 922 if isinstance(args, list):
+2552 923 return args
+2554 924 if shell:
+2556 925 raise TypeError("path-like args is not allowed when shell is true")
+2559 926 return fspath(args)
+2579 983 def _snk_new_Popen(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPath | None = None,
+2595 992 _checked(stdout, startupinfo, creationflags)
+2601 993 if _text_mode(encoding, errors, text, universal_newlines):
+2610 994 return _snk_class_Popen_str(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
+2623 996 return _snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
+2646 1165 def call(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPath | None = None,
+2664 1180 _checked(stdout, startupinfo, creationflags)
+2665 1181 _text_mode(encoding, errors, text, universal_newlines)
+2680 1182 with _snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
+2688 1184 try:
+2690 1185 return p.wait(timeout)
+l 2689 2693
+2695 1187 p.kill()
+2697 1189 raise
+l 2694 2698
+2699 1184 try:
+l 2686 2701
+2702 1182 with _snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
+2706 8 """Subprocesses with accessible I/O streams
+2711 48 import os
+2716 8 """Subprocesses with accessible I/O streams
 file threading.cppm ../../stdlib/threading.py
 56 92 class Lock:
 96 577 class Thread:

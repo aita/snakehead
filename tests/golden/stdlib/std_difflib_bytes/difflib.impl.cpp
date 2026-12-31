@@ -5889,13 +5889,11 @@ str HtmlDiff::make_file(Any fromlines, Any tolines, str fromdesc, str todesc, bo
 Any HtmlDiff::_tab_newline_replace(Any fromlines, Any tolines)
 {
     SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), (decltype(fromlines)) fromlines, tolines,
-            (py::stack<py::fn_object<fn<Any(Any)>, expand_tabs_closure_1>>) expand_tabs_frame,
-            (list<Any>) comp, (Any) line, (py::dyn::Loop) loop_1, (list<Any>) comp_2, (Any) line_2,
-            (py::dyn::Loop) loop_2);
 
     py::stack<py::fn_object<fn<Any(Any)>, expand_tabs_closure_1>> expand_tabs_frame;
-            SNK_KEEP(expand_tabs_frame);
+            SNK_ROOTS_IN(py::ctx(), (decltype(fromlines)) fromlines, tolines, expand_tabs_frame,
+                    (list<Any>) comp, (Any) line, (py::dyn::Loop) loop_1, (list<Any>) comp_2,
+                    (Any) line_2, (py::dyn::Loop) loop_2);
     fn<Any(Any)> expand_tabs = py::in_frame(expand_tabs_frame.make(expand_tabs_closure_1{this}));
     list<Any> comp;  SNK_KEEP(comp);
     Any line;  SNK_KEEP(line);

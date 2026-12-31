@@ -122,11 +122,11 @@ SNK_SMALL Any use()
 Any field()
 {
     SNK_DEF("field", 19, Any);
-    SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (Any) tmp_1,
-            (std::variant<bytes, str>) tmp_2, (::snk::struct_::Struct*) self_1,
-            (std::variant<bytearray, bytes>) tmp_4);
 
-    py::stack<::snk::struct_::Struct> struct_obj;  SNK_KEEP(struct_obj);
+    py::stack<::snk::struct_::Struct> struct_obj;
+            SNK_ROOTS((py::stack<::snk::struct_::Struct>) struct_obj, (Any) tmp_1,
+                    (std::variant<bytes, str>) tmp_2, (::snk::struct_::Struct*) self_1,
+                    (std::variant<bytearray, bytes>) tmp_4);
     // L19: return struct.Struct(LAST).unpack_from(D)
     SNK_REQUIRE(py::var_is_set(dynamic_struct_unset::snk_h_set_LAST, py::FaultKind::NameError,
             "name 'LAST' is not defined"), 19);  SNK_GC();
@@ -136,7 +136,7 @@ Any field()
             SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
     std::variant<bytes, str> tmp_2 =
             py::dyn::to_union<std::variant<bytes, str>>(tmp_1, "bytes | str");
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(19);
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(19); SNK_KEEP(struct_obj);
     ::snk::struct_::Struct* struct_1 = py::init_rooted(struct_obj.make(), tmp_2);  SNK_CHECK_GC(19);
     ::snk::struct_::Struct* self_1 = struct_1;  SNK_KEEP(self_1);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "union",
@@ -586,15 +586,16 @@ Any lambda_closure_0::operator()(Any d, Any fmt)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<U>) u_obj, (py::stack<U>) u_obj_1, (Any) use_2, (Any) go_2, (Any) tr_1,
-            (Any) tr_2, (Any) g1_1, (Any) g1_2, (T*) t_1, (Any) go_3, (Any) tmp_3, (T*) t_2,
-            (T*) t_3, (py::shadow::ErasedWide) held, (str) G_item_1, (Any) held51, (Any) held51_2,
-            (Any) held51_3, (std::tuple<Int>) ov200_h_1, (std::tuple<Int>) ov250_h_1);
 
-    py::stack<U> u_obj;  SNK_KEEP(u_obj);
-    py::stack<U> u_obj_1;  SNK_KEEP(u_obj_1);
+    py::stack<U> u_obj;
+    py::stack<U> u_obj_1;
     static constinit const py::dyn::Site site_take_1{"take"};
     static constinit const py::dyn::Site site_take_2{"take"};
+            SNK_ROOTS((py::stack<U>) u_obj, (py::stack<U>) u_obj_1, (Any) use_2, (Any) go_2,
+                    (Any) tr_1, (Any) tr_2, (Any) g1_1, (Any) g1_2, (T*) t_1, (Any) go_3,
+                    (Any) tmp_3, (T*) t_2, (T*) t_3, (py::shadow::ErasedWide) held, (str) G_item_1,
+                    (Any) held51, (Any) held51_2, (Any) held51_3, (std::tuple<Int>) ov200_h_1,
+                    (std::tuple<Int>) ov250_h_1);
     ::snk::struct_::snk_h_init();
     dynamic_struct_unset::D = py::stored_global<Any>(py::dyn::unbound());
     dynamic_struct_unset::LATE = py::stored_global<Any>(py::dyn::unbound());
@@ -628,6 +629,7 @@ void snk_h_top()
     Any use_2 = dynamic_struct_unset::use();  SNK_KEEP(use_2); SNK_CHECK(12);
     py::print(use_2);  SNK_CHECK_GC(12);
     SNK_TRY {
+                SNK_KEEP(u_obj);
         // L15: print(U().go())
         Any go_1 = u_obj.make()->go();  SNK_CHECK(15); SNK_GC_WITH(go_1);
         py::print(go_1);  SNK_CHECK_GC(15);
@@ -637,7 +639,7 @@ void snk_h_top()
         py::print(tmp_2);  SNK_CHECK_GC(16);
     } SNK_END_TRY
     dynamic_struct_unset::LATER = py::stored_global<Any>(py::box(str("<b")));  SNK_GC();
-    dynamic_struct_unset::snk_h_set_LATER = true;
+    dynamic_struct_unset::snk_h_set_LATER = true;  SNK_KEEP(u_obj_1);
     // L18: print(U().go())
     Any go_2 = u_obj_1.make()->go();  SNK_KEEP(go_2); SNK_CHECK_GC(18);
     py::print(go_2);  SNK_CHECK_GC(18);

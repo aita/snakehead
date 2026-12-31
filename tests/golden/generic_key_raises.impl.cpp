@@ -75,19 +75,21 @@ bool quiet(Key* k)
 void main()
 {
     SNK_DEF("main", 43, void);
-    SNK_ROOTS((py::stack<Key>) key_obj, (py::stack<Key>) key_obj_1, (py::stack<Key>) key_obj_2,
-            (Int) n, (py::shadow::ErasedWide) held, (Int) n_item_1, (dict<Key*, Int>) d,
-            (set<Key*>) s, (py::shadow::ErasedWide) held_2, (Int) n_item_2);
 
-    py::stack<Key> key_obj;  SNK_KEEP(key_obj);
-    py::stack<Key> key_obj_1;  SNK_KEEP(key_obj_1);
-    py::stack<Key> key_obj_2;  SNK_KEEP(key_obj_2);
-    Int n;  SNK_KEEP(n);
+    py::stack<Key> key_obj;
+    py::stack<Key> key_obj_1;
+    py::stack<Key> key_obj_2;
+    Int n;
+            SNK_ROOTS((py::stack<Key>) key_obj, (py::stack<Key>) key_obj_1,
+                    (py::stack<Key>) key_obj_2, n, (py::shadow::ErasedWide) held, (Int) n_item_1,
+                    (dict<Key*, Int>) d, (set<Key*>) s, (py::shadow::ErasedWide) held_2,
+                    (Int) n_item_2);
     {
         auto&& held = list<Int>{1, 4};  SNK_KEEP(held);
         for (Int n_item_1 : held) {  SNK_KEEP(n_item_1); SNK_GC();
             n = n_item_1;  SNK_KEEP(n); SNK_POLL(44);
             SNK_TRY {
+                        SNK_KEEP(key_obj);
                 // L46: print(quiet(Key(n)))
                 bool quiet_1 = generic_key_raises::quiet(py::init(key_obj.make(), n));
                         SNK_CHECK(46);
@@ -106,6 +108,7 @@ void main()
         for (Int n_item_2 : held_2) {  SNK_KEEP(n_item_2); SNK_GC();
             n = n_item_2;  SNK_KEEP(n); SNK_POLL(51);
             SNK_TRY {
+                        SNK_KEEP(key_obj_1);
                 // L53: print(holds(d, Key(n)))
                 bool holds_1 = generic_key_raises::holds<Key*>(d, py::init(key_obj_1.make(), n));
                         SNK_CHECK(53);
@@ -116,6 +119,7 @@ void main()
                 py::print("key", py::text_of_exception(e));  SNK_CHECK(57);
             } SNK_END_TRY
             SNK_TRY {
+                        SNK_KEEP(key_obj_2);
                 // L59: print(member(s, Key(n)))
                 bool member_1 = generic_key_raises::member<Key*>(s, py::init(key_obj_2.make(), n));
                         SNK_CHECK(59);

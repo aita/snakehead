@@ -482,17 +482,18 @@ SNK_SMALL Any asks()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Holder>) holder_obj, (py::stack<Holder>) holder_obj_1, (Any) held131,
-            (Any) held131_2, (Any) held131_3, (Any) held131_4, (Any) held131_5, (Any) held131_6,
-            (Any) held132, (Int) held132_2, (Any) held132_3);
 
-    py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
-    py::stack<Holder> holder_obj_1;  SNK_KEEP(holder_obj_1);
+    py::stack<Holder> holder_obj;
+    py::stack<Holder> holder_obj_1;
     dynamic_hint_guarded::word = py::stored_global<Any>(py::dyn::unbound());
 
     dynamic_hint_guarded::word = py::stored_global<Any>(py::box(str("a")));  SNK_GC();
-
+            SNK_ROOTS((py::stack<Holder>) holder_obj, (py::stack<Holder>) holder_obj_1,
+                    (Any) held131, (Any) held131_2, (Any) held131_3, (Any) held131_4,
+                    (Any) held131_5, (Any) held131_6, (Any) held132, (Int) held132_2,
+                    (Any) held132_3);
     // L130: print(tests("a"))
+
     Any tests_1 = dynamic_hint_guarded::tests(py::box(str("a")));
             SNK_CHECK(130); SNK_GC_WITH(tests_1);
     py::print(tests_1);  SNK_CHECK_GC(130);
@@ -510,10 +511,10 @@ void snk_h_top()
             SNK_KEEP(held131_6); SNK_CHECK_GC(131);
     py::print_in_turn(held131, held131_2, held131_3, held131_4, held131_5, held131_6);
             SNK_DROP(held131_2, held131_3, held131_4, held131_5, held131_6, held131);
-            SNK_CHECK_GC(131);
+            SNK_CHECK_GC(131); SNK_KEEP(holder_obj);
     // L132: print(Holder("a").go(), by_name(Holder("a"), "b"), asks())
     Holder* holder_1 = py::init_rooted(holder_obj.make(), py::box(str("a")));  SNK_CHECK_GC(132);
-    Any held132 = holder_1->go();  SNK_KEEP(held132); SNK_CHECK(132);
+    Any held132 = holder_1->go();  SNK_KEEP(held132); SNK_CHECK(132); SNK_KEEP(holder_obj_1);
     Holder* holder_2 = py::init_rooted(holder_obj_1.make(), py::box(str("a")));  SNK_CHECK_GC(132);
     Int held132_2 = dynamic_hint_guarded::by_name(holder_2, py::box(str("b")));
             SNK_KEEP(held132_2); SNK_CHECK_GC(132);

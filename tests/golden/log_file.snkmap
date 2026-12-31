@@ -2596,17 +2596,17 @@ l 1992 1992
 1995 498 raise
 l 1993 1997
 2002 477 def _clear(name: str, ignore_errors: bool, repeated: bool) -> None:
-2012 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
-2014 499 _remove_tree(name, onexc=onexc)
-2019 502 def _resetperms(path: str) -> None:
-2025 503 if not os.path.islink(path):
-2029 504 os.chmod(path, 0o700)
-2039 19 import os
-2045 24 from io import BufferedRandom, FileIO, TextIOWrapper, UnsupportedOperation
-2046 25 from shutil import rmtree as _remove_tree
-2049 39 _BINARY = lib.sys_open_flag(11)
-2053 44 tempdir: str | None = None
-2058 19 import os
+2008 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
+2010 499 _remove_tree(name, onexc=onexc)
+2015 502 def _resetperms(path: str) -> None:
+2021 503 if not os.path.islink(path):
+2025 504 os.chmod(path, 0o700)
+2035 19 import os
+2041 24 from io import BufferedRandom, FileIO, TextIOWrapper, UnsupportedOperation
+2042 25 from shutil import rmtree as _remove_tree
+2045 39 _BINARY = lib.sys_open_flag(11)
+2049 44 tempdir: str | None = None
+2054 19 import os
 file _snakehead_log.cppm ../../stdlib/_snakehead_log.py
 99 129 class Record:
 155 173 class _BuiltIn:
@@ -2905,21 +2905,21 @@ l 488 491
 541 90 shown(path)
 f 452 542 73 fails
 545 93 def main() -> None:
-560 95 with tempfile.TemporaryDirectory(ignore_cleanup_errors=sys.platform == "win32") as d:
-568 96 kinds(d)
-569 97 sizes(d)
-570 98 if sys.platform != "win32":
-571 99 moved(d)
-573 100 relative(d)
-574 101 fails(d)
-576 102 log.configure(sink=log.stderr())
-l 566 581
-f 546 582 93 main
-585 2 """log.File: lines at the end of a file, one that starts anew at a size, one path opened twice, and what fails."""
-591 3 import os
-592 5 import tempfile
-594 7 from snakehead import log
-f 586 595 1 <module>
-599 2 """log.File: lines at the end of a file, one that starts anew at a size, one path opened twice, and what fails."""
-613 93 def main() -> None:
-618 106 main()
+559 95 with tempfile.TemporaryDirectory(ignore_cleanup_errors=sys.platform == "win32") as d:
+567 96 kinds(d)
+568 97 sizes(d)
+569 98 if sys.platform != "win32":
+570 99 moved(d)
+572 100 relative(d)
+573 101 fails(d)
+575 102 log.configure(sink=log.stderr())
+l 565 580
+f 546 581 93 main
+584 2 """log.File: lines at the end of a file, one that starts anew at a size, one path opened twice, and what fails."""
+590 3 import os
+591 5 import tempfile
+593 7 from snakehead import log
+f 585 594 1 <module>
+598 2 """log.File: lines at the end of a file, one that starts anew at a size, one path opened twice, and what fails."""
+612 93 def main() -> None:
+617 106 main()

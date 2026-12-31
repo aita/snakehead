@@ -47,10 +47,10 @@ SNK_SMALL P* getp(Int k)
 void main()
 {
     SNK_DEF("main", 21, void);
-    SNK_ROOTS((py::stack<P>) p_obj, (A*) a, (A*) o, (P*) q, (list<A*>) xs, (Int) snk_u_1);
 
-    py::stack<P> p_obj;  SNK_KEEP(p_obj);
-    A* a = py::init_fresh(py::make<A>(), 1);  SNK_KEEP(a);
+    py::stack<P> p_obj;
+    A* a = py::init_fresh(py::make<A>(), 1);
+            SNK_ROOTS(p_obj, a, (A*) o, (P*) q, (list<A*>) xs, (Int) snk_u_1);
     P* p = p_obj.make();  SNK_GC();
     for (std::int64_t k = 0; k < 2; ) {  SNK_GC_POLL(24);
         const std::int64_t k_end_1 = py::range_block_end(k, 2, 1);

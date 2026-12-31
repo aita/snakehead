@@ -84,23 +84,23 @@ SNK_SMALL str text(Int i)
 void write(Int rounds)
 {
     SNK_DEF("write", 70, void);
-    SNK_ROOTS(rounds, (py::stack<Random>) random_obj, (list<Int>) small, (list<str>) comp_2,
-            (list<str>) names, (list<Int>) big, (list<std::pair<Int, Int>>) places,
-            (dict<Int, Int>) numbers, (dict<Int, Int>) larger, (dict<str, str>) comp_7, (str) n,
-            (dict<str, str>) texts, (dict<str, Node*>) nodes,
-            (dict<Int, std::pair<Int, Int>>) pairs, (dict<str, double>) floats,
-            (dict<std::pair<Int, Int>, Int>) by_pair, (Int) k_from_1, (Int) k_to_1,
-            (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (list<str>) comp_13);
 
-    py::stack<Random> random_obj;  SNK_KEEP(random_obj);
+    py::stack<Random> random_obj;
     list<Int> comp;
     const bool comp_own_1 = comp.unshared();
-    for (std::int64_t i = 0; i < 60; i++) {  SNK_GC_WITH(comp);
+    for (std::int64_t i = 0; i < 60; i++) {  SNK_GC_WITH(rounds, comp);
         comp.append(py::small(i), py::Asked{comp_own_1});
     }
-    list<Int> small = comp;  SNK_KEEP(small);
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<Int> small = comp;
+    list<str> comp_2;
     const bool comp_own_1_2 = comp_2.unshared();
+            SNK_ROOTS(rounds, (py::stack<Random>) random_obj, small, comp_2, (list<str>) names,
+                    (list<Int>) big, (list<std::pair<Int, Int>>) places, (dict<Int, Int>) numbers,
+                    (dict<Int, Int>) larger, (dict<str, str>) comp_7, (str) n,
+                    (dict<str, str>) texts, (dict<str, Node*>) nodes,
+                    (dict<Int, std::pair<Int, Int>>) pairs, (dict<str, double>) floats,
+                    (dict<std::pair<Int, Int>, Int>) by_pair, (Int) k_from_1, (Int) k_to_1,
+                    (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (list<str>) comp_13);
     for (std::int64_t i_2 = 0; i_2 < 60; ) {  SNK_GC_POLL(72);
         const std::int64_t i_end_1 = py::range_block_end(i_2, 60, 1);
         for (; i_2 < i_end_1; i_2++) {  SNK_GC();
@@ -187,7 +187,7 @@ void write(Int rounds)
         SNK_REQUIRE(SNK_POLLED_WITH(comp_11, p), 81);
         comp_11.set(p, 5 * std::get<0>(p), py::Asked{comp_own_1_10});
     }
-    dict<std::pair<Int, Int>, Int> by_pair = comp_11;  SNK_KEEP(by_pair);
+    dict<std::pair<Int, Int>, Int> by_pair = comp_11;  SNK_KEEP(by_pair, random_obj);
     Random* r = py::init(random_obj.make(), 99);  SNK_GC();
     // L83: for k in range(rounds):
     //          change(ALL.numbers, numbers, small, r)
@@ -321,10 +321,9 @@ void write(Int rounds)
 void read(Int seed, list<str> bad)
 {
     SNK_DEF("read", 98, void);
-    SNK_ROOTS(bad, (py::stack<Random>) random_obj, (Int) reads, (Int) i, (str) name,
-            (Optional<str>) t);
 
-    py::stack<Random> random_obj;  SNK_KEEP(random_obj);
+    py::stack<Random> random_obj;
+            SNK_ROOTS(bad, random_obj, (Int) reads, (Int) i, (str) name, (Optional<str>) t);
     Random* r = py::init(random_obj.make(), seed);  SNK_GC();
     Int reads = 0;  SNK_KEEP(reads);
     while (reads < 200 || !py::load_global(threads_reads_dicts::DONE)->is_set()) {

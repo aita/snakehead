@@ -157,103 +157,105 @@ SNK_SMALL str words()
 void numbers()
 {
     SNK_DEF("numbers", 87, void);
-    SNK_ROOTS((py::stack<Box>) box_obj, (py::stack<Box>) box_obj_1, (py::stack<Box>) box_obj_2,
-            (py::stack<Box>) box_obj_3, (py::stack<Box>) box_obj_4, (py::stack<Box>) box_obj_5,
-            (py::stack<Box>) box_obj_6, (py::stack<Box>) box_obj_7, (py::stack<Box>) box_obj_8,
-            (py::stack<Box>) box_obj_9, (py::stack<Box>) box_obj_10, (py::stack<Box>) box_obj_11,
-            (py::stack<Box>) box_obj_12, (py::stack<Box>) box_obj_13, (py::stack<Box>) box_obj_14,
-            (py::stack<Box>) box_obj_15, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-            (Any) tmp_4, (Int) tmp_5, (Int) tmp_6, (Int) tmp_8, (Any) tmp_9, (Any) tmp_10,
-            (Any) tmp_11, (Any) tmp_12);
 
-    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
-    py::stack<Box> box_obj_1;  SNK_KEEP(box_obj_1);
-    py::stack<Box> box_obj_2;  SNK_KEEP(box_obj_2);
-    py::stack<Box> box_obj_3;  SNK_KEEP(box_obj_3);
-    py::stack<Box> box_obj_4;  SNK_KEEP(box_obj_4);
-    py::stack<Box> box_obj_5;  SNK_KEEP(box_obj_5);
-    py::stack<Box> box_obj_6;  SNK_KEEP(box_obj_6);
-    py::stack<Box> box_obj_7;  SNK_KEEP(box_obj_7);
-    py::stack<Box> box_obj_8;  SNK_KEEP(box_obj_8);
-    py::stack<Box> box_obj_9;  SNK_KEEP(box_obj_9);
-    py::stack<Box> box_obj_10;  SNK_KEEP(box_obj_10);
-    py::stack<Box> box_obj_11;  SNK_KEEP(box_obj_11);
-    py::stack<Box> box_obj_12;  SNK_KEEP(box_obj_12);
-    py::stack<Box> box_obj_13;  SNK_KEEP(box_obj_13);
-    py::stack<Box> box_obj_14;  SNK_KEEP(box_obj_14);
+    py::stack<Box> box_obj;
+    py::stack<Box> box_obj_1;
+    py::stack<Box> box_obj_2;
+    py::stack<Box> box_obj_3;
+    py::stack<Box> box_obj_4;
+    py::stack<Box> box_obj_5;
+    py::stack<Box> box_obj_6;
+    py::stack<Box> box_obj_7;
+    py::stack<Box> box_obj_8;
+    py::stack<Box> box_obj_9;
+    py::stack<Box> box_obj_10;
+    py::stack<Box> box_obj_11;
+    py::stack<Box> box_obj_12;
+    py::stack<Box> box_obj_13;
+    py::stack<Box> box_obj_14;
     static constinit const py::dyn::Site site_get_1{"get"};
-    py::stack<Box> box_obj_15;  SNK_KEEP(box_obj_15);
+    py::stack<Box> box_obj_15;
     // L88: show(an_int(Box(sum([], start=IE.A)).v))
-    Any snk_u = py::box(list<Any>());  SNK_KEEP(snk_u);
+    Any snk_u = py::box(list<Any>());
+            SNK_ROOTS((py::stack<Box>) box_obj, (py::stack<Box>) box_obj_1,
+                    (py::stack<Box>) box_obj_2, (py::stack<Box>) box_obj_3,
+                    (py::stack<Box>) box_obj_4, (py::stack<Box>) box_obj_5,
+                    (py::stack<Box>) box_obj_6, (py::stack<Box>) box_obj_7,
+                    (py::stack<Box>) box_obj_8, (py::stack<Box>) box_obj_9,
+                    (py::stack<Box>) box_obj_10, (py::stack<Box>) box_obj_11,
+                    (py::stack<Box>) box_obj_12, (py::stack<Box>) box_obj_13,
+                    (py::stack<Box>) box_obj_14, (py::stack<Box>) box_obj_15, snk_u, (Any) tmp_1,
+                    (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Int) tmp_5, (Int) tmp_6, (Int) tmp_8,
+                    (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12);
     SNK_REQUIRE(py::var_is_set(dynamic_flow_proofs::snk_h_set_Zudyncls_IEZd_A,
             py::FaultKind::NameError, "name '_dyncls_IE$_A' is not defined"), 88);
             SNK_GC(); SNK_GC();
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "sum/start",
             {snk_u, dynamic_flow_proofs::snk_u_Zudyncls_IEZd_A});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(88);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(88); SNK_KEEP(box_obj);
     dynamic_flow_proofs::show(dynamic_flow_proofs::an_int(py::init(box_obj.make(), tmp_1)->v));
             SNK_CHECK_GC(88);
     // L89: show(an_int(Box(sum([], True)).v))
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "sum", {py::box(list<Any>()), py::box(true)});
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(89);
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(89); SNK_KEEP(box_obj_1);
     dynamic_flow_proofs::show(dynamic_flow_proofs::an_int(py::init(box_obj_1.make(), tmp_2)->v));
             SNK_CHECK_GC(89);
     // L90: show(an_int(Box(sum([1, 2], start=0.5)).v))
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "sum/start",
             {py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}), py::box(0.5)});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(90);
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(90); SNK_KEEP(box_obj_2);
     dynamic_flow_proofs::show(dynamic_flow_proofs::an_int(py::init(box_obj_2.make(), tmp_3)->v));
             SNK_CHECK_GC(90);
     // L91: show(an_int(Box(sum([1, 2], 0.5)).v))
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "sum",
             {py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}), py::box(0.5)});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(91);
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(91); SNK_KEEP(box_obj_3);
     dynamic_flow_proofs::show(dynamic_flow_proofs::an_int(py::init(box_obj_3.make(), tmp_4)->v));
             SNK_CHECK_GC(91);
     // L92: show(a_float(Box(round(3.7, None)).v))
-    Int tmp_5 = py::round_float(3.7);  SNK_KEEP(tmp_5); SNK_CHECK_GC(92);
+    Int tmp_5 = py::round_float(3.7);  SNK_KEEP(tmp_5); SNK_CHECK_GC(92); SNK_KEEP(box_obj_4);
     dynamic_flow_proofs::show(dynamic_flow_proofs::a_float(
             py::init(box_obj_4.make(), py::box(tmp_5))->v));  SNK_CHECK_GC(92);
     // L93: show(a_float(Box(round(3.7, ndigits=None)).v))
-    Int tmp_6 = py::round_float(3.7);  SNK_KEEP(tmp_6); SNK_CHECK_GC(93);
+    Int tmp_6 = py::round_float(3.7);  SNK_KEEP(tmp_6); SNK_CHECK_GC(93); SNK_KEEP(box_obj_5);
     dynamic_flow_proofs::show(dynamic_flow_proofs::a_float(
             py::init(box_obj_5.make(), py::box(tmp_6))->v));  SNK_CHECK_GC(93);
     // L94: show(a_float(Box(round(3.7, 1)).v))
-    double tmp_7 = py::round_float_digits(3.7, 1);  SNK_CHECK_GC(94);
+    double tmp_7 = py::round_float_digits(3.7, 1);  SNK_CHECK_GC(94); SNK_KEEP(box_obj_6);
     dynamic_flow_proofs::show(dynamic_flow_proofs::a_float(
             py::init(box_obj_6.make(), py::box(tmp_7))->v));  SNK_CHECK_GC(94);
     // L95: show(an_int(Box(round(3.7)).v))
-    Int tmp_8 = py::round_float(3.7);  SNK_KEEP(tmp_8); SNK_CHECK_GC(95);
+    Int tmp_8 = py::round_float(3.7);  SNK_KEEP(tmp_8); SNK_CHECK_GC(95); SNK_KEEP(box_obj_7);
     dynamic_flow_proofs::show(dynamic_flow_proofs::an_int(
-            py::init(box_obj_7.make(), py::box(tmp_8))->v));  SNK_CHECK_GC(95);
+            py::init(box_obj_7.make(), py::box(tmp_8))->v));  SNK_CHECK_GC(95); SNK_KEEP(box_obj_8);
     dynamic_flow_proofs::show(dynamic_flow_proofs::an_int(
             py::init(box_obj_8.make(),
             py::box(bool(dynamic_flow_proofs::one(true) & dynamic_flow_proofs::one(true))))->v));
-            SNK_CHECK_GC(96);
+            SNK_CHECK_GC(96); SNK_KEEP(box_obj_9);
     dynamic_flow_proofs::show(dynamic_flow_proofs::an_int(
             py::init(box_obj_9.make(),
             py::box(bool(dynamic_flow_proofs::one(true) ^ dynamic_flow_proofs::one(true))))->v));
-            SNK_CHECK_GC(97);
+            SNK_CHECK_GC(97); SNK_KEEP(box_obj_10);
     dynamic_flow_proofs::show(dynamic_flow_proofs::an_int(
             py::init(box_obj_10.make(),
             py::box(bool(dynamic_flow_proofs::one(true) | dynamic_flow_proofs::one(false))))->v));
-            SNK_CHECK_GC(98);
+            SNK_CHECK_GC(98); SNK_KEEP(box_obj_11);
     dynamic_flow_proofs::show(dynamic_flow_proofs::an_int(
             py::init(box_obj_11.make(),
             py::box(Int(Int(dynamic_flow_proofs::one(true)).value() +
             Int(dynamic_flow_proofs::one(true)).value())))->v));  SNK_CHECK_GC(99);
     bool flag = true;
-    flag = bool(flag & dynamic_flow_proofs::one(true));  SNK_GC();
+    flag = bool(flag & dynamic_flow_proofs::one(true));  SNK_GC(); SNK_KEEP(box_obj_12);
     dynamic_flow_proofs::show(dynamic_flow_proofs::an_int(
             py::init(box_obj_12.make(), py::box(flag))->v));  SNK_CHECK_GC(102);
     // L103: show(an_int(Box(max([], default=2.5)).v))
     Any tmp_9 = py::dyn::run(py::dyn::Op(49), "max/default", {py::box(list<Any>()), py::box(2.5)});
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(103);
+            SNK_KEEP(tmp_9); SNK_CHECK_GC(103); SNK_KEEP(box_obj_13);
     dynamic_flow_proofs::show(dynamic_flow_proofs::an_int(py::init(box_obj_13.make(), tmp_9)->v));
             SNK_CHECK_GC(103);
     // L104: show(an_int(Box(min(True, 3)).v))
     Any tmp_10 = py::dyn::lesser(py::box(true), py::box(Int(3)));
-            SNK_KEEP(tmp_10); SNK_CHECK_GC(104);
+            SNK_KEEP(tmp_10); SNK_CHECK_GC(104); SNK_KEEP(box_obj_14);
     dynamic_flow_proofs::show(dynamic_flow_proofs::an_int(py::init(box_obj_14.make(), tmp_10)->v));
             SNK_CHECK_GC(104);
     // L105: show(an_int(Box({1: 2}.get(5, "none")).v))
@@ -261,7 +263,7 @@ void numbers()
             SNK_KEEP(tmp_11); SNK_DROP(snk_u, tmp_1, tmp_10, tmp_2, tmp_3, tmp_4, tmp_9);
             SNK_CHECK_GC(105);
     Any tmp_12 = py::dyn::callmethod(site_get_1, tmp_11, {py::box(Int(5)), py::box(str("none"))});
-            SNK_KEEP(tmp_12); SNK_DROP(tmp_11); SNK_CHECK_GC(105);
+            SNK_KEEP(tmp_12); SNK_DROP(tmp_11); SNK_CHECK_GC(105); SNK_KEEP(box_obj_15);
     dynamic_flow_proofs::show(dynamic_flow_proofs::an_int(py::init(box_obj_15.make(), tmp_12)->v));
             SNK_DROP(tmp_12); SNK_CHECK_GC(105);
 }
@@ -270,19 +272,20 @@ void numbers()
 void iterators()
 {
     SNK_DEF("iterators", 108, void);
-    SNK_ROOTS((py::stack<Box>) box_obj, (py::stack<Box>) box_obj_1, (py::stack<Box>) box_obj_2,
-            (py::stack<Box>) box_obj_3, (py::stack<Box>) box_obj_4, (py::stack<Box>) box_obj_5,
-            (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) snk_u, (Any) tmp_4, (Any) tmp_5,
-            (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) snk_u_1, (Any) tmp_10,
-            (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) snk_u_2, (Any) tmp_14, (Any) tmp_15,
-            (Any) tmp_16, (Any) tmp_17);
 
-    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
-    py::stack<Box> box_obj_1;  SNK_KEEP(box_obj_1);
-    py::stack<Box> box_obj_2;  SNK_KEEP(box_obj_2);
-    py::stack<Box> box_obj_3;  SNK_KEEP(box_obj_3);
-    py::stack<Box> box_obj_4;  SNK_KEEP(box_obj_4);
-    py::stack<Box> box_obj_5;  SNK_KEEP(box_obj_5);
+    py::stack<Box> box_obj;
+    py::stack<Box> box_obj_1;
+    py::stack<Box> box_obj_2;
+    py::stack<Box> box_obj_3;
+    py::stack<Box> box_obj_4;
+    py::stack<Box> box_obj_5;
+            SNK_ROOTS((py::stack<Box>) box_obj, (py::stack<Box>) box_obj_1,
+                    (py::stack<Box>) box_obj_2, (py::stack<Box>) box_obj_3,
+                    (py::stack<Box>) box_obj_4, (py::stack<Box>) box_obj_5, (Any) tmp_1,
+                    (Any) tmp_2, (Any) tmp_3, (Any) snk_u, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
+                    (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) snk_u_1, (Any) tmp_10,
+                    (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) snk_u_2, (Any) tmp_14,
+                    (Any) tmp_15, (Any) tmp_16, (Any) tmp_17);
     // L109: show(a_str(Box(next(iter(member, "z"), "b")).v))
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_flow_proofs::member>, fn<SE*()>>(
@@ -294,7 +297,7 @@ void iterators()
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "iter", {tmp_1, py::box(str("z"))});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(109);
     Any tmp_3 = py::dyn::run(py::dyn::Op(42), "", {tmp_2, py::box(str("b"))});
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(109);
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(109); SNK_KEEP(box_obj);
     dynamic_flow_proofs::show(dynamic_flow_proofs::a_str(py::init(box_obj.make(), tmp_3)->v));
             SNK_CHECK_GC(109);
     // L110: show(an_int(Box(next(iter(words, 5), 7)).v))
@@ -308,13 +311,13 @@ void iterators()
     Any tmp_4 = py::dyn::run(py::dyn::Op(49), "iter", {snk_u, py::box(Int(5))});
             SNK_KEEP(tmp_4); SNK_CHECK_GC(110);
     Any tmp_5 = py::dyn::run(py::dyn::Op(42), "", {tmp_4, py::box(Int(7))});
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(110);
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(110); SNK_KEEP(box_obj_1);
     dynamic_flow_proofs::show(dynamic_flow_proofs::an_int(py::init(box_obj_1.make(), tmp_5)->v));
             SNK_CHECK_GC(110);
     // L111: show(an_int(Box(next(iter([]), 1.5)).v))
     Any tmp_6 = py::dyn::iterator_of(py::box(list<Any>()));  SNK_KEEP(tmp_6); SNK_CHECK_GC(111);
     Any tmp_7 = py::dyn::run(py::dyn::Op(42), "", {tmp_6, py::box(1.5)});
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(111);
+            SNK_KEEP(tmp_7); SNK_CHECK_GC(111); SNK_KEEP(box_obj_2);
     dynamic_flow_proofs::show(dynamic_flow_proofs::an_int(py::init(box_obj_2.make(), tmp_7)->v));
             SNK_CHECK_GC(111);
     // L112: show(an_int(Box(next(iter([IE.A]), 7)).v))
@@ -324,7 +327,7 @@ void iterators()
             py::box(list<Any>{dynamic_flow_proofs::snk_u_Zudyncls_IEZd_A}));
             SNK_KEEP(tmp_8); SNK_CHECK_GC(112);
     Any tmp_9 = py::dyn::run(py::dyn::Op(42), "", {tmp_8, py::box(Int(7))});
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(112);
+            SNK_KEEP(tmp_9); SNK_CHECK_GC(112); SNK_KEEP(box_obj_3);
     dynamic_flow_proofs::show(dynamic_flow_proofs::an_int(py::init(box_obj_3.make(), tmp_9)->v));
             SNK_CHECK_GC(112);
     // L113: show(an_int(Box(list(enumerate("ab", start=IE.A))[0][0]).v))
@@ -338,7 +341,8 @@ void iterators()
     Any tmp_11 = py::dyn::run(py::dyn::Op(49), "list", {tmp_10});
             SNK_KEEP(tmp_11); SNK_CHECK_GC(113);
     Any tmp_12 = py::dyn::getitem(tmp_11, py::box(Int(0)));  SNK_KEEP(tmp_12); SNK_CHECK_GC(113);
-    Any tmp_13 = py::dyn::getitem(tmp_12, py::box(Int(0)));  SNK_KEEP(tmp_13); SNK_CHECK_GC(113);
+    Any tmp_13 = py::dyn::getitem(tmp_12, py::box(Int(0)));
+            SNK_KEEP(tmp_13); SNK_CHECK_GC(113); SNK_KEEP(box_obj_4);
     dynamic_flow_proofs::show(dynamic_flow_proofs::an_int(py::init(box_obj_4.make(), tmp_13)->v));
             SNK_CHECK_GC(113);
     // L114: show(a_str(Box(list(zip([1], [SE.A]))[0][1]).v))
@@ -357,7 +361,7 @@ void iterators()
     Any tmp_16 = py::dyn::getitem(tmp_15, py::box(Int(0)));
             SNK_KEEP(tmp_16); SNK_DROP(tmp_15); SNK_CHECK_GC(114);
     Any tmp_17 = py::dyn::getitem(tmp_16, py::box(Int(1)));
-            SNK_KEEP(tmp_17); SNK_DROP(tmp_16); SNK_CHECK_GC(114);
+            SNK_KEEP(tmp_17); SNK_DROP(tmp_16); SNK_CHECK_GC(114); SNK_KEEP(box_obj_5);
     dynamic_flow_proofs::show(dynamic_flow_proofs::a_str(py::init(box_obj_5.make(), tmp_17)->v));
             SNK_DROP(tmp_17); SNK_CHECK_GC(114);
 }
@@ -402,27 +406,27 @@ void walrus()
 void calls_back()
 {
     SNK_DEF("calls_back", 131, void);
-    SNK_ROOTS((py::stack<Sink>) sink_obj, (py::stack<Box>) box_obj, (py::stack<Box>) box_obj_1,
-            (py::stack<Box>) box_obj_2, (Any) shorter_value, (Asked*) a, (Any) tmp_1);
 
-    py::stack<Sink> sink_obj;  SNK_KEEP(sink_obj);
-    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
-    py::stack<Box> box_obj_1;  SNK_KEEP(box_obj_1);
-    py::stack<Box> box_obj_2;  SNK_KEEP(box_obj_2);
+    py::stack<Sink> sink_obj;
+    py::stack<Box> box_obj;
+    py::stack<Box> box_obj_1;
+    py::stack<Box> box_obj_2;
+            SNK_ROOTS(sink_obj, (py::stack<Box>) box_obj, (py::stack<Box>) box_obj_1,
+                    (py::stack<Box>) box_obj_2, (Any) shorter_value, (Asked*) a, (Any) tmp_1);
     Sink* s = py::init(sink_obj.make());  SNK_CHECK_GC(132);
     // L133: print("a", 1, file=s, end="", flush=True)
     s->write(py::format("a", " ", 1, ""));  SNK_CHECK_GC(133);
     Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
-    s->flush();
+    s->flush();  SNK_KEEP(box_obj);
     dynamic_flow_proofs::show(dynamic_flow_proofs::an_int(py::init(box_obj.make(), s->text)->v));
-            SNK_CHECK_GC(134);
+            SNK_CHECK_GC(134); SNK_KEEP(box_obj_1);
     dynamic_flow_proofs::show(dynamic_flow_proofs::an_int(
             py::init(box_obj_1.make(), py::box(s->flushed))->v));  SNK_CHECK_GC(135);
     Asked* a = py::init(py::make<Asked>());  SNK_KEEP(a);
     // L137: show(hasattr(a, "p"))
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "hasattr", {py::box(a), py::box(str("p"))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(137);
-    dynamic_flow_proofs::show(tmp_1);  SNK_CHECK(137);
+    dynamic_flow_proofs::show(tmp_1);  SNK_CHECK(137); SNK_KEEP(box_obj_2);
     dynamic_flow_proofs::show(dynamic_flow_proofs::a_str(
             py::init(box_obj_2.make(), std::visit([](const auto& v) { return py::box(v); },
             a->times))->v));  SNK_DROP(a, shorter_value, tmp_1); SNK_CHECK_GC(138);
@@ -475,11 +479,8 @@ Any through_an_else(Int k)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Box>) box_obj, (Any) tmp_1, (IE*) self_1, (Any) _dyncls_IE_members_1,
-            (IE*) ie_1, (Any) tmp_2, (Any) _add_1, (Any) _dyncls_SE_members_1, (list<Any>) comp,
-            (N*) value_1, (Any) through_an_else_1, (Box*) none_1, (Box*) none_2);
 
-    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
+    py::stack<Box> box_obj;
     dynamic_flow_proofs::snk_u_Zudyncls_IEZd_ZuZumembers_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_flow_proofs::snk_h_set_Zudyncls_IEZd_ZuZumembers_Zu = false;
@@ -490,9 +491,13 @@ void snk_h_top()
     dynamic_flow_proofs::snk_h_set_Zudyncls_SEZd_ZuZumembers_Zu = false;
     dynamic_flow_proofs::snk_u_Zudyncls_SEZd_A = py::stored_global<Any>(py::dyn::unbound());
     dynamic_flow_proofs::snk_h_set_Zudyncls_SEZd_A = false;
-
+            SNK_ROOTS((py::stack<Box>) box_obj, (Any) tmp_1, (IE*) self_1,
+                    (Any) _dyncls_IE_members_1, (IE*) ie_1, (Any) tmp_2, (Any) _add_1,
+                    (Any) _dyncls_SE_members_1, (list<Any>) comp, (N*) value_1,
+                    (Any) through_an_else_1, (Box*) none_1, (Box*) none_2);
     // L9: class IE(IntEnum):
     //         A = 1
+
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
     dynamic_flow_proofs::snk_u_Zudyncls_IEZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_1);
             SNK_CHECK(9);
@@ -559,7 +564,7 @@ void snk_h_top()
 
     // L164: show(a_str(Box(through_an_else(2)).v))
     Any through_an_else_1 = dynamic_flow_proofs::through_an_else(2);
-            SNK_KEEP(through_an_else_1); SNK_CHECK(164);
+            SNK_KEEP(through_an_else_1); SNK_CHECK(164); SNK_KEEP(box_obj);
     dynamic_flow_proofs::show(dynamic_flow_proofs::a_str(
             py::init(box_obj.make(), through_an_else_1)->v));
             SNK_DROP(through_an_else_1); SNK_CHECK_GC(164);

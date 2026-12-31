@@ -156,21 +156,21 @@ str Pop::str_()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Pair>) pair_obj, (py::stack<Pair>) pair_obj_1, (str) _format_1,
-            (str) _format_2, (str) _str_1, (str) tmp_1, (str) tmp_2, (str) _format_4,
-            (Shown*) print_arg1, (Shown*) print_arg2, (str) print_text0, (str) _format_7,
-            (str) _format_8, (str) value_4, (str) value_7, (str) tmp_7, (str) _format_12,
-            (str) value_8, (str) value_10, (str) tmp_8, (str) _format_13, (str) _format_18,
-            (Int) tmp_10, (Int) tmp_11, (str) tmp_12, (str) _format_19);
 
-    py::stack<Pair> pair_obj;  SNK_KEEP(pair_obj);
-    py::stack<Pair> pair_obj_1;  SNK_KEEP(pair_obj_1);
+    py::stack<Pair> pair_obj;
+    py::stack<Pair> pair_obj_1;
 
     text_order::shown = py::stored_global<Shown*>(py::init(py::make<Shown>(), 1));
     text_order::count = 0;
     // L51: print(f"{shown} {shown}")
-    str _format_1 = text_order::shown->format_("");  SNK_KEEP(_format_1); SNK_CHECK(51);
-    str _format_2 = text_order::shown->format_("");  SNK_KEEP(_format_2); SNK_CHECK(51);
+    str _format_1 = text_order::shown->format_("");  SNK_CHECK(51);
+    str _format_2 = text_order::shown->format_("");  SNK_CHECK(51);
+            SNK_ROOTS((py::stack<Pair>) pair_obj, (py::stack<Pair>) pair_obj_1, _format_1,
+                    _format_2, (str) _str_1, (str) tmp_1, (str) tmp_2, (str) _format_4,
+                    (Shown*) print_arg1, (Shown*) print_arg2, (str) print_text0, (str) _format_7,
+                    (str) _format_8, (str) value_4, (str) value_7, (str) tmp_7, (str) _format_12,
+                    (str) value_8, (str) value_10, (str) tmp_8, (str) _format_13, (str) _format_18,
+                    (Int) tmp_10, (Int) tmp_11, (str) tmp_12, (str) _format_19);
     py::print(py::format(_format_1, " ", _format_2));
             SNK_DROP(_format_1, _format_2); SNK_CHECK_GC(51);
     // L52: print(f"{shown} {count} {count + 1} {count!r}")
@@ -260,11 +260,12 @@ void snk_h_top()
     str value_12 = py::format(value_10, " ", tmp_8, " ", _format_13, " ", value_11, " ",
             text_order::count);
             SNK_DROP(_format_13, tmp_8, value_10); SNK_CHECK(64); SNK_GC_WITH(value_12);
-    py::print(value_12);  SNK_CHECK_GC(64);
+    py::print(value_12);  SNK_CHECK_GC(64); SNK_KEEP(pair_obj);
     // L65: print(f"{Pair(shown, count)} {count} {Pair(shown, count)}")
     str _format_14 = py::init_fresh(pair_obj.make(), text_order::shown,
             text_order::count)->format_("");  SNK_CHECK(65); SNK_GC_WITH(_format_14);
-    Int tmp_9 = py::int_text(text_order::count);  SNK_CHECK(65); SNK_GC_WITH(_format_14, tmp_9);
+    Int tmp_9 = py::int_text(text_order::count);
+            SNK_CHECK(65); SNK_GC_WITH(_format_14, tmp_9); SNK_KEEP(pair_obj_1);
     str _format_15 = py::init_fresh(pair_obj_1.make(), text_order::shown,
             text_order::count)->format_("");
             SNK_CHECK(65); SNK_GC_WITH(_format_14, tmp_9, _format_15);

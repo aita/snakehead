@@ -1697,23 +1697,25 @@ void enum_(Color v, Color w, list<str> seen)
 void held(Plain* p, Plain* q, Color c, list<str> seen)
 {
     SNK_DEF("held", 810, void);
-    SNK_ROOTS(p, q, seen, (py::stack<Holder>) holder_obj, (py::stack<Holder>) holder_obj_1,
-            (py::stack<Holder>) holder_obj_2, (py::stack<Holder>) holder_obj_3,
-            (py::stack<Below>) below_obj, (py::stack<Below>) below_obj_1,
-            (py::stack<Holder>) holder_obj_4, (py::stack<Below>) below_obj_2,
-            (py::stack<Holder>) holder_obj_5, (py::stack<Below>) below_obj_3, (str) _format_1);
 
-    py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
-    py::stack<Holder> holder_obj_1;  SNK_KEEP(holder_obj_1);
-    py::stack<Holder> holder_obj_2;  SNK_KEEP(holder_obj_2);
-    py::stack<Holder> holder_obj_3;  SNK_KEEP(holder_obj_3);
-    py::stack<Below> below_obj;  SNK_KEEP(below_obj);
-    py::stack<Below> below_obj_1;  SNK_KEEP(below_obj_1);
-    py::stack<Holder> holder_obj_4;  SNK_KEEP(holder_obj_4);
-    py::stack<Below> below_obj_2;  SNK_KEEP(below_obj_2);
-    py::stack<Holder> holder_obj_5;  SNK_KEEP(holder_obj_5);
-    py::stack<Below> below_obj_3;  SNK_KEEP(below_obj_3);
+    py::stack<Holder> holder_obj;
+    py::stack<Holder> holder_obj_1;
+    py::stack<Holder> holder_obj_2;
+    py::stack<Holder> holder_obj_3;
+    py::stack<Below> below_obj;
+    py::stack<Below> below_obj_1;
+    py::stack<Holder> holder_obj_4;
+    py::stack<Below> below_obj_2;
+    py::stack<Holder> holder_obj_5;
+    py::stack<Below> below_obj_3;
+            SNK_ROOTS(p, q, seen, (py::stack<Holder>) holder_obj, (py::stack<Holder>) holder_obj_1,
+                    (py::stack<Holder>) holder_obj_2, (py::stack<Holder>) holder_obj_3,
+                    (py::stack<Below>) below_obj, (py::stack<Below>) below_obj_1,
+                    (py::stack<Holder>) holder_obj_4, (py::stack<Below>) below_obj_2,
+                    (py::stack<Holder>) holder_obj_5, (py::stack<Below>) below_obj_3,
+                    (str) _format_1);
     SNK_TRY {
+                SNK_KEEP(holder_obj, holder_obj_1);
         // L812: Holder(p) == Holder(q)
         bool eq_1 = py::init_fresh(holder_obj.make(), p,
                 Color::RED)->eq_(py::init_fresh(holder_obj_1.make(), q, Color::RED));
@@ -1725,6 +1727,7 @@ void held(Plain* p, Plain* q, Color c, list<str> seen)
         py::print(tmp_1);  SNK_CHECK_GC(815);
     } SNK_END_TRY
     SNK_TRY {
+                SNK_KEEP(holder_obj_2, holder_obj_3);
         // L817: Holder(p) != Holder(q)
         bool ne_1 = !py::init_fresh(holder_obj_2.make(), p,
                 Color::RED)->eq_(py::init_fresh(holder_obj_3.make(), q, Color::RED));
@@ -1736,6 +1739,7 @@ void held(Plain* p, Plain* q, Color c, list<str> seen)
         py::print(tmp_2);  SNK_CHECK_GC(820);
     } SNK_END_TRY
     SNK_TRY {
+                SNK_KEEP(below_obj, below_obj_1);
         // L822: Below(p) == Below(q)
         bool eq_2 = py::init_fresh(below_obj.make(), p,
                 Color::RED)->eq_(py::init_fresh(below_obj_1.make(), q, Color::RED));
@@ -1756,6 +1760,7 @@ void held(Plain* p, Plain* q, Color c, list<str> seen)
         py::print(tmp_4);  SNK_CHECK_GC(830);
     } SNK_END_TRY
     SNK_TRY {
+                SNK_KEEP(holder_obj_4);
         py::init_fresh(holder_obj_4.make(), p, Color::RED)->str_();  SNK_CHECK_GC(832);
         seen.append("after str(Holder(p))");  SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
@@ -1764,6 +1769,7 @@ void held(Plain* p, Plain* q, Color c, list<str> seen)
         py::print(tmp_5);  SNK_CHECK_GC(835);
     } SNK_END_TRY
     SNK_TRY {
+                SNK_KEEP(below_obj_2);
         py::init_fresh(below_obj_2.make(), p, Color::RED)->str_();  SNK_CHECK_GC(837);
         seen.append("after str(Below(p))");  SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
@@ -1772,6 +1778,7 @@ void held(Plain* p, Plain* q, Color c, list<str> seen)
         py::print(tmp_6);  SNK_CHECK_GC(840);
     } SNK_END_TRY
     SNK_TRY {
+                SNK_KEEP(holder_obj_5);
         py::init_fresh(holder_obj_5.make(), q, c)->str_();  SNK_CHECK_GC(842);
         seen.append("after str(Holder(q, c))");  SNK_GC();
     } SNK_EXCEPT(ValueError, e) {
@@ -1780,6 +1787,7 @@ void held(Plain* p, Plain* q, Color c, list<str> seen)
         py::print(tmp_7);  SNK_CHECK_GC(845);
     } SNK_END_TRY
     SNK_TRY {
+                SNK_KEEP(below_obj_3);
         // L847: f"{Below(q, c)}"
         str _format_1 = py::init_fresh(below_obj_3.make(), q, c)->format_("");
                 SNK_KEEP(_format_1); SNK_CHECK_GC(847);
@@ -1832,10 +1840,10 @@ void differs(Differs* v, list<str> seen)
 // L872: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 872, void);  SNK_ROOTS((py::stack<Differs>) differs_obj, (list<str>) seen);
+    SNK_DEF("main", 872, void);
 
-    py::stack<Differs> differs_obj;  SNK_KEEP(differs_obj);
-    list<str> seen;  SNK_KEEP(seen);
+    py::stack<Differs> differs_obj;
+    list<str> seen;  SNK_ROOTS((py::stack<Differs>) differs_obj, seen);
     special_methods_raise::plain(py::init(py::make<Plain>(), 2), py::init(py::make<Plain>(), 1),
             seen);  SNK_CHECK(874);
     special_methods_raise::frozen(py::init_fresh(py::make<Frozen>(), 2),
@@ -1847,7 +1855,7 @@ void main()
             Color::BLUE, seen);  SNK_CHECK(878);
     for (std::int64_t i = 1; i < 4; ) {  SNK_GC_POLL(879);
         const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
-        for (; i < i_end_1; i++) {  SNK_GC();
+        for (; i < i_end_1; i++) {  SNK_GC(); SNK_KEEP(differs_obj);
             special_methods_raise::differs(py::init_fresh(differs_obj.make(), py::small(i)), seen);
                     SNK_CHECK(880);
         }

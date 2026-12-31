@@ -122,48 +122,48 @@ f 343 358 51 peek
 383 42 t = Sheets(w)
 387 43 print(w.root, w.count, t.names, t.width, t.get("A"), t.cache)
 406 44 try:
-407 45 Sheets(w, True)
-l 407 408
-410 47 print(e)
-l 409 412
-414 48 print(hasattr(t, "cache"), hasattr(t, "other"))
-422 59 all = []
-426 94 s = Sub(3)
-429 95 print(s.extra, s.count, s.items)
-438 96 Reg(1)
-440 97 print(len(Reg.all), Reg.all[0] is s)
-448 113 print(Num(4).cb())
-456 127 print(C(True).late, C(False).end)
-465 128 try:
-467 129 print(C(False).late)
-l 466 471
-473 131 print(e)
-l 472 475
-478 153 print(A(1).x, A(2).done)
-485 154 try:
-486 155 B()
-l 486 487
-489 157 print(e)
-l 488 491
-f 362 492 1 <module>
-496 0 
-g 633
-g 637
-g 641
-g 685
-g 691
-g 694
-g 733
-g 736
-g 740
-g 775
-g 779
-g 782
-g 810
-g 813
-g 840
-g 844
-g 877
-g 881
-g 903
-g 906
+408 45 Sheets(w, True)
+l 407 409
+411 47 print(e)
+l 410 413
+415 48 print(hasattr(t, "cache"), hasattr(t, "other"))
+423 59 all = []
+427 94 s = Sub(3)
+430 95 print(s.extra, s.count, s.items)
+439 96 Reg(1)
+441 97 print(len(Reg.all), Reg.all[0] is s)
+449 113 print(Num(4).cb())
+457 127 print(C(True).late, C(False).end)
+466 128 try:
+468 129 print(C(False).late)
+l 467 472
+474 131 print(e)
+l 473 476
+479 153 print(A(1).x, A(2).done)
+486 154 try:
+488 155 B()
+l 487 489
+491 157 print(e)
+l 490 493
+f 362 494 1 <module>
+498 0 
+g 635
+g 639
+g 643
+g 687
+g 693
+g 696
+g 735
+g 738
+g 742
+g 777
+g 781
+g 784
+g 812
+g 815
+g 842
+g 846
+g 879
+g 883
+g 905
+g 908

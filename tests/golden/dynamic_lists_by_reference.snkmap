@@ -123,7 +123,7 @@ f 127 181 87 back
 189 105 l *= 2
 f 184 190 103 clear
 193 50 def main():
-203 51 t = T()
+198 51 t = T()
 205 52 xs: list[int] = [1, 2]
 207 53 r = grow(xs, 7)
 210 54 print(xs, r, r is xs, id(r) == id(xs))

@@ -34,41 +34,41 @@ f 102 106 50 report
 109 54 def main() -> None:
 130 55 print(pick_a(A()), pick_a(C()))
 137 56 try:
-138 57 pick_a(B())
-l 138 140
-142 59 report(str(e))
-l 141 144
-146 60 print(pick_a3(A()))
-150 61 vs: list[A | int | None] = [3, None]
-153 62 for v in vs:
-154 63 try:
-155 64 pick_a3(v)
-l 155 156
-158 66 report(str(e))
-l 157 160
-163 67 print(up(C()))
-165 68 print(to_base(A()), to_base(C()))
-169 69 try:
-170 70 to_base(None)
-l 170 171
-173 72 report(str(e))
-l 172 175
-177 73 print(down(A()), down(C()))
-184 74 ws: list[Base | int] = [B(), 5]
-187 75 for w in ws:
-188 76 try:
-189 77 down(w)
-l 189 190
-192 79 report(str(e))
-l 191 194
-198 80 print(widen(A()))
-202 81 try:
-203 82 widen(7)
-l 203 204
-206 84 report(str(e))
-l 205 208
-209 85 flag = True
-210 86 print(narrow(int, flag) + 1)
-f 110 211 54 main
-214 89 main()
-f 215 219 1 <module>
+139 57 pick_a(B())
+l 138 141
+143 59 report(str(e))
+l 142 145
+147 60 print(pick_a3(A()))
+151 61 vs: list[A | int | None] = [3, None]
+154 62 for v in vs:
+155 63 try:
+156 64 pick_a3(v)
+l 156 157
+159 66 report(str(e))
+l 158 161
+164 67 print(up(C()))
+166 68 print(to_base(A()), to_base(C()))
+171 69 try:
+172 70 to_base(None)
+l 172 173
+175 72 report(str(e))
+l 174 177
+179 73 print(down(A()), down(C()))
+186 74 ws: list[Base | int] = [B(), 5]
+189 75 for w in ws:
+190 76 try:
+191 77 down(w)
+l 191 192
+194 79 report(str(e))
+l 193 196
+200 80 print(widen(A()))
+204 81 try:
+205 82 widen(7)
+l 205 206
+208 84 report(str(e))
+l 207 210
+211 85 flag = True
+212 86 print(narrow(int, flag) + 1)
+f 110 213 54 main
+216 89 main()
+f 217 221 1 <module>

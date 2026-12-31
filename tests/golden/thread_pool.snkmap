@@ -2264,15 +2264,15 @@ l 232 233
 l 234 237
 238 60 print(log)
 239 61 try:
-240 62 ThreadPoolExecutor(0)
-l 240 242
-244 64 print(e)
-l 243 246
-247 65 print("end")
-f 72 248 20 main
-251 5 import threading
-256 7 from concurrent.futures import (ALL_COMPLETED, FIRST_EXCEPTION, CancelledError, Future, InvalidStateError, ThreadPoolExecutor, TimeoutError,
-f 252 257 1 <module>
-261 5 import threading
-272 20 def main() -> None:
-277 68 main()
+241 62 ThreadPoolExecutor(0)
+l 240 243
+245 64 print(e)
+l 244 247
+248 65 print("end")
+f 72 249 20 main
+252 5 import threading
+257 7 from concurrent.futures import (ALL_COMPLETED, FIRST_EXCEPTION, CancelledError, Future, InvalidStateError, ThreadPoolExecutor, TimeoutError,
+f 253 258 1 <module>
+262 5 import threading
+273 20 def main() -> None:
+278 68 main()

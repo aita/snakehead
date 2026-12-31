@@ -126,16 +126,17 @@ Any lambda_closure_3::operator()(Any f)
 Any lambda_closure_4::operator()(Any f)
 {
     SNK_DEF("<lambda>", 16, Any);
-    SNK_ROOTS(f, (py::stack<::snk::struct_::Struct>) struct_obj, (std::variant<bytes, str>) tmp_2);
 
-    py::stack<::snk::struct_::Struct> struct_obj;  SNK_KEEP(struct_obj);
+    py::stack<::snk::struct_::Struct> struct_obj;
+            SNK_ROOTS(f, (py::stack<::snk::struct_::Struct>) struct_obj,
+                    (std::variant<bytes, str>) tmp_2);
     // L16: struct.Struct(f).unpack(b"abcd")
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "union",
             {f, py::box(str("bytes | str")), py::box(&py::BytesObject::descriptor),
             py::box(&py::StrObject::descriptor)});  SNK_DROP(f); SNK_CHECK(16); SNK_GC_WITH(tmp_1);
     std::variant<bytes, str> tmp_2 =
             py::dyn::to_union<std::variant<bytes, str>>(tmp_1, "bytes | str");
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(16);
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(16); SNK_KEEP(struct_obj);
     ::snk::struct_::Struct* struct_1 = py::init_rooted(struct_obj.make(), tmp_2);
             SNK_DROP(tmp_2); SNK_CHECK_GC(16);
     tuple_of<Any> unpack_1 = struct_1->unpack(

@@ -41,16 +41,17 @@ SNK_SMALL double R::twice()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<::snk::datetime::timedelta>) timedelta_obj,
-            (py::stack<::snk::datetime::timedelta>) timedelta_obj_1,
-            (py::stack<::snk::collections::Counter<str>>) counter_obj, (py::stack<R>) r_obj,
-            (list<Int>) choices_1, (::snk::datetime::timedelta*) print_arg1, (list<str>) comp,
-            (str) elt, (Iterator<str>*) generator_1, (list<str>) print_arg2);
 
-    py::stack<::snk::datetime::timedelta> timedelta_obj;  SNK_KEEP(timedelta_obj);
-    py::stack<::snk::datetime::timedelta> timedelta_obj_1;  SNK_KEEP(timedelta_obj_1);
-    py::stack<::snk::collections::Counter<str>> counter_obj;  SNK_KEEP(counter_obj);
-    py::stack<R> r_obj;  SNK_KEEP(r_obj);
+    py::stack<::snk::datetime::timedelta> timedelta_obj;
+    py::stack<::snk::datetime::timedelta> timedelta_obj_1;
+    py::stack<::snk::collections::Counter<str>> counter_obj;
+    py::stack<R> r_obj;
+            SNK_ROOTS((py::stack<::snk::datetime::timedelta>) timedelta_obj,
+                    (py::stack<::snk::datetime::timedelta>) timedelta_obj_1,
+                    (py::stack<::snk::collections::Counter<str>>) counter_obj, (py::stack<R>) r_obj,
+                    (list<Int>) choices_1, (::snk::datetime::timedelta*) print_arg1,
+                    (list<str>) comp, (str) elt, (Iterator<str>*) generator_1,
+                    (list<str>) print_arg2);
 
     ::snk::random::snk_h_init();  SNK_CHECK(4);
     ::snk::datetime::snk_h_init();  SNK_CHECK(6);
@@ -77,7 +78,8 @@ void snk_h_top()
             py::line_arg(uniform_1),
             py::line_arg(gauss_1),
             py::line_arg(triangular_1),
-            py::line_arg(choices_1));  SNK_DROP(choices_1); SNK_CHECK_GC(19);
+            py::line_arg(choices_1));
+            SNK_DROP(choices_1); SNK_CHECK_GC(19); SNK_KEEP(timedelta_obj);
     // L21: print(timedelta(hours=2, seconds=1.5), timedelta(1) * 2, sorted(Counter("aab")))
     ::snk::datetime::timedelta* print_arg0 =
             py::init_rooted(timedelta_obj.make(),
@@ -87,7 +89,8 @@ void snk_h_top()
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 2},
-            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK_GC(21);
+            std::variant<double, Int>{std::in_place_index<1>, 0});
+            SNK_CHECK_GC(21); SNK_KEEP(timedelta_obj_1);
     ::snk::datetime::timedelta* timedelta_1 =
             py::init_rooted(timedelta_obj_1.make(),
             std::variant<double, Int>{std::in_place_index<1>, 1},
@@ -101,7 +104,7 @@ void snk_h_top()
             timedelta_1->operator*(std::variant<double, Int>{std::in_place_index<1>, 2});
             SNK_KEEP(print_arg1); SNK_CHECK(21);
     list<str> comp;  SNK_KEEP(comp);
-    str elt;  SNK_KEEP(elt);
+    str elt;  SNK_KEEP(elt, counter_obj);
     ::snk::collections::Counter<str>* counter_1 =
             py::init_rooted(counter_obj.make(), py::iter_list(str("aab").chars()),
             Optional<dict<str, Int>>{py::nothing});  SNK_CHECK_GC(21);
@@ -113,7 +116,7 @@ void snk_h_top()
     comp.sort(false);  SNK_GC();
     list<str> print_arg2 = comp;  SNK_KEEP(print_arg2); SNK_DROP(comp);
     py::print(py::text_of(print_arg0), py::text_of(print_arg1), print_arg2);
-            SNK_DROP(print_arg1, print_arg2); SNK_CHECK_GC(21);
+            SNK_DROP(print_arg1, print_arg2); SNK_CHECK_GC(21); SNK_KEEP(r_obj);
     // L22: print(R(3).twice())
     R* r_1 = py::init_rooted(r_obj.make(), Optional<Int>{py::some, 3});  SNK_CHECK_GC(22);
     double twice_1 = r_1->twice();  SNK_CHECK(22);

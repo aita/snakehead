@@ -338,19 +338,18 @@ void g(std::variant<Dbl*, Prop*> x)
 void main()
 {
     SNK_DEF("main", 47, void);
-    SNK_ROOTS((py::stack<Box<Int>>) box_obj, (py::stack<Box<str>>) box_obj_1,
-            (py::stack<Box<list<Int>>>) box_obj_2, (py::stack<Box<Int>>) box_obj_3,
-            (dict<str, Op*>) ops, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
-            (list<Int>) comp, (Int) elt, (Iterator<Int>*) generator_1,
-            (std::variant<Box<Int>*, Dbl*>) b, (Dbl*) d, (fn<str(Int)>) f, (fn<str(Int)>) fs,
-            (str) result_1, (fn<str(Int)>) h);
 
-    py::stack<Box<Int>> box_obj;  SNK_KEEP(box_obj);
-    py::stack<Box<str>> box_obj_1;  SNK_KEEP(box_obj_1);
-    py::stack<Box<list<Int>>> box_obj_2;  SNK_KEEP(box_obj_2);
-    py::stack<Box<Int>> box_obj_3;  SNK_KEEP(box_obj_3);
+    py::stack<Box<Int>> box_obj;
+    py::stack<Box<str>> box_obj_1;
+    py::stack<Box<list<Int>>> box_obj_2;
+    py::stack<Box<Int>> box_obj_3;
     dict<str, Op*> ops = dict<str, Op*>{{"+", py::make<Plus>()}, {"*", py::make<Times>()}};
-            SNK_KEEP(ops);
+            SNK_ROOTS((py::stack<Box<Int>>) box_obj, (py::stack<Box<str>>) box_obj_1,
+                    (py::stack<Box<list<Int>>>) box_obj_2, (py::stack<Box<Int>>) box_obj_3, ops,
+                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
+                    (list<Int>) comp, (Int) elt, (Iterator<Int>*) generator_1,
+                    (std::variant<Box<Int>*, Dbl*>) b, (Dbl*) d, (fn<str(Int)>) f,
+                    (fn<str(Int)>) fs, (str) result_1, (fn<str(Int)>) h);
     // L49: for k, op in ops.items():
     {
         auto&& held = ops.items();  SNK_KEEP(held); SNK_GC();
@@ -364,7 +363,7 @@ void main()
             py::print(k, _call_1, _call_2);  SNK_CHECK(50);
         }
     }
-            SNK_CHECK(49);
+            SNK_CHECK(49); SNK_KEEP(box_obj, box_obj_1, box_obj_2);
     py::print(py::init(box_obj.make(), 3)->snk_u_ZuZucall_Zu(),
             py::init(box_obj_1.make(), "a")->snk_u_ZuZucall_Zu(),
             py::init(box_obj_2.make(), list<Int>{1})->snk_u_ZuZucall_Zu());  SNK_CHECK_GC(51);
@@ -386,7 +385,7 @@ void main()
     callable_objects_kinds::g(std::variant<Dbl*, Prop*>{std::in_place_index<0>, py::make<Dbl>()});
             SNK_CHECK(54);
     callable_objects_kinds::g(std::variant<Dbl*, Prop*>{std::in_place_index<1>, py::make<Prop>()});
-            SNK_CHECK(54);
+            SNK_CHECK(54); SNK_KEEP(box_obj_3);
     std::variant<Box<Int>*, Dbl*> b =
             std::variant<Box<Int>*, Dbl*>{std::in_place_index<0>, py::init(box_obj_3.make(), 4)};
             SNK_KEEP(b); SNK_GC();

@@ -215,15 +215,16 @@ Int two(Optional<Int> a, Optional<Int> b)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Node>) node_obj, (py::stack<Node>) node_obj_1, (str) last_1, (str) last_2,
-            (str) told_1, (str) told_2, (Int) first_big_1, (Int) first_big_2, (str) broken_1,
-            (str) broken_2, (str) inner_1, (Int) taken_1, (Int) two_1, (Int) two_2);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    py::stack<Node> node_obj_1;  SNK_KEEP(node_obj_1);
-
+    py::stack<Node> node_obj;
+    py::stack<Node> node_obj_1;
+            SNK_ROOTS((py::stack<Node>) node_obj, (py::stack<Node>) node_obj_1, (str) last_1,
+                    (str) last_2, (str) told_1, (str) told_2, (Int) first_big_1, (Int) first_big_2,
+                    (str) broken_1, (str) broken_2, (str) inner_1, (Int) taken_1, (Int) two_1,
+                    (Int) two_2);
     // L83: print(last(1), last("a"), told(3), told("b"), first_big(None), first_big(Node(1,
     //         Node(5))), length(Node(1, Node(2))))
+
     str last_1 = narrowing_after_while::last(std::variant<Int, str>{std::in_place_index<0>, 1});
             SNK_KEEP(last_1); SNK_CHECK(83);
     str last_2 = narrowing_after_while::last(std::variant<Int, str>{std::in_place_index<1>, "a"});
@@ -233,10 +234,10 @@ void snk_h_top()
     str told_2 = narrowing_after_while::told(std::variant<Int, str>{std::in_place_index<1>, "b"});
             SNK_KEEP(told_2); SNK_CHECK(83);
     Int first_big_1 = narrowing_after_while::first_big(nullptr);
-            SNK_KEEP(first_big_1); SNK_CHECK(83);
+            SNK_KEEP(first_big_1); SNK_CHECK(83); SNK_KEEP(node_obj);
     Int first_big_2 = narrowing_after_while::first_big(
             py::init(node_obj.make(), 1, py::init(py::make<Node>(), 5, nullptr)));
-            SNK_KEEP(first_big_2); SNK_CHECK_GC(83);
+            SNK_KEEP(first_big_2); SNK_CHECK_GC(83); SNK_KEEP(node_obj_1);
     Int length_1 = narrowing_after_while::length(
             py::init(node_obj_1.make(), 1, py::init(py::make<Node>(), 2, nullptr)));
             SNK_CHECK(83); SNK_GC_WITH(length_1);

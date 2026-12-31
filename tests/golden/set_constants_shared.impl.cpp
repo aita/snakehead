@@ -83,25 +83,25 @@ Int lambda_closure_0::operator()(Int x)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<C>) c_obj, (list<Int>) comp, (Int) elt, (fn<Int(Int)>) snk_u,
-            (Iterator<Int>*) generator_1, (str) m_1, (py::shadow::ErasedWide) held,
-            (set<Int>) q_item_1, (set<double>) snk_u_1, (set<double>) snk_u_2,
-            (set<double>) snk_u_3, (set<str>) snk_u_4, (set<str>) snk_u_5, (str) item_1,
-            (set<str>) snk_u_6, (str) item_2, (Int) item_3, (set<Int>) snk_u_7, (Int) item_4,
-            (set<Int>) snk_u_8, (str) item_5, (set<str>) snk_u_10, (str) item_6,
-            (set<str>) snk_u_11, (set<str>) snk_u_12, (set<str>) snk_u_13, (str) tmp_2,
-            (set<str>) snk_u_14, (str) tmp_3, (set<str>) snk_u_15, (set<str>) snk_u_16,
-            (str) item_7, (set<str>) snk_u_17, (str) item_8, (set<Int>) snk_u_18,
-            (set<Int>) snk_u_19, (set<double>) snk_u_20);
 
-    py::stack<C> c_obj;  SNK_KEEP(c_obj);
+    py::stack<C> c_obj;
 
     // L17: k: list[int] = list(map(lambda x: len({x, 0}) + len({100, 4, 68}), [1]))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp;
 
-    Int elt;  SNK_KEEP(elt);
+    Int elt;
 
-    fn<Int(Int)> snk_u = lambda_closure_0{};  SNK_KEEP(snk_u);
+    fn<Int(Int)> snk_u = lambda_closure_0{};
+            SNK_ROOTS((py::stack<C>) c_obj, comp, elt, snk_u, (Iterator<Int>*) generator_1,
+                    (str) m_1, (py::shadow::ErasedWide) held, (set<Int>) q_item_1,
+                    (set<double>) snk_u_1, (set<double>) snk_u_2, (set<double>) snk_u_3,
+                    (set<str>) snk_u_4, (set<str>) snk_u_5, (str) item_1, (set<str>) snk_u_6,
+                    (str) item_2, (Int) item_3, (set<Int>) snk_u_7, (Int) item_4,
+                    (set<Int>) snk_u_8, (str) item_5, (set<str>) snk_u_10, (str) item_6,
+                    (set<str>) snk_u_11, (set<str>) snk_u_12, (set<str>) snk_u_13, (str) tmp_2,
+                    (set<str>) snk_u_14, (str) tmp_3, (set<str>) snk_u_15, (set<str>) snk_u_16,
+                    (str) item_7, (set<str>) snk_u_17, (str) item_8, (set<Int>) snk_u_18,
+                    (set<Int>) snk_u_19, (set<double>) snk_u_20);
     Iterator<Int>* tmp_1 = py::map_iter(snk_u, py::iter_list(list<Int>{1}));
             SNK_DROP(snk_u); SNK_CHECK(17); SNK_GC_WITH(tmp_1);
     Iterator<Int>* generator_1 = tmp_1;  SNK_KEEP(generator_1);
@@ -119,9 +119,9 @@ void snk_h_top()
     py::print(py::set_constant<Int>({33, 1, 65}), py::set_constant<Int>({17, 9, 1}));
             SNK_CHECK_GC(22);
     py::print(py::set_constant<Int>({40, 8, 1 + 23}), py::set_constant<Int>({40, 8, 1 + 23}));
-            SNK_CHECK_GC(23);
-
+            SNK_CHECK_GC(23); SNK_KEEP(c_obj);
     // L31: print(C().m(), {71, 7, 135})
+
     str m_1 = c_obj.make()->m();  SNK_KEEP(m_1); SNK_CHECK_GC(31);
     py::print(m_1, py::set_constant<Int>({135, 71, 7}));  SNK_DROP(m_1); SNK_CHECK_GC(31);
     py::print(py::set_constant<Int>({3, 11, 19}).contains(3), py::set_constant<Int>({3, 11, 19}));

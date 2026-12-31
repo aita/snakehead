@@ -49,32 +49,32 @@ template <> void Box<double>::init_(double x)
 void main()
 {
     SNK_DEF("main", 54, void);
-    SNK_ROOTS((py::stack<Holder<str>>) holder_obj, (py::stack<Plain>) plain_obj,
-            (py::stack<Plain>) plain_obj_1, (py::stack<Box<Int>>) box_obj,
-            (py::stack<Box<double>>) box_obj_1, (Int) pair_1, (Int) mix_1, (Int) v,
-            (generic_constrained_shapes::doubles<Int, str>*) doubles_1,
-            (generic_constrained_shapes::doubles<double, Int>*) doubles_2);
 
-    py::stack<Holder<str>> holder_obj;  SNK_KEEP(holder_obj);
-    py::stack<Plain> plain_obj;  SNK_KEEP(plain_obj);
-    py::stack<Plain> plain_obj_1;  SNK_KEEP(plain_obj_1);
-    py::stack<Box<Int>> box_obj;  SNK_KEEP(box_obj);
-    py::stack<Box<double>> box_obj_1;  SNK_KEEP(box_obj_1);
+    py::stack<Holder<str>> holder_obj;
+    py::stack<Plain> plain_obj;
+    py::stack<Plain> plain_obj_1;
+    py::stack<Box<Int>> box_obj;
+    py::stack<Box<double>> box_obj_1;
+            SNK_ROOTS(holder_obj, (py::stack<Plain>) plain_obj, (py::stack<Plain>) plain_obj_1,
+                    (py::stack<Box<Int>>) box_obj, (py::stack<Box<double>>) box_obj_1, (Int) pair_1,
+                    (Int) mix_1, (Int) v,
+                    (generic_constrained_shapes::doubles<Int, str>*) doubles_1,
+                    (generic_constrained_shapes::doubles<double, Int>*) doubles_2);
     Holder<str>* h = py::init(holder_obj.make(), "x");  SNK_GC();
     py::print(h->twice<Int>(5), h->twice<double>(1.5));  SNK_CHECK_GC(56);
     // L57: print(h.pair(2, "v"), h.pair(0.5, 3, n=4))
     Int pair_1 = h->pair<Int, str>(2, "v", 1);  SNK_KEEP(pair_1); SNK_CHECK(57);
     double pair_2 = h->pair<double, Int>(0.5, 3, 4);  SNK_CHECK(57);
-    py::print(pair_1, pair_2);  SNK_CHECK_GC(57);
+    py::print(pair_1, pair_2);  SNK_CHECK_GC(57); SNK_KEEP(plain_obj);
     // L58: print(Plain().mix(3, [1]), Plain().mix(2.5, "s"))
     Int mix_1 = plain_obj.make()->mix<Int, list<Int>>(3, list<Int>{1});
-            SNK_KEEP(mix_1); SNK_CHECK_GC(58);
+            SNK_KEEP(mix_1); SNK_CHECK_GC(58); SNK_KEEP(plain_obj_1);
     double mix_2 = plain_obj_1.make()->mix<double, str>(2.5, "s");  SNK_CHECK_GC(58);
-    py::print(mix_1, mix_2);  SNK_CHECK_GC(58);
+    py::print(mix_1, mix_2);  SNK_CHECK_GC(58); SNK_KEEP(box_obj);
     Box<Int>* b = py::init(box_obj.make(), 3);  SNK_GC();
     // L60: print(b.bump("a"))
     Int bump_1 = b->bump<str>("a");  SNK_CHECK(60);
-    py::print(bump_1);  SNK_CHECK_GC(60);
+    py::print(bump_1);  SNK_CHECK_GC(60); SNK_KEEP(box_obj_1);
     Box<double>* c = py::init(box_obj_1.make(), 1.5);  SNK_GC();
     // L62: print(c.bump(7), c.bump([1.0]))
     double bump_2 = c->bump<Int>(7);  SNK_CHECK(62);

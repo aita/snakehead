@@ -57,16 +57,17 @@ SNK_SMALL void keep(::snk::_snakehead_log::Record* r)
 void main()
 {
     SNK_DEF("main", 20, void);
-    SNK_ROOTS((py::stack<P>) p_obj, (::snk::_snakehead_log::Logger*) part_log_made,
-            (::snk::_snakehead_log::Logger*) x, (Any) more_23_42_,
-            (Optional<dict<str, Any>>) made_23_42_);
 
-    py::stack<P> p_obj;  SNK_KEEP(p_obj);
+    py::stack<P> p_obj;
+            SNK_ROOTS((py::stack<P>) p_obj, (::snk::_snakehead_log::Logger*) part_log_made,
+                    (::snk::_snakehead_log::Logger*) x, (Any) more_23_42_,
+                    (Optional<dict<str, Any>>) made_23_42_);
     ::snk::_snakehead_log::configure(Optional<Int>{py::nothing},
             Optional<dict<str, Int>>{py::nothing}, log_dynamic_stored::keep,
             Optional<list<str>>{py::nothing},
             Optional<dict<str, Any>>{py::some,
-            dict<str, Any>{{"v", py::box(py::init(py::make<P>(), 9))}}});  SNK_CHECK_GC(21);
+            dict<str, Any>{{"v", py::box(py::init(py::make<P>(), 9))}}});
+            SNK_CHECK_GC(21); SNK_KEEP(p_obj);
     // L22: x: log.Logger = log.bind(who=P(1))
     P* who_22_38_ = py::init(p_obj.make(), 1);  SNK_GC();
     ::snk::_snakehead_log::Logger* part_log_made =

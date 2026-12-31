@@ -180,6 +180,14 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_key_1{"key"};
+    py::stack<Sub> sub_obj;
+    static constinit const py::dyn::Site site_hook_1{"hook"};
+    dynamic_named_only::count = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_named_only::snk_u_Zudyncls_ToolZd_shared = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_named_only::snk_h_set_Zudyncls_ToolZd_shared = false;
+
+    dynamic_named_only::count = py::stored_global<Any>(py::box(Int(1)));  SNK_GC();
+    dynamic_named_only::rest = py::stored_global<list<Int>>(list<Int>{1, 2, 3});
             SNK_ROOTS((py::stack<Sub>) sub_obj, (Tool*) tool_1, (Any) held84, (Any) held84_2,
                     (Any) held84_3, (Any) tmp_1, (Any) held85, (Any) held85_2,
                     (::snk::_dyn_operator::methodcaller*) methodcaller_1, (Any) snk_u, (Any) held86,
@@ -188,14 +196,6 @@ void snk_h_top()
                     (str) run_hook_1, (str) run_hook_2, (Any) snk_u_2, (Any) tmp_3, (Any) tmp_4,
                     (Any) tmp_5, (Any) held92, (Any) held92_2, (Any) held92_3, (Any) held92_4,
                     (Any) part_object);
-    py::stack<Sub> sub_obj;  SNK_KEEP(sub_obj);
-    static constinit const py::dyn::Site site_hook_1{"hook"};
-    dynamic_named_only::count = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_named_only::snk_u_Zudyncls_ToolZd_shared = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_named_only::snk_h_set_Zudyncls_ToolZd_shared = false;
-
-    dynamic_named_only::count = py::stored_global<Any>(py::box(Int(1)));  SNK_GC();
-    dynamic_named_only::rest = py::stored_global<list<Int>>(list<Int>{1, 2, 3});
     dynamic_named_only::rest.erase(dynamic_named_only::last(dynamic_named_only::rest));
             SNK_CHECK_GC(81);
     py::print(dynamic_named_only::rest);  SNK_CHECK_GC(82);
@@ -243,7 +243,7 @@ void snk_h_top()
     bool held89_3 = dynamic_named_only::t->snk_u_ZuZucontains_Zu(py::box(Int(5)));
             SNK_CHECK_GC(89);
     Any held89_4 = dynamic_named_only::t->log;  SNK_KEEP(held89_4);
-    py::print_in_turn(held89, held89_2, held89_3, held89_4);  SNK_CHECK_GC(89);
+    py::print_in_turn(held89, held89_2, held89_3, held89_4);  SNK_CHECK_GC(89); SNK_KEEP(sub_obj);
     // L90: print(Sub(1).run_hook(), t.run_hook())
     Sub* sub_1 = py::init_rooted(sub_obj.make(), py::box(Int(1)));  SNK_CHECK_GC(90);
     str run_hook_1 = sub_1->run_hook();  SNK_KEEP(run_hook_1); SNK_CHECK(90);

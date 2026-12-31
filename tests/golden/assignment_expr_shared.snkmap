@@ -99,18 +99,18 @@ f 313 364 90 bounds
 414 119 print([(k, n.v) for k, n in names.items()], a.v)
 f 368 423 109 held
 426 122 def main() -> None:
-433 123 held()
-435 124 print(use_global(3), use_global(0), count)
-439 125 s = cells(2)
-441 126 print(s(), s())
-445 127 print(list(chain(Node(1, Node(2, Node(100))))))
-457 128 print(deep(Node(1, Node(2, Node(3, Node(4))))))
-463 129 print(strings(["ab", "cd", "ef"]))
-466 130 print(big(50))
-469 131 print(bounds([1, 2, 3, 4]), bounds([5]))
-f 427 473 122 main
-476 19 cur: Node | None = None
-479 20 count: int = 0
-484 19 cur: Node | None = None
-503 122 def main() -> None:
-508 135 main()
+434 123 held()
+436 124 print(use_global(3), use_global(0), count)
+440 125 s = cells(2)
+442 126 print(s(), s())
+446 127 print(list(chain(Node(1, Node(2, Node(100))))))
+458 128 print(deep(Node(1, Node(2, Node(3, Node(4))))))
+464 129 print(strings(["ab", "cd", "ef"]))
+467 130 print(big(50))
+470 131 print(bounds([1, 2, 3, 4]), bounds([5]))
+f 427 474 122 main
+477 19 cur: Node | None = None
+480 20 count: int = 0
+485 19 cur: Node | None = None
+504 122 def main() -> None:
+509 135 main()

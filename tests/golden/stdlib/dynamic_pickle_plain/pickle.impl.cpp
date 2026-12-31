@@ -11546,12 +11546,11 @@ SNK_SMALL void dump(Any obj, Any file, Optional<Int> protocol, bool fix_imports)
 bytes dumps(Any obj, Optional<Int> protocol, bool fix_imports)
 {
     SNK_LIB_FRAME(bytes);
-    SNK_ROOTS_IN(py::ctx(), obj, protocol, (py::stack<Writer_>) _writer_obj, (Any) proto,
-            (Any) data);
 
-    py::stack<Writer_> _writer_obj;  SNK_KEEP(_writer_obj);
-    Any proto = py::dyn::unbound();  SNK_KEEP(proto);
-    Any data = py::dyn::unbound();  SNK_KEEP(data);
+    py::stack<Writer_> _writer_obj;
+    Any proto = py::dyn::unbound();
+    Any data = py::dyn::unbound();
+            SNK_ROOTS_IN(py::ctx(), obj, protocol, (py::stack<Writer_>) _writer_obj, proto, data);
     proto = pickle::_protocol(std::visit([](const auto& v) { return py::box(v); }, protocol));
             SNK_KEEP(proto); SNK_DROP(protocol); SNK_CHECK(1921);
     // L1922: if proto >= 4:
@@ -11569,7 +11568,7 @@ bytes dumps(Any obj, Optional<Int> protocol, bool fix_imports)
             return tmp_3;
         }
     }
-            SNK_DROP(data);
+            SNK_DROP(data); SNK_KEEP(_writer_obj);
     // L1926: return _Writer(proto, fix_imports).dump(obj)
     Writer_* _writer_1 = py::init_rooted(_writer_obj.make(), proto, py::box(fix_imports));
             SNK_DROP(proto); SNK_CHECK(1926);

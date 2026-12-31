@@ -623,289 +623,289 @@ f 2418 2425 461 <lambda>
 2427 462 tried("loop", lambda: box.loop())
 f 2428 2435 462 <lambda>
 2438 376 def run(box):
-2528 377 tried("e0", lambda: box.e0())
-2530 378 tried("e1", lambda: box.e1())
-2532 379 tried("e2", lambda: box.e2())
-2534 380 tried("e3", lambda: box.e3())
-2536 381 tried("e4", lambda: box.e4())
-2538 382 tried("e5", lambda: box.e5())
-2540 383 tried("e6", lambda: box.e6())
-2542 384 tried("e7", lambda: box.e7())
-2544 385 tried("e8", lambda: box.e8())
-2546 386 tried("e9", lambda: box.e9())
-2548 387 tried("e10", lambda: box.e10())
-2550 388 tried("e11", lambda: box.e11())
-2552 389 tried("e12", lambda: box.e12())
-2554 390 tried("e13", lambda: box.e13())
-2556 391 tried("e14", lambda: box.e14())
-2558 392 tried("e15", lambda: box.e15())
-2560 393 tried("e16", lambda: box.e16())
-2562 394 tried("e17", lambda: box.e17())
-2564 395 tried("e18", lambda: box.e18())
-2566 396 tried("e19", lambda: box.e19())
-2568 397 tried("e20", lambda: box.e20())
-2570 398 tried("e21", lambda: box.e21())
-2572 399 tried("e22", lambda: box.e22())
-2574 400 tried("e23", lambda: box.e23())
-2576 401 tried("e24", lambda: box.e24())
-2578 402 tried("e25", lambda: box.e25())
-2580 403 tried("e26", lambda: box.e26())
-2582 404 tried("e27", lambda: box.e27())
-2584 405 tried("e28", lambda: box.e28())
-2586 406 tried("e29", lambda: box.e29())
-2588 407 tried("e30", lambda: box.e30())
-2590 408 tried("e31", lambda: box.e31())
-2592 409 tried("e32", lambda: box.e32())
-2593 410 tried("e33", lambda: box.e33())
-2594 411 tried("e34", lambda: box.e34())
-2595 412 tried("e35", lambda: box.e35())
-2596 413 tried("e36", lambda: box.e36())
-2597 414 tried("e37", lambda: box.e37())
-2598 415 tried("e38", lambda: box.e38())
-2599 416 tried("e39", lambda: box.e39())
-2600 417 tried("e40", lambda: box.e40())
-2601 418 tried("e41", lambda: box.e41())
-2602 419 tried("e42", lambda: box.e42())
-2603 420 tried("e43", lambda: box.e43())
-2604 421 tried("e44", lambda: box.e44())
-2605 422 tried("e45", lambda: box.e45())
-2606 423 tried("e46", lambda: box.e46())
-2607 424 tried("e47", lambda: box.e47())
-2608 425 tried("e48", lambda: box.e48())
-2609 426 tried("e49", lambda: box.e49())
-2610 427 tried("e50", lambda: box.e50())
-2611 428 tried("e51", lambda: box.e51())
-2612 429 tried("e52", lambda: box.e52())
-2613 430 tried("e53", lambda: box.e53())
-2614 431 tried("e54", lambda: box.e54())
-2615 432 tried("e55", lambda: box.e55())
-2616 433 tried("e56", lambda: box.e56())
-2617 434 tried("e57", lambda: box.e57())
-2618 435 tried("e58", lambda: box.e58())
-2619 436 tried("e59", lambda: box.e59())
-2620 437 tried("e60", lambda: box.e60())
-2621 438 tried("s0", lambda: box.s0())
-2622 439 tried("s1", lambda: box.s1())
-2623 440 tried("s2", lambda: box.s2())
-2624 441 tried("s3", lambda: box.s3())
-2625 442 tried("s4", lambda: box.s4())
-2626 443 tried("s5", lambda: box.s5())
-2627 444 tried("s6", lambda: box.s6())
-2628 445 tried("s7", lambda: box.s7())
-2629 446 tried("s8", lambda: box.s8())
-2630 447 tried("s9", lambda: box.s9())
-2631 448 tried("s10", lambda: box.s10())
-2632 449 tried("s11", lambda: box.s11())
-2633 450 tried("s12", lambda: box.s12())
-2634 451 tried("s13", lambda: box.s13())
-2635 452 tried("s14", lambda: box.s14())
-2636 453 tried("s15", lambda: box.s15())
-2637 454 tried("s16", lambda: box.s16())
-2638 455 tried("s17", lambda: box.s17())
-2639 456 tried("s18", lambda: box.s18())
-2640 457 tried("s19", lambda: box.s19())
-2641 458 tried("s20", lambda: box.s20())
-2642 459 tried("s21", lambda: box.s21())
-2643 460 tried("s22", lambda: box.s22())
-2644 461 tried("s23", lambda: box.s23())
-2645 462 tried("loop", lambda: box.loop())
-2646 463 box.show()
-f 2439 2647 376 run
-2650 466 full = Box()
-2655 467 full.fill()
-2656 468 run(full)
-2657 469 run(Box())
-f 2651 2658 1 <module>
-2662 466 full = Box()
-g 3173
-3174 466 full = Box()
-g 3177
-3178 466 full = Box()
-g 3180
-3181 466 full = Box()
-g 3183
-3184 466 full = Box()
-g 3186
-3187 466 full = Box()
-g 3212
-3213 466 full = Box()
-g 3216
-3217 466 full = Box()
-g 3291
-3292 466 full = Box()
-g 3294
-3295 466 full = Box()
-g 3297
-3298 466 full = Box()
-g 3300
-3301 466 full = Box()
-g 3303
-3304 466 full = Box()
-g 3306
-3307 466 full = Box()
-g 3309
-3310 466 full = Box()
-g 3312
-3313 466 full = Box()
-g 3315
-3316 466 full = Box()
-g 3318
-3319 466 full = Box()
-g 3321
-3322 466 full = Box()
-g 3324
-3325 466 full = Box()
-g 3327
-3328 466 full = Box()
-g 3330
-3331 466 full = Box()
-g 3333
-3334 466 full = Box()
-g 3336
-3337 466 full = Box()
-g 3339
-3340 466 full = Box()
-g 3342
-3343 466 full = Box()
-g 3345
-3346 466 full = Box()
-g 3348
-3349 466 full = Box()
-g 3351
-3352 466 full = Box()
-g 3354
-3355 466 full = Box()
-g 3357
-3358 466 full = Box()
-g 3360
-3361 466 full = Box()
-g 3363
-3364 466 full = Box()
-g 3366
-3367 466 full = Box()
-g 3369
-3370 466 full = Box()
-g 3372
-3373 466 full = Box()
-g 3375
-3376 466 full = Box()
-g 3378
-3379 466 full = Box()
-g 3381
-3382 466 full = Box()
-g 3384
-3385 466 full = Box()
-g 3387
-3388 466 full = Box()
-g 3390
-3391 466 full = Box()
-g 3393
-3394 466 full = Box()
-g 3396
-3397 466 full = Box()
-g 3399
-3400 466 full = Box()
-g 3402
-3403 466 full = Box()
-g 3405
-3406 466 full = Box()
-g 3408
-3409 466 full = Box()
-g 3411
-3412 466 full = Box()
-g 3414
-3415 466 full = Box()
-g 3417
-3418 466 full = Box()
-g 3420
-3421 466 full = Box()
-g 3423
-3424 466 full = Box()
-g 3426
-3427 466 full = Box()
-g 3429
-3430 466 full = Box()
-g 3432
-3433 466 full = Box()
-g 3435
-3436 466 full = Box()
-g 3438
-3439 466 full = Box()
-g 3441
-3442 466 full = Box()
-g 3444
-3445 466 full = Box()
-g 3447
-3448 466 full = Box()
-g 3450
-3451 466 full = Box()
-g 3453
-3454 466 full = Box()
-g 3456
-3457 466 full = Box()
-g 3459
-3460 466 full = Box()
-g 3462
-3463 466 full = Box()
-g 3465
-3466 466 full = Box()
-g 3468
-3469 466 full = Box()
-g 3471
-3472 466 full = Box()
-g 3474
-3475 466 full = Box()
-g 3477
-3478 466 full = Box()
-g 3480
-3481 466 full = Box()
-g 3483
-3484 466 full = Box()
-g 3486
-3487 466 full = Box()
-g 3489
-3490 466 full = Box()
-g 3492
-3493 466 full = Box()
-g 3495
-3496 466 full = Box()
-g 3498
-3499 466 full = Box()
-g 3501
-3502 466 full = Box()
-g 3504
-3505 466 full = Box()
-g 3507
-3508 466 full = Box()
-g 3510
-3511 466 full = Box()
-g 3513
-3514 466 full = Box()
-g 3516
-3517 466 full = Box()
-g 3519
-3520 466 full = Box()
-g 3522
-3523 466 full = Box()
-g 3525
-3526 466 full = Box()
-g 3528
-3529 466 full = Box()
-g 3531
-3532 466 full = Box()
-g 3534
-3535 466 full = Box()
-g 3537
-3538 466 full = Box()
-g 3540
-3541 466 full = Box()
-g 3543
-3544 466 full = Box()
-g 3546
-3547 466 full = Box()
-g 3549
-3550 466 full = Box()
-g 3552
-3553 466 full = Box()
-g 3555
-3556 466 full = Box()
+2506 377 tried("e0", lambda: box.e0())
+2508 378 tried("e1", lambda: box.e1())
+2510 379 tried("e2", lambda: box.e2())
+2512 380 tried("e3", lambda: box.e3())
+2514 381 tried("e4", lambda: box.e4())
+2516 382 tried("e5", lambda: box.e5())
+2518 383 tried("e6", lambda: box.e6())
+2520 384 tried("e7", lambda: box.e7())
+2522 385 tried("e8", lambda: box.e8())
+2524 386 tried("e9", lambda: box.e9())
+2526 387 tried("e10", lambda: box.e10())
+2528 388 tried("e11", lambda: box.e11())
+2530 389 tried("e12", lambda: box.e12())
+2532 390 tried("e13", lambda: box.e13())
+2534 391 tried("e14", lambda: box.e14())
+2536 392 tried("e15", lambda: box.e15())
+2538 393 tried("e16", lambda: box.e16())
+2540 394 tried("e17", lambda: box.e17())
+2542 395 tried("e18", lambda: box.e18())
+2544 396 tried("e19", lambda: box.e19())
+2546 397 tried("e20", lambda: box.e20())
+2548 398 tried("e21", lambda: box.e21())
+2550 399 tried("e22", lambda: box.e22())
+2552 400 tried("e23", lambda: box.e23())
+2554 401 tried("e24", lambda: box.e24())
+2556 402 tried("e25", lambda: box.e25())
+2558 403 tried("e26", lambda: box.e26())
+2560 404 tried("e27", lambda: box.e27())
+2562 405 tried("e28", lambda: box.e28())
+2564 406 tried("e29", lambda: box.e29())
+2566 407 tried("e30", lambda: box.e30())
+2568 408 tried("e31", lambda: box.e31())
+2570 409 tried("e32", lambda: box.e32())
+2571 410 tried("e33", lambda: box.e33())
+2572 411 tried("e34", lambda: box.e34())
+2573 412 tried("e35", lambda: box.e35())
+2574 413 tried("e36", lambda: box.e36())
+2575 414 tried("e37", lambda: box.e37())
+2576 415 tried("e38", lambda: box.e38())
+2577 416 tried("e39", lambda: box.e39())
+2578 417 tried("e40", lambda: box.e40())
+2579 418 tried("e41", lambda: box.e41())
+2580 419 tried("e42", lambda: box.e42())
+2581 420 tried("e43", lambda: box.e43())
+2582 421 tried("e44", lambda: box.e44())
+2583 422 tried("e45", lambda: box.e45())
+2584 423 tried("e46", lambda: box.e46())
+2585 424 tried("e47", lambda: box.e47())
+2586 425 tried("e48", lambda: box.e48())
+2587 426 tried("e49", lambda: box.e49())
+2588 427 tried("e50", lambda: box.e50())
+2589 428 tried("e51", lambda: box.e51())
+2590 429 tried("e52", lambda: box.e52())
+2591 430 tried("e53", lambda: box.e53())
+2592 431 tried("e54", lambda: box.e54())
+2593 432 tried("e55", lambda: box.e55())
+2594 433 tried("e56", lambda: box.e56())
+2595 434 tried("e57", lambda: box.e57())
+2596 435 tried("e58", lambda: box.e58())
+2597 436 tried("e59", lambda: box.e59())
+2598 437 tried("e60", lambda: box.e60())
+2599 438 tried("s0", lambda: box.s0())
+2600 439 tried("s1", lambda: box.s1())
+2601 440 tried("s2", lambda: box.s2())
+2602 441 tried("s3", lambda: box.s3())
+2603 442 tried("s4", lambda: box.s4())
+2604 443 tried("s5", lambda: box.s5())
+2605 444 tried("s6", lambda: box.s6())
+2606 445 tried("s7", lambda: box.s7())
+2607 446 tried("s8", lambda: box.s8())
+2608 447 tried("s9", lambda: box.s9())
+2609 448 tried("s10", lambda: box.s10())
+2610 449 tried("s11", lambda: box.s11())
+2611 450 tried("s12", lambda: box.s12())
+2612 451 tried("s13", lambda: box.s13())
+2613 452 tried("s14", lambda: box.s14())
+2614 453 tried("s15", lambda: box.s15())
+2615 454 tried("s16", lambda: box.s16())
+2616 455 tried("s17", lambda: box.s17())
+2617 456 tried("s18", lambda: box.s18())
+2618 457 tried("s19", lambda: box.s19())
+2619 458 tried("s20", lambda: box.s20())
+2620 459 tried("s21", lambda: box.s21())
+2621 460 tried("s22", lambda: box.s22())
+2622 461 tried("s23", lambda: box.s23())
+2623 462 tried("loop", lambda: box.loop())
+2624 463 box.show()
+f 2439 2625 376 run
+2628 466 full = Box()
+2633 467 full.fill()
+2634 468 run(full)
+2635 469 run(Box())
+f 2629 2636 1 <module>
+2640 466 full = Box()
+g 3151
+3152 466 full = Box()
+g 3155
+3156 466 full = Box()
+g 3158
+3159 466 full = Box()
+g 3161
+3162 466 full = Box()
+g 3164
+3165 466 full = Box()
+g 3190
+3191 466 full = Box()
+g 3194
+3195 466 full = Box()
+g 3269
+3270 466 full = Box()
+g 3272
+3273 466 full = Box()
+g 3275
+3276 466 full = Box()
+g 3278
+3279 466 full = Box()
+g 3281
+3282 466 full = Box()
+g 3284
+3285 466 full = Box()
+g 3287
+3288 466 full = Box()
+g 3290
+3291 466 full = Box()
+g 3293
+3294 466 full = Box()
+g 3296
+3297 466 full = Box()
+g 3299
+3300 466 full = Box()
+g 3302
+3303 466 full = Box()
+g 3305
+3306 466 full = Box()
+g 3308
+3309 466 full = Box()
+g 3311
+3312 466 full = Box()
+g 3314
+3315 466 full = Box()
+g 3317
+3318 466 full = Box()
+g 3320
+3321 466 full = Box()
+g 3323
+3324 466 full = Box()
+g 3326
+3327 466 full = Box()
+g 3329
+3330 466 full = Box()
+g 3332
+3333 466 full = Box()
+g 3335
+3336 466 full = Box()
+g 3338
+3339 466 full = Box()
+g 3341
+3342 466 full = Box()
+g 3344
+3345 466 full = Box()
+g 3347
+3348 466 full = Box()
+g 3350
+3351 466 full = Box()
+g 3353
+3354 466 full = Box()
+g 3356
+3357 466 full = Box()
+g 3359
+3360 466 full = Box()
+g 3362
+3363 466 full = Box()
+g 3365
+3366 466 full = Box()
+g 3368
+3369 466 full = Box()
+g 3371
+3372 466 full = Box()
+g 3374
+3375 466 full = Box()
+g 3377
+3378 466 full = Box()
+g 3380
+3381 466 full = Box()
+g 3383
+3384 466 full = Box()
+g 3386
+3387 466 full = Box()
+g 3389
+3390 466 full = Box()
+g 3392
+3393 466 full = Box()
+g 3395
+3396 466 full = Box()
+g 3398
+3399 466 full = Box()
+g 3401
+3402 466 full = Box()
+g 3404
+3405 466 full = Box()
+g 3407
+3408 466 full = Box()
+g 3410
+3411 466 full = Box()
+g 3413
+3414 466 full = Box()
+g 3416
+3417 466 full = Box()
+g 3419
+3420 466 full = Box()
+g 3422
+3423 466 full = Box()
+g 3425
+3426 466 full = Box()
+g 3428
+3429 466 full = Box()
+g 3431
+3432 466 full = Box()
+g 3434
+3435 466 full = Box()
+g 3437
+3438 466 full = Box()
+g 3440
+3441 466 full = Box()
+g 3443
+3444 466 full = Box()
+g 3446
+3447 466 full = Box()
+g 3449
+3450 466 full = Box()
+g 3452
+3453 466 full = Box()
+g 3455
+3456 466 full = Box()
+g 3458
+3459 466 full = Box()
+g 3461
+3462 466 full = Box()
+g 3464
+3465 466 full = Box()
+g 3467
+3468 466 full = Box()
+g 3470
+3471 466 full = Box()
+g 3473
+3474 466 full = Box()
+g 3476
+3477 466 full = Box()
+g 3479
+3480 466 full = Box()
+g 3482
+3483 466 full = Box()
+g 3485
+3486 466 full = Box()
+g 3488
+3489 466 full = Box()
+g 3491
+3492 466 full = Box()
+g 3494
+3495 466 full = Box()
+g 3497
+3498 466 full = Box()
+g 3500
+3501 466 full = Box()
+g 3503
+3504 466 full = Box()
+g 3506
+3507 466 full = Box()
+g 3509
+3510 466 full = Box()
+g 3512
+3513 466 full = Box()
+g 3515
+3516 466 full = Box()
+g 3518
+3519 466 full = Box()
+g 3521
+3522 466 full = Box()
+g 3524
+3525 466 full = Box()
+g 3527
+3528 466 full = Box()
+g 3530
+3531 466 full = Box()
+g 3533
+3534 466 full = Box()

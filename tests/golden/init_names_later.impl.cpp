@@ -116,9 +116,9 @@ Int Bag::take()
 void main()
 {
     SNK_DEF("main", 31, void);
-    SNK_ROOTS((py::stack<Shelf>) shelf_obj, (Bag*) b, (Int) take_1, (Bag*) c, (Int) take_3);
 
-    py::stack<Shelf> shelf_obj;  SNK_KEEP(shelf_obj);
+    py::stack<Shelf> shelf_obj;
+            SNK_ROOTS((py::stack<Shelf>) shelf_obj, (Bag*) b, (Int) take_1, (Bag*) c, (Int) take_3);
     Bag* b = py::init_rooted(py::make<Bag>(), 3, 10);  SNK_KEEP(b); SNK_CHECK(32);
     // L33: print(b.take(), b.take(), b.tag.name)
     Int take_1 = b->take();  SNK_KEEP(take_1); SNK_CHECK(33);
@@ -128,7 +128,7 @@ void main()
     // L35: print(c.take(), c.take())
     Int take_3 = c->take();  SNK_KEEP(take_3); SNK_CHECK(35);
     Int take_4 = c->take();  SNK_DROP(c); SNK_CHECK(35);
-    py::print(take_3, take_4);  SNK_CHECK_GC(35);
+    py::print(take_3, take_4);  SNK_CHECK_GC(35); SNK_KEEP(shelf_obj);
     Shelf* s = py::init_rooted(shelf_obj.make());  SNK_CHECK_GC(36);
     // L37: print(s.bag.take(), s.count)
     Int take_5 = s->bag->take();  SNK_CHECK(37);

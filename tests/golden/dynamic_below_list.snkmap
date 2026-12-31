@@ -1392,22 +1392,22 @@ l 512 518
 520 25 except TypeError as e: print(e)
 l 519 522
 523 26 try: L([1])[4]
-l 524 528
-530 27 except IndexError as e: print(e)
-l 529 532
-533 28 try: L([1]).remove(4)
-l 534 538
-540 29 except ValueError as e: print(e)
-l 539 542
-544 30 q = L([1, 2]); q.tag = "t"; print(q.tag, q)
-555 31 import json
-557 32 print(json.dumps(L([1, 2])), json.dumps(D(a=1)))
-569 35 print(list(grow(L([1, 2, 3]))))
-f 144 590 1 <module>
-594 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""
-g 708
-709 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""
-g 712
-713 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""
-g 715
-716 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""
+l 524 529
+531 27 except IndexError as e: print(e)
+l 530 533
+534 28 try: L([1]).remove(4)
+l 535 540
+542 29 except ValueError as e: print(e)
+l 541 544
+546 30 q = L([1, 2]); q.tag = "t"; print(q.tag, q)
+557 31 import json
+559 32 print(json.dumps(L([1, 2])), json.dumps(D(a=1)))
+571 35 print(list(grow(L([1, 2, 3]))))
+f 144 592 1 <module>
+596 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""
+g 710
+711 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""
+g 714
+715 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""
+g 717
+718 3 """A class below list, with an __init__ and an append() of its own; a loop, a sort, an unpacking, json."""

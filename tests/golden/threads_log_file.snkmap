@@ -2635,17 +2635,17 @@ l 2051 2051
 2054 498 raise
 l 2052 2056
 2061 477 def _clear(name: str, ignore_errors: bool, repeated: bool) -> None:
-2071 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
-2073 499 _remove_tree(name, onexc=onexc)
-2078 502 def _resetperms(path: str) -> None:
-2084 503 if not os.path.islink(path):
-2088 504 os.chmod(path, 0o700)
-2098 19 import os
-2104 24 from io import BufferedRandom, FileIO, TextIOWrapper, UnsupportedOperation
-2105 25 from shutil import rmtree as _remove_tree
-2108 39 _BINARY = lib.sys_open_flag(11)
-2112 44 tempdir: str | None = None
-2118 19 import os
+2067 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
+2069 499 _remove_tree(name, onexc=onexc)
+2074 502 def _resetperms(path: str) -> None:
+2080 503 if not os.path.islink(path):
+2084 504 os.chmod(path, 0o700)
+2094 19 import os
+2100 24 from io import BufferedRandom, FileIO, TextIOWrapper, UnsupportedOperation
+2101 25 from shutil import rmtree as _remove_tree
+2104 39 _BINARY = lib.sys_open_flag(11)
+2108 44 tempdir: str | None = None
+2114 19 import os
 file _snakehead_log.cppm ../../stdlib/_snakehead_log.py
 86 129 class Record:
 142 173 class _BuiltIn:
@@ -2814,38 +2814,38 @@ file threads_log_file.impl.cpp threads_log_file.py
 61 16 log.info("m", k=k, i=i, pad="x" * (i % 40))
 f 41 98 14 work
 101 19 def main() -> None:
-144 21 with tempfile.TemporaryDirectory(ignore_cleanup_errors=sys.platform == "win32") as d:
-152 22 path = os.path.join(d, "t.log")
-158 23 log.configure(sink=log.File(path, max_bytes=4000, keep=100))
-164 24 threads = [threading.Thread(target=work, args=(k,)) for k in range(THREADS)]
-204 25 for t in threads:
-206 26 t.start()
-208 27 for t in threads:
-210 28 t.join()
-213 29 log.configure(sink=log.stderr())
-218 30 seen: set[tuple[int, int]] = set()
-219 31 lines = 0
-220 32 large = 0
-230 33 for name in os.listdir(d):
-235 34 large += os.path.getsize(os.path.join(d, name)) > 4000
-251 35 with open(os.path.join(d, name), encoding="utf-8") as f:
-269 36 for line in f:
-273 37 lines += 1
-275 38 values = line[line.index('"k":') + 4:line.index(',"pad"')]
-279 39 k, i = values.split(',"i":')
-302 40 if line.startswith('{"time":') and line.endswith('"func":"work"}\n'):
-304 41 seen.add((int(k), int(i)))
-l 266 310
-314 42 print(lines, len(seen), large, len(os.listdir(d)) > 10)
-l 150 320
-f 102 321 19 main
-324 2 """log.File from several threads: every line whole, none lost, while the file starts anew again and again."""
-331 3 import os
-332 5 import tempfile
-334 8 from snakehead import log
-336 10 THREADS = 4
-337 11 EACH = 150
-f 325 338 1 <module>
-342 2 """log.File from several threads: every line whole, none lost, while the file starts anew again and again."""
-358 19 def main() -> None:
-363 46 main()
+146 21 with tempfile.TemporaryDirectory(ignore_cleanup_errors=sys.platform == "win32") as d:
+154 22 path = os.path.join(d, "t.log")
+160 23 log.configure(sink=log.File(path, max_bytes=4000, keep=100))
+166 24 threads = [threading.Thread(target=work, args=(k,)) for k in range(THREADS)]
+206 25 for t in threads:
+208 26 t.start()
+210 27 for t in threads:
+212 28 t.join()
+215 29 log.configure(sink=log.stderr())
+220 30 seen: set[tuple[int, int]] = set()
+221 31 lines = 0
+222 32 large = 0
+232 33 for name in os.listdir(d):
+237 34 large += os.path.getsize(os.path.join(d, name)) > 4000
+253 35 with open(os.path.join(d, name), encoding="utf-8") as f:
+271 36 for line in f:
+275 37 lines += 1
+277 38 values = line[line.index('"k":') + 4:line.index(',"pad"')]
+281 39 k, i = values.split(',"i":')
+304 40 if line.startswith('{"time":') and line.endswith('"func":"work"}\n'):
+306 41 seen.add((int(k), int(i)))
+l 268 312
+316 42 print(lines, len(seen), large, len(os.listdir(d)) > 10)
+l 152 322
+f 102 323 19 main
+326 2 """log.File from several threads: every line whole, none lost, while the file starts anew again and again."""
+333 3 import os
+334 5 import tempfile
+336 8 from snakehead import log
+338 10 THREADS = 4
+339 11 EACH = 150
+f 327 340 1 <module>
+344 2 """log.File from several threads: every line whole, none lost, while the file starts anew again and again."""
+360 19 def main() -> None:
+365 46 main()

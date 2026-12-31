@@ -416,68 +416,68 @@ f 211 249 18 j
 251 20 def inner(): return rd(D, F)
 f 252 259 20 inner
 262 19 def k(F):
-268 20 def inner(): return rd(D, F)
-270 21 return inner()
-f 263 272 19 k
-274 23 def inner(F="<b"): return rd(D, F)
-f 275 282 23 inner
-285 22 def l():
-289 23 def inner(F="<b"): return rd(D, F)
-291 24 return inner(), inner("<i")
-f 286 294 22 l
-297 25 def m():
-302 26 try: raise ValueError("<b")
-l 303 305
-307 27 except ValueError as F: return rd(D, str(F))
-l 306 311
-312 26 try: raise ValueError("<b")
-f 298 313 25 m
-316 28 def n(x):
-322 30 case [F, _]: return rd(D, F)
-344 31 case F: return rd(D, F)
-349 29 match x:
-f 317 350 28 n
-353 32 def o():
-363 33 with C() as F: return rd(D, F)
-l 370 375
-l 376 389
-l 369 392
-l 393 397
-f 354 401 32 o
-404 34 def p():
-410 35 if (F := "<b"): return rd(D, F)
-f 405 417 34 p
-420 4 import struct
-436 0 
-439 5 D = b"\x01\x00\xfe\xff"
-441 8 F = "<h"
-443 10 print(g("<i"), g(F))
-447 37 F = "<i"
-451 41 x = rd(D, F)
-456 42 print(h(), i(), j(), k("<i"), l(), m(), n(["<b", 1]), n("<i"), o(), p(), C().r("<b"), C.x)
+267 20 def inner(): return rd(D, F)
+269 21 return inner()
+f 263 271 19 k
+273 23 def inner(F="<b"): return rd(D, F)
+f 274 281 23 inner
+284 22 def l():
+288 23 def inner(F="<b"): return rd(D, F)
+290 24 return inner(), inner("<i")
+f 285 293 22 l
+296 25 def m():
+301 26 try: raise ValueError("<b")
+l 302 304
+306 27 except ValueError as F: return rd(D, str(F))
+l 305 310
+311 26 try: raise ValueError("<b")
+f 297 312 25 m
+315 28 def n(x):
+321 30 case [F, _]: return rd(D, F)
+343 31 case F: return rd(D, F)
+348 29 match x:
+f 316 349 28 n
+352 32 def o():
+362 33 with C() as F: return rd(D, F)
+l 369 374
+l 375 388
+l 368 391
+l 392 396
+f 353 400 32 o
+403 34 def p():
+409 35 if (F := "<b"): return rd(D, F)
+f 404 416 34 p
+419 4 import struct
+435 0 
+438 5 D = b"\x01\x00\xfe\xff"
+440 8 F = "<h"
+442 10 print(g("<i"), g(F))
+446 37 F = "<i"
+450 41 x = rd(D, F)
+455 42 print(h(), i(), j(), k("<i"), l(), m(), n(["<b", 1]), n("<i"), o(), p(), C().r("<b"), C.x)
 476 43 for F2 in ("<b", "<i"): print(rd(D, F2))
 489 44 print([rd(D, F) for F in ("<b", "<i")], rd(D, F))
 503 46 F = "<h"
 505 50 print(R("<i").go(), R("<b").go())
-511 54 print(Q().go())
-515 59 print(W(["<b", "<i"]).go())
-f 421 518 1 <module>
-522 4 import struct
-g 594
-595 4 import struct
-g 597
-598 4 import struct
-g 601
-602 4 import struct
-g 634
-635 4 import struct
-g 638
-639 4 import struct
-g 660
-661 4 import struct
-g 663
-664 4 import struct
-g 676
-677 4 import struct
-g 681
-682 4 import struct
+512 54 print(Q().go())
+516 59 print(W(["<b", "<i"]).go())
+f 420 519 1 <module>
+523 4 import struct
+g 595
+596 4 import struct
+g 598
+599 4 import struct
+g 602
+603 4 import struct
+g 635
+636 4 import struct
+g 639
+640 4 import struct
+g 661
+662 4 import struct
+g 664
+665 4 import struct
+g 677
+678 4 import struct
+g 682
+683 4 import struct

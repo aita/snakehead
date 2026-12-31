@@ -201,14 +201,14 @@ Int lambda_closure_0::operator()()
 void main()
 {
     SNK_DEF("main", 100, void);
-    SNK_ROOTS((py::stack<More>) more_obj,
-            (py::stack<py::fn_object<fn<Int()>, lambda_closure_0>>) lambda_frame,
-            (py::stack<Node>) node_obj, (Tally*) t, (Node*) tail, (Int) visit_1, (Int) visit_2);
 
-    py::stack<More> more_obj;  SNK_KEEP(more_obj);
-    py::stack<py::fn_object<fn<Int()>, lambda_closure_0>> lambda_frame;  SNK_KEEP(lambda_frame);
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    Tally* t = py::init(py::make<Tally>());  SNK_KEEP(t);
+    py::stack<More> more_obj;
+    py::stack<py::fn_object<fn<Int()>, lambda_closure_0>> lambda_frame;
+    py::stack<Node> node_obj;
+    Tally* t = py::init(py::make<Tally>());
+            SNK_ROOTS(more_obj,
+                    (py::stack<py::fn_object<fn<Int()>, lambda_closure_0>>) lambda_frame,
+                    (py::stack<Node>) node_obj, t, (Node*) tail, (Int) visit_1, (Int) visit_2);
     More* m = py::init(more_obj.make());  SNK_CHECK_GC(102);
     for (std::int64_t _ = 0; _ < 100; ) {  SNK_GC_POLL(103);
         const std::int64_t _end_1 = py::range_block_end(_, 100, 1);
@@ -228,11 +228,11 @@ void main()
             3, {0u, 0u, 1048576u}}; return py::bigint::constant_int(k); }()));
     t->step();  SNK_CHECK(112);
     t->reset();
-    field_counters::show(t);  SNK_CHECK(114);
+    field_counters::show(t);  SNK_CHECK(114); SNK_KEEP(lambda_frame);
     fn<Int()> count = py::in_frame(lambda_frame.make(lambda_closure_0{t}));
     t->up = py::counted(t->up, 1, "Tally.up");  SNK_DROP(t);
     py::print(count());  SNK_CHECK_GC(117);
-    Node* tail = py::init(py::make<Node>(), nullptr);  SNK_KEEP(tail);
+    Node* tail = py::init(py::make<Node>(), nullptr);  SNK_KEEP(tail, node_obj);
     Node* top = py::init(node_obj.make(), py::init(py::make<Node>(), tail));  SNK_GC();
     // L120: print(visit(top), visit(top), visit(tail), top.visits, tail.visits)
     Int visit_1 = field_counters::visit(top);  SNK_KEEP(visit_1); SNK_CHECK(120);

@@ -1461,12 +1461,12 @@ Optional<list<::snk::re::_parser::Item*>> _get_charset_prefix(
 void _compile_info(list<Int> code, ::snk::re::_parser::SubPattern* pattern, Int flags)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), code, pattern, flags, (py::stack<Prefix_>) _prefix_obj,
-            (py::shadow::ErasedWide) held, (Prefix_*) found,
-            (list<::snk::re::_parser::Item*>) charset,
-            (Optional<list<::snk::re::_parser::Item*>>) first, (list<Int>) prefix);
 
-    py::stack<Prefix_> _prefix_obj;  SNK_KEEP(_prefix_obj);
+    py::stack<Prefix_> _prefix_obj;
+            SNK_ROOTS_IN(py::ctx(), code, pattern, flags, (py::stack<Prefix_>) _prefix_obj,
+                    (py::shadow::ErasedWide) held, (Prefix_*) found,
+                    (list<::snk::re::_parser::Item*>) charset,
+                    (Optional<list<::snk::re::_parser::Item*>>) first, (list<Int>) prefix);
     auto held = pattern->getwidth();  SNK_KEEP(held);
     auto& [lo, hi] = held;  SNK_CHECK(611);
     if (hi > ::snk::re::_constants::MAXCODE) {
@@ -1476,6 +1476,7 @@ void _compile_info(list<Int> code, ::snk::re::_parser::SubPattern* pattern, Int 
         code.extend(list<Int>{::snk::re::_constants::INFO, 4, 0, lo, hi});
         return;
     }
+            SNK_KEEP(_prefix_obj);
     Prefix_* found = py::init_rooted(_prefix_obj.make());
     list<::snk::re::_parser::Item*> charset;  SNK_KEEP(charset);
     if (!(static_cast<std::int64_t>(flags.low_bits() & 2ULL) != 0 &&
@@ -1593,9 +1594,9 @@ namespace snk::re::_compiler {
 // L823: def dis(code: list[int]) -> None:
 SNK_SMALL void dis(list<Int> code)
 {
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), code, (py::stack<Dis_>) _dis_obj);
+    SNK_LIB_FRAME(void);
 
-    py::stack<Dis_> _dis_obj;  SNK_KEEP(_dis_obj);
+    py::stack<Dis_> _dis_obj;  SNK_ROOTS_IN(py::ctx(), code, _dis_obj);
     py::init_rooted(_dis_obj.make(), code)->dis(0, py::len(code));  SNK_CHECK(824);
 }
 

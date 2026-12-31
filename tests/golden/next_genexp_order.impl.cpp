@@ -255,21 +255,22 @@ void defaults(list<S*> ss, T* t)
 void main()
 {
     SNK_DEF("main", 75, void);
-    SNK_ROOTS((py::stack<T>) t_obj, (py::stack<Box>) box_obj, (Int) part_next, (Int) part_next_2,
-            (Int) part_next_3, (Int) part_next_4, (Int) part_next_5, (Int) part_next_6,
-            (Int) part_next_7, (Int) pick_1, (dict<str, Int>) part_iterable_7, (str) part_default_7,
-            (list<str>) comp_8, (list<Int>) part_iterable_8, (list<Int>) part_iterable_9,
-            (Int) part_default_8, (list<Int>) comp_9, (std::pair<Int, Int>) item94_22,
-            (Iterator<std::pair<Int, Int>>*) generator_1, (Int) part_next_9, (str) print_arg2,
-            (str) print_arg3, (list<Int>) comp_11, (Int) part_next_11, (list<Int>) comp_12,
-            (py::shadow::ErasedWide) held_7, (Int) x_8, (Int) y,
-            (next_genexp_order::fail_gen*) fail_gen_1, (Int) part_next_12, (list<Int>) comp_13,
-            (py::shadow::ErasedWide) held_8, (Int) x_9, (Int) part_next_13);
 
-    py::stack<T> t_obj;  SNK_KEEP(t_obj);
-    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
+    py::stack<T> t_obj;
+    py::stack<Box> box_obj;
+            SNK_ROOTS(t_obj, (py::stack<Box>) box_obj, (Int) part_next, (Int) part_next_2,
+                    (Int) part_next_3, (Int) part_next_4, (Int) part_next_5, (Int) part_next_6,
+                    (Int) part_next_7, (Int) pick_1, (dict<str, Int>) part_iterable_7,
+                    (str) part_default_7, (list<str>) comp_8, (list<Int>) part_iterable_8,
+                    (list<Int>) part_iterable_9, (Int) part_default_8, (list<Int>) comp_9,
+                    (std::pair<Int, Int>) item94_22, (Iterator<std::pair<Int, Int>>*) generator_1,
+                    (Int) part_next_9, (str) print_arg2, (str) print_arg3, (list<Int>) comp_11,
+                    (Int) part_next_11, (list<Int>) comp_12, (py::shadow::ErasedWide) held_7,
+                    (Int) x_8, (Int) y, (next_genexp_order::fail_gen*) fail_gen_1,
+                    (Int) part_next_12, (list<Int>) comp_13, (py::shadow::ErasedWide) held_8,
+                    (Int) x_9, (Int) part_next_13);
     next_genexp_order::defaults(list<S*>{py::init(py::make<S>(), 1)}, py::init(t_obj.make(), 7));
-            SNK_CHECK_GC(76);
+            SNK_CHECK_GC(76); SNK_KEEP(box_obj);
     Box* b = py::init_rooted(box_obj.make());  SNK_CHECK_GC(78);
     // L79: print(next((x for x in b.changing), total), total)
     list<Int> part_iterable = b->changing();  SNK_CHECK(79);

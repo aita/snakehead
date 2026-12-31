@@ -88,10 +88,10 @@ bool lambda_closure_4::operator()(V* left, V* right)
 void main()
 {
     SNK_DEF("main", 23, void);
-    SNK_ROOTS((py::stack<H>) h_obj, (py::shadow::ErasedWide) held, (Int) n, (Int) snk_u,
-            (dict<str, list<V*>>) rows, (Int) snk_u_2);
 
-    py::stack<H> h_obj;  SNK_KEEP(h_obj);
+    py::stack<H> h_obj;
+            SNK_ROOTS(h_obj, (py::shadow::ErasedWide) held, (Int) n, (Int) snk_u,
+                    (dict<str, list<V*>>) rows, (Int) snk_u_2);
     H* h = py::init_rooted(h_obj.make());  SNK_CHECK_GC(24);
     {
         auto&& held = list<Int>{3, 1, 2};  SNK_KEEP(held);

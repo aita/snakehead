@@ -79,23 +79,24 @@ SNK_SMALL void A::init_()
 str A::go(Color c, V* v)
 {
     SNK_DEF("go", 42, str);
-    SNK_ROOTS(this, v, (py::stack<V>) v_obj, (list<Color>) fs, (Int) tmp_1, (str) tmp_2,
-            (str) tmp_4, (str) tmp_5, (Int) tmp_6, (str) _format_1, (str) tmp_7, (Int) tmp_8);
 
-    py::stack<V> v_obj;  SNK_KEEP(v_obj);
-    list<Color> fs{c, Color::RED};  SNK_KEEP(fs);
+    py::stack<V> v_obj;
+    list<Color> fs{c, Color::RED};
     // L44: return f"{LIMIT + self.LIMIT} {NAME + self.NAME} {RATE + self.RATE} {c!r} {c} {c.name}
     //         {c.value} {v} {v!r} {fs} {free(1)} {v == V(1)} {7.5 % 2.0} {7.5 // 2.0}"
     Int tmp_1 = py::int_text(names_hidden_by_members::LIMIT + this->LIMIT);
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(44);
-    str tmp_2 = "mod" + this->NAME;  SNK_KEEP(tmp_2); SNK_GC();
+            SNK_CHECK(44); SNK_GC_WITH(this, v, fs, tmp_1);
+    str tmp_2 = "mod" + this->NAME;  SNK_GC_WITH(this, v, fs, tmp_1, tmp_2);
     double tmp_3 = names_hidden_by_members::RATE + this->RATE;
+            SNK_ROOTS(this, v, (py::stack<V>) v_obj, fs, tmp_1, tmp_2, (str) tmp_4, (str) tmp_5,
+                    (Int) tmp_6, (str) _format_1, (str) tmp_7, (Int) tmp_8);
     str tmp_4 = str(repr_text(c));  SNK_KEEP(tmp_4); SNK_GC();
     str tmp_5 = str(enum_name_(c));  SNK_KEEP(tmp_5); SNK_GC();
     Int tmp_6 = enum_value_(c);  SNK_KEEP(tmp_6); SNK_GC();
     str _format_1 = v->format_("");  SNK_KEEP(_format_1); SNK_CHECK(44);
     str tmp_7 = str(repr_text(v));  SNK_KEEP(tmp_7); SNK_CHECK_GC(44);
-    Int tmp_8 = py::int_text(names_hidden_by_members::free(1));  SNK_KEEP(tmp_8); SNK_CHECK_GC(44);
+    Int tmp_8 = py::int_text(names_hidden_by_members::free(1));
+            SNK_KEEP(tmp_8); SNK_CHECK_GC(44); SNK_KEEP(v_obj);
     str value_1 = py::format(tmp_1, " ", tmp_2, " ", tmp_3, " ", tmp_4, " ", c, " ", tmp_5, " ",
             tmp_6, " ", _format_1, " ", tmp_7, " ", fs, " ", tmp_8, " ",
             v->eq_(py::init_fresh(v_obj.make(), 1)), " ", py::mod(7.5, 2.0), " ",
@@ -141,20 +142,19 @@ SNK_SMALL Int free(Int n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<V>) v_obj, (py::stack<A>) a_obj, (py::stack<A>) a_obj_1,
-            (py::stack<A>) a_obj_2, (Int) snk_u);
 
-    py::stack<V> v_obj;  SNK_KEEP(v_obj);
-    py::stack<A> a_obj;  SNK_KEEP(a_obj);
-    py::stack<A> a_obj_1;  SNK_KEEP(a_obj_1);
-    py::stack<A> a_obj_2;  SNK_KEEP(a_obj_2);
-
+    py::stack<V> v_obj;
+    py::stack<A> a_obj;
+    py::stack<A> a_obj_1;
+    py::stack<A> a_obj_2;
+            SNK_ROOTS(v_obj, a_obj, (py::stack<A>) a_obj_1, (py::stack<A>) a_obj_2, (Int) snk_u);
     // L54: print(A().go(Color.RED, V(1)))
+
     str go_1 = py::init(a_obj.make())->go(Color::RED, py::init_fresh(v_obj.make(), 1));
             SNK_CHECK(54); SNK_GC_WITH(go_1);
-    py::print(go_1);  SNK_CHECK_GC(54);
+    py::print(go_1);  SNK_CHECK_GC(54); SNK_KEEP(a_obj_1);
     // L55: print(A().total(), A().lam())
-    Int snk_u = py::init(a_obj_1.make())->total();  SNK_KEEP(snk_u); SNK_GC();
+    Int snk_u = py::init(a_obj_1.make())->total();  SNK_KEEP(snk_u); SNK_GC(); SNK_KEEP(a_obj_2);
     list<Int> lam_1 = py::init(a_obj_2.make())->lam();  SNK_CHECK(55); SNK_GC_WITH(lam_1);
     py::print(snk_u, lam_1);  SNK_CHECK_GC(55);
 }

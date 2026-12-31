@@ -120,10 +120,9 @@ Any inner_closure_0::operator()(Int m)
 list<Any> outer(Int n)
 {
     SNK_DEF("outer", 34, list<Any>);
-    SNK_ROOTS((py::stack<py::fn_object<fn<Any(Int)>, inner_closure_0>>) inner_frame,
-            (Any) result_1);
 
-    py::stack<py::fn_object<fn<Any(Int)>, inner_closure_0>> inner_frame;  SNK_KEEP(inner_frame);
+    py::stack<py::fn_object<fn<Any(Int)>, inner_closure_0>> inner_frame;
+            SNK_ROOTS(inner_frame, (Any) result_1);
     fn<Any(Int)> inner = py::in_frame(inner_frame.make(inner_closure_0{n}));
 
     // L39: return [inner(0), inner(1)]
@@ -136,16 +135,16 @@ list<Any> outer(Int n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Box>) box_obj, (py::stack<Box>) box_obj_1, (Any) held44, (Any) held44_2,
-            (Any) held45, (Any) held45_2, (Any) held45_3);
 
-    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
-    py::stack<Box> box_obj_1;  SNK_KEEP(box_obj_1);
+    py::stack<Box> box_obj;
+    py::stack<Box> box_obj_1;
 
     // L42: print(sign(2), sign(-1), sign(0))
     Any sign_1 = dynamic_fall_off::sign(2);  SNK_CHECK(42);
     Any sign_2 = dynamic_fall_off::sign(-1);  SNK_CHECK(42);
     Any sign_3 = dynamic_fall_off::sign(0);  SNK_CHECK(42);
+            SNK_ROOTS((py::stack<Box>) box_obj, (py::stack<Box>) box_obj_1, (Any) held44,
+                    (Any) held44_2, (Any) held45, (Any) held45_2, (Any) held45_3);
     py::print(sign_1, sign_2, sign_3);  SNK_CHECK_GC(42);
     // L43: print(find([1, 2, 3], 2), find([1, 2, 3], 9))
     Any find_1 = dynamic_fall_off::find(list<Int>{1, 2, 3}, 2);  SNK_CHECK(43);
@@ -154,9 +153,11 @@ void snk_h_top()
     // L44: print(tried("12"), tried("x"))
     Any held44 = dynamic_fall_off::tried("12");  SNK_KEEP(held44); SNK_CHECK(44);
     Any held44_2 = dynamic_fall_off::tried("x");  SNK_KEEP(held44_2); SNK_CHECK(44);
-    py::print_in_turn(held44, held44_2);  SNK_DROP(held44_2, held44); SNK_CHECK_GC(44);
+    py::print_in_turn(held44, held44_2);
+            SNK_DROP(held44_2, held44); SNK_CHECK_GC(44); SNK_KEEP(box_obj);
     // L45: print(Box(5).get(1), Box(5).get(0), outer(3))
-    Any held45 = py::init(box_obj.make(), 5)->get(1);  SNK_KEEP(held45); SNK_CHECK_GC(45);
+    Any held45 = py::init(box_obj.make(), 5)->get(1);
+            SNK_KEEP(held45); SNK_CHECK_GC(45); SNK_KEEP(box_obj_1);
     Any held45_2 = py::init(box_obj_1.make(), 5)->get(0);  SNK_KEEP(held45_2); SNK_CHECK_GC(45);
     list<Any> outer_1 = dynamic_fall_off::outer(3);  SNK_CHECK(45);
     Any held45_3 = py::box(outer_1);  SNK_KEEP(held45_3); SNK_GC();

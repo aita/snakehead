@@ -27,11 +27,11 @@ constexpr const char* snk_file_ = "std_queue.py";
 void alone()
 {
     SNK_DEF("alone", 7, void);
-    SNK_ROOTS((py::stack<::snk::queue::Queue<Int>>) queue_obj, (Int) qsize_1, (Int) attempt,
-            (py::shadow::ErasedWide) held, (Int) attempt_item_1, (Int) get_1, (Int) get_nowait_1,
-            (py::shadow::ErasedWide) held_2, (Int) attempt_item_2, (Int) value_1);
 
-    py::stack<::snk::queue::Queue<Int>> queue_obj;  SNK_KEEP(queue_obj);
+    py::stack<::snk::queue::Queue<Int>> queue_obj;
+            SNK_ROOTS(queue_obj, (Int) qsize_1, (Int) attempt, (py::shadow::ErasedWide) held,
+                    (Int) attempt_item_1, (Int) get_1, (Int) get_nowait_1,
+                    (py::shadow::ErasedWide) held_2, (Int) attempt_item_2, (Int) value_1);
     ::snk::queue::Queue<Int>* q = py::init_rooted(queue_obj.make(), 2);  SNK_CHECK_GC(8);
     q->put(1, true, Optional<double>{py::nothing});  SNK_CHECK(9);
     q->put_nowait(2);  SNK_CHECK(10);
@@ -104,14 +104,15 @@ void alone()
 void orders()
 {
     SNK_DEF("orders", 39, void);
-    SNK_ROOTS((py::stack<::snk::queue::LifoQueue<str>>) lifoqueue_obj,
-            (py::stack<::snk::queue::SimpleQueue<double>>) simplequeue_obj,
-            (py::shadow::ErasedWide) held, (str) counted42_19, (py::shadow::ErasedWide) held_2,
-            (list<str>) comp, (list<double>) comp_2, (py::shadow::ErasedWide) held_3);
 
-    py::stack<::snk::queue::LifoQueue<str>> lifoqueue_obj;  SNK_KEEP(lifoqueue_obj);
-    py::stack<::snk::queue::SimpleQueue<double>> simplequeue_obj;  SNK_KEEP(simplequeue_obj);
-    ::snk::queue::LifoQueue<str>* lifo = py::init_rooted(lifoqueue_obj.make(), 0);  SNK_GC();
+    py::stack<::snk::queue::LifoQueue<str>> lifoqueue_obj;
+    py::stack<::snk::queue::SimpleQueue<double>> simplequeue_obj;
+            SNK_ROOTS(lifoqueue_obj, (py::stack<::snk::queue::SimpleQueue<double>>) simplequeue_obj,
+                    (py::shadow::ErasedWide) held, (str) counted42_19,
+                    (py::shadow::ErasedWide) held_2, (list<str>) comp, (list<double>) comp_2,
+                    (py::shadow::ErasedWide) held_3);
+    ::snk::queue::LifoQueue<str>* lifo = py::init_rooted(lifoqueue_obj.make(), 0);
+            SNK_GC(); SNK_KEEP(simplequeue_obj);
     ::snk::queue::SimpleQueue<double>* simple = py::init_rooted(simplequeue_obj.make());
             SNK_CHECK_GC(41);
     std::int64_t count42_19 = 0;
@@ -172,9 +173,9 @@ void orders()
 // L60: def shut() -> None:
 void shut()
 {
-    SNK_DEF("shut", 60, void);  SNK_ROOTS((py::stack<::snk::queue::Queue<Int>>) queue_obj);
+    SNK_DEF("shut", 60, void);
 
-    py::stack<::snk::queue::Queue<Int>> queue_obj;  SNK_KEEP(queue_obj);
+    py::stack<::snk::queue::Queue<Int>> queue_obj;  SNK_ROOTS(queue_obj);
     ::snk::queue::Queue<Int>* q = py::init_rooted(queue_obj.make(), 0);  SNK_CHECK_GC(61);
     q->put(1, true, Optional<double>{py::nothing});  SNK_CHECK(62);
     q->shutdown(false);  SNK_CHECK(63);

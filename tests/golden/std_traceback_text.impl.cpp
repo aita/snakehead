@@ -116,10 +116,9 @@ Int inner_closure_0::operator()(Int x)
 Int outer()
 {
     SNK_DEF("outer", 43, Int);
-    SNK_ROOTS((py::stack<py::fn_object<fn<Int(Int)>, inner_closure_0>>) inner_frame);
 
-    py::stack<py::fn_object<fn<Int(Int)>, inner_closure_0>> inner_frame;  SNK_KEEP(inner_frame);
-    std::int64_t k = 0;
+    py::stack<py::fn_object<fn<Int(Int)>, inner_closure_0>> inner_frame;
+    std::int64_t k = 0;  SNK_ROOTS(inner_frame);
 
     fn<Int(Int)> inner = py::in_frame(inner_frame.make(inner_closure_0{k}));
 
@@ -149,9 +148,9 @@ void chained()
 void main()
 {
     SNK_DEF("main", 60, void);
-    SNK_ROOTS((py::stack<Temp>) temp_obj, (dict<str, Int>) d, (str) format_exc_1);
 
-    py::stack<Temp> temp_obj;  SNK_KEEP(temp_obj);
+    py::stack<Temp> temp_obj;
+            SNK_ROOTS((py::stack<Temp>) temp_obj, (dict<str, Int>) d, (str) format_exc_1);
     SNK_TRY {
         std_traceback_text::down(6);  SNK_CHECK(62);
     } SNK_EXCEPT(ValueError, e) {
@@ -166,6 +165,7 @@ void main()
         py::print(strip_1);  SNK_CHECK_GC(65);
     } SNK_END_TRY
     SNK_TRY {
+                SNK_KEEP(temp_obj);
         Temp* t = py::init(temp_obj.make(), -300.0);  SNK_GC();
         // L68: print(t.kelvin())
         double kelvin_1 = t->kelvin();  SNK_CHECK(68);

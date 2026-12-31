@@ -57,26 +57,26 @@ g 243
 257 53 says(g, cls=1)
 261 54 says(g, a=1, self=2)
 266 55 says(g, a=1, kw=3)
-273 56 print(C(self=1, cls=2).kw, B(kw=1).kw, a.func(kw=2))
-287 57 for call in [lambda: f(self=23), lambda: a.func(self=23), lambda: a(self=1)]:
-g 290
-291 57 for call in [lambda: f(self=23), lambda: a.func(self=23), lambda: a(self=1)]:
-g 295
-296 57 for call in [lambda: f(self=23), lambda: a.func(self=23), lambda: a(self=1)]:
-g 300
-301 57 for call in [lambda: f(self=23), lambda: a.func(self=23), lambda: a(self=1)]:
-307 58 try:
-309 59 print(call())
-l 308 312
-314 61 print(e)
-l 313 316
-f 193 319 1 <module>
-323 0 
-g 396
-g 400
-g 404
-g 408
-g 412
-g 416
-g 433
-g 453
+274 56 print(C(self=1, cls=2).kw, B(kw=1).kw, a.func(kw=2))
+288 57 for call in [lambda: f(self=23), lambda: a.func(self=23), lambda: a(self=1)]:
+g 291
+292 57 for call in [lambda: f(self=23), lambda: a.func(self=23), lambda: a(self=1)]:
+g 296
+297 57 for call in [lambda: f(self=23), lambda: a.func(self=23), lambda: a(self=1)]:
+g 301
+302 57 for call in [lambda: f(self=23), lambda: a.func(self=23), lambda: a(self=1)]:
+308 58 try:
+310 59 print(call())
+l 309 313
+315 61 print(e)
+l 314 317
+f 193 320 1 <module>
+324 0 
+g 397
+g 401
+g 405
+g 409
+g 413
+g 417
+g 434
+g 454

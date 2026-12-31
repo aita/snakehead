@@ -1209,10 +1209,10 @@ f 104 119 35 get
 191 47 return self.a.y
 f 123 193 38 change
 196 4 import io
-211 17 d: int = 7
-214 73 h = Holder(Late(4), Late(1))
+205 17 d: int = 7
+208 73 h = Holder(Late(4), Late(1))
 219 74 print(h.get(), h.change(), h.get(), h.a.x, h.a.y)
 232 75 print(Holder(Late(1), None).change())
-237 76 print(Outer(Reader(3)).state(), Outer(Reader(0)).state(), Reader(2).readable())
-f 197 246 1 <module>
-250 4 import io
+238 76 print(Outer(Reader(3)).state(), Outer(Reader(0)).state(), Reader(2).readable())
+f 197 249 1 <module>
+253 4 import io

@@ -246,34 +246,39 @@ bool counter::next(Int& out)
 void main()
 {
     SNK_DEF("main", 48, void);
-    SNK_ROOTS((py::stack<Words>) words_obj, (py::stack<Words>) words_obj_1,
-            (py::stack<Pair>) pair_obj, (py::stack<Pair>) pair_obj_1, (py::stack<Pair>) pair_obj_2,
-            (py::stack<Pair>) pair_obj_3, (py::stack<Pair>) pair_obj_4,
-            (py::stack<Pair>) pair_obj_5, (py::stack<Derived>) derived_obj,
-            (py::stack<Derived>) derived_obj_1, (py::stack<Derived>) derived_obj_2, (Base*) a,
-            (Base*) b, (list<Int>) comp, (Int) elt, (written_names::counter*) counter_1);
 
-    py::stack<Words> words_obj;  SNK_KEEP(words_obj);
-    py::stack<Words> words_obj_1;  SNK_KEEP(words_obj_1);
-    py::stack<Pair> pair_obj;  SNK_KEEP(pair_obj);
-    py::stack<Pair> pair_obj_1;  SNK_KEEP(pair_obj_1);
-    py::stack<Pair> pair_obj_2;  SNK_KEEP(pair_obj_2);
-    py::stack<Pair> pair_obj_3;  SNK_KEEP(pair_obj_3);
-    py::stack<Pair> pair_obj_4;  SNK_KEEP(pair_obj_4);
-    py::stack<Pair> pair_obj_5;  SNK_KEEP(pair_obj_5);
-    py::stack<Derived> derived_obj;  SNK_KEEP(derived_obj);
-    py::stack<Derived> derived_obj_1;  SNK_KEEP(derived_obj_1);
-    py::stack<Derived> derived_obj_2;  SNK_KEEP(derived_obj_2);
+    py::stack<Words> words_obj;
+    py::stack<Words> words_obj_1;
+    py::stack<Pair> pair_obj;
+    py::stack<Pair> pair_obj_1;
+    py::stack<Pair> pair_obj_2;
+    py::stack<Pair> pair_obj_3;
+    py::stack<Pair> pair_obj_4;
+    py::stack<Pair> pair_obj_5;
+    py::stack<Derived> derived_obj;
+    py::stack<Derived> derived_obj_1;
+    py::stack<Derived> derived_obj_2;
+            SNK_ROOTS(words_obj, (py::stack<Words>) words_obj_1, (py::stack<Pair>) pair_obj,
+                    (py::stack<Pair>) pair_obj_1, (py::stack<Pair>) pair_obj_2,
+                    (py::stack<Pair>) pair_obj_3, (py::stack<Pair>) pair_obj_4,
+                    (py::stack<Pair>) pair_obj_5, (py::stack<Derived>) derived_obj,
+                    (py::stack<Derived>) derived_obj_1, (py::stack<Derived>) derived_obj_2,
+                    (Base*) a, (Base*) b, (list<Int>) comp, (Int) elt,
+                    (written_names::counter*) counter_1);
     Words* w = words_obj.make(py::KeyOrder<4>{0, 1, 2, 3}, "t", "s", 3, 4);  SNK_GC();
-    py::print(w);  SNK_CHECK_GC(50);
+    py::print(w);  SNK_CHECK_GC(50); SNK_KEEP(words_obj_1);
     Words* v = words_obj_1.make(py::KeyOrder<4>{3, 2, 1, 0}, "t", "s", 3, 4);  SNK_GC();
-    py::print(v, w->eq_(v));  SNK_CHECK_GC(52);
+    py::print(v, w->eq_(v));
+            SNK_CHECK_GC(52);
+            SNK_KEEP(pair_obj, pair_obj_1, pair_obj_2, pair_obj_3, pair_obj_4, pair_obj_5);
     py::print(py::init_fresh(pair_obj.make(), 1, 2)->eq_(py::init_fresh(pair_obj_1.make(), 1, 3)),
             py::init_fresh(pair_obj_2.make(), 1, 2)->eq_(py::init_fresh(pair_obj_3.make(), 1, 2)),
             py::init_fresh(pair_obj_4.make(), 1, 2)->lt_(py::init_fresh(pair_obj_5.make(), 1, 3)));
-            SNK_GC();
-    Base* a = py::init_fresh(derived_obj.make(), 1, 2);  SNK_KEEP(a); SNK_GC();
-    Base* b = py::init_fresh(derived_obj_1.make(), 1, 3);  SNK_KEEP(b); SNK_GC();
+            SNK_GC(); SNK_KEEP(derived_obj);
+    Base* a = py::init_fresh(derived_obj.make(), 1, 2);
+            SNK_KEEP(a); SNK_GC(); SNK_KEEP(derived_obj_1);
+    Base* b = py::init_fresh(derived_obj_1.make(), 1, 3);
+            SNK_KEEP(b); SNK_GC(); SNK_KEEP(derived_obj_2);
     py::print(a->eq_(b), a->eq_(py::init_fresh(derived_obj_2.make(), 1, 2)));
             SNK_DROP(a, b); SNK_GC();
     py::print(Point{1, 2}.lt_(Point{1, 3}), Point{1, 3}.le_(Point{1, 2}));  SNK_GC();

@@ -18,40 +18,40 @@ f 36 45 12 __hash__
 57 24 return self.n == other.n
 f 49 58 18 __eq__
 61 27 def main() -> None:
-71 28 s: set[K] = set()
-72 29 a, b, c = K(1, 5), K(2, 5), K(3, 13)
-75 30 for k in [a, b, c, a, K(1, 5)]:
-78 31 s.add(k)
-80 32 print(len(s))
-85 33 print(a in s, K(2, 5) in s, K(7, 7) in s)
-89 34 s.discard(b)
-90 35 s.discard(K(3, 13))
-92 36 print(len(s))
-94 37 try:
-95 38 s.add(K(4, 99))
-l 95 96
-97 40 print("VE", e)
-l 97 98
-100 41 print(len(s))
-102 42 try:
-103 43 s.add(K(99, 5))
-l 103 104
-105 45 print("KE", e)
-l 105 106
-108 46 print(len(s))
-110 47 try:
-111 48 s.remove(K(5, 5))
-l 111 112
-113 50 print("gone", type(e).__name__)
-l 113 114
-115 51 try:
-117 52 print(K(99, 5) in s)
-l 116 119
-120 54 print("KE", e)
-l 120 121
-122 55 t = {a, K(8, 6)}
-124 56 u = s | t
-127 57 print(len(u), len(s & t), len(t - s), len(s ^ t))
-f 62 135 27 main
-138 60 main()
-f 139 143 1 <module>
+68 28 s: set[K] = set()
+69 29 a, b, c = K(1, 5), K(2, 5), K(3, 13)
+76 30 for k in [a, b, c, a, K(1, 5)]:
+79 31 s.add(k)
+81 32 print(len(s))
+86 33 print(a in s, K(2, 5) in s, K(7, 7) in s)
+90 34 s.discard(b)
+91 35 s.discard(K(3, 13))
+93 36 print(len(s))
+95 37 try:
+96 38 s.add(K(4, 99))
+l 96 97
+98 40 print("VE", e)
+l 98 99
+101 41 print(len(s))
+103 42 try:
+104 43 s.add(K(99, 5))
+l 104 105
+106 45 print("KE", e)
+l 106 107
+109 46 print(len(s))
+111 47 try:
+112 48 s.remove(K(5, 5))
+l 112 113
+114 50 print("gone", type(e).__name__)
+l 114 115
+116 51 try:
+119 52 print(K(99, 5) in s)
+l 117 121
+122 54 print("KE", e)
+l 122 123
+124 55 t = {a, K(8, 6)}
+126 56 u = s | t
+129 57 print(len(u), len(s & t), len(t - s), len(s ^ t))
+f 62 137 27 main
+140 60 main()
+f 141 145 1 <module>

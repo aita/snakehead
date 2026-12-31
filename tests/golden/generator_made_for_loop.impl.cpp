@@ -312,13 +312,13 @@ Iterator<Int>* local_closure_1::operator()()
 void leave(Int which)
 {
     SNK_DEF("leave", 44, void);
-    SNK_ROOTS(which, (py::stack<B>) b_obj, (Int) x, (Iterator<Int>*) generator_1,
-            (Iterator<Int>*) generator_2, (Iterator<Int>*) generator_3,
-            (Iterator<Int>*) generator_4, (fn<Iterator<Int>*()>) local,
-            (Iterator<Int>*) generator_5, (Iterator<Int>*) generator_6);
 
-    py::stack<B> b_obj;  SNK_KEEP(b_obj);
-    Int x;  SNK_KEEP(x);
+    py::stack<B> b_obj;
+    Int x;
+            SNK_ROOTS(which, (py::stack<B>) b_obj, x, (Iterator<Int>*) generator_1,
+                    (Iterator<Int>*) generator_2, (Iterator<Int>*) generator_3,
+                    (Iterator<Int>*) generator_4, (fn<Iterator<Int>*()>) local,
+                    (Iterator<Int>*) generator_5, (Iterator<Int>*) generator_6);
     if (which == 0) {
         // L46: for x in plain(5):
         //          break
@@ -358,7 +358,7 @@ void leave(Int which)
         } SNK_FINALLY {
             py::close_generator(generator_3);  SNK_GC();
         } SNK_END_GUARD  SNK_DROP(generator_3); SNK_CHECK(52);
-    } else if (which == 3) {
+    } else if (which == 3) {  SNK_KEEP(b_obj);
         A* a = b_obj.make();  SNK_GC();
         // L56: for x in a.items():
         //          break

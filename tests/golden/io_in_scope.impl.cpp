@@ -338,13 +338,13 @@ SNK_SMALL void parameter(::snk::io::TextIOWrapper* f)
 void held()
 {
     SNK_DEF("held", 70, void);
-    SNK_ROOTS((py::stack<Outer>) outer_obj, (Int) fd, (::snk::io::TextIOWrapper*) tmp_1,
-            (list<::snk::io::TextIOWrapper*>) files, (list<Int>) fds,
-            (py::shadow::ErasedWide) held_2, (Int) third, (::snk::io::TextIOWrapper*) maybe,
-            (Int) value_1, (Int) fourth, (list<Int>) comp_2, (py::shadow::ErasedWide) held_3,
-            (Int) n);
 
-    py::stack<Outer> outer_obj;  SNK_KEEP(outer_obj);
+    py::stack<Outer> outer_obj;
+            SNK_ROOTS(outer_obj, (Int) fd, (::snk::io::TextIOWrapper*) tmp_1,
+                    (list<::snk::io::TextIOWrapper*>) files, (list<Int>) fds,
+                    (py::shadow::ErasedWide) held_2, (Int) third, (::snk::io::TextIOWrapper*) maybe,
+                    (Int) value_1, (Int) fourth, (list<Int>) comp_2,
+                    (py::shadow::ErasedWide) held_3, (Int) n);
     Outer* outer = py::init_rooted(outer_obj.make(), io_in_scope::ROOT + "/held.txt");
             SNK_CHECK_GC(71);
     Int fd = outer->holder->file->fileno();  SNK_KEEP(fd); SNK_CHECK(72);
@@ -446,15 +446,15 @@ fn<str()> maker()
 void indirect()
 {
     SNK_DEF("indirect", 111, void);
-    SNK_ROOTS((py::stack<Named_of<Job*>>) named_of_obj, (Iterator<str>*) g, (str) p, (str) q,
-            (fn<str()>) call, (str) r, (Steps*) steps, (str) s, (list<bool>) comp,
-            (py::shadow::ErasedWide) held, (str) x);
 
-    py::stack<Named_of<Job*>> named_of_obj;  SNK_KEEP(named_of_obj);
-    Iterator<str>* g = py::make<io_in_scope::workdir>();  SNK_KEEP(g);
+    py::stack<Named_of<Job*>> named_of_obj;
+    Iterator<str>* g = py::make<io_in_scope::workdir>();
+            SNK_ROOTS((py::stack<Named_of<Job*>>) named_of_obj, g, (str) p, (str) q,
+                    (fn<str()>) call, (str) r, (Steps*) steps, (str) s, (list<bool>) comp,
+                    (py::shadow::ErasedWide) held, (str) x);
     str p = py::next_or_stop(g);  SNK_KEEP(p); SNK_CHECK_GC(113);
     // L114: named: Named = Job()
-    Job* job_1 = py::init_rooted(py::make<Job>());  SNK_CHECK(114);
+    Job* job_1 = py::init_rooted(py::make<Job>());  SNK_CHECK(114); SNK_KEEP(named_of_obj);
     Named* named = named_of_obj.make(job_1);  SNK_GC();
     str q = named->path();  SNK_KEEP(q); SNK_CHECK(115);
     fn<str()> call = io_in_scope::maker();  SNK_KEEP(call); SNK_CHECK(116);

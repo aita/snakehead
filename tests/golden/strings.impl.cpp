@@ -54,19 +54,18 @@ void main()
     SNK_DEF("main", 12, void);
 
     std::uint64_t acc_room = 0;
-            SNK_ROOTS((py::stack<Named>) named_obj, (str) s, (Int) snk_u, (str) item_1,
-                    (str) item_2, (list<str>) parts, (str) snk_u_1, (str) snk_u_2, (str) snk_u_3,
-                    (Int) tmp_2, (str) tmp_3, (str) tmp_4, (str) _format_1, (str) acc,
-                    (dict<str, str>) tags, (str) snk_u_4, (str) tmp_5, (str) snk_u_5,
-                    (str) snk_u_6);
-    py::stack<Named> named_obj;  SNK_KEEP(named_obj);
-    str s = "héllo, world";  SNK_KEEP(s);
+    py::stack<Named> named_obj;
+    str s = "héllo, world";
     // L14: print(len(s), s[0], s[1], s[-1], s[0:5], s[7:], s[:-6], s[100:])
-    Int snk_u = py::len(s);  SNK_KEEP(snk_u);
+    Int snk_u = py::len(s);
     str item_1{};
-    SNK_REQUIRE(s.item(0, item_1), 14);  SNK_KEEP(item_1);
+    SNK_REQUIRE(s.item(0, item_1), 14);
     str item_2{};
-    SNK_REQUIRE(s.item(1, item_2), 14);  SNK_KEEP(item_2);
+    SNK_REQUIRE(s.item(1, item_2), 14);
+            SNK_ROOTS((py::stack<Named>) named_obj, s, snk_u, item_1, item_2, (list<str>) parts,
+                    (str) snk_u_1, (str) snk_u_2, (str) snk_u_3, (Int) tmp_2, (str) tmp_3,
+                    (str) tmp_4, (str) _format_1, (str) acc, (dict<str, str>) tags, (str) snk_u_4,
+                    (str) tmp_5, (str) snk_u_5, (str) snk_u_6);
     py::print(snk_u, item_1, item_2, s[-1], s.slice(0, 5), s.slice(7, py::len(s)), s.slice(0, -6),
             s.slice(100, py::len(s)));  SNK_DROP(item_1, item_2); SNK_CHECK_GC(14);
     py::print(s == "héllo, world", s < "z", "a" + str("b") * 3, 2 * str("xy"), s.contains("world"),
@@ -89,7 +88,7 @@ void main()
     py::print(snk_u_1, snk_u_2, snk_u_3, tmp_1 * 2.0, tmp_2, tmp_3, py::repr("it's"));
             SNK_DROP(snk_u_1, snk_u_2, snk_u_3, tmp_3); SNK_CHECK_GC(20);
     // L21: print(f"{s!r} {s!s} {Named('box', 3)}")
-    str tmp_4 = py::repr(s);  SNK_KEEP(tmp_4); SNK_GC();
+    str tmp_4 = py::repr(s);  SNK_KEEP(tmp_4); SNK_GC(); SNK_KEEP(named_obj);
     str _format_1 = py::init_fresh(named_obj.make(), "box", 3)->format_("");
             SNK_KEEP(_format_1); SNK_CHECK_GC(21);
     py::print(py::format(tmp_4, " ", s, " ", _format_1));

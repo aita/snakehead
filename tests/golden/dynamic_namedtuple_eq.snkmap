@@ -35,16 +35,16 @@ f 114 120 44 <lambda>
 175 40 print(x, y, r == mk(1, "z"), r != mk(1, "z"), r == mk(2), r == (1, 5), r == 1, {r: 1}[mk(1, "q")], hash(r) == hash(1))
 201 41 print(r < mk(2), sorted([mk(3), mk(2), mk(1)]), max(mk(3), mk(4)), r._replace(b="n"), "%s %s" % r, tuple(r), {*r} == {1, "b"})
 223 42 print(u == 3, isinstance(u, tuple), len(u), [*u])
-234 43 show(lambda: r[2])
-236 44 show(lambda: mk())
-f 124 238 35 main
-241 0 
-248 7 class R(NamedTuple):
-252 21 class U(NamedTuple):
-255 47 main()
-f 242 256 1 <module>
-260 0 
-g 332
-g 335
-g 338
-g 370
+235 43 show(lambda: r[2])
+237 44 show(lambda: mk())
+f 124 239 35 main
+242 0 
+249 7 class R(NamedTuple):
+253 21 class U(NamedTuple):
+256 47 main()
+f 243 257 1 <module>
+261 0 
+g 333
+g 336
+g 339
+g 371

@@ -210,9 +210,9 @@ f 74 105 30 read
 110 36 o.poked = 2**70
 115 37 o.named = -(2**65)
 123 40 def main():
-133 41 h = Hits()
-134 42 for _ in range(3):
-137 43 h.hit()
+130 41 h = Hits()
+131 42 for _ in range(3):
+134 43 h.hit()
 140 44 read(h)
 141 45 poke(h)
 142 46 h.hit()
@@ -223,22 +223,22 @@ f 74 105 30 read
 152 51 b.seen = 2**40
 153 52 b.hit()
 154 53 print(h.seen, a.seen, b.seen, a.left, b.left, a.poked, b.named)
-155 54 r = Row(2**62 - 1)
-157 55 r.add()
-158 56 r.add()
-160 57 print(r, Row() == r)
-162 58 boxes = [h.seen, h.left, h]
-164 59 boxes[0] += 1
-169 60 boxes[2].hit()
-175 61 print(boxes[:2], h.seen)
-f 124 176 40 main
-179 4 import copy
-185 64 main()
-f 180 186 1 <module>
-190 4 import copy
-g 252
-253 4 import copy
-g 255
-256 4 import copy
-g 273
-274 4 import copy
+156 54 r = Row(2**62 - 1)
+158 55 r.add()
+159 56 r.add()
+161 57 print(r, Row() == r)
+163 58 boxes = [h.seen, h.left, h]
+165 59 boxes[0] += 1
+170 60 boxes[2].hit()
+176 61 print(boxes[:2], h.seen)
+f 124 177 40 main
+180 4 import copy
+186 64 main()
+f 181 187 1 <module>
+191 4 import copy
+g 253
+254 4 import copy
+g 256
+257 4 import copy
+g 274
+275 4 import copy

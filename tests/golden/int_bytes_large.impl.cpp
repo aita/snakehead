@@ -228,11 +228,11 @@ void edges()
 void main()
 {
     SNK_DEF("main", 46, void);
-    SNK_ROOTS((py::stack<::snk::random::Random>) random_obj, (bytes) tmp_1, (bytes) tmp_2,
-            (bytes) tmp_3, (bytes) data, (Int) snk_u, (bytes) randbytes_1, (str) snk_u_1,
-            (bytes) randbytes_2);
 
-    py::stack<::snk::random::Random> random_obj;  SNK_KEEP(random_obj);
+    py::stack<::snk::random::Random> random_obj;
+            SNK_ROOTS((py::stack<::snk::random::Random>) random_obj, (bytes) tmp_1, (bytes) tmp_2,
+                    (bytes) tmp_3, (bytes) data, (Int) snk_u, (bytes) randbytes_1, (str) snk_u_1,
+                    (bytes) randbytes_2);
     int_bytes_large::edges();  SNK_CHECK(47);
     // L48: print(all(there_and_back(pattern(n, n + 1)) for n in range(60)))
     bool comp = true;
@@ -275,7 +275,8 @@ void main()
     bytes randbytes_1 = ::snk::random::randbytes(5);  SNK_KEEP(randbytes_1); SNK_CHECK(54);
     str snk_u_1 = randbytes_1.hex();  SNK_KEEP(snk_u_1); SNK_DROP(randbytes_1); SNK_GC();
     Int getrandbits_2 = ::snk::random::getrandbits(70);  SNK_CHECK(54);
-    py::print(snk_u, snk_u_1, getrandbits_2);  SNK_DROP(snk_u_1); SNK_CHECK_GC(54);
+    py::print(snk_u, snk_u_1, getrandbits_2);
+            SNK_DROP(snk_u_1); SNK_CHECK_GC(54); SNK_KEEP(random_obj);
     ::snk::random::Random* own = py::init_rooted(random_obj.make(), Optional<Int>{py::some, 12});
             SNK_CHECK_GC(55);
     // L56: print(own.randbytes(200000) == data)

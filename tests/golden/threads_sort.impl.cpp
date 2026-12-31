@@ -299,16 +299,16 @@ void own(Shelf* shelf, Int rounds)
 void main()
 {
     SNK_DEF("main", 60, void);
-    SNK_ROOTS((py::stack<Shelf>) shelf_obj, (list<Item*>) comp, (::snk::threading::Lock*) lock,
-            (list<Int>) out_, (list<::snk::threading::Thread*>) comp_2, (fn<void()>) _call2_1,
-            (list<::snk::threading::Thread*>) ts, (list<::snk::threading::Thread*>) comp_3,
-            (fn<void()>) _call4_1, (::snk::threading::Thread*) t,
-            (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
-            (py::shadow::ErasedWide) held, (Item*) x, (str) tmp_1, (Shelf*) other,
-            (fn<void()>) _call2_2, (list<Item*>) last, (Int) snk_u, (str) snk_u_1, (str) snk_u_2,
-            (Item*) x_2, (str) tmp_2);
 
-    py::stack<Shelf> shelf_obj;  SNK_KEEP(shelf_obj);
+    py::stack<Shelf> shelf_obj;
+            SNK_ROOTS(shelf_obj, (list<Item*>) comp, (::snk::threading::Lock*) lock,
+                    (list<Int>) out_, (list<::snk::threading::Thread*>) comp_2,
+                    (fn<void()>) _call2_1, (list<::snk::threading::Thread*>) ts,
+                    (list<::snk::threading::Thread*>) comp_3, (fn<void()>) _call4_1,
+                    (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
+                    (::snk::threading::Thread*) t_item_2, (py::shadow::ErasedWide) held, (Item*) x,
+                    (str) tmp_1, (Shelf*) other, (fn<void()>) _call2_2, (list<Item*>) last,
+                    (Int) snk_u, (str) snk_u_1, (str) snk_u_2, (Item*) x_2, (str) tmp_2);
     Shelf* shelf = py::init_rooted(shelf_obj.make());  SNK_CHECK_GC(61);
     list<Item*> comp;  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 200; ) {  SNK_GC_POLL(62);

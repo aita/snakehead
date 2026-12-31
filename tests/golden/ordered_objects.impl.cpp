@@ -311,39 +311,40 @@ bool lambda_closure_2::operator()(Version* left, Version* right)
 void main()
 {
     SNK_DEF("main", 133, void);
-    SNK_ROOTS((py::stack<Version>) version_obj, (py::stack<Version>) version_obj_1,
-            (py::stack<Version>) version_obj_2, (py::stack<Version>) version_obj_3,
-            (py::stack<Card>) card_obj, (py::stack<Card>) card_obj_1,
-            (py::stack<Sorted<Version*>>) sorted_obj, (py::stack<Version>) version_obj_4,
-            (py::stack<Version>) version_obj_5, (py::stack<Version>) version_obj_6,
-            (py::stack<Version>) version_obj_7, (py::stack<Range<Int>>) range_obj,
-            (py::stack<Version>) version_obj_8, (py::stack<Range<Version*>>) range_obj_1,
-            (py::stack<Card>) card_obj_2, (py::stack<Range<Card*>>) range_obj_2, (Int) snk_u,
-            (Card*) print_arg0, (Point) print_arg1, (Int) print_arg0_2, (Int) print_arg1_2,
-            (Card*) print_arg2, (str) snk_u_2, (py::shadow::ErasedWide) held, (Int) n,
-            (Version*) top_1, (list<Version*>) vs, (Int) _bisect_left_objects_1,
-            (py::shadow::ErasedWide) held_3, (list<Strict*>) xs, (Strict*) largest_6);
 
-    py::stack<Version> version_obj;  SNK_KEEP(version_obj);
-    py::stack<Version> version_obj_1;  SNK_KEEP(version_obj_1);
-    py::stack<Version> version_obj_2;  SNK_KEEP(version_obj_2);
-    py::stack<Version> version_obj_3;  SNK_KEEP(version_obj_3);
-    py::stack<Card> card_obj;  SNK_KEEP(card_obj);
-    py::stack<Card> card_obj_1;  SNK_KEEP(card_obj_1);
-    py::stack<Sorted<Version*>> sorted_obj;  SNK_KEEP(sorted_obj);
-    py::stack<Version> version_obj_4;  SNK_KEEP(version_obj_4);
-    py::stack<Version> version_obj_5;  SNK_KEEP(version_obj_5);
-    py::stack<Version> version_obj_6;  SNK_KEEP(version_obj_6);
-    py::stack<Version> version_obj_7;  SNK_KEEP(version_obj_7);
-    py::stack<Range<Int>> range_obj;  SNK_KEEP(range_obj);
-    py::stack<Version> version_obj_8;  SNK_KEEP(version_obj_8);
-    py::stack<Range<Version*>> range_obj_1;  SNK_KEEP(range_obj_1);
-    py::stack<Card> card_obj_2;  SNK_KEEP(card_obj_2);
-    py::stack<Range<Card*>> range_obj_2;  SNK_KEEP(range_obj_2);
+    py::stack<Version> version_obj;
+    py::stack<Version> version_obj_1;
+    py::stack<Version> version_obj_2;
+    py::stack<Version> version_obj_3;
+    py::stack<Card> card_obj;
+    py::stack<Card> card_obj_1;
+    py::stack<Sorted<Version*>> sorted_obj;
+    py::stack<Version> version_obj_4;
+    py::stack<Version> version_obj_5;
+    py::stack<Version> version_obj_6;
+    py::stack<Version> version_obj_7;
+    py::stack<Range<Int>> range_obj;
+    py::stack<Version> version_obj_8;
+    py::stack<Range<Version*>> range_obj_1;
+    py::stack<Card> card_obj_2;
+    py::stack<Range<Card*>> range_obj_2;
     // L134: print(largest([1, 3, 2]), largest(["a", "c", "b"]), largest([1.5, 0.5]))
     Int largest_1 = ordered_objects::largest<Int>(list<Int>{1, 3, 2});  SNK_CHECK(134);
     str largest_2 = ordered_objects::largest<str>(list<str>{"a", "c", "b"});  SNK_CHECK(134);
     double largest_3 = ordered_objects::largest<double>(list<double>{1.5, 0.5});  SNK_CHECK(134);
+            SNK_ROOTS((py::stack<Version>) version_obj, (py::stack<Version>) version_obj_1,
+                    (py::stack<Version>) version_obj_2, (py::stack<Version>) version_obj_3,
+                    (py::stack<Card>) card_obj, (py::stack<Card>) card_obj_1,
+                    (py::stack<Sorted<Version*>>) sorted_obj, (py::stack<Version>) version_obj_4,
+                    (py::stack<Version>) version_obj_5, (py::stack<Version>) version_obj_6,
+                    (py::stack<Version>) version_obj_7, (py::stack<Range<Int>>) range_obj,
+                    (py::stack<Version>) version_obj_8, (py::stack<Range<Version*>>) range_obj_1,
+                    (py::stack<Card>) card_obj_2, (py::stack<Range<Card*>>) range_obj_2,
+                    (Int) snk_u, (Card*) print_arg0, (Point) print_arg1, (Int) print_arg0_2,
+                    (Int) print_arg1_2, (Card*) print_arg2, (str) snk_u_2,
+                    (py::shadow::ErasedWide) held, (Int) n, (Version*) top_1, (list<Version*>) vs,
+                    (Int) _bisect_left_objects_1, (py::shadow::ErasedWide) held_3,
+                    (list<Strict*>) xs, (Strict*) largest_6);
     py::print(largest_1, largest_2, largest_3);  SNK_CHECK_GC(134);
     // L135: print(largest([Version(1), Version(5), Version(3)]).n, smallest([Version(4),
     //         Version(2)]).n)
@@ -377,15 +378,15 @@ void main()
             py::init_fresh(py::make<Card>(), 2, "a"), py::init_fresh(py::make<Card>(), 3, "a"));
             SNK_KEEP(print_arg2); SNK_CHECK(137);
     py::print(print_arg0_2, print_arg1_2, py::text_of(print_arg2));
-            SNK_DROP(print_arg2); SNK_CHECK_GC(137);
+            SNK_DROP(print_arg2); SNK_CHECK_GC(137); SNK_KEEP(version_obj, version_obj_1);
     // L138: print(same(Version(1), Version(1)), same(Version(1), Version(2)), same(Card(1, "a"),
     //         Card(1, "a")), same(Point(1, 2), Point(1, 2)))
     std::pair<bool, bool> same_1 = ordered_objects::same<Version*>(
             py::init(version_obj.make(), 1, ""), py::init(version_obj_1.make(), 1, ""));
-            SNK_CHECK(138); SNK_GC_WITH(same_1);
+            SNK_CHECK(138); SNK_GC_WITH(same_1); SNK_KEEP(version_obj_2, version_obj_3);
     std::pair<bool, bool> same_2 = ordered_objects::same<Version*>(
             py::init(version_obj_2.make(), 1, ""), py::init(version_obj_3.make(), 2, ""));
-            SNK_CHECK(138); SNK_GC_WITH(same_1, same_2);
+            SNK_CHECK(138); SNK_GC_WITH(same_1, same_2); SNK_KEEP(card_obj, card_obj_1);
     std::pair<bool, bool> same_3 = ordered_objects::same<Card*>(
             py::init_fresh(card_obj.make(), 1, "a"), py::init_fresh(card_obj_1.make(), 1, "a"));
             SNK_CHECK(138); SNK_GC_WITH(same_1, same_2, same_3);
@@ -399,7 +400,7 @@ void main()
     str snk_u_2 = largest_5->name;  SNK_KEEP(snk_u_2);
     Version* smallest_2 = ordered_objects::smallest<Version*>(mixed);  SNK_CHECK(140);
     str snk_u_3 = smallest_2->name;
-    py::print(snk_u_2, snk_u_3);  SNK_DROP(snk_u_2); SNK_CHECK_GC(140);
+    py::print(snk_u_2, snk_u_3);  SNK_DROP(snk_u_2); SNK_CHECK_GC(140); SNK_KEEP(sorted_obj);
     Sorted<Version*>* s = py::init_rooted(sorted_obj.make());  SNK_CHECK_GC(141);
     {
         auto&& held = list<Int>{3, 1, 2};  SNK_KEEP(held);
@@ -416,19 +417,22 @@ void main()
         }
     }
     Version* top_1 = s->top();  SNK_KEEP(top_1); SNK_CHECK(144);
-    py::print(comp, top_1->n);  SNK_DROP(top_1); SNK_CHECK_GC(144);
+    py::print(comp, top_1->n);
+            SNK_DROP(top_1); SNK_CHECK_GC(144); SNK_KEEP(version_obj_4, version_obj_5);
     // L145: print(operator.lt(Version(1), Version(2)), operator.ge(Version(1), Version(2)))
     bool lt_1 = ::snk::operator_::lt<Version*>(py::init(version_obj_4.make(), 1, ""),
-            py::init(version_obj_5.make(), 2, ""));  SNK_CHECK_GC(145);
+            py::init(version_obj_5.make(), 2, ""));
+            SNK_CHECK_GC(145); SNK_KEEP(version_obj_6, version_obj_7);
     bool ge_1 = ::snk::operator_::ge<Version*>(py::init(version_obj_6.make(), 1, ""),
             py::init(version_obj_7.make(), 2, ""));  SNK_CHECK_GC(145);
-    py::print(lt_1, ge_1);  SNK_GC();
+    py::print(lt_1, ge_1);  SNK_GC(); SNK_KEEP(range_obj);
     // L146: print(Range(1, 5).has(5), Range(Version(1), Version(5)).has(Version(3)), Range(Card(1,
     //         "a"), Card(1, "c")).has(Card(1, "b")))
-    bool has_1 = py::init(range_obj.make(), 1, 5)->has(5);  SNK_CHECK_GC(146);
+    bool has_1 = py::init(range_obj.make(), 1, 5)->has(5);
+            SNK_CHECK_GC(146); SNK_KEEP(range_obj_1, version_obj_8);
     bool has_2 = py::init(range_obj_1.make(), py::init(py::make<Version>(), 1, ""),
             py::init(py::make<Version>(), 5, ""))->has(py::init(version_obj_8.make(), 3, ""));
-            SNK_CHECK_GC(146);
+            SNK_CHECK_GC(146); SNK_KEEP(card_obj_2, range_obj_2);
     bool has_3 = py::init(range_obj_2.make(), py::init_fresh(py::make<Card>(), 1, "a"),
             py::init_fresh(py::make<Card>(), 1, "c"))->has(
             py::init_fresh(card_obj_2.make(), 1, "b"));  SNK_CHECK_GC(146);

@@ -131,31 +131,31 @@ l 455 457
 l 458 459
 460 130 d = {Deep(1): "one"}
 462 131 try:
-464 132 print(Deep(5) in d)
-l 463 466
-467 134 print("eq caught")
-l 467 468
-469 135 print([Deep(1)])
-f 450 470 125 dunders
-473 146 def helper(n: int) -> int:
-475 147 return n * 2
-479 150 def close_runs_code() -> None:
-483 151 g = closing()
-486 152 print(next(g))
-488 153 g.close()
-f 480 489 150 close_runs_code
-492 156 def main() -> None:
-496 157 plain()
-497 158 method()
-498 159 through_value()
-499 160 cleanup()
-500 161 generators()
-501 162 key_function()
-502 163 dunders()
-503 164 close_runs_code()
-504 165 print("after", helper(4))
-f 493 505 156 main
-508 8 reached = 0
-514 168 main()
-f 509 515 1 <module>
-519 8 reached = 0
+465 132 print(Deep(5) in d)
+l 463 467
+468 134 print("eq caught")
+l 468 469
+470 135 print([Deep(1)])
+f 450 471 125 dunders
+474 146 def helper(n: int) -> int:
+476 147 return n * 2
+480 150 def close_runs_code() -> None:
+484 151 g = closing()
+487 152 print(next(g))
+489 153 g.close()
+f 481 490 150 close_runs_code
+493 156 def main() -> None:
+497 157 plain()
+498 158 method()
+499 159 through_value()
+500 160 cleanup()
+501 161 generators()
+502 162 key_function()
+503 163 dunders()
+504 164 close_runs_code()
+505 165 print("after", helper(4))
+f 494 506 156 main
+509 8 reached = 0
+515 168 main()
+f 510 516 1 <module>
+520 8 reached = 0

@@ -79,14 +79,14 @@ f 199 231 98 loop_else
 237 112 print("n", n)
 f 234 238 111 show
 241 108 def fwd() -> None:
-247 109 n: int = 0
-249 111 def show() -> None:
-251 114 show()
-f 242 252 108 fwd
-254 146 f: Callable[[int], int] = lambda s: s + (s := s + 1) + (r := s) * r
-f 255 266 146 <lambda>
-269 117 def main() -> None:
-285 118 b: Box[int] = Box((k := 3))
+246 109 n: int = 0
+248 111 def show() -> None:
+250 114 show()
+f 242 251 108 fwd
+253 146 f: Callable[[int], int] = lambda s: s + (s := s + 1) + (r := s) * r
+f 254 265 146 <lambda>
+268 117 def main() -> None:
+276 118 b: Box[int] = Box((k := 3))
 288 119 print(k, b.swap(4), b.total(), ident(1, 2), ident("a", "b"))
 296 120 if (m := b.mode) == Mode.A:
 298 121 print("A", m == Mode.A)
@@ -130,4 +130,4 @@ f 255 266 146 <lambda>
 445 159 print(not (g := False), g, (g := True) and g)
 455 160 print("x" * (nn := 3) + str(nn), end=(en := "!\n"))
 460 161 print(en == "!\n")
-f 270 461 117 main
+f 269 461 117 main

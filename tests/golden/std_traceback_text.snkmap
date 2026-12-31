@@ -148,29 +148,29 @@ f 92 103 27 down
 110 47 return 10 // (x - k)
 f 106 113 46 inner
 116 43 def outer() -> int:
-122 44 k = 0
-124 46 def inner(x: int) -> int:
-127 49 return inner(0)
-f 117 129 43 outer
-132 52 def chained() -> None:
-136 53 try:
-137 54 e0: dict[str, int] = {}
-139 55 print(e0["x"])
-l 137 142
-144 57 raise RuntimeError("wrapped") from e
-l 143 145
-f 133 146 52 chained
-149 60 def main() -> None:
-155 61 try:
-156 62 down(6)
-l 156 157
-159 64 print(lines(e.__traceback__))
-163 65 print(strip(traceback.format_tb(e.__traceback__)))
-l 158 167
-168 66 try:
+121 44 k = 0
+123 46 def inner(x: int) -> int:
+126 49 return inner(0)
+f 117 128 43 outer
+131 52 def chained() -> None:
+135 53 try:
+136 54 e0: dict[str, int] = {}
+138 55 print(e0["x"])
+l 136 141
+143 57 raise RuntimeError("wrapped") from e
+l 142 144
+f 132 145 52 chained
+148 60 def main() -> None:
+154 61 try:
+155 62 down(6)
+l 155 156
+158 64 print(lines(e.__traceback__))
+162 65 print(strip(traceback.format_tb(e.__traceback__)))
+l 157 166
+167 66 try:
 169 67 t = Temp(-300.0)
 171 68 print(t.kelvin())
-l 169 173
+l 168 173
 175 70 print(lines(e.__traceback__))
 l 174 178
 179 71 try:
@@ -206,7 +206,7 @@ l 233 237
 l 239 241
 243 97 print(strip([traceback.format_exc()]))
 l 242 248
-f 150 249 60 main
+f 149 249 60 main
 252 3 import traceback
 258 100 main()
 f 253 259 1 <module>

@@ -58,8 +58,8 @@ f 91 118 43 found
 212 72 print((n or Named("other")).label())
 216 73 name = n.name if n else "none"
 218 74 print(name)
-220 75 print(Tree(None).text(), Tree(Named("oak")).text())
-226 76 print(found(None, None, None), found(Named("a"), None, 1), found(Named("a"), "", 1))
-236 77 print(found(Named("a"), "b", 1), found(Named("a"), "b", None), found(Named("a"), "b", 0))
-245 78 print(0.0 or 1.5, 2.5 and 3.5)
-f 122 246 55 main
+221 75 print(Tree(None).text(), Tree(Named("oak")).text())
+228 76 print(found(None, None, None), found(Named("a"), None, 1), found(Named("a"), "", 1))
+238 77 print(found(Named("a"), "b", 1), found(Named("a"), "b", None), found(Named("a"), "b", 0))
+247 78 print(0.0 or 1.5, 2.5 and 3.5)
+f 122 248 55 main

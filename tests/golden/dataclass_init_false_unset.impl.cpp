@@ -86,21 +86,19 @@ SNK_SMALL str Temp::describe()
 void main()
 {
     SNK_DEF("main", 23, void);
-    SNK_ROOTS((py::stack<Temp>) temp_obj, (py::stack<Temp>) temp_obj_1, (Temp*) t, (str) snk_u_1,
-            (Int) snk_u_2, (list<str>) keys, (str) k, (Any) val, (dict<str, Any>) tmp_2,
-            (list<str>) keys2, (dict<str, Any>) tmp_3, (list<str>) snk_u_3);
 
-    py::stack<Temp> temp_obj;  SNK_KEEP(temp_obj);
-    py::stack<Temp> temp_obj_1;  SNK_KEEP(temp_obj_1);
-    Temp* t = py::init(py::make<Temp>(), 20.0);  SNK_KEEP(t);
+    py::stack<Temp> temp_obj;
+    py::stack<Temp> temp_obj_1;
+    Temp* t = py::init(py::make<Temp>(), 20.0);
     // L25: print(t.celsius, t.label, t.count, t.describe())
     double snk_u = t->celsius;
     SNK_REQUIRE(py::field_readable_ok(t, &Temp::fields_set_, 0, 1, "label"), 25);
     str snk_u_1 = py::get_field_d(t, &Temp::label, &Temp::fields_set_, 0, 1, "label");
-            SNK_KEEP(snk_u_1);
     SNK_REQUIRE(py::field_readable_ok(t, &Temp::fields_set_, 1, 1, "count"), 25);
     Int snk_u_2 = py::get_field_d(t, &Temp::count, &Temp::fields_set_, 1, 1, "count");
-            SNK_KEEP(snk_u_2);
+            SNK_ROOTS((py::stack<Temp>) temp_obj, (py::stack<Temp>) temp_obj_1, t, snk_u_1, snk_u_2,
+                    (list<str>) keys, (str) k, (Any) val, (dict<str, Any>) tmp_2, (list<str>) keys2,
+                    (dict<str, Any>) tmp_3, (list<str>) snk_u_3);
     str describe_1 = t->describe();  SNK_CHECK(25);
     py::print(snk_u, snk_u_1, snk_u_2, describe_1);  SNK_DROP(snk_u_1); SNK_CHECK_GC(25);
     SNK_TRY {
@@ -160,7 +158,7 @@ void main()
     list<str> snk_u_3 = py::get_field(t, &Temp::tags, &Temp::fields_set_, 2, "tags");
             SNK_KEEP(snk_u_3);
     str tmp_4 = str(repr_text(t));  SNK_CHECK(44); SNK_GC_WITH(tmp_4);
-    py::print(snk_u_3, tmp_4);  SNK_DROP(snk_u_3); SNK_CHECK_GC(44);
+    py::print(snk_u_3, tmp_4);  SNK_DROP(snk_u_3); SNK_CHECK_GC(44); SNK_KEEP(temp_obj);
     Temp* v = py::init(temp_obj.make(), 20.0);  SNK_GC();
     py::set_field(v, &Temp::label, &Temp::fields_set_, 0, &Temp::fields_order_, 1) =
             py::stored<str>(v, "z");
@@ -168,7 +166,7 @@ void main()
             py::stored<list<str>>(v, list<str>{"a", "b"});
     // L48: print(t == v)
     bool eq_1 = t->eq_(v);  SNK_CHECK(48);
-    py::print(eq_1);  SNK_GC();
+    py::print(eq_1);  SNK_GC(); SNK_KEEP(temp_obj_1);
     Temp* u = py::init(temp_obj_1.make(), 1.0);  SNK_GC();
     SNK_TRY {
         // L51: print(u == t)

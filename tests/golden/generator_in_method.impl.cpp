@@ -54,12 +54,11 @@ list<Int> Box::items()
 list<Int> Box::below()
 {
     SNK_DEF("below", 15, list<Int>);
-    SNK_ROOTS((py::stack<py::fn_object<fn<Iterator<Int>*(Int)>, g_closure_1>>) g_frame,
-            (list<Int>) comp, (Int) x, (Iterator<Int>*) generator_1, (list<Int>) comp_2, (Int) x_2,
-            (Iterator<Int>*) generator_2);
 
-    py::stack<py::fn_object<fn<Iterator<Int>*(Int)>, g_closure_1>> g_frame;  SNK_KEEP(g_frame);
+    py::stack<py::fn_object<fn<Iterator<Int>*(Int)>, g_closure_1>> g_frame;
     Box* _gen_self = this;
+            SNK_ROOTS(g_frame, (list<Int>) comp, (Int) x, (Iterator<Int>*) generator_1,
+                    (list<Int>) comp_2, (Int) x_2, (Iterator<Int>*) generator_2);
     fn<Iterator<Int>*(Int)> g = py::in_frame(g_frame.make(g_closure_1{_gen_self}));
     // L20: return [x for x in g(0)] + [x for x in g(1)]
     list<Int> comp;  SNK_KEEP(comp);

@@ -1577,53 +1577,53 @@ file re._compiler.impl.cpp ../../stdlib/re/_compiler.py
 1558 614 if lo == 0:
 1559 615 code.extend([INFO, 4, 0, lo, hi])
 1560 616 return
-1562 618 found = _Prefix()
-1563 619 charset: list[Item] = []   # not used
-1564 620 if not (flags & SRE_FLAG_IGNORECASE != 0 and flags & SRE_FLAG_LOCALE != 0):
-1566 622 found = _get_literal_prefix(pattern, flags)
-1567 624 if not found.prefix:
-1568 625 first = _get_charset_prefix(pattern, flags)
-1571 626 if first is not None and len(first) > 0:
-1573 627 charset, hascased = _optimize_charset(first, CASED)
-1577 628 assert not hascased
-1582 629 if _is_charset_all(charset):
-1584 630 charset = []
-1591 631 prefix = found.prefix
-1592 633 code.append(INFO)
-1593 634 skip = len(code)
-1594 635 code.append(0)
-1595 637 mask = 0
-1596 638 if prefix:
-1597 639 mask = SRE_INFO_PREFIX
-1598 640 if found.skip < 0 and found.got_all:
-1599 641 mask = mask | SRE_INFO_LITERAL
-1601 642 elif charset:
-1602 643 mask = mask | SRE_INFO_CHARSET
-1604 644 code.append(mask)
-1605 646 code.append(min(lo, MAXCODE))
-1606 647 code.append(hi)
-1607 649 if prefix:
-1608 650 code.append(len(prefix))   # length
-1609 651 code.append(found.skip if found.skip >= 0 else len(prefix))   # skip
-1610 652 code.extend(prefix)
-1612 654 code.extend(_generate_overlap_table(prefix))
-1615 655 elif charset:
-1616 656 _compile_charset(charset, flags, code)
-1618 657 code[skip] = len(code) - skip
-1627 660 def make_code(p: SubPattern, flags: int) -> list[int]:
-1631 662 flags = p.state.flags | flags
-1632 663 code: list[int] = []
-1634 666 _compile_info(code, p, flags)
-1636 669 _compile(code, p, flags)
-1638 671 code.append(SUCCESS)
-1640 673 return code
-1648 676 def _hex_code(code: list[int]) -> str:
-1651 677 return "[" + ", ".join([f"{x:#010x}" for x in code]) + "]"
-1662 819 def _count(n: int) -> str:
-1667 820 return "MAXREPEAT" if n == MAXREPEAT else str(n)
-1682 823 def dis(code: list[int]) -> None:
-1687 824 _Dis(code).dis(0, len(code))
-1691 23 from ._casefix import EXTRA_CASES
+1563 618 found = _Prefix()
+1564 619 charset: list[Item] = []   # not used
+1565 620 if not (flags & SRE_FLAG_IGNORECASE != 0 and flags & SRE_FLAG_LOCALE != 0):
+1567 622 found = _get_literal_prefix(pattern, flags)
+1568 624 if not found.prefix:
+1569 625 first = _get_charset_prefix(pattern, flags)
+1572 626 if first is not None and len(first) > 0:
+1574 627 charset, hascased = _optimize_charset(first, CASED)
+1578 628 assert not hascased
+1583 629 if _is_charset_all(charset):
+1585 630 charset = []
+1592 631 prefix = found.prefix
+1593 633 code.append(INFO)
+1594 634 skip = len(code)
+1595 635 code.append(0)
+1596 637 mask = 0
+1597 638 if prefix:
+1598 639 mask = SRE_INFO_PREFIX
+1599 640 if found.skip < 0 and found.got_all:
+1600 641 mask = mask | SRE_INFO_LITERAL
+1602 642 elif charset:
+1603 643 mask = mask | SRE_INFO_CHARSET
+1605 644 code.append(mask)
+1606 646 code.append(min(lo, MAXCODE))
+1607 647 code.append(hi)
+1608 649 if prefix:
+1609 650 code.append(len(prefix))   # length
+1610 651 code.append(found.skip if found.skip >= 0 else len(prefix))   # skip
+1611 652 code.extend(prefix)
+1613 654 code.extend(_generate_overlap_table(prefix))
+1616 655 elif charset:
+1617 656 _compile_charset(charset, flags, code)
+1619 657 code[skip] = len(code) - skip
+1628 660 def make_code(p: SubPattern, flags: int) -> list[int]:
+1632 662 flags = p.state.flags | flags
+1633 663 code: list[int] = []
+1635 666 _compile_info(code, p, flags)
+1637 669 _compile(code, p, flags)
+1639 671 code.append(SUCCESS)
+1641 673 return code
+1649 676 def _hex_code(code: list[int]) -> str:
+1652 677 return "[" + ", ".join([f"{x:#010x}" for x in code]) + "]"
+1663 819 def _count(n: int) -> str:
+1668 820 return "MAXREPEAT" if n == MAXREPEAT else str(n)
+1683 823 def dis(code: list[int]) -> None:
+1688 824 _Dis(code).dis(0, len(code))
+1692 23 from ._casefix import EXTRA_CASES
 file re._engine.cppm ../../stdlib/re/_engine.py
 121 172 class _Node:
 148 332 class _Linker:
@@ -1903,49 +1903,49 @@ file re._engine.impl.cpp ../../stdlib/re/_engine.py
 630 623 return
 632 625 self.known = False
 642 639 def __init__(self, code: list[int], groups: int, istext: bool) -> None:
-652 640 self.groups = groups
-653 641 self.istext = istext
-654 642 linker = _Linker(code, istext)
-655 643 head = _Node(i64(_ALT))
-657 644 linker.block(0, len(code), [head])
-658 645 self.node: _Node = head.nxt
-659 646 self.search_kind: i64 = i64(_SEARCH_ALL)
-660 647 self.least: i64 = i64(0)   # characters, of a match
-661 648 self.part: bytes = b""
-662 649 self.size: i64 = i64(0)
-663 650 self.byte: i64 = i64(0)
-664 651 self.literal: bool = False   # the part is the whole pattern
-665 652 self.first: bytes = b""
-666 653 self.set: _Node = head
-667 654 _mark_alternatives(self.node)
-669 655 self.run: _Node | None = _run_of(self.node, istext) if not linker.refers else None
-707 656 if code[0] == INFO:
-711 657 flags = code[2]
-715 658 self.least = i64(code[3])
-718 659 if flags & SRE_INFO_PREFIX != 0:
-719 661 part = bytearray()
-720 662 fits = True
-728 663 for c in code[7:7 + code[5]]:
-733 664 if istext:
-734 665 _utf8(c, part)
-735 666 elif c < 256:
-736 667 part.append(c)
-738 669 fits = False
-742 670 if fits:
-743 671 self.part = bytes(part)
-744 672 self.size = i64(len(part))
-746 673 self.byte = i64(part[0])
-749 674 self.literal = flags & SRE_INFO_LITERAL != 0
-750 675 self.search_kind = i64(_SEARCH_BYTE if len(part) == 1 else _SEARCH_TEXT)
-754 676 return
-756 677 if flags & SRE_INFO_CHARSET != 0:
-758 681 self.set = linker.set_node(code[5:1 + code[1]], _FOLD_NONE, False)
-763 682 self.first = self.set.table if self.set.high == _HIGH_NONE else self.set.wide
-766 683 self.search_kind = i64(_SEARCH_SET)
-767 684 return
-771 685 node = self.node
-772 686 if node.op == _AT and (node.arg == AT_BEGINNING or node.arg == AT_BEGINNING_STRING):
-775 687 return   # (one place alone)
+648 640 self.groups = groups
+649 641 self.istext = istext
+653 642 linker = _Linker(code, istext)
+654 643 head = _Node(i64(_ALT))
+656 644 linker.block(0, len(code), [head])
+657 645 self.node: _Node = head.nxt
+658 646 self.search_kind: i64 = i64(_SEARCH_ALL)
+659 647 self.least: i64 = i64(0)   # characters, of a match
+660 648 self.part: bytes = b""
+661 649 self.size: i64 = i64(0)
+662 650 self.byte: i64 = i64(0)
+663 651 self.literal: bool = False   # the part is the whole pattern
+664 652 self.first: bytes = b""
+665 653 self.set: _Node = head
+666 654 _mark_alternatives(self.node)
+668 655 self.run: _Node | None = _run_of(self.node, istext) if not linker.refers else None
+706 656 if code[0] == INFO:
+710 657 flags = code[2]
+714 658 self.least = i64(code[3])
+717 659 if flags & SRE_INFO_PREFIX != 0:
+718 661 part = bytearray()
+719 662 fits = True
+727 663 for c in code[7:7 + code[5]]:
+732 664 if istext:
+733 665 _utf8(c, part)
+734 666 elif c < 256:
+735 667 part.append(c)
+737 669 fits = False
+741 670 if fits:
+742 671 self.part = bytes(part)
+743 672 self.size = i64(len(part))
+745 673 self.byte = i64(part[0])
+748 674 self.literal = flags & SRE_INFO_LITERAL != 0
+749 675 self.search_kind = i64(_SEARCH_BYTE if len(part) == 1 else _SEARCH_TEXT)
+753 676 return
+755 677 if flags & SRE_INFO_CHARSET != 0:
+757 681 self.set = linker.set_node(code[5:1 + code[1]], _FOLD_NONE, False)
+762 682 self.first = self.set.table if self.set.high == _HIGH_NONE else self.set.wide
+765 683 self.search_kind = i64(_SEARCH_SET)
+766 684 return
+770 685 node = self.node
+771 686 if node.op == _AT and (node.arg == AT_BEGINNING or node.arg == AT_BEGINNING_STRING):
+774 687 return   # (one place alone)
 777 688 first = _First()
 778 689 first.add(node)
 779 690 if first.known:
@@ -2206,13 +2206,13 @@ file re._engine.impl.cpp ../../stdlib/re/_engine.py
 1559 765 return stop
 1561 766 return _after(text, ptr) if st.program.istext else ptr + 1
 1566 769 def _mark_alternative(alt: _Node) -> None:
-1572 770 alt.arg = i64(-1)
-1573 771 node = alt.nxt
-1574 772 while node.op == _MARK:
-1575 773 node = node.nxt
-1577 774 if node.op == _BYTE or node.op == _TEXT:
-1579 775 alt.arg = node.arg
-1580 776 return
+1571 770 alt.arg = i64(-1)
+1572 771 node = alt.nxt
+1573 772 while node.op == _MARK:
+1574 773 node = node.nxt
+1576 774 if node.op == _BYTE or node.op == _TEXT:
+1578 775 alt.arg = node.arg
+1579 776 return
 1582 777 first = _First()
 1583 778 first.add(node)
 1584 779 if first.known:

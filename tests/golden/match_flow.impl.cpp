@@ -282,13 +282,13 @@ SNK_SMALL str level(Level lv)
 void main()
 {
     SNK_DEF("main", 139, void);
-    SNK_ROOTS((py::stack<Machine>) machine_obj, (str) evaluated_once_1, (str) evaluated_once_2,
-            (str) evaluated_once_3, (std::tuple<Int, Int, Int>) run_1,
-            (std::tuple<Int, Int, Int>) run_2, (list<str>) out_, (str) t,
-            (match_flow::tokens*) tokens_1, (str) nested_1, (str) nested_2, (str) nested_3,
-            (str) nested_4);
 
-    py::stack<Machine> machine_obj;  SNK_KEEP(machine_obj);
+    py::stack<Machine> machine_obj;
+            SNK_ROOTS(machine_obj, (str) evaluated_once_1, (str) evaluated_once_2,
+                    (str) evaluated_once_3, (std::tuple<Int, Int, Int>) run_1,
+                    (std::tuple<Int, Int, Int>) run_2, (list<str>) out_, (str) t,
+                    (match_flow::tokens*) tokens_1, (str) nested_1, (str) nested_2, (str) nested_3,
+                    (str) nested_4);
     Machine* m = py::init(machine_obj.make());  SNK_GC();
     for (std::int64_t _ = 0; _ < 6; ) {  SNK_GC_POLL(141);
         const std::int64_t _end_1 = py::range_block_end(_, 6, 1);

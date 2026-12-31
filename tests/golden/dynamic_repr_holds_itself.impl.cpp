@@ -177,6 +177,9 @@ void main()
     static constinit const py::dyn::Site site_items_4{"items"};
     static constinit const py::dyn::Site site_items_5{"items"};
     static constinit const py::dyn::Site site_items_6{"items"};
+    py::stack<InList> inlist_obj;
+    static constinit const py::dyn::Site site_add_1{"add"};
+    Any a = py::dyn::unbound();
             SNK_ROOTS((py::stack<InList>) inlist_obj, (Any) a, (InList*) inlist_1,
                     (InList*) inlist_2, (std::pair<Any, Any>) values_1, (Any) b, (Any) tmp_1,
                     (Any) tmp_2, (Any) tmp_3, (Any) held53, (Any) held53_2, (Any) tmp_4,
@@ -184,9 +187,6 @@ void main()
                     (dict<str, InDict*>) print_arg1_2, (InSet*) s, (Any) print_arg1_3, (Nested*) n,
                     (list<Nested*>) own66, (list<list<Nested*>>) print_arg1_4, (InTuple*) t,
                     (Any) tmp_7, (Any) print_arg1_5);
-    py::stack<InList> inlist_obj;  SNK_KEEP(inlist_obj);
-    static constinit const py::dyn::Site site_add_1{"add"};
-    Any a = py::dyn::unbound();
     // L49: a, b = InList(1), InList(2)
     InList* inlist_1 = py::init_rooted(py::make<InList>(), 1);  SNK_KEEP(inlist_1); SNK_CHECK(49);
     InList* inlist_2 = py::init_rooted(py::make<InList>(), 2);  SNK_KEEP(inlist_2); SNK_CHECK(49);
@@ -218,7 +218,8 @@ void main()
             : py::dyn::getattr(site_items_5, a);  SNK_KEEP(tmp_4); SNK_CHECK_GC(55);
     Any tmp_5 = py::dyn::is_exactly<InList>(a) ? py::box(py::dyn::as_a<InList>(a)->items)
             : py::dyn::getattr(site_items_6, a);  SNK_KEEP(tmp_5); SNK_CHECK_GC(55);
-    Any print_arg0 = py::box(list<Any>{tmp_4, tmp_5});  SNK_KEEP(print_arg0); SNK_GC();
+    Any print_arg0 = py::box(list<Any>{tmp_4, tmp_5});
+            SNK_KEEP(print_arg0); SNK_GC(); SNK_KEEP(inlist_obj);
     InList* print_arg1 = py::init_rooted(inlist_obj.make(), 3);  SNK_CHECK_GC(55);
     py::print(print_arg0, py::text_of(print_arg1));  SNK_CHECK_GC(55);
     InDict* d = py::init_rooted(py::make<InDict>());  SNK_KEEP(d); SNK_CHECK(56);

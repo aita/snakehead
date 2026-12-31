@@ -35,8 +35,7 @@ Int f()
 
     py::Cell<Int>* n = py::make<py::Cell<Int>>();
     py::Cell<bool>* bound_n = py::make<py::Cell<bool>>();
-            SNK_ROOTS((py::stack<py::fn_object<fn<Int()>, g_closure_0>>) g_frame);
-    py::stack<py::fn_object<fn<Int()>, g_closure_0>> g_frame;  SNK_KEEP(g_frame);
+    py::stack<py::fn_object<fn<Int()>, g_closure_0>> g_frame;  SNK_ROOTS(g_frame);
     fn<Int()> g = py::in_frame(g_frame.make(g_closure_0{n, bound_n}));
     n->value = 5;
     bound_n->value = true;

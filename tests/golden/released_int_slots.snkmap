@@ -110,7 +110,7 @@ f 259 278 112 paged
 281 121 def main() -> None:
 292 122 for e in range(20, 81, 10):
 298 123 print(e, products(2**e, Keep(False), 6) % 1000003, products(2**e, Keep(True), 2) % 1000003)
-311 124 k = Pages()
-312 125 for e in (100, 300, 500, 600, 1300, 1500):
-317 126 print(e, paged(2**e, k) % 1000003)
-f 282 323 121 main
+312 124 k = Pages()
+313 125 for e in (100, 300, 500, 600, 1300, 1500):
+318 126 print(e, paged(2**e, k) % 1000003)
+f 282 324 121 main

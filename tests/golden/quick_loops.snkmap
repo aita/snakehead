@@ -106,36 +106,36 @@ f 352 377 77 raised
 379 85 raised(lambda: relax(omega, g, x0, x1, y0, y1))
 f 380 384 85 <lambda>
 387 84 def relaxed(omega: float, g: Grid, x0: int, x1: int, y0: int, y1: int) -> None:
-394 85 raised(lambda: relax(omega, g, x0, x1, y0, y1))
-398 86 print(shown(g.data))
-f 388 403 84 relaxed
-406 119 def along(xs: array[float], ys: array[float], k: float, n: int) -> None:
-412 120 for i in range(n):
-452 121 ys[i] = xs[i] * k + ys[i]
-f 407 473 119 along
-476 124 def carried(xs: array[float], k: float, a: int, b: int) -> None:
-480 125 for i in range(a, b):
-521 126 xs[i] = xs[i - 1] * k + xs[i]
-f 477 530 124 carried
-533 129 def beside(xs: array[float], ys: array[float], b: int) -> None:
-539 130 for i in range(1, b):
-590 131 xs[i] = ys[i - 1] + xs[i - 1]
-f 534 610 129 beside
-613 134 def onto_one(xs: array[float], ys: array[float], j: int, b: int) -> None:
-619 135 for i in range(b):
-667 136 xs[j] = xs[j] + ys[i]
-f 614 686 134 onto_one
-689 139 def put_two(c: Checked, a: int, b: int) -> None:
-693 140 for i in range(a, b):
-735 141 c.put(i, c.items[i] * 3.0)
-f 690 741 139 put_two
-743 146 raised(lambda: put_two(kept, a, b))
-f 744 748 146 <lambda>
-751 144 def put_all(a: int, b: int) -> None:
-758 145 kept = Checked(8)
+393 85 raised(lambda: relax(omega, g, x0, x1, y0, y1))
+397 86 print(shown(g.data))
+f 388 402 84 relaxed
+405 119 def along(xs: array[float], ys: array[float], k: float, n: int) -> None:
+411 120 for i in range(n):
+451 121 ys[i] = xs[i] * k + ys[i]
+f 406 472 119 along
+475 124 def carried(xs: array[float], k: float, a: int, b: int) -> None:
+479 125 for i in range(a, b):
+520 126 xs[i] = xs[i - 1] * k + xs[i]
+f 476 529 124 carried
+532 129 def beside(xs: array[float], ys: array[float], b: int) -> None:
+538 130 for i in range(1, b):
+589 131 xs[i] = ys[i - 1] + xs[i - 1]
+f 533 609 129 beside
+612 134 def onto_one(xs: array[float], ys: array[float], j: int, b: int) -> None:
+618 135 for i in range(b):
+666 136 xs[j] = xs[j] + ys[i]
+f 613 685 134 onto_one
+688 139 def put_two(c: Checked, a: int, b: int) -> None:
+692 140 for i in range(a, b):
+734 141 c.put(i, c.items[i] * 3.0)
+f 689 740 139 put_two
+742 146 raised(lambda: put_two(kept, a, b))
+f 743 747 146 <lambda>
+750 144 def put_all(a: int, b: int) -> None:
+757 145 kept = Checked(8)
 759 146 raised(lambda: put_two(kept, a, b))
 761 147 print(list(kept.items))
-f 752 762 144 put_all
+f 751 762 144 put_all
 765 185 def deep(n: int, g: Grid) -> int:
 769 186 if n > 0:
 771 187 return deep(n - 1, g)

@@ -319,104 +319,104 @@ f 37 50 14 __init__
 f 60 70 33 below
 72 103 ALL.nodes.sort(key=lambda n: -n.v)
 78 81 def write(rounds: int) -> None:
-88 82 small = [7 * i for i in range(50)]
-94 83 big = [BIG + 7 * i for i in range(50)]
-101 84 floats = [i + 0.5 for i in range(50)]
-107 85 texts = [f"{i}:{i}" for i in range(50)]
-113 86 nodes = [Node(i) for i in range(50)]
-122 87 pairs = [(i, 3 * i) for i in range(50)]
-128 88 inner = [[i, i + 1] for i in range(50)]
-134 89 r = Random(99)
-151 90 for k in range(rounds):
-164 91 one(ALL.small, small, r)
-166 92 one(ALL.big, big, r)
-168 93 one(ALL.floats, floats, r)
-170 94 one(ALL.texts, texts, r)
-172 95 one(ALL.nodes, nodes, r)
-174 96 one(ALL.pairs, pairs, r)
-176 97 one(ALL.inner, inner, r)
-178 98 if k % 20 == 0:
-179 99 ALL.small.sort()
-180 100 ALL.big.sort(reverse=True)
-181 101 ALL.texts.sort()
-182 102 ALL.floats.sort()
-184 103 ALL.nodes.sort(key=lambda n: -n.v)
-188 104 nodes = [Node(i + k) for i in range(50)]
-197 105 big = [BIG + 7 * (i + k) for i in range(50)]
-212 91 one(ALL.small, small, r)
-214 92 one(ALL.big, big, r)
-216 93 one(ALL.floats, floats, r)
-218 94 one(ALL.texts, texts, r)
-220 95 one(ALL.nodes, nodes, r)
-222 96 one(ALL.pairs, pairs, r)
-225 97 one(ALL.inner, inner, r)
-227 98 if k % 20 == 0:
-228 99 ALL.small.sort()
-229 100 ALL.big.sort(reverse=True)
-230 101 ALL.texts.sort()
-231 102 ALL.floats.sort()
-233 103 ALL.nodes.sort(key=lambda n: -n.v)
-237 104 nodes = [Node(i + k) for i in range(50)]
-246 105 big = [BIG + 7 * (i + k) for i in range(50)]
-259 106 DONE.set()
-f 79 260 81 write
-263 109 def read(seed: int, bad: list[str]) -> None:
-271 110 r = Random(seed)
-272 111 reads = 0
-273 112 while reads < 200 or not DONE.is_set():
-275 113 reads += 1
-277 114 try:
-279 115 i = r.below(120) - 40
-283 116 if ALL.small[i] % 7 != 0:
-286 117 bad.append("small")
-290 118 if (ALL.big[i] - BIG) % 7 != 0:
-293 119 bad.append("big")
-296 120 f = ALL.floats[i]
-301 121 if f - int(f) != 0.5:
-305 122 bad.append("float")
-308 123 a = ALL.texts[i].split(":")
-314 124 if len(a) != 2 or a[0] != a[1]:
-323 125 bad.append("text")
-326 126 n = ALL.nodes[i]
-329 127 if n.twice != 2 * n.v:
-330 128 bad.append("node")
-333 129 p, q = ALL.pairs[i]
-337 130 if q != 3 * p:
-338 131 bad.append("pair")
-341 132 xs = ALL.inner[i]
-346 133 if xs[1] != xs[0] + 1:
-351 134 bad.append("inner")
-l 278 353
-l 354 354
-355 137 if len(ALL.nodes) > 900 or len(ALL.big) > 900:
-357 138 bad.append("length")
-359 139 if reads % 16 == 0:
-360 140 for n in ALL.nodes:
-365 141 if n.twice != 2 * n.v:
-366 142 bad.append("node of a loop")
-370 143 for b in ALL.big:
-374 144 if (b - BIG) % 7 != 0:
-375 145 bad.append("big of a loop")
-379 146 for k, s in enumerate(ALL.texts):
-388 147 if ":" not in s or k > 900:
-389 148 bad.append("text of a loop")
-f 264 396 109 read
-399 151 def main() -> None:
-403 152 bads: list[list[str]] = [[] for _ in range(3)]
-409 153 ts = [Thread(target=read, args=(i + 1, bad)) for i, bad in enumerate(bads)]
-430 154 ts.append(Thread(target=write, args=(600,)))
-437 155 for t in ts:
-439 156 t.start()
-441 157 for t in ts:
-443 158 t.join()
-446 159 for bad in bads:
-448 160 print(len(bad), bad[:3])
-f 400 450 151 main
-453 1 """xs[i], len(xs) and a loop over a list take no lock (docs/design/threads-gc.md, section 10): three threads
-459 24 BIG = 1 << 80
-465 25 ALL = Lists()
-467 26 DONE = Event()
-f 454 470 1 <module>
-474 1 """xs[i], len(xs) and a loop over a list take no lock (docs/design/threads-gc.md, section 10): three threads
-490 151 def main() -> None:
-495 164 main()
+83 82 small = [7 * i for i in range(50)]
+89 83 big = [BIG + 7 * i for i in range(50)]
+96 84 floats = [i + 0.5 for i in range(50)]
+103 85 texts = [f"{i}:{i}" for i in range(50)]
+114 86 nodes = [Node(i) for i in range(50)]
+123 87 pairs = [(i, 3 * i) for i in range(50)]
+129 88 inner = [[i, i + 1] for i in range(50)]
+135 89 r = Random(99)
+152 90 for k in range(rounds):
+165 91 one(ALL.small, small, r)
+167 92 one(ALL.big, big, r)
+169 93 one(ALL.floats, floats, r)
+171 94 one(ALL.texts, texts, r)
+173 95 one(ALL.nodes, nodes, r)
+175 96 one(ALL.pairs, pairs, r)
+177 97 one(ALL.inner, inner, r)
+179 98 if k % 20 == 0:
+180 99 ALL.small.sort()
+181 100 ALL.big.sort(reverse=True)
+182 101 ALL.texts.sort()
+183 102 ALL.floats.sort()
+185 103 ALL.nodes.sort(key=lambda n: -n.v)
+189 104 nodes = [Node(i + k) for i in range(50)]
+198 105 big = [BIG + 7 * (i + k) for i in range(50)]
+213 91 one(ALL.small, small, r)
+215 92 one(ALL.big, big, r)
+217 93 one(ALL.floats, floats, r)
+219 94 one(ALL.texts, texts, r)
+221 95 one(ALL.nodes, nodes, r)
+223 96 one(ALL.pairs, pairs, r)
+226 97 one(ALL.inner, inner, r)
+228 98 if k % 20 == 0:
+229 99 ALL.small.sort()
+230 100 ALL.big.sort(reverse=True)
+231 101 ALL.texts.sort()
+232 102 ALL.floats.sort()
+234 103 ALL.nodes.sort(key=lambda n: -n.v)
+238 104 nodes = [Node(i + k) for i in range(50)]
+247 105 big = [BIG + 7 * (i + k) for i in range(50)]
+260 106 DONE.set()
+f 79 261 81 write
+264 109 def read(seed: int, bad: list[str]) -> None:
+272 110 r = Random(seed)
+273 111 reads = 0
+274 112 while reads < 200 or not DONE.is_set():
+276 113 reads += 1
+278 114 try:
+280 115 i = r.below(120) - 40
+284 116 if ALL.small[i] % 7 != 0:
+287 117 bad.append("small")
+291 118 if (ALL.big[i] - BIG) % 7 != 0:
+294 119 bad.append("big")
+297 120 f = ALL.floats[i]
+302 121 if f - int(f) != 0.5:
+306 122 bad.append("float")
+309 123 a = ALL.texts[i].split(":")
+315 124 if len(a) != 2 or a[0] != a[1]:
+324 125 bad.append("text")
+327 126 n = ALL.nodes[i]
+330 127 if n.twice != 2 * n.v:
+331 128 bad.append("node")
+334 129 p, q = ALL.pairs[i]
+338 130 if q != 3 * p:
+339 131 bad.append("pair")
+342 132 xs = ALL.inner[i]
+347 133 if xs[1] != xs[0] + 1:
+352 134 bad.append("inner")
+l 279 354
+l 355 355
+356 137 if len(ALL.nodes) > 900 or len(ALL.big) > 900:
+358 138 bad.append("length")
+360 139 if reads % 16 == 0:
+361 140 for n in ALL.nodes:
+366 141 if n.twice != 2 * n.v:
+367 142 bad.append("node of a loop")
+371 143 for b in ALL.big:
+375 144 if (b - BIG) % 7 != 0:
+376 145 bad.append("big of a loop")
+380 146 for k, s in enumerate(ALL.texts):
+389 147 if ":" not in s or k > 900:
+390 148 bad.append("text of a loop")
+f 265 397 109 read
+400 151 def main() -> None:
+404 152 bads: list[list[str]] = [[] for _ in range(3)]
+410 153 ts = [Thread(target=read, args=(i + 1, bad)) for i, bad in enumerate(bads)]
+431 154 ts.append(Thread(target=write, args=(600,)))
+438 155 for t in ts:
+440 156 t.start()
+442 157 for t in ts:
+444 158 t.join()
+447 159 for bad in bads:
+449 160 print(len(bad), bad[:3])
+f 401 451 151 main
+454 1 """xs[i], len(xs) and a loop over a list take no lock (docs/design/threads-gc.md, section 10): three threads
+460 24 BIG = 1 << 80
+466 25 ALL = Lists()
+468 26 DONE = Event()
+f 455 471 1 <module>
+475 1 """xs[i], len(xs) and a loop over a list take no lock (docs/design/threads-gc.md, section 10): three threads
+491 151 def main() -> None:
+496 164 main()

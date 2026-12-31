@@ -55,12 +55,12 @@ SNK_SMALL std::pair<bool, bool> H::one()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<H>) h_obj, (py::shadow::ErasedWide) held, (Any) item29_4, (Any) a_1,
-            (Any) b_1);
 
-    py::stack<H> h_obj;  SNK_KEEP(h_obj);
-
+    py::stack<H> h_obj;
+            SNK_ROOTS((py::stack<H>) h_obj, (py::shadow::ErasedWide) held, (Any) item29_4,
+                    (Any) a_1, (Any) b_1);
     // L27: n = float("nan")
+
     double tmp_1 = py::parse_float("nan");  SNK_CHECK_GC(27);
     dynamic_in_tuple_of_values::n = tmp_1;  SNK_CHECK(27);
     dynamic_in_tuple_of_values::o = py::stored_global<Never*>(py::make<Never>());
@@ -84,7 +84,7 @@ void snk_h_top()
             dynamic_in_tuple_of_values::snk_h_set_b = true;
             // L30: print(H(a, b).one())
             Any a_1 = dynamic_in_tuple_of_values::a;  SNK_KEEP(a_1);
-            Any b_1 = dynamic_in_tuple_of_values::b;  SNK_KEEP(b_1);
+            Any b_1 = dynamic_in_tuple_of_values::b;  SNK_KEEP(b_1, h_obj);
             std::pair<bool, bool> one_1 = py::init(h_obj.make(), a_1, b_1)->one();
                     SNK_DROP(a_1, b_1); SNK_CHECK(30);
             py::print(one_1);

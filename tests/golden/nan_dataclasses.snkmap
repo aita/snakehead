@@ -27,21 +27,21 @@ g 76
 136 52 print(e[p], e[Pair(K(1.0), 1, 2.5)], Pair(K(1.0), 1, 0.5) in e)
 f 93 142 41 frozen
 145 55 def others(n: float) -> None:
-154 56 r = Ref(n)
-155 57 print(r == r, r in [r], Ref(n) == Ref(n), [r].count(Ref(n)))
-159 58 v = {Vec(n, 1): "v", Vec(0.5, 2): "w"}
-161 59 print(v[Vec(n, 1)], v[Vec(0.5, 2)], Vec(n, 2) in v)
-167 60 a: Point = {"x": n, "y": n}
-169 61 b: Point = {"x": n, "y": n}
-171 62 c: Point = {"x": n, "y": None}
-173 63 print(a == b, a == a, a == c, a != b)
-174 64 t: tuple[float, ...] = (n, 1.0)
-175 65 s = {t: 1}
-176 66 s[(n, 1.0)] = 2
-177 67 print(s, (n,) in s, (1.0, n) in s)
-f 146 179 55 others
-182 71 nan = float("nan")
-189 72 frozen(nan)
-190 73 others(nan)
-f 183 191 1 <module>
-195 71 nan = float("nan")
+151 56 r = Ref(n)
+154 57 print(r == r, r in [r], Ref(n) == Ref(n), [r].count(Ref(n)))
+158 58 v = {Vec(n, 1): "v", Vec(0.5, 2): "w"}
+160 59 print(v[Vec(n, 1)], v[Vec(0.5, 2)], Vec(n, 2) in v)
+166 60 a: Point = {"x": n, "y": n}
+168 61 b: Point = {"x": n, "y": n}
+170 62 c: Point = {"x": n, "y": None}
+172 63 print(a == b, a == a, a == c, a != b)
+173 64 t: tuple[float, ...] = (n, 1.0)
+174 65 s = {t: 1}
+175 66 s[(n, 1.0)] = 2
+176 67 print(s, (n,) in s, (1.0, n) in s)
+f 146 178 55 others
+181 71 nan = float("nan")
+188 72 frozen(nan)
+189 73 others(nan)
+f 182 190 1 <module>
+194 71 nan = float("nan")

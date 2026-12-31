@@ -411,39 +411,40 @@ void containers()
 void objects()
 {
     SNK_DEF("objects", 98, void);
-    SNK_ROOTS((py::stack<Point>) point_obj, (py::stack<Named>) named_obj,
-            (py::stack<Broken>) broken_obj, (py::stack<Quiet>) quiet_obj,
-            (py::stack<::snk::datetime::datetime>) datetime_obj,
-            (py::stack<::snk::datetime::datetime>) datetime_obj_1,
-            (py::stack<::snk::datetime::snk_h_type_date>) date_obj,
-            (py::stack<::snk::datetime::snk_h_type_time>) time_obj,
-            (py::stack<::snk::datetime::snk_h_type_time>) time_obj_1,
-            (py::stack<::snk::datetime::timedelta>) timedelta_obj,
-            (py::stack<::snk::datetime::timedelta>) timedelta_obj_1,
-            (py::stack<::snk::datetime::timedelta>) timedelta_obj_2,
-            (py::stack<::snk::datetime::timedelta>) timedelta_obj_3, (Perm) f_99_111_,
-            (Perm) g_99_111_, (Optional<dict<str, Any>>) made_99_111_,
-            (Optional<dict<str, Any>>) made_100_53_, (Point*) p_101_110_, (list<Any>) ns_101_110_,
-            (dict<str, Any>) by_101_110_, (Optional<dict<str, Any>>) made_101_110_,
-            (list<Any>) bs_102_60_, (Optional<dict<str, Any>>) made_102_60_, (bytes) a_103_55_,
-            (bytearray) b_103_55_, (Optional<dict<str, Any>>) made_103_55_,
-            (Optional<dict<str, Any>>) made_105_50_, (list<Any>) e_107_36_,
-            (Optional<dict<str, Any>>) made_107_36_);
 
-    py::stack<Point> point_obj;  SNK_KEEP(point_obj);
-    py::stack<Named> named_obj;  SNK_KEEP(named_obj);
-    py::stack<Broken> broken_obj;  SNK_KEEP(broken_obj);
-    py::stack<Quiet> quiet_obj;  SNK_KEEP(quiet_obj);
-    py::stack<::snk::datetime::datetime> datetime_obj;  SNK_KEEP(datetime_obj);
-    py::stack<::snk::datetime::datetime> datetime_obj_1;  SNK_KEEP(datetime_obj_1);
-    py::stack<::snk::datetime::snk_h_type_date> date_obj;  SNK_KEEP(date_obj);
-    py::stack<::snk::datetime::snk_h_type_time> time_obj;  SNK_KEEP(time_obj);
-    py::stack<::snk::datetime::snk_h_type_time> time_obj_1;  SNK_KEEP(time_obj_1);
-    py::stack<::snk::datetime::timedelta> timedelta_obj;  SNK_KEEP(timedelta_obj);
-    py::stack<::snk::datetime::timedelta> timedelta_obj_1;  SNK_KEEP(timedelta_obj_1);
-    py::stack<::snk::datetime::timedelta> timedelta_obj_2;  SNK_KEEP(timedelta_obj_2);
-    py::stack<::snk::datetime::timedelta> timedelta_obj_3;  SNK_KEEP(timedelta_obj_3);
-    Perm f_99_111_ = Perm::R | Perm::W;  SNK_KEEP(f_99_111_);
+    py::stack<Point> point_obj;
+    py::stack<Named> named_obj;
+    py::stack<Broken> broken_obj;
+    py::stack<Quiet> quiet_obj;
+    py::stack<::snk::datetime::datetime> datetime_obj;
+    py::stack<::snk::datetime::datetime> datetime_obj_1;
+    py::stack<::snk::datetime::snk_h_type_date> date_obj;
+    py::stack<::snk::datetime::snk_h_type_time> time_obj;
+    py::stack<::snk::datetime::snk_h_type_time> time_obj_1;
+    py::stack<::snk::datetime::timedelta> timedelta_obj;
+    py::stack<::snk::datetime::timedelta> timedelta_obj_1;
+    py::stack<::snk::datetime::timedelta> timedelta_obj_2;
+    py::stack<::snk::datetime::timedelta> timedelta_obj_3;
+    Perm f_99_111_ = Perm::R | Perm::W;
+            SNK_ROOTS((py::stack<Point>) point_obj, (py::stack<Named>) named_obj,
+                    (py::stack<Broken>) broken_obj, (py::stack<Quiet>) quiet_obj,
+                    (py::stack<::snk::datetime::datetime>) datetime_obj,
+                    (py::stack<::snk::datetime::datetime>) datetime_obj_1,
+                    (py::stack<::snk::datetime::snk_h_type_date>) date_obj,
+                    (py::stack<::snk::datetime::snk_h_type_time>) time_obj,
+                    (py::stack<::snk::datetime::snk_h_type_time>) time_obj_1,
+                    (py::stack<::snk::datetime::timedelta>) timedelta_obj,
+                    (py::stack<::snk::datetime::timedelta>) timedelta_obj_1,
+                    (py::stack<::snk::datetime::timedelta>) timedelta_obj_2,
+                    (py::stack<::snk::datetime::timedelta>) timedelta_obj_3, f_99_111_,
+                    (Perm) g_99_111_, (Optional<dict<str, Any>>) made_99_111_,
+                    (Optional<dict<str, Any>>) made_100_53_, (Point*) p_101_110_,
+                    (list<Any>) ns_101_110_, (dict<str, Any>) by_101_110_,
+                    (Optional<dict<str, Any>>) made_101_110_, (list<Any>) bs_102_60_,
+                    (Optional<dict<str, Any>>) made_102_60_, (bytes) a_103_55_,
+                    (bytearray) b_103_55_, (Optional<dict<str, Any>>) made_103_55_,
+                    (Optional<dict<str, Any>>) made_105_50_, (list<Any>) e_107_36_,
+                    (Optional<dict<str, Any>>) made_107_36_);
     // L99: log.info("enums", a=Color.RED, b=Color.BLUE, c=Level.LOW, d=Kind.A, e=Perm.R, f=Perm.R |
     //         Perm.W, g=Perm(0))
     std::int64_t member_1 = enum_index_(Perm{}, 0);  SNK_GC();
@@ -473,9 +474,9 @@ void objects()
         }
                 SNK_DROP(made_100_53_);
     }
-            SNK_GC();
+            SNK_GC(); SNK_KEEP(point_obj);
     Point* p_101_110_ = py::init_fresh(point_obj.make(), 1, "seen");
-            SNK_KEEP(p_101_110_); SNK_GC();
+            SNK_KEEP(p_101_110_); SNK_GC(); SNK_KEEP(named_obj);
     Named* n_101_110_ = py::init(named_obj.make(), "a b");  SNK_GC();
     list<Any> ns_101_110_{py::box(py::init(py::make<Named>(), "x")),
             py::box(py::init(py::make<Named>(), "y"))};  SNK_KEEP(ns_101_110_); SNK_GC();
@@ -492,8 +493,8 @@ void objects()
         }
                 SNK_DROP(made_101_110_);
     }
-            SNK_DROP(by_101_110_, ns_101_110_, p_101_110_); SNK_GC();
-    Broken* b_102_60_ = broken_obj.make();  SNK_GC();
+            SNK_DROP(by_101_110_, ns_101_110_, p_101_110_); SNK_GC(); SNK_KEEP(broken_obj);
+    Broken* b_102_60_ = broken_obj.make();  SNK_GC(); SNK_KEEP(quiet_obj);
     Quiet* q_102_60_ = quiet_obj.make();  SNK_GC();
     list<Any> bs_102_60_{py::box(py::make<Broken>())};  SNK_KEEP(bs_102_60_); SNK_GC();
     if (py::log::on<"log_values", 20>()) {
@@ -520,17 +521,17 @@ void objects()
         }
                 SNK_DROP(made_103_55_);
     }
-            SNK_DROP(a_103_55_, b_103_55_); SNK_GC();
+            SNK_DROP(a_103_55_, b_103_55_); SNK_GC(); SNK_KEEP(datetime_obj);
     ::snk::datetime::datetime* a_105_50_ =
             py::init(datetime_obj.make(), 2026, 12, 24, 9, 57, 16, 0, nullptr, 0);
-            SNK_CHECK_GC(104);
+            SNK_CHECK_GC(104); SNK_KEEP(datetime_obj_1);
     ::snk::datetime::datetime* b_105_50_ =
             py::init(datetime_obj_1.make(), 2026, 12, 24, 9, 57, 16, 5,
-            ::snk::datetime::snk_h_class_timezoneZd_utc, 0);  SNK_CHECK_GC(104);
+            ::snk::datetime::snk_h_class_timezoneZd_utc, 0);  SNK_CHECK_GC(104); SNK_KEEP(date_obj);
     ::snk::datetime::snk_h_type_date* c_105_50_ = py::init(date_obj.make(), 2026, 1, 2);
-            SNK_CHECK_GC(104);
+            SNK_CHECK_GC(104); SNK_KEEP(time_obj);
     ::snk::datetime::snk_h_type_time* d_105_50_ = py::init(time_obj.make(), 1, 2, 3, 0, nullptr, 0);
-            SNK_CHECK_GC(104);
+            SNK_CHECK_GC(104); SNK_KEEP(time_obj_1);
     ::snk::datetime::snk_h_type_time* e_105_50_ =
             py::init(time_obj_1.make(), 1, 2, 3, 40, nullptr, 0);  SNK_CHECK_GC(104);
     if (py::log::on<"log_values", 20>()) {
@@ -544,7 +545,7 @@ void objects()
         }
                 SNK_DROP(made_105_50_);
     }
-            SNK_GC();
+            SNK_GC(); SNK_KEEP(timedelta_obj);
     ::snk::datetime::timedelta* a_107_36_ =
             py::init_rooted(timedelta_obj.make(),
             std::variant<double, Int>{std::in_place_index<1>, 0},
@@ -553,7 +554,8 @@ void objects()
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
-            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK_GC(106);
+            std::variant<double, Int>{std::in_place_index<1>, 0});
+            SNK_CHECK_GC(106); SNK_KEEP(timedelta_obj_1);
     ::snk::datetime::timedelta* b_107_36_ =
             py::init_rooted(timedelta_obj_1.make(),
             std::variant<double, Int>{std::in_place_index<1>, -1},
@@ -562,7 +564,8 @@ void objects()
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
-            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK_GC(106);
+            std::variant<double, Int>{std::in_place_index<1>, 0});
+            SNK_CHECK_GC(106); SNK_KEEP(timedelta_obj_2);
     ::snk::datetime::timedelta* c_107_36_ =
             py::init_rooted(timedelta_obj_2.make(),
             std::variant<double, Int>{std::in_place_index<1>, 999999999},
@@ -571,7 +574,8 @@ void objects()
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
-            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK_GC(106);
+            std::variant<double, Int>{std::in_place_index<1>, 0});
+            SNK_CHECK_GC(106); SNK_KEEP(timedelta_obj_3);
     ::snk::datetime::timedelta* d_107_36_ =
             py::init_rooted(timedelta_obj_3.make(),
             std::variant<double, Int>{std::in_place_index<1>, 0},

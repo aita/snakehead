@@ -1223,25 +1223,25 @@ file _bz2.impl.cpp ../../stdlib/_bz2.py
 295 73 if failure == 3:
 297 74 raise MemoryError()
 311 175 def compress(data: bytes, compresslevel: int = 9) -> bytes:
-318 182 comp = BZ2Compressor(compresslevel)
-321 183 return comp.compress(data) + comp.flush()
-330 186 def decompress(data: bytes) -> bytes:
-337 191 results: list[bytes] = []
-338 192 while data:
-340 193 decomp = BZ2Decompressor()
-342 194 try:
-344 195 res = decomp.decompress(data)
-l 343 346
-347 197 if results:
-348 198 break  # Leftover data is not a valid bzip2 stream; ignore it.
-352 199 raise  # Error on the first iteration; bail out.
-l 347 353
-354 194 try:
-356 200 results.append(res)
-357 201 if not decomp.eof:
-360 202 raise ValueError("Compressed data ended before the end-of-stream marker was reached")
-365 203 data = decomp.unused_data
-368 204 return b"".join(results)
+317 182 comp = BZ2Compressor(compresslevel)
+320 183 return comp.compress(data) + comp.flush()
+329 186 def decompress(data: bytes) -> bytes:
+334 191 results: list[bytes] = []
+337 192 while data:
+339 193 decomp = BZ2Decompressor()
+341 194 try:
+343 195 res = decomp.decompress(data)
+l 342 345
+346 197 if results:
+347 198 break  # Leftover data is not a valid bzip2 stream; ignore it.
+351 199 raise  # Error on the first iteration; bail out.
+l 346 352
+353 194 try:
+355 200 results.append(res)
+356 201 if not decomp.eof:
+359 202 raise ValueError("Compressed data ended before the end-of-stream marker was reached")
+364 203 data = decomp.unused_data
+367 204 return b"".join(results)
 file compression.cppm ../../stdlib/compression/__init__.py
 file compression.impl.cpp ../../stdlib/compression/__init__.py
 file compression._streams.cppm ../../stdlib/compression/_streams.py
@@ -1771,66 +1771,66 @@ l 40 44
 45 8 try:
 f 30 46 7 tried
 49 14 def main() -> None:
-79 15 rng = random.Random(11)
-81 16 text = b"some text, some more text\n" * 400
-84 17 noise = bytes([rng.randrange(256) for _ in range(30000)])
-98 18 for data in (b"", b"a", text, noise, b"\0" * 200000):
-102 19 for level in (1, 5, 9):
-105 20 packed = bz2.compress(data, level)
-108 21 print(len(data), level, len(packed), packed[:10], bz2.decompress(packed) == data)
-117 23 c = bz2.BZ2Compressor()
-120 24 out = b"".join([c.compress(data[at:at + 7001]) for at in range(0, len(data), 7001)]) + c.flush()
-152 25 d = bz2.BZ2Decompressor()
-153 26 got = b""
-154 27 for at in range(0, len(out), 101):
-161 28 got += d.decompress(out[at:at + 101])
-167 29 print(out == bz2.compress(data), got == data, d.eof, d.needs_input, d.unused_data)
-172 30 packed = bz2.compress(text)
-173 31 d = bz2.BZ2Decompressor()
-174 32 steps: list[str] = []
-175 33 got = d.decompress(packed + b"after", 1000)
-177 34 while not d.eof:
-178 35 steps.append(f"{len(got)} {d.needs_input}")
-180 36 got += d.decompress(b"", 3000)
-183 37 print(steps, got == text, d.unused_data, d.needs_input)
-185 38 d = bz2.BZ2Decompressor()
-188 39 print(d.decompress(packed[:20], 0), d.decompress(packed[20:], 0), d.needs_input, d.decompress(b"") == text, d.eof)
-200 40 print(bz2.decompress(b""), bz2.decompress(packed + packed) == text * 2, bz2.decompress(packed + b"no stream") == text)
-211 41 print(tried(b"no stream"), tried(packed[:-1]), tried(packed[:30]), tried(b"BZ"), tried(b"BZh9"))
-219 42 for at in (0, 3, 6, 12, 40, len(packed) - 1):
-224 43 print(at, tried(packed[:at] + bytes([packed[at] ^ 64]) + packed[at + 1:]))
-236 44 for turn in range(7):
-239 45 c = bz2.BZ2Compressor(1)
-240 46 d = bz2.BZ2Decompressor()
-241 47 try:
-242 48 if turn == 0:
-243 49 bz2.compress(b"", 0)
-244 50 elif turn == 1:
-245 51 bz2.BZ2Compressor(10)
-246 52 elif turn == 2:
-247 53 c.flush()
-248 54 c.flush()
-249 55 elif turn == 3:
-250 56 c.flush()
-251 57 c.compress(b"x")
-252 58 elif turn == 4:
-253 59 d.decompress(packed)
-254 60 d.decompress(b"")
-255 61 elif turn == 5:
-256 62 try:
-257 63 d.decompress(b"no stream")
-l 257 258
-260 65 print(e, d.needs_input, d.eof)
-l 259 263
-264 66 d.decompress(packed)
-266 68 d.decompress(packed, 2**63)
-272 69 print("no error")
-l 242 273
-275 71 print(turn, type(e).__name__, e)
-l 274 278
-f 50 281 14 main
-284 3 import bz2
-289 4 import random
-291 74 main()
-f 285 292 1 <module>
-296 3 import bz2
+80 15 rng = random.Random(11)
+82 16 text = b"some text, some more text\n" * 400
+85 17 noise = bytes([rng.randrange(256) for _ in range(30000)])
+99 18 for data in (b"", b"a", text, noise, b"\0" * 200000):
+103 19 for level in (1, 5, 9):
+106 20 packed = bz2.compress(data, level)
+109 21 print(len(data), level, len(packed), packed[:10], bz2.decompress(packed) == data)
+119 23 c = bz2.BZ2Compressor()
+122 24 out = b"".join([c.compress(data[at:at + 7001]) for at in range(0, len(data), 7001)]) + c.flush()
+155 25 d = bz2.BZ2Decompressor()
+156 26 got = b""
+157 27 for at in range(0, len(out), 101):
+164 28 got += d.decompress(out[at:at + 101])
+170 29 print(out == bz2.compress(data), got == data, d.eof, d.needs_input, d.unused_data)
+175 30 packed = bz2.compress(text)
+177 31 d = bz2.BZ2Decompressor()
+178 32 steps: list[str] = []
+179 33 got = d.decompress(packed + b"after", 1000)
+181 34 while not d.eof:
+182 35 steps.append(f"{len(got)} {d.needs_input}")
+184 36 got += d.decompress(b"", 3000)
+187 37 print(steps, got == text, d.unused_data, d.needs_input)
+189 38 d = bz2.BZ2Decompressor()
+192 39 print(d.decompress(packed[:20], 0), d.decompress(packed[20:], 0), d.needs_input, d.decompress(b"") == text, d.eof)
+204 40 print(bz2.decompress(b""), bz2.decompress(packed + packed) == text * 2, bz2.decompress(packed + b"no stream") == text)
+215 41 print(tried(b"no stream"), tried(packed[:-1]), tried(packed[:30]), tried(b"BZ"), tried(b"BZh9"))
+223 42 for at in (0, 3, 6, 12, 40, len(packed) - 1):
+228 43 print(at, tried(packed[:at] + bytes([packed[at] ^ 64]) + packed[at + 1:]))
+240 44 for turn in range(7):
+243 45 c = bz2.BZ2Compressor(1)
+245 46 d = bz2.BZ2Decompressor()
+246 47 try:
+247 48 if turn == 0:
+248 49 bz2.compress(b"", 0)
+249 50 elif turn == 1:
+250 51 bz2.BZ2Compressor(10)
+251 52 elif turn == 2:
+252 53 c.flush()
+253 54 c.flush()
+254 55 elif turn == 3:
+255 56 c.flush()
+256 57 c.compress(b"x")
+257 58 elif turn == 4:
+258 59 d.decompress(packed)
+259 60 d.decompress(b"")
+260 61 elif turn == 5:
+261 62 try:
+262 63 d.decompress(b"no stream")
+l 262 263
+265 65 print(e, d.needs_input, d.eof)
+l 264 268
+269 66 d.decompress(packed)
+271 68 d.decompress(packed, 2**63)
+277 69 print("no error")
+l 247 278
+280 71 print(turn, type(e).__name__, e)
+l 279 283
+f 50 286 14 main
+289 3 import bz2
+294 4 import random
+296 74 main()
+f 290 297 1 <module>
+301 3 import bz2

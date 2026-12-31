@@ -186,7 +186,7 @@ f 443 447 99 names
 470 103 return None
 f 467 471 102 off
 474 6 import bases
-517 0 
+503 0 
 526 47 bases.run(A())
 527 48 a = A()
 538 50 a.count(2),
@@ -215,56 +215,56 @@ f 467 471 102 off
 643 111 bases.same(V(13), V(2))
 646 112 bases.same(u, bases.U())
 651 113 print(V(1) == V(1), V(1) == 3, V(5).off(1, 2), V(5).off(extra=1), V(1) + 5, V(1) < V(2))
-671 114 try:
-672 115 [u][0].off(1, 2)
-l 672 674
-676 117 print(e)
-l 675 678
-679 118 try:
-681 119 [V(1)][0].off(1, 2, 3)
-l 680 686
-688 121 print(e)
-l 687 690
-691 122 x = X()
-694 123 print(x.pair(1), x.names(), x.off())
-705 124 bases.show(x)
-f 475 709 1 <module>
-713 6 import bases
-g 809
-810 6 import bases
-g 812
-813 6 import bases
-g 818
-819 6 import bases
-g 821
-822 6 import bases
-g 824
-825 6 import bases
-g 846
-847 6 import bases
-g 852
-853 6 import bases
-g 866
-867 6 import bases
-g 869
-870 6 import bases
-g 889
-890 6 import bases
-g 892
-893 6 import bases
-g 897
-898 6 import bases
-g 900
-901 6 import bases
-g 903
-904 6 import bases
-g 906
-907 6 import bases
-g 909
-910 6 import bases
-g 924
-925 6 import bases
-g 927
-928 6 import bases
-g 930
-931 6 import bases
+672 114 try:
+673 115 [u][0].off(1, 2)
+l 673 675
+677 117 print(e)
+l 676 679
+680 118 try:
+682 119 [V(1)][0].off(1, 2, 3)
+l 681 687
+689 121 print(e)
+l 688 691
+692 122 x = X()
+695 123 print(x.pair(1), x.names(), x.off())
+706 124 bases.show(x)
+f 475 710 1 <module>
+714 6 import bases
+g 810
+811 6 import bases
+g 813
+814 6 import bases
+g 819
+820 6 import bases
+g 822
+823 6 import bases
+g 825
+826 6 import bases
+g 847
+848 6 import bases
+g 853
+854 6 import bases
+g 867
+868 6 import bases
+g 870
+871 6 import bases
+g 890
+891 6 import bases
+g 893
+894 6 import bases
+g 898
+899 6 import bases
+g 901
+902 6 import bases
+g 904
+905 6 import bases
+g 907
+908 6 import bases
+g 910
+911 6 import bases
+g 925
+926 6 import bases
+g 928
+929 6 import bases
+g 931
+932 6 import bases

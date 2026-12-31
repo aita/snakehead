@@ -176,13 +176,13 @@ SNK_SMALL Any bump(Any v)
 void main()
 {
     SNK_DEF("main", 66, void);
-    SNK_ROOTS((py::stack<Slot>) slot_obj, (Square*) sq, (list<Any>) xs, (Any) x, (Int) snk_u,
-            (dict<str, Any>) config, (Int) tmp_1, (Any) title, (Any) missing,
-            (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Int) tmp_3,
-            (Square*) tmp_5, (str) describe_4, (Int) depth, (Any) cur);
 
-    py::stack<Slot> slot_obj;  SNK_KEEP(slot_obj);
-    Square* sq = py::init(py::make<Square>(), 3.0);  SNK_KEEP(sq); SNK_CHECK(67);
+    py::stack<Slot> slot_obj;
+    Square* sq = py::init(py::make<Square>(), 3.0);  SNK_CHECK(67);
+            SNK_ROOTS((py::stack<Slot>) slot_obj, sq, (list<Any>) xs, (Any) x, (Int) snk_u,
+                    (dict<str, Any>) config, (Int) tmp_1, (Any) title, (Any) missing,
+                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Int) tmp_3,
+                    (Square*) tmp_5, (str) describe_4, (Int) depth, (Any) cur);
     list<Any> xs{py::box(Int(1)), py::box(2.5), py::box(str("two")), py::box(true), Any(),
             py::box(sq), py::box(list<Any>{py::box(Int(3)), py::box(str("four"))})};
             SNK_KEEP(xs); SNK_GC();
@@ -233,7 +233,7 @@ void main()
             py::print(key, describe_3);  SNK_CHECK(86);
         }
     }
-            SNK_CHECK(85);
+            SNK_CHECK(85); SNK_KEEP(slot_obj);
 
     Slot* s = py::init(slot_obj.make(), py::box(Int(5)));  SNK_GC();
     if (py::any_is_int(s->value)) {

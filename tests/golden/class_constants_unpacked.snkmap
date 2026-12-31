@@ -12,16 +12,16 @@ file class_constants_unpacked.impl.cpp class_constants_unpacked.py
 63 8 return [1]
 f 59 64 6 made
 67 11 W = 4
-77 16 X = Y = 7
-78 19 [S, T] = [W, W + 1]
-83 20 L = M = made()
-88 21 U = V = N + X
-94 36 print(C.A, C.B, C().B, C.X, C.Y, C.N, C.P, C.Q, C.R, C.S, C.T, C.U, C.V)
-100 37 print(E.A, E().B, E.X, E().both())
-102 38 C.L.append(2)
-103 39 print(C.M, E.L)
-105 40 C.X = 1
-106 41 print(C.X, C.Y, E.X)
-109 42 print([d for d in Dir], Dir.WEST, Dir.DOWN.value)
-f 68 117 1 <module>
-121 11 W = 4
+76 16 X = Y = 7
+77 19 [S, T] = [W, W + 1]
+84 20 L = M = made()
+89 21 U = V = N + X
+95 36 print(C.A, C.B, C().B, C.X, C.Y, C.N, C.P, C.Q, C.R, C.S, C.T, C.U, C.V)
+102 37 print(E.A, E().B, E.X, E().both())
+104 38 C.L.append(2)
+105 39 print(C.M, E.L)
+107 40 C.X = 1
+108 41 print(C.X, C.Y, E.X)
+111 42 print([d for d in Dir], Dir.WEST, Dir.DOWN.value)
+f 68 119 1 <module>
+123 11 W = 4

@@ -23,8 +23,8 @@ f 91 113 15 k
 115 8 print(f(O(), "a", lambda o, n: (n, 0)))
 f 116 120 8 <lambda>
 123 0 
-130 5 x = 1
-133 8 print(f(O(), "a", lambda o, n: (n, 0)))
+129 5 x = 1
+132 8 print(f(O(), "a", lambda o, n: (n, 0)))
 138 12 print(g(O(), "a"))
 141 14 print(h(O(), "a"), h(O(), "x"))
 147 16 print(k(O(), "a"))

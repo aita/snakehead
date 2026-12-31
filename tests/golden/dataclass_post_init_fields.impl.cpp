@@ -403,42 +403,44 @@ bool lambda_closure_0::operator()(Ranked* left, Ranked* right)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Post>) post_obj, (py::stack<Post>) post_obj_1,
-            (py::stack<Post>) post_obj_2, (py::stack<Post>) post_obj_3,
-            (py::stack<Post>) post_obj_4, (py::stack<Post>) post_obj_5,
-            (py::stack<Post>) post_obj_6, (py::stack<Post>) post_obj_7,
-            (py::stack<Branches>) branches_obj, (py::stack<Branches>) branches_obj_1,
-            (py::stack<Branches>) branches_obj_2, (py::stack<ByMethod>) bymethod_obj,
-            (py::stack<Derived>) derived_obj, (py::stack<Plain>) plain_obj,
-            (py::stack<Early>) early_obj, (str) print_arg1, (Post*) print_arg2, (list<str>) comp,
-            (py::shadow::ErasedWide) held, (Int) n_item_1, (list<str>) comp_2, (list<str>) comp_3,
-            (list<str>) comp_4, (py::shadow::ErasedWide) held_2, (list<str>) comp_5,
-            (Order*) order_2, (Ranked*) ranked_1, (Ranked*) ranked_2, (list<Ranked*>) tmp_7,
-            (Ranked*) ranked_4);
 
-    py::stack<Post> post_obj;  SNK_KEEP(post_obj);
-    py::stack<Post> post_obj_1;  SNK_KEEP(post_obj_1);
-    py::stack<Post> post_obj_2;  SNK_KEEP(post_obj_2);
-    py::stack<Post> post_obj_3;  SNK_KEEP(post_obj_3);
-    py::stack<Post> post_obj_4;  SNK_KEEP(post_obj_4);
-    py::stack<Post> post_obj_5;  SNK_KEEP(post_obj_5);
-    py::stack<Post> post_obj_6;  SNK_KEEP(post_obj_6);
-    py::stack<Post> post_obj_7;  SNK_KEEP(post_obj_7);
-    py::stack<Branches> branches_obj;  SNK_KEEP(branches_obj);
-    py::stack<Branches> branches_obj_1;  SNK_KEEP(branches_obj_1);
-    py::stack<Branches> branches_obj_2;  SNK_KEEP(branches_obj_2);
-    py::stack<ByMethod> bymethod_obj;  SNK_KEEP(bymethod_obj);
-    py::stack<Derived> derived_obj;  SNK_KEEP(derived_obj);
-    py::stack<Plain> plain_obj;  SNK_KEEP(plain_obj);
-    py::stack<Early> early_obj;  SNK_KEEP(early_obj);
-
+    py::stack<Post> post_obj;
+    py::stack<Post> post_obj_1;
+    py::stack<Post> post_obj_2;
+    py::stack<Post> post_obj_3;
+    py::stack<Post> post_obj_4;
+    py::stack<Post> post_obj_5;
+    py::stack<Post> post_obj_6;
+    py::stack<Post> post_obj_7;
+    py::stack<Branches> branches_obj;
+    py::stack<Branches> branches_obj_1;
+    py::stack<Branches> branches_obj_2;
+    py::stack<ByMethod> bymethod_obj;
+    py::stack<Derived> derived_obj;
+    py::stack<Plain> plain_obj;
+    py::stack<Early> early_obj;
+            SNK_ROOTS(post_obj, (py::stack<Post>) post_obj_1, (py::stack<Post>) post_obj_2,
+                    (py::stack<Post>) post_obj_3, (py::stack<Post>) post_obj_4,
+                    (py::stack<Post>) post_obj_5, (py::stack<Post>) post_obj_6,
+                    (py::stack<Post>) post_obj_7, (py::stack<Branches>) branches_obj,
+                    (py::stack<Branches>) branches_obj_1, (py::stack<Branches>) branches_obj_2,
+                    (py::stack<ByMethod>) bymethod_obj, (py::stack<Derived>) derived_obj,
+                    (py::stack<Plain>) plain_obj, (py::stack<Early>) early_obj, (str) print_arg1,
+                    (Post*) print_arg2, (list<str>) comp, (py::shadow::ErasedWide) held,
+                    (Int) n_item_1, (list<str>) comp_2, (list<str>) comp_3, (list<str>) comp_4,
+                    (py::shadow::ErasedWide) held_2, (list<str>) comp_5, (Order*) order_2,
+                    (Ranked*) ranked_1, (Ranked*) ranked_2, (list<Ranked*>) tmp_7,
+                    (Ranked*) ranked_4);
     // L118: print(Post("Hello Big World"), Post("a").slug, replace(Post("A b"), title="C d"))
-    Post* print_arg0 = py::init_rooted(post_obj.make(), "Hello Big World", 0);  SNK_CHECK_GC(118);
+
+    Post* print_arg0 = py::init_rooted(post_obj.make(), "Hello Big World", 0);
+            SNK_CHECK_GC(118); SNK_KEEP(post_obj_1);
 
     Post* post_1 = py::init_rooted(post_obj_1.make(), "a", 0);  SNK_CHECK_GC(118);
-    str print_arg1 = post_1->slug;  SNK_KEEP(print_arg1);
+    str print_arg1 = post_1->slug;  SNK_KEEP(print_arg1, post_obj_2);
 
-    Post* part_replaced = py::init_rooted(post_obj_2.make(), "A b", 0);  SNK_CHECK_GC(118);
+    Post* part_replaced = py::init_rooted(post_obj_2.make(), "A b", 0);
+            SNK_CHECK_GC(118); SNK_KEEP(post_obj_3);
 
     Post* part_replaced_result = py::init_rooted(post_obj_3.make(), "C d", part_replaced->words);
             SNK_CHECK_GC(118);
@@ -457,10 +459,13 @@ void snk_h_top()
     for (py::reflect::DcField* f : tmp_1) {  SNK_GC_WITH(tmp_1, f); SNK_POLL(119);
         comp.append(f->name);
     }
-    Post* post_3 = py::init_rooted(post_obj_4.make(), "q", 0);  SNK_CHECK_GC(119);
+            SNK_KEEP(post_obj_4);
+    Post* post_3 = py::init_rooted(post_obj_4.make(), "q", 0);
+            SNK_CHECK_GC(119); SNK_KEEP(post_obj_5);
     Post* post_4 = py::init_rooted(post_obj_5.make(), "q", 0);  SNK_CHECK_GC(119);
-    bool snk_u = post_3->eq_(post_4);
-    Post* post_5 = py::init_rooted(post_obj_6.make(), "q", 0);  SNK_CHECK_GC(119);
+    bool snk_u = post_3->eq_(post_4);  SNK_KEEP(post_obj_6);
+    Post* post_5 = py::init_rooted(post_obj_6.make(), "q", 0);
+            SNK_CHECK_GC(119); SNK_KEEP(post_obj_7);
     Post* post_6 = py::init_rooted(post_obj_7.make(), "Q", 0);  SNK_CHECK_GC(119);
     py::print(comp, snk_u, post_5->eq_(post_6));  SNK_DROP(comp); SNK_CHECK_GC(119);
     {
@@ -469,28 +474,30 @@ void snk_h_top()
             dataclass_post_init_fields::n = n_item_1;  SNK_POLL(120);
             dataclass_post_init_fields::snk_h_set_n = true;
             // L121: print(Branches(n), Branches(n).half)
-            Int n_1 = dataclass_post_init_fields::n;
+            Int n_1 = dataclass_post_init_fields::n;  SNK_KEEP(branches_obj);
             Branches* print_arg0_2 = py::init(branches_obj.make(), n_1);  SNK_CHECK(121);
-            Int n_2 = dataclass_post_init_fields::n;
+            Int n_2 = dataclass_post_init_fields::n;  SNK_KEEP(branches_obj_1);
             Branches* branches_1 = py::init(branches_obj_1.make(), n_2);  SNK_CHECK(121);
             double print_arg1_2 = branches_1->half;
             py::print(py::text_of(print_arg0_2), print_arg1_2);  SNK_CHECK(121);
         }
     }
     SNK_TRY {
+                SNK_KEEP(branches_obj_2);
         py::init(branches_obj_2.make(), -1);  SNK_CHECK_GC(123);
     } SNK_EXCEPT(ValueError, e) {
         // L125: print(e)
         str tmp_2 = py::exception_str(e);  SNK_CHECK(125); SNK_GC_WITH(tmp_2);
         py::print(tmp_2);  SNK_CHECK_GC(125);
-    } SNK_END_TRY
+    } SNK_END_TRY  SNK_KEEP(bymethod_obj);
     // L126: print(ByMethod("joe"))
     ByMethod* bymethod_1 = py::init_rooted(bymethod_obj.make(), "joe");  SNK_CHECK_GC(126);
     str _str_1 = bymethod_1->str_();  SNK_CHECK(126);
-    py::print(_str_1);  SNK_CHECK_GC(126);
+    py::print(_str_1);  SNK_CHECK_GC(126); SNK_KEEP(derived_obj);
     // L127: print(Derived(1, 2), Plain(3), Early(4))
-    Derived* print_arg0_3 = py::init(derived_obj.make(), 1, 2);  SNK_CHECK_GC(127);
-    Plain* print_arg1_3 = py::init_rooted(plain_obj.make(), 3, 5);  SNK_GC();
+    Derived* print_arg0_3 = py::init(derived_obj.make(), 1, 2);
+            SNK_CHECK_GC(127); SNK_KEEP(plain_obj);
+    Plain* print_arg1_3 = py::init_rooted(plain_obj.make(), 3, 5);  SNK_GC(); SNK_KEEP(early_obj);
     Early* print_arg2_2 = py::init_rooted(early_obj.make(), 4, list<str>());  SNK_CHECK_GC(127);
     py::print(py::text_of(print_arg0_3), py::text_of(print_arg1_3), py::text_of(print_arg2_2));
             SNK_CHECK_GC(127);

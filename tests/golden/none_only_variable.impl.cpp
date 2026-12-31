@@ -39,11 +39,11 @@ SNK_SMALL Node* cut(Node* node)
 // L18: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 18, void);  SNK_ROOTS((py::stack<Node>) node_obj, (py::stack<Node>) node_obj_1);
+    SNK_DEF("main", 18, void);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    py::stack<Node> node_obj_1;  SNK_KEEP(node_obj_1);
-    py::NoneType here = nullptr;
+    py::stack<Node> node_obj;
+    py::stack<Node> node_obj_1;
+    py::NoneType here = nullptr;  SNK_ROOTS(node_obj, (py::stack<Node>) node_obj_1);
     Node* node = py::init(node_obj.make(), 1,
             py::init(py::make<Node>(), 2, static_cast<Node*>(nullptr)));  SNK_GC();
     py::print(node->link == none, py::same_object(node->link, static_cast<Node*>(nullptr)),
@@ -55,7 +55,7 @@ void main()
             SNK_GC();
     py::print(py::same_object(node, static_cast<Node*>(nullptr)),
             !py::same_object(static_cast<Node*>(nullptr), node));  SNK_GC();
-    node->link = static_cast<Node*>(nullptr);
+    node->link = static_cast<Node*>(nullptr);  SNK_KEEP(node_obj_1);
     py::print(py::init(node_obj_1.make(), 3, static_cast<Node*>(nullptr))->link == none,
             py::same_object(node->link, static_cast<Node*>(nullptr)), nullptr);  SNK_GC();
 }

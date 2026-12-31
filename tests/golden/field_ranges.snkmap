@@ -419,120 +419,120 @@ f 505 523 269 local
 577 295 print(t.v, t.w, t.w - 1)
 578 296 balls = [Ball(74755 * k) for k in range(5)]
 588 297 print([sum([1 if b.move() else 0 for b in balls]) for _ in range(12)], [(b.x, b.vx) for b in balls], local(balls), [b.x for b in balls])
-611 298 c = Counter()
-613 299 print([c.count() for _ in range(5)])
-622 300 h = Halfway()
-623 301 for _ in range(6):
-626 302 for what in range(3):
-629 303 attempt(h, what)
-632 304 h.shows()
-633 305 h.loops(1)
-636 306 print(h.a, h.b, h.c, h.d, h.e, h.seen)
-637 307 h.raises(False)
-638 308 h.loops(9)
-640 309 print(h.a, h.divides(2), h.b, h.returns(False), h.e)
-645 310 p, q = Pair(), Pair()
-648 311 p.both(q)
-649 312 print(p.n, q.n)
-650 313 p.both(p)
-652 314 print(p.n, p.twice(p), p.twice(q), q.n)
-656 315 add = adder(p)
-658 316 print([add(k) for k in (1, 998, 2**70)], p.n)
-671 317 b, d = Base(), Below()
-676 318 print([b.around() for _ in range(6)], b.kept, b.shared, [d.around() for _ in range(3)], d.kept, d.shared, d.own)
-697 319 d.kept = 3
-699 320 print(list(steps(d)), copy.copy(b).kept, copy.deepcopy(d).shared)
-715 321 o = Operations()
-716 322 for k in (7, 1000, 2**65, 0):
-723 323 try:
-724 324 o.run(k)
-725 325 print(o.v)
-l 724 726
-728 327 print("ZeroDivisionError", z, o.v)
-l 727 731
-734 328 try:
-735 329 o.shift(3)
-736 330 o.shift(-1)
-l 735 737
-739 332 print("ValueError", v, o.v)
-l 738 741
-742 333 o.big(0)
-743 334 print(o.v)
-744 335 con = Constant()
-746 336 print([con.run(up) for up in (0, 2**64, -(2**64), 5)], con.v)
-764 337 late = Late(False)
-766 338 print(late.bump(), late.bump())
-769 339 try:
-771 340 print(Late(True).bump())
-l 770 774
-776 342 print(a)
-l 775 778
-f 527 779 285 main
-782 3 import copy
-f 783 787 1 <module>
-805 285 def main() -> None:
-810 346 main()
-g 961
-962 346 main()
+612 298 c = Counter()
+614 299 print([c.count() for _ in range(5)])
+623 300 h = Halfway()
+624 301 for _ in range(6):
+627 302 for what in range(3):
+630 303 attempt(h, what)
+633 304 h.shows()
+634 305 h.loops(1)
+637 306 print(h.a, h.b, h.c, h.d, h.e, h.seen)
+638 307 h.raises(False)
+639 308 h.loops(9)
+641 309 print(h.a, h.divides(2), h.b, h.returns(False), h.e)
+646 310 p, q = Pair(), Pair()
+649 311 p.both(q)
+650 312 print(p.n, q.n)
+651 313 p.both(p)
+653 314 print(p.n, p.twice(p), p.twice(q), q.n)
+657 315 add = adder(p)
+659 316 print([add(k) for k in (1, 998, 2**70)], p.n)
+672 317 b, d = Base(), Below()
+677 318 print([b.around() for _ in range(6)], b.kept, b.shared, [d.around() for _ in range(3)], d.kept, d.shared, d.own)
+698 319 d.kept = 3
+700 320 print(list(steps(d)), copy.copy(b).kept, copy.deepcopy(d).shared)
+717 321 o = Operations()
+718 322 for k in (7, 1000, 2**65, 0):
+725 323 try:
+726 324 o.run(k)
+727 325 print(o.v)
+l 726 728
+730 327 print("ZeroDivisionError", z, o.v)
+l 729 733
+736 328 try:
+737 329 o.shift(3)
+738 330 o.shift(-1)
+l 737 739
+741 332 print("ValueError", v, o.v)
+l 740 743
+744 333 o.big(0)
+745 334 print(o.v)
+746 335 con = Constant()
+748 336 print([con.run(up) for up in (0, 2**64, -(2**64), 5)], con.v)
+766 337 late = Late(False)
+768 338 print(late.bump(), late.bump())
+771 339 try:
+774 340 print(Late(True).bump())
+l 772 777
+779 342 print(a)
+l 778 781
+f 527 782 285 main
+785 3 import copy
+f 786 790 1 <module>
+808 285 def main() -> None:
+813 346 main()
 g 964
 965 346 main()
 g 967
 968 346 main()
-g 987
-988 346 main()
+g 970
+971 346 main()
 g 990
 991 346 main()
-g 1007
-1008 346 main()
-g 1011
-1012 346 main()
-g 1030
-1031 346 main()
+g 993
+994 346 main()
+g 1010
+1011 346 main()
+g 1014
+1015 346 main()
 g 1033
 1034 346 main()
-g 1082
-1083 346 main()
+g 1036
+1037 346 main()
 g 1085
 1086 346 main()
-g 1089
-1090 346 main()
-g 1093
-1094 346 main()
-g 1097
-1098 346 main()
+g 1088
+1089 346 main()
+g 1092
+1093 346 main()
+g 1096
+1097 346 main()
 g 1100
 1101 346 main()
 g 1103
 1104 346 main()
-g 1123
-1124 346 main()
+g 1106
+1107 346 main()
 g 1126
 1127 346 main()
-g 1130
-1131 346 main()
-g 1154
-1155 346 main()
+g 1129
+1130 346 main()
+g 1133
+1134 346 main()
 g 1157
 1158 346 main()
 g 1160
 1161 346 main()
-g 1172
-1173 346 main()
-g 1192
-1193 346 main()
+g 1163
+1164 346 main()
+g 1175
+1176 346 main()
 g 1195
 1196 346 main()
-g 1199
-1200 346 main()
-g 1203
-1204 346 main()
-g 1222
-1223 346 main()
+g 1198
+1199 346 main()
+g 1202
+1203 346 main()
+g 1206
+1207 346 main()
 g 1225
 1226 346 main()
-g 1229
-1230 346 main()
-g 1252
-1253 346 main()
-g 1256
-1257 346 main()
+g 1228
+1229 346 main()
+g 1232
+1233 346 main()
+g 1255
+1256 346 main()
+g 1259
+1260 346 main()

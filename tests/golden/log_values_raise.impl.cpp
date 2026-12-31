@@ -85,15 +85,16 @@ SNK_SMALL str after()
 void one(Int k, Any held)
 {
     SNK_DEF("one", 30, void);
-    SNK_ROOTS(k, held, (py::stack<Fails>) fails_obj, (Optional<dict<str, Any>>) made_33_68_,
-            (::snk::_snakehead_log::Logger*) logger_35_50_, (Optional<dict<str, Any>>) made_35_50_,
-            (Any) held_37_53_, (Optional<dict<str, Any>>) made_37_53_, (list<Any>) items_39_77_,
-            (Optional<dict<str, Any>>) made_39_77_, (Any) held44);
 
-    py::stack<Fails> fails_obj;  SNK_KEEP(fails_obj);
+    py::stack<Fails> fails_obj;
     static constinit const py::dyn::Site site_code_1{"code"};
+            SNK_ROOTS(k, held, (py::stack<Fails>) fails_obj, (Optional<dict<str, Any>>) made_33_68_,
+                    (::snk::_snakehead_log::Logger*) logger_35_50_,
+                    (Optional<dict<str, Any>>) made_35_50_, (Any) held_37_53_,
+                    (Optional<dict<str, Any>>) made_37_53_, (list<Any>) items_39_77_,
+                    (Optional<dict<str, Any>>) made_39_77_, (Any) held44);
     SNK_TRY {
-        if (k == 0) {
+        if (k == 0) {  SNK_KEEP(fails_obj);
             Fails* last_33_68_ = fails_obj.make();  SNK_GC();
             if (py::log::on<"log_values_raise", 20>()) {
                 Optional<dict<str, Any>> made_33_68_ =

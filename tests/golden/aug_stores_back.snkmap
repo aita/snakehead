@@ -35,7 +35,7 @@ f 79 84 18 swap
 92 25 return [3]
 f 88 93 23 drop
 96 28 def main() -> None:
-105 29 a = [[1]]
+101 29 a = [[1]]
 106 30 try:
 108 31 a[0] += a.pop(-1)
 114 32 print("no", a)
@@ -112,29 +112,29 @@ f 203 273 89 aliases
 281 155 return b"!"
 f 276 282 152 f
 285 126 def places() -> None:
-297 127 c = D()
-298 128 b = c.b
-299 129 c.b += b"cd"
-300 130 c.b *= 2
-301 131 print(b, c.b)
-302 132 d = c.d
-303 133 c.d |= {"x": 2}
-304 134 print(d, c.d)
-305 135 m = {1: bytearray(b"m")}
-308 136 x = m[1]
-312 137 m[1] += b"n"
-318 138 m[1] *= 2
-323 139 print(x, m)
-324 141 g = G
-325 142 G += b"h"
-327 143 G *= 2
-329 144 print(g, G)
-330 145 y = bytearray(b"y")
-331 146 z = y
-332 147 y += b"z"
-333 148 y *= 3
-334 149 print(z, y)
-335 150 w = bytearray(b"w")
+296 127 c = D()
+297 128 b = c.b
+298 129 c.b += b"cd"
+299 130 c.b *= 2
+300 131 print(b, c.b)
+301 132 d = c.d
+302 133 c.d |= {"x": 2}
+303 134 print(d, c.d)
+304 135 m = {1: bytearray(b"m")}
+307 136 x = m[1]
+311 137 m[1] += b"n"
+317 138 m[1] *= 2
+322 139 print(x, m)
+323 141 g = G
+324 142 G += b"h"
+326 143 G *= 2
+328 144 print(g, G)
+329 145 y = bytearray(b"y")
+330 146 z = y
+331 147 y += b"z"
+332 148 y *= 3
+333 149 print(z, y)
+334 150 w = bytearray(b"w")
 337 152 def f() -> bytes:
 339 157 w2 = w
 341 158 w += f()

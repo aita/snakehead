@@ -28,46 +28,46 @@ f 118 125 47 copy_from
 133 7 return array.array("B", [fill] * (width * height))
 f 129 136 6 canvas
 139 20 a = canvas(3, 2, 7)
-160 21 a[1] = 255
-161 22 print(a.tolist(), len(a), a.typecode)
-164 23 s = Shape([1, 2.5, 3])
-169 24 print(s.grow((4, 5)), s.grow([0.5]), s.lengths)
-176 25 for wrong in ["abc", None, 5]:
-182 26 try:
-184 27 print(Shape(wrong).lengths)
-l 183 188
-189 29 print("TypeError")
-l 189 190
-193 30 try:
-194 31 canvas(1, 1, 300)
-l 194 195
-197 33 print(e)
-l 196 199
-202 51 g, h = Grid(2, 2, [1, 2.5, 3, 4]), Grid(2, 2)
-213 52 h.copy_from(g)
-216 53 h.data[0] += 7
-224 54 print(g.data, h.data, g.data == h.data, g.data < h.data)
-234 55 for bad in ["x", None]:
-240 56 try:
-242 57 g.data[1] = bad
-l 241 246
-248 59 print(e)
-l 247 250
-254 60 kept = {"a": g.data, "b": array.array("i", range(3)), "c": [1]}
-261 61 for name, v in kept.items():
-271 62 v.append(9)
-274 63 print(name, v, len(v), v[-1], sum(v))
-291 61 for name, v in kept.items():
-293 64 print(g.data, isinstance(kept["b"], list), type(kept["b"]).__name__)
-f 140 305 1 <module>
-309 20 a = canvas(3, 2, 7)
-g 367
-368 20 a = canvas(3, 2, 7)
-g 370
-371 20 a = canvas(3, 2, 7)
-g 395
-396 20 a = canvas(3, 2, 7)
-g 403
-404 20 a = canvas(3, 2, 7)
-g 407
-408 20 a = canvas(3, 2, 7)
+161 21 a[1] = 255
+162 22 print(a.tolist(), len(a), a.typecode)
+165 23 s = Shape([1, 2.5, 3])
+170 24 print(s.grow((4, 5)), s.grow([0.5]), s.lengths)
+177 25 for wrong in ["abc", None, 5]:
+183 26 try:
+185 27 print(Shape(wrong).lengths)
+l 184 189
+190 29 print("TypeError")
+l 190 191
+194 30 try:
+195 31 canvas(1, 1, 300)
+l 195 196
+198 33 print(e)
+l 197 200
+203 51 g, h = Grid(2, 2, [1, 2.5, 3, 4]), Grid(2, 2)
+214 52 h.copy_from(g)
+217 53 h.data[0] += 7
+225 54 print(g.data, h.data, g.data == h.data, g.data < h.data)
+235 55 for bad in ["x", None]:
+241 56 try:
+243 57 g.data[1] = bad
+l 242 247
+249 59 print(e)
+l 248 251
+255 60 kept = {"a": g.data, "b": array.array("i", range(3)), "c": [1]}
+262 61 for name, v in kept.items():
+272 62 v.append(9)
+275 63 print(name, v, len(v), v[-1], sum(v))
+292 61 for name, v in kept.items():
+294 64 print(g.data, isinstance(kept["b"], list), type(kept["b"]).__name__)
+f 140 306 1 <module>
+310 20 a = canvas(3, 2, 7)
+g 368
+369 20 a = canvas(3, 2, 7)
+g 371
+372 20 a = canvas(3, 2, 7)
+g 396
+397 20 a = canvas(3, 2, 7)
+g 404
+405 20 a = canvas(3, 2, 7)
+g 408
+409 20 a = canvas(3, 2, 7)

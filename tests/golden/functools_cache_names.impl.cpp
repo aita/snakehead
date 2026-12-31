@@ -242,11 +242,11 @@ Int local()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<C>) c_obj, (Int) cached_f_1, (Int) cached_f_2, (Int) cached_f_3,
-            (Int) cached_f_4, (::snk::functools::CacheInfo*) snk_u, (Int) cached_h_1, (Int) g_1,
-            (Int) snk_u_1);
 
-    py::stack<C> c_obj;  SNK_KEEP(c_obj);
+    py::stack<C> c_obj;
+            SNK_ROOTS((py::stack<C>) c_obj, (Int) cached_f_1, (Int) cached_f_2, (Int) cached_f_3,
+                    (Int) cached_f_4, (::snk::functools::CacheInfo*) snk_u, (Int) cached_h_1,
+                    (Int) g_1, (Int) snk_u_1);
 
     functools_cache_names::snk_h_cache_f =
             py::stored_global<dict<std::tuple<Int, Int, str>, Int>>(
@@ -280,7 +280,8 @@ void snk_h_top()
     py::print(cached_f_1, cached_f_2, cached_f_3, cached_f_4, snk_u, cached_h_1, cached_h_2);
             SNK_DROP(snk_u); SNK_CHECK_GC(36);
     // L37: print(g({1: 5}, 1), C(4).cache, local())
-    Int g_1 = functools_cache_names::g(dict<Int, Int>{{1, 5}}, 1);  SNK_KEEP(g_1); SNK_CHECK(37);
+    Int g_1 = functools_cache_names::g(dict<Int, Int>{{1, 5}}, 1);
+            SNK_KEEP(g_1); SNK_CHECK(37); SNK_KEEP(c_obj);
     Int snk_u_1 = py::init(c_obj.make(), 4)->cache;  SNK_KEEP(snk_u_1); SNK_GC();
     Int local_1 = functools_cache_names::local();  SNK_CHECK(37);
     py::print(g_1, snk_u_1, local_1);  SNK_CHECK_GC(37);

@@ -237,35 +237,35 @@ f 49 56 17 write
 63 23 print(r.level, r.logger, r.msg, sorted(r.values), r.line)
 f 60 65 22 keep
 68 34 def main():
-81 35 log.configure(sink=log.Json(Out()))
-89 36 work(1, 0)
-90 37 work(4, 2.5)
-96 38 for v in ({1: 2}, {1, 2}, frozenset([1]), {"a": {None: 1}}, [{(1, 2): 3}]):
-114 39 try:
-115 40 log.info("x", v=v)
-l 115 125
-126 42 print("TypeError:", e)
-l 126 127
-130 43 d = {"n": 1}
-132 44 d["self"] = [d]
-133 45 log.info("a cycle", d=d)
-144 46 f = None
-145 47 for _ in range(200):
-146 48 f = {"f": f}
-149 49 log.info("deep", f=f)
-161 50 x: log.Logger = log.bind(who=P(1))
-166 51 x.warning("bound", more={"a": [P(2)]})
-181 52 log.configure(sink=keep, values={"v": P(9)})
-186 53 x.info("kept", n=1)
-197 54 x.debug("off")
-f 69 208 34 main
-211 5 from snakehead import log
-217 57 main()
-f 212 218 1 <module>
-222 5 from snakehead import log
-g 271
-272 5 from snakehead import log
-g 275
-276 5 from snakehead import log
-g 291
-292 5 from snakehead import log
+73 35 log.configure(sink=log.Json(Out()))
+90 36 work(1, 0)
+91 37 work(4, 2.5)
+97 38 for v in ({1: 2}, {1, 2}, frozenset([1]), {"a": {None: 1}}, [{(1, 2): 3}]):
+115 39 try:
+116 40 log.info("x", v=v)
+l 116 126
+127 42 print("TypeError:", e)
+l 127 128
+131 43 d = {"n": 1}
+133 44 d["self"] = [d]
+134 45 log.info("a cycle", d=d)
+145 46 f = None
+146 47 for _ in range(200):
+147 48 f = {"f": f}
+150 49 log.info("deep", f=f)
+162 50 x: log.Logger = log.bind(who=P(1))
+167 51 x.warning("bound", more={"a": [P(2)]})
+182 52 log.configure(sink=keep, values={"v": P(9)})
+187 53 x.info("kept", n=1)
+198 54 x.debug("off")
+f 69 209 34 main
+212 5 from snakehead import log
+218 57 main()
+f 213 219 1 <module>
+223 5 from snakehead import log
+g 272
+273 5 from snakehead import log
+g 276
+277 5 from snakehead import log
+g 292
+293 5 from snakehead import log

@@ -1329,42 +1329,42 @@ file redirect_output.impl.cpp redirect_output.py
 33 10 return n * 2
 f 28 34 7 report
 37 13 def captured(n: int) -> tuple[int, str, str]:
-51 14 out = io.StringIO()
-54 15 err = io.StringIO()
-58 16 with redirect_stdout(out), redirect_stderr(err):
-65 17 r = report(n)
-l 63 67
-69 16 with redirect_stdout(out), redirect_stderr(err):
-l 60 70
-74 18 return r, out.getvalue(), err.getvalue()
-f 38 77 13 captured
-80 2 import io
-106 21 print(captured(3))
-109 22 both = io.StringIO()
-113 23 with redirect_stdout(both) as same:
-118 24 print("one", end="")
-120 25 print("", both.getvalue())
-122 26 both.write("own\n")
-123 27 print("two")
-124 28 with redirect_stderr(both):
-128 29 print("three", file=sys.stderr)
-l 127 129
-131 28 with redirect_stderr(both):
-l 115 132
-134 23 with redirect_stdout(both) as same:
-136 30 print(same is both, repr(both.getvalue()))
-140 31 try:
-141 32 with redirect_stdout(both):
-145 33 print("four")
-147 34 raise ValueError("out")
-l 144 148
-150 32 with redirect_stdout(both):
-l 141 151
-153 36 print(e, both.getvalue().split())
-l 152 157
-160 37 with redirect_stdout(sys.stderr):
-165 38 print("to the errors")
-l 164 166
-168 37 with redirect_stdout(sys.stderr):
-f 81 169 1 <module>
-173 2 import io
+50 14 out = io.StringIO()
+53 15 err = io.StringIO()
+57 16 with redirect_stdout(out), redirect_stderr(err):
+64 17 r = report(n)
+l 62 66
+68 16 with redirect_stdout(out), redirect_stderr(err):
+l 59 69
+73 18 return r, out.getvalue(), err.getvalue()
+f 38 76 13 captured
+79 2 import io
+101 21 print(captured(3))
+104 22 both = io.StringIO()
+108 23 with redirect_stdout(both) as same:
+113 24 print("one", end="")
+115 25 print("", both.getvalue())
+117 26 both.write("own\n")
+118 27 print("two")
+119 28 with redirect_stderr(both):
+123 29 print("three", file=sys.stderr)
+l 122 124
+126 28 with redirect_stderr(both):
+l 110 127
+129 23 with redirect_stdout(both) as same:
+131 30 print(same is both, repr(both.getvalue()))
+135 31 try:
+136 32 with redirect_stdout(both):
+140 33 print("four")
+142 34 raise ValueError("out")
+l 139 143
+145 32 with redirect_stdout(both):
+l 136 146
+148 36 print(e, both.getvalue().split())
+l 147 152
+155 37 with redirect_stdout(sys.stderr):
+160 38 print("to the errors")
+l 159 161
+163 37 with redirect_stdout(sys.stderr):
+f 80 164 1 <module>
+168 2 import io

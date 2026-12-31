@@ -66,16 +66,16 @@ l 275 276
 f 264 277 71 huge
 280 79 def main() -> None:
 285 80 values = [0, 1, 2, 3, 97, (1 << 31) - 1, 1 << 31, (1 << 32) + 1, 3037000499, 3037000500, 1 << 40, (1 << 61) + 3,
-296 82 for x in values:
-297 83 for y in values:
-298 84 one(x, y)
-299 85 several(x, y)
-300 86 small(x, y)
-302 87 back(x)
-303 88 constants(x)
-305 89 print(held(x, Box(x)))
-307 90 huge(x)
-311 91 print(triangle([1.0] * 40))
-f 281 313 79 main
-316 94 main()
-f 317 321 1 <module>
+297 82 for x in values:
+298 83 for y in values:
+299 84 one(x, y)
+300 85 several(x, y)
+301 86 small(x, y)
+303 87 back(x)
+304 88 constants(x)
+306 89 print(held(x, Box(x)))
+308 90 huge(x)
+312 91 print(triangle([1.0] * 40))
+f 281 314 79 main
+317 94 main()
+f 318 322 1 <module>

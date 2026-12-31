@@ -287,9 +287,9 @@ void plain()
 // L37: def method() -> None:
 void method()
 {
-    SNK_DEF("method", 37, void);  SNK_ROOTS((py::stack<Walker>) walker_obj);
+    SNK_DEF("method", 37, void);
 
-    py::stack<Walker> walker_obj;  SNK_KEEP(walker_obj);
+    py::stack<Walker> walker_obj;  SNK_ROOTS(walker_obj);
     Walker* w = py::init(walker_obj.make());  SNK_GC();
     SNK_TRY {
         w->walk(0);  SNK_CHECK(40);
@@ -448,9 +448,9 @@ void key_function()
 // L125: def dunders() -> None:
 void dunders()
 {
-    SNK_DEF("dunders", 125, void);  SNK_ROOTS((py::stack<Deep>) deep_obj, (dict<Deep*, str>) d);
+    SNK_DEF("dunders", 125, void);
 
-    py::stack<Deep> deep_obj;  SNK_KEEP(deep_obj);
+    py::stack<Deep> deep_obj;  SNK_ROOTS((py::stack<Deep>) deep_obj, (dict<Deep*, str>) d);
     SNK_TRY {
         py::print(list<Deep*>{py::init(py::make<Deep>(), 1), py::init(py::make<Deep>(), 2),
                 py::init(py::make<Deep>(), 3)});  SNK_CHECK_GC(127);
@@ -460,6 +460,7 @@ void dunders()
     dict<Deep*, str> d = dict<Deep*, str>{{py::init(py::make<Deep>(), 1), "one"}};
             SNK_KEEP(d); SNK_CHECK(130);
     SNK_TRY {
+                SNK_KEEP(deep_obj);
         // L132: print(Deep(5) in d)
         bool tmp_1 = d.contains(py::init(deep_obj.make(), 5));  SNK_CHECK_GC(132);
         py::print(tmp_1);  SNK_GC();

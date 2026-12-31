@@ -502,11 +502,11 @@ void put(bytearray out_, Int i, Int v)
 void rebound()
 {
     SNK_DEF("rebound", 77, void);
-    SNK_ROOTS((py::stack<Order>) order_obj, (bytes) part_struct_buffer, (Int) part_struct_at,
-            (bytes) part_struct_buffer_2, (Int) part_struct_at_2, (bytes) data,
-            (bytes) part_struct_buffer_3, (Int) part_struct_at_3);
 
-    py::stack<Order> order_obj;  SNK_KEEP(order_obj);
+    py::stack<Order> order_obj;
+            SNK_ROOTS(order_obj, (bytes) part_struct_buffer, (Int) part_struct_at,
+                    (bytes) part_struct_buffer_2, (Int) part_struct_at_2, (bytes) data,
+                    (bytes) part_struct_buffer_3, (Int) part_struct_at_3);
     Order* o = py::init_rooted(order_obj.make());  SNK_CHECK_GC(78);
     // L80: print(struct.unpack_from("<H", o.data, o.step())[0], struct.unpack_from("<H", o.data,
     //         o.step())[0])

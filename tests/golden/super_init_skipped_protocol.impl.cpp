@@ -99,37 +99,38 @@ SNK_SMALL void Later::show()
 void main()
 {
     SNK_DEF("main", 73, void);
-    SNK_ROOTS((py::stack<Lazy>) lazy_obj, (py::stack<Plain>) plain_obj,
-            (py::stack<Later>) later_obj, (py::stack<Named_of<Lazy*>>) named_of_obj,
-            (py::stack<Named_of<Plain*>>) named_of_obj_1, (py::stack<Lazy>) lazy_obj_1,
-            (py::stack<Named_of<Lazy*>>) named_of_obj_2, (list<Labelled*>) held, (Labelled*) h,
-            (str) both_1, (Named*) keep_1);
 
-    py::stack<Lazy> lazy_obj;  SNK_KEEP(lazy_obj);
-    py::stack<Plain> plain_obj;  SNK_KEEP(plain_obj);
-    py::stack<Later> later_obj;  SNK_KEEP(later_obj);
-    py::stack<Named_of<Lazy*>> named_of_obj;  SNK_KEEP(named_of_obj);
-    py::stack<Named_of<Plain*>> named_of_obj_1;  SNK_KEEP(named_of_obj_1);
-    py::stack<Lazy> lazy_obj_1;  SNK_KEEP(lazy_obj_1);
-    py::stack<Named_of<Lazy*>> named_of_obj_2;  SNK_KEEP(named_of_obj_2);
+    py::stack<Lazy> lazy_obj;
+    py::stack<Plain> plain_obj;
+    py::stack<Later> later_obj;
+    py::stack<Named_of<Lazy*>> named_of_obj;
+    py::stack<Named_of<Plain*>> named_of_obj_1;
+    py::stack<Lazy> lazy_obj_1;
+    py::stack<Named_of<Lazy*>> named_of_obj_2;
+            SNK_ROOTS(lazy_obj, (py::stack<Plain>) plain_obj, (py::stack<Later>) later_obj,
+                    (py::stack<Named_of<Lazy*>>) named_of_obj,
+                    (py::stack<Named_of<Plain*>>) named_of_obj_1, (py::stack<Lazy>) lazy_obj_1,
+                    (py::stack<Named_of<Lazy*>>) named_of_obj_2, (list<Labelled*>) held,
+                    (Labelled*) h, (str) both_1, (Named*) keep_1);
     // L74: print(show(Lazy(True)), show(Plain()), show(Later()))
     Lazy* lazy_1 = py::init(lazy_obj.make(), true);  SNK_CHECK_GC(74);
-    str show_1 = super_init_skipped_protocol::show<Lazy*>(lazy_1);  SNK_CHECK(74);
+    str show_1 = super_init_skipped_protocol::show<Lazy*>(lazy_1);
+            SNK_CHECK(74); SNK_KEEP(plain_obj);
     str show_2 = super_init_skipped_protocol::show<Plain*>(py::init(plain_obj.make()));
-            SNK_CHECK(74); SNK_GC_WITH(show_1, show_2);
+            SNK_CHECK(74); SNK_GC_WITH(show_1, show_2); SNK_KEEP(later_obj);
     Later* later_1 = py::init(later_obj.make());  SNK_CHECK(74); SNK_GC_WITH(show_1, show_2);
     str show_3 = super_init_skipped_protocol::show<Later*>(later_1);  SNK_CHECK(74);
     py::print(show_1, show_2, show_3);  SNK_CHECK_GC(74);
     // L75: a: Named = Lazy(True)
-    Lazy* lazy_2 = py::init(py::make<Lazy>(), true);  SNK_CHECK(75);
+    Lazy* lazy_2 = py::init(py::make<Lazy>(), true);  SNK_CHECK(75); SNK_KEEP(named_of_obj);
     Named* a = named_of_obj.make(lazy_2);  SNK_GC();
     // L76: print(a.name)
     SNK_REQUIRE(py::proto_ready(Named_name_(a), "name"), 76);  SNK_GC();
-    py::print(py::proto_get(Named_name_(a), "name"));  SNK_CHECK_GC(76);
+    py::print(py::proto_get(Named_name_(a), "name"));  SNK_CHECK_GC(76); SNK_KEEP(named_of_obj_1);
     Named* p = named_of_obj_1.make(py::init(py::make<Plain>()));  SNK_GC();
     // L78: print(p.name)
     SNK_REQUIRE(py::proto_ready(Named_name_(p), "name"), 78);  SNK_GC();
-    py::print(py::proto_get(Named_name_(p), "name"));  SNK_CHECK_GC(78);
+    py::print(py::proto_get(Named_name_(p), "name"));  SNK_CHECK_GC(78); SNK_KEEP(lazy_obj_1);
     Lazy* late = py::init(lazy_obj_1.make(), false);  SNK_CHECK_GC(79);
     super_init_skipped_protocol::rename<Lazy*>(late, "set later");  SNK_CHECK(80);
     // L81: print(late.name, show(late))
@@ -157,7 +158,7 @@ void main()
     }
             SNK_DROP(held);
     // L85: b: Named = Lazy(False)
-    Lazy* lazy_4 = py::init(py::make<Lazy>(), false);  SNK_CHECK(85);
+    Lazy* lazy_4 = py::init(py::make<Lazy>(), false);  SNK_CHECK(85); SNK_KEEP(named_of_obj_2);
     Named* b = named_of_obj_2.make(lazy_4);  SNK_GC();
     py::proto_set(Named_name_(b)) = py::stored<str>(&py::proto_set(Named_name_(b)),
             "via the protocol");  SNK_GC();

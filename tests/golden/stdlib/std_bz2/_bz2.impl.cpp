@@ -311,10 +311,9 @@ namespace snk::_bz2 {
 bytes compress(bytes data, Int compresslevel)
 {
     SNK_LIB_FRAME(bytes);
-    SNK_ROOTS_IN(py::ctx(), data, compresslevel, (py::stack<BZ2Compressor>) bz2compressor_obj,
-            (bytes) compress_1);
 
-    py::stack<BZ2Compressor> bz2compressor_obj;  SNK_KEEP(bz2compressor_obj);
+    py::stack<BZ2Compressor> bz2compressor_obj;
+            SNK_ROOTS_IN(py::ctx(), data, compresslevel, bz2compressor_obj, (bytes) compress_1);
     BZ2Compressor* comp = py::init_rooted(bz2compressor_obj.make(), compresslevel);
             SNK_DROP(compresslevel); SNK_CHECK(182);
     // L183: return comp.compress(data) + comp.flush()
@@ -330,13 +329,13 @@ bytes compress(bytes data, Int compresslevel)
 bytes decompress(bytes data)
 {
     SNK_LIB_FRAME(bytes);
-    SNK_ROOTS_IN(py::ctx(), data, (py::stack<BZ2Decompressor>) bz2decompressor_obj,
-            (list<bytes>) results, (bytes) res);
 
-    py::stack<BZ2Decompressor> bz2decompressor_obj;  SNK_KEEP(bz2decompressor_obj);
-    list<bytes> results;  SNK_KEEP(results);
+    py::stack<BZ2Decompressor> bz2decompressor_obj;
+    list<bytes> results;
+            SNK_ROOTS_IN(py::ctx(), data, (py::stack<BZ2Decompressor>) bz2decompressor_obj, results,
+                    (bytes) res);
     while (py::len(data) != 0) {
-        bool breaking = false;
+        bool breaking = false;  SNK_KEEP(bz2decompressor_obj);
         BZ2Decompressor* decomp = py::init_rooted(bz2decompressor_obj.make());  SNK_CHECK(193);
         bytes res;  SNK_KEEP(res);
         SNK_TRY {

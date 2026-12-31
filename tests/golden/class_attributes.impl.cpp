@@ -139,12 +139,9 @@ str kept()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Cell<Int>>) cell_obj, (py::stack<Cell<str>>) cell_obj_1, (Int) snk_u,
-            (Int) snk_u_1, (Int) get0_made_1, (Int) get0_made_2, (Int) count_1, (Int) snk_u_2,
-            (Int) snk_u_3, (str) snk_u_8, (str) kept_1, (str) snk_u_9, (str) snk_u_10);
 
-    py::stack<Cell<Int>> cell_obj;  SNK_KEEP(cell_obj);
-    py::stack<Cell<str>> cell_obj_1;  SNK_KEEP(cell_obj_1);
+    py::stack<Cell<Int>> cell_obj;
+    py::stack<Cell<str>> cell_obj_1;
     class_attributes::snk_h_class_CounterZd_made = 0;
     class_attributes::snk_h_class_CounterZd_total = 0.5;
     class_attributes::snk_h_class_CounterZd_last = py::stored_global<Counter*>(nullptr);
@@ -154,6 +151,10 @@ void snk_h_top()
     class_attributes::snk_h_class_CounterZd_big =
             py::stored_global<Int>(class_attributes::snk_h_class_CounterZd_made + 1);
     class_attributes::snk_h_class_OwnZd_made = 100;
+            SNK_ROOTS((py::stack<Cell<Int>>) cell_obj, (py::stack<Cell<str>>) cell_obj_1,
+                    (Int) snk_u, (Int) snk_u_1, (Int) get0_made_1, (Int) get0_made_2, (Int) count_1,
+                    (Int) snk_u_2, (Int) snk_u_3, (str) snk_u_8, (str) kept_1, (str) snk_u_9,
+                    (str) snk_u_10);
 
     py::print(class_attributes::snk_h_class_CounterZd_made,
             class_attributes::snk_h_class_CounterZd_big);  SNK_CHECK_GC(44);
@@ -209,9 +210,9 @@ void snk_h_top()
     py::print(class_attributes::snk_h_class_CounterZd_names,
             class_attributes::snk_h_class_CounterZd_made);  SNK_CHECK_GC(59);
     class_attributes::snk_h_class_CellZd_made = 0;
-    class_attributes::snk_h_class_LowZd_label = py::stored_global<str>("low");
+    class_attributes::snk_h_class_LowZd_label = py::stored_global<str>("low");  SNK_KEEP(cell_obj);
 
-    py::init(cell_obj.make(), 1);  SNK_GC();
+    py::init(cell_obj.make(), 1);  SNK_GC(); SNK_KEEP(cell_obj_1);
     py::init(cell_obj_1.make(), "a");  SNK_GC();
     py::print(class_attributes::snk_h_class_CellZd_made);  SNK_CHECK_GC(96);
     // L97: low = Low(1)

@@ -714,64 +714,64 @@ f 37 46 10 __init__
 55 15 return f"Node({self.name}, {self.kids})"
 f 50 58 14 __repr__
 61 18 def bfs(g: dict[str, list[str]], start: str) -> list[str]:
-68 19 seen = {start}
-69 20 out: list[str] = []
-70 21 q = deque([start])
-80 22 while q:
-84 23 n = q.popleft()
-85 24 out.append(n)
-90 25 for m in g[n]:
-93 26 if m not in seen:
-94 27 seen.add(m)
-95 28 q.append(m)
-100 29 return out
-f 62 101 18 bfs
-104 32 def total(q: deque[int]) -> int:
-109 33 return sum(q)
-l 114 118
-l 119 120
-f 105 122 32 total
-125 36 def drain(q: deque[tuple[int, str]]) -> None:
-132 37 while len(q) > 0:
-136 38 i, s = q.popleft()
-138 39 print(i, s)
-f 126 140 36 drain
-143 45 def remember(s: str) -> None:
-147 46 HISTORY.append(s)
-f 144 148 45 remember
-150 66 idx: defaultdict[str, deque[str]] = defaultdict(lambda: deque(maxlen=2))
-f 151 159 66 <lambda>
-162 4 from collections import Counter, OrderedDict, defaultdict, deque
-189 42 HISTORY: deque[str] = deque(maxlen=3)
-195 49 for w in "one two three four".split():
-204 50 remember(w)
-209 51 print(HISTORY, len(HISTORY))
-214 52 print(bfs({"a": ["b", "c"], "b": ["d"], "c": ["d"], "d": []}, "a"))
-219 53 print(total(collections.deque([1, 2, 3])))
-226 54 drain(deque([(1, "x"), (2, "y")]))
-232 55 n = Node("root")
-235 56 n.kids.append(Node("kid"))
-239 57 print(n, n.kids[0].name)
-245 58 opt: deque[int | None] = deque([1, None, 2])
-253 59 print(opt, None in opt, opt.index(None), opt.pop(), opt.pop())
-267 60 fl = deque([1.5, 2.0])
-273 61 fl.append(3.25)
-275 62 print(fl, sum(fl, 0.0))
-l 282 291
-l 292 293
-300 63 inv: OrderedDict[str, Counter[str]] = OrderedDict()
-309 64 inv["x"] = Counter("aab")
-315 65 print(inv, inv["x"]["a"])
-323 66 idx: defaultdict[str, deque[str]] = defaultdict(lambda: deque(maxlen=2))
-332 67 for w in ["ab", "ac", "ad", "bb"]:
-338 68 idx[w[0]].append(w)
-349 69 print(dict(idx))
-355 70 if HISTORY:
-358 71 a, b = HISTORY[0], HISTORY[-1]
-368 72 print(a, b)
-372 73 gen = iter([3, 4])
-375 74 print(deque(gen), deque(HISTORY), deque(sorted(HISTORY)), deque(reversed(HISTORY)))
-l 387 390
-l 391 392
-f 163 404 1 <module>
-408 4 from collections import Counter, OrderedDict, defaultdict, deque
+66 19 seen = {start}
+67 20 out: list[str] = []
+68 21 q = deque([start])
+78 22 while q:
+82 23 n = q.popleft()
+83 24 out.append(n)
+88 25 for m in g[n]:
+91 26 if m not in seen:
+92 27 seen.add(m)
+93 28 q.append(m)
+98 29 return out
+f 62 99 18 bfs
+102 32 def total(q: deque[int]) -> int:
+107 33 return sum(q)
+l 112 116
+l 117 118
+f 103 120 32 total
+123 36 def drain(q: deque[tuple[int, str]]) -> None:
+130 37 while len(q) > 0:
+134 38 i, s = q.popleft()
+136 39 print(i, s)
+f 124 138 36 drain
+141 45 def remember(s: str) -> None:
+145 46 HISTORY.append(s)
+f 142 146 45 remember
+148 66 idx: defaultdict[str, deque[str]] = defaultdict(lambda: deque(maxlen=2))
+f 149 157 66 <lambda>
+160 4 from collections import Counter, OrderedDict, defaultdict, deque
+191 42 HISTORY: deque[str] = deque(maxlen=3)
+197 49 for w in "one two three four".split():
+206 50 remember(w)
+211 51 print(HISTORY, len(HISTORY))
+216 52 print(bfs({"a": ["b", "c"], "b": ["d"], "c": ["d"], "d": []}, "a"))
+221 53 print(total(collections.deque([1, 2, 3])))
+228 54 drain(deque([(1, "x"), (2, "y")]))
+234 55 n = Node("root")
+237 56 n.kids.append(Node("kid"))
+241 57 print(n, n.kids[0].name)
+247 58 opt: deque[int | None] = deque([1, None, 2])
+255 59 print(opt, None in opt, opt.index(None), opt.pop(), opt.pop())
+269 60 fl = deque([1.5, 2.0])
+275 61 fl.append(3.25)
+277 62 print(fl, sum(fl, 0.0))
+l 284 293
+l 294 295
+302 63 inv: OrderedDict[str, Counter[str]] = OrderedDict()
+311 64 inv["x"] = Counter("aab")
+317 65 print(inv, inv["x"]["a"])
+325 66 idx: defaultdict[str, deque[str]] = defaultdict(lambda: deque(maxlen=2))
+334 67 for w in ["ab", "ac", "ad", "bb"]:
+340 68 idx[w[0]].append(w)
+351 69 print(dict(idx))
+357 70 if HISTORY:
+360 71 a, b = HISTORY[0], HISTORY[-1]
+370 72 print(a, b)
+374 73 gen = iter([3, 4])
+377 74 print(deque(gen), deque(HISTORY), deque(sorted(HISTORY)), deque(reversed(HISTORY)))
+l 390 393
+l 394 395
+f 161 407 1 <module>
+411 4 from collections import Counter, OrderedDict, defaultdict, deque

@@ -387,6 +387,9 @@ void snk_h_top()
     static constinit const py::dyn::Site site_l_2{"l"};
     static constinit const py::dyn::Site site_f_1{"f"};
     static constinit const py::dyn::Site site_f_2{"f"};
+    py::stack<D> d_obj;
+    static constinit const py::dyn::Site site_update_1{"update"};
+    static constinit const py::dyn::Site site_update_2{"update"};
             SNK_ROOTS((py::stack<D>) d_obj, (D*) d_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
                     (Any) held21, (Any) tmp_4, (Any) tmp_5, (Any) held21_2, (Any) tmp_6,
                     (Any) tmp_7, (Any) tmp_8, (Any) held21_3, (Any) tmp_9, (Any) tmp_10,
@@ -396,9 +399,6 @@ void snk_h_top()
                     (X*) x_1, (X*) x_2, (Any) tmp_17, (X*) x_3, (Any) aug_item39_37, (X*) x_4,
                     (X*) x_5, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (X*) x_6, (Any) tmp_21,
                     (Any) tmp_22, (X*) x_7);
-    py::stack<D> d_obj;  SNK_KEEP(d_obj);
-    static constinit const py::dyn::Site site_update_1{"update"};
-    static constinit const py::dyn::Site site_update_2{"update"};
     ::snk::_dyn_bases::snk_h_init();
     ::snk::_dyn_collections::snk_h_init();
     dynamic_below_dict_rebound::d = py::stored_global<Any>(py::dyn::unbound());
@@ -441,7 +441,7 @@ void snk_h_top()
             : py::dyn::callmethod(site_f_2, tmp_9,
             {py::box(list<Any>{tmp_10, dynamic_below_dict_rebound::d})}));  SNK_CHECK_GC(21);
     Any tmp_11 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("q")), py::box(Int(1))});
-            SNK_KEEP(tmp_11); SNK_CHECK_GC(21);
+            SNK_KEEP(tmp_11); SNK_CHECK_GC(21); SNK_KEEP(d_obj);
     D* d_2 = py::init_rooted(d_obj.make(), tuple_of<Any>{tmp_11});  SNK_CHECK_GC(21);
     str _str_1 = d_2->str_();  SNK_KEEP(_str_1); SNK_CHECK(21);
     py::print(_str_1);  SNK_CHECK_GC(21);

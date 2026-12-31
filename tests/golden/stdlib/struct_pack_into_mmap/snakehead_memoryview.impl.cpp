@@ -926,15 +926,16 @@ bool memoryview::_same_bytes(std::variant<bytearray, bytes> other)
 {
     SNK_LIB_FRAME(bool);
 
+    py::stack<memoryview> memoryview_obj;
     if (this->_released) {
         return false;
     }
     if (this->_kind != 1) {
                 SNK_ROOTS_IN(py::ctx(), this, other, (py::stack<memoryview>) memoryview_obj,
                         (list<Int>) tolist_1);
-        py::stack<memoryview> memoryview_obj;  SNK_KEEP(memoryview_obj);
         // L472: return self.tolist() == memoryview(other).tolist()
-        list<Int> tolist_1 = tolist();  SNK_KEEP(tolist_1); SNK_CHECK(472);
+        list<Int> tolist_1 = tolist();
+                SNK_KEEP(tolist_1); SNK_CHECK(472); SNK_KEEP(memoryview_obj);
         memoryview* memoryview_1 = py::init_rooted(memoryview_obj.make(),
                 std::visit([](const auto& x) {
                  return std::variant<Memory*, bytearray, bytes, memoryview*>{

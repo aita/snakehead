@@ -84,21 +84,22 @@ SNK_SMALL const py::Descriptor* plain(const py::Descriptor* cls)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<A>) a_obj, (py::stack<B>) b_obj, (py::stack<Q>) q_obj,
-            (py::stack<Base>) base_obj, (py::stack<A>) a_obj_1, (py::stack<P>) p_obj,
-            (py::stack<P>) p_obj_1, (fn<const py::Descriptor*(const py::Descriptor*)>) tagged_1,
-            (fn<const py::Descriptor*(const py::Descriptor*)>) tagged_2, (list<str>) snk_u,
-            (list<str>) comp, (py::shadow::ErasedWide) held, (str) k,
-            (const py::Descriptor*) item_1, (const py::Descriptor*) tcall_type, (str) print_arg0,
-            (P*) print_arg1, (Int) print_arg2);
 
-    py::stack<A> a_obj;  SNK_KEEP(a_obj);
-    py::stack<B> b_obj;  SNK_KEEP(b_obj);
-    py::stack<Q> q_obj;  SNK_KEEP(q_obj);
-    py::stack<Base> base_obj;  SNK_KEEP(base_obj);
-    py::stack<A> a_obj_1;  SNK_KEEP(a_obj_1);
-    py::stack<P> p_obj;  SNK_KEEP(p_obj);
-    py::stack<P> p_obj_1;  SNK_KEEP(p_obj_1);
+    py::stack<A> a_obj;
+    py::stack<B> b_obj;
+    py::stack<Q> q_obj;
+    py::stack<Base> base_obj;
+    py::stack<A> a_obj_1;
+    py::stack<P> p_obj;
+    py::stack<P> p_obj_1;
+            SNK_ROOTS((py::stack<A>) a_obj, (py::stack<B>) b_obj, (py::stack<Q>) q_obj,
+                    (py::stack<Base>) base_obj, (py::stack<A>) a_obj_1, (py::stack<P>) p_obj,
+                    (py::stack<P>) p_obj_1,
+                    (fn<const py::Descriptor*(const py::Descriptor*)>) tagged_1,
+                    (fn<const py::Descriptor*(const py::Descriptor*)>) tagged_2, (list<str>) snk_u,
+                    (list<str>) comp, (py::shadow::ErasedWide) held, (str) k,
+                    (const py::Descriptor*) item_1, (const py::Descriptor*) tcall_type,
+                    (str) print_arg0, (P*) print_arg1, (Int) print_arg2);
 
     decorators_classes::registry = py::stored_global<dict<str, const py::Descriptor*>>(
             dict<str, const py::Descriptor*>());  SNK_GC();
@@ -145,13 +146,17 @@ void snk_h_top()
             SNK_REQUIRE(decorators_classes::registry.item(k, item_1), 66);  SNK_KEEP(item_1);
             const py::Descriptor* tcall_type = item_1;  SNK_KEEP(tcall_type);
 
-            if (tcall_type == &A::descriptor) {
+            if (tcall_type == &A::descriptor) {  SNK_KEEP(a_obj);
+
                 tcall_value = a_obj.make();
-            } else if (tcall_type == &B::descriptor) {
+            } else if (tcall_type == &B::descriptor) {  SNK_KEEP(b_obj);
+
                 tcall_value = b_obj.make();
-            } else if (tcall_type == &Q::descriptor) {
+            } else if (tcall_type == &Q::descriptor) {  SNK_KEEP(q_obj);
+
                 tcall_value = q_obj.make();
-            } else if (tcall_type == &Base::descriptor) {
+            } else if (tcall_type == &Base::descriptor) {  SNK_KEEP(base_obj);
+
                 tcall_value = base_obj.make();
             } else {
                 SNK_RAISE(py::exception_with<TypeError>(
@@ -167,10 +172,12 @@ void snk_h_top()
         }
     }
             SNK_DROP(tagged_1, tagged_2);
-    py::print(snk_u, comp, decorators_classes::order);  SNK_DROP(comp, snk_u); SNK_CHECK_GC(66);
+    py::print(snk_u, comp, decorators_classes::order);
+            SNK_DROP(comp, snk_u); SNK_CHECK_GC(66); SNK_KEEP(a_obj_1);
     // L67: print(A().hi(), P(2), P().x)
-    str print_arg0 = a_obj_1.make()->hi();  SNK_KEEP(print_arg0); SNK_GC();
-    P* print_arg1 = py::init_fresh(p_obj.make(), 2);  SNK_KEEP(print_arg1); SNK_GC();
+    str print_arg0 = a_obj_1.make()->hi();  SNK_KEEP(print_arg0); SNK_GC(); SNK_KEEP(p_obj);
+    P* print_arg1 = py::init_fresh(p_obj.make(), 2);
+            SNK_KEEP(print_arg1); SNK_GC(); SNK_KEEP(p_obj_1);
     Int print_arg2 = py::init_fresh(p_obj_1.make(), 1)->x;  SNK_KEEP(print_arg2); SNK_GC();
     py::print(print_arg0, py::text_of(print_arg1), print_arg2);
             SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(67);

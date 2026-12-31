@@ -64,16 +64,17 @@ void fill(list<Node*> into, Int n)
 void main()
 {
     SNK_DEF("main", 15, void);
-    SNK_ROOTS((py::stack<Node>) node_obj, (py::stack<Node>) node_obj_1, (Node*) b, (list<Int>) xs,
-            (list<Int>) ys, (list<Int>) zs, (dict<str, Int>) d, (set<Int>) s, (bytearray) ba,
-            (dict<Int, str>) seen, (str) item_1, (ValueError*) err, (list<Node*>) below,
-            (list<Node*>) keep, (list<Int>) comp, (Node*) x, (list<Int>) ids, (Int) k_from_1,
-            (Int) k_to_1, (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (set<Int>) tmp_3);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    py::stack<Node> node_obj_1;  SNK_KEEP(node_obj_1);
+    py::stack<Node> node_obj;
+    py::stack<Node> node_obj_1;
+            SNK_ROOTS(node_obj, (py::stack<Node>) node_obj_1, (Node*) b, (list<Int>) xs,
+                    (list<Int>) ys, (list<Int>) zs, (dict<str, Int>) d, (set<Int>) s,
+                    (bytearray) ba, (dict<Int, str>) seen, (str) item_1, (ValueError*) err,
+                    (list<Node*>) below, (list<Node*>) keep, (list<Int>) comp, (Node*) x,
+                    (list<Int>) ids, (Int) k_from_1, (Int) k_to_1, (py::RangeLoop<true>) k_range_1,
+                    (Int) k_big_1, (set<Int>) tmp_3);
     Node* a = py::init(node_obj.make(), 1);  SNK_GC();
-    Node* b = a;  SNK_KEEP(b);
+    Node* b = a;  SNK_KEEP(b, node_obj_1);
     Node* c = py::init(node_obj_1.make(), 1);  SNK_GC();
     py::print(py::id_of(a) == py::id_of(b), py::id_of(a) == py::id_of(c),
             py::id_of(a) != py::id_of(c));  SNK_GC();

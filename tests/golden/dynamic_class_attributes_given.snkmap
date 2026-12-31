@@ -51,9 +51,9 @@ f 218 229 44 each
 232 77 def f(c): c.n = 9
 f 233 238 77 f
 241 0 
-327 4 count = 0
-329 7 class A_0(P_0): pass
-332 8 class B_0(P_0): pass
+311 4 count = 0
+313 7 class A_0(P_0): pass
+316 8 class B_0(P_0): pass
 336 9 print(A_0.inc(), A_0.inc(), B_0.inc(), P_0.count, A_0.count, B_0.count, P_0.inc())
 348 14 def setup(cls, v): cls.value = v
 351 15 class A_1(P_1): pass

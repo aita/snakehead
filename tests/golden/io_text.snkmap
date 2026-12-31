@@ -2589,85 +2589,85 @@ l 1117 1127
 l 1140 1149
 f 875 1150 162 positions
 1153 202 def memory() -> None:
-1168 203 s = io.StringIO("line 1\nline 2\nrest")
-1173 204 print(s.read(3), s.tell(), repr(s.readline()), s.readlines(), s.seek(2), s.write("XY"), repr(s.getvalue()), s.tell(), s.seek(0, 2), s.write("!"))
-1190 205 print(s.truncate(4), s.tell(), repr(s.getvalue()), s.write("far"), repr(s.getvalue()), s.closed, s.readable(), s.writable(), s.seekable())
-1203 206 t = io.StringIO()
-1206 207 for i in range(5):
-1209 208 print("item", i, sep="=", file=t)
-1213 209 print(repr(t.getvalue()), t.seek(5), repr(t.read(4)), [x for x in t], repr(t.read()))
-l 1223 1226
-l 1227 1228
-1233 210 for newline in (None, "", "\n", "\r", "\r\n"):
-1238 211 u = io.StringIO("a\r\nb\rc\nd", newline=newline)
-1242 212 print(repr(newline), repr(u.getvalue()), u.readlines(), u.write("\n"), repr(u.getvalue()))
-1254 213 try:
-1255 214 s.seek(-1)
-l 1255 1256
-1257 216 fails("seek", e)
+1169 203 s = io.StringIO("line 1\nline 2\nrest")
+1174 204 print(s.read(3), s.tell(), repr(s.readline()), s.readlines(), s.seek(2), s.write("XY"), repr(s.getvalue()), s.tell(), s.seek(0, 2), s.write("!"))
+1191 205 print(s.truncate(4), s.tell(), repr(s.getvalue()), s.write("far"), repr(s.getvalue()), s.closed, s.readable(), s.writable(), s.seekable())
+1204 206 t = io.StringIO()
+1207 207 for i in range(5):
+1210 208 print("item", i, sep="=", file=t)
+1214 209 print(repr(t.getvalue()), t.seek(5), repr(t.read(4)), [x for x in t], repr(t.read()))
+l 1224 1227
+l 1228 1229
+1234 210 for newline in (None, "", "\n", "\r", "\r\n"):
+1240 211 u = io.StringIO("a\r\nb\rc\nd", newline=newline)
+1244 212 print(repr(newline), repr(u.getvalue()), u.readlines(), u.write("\n"), repr(u.getvalue()))
+1256 213 try:
+1257 214 s.seek(-1)
 l 1257 1258
-1259 217 try:
-1260 218 s.seek(1, 1)
-l 1260 1261
-1262 220 fails("seek", e)
+1259 216 fails("seek", e)
+l 1259 1260
+1261 217 try:
+1262 218 s.seek(1, 1)
 l 1262 1263
-1264 221 try:
-1265 222 s.fileno()
-l 1265 1266
-1267 224 fails("fileno", e)
+1264 220 fails("seek", e)
+l 1264 1265
+1266 221 try:
+1267 222 s.fileno()
 l 1267 1268
-1269 225 with s:
+1269 224 fails("fileno", e)
 l 1269 1270
-1271 227 try:
-1272 228 s.getvalue()
-l 1272 1273
-1274 230 fails("closed", e)
+1271 225 with s:
+l 1271 1272
+1273 227 try:
+1274 228 s.getvalue()
 l 1274 1275
-1276 231 b = io.BytesIO()
-1278 232 w = io.TextIOWrapper(b, encoding="latin-1", newline="\r\n", write_through=True)
-1282 233 print(w, w.write("né\n"), b.getvalue(), w.line_buffering)
-f 1154 1287 202 memory
-1290 236 def count(f: TextIO) -> int:
-1295 237 return sum(len(line) for line in f)
-l 1300 1303
-l 1304 1305
-f 1291 1307 236 count
-1310 240 def shout(f: IO[str], text: str) -> None:
-1314 241 f.write(text.upper() + "\n")
-f 1311 1315 240 shout
-1318 244 def main() -> None:
-1331 245 os.makedirs("build", exist_ok=True)
-1333 246 writing()
-1334 247 encodings()
-1335 248 line_ends()
-1336 249 positions()
-1337 250 memory()
-1338 251 put(b"ab\ncd\n")
-1342 252 with open(PATH) as f:
-1355 253 print(count(f), count(io.StringIO("xyz\n")))
-l 1351 1361
-1363 254 shout(sys.stdout, "loud")
-1365 255 print("between")
-1367 256 sys.stdout.write("no newline;")
-1371 257 sys.stdout.flush()   # (without it CPython writes the bytes before the text that waits)
-1375 258 sys.stdout.buffer.write(b" bytes\n")
-1379 259 print("flushed", flush=True)
-1383 260 print(sys.stdout.name, sys.stdout.mode, sys.stdout.encoding, sys.stdout.fileno(), sys.stdout.writable(), sys.stdout.readable())
-1399 261 out = sys.stdout
-1400 262 print("to a name", file=out)
-1401 263 put(b"x" * 8191 + b"\r\nnext\r\nlast")
-1405 264 with open(PATH, newline="\r\n") as f:
-1418 265 print(len(f.readline()), f.tell(), f.readline(), f.tell())
-l 1414 1424
-1425 266 put(b"x" * 8190 + b"\r\rabc\r\nlast")
-1429 267 with open(PATH, newline="\r\n") as f:
-1442 268 print(len(f.readline()), f.tell(), f.readline(), f.tell())
-l 1438 1448
-1449 269 os.remove(PATH)
-f 1319 1451 244 main
-1454 1 """Text files: encodings, error handlers, line ends, positions, and what they raise."""
-1459 4 import os
-1461 8 PATH = "build/io_text.tmp"
-1463 272 main()
-f 1455 1464 1 <module>
-1468 1 """Text files: encodings, error handlers, line ends, positions, and what they raise."""
+1276 230 fails("closed", e)
+l 1276 1277
+1278 231 b = io.BytesIO()
+1280 232 w = io.TextIOWrapper(b, encoding="latin-1", newline="\r\n", write_through=True)
+1284 233 print(w, w.write("né\n"), b.getvalue(), w.line_buffering)
+f 1154 1289 202 memory
+1292 236 def count(f: TextIO) -> int:
+1297 237 return sum(len(line) for line in f)
+l 1302 1305
+l 1306 1307
+f 1293 1309 236 count
+1312 240 def shout(f: IO[str], text: str) -> None:
+1316 241 f.write(text.upper() + "\n")
+f 1313 1317 240 shout
+1320 244 def main() -> None:
+1333 245 os.makedirs("build", exist_ok=True)
+1335 246 writing()
+1336 247 encodings()
+1337 248 line_ends()
+1338 249 positions()
+1339 250 memory()
+1340 251 put(b"ab\ncd\n")
+1344 252 with open(PATH) as f:
+1357 253 print(count(f), count(io.StringIO("xyz\n")))
+l 1353 1363
+1365 254 shout(sys.stdout, "loud")
+1367 255 print("between")
+1369 256 sys.stdout.write("no newline;")
+1373 257 sys.stdout.flush()   # (without it CPython writes the bytes before the text that waits)
+1377 258 sys.stdout.buffer.write(b" bytes\n")
+1381 259 print("flushed", flush=True)
+1385 260 print(sys.stdout.name, sys.stdout.mode, sys.stdout.encoding, sys.stdout.fileno(), sys.stdout.writable(), sys.stdout.readable())
+1401 261 out = sys.stdout
+1402 262 print("to a name", file=out)
+1403 263 put(b"x" * 8191 + b"\r\nnext\r\nlast")
+1407 264 with open(PATH, newline="\r\n") as f:
+1420 265 print(len(f.readline()), f.tell(), f.readline(), f.tell())
+l 1416 1426
+1427 266 put(b"x" * 8190 + b"\r\rabc\r\nlast")
+1431 267 with open(PATH, newline="\r\n") as f:
+1444 268 print(len(f.readline()), f.tell(), f.readline(), f.tell())
+l 1440 1450
+1451 269 os.remove(PATH)
+f 1321 1453 244 main
+1456 1 """Text files: encodings, error handlers, line ends, positions, and what they raise."""
+1461 4 import os
+1463 8 PATH = "build/io_text.tmp"
+1465 272 main()
+f 1457 1466 1 <module>
+1470 1 """Text files: encodings, error handlers, line ends, positions, and what they raise."""

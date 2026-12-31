@@ -4634,30 +4634,29 @@ void add_qname_closure_1::operator()(Any qname)
 Any _namespaces(Any elem, Any default_namespace)
 {
     SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), elem, default_namespace,
-            (py::stack<py::fn_object<fn<void(Any)>, add_qname_closure_1>>) add_qname_frame,
-            (Any) qnames, (Any) namespaces, (Any) tag, (Any) key, (Any) value, (Any) text,
-            (Any) _snk_elements_1, (py::dyn::Loop) loop_1, (QName*) tmp_2, (QName*) tmp_4,
-            (Any) item847_12, (py::dyn::Loop) loop_2, (QName*) tmp_12, (QName*) tmp_14,
-            (QName*) tmp_15, (QName*) tmp_17);
 
     py::stack<py::fn_object<fn<void(Any)>, add_qname_closure_1>> add_qname_frame;
-            SNK_KEEP(add_qname_frame);
     static constinit const py::dyn::Site site_tag_1{"tag"};
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_text_1{"text"};
 
-    Any qnames = py::dyn::unbound();  SNK_KEEP(qnames);
+    Any qnames = py::dyn::unbound();
 
-    Any namespaces = py::dyn::unbound();  SNK_KEEP(namespaces);
+    Any namespaces = py::dyn::unbound();
 
-    Any tag = py::dyn::unbound();  SNK_KEEP(tag);
+    Any tag = py::dyn::unbound();
 
-    Any key = py::dyn::unbound();  SNK_KEEP(key);
+    Any key = py::dyn::unbound();
 
-    Any value = py::dyn::unbound();  SNK_KEEP(value);
+    Any value = py::dyn::unbound();
 
-    Any text = py::dyn::unbound();  SNK_KEEP(text);
+    Any text = py::dyn::unbound();
+            SNK_ROOTS_IN(py::ctx(), elem, default_namespace,
+                    (py::stack<py::fn_object<fn<void(Any)>, add_qname_closure_1>>) add_qname_frame,
+                    qnames, namespaces, tag, key, value, text, (Any) _snk_elements_1,
+                    (py::dyn::Loop) loop_1, (QName*) tmp_2, (QName*) tmp_4, (Any) item847_12,
+                    (py::dyn::Loop) loop_2, (QName*) tmp_12, (QName*) tmp_14, (QName*) tmp_15,
+                    (QName*) tmp_17);
 
     qnames = py::dyn::run(py::dyn::Op(49), "dict_of", {Any(), Any()});
             SNK_KEEP(qnames); SNK_CHECK(802);
@@ -4670,6 +4669,7 @@ Any _namespaces(Any elem, Any default_namespace)
     if (tmp_1) {
         py::dyn::setitem(namespaces, default_namespace, py::box(str("")));  SNK_CHECK(807);
     }
+            SNK_KEEP(add_qname_frame);
 
     fn<void(Any)> add_qname = py::in_frame(
             add_qname_frame.make(add_qname_closure_1{namespaces, qnames, default_namespace}));
@@ -6461,12 +6461,12 @@ Any tostring(Any element, Any encoding, Any method, Any xml_declaration, Any def
         Any short_empty_elements)
 {
     SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), element, encoding, method, xml_declaration, default_namespace,
-            short_empty_elements, (py::stack<ElementTree>) elementtree_obj, (Any) stream);
 
-    py::stack<ElementTree> elementtree_obj;  SNK_KEEP(elementtree_obj);
+    py::stack<ElementTree> elementtree_obj;
     static constinit const py::dyn::Site site_getvalue_1{"getvalue"};
-    Any stream = py::dyn::unbound();  SNK_KEEP(stream);
+    Any stream = py::dyn::unbound();
+            SNK_ROOTS_IN(py::ctx(), element, encoding, method, xml_declaration, default_namespace,
+                    short_empty_elements, (py::stack<ElementTree>) elementtree_obj, stream);
     // L1181: stream = io.StringIO() if encoding == 'unicode' else io.BytesIO()
     bool tmp_1 = py::dyn::eq(encoding, py::box(str("unicode")));  SNK_CHECK(1181);
     Any value_1;
@@ -6478,7 +6478,7 @@ Any tostring(Any element, Any encoding, Any method, Any xml_declaration, Any def
     } else {
         value_1 = py::box(py::init_rooted(py::make<::snk::io::BytesIO>(), py::bytes_literal<"">()));
     }
-    stream = value_1;  SNK_KEEP(stream);
+    stream = value_1;  SNK_KEEP(stream, elementtree_obj);
     // L1182: ElementTree(element).write(stream, encoding,
     //                                   xml_declaration=xml_declaration,
     //                                   default_namespace=default_namespace,

@@ -23,7 +23,7 @@ f 88 101 19 add
 f 105 156 22 show
 159 5 class Base:
 177 8 scale: float = 1.5
-187 9 owner: "Base | None" = None
+184 9 owner: "Base | None" = None
 190 38 a, b, q = Base(), Low(), Quiet()
 199 39 print(a.show(), b.show(), q.show(), q.seen, b.seen)
 204 40 b.rename("B")
@@ -43,8 +43,8 @@ f 105 156 22 show
 269 48 print(
 271 55 setattr(q, "sides", 9)
 273 56 print(q.sides, Quiet.sides, Quiet().sides)
-293 57 xs = [a, b]
-295 58 xs[1].sides = 77
-298 59 print([x.sides for x in xs])
-f 178 313 1 <module>
-317 8 scale: float = 1.5
+294 57 xs = [a, b]
+296 58 xs[1].sides = 77
+299 59 print([x.sides for x in xs])
+f 178 314 1 <module>
+318 8 scale: float = 1.5

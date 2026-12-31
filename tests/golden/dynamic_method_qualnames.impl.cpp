@@ -117,10 +117,10 @@ Any lambda_closure_2::operator()()
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 31, Any);  SNK_ROOTS((py::stack<A>) a_obj, (Any) mk_1);
+    SNK_DEF("<lambda>", 31, Any);
 
-    py::stack<A> a_obj;  SNK_KEEP(a_obj);
-    static constinit const py::dyn::Site site_q_1{"q"};
+    py::stack<A> a_obj;
+    static constinit const py::dyn::Site site_q_1{"q"};  SNK_ROOTS(a_obj, (Any) mk_1);
     // L31: A().mk().q(4)
     Any mk_1 = a_obj.make()->mk();  SNK_KEEP(mk_1); SNK_CHECK_GC(31);
     Any tmp_1 = py::dyn::callmethod(site_q_1, mk_1, {py::box(Int(4))});
@@ -164,16 +164,7 @@ void snk_h_top()
     static constinit const py::dyn::Site site_qualname_9{"__qualname__"};
     static constinit const py::dyn::Site site_k_1{"k"};
     static constinit const py::dyn::Site site_qualname_10{"__qualname__"};
-            SNK_ROOTS((py::stack<A>) a_obj, (const py::Descriptor*) f_1, (Any) tmp_1, (Any) tmp_2,
-                    (Any) held28, (Any) tmp_3, (Any) held28_2, (Any) held28_3, (Any) tmp_4,
-                    (Any) held28_4, (Any) tmp_5, (Any) held28_5, (Any) tmp_6, (Any) held29,
-                    (Any) tmp_7, (Any) held29_2, (Any) tmp_8, (Any) held29_3, (Any) tmp_9,
-                    (Any) held29_4, (Any) outer_1, (Any) tmp_10, (Any) held30, (Any) tmp_11,
-                    (Any) held30_2, (Any) mk_1, (Any) tmp_12, (Any) held30_3, (Any) tmp_13,
-                    (Any) held30_4, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17,
-                    (Any) tmp_18, (py::shadow::ErasedWide) held, (Any) _dyn_bad_31_0_item_1,
-                    (Any) tmp_20, (str) snk_u, (Any) tmp_22, (str) snk_u_1, (Any) tmp_24);
-    py::stack<A> a_obj;  SNK_KEEP(a_obj);
+    py::stack<A> a_obj;
     static constinit const py::dyn::Site site_q_1{"q"};
     static constinit const py::dyn::Site site_qualname_11{"__qualname__"};
     static constinit const py::dyn::Site site_k_2{"k"};
@@ -189,8 +180,17 @@ void snk_h_top()
     dynamic_method_qualnames::snk_u_Zudyncls_AZd_In =
             py::stored_global<Any>(py::box(&snk_u_AZpIn::descriptor));  SNK_GC();
     // L27: B = f(); b = B()
-    const py::Descriptor* f_1 = dynamic_method_qualnames::f();  SNK_KEEP(f_1); SNK_CHECK(27);
-    dynamic_method_qualnames::B = py::stored_global<Any>(py::box(f_1));  SNK_GC();
+    const py::Descriptor* f_1 = dynamic_method_qualnames::f();  SNK_CHECK(27);
+    dynamic_method_qualnames::B = py::stored_global<Any>(py::box(f_1));  SNK_GC_WITH(f_1);
+            SNK_ROOTS((py::stack<A>) a_obj, f_1, (Any) tmp_1, (Any) tmp_2, (Any) held28,
+                    (Any) tmp_3, (Any) held28_2, (Any) held28_3, (Any) tmp_4, (Any) held28_4,
+                    (Any) tmp_5, (Any) held28_5, (Any) tmp_6, (Any) held29, (Any) tmp_7,
+                    (Any) held29_2, (Any) tmp_8, (Any) held29_3, (Any) tmp_9, (Any) held29_4,
+                    (Any) outer_1, (Any) tmp_10, (Any) held30, (Any) tmp_11, (Any) held30_2,
+                    (Any) mk_1, (Any) tmp_12, (Any) held30_3, (Any) tmp_13, (Any) held30_4,
+                    (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18,
+                    (py::shadow::ErasedWide) held, (Any) _dyn_bad_31_0_item_1, (Any) tmp_20,
+                    (str) snk_u, (Any) tmp_22, (str) snk_u_1, (Any) tmp_24);
     Any tmp_1 = py::dyn::call(dynamic_method_qualnames::B, {});  SNK_KEEP(tmp_1); SNK_CHECK(27);
     dynamic_method_qualnames::b = py::stored_global<Any>(tmp_1);  SNK_CHECK(27);
     // L28: print(b.g.__qualname__, B.g.__qualname__, B.__qualname__, b.g().__qualname__,
@@ -233,7 +233,8 @@ void snk_h_top()
     Any held30 = py::dyn::getattr(site_qualname_9, tmp_10);  SNK_KEEP(held30); SNK_CHECK(30);
     Any tmp_11 = py::dyn::getattr(site_k_1, py::box(py::make<snk_u_AZpIn>()));
             SNK_KEEP(tmp_11); SNK_CHECK_GC(30);
-    Any held30_2 = py::dyn::getattr(site_qualname_10, tmp_11);  SNK_KEEP(held30_2); SNK_CHECK(30);
+    Any held30_2 = py::dyn::getattr(site_qualname_10, tmp_11);
+            SNK_KEEP(held30_2); SNK_CHECK(30); SNK_KEEP(a_obj);
     Any mk_1 = a_obj.make()->mk();  SNK_KEEP(mk_1); SNK_CHECK_GC(30);
     Any tmp_12 = py::dyn::getattr(site_q_1, mk_1);  SNK_KEEP(tmp_12); SNK_CHECK(30);
     Any held30_3 = py::dyn::getattr(site_qualname_11, tmp_12);  SNK_KEEP(held30_3); SNK_CHECK(30);

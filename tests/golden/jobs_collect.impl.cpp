@@ -38,11 +38,9 @@ SNK_SMALL void N::init_(Int v)
 Int work(Int n)
 {
     SNK_DEF("work", 12, Int);
-    SNK_ROOTS((py::stack<N>) n_obj, (Int) t, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
-    py::stack<N> n_obj;  SNK_KEEP(n_obj);
-    Int t = 0;  SNK_KEEP(t);
+    py::stack<N> n_obj;
+    Int t = 0;
     // L14: for i in range(n):
     //          t += len([i, i + 1, i + 2])
     //          t += N(i).v % 2
@@ -52,26 +50,26 @@ Int work(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
+                SNK_GC_WITH(n, t, i_from_1, i_to_1, i_range_1);
+        Int i_big_1;  SNK_ROOTS((py::stack<N>) n_obj, t, i_range_1, i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(14);
             t = py::own::add<1>(t, py::len(list<Int>{i_big_1, i_big_1 + 1, i_big_1 + 2}));
-                    SNK_KEEP(t);
+                    SNK_KEEP(t, n_obj);
             // L16: t += N(i).v % 2
             N* n_1 = py::init_rooted(n_obj.make(), i_big_1);  SNK_CHECK(16);
             t = py::own::add<1>(t, Int(static_cast<std::int64_t>(n_1->v.low_bits() & 1ULL)));
                     SNK_KEEP(t);
         }
                 SNK_GC();
-    } else {
+    } else {  SNK_ROOTS((py::stack<N>) n_obj, t);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(14);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
-                t = py::own::add<1>(t, py::len(list<Int>{i, Int(i) + 1, Int(i) + 2}));  SNK_KEEP(t);
+                t = py::own::add<1>(t, py::len(list<Int>{i, Int(i) + 1, Int(i) + 2}));
+                        SNK_KEEP(t, n_obj);
                 // L16: t += N(i).v % 2
                 N* n_2 = py::init_rooted(n_obj.make(), i);  SNK_CHECK(16);
                 t = py::own::add<1>(t, Int(static_cast<std::int64_t>(n_2->v.low_bits() & 1ULL)));

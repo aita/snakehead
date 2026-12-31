@@ -853,10 +853,9 @@ template <class T> Optional<T> last_seen(list<T> xs)
     SNK_DEF("last_seen", 167, Optional<T>);
 
     py::Cell<Optional<T>>* seen = py::make<py::Cell<Optional<T>>>();
-            SNK_ROOTS(xs, seen,
-                    (py::stack<py::fn_object<fn<void(T)>, look_closure_0<T>>>) look_frame, (T) x);
-    py::stack<py::fn_object<fn<void(T)>, look_closure_0<T>>> look_frame;  SNK_KEEP(look_frame);
+    py::stack<py::fn_object<fn<void(T)>, look_closure_0<T>>> look_frame;
     seen->value = py::stored<Optional<T>>(seen, py::none_of<T>());
+            SNK_ROOTS(xs, seen, look_frame, (T) x);
 
     fn<void(T)> look = py::in_frame(look_frame.make(look_closure_0<T>{seen}));
 
@@ -955,17 +954,18 @@ template <class T> void lambda_closure_2<T>::trace_fields(py::Tracer&) const {}
 template <class T> void drive(str name, list<T> xs, fn<str(Optional<T>)> show)
 {
     SNK_DEF("drive", 196, void);
-    SNK_ROOTS(name, xs, show, (py::stack<Vector<T>>) vector_obj, (py::stack<Map<T>>) map_obj, (T) x,
-            (T) x_item_1, (Int) snk_u, (Optional<T>) at_2, (list<T>) seen, (Int) tmp_1,
-            (str) result_2, (Int) n, (Node<T>*) h, (Int) i, (str) result_4, (str) result_5,
-            (T) either_1, (T) counted219_16, (str) result_7, (str) result_8, (str) result_9,
-            (str) result_11, (str) result_12, (str) result_13, (str) result_15, (str) result_16,
-            (list<std::pair<str, Int>>) comp, (list<std::pair<Optional<T>, Int>>) tmp_5,
-            (py::shadow::ErasedWide) held, (list<bool>) comp_2, (Optional<T>) x_3,
-            (generic_optional::spaced<T>*) spaced_1, (str) result_19, (T) item_3, (str) result_21);
 
-    py::stack<Vector<T>> vector_obj;  SNK_KEEP(vector_obj);
-    py::stack<Map<T>> map_obj;  SNK_KEEP(map_obj);
+    py::stack<Vector<T>> vector_obj;
+    py::stack<Map<T>> map_obj;
+            SNK_ROOTS(name, xs, show, vector_obj, (py::stack<Map<T>>) map_obj, (T) x, (T) x_item_1,
+                    (Int) snk_u, (Optional<T>) at_2, (list<T>) seen, (Int) tmp_1, (str) result_2,
+                    (Int) n, (Node<T>*) h, (Int) i, (str) result_4, (str) result_5, (T) either_1,
+                    (T) counted219_16, (str) result_7, (str) result_8, (str) result_9,
+                    (str) result_11, (str) result_12, (str) result_13, (str) result_15,
+                    (str) result_16, (list<std::pair<str, Int>>) comp,
+                    (list<std::pair<Optional<T>, Int>>) tmp_5, (py::shadow::ErasedWide) held,
+                    (list<bool>) comp_2, (Optional<T>) x_3, (generic_optional::spaced<T>*) spaced_1,
+                    (str) result_19, (T) item_3, (str) result_21);
     Vector<T>* v = py::init_rooted(vector_obj.make(), 2);  SNK_CHECK_GC(197);
     T x = py::unset<T>();  SNK_KEEP(x);
     for (T x_item_1 : xs) {  SNK_KEEP(x_item_1); SNK_GC();
@@ -1027,7 +1027,7 @@ template <class T> void drive(str name, list<T> xs, fn<str(Optional<T>)> show)
                 SNK_DROP(result_4, result_5); SNK_CHECK(216);
         h = h->next;  SNK_KEEP(h);
     }
-            SNK_DROP(h);
+            SNK_DROP(h); SNK_KEEP(map_obj);
     Map<T>* m = py::init_rooted(map_obj.make());  SNK_CHECK_GC(218);
     std::int64_t count219_16 = 0;
     for (T counted219_16 : xs) {  SNK_KEEP(counted219_16); SNK_GC_POLL(219);

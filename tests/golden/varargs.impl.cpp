@@ -352,12 +352,9 @@ Int add_closure_0::operator()(tuple_of<Int> xs, Int extra)
 void nested()
 {
     SNK_DEF("nested", 121, void);
-    SNK_ROOTS((py::stack<py::fn_object<fn<Int(tuple_of<Int>, Int)>, add_closure_0>>) add_frame,
-            (Int) result_1, (Int) result_2, (Int) result_3);
 
     py::stack<py::fn_object<fn<Int(tuple_of<Int>, Int)>, add_closure_0>> add_frame;
-            SNK_KEEP(add_frame);
-    std::int64_t base = 100;
+    std::int64_t base = 100;  SNK_ROOTS(add_frame, (Int) result_1, (Int) result_2, (Int) result_3);
 
     fn<Int(tuple_of<Int>, Int)> add = py::in_frame(add_frame.make(add_closure_0{base}));
 
@@ -373,20 +370,21 @@ void nested()
 void main()
 {
     SNK_DEF("main", 130, void);
-    SNK_ROOTS((py::stack<Logger>) logger_obj, (Int) total_1, (Int) total_2, (list<Int>) nums,
-            (Int) total_4, (Int) total_5, (Int) total_6, (std::pair<Int, Int>) pair, (Int) total_8,
-            (str) describe_1, (str) describe_2, (std::tuple<Int, Int, Int>) stats_1,
-            (tuple_of<Int>) rest_1, (tuple_of<Int>) rest_2, (tuple_of<Int>) rest_3, (Int) forward_1,
-            (Int) pick_1, (tuple_of<Int>) t, (Int) snk_u, (list<Int>) snk_u_1, (list<Int>) snk_u_2,
-            (Logger*) lg, (tuple_of<str>) snk_u_4, (list<str>) comp_2, (str) s,
-            (varargs::Logger_numbers*) Logger_numbers_1, (list<Int>) comp_3, (Int) q,
-            (varargs::squares*) squares_1, (list<Int>) comp_4, (Int) q_2,
-            (varargs::squares*) squares_2, (std::pair<Int, Int>) xy,
-            (std::tuple<Int, Int, Int>) xyz, (str) point_1, (str) point_2, (str) point_3,
-            (str) point_4, (str) head_tail_1, (str) head_tail_2, (str) head_tail_3,
-            (str) head_tail_4);
 
-    py::stack<Logger> logger_obj;  SNK_KEEP(logger_obj);
+    py::stack<Logger> logger_obj;
+            SNK_ROOTS((py::stack<Logger>) logger_obj, (Int) total_1, (Int) total_2,
+                    (list<Int>) nums, (Int) total_4, (Int) total_5, (Int) total_6,
+                    (std::pair<Int, Int>) pair, (Int) total_8, (str) describe_1, (str) describe_2,
+                    (std::tuple<Int, Int, Int>) stats_1, (tuple_of<Int>) rest_1,
+                    (tuple_of<Int>) rest_2, (tuple_of<Int>) rest_3, (Int) forward_1, (Int) pick_1,
+                    (tuple_of<Int>) t, (Int) snk_u, (list<Int>) snk_u_1, (list<Int>) snk_u_2,
+                    (Logger*) lg, (tuple_of<str>) snk_u_4, (list<str>) comp_2, (str) s,
+                    (varargs::Logger_numbers*) Logger_numbers_1, (list<Int>) comp_3, (Int) q,
+                    (varargs::squares*) squares_1, (list<Int>) comp_4, (Int) q_2,
+                    (varargs::squares*) squares_2, (std::pair<Int, Int>) xy,
+                    (std::tuple<Int, Int, Int>) xyz, (str) point_1, (str) point_2, (str) point_3,
+                    (str) point_4, (str) head_tail_1, (str) head_tail_2, (str) head_tail_3,
+                    (str) head_tail_4);
     // L131: print(total(), total(1), total(1, 2, 3))
     Int total_1 = varargs::total(tuple_of<Int>());  SNK_KEEP(total_1); SNK_CHECK_GC(131);
     Int total_2 = varargs::total(tuple_of<Int>{1});  SNK_KEEP(total_2); SNK_CHECK(131);
@@ -468,7 +466,7 @@ void main()
     Logger* lg = py::init(py::make<Logger>(), "[x]", tuple_of<str>{"net", "io"});  SNK_KEEP(lg);
     lg->log(tuple_of<Part*>{py::init(py::make<Part>(), "hello"),
             py::init(py::make<Part>(), "world")}, 2);  SNK_CHECK(149);
-    lg->log(tuple_of<Part*>(), 0);  SNK_CHECK_GC(150);
+    lg->log(tuple_of<Part*>(), 0);  SNK_CHECK_GC(150); SNK_KEEP(logger_obj);
     // L151: print(Logger("[y]").tags, [s for s in lg.numbers(1, 2)], [q for q in squares(*nums)],
     //         [q for q in squares()])
     tuple_of<str> snk_u_4 = py::init(logger_obj.make(), "[y]", tuple_of<str>())->tags;

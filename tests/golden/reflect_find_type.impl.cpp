@@ -60,15 +60,15 @@ SNK_SMALL Int helper()
 void load(str name)
 {
     SNK_DEF("load", 31, void);
-    SNK_ROOTS(name, (py::stack<Echo>) echo_obj, (py::stack<Plugin>) plugin_obj,
-            (const py::Descriptor*) t, (const py::Descriptor*) ftype_value, (str) ftype_name,
-            (str) ftype_attr, (Plugin*) tcall_value, (const py::Descriptor*) tcall_type,
-            (Plugin*) p, (str) snk_u);
 
-    py::stack<Echo> echo_obj;  SNK_KEEP(echo_obj);
-    py::stack<Plugin> plugin_obj;  SNK_KEEP(plugin_obj);
+    py::stack<Echo> echo_obj;
+    py::stack<Plugin> plugin_obj;
     bool returning = false;
-    const py::Descriptor* t;
+    const py::Descriptor* t = nullptr;
+            SNK_ROOTS(name, (py::stack<Echo>) echo_obj, (py::stack<Plugin>) plugin_obj, t,
+                    (const py::Descriptor*) ftype_value, (str) ftype_name, (str) ftype_attr,
+                    (Plugin*) tcall_value, (const py::Descriptor*) tcall_type, (Plugin*) p,
+                    (str) snk_u);
     SNK_TRY {
         const py::Descriptor* ftype_value;
         // L33: t = reflect.find_type(name, Plugin)
@@ -155,10 +155,10 @@ void load(str name)
         // L40: p = t(7)
         const py::Descriptor* tcall_type = t;  SNK_KEEP(tcall_type);
         std::int64_t tcall_arg0 = 7;
-        if (tcall_type == &Echo::descriptor) {
+        if (tcall_type == &Echo::descriptor) {  SNK_KEEP(echo_obj);
             tcall_value = py::init(echo_obj.make(), py::small(tcall_arg0));
                     SNK_KEEP(tcall_value); SNK_GC();
-        } else if (tcall_type == &Plugin::descriptor) {
+        } else if (tcall_type == &Plugin::descriptor) {  SNK_KEEP(plugin_obj);
             tcall_value = py::init(plugin_obj.make(), py::small(tcall_arg0));
                     SNK_KEEP(tcall_value); SNK_GC();
         } else {

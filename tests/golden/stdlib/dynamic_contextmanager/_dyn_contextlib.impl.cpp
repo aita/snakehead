@@ -164,16 +164,14 @@ Any GeneratorContextManager::exit_(Any typ, Any value, Any traceback)
 Any inner_closure_1::operator()(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
 {
     SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), _dyn_args, _dyn_kwds,
-            (py::stack<GeneratorContextManager>) generatorcontextmanager_obj, (Any) result,
-            (Any) args, (Any) kwds, (Any) tmp_1);
 
     py::stack<GeneratorContextManager> generatorcontextmanager_obj;
-            SNK_KEEP(generatorcontextmanager_obj);
-    Any result = {};  SNK_KEEP(result);
+    Any result = {};
     bool returning = false;
-    Any args = py::box(_dyn_args);  SNK_KEEP(args);
-    Any kwds = py::box(_dyn_kwds);  SNK_KEEP(kwds);
+    Any args = py::box(_dyn_args);
+    Any kwds = py::box(_dyn_kwds);
+            SNK_ROOTS_IN(py::ctx(), _dyn_args, _dyn_kwds, generatorcontextmanager_obj, result, args,
+                    kwds, (Any) tmp_1);
     // L23: with GeneratorContextManager(self.func, self.args, self.kwds):
     //          return func(*args, **kwds)
     GeneratorContextManager* generatorcontextmanager_1 =

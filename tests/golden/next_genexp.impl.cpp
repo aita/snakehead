@@ -145,14 +145,14 @@ void main()
     SNK_DEF("main", 38, void);
 
     py::Cell<Int>* n = py::make<py::Cell<Int>>();
-            SNK_ROOTS(n, (py::stack<py::fn_object<fn<bool(Int)>, inc_closure_0>>) inc_frame,
-                    (Int) part_next, (list<Int>) part_iterable_2, (Int) part_default_2,
-                    (list<Int>) comp_2, (Int) x_2, (Int) part_next_2, (list<K*>) ks, (K*) held54,
-                    (K*) held54_2, (Optional<std::pair<Int, Int>>) pair_1,
-                    (Optional<std::pair<Int, Int>>) pair_2, (Int) part_next_3, (Int) part_next_4,
-                    (str) part_next_5, (Optional<Int>) part_next_6);
-    py::stack<py::fn_object<fn<bool(Int)>, inc_closure_0>> inc_frame;  SNK_KEEP(inc_frame);
+    py::stack<py::fn_object<fn<bool(Int)>, inc_closure_0>> inc_frame;
     n->value = 0;
+            SNK_ROOTS(n, inc_frame, (Int) part_next, (list<Int>) part_iterable_2,
+                    (Int) part_default_2, (list<Int>) comp_2, (Int) x_2, (Int) part_next_2,
+                    (list<K*>) ks, (K*) held54, (K*) held54_2,
+                    (Optional<std::pair<Int, Int>>) pair_1, (Optional<std::pair<Int, Int>>) pair_2,
+                    (Int) part_next_3, (Int) part_next_4, (str) part_next_5,
+                    (Optional<Int>) part_next_6);
 
     fn<bool(Int)> inc = py::in_frame(inc_frame.make(inc_closure_0{n}));
 

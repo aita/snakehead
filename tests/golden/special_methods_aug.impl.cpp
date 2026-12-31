@@ -231,14 +231,14 @@ SNK_SMALL Bag* get(Bag* b)
 void once()
 {
     SNK_DEF("once", 107, void);
-    SNK_ROOTS((py::stack<Holder>) holder_obj, (py::stack<Bag>) bag_obj,
-            (::snk::collections::Counter<str>*) old,
-            (::snk::collections::Counter<str>*) object111_4, (Int) aug_item111_4,
-            (::snk::collections::Counter<str>*) print_arg1,
-            (::snk::collections::Counter<str>*) object116_4, (Bag*) bag, (Bag*) aug_item119_4);
 
-    py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
-    py::stack<Bag> bag_obj;  SNK_KEEP(bag_obj);
+    py::stack<Holder> holder_obj;
+    py::stack<Bag> bag_obj;
+            SNK_ROOTS(holder_obj, (py::stack<Bag>) bag_obj, (::snk::collections::Counter<str>*) old,
+                    (::snk::collections::Counter<str>*) object111_4, (Int) aug_item111_4,
+                    (::snk::collections::Counter<str>*) print_arg1,
+                    (::snk::collections::Counter<str>*) object116_4, (Bag*) bag,
+                    (Bag*) aug_item119_4);
     Holder* h = py::init_rooted(holder_obj.make());  SNK_CHECK_GC(109);
     ::snk::collections::Counter<str>* old = h->c;  SNK_KEEP(old);
     ::snk::collections::Counter<str>* object111_4 = h->c;  SNK_KEEP(object111_4);
@@ -250,7 +250,7 @@ void once()
     // L112: print(old, h.c)
     ::snk::collections::Counter<str>* print_arg1 = h->c;  SNK_KEEP(print_arg1);
     py::print(py::text_of(old), py::text_of(print_arg1));
-            SNK_DROP(old, print_arg1); SNK_CHECK_GC(112);
+            SNK_DROP(old, print_arg1); SNK_CHECK_GC(112); SNK_KEEP(bag_obj);
     Bag* b = py::init(bag_obj.make(), list<Int>{0, 0, 0});  SNK_GC();
     Int key114_6 = special_methods_aug::i;
     Int aug_item114_4 = b->snk_u_ZuZugetitem_Zu(key114_6);  SNK_CHECK(114);
@@ -279,41 +279,41 @@ void once()
 void plain()
 {
     SNK_DEF("plain", 123, void);
-    SNK_ROOTS((py::stack<V>) v_obj, (py::stack<V>) v_obj_1, (py::stack<V>) v_obj_2,
-            (py::stack<Outer>) outer_obj, (py::stack<V>) v_obj_3, (py::stack<V>) v_obj_4,
-            (py::stack<V>) v_obj_5, (V*) a, (V*) b, (Int) snk_u, (Int) snk_u_1, (Int) snk_u_2,
-            (Int) snk_u_3, (V*) _invert_1, (Holder*) object129_4, (V*) aug_item129_4,
-            (Holder*) object130_4, (Bag*) aug_item130_4, (list<V*>) vs, (V*) aug_item133_4,
-            (dict<str, V*>) ds, (V*) aug_item135_4, (V*) item_2,
-            (::snk::collections::deque<Int>*) d, (list<::snk::collections::deque<Int>*>) m,
-            (::snk::collections::deque<Int>*) aug_item139_4,
-            (dict<str, ::snk::collections::deque<Int>*>) k,
-            (::snk::collections::deque<Int>*) aug_item141_4);
 
-    py::stack<V> v_obj;  SNK_KEEP(v_obj);
-    py::stack<V> v_obj_1;  SNK_KEEP(v_obj_1);
-    py::stack<V> v_obj_2;  SNK_KEEP(v_obj_2);
-    py::stack<Outer> outer_obj;  SNK_KEEP(outer_obj);
-    py::stack<V> v_obj_3;  SNK_KEEP(v_obj_3);
-    py::stack<V> v_obj_4;  SNK_KEEP(v_obj_4);
-    py::stack<V> v_obj_5;  SNK_KEEP(v_obj_5);
+    py::stack<V> v_obj;
+    py::stack<V> v_obj_1;
+    py::stack<V> v_obj_2;
+    py::stack<Outer> outer_obj;
+    py::stack<V> v_obj_3;
+    py::stack<V> v_obj_4;
+    py::stack<V> v_obj_5;
+            SNK_ROOTS(v_obj, (py::stack<V>) v_obj_1, (py::stack<V>) v_obj_2,
+                    (py::stack<Outer>) outer_obj, (py::stack<V>) v_obj_3, (py::stack<V>) v_obj_4,
+                    (py::stack<V>) v_obj_5, (V*) a, (V*) b, (Int) snk_u, (Int) snk_u_1,
+                    (Int) snk_u_2, (Int) snk_u_3, (V*) _invert_1, (Holder*) object129_4,
+                    (V*) aug_item129_4, (Holder*) object130_4, (Bag*) aug_item130_4, (list<V*>) vs,
+                    (V*) aug_item133_4, (dict<str, V*>) ds, (V*) aug_item135_4, (V*) item_2,
+                    (::snk::collections::deque<Int>*) d, (list<::snk::collections::deque<Int>*>) m,
+                    (::snk::collections::deque<Int>*) aug_item139_4,
+                    (dict<str, ::snk::collections::deque<Int>*>) k,
+                    (::snk::collections::deque<Int>*) aug_item141_4);
     V* a = py::init(v_obj.make(), 1);  SNK_KEEP(a); SNK_GC();
-    V* b = a;  SNK_KEEP(b);
+    V* b = a;  SNK_KEEP(b, v_obj_1);
     a = a->operator+(py::init(v_obj_1.make(), 2));  SNK_KEEP(a); SNK_CHECK_GC(126);
     // L127: print(a.n, b.n, (-a).n, (+V(-4)).n, (~a).n)
     Int snk_u = a->n;  SNK_KEEP(snk_u);
     Int snk_u_1 = b->n;  SNK_KEEP(snk_u_1); SNK_DROP(b);
     V* _neg_1 = a->snk_u_ZuZuneg_Zu();  SNK_CHECK(127);
-    Int snk_u_2 = _neg_1->n;  SNK_KEEP(snk_u_2);
+    Int snk_u_2 = _neg_1->n;  SNK_KEEP(snk_u_2, v_obj_2);
     V* _pos_1 = py::init(v_obj_2.make(), -4)->snk_u_ZuZupos_Zu();
             SNK_CHECK(127); SNK_GC_WITH(_pos_1);
     Int snk_u_3 = _pos_1->n;  SNK_KEEP(snk_u_3);
     V* _invert_1 = a->snk_u_ZuZuinvert_Zu();  SNK_KEEP(_invert_1); SNK_CHECK(127);
     py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, _invert_1->n);
-            SNK_DROP(_invert_1); SNK_CHECK_GC(127);
+            SNK_DROP(_invert_1); SNK_CHECK_GC(127); SNK_KEEP(outer_obj);
     Outer* o = py::init_rooted(outer_obj.make());  SNK_CHECK_GC(128);
     Holder* object129_4 = o->h;  SNK_KEEP(object129_4);
-    V* aug_item129_4 = object129_4->v;  SNK_KEEP(aug_item129_4);
+    V* aug_item129_4 = object129_4->v;  SNK_KEEP(aug_item129_4, v_obj_3);
     aug_item129_4 = aug_item129_4->operator+(py::init(v_obj_3.make(), 4));
             SNK_KEEP(aug_item129_4); SNK_CHECK_GC(129);
     object129_4->v = aug_item129_4;  SNK_DROP(aug_item129_4, object129_4);
@@ -323,7 +323,7 @@ void plain()
     object130_4->bag = aug_item130_4;  SNK_DROP(aug_item130_4, object130_4);
     py::print(o->h->v->n, o->h->bag->xs);  SNK_CHECK_GC(131);
     list<V*> vs{py::init(py::make<V>(), 1), py::init(py::make<V>(), 2)};  SNK_KEEP(vs);
-    V* aug_item133_4 = vs[-1];  SNK_KEEP(aug_item133_4);
+    V* aug_item133_4 = vs[-1];  SNK_KEEP(aug_item133_4, v_obj_4);
     aug_item133_4 = aug_item133_4->operator+(py::init(v_obj_4.make(), 10));
             SNK_KEEP(aug_item133_4); SNK_CHECK_GC(133);
     vs.set(-1, aug_item133_4);  SNK_DROP(aug_item133_4);
@@ -331,7 +331,7 @@ void plain()
     // L135: ds["a"] += V(5)
     V* item_1 = nullptr;
     SNK_REQUIRE(ds.item("a", item_1), 135);
-    V* aug_item135_4 = item_1;  SNK_KEEP(aug_item135_4);
+    V* aug_item135_4 = item_1;  SNK_KEEP(aug_item135_4, v_obj_5);
     aug_item135_4 = aug_item135_4->operator+(py::init(v_obj_5.make(), 5));
             SNK_KEEP(aug_item135_4); SNK_CHECK_GC(135);
     ds.set("a", aug_item135_4);  SNK_DROP(aug_item135_4);
@@ -377,11 +377,11 @@ void plain()
 void main()
 {
     SNK_DEF("main", 145, void);
-    SNK_ROOTS((py::stack<Holder>) holder_obj, (Bag*) tested152_7, (Bag*) tested155_20, (str) snk_u,
-            (Bag*) tested155_44, (Bag*) tested155_65, (Int) n, (Bag*) tested157_10,
-            (Bag*) aug_item161_8);
 
-    py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
+    py::stack<Holder> holder_obj;
+            SNK_ROOTS((py::stack<Holder>) holder_obj, (Bag*) tested152_7, (Bag*) tested155_20,
+                    (str) snk_u, (Bag*) tested155_44, (Bag*) tested155_65, (Int) n,
+                    (Bag*) tested157_10, (Bag*) aug_item161_8);
     special_methods_aug::once();  SNK_CHECK(146);
     special_methods_aug::plain();  SNK_CHECK(147);
     // L148: print(truth())
@@ -390,7 +390,7 @@ void main()
     special_methods_aug::drop();
     // L150: print(truth())
     str truth_2 = special_methods_aug::truth();  SNK_CHECK(150);
-    py::print(truth_2);  SNK_CHECK_GC(150);
+    py::print(truth_2);  SNK_CHECK_GC(150); SNK_KEEP(holder_obj);
     Holder* h = py::init_rooted(holder_obj.make());  SNK_CHECK_GC(151);
     // L152: if h.opt:
     //           print("some")

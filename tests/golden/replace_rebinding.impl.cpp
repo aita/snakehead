@@ -60,10 +60,9 @@ P* local()
     SNK_DEF("local", 22, P*);
 
     py::Cell<P*>* p = py::make<py::Cell<P*>>();
-            SNK_ROOTS((py::stack<py::fn_object<fn<Int()>, change_closure_0>>) change_frame,
-                    (P*) part_replaced);
-    py::stack<py::fn_object<fn<Int()>, change_closure_0>> change_frame;  SNK_KEEP(change_frame);
+    py::stack<py::fn_object<fn<Int()>, change_closure_0>> change_frame;
     p->value = py::stored<P*>(p, py::init_fresh(py::make<P>(), 3, 4));
+            SNK_ROOTS(change_frame, (P*) part_replaced);
 
     fn<Int()> change = py::in_frame(change_frame.make(change_closure_0{p}));
 
@@ -80,13 +79,13 @@ P* local()
 void main()
 {
     SNK_DEF("main", 33, void);
-    SNK_ROOTS((py::stack<P>) p_obj, (P*) part_replaced, (P*) print_arg0, (P*) print_arg1,
-            (P*) print_arg2);
 
-    py::stack<P> p_obj;  SNK_KEEP(p_obj);
+    py::stack<P> p_obj;
     // L34: print(replace(origin, x=move()), origin, local())
-    P* part_replaced = replace_rebinding::origin;  SNK_KEEP(part_replaced);
-    Int move_1 = replace_rebinding::move();
+    P* part_replaced = replace_rebinding::origin;
+            SNK_ROOTS((py::stack<P>) p_obj, part_replaced, (P*) print_arg0, (P*) print_arg1,
+                    (P*) print_arg2);
+    Int move_1 = replace_rebinding::move();  SNK_KEEP(p_obj);
     P* part_replaced_result = py::init_fresh(p_obj.make(), move_1, part_replaced->y);
             SNK_DROP(part_replaced); SNK_GC_WITH(part_replaced_result);
     P* print_arg0 = part_replaced_result;  SNK_KEEP(print_arg0);

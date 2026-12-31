@@ -2694,17 +2694,17 @@ l 2366 2366
 2369 498 raise
 l 2367 2371
 2376 477 def _clear(name: str, ignore_errors: bool, repeated: bool) -> None:
-2386 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
-2388 499 _remove_tree(name, onexc=onexc)
-2393 502 def _resetperms(path: str) -> None:
-2399 503 if not os.path.islink(path):
-2403 504 os.chmod(path, 0o700)
-2413 19 import os
-2419 24 from io import BufferedRandom, FileIO, TextIOWrapper, UnsupportedOperation
-2420 25 from shutil import rmtree as _remove_tree
-2423 39 _BINARY = lib.sys_open_flag(11)
-2427 44 tempdir: str | None = None
-2432 19 import os
+2382 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
+2384 499 _remove_tree(name, onexc=onexc)
+2389 502 def _resetperms(path: str) -> None:
+2395 503 if not os.path.islink(path):
+2399 504 os.chmod(path, 0o700)
+2409 19 import os
+2415 24 from io import BufferedRandom, FileIO, TextIOWrapper, UnsupportedOperation
+2416 25 from shutil import rmtree as _remove_tree
+2419 39 _BINARY = lib.sys_open_flag(11)
+2423 44 tempdir: str | None = None
+2428 19 import os
 file io_in_scope.cppm io_in_scope.py
 33 25 class Holder:
 46 31 class Outer:
@@ -2791,7 +2791,7 @@ f 339 425 70 held
 442 108 return lambda: d.name
 f 434 443 106 maker
 446 111 def indirect() -> None:
-454 112 g = workdir()
+451 112 g = workdir()
 455 113 p = next(g)
 457 114 named: Named = Job()
 459 115 q = named.path()

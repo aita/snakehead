@@ -327,10 +327,10 @@ f 136 144 57 shadow
 176 90 p = P([1, 2])
 178 91 print(d, e, p, dc.replace(p, xs=[5]), Color.RED, Color.BLUE.value)
 185 92 print(Q(1, None), first([3, 4]), apply(lambda x: x + 1, [1, 2]), shadow([4], 5), go(C(), UserId(3), "t.a"))
-192 93 k = Clock(4)
-193 94 print(k.t, Noted().note, Named.enum, Named.double)
-195 95 with C() as c:
-199 96 print(c.run())
-l 197 200
-202 95 with C() as c:
-f 158 203 87 main
+194 93 k = Clock(4)
+195 94 print(k.t, Noted().note, Named.enum, Named.double)
+197 95 with C() as c:
+201 96 print(c.run())
+l 199 202
+204 95 with C() as c:
+f 158 205 87 main

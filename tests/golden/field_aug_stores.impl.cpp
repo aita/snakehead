@@ -54,11 +54,11 @@ void main()
 
     py::Cell<str>* text = py::make<py::Cell<str>>();
     py::Cell<bytearray>* data = py::make<py::Cell<bytearray>>();
-            SNK_ROOTS(text, data, (py::stack<Box>) box_obj,
+    py::stack<Box> box_obj;
+    py::stack<py::fn_object<fn<void()>, grow_closure_0>> grow_frame;
+            SNK_ROOTS(text, data, box_obj,
                     (py::stack<py::fn_object<fn<void()>, grow_closure_0>>) grow_frame,
                     (py::shadow::ErasedWide) held, (bytearray) alias);
-    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
-    py::stack<py::fn_object<fn<void()>, grow_closure_0>> grow_frame;  SNK_KEEP(grow_frame);
     Box* box = py::init_rooted(box_obj.make());  SNK_CHECK_GC(21);
     auto held = std::pair<bytearray, list<Int>>{box->ba, box->l};  SNK_KEEP(held);
     auto& [ba, l] = held;
@@ -77,7 +77,7 @@ void main()
     text->value = py::stored<str>(text, "c");
     data->value = py::stored<bytearray>(data, bytearray::of_view(py::bytes_literal<"d">()));
             SNK_GC();
-    bytearray alias = data->value;  SNK_KEEP(alias);
+    bytearray alias = data->value;  SNK_KEEP(alias, grow_frame);
 
     fn<void()> grow = py::in_frame(grow_frame.make(grow_closure_0{text, data}));
 

@@ -110,13 +110,9 @@ Int _decorated_inner_closure_4::operator()(Int x)
 Int outer(Int k)
 {
     SNK_DEF("outer", 41, Int);
-    SNK_ROOTS(
-            (
-            py::stack<py::fn_object<fn<fn<Int(Int)>(fn<Int(Int)>)>,
-            scaled_closure_3>>) scaled_frame, (fn<Int(Int)>) inner, (Int) result_2);
 
     py::stack<py::fn_object<fn<fn<Int(Int)>(fn<Int(Int)>)>, scaled_closure_3>> scaled_frame;
-            SNK_KEEP(scaled_frame);
+            SNK_ROOTS(scaled_frame, (fn<Int(Int)>) inner, (Int) result_2);
     fn<fn<Int(Int)>(fn<Int(Int)>)> scaled = py::in_frame(scaled_frame.make(scaled_closure_3{k}));
 
     fn<Int(Int)> _decorated_inner = _decorated_inner_closure_4{k};

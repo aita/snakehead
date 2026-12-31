@@ -271,8 +271,7 @@ str shared(std::variant<Int, str> v_arg)
 
     py::Cell<std::variant<Int, str>>* v = py::make<py::Cell<std::variant<Int, str>>>();
     v->value = py::shaded(v_arg);
-            SNK_ROOTS(v, (py::stack<py::fn_object<fn<void()>, swap_closure_0>>) swap_frame);
-    py::stack<py::fn_object<fn<void()>, swap_closure_0>> swap_frame;  SNK_KEEP(swap_frame);
+    py::stack<py::fn_object<fn<void()>, swap_closure_0>> swap_frame;  SNK_ROOTS(v, swap_frame);
     fn<void()> swap = py::in_frame(swap_frame.make(swap_closure_0{v}));
 
     swap();  SNK_GC();
@@ -338,16 +337,17 @@ Int tried(Color c, str s)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Box>) box_obj, (py::stack<Box>) box_obj_1, (py::stack<A>) a_obj,
-            (py::stack<B>) b_obj, (py::shadow::ErasedWide) held, (Color) c_item_1, (Color) c_9,
-            (str) snk_u_7, (str) snk_u_8, (list<str>) comp, (py::shadow::ErasedWide) held_2,
-            (Color) c, (Int) generic_1, (str) generic_2, (Int) generic_3, (str) shared_1,
-            (str) loop_1, (str) loop_2, (str) loop_3, (Int) tried_1, (Int) tried_2);
 
-    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
-    py::stack<Box> box_obj_1;  SNK_KEEP(box_obj_1);
-    py::stack<A> a_obj;  SNK_KEEP(a_obj);
-    py::stack<B> b_obj;  SNK_KEEP(b_obj);
+    py::stack<Box> box_obj;
+    py::stack<Box> box_obj_1;
+    py::stack<A> a_obj;
+    py::stack<B> b_obj;
+            SNK_ROOTS((py::stack<Box>) box_obj, (py::stack<Box>) box_obj_1, (py::stack<A>) a_obj,
+                    (py::stack<B>) b_obj, (py::shadow::ErasedWide) held, (Color) c_item_1,
+                    (Color) c_9, (str) snk_u_7, (str) snk_u_8, (list<str>) comp,
+                    (py::shadow::ErasedWide) held_2, (Color) c, (Int) generic_1, (str) generic_2,
+                    (Int) generic_3, (str) shared_1, (str) loop_1, (str) loop_2, (str) loop_3,
+                    (Int) tried_1, (Int) tried_2);
 
     {
         auto&& held = enum_members_(Color{});  SNK_KEEP(held); SNK_GC();
@@ -376,9 +376,9 @@ void snk_h_top()
             py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4, snk_u_5, with_never_1);
                     SNK_CHECK(239);
             // L240: print(Box(c).n, Box(c).of_field())
-            Color c_8 = if_covers_every_value::c;
+            Color c_8 = if_covers_every_value::c;  SNK_KEEP(box_obj);
             std::int64_t snk_u_6 = py::init(box_obj.make(), c_8)->n;
-            Color c_9 = if_covers_every_value::c;  SNK_KEEP(c_9);
+            Color c_9 = if_covers_every_value::c;  SNK_KEEP(c_9, box_obj_1);
             py::print(snk_u_6, py::init(box_obj_1.make(), c_9)->of_field());
                     SNK_DROP(c_9); SNK_CHECK(240);
         }
@@ -387,7 +387,7 @@ void snk_h_top()
             if_covers_every_value::lit("r"), if_covers_every_value::lit("w"),
             if_covers_every_value::flag(true), if_covers_every_value::flag(false),
             if_covers_every_value::truth(true), if_covers_every_value::truth(false));
-            SNK_CHECK_GC(241);
+            SNK_CHECK_GC(241); SNK_KEEP(a_obj, b_obj);
     py::print(if_covers_every_value::union_(
             std::variant<Int, list<Int>, str>{std::in_place_index<0>, 1}),
             if_covers_every_value::union_(

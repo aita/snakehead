@@ -101,6 +101,6 @@ file match_many_tuples.impl.cpp match_many_tuples.py
 369 18 match (a, b):
 f 38 370 17 which
 373 85 for k in range(-1, 31):
-401 86 print(which(Num(k), Num(k * k)), which(Num(k), Text("t")), which(Text("a"), Text(str(k))), which(Text("a"), Num(k)))
-f 374 436 1 <module>
-440 85 for k in range(-1, 31):
+402 86 print(which(Num(k), Num(k * k)), which(Num(k), Text("t")), which(Text("a"), Text(str(k))), which(Text("a"), Num(k)))
+f 374 438 1 <module>
+442 85 for k in range(-1, 31):

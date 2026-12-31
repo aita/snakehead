@@ -114,57 +114,57 @@ l 400 402
 l 403 406
 f 384 407 142 keep
 410 0 
-431 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
-450 67 go(W(r))
-453 68 go(V(r))
-458 69 print(noexc(W(3)))
-462 70 print(noexc(V(T())) is None)
-466 71 print(fin(W(1)))
-470 72 print(list(gen(W("x"))))
-l 475 479
-l 480 481
-483 73 try:
-485 74 print(list(gen(W(T()))))
-l 490 494
-l 495 496
-l 484 498
-500 76 print(repr(e), repr(e.__context__))
-l 499 504
-505 77 w = W(5)
-508 78 print(w.__exit__(None, None, None))
-513 85 print(callit(W(7)), callit(V("s")))
-521 116 with Mixed() as three:
-531 117 print(three)
-534 118 raise OSError(2, "no")
-l 524 535
-537 116 with Mixed() as three:
-538 119 with Bools():
-542 120 raise KeyError(1)
-l 540 543
-545 119 with Bools():
-546 121 try:
-547 122 with Bools(), Nones():
-554 123 raise IndexError("i")
-l 552 555
-557 122 with Bools(), Nones():
-l 549 558
-l 547 561
-563 125 print(e)
-l 562 565
-568 154 keep(Keep())
-f 411 570 1 <module>
-574 0 
-g 674
-g 692
-g 695
-g 698
-g 714
-g 729
-g 732
-g 748
-g 751
-g 766
-g 769
-g 787
-g 790
-g 793
+423 66 for r in [T(), 1, 0, None, "", "a", [], {1: 2}]:
+449 67 go(W(r))
+452 68 go(V(r))
+457 69 print(noexc(W(3)))
+461 70 print(noexc(V(T())) is None)
+465 71 print(fin(W(1)))
+469 72 print(list(gen(W("x"))))
+l 474 478
+l 479 480
+482 73 try:
+484 74 print(list(gen(W(T()))))
+l 489 493
+l 494 495
+l 483 497
+499 76 print(repr(e), repr(e.__context__))
+l 498 503
+504 77 w = W(5)
+507 78 print(w.__exit__(None, None, None))
+512 85 print(callit(W(7)), callit(V("s")))
+520 116 with Mixed() as three:
+530 117 print(three)
+533 118 raise OSError(2, "no")
+l 523 534
+536 116 with Mixed() as three:
+537 119 with Bools():
+541 120 raise KeyError(1)
+l 539 542
+544 119 with Bools():
+545 121 try:
+546 122 with Bools(), Nones():
+553 123 raise IndexError("i")
+l 551 554
+556 122 with Bools(), Nones():
+l 548 557
+l 546 560
+562 125 print(e)
+l 561 564
+567 154 keep(Keep())
+f 411 569 1 <module>
+573 0 
+g 673
+g 691
+g 694
+g 697
+g 713
+g 728
+g 731
+g 747
+g 750
+g 765
+g 768
+g 786
+g 789
+g 792

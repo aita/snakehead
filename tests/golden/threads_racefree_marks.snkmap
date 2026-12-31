@@ -137,10 +137,10 @@ f 159 170 70 step
 187 77 return step
 f 174 188 66 counter
 192 80 def change(s: Store, i: int, k: int) -> int:
-205 82 n = i * 3 + k
-206 83 out: list[Node] = []
-207 84 items = s.items
-209 85 out.append(items[n % len(items)])
+197 82 n = i * 3 + k
+198 83 out: list[Node] = []
+199 84 items = s.items
+201 85 out.append(items[n % len(items)])
 215 86 items[n % len(items)] = pair(n)
 220 87 items.append(pair(n + 1))
 223 88 out.append(items.pop())

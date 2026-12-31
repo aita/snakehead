@@ -91,14 +91,14 @@ double D::snk_h_dflt_g(Int mask, double x, Int k)
 // L15: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 15, void);  SNK_ROOTS((py::stack<A>) a_obj, (py::stack<D>) d_obj);
+    SNK_DEF("main", 15, void);
 
-    py::stack<A> a_obj;  SNK_KEEP(a_obj);
-    py::stack<D> d_obj;  SNK_KEEP(d_obj);
+    py::stack<A> a_obj;
+    py::stack<D> d_obj;  SNK_ROOTS(a_obj, (py::stack<D>) d_obj);
     A* a = a_obj.make();  SNK_GC();
     // L17: print(a.g())
     double dflt_g_1 = a->snk_h_dflt_g(3, 1.5, 2);  SNK_CHECK(17);
-    py::print(dflt_g_1);  SNK_GC();
+    py::print(dflt_g_1);  SNK_GC(); SNK_KEEP(d_obj);
     A* d = d_obj.make();  SNK_GC();
     // L19: print(d.g(3.0, k=1))
     double g_1 = d->g(3.0, 1);  SNK_CHECK(19);

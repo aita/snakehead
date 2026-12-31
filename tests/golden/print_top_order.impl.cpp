@@ -71,25 +71,25 @@ SNK_SMALL str side()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<P>) p_obj, (py::stack<P>) p_obj_1, (py::stack<D>) d_obj,
-            (py::stack<P>) p_obj_2, (py::stack<P>) p_obj_3, (py::stack<P>) p_obj_4,
-            (py::stack<P>) p_obj_5, (Int) print_arg1, (str) print_sep, (Int) print_arg0_2,
-            (str) print_sep_2, (D*) part_replaced, (D*) print_arg0_3, (D*) print_arg1_3,
-            (Int) print_arg1_4, (Int) print_arg2, (str) print_arg3, (Int) print_arg1_5,
-            (Int) print_arg2_2, (str) print_arg3_2, (Int) print_arg1_6, (str) print_arg2_3);
 
-    py::stack<P> p_obj;  SNK_KEEP(p_obj);
-    py::stack<P> p_obj_1;  SNK_KEEP(p_obj_1);
-    py::stack<D> d_obj;  SNK_KEEP(d_obj);
-    py::stack<P> p_obj_2;  SNK_KEEP(p_obj_2);
-    py::stack<P> p_obj_3;  SNK_KEEP(p_obj_3);
-    py::stack<P> p_obj_4;  SNK_KEEP(p_obj_4);
-    py::stack<P> p_obj_5;  SNK_KEEP(p_obj_5);
+    py::stack<P> p_obj;
+    py::stack<P> p_obj_1;
+    py::stack<D> d_obj;
+    py::stack<P> p_obj_2;
+    py::stack<P> p_obj_3;
+    py::stack<P> p_obj_4;
+    py::stack<P> p_obj_5;
 
     print_top_order::n = 0;
     print_top_order::d = py::stored_global<D*>(py::init_fresh(py::make<D>(), 1, 2));
 
     print_top_order::q = py::stored_global<Q*>(py::make<Q>());
+            SNK_ROOTS(p_obj, (py::stack<P>) p_obj_1, (py::stack<D>) d_obj, (py::stack<P>) p_obj_2,
+                    (py::stack<P>) p_obj_3, (py::stack<P>) p_obj_4, (py::stack<P>) p_obj_5,
+                    (Int) print_arg1, (str) print_sep, (Int) print_arg0_2, (str) print_sep_2,
+                    (D*) part_replaced, (D*) print_arg0_3, (D*) print_arg1_3, (Int) print_arg1_4,
+                    (Int) print_arg2, (str) print_arg3, (Int) print_arg1_5, (Int) print_arg2_2,
+                    (str) print_arg3_2, (Int) print_arg1_6, (str) print_arg2_3);
     // L37: print(P(), n, sep=side())
     P* print_arg0 = p_obj.make();  SNK_GC();
     Int print_arg1 = print_top_order::n;  SNK_KEEP(print_arg1);
@@ -97,14 +97,14 @@ void snk_h_top()
     py::print_with(print_sep, "\n", py::text_of(print_arg0), print_arg1);
             SNK_DROP(print_sep); SNK_CHECK_GC(37);
     // L38: print(n, P(), sep=side())
-    Int print_arg0_2 = print_top_order::n;  SNK_KEEP(print_arg0_2);
+    Int print_arg0_2 = print_top_order::n;  SNK_KEEP(print_arg0_2, p_obj_1);
     P* print_arg1_2 = p_obj_1.make();  SNK_GC();
     str print_sep_2 = print_top_order::side();  SNK_KEEP(print_sep_2);
     py::print_with(print_sep_2, "\n", print_arg0_2, py::text_of(print_arg1_2));
             SNK_DROP(print_sep_2); SNK_CHECK_GC(38);
     // L39: print(replace(d, a=q.v), d)
     D* part_replaced = print_top_order::d;  SNK_KEEP(part_replaced);
-    Int v_1 = print_top_order::q->v();
+    Int v_1 = print_top_order::q->v();  SNK_KEEP(d_obj);
     D* part_replaced_result = py::init_fresh(d_obj.make(), v_1, part_replaced->b);
             SNK_DROP(part_replaced); SNK_GC_WITH(part_replaced_result);
     D* print_arg0_3 = part_replaced_result;  SNK_KEEP(print_arg0_3);
@@ -113,13 +113,13 @@ void snk_h_top()
             SNK_DROP(print_arg0_3, print_arg1_3); SNK_CHECK_GC(39);
     if (print_top_order::n > 0) {
         print_top_order::m = 4;
-        print_top_order::snk_h_set_m = true;
+        print_top_order::snk_h_set_m = true;  SNK_KEEP(p_obj_2);
         // L42: print(P(), m, n, side(), P())
         P* print_arg0_4 = p_obj_2.make();  SNK_GC();
         Int m_1 = print_top_order::m;
         Int print_arg1_4 = m_1;  SNK_KEEP(print_arg1_4);
         Int print_arg2 = print_top_order::n;  SNK_KEEP(print_arg2);
-        str print_arg3 = print_top_order::side();  SNK_KEEP(print_arg3);
+        str print_arg3 = print_top_order::side();  SNK_KEEP(print_arg3, p_obj_3);
         P* print_arg4 = p_obj_3.make();  SNK_GC();
         py::print(py::text_of(print_arg0_4), print_arg1_4, print_arg2, print_arg3,
                 py::text_of(print_arg4));  SNK_DROP(print_arg3); SNK_CHECK_GC(42);
@@ -128,7 +128,7 @@ void snk_h_top()
         const std::int64_t i_i_1_end_1 = py::range_block_end(i_i_1, 2, 1);
         for (; i_i_1 < i_i_1_end_1; i_i_1++) {  SNK_GC();
             print_top_order::i = i_i_1;
-            print_top_order::snk_h_set_i = true;
+            print_top_order::snk_h_set_i = true;  SNK_KEEP(p_obj_4);
             // L44: print(P(), i, n, side())
             P* print_arg0_5 = p_obj_4.make();
             Int i_1 = print_top_order::i;
@@ -139,6 +139,7 @@ void snk_h_top()
                     SNK_DROP(print_arg3_2); SNK_CHECK(44);
         }
     }
+            SNK_KEEP(p_obj_5);
     // L45: print(P(), n, side())
     P* print_arg0_6 = p_obj_5.make();  SNK_GC();
     Int print_arg1_6 = print_top_order::n;  SNK_KEEP(print_arg1_6);

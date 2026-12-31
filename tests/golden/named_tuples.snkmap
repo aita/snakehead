@@ -23,8 +23,8 @@ g 206
 218 35 def shift(p: Point, dx: int) -> Point:
 220 36 return p._replace(x=p.x + dx)
 224 39 def main() -> None:
-241 40 p = Point(3, -4)
-242 41 q = Point(1)
+235 40 p = Point(3, -4)
+236 41 q = Point(1)
 243 42 print(p, q, p.norm1(), q.y)
 244 43 print(p[0], p[1], p[-1], len(p))
 245 44 x, y = p

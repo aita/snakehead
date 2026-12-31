@@ -2948,13 +2948,13 @@ void squads()
 void main()
 {
     SNK_DEF("main", 202, void);
-    SNK_ROOTS((py::stack<Room>) room_obj, (Team*) team, (Int) tmp_1, (Int) tmp_2,
-            (pads::Pad*) pad_1, (pads::Pad*) pad_2, (str) snk_u, (Int) tmp_3, (list<Int>) ids_1,
-            (pads::Pad*) _getitem_1, (Int) snk_u_1, (Int) total_1, (Int) swap_1, (Int) garbage_1,
-            (list<Int>) comp, (Deck*) deck_1, (Deck*) deck_2, (Int) tmp_4, (pads::Pads*) ports_1,
-            (pads::Pad*) _getitem_2);
 
-    py::stack<Room> room_obj;  SNK_KEEP(room_obj);
+    py::stack<Room> room_obj;
+            SNK_ROOTS((py::stack<Room>) room_obj, (Team*) team, (Int) tmp_1, (Int) tmp_2,
+                    (pads::Pad*) pad_1, (pads::Pad*) pad_2, (str) snk_u, (Int) tmp_3,
+                    (list<Int>) ids_1, (pads::Pad*) _getitem_1, (Int) snk_u_1, (Int) total_1,
+                    (Int) swap_1, (Int) garbage_1, (list<Int>) comp, (Deck*) deck_1, (Deck*) deck_2,
+                    (Int) tmp_4, (pads::Pads*) ports_1, (pads::Pad*) _getitem_2);
     players::basics();  SNK_CHECK(203);
     players::changing();  SNK_CHECK(204);
     players::as_iterable();  SNK_CHECK(205);
@@ -2994,7 +2994,7 @@ void main()
     double sum_x_1 = players::sum_x(team);  SNK_CHECK(212);
     py::print(snk_u, tmp_3, ids_1, snk_u_1, total_1, sum_x_1);  SNK_CHECK_GC(212);
     players::claimed();  SNK_CHECK(213);
-    players::squads();  SNK_CHECK(214);
+    players::squads();  SNK_CHECK(214); SNK_KEEP(room_obj);
     // L215: print(Room().swap(), garbage(5))
     Room* room_1 = py::init_rooted(room_obj.make());  SNK_CHECK_GC(215);
     Int swap_1 = room_1->swap();  SNK_KEEP(swap_1); SNK_CHECK(215);

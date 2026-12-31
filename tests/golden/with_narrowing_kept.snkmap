@@ -80,7 +80,7 @@ c 42 60 18 tx
 96 27 db.log.append("commit")
 c 64 102 18 tx
 141 5 def f(x: int | str) -> str:
-145 6 if isinstance(x, int):
+146 6 if isinstance(x, int):
 147 7 with suppress(ValueError):
 151 8 x = x + 1
 l 150 153

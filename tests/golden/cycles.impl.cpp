@@ -144,21 +144,21 @@ SNK_SMALL Int caller(Int n)
 void main()
 {
     SNK_DEF("main", 65, void);
-    SNK_ROOTS((py::stack<Deep>) deep_obj, (py::stack<Shallow>) shallow_obj,
-            (py::stack<::snk::walker::Node>) node_obj, (py::stack<Counter>) counter_obj,
-            (py::stack<Chain>) chain_obj, (Int) walk_1, (Int) walk_2, (py::shadow::ErasedWide) held,
-            (Int) n, (Int) ping_1);
 
-    py::stack<Deep> deep_obj;  SNK_KEEP(deep_obj);
-    py::stack<Shallow> shallow_obj;  SNK_KEEP(shallow_obj);
-    py::stack<::snk::walker::Node> node_obj;  SNK_KEEP(node_obj);
-    py::stack<Counter> counter_obj;  SNK_KEEP(counter_obj);
-    py::stack<Chain> chain_obj;  SNK_KEEP(chain_obj);
+    py::stack<Deep> deep_obj;
+    py::stack<Shallow> shallow_obj;
+    py::stack<::snk::walker::Node> node_obj;
+    py::stack<Counter> counter_obj;
+    py::stack<Chain> chain_obj;
+            SNK_ROOTS(deep_obj, (py::stack<Shallow>) shallow_obj,
+                    (py::stack<::snk::walker::Node>) node_obj, (py::stack<Counter>) counter_obj,
+                    (py::stack<Chain>) chain_obj, (Int) walk_1, (Int) walk_2,
+                    (py::shadow::ErasedWide) held, (Int) n, (Int) ping_1);
     // L66: print(walk(Deep(1), 0), walk(Shallow(2), 0), walk(Node(3), 0))
     Int walk_1 = ::snk::walker::walk(py::init(deep_obj.make(), 1), 0);
-            SNK_KEEP(walk_1); SNK_CHECK_GC(66);
+            SNK_KEEP(walk_1); SNK_CHECK_GC(66); SNK_KEEP(shallow_obj);
     Int walk_2 = ::snk::walker::walk(py::init(shallow_obj.make(), 2), 0);
-            SNK_KEEP(walk_2); SNK_CHECK_GC(66);
+            SNK_KEEP(walk_2); SNK_CHECK_GC(66); SNK_KEEP(node_obj);
     Int walk_3 = ::snk::walker::walk(py::init(node_obj.make(), 3), 0);
             SNK_CHECK(66); SNK_GC_WITH(walk_3);
     py::print(walk_1, walk_2, walk_3);  SNK_CHECK_GC(66);
@@ -180,10 +180,11 @@ void main()
             } SNK_END_TRY
         }
     }
+            SNK_KEEP(counter_obj);
     Counter* c = py::init(counter_obj.make());  SNK_GC();
     // L76: print(c.down(5), c.calls)
     Int down_1 = c->down(5);  SNK_CHECK(76);
-    py::print(down_1, c->calls);  SNK_CHECK_GC(76);
+    py::print(down_1, c->calls);  SNK_CHECK_GC(76); SNK_KEEP(chain_obj);
     // L77: print(Chain(4).length())
     Chain* chain_1 = py::init_rooted(chain_obj.make(), 4);  SNK_CHECK_GC(77);
     Int length_1 = chain_1->length();  SNK_CHECK(77);

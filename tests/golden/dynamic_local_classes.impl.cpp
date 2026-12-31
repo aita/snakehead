@@ -502,6 +502,9 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_qualname_1{"__qualname__"};
+    py::stack<Outer> outer_obj;
+    static constinit const py::dyn::Site site_qualname_2{"__qualname__"};
+    static constinit const py::dyn::Site site_name_1{"name"};
             SNK_ROOTS((py::stack<Outer>) outer_obj,
                     (
                     std::tuple<snk_u_simpleZpZflocalsZgZpC*, Any, Any, str, str, bool,
@@ -514,9 +517,6 @@ void snk_h_top()
                     (Any) zero_1, (Any) held106_2, (Any) cls_1, (Any) held106_3, (Any) items_2,
                     (Any) tmp_18, (Any) held106_4, (Any) zero_2, (Any) cls_2, (Any) cls_3,
                     (Any) points_1, (Any) p_1, (Any) q_1);
-    py::stack<Outer> outer_obj;  SNK_KEEP(outer_obj);
-    static constinit const py::dyn::Site site_qualname_2{"__qualname__"};
-    static constinit const py::dyn::Site site_name_1{"name"};
 
     ::snk::copy::snk_h_init();
     ::snk::_dyn_vars::snk_h_init();
@@ -580,8 +580,9 @@ void snk_h_top()
     dynamic_local_classes::snk_u_Zudyncls_OuterZpmakeZpZflocalsZgZpItemZd_ZuZuslots_Zu =
             py::stored_global<Any>(py::box(std::tuple<Any>{py::box(str("v"))}));  SNK_GC();
     dynamic_local_classes::snk_h_set_Zudyncls_OuterZpmakeZpZflocalsZgZpItemZd_ZuZuslots_Zu = true;
-
+            SNK_KEEP(outer_obj);
     // L105: items, zero, cls = Outer().make("ab")
+
     Any make_1 = outer_obj.make()->make(py::box(str("ab")));  SNK_KEEP(make_1); SNK_CHECK_GC(105);
     std::tuple<Any, Any, Any> values_1 =
             [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),

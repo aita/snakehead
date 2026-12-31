@@ -366,18 +366,18 @@ Int one(std::variant<A*, B*, std::monostate> x)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<B>) b_obj, (py::stack<B>) b_obj_1, (Int) f_1,
-            (std::variant<A*, B*>) part_union, (Int) noisy_1, (Int) noisy_2, (Int) noisy_3,
-            (Int) noisy_4, (Int) value_1, (Int) held_value100_15, (str) both_1, (str) both_2,
-            (Int) step_1);
 
-    py::stack<B> b_obj;  SNK_KEEP(b_obj);
-    py::stack<B> b_obj_1;  SNK_KEEP(b_obj_1);
-
+    py::stack<B> b_obj;
+    py::stack<B> b_obj_1;
+            SNK_ROOTS((py::stack<B>) b_obj, (py::stack<B>) b_obj_1, (Int) f_1,
+                    (std::variant<A*, B*>) part_union, (Int) noisy_1, (Int) noisy_2, (Int) noisy_3,
+                    (Int) noisy_4, (Int) value_1, (Int) held_value100_15, (str) both_1,
+                    (str) both_2, (Int) step_1);
     // L97: print(f(A()), f(B()))
+
     Int f_1 =
             union_methods::f(std::variant<A*, B*>{std::in_place_index<0>, py::init(py::make<A>())});
-            SNK_KEEP(f_1); SNK_CHECK(97);
+            SNK_KEEP(f_1); SNK_CHECK(97); SNK_KEEP(b_obj);
     Int f_2 =
             union_methods::f(std::variant<A*, B*>{std::in_place_index<1>, py::init(b_obj.make())});
             SNK_CHECK(97); SNK_GC_WITH(f_2);
@@ -479,7 +479,7 @@ void snk_h_top()
     Int one_1 = union_methods::one(std::variant<A*, B*, std::monostate>{std::in_place_index<2>});
     Int one_2 =
             union_methods::one(std::variant<A*, B*, std::monostate>{std::in_place_index<0>,
-            py::init(py::make<A>())});
+            py::init(py::make<A>())});  SNK_KEEP(b_obj_1);
     Int one_3 =
             union_methods::one(std::variant<A*, B*, std::monostate>{std::in_place_index<1>,
             py::init(b_obj_1.make())});  SNK_GC_WITH(one_1, one_2, one_3);

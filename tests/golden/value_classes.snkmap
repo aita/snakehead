@@ -157,7 +157,7 @@ f 444 460 210 change
 467 222 print(p.n, k, q.n)
 f 464 468 221 show
 472 225 def order() -> None:
-481 227 xs = [Pt(1)]
+477 227 xs = [Pt(1)]
 482 228 c = Cell(Pt(1))
 484 229 show(xs[0], change(xs, c), xs[0])
 490 230 show(c.p, change(xs, c), c.p)

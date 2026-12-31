@@ -136,22 +136,21 @@ SNK_SMALL Int chain(Node* a)
 // L80: def branches(a: Node, k: int) -> int:
 Int branches(Node* a, Int k)
 {
-    SNK_DEF("branches", 80, Int);  SNK_ROOTS((py::stack<Node>) node_obj);
+    SNK_DEF("branches", 80, Int);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    py::kept_t<decltype(a->n)> snk_kept_1 = k;
-    py::store(a, a->n, py::stored<Int>(a, snk_kept_1));
+    py::stack<Node> node_obj;
+    py::store(a, a->n, py::stored<Int>(a, k));  SNK_ROOTS((py::stack<Node>) node_obj);
     if (k > 2) {
-        py::store(a, a->n, py::stored<Int>(a, snk_kept_1 + 1));
-    } else if (k == 1) {
+        py::store(a, a->n, py::stored<Int>(a, py::load(a->n) + 1));
+    } else if (k == 1) {  SNK_KEEP(node_obj);
         a = py::init(node_obj.make(), 50, 0.0);  SNK_GC_WITH(a);
     }
     Int out_ = py::load(a->n);
     for (std::int64_t _ = 0; _ < 3; _++) {  SNK_GC_WITH(a, out_);
         out_ = py::own::add<1>(out_ * 2, py::load(a->n));
-        py::kept_t<decltype(a->n)> snk_kept_2 = out_ % 7;
-        py::store(a, a->n, py::stored<Int>(a, snk_kept_2));
-        out_ += snk_kept_2;
+        py::kept_t<decltype(a->n)> snk_kept_1 = out_ % 7;
+        py::store(a, a->n, py::stored<Int>(a, snk_kept_1));
+        out_ += snk_kept_1;
     }
     return out_ + py::load(a->n);
 }
@@ -319,20 +318,20 @@ SNK_SMALL void finish(Shared* s)
 void main()
 {
     SNK_DEF("main", 155, void);
-    SNK_ROOTS((py::stack<Node>) node_obj, (py::stack<Node>) node_obj_1, (Int) two_names_1,
-            (Int) two_names_2, (Int) through_calls_1, (Int) chain_1, (list<Int>) comp, (Shared*) s,
-            (fn<void()>) _call1_1, (::snk::threading::Thread*) t, (fn<void()>) _call1_2,
-            (fn<void()>) _call1_3, (list<::snk::threading::Thread*>) comp_2, (fn<void()>) _call2_1,
-            (list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t_item_1,
-            (::snk::threading::Thread*) t_item_2);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    py::stack<Node> node_obj_1;  SNK_KEEP(node_obj_1);
+    py::stack<Node> node_obj;
+    py::stack<Node> node_obj_1;
     Node* a = py::init(py::make<Node>(), 0, 0.0);
     // L157: print(
     //           two_names(a, a), two_names(a, Node(4, 0.0)), through_calls(a), big(a), chain(a)
     //       )
-    Int two_names_1 = threads_kept_values::two_names(a, a);  SNK_KEEP(two_names_1);
+    Int two_names_1 = threads_kept_values::two_names(a, a);
+            SNK_ROOTS(node_obj, (py::stack<Node>) node_obj_1, two_names_1, (Int) two_names_2,
+                    (Int) through_calls_1, (Int) chain_1, (list<Int>) comp, (Shared*) s,
+                    (fn<void()>) _call1_1, (::snk::threading::Thread*) t, (fn<void()>) _call1_2,
+                    (fn<void()>) _call1_3, (list<::snk::threading::Thread*>) comp_2,
+                    (fn<void()>) _call2_1, (list<::snk::threading::Thread*>) ts,
+                    (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2);
     Int two_names_2 = threads_kept_values::two_names(a, py::init(node_obj.make(), 4, 0.0));
             SNK_KEEP(two_names_2); SNK_GC_WITH(a);
     Int through_calls_1 = threads_kept_values::through_calls(a);  SNK_KEEP(through_calls_1);
@@ -344,7 +343,7 @@ void main()
     list<Int> comp;  SNK_KEEP(comp);
     for (std::int64_t k = 0; k < 5; ) {  SNK_GC_POLL(160);
         const std::int64_t k_end_1 = py::range_block_end(k, 5, 1);
-        for (; k < k_end_1; k++) {  SNK_GC();
+        for (; k < k_end_1; k++) {  SNK_GC(); SNK_KEEP(node_obj_1);
             Int branches_1 = threads_kept_values::branches(py::init(node_obj_1.make(), 0, 0.0),
                     py::small(k));  SNK_CHECK(160);
             comp.append(branches_1);

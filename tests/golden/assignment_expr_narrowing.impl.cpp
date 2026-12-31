@@ -113,14 +113,15 @@ Int walk(Node* node)
 void main()
 {
     SNK_DEF("main", 46, void);
-    SNK_ROOTS((py::stack<Node>) node_obj, (Node*) m, (Node*) n, (Int) k,
-            (py::shadow::ErasedWide) held, (Int) k_item_1, (Bag*) b,
-            (py::shadow::ErasedWide) held_2, (Int) k_item_2,
-            (std::variant<Int, str, std::monostate>) x, (std::variant<Int, str, std::monostate>) y,
-            (Int) walk_1, (Int) q, (Node*) node, (Optional<Int>) w);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    Node* m;
+    py::stack<Node> node_obj;
+    Node* m = nullptr;
+            SNK_ROOTS((py::stack<Node>) node_obj, (Node*) m, (Node*) n, (Int) k,
+                    (py::shadow::ErasedWide) held, (Int) k_item_1, (Bag*) b,
+                    (py::shadow::ErasedWide) held_2, (Int) k_item_2,
+                    (std::variant<Int, str, std::monostate>) x,
+                    (std::variant<Int, str, std::monostate>) y, (Int) walk_1, (Int) q, (Node*) node,
+                    (Optional<Int>) w);
     // L47: if (m := find(2)) is not None:
     //          print(m.v)
     m = assignment_expr_narrowing::find(2);  SNK_KEEP(m); SNK_CHECK(47);
@@ -216,6 +217,7 @@ void main()
             }
         }
     }
+            SNK_KEEP(node_obj);
     // L72: print(walk(Node(1, Node(2, Node(3)))), walk(None))
     Int walk_1 = assignment_expr_narrowing::walk(
             py::init(node_obj.make(), 1, py::init(py::make<Node>(), 2,

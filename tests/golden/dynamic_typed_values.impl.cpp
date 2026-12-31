@@ -116,11 +116,10 @@ void Grid::copy_from(Grid* other)
 double run(Int n, double scale)
 {
     SNK_DEF("run", 26, double);
-    SNK_ROOTS(n, (py::stack<Grid>) grid_obj, (py::stack<Grid>) grid_obj_1);
 
-    py::stack<Grid> grid_obj;  SNK_KEEP(grid_obj);
-    py::stack<Grid> grid_obj_1;  SNK_KEEP(grid_obj_1);
-    Grid* g = py::init_rooted(grid_obj.make(), n, 2);  SNK_CHECK_GC(27);
+    py::stack<Grid> grid_obj;
+    py::stack<Grid> grid_obj_1;  SNK_ROOTS(n, grid_obj, (py::stack<Grid>) grid_obj_1);
+    Grid* g = py::init_rooted(grid_obj.make(), n, 2);  SNK_CHECK_GC(27); SNK_KEEP(grid_obj_1);
     Grid* h = py::init_rooted(grid_obj_1.make(), n, 2);  SNK_CHECK_GC(28);
     // L29: for x in range(n):
     //          g[x, 1] = x * scale

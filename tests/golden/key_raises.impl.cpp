@@ -138,10 +138,10 @@ SNK_SMALL void note(str s)
 // L64: def exits() -> None:
 void exits()
 {
-    SNK_DEF("exits", 64, void);  SNK_ROOTS((py::stack<Quiet>) quiet_obj);
+    SNK_DEF("exits", 64, void);
 
-    py::stack<Quiet> quiet_obj;  SNK_KEEP(quiet_obj);
-    {
+    py::stack<Quiet> quiet_obj;
+    {  SNK_ROOTS(quiet_obj);
         auto&& held = quiet_obj.make();  SNK_GC();
         SNK_WITH(held, 65, void) {
             py::print("in");  SNK_GC();

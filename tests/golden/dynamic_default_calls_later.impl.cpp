@@ -104,15 +104,15 @@ Any deep(Any o, Any f)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<C>) c_obj, (Int) a_1, (str) a_2, (Any) tmp_1, (Int) m_1, (Int) m_2,
-            (Int) m_3, (Any) tmp_2, (Any) tmp_3, (Any) x, (Any) held19, (Any) held19_2);
 
-    py::stack<C> c_obj;  SNK_KEEP(c_obj);
+    py::stack<C> c_obj;
     dynamic_default_calls_later::snk_u_Zudyndef_aZd_f = py::stored_global<Any>(py::dyn::unbound());
     dynamic_default_calls_later::snk_u_Zudyndef_CZd_mZd_seen =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_default_calls_later::snk_u_Zudyndef_aZd_f =
             py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
+            SNK_ROOTS((py::stack<C>) c_obj, (Int) a_1, (str) a_2, (Any) tmp_1, (Int) m_1, (Int) m_2,
+                    (Int) m_3, (Any) tmp_2, (Any) tmp_3, (Any) x, (Any) held19, (Any) held19_2);
     // L6: print(a(1), a("a"))
     Int a_1 = dynamic_default_calls_later::a<Int>(1, py::dyn::omitted_value());
             SNK_KEEP(a_1); SNK_CHECK_GC(6);
@@ -128,7 +128,7 @@ void snk_h_top()
     Int m_1 = dynamic_default_calls_later::c->m<Int>(1, py::dyn::omitted_value());
             SNK_KEEP(m_1); SNK_CHECK_GC(11);
     Int m_2 = dynamic_default_calls_later::c->m<str>("a", py::dyn::omitted_value());
-            SNK_KEEP(m_2); SNK_CHECK_GC(11);
+            SNK_KEEP(m_2); SNK_CHECK_GC(11); SNK_KEEP(c_obj);
     Int m_3 = c_obj.make()->m<Int>(2, py::dyn::omitted_value());  SNK_KEEP(m_3); SNK_CHECK_GC(11);
     py::print(m_1, m_2, m_3);  SNK_CHECK_GC(11);
     // L12: dict

@@ -63,17 +63,16 @@ SNK_SMALL Int both(Int a, bool b)
 void main()
 {
     SNK_DEF("main", 23, void);
-    SNK_ROOTS((py::stack<K>) k_obj, (dict<K*, Int>) d, (dict<K*, Int>) e, (Int) item_1,
-            (Int) item_2, (Int) a, (Int) item_3, (Int) item_4, (Int) item_5, (Int) tmp_3,
-            (Int) item_6, (Int) item_9, (dict<K*, Int>) tmp_8, (list<K*>) xs, (Int) item_10,
-            (Int) item_11, (Int) item_12, (Int) item_13, (Int) tmp_11, (Int) item_14,
-            (set<K*>) tmp_14);
 
-    py::stack<K> k_obj;  SNK_KEEP(k_obj);
+    py::stack<K> k_obj;
     dict<K*, Int> d = dict<K*, Int>{{py::init(py::make<K>(), 1), 1},
-            {py::init(py::make<K>(), 3), 2}};  SNK_KEEP(d); SNK_CHECK(24);
+            {py::init(py::make<K>(), 3), 2}};  SNK_CHECK(24);
     dict<K*, Int> e = dict<K*, Int>{{py::init(py::make<K>(), 1), 1},
-            {py::init(py::make<K>(), 3), 2}};  SNK_KEEP(e); SNK_CHECK(25);
+            {py::init(py::make<K>(), 3), 2}};  SNK_CHECK(25);
+            SNK_ROOTS((py::stack<K>) k_obj, d, e, (Int) item_1, (Int) item_2, (Int) a, (Int) item_3,
+                    (Int) item_4, (Int) item_5, (Int) tmp_3, (Int) item_6, (Int) item_9,
+                    (dict<K*, Int>) tmp_8, (list<K*>) xs, (Int) item_10, (Int) item_11,
+                    (Int) item_12, (Int) item_13, (Int) tmp_11, (Int) item_14, (set<K*>) tmp_14);
     py::print(runtime_calls_ordered::LOG);  SNK_CHECK_GC(26);
     // L27: LOG[0] += 1 if d == e else 0
     Int item_1{};
@@ -101,7 +100,7 @@ void main()
             SNK_CHECK_GC(32);
     // L33: LOG[0] += 1 if K(1) in d else 0
     Int item_4{};
-    SNK_REQUIRE(runtime_calls_ordered::LOG.item(0, item_4), 33);  SNK_KEEP(item_4);
+    SNK_REQUIRE(runtime_calls_ordered::LOG.item(0, item_4), 33);  SNK_KEEP(item_4, k_obj);
     bool tmp_1 = d.contains(py::init(k_obj.make(), 1));  SNK_CHECK(33);
     SNK_REQUIRE(runtime_calls_ordered::LOG.put(0, item_4 + (tmp_1 ? Int(1) : Int(0))), 33);
             SNK_GC();

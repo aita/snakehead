@@ -2871,31 +2871,31 @@ l 1993 1993
 1996 498 raise
 l 1994 1998
 2003 477 def _clear(name: str, ignore_errors: bool, repeated: bool) -> None:
-2013 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
-2015 499 _remove_tree(name, onexc=onexc)
-2020 502 def _resetperms(path: str) -> None:
-2026 503 if not os.path.islink(path):
-2030 504 os.chmod(path, 0o700)
-2040 19 import os
-2046 24 from io import BufferedRandom, FileIO, TextIOWrapper, UnsupportedOperation
-2047 25 from shutil import rmtree as _remove_tree
-2050 39 _BINARY = lib.sys_open_flag(11)
-2054 44 tempdir: str | None = None
-2059 19 import os
+2009 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
+2011 499 _remove_tree(name, onexc=onexc)
+2016 502 def _resetperms(path: str) -> None:
+2022 503 if not os.path.islink(path):
+2026 504 os.chmod(path, 0o700)
+2036 19 import os
+2042 24 from io import BufferedRandom, FileIO, TextIOWrapper, UnsupportedOperation
+2043 25 from shutil import rmtree as _remove_tree
+2046 39 _BINARY = lib.sys_open_flag(11)
+2050 44 tempdir: str | None = None
+2055 19 import os
+g 2111
+2112 19 import os
 g 2115
 2116 19 import os
-g 2119
-2120 19 import os
-g 2151
-2152 19 import os
-g 2170
-2171 19 import os
-g 2173
-2174 19 import os
+g 2147
+2148 19 import os
+g 2166
+2167 19 import os
+g 2169
+2170 19 import os
+g 2172
+2173 19 import os
 g 2176
 2177 19 import os
-g 2180
-2181 19 import os
 file io_dynamic_stored.cppm io_dynamic_stored.py
 29 8 class Out:
 file io_dynamic_stored.impl.cpp io_dynamic_stored.py
@@ -2911,18 +2911,18 @@ f 50 66 15 write
 73 20 setattr(o, n, 1)
 f 70 75 19 put
 78 3 """A file without a name is closed when the call ends, also where the program stores the names of a file's methods."""
-91 4 import os
-92 5 import tempfile
-102 23 with tempfile.TemporaryDirectory() as d:
-114 24 p = os.path.join(d, "t.txt")
-123 25 print(write(p, "one\ntwo\n"), os.path.getsize(p))
-132 26 print(open(p).read(), open(p).readlines())
-164 27 o = Out([4, 5])
-170 28 o.write(6)
-173 29 put(o, "size")
-176 30 print(o.read(), o.size, o.close)
-l 107 185
-f 79 186 1 <module>
-190 3 """A file without a name is closed when the call ends, also where the program stores the names of a file's methods."""
-g 237
-238 3 """A file without a name is closed when the call ends, also where the program stores the names of a file's methods."""
+90 4 import os
+91 5 import tempfile
+101 23 with tempfile.TemporaryDirectory() as d:
+113 24 p = os.path.join(d, "t.txt")
+122 25 print(write(p, "one\ntwo\n"), os.path.getsize(p))
+131 26 print(open(p).read(), open(p).readlines())
+163 27 o = Out([4, 5])
+169 28 o.write(6)
+172 29 put(o, "size")
+175 30 print(o.read(), o.size, o.close)
+l 106 184
+f 79 185 1 <module>
+189 3 """A file without a name is closed when the call ends, also where the program stores the names of a file's methods."""
+g 236
+237 3 """A file without a name is closed when the call ends, also where the program stores the names of a file's methods."""

@@ -51,10 +51,10 @@ namespace snk::fnmatch {
 list<str> filter(Iterator<str>* names, str pat)
 {
     SNK_LIB_FRAME(list<str>);
-    SNK_ROOTS_IN(py::ctx(), names, pat, (py::stack<::snk::snakehead_pattern::Pattern>) pattern_obj,
-            (list<str>) comp, (str) name, (Iterator<str>*) generator_1);
 
-    py::stack<::snk::snakehead_pattern::Pattern> pattern_obj;  SNK_KEEP(pattern_obj);
+    py::stack<::snk::snakehead_pattern::Pattern> pattern_obj;
+            SNK_ROOTS_IN(py::ctx(), names, pat, pattern_obj, (list<str>) comp, (str) name,
+                    (Iterator<str>*) generator_1);
     ::snk::snakehead_pattern::Pattern* pattern =
             py::init_rooted(pattern_obj.make(), fnmatch::_normcase(pat), false, "");
             SNK_DROP(pat); SNK_CHECK(51);

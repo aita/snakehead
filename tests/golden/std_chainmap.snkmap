@@ -169,8 +169,8 @@ file collections.impl.cpp ../../stdlib/collections.py
 file std_chainmap.cppm std_chainmap.py
 file std_chainmap.impl.cpp std_chainmap.py
 28 6 def show() -> None:
-63 7 low: dict[str, int] = {"a": 1, "b": 2}
-64 8 high = {"b": 20, "c": 30}
+35 7 low: dict[str, int] = {"a": 1, "b": 2}
+36 8 high = {"b": 20, "c": 30}
 65 9 cm = ChainMap(low, high)
 69 10 print(cm, len(cm), bool(cm))
 74 11 print(cm["a"], cm["b"], cm["c"], cm.get("c"), cm.get("z"), cm.get("z", 5), "c" in cm, "z" in cm)
@@ -232,14 +232,14 @@ l 272 275
 286 53 merged = cm | {"g": 7}
 288 54 cm |= {"h": 8}
 289 55 print(merged, cm)
-290 56 empty: ChainMap[int, str] = ChainMap()
-293 57 print(empty, bool(empty), len(empty), list(empty))
-l 300 304
-l 305 306
-310 58 empty[1] = "one"
-312 59 print(empty, collections.ChainMap({1: 2}))
-f 29 316 6 show
-319 2 import collections
-323 62 show()
-f 320 324 1 <module>
-328 2 import collections
+291 56 empty: ChainMap[int, str] = ChainMap()
+294 57 print(empty, bool(empty), len(empty), list(empty))
+l 301 305
+l 306 307
+311 58 empty[1] = "one"
+313 59 print(empty, collections.ChainMap({1: 2}))
+f 29 317 6 show
+320 2 import collections
+324 62 show()
+f 321 325 1 <module>
+329 2 import collections

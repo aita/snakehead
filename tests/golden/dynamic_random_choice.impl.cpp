@@ -48,10 +48,10 @@ SNK_SMALL Any Tens::snk_u_ZuZugetitem_Zu(Any i)
 void go(Any xs)
 {
     SNK_DEF("go", 6, void);
-    SNK_ROOTS(xs, (py::stack<::snk::random::Random>) random_obj, (Any) held9,
-            (list<Any>) own_7_choices_Random_1, (Any) held9_2, (Any) held9_3);
 
-    py::stack<::snk::random::Random> random_obj;  SNK_KEEP(random_obj);
+    py::stack<::snk::random::Random> random_obj;
+            SNK_ROOTS(xs, random_obj, (Any) held9, (list<Any>) own_7_choices_Random_1,
+                    (Any) held9_2, (Any) held9_3);
     ::snk::random::Random* r = py::init_rooted(random_obj.make(), Optional<Int>{py::some, 4});
             SNK_CHECK_GC(7);
     SNK_TRY {
@@ -108,11 +108,11 @@ void show(Any f, tuple_of<Any> _dyn_a, Optional<Int> k)
 
 Any lambda_closure_0::operator()(Any xs)
 {
-    SNK_DEF("<lambda>", 42, Any);  SNK_ROOTS(xs, (py::stack<::snk::random::Random>) random_obj);
+    SNK_DEF("<lambda>", 42, Any);
 
-    py::stack<::snk::random::Random> random_obj;  SNK_KEEP(random_obj);
-
+    py::stack<::snk::random::Random> random_obj;  SNK_ROOTS(xs, random_obj);
     // L42: random.Random(1).choice(xs)
+
     ::snk::random::Random* random_1 =
             py::init_rooted(random_obj.make(), Optional<Int>{py::some, 1});  SNK_CHECK_GC(42);
     Any own_6_choice_Random_1 = random_1->snk_h_own_6_choice_Random(xs);  SNK_CHECK(42);
@@ -123,20 +123,21 @@ Any lambda_closure_0::operator()(Any xs)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<::snk::random::Random>) random_obj,
-            (py::stack<::snk::random::Random>) random_obj_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-            (Any) tmp_4, (Any) tmp_5, (py::shadow::ErasedWide) held, (Any) xs_item_1,
-            (Any) choice_2, (Any) tmp_8, (Any) held23_2, (Any) held23_3, (Any) tmp_9, (Any) tmp_10,
-            (py::shadow::ErasedWide) held_2, (Any) f_item_1, (Any) tmp_11, (Any) tmp_12,
-            (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18,
-            (py::shadow::ErasedWide) held_3, (Any) xs_item_2, (Any) xs_4, (Any) tmp_19,
-            (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (Any) tmp_23, (Any) tmp_24, (Any) tmp_25,
-            (list<str>) choices_1, (Any) tmp_26, (Any) tmp_27, (Any) tmp_28, (Any) tmp_29,
-            (Any) tmp_30, (py::shadow::ErasedWide) held_4, (Any) xs_item_3, (Any) tmp_31,
-            (Any) xs_5, (::snk::random::Random*) self_1, (list<Any>) own_6_sample_Random_1);
 
-    py::stack<::snk::random::Random> random_obj;  SNK_KEEP(random_obj);
-    py::stack<::snk::random::Random> random_obj_1;  SNK_KEEP(random_obj_1);
+    py::stack<::snk::random::Random> random_obj;
+    py::stack<::snk::random::Random> random_obj_1;
+            SNK_ROOTS((py::stack<::snk::random::Random>) random_obj,
+                    (py::stack<::snk::random::Random>) random_obj_1, (Any) tmp_1, (Any) tmp_2,
+                    (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (py::shadow::ErasedWide) held,
+                    (Any) xs_item_1, (Any) choice_2, (Any) tmp_8, (Any) held23_2, (Any) held23_3,
+                    (Any) tmp_9, (Any) tmp_10, (py::shadow::ErasedWide) held_2, (Any) f_item_1,
+                    (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15,
+                    (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (py::shadow::ErasedWide) held_3,
+                    (Any) xs_item_2, (Any) xs_4, (Any) tmp_19, (Any) tmp_20, (Any) tmp_21,
+                    (Any) tmp_22, (Any) tmp_23, (Any) tmp_24, (Any) tmp_25, (list<str>) choices_1,
+                    (Any) tmp_26, (Any) tmp_27, (Any) tmp_28, (Any) tmp_29, (Any) tmp_30,
+                    (py::shadow::ErasedWide) held_4, (Any) xs_item_3, (Any) tmp_31, (Any) xs_5,
+                    (::snk::random::Random*) self_1, (list<Any>) own_6_sample_Random_1);
     ::snk::random::snk_h_init();  SNK_CHECK(3);
     ::snk::_dyn_random::snk_h_init();  SNK_CHECK(3);
     dynamic_random_choice::one = py::stored_global<Any>(py::dyn::unbound());
@@ -366,7 +367,7 @@ void snk_h_top()
             SNK_KEEP(tmp_25); SNK_CHECK_GC(50);
     dynamic_random_choice::show(tmp_25,
             tuple_of<Any>{py::box(str("ab")), py::box(list<Any>{py::box(Int(1)), py::box(Int(9))})},
-            Optional<Int>{py::some, 5});  SNK_CHECK_GC(50);
+            Optional<Int>{py::some, 5});  SNK_CHECK_GC(50); SNK_KEEP(random_obj);
     // L51: print(random.Random(2).choices("ab", [1, 9], k=5))
     ::snk::random::Random* random_1 =
             py::init_rooted(random_obj.make(), Optional<Int>{py::some, 2});  SNK_CHECK_GC(51);
@@ -407,6 +408,7 @@ void snk_h_top()
                     Optional<Int>{py::nothing});  SNK_DROP(tmp_31, xs_5); SNK_CHECK(53);
         }
     }
+            SNK_KEEP(random_obj_1);
     // L54: print(random.Random(2).sample(range(10**9), 3))
     ::snk::random::Random* random_2 =
             py::init_rooted(random_obj_1.make(), Optional<Int>{py::some, 2});  SNK_CHECK_GC(54);

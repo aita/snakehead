@@ -77,18 +77,19 @@ SNK_SMALL str C::str_()
 void main()
 {
     SNK_DEF("main", 30, void);
-    SNK_ROOTS((py::stack<A>) a_obj, (py::stack<B>) b_obj, (py::stack<C>) c_obj,
-            (py::stack<C>) c_obj_1, (str) print_arg0, (C*) print_arg1);
 
-    py::stack<A> a_obj;  SNK_KEEP(a_obj);
-    py::stack<B> b_obj;  SNK_KEEP(b_obj);
-    py::stack<C> c_obj;  SNK_KEEP(c_obj);
-    py::stack<C> c_obj_1;  SNK_KEEP(c_obj_1);
-    py::print(str(repr_text(py::init_fresh(a_obj.make(), 1))));  SNK_CHECK_GC(31);
-    py::print(py::format(str(repr_text(py::init_fresh(b_obj.make(), 1)))));  SNK_CHECK_GC(32);
+    py::stack<A> a_obj;
+    py::stack<B> b_obj;
+    py::stack<C> c_obj;
+    py::stack<C> c_obj_1;
+            SNK_ROOTS(a_obj, (py::stack<B>) b_obj, (py::stack<C>) c_obj, (py::stack<C>) c_obj_1,
+                    (str) print_arg0, (C*) print_arg1);
+    py::print(str(repr_text(py::init_fresh(a_obj.make(), 1))));  SNK_CHECK_GC(31); SNK_KEEP(b_obj);
+    py::print(py::format(str(repr_text(py::init_fresh(b_obj.make(), 1)))));
+            SNK_CHECK_GC(32); SNK_KEEP(c_obj);
     // L33: print("%r" % C(1), C(2))
     str print_arg0 = py::format(str(repr_text(py::init_fresh(c_obj.make(), 1))));
-            SNK_KEEP(print_arg0); SNK_GC();
+            SNK_KEEP(print_arg0); SNK_GC(); SNK_KEEP(c_obj_1);
     C* print_arg1 = py::init_fresh(c_obj_1.make(), 2);  SNK_KEEP(print_arg1); SNK_GC();
     py::print(print_arg0, py::text_of(print_arg1));
             SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(33);

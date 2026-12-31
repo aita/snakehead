@@ -293,25 +293,18 @@ bool lambda_closure_10::operator()(Version* left, Version* right)
 void main()
 {
     SNK_DEF("main", 63, void);
-    SNK_ROOTS((py::stack<Same>) same_obj, (py::stack<Same>) same_obj_1,
-            (py::stack<Same>) same_obj_2, (py::stack<Same>) same_obj_3,
-            (py::stack<Alone>) alone_obj, (py::stack<Alone>) alone_obj_1,
-            (py::stack<Alone>) alone_obj_2, (py::stack<Alone>) alone_obj_3,
-            (py::shadow::ErasedWide) held, (Version*) part_ordered_5, (Version*) part_ordered_6,
-            (list<Version*>) vs, (Int) snk_u_4, (Int) snk_u_5, (Int) snk_u_8, (list<Version*>) heap,
-            (Version*) x, (list<Version*>) comp, (Int) _bisect_left_objects_1);
 
-    py::stack<Same> same_obj;  SNK_KEEP(same_obj);
-    py::stack<Same> same_obj_1;  SNK_KEEP(same_obj_1);
-    py::stack<Same> same_obj_2;  SNK_KEEP(same_obj_2);
-    py::stack<Same> same_obj_3;  SNK_KEEP(same_obj_3);
-    py::stack<Alone> alone_obj;  SNK_KEEP(alone_obj);
-    py::stack<Alone> alone_obj_1;  SNK_KEEP(alone_obj_1);
-    py::stack<Alone> alone_obj_2;  SNK_KEEP(alone_obj_2);
-    py::stack<Alone> alone_obj_3;  SNK_KEEP(alone_obj_3);
+    py::stack<Same> same_obj;
+    py::stack<Same> same_obj_1;
+    py::stack<Same> same_obj_2;
+    py::stack<Same> same_obj_3;
+    py::stack<Alone> alone_obj;
+    py::stack<Alone> alone_obj_1;
+    py::stack<Alone> alone_obj_2;
+    py::stack<Alone> alone_obj_3;
     auto held = std::tuple<Version*, Dev*, Same*, Nightly*>{py::init(py::make<Version>(), 1),
             py::init(py::make<Dev>(), 2), py::init(py::make<Same>(), 3),
-            py::init(py::make<Nightly>(), 4)};  SNK_KEEP(held);
+            py::init(py::make<Nightly>(), 4)};
     auto& [v, d, s, n] = held;
     // L65: print(v < d, v > d, d < v, d > v)
     bool value_1;
@@ -342,6 +335,15 @@ void main()
     } else {
         value_4 = d->snk_u_ZuZugt_Zu(v);
     }
+            SNK_ROOTS((py::stack<Same>) same_obj, (py::stack<Same>) same_obj_1,
+                    (py::stack<Same>) same_obj_2, (py::stack<Same>) same_obj_3,
+                    (py::stack<Alone>) alone_obj, (py::stack<Alone>) alone_obj_1,
+                    (py::stack<Alone>) alone_obj_2, (py::stack<Alone>) alone_obj_3,
+                    (py::shadow::ErasedWide) held, (Version*) part_ordered_5,
+                    (Version*) part_ordered_6, (list<Version*>) vs, (Int) snk_u_4, (Int) snk_u_5,
+                    (Int) snk_u_8, (list<Version*>) heap, (Version*) x, (list<Version*>) comp,
+                    (Int) _bisect_left_objects_1);
+            SNK_KEEP(held);
     py::print(value_1, value_2, value_3, value_4);  SNK_GC();
     // L66: print(v < s, s < v, v > s, s > v)
     bool value_5;
@@ -364,19 +366,19 @@ void main()
     bool _gt_5 = s->snk_u_ZuZugt_Zu(v);  SNK_CHECK(66);
     py::print(value_5, _lt_4, value_6, _gt_5);  SNK_GC();
     // L67: print(v <= Same(1), Same(1) <= v, v >= Same(1), Same(1) >= v)
-    Version* part_ordered = v;
+    Version* part_ordered = v;  SNK_KEEP(same_obj);
     Same* part_ordered_with = py::init(same_obj.make(), 1);  SNK_GC_WITH(part_ordered);
     bool part_order = py::reflected_first(part_ordered, part_ordered_with)
             ? part_ordered_with->snk_u_ZuZuge_Zu(part_ordered)
-            : part_ordered->snk_u_ZuZule_Zu(part_ordered_with);
+            : part_ordered->snk_u_ZuZule_Zu(part_ordered_with);  SNK_KEEP(same_obj_1);
     Same* part_ordered_2 = py::init(same_obj_1.make(), 1);  SNK_GC();
     Version* part_ordered_with_2 = v;
     bool part_order_2 = part_ordered_2->snk_u_ZuZule_Zu(part_ordered_with_2);
-    Version* part_ordered_3 = v;
+    Version* part_ordered_3 = v;  SNK_KEEP(same_obj_2);
     Same* part_ordered_with_3 = py::init(same_obj_2.make(), 1);  SNK_GC_WITH(part_ordered_3);
     bool part_order_3 = py::reflected_first(part_ordered_3, part_ordered_with_3)
             ? part_ordered_with_3->snk_u_ZuZule_Zu(part_ordered_3)
-            : part_ordered_3->snk_u_ZuZuge_Zu(part_ordered_with_3);
+            : part_ordered_3->snk_u_ZuZuge_Zu(part_ordered_with_3);  SNK_KEEP(same_obj_3);
     Same* part_ordered_4 = py::init(same_obj_3.make(), 1);  SNK_GC();
     Version* part_ordered_with_4 = v;
     bool part_order_4 = part_ordered_4->snk_u_ZuZuge_Zu(part_ordered_with_4);
@@ -478,12 +480,14 @@ void main()
     fn<bool(Version*, Version*)> less_1 = lambda_closure_10{};
     Int _bisect_right_objects_1 = ::snk::bisect::_bisect_right_objects<Version*>(vs, x_2, 0,
             Optional<Int>{py::nothing}, less_1);  SNK_DROP(vs); SNK_CHECK(80);
-    py::print(_bisect_left_objects_1, _bisect_right_objects_1);  SNK_CHECK_GC(80);
+    py::print(_bisect_left_objects_1, _bisect_right_objects_1);
+            SNK_CHECK_GC(80); SNK_KEEP(alone_obj);
     // L81: print(Alone(1) < Alone(2), Alone(1) > Alone(2))
-    Alone* part_ordered_7 = py::init(alone_obj.make(), 1);  SNK_GC();
+    Alone* part_ordered_7 = py::init(alone_obj.make(), 1);  SNK_GC(); SNK_KEEP(alone_obj_1);
     Alone* part_ordered_with_7 = py::init(alone_obj_1.make(), 2);  SNK_GC();
     bool part_order_7 = part_ordered_7->snk_u_ZuZult_Zu(part_ordered_with_7);
-    Alone* part_ordered_8 = py::init(alone_obj_2.make(), 1);  SNK_GC();
+            SNK_KEEP(alone_obj_2);
+    Alone* part_ordered_8 = py::init(alone_obj_2.make(), 1);  SNK_GC(); SNK_KEEP(alone_obj_3);
     Alone* part_ordered_with_8 = py::init(alone_obj_3.make(), 2);  SNK_GC();
     bool part_order_8 = part_ordered_8->snk_u_ZuZugt_Zu(part_ordered_with_8);
     py::print(part_order_7, part_order_8);  SNK_GC();

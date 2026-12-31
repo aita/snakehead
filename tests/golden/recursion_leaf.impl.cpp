@@ -1281,13 +1281,14 @@ Int ended(Int n)
 // L159: def bottom() -> str:
 str bottom()
 {
-    SNK_DEF("bottom", 159, str);  SNK_ROOTS((py::stack<Point>) point_obj, (str) result, (Block) b);
+    SNK_DEF("bottom", 159, str);
 
-    py::stack<Point> point_obj;  SNK_KEEP(point_obj);
-    str result = {};  SNK_KEEP(result);
+    py::stack<Point> point_obj;
+    str result = {};
     Row r{1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0};
-    Block b{r, r, r, r, r, r, r, r};  SNK_KEEP(b);
+    Block b{r, r, r, r, r, r, r, r};  SNK_ROOTS((py::stack<Point>) point_obj, result, b);
     SNK_TRY {
+                SNK_KEEP(point_obj);
         // L163: return str(fall(0, Point(1, 2), Large(b, b, b, b, b, b, b, b)))
         double fall_1 = recursion_leaf::fall(0, py::init_fresh(point_obj.make(), 1, 2),
                 Large{b, b, b, b, b, b, b, b});  SNK_CHECK_GC(163);
@@ -1427,18 +1428,18 @@ str at_the_limit(Int depth, Point* p)
 void main()
 {
     SNK_DEF("main", 237, void);
-    SNK_ROOTS((py::stack<Point>) point_obj, (py::stack<Point>) point_obj_1,
-            (py::stack<Point>) point_obj_2, (py::stack<Text>) text_obj,
-            (py::stack<Shown>) shown_obj, (py::stack<Shown>) shown_obj_1, (Point*) p, (Int) base,
-            (list<bool>) comp, (Int) many_leaves_1, (str) snk_u_1, (str) tmp_1, (Int) deepest_3,
-            (str) bottom_2);
 
-    py::stack<Point> point_obj;  SNK_KEEP(point_obj);
-    py::stack<Point> point_obj_1;  SNK_KEEP(point_obj_1);
-    py::stack<Point> point_obj_2;  SNK_KEEP(point_obj_2);
-    py::stack<Text> text_obj;  SNK_KEEP(text_obj);
-    py::stack<Shown> shown_obj;  SNK_KEEP(shown_obj);
-    py::stack<Shown> shown_obj_1;  SNK_KEEP(shown_obj_1);
+    py::stack<Point> point_obj;
+    py::stack<Point> point_obj_1;
+    py::stack<Point> point_obj_2;
+    py::stack<Text> text_obj;
+    py::stack<Shown> shown_obj;
+    py::stack<Shown> shown_obj_1;
+            SNK_ROOTS(point_obj, (py::stack<Point>) point_obj_1, (py::stack<Point>) point_obj_2,
+                    (py::stack<Text>) text_obj, (py::stack<Shown>) shown_obj,
+                    (py::stack<Shown>) shown_obj_1, (Point*) p, (Int) base, (list<bool>) comp,
+                    (Int) many_leaves_1, (str) snk_u_1, (str) tmp_1, (Int) deepest_3,
+                    (str) bottom_2);
     Point* p = py::init_fresh(point_obj.make(), 3, 4);  SNK_KEEP(p); SNK_GC();
     Int base = recursion_leaf::deepest(0, p, 0);  SNK_KEEP(base); SNK_CHECK(239);
     // L241: print([abs(deepest(k, p, 0) - base) <= 5 for k in range(7)], 990 < base < 1001)
@@ -1462,12 +1463,13 @@ void main()
     } SNK_END_TRY
     // L248: print(deepest(0, p, 0) == base, p == Point(3, 9), p != Point(1, 1))
     Int deepest_2 = recursion_leaf::deepest(0, p, 0);  SNK_CHECK(248);
-    bool snk_u = deepest_2 == base;
+    bool snk_u = deepest_2 == base;  SNK_KEEP(point_obj_1, point_obj_2);
     py::print(snk_u, p->eq_(py::init_fresh(point_obj_1.make(), 3, 9)),
-            !p->eq_(py::init_fresh(point_obj_2.make(), 1, 1)));  SNK_GC();
+            !p->eq_(py::init_fresh(point_obj_2.make(), 1, 1)));  SNK_GC(); SNK_KEEP(text_obj);
     // L249: print(str(Text()), repr(Shown()), str(Shown()))
-    str snk_u_1 = text_obj.make()->str_();  SNK_KEEP(snk_u_1); SNK_GC();
-    str tmp_1 = str(repr_text(shown_obj.make()));  SNK_KEEP(tmp_1); SNK_CHECK_GC(249);
+    str snk_u_1 = text_obj.make()->str_();  SNK_KEEP(snk_u_1); SNK_GC(); SNK_KEEP(shown_obj);
+    str tmp_1 = str(repr_text(shown_obj.make()));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(249); SNK_KEEP(shown_obj_1);
     py::print(snk_u_1, tmp_1, shown_obj_1.make()->str_());
             SNK_DROP(snk_u_1, tmp_1); SNK_CHECK_GC(249);
     py::sys::setrecursionlimit(200);  SNK_CHECK_GC(250);

@@ -351,27 +351,29 @@ Any lambda_closure_1::operator()(Any x)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS_GROUPS(((py::stack<Wide>) wide_obj, (py::shadow::ErasedWide) held, (Square*) s_item_1,
-            (Square*) s_2, (Any) part_spread, (str) part_keyword_0, (Any) tmp_1, (Any) tmp_2,
-            (Any) part_spread_result, (Any) held41, (Any) tmp_3, (Any) tmp_4, (Any) snk_u,
-            (str) grow_1, (Any) snk_u_1, (Any) tmp_5, (Any) held42, (Any) held42_2, (Any) tmp_6,
-            (Any) tmp_7, (str) grow_2, (Any) tmp_8, (Any) tmp_9, (Any) held43, (Any) held43_2,
-            (Any) held57, (Any) part_spread_2, (str) part_keyword_0_2, (Any) snk_u_2, (Any) tmp_10,
-            (Any) part_spread_result_2, (Any) held57_2, (Iterator<Int>*) taken78_10,
-            (Int) arg1_of_comp, (Int) max_of_comp, (Int) elt, (Iterator<Int>*) generator_1,
-            (Int) taken_items78_6, (Any) snk_u_3, (Int) tr_1, (Any) tmp_11, (Any) snk_u_4,
-            (Int) tr_2, (Any) tmp_12, (Iterator<Int>*) taken80_28, (Int) arg1_of_comp_2,
-            (Int) sum_of_comp, (Int) elt_2, (Iterator<Int>*) generator_2, (Int) taken_items80_24,
-            (Int) part_before_1, (list<Any>) comp, (Any) x, (py::dyn::Loop) loop_1, (Any) y,
-            (py::dyn::Loop) loop_2, (Any) snk_u_5, (Any) part_before_result, (Int) part_before_1_2,
-            (list<Any>) comp_2, (Any) x_2, (py::dyn::Loop) loop_3, (Any) snk_u_6,
-            (Any) part_before_result_2), ((Any) snk_u_7, (Int) tr_3, (Any) held83, (Any) snk_u_8,
-            (Any) tmp_14, (Int) tr_4, (Any) snk_u_9, (Any) held83_2, (Any) snk_u_10, (Int) tr_5,
-            (Any) tmp_15));
 
-    py::stack<Wide> wide_obj;  SNK_KEEP(wide_obj);
+    py::stack<Wide> wide_obj;
     static constinit const py::dyn::Site site_cells_1{"cells"};
     dynamic_evaluation_order::names = py::stored_global<Any>(py::dyn::unbound());
+            SNK_ROOTS_GROUPS(((py::stack<Wide>) wide_obj, (py::shadow::ErasedWide) held,
+                    (Square*) s_item_1, (Square*) s_2, (Any) part_spread, (str) part_keyword_0,
+                    (Any) tmp_1, (Any) tmp_2, (Any) part_spread_result, (Any) held41, (Any) tmp_3,
+                    (Any) tmp_4, (Any) snk_u, (str) grow_1, (Any) snk_u_1, (Any) tmp_5,
+                    (Any) held42, (Any) held42_2, (Any) tmp_6, (Any) tmp_7, (str) grow_2,
+                    (Any) tmp_8, (Any) tmp_9, (Any) held43, (Any) held43_2, (Any) held57,
+                    (Any) part_spread_2, (str) part_keyword_0_2, (Any) snk_u_2, (Any) tmp_10,
+                    (Any) part_spread_result_2, (Any) held57_2, (Iterator<Int>*) taken78_10,
+                    (Int) arg1_of_comp, (Int) max_of_comp, (Int) elt, (Iterator<Int>*) generator_1,
+                    (Int) taken_items78_6, (Any) snk_u_3, (Int) tr_1, (Any) tmp_11, (Any) snk_u_4,
+                    (Int) tr_2, (Any) tmp_12, (Iterator<Int>*) taken80_28, (Int) arg1_of_comp_2,
+                    (Int) sum_of_comp, (Int) elt_2, (Iterator<Int>*) generator_2,
+                    (Int) taken_items80_24, (Int) part_before_1, (list<Any>) comp, (Any) x,
+                    (py::dyn::Loop) loop_1, (Any) y, (py::dyn::Loop) loop_2, (Any) snk_u_5,
+                    (Any) part_before_result, (Int) part_before_1_2, (list<Any>) comp_2, (Any) x_2,
+                    (py::dyn::Loop) loop_3, (Any) snk_u_6, (Any) part_before_result_2),
+                    ((Any) snk_u_7, (Int) tr_3, (Any) held83, (Any) snk_u_8, (Any) tmp_14,
+                    (Int) tr_4, (Any) snk_u_9, (Any) held83_2, (Any) snk_u_10, (Int) tr_5,
+                    (Any) tmp_15));
 
     {
         auto&& held = list<Square*>{py::init(py::make<Square>(), 1), py::init(py::make<Tile>(), 2)};
@@ -471,7 +473,7 @@ void snk_h_top()
     py::print(held43, held43_2);  SNK_CHECK_GC(43);
 
     dynamic_evaluation_order::names = py::stored_global<Any>(py::box(list<Any>{py::box(str("a"))}));
-            SNK_GC();
+            SNK_GC(); SNK_KEEP(wide_obj);
     // L57: print(Wide(names).cells, Row(*names, last=grow(names, "t")).cells)
     Wide* wide_1 = py::init_rooted(wide_obj.make(), dynamic_evaluation_order::names);
             SNK_CHECK_GC(57);

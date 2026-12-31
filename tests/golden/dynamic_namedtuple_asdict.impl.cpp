@@ -144,11 +144,7 @@ void snk_h_top()
     static constinit const py::dyn::Site site_asdict_2{"_asdict"};
     static constinit const py::dyn::Site site_asdict_3{"_asdict"};
     static constinit const py::dyn::Site site_fields_1{"_fields"};
-            SNK_ROOTS((py::stack<Q>) q_obj, (Any) held6, (Any) tmp_1, (Any) held6_2, (Any) f_1,
-                    (Any) held18, (Any) _dyncls_Q_fields_1, (Any) held18_2,
-                    (std::pair<Int, str>) held18_3, (Any) held18_4, (Any) tmp_2, (Any) tmp_3,
-                    (Any) held18_5, (Q*) held18_6);
-    py::stack<Q> q_obj;  SNK_KEEP(q_obj);
+    py::stack<Q> q_obj;
     dynamic_namedtuple_asdict::snk_u_Zudyncls_PZd_Zufields =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_namedtuple_asdict::snk_u_Zudyncls_QZd_Zufields =
@@ -157,6 +153,10 @@ void snk_h_top()
     dynamic_namedtuple_asdict::snk_u_Zudyncls_PZd_Zufields =
             py::stored_global<Any>(py::box(
             std::pair<Any, Any>{py::box(str("x")), py::box(str("y"))}));  SNK_GC();
+            SNK_ROOTS((py::stack<Q>) q_obj, (Any) held6, (Any) tmp_1, (Any) held6_2, (Any) f_1,
+                    (Any) held18, (Any) _dyncls_Q_fields_1, (Any) held18_2,
+                    (std::pair<Int, str>) held18_3, (Any) held18_4, (Any) tmp_2, (Any) tmp_3,
+                    (Any) held18_5, (Q*) held18_6);
     // L6: print(P(1)._asdict(), P(1, "a")._asdict()["y"])
     Any held6 = py::dyn::callmethod(site_asdict_1,
             py::box(py::init_fresh(py::make<P>(), py::box(Int(1)), py::box(Int(0)))), {});
@@ -195,7 +195,7 @@ void snk_h_top()
     Any held18_5 = py::dyn::run(py::dyn::Op(49), "dict", {tmp_3});
             SNK_KEEP(held18_5);
             SNK_DROP(_dyncls_Q_fields_1, f_1, held6_2, held6, tmp_1, tmp_2, tmp_3);
-            SNK_CHECK_GC(18);
+            SNK_CHECK_GC(18); SNK_KEEP(q_obj);
     Q* held18_6 = py::init_fresh(q_obj.make(), dynamic_namedtuple_asdict::q->a, "y");
             SNK_KEEP(held18_6); SNK_GC();
     py::print_in_turn(held18, held18_2, held18_3, held18_4, held18_5, held18_6, "Q");

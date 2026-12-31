@@ -386,15 +386,15 @@ void sort_key(list<str> xs)
 void subject_and_parts(Point* p, std::pair<Int, Int> q, dict<str, Int> d)
 {
     SNK_DEF("subject_and_parts", 83, void);
-    SNK_ROOTS(q, d, (py::stack<Point>) point_obj, (str) _subject_89_4, (str) _matched_89_4,
-            (str) _subject0_96_4, (str) _value, (Point*) subject, (Int) yy, (Int) subject0,
-            (Int) subject1, (Int) b, (dict<str, Int>) comp);
 
-    py::stack<Point> point_obj;  SNK_KEEP(point_obj);
-    str _subject_89_4 = "s";  SNK_KEEP(_subject_89_4);
-    str _matched_89_4 = "m";  SNK_KEEP(_matched_89_4);
-    str _subject0_96_4 = "o";  SNK_KEEP(_subject0_96_4);
-    str _value = "v";  SNK_KEEP(_value);
+    py::stack<Point> point_obj;
+    str _subject_89_4 = "s";
+    str _matched_89_4 = "m";
+    str _subject0_96_4 = "o";
+    str _value = "v";
+            SNK_ROOTS(q, d, point_obj, _subject_89_4, _matched_89_4, _subject0_96_4, _value,
+                    (Point*) subject, (Int) yy, (Int) subject0, (Int) subject1, (Int) b,
+                    (dict<str, Int>) comp);
     Point* subject = py::init_fresh(point_obj.make(), p->x + 1, p->y);  SNK_KEEP(subject); SNK_GC();
     bool matched = false;
     if (subject->x == 1) {
@@ -558,12 +558,12 @@ void nested_parts(list<list<Int>> xs)
 void main()
 {
     SNK_DEF("main", 163, void);
-    SNK_ROOTS((py::stack<Point>) point_obj, (py::stack<Point>) point_obj_1,
-            (py::stack<Point>) point_obj_2);
 
-    py::stack<Point> point_obj;  SNK_KEEP(point_obj);
-    py::stack<Point> point_obj_1;  SNK_KEEP(point_obj_1);
-    py::stack<Point> point_obj_2;  SNK_KEEP(point_obj_2);
+    py::stack<Point> point_obj;
+    py::stack<Point> point_obj_1;
+    py::stack<Point> point_obj_2;
+            SNK_ROOTS((py::stack<Point>) point_obj, (py::stack<Point>) point_obj_1,
+                    (py::stack<Point>) point_obj_2);
     hidden_names::comp_nested();  SNK_CHECK(164);
     hidden_names::comp_same_block();  SNK_CHECK(165);
     hidden_names::comp_variable();  SNK_CHECK(166);
@@ -573,11 +573,13 @@ void main()
     hidden_names::reversed_start(2, 2);  SNK_CHECK(170);
     hidden_names::any_all(list<Int>{1, 2, 0});  SNK_CHECK(171);
     hidden_names::any_all(list<Int>());  SNK_CHECK_GC(172);
-    hidden_names::sort_key(list<str>{"ccc", "a", "bb"});  SNK_CHECK(173);
+    hidden_names::sort_key(list<str>{"ccc", "a", "bb"});  SNK_CHECK(173); SNK_KEEP(point_obj);
     hidden_names::subject_and_parts(py::init_fresh(point_obj.make(), 0, 3),
-            std::pair<Int, Int>{0, 9}, dict<str, Int>{{"a", 1}, {"b", 2}});  SNK_CHECK_GC(174);
+            std::pair<Int, Int>{0, 9}, dict<str, Int>{{"a", 1}, {"b", 2}});
+            SNK_CHECK_GC(174); SNK_KEEP(point_obj_1);
     hidden_names::subject_and_parts(py::init_fresh(point_obj_1.make(), 5, 0),
-            std::pair<Int, Int>{1, 2}, dict<str, Int>{{"b", 2}});  SNK_CHECK_GC(175);
+            std::pair<Int, Int>{1, 2}, dict<str, Int>{{"b", 2}});
+            SNK_CHECK_GC(175); SNK_KEEP(point_obj_2);
     hidden_names::subject_and_parts(py::init_fresh(point_obj_2.make(), 5, 5),
             std::pair<Int, Int>{1, 2}, dict<str, Int>{{"a", 2}});  SNK_CHECK_GC(176);
     hidden_names::new_spellings();  SNK_CHECK(177);

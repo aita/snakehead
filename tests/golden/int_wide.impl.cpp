@@ -279,9 +279,9 @@ void huge(Int x)
 // L79: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 79, void);  SNK_ROOTS((py::stack<Box>) box_obj, (list<Int>) values, (Int) x);
+    SNK_DEF("main", 79, void);
 
-    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
+    py::stack<Box> box_obj;
     list<Int> values{0, 1, 2, 3, 97, 2147483647, std::int64_t{2147483648}, std::int64_t{4294967297},
             std::int64_t{3037000499}, std::int64_t{3037000500}, std::int64_t{1099511627776},
             std::int64_t{2305843009213693955}, std::int64_t{4611686018427387903},
@@ -292,7 +292,8 @@ void main()
             py::int_constant<(-std::int64_t{9223372036854775807} - 1)>(),
             (
             []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
-            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }())};  SNK_KEEP(values);
+            3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }())};
+            SNK_ROOTS((py::stack<Box>) box_obj, values, (Int) x);
     for (Int x : values) {  SNK_KEEP(x); SNK_GC_POLL(82);
         for (Int y : values) {  SNK_GC_WITH(y); SNK_POLL(83);
             int_wide::one(x, y);  SNK_CHECK(84);
@@ -300,7 +301,7 @@ void main()
             int_wide::small(x, y);  SNK_CHECK(86);
         }
         int_wide::back(x);  SNK_CHECK(87);
-        int_wide::constants(x);  SNK_CHECK(88);
+        int_wide::constants(x);  SNK_CHECK(88); SNK_KEEP(box_obj);
         // L89: print(held(x, Box(x)))
         Int held_1 = int_wide::held(x, py::init(box_obj.make(), x));  SNK_CHECK(89);
         py::print(held_1);  SNK_CHECK(89);

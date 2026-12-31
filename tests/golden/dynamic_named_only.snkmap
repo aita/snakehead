@@ -84,10 +84,10 @@ f 162 169 69 handler
 172 75 def last(xs):
 174 76 return len(xs) - 1
 178 4 import operator
-193 0 
-194 55 self.log = {x: self.nor_this}
-197 79 count = 1
-198 80 rest = [1, 2, 3]
+185 0 
+186 55 self.log = {x: self.nor_this}
+189 79 count = 1
+190 80 rest = [1, 2, 3]
 199 81 del rest[last(rest)]
 201 82 print(rest)
 203 83 t = Tool(2)

@@ -112,6 +112,35 @@ void main()
 
     py::Cell<Any>* open_ = py::make<py::Cell<Any>>();
     static constinit const py::dyn::Site site_read_1{"read"};
+    py::stack<::snk::tempfile::TemporaryDirectory> temporarydirectory_obj;
+    static constinit const py::dyn::Site site_enter_1{"__enter__"};
+    static constinit const py::dyn::Site site_write_1{"write"};
+    static constinit const py::dyn::Site site_exit_1{"__exit__"};
+    static constinit const py::dyn::Site site_exit_2{"__exit__"};
+    static constinit const py::dyn::Site site_exit_3{"__exit__"};
+    static constinit const py::dyn::Site site_enter_2{"__enter__"};
+    static constinit const py::dyn::Site site_read_2{"read"};
+    static constinit const py::dyn::Site site_exit_4{"__exit__"};
+    static constinit const py::dyn::Site site_exit_5{"__exit__"};
+    static constinit const py::dyn::Site site_exit_6{"__exit__"};
+    static constinit const py::dyn::Site site_enter_3{"__enter__"};
+    static constinit const py::dyn::Site site_read_3{"read"};
+    static constinit const py::dyn::Site site_exit_7{"__exit__"};
+    static constinit const py::dyn::Site site_exit_8{"__exit__"};
+    static constinit const py::dyn::Site site_exit_9{"__exit__"};
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_0>> lambda_frame;
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_1>> lambda_frame_1;
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_2>> lambda_frame_2;
+    static constinit const py::dyn::Site site_enter_4{"__enter__"};
+    static constinit const py::dyn::Site site_read_4{"read"};
+    static constinit const py::dyn::Site site_write_2{"write"};
+    static constinit const py::dyn::Site site_exit_10{"__exit__"};
+    static constinit const py::dyn::Site site_exit_11{"__exit__"};
+    static constinit const py::dyn::Site site_exit_12{"__exit__"};
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_3>> lambda_frame_3;
+    static constinit const py::dyn::Site site_write_3{"write"};
+    static constinit const py::dyn::Site site_write_4{"write"};
+    open_->value = py::stored<Any>(open_, py::dyn::unbound());
             SNK_ROOTS(open_,
                     (py::stack<::snk::tempfile::TemporaryDirectory>) temporarydirectory_obj,
                     (py::stack<py::fn_object<fn<Any()>, lambda_closure_0>>) lambda_frame,
@@ -142,36 +171,6 @@ void main()
                     (::snk::io::BytesIO*) item_1, (::snk::gzip::GzipFile*) gzipfile_1,
                     (::snk::gzip::GzipFile*) _dyn_as_53_64, (Any) tmp_23,
                     (::snk::io::BytesIO*) item_2, (bytes) decompress_1);
-    py::stack<::snk::tempfile::TemporaryDirectory> temporarydirectory_obj;
-            SNK_KEEP(temporarydirectory_obj);
-    static constinit const py::dyn::Site site_enter_1{"__enter__"};
-    static constinit const py::dyn::Site site_write_1{"write"};
-    static constinit const py::dyn::Site site_exit_1{"__exit__"};
-    static constinit const py::dyn::Site site_exit_2{"__exit__"};
-    static constinit const py::dyn::Site site_exit_3{"__exit__"};
-    static constinit const py::dyn::Site site_enter_2{"__enter__"};
-    static constinit const py::dyn::Site site_read_2{"read"};
-    static constinit const py::dyn::Site site_exit_4{"__exit__"};
-    static constinit const py::dyn::Site site_exit_5{"__exit__"};
-    static constinit const py::dyn::Site site_exit_6{"__exit__"};
-    static constinit const py::dyn::Site site_enter_3{"__enter__"};
-    static constinit const py::dyn::Site site_read_3{"read"};
-    static constinit const py::dyn::Site site_exit_7{"__exit__"};
-    static constinit const py::dyn::Site site_exit_8{"__exit__"};
-    static constinit const py::dyn::Site site_exit_9{"__exit__"};
-    py::stack<py::fn_object<fn<Any()>, lambda_closure_0>> lambda_frame;  SNK_KEEP(lambda_frame);
-    py::stack<py::fn_object<fn<Any()>, lambda_closure_1>> lambda_frame_1;  SNK_KEEP(lambda_frame_1);
-    py::stack<py::fn_object<fn<Any()>, lambda_closure_2>> lambda_frame_2;  SNK_KEEP(lambda_frame_2);
-    static constinit const py::dyn::Site site_enter_4{"__enter__"};
-    static constinit const py::dyn::Site site_read_4{"read"};
-    static constinit const py::dyn::Site site_write_2{"write"};
-    static constinit const py::dyn::Site site_exit_10{"__exit__"};
-    static constinit const py::dyn::Site site_exit_11{"__exit__"};
-    static constinit const py::dyn::Site site_exit_12{"__exit__"};
-    py::stack<py::fn_object<fn<Any()>, lambda_closure_3>> lambda_frame_3;  SNK_KEEP(lambda_frame_3);
-    static constinit const py::dyn::Site site_write_3{"write"};
-    static constinit const py::dyn::Site site_write_4{"write"};
-    open_->value = py::stored<Any>(open_, py::dyn::unbound());
     // L21: files = [io.BytesIO(bz2.compress(b"a\nb\n")), io.BytesIO()]
     bytes compress_1 = ::snk::_bz2::compress(py::bytes_literal<"a\012b\012">(), 9);
             SNK_KEEP(compress_1); SNK_CHECK(21);
@@ -236,6 +235,7 @@ void main()
             py::print_in_turn(mode, held29);  SNK_DROP(held29); SNK_CHECK(29);
         }
     }
+            SNK_KEEP(temporarydirectory_obj);
 
     // L31: with tempfile.TemporaryDirectory() as folder:
     //          path = os.path.join(folder, "x")
@@ -494,13 +494,13 @@ void main()
                         py::dyn::callmethod(site_exit_9, _dyn_with_mgr_38_17,
                                 {Any(), Any(), Any()});  SNK_CHECK(38);
                     }
-                } SNK_END_TRY
+                } SNK_END_TRY  SNK_KEEP(lambda_frame);
                 dyn_compressed_files::attempt("encoding",
                         py::in_frame(lambda_frame.make(lambda_closure_0{open_, path})));
-                        SNK_CHECK(40);
+                        SNK_CHECK(40); SNK_KEEP(lambda_frame_1);
                 dyn_compressed_files::attempt("newline",
                         py::in_frame(lambda_frame_1.make(lambda_closure_1{open_, path})));
-                        SNK_CHECK(41);
+                        SNK_CHECK(41); SNK_KEEP(lambda_frame_2);
                 dyn_compressed_files::attempt("mode",
                         py::in_frame(lambda_frame_2.make(lambda_closure_2{open_, path})));
                         SNK_CHECK(42);
@@ -578,6 +578,7 @@ void main()
                 } SNK_END_TRY
             }
         }
+                SNK_KEEP(lambda_frame_3);
         dyn_compressed_files::attempt("encoding",
                 py::in_frame(lambda_frame_3.make(lambda_closure_3{path})));  SNK_CHECK(50);
 

@@ -95,10 +95,10 @@ Int steps(double x)
 void main()
 {
     SNK_DEF("main", 51, void);
-    SNK_ROOTS((py::stack<Box>) box_obj, (py::shadow::ErasedWide) held, (str) print_arg0,
-            (py::shadow::ErasedWide) held_2);
 
-    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
+    py::stack<Box> box_obj;
+            SNK_ROOTS((py::stack<Box>) box_obj, (py::shadow::ErasedWide) held, (str) print_arg0,
+                    (py::shadow::ErasedWide) held_2);
     double nan = py::parse_float("nan");  SNK_CHECK_GC(52);
     // L53: for x in [0.0, -1e30, 1e30, float("inf"), nan, -nan, float("-inf"), BIG]:
     //          print(x, kind(x), steps(x))
@@ -120,7 +120,7 @@ void main()
             // L54: print(x, kind(x), steps(x))
             str snk_u = float_nan_branches::kind(x);
             Int steps_1 = float_nan_branches::steps(x);  SNK_CHECK(54);
-            py::print(x, snk_u, steps_1);  SNK_CHECK(54);
+            py::print(x, snk_u, steps_1);  SNK_CHECK(54); SNK_KEEP(box_obj);
             Box* b = py::init(box_obj.make(), x);
             if (b->x != b->x) {
                 py::print("a nan field");

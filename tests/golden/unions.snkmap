@@ -37,39 +37,39 @@ f 103 116 44 parse
 122 52 return None
 124 53 return words[0]
 128 64 def main() -> None:
-140 65 print(describe(None), describe(41), describe("hi"))
-151 66 print(size(Point(2, 3)), size(Circle(1.0)))
-158 67 for t in ["12", "abc", "7"]:
-161 68 p = parse(t)
-163 69 print(p, repr(p), str(p), f"<{p}>")
-169 70 if isinstance(p, int) and p > 10:
-170 71 print("big", p * 2)
-175 72 w = first_word(["one", "two"])
-176 73 if w is not None:
-177 74 print(len(w), w)
-180 75 print(first_word([]))
-181 76 s = Slot()
-182 77 print(s.held)
-183 78 s.put(3)
-184 79 print(s.held)
-185 80 s.put(2.5)
-186 81 print(s.held)
-187 82 items: list[int | str] = [1, "a", 2]
-190 83 total = 0
-191 84 for it in items:
-192 85 if isinstance(it, int):
-193 86 total += it
-195 88 print("skip", it)
-199 89 print(total)
-200 90 names: dict[str, Kind | None] = {"a": Kind.RED, "b": None}
-203 91 for k in names:
-205 92 v = names[k]
-208 93 print(k, v)
-211 94 n: int | None = 3
-212 95 while n is not None:
-213 96 print("n", n)
-214 97 n = n - 1 if n > 0 else None
-217 98 q: list[int] | str = [1, 2]
-219 99 if isinstance(q, list):
-221 100 print(q[len(sys.argv) + 1])
-f 129 225 64 main
+141 65 print(describe(None), describe(41), describe("hi"))
+152 66 print(size(Point(2, 3)), size(Circle(1.0)))
+159 67 for t in ["12", "abc", "7"]:
+162 68 p = parse(t)
+164 69 print(p, repr(p), str(p), f"<{p}>")
+170 70 if isinstance(p, int) and p > 10:
+171 71 print("big", p * 2)
+176 72 w = first_word(["one", "two"])
+177 73 if w is not None:
+178 74 print(len(w), w)
+181 75 print(first_word([]))
+182 76 s = Slot()
+183 77 print(s.held)
+184 78 s.put(3)
+185 79 print(s.held)
+186 80 s.put(2.5)
+187 81 print(s.held)
+188 82 items: list[int | str] = [1, "a", 2]
+191 83 total = 0
+192 84 for it in items:
+193 85 if isinstance(it, int):
+194 86 total += it
+196 88 print("skip", it)
+200 89 print(total)
+201 90 names: dict[str, Kind | None] = {"a": Kind.RED, "b": None}
+204 91 for k in names:
+206 92 v = names[k]
+209 93 print(k, v)
+212 94 n: int | None = 3
+213 95 while n is not None:
+214 96 print("n", n)
+215 97 n = n - 1 if n > 0 else None
+218 98 q: list[int] | str = [1, 2]
+220 99 if isinstance(q, list):
+222 100 print(q[len(sys.argv) + 1])
+f 129 226 64 main

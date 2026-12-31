@@ -155,21 +155,21 @@ SNK_SMALL str one(std::variant<Dog*, Int, std::monostate> x)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Dog>) dog_obj, (py::stack<Cat>) cat_obj, (py::stack<Puppy>) puppy_obj,
-            (py::stack<Dog>) dog_obj_1, (py::stack<Rock>) rock_obj, (py::stack<Cat>) cat_obj_1,
-            (py::stack<Puppy>) puppy_obj_1, (py::stack<Rock>) rock_obj_1,
-            (py::stack<Dog>) dog_obj_2, (str) g_1, (str) g_2, (str) g_3, (str) g_4, (str) h_1,
-            (str) h_2, (str) one_1, (str) one_2);
 
-    py::stack<Dog> dog_obj;  SNK_KEEP(dog_obj);
-    py::stack<Cat> cat_obj;  SNK_KEEP(cat_obj);
-    py::stack<Puppy> puppy_obj;  SNK_KEEP(puppy_obj);
-    py::stack<Dog> dog_obj_1;  SNK_KEEP(dog_obj_1);
-    py::stack<Rock> rock_obj;  SNK_KEEP(rock_obj);
-    py::stack<Cat> cat_obj_1;  SNK_KEEP(cat_obj_1);
-    py::stack<Puppy> puppy_obj_1;  SNK_KEEP(puppy_obj_1);
-    py::stack<Rock> rock_obj_1;  SNK_KEEP(rock_obj_1);
-    py::stack<Dog> dog_obj_2;  SNK_KEEP(dog_obj_2);
+    py::stack<Dog> dog_obj;
+    py::stack<Cat> cat_obj;
+    py::stack<Puppy> puppy_obj;
+    py::stack<Dog> dog_obj_1;
+    py::stack<Rock> rock_obj;
+    py::stack<Cat> cat_obj_1;
+    py::stack<Puppy> puppy_obj_1;
+    py::stack<Rock> rock_obj_1;
+    py::stack<Dog> dog_obj_2;
+            SNK_ROOTS(dog_obj, cat_obj, puppy_obj, (py::stack<Dog>) dog_obj_1,
+                    (py::stack<Rock>) rock_obj, (py::stack<Cat>) cat_obj_1,
+                    (py::stack<Puppy>) puppy_obj_1, (py::stack<Rock>) rock_obj_1,
+                    (py::stack<Dog>) dog_obj_2, (str) g_1, (str) g_2, (str) g_3, (str) g_4,
+                    (str) h_1, (str) h_2, (str) one_1, (str) one_2);
 
     py::print(isinstance_members_below::f(
             std::variant<Cat*, Dog*, std::monostate>{std::in_place_index<1>,
@@ -179,27 +179,29 @@ void snk_h_top()
             isinstance_members_below::f(std::variant<Cat*, Dog*, std::monostate>{
             std::in_place_index<2>}),
             isinstance_members_below::f(std::variant<Cat*, Dog*, std::monostate>{
-            std::in_place_index<1>, py::init(puppy_obj.make(), "p")}));  SNK_CHECK_GC(65);
+            std::in_place_index<1>, py::init(puppy_obj.make(), "p")}));
+            SNK_CHECK_GC(65); SNK_KEEP(dog_obj_1);
     // L66: print(g(Dog("a")), g(Rock()), g(4), g(Cat("c")), h(Puppy("q")), h(Rock()),
     //         one(Dog("d")), one(None), one(5))
     str g_1 = isinstance_members_below::g(
             std::variant<Cat*, Dog*, Rock*, Int>{std::in_place_index<1>,
-            py::init(dog_obj_1.make(), "a")});  SNK_KEEP(g_1); SNK_CHECK_GC(66);
+            py::init(dog_obj_1.make(), "a")});  SNK_KEEP(g_1); SNK_CHECK_GC(66); SNK_KEEP(rock_obj);
     str g_2 = isinstance_members_below::g(
             std::variant<Cat*, Dog*, Rock*, Int>{std::in_place_index<2>,
             py::init(rock_obj.make())});  SNK_KEEP(g_2); SNK_CHECK_GC(66);
     str g_3 = isinstance_members_below::g(
             std::variant<Cat*, Dog*, Rock*, Int>{std::in_place_index<3>, 4});
-            SNK_KEEP(g_3); SNK_CHECK(66);
+            SNK_KEEP(g_3); SNK_CHECK(66); SNK_KEEP(cat_obj_1);
     str g_4 = isinstance_members_below::g(
             std::variant<Cat*, Dog*, Rock*, Int>{std::in_place_index<0>,
-            py::init(cat_obj_1.make(), "c")});  SNK_KEEP(g_4); SNK_CHECK_GC(66);
+            py::init(cat_obj_1.make(), "c")});
+            SNK_KEEP(g_4); SNK_CHECK_GC(66); SNK_KEEP(puppy_obj_1);
     str h_1 = isinstance_members_below::h(
             std::variant<Dog*, Rock*>{std::in_place_index<0>, py::init(puppy_obj_1.make(), "q")});
-            SNK_KEEP(h_1); SNK_CHECK_GC(66);
+            SNK_KEEP(h_1); SNK_CHECK_GC(66); SNK_KEEP(rock_obj_1);
     str h_2 = isinstance_members_below::h(
             std::variant<Dog*, Rock*>{std::in_place_index<1>, py::init(rock_obj_1.make())});
-            SNK_KEEP(h_2); SNK_CHECK_GC(66);
+            SNK_KEEP(h_2); SNK_CHECK_GC(66); SNK_KEEP(dog_obj_2);
     str one_1 = isinstance_members_below::one(
             std::variant<Dog*, Int, std::monostate>{std::in_place_index<0>,
             py::init(dog_obj_2.make(), "d")});  SNK_KEEP(one_1); SNK_CHECK_GC(66);

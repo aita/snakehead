@@ -782,11 +782,11 @@ SNK_SMALL Int setter(Int w)
 // L421: def made(w: int) -> int:
 SNK_SMALL Int made(Int w)
 {
-    SNK_DEF("made", 421, Int);  SNK_ROOTS((py::stack<Clearing>) clearing_obj);
+    SNK_DEF("made", 421, Int);
 
-    py::stack<Clearing> clearing_obj;  SNK_KEEP(clearing_obj);
+    py::stack<Clearing> clearing_obj;
     global_narrowed_dunders::cur = py::stored_global<N*>(py::init(py::make<N>(), 5));
-    if (global_narrowed_dunders::cur != none) {
+    if (global_narrowed_dunders::cur != none) {  SNK_ROOTS(clearing_obj);
         Clearing* n = py::init(clearing_obj.make());  SNK_GC();
         // L426: return cur.k
         SNK_REQUIRE(py::not_none_attr_ok(global_narrowed_dunders::cur, "k"), 426);
@@ -889,14 +889,14 @@ Int final(Int w)
 // L472: def with_(w: int) -> int:
 Int with_(Int w)
 {
-    SNK_DEF("with_", 472, Int);  SNK_ROOTS((py::stack<Clearing>) clearing_obj, (Int) result);
+    SNK_DEF("with_", 472, Int);
 
-    py::stack<Clearing> clearing_obj;  SNK_KEEP(clearing_obj);
-    Int result = 0;  SNK_KEEP(result);
+    py::stack<Clearing> clearing_obj;
+    Int result = 0;
     bool returning = false;
     global_narrowed_dunders::cur = py::stored_global<N*>(py::init(py::make<N>(), 5));
     if (global_narrowed_dunders::cur != none) {
-        {
+        {  SNK_ROOTS(clearing_obj, result);
             auto&& held = py::init(clearing_obj.make());  SNK_GC();
             SNK_WITH(held, 476, void) {
                 // L477: return cur.k

@@ -192,25 +192,25 @@ fn<Int()> counter(Int start)
 Int change(Store* s, Int i, Int k)
 {
     SNK_DEF("change", 80, Int);
-    SNK_ROOTS(s, i, k, (py::stack<Key>) key_obj, (Int) n, (list<Node*>) out_, (list<Node*>) items,
-            (Int) mod_1, (Node*) item_1, (Node*) pair_1, (Int) mod_2, (Node*) pair_2, (Node*) tmp_1,
-            (Node*) tmp_2, (Node*) pair_3, (list<Node*>) comp, (list<Node*>) kept, (str) name,
-            (Node*) old, (Node*) pair_5, (Node*) pair_6, (list<std::pair<Int, Node*>>) snk_u,
-            (Node*) pair_7, (std::pair<Int, Node*>) snk_u_1, (Node*) pair_8,
-            (std::variant<Node*, str, std::monostate>) was,
-            (std::variant<Node*, str, std::monostate>) value_1, (Node*) pair_10, (Int) number,
-            (Int) total);
 
-    py::stack<Key> key_obj;  SNK_KEEP(key_obj);
-    Int n = py::own::add<1>(i * 3, k);  SNK_KEEP(n);
-    list<Node*> out_;  SNK_KEEP(out_);
-    list<Node*> items = py::load(s->items);  SNK_KEEP(items);
+    py::stack<Key> key_obj;
+    Int n = py::own::add<1>(i * 3, k);
+    list<Node*> out_;
+    list<Node*> items = py::load(s->items);
     // L85: out.append(items[n % len(items)])
     Int mod_1{};
-    SNK_REQUIRE(py::mod(n, py::len(items), mod_1), 85);  SNK_KEEP(mod_1);
+    SNK_REQUIRE(py::mod(n, py::len(items), mod_1), 85);
     Node* item_1 = nullptr;
-    SNK_REQUIRE(items.item(mod_1, item_1), 85);  SNK_KEEP(item_1);
+    SNK_REQUIRE(items.item(mod_1, item_1), 85);
     out_.append(item_1);
+            SNK_ROOTS(s, i, k, (py::stack<Key>) key_obj, n, out_, items, mod_1, item_1,
+                    (Node*) pair_1, (Int) mod_2, (Node*) pair_2, (Node*) tmp_1, (Node*) tmp_2,
+                    (Node*) pair_3, (list<Node*>) comp, (list<Node*>) kept, (str) name, (Node*) old,
+                    (Node*) pair_5, (Node*) pair_6, (list<std::pair<Int, Node*>>) snk_u,
+                    (Node*) pair_7, (std::pair<Int, Node*>) snk_u_1, (Node*) pair_8,
+                    (std::variant<Node*, str, std::monostate>) was,
+                    (std::variant<Node*, str, std::monostate>) value_1, (Node*) pair_10,
+                    (Int) number, (Int) total);
     // L86: items[n % len(items)] = pair(n)
     Node* pair_1 = threads_racefree_marks::pair(n);  SNK_KEEP(pair_1); SNK_CHECK(86);
     Int mod_2{};
@@ -266,7 +266,7 @@ Int change(Store* s, Int i, Int k)
     }
     // L109: s.keys[Key(n % 30)] = pair(n)
     Node* pair_6 = threads_racefree_marks::pair(n);  SNK_KEEP(pair_6); SNK_CHECK(109);
-    py::load(s->keys).set(py::init(py::make<Key>(), n % 30), pair_6);
+    py::load(s->keys).set(py::init(py::make<Key>(), n % 30), pair_6);  SNK_KEEP(key_obj);
     if (py::load(s->keys).contains(py::init(key_obj.make(), py::own::mod<1>(n + 3, Int(30))))) {
         // L111: out.append(s.keys.pop(Key((n + 3) % 30)))
         Node* tmp_3 = py::load(s->keys).pop(

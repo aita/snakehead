@@ -91,12 +91,12 @@ SNK_SMALL Int larger(Acc* a, Int k)
 void plain()
 {
     SNK_DEF("plain", 45, void);
-    SNK_ROOTS((py::stack<Acc>) acc_obj, (py::stack<Acc>) acc_obj_1, (py::stack<D>) d_obj, (Acc*) a,
-            (Acc*) b, (D*) d);
 
-    py::stack<Acc> acc_obj;  SNK_KEEP(acc_obj);
-    py::stack<Acc> acc_obj_1;  SNK_KEEP(acc_obj_1);
-    py::stack<D> d_obj;  SNK_KEEP(d_obj);
+    py::stack<Acc> acc_obj;
+    py::stack<Acc> acc_obj_1;
+    py::stack<D> d_obj;
+            SNK_ROOTS(acc_obj, (py::stack<Acc>) acc_obj_1, (py::stack<D>) d_obj, (Acc*) a, (Acc*) b,
+                    (D*) d);
     Acc* a = py::init(acc_obj.make(), 1, "a");  SNK_KEEP(a); SNK_GC();
     std::int64_t i;
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(47);
@@ -107,7 +107,7 @@ void plain()
             py::print(a->n, a->name);  SNK_CHECK(49);
         }
     }
-            SNK_DROP(a);
+            SNK_DROP(a); SNK_KEEP(acc_obj_1);
     Acc* b = py::init(acc_obj_1.make(), 1, "b");  SNK_KEEP(b); SNK_GC();
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(51);
         const std::int64_t i_end_2 = py::range_block_end(i, 4, 1);
@@ -117,7 +117,7 @@ void plain()
             py::print(b->n, b->name);  SNK_CHECK(53);
         }
     }
-            SNK_DROP(b);
+            SNK_DROP(b); SNK_KEEP(d_obj);
     D* d = py::init_fresh(d_obj.make(), 1, "d");  SNK_KEEP(d); SNK_GC();
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(55);
         const std::int64_t i_end_3 = py::range_block_end(i, 4, 1);
@@ -132,10 +132,9 @@ void plain()
 void fresh()
 {
     SNK_DEF("fresh", 60, void);
-    SNK_ROOTS((py::stack<Peek>) peek_obj, (py::stack<Sub>) sub_obj, (Peek*) p, (Sub*) s);
 
-    py::stack<Peek> peek_obj;  SNK_KEEP(peek_obj);
-    py::stack<Sub> sub_obj;  SNK_KEEP(sub_obj);
+    py::stack<Peek> peek_obj;
+    py::stack<Sub> sub_obj;  SNK_ROOTS(peek_obj, (py::stack<Sub>) sub_obj, (Peek*) p, (Sub*) s);
     Peek* p = py::init(peek_obj.make(), nullptr, -1);  SNK_KEEP(p); SNK_GC();
     std::int64_t i = 0;
     while (i < 4) {  SNK_GC_POLL(63);
@@ -143,7 +142,7 @@ void fresh()
         py::print(p->k, p->seen);  SNK_CHECK(65);
         i += 1;
     }
-            SNK_DROP(p);
+            SNK_DROP(p); SNK_KEEP(sub_obj);
     Sub* s = py::init(sub_obj.make(), nullptr, 9);  SNK_KEEP(s); SNK_CHECK_GC(67);
     for (std::int64_t j = 1; j < 4; ) {  SNK_GC_POLL(68);
         const std::int64_t j_end_1 = py::range_block_end(j, 4, 1);
@@ -179,9 +178,9 @@ void swap()
 void raised()
 {
     SNK_DEF("raised", 89, void);
-    SNK_ROOTS((py::stack<Even>) even_obj, (Even*) e, (py::shadow::ErasedWide) held, (Int) i);
 
-    py::stack<Even> even_obj;  SNK_KEEP(even_obj);
+    py::stack<Even> even_obj;
+            SNK_ROOTS(even_obj, (Even*) e, (py::shadow::ErasedWide) held, (Int) i);
     Even* e = py::init(even_obj.make(), 0);  SNK_KEEP(e); SNK_CHECK_GC(90);
     {
         auto&& held = list<Int>{2, 3, 4, 5};  SNK_KEEP(held);
@@ -201,13 +200,13 @@ void raised()
 // L99: def fresh_each() -> None:
 void fresh_each()
 {
-    SNK_DEF("fresh_each", 99, void);  SNK_ROOTS((py::stack<Acc>) acc_obj);
+    SNK_DEF("fresh_each", 99, void);
 
-    py::stack<Acc> acc_obj;  SNK_KEEP(acc_obj);
-    Int total = 0;
+    py::stack<Acc> acc_obj;
+    Int total = 0;  SNK_ROOTS((py::stack<Acc>) acc_obj);
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_WITH(total); SNK_POLL(101);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
-        for (; i < i_end_1; i++) {  SNK_GC_WITH(total);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(total); SNK_KEEP(acc_obj);
             Acc* a = py::init(acc_obj.make(), py::small(i), "t");
             total += a->n;
         }
@@ -218,9 +217,9 @@ void fresh_each()
 // L107: def cond() -> None:
 void cond()
 {
-    SNK_DEF("cond", 107, void);  SNK_ROOTS((py::stack<Peek>) peek_obj, (Peek*) p);
+    SNK_DEF("cond", 107, void);
 
-    py::stack<Peek> peek_obj;  SNK_KEEP(peek_obj);
+    py::stack<Peek> peek_obj;  SNK_ROOTS(peek_obj, (Peek*) p);
     Peek* p = py::init(peek_obj.make(), nullptr, -1);  SNK_KEEP(p); SNK_GC();
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(109);
         const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);

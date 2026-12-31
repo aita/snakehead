@@ -2456,18 +2456,18 @@ l 63 66
 67 14 print("node_offset is too large")
 l 67 68
 69 15 data = b"abc" * 100
-70 16 z = zstd.ZstdCompressor()
-73 17 z.set_pledged_input_size(len(data))
-75 18 out = z.compress(data) + z.flush()
-79 19 print(zstd.decompress(out) == data, zstd.get_frame_info(out).decompressed_size)
-87 20 try:
-88 21 z.set_pledged_input_size(-1)
-l 88 89
-91 23 print(e)
-l 90 93
-f 34 94 7 main
-97 3 import hashlib
-102 4 from compression import zstd
-104 26 main()
-f 98 105 1 <module>
-109 3 import hashlib
+71 16 z = zstd.ZstdCompressor()
+74 17 z.set_pledged_input_size(len(data))
+76 18 out = z.compress(data) + z.flush()
+80 19 print(zstd.decompress(out) == data, zstd.get_frame_info(out).decompressed_size)
+88 20 try:
+89 21 z.set_pledged_input_size(-1)
+l 89 90
+92 23 print(e)
+l 91 94
+f 34 95 7 main
+98 3 import hashlib
+103 4 from compression import zstd
+105 26 main()
+f 99 106 1 <module>
+110 3 import hashlib

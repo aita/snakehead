@@ -714,22 +714,23 @@ SNK_SMALL void bad_seven(Any e)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Unsure>) unsure_obj, (py::stack<Unsure>) unsure_obj_1, (Rows*) rows_1,
-            (Flat*) flat_1, (Any) v, (Any) tmp_1, (Int) y_2, (Any) v_1, (Any) tmp_2, (Int) y_4,
-            (Any) held207, (Any) held207_2, (Any) held207_3, (Int) held207_4, (Any) held207_5,
-            (Int) held207_6, (Int) held207_7, (Any) _getitem_1, (Any) _getitem_2,
-            (py::shadow::ErasedWide) held, (Any) snk_u, (Int) tmp_3, (Early*) early_1,
-            (Below*) below_1, (py::shadow::ErasedWide) held_2, (Early*) e_item_1, (Any) v_2,
-            (Early*) e_1, (Any) v_3, (Early*) e_2, (Early*) e_3, (Any) held215, (Early*) e_4,
-            (Any) held215_2, (Early*) e_5, (list<str>) held215_3, (Early*) e_6, (Any) held215_4,
-            (Early*) e_7, (Any) held215_5, (Early*) e_8, (Any) held215_6, (Any) tmp_4, (Early*) e_9,
-            (Any) tmp_5, (Early*) e_10, (Any) tmp_6, (Any) held220, (Int) held220_2,
-            (Int) held220_3, (Any) held220_4, (Any) snk_u_1, (Int) either_1, (Int) snk_u_2,
-            (Int) _getitem_3, (Any) tmp_8);
 
-    py::stack<Unsure> unsure_obj;  SNK_KEEP(unsure_obj);
-    py::stack<Unsure> unsure_obj_1;  SNK_KEEP(unsure_obj_1);
+    py::stack<Unsure> unsure_obj;
+    py::stack<Unsure> unsure_obj_1;
     static constinit const py::dyn::Site site_read_1{"read"};
+            SNK_ROOTS((py::stack<Unsure>) unsure_obj, (py::stack<Unsure>) unsure_obj_1,
+                    (Rows*) rows_1, (Flat*) flat_1, (Any) v, (Any) tmp_1, (Int) y_2, (Any) v_1,
+                    (Any) tmp_2, (Int) y_4, (Any) held207, (Any) held207_2, (Any) held207_3,
+                    (Int) held207_4, (Any) held207_5, (Int) held207_6, (Int) held207_7,
+                    (Any) _getitem_1, (Any) _getitem_2, (py::shadow::ErasedWide) held, (Any) snk_u,
+                    (Int) tmp_3, (Early*) early_1, (Below*) below_1,
+                    (py::shadow::ErasedWide) held_2, (Early*) e_item_1, (Any) v_2, (Early*) e_1,
+                    (Any) v_3, (Early*) e_2, (Early*) e_3, (Any) held215, (Early*) e_4,
+                    (Any) held215_2, (Early*) e_5, (list<str>) held215_3, (Early*) e_6,
+                    (Any) held215_4, (Early*) e_7, (Any) held215_5, (Early*) e_8, (Any) held215_6,
+                    (Any) tmp_4, (Early*) e_9, (Any) tmp_5, (Early*) e_10, (Any) tmp_6,
+                    (Any) held220, (Int) held220_2, (Int) held220_3, (Any) held220_4, (Any) snk_u_1,
+                    (Int) either_1, (Int) snk_u_2, (Int) _getitem_3, (Any) tmp_8);
     ::snk::_dyn_slice::snk_h_init();
     ::snk::traceback::snk_h_init();
 
@@ -923,10 +924,10 @@ void snk_h_top()
             SNK_DROP(held207, snk_u, tmp_6); SNK_CHECK(220); SNK_GC_WITH(tmp_7);
     bool held220_5 = py::dyn::is_in(snk_u_1, tmp_7);  SNK_DROP(snk_u_1); SNK_CHECK(220);
     py::print_in_turn(held220, held220_2, held220_3, held220_4, held220_5);
-            SNK_DROP(held220_4, held220); SNK_CHECK_GC(220);
+            SNK_DROP(held220_4, held220); SNK_CHECK_GC(220); SNK_KEEP(unsure_obj);
     // L221: print(either(Unsure(), True), either(Unsure(), False))
     Int either_1 = dynamic_index_apart::either(unsure_obj.make(), true);
-            SNK_KEEP(either_1); SNK_CHECK_GC(221);
+            SNK_KEEP(either_1); SNK_CHECK_GC(221); SNK_KEEP(unsure_obj_1);
     Int either_2 = dynamic_index_apart::either(unsure_obj_1.make(), false);
             SNK_CHECK(221); SNK_GC_WITH(either_2);
     py::print(either_1, either_2);  SNK_CHECK_GC(221);

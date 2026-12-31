@@ -60,21 +60,23 @@ SNK_SMALL tuple_of<str> pair(str s)
 void main()
 {
     SNK_DEF("main", 13, void);
-    SNK_ROOTS((py::stack<Point>) point_obj, (list<str>) unpacked14_4, (str) a, (str) b,
-            (tuple_of<str>) unpacked16_4, (str) k, (str) v, (list<Int>) comp,
-            (list<Int>) unpacked20_4, (Int) one, (Int) two, (Int) three,
-            (std::pair<str, str>) values_1, (py::shadow::ErasedWide) held, (list<str>) item24_8,
-            (list<str>) unpacked24_8, (str) left, (str) right, (list<str>) comp_2,
-            (tuple_of<str>) pair_1, (tuple_of<str>) pair_2, (py::shadow::ErasedWide) held_2,
-            (tuple_of<str>) item26_21, (tuple_of<str>) unpacked26_21, (dict<str, str>) comp_3,
-            (list<list<str>>) comp_4, (py::shadow::ErasedWide) held_3, (str) line,
-            (list<str>) item27_27, (list<str>) unpacked27_27, (py::shadow::ErasedWide) held_4,
-            (str) x, (list<str>) unpacked28_8, (str) y, (str) z, (py::shadow::ErasedWide) held_5,
-            (str) text, (str) i, (str) j, (list<str>) unpacked32_12, (list<str>) tmp_3,
-            (tuple_of<str>) unpacked37_12, (list<Int>) comp_5, (py::shadow::ErasedWide) held_6,
-            (list<Int>) item42_25, (list<Int>) unpacked42_25);
 
-    py::stack<Point> point_obj;  SNK_KEEP(point_obj);
+    py::stack<Point> point_obj;
+            SNK_ROOTS((py::stack<Point>) point_obj, (list<str>) unpacked14_4, (str) a, (str) b,
+                    (tuple_of<str>) unpacked16_4, (str) k, (str) v, (list<Int>) comp,
+                    (list<Int>) unpacked20_4, (Int) one, (Int) two, (Int) three,
+                    (std::pair<str, str>) values_1, (py::shadow::ErasedWide) held,
+                    (list<str>) item24_8, (list<str>) unpacked24_8, (str) left, (str) right,
+                    (list<str>) comp_2, (tuple_of<str>) pair_1, (tuple_of<str>) pair_2,
+                    (py::shadow::ErasedWide) held_2, (tuple_of<str>) item26_21,
+                    (tuple_of<str>) unpacked26_21, (dict<str, str>) comp_3,
+                    (list<list<str>>) comp_4, (py::shadow::ErasedWide) held_3, (str) line,
+                    (list<str>) item27_27, (list<str>) unpacked27_27,
+                    (py::shadow::ErasedWide) held_4, (str) x, (list<str>) unpacked28_8, (str) y,
+                    (str) z, (py::shadow::ErasedWide) held_5, (str) text, (str) i, (str) j,
+                    (list<str>) unpacked32_12, (list<str>) tmp_3, (tuple_of<str>) unpacked37_12,
+                    (list<Int>) comp_5, (py::shadow::ErasedWide) held_6, (list<Int>) item42_25,
+                    (list<Int>) unpacked42_25);
     list<str> unpacked14_4 = str("x y").split();  SNK_KEEP(unpacked14_4); SNK_GC();
     if (py::len(unpacked14_4) < 2) {
         // L14: a, b = "x y".split()
@@ -107,7 +109,7 @@ void main()
     }
     str k = unpacked16_4[0];  SNK_KEEP(k);
     str v = unpacked16_4[1];  SNK_KEEP(v);
-    py::print(k, v);  SNK_CHECK_GC(17);
+    py::print(k, v);  SNK_CHECK_GC(17); SNK_KEEP(point_obj);
     Point* p = py::init_rooted(point_obj.make(), "1,2");  SNK_CHECK_GC(18);
     py::print(p->x + p->y);  SNK_CHECK_GC(19);
     list<Int> comp;  SNK_KEEP(comp);

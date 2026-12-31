@@ -78,34 +78,35 @@ Int lambda_closure_0::operator()(Node* n)
 void write(Int rounds)
 {
     SNK_DEF("write", 81, void);
-    SNK_ROOTS(rounds, (py::stack<Random>) random_obj, (list<Int>) small, (list<Int>) big,
-            (list<double>) floats, (list<str>) comp_4, (list<str>) texts, (list<Node*>) nodes,
-            (list<std::pair<Int, Int>>) pairs, (list<list<Int>>) inner, (Int) k_from_1,
-            (Int) k_to_1, (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (list<Node*>) snk_u_1,
-            (list<Node*>) snk_u);
 
-    py::stack<Random> random_obj;  SNK_KEEP(random_obj);
+    py::stack<Random> random_obj;
     list<Int> comp;
     const bool comp_own_1 = comp.unshared();
-    for (std::int64_t i = 0; i < 50; i++) {  SNK_GC_WITH(comp);
+    for (std::int64_t i = 0; i < 50; i++) {  SNK_GC_WITH(rounds, comp);
         comp.append(py::small(7 * i), py::Asked{comp_own_1});
     }
-    list<Int> small = comp;  SNK_KEEP(small);
+    list<Int> small = comp;
     list<Int> comp_2;
     const bool comp_own_1_2 = comp_2.unshared();
-    for (std::int64_t i_2 = 0; i_2 < 50; i_2++) {  SNK_GC_WITH(comp_2);
+    for (std::int64_t i_2 = 0; i_2 < 50; i_2++) {  SNK_GC_WITH(rounds, comp, small, comp_2);
         comp_2.append(py::load_global(threads_reads::BIG) + py::small(7 * i_2),
                 py::Asked{comp_own_1_2});
     }
-    list<Int> big = comp_2;  SNK_KEEP(big);
+    list<Int> big = comp_2;
     list<double> comp_3;
     const bool comp_own_1_3 = comp_3.unshared();
-    for (std::int64_t i_3 = 0; i_3 < 50; i_3++) {  SNK_GC_WITH(comp_3);
+    for (std::int64_t i_3 = 0; i_3 < 50; i_3++) {
+                SNK_GC_WITH(rounds, comp, small, comp_2, big, comp_3);
         comp_3.append(static_cast<double>(i_3) + 0.5, py::Asked{comp_own_1_3});
     }
-    list<double> floats = comp_3;  SNK_KEEP(floats);
-    list<str> comp_4;  SNK_KEEP(comp_4);
+    list<double> floats = comp_3;
+    list<str> comp_4;
     const bool comp_own_1_4 = comp_4.unshared();
+            SNK_ROOTS(rounds, (py::stack<Random>) random_obj, small, big, floats, comp_4,
+                    (list<str>) texts, (list<Node*>) nodes, (list<std::pair<Int, Int>>) pairs,
+                    (list<list<Int>>) inner, (Int) k_from_1, (Int) k_to_1,
+                    (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (list<Node*>) snk_u_1,
+                    (list<Node*>) snk_u);
     for (std::int64_t i_4 = 0; i_4 < 50; i_4++) {  SNK_GC();
         comp_4.append(py::format(i_4, ":", i_4), py::Asked{comp_own_1_4});
     }
@@ -130,7 +131,7 @@ void write(Int rounds)
     for (std::int64_t i_7 = 0; i_7 < 50; i_7++) {  SNK_GC_WITH(comp_7);
         comp_7.append(list<Int>{i_7, i_7 + 1}, py::Asked{comp_own_1_6});
     }
-    list<list<Int>> inner = comp_7;  SNK_KEEP(inner);
+    list<list<Int>> inner = comp_7;  SNK_KEEP(inner, random_obj);
     Random* r = py::init(random_obj.make(), 99);  SNK_GC();
     // L90: for k in range(rounds):
     //          one(ALL.small, small, r)
@@ -263,11 +264,11 @@ void write(Int rounds)
 void read(Int seed, list<str> bad)
 {
     SNK_DEF("read", 109, void);
-    SNK_ROOTS(bad, (py::stack<Random>) random_obj, (Int) reads, (Node*) n, (Int) i, (str) item_4,
-            (Int) count146_24, (py::shadow::ErasedWide) held_4, (str) counted146_24,
-            (py::shadow::ErasedWide) held_5);
 
-    py::stack<Random> random_obj;  SNK_KEEP(random_obj);
+    py::stack<Random> random_obj;
+            SNK_ROOTS(bad, random_obj, (Int) reads, (Node*) n, (Int) i, (str) item_4,
+                    (Int) count146_24, (py::shadow::ErasedWide) held_4, (str) counted146_24,
+                    (py::shadow::ErasedWide) held_5);
     Random* r = py::init(random_obj.make(), seed);  SNK_GC();
     Int reads = 0;  SNK_KEEP(reads);
     const bool bad_own_1 = bad.unshared();

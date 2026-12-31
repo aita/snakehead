@@ -66,14 +66,15 @@ SNK_SMALL bool Hashed::eq_(Hashed* o)
 void main()
 {
     SNK_DEF("main", 29, void);
-    SNK_ROOTS((py::stack<Hashed>) hashed_obj, (py::stack<Known>) known_obj, (list<Known*>) items,
-            (set<Known*>) comp_2, (Known*) k, (set<Known*>) known, (set<Fields>) comp_3,
-            (set<Fields>) fields, (set<Hashed*>) comp_4, (set<Hashed*>) hashed,
-            (dict<Known*, Int>) keys, (Int) snk_u, (Int) snk_u_1, (Int) tmp_1, (Known*) k_3);
 
-    py::stack<Hashed> hashed_obj;  SNK_KEEP(hashed_obj);
-    py::stack<Known> known_obj;  SNK_KEEP(known_obj);
+    py::stack<Hashed> hashed_obj;
+    py::stack<Known> known_obj;
     std::int64_t n = 50000;
+            SNK_ROOTS((py::stack<Hashed>) hashed_obj, (py::stack<Known>) known_obj,
+                    (list<Known*>) items, (set<Known*>) comp_2, (Known*) k, (set<Known*>) known,
+                    (set<Fields>) comp_3, (set<Fields>) fields, (set<Hashed*>) comp_4,
+                    (set<Hashed*>) hashed, (dict<Known*, Int>) keys, (Int) snk_u, (Int) snk_u_1,
+                    (Int) tmp_1, (Known*) k_3);
     double start = py::time::perf_counter();  SNK_GC();
     list<Known*> comp;
     for (std::int64_t i = 0; i < n; ) {  SNK_GC_WITH(comp); SNK_POLL(32);
@@ -117,9 +118,9 @@ void main()
     Int tmp_1 = py::len(hashed);  SNK_KEEP(tmp_1); SNK_CHECK(37);
     py::print(snk_u, snk_u_1, tmp_1, py::len(keys));  SNK_GC();
     // L38: print(Fields(3) in fields, Hashed(3) in hashed, Known(3) in known)
-    bool snk_u_2 = fields.contains(Fields{3});  SNK_DROP(fields); SNK_GC();
+    bool snk_u_2 = fields.contains(Fields{3});  SNK_DROP(fields); SNK_GC(); SNK_KEEP(hashed_obj);
     bool tmp_2 = hashed.contains(py::init(hashed_obj.make(), 3));
-            SNK_DROP(hashed); SNK_CHECK_GC(38);
+            SNK_DROP(hashed); SNK_CHECK_GC(38); SNK_KEEP(known_obj);
     py::print(snk_u_2, tmp_2, known.contains(py::init(known_obj.make(), 3)));  SNK_GC();
     // L39: print(all(k in known for k in keys), time.perf_counter() - start < 20)
     bool comp_6 = true;

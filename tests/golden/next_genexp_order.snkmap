@@ -49,59 +49,59 @@ f 171 188 49 pick
 250 68 print(
 f 192 252 67 defaults
 255 75 def main() -> None:
-271 76 defaults([S(1)], T(7))
-273 78 b = Box()
-275 79 print(next((x for x in b.changing), total), total)
-291 81 next((x for x in items()), total),
-303 82 next((x for x in range(total) if x > 100), total),
-336 80 print(
-342 85 next((x for x in b.xs if x > 5), say(3)),
-355 86 next((x for x in b.fresh(4)), say(4)),
-367 87 next((i for i in range(len(b.xs)) if i > 7), len(b.xs)),
-380 84 print(
-386 90 next((i + v for i, v in enumerate(b.xs) if v == 2), -1),
-404 91 pick([1], 2, 7),
-405 92 next((k for k, v in {"a": 1}.items() if v > 1), str(total)),
-424 89 print(
-425 91 pick([1], 2, 7),
-427 94 print(next((a for a, c in zip(b.xs, items()) if a == c), total))
-452 95 for n in range(4):
-455 96 try:
-457 97 print(next(x for x in [1, 2, 3] if fail(x) > n))
-l 459 469
-l 470 473
-l 456 479
-480 99 print("stop")
-l 480 481
-485 102 "runtime", e, type(e.__cause__).__name__, type(e.__context__).__name__
-489 101 print(
-l 482 491
-494 104 for n in range(2):
-497 105 try:
-499 106 print(next((fail(x) for x in fail_list(n)), 9))
-l 502 510
-l 511 517
-l 498 524
-525 108 print("stop")
-l 525 526
-527 110 print("runtime", e)
-l 527 528
-532 111 print(next((y for x in [5, 6] for y in fail_gen(1) if y + x > 7), 0))
-557 112 try:
-559 113 print(next((y for x in [5, 6] for y in fail_list(1) if y + x > 7), 0))
-l 561 576
-l 577 580
-l 558 587
-588 115 print("runtime", e)
-l 588 589
-590 116 f = 0.5
-592 117 g: float = next((x for x in [f] if x > 1), 0.0)
-607 118 print(g)
-f 256 608 75 main
-611 5 total = 0
-618 53 print(next((x for x in items()), total), total)
-641 54 box = Box()
-644 55 print(next((x for x in box.changing), total), total)
-658 121 main()
-f 612 659 1 <module>
-663 5 total = 0
+272 76 defaults([S(1)], T(7))
+274 78 b = Box()
+276 79 print(next((x for x in b.changing), total), total)
+292 81 next((x for x in items()), total),
+304 82 next((x for x in range(total) if x > 100), total),
+337 80 print(
+343 85 next((x for x in b.xs if x > 5), say(3)),
+356 86 next((x for x in b.fresh(4)), say(4)),
+368 87 next((i for i in range(len(b.xs)) if i > 7), len(b.xs)),
+381 84 print(
+387 90 next((i + v for i, v in enumerate(b.xs) if v == 2), -1),
+405 91 pick([1], 2, 7),
+406 92 next((k for k, v in {"a": 1}.items() if v > 1), str(total)),
+425 89 print(
+426 91 pick([1], 2, 7),
+428 94 print(next((a for a, c in zip(b.xs, items()) if a == c), total))
+453 95 for n in range(4):
+456 96 try:
+458 97 print(next(x for x in [1, 2, 3] if fail(x) > n))
+l 460 470
+l 471 474
+l 457 480
+481 99 print("stop")
+l 481 482
+486 102 "runtime", e, type(e.__cause__).__name__, type(e.__context__).__name__
+490 101 print(
+l 483 492
+495 104 for n in range(2):
+498 105 try:
+500 106 print(next((fail(x) for x in fail_list(n)), 9))
+l 503 511
+l 512 518
+l 499 525
+526 108 print("stop")
+l 526 527
+528 110 print("runtime", e)
+l 528 529
+533 111 print(next((y for x in [5, 6] for y in fail_gen(1) if y + x > 7), 0))
+558 112 try:
+560 113 print(next((y for x in [5, 6] for y in fail_list(1) if y + x > 7), 0))
+l 562 577
+l 578 581
+l 559 588
+589 115 print("runtime", e)
+l 589 590
+591 116 f = 0.5
+593 117 g: float = next((x for x in [f] if x > 1), 0.0)
+608 118 print(g)
+f 256 609 75 main
+612 5 total = 0
+619 53 print(next((x for x in items()), total), total)
+642 54 box = Box()
+645 55 print(next((x for x in box.changing), total), total)
+659 121 main()
+f 613 660 1 <module>
+664 5 total = 0

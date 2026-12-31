@@ -108,14 +108,15 @@ SNK_SMALL list<Int> lowest(Int a, Int b)
 void main()
 {
     SNK_DEF("main", 46, void);
-    SNK_ROOTS((py::stack<Rng>) rng_obj, (py::stack<Rng>) rng_obj_1, (py::shadow::ErasedWide) held,
-            (Int) x, (py::shadow::ErasedWide) held_2, (Int) n, (list<Int>) log, (Int) calls_1,
-            (Int) lshift_masked_1, (Int) calls_3, (Rng*) rng, (Int) b,
-            (py::shadow::ErasedWide) held_3, (Int) a, (py::shadow::ErasedWide) held_4,
-            (Int) b_item_1, (py::shadow::ErasedWide) held_5, (Int) b_item_2, (list<Int>) lowest_1);
 
-    py::stack<Rng> rng_obj;  SNK_KEEP(rng_obj);
-    py::stack<Rng> rng_obj_1;  SNK_KEEP(rng_obj_1);
+    py::stack<Rng> rng_obj;
+    py::stack<Rng> rng_obj_1;
+            SNK_ROOTS((py::stack<Rng>) rng_obj, (py::stack<Rng>) rng_obj_1,
+                    (py::shadow::ErasedWide) held, (Int) x, (py::shadow::ErasedWide) held_2,
+                    (Int) n, (list<Int>) log, (Int) calls_1, (Int) lshift_masked_1, (Int) calls_3,
+                    (Rng*) rng, (Int) b, (py::shadow::ErasedWide) held_3, (Int) a,
+                    (py::shadow::ErasedWide) held_4, (Int) b_item_1,
+                    (py::shadow::ErasedWide) held_5, (Int) b_item_2, (list<Int>) lowest_1);
     {
         auto&& held = list<Int>{0, 1, -1, 12345, -12345, std::int64_t{1099511627776},
                 -std::int64_t{1099511627776}, py::int_constant<BIG>(), py::int_constant<LOW>(),
@@ -165,7 +166,7 @@ void main()
     py::print(101130240 & -256, -256 & -101130240, std::int64_t{4611686018427387904} & LOW);
             SNK_GC();
     std::int64_t mask = M32;
-    py::print(101130240 & mask);  SNK_GC();
+    py::print(101130240 & mask);  SNK_GC(); SNK_KEEP(rng_obj);
     Rng* rng = py::init(rng_obj.make(), std::int64_t{2463534242});  SNK_KEEP(rng); SNK_GC();
     // L61: print([rng.next() for _ in range(8)], rng.state)
     list<Int> comp;
@@ -176,7 +177,7 @@ void main()
             comp.append(next_1);
         }
     }
-    py::print(comp, rng->state_);  SNK_CHECK_GC(61);
+    py::print(comp, rng->state_);  SNK_CHECK_GC(61); SNK_KEEP(rng_obj_1);
     rng = py::init(rng_obj_1.make(), py::int_constant<BIG>());  SNK_KEEP(rng); SNK_GC();
     // L63: print([rng.next() for _ in range(4)])
     list<Int> comp_2;

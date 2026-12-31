@@ -142,9 +142,9 @@ str f(std::variant<Int, str> x)
 {
     SNK_DEF("f", 5, str);
 
+    py::stack<::snk::contextlib::suppress> suppress_obj;
     if (x.index() == 0) {  SNK_ROOTS(x, (py::stack<::snk::contextlib::suppress>) suppress_obj);
-        py::stack<::snk::contextlib::suppress> suppress_obj;  SNK_KEEP(suppress_obj);
-        {
+        {  SNK_KEEP(suppress_obj);
             auto&& held = py::init(suppress_obj.make(),
                     tuple_of<const py::Descriptor*>{&ValueError::descriptor});  SNK_GC();
             py::with_(held, [&](void) {

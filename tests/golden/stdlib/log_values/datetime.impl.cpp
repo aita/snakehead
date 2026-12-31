@@ -1487,9 +1487,8 @@ timedelta* snk_h_type_date::_sub_by_date(snk_h_type_date* other)
 snk_h_type_date* snk_h_type_date::_sub_by_timedelta(timedelta* other)
 {
     SNK_LIB_FRAME(snk_h_type_date*);
-    SNK_ROOTS_IN(py::ctx(), this, other, (py::stack<timedelta>) timedelta_obj);
 
-    py::stack<timedelta> timedelta_obj;  SNK_KEEP(timedelta_obj);
+    py::stack<timedelta> timedelta_obj;  SNK_ROOTS_IN(py::ctx(), this, other, timedelta_obj);
     // L1154: return self + timedelta(-other.days)
     timedelta* timedelta_1 = py::init_rooted(timedelta_obj.make(),
             std::variant<double, Int>{std::in_place_index<1>, -other->days()},

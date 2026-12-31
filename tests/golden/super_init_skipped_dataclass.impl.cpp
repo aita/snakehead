@@ -100,20 +100,19 @@ list<str> names(Pair* p)
 void main()
 {
     SNK_DEF("main", 33, void);
-    SNK_ROOTS((py::stack<Pair>) pair_obj, (py::stack<Maybe>) maybe_obj, (Pair*) p,
-            (list<str>) print_arg2, (Pair*) a, (list<str>) print_arg2_2, (Pair*) c,
-            (list<str>) print_arg2_3, (Pair*) d);
 
-    py::stack<Pair> pair_obj;  SNK_KEEP(pair_obj);
-    py::stack<Maybe> maybe_obj;  SNK_KEEP(maybe_obj);
-    Pair* p = py::init(py::make<Pair>(), 3, "c");  SNK_KEEP(p);
+    py::stack<Pair> pair_obj;
+    py::stack<Maybe> maybe_obj;
+    Pair* p = py::init(py::make<Pair>(), 3, "c");
+            SNK_ROOTS(pair_obj, (py::stack<Maybe>) maybe_obj, p, (list<str>) print_arg2, (Pair*) a,
+                    (list<str>) print_arg2_2, (Pair*) c, (list<str>) print_arg2_3, (Pair*) d);
     // L35: print(p, p == Pair(3, "c"), names(p))
     bool eq_1 = p->eq_(py::init(pair_obj.make(), 3, "c"));  SNK_CHECK_GC(35);
     bool print_arg1 = eq_1;
     list<str> print_arg2 = super_init_skipped_dataclass::names(p);
             SNK_KEEP(print_arg2); SNK_CHECK(35);
     py::print(py::text_of(p), print_arg1, print_arg2);  SNK_DROP(p, print_arg2); SNK_CHECK_GC(35);
-    Pair* a = py::init(py::make<Maybe>(), true);  SNK_KEEP(a); SNK_CHECK(36);
+    Pair* a = py::init(py::make<Maybe>(), true);  SNK_KEEP(a); SNK_CHECK(36); SNK_KEEP(maybe_obj);
     Pair* b = py::init(maybe_obj.make(), true);  SNK_CHECK_GC(37);
     // L38: print(a, a == b, names(a))
     bool eq_2 = a->eq_(b);  SNK_CHECK(38);

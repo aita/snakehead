@@ -45,7 +45,7 @@ f 126 132 45 <lambda>
 134 46 attempt(lambda: "yes" if C(-2) else "no")
 f 135 142 46 <lambda>
 145 39 def main() -> None:
-154 40 a: Any = A(-1)
+152 40 a: Any = A(-1)
 156 41 attempt(lambda: len(a))
 158 42 attempt(lambda: len(A(True)))
 159 43 attempt(lambda: float(a))

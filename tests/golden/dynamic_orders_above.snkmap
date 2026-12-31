@@ -32,28 +32,28 @@ f 282 312 18 __lt__
 320 0 
 322 12 __slots__ = ()
 325 15 print(A(1) < A(2), A(2) >= A(2), A(1) > A(2), B(1) < B(2), B(3) >= B(2), B(1) > B(2))
-346 21 print(P(1) < P(2), P(2) <= P(2))
-f 316 351 1 <module>
-355 3 import functools, dataclasses
-g 448
-449 3 import functools, dataclasses
-g 452
-453 3 import functools, dataclasses
-g 468
-469 3 import functools, dataclasses
-g 485
-486 3 import functools, dataclasses
-g 488
-489 3 import functools, dataclasses
-g 491
-492 3 import functools, dataclasses
-g 513
-514 3 import functools, dataclasses
-g 536
-537 3 import functools, dataclasses
-g 539
-540 3 import functools, dataclasses
-g 542
-543 3 import functools, dataclasses
-g 545
-546 3 import functools, dataclasses
+347 21 print(P(1) < P(2), P(2) <= P(2))
+f 316 352 1 <module>
+356 3 import functools, dataclasses
+g 449
+450 3 import functools, dataclasses
+g 453
+454 3 import functools, dataclasses
+g 469
+470 3 import functools, dataclasses
+g 486
+487 3 import functools, dataclasses
+g 489
+490 3 import functools, dataclasses
+g 492
+493 3 import functools, dataclasses
+g 514
+515 3 import functools, dataclasses
+g 537
+538 3 import functools, dataclasses
+g 540
+541 3 import functools, dataclasses
+g 543
+544 3 import functools, dataclasses
+g 546
+547 3 import functools, dataclasses

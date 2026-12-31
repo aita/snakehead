@@ -101,10 +101,9 @@ void types(std::variant<Int, str> a, Optional<list<str>> b, dict<str, tuple_of<I
         Any d)
 {
     SNK_DEF("types", 59, void);
-    SNK_ROOTS(a, c, (py::stack<Box<Int>>) box_obj, (py::stack<Box<str>>) box_obj_1);
 
-    py::stack<Box<Int>> box_obj;  SNK_KEEP(box_obj);
-    py::stack<Box<str>> box_obj_1;  SNK_KEEP(box_obj_1);
+    py::stack<Box<Int>> box_obj;
+    py::stack<Box<str>> box_obj_1;
     // L60: assert_type(a, int | str)
     if (a.index() == 0) {
         static_cast<void>(*std::get_if<0>(&a));
@@ -119,9 +118,10 @@ void types(std::variant<Int, str> a, Optional<list<str>> b, dict<str, tuple_of<I
     // L69: assert_type(c["k"], tuple[int, ...])
     tuple_of<Int> item_1 = py::unfilled<tuple_of<Int>>();
     SNK_REQUIRE(c.item("k", item_1), 69);
+            SNK_ROOTS(a, c, box_obj, (py::stack<Box<str>>) box_obj_1);
     // L70: assert_type(mode, Literal["r", "w"])
     // L71: assert_type(d, Any)
-    py::init(box_obj.make(), 1);  SNK_GC();
+    py::init(box_obj.make(), 1);  SNK_GC(); SNK_KEEP(box_obj_1);
     static_cast<void>(py::init(box_obj_1.make(), "s")->item);  SNK_GC();
     py::overload_member<0>(typing_checker_rules::size(
             std::variant<Int, str>{std::in_place_index<0>, 1}), "size", "int", "int|str");

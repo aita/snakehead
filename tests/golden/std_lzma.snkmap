@@ -2854,25 +2854,25 @@ l 42 46
 f 31 48 8 tried
 51 15 def chain(filters: list[Any] | None, format: int = lzma.FORMAT_RAW) -> str:
 59 16 try:
-60 17 c = lzma.LZMACompressor(format, filters=filters)
-64 18 packed = c.compress(b"0123456789" * 90) + c.flush()
-69 19 if format == lzma.FORMAT_RAW:
-71 20 back = lzma.decompress(packed, format, filters=filters)
-76 22 back = lzma.decompress(packed)
-82 23 return f"{len(back)} {back[-11:]!r}"
-l 60 85
-87 25 return f"{type(e).__name__} {e}"
-l 86 90
-91 16 try:
-f 52 92 15 chain
-95 28 def main() -> None:
-131 29 rng = random.Random(12)
-133 30 text = b"some text, some more text\n" * 400
-136 31 noise = bytes([rng.randrange(256) for _ in range(6000)])
-150 32 for data in (b"", b"a", text, noise, b"\0" * 100000):
-156 33 for format, check in ((lzma.FORMAT_XZ, -1), (lzma.FORMAT_XZ, lzma.CHECK_NONE), (lzma.FORMAT_XZ, lzma.CHECK_CRC32),
-165 35 c = lzma.LZMACompressor(format, check, 0)
-170 36 packed = b"".join([c.compress(data[at:at + 7001]) for at in range(0, len(data), 7001)]) + c.flush()
+61 17 c = lzma.LZMACompressor(format, filters=filters)
+65 18 packed = c.compress(b"0123456789" * 90) + c.flush()
+70 19 if format == lzma.FORMAT_RAW:
+72 20 back = lzma.decompress(packed, format, filters=filters)
+77 22 back = lzma.decompress(packed)
+83 23 return f"{len(back)} {back[-11:]!r}"
+l 60 86
+88 25 return f"{type(e).__name__} {e}"
+l 87 91
+92 16 try:
+f 52 93 15 chain
+96 28 def main() -> None:
+130 29 rng = random.Random(12)
+132 30 text = b"some text, some more text\n" * 400
+135 31 noise = bytes([rng.randrange(256) for _ in range(6000)])
+149 32 for data in (b"", b"a", text, noise, b"\0" * 100000):
+155 33 for format, check in ((lzma.FORMAT_XZ, -1), (lzma.FORMAT_XZ, lzma.CHECK_NONE), (lzma.FORMAT_XZ, lzma.CHECK_CRC32),
+164 35 c = lzma.LZMACompressor(format, check, 0)
+169 36 packed = b"".join([c.compress(data[at:at + 7001]) for at in range(0, len(data), 7001)]) + c.flush()
 204 37 d = lzma.LZMADecompressor()
 208 38 first = d.check
 209 39 got = b""
@@ -2947,7 +2947,7 @@ l 475 481
 l 453 513
 517 120 print(turn, type(e).__name__, "" if isinstance(e, OverflowError) else str(e))
 l 515 526
-f 96 530 28 main
+f 97 530 28 main
 533 3 import lzma
 538 4 import random
 540 123 HELLO_XZ = "fd377a585a000004e6d6b4460200210116000000742fe5a301000468656c6c6f00000000b137b9dbe5da1e9b00011d05b82d80af1fb6f37d010000000004595a"

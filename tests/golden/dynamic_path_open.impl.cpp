@@ -236,13 +236,12 @@ void go(Any p)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<::snk::tempfile::TemporaryDirectory>) temporarydirectory_obj,
-            (str) _dyn_as_28_38, (Any) snk_u);
 
     py::stack<::snk::tempfile::TemporaryDirectory> temporarydirectory_obj;
-            SNK_KEEP(temporarydirectory_obj);
+            SNK_ROOTS((py::stack<::snk::tempfile::TemporaryDirectory>) temporarydirectory_obj,
+                    (str) _dyn_as_28_38, (Any) snk_u);
     ::snk::pathlib::snk_h_init();  SNK_CHECK(3);
-    ::snk::tempfile::snk_h_init();  SNK_CHECK(4);
+    ::snk::tempfile::snk_h_init();  SNK_CHECK(4); SNK_KEEP(temporarydirectory_obj);
 
     // L28: with tempfile.TemporaryDirectory() as d:
     //          go(pathlib.Path(d) / "x.txt")

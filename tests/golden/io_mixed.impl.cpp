@@ -91,14 +91,14 @@ void start()
 void mixed(str mode, Int size, Int seed)
 {
     SNK_DEF("mixed", 22, void);
-    SNK_ROOTS(mode, size, seed, (py::stack<::snk::random::Random>) random_obj, (list<str>) seen,
-            (::snk::io::BufferedRandom*) bufferedrandom_1, (::snk::io::BufferedRandom*) f, (Int) op,
-            (Int) n, (str) got, (bytes) read_1, (bytes) read1_1, (bytes) readline_1,
-            (bytes) readline_2, (bytes) peek_1, (bytes) content_1, (bytearray) b, (Int) readinto_1,
-            (Int) value_3, (bytes) read_2, (bytes) read_3, (Int) tmp_7, (str) tmp_8, (Int) tmp_10,
-            (Int) crc32_1, (Int) snk_u);
 
-    py::stack<::snk::random::Random> random_obj;  SNK_KEEP(random_obj);
+    py::stack<::snk::random::Random> random_obj;
+            SNK_ROOTS(mode, size, seed, random_obj, (list<str>) seen,
+                    (::snk::io::BufferedRandom*) bufferedrandom_1, (::snk::io::BufferedRandom*) f,
+                    (Int) op, (Int) n, (str) got, (bytes) read_1, (bytes) read1_1,
+                    (bytes) readline_1, (bytes) readline_2, (bytes) peek_1, (bytes) content_1,
+                    (bytearray) b, (Int) readinto_1, (Int) value_3, (bytes) read_2, (bytes) read_3,
+                    (Int) tmp_7, (str) tmp_8, (Int) tmp_10, (Int) crc32_1, (Int) snk_u);
     ::snk::random::Random* rng = py::init_rooted(random_obj.make(), Optional<Int>{py::some, seed});
             SNK_CHECK_GC(23);
     io_mixed::start();  SNK_CHECK(24);
@@ -432,11 +432,11 @@ void text()
 void reader(Int size, Int seed)
 {
     SNK_DEF("reader", 98, void);
-    SNK_ROOTS(size, seed, (py::stack<::snk::random::Random>) random_obj,
-            (::snk::io::BufferedReader*) bufferedreader_1, (::snk::io::BufferedReader*) f, (Int) op,
-            (Int) n, (bytearray) b, (bytes) found);
 
-    py::stack<::snk::random::Random> random_obj;  SNK_KEEP(random_obj);
+    py::stack<::snk::random::Random> random_obj;
+            SNK_ROOTS(size, seed, random_obj, (::snk::io::BufferedReader*) bufferedreader_1,
+                    (::snk::io::BufferedReader*) f, (Int) op, (Int) n, (bytearray) b,
+                    (bytes) found);
     ::snk::random::Random* rng = py::init_rooted(random_obj.make(), Optional<Int>{py::some, seed});
             SNK_DROP(seed); SNK_CHECK_GC(99);
     io_mixed::start();  SNK_CHECK(100);

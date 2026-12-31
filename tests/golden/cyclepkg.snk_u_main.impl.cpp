@@ -26,9 +26,9 @@ constexpr const char* snk_file_ = "cyclepkg/__main__.py";
 // L5: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 5, void);  SNK_ROOTS((py::stack<::snk::cyclepkg::world::World>) world_obj);
+    SNK_DEF("main", 5, void);
 
-    py::stack<::snk::cyclepkg::world::World> world_obj;  SNK_KEEP(world_obj);
+    py::stack<::snk::cyclepkg::world::World> world_obj;  SNK_ROOTS(world_obj);
     ::snk::cyclepkg::world::World* w = py::init_rooted(world_obj.make());  SNK_CHECK_GC(6);
     w->spawn("ant");  SNK_CHECK(7);
     w->spawn("bee");  SNK_CHECK(8);

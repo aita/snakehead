@@ -219,32 +219,32 @@ f 51 73 21 values
 81 27 return "x"
 f 77 82 25 after
 85 30 def one(k: int, held) -> None:
-95 31 try:
-96 32 if k == 0:
-97 33 log.info("typed", first=[1, 2], held=held, last=Fails())
-111 34 elif k == 1:
-113 35 log.bind(held=held).info("bound", n=1)
-130 36 elif k == 2:
-131 37 log.info("inside", held={"a": [1, held]})
-147 39 log.info("leaves", items=[Fails(), Leaves(), Fails()], held=held)
-163 40 print(k, "written", after())
-l 96 165
-166 42 print(k, "TypeError", e)
-l 166 167
-169 44 print(k, "SystemExit", e.code)
-l 168 171
-f 86 172 30 one
-175 47 def main() -> None:
-180 48 log.configure(sink=log.Text(sys.stdout, time=False))
-187 49 for k in range(4):
-193 50 for v in values(Leaves()):
-196 51 one(k, v)
-f 176 201 47 main
-204 8 from snakehead import log
-f 205 209 1 <module>
-227 47 def main() -> None:
-232 55 main()
-g 259
-260 55 main()
-g 272
-273 55 main()
+96 31 try:
+97 32 if k == 0:
+98 33 log.info("typed", first=[1, 2], held=held, last=Fails())
+112 34 elif k == 1:
+114 35 log.bind(held=held).info("bound", n=1)
+131 36 elif k == 2:
+132 37 log.info("inside", held={"a": [1, held]})
+148 39 log.info("leaves", items=[Fails(), Leaves(), Fails()], held=held)
+164 40 print(k, "written", after())
+l 97 166
+167 42 print(k, "TypeError", e)
+l 167 168
+170 44 print(k, "SystemExit", e.code)
+l 169 172
+f 86 173 30 one
+176 47 def main() -> None:
+181 48 log.configure(sink=log.Text(sys.stdout, time=False))
+188 49 for k in range(4):
+194 50 for v in values(Leaves()):
+197 51 one(k, v)
+f 177 202 47 main
+205 8 from snakehead import log
+f 206 210 1 <module>
+228 47 def main() -> None:
+233 55 main()
+g 260
+261 55 main()
+g 273
+274 55 main()

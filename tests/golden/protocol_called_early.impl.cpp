@@ -20,9 +20,9 @@ using py::Int, py::fn, py::list, py::str;
 // L35: def go(self) -> int:
 SNK_SMALL Int After::go()
 {
-    SNK_DEF("go", 35, Int);  SNK_ROOTS((py::stack<Bag>) bag_obj);
+    SNK_DEF("go", 35, Int);
 
-    py::stack<Bag> bag_obj;  SNK_KEEP(bag_obj);
+    py::stack<Bag> bag_obj;  SNK_ROOTS(bag_obj);
     // L36: return measure(Bag([1]))
     Int measure_1 = protocol_called_early::measure<Bag*>(py::init(bag_obj.make(), list<Int>{1}));
             SNK_CHECK(36); SNK_GC_WITH(this, measure_1);
@@ -71,10 +71,10 @@ str Bag::name()
 // L26: def go(self) -> str:
 str Before::go()
 {
-    SNK_DEF("go", 26, str);  SNK_ROOTS((py::stack<Bag>) bag_obj, (py::stack<Bag>) bag_obj_1);
+    SNK_DEF("go", 26, str);
 
-    py::stack<Bag> bag_obj;  SNK_KEEP(bag_obj);
-    py::stack<Bag> bag_obj_1;  SNK_KEEP(bag_obj_1);
+    py::stack<Bag> bag_obj;
+    py::stack<Bag> bag_obj_1;  SNK_ROOTS(bag_obj, bag_obj_1);
     // L27: return both(Bag([1, 2]), Bag([3]))
     str both_1 = protocol_called_early::both<Bag*, Bag*>(py::init(bag_obj.make(), list<Int>{1, 2}),
             py::init(bag_obj_1.make(), list<Int>{3}));  SNK_CHECK(27); SNK_GC_WITH(both_1);
@@ -84,9 +84,9 @@ str Before::go()
 // L40: lambda:
 Int lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 40, Int);  SNK_ROOTS((py::stack<Bag>) bag_obj);
+    SNK_DEF("<lambda>", 40, Int);
 
-    py::stack<Bag> bag_obj;  SNK_KEEP(bag_obj);
+    py::stack<Bag> bag_obj;  SNK_ROOTS(bag_obj);
     // L40: measure(Bag([1, 2, 3]))
     Int measure_1 = protocol_called_early::measure<Bag*>(
             py::init(bag_obj.make(), list<Int>{1, 2, 3}));  SNK_CHECK(40); SNK_GC_WITH(measure_1);
@@ -96,10 +96,10 @@ Int lambda_closure_0::operator()()
 // L44: def early() -> str:
 SNK_SMALL str early()
 {
-    SNK_DEF("early", 44, str);  SNK_ROOTS((py::stack<Bag>) bag_obj, (py::stack<Bag>) bag_obj_1);
+    SNK_DEF("early", 44, str);
 
-    py::stack<Bag> bag_obj;  SNK_KEEP(bag_obj);
-    py::stack<Bag> bag_obj_1;  SNK_KEEP(bag_obj_1);
+    py::stack<Bag> bag_obj;
+    py::stack<Bag> bag_obj_1;  SNK_ROOTS(bag_obj, bag_obj_1);
     // L45: return both(Bag([]), Bag([7, 7]))
     str both_1 = protocol_called_early::both<Bag*, Bag*>(py::init(bag_obj.make(), list<Int>()),
             py::init(bag_obj_1.make(), list<Int>{7, 7}));  SNK_CHECK(45); SNK_GC_WITH(both_1);
@@ -110,20 +110,20 @@ SNK_SMALL str early()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<After>) after_obj, (py::stack<After>) after_obj_1,
-            (py::stack<Bag>) bag_obj, (py::stack<Before>) before_obj, (Int) go_1, (Int) held_1,
-            (Int) twice_1, (str) go_2);
 
-    py::stack<After> after_obj;  SNK_KEEP(after_obj);
-    py::stack<After> after_obj_1;  SNK_KEEP(after_obj_1);
-    py::stack<Bag> bag_obj;  SNK_KEEP(bag_obj);
-    py::stack<Before> before_obj;  SNK_KEEP(before_obj);
-
+    py::stack<After> after_obj;
+    py::stack<After> after_obj_1;
+    py::stack<Bag> bag_obj;
+    py::stack<Before> before_obj;
+            SNK_ROOTS(after_obj, (py::stack<After>) after_obj_1, (py::stack<Bag>) bag_obj,
+                    (py::stack<Before>) before_obj, (Int) go_1, (Int) held_1, (Int) twice_1,
+                    (str) go_2);
     // L56: print(After().go(), After().held, Bag([1, 2]).twice(), Before().go(), early())
-    Int go_1 = after_obj.make()->go();  SNK_KEEP(go_1); SNK_CHECK_GC(56);
-    Int held_1 = after_obj_1.make()->held();  SNK_KEEP(held_1); SNK_CHECK_GC(56);
+
+    Int go_1 = after_obj.make()->go();  SNK_KEEP(go_1); SNK_CHECK_GC(56); SNK_KEEP(after_obj_1);
+    Int held_1 = after_obj_1.make()->held();  SNK_KEEP(held_1); SNK_CHECK_GC(56); SNK_KEEP(bag_obj);
     Int twice_1 = py::init(bag_obj.make(), list<Int>{1, 2})->twice();
-            SNK_KEEP(twice_1); SNK_CHECK_GC(56);
+            SNK_KEEP(twice_1); SNK_CHECK_GC(56); SNK_KEEP(before_obj);
     str go_2 = before_obj.make()->go();  SNK_KEEP(go_2); SNK_CHECK_GC(56);
     str early_1 = protocol_called_early::early();  SNK_CHECK(56);
     py::print(go_1, held_1, twice_1, go_2, early_1);  SNK_DROP(go_2); SNK_CHECK_GC(56);

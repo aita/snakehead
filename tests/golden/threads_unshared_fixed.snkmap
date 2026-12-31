@@ -100,13 +100,13 @@ file threads_unshared_fixed.impl.cpp threads_unshared_fixed.py
 42 29 print(b.t)
 f 39 43 28 go
 46 32 def main() -> None:
-53 33 b: Base[int] = Sub(C(5))
-55 34 print(Free(1).n)
-57 35 t = Thread(target=go, args=(b,))
-61 36 t.start()
-62 37 t.join()
-f 47 63 32 main
-66 1 """As threads_unshared_more, of a generic class below one instance of a generic class."""
-72 40 main()
-f 67 73 1 <module>
-77 1 """As threads_unshared_more, of a generic class below one instance of a generic class."""
+51 33 b: Base[int] = Sub(C(5))
+53 34 print(Free(1).n)
+55 35 t = Thread(target=go, args=(b,))
+59 36 t.start()
+60 37 t.join()
+f 47 61 32 main
+64 1 """As threads_unshared_more, of a generic class below one instance of a generic class."""
+70 40 main()
+f 65 71 1 <module>
+75 1 """As threads_unshared_more, of a generic class below one instance of a generic class."""

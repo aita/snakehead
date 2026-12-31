@@ -132,22 +132,22 @@ bool Box::eq_(const Box* other) const
 void main()
 {
     SNK_DEF("main", 83, void);
-    SNK_ROOTS((py::stack<Box>) box_obj, (py::stack<Box>) box_obj_1, (py::stack<Box>) box_obj_2,
-            (py::stack<Box>) box_obj_3, (py::stack<Box>) box_obj_4, (py::stack<Box>) box_obj_5,
-            (K*) k, (K*) other, (list<S*>) seen, (Int) tmp_1, (list<S*>) vs, (Int) tmp_6,
-            (list<S*>) vs2, (tuple_of<S*>) tt, (list<S*>) ones, (Tag*) tag, (list<S*>) plain,
-            (list<S*>) some, (list<S*>) same, (list<S*>) other_order);
 
-    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
-    py::stack<Box> box_obj_1;  SNK_KEEP(box_obj_1);
-    py::stack<Box> box_obj_2;  SNK_KEEP(box_obj_2);
-    py::stack<Box> box_obj_3;  SNK_KEEP(box_obj_3);
-    py::stack<Box> box_obj_4;  SNK_KEEP(box_obj_4);
-    py::stack<Box> box_obj_5;  SNK_KEEP(box_obj_5);
-    K* k = py::make<K>();  SNK_KEEP(k);
-    K* other = py::make<K>();  SNK_KEEP(other);
+    py::stack<Box> box_obj;
+    py::stack<Box> box_obj_1;
+    py::stack<Box> box_obj_2;
+    py::stack<Box> box_obj_3;
+    py::stack<Box> box_obj_4;
+    py::stack<Box> box_obj_5;
+    K* k = py::make<K>();
+    K* other = py::make<K>();
     list<S*> seen{py::make<S_of<K*>>(k), py::make<S_of<K*>>(other), py::make<S_of<K*>>(k)};
-            SNK_KEEP(seen);
+            SNK_ROOTS((py::stack<Box>) box_obj, (py::stack<Box>) box_obj_1,
+                    (py::stack<Box>) box_obj_2, (py::stack<Box>) box_obj_3,
+                    (py::stack<Box>) box_obj_4, (py::stack<Box>) box_obj_5, k, other, seen,
+                    (Int) tmp_1, (list<S*>) vs, (Int) tmp_6, (list<S*>) vs2, (tuple_of<S*>) tt,
+                    (list<S*>) ones, (Tag*) tag, (list<S*>) plain, (list<S*>) some, (list<S*>) same,
+                    (list<S*>) other_order);
     // L87: print(seen.count(k), k in seen, K() in seen, seen.index(other))
     Int tmp_1 = py::py_count(seen, py::make<S_of<K*>>(k));  SNK_KEEP(tmp_1); SNK_CHECK_GC(87);
     bool tmp_2 = py::py_contains(seen, py::make<S_of<K*>>(k));  SNK_CHECK_GC(87);
@@ -192,14 +192,15 @@ void main()
             {"b", py::make<S_of<V*>>(py::init(py::make<V>(), 3))}};  SNK_CHECK(101);
     // L102: print(d == d2)
     bool value_5 = py::py_eq(d, d2);  SNK_CHECK_GC(102);
-    py::print(value_5);  SNK_GC();
+    py::print(value_5);  SNK_GC(); SNK_KEEP(box_obj, box_obj_1);
     // L103: print(Box(k, 1) == Box(k, 1), Box(V(1), 1) == Box(V(1), 1), Box(V(1), 1) == Box(V(2),
     //         1))
     bool eq_1 = py::init_fresh(box_obj.make(), py::make<S_of<K*>>(k),
-            1)->eq_(py::init_fresh(box_obj_1.make(), py::make<S_of<K*>>(k), 1));  SNK_CHECK_GC(103);
+            1)->eq_(py::init_fresh(box_obj_1.make(), py::make<S_of<K*>>(k), 1));
+            SNK_CHECK_GC(103); SNK_KEEP(box_obj_2, box_obj_3);
     bool eq_2 = py::init_fresh(box_obj_2.make(), py::make<S_of<V*>>(py::init(py::make<V>(), 1)),
             1)->eq_(py::init_fresh(box_obj_3.make(), py::make<S_of<V*>>(py::init(py::make<V>(), 1)),
-            1));  SNK_CHECK_GC(103);
+            1));  SNK_CHECK_GC(103); SNK_KEEP(box_obj_4, box_obj_5);
     bool eq_3 = py::init_fresh(box_obj_4.make(), py::make<S_of<V*>>(py::init(py::make<V>(), 1)),
             1)->eq_(py::init_fresh(box_obj_5.make(), py::make<S_of<V*>>(py::init(py::make<V>(), 2)),
             1));  SNK_CHECK_GC(103);

@@ -157,23 +157,23 @@ Int lambda_closure_1::operator()(Int x)
 void main()
 {
     SNK_DEF("main", 87, void);
-    SNK_ROOTS((py::stack<::snk::collections::deque<Int>>) deque_obj, (py::stack<P>) p_obj,
-            (py::stack<P>) p_obj_1, (py::stack<C>) c_obj, (py::stack<Clock>) clock_obj,
-            (py::stack<Noted>) noted_obj, (::snk::collections::deque<Int>*) e, (Color) print_arg4,
-            (Q*) snk_u, (Int) first_1, (list<Int>) apply_1, (Int) shadow_1,
-            (py::shadow::ErasedWide) held, (C*) c);
 
-    py::stack<::snk::collections::deque<Int>> deque_obj;  SNK_KEEP(deque_obj);
-    py::stack<P> p_obj;  SNK_KEEP(p_obj);
-    py::stack<P> p_obj_1;  SNK_KEEP(p_obj_1);
-    py::stack<C> c_obj;  SNK_KEEP(c_obj);
-    py::stack<Clock> clock_obj;  SNK_KEEP(clock_obj);
-    py::stack<Noted> noted_obj;  SNK_KEEP(noted_obj);
+    py::stack<::snk::collections::deque<Int>> deque_obj;
+    py::stack<P> p_obj;
+    py::stack<P> p_obj_1;
+    py::stack<C> c_obj;
+    py::stack<Clock> clock_obj;
+    py::stack<Noted> noted_obj;
+            SNK_ROOTS(deque_obj, (py::stack<P>) p_obj, (py::stack<P>) p_obj_1, (py::stack<C>) c_obj,
+                    (py::stack<Clock>) clock_obj, (py::stack<Noted>) noted_obj,
+                    (::snk::collections::deque<Int>*) e, (Color) print_arg4, (Q*) snk_u,
+                    (Int) first_1, (list<Int>) apply_1, (Int) shadow_1,
+                    (py::shadow::ErasedWide) held, (C*) c);
     ::snk::collections::deque<Int>* d =
             py::init_rooted(deque_obj.make(), py::iter_list(list<Int>{1, 2}),
             Optional<Int>{py::nothing});  SNK_CHECK_GC(88);
-    ::snk::collections::deque<Int>* e = d;  SNK_KEEP(e);
-    P* p = py::init(p_obj.make(), list<Int>{1, 2}, 3);  SNK_GC();
+    ::snk::collections::deque<Int>* e = d;  SNK_KEEP(e, p_obj);
+    P* p = py::init(p_obj.make(), list<Int>{1, 2}, 3);  SNK_GC(); SNK_KEEP(p_obj_1);
     // L91: print(d, e, p, dc.replace(p, xs=[5]), Color.RED, Color.BLUE.value)
     P* print_arg3 = py::init(p_obj_1.make(), list<Int>{5}, p->y);  SNK_GC();
     Color print_arg4 = Color::RED;  SNK_KEEP(print_arg4);
@@ -186,10 +186,12 @@ void main()
     Int first_1 = module_forms::first<Int>(list<Int>{3, 4});  SNK_KEEP(first_1); SNK_CHECK(92);
     fn<Int(Int)> f = lambda_closure_1{};
     list<Int> apply_1 = module_forms::apply(f, list<Int>{1, 2});  SNK_KEEP(apply_1); SNK_CHECK(92);
-    Int shadow_1 = module_forms::shadow(list<Int>{4}, 5);  SNK_KEEP(shadow_1); SNK_CHECK(92);
+    Int shadow_1 = module_forms::shadow(list<Int>{4}, 5);
+            SNK_KEEP(shadow_1); SNK_CHECK(92); SNK_KEEP(c_obj);
     str go_1 = module_forms::go<C*>(c_obj.make(), 3, "t.a");  SNK_CHECK(92); SNK_GC_WITH(go_1);
-    py::print(snk_u, first_1, apply_1, shadow_1, go_1);  SNK_DROP(apply_1, snk_u); SNK_CHECK_GC(92);
-    Clock* k = py::init(clock_obj.make(), 4);  SNK_GC();
+    py::print(snk_u, first_1, apply_1, shadow_1, go_1);
+            SNK_DROP(apply_1, snk_u); SNK_CHECK_GC(92); SNK_KEEP(clock_obj);
+    Clock* k = py::init(clock_obj.make(), 4);  SNK_GC(); SNK_KEEP(noted_obj);
     py::print(k->t, py::init(noted_obj.make())->note, Named::enum_, Named::double_);
             SNK_CHECK_GC(94);
     {

@@ -48,11 +48,11 @@ SNK_SMALL std::pair<str, Int> call(D* o, Int n)
 
 Any lambda_closure_0::operator()()
 {
-    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((py::stack<C>) c_obj);
+    SNK_DEF("<lambda>", 24, Any);
 
-    py::stack<C> c_obj;  SNK_KEEP(c_obj);
-
+    py::stack<C> c_obj;  SNK_ROOTS(c_obj);
     // L24: C().go(0)
+
     Any go_1 = c_obj.make()->go(py::box(Int(0)));  SNK_CHECK(24); SNK_GC_WITH(go_1);
     return go_1;
 }
@@ -68,11 +68,11 @@ Any lambda_closure_1::operator()()
 
 Any lambda_closure_2::operator()()
 {
-    SNK_DEF("<lambda>", 24, Any);  SNK_ROOTS((py::stack<C>) c_obj);
+    SNK_DEF("<lambda>", 24, Any);
 
-    py::stack<C> c_obj;  SNK_KEEP(c_obj);
-
+    py::stack<C> c_obj;  SNK_ROOTS(c_obj);
     // L24: C().go(0)
+
     Any go_1 = c_obj.make()->go(py::box(Int(0)));  SNK_CHECK(24); SNK_GC_WITH(go_1);
     return go_1;
 }

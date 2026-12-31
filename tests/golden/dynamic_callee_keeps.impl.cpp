@@ -476,6 +476,9 @@ void main()
     static constinit const py::dyn::Site site_defaulted_3{"defaulted"};
     static constinit const py::dyn::Site site_alone_2{"alone"};
     static constinit const py::dyn::Site site_swap_3{"swap"};
+    py::stack<Node> node_obj;
+    static constinit const py::dyn::Site site_name_1{"name"};
+    static constinit const py::dyn::Site site_name_2{"name"};
             SNK_ROOTS_GROUPS(((py::stack<Node>) node_obj, (Node*) node_1, (Any) tmp_1, (Any) tmp_2,
                     (str) tmp_3, (Node*) node_2, (Any) tmp_4, (Any) tmp_5, (Node*) node_3,
                     (Any) tmp_6, (Node*) node_4, (Any) tmp_7, (Any) tmp_8, (Node*) node_5,
@@ -500,9 +503,6 @@ void main()
                     (Any) tmp_45, (Any) tmp_46, (Any) tmp_47, (Any) tmp_48, (list<Any>) comp,
                     (Any) v, (Any) tmp_49, (Node*) node_36, (Any) tmp_50, (Node*) node_37,
                     (py::dyn::Loop) loop_1));
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    static constinit const py::dyn::Site site_name_1{"name"};
-    static constinit const py::dyn::Site site_name_2{"name"};
     for (std::int64_t r = 0; r < 3; ) {  SNK_GC_POLL(122);
         const std::int64_t r_end_1 = py::range_block_end(r, 3, 1);
         for (; r < r_end_1; r++) {  SNK_GC();
@@ -762,7 +762,7 @@ void main()
             str result_1 = py::not_none(part_none_called_151_31)(h, part_none_argument1_151_31);
                     SNK_DROP(part_none_argument1_151_31, part_none_called_151_31); SNK_CHECK(151);
             str part_none_result_151_31 = result_1;
-            py::print(part_none_result_151_31);  SNK_CHECK(151);
+            py::print(part_none_result_151_31);  SNK_CHECK(151); SNK_KEEP(node_obj);
             // L152: print(h.drop(Node("z")))
             Node* node_32 = py::init_rooted(node_obj.make(), "z");  SNK_CHECK(152);
             str drop_1 = h->drop(node_32);  SNK_DROP(h); SNK_CHECK(152);

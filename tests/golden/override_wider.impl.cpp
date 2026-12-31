@@ -397,12 +397,12 @@ str Shape::snk_h_dflt_label(Int mask, str sep)
 void through_shape(Shape* s)
 {
     SNK_DEF("through_shape", 76, void);
-    SNK_ROOTS(s, (py::stack<Square>) square_obj, (Shape*) g, (str) dflt_label_1, (Shape*) _add_1,
-            (str) dflt_label_2, (str) dflt_label_3, (str) label_1,
-            (std::variant<Int, str, std::monostate>) find_1,
-            (std::variant<Int, str, std::monostate>) find_2, (Shape*) p);
 
-    py::stack<Square> square_obj;  SNK_KEEP(square_obj);
+    py::stack<Square> square_obj;
+            SNK_ROOTS(s, (py::stack<Square>) square_obj, (Shape*) g, (str) dflt_label_1,
+                    (Shape*) _add_1, (str) dflt_label_2, (str) dflt_label_3, (str) label_1,
+                    (std::variant<Int, str, std::monostate>) find_1,
+                    (std::variant<Int, str, std::monostate>) find_2, (Shape*) p);
     Shape* g = s->grown(1);  SNK_KEEP(g); SNK_CHECK(77);
     // L78: print(g.label(), (s + 2).label(), s.label(), s.label(":"), s.find(2), s.find(0))
     str dflt_label_1 = g->snk_h_dflt_label(1, "-");
@@ -428,7 +428,7 @@ void through_shape(Shape* s)
         value_1 = dflt_label_4;
     }
             SNK_DROP(p);
-    py::print(value_1);  SNK_CHECK_GC(80);
+    py::print(value_1);  SNK_CHECK_GC(80); SNK_KEEP(square_obj);
     s->note(py::init(square_obj.make(), 9));  SNK_DROP(s); SNK_CHECK_GC(81);
 }
 
@@ -477,11 +477,12 @@ void through_square(Square* s)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Tile>) tile_obj, (py::shadow::ErasedWide) held, (Square*) s_item_1,
-            (Mosaic*) own_5_grown_Mosaic_1, (Int) snk_u, (Mosaic*) own_7_ZuZuadd_ZuZuMosaic_1,
-            (Int) snk_u_1, (Int) snk_u_2, (Int) snk_u_3);
 
-    py::stack<Tile> tile_obj;  SNK_KEEP(tile_obj);
+    py::stack<Tile> tile_obj;
+            SNK_ROOTS((py::stack<Tile>) tile_obj, (py::shadow::ErasedWide) held, (Square*) s_item_1,
+                    (Mosaic*) own_5_grown_Mosaic_1, (Int) snk_u,
+                    (Mosaic*) own_7_ZuZuadd_ZuZuMosaic_1, (Int) snk_u_1, (Int) snk_u_2,
+                    (Int) snk_u_3);
 
     {
         auto&& held = list<Square*>{py::init(py::make<Square>(), 1), py::init(py::make<Tile>(), 2),
@@ -521,7 +522,7 @@ void snk_h_top()
     Int snk_u_1 =
             own_5_grown_Mosaic_3->n;  SNK_KEEP(snk_u_1);
     Int snk_u_2 = override_wider::m->snk_h_own_4_find_Tile(1, 2);  SNK_KEEP(snk_u_2);
-    Int snk_u_3 = override_wider::m->snk_h_own_4_find_Tile(1, 5);  SNK_KEEP(snk_u_3);
+    Int snk_u_3 = override_wider::m->snk_h_own_4_find_Tile(1, 5);  SNK_KEEP(snk_u_3, tile_obj);
     Square* own_5_grown_Square_1 = py::init(tile_obj.make(), 1)->snk_h_own_5_grown_Square(1, false);
             SNK_CHECK(105); SNK_GC_WITH(own_5_grown_Square_1);
     Int snk_u_4 =

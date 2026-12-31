@@ -387,10 +387,9 @@ void lambda_closure_3::operator()()
 void relaxed(double omega, Grid* g, Int x0, Int x1, Int y0, Int y1)
 {
     SNK_DEF("relaxed", 84, void);
-    SNK_ROOTS(g, x0, x1, y0, y1,
-            (py::stack<py::fn_object<fn<void()>, lambda_closure_3>>) lambda_frame);
 
-    py::stack<py::fn_object<fn<void()>, lambda_closure_3>> lambda_frame;  SNK_KEEP(lambda_frame);
+    py::stack<py::fn_object<fn<void()>, lambda_closure_3>> lambda_frame;
+            SNK_ROOTS(g, x0, x1, y0, y1, lambda_frame);
     quick_loops::raised(py::in_frame(
             lambda_frame.make(lambda_closure_3{omega, g, x0, x1, y0, y1})));
             SNK_DROP(x0, x1, y0, y1); SNK_CHECK(85);
@@ -751,11 +750,12 @@ void lambda_closure_4::operator()()
 void put_all(Int a, Int b)
 {
     SNK_DEF("put_all", 144, void);
-    SNK_ROOTS(a, b, (py::stack<py::fn_object<fn<void()>, lambda_closure_4>>) lambda_frame,
-            (Checked*) kept);
 
-    py::stack<py::fn_object<fn<void()>, lambda_closure_4>> lambda_frame;  SNK_KEEP(lambda_frame);
-    Checked* kept = py::init_rooted(py::make<Checked>(), 8);  SNK_KEEP(kept); SNK_CHECK(145);
+    py::stack<py::fn_object<fn<void()>, lambda_closure_4>> lambda_frame;
+            SNK_ROOTS(a, b, (py::stack<py::fn_object<fn<void()>, lambda_closure_4>>) lambda_frame,
+                    (Checked*) kept);
+    Checked* kept = py::init_rooted(py::make<Checked>(), 8);
+            SNK_KEEP(kept); SNK_CHECK(145); SNK_KEEP(lambda_frame);
     quick_loops::raised(py::in_frame(lambda_frame.make(lambda_closure_4{kept, a, b})));
             SNK_DROP(a, b); SNK_CHECK(146);
     py::print(py::array_tolist(kept->items));  SNK_DROP(kept); SNK_GC();

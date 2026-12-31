@@ -127,14 +127,15 @@ Any plain(Any xs)
 void main()
 {
     SNK_DEF("main", 38, void);
-    SNK_ROOTS((py::stack<Sheets>) sheets_obj, (Any) make, (Any) xs, (Sheets*) t, (str) held40,
-            (dict<str, str>) held40_2, (Any) held40_3, (Any) held40_4, (Any) tmp_2, (Any) tmp_3,
-            (py::shadow::ErasedWide) held, (Any) _dyn_make_45_4, (Any) tmp_4, (Any) tmp_5);
 
-    py::stack<Sheets> sheets_obj;  SNK_KEEP(sheets_obj);
+    py::stack<Sheets> sheets_obj;
     static constinit const py::dyn::Site site_sort_1{"sort"};
-    Any make = py::dyn::unbound();  SNK_KEEP(make);
-    Any xs = py::dyn::unbound();  SNK_KEEP(xs);
+    Any make = py::dyn::unbound();
+    Any xs = py::dyn::unbound();
+            SNK_ROOTS((py::stack<Sheets>) sheets_obj, make, xs, (Sheets*) t, (str) held40,
+                    (dict<str, str>) held40_2, (Any) held40_3, (Any) held40_4, (Any) tmp_2,
+                    (Any) tmp_3, (py::shadow::ErasedWide) held, (Any) _dyn_make_45_4, (Any) tmp_4,
+                    (Any) tmp_5);
     Sheets* t = py::init_rooted(py::make<Sheets>(), dict<str, str>{{"A", "a"}, {"B", "b"}}, false);
             SNK_KEEP(t); SNK_CHECK(39);
     // L40: print(t.get("A"), t.cache, hasattr(t, "cache"), hasattr(t, "other"))
@@ -148,6 +149,7 @@ void main()
             SNK_KEEP(held40_4); SNK_CHECK_GC(40);
     py::print_in_turn(held40, held40_2, held40_3, held40_4);  SNK_CHECK_GC(40);
     SNK_TRY {
+                SNK_KEEP(sheets_obj);
         py::init_rooted(sheets_obj.make(), dict<str, str>{{"A", "a"}, {"B", "b"}}, true);
                 SNK_CHECK_GC(42);
     } SNK_EXCEPT(AttributeError, e) {

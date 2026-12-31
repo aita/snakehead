@@ -59,68 +59,68 @@ f 225 231 77 is_tuple
 239 114 return abs(x)
 f 235 241 113 absolute
 244 0 
-276 44 class Pair(NamedTuple):
-280 57 Point = namedtuple("Point", "x y")
-291 81 for rows in (Rows(3, 2), Below(3, 2)):
-302 82 rows[1, 0] = 2.5
-307 83 rows[1][2] = 7
-313 84 rows[0][-1] = -1.5
-319 85 rows[0], rows[1] = rows[1], rows[0]
-333 86 for k in (0, 1, -1, (1, 1), (2, 0), 2, (3, 0), "a", None, 1.0, True, (1,)):
-343 87 attempt(item, rows, k)
-g 351
-352 87 attempt(item, rows, k)
-365 89 for box in (Two(), Raises(), Bare(), Pair(3, 4), Point(1, 2)):
-376 90 for k in (0, 1, -1, 7, (0, 1)):
-383 91 attempt(item, box, k)
-g 391
-392 91 attempt(item, box, k)
-401 92 print(Pair(3, 4).total())
-403 94 for code in "dfbBhHiIqQ":
-412 95 a = array(code, [1, 2, 3])
-419 96 for k in (0, 2, -1, -3, 3, -4, True, 2**70, 1.5, "x"):
-432 97 attempt(item, a, k)
-g 440
-441 97 attempt(item, a, k)
-447 98 attempt(put, a, k, 1.5)
-g 456
-457 98 attempt(put, a, k, 1.5)
-463 99 attempt(put, a, k, 5)
-g 472
-473 99 attempt(put, a, k, 5)
-484 100 attempt(put, a, 1, "s")
-g 491
-492 100 attempt(put, a, 1, "s")
-497 101 attempt(put, a, 0, 300)
-g 504
-505 101 attempt(put, a, 0, 300)
-510 102 attempt(put, a, 0, True)
-g 517
-518 102 attempt(put, a, 0, True)
-523 103 attempt(put, a, 0, float("nan"))
-g 530
-531 103 attempt(put, a, 0, float("nan"))
-541 104 print(a)
-549 106 for x in (1, 1.5, "s", None, True, (), (1, 2), [1], {1: 2}, {1}, Pair(1, 2), Point(1, 2), Bare(), Rows(1, 1), tuple, int, is_tuple, 2**80, b"x", array("d")):
-g 577
-578 106 for x in (1, 1.5, "s", None, True, (), (1, 2), [1], {1: 2}, {1}, Pair(1, 2), Point(1, 2), Bare(), Rows(1, 1), tuple, int, is_tuple, 2**80, b"x", array("d")):
-595 107 print(is_tuple(x), end=" ")
-600 108 print()
-604 109 for x in (-1, 0, True, -0.0, -2.5, float("-inf"), -(2**80), Sized(), "s", None, [1], Bare()):
-628 110 attempt(abs, x)
-g 635
-636 110 attempt(abs, x)
-646 117 for x in (-1, 0, True, -0.0, -2.5, float("-inf"), -(2**80), Sized(), "s", None, [1], Bare()):
-673 118 attempt(absolute, x)
-g 679
-680 118 attempt(absolute, x)
-f 245 686 1 <module>
-690 0 
-g 801
-g 805
+254 44 class Pair(NamedTuple):
+258 57 Point = namedtuple("Point", "x y")
+293 81 for rows in (Rows(3, 2), Below(3, 2)):
+304 82 rows[1, 0] = 2.5
+309 83 rows[1][2] = 7
+315 84 rows[0][-1] = -1.5
+321 85 rows[0], rows[1] = rows[1], rows[0]
+335 86 for k in (0, 1, -1, (1, 1), (2, 0), 2, (3, 0), "a", None, 1.0, True, (1,)):
+345 87 attempt(item, rows, k)
+g 353
+354 87 attempt(item, rows, k)
+367 89 for box in (Two(), Raises(), Bare(), Pair(3, 4), Point(1, 2)):
+378 90 for k in (0, 1, -1, 7, (0, 1)):
+385 91 attempt(item, box, k)
+g 393
+394 91 attempt(item, box, k)
+404 92 print(Pair(3, 4).total())
+406 94 for code in "dfbBhHiIqQ":
+415 95 a = array(code, [1, 2, 3])
+422 96 for k in (0, 2, -1, -3, 3, -4, True, 2**70, 1.5, "x"):
+435 97 attempt(item, a, k)
+g 443
+444 97 attempt(item, a, k)
+450 98 attempt(put, a, k, 1.5)
+g 459
+460 98 attempt(put, a, k, 1.5)
+466 99 attempt(put, a, k, 5)
+g 475
+476 99 attempt(put, a, k, 5)
+487 100 attempt(put, a, 1, "s")
+g 494
+495 100 attempt(put, a, 1, "s")
+500 101 attempt(put, a, 0, 300)
+g 507
+508 101 attempt(put, a, 0, 300)
+513 102 attempt(put, a, 0, True)
+g 520
+521 102 attempt(put, a, 0, True)
+526 103 attempt(put, a, 0, float("nan"))
+g 533
+534 103 attempt(put, a, 0, float("nan"))
+544 104 print(a)
+552 106 for x in (1, 1.5, "s", None, True, (), (1, 2), [1], {1: 2}, {1}, Pair(1, 2), Point(1, 2), Bare(), Rows(1, 1), tuple, int, is_tuple, 2**80, b"x", array("d")):
+g 580
+581 106 for x in (1, 1.5, "s", None, True, (), (1, 2), [1], {1: 2}, {1}, Pair(1, 2), Point(1, 2), Bare(), Rows(1, 1), tuple, int, is_tuple, 2**80, b"x", array("d")):
+598 107 print(is_tuple(x), end=" ")
+603 108 print()
+607 109 for x in (-1, 0, True, -0.0, -2.5, float("-inf"), -(2**80), Sized(), "s", None, [1], Bare()):
+631 110 attempt(abs, x)
+g 638
+639 110 attempt(abs, x)
+649 117 for x in (-1, 0, True, -0.0, -2.5, float("-inf"), -(2**80), Sized(), "s", None, [1], Bare()):
+676 118 attempt(absolute, x)
+g 682
+683 118 attempt(absolute, x)
+f 245 689 1 <module>
+693 0 
+g 804
 g 808
-g 833
-g 848
-g 876
-g 902
-g 919
+g 811
+g 836
+g 851
+g 879
+g 905
+g 922

@@ -208,21 +208,21 @@ fn<Int(P2*, P2*)> swap(fn<Int(P2*, P2*)> f)
 void main()
 {
     SNK_DEF("main", 102, void);
-    SNK_ROOTS((py::stack<Box<Int>>) box_obj, (py::stack<Box<str>>) box_obj_1,
-            (py::stack<HasDist_of<P2*>>) hasdist_of_obj, (py::stack<Grand>) grand_obj,
-            (py::shadow::ErasedWide) held, (Int) snk_u, (Int) snk_u_1, (Int) snk_u_2,
-            (py::shadow::ErasedWide) held_2, (Base*) x, (fn<Int(Int)>) g, (Int) result_1,
-            (list<Int>) comp, (Int) elt, (Iterator<Int>*) generator_1);
 
-    py::stack<Box<Int>> box_obj;  SNK_KEEP(box_obj);
-    py::stack<Box<str>> box_obj_1;  SNK_KEEP(box_obj_1);
-    py::stack<HasDist_of<P2*>> hasdist_of_obj;  SNK_KEEP(hasdist_of_obj);
-    py::stack<Grand> grand_obj;  SNK_KEEP(grand_obj);
+    py::stack<Box<Int>> box_obj;
+    py::stack<Box<str>> box_obj_1;
+    py::stack<HasDist_of<P2*>> hasdist_of_obj;
+    py::stack<Grand> grand_obj;
+            SNK_ROOTS(box_obj, (py::stack<Box<str>>) box_obj_1,
+                    (py::stack<HasDist_of<P2*>>) hasdist_of_obj, (py::stack<Grand>) grand_obj,
+                    (py::shadow::ErasedWide) held, (Int) snk_u, (Int) snk_u_1, (Int) snk_u_2,
+                    (py::shadow::ErasedWide) held_2, (Base*) x, (fn<Int(Int)>) g, (Int) result_1,
+                    (list<Int>) comp, (Int) elt, (Iterator<Int>*) generator_1);
     Box<Int>* b = py::init(box_obj.make(), 3);  SNK_GC();
     b->put(4);  SNK_CHECK(104);
     // L105: print(b.get(), b.val, Box("s").get())
     Int get_1 = b->get();  SNK_CHECK(105);
-    Int val_1 = b->val();  SNK_CHECK(105);
+    Int val_1 = b->val();  SNK_CHECK(105); SNK_KEEP(box_obj_1);
     str get_2 = py::init(box_obj_1.make(), "s")->get();
             SNK_CHECK(105); SNK_GC_WITH(get_1, val_1, get_2);
     py::print(get_1, val_1, get_2);  SNK_CHECK_GC(105);
@@ -235,7 +235,7 @@ void main()
     P2* plus_1 = p->plus(q);  SNK_CHECK(107);
     Int snk_u_2 = plus_1->x;  SNK_KEEP(snk_u_2);
     bool eq_1 = p->eq_(q);  SNK_CHECK(107);
-    py::print(snk_u, snk_u_1, snk_u_2, eq_1);  SNK_CHECK_GC(107);
+    py::print(snk_u, snk_u_1, snk_u_2, eq_1);  SNK_CHECK_GC(107); SNK_KEEP(hasdist_of_obj);
     HasDist* h = hasdist_of_obj.make(p);  SNK_GC();
     // L109: print(h.dist(q))
     Int dist_1 = h->dist(q);  SNK_CHECK(109);
@@ -265,7 +265,7 @@ void main()
         comp.append(elt);
     }
             SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK(114);
-    py::print(result_1, comp);  SNK_DROP(comp); SNK_CHECK_GC(114);
+    py::print(result_1, comp);  SNK_DROP(comp); SNK_CHECK_GC(114); SNK_KEEP(grand_obj);
     grand_obj.make()->fail();  SNK_CHECK_GC(115);
 }
 

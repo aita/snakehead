@@ -171,21 +171,23 @@ void attempt(Int how)
 void main()
 {
     SNK_DEF("main", 49, void);
-    SNK_ROOTS((py::stack<LRU>) lru_obj, (::snk::collections::OrderedDict<str, Int>*) o,
-            (std::pair<str, Int>) print_arg0, (std::pair<str, Int>) print_arg1, (Int) pop_1,
-            (Int) pop_2, (Optional<Int>) snk_u, (Optional<Int>) snk_u_1, (Int) snk_u_2,
-            (Int) setdefault_1, (Int) setdefault_2, (::snk::collections::OrderedDict<str, Int>*) c,
-            (dict<str, Int>) _as_dict_2, (dict<str, Int>) snk_u_4, (dict<str, Int>) _as_dict_3,
-            (dict<str, Int>) tmp_2, (dict<str, Int>) _as_dict_4, (std::pair<str, Int>) item73_8,
-            (Int) v, (Iterator<std::pair<str, Int>>*) generator_1, (Iterator<Int>*) generator_2,
-            (list<std::pair<str, Int>>) comp, (std::pair<str, Int>) elt,
-            (Iterator<std::pair<str, Int>>*) generator_3,
-            (::snk::collections::OrderedDict<str, Int>*) print_arg0_2,
-            (::snk::collections::OrderedDict<str, Int>*) print_arg1_2, (dict<str, Int>) _as_dict_5,
-            (::snk::collections::OrderedDict<str, Int>*) print_arg2,
-            (Iterator<std::pair<str, Int>>*) it, (py::shadow::ErasedWide) held, (Int) k2);
 
-    py::stack<LRU> lru_obj;  SNK_KEEP(lru_obj);
+    py::stack<LRU> lru_obj;
+            SNK_ROOTS((py::stack<LRU>) lru_obj, (::snk::collections::OrderedDict<str, Int>*) o,
+                    (std::pair<str, Int>) print_arg0, (std::pair<str, Int>) print_arg1, (Int) pop_1,
+                    (Int) pop_2, (Optional<Int>) snk_u, (Optional<Int>) snk_u_1, (Int) snk_u_2,
+                    (Int) setdefault_1, (Int) setdefault_2,
+                    (::snk::collections::OrderedDict<str, Int>*) c, (dict<str, Int>) _as_dict_2,
+                    (dict<str, Int>) snk_u_4, (dict<str, Int>) _as_dict_3, (dict<str, Int>) tmp_2,
+                    (dict<str, Int>) _as_dict_4, (std::pair<str, Int>) item73_8, (Int) v,
+                    (Iterator<std::pair<str, Int>>*) generator_1, (Iterator<Int>*) generator_2,
+                    (list<std::pair<str, Int>>) comp, (std::pair<str, Int>) elt,
+                    (Iterator<std::pair<str, Int>>*) generator_3,
+                    (::snk::collections::OrderedDict<str, Int>*) print_arg0_2,
+                    (::snk::collections::OrderedDict<str, Int>*) print_arg1_2,
+                    (dict<str, Int>) _as_dict_5,
+                    (::snk::collections::OrderedDict<str, Int>*) print_arg2,
+                    (Iterator<std::pair<str, Int>>*) it, (py::shadow::ErasedWide) held, (Int) k2);
     ::snk::collections::OrderedDict<str, Int>* o =
             py::init_rooted(py::make<::snk::collections::OrderedDict<str, Int>>(),
             py::iter_list(list<std::pair<str, Int>>{std::pair<str, Int>{"a", 1},
@@ -351,7 +353,7 @@ void main()
         py::next_or_stop(it);  SNK_CHECK_GC(104);
     } SNK_EXCEPT(RuntimeError, e2) {
         py::print("RuntimeError", py::text_of_exception(e2));  SNK_CHECK_GC(106);
-    } SNK_END_GUARD  SNK_DROP(it); SNK_PASS();
+    } SNK_END_GUARD  SNK_DROP(it); SNK_PASS(); SNK_KEEP(lru_obj);
     LRU* lru = py::init_rooted(lru_obj.make(), 3);  SNK_CHECK_GC(107);
     {
         auto&& held = [] {

@@ -138,17 +138,18 @@ fn<Int(Int, Int)> lambda_closure_7::operator()(Add* snk_u_ZuZusnakehead_self)
 void main()
 {
     SNK_DEF("main", 48, void);
-    SNK_ROOTS((py::stack<Holder>) holder_obj, (py::stack<Add>) add_obj, (py::stack<Add>) add_obj_1,
-            (Shout*) s, (Int) _call_1, (str) result_1, (list<fn<str(str)>>) hs, (list<str>) comp,
-            (fn<str(str)>) f, (list<Int>) comp_2, (Int) elt, (fn<fn<Int(Int)>(Add*)>) tmp_1,
-            (fn<Int(Int)>) result_3, (Iterator<Int>*) generator_1, (list<Int>) comp_3, (Int) elt_2,
-            (fn<bool(Int)>) snk_u, (Iterator<Int>*) generator_2, (Int) either_1,
-            (fn<fn<Int(Int, Int)>(Add*)>) tmp_4, (fn<Int(Int, Int)>) g, (Int) result_5);
 
-    py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
-    py::stack<Add> add_obj;  SNK_KEEP(add_obj);
-    py::stack<Add> add_obj_1;  SNK_KEEP(add_obj_1);
-    Shout* s = py::make<Whisper>();  SNK_KEEP(s);
+    py::stack<Holder> holder_obj;
+    py::stack<Add> add_obj;
+    py::stack<Add> add_obj_1;
+    Shout* s = py::make<Whisper>();
+            SNK_ROOTS(holder_obj, (py::stack<Add>) add_obj, (py::stack<Add>) add_obj_1, s,
+                    (Int) _call_1, (str) result_1, (list<fn<str(str)>>) hs, (list<str>) comp,
+                    (fn<str(str)>) f, (list<Int>) comp_2, (Int) elt, (fn<fn<Int(Int)>(Add*)>) tmp_1,
+                    (fn<Int(Int)>) result_3, (Iterator<Int>*) generator_1, (list<Int>) comp_3,
+                    (Int) elt_2, (fn<bool(Int)>) snk_u, (Iterator<Int>*) generator_2,
+                    (Int) either_1, (fn<fn<Int(Int, Int)>(Add*)>) tmp_4, (fn<Int(Int, Int)>) g,
+                    (Int) result_5);
     Holder* h = py::init(holder_obj.make(), py::init(py::make<Add>(), 10),
             py::bind_method(s, &Shout::snk_u_ZuZucall_Zu));  SNK_GC();
     // L51: print(h.a(5), h.f("Abc"), s("Xyz"))
@@ -193,13 +194,14 @@ void main()
         comp_3.append(elt_2);
     }
             SNK_KEEP(elt_2); SNK_DROP(generator_2); SNK_CHECK(55);
-    py::print(comp_3);  SNK_DROP(comp_3); SNK_CHECK_GC(55);
+    py::print(comp_3);  SNK_DROP(comp_3); SNK_CHECK_GC(55); SNK_KEEP(add_obj);
     Add* m = py::init(add_obj.make(), 1);  SNK_GC();
     if (m != none) {
         // L58: print(m(1))
         Int _call_3 = m->snk_u_ZuZucall_Zu(1, 0);
         py::print(_call_3);  SNK_CHECK_GC(58);
     }
+            SNK_KEEP(add_obj_1);
     // L59: print(either(Add(1)), either(lambda x: x + 1))
     Int either_1 = callable_objects::either(
             std::variant<Add*, fn<Int(Int)>>{std::in_place_index<0>,

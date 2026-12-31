@@ -103,30 +103,28 @@ str Box::str_()
 void show(Int k)
 {
     SNK_DEF("show", 33, void);
-    SNK_ROOTS(k, (py::stack<Bad>) bad_obj, (py::stack<Box>) box_obj, (list<Bad*>) held36,
-            (dict<Int, Bad*>) held38, (dict<Odd*, Int>) tmp_3, (Int) item_1);
 
-    py::stack<Bad> bad_obj;  SNK_KEEP(bad_obj);
-    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
+    py::stack<Bad> bad_obj;
+    py::stack<Box> box_obj;
     if (k == 0) {
         // L36: print("x", [Bad()], 2)
-        list<Bad*> held36{py::make<Bad>()};  SNK_KEEP(held36);
+        list<Bad*> held36{py::make<Bad>()};  SNK_ROOTS(held36);
         py::print_in_turn("x", held36, 2);  SNK_DROP(held36); SNK_CHECK_GC(36);
     } else if (k == 1) {
         // L38: print("x", {1: Bad()})
-        dict<Int, Bad*> held38 = dict<Int, Bad*>{{1, py::make<Bad>()}};  SNK_KEEP(held38);
+        dict<Int, Bad*> held38 = dict<Int, Bad*>{{1, py::make<Bad>()}};  SNK_ROOTS(held38);
         py::print_in_turn("x", held38);  SNK_DROP(held38); SNK_CHECK_GC(38);
     } else if (k == 2) {
         // L40: print(str((1, Bad())))
         str tmp_1 = str(py::repr_text(std::pair<Int, Bad*>{1, py::make<Bad>()}));
                 SNK_CHECK(40); SNK_GC_WITH(tmp_1);
         py::print(tmp_1);  SNK_CHECK_GC(40);
-    } else if (k == 3) {
+    } else if (k == 3) {  SNK_ROOTS(bad_obj);
         // L42: print(f"a{Bad()}b{k}")
-        str _format_1 = bad_obj.make()->format_("");  SNK_CHECK(42); SNK_GC_WITH(_format_1);
+        str _format_1 = bad_obj.make()->format_("");  SNK_CHECK(42); SNK_GC_WITH(k, _format_1);
         str value_1 = py::format("a", _format_1, "b", k);  SNK_CHECK(42); SNK_GC_WITH(value_1);
         py::print(value_1);  SNK_CHECK_GC(42);
-    } else if (k == 4) {
+    } else if (k == 4) {  SNK_ROOTS(box_obj);
         // L44: print(Box(Bad(), 1))
         str _str_1 = py::init_fresh(box_obj.make(), py::make<Bad>(), 1)->str_();
                 SNK_CHECK(44); SNK_GC_WITH(_str_1);
@@ -143,9 +141,8 @@ void show(Int k)
         py::print(tmp_2);  SNK_GC();
     } else if (k == 7) {
         // L50: print({Odd(3): 1}[Odd(1)])
-        dict<Odd*, Int> tmp_3 = dict<Odd*, Int>{{py::init(py::make<Odd>(), 3), 1}};
-                SNK_KEEP(tmp_3); SNK_CHECK(50);
-        Int item_1{};
+        dict<Odd*, Int> tmp_3 = dict<Odd*, Int>{{py::init(py::make<Odd>(), 3), 1}};  SNK_CHECK(50);
+        Int item_1{};  SNK_ROOTS(tmp_3, item_1);
         SNK_REQUIRE(tmp_3.item(py::init(py::make<Odd>(), 1), item_1), 50);
                 SNK_KEEP(item_1); SNK_DROP(tmp_3); SNK_GC();
         py::print(item_1);  SNK_CHECK_GC(50);

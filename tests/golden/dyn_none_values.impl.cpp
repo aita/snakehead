@@ -300,25 +300,26 @@ SNK_SMALL void show(Any x)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<S>) s_obj, (py::stack<T>) t_obj, (py::stack<U>) u_obj,
-            (py::stack<U>) u_obj_1, (Any) held34_2, (Any) held52, (Any) held52_2);
 
-    py::stack<S> s_obj;  SNK_KEEP(s_obj);
-    py::stack<T> t_obj;  SNK_KEEP(t_obj);
-    py::stack<U> u_obj;  SNK_KEEP(u_obj);
-    py::stack<U> u_obj_1;  SNK_KEEP(u_obj_1);
-
+    py::stack<S> s_obj;
+    py::stack<T> t_obj;
+    py::stack<U> u_obj;
+    py::stack<U> u_obj_1;
+            SNK_ROOTS(s_obj, (py::stack<T>) t_obj, (py::stack<U>) u_obj, (py::stack<U>) u_obj_1,
+                    (Any) held34_2, (Any) held52, (Any) held52_2);
     // L34: print(S().loop(2), T().go([1]))
-    bool held34 = s_obj.make()->loop(2);  SNK_CHECK_GC(34);
+
+    bool held34 = s_obj.make()->loop(2);  SNK_CHECK_GC(34); SNK_KEEP(t_obj);
 
     Any held34_2 = t_obj.make()->go(py::box(list<Any>{py::box(Int(1))}));
             SNK_KEEP(held34_2); SNK_CHECK_GC(34);
 
     py::print_in_turn(held34, held34_2);  SNK_DROP(held34_2); SNK_CHECK_GC(34);
 
-
+            SNK_KEEP(u_obj);
     // L52: print(U().many(2), U().many(0))
-    Any held52 = u_obj.make()->many(2);  SNK_KEEP(held52); SNK_CHECK_GC(52);
+
+    Any held52 = u_obj.make()->many(2);  SNK_KEEP(held52); SNK_CHECK_GC(52); SNK_KEEP(u_obj_1);
 
     Any held52_2 = u_obj_1.make()->many(0);  SNK_KEEP(held52_2); SNK_CHECK_GC(52);
 

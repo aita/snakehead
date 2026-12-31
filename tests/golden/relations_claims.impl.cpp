@@ -294,23 +294,22 @@ Int changed(list<Int> xs, list<Int> ys)
 void main()
 {
     SNK_DEF("main", 110, void);
-    SNK_ROOTS((py::stack<Ring>) ring_obj, (list<Int>) xs, (list<Int>) rotate_1,
-            (list<Int>) rotate_2, (Int) drain_1, (Int) drain_2, (Int) caught_1, (Int) caught_2,
-            (Int) changed_1);
 
-    py::stack<Ring> ring_obj;  SNK_KEEP(ring_obj);
-    list<Int> xs{1, 3, 5, 7, 9};  SNK_KEEP(xs);
+    py::stack<Ring> ring_obj;
+    list<Int> xs{1, 3, 5, 7, 9};
     // L112: print([bisect(xs, x) for x in range(11)], bisect([], 3))
     list<Int> comp;
-    for (std::int64_t x = 0; x < 11; ) {  SNK_GC_WITH(comp); SNK_POLL(112);
+    for (std::int64_t x = 0; x < 11; ) {  SNK_GC_WITH(xs, comp); SNK_POLL(112);
         const std::int64_t x_end_1 = py::range_block_end(x, 11, 1);
-        for (; x < x_end_1; x++) {  SNK_GC_WITH(comp);
+        for (; x < x_end_1; x++) {  SNK_GC_WITH(xs, comp);
             Int bisect_1 = relations_claims::bisect(xs, py::small(x));  SNK_CHECK(112);
             comp.append(bisect_1);
         }
     }
     Int bisect_2 = relations_claims::bisect(list<Int>(), 3);
-            SNK_CHECK(112); SNK_GC_WITH(comp, bisect_2);
+            SNK_CHECK(112); SNK_GC_WITH(xs, comp, bisect_2);
+            SNK_ROOTS((py::stack<Ring>) ring_obj, xs, (list<Int>) rotate_1, (list<Int>) rotate_2,
+                    (Int) drain_1, (Int) drain_2, (Int) caught_1, (Int) caught_2, (Int) changed_1);
     py::print(comp, bisect_2);  SNK_CHECK_GC(112);
     py::print(relations_claims::between(xs, 1, 4), relations_claims::between(xs, 4, 4),
             relations_claims::between(xs, 0, 99), relations_claims::between(xs, -1, 2));
@@ -342,7 +341,7 @@ void main()
             (
             []() noexcept { static constexpr py::bigint::Constant<4> k{&py::bigint::Big::gc_type, 4,
             4, {0u, 433305513u, 852086020u, 807u}}; return py::bigint::constant_int(k); }()), 7));
-            SNK_CHECK_GC(118);
+            SNK_CHECK_GC(118); SNK_KEEP(ring_obj);
     Ring* r = py::init_rooted(ring_obj.make(), 3);  SNK_CHECK_GC(119);
     for (std::int64_t i = 0; i < 5; ) {  SNK_POLL(120);
         const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);

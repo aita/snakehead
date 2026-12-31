@@ -869,9 +869,8 @@ Box* inner_closure_0::operator()(Int n)
 Box* outer(Int k)
 {
     SNK_DEF("outer", 107, Box*);
-    SNK_ROOTS((py::stack<py::fn_object<fn<Box*(Int)>, inner_closure_0>>) inner_frame);
 
-    py::stack<py::fn_object<fn<Box*(Int)>, inner_closure_0>> inner_frame;  SNK_KEEP(inner_frame);
+    py::stack<py::fn_object<fn<Box*(Int)>, inner_closure_0>> inner_frame;  SNK_ROOTS(inner_frame);
     fn<Box*(Int)> inner = py::in_frame(inner_frame.make(inner_closure_0{k}));
 
     // L139: return inner(k)

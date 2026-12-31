@@ -103,15 +103,15 @@ void scoped()
 void main()
 {
     SNK_DEF("main", 35, void);
-    SNK_ROOTS((py::stack<Body>) body_obj, (list<Int>) xs, (Int) a, (py::shadow::ErasedWide) held_5,
-            (py::shadow::ErasedWide) held_9, (Int) n,
-            (list<std::pair<Int, std::pair<str, double>>>) pairs_1,
-            (py::shadow::ErasedWide) held_11,
-            (list<std::pair<Int, std::pair<str, double>>>) pairs_2,
-            (py::shadow::ErasedWide) held_12, (list<double>) comp, (dict<str, Int>) comp_2,
-            (list<str>) calls);
 
-    py::stack<Body> body_obj;  SNK_KEEP(body_obj);
+    py::stack<Body> body_obj;
+            SNK_ROOTS(body_obj, (list<Int>) xs, (Int) a, (py::shadow::ErasedWide) held_5,
+                    (py::shadow::ErasedWide) held_9, (Int) n,
+                    (list<std::pair<Int, std::pair<str, double>>>) pairs_1,
+                    (py::shadow::ErasedWide) held_11,
+                    (list<std::pair<Int, std::pair<str, double>>>) pairs_2,
+                    (py::shadow::ErasedWide) held_12, (list<double>) comp, (dict<str, Int>) comp_2,
+                    (list<str>) calls);
     Body* b = py::init(body_obj.make(), 1.0, 2.0);  SNK_GC();
     b->push(std::pair<double, double>{0.5, -0.5});
     py::print(b->x, b->y, b->vx, b->vy);  SNK_GC();

@@ -55,35 +55,35 @@ f 115 441 31 attempt
 443 84 f, g = map(int, "7 8".split())
 f 444 450 84 <lambda>
 453 66 def main() -> None:
-470 67 print(size("3x4"))
-472 68 p = P()
-473 69 p.x, p.y = [5, 6]
-490 70 print(p.x, p.y)
-491 71 xs = [1, 2]
-492 72 a, b = xs
-507 73 xs[0], xs[1] = xs[1:] + xs[:1]
-524 74 print(a, b, xs)
-525 75 for i, j in [[1, 2], [3, 4]]:
-543 76 print(i + j)
-547 77 print([i * j for i, j in [[1, 2], [3, 4]]])
-568 78 (m, n), o = [7, 8], 9
-586 79 print(m, n, o)
-587 80 _, y, _ = [1, 2, 3]
-603 81 print(y)
-604 82 k, v = {"k": 1, "v": 2}
-637 83 print(k, v)
-639 84 f, g = map(int, "7 8".split())
-666 85 print(f, g)
-667 86 a, a = [3, 4]
-682 87 print(a)
-683 88 q, r = sorted({9, 8})
-701 89 print(q, r)
-702 90 for z in range(12):
-705 91 attempt(z)
-f 454 708 66 main
-711 15 A, B, C = range(3)
-747 16 w, h = "640x480".split("x")
-763 17 print(A, B, C, w, h)
-766 94 main()
-f 712 767 1 <module>
-771 15 A, B, C = range(3)
+472 67 print(size("3x4"))
+474 68 p = P()
+475 69 p.x, p.y = [5, 6]
+492 70 print(p.x, p.y)
+493 71 xs = [1, 2]
+494 72 a, b = xs
+509 73 xs[0], xs[1] = xs[1:] + xs[:1]
+526 74 print(a, b, xs)
+527 75 for i, j in [[1, 2], [3, 4]]:
+545 76 print(i + j)
+549 77 print([i * j for i, j in [[1, 2], [3, 4]]])
+570 78 (m, n), o = [7, 8], 9
+588 79 print(m, n, o)
+589 80 _, y, _ = [1, 2, 3]
+605 81 print(y)
+606 82 k, v = {"k": 1, "v": 2}
+639 83 print(k, v)
+641 84 f, g = map(int, "7 8".split())
+668 85 print(f, g)
+669 86 a, a = [3, 4]
+684 87 print(a)
+685 88 q, r = sorted({9, 8})
+703 89 print(q, r)
+704 90 for z in range(12):
+707 91 attempt(z)
+f 454 710 66 main
+713 15 A, B, C = range(3)
+749 16 w, h = "640x480".split("x")
+765 17 print(A, B, C, w, h)
+768 94 main()
+f 714 769 1 <module>
+773 15 A, B, C = range(3)

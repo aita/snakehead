@@ -194,13 +194,13 @@ void Runs::run()
 Int own_work(Int n)
 {
     SNK_DEF("own_work", 134, Int);
-    SNK_ROOTS(n, (py::stack<OwnBelow>) ownbelow_obj, (py::stack<OwnData>) owndata_obj,
-            (py::stack<OwnData>) owndata_obj_1, (Own*) last, (Int) total, (Own*) at,
-            (OwnData*) data);
 
-    py::stack<OwnBelow> ownbelow_obj;  SNK_KEEP(ownbelow_obj);
-    py::stack<OwnData> owndata_obj;  SNK_KEEP(owndata_obj);
-    py::stack<OwnData> owndata_obj_1;  SNK_KEEP(owndata_obj_1);
+    py::stack<OwnBelow> ownbelow_obj;
+    py::stack<OwnData> owndata_obj;
+    py::stack<OwnData> owndata_obj_1;
+            SNK_ROOTS(n, ownbelow_obj, (py::stack<OwnData>) owndata_obj,
+                    (py::stack<OwnData>) owndata_obj_1, (Own*) last, (Int) total, (Own*) at,
+                    (OwnData*) data);
     OwnBelow* first = py::init(ownbelow_obj.make(), 1.0,
             py::int_constant<std::int64_t{4611686018427387904}>() + n, list<Int>{n});
             SNK_CHECK_GC(135);
@@ -235,9 +235,10 @@ Int own_work(Int n)
                 SNK_KEEP(total);
         at = py::load(at->next);  SNK_KEEP(at);
     }
-            SNK_DROP(at);
+            SNK_DROP(at); SNK_KEEP(owndata_obj);
     OwnData* data = py::init_fresh(owndata_obj.make(), n, "b");  SNK_KEEP(data); SNK_GC();
     py::store(data, data->a, py::stored<Int>(data, py::load(data->a) + 1));
+            SNK_KEEP(owndata_obj_1);
     return py::own::add<1>(total + py::load(data->a),
             data->eq_(py::init_fresh(owndata_obj_1.make(), n + 1, "b")) ? Int(1) : Int(0));
 }

@@ -2728,17 +2728,17 @@ l 2501 2501
 2504 498 raise
 l 2502 2506
 2511 477 def _clear(name: str, ignore_errors: bool, repeated: bool) -> None:
-2521 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
-2523 499 _remove_tree(name, onexc=onexc)
-2528 502 def _resetperms(path: str) -> None:
-2534 503 if not os.path.islink(path):
-2538 504 os.chmod(path, 0o700)
-2548 19 import os
-2554 24 from io import BufferedRandom, FileIO, TextIOWrapper, UnsupportedOperation
-2555 25 from shutil import rmtree as _remove_tree
-2558 39 _BINARY = lib.sys_open_flag(11)
-2562 44 tempdir: str | None = None
-2567 19 import os
+2517 479 def onexc(func: Callable[[str], None], path: str, exc: BaseException) -> None:
+2519 499 _remove_tree(name, onexc=onexc)
+2524 502 def _resetperms(path: str) -> None:
+2530 503 if not os.path.islink(path):
+2534 504 os.chmod(path, 0o700)
+2544 19 import os
+2550 24 from io import BufferedRandom, FileIO, TextIOWrapper, UnsupportedOperation
+2551 25 from shutil import rmtree as _remove_tree
+2554 39 _BINARY = lib.sys_open_flag(11)
+2558 44 tempdir: str | None = None
+2563 19 import os
 file std_tempfile.cppm std_tempfile.py
 file std_tempfile.impl.cpp std_tempfile.py
 37 9 def shown(path: str) -> tuple[bool, int, bool, bool]:
@@ -2746,117 +2746,117 @@ file std_tempfile.impl.cpp std_tempfile.py
 46 11 return os.path.isabs(path), len(name), name.startswith("tmp"), os.path.exists(path)
 f 38 54 9 shown
 57 14 def main() -> None:
-88 15 os.makedirs(ROOT, exist_ok=True)
-91 16 print(os.path.isdir(tempfile.gettempdir()), tempfile.gettempprefix())
-96 17 fd, path = tempfile.mkstemp(dir=ROOT)
-101 18 print(shown(path), os.path.dirname(path) == os.path.abspath(ROOT))
-114 19 with os.fdopen(fd, "w") as out:
-126 20 out.write("text")
-l 123 127
-130 21 with open(path) as back:
-142 22 print(back.read())
-l 139 144
-145 23 os.unlink(path)
-148 24 fd, path = tempfile.mkstemp(".txt", "pre", ROOT)
-154 25 os.close(fd)
-155 26 print(os.path.basename(path)[:3], path[-4:], len(os.path.basename(path)))
-161 27 os.unlink(path)
-175 29 with tempfile.NamedTemporaryFile(dir=ROOT) as f:
-189 30 name = f.name
-192 31 print(shown(name))
-194 32 f.write(b"one\ntwo\n")
-195 33 f.seek(0)
-197 34 print(f.read(), f.tell())
-200 35 f.seek(0)
-202 36 for line in f:
-206 37 print(line)
-l 185 209
-211 38 print(os.path.exists(name), f.closed)
-222 39 with tempfile.NamedTemporaryFile("w+", suffix=".txt", dir=ROOT, encoding="utf-8") as t:
-234 40 print("é", file=t)
-235 41 t.flush()
-237 42 print(os.path.getsize(t.name) - len(os.linesep), t.name.endswith(".txt"))
-245 43 t.seek(0)
-247 44 print(t.readlines())
-250 45 name = t.name
-l 232 252
-254 46 print(os.path.exists(name))
-269 47 with tempfile.NamedTemporaryFile("w", dir=ROOT) as only:
-291 48 with tempfile.NamedTemporaryFile("wb", dir=ROOT) as bytes_only:
-305 49 print(only.readable(), only.writable(), bytes_only.readable())
-309 50 try:
-310 51 only.read()
-l 310 311
-313 53 print(type(e).__name__, e)
-l 312 317
-318 54 try:
-319 55 bytes_only.read()
-l 319 320
-322 57 print(type(e).__name__, e)
-l 321 326
-l 302 327
-l 279 328
-329 58 try:
-331 59 tempfile.NamedTemporaryFile("w", dir=ROOT, encoding="bogus")
-l 330 340
-342 61 print(e, os.listdir(ROOT))
-l 341 346
-348 62 kept = tempfile.NamedTemporaryFile("w", dir=ROOT, delete=False)
-358 63 kept.write("kept")
-359 64 kept.close()
-361 65 print(os.path.getsize(kept.name))
-365 66 os.unlink(kept.name)
-368 67 late = tempfile.NamedTemporaryFile(dir=ROOT, delete_on_close=False)
-378 68 with late:
-379 69 late.write(b"x")
-380 70 late.close()
-382 71 print(os.path.exists(late.name))
-l 378 386
-388 72 print(os.path.exists(late.name))
-393 73 closed = tempfile.NamedTemporaryFile(dir=ROOT)
-403 74 closed.close()
-404 75 closed.close()
-406 76 print(os.path.exists(closed.name))
-415 78 with tempfile.TemporaryFile() as g:
-425 79 g.write(b"bytes")
-426 80 g.seek(1)
-428 81 print(g.read())
-l 423 430
-435 82 with tempfile.TemporaryFile("w+", dir=ROOT) as h:
-446 83 h.write("text")
-447 84 h.seek(0)
-449 85 print(h.read())
-l 444 451
-459 87 with tempfile.TemporaryDirectory(prefix="d-", dir=ROOT) as d:
-468 88 print(os.path.basename(d)[:2], os.path.isdir(d))
-475 89 os.makedirs(d + "/a/b")
-479 90 with open(d + "/a/b/c", "w") as out:
-493 91 out.write("x")
-l 490 494
-l 464 495
-497 92 print(os.path.exists(d))
-501 93 td = tempfile.TemporaryDirectory(dir=ROOT)
-506 94 td.cleanup()
-507 95 td.cleanup()
-509 96 print(os.path.exists(td.name))
-513 97 stay = tempfile.TemporaryDirectory(dir=ROOT, delete=False)
-518 98 with stay as d:
-l 518 521
-523 100 print(os.path.isdir(d))
-527 101 stay.cleanup()
-529 102 print(os.path.isdir(d), len(tempfile.mktemp(dir="x")))
-536 103 try:
-537 104 tempfile.mkdtemp(dir=ROOT + "/none")
-l 537 540
-542 106 print(e.errno)
-l 541 544
-546 107 print(os.listdir(ROOT))
-550 108 os.rmdir(ROOT)
-f 58 552 14 main
-555 1 """tempfile, against CPython's: the names, the files that remove themselves, directories."""
-561 3 import os
-562 4 import tempfile
-564 6 ROOT = "build/std_tempfile.tmp"
-566 111 main()
-f 556 567 1 <module>
-571 1 """tempfile, against CPython's: the names, the files that remove themselves, directories."""
+86 15 os.makedirs(ROOT, exist_ok=True)
+89 16 print(os.path.isdir(tempfile.gettempdir()), tempfile.gettempprefix())
+94 17 fd, path = tempfile.mkstemp(dir=ROOT)
+99 18 print(shown(path), os.path.dirname(path) == os.path.abspath(ROOT))
+112 19 with os.fdopen(fd, "w") as out:
+124 20 out.write("text")
+l 121 125
+128 21 with open(path) as back:
+140 22 print(back.read())
+l 137 142
+143 23 os.unlink(path)
+146 24 fd, path = tempfile.mkstemp(".txt", "pre", ROOT)
+152 25 os.close(fd)
+153 26 print(os.path.basename(path)[:3], path[-4:], len(os.path.basename(path)))
+159 27 os.unlink(path)
+173 29 with tempfile.NamedTemporaryFile(dir=ROOT) as f:
+187 30 name = f.name
+190 31 print(shown(name))
+192 32 f.write(b"one\ntwo\n")
+193 33 f.seek(0)
+195 34 print(f.read(), f.tell())
+198 35 f.seek(0)
+200 36 for line in f:
+204 37 print(line)
+l 183 207
+209 38 print(os.path.exists(name), f.closed)
+220 39 with tempfile.NamedTemporaryFile("w+", suffix=".txt", dir=ROOT, encoding="utf-8") as t:
+232 40 print("é", file=t)
+233 41 t.flush()
+235 42 print(os.path.getsize(t.name) - len(os.linesep), t.name.endswith(".txt"))
+243 43 t.seek(0)
+245 44 print(t.readlines())
+248 45 name = t.name
+l 230 250
+252 46 print(os.path.exists(name))
+267 47 with tempfile.NamedTemporaryFile("w", dir=ROOT) as only:
+289 48 with tempfile.NamedTemporaryFile("wb", dir=ROOT) as bytes_only:
+303 49 print(only.readable(), only.writable(), bytes_only.readable())
+307 50 try:
+308 51 only.read()
+l 308 309
+311 53 print(type(e).__name__, e)
+l 310 315
+316 54 try:
+317 55 bytes_only.read()
+l 317 318
+320 57 print(type(e).__name__, e)
+l 319 324
+l 300 325
+l 277 326
+327 58 try:
+329 59 tempfile.NamedTemporaryFile("w", dir=ROOT, encoding="bogus")
+l 328 338
+340 61 print(e, os.listdir(ROOT))
+l 339 344
+346 62 kept = tempfile.NamedTemporaryFile("w", dir=ROOT, delete=False)
+356 63 kept.write("kept")
+357 64 kept.close()
+359 65 print(os.path.getsize(kept.name))
+363 66 os.unlink(kept.name)
+366 67 late = tempfile.NamedTemporaryFile(dir=ROOT, delete_on_close=False)
+376 68 with late:
+377 69 late.write(b"x")
+378 70 late.close()
+380 71 print(os.path.exists(late.name))
+l 376 384
+386 72 print(os.path.exists(late.name))
+391 73 closed = tempfile.NamedTemporaryFile(dir=ROOT)
+401 74 closed.close()
+402 75 closed.close()
+404 76 print(os.path.exists(closed.name))
+413 78 with tempfile.TemporaryFile() as g:
+423 79 g.write(b"bytes")
+424 80 g.seek(1)
+426 81 print(g.read())
+l 421 428
+433 82 with tempfile.TemporaryFile("w+", dir=ROOT) as h:
+444 83 h.write("text")
+445 84 h.seek(0)
+447 85 print(h.read())
+l 442 449
+457 87 with tempfile.TemporaryDirectory(prefix="d-", dir=ROOT) as d:
+466 88 print(os.path.basename(d)[:2], os.path.isdir(d))
+473 89 os.makedirs(d + "/a/b")
+477 90 with open(d + "/a/b/c", "w") as out:
+491 91 out.write("x")
+l 488 492
+l 462 493
+495 92 print(os.path.exists(d))
+499 93 td = tempfile.TemporaryDirectory(dir=ROOT)
+504 94 td.cleanup()
+505 95 td.cleanup()
+507 96 print(os.path.exists(td.name))
+511 97 stay = tempfile.TemporaryDirectory(dir=ROOT, delete=False)
+516 98 with stay as d:
+l 516 519
+521 100 print(os.path.isdir(d))
+525 101 stay.cleanup()
+527 102 print(os.path.isdir(d), len(tempfile.mktemp(dir="x")))
+534 103 try:
+535 104 tempfile.mkdtemp(dir=ROOT + "/none")
+l 535 538
+540 106 print(e.errno)
+l 539 542
+544 107 print(os.listdir(ROOT))
+548 108 os.rmdir(ROOT)
+f 58 550 14 main
+553 1 """tempfile, against CPython's: the names, the files that remove themselves, directories."""
+559 3 import os
+560 4 import tempfile
+562 6 ROOT = "build/std_tempfile.tmp"
+564 111 main()
+f 554 565 1 <module>
+569 1 """tempfile, against CPython's: the names, the files that remove themselves, directories."""

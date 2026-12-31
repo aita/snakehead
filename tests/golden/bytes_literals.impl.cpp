@@ -120,19 +120,19 @@ SNK_SMALL str in_a_job(Int rounds)
 void main()
 {
     SNK_DEF("main", 37, void);
-    SNK_ROOTS((py::stack<Packet>) packet_obj, (py::stack<Packet>) packet_obj_1, (Int) snk_u,
-            (Int) item_1, (bytes) joined_1, (list<bytes>) comp, (list<bytes>) kept, (Int) item_2,
-            (Int) item_3, (Int) snk_u_1, (dict<bytes, Int>) comp_3, (Packet*) p,
-            (bytearray) changed, (py::Executor*) executor, (py::Executor*) pool,
-            (list<py::Future<str>*>) comp_4, (list<py::Future<str>*>) jobs, (list<str>) comp_5,
-            (py::Future<str>*) j);
 
-    py::stack<Packet> packet_obj;  SNK_KEEP(packet_obj);
-    py::stack<Packet> packet_obj_1;  SNK_KEEP(packet_obj_1);
+    py::stack<Packet> packet_obj;
+    py::stack<Packet> packet_obj_1;
     // L38: print(MAGIC, len(MAGIC), MAGIC[0], MAGIC[1:4])
-    Int snk_u = py::len(bytes_literals::MAGIC);  SNK_KEEP(snk_u);
+    Int snk_u = py::len(bytes_literals::MAGIC);
     Int item_1{};
-    SNK_REQUIRE(bytes_literals::MAGIC.item(0, item_1), 38);  SNK_KEEP(item_1);
+    SNK_REQUIRE(bytes_literals::MAGIC.item(0, item_1), 38);
+            SNK_ROOTS((py::stack<Packet>) packet_obj, (py::stack<Packet>) packet_obj_1, snk_u,
+                    item_1, (bytes) joined_1, (list<bytes>) comp, (list<bytes>) kept, (Int) item_2,
+                    (Int) item_3, (Int) snk_u_1, (dict<bytes, Int>) comp_3, (Packet*) p,
+                    (bytearray) changed, (py::Executor*) executor, (py::Executor*) pool,
+                    (list<py::Future<str>*>) comp_4, (list<py::Future<str>*>) jobs,
+                    (list<str>) comp_5, (py::Future<str>*) j);
     py::print(bytes_literals::MAGIC, snk_u, item_1, bytes_literals::MAGIC.slice(1, 4));
             SNK_CHECK_GC(38);
     // L39: print(joined(9))
@@ -175,9 +175,9 @@ void main()
             comp_3.set(bytes_literals::pick(py::small(k_2)), k_2);
         }
     }
-    py::print(item_2, item_3, snk_u_1, comp_3);  SNK_CHECK_GC(45);
+    py::print(item_2, item_3, snk_u_1, comp_3);  SNK_CHECK_GC(45); SNK_KEEP(packet_obj);
     Packet* p = py::init_fresh(packet_obj.make(), py::bytes_literal<"h">(),
-            py::bytes_literal<"\377\000\"\?\\">());  SNK_KEEP(p); SNK_GC();
+            py::bytes_literal<"\377\000\"\?\\">());  SNK_KEEP(p); SNK_GC(); SNK_KEEP(packet_obj_1);
     // L47: print(p, p == Packet(b"h", b"\xff\0\"?\\"), hash(p.body) == hash(b"\xff\0\"?\\"))
     bool print_arg1 =
             p->eq_(py::init_fresh(packet_obj_1.make(), py::bytes_literal<"h">(),

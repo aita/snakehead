@@ -180,13 +180,11 @@ void h(D* d, D* e, std::variant<D*, str> w)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<D>) d_obj, (py::stack<D>) d_obj_1, (py::stack<D>) d_obj_2,
-            (py::stack<D>) d_obj_3, (str) loc_1);
 
-    py::stack<D> d_obj;  SNK_KEEP(d_obj);
-    py::stack<D> d_obj_1;  SNK_KEEP(d_obj_1);
-    py::stack<D> d_obj_2;  SNK_KEEP(d_obj_2);
-    py::stack<D> d_obj_3;  SNK_KEEP(d_obj_3);
+    py::stack<D> d_obj;
+    py::stack<D> d_obj_1;
+    py::stack<D> d_obj_2;
+    py::stack<D> d_obj_3;
 
     int_text_pieces::n = py::stored_global<Int>(
             (
@@ -255,6 +253,8 @@ void snk_h_top()
             843087099u, 708044653u, 433115704u, 1061030611u, 984371944u, 4192955u, 85637666u,
             484544553u, 289900321u, 157745396u, 830891550u, 1038431773u, 63903303u, 1062481u,
             817282u}}; return py::bigint::constant_int(k); }()));
+            SNK_ROOTS((py::stack<D>) d_obj, (py::stack<D>) d_obj_1, (py::stack<D>) d_obj_2,
+                    (py::stack<D>) d_obj_3, (str) loc_1);
 
     int_text_pieces::g(Optional<Int>{py::some, int_text_pieces::n},
             std::variant<Int, str>{std::in_place_index<0>, int_text_pieces::n},
@@ -272,13 +272,14 @@ void snk_h_top()
             SNK_KEEP(loc_1); SNK_CHECK(41);
     str loc_2 = int_text_pieces::loc(Optional<Int>{py::nothing},
             std::variant<Int, str>{std::in_place_index<0>, 2}, list<Int>{3});  SNK_CHECK(41);
-    py::print(loc_1, loc_2);  SNK_DROP(loc_1); SNK_CHECK_GC(41);
+    py::print(loc_1, loc_2);  SNK_DROP(loc_1); SNK_CHECK_GC(41); SNK_KEEP(d_obj, d_obj_1, d_obj_2);
 
     int_text_pieces::h(py::init_fresh(d_obj.make(), int_text_pieces::n, nullptr),
             py::init_fresh(d_obj_1.make(), 1,
             py::init_fresh(py::make<D>(), int_text_pieces::n, nullptr)),
             std::variant<D*, str>{std::in_place_index<0>,
-            py::init_fresh(d_obj_2.make(), int_text_pieces::n, nullptr)});  SNK_CHECK_GC(63);
+            py::init_fresh(d_obj_2.make(), int_text_pieces::n, nullptr)});
+            SNK_CHECK_GC(63); SNK_KEEP(d_obj_3);
     int_text_pieces::h(py::init_fresh(d_obj_3.make(), 1, nullptr), nullptr,
             std::variant<D*, str>{std::in_place_index<1>, "s"});  SNK_CHECK_GC(64);
 }

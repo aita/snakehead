@@ -16,7 +16,7 @@ file str_grow.impl.cpp str_grow.py
 50 25 return s
 f 42 51 21 fail
 54 28 def aliases() -> None:
-64 29 s = ""
+62 29 s = ""
 67 30 for i in range(6):
 68 31 s += str(i)
 69 32 t = s
@@ -122,8 +122,8 @@ f 269 326 108 loops
 328 134 early: Callable[[], str] = lambda: s
 333 139 later: Callable[[], str] = lambda: fixed
 339 131 def closures() -> None:
-349 132 s = "c"
-350 133 s += "d"
+346 132 s = "c"
+347 133 s += "d"
 351 134 early: Callable[[], str] = lambda: s
 352 135 s += "e"
 354 136 print(early(), s)

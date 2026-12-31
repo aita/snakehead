@@ -51,12 +51,13 @@ str tried(bytes data, Int format, Optional<Int> memlimit)
 str chain(Optional<list<Any>> filters, Int format)
 {
     SNK_DEF("chain", 15, str);
-    SNK_ROOTS(filters, format, (py::stack<::snk::_lzma::LZMACompressor>) lzmacompressor_obj,
-            (str) result, (bytes) compress_1, (bytes) packed, (bytes) back, (str) tmp_1);
 
-    py::stack<::snk::_lzma::LZMACompressor> lzmacompressor_obj;  SNK_KEEP(lzmacompressor_obj);
-    str result = {};  SNK_KEEP(result);
+    py::stack<::snk::_lzma::LZMACompressor> lzmacompressor_obj;
+    str result = {};
+            SNK_ROOTS(filters, format, (py::stack<::snk::_lzma::LZMACompressor>) lzmacompressor_obj,
+                    result, (bytes) compress_1, (bytes) packed, (bytes) back, (str) tmp_1);
     SNK_TRY {
+                SNK_KEEP(lzmacompressor_obj);
         ::snk::_lzma::LZMACompressor* c =
                 py::init_rooted(lzmacompressor_obj.make(), format, -1, Optional<Int>{py::nothing},
                 filters);  SNK_CHECK_GC(17);
@@ -96,38 +97,36 @@ void main()
 {
     SNK_LARGE_FRAME(278720, void);
     SNK_DEF("main", 28, void);
-    SNK_ROOTS((py::stack<::snk::random::Random>) random_obj,
-            (py::stack<::snk::_lzma::LZMACompressor>) lzmacompressor_obj,
-            (py::stack<::snk::_lzma::LZMADecompressor>) lzmadecompressor_obj,
-            (py::stack<::snk::_lzma::LZMADecompressor>) lzmadecompressor_obj_1,
-            (py::stack<::snk::_lzma::LZMADecompressor>) lzmadecompressor_obj_2,
-            (py::stack<::snk::_lzma::LZMACompressor>) lzmacompressor_obj_1,
-            (py::stack<::snk::_lzma::LZMADecompressor>) lzmadecompressor_obj_3, (bytes) text,
-            (list<Int>) comp, (bytes) noise, (::snk::_lzma::LZMACompressor*) c, (bytes) packed,
-            (::snk::_lzma::LZMADecompressor*) d, (bytes) got, (Int) at,
-            (py::shadow::ErasedWide) held, (bytes) data, (py::shadow::ErasedWide) held_2,
-            (py::shadow::ErasedWide) held_3, (bytes) snk_u, (list<bytes>) comp_2, (Int) at_from_1_2,
-            (Int) at_to_1_2, (py::RangeLoop<true>) at_range_1_2, (Int) at_big_1, (bytes) tmp_1,
-            (Int) first, (py::RangeLoop<true>) at_range_1, (py::shadow::ErasedWide) held_4,
-            (Int) preset, (bytes) decompress_2, (list<str>) steps, (bytes) decompress_4,
-            (bytes) decompress_5, (bytes) decompress_7, (bytes) value_1, (bytes) decompress_8,
-            (str) tried_1, (str) tried_2, (str) tried_3, (str) tried_4, (str) tried_6,
-            (str) tried_7, (str) tried_8, (str) tried_9, (str) tried_10,
-            (py::shadow::ErasedWide) held_5, (Int) at_item_1, (bytes) tmp_2, (bytes) tmp_3,
-            (bytes) decompress_9, (dict<str, Any>) lzma2, (list<list<Any>>) specs, (str) chain_1,
-            (list<Any>) spec, (str) chain_3, (str) chain_4, (list<Int>) comp_3, (Int) print_arg3,
-            (str) snk_u_3);
 
-    py::stack<::snk::random::Random> random_obj;  SNK_KEEP(random_obj);
-    py::stack<::snk::_lzma::LZMACompressor> lzmacompressor_obj;  SNK_KEEP(lzmacompressor_obj);
-    py::stack<::snk::_lzma::LZMADecompressor> lzmadecompressor_obj;  SNK_KEEP(lzmadecompressor_obj);
+    py::stack<::snk::random::Random> random_obj;
+    py::stack<::snk::_lzma::LZMACompressor> lzmacompressor_obj;
+    py::stack<::snk::_lzma::LZMADecompressor> lzmadecompressor_obj;
     py::stack<::snk::_lzma::LZMADecompressor> lzmadecompressor_obj_1;
-            SNK_KEEP(lzmadecompressor_obj_1);
     py::stack<::snk::_lzma::LZMADecompressor> lzmadecompressor_obj_2;
-            SNK_KEEP(lzmadecompressor_obj_2);
-    py::stack<::snk::_lzma::LZMACompressor> lzmacompressor_obj_1;  SNK_KEEP(lzmacompressor_obj_1);
+    py::stack<::snk::_lzma::LZMACompressor> lzmacompressor_obj_1;
     py::stack<::snk::_lzma::LZMADecompressor> lzmadecompressor_obj_3;
-            SNK_KEEP(lzmadecompressor_obj_3);
+            SNK_ROOTS(random_obj, (py::stack<::snk::_lzma::LZMACompressor>) lzmacompressor_obj,
+                    (py::stack<::snk::_lzma::LZMADecompressor>) lzmadecompressor_obj,
+                    (py::stack<::snk::_lzma::LZMADecompressor>) lzmadecompressor_obj_1,
+                    (py::stack<::snk::_lzma::LZMADecompressor>) lzmadecompressor_obj_2,
+                    (py::stack<::snk::_lzma::LZMACompressor>) lzmacompressor_obj_1,
+                    (py::stack<::snk::_lzma::LZMADecompressor>) lzmadecompressor_obj_3,
+                    (bytes) text, (list<Int>) comp, (bytes) noise,
+                    (::snk::_lzma::LZMACompressor*) c, (bytes) packed,
+                    (::snk::_lzma::LZMADecompressor*) d, (bytes) got, (Int) at,
+                    (py::shadow::ErasedWide) held, (bytes) data, (py::shadow::ErasedWide) held_2,
+                    (py::shadow::ErasedWide) held_3, (bytes) snk_u, (list<bytes>) comp_2,
+                    (Int) at_from_1_2, (Int) at_to_1_2, (py::RangeLoop<true>) at_range_1_2,
+                    (Int) at_big_1, (bytes) tmp_1, (Int) first, (py::RangeLoop<true>) at_range_1,
+                    (py::shadow::ErasedWide) held_4, (Int) preset, (bytes) decompress_2,
+                    (list<str>) steps, (bytes) decompress_4, (bytes) decompress_5,
+                    (bytes) decompress_7, (bytes) value_1, (bytes) decompress_8, (str) tried_1,
+                    (str) tried_2, (str) tried_3, (str) tried_4, (str) tried_6, (str) tried_7,
+                    (str) tried_8, (str) tried_9, (str) tried_10, (py::shadow::ErasedWide) held_5,
+                    (Int) at_item_1, (bytes) tmp_2, (bytes) tmp_3, (bytes) decompress_9,
+                    (dict<str, Any>) lzma2, (list<list<Any>>) specs, (str) chain_1,
+                    (list<Any>) spec, (str) chain_3, (str) chain_4, (list<Int>) comp_3,
+                    (Int) print_arg3, (str) snk_u_3);
     ::snk::random::Random* rng = py::init_rooted(random_obj.make(), Optional<Int>{py::some, 12});
             SNK_CHECK_GC(29);
     bytes text = py::bytes_literal<"some text, some more text\012">() * 400;
@@ -161,7 +160,7 @@ void main()
                         std::pair<Int, Int>{::snk::_lzma::FORMAT_XZ, ::snk::_lzma::CHECK_SHA256},
                         std::pair<Int, Int>{::snk::_lzma::FORMAT_ALONE, -1}};  SNK_KEEP(held_2);
                 for (auto held_3 : held_2) {  SNK_KEEP(held_3); SNK_GC();
-                    auto& [format, check] = held_3;  SNK_POLL(33);
+                    auto& [format, check] = held_3;  SNK_POLL(33); SNK_KEEP(lzmacompressor_obj);
                     c = py::init_rooted(lzmacompressor_obj.make(), format, check,
                             Optional<Int>{py::some, 0}, Optional<list<Any>>{py::nothing});
                             SNK_KEEP(c); SNK_CHECK(35);
@@ -200,7 +199,8 @@ void main()
                     }
                     bytes tmp_1 = snk_u.join(comp_2);  SNK_KEEP(tmp_1); SNK_DROP(comp_2, snk_u);
                     bytes flush_1 = c->flush();  SNK_CHECK(36);
-                    packed = tmp_1 + flush_1;  SNK_KEEP(packed); SNK_DROP(tmp_1);
+                    packed = tmp_1 + flush_1;
+                            SNK_KEEP(packed); SNK_DROP(tmp_1); SNK_KEEP(lzmadecompressor_obj);
                     d = py::init_rooted(lzmadecompressor_obj.make(),
                             ::snk::_lzma::snk_h_default_LZZMADecompressorZd_ZuZuinit_ZuZd_format,
                             Optional<Int>{py::nothing}, Optional<list<Any>>{py::nothing});
@@ -248,7 +248,7 @@ void main()
     }
     packed = ::snk::_lzma::compress(text, ::snk::_lzma::snk_h_default_compressZd_format, -1,
             Optional<Int>{py::nothing}, Optional<list<Any>>{py::nothing});
-            SNK_KEEP(packed); SNK_CHECK(47);
+            SNK_KEEP(packed); SNK_CHECK(47); SNK_KEEP(lzmadecompressor_obj_1);
     d = py::init_rooted(lzmadecompressor_obj_1.make(),
             ::snk::_lzma::snk_h_default_LZZMADecompressorZd_ZuZuinit_ZuZd_format,
             Optional<Int>{py::nothing}, Optional<list<Any>>{py::nothing});
@@ -263,7 +263,7 @@ void main()
         got += decompress_3;  SNK_KEEP(got);
     }
     py::print(steps, got == text, d->unused_data, d->needs_input);
-            SNK_DROP(got, steps); SNK_CHECK_GC(54);
+            SNK_DROP(got, steps); SNK_CHECK_GC(54); SNK_KEEP(lzmadecompressor_obj_2);
     d = py::init_rooted(lzmadecompressor_obj_2.make(),
             ::snk::_lzma::snk_h_default_LZZMADecompressorZd_ZuZuinit_ZuZd_format,
             Optional<Int>{py::nothing}, Optional<list<Any>>{py::nothing});
@@ -440,11 +440,11 @@ void main()
     for (std::int64_t turn = 0; turn < 12; ) {  SNK_GC_POLL(82);
 
         const std::int64_t turn_end_1 = py::range_block_end(turn, 12, 1);
-        for (; turn < turn_end_1; turn++) {  SNK_GC();
+        for (; turn < turn_end_1; turn++) {  SNK_GC(); SNK_KEEP(lzmacompressor_obj_1);
             c = py::init_rooted(lzmacompressor_obj_1.make(),
                     ::snk::_lzma::snk_h_default_LZZMACompressorZd_ZuZuinit_ZuZd_format, -1,
                     Optional<Int>{py::some, 0}, Optional<list<Any>>{py::nothing});
-                    SNK_KEEP(c); SNK_CHECK(83);
+                    SNK_KEEP(c); SNK_CHECK(83); SNK_KEEP(lzmadecompressor_obj_3);
             d = py::init_rooted(lzmadecompressor_obj_3.make(),
                     ::snk::_lzma::snk_h_default_LZZMADecompressorZd_ZuZuinit_ZuZd_format,
                     Optional<Int>{py::nothing}, Optional<list<Any>>{py::nothing});

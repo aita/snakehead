@@ -66,18 +66,18 @@ Int digest(set<Int> s)
 void run(Int seed, Int span, Int steps)
 {
     SNK_DEF("run", 20, void);
-    SNK_ROOTS(seed, span, steps, (py::stack<Rng>) rng_obj, (list<set<Int>>) sets, (Int) step_from_1,
-            (Int) step_to_1, (py::RangeLoop<true>) step_range_1, (Int) step_big_1,
-            (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Int) op, (Int) v,
-            (Int) k_from_3, (Int) k_to_3, (py::RangeLoop<true>) k_range_3, (Int) k_big_3,
-            (Int) k_from_4, (Int) k_to_4, (py::RangeLoop<true>) k_range_4, (Int) k_big_4,
-            (Int) below_9, (Int) below_10, (Int) below_11, (py::shadow::ErasedWide) held_3,
-            (py::shadow::ErasedWide) held_4, (Int) k_from_1, (Int) k_to_1,
-            (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (Int) k_from_2, (Int) k_to_2,
-            (py::RangeLoop<true>) k_range_2, (Int) k_big_2, (Int) below_22, (Int) below_23,
-            (Int) below_24);
 
-    py::stack<Rng> rng_obj;  SNK_KEEP(rng_obj);
+    py::stack<Rng> rng_obj;
+            SNK_ROOTS(seed, span, steps, rng_obj, (list<set<Int>>) sets, (Int) step_from_1,
+                    (Int) step_to_1, (py::RangeLoop<true>) step_range_1, (Int) step_big_1,
+                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Int) op,
+                    (Int) v, (Int) k_from_3, (Int) k_to_3, (py::RangeLoop<true>) k_range_3,
+                    (Int) k_big_3, (Int) k_from_4, (Int) k_to_4, (py::RangeLoop<true>) k_range_4,
+                    (Int) k_big_4, (Int) below_9, (Int) below_10, (Int) below_11,
+                    (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4,
+                    (Int) k_from_1, (Int) k_to_1, (py::RangeLoop<true>) k_range_1, (Int) k_big_1,
+                    (Int) k_from_2, (Int) k_to_2, (py::RangeLoop<true>) k_range_2, (Int) k_big_2,
+                    (Int) below_22, (Int) below_23, (Int) below_24);
     Rng* r = py::init(rng_obj.make(), seed);  SNK_GC();
     list<set<Int>> sets{set<Int>(), set<Int>(), set<Int>(), set<Int>()};  SNK_KEEP(sets); SNK_GC();
     std::int64_t trace = 0;

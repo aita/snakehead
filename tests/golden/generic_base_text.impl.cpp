@@ -100,24 +100,27 @@ void show(Plain* p)
 void main()
 {
     SNK_DEF("main", 65, void);
-    SNK_ROOTS((py::stack<Ranks>) ranks_obj, (py::stack<More>) more_obj,
-            (py::stack<Quiet>) quiet_obj, (py::stack<Plain>) plain_obj, (list<Ranks*>) print_arg1,
-            (Top*) print_arg1_2, (str) print_text0);
 
-    py::stack<Ranks> ranks_obj;  SNK_KEEP(ranks_obj);
-    py::stack<More> more_obj;  SNK_KEEP(more_obj);
-    py::stack<Quiet> quiet_obj;  SNK_KEEP(quiet_obj);
-    py::stack<Plain> plain_obj;  SNK_KEEP(plain_obj);
+    py::stack<Ranks> ranks_obj;
+    py::stack<More> more_obj;
+    py::stack<Quiet> quiet_obj;
+    py::stack<Plain> plain_obj;
+            SNK_ROOTS(ranks_obj, (py::stack<More>) more_obj, (py::stack<Quiet>) quiet_obj,
+                    (py::stack<Plain>) plain_obj, (list<Ranks*>) print_arg1, (Top*) print_arg1_2,
+                    (str) print_text0);
     // L66: print(Ranks([Rank(1)]), [Ranks([Rank(2)])])
     Ranks* print_arg0 = py::init(ranks_obj.make(),
             list<Rank*>{py::init_fresh(py::make<Rank>(), 1)});  SNK_GC();
     list<Ranks*> print_arg1{py::init(py::make<Ranks>(),
             list<Rank*>{py::init_fresh(py::make<Rank>(), 2)})};  SNK_KEEP(print_arg1);
-    py::print_in_turn(py::text_of(print_arg0), print_arg1);  SNK_DROP(print_arg1); SNK_CHECK_GC(66);
+    py::print_in_turn(py::text_of(print_arg0), print_arg1);
+            SNK_DROP(print_arg1); SNK_CHECK_GC(66); SNK_KEEP(more_obj);
     generic_base_text::show(py::init(more_obj.make(),
-            list<Rank*>{py::init_fresh(py::make<Rank>(), 3)}));  SNK_CHECK_GC(67);
+            list<Rank*>{py::init_fresh(py::make<Rank>(), 3)}));
+            SNK_CHECK_GC(67); SNK_KEEP(quiet_obj);
     generic_base_text::show(py::init(quiet_obj.make(),
-            list<Low*>{py::init_fresh(py::make<Low>(), 4)}));  SNK_CHECK_GC(68);
+            list<Low*>{py::init_fresh(py::make<Low>(), 4)}));
+            SNK_CHECK_GC(68); SNK_KEEP(plain_obj);
     generic_base_text::show(plain_obj.make());  SNK_CHECK_GC(69);
     // L70: ts: list[Top] = [LowBox(Low(5)), Top(6)]
     LowBox* lowbox_1 = py::init(py::make<LowBox>(), py::init_fresh(py::make<Low>(), 5));

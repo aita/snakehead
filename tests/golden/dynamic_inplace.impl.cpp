@@ -54,20 +54,19 @@ SNK_SMALL V* V::snk_u_ZuZuor_Zu(Int n)
 void main()
 {
     SNK_DEF("main", 3, void);
-    SNK_ROOTS((py::stack<Holder>) holder_obj, (Any) d, (Any) e, (Any) v, (Any) t, (py::set<Int>) s,
-            (py::set<Int>) a, (Any) tmp_1, (list<Int>) xs, (list<Int>) ys, (list<py::set<Int>>) q,
-            (py::set<Int>) r, (py::set<Int>) old_1, (Int) pick_1, (Int) target_1,
-            (py::set<Int>) item_1, (py::set<Int>) old_2, (V*) w, (Int) tmp_2,
-            (py::shadow::ErasedWide) held, (Any) bad, (Any) tmp_3);
 
-    py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
+    py::stack<Holder> holder_obj;
     static constinit const py::dyn::Site site_x_1{"x"};
-    Any d = py::dyn::unbound();  SNK_KEEP(d);
-    Any e = py::dyn::unbound();  SNK_KEEP(e);
-    Any v = py::dyn::unbound();  SNK_KEEP(v);
-    Any t = py::dyn::unbound();  SNK_KEEP(t);
-    py::set<Int> s = py::set<Int>{1, 2};  SNK_KEEP(s);
-    py::set<Int> a = s;  SNK_KEEP(a);
+    Any d = py::dyn::unbound();
+    Any e = py::dyn::unbound();
+    Any v = py::dyn::unbound();
+    Any t = py::dyn::unbound();
+    py::set<Int> s = py::set<Int>{1, 2};
+    py::set<Int> a = s;
+            SNK_ROOTS((py::stack<Holder>) holder_obj, d, e, v, t, s, a, (Any) tmp_1, (list<Int>) xs,
+                    (list<Int>) ys, (list<py::set<Int>>) q, (py::set<Int>) r, (py::set<Int>) old_1,
+                    (Int) pick_1, (Int) target_1, (py::set<Int>) item_1, (py::set<Int>) old_2,
+                    (V*) w, (Int) tmp_2, (py::shadow::ErasedWide) held, (Any) bad, (Any) tmp_3);
     s |= py::set<Int>{3};  SNK_KEEP(s); SNK_GC();
     s &= py::set_constant<Int>({2, 3, 4});  SNK_KEEP(s); SNK_GC();
     s -= py::set<Int>{4};  SNK_KEEP(s); SNK_GC();
@@ -93,7 +92,7 @@ void main()
     py::set<Int> old_1 = q.unchecked(0);  SNK_KEEP(old_1);
     old_1 |= py::set<Int>{5};  SNK_KEEP(old_1); SNK_GC();
     q.set_unchecked(0, old_1);
-    py::print(q, r);  SNK_CHECK_GC(23);
+    py::print(q, r);  SNK_CHECK_GC(23); SNK_KEEP(holder_obj);
     Holder* h = py::init_rooted(holder_obj.make());  SNK_CHECK_GC(24);
     h->s |= py::set<Int>{4};  SNK_GC();
     h->xs += list<Int>{2};  SNK_GC();

@@ -85,20 +85,20 @@ Any lambda_closure_1::operator()()
 Any s(Any t, Any m, dict<str, Any> _dyn_k)
 {
     SNK_DEF("s", 8, Any);
-    SNK_ROOTS(t, m, (py::stack<py::fn_object<fn<Any()>, lambda_closure_0>>) lambda_frame,
-            (py::stack<py::fn_object<fn<Any()>, lambda_closure_1>>) lambda_frame_1, (Any) k,
-            (Any) e_1, (Any) e_2, (::snk::_dyn_string::Template*) template_1, (Any) is_valid_1,
-            (::snk::_dyn_string::Template*) template_2);
 
-    py::stack<py::fn_object<fn<Any()>, lambda_closure_0>> lambda_frame;  SNK_KEEP(lambda_frame);
-    py::stack<py::fn_object<fn<Any()>, lambda_closure_1>> lambda_frame_1;  SNK_KEEP(lambda_frame_1);
-    Any k = py::box(_dyn_k);  SNK_KEEP(k); SNK_GC();
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_0>> lambda_frame;
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_1>> lambda_frame_1;
+    Any k = py::box(_dyn_k);  SNK_GC_WITH(t, m, _dyn_k, k);
+            SNK_ROOTS(t, m, lambda_frame,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_1>>) lambda_frame_1, k,
+                    (Any) e_1, (Any) e_2, (::snk::_dyn_string::Template*) template_1,
+                    (Any) is_valid_1, (::snk::_dyn_string::Template*) template_2);
     // L8: return e(lambda: Template(t).substitute(m, **k)), e(lambda:
     //         Template(t).safe_substitute(m, **k)), Template(t).is_valid(),
     //         Template(t).get_identifiers()
     Any e_1 = dynamic_string_template::e(
             py::in_frame(lambda_frame.make(lambda_closure_0{t, m, k})));
-            SNK_KEEP(e_1); SNK_CHECK(8);
+            SNK_KEEP(e_1); SNK_CHECK(8); SNK_KEEP(lambda_frame_1);
     Any e_2 = dynamic_string_template::e(
             py::in_frame(lambda_frame_1.make(lambda_closure_1{t, m, k})));
             SNK_KEEP(e_2); SNK_DROP(k, m); SNK_CHECK(8);

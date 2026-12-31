@@ -128,23 +128,22 @@ Any lambda_closure_3::operator()()
 void main()
 {
     SNK_DEF("main", 25, void);
-    SNK_ROOTS((py::stack<py::fn_object<fn<Any()>, lambda_closure_0>>) lambda_frame,
-            (py::stack<py::fn_object<fn<Any()>, lambda_closure_1>>) lambda_frame_1, (Any) a,
-            (Any) xs, (list<Int>) tmp_1, (Int) value_1, (Int) item_1, (Any) held29, (Int) value_2,
-            (str) item_2, (str) held29_2, (Any) part_sliced, (Any) part_sliced_result,
-            (Any) held29_3, (At*) key31_7, (Any) aug_item31_4, (Any) held32, (Any) held32_2,
-            (Any) held32_3, (Any) part_index, (Int) value_3, (str) held32_4);
 
-    py::stack<py::fn_object<fn<Any()>, lambda_closure_0>> lambda_frame;  SNK_KEEP(lambda_frame);
-    py::stack<py::fn_object<fn<Any()>, lambda_closure_1>> lambda_frame_1;  SNK_KEEP(lambda_frame_1);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_0>> lambda_frame;
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_1>> lambda_frame_1;
     Any a = py::dyn::unbound();
     Any xs = py::dyn::unbound();
-    a = py::box(py::init(py::make<At>(), 1));  SNK_KEEP(a); SNK_GC();
-    xs = py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});
-            SNK_KEEP(xs); SNK_GC();
+    a = py::box(py::init(py::make<At>(), 1));  SNK_GC_WITH(a, xs);
+    xs = py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});  SNK_GC_WITH(a, xs);
     // L28: print([1, 2, 3][a])
-    list<Int> tmp_1 = list<Int>{1, 2, 3};  SNK_KEEP(tmp_1);
-    Int value_1;  SNK_KEEP(value_1);
+    list<Int> tmp_1 = list<Int>{1, 2, 3};
+    Int value_1;
+            SNK_ROOTS((py::stack<py::fn_object<fn<Any()>, lambda_closure_0>>) lambda_frame,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_1>>) lambda_frame_1, a, xs,
+                    tmp_1, value_1, (Int) item_1, (Any) held29, (Int) value_2, (str) item_2,
+                    (str) held29_2, (Any) part_sliced, (Any) part_sliced_result, (Any) held29_3,
+                    (At*) key31_7, (Any) aug_item31_4, (Any) held32, (Any) held32_2, (Any) held32_3,
+                    (Any) part_index, (Int) value_3, (str) held32_4);
     if (py::any_is_int(a)) {
         Int tmp_2 = py::dyn::to_int(a);  SNK_CHECK(28);
         value_1 = tmp_2;  SNK_KEEP(value_1);
@@ -209,8 +208,9 @@ void main()
     str held32_4 = item_3;  SNK_KEEP(held32_4);
     py::print_in_turn(held32, held32_2, held32_3, held32_4);
             SNK_DROP(held32, held32_2, held32_3, held32_4); SNK_CHECK_GC(32);
+            SNK_KEEP(lambda_frame);
     dynamic_object_index::attempt(py::in_frame(lambda_frame.make(lambda_closure_0{xs})));
-            SNK_CHECK(33);
+            SNK_CHECK(33); SNK_KEEP(lambda_frame_1);
     dynamic_object_index::attempt(py::in_frame(lambda_frame_1.make(lambda_closure_1{xs})));
             SNK_DROP(xs); SNK_CHECK(34);
     dynamic_object_index::attempt(lambda_closure_2{});  SNK_CHECK(35);

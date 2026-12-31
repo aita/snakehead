@@ -81,9 +81,9 @@ bool Base::loop(Int n)
 // L30: def loop(self, n):
 bool NB::loop(Int n)
 {
-    SNK_DEF("loop", 30, bool);  SNK_ROOTS(this, n, (py::stack<Sys>) sys_obj);
+    SNK_DEF("loop", 30, bool);
 
-    py::stack<Sys> sys_obj;  SNK_KEEP(sys_obj);
+    py::stack<Sys> sys_obj;  SNK_ROOTS(this, n, sys_obj);
     Sys* s = py::init_rooted(sys_obj.make());  SNK_CHECK_GC(31);
     // L32: for _ in range(n):
     //          s.adv(0.5)
@@ -124,11 +124,11 @@ SNK_SMALL bool NB::_ok(double r, Int n)
 // dyn_fields_typed.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::stack<NB>) nb_obj);
+    SNK_DEF("<module>", 1, void);
 
-    py::stack<NB> nb_obj;  SNK_KEEP(nb_obj);
-
+    py::stack<NB> nb_obj;  SNK_ROOTS(nb_obj);
     // L40: print(NB().loop(3))
+
     bool loop_1 = nb_obj.make()->loop(3);  SNK_CHECK_GC(40);
     py::print(loop_1);  SNK_GC();
 }

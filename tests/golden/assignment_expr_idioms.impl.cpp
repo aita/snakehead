@@ -175,13 +175,13 @@ Int attr(P* p)
 void main()
 {
     SNK_DEF("main", 61, void);
-    SNK_ROOTS((py::stack<P>) p_obj, (py::stack<Lexer>) lexer_obj, (Int) early_1, (Int) find_1,
-            (Int) attr_1, (Int) attr_2, (list<Int>) comp, (list<str>) all_1, (Int) load_1,
-            (py::shadow::ErasedWide) held, (list<Int>) xs, (str) s, (Int) tmp_1, (str) text,
-            (list<str>) comp_3, (list<str>) tmp_2, (str) part);
 
-    py::stack<P> p_obj;  SNK_KEEP(p_obj);
-    py::stack<Lexer> lexer_obj;  SNK_KEEP(lexer_obj);
+    py::stack<P> p_obj;
+    py::stack<Lexer> lexer_obj;
+            SNK_ROOTS((py::stack<P>) p_obj, (py::stack<Lexer>) lexer_obj, (Int) early_1,
+                    (Int) find_1, (Int) attr_1, (Int) attr_2, (list<Int>) comp, (list<str>) all_1,
+                    (Int) load_1, (py::shadow::ErasedWide) held, (list<Int>) xs, (str) s,
+                    (Int) tmp_1, (str) text, (list<str>) comp_3, (list<str>) tmp_2, (str) part);
     // L62: print(early(0), early(3))
     Int early_1 = assignment_expr_idioms::early(0);  SNK_KEEP(early_1); SNK_CHECK(62);
     Int early_2 = assignment_expr_idioms::early(3);  SNK_CHECK(62);
@@ -195,7 +195,8 @@ void main()
     // L64: print(attr(None), attr(mk(4)), attr(P(1)))
     Int attr_1 = assignment_expr_idioms::attr(nullptr);  SNK_KEEP(attr_1); SNK_CHECK(64);
     P* mk_1 = assignment_expr_idioms::mk(4);  SNK_CHECK(64);
-    Int attr_2 = assignment_expr_idioms::attr(mk_1);  SNK_KEEP(attr_2); SNK_CHECK(64);
+    Int attr_2 = assignment_expr_idioms::attr(mk_1);
+            SNK_KEEP(attr_2); SNK_CHECK(64); SNK_KEEP(p_obj);
     Int attr_3 = assignment_expr_idioms::attr(py::init(p_obj.make(), 1, nullptr));
             SNK_CHECK(64); SNK_GC_WITH(attr_3);
     py::print(attr_1, attr_2, attr_3);  SNK_CHECK_GC(64);
@@ -225,7 +226,7 @@ void main()
             }
         }
     }
-    py::print(comp_2);  SNK_CHECK_GC(66);
+    py::print(comp_2);  SNK_CHECK_GC(66); SNK_KEEP(lexer_obj);
     Lexer* lx = py::init(lexer_obj.make(), "abcdab");  SNK_GC();
     // L68: print(lx.all(), lx.load(4), lx.load(5))
     list<str> all_1 = lx->all();  SNK_KEEP(all_1); SNK_CHECK(68);

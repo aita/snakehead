@@ -431,27 +431,27 @@ Any lambda_closure_17::operator()()
 Any g(Any p)
 {
     SNK_DEF("g", 5, Any);
-    SNK_ROOTS(p, (py::stack<py::fn_object<fn<void(Any, Any)>, t_closure_0>>) t_frame, (Any) out_,
-            (Any) q, (Any) f, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5,
-            (Any) tmp_6, (Any) tmp_7, (str) tmp_8,
-            (std::variant<::snk::snakehead_files::PathLike*, str>) a, (str) join_1, (Any) tmp_9,
-            (str) tmp_10,
-            (
-            std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
-            ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>) open_1,
-            (::snk::io::TextIOWrapper*) tmp_11, (::snk::io::TextIOWrapper*) _dyn_as_14_25,
-            (Any) tmp_12, (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17,
-            (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (Any) tmp_23,
-            (Any) tmp_24, (Any) tmp_25, (Any) tmp_26, (Any) tmp_27, (Any) tmp_28, (Any) tmp_29,
-            (Any) tmp_30, (Any) tmp_31, (Any) tmp_32, (Any) tmp_33, (Any) tmp_34, (Any) tmp_35,
-            (Any) tmp_36, (Any) tmp_37, (Any) tmp_38);
 
-    py::stack<py::fn_object<fn<void(Any, Any)>, t_closure_0>> t_frame;  SNK_KEEP(t_frame);
+    py::stack<py::fn_object<fn<void(Any, Any)>, t_closure_0>> t_frame;
     static constinit const py::dyn::Site site_write_1{"write"};
     Any out_ = py::dyn::unbound();
-    Any q = py::dyn::unbound();  SNK_KEEP(q);
-    Any f = py::dyn::unbound();  SNK_KEEP(f);
-    out_ = py::box(list<Any>());  SNK_KEEP(out_); SNK_GC();
+    Any q = py::dyn::unbound();
+    Any f = py::dyn::unbound();
+    out_ = py::box(list<Any>());  SNK_GC_WITH(p, out_, q, f);
+            SNK_ROOTS(p, t_frame, out_, q, f, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4,
+                    (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (str) tmp_8,
+                    (std::variant<::snk::snakehead_files::PathLike*, str>) a, (str) join_1,
+                    (Any) tmp_9, (str) tmp_10,
+                    (
+                    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
+                    ::snk::io::BufferedWriter*, ::snk::io::FileIO*,
+                    ::snk::io::TextIOWrapper*>) open_1, (::snk::io::TextIOWrapper*) tmp_11,
+                    (::snk::io::TextIOWrapper*) _dyn_as_14_25, (Any) tmp_12, (Any) tmp_13,
+                    (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18,
+                    (Any) tmp_19, (Any) tmp_20, (Any) tmp_21, (Any) tmp_22, (Any) tmp_23,
+                    (Any) tmp_24, (Any) tmp_25, (Any) tmp_26, (Any) tmp_27, (Any) tmp_28,
+                    (Any) tmp_29, (Any) tmp_30, (Any) tmp_31, (Any) tmp_32, (Any) tmp_33,
+                    (Any) tmp_34, (Any) tmp_35, (Any) tmp_36, (Any) tmp_37, (Any) tmp_38);
     fn<void(Any, Any)> t = py::in_frame(t_frame.make(t_closure_0{out_}));
     // L11: t("mk", lambda: os.makedirs(p))
     Any tmp_1 = py::box(str("mk"));  SNK_KEEP(tmp_1); SNK_GC();

@@ -90,13 +90,14 @@ SNK_SMALL void Around::init_(Outer* outer)
 void main()
 {
     SNK_DEF("main", 42, void);
-    SNK_ROOTS((py::stack<Around>) around_obj, (Inner*) inner_1, (Quiet*) quiet_1,
-            (py::shadow::ErasedWide) held, (Inner*) inner, (fn<bool(Int)>) ask,
-            (fn<bool(Int)>) test_1, (Inner*) inner_3, (list<Inner*>) inners,
-            (dict<str, Inner*>) named, (fn<bool(Int)>) tmp_1, (Inner*) item_1,
-            (py::shadow::ErasedWide) held_2, (list<bool>) comp, (Iterator<bool>*) generator_1);
 
-    py::stack<Around> around_obj;  SNK_KEEP(around_obj);
+    py::stack<Around> around_obj;
+            SNK_ROOTS((py::stack<Around>) around_obj, (Inner*) inner_1, (Quiet*) quiet_1,
+                    (py::shadow::ErasedWide) held, (Inner*) inner, (fn<bool(Int)>) ask,
+                    (fn<bool(Int)>) test_1, (Inner*) inner_3, (list<Inner*>) inners,
+                    (dict<str, Inner*>) named, (fn<bool(Int)>) tmp_1, (Inner*) item_1,
+                    (py::shadow::ErasedWide) held_2, (list<bool>) comp,
+                    (Iterator<bool>*) generator_1);
     // L43: for inner in (Inner(2), Quiet(2)):
     //          around = Around(Outer(inner))
     //          print(around.outer.count([1, 3, 4, 3]))
@@ -108,7 +109,7 @@ void main()
     Quiet* quiet_1 = py::init_rooted(py::make<Quiet>(), 2);  SNK_KEEP(quiet_1); SNK_CHECK(43);
     {
         auto&& held = list<Inner*>{inner_1, quiet_1};  SNK_KEEP(held);
-        for (Inner* inner : held) {  SNK_KEEP(inner); SNK_GC_POLL(43);
+        for (Inner* inner : held) {  SNK_KEEP(inner); SNK_GC_POLL(43); SNK_KEEP(around_obj);
             Around* around = py::init(around_obj.make(), py::init(py::make<Outer>(), inner));
             // L45: print(around.outer.count([1, 3, 4, 3]))
             Int count_1 = around->outer->count(list<Int>{1, 3, 4, 3});  SNK_CHECK(45);

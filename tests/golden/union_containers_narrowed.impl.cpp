@@ -273,13 +273,13 @@ SNK_SMALL Int of_dicts(std::variant<Int, list<dict<Int, Int>>> t)
 void main()
 {
     SNK_DEF("main", 120, void);
-    SNK_ROOTS((py::stack<A>) a_obj, (dict<Int, Int>) shared, (Int) ints_1, (Int) ints_2,
-            (Int) strs_1, (A*) print_arg0, (A*) print_arg1, (A*) print_arg2, (Int) by_class_1,
-            (Int) by_class_2, (Int) grown_1, (Int) grown_2, (Int) pair_1, (Int) pair_2,
-            (Int) pair_or_str_1, (Int) pair_or_str_2, (Int) pair_or_str_3);
 
-    py::stack<A> a_obj;  SNK_KEEP(a_obj);
-    dict<Int, Int> shared = dict<Int, Int>{{1, 2}};  SNK_KEEP(shared);
+    py::stack<A> a_obj;
+    dict<Int, Int> shared = dict<Int, Int>{{1, 2}};
+            SNK_ROOTS((py::stack<A>) a_obj, shared, (Int) ints_1, (Int) ints_2, (Int) strs_1,
+                    (A*) print_arg0, (A*) print_arg1, (A*) print_arg2, (Int) by_class_1,
+                    (Int) by_class_2, (Int) grown_1, (Int) grown_2, (Int) pair_1, (Int) pair_2,
+                    (Int) pair_or_str_1, (Int) pair_or_str_2, (Int) pair_or_str_3);
     // L122: print(ints(shared), ints({1: 3}), ints(None), shared)
     Int ints_1 = union_containers_narrowed::ints(Optional<dict<Int, Int>>{py::some, shared});
             SNK_KEEP(ints_1); SNK_CHECK(122);
@@ -299,7 +299,8 @@ void main()
     // L124: print(objects({"a": A(3)}), objects(A(4)), objects(None))
     Int objects_1 = union_containers_narrowed::objects(
             std::variant<A*, dict<str, A*>, std::monostate>{std::in_place_index<1>,
-            dict<str, A*>{{"a", py::init_fresh(py::make<A>(), 3)}}});  SNK_CHECK(124);
+            dict<str, A*>{{"a", py::init_fresh(py::make<A>(), 3)}}});
+            SNK_CHECK(124); SNK_KEEP(a_obj);
     Int objects_2 = union_containers_narrowed::objects(
             std::variant<A*, dict<str, A*>, std::monostate>{std::in_place_index<0>,
             py::init_fresh(a_obj.make(), 4)});  SNK_CHECK(124); SNK_GC_WITH(objects_1, objects_2);

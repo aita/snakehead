@@ -472,13 +472,13 @@ SNK_SMALL void show(const Pt& p, Int k, const Pt& q)
 void order()
 {
     SNK_DEF("order", 225, void);
-    SNK_ROOTS((py::stack<Cell>) cell_obj, (list<Pt>) xs, (Pt) p_1, (Pt) p_2, (Pt) p_3, (Pt) self_1,
-            (Int) snk_u, (Pt) self_2, (Int) snk_u_1, (Pt) self_3, (Pt) item_3,
-            (py::shadow::ErasedWide) held, (Pt) tmp_1, (py::shadow::ErasedWide) held_2,
-            (const Pt&) p, (Pt) value_1);
 
-    py::stack<Cell> cell_obj;  SNK_KEEP(cell_obj);
-    list<Pt> xs{Pt{1}};  SNK_KEEP(xs);
+    py::stack<Cell> cell_obj;
+    list<Pt> xs{Pt{1}};
+            SNK_ROOTS(cell_obj, xs, (Pt) p_1, (Pt) p_2, (Pt) p_3, (Pt) self_1, (Int) snk_u,
+                    (Pt) self_2, (Int) snk_u_1, (Pt) self_3, (Pt) item_3,
+                    (py::shadow::ErasedWide) held, (Pt) tmp_1, (py::shadow::ErasedWide) held_2,
+                    (const Pt&) p, (Pt) value_1);
     Cell* c = py::init(cell_obj.make(), Pt{1});  SNK_GC();
     // L229: show(xs[0], change(xs, c), xs[0])
     Pt p_1 = xs.unchecked(0);  SNK_KEEP(p_1);

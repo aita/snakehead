@@ -311,27 +311,28 @@ str of_big(std::variant<V, W*> x)
 void main()
 {
     SNK_DEF("main", 131, void);
-    SNK_ROOTS((py::stack<W>) w_obj, (py::stack<W>) w_obj_1, (py::stack<Dog>) dog_obj,
-            (py::stack<Animal>) animal_obj, (str) of_values_1, (str) of_values_2, (str) of_big_1,
-            (str) of_big_2, (str) union_1, (str) union_2, (str) union_3, (str) object_1,
-            (str) object_2, (str) object_3, (str) object_4, (str) object_5, (str) object_6,
-            (str) animal_1, (str) animal_2, (str) animal_3, (str) color_1, (str) color_2,
-            (str) shown_1, (str) shown_2, (list<std::variant<Int, str>>) xs, (list<str>) comp,
-            (list<Int>) comp_2, (list<Int>) comp_3, (std::variant<Int, str>) x_3,
-            (std::variant<Int, str>) y, (str) short_1, (std::variant<Int, str>) v);
 
-    py::stack<W> w_obj;  SNK_KEEP(w_obj);
-    py::stack<W> w_obj_1;  SNK_KEEP(w_obj_1);
-    py::stack<Dog> dog_obj;  SNK_KEEP(dog_obj);
-    py::stack<Animal> animal_obj;  SNK_KEEP(animal_obj);
+    py::stack<W> w_obj;
+    py::stack<W> w_obj_1;
+    py::stack<Dog> dog_obj;
+    py::stack<Animal> animal_obj;
+            SNK_ROOTS((py::stack<W>) w_obj, (py::stack<W>) w_obj_1, (py::stack<Dog>) dog_obj,
+                    (py::stack<Animal>) animal_obj, (str) of_values_1, (str) of_values_2,
+                    (str) of_big_1, (str) of_big_2, (str) union_1, (str) union_2, (str) union_3,
+                    (str) object_1, (str) object_2, (str) object_3, (str) object_4, (str) object_5,
+                    (str) object_6, (str) animal_1, (str) animal_2, (str) animal_3, (str) color_1,
+                    (str) color_2, (str) shown_1, (str) shown_2, (list<std::variant<Int, str>>) xs,
+                    (list<str>) comp, (list<Int>) comp_2, (list<Int>) comp_3,
+                    (std::variant<Int, str>) x_3, (std::variant<Int, str>) y, (str) short_1,
+                    (std::variant<Int, str>) v);
     // L132: print(of_values(V(1)), of_values(W("a")), of_big(V(2)), of_big(W("b")), is_v(V(3)))
     str of_values_1 = type_is::of_values(std::variant<V, W*>{std::in_place_index<0>, V{1}});
-            SNK_KEEP(of_values_1); SNK_CHECK(132);
+            SNK_KEEP(of_values_1); SNK_CHECK(132); SNK_KEEP(w_obj);
     str of_values_2 = type_is::of_values(
             std::variant<V, W*>{std::in_place_index<1>, py::init_fresh(w_obj.make(), "a")});
             SNK_KEEP(of_values_2); SNK_CHECK_GC(132);
     str of_big_1 = type_is::of_big(std::variant<V, W*>{std::in_place_index<0>, V{2}});
-            SNK_KEEP(of_big_1); SNK_CHECK(132);
+            SNK_KEEP(of_big_1); SNK_CHECK(132); SNK_KEEP(w_obj_1);
     str of_big_2 =
             type_is::of_big(std::variant<V, W*>{std::in_place_index<1>,
             py::init_fresh(w_obj_1.make(), "b")});  SNK_KEEP(of_big_2); SNK_CHECK_GC(132);
@@ -356,10 +357,11 @@ void main()
     str object_4 = type_is::object_(py::box(Int(3)));  SNK_KEEP(object_4); SNK_CHECK_GC(134);
     str object_5 = type_is::object_(py::box(2.5));  SNK_KEEP(object_5); SNK_CHECK_GC(134);
     str object_6 = type_is::object_(Any());  SNK_KEEP(object_6); SNK_CHECK_GC(134);
-    py::print(object_1, object_2, object_3, object_4, object_5, object_6);  SNK_CHECK_GC(134);
+    py::print(object_1, object_2, object_3, object_4, object_5, object_6);
+            SNK_CHECK_GC(134); SNK_KEEP(dog_obj);
     // L135: print(animal(Dog("Rex")), animal(Animal("Tom")), animal(None))
     str animal_1 = type_is::animal(py::init(dog_obj.make(), "Rex"));
-            SNK_KEEP(animal_1); SNK_CHECK_GC(135);
+            SNK_KEEP(animal_1); SNK_CHECK_GC(135); SNK_KEEP(animal_obj);
     str animal_2 = type_is::animal(py::init(animal_obj.make(), "Tom"));
             SNK_KEEP(animal_2); SNK_CHECK_GC(135);
     str animal_3 = type_is::animal(nullptr);  SNK_KEEP(animal_3); SNK_CHECK(135);

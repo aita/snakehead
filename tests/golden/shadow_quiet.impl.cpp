@@ -188,9 +188,9 @@ Int check(Node* node, Int limit)
 // L76: def through_base(c: Counter, k: int) -> int:
 SNK_SMALL Int through_base(Counter* c, Int k)
 {
-    SNK_DEF("through_base", 76, Int);  SNK_ROOTS(c, (py::stack<Node>) node_obj, (Int) got);
+    SNK_DEF("through_base", 76, Int);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
+    py::stack<Node> node_obj;  SNK_ROOTS(c, node_obj, (Int) got);
     Node* held = py::init(node_obj.make(), k, py::init(py::make<Node>(), k + 1, nullptr));
             SNK_GC_WITH(k);
     Int got = c->bump(k);  SNK_KEEP(got); SNK_DROP(c); SNK_CHECK(78);

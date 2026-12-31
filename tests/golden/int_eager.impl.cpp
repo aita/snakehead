@@ -221,12 +221,11 @@ Int finally_after_return(Int k)
 Int with_after_return(Int k)
 {
     SNK_DEF("with_after_return", 57, Int);
-    SNK_ROOTS((py::stack<Manager>) manager_obj, (Int) result, (Int) x);
 
-    py::stack<Manager> manager_obj;  SNK_KEEP(manager_obj);
-    Int result = 0;  SNK_KEEP(result);
-    Int x = int_eager::BIG * k;  SNK_KEEP(x);
-    {
+    py::stack<Manager> manager_obj;
+    Int result = 0;
+    Int x = int_eager::BIG * k;
+    {  SNK_ROOTS(manager_obj, result, x);
         auto&& held = manager_obj.make();  SNK_GC();
         SNK_WITH(held, 59, void) {
             x = x * 2;  SNK_KEEP(x);
@@ -300,10 +299,9 @@ Int f_closure_0::operator()()
 Int captured(Int k)
 {
     SNK_DEF("captured", 100, Int);
-    SNK_ROOTS((py::stack<py::fn_object<fn<Int()>, f_closure_0>>) f_frame);
 
-    py::stack<py::fn_object<fn<Int()>, f_closure_0>> f_frame;  SNK_KEEP(f_frame);
-    Int x = int_eager::BIG * k;
+    py::stack<py::fn_object<fn<Int()>, f_closure_0>> f_frame;
+    Int x = int_eager::BIG * k;  SNK_ROOTS(f_frame);
     fn<Int()> f = py::in_frame(f_frame.make(f_closure_0{x}));
 
     return f();

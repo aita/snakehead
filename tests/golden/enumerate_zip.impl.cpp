@@ -286,11 +286,10 @@ void start_cell()
     SNK_DEF("start_cell", 51, void);
 
     py::Cell<Int>* n = py::make<py::Cell<Int>>();
-            SNK_ROOTS(n, (py::stack<py::fn_object<fn<list<Int>()>, bump_closure_0>>) bump_frame,
-                    (std::pair<Int, Int>) item60_8, (Iterator<std::pair<Int, Int>>*) generator_1,
-                    (py::shadow::ErasedWide) held);
-    py::stack<py::fn_object<fn<list<Int>()>, bump_closure_0>> bump_frame;  SNK_KEEP(bump_frame);
+    py::stack<py::fn_object<fn<list<Int>()>, bump_closure_0>> bump_frame;
     n->value = 10;
+            SNK_ROOTS(n, bump_frame, (std::pair<Int, Int>) item60_8,
+                    (Iterator<std::pair<Int, Int>>*) generator_1, (py::shadow::ErasedWide) held);
 
     fn<list<Int>()> bump = py::in_frame(bump_frame.make(bump_closure_0{n}));
     std::pair<Int, Int> item60_8;  SNK_KEEP(item60_8);
@@ -315,39 +314,42 @@ void start_cell()
 void main()
 {
     SNK_DEF("main", 64, void);
-    SNK_ROOTS((py::stack<Grid>) grid_obj, (list<str>) names, (list<double>) scores, (Int) i,
-            (str) name, (str) counted67_19, (str) counted69_19, (py::shadow::ErasedWide) held,
-            (str) counted73_16, (std::pair<str, double>) item75_8,
-            (Iterator<std::pair<str, double>>*) generator_1,
-            (std::tuple<str, double, str>) item77_8,
-            (Iterator<std::tuple<str, double, str>>*) generator_2, (py::shadow::ErasedWide) held_2,
-            (Int) count79_17, (std::pair<str, double>) counted79_17,
-            (Iterator<std::pair<str, double>>*) generator_3, (py::shadow::ErasedWide) held_3,
-            (dict<str, Int>) d, (str) counted82_18, (py::shadow::ErasedWide) held_4,
-            (std::pair<str, Int>) counted84_17, (Int) count86_16, (Int) counted86_16, (Int) n,
-            (enumerate_zip::countdown*) countdown_1, (std::pair<Int, str>) item90_8,
-            (Iterator<Int>*) snk_u, (Iterator<std::pair<Int, str>>*) generator_4,
-            (list<std::pair<str, double>>) comp_3, (std::pair<str, double>) elt,
-            (Iterator<std::pair<str, double>>*) generator_5, (dict<str, double>) comp_5,
-            (std::pair<str, double>) item96_15, (Iterator<std::pair<str, double>>*) generator_6,
-            (set<std::pair<Int, Int>>) comp_7, (std::pair<Int, Int>) elt_3,
-            (Iterator<std::pair<Int, Int>>*) generator_7, (Int) sum_of_comp,
-            (std::pair<Int, Int>) item99_24, (Iterator<std::pair<Int, Int>>*) generator_8,
-            (Iterator<std::pair<str, double>>*) it, (std::pair<str, double>) tmp_1,
-            (std::pair<str, double>) rest, (Iterator<std::pair<str, double>>*) generator_9,
-            (Iterator<std::pair<Int, str>>*) e, (list<std::pair<Int, str>>) comp_8,
-            (std::pair<Int, str>) elt_4, (Iterator<std::pair<Int, str>>*) generator_10,
-            (list<std::tuple<str>>) comp_9, (std::tuple<str>) elt_5,
-            (Iterator<std::tuple<str>>*) generator_11, (py::shadow::ErasedWide) held_12,
-            (list<std::tuple<Int, str, Int>>) comp_12, (std::tuple<Int, str, Int>) elt_6,
-            (Iterator<std::tuple<Int, str, Int>>*) generator_12);
 
-    py::stack<Grid> grid_obj;  SNK_KEEP(grid_obj);
-    list<str> names{"ann", "bob", "cy"};  SNK_KEEP(names);
-    list<double> scores{3.5, 1.0, 2.25, 9.0};  SNK_KEEP(scores);
+    py::stack<Grid> grid_obj;
+    list<str> names{"ann", "bob", "cy"};
+    list<double> scores{3.5, 1.0, 2.25, 9.0};
     std::int64_t count67_19 = 0;
-    Int i;  SNK_KEEP(i);
-    str name;  SNK_KEEP(name);
+    Int i;
+    str name;
+            SNK_ROOTS((py::stack<Grid>) grid_obj, names, scores, i, name, (str) counted67_19,
+                    (str) counted69_19, (py::shadow::ErasedWide) held, (str) counted73_16,
+                    (std::pair<str, double>) item75_8,
+                    (Iterator<std::pair<str, double>>*) generator_1,
+                    (std::tuple<str, double, str>) item77_8,
+                    (Iterator<std::tuple<str, double, str>>*) generator_2,
+                    (py::shadow::ErasedWide) held_2, (Int) count79_17,
+                    (std::pair<str, double>) counted79_17,
+                    (Iterator<std::pair<str, double>>*) generator_3,
+                    (py::shadow::ErasedWide) held_3, (dict<str, Int>) d, (str) counted82_18,
+                    (py::shadow::ErasedWide) held_4, (std::pair<str, Int>) counted84_17,
+                    (Int) count86_16, (Int) counted86_16, (Int) n,
+                    (enumerate_zip::countdown*) countdown_1, (std::pair<Int, str>) item90_8,
+                    (Iterator<Int>*) snk_u, (Iterator<std::pair<Int, str>>*) generator_4,
+                    (list<std::pair<str, double>>) comp_3, (std::pair<str, double>) elt,
+                    (Iterator<std::pair<str, double>>*) generator_5, (dict<str, double>) comp_5,
+                    (std::pair<str, double>) item96_15,
+                    (Iterator<std::pair<str, double>>*) generator_6,
+                    (set<std::pair<Int, Int>>) comp_7, (std::pair<Int, Int>) elt_3,
+                    (Iterator<std::pair<Int, Int>>*) generator_7, (Int) sum_of_comp,
+                    (std::pair<Int, Int>) item99_24, (Iterator<std::pair<Int, Int>>*) generator_8,
+                    (Iterator<std::pair<str, double>>*) it, (std::pair<str, double>) tmp_1,
+                    (std::pair<str, double>) rest, (Iterator<std::pair<str, double>>*) generator_9,
+                    (Iterator<std::pair<Int, str>>*) e, (list<std::pair<Int, str>>) comp_8,
+                    (std::pair<Int, str>) elt_4, (Iterator<std::pair<Int, str>>*) generator_10,
+                    (list<std::tuple<str>>) comp_9, (std::tuple<str>) elt_5,
+                    (Iterator<std::tuple<str>>*) generator_11, (py::shadow::ErasedWide) held_12,
+                    (list<std::tuple<Int, str, Int>>) comp_12, (std::tuple<Int, str, Int>) elt_6,
+                    (Iterator<std::tuple<Int, str, Int>>*) generator_12);
     for (str counted67_19 : names) {  SNK_KEEP(counted67_19); SNK_GC_POLL(67);
         // L67: for i, name in enumerate(names):
         std::pair<Int, str> values_1 = std::pair<Int, str>{count67_19, counted67_19};
@@ -599,7 +601,7 @@ void main()
         comp_9.append(elt_5);
     }
             SNK_DROP(generator_11, elt_5); SNK_CHECK(107);
-    py::print(comp_9);  SNK_DROP(comp_9); SNK_CHECK_GC(107);
+    py::print(comp_9);  SNK_DROP(comp_9); SNK_CHECK_GC(107); SNK_KEEP(grid_obj);
     // L108: print(Grid().total())
     Grid* grid_1 = py::init_rooted(grid_obj.make());  SNK_CHECK_GC(108);
     Int total_1 = grid_1->total();  SNK_CHECK(108);

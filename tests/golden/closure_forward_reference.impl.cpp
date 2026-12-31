@@ -56,8 +56,7 @@ Int outer()
 
     py::Cell<Int>* x = py::make<py::Cell<Int>>();
     py::Cell<bool>* bound_x = py::make<py::Cell<bool>>();
-            SNK_ROOTS((py::stack<py::fn_object<fn<Int()>, g_closure_0>>) g_frame);
-    py::stack<py::fn_object<fn<Int()>, g_closure_0>> g_frame;  SNK_KEEP(g_frame);
+    py::stack<py::fn_object<fn<Int()>, g_closure_0>> g_frame;  SNK_ROOTS(g_frame);
     fn<Int()> g = py::in_frame(g_frame.make(g_closure_0{x, bound_x}));
 
     x->value = 5;
@@ -126,8 +125,7 @@ Int outer4()
     py::Cell<bool>* bound_b = py::make<py::Cell<bool>>();
     py::Cell<Int>* w = py::make<py::Cell<Int>>();
     py::Cell<bool>* bound_w = py::make<py::Cell<bool>>();
-            SNK_ROOTS((py::stack<py::fn_object<fn<Int()>, a_closure_2>>) a_frame);
-    py::stack<py::fn_object<fn<Int()>, a_closure_2>> a_frame;  SNK_KEEP(a_frame);
+    py::stack<py::fn_object<fn<Int()>, a_closure_2>> a_frame;  SNK_ROOTS(a_frame);
     fn<Int()> a = py::in_frame(a_frame.make(a_closure_2{b, bound_b}));
 
     b->value = py::stored<fn<Int()>>(b, b_closure_3{w, bound_w});
@@ -195,8 +193,7 @@ str annotated()
     py::Cell<bool>* bound_name = py::make<py::Cell<bool>>();
     py::Cell<str>* prefix = py::make<py::Cell<str>>();
     py::Cell<bool>* bound_prefix = py::make<py::Cell<bool>>();
-            SNK_ROOTS((py::stack<py::fn_object<fn<str()>, greet_closure_5>>) greet_frame);
-    py::stack<py::fn_object<fn<str()>, greet_closure_5>> greet_frame;  SNK_KEEP(greet_frame);
+    py::stack<py::fn_object<fn<str()>, greet_closure_5>> greet_frame;  SNK_ROOTS(greet_frame);
     fn<str()> greet =
             py::in_frame(greet_frame.make(greet_closure_5{name, bound_name, prefix, bound_prefix}));
 
@@ -268,10 +265,9 @@ Int inner_fn_closure_8::operator()()
 Int outer_fn_closure_9::operator()()
 {
     SNK_DEF("outer_fn", 62, Int);
-    SNK_ROOTS((py::stack<py::fn_object<fn<Int()>, inner_fn_closure_8>>) inner_fn_frame);
 
     py::stack<py::fn_object<fn<Int()>, inner_fn_closure_8>> inner_fn_frame;
-            SNK_KEEP(inner_fn_frame);
+            SNK_ROOTS(inner_fn_frame);
     fn<Int()> inner_fn = py::in_frame(
             inner_fn_frame.make(inner_fn_closure_8{limit, snk_h_bound_limit}));
 
@@ -287,9 +283,8 @@ Int nested_levels()
 
     py::Cell<Int>* limit = py::make<py::Cell<Int>>();
     py::Cell<bool>* bound_limit = py::make<py::Cell<bool>>();
-            SNK_ROOTS((py::stack<py::fn_object<fn<Int()>, outer_fn_closure_9>>) outer_fn_frame);
     py::stack<py::fn_object<fn<Int()>, outer_fn_closure_9>> outer_fn_frame;
-            SNK_KEEP(outer_fn_frame);
+            SNK_ROOTS(outer_fn_frame);
     fn<Int()> outer_fn = py::in_frame(outer_fn_frame.make(outer_fn_closure_9{limit, bound_limit}));
 
     limit->value = 20;
@@ -316,9 +311,8 @@ Int rebound()
 
     py::Cell<Int>* v = py::make<py::Cell<Int>>();
     py::Cell<bool>* bound_v = py::make<py::Cell<bool>>();
-            SNK_ROOTS(v, bound_v, (py::stack<py::fn_object<fn<Int()>, get_closure_10>>) get_frame,
-                    (Int) first);
-    py::stack<py::fn_object<fn<Int()>, get_closure_10>> get_frame;  SNK_KEEP(get_frame);
+    py::stack<py::fn_object<fn<Int()>, get_closure_10>> get_frame;
+            SNK_ROOTS(v, bound_v, get_frame, (Int) first);
     fn<Int()> get = py::in_frame(get_frame.make(get_closure_10{v, bound_v}));
 
     v->value = 1;
@@ -359,12 +353,12 @@ str two_closures()
 
     py::Cell<Int>* x = py::make<py::Cell<Int>>();
     py::Cell<bool>* bound_x = py::make<py::Cell<bool>>();
-            SNK_ROOTS(x, bound_x, (py::stack<py::fn_object<fn<Int()>, g_closure_11>>) g_frame,
+    py::stack<py::fn_object<fn<Int()>, g_closure_11>> g_frame;
+    py::stack<py::fn_object<fn<Int()>, h_closure_12>> h_frame;
+            SNK_ROOTS(x, bound_x, g_frame,
                     (py::stack<py::fn_object<fn<Int()>, h_closure_12>>) h_frame, (Int) r,
                     (str) before, (Int) result_2, (Int) result_3);
-    py::stack<py::fn_object<fn<Int()>, g_closure_11>> g_frame;  SNK_KEEP(g_frame);
-    py::stack<py::fn_object<fn<Int()>, h_closure_12>> h_frame;  SNK_KEEP(h_frame);
-    fn<Int()> g = py::in_frame(g_frame.make(g_closure_11{x, bound_x}));
+    fn<Int()> g = py::in_frame(g_frame.make(g_closure_11{x, bound_x}));  SNK_KEEP(h_frame);
 
     fn<Int()> h = py::in_frame(h_frame.make(h_closure_12{x, bound_x}));
     Int r;  SNK_KEEP(r);
@@ -498,8 +492,7 @@ str via_attribute()
 
     py::Cell<Int>* val = py::make<py::Cell<Int>>();
     py::Cell<bool>* bound_val = py::make<py::Cell<bool>>();
-            SNK_ROOTS(val, bound_val, (py::stack<Holder>) holder_obj, (str) msg);
-    py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
+    py::stack<Holder> holder_obj;  SNK_ROOTS(val, bound_val, holder_obj, (str) msg);
     Holder* obj = py::init_rooted(holder_obj.make());  SNK_CHECK_GC(135);
     obj->cb = py::stored<fn<Int()>>(obj, lambda_closure_15{val, bound_val});
     str msg = "";  SNK_KEEP(msg);
@@ -536,9 +529,8 @@ Int uncaught_message()
 
     py::Cell<Int>* nothing_yet = py::make<py::Cell<Int>>();
     py::Cell<bool>* bound_nothing_yet = py::make<py::Cell<bool>>();
-            SNK_ROOTS(nothing_yet, bound_nothing_yet,
-                    (py::stack<py::fn_object<fn<Int()>, get_closure_16>>) get_frame, (Int) out_);
-    py::stack<py::fn_object<fn<Int()>, get_closure_16>> get_frame;  SNK_KEEP(get_frame);
+    py::stack<py::fn_object<fn<Int()>, get_closure_16>> get_frame;
+            SNK_ROOTS(nothing_yet, bound_nothing_yet, get_frame, (Int) out_);
     fn<Int()> get = py::in_frame(get_frame.make(get_closure_16{nothing_yet, bound_nothing_yet}));
 
     Int out_ = 0;  SNK_KEEP(out_);
@@ -582,9 +574,8 @@ str narrowed()
 
     py::Cell<Node*>* node = py::make<py::Cell<Node*>>();
     py::Cell<bool>* bound_node = py::make<py::Cell<bool>>();
-            SNK_ROOTS(node, bound_node,
-                    (py::stack<py::fn_object<fn<Int()>, peek_closure_17>>) peek_frame, (str) out_);
-    py::stack<py::fn_object<fn<Int()>, peek_closure_17>> peek_frame;  SNK_KEEP(peek_frame);
+    py::stack<py::fn_object<fn<Int()>, peek_closure_17>> peek_frame;
+            SNK_ROOTS(node, bound_node, peek_frame, (str) out_);
     fn<Int()> peek = py::in_frame(peek_frame.make(peek_closure_17{node, bound_node}));
 
     str out_ = "";  SNK_KEEP(out_);

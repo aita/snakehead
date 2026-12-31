@@ -300,13 +300,14 @@ void write()
 void dicts()
 {
     SNK_DEF("dicts", 63, void);
-    SNK_ROOTS((py::stack<::snk::csv::DictWriter>) dictwriter_obj,
-            (py::stack<::snk::csv::DictWriter>) dictwriter_obj_1, (::snk::csv::DictReader*) reader,
-            (dict<str, str>) row, (::snk::csv::DictReader_Zusnk_iterate*) DictReader_snk_iterate_1,
-            (str) item_1, (str) item_2, (str) item_3, (Out*) out_);
 
-    py::stack<::snk::csv::DictWriter> dictwriter_obj;  SNK_KEEP(dictwriter_obj);
-    py::stack<::snk::csv::DictWriter> dictwriter_obj_1;  SNK_KEEP(dictwriter_obj_1);
+    py::stack<::snk::csv::DictWriter> dictwriter_obj;
+    py::stack<::snk::csv::DictWriter> dictwriter_obj_1;
+            SNK_ROOTS((py::stack<::snk::csv::DictWriter>) dictwriter_obj,
+                    (py::stack<::snk::csv::DictWriter>) dictwriter_obj_1,
+                    (::snk::csv::DictReader*) reader, (dict<str, str>) row,
+                    (::snk::csv::DictReader_Zusnk_iterate*) DictReader_snk_iterate_1, (str) item_1,
+                    (str) item_2, (str) item_3, (Out*) out_);
     ::snk::csv::DictReader* reader =
             py::init_rooted(py::make<::snk::csv::DictReader>(),
             py::iter_list(list<str>{"name,age,city", "ann,31,x", "", "bob,7", "cid,1,y"}),
@@ -335,7 +336,8 @@ void dicts()
                 SNK_DROP(item_1, item_2, item_3); SNK_CHECK(67);
     }
             SNK_DROP(DictReader_snk_iterate_1, row); SNK_CHECK(66);
-    Out* out_ = py::init_rooted(py::make<Out>());  SNK_KEEP(out_); SNK_CHECK(68);
+    Out* out_ = py::init_rooted(py::make<Out>());
+            SNK_KEEP(out_); SNK_CHECK(68); SNK_KEEP(dictwriter_obj);
     ::snk::csv::DictWriter* w = py::init_rooted(dictwriter_obj.make(),
             py::make<::snk::csv::SupportsWrite_of<Out*>>(out_), list<str>{"name", "age"}, "",
             "raise", std::variant<::snk::csv::_core::Dialect*, str>{std::in_place_index<1>,
@@ -353,7 +355,7 @@ void dicts()
         // L76: print(e)
         str tmp_1 = py::exception_str(e);  SNK_CHECK(76); SNK_GC_WITH(tmp_1);
         py::print(tmp_1);  SNK_CHECK_GC(76);
-    } SNK_END_TRY
+    } SNK_END_TRY  SNK_KEEP(dictwriter_obj_1);
     ::snk::csv::DictWriter* n = py::init_rooted(dictwriter_obj_1.make(),
             py::make<::snk::csv::SupportsWrite_of<Out*>>(out_), list<str>{"k", "v"}, "-", "ignore",
             std::variant<::snk::csv::_core::Dialect*, str>{std::in_place_index<1>, "excel"},

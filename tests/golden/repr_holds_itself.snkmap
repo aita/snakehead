@@ -35,24 +35,24 @@ f 112 116 31 __init__
 125 35 return f"T({self.args})"
 f 120 127 34 __repr__
 130 38 def main() -> None:
-140 39 a, b = InList(1), InList(2)
-145 40 a.items.append(a)
-146 41 a.items.append(b)
-147 42 b.items.append(a)
-149 43 print(a, a.items)
-152 44 print(b)
-155 45 print([a.items, a.items], InList(3))
-162 46 d = InDict()
-163 47 d.by_name["self"] = d
-165 48 d.by_name["other"] = InDict()
-168 49 print(d, d.by_name)
-170 50 n = Nested()
-172 51 n.rows[0].append(n)
-175 52 n.rows.append(n.rows[0])
-177 53 print(n, n.rows)
-179 54 t = InTuple()
-181 55 t.args = (t, InTuple())
-184 56 print(t, t.args)
-f 131 186 38 main
-189 59 main()
-f 190 194 1 <module>
+142 39 a, b = InList(1), InList(2)
+147 40 a.items.append(a)
+148 41 a.items.append(b)
+149 42 b.items.append(a)
+151 43 print(a, a.items)
+154 44 print(b)
+157 45 print([a.items, a.items], InList(3))
+164 46 d = InDict()
+165 47 d.by_name["self"] = d
+167 48 d.by_name["other"] = InDict()
+170 49 print(d, d.by_name)
+172 50 n = Nested()
+174 51 n.rows[0].append(n)
+177 52 n.rows.append(n.rows[0])
+179 53 print(n, n.rows)
+181 54 t = InTuple()
+183 55 t.args = (t, InTuple())
+186 56 print(t, t.args)
+f 131 188 38 main
+191 59 main()
+f 192 196 1 <module>

@@ -361,16 +361,17 @@ void heading()
 void mixed()
 {
     SNK_DEF("mixed", 107, void);
-    SNK_ROOTS((py::stack<Matrix>) matrix_obj, (py::stack<Matrix>) matrix_obj_1, (vectors::Vec*) v,
-            (vectors::Vec*) _rmul_1, (str) text_1, (Matrix*) _mul_1, (vectors::Vec*) _rmul_2,
-            (str) text_2, (vectors::Vec*) _rtruediv_1, (str) text_3, (vectors::Vec*) _neg_1,
-            (vectors::Vec*) _rmul_3, (vectors::Vec*) self_1, (vectors::Vec*) _mul_2,
-            (vectors::Vec*) _add_1, (str) text_4, (vectors::Vec*) _rmul_4, (vectors::Vec*) _rmul_5,
-            (str) text_5, (vectors::Vec*) made_1, (vectors::Vec*) _rmul_6, (str) text_6,
-            (vectors::Vec*) _rmul_7, (Matrix*) _mul_3);
 
-    py::stack<Matrix> matrix_obj;  SNK_KEEP(matrix_obj);
-    py::stack<Matrix> matrix_obj_1;  SNK_KEEP(matrix_obj_1);
+    py::stack<Matrix> matrix_obj;
+    py::stack<Matrix> matrix_obj_1;
+            SNK_ROOTS(matrix_obj, (py::stack<Matrix>) matrix_obj_1, (vectors::Vec*) v,
+                    (vectors::Vec*) _rmul_1, (str) text_1, (Matrix*) _mul_1,
+                    (vectors::Vec*) _rmul_2, (str) text_2, (vectors::Vec*) _rtruediv_1,
+                    (str) text_3, (vectors::Vec*) _neg_1, (vectors::Vec*) _rmul_3,
+                    (vectors::Vec*) self_1, (vectors::Vec*) _mul_2, (vectors::Vec*) _add_1,
+                    (str) text_4, (vectors::Vec*) _rmul_4, (vectors::Vec*) _rmul_5, (str) text_5,
+                    (vectors::Vec*) made_1, (vectors::Vec*) _rmul_6, (str) text_6,
+                    (vectors::Vec*) _rmul_7, (Matrix*) _mul_3);
     Matrix* m = py::init(matrix_obj.make(), 2.0, 4.0);  SNK_GC();
     vectors::Vec* v = py::host_call_allocating(
             py::host_noraise([](auto... a) { return py::make<vectors::Vec>(a...); }), 1.0, 2.0);
@@ -404,7 +405,7 @@ void mixed()
     py::print(text_1, text_2, text_3, text_4, text_5);  SNK_CHECK_GC(110);
     // L111: print(text(made(1.0) * Matrix(garbage(3), 1.0)), text(10.0 - v * m))
     vectors::Vec* made_1 = motion::made(1.0);  SNK_KEEP(made_1); SNK_CHECK(111);
-    double garbage_1 = motion::garbage(3);  SNK_CHECK(111);
+    double garbage_1 = motion::garbage(3);  SNK_CHECK(111); SNK_KEEP(matrix_obj_1);
     vectors::Vec* _rmul_6 = py::init(matrix_obj_1.make(), garbage_1,
             1.0)->snk_u_ZuZurmul_Zu(made_1);  SNK_KEEP(_rmul_6); SNK_CHECK_GC(111);
     str text_6 = motion::text(_rmul_6);  SNK_KEEP(text_6); SNK_CHECK(111);
@@ -698,14 +699,15 @@ void arithmetic()
 void in_place()
 {
     SNK_DEF("in_place", 138, void);
-    SNK_ROOTS((py::stack<Ship>) ship_obj, (vectors::Vec*) v, (vectors::Vec*) same, (str) text_1,
-            (str) text_2, (vectors::Vec*) aug_item148_4, (str) text_3, (str) text_4,
-            (vectors::Body*) body, (vectors::Vec*) aug_item152_8, (vectors::Vec*) _mul_1,
-            (vectors::Vec*) pos_1, (str) text_5, (Int) sets_1, (vectors::Vec*) vec_1,
-            (vectors::Vec*) vec_2, (list<vectors::Vec*>) path, (vectors::Vec*) aug_item156_4,
-            (vectors::Vec*) aug_item157_4, (list<str>) comp, (vectors::Vec*) p);
 
-    py::stack<Ship> ship_obj;  SNK_KEEP(ship_obj);
+    py::stack<Ship> ship_obj;
+            SNK_ROOTS((py::stack<Ship>) ship_obj, (vectors::Vec*) v, (vectors::Vec*) same,
+                    (str) text_1, (str) text_2, (vectors::Vec*) aug_item148_4, (str) text_3,
+                    (str) text_4, (vectors::Body*) body, (vectors::Vec*) aug_item152_8,
+                    (vectors::Vec*) _mul_1, (vectors::Vec*) pos_1, (str) text_5, (Int) sets_1,
+                    (vectors::Vec*) vec_1, (vectors::Vec*) vec_2, (list<vectors::Vec*>) path,
+                    (vectors::Vec*) aug_item156_4, (vectors::Vec*) aug_item157_4, (list<str>) comp,
+                    (vectors::Vec*) p);
     vectors::Vec* v = py::host_call_allocating(
             py::host_noraise([](auto... a) { return py::make<vectors::Vec>(a...); }), 1.0, 1.0);
             SNK_KEEP(v); SNK_GC();
@@ -723,7 +725,7 @@ void in_place()
     // L144: print(text(v), text(same))   # another object: `same` keeps the first
     str text_1 = motion::text(v);  SNK_KEEP(text_1); SNK_CHECK(144);
     str text_2 = motion::text(same);  SNK_KEEP(text_2); SNK_CHECK(144);
-    py::print(text_1, text_2);  SNK_CHECK_GC(144);
+    py::print(text_1, text_2);  SNK_CHECK_GC(144); SNK_KEEP(ship_obj);
     Ship* ship = py::init_rooted(ship_obj.make());  SNK_CHECK_GC(145);
     for (std::int64_t _ = 0; _ < 4; ) {  SNK_GC_POLL(146);
         const std::int64_t _end_1 = py::range_block_end(_, 4, 1);

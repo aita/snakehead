@@ -20,33 +20,33 @@ f 83 91 17 __setitem__
 112 22 for a, b in zip(self.rows, other.rows):
 f 95 113 21 copy_from
 116 26 def run(n, scale):
-123 27 g = Grid(n, 2)
-124 28 h = Grid(n, 2)
-127 29 for x in range(n):
-139 30 g[x, 1] = x * scale
-154 31 h.copy_from(g)
-156 32 return h[n - 1, 1] + h[0, 0]
-f 117 159 26 run
-162 35 def pairs(xs, ys):
-166 36 n = 0
-172 37 for x, y in zip(xs, ys):
-177 38 n += x * len(y)
-178 39 xs[-1] = 10
-180 37 for x, y in zip(xs, ys):
-181 40 return n
-f 163 182 35 pairs
-185 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
-g 196
-197 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
-207 44 print(run(3, 0.5), run(4, 1.5), pairs([1, 2, 3], ["a", "bb", "ccc", "d"]))
-212 45 print(len(TABLE), sorted(TABLE))
-f 186 214 1 <module>
-218 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
-g 278
-279 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
-g 282
-283 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
-g 289
-290 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
-g 296
-297 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
+122 27 g = Grid(n, 2)
+123 28 h = Grid(n, 2)
+126 29 for x in range(n):
+138 30 g[x, 1] = x * scale
+153 31 h.copy_from(g)
+155 32 return h[n - 1, 1] + h[0, 0]
+f 117 158 26 run
+161 35 def pairs(xs, ys):
+165 36 n = 0
+171 37 for x, y in zip(xs, ys):
+176 38 n += x * len(y)
+177 39 xs[-1] = 10
+179 37 for x, y in zip(xs, ys):
+180 40 return n
+f 162 181 35 pairs
+184 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
+g 195
+196 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
+206 44 print(run(3, 0.5), run(4, 1.5), pairs([1, 2, 3], ["a", "bb", "ccc", "d"]))
+211 45 print(len(TABLE), sorted(TABLE))
+f 185 213 1 <module>
+217 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
+g 277
+278 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
+g 281
+282 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
+g 288
+289 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
+g 295
+296 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}

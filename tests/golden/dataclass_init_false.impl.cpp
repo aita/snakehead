@@ -94,34 +94,35 @@ SNK_SMALL Int Range::size()
 void main()
 {
     SNK_DEF("main", 33, void);
-    SNK_ROOTS((py::stack<Temp>) temp_obj, (py::stack<Temp>) temp_obj_1,
-            (py::stack<Temp>) temp_obj_2, (py::stack<Range>) range_obj,
-            (py::stack<Range>) range_obj_1, (py::stack<Range>) range_obj_2,
-            (py::stack<Range>) range_obj_3, (Int) print_arg1_2);
 
-    py::stack<Temp> temp_obj;  SNK_KEEP(temp_obj);
-    py::stack<Temp> temp_obj_1;  SNK_KEEP(temp_obj_1);
-    py::stack<Temp> temp_obj_2;  SNK_KEEP(temp_obj_2);
-    py::stack<Range> range_obj;  SNK_KEEP(range_obj);
-    py::stack<Range> range_obj_1;  SNK_KEEP(range_obj_1);
-    py::stack<Range> range_obj_2;  SNK_KEEP(range_obj_2);
-    py::stack<Range> range_obj_3;  SNK_KEEP(range_obj_3);
+    py::stack<Temp> temp_obj;
+    py::stack<Temp> temp_obj_1;
+    py::stack<Temp> temp_obj_2;
+    py::stack<Range> range_obj;
+    py::stack<Range> range_obj_1;
+    py::stack<Range> range_obj_2;
+    py::stack<Range> range_obj_3;
+            SNK_ROOTS(temp_obj, (py::stack<Temp>) temp_obj_1, (py::stack<Temp>) temp_obj_2,
+                    (py::stack<Range>) range_obj, (py::stack<Range>) range_obj_1,
+                    (py::stack<Range>) range_obj_2, (py::stack<Range>) range_obj_3,
+                    (Int) print_arg1_2);
     Temp* t = py::init(temp_obj.make(), 100.0);  SNK_GC();
     // L35: print(t, t.fahrenheit())
     double print_arg1 = t->fahrenheit();
-    py::print(py::text_of(t), print_arg1);  SNK_CHECK_GC(35);
+    py::print(py::text_of(t), print_arg1);  SNK_CHECK_GC(35); SNK_KEEP(temp_obj_1, temp_obj_2);
     py::print(t->eq_(py::init(temp_obj_1.make(), 100.0)), t->eq_(py::init(temp_obj_2.make(), 0.0)));
-            SNK_GC();
+            SNK_GC(); SNK_KEEP(range_obj);
     Range* r = py::init(range_obj.make(), 5);  SNK_CHECK_GC(37);
     // L38: print(r, r.size())
     Int print_arg1_2 = r->size();  SNK_KEEP(print_arg1_2);
     py::print(py::text_of(r), print_arg1_2);  SNK_CHECK_GC(38);
     SNK_TRY {
+                SNK_KEEP(range_obj_1);
         py::init(range_obj_1.make(), -1);  SNK_CHECK_GC(40);
     } SNK_EXCEPT(ValueError, e) {
         py::print("caught", py::text_of_exception(e));  SNK_CHECK_GC(42);
-    } SNK_END_TRY
-    Range* x = py::init(range_obj_2.make(), 3);  SNK_CHECK_GC(44);
+    } SNK_END_TRY  SNK_KEEP(range_obj_2);
+    Range* x = py::init(range_obj_2.make(), 3);  SNK_CHECK_GC(44); SNK_KEEP(range_obj_3);
     Range* y = py::init(range_obj_3.make(), 3);  SNK_CHECK_GC(45);
     // L46: print(x, y, x == y, x == r)
     bool print_arg2 = x->eq_(y);

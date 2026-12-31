@@ -17,10 +17,10 @@ f 57 65 13 __eq__
 76 19 return 1
 f 69 77 17 __hash__
 80 33 def main() -> None:
-91 34 a = K(1)
-92 35 b = K(2)
-93 36 s = {F(a), F(b)}
-96 37 print(len(s), LOG)
+88 34 a = K(1)
+89 35 b = K(2)
+90 36 s = {F(a), F(b)}
+93 37 print(len(s), LOG)
 98 38 LOG.clear()
 99 39 d = {F(a): 1, F(b): 2}
 102 40 print(len(d), LOG)
@@ -32,10 +32,10 @@ f 69 77 17 __hash__
 117 46 print({F(a), F(b)} == {F(b)}, LOG)
 122 47 LOG.clear()
 124 48 print(F(a) in s, F(b) in {F(a)}, LOG)
-129 49 many = {G(i, F(a)) for i in range(2000)}   # (each hash is its own: no walk over the others)
-139 50 print(len(many), G(3, F(a)) in many, G(-1, F(a)) in many)
-f 81 146 33 main
-149 6 LOG: list[str] = []
-155 53 main()
-f 150 156 1 <module>
-160 6 LOG: list[str] = []
+130 49 many = {G(i, F(a)) for i in range(2000)}   # (each hash is its own: no walk over the others)
+140 50 print(len(many), G(3, F(a)) in many, G(-1, F(a)) in many)
+f 81 147 33 main
+150 6 LOG: list[str] = []
+156 53 main()
+f 151 157 1 <module>
+161 6 LOG: list[str] = []

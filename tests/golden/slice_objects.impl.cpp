@@ -457,29 +457,37 @@ void every()
 void main()
 {
     SNK_DEF("main", 75, void);
-    SNK_ROOTS((py::stack<Row>) row_obj, (py::stack<Text>) text_obj,
-            (std::variant<Int, list<Int>>) _getitem_1, (::snk::snakehead_slice::slice*) slice_1,
-            (std::variant<Int, list<Int>>) _getitem_2, (::snk::snakehead_slice::slice*) slice_2,
-            (std::variant<Int, list<Int>>) _getitem_3, (::snk::snakehead_slice::slice*) slice_3,
-            (std::variant<Int, list<Int>>) _getitem_4, (::snk::snakehead_slice::slice*) slice_4,
-            (std::variant<Int, list<Int>>) _getitem_5, (::snk::snakehead_slice::slice*) slice_5,
-            (str) tmp_3, (::snk::snakehead_slice::slice*) slice_7, (str) snk_u,
-            (::snk::snakehead_slice::slice*) slice_8, (Text*) tmp_5,
-            (::snk::snakehead_slice::slice*) slice_9, (::snk::snakehead_slice::slice*) slice_10,
-            (::snk::snakehead_slice::slice*) slice_11, (::snk::snakehead_slice::slice*) slice_12,
-            (::snk::snakehead_slice::slice*) slice_13, (::snk::snakehead_slice::slice*) slice_14,
-            (py::shadow::ErasedWide) held, (::snk::snakehead_slice::slice*) s, (bytearray) ba,
-            (::snk::snakehead_slice::slice*) k, (bytes) held_value90_12, (bytearray) part_sliced,
-            (std::tuple<Int, Int, Int>) part_slice_bounds, (list<Int>) xs,
-            (list<Int>) held_value93_31, (list<Int>) part_sliced_3,
-            (std::tuple<Int, Int, Int>) part_slice_bounds_3,
-            (::snk::snakehead_slice::slice*) slice_15, (::snk::snakehead_slice::slice*) slice_16,
-            (py::shadow::ErasedWide) held_2, (::snk::snakehead_slice::slice*) bad,
-            (list<Int>) held_value98_22, (list<Int>) part_sliced_5,
-            (std::tuple<Int, Int, Int>) part_slice_bounds_5);
 
-    py::stack<Row> row_obj;  SNK_KEEP(row_obj);
-    py::stack<Text> text_obj;  SNK_KEEP(text_obj);
+    py::stack<Row> row_obj;
+    py::stack<Text> text_obj;
+            SNK_ROOTS(row_obj, (py::stack<Text>) text_obj,
+                    (std::variant<Int, list<Int>>) _getitem_1,
+                    (::snk::snakehead_slice::slice*) slice_1,
+                    (std::variant<Int, list<Int>>) _getitem_2,
+                    (::snk::snakehead_slice::slice*) slice_2,
+                    (std::variant<Int, list<Int>>) _getitem_3,
+                    (::snk::snakehead_slice::slice*) slice_3,
+                    (std::variant<Int, list<Int>>) _getitem_4,
+                    (::snk::snakehead_slice::slice*) slice_4,
+                    (std::variant<Int, list<Int>>) _getitem_5,
+                    (::snk::snakehead_slice::slice*) slice_5, (str) tmp_3,
+                    (::snk::snakehead_slice::slice*) slice_7, (str) snk_u,
+                    (::snk::snakehead_slice::slice*) slice_8, (Text*) tmp_5,
+                    (::snk::snakehead_slice::slice*) slice_9,
+                    (::snk::snakehead_slice::slice*) slice_10,
+                    (::snk::snakehead_slice::slice*) slice_11,
+                    (::snk::snakehead_slice::slice*) slice_12,
+                    (::snk::snakehead_slice::slice*) slice_13,
+                    (::snk::snakehead_slice::slice*) slice_14, (py::shadow::ErasedWide) held,
+                    (::snk::snakehead_slice::slice*) s, (bytearray) ba,
+                    (::snk::snakehead_slice::slice*) k, (bytes) held_value90_12,
+                    (bytearray) part_sliced, (std::tuple<Int, Int, Int>) part_slice_bounds,
+                    (list<Int>) xs, (list<Int>) held_value93_31, (list<Int>) part_sliced_3,
+                    (std::tuple<Int, Int, Int>) part_slice_bounds_3,
+                    (::snk::snakehead_slice::slice*) slice_15,
+                    (::snk::snakehead_slice::slice*) slice_16, (py::shadow::ErasedWide) held_2,
+                    (::snk::snakehead_slice::slice*) bad, (list<Int>) held_value98_22,
+                    (list<Int>) part_sliced_5, (std::tuple<Int, Int, Int>) part_slice_bounds_5);
     Row* r = py::init(row_obj.make(), list<Int>{1, 2, 3, 4, 5});  SNK_GC();
     // L77: print(r[1], r[1:], r[::-1], r[:-1], r[noisy(0):noisy(3):noisy(2)])
     std::variant<Int, list<Int>> _getitem_1 =
@@ -543,7 +551,7 @@ void main()
             tuple_of<Optional<Int>>{Optional<Int>{py::nothing}, Optional<Int>{py::some, 2}});
             SNK_CHECK(81);
     r->snk_u_ZuZudelitem_Zu(slice_6);  SNK_CHECK(81);
-    py::print(r->d);  SNK_CHECK_GC(82);
+    py::print(r->d);  SNK_CHECK_GC(82); SNK_KEEP(text_obj);
     Text* t = py::init(text_obj.make(), "hello");  SNK_GC();
     // L84: print(t[1], t[1:3].s, t[::-1][0])
     std::variant<Text*, str> _getitem_6 =

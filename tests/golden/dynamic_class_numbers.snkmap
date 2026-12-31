@@ -27,8 +27,8 @@ f 83 96 52 read
 105 61 return self.limit, self.half
 f 100 110 60 read
 113 0 
-175 7 bits = 32
-177 8 one = 1
+173 7 bits = 32
+175 8 one = 1
 180 9 top = (one << (bits - 2)) + ((one << (bits - 2)) - one)
 194 10 scale = 1.0 / float(top)
 201 11 third = one / 3

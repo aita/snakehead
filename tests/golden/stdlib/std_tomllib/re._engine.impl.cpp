@@ -625,14 +625,14 @@ namespace snk::re::_engine {
 void Program::init_(list<Int> code, Int groups, bool istext)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), this, code, (py::stack<Linker_>) _linker_obj,
-            (py::stack<First_>) _first_obj, (Node_*) head, (Int) item_1, (Int) flags,
-            (bytearray) part, (Int) item_4, (py::shadow::ErasedWide) held, (Int) c, (Node_*) node);
 
-    py::stack<Linker_> _linker_obj;  SNK_KEEP(_linker_obj);
-    py::stack<First_> _first_obj;  SNK_KEEP(_first_obj);
+    py::stack<Linker_> _linker_obj;
+    py::stack<First_> _first_obj;
     this->groups = py::stored<Int>(this, groups);
     this->istext = istext;
+            SNK_ROOTS_IN(py::ctx(), this, code, _linker_obj, (py::stack<First_>) _first_obj,
+                    (Node_*) head, (Int) item_1, (Int) flags, (bytearray) part, (Int) item_4,
+                    (py::shadow::ErasedWide) held, (Int) c, (Node_*) node);
     Linker_* linker = py::init(_linker_obj.make(), code, istext);
     Node_* head = py::init_rooted(py::make<Node_>(), static_cast<std::int64_t>(21));
             SNK_KEEP(head);
@@ -750,6 +750,7 @@ void Program::init_(list<Int> code, Int groups, bool istext)
             node->arg == ::snk::re::_constants::AT_BEGINNING_STRING)) {
         return;
     }
+            SNK_KEEP(_first_obj);
     First_* first = py::init_rooted(_first_obj.make());  SNK_CHECK(688);
     first->add(node);  SNK_CHECK(689);
     if (first->known) {
@@ -1520,18 +1521,18 @@ std::int64_t _after_run(State* st, Node_* node, std::int64_t ptr)
 void _mark_alternative(Node_* alt)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), alt, (py::stack<First_>) _first_obj, (Node_*) node);
 
-    py::stack<First_> _first_obj;  SNK_KEEP(_first_obj);
+    py::stack<First_> _first_obj;
     alt->arg = static_cast<std::int64_t>(-1);
-    Node_* node = alt->nxt;  SNK_KEEP(node);
+    Node_* node = alt->nxt;
     while (node->op == MARK_) {
-        node = node->nxt;  SNK_KEEP(node);
+        node = node->nxt;
     }
     if (node->op == BYTE_ || node->op == snk_u_ZuTEXT) {
         alt->arg = node->arg;
         return;
     }
+            SNK_ROOTS_IN(py::ctx(), alt, _first_obj, node);
     First_* first = py::init_rooted(_first_obj.make());  SNK_CHECK(777);
     first->add(node);  SNK_CHECK(778);
     if (first->known) {

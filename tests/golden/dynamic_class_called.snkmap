@@ -277,7 +277,7 @@ f 255 278 22 m
 324 15 return t
 f 282 325 10 churn
 328 109 def main():
-359 110 print(type(K0)([N(9)][0]).x.n)
+345 110 print(type(K0)([N(9)][0]).x.n)
 371 111 for make in [Late, Below, Copied, First, Stored]:
 376 112 made = make(7)
 377 113 churn(20)

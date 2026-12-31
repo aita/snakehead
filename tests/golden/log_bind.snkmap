@@ -244,15 +244,15 @@ f 377 417 56 places
 441 75 log.info("guarded")
 f 421 454 70 tested
 457 78 def main() -> None:
-465 79 log.configure(sink=log.Json(Out()), levels={"quiet": log.ERROR}, values={"service": "shop", "x": 0})
-476 80 Server("one").serve(1)
-478 81 order()
-479 82 evaluated()
-480 83 places()
-481 84 tested()
-f 458 482 78 main
-485 5 from snakehead import log
-490 88 main()
-491 89 log.info("at the module's top")
-f 486 502 1 <module>
-506 5 from snakehead import log
+466 79 log.configure(sink=log.Json(Out()), levels={"quiet": log.ERROR}, values={"service": "shop", "x": 0})
+477 80 Server("one").serve(1)
+479 81 order()
+480 82 evaluated()
+481 83 places()
+482 84 tested()
+f 458 483 78 main
+486 5 from snakehead import log
+491 88 main()
+492 89 log.info("at the module's top")
+f 487 503 1 <module>
+507 5 from snakehead import log

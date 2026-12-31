@@ -1537,17 +1537,15 @@ Any inner_closure_7::operator()(Int k)
 Any outer(Int n)
 {
     SNK_DEF("outer", 113, Any);
-    SNK_ROOTS(
-            (
-            py::stack<py::fn_object<fn<Generator<Any, Any, Any>*(Int)>,
-            _dyn_co_inner_closure_6>>) _dyn_co_inner_frame,
-            (py::stack<py::fn_object<fn<Any(Int)>, inner_closure_7>>) inner_frame);
 
     py::stack<py::fn_object<fn<Generator<Any, Any, Any>*(Int)>,
-            _dyn_co_inner_closure_6>> _dyn_co_inner_frame;  SNK_KEEP(_dyn_co_inner_frame);
-    py::stack<py::fn_object<fn<Any(Int)>, inner_closure_7>> inner_frame;  SNK_KEEP(inner_frame);
+            _dyn_co_inner_closure_6>> _dyn_co_inner_frame;
+    py::stack<py::fn_object<fn<Any(Int)>, inner_closure_7>> inner_frame;
+            SNK_ROOTS(_dyn_co_inner_frame,
+                    (py::stack<py::fn_object<fn<Any(Int)>, inner_closure_7>>) inner_frame);
     fn<Generator<Any, Any, Any>*(Int)> _dyn_co_inner =
             py::in_frame(_dyn_co_inner_frame.make(_dyn_co_inner_closure_6{n}));
+            SNK_KEEP(inner_frame);
     fn<Any(Int)> inner = py::in_frame(inner_frame.make(inner_closure_7{_dyn_co_inner}));
 
     // L117: return inner(n)

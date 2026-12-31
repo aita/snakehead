@@ -171,12 +171,9 @@ template <class A, class B> void lambda_closure_0<A, B>::trace_fields(py::Tracer
 template <class A, class B> list<B> mapped(list<A> xs, fn<B(A)> f)
 {
     SNK_DEF("mapped", 33, list<B>);
-    SNK_ROOTS(xs, f, (py::stack<py::fn_object<fn<void(A)>, lambda_closure_0<A, B>>>) lambda_frame,
-            (list<B>) out_);
 
     py::stack<py::fn_object<fn<void(A)>, lambda_closure_0<A, B>>> lambda_frame;
-            SNK_KEEP(lambda_frame);
-    list<B> out_;  SNK_KEEP(out_);
+    list<B> out_;  SNK_ROOTS(xs, f, lambda_frame, out_);
     closures_in_frame::each<A>(xs,
             py::in_frame(lambda_frame.make(lambda_closure_0<A, B>{out_, f})));  SNK_CHECK(35);
     return out_;

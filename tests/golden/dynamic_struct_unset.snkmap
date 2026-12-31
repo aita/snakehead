@@ -429,46 +429,46 @@ f 551 576 60 u
 578 34 t = T(); print(t.go()); t.take = lambda d, fmt: ("mine", fmt); print(t.take(D, "<h"))
 f 579 583 34 <lambda>
 586 4 import struct
-599 0 
-614 5 D = b"\x01\x00\xfe\xff"
-616 9 try: print(use())
-l 617 620
-622 10 except NameError as e: print(e)
-l 621 624
-625 11 LATE = "<h"
-628 12 print(use())
-630 15 try: print(U().go())
-l 631 634
-636 16 except NameError as e: print(e)
-l 635 638
-639 17 LATER = "<b"
-642 18 print(U().go())
-645 23 print(tr(field)); LAST = "<h"; print(tr(field))
-654 25 F1 = "<h"
-656 27 print(g1())
-658 28 F1 = "<b"
-660 29 print(g1())
-662 34 t = T(); print(t.go()); t.take = lambda d, fmt: ("mine", fmt); print(t.take(D, "<h"))
-g 672
-673 34 t = T(); print(t.go()); t.take = lambda d, fmt: ("mine", fmt); print(t.take(D, "<h"))
-686 36 F = "<h"
-688 41 print(g()); change("<b"); print(g())
-693 42 G = "<h"
-694 44 for G in ("<b", "<i"): print(g2())
-705 45 if len(D) > 2: K = "<b"
-709 46 else: K = "<h"
-712 48 print(g3())
-715 50 def f(d, fmt, n=-1, t=(1, 2), z=None): return struct.unpack_from(fmt, d), n, t, z
-739 51 print(f(D, "<h"), f(D, "<b", 5), f(D, fmt="<i", z=3))
-750 53 print(h(D), h(D, "<b"), h(D, fmt="<i"))
-758 57 print(r(D, "<h", 3))
-762 59 print(s(D, "<h"))
-765 63 print(u(D, "<h"))
-f 587 767 1 <module>
-771 4 import struct
-g 818
-819 4 import struct
-g 830
-831 4 import struct
-g 833
-834 4 import struct
+600 0 
+615 5 D = b"\x01\x00\xfe\xff"
+617 9 try: print(use())
+l 618 621
+623 10 except NameError as e: print(e)
+l 622 625
+626 11 LATE = "<h"
+629 12 print(use())
+631 15 try: print(U().go())
+l 632 636
+638 16 except NameError as e: print(e)
+l 637 640
+641 17 LATER = "<b"
+644 18 print(U().go())
+647 23 print(tr(field)); LAST = "<h"; print(tr(field))
+656 25 F1 = "<h"
+658 27 print(g1())
+660 28 F1 = "<b"
+662 29 print(g1())
+664 34 t = T(); print(t.go()); t.take = lambda d, fmt: ("mine", fmt); print(t.take(D, "<h"))
+g 674
+675 34 t = T(); print(t.go()); t.take = lambda d, fmt: ("mine", fmt); print(t.take(D, "<h"))
+688 36 F = "<h"
+690 41 print(g()); change("<b"); print(g())
+695 42 G = "<h"
+696 44 for G in ("<b", "<i"): print(g2())
+707 45 if len(D) > 2: K = "<b"
+711 46 else: K = "<h"
+714 48 print(g3())
+717 50 def f(d, fmt, n=-1, t=(1, 2), z=None): return struct.unpack_from(fmt, d), n, t, z
+741 51 print(f(D, "<h"), f(D, "<b", 5), f(D, fmt="<i", z=3))
+752 53 print(h(D), h(D, "<b"), h(D, fmt="<i"))
+760 57 print(r(D, "<h", 3))
+764 59 print(s(D, "<h"))
+767 63 print(u(D, "<h"))
+f 587 769 1 <module>
+773 4 import struct
+g 820
+821 4 import struct
+g 832
+833 4 import struct
+g 835
+836 4 import struct

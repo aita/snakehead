@@ -29,9 +29,9 @@ f 31 38 11 __init__
 47 20 def describe(self) -> str:
 49 21 return "derived"
 53 29 def __init__(self, n: int) -> None:
-59 30 self.n = n
-60 31 self.label = ""
-61 32 self.size = 0
+58 30 self.n = n
+59 31 self.label = ""
+60 32 self.size = 0
 63 33 self.label = label_of(self)
 66 35 def grow(k: int) -> int:
 69 38 self.size = grow(n)
@@ -96,12 +96,12 @@ f 258 264 24 label_of
 269 118 xs.append(1)
 270 119 return len(xs)
 274 142 def main() -> None:
-300 143 print(Derived().name, Base().name)
-305 144 big = BigWidget(3)
-306 145 plain = Widget(3)
-307 146 print(big.label, big.size, plain.label, plain.size)
-310 147 print(Special().text, Named().text)
-316 148 print(Square("sq", side=3.0).area, Circle("c").area, Shape("s").area)
-324 149 print(Leaf("x").tag, Middle("y").tag, Root().tag)
-332 150 print(Box([1, 2]).n, FromOrder([1, 2]).n, FromComprehension([1, 2]).n)
-f 275 341 142 main
+301 143 print(Derived().name, Base().name)
+306 144 big = BigWidget(3)
+307 145 plain = Widget(3)
+308 146 print(big.label, big.size, plain.label, plain.size)
+311 147 print(Special().text, Named().text)
+317 148 print(Square("sq", side=3.0).area, Circle("c").area, Shape("s").area)
+325 149 print(Leaf("x").tag, Middle("y").tag, Root().tag)
+334 150 print(Box([1, 2]).n, FromOrder([1, 2]).n, FromComprehension([1, 2]).n)
+f 275 343 142 main

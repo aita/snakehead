@@ -31,6 +31,6 @@ f 224 239 25 local
 259 12 @cache
 268 36 print(f(1), f(2), f(3), f(1), f.cache_info(), h("abc"), h("abc"))
 283 37 print(g({1: 5}, 1), C(4).cache, local())
-287 38 print(f.cache_info().currsize)
-f 243 288 1 <module>
-292 1 """Names of functools and of the built-ins that a cached function's module uses for its own."""
+288 38 print(f.cache_info().currsize)
+f 243 289 1 <module>
+293 1 """Names of functools and of the built-ins that a cached function's module uses for its own."""

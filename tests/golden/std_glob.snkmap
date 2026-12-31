@@ -2576,83 +2576,83 @@ file glob.impl.cpp ../../stdlib/glob.py
 278 21 def glob(pathname: str, *, root_dir: StrPath | None = None, recursive: bool = False,
 286 45 return list(iglob(pathname, root_dir=root_dir, recursive=recursive, include_hidden=include_hidden))
 304 108 def _glob_in(dirname: str, basename: str, recursive: bool, dironly: bool, include_hidden: bool) -> list[str]:
-312 110 if not has_magic(basename):
-315 113 there = os.path.lexists(_join(dirname, basename)) if basename else os.path.isdir(dirname)
-328 114 return [basename] if there else []
-330 115 if recursive and basename == "**":
-331 116 found: list[str] = []
-334 117 if not dirname or os.path.isdir(dirname):
-342 118 found.append("")
-344 119 _below(found, dirname, "", dironly, include_hidden)
-345 120 return found
-348 121 hidden = include_hidden or basename[0] == "."
-355 122 pattern = Pattern(os.path.normcase(basename), False)
-359 123 return [name for name in _names(dirname, dironly)
-369 124 if (hidden or name[0] != ".") and pattern.matches(os.path.normcase(name))]
-373 123 return [name for name in _names(dirname, dironly)
-387 127 def _names(dirname: str, dironly: bool) -> list[str]:
-394 129 try:
-395 130 return [entry.name for entry in os.scandir(dirname if dirname else os.curdir) if not dironly or entry.is_dir()]
-l 395 421
-422 132 return []
-l 422 423
-424 129 try:
-430 135 def _below(found: list[str], dirname: str, prefix: str, dironly: bool, include_hidden: bool) -> None:
-440 137 for name in _names(dirname, dironly):
-446 138 if include_hidden or name[0] != ".":
-453 139 path = _join(prefix, name)
-454 140 found.append(path)
-455 141 _below(found, _join(dirname, name), path, dironly, include_hidden)
-462 144 def _join(dirname: str, basename: str) -> str:
-464 146 if not dirname:
-465 147 return basename
-467 148 if not basename:
-468 149 return dirname
-471 150 return os.path.join(dirname, basename)
-484 153 def escape(pathname: str) -> str:
-489 158 drive, rest = os.path.splitdrive(pathname)
-494 159 return drive + "".join([f"[{c}]" if c in "*?[" else c for c in rest])
-517 162 def translate(pat: str, *, recursive: bool = False, include_hidden: bool = False, seps: str | None = None) -> str:
-522 175 used = [os.sep] if seps is None else [c for c in seps]
-543 176 altsep = os.altsep
-544 177 if seps is None and altsep is not None:
-545 178 used.append(altsep)
-548 179 escaped_seps = "".join(["\\" + s if s in SPECIAL else s for s in used])
-553 180 any_sep = f"[{escaped_seps}]" if len(used) > 1 else escaped_seps
-555 181 not_sep = f"[^{escaped_seps}]"
-560 182 if include_hidden:
-561 183 one_last_segment = f"{not_sep}+"
-562 184 one_segment = f"{one_last_segment}{any_sep}"
-563 185 any_segments = f"(?:.+{any_sep})?"
-564 186 any_last_segments = ".*"
-566 188 one_last_segment = f"[^{escaped_seps}.]{not_sep}*"
-568 189 one_segment = f"{one_last_segment}{any_sep}"
-569 190 any_segments = f"(?:{one_segment})*"
-570 191 any_last_segments = f"{any_segments}(?:{one_last_segment})?"
-574 193 results: list[str] = []
-575 194 for s in used[1:]:
-579 195 pat = pat.replace(s, used[0])
-583 196 parts = pat.split(used[0])
-586 197 last_part_idx = len(parts) - 1
-587 198 for idx, part in enumerate(parts):
-592 199 if part == "*":
-593 200 results.append(one_segment if idx < last_part_idx else one_last_segment)
-594 201 elif recursive and part == "**":
-595 202 if idx < last_part_idx:
-598 203 if parts[idx + 1] != "**":
-601 204 results.append(any_segments)
-604 206 results.append(any_last_segments)
-607 208 if part:
-608 209 if not include_hidden and part[0] in "*?":
-609 210 results.append(r"(?!\.)")
-612 211 results.extend(translate_part(part, f"{not_sep}*", not_sep)[0])
-617 212 if idx < last_part_idx:
-618 213 results.append(any_sep)
-622 214 res = "".join(results)
-623 215 return f"(?s:{res})\\z"
-627 10 import os
-632 14 from snakehead_pattern import SPECIAL, Pattern
-637 10 import os
+309 110 if not has_magic(basename):
+312 113 there = os.path.lexists(_join(dirname, basename)) if basename else os.path.isdir(dirname)
+325 114 return [basename] if there else []
+327 115 if recursive and basename == "**":
+328 116 found: list[str] = []
+331 117 if not dirname or os.path.isdir(dirname):
+339 118 found.append("")
+341 119 _below(found, dirname, "", dironly, include_hidden)
+342 120 return found
+345 121 hidden = include_hidden or basename[0] == "."
+354 122 pattern = Pattern(os.path.normcase(basename), False)
+358 123 return [name for name in _names(dirname, dironly)
+368 124 if (hidden or name[0] != ".") and pattern.matches(os.path.normcase(name))]
+372 123 return [name for name in _names(dirname, dironly)
+386 127 def _names(dirname: str, dironly: bool) -> list[str]:
+393 129 try:
+394 130 return [entry.name for entry in os.scandir(dirname if dirname else os.curdir) if not dironly or entry.is_dir()]
+l 394 420
+421 132 return []
+l 421 422
+423 129 try:
+429 135 def _below(found: list[str], dirname: str, prefix: str, dironly: bool, include_hidden: bool) -> None:
+439 137 for name in _names(dirname, dironly):
+445 138 if include_hidden or name[0] != ".":
+452 139 path = _join(prefix, name)
+453 140 found.append(path)
+454 141 _below(found, _join(dirname, name), path, dironly, include_hidden)
+461 144 def _join(dirname: str, basename: str) -> str:
+463 146 if not dirname:
+464 147 return basename
+466 148 if not basename:
+467 149 return dirname
+470 150 return os.path.join(dirname, basename)
+483 153 def escape(pathname: str) -> str:
+488 158 drive, rest = os.path.splitdrive(pathname)
+493 159 return drive + "".join([f"[{c}]" if c in "*?[" else c for c in rest])
+516 162 def translate(pat: str, *, recursive: bool = False, include_hidden: bool = False, seps: str | None = None) -> str:
+521 175 used = [os.sep] if seps is None else [c for c in seps]
+542 176 altsep = os.altsep
+543 177 if seps is None and altsep is not None:
+544 178 used.append(altsep)
+547 179 escaped_seps = "".join(["\\" + s if s in SPECIAL else s for s in used])
+552 180 any_sep = f"[{escaped_seps}]" if len(used) > 1 else escaped_seps
+554 181 not_sep = f"[^{escaped_seps}]"
+559 182 if include_hidden:
+560 183 one_last_segment = f"{not_sep}+"
+561 184 one_segment = f"{one_last_segment}{any_sep}"
+562 185 any_segments = f"(?:.+{any_sep})?"
+563 186 any_last_segments = ".*"
+565 188 one_last_segment = f"[^{escaped_seps}.]{not_sep}*"
+567 189 one_segment = f"{one_last_segment}{any_sep}"
+568 190 any_segments = f"(?:{one_segment})*"
+569 191 any_last_segments = f"{any_segments}(?:{one_last_segment})?"
+573 193 results: list[str] = []
+574 194 for s in used[1:]:
+578 195 pat = pat.replace(s, used[0])
+582 196 parts = pat.split(used[0])
+585 197 last_part_idx = len(parts) - 1
+586 198 for idx, part in enumerate(parts):
+591 199 if part == "*":
+592 200 results.append(one_segment if idx < last_part_idx else one_last_segment)
+593 201 elif recursive and part == "**":
+594 202 if idx < last_part_idx:
+597 203 if parts[idx + 1] != "**":
+600 204 results.append(any_segments)
+603 206 results.append(any_last_segments)
+606 208 if part:
+607 209 if not include_hidden and part[0] in "*?":
+608 210 results.append(r"(?!\.)")
+611 211 results.extend(translate_part(part, f"{not_sep}*", not_sep)[0])
+616 212 if idx < last_part_idx:
+617 213 results.append(any_sep)
+621 214 res = "".join(results)
+622 215 return f"(?s:{res})\\z"
+626 10 import os
+631 14 from snakehead_pattern import SPECIAL, Pattern
+636 10 import os
 file std_glob.cppm std_glob.py
 file std_glob.impl.cpp std_glob.py
 36 15 def write(path: str) -> None:

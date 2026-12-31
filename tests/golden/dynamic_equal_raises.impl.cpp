@@ -324,41 +324,39 @@ Any lambda_closure_14::operator()()
 void main()
 {
     SNK_DEF("main", 42, void);
-    SNK_ROOTS((py::stack<py::fn_object<fn<Any()>, lambda_closure_0>>) lambda_frame,
-            (py::stack<py::fn_object<fn<Any()>, lambda_closure_1>>) lambda_frame_1,
-            (py::stack<py::fn_object<fn<Any()>, lambda_closure_2>>) lambda_frame_2,
-            (py::stack<py::fn_object<fn<Any()>, lambda_closure_3>>) lambda_frame_3,
-            (py::stack<py::fn_object<fn<Any()>, lambda_closure_4>>) lambda_frame_4,
-            (py::stack<py::fn_object<fn<Any()>, lambda_closure_5>>) lambda_frame_5,
-            (py::stack<py::fn_object<fn<Any()>, lambda_closure_6>>) lambda_frame_6,
-            (py::stack<py::fn_object<fn<Any()>, lambda_closure_7>>) lambda_frame_7,
-            (py::stack<py::fn_object<fn<Any()>, lambda_closure_8>>) lambda_frame_8,
-            (py::stack<py::fn_object<fn<Any()>, lambda_closure_9>>) lambda_frame_9,
-            (py::stack<py::fn_object<fn<Any()>, lambda_closure_13>>) lambda_frame_10,
-            (py::stack<py::fn_object<fn<Any()>, lambda_closure_14>>) lambda_frame_11, (Any) deep,
-            (list<Any>) a, (E*) e, (Any) held46, (Any) held47, (Any) held48, (Any) held49,
-            (Any) held50, (Any) held53, (Any) held54, (Any) held55, (Any) held56, (Any) held58_2,
-            (Any) tried_2, (py::shadow::ErasedWide) held);
 
-    py::stack<py::fn_object<fn<Any()>, lambda_closure_0>> lambda_frame;  SNK_KEEP(lambda_frame);
-    py::stack<py::fn_object<fn<Any()>, lambda_closure_1>> lambda_frame_1;  SNK_KEEP(lambda_frame_1);
-    py::stack<py::fn_object<fn<Any()>, lambda_closure_2>> lambda_frame_2;  SNK_KEEP(lambda_frame_2);
-    py::stack<py::fn_object<fn<Any()>, lambda_closure_3>> lambda_frame_3;  SNK_KEEP(lambda_frame_3);
-    py::stack<py::fn_object<fn<Any()>, lambda_closure_4>> lambda_frame_4;  SNK_KEEP(lambda_frame_4);
-    py::stack<py::fn_object<fn<Any()>, lambda_closure_5>> lambda_frame_5;  SNK_KEEP(lambda_frame_5);
-    py::stack<py::fn_object<fn<Any()>, lambda_closure_6>> lambda_frame_6;  SNK_KEEP(lambda_frame_6);
-    py::stack<py::fn_object<fn<Any()>, lambda_closure_7>> lambda_frame_7;  SNK_KEEP(lambda_frame_7);
-    py::stack<py::fn_object<fn<Any()>, lambda_closure_8>> lambda_frame_8;  SNK_KEEP(lambda_frame_8);
-    py::stack<py::fn_object<fn<Any()>, lambda_closure_9>> lambda_frame_9;  SNK_KEEP(lambda_frame_9);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_0>> lambda_frame;
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_1>> lambda_frame_1;
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_2>> lambda_frame_2;
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_3>> lambda_frame_3;
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_4>> lambda_frame_4;
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_5>> lambda_frame_5;
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_6>> lambda_frame_6;
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_7>> lambda_frame_7;
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_8>> lambda_frame_8;
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_9>> lambda_frame_9;
     py::stack<py::fn_object<fn<Any()>, lambda_closure_13>> lambda_frame_10;
-            SNK_KEEP(lambda_frame_10);
     py::stack<py::fn_object<fn<Any()>, lambda_closure_14>> lambda_frame_11;
-            SNK_KEEP(lambda_frame_11);
     Any deep = py::dyn::unbound();
     // L43: a = [E(1), 2]
-    Any tmp_1 = py::box(py::init(py::make<E>(), 1));  SNK_CHECK(43); SNK_GC_WITH(tmp_1);
-    list<Any> a{tmp_1, py::box(Int(2))};  SNK_KEEP(a); SNK_GC();
-    E* e = py::init(py::make<E>(), 2);  SNK_KEEP(e);
+    Any tmp_1 = py::box(py::init(py::make<E>(), 1));  SNK_CHECK(43); SNK_GC_WITH(deep, tmp_1);
+    list<Any> a{tmp_1, py::box(Int(2))};  SNK_GC_WITH(deep, tmp_1, a);
+    E* e = py::init(py::make<E>(), 2);
+            SNK_ROOTS(lambda_frame,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_1>>) lambda_frame_1,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_2>>) lambda_frame_2,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_3>>) lambda_frame_3,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_4>>) lambda_frame_4,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_5>>) lambda_frame_5,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_6>>) lambda_frame_6,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_7>>) lambda_frame_7,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_8>>) lambda_frame_8,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_9>>) lambda_frame_9,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_13>>) lambda_frame_10,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_14>>) lambda_frame_11,
+                    (Any) deep, a, e, (Any) held46, (Any) held47, (Any) held48, (Any) held49,
+                    (Any) held50, (Any) held53, (Any) held54, (Any) held55, (Any) held56,
+                    (Any) held58_2, (Any) tried_2, (py::shadow::ErasedWide) held);
     // L45: print(
     //          tried(lambda: a.index(e)),
     //          tried(lambda: a.count(e)),
@@ -368,21 +366,22 @@ void main()
     //      )
     Any held46 = dynamic_equal_raises::tried(
             py::in_frame(lambda_frame.make(lambda_closure_0{a, e})));
-            SNK_KEEP(held46); SNK_CHECK(46);
+            SNK_KEEP(held46); SNK_CHECK(46); SNK_KEEP(lambda_frame_1);
     Any held47 = dynamic_equal_raises::tried(
             py::in_frame(lambda_frame_1.make(lambda_closure_1{a, e})));
-            SNK_KEEP(held47); SNK_CHECK(47);
+            SNK_KEEP(held47); SNK_CHECK(47); SNK_KEEP(lambda_frame_2);
     Any held48 = dynamic_equal_raises::tried(
             py::in_frame(lambda_frame_2.make(lambda_closure_2{a, e})));
-            SNK_KEEP(held48); SNK_CHECK(48);
+            SNK_KEEP(held48); SNK_CHECK(48); SNK_KEEP(lambda_frame_3);
     Any held49 = dynamic_equal_raises::tried(
             py::in_frame(lambda_frame_3.make(lambda_closure_3{e, a})));
-            SNK_KEEP(held49); SNK_CHECK(49);
+            SNK_KEEP(held49); SNK_CHECK(49); SNK_KEEP(lambda_frame_4);
     Any held50 = dynamic_equal_raises::tried(
             py::in_frame(lambda_frame_4.make(lambda_closure_4{e})));
             SNK_KEEP(held50); SNK_CHECK(50);
     py::print_in_turn(held46, held47, held48, held49, held50);
             SNK_DROP(held46, held47, held48, held49, held50); SNK_CHECK_GC(45);
+            SNK_KEEP(lambda_frame_5);
     // L52: print(
     //          tried(lambda: [E(1)] < [e]),
     //          tried(lambda: {E(1), e}),
@@ -391,20 +390,20 @@ void main()
     //      )
     Any held53 = dynamic_equal_raises::tried(
             py::in_frame(lambda_frame_5.make(lambda_closure_5{e})));
-            SNK_KEEP(held53); SNK_CHECK(53);
+            SNK_KEEP(held53); SNK_CHECK(53); SNK_KEEP(lambda_frame_6);
     Any held54 = dynamic_equal_raises::tried(
             py::in_frame(lambda_frame_6.make(lambda_closure_6{e})));
-            SNK_KEEP(held54); SNK_CHECK(54);
+            SNK_KEEP(held54); SNK_CHECK(54); SNK_KEEP(lambda_frame_7);
     Any held55 = dynamic_equal_raises::tried(
             py::in_frame(lambda_frame_7.make(lambda_closure_7{a, e})));
-            SNK_KEEP(held55); SNK_CHECK(55);
+            SNK_KEEP(held55); SNK_CHECK(55); SNK_KEEP(lambda_frame_8);
     Any held56 = dynamic_equal_raises::tried(
             py::in_frame(lambda_frame_8.make(lambda_closure_8{e})));
             SNK_KEEP(held56); SNK_CHECK(56);
     py::print_in_turn(held53, held54, held55, held56);
             SNK_DROP(held53, held54, held55, held56); SNK_CHECK_GC(52);
     // L58: print(len(a), tried(lambda: [E(1)] == [e]))
-    std::int64_t held58 = py::len(a).value();  SNK_DROP(a);
+    std::int64_t held58 = py::len(a).value();  SNK_DROP(a); SNK_KEEP(lambda_frame_9);
     Any held58_2 = dynamic_equal_raises::tried(
             py::in_frame(lambda_frame_9.make(lambda_closure_9{e})));
             SNK_KEEP(held58_2); SNK_DROP(e); SNK_CHECK(58);
@@ -412,11 +411,12 @@ void main()
     // L59: print(tried(lambda: nest(150, lambda x: [x]) < nest(150, lambda x: [x])))
     Any tried_1 = dynamic_equal_raises::tried(lambda_closure_12{});  SNK_CHECK(59);
     py::print(tried_1);  SNK_CHECK_GC(59);
-    deep = dynamic_equal_raises::tuple_nest(80000);  SNK_KEEP(deep); SNK_CHECK(61);
+    deep = dynamic_equal_raises::tuple_nest(80000);
+            SNK_KEEP(deep); SNK_CHECK(61); SNK_KEEP(lambda_frame_10);
     // L62: in_set, in_dict = tried(lambda: len({deep})), tried(lambda: len({deep: 1}))
     Any tried_2 = dynamic_equal_raises::tried(
             py::in_frame(lambda_frame_10.make(lambda_closure_13{deep})));
-            SNK_KEEP(tried_2); SNK_CHECK(62);
+            SNK_KEEP(tried_2); SNK_CHECK(62); SNK_KEEP(lambda_frame_11);
     Any tried_3 = dynamic_equal_raises::tried(
             py::in_frame(lambda_frame_11.make(lambda_closure_14{deep})));
             SNK_DROP(deep); SNK_CHECK(62);

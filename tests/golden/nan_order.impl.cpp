@@ -136,17 +136,18 @@ std::pair<double, Int> lambda_closure_1::operator()(Int i)
 void main()
 {
     SNK_DEF("main", 23, void);
-    SNK_ROOTS((py::stack<Box>) box_obj, (py::stack<Box>) box_obj_1, (py::stack<Box>) box_obj_2,
-            (py::stack<Box>) box_obj_3, (list<std::pair<double, Int>>) ps,
-            (list<std::pair<double, Int>>) snk_u_1, (std::pair<double, Int>) tmp_1,
-            (std::pair<double, Int>) tmp_2, (list<Int>) tmp_3, (list<std::pair<double, Int>>) h,
-            (py::shadow::ErasedWide) held, (Int) i, (list<std::pair<double, Int>>) comp,
-            (dict<double, Int>) d);
 
-    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
-    py::stack<Box> box_obj_1;  SNK_KEEP(box_obj_1);
-    py::stack<Box> box_obj_2;  SNK_KEEP(box_obj_2);
-    py::stack<Box> box_obj_3;  SNK_KEEP(box_obj_3);
+    py::stack<Box> box_obj;
+    py::stack<Box> box_obj_1;
+    py::stack<Box> box_obj_2;
+    py::stack<Box> box_obj_3;
+            SNK_ROOTS((py::stack<Box>) box_obj, (py::stack<Box>) box_obj_1,
+                    (py::stack<Box>) box_obj_2, (py::stack<Box>) box_obj_3,
+                    (list<std::pair<double, Int>>) ps, (list<std::pair<double, Int>>) snk_u_1,
+                    (std::pair<double, Int>) tmp_1, (std::pair<double, Int>) tmp_2,
+                    (list<Int>) tmp_3, (list<std::pair<double, Int>>) h,
+                    (py::shadow::ErasedWide) held, (Int) i, (list<std::pair<double, Int>>) comp,
+                    (dict<double, Int>) d);
     double n = py::parse_float("nan");  SNK_CHECK_GC(24);
     py::print(py::py_lt<std::pair<double, Int>>(std::pair<double, Int>{n, 1},
             std::pair<double, Int>{n, 2}),
@@ -191,7 +192,8 @@ void main()
             py::sorted(list<std::tuple<double, Int, str>>{std::tuple<double, Int, str>{n, 2, "x"},
             std::tuple<double, Int, str>{n, 1, "y"}}, false),
             set<std::pair<double, Int>>{std::pair<double, Int>{n, 2},
-            std::pair<double, Int>{n, 1}}.sorted());  SNK_CHECK_GC(29);
+            std::pair<double, Int>{n, 1}}.sorted());
+            SNK_CHECK_GC(29); SNK_KEEP(box_obj, box_obj_1, box_obj_2, box_obj_3);
     py::print(Vec{n, 1}.lt_(Vec{n, 2}), Vec{n, 1}.ge_(Vec{n, 1}),
             py::init_fresh(box_obj.make(), n, 1)->lt_(py::init_fresh(box_obj_1.make(), n, 2)),
             py::init_fresh(box_obj_2.make(), n, 3)->le_(py::init_fresh(box_obj_3.make(), n, 2)));

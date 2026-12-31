@@ -67,26 +67,26 @@ l 327 331
 l 332 333
 f 268 335 43 g
 338 47 def main() -> None:
-352 48 ops: dict[str, Op] = {"+": Plus(), "*": Times()}
-355 49 for k, op in ops.items():
-360 50 print(k, op(3, 4), ops[k](5, 6))
-367 49 for k, op in ops.items():
-368 51 print(Box(3)(), Box("a")(), Box([1])())
-372 52 print(list(Gen()(4)))
-382 53 print(each(Dbl(), [1, 2]))
-386 54 g(Dbl()); g(Prop())
-390 55 b: Box[int] | Dbl = Box(4)
-393 56 if not isinstance(b, Dbl):
-394 57 print(b())
-397 58 d = Dbl()
-398 59 f: Callable[[int], str] = d
-399 60 fs: Callable[[int], str] | None = d
-401 61 if fs is not None:
-403 62 print(f(1), fs(2))
-408 63 h = Dbl().__call__
-411 64 print(h(3))
-f 339 413 47 main
-416 3 from abc import ABC, abstractmethod
-420 65 main()
-f 417 421 1 <module>
-425 3 from abc import ABC, abstractmethod
+346 48 ops: dict[str, Op] = {"+": Plus(), "*": Times()}
+354 49 for k, op in ops.items():
+359 50 print(k, op(3, 4), ops[k](5, 6))
+366 49 for k, op in ops.items():
+367 51 print(Box(3)(), Box("a")(), Box([1])())
+371 52 print(list(Gen()(4)))
+381 53 print(each(Dbl(), [1, 2]))
+385 54 g(Dbl()); g(Prop())
+389 55 b: Box[int] | Dbl = Box(4)
+392 56 if not isinstance(b, Dbl):
+393 57 print(b())
+396 58 d = Dbl()
+397 59 f: Callable[[int], str] = d
+398 60 fs: Callable[[int], str] | None = d
+400 61 if fs is not None:
+402 62 print(f(1), fs(2))
+407 63 h = Dbl().__call__
+410 64 print(h(3))
+f 339 412 47 main
+415 3 from abc import ABC, abstractmethod
+419 65 main()
+f 416 420 1 <module>
+424 3 from abc import ABC, abstractmethod

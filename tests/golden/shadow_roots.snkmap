@@ -104,7 +104,7 @@ f 333 339 69 made
 388 86 return total
 f 343 389 75 generators
 392 89 def withs() -> int:
-400 90 total = 0
+398 90 total = 0
 401 91 for i in range(200):
 404 92 r = Resource(str(i))
 405 93 with r as names:
@@ -298,7 +298,7 @@ f 862 879 310 text
 906 327 return out
 f 883 907 320 numbered
 910 8 import textwrap
-925 238 GLOBAL: list[str] = []
+921 238 GLOBAL: list[str] = []
 928 330 print(dead(100, Resource("first")))
 932 331 print(generators())
 935 332 print(withs())
@@ -309,6 +309,6 @@ f 883 907 320 numbered
 951 337 print(text_first(Quiet(), Mgr(), True))
 955 338 print(replaced())
 958 339 print(local(), closure(), module_var(), field(Box()))
-966 340 print(mapping(), text(), numbered())
-f 911 970 1 <module>
-974 8 import textwrap
+967 340 print(mapping(), text(), numbered())
+f 911 971 1 <module>
+975 8 import textwrap

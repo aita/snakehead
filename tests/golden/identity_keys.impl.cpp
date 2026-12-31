@@ -198,19 +198,22 @@ void snk_h_clear_RepoZd_note()
 void main()
 {
     SNK_DEF("main", 42, void);
-    SNK_ROOTS((py::stack<Node>) node_obj, (py::stack<Repo>) repo_obj, (py::shadow::ErasedWide) held,
-            (str) cached_RepoZd_load_1, (str) cached_RepoZd_load_2, (str) cached_RepoZd_load_3,
-            (str) cached_RepoZd_load_4, (::snk::functools::CacheInfo*) snk_u_2, (Int) snk_u_3,
-            (dict<Node*, Int>) seen, (list<Node*>) nodes, (Node*) counted52_39,
-            (py::shadow::ErasedWide) held_3, (Int) item_1, (set<Node*>) s, (Int) snk_u_4,
-            (Node*) item_6, (dict<std::pair<Int, str>, Int>) t, (set<Repo*>) pairs, (Int) snk_u_6,
-            (dict<Box<Int>*, str>) boxes, (py::shadow::ErasedWide) held_4);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    py::stack<Repo> repo_obj;  SNK_KEEP(repo_obj);
+    py::stack<Node> node_obj;
+    py::stack<Repo> repo_obj;
     auto held = std::tuple<Repo*, Repo*, Sub*>{py::init(py::make<Repo>(), "a"),
-            py::init(py::make<Repo>(), "a"), py::init(py::make<Sub>(), "s")};  SNK_KEEP(held);
+            py::init(py::make<Repo>(), "a"), py::init(py::make<Sub>(), "s")};
     auto& [a, b, c] = held;
+            SNK_ROOTS((py::stack<Node>) node_obj, (py::stack<Repo>) repo_obj,
+                    (py::shadow::ErasedWide) held, (str) cached_RepoZd_load_1,
+                    (str) cached_RepoZd_load_2, (str) cached_RepoZd_load_3,
+                    (str) cached_RepoZd_load_4, (::snk::functools::CacheInfo*) snk_u_2,
+                    (Int) snk_u_3, (dict<Node*, Int>) seen, (list<Node*>) nodes,
+                    (Node*) counted52_39, (py::shadow::ErasedWide) held_3, (Int) item_1,
+                    (set<Node*>) s, (Int) snk_u_4, (Node*) item_6,
+                    (dict<std::pair<Int, str>, Int>) t, (set<Repo*>) pairs, (Int) snk_u_6,
+                    (dict<Box<Int>*, str>) boxes, (py::shadow::ErasedWide) held_4);
+            SNK_KEEP(held);
     // L44: print(
     //          a.load(1), a.load(1), b.load(1), a.loads, b.loads, c.load(1), c.load(1), c.loads
     //      )
@@ -266,6 +269,7 @@ void main()
             break;
         }
     }
+            SNK_KEEP(node_obj);
     py::print(comp_2, seen.contains(node_obj.make()), py::len(seen));  SNK_GC();
     // L53: s = {nodes[0], nodes[1], nodes[0]}
     Node* item_2 = nullptr;
@@ -290,7 +294,7 @@ void main()
     set<Repo*> pairs = set<Repo*>{a, b, c};  SNK_KEEP(pairs);
     // L58: print(len(pairs), a in pairs, Repo("a") in pairs, t[(1, "a")])
     Int snk_u_6 = py::len(pairs);  SNK_KEEP(snk_u_6);
-    bool snk_u_7 = pairs.contains(a);  SNK_GC();
+    bool snk_u_7 = pairs.contains(a);  SNK_GC(); SNK_KEEP(repo_obj);
     bool snk_u_8 = pairs.contains(py::init(repo_obj.make(), "a"));  SNK_DROP(pairs); SNK_GC();
     Int item_7{};
     SNK_REQUIRE(t.item(std::pair<Int, str>{1, "a"}, item_7), 58);  SNK_DROP(t);

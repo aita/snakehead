@@ -221,19 +221,21 @@ SNK_SMALL str of_values(std::variant<V, W*> x)
 void main()
 {
     SNK_DEF("main", 118, void);
-    SNK_ROOTS((py::stack<W>) w_obj, (py::stack<Dog>) dog_obj, (py::stack<Animal>) animal_obj,
-            (str) of_values_1, (str) of_values_2, (str) union_1, (str) union_2, (str) union_3,
-            (str) object_1, (str) object_2, (str) object_3, (str) object_4, (str) object_5,
-            (str) object_6, (str) color_1, (str) color_2, (list<std::variant<Int, str>>) xs,
-            (list<str>) comp, (list<Int>) comp_2, (list<std::variant<Int, str>>) comp_3,
-            (std::variant<Int, str>) x_3, (std::variant<Int, str>) y, (std::variant<Int, str>) v);
 
-    py::stack<W> w_obj;  SNK_KEEP(w_obj);
-    py::stack<Dog> dog_obj;  SNK_KEEP(dog_obj);
-    py::stack<Animal> animal_obj;  SNK_KEEP(animal_obj);
+    py::stack<W> w_obj;
+    py::stack<Dog> dog_obj;
+    py::stack<Animal> animal_obj;
+            SNK_ROOTS((py::stack<W>) w_obj, (py::stack<Dog>) dog_obj,
+                    (py::stack<Animal>) animal_obj, (str) of_values_1, (str) of_values_2,
+                    (str) union_1, (str) union_2, (str) union_3, (str) object_1, (str) object_2,
+                    (str) object_3, (str) object_4, (str) object_5, (str) object_6, (str) color_1,
+                    (str) color_2, (list<std::variant<Int, str>>) xs, (list<str>) comp,
+                    (list<Int>) comp_2, (list<std::variant<Int, str>>) comp_3,
+                    (std::variant<Int, str>) x_3, (std::variant<Int, str>) y,
+                    (std::variant<Int, str>) v);
     // L119: print(of_values(V(1)), of_values(W("a")), is_v(V(3)))
     str of_values_1 = type_is_dynamic::of_values(std::variant<V, W*>{std::in_place_index<0>, V{1}});
-            SNK_KEEP(of_values_1); SNK_CHECK(119);
+            SNK_KEEP(of_values_1); SNK_CHECK(119); SNK_KEEP(w_obj);
     str of_values_2 = type_is_dynamic::of_values(
             std::variant<V, W*>{std::in_place_index<1>, py::init_fresh(w_obj.make(), "a")});
             SNK_KEEP(of_values_2); SNK_CHECK_GC(119);
@@ -263,7 +265,8 @@ void main()
             SNK_KEEP(object_4); SNK_CHECK_GC(121);
     str object_5 = type_is_dynamic::object_(py::box(2.5));  SNK_KEEP(object_5); SNK_CHECK_GC(121);
     str object_6 = type_is_dynamic::object_(Any());  SNK_KEEP(object_6); SNK_CHECK_GC(121);
-    py::print(object_1, object_2, object_3, object_4, object_5, object_6);  SNK_CHECK_GC(121);
+    py::print(object_1, object_2, object_3, object_4, object_5, object_6);
+            SNK_CHECK_GC(121); SNK_KEEP(animal_obj, dog_obj);
     py::print(type_is_dynamic::animal(py::init(dog_obj.make(), "Rex")),
             type_is_dynamic::animal(py::init(animal_obj.make(), "Tom")),
             type_is_dynamic::animal(nullptr));  SNK_CHECK_GC(122);

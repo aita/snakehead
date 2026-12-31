@@ -500,22 +500,23 @@ Int File::write(str s)
 void main()
 {
     SNK_DEF("main", 138, void);
-    SNK_ROOTS((py::stack<Tree>) tree_obj, (Circle*) c, (str) show_1, (Int) snk_u, (Int) snk_u_1,
-            (Dot*) d, (str) show_3, (Int) snk_u_2, (Int) snk_u_3, (Dot*) tmp_3,
-            (Dot*) self_narrowed, (Dot*) found, (Int) snk_u_5, (Dot*) self_narrowed_2, (Dot*) tmp_4,
-            (Shape*) s, (Shape*) set_scale_3, (str) show_5, (str) show_6, (Shape*) set_scale_4,
-            (Shape*) a, (list<str>) comp, (Shape*) n, (typing_self::Shape_chain*) Shape_chain_1,
-            (list<Shape*>) twins_1, (File*) f, (File*) file_1, (Resource*) self_result_3, (File*) g,
-            (Resource*) h, (File*) file_2, (Resource*) self_result_4, (Resource*) resource_1,
-            (Resource*) h_1, (list<str>) snk_u_8, (list<str>) snk_u_9, (list<str>) comp_2, (str) x,
-            (typing_self::File_lines*) File_lines_1, (Tree*) t, (Int) print_arg0,
-            (Tree*) print_arg1);
 
-    py::stack<Tree> tree_obj;  SNK_KEEP(tree_obj);
+    py::stack<Tree> tree_obj;
     // L139: c = Circle().set_scale(2.0).set_radius(5)
     Circle* circle_1 = py::init(py::make<Circle>(), "circle");  SNK_CHECK(139);
     Circle* set_scale_1 = circle_1->set_scale(2.0);  SNK_CHECK(139);
-    Circle* c = set_scale_1->set_radius(5);  SNK_KEEP(c);
+    Circle* c = set_scale_1->set_radius(5);
+            SNK_ROOTS((py::stack<Tree>) tree_obj, c, (str) show_1, (Int) snk_u, (Int) snk_u_1,
+                    (Dot*) d, (str) show_3, (Int) snk_u_2, (Int) snk_u_3, (Dot*) tmp_3,
+                    (Dot*) self_narrowed, (Dot*) found, (Int) snk_u_5, (Dot*) self_narrowed_2,
+                    (Dot*) tmp_4, (Shape*) s, (Shape*) set_scale_3, (str) show_5, (str) show_6,
+                    (Shape*) set_scale_4, (Shape*) a, (list<str>) comp, (Shape*) n,
+                    (typing_self::Shape_chain*) Shape_chain_1, (list<Shape*>) twins_1, (File*) f,
+                    (File*) file_1, (Resource*) self_result_3, (File*) g, (Resource*) h,
+                    (File*) file_2, (Resource*) self_result_4, (Resource*) resource_1,
+                    (Resource*) h_1, (list<str>) snk_u_8, (list<str>) snk_u_9, (list<str>) comp_2,
+                    (str) x, (typing_self::File_lines*) File_lines_1, (Tree*) t, (Int) print_arg0,
+                    (Tree*) print_arg1);
     // L140: print(c.show(), c.radius, c.grow().radius, c.show())
     str show_1 = c->show();  SNK_KEEP(show_1); SNK_CHECK(140);
     Int snk_u = c->radius;  SNK_KEEP(snk_u);
@@ -650,7 +651,8 @@ void main()
         py::close_generator(File_lines_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(File_lines_1, x); SNK_PASS();
     py::print(snk_u_8, snk_u_9, comp_2);  SNK_DROP(comp_2, snk_u_8, snk_u_9); SNK_CHECK_GC(157);
-    py::print(Vec{}.unit().operator+(Vec{2, 3}), Vec{1, 2}.times(3));  SNK_CHECK_GC(158);
+    py::print(Vec{}.unit().operator+(Vec{2, 3}), Vec{1, 2}.times(3));
+            SNK_CHECK_GC(158); SNK_KEEP(tree_obj);
     Tree* t = py::init_fresh(tree_obj.make(), 1,
             py::init_fresh(py::make<Tree>(), 2, nullptr, nullptr),
             py::init_fresh(py::make<Tree>(), 3,

@@ -746,6 +746,14 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_name_1{"__name__"};
+    py::stack<Sq> sq_obj;
+    static constinit const py::dyn::Site site_zip_1{"zip"};
+    static constinit const py::dyn::Site site_x_1{"x"};
+    static constinit const py::dyn::Site site_x_2{"x"};
+    static constinit const py::dyn::Site site_value_1{"value"};
+    py::stack<Seq> seq_obj;
+    py::stack<Seq> seq_obj_1;
+    py::stack<Seq> seq_obj_2;
             SNK_ROOTS_GROUPS(((py::stack<Sq>) sq_obj, (py::stack<Seq>) seq_obj,
                     (py::stack<Seq>) seq_obj_1, (py::stack<Seq>) seq_obj_2,
                     (::snk::io::StringIO*) stringio_1,
@@ -766,14 +774,6 @@ void snk_h_top()
                     (Any) tmp_14, (Any) tmp_15, (Any) tmp_17, (Any) tmp_18, (CC*) c_1, (Any) held93,
                     (CC*) c_2, (Any) held93_2, (Any) _dyncls_E2_members_1, (Any) _dyncls_E2_ONE_1,
                     (str) held96, (Any) held96_2, (Any) _dyncls_E2_ONE_3), ((Any) held96_3));
-    py::stack<Sq> sq_obj;  SNK_KEEP(sq_obj);
-    static constinit const py::dyn::Site site_zip_1{"zip"};
-    static constinit const py::dyn::Site site_x_1{"x"};
-    static constinit const py::dyn::Site site_x_2{"x"};
-    static constinit const py::dyn::Site site_value_1{"value"};
-    py::stack<Seq> seq_obj;  SNK_KEEP(seq_obj);
-    py::stack<Seq> seq_obj_1;  SNK_KEEP(seq_obj_1);
-    py::stack<Seq> seq_obj_2;  SNK_KEEP(seq_obj_2);
     py::dyn::run(py::dyn::Op(49), "abstract",
             {py::box(&Shape::descriptor),
             py::box(
@@ -885,7 +885,7 @@ void snk_h_top()
         // L43: print(e)
         str tmp_8 = py::exception_str(e);  SNK_CHECK(43); SNK_GC_WITH(tmp_8);
         py::print(tmp_8);  SNK_CHECK_GC(43);
-    } SNK_END_TRY
+    } SNK_END_TRY  SNK_KEEP(sq_obj);
     py::print(sq_obj.make()->area());  SNK_CHECK_GC(44);
     // L47: print(P().zip, P().x)
     Any held47 = py::dyn::getattr(site_zip_1, py::box(py::make<P>()));
@@ -933,7 +933,8 @@ void snk_h_top()
     Any _dyncls_Outer_E_A_4 = dynamic_shadowed_builtins::snk_u_Zudyncls_OuterZpEZd_A;
             SNK_KEEP(_dyncls_Outer_E_A_4);
     bool held53_5 = py::dyn::eq(_dyncls_Outer_E_A_4, py::box(str("a")));  SNK_CHECK_GC(53);
-    py::print_in_turn(held53, held53_2, held53_3, held53_4, held53_5);  SNK_CHECK_GC(53);
+    py::print_in_turn(held53, held53_2, held53_3, held53_4, held53_5);
+            SNK_CHECK_GC(53); SNK_KEEP(seq_obj);
     // L57: print(Seq([1, 2, 3])[1:], Seq([1, 2])[0], Seq([1])[::2])
     Seq* self_2 = py::init(seq_obj.make(),
             py::box(py::list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}));  SNK_GC();
@@ -941,10 +942,11 @@ void snk_h_top()
             py::init_rooted(py::make<::snk::_dyn_slice::slice>(),
             tuple_of<Any>{py::box(Int(1)), Any(), Any()});  SNK_KEEP(slice_1); SNK_CHECK_GC(57);
     Any tmp_12 = py::box(slice_1);  SNK_KEEP(tmp_12); SNK_CHECK_GC(57);
-    Any held57 = self_2->snk_u_ZuZugetitem_Zu(tmp_12);  SNK_KEEP(held57); SNK_CHECK(57);
+    Any held57 = self_2->snk_u_ZuZugetitem_Zu(tmp_12);
+            SNK_KEEP(held57); SNK_CHECK(57); SNK_KEEP(seq_obj_1);
     Any held57_2 = py::init(seq_obj_1.make(),
             py::box(py::list<Any>{py::box(Int(1)), py::box(Int(2))}))->snk_u_ZuZugetitem_Zu(
-            py::box(Int(0)));  SNK_KEEP(held57_2); SNK_CHECK_GC(57);
+            py::box(Int(0)));  SNK_KEEP(held57_2); SNK_CHECK_GC(57); SNK_KEEP(seq_obj_2);
     Seq* self_3 = py::init(seq_obj_2.make(), py::box(py::list<Any>{py::box(Int(1))}));  SNK_GC();
     ::snk::_dyn_slice::slice* slice_2 =
             py::init_rooted(py::make<::snk::_dyn_slice::slice>(),

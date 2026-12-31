@@ -312,8 +312,8 @@ l 170 173
 l 165 174
 f 162 175 59 chain
 178 67 def main() -> None:
-194 68 out: list[str] = []
-195 69 ts = [Thread(target=divide, args=(out, i)) for i in range(4)]
+183 68 out: list[str] = []
+184 69 ts = [Thread(target=divide, args=(out, i)) for i in range(4)]
 210 70 for t in ts:
 212 71 t.start()
 214 72 for t in ts:

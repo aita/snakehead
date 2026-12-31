@@ -28,40 +28,40 @@ constexpr const char* snk_file_ = "std_chainmap.py";
 void show()
 {
     SNK_DEF("show", 6, void);
-    SNK_ROOTS_GROUPS(((py::stack<::snk::collections::ChainMap<str, Int>>) chainmap_obj,
-            (py::stack<::snk::collections::ChainMap<Int, str>>) chainmap_obj_1,
-            (py::stack<::snk::collections::ChainMap<Int, Int>>) chainmap_obj_2,
-            (dict<str, Int>) low, (dict<str, Int>) high,
-            (::snk::collections::ChainMap<str, Int>*) cm, (Int) print_arg1, (Int) _getitem_1,
-            (Int) _getitem_2, (Int) _getitem_3, (Optional<Int>) get_1, (Optional<Int>) get_2,
-            (Optional<Int>) get_3, (list<str>) comp, (str) elt, (Iterator<str>*) generator_1,
-            (list<str>) comp_2, (str) elt_2, (Iterator<str>*) generator_2, (list<Int>) comp_3,
-            (Int) elt_3, (Iterator<Int>*) generator_3, (list<std::pair<str, Int>>) comp_4,
-            (std::pair<str, Int>) elt_4, (Iterator<std::pair<str, Int>>*) generator_4,
-            (::snk::collections::chainmap_keys<str, Int>*) print_arg0,
-            (::snk::collections::chainmap_values<str, Int>*) print_arg1_2,
-            (::snk::collections::chainmap_items<str, Int>*) print_arg2_2, (Int) print_arg3,
-            (std::pair<str, Int>) item14_8, (str) k, (Iterator<std::pair<str, Int>>*) generator_5,
-            (Iterator<str>*) generator_6, (Int) _getitem_4, (list<str>) comp_5, (str) elt_5,
-            (Iterator<str>*) generator_7, (::snk::collections::ChainMap<str, Int>*) child,
-            (Int) print_arg1_3, (Int) print_arg2_3,
-            (::snk::collections::ChainMap<str, Int>*) print_arg3_2,
-            (::snk::collections::ChainMap<str, Int>*) parents_1, (Int) print_arg0_2,
-            (::snk::collections::ChainMap<str, Int>*) print_arg1_4,
-            (::snk::collections::ChainMap<str, Int>*) copy, (Int) _getitem_5, (Int) _getitem_6,
-            (dict<str, Int>) item_1, (Int) print_arg0_3, (Int) print_arg1_5, (str) tmp_1,
-            (list<str>) tmp_2, (Int) print_arg0_4, (Int) print_arg1_6,
-            (std::pair<str, Int>) print_arg0_5, (Int) print_arg1_7, (dict<str, Int>) _as_dict_1,
-            (dict<str, Int>) snk_u, (dict<str, Int>) _as_dict_2,
-            (::snk::collections::ChainMap<str, Int>*) merged, (Int) print_arg2_4,
-            (list<Int>) comp_6, (Int) elt_6, (Iterator<Int>*) generator_8),
-            ((list<Int>) print_arg3_3));
 
-    py::stack<::snk::collections::ChainMap<str, Int>> chainmap_obj;  SNK_KEEP(chainmap_obj);
-    py::stack<::snk::collections::ChainMap<Int, str>> chainmap_obj_1;  SNK_KEEP(chainmap_obj_1);
-    py::stack<::snk::collections::ChainMap<Int, Int>> chainmap_obj_2;  SNK_KEEP(chainmap_obj_2);
-    dict<str, Int> low = dict<str, Int>{{"a", 1}, {"b", 2}};  SNK_KEEP(low);
-    dict<str, Int> high = dict<str, Int>{{"b", 20}, {"c", 30}};  SNK_KEEP(high);
+    py::stack<::snk::collections::ChainMap<str, Int>> chainmap_obj;
+    py::stack<::snk::collections::ChainMap<Int, str>> chainmap_obj_1;
+    py::stack<::snk::collections::ChainMap<Int, Int>> chainmap_obj_2;
+    dict<str, Int> low = dict<str, Int>{{"a", 1}, {"b", 2}};
+    dict<str, Int> high = dict<str, Int>{{"b", 20}, {"c", 30}};
+            SNK_ROOTS_GROUPS(((py::stack<::snk::collections::ChainMap<str, Int>>) chainmap_obj,
+                    (py::stack<::snk::collections::ChainMap<Int, str>>) chainmap_obj_1,
+                    (py::stack<::snk::collections::ChainMap<Int, Int>>) chainmap_obj_2, low, high,
+                    (::snk::collections::ChainMap<str, Int>*) cm, (Int) print_arg1,
+                    (Int) _getitem_1, (Int) _getitem_2, (Int) _getitem_3, (Optional<Int>) get_1,
+                    (Optional<Int>) get_2, (Optional<Int>) get_3, (list<str>) comp, (str) elt,
+                    (Iterator<str>*) generator_1, (list<str>) comp_2, (str) elt_2,
+                    (Iterator<str>*) generator_2, (list<Int>) comp_3, (Int) elt_3,
+                    (Iterator<Int>*) generator_3, (list<std::pair<str, Int>>) comp_4,
+                    (std::pair<str, Int>) elt_4, (Iterator<std::pair<str, Int>>*) generator_4,
+                    (::snk::collections::chainmap_keys<str, Int>*) print_arg0,
+                    (::snk::collections::chainmap_values<str, Int>*) print_arg1_2,
+                    (::snk::collections::chainmap_items<str, Int>*) print_arg2_2, (Int) print_arg3,
+                    (std::pair<str, Int>) item14_8, (str) k,
+                    (Iterator<std::pair<str, Int>>*) generator_5, (Iterator<str>*) generator_6,
+                    (Int) _getitem_4, (list<str>) comp_5, (str) elt_5, (Iterator<str>*) generator_7,
+                    (::snk::collections::ChainMap<str, Int>*) child, (Int) print_arg1_3,
+                    (Int) print_arg2_3, (::snk::collections::ChainMap<str, Int>*) print_arg3_2,
+                    (::snk::collections::ChainMap<str, Int>*) parents_1, (Int) print_arg0_2,
+                    (::snk::collections::ChainMap<str, Int>*) print_arg1_4,
+                    (::snk::collections::ChainMap<str, Int>*) copy, (Int) _getitem_5,
+                    (Int) _getitem_6, (dict<str, Int>) item_1, (Int) print_arg0_3,
+                    (Int) print_arg1_5, (str) tmp_1, (list<str>) tmp_2, (Int) print_arg0_4,
+                    (Int) print_arg1_6, (std::pair<str, Int>) print_arg0_5, (Int) print_arg1_7,
+                    (dict<str, Int>) _as_dict_1, (dict<str, Int>) snk_u,
+                    (dict<str, Int>) _as_dict_2, (::snk::collections::ChainMap<str, Int>*) merged,
+                    (Int) print_arg2_4, (list<Int>) comp_6, (Int) elt_6,
+                    (Iterator<Int>*) generator_8), ((list<Int>) print_arg3_3));
     ::snk::collections::ChainMap<str, Int>* cm =
             py::init_rooted(py::make<::snk::collections::ChainMap<str, Int>>(),
             tuple_of<dict<str, Int>>{low, high});  SNK_KEEP(cm);
@@ -213,7 +213,7 @@ void show()
             cm->new_child(Optional<dict<str, Int>>{py::some, dict<str, Int>{{"z", 0}}});
             SNK_CHECK(26);
     Int print_arg0_2 = new_child_1->snk_u_ZuZugetitem_Zu("z");
-            SNK_KEEP(print_arg0_2); SNK_CHECK(26);
+            SNK_KEEP(print_arg0_2); SNK_CHECK(26); SNK_KEEP(chainmap_obj);
     ::snk::collections::ChainMap<str, Int>* print_arg1_4 =
             py::init_rooted(chainmap_obj.make(), tuple_of<dict<str, Int>>{low})->parents();
             SNK_KEEP(print_arg1_4); SNK_DROP(low); SNK_CHECK_GC(26);
@@ -286,7 +286,8 @@ void show()
     ::snk::collections::ChainMap<str, Int>* merged = cm->snk_u_ZuZuor_Zu(dict<str, Int>{{"g", 7}});
             SNK_KEEP(merged); SNK_CHECK(53);
     cm = cm->snk_u_ZuZuior_Zu(dict<str, Int>{{"h", 8}});  SNK_KEEP(cm); SNK_CHECK(54);
-    py::print(py::text_of(merged), py::text_of(cm));  SNK_DROP(cm, merged); SNK_CHECK_GC(55);
+    py::print(py::text_of(merged), py::text_of(cm));
+            SNK_DROP(cm, merged); SNK_CHECK_GC(55); SNK_KEEP(chainmap_obj_1);
     ::snk::collections::ChainMap<Int, str>* empty =
             py::init_rooted(chainmap_obj_1.make(), tuple_of<dict<Int, str>>());  SNK_GC();
     // L57: print(empty, bool(empty), len(empty), list(empty))
@@ -307,7 +308,7 @@ void show()
     list<Int> print_arg3_3 = comp_6;  SNK_KEEP(print_arg3_3); SNK_DROP(comp_6);
     py::print(py::text_of(empty), print_arg1_8, print_arg2_4, print_arg3_3);
             SNK_DROP(print_arg3_3); SNK_CHECK_GC(57);
-    empty->snk_u_ZuZusetitem_Zu(1, "one");  SNK_CHECK(58);
+    empty->snk_u_ZuZusetitem_Zu(1, "one");  SNK_CHECK(58); SNK_KEEP(chainmap_obj_2);
     // L59: print(empty, collections.ChainMap({1: 2}))
     ::snk::collections::ChainMap<Int, Int>* print_arg1_9 =
             py::init_rooted(chainmap_obj_2.make(),

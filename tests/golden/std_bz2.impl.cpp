@@ -49,33 +49,34 @@ str tried(bytes data)
 void main()
 {
     SNK_DEF("main", 14, void);
-    SNK_ROOTS((py::stack<::snk::random::Random>) random_obj,
-            (py::stack<::snk::_bz2::BZ2Compressor>) bz2compressor_obj,
-            (py::stack<::snk::_bz2::BZ2Decompressor>) bz2decompressor_obj,
-            (py::stack<::snk::_bz2::BZ2Decompressor>) bz2decompressor_obj_1,
-            (py::stack<::snk::_bz2::BZ2Decompressor>) bz2decompressor_obj_2,
-            (py::stack<::snk::_bz2::BZ2Compressor>) bz2compressor_obj_1,
-            (py::stack<::snk::_bz2::BZ2Decompressor>) bz2decompressor_obj_3,
-            (py::stack<::snk::_bz2::BZ2Compressor>) bz2compressor_obj_2, (bytes) text,
-            (list<Int>) comp, (bytes) noise, (bytes) packed, (::snk::_bz2::BZ2Compressor*) c,
-            (::snk::_bz2::BZ2Decompressor*) d, (bytes) got, (Int) at, (py::shadow::ErasedWide) held,
-            (bytes) data, (py::shadow::ErasedWide) held_2, (Int) level, (Int) snk_u, (Int) snk_u_1,
-            (bytes) snk_u_2, (bytes) snk_u_4, (list<bytes>) comp_2, (Int) at_from_1_2,
-            (Int) at_to_1_2, (py::RangeLoop<true>) at_range_1_2, (Int) at_big_1, (bytes) tmp_1,
-            (bytes) out_, (py::RangeLoop<true>) at_range_1, (list<str>) steps, (bytes) decompress_4,
-            (bytes) decompress_5, (bytes) decompress_7, (bytes) decompress_8, (bytes) value_1,
-            (bytes) decompress_9, (str) tried_1, (str) tried_2, (str) tried_3, (str) tried_4,
-            (py::shadow::ErasedWide) held_3, (Int) at_item_1, (bytes) tmp_2, (bytes) tmp_3,
-            (str) print_arg1_2);
 
-    py::stack<::snk::random::Random> random_obj;  SNK_KEEP(random_obj);
-    py::stack<::snk::_bz2::BZ2Compressor> bz2compressor_obj;  SNK_KEEP(bz2compressor_obj);
-    py::stack<::snk::_bz2::BZ2Decompressor> bz2decompressor_obj;  SNK_KEEP(bz2decompressor_obj);
-    py::stack<::snk::_bz2::BZ2Decompressor> bz2decompressor_obj_1;  SNK_KEEP(bz2decompressor_obj_1);
-    py::stack<::snk::_bz2::BZ2Decompressor> bz2decompressor_obj_2;  SNK_KEEP(bz2decompressor_obj_2);
-    py::stack<::snk::_bz2::BZ2Compressor> bz2compressor_obj_1;  SNK_KEEP(bz2compressor_obj_1);
-    py::stack<::snk::_bz2::BZ2Decompressor> bz2decompressor_obj_3;  SNK_KEEP(bz2decompressor_obj_3);
-    py::stack<::snk::_bz2::BZ2Compressor> bz2compressor_obj_2;  SNK_KEEP(bz2compressor_obj_2);
+    py::stack<::snk::random::Random> random_obj;
+    py::stack<::snk::_bz2::BZ2Compressor> bz2compressor_obj;
+    py::stack<::snk::_bz2::BZ2Decompressor> bz2decompressor_obj;
+    py::stack<::snk::_bz2::BZ2Decompressor> bz2decompressor_obj_1;
+    py::stack<::snk::_bz2::BZ2Decompressor> bz2decompressor_obj_2;
+    py::stack<::snk::_bz2::BZ2Compressor> bz2compressor_obj_1;
+    py::stack<::snk::_bz2::BZ2Decompressor> bz2decompressor_obj_3;
+    py::stack<::snk::_bz2::BZ2Compressor> bz2compressor_obj_2;
+            SNK_ROOTS(random_obj, (py::stack<::snk::_bz2::BZ2Compressor>) bz2compressor_obj,
+                    (py::stack<::snk::_bz2::BZ2Decompressor>) bz2decompressor_obj,
+                    (py::stack<::snk::_bz2::BZ2Decompressor>) bz2decompressor_obj_1,
+                    (py::stack<::snk::_bz2::BZ2Decompressor>) bz2decompressor_obj_2,
+                    (py::stack<::snk::_bz2::BZ2Compressor>) bz2compressor_obj_1,
+                    (py::stack<::snk::_bz2::BZ2Decompressor>) bz2decompressor_obj_3,
+                    (py::stack<::snk::_bz2::BZ2Compressor>) bz2compressor_obj_2, (bytes) text,
+                    (list<Int>) comp, (bytes) noise, (bytes) packed,
+                    (::snk::_bz2::BZ2Compressor*) c, (::snk::_bz2::BZ2Decompressor*) d, (bytes) got,
+                    (Int) at, (py::shadow::ErasedWide) held, (bytes) data,
+                    (py::shadow::ErasedWide) held_2, (Int) level, (Int) snk_u, (Int) snk_u_1,
+                    (bytes) snk_u_2, (bytes) snk_u_4, (list<bytes>) comp_2, (Int) at_from_1_2,
+                    (Int) at_to_1_2, (py::RangeLoop<true>) at_range_1_2, (Int) at_big_1,
+                    (bytes) tmp_1, (bytes) out_, (py::RangeLoop<true>) at_range_1,
+                    (list<str>) steps, (bytes) decompress_4, (bytes) decompress_5,
+                    (bytes) decompress_7, (bytes) decompress_8, (bytes) value_1,
+                    (bytes) decompress_9, (str) tried_1, (str) tried_2, (str) tried_3,
+                    (str) tried_4, (py::shadow::ErasedWide) held_3, (Int) at_item_1, (bytes) tmp_2,
+                    (bytes) tmp_3, (str) print_arg1_2);
     ::snk::random::Random* rng = py::init_rooted(random_obj.make(), Optional<Int>{py::some, 11});
             SNK_CHECK_GC(15);
     bytes text = py::bytes_literal<"some text, some more text\012">() * 400;
@@ -114,6 +115,7 @@ void main()
                             SNK_DROP(snk_u_2); SNK_CHECK(21);
                 }
             }
+                    SNK_KEEP(bz2compressor_obj);
             c = py::init_rooted(bz2compressor_obj.make(), 9);  SNK_KEEP(c); SNK_CHECK(23);
             // L24: out = b"".join([c.compress(data[at:at + 7001]) for at in range(0, len(data),
             //         7001)]) + c.flush()
@@ -148,7 +150,8 @@ void main()
             }
             bytes tmp_1 = snk_u_4.join(comp_2);  SNK_KEEP(tmp_1); SNK_DROP(comp_2, snk_u_4);
             bytes flush_1 = c->flush();  SNK_CHECK(24);
-            bytes out_ = tmp_1 + flush_1;  SNK_KEEP(out_); SNK_DROP(tmp_1);
+            bytes out_ = tmp_1 + flush_1;
+                    SNK_KEEP(out_); SNK_DROP(tmp_1); SNK_KEEP(bz2decompressor_obj);
             d = py::init_rooted(bz2decompressor_obj.make());  SNK_KEEP(d); SNK_CHECK(25);
             got = py::bytes_literal<"">();  SNK_KEEP(got);
             Int at_from_1 = Int(0);
@@ -169,7 +172,8 @@ void main()
             py::print(snk_u_5, got == data, d->eof, d->needs_input, d->unused_data);
         }
     }
-    packed = ::snk::_bz2::compress(text, 9);  SNK_KEEP(packed); SNK_CHECK(30);
+    packed = ::snk::_bz2::compress(text, 9);
+            SNK_KEEP(packed); SNK_CHECK(30); SNK_KEEP(bz2decompressor_obj_1);
     d = py::init_rooted(bz2decompressor_obj_1.make());  SNK_KEEP(d); SNK_CHECK_GC(31);
     list<str> steps;  SNK_KEEP(steps);
     got = d->decompress(packed + py::bytes_literal<"after">(), 1000);
@@ -181,7 +185,7 @@ void main()
         got += decompress_3;  SNK_KEEP(got);
     }
     py::print(steps, got == text, d->unused_data, d->needs_input);
-            SNK_DROP(got, steps); SNK_CHECK_GC(37);
+            SNK_DROP(got, steps); SNK_CHECK_GC(37); SNK_KEEP(bz2decompressor_obj_2);
     d = py::init_rooted(bz2decompressor_obj_2.make());  SNK_KEEP(d); SNK_CHECK_GC(38);
     // L39: print(d.decompress(packed[:20], 0), d.decompress(packed[20:], 0), d.needs_input,
     //         d.decompress(b"") == text, d.eof)
@@ -235,13 +239,14 @@ void main()
     }
     for (std::int64_t turn = 0; turn < 7; ) {  SNK_GC_POLL(44);
         const std::int64_t turn_end_1 = py::range_block_end(turn, 7, 1);
-        for (; turn < turn_end_1; turn++) {  SNK_GC();
-            c = py::init_rooted(bz2compressor_obj_1.make(), 1);  SNK_KEEP(c); SNK_CHECK(45);
+        for (; turn < turn_end_1; turn++) {  SNK_GC(); SNK_KEEP(bz2compressor_obj_1);
+            c = py::init_rooted(bz2compressor_obj_1.make(), 1);
+                    SNK_KEEP(c); SNK_CHECK(45); SNK_KEEP(bz2decompressor_obj_3);
             d = py::init_rooted(bz2decompressor_obj_3.make());  SNK_KEEP(d); SNK_CHECK(46);
             SNK_TRY {
                 if (turn == 0) {
                     ::snk::_bz2::compress(py::bytes_literal<"">(), 0);  SNK_CHECK(49);
-                } else if (turn == 1) {
+                } else if (turn == 1) {  SNK_KEEP(bz2compressor_obj_2);
                     py::init_rooted(bz2compressor_obj_2.make(), 10);  SNK_CHECK(51);
                 } else if (turn == 2) {
                     c->flush();  SNK_CHECK(53);

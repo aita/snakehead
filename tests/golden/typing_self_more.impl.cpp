@@ -93,13 +93,13 @@ void A::init_()
 A* A::each(Int k)
 {
     SNK_DEF("each", 46, A*);
-    SNK_ROOTS((py::stack<py::fn_object<fn<void(Int)>, add_closure_0>>) add_frame,
-            (py::stack<py::fn_object<fn<A*()>, lambda_closure_1>>) lambda_frame, (Int) i_from_1,
-            (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
-    py::stack<py::fn_object<fn<void(Int)>, add_closure_0>> add_frame;  SNK_KEEP(add_frame);
-    py::stack<py::fn_object<fn<A*()>, lambda_closure_1>> lambda_frame;  SNK_KEEP(lambda_frame);
-    fn<void(Int)> add = py::in_frame(add_frame.make(add_closure_0{this}));
+    py::stack<py::fn_object<fn<void(Int)>, add_closure_0>> add_frame;
+    py::stack<py::fn_object<fn<A*()>, lambda_closure_1>> lambda_frame;
+            SNK_ROOTS(add_frame,
+                    (py::stack<py::fn_object<fn<A*()>, lambda_closure_1>>) lambda_frame,
+                    (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+    fn<void(Int)> add = py::in_frame(add_frame.make(add_closure_0{this}));  SNK_KEEP(lambda_frame);
     fn<A*()> f = py::in_frame(lambda_frame.make(lambda_closure_1{this}));
     // L50: for i in range(k):
     //          add(i)

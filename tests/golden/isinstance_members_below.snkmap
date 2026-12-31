@@ -42,6 +42,6 @@ f 108 132 55 h
 143 62 return x.name if isinstance(x, Animal) else str(x)
 f 136 152 59 one
 155 65 print(f(Dog("a")), f(Cat("b")), f(None), f(Puppy("p")))
-185 66 print(g(Dog("a")), g(Rock()), g(4), g(Cat("c")), h(Puppy("q")), h(Rock()), one(Dog("d")), one(None), one(5))
-f 156 213 1 <module>
-217 65 print(f(Dog("a")), f(Cat("b")), f(None), f(Puppy("p")))
+186 66 print(g(Dog("a")), g(Rock()), g(4), g(Cat("c")), h(Puppy("q")), h(Rock()), one(Dog("d")), one(None), one(5))
+f 156 215 1 <module>
+219 65 print(f(Dog("a")), f(Cat("b")), f(None), f(Puppy("p")))

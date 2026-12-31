@@ -46,12 +46,10 @@ SNK_SMALL void go(Base<Int>* b)
 void main()
 {
     SNK_DEF("main", 32, void);
-    SNK_ROOTS((py::stack<Free>) free_obj, (Base<Int>*) b, (fn<void()>) _call1_1,
-            (::snk::threading::Thread*) t);
 
-    py::stack<Free> free_obj;  SNK_KEEP(free_obj);
-    Base<Int>* b = py::init(py::make<Sub<C*>>(), py::init(py::make<C>(), 5));
-            SNK_KEEP(b); SNK_CHECK(33);
+    py::stack<Free> free_obj;
+    Base<Int>* b = py::init(py::make<Sub<C*>>(), py::init(py::make<C>(), 5));  SNK_CHECK(33);
+            SNK_ROOTS(free_obj, b, (fn<void()>) _call1_1, (::snk::threading::Thread*) t);
     py::print(py::load(py::init(free_obj.make(), 1)->n));  SNK_CHECK_GC(34);
     // L35: t = Thread(target=go, args=(b,))
     fn<void()> _call1_1 = ::snk::threading::_call1<Base<Int>*>(threads_unshared_fixed::go, b);

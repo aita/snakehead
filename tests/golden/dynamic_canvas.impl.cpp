@@ -193,10 +193,10 @@ Int Canvas::total()
 void main()
 {
     SNK_DEF("main", 79, void);
-    SNK_ROOTS((py::stack<Canvas>) canvas_obj, (bytes) tex, (Int) x_from_1, (Int) x_to_1,
-            (py::RangeLoop<true>) x_range_1, (Int) x_big_1);
 
-    py::stack<Canvas> canvas_obj;  SNK_KEEP(canvas_obj);
+    py::stack<Canvas> canvas_obj;
+            SNK_ROOTS(canvas_obj, (bytes) tex, (Int) x_from_1, (Int) x_to_1,
+                    (py::RangeLoop<true>) x_range_1, (Int) x_big_1);
     Canvas* c = py::init_rooted(canvas_obj.make(),
             dynamic_canvas::snk_h_default_CanvasZd_ZuZuinit_ZuZd_w,
             dynamic_canvas::snk_h_default_CanvasZd_ZuZuinit_ZuZd_h);  SNK_CHECK_GC(80);

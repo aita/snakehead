@@ -294,10 +294,10 @@ Iterator<str>* Mover::parts()
 void main()
 {
     SNK_DEF("main", 67, void);
-    SNK_ROOTS((py::stack<Mover>) mover_obj, (Player*) player_1, (Player*) p, (str) _str_1,
-            (str) _format_1, (str) part, (super_calls::Mover_parts*) Mover_parts_1);
 
-    py::stack<Mover> mover_obj;  SNK_KEEP(mover_obj);
+    py::stack<Mover> mover_obj;
+            SNK_ROOTS((py::stack<Mover>) mover_obj, (Player*) player_1, (Player*) p, (str) _str_1,
+                    (str) _format_1, (str) part, (super_calls::Mover_parts*) Mover_parts_1);
     // L68: print(Player("p", 1.0).lines())
     Player* player_1 = py::init_rooted(py::make<Player>(), "p", 1.0);
             SNK_KEEP(player_1); SNK_CHECK(68);
@@ -326,7 +326,7 @@ void main()
                 SNK_CHECK(75);
     } SNK_FINALLY {
         py::close_generator(Mover_parts_1);  SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(Mover_parts_1, part); SNK_PASS();
+    } SNK_END_GUARD  SNK_DROP(Mover_parts_1, part); SNK_PASS(); SNK_KEEP(mover_obj);
     Entity* m = py::init_rooted(mover_obj.make(), "bob", 2.0);  SNK_CHECK_GC(77);
     // L78: print(m.update(0.25), m.log)
     double update_2 = m->update(0.25);  SNK_CHECK(78);

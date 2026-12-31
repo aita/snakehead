@@ -178,21 +178,21 @@ void chain(::snk::threading::Lock* lock)
 void main()
 {
     SNK_DEF("main", 67, void);
-    SNK_ROOTS((py::stack<::snk::threading::Thread>) thread_obj, (list<str>) out_,
-            (list<::snk::threading::Thread*>) comp, (fn<void()>) _call2_1,
-            (list<::snk::threading::Thread*>) ts, (::snk::threading::Thread*) t,
-            (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
-            (py::shadow::ErasedWide) held, (str) line, (::snk::threading::Event*) gate,
-            (list<::snk::threading::Thread*>) comp_2, (fn<void()>) _call2_2,
-            (::snk::threading::Thread*) t_item_3, (::snk::threading::Thread*) t_item_4,
-            (::snk::threading::Event*) done, (fn<void()>) _call1_1, (list<Worker*>) comp_3,
-            (py::shadow::ErasedWide) held_2, (Int) n, (list<Worker*>) ws, (Worker*) w,
-            (Worker*) w_item_1, (Worker*) w_item_2, (::snk::threading::Lock*) lock,
-            (fn<void()>) _call1_2, (fn<void()>) _call1_3);
 
-    py::stack<::snk::threading::Thread> thread_obj;  SNK_KEEP(thread_obj);
-    list<str> out_;  SNK_KEEP(out_);
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    py::stack<::snk::threading::Thread> thread_obj;
+    list<str> out_;
+    list<::snk::threading::Thread*> comp;
+            SNK_ROOTS((py::stack<::snk::threading::Thread>) thread_obj, out_, comp,
+                    (fn<void()>) _call2_1, (list<::snk::threading::Thread*>) ts,
+                    (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
+                    (::snk::threading::Thread*) t_item_2, (py::shadow::ErasedWide) held, (str) line,
+                    (::snk::threading::Event*) gate, (list<::snk::threading::Thread*>) comp_2,
+                    (fn<void()>) _call2_2, (::snk::threading::Thread*) t_item_3,
+                    (::snk::threading::Thread*) t_item_4, (::snk::threading::Event*) done,
+                    (fn<void()>) _call1_1, (list<Worker*>) comp_3, (py::shadow::ErasedWide) held_2,
+                    (Int) n, (list<Worker*>) ws, (Worker*) w, (Worker*) w_item_1,
+                    (Worker*) w_item_2, (::snk::threading::Lock*) lock, (fn<void()>) _call1_2,
+                    (fn<void()>) _call1_3);
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(69);
         const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -310,7 +310,7 @@ void main()
     SNK_TRY {
         // L106: Thread(target=chain, args=(lock,)).join()
         fn<void()> _call1_3 = ::snk::threading::_call1<::snk::threading::Lock*>(
-                threads_errors::chain, lock);  SNK_KEEP(_call1_3);
+                threads_errors::chain, lock);  SNK_KEEP(_call1_3, thread_obj);
         ::snk::threading::Thread* thread_3 =
                 py::init_rooted(thread_obj.make(), _call1_3, Optional<str>{py::nothing}, "chain");
                 SNK_DROP(_call1_3); SNK_CHECK_GC(106);

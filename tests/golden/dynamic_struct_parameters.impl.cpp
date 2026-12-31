@@ -237,14 +237,13 @@ Any h(bytes d, str fmt_arg)
 
     py::Cell<str>* fmt = py::make<py::Cell<str>>();
     fmt->value = py::shaded(fmt_arg);
-            SNK_ROOTS(d, fmt, (py::stack<py::fn_object<fn<void()>, nn_closure_4>>) nn_frame,
-                    (Any) r, (fn<Any()>) g, (fn<Any()>) w, (fn<str()>) dd, (fn<double()>) ii,
-                    (Any) a, (Any) result_1, (Any) result_2, (Any) tmp_1, (Any) tmp_2,
-                    (list<Any>) comp, (Any) tmp_3, (fn<Any(Any)>) tmp_4);
-    py::stack<py::fn_object<fn<void()>, nn_closure_4>> nn_frame;  SNK_KEEP(nn_frame);
+    py::stack<py::fn_object<fn<void()>, nn_closure_4>> nn_frame;
     Any r = py::dyn::unbound();
-    fn<Any()> g = g_closure_2{};  SNK_KEEP(g);
-    fn<Any()> w = w_closure_3{};  SNK_KEEP(w);
+    fn<Any()> g = g_closure_2{};
+    fn<Any()> w = w_closure_3{};
+            SNK_ROOTS(d, fmt, nn_frame, (Any) r, g, w, (fn<str()>) dd, (fn<double()>) ii, (Any) a,
+                    (Any) result_1, (Any) result_2, (Any) tmp_1, (Any) tmp_2, (list<Any>) comp,
+                    (Any) tmp_3, (fn<Any(Any)>) tmp_4);
     fn<void()> nn = py::in_frame(nn_frame.make(nn_closure_4{fmt}));
     fn<str()> dd = dd_closure_6{};  SNK_KEEP(dd);
     fn<double()> ii = ii_closure_7{};  SNK_KEEP(ii);
@@ -340,13 +339,13 @@ SNK_SMALL Any kk(bytes d, str fmt, Any k)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<M>) m_obj, (py::stack<M>) m_obj_1, (Any) held16, (Any) held16_2, (Any) e_1,
-            (Any) held42, (Any) held42_2, (Any) acc_1, (Any) held47, (Any) acc_2, (Any) held47_2,
-            (Any) acc_3, (Any) held47_3, (Int) t_1, (Any) held52, (Any) held52_2, (Any) held57,
-            (Any) held57_2);
 
-    py::stack<M> m_obj;  SNK_KEEP(m_obj);
-    py::stack<M> m_obj_1;  SNK_KEEP(m_obj_1);
+    py::stack<M> m_obj;
+    py::stack<M> m_obj_1;
+            SNK_ROOTS((py::stack<M>) m_obj, (py::stack<M>) m_obj_1, (Any) held16, (Any) held16_2,
+                    (Any) e_1, (Any) held42, (Any) held42_2, (Any) acc_1, (Any) held47, (Any) acc_2,
+                    (Any) held47_2, (Any) acc_3, (Any) held47_3, (Int) t_1, (Any) held52,
+                    (Any) held52_2, (Any) held57, (Any) held57_2);
     ::snk::struct_::snk_h_init();
     dynamic_struct_parameters::snk_u_Zudyndef_accZd_got =
             py::stored_global<Any>(py::dyn::unbound());
@@ -405,10 +404,10 @@ void snk_h_top()
             SNK_GC_WITH(tmp_1);
     dynamic_struct_parameters::snk_u_Zudyndef_MZd_acc2Zd_got = py::stored_global<Any>(tmp_1);
             SNK_CHECK(54);
-    dynamic_struct_parameters::snk_h_set_Zudyndef_MZd_acc2Zd_got = true;
+    dynamic_struct_parameters::snk_h_set_Zudyndef_MZd_acc2Zd_got = true;  SNK_KEEP(m_obj);
     // L57: print(M().acc2(D, "<h"), M().acc2(D, "<b"))
     Any held57 = m_obj.make()->acc2(dynamic_struct_parameters::D, "<h", py::dyn::omitted_value());
-            SNK_KEEP(held57); SNK_CHECK_GC(57);
+            SNK_KEEP(held57); SNK_CHECK_GC(57); SNK_KEEP(m_obj_1);
     Any held57_2 = m_obj_1.make()->acc2(dynamic_struct_parameters::D, "<b",
             py::dyn::omitted_value());  SNK_KEEP(held57_2); SNK_CHECK_GC(57);
     py::print_in_turn(held57, held57_2);  SNK_DROP(held57_2, held57); SNK_CHECK_GC(57);

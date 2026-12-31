@@ -194,14 +194,14 @@ SNK_SMALL str through(Half* h)
 void main()
 {
     SNK_DEF("main", 101, void);
-    SNK_ROOTS((py::stack<Loud>) loud_obj, (py::stack<Some<Int>>) some_obj,
-            (py::shadow::ErasedWide) held, (str) through_1, (str) both_1);
 
-    py::stack<Loud> loud_obj;  SNK_KEEP(loud_obj);
-    py::stack<Some<Int>> some_obj;  SNK_KEEP(some_obj);
+    py::stack<Loud> loud_obj;
+    py::stack<Some<Int>> some_obj;
     auto held = std::pair<Square*, Fixed*>{py::init(py::make<Square>(), 3.0), py::make<Fixed>()};
-            SNK_KEEP(held);
     auto& [square, fixed] = held;
+            SNK_ROOTS((py::stack<Loud>) loud_obj, (py::stack<Some<Int>>) some_obj,
+                    (py::shadow::ErasedWide) held, (str) through_1, (str) both_1);
+            SNK_KEEP(held);
     // L104: print(total([square, Loud(1.0), Direct()]))
     double total_1 = protocol_left_out::total(
             list<Shape*>{py::make<Shape_of<Square*>>(square),
@@ -209,13 +209,14 @@ void main()
             py::make<Shape_of<Direct*>>(py::init(py::make<Direct>()))});  SNK_CHECK(104);
     py::print(total_1);  SNK_GC();
     // L105: print(through(square), through(Loud(2.0)), square.name)
-    str through_1 = protocol_left_out::through(square);  SNK_KEEP(through_1); SNK_CHECK(105);
+    str through_1 = protocol_left_out::through(square);
+            SNK_KEEP(through_1); SNK_CHECK(105); SNK_KEEP(loud_obj);
     str through_2 = protocol_left_out::through(py::init(loud_obj.make(), 2.0));
             SNK_CHECK(105); SNK_GC_WITH(through_2);
     py::print(through_1, through_2, square->name);  SNK_DROP(through_1); SNK_CHECK_GC(105);
     fixed->shut();
     // L107: print(fixed.both(), Some(3).get())
-    str both_1 = fixed->both();  SNK_KEEP(both_1); SNK_CHECK(107);
+    str both_1 = fixed->both();  SNK_KEEP(both_1); SNK_CHECK(107); SNK_KEEP(some_obj);
     py::print(both_1, py::init(some_obj.make(), 3)->get());  SNK_DROP(both_1); SNK_CHECK_GC(107);
 }
 

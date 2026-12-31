@@ -304,12 +304,12 @@ void others(tuple_of<Int> t, std::tuple<Int, str, double> u, dict<str, Int> d)
 void targets()
 {
     SNK_DEF("targets", 53, void);
-    SNK_ROOTS((py::stack<P>) p_obj, (list<Int>) xs, (list<Int>) unpacked57_4, (Int) unpacked57,
-            (list<Int>) unpacked57_2, (list<list<Int>>) unpacked59_4, (list<list<Int>>) _,
-            (list<double>) fl, (std::tuple<Int, double, double>) unpacked61_4, (Int) x4,
-            (list<Int>) rest, (list<Int>) unpacked64_4);
 
-    py::stack<P> p_obj;  SNK_KEEP(p_obj);
+    py::stack<P> p_obj;
+            SNK_ROOTS(p_obj, (list<Int>) xs, (list<Int>) unpacked57_4, (Int) unpacked57,
+                    (list<Int>) unpacked57_2, (list<list<Int>>) unpacked59_4, (list<list<Int>>) _,
+                    (list<double>) fl, (std::tuple<Int, double, double>) unpacked61_4, (Int) x4,
+                    (list<Int>) rest, (list<Int>) unpacked64_4);
     P* p = py::init_rooted(p_obj.make(), list<Int>{1, 2, 3});  SNK_CHECK_GC(54);
     py::print(p->a, p->b);  SNK_CHECK_GC(55);
     list<Int> xs{10, 20, 30};  SNK_KEEP(xs);

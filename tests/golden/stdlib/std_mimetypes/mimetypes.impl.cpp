@@ -665,14 +665,13 @@ namespace snk::mimetypes {
 Optional<dict<str, str>> read_mime_types(str file)
 {
     SNK_LIB_FRAME(Optional<dict<str, str>>);
-    SNK_ROOTS_IN(py::ctx(), file, (py::stack<MimeTypes>) mimetypes_obj,
-            (Optional<dict<str, str>>) result, (::snk::io::TextIOWrapper*) f,
-            (py::shadow::ErasedWide) held);
 
-    py::stack<MimeTypes> mimetypes_obj;  SNK_KEEP(mimetypes_obj);
-    Optional<dict<str, str>> result = {};  SNK_KEEP(result);
+    py::stack<MimeTypes> mimetypes_obj;
+    Optional<dict<str, str>> result = {};
     bool returning = false;
-    ::snk::io::TextIOWrapper* f;
+    ::snk::io::TextIOWrapper* f = nullptr;
+            SNK_ROOTS_IN(py::ctx(), file, (py::stack<MimeTypes>) mimetypes_obj, result, f,
+                    (py::shadow::ErasedWide) held);
     SNK_TRY {
         // L613: f = open(file, encoding='utf-8')
         std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
@@ -695,6 +694,7 @@ Optional<dict<str, str>> read_mime_types(str file)
     {
         auto&& held = f;  SNK_KEEP(held);
         SNK_WITH(held, 616, ::snk::io::TextIOWrapper*) {
+                    SNK_KEEP(mimetypes_obj);
             MimeTypes* db = py::init_rooted(mimetypes_obj.make(), Optional<list<str>>{py::nothing},
                     true);  SNK_CHECK(617);
             db->readfp(f, true);  SNK_CHECK(618);

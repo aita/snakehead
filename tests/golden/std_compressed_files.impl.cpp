@@ -116,27 +116,28 @@ str lambda_closure_4::operator()()
 void reading(str name, ::snk::io::BufferedIOBase* f)
 {
     SNK_DEF("reading", 24, void);
-    SNK_ROOTS(name, f, (py::stack<py::fn_object<fn<str()>, lambda_closure_0>>) lambda_frame,
-            (py::stack<py::fn_object<fn<str()>, lambda_closure_1>>) lambda_frame_1,
-            (py::stack<py::fn_object<fn<str()>, lambda_closure_2>>) lambda_frame_2,
-            (py::stack<py::fn_object<fn<str()>, lambda_closure_3>>) lambda_frame_3,
-            (py::stack<py::fn_object<fn<str()>, lambda_closure_4>>) lambda_frame_4, (bytes) read_1,
-            (bytes) read_2, (Int) tell_2, (bytes) readline_1, (bytes) readline_2, (Int) tell_3,
-            (Int) snk_u, (Int) seek_1, (bytes) read_3, (Int) seek_2, (bytes) readline_3,
-            (Int) seek_3, (bytes) read_4, (Int) seek_4, (bytes) read_5, (bytes) read_6,
-            (bytes) read1_2, (bytes) readline_4, (Int) tell_6, (Int) seek_5, (Int) seek_6,
-            (bytearray) buffer, (Int) readinto_1, (Int) snk_u_1, (Int) n, (Int) size, (bytes) line,
-            (Iterator<bytes>*) generator_1, (bytes) read_9, (str) shown_1, (str) shown_2,
-            (str) shown_4);
 
-    py::stack<py::fn_object<fn<str()>, lambda_closure_0>> lambda_frame;  SNK_KEEP(lambda_frame);
-    py::stack<py::fn_object<fn<str()>, lambda_closure_1>> lambda_frame_1;  SNK_KEEP(lambda_frame_1);
-    py::stack<py::fn_object<fn<str()>, lambda_closure_2>> lambda_frame_2;  SNK_KEEP(lambda_frame_2);
-    py::stack<py::fn_object<fn<str()>, lambda_closure_3>> lambda_frame_3;  SNK_KEEP(lambda_frame_3);
-    py::stack<py::fn_object<fn<str()>, lambda_closure_4>> lambda_frame_4;  SNK_KEEP(lambda_frame_4);
+    py::stack<py::fn_object<fn<str()>, lambda_closure_0>> lambda_frame;
+    py::stack<py::fn_object<fn<str()>, lambda_closure_1>> lambda_frame_1;
+    py::stack<py::fn_object<fn<str()>, lambda_closure_2>> lambda_frame_2;
+    py::stack<py::fn_object<fn<str()>, lambda_closure_3>> lambda_frame_3;
+    py::stack<py::fn_object<fn<str()>, lambda_closure_4>> lambda_frame_4;
     // L26: print(name, f.readable(), f.writable(), f.seekable(), f.closed, f.tell())
     bool readable_1 = f->readable();  SNK_CHECK(26);
     bool writable_1 = f->writable();  SNK_CHECK(26);
+            SNK_ROOTS(name, f, (py::stack<py::fn_object<fn<str()>, lambda_closure_0>>) lambda_frame,
+                    (py::stack<py::fn_object<fn<str()>, lambda_closure_1>>) lambda_frame_1,
+                    (py::stack<py::fn_object<fn<str()>, lambda_closure_2>>) lambda_frame_2,
+                    (py::stack<py::fn_object<fn<str()>, lambda_closure_3>>) lambda_frame_3,
+                    (py::stack<py::fn_object<fn<str()>, lambda_closure_4>>) lambda_frame_4,
+                    (bytes) read_1, (bytes) read_2, (Int) tell_2, (bytes) readline_1,
+                    (bytes) readline_2, (Int) tell_3, (Int) snk_u, (Int) seek_1, (bytes) read_3,
+                    (Int) seek_2, (bytes) readline_3, (Int) seek_3, (bytes) read_4, (Int) seek_4,
+                    (bytes) read_5, (bytes) read_6, (bytes) read1_2, (bytes) readline_4,
+                    (Int) tell_6, (Int) seek_5, (Int) seek_6, (bytearray) buffer, (Int) readinto_1,
+                    (Int) snk_u_1, (Int) n, (Int) size, (bytes) line,
+                    (Iterator<bytes>*) generator_1, (bytes) read_9, (str) shown_1, (str) shown_2,
+                    (str) shown_4);
     bool seekable_1 = f->seekable();  SNK_CHECK(26);
     bool closed_1 = f->closed();  SNK_CHECK(26);
     Int tell_1 = f->tell();  SNK_CHECK(26);
@@ -219,24 +220,24 @@ void reading(str name, ::snk::io::BufferedIOBase* f)
     // L42: print(f.read(20) == TEXT[299990:300010])
     bytes read_9 = f->read(Optional<Int>{py::some, 20});  SNK_KEEP(read_9); SNK_CHECK(42);
     py::print(read_9 == std_compressed_files::TEXT_.slice(299990, 300010));
-            SNK_DROP(read_9); SNK_GC();
+            SNK_DROP(read_9); SNK_GC(); SNK_KEEP(lambda_frame);
     // L43: print(shown(lambda: str(f.write(b"x"))) != "", shown(lambda: str(f.seek(0, 5))),
     //         shown(lambda: str(f.read(-2))))
     str shown_1 = std_compressed_files::shown(py::in_frame(lambda_frame.make(lambda_closure_0{f})));
-            SNK_KEEP(shown_1); SNK_CHECK(43);
+            SNK_KEEP(shown_1); SNK_CHECK(43); SNK_KEEP(lambda_frame_1);
     str shown_2 = std_compressed_files::shown(
             py::in_frame(lambda_frame_1.make(lambda_closure_1{f})));
-            SNK_KEEP(shown_2); SNK_CHECK(43);
+            SNK_KEEP(shown_2); SNK_CHECK(43); SNK_KEEP(lambda_frame_2);
     str shown_3 = std_compressed_files::shown(
             py::in_frame(lambda_frame_2.make(lambda_closure_2{f})));  SNK_CHECK(43);
     py::print(shown_1 != "", shown_2, shown_3);  SNK_DROP(shown_1, shown_2); SNK_CHECK_GC(43);
     f->close();  SNK_CHECK(44);
     f->close();  SNK_CHECK(45);
     // L46: print(f.closed, shown(lambda: str(f.read(1))), shown(lambda: str(f.tell())))
-    bool closed_2 = f->closed();  SNK_CHECK(46);
+    bool closed_2 = f->closed();  SNK_CHECK(46); SNK_KEEP(lambda_frame_3);
     str shown_4 = std_compressed_files::shown(
             py::in_frame(lambda_frame_3.make(lambda_closure_3{f})));
-            SNK_KEEP(shown_4); SNK_CHECK(46);
+            SNK_KEEP(shown_4); SNK_CHECK(46); SNK_KEEP(lambda_frame_4);
     str shown_5 = std_compressed_files::shown(
             py::in_frame(lambda_frame_4.make(lambda_closure_4{f})));  SNK_CHECK(46);
     py::print(closed_2, shown_4, shown_5);  SNK_DROP(shown_4); SNK_CHECK_GC(46);
@@ -294,27 +295,26 @@ void cut(str name, bytes whole, fn<bytes(bytes)> again)
     SNK_DEF("cut", 49, void);
 
     py::Cell<bytes>* part = py::make<py::Cell<bytes>>();
-            SNK_ROOTS(name, whole, again, part,
-                    (py::stack<py::fn_object<fn<str()>, lambda_closure_5>>) lambda_frame,
+    py::stack<py::fn_object<fn<str()>, lambda_closure_5>> lambda_frame;
+    py::stack<py::fn_object<fn<str()>, lambda_closure_6>> lambda_frame_1;
+    py::stack<py::fn_object<fn<str()>, lambda_closure_7>> lambda_frame_2;
+    py::stack<py::fn_object<fn<str()>, lambda_closure_8>> lambda_frame_3;
+    py::stack<py::fn_object<fn<str()>, lambda_closure_9>> lambda_frame_4;
+            SNK_ROOTS(name, whole, again, part, lambda_frame,
                     (py::stack<py::fn_object<fn<str()>, lambda_closure_6>>) lambda_frame_1,
                     (py::stack<py::fn_object<fn<str()>, lambda_closure_7>>) lambda_frame_2,
                     (py::stack<py::fn_object<fn<str()>, lambda_closure_8>>) lambda_frame_3,
                     (py::stack<py::fn_object<fn<str()>, lambda_closure_9>>) lambda_frame_4,
                     (str) shown_1, (str) shown_2, (py::shadow::ErasedWide) held, (bytes) part_value,
                     (str) shown_5, (list<str>) tmp_1);
-    py::stack<py::fn_object<fn<str()>, lambda_closure_5>> lambda_frame;  SNK_KEEP(lambda_frame);
-    py::stack<py::fn_object<fn<str()>, lambda_closure_6>> lambda_frame_1;  SNK_KEEP(lambda_frame_1);
-    py::stack<py::fn_object<fn<str()>, lambda_closure_7>> lambda_frame_2;  SNK_KEEP(lambda_frame_2);
-    py::stack<py::fn_object<fn<str()>, lambda_closure_8>> lambda_frame_3;  SNK_KEEP(lambda_frame_3);
-    py::stack<py::fn_object<fn<str()>, lambda_closure_9>> lambda_frame_4;  SNK_KEEP(lambda_frame_4);
     // L50: print(name, shown(lambda: str(len(again(whole)))), shown(lambda: str(len(again(whole +
     //         whole)))), shown(lambda: str(again(b""))))
     str shown_1 = std_compressed_files::shown(
             py::in_frame(lambda_frame.make(lambda_closure_5{again, whole})));
-            SNK_KEEP(shown_1); SNK_CHECK(50);
+            SNK_KEEP(shown_1); SNK_CHECK(50); SNK_KEEP(lambda_frame_1);
     str shown_2 = std_compressed_files::shown(
             py::in_frame(lambda_frame_1.make(lambda_closure_6{again, whole})));
-            SNK_KEEP(shown_2); SNK_CHECK(50);
+            SNK_KEEP(shown_2); SNK_CHECK(50); SNK_KEEP(lambda_frame_2);
     str shown_3 = std_compressed_files::shown(
             py::in_frame(lambda_frame_2.make(lambda_closure_7{again})));  SNK_CHECK(50);
     py::print(name, shown_1, shown_2, shown_3);  SNK_DROP(name, shown_1, shown_2); SNK_CHECK_GC(50);
@@ -323,7 +323,7 @@ void cut(str name, bytes whole, fn<bytes(bytes)> again)
                 whole.slice(0, -1), whole.slice(0, 3), whole.slice(0, 1)};
                 SNK_KEEP(held); SNK_GC();
         for (bytes part_value : held) {  SNK_KEEP(part_value); SNK_GC_POLL(51);
-            part->value = py::stored<bytes>(part, part_value);
+            part->value = py::stored<bytes>(part, part_value);  SNK_KEEP(lambda_frame_3);
             // L52: print("  cut:", shown(lambda: str(again(part))))
             str shown_4 = std_compressed_files::shown(
                     py::in_frame(lambda_frame_3.make(lambda_closure_8{again, part})));
@@ -331,7 +331,7 @@ void cut(str name, bytes whole, fn<bytes(bytes)> again)
             py::print("  cut:", shown_4);  SNK_CHECK(52);
         }
     }
-            SNK_DROP(part);
+            SNK_DROP(part); SNK_KEEP(lambda_frame_4);
     // L53: print("  no such file:", shown(lambda: str(again(b"no such file at all, and
     //         longer"))).split(":")[0])
     str shown_5 = std_compressed_files::shown(
@@ -558,6 +558,15 @@ void main()
 
     py::Cell<bytearray>* wrong = py::make<py::Cell<bytearray>>();
     py::Cell<::snk::gzip::GzipFile*>* g = py::make<py::Cell<::snk::gzip::GzipFile*>>();
+    py::stack<py::fn_object<fn<str()>, lambda_closure_14>> lambda_frame;
+    py::stack<py::fn_object<fn<str()>, lambda_closure_15>> lambda_frame_1;
+    py::stack<py::fn_object<fn<str()>, lambda_closure_16>> lambda_frame_2;
+    py::stack<py::fn_object<fn<str()>, lambda_closure_17>> lambda_frame_3;
+    py::stack<py::fn_object<fn<str()>, lambda_closure_18>> lambda_frame_4;
+    py::stack<py::fn_object<fn<str()>, lambda_closure_19>> lambda_frame_5;
+    py::stack<py::fn_object<fn<str()>, lambda_closure_20>> lambda_frame_6;
+    py::stack<::snk::tempfile::TemporaryDirectory> temporarydirectory_obj;
+    py::stack<::snk::pathlib::Path> path_obj;
             SNK_ROOTS_GROUPS(
                     (wrong, g,
                     (py::stack<py::fn_object<fn<str()>, lambda_closure_14>>) lambda_frame,
@@ -615,22 +624,6 @@ void main()
                     (::snk::compression::zstd::ZstdFile*) closed_zstd,
                     (::snk::compression::zstd::ZstdFile*) zstdfile_3,
                     (::snk::compression::zstd::ZstdFile*) closed_zstd_1));
-    py::stack<py::fn_object<fn<str()>, lambda_closure_14>> lambda_frame;  SNK_KEEP(lambda_frame);
-    py::stack<py::fn_object<fn<str()>, lambda_closure_15>> lambda_frame_1;
-            SNK_KEEP(lambda_frame_1);
-    py::stack<py::fn_object<fn<str()>, lambda_closure_16>> lambda_frame_2;
-            SNK_KEEP(lambda_frame_2);
-    py::stack<py::fn_object<fn<str()>, lambda_closure_17>> lambda_frame_3;
-            SNK_KEEP(lambda_frame_3);
-    py::stack<py::fn_object<fn<str()>, lambda_closure_18>> lambda_frame_4;
-            SNK_KEEP(lambda_frame_4);
-    py::stack<py::fn_object<fn<str()>, lambda_closure_19>> lambda_frame_5;
-            SNK_KEEP(lambda_frame_5);
-    py::stack<py::fn_object<fn<str()>, lambda_closure_20>> lambda_frame_6;
-            SNK_KEEP(lambda_frame_6);
-    py::stack<::snk::tempfile::TemporaryDirectory> temporarydirectory_obj;
-            SNK_KEEP(temporarydirectory_obj);
-    py::stack<::snk::pathlib::Path> path_obj;  SNK_KEEP(path_obj);
     // L57: reading("gzip", gzip.GzipFile(fileobj=io.BytesIO(gzip.compress(TEXT, mtime=0))))
     bytes compress_1 = ::snk::_gzip::compress(std_compressed_files::TEXT_, 9,
             Optional<double>{py::some, 0.0});  SNK_KEEP(compress_1); SNK_CHECK(57);
@@ -723,7 +716,7 @@ void main()
     bytes _snk_then_close_read_2 = tmp_2->_snk_then_close_read(Optional<Int>{py::some, -1});
             SNK_DROP(tmp_2); SNK_CHECK(68);
     bool snk_u_1 = _snk_then_close_read_2 == small;
-    py::print(snk_u, snk_u_1);  SNK_GC();
+    py::print(snk_u, snk_u_1);  SNK_GC(); SNK_KEEP(lambda_frame);
     // L69: print(shown(lambda: str(zstd.open(io.BytesIO(zstd.compress(small) + b"and
     //         more")).read())))
     str shown_1 = std_compressed_files::shown(
@@ -744,7 +737,8 @@ void main()
             "GzipFile|TextIOWrapper");  SNK_KEEP(tmp_3); SNK_CHECK_GC(71);
     bytes _snk_then_close_read_3 = tmp_3->_snk_then_close_read(Optional<Int>{py::some, -1});
             SNK_KEEP(_snk_then_close_read_3); SNK_DROP(tmp_3); SNK_CHECK(71);
-    bytes value_1 = small * 2;  SNK_KEEP(value_1); SNK_DROP(small); SNK_CHECK_GC(71);
+    bytes value_1 = small * 2;
+            SNK_KEEP(value_1); SNK_DROP(small); SNK_CHECK_GC(71); SNK_KEEP(lambda_frame_1);
     str shown_2 = std_compressed_files::shown(
             py::in_frame(lambda_frame_1.make(lambda_closure_15{packed})));  SNK_CHECK(71);
     py::print(_snk_then_close_read_3 == value_1, shown_2);
@@ -757,7 +751,7 @@ void main()
             bytearray target_1 = wrong->value;
             Int item_1{};
             SNK_REQUIRE(target_1.item(at, item_1), 74);
-            SNK_REQUIRE(target_1.put(at, item_1 ^ Int(1)), 74);
+            SNK_REQUIRE(target_1.put(at, item_1 ^ Int(1)), 74);  SNK_KEEP(lambda_frame_2);
             // L75: print(shown(lambda: str(gzip.open(io.BytesIO(bytes(wrong))).read())))
             str shown_3 = std_compressed_files::shown(
                     py::in_frame(lambda_frame_2.make(lambda_closure_16{wrong})));  SNK_CHECK(75);
@@ -798,13 +792,13 @@ void main()
         g->value->seek(5, 1);  SNK_CHECK(82);
         // L83: print(g.tell(), shown(lambda: str(g.seek(3))), shown(lambda: str(g.seek(0, 2))),
         //         shown(lambda: str(g.read())))
-        Int tell_2 = g->value->tell();  SNK_KEEP(tell_2); SNK_CHECK(83);
+        Int tell_2 = g->value->tell();  SNK_KEEP(tell_2); SNK_CHECK(83); SNK_KEEP(lambda_frame_3);
         str shown_4 = std_compressed_files::shown(
                 py::in_frame(lambda_frame_3.make(lambda_closure_17{g})));
-                SNK_KEEP(shown_4); SNK_CHECK(83);
+                SNK_KEEP(shown_4); SNK_CHECK(83); SNK_KEEP(lambda_frame_4);
         str shown_5 = std_compressed_files::shown(
                 py::in_frame(lambda_frame_4.make(lambda_closure_18{g})));
-                SNK_KEEP(shown_5); SNK_CHECK(83);
+                SNK_KEEP(shown_5); SNK_CHECK(83); SNK_KEEP(lambda_frame_5);
         str shown_6 = std_compressed_files::shown(
                 py::in_frame(lambda_frame_5.make(lambda_closure_19{g})));  SNK_CHECK(83);
         py::print(tell_2, shown_4, shown_5, shown_6);  SNK_DROP(shown_4, shown_5); SNK_CHECK_GC(83);
@@ -828,7 +822,7 @@ void main()
     Optional<Int> mtime_1 = back->mtime();  SNK_KEEP(mtime_1); SNK_CHECK(86);
     bytes read_1 = back->read(Optional<Int>{py::some, -1});  SNK_KEEP(read_1); SNK_CHECK(86);
     Optional<Int> mtime_2 = back->mtime();  SNK_KEEP(mtime_2); SNK_CHECK(86);
-    bytes peek_1 = back->peek(1);  SNK_KEEP(peek_1); SNK_CHECK(86);
+    bytes peek_1 = back->peek(1);  SNK_KEEP(peek_1); SNK_CHECK(86); SNK_KEEP(lambda_frame_6);
     str shown_7 = std_compressed_files::shown(
             py::in_frame(lambda_frame_6.make(lambda_closure_20{back})));
             SNK_KEEP(shown_7); SNK_CHECK(86);
@@ -866,7 +860,7 @@ void main()
         bytes getvalue_5 = odd->getvalue();  SNK_CHECK(93);
         bool snk_u_5 = py::len(getvalue_5) > 10;
         py::print(snk_u_4, snk_u_5);  SNK_DROP(snk_u_4); SNK_GC();
-    } SNK_END_WITH  SNK_DROP(odd); SNK_PASS();
+    } SNK_END_WITH  SNK_DROP(odd); SNK_PASS(); SNK_KEEP(temporarydirectory_obj);
 
     // L95: with tempfile.TemporaryDirectory() as folder:
     //          path = pathlib.Path(folder) / "words"
@@ -961,7 +955,7 @@ void main()
             std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
             std::in_place_index<2>}, false, true);  SNK_CHECK_GC(95);
     SNK_WITH(temporarydirectory_1, 95, str folder) {
-                SNK_KEEP(folder);
+                SNK_KEEP(folder, path_obj);
         // L96: path = pathlib.Path(folder) / "words"
         ::snk::pathlib::Path* path_1 = py::init_rooted(path_obj.make(),
                 tuple_of<std::variant<::snk::snakehead_files::PathLike*, ::snk::pathlib::PurePath*,

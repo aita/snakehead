@@ -3229,104 +3229,104 @@ f 292 299 127 <lambda>
 301 134 attempt("rmtree none", lambda: removed(ROOT + "/none"))
 f 302 309 134 <lambda>
 312 52 def main() -> None:
-350 53 shutil.rmtree(ROOT, ignore_errors=True)
-352 54 a = ROOT + "/a.txt"
-353 55 write(a, "first\n" * 1000)
-355 56 print(shutil.copyfile(a, ROOT + "/b.txt"), os.path.getsize(ROOT + "/b.txt"))
-363 57 os.mkdir(ROOT + "/dir")
-367 58 print(shutil.copy(a, ROOT + "/dir").replace("\\", "/"), sorted(os.listdir(ROOT + "/dir")))
-378 59 os.utime(a, (1000000000, 1000000001.5))
-383 60 print(shutil.copy2(a, ROOT + "/c.txt"), os.stat(ROOT + "/c.txt").st_mtime)
-392 61 if sys.platform != "win32":
-393 62 os.chmod(a, 0o640)
-395 63 shutil.copymode(a, ROOT + "/b.txt")
-399 64 shutil.copystat(a, ROOT + "/c.txt")
-404 65 print(oct(os.stat(ROOT + "/b.txt").st_mode), oct(os.stat(ROOT + "/c.txt").st_mode))
-418 66 attempt("same", lambda: shutil.copyfile(a, a))
-420 67 attempt("none", lambda: shutil.copyfile(ROOT + "/none", ROOT + "/x"))
-421 68 attempt("no directory", lambda: shutil.copyfile(a, ROOT + "/none/x"))
-423 69 write(ROOT + "/empty", "")
-426 70 print(shutil.copyfile(ROOT + "/empty", ROOT + "/empty2"), os.path.getsize(ROOT + "/empty2"))
-436 72 one = io.BytesIO(b"bytes" * 3)
-438 73 two = io.BytesIO()
-440 74 shutil.copyfileobj(one, two, 4)
-445 75 print(two.getvalue())
-447 76 text = io.StringIO("text" * 3)
-450 77 text2 = io.StringIO()
-452 78 shutil.copyfileobj(text, text2)
-457 79 print(text2.getvalue())
-460 81 src = ROOT + "/src"
-462 82 for name in ["one.py", "two.txt", "sub/three.py", "sub/deep/four.txt", "skip/five.py", "n.pyc"]:
-467 83 write(src + "/" + name, name)
-471 84 print(shutil.copytree(src, ROOT + "/dst"), tree(ROOT + "/dst"))
-479 85 attempt("again", lambda: shutil.copytree(src, ROOT + "/dst"))
-482 86 print(shutil.copytree(src, ROOT + "/dst", dirs_exist_ok=True))
-489 87 shutil.copytree(src, ROOT + "/some", ignore=shutil.ignore_patterns("*.pyc", "skip"))
-497 88 print(tree(ROOT + "/some"))
-500 89 shutil.copytree(ROOT + "/src/sub/deep", ROOT + "/by", copy_function=copy_there)
-505 90 if sys.platform != "win32":
-506 91 os.symlink("one.py", src + "/link")
-510 92 os.symlink("sub", src + "/linkdir")
-514 93 os.symlink("nowhere", src + "/dangling")
-518 94 shutil.copytree(src, ROOT + "/links", symlinks=True)
-525 95 print(sorted(os.listdir(ROOT + "/links")), os.readlink(ROOT + "/links/link"), os.path.islink(ROOT + "/links/linkdir"))
-537 96 attempt("dangling", lambda: shutil.copytree(src, ROOT + "/links2"))
-539 97 shutil.copytree(src, ROOT + "/links3", ignore_dangling_symlinks=True)
-546 98 print(os.path.isfile(ROOT + "/links3/link"), os.path.islink(ROOT + "/links3/link"), sorted(os.listdir(ROOT + "/links3")))
-558 99 try:
-559 100 shutil.rmtree(src + "/linkdir")
-l 559 561
-562 102 print("rmtree of a link", type(e).__name__)
-l 562 563
-564 103 attempt("rmtree of a file", lambda: removed(a))
-566 104 shutil.rmtree(src + "/linkdir", onexc=failed)
-569 105 shutil.rmtree(ROOT + "/links")
-573 106 print(sorted(os.listdir(src + "/sub")))
-582 108 print(shutil.move(ROOT + "/b.txt", ROOT + "/moved.txt"), os.path.exists(ROOT + "/b.txt"))
-592 109 print(shutil.move(ROOT + "/moved.txt", ROOT + "/dir").replace("\\", "/"))
-598 110 write(ROOT + "/moved.txt", "x")
-599 111 attempt("move over", lambda: shutil.move(ROOT + "/moved.txt", ROOT + "/dir"))
-602 112 print(shutil.move(ROOT + "/some/", ROOT + "/dir").replace("\\", "/"), tree(ROOT + "/dir/some"))
-611 113 attempt("into itself", lambda: shutil.move(ROOT + "/dir", ROOT + "/dir/some"))
-613 115 if sys.platform != "win32":
-614 117 for name in ["a", "b/x", "b/y", "c/z", "d/in/w", "e"]:
-618 118 write(ROOT + "/fixed/" + name, name)
-622 119 for name in ["b", "d/in"]:
-626 120 os.chmod(ROOT + "/fixed/" + name, 0o500)
-631 121 write(ROOT + "/stuck/b/x", "x")
-632 122 os.chmod(ROOT + "/stuck/b", 0o500)
-634 123 attempt("stuck", lambda: removed(ROOT + "/stuck"))   # (one failure: which is first is the system's order)
-637 124 if os.path.exists(ROOT + "/stuck"):
-641 125 os.chmod(ROOT + "/stuck/b", 0o700)
-645 126 told: list[str] = []
-646 127 shutil.rmtree(ROOT + "/fixed", onexc=lambda function, path, e: told.append(f"{path} {type(e).__name__} {e}"))
-649 128 print(sorted(told))
-655 129 if os.path.exists(ROOT + "/fixed"):
-660 130 print(tree(ROOT + "/fixed"))
-663 131 for name in ["b", "d/in"]:
-669 132 if os.path.exists(ROOT + "/fixed/" + name):
-674 133 os.chmod(ROOT + "/fixed/" + name, 0o700)
-684 134 attempt("rmtree none", lambda: removed(ROOT + "/none"))
-685 135 shutil.rmtree(ROOT + "/none", ignore_errors=True)
-687 136 shutil.rmtree(ROOT + "/none", onexc=failed)
-691 138 usage = shutil.disk_usage(ROOT)
-695 139 print(usage.total >= usage.used > 0, usage.free > 0)
-698 140 os.environ["COLUMNS"] = "33"
-699 141 os.environ["LINES"] = "44"
-701 142 print(shutil.get_terminal_size())
-705 143 if sys.platform != "win32":
-706 144 write(ROOT + "/bin/tool", "#!/bin/sh\n")
-708 145 print(shutil.which("tool", path=ROOT + "/none:" + ROOT + "/bin"))
-715 146 os.chmod(ROOT + "/bin/tool", 0o755)
-719 147 print(shutil.which("tool", path=ROOT + "/none:" + ROOT + "/bin"), shutil.which("tool", path=""), shutil.which(ROOT + "/bin/tool"))
-740 148 print(shutil.which("no such tool"))
-746 149 shutil.rmtree(ROOT)
-749 150 print(os.path.exists(ROOT))
-f 313 753 52 main
-756 1 """shutil, against CPython's: copies, trees, move, rmtree and which."""
-762 4 import os
-763 5 import shutil
-765 9 ROOT = "build/std_shutil.tmp"
-767 153 main()
-f 757 768 1 <module>
-772 1 """shutil, against CPython's: copies, trees, move, rmtree and which."""
+351 53 shutil.rmtree(ROOT, ignore_errors=True)
+353 54 a = ROOT + "/a.txt"
+354 55 write(a, "first\n" * 1000)
+356 56 print(shutil.copyfile(a, ROOT + "/b.txt"), os.path.getsize(ROOT + "/b.txt"))
+364 57 os.mkdir(ROOT + "/dir")
+368 58 print(shutil.copy(a, ROOT + "/dir").replace("\\", "/"), sorted(os.listdir(ROOT + "/dir")))
+379 59 os.utime(a, (1000000000, 1000000001.5))
+384 60 print(shutil.copy2(a, ROOT + "/c.txt"), os.stat(ROOT + "/c.txt").st_mtime)
+393 61 if sys.platform != "win32":
+394 62 os.chmod(a, 0o640)
+396 63 shutil.copymode(a, ROOT + "/b.txt")
+400 64 shutil.copystat(a, ROOT + "/c.txt")
+405 65 print(oct(os.stat(ROOT + "/b.txt").st_mode), oct(os.stat(ROOT + "/c.txt").st_mode))
+420 66 attempt("same", lambda: shutil.copyfile(a, a))
+422 67 attempt("none", lambda: shutil.copyfile(ROOT + "/none", ROOT + "/x"))
+423 68 attempt("no directory", lambda: shutil.copyfile(a, ROOT + "/none/x"))
+425 69 write(ROOT + "/empty", "")
+428 70 print(shutil.copyfile(ROOT + "/empty", ROOT + "/empty2"), os.path.getsize(ROOT + "/empty2"))
+439 72 one = io.BytesIO(b"bytes" * 3)
+441 73 two = io.BytesIO()
+443 74 shutil.copyfileobj(one, two, 4)
+448 75 print(two.getvalue())
+450 76 text = io.StringIO("text" * 3)
+453 77 text2 = io.StringIO()
+455 78 shutil.copyfileobj(text, text2)
+460 79 print(text2.getvalue())
+463 81 src = ROOT + "/src"
+465 82 for name in ["one.py", "two.txt", "sub/three.py", "sub/deep/four.txt", "skip/five.py", "n.pyc"]:
+470 83 write(src + "/" + name, name)
+474 84 print(shutil.copytree(src, ROOT + "/dst"), tree(ROOT + "/dst"))
+483 85 attempt("again", lambda: shutil.copytree(src, ROOT + "/dst"))
+486 86 print(shutil.copytree(src, ROOT + "/dst", dirs_exist_ok=True))
+493 87 shutil.copytree(src, ROOT + "/some", ignore=shutil.ignore_patterns("*.pyc", "skip"))
+501 88 print(tree(ROOT + "/some"))
+504 89 shutil.copytree(ROOT + "/src/sub/deep", ROOT + "/by", copy_function=copy_there)
+509 90 if sys.platform != "win32":
+510 91 os.symlink("one.py", src + "/link")
+514 92 os.symlink("sub", src + "/linkdir")
+518 93 os.symlink("nowhere", src + "/dangling")
+522 94 shutil.copytree(src, ROOT + "/links", symlinks=True)
+529 95 print(sorted(os.listdir(ROOT + "/links")), os.readlink(ROOT + "/links/link"), os.path.islink(ROOT + "/links/linkdir"))
+542 96 attempt("dangling", lambda: shutil.copytree(src, ROOT + "/links2"))
+544 97 shutil.copytree(src, ROOT + "/links3", ignore_dangling_symlinks=True)
+551 98 print(os.path.isfile(ROOT + "/links3/link"), os.path.islink(ROOT + "/links3/link"), sorted(os.listdir(ROOT + "/links3")))
+563 99 try:
+564 100 shutil.rmtree(src + "/linkdir")
+l 564 566
+567 102 print("rmtree of a link", type(e).__name__)
+l 567 568
+569 103 attempt("rmtree of a file", lambda: removed(a))
+571 104 shutil.rmtree(src + "/linkdir", onexc=failed)
+574 105 shutil.rmtree(ROOT + "/links")
+578 106 print(sorted(os.listdir(src + "/sub")))
+587 108 print(shutil.move(ROOT + "/b.txt", ROOT + "/moved.txt"), os.path.exists(ROOT + "/b.txt"))
+597 109 print(shutil.move(ROOT + "/moved.txt", ROOT + "/dir").replace("\\", "/"))
+603 110 write(ROOT + "/moved.txt", "x")
+604 111 attempt("move over", lambda: shutil.move(ROOT + "/moved.txt", ROOT + "/dir"))
+607 112 print(shutil.move(ROOT + "/some/", ROOT + "/dir").replace("\\", "/"), tree(ROOT + "/dir/some"))
+616 113 attempt("into itself", lambda: shutil.move(ROOT + "/dir", ROOT + "/dir/some"))
+618 115 if sys.platform != "win32":
+619 117 for name in ["a", "b/x", "b/y", "c/z", "d/in/w", "e"]:
+623 118 write(ROOT + "/fixed/" + name, name)
+627 119 for name in ["b", "d/in"]:
+631 120 os.chmod(ROOT + "/fixed/" + name, 0o500)
+636 121 write(ROOT + "/stuck/b/x", "x")
+637 122 os.chmod(ROOT + "/stuck/b", 0o500)
+639 123 attempt("stuck", lambda: removed(ROOT + "/stuck"))   # (one failure: which is first is the system's order)
+642 124 if os.path.exists(ROOT + "/stuck"):
+646 125 os.chmod(ROOT + "/stuck/b", 0o700)
+650 126 told: list[str] = []
+651 127 shutil.rmtree(ROOT + "/fixed", onexc=lambda function, path, e: told.append(f"{path} {type(e).__name__} {e}"))
+654 128 print(sorted(told))
+660 129 if os.path.exists(ROOT + "/fixed"):
+665 130 print(tree(ROOT + "/fixed"))
+668 131 for name in ["b", "d/in"]:
+674 132 if os.path.exists(ROOT + "/fixed/" + name):
+679 133 os.chmod(ROOT + "/fixed/" + name, 0o700)
+689 134 attempt("rmtree none", lambda: removed(ROOT + "/none"))
+690 135 shutil.rmtree(ROOT + "/none", ignore_errors=True)
+692 136 shutil.rmtree(ROOT + "/none", onexc=failed)
+696 138 usage = shutil.disk_usage(ROOT)
+700 139 print(usage.total >= usage.used > 0, usage.free > 0)
+703 140 os.environ["COLUMNS"] = "33"
+704 141 os.environ["LINES"] = "44"
+706 142 print(shutil.get_terminal_size())
+710 143 if sys.platform != "win32":
+711 144 write(ROOT + "/bin/tool", "#!/bin/sh\n")
+713 145 print(shutil.which("tool", path=ROOT + "/none:" + ROOT + "/bin"))
+720 146 os.chmod(ROOT + "/bin/tool", 0o755)
+724 147 print(shutil.which("tool", path=ROOT + "/none:" + ROOT + "/bin"), shutil.which("tool", path=""), shutil.which(ROOT + "/bin/tool"))
+745 148 print(shutil.which("no such tool"))
+751 149 shutil.rmtree(ROOT)
+754 150 print(os.path.exists(ROOT))
+f 313 758 52 main
+761 1 """shutil, against CPython's: copies, trees, move, rmtree and which."""
+767 4 import os
+768 5 import shutil
+770 9 ROOT = "build/std_shutil.tmp"
+772 153 main()
+f 762 773 1 <module>
+777 1 """shutil, against CPython's: copies, trees, move, rmtree and which."""

@@ -15,8 +15,8 @@ f 90 111 13 _make
 114 9 def f(p): return p._asdict(), p._fields, p.count(1), p.index(1), type(p)._make((3, 4)), [p._replace(x=9)]
 f 115 136 9 f
 139 3 import collections
-152 0 
-157 5 P = collections.namedtuple("P", ["x", "y"], defaults=[0])
+148 0 
+153 5 P = collections.namedtuple("P", ["x", "y"], defaults=[0])
 161 6 print(P(1)._asdict(), P(1, "a")._asdict()["y"])
 170 10 print(f(P(1, 1)))
 175 13 class Q(NamedTuple):

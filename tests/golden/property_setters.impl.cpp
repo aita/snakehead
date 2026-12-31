@@ -169,12 +169,12 @@ SNK_SMALL Int five()
 void main()
 {
     SNK_DEF("main", 80, void);
-    SNK_ROOTS((py::stack<Thermostat>) thermostat_obj, (py::stack<Limited>) limited_obj,
-            (list<Thermostat*>) both, (Thermostat*) b, (Account*) a, (Int) print_arg1,
-            (list<str>) tags_1, (list<str>) print_arg1_2);
 
-    py::stack<Thermostat> thermostat_obj;  SNK_KEEP(thermostat_obj);
-    py::stack<Limited> limited_obj;  SNK_KEEP(limited_obj);
+    py::stack<Thermostat> thermostat_obj;
+    py::stack<Limited> limited_obj;
+            SNK_ROOTS(thermostat_obj, (py::stack<Limited>) limited_obj, (list<Thermostat*>) both,
+                    (Thermostat*) b, (Account*) a, (Int) print_arg1, (list<str>) tags_1,
+                    (list<str>) print_arg1_2);
     Thermostat* t = py::init(thermostat_obj.make(), 20.0);  SNK_CHECK_GC(81);
     t->snk_h_set_celsius(25.0);  SNK_CHECK(82);
     // L83: t.celsius += 5.0
@@ -207,7 +207,7 @@ void main()
         double celsius_5 = b->celsius();  SNK_CHECK(96);
         py::print(celsius_5, b->_c);
     }
-            SNK_DROP(both);
+            SNK_DROP(both); SNK_KEEP(limited_obj);
     Limited* lim = py::init(limited_obj.make(), 80.0);  SNK_CHECK_GC(97);
     // L98: print(lim.celsius, lim.raw)
     double celsius_6 = lim->celsius();  SNK_CHECK(98);

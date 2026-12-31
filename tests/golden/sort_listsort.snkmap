@@ -219,27 +219,27 @@ f 341 348 116 <lambda>
 469 121 print(kind, row)
 f 352 472 103 big_cases
 475 124 def heapq_cases() -> None:
-484 125 nan = float("nan")
-485 126 xs = [3.0, nan, 1.0, 2.0, nan, 0.5]
-488 127 print(heapq.nsmallest(1, xs), heapq.nlargest(1, xs), heapq.nsmallest(6, xs), heapq.nlargest(9, xs))
-500 128 print(heapq.nsmallest(1, [nan, 1.0]), heapq.nlargest(1, [nan, 1.0]), heapq.nsmallest(0, xs))
-508 131 ys = [3.0, float("nan"), 1.0, 2.0]
-511 132 print(heapq.nsmallest(2, ys), heapq.nlargest(2, ys), heapq.nsmallest(3, [2, 1, 2, 1]))
-519 133 g = Lcg(11)
-520 134 total = 0
-521 135 for _ in range(2000):
-526 136 size = 2 + g.next() % 90
-528 137 zs: list[float] = []
-529 138 for _ in range(size):
-534 139 zs.append(float("nan") if g.next() % 10 == 0 else float(g.next() % 7))
-547 140 n = 2 + g.next() % size
-550 141 small = signature(heapq.nsmallest(n, zs))
-554 142 large = signature(heapq.nlargest(n, zs))
-557 143 total = (total * 31 + small * 7 + large) % 1000000007
-563 144 print("heap paths", total)
-f 476 564 124 heapq_cases
-567 147 def main() -> None:
-571 148 small_cases()
-572 149 heapq_cases()
-573 150 big_cases()
-f 568 574 147 main
+485 125 nan = float("nan")
+486 126 xs = [3.0, nan, 1.0, 2.0, nan, 0.5]
+489 127 print(heapq.nsmallest(1, xs), heapq.nlargest(1, xs), heapq.nsmallest(6, xs), heapq.nlargest(9, xs))
+501 128 print(heapq.nsmallest(1, [nan, 1.0]), heapq.nlargest(1, [nan, 1.0]), heapq.nsmallest(0, xs))
+509 131 ys = [3.0, float("nan"), 1.0, 2.0]
+512 132 print(heapq.nsmallest(2, ys), heapq.nlargest(2, ys), heapq.nsmallest(3, [2, 1, 2, 1]))
+520 133 g = Lcg(11)
+521 134 total = 0
+522 135 for _ in range(2000):
+527 136 size = 2 + g.next() % 90
+529 137 zs: list[float] = []
+530 138 for _ in range(size):
+535 139 zs.append(float("nan") if g.next() % 10 == 0 else float(g.next() % 7))
+548 140 n = 2 + g.next() % size
+551 141 small = signature(heapq.nsmallest(n, zs))
+555 142 large = signature(heapq.nlargest(n, zs))
+558 143 total = (total * 31 + small * 7 + large) % 1000000007
+564 144 print("heap paths", total)
+f 476 565 124 heapq_cases
+568 147 def main() -> None:
+572 148 small_cases()
+573 149 heapq_cases()
+574 150 big_cases()
+f 569 575 147 main

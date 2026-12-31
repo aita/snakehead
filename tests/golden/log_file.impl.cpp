@@ -545,10 +545,9 @@ void fails(str d)
 void main()
 {
     SNK_DEF("main", 93, void);
-    SNK_ROOTS((py::stack<::snk::tempfile::TemporaryDirectory>) temporarydirectory_obj, (str) d);
 
     py::stack<::snk::tempfile::TemporaryDirectory> temporarydirectory_obj;
-            SNK_KEEP(temporarydirectory_obj);
+            SNK_ROOTS(temporarydirectory_obj, (str) d);
     // L95: with tempfile.TemporaryDirectory(ignore_cleanup_errors=sys.platform == "win32") as d:
     //          kinds(d)
     //          sizes(d)

@@ -368,12 +368,10 @@ Iterator<Int>* each_closure_0::operator()(Int extra)
 list<Int> scaled(list<Int> xs, Int k)
 {
     SNK_DEF("scaled", 8, list<Int>);
-    SNK_ROOTS((py::stack<py::fn_object<fn<Iterator<Int>*(Int)>, each_closure_0>>) each_frame,
-            (list<Int>) comp, (Int) y, (Iterator<Int>*) generator_1);
 
     py::stack<py::fn_object<fn<Iterator<Int>*(Int)>, each_closure_0>> each_frame;
-            SNK_KEEP(each_frame);
     Int offset = k * 100;
+            SNK_ROOTS(each_frame, (list<Int>) comp, (Int) y, (Iterator<Int>*) generator_1);
 
     fn<Iterator<Int>*(Int)> each = py::in_frame(each_frame.make(each_closure_0{xs, offset, k}));
 
@@ -408,12 +406,9 @@ Iterator<str>* walk_closure_1::operator()()
 void first_two(list<str> xs)
 {
     SNK_DEF("first_two", 18, void);
-    SNK_ROOTS((py::stack<py::fn_object<fn<Iterator<str>*()>, walk_closure_1>>) walk_frame, (Int) n,
-            (str) s, (Iterator<str>*) generator_1);
 
     py::stack<py::fn_object<fn<Iterator<str>*()>, walk_closure_1>> walk_frame;
-            SNK_KEEP(walk_frame);
-    str label = "item";
+    str label = "item";  SNK_ROOTS(walk_frame, (Int) n, (str) s, (Iterator<str>*) generator_1);
 
     fn<Iterator<str>*()> walk = py::in_frame(walk_frame.make(walk_closure_1{xs, label}));
 
@@ -466,11 +461,9 @@ Iterator<str>* inner_closure_3::operator()()
 void middle_closure_4::operator()()
 {
     SNK_DEF("middle", 47, void);
-    SNK_ROOTS((py::stack<py::fn_object<fn<Iterator<str>*()>, inner_closure_3>>) inner_frame,
-            (str) s, (Iterator<str>*) generator_1);
 
     py::stack<py::fn_object<fn<Iterator<str>*()>, inner_closure_3>> inner_frame;
-            SNK_KEEP(inner_frame);
+            SNK_ROOTS(inner_frame, (str) s, (Iterator<str>*) generator_1);
     fn<Iterator<str>*()> inner = py::in_frame(inner_frame.make(inner_closure_3{names, prefix}));
     str s;  SNK_KEEP(s);
 
@@ -492,10 +485,9 @@ void middle_closure_4::operator()()
 void outer(list<str> names)
 {
     SNK_DEF("outer", 44, void);
-    SNK_ROOTS((py::stack<py::fn_object<fn<void()>, middle_closure_4>>) middle_frame);
 
-    py::stack<py::fn_object<fn<void()>, middle_closure_4>> middle_frame;  SNK_KEEP(middle_frame);
-    str prefix = ">";
+    py::stack<py::fn_object<fn<void()>, middle_closure_4>> middle_frame;
+    str prefix = ">";  SNK_ROOTS(middle_frame);
 
     fn<void()> middle = py::in_frame(middle_frame.make(middle_closure_4{names, prefix}));
 
@@ -513,14 +505,10 @@ Generator<double, double, py::NoneType>* avg_closure_5::operator()()
 void averages()
 {
     SNK_DEF("averages", 58, void);
-    SNK_ROOTS(
-            (
-            py::stack<py::fn_object<fn<Generator<double, double, py::NoneType>*()>,
-            avg_closure_5>>) avg_frame, (Generator<double, double, py::NoneType>*) g);
 
     py::stack<py::fn_object<fn<Generator<double, double, py::NoneType>*()>,
-            avg_closure_5>> avg_frame;  SNK_KEEP(avg_frame);
-    double scale = 2.0;
+            avg_closure_5>> avg_frame;
+    double scale = 2.0;  SNK_ROOTS(avg_frame, (Generator<double, double, py::NoneType>*) g);
 
     fn<Generator<double, double, py::NoneType>*()> avg =
             py::in_frame(avg_frame.make(avg_closure_5{scale}));

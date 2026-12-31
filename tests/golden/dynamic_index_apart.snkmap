@@ -255,79 +255,79 @@ f 698 703 191 bad_set
 710 196 e[7] = 2
 f 707 711 195 bad_seven
 714 5 import traceback
-736 129 said = []
-739 199 r = Rows(3, 2)
-742 200 f = Flat(3, 2)
-744 201 for y in range(2):
-749 202 for x in range(3):
-755 203 r[x, y] = x + y * 10.0
-769 204 f[x, y] = x - y * 10.0
-786 205 swap(r, 0, 1)
-788 206 order(r)
-791 207 print(total(r, 3, 2), total(f, 3, 2), rows(r, 2), change(r), r.data, f.size(), r.size())
-806 208 print(said)
-808 209 top = r[0]
-812 210 r[0], r[1] = r[1], top
-820 211 print(r.data, len(f.data))
-834 212 for e in (Early(), Below()):
-842 213 e[1] = "a"
-846 214 e[2, 3] = "b"
-851 215 print(e[4], e[5, 6], e.log, e.cells, maybe(e, True), maybe(e, False))
-871 216 fails(bad_set, e)
-g 877
-878 216 fails(bad_set, e)
-882 217 fails(bad_seven, e)
-g 888
-889 217 fails(bad_seven, e)
-899 218 fails(bad_get, r)
-g 905
-906 218 fails(bad_get, r)
-909 219 g = Gone()
-911 220 print(list(g), g[1, 2, 3], g[3], sum(g), 4 in list(g))
-928 221 print(either(Unsure(), True), either(Unsure(), False))
-934 222 n = Named()
-936 223 n[1] = "x"
-937 224 n[2, 0] = "y"
-939 225 print(n[3], n[4, 5], n.held, type(n).__name__)
-944 226 late = Late()
-946 227 fails(late.read)
-949 228 late.fill()
-951 229 print(late.read(), late.width)
-f 715 957 1 <module>
-961 5 import traceback
-g 1093
-1094 5 import traceback
-g 1097
-1098 5 import traceback
-g 1100
-1101 5 import traceback
-g 1103
-1104 5 import traceback
-g 1121
-1122 5 import traceback
-g 1125
-1126 5 import traceback
-g 1128
-1129 5 import traceback
-g 1156
-1157 5 import traceback
-g 1159
-1160 5 import traceback
-g 1162
-1163 5 import traceback
-g 1183
-1184 5 import traceback
-g 1197
-1198 5 import traceback
-g 1220
-1221 5 import traceback
-g 1223
-1224 5 import traceback
-g 1230
-1231 5 import traceback
-g 1247
-1248 5 import traceback
-g 1250
-1251 5 import traceback
-g 1253
-1254 5 import traceback
+737 129 said = []
+740 199 r = Rows(3, 2)
+743 200 f = Flat(3, 2)
+745 201 for y in range(2):
+750 202 for x in range(3):
+756 203 r[x, y] = x + y * 10.0
+770 204 f[x, y] = x - y * 10.0
+787 205 swap(r, 0, 1)
+789 206 order(r)
+792 207 print(total(r, 3, 2), total(f, 3, 2), rows(r, 2), change(r), r.data, f.size(), r.size())
+807 208 print(said)
+809 209 top = r[0]
+813 210 r[0], r[1] = r[1], top
+821 211 print(r.data, len(f.data))
+835 212 for e in (Early(), Below()):
+843 213 e[1] = "a"
+847 214 e[2, 3] = "b"
+852 215 print(e[4], e[5, 6], e.log, e.cells, maybe(e, True), maybe(e, False))
+872 216 fails(bad_set, e)
+g 878
+879 216 fails(bad_set, e)
+883 217 fails(bad_seven, e)
+g 889
+890 217 fails(bad_seven, e)
+900 218 fails(bad_get, r)
+g 906
+907 218 fails(bad_get, r)
+910 219 g = Gone()
+912 220 print(list(g), g[1, 2, 3], g[3], sum(g), 4 in list(g))
+929 221 print(either(Unsure(), True), either(Unsure(), False))
+935 222 n = Named()
+937 223 n[1] = "x"
+938 224 n[2, 0] = "y"
+940 225 print(n[3], n[4, 5], n.held, type(n).__name__)
+945 226 late = Late()
+947 227 fails(late.read)
+950 228 late.fill()
+952 229 print(late.read(), late.width)
+f 715 958 1 <module>
+962 5 import traceback
+g 1094
+1095 5 import traceback
+g 1098
+1099 5 import traceback
+g 1101
+1102 5 import traceback
+g 1104
+1105 5 import traceback
+g 1122
+1123 5 import traceback
+g 1126
+1127 5 import traceback
+g 1129
+1130 5 import traceback
+g 1157
+1158 5 import traceback
+g 1160
+1161 5 import traceback
+g 1163
+1164 5 import traceback
+g 1184
+1185 5 import traceback
+g 1198
+1199 5 import traceback
+g 1221
+1222 5 import traceback
+g 1224
+1225 5 import traceback
+g 1231
+1232 5 import traceback
+g 1248
+1249 5 import traceback
+g 1251
+1252 5 import traceback
+g 1254
+1255 5 import traceback

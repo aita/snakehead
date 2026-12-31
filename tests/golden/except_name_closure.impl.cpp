@@ -138,10 +138,10 @@ str direct()
 
     py::Cell<ValueError*>* e = py::make<py::Cell<ValueError*>>();
     py::Cell<bool>* clause_e = py::make<py::Cell<bool>>();
-            SNK_ROOTS(e, clause_e, (py::stack<py::fn_object<fn<str()>, g_closure_2>>) g_frame,
-                    (str) t, (str) result_1);
-    py::stack<py::fn_object<fn<str()>, g_closure_2>> g_frame;  SNK_KEEP(g_frame);
-    str t;  SNK_KEEP(t);
+    py::stack<py::fn_object<fn<str()>, g_closure_2>> g_frame;
+    str t;
+            SNK_ROOTS(e, clause_e, (py::stack<py::fn_object<fn<str()>, g_closure_2>>) g_frame, t,
+                    (str) result_1);
     SNK_TRY {
         // L35: raise ValueError("d")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("d"))), 35);
@@ -149,7 +149,7 @@ str direct()
         e->value = py::stored<ValueError*>(e, e_value);
         clause_e->value = true;
         SNK_TRY {
-            str s = py::exception_str(e->value);  SNK_CHECK(37); SNK_GC_WITH(s);
+            str s = py::exception_str(e->value);  SNK_CHECK(37); SNK_GC_WITH(s); SNK_KEEP(g_frame);
             fn<str()> g = py::in_frame(g_frame.make(g_closure_2{s, e, clause_e}));
             // L40: t = g() + str(e)
             str result_1 = g();  SNK_KEEP(result_1); SNK_CHECK_GC(40);

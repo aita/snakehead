@@ -47,11 +47,10 @@ Int total(list<Int> xs)
 void main()
 {
     SNK_DEF("main", 17, void);
-    SNK_ROOTS((py::stack<Counter>) counter_obj, (list<Int>) xs, (Int) total_1);
 
-    py::stack<Counter> counter_obj;  SNK_KEEP(counter_obj);
-    list<Int> xs{3, 4, 5};  SNK_KEEP(xs);
-    std::int64_t n = 7;
+    py::stack<Counter> counter_obj;
+    list<Int> xs{3, 4, 5};
+    std::int64_t n = 7;  SNK_ROOTS(counter_obj, xs, (Int) total_1);
     Counter* c = py::init(counter_obj.make(), 9);  SNK_GC();
     // L21: print(total(xs), xs[1] * 0, 0 * xs[2], n * 0, 0 * n, c.n * 0, 0 * c.n)
     Int total_1 = zero_products::total(xs);  SNK_KEEP(total_1); SNK_CHECK(21);

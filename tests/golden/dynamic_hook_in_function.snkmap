@@ -46,15 +46,15 @@ f 132 137 20 deco
 149 30 return R().__class__.__name__
 f 141 153 26 own
 156 0 
-166 4 seen = []
+163 4 seen = []
 169 13 print(f(1), f(2))
 173 19 print(g(True), g(False), P.seen)
 179 25 print(deco()(7).__name__, P.seen[-1])
 188 31 print(own(), own())
-191 36 H().m("x"); H().m("y"); print(P.seen[-2:])
-f 157 197 1 <module>
-201 0 
-g 337
-g 359
-g 406
-g 446
+192 36 H().m("x"); H().m("y"); print(P.seen[-2:])
+f 157 198 1 <module>
+202 0 
+g 338
+g 360
+g 407
+g 447

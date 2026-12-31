@@ -145,17 +145,17 @@ Any lambda_closure_5::operator()()
 void main()
 {
     SNK_DEF("main", 39, void);
-    SNK_ROOTS((py::stack<py::fn_object<fn<Any()>, lambda_closure_0>>) lambda_frame,
-            (py::stack<py::fn_object<fn<Any()>, lambda_closure_2>>) lambda_frame_1, (Any) a);
 
-    py::stack<py::fn_object<fn<Any()>, lambda_closure_0>> lambda_frame;  SNK_KEEP(lambda_frame);
-    py::stack<py::fn_object<fn<Any()>, lambda_closure_2>> lambda_frame_1;  SNK_KEEP(lambda_frame_1);
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_0>> lambda_frame;
+    py::stack<py::fn_object<fn<Any()>, lambda_closure_2>> lambda_frame_1;
     // L40: a: Any = A(-1)
     A* a_1 = py::init(py::make<A>(), py::box(Int(-1)));  SNK_CHECK(40); SNK_GC_WITH(a_1);
-    Any a = py::box(a_1);  SNK_KEEP(a); SNK_GC();
+    Any a = py::box(a_1);  SNK_GC_WITH(a_1, a);
+            SNK_ROOTS(lambda_frame,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_2>>) lambda_frame_1, a);
     dynamic_special_results::attempt(py::in_frame(lambda_frame.make(lambda_closure_0{a})));
             SNK_CHECK(41);
-    dynamic_special_results::attempt(lambda_closure_1{});  SNK_CHECK(42);
+    dynamic_special_results::attempt(lambda_closure_1{});  SNK_CHECK(42); SNK_KEEP(lambda_frame_1);
     dynamic_special_results::attempt(py::in_frame(lambda_frame_1.make(lambda_closure_2{a})));
             SNK_DROP(a); SNK_CHECK(43);
     dynamic_special_results::attempt(lambda_closure_3{});  SNK_CHECK(44);

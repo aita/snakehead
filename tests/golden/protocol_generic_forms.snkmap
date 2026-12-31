@@ -83,21 +83,21 @@ f 120 134 92 both
 162 119 return out
 f 150 163 114 joined
 166 143 def main() -> None:
-178 144 q = Queue()
-179 145 q.put(1)
-181 146 print(through(q), two(q), q.size)
-186 147 print(joined(Link("a", Link("b", Link("c")))), color(Colors()), deep(Deep()), maybe(Maybe(None)), maybe(Maybe(4)))
-201 148 q.put(5)
-202 149 q.put(6)
-203 150 h = Holder(q)
-205 151 print(h.both())
-207 152 h.t = Lists()
-209 153 print(h.both())
-211 154 q.put(7)
-213 155 print(apply(plus, q))
-216 156 d: dict[str, Source[int]] = {"q": q}
-218 157 q.put(9)
-220 158 print(d["q"].get(), [s.get() for s in d.values()] if q.size else [])
-f 167 240 143 main
-243 161 main()
-f 244 248 1 <module>
+179 144 q = Queue()
+180 145 q.put(1)
+182 146 print(through(q), two(q), q.size)
+187 147 print(joined(Link("a", Link("b", Link("c")))), color(Colors()), deep(Deep()), maybe(Maybe(None)), maybe(Maybe(4)))
+202 148 q.put(5)
+203 149 q.put(6)
+204 150 h = Holder(q)
+206 151 print(h.both())
+208 152 h.t = Lists()
+210 153 print(h.both())
+212 154 q.put(7)
+214 155 print(apply(plus, q))
+217 156 d: dict[str, Source[int]] = {"q": q}
+219 157 q.put(9)
+221 158 print(d["q"].get(), [s.get() for s in d.values()] if q.size else [])
+f 167 241 143 main
+244 161 main()
+f 245 249 1 <module>

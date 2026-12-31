@@ -165,10 +165,10 @@ f 84 95 21 make
 154 15 x.b.append(3); x.c["z"] = 1; x.d["q"] += 1; x.f[1] = 2
 181 16 print(x, y, x.f, y.f)
 194 17 print(T(*[5, "B"]), T(*(6,), e="E"), [t.a for t in map(T, [1, 2])], T(**{"a": 2, "c": 0}))
-236 22 u = make(U, a=9); u.g.add(1); print(u, make(U, a=1).g, make(T, a=3, b=1).b)
-255 23 try: T(**{})
-l 256 266
-268 24 except TypeError as e: print(e)
-l 267 270
-f 99 271 1 <module>
-275 4 from collections import defaultdict
+238 22 u = make(U, a=9); u.g.add(1); print(u, make(U, a=1).g, make(T, a=3, b=1).b)
+257 23 try: T(**{})
+l 258 268
+270 24 except TypeError as e: print(e)
+l 269 272
+f 99 273 1 <module>
+277 4 from collections import defaultdict

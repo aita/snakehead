@@ -74,8 +74,8 @@ l 38 40
 43 40 return "bound"
 f 25 44 33 alone
 47 43 print(alone(False), alone(True))
-65 44 print(maybe(1, False), maybe("a", False), maybe(1, True), maybe("a", True))
-75 45 print(last([1, 2]), last(["a"]), last([1][:0]), last(["a"][:0]))
-87 46 print(Box().pick(1, False), Box().pick("a", False), Box().pick(1, True), Box().pick("a", True))
-f 48 93 1 <module>
-97 43 print(alone(False), alone(True))
+66 44 print(maybe(1, False), maybe("a", False), maybe(1, True), maybe("a", True))
+76 45 print(last([1, 2]), last(["a"]), last([1][:0]), last(["a"][:0]))
+88 46 print(Box().pick(1, False), Box().pick("a", False), Box().pick(1, True), Box().pick("a", True))
+f 48 97 1 <module>
+101 43 print(alone(False), alone(True))

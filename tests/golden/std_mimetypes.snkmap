@@ -2498,17 +2498,17 @@ l 375 378
 654 607 assert db is not None
 657 608 return db
 665 611 def read_mime_types(file: str) -> dict[str, str] | None:
-676 612 try:
-678 613 f = open(file, encoding='utf-8')
-l 677 689
-690 615 return None
-l 690 692
-693 612 try:
-695 616 with f:
+675 612 try:
+677 613 f = open(file, encoding='utf-8')
+l 676 688
+689 615 return None
+l 689 691
+692 612 try:
+694 616 with f:
 698 617 db = MimeTypes()
 700 618 db.readfp(f, True)
 702 619 return db.types_map[1]
-l 697 705
+l 696 705
 707 616 with f:
 712 2 """Guess the MIME type of a file.
 718 34 import os
@@ -2530,40 +2530,40 @@ l 697 705
 file std_mimetypes.cppm std_mimetypes.py
 file std_mimetypes.impl.cpp std_mimetypes.py
 33 7 def main() -> None:
-56 8 urls = ["a.html", "a.HTML", "x.tar.gz", "x.tgz", "x.TGZ", "a.svgz", "noext", ".bashrc", "http://e.com/p/a.js?q=1#f",
-86 12 types = mimetypes.MimeTypes()
-89 13 for url in urls:
-92 14 print(url, types.guess_type(url), types.guess_type(url, False), types.guess_file_type(url))
-102 15 for t in ["text/html", "TEXT/PLAIN", "image/jpg", "application/octet-stream", "nope/nope", "text/javascript"]:
-108 16 print(t, sorted(types.guess_all_extensions(t)), types.guess_extension(t), types.guess_extension(t, False))
-119 17 mimetypes.add_type("application/x-mine", ".mine")
-123 18 print(mimetypes.guess_type("f.mine"), mimetypes.guess_extension("application/x-mine"),
-127 19 mimetypes.guess_type("f.mine", False), mimetypes.guess_file_type("a/f.mine"), mimetypes.guess_all_extensions("application/x-mine"))
-129 18 print(mimetypes.guess_type("f.mine"), mimetypes.guess_extension("application/x-mine"),
-136 19 mimetypes.guess_type("f.mine", False), mimetypes.guess_file_type("a/f.mine"), mimetypes.guess_all_extensions("application/x-mine"))
-139 20 os.makedirs("build", exist_ok=True)
-143 21 with open("build/std_mimetypes.types", "w") as f:
-155 22 f.write("# comment\ntext/x-foo foo bar  # trailing\nempty/type\n\n")
-l 153 156
-157 23 db = mimetypes.MimeTypes()
-161 24 print(db.guess_type("a.foo"))
-164 25 db.read("build/std_mimetypes.types")
-167 26 print(db.guess_type("a.foo"), db.guess_type("a.bar"), sorted(db.guess_all_extensions("text/x-foo")))
-175 27 made = mimetypes.read_mime_types("build/std_mimetypes.types")
-177 28 if made is not None:
-179 29 print(made[".foo"], made[".html"])
-186 30 print(mimetypes.read_mime_types("does-not-exist"))
-193 31 print(mimetypes.MimeTypes(["build/std_mimetypes.types"], strict=False).guess_type("a.bar", strict=False))
-200 32 mimetypes.init()
-204 33 print(mimetypes.inited, ".py" in mimetypes.types_map, mimetypes.encodings_map[".gz"], mimetypes.suffix_map[".tgz"],
-210 34 mimetypes.common_types[".pic"], len(mimetypes.knownfiles))
-212 33 print(mimetypes.inited, ".py" in mimetypes.types_map, mimetypes.encodings_map[".gz"], mimetypes.suffix_map[".tgz"],
-213 34 mimetypes.common_types[".pic"], len(mimetypes.knownfiles))
-216 36 os.remove("build/std_mimetypes.types")
-f 34 218 7 main
-221 1 """mimetypes: the guesses, both ways, and files of the mime.types form."""
-227 3 import mimetypes
-228 4 import os
-230 39 main()
-f 222 231 1 <module>
-235 1 """mimetypes: the guesses, both ways, and files of the mime.types form."""
+40 8 urls = ["a.html", "a.HTML", "x.tar.gz", "x.tgz", "x.TGZ", "a.svgz", "noext", ".bashrc", "http://e.com/p/a.js?q=1#f",
+87 12 types = mimetypes.MimeTypes()
+90 13 for url in urls:
+93 14 print(url, types.guess_type(url), types.guess_type(url, False), types.guess_file_type(url))
+103 15 for t in ["text/html", "TEXT/PLAIN", "image/jpg", "application/octet-stream", "nope/nope", "text/javascript"]:
+109 16 print(t, sorted(types.guess_all_extensions(t)), types.guess_extension(t), types.guess_extension(t, False))
+120 17 mimetypes.add_type("application/x-mine", ".mine")
+124 18 print(mimetypes.guess_type("f.mine"), mimetypes.guess_extension("application/x-mine"),
+128 19 mimetypes.guess_type("f.mine", False), mimetypes.guess_file_type("a/f.mine"), mimetypes.guess_all_extensions("application/x-mine"))
+130 18 print(mimetypes.guess_type("f.mine"), mimetypes.guess_extension("application/x-mine"),
+137 19 mimetypes.guess_type("f.mine", False), mimetypes.guess_file_type("a/f.mine"), mimetypes.guess_all_extensions("application/x-mine"))
+140 20 os.makedirs("build", exist_ok=True)
+144 21 with open("build/std_mimetypes.types", "w") as f:
+156 22 f.write("# comment\ntext/x-foo foo bar  # trailing\nempty/type\n\n")
+l 154 157
+158 23 db = mimetypes.MimeTypes()
+162 24 print(db.guess_type("a.foo"))
+165 25 db.read("build/std_mimetypes.types")
+168 26 print(db.guess_type("a.foo"), db.guess_type("a.bar"), sorted(db.guess_all_extensions("text/x-foo")))
+176 27 made = mimetypes.read_mime_types("build/std_mimetypes.types")
+178 28 if made is not None:
+180 29 print(made[".foo"], made[".html"])
+187 30 print(mimetypes.read_mime_types("does-not-exist"))
+194 31 print(mimetypes.MimeTypes(["build/std_mimetypes.types"], strict=False).guess_type("a.bar", strict=False))
+201 32 mimetypes.init()
+205 33 print(mimetypes.inited, ".py" in mimetypes.types_map, mimetypes.encodings_map[".gz"], mimetypes.suffix_map[".tgz"],
+211 34 mimetypes.common_types[".pic"], len(mimetypes.knownfiles))
+213 33 print(mimetypes.inited, ".py" in mimetypes.types_map, mimetypes.encodings_map[".gz"], mimetypes.suffix_map[".tgz"],
+214 34 mimetypes.common_types[".pic"], len(mimetypes.knownfiles))
+217 36 os.remove("build/std_mimetypes.types")
+f 34 219 7 main
+222 1 """mimetypes: the guesses, both ways, and files of the mime.types form."""
+228 3 import mimetypes
+229 4 import os
+231 39 main()
+f 223 232 1 <module>
+236 1 """mimetypes: the guesses, both ways, and files of the mime.types form."""

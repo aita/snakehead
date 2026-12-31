@@ -105,16 +105,15 @@ SNK_SMALL Int snk_u_squaresZpZflocalsZgZpSquare::of(Int x)
 Int total(list<Int> xs)
 {
     SNK_DEF("total", 7, Int);
-    SNK_ROOTS(xs, (py::stack<snk_u_totalZpZflocalsZgZpSum>) sum_obj,
-            (py::stack<snk_u_totalZpZflocalsZgZpSum>) sum_obj_1,
-            (snk_u_totalZpZflocalsZgZpSum*) out_, (Int) x);
 
-    py::stack<snk_u_totalZpZflocalsZgZpSum> sum_obj;  SNK_KEEP(sum_obj);
-    py::stack<snk_u_totalZpZflocalsZgZpSum> sum_obj_1;  SNK_KEEP(sum_obj_1);
+    py::stack<snk_u_totalZpZflocalsZgZpSum> sum_obj;
+    py::stack<snk_u_totalZpZflocalsZgZpSum> sum_obj_1;
+            SNK_ROOTS(xs, sum_obj, (py::stack<snk_u_totalZpZflocalsZgZpSum>) sum_obj_1,
+                    (snk_u_totalZpZflocalsZgZpSum*) out_, (Int) x);
 
     snk_u_totalZpZflocalsZgZpSum* out_ = py::init_fresh(sum_obj.make(), 0);
             SNK_KEEP(out_); SNK_GC();
-    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(16);
+    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(16); SNK_KEEP(sum_obj_1);
         out_ = out_->add(py::init_fresh(sum_obj_1.make(), x));  SNK_KEEP(out_);
     }
     return out_->n;
@@ -197,9 +196,9 @@ SNK_SMALL Int squares(Int n)
 // local_classes.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::stack<Shelf>) shelf_obj, (Int) total_1);
+    SNK_DEF("<module>", 1, void);
 
-    py::stack<Shelf> shelf_obj;  SNK_KEEP(shelf_obj);
+    py::stack<Shelf> shelf_obj;  SNK_ROOTS((py::stack<Shelf>) shelf_obj, (Int) total_1);
     local_classes::snk_h_cache_squaresZpZflocalsZgZpSquareZd_of =
             py::stored_global<dict<std::tuple<Int, snk_u_squaresZpZflocalsZgZpSquare*, Int>, Int>>(
             dict<std::tuple<Int, snk_u_squaresZpZflocalsZgZpSquare*, Int>, Int>());  SNK_GC();
@@ -209,7 +208,7 @@ void snk_h_top()
     // L45: print(total([1, 2, 3]), squares(3))
     Int total_1 = local_classes::total(list<Int>{1, 2, 3});  SNK_KEEP(total_1); SNK_CHECK(45);
     Int squares_1 = local_classes::squares(3);  SNK_CHECK(45);
-    py::print(total_1, squares_1);  SNK_CHECK_GC(45);
+    py::print(total_1, squares_1);  SNK_CHECK_GC(45); SNK_KEEP(shelf_obj);
     // L46: print(Shelf().sizes(["a", "bc"]))
     list<str> sizes_1 = shelf_obj.make()->sizes(list<str>{"a", "bc"});
             SNK_CHECK(46); SNK_GC_WITH(sizes_1);

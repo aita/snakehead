@@ -199,32 +199,16 @@ SNK_SMALL bool ne(std::variant<Bin*, Call*, Name*, Num, std::monostate> a,
 void main()
 {
     SNK_DEF("main", 64, void);
-    SNK_ROOTS((py::stack<Row>) row_obj, (py::stack<Token>) token_obj,
-            (py::stack<Token>) token_obj_1, (Name*) x, (std::variant<Bin*, Call*, Name*, Num>) e,
-            (std::variant<Bin*, Call*, Name*, Num>) c, (std::variant<Bin*, Call*, Name*, Num>) c2,
-            (std::variant<Bin*, Call*, Name*, Num>) c3, (std::variant<Name*, Num>) nn,
-            (dict<std::variant<Bin*, Call*, Name*, Num>, str>) seen, (str) item_1,
-            (Optional<str>) tmp_1, (str) tmp_2, (Int) tmp_5,
-            (list<std::variant<Bin*, Call*, Name*, Num>>) comp,
-            (dict<std::pair<str, std::variant<Bin*, Call*, Name*, Num>>, Int>) pairs,
-            (dict<std::variant<Bin*, Call*, Name*, Num, std::monostate>, Int>) opt, (Int) item_2,
-            (Int) item_3, (Optional<Int>) tmp_7,
-            (dict<tuple_of<std::variant<Bin*, Call*, Name*, Num>>, Int>) many, (Int) item_4,
-            (Int) item_5, (set<std::variant<Bin*, Call*, Name*, Num>>) s, (Int) tmp_9, (str) item_6,
-            (std::variant<Cell*, Row*>) r, (std::variant<Cell*, Row*>) q,
-            (list<std::variant<Cell*, Row*>>) rows, (Int) tmp_16,
-            (std::variant<Token*, list<Int>, str>) m, (std::variant<Token*, list<Int>, str>) n,
-            (Optional<double>) o);
 
-    py::stack<Row> row_obj;  SNK_KEEP(row_obj);
-    py::stack<Token> token_obj;  SNK_KEEP(token_obj);
-    py::stack<Token> token_obj_1;  SNK_KEEP(token_obj_1);
-    Name* x = py::init_fresh(py::make<Name>(), "x", 1);  SNK_KEEP(x);
+    py::stack<Row> row_obj;
+    py::stack<Token> token_obj;
+    py::stack<Token> token_obj_1;
+    Name* x = py::init_fresh(py::make<Name>(), "x", 1);
     std::variant<Bin*, Call*, Name*, Num> e =
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<0>,
             py::init_fresh(py::make<Bin>(), Op::ADD,
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<2>, x},
-            std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<3>, Num{2}})};  SNK_KEEP(e);
+            std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<3>, Num{2}})};
     std::variant<Bin*, Call*, Name*, Num> c =
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<1>,
             py::init_fresh(py::make<Call>(),
@@ -232,7 +216,6 @@ void main()
             tuple_of<std::variant<Bin*, Call*, Name*, Num>>{
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<3>, Num{1}}, e},
             std::variant<Bin*, Call*, Name*, Num, std::monostate>{std::in_place_index<4>})};
-            SNK_KEEP(c);
     std::variant<Bin*, Call*, Name*, Num> c2 =
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<1>,
             py::init_fresh(py::make<Call>(),
@@ -246,7 +229,6 @@ void main()
             py::init_fresh(py::make<Name>(), "x", 1)},
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<3>, Num{2}})}},
             std::variant<Bin*, Call*, Name*, Num, std::monostate>{std::in_place_index<4>})};
-            SNK_KEEP(c2);
     std::variant<Bin*, Call*, Name*, Num> c3 =
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<1>,
             py::init_fresh(py::make<Call>(),
@@ -255,7 +237,20 @@ void main()
             tuple_of<std::variant<Bin*, Call*, Name*, Num>>{
             std::variant<Bin*, Call*, Name*, Num>{std::in_place_index<3>, Num{1}}},
             std::variant<Bin*, Call*, Name*, Num, std::monostate>{std::in_place_index<3>, Num{3}})};
-            SNK_KEEP(c3);
+            SNK_ROOTS((py::stack<Row>) row_obj, (py::stack<Token>) token_obj,
+                    (py::stack<Token>) token_obj_1, x, e, c, c2, c3, (std::variant<Name*, Num>) nn,
+                    (dict<std::variant<Bin*, Call*, Name*, Num>, str>) seen, (str) item_1,
+                    (Optional<str>) tmp_1, (str) tmp_2, (Int) tmp_5,
+                    (list<std::variant<Bin*, Call*, Name*, Num>>) comp,
+                    (dict<std::pair<str, std::variant<Bin*, Call*, Name*, Num>>, Int>) pairs,
+                    (dict<std::variant<Bin*, Call*, Name*, Num, std::monostate>, Int>) opt,
+                    (Int) item_2, (Int) item_3, (Optional<Int>) tmp_7,
+                    (dict<tuple_of<std::variant<Bin*, Call*, Name*, Num>>, Int>) many, (Int) item_4,
+                    (Int) item_5, (set<std::variant<Bin*, Call*, Name*, Num>>) s, (Int) tmp_9,
+                    (str) item_6, (std::variant<Cell*, Row*>) r, (std::variant<Cell*, Row*>) q,
+                    (list<std::variant<Cell*, Row*>>) rows, (Int) tmp_16,
+                    (std::variant<Token*, list<Int>, str>) m,
+                    (std::variant<Token*, list<Int>, str>) n, (Optional<double>) o);
     // L70: print(eq(e, e), eq(e, c), eq(c, c2), eq(c, c3), eq(c, None), ne(None, None), ne(c, c2),
     //         ne(None, c))
     bool eq_1 = union_classes::eq(e,
@@ -444,7 +439,7 @@ void main()
             py::init_fresh(py::make<Cell>(), 2)}})}})};  SNK_KEEP(q);
     // L101: print(r == q, r != q, r == Row([]), [r].index(q))
     bool value_4 = py::py_eq(r, q);  SNK_CHECK_GC(101);
-    bool value_5 = !py::py_eq(r, q);  SNK_CHECK_GC(101);
+    bool value_5 = !py::py_eq(r, q);  SNK_CHECK_GC(101); SNK_KEEP(row_obj);
     bool value_6 =
             py::py_eq(r, std::variant<Cell*, Row*>{std::in_place_index<1>,
             py::init_fresh(row_obj.make(), list<std::variant<Cell*, Row*>>())});  SNK_CHECK_GC(101);
@@ -463,10 +458,11 @@ void main()
     bool tmp_18 = py::py_contains(rows,
             std::variant<Cell*, Row*>{std::in_place_index<0>, py::init_fresh(py::make<Cell>(), 2)});
             SNK_DROP(rows); SNK_CHECK_GC(103);
-    py::print(tmp_15, tmp_16, tmp_17, tmp_18);  SNK_CHECK_GC(103);
+    py::print(tmp_15, tmp_16, tmp_17, tmp_18);  SNK_CHECK_GC(103); SNK_KEEP(token_obj);
     Token* t = py::init(token_obj.make(), 1);  SNK_GC();
     std::variant<Token*, list<Int>, str> m =
-            std::variant<Token*, list<Int>, str>{std::in_place_index<0>, t};  SNK_KEEP(m);
+            std::variant<Token*, list<Int>, str>{std::in_place_index<0>, t};
+            SNK_KEEP(m, token_obj_1);
     std::variant<Token*, list<Int>, str> n =
             std::variant<Token*, list<Int>, str>{std::in_place_index<0>,
             py::init(token_obj_1.make(), 1)};  SNK_KEEP(n); SNK_GC();

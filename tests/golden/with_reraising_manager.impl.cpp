@@ -196,9 +196,9 @@ str a(std::variant<Int, str> x, Int n)
 {
     SNK_DEF("a", 11, str);
 
+    py::stack<::snk::contextlib::suppress> suppress_obj;
     if (x.index() == 0) {  SNK_ROOTS(x, n, (py::stack<::snk::contextlib::suppress>) suppress_obj);
-        py::stack<::snk::contextlib::suppress> suppress_obj;  SNK_KEEP(suppress_obj);
-        {
+        {  SNK_KEEP(suppress_obj);
             auto&& held = py::init(suppress_obj.make(),
                     tuple_of<const py::Descriptor*>{&ValueError::descriptor});  SNK_GC();
             SNK_WITH(held, 13, void) {
@@ -226,9 +226,9 @@ Int b(Optional<Int> x, Int n)
 {
     SNK_DEF("b", 21, Int);
 
-    if (x != none) {  SNK_ROOTS(x, n, (py::stack<::snk::contextlib::suppress>) suppress_obj);
-        py::stack<::snk::contextlib::suppress> suppress_obj;  SNK_KEEP(suppress_obj);
-        {
+    py::stack<::snk::contextlib::suppress> suppress_obj;
+    if (x != none) {
+        {  SNK_ROOTS(x, n, suppress_obj);
             auto&& held = py::init(suppress_obj.make(),
                     tuple_of<const py::Descriptor*>{&ValueError::descriptor});  SNK_GC();
             SNK_WITH(held, 23, void) {

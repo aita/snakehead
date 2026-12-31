@@ -47,17 +47,18 @@ str alone(bool bind)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Box>) box_obj, (py::stack<Box>) box_obj_1, (py::stack<Box>) box_obj_2,
-            (py::stack<Box>) box_obj_3, (str) alone_1, (Any) held44, (Any) held44_2, (Any) held44_3,
-            (Any) held44_4, (Any) held45, (Any) held45_2, (Any) held45_3, (Any) held45_4,
-            (Any) held46, (Any) held46_2, (Any) held46_3, (Any) held46_4);
 
-    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
-    py::stack<Box> box_obj_1;  SNK_KEEP(box_obj_1);
-    py::stack<Box> box_obj_2;  SNK_KEEP(box_obj_2);
-    py::stack<Box> box_obj_3;  SNK_KEEP(box_obj_3);
-
+    py::stack<Box> box_obj;
+    py::stack<Box> box_obj_1;
+    py::stack<Box> box_obj_2;
+    py::stack<Box> box_obj_3;
+            SNK_ROOTS((py::stack<Box>) box_obj, (py::stack<Box>) box_obj_1,
+                    (py::stack<Box>) box_obj_2, (py::stack<Box>) box_obj_3, (str) alone_1,
+                    (Any) held44, (Any) held44_2, (Any) held44_3, (Any) held44_4, (Any) held45,
+                    (Any) held45_2, (Any) held45_3, (Any) held45_4, (Any) held46, (Any) held46_2,
+                    (Any) held46_3, (Any) held46_4);
     // L43: print(alone(False), alone(True))
+
     str alone_1 = dynamic_unbound_instances::alone(false);  SNK_KEEP(alone_1); SNK_CHECK(43);
     str alone_2 = dynamic_unbound_instances::alone(true);  SNK_CHECK(43);
     py::print(alone_1, alone_2);  SNK_DROP(alone_1); SNK_CHECK_GC(43);
@@ -81,12 +82,15 @@ void snk_h_top()
     Any held45_4 = dynamic_unbound_instances::last<str>(list<str>{"a"}.slice(0, 0));
             SNK_KEEP(held45_4); SNK_CHECK_GC(45);
     py::print_in_turn(held45, held45_2, held45_3, held45_4);
-            SNK_DROP(held45_2, held45_3, held45_4, held45); SNK_CHECK_GC(45);
+            SNK_DROP(held45_2, held45_3, held45_4, held45); SNK_CHECK_GC(45); SNK_KEEP(box_obj);
     // L46: print(Box().pick(1, False), Box().pick("a", False), Box().pick(1, True), Box().pick("a",
     //         True))
-    Any held46 = box_obj.make()->pick<Int>(1, false);  SNK_KEEP(held46); SNK_CHECK_GC(46);
-    Any held46_2 = box_obj_1.make()->pick<str>("a", false);  SNK_KEEP(held46_2); SNK_CHECK_GC(46);
-    Any held46_3 = box_obj_2.make()->pick<Int>(1, true);  SNK_KEEP(held46_3); SNK_CHECK_GC(46);
+    Any held46 = box_obj.make()->pick<Int>(1, false);
+            SNK_KEEP(held46); SNK_CHECK_GC(46); SNK_KEEP(box_obj_1);
+    Any held46_2 = box_obj_1.make()->pick<str>("a", false);
+            SNK_KEEP(held46_2); SNK_CHECK_GC(46); SNK_KEEP(box_obj_2);
+    Any held46_3 = box_obj_2.make()->pick<Int>(1, true);
+            SNK_KEEP(held46_3); SNK_CHECK_GC(46); SNK_KEEP(box_obj_3);
     Any held46_4 = box_obj_3.make()->pick<str>("a", true);  SNK_KEEP(held46_4); SNK_CHECK_GC(46);
     py::print_in_turn(held46, held46_2, held46_3, held46_4);
             SNK_DROP(held46_2, held46_3, held46, held46_4); SNK_CHECK_GC(46);

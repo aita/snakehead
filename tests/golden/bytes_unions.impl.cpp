@@ -184,19 +184,20 @@ SNK_SMALL Optional<bytes> optional(Int n)
 void main()
 {
     SNK_DEF("main", 92, void);
-    SNK_ROOTS((py::stack<Text<str>>) text_obj, (py::stack<Text<bytes>>) text_obj_1, (bytearray) ba,
-            (str) kind_1, (str) kind_2, (str) kind_3, (str) kind_4, (str) kind_5, (str) kind_6,
-            (py::shadow::ErasedWide) held, (str) x, (std::variant<bytes, str>) flip_1,
-            (std::variant<bytes, str>) flip_2, (list<std::variant<bytes, str>>) xs,
-            (list<std::variant<bytes, str>>) comp, (std::variant<bytes, str>) x_2,
-            (Optional<bytes>) o, (Optional<bytes>) optional_1, (Optional<bytes>) optional_2,
-            (Int) item_1, (str) matched_1, (str) matched_2, (str) matched_3, (str) join_1,
-            (bytes) join_2, (str) first_1, (str) shown_1, (str) cut_1, (bytes) cut_2,
-            (Text<str>*) twice_1, (Int) tmp_1, (dict<str, std::variant<bytes, str>>) d,
-            (std::variant<bytes, str>) item_2);
 
-    py::stack<Text<str>> text_obj;  SNK_KEEP(text_obj);
-    py::stack<Text<bytes>> text_obj_1;  SNK_KEEP(text_obj_1);
+    py::stack<Text<str>> text_obj;
+    py::stack<Text<bytes>> text_obj_1;
+            SNK_ROOTS((py::stack<Text<str>>) text_obj, (py::stack<Text<bytes>>) text_obj_1,
+                    (bytearray) ba, (str) kind_1, (str) kind_2, (str) kind_3, (str) kind_4,
+                    (str) kind_5, (str) kind_6, (py::shadow::ErasedWide) held, (str) x,
+                    (std::variant<bytes, str>) flip_1, (std::variant<bytes, str>) flip_2,
+                    (list<std::variant<bytes, str>>) xs, (list<std::variant<bytes, str>>) comp,
+                    (std::variant<bytes, str>) x_2, (Optional<bytes>) o,
+                    (Optional<bytes>) optional_1, (Optional<bytes>) optional_2, (Int) item_1,
+                    (str) matched_1, (str) matched_2, (str) matched_3, (str) join_1, (bytes) join_2,
+                    (str) first_1, (str) shown_1, (str) cut_1, (bytes) cut_2, (Text<str>*) twice_1,
+                    (Int) tmp_1, (dict<str, std::variant<bytes, str>>) d,
+                    (std::variant<bytes, str>) item_2);
     bytearray ba = bytearray::of_view(py::bytes_literal<"xy">());  SNK_KEEP(ba); SNK_GC();
     // L94: for x in (kind(1), kind("a"), kind(b"a\x00"), kind(b""), kind(ba), kind(None)):
     //          print(x)
@@ -317,8 +318,9 @@ void main()
     bool snk_u_3 = bytes_unions::same<bytes>(py::bytes_literal<"a">(), py::bytes_literal<"b">());
     str shown_1 = bytes_unions::shown<str>("a");  SNK_KEEP(shown_1); SNK_CHECK(109);
     str shown_2 = bytes_unions::shown<bytes>(py::bytes_literal<"a">());  SNK_CHECK(109);
-    py::print(snk_u_2, snk_u_3, shown_1, shown_2);  SNK_DROP(shown_1); SNK_CHECK_GC(109);
-    Text<str>* t = py::init(text_obj.make(), "abc");  SNK_GC();
+    py::print(snk_u_2, snk_u_3, shown_1, shown_2);
+            SNK_DROP(shown_1); SNK_CHECK_GC(109); SNK_KEEP(text_obj);
+    Text<str>* t = py::init(text_obj.make(), "abc");  SNK_GC(); SNK_KEEP(text_obj_1);
     Text<bytes>* b = py::init(text_obj_1.make(), py::bytes_literal<"abc">());  SNK_GC();
     // L112: print(t.cut(1, 3), b.cut(1, 3), len(t.twice()), b.twice().s, t.starts("ab"),
     //         b.starts(b"b"))

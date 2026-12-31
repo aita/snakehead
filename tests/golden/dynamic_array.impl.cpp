@@ -139,22 +139,23 @@ SNK_SMALL py::array<Int> canvas(Int width, Int height, Int fill)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Shape>) shape_obj, (py::array<Int>) canvas_1, (Shape*) shape_1,
-            (Any) held24, (Any) held24_2, (py::array<double>) held24_3,
-            (py::shadow::ErasedWide) held, (Any) wrong_item_1, (Any) wrong_1, (Grid*) grid_1,
-            (Grid*) grid_2, (std::pair<Grid*, Grid*>) values_1, (Grid*) h_1, (Grid*) h_2,
-            (Any) object53_0, (Any) aug_item53_0, (Any) snk_u_1, (Grid*) h_3, (Any) snk_u_2,
-            (Any) snk_u, (Grid*) h_4, (Any) snk_u_3, (Grid*) h_5, (py::shadow::ErasedWide) held_2,
-            (Optional<str>) bad_item_1, (Optional<str>) bad_1, (Any) snk_u_4, (list<Int>) comp,
-            (py::array<Int>) tmp_5, (Any) snk_u_5, (py::shadow::ErasedWide) held_3,
-            (std::pair<str, Any>) item61_4, (std::pair<str, Any>) values_2, (Any) v_1, (str) name_1,
-            (str) held63, (Any) v_2, (Any) held63_2, (Any) v_3, (Int) held63_3, (Any) v_4,
-            (Any) held63_4, (Any) v_5, (Any) held63_5, (Any) snk_u_6, (Any) item_1, (Any) item_2);
 
-    py::stack<Shape> shape_obj;  SNK_KEEP(shape_obj);
+    py::stack<Shape> shape_obj;
     static constinit const py::dyn::Site site_append_1{"append"};
-
+            SNK_ROOTS((py::stack<Shape>) shape_obj, (py::array<Int>) canvas_1, (Shape*) shape_1,
+                    (Any) held24, (Any) held24_2, (py::array<double>) held24_3,
+                    (py::shadow::ErasedWide) held, (Any) wrong_item_1, (Any) wrong_1,
+                    (Grid*) grid_1, (Grid*) grid_2, (std::pair<Grid*, Grid*>) values_1, (Grid*) h_1,
+                    (Grid*) h_2, (Any) object53_0, (Any) aug_item53_0, (Any) snk_u_1, (Grid*) h_3,
+                    (Any) snk_u_2, (Any) snk_u, (Grid*) h_4, (Any) snk_u_3, (Grid*) h_5,
+                    (py::shadow::ErasedWide) held_2, (Optional<str>) bad_item_1,
+                    (Optional<str>) bad_1, (Any) snk_u_4, (list<Int>) comp, (py::array<Int>) tmp_5,
+                    (Any) snk_u_5, (py::shadow::ErasedWide) held_3, (std::pair<str, Any>) item61_4,
+                    (std::pair<str, Any>) values_2, (Any) v_1, (str) name_1, (str) held63,
+                    (Any) v_2, (Any) held63_2, (Any) v_3, (Int) held63_3, (Any) v_4, (Any) held63_4,
+                    (Any) v_5, (Any) held63_5, (Any) snk_u_6, (Any) item_1, (Any) item_2);
     // L20: a = canvas(3, 2, 7)
+
     py::array<Int> canvas_1 = dynamic_array::canvas(3, 2, 7);  SNK_KEEP(canvas_1); SNK_CHECK(20);
     dynamic_array::a = py::stored_global<py::array<Int>>(canvas_1);  SNK_CHECK(20);
     SNK_REQUIRE(dynamic_array::a.put(1, 255), 21);
@@ -181,7 +182,7 @@ void snk_h_top()
             dynamic_array::snk_h_set_wrong = true;
             SNK_TRY {
                 // L27: print(Shape(wrong).lengths)
-                Any wrong_1 = dynamic_array::wrong;  SNK_KEEP(wrong_1);
+                Any wrong_1 = dynamic_array::wrong;  SNK_KEEP(wrong_1, shape_obj);
                 Shape* shape_2 = py::init_rooted(shape_obj.make(), wrong_1);
                         SNK_DROP(wrong_1); SNK_CHECK(27);
                 py::print(shape_2->lengths);  SNK_CHECK(27);

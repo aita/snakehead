@@ -426,10 +426,11 @@ void held()
 void main()
 {
     SNK_DEF("main", 122, void);
-    SNK_ROOTS((py::stack<Node>) node_obj, (Int) use_global_1, (fn<Int()>) s, (Int) result_1,
-            (list<Int>) comp, (Int) elt, (assignment_expr_shared::chain*) chain_1, (Int) bounds_1);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
+    py::stack<Node> node_obj;
+            SNK_ROOTS((py::stack<Node>) node_obj, (Int) use_global_1, (fn<Int()>) s, (Int) result_1,
+                    (list<Int>) comp, (Int) elt, (assignment_expr_shared::chain*) chain_1,
+                    (Int) bounds_1);
     assignment_expr_shared::held();  SNK_CHECK(123);
     // L124: print(use_global(3), use_global(0), count)
     Int use_global_1 = assignment_expr_shared::use_global(3);
@@ -452,7 +453,7 @@ void main()
         comp.append(elt);
     }
             SNK_KEEP(elt); SNK_DROP(chain_1); SNK_CHECK(127);
-    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(127);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(127); SNK_KEEP(node_obj);
     // L128: print(deep(Node(1, Node(2, Node(3, Node(4))))))
     Int deep_1 = assignment_expr_shared::deep(
             py::init(node_obj.make(), 1, py::init(py::make<Node>(), 2,

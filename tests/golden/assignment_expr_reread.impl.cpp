@@ -327,19 +327,20 @@ void texts()
 void stores()
 {
     SNK_DEF("stores", 92, void);
-    SNK_ROOTS((py::stack<P>) p_obj, (py::stack<P>) p_obj_1, (py::stack<P>) p_obj_2,
-            (py::stack<Holder>) holder_obj, (py::stack<Holder>) holder_obj_1,
-            (py::stack<Holder>) holder_obj_2, (P*) a, (P*) old, (Holder*) h, (Holder*) first,
-            (Holder*) held_object101_4, (Int) old_1, (dict<Int, Int>) d, (Int) snk_u);
 
-    py::stack<P> p_obj;  SNK_KEEP(p_obj);
-    py::stack<P> p_obj_1;  SNK_KEEP(p_obj_1);
-    py::stack<P> p_obj_2;  SNK_KEEP(p_obj_2);
-    py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
-    py::stack<Holder> holder_obj_1;  SNK_KEEP(holder_obj_1);
-    py::stack<Holder> holder_obj_2;  SNK_KEEP(holder_obj_2);
+    py::stack<P> p_obj;
+    py::stack<P> p_obj_1;
+    py::stack<P> p_obj_2;
+    py::stack<Holder> holder_obj;
+    py::stack<Holder> holder_obj_1;
+    py::stack<Holder> holder_obj_2;
+            SNK_ROOTS(p_obj, (py::stack<P>) p_obj_1, (py::stack<P>) p_obj_2,
+                    (py::stack<Holder>) holder_obj, (py::stack<Holder>) holder_obj_1,
+                    (py::stack<Holder>) holder_obj_2, (P*) a, (P*) old, (Holder*) h,
+                    (Holder*) first, (Holder*) held_object101_4, (Int) old_1, (dict<Int, Int>) d,
+                    (Int) snk_u);
     P* a = py::init(p_obj.make(), 1);  SNK_KEEP(a); SNK_GC();
-    P* old = a;  SNK_KEEP(old);
+    P* old = a;  SNK_KEEP(old, p_obj_1);
     // L95: a.v = (a := P(2)).v
     a = py::init(p_obj_1.make(), 2);  SNK_KEEP(a); SNK_GC();
     Int held_value95_10 = a->v();
@@ -349,21 +350,21 @@ void stores()
     P* held_read97_4 = a;
     P* held_object97_4 = held_read97_4;
     // L97: a.v += (a := P(7)).v
-    Int v_1 = held_object97_4->v();
+    Int v_1 = held_object97_4->v();  SNK_KEEP(p_obj_2);
     a = py::init(p_obj_2.make(), 7);  SNK_KEEP(a); SNK_GC_WITH(held_object97_4, v_1);
     Int v_2 = a->v();
     held_object97_4->snk_h_set_v(v_1 + v_2);  SNK_CHECK(97);
-    py::print(a->v());  SNK_DROP(a); SNK_CHECK_GC(98);
+    py::print(a->v());  SNK_DROP(a); SNK_CHECK_GC(98); SNK_KEEP(holder_obj);
     Holder* h = py::init_rooted(holder_obj.make(), 1);  SNK_KEEP(h); SNK_CHECK_GC(99);
     Holder* first = h;  SNK_KEEP(first);
     // L101: h.n += (h := Holder(3)).n + 5
     Holder* held_read101_4 = h;
     Holder* held_object101_4 = held_read101_4;  SNK_KEEP(held_object101_4);
     // L101: h.n += (h := Holder(3)).n + 5
-    Int old_1 = held_object101_4->n;  SNK_KEEP(old_1);
+    Int old_1 = held_object101_4->n;  SNK_KEEP(old_1, holder_obj_1);
     h = py::init_rooted(holder_obj_1.make(), 3);  SNK_KEEP(h); SNK_CHECK_GC(101);
     held_object101_4->n = old_1 + (h->n + 5);  SNK_DROP(held_object101_4);
-    py::print(first->n, h->n);  SNK_DROP(first); SNK_CHECK_GC(102);
+    py::print(first->n, h->n);  SNK_DROP(first); SNK_CHECK_GC(102); SNK_KEEP(holder_obj_2);
     // L103: h.box.v = (h := Holder(4)).n
     h = py::init_rooted(holder_obj_2.make(), 4);  SNK_KEEP(h); SNK_CHECK_GC(103);
     Int held_value103_14 = h->n;

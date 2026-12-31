@@ -65,11 +65,11 @@ SNK_SMALL Any k(std::variant<Int, str> x, Any y)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<B>) b_obj, (py::stack<D>) d_obj, (py::shadow::ErasedWide) held,
-            (Any) x_item_1, (str) h_1, (str) h_2, (Any) k_1);
 
-    py::stack<B> b_obj;  SNK_KEEP(b_obj);
-    py::stack<D> d_obj;  SNK_KEEP(d_obj);
+    py::stack<B> b_obj;
+    py::stack<D> d_obj;
+            SNK_ROOTS((py::stack<B>) b_obj, (py::stack<D>) d_obj, (py::shadow::ErasedWide) held,
+                    (Any) x_item_1, (str) h_1, (str) h_2, (Any) k_1);
     {
         auto&& held = list<Any>{py::box(Int(1)), py::box(str("a")), Any(), py::box(1.5),
                 py::box(list<Any>{py::box(Int(1))}), py::box(true)};  SNK_KEEP(held); SNK_GC();
@@ -88,7 +88,7 @@ void snk_h_top()
     str h_2 = dynamic_union_alias::h(py::box(str("a")));  SNK_KEEP(h_2); SNK_CHECK_GC(13);
     str h_3 = dynamic_union_alias::h(Any());  SNK_CHECK(13); SNK_GC_WITH(h_3);
     str h_4 = dynamic_union_alias::h(py::box(1.5));  SNK_CHECK(13); SNK_GC_WITH(h_3, h_4);
-    py::print(h_1, h_2, h_3, h_4);  SNK_DROP(h_1, h_2); SNK_CHECK_GC(13);
+    py::print(h_1, h_2, h_3, h_4);  SNK_DROP(h_1, h_2); SNK_CHECK_GC(13); SNK_KEEP(b_obj, d_obj);
     py::print(dynamic_union_alias::g(
             std::variant<B*, D*, Int>{std::in_place_index<0>, b_obj.make()}),
             dynamic_union_alias::g(std::variant<B*, D*, Int>{std::in_place_index<1>, d_obj.make()}),

@@ -21,7 +21,7 @@ f 35 54 12 g
 100 18 return o
 f 58 101 15 deep
 104 0 
-114 3 def a(x, f=[]):
+112 3 def a(x, f=[]):
 117 6 print(a(1), a("a"))
 123 8 def m(self, x, seen={}): seen[x] = 1; return helper(seen)
 126 9 c = C()

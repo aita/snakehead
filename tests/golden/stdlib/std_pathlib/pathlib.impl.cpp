@@ -867,15 +867,15 @@ bool PurePath::match(std::variant<::snk::snakehead_files::PathLike*, PurePath*, 
         Optional<bool> case_sensitive)
 {
     SNK_LIB_FRAME(bool);
-    SNK_ROOTS_IN(py::ctx(), this, path_pattern,
-            (py::stack<::snk::snakehead_pattern::Pattern>) pattern_obj, (PurePath*) given,
-            (list<str>) path_parts, (list<str>) pattern_parts, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
-    py::stack<::snk::snakehead_pattern::Pattern> pattern_obj;  SNK_KEEP(pattern_obj);
+    py::stack<::snk::snakehead_pattern::Pattern> pattern_obj;
     // L394: given: PurePath = path_pattern if isinstance(path_pattern, PurePath) else
     //         self.with_segments(path_pattern)
-    PurePath* value_1;
+    PurePath* value_1 = nullptr;
+            SNK_ROOTS_IN(py::ctx(), this, path_pattern,
+                    (py::stack<::snk::snakehead_pattern::Pattern>) pattern_obj, (PurePath*) given,
+                    (list<str>) path_parts, (list<str>) pattern_parts, (Int) i_from_1, (Int) i_to_1,
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (path_pattern.index() == 1) {
         value_1 = *std::get_if<1>(&path_pattern);
     } else {
@@ -912,7 +912,8 @@ bool PurePath::match(std::variant<::snk::snakehead_files::PathLike*, PurePath*, 
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1);
         Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
+        for (; i_range_1.next(i_big_1); ) {
+                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_KEEP(pattern_obj);
             // L404: if not Pattern(pattern_parts[i], fold, "\\" if self._windows else
             //         "/").matches(path_parts[extra + i]):
             //           return False
@@ -926,7 +927,7 @@ bool PurePath::match(std::variant<::snk::snakehead_files::PathLike*, PurePath*, 
             }
         }
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; i++) {
+        for (std::int64_t i = i_a_1; i < i_b_1; i++) {  SNK_KEEP(pattern_obj);
             // L404: if not Pattern(pattern_parts[i], fold, "\\" if self._windows else
             //         "/").matches(path_parts[extra + i]):
             //           return False

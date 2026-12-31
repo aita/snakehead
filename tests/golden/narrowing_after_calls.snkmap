@@ -135,7 +135,7 @@ f 395 400 156 swap
 407 174 return 1
 f 403 408 172 swap2
 411 147 def main() -> None:
-425 148 a = A(4)
+418 148 a = A(4)
 427 149 print(n1(a, a.clear), n1(a, a.clear))
 433 150 print(n2(A(3)), n2(a))
 437 151 p, q = A(1), A(2)
@@ -154,12 +154,12 @@ f 403 408 172 swap2
 487 168 print(n8({"a": 1, "b": 2, "c": None, "d": 0}))
 493 169 print(n9(1, 2), n9("a", "b"), n9(1, "b"), n9("a", 2))
 503 170 print(n10(1), n10("abc"), n10([1, 2]))
-514 172 def swap2() -> int:
-516 176 try:
-518 177 print(n4(h, swap2))
-l 517 520
-521 179 print(type(e).__name__)
-l 521 522
-f 412 523 147 main
-526 182 main()
-f 527 531 1 <module>
+515 172 def swap2() -> int:
+517 176 try:
+519 177 print(n4(h, swap2))
+l 518 521
+522 179 print(type(e).__name__)
+l 522 523
+f 412 524 147 main
+527 182 main()
+f 528 532 1 <module>

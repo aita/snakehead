@@ -87,17 +87,17 @@ f 213 221 27 scaled
 236 37 return xs
 f 231 237 35 grown
 240 0 
-297 6 COUNT = 3
-298 7 RATE = 1.5
-299 8 PAIR = (1, 2)
-301 9 SHARED = [1]
-303 27 def scaled(x, by=RATE, times=COUNT):
-309 31 def same(t=PAIR):
-311 35 def grown(xs=SHARED):
-313 41 def __init__(self, w=COUNT, h=RATE):
-318 47 COUNT = 10
-319 48 mixed = 1
-320 49 mixed = "text"
+266 6 COUNT = 3
+267 7 RATE = 1.5
+268 8 PAIR = (1, 2)
+270 9 SHARED = [1]
+272 27 def scaled(x, by=RATE, times=COUNT):
+278 31 def same(t=PAIR):
+280 35 def grown(xs=SHARED):
+282 41 def __init__(self, w=COUNT, h=RATE):
+287 47 COUNT = 10
+288 48 mixed = 1
+289 49 mixed = "text"
 321 50 print(mixed)
 324 53 print(clamp(0, 5, 3), clamp(0.5, 0.25, 2.0), clamp(0, -1, 2))
 330 54 print(smaller(1, 2.5), smaller(3, 2.5), smaller(True, 2), smaller(1, True), smaller("b", "a"), smaller(1, 1.0), smaller(1.0, 1))

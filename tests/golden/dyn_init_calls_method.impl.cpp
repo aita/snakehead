@@ -361,22 +361,22 @@ Any peek(Any o)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Sheets>) sheets_obj, (py::stack<A>) a_obj, (py::stack<A>) a_obj_1,
-            (py::stack<B>) b_obj, (Store*) store_1, (Sheets*) sheets_1, (str) held43,
-            (Int) held43_2, (Any) held43_3, (Int) held43_4, (Any) held43_5, (Any) held43_6,
-            (Any) held48, (Any) held48_2, (Any) held95, (Int) held95_2, (Any) held95_3, (Int) tmp_2,
-            (Any) tmp_3, (Num*) num_1, (C*) c_1, (Any) held127, (C*) c_3);
 
-    py::stack<Sheets> sheets_obj;  SNK_KEEP(sheets_obj);
+    py::stack<Sheets> sheets_obj;
     static constinit const py::dyn::Site site_items_1{"items"};
     static constinit const py::dyn::Site site_late_1{"late"};
     static constinit const py::dyn::Site site_late_2{"late"};
-    py::stack<A> a_obj;  SNK_KEEP(a_obj);
-    py::stack<A> a_obj_1;  SNK_KEEP(a_obj_1);
-    py::stack<B> b_obj;  SNK_KEEP(b_obj);
+    py::stack<A> a_obj;
+    py::stack<A> a_obj_1;
+    py::stack<B> b_obj;
     dyn_init_calls_method::snk_u_Zudyncls_RegZd_all = py::stored_global<Any>(py::dyn::unbound());
-
+            SNK_ROOTS((py::stack<Sheets>) sheets_obj, (py::stack<A>) a_obj, (py::stack<A>) a_obj_1,
+                    (py::stack<B>) b_obj, (Store*) store_1, (Sheets*) sheets_1, (str) held43,
+                    (Int) held43_2, (Any) held43_3, (Int) held43_4, (Any) held43_5, (Any) held43_6,
+                    (Any) held48, (Any) held48_2, (Any) held95, (Int) held95_2, (Any) held95_3,
+                    (Int) tmp_2, (Any) tmp_3, (Num*) num_1, (C*) c_1, (Any) held127, (C*) c_3);
     // L41: w = Store("main")
+
     Store* store_1 = py::init_rooted(py::make<Store>(), "main");  SNK_KEEP(store_1); SNK_CHECK(41);
     dyn_init_calls_method::w = py::stored_global<Store*>(store_1);  SNK_CHECK(41);
     // L42: t = Sheets(w)
@@ -404,6 +404,7 @@ void snk_h_top()
             "cache");  SNK_KEEP(held43_6);
     py::print_in_turn(held43, held43_2, held43_3, held43_4, held43_5, held43_6);  SNK_CHECK_GC(43);
     SNK_TRY {
+                SNK_KEEP(sheets_obj);
         py::init_rooted(sheets_obj.make(), dyn_init_calls_method::w, true);  SNK_CHECK_GC(45);
     } SNK_EXCEPT(AttributeError, e) {
         // L47: print(e)
@@ -472,17 +473,18 @@ void snk_h_top()
         // L131: print(e)
         str tmp_5 = py::exception_str(e);  SNK_CHECK(131); SNK_GC_WITH(tmp_5);
         py::print(tmp_5);  SNK_CHECK_GC(131);
-    } SNK_END_TRY
-
+    } SNK_END_TRY  SNK_KEEP(a_obj);
     // L153: print(A(1).x, A(2).done)
+
     A* a_1 = py::init(a_obj.make(), 1);  SNK_CHECK(153);
     SNK_REQUIRE(py::field_set_ok(a_1, &A::fields_set_, 0, "x"), 153);  SNK_GC();
-    Int snk_u = py::get_field(a_1, &A::x, &A::fields_set_, 0, "x");
+    Int snk_u = py::get_field(a_1, &A::x, &A::fields_set_, 0, "x");  SNK_KEEP(a_obj_1);
     A* a_2 = py::init(a_obj_1.make(), 2);  SNK_CHECK(153);
     SNK_REQUIRE(py::field_set_ok(a_2, &A::fields_set_, 2, "done"), 153);  SNK_GC_WITH(snk_u);
     bool snk_u_1 = py::get_field(a_2, &A::done, &A::fields_set_, 2, "done");
     py::print(snk_u, snk_u_1);  SNK_CHECK_GC(153);
     SNK_TRY {
+                SNK_KEEP(b_obj);
         py::init(b_obj.make());  SNK_CHECK_GC(155);
     } SNK_EXCEPT(AttributeError, e) {
         // L157: print(e)

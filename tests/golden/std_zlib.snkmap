@@ -805,37 +805,37 @@ l 498 575
 l 576 580
 f 486 583 157 errors
 586 199 def checksums() -> None:
-594 200 rng = random.Random(10)
-596 201 for size in [0, 1, 5, 4000, 70000]:
-599 202 data = noise(rng, size, 256)
-600 203 half = size // 2
-603 204 print(zlib.crc32(data), zlib.adler32(data), zlib.crc32(data, 12345), zlib.adler32(data, 12345))
-611 205 print(zlib.crc32(data[half:], zlib.crc32(data[:half])) == zlib.crc32(data),
-623 207 print(zlib.crc32(b"ab", -1), zlib.crc32(b"ab", 2**70 + 5), zlib.adler32(b"ab", -1))
-f 587 630 199 checksums
-633 210 def many() -> None:
-637 212 total = 0
-638 213 for n in range(3000):
-641 214 c = zlib.compressobj()
-644 215 total += len(c.compress(b"dropped")) >= 0
-647 216 d = zlib.decompressobj()
-649 217 d.decompress(STREAM, 10)
-650 218 total += not d.eof
-653 219 print("many", total)
-f 634 654 210 many
-657 4 import random
-662 5 import zlib
-665 7 TEXT = b"Snakehead compiles a typed subset of Python to C++. " * 6 + bytes(range(256))
-679 8 STREAM = bytes.fromhex(
-692 16 RAW = bytes.fromhex(
-705 24 GZIP = bytes.fromhex(
-711 222 round_trips()
-712 223 pieces()
-713 224 damaged()
-714 225 objects()
-715 226 errors()
-716 227 checksums()
-717 228 many()
-718 229 print(zlib.MAX_WBITS, zlib.DEF_BUF_SIZE, zlib.Z_BEST_COMPRESSION, zlib.ZLIB_VERSION != "", zlib.ZLIB_RUNTIME_VERSION != "")
-f 658 720 1 <module>
-724 4 import random
+593 200 rng = random.Random(10)
+595 201 for size in [0, 1, 5, 4000, 70000]:
+598 202 data = noise(rng, size, 256)
+599 203 half = size // 2
+602 204 print(zlib.crc32(data), zlib.adler32(data), zlib.crc32(data, 12345), zlib.adler32(data, 12345))
+610 205 print(zlib.crc32(data[half:], zlib.crc32(data[:half])) == zlib.crc32(data),
+622 207 print(zlib.crc32(b"ab", -1), zlib.crc32(b"ab", 2**70 + 5), zlib.adler32(b"ab", -1))
+f 587 629 199 checksums
+632 210 def many() -> None:
+636 212 total = 0
+637 213 for n in range(3000):
+640 214 c = zlib.compressobj()
+643 215 total += len(c.compress(b"dropped")) >= 0
+646 216 d = zlib.decompressobj()
+648 217 d.decompress(STREAM, 10)
+649 218 total += not d.eof
+652 219 print("many", total)
+f 633 653 210 many
+656 4 import random
+661 5 import zlib
+664 7 TEXT = b"Snakehead compiles a typed subset of Python to C++. " * 6 + bytes(range(256))
+678 8 STREAM = bytes.fromhex(
+691 16 RAW = bytes.fromhex(
+704 24 GZIP = bytes.fromhex(
+710 222 round_trips()
+711 223 pieces()
+712 224 damaged()
+713 225 objects()
+714 226 errors()
+715 227 checksums()
+716 228 many()
+717 229 print(zlib.MAX_WBITS, zlib.DEF_BUF_SIZE, zlib.Z_BEST_COMPRESSION, zlib.ZLIB_VERSION != "", zlib.ZLIB_RUNTIME_VERSION != "")
+f 657 719 1 <module>
+723 4 import random

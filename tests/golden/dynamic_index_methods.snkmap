@@ -113,8 +113,8 @@ f 289 299 116 store_any
 307 122 return a + b
 f 303 309 121 takes
 312 5 import operator
-339 0 
-342 125 both = ByBoth()
+328 0 
+331 125 both = ByBoth()
 343 126 both["p"] = 1.5
 345 127 both[1, 2] = "s"
 348 128 kept = Kept()

@@ -200,16 +200,16 @@ str first(list<std::variant<Int, str>> xs)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<B>) b_obj, (py::stack<B>) b_obj_1, (str) f_1, (str) f_2, (str) f_3,
-            (str) f_4, (str) f_5, (str) f_6, (py::shadow::ErasedWide) held, (str) v_item_1,
-            (str) kind_1, (list<str>) names_1, (str) first_1, (list<str>) comp,
-            (py::shadow::ErasedWide) held_2, (Holder*) x);
 
-    py::stack<B> b_obj;  SNK_KEEP(b_obj);
-    py::stack<B> b_obj_1;  SNK_KEEP(b_obj_1);
-
+    py::stack<B> b_obj;
+    py::stack<B> b_obj_1;
+            SNK_ROOTS((py::stack<B>) b_obj, (py::stack<B>) b_obj_1, (str) f_1, (str) f_2, (str) f_3,
+                    (str) f_4, (str) f_5, (str) f_6, (py::shadow::ErasedWide) held, (str) v_item_1,
+                    (str) kind_1, (list<str>) names_1, (str) first_1, (list<str>) comp,
+                    (py::shadow::ErasedWide) held_2, (Holder*) x);
     // L20: for v in (f(1), f("a"), f(1.5), f([1]), f(B()), f(None)):
     //          print(v)
+
     str f_1 =
             type_name_union::f(std::variant<A*, double, Int, list<Int>, str, std::monostate>{
             std::in_place_index<2>, 1});  SNK_KEEP(f_1); SNK_CHECK(20);
@@ -221,7 +221,7 @@ void snk_h_top()
             std::in_place_index<1>, 1.5});  SNK_KEEP(f_3); SNK_CHECK(20);
     str f_4 =
             type_name_union::f(std::variant<A*, double, Int, list<Int>, str, std::monostate>{
-            std::in_place_index<3>, list<Int>{1}});  SNK_KEEP(f_4); SNK_CHECK(20);
+            std::in_place_index<3>, list<Int>{1}});  SNK_KEEP(f_4); SNK_CHECK(20); SNK_KEEP(b_obj);
     str f_5 =
             type_name_union::f(std::variant<A*, double, Int, list<Int>, str, std::monostate>{
             std::in_place_index<0>, b_obj.make()});  SNK_KEEP(f_5); SNK_CHECK_GC(20);
@@ -252,6 +252,7 @@ void snk_h_top()
         py::print(tmp_1);  SNK_CHECK_GC(34);
     } SNK_END_TRY
     SNK_TRY {
+                SNK_KEEP(b_obj_1);
         type_name_union::g(std::variant<Int, str>{std::in_place_index<1>, ""}, b_obj_1.make(),
                 std::variant<dict<str, Int>, std::pair<Int, Int>>{std::in_place_index<1>,
                 std::pair<Int, Int>{1, 2}});  SNK_CHECK_GC(36);

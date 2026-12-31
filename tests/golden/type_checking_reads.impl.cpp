@@ -115,10 +115,11 @@ double lambda_closure_0::operator()(double pi)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<Holder>) holder_obj, (::snk::string::Template*) make_1,
-            (list<double>) comp_2, (fn<double(double)>) snk_u, (Iterator<double>*) generator_1);
 
-    py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
+    py::stack<Holder> holder_obj;
+            SNK_ROOTS((py::stack<Holder>) holder_obj, (::snk::string::Template*) make_1,
+                    (list<double>) comp_2, (fn<double(double)>) snk_u,
+                    (Iterator<double>*) generator_1);
 
     SNK_TRY {
         // L37: print(root())
@@ -167,7 +168,7 @@ void snk_h_top()
         py::print(half_2);  SNK_GC();
     } SNK_EXCEPT(NameError, e) {
         py::print("NameError:", py::text_of_exception(e));  SNK_CHECK_GC(60);
-    } SNK_END_TRY
+    } SNK_END_TRY  SNK_KEEP(holder_obj);
 
     py::print(py::init_fresh(holder_obj.make(), 2.0)->get());  SNK_GC();
 

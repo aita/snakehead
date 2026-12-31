@@ -68,49 +68,49 @@ f 285 299 77 look
 305 87 if n:
 306 88 self.name = "some"
 311 46 g = Grid(3, 2)
-333 47 g[2, 1] = 1.5
-335 48 g[0, 0] = 2
-338 49 print(g[2, 1], g[0, 0], g[1, 1], g.size(), Rows(3, 2)[1][2], Rows(2, 2).size())
-357 50 for xy in ((3, 0), (0, 2), (-1, 0)):
-363 51 try:
-365 52 g[xy]
-l 364 368
-370 54 print("IndexError", repr(e))
-l 369 372
-377 91 print(Shape(1).show(), Early(2).seen, Early(2).show(), Some(1).show())
-386 92 for s in (Half(3), Some(0)):
-392 93 try:
-394 94 print(s.show())
-l 393 400
-401 96 print("AttributeError", e)
-l 401 402
-f 312 405 1 <module>
-409 46 g = Grid(3, 2)
-g 529
-530 46 g = Grid(3, 2)
+334 47 g[2, 1] = 1.5
+336 48 g[0, 0] = 2
+339 49 print(g[2, 1], g[0, 0], g[1, 1], g.size(), Rows(3, 2)[1][2], Rows(2, 2).size())
+359 50 for xy in ((3, 0), (0, 2), (-1, 0)):
+365 51 try:
+367 52 g[xy]
+l 366 370
+372 54 print("IndexError", repr(e))
+l 371 374
+380 91 print(Shape(1).show(), Early(2).seen, Early(2).show(), Some(1).show())
+390 92 for s in (Half(3), Some(0)):
+396 93 try:
+398 94 print(s.show())
+l 397 404
+405 96 print("AttributeError", e)
+l 405 406
+f 312 409 1 <module>
+413 46 g = Grid(3, 2)
 g 533
 534 46 g = Grid(3, 2)
 g 537
 538 46 g = Grid(3, 2)
-g 540
-541 46 g = Grid(3, 2)
-g 547
-548 46 g = Grid(3, 2)
-g 578
-579 46 g = Grid(3, 2)
+g 541
+542 46 g = Grid(3, 2)
+g 544
+545 46 g = Grid(3, 2)
+g 551
+552 46 g = Grid(3, 2)
 g 582
 583 46 g = Grid(3, 2)
 g 586
 587 46 g = Grid(3, 2)
-g 615
-616 46 g = Grid(3, 2)
+g 590
+591 46 g = Grid(3, 2)
 g 619
 620 46 g = Grid(3, 2)
-g 635
-636 46 g = Grid(3, 2)
-g 659
-660 46 g = Grid(3, 2)
+g 623
+624 46 g = Grid(3, 2)
+g 639
+640 46 g = Grid(3, 2)
 g 663
 664 46 g = Grid(3, 2)
-g 678
-679 46 g = Grid(3, 2)
+g 667
+668 46 g = Grid(3, 2)
+g 682
+683 46 g = Grid(3, 2)

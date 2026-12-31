@@ -297,13 +297,13 @@ std::pair<Int, Int> items(Int rounds)
 Int pairs(Int rounds)
 {
     SNK_DEF("pairs", 39, Int);
-    SNK_ROOTS(rounds, (py::stack<Node>) node_obj, (list<std::pair<Node*, list<Int>>>) comp,
-            (list<std::pair<Node*, list<Int>>>) xs, (Int) bad, (Int) r_from_1, (Int) r_to_1,
-            (py::RangeLoop<true>) r_range_1, (Int) r_big_1, (py::shadow::ErasedWide) held,
-            (Int) was, (py::shadow::ErasedWide) held_2);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    list<std::pair<Node*, list<Int>>> comp;  SNK_KEEP(comp);
+    py::stack<Node> node_obj;
+    list<std::pair<Node*, list<Int>>> comp;
+            SNK_ROOTS(rounds, (py::stack<Node>) node_obj, comp,
+                    (list<std::pair<Node*, list<Int>>>) xs, (Int) bad, (Int) r_from_1, (Int) r_to_1,
+                    (py::RangeLoop<true>) r_range_1, (Int) r_big_1, (py::shadow::ErasedWide) held,
+                    (Int) was, (py::shadow::ErasedWide) held_2);
     for (std::int64_t i_2 = 0; i_2 < 30; ) {  SNK_GC_POLL(40);
         const std::int64_t i_end_1 = py::range_block_end(i_2, 30, 1);
         for (; i_2 < i_end_1; i_2++) {  SNK_GC();
@@ -356,6 +356,7 @@ Int pairs(Int rounds)
                 if (!whole_1 || !py::py_eq(b, list<Int>{was})) {
                     bad = py::own::add<1>(bad, Int(1));  SNK_KEEP(bad);
                 }
+                        SNK_KEEP(node_obj);
                 a = py::init_rooted(node_obj.make(), r_big_1);  SNK_KEEP(held); SNK_CHECK(51);
                 unpacked_loop_roots::waste(20);  SNK_CHECK(52);
                 // L53: if not whole(a, r):
@@ -387,6 +388,7 @@ Int pairs(Int rounds)
                     if (!whole_3 || !py::py_eq(b, list<Int>{was})) {
                         bad = py::own::add<1>(bad, Int(1));  SNK_KEEP(bad);
                     }
+                            SNK_KEEP(node_obj);
                     a = py::init_rooted(node_obj.make(), r);  SNK_KEEP(held_2); SNK_CHECK(51);
                     unpacked_loop_roots::waste(20);  SNK_CHECK(52);
                     // L53: if not whole(a, r):

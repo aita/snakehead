@@ -329,133 +329,133 @@ f 885 901 242 largest
 909 251 return Row(Num(n))
 f 905 913 250 made
 916 258 def compares(a: Num, b: Num) -> list[bool]:
-933 259 return [a == b, a != b, a < b, a <= b, a > b, a >= b, first(a, b), Num(1) > Num(2), Num(3) != Num(3), Num(4) <= Num(4), Num(4) >= Num(5)]
-f 917 954 258 compares
-957 393 def loud_gt(a: Loud, b: Loud) -> bool:
-962 394 return a > b
-f 958 964 393 loud_gt
-967 397 def loud_ne(a: Loud, b: Loud) -> bool:
-972 398 return a != b
-f 968 974 397 loud_ne
-977 401 def loud_eq(a: Loud, b: Loud) -> bool:
-982 402 return a == b
-f 978 984 401 loud_eq
-987 405 def loud_true(a: Loud) -> int:
-992 406 return 1 if a else 0
-f 988 994 405 loud_true
-997 409 def loud_not(a: Loud) -> bool:
-1002 410 return not a
-f 998 1004 409 loud_not
-1007 413 def loud_len(a: Loud) -> int:
-1012 414 return len(a)
-f 1008 1015 413 loud_len
-1018 417 def loud_in(a: Loud, k: int) -> bool:
-1023 418 return k in a
-f 1019 1025 417 loud_in
-1028 421 def loud_hash(a: Loud) -> int:
-1033 422 return hash(a)
-f 1029 1035 421 loud_hash
-1038 425 def loud_key(d: dict[Loud, int], a: Loud) -> int:
-1043 426 return d[a]
-f 1039 1046 425 loud_key
-1049 429 def loud_get(d: dict[Loud, int], a: Loud) -> int:
-1054 430 return d.get(a, 0)
-f 1050 1056 429 loud_get
-1059 433 def loud_put(d: dict[Loud, int], a: Loud) -> None:
-1063 434 d[a] = 1
-f 1060 1064 433 loud_put
-1067 437 def loud_member(s: set[Loud], a: Loud) -> bool:
-1072 438 return a in s
-f 1068 1074 437 loud_member
-1077 441 def loud_listed(xs: list[Loud], a: Loud) -> bool:
-1082 442 return a in xs
-f 1078 1084 441 loud_listed
-1087 445 def loud_lists(xs: list[Loud], ys: list[Loud]) -> bool:
-1092 446 return xs == ys
-f 1088 1094 445 loud_lists
-1097 449 def loud_str(a: Loud) -> str:
-1102 450 return str(a)
-f 1098 1104 449 loud_str
-1107 453 def loud_text(a: Loud) -> str:
-1112 454 return f"{a}"
-f 1108 1114 453 loud_text
-1117 457 def loud_call(a: Loud) -> int:
-1122 458 return a()
-f 1118 1124 457 loud_call
-1127 461 def loud_item(a: Loud) -> int:
-1132 462 return a[1]
-f 1128 1134 461 loud_item
-1137 465 def loud_set(a: Loud) -> None:
-1141 466 a[0] = 3
-f 1138 1142 465 loud_set
-1145 469 def loud_iadd(a: Loud) -> None:
-1149 470 a += 1
-f 1146 1150 469 loud_iadd
-1153 473 def loud_neg(a: Loud) -> int:
-1158 474 return -a
-f 1154 1160 473 loud_neg
-1163 477 def loud_with(a: Loud) -> int:
-1168 478 with a as n:
-1170 479 return n
-l 1168 1171
-1172 478 with a as n:
-f 1164 1173 477 loud_with
-1176 482 def loud_made() -> Told:
-1181 483 return Told(1)
-f 1177 1183 482 loud_made
-1186 486 def loud_kept(a: Loud) -> ToldMore:
-1191 487 return ToldMore(2, a)
-f 1187 1193 486 loud_kept
-1195 500 print(len(d), b.n, loud_neg(a), loud_with(a), loud_made().a, loud_kept(a).b.n, max([a, b]).n, min(a, b).n, [x.n for x in sorted([b, a])])
-f 1196 1202 500 <lambda>
-f 1205 1211 500 <lambda>
-f 1214 1220 500 <lambda>
-1223 490 def loud() -> None:
-1237 491 a, b = Loud(1), Loud(2)
-1242 492 print(loud_gt(a, b), loud_ne(a, b), loud_eq(a, b), upper(a, b), lower(a, b), upper_same(a, b), lower_same(a, b), equal(a, b), unequal(a, b))
-1254 493 print(equal(Vague(1), Vague(1)), unequal(Vague(1), Vague(1)))
-1261 494 print(loud_true(a), loud_not(a), loud_len(a), loud_in(a, 1), loud_hash(a), loud_str(a), loud_text(a), loud_call(a), loud_item(a))
-1272 495 d = {a: 5}
-1275 496 print(loud_key(d, a), loud_get(d, b), loud_member({a}, b), loud_listed([a], b), loud_lists([a, b], [a, Loud(2)]))
-1284 497 loud_put(d, b)
-1285 498 loud_set(b)
-1286 499 loud_iadd(b)
-1289 500 print(len(d), b.n, loud_neg(a), loud_with(a), loud_made().a, loud_kept(a).b.n, max([a, b]).n, min(a, b).n, [x.n for x in sorted([b, a])])
-f 1224 1315 490 loud
-1317 511 print(sorted(xs), max(xs), min(xs), largest(xs), xs.index(Num(2)), Num(3) in xs, xs.count(Num(1)))
-f 1318 1324 511 <lambda>
-f 1327 1333 511 <lambda>
-f 1336 1342 511 <lambda>
-1345 503 def main() -> None:
-1424 504 a, b = Num(3), Num(4)
-1429 505 print(compares(a, b))
-1432 506 print(a + b, a - b, a * b, b // a, b % a, -a, a(5), repr(Num(1) + Num(2) * Num(3)))
-1454 507 a += Num(1)
-1457 508 print("yes" if a else "no", not Num(0), a and b, bool(Num(2)))
-1469 509 print(f"{Num(5)} {Num(6):x} {Num(7)!r}", str(Num(9)), [Num(1), Num(2)])
-1484 510 xs = [Num(k * 7 % 5) for k in range(8)]
-1497 511 print(sorted(xs), max(xs), min(xs), largest(xs), xs.index(Num(2)), Num(3) in xs, xs.count(Num(1)))
-1522 512 print({Num(1): Num(2), Num(3): Num(4)}, len({Num(1), Num(1), Num(2)}), [Num(1), Num(2)] == [Num(1), Num(2)], (Num(1), 2) == (Num(1), 2),
-1545 513 (Num(2), Num(1)) != (Num(2), Num(1)))
-1546 512 print({Num(1): Num(2), Num(3): Num(4)}, len({Num(1), Num(1), Num(2)}), [Num(1), Num(2)] == [Num(1), Num(2)], (Num(1), 2) == (Num(1), 2),
-1548 513 (Num(2), Num(1)) != (Num(2), Num(1)))
-1549 512 print({Num(1): Num(2), Num(3): Num(4)}, len({Num(1), Num(1), Num(2)}), [Num(1), Num(2)] == [Num(1), Num(2)], (Num(1), 2) == (Num(1), 2),
-1555 514 box = Box([Num(1), Num(2)])
-1559 515 box[0] = Num(9)
-1562 516 print(len(box), box[0], Num(2) in box, [x.n for x in box], bool(box))
-l 1572 1575
-l 1576 1577
-1586 517 with Box([Num(1)]) as inner:
-1592 518 print(inner[0], sum(x.n for x in inner))
-l 1599 1602
-l 1603 1604
-l 1589 1608
-1610 517 with Box([Num(1)]) as inner:
-1612 519 print(made(2), Row(Num(5), [Num(6)]), Wide(Num(7)), Wide(Num(8), [Num(9)], "d"))
-1630 520 print(first(Num(1), Num(2)), differ(Num(1), Num(2)), same(Num(1), Num(1)), upper(Num(2), Num(1)), lower(Num(2), Num(1)), upper_same(Num(2), Num(2)),
-1648 521 lower_same(Num(1), Num(2)), equal(Num(1), Num(1)), unequal(Num(1), Num(1)), true(Num(1)), negated(Num(1)), one(Num(0), Num(1)))
-1665 520 print(first(Num(1), Num(2)), differ(Num(1), Num(2)), same(Num(1), Num(1)), upper(Num(2), Num(1)), lower(Num(2), Num(1)), upper_same(Num(2), Num(2)),
-1671 522 print(size(box), holds(box, Num(2)), seen(), hashed(Num(4)), key_of({Num(1): 1}, Num(1)), listed([Num(1)], Num(1)), equal_lists([Num(1)], [Num(2)]), text(Num(5)), called(Num(6)))
-1698 523 print(chosen(Num(3), Num(2)), chosen(3, 4), Row(Num(1)) == Row(Num(1)))
-1714 525 loud()
-f 1346 1715 503 main
+934 259 return [a == b, a != b, a < b, a <= b, a > b, a >= b, first(a, b), Num(1) > Num(2), Num(3) != Num(3), Num(4) <= Num(4), Num(4) >= Num(5)]
+f 917 959 258 compares
+962 393 def loud_gt(a: Loud, b: Loud) -> bool:
+967 394 return a > b
+f 963 969 393 loud_gt
+972 397 def loud_ne(a: Loud, b: Loud) -> bool:
+977 398 return a != b
+f 973 979 397 loud_ne
+982 401 def loud_eq(a: Loud, b: Loud) -> bool:
+987 402 return a == b
+f 983 989 401 loud_eq
+992 405 def loud_true(a: Loud) -> int:
+997 406 return 1 if a else 0
+f 993 999 405 loud_true
+1002 409 def loud_not(a: Loud) -> bool:
+1007 410 return not a
+f 1003 1009 409 loud_not
+1012 413 def loud_len(a: Loud) -> int:
+1017 414 return len(a)
+f 1013 1020 413 loud_len
+1023 417 def loud_in(a: Loud, k: int) -> bool:
+1028 418 return k in a
+f 1024 1030 417 loud_in
+1033 421 def loud_hash(a: Loud) -> int:
+1038 422 return hash(a)
+f 1034 1040 421 loud_hash
+1043 425 def loud_key(d: dict[Loud, int], a: Loud) -> int:
+1048 426 return d[a]
+f 1044 1051 425 loud_key
+1054 429 def loud_get(d: dict[Loud, int], a: Loud) -> int:
+1059 430 return d.get(a, 0)
+f 1055 1061 429 loud_get
+1064 433 def loud_put(d: dict[Loud, int], a: Loud) -> None:
+1068 434 d[a] = 1
+f 1065 1069 433 loud_put
+1072 437 def loud_member(s: set[Loud], a: Loud) -> bool:
+1077 438 return a in s
+f 1073 1079 437 loud_member
+1082 441 def loud_listed(xs: list[Loud], a: Loud) -> bool:
+1087 442 return a in xs
+f 1083 1089 441 loud_listed
+1092 445 def loud_lists(xs: list[Loud], ys: list[Loud]) -> bool:
+1097 446 return xs == ys
+f 1093 1099 445 loud_lists
+1102 449 def loud_str(a: Loud) -> str:
+1107 450 return str(a)
+f 1103 1109 449 loud_str
+1112 453 def loud_text(a: Loud) -> str:
+1117 454 return f"{a}"
+f 1113 1119 453 loud_text
+1122 457 def loud_call(a: Loud) -> int:
+1127 458 return a()
+f 1123 1129 457 loud_call
+1132 461 def loud_item(a: Loud) -> int:
+1137 462 return a[1]
+f 1133 1139 461 loud_item
+1142 465 def loud_set(a: Loud) -> None:
+1146 466 a[0] = 3
+f 1143 1147 465 loud_set
+1150 469 def loud_iadd(a: Loud) -> None:
+1154 470 a += 1
+f 1151 1155 469 loud_iadd
+1158 473 def loud_neg(a: Loud) -> int:
+1163 474 return -a
+f 1159 1165 473 loud_neg
+1168 477 def loud_with(a: Loud) -> int:
+1173 478 with a as n:
+1175 479 return n
+l 1173 1176
+1177 478 with a as n:
+f 1169 1178 477 loud_with
+1181 482 def loud_made() -> Told:
+1186 483 return Told(1)
+f 1182 1188 482 loud_made
+1191 486 def loud_kept(a: Loud) -> ToldMore:
+1196 487 return ToldMore(2, a)
+f 1192 1198 486 loud_kept
+1200 500 print(len(d), b.n, loud_neg(a), loud_with(a), loud_made().a, loud_kept(a).b.n, max([a, b]).n, min(a, b).n, [x.n for x in sorted([b, a])])
+f 1201 1207 500 <lambda>
+f 1210 1216 500 <lambda>
+f 1219 1225 500 <lambda>
+1228 490 def loud() -> None:
+1236 491 a, b = Loud(1), Loud(2)
+1241 492 print(loud_gt(a, b), loud_ne(a, b), loud_eq(a, b), upper(a, b), lower(a, b), upper_same(a, b), lower_same(a, b), equal(a, b), unequal(a, b))
+1260 493 print(equal(Vague(1), Vague(1)), unequal(Vague(1), Vague(1)))
+1268 494 print(loud_true(a), loud_not(a), loud_len(a), loud_in(a, 1), loud_hash(a), loud_str(a), loud_text(a), loud_call(a), loud_item(a))
+1279 495 d = {a: 5}
+1282 496 print(loud_key(d, a), loud_get(d, b), loud_member({a}, b), loud_listed([a], b), loud_lists([a, b], [a, Loud(2)]))
+1291 497 loud_put(d, b)
+1292 498 loud_set(b)
+1293 499 loud_iadd(b)
+1296 500 print(len(d), b.n, loud_neg(a), loud_with(a), loud_made().a, loud_kept(a).b.n, max([a, b]).n, min(a, b).n, [x.n for x in sorted([b, a])])
+f 1229 1322 490 loud
+1324 511 print(sorted(xs), max(xs), min(xs), largest(xs), xs.index(Num(2)), Num(3) in xs, xs.count(Num(1)))
+f 1325 1331 511 <lambda>
+f 1334 1340 511 <lambda>
+f 1343 1349 511 <lambda>
+1352 503 def main() -> None:
+1439 504 a, b = Num(3), Num(4)
+1444 505 print(compares(a, b))
+1447 506 print(a + b, a - b, a * b, b // a, b % a, -a, a(5), repr(Num(1) + Num(2) * Num(3)))
+1470 507 a += Num(1)
+1473 508 print("yes" if a else "no", not Num(0), a and b, bool(Num(2)))
+1486 509 print(f"{Num(5)} {Num(6):x} {Num(7)!r}", str(Num(9)), [Num(1), Num(2)])
+1501 510 xs = [Num(k * 7 % 5) for k in range(8)]
+1514 511 print(sorted(xs), max(xs), min(xs), largest(xs), xs.index(Num(2)), Num(3) in xs, xs.count(Num(1)))
+1539 512 print({Num(1): Num(2), Num(3): Num(4)}, len({Num(1), Num(1), Num(2)}), [Num(1), Num(2)] == [Num(1), Num(2)], (Num(1), 2) == (Num(1), 2),
+1562 513 (Num(2), Num(1)) != (Num(2), Num(1)))
+1563 512 print({Num(1): Num(2), Num(3): Num(4)}, len({Num(1), Num(1), Num(2)}), [Num(1), Num(2)] == [Num(1), Num(2)], (Num(1), 2) == (Num(1), 2),
+1565 513 (Num(2), Num(1)) != (Num(2), Num(1)))
+1566 512 print({Num(1): Num(2), Num(3): Num(4)}, len({Num(1), Num(1), Num(2)}), [Num(1), Num(2)] == [Num(1), Num(2)], (Num(1), 2) == (Num(1), 2),
+1572 514 box = Box([Num(1), Num(2)])
+1576 515 box[0] = Num(9)
+1579 516 print(len(box), box[0], Num(2) in box, [x.n for x in box], bool(box))
+l 1589 1592
+l 1593 1594
+1603 517 with Box([Num(1)]) as inner:
+1609 518 print(inner[0], sum(x.n for x in inner))
+l 1616 1619
+l 1620 1621
+l 1606 1625
+1627 517 with Box([Num(1)]) as inner:
+1629 519 print(made(2), Row(Num(5), [Num(6)]), Wide(Num(7)), Wide(Num(8), [Num(9)], "d"))
+1651 520 print(first(Num(1), Num(2)), differ(Num(1), Num(2)), same(Num(1), Num(1)), upper(Num(2), Num(1)), lower(Num(2), Num(1)), upper_same(Num(2), Num(2)),
+1675 521 lower_same(Num(1), Num(2)), equal(Num(1), Num(1)), unequal(Num(1), Num(1)), true(Num(1)), negated(Num(1)), one(Num(0), Num(1)))
+1695 520 print(first(Num(1), Num(2)), differ(Num(1), Num(2)), same(Num(1), Num(1)), upper(Num(2), Num(1)), lower(Num(2), Num(1)), upper_same(Num(2), Num(2)),
+1701 522 print(size(box), holds(box, Num(2)), seen(), hashed(Num(4)), key_of({Num(1): 1}, Num(1)), listed([Num(1)], Num(1)), equal_lists([Num(1)], [Num(2)]), text(Num(5)), called(Num(6)))
+1731 523 print(chosen(Num(3), Num(2)), chosen(3, 4), Row(Num(1)) == Row(Num(1)))
+1749 525 loud()
+f 1353 1750 503 main

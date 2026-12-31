@@ -227,9 +227,9 @@ str use(Int how, Int n, set<K*> s, dict<K*, Int> d, frozenset<K*> fs, list<K*> x
 // L71: def burn(n: int) -> int:
 Int burn(Int n)
 {
-    SNK_DEF_RECURSIVE("burn", 71, Int);  SNK_ROOTS(n, (py::stack<R>) r_obj, (Int) value_1);
+    SNK_DEF_RECURSIVE("burn", 71, Int);
 
-    py::stack<R> r_obj;  SNK_KEEP(r_obj);
+    py::stack<R> r_obj;  SNK_ROOTS(n, r_obj, (Int) value_1);
     R* k = py::init(r_obj.make(), n * 1000);  SNK_GC();
     // L73: return k.n if n == 0 else burn(n - 1) + k.n
     Int value_1;  SNK_KEEP(value_1);

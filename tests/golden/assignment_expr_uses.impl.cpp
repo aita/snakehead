@@ -241,10 +241,9 @@ void show_closure_0::operator()()
 void fwd()
 {
     SNK_DEF("fwd", 108, void);
-    SNK_ROOTS((py::stack<py::fn_object<fn<void()>, show_closure_0>>) show_frame);
 
-    py::stack<py::fn_object<fn<void()>, show_closure_0>> show_frame;  SNK_KEEP(show_frame);
-    std::int64_t n = 0;
+    py::stack<py::fn_object<fn<void()>, show_closure_0>> show_frame;
+    std::int64_t n = 0;  SNK_ROOTS(show_frame);
 
     fn<void()> show = py::in_frame(show_frame.make(show_closure_0{n}));
 
@@ -269,20 +268,21 @@ Int lambda_closure_1::operator()(Int s)
 void main()
 {
     SNK_DEF("main", 117, void);
-    SNK_ROOTS((py::stack<Box<Int>>) box_obj, (py::stack<Sub>) sub_obj, (Int) swap_1, (Int) total_1,
-            (list<Int>) ident_1, (Mode) m, (V) v, (Int) held123, (V) held123_2, (V) held123_3,
-            (Base*) o, (Base*) h, (Any) z, (list<Int>) comp, (Int) elt,
-            (assignment_expr_uses::chunks*) chunks_1, (str) matcher_1, (str) matcher_2,
-            (Int) early_1, (str) loop_else_1, (std::variant<Int, str>) u, (std::pair<Int, Int>) tup,
-            (std::pair<Int, str>) pair, (py::shadow::ErasedWide) held, (fn<Int(Int)>) f, (bytes) by,
-            (bytes) held_read152_10, (set<Int>) st, (set<Int>) held_read154_17, (Int) tmp_1,
-            (str) en);
 
-    py::stack<Box<Int>> box_obj;  SNK_KEEP(box_obj);
-    py::stack<Sub> sub_obj;  SNK_KEEP(sub_obj);
+    py::stack<Box<Int>> box_obj;
+    py::stack<Sub> sub_obj;
     std::int64_t k;
     // L118: b: Box[int] = Box((k := 3))
     k = 3;
+            SNK_ROOTS(box_obj, (py::stack<Sub>) sub_obj, (Int) swap_1, (Int) total_1,
+                    (list<Int>) ident_1, (Mode) m, (V) v, (Int) held123, (V) held123_2,
+                    (V) held123_3, (Base*) o, (Base*) h, (Any) z, (list<Int>) comp, (Int) elt,
+                    (assignment_expr_uses::chunks*) chunks_1, (str) matcher_1, (str) matcher_2,
+                    (Int) early_1, (str) loop_else_1, (std::variant<Int, str>) u,
+                    (std::pair<Int, Int>) tup, (std::pair<Int, str>) pair,
+                    (py::shadow::ErasedWide) held, (fn<Int(Int)>) f, (bytes) by,
+                    (bytes) held_read152_10, (set<Int>) st, (set<Int>) held_read154_17, (Int) tmp_1,
+                    (str) en);
     Box<Int>* b = py::init(box_obj.make(), k);  SNK_GC();
     // L119: print(k, b.swap(4), b.total(), ident(1, 2), ident("a", "b"))
     Int swap_1 = b->swap(4);  SNK_KEEP(swap_1); SNK_CHECK(119);
@@ -328,7 +328,7 @@ void main()
         py::print(name_1);  SNK_CHECK_GC(127);
     }
             SNK_DROP(o);
-    Base* h = nullptr;
+    Base* h = nullptr;  SNK_KEEP(sub_obj);
     // L129: print((h := Sub()).only(), h is not None)
     Sub* walrus129_11 = sub_obj.make();  SNK_GC();
     h = walrus129_11;  SNK_KEEP(h);

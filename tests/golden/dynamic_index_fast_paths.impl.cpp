@@ -244,30 +244,8 @@ SNK_SMALL Any absolute(Any x)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS_GROUPS(((py::stack<Pair>) pair_obj, (Rows*) rows_1, (Below*) below_1,
-            (py::shadow::ErasedWide) held, (Rows*) rows_item_1, (Any) v, (Rows*) rows_2,
-            (Any) snk_u, (Rows*) rows_3, (Any) _getitem_1, (Any) snk_u_1, (Rows*) rows_4,
-            (Any) _getitem_2, (Rows*) rows_5, (Any) _getitem_3, (Rows*) rows_6, (Any) _getitem_4,
-            (py::shadow::ErasedWide) held_2, (Rows*) rows_7, (Rows*) rows_8,
-            (py::shadow::ErasedWide) held_3, (Any) k_item_1, (Any) tmp_2, (Any) k_1,
-            (py::shadow::ErasedWide) held_4, (Any) box_item_1, (py::shadow::ErasedWide) held_5,
-            (Any) k_item_2, (Any) box_1, (Any) k_2, (py::shadow::ErasedWide) held_6,
-            (str) code_item_1, (str) code_1, (Any) snk_u_2, (Any) tmp_4, (Any) tmp_5,
-            (py::shadow::ErasedWide) held_7, (Any) k_item_3, (Any) tmp_6, (Any) a_1, (Any) k_3,
-            (Any) tmp_7, (Any) a_2, (Any) k_4, (Any) tmp_8, (Any) a_3, (Any) k_5, (Any) tmp_9,
-            (Any) a_4, (Any) tmp_10, (Any) a_5, (Any) tmp_11, (Any) a_6, (Any) tmp_12, (Any) a_7,
-            (Any) tmp_13, (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (Any) tmp_19,
-            (Any) tmp_20, (Any) tmp_21, (Any) tmp_22),
-            ((Any) tmp_23, (Any) tmp_24, (Any) tmp_25, (Any) tmp_26, (Any) tmp_27, (Rows*) rows_10,
-            (Any) tmp_28, (Any) tmp_29, (Any) tmp_30, (Any) tmp_31, (py::shadow::ErasedWide) held_8,
-            (Any) x_item_1, (Any) tmp_32, (Any) tmp_33, (Any) tmp_34, (Any) tmp_35, (Any) tmp_36,
-            (Any) tmp_38, (Any) tmp_39, (Any) tmp_40, (Any) tmp_41, (Any) tmp_42, (Any) tmp_43,
-            (py::shadow::ErasedWide) held_9, (Any) x_item_2, (Any) x_2, (Any) tmp_45, (Any) tmp_46,
-            (Any) tmp_47, (Any) tmp_48, (Any) tmp_49, (Any) tmp_51, (Any) tmp_52, (Any) tmp_53,
-            (Any) tmp_54, (Any) tmp_55, (Any) tmp_56, (py::shadow::ErasedWide) held_10,
-            (Any) x_item_3, (Any) x_3));
 
-    py::stack<Pair> pair_obj;  SNK_KEEP(pair_obj);
+    py::stack<Pair> pair_obj;
     dynamic_index_fast_paths::snk_u_Zudyncls_PairZd_Zufields =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_index_fast_paths::snk_u_Zudyncls_PointZd_Zufields =
@@ -280,7 +258,30 @@ void snk_h_top()
     dynamic_index_fast_paths::snk_u_Zudyncls_PointZd_Zufields =
             py::stored_global<Any>(py::box(
             std::pair<Any, Any>{py::box(str("x")), py::box(str("y"))}));  SNK_GC();
-
+            SNK_ROOTS_GROUPS(((py::stack<Pair>) pair_obj, (Rows*) rows_1, (Below*) below_1,
+                    (py::shadow::ErasedWide) held, (Rows*) rows_item_1, (Any) v, (Rows*) rows_2,
+                    (Any) snk_u, (Rows*) rows_3, (Any) _getitem_1, (Any) snk_u_1, (Rows*) rows_4,
+                    (Any) _getitem_2, (Rows*) rows_5, (Any) _getitem_3, (Rows*) rows_6,
+                    (Any) _getitem_4, (py::shadow::ErasedWide) held_2, (Rows*) rows_7,
+                    (Rows*) rows_8, (py::shadow::ErasedWide) held_3, (Any) k_item_1, (Any) tmp_2,
+                    (Any) k_1, (py::shadow::ErasedWide) held_4, (Any) box_item_1,
+                    (py::shadow::ErasedWide) held_5, (Any) k_item_2, (Any) box_1, (Any) k_2,
+                    (py::shadow::ErasedWide) held_6, (str) code_item_1, (str) code_1, (Any) snk_u_2,
+                    (Any) tmp_4, (Any) tmp_5, (py::shadow::ErasedWide) held_7, (Any) k_item_3,
+                    (Any) tmp_6, (Any) a_1, (Any) k_3, (Any) tmp_7, (Any) a_2, (Any) k_4,
+                    (Any) tmp_8, (Any) a_3, (Any) k_5, (Any) tmp_9, (Any) a_4, (Any) tmp_10,
+                    (Any) a_5, (Any) tmp_11, (Any) a_6, (Any) tmp_12, (Any) a_7, (Any) tmp_13,
+                    (Any) tmp_15, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (Any) tmp_19,
+                    (Any) tmp_20, (Any) tmp_21, (Any) tmp_22),
+                    ((Any) tmp_23, (Any) tmp_24, (Any) tmp_25, (Any) tmp_26, (Any) tmp_27,
+                    (Rows*) rows_10, (Any) tmp_28, (Any) tmp_29, (Any) tmp_30, (Any) tmp_31,
+                    (py::shadow::ErasedWide) held_8, (Any) x_item_1, (Any) tmp_32, (Any) tmp_33,
+                    (Any) tmp_34, (Any) tmp_35, (Any) tmp_36, (Any) tmp_38, (Any) tmp_39,
+                    (Any) tmp_40, (Any) tmp_41, (Any) tmp_42, (Any) tmp_43,
+                    (py::shadow::ErasedWide) held_9, (Any) x_item_2, (Any) x_2, (Any) tmp_45,
+                    (Any) tmp_46, (Any) tmp_47, (Any) tmp_48, (Any) tmp_49, (Any) tmp_51,
+                    (Any) tmp_52, (Any) tmp_53, (Any) tmp_54, (Any) tmp_55, (Any) tmp_56,
+                    (py::shadow::ErasedWide) held_10, (Any) x_item_3, (Any) x_3));
     // L81: for rows in (Rows(3, 2), Below(3, 2)):
     //          rows[1, 0] = 2.5
     //          rows[1][2] = 7
@@ -288,6 +289,7 @@ void snk_h_top()
     //          rows[0], rows[1] = rows[1], rows[0]
     //          for k in (0, 1, -1, (1, 1), (2, 0), 2, (3, 0), "a", None, 1.0, True, (1,)):
     //              attempt(item, rows, k)
+
     Rows* rows_1 = py::init_rooted(py::make<Rows>(), 3, 2);  SNK_KEEP(rows_1); SNK_CHECK(81);
     Below* below_1 = py::init_rooted(py::make<Below>(), 3, 2);  SNK_KEEP(below_1); SNK_CHECK(81);
     {
@@ -398,6 +400,7 @@ void snk_h_top()
             }
         }
     }
+            SNK_KEEP(pair_obj);
     py::print(py::init_fresh(pair_obj.make(), 3, 4)->total());  SNK_CHECK_GC(92);
 
     {

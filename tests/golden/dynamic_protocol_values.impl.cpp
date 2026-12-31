@@ -130,6 +130,14 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     static constinit const py::dyn::Site site_name_1{"__name__"};
+    py::stack<NominalX> nominalx_obj;
+    dynamic_protocol_values::snk_u_Zudyncls_ClassXZd_x = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_protocol_values::snk_h_set_Zudyncls_ClassXZd_x = false;
+    dynamic_protocol_values::snk_u_Zudyncls_RunnerYZd_y =
+            py::stored_global<Any>(py::dyn::unbound());
+    dynamic_protocol_values::snk_h_set_Zudyncls_RunnerYZd_y = false;
+    dynamic_protocol_values::snk_u_Zudyncls_NoStopZd_stop =
+            py::stored_global<Any>(py::dyn::unbound());
             SNK_ROOTS((py::stack<NominalX>) nominalx_obj, (list<Any>) comp,
                     (py::shadow::ErasedWide) held, (Any) cls, (py::shadow::ErasedWide) held_2,
                     (Any) p_item_1, (Any) p_1, (Any) held82, (list<Any>) comp_2,
@@ -139,14 +147,6 @@ void snk_h_top()
                     (Any) held84_2, (Any) tmp_5, (Any) attempt_1, (py::shadow::ErasedWide) held_5,
                     (Any) p_item_2, (Any) snk_u, (Any) p_3, (Any) snk_u_1, (Any) item_1,
                     (WithX*) withx_1);
-    py::stack<NominalX> nominalx_obj;  SNK_KEEP(nominalx_obj);
-    dynamic_protocol_values::snk_u_Zudyncls_ClassXZd_x = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_protocol_values::snk_h_set_Zudyncls_ClassXZd_x = false;
-    dynamic_protocol_values::snk_u_Zudyncls_RunnerYZd_y =
-            py::stored_global<Any>(py::dyn::unbound());
-    dynamic_protocol_values::snk_h_set_Zudyncls_RunnerYZd_y = false;
-    dynamic_protocol_values::snk_u_Zudyncls_NoStopZd_stop =
-            py::stored_global<Any>(py::dyn::unbound());
     py::dyn::run(py::dyn::Op(49), "protocol",
             {py::box(&HasX::descriptor), py::box(str("")), py::box(str("x")), py::box(true)});
             SNK_CHECK_GC(8);
@@ -238,7 +238,7 @@ void snk_h_top()
             comp_4.append(py::box(tmp_4));  SNK_CHECK(84);
         }
     }
-    Any held84 = py::box(comp_4);  SNK_KEEP(held84); SNK_GC();
+    Any held84 = py::box(comp_4);  SNK_KEEP(held84); SNK_GC(); SNK_KEEP(nominalx_obj);
     Any held84_2 = py::init(nominalx_obj.make(), py::box(Int(4)))->x;  SNK_KEEP(held84_2); SNK_GC();
     py::print(held84, held84_2);  SNK_CHECK_GC(84);
 

@@ -198,6 +198,7 @@ void run(Int k)
     SNK_DEF("run", 72, void);
 
     py::Cell<Optional<str>>* t = py::make<py::Cell<Optional<str>>>();
+    py::stack<py::fn_object<py::fn<str()>, inner_closure_1>> inner_frame;
             SNK_ROOTS(k, t, (py::stack<py::fn_object<py::fn<str()>, inner_closure_1>>) inner_frame,
                     (Optional<Color>) color_1, (Optional<Color>) color_3, (Optional<Color>) color_4,
                     (str) snk_u_1, (Optional<Color>) color_5, (Optional<V>) val_1, (Int) snk_u_2,
@@ -211,7 +212,6 @@ void run(Int k)
                     (Iterator<Optional<str>>*) generator_1, (list<Optional<str>>) xs,
                     (Optional<str>) value_1, (str) snk_u_5, (std::pair<Optional<str>, Int>) tup,
                     (set<Optional<str>>) s, (list<Optional<str>>) q, (Optional<str>) item);
-    py::stack<py::fn_object<py::fn<str()>, inner_closure_1>> inner_frame;  SNK_KEEP(inner_frame);
     SNK_TRY {
         // L74: print(color(k), color(k) == Color.RED, color(k) is None)
         Optional<Color> color_1 = maybe_none_kinds::color(k);  SNK_KEEP(color_1); SNK_CHECK(74);
@@ -309,7 +309,7 @@ void run(Int k)
     }
     // L98: t = text(k)
     Optional<str> text_1 = maybe_none_kinds::text(k);  SNK_CHECK(98);
-    t->value = py::stored<Optional<str>>(t, text_1);  SNK_CHECK(98);
+    t->value = py::stored<Optional<str>>(t, text_1);  SNK_CHECK(98); SNK_KEEP(inner_frame);
 
     py::fn<str()> inner = py::in_frame(inner_frame.make(inner_closure_1{t}));
 

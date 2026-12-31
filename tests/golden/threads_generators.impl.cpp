@@ -180,15 +180,15 @@ void make(list<Iterator<Int>*> box, list<Iterator<Int>*> back, Holder* h,
 void main()
 {
     SNK_DEF("main", 40, void);
-    SNK_ROOTS((py::stack<Holder>) holder_obj, (list<Iterator<Int>*>) box,
-            (list<Iterator<Int>*>) back, (Holder*) h, (list<Int>) out_,
-            (py::shadow::ErasedWide) held, (fn<void()>) _call6_1, (::snk::threading::Thread*) t,
-            (list<Iterator<Int>*>) comp, (list<Iterator<Int>*>) mine, (Iterator<Int>*) local);
 
-    py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
-    list<Iterator<Int>*> box;  SNK_KEEP(box);
-    list<Iterator<Int>*> back;  SNK_KEEP(back);
-    Holder* h = py::init(py::make<Holder>());  SNK_KEEP(h);
+    py::stack<Holder> holder_obj;
+    list<Iterator<Int>*> box;
+    list<Iterator<Int>*> back;
+    Holder* h = py::init(py::make<Holder>());
+            SNK_ROOTS(holder_obj, box, back, h, (list<Int>) out_, (py::shadow::ErasedWide) held,
+                    (fn<void()>) _call6_1, (::snk::threading::Thread*) t,
+                    (list<Iterator<Int>*>) comp, (list<Iterator<Int>*>) mine,
+                    (Iterator<Int>*) local);
     Holder* h2 = py::init(holder_obj.make());  SNK_GC();
     list<Int> out_;  SNK_KEEP(out_);
     auto held = std::pair<::snk::threading::Event*, ::snk::threading::Event*>{

@@ -119,27 +119,27 @@ f 286 296 56 attrs
 333 143 p = Parsed(t)
 339 144 print(p.value, p.size)
 346 145 try:
-347 146 Parsed("500")
-l 347 348
-350 148 print(e)
-l 349 352
-354 149 print(attrs(Swapped(True)))
-358 150 print(attrs(Swapped(False)))
-362 151 print(Early(0).rest, Early(3).n)
-370 152 try:
-372 153 print(Early(3).rest)
-l 371 376
-378 155 print(e)
-l 377 380
-382 156 print(Child(1, "x").n, Child(1, None).n)
-391 157 values: list[int | str | None] = [1, "s", None]
-397 158 for v in values:
-404 159 m = Kind(v)
-409 160 print(m.kind, m.v, m.tail)
-418 161 w = Scan([1, 3, 5, 50])
-421 162 print(w.first, w.last, w.found)
-428 163 print(Either(None, 3).v, Either("a", "b").v)
-431 164 pair = Pair((3, 4))
-435 165 print(pair.a, pair.b, Pair(None).a)
-f 300 440 1 <module>
-444 141 print(Tag(None).label, Tag("x").label)
+348 146 Parsed("500")
+l 347 349
+351 148 print(e)
+l 350 353
+355 149 print(attrs(Swapped(True)))
+359 150 print(attrs(Swapped(False)))
+363 151 print(Early(0).rest, Early(3).n)
+371 152 try:
+374 153 print(Early(3).rest)
+l 372 378
+380 155 print(e)
+l 379 382
+384 156 print(Child(1, "x").n, Child(1, None).n)
+394 157 values: list[int | str | None] = [1, "s", None]
+400 158 for v in values:
+407 159 m = Kind(v)
+412 160 print(m.kind, m.v, m.tail)
+421 161 w = Scan([1, 3, 5, 50])
+424 162 print(w.first, w.last, w.found)
+432 163 print(Either(None, 3).v, Either("a", "b").v)
+435 164 pair = Pair((3, 4))
+439 165 print(pair.a, pair.b, Pair(None).a)
+f 300 444 1 <module>
+448 141 print(Tag(None).label, Tag("x").label)

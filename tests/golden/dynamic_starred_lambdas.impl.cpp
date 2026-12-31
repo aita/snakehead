@@ -26,15 +26,10 @@ constexpr const char* snk_file_ = "dynamic_starred_lambdas.py";
 Any C::m(tuple_of<Any> _dyn_a)
 {
     SNK_DEF("m", 22, Any);
-    SNK_ROOTS(
-            (
-            py::stack<py::fn_object<fn<Any(tuple_of<Any>)>,
-            _snk_lambda_22_29_closure_3>>) _snk_lambda_22_29_frame);
 
     py::stack<py::fn_object<fn<Any(tuple_of<Any>)>,
             _snk_lambda_22_29_closure_3>> _snk_lambda_22_29_frame;
-            SNK_KEEP(_snk_lambda_22_29_frame);
-    Any a = py::box(_dyn_a);  SNK_GC_WITH(this, a);
+    Any a = py::box(_dyn_a);  SNK_GC_WITH(this, _dyn_a, a);  SNK_ROOTS(_snk_lambda_22_29_frame);
     fn<Any(tuple_of<Any>)> _snk_lambda_22_29 =
             py::in_frame(_snk_lambda_22_29_frame.make(_snk_lambda_22_29_closure_3{this, a}));
     // L22: return (lambda *b: (self.n, a, b))(9)

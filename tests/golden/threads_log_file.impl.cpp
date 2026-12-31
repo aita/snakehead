@@ -101,24 +101,26 @@ void work(Int k)
 void main()
 {
     SNK_DEF("main", 19, void);
-    SNK_ROOTS((py::stack<::snk::tempfile::TemporaryDirectory>) temporarydirectory_obj, (str) d,
-            (str) path, (fn<void(::snk::_snakehead_log::Record*)>) File_1,
-            (list<::snk::threading::Thread*>) comp, (Int) k_from_1, (Int) k_to_1,
-            (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (fn<void()>) _call1_1,
-            (fn<void()>) _call1_2, (list<::snk::threading::Thread*>) threads,
-            (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
-            (::snk::threading::Thread*) t_item_2,
-            (fn<void(::snk::_snakehead_log::Record*)>) stderr_1, (set<std::pair<Int, Int>>) seen,
-            (Int) lines, (list<str>) listdir_1, (str) name, (Int) getsize_1,
-            (
-            std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
-            ::snk::io::BufferedWriter*, ::snk::io::FileIO*, ::snk::io::TextIOWrapper*>) open_1,
-            (::snk::io::TextIOWrapper*) tmp_1, (::snk::io::TextIOWrapper*) f, (str) line,
-            (::snk::io::TextIOWrapper_ZuZuiter_Zu*) TextIOWrapper_iter_1, (Int) tmp_2, (Int) tmp_3,
-            (str) values, (list<str>) unpacked39_20, (Int) tmp_4, (Int) tmp_5, (Int) snk_u_1);
 
     py::stack<::snk::tempfile::TemporaryDirectory> temporarydirectory_obj;
-            SNK_KEEP(temporarydirectory_obj);
+            SNK_ROOTS(temporarydirectory_obj, (str) d, (str) path,
+                    (fn<void(::snk::_snakehead_log::Record*)>) File_1,
+                    (list<::snk::threading::Thread*>) comp, (Int) k_from_1, (Int) k_to_1,
+                    (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (fn<void()>) _call1_1,
+                    (fn<void()>) _call1_2, (list<::snk::threading::Thread*>) threads,
+                    (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
+                    (::snk::threading::Thread*) t_item_2,
+                    (fn<void(::snk::_snakehead_log::Record*)>) stderr_1,
+                    (set<std::pair<Int, Int>>) seen, (Int) lines, (list<str>) listdir_1, (str) name,
+                    (Int) getsize_1,
+                    (
+                    std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*,
+                    ::snk::io::BufferedWriter*, ::snk::io::FileIO*,
+                    ::snk::io::TextIOWrapper*>) open_1, (::snk::io::TextIOWrapper*) tmp_1,
+                    (::snk::io::TextIOWrapper*) f, (str) line,
+                    (::snk::io::TextIOWrapper_ZuZuiter_Zu*) TextIOWrapper_iter_1, (Int) tmp_2,
+                    (Int) tmp_3, (str) values, (list<str>) unpacked39_20, (Int) tmp_4, (Int) tmp_5,
+                    (Int) snk_u_1);
     // L21: with tempfile.TemporaryDirectory(ignore_cleanup_errors=sys.platform == "win32") as d:
     //          path = os.path.join(d, "t.log")
     //          log.configure(sink=log.File(path, max_bytes=4000, keep=100))

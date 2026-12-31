@@ -38,10 +38,8 @@ list<Int> f()
     SNK_DEF("f", 8, list<Int>);
 
     py::Cell<Any>* n = py::make<py::Cell<Any>>();
-            SNK_ROOTS(n, (py::stack<py::fn_object<py::fn<Any()>, g_closure_0>>) g_frame,
-                    (list<Int>) r);
-    py::stack<py::fn_object<py::fn<Any()>, g_closure_0>> g_frame;  SNK_KEEP(g_frame);
-    n->value = py::stored<Any>(n, py::dyn::unbound());
+    py::stack<py::fn_object<py::fn<Any()>, g_closure_0>> g_frame;
+    n->value = py::stored<Any>(n, py::dyn::unbound());  SNK_ROOTS(n, g_frame, (list<Int>) r);
     py::fn<Any()> g = py::in_frame(g_frame.make(g_closure_0{n}));
     list<Int> r;  SNK_KEEP(r);
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(12);
@@ -72,9 +70,8 @@ Int g(Int q)
     SNK_DEF("g", 18, Int);
 
     py::Cell<Any>* n = py::make<py::Cell<Any>>();
-            SNK_ROOTS((py::stack<py::fn_object<py::fn<Any()>, lambda_closure_1>>) lambda_frame);
-    py::stack<py::fn_object<py::fn<Any()>, lambda_closure_1>> lambda_frame;  SNK_KEEP(lambda_frame);
-    n->value = py::stored<Any>(n, py::dyn::unbound());
+    py::stack<py::fn_object<py::fn<Any()>, lambda_closure_1>> lambda_frame;
+    n->value = py::stored<Any>(n, py::dyn::unbound());  SNK_ROOTS(lambda_frame);
     py::fn<Any()> k = py::in_frame(lambda_frame.make(lambda_closure_1{n}));
     if (q != 0) {
         n->value = py::stored<Any>(n, py::box(Int(2)));  SNK_GC();
@@ -134,9 +131,8 @@ str b_closure_3::operator()()
 str a_closure_4::operator()()
 {
     SNK_DEF("a", 33, str);
-    SNK_ROOTS((py::stack<py::fn_object<py::fn<str()>, b_closure_3>>) b_frame);
 
-    py::stack<py::fn_object<py::fn<str()>, b_closure_3>> b_frame;  SNK_KEEP(b_frame);
+    py::stack<py::fn_object<py::fn<str()>, b_closure_3>> b_frame;  SNK_ROOTS(b_frame);
     py::fn<str()> b = py::in_frame(b_frame.make(b_closure_3{n, snk_h_bound_n}));
     // L36: return b()
     str result_1 = b();  SNK_CHECK(36); SNK_GC_WITH(result_1);
@@ -150,8 +146,7 @@ str nested()
 
     py::Cell<str>* n = py::make<py::Cell<str>>();
     py::Cell<bool>* bound_n = py::make<py::Cell<bool>>();
-            SNK_ROOTS((py::stack<py::fn_object<py::fn<str()>, a_closure_4>>) a_frame);
-    py::stack<py::fn_object<py::fn<str()>, a_closure_4>> a_frame;  SNK_KEEP(a_frame);
+    py::stack<py::fn_object<py::fn<str()>, a_closure_4>> a_frame;  SNK_ROOTS(a_frame);
     py::fn<str()> a = py::in_frame(a_frame.make(a_closure_4{n, bound_n}));
     n->value = py::stored<str>(n, "own");
     bound_n->value = true;
@@ -298,8 +293,7 @@ Int mutual(Int i)
 
     py::Cell<py::fn<Int()>>* b = py::make<py::Cell<py::fn<Int()>>>();
     py::Cell<bool>* bound_b = py::make<py::Cell<bool>>();
-            SNK_ROOTS((py::stack<py::fn_object<py::fn<Int()>, a_closure_8>>) a_frame);
-    py::stack<py::fn_object<py::fn<Int()>, a_closure_8>> a_frame;  SNK_KEEP(a_frame);
+    py::stack<py::fn_object<py::fn<Int()>, a_closure_8>> a_frame;  SNK_ROOTS(a_frame);
     py::fn<Int()> a = py::in_frame(a_frame.make(a_closure_8{b, bound_b}));
 
     b->value = py::stored<py::fn<Int()>>(b, b_closure_9{});
@@ -374,15 +368,15 @@ Int show_closure_10::operator()()
 Int cl(Int i)
 {
     SNK_DEF("cl", 90, Int);
-    SNK_ROOTS((py::stack<py::fn_object<py::fn<Int()>, show_closure_10>>) show_frame);
 
-    py::stack<py::fn_object<py::fn<Int()>, show_closure_10>> show_frame;  SNK_KEEP(show_frame);
+    py::stack<py::fn_object<py::fn<Int()>, show_closure_10>> show_frame;
     std::int64_t t;
     bool is_set_t = false;
     if (i != 0) {
         t = 4;
         is_set_t = true;
     }
+            SNK_ROOTS(show_frame);
 
     py::fn<Int()> show = py::in_frame(show_frame.make(show_closure_10{t, is_set_t}));
     // L96: return show()

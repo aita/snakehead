@@ -63,14 +63,14 @@ SNK_SMALL str U::name()
 // super_with_arguments.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::stack<U>) u_obj, (py::stack<U>) u_obj_1);
+    SNK_DEF("<module>", 1, void);
 
-    py::stack<U> u_obj;  SNK_KEEP(u_obj);
-    py::stack<U> u_obj_1;  SNK_KEEP(u_obj_1);
-
+    py::stack<U> u_obj;
+    py::stack<U> u_obj_1;  SNK_ROOTS(u_obj, (py::stack<U>) u_obj_1);
     // L25: print(U(1, 2).name(), U(1, 2).a)
+
     U* u_1 = py::init(u_obj.make(), 1, 2);  SNK_CHECK_GC(25);
-    str name_1 = u_1->name();  SNK_CHECK(25);
+    str name_1 = u_1->name();  SNK_CHECK(25); SNK_KEEP(u_obj_1);
     U* u_2 = py::init(u_obj_1.make(), 1, 2);  SNK_CHECK(25); SNK_GC_WITH(name_1);
     py::print(name_1, u_2->a);  SNK_CHECK_GC(25);
 }

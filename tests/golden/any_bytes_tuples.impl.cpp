@@ -174,17 +174,17 @@ list<Any> parts(Int n)
 void main()
 {
     SNK_DEF("main", 55, void);
-    SNK_ROOTS((py::stack<Box>) box_obj, (py::stack<Box>) box_obj_1, (py::stack<Box>) box_obj_2,
-            (bytearray) ba, (tuple_of<Int>) some, (std::pair<Optional<str>, Int>) maybe,
-            (str) kind_1, (str) kind_2, (str) kind_4, (str) kind_5, (str) kind_6, (str) kind_7,
-            (str) kind_9, (str) kind_10, (str) kind_11, (str) kind_12, (str) matched_1,
-            (str) matched_2, (str) matched_3, (list<Any>) parts_1, (Any) p, (Any) item_1,
-            (py::shadow::ErasedWide) held, (str) kind_14, (Int) size_1, (Int) size_2,
-            (dict<str, Any>) d, (str) kind_16);
 
-    py::stack<Box> box_obj;  SNK_KEEP(box_obj);
-    py::stack<Box> box_obj_1;  SNK_KEEP(box_obj_1);
-    py::stack<Box> box_obj_2;  SNK_KEEP(box_obj_2);
+    py::stack<Box> box_obj;
+    py::stack<Box> box_obj_1;
+    py::stack<Box> box_obj_2;
+            SNK_ROOTS((py::stack<Box>) box_obj, (py::stack<Box>) box_obj_1,
+                    (py::stack<Box>) box_obj_2, (bytearray) ba, (tuple_of<Int>) some,
+                    (std::pair<Optional<str>, Int>) maybe, (str) kind_1, (str) kind_2, (str) kind_4,
+                    (str) kind_5, (str) kind_6, (str) kind_7, (str) kind_9, (str) kind_10,
+                    (str) kind_11, (str) kind_12, (str) matched_1, (str) matched_2, (str) matched_3,
+                    (list<Any>) parts_1, (Any) p, (Any) item_1, (py::shadow::ErasedWide) held,
+                    (str) kind_14, (Int) size_1, (Int) size_2, (dict<str, Any>) d, (str) kind_16);
     bytearray ba = bytearray::of_view(py::bytes_literal<"xy">());  SNK_KEEP(ba); SNK_GC();
     tuple_of<Int> some = tuple_of<Int>{1, 2, 3};  SNK_KEEP(some);
     std::pair<Optional<str>, Int> maybe =
@@ -255,12 +255,12 @@ void main()
             py::print(kind_14, kind_15);  SNK_DROP(kind_14); SNK_CHECK(66);
         }
     }
-            SNK_DROP(parts_1);
+            SNK_DROP(parts_1); SNK_KEEP(box_obj);
     // L67: print(Box((1, 2)).size(), Box(b"abc").size(), Box("x").size())
     Int size_1 = py::init(box_obj.make(), py::box(std::pair<Int, Int>{1, 2}))->size();
-            SNK_KEEP(size_1); SNK_CHECK_GC(67);
+            SNK_KEEP(size_1); SNK_CHECK_GC(67); SNK_KEEP(box_obj_1);
     Int size_2 = py::init(box_obj_1.make(), py::box(py::bytes_literal<"abc">()))->size();
-            SNK_KEEP(size_2); SNK_CHECK_GC(67);
+            SNK_KEEP(size_2); SNK_CHECK_GC(67); SNK_KEEP(box_obj_2);
     Int size_3 = py::init(box_obj_2.make(), py::box(str("x")))->size();
             SNK_CHECK(67); SNK_GC_WITH(size_3);
     py::print(size_1, size_2, size_3);  SNK_CHECK_GC(67);

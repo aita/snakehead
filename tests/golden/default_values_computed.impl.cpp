@@ -197,16 +197,11 @@ Int lambda_closure_0::operator()(Int v)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<P>) p_obj, (py::stack<P>) p_obj_1, (py::stack<D>) d_obj,
-            (py::stack<D>) d_obj_1, (Int) h_1, (Int) h_2, (Int) h_3, (list<str>) print_arg0,
-            (list<str>) print_arg1, (list<str>) print_arg2, (Item*) print_arg3, (Item*) n_1,
-            (list<str>) m_1, (list<str>) m_2, (Int) late_1, (Int) late_2, (list<Int>) recursive_1,
-            (list<Int>) recursive_2);
 
-    py::stack<P> p_obj;  SNK_KEEP(p_obj);
-    py::stack<P> p_obj_1;  SNK_KEEP(p_obj_1);
-    py::stack<D> d_obj;  SNK_KEEP(d_obj);
-    py::stack<D> d_obj_1;  SNK_KEEP(d_obj_1);
+    py::stack<P> p_obj;
+    py::stack<P> p_obj_1;
+    py::stack<D> d_obj;
+    py::stack<D> d_obj_1;
 
     default_values_computed::W = 3;
     default_values_computed::H = py::stored_global<Int>(default_values_computed::W * 2);
@@ -272,6 +267,11 @@ void snk_h_top()
 
     default_values_computed::snk_h_default_lateZd_up =
             py::stored_global<fn<Int(Int)>>(lambda_closure_0{});
+            SNK_ROOTS(p_obj, (py::stack<P>) p_obj_1, (py::stack<D>) d_obj, (py::stack<D>) d_obj_1,
+                    (Int) h_1, (Int) h_2, (Int) h_3, (list<str>) print_arg0, (list<str>) print_arg1,
+                    (list<str>) print_arg2, (Item*) print_arg3, (Item*) n_1, (list<str>) m_1,
+                    (list<str>) m_2, (Int) late_1, (Int) late_2, (list<Int>) recursive_1,
+                    (list<Int>) recursive_2);
 
     py::print(default_values_computed::f(default_values_computed::snk_h_default_fZd_w,
             default_values_computed::snk_h_default_fZd_h),
@@ -285,7 +285,7 @@ void snk_h_top()
             default_values_computed::snk_h_default_gZd_k);
     Int g_2 = default_values_computed::g(default_values_computed::snk_h_default_gZd_p,
             default_values_computed::snk_h_default_gZd_q,
-            default_values_computed::snk_h_default_gZd_k);
+            default_values_computed::snk_h_default_gZd_k);  SNK_KEEP(p_obj_1);
     Int g_3 = default_values_computed::g(py::init(p_obj_1.make(), 9),
             default_values_computed::snk_h_default_gZd_q,
             default_values_computed::snk_h_default_gZd_k);  SNK_GC_WITH(g_1, g_2, g_3);
@@ -324,9 +324,11 @@ void snk_h_top()
     bool print_arg4 = py::same_object(n_1, n_2);  SNK_DROP(n_1);
     py::print(print_arg0, print_arg1, print_arg2, py::text_of(print_arg3), print_arg4);
             SNK_DROP(print_arg0, print_arg1, print_arg2, print_arg3); SNK_CHECK_GC(79);
+            SNK_KEEP(d_obj);
     // L80: print(D().m(), D().m(), c.m())
     list<str> m_1 = d_obj.make()->m(default_values_computed::snk_h_default_DZd_mZd_x,
-            default_values_computed::snk_h_default_DZd_mZd_names);  SNK_KEEP(m_1); SNK_CHECK_GC(80);
+            default_values_computed::snk_h_default_DZd_mZd_names);
+            SNK_KEEP(m_1); SNK_CHECK_GC(80); SNK_KEEP(d_obj_1);
     list<str> m_2 = d_obj_1.make()->m(default_values_computed::snk_h_default_DZd_mZd_x,
             default_values_computed::snk_h_default_DZd_mZd_names);  SNK_KEEP(m_2); SNK_CHECK_GC(80);
     list<str> dflt_m_1 = default_values_computed::c->snk_h_dflt_m(3,

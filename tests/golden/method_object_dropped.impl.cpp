@@ -83,25 +83,25 @@ SNK_SMALL Int Node::grown(Int k)
 void main()
 {
     SNK_DEF("main", 31, void);
-    SNK_ROOTS((py::stack<Node>) node_obj, (py::stack<Node>) node_obj_1,
-            (py::stack<Node>) node_obj_2, (Holder*) h, (str) leave_2, (Int) twice_1);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    py::stack<Node> node_obj_1;  SNK_KEEP(node_obj_1);
-    py::stack<Node> node_obj_2;  SNK_KEEP(node_obj_2);
-    Holder* h = py::init(py::make<Holder>());  SNK_KEEP(h);
+    py::stack<Node> node_obj;
+    py::stack<Node> node_obj_1;
+    py::stack<Node> node_obj_2;
+    Holder* h = py::init(py::make<Holder>());
+            SNK_ROOTS((py::stack<Node>) node_obj, (py::stack<Node>) node_obj_1,
+                    (py::stack<Node>) node_obj_2, h, (str) leave_2, (Int) twice_1);
     // L33: h.node = Node(h, "a")
     Node* node_1 = py::init_rooted(py::make<Node>(), h, "a");  SNK_CHECK(33);
     h->node = node_1;
     // L34: print(h.node.leave())
     SNK_REQUIRE(py::not_none_attr_ok(h->node, "leave"), 34);
     str leave_1 = py::not_none(h->node)->leave();  SNK_CHECK(34);
-    py::print(leave_1);  SNK_CHECK_GC(34);
+    py::print(leave_1);  SNK_CHECK_GC(34); SNK_KEEP(node_obj);
     // L35: print(Node(h, "b").leave(), Node(h, "c").twice(), Node(h, "d").twice())
     Node* node_2 = py::init_rooted(node_obj.make(), h, "b");  SNK_CHECK_GC(35);
-    str leave_2 = node_2->leave();  SNK_KEEP(leave_2); SNK_CHECK(35);
+    str leave_2 = node_2->leave();  SNK_KEEP(leave_2); SNK_CHECK(35); SNK_KEEP(node_obj_1);
     Node* node_3 = py::init_rooted(node_obj_1.make(), h, "c");  SNK_CHECK_GC(35);
-    Int twice_1 = node_3->twice();  SNK_KEEP(twice_1); SNK_CHECK(35);
+    Int twice_1 = node_3->twice();  SNK_KEEP(twice_1); SNK_CHECK(35); SNK_KEEP(node_obj_2);
     Node* node_4 = py::init_rooted(node_obj_2.make(), h, "d");  SNK_DROP(h); SNK_CHECK_GC(35);
     Int twice_2 = node_4->twice();  SNK_CHECK(35);
     py::print(leave_2, twice_1, twice_2);  SNK_DROP(leave_2); SNK_CHECK_GC(35);

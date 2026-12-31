@@ -2385,60 +2385,60 @@ l 885 888
 898 51 class E(str, en.Enum):
 902 52 A = "a"
 918 53 print(str(Outer.E.A), f"{Outer.E.A}", Outer.P().x, Outer.E.A.value, Outer.E.A == "a")
-938 57 print(Seq([1, 2, 3])[1:], Seq([1, 2])[0], Seq([1])[::2])
-956 58 print((lambda *a, k=1: (a, k))(1, 2, k=3))
-961 60 pr(1, 2, sep="+", end="!\n", file=system.stdout)
-971 67 g(KeyError)
-972 69 __match_args__ = ("a", "b")
-976 76 print(mm(M(1, 7)), mm(M(8, 2)), mm(4))
-986 80 tw = it.takewhile(bad, [1, 2, 3, 9, 1])
-g 992
-993 80 tw = it.takewhile(bad, [1, 2, 3, 9, 1])
-999 81 print(next(tw))
-1002 82 try: next(tw)
-l 1003 1004
-1006 83 except ValueError as e: print(e)
-l 1005 1008
-1011 85 print([*it.takewhile(lambda v: v < 2, [1, 2, 1])])
-g 1015
-1016 85 print([*it.takewhile(lambda v: v < 2, [1, 2, 1])])
-1023 93 c = CC(); print(c.v, c.v)
-1033 94 class E2(int, en.Enum):
-1046 95 ONE = 1
-1058 96 print(f"{E2.ONE}", "%s" % E2.ONE, E2.ONE + 1)
-f 745 1073 1 <module>
-1077 37 class Shape(A):
-g 1230
-1231 37 class Shape(A):
-g 1233
-1234 37 class Shape(A):
-g 1236
-1237 37 class Shape(A):
-g 1239
-1240 37 class Shape(A):
-g 1242
-1243 37 class Shape(A):
-g 1245
-1246 37 class Shape(A):
-g 1270
-1271 37 class Shape(A):
-g 1283
-1284 37 class Shape(A):
-g 1296
-1297 37 class Shape(A):
-g 1311
-1312 37 class Shape(A):
-g 1314
-1315 37 class Shape(A):
-g 1368
-1369 37 class Shape(A):
-g 1371
-1372 37 class Shape(A):
-g 1390
-1391 37 class Shape(A):
-g 1413
-1414 37 class Shape(A):
-g 1432
-1433 37 class Shape(A):
-g 1435
-1436 37 class Shape(A):
+939 57 print(Seq([1, 2, 3])[1:], Seq([1, 2])[0], Seq([1])[::2])
+958 58 print((lambda *a, k=1: (a, k))(1, 2, k=3))
+963 60 pr(1, 2, sep="+", end="!\n", file=system.stdout)
+973 67 g(KeyError)
+974 69 __match_args__ = ("a", "b")
+978 76 print(mm(M(1, 7)), mm(M(8, 2)), mm(4))
+988 80 tw = it.takewhile(bad, [1, 2, 3, 9, 1])
+g 994
+995 80 tw = it.takewhile(bad, [1, 2, 3, 9, 1])
+1001 81 print(next(tw))
+1004 82 try: next(tw)
+l 1005 1006
+1008 83 except ValueError as e: print(e)
+l 1007 1010
+1013 85 print([*it.takewhile(lambda v: v < 2, [1, 2, 1])])
+g 1017
+1018 85 print([*it.takewhile(lambda v: v < 2, [1, 2, 1])])
+1025 93 c = CC(); print(c.v, c.v)
+1035 94 class E2(int, en.Enum):
+1048 95 ONE = 1
+1060 96 print(f"{E2.ONE}", "%s" % E2.ONE, E2.ONE + 1)
+f 745 1075 1 <module>
+1079 37 class Shape(A):
+g 1232
+1233 37 class Shape(A):
+g 1235
+1236 37 class Shape(A):
+g 1238
+1239 37 class Shape(A):
+g 1241
+1242 37 class Shape(A):
+g 1244
+1245 37 class Shape(A):
+g 1247
+1248 37 class Shape(A):
+g 1272
+1273 37 class Shape(A):
+g 1285
+1286 37 class Shape(A):
+g 1298
+1299 37 class Shape(A):
+g 1313
+1314 37 class Shape(A):
+g 1316
+1317 37 class Shape(A):
+g 1370
+1371 37 class Shape(A):
+g 1373
+1374 37 class Shape(A):
+g 1392
+1393 37 class Shape(A):
+g 1415
+1416 37 class Shape(A):
+g 1434
+1435 37 class Shape(A):
+g 1437
+1438 37 class Shape(A):

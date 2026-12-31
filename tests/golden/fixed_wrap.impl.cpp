@@ -296,11 +296,11 @@ void kept()
 void main()
 {
     SNK_DEF("main", 113, void);
-    SNK_ROOTS((py::stack<Board>) board_obj, (Board*) b, (Int) print_arg1, (Int) print_arg2,
-            (Int) print_arg3, (Int) print_arg4, (list<Int>) squares_2, (list<Int>) squares_3,
-            (list<std::uint8_t>) counts, (Drone*) d);
 
-    py::stack<Board> board_obj;  SNK_KEEP(board_obj);
+    py::stack<Board> board_obj;
+            SNK_ROOTS((py::stack<Board>) board_obj, (Board*) b, (Int) print_arg1, (Int) print_arg2,
+                    (Int) print_arg3, (Int) print_arg4, (list<Int>) squares_2,
+                    (list<Int>) squares_3, (list<std::uint8_t>) counts, (Drone*) d);
     py::print(FILE_A, FILE_H, RANK_8, ALL);  SNK_GC();
     py::print(py::cmp_eq(ALL, std::uint64_t{18446744073709551615ULL}), py::cmp_gt(ALL, 0),
             py::cmp_gt(RANK_8, FILE_A), py::cmp_eq(ALL,
@@ -310,7 +310,8 @@ void main()
     std::uint64_t snk_u = fixed_wrap::north(RANK_8);
     std::uint64_t west_1 = fixed_wrap::west(h8);  SNK_CHECK(117);
     std::uint64_t east_1 = fixed_wrap::east(h8);  SNK_CHECK(117);
-    py::print(h8, py::fixed_lshift<std::uint64_t>(h8, 1), snk_u, west_1, east_1);  SNK_GC();
+    py::print(h8, py::fixed_lshift<std::uint64_t>(h8, 1), snk_u, west_1, east_1);
+            SNK_GC(); SNK_KEEP(board_obj);
     Board* b = py::init_fresh(board_obj.make(), static_cast<std::uint64_t>(65535),
             py::fixed_or<std::uint64_t>(RANK_8, static_cast<std::uint64_t>(71776119061217280)));
             SNK_KEEP(b); SNK_GC();

@@ -116,10 +116,10 @@ list<str> picked(list<Optional<str>> xs)
 void main()
 {
     SNK_DEF("main", 49, void);
-    SNK_ROOTS((py::stack<Node>) node_obj, (list<str>) names_1, (str) text_1, (str) r, (Int) k,
-            (Optional<str>) last);
 
-    py::stack<Node> node_obj;  SNK_KEEP(node_obj);
+    py::stack<Node> node_obj;
+            SNK_ROOTS(node_obj, (list<str>) names_1, (str) text_1, (str) r, (Int) k,
+                    (Optional<str>) last);
     Node* n = py::init(node_obj.make(), "a", py::init(py::make<Node>(), "b", nullptr));  SNK_GC();
     // L51: print(names(n), names(None), second(n), second(n.next), second(None))
     list<str> names_1 = optional_truth::names(n);  SNK_KEEP(names_1); SNK_CHECK(51);

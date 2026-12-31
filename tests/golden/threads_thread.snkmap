@@ -311,28 +311,28 @@ l 175 176
 178 57 print(said(e))
 l 177 180
 181 58 try:
-182 59 RLock().acquire(True, timeout)
-l 182 183
-185 61 print(said(e))
-l 184 187
-188 62 try:
-189 63 Event().wait(timeout)
-l 189 191
-193 65 print(said(e))
-l 192 195
-198 66 a.join(-5.0)
-199 67 try:
-200 68 lock.acquire(False, big)
-l 200 201
-203 70 print(said(e))
-l 202 205
-206 71 cond = Condition(lock)
-210 72 with cond:
-212 73 print(cond.wait(0.001), lock.locked())
-l 210 214
-215 74 print(lock.locked())
-f 82 216 32 main
-219 1 """Thread's own state: its number is there before it runs, its name, its timeouts."""
-f 220 224 1 <module>
-239 32 def main() -> None:
-244 78 main()
+183 59 RLock().acquire(True, timeout)
+l 182 184
+186 61 print(said(e))
+l 185 188
+189 62 try:
+191 63 Event().wait(timeout)
+l 190 193
+195 65 print(said(e))
+l 194 197
+200 66 a.join(-5.0)
+201 67 try:
+202 68 lock.acquire(False, big)
+l 202 203
+205 70 print(said(e))
+l 204 207
+208 71 cond = Condition(lock)
+212 72 with cond:
+214 73 print(cond.wait(0.001), lock.locked())
+l 212 216
+217 74 print(lock.locked())
+f 82 218 32 main
+221 1 """Thread's own state: its number is there before it runs, its name, its timeouts."""
+f 222 226 1 <module>
+241 32 def main() -> None:
+246 78 main()

@@ -110,13 +110,13 @@ f 41 46 37 num
 54 43 print(b.look())
 f 50 56 42 go
 59 46 def main() -> None:
-66 47 b: Base[int] = Sub(1, C(5), num)
-68 48 print(Free(1).n)
-70 49 t = Thread(target=go, args=(b,))
-74 50 t.start()
-75 51 t.join()
-f 60 76 46 main
-79 1 """An object of a class below a generic one, with a type parameter more, is given to a thread as the one above: the
-85 54 main()
-f 80 86 1 <module>
-90 1 """An object of a class below a generic one, with a type parameter more, is given to a thread as the one above: the
+64 47 b: Base[int] = Sub(1, C(5), num)
+67 48 print(Free(1).n)
+69 49 t = Thread(target=go, args=(b,))
+73 50 t.start()
+74 51 t.join()
+f 60 75 46 main
+78 1 """An object of a class below a generic one, with a type parameter more, is given to a thread as the one above: the
+84 54 main()
+f 79 85 1 <module>
+89 1 """An object of a class below a generic one, with a type parameter more, is given to a thread as the one above: the

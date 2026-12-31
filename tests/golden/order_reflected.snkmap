@@ -190,26 +190,26 @@ f 245 258 79 <lambda>
 f 261 274 80 <lambda>
 f 277 290 80 <lambda>
 293 63 def main() -> None:
-312 64 v, d, s, n = Version(1), Dev(2), Same(3), Nightly(4)
-317 65 print(v < d, v > d, d < v, d > v)
-347 66 print(v < s, s < v, v > s, s > v)
-367 67 print(v <= Same(1), Same(1) <= v, v >= Same(1), Same(1) >= v)
-385 68 print(d < n, n < d, d > n, n > d, s < d, d < s)
-392 69 print(made(1, False) < made(2, True), made(3, True) < made(2, False))
-419 70 vs = [Version(3), Dev(5), Version(1), Dev(2), Nightly(4), Version(2)]
-423 71 print(shown(sorted(vs)))
-428 72 print(shown(sorted(vs, reverse=True)))
-433 73 print(min(vs).n, max(vs).n, min(vs[0], vs[1]).n, max(vs[0], vs[1]).n)
-454 74 heap: list[Version] = []
-455 75 for x in vs:
-456 76 heapq.heappush(heap, x)
-459 77 print(shown(heap))
-462 78 print(shown([heapq.heappop(heap) for _ in vs]))
-471 79 vs.sort()
-473 80 print(bisect.bisect_left(vs, Version(2)), bisect.bisect_right(vs, Dev(4)))
-483 81 print(Alone(1) < Alone(2), Alone(1) > Alone(2))
-f 294 490 63 main
-493 4 import bisect
-497 84 main()
-f 494 498 1 <module>
-502 4 import bisect
+305 64 v, d, s, n = Version(1), Dev(2), Same(3), Nightly(4)
+310 65 print(v < d, v > d, d < v, d > v)
+349 66 print(v < s, s < v, v > s, s > v)
+369 67 print(v <= Same(1), Same(1) <= v, v >= Same(1), Same(1) >= v)
+387 68 print(d < n, n < d, d > n, n > d, s < d, d < s)
+394 69 print(made(1, False) < made(2, True), made(3, True) < made(2, False))
+421 70 vs = [Version(3), Dev(5), Version(1), Dev(2), Nightly(4), Version(2)]
+425 71 print(shown(sorted(vs)))
+430 72 print(shown(sorted(vs, reverse=True)))
+435 73 print(min(vs).n, max(vs).n, min(vs[0], vs[1]).n, max(vs[0], vs[1]).n)
+456 74 heap: list[Version] = []
+457 75 for x in vs:
+458 76 heapq.heappush(heap, x)
+461 77 print(shown(heap))
+464 78 print(shown([heapq.heappop(heap) for _ in vs]))
+473 79 vs.sort()
+475 80 print(bisect.bisect_left(vs, Version(2)), bisect.bisect_right(vs, Dev(4)))
+486 81 print(Alone(1) < Alone(2), Alone(1) > Alone(2))
+f 294 494 63 main
+497 4 import bisect
+501 84 main()
+f 498 502 1 <module>
+506 4 import bisect

@@ -2370,91 +2370,91 @@ l 42 67
 l 68 69
 f 35 70 10 lines
 73 21 def main() -> None:
-110 22 with open(PATH, "wb") as w:
-122 23 w.write(b"ok line\n" * 2900 + b"\xff bad\n" + b"ok line\n" * 900)
-l 119 124
-126 24 for size in [2, 100, 4096, 8192, 12000, 16384, 131072]:
-130 25 lines(size)
-135 26 with open(PATH, "wb") as w:
-147 27 w.write(b"header\n" + b"ABCDEFGHIJKLMNOPQRSTUVWXYZ" * 1000)
-l 144 149
-151 28 for size in [2, 16, 5000, 8192, 131072]:
-156 29 below = io.BufferedReader(io.FileIO(PATH), size)
-164 30 with io.TextIOWrapper(below, encoding="utf-8") as t:
-173 31 print(repr(t.readline()), below.tell(), below.read(5))
-l 169 178
-183 32 for n in [300_000, 1 << 24, 1 << 28]:
-188 33 with open(PATH, "rb") as f:
-202 34 print(len(f.read(n)), len(f.read(n)), f.tell())
-l 198 208
-211 35 with open(PATH, "rb") as f:
-225 36 print(f.read(3), len(f.read(n)))
-l 221 230
-233 37 with io.FileIO(PATH) as raw:
-240 38 print(len(raw.read(n)))
-l 237 243
-246 39 with open(PATH, "r+b") as g:
-260 40 print(len(g.read(n)), g.write(b"end"), g.tell())
-l 256 266
-269 41 r, end = os.pipe()
-273 42 with open(end, "wb") as w:
-285 43 w.write(b"abc" * 1000)
-l 282 286
-289 44 with open(r, "rb") as p:
-301 45 print(len(p.read(1 << 28)))
-l 298 304
-307 46 with open(PATH, "wb") as w:
-319 47 w.write(b"ab\ncd\n\nefgh\nij")
-l 316 320
-321 48 for hint in range(-1, 16):
-329 49 with open(PATH, "rb") as f:
-346 50 with open(PATH, encoding="utf-8") as t:
-363 51 print(hint, len(f.readlines(hint)), len(t.readlines(hint)), len(io.BytesIO(b"ab\ncd\n\nefgh\nij").readlines(hint)),
-373 52 len(io.StringIO("ab\ncd\n\nefgh\nij").readlines(hint)))
-379 51 print(hint, len(f.readlines(hint)), len(t.readlines(hint)), len(io.BytesIO(b"ab\ncd\n\nefgh\nij").readlines(hint)),
-380 52 len(io.StringIO("ab\ncd\n\nefgh\nij").readlines(hint)))
-381 51 print(hint, len(f.readlines(hint)), len(t.readlines(hint)), len(io.BytesIO(b"ab\ncd\n\nefgh\nij").readlines(hint)),
-l 357 382
-l 339 383
-388 54 with open(PATH, "wb") as w:
-401 55 w.write(bytes([i for i in range(200)]) * 200)
-l 397 405
-410 56 with io.BufferedRandom(io.FileIO(PATH, "r+b"), 64) as g:
-420 57 print(len(g.read(200)), g.seek(-3, 1), len(g.read1(50)), g.raw.tell())
-427 58 b = bytearray(100)
-429 59 print(g.readinto(b), g.seek(2, 1), len(g.read1(50)), g.raw.tell())
-l 416 435
-449 61 with open(PATH, "w+", encoding="utf-8-sig") as t:
-462 62 t.write("abc\n")
-463 63 t.seek(0)
-465 64 print(repr(t.read()))
-467 65 t.seek(0)
-468 66 t.write("x")
-469 67 t.seek(0)
-471 68 print(repr(t.read()))
-473 69 t.seek(0)
-474 70 at = t.tell()
-476 71 print(at, repr(t.read(2)), t.tell())
-480 72 t.seek(at)
-481 73 t.write("yz")
-l 459 482
-485 74 with open(PATH, "rb") as f:
-498 75 print(f.read())
-l 494 500
-505 76 with open(PATH, "a+", encoding="utf-8-sig") as t:
-518 77 t.write("more")
-519 78 t.seek(0)
-520 79 t.write("again")
-l 515 521
-524 80 with open(PATH, "rb") as f:
-537 81 print(f.read())
-l 533 539
-540 82 os.remove(PATH)
-f 74 542 21 main
-545 1 """What a text layer takes of its buffer where the buffer is small, reads of far more than a file has, and
-550 4 import os
-552 6 os.makedirs("build", exist_ok=True)
-554 7 PATH = "build/io_pieces.tmp"
-556 85 main()
-f 546 557 1 <module>
-561 1 """What a text layer takes of its buffer where the buffer is small, reads of far more than a file has, and
+113 22 with open(PATH, "wb") as w:
+125 23 w.write(b"ok line\n" * 2900 + b"\xff bad\n" + b"ok line\n" * 900)
+l 122 127
+129 24 for size in [2, 100, 4096, 8192, 12000, 16384, 131072]:
+133 25 lines(size)
+138 26 with open(PATH, "wb") as w:
+150 27 w.write(b"header\n" + b"ABCDEFGHIJKLMNOPQRSTUVWXYZ" * 1000)
+l 147 152
+154 28 for size in [2, 16, 5000, 8192, 131072]:
+159 29 below = io.BufferedReader(io.FileIO(PATH), size)
+167 30 with io.TextIOWrapper(below, encoding="utf-8") as t:
+176 31 print(repr(t.readline()), below.tell(), below.read(5))
+l 172 181
+186 32 for n in [300_000, 1 << 24, 1 << 28]:
+191 33 with open(PATH, "rb") as f:
+205 34 print(len(f.read(n)), len(f.read(n)), f.tell())
+l 201 211
+214 35 with open(PATH, "rb") as f:
+228 36 print(f.read(3), len(f.read(n)))
+l 224 233
+236 37 with io.FileIO(PATH) as raw:
+243 38 print(len(raw.read(n)))
+l 240 246
+249 39 with open(PATH, "r+b") as g:
+263 40 print(len(g.read(n)), g.write(b"end"), g.tell())
+l 259 269
+272 41 r, end = os.pipe()
+276 42 with open(end, "wb") as w:
+288 43 w.write(b"abc" * 1000)
+l 285 289
+292 44 with open(r, "rb") as p:
+304 45 print(len(p.read(1 << 28)))
+l 301 307
+310 46 with open(PATH, "wb") as w:
+322 47 w.write(b"ab\ncd\n\nefgh\nij")
+l 319 323
+324 48 for hint in range(-1, 16):
+332 49 with open(PATH, "rb") as f:
+349 50 with open(PATH, encoding="utf-8") as t:
+366 51 print(hint, len(f.readlines(hint)), len(t.readlines(hint)), len(io.BytesIO(b"ab\ncd\n\nefgh\nij").readlines(hint)),
+376 52 len(io.StringIO("ab\ncd\n\nefgh\nij").readlines(hint)))
+382 51 print(hint, len(f.readlines(hint)), len(t.readlines(hint)), len(io.BytesIO(b"ab\ncd\n\nefgh\nij").readlines(hint)),
+383 52 len(io.StringIO("ab\ncd\n\nefgh\nij").readlines(hint)))
+384 51 print(hint, len(f.readlines(hint)), len(t.readlines(hint)), len(io.BytesIO(b"ab\ncd\n\nefgh\nij").readlines(hint)),
+l 360 385
+l 342 386
+391 54 with open(PATH, "wb") as w:
+404 55 w.write(bytes([i for i in range(200)]) * 200)
+l 400 408
+413 56 with io.BufferedRandom(io.FileIO(PATH, "r+b"), 64) as g:
+423 57 print(len(g.read(200)), g.seek(-3, 1), len(g.read1(50)), g.raw.tell())
+430 58 b = bytearray(100)
+432 59 print(g.readinto(b), g.seek(2, 1), len(g.read1(50)), g.raw.tell())
+l 419 438
+452 61 with open(PATH, "w+", encoding="utf-8-sig") as t:
+465 62 t.write("abc\n")
+466 63 t.seek(0)
+468 64 print(repr(t.read()))
+470 65 t.seek(0)
+471 66 t.write("x")
+472 67 t.seek(0)
+474 68 print(repr(t.read()))
+476 69 t.seek(0)
+477 70 at = t.tell()
+479 71 print(at, repr(t.read(2)), t.tell())
+483 72 t.seek(at)
+484 73 t.write("yz")
+l 462 485
+488 74 with open(PATH, "rb") as f:
+501 75 print(f.read())
+l 497 503
+508 76 with open(PATH, "a+", encoding="utf-8-sig") as t:
+521 77 t.write("more")
+522 78 t.seek(0)
+523 79 t.write("again")
+l 518 524
+527 80 with open(PATH, "rb") as f:
+540 81 print(f.read())
+l 536 542
+543 82 os.remove(PATH)
+f 74 545 21 main
+548 1 """What a text layer takes of its buffer where the buffer is small, reads of far more than a file has, and
+553 4 import os
+555 6 os.makedirs("build", exist_ok=True)
+557 7 PATH = "build/io_pieces.tmp"
+559 85 main()
+f 549 560 1 <module>
+564 1 """What a text layer takes of its buffer where the buffer is small, reads of far more than a file has, and

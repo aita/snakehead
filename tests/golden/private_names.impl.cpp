@@ -135,28 +135,28 @@ SNK_SMALL Int D::total()
 void run()
 {
     SNK_DEF("run", 60, void);
-    SNK_ROOTS((py::stack<Q>) q_obj, (py::stack<Q>) q_obj_1, (py::stack<Under_>) _under_obj,
-            (py::stack<Under_>) _under_obj_1, (py::stack<D>) d_obj, (Int) snk_u, (Int) snk_u_1,
-            (D*) d, (Int) print_arg0);
 
-    py::stack<Q> q_obj;  SNK_KEEP(q_obj);
-    py::stack<Q> q_obj_1;  SNK_KEEP(q_obj_1);
-    py::stack<Under_> _under_obj;  SNK_KEEP(_under_obj);
-    py::stack<Under_> _under_obj_1;  SNK_KEEP(_under_obj_1);
-    py::stack<D> d_obj;  SNK_KEEP(d_obj);
+    py::stack<Q> q_obj;
+    py::stack<Q> q_obj_1;
+    py::stack<Under_> _under_obj;
+    py::stack<Under_> _under_obj_1;
+    py::stack<D> d_obj;
+            SNK_ROOTS(q_obj, (py::stack<Q>) q_obj_1, (py::stack<Under_>) _under_obj,
+                    (py::stack<Under_>) _under_obj_1, (py::stack<D>) d_obj, (Int) snk_u,
+                    (Int) snk_u_1, (D*) d, (Int) print_arg0);
     Q* q = py::init(q_obj.make());  SNK_CHECK_GC(61);
     // L62: print(q.get(), q.get2(), q.peek(Q()), q.count())
     Int snk_u = q->get();  SNK_KEEP(snk_u);
-    Int snk_u_1 = q->get2();  SNK_KEEP(snk_u_1);
+    Int snk_u_1 = q->get2();  SNK_KEEP(snk_u_1, q_obj_1);
     Q* q_1 = py::init(q_obj_1.make());  SNK_CHECK_GC(62);
     py::print(snk_u, snk_u_1, q->peek(q_1), q->count());  SNK_CHECK_GC(62);
     // L63: print(getattr(q, "_P__priv"), getattr(q, "_Q__priv"), repr(q))
     std::int64_t snk_u_2 = q->snk_u_ZuP_Zupriv;
     std::int64_t snk_u_3 = q->snk_u_ZuQ_Zupriv;
     str tmp_1 = str(repr_text(q));  SNK_CHECK(63); SNK_GC_WITH(tmp_1);
-    py::print(snk_u_2, snk_u_3, tmp_1);  SNK_CHECK_GC(63);
+    py::print(snk_u_2, snk_u_3, tmp_1);  SNK_CHECK_GC(63); SNK_KEEP(_under_obj, _under_obj_1);
     py::print(py::init(_under_obj.make())->x(), py::init(_under_obj_1.make())->snk_u_ZuUnder_Zux);
-            SNK_CHECK_GC(64);
+            SNK_CHECK_GC(64); SNK_KEEP(d_obj);
     D* d = py::init_fresh(d_obj.make(), 5, 2);  SNK_KEEP(d); SNK_GC();
     // L66: print(d.total(), d)
     Int print_arg0 = d->total();  SNK_KEEP(print_arg0);

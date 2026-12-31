@@ -81,7 +81,7 @@ l 172 176
 l 177 178
 179 74 print("bad", n)
 l 179 180
-183 75 c = Counter()
-185 76 print(c.down(5), c.calls)
-188 77 print(Chain(4).length())
-f 145 191 65 main
+184 75 c = Counter()
+186 76 print(c.down(5), c.calls)
+189 77 print(Chain(4).length())
+f 145 192 65 main

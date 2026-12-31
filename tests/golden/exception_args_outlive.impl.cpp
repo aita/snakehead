@@ -106,9 +106,9 @@ void f(Int i, Int how)
 // L47: def g(i: int) -> int:
 Int g(Int i)
 {
-    SNK_DEF_RECURSIVE("g", 47, Int);  SNK_ROOTS(i, (py::stack<K>) k_obj, (Int) value_1);
+    SNK_DEF_RECURSIVE("g", 47, Int);
 
-    py::stack<K> k_obj;  SNK_KEEP(k_obj);
+    py::stack<K> k_obj;  SNK_ROOTS(i, k_obj, (Int) value_1);
     K* k = py::init(k_obj.make(), i);  SNK_GC();
     // L49: return k.n * 3 + 1 if i < 5 else g(i - 1) + 1
     Int value_1;  SNK_KEEP(value_1);

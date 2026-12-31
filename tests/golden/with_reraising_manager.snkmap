@@ -85,7 +85,7 @@ c 107 141 32 logged
 191 8 return n
 f 184 192 5 boom
 195 11 def a(x: int | str, n: int) -> str:
-199 12 if isinstance(x, int):
+200 12 if isinstance(x, int):
 201 13 with suppress(ValueError):
 205 14 x = "s"
 206 15 boom(n)
@@ -95,7 +95,7 @@ l 204 208
 221 18 return x
 f 196 222 11 a
 225 21 def b(x: int | None, n: int) -> int:
-229 22 if x is not None:
+230 22 if x is not None:
 231 23 with suppress(ValueError):
 236 24 x += boom(n)
 238 25 if n == 0:

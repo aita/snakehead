@@ -269,13 +269,14 @@ template <class T> void lambda_closure_1<T>::trace_fields(py::Tracer& t) const
 template <class T> list<T> map_with(list<T> xs, fn<T(T)> f, Int times)
 {
     SNK_DEF("map_with", 84, list<T>);
-    SNK_ROOTS(xs, f, times, (py::stack<py::fn_object<fn<T(T)>, lambda_closure_1<T>>>) lambda_frame,
-            (list<T>) out_, (T) x, (T) y, (Int) _from_1, (Int) _to_1,
-            (py::RangeLoop<true>) _range_1, (Int) _big_1);
 
-    py::stack<py::fn_object<fn<T(T)>, lambda_closure_1<T>>> lambda_frame;  SNK_KEEP(lambda_frame);
-    list<T> out_;  SNK_KEEP(out_);
-    for (T x : xs) {  SNK_KEEP(x); SNK_GC_POLL(86);
+    py::stack<py::fn_object<fn<T(T)>, lambda_closure_1<T>>> lambda_frame;
+    list<T> out_;
+            SNK_ROOTS(xs, f, times,
+                    (py::stack<py::fn_object<fn<T(T)>, lambda_closure_1<T>>>) lambda_frame, out_,
+                    (T) x, (T) y, (Int) _from_1, (Int) _to_1, (py::RangeLoop<true>) _range_1,
+                    (Int) _big_1);
+    for (T x : xs) {  SNK_KEEP(x); SNK_GC_POLL(86); SNK_KEEP(lambda_frame);
         fn<T(T)> step = py::in_frame(lambda_frame.make(lambda_closure_1<T>{f}));
         T y = x;  SNK_KEEP(y);
         // L89: for _ in range(times):

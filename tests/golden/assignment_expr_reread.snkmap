@@ -68,40 +68,40 @@ f 206 211 54 num
 313 89 print(xs[len(xs := [7]) :], xs[:] + (xs := []) + xs)
 f 215 324 74 texts
 327 92 def stores() -> None:
-341 93 a = P(1)
-342 94 old = a
-344 95 a.v = (a := P(2)).v
-347 96 print(old.v, a.v)
-349 97 a.v += (a := P(7)).v
-356 98 print(a.v)
-357 99 h = Holder(1)
-358 100 first = h
-360 101 h.n += (h := Holder(3)).n + 5
-366 102 print(first.n, h.n)
-368 103 h.box.v = (h := Holder(4)).n
-371 104 print(h.box.v)
-372 105 i = 0
-373 106 xs = [10, 20, 30]
-374 107 xs[i] += (i := 2)
-383 108 xs[i] = (i := 1)
-387 109 xs[i], xs[i - 1] = i, (i := 2)
-393 110 print(xs, i)
-394 111 h.items[i] += (i := 0) + len(h.items)
-403 112 print(h.items, i)
-404 113 d = {1: 1, 2: 2}
-405 114 d[i + 1] += (i := 1)
-415 115 d[i] = (i := 2)
-419 116 print(d, d.setdefault(i, (i := 3)), d.get(i, i))
-423 117 n = 0
-424 118 for v in range(i, (i := 5)):
-432 119 n += v
-435 120 print(n, i)
-f 328 436 92 stores
-439 59 print([g(k) for k in (0, 1, 2, 3, 5)], t(1), t(3))
-461 60 comps([1, 2, 3])
-462 61 make(1).v = num(2)
-466 62 make(3).v += num(4)
-472 123 texts()
-473 124 stores()
-f 440 474 1 <module>
-478 59 print([g(k) for k in (0, 1, 2, 3, 5)], t(1), t(3))
+342 93 a = P(1)
+343 94 old = a
+345 95 a.v = (a := P(2)).v
+348 96 print(old.v, a.v)
+350 97 a.v += (a := P(7)).v
+357 98 print(a.v)
+358 99 h = Holder(1)
+359 100 first = h
+361 101 h.n += (h := Holder(3)).n + 5
+367 102 print(first.n, h.n)
+369 103 h.box.v = (h := Holder(4)).n
+372 104 print(h.box.v)
+373 105 i = 0
+374 106 xs = [10, 20, 30]
+375 107 xs[i] += (i := 2)
+384 108 xs[i] = (i := 1)
+388 109 xs[i], xs[i - 1] = i, (i := 2)
+394 110 print(xs, i)
+395 111 h.items[i] += (i := 0) + len(h.items)
+404 112 print(h.items, i)
+405 113 d = {1: 1, 2: 2}
+406 114 d[i + 1] += (i := 1)
+416 115 d[i] = (i := 2)
+420 116 print(d, d.setdefault(i, (i := 3)), d.get(i, i))
+424 117 n = 0
+425 118 for v in range(i, (i := 5)):
+433 119 n += v
+436 120 print(n, i)
+f 328 437 92 stores
+440 59 print([g(k) for k in (0, 1, 2, 3, 5)], t(1), t(3))
+462 60 comps([1, 2, 3])
+463 61 make(1).v = num(2)
+467 62 make(3).v += num(4)
+473 123 texts()
+474 124 stores()
+f 441 475 1 <module>
+479 59 print([g(k) for k in (0, 1, 2, 3, 5)], t(1), t(3))

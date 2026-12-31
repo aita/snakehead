@@ -145,10 +145,10 @@ Any caused(Any c)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<P>) p_obj, (str) print_arg0, (str) print_arg2, (BaseException*) print_arg1,
-            (Any) held54, (Any) held54_2, (Any) held54_3);
 
-    py::stack<P> p_obj;  SNK_KEEP(p_obj);
+    py::stack<P> p_obj;
+            SNK_ROOTS((py::stack<P>) p_obj, (str) print_arg0, (str) print_arg2,
+                    (BaseException*) print_arg1, (Any) held54, (Any) held54_2, (Any) held54_3);
 
     for (std::int64_t i_i_1 = 0; i_i_1 < 5; ) {  SNK_GC_POLL(25);
 
@@ -158,6 +158,7 @@ void snk_h_top()
 
             dynamic_raise_value::snk_h_set_i = true;
             SNK_TRY {
+                        SNK_KEEP(p_obj);
                 // L27: P().go(i)
                 P* self_1 = p_obj.make();
                 Int i_1 = dynamic_raise_value::i;

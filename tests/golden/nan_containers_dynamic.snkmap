@@ -129,7 +129,7 @@ l 188 189
 l 190 191
 f 147 192 53 sets
 195 66 def lists(n):
-216 67 xs = [1.0, n, 2.0, n]
+211 67 xs = [1.0, n, 2.0, n]
 221 68 print(n in xs, xs.index(n), xs.count(n), xs == [1.0, n, 2.0, n], xs != list(xs))
 230 69 xs.remove(n)
 232 70 print(xs, 3.0 in xs, 2.0 in xs, xs.count(2.0))

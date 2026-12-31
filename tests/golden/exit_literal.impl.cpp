@@ -47,13 +47,13 @@ SNK_SMALL bool Loud::exit_(BaseException*)
 // L23: def after() -> int:
 Int after()
 {
-    SNK_DEF("after", 23, Int);  SNK_ROOTS((py::stack<Quiet>) quiet_obj, (Int) result, (Int) y);
+    SNK_DEF("after", 23, Int);
 
-    py::stack<Quiet> quiet_obj;  SNK_KEEP(quiet_obj);
-    Int result = 0;  SNK_KEEP(result);
+    py::stack<Quiet> quiet_obj;
+    Int result = 0;
     bool returning = false;
-    Int y = 1;  SNK_KEEP(y);
-    {
+    Int y = 1;
+    {  SNK_ROOTS(quiet_obj, result, y);
         auto&& held = quiet_obj.make();  SNK_GC();
         SNK_WITH_ASKED(held, 25, void) {
             // L26: y = int("a")
@@ -74,11 +74,11 @@ Int after()
 // L31: def narrowed() -> str:
 str narrowed()
 {
-    SNK_DEF("narrowed", 31, str);  SNK_ROOTS((py::stack<Quiet>) quiet_obj, (Optional<Int>) x);
+    SNK_DEF("narrowed", 31, str);
 
-    py::stack<Quiet> quiet_obj;  SNK_KEEP(quiet_obj);
-    Optional<Int> x = Optional<Int>{py::nothing};  SNK_KEEP(x);
-    {
+    py::stack<Quiet> quiet_obj;
+    Optional<Int> x = Optional<Int>{py::nothing};  SNK_ROOTS((py::stack<Quiet>) quiet_obj, x);
+    {  SNK_KEEP(quiet_obj);
         auto&& held = quiet_obj.make();  SNK_GC();
         SNK_WITH(held, 33, void) {
             // L34: print(int("b"))
@@ -102,11 +102,11 @@ str narrowed()
 // L39: def loud(text: str) -> int:
 Int loud(str text)
 {
-    SNK_DEF("loud", 39, Int);  SNK_ROOTS(text, (py::stack<Loud>) loud_obj, (Int) result);
+    SNK_DEF("loud", 39, Int);
 
-    py::stack<Loud> loud_obj;  SNK_KEEP(loud_obj);
-    Int result = 0;  SNK_KEEP(result);
-    {
+    py::stack<Loud> loud_obj;
+    Int result = 0;
+    {  SNK_ROOTS(text, loud_obj, result);
         auto&& held = loud_obj.make();  SNK_GC();
         SNK_WITH(held, 40, void) {
             // L41: return int(text)

@@ -46,10 +46,11 @@ bool P::eq_(const P* other) const
 // L12: def main() -> None:
 SNK_SMALL void main()
 {
-    SNK_DEF("main", 12, void);  SNK_ROOTS((py::stack<P>) p_obj, (dict<P*, Int>) d, (Int) item_1);
+    SNK_DEF("main", 12, void);
 
-    py::stack<P> p_obj;  SNK_KEEP(p_obj);
-    dict<P*, Int> d = dict<P*, Int>{{py::init_fresh(py::make<P>(), 1, 2), 3}};  SNK_KEEP(d);
+    py::stack<P> p_obj;
+    dict<P*, Int> d = dict<P*, Int>{{py::init_fresh(py::make<P>(), 1, 2), 3}};
+            SNK_ROOTS(p_obj, d, (Int) item_1);
     // L14: print(P(1, 2) in d, d[P(1, 2)])
     bool snk_u = d.contains(py::init_fresh(p_obj.make(), 1, 2));  SNK_GC();
     Int item_1{};

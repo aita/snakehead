@@ -78,6 +78,7 @@ void main()
     py::Cell<dict<std::pair<Int, str>, Int>>* d =
             py::make<py::Cell<dict<std::pair<Int, str>, Int>>>();
     py::Cell<Int>* seen = py::make<py::Cell<Int>>();
+    py::stack<py::fn_object<fn<void()>, change_closure_0>> change_frame;
             SNK_ROOTS(act, d, seen,
                     (py::stack<py::fn_object<fn<void()>, change_closure_0>>) change_frame,
                     (std::pair<Int, str>) k, (py::shadow::ErasedWide) held,
@@ -91,7 +92,6 @@ void main()
                     (py::shadow::ErasedWide) held_8, (std::pair<Int, str>) k_item_4,
                     (Int) print_arg0, (Int) print_arg2, (dict<std::pair<Int, str>, Int>) print_arg4,
                     (dict<K*, Int>) o, (dict<double, Int>) f, (py::shadow::ErasedWide) held_10);
-    py::stack<py::fn_object<fn<void()>, change_closure_0>> change_frame;  SNK_KEEP(change_frame);
     for (std::int64_t act_value = 0; act_value < 4; ) {  SNK_GC_POLL(18);
         const std::int64_t act_value_end_1 = py::range_block_end(act_value, 4, 1);
         for (; act_value < act_value_end_1; act_value++) {  SNK_GC();
@@ -102,7 +102,7 @@ void main()
                     d->value = py::stored<dict<std::pair<Int, str>, Int>>(d,
                             dict<std::pair<Int, str>, Int>{{std::pair<Int, str>{1, "a"}, 1},
                             {std::pair<Int, str>{2, "b"}, 2}, {std::pair<Int, str>{3, "c"}, 3}});
-                    seen->value = 0;
+                    seen->value = 0;  SNK_KEEP(change_frame);
 
                     fn<void()> change = py::in_frame(
                             change_frame.make(change_closure_0{act, d, seen}));

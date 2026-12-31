@@ -37,17 +37,16 @@ SNK_SMALL Int report(Int n)
 std::tuple<Int, str, str> captured(Int n)
 {
     SNK_DEF("captured", 13, std::tuple<Int, str, str>);
-    SNK_ROOTS(n,
-            (
-            py::stack<::snk::contextlib::redirect_stdout<::snk::io::StringIO*>>) redirect_stdout_obj,
-            (
-            py::stack<::snk::contextlib::redirect_stderr<::snk::io::StringIO*>>) redirect_stderr_obj,
-            (::snk::io::StringIO*) out_, (::snk::io::StringIO*) err, (Int) r, (str) getvalue_1);
 
     py::stack<::snk::contextlib::redirect_stdout<::snk::io::StringIO*>> redirect_stdout_obj;
-            SNK_KEEP(redirect_stdout_obj);
     py::stack<::snk::contextlib::redirect_stderr<::snk::io::StringIO*>> redirect_stderr_obj;
-            SNK_KEEP(redirect_stderr_obj);
+            SNK_ROOTS(n,
+                    (
+                    py::stack<::snk::contextlib::redirect_stdout<::snk::io::StringIO*>>) redirect_stdout_obj,
+                    (
+                    py::stack<::snk::contextlib::redirect_stderr<::snk::io::StringIO*>>) redirect_stderr_obj,
+                    (::snk::io::StringIO*) out_, (::snk::io::StringIO*) err, (Int) r,
+                    (str) getvalue_1);
     ::snk::io::StringIO* out_ = py::init_rooted(py::make<::snk::io::StringIO>(),
             Optional<str>{py::some, ""}, Optional<str>{py::some, "\n"});
             SNK_KEEP(out_); SNK_CHECK(14);
@@ -55,10 +54,10 @@ std::tuple<Int, str, str> captured(Int n)
             Optional<str>{py::some, ""}, Optional<str>{py::some, "\n"});
             SNK_KEEP(err); SNK_CHECK(15);
     Int r;  SNK_KEEP(r);
-    {
+    {  SNK_KEEP(redirect_stdout_obj);
         auto&& held = py::init(redirect_stdout_obj.make(), out_);  SNK_GC();
         SNK_WITH(held, 16, ::snk::io::StringIO*) {
-            {
+            {  SNK_KEEP(redirect_stderr_obj);
                 auto&& held_2 = py::init(redirect_stderr_obj.make(), err);  SNK_GC();
                 SNK_WITH(held_2, 16, ::snk::io::StringIO*) {
                     // L17: r = report(n)
@@ -80,29 +79,25 @@ std::tuple<Int, str, str> captured(Int n)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS(
-            (
-            py::stack<::snk::contextlib::redirect_stdout<::snk::io::StringIO*>>) redirect_stdout_obj,
-            (
-            py::stack<::snk::contextlib::redirect_stderr<::snk::io::StringIO*>>) redirect_stderr_obj,
-            (
-            py::stack<::snk::contextlib::redirect_stdout<::snk::io::StringIO*>>) redirect_stdout_obj_1,
-            (
-            py::stack<::snk::contextlib::redirect_stdout<::snk::io::TextIOWrapper*>>) redirect_stdout_obj_2,
-            (::snk::io::StringIO*) same_1, (str) getvalue_3, (list<str>) print_arg1,
-            (::snk::io::TextIOWrapper*) _sys_stderr_1);
 
     py::stack<::snk::contextlib::redirect_stdout<::snk::io::StringIO*>> redirect_stdout_obj;
-            SNK_KEEP(redirect_stdout_obj);
     py::stack<::snk::contextlib::redirect_stderr<::snk::io::StringIO*>> redirect_stderr_obj;
-            SNK_KEEP(redirect_stderr_obj);
     py::stack<::snk::contextlib::redirect_stdout<::snk::io::StringIO*>> redirect_stdout_obj_1;
-            SNK_KEEP(redirect_stdout_obj_1);
     py::stack<::snk::contextlib::redirect_stdout<::snk::io::TextIOWrapper*>> redirect_stdout_obj_2;
-            SNK_KEEP(redirect_stdout_obj_2);
     ::snk::io::snk_h_init();
-
+            SNK_ROOTS(
+                    (
+                    py::stack<::snk::contextlib::redirect_stdout<::snk::io::StringIO*>>) redirect_stdout_obj,
+                    (
+                    py::stack<::snk::contextlib::redirect_stderr<::snk::io::StringIO*>>) redirect_stderr_obj,
+                    (
+                    py::stack<::snk::contextlib::redirect_stdout<::snk::io::StringIO*>>) redirect_stdout_obj_1,
+                    (
+                    py::stack<::snk::contextlib::redirect_stdout<::snk::io::TextIOWrapper*>>) redirect_stdout_obj_2,
+                    (::snk::io::StringIO*) same_1, (str) getvalue_3, (list<str>) print_arg1,
+                    (::snk::io::TextIOWrapper*) _sys_stderr_1);
     // L21: print(captured(3))
+
     std::tuple<Int, str, str> captured_1 = redirect_output::captured(3);  SNK_CHECK(21);
     py::print(captured_1);  SNK_CHECK_GC(21);
     // L22: both = io.StringIO()
@@ -110,7 +105,7 @@ void snk_h_top()
             py::init_rooted(py::make<::snk::io::StringIO>(), Optional<str>{py::some, ""},
             Optional<str>{py::some, "\n"});  SNK_CHECK(22);
     redirect_output::both = py::stored_global<::snk::io::StringIO*>(stringio_1);  SNK_CHECK(22);
-    {
+    {  SNK_KEEP(redirect_stdout_obj);
         auto&& held = py::init(redirect_stdout_obj.make(), redirect_output::both);  SNK_GC();
         SNK_WITH(held, 23, ::snk::io::StringIO* same_1) {
                     SNK_KEEP(same_1);
@@ -121,7 +116,7 @@ void snk_h_top()
             py::print("", getvalue_1);  SNK_CHECK_GC(25);
             redirect_output::both->write("own\n");  SNK_CHECK(26);
             py::print("two");  SNK_GC();
-            {
+            {  SNK_KEEP(redirect_stderr_obj);
                 auto&& held_2 = py::init(redirect_stderr_obj.make(), redirect_output::both);
                         SNK_GC();
                 SNK_WITH(held_2, 28, ::snk::io::StringIO*) {
@@ -138,7 +133,7 @@ void snk_h_top()
     str snk_u_1 = py::repr(getvalue_2);  SNK_GC_WITH(snk_u_1);
     py::print(snk_u, snk_u_1);  SNK_CHECK_GC(30);
     SNK_TRY {
-        {
+        {  SNK_KEEP(redirect_stdout_obj_1);
             auto&& held_3 = py::init(redirect_stdout_obj_1.make(), redirect_output::both);
                     SNK_GC();
             SNK_WITH(held_3, 32, ::snk::io::StringIO*) {
@@ -159,7 +154,7 @@ void snk_h_top()
     //          print("to the errors")
     ::snk::io::TextIOWrapper* _sys_stderr_1 = ::snk::io::_sys_stderr();
             SNK_KEEP(_sys_stderr_1); SNK_CHECK(37);
-    {
+    {  SNK_KEEP(redirect_stdout_obj_2);
         auto&& held_4 = py::init(redirect_stdout_obj_2.make(), _sys_stderr_1);  SNK_GC();
         SNK_WITH(held_4, 37, ::snk::io::TextIOWrapper*) {
             py::print("to the errors");  SNK_GC();
