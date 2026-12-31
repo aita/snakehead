@@ -55,6 +55,7 @@ let table =
     flag Profile "dev" ~cpp:true;
     valued Profile "size" (One [ "small"; "normal" ]) ~cpp:true ~key:"size=...";
     flag Profile "debug-checks" ~cpp:true;
+    valued Profile "debug" (One [ "full"; "lines"; "none" ]) ~cpp:true ~key:"debug=...";
     flag Profile "no-debug" ~cpp:true;
     valued Machine "project" (Text "a project file");
     valued Machine "cc" (Text "a C++ compiler");
@@ -90,6 +91,7 @@ let says o value =
   let value = Option.value value ~default:"on" in
   match o.name with
   | "no-bigint" -> ("int", "native")
+  | "no-debug" -> ("debug", "none")
   | "no-pedantic" -> ("pedantic", "off")
   | "no-modules" -> ("modules", "off")
   | "dev" -> ("release", "off")

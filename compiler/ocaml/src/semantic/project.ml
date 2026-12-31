@@ -227,6 +227,7 @@ type t = {
   release : bool;  (** the release profile by default: build(release=True) (--dev overrides it) *)
   cpu : string option;  (** the processor a release build is for: build(cpu="x86-64-v3") (--cpu overrides it) *)
   separate_methods : bool;  (** a release build's methods compiled in their module alone: build(separate_methods=True) *)
+  debug : string option;  (** full, lines or none: build(debug=...) (--debug and --no-debug override it) *)
   small : bool;  (** a release build for size before speed: build(size="small") (--size overrides it) *)
   int_size : Syntax.Int_mode.size option;
       (** build(int="big" | "native" | 64 | 32); build(bigint=False) is "native", True "big" *)
@@ -270,7 +271,7 @@ type t = {
 }
 
 let empty = { pfile = None; given = []; pack = []; application = None; kind = []; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
-          include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; separate_methods = false; small = false; cpu = None; int_size = None; hash_seed = None; host_threads = false; host_shares = false; register = Reg_none; pedantic = false; warnings = []; dynamic = Marked; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
+          include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; separate_methods = false; debug = None; small = false; cpu = None; int_size = None; hash_seed = None; host_threads = false; host_shares = false; register = Reg_none; pedantic = false; warnings = []; dynamic = Marked; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
 
 (* The modules of --dynamic=NAME[,NAME] *)
 let dynamic_named text = Named (List.filter (( <> ) "") (List.map String.trim (String.split_on_char ',' text)))
@@ -383,6 +384,7 @@ let read path : t =
               (match !p.int_size with
                | Some s when s <> size -> error loc "int= and bigint= say different sizes"
                | _ -> p := { !p with int_size = Some size })
+            | "debug" -> p := { !p with debug = Some (choice loc "debug" v) }
             | "size" ->
               p := { !p with small = choice loc "size" v = "small" }
             | "hash_seed" ->

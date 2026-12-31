@@ -1167,7 +1167,7 @@ let lay_data ~(project : Semantic.Project.t) dir =
    every other kind. *)
 (* Whether this is a release build of a large program, one of so much generated C++ ([files]). It makes its objects by functions
    of the runtime's (SNAKEHEAD_SHARED_CELLS in snakehead/core.hpp), as one built for size does, and not in the place, for its code
-   is slower for its length; and it is compiled as Toolchain.with_large says. *)
+   is slower for its length; and its debug information is of the lines (Toolchain.with_large). *)
 let large_from = Option.value (Option.bind (Sys.getenv_opt "SNAKEHEAD_LARGE_FROM") int_of_string_opt) ~default:8_000_000   (* (the tests lower it) *)
 let is_large (t : Toolchain.t) files =
   t.profile = Toolchain.Release
@@ -1216,7 +1216,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
   (* what every object is keyed by: the compiler, the profile and the linker (their flags, and
      whether an object is LLVM bitcode for ThinLTO), the form and the project's options *)
   Toolchain.vm_flags := [];   (* (known once the program is loaded) *)
-  let object_opts = [ "toolchain " ^ t.name ^ " " ^ compiler; "debug " ^ string_of_bool t.debug; "checks " ^ string_of_bool t.checks; "int " ^ (if !Syntax.Int_mode.bigint then "big" else string_of_int !Syntax.Int_mode.bits); "racy " ^ string_of_bool !Syntax.Threads.racy;
+  let object_opts = [ "toolchain " ^ t.name ^ " " ^ compiler; "debug " ^ string_of_bool t.debug ^ (match t.debug_lines with Some true -> " lines" | Some false -> " full" | None -> ""); "checks " ^ string_of_bool t.checks; "int " ^ (if !Syntax.Int_mode.bigint then "big" else string_of_int !Syntax.Int_mode.bits); "racy " ^ string_of_bool !Syntax.Threads.racy;
                "hash_seed " ^ (match !Toolchain.hash_seed with Some n -> string_of_int n | None -> "none");
                "profile " ^ Toolchain.profile_name t.profile ^ " lto " ^ string_of_bool (Toolchain.lto t)
                ^ " lld " ^ Option.value t.lld ~default:"-" ^ " " ^ String.concat " " (Toolchain.opt_flags t @ Toolchain.cpu_key t);
@@ -1298,7 +1298,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
     let shared = large || (t.small && t.profile = Toolchain.Release) in
     let project = if shared then { project with defines = project.defines @ [ "SNAKEHEAD_SHARED_CELLS" ] } else project in
     let object_opts = if shared then "shared_cells" :: object_opts else object_opts in
-    let object_opts = if t.large then "large" :: object_opts else object_opts in
+    let object_opts = if t.debug_lines = Some true then "debug_lines" :: object_opts else object_opts in
     (* the keys and what is up to date: --timings's "plan" *)
     let plan_start = Syntax.Timing.now () in
     (* the C libraries of the standard modules the program imports (Native) *)

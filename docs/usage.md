@@ -27,6 +27,7 @@ Options you are likely to use with `build` and `run`:
 | `--kind=KIND` | what to make (below) |
 | `--static-cxx` | links the C++ library into the program |
 | `--size=small` | optimises for size |
+| `--debug=full`, `lines`, `none` | how much debug information; `lines` is enough for error reports, and the default of a large release build ([build.md](build.md#build-profiles)) |
 | `--separate-methods` | a faster build where a release has no link-time optimisation (GCC, clang without lld): methods are not inlined into other modules |
 | `--cpu NAME` | uses a processor's instructions (`native`: this one's; the program may not run elsewhere) |
 | `--dynamic`, `--pedantic` | [dynamic code](no-hints.md#dynamic-code); [stricter errors](options.md#--pedantic) |

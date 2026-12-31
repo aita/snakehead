@@ -235,9 +235,6 @@ a host with a build of its own that includes a generated header needs the option
   code are one where nothing takes their address. For
   the microcontroller boards see [design/consoles.md](design/consoles.md), section 4. What is smaller still changes results,
   so it is asked for by itself: `--int 64` or `32` (SPEC.md 3.3).
-- **A large program's release build** (more than 8 MB of C++, `Build.is_large`) with clang has line tables alone for its debug
-  information (`-gline-tables-only`): an error's report reads nothing else, but a debugger shows no variables. The types and
-  variables were three quarters of the bitcode that the link reads ([design/build-speed.md](design/build-speed.md#a-large-program)).
 - **`--cpu NAME`** (or `build(cpu="NAME")` in snakehead.build, which `--cpu baseline` overrides) is a release
   build that may use every instruction of the processor NAME, in a directory of its own
   (`<toolchain>-release-<NAME>`), the runtime too. NAME is the C++ compiler's (`-march`): `x86-64-v3` has AVX2,
@@ -260,13 +257,18 @@ a host with a build of its own that includes a generated header needs the option
   the loop that calls it. It takes 10% of the instructions of `tests/corpus/aobench.py` and 15% of the load churn of
   `bench/host_frames` away, nothing of most programs', for 7 to 10% more code (GCC: 12%) and a build that takes as long
   for a small program and a quarter longer for one of 7,000 lines. Emscripten keeps `-O2`, as its code is downloaded.
-- **Debug information is a separate choice**, `--no-debug`, in both profiles: `-g` (and on Windows
+- **Debug information is a separate choice**, `--debug=full`, `lines` or `none`, in both profiles (or `build(debug="lines")` in
+  snakehead.build, which the command line overrides; `--no-debug` is `none`): `-g` (and on Windows
   `-gcodeview`; `/Zi` with MSVC) by default. It is what gives a fatal error's report its line
   numbers, in the release profile as in dev (a traceback has its own without it); it costs no instruction a program runs, but the size of the executable.
   A release build without it is linked for size too on Linux: the symbol table is left out, and with
   lld what nothing refers to: `print("hello")` is 306 KB instead of 438, `tests/corpus/aobench.py` 434
   instead of 546, at the same speed. A profiler or a debugger then has no names: profile a build with
   debug information, whose code is the same but for tail merging.
+- **`--debug=lines`** leaves out the types and the variables (`-gline-tables-only`; GCC's `-g1`): the report of an error reads
+  nothing else, but a debugger shows no variables. **It is what a release build of a large program has unless `--debug=full` is
+  given** (more than 8 MB of C++, `Build.is_large`): they were three quarters of the bitcode that its link reads
+  ([design/build-speed.md](design/build-speed.md#a-large-program)). MSVC has no such kind: there `lines` is `full`.
 - **The runtime's debug checks** (`SNAKEHEAD_DEBUG`) are the dev profile's. `--release` leaves them
   out; **`--release --debug-checks`** has the optimiser and the checks together, for a host's own
   tests of an optimised build. (`--no-debug` leaves them out of a dev build too, unless

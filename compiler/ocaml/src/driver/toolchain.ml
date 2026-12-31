@@ -58,9 +58,9 @@ type kind = Clang of string | Gcc of string | Msvc of { cl : string; env : strin
    [static_cxx]: the C++ standard library is linked into the program (--static-cxx).
    [small]: a release build is optimised for size before speed (--size=small). [separate_methods]: [methods_apart].
    [cpu]: the processor a release build may take every instruction of (--cpu); None: the toolchain's
-   baseline, which every machine of the target runs. [large]: a release build of a program of many megabytes of C++
-   (Build.is_large), whose settings are ones that cost less to build (with_large). *)
-type t = { kind : kind; name : string; debug : bool; checks : bool; profile : profile; lld : string option; static_cxx : bool; small : bool; separate_methods : bool; cpu : string option; large : bool }
+   baseline, which every machine of the target runs. [debug_lines]: whether the debug information is of the
+   lines alone (--debug=lines), or all of it (--debug=full); None: all of it, but in a large program's release build (with_large). *)
+type t = { kind : kind; name : string; debug : bool; checks : bool; profile : profile; lld : string option; static_cxx : bool; small : bool; separate_methods : bool; cpu : string option; debug_lines : bool option }
 
 (* [checks]: whether SNAKEHEAD_DEBUG is defined, the runtime's and the collector's debug checks.
    Unless it is asked for ([checks], --debug-checks), a dev build with debug information has them. *)
@@ -305,7 +305,7 @@ let clang ?(exe = "clang++") ?(profile = Dev) ?(checks = false) ~debug () =
   (* the build directory's name: Windows and Linux (WSL) may share a checkout, and the runtime
      module built by one clang 18 is no use to the other *)
   { kind = Clang exe; name = "clang-" ^ major ^ (if Sys.win32 then "" else "-linux"); debug; checks = checks_of ~checks ~debug profile; profile;
-    lld = find_lld ~windows_clang:true exe; static_cxx = false; small = false; separate_methods = false; cpu = None; large = false }
+    lld = find_lld ~windows_clang:true exe; static_cxx = false; small = false; separate_methods = false; cpu = None; debug_lines = None }
 
 (* g++ on PATH, or another (--cc gcc=PATH). Its version is the last word of the first line of
    `g++ --version` ("g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"). *)
@@ -321,7 +321,7 @@ let gcc ?(exe = "g++") ?(profile = Dev) ?(checks = false) ~debug () =
   let last = match List.rev (String.split_on_char ' ' first) with w :: _ -> w | [] -> "" in
   let major = match String.split_on_char '.' last with m :: _ when m <> "" && String.for_all (fun c -> c >= '0' && c <= '9') m -> m | _ -> "x" in
   { kind = Gcc exe; name = "gcc-" ^ major ^ (if Sys.win32 then "" else "-linux"); debug; checks = checks_of ~checks ~debug profile; profile;
-    lld = find_lld ~windows_clang:false exe; static_cxx = false; small = false; separate_methods = false; cpu = None; large = false }
+    lld = find_lld ~windows_clang:false exe; static_cxx = false; small = false; separate_methods = false; cpu = None; debug_lines = None }
 
 (* em++ on PATH (after emsdk_env.sh), or in $EMSDK *)
 let emscripten ?(profile = Dev) ?(checks = false) ~debug () =
@@ -334,7 +334,7 @@ let emscripten ?(profile = Dev) ?(checks = false) ~debug () =
       (* Windows: emsdk's launcher, em++.exe *)
       | Some d when Sys.win32 && Sys.file_exists (Filename.concat d "upstream/emscripten/em++.exe") -> Filename.concat d "upstream/emscripten/em++.exe"
       | _ -> failwith "em++ not found: source emsdk_env.sh first") in
-  { kind = Emscripten exe; name = "wasm"; debug; checks = checks_of ~checks ~debug profile; profile; lld = None; static_cxx = false; small = false; separate_methods = false; cpu = None; large = false }
+  { kind = Emscripten exe; name = "wasm"; debug; checks = checks_of ~checks ~debug profile; profile; lld = None; static_cxx = false; small = false; separate_methods = false; cpu = None; debug_lines = None }
 
 let vcvars () =
   let pf = try Sys.getenv "ProgramFiles(x86)" with Not_found -> "C:\\Program Files (x86)" in
@@ -380,7 +380,7 @@ let msvc ~build_dir ?(profile = Dev) ?(checks = false) ~debug () =
       | Some k when String.uppercase_ascii (String.sub l 0 k) = "PATH" -> String.sub l (k + 1) (String.length l - k - 1)
       | _ -> acc) "" env in
   match find_on_path path "cl.exe" with
-  | Some cl -> { kind = Msvc { cl; env }; name = "msvc"; debug; checks = checks_of ~checks ~debug profile; profile; lld = None; static_cxx = false; small = false; separate_methods = false; cpu = None; large = false }
+  | Some cl -> { kind = Msvc { cl; env }; name = "msvc"; debug; checks = checks_of ~checks ~debug profile; profile; lld = None; static_cxx = false; small = false; separate_methods = false; cpu = None; debug_lines = None }
   | None -> failwith "cl.exe not found after vcvars64.bat"
 
 (* -- compiling and linking -------------------------------------------------------- *)
@@ -453,11 +453,16 @@ let msvc_debug t ~modules obj =
    has a unit compiled with the header is linked with it *)
 let pch_object t pch = match t.kind with Msvc _ -> Some (pch ^ ".obj") | Clang _ | Gcc _ | Emscripten _ -> None
 
-(* Clang's debug information. A large program's release build has the lines and the inlined calls alone, what an error's report
-   reads: the types and the variables, which the optimiser leaves little of, were three quarters of its objects *)
+(* The debug information (not MSVC's, which has no smaller kind). Of the lines alone (--debug=lines) it has these and the inlined
+   calls, what an error's report reads: the types and the variables, which the optimiser leaves little of, were three quarters
+   of a large program's objects *)
+let debug_flag t = match t.kind, t.debug_lines with
+  | (Clang _ | Emscripten _), Some true -> "-gline-tables-only"
+  | Gcc _, Some true -> "-g1"
+  | _ -> "-g"
 let clang_debug t =
   if not t.debug then []
-  else (if t.large then "-gline-tables-only" else "-g") :: (if Sys.win32 then [ "-gcodeview" ] else []) @ no_tail_merge
+  else debug_flag t :: (if Sys.win32 then [ "-gcodeview" ] else []) @ no_tail_merge
 
 let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~bmi ?bmi_dirs ?(interface = false) ?(modules = true)
     ?(generated = false) ?(engine = false) ?(cflags = []) ?pch src obj =
@@ -500,11 +505,11 @@ let compile_steps t ~include_dir ?(extra_includes = []) ?(defines = []) ?deps ~b
     else [ step exe (flags @ pch_args @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
   | Gcc exe ->
     if modules then failwith "GCC builds only the header form (--no-modules)";
-    let debug = (if t.debug then "-g" :: gcc_no_tail_merge else []) @ check_define "-D" t @ int_mode_defines "-D" in
+    let debug = (if t.debug then debug_flag t :: gcc_no_tail_merge else []) @ check_define "-D" t @ int_mode_defines "-D" in
     [ step exe (clang_flags @ opt_flags ~engine t @ gen_flags @ extra_clang_flags () @ debug @ clang_modules () @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
   | Emscripten exe ->
     (* -g: DWARF, which emsymbolizer reads to turn an error's wasm offset into a line *)
-    let debug = (if t.debug then "-g" :: no_tail_merge else []) @ check_define "-D" t @ int_mode_defines "-D" in
+    let debug = (if t.debug then debug_flag t :: no_tail_merge else []) @ check_define "-D" t @ int_mode_defines "-D" in
     (* SNAKEHEAD_CLANG_FLAGS too: em++ is clang (the stress mode's defines, tests/corpus_test.py --stress) *)
     [ step exe (clang_flags @ opt_flags ~engine t @ gen_flags @ emscripten_flags @ extra_clang_flags () @ debug @ clang_modules () @ includes @ dep_args @ [ "-c"; src; "-o"; obj ]) ]
   | Msvc { cl; env } ->
@@ -566,7 +571,7 @@ let c_compile_steps ?(library = false) ?(defines = []) t ~includes ~deps src obj
   let step ?env ?(quiet = false) prog args = { prog; args; env; quiet } in
   match t.kind with
   | Clang exe | Gcc exe | Emscripten exe ->
-    let debug = if t.debug then "-g" :: (if Sys.win32 && (match t.kind with Clang _ -> true | _ -> false) then [ "-gcodeview" ] else []) else [] in
+    let debug = if t.debug then debug_flag t :: (if Sys.win32 && (match t.kind with Clang _ -> true | _ -> false) then [ "-gcodeview" ] else []) else [] in
     let em = match t.kind with Emscripten _ -> emscripten_flags | _ -> [] in
     [ step exe ([ "-x"; "c"; "-std=c11" ] @ (if library then [] else threads_define "-D") @ opt_flags t @ quiet_flags [ "-w" ] [] @ List.map (fun d -> "-D" ^ d) defines @ em @ debug @ List.map (fun d -> "-I" ^ d) includes
                 @ [ "-MMD"; "-MF"; deps; "-c"; src; "-o"; obj ]) ]
@@ -641,7 +646,7 @@ let flags_key t =
   String.concat " " ([ t.name; compiler; "debug=" ^ string_of_bool t.debug; "checks=" ^ string_of_bool t.checks; "int=" ^ (if !Syntax.Int_mode.bigint then "big" else string_of_int !Syntax.Int_mode.bits);
                        "hash_seed=" ^ (match !hash_seed with Some n -> string_of_int n | None -> "none");
                        "threads=" ^ (if not !Syntax.Threads.on then "none" else if !Syntax.Threads.alone then "alone" else if !Syntax.Threads.racy then "racy" else "atomic") ^ (if !Syntax.Threads.on && !Syntax.Threads.host_keeps then ",host_keeps" else ""); profile_name t.profile;
-                       "lto=" ^ string_of_bool (lto t); "large=" ^ string_of_bool t.large ] @ opt_flags t @ cpu_key t @ extra_clang_flags ())
+                       "lto=" ^ string_of_bool (lto t); "lines=" ^ string_of_bool (t.debug_lines = Some true) ] @ opt_flags t @ cpu_key t @ extra_clang_flags ())
 
 (* The files a dependency file written by [compile ~deps] names (not the system headers: MSVC's
    lists them, those under its INCLUDE are left out, but with [system]). *)
@@ -763,7 +768,7 @@ let with_small t = { t with small = true }
 let with_separate_methods t = { t with separate_methods = true }
 
 (* [t] for a release build of a large program *)
-let with_large t = { t with large = true }
+let with_large t = match t.debug_lines with None -> { t with debug_lines = Some true } | Some _ -> t
 
 (* [t] with release builds for the processor [cpu] (--cpu, build(cpu=...)); "baseline": for any *)
 let valid_cpu c = c <> "" && String.for_all (function 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '-' | '_' | '.' | '+' -> true | _ -> false) c
