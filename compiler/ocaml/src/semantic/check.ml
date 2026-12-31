@@ -1247,6 +1247,10 @@ and check_binop_expr fs ?expected loc (a : A.expr) op (b : A.expr) =
      exponential time), then the operator chosen by their types; the right one first, as
      before (the order a closure lists its captures in) *)
   (* ([0] * n where a list[int] is expected: dynamic code's display is else one of Anys; [None] * n where a list[T | None] is) *)
+  let expected = match expected with
+    | Some (TUnion ts) when op = A.Mult -> (match List.filter (function TList _ -> true | _ -> false) ts with [ l ] -> Some l | _ -> expected)
+    | Some (TOptional (TList _ as l)) when op = A.Mult -> Some l
+    | _ -> expected in
   let held e = match expected with Some (TList t) when op = A.Mult && t <> TAny && list_display e && (dynamic_now () || takes_none t) -> expected | _ -> None in
   let y = check_expr fs ?expected:(held b) b in
   let x = check_expr fs ?expected:(held a) a in
@@ -16923,6 +16927,7 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
   | A.Attribute (b, f) when !Implicit.active && is_self fs b && fs.in_init
                             && (generic_of (Option.get fs.self_cls)).tparams = []
                             && (match find_field (Option.get fs.self_cls) f with
+                                | Some _ when nones value -> false   (* ([None] * n: a list as the field's type says, assign_field) *)
                                 | Some fld ->
                                   let x = unwiden (check_expr fs value) in
                                   not (Implicit.mentions_placeholder fld.fty || Implicit.mentions_placeholder x.ty)
