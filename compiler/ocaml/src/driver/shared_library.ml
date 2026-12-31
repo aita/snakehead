@@ -5,11 +5,11 @@
 
 open Library_files
 
-(* Those that no text can be of: they are written anew for each program (pickle has the names of its modules, Front.reach; importlib what it may
+(* Those that no text can be of: they are written anew for each program (pickle has the names of its modules, Front.reach; importlib and _snakehead_derive what it may
    load), are a build file, or stand for others where a target has no files *)
 let left_out n =
   List.exists (fun p -> n = p || String.starts_with ~prefix:(p ^ ".") n)
-    [ "pickle"; "importlib"; "_snakehead_load"; "_snakehead_path"; "_snakehead_pickle"; "_snakehead_plain"; "_given_files"; "_given_subprocess"; "_given_tools"; "_given_urls"; "nofiles";
+    [ "pickle"; "importlib"; "_snakehead_derive"; "_snakehead_load"; "_snakehead_path"; "_snakehead_pickle"; "_snakehead_plain"; "_given_files"; "_given_subprocess"; "_given_tools"; "_given_urls"; "nofiles";
       "snakehead_test"; "snakehead_system_build" ]
 
 let threaded = [ "threading"; "queue"; "concurrent.futures" ]

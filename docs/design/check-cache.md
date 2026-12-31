@@ -55,7 +55,7 @@ send its checked trees back, which takes longer than the 0.36 s.
 | `bench/stdlib` in dev, 102 operations | 1% slower on average. Generic containers are 13 to 37% slower in loops of nothing else: `heapq`, `bisect`, `deque.append`, `ChainMap.get`. Their items may be of any class, whose methods may raise |
 | the four texts | 35 s to make, together; 51 MB, not compressed |
 | a second program with `re`: in the compiler | over 1 s as before: the criterion of step 4 (0.3 s) is **not met**, as its analyses still take the library with it |
-| the first dev build that uses a module | slower, as said in section 7: 15.9 s in place of 9.0 for `re` and `json` |
+| the first dev build that uses a module | slower, as said in section 7: 15.9 s in place of 9.0 for `re` and `json`; after `prebuild --objects` (some 5 minutes) 3.3 s |
 
 ## 1. In short
 

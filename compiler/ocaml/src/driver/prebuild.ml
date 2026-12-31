@@ -100,7 +100,8 @@ let all_names (project : Semantic.Project.t) ~root =
           else if Filename.check_suffix f ".py" then Some (Filename.chop_suffix f ".py") else None) (Array.to_list (Sys.readdir d)))
       (F.search_dirs ~project root))
 
-(* The library's modules of [k] but those that need a C library, themselves or by what they import: it may not be there *)
+(* The library's modules of [k] but those that need a C library, themselves or by what they import: it may not be there. Nor those of a program
+   that loads modules, which does not share *)
 let programs (k : Library_files.kind) =
   let units = match Library_files.find k with Some t -> t.units | None -> [] in
   let native n = List.exists (fun (l : Native.t) -> List.mem n l.modules) Native.libraries in
@@ -109,7 +110,7 @@ let programs (k : Library_files.kind) =
     | Some r -> r
     | None ->
       Hashtbl.replace known n false;
-      let r = native n || List.exists needs (Option.value (List.assoc_opt n units) ~default:[]) in
+      let r = native n || n = "_snakehead_load" || List.exists needs (Option.value (List.assoc_opt n units) ~default:[]) in
       Hashtbl.replace known n r; r in
   List.filter (fun n -> not (native n || needs (F.cpp_module_name n))) (Shared_library.modules k)
 
