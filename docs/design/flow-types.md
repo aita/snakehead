@@ -411,6 +411,10 @@ solver costs. Giving `Vector._storage` and `Dictionary._buckets` the hint `list[
    all 7 fields of its classes are. Called directly its sor takes 10.9 ms and not 5.5, lu 7.0 and not 4.4, monte_carlo 27 and not 1.6
    (measured 2026-12-30). That the other six fall for the same reason is a guess. What to try: ask `left` and `strange` (section 3) of the
    classes, as `add` does for a field's values, and not the name alone.
+5. **For 0.5: a starred target that takes values of many kinds.** `tests/vm/cases/dynamic_star_objects.py` loses every type since `f, *args = t`
+   is followed into `f(*args)`: 43 of its 44 names without hints are `Any`s, 27 before, for the error "25:5: an Any value where only int was seen"
+   (`Loud.__getitem__`, which overrides `Seq`'s and gives a tuple). Its results are right; it is only slower. The program gives lists, tuples, a str,
+   a generator, a dict and objects of its own to the same `a, *b, c = v`. Which part of the change does it is not looked into.
 
 ## 9. The solver first
 
