@@ -1,4 +1,4 @@
-/* SPDX-License-Identifier: MIT */
+// SPDX-License-Identifier: MIT
 /* The roots of an OCaml program: the values that each of its compiled modules holds at its top (program_state.ml). */
 #define CAML_INTERNALS
 #include <caml/alloc.h>
