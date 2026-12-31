@@ -17,7 +17,7 @@ let dir : string option Lazy.t =
      | _ ->
        let rec up d =
          let cand = Filename.concat d "stdlib" in
-         if Sys.file_exists (Filename.concat cand "heapq.py") then Some cand
+         if Syntax.Seen.file_exists (Filename.concat cand "heapq.py") then Some cand
          else
            let parent = Filename.dirname d in
            if parent = d then None else up parent in
@@ -49,7 +49,7 @@ let has m =
   List.mem m [ "types"; "concurrent"; "typing"; "sys"; "dataclasses"; "collections"; "enum"; "array" ]
   || List.exists (fun d ->
       let f = Filename.concat d (String.concat Filename.dir_sep (String.split_on_char '.' m)) in
-      Sys.file_exists (f ^ ".py") || Sys.file_exists (Filename.concat f "__init__.py")) (search_dirs ())
+      Syntax.Seen.file_exists (f ^ ".py") || Syntax.Seen.file_exists (Filename.concat f "__init__.py")) (search_dirs ())
 
 (* Whether CPython's module [m] has the name [x], supported here or not (hasattr() of a module), or
    why that is not known: the table is Linux's, with Windows' own for the modules whose names are the
@@ -61,7 +61,7 @@ let defines m x =
   match List.assoc_opt m names with
   | None -> Error "its names are not known when compiling"
   | Some _ when List.mem (m, x) windows_only -> Error (x ^ " is there on Windows alone")
-  | Some _ when List.mem m of_the_system && not (Sys.win32 || Sys.file_exists "/proc/version") ->
+  | Some _ when List.mem m of_the_system && not (Sys.win32 || Syntax.Seen.file_exists "/proc/version") ->
     Error "its names differ between systems, and those of this one are not known when compiling"
   | Some names -> Ok (List.mem x (String.split_on_char ' ' names))
 

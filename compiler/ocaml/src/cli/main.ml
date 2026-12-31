@@ -712,6 +712,16 @@ let () =
     prerr_endline "--analyse goes with hir --from-hir (a program just checked is analysed)";
     exit 2
   end;
+  (* (not where it writes a file, or asks a CPython that may be another next time) *)
+  if cmd = "check" && not o.ast_compare && o.write_record = None && !Semantic.Certificates.file = None then begin
+    Option.iter exit (Driver.Check_cache.again ());
+    Driver.Check_cache.start ~prune:Driver.Build.prune_cache
+  end;
+  (* (not where it writes a file, or asks a CPython that may be another next time) *)
+  if cmd = "check" && not o.ast_compare && o.write_record = None && !Semantic.Certificates.file = None then begin
+    Option.iter exit (Driver.Check_cache.again ());
+    Driver.Check_cache.start ~prune:Driver.Build.prune_cache
+  end;
   try
     (* a program read from its HIR: its source's name stands for FILE from here on *)
     let program, file =
@@ -770,7 +780,7 @@ let () =
             | [] -> ())
        | None -> ());
       if o.show_inferred then List.iter print_endline (Semantic.Anys_report.lines p @ Option.to_list (Syntax.Check_counts.unsettled_text ()));
-      if o.emit_annotated then exit 0;
+      if o.emit_annotated then (Driver.Check_cache.ended := Some 0; exit 0);
       (* a program of several modules: each module's lines under its name *)
       if o.values then List.iter print_endline (Semantic.Value_classes.lines ());
       if o.effects then
@@ -828,7 +838,8 @@ let () =
            in
            go (List.combine files dumps));
       if o.show_options then show_options o ~project file p;
-      print_endline (file ^ ": ok")
+      print_endline (file ^ ": ok");
+      Driver.Check_cache.ended := Some 0
     | "vm" ->
       (* (a module's image is one for every size of int: the program's that loads it. The library's has the modules that fit that) *)
       if o.vm_module then begin
@@ -961,5 +972,5 @@ let () =
     let file = if !Syntax.Diag.file <> "" then !Syntax.Diag.file else file in
     (* an import of a module Snakehead does not support: the error that names what to use *)
     let l, msg = Semantic.Stdmods.explain ~file l msg in
-    prerr_endline (Syntax.Diag.format ~file l msg); exit 1
+    prerr_endline (Syntax.Diag.format ~file l msg); Driver.Check_cache.ended := Some 1; Driver.Check_cache.ended := Some 1; exit 1
   | Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1
