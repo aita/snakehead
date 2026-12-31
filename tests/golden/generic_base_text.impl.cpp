@@ -86,11 +86,11 @@ SNK_SMALL str Quiet::repr_()
 // L61: def show(p: Plain) -> None:
 void show(Plain* p)
 {
-    SNK_DEF("show", 61, void);
+    SNK_DEF("show", 61, void);  SNK_ROOTS(p, (str) print_arg1, (str) print_arg2);
 
     // L62: print(p, str(p), f"{p}")
-    str print_arg1 = p->str_();  SNK_CHECK(62);
-    str _format_1 = p->format_("");  SNK_CHECK(62);  SNK_ROOTS(p, print_arg1, (str) print_arg2);
+    str print_arg1 = p->str_();  SNK_KEEP(print_arg1); SNK_CHECK(62);
+    str _format_1 = p->format_("");  SNK_CHECK(62);
     str print_arg2 = py::format(_format_1);  SNK_KEEP(print_arg2); SNK_GC();
     py::print(py::text_of(p), print_arg1, print_arg2);
             SNK_DROP(p, print_arg1, print_arg2); SNK_CHECK_GC(62);

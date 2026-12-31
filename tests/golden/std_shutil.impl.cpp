@@ -346,8 +346,9 @@ void main()
                     (py::shadow::ErasedWide) held_3, (str) name_item_3, (list<str>) told,
                     (py::shadow::ErasedWide) held_4, (str) name_item_4,
                     (::snk::shutil::snk_h_type_usage*) usage, (Int) tmp_1, (Int) tmp_2,
-                    (Optional<str>) which_1, (Optional<str>) which_2, (Optional<str>) which_3,
-                    (Optional<str>) which_4, (Optional<str>) which_5);
+                    (::snk::os::terminal_size*) get_terminal_size_1, (Optional<str>) which_1,
+                    (Optional<str>) which_2, (Optional<str>) which_3, (Optional<str>) which_4,
+                    (Optional<str>) which_5);
     ::snk::shutil::rmtree(std::variant<::snk::snakehead_files::PathLike*, str>{
             std::in_place_index<1>, std_shutil::ROOT}, true, nullptr);  SNK_CHECK(53);
     str a = std_shutil::ROOT + "/a.txt";  SNK_KEEP(a); SNK_GC();
@@ -704,8 +705,9 @@ void main()
     ::snk::snakehead_osbase::environ_->snk_u_ZuZusetitem_Zu("LINES", "44");  SNK_CHECK(141);
     // L142: print(shutil.get_terminal_size())
     ::snk::os::terminal_size* get_terminal_size_1 =
-            ::snk::shutil::get_terminal_size(std::pair<Int, Int>{80, 24});  SNK_CHECK(142);
-    str _str_1 = get_terminal_size_1->str_();  SNK_CHECK(142);
+            ::snk::shutil::get_terminal_size(std::pair<Int, Int>{80, 24});
+            SNK_KEEP(get_terminal_size_1); SNK_CHECK(142);
+    str _str_1 = get_terminal_size_1->str_();  SNK_DROP(get_terminal_size_1); SNK_CHECK(142);
     py::print(_str_1);  SNK_CHECK_GC(142);
     if (::snk::snakehead_sys::_sys_platform != "win32") {
         std_shutil::write(std_shutil::ROOT + "/bin/tool", "#!/bin/sh\n");  SNK_CHECK_GC(144);

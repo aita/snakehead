@@ -301,21 +301,23 @@ void snk_h_top()
                     (py::stack<Delta>) delta_obj_6, (py::stack<Delta>) delta_obj_7,
                     (py::stack<Delta>) delta_obj_8, (py::stack<Delta>) delta_obj_9,
                     (py::stack<Delta>) delta_obj_10, (py::stack<Delta>) delta_obj_11, num_1,
-                    (Delta*) delta_1, (Delta*) self_1, (Delta*) print_arg0, (str) print_arg1,
-                    (str) print_arg2, (Int) snk_u, (str) _radd_1, (Delta*) print_arg0_2,
-                    (Delta*) print_arg1_2, (Delta*) print_arg2_2, (py::shadow::ErasedWide) held,
-                    (Int) bad_item_1, (Int) bad_1, (py::shadow::ErasedWide) held_2,
+                    (Delta*) delta_1, (Delta*) _rmul_1, (Delta*) self_1, (Delta*) _mul_1,
+                    (Delta*) print_arg0, (str) print_arg1, (str) print_arg2, (Date*) _add_1,
+                    (Int) snk_u, (str) _radd_1, (Delta*) print_arg0_2, (Delta*) print_arg1_2,
+                    (Delta*) print_arg2_2, (py::shadow::ErasedWide) held, (Int) bad_item_1,
+                    (Int) bad_1, (Delta*) _add_2, (py::shadow::ErasedWide) held_2,
                     (Delta*) d_item_1, (Delta*) d_1);
     Delta* delta_1 = operators_reflected::delta(3);  SNK_KEEP(delta_1); SNK_CHECK(96);
-    Delta* _rmul_1 = delta_1->snk_u_ZuZurmul_Zu(num_1);  SNK_DROP(delta_1); SNK_CHECK(96);
-    str _str_1 = _rmul_1->str_();  SNK_CHECK(96);
+    Delta* _rmul_1 = delta_1->snk_u_ZuZurmul_Zu(num_1);
+            SNK_KEEP(_rmul_1); SNK_DROP(delta_1); SNK_CHECK(96);
+    str _str_1 = _rmul_1->str_();  SNK_DROP(_rmul_1); SNK_CHECK(96);
     py::print(_str_1);  SNK_CHECK_GC(96);
     // L97: print(delta(3) * num(2))
     Delta* delta_2 = operators_reflected::delta(3);  SNK_CHECK(97);
     Delta* self_1 = delta_2;  SNK_KEEP(self_1);
     Int num_2 = operators_reflected::num(2);  SNK_CHECK(97);
-    Delta* _mul_1 = self_1->operator*(num_2);  SNK_DROP(self_1); SNK_CHECK(97);
-    str _str_2 = _mul_1->str_();  SNK_CHECK(97);
+    Delta* _mul_1 = self_1->operator*(num_2);  SNK_KEEP(_mul_1); SNK_DROP(self_1); SNK_CHECK(97);
+    str _str_2 = _mul_1->str_();  SNK_DROP(_mul_1); SNK_CHECK(97);
     py::print(_str_2);  SNK_CHECK_GC(97); SNK_KEEP(delta_obj);
     // L98: print(5 + Delta(2), 5 - Delta(2), "x" - Delta(3))
     Delta* print_arg0 = py::init(delta_obj.make(), 2)->snk_u_ZuZuradd_Zu(5);
@@ -331,8 +333,8 @@ void snk_h_top()
             SNK_KEEP(date_obj, delta_obj_3);
     // L99: print(Date(1) + Delta(2))
     Date* _add_1 = py::init(date_obj.make(), 1)->operator+(py::init(delta_obj_3.make(), 2));
-            SNK_CHECK(99); SNK_GC_WITH(_add_1);
-    str _str_3 = _add_1->str_();  SNK_CHECK(99);
+            SNK_KEEP(_add_1); SNK_CHECK_GC(99);
+    str _str_3 = _add_1->str_();  SNK_DROP(_add_1); SNK_CHECK(99);
     py::print(_str_3);  SNK_CHECK_GC(99); SNK_KEEP(date_obj_1, scale_obj);
     // L100: print(Date(4) * Scale(), Date(4) + Scale(), 1.5 + Scale())
     Int snk_u = scale_obj.make()->snk_u_ZuZurmul_Zu(py::init(date_obj_1.make(), 4));
@@ -377,8 +379,8 @@ void snk_h_top()
                 Int bad_1 = operators_reflected::bad;  SNK_KEEP(bad_1);
                 Delta* _add_2 = self_2->operator+(
                         std::variant<Delta*, Int>{std::in_place_index<1>, bad_1 - 1});
-                        SNK_CHECK(107);
-                str _str_4 = _add_2->str_();  SNK_CHECK(107);
+                        SNK_KEEP(_add_2); SNK_CHECK(107);
+                str _str_4 = _add_2->str_();  SNK_DROP(_add_2); SNK_CHECK(107);
                 py::print(_str_4);  SNK_CHECK(107);
             } SNK_EXCEPT(TypeError, e) {
                 // L109: print(e)

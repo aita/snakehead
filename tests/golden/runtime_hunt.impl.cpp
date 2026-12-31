@@ -275,9 +275,9 @@ void dataclass_repr()
     SNK_DEF("dataclass_repr", 126, void);
 
     N* a = py::init(py::make<N>(), 1, nullptr, list<N*>(), nullptr);  SNK_GC_WITH(a);
-    a->nxt = a;
+    a->nxt = a;  SNK_ROOTS(a, (N*) b, (N*) d);
     // L129: print(a)
-    str _str_1 = a->str_();  SNK_CHECK(129);  SNK_ROOTS(a, (N*) b, (N*) d);
+    str _str_1 = a->str_();  SNK_CHECK(129);
     py::print(_str_1);  SNK_CHECK_GC(129);
     N* b = py::init(py::make<N>(), 2, nullptr, list<N*>(), nullptr);  SNK_KEEP(b); SNK_GC();
     N* c = py::init(py::make<N>(), 3, b, list<N*>(), nullptr);  SNK_GC_WITH(c);

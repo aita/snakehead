@@ -261,12 +261,11 @@ str attempt(Int k)
     }
     if (k == 10) {
         // L77: return ",".join([str(x) for x in xs])
-        list<str> comp_4;
-        for (Item* x_3 : xs) {  SNK_GC_WITH(k, xs, comp_4, x_3); SNK_POLL(77);
+        list<str> comp_4;  SNK_ROOTS(xs, comp_4, (Item*) x_3);
+        for (Item* x_3 : xs) {  SNK_KEEP(x_3); SNK_GC_POLL(77);
             str _str_1 = x_3->str_();  SNK_CHECK(77);
             comp_4.append(_str_1);
         }
-                SNK_ROOTS(comp_4);
         return str(",").join(comp_4);
     }
     if (k == 11) {  SNK_ROOTS(xs);

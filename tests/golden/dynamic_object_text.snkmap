@@ -16,10 +16,10 @@ g 93
 99 13 def cut(s): return "?".join([p.split(" at 0x")[0] for p in s.split(">")])
 f 100 112 13 cut
 115 14 def f(d, xs):
-120 15 print(cut(str(d)), cut(repr(d)), cut(f"{d} {d!r}"), cut(str(xs)), cut(f"{xs}"))
-138 16 print(cut("%s %r" % (d, xs)), cut("{} {!r}".format(d, d)))
-f 116 147 14 f
-150 17 d = D(V(1), 2)
-160 18 f(d, [V(1)]); print(cut(str(E(d))), cut(str({"a": d})), cut(str((V(1), 1))), cut(str([V(3)])), cut(str(V(2))))
-f 151 180 1 <module>
-184 17 d = D(V(1), 2)
+122 15 print(cut(str(d)), cut(repr(d)), cut(f"{d} {d!r}"), cut(str(xs)), cut(f"{xs}"))
+137 16 print(cut("%s %r" % (d, xs)), cut("{} {!r}".format(d, d)))
+f 116 146 14 f
+149 17 d = D(V(1), 2)
+159 18 f(d, [V(1)]); print(cut(str(E(d))), cut(str({"a": d})), cut(str((V(1), 1))), cut(str([V(3)])), cut(str(V(2))))
+f 150 179 1 <module>
+183 17 d = D(V(1), 2)

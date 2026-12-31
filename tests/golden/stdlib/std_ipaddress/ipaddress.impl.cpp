@@ -164,10 +164,10 @@ void BaseAddress_::_order(BaseAddress_* other)
     //           raise TypeError(f"{self} and {other} are not of the same version")
     Int version_1 = version();  SNK_CHECK(138);
     Int version_2 = other->version();  SNK_CHECK(138);
-    if (version_1 != version_2) {
+    if (version_1 != version_2) {  SNK_ROOTS_IN(py::ctx(), other, (str) _format_1, (str) _format_2);
         // L139: raise TypeError(f"{self} and {other} are not of the same version")
-        str _format_1 = format_("");  SNK_CHECK(139);
-        str _format_2 = other->format_("");  SNK_CHECK(139);
+        str _format_1 = format_("");  SNK_KEEP(_format_1); SNK_CHECK(139);
+        str _format_2 = other->format_("");  SNK_KEEP(_format_2); SNK_DROP(other); SNK_CHECK(139);
         SNK_RAISE(py::exception_with<TypeError>(
                 py::box(py::format(_format_1, " and ", _format_2, " are not of the same version"))),
                 139);
@@ -179,6 +179,7 @@ SNK_SMALL bool BaseAddress_::snk_u_ZuZult_Zu(BaseAddress_* other)
 {
     SNK_LIB_FRAME(bool);
 
+    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, other);
     _order(other);  SNK_CHECK(142);
     return this->_ip < other->_ip;
 }
@@ -186,7 +187,7 @@ SNK_SMALL bool BaseAddress_::snk_u_ZuZult_Zu(BaseAddress_* other)
 // L145: def __le__(self, other: "_BaseAddress") -> bool:
 SNK_SMALL bool BaseAddress_::snk_u_ZuZule_Zu(BaseAddress_* other)
 {
-    SNK_LIB_FRAME(bool);
+    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this, other);
 
     _order(other);  SNK_CHECK(146);
     // L147: return self._ip < other._ip or self == other
@@ -202,7 +203,7 @@ SNK_SMALL bool BaseAddress_::snk_u_ZuZule_Zu(BaseAddress_* other)
 // L149: def __gt__(self, other: "_BaseAddress") -> bool:
 SNK_SMALL bool BaseAddress_::snk_u_ZuZugt_Zu(BaseAddress_* other)
 {
-    SNK_LIB_FRAME(bool);
+    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this, other);
 
     _order(other);  SNK_CHECK(150);
     return this->_ip > other->_ip;
@@ -211,7 +212,7 @@ SNK_SMALL bool BaseAddress_::snk_u_ZuZugt_Zu(BaseAddress_* other)
 // L153: def __ge__(self, other: "_BaseAddress") -> bool:
 SNK_SMALL bool BaseAddress_::snk_u_ZuZuge_Zu(BaseAddress_* other)
 {
-    SNK_LIB_FRAME(bool);
+    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), this, other);
 
     _order(other);  SNK_CHECK(154);
     // L155: return self._ip > other._ip or self == other
@@ -360,9 +361,9 @@ str IPv4Address::repr_()
 {
     SNK_LIB_FRAME(str);
 
-    py::Unrooted unrooted_;
+    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, (str) _format_1);
     // L247: return f"IPv4Address('{self}')"
-    str _format_1 = format_("");  SNK_CHECK(247);  SNK_ROOTS_IN(py::ctx(), this, _format_1);
+    str _format_1 = format_("");  SNK_KEEP(_format_1); SNK_CHECK(247);
     return py::format("IPv4Address('", _format_1, "')");
 }
 
@@ -445,10 +446,10 @@ bool IPv4Address::is_link_local()
 // L286: def ipv6_mapped(self) -> "IPv6Address":
 IPv6Address* IPv4Address::ipv6_mapped()
 {
-    SNK_LIB_FRAME(IPv6Address*);
+    SNK_LIB_FRAME(IPv6Address*);  SNK_ROOTS_IN(py::ctx(), (str) _format_1);
 
     // L287: return IPv6Address(f"::ffff:{self}")
-    str _format_1 = format_("");  SNK_CHECK(287);  SNK_ROOTS_IN(py::ctx(), _format_1);
+    str _format_1 = format_("");  SNK_KEEP(_format_1); SNK_CHECK(287);
     IPv6Address* ipv6address_1 = py::init_rooted(py::make<IPv6Address>(),
             std::variant<bytes, Int, str>{std::in_place_index<2>,
             py::format("::ffff:", _format_1)});  SNK_CHECK(287);
@@ -550,9 +551,9 @@ str IPv6Address::repr_()
 {
     SNK_LIB_FRAME(str);
 
-    py::Unrooted unrooted_;
+    py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, (str) _format_1);
     // L441: return f"IPv6Address('{self}')"
-    str _format_1 = format_("");  SNK_CHECK(441);  SNK_ROOTS_IN(py::ctx(), this, _format_1);
+    str _format_1 = format_("");  SNK_KEEP(_format_1); SNK_CHECK(441);
     return py::format("IPv6Address('", _format_1, "')");
 }
 
@@ -597,7 +598,7 @@ str IPv6Address::_full()
 // L453: def exploded(self) -> str:
 str IPv6Address::exploded()
 {
-    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), this, (IPv4Address*) mapped);
+    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), this, (IPv4Address*) mapped, (str) tmp_1);
 
     IPv4Address* mapped = ipv4_mapped();  SNK_KEEP(mapped); SNK_CHECK(454);
     if (mapped == none) {
@@ -607,7 +608,7 @@ str IPv6Address::exploded()
     }
     // L457: return f"{self._full()[:30]}{mapped}"
     str _full_2 = _full();  SNK_CHECK(457);
-    str tmp_1 = _full_2.slice(0, 30);
+    str tmp_1 = _full_2.slice(0, 30);  SNK_KEEP(tmp_1);
     str _format_1 = mapped->format_("");  SNK_DROP(mapped); SNK_CHECK(457);
     return py::format(tmp_1, _format_1);
 }

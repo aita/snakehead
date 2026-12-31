@@ -76,8 +76,8 @@ void go(R* a, R* b)
 {
     SNK_DEF("go", 24, void);
     SNK_ROOTS(a, b, (Any) held30, (Any) held30_2, (Any) held30_3, (Any) print_arg1,
-            (Int) print_arg3, (Any) held36, (str) print_arg0, (str) _str_1, (str) print_arg2,
-            (Any) print_arg3_2, (str) print_arg4);
+            (Int) print_arg3, (Any) held36, (str) _format_1, (str) print_arg0, (str) _str_1,
+            (str) print_arg2, (Any) print_arg3_2, (str) _format_3, (str) print_arg4);
 
     for (std::int64_t k = 0; k < 6; ) {  SNK_GC_POLL(25);
         const std::int64_t k_end_1 = py::range_block_end(k, 6, 1);
@@ -110,9 +110,10 @@ void go(R* a, R* b)
                 } else {
                     // L38: print(f"{a}{b}", b, "%s %s" % (a, b), "%s %d" % (b, 1), "{}
                     //         {}".format(a, b))
-                    str _format_1 = a->format_("");  SNK_CHECK(38);
+                    str _format_1 = a->format_("");  SNK_KEEP(_format_1); SNK_CHECK(38);
                     str _format_2 = b->format_("");  SNK_CHECK(38);
-                    str print_arg0 = py::format(_format_1, _format_2);  SNK_KEEP(print_arg0);
+                    str print_arg0 = py::format(_format_1, _format_2);
+                            SNK_KEEP(print_arg0); SNK_DROP(_format_1);
                     str _str_1 = a->str_();  SNK_KEEP(_str_1); SNK_CHECK(38);
                     str _str_2 = b->str_();  SNK_CHECK(38);
                     str print_arg2 = py::format(_str_1, " ", _str_2);
@@ -120,9 +121,10 @@ void go(R* a, R* b)
                     Any print_arg3_2 = py::dyn::mod(py::box(str("%s %d")),
                             py::box(std::pair<R*, Int>{b, 1}));
                             SNK_KEEP(print_arg3_2); SNK_CHECK(38);
-                    str _format_3 = a->format_("");  SNK_CHECK(38);
+                    str _format_3 = a->format_("");  SNK_KEEP(_format_3); SNK_CHECK(38);
                     str _format_4 = b->format_("");  SNK_CHECK(38);
-                    str print_arg4 = py::format(_format_3, " ", _format_4);  SNK_KEEP(print_arg4);
+                    str print_arg4 = py::format(_format_3, " ", _format_4);
+                            SNK_KEEP(print_arg4); SNK_DROP(_format_3);
                     py::print_in_turn(print_arg0, py::text_of(b), print_arg2, print_arg3_2,
                             print_arg4);
                             SNK_DROP(print_arg0, print_arg2, print_arg3_2, print_arg4);

@@ -169,7 +169,7 @@ void snk_h_top()
                     ((Any) tmp_12, (Any) held23, (Any) snk_u_3, (Any) b_8, (Any) object_dict_4,
                     (Any) held23_2, (Any) tmp_13, (Any) tmp_14, (Any) b_9, (Any) object_dict_5,
                     (Any) tmp_15, (Any) held23_3, (Any) b_10, (Any) object_dict_6, (Any) held23_4,
-                    (Any) tmp_18));
+                    (Any) tmp_18, (Bag*) e2_2));
     ::snk::_dyn_vars::snk_h_init();
     dynamic_object_dict::c = py::stored_global<Any>(py::dyn::unbound());
     dynamic_object_dict::b = py::stored_global<Any>(py::dyn::unbound());
@@ -369,8 +369,8 @@ void snk_h_top()
     Any object_dict_8 = ::snk::_dyn_vars::object_dict(b_11);  SNK_CHECK(24);
     py::dyn::callmethod(site_update_2, tmp_18, {object_dict_8});  SNK_DROP(tmp_18); SNK_CHECK(24);
     // L25: print(e2)
-    Bag* e2_2 = dynamic_object_dict::e2;
-    str _str_1 = e2_2->str_();  SNK_CHECK(25);
+    Bag* e2_2 = dynamic_object_dict::e2;  SNK_KEEP(e2_2);
+    str _str_1 = e2_2->str_();  SNK_DROP(e2_2); SNK_CHECK(25);
     py::print(_str_1);  SNK_CHECK_GC(25);
 }
 

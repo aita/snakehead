@@ -305,7 +305,8 @@ void main()
                     (str) snk_u_3, (Int) snk_u_4, (Int) snk_u_5, (list<str>) comp_3,
                     (py::shadow::ErasedWide) held_6, (::snk::_zstd::Strategy) s,
                     (dict<Int, Int>) small, (bytes) big, (Any) wrong, (bytes) decompress_9,
-                    (bytes) compress_2, (bytes) flush_5, (str) print_arg1_3);
+                    (bytes) compress_2, (bytes) flush_5,
+                    (::snk::_zstd::FrameInfo*) get_frame_info_1, (str) print_arg1_3);
     ::snk::random::Random* rng = py::init_rooted(random_obj.make(), Optional<Int>{py::some, 13});
             SNK_CHECK_GC(76);
     bytes text = py::bytes_literal<"some text, some more text\012">() * 400;
@@ -598,8 +599,10 @@ void main()
                     bytes flush_5 = c->flush(2);  SNK_KEEP(flush_5); SNK_CHECK(149);
                     ::snk::_zstd::FrameInfo* get_frame_info_1 =
                             ::snk::_zstd::get_frame_info(compress_2 + flush_5);
-                            SNK_DROP(compress_2, flush_5); SNK_CHECK(149);
-                    str _str_1 = get_frame_info_1->str_();  SNK_CHECK(149);
+                            SNK_KEEP(get_frame_info_1); SNK_DROP(compress_2, flush_5);
+                            SNK_CHECK(149);
+                    str _str_1 = get_frame_info_1->str_();
+                            SNK_DROP(get_frame_info_1); SNK_CHECK(149);
                     py::print(_str_1);  SNK_CHECK(149);
                 } else if (turn == 7) {
                     c->set_pledged_input_size(Optional<Int>{py::some, 5});  SNK_CHECK(151);

@@ -115,12 +115,11 @@ str cut(str s)
 void f(D* d, list<V*> xs)
 {
     SNK_DEF("f", 14, void);
+    SNK_ROOTS(d, xs, (str) cut_1, (str) cut_2, (str) _format_1, (str) tmp_2, (str) cut_3,
+            (str) cut_4, (str) _str_2, (str) tmp_4, (str) cut_6, (str) _format_2, (str) tmp_5);
 
     // L15: print(cut(str(d)), cut(repr(d)), cut(f"{d} {d!r}"), cut(str(xs)), cut(f"{xs}"))
     str _str_1 = d->str_();  SNK_CHECK(15);
-            SNK_ROOTS(d, xs, (str) cut_1, (str) cut_2, (str) _format_1, (str) tmp_2, (str) cut_3,
-                    (str) cut_4, (str) _str_2, (str) tmp_4, (str) cut_6, (str) _format_2,
-                    (str) tmp_5);
     str cut_1 = dynamic_object_text::cut(_str_1);  SNK_KEEP(cut_1); SNK_CHECK(15);
     str tmp_1 = str(repr_text(d));  SNK_CHECK(15); SNK_GC_WITH(tmp_1);
     str cut_2 = dynamic_object_text::cut(tmp_1);  SNK_KEEP(cut_2); SNK_CHECK(15);

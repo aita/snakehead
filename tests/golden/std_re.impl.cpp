@@ -455,9 +455,9 @@ void of_bytes()
     SNK_ROOTS((::snk::re::Pattern<bytes>*) p, (bytes) print_arg1,
             (list<tuple_of<Optional<bytes>>>) comp, (::snk::re::Match<bytes>*) m_2,
             (::snk::re::Pattern_finditer<bytes>*) Pattern_finditer_1,
-            (list<tuple_of<Optional<bytes>>>) print_arg2, (std::pair<Int, Int>) print_arg1_2,
-            (bytes) print_arg2_2, (Optional<Int>) print_arg4, (str) print_text0,
-            (::snk::re::Pattern<bytes>*) compile_1, (list<bytes>) _split_texts_1,
+            (list<tuple_of<Optional<bytes>>>) print_arg2, (::snk::re::Match<bytes>*) m,
+            (std::pair<Int, Int>) print_arg1_2, (bytes) print_arg2_2, (Optional<Int>) print_arg4,
+            (str) print_text0, (::snk::re::Pattern<bytes>*) compile_1, (list<bytes>) _split_texts_1,
             (std::variant<::snk::re::Pattern<bytes>*, bytes>) pattern,
             (std::variant<fn<bytes(::snk::re::Match<bytes>*)>, bytes>) repl, (bytes) sub_1);
 
@@ -485,7 +485,7 @@ void of_bytes()
     py::print(py::text_of(p), print_arg1, print_arg2);
             SNK_DROP(print_arg1, print_arg2); SNK_CHECK_GC(61);
     ::snk::re::Match<bytes>* m = p->search(py::bytes_literal<"  key=7">(), 0,
-            std::int64_t{4611686018427387903});  SNK_CHECK(62);
+            std::int64_t{4611686018427387903});  SNK_KEEP(m); SNK_CHECK(62);
     if (m != none) {
         // L64: print(m, m.span(1), m.string, m.re is p, m.lastindex)
         std::pair<Int, Int> print_arg1_2 =
@@ -499,7 +499,7 @@ void of_bytes()
                 std_re::union_text_(print_arg4));
                 SNK_DROP(print_arg1_2, print_arg2_2, print_arg4, print_text0); SNK_CHECK_GC(64);
     }
-            SNK_DROP(p);
+            SNK_DROP(m, p);
     // L65: print(re.split(rb"\W", b"a-b c"), re.sub(b"a", lambda m: m.string[:1] * 2, b"cat"),
     //         re.subn(b"", b".", b"ab"))
     ::snk::re::Pattern<bytes>* compile_1 =

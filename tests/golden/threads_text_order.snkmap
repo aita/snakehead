@@ -119,37 +119,37 @@ g 112
 f 126 138 12 __repr__
 141 19 def text(self) -> str:
 146 20 return f"{self} {self.n} {self.n + 1} {self}"
-f 142 155 19 text
-158 72 def __str__(self) -> str:
-161 73 xs.append(len(xs) + 1)
-163 74 return "pop"
-167 80 def go() -> None:
-171 81 print(1)
-f 168 172 80 go
-175 3 import threading
-190 49 shown = Shown(1)
-192 50 count = 0
-194 51 print(f"{shown} {shown}")
-201 52 print(f"{shown} {count} {count + 1} {count!r}")
-207 53 print(f"{shown!s} {shown!r} {str(shown):>5} {shown}")
-218 54 print("%s %s %d" % (shown, shown, count))
-227 55 print("{} {} {}".format(shown, shown, count))
-237 56 print([shown, shown], shown, shown)
-247 57 h = Holder()
-250 58 w = Swap(h)
-254 59 print(f"{w} {h.s} {h.n} {h.n + 1} {h.o} {h.u}")
-268 60 print(f"{h.s} {h.n} {w} {h.s} {h.n} {h.n * 2}")
-281 61 h = Holder()
-284 62 w = Swap(h)
-288 63 print(f"{h.o} {h.u} {w} {h.o} {h.u}")
-304 64 print(f"{[shown]} {(shown, 1)} {shown} {[{1: shown}]} {count}")
-321 65 print(f"{Pair(shown, count)} {count} {Pair(shown, count)}")
-333 66 print(shown.text())
-336 67 print(f"{shown}" + f"{shown} {count}")
-341 68 xs = [1, 2]
-343 77 p = Pop()
-345 78 print(f"{p} {len(xs)} {xs[-1]} {xs} {p} {xs} {xs[len(xs) - 1]}")
-364 84 t = threading.Thread(target=go)
-371 85 t.start(); t.join()
-f 176 373 1 <module>
-377 3 import threading
+f 142 153 19 text
+156 72 def __str__(self) -> str:
+159 73 xs.append(len(xs) + 1)
+161 74 return "pop"
+165 80 def go() -> None:
+169 81 print(1)
+f 166 170 80 go
+173 3 import threading
+191 49 shown = Shown(1)
+193 50 count = 0
+195 51 print(f"{shown} {shown}")
+202 52 print(f"{shown} {count} {count + 1} {count!r}")
+208 53 print(f"{shown!s} {shown!r} {str(shown):>5} {shown}")
+219 54 print("%s %s %d" % (shown, shown, count))
+229 55 print("{} {} {}".format(shown, shown, count))
+239 56 print([shown, shown], shown, shown)
+249 57 h = Holder()
+252 58 w = Swap(h)
+256 59 print(f"{w} {h.s} {h.n} {h.n + 1} {h.o} {h.u}")
+270 60 print(f"{h.s} {h.n} {w} {h.s} {h.n} {h.n * 2}")
+284 61 h = Holder()
+287 62 w = Swap(h)
+291 63 print(f"{h.o} {h.u} {w} {h.o} {h.u}")
+307 64 print(f"{[shown]} {(shown, 1)} {shown} {[{1: shown}]} {count}")
+324 65 print(f"{Pair(shown, count)} {count} {Pair(shown, count)}")
+336 66 print(shown.text())
+339 67 print(f"{shown}" + f"{shown} {count}")
+346 68 xs = [1, 2]
+348 77 p = Pop()
+350 78 print(f"{p} {len(xs)} {xs[-1]} {xs} {p} {xs} {xs[len(xs) - 1]}")
+369 84 t = threading.Thread(target=go)
+376 85 t.start(); t.join()
+f 174 378 1 <module>
+382 3 import threading
