@@ -349,6 +349,40 @@ private:
     }
 };
 
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+/* What the generational collector keeps of a heap ("generations", below). */
+struct Generations {
+    enum class Phase : std::uint8_t { idle, clearing, marking, sweeping };
+    bool on = false;
+    Phase phase = Phase::idle;
+    bool whole = false;          /* the cycle under way is of the whole heap */
+    bool saw_new = false;        /* a trace came to an object made since the mark began */
+    bool verifying = false;
+    bool trimmed = false;
+    std::uint64_t nursery = 0;   /* bytes between two cycles, once much is live */
+    std::uint64_t old_from = 0;  /* with less live each cycle is of the whole heap */
+    std::uint64_t objects = 0;   /* what the sweep under way kept (live: its bytes) */
+    std::uint64_t live_at_whole = 0;
+    std::uint64_t began = 0;     /* allocated_bytes as the cycle began */
+    std::vector<PageHeader *> young;       /* pages with cells taken since the last cycle's mark began (PageHeader::handed) */
+    std::vector<PageHeader *> cycle;       /* ... that the cycle under way sweeps */
+    std::vector<std::uintptr_t> young_larges, cycle_larges;
+    std::size_t next = 0;        /* the place in the pages cleared or swept, or in `holders` */
+    std::size_t next_large = 0;
+    std::vector<const void *> stored, holders;  /* holders of stores: since the mark began; before it */
+    std::size_t stored_most = std::size_t{1} << 17;   /* past it the same ones are taken together */
+    /* The runs taken since the mark began, and how far the objects made in them were traced. */
+    struct Run { char *at, *end; std::uint32_t cell; };
+    std::vector<Run> runs;
+    std::vector<Object *> new_larges;
+    std::vector<std::uintptr_t> seen;
+    std::uint64_t live = 0, reached_larges = 0;
+    /* figures (SNAKEHEAD_GC_REPORT) */
+    std::uint64_t parts = 0, wholes = 0, survived = 0, given = 0, held = 0, noted = 0, forced = 0;
+    std::int64_t mark_ns = 0, sweep_ns = 0, longest_ns = 0, finish_ns = 0;
+};
+#endif
+
 /* A heap's records: made at its first use (the default heap's may be first used
  * by a static initializer of another translation unit, adding a root tracer). */
 struct Records {
@@ -359,6 +393,9 @@ struct Records {
      * free cell takes one before it asks for a new page. (listed is 2: no other list, no run and no free list
      * names them.) */
     std::vector<PageHeader *> vacant;
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+    Generations gen;
+#endif
     /* Vacant pages past what the next cycle has a use for: on their way back to the system, a few a slice. */
     std::vector<PageHeader *> leaving;
     std::uint64_t emptied = 0;   /* pages the sweep under way found empty that partial_pages still names (listed is 4) */
@@ -973,11 +1010,60 @@ void log_lap(Heap &h, Records &r, std::uint64_t logged, std::uint64_t traced) no
         close_log(h, r);
 }
 
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+/* The holders that the buffer has, noted for the next cycle: the old ones alone, and one stored into again and again in turn with
+ * few others once. (A loop may store and make nothing: what is noted is bounded by the old objects, not by the stores.) An object
+ * with no mark is young; or the mark under way will come to it, and notes it then if it refers to an object made since. */
+void note_stores(Heap &h, Records &r, detail::State &s) noexcept
+{
+    detail::Generations &g = r.gen;
+    g.noted += static_cast<std::uint64_t>(s.stored_cursor - s.stored_base);
+    constexpr std::size_t places = 1024;
+    const void *seen[places] = {};
+    for (const void **at = s.stored_base; at != s.stored_cursor; ++at) {
+        const void *&last = seen[(reinterpret_cast<std::uintptr_t>(*at) >> 3) * 0x9e3779b97f4a7c15ULL >> 54];
+        if (last == *at)
+            continue;
+        last = *at;
+        if (detail::entry_of(*at) != h.state.id)
+            continue;  /* (in a frame, or static: a root) */
+        const Cell c = cell_of(*at);
+        if (c.index < c.page->cells && (c.page->mark[c.word()] & c.bit()) != 0)
+            g.stored.push_back(*at);
+    }
+    s.stored_cursor = s.stored_base;
+    if (g.stored.size() > g.stored_most) {
+        std::sort(g.stored.begin(), g.stored.end());
+        g.stored.erase(std::unique(g.stored.begin(), g.stored.end()), g.stored.end());
+        g.stored_most = std::max(std::size_t{1} << 17, 2 * g.stored.size());
+    }
+}
+#endif
+
 }  // namespace
 
 void detail::fail_chunks(std::uint32_t n) noexcept
 {
     g_fail_chunks.store(n, std::memory_order_relaxed);
+}
+
+void detail::stored_slow([[maybe_unused]] State &s, [[maybe_unused]] const void *holder) noexcept
+{
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+    constexpr std::size_t room = 8192;
+    if (s.stored_base == nullptr) {
+        auto **p = static_cast<const void **>(std::malloc((room + 1) * sizeof(void *)));
+        if (p == nullptr)
+            std::abort();
+        p[0] = nullptr;   /* (what stands before the first) */
+        s.stored_base = p + 1;
+        s.stored_limit = s.stored_base + room;
+    } else if (Records &r = records(*detail::current); r.gen.on) {
+        note_stores(*detail::current, r, s);
+    }
+    s.stored_cursor = s.stored_base;
+    *s.stored_cursor++ = holder;
+#endif
 }
 
 void detail::log_slow(Heap &h, const Object *o) noexcept
@@ -1013,6 +1099,9 @@ namespace {
 
 /* A heap's records, at its first use: with them its id in the side table and
  * its owner record. */
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+void open_generations(Heap &h) noexcept;
+#endif
 Records &make_records(Heap &h) noexcept
 {
     h.records = new Records;
@@ -1020,6 +1109,9 @@ Records &make_records(Heap &h) noexcept
     h.records->settings.heap_limit = std::max(h.records->settings.heap_limit, pace().times + 2.0);
     h.state.id = take_id();
     open_owner(h);
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+    open_generations(h);
+#endif
     return *h.records;
 }
 
@@ -1066,6 +1158,31 @@ void list_page(Records &r, PageHeader *pg) noexcept
     r.partial_pages[pg->cell / alignment - 1].push_back(pg);
 }
 
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+using detail::Generations;
+constexpr std::uint8_t made_before = 1, made_since = 2;  /* PageHeader::handed of a page with young cells: since the mark under way began */
+void note_page(Records &r, PageHeader *pg) noexcept
+{
+    Generations &g = r.gen;
+    if (g.on && pg->handed == 0) {
+        pg->handed = g.phase == Generations::Phase::marking ? made_since : made_before;
+        g.young.push_back(pg);
+    }
+}
+/* Cells from `from` to `to` of pg are given to allocation. */
+void note_taken(Records &r, PageHeader *pg, char *from, char *to) noexcept
+{
+    Generations &g = r.gen;
+    note_page(r, pg);
+    if (g.on && g.phase == Generations::Phase::marking)
+        g.runs.push_back({from, to, pg->cell});
+}
+bool made_since_mark(const Records &r, const PageHeader *pg) noexcept
+{
+    return pg->handed == made_since && r.gen.on && !r.gen.verifying;
+}
+#endif
+
 /* Room for class k: a run, or cells in its free list. False: no page has a free cell. */
 bool next_run(Heap &h, Records &r, std::size_t k) noexcept
 {
@@ -1089,6 +1206,9 @@ bool next_run(Heap &h, Records &r, std::size_t k) noexcept
                     c.limit = cells + to * pg->cell;
                     set_cells(pg->alloc, from, to - from);
                     detail::count_allocated(h, (to - from) * pg->cell);
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+                    note_taken(r, pg, c.cursor, c.limit);
+#endif
                     /* (the sweep under way has still to come to it) */
                     if (h.state.sweeping && pg->swept != r.sweep_number)
                         set_cells(pg->mark, from, to - from);
@@ -1101,8 +1221,12 @@ bool next_run(Heap &h, Records &r, std::size_t k) noexcept
                     tail = static_cast<void **>(cell);
                 }
             }
-            if (found)
+            if (found) {
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+                note_page(r, pg);
+#endif
                 return true;
+            }
         }
         auto &pages = r.partial_pages[k];
         if (pages.empty()) {
@@ -1217,6 +1341,15 @@ Status allocate_large(Heap &h, std::size_t bytes, std::size_t from, std::size_t 
         node.mapped() = Large{bytes, 0, r.sweep_number};
         r.larges.insert(std::move(node));
     }
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+    if (r.gen.on) {
+        /* (one made while a mark is under way counts as reached by it: its header is there by the next step) */
+        if (r.gen.phase == Generations::Phase::marking)
+            r.gen.new_larges.push_back(static_cast<Object *>(p));
+        else
+            r.gen.young_larges.push_back(reinterpret_cast<std::uintptr_t>(p));
+    }
+#endif
     count_allocated(h, bytes);
     *out = p;
     return Status::ok;
@@ -1240,6 +1373,10 @@ Status allocate_slow(Heap &h, std::size_t bytes, void **out) noexcept
             r.vacant.pop_back();
             /* (the sweep under way may have still to come to it, by its place among the heap's pages: next_run()) */
             init_page(pg, PageKind::small, cell, 1, pg->swept);
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+            if (r.gen.on)
+                pg->swept = r.sweep_number;
+#endif
         } else {
             pg = take_page(h.state.id);
             if (pg == nullptr)
@@ -1256,6 +1393,9 @@ Status allocate_slow(Heap &h, std::size_t bytes, void **out) noexcept
         c.free = *static_cast<void **>(p);
         const Cell at = cell_of(p);
         at.page->alloc[at.word()] |= at.bit();
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+        note_taken(r, at.page, static_cast<char *>(p), static_cast<char *>(p) + cell);
+#endif
         if (h.state.sweeping)
             taken_while_sweeping(h, at.page, at.index);
         count_allocated(h, cell);
@@ -1339,6 +1479,12 @@ void Tracer::mark(const Object *o) noexcept
     const std::uint64_t bit = std::uint64_t{1} << (i & 63);
     if (i >= pg->cells || (pg->alloc[i >> 6] & bit) == 0 || (pg->mark[i >> 6] & bit) != 0)
         return;
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+    if (made_since_mark(*h.records, pg)) {
+        h.records->gen.saw_new = true;
+        return;
+    }
+#endif
     pg->mark[i >> 6] |= bit;
     /* one push for both small and large (with two, clang 21 inlined one and
      * called the other out of line: about 20 ns more a store in the barrier's
@@ -1527,6 +1673,10 @@ void release(const void *p) noexcept
     detail::State &s = h.state;
     if (s.marking || s.sweeping || !contains(h, p))
         return;
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+    if (records(h).gen.phase != detail::Generations::Phase::idle)
+        return;
+#endif
     PageHeader *pg = detail::page_of(p);
     if (bits_of(pg) != nullptr)
         return;
@@ -1557,6 +1707,12 @@ void release(const void *p) noexcept
         return;
     }
     pg->alloc[c.word()] &= ~c.bit();
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+    if (r.gen.on && pg->handed == 0) {   /* (swept with the young ones, as what is made there next is) */
+        pg->handed = made_before;
+        r.gen.young.push_back(pg);
+    }
+#endif
     *reinterpret_cast<void **>(cell) = k.free;
     k.free = cell;
     fill_freed(cell + sizeof(void *), pg->cell - sizeof(void *));
@@ -1910,6 +2066,20 @@ bool left_to_shared(const Records &r, const Object *o) noexcept
     return true;
 }
 
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+/* o was traced: where that came to an object made since the mark began, which stays young, the next cycle traces o again. */
+void traced(Records &r, const Object *o) noexcept
+{
+    if (r.gen.saw_new) {
+        r.gen.saw_new = false;
+        if (r.gen.on && detail::page_of(o)->handed != made_since)
+            r.gen.stored.push_back(o);
+    }
+}
+#else
+inline void traced(Records &, const Object *) noexcept {}
+#endif
+
 /* The rest of the object partway traced, if any, now. */
 void trace_rest(Heap &h, Records &r, Tracer &t) noexcept
 {
@@ -1922,6 +2092,7 @@ void trace_rest(Heap &h, Records &r, Tracer &t) noexcept
     std::size_t next = r.partial_next;
     while (next != trace_done)
         next = o->type->trace_range(o, t, next, ~std::uint64_t{0});
+    traced(r, o);
 }
 
 /* One object traced whole: by its trace function, or by its trace_range to the
@@ -1972,6 +2143,7 @@ std::uint64_t drain(Heap &h, Records &r, Tracer &t, std::int64_t budget) noexcep
         Object *o = r.grey.pop();
         if (!left_to_shared(r, o))
             trace_whole(o, t);
+        traced(r, o);
         if (budget > 0)
             budget -= 1;
         n += 1;
@@ -1988,11 +2160,15 @@ std::uint64_t drain(Heap &h, Records &r, Tracer &t, std::int64_t budget) noexcep
 /* Whether the mark reached o, an object of the heap (one recorded for a rescan
  * or a finalizer), or o is promoted (then its end is the shared cycle's to
  * find). */
-bool is_marked(Records &, const Object *o) noexcept
+bool is_marked([[maybe_unused]] Records &r, const Object *o) noexcept
 {
     const Cell c = cell_of(o);
     if ((c.page->mark[c.word()] & c.bit()) != 0)
         return true;
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+    if (made_since_mark(r, c.page))
+        return true;
+#endif
     const Bits *bits = bits_of(c.page);
     return bits != nullptr && test_bit(bits->shared, c);
 }
@@ -2052,6 +2228,14 @@ void start_mark(Heap &h, Records &r) noexcept
     mark_roots(h, r, t);
 }
 
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+/* SNAKEHEAD_GC_VERIFY=1: each cycle's marks are held against those of a whole one. */
+bool verify_generations() noexcept
+{
+    static const bool on = std::getenv("SNAKEHEAD_GC_VERIFY") != nullptr;
+    return on;
+}
+#endif
 /* Test mode: every object a stop-the-world mark reaches must be marked already.
  * False when one is not. */
 bool verify_mark(Heap &h, Records &r) noexcept
@@ -2067,6 +2251,9 @@ bool verify_mark(Heap &h, Records &r) noexcept
         saved.insert(saved.end(), pg->mark, pg->mark + bitmap_words);
     for (PageHeader *pg : pages)
         std::memset(pg->mark, 0, sizeof pg->mark);
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+    r.gen.verifying = true;   /* (what was made since the mark began is followed as any other object) */
+#endif
     Tracer t = marker(h);
     mark_roots(h, r, t);  /* from the roots only: what the incremental mark kept beyond is floating garbage */
     drain(h, r, t, -1);
@@ -2074,10 +2261,22 @@ bool verify_mark(Heap &h, Records &r) noexcept
     bool missed = false;
     for (PageHeader *pg : pages)
         for (std::size_t w = 0; w < bitmap_words; w++, k++) {
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+            if (r.gen.on) {
+                if ((pg->mark[w] & ~saved[k]) != 0 && pg->handed != made_since)
+                    missed = true;
+                pg->mark[w] = saved[k];
+                continue;
+            }
+#endif
             if ((pg->mark[w] & ~saved[k]) != 0)
                 missed = true;
             pg->mark[w] |= saved[k];
         }
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+    r.gen.verifying = false;
+    r.gen.saw_new = false;
+#endif
     return !missed;
 }
 
@@ -2222,7 +2421,11 @@ Status end_mark(Heap &h, Records &r, KeepBudget &b) noexcept
     r.keep_final_done = false;
     r.keep_cursor = 0;
     r.unreached.clear();
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+    const bool verified = !(r.test_mode || (r.gen.on && verify_generations())) || verify_mark(h, r);
+#else
     const bool verified = !r.test_mode || verify_mark(h, r);
+#endif
     const bool cross_heap = r.cross_heap;
     auto &rs = r.rescans;
     rs.erase(std::remove_if(rs.begin(), rs.end(), [&r](Object *o) { return !is_marked(r, o); }), rs.end());
@@ -2336,11 +2539,13 @@ void drain_slice(Heap &h, Records &r, Tracer &t, std::uint64_t max_objects, std:
                 h.state.partial = o;
                 r.partial_next = next;
                 *cut = true;
+                traced(r, o);
                 break;
             }
         } else if (type != nullptr && type->trace != nullptr) {
             type->trace(o, t);
         }
+        traced(r, o);
         n += 1;
     }
     *objects = n;
@@ -2380,6 +2585,11 @@ void detail::restart_partial(Heap &h) noexcept
 
 Heap::~Heap() noexcept
 {
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+    if (state.stored_base != nullptr)
+        std::free(state.stored_base - 1);
+    state.stored_base = state.stored_cursor = state.stored_limit = nullptr;
+#endif
     if (records == nullptr)
         return;
     Records &r = *records;
@@ -2593,12 +2803,452 @@ bool out_of_room(const Heap &h, const Records &r) noexcept
 
 }  // namespace
 
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+namespace {
+/* -- generations --------------------------------------------------------------------
+ *
+ * SNAKEHEAD_GC_GENERATIONAL: most objects die young, and nothing is moved. A mark stays set after its cycle: the
+ * object is old. A cycle that is not of the whole heap marks from the roots and from the old objects that were stored into
+ * since the last (changed()), and sweeps the pages that cells were taken of since. All of it is in steps:
+ *
+ * - **What is made while a mark is under way** comes from pages that hold nothing the cycle is about (made_since), so the sweep
+ *   passes them by, whatever is dead in them: the next cycle's to find. Such an object is not marked, or it would be old
+ *   before its time. It is traced, once a step has found it built: what it refers to may be referred to by nothing else.
+ *   Later stores into it shade what they store, as any.
+ * - **An old object that refers to one of those** is noted, by the store or by the trace that came to it, and is traced again in the
+ *   next cycle.
+ * - **A whole cycle** first clears the marks, some pages a step; until its mark begins, nobody reads them.
+ * The roots are traced as a mark begins and again as it ends, uncut, as in the collector without generations. */
+using Phase = Generations::Phase;
+
+void report_generations() noexcept
+{
+    const Heap &h = detail::the_default_heap.heap;
+    if (h.records == nullptr)
+        return;
+    const Records &r = *h.records;
+    const Generations &g = r.gen;
+    std::fprintf(stderr, "GC generational: allocated %.1f MB, cycles %llu young and %llu whole, survived %.1f of %.1f MB, live %.1f MB, pages %zu; mark %.1f ms, sweep %.1f ms, longest step %.3f ms, "
+                 "longest finish %.3f ms, ended at once %llu; stores noted %llu, old holders %llu\n",
+                 double(detail::allocated(h.state)) / 1e6, (unsigned long long)g.parts, (unsigned long long)g.wholes, double(g.survived) / 1e6, double(g.given) / 1e6, double(r.totals.live_bytes) / 1e6,
+                 r.pages.size(), double(g.mark_ns) / 1e6, double(g.sweep_ns) / 1e6, double(g.longest_ns) / 1e6, double(g.finish_ns) / 1e6, (unsigned long long)g.forced,
+                 (unsigned long long)g.noted, (unsigned long long)g.held);
+}
+
+double number_of(const char *name, double otherwise) noexcept
+{
+    const char *text = std::getenv(name);
+    return text == nullptr || *text == '\0' ? otherwise : std::atof(text);
+}
+
+void open_generations(Heap &h) noexcept
+{
+    if (&h != &detail::the_default_heap.heap)
+        return;
+    Generations &g = h.records->gen;
+    g.nursery = static_cast<std::uint64_t>(number_of("SNAKEHEAD_GC_NURSERY", 8) * 1048576);
+    g.old_from = static_cast<std::uint64_t>(number_of("SNAKEHEAD_GC_OLD_FROM", 8) * 1048576);
+    g.on = g.nursery != 0;  /* (0: collected as without generations) */
+    h.state.generational = g.on;
+    if (std::getenv("SNAKEHEAD_GC_REPORT") != nullptr)
+        std::atexit(report_generations);
+}
+
+std::uint64_t cycle_after(const Heap &h, const Records &r) noexcept
+{
+    return r.totals.live_bytes >= r.gen.old_from ? r.gen.nursery : std::max(mark_after(h, r), std::uint64_t{1024});
+}
+
+/* No run and no free cell is allocation's any more: their pages are among the young. */
+void drop_runs(Heap &h, Records &r) noexcept
+{
+    for (std::size_t k = 0; k < size_classes; ++k) {
+        h.state.classes[k] = detail::SizeClass{};
+        r.runs_at[k] = {};
+    }
+}
+
+void begin_mark(Heap &h, Records &r) noexcept
+{
+    Generations &g = r.gen;
+    detail::State &s = h.state;
+    drop_runs(h, r);
+    r.sweep_number += 1;
+    note_stores(h, r, s);
+    g.holders.clear();
+    if (g.whole)
+        g.stored.clear();
+    else
+        g.holders.swap(g.stored);
+    g.cycle.clear();
+    g.cycle_larges.clear();
+    if (g.whole) {
+        for (PageHeader *pg : g.young)
+            pg->handed = 0;
+        g.young.clear();
+        g.young_larges.clear();
+        for (auto &pages : r.partial_pages) {
+            for (PageHeader *pg : pages)
+                pg->listed = 0;
+            pages.clear();
+        }
+        g.cycle = r.pages;
+        for (const auto &[a, l] : r.larges)
+            g.cycle_larges.push_back(a);
+    } else {
+        g.cycle.swap(g.young);
+        g.cycle_larges.swap(g.young_larges);
+    }
+    g.runs.clear();
+    g.next = 0;
+    g.seen.assign(4096, 0);
+    g.phase = Phase::marking;
+    r.grey.clear();
+    r.log.clear();
+    r.log_closed = false;
+    r.log_turn = true;
+    r.log_idle = false;
+    r.log_laps = 0;
+    r.started_anew = 0;
+    log_point(h, r);
+    s.partial = nullptr;
+    r.root_passes = 0;
+    r.promoted_in_mark = false;
+    r.keep_snapshot = r.keep_final_done = false;
+    r.keep_cursor = 0;
+    r.unreached.clear();
+    s.marking = true;
+    s.mark_asked = false;
+    Tracer t = marker(h);
+    mark_roots(h, r, t);
+    g.saw_new = false;
+}
+
+void begin_cycle(Heap &h, Records &r, bool whole) noexcept
+{
+    Generations &g = r.gen;
+    const std::uint64_t floor = std::max(g.live_at_whole, std::uint64_t{8} << 20);
+    g.whole = whole || r.totals.live_bytes < g.old_from || static_cast<double>(r.totals.live_bytes) >= (1.0 + pace().times) * static_cast<double>(floor);
+    g.began = detail::allocated(h.state);
+    g.given += g.began - r.allocated_at_cycle;
+    r.allocated_at_cycle = g.began;
+    r.in_use = r.totals.live_bytes + g.nursery;
+    r.room = std::max(g.nursery, r.totals.live_bytes) / 2;
+    r.room_end = g.began + r.room;
+    g.next = 0;
+    if (g.whole)
+        g.phase = Phase::clearing;
+    else
+        begin_mark(h, r);
+}
+
+/* p, in an object that was stored into since the last cycle: an old one is traced again. (Its mark stays: allocation may be in its
+ * page meanwhile, where an object without a mark is one just made. The same few are noted again and again, a list that grows
+ * among them: the table passes by those it has seen lately.) */
+void trace_holder(Heap &h, Records &r, const void *p) noexcept
+{
+    if (detail::entry_of(p) != h.state.id)
+        return;  /* (in a frame, or static: a root) */
+    const Cell c = cell_of(p);
+    if (c.index >= c.page->cells || (c.page->mark[c.word()] & c.bit()) == 0)
+        return;
+    const auto cell = reinterpret_cast<std::uintptr_t>(c.page) + page_header + c.index * std::size_t{c.page->cell};
+    std::uintptr_t &seen = r.gen.seen[(cell >> 4) * 0x9e3779b97f4a7c15ULL >> 52];
+    if (seen == cell)
+        return;
+    seen = cell;
+    std::size_t shift = (c.page->shifted[c.word()] & c.bit()) != 0 ? header_after_vtable : 0;
+    if (c.page->kind != detail::PageKind::small) {
+        const auto large = r.larges.find(cell);
+        if (large == r.larges.end())
+            return;
+        shift = large->second.offset;
+    }
+    r.gen.held += 1;
+    r.grey.push(reinterpret_cast<Object *>(cell + shift));
+}
+
+/* The objects made since the mark began and not traced yet, up to `most`. How many; fewer: all of them. */
+std::uint64_t trace_new(Heap &h, Records &r, Tracer &t, std::uint64_t most) noexcept
+{
+    Generations &g = r.gen;
+    std::uint64_t n = 0;
+    while (!g.new_larges.empty() && n < most) {
+        auto *cell = reinterpret_cast<char *>(g.new_larges.back());
+        g.new_larges.pop_back();
+        if (const auto large = r.larges.find(reinterpret_cast<std::uintptr_t>(cell)); large != r.larges.end()) {
+            g.reached_larges += large->second.size;
+            t.mark(reinterpret_cast<const Object *>(cell + large->second.offset));
+        }
+        ++n;
+    }
+    /* (the ones left are those that allocation is in: one for each class at most) */
+    for (std::size_t i = 0; i < g.runs.size() && n < most;) {
+        Generations::Run &run = g.runs[i];
+        const detail::SizeClass &c = h.state.classes[run.cell / alignment - 1];
+        char *const end = c.limit == run.end && c.cursor != c.limit ? c.cursor : run.end;
+        for (; run.at < end && n < most; run.at += run.cell, ++n) {
+            const Cell at = cell_of(run.at);
+            const bool shifted = (at.page->shifted[at.word()] & at.bit()) != 0;
+            trace_whole(reinterpret_cast<Object *>(run.at + (shifted ? header_after_vtable : 0)), t);
+        }
+        if (run.at == run.end) {
+            run = g.runs.back();
+            g.runs.pop_back();
+        } else {
+            ++i;
+        }
+    }
+    g.saw_new = false;
+    return n;
+}
+
+void begin_sweep(Heap &h, Records &r) noexcept
+{
+    Generations &g = r.gen;
+    (void)h;
+    for (PageHeader *pg : g.young)
+        pg->handed = made_before;
+    g.runs.clear();
+    g.next = g.next_large = 0;
+    g.live = g.objects = 0;
+    g.phase = Phase::sweeping;
+    r.spare_cap = std::max({r.totals.live_bytes / 4, g.nursery, spare_floor});
+}
+
+/* A page with fewer free cells than this part of it waits for a whole cycle: its runs are short, and what is freed there
+ * later makes them longer. */
+constexpr std::uint32_t least_free = 2;
+
+void sweep_young(Records &r, PageHeader *pg) noexcept
+{
+    Generations &g = r.gen;
+    if (pg->listed == 2 || pg->swept == r.sweep_number)
+        return;  /* (vacant, or taken since the mark began) */
+    std::uint64_t taken = 0;
+    for (std::size_t w = 0; w < bitmap_words; ++w) {
+        const std::uint64_t kept = pg->alloc[w] & pg->mark[w];
+#if SNAKEHEAD_GC_POISON || defined(SNAKEHEAD_GC_ASAN)
+        for (std::uint64_t dead = pg->alloc[w] & ~kept; dead != 0; dead &= dead - 1) {
+            char *cell = reinterpret_cast<char *>(pg) + page_header + (w * 64 + static_cast<std::size_t>(std::countr_zero(dead))) * pg->cell;
+            unpoison(cell, pg->cell);
+            fill_freed(cell, pg->cell);
+        }
+#endif
+        pg->alloc[w] = kept;
+        pg->mark[w] = kept;
+        pg->shifted[w] &= kept;
+        taken += static_cast<std::uint64_t>(std::popcount(kept));
+    }
+    pg->swept = r.sweep_number;
+    pg->handed = 0;
+    g.live += (g.whole ? taken : taken - pg->used) * pg->cell;
+    g.objects += g.whole ? taken : taken - pg->used;
+    pg->used = static_cast<std::uint32_t>(taken);
+    if (taken == 0 && pg->listed == 0) {
+        pg->listed = 2;
+        r.vacant.push_back(pg);
+    } else if (taken == 0 && pg->listed == 1) {
+        pg->listed = 4;   /* (vacate_listed()) */
+        r.emptied += 1;
+    } else if (taken < pg->cells && (g.whole || (pg->cells - taken) * least_free >= pg->cells))
+        list_page(r, pg);
+}
+
+void sweep_young_large(Records &r, std::uintptr_t a) noexcept
+{
+    const auto it = r.larges.find(a);
+    if (it == r.larges.end())
+        return;  /* (released) */
+    const Cell c = cell_of(reinterpret_cast<void *>(a));
+    if ((c.page->mark[c.word()] & c.bit()) != 0) {
+        r.gen.live += it->second.size;
+        r.gen.objects += 1;
+        return;
+    }
+    c.page->alloc[c.word()] &= ~c.bit();
+    give_spare(r, reinterpret_cast<void *>(a), it->second.size);
+    r.larges.erase(it);
+}
+
+/* The next part of the cycle under way, some microseconds of it. */
+Status cycle_slice(Heap &h, Records &r, Tracer &t) noexcept
+{
+    Generations &g = r.gen;
+    detail::State &s = h.state;
+    switch (g.phase) {
+    case Phase::idle:
+        break;
+    case Phase::clearing: {
+        for (int n = 0; n < 16 && g.next < r.pages.size(); ++n) {
+            PageHeader *pg = r.pages[g.next++];
+            std::memset(pg->mark, 0, sizeof pg->mark);
+        }
+        if (g.next < r.pages.size())
+            break;
+        for (const auto &[a, l] : r.larges) {
+            const Cell c = cell_of(reinterpret_cast<void *>(a));
+            c.page->mark[c.word()] &= ~c.bit();
+        }
+        begin_mark(h, r);
+        break;
+    }
+    case Phase::marking: {
+        std::uint64_t objects = 0, marks = 0;
+        bool cut = false;
+        if (g.next < g.holders.size()) {
+            for (int n = 0; n < 128 && g.next < g.holders.size(); ++n)
+                trace_holder(h, r, g.holders[g.next++]);
+            break;
+        }
+        if (!r.log.empty()) {
+            drain_log(h, r, t, 256);
+            if (g.saw_new)
+                g.saw_new = false;
+            break;
+        }
+        if (s.partial != nullptr || !r.grey.empty()) {
+            drain_slice(h, r, t, 64, 256, &objects, &marks, &cut);
+            break;
+        }
+        if (trace_new(h, r, t, 64) != 0 || grey_left(h, r))
+            break;
+        KeepBudget b;
+        b.objects = 256;
+        b.marks = 1024;
+        const std::int64_t before = steady_now(nullptr);
+        r.in_box = true;
+        const Status st = end_mark(h, r, b);
+        r.in_box = false;
+        g.saw_new = false;
+        g.finish_ns = std::max(g.finish_ns, steady_now(nullptr) - before);
+        r.allocated_at_cycle = g.began;
+        if (st != Status::ok)
+            return st;
+        if (!s.marking)
+            begin_sweep(h, r);
+        break;
+    }
+    case Phase::sweeping: {
+        if (g.next < g.cycle.size()) {
+            for (int n = 0; n < 4 && g.next < g.cycle.size(); ++n)
+                sweep_young(r, g.cycle[g.next++]);
+            break;
+        }
+        if (g.next_large < g.cycle_larges.size()) {
+            for (int n = 0; n < 8 && g.next_large < g.cycle_larges.size(); ++n)
+                sweep_young_large(r, g.cycle_larges[g.next_large++]);
+            break;
+        }
+        if (g.whole && !g.trimmed) {
+            g.trimmed = true;   /* (once a cycle) */
+            r.totals.live_bytes = g.live;
+            vacate_listed(r);
+            spare_pages(h, r);
+        }
+        /* (all of them, or a program that lets go of large objects faster keeps ever more) */
+        if (!r.leaving.empty() || !r.stale.empty()) {
+            if (r.leaving.empty() && trim_stale(r))
+                break;
+            free_stale(r, 2);
+            break;
+        }
+        g.trimmed = false;
+        if (g.whole)
+            r.totals.live_bytes = g.live_at_whole = g.live;
+        else
+            r.totals.live_bytes += g.live;
+        r.totals.live_objects = (g.whole ? 0 : r.totals.live_objects) + g.objects;
+        r.totals.live_bytes += g.reached_larges;
+        g.reached_larges = 0;
+        g.survived += g.live;
+        (g.whole ? g.wholes : g.parts) += 1;
+        r.totals.pages = r.pages.size();
+        g.phase = Phase::idle;
+        release_empty_blocks(r.blocks, r.block_pages, &r.empty_blocks);
+        break;
+    }
+    }
+    return Status::ok;
+}
+
+/* As plan_within(). */
+void plan_generations(Heap &h, Records &r) noexcept
+{
+    detail::State &s = h.state;
+    if (r.gen.phase == Phase::idle) {
+        detail::set_step_at(s, r.allocated_at_cycle + cycle_after(h, r));
+    } else {
+        const std::uint64_t used = detail::allocated(s) - r.gen.began;
+        std::uint64_t quantum = within_quantum;
+        for (std::uint64_t late = r.room / 4; quantum > least_quantum && used > late; late *= 2)
+            quantum /= 2;
+        detail::set_step_at(s, detail::allocated(s) + quantum);
+    }
+    detail::settle_step(s);
+}
+
+Status step_generations(Heap &h, Records &r, std::int64_t ns) noexcept
+{
+    Generations &g = r.gen;
+    detail::State &s = h.state;
+    Tracer t = marker(h);
+    Status st = Status::ok;
+    const std::int64_t start = steady_now(nullptr);
+    std::int64_t now = start;
+    if (g.phase == Phase::idle && (s.mark_asked || detail::allocated(s) - r.allocated_at_cycle >= cycle_after(h, r)))
+        begin_cycle(h, r, s.mark_asked);
+    if (g.phase != Phase::idle) {
+        /* what is allocated uses up the room of the cycle, and buys its part of the work, as owed_ns() */
+        const double part = static_cast<double>(detail::allocated(s) - std::max(r.allocated_at_step, g.began)) / static_cast<double>(r.room);
+        const double owed = part * static_cast<double>(g.whole ? r.in_use : g.nursery) * 0.5;
+        ns = std::max(ns, static_cast<std::int64_t>(std::min(owed, 1e12)));
+        const bool late = detail::allocated(s) >= r.room_end;
+        g.forced += late ? 1 : 0;
+        while (g.phase != Phase::idle && st == Status::ok) {
+            const bool sweeps = g.phase == Phase::sweeping;
+            st = cycle_slice(h, r, t);
+            const std::int64_t after = steady_now(nullptr);
+            (sweeps ? g.sweep_ns : g.mark_ns) += after - now;
+            now = after;
+            if (!late && now - start >= ns)
+                break;
+        }
+    }
+    r.allocated_at_step = detail::allocated(s);
+    g.longest_ns = std::max(g.longest_ns, now - start);
+    plan_generations(h, r);
+    return st;
+}
+
+Status collect_whole(Heap &h, Records &r) noexcept
+{
+    Generations &g = r.gen;
+    Tracer t = marker(h);
+    Status st = Status::ok;
+    while (g.phase != Phase::idle && st == Status::ok)
+        st = cycle_slice(h, r, t);
+    if (st == Status::ok)
+        begin_cycle(h, r, true);
+    while (g.phase != Phase::idle && st == Status::ok)
+        st = cycle_slice(h, r, t);
+    free_stale(r, -1);
+    plan_generations(h, r);
+    return st;
+}
+}  // namespace
+#endif
+
 Status collect_within(std::int64_t ns) noexcept
 {
     Heap &h = *detail::current;
     if (h.state.unrooted_frames != 0)
         return Status::not_idle;
     Records &r = records(h);
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+    if (r.gen.on)
+        return step_generations(h, r, ns);
+#endif
     return r.test_mode ? collect_step() : fine_box(h, r, ns);
 }
 
@@ -2610,6 +3260,10 @@ Status collect_paced(std::int64_t ns) noexcept
     Records &r = records(h);
     if (r.test_mode)
         return collect_step();
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+    if (r.gen.on)
+        return step_generations(h, r, ns);
+#endif
     r.paced = true;
     const Status st = fine_box(h, r, std::max(ns, owed_ns(h, r)));
     r.paced = false;
@@ -2631,6 +3285,10 @@ void postpone_step() noexcept
 
 Status collect_step() noexcept
 {
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+    if (Records &r = records(*detail::current); r.gen.on)
+        return detail::current->state.unrooted_frames != 0 ? Status::not_idle : step_generations(*detail::current, r, 100'000);
+#endif
     const Status st = step_once();
     if (st != Status::not_idle)
         plan_step(*detail::current, records(*detail::current));
@@ -2741,6 +3399,10 @@ Status collect() noexcept
     if (h.state.unrooted_frames != 0)
         return Status::not_idle;
     Records &r = records(h);
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+    if (r.gen.on)
+        return collect_whole(h, r);
+#endif
     if (h.state.id != 0)
         walk_all(h, r);
     sweep_some(h, r, -1);  /* a sweep under way first */
@@ -3090,6 +3752,17 @@ Status collect_until(std::int64_t deadline_ns, BoxReport *report) noexcept
         return Status::not_idle;
     }
     Records &r = records(h);
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+    if (r.gen.on) {
+        const std::int64_t before = steady_now(nullptr);
+        const Status done = step_generations(h, r, std::max<std::int64_t>(deadline_ns - before, 0));
+        rep.used_ns = steady_now(nullptr) - before;
+        rep.idle = r.gen.phase == detail::Generations::Phase::idle;
+        if (report != nullptr)
+            *report = rep;
+        return done;
+    }
+#endif
     const std::int64_t start = read_clock(r);
     rep.box_ns = saturating_add(deadline_ns, start == int64_min ? int64_max : -start);
     /* what collect_step() paces by starts from here */

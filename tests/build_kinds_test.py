@@ -250,7 +250,9 @@ class Test:
             ends="snakehead: error: --gc incremental: the VM's profile is mcu, a board's, which has the mini collector: the incremental one needs more memory than a board has")
         run("a device", "repl", "--gc", "incremental", "--device", "none",
             ends="snakehead: error: --gc incremental: --device names a machine that has its VM already, a board's with the mini collector: the incremental one needs more memory than a board has")
-        run("an unknown one", "vm", "pauses.py", "--run", "--gc", "big", ends="--gc takes mini, incremental or default, not big")
+        run("an unknown one", "vm", "pauses.py", "--run", "--gc", "big", ends="--gc takes mini, incremental, generational or default, not big")
+        run("one of compiled programs", "vm", "pauses.py", "--run", "--gc", "generational",
+            ends="snakehead: error: --gc generational is of a program compiled to C++: the VM has the collectors mini and incremental")
 
     def wasm(self, tmp: Path) -> None:
         """--kind=wasm: what it refuses, `run`, and build(kind="wasm")"""

@@ -105,6 +105,9 @@
  *     5). On with SNAKEHEAD_GC_DEBUG; =0 turns it off there, =1 on in a
  *     release build; defined as nothing, it is an error. Off, none of it is
  *     compiled.
+ *   - SNAKEHEAD_GC_GENERATIONAL: the process's default heap is collected by generations (gc.cpp, "generations";
+ *     snakehead build --gc generational), in a program without threads: a store then also notes its holder
+ *     (changed()). All that link together are built with it or without it.
  *   - SNAKEHEAD_GC_MUTANTS: tests only: parts of the design that a test can
  *     leave out, to show that it fails without them (tests/gc/
  *     test_gc_promotion.cpp).
@@ -186,6 +189,10 @@
 #ifndef SNAKEHEAD_GC_GC_HPP
 #define SNAKEHEAD_GC_GC_HPP
 
+/* (the generational collector is of a program's own heap that no other thread reaches) */
+#if defined(SNAKEHEAD_GC_GENERATIONAL) && (defined(SNAKEHEAD_THREADS) || defined(SNAKEHEAD_GC_STORE_ENTRY) || defined(SNAKEHEAD_GC_MINI))
+#undef SNAKEHEAD_GC_GENERATIONAL
+#endif
 /* A program with threads promotes at every store into a shared holder (SPEC.md 5.3 T7). */
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_STORE_ENTRY)
 #define SNAKEHEAD_GC_STORE_ENTRY 1
@@ -500,6 +507,11 @@ struct State {
      * logged. */
     Object **log_cursor = nullptr;
     Object **log_limit = nullptr;
+    /* The holders of stores, one after another (changed()): the generational collector's. */
+    const void **stored_cursor = nullptr;
+    const void **stored_limit = nullptr;
+    const void **stored_base = nullptr;
+    bool generational = false;
 };
 
 inline std::uint64_t allocated(const State &s) noexcept { return s.due_at + static_cast<std::uint64_t>(s.to_step); }
@@ -653,6 +665,7 @@ std::size_t partial_from(Heap &h) noexcept;
 void restart_partial(Heap &h) noexcept;
 void settle(const Object *o) noexcept;
 void log_slow(Heap &h, const Object *o) noexcept;
+void stored_slow(State &s, const void *holder) noexcept;
 /* Tests: the next n allocations of a chunk (of a log or a grey stack, of any
  * heap) fail, as with no memory left. */
 void fail_chunks(std::uint32_t n) noexcept;
@@ -988,6 +1001,18 @@ inline constinit thread_local std::uint64_t allocations = 0;
 }
 #endif
 
+namespace detail {
+/* Whether a new object has to be told to the mark under way (adopt()). */
+SNAKEHEAD_GC_INLINE bool logs_new(const State &s) noexcept
+{
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+    return s.marking && !s.generational;  /* (that one finds them by the runs they were made in) */
+#else
+    return s.marking;
+#endif
+}
+}  // namespace detail
+
 #if !defined(SNAKEHEAD_GC_MINI)
 namespace detail {
 /* The common case of allocate(): the next cell of the run that the class of `bytes` (1 to small_max) allocates from, its
@@ -1100,7 +1125,7 @@ inline void set_constructing(Heap &heap, const Type *t) noexcept { heap.state.co
         if (st != Status::ok)
             return st;
     }
-    if (heap.state.marking) [[unlikely]]
+    if (detail::logs_new(heap.state)) [[unlikely]]
         detail::log_store(heap, o);
     return Status::ok;
 }
@@ -1177,6 +1202,22 @@ SNAKEHEAD_GC_INLINE void changed(const void *holder) noexcept
 {
     if (detail::any_frozen) [[unlikely]]
         detail::changed_slow(holder);
+}
+#elif defined(SNAKEHEAD_GC_GENERATIONAL)
+/* The generational collector (gc.cpp, "generations"): the holder is noted, whatever it is; the collection
+ * of what was made since the last one looks at the old ones among them. */
+SNAKEHEAD_GC_INLINE void changed(const void *holder) noexcept
+{
+    detail::State &s = detail::current->state;
+    const void **at = s.stored_cursor;
+    if (at == s.stored_limit) [[unlikely]] {
+        detail::stored_slow(s, holder);
+        return;
+    }
+    if (at[-1] == holder)
+        return;
+    *at = holder;
+    s.stored_cursor = at + 1;
 }
 #else
 SNAKEHEAD_GC_INLINE void changed(const void *) noexcept {}

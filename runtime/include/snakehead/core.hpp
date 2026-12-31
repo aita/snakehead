@@ -605,7 +605,7 @@ template <class T>
 T* make_in_place()
 {
     snakehead::gc::Heap& heap = snakehead::gc::current_heap();
-    if (snakehead::gc::detail::collecting(heap.state) || T::gc_type.rescan || T::gc_type.finalize != nullptr) [[unlikely]]
+    if (snakehead::gc::detail::logs_new(heap.state) || T::gc_type.rescan || T::gc_type.finalize != nullptr) [[unlikely]]
         return make_aside<T>(heap);
     void* p = snakehead::gc::detail::take_cell(heap, sizeof(T));
     if (p == nullptr) [[unlikely]]
@@ -1300,7 +1300,7 @@ SNAKEHEAD_INLINE const T& stored_own_global(const T& v)
 template <class T, class H>
 SNAKEHEAD_INLINE const T& stored([[maybe_unused]] const H* holder, const T& v)
 {
-#if defined(SNAKEHEAD_GC_FREEZE)
+#if defined(SNAKEHEAD_GC_FREEZE) || defined(SNAKEHEAD_GC_GENERATIONAL)
 #if SNAKEHEAD_BIGINT
     if constexpr (std::is_same_v<T, Int>)
         if (v.is_small()) [[likely]]
@@ -2398,6 +2398,11 @@ private:
             if (snakehead::gc::shared_at(this)) [[unlikely]]
                 for (It x = first; x != last; ++x)
                     detail::publish(*x);
+#endif
+#if defined(SNAKEHEAD_GC_GENERATIONAL)
+        // (what refers to nothing is nothing to it; an element with no trace of its own, its owner said: Table::insert)
+        if constexpr (std::is_arithmetic_v<T> || std::is_enum_v<T> || !requires(Tracer& t, const T& v) { trace(t, v); })
+            return;
 #endif
         snakehead::gc::changed(this);
     }

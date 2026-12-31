@@ -105,9 +105,11 @@ options:
                      missing test of an exception, freed objects filled with a pattern) in the
                      release profile too, which leaves them out; the dev profile has them unless
                      --no-debug is given
-  --gc mini|incremental|default
+  --gc mini|incremental|generational|default
                      the collector. mini: the microcontrollers', which stops the program while it collects
-                     (docs/design/microcontroller.md); incremental: in small steps beside the program. default: what no
+                     (docs/design/microcontroller.md); incremental: in small steps beside the program;
+                     generational (build, run; a program without threads compiled to C++): incremental, and mostly
+                     over what was made last: less time and memory where much is kept. default: what no
                      option gives, incremental, for a program compiled to C++ (build, run; clang) and for one on the
                      register VM here (vm --run, repl, and build and run with --kind=bytecode or bundle; or
                      build(vm_options=["gc=mini"]) in the project file); a board has mini. docs/memory.md compares them
@@ -454,14 +456,16 @@ let show_options o ~(project : Semantic.Project.t) file (p : Hir.program) =
   List.iter (fun (g, v, from) -> if g.scope <> Machine && (not (is_default g v) || List.exists (fun (h, _, _) -> h == g) of_modules) then print_endline (Printf.sprintf "%-28s %s" (shown g.name v) from))
     (!of_program @ of_modules)
 
-(* --gc mini of a program compiled to C++: every unit is built with SNAKEHEAD_GC_MINI
-   (docs/design/microcontroller.md), through the flags that key the build's objects *)
+(* --gc mini and --gc generational of a program compiled to C++: every unit is built with the collector's macro
+   (docs/design/microcontroller.md; docs/memory.md, "Generations"), through the flags that key the build's objects *)
 let compile_with_gc o =
-  if o.gc = Some "mini" then begin
+  let built_with macro =
     let flags = Option.value (Sys.getenv_opt "SNAKEHEAD_CLANG_FLAGS") ~default:"" in
-    if not (List.mem "-DSNAKEHEAD_GC_MINI" (String.split_on_char ' ' flags)) then
-      Unix.putenv "SNAKEHEAD_CLANG_FLAGS" (String.trim (flags ^ " -DSNAKEHEAD_GC_MINI"))
-  end
+    if not (List.mem macro (String.split_on_char ' ' flags)) then Unix.putenv "SNAKEHEAD_CLANG_FLAGS" (String.trim (flags ^ " " ^ macro)) in
+  match o.gc with
+  | Some "mini" -> built_with "-DSNAKEHEAD_GC_MINI"
+  | Some "generational" -> built_with "-DSNAKEHEAD_GC_GENERATIONAL"
+  | _ -> ()
 
 (* [release]: the project's default profile (build(release=True)), which --release and --dev override *)
 let toolchain ?(release = false) ?(small = false) ?(static_cxx = false) ?(separate_methods = false) ?cpu o ~build_dir =

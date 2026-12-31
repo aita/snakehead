@@ -40,7 +40,7 @@ let table =
     valued Meaning "open-exports" (Flag_or "the names of modules") ~key:"open_exports=True";
     flag Meaning "no-bigint" ~key:"int=\"native\"";
     valued Meaning "threads" (One [ "racy"; "atomic"; "always" ]) ~cpp:true;   (* (always: a test's) *)
-    valued Build "gc" (One [ "mini"; "incremental"; "default" ]);
+    valued Build "gc" (One [ "mini"; "incremental"; "generational"; "default" ]);
     valued Build "kind" (Several [ "native"; "bytecode"; "bundle"; "wasm" ]) ~key:"kind=...";
     valued Build "libs" (One [ "auto"; "system"; "static"; "source" ]) ~key:"libs=...";
     flag Build "static-cxx" ~cpp:true ~key:"static_cxx=True";
