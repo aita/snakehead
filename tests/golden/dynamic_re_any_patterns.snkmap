@@ -4357,6 +4357,7 @@ g 3838
 g 3841
 file dynamic_re_any_patterns.cppm dynamic_re_any_patterns.py
 43 13 print(re.search(x, "baac").group(), rx(x).sub(lambda m: m.group().upper(), "baac"))
+50 22 fs = [R.match, R.search, collections.deque]
 file dynamic_re_any_patterns.impl.cpp dynamic_re_any_patterns.py
 31 5 def rx(p):
 36 6 if p not in cache: cache[p] = re.compile(p)
@@ -4366,28 +4367,30 @@ f 32 44 5 rx
 f 48 62 8 f
 64 13 print(re.search(x, "baac").group(), rx(x).sub(lambda m: m.group().upper(), "baac"))
 f 65 74 13 <lambda>
-77 3 import re
-102 0 
-106 4 cache = {}
-109 9 r = f("a", "banab")
-112 10 print(r[0], r[1:])
-117 11 x = 1
-118 12 x = "a+"
-120 13 print(re.search(x, "baac").group(), rx(x).sub(lambda m: m.group().upper(), "baac"))
-g 129
-130 13 print(re.search(x, "baac").group(), rx(x).sub(lambda m: m.group().upper(), "baac"))
-135 14 print(rx("(?P<k>b)").match("b").groupdict(), rx(x).pattern)
-144 15 import collections
-146 17 q = collections.deque([1])
-151 18 q.append("a")
-153 19 print(q, isinstance(q, collections.deque), R.compile("a", R.I).match("A").group())
-161 20 dq: collections.deque[int] = q
-165 21 print([m.group() for m in R.finditer("a|b", "cab", flags=R.M)], collections.Counter(R.findall("[a-z]", "abca")).most_common(1))
-184 22 fs = [R.match, R.search, collections.deque]
-g 191
-192 22 fs = [R.match, R.search, collections.deque]
+76 22 fs = [R.match, R.search, collections.deque]
+f 77 85 22 <lambda>
+88 3 import re
+113 0 
+117 4 cache = {}
+120 9 r = f("a", "banab")
+123 10 print(r[0], r[1:])
+128 11 x = 1
+129 12 x = "a+"
+131 13 print(re.search(x, "baac").group(), rx(x).sub(lambda m: m.group().upper(), "baac"))
+g 140
+141 13 print(re.search(x, "baac").group(), rx(x).sub(lambda m: m.group().upper(), "baac"))
+146 14 print(rx("(?P<k>b)").match("b").groupdict(), rx(x).pattern)
+155 15 import collections
+157 17 q = collections.deque([1])
+162 18 q.append("a")
+164 19 print(q, isinstance(q, collections.deque), R.compile("a", R.I).match("A").group())
+172 20 dq: collections.deque[int] = q
+176 21 print([m.group() for m in R.finditer("a|b", "cab", flags=R.M)], collections.Counter(R.findall("[a-z]", "abca")).most_common(1))
+195 22 fs = [R.match, R.search, collections.deque]
 g 202
 203 22 fs = [R.match, R.search, collections.deque]
-214 23 print(fs[0]("a", "ab"), fs[1]("b", "ab").start(), fs[2]("ab"))
-f 78 228 1 <module>
-232 3 import re
+g 213
+214 22 fs = [R.match, R.search, collections.deque]
+225 23 print(fs[0]("a", "ab"), fs[1]("b", "ab").start(), fs[2]("ab"))
+f 89 239 1 <module>
+243 3 import re

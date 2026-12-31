@@ -146,8 +146,9 @@ void snk_h_top()
     }
     SNK_TRY {
         // L25: print(frozenset([1], [2]))
-        Any tmp_12 = py::dyn::run(py::dyn::Op(49), "frozenset",
-                {py::box(list<Any>{py::box(Int(1))}), py::box(list<Any>{py::box(Int(2))})});
+        Any tmp_12 = py::dyn::run(py::dyn::Op(49), "wrong_arguments",
+                {py::box(str("frozenset expected at most 1 argument, got 2")),
+                py::box(list<Any>{py::box(Int(1))}), py::box(list<Any>{py::box(Int(2))})});
                 SNK_KEEP(tmp_12); SNK_CHECK_GC(25);
         py::print(tmp_12);  SNK_DROP(tmp_12); SNK_CHECK_GC(25);
     } SNK_EXCEPT(TypeError, err) {

@@ -31,6 +31,9 @@ struct Money : Object {
     str cur{};
     Any dyn_attrs_{};
 
+    // (object.__format__: str(self), for an empty spec)
+    str format_(str);
+
     // L11: def __init__(self, cents, cur="EUR"):
     SNK_SMALL void init_(Any cents, str cur = "EUR");
 
@@ -153,6 +156,20 @@ inline Any snk_u_Zudyncls_ShapeZd_sides{};
 inline Any snk_u_Zudyncls_ShapeZd_name{};
 inline Any snk_u_Zudyncls_SquareZd_sides{};
 inline Any snk_u_Zudyncls_SquareZd_name{};
+
+// L114: ax(a, b)
+struct lambda_closure_0 {
+    bool operator()(Money* snk_h_left, Money* snk_h_right);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L114: in([b, a])
+struct lambda_closure_1 {
+    bool operator()(Money* snk_h_left, Money* snk_h_right);
+
+    void trace_fields(py::Tracer&) const;
+};
 
 // L108: def money():
 void money();

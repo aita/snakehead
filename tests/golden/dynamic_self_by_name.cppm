@@ -78,9 +78,9 @@ struct C : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any a{};
 inline Any f{};
 inline bool snk_h_set_f{};
+inline A* a{};
 inline Any g{};
 inline bool snk_h_set_g{};
 inline Any call{};
@@ -137,8 +137,8 @@ struct lambda_closure_5 {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, a);
     py::trace(tracer, f);
+    py::trace(tracer, a);
     py::trace(tracer, g);
     py::trace(tracer, call);
 }

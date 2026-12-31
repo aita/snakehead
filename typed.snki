@@ -1,0 +1,10 @@
+snakehead-interface 1
+module typed (typed.py)
+imports hooklib
+class Mine(hooklib.Rec): heap
+  field t: int
+  def __init__() -> None: noalloc
+def go(r: Rec) -> None: may raise RecursionError; noalloc
+def $init() -> None: may raise RecursionError; may allocate
+def $start() -> None: may raise RecursionError; may allocate
+cpp-interface aaf66476cbe23ae3883daa0fb7edb29e

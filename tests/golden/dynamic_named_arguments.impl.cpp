@@ -150,9 +150,9 @@ Any lambda_closure_8::operator()()
     SNK_DEF("<lambda>", 25, Any);  SNK_ROOTS((Any) tmp_1);
 
     // L25: pow(1, 2, 3, 4)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "pow",
-            {py::box(Int(1)), py::box(Int(2)), py::box(Int(3)), py::box(Int(4))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "wrong_arguments",
+            {py::box(str("pow() takes at most 3 arguments (4 given)")), py::box(Int(1)),
+            py::box(Int(2)), py::box(Int(3)), py::box(Int(4))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(25);
     return tmp_1;
 }
 

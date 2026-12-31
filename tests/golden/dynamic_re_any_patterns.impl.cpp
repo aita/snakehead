@@ -73,6 +73,17 @@ Any lambda_closure_0::operator()(Any m)
     return tmp_2;
 }
 
+Any lambda_closure_1::operator()(Any shorter_arg0, Any shorter_arg1, Int shorter_arg2)
+{
+    SNK_DEF("<lambda>", 22, Any);  SNK_ROOTS(shorter_arg0, shorter_arg1, shorter_arg2, (Any) tmp_1);
+
+    // L22: collections.deque
+    Any tmp_1 = py::dyn::call(py::box(&::snk::_dyn_collections::deque::descriptor),
+            {shorter_arg0, shorter_arg1, py::box(shorter_arg2)});
+            SNK_KEEP(tmp_1); SNK_DROP(shorter_arg0, shorter_arg1, shorter_arg2); SNK_CHECK_GC(22);
+    return tmp_1;
+}
+
 // dynamic_re_any_patterns.py's top, which the initialisation runs.
 void snk_h_top()
 {
@@ -258,5 +269,7 @@ void snk_h_start()
 // ---- The classes' tables: for the collector and for reflection ----
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_1::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::dynamic_re_any_patterns

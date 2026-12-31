@@ -121,7 +121,7 @@ struct lambda_closure_0 {
 
 // L47: lambda:
 struct lambda_closure_1 {
-    py::Cell<Any>* color;
+    const py::Descriptor* color;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;

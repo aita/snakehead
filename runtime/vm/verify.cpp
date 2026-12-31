@@ -116,7 +116,7 @@ constexpr BuiltinRule builtin_rules[] = {
     {"setattr", 0, many, 'a'}, {"setslice", 6, 6, 'a'}, {"slice_bound", 2, 2, 'a'}, {"sorted", 0, many, 'a'}, {"str", 0, many, 'a'}, {"sum", 0, many, 'a'}, {"to_cause", 1, 1, 'a'}, {"to_raise", 1, 1, 'a'}, {"trunc", 1, 1, 'a'}, {"tuple", 0, many, 'a'},
     {"tuple_of", 1, 1, 'a'},
     {"type", 0, many, 'a'}, {"typeis", 2, 2, 'b'}, {"typename", 1, 1, 's'}, {"typeobj", 1, 1, 'a'}, {"unbound", 0, 0, 'a'}, {"vars", 1, 2, 'a'},
-    {"wraps", 2, 2, 'a'},
+    {"wraps", 2, 2, 'a'}, {"wrong_arguments", 1, many, 'a'},
     {"zip", 0, many, 'a'},
 };
 
@@ -1570,6 +1570,8 @@ struct Verifier {
                     letter(b + 1, 's');
                 if (f == "abstract" || f == "copied")   // (the engine looks whether the first is a class)
                     letter(b + 1, 's');
+                if (f == "wrong_arguments")
+                    letter(b, 's');
                 if (f == "protocol") {   // (the engine looks whether the first is a class)
                     letter(b + 1, 's');
                     letter(b + 2, 's');

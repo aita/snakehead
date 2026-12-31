@@ -1,0 +1,27 @@
+snakehead-sourcemap 1
+file _dyn_attributes.hpp ../../wt/stdlib/_dyn_attributes.py
+file _dyn_attributes.cpp ../../wt/stdlib/_dyn_attributes.py
+18 20 def put(obj, name, value):
+22 22 __put__(obj, name, value)
+file hooklib.hpp hooklib.py
+20 2 class Rec:
+file hooklib.cpp hooklib.py
+12 2 class Rec:
+14 5 level = 1
+15 6 inst = Rec()
+20 2 class Rec:
+file typed.hpp typed.py
+19 2 class Mine(Rec):
+file typed.cpp typed.py
+17 3 def __init__(self) -> None:
+19 4 self.t: int = 1
+23 5 def go(r: Rec) -> None:
+28 6 m = Mine()
+29 7 m.t = 5
+f 24 30 5 go
+33 1 from hooklib import Rec
+39 8 go(Rec())
+f 34 40 1 <module>
+44 1 from hooklib import Rec
+g 84
+85 1 from hooklib import Rec

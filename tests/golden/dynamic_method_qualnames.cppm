@@ -93,7 +93,7 @@ struct A : Object {
     Any dyn_attrs_{};
 
     // L23: def mk(self):
-    SNK_SMALL Any mk();
+    SNK_SMALL snk_u_AZpmkZpZflocalsZgZpL* mk();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -103,8 +103,6 @@ inline Any B{};
 inline Any b{};
 inline Any bad{};
 inline bool snk_h_set_bad{};
-inline Any _dyn_bad_31_0{};
-inline bool snk_h_set_Zudyn_bad_31_0{};
 
 // L3: def f():
 SNK_SMALL const py::Descriptor* f();
@@ -117,7 +115,7 @@ struct inner_closure_5 {
 };
 
 // L14: def outer():
-Any outer();
+snk_u_outerZpZflocalsZgZpinnerZpZflocalsZgZpD* outer();
 
 // L31: lambda:
 struct lambda_closure_0 {
@@ -161,7 +159,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, B);
     py::trace(tracer, b);
     py::trace(tracer, bad);
-    py::trace(tracer, _dyn_bad_31_0);
 }
 
 // dynamic_method_qualnames.py's top, which the initialisation runs.

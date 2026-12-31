@@ -4880,7 +4880,109 @@ and re_find fs name (args : A.expr list) (kws : A.keyword list) : (A.expr * A.ex
   | _ -> None
 
 and check_call fs ?expected loc (f : A.expr) args kws : expr =
-  Crossing.ask fs (Call (loc, f, args, kws, expected)) (fun () -> check_any_call fs ?expected loc f args kws)
+  Crossing.ask fs (Call (loc, f, args, kws, expected)) (fun () ->
+      if not (dynamic_now ()) || Stdmods.in_std_module () then check_any_call fs ?expected loc f args kws
+      else if kws = [] && not (spreads_args args kws) && few_or_many fs f args <> None then
+        wrong_arguments fs loc f args kws (loc, Option.get (few_or_many fs f args))
+      else try check_any_call fs ?expected loc f args kws
+        with Syntax.Diag.Error (l, m) when (own_arguments loc kws l m || (l = loc && kws = [] && few_or_many fs f args <> None)) && called_so fs f args kws -> wrong_arguments fs loc f args kws (l, m))
+
+(* Whether the error [m] at [l] is that a call at [loc] has not the arguments that its function takes *)
+and own_arguments loc (kws : A.keyword list) l m =
+  let has part = let k = String.length part and n = String.length m in
+    let rec at i = i + k <= n && (String.sub m i k = part || at (i + 1)) in at 0 in
+  (l = loc || List.exists (fun (k : A.keyword) -> k.kloc = l) kws)
+  && (has "argument(s) is not supported yet" || ((List.exists has [ "too many arguments"; "missing "; "unexpected keyword argument"; " given twice"; "got multiple values for"; "positional-only parameter"; "print() has no parameter" ]
+      || (has "takes " && has "argument"))
+     && not (List.exists has [ "not supported"; " yet"; "Thread"; " here"; "written out" ])))
+
+(* CPython's words where a built-in function is called with fewer or more arguments than it takes, by position *)
+and few_or_many fs (f : A.expr) args : string option = match f.desc with
+  | A.Name n when builtin_name fs n ->
+    let k = List.length args in
+    let s k = if k = 1 then "" else "s" in
+    let expected least most =
+      if k < least then Some (Printf.sprintf "%s expected %s%d argument%s, got %d" n (if least = most then "" else "at least ") least (s least) k)
+      else if k > most then Some (Printf.sprintf "%s expected %s%d argument%s, got %d" n (if least = most then "" else "at most ") most (s most) k)
+      else None in
+    let at_most m = if k > m then Some (Printf.sprintf "%s() takes at most %d arguments (%d given)" n m k) else None in
+    let missing what = Some (Printf.sprintf "%s() missing required argument %s" n what) in
+    (match n with
+     | "len" | "abs" | "ord" | "chr" | "hash" | "id" | "callable" | "repr" | "ascii" | "bin" | "oct" | "hex" | "any" | "all" | "aiter" ->
+       if k = 1 then None else Some (Printf.sprintf "%s() takes exactly one argument (%d given)" n k)
+     | "isinstance" | "issubclass" | "hasattr" | "delattr" | "divmod" | "filter" -> expected 2 2
+     | "reversed" | "sorted" -> expected 1 1
+     | "setattr" -> expected 3 3 | "getattr" -> expected 2 3
+     | "int" -> expected 0 2 | "str" -> expected 0 3
+     | "float" | "bool" | "list" | "tuple" | "set" | "frozenset" | "dict" | "vars" | "input" | "dir" -> expected 0 1
+     | "bytes" | "bytearray" -> at_most 3 | "complex" -> at_most 2
+     | "range" | "slice" -> expected 1 3 | "next" | "iter" | "format" -> expected 1 2
+     | "min" | "max" -> expected 1 max_int
+     | "object" -> if k = 0 then None else Some "object() takes no arguments"
+     | "enumerate" -> if k = 0 then missing "'iterable'" else at_most 2
+     | "round" -> if k = 0 then missing "'number' (pos 1)" else at_most 2
+     | "sum" -> if k = 0 then Some "sum() takes at least 1 positional argument (0 given)" else at_most 2
+     | "pow" -> if k = 0 then missing "'base' (pos 1)" else if k = 1 then missing "'exp' (pos 2)" else at_most 3
+     | "map" -> if k < 2 then Some "map() must have at least two arguments." else None
+     | _ -> None)
+  | _ -> None
+
+and called_so fs (f : A.expr) args (kws : A.keyword list) =
+  not (spreads_args args kws)
+  && (match f.desc with
+      | A.Name n -> n <> "super" && not (String.starts_with ~prefix:"$" n)
+      | A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, _, _); _ }, attr) -> super_arguments fs attr args kws <> None
+      | _ -> true)
+
+(* The arguments' values, then TypeError(text) *)
+and raises_type_error fs loc text args (kws : A.keyword list) =
+  dyn "builtin:wrong_arguments" TAny loc (mk (Str text) TStr loc :: List.map (fun a -> to_any loc (as_bound (check_any fs a))) (args @ List.map (fun (k : A.keyword) -> k.value) kws))
+
+(* super().m(...) with other arguments than m's: CPython's words *)
+and super_arguments fs attr args (kws : A.keyword list) =
+  match Option.bind fctx.cls (fun (c : cls) -> Option.bind c.base (fun b -> find_method b attr)) with
+  | None -> None
+  | Some m ->
+    let params = List.filter (fun p -> p.pkind <> VarArgs && p.pkind <> KwArgs) m.msig.params in
+    let positional = List.filter (fun p -> p.pkind <> KwOnly) params in
+    let what = Printf.sprintf "%s.%s()" (Syntax.Made.written_name m.mcls.cname) attr and k = List.length args in
+    let names xs = match List.rev_map (fun p -> "'" ^ p.pname ^ "'") xs with
+      | [ x ] -> x | [ y; x ] -> x ^ " and " ^ y | y :: rest -> String.concat ", " (List.rev rest) ^ ", and " ^ y | [] -> "" in
+    let named p = List.exists (fun (k : A.keyword) -> k.arg = Some p.pname) kws in
+    let s n = if n = 1 then "" else "s" in
+    match List.find_opt (fun (k : A.keyword) -> not (List.exists (fun p -> Some p.pname = k.arg) params)) kws with
+    | Some k -> Some (Printf.sprintf "%s got an unexpected keyword argument '%s'" what (Option.value k.arg ~default:"**"))
+    | None ->
+      match List.find_opt named (List.filteri (fun i _ -> i < k) positional) with
+      | Some p -> Some (Printf.sprintf "%s got multiple values for argument '%s'" what p.pname)
+      | None ->
+        let most = List.length positional + 1 in
+        let least = List.length (List.filter (fun p -> p.pdefault = None) positional) + 1 in
+        if k + 1 > most then
+          Some (if least = most then Printf.sprintf "%s takes %d positional argument%s but %d %s given" what most (s most) (k + 1) (if k = 0 then "was" else "were")
+                else Printf.sprintf "%s takes from %d to %d positional arguments but %d were given" what least most (k + 1))
+        else
+          let lacks xs = List.filter (fun p -> p.pdefault = None && not (named p)) xs in
+          match lacks (List.filteri (fun i _ -> i >= k) positional), lacks (List.filter (fun p -> p.pkind = KwOnly) params) with
+          | [], [] -> None
+          | [], xs -> Some (Printf.sprintf "%s missing %d required keyword-only argument%s: %s" what (List.length xs) (s (List.length xs)) (names xs))
+          | xs, _ -> Some (Printf.sprintf "%s missing %d required positional argument%s: %s" what (List.length xs) (s (List.length xs)) (names xs))
+
+(* Such a call in dynamic code is one of the function's value, for CPython's TypeError where it runs *)
+and wrong_arguments fs loc (f : A.expr) args kws (l, m) =
+  let again g = try g () with Syntax.Diag.Error _ -> raise (Syntax.Diag.Error (l, m)) in
+  if not (String.ends_with ~suffix:"not supported yet" m) then
+    Syntax.Diag.warn Syntax.Diag.Raises l ~hint:"give the arguments that it takes" "%s: TypeError when it runs, as in CPython" m;
+  match f.desc with
+  | A.Name "print" when String.starts_with ~prefix:"print() has no parameter" m ->
+    raises_type_error fs loc (Printf.sprintf "print() got an unexpected keyword argument '%s'" (List.nth (String.split_on_char ' ' m) 4)) args kws
+  | _ when kws = [] && few_or_many fs f args <> None -> raises_type_error fs loc (Option.get (few_or_many fs f args)) args kws
+  | A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, _, _); _ }, attr) ->
+    raises_type_error fs loc (Option.get (super_arguments fs attr args kws)) args kws
+  | A.Attribute (o, attr) when (match (as_bound (check_any fs o)).ty with
+      | TClass k when (match find_method k attr with Some m -> is_static_method m | None -> false) -> false | _ -> true | exception Syntax.Diag.Error _ -> false) ->
+    again (fun () -> dyn_method_call fs loc (to_any loc (as_bound (check_any fs o))) attr args kws)
+  | _ -> again (fun () -> call_of_any fs loc (to_any loc (check_any fs f)) args kws)
 
 (* f( *xs, k=g()) of dynamic code, where g may change xs: CPython passes xs itself, and makes the tuple once the
    keywords' values are there. So xs and those are held, in that order. None: another call *)
@@ -12676,6 +12778,11 @@ and check_stmt_ fs (st : A.stmt) : stmt list =
     check_stmt_ fs { st with s = A.Expr { e with desc = A.Call (method_of_bound fs f n, args, kws) } }
   | A.Expr { desc = A.Constant (A.Str _); _ } -> []   (* a docstring or a string as a comment *)
   | A.Expr { desc = A.Constant A.Ellipsis; _ } -> one Pass   (* (`def f(self): ...` gives None, as one of pass) *)
+  | A.Expr { desc = A.Call (_, args, kws); _ }
+    when W.is_super_init st && dynamic_now () && not (Stdmods.in_std_module ()) && not (spreads_args args kws) && super_arguments fs "__init__" args kws <> None ->
+    Syntax.Diag.warn Syntax.Diag.Raises loc ~hint:"give the arguments that it takes" "%s: TypeError when it runs, as in CPython"
+      (Option.get (super_arguments fs "__init__" args kws));
+    [ mk_stmt (ExprStmt (raises_type_error fs loc (Option.get (super_arguments fs "__init__" args kws)) args kws)) loc ]
   | A.Expr ({ desc = A.Call (f, args, kws); _ } as e) when W.is_super_init st -> (
     match star_held fs loc f args kws with
     | Some (pre, args, kws) -> pre @ super_init fs loc { st with s = A.Expr { e with desc = A.Call (f, args, kws) } }

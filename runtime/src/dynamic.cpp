@@ -7295,6 +7295,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             }), Any();
         return attribute_error(x[0], attr), Any();
     }
+    if (name == "wrong_arguments")   // (text, args...): a call whose arguments are not those of the function (Check.wrong_arguments)
+        return type_error(str_of(x[0]).view()), Any();
     if (is("setattr") || is("__put__")) {
         if (!only({}) || !arity(3, is("__put__") ? 4 : 3))
             return Any();

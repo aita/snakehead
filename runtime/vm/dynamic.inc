@@ -7363,6 +7363,8 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         }
         return made;
     }
+    if (name == "wrong_arguments")   // (text, args...): a call whose arguments are not those of the function (Check.wrong_arguments)
+        return throw_text<TypeError>(std::string(as_str(x[0]).view())), Word();
     if (name == "defined") {   // a read of the prompt's variable that may not be bound (yet, or any more)
         if (x[0].u == UNBOUND)
             return throw_text<NameError>("name '" + std::string(as_str(x[1]).view()) + "' is not defined"), Word();

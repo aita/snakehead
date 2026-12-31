@@ -1,0 +1,5 @@
+snakehead-interface 1
+module _dyn_attributes (../../wt/stdlib/_dyn_attributes.py)
+imports 
+def put(obj: Any, name: Any, value: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes obj, name, value
+cpp-interface 02a484c6cd0bc95cea367fa37b2d431d

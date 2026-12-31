@@ -20,7 +20,7 @@ import _dyn_collections;
 namespace snk::dynamic_re_any_patterns {
 
 namespace py = snakehead;
-using py::Any, py::list, py::str;
+using py::Any, py::Int, py::list, py::str;
 
 }  // namespace snk::dynamic_re_any_patterns
 
@@ -42,6 +42,13 @@ Any f(str p, str s);
 // L13: lambda m:
 struct lambda_closure_0 {
     Any operator()(Any m);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L22: collections.deque
+struct lambda_closure_1 {
+    Any operator()(Any snk_h_shorter_arg0, Any snk_h_shorter_arg1, Int snk_h_shorter_arg2);
 
     void trace_fields(py::Tracer&) const;
 };
