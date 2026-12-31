@@ -210,7 +210,10 @@ class Emitter:
             p = f.params[i]
             moves.add(self.place[p], where[i] if where[i] >= 0 else where[i] - above, self.shapes.floats[f.type[p]])
         self.moves(moves)
-        order = [b for b in self.a.order if not self.a.cold[b]] + [b for b in self.a.order if self.a.cold[b]]
+        # (what is seldom done and goes on, the collector's: behind the rest, before the exits)
+        usual = [b for b in self.a.order if not self.a.cold[b]]
+        seldom = [b for b in usual if any([self.shapes.all[f.shape[n]].kind == CALL and self.shapes.all[f.shape[n]].inst.callee[0] == "!" for n in f.insts[b]])]
+        order = [b for b in usual if b not in seldom] + seldom + [b for b in self.a.order if self.a.cold[b]]
         for b in order:
             self.labels[b] = asm.label()
         g = self.a.graph
