@@ -28,10 +28,24 @@ marked line counts as caught when any error that is not one of those is reported
 columns are rough where a form is missing and the message does not say so: `caught` holds some lines
 refused for the missing form, and `type error` some valid lines that need one.
 
-## Last run (2026-12-28)
+## Last run (2026-12-31, 09fb895f)
 
-1130 marked lines (and groups): 354 caught, 21 accepted, 325 not supported, 430 not reached.
-Valid lines refused: 344 with a type error, 1167 as not supported. (`assert_type()` is checked since then: it shows where a type is another than the suite has.)
+1130 marked lines (and groups): 355 caught, 21 accepted, 325 not supported, 429 not reached.
+Valid lines refused: 347 with a type error, 1161 as not supported.
+
+| | 2026-12-28 | 2026-12-31 |
+|---|--:|--:|
+| caught | 354 | 355 |
+| accepted | 21 | 21 |
+| not supported | 325 | 325 |
+| not reached | 430 | 429 |
+| valid lines: type error | 344 | 347 |
+| valid lines: not supported | 1167 | 1161 |
+
+The run differs from `tests/typing_suite.status` in 8 places (the file was not updated). Three of them are
+valid lines that are now refused as type errors, because a `float` or an `int` is no longer taken where
+`complex` is expected (`specialtypes_promotions` 8, `tuples_type_compat` 14, `protocols_subtyping` 100).
+The lists of lines below, up to "By file", are of the run of 2026-12-28 and were not read again.
 
 ### Accepted where the value can then have another type: one hole
 
@@ -145,20 +159,20 @@ not reached, as do a class body's refused statements.
 | annotations_coroutines | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
 | annotations_forward_refs | 22 | 1 | 0 | 2 | 19 | 7 | 6 |
 | annotations_future_import | 4 | 0 | 0 | 0 | 4 | 0 | 6 |
-| annotations_generators | 10 | 6 | 0 | 4 | 0 | 10 | 19 |
+| annotations_generators | 10 | 6 | 0 | 4 | 0 | 10 | 17 |
 | annotations_methods | 0 | 0 | 0 | 0 | 0 | 10 | 2 |
 | annotations_typeexpr | 15 | 0 | 0 | 1 | 14 | 0 | 5 |
 | callables_annotation | 16 | 6 | 0 | 9 | 1 | 3 | 23 |
 | callables_kwargs | 42 | 0 | 0 | 3 | 39 | 1 | 58 |
-| callables_protocol | 17 | 2 | 0 | 7 | 8 | 6 | 34 |
-| callables_subtyping | 32 | 32 | 0 | 0 | 0 | 26 | 34 |
+| callables_protocol | 17 | 2 | 0 | 7 | 8 | 6 | 32 |
+| callables_subtyping | 32 | 32 | 0 | 0 | 0 | 26 | 33 |
 | classes_classvar | 19 | 4 | 0 | 12 | 3 | 0 | 20 |
 | classes_override | 7 | 5 | 0 | 1 | 1 | 0 | 7 |
-| constructors_call_init | 5 | 2 | 2 | 0 | 1 | 8 | 4 |
-| constructors_call_metaclass | 2 | 0 | 0 | 0 | 2 | 1 | 8 |
-| constructors_call_new | 2 | 1 | 0 | 0 | 1 | 9 | 10 |
+| constructors_call_init | 5 | 2 | 2 | 0 | 1 | 9 | 3 |
+| constructors_call_metaclass | 2 | 0 | 0 | 0 | 2 | 0 | 8 |
+| constructors_call_new | 2 | 1 | 0 | 0 | 1 | 11 | 10 |
 | constructors_call_type | 8 | 2 | 0 | 3 | 3 | 1 | 7 |
-| constructors_callable | 12 | 0 | 0 | 0 | 12 | 0 | 22 |
+| constructors_callable | 12 | 0 | 0 | 0 | 12 | 1 | 21 |
 | constructors_consistency | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
 | dataclasses_descriptors | 0 | 0 | 0 | 0 | 0 | 1 | 6 |
 | dataclasses_final | 5 | 1 | 0 | 2 | 2 | 1 | 2 |
@@ -171,12 +185,12 @@ not reached, as do a class body's refused statements.
 | dataclasses_postinit | 4 | 4 | 0 | 0 | 0 | 4 | 0 |
 | dataclasses_slots | 5 | 1 | 0 | 1 | 3 | 2 | 3 |
 | dataclasses_transform_class | 6 | 0 | 0 | 0 | 6 | 0 | 9 |
-| dataclasses_transform_converter | 9 | 0 | 0 | 0 | 9 | 2 | 6 |
+| dataclasses_transform_converter | 9 | 0 | 0 | 0 | 9 | 3 | 5 |
 | dataclasses_transform_field | 2 | 0 | 0 | 0 | 2 | 5 | 6 |
-| dataclasses_transform_func | 6 | 0 | 0 | 0 | 6 | 0 | 7 |
+| dataclasses_transform_func | 6 | 0 | 0 | 0 | 6 | 1 | 6 |
 | dataclasses_transform_meta | 6 | 0 | 0 | 1 | 5 | 0 | 8 |
 | dataclasses_usage | 12 | 11 | 0 | 0 | 1 | 14 | 6 |
-| directives_assert_type | 7 | 2 | 5 | 0 | 0 | 0 | 0 |
+| directives_assert_type | 7 | 6 | 1 | 0 | 0 | 0 | 0 |
 | directives_cast | 3 | 2 | 0 | 1 | 0 | 2 | 1 |
 | directives_deprecated | 12 | 8 | 0 | 3 | 1 | 3 | 4 |
 | directives_disjoint_base | 8 | 0 | 0 | 7 | 1 | 0 | 8 |
@@ -186,98 +200,98 @@ not reached, as do a class body's refused statements.
 | directives_type_ignore | 0 | 0 | 0 | 0 | 0 | 0 | 3 |
 | directives_type_ignore_file1 | 0 | 0 | 0 | 0 | 0 | 1 | 3 |
 | directives_type_ignore_file2 | 1 | 1 | 0 | 0 | 0 | 0 | 3 |
-| directives_version_platform | 3 | 1 | 0 | 0 | 2 | 1 | 0 |
+| directives_version_platform | 3 | 1 | 0 | 0 | 2 | 2 | 0 |
 | enums_behaviors | 3 | 0 | 2 | 0 | 1 | 0 | 4 |
 | enums_definition | 1 | 0 | 0 | 0 | 1 | 0 | 8 |
 | enums_expansion | 1 | 0 | 1 | 0 | 0 | 3 | 1 |
 | enums_member_names | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | enums_member_values | 2 | 1 | 0 | 0 | 1 | 1 | 9 |
 | enums_members | 7 | 0 | 0 | 5 | 2 | 1 | 19 |
-| exceptions_context_managers | 0 | 0 | 0 | 0 | 0 | 6 | 0 |
-| generics_base_class | 7 | 0 | 1 | 4 | 2 | 1 | 14 |
-| generics_basic | 18 | 8 | 1 | 5 | 4 | 4 | 18 |
-| generics_defaults | 6 | 0 | 0 | 4 | 2 | 4 | 19 |
-| generics_defaults_referential | 7 | 0 | 0 | 7 | 0 | 5 | 17 |
+| exceptions_context_managers | 0 | 0 | 0 | 0 | 0 | 10 | 0 |
+| generics_base_class | 7 | 1 | 0 | 4 | 2 | 1 | 14 |
+| generics_basic | 18 | 10 | 0 | 5 | 3 | 4 | 17 |
+| generics_defaults | 6 | 0 | 0 | 4 | 2 | 4 | 21 |
+| generics_defaults_referential | 7 | 0 | 0 | 7 | 0 | 5 | 18 |
 | generics_defaults_specialization | 2 | 0 | 0 | 1 | 1 | 0 | 10 |
 | generics_mixed_variance_inference | 3 | 0 | 0 | 3 | 0 | 0 | 4 |
 | generics_paramspec_basic | 7 | 5 | 0 | 2 | 0 | 0 | 5 |
 | generics_paramspec_components | 16 | 0 | 0 | 1 | 15 | 0 | 8 |
 | generics_paramspec_semantics | 9 | 0 | 0 | 3 | 6 | 1 | 10 |
 | generics_paramspec_specialization | 5 | 0 | 0 | 0 | 5 | 4 | 7 |
-| generics_paramspec_variance | 22 | 10 | 3 | 2 | 7 | 18 | 13 |
-| generics_scoping | 14 | 6 | 2 | 4 | 2 | 0 | 5 |
+| generics_paramspec_variance | 22 | 12 | 0 | 3 | 7 | 18 | 12 |
+| generics_scoping | 14 | 8 | 2 | 2 | 2 | 0 | 6 |
 | generics_self_advanced | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
 | generics_self_attributes | 2 | 0 | 0 | 0 | 2 | 0 | 1 |
 | generics_self_basic | 3 | 2 | 0 | 1 | 0 | 3 | 0 |
 | generics_self_protocols | 2 | 0 | 0 | 0 | 2 | 1 | 1 |
 | generics_self_usage | 11 | 3 | 0 | 5 | 3 | 5 | 4 |
 | generics_syntax_compatibility | 2 | 0 | 0 | 2 | 0 | 0 | 2 |
-| generics_syntax_declarations | 10 | 5 | 0 | 3 | 2 | 1 | 17 |
-| generics_syntax_infer_variance | 18 | 2 | 2 | 14 | 0 | 1 | 11 |
+| generics_syntax_declarations | 10 | 5 | 0 | 2 | 3 | 1 | 16 |
+| generics_syntax_infer_variance | 18 | 4 | 0 | 14 | 0 | 1 | 11 |
 | generics_syntax_scoping | 7 | 0 | 0 | 3 | 4 | 0 | 11 |
 | generics_type_erasure | 6 | 2 | 0 | 4 | 0 | 3 | 1 |
 | generics_typevartuple_args | 8 | 0 | 0 | 0 | 8 | 0 | 8 |
 | generics_typevartuple_basic | 14 | 1 | 0 | 4 | 9 | 0 | 12 |
-| generics_typevartuple_callable | 1 | 1 | 0 | 0 | 0 | 1 | 6 |
+| generics_typevartuple_callable | 1 | 1 | 0 | 0 | 0 | 1 | 4 |
 | generics_typevartuple_concat | 0 | 0 | 0 | 0 | 0 | 0 | 8 |
-| generics_typevartuple_overloads | 0 | 0 | 0 | 0 | 0 | 0 | 4 |
+| generics_typevartuple_overloads | 0 | 0 | 0 | 0 | 0 | 1 | 3 |
 | generics_typevartuple_specialization | 6 | 0 | 0 | 3 | 3 | 3 | 27 |
 | generics_typevartuple_unpack | 1 | 0 | 0 | 0 | 1 | 0 | 7 |
 | generics_typevartuple_variance | 26 | 0 | 0 | 23 | 3 | 0 | 25 |
-| generics_upper_bound | 4 | 1 | 1 | 0 | 2 | 0 | 3 |
-| generics_variance | 13 | 0 | 1 | 4 | 8 | 3 | 40 |
+| generics_upper_bound | 4 | 2 | 0 | 0 | 2 | 0 | 3 |
+| generics_variance | 13 | 0 | 0 | 5 | 8 | 3 | 40 |
 | generics_variance_inference | 24 | 12 | 0 | 9 | 3 | 8 | 12 |
-| historical_positional | 4 | 1 | 3 | 0 | 0 | 0 | 0 |
-| literals_interactions | 4 | 4 | 0 | 0 | 0 | 5 | 4 |
-| literals_literalstring | 9 | 3 | 2 | 2 | 2 | 0 | 3 |
+| historical_positional | 4 | 2 | 2 | 0 | 0 | 0 | 0 |
+| literals_interactions | 4 | 4 | 0 | 0 | 0 | 5 | 6 |
+| literals_literalstring | 9 | 3 | 2 | 2 | 2 | 1 | 3 |
 | literals_parameterizations | 17 | 3 | 0 | 14 | 0 | 1 | 11 |
 | literals_semantics | 4 | 3 | 0 | 0 | 1 | 0 | 4 |
-| namedtuples_define_class | 15 | 11 | 1 | 2 | 1 | 2 | 11 |
+| namedtuples_define_class | 15 | 12 | 0 | 2 | 1 | 2 | 11 |
 | namedtuples_define_functional | 9 | 4 | 0 | 0 | 5 | 1 | 0 |
 | namedtuples_type_compat | 2 | 2 | 0 | 0 | 0 | 2 | 1 |
 | namedtuples_usage | 8 | 5 | 0 | 3 | 0 | 0 | 2 |
 | narrowing_typeguard | 4 | 0 | 0 | 2 | 2 | 2 | 21 |
 | narrowing_typeis | 9 | 5 | 0 | 1 | 3 | 2 | 22 |
-| overloads_basic | 1 | 1 | 0 | 0 | 0 | 2 | 4 |
-| overloads_consistency | 2 | 2 | 0 | 0 | 0 | 0 | 8 |
-| overloads_definitions | 10 | 6 | 1 | 3 | 0 | 0 | 8 |
-| overloads_evaluation | 4 | 4 | 0 | 0 | 0 | 20 | 9 |
+| overloads_basic | 1 | 1 | 0 | 0 | 0 | 4 | 4 |
+| overloads_consistency | 2 | 2 | 0 | 0 | 0 | 2 | 6 |
+| overloads_definitions | 10 | 7 | 1 | 2 | 0 | 0 | 8 |
+| overloads_evaluation | 4 | 4 | 0 | 0 | 0 | 26 | 9 |
 | protocols_class_objects | 7 | 5 | 0 | 0 | 2 | 2 | 7 |
-| protocols_definition | 22 | 6 | 2 | 1 | 13 | 4 | 40 |
-| protocols_explicit | 6 | 3 | 1 | 0 | 2 | 0 | 16 |
-| protocols_generic | 9 | 0 | 0 | 2 | 7 | 3 | 15 |
+| protocols_definition | 22 | 7 | 1 | 1 | 13 | 4 | 40 |
+| protocols_explicit | 6 | 4 | 0 | 0 | 2 | 6 | 11 |
+| protocols_generic | 9 | 5 | 0 | 0 | 4 | 5 | 8 |
 | protocols_merging | 6 | 1 | 0 | 0 | 5 | 1 | 3 |
 | protocols_modules | 3 | 0 | 0 | 3 | 0 | 0 | 2 |
-| protocols_recursive | 0 | 0 | 0 | 0 | 0 | 0 | 4 |
+| protocols_recursive | 0 | 0 | 0 | 0 | 0 | 0 | 3 |
 | protocols_runtime_checkable | 6 | 4 | 0 | 2 | 0 | 2 | 8 |
-| protocols_self | 0 | 0 | 0 | 0 | 0 | 1 | 13 |
-| protocols_subtyping | 7 | 3 | 0 | 0 | 4 | 2 | 7 |
-| protocols_variance | 7 | 0 | 0 | 7 | 0 | 0 | 10 |
+| protocols_self | 0 | 0 | 0 | 0 | 0 | 0 | 7 |
+| protocols_subtyping | 7 | 7 | 0 | 0 | 0 | 8 | 2 |
+| protocols_variance | 7 | 0 | 6 | 0 | 1 | 0 | 5 |
 | qualifiers_annotated | 20 | 1 | 0 | 19 | 0 | 2 | 19 |
-| qualifiers_final_annotation | 28 | 9 | 3 | 9 | 7 | 5 | 3 |
+| qualifiers_final_annotation | 28 | 11 | 1 | 9 | 7 | 3 | 3 |
 | qualifiers_final_decorator | 10 | 6 | 0 | 0 | 4 | 0 | 6 |
-| specialtypes_any | 0 | 0 | 0 | 0 | 0 | 11 | 4 |
-| specialtypes_never | 3 | 0 | 1 | 1 | 1 | 2 | 9 |
+| specialtypes_any | 0 | 0 | 0 | 0 | 0 | 9 | 2 |
+| specialtypes_never | 3 | 1 | 0 | 1 | 1 | 2 | 9 |
 | specialtypes_none | 3 | 1 | 0 | 0 | 2 | 3 | 3 |
-| specialtypes_promotions | 1 | 1 | 0 | 0 | 0 | 1 | 1 |
+| specialtypes_promotions | 1 | 1 | 0 | 0 | 0 | 2 | 0 |
 | specialtypes_sentinels | 3 | 0 | 0 | 0 | 3 | 1 | 1 |
 | specialtypes_type | 9 | 0 | 0 | 6 | 3 | 3 | 18 |
-| tuples_type_compat | 24 | 7 | 2 | 3 | 12 | 6 | 18 |
+| tuples_type_compat | 24 | 10 | 0 | 3 | 11 | 5 | 17 |
 | tuples_type_form | 11 | 5 | 0 | 6 | 0 | 2 | 1 |
 | tuples_unpacked | 5 | 0 | 0 | 4 | 1 | 0 | 10 |
-| typeddicts_alt_syntax | 4 | 2 | 0 | 2 | 0 | 0 | 2 |
+| typeddicts_alt_syntax | 4 | 2 | 0 | 2 | 0 | 0 | 1 |
 | typeddicts_class_syntax | 6 | 4 | 0 | 2 | 0 | 1 | 4 |
 | typeddicts_extra_items | 27 | 1 | 0 | 8 | 18 | 0 | 36 |
 | typeddicts_final | 0 | 0 | 0 | 0 | 0 | 1 | 2 |
-| typeddicts_inheritance | 3 | 0 | 2 | 1 | 0 | 1 | 0 |
-| typeddicts_operations | 11 | 2 | 0 | 2 | 7 | 1 | 1 |
-| typeddicts_readonly | 6 | 0 | 2 | 0 | 4 | 0 | 4 |
+| typeddicts_inheritance | 3 | 2 | 0 | 1 | 0 | 1 | 0 |
+| typeddicts_operations | 11 | 7 | 0 | 3 | 1 | 0 | 0 |
+| typeddicts_readonly | 6 | 2 | 0 | 0 | 4 | 0 | 4 |
 | typeddicts_readonly_consistency | 7 | 7 | 0 | 0 | 0 | 5 | 3 |
-| typeddicts_readonly_inheritance | 11 | 2 | 0 | 3 | 6 | 0 | 14 |
+| typeddicts_readonly_inheritance | 11 | 4 | 0 | 3 | 4 | 0 | 13 |
 | typeddicts_readonly_kwargs | 1 | 0 | 0 | 0 | 1 | 0 | 4 |
 | typeddicts_readonly_update | 1 | 0 | 0 | 1 | 0 | 0 | 3 |
 | typeddicts_required | 4 | 0 | 0 | 4 | 0 | 6 | 2 |
 | typeddicts_type_consistency | 9 | 8 | 0 | 1 | 0 | 1 | 5 |
-| typeddicts_usage | 5 | 4 | 1 | 0 | 0 | 0 | 0 |
+| typeddicts_usage | 5 | 5 | 0 | 0 | 0 | 0 | 0 |
 | typeforms_typeform | 16 | 0 | 0 | 4 | 12 | 0 | 19 |
-| **total** (145 files) | 1130 | 309 | 42 | 335 | 444 | 317 | 1208 |
+| **total** (145 files) | 1130 | 355 | 21 | 325 | 429 | 347 | 1161 |
