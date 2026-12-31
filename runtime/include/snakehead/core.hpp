@@ -1514,7 +1514,8 @@ SNAKEHEAD_INLINE void store(const H* holder, snakehead::gc::Ref<T>& f, std::type
     (void)detail::only_shaded(v);
     if (!snakehead::gc::shared_at(holder)) [[likely]]
         reinterpret_cast<T*&>(f) = v;
-    else if (detail::published_before(v))   // (and no mark is under way, which would have to see what is overwritten)
+    // (while a mark is under way what is overwritten is marked: published_before() says no for an object then, but not for null)
+    else if ((v != nullptr || !snakehead::gc::shared_mark_under_way()) && detail::published_before(v))
         detail::word_ref(reinterpret_cast<std::uintptr_t&>(f)).store(reinterpret_cast<std::uintptr_t>(v), std::memory_order_release);
     else
         detail::store_shared_member(f, v);
