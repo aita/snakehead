@@ -498,7 +498,7 @@ The header form is the default ("The header form", above). Three changes came wi
   is compiled from there, so that its debug information does not name one program's build directory. The
   C++ of most standard modules is the same in every program, so a second program compiles its own
   files alone; the key holds all of the C++ and every option an object is keyed by.
-- <a id="the-library-of-a-development-build"></a>**The library of a development build** (`Library_files`, `Shared_library`; [check-cache.md](design/check-cache.md), section 7): the C++ of the standard modules is one text for
+- **The library of a development build** (`Library_files`, `Shared_library`; [check-cache.md](design/check-cache.md), section 7): the C++ of the standard modules is one text for
   all programs, made once from the library alone, all of it, its users unseen (`Semantic.Library_apart`). There are four texts: for a program with dynamic code or
   without, with `threading` or without. A build makes the program's C++ as ever, and then takes the shared text of each standard module whose header declares all that
   the module's header for this program does (`Cppgen.Declared`). One that does not, as where a class of the program's overrides a method, keeps the C++ of this program, and

@@ -39,7 +39,7 @@ A second `build` compiles only what changed.
 
 `snakehead prebuild` is for a CI image, an installer or a new checkout. Nothing needs it: what is missing is made at its first use.
 
-- It makes the C++ of the standard library that [development builds share](build.md#the-library-of-a-development-build), about a minute once for
+- It makes the C++ of the standard library that [development builds share](build.md#build-speed-the-header-form-by-default), about a minute once for
   each version of Snakehead. With `--objects` it compiles that C++ too, for the toolchain `--cc` names (some minutes): the first build
   of a program then compiles the program's own files alone. Modules that need a C library (`zlib`, `sqlite3`...) are left to the first build that uses them.
 - It checks packages and modules whole: `snakehead prebuild NAME...`, or without a name all on the project's paths (`build(paths=[...])` in

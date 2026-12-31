@@ -62,6 +62,25 @@ def includes(text: bytes) -> set[str]:
     return {m.decode() for m in re.findall(rb'^#include "([^"/]+)\.hpp"', text, re.M)}
 
 
+def outside(files: dict[str, bytes]) -> list[str]:
+    """The headers that a file includes and its unit does not import: a program that takes the unit would not have them."""
+    imports: dict[str, list[str]] = {}
+    for line in files["made"].decode().splitlines():
+        words = line.split()
+        if words[0] == "unit":
+            imports[words[1]] = words[2:]
+
+    def closure(unit: str, seen: set[str]) -> set[str]:
+        for d in imports.get(unit, []):
+            if d not in seen:
+                seen.add(d)
+                closure(d, seen)
+        return seen
+
+    return [f"{n} includes {sorted(more)}, which its unit does not import" for n, t in files.items() if n.endswith((".hpp", ".cpp"))
+            for more in [includes(t) - closure(n[:-4], {n[:-4]})] if more]
+
+
 class Library:
     def __init__(self, exe: Path, d: Path) -> None:
         self.exe, self.dir = exe, d
@@ -115,6 +134,7 @@ def main() -> int:
             for k in KINDS:
                 other = texts(dirs[1] / k)
                 failed += [f"{k}/{n} is another text the second time" for n in sorted(other.keys() | lib.files[k].keys()) if other.get(n) != lib.files[k].get(n)]
+            failed += [f"{k}: {wrong}" for k in KINDS for wrong in outside(lib.files[k])]
             here = str(ROOT).encode()
             failed += [f"{k}/{n} names the module that stands for the library's users" for k in KINDS for n, t in lib.files[k].items() if b"snk_library" in t]
             failed += [f"{k}/{n} names the directory it was made in" for k in KINDS for n, t in lib.files[k].items() if here in t or tmp.encode() in t]

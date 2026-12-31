@@ -22,7 +22,7 @@ Pages on other branches: `hir-check.md` (`claude/05-hir-check`), `ir-layers.md` 
 | 6: release from kept H2 | not built, as there is none |
 | 7: `app.exports` | **built**: `Driver.Given_out`, `vm --module --against` |
 
-**The shared C++ of the library** ([build.md](../build.md#the-library-of-a-development-build)). The plan was to give each analysis an open form (SC, remedy O) and so to have each module's text
+**The shared C++ of the library** ([build.md](../build.md#build-speed-the-header-form-by-default)). The plan was to give each analysis an open form (SC, remedy O) and so to have each module's text
 come out the same in every program. Built instead: the whole library is compiled once as a program of its own, all of it reached, and its text taken by every
 development build. What its users may do comes from a class in that program's first module, whose methods keep what they are given, call what is not known and
 raise what they like (`Driver.Shared_library.root_text`): it stands where a type parameter or a Protocol does, so the analyses that see a whole program find the worst by

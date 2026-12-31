@@ -200,7 +200,10 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
             ~hand_written_main:((not root) || project.main <> None)
             ~registered:(Lowering.Register_cpp.wanted project.register m) m) in
       (* (a module importing itself: no import of its own) *)
-      let out = { out with cppm = { out.cppm with imports = List.filter (fun i -> i <> m.mod_name) out.cppm.imports } } in
+      (* (nor, in the library compiled apart, one of the first module: with threads a module imports one whose class its Protocols meet, and
+         names nothing of it, which Shared_library.make makes sure of) *)
+      let left i = i = m.mod_name || (!Semantic.Library_apart.building && i = p.root.mod_name) in
+      let out = { out with cppm = { out.cppm with imports = List.filter (fun i -> not (left i)) out.cppm.imports } } in
       let imports = List.filter (fun i -> List.mem i names && i <> m.mod_name) out.cppm.imports in
       (m, out, imports)) p.modules in
   let module_imports = List.map (fun ((m : Hir.module_), _, imports) -> (m.mod_name, imports)) lowered in
@@ -411,6 +414,8 @@ let take_shared ~root_dir (lib : Library_files.t) (g : generated) =
   List.iter (fun (m, u) -> if Hashtbl.mem std u then Hashtbl.replace std m ()) g.owners;
   let imports_in is n = Option.value (List.assoc_opt n is) ~default:[] in
   let natives n = List.exists (fun (l : Native.t) -> List.mem n l.modules) Native.libraries in
+  (* (a C library, or C functions of the system's, which a build has only for the modules that the program itself has) *)
+  let needs_c n = natives n || contains (Option.value (Library_files.file lib n ".cpp") ~default:"") "snakehead_ffi_" in
   let own = Hashtbl.create 16 in   (* those that keep it, and why *)
   let keep n why = if not (Hashtbl.mem own n) then (Hashtbl.replace own n why; true) else false in
   Hashtbl.iter (fun n () ->
@@ -424,7 +429,7 @@ let take_shared ~root_dir (lib : Library_files.t) (g : generated) =
         if List.assoc_opt n lib.members <> List.assoc_opt n g.owners then ignore (keep n "its import cycle is another")) std;
   let rec spread () =
     let more = Hashtbl.fold (fun n () more ->
-        let bad d = Hashtbl.mem own d || (not (Hashtbl.mem std d) && natives d) in
+        let bad d = Hashtbl.mem own d || (not (Hashtbl.mem std d) && needs_c d) in
         let unit = match List.assoc_opt n g.owners with
           | Some u -> u :: List.filter_map (fun (m, u') -> if u' = u then Some m else None) g.owners
           | None -> List.filter_map (fun (m, u) -> if u = n then Some m else None) g.owners in
@@ -442,7 +447,7 @@ let take_shared ~root_dir (lib : Library_files.t) (g : generated) =
     end in
   Hashtbl.iter (fun n () -> if not (Hashtbl.mem own n) then take n) std;
   (* (one that only the shared text imports may come to one that keeps its own) *)
-  if Hashtbl.fold (fun n () bad -> bad || Hashtbl.mem own n || (not (Hashtbl.mem std n) && natives n)) taken false then (g, own)
+  if Hashtbl.fold (fun n () bad -> bad || Hashtbl.mem own n || (not (Hashtbl.mem std n) && needs_c n)) taken false then (g, own)
   else begin
     let is_taken n = Hashtbl.mem taken n in
     let units = List.filter (fun (n, _) -> is_taken n) lib.units in
@@ -478,7 +483,7 @@ let may_share ~modules (project : Semantic.Project.t) =
   library_setting () <> Some "0" && not modules && project.main = None && project.runner = None && project.entry = None && project.register = Reg_none
   && !Syntax.Int_mode.bigint && !Syntax.Int_mode.eager_free && not !Syntax.Int_mode.assert_ranges && not !Semantic.Relations.host_threads
   && !Semantic.Context.test_names = None && !Opt.off = [] && (match Semantic.Value_classes.setting () with None | Some "check" -> true | Some _ -> false)
-  && Sys.getenv_opt "SNAKEHEAD_SHADOW_STACK" = None && not !Semantic.Ffi.web && not (Semantic.Project.has_host project)
+  && Sys.getenv_opt "SNAKEHEAD_SHADOW_STACK" = None && not !Semantic.Ffi.web && not (Semantic.Project.has_host project) && Semantic.Project.has_files project
 
 (* [generate] for such a program: its own C++, the library's shared *)
 let generate_shared ?(explain = false) ~file make =
