@@ -99,7 +99,7 @@ let begins_nothing ~known (b : stmt list) =
       let rec generates (c : cls) = c.dataclass || List.exists generates c.subclasses in
       let rec above (c : cls) = c :: (match c.base with Some b -> above b | None -> []) in
       List.for_all (fun (c : cls) -> c.ckind = CKPlain && not c.value && c.chost = None && not c.cbuiltin && not c.dataclass) (above c)
-      && not (generates c) && Runtime_calls.runtime_dunder (generic_of c) "__eq__" = []
+      && not (generates c) && List.for_all (fun n -> Runtime_calls.runtime_dunder (generic_of c) n = []) [ "__eq__"; "__ne__" ]
     | _ -> false in
   let sequence = function TList _ | TArray _ | TTuple _ | TTupleOf _ | TStr | TBytes -> true | _ -> false in
   let sized = function TDict _ | TSet _ | TFrozenSet _ | TByteArray -> true | t -> sequence t in
