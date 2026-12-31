@@ -709,7 +709,7 @@ class EnumClass:
                 if is_made(x):
                     raise SourceError(loc, f"a method as an Enum's member ({n}) is not supported yet")
                 self.made.append(("member", n, x, loc))
-            case Name(x) if not self.is_known(x):  # (a function is a method, as CPython sees by its __get__)
+            case Name(other) if not self.is_known(other):  # (a function is a method, as CPython sees by its __get__)
                 self.made.append(("member", n, self.hook(At(loc), "_checked_", [v]), loc))
             case Attribute():
                 self.made.append(("member", n, self.hook(At(loc), "_checked_", [v]), loc))
