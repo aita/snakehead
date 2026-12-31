@@ -107,8 +107,24 @@ held by value as if it had none, if no variable, field, parameter or result of t
 Both change types alone, and the second check says whether they are right: a `Point` where another class's method asks for an `Ordered` is an error there, and
 the program is checked once more with the other classes as values, without those that have a base.
 
-are-we-fast-yet's CD with hints, whose tree of aircraft and voxels is such code, in instructions of one iteration: 37.1M to 23.9M. (With
-integers and collections as on `claude/05-typed-speed` and `claude/05-gc-speed`: 29.9M to 16.6M, 1.6 times the C++ program's, and 1.3 times its time.)
+are-we-fast-yet's CD with hints, whose tree of aircraft and voxels is such code, in instructions of one iteration: 37.1M to 23.9M.
+
+## Objects taken apart
+
+An object of any fields, lists and other objects among them, need not be made at all where it is only read (`split_objects.ml`; built 2026-12-31). Two places:
+
+- **A result.** Every `return` of a function makes an object of one class, `return Result(True, node)`, and each call of it in the program is
+  `x = f(...)` with a local `x` that is only read by its fields, or drops the result. The function gives a tuple of the fields, and `x` is a local for each.
+- **A local.** `x = C(...)` with such an `x` is a local for each field.
+
+The class has an `__init__` that only copies its parameters, or is a plain `@dataclass`; it has no base, no subclass and none of the methods in the table
+above, and is defined in the function's module. For a local it is not generic. `x` is bound once in its function, before its reads and in their block or one around it; no nested function or
+lambda names it, and no field of it is stored. The function has no decorator, is no generator, overrides nothing and is not overridden, and is never used as a value. Anything else leaves the object as it is.
+
+This too is written into the tree for the second check, and left out first where that check fails. `SNAKEHEAD_SPLIT_OBJECTS=off` turns it off, `=show` prints what is taken apart.
+
+CD with hints makes a `_InsertResult` for each insertion. With integers and collections as on `claude/05-typed-speed` and `claude/05-gc-speed`, the mean of ten iterations:
+18.6M instructions with values alone, 16.7M with this too, 1.6 times the C++ program's 10.3M. Its time was 1.05 to 1.5 times C++'s on a shared machine.
 
 ## Size
 

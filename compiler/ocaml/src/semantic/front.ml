@@ -4262,7 +4262,8 @@ and load_program_once ~first ~again ~project source : program =
           | _ -> None) u.ast.body) units in
   (* the ordinary classes held by value: none in the first check, which finds them (Value_classes) *)
   let by_value = Value_classes.current in
-  let tree (u : Infer.unit_in) = Value_classes.rewrite !by_value { cname = u.cname; ast = Infer.apply inferred u } in
+  let split = ref Split_objects.nothing in
+  let tree (u : Infer.unit_in) = Value_classes.rewrite !by_value (Split_objects.rewrite !split { cname = u.cname; ast = Infer.apply inferred u }) in
   (* a function whose hints have several forms is written in its first; where the checker
      rejects it inside the function, in the next *)
   let rec attempt () =
@@ -4303,28 +4304,33 @@ and load_program_once ~first ~again ~project source : program =
       let choose based = Syntax.Timing.phase "value classes" (fun () ->
           Value_classes.choose ~based p trees) in
       let plan = choose true in
-      if plan.names = [] then p
+      let apart (plan : Value_classes.plan) = if Sys.getenv_opt "SNAKEHEAD_SPLIT_OBJECTS" = Some "off" then Split_objects.nothing else Split_objects.choose p trees plan.names in
+      let parts = apart plan in
+      if Sys.getenv_opt "SNAKEHEAD_SPLIT_OBJECTS" = Some "show" then List.iter prerr_endline (Split_objects.lines parts);
+      if plan.names = [] && Split_objects.is_empty parts then p
       else begin
         (* checked again with them; what the program is warned for is the first check's *)
         let warnings = !Syntax.Diag.warnings and file = !Syntax.Diag.file in
-        let checked_with plan =
+        let checked_with ?(parts = Split_objects.nothing) plan =
           by_value := plan;
+          split := parts;
           (* (numbered on from the check before: the analyses keep tables by these numbers) *)
           let _, _, _, gens = !snapshot in
           snapshot := (!next_id, !next_site, Context.pctx.var_count, gens);
           checked () in
-        (* (one that fails: without the classes that have a base, then without any) *)
-        let rec tried (plan : Value_classes.plan) = match checked_with plan with
+        (* (one that fails: without the objects taken apart, without the classes that have a base, then without any) *)
+        let rec tried ?(parts = Split_objects.nothing) (plan : Value_classes.plan) = match checked_with ~parts plan with
           | p -> p
           | exception ((Syntax.Diag.Error _ | Failure _) as e) when Value_classes.setting () <> Some "check" ->
             Syntax.Diag.file := file;
+            if not (Split_objects.is_empty parts) then tried plan else
             let rest = if plan.based = [] then Value_classes.nothing else choose false in
             if rest.names <> [] then tried rest
             else begin
               Value_classes.gave_up (match e with Syntax.Diag.Error (_, m) | Failure m -> m | _ -> "");
               checked_with Value_classes.nothing
             end in
-        let p = tried plan in
+        let p = tried ~parts plan in
         Syntax.Diag.warnings := warnings;
         p
       end
