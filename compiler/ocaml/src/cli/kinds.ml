@@ -79,7 +79,7 @@ let refuse ~file ~without name why =
 let no_fixed_int = "the register VM has Python's int only: --int 64, 32 or native (build(int=...) in the project file) is of programs compiled to C++"
 
 (* The program's image, or the error of what the register VM has not (before anything is written); and the C++ glue of a
-   host whose functions it calls, where [host] says that the VM is built with it (Vm_cmd.compile_file). [program]:
+   host whose functions it calls, where [host] says that a VM is built with it (Vm_cmd.compile_file). [program]:
    [file]'s program, read back from its HIR's JSON; [board]: the image is for a board's firmware. *)
 let image ?program ~host ~board ~without ~(project : Semantic.Project.t) file =
   if not !Syntax.Int_mode.bigint then failwith no_fixed_int;

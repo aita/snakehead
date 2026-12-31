@@ -481,7 +481,8 @@ def tell_end(pid: int, fd: int) -> None:
 def open_shell(command: bytes) -> tuple[int, int, int]:
     out_r, out_w = pipe()
     in_r, in_w = pipe()
-    pid = create_process(b"/bin/sh", [b"/bin/sh", b"-c", command], in_r, out_w, 2)
+    shell = [b"cmd.exe", b"/c", command] if ocaml_rt.sys_win32() else [b"/bin/sh", b"-c", command]
+    pid = create_process(shell[0], shell, in_r, out_w, 2)
     close(in_r)
     close(out_w)
     return (pid, out_r, in_w)

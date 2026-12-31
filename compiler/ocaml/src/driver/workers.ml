@@ -9,7 +9,7 @@
 
 exception Failed
 
-type 'a t =
+type t =
   | Alone
   | Parent of { pids : int list; from_ : in_channel list; to_ : out_channel list }
   | Worker of { mine : int -> bool; from_parent : in_channel; to_parent : out_channel }
@@ -46,8 +46,9 @@ let room () =
   | Some free, Some mine when mine > 0 -> free * 6 / 10 / (mine * 3 / 4 + 1)
   | _ -> max_int
 
-let start ~count (weights : int array) =
-  let count = min (min count (Array.length weights)) (room ()) in
+(* [weights] as above; [alone]: no workers, whatever there is to do *)
+let start ~alone ~count (weights : int array) =
+  let count = if alone then 1 else min (min count (Array.length weights)) (room ()) in
   if Sys.win32 || count < 2 || Array.fold_left ( + ) 0 weights < from then Alone
   else begin
     let owner = share ~count weights in
@@ -89,17 +90,32 @@ let gather t : (int * 'b) list = match t with
      with End_of_file | Failure _ | Sys_error _ -> finish t; raise Failed)
   | Alone | Worker _ -> invalid_arg "Workers.gather"
 
-(* [xs i] of each of its modules sent, and what all workers sent come back; the parent passes it on *)
-let exchange t (n : int) (x : int -> 'b) : (int * 'b) list = match t with
+(* [x i] of each of [n] modules: each worker sends that of its own, and all come back to each; the parent passes them on *)
+let in_order all = List.map snd (List.sort (fun (a, _) (b, _) -> Int.compare a b) all)
+let exchange t (n : int) (x : int -> 'b) : 'b list = match t with
   | Worker { mine; from_parent; to_parent } ->
     send to_parent (List.filter_map (fun i -> if mine i then Some (i, x i) else None) (List.init n Fun.id));
-    (Marshal.from_channel from_parent : (int * 'b) list)
+    in_order (Marshal.from_channel from_parent : (int * 'b) list)
   | Parent { to_; _ } ->
     let all = gather t in
     (try List.iter (fun oc -> send oc all) to_ with Sys_error _ -> finish t; raise Failed);
-    all
-  | Alone -> List.init n (fun i -> (i, x i))
+    in_order all
+  | Alone -> List.init n x
 
-(* A worker's part, [f], which does not come back: it ends without what this process would do at its end *)
-let worker f =
-  (try f (); flush_all (); Unix._exit 0 with _ -> Unix._exit 1)
+(* [x i] of each of [n] modules, from the workers, whose work ends here: a worker does not come back, and ends without what
+   this process would do at its end. *)
+let results t (n : int) (x : int -> 'b) : 'b list = match t with
+  | Alone -> List.init n x
+  | Worker { mine; to_parent; _ } ->
+    (try send to_parent (List.filter_map (fun i -> if mine i then Some (i, x i) else None) (List.init n Fun.id)); flush_all (); Unix._exit 0
+     with _ -> Unix._exit 1)
+  | Parent _ ->
+    let all = gather t in
+    finish t;
+    in_order all
+
+(* [f], which starts workers unless it is told to be alone; and again, alone, where one of them failed *)
+let or_alone f =
+  try f ~alone:false with
+  | _ when !in_worker -> Unix._exit 1
+  | Failed -> f ~alone:true

@@ -229,10 +229,10 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
       (out, imports) in
   let modules_ = Array.of_list p.modules in
   (* each module's C++ in full, its parts printed: here, or by processes that share the modules (Workers) *)
-  let rec all ~alone =
+  Workers.or_alone @@ fun ~alone ->
   let workers =
-    if alone || modules || cycles <> [] || !Syntax.Timing.enabled || Option.is_some !on_trees || project.register <> Reg_none then Workers.Alone
-    else Workers.start ~count:(Jobs.default_count ()) (Array.map (fun (m : Hir.module_) -> String.length m.source) modules_) in
+    let alone = alone || modules || cycles <> [] || !Syntax.Timing.enabled || Option.is_some !on_trees || project.register <> Reg_none in
+    Workers.start ~alone ~count:(Jobs.default_count ()) (Array.map (fun (m : Hir.module_) -> String.length m.source) modules_) in
   let made = Hashtbl.create 64 in   (* (the modules lowered in this process) *)
   let told =
     let tell i =
@@ -241,7 +241,6 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
       Hashtbl.replace made i out;
       (imports, Cppgen.Spelling.module_of ~ns:(Hir.namespace_of m.mod_name) out.Lowering.Decls.cppm, out.main_cpp) in
     Workers.exchange workers (Array.length modules_) tell in
-  let told = List.map snd (List.sort (fun (a, _) (b, _) -> Int.compare a b) told) in
   let nothing = { Cppgen.Cpp.header = []; pragma_once = false; includes = []; local_includes = []; module_name = None; imports = []; decls = []; names = [] } in
   let lowered = List.mapi (fun i (imports, _, main_cpp) ->
       let out = match Hashtbl.find_opt made i with
@@ -344,15 +343,7 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
       (* the source map's sections: the records' numbers are this process's *)
       let maps = List.map (fun (cpp_name, text, records) -> Lowering.Decls.source_map m ~cpp_name ~thunks:(Lowering.Dyn_conv.thunk_lines text) records) files in
       (List.map (fun (name, text, _) -> (name, text)) files, maps, interface) in
-  let printed = match workers with
-    | Workers.Alone -> List.mapi (fun i _ -> print i) lowered
-    | Workers.Worker { mine; to_parent; _ } ->
-      Workers.worker (fun () ->
-          Workers.send to_parent (List.filter_map (fun i -> if mine i then Some (i, print i) else None) (List.init (Array.length modules_) Fun.id)))
-    | Workers.Parent _ ->
-      let all = Workers.gather workers in
-      Workers.finish workers;
-      List.map snd (List.sort (fun (a, _) (b, _) -> Int.compare a b) all) in
+  let printed = Workers.results workers (Array.length modules_) print in
   let outs = List.map2 (fun (m, out, imports) (files, maps, interface) -> (m, maps, files, imports, out, interface)) lowered printed in
   (* each cycle's unit: its members' interfaces (or headers) merged (Cppgen.Cycle_unit) *)
   let cycle_units = List.map (fun (u, (ms : Hir.module_ list)) ->
@@ -452,9 +443,4 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
                              (* a member's forwarding module is `export module n; export import u;` *)
                              | Some u when not (List.mem_assoc n cycles) -> (n, [ u ])
                              | Some _ | None -> (n, Option.value (Hashtbl.find_opt interface_imports_of n) ~default:[])) order);
-    root_name = p.root.mod_name; functions; facts } in
-  try all ~alone:false with
-  | _ when !Workers.in_worker -> Unix._exit 1
-  | Workers.Failed -> all ~alone:true
-
-
+    root_name = p.root.mod_name; functions; facts }

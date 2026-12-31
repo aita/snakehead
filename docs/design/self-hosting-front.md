@@ -44,5 +44,5 @@ OCaml gives its programs a stack of a gigabyte. The translated compiler's `main`
 
 ## What is not done
 
-- **Windows**: `snk_os.cpp` has the functions of POSIX systems alone.
+- **Windows**: `snk_os.cpp` has its half for Windows, which was compiled (MinGW) and not run.
 - **Link-time optimisation**: the build turns it off (`SNAKEHEAD_LTO=0`), for its link was not tried.

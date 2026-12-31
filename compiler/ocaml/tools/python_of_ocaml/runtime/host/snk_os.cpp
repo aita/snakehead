@@ -14,8 +14,14 @@
 #include "snakehead/snakehead.hpp"
 
 #if defined(_WIN32)
+#if !defined(NOMINMAX)
+#define NOMINMAX
+#endif
 #include <windows.h>
 #include <io.h>
+#include <algorithm>
+#include <map>
+#include <mutex>
 #else
 #include <fcntl.h>
 #include <poll.h>
@@ -61,6 +67,18 @@ std::string latin1_of(std::string_view bytes)
             r.push_back(static_cast<char>(0xc0 | c >> 6));
             r.push_back(static_cast<char>(0x80 | (c & 0x3f)));
         }
+    }
+    return r;
+}
+
+std::vector<std::string> texts(std::string_view all)
+{
+    std::vector<std::string> r;
+    const std::string b = bytes_of(all);
+    for (std::size_t at = 0; at < b.size();) {
+        const std::size_t end = b.find('\0', at);
+        r.push_back(b.substr(at, end - at));
+        at = end + 1;
     }
     return r;
 }
@@ -118,17 +136,6 @@ std::int64_t signal_number(std::string_view name) noexcept
 #if !defined(_WIN32)
 
 namespace {
-std::vector<std::string> texts(std::string_view all)
-{
-    std::vector<std::string> r;
-    const std::string b = bytes_of(all);
-    for (std::size_t at = 0; at < b.size();) {
-        const std::size_t end = b.find('\0', at);
-        r.push_back(b.substr(at, end - at));
-        at = end + 1;
-    }
-    return r;
-}
 std::vector<char*> pointers(std::vector<std::string>& of)
 {
     std::vector<char*> r;
@@ -307,7 +314,385 @@ void console_signals(bool) noexcept {}
 void console_utf8(bool) noexcept {}
 
 #else
-#error "snk_os.cpp: Windows is not written yet (docs/design/self-hosting-front.md)"
+
+namespace {
+// The error of the last call of Windows, as an errno less its sign
+std::int64_t failed(DWORD error = GetLastError()) noexcept
+{
+    switch (error) {
+    case ERROR_FILE_NOT_FOUND:
+    case ERROR_PATH_NOT_FOUND:
+        return -ENOENT;
+    case ERROR_ACCESS_DENIED:
+    case ERROR_SHARING_VIOLATION:
+        return -EACCES;
+    case ERROR_LOCK_VIOLATION:
+        return -EAGAIN;
+    case ERROR_INVALID_PARAMETER:
+    case ERROR_INVALID_HANDLE:
+        return -EINVAL;
+    default:
+        return -EIO;
+    }
+}
+
+std::wstring wide(std::string_view text)
+{
+    const int n = MultiByteToWideChar(CP_UTF8, 0, text.data(), static_cast<int>(text.size()), nullptr, 0);
+    std::wstring r(static_cast<std::size_t>(n), L'\0');
+    MultiByteToWideChar(CP_UTF8, 0, text.data(), static_cast<int>(text.size()), r.data(), n);
+    return r;
+}
+
+std::string utf8(std::wstring_view text)
+{
+    const int n = WideCharToMultiByte(CP_UTF8, 0, text.data(), static_cast<int>(text.size()), nullptr, 0, nullptr, nullptr);
+    std::string r(static_cast<std::size_t>(n), '\0');
+    WideCharToMultiByte(CP_UTF8, 0, text.data(), static_cast<int>(text.size()), r.data(), n, nullptr, nullptr);
+    return r;
+}
+
+// An argument as a program's start takes its line apart (CommandLineToArgvW): in quotes where it has a blank or a quote,
+// a quote after a backslash, and each backslash before a quote twice
+void add_argument(std::wstring& line, const std::wstring& a)
+{
+    if (!line.empty())
+        line.push_back(L' ');
+    if (!a.empty() && a.find_first_of(L" \t\n\v\"") == std::wstring::npos) {
+        line += a;
+        return;
+    }
+    line.push_back(L'"');
+    std::size_t slashes = 0;
+    for (const wchar_t c : a) {
+        if (c == L'\\') {
+            ++slashes;
+            continue;
+        }
+        line.append(c == L'"' ? 2 * slashes + 1 : slashes, L'\\');
+        slashes = 0;
+        line.push_back(c);
+    }
+    line.append(2 * slashes, L'\\');
+    line.push_back(L'"');
+}
+
+HANDLE handle_of(std::int64_t file) noexcept
+{
+    return reinterpret_cast<HANDLE>(_get_osfhandle(static_cast<int>(file)));
+}
+
+// The processes started and not waited for yet: a number is another process's once its handle is closed
+std::mutex of_children;
+std::map<std::int64_t, HANDLE> children;
+
+HANDLE child(std::int64_t process, bool take)
+{
+    const std::lock_guard<std::mutex> held(of_children);
+    const auto it = children.find(process);
+    if (it == children.end())
+        return nullptr;
+    const HANDLE h = it->second;
+    if (take)
+        children.erase(it);
+    return h;
+}
+
+// What SIGINT does (set_signal): Ctrl-C comes on a thread of its own
+std::atomic<int> interrupt{0};
+BOOL WINAPI on_control(DWORD what)
+{
+    if (what != CTRL_C_EVENT || interrupt.load() == 0)
+        return FALSE;
+    if (interrupt.load() == 2)
+        came.fetch_or(std::uint64_t{1} << SIGINT);
+    return TRUE;
+}
+
+DWORD saved_in, saved_out;
+UINT saved_cp;
+
+// Whether the console's next events have a character ReadConsoleW gives; those before it that have none (a key let go, the
+// mouse, the focus, a new size) are taken out, since they too end a wait for the console, and ReadConsoleW would then wait
+// for a key
+bool character_waits(HANDLE in) noexcept
+{
+    INPUT_RECORD r;
+    DWORD n = 0;
+    while (PeekConsoleInputW(in, &r, 1, &n) && n == 1) {
+        if (r.EventType == KEY_EVENT && r.Event.KeyEvent.uChar.UnicodeChar != 0 &&
+            (r.Event.KeyEvent.bKeyDown || r.Event.KeyEvent.wVirtualKeyCode == VK_MENU))   // (Alt and digits: given as Alt goes up)
+            return true;
+        if (!ReadConsoleInputW(in, &r, 1, &n))
+            return false;
+    }
+    return false;
+}
+}  // namespace
+
+std::int64_t spawn(std::string_view program, std::string_view arguments, std::string_view environment, std::int64_t input,
+                   std::int64_t output, std::int64_t errors) noexcept
+{
+    const std::wstring name = wide(bytes_of(program));
+    // (looked for in PATH, with .exe where it has no extension; a path is as it is)
+    std::wstring path(32768, L'\0');
+    const DWORD n = SearchPathW(nullptr, name.c_str(), L".exe", static_cast<DWORD>(path.size()), path.data(), nullptr);
+    if (n == 0 || n >= path.size())
+        return -ENOENT;
+    path.resize(n);
+    std::wstring line;
+    for (const std::string& a : texts(arguments))
+        add_argument(line, wide(a));
+    // (sorted without regard to case, as Windows has it)
+    std::vector<std::wstring> variables;
+    for (const std::string& v : texts(environment))
+        variables.push_back(wide(v));
+    std::sort(variables.begin(), variables.end(), [](const std::wstring& a, const std::wstring& b) { return _wcsicmp(a.c_str(), b.c_str()) < 0; });
+    std::wstring block;
+    for (const std::wstring& v : variables)
+        block.append(v).push_back(L'\0');
+    block.push_back(L'\0');
+    // (these three alone are the process's, each a copy that can be inherited)
+    HANDLE given[3] = {handle_of(input), handle_of(output), handle_of(errors)}, own[3] = {};
+    for (int k = 0; k < 3; ++k)
+        DuplicateHandle(GetCurrentProcess(), given[k], GetCurrentProcess(), &own[k], 0, TRUE, DUPLICATE_SAME_ACCESS);
+    std::vector<HANDLE> inherited;
+    for (const HANDLE h : own)
+        if (h != nullptr)
+            inherited.push_back(h);
+    SIZE_T size = 0;
+    InitializeProcThreadAttributeList(nullptr, 1, 0, &size);
+    std::vector<char> room(size);
+    STARTUPINFOEXW start{};
+    start.StartupInfo.cb = sizeof start;
+    start.StartupInfo.dwFlags = STARTF_USESTDHANDLES;
+    start.StartupInfo.hStdInput = own[0];
+    start.StartupInfo.hStdOutput = own[1];
+    start.StartupInfo.hStdError = own[2];
+    start.lpAttributeList = reinterpret_cast<LPPROC_THREAD_ATTRIBUTE_LIST>(room.data());
+    PROCESS_INFORMATION made{};
+    std::int64_t r = 0;
+    if (!InitializeProcThreadAttributeList(start.lpAttributeList, 1, 0, &size))
+        r = failed();
+    else {
+        if (!UpdateProcThreadAttribute(start.lpAttributeList, 0, PROC_THREAD_ATTRIBUTE_HANDLE_LIST, inherited.data(), inherited.size() * sizeof(HANDLE), nullptr, nullptr) ||
+            !CreateProcessW(path.c_str(), line.data(), nullptr, nullptr, TRUE, CREATE_UNICODE_ENVIRONMENT | EXTENDED_STARTUPINFO_PRESENT, block.data(), nullptr, &start.StartupInfo, &made))
+            r = failed();
+        DeleteProcThreadAttributeList(start.lpAttributeList);
+    }
+    for (const HANDLE h : inherited)
+        CloseHandle(h);
+    if (r != 0)
+        return r;
+    CloseHandle(made.hThread);
+    const std::lock_guard<std::mutex> held(of_children);
+    children[made.dwProcessId] = made.hProcess;
+    return made.dwProcessId;
+}
+
+std::int64_t wait(std::int64_t process, bool block) noexcept
+{
+    const HANDLE h = child(process, false);
+    if (h == nullptr)
+        return -ECHILD;
+    // (a while at a time: a Ctrl-C that the program keeps ends the wait, as a signal does elsewhere)
+    for (;;) {
+        const DWORD r = WaitForSingleObject(h, block ? 100 : 0);
+        if (r == WAIT_OBJECT_0)
+            break;
+        if (r != WAIT_TIMEOUT)
+            return failed();
+        if (!block)
+            return 0;
+        if (came.load() != 0)
+            return -EINTR;
+    }
+    DWORD code = 0;
+    GetExitCodeProcess(h, &code);
+    child(process, true);
+    CloseHandle(h);
+    return 1 + 256 * static_cast<std::int64_t>(code);
+}
+
+void tell_end(std::int64_t process, std::int64_t to) noexcept
+{
+    const HANDLE h = child(process, true);
+    std::thread([process, to, h] {
+        DWORD code = 255;
+        if (h != nullptr) {
+            WaitForSingleObject(h, INFINITE);
+            GetExitCodeProcess(h, &code);
+            CloseHandle(h);
+        }
+        char line[64];
+        std::snprintf(line, sizeof line, "%lld %lu %lld", static_cast<long long>(process), static_cast<unsigned long>(code), static_cast<long long>(now_us()));
+        std::string record(line);
+        record.resize(32, ' ');
+        _write(static_cast<int>(to), record.data(), 32);
+    }).detach();
+}
+
+std::int64_t kill(std::int64_t process, std::int64_t signal) noexcept
+{
+    if (signal != 9)
+        return -EINVAL;
+    const HANDLE h = OpenProcess(PROCESS_TERMINATE, FALSE, static_cast<DWORD>(process));
+    if (h == nullptr)
+        return failed();
+    const std::int64_t r = TerminateProcess(h, 1) ? 0 : failed();
+    CloseHandle(h);
+    return r;
+}
+
+std::int64_t set_signal(std::int64_t signal, std::int64_t action) noexcept
+{
+    if (signal != SIGINT)
+        return -EINVAL;
+    static const BOOL installed = SetConsoleCtrlHandler(on_control, TRUE);
+    (void)installed;
+    return interrupt.exchange(static_cast<int>(action));
+}
+
+std::int64_t lock(std::int64_t file, bool wait) noexcept
+{
+    OVERLAPPED at{};
+    return LockFileEx(handle_of(file), LOCKFILE_EXCLUSIVE_LOCK | (wait ? 0 : LOCKFILE_FAIL_IMMEDIATELY), 0, MAXDWORD, MAXDWORD, &at) ? 0 : failed();
+}
+
+// (a pipe's reader asks readable() first: nothing to set)
+std::int64_t set_nonblock(std::int64_t) noexcept { return 0; }
+
+std::int64_t readable(std::int64_t file, double seconds) noexcept
+{
+    const HANDLE h = handle_of(file);
+    if (GetFileType(h) != FILE_TYPE_PIPE)
+        return 1;
+    const ULONGLONG until = GetTickCount64() + static_cast<ULONGLONG>(seconds * 1000);
+    for (;;) {
+        DWORD there = 0;
+        // (a pipe whose writer is gone: a read says so)
+        if (!PeekNamedPipe(h, nullptr, 0, nullptr, &there, nullptr) || there > 0)
+            return 1;
+        if (GetTickCount64() >= until)
+            return 0;
+        Sleep(1);
+    }
+}
+
+std::string_view executable() noexcept
+{
+    static const std::string path = [] {
+        std::wstring r(32768, L'\0');
+        r.resize(GetModuleFileNameW(nullptr, r.data(), static_cast<DWORD>(r.size())));
+        return latin1_of(utf8(r));
+    }();
+    return path;
+}
+
+namespace {
+struct Start {
+    void (*entry)();
+    int argc;
+    char** argv;
+    int code;
+};
+DWORD WINAPI begin(void* p)
+{
+    Start& s = *static_cast<Start*>(p);
+    s.code = snakehead::run_main(s.entry, s.argc, s.argv);
+    return 0;
+}
+}  // namespace
+
+int run(void (*entry)(), int argc, char** argv, const char*) noexcept
+{
+    Start s{entry, argc, argv, 1};
+    const HANDLE thread = CreateThread(nullptr, std::size_t{1} << 30, begin, &s, STACK_SIZE_PARAM_IS_A_RESERVATION, nullptr);
+    if (thread == nullptr)
+        begin(&s);
+    else {
+        WaitForSingleObject(thread, INFINITE);
+        CloseHandle(thread);
+    }
+    return s.code;
+}
+
+std::int64_t terminal_size() noexcept
+{
+    CONSOLE_SCREEN_BUFFER_INFO info;
+    if (!GetConsoleScreenBufferInfo(GetStdHandle(STD_OUTPUT_HANDLE), &info))
+        return 0;
+    return 1000 * static_cast<std::int64_t>(info.srWindow.Bottom - info.srWindow.Top + 1) + (info.srWindow.Right - info.srWindow.Left + 1);
+}
+bool keep_terminal() noexcept { return false; }
+void raw_terminal(bool) noexcept {}
+void restore_terminal() noexcept {}
+
+bool console_raw() noexcept
+{
+    const HANDLE in = GetStdHandle(STD_INPUT_HANDLE), out = GetStdHandle(STD_OUTPUT_HANDLE);
+    if (!GetConsoleMode(in, &saved_in) || !GetConsoleMode(out, &saved_out))
+        return false;
+    if (!SetConsoleMode(out, saved_out | ENABLE_PROCESSED_OUTPUT | ENABLE_VIRTUAL_TERMINAL_PROCESSING))
+        return false;
+    if (!SetConsoleMode(in, ENABLE_VIRTUAL_TERMINAL_INPUT)) {
+        SetConsoleMode(out, saved_out);
+        return false;
+    }
+    return true;
+}
+void console_restore() noexcept
+{
+    SetConsoleMode(GetStdHandle(STD_INPUT_HANDLE), saved_in);
+    SetConsoleMode(GetStdHandle(STD_OUTPUT_HANDLE), saved_out);
+}
+bool console_wait(std::int64_t milliseconds) noexcept
+{
+    const HANDLE in = GetStdHandle(STD_INPUT_HANDLE);
+    const ULONGLONG until = GetTickCount64() + static_cast<ULONGLONG>(milliseconds);
+    for (;;) {
+        if (character_waits(in))
+            return true;
+        const ULONGLONG now = GetTickCount64();
+        if (now >= until || WaitForSingleObject(in, static_cast<DWORD>(until - now)) != WAIT_OBJECT_0)
+            return false;
+    }
+}
+std::string_view console_read() noexcept
+{
+    static WCHAR half;   // the first half of a character whose second has not come yet
+    static std::string typed;
+    WCHAR text[257];
+    DWORD got = 0;
+    int n = 0;
+    do {   // (again where all that came is such a half: "" would say that the input has ended)
+        n = 0;
+        if (half != 0)
+            text[n++] = half;
+        half = 0;
+        if (!ReadConsoleW(GetStdHandle(STD_INPUT_HANDLE), text + n, 256, &got, nullptr) || got == 0)
+            return {};
+        n += static_cast<int>(got);
+        if (text[n - 1] >= 0xD800 && text[n - 1] < 0xDC00)
+            half = text[--n];
+    } while (n == 0);
+    // (as every text that may hold any byte)
+    typed = latin1_of(utf8(std::wstring_view(text, static_cast<std::size_t>(n))));
+    return typed;
+}
+void console_signals(bool on) noexcept
+{
+    SetConsoleMode(GetStdHandle(STD_INPUT_HANDLE), ENABLE_VIRTUAL_TERMINAL_INPUT | (on ? ENABLE_PROCESSED_INPUT : 0));
+}
+void console_utf8(bool on) noexcept
+{
+    if (on) {
+        saved_cp = GetConsoleOutputCP();
+        SetConsoleOutputCP(CP_UTF8);
+    } else if (saved_cp != 0)
+        SetConsoleOutputCP(saved_cp);
+}
+
 #endif
 
 }  // namespace snk_os

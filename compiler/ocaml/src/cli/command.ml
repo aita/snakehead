@@ -275,7 +275,7 @@ let toolchain ?debug ?(wasm = false) ?(release = false) ?(small = false) ?(stati
   | _ -> failwith ("unknown toolchain " ^ o.cc)
 
 (* An error of a command, and its exit status. [file]: what an error in a source is of, where no module is known *)
-let guarded ?(explain = false) ~file f =
+let guarded_explaining ~explain ~file f =
   try f () with
   | Syntax.Diag.Error (l, msg) ->
     (* in a program of several modules, the error's own module *)
@@ -284,6 +284,7 @@ let guarded ?(explain = false) ~file f =
     let l, msg = if explain then Semantic.Stdmods.explain ~file l msg else (l, msg) in
     prerr_endline (Syntax.Diag.format ~file l msg); exit 1
   | Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1
+let guarded ~file f = guarded_explaining ~explain:false ~file f
 
 (* -- the commands of files ---------------------------------------------------------------- *)
 
@@ -616,9 +617,18 @@ let build o ?program ~libs ~(project : Semantic.Project.t) (form : Kinds.form) f
       laid out :: Vm_cmd.write_glue ~project ~out glue
     | Standalone ->
       (* the image first, which is checked before any file is written *)
-      let image, _ = Kinds.image ~host:false ~board:false ~without ~project file in
+      let image, glue = Kinds.image ~host:(o.shvm = None && project.main = None) ~board:false ~without ~project file in
       let needs = List.map (fun (l : Driver.Native.t) -> l.name) (Driver.Native.needed ()) in
-      let shvm = Vm_cmd.shvm_to_ship ?runtime:o.runtime ?given:o.shvm ~loading:(Vmgen.loads_modules ()) ~libs:libs_to_ship ~project () in
+      let loading = Vmgen.loads_modules () in
+      let shvm = match glue with
+        | None -> Vm_cmd.shvm_to_ship ?runtime:o.runtime ?given:o.shvm ~loading ~libs:libs_to_ship ~project ()
+        | Some ((text, modules), program) ->
+          (* (a VM of the program's own, with its host in it) *)
+          let dir = Filename.concat build_dir "bundle-vm" in
+          Driver.Toolchain.mkdir_p dir;
+          let glue = Filename.concat dir "host.cpp" in
+          if not (Sys.file_exists glue && Syntax.Parse.read_file glue = text) then Out_channel.with_open_bin glue (fun oc -> output_string oc text);
+          Vm_cmd.shvm_with_host ?runtime:o.runtime ~loading ~ship:true ~libs:libs_to_ship ~project ~program ~glue:(Vm_cmd.absolute glue) ~modules dir in
       let exe = laid (Kinds.write_bundle ?runtime:o.runtime ~needs ~project ~build_dir ~shvm file image) in
       Kinds.packed ?runtime:o.runtime ~project ~build_dir ~packs ~form file exe
     | Native | Wasm ->
@@ -717,7 +727,7 @@ let of_program cmd o =
   if o.analyse && not (cmd = "hir" && o.from_hir) then no "-X analyse" "goes with emit hir -X from-hir (a program just checked is analysed)";
   if o.from_hir && o.int_size <> None then no "--int" "is of a program's check: its HIR says what int is";
   if o.from_hir && o.dynamic <> None then no "--dynamic" "is of a program's check: its HIR says which modules are dynamic code";
-  guarded ~explain:true ~file @@ fun () ->
+  guarded_explaining ~explain:true ~file @@ fun () ->
   (* a program read from its HIR: its source's name stands for FILE from here on *)
   let program, file =
     if not o.from_hir then (None, file)

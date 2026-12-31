@@ -112,7 +112,8 @@ let generic_class txt =
   String.contains txt '|' || List.exists (has_sub txt) [ "Cons["; "Ref["; "Lazy["; "Ht["; "Hashtbl["; "Queue["; "Stack[" ]
 
 (* The typed tree's own copies of a function's variables, for the body of an explicitly polymorphic one
-   (`'a.`): a call through a parameter `check : unit -> 'a` returns the caller's value, not nothing *)
+   (`'a.`): a call through a parameter `check : unit -> 'a` returns the caller's value, not nothing. Of one definition
+   of a module: another module's have the same numbers. *)
 let body_tvars : (int, unit) Hashtbl.t = Hashtbl.create 16
 
 let given_modules = given
@@ -217,6 +218,7 @@ and plain_key t = match desc t with
 and ty_arg t = if is_unit t then "bool" else ty t
 
 and builtin n args = match n, args with
+  | ("Unix.file_descr" | "Unix.file_perm"), _ -> "int"   (* (what Host_unix takes and gives) *)
   | ("int" | "char" | "int64" | "Stdlib.Int64.t" | "Stdlib.Uchar.t" | "int32" | "Stdlib.Int32.t"), _ -> "int"
   | ("string" | "String.t" | "Stdlib.String.t"), _ -> "bytes"
   | ("bytes" | "Stdlib.Buffer.t" | "Stdlib.Bytes.t"), _ -> "bytearray"
@@ -1231,10 +1233,17 @@ let eta_functor e =
 let of_library g n = std_ident g <> None && not (List.mem (std_ident g) [ Some "@@"; Some "|>" ]) &&
                      (let ps, _ = signature (match g.exp_desc with Texp_ident (_, _, vd) -> vd.val_type | _ -> g.exp_type) in List.length ps >= n && not (List.exists (fun p -> p.fmt) ps))
 
+(* ... or one of the translated modules', all of whose parameters are its own (not [staged], below) *)
+let is_staged : (expression -> bool) ref = ref (fun _ -> true)
+let of_module g n = match g.exp_desc with
+  | Texp_ident (_, _, vd) when std_ident g = None && not (!is_staged g) ->
+    let ps, _ = signature vd.val_type in List.length ps >= n && not (List.exists (fun p -> p.fmt) ps)
+  | _ -> false
+
 (* [f @@ x] and [x |> f] as plain calls *)
 let rec plain_call e = match e.exp_desc with
   (* (the type checker has made x |> List.filter p this) *)
-  | Texp_apply (f, more) when full more && (match f.exp_desc with Texp_apply (g, args) -> args <> [] && full args && of_library g (List.length args + List.length more) | _ -> false) ->
+  | Texp_apply (f, more) when full more && (match f.exp_desc with Texp_apply (g, args) -> args <> [] && full args && (let n = List.length args + List.length more in of_library g n || of_module g n) | _ -> false) ->
     (match f.exp_desc with Texp_apply (g, args) -> plain_call { e with exp_desc = Texp_apply (g, args @ more) } | _ -> e)
   | Texp_apply (op, [ (_, Some a); (_, Some b) ]) when List.mem (std_ident op) [ Some "@@"; Some "|>" ] ->
     let f, x = if std_ident op = Some "@@" then (a, b) else (b, a) in
@@ -1339,7 +1348,7 @@ let rec peel e : fpar list * fbody = match e.exp_desc with
 let rec is_never e = match (plain_call e).exp_desc with
   (* (what is done with the text raises) *)
   | Texp_apply (f, (_, Some k) :: (_, Some fmt) :: _) when std_ident f = Some "Printf.ksprintf" && (format_text fmt = None || not (is_arrow e.exp_type)) ->
-    (match peel k with [ { pat = Some _; _ } ], Expr body -> is_never body | _ -> false)
+    (match peel k with [ { pat = Some _; _ } ], Expr body -> is_never body | _ -> List.mem (std_ident k) [ Some "failwith"; Some "invalid_arg" ])
   | Texp_apply (f, args) -> List.mem (std_ident f) [ Some "raise"; Some "raise_notrace"; Some "failwith"; Some "invalid_arg"; Some "exit" ]
                             || (full args && std_ident f = None && never (scheme f))
   | Texp_assert ({ exp_desc = Texp_construct (_, { cstr_name = "false"; _ }, _); _ }, _) -> true
@@ -1393,6 +1402,7 @@ let staged f = match f.exp_desc with
      | m :: (_ :: _ as l) when Hashtbl.mem units m -> of_value (value_of (load m) (String.concat "." l))
      | _ -> None)
   | _ -> None
+let () = is_staged := fun g -> staged g <> None
 
 (* the type of what a function gives after [n] parameters *)
 let rec after n t = if n = 0 then t else match desc t with T.Tarrow (_, _, r, _) -> after (n - 1) r | _ -> t
@@ -1677,11 +1687,13 @@ and define ?own env name self e t : block =
         go ps fps
       | _ -> () in
     go ps (fst (peel e)) in
+  (* (before its body, whose own functions may have the variable of its result in their parameters) *)
+  let gone = never t in
   let inner = { f = new_scope (Some env.f); scope = env.scope; tail = None } in
   let texts, result, body, _ = fn_body inner name self e t ps res in
   ignore result;
   let params = String.concat ", " (List.map (fun (n, t) -> n ^ ": " ^ t) texts) in
-  [ B (strf "def %s%s(%s) -> %s:" name (if generics = [] then "" else "[" ^ String.concat ", " generics ^ "]") params (if top then ty_res t res else if never t then "None" else ty res), nonlocal_line env inner @ body) ]
+  [ B (strf "def %s%s(%s) -> %s:" name (if generics = [] then "" else "[" ^ String.concat ", " generics ^ "]") params (if gone then (if top then std "NoReturn" else "None") else ty res), nonlocal_line env inner @ body) ]
 
 (* The parameters, with their types, and the body *)
 (* ([alone]: the parameters, without the body) *)
@@ -2277,6 +2289,8 @@ and stdcall ?result ~params env n f args : block * pe =
     else let c = comparer loc (List.hd args).exp_type in two (fun a b -> binary n 5 (call ~k:Const c [ a; b ]) (atom "0"))
   | ("compare" | "String.compare" | "Int.compare" | "Char.compare"), _ ->
     (match first_type () with
+     | Number when fst (head (List.hd args).exp_type) = "float" -> two (fun a b -> call ~k:Const (rt "compare_float") [ a; b ])
+     | Number -> two (fun a b -> call ~k:Const (rt "compare_int") [ a; b ])
      | Bytes -> two (fun a b -> call ~k:Const (rt "compare_bytes") [ a; b ])
      | _ -> let c = comparer loc (List.hd args).exp_type in two (fun a b -> call ~k:Const c [ a; b ]))
   | ("min" | "max"), _ when first_type () = Number -> two (fun a b -> call ~k:Const n [ a; b ])
@@ -2397,6 +2411,8 @@ and std_printf env loc n args : block * pe =
      | [ { pat = Some p; _ } ], Expr body ->
        let env, b = destructure env p msg in
        if is_never body then (pre @ b @ stmt env Drop body, none) else let pre', v = value env body in (pre @ b @ pre', v)
+     | _ when List.mem (std_ident k) [ Some "failwith"; Some "invalid_arg" ] ->
+       (pre @ [ L (strf "raise %s(%s)" (rt (if std_ident k = Some "failwith" then "Failure" else "InvalidArgument")) msg.t) ], none)
      | _ -> let pk, k = value env k in (pk @ pre, call (paren 14 k) [ msg ]))
   | "Printf.printf", fmt :: rest ->
     let pre, vs = arguments env (List.map (fun a -> (a, false)) rest) in

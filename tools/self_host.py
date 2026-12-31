@@ -30,7 +30,7 @@ OCAML = BUILT / "src" / "cli" / "main.exe"
 # The compiler's libraries (compiler/ocaml/src), all of them
 LIBRARIES = ("syntax", "h1", "hir", "semantic", "opt", "cpp", "lower", "fmt", "hirjson", "host", "vm", "driver", "term", "cli")
 # The Python that stands in place of a module: the system, the parser's tokens, what is kept between two programs
-GIVEN = {"Host_unix": "host_unix.py", "Kept_same": "kept_same.py", "Pygram": "pygram.py"}
+GIVEN = {"Host_unix": "host_unix.py", "Kept_same": "kept_same.py", "Pygram": "pygram.py", "Workers": "workers.py"}
 STACK = 1 << 30
 
 
