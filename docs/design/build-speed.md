@@ -580,15 +580,15 @@ Clang 18, a Linux container of 4 processors; **one run a number, and the machine
 
 | seconds | before | now | OCaml's own (dune, the whole compiler) |
 |---|---:|---:|---:|
-| release, clean | about 1,200 (the sum of its stages) | 664 | 42 |
-| dev, clean | not measured | 386 | |
-| release, the body of one function edited | not measured | 141 | 17 (one module) |
-| dev, the same | not measured | 110 | |
-| nothing changed | the front end again, as the program has warnings | not measured since | |
+| release, clean | about 1,200 (the sum of its stages) | 541 | 42 |
+| dev, clean | not measured | 375 | |
+| release, the body of one function edited | not measured | 106 | 17 (one module) |
+| dev, the same | not measured | 99 | |
+| nothing changed | the front end again, as the program has warnings | 0.1 | |
 
 | stage of the release build | before | now |
 |---|---:|---:|
-| the front end, up to the C++ (one processor before) | 445 | 106 |
+| the front end, up to the C++ (one processor before) | 445 | 92 |
 | compiling, seconds of processor | 1,675 | 997 |
 | the link (ThinLTO), seconds of processor | 1,103 | 566 |
 | the bitcode it reads | 1.69 GB | 0.39 GB |
