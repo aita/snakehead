@@ -1427,7 +1427,10 @@ let forget_given () =
   Hashtbl.reset maybe_unbound; List.iter Hashtbl.reset [ given_below; given_own; parents; bound_in; slots; stars ];
   Hashtbl.reset meanings; Hashtbl.reset modules; some_kind := false
 
-let builtin_kinds = [ ("dict", ("DictObject", "_snk_dict_base")); ("list", ("ListObject", "_snk_list_base")) ]
+let builtin_kinds = [ ("dict", ("DictObject", "_snk_dict_base")); ("list", ("ListObject", "_snk_list_base"));
+                      ("set", ("SetObject", "_snk_set_base")); ("frozenset", ("FrozenSetObject", "_snk_frozenset_base")) ]
+(* ... those whose value __new__ makes of the class's argument, for good: an __init__ of the class's own does not *)
+let made_whole = [ "frozenset" ]
 
 let note_meanings ~md ~package (body : A.stmt list) =
   let kinds = List.filter (fun n -> not (Syntax.Implicit_import.binds n body)) (List.map fst builtin_kinds) in
@@ -1558,7 +1561,14 @@ let builtin_bases ~md (body : A.stmt list) =
             let started = match f.fargs.posonlyargs @ f.fargs.args with
               | self :: _ when f.fname = "__init__" ->
                 let e desc = A.mk desc b.sloc in
-                let start = { b with s = A.Expr (e (A.Call (e (A.Attribute (e (A.Name self.name), "_snk_start")), [], []))) } in
+                let given = if not (List.exists (fun k -> List.mem k made_whole) mine) then [] else
+                    match f.fargs with
+                    | { vararg = None; kwarg = None; kwonlyargs = []; _ } when List.length (f.fargs.posonlyargs @ f.fargs.args) <= 2 ->
+                      List.map (fun (a : A.arg) -> e (A.Name a.name)) (List.tl (f.fargs.posonlyargs @ f.fargs.args))
+                    | _ ->
+                      Syntax.Diag.error b.sloc "%s.__init__ takes more than the value of the %s, which CPython's %s.__new__ refuses unless the class has a __new__ of its own: not supported yet"
+                        c.cname (List.hd mine) (List.hd mine) in
+                let start = { b with s = A.Expr (e (A.Call (e (A.Attribute (e (A.Name self.name), "_snk_start")), given, []))) } in
                 { b with s = A.FunctionDef { f with body = start :: f.body } }
               | _ -> b in
             if own_self f then Ctxmgr.map_stmt held started else started

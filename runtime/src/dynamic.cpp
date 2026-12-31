@@ -6991,8 +6991,10 @@ bool is_builtin_instance(const Any& x, std::string_view t)
         return is_dict(x) || instance_of(x, &dict_type);
     if (t == "list")
         return is_list(x) || instance_of(x, builtin_type(t));
-    return t == "object" || (t == "range" && is_range(x)) || (t == "<sequence>" && is_sequence(x)) || (t == "set" && is_set(x) && !is_frozenset(x))
-           || (t == "frozenset" && is_frozenset(x)) || (t == "bytes" && is_bytes(x)) || (t == "bytearray" && is_bytearray(x))
+    if (t == "set" || t == "frozenset")
+        return is_set(x) ? is_frozenset(x) == (t == "frozenset") : instance_of(x, builtin_type(t));
+    return t == "object" || (t == "range" && is_range(x)) || (t == "<sequence>" && is_sequence(x))
+           || (t == "bytes" && is_bytes(x)) || (t == "bytearray" && is_bytearray(x))
            || (t == "type" && x.kind() == Kind::Type);
 }
 
@@ -8514,13 +8516,17 @@ bool collections_class(const Any& v, std::string_view base)
     return false;
 }
 
-// ... from ListObject of stdlib/_dyn_bases.py, as a class below list does
-bool below_list(const Descriptor* d)
+// ... and the built-in type that a class is below by one of stdlib/_dyn_bases.py, or null
+const Descriptor* built_in_above(const Descriptor* d)
 {
+    static constexpr std::pair<std::string_view, std::string_view> of[] = {
+        {"DictObject", "dict"}, {"ListObject", "list"}, {"SetObject", "set"}, {"FrozenSetObject", "frozenset"}};
     for (; d != nullptr; d = d->base)
-        if (d->module != nullptr && std::strcmp(d->module, "_dyn_bases") == 0 && type_short_name(d) == std::string_view("ListObject"))
-            return true;
-    return false;
+        if (d->module != nullptr && std::strcmp(d->module, "_dyn_bases") == 0)
+            for (const auto& [name, type] : of)
+                if (type_short_name(d) == name)
+                    return builtin_type(type);
+    return nullptr;
 }
 
 // C.n = x where a cached_property n is above C (or of C): an object may hold the value of its own already, which CPython reads first
@@ -8534,14 +8540,15 @@ const Descriptor* held_base(const Any& v, const Descriptor* t)
     if (v.object() == nullptr || known(v))
         return nullptr;
     const bool dict = t == &dict_type;
-    if (!dict && t != builtin_type("list"))
+    const std::string_view held = dict ? "DictObject" : t == builtin_type("list") ? "ListObject" : t == builtin_type("set") ? "SetObject"
+        : t == builtin_type("frozenset") ? "FrozenSetObject" : "";
+    if (held.empty())
         return nullptr;
     for (const Descriptor* d = v.type(); d != nullptr; d = d->base) {
         const std::string_view module = d->module != nullptr ? d->module : "", name = type_short_name(d);
         if (dict && module == "_dyn_vars")   // (vars(x), whose methods read x)
             return nullptr;
-        if (dict ? (module == "_dyn_bases" && name == "DictObject") || (module == "collections" && name == "DictBase")
-                 : module == "_dyn_bases" && name == "ListObject")
+        if ((module == "_dyn_bases" && name == held) || (dict && module == "collections" && name == "DictBase"))
             return d;
     }
     return nullptr;
@@ -8717,7 +8724,7 @@ bool instance_of(const Any& a, const Descriptor* t)
     // a defaultdict, a Counter, an OrderedDict: a dict's subclasses in CPython
     if (a.object() != nullptr && !known(a) && t == &dict_type && collections_class(a, "DictBase"))
         return true;
-    if (a.object() != nullptr && !known(a) && t == builtin_type("list") && below_list(a.type()))
+    if (a.object() != nullptr && !known(a) && built_in_above(a.type()) == t)
         return true;
     if (a.object() != nullptr && !known(a) && (is_subtype(a.type(), t) || below_copy(a.type(), t)))
         return true;
@@ -8774,7 +8781,7 @@ bool subclass_of(const Descriptor* d, const Descriptor* t)
     if (t == &PlainObject::descriptor || d == t || (d == &bool_type && t == &int_type))
         return true;
     // the classes that CPython derives from a built-in type (instance_of)
-    if (t == builtin_type("list") && below_list(d))
+    if (built_in_above(d) == t)
         return true;
     for (const Descriptor* b = d; b != nullptr; b = b->base) {
         if (b->module == nullptr)

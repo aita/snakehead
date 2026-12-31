@@ -7472,8 +7472,8 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         return wi(t == "object" || (t == "tuple" && (is_tuple_w(x[0]) || is_namedtuple_w(x[0]) || snakehead::dyn::instance_of(to_any(x[0]), snakehead::dyn::builtin_type(t))))
                           || (t == "list" && ((any_kind(x[0]) == A_OBJ && is_list_object(x[0].p)) || snakehead::dyn::instance_of(to_any(x[0]), snakehead::dyn::builtin_type(t))))
                           || (t == "dict" && (is_dict_w(x[0]) || snakehead::dyn::instance_of(to_any(x[0]), snakehead::dyn::builtin_type(t)))) || (t == "range" && is_range(x[0])) || (t == "<sequence>" && (is_range(x[0]) || snakehead::dyn::is_sequence(to_any(x[0]))))
-                          || (t == "set" && is_set(x[0]) && !is_frozenset_object(x[0].p))
-                          || (t == "frozenset" && is_set(x[0]) && is_frozenset_object(x[0].p))
+                          || ((t == "set" || t == "frozenset")
+                              && (is_set(x[0]) ? is_frozenset_object(x[0].p) == (t == "frozenset") : snakehead::dyn::instance_of(to_any(x[0]), snakehead::dyn::builtin_type(t))))
                           || (is_bytes_w(x[0]) && t == any_type_name(x[0])) || (t == "type" && is_typebox(x[0])) ? 1 : 0);
     }
     return throw_refused<TypeError>("the built-in " + std::string(name) + "() of dynamic code is not supported by Snakehead yet"), Word();

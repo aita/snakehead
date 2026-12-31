@@ -236,3 +236,244 @@ class ListObject:
     def copy(self):
         """Return a shallow copy of the list."""
         return self._snk_l[:]
+
+
+def _elements(x):
+    """The set or the frozenset that x is or holds, or None"""
+    if isinstance(x, SetBase):
+        return x._snk_s
+    return x if type(x) is set or type(x) is frozenset else None
+
+
+def _element(x):
+    """A set to look for is looked for as a frozenset"""
+    return frozenset(x._snk_s) if isinstance(x, SetObject) else x
+
+
+_shown: Any = []   # (the sets whose repr() is being made)
+
+
+def _others(xs):
+    """The sets that are held, themselves, for what a method takes besides sets"""
+    return [x._snk_s if isinstance(x, SetBase) else x for x in xs]
+
+
+class SetBase:
+    """What a class below set and one below frozenset have in common: _snk_s is the one held. The results are plain ones, as CPython's."""
+
+    def __repr__(self):
+        name = type(self).__name__
+        if not self._snk_s:
+            return name + "()"
+        if any([x is self for x in _shown]):
+            return name + "(...)"
+        _shown.append(self)
+        try:
+            return f"{name}({{{repr(list(self._snk_s))[1:-1]}}})"
+        finally:
+            _shown.pop()
+
+    def __len__(self):
+        return len(self._snk_s)
+
+    def __iter__(self):
+        return iter(self._snk_s)
+
+    def __contains__(self, value):
+        return _element(value) in self._snk_s
+
+    def __eq__(self, other):
+        items = _elements(other)
+        return NotImplemented if items is None else self._snk_s == items
+
+    def __ne__(self, other):
+        items = _elements(other)
+        return NotImplemented if items is None else self._snk_s != items
+
+    def __lt__(self, other):
+        items = _elements(other)
+        return NotImplemented if items is None else self._snk_s < items
+
+    def __le__(self, other):
+        items = _elements(other)
+        return NotImplemented if items is None else self._snk_s <= items
+
+    def __gt__(self, other):
+        items = _elements(other)
+        return NotImplemented if items is None else self._snk_s > items
+
+    def __ge__(self, other):
+        items = _elements(other)
+        return NotImplemented if items is None else self._snk_s >= items
+
+    def __or__(self, other):
+        items = _elements(other)
+        return NotImplemented if items is None else self._snk_s | items
+
+    def __ror__(self, other):
+        items = _elements(other)
+        return NotImplemented if items is None else items | self._snk_s
+
+    def __and__(self, other):
+        items = _elements(other)
+        return NotImplemented if items is None else self._snk_s & items
+
+    def __rand__(self, other):
+        items = _elements(other)
+        return NotImplemented if items is None else items & self._snk_s
+
+    def __sub__(self, other):
+        items = _elements(other)
+        return NotImplemented if items is None else self._snk_s - items
+
+    def __rsub__(self, other):
+        items = _elements(other)
+        return NotImplemented if items is None else items - self._snk_s
+
+    def __xor__(self, other):
+        items = _elements(other)
+        return NotImplemented if items is None else self._snk_s ^ items
+
+    def __rxor__(self, other):
+        items = _elements(other)
+        return NotImplemented if items is None else items ^ self._snk_s
+
+    def __copy__(self):
+        raise TypeError(f"copy.copy() of a {type(self).__name__!r}, a class below set or frozenset, is not supported in dynamic code yet")
+
+    def copy(self):
+        """Return a shallow copy of a set."""
+        return self._snk_s.copy()
+
+    def union(self, *others):
+        """Return a new set with elements from the set and all others."""
+        return self._snk_s.union(*_others(others))
+
+    def intersection(self, *others):
+        """Return a new set with elements common to the set and all others."""
+        return self._snk_s.intersection(*_others(others))
+
+    def difference(self, *others):
+        """Return a new set with elements in the set that are not in the others."""
+        return self._snk_s.difference(*_others(others))
+
+    def symmetric_difference(self, other, /):
+        """Return a new set with elements in either the set or other but not both."""
+        return self._snk_s.symmetric_difference(_others([other])[0])
+
+    def isdisjoint(self, other, /):
+        """Return True if two sets have a null intersection."""
+        return self._snk_s.isdisjoint(_others([other])[0])
+
+    def issubset(self, other, /):
+        """Report whether another set contains this set."""
+        return self._snk_s.issubset(_others([other])[0])
+
+    def issuperset(self, other, /):
+        """Report whether this set contains another set."""
+        return self._snk_s.issuperset(_others([other])[0])
+
+
+class SetObject(SetBase):
+    def __init__(self, iterable=_EMPTY, /):
+        self._snk_s: Any = self._snk_own()   # (as DictObject's)
+        if self._snk_s:
+            self._snk_s.clear()
+        if iterable is not _EMPTY:
+            self._snk_s.update(_others([iterable])[0])
+
+    def _snk_own(self):
+        return self._snk_s if hasattr(self, "_snk_s") else set()
+
+    def _snk_start(self):
+        self._snk_s = self._snk_own()
+
+    def __ior__(self, other):
+        items = _elements(other)
+        if items is None:
+            return NotImplemented
+        self._snk_s |= items
+        return self
+
+    def __iand__(self, other):
+        items = _elements(other)
+        if items is None:
+            return NotImplemented
+        self._snk_s &= items
+        return self
+
+    def __isub__(self, other):
+        items = _elements(other)
+        if items is None:
+            return NotImplemented
+        self._snk_s -= items
+        return self
+
+    def __ixor__(self, other):
+        items = _elements(other)
+        if items is None:
+            return NotImplemented
+        self._snk_s ^= items
+        return self
+
+    def add(self, value, /):
+        """Add an element to a set.
+
+        This has no effect if the element is already present.
+        """
+        self._snk_s.add(value)
+
+    def remove(self, value, /):
+        """Remove an element from a set; it must be a member.
+
+        If the element is not a member, raise a KeyError.
+        """
+        self._snk_s.remove(_element(value))
+
+    def discard(self, value, /):
+        """Remove an element from a set if it is a member.
+
+        Unlike set.remove(), the discard() method does not raise
+        an exception when an element is missing from the set.
+        """
+        self._snk_s.discard(_element(value))
+
+    def pop(self):
+        """Remove and return an arbitrary set element.
+
+        Raises KeyError if the set is empty.
+        """
+        return self._snk_s.pop()
+
+    def clear(self):
+        """Remove all elements from this set."""
+        self._snk_s.clear()
+
+    def update(self, *others):
+        """Update the set, adding elements from all others."""
+        self._snk_s.update(*_others(others))
+
+    def intersection_update(self, *others):
+        """Update the set, keeping only elements found in it and all others."""
+        self._snk_s.intersection_update(*_others(others))
+
+    def difference_update(self, *others):
+        """Update the set, removing elements found in others."""
+        self._snk_s.difference_update(*_others(others))
+
+    def symmetric_difference_update(self, other, /):
+        """Update the set, keeping only elements found in either set, but not in both."""
+        self._snk_s.symmetric_difference_update(_others([other])[0])
+
+
+class FrozenSetObject(SetBase):
+    def __init__(self, iterable=_EMPTY, /):
+        self._snk_start(iterable)
+
+    def _snk_start(self, iterable=_EMPTY, /):
+        """What frozenset.__new__ makes, of the class's argument: __init__ is called after it, and changes nothing"""
+        if not hasattr(self, "_snk_s"):
+            self._snk_s = frozenset() if iterable is _EMPTY else frozenset(_others([iterable])[0])
+
+    def __hash__(self):
+        return hash(self._snk_s)
