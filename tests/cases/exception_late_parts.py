@@ -17,7 +17,8 @@ class Twice(ValueError):
 def shown(args: tuple[Any, ...]) -> str:
     out = "("
     for a in args:
-        out += (repr(a) if isinstance(a, str) else str(a) if isinstance(a, int) else "?") + ","
+        text = repr(a) if isinstance(a, str) else str(a) if isinstance(a, int) else "?"
+        out += text + ","
     return out + ")"
 
 
@@ -63,7 +64,7 @@ for k in range(9):
         elif k == 2:
             lookup({1: 2}, 10**30)
         elif k == 3:
-            named({"a": 1}, "it's \"é\"\n")
+            named({"a": 1}, 'it\'s "é"\n')
         elif k == 4:
             named({"a": 1}, "")
         elif k == 5:
@@ -115,7 +116,13 @@ try:
         raise Own(4)
 except Own as e:
     c = e.__context__
-    print(shown(e.args), repr(e), repr(c), shown(c.args) if c is not None else None, lines(c) if c is not None else None)
+    print(
+        shown(e.args),
+        repr(e),
+        repr(c),
+        shown(c.args) if c is not None else None,
+        lines(c) if c is not None else None,
+    )
     e.args = ("other", 2)
     print(e, shown(e.args))
     e.args = ()

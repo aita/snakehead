@@ -42,104 +42,111 @@ f 32 37 12 __init__
 40 17 def shown(args: tuple[Any, ...]) -> str:
 45 18 out = "("
 47 19 for a in args:
-50 20 out += (repr(a) if isinstance(a, str) else str(a) if isinstance(a, int) else "?") + ","
-68 21 return out + ")"
+49 20 text = repr(a) if isinstance(a, str) else str(a) if isinstance(a, int) else "?"
+65 21 out += text + ","
+68 22 return out + ")"
 f 41 69 17 shown
-72 24 def index(i: int) -> int:
-77 25 return [1, 2, 3][i]
-f 73 80 24 index
-83 28 def lookup(d: dict[int, int], k: int) -> int:
-88 29 return d[k]
-f 84 91 28 lookup
-94 32 def named(d: dict[str, int], k: str) -> int:
-99 33 return d[k]
-f 95 102 32 named
-105 36 def deep(n: int) -> int:
-109 37 if n == 0:
-111 38 raise Own("at the end")
-114 39 return deep(n - 1) + 1
-f 106 117 36 deep
-120 42 def lines(e: BaseException) -> list[tuple[str, int]]:
-124 43 return [(f.name, f.lineno or 0) for f in traceback.extract_tb(e.__traceback__)]
-f 121 140 42 lines
-143 46 def show(e: BaseException) -> None:
-148 47 print(type(e).__name__, str(e), repr(e), shown(e.args), len(e.args))
-f 144 155 46 show
-158 50 def text_first(e: BaseException) -> None:
-163 51 print(str(e))
-166 52 print(repr(e))
-169 53 print(shown(e.args))
-f 159 172 50 text_first
-175 87 def again(e: BaseException) -> None:
-180 88 raise e
-f 176 181 87 again
-184 91 def through(look: bool) -> None:
-188 92 try:
-189 93 index(3)
+72 25 def index(i: int) -> int:
+77 26 return [1, 2, 3][i]
+f 73 80 25 index
+83 29 def lookup(d: dict[int, int], k: int) -> int:
+88 30 return d[k]
+f 84 91 29 lookup
+94 33 def named(d: dict[str, int], k: str) -> int:
+99 34 return d[k]
+f 95 102 33 named
+105 37 def deep(n: int) -> int:
+109 38 if n == 0:
+111 39 raise Own("at the end")
+114 40 return deep(n - 1) + 1
+f 106 117 37 deep
+120 43 def lines(e: BaseException) -> list[tuple[str, int]]:
+124 44 return [(f.name, f.lineno or 0) for f in traceback.extract_tb(e.__traceback__)]
+f 121 140 43 lines
+143 47 def show(e: BaseException) -> None:
+148 48 print(type(e).__name__, str(e), repr(e), shown(e.args), len(e.args))
+f 144 155 47 show
+158 51 def text_first(e: BaseException) -> None:
+163 52 print(str(e))
+166 53 print(repr(e))
+169 54 print(shown(e.args))
+f 159 172 51 text_first
+175 88 def again(e: BaseException) -> None:
+180 89 raise e
+f 176 181 88 again
+184 92 def through(look: bool) -> None:
+188 93 try:
+189 94 index(3)
 l 189 190
-191 95 if look:
-193 96 print(lines(e))
-197 97 again(e)
+191 96 if look:
+193 97 print(lines(e))
+197 98 again(e)
 l 191 198
-f 185 199 91 through
+f 185 199 92 through
 202 3 import traceback
-217 56 kept: list[BaseException] = []
-219 57 for k in range(9):
-224 58 try:
-243 59 if k == 0:
-245 60 index(7)
-263 61 elif k == 1:
-265 62 lookup({1: 2}, -5)
-281 63 elif k == 2:
-283 64 lookup({1: 2}, 10**30)
-302 65 elif k == 3:
-304 66 named({"a": 1}, "it's \"é\"\n")
-317 67 elif k == 4:
-319 68 named({"a": 1}, "")
-330 69 elif k == 5:
-333 70 raise Twice("two")
-343 71 elif k == 6:
-346 72 print(1 // (k - 6))
-356 73 elif k == 7:
-359 74 raise ValueError("")
-362 76 deep(4)
+217 57 kept: list[BaseException] = []
+219 58 for k in range(9):
+224 59 try:
+243 60 if k == 0:
+245 61 index(7)
+263 62 elif k == 1:
+265 63 lookup({1: 2}, -5)
+281 64 elif k == 2:
+283 65 lookup({1: 2}, 10**30)
+302 66 elif k == 3:
+304 67 named({"a": 1}, 'it\'s "é"\n')
+317 68 elif k == 4:
+319 69 named({"a": 1}, "")
+330 70 elif k == 5:
+333 71 raise Twice("two")
+343 72 elif k == 6:
+346 73 print(1 // (k - 6))
+356 74 elif k == 7:
+359 75 raise ValueError("")
+362 77 deep(4)
 l 225 371
-372 78 kept.append(e)
-373 79 show(e)
-374 80 text_first(e)
-376 81 print(lines(e))
+372 79 kept.append(e)
+373 80 show(e)
+374 81 text_first(e)
+376 82 print(lines(e))
 l 372 378
-381 82 for one in kept:
-387 83 print(type(one).__name__, shown(one.args), len(lines(one)))
-399 100 for look in [False, True]:
-407 101 try:
-409 102 through(look)
+381 83 for one in kept:
+387 84 print(type(one).__name__, shown(one.args), len(lines(one)))
+399 101 for look in [False, True]:
+407 102 try:
+409 103 through(look)
 l 408 411
-413 104 print(lines(e), shown(e.args))
-417 105 try:
-419 106 raise e
+413 105 print(lines(e), shown(e.args))
+417 106 try:
+419 107 raise e
 l 418 420
-422 108 print(lines(same), same is e)
+422 109 print(lines(same), same is e)
 l 421 426
 l 412 427
-431 111 try:
-432 112 try:
-433 113 lookup({}, 4)
+431 112 try:
+432 113 try:
+433 114 lookup({}, 4)
 l 433 434
-436 115 raise Own(4)
+436 116 raise Own(4)
 l 435 437
 l 432 438
-439 117 c = e.__context__
-444 118 print(shown(e.args), repr(e), repr(c), shown(c.args) if c is not None else None, lines(c) if c is not None else None)
-474 119 e.args = ("other", 2)
-477 120 print(e, shown(e.args))
-481 121 e.args = ()
-483 122 print(repr(e), shown(e.args))
-l 439 487
-488 123 try:
-490 124 raise Own("with", 2, 3.5)
-l 489 492
-494 126 print(e, e.with_traceback(None).__traceback__ is None)
-l 493 497
-f 203 498 1 <module>
-502 3 import traceback
+439 118 c = e.__context__
+449 120 shown(e.args),
+451 119 print(
+457 123 shown(c.args) if c is not None else None,
+466 119 print(
+470 124 lines(c) if c is not None else None,
+478 119 print(
+479 120 shown(e.args),
+482 126 e.args = ("other", 2)
+485 127 print(e, shown(e.args))
+489 128 e.args = ()
+491 129 print(repr(e), shown(e.args))
+l 439 495
+496 130 try:
+498 131 raise Own("with", 2, 3.5)
+l 497 500
+502 133 print(e, e.with_traceback(None).__traceback__ is None)
+l 501 505
+f 203 506 1 <module>
+510 3 import traceback

@@ -45,8 +45,7 @@ str shown(tuple_of<Any> args)
     out_room = 0;  SNK_ROOTS(args, (str) out_, (Any) a, (str) value_1, (str) value_2);
     str out_ = "(";  SNK_KEEP(out_); SNK_GC();
     for (Any a : args) {  SNK_KEEP(a); SNK_GC_POLL(19);
-        // L20: out += (repr(a) if isinstance(a, str) else str(a) if isinstance(a, int) else "?") +
-        //         ","
+        // L20: text = repr(a) if isinstance(a, str) else str(a) if isinstance(a, int) else "?"
         str value_1;  SNK_KEEP(value_1);
         if (py::any_is_str(a)) {
             str tmp_1 = py::unbox_str(a, nullptr);  SNK_CHECK(20);
@@ -62,74 +61,75 @@ str shown(tuple_of<Any> args)
             }
             value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
         }
-        out_ = py::own::append(out_, out_room, value_1, ",");  SNK_KEEP(out_); SNK_DROP(value_1);
+        str text = value_1;  SNK_DROP(value_1);
+        out_ = py::own::append(out_, out_room, text, ",");  SNK_KEEP(out_);
     }
             SNK_DROP(args);
     return out_ + ")";
 }
 
-// L24: def index(i: int) -> int:
+// L25: def index(i: int) -> int:
 SNK_SMALL Int index(Int i)
 {
-    SNK_DEF("index", 24, Int);
+    SNK_DEF("index", 25, Int);
 
-    // L25: return [1, 2, 3][i]
+    // L26: return [1, 2, 3][i]
     Int item_1{};
-    SNK_REQUIRE((list<Int>{1, 2, 3}.item(i, item_1)), 25);
+    SNK_REQUIRE((list<Int>{1, 2, 3}.item(i, item_1)), 26);
     return item_1;
 }
 
-// L28: def lookup(d: dict[int, int], k: int) -> int:
+// L29: def lookup(d: dict[int, int], k: int) -> int:
 SNK_SMALL Int lookup(dict<Int, Int> d, Int k)
 {
-    SNK_DEF("lookup", 28, Int);
+    SNK_DEF("lookup", 29, Int);
 
-    // L29: return d[k]
+    // L30: return d[k]
     Int item_1{};
-    SNK_REQUIRE(d.item(k, item_1), 29);
+    SNK_REQUIRE(d.item(k, item_1), 30);
     return item_1;
 }
 
-// L32: def named(d: dict[str, int], k: str) -> int:
+// L33: def named(d: dict[str, int], k: str) -> int:
 SNK_SMALL Int named(dict<str, Int> d, str k)
 {
-    SNK_DEF("named", 32, Int);
+    SNK_DEF("named", 33, Int);
 
-    // L33: return d[k]
+    // L34: return d[k]
     Int item_1{};
-    SNK_REQUIRE(d.item(k, item_1), 33);
+    SNK_REQUIRE(d.item(k, item_1), 34);
     return item_1;
 }
 
-// L36: def deep(n: int) -> int:
+// L37: def deep(n: int) -> int:
 Int deep(Int n)
 {
-    SNK_DEF_RECURSIVE("deep", 36, Int);  SNK_ROOTS(n, (Int) deep_1);
+    SNK_DEF_RECURSIVE("deep", 37, Int);  SNK_ROOTS(n, (Int) deep_1);
 
     if (n == 0) {
-        // L38: raise Own("at the end")
-        SNK_RAISE(py::exception_with<Own>(py::box(str("at the end"))), 38);
+        // L39: raise Own("at the end")
+        SNK_RAISE(py::exception_with<Own>(py::box(str("at the end"))), 39);
     }
-    // L39: return deep(n - 1) + 1
+    // L40: return deep(n - 1) + 1
     Int deep_1 = exception_late_parts::deep(n - 1);
-            SNK_KEEP(deep_1); SNK_DROP(n); SNK_CHECK_GC(39);
+            SNK_KEEP(deep_1); SNK_DROP(n); SNK_CHECK_GC(40);
     return deep_1 + 1;
 }
 
-// L42: def lines(e: BaseException) -> list[tuple[str, int]]:
+// L43: def lines(e: BaseException) -> list[tuple[str, int]]:
 list<std::pair<str, Int>> lines(BaseException* e)
 {
-    SNK_DEF("lines", 42, list<std::pair<str, Int>>);
+    SNK_DEF("lines", 43, list<std::pair<str, Int>>);
 
     list<std::pair<str, Int>> comp;
             SNK_ROOTS(e, comp, (list<::snk::traceback::FrameSummary*>) extract_tb_1,
                     (::snk::traceback::FrameSummary*) f, (str) tmp_1, (Optional<Int>) part_operand);
-    // L43: [(f.name, f.lineno or 0) for f in traceback.extract_tb(e.__traceback__)]
+    // L44: [(f.name, f.lineno or 0) for f in traceback.extract_tb(e.__traceback__)]
     list<::snk::traceback::FrameSummary*> extract_tb_1 =
             ::snk::traceback::extract_tb(py::exception_traceback_read(e),
-            Optional<Int>{py::nothing});  SNK_KEEP(extract_tb_1); SNK_DROP(e); SNK_CHECK_GC(43);
-    for (::snk::traceback::FrameSummary* f : extract_tb_1) {  SNK_KEEP(f); SNK_GC_POLL(43);
-        // L43: [(f.name, f.lineno or 0) for f in traceback.extract_tb(e.__traceback__)]
+            Optional<Int>{py::nothing});  SNK_KEEP(extract_tb_1); SNK_DROP(e); SNK_CHECK_GC(44);
+    for (::snk::traceback::FrameSummary* f : extract_tb_1) {  SNK_KEEP(f); SNK_GC_POLL(44);
+        // L44: [(f.name, f.lineno or 0) for f in traceback.extract_tb(e.__traceback__)]
         str tmp_1 = f->name;  SNK_KEEP(tmp_1);
         Optional<Int> part_operand = f->lineno;  SNK_KEEP(part_operand);
         Int part_chosen = py::truthy(part_operand) ? *part_operand : Int(0);
@@ -139,62 +139,62 @@ list<std::pair<str, Int>> lines(BaseException* e)
     return comp;
 }
 
-// L46: def show(e: BaseException) -> None:
+// L47: def show(e: BaseException) -> None:
 SNK_SMALL void show(BaseException* e)
 {
-    SNK_DEF("show", 46, void);  SNK_ROOTS(e, (str) snk_u, (str) tmp_1, (str) tmp_2, (str) shown_1);
+    SNK_DEF("show", 47, void);  SNK_ROOTS(e, (str) snk_u, (str) tmp_1, (str) tmp_2, (str) shown_1);
 
-    // L47: print(type(e).__name__, str(e), repr(e), shown(e.args), len(e.args))
+    // L48: print(type(e).__name__, str(e), repr(e), shown(e.args), len(e.args))
     str snk_u = py::type_attr_name(py::type_of(e));  SNK_KEEP(snk_u); SNK_GC();
-    str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(47);
-    str tmp_2 = py::exception_own_repr(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(47);
+    str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(48);
+    str tmp_2 = py::exception_own_repr(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(48);
     str shown_1 = exception_late_parts::shown(py::exception_args(e));
-            SNK_KEEP(shown_1); SNK_CHECK_GC(47);
+            SNK_KEEP(shown_1); SNK_CHECK_GC(48);
     py::print(snk_u, tmp_1, tmp_2, shown_1, py::len(py::exception_args(e)));
-            SNK_DROP(e, shown_1, snk_u, tmp_1, tmp_2); SNK_CHECK_GC(47);
+            SNK_DROP(e, shown_1, snk_u, tmp_1, tmp_2); SNK_CHECK_GC(48);
 }
 
-// L50: def text_first(e: BaseException) -> None:
+// L51: def text_first(e: BaseException) -> None:
 SNK_SMALL void text_first(BaseException* e)
 {
-    SNK_DEF("text_first", 50, void);  SNK_ROOTS(e, (str) tmp_1, (str) tmp_2, (str) shown_1);
+    SNK_DEF("text_first", 51, void);  SNK_ROOTS(e, (str) tmp_1, (str) tmp_2, (str) shown_1);
 
-    // L51: print(str(e))
-    str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(51);
-    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(51);
-    // L52: print(repr(e))
-    str tmp_2 = py::exception_own_repr(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(52);
-    py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(52);
-    // L53: print(shown(e.args))
+    // L52: print(str(e))
+    str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(52);
+    py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(52);
+    // L53: print(repr(e))
+    str tmp_2 = py::exception_own_repr(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(53);
+    py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(53);
+    // L54: print(shown(e.args))
     str shown_1 = exception_late_parts::shown(py::exception_args(e));
-            SNK_KEEP(shown_1); SNK_DROP(e); SNK_CHECK_GC(53);
-    py::print(shown_1);  SNK_DROP(shown_1); SNK_CHECK_GC(53);
+            SNK_KEEP(shown_1); SNK_DROP(e); SNK_CHECK_GC(54);
+    py::print(shown_1);  SNK_DROP(shown_1); SNK_CHECK_GC(54);
 }
 
-// L87: def again(e: BaseException) -> None:
+// L88: def again(e: BaseException) -> None:
 void again(BaseException* e)
 {
-    SNK_DEF("again", 87, void);
+    SNK_DEF("again", 88, void);
 
-    // L88: raise e
-    SNK_RAISE(e, 88);
+    // L89: raise e
+    SNK_RAISE(e, 89);
 }
 
-// L91: def through(look: bool) -> None:
+// L92: def through(look: bool) -> None:
 void through(bool look)
 {
-    SNK_DEF("through", 91, void);  SNK_ROOTS((list<std::pair<str, Int>>) lines_1);
+    SNK_DEF("through", 92, void);  SNK_ROOTS((list<std::pair<str, Int>>) lines_1);
 
     SNK_TRY {
-        exception_late_parts::index(3);  SNK_CHECK_GC(93);
+        exception_late_parts::index(3);  SNK_CHECK_GC(94);
     } SNK_EXCEPT(IndexError, e) {
         if (look) {
-            // L96: print(lines(e))
+            // L97: print(lines(e))
             list<std::pair<str, Int>> lines_1 = exception_late_parts::lines(e);
-                    SNK_KEEP(lines_1); SNK_CHECK_GC(96);
-            py::print(lines_1);  SNK_DROP(lines_1); SNK_CHECK_GC(96);
+                    SNK_KEEP(lines_1); SNK_CHECK_GC(97);
+            py::print(lines_1);  SNK_DROP(lines_1); SNK_CHECK_GC(97);
         }
-        exception_late_parts::again(e);  SNK_CHECK(97);
+        exception_late_parts::again(e);  SNK_CHECK(98);
     } SNK_END_TRY
 }
 
@@ -216,20 +216,20 @@ void snk_h_top()
 
     exception_late_parts::kept = py::stored_global<list<BaseException*>>(list<BaseException*>());
             SNK_GC();
-    for (std::int64_t k_i_1 = 0; k_i_1 < 9; ) {  SNK_GC_POLL(57);
+    for (std::int64_t k_i_1 = 0; k_i_1 < 9; ) {  SNK_GC_POLL(58);
         const std::int64_t k_i_1_end_1 = py::range_block_end(k_i_1, 9, 1);
         for (; k_i_1 < k_i_1_end_1; k_i_1++) {  SNK_GC();
             exception_late_parts::k = k_i_1;
             exception_late_parts::snk_h_set_k = true;
             SNK_TRY {
-                // L59: if k == 0:
+                // L60: if k == 0:
                 //          index(7)
                 //      elif k == 1:
                 //          lookup({1: 2}, -5)
                 //      elif k == 2:
                 //          lookup({1: 2}, 10**30)
                 //      elif k == 3:
-                //          named({"a": 1}, "it's \"é\"\n")
+                //          named({"a": 1}, 'it\'s "é"\n')
                 //      elif k == 4:
                 //          named({"a": 1}, "")
                 //      elif k == 5:
@@ -242,14 +242,14 @@ void snk_h_top()
                 //          deep(4)
                 Int k_1 = exception_late_parts::k;  SNK_KEEP(k_1);
                 if (k_1 == 0) {
-                    exception_late_parts::index(7);  SNK_CHECK(60);
+                    exception_late_parts::index(7);  SNK_CHECK(61);
                 } else {
-                    // L61: elif k == 1:
+                    // L62: elif k == 1:
                     //          lookup({1: 2}, -5)
                     //      elif k == 2:
                     //          lookup({1: 2}, 10**30)
                     //      elif k == 3:
-                    //          named({"a": 1}, "it's \"é\"\n")
+                    //          named({"a": 1}, 'it\'s "é"\n')
                     //      elif k == 4:
                     //          named({"a": 1}, "")
                     //      elif k == 5:
@@ -262,12 +262,12 @@ void snk_h_top()
                     //          deep(4)
                     Int k_2 = exception_late_parts::k;  SNK_KEEP(k_2);
                     if (k_2 == 1) {
-                        exception_late_parts::lookup(dict<Int, Int>{{1, 2}}, -5);  SNK_CHECK(62);
+                        exception_late_parts::lookup(dict<Int, Int>{{1, 2}}, -5);  SNK_CHECK(63);
                     } else {
-                        // L63: elif k == 2:
+                        // L64: elif k == 2:
                         //          lookup({1: 2}, 10**30)
                         //      elif k == 3:
-                        //          named({"a": 1}, "it's \"é\"\n")
+                        //          named({"a": 1}, 'it\'s "é"\n')
                         //      elif k == 4:
                         //          named({"a": 1}, "")
                         //      elif k == 5:
@@ -285,10 +285,10 @@ void snk_h_top()
                                     []() noexcept { static constexpr py::bigint::Constant<4> k{
                                     &py::bigint::Big::gc_type, 4, 4,
                                     {0u, 433305513u, 852086020u, 807u}};
-                                    return py::bigint::constant_int(k); }()));  SNK_CHECK(64);
+                                    return py::bigint::constant_int(k); }()));  SNK_CHECK(65);
                         } else {
-                            // L65: elif k == 3:
-                            //          named({"a": 1}, "it's \"é\"\n")
+                            // L66: elif k == 3:
+                            //          named({"a": 1}, 'it\'s "é"\n')
                             //      elif k == 4:
                             //          named({"a": 1}, "")
                             //      elif k == 5:
@@ -302,9 +302,9 @@ void snk_h_top()
                             Int k_4 = exception_late_parts::k;  SNK_KEEP(k_4);
                             if (k_4 == 3) {
                                 exception_late_parts::named(dict<str, Int>{{"a", 1}},
-                                        "it's \"é\"\n");  SNK_CHECK(66);
+                                        "it's \"é\"\n");  SNK_CHECK(67);
                             } else {
-                                // L67: elif k == 4:
+                                // L68: elif k == 4:
                                 //          named({"a": 1}, "")
                                 //      elif k == 5:
                                 //          raise Twice("two")
@@ -317,9 +317,9 @@ void snk_h_top()
                                 Int k_5 = exception_late_parts::k;  SNK_KEEP(k_5);
                                 if (k_5 == 4) {
                                     exception_late_parts::named(dict<str, Int>{{"a", 1}}, "");
-                                            SNK_CHECK(68);
+                                            SNK_CHECK(69);
                                 } else {
-                                    // L69: elif k == 5:
+                                    // L70: elif k == 5:
                                     //          raise Twice("two")
                                     //      elif k == 6:
                                     //          print(1 // (k - 6))
@@ -329,12 +329,12 @@ void snk_h_top()
                                     //          deep(4)
                                     Int k_6 = exception_late_parts::k;  SNK_KEEP(k_6);
                                     if (k_6 == 5) {
-                                        // L70: raise Twice("two")
+                                        // L71: raise Twice("two")
                                         Twice* twice_1 = py::init_rooted(py::make<Twice>(), "two");
-                                                SNK_CHECK(70);
-                                        SNK_RAISE(twice_1, 70);
+                                                SNK_CHECK(71);
+                                        SNK_RAISE(twice_1, 71);
                                     } else {
-                                        // L71: elif k == 6:
+                                        // L72: elif k == 6:
                                         //          print(1 // (k - 6))
                                         //      elif k == 7:
                                         //          raise ValueError("")
@@ -342,24 +342,24 @@ void snk_h_top()
                                         //          deep(4)
                                         Int k_7 = exception_late_parts::k;  SNK_KEEP(k_7);
                                         if (k_7 == 6) {
-                                            // L72: print(1 // (k - 6))
+                                            // L73: print(1 // (k - 6))
                                             Int k_8 = exception_late_parts::k;
                                             std::int64_t floordiv64_1{};
                                             SNK_REQUIRE(py::floordiv64(1, k_8.value() - 6,
-                                                    floordiv64_1), 72);
+                                                    floordiv64_1), 73);
                                             py::print(floordiv64_1);
                                         } else {
-                                            // L73: elif k == 7:
+                                            // L74: elif k == 7:
                                             //          raise ValueError("")
                                             //      else:
                                             //          deep(4)
                                             Int k_9 = exception_late_parts::k;  SNK_KEEP(k_9);
                                             if (k_9 == 7) {
-                                                // L74: raise ValueError("")
+                                                // L75: raise ValueError("")
                                                 SNK_RAISE(py::exception_with<ValueError>(
-                                                        py::box(str(""))), 74);
+                                                        py::box(str(""))), 75);
                                             } else {
-                                                exception_late_parts::deep(4);  SNK_CHECK(76);
+                                                exception_late_parts::deep(4);  SNK_CHECK(77);
                                             }
                                         }
                                     }
@@ -370,29 +370,29 @@ void snk_h_top()
                 }
             } SNK_EXCEPT(Exception, e) {
                 exception_late_parts::kept.append(e);
-                exception_late_parts::show(e);  SNK_CHECK(79);
-                exception_late_parts::text_first(e);  SNK_CHECK(80);
-                // L81: print(lines(e))
-                list<std::pair<str, Int>> lines_1 = exception_late_parts::lines(e);  SNK_CHECK(81);
-                py::print(lines_1);  SNK_CHECK(81);
+                exception_late_parts::show(e);  SNK_CHECK(80);
+                exception_late_parts::text_first(e);  SNK_CHECK(81);
+                // L82: print(lines(e))
+                list<std::pair<str, Int>> lines_1 = exception_late_parts::lines(e);  SNK_CHECK(82);
+                py::print(lines_1);  SNK_CHECK(82);
             } SNK_END_TRY
         }
     }
     {
         auto&& held = exception_late_parts::kept;  SNK_KEEP(held);
         for (BaseException* one_item_1 : held) {  SNK_KEEP(one_item_1); SNK_GC();
-            exception_late_parts::one = one_item_1;  SNK_POLL(82);
+            exception_late_parts::one = one_item_1;  SNK_POLL(83);
             exception_late_parts::snk_h_set_one = true;
-            // L83: print(type(one).__name__, shown(one.args), len(lines(one)))
+            // L84: print(type(one).__name__, shown(one.args), len(lines(one)))
             BaseException* one_1 = exception_late_parts::one;  SNK_KEEP(one_1);
             str snk_u = py::type_attr_name(py::type_of(one_1));  SNK_KEEP(snk_u); SNK_DROP(one_1);
             BaseException* one_2 = exception_late_parts::one;  SNK_KEEP(one_2);
             str shown_1 = exception_late_parts::shown(py::exception_args(one_2));
-                    SNK_KEEP(shown_1); SNK_DROP(one_2); SNK_CHECK(83);
+                    SNK_KEEP(shown_1); SNK_DROP(one_2); SNK_CHECK(84);
             BaseException* one_3 = exception_late_parts::one;
-            list<std::pair<str, Int>> lines_2 = exception_late_parts::lines(one_3);  SNK_CHECK(83);
+            list<std::pair<str, Int>> lines_2 = exception_late_parts::lines(one_3);  SNK_CHECK(84);
             Int snk_u_1 = py::len(lines_2);
-            py::print(snk_u, shown_1, snk_u_1);  SNK_DROP(shown_1, snk_u); SNK_CHECK(83);
+            py::print(snk_u, shown_1, snk_u_1);  SNK_DROP(shown_1, snk_u); SNK_CHECK(84);
         }
     }
 
@@ -400,29 +400,29 @@ void snk_h_top()
         auto&& held_2 = list<bool>{false, true};  SNK_KEEP(held_2);
 
         for (bool look_item_1 : held_2) {  SNK_GC();
-            exception_late_parts::look = look_item_1;  SNK_POLL(100);
+            exception_late_parts::look = look_item_1;  SNK_POLL(101);
 
 
             exception_late_parts::snk_h_set_look = true;
             SNK_TRY {
-                // L102: through(look)
+                // L103: through(look)
                 bool look_1 = exception_late_parts::look;
-                exception_late_parts::through(look_1);  SNK_CHECK(102);
+                exception_late_parts::through(look_1);  SNK_CHECK(103);
             } SNK_EXCEPT(IndexError, e) {
-                // L104: print(lines(e), shown(e.args))
+                // L105: print(lines(e), shown(e.args))
                 list<std::pair<str, Int>> lines_3 = exception_late_parts::lines(e);
-                        SNK_KEEP(lines_3); SNK_CHECK(104);
-                str shown_2 = exception_late_parts::shown(py::exception_args(e));  SNK_CHECK(104);
-                py::print(lines_3, shown_2);  SNK_DROP(lines_3); SNK_CHECK(104);
+                        SNK_KEEP(lines_3); SNK_CHECK(105);
+                str shown_2 = exception_late_parts::shown(py::exception_args(e));  SNK_CHECK(105);
+                py::print(lines_3, shown_2);  SNK_DROP(lines_3); SNK_CHECK(105);
                 SNK_TRY {
-                    // L106: raise e
-                    SNK_RAISE(e, 106);
+                    // L107: raise e
+                    SNK_RAISE(e, 107);
                 } SNK_EXCEPT(IndexError, same) {
-                    // L108: print(lines(same), same is e)
+                    // L109: print(lines(same), same is e)
                     list<std::pair<str, Int>> lines_4 = exception_late_parts::lines(same);
-                            SNK_KEEP(lines_4); SNK_CHECK(108);
+                            SNK_KEEP(lines_4); SNK_CHECK(109);
                     py::print(lines_4, py::same_object(same, e));
-                            SNK_DROP(lines_4); SNK_CHECK(108);
+                            SNK_DROP(lines_4); SNK_CHECK(109);
                 } SNK_END_TRY
             } SNK_END_TRY
         }
@@ -430,29 +430,35 @@ void snk_h_top()
 
     SNK_TRY {
         SNK_TRY {
-            exception_late_parts::lookup(dict<Int, Int>(), 4);  SNK_CHECK_GC(113);
+            exception_late_parts::lookup(dict<Int, Int>(), 4);  SNK_CHECK_GC(114);
         } SNK_EXCEPT(KeyError) {
-            // L115: raise Own(4)
-            SNK_RAISE(py::exception_with<Own>(py::box(Int(4))), 115);
+            // L116: raise Own(4)
+            SNK_RAISE(py::exception_with<Own>(py::box(Int(4))), 116);
         } SNK_END_TRY
     } SNK_EXCEPT(Own, e) {
         exception_late_parts::c = py::stored_global<BaseException*>(py::exception_context(e));
                 SNK_GC();
         exception_late_parts::snk_h_set_c = true;
-        // L118: print(shown(e.args), repr(e), repr(c), shown(c.args) if c is not None else None,
-        //         lines(c) if c is not None else None)
+        // L119: print(
+        //           shown(e.args),
+        //           repr(e),
+        //           repr(c),
+        //           shown(c.args) if c is not None else None,
+        //           lines(c) if c is not None else None,
+        //       )
         str shown_3 = exception_late_parts::shown(py::exception_args(e));
-                SNK_KEEP(shown_3); SNK_CHECK_GC(118);
-        str tmp_1 = py::exception_own_repr(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(118);
+                SNK_KEEP(shown_3); SNK_CHECK_GC(120);
+        str tmp_1 = py::exception_own_repr(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(120);
         BaseException* c_1 = exception_late_parts::c;
-        str tmp_2 = py::exception_own_repr_or_none(c_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(118);
+        str tmp_2 = py::exception_own_repr_or_none(c_1);  SNK_KEEP(tmp_2); SNK_CHECK_GC(120);
         BaseException* c_2 = exception_late_parts::c;  SNK_KEEP(c_2);
         Optional<str> value_1;  SNK_KEEP(value_1);
         if (c_2 != none) {
             BaseException* c_3 = exception_late_parts::c;  SNK_KEEP(c_3);
             str shown_4 = exception_late_parts::shown(py::exception_args(c_3));
-                    SNK_KEEP(shown_4); SNK_DROP(c_3); SNK_CHECK_GC(118);
-            value_1 = Optional<str>{py::some, shown_4};  SNK_KEEP(value_1); SNK_DROP(shown_4);
+                    SNK_KEEP(shown_4); SNK_DROP(c_3); SNK_CHECK_GC(123);
+            value_1 = Optional<str>{py::some,
+                    shown_4};  SNK_KEEP(value_1); SNK_DROP(shown_4);
         } else {
             value_1 = Optional<str>{py::nothing};  SNK_KEEP(value_1);
         }
@@ -462,38 +468,40 @@ void snk_h_top()
                 py::unset<Optional<list<std::pair<str, Int>>>>();  SNK_KEEP(value_2);
         if (c_4 != none) {
             BaseException* c_5 = exception_late_parts::c;
-            list<std::pair<str, Int>> lines_5 = exception_late_parts::lines(c_5);  SNK_CHECK(118);
-            value_2 = Optional<list<std::pair<str, Int>>>{py::some, lines_5};  SNK_KEEP(value_2);
+            list<std::pair<str, Int>> lines_5 = exception_late_parts::lines(c_5);  SNK_CHECK(124);
+            value_2 = Optional<list<std::pair<str, Int>>>{py::some,
+                    lines_5};  SNK_KEEP(value_2);
         } else {
             value_2 = Optional<list<std::pair<str, Int>>>{py::nothing};  SNK_KEEP(value_2);
         }
                 SNK_DROP(c_4);
-        py::print(shown_3, tmp_1, tmp_2, exception_late_parts::union_text_(value_1),
-                exception_late_parts::union_text_(value_2));
-                SNK_DROP(shown_3, tmp_1, tmp_2, value_1, value_2); SNK_CHECK_GC(118);
+        py::print(
+                py::line_arg(shown_3), tmp_1, tmp_2, exception_late_parts::union_text_(value_1),
+                        exception_late_parts::union_text_(value_2));
+                SNK_DROP(shown_3, tmp_1, tmp_2, value_1, value_2); SNK_CHECK_GC(124);
         py::exception_set_value(e, -1,
                 py::box(tuple_of<Any>{py::box(str("other")), py::box(Int(2))}));  SNK_GC();
-        // L120: print(e, shown(e.args))
+        // L127: print(e, shown(e.args))
         str print_arg1 = exception_late_parts::shown(py::exception_args(e));
-                SNK_KEEP(print_arg1); SNK_CHECK_GC(120);
+                SNK_KEEP(print_arg1); SNK_CHECK_GC(127);
         py::print(py::own_text_of_exception(e), print_arg1);
-                SNK_DROP(print_arg1); SNK_CHECK_GC(120);
+                SNK_DROP(print_arg1); SNK_CHECK_GC(127);
         py::exception_set_value(e, -1, py::box(tuple_of<Any>()));  SNK_GC();
-        // L122: print(repr(e), shown(e.args))
-        str tmp_3 = py::exception_own_repr(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(122);
+        // L129: print(repr(e), shown(e.args))
+        str tmp_3 = py::exception_own_repr(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(129);
         str shown_5 = exception_late_parts::shown(py::exception_args(e));
-                SNK_KEEP(shown_5); SNK_CHECK_GC(122);
-        py::print(tmp_3, shown_5);  SNK_DROP(shown_5, tmp_3); SNK_CHECK_GC(122);
+                SNK_KEEP(shown_5); SNK_CHECK_GC(129);
+        py::print(tmp_3, shown_5);  SNK_DROP(shown_5, tmp_3); SNK_CHECK_GC(129);
     } SNK_END_TRY
     SNK_TRY {
-        // L124: raise Own("with", 2, 3.5)
+        // L131: raise Own("with", 2, 3.5)
         SNK_RAISE(py::exception_with<Own>(py::box(str("with")), py::box(Int(2)), py::box(3.5)),
-                124);
+                131);
     } SNK_EXCEPT(Own, e) {
-        // L126: print(e, e.with_traceback(None).__traceback__ is None)
+        // L133: print(e, e.with_traceback(None).__traceback__ is None)
         bool print_arg1_2 = py::exception_traceback_read(py::with_traceback(e, nullptr)) == none;
                 SNK_GC();
-        py::print(py::own_text_of_exception(e), print_arg1_2);  SNK_CHECK_GC(126);
+        py::print(py::own_text_of_exception(e), print_arg1_2);  SNK_CHECK_GC(133);
     } SNK_END_TRY
 }
 

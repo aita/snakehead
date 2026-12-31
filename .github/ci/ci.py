@@ -310,9 +310,10 @@ JOBS = [
         py("tests/corpus_test.py", "--cc", "clang", "--threads", "--sanitize", "address", "--stress"),
     ]),
     Job("threads-clang-builds", TURN[1], FFI, [
-        py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "thread", sharded=True),
-        py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "thread", "--stress", sharded=True),
-        py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "address", "--stress", sharded=True),
+        # (few programs are for --racy: not sharded)
+        py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "thread"),
+        py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "thread", "--stress"),
+        py("tests/corpus_test.py", "--cc", "clang", "--racy", "--sanitize", "address", "--stress"),
         py("tests/corpus_test.py", "--cc", "clang", "--threads", "--release", sharded=True),
         # the optimiser with the runtime's debug checks, which a release build leaves out
         py("tests/corpus_test.py", "--cc", "clang", "--threads", "--release", "--debug-checks", sharded=True),

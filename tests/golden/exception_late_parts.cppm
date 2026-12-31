@@ -83,31 +83,31 @@ inline bool snk_h_set_c{};
 // L17: def shown(args: tuple[Any, ...]) -> str:
 str shown(tuple_of<Any> args);
 
-// L24: def index(i: int) -> int:
+// L25: def index(i: int) -> int:
 SNK_SMALL Int index(Int i);
 
-// L28: def lookup(d: dict[int, int], k: int) -> int:
+// L29: def lookup(d: dict[int, int], k: int) -> int:
 SNK_SMALL Int lookup(dict<Int, Int> d, Int k);
 
-// L32: def named(d: dict[str, int], k: str) -> int:
+// L33: def named(d: dict[str, int], k: str) -> int:
 SNK_SMALL Int named(dict<str, Int> d, str k);
 
-// L36: def deep(n: int) -> int:
+// L37: def deep(n: int) -> int:
 Int deep(Int n);
 
-// L42: def lines(e: BaseException) -> list[tuple[str, int]]:
+// L43: def lines(e: BaseException) -> list[tuple[str, int]]:
 list<std::pair<str, Int>> lines(BaseException* e);
 
-// L46: def show(e: BaseException) -> None:
+// L47: def show(e: BaseException) -> None:
 SNK_SMALL void show(BaseException* e);
 
-// L50: def text_first(e: BaseException) -> None:
+// L51: def text_first(e: BaseException) -> None:
 SNK_SMALL void text_first(BaseException* e);
 
-// L87: def again(e: BaseException) -> None:
+// L88: def again(e: BaseException) -> None:
 void again(BaseException* e);
 
-// L91: def through(look: bool) -> None:
+// L92: def through(look: bool) -> None:
 void through(bool look);
 
 // The module variables that hold references: roots of the collector.
