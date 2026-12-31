@@ -268,7 +268,7 @@ void read(Int seed, list<str> bad)
     py::stack<Random> random_obj;
             SNK_ROOTS(bad, random_obj, (Int) reads, (Node*) n, (Int) i, (str) item_4,
                     (Int) count146_24, (py::shadow::ErasedWide) held_4, (str) counted146_24,
-                    (py::shadow::ErasedWide) held_5);
+                    (Int) k, (str) s);
     Random* r = py::init(random_obj.make(), seed);  SNK_GC();
     Int reads = 0;  SNK_KEEP(reads);
     const bool bad_own_1 = bad.unshared();
@@ -382,13 +382,13 @@ void read(Int seed, list<str> bad)
                 auto held_4 = py::load(py::load_global(threads_reads::ALL)->texts);
                         SNK_KEEP(held_4);
                 for (str counted146_24 : held_4) {  SNK_KEEP(counted146_24); SNK_GC_POLL(146);
-                    auto held_5 = std::pair<Int, str>{count146_24, counted146_24};
-                            SNK_KEEP(held_5);
-                    auto& [k, s] = held_5;
+                    Int k = count146_24;  SNK_KEEP(k);
+                    str s = counted146_24;  SNK_KEEP(s);
                     count146_24 += 1;  SNK_KEEP(count146_24);
                     if (!s.contains(":") || k > 900) {
                         bad.append("text of a loop", py::Asked{bad_own_1});
                     }
+                            SNK_DROP(s);
                 }
             }
         }
@@ -409,18 +409,18 @@ void main()
     list<list<str>> bads = comp;
     list<::snk::threading::Thread*> comp_2;
     std::int64_t count153_63 = 0;
-            SNK_ROOTS(bads, comp_2, (list<str>) counted153_63, (py::shadow::ErasedWide) held,
+            SNK_ROOTS(bads, comp_2, (list<str>) counted153_63, (Int) i, (list<str>) bad_2,
                     (fn<void()>) _call2_1, (list<::snk::threading::Thread*>) ts,
                     (fn<void()>) _call1_1, (::snk::threading::Thread*) t,
                     (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
                     (list<str>) bad);
     for (list<str> counted153_63 : bads) {  SNK_KEEP(counted153_63); SNK_GC_POLL(153);
-        auto held = std::pair<Int, list<str>>{count153_63, counted153_63};  SNK_KEEP(held);
-        auto& [i, bad_2] = held;
+        Int i = py::small(count153_63);  SNK_KEEP(i);
+        list<str> bad_2 = counted153_63;  SNK_KEEP(bad_2);
         count153_63 += 1;
         // L153: [Thread(target=read, args=(i + 1, bad)) for i, bad in enumerate(bads)]
         fn<void()> _call2_1 = ::snk::threading::_call2<Int, list<str>>(threads_reads::read,
-                py::small(i.value() + 1), bad_2);  SNK_KEEP(_call2_1);
+                py::small(i.value() + 1), bad_2);  SNK_KEEP(_call2_1); SNK_DROP(bad_2);
         ::snk::threading::Thread* thread_1 =
                 py::init_rooted(py::make<::snk::threading::Thread>(), _call2_1,
                 Optional<str>{py::nothing}, "read");  SNK_DROP(_call2_1); SNK_CHECK(153);

@@ -227,8 +227,8 @@ void of_the_base()
                     (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (py::shadow::ErasedWide) held,
                     (Any) item103_8, (Any) e_1, (Any) tmp_7, (BaseException*) print_arg0,
                     (str) print_arg1, (str) print_text0, (py::shadow::ErasedWide) held_2,
-                    (Any) item107_8, (py::shadow::ErasedWide) held_3, (Any) tmp_11, (Any) held115,
-                    (Any) held115_2, (Any) attributes_to_sort_1, (Any) held115_3);
+                    (Any) item107_8, (Int) unpacked112, (Int) unpacked112_2, (Any) tmp_11,
+                    (Any) held115, (Any) held115_2, (Any) attributes_to_sort_1, (Any) held115_3);
     Below* e = py::init_rooted(py::make<Below>(), py::box(Int(1)));  SNK_KEEP(e); SNK_CHECK_GC(95);
     for (std::int64_t i = 0; i < 2; ) {  SNK_GC_POLL(96);
         const std::int64_t i_end_1 = py::range_block_end(i, 2, 1);
@@ -314,8 +314,8 @@ void of_the_base()
             } SNK_END_TRY
         }
     }
-    auto held_3 = std::pair<Int, Int>{3, 4};  SNK_KEEP(held_3);
-    auto& [unpacked112, unpacked112_2] = held_3;
+    Int unpacked112 = 3;  SNK_KEEP(unpacked112);
+    Int unpacked112_2 = 4;  SNK_KEEP(unpacked112_2);
     py::dyn::setattr(site_value_1, py::box(e), py::box(unpacked112));  SNK_CHECK_GC(112);
     py::dyn::setattr(site_errno_1, py::box(e), py::box(unpacked112_2));  SNK_CHECK_GC(112);
     // L113: e.add_note = lambda t: print("mine", t)

@@ -666,8 +666,8 @@ void snk_h_top()
     {
         auto held_36 = enum_members_(Color{});  SNK_GC_WITH(held_36);
         for (Color counted61_24 : held_36) {  SNK_GC_WITH(held_36, counted61_24); SNK_POLL(61);
-            auto held_37 = std::pair<Int, Color>{count61_24, counted61_24};
-            auto& [i, c_4] = held_37;
+            Int i = py::small(count61_24);
+            Color c_4 = counted61_24;
             count61_24 += 1;
             comp_42.set(c_4, i);
         }
@@ -676,8 +676,8 @@ void snk_h_top()
     std::pair<Color, Int> item61_48;  SNK_KEEP(item61_48);
     list<Color> comp_44;  SNK_KEEP(comp_44);
     {
-        auto held_38 = enum_members_(Color{});  SNK_GC_WITH(held_38);
-        for (Color elt_42 : held_38) {  SNK_GC_WITH(held_38, elt_42); SNK_POLL(61);
+        auto held_37 = enum_members_(Color{});  SNK_GC_WITH(held_37);
+        for (Color elt_42 : held_37) {  SNK_GC_WITH(held_37, elt_42); SNK_POLL(61);
             comp_44.append(elt_42);
         }
     }
@@ -687,8 +687,8 @@ void snk_h_top()
             py::zip_iter(snk_u_24, py::iter_list(list<Int>{7, 8, 9}));
             SNK_KEEP(generator_10); SNK_DROP(snk_u_24); SNK_GC();
     while (generator_10->next(item61_48)) {  SNK_KEEP(item61_48); SNK_GC_POLL(61);
-        auto held_39 = item61_48;
-        auto& [key_of, value_of] = held_39;
+        auto held_38 = item61_48;
+        auto& [key_of, value_of] = held_38;
         comp_43.set(key_of, value_of);
     }
             SNK_DROP(generator_10, item61_48); SNK_CHECK(61);
@@ -699,8 +699,8 @@ void snk_h_top()
     tuple_of<Color> elt_43 = py::unset<tuple_of<Color>>();  SNK_KEEP(elt_43);
     list<Color> comp_45;  SNK_KEEP(comp_45);
     {
-        auto held_40 = enum_members_(Color{});  SNK_GC_WITH(held_40);
-        for (Color elt_44 : held_40) {  SNK_GC_WITH(held_40, elt_44); SNK_POLL(62);
+        auto held_39 = enum_members_(Color{});  SNK_GC_WITH(held_39);
+        for (Color elt_44 : held_39) {  SNK_GC_WITH(held_39, elt_44); SNK_POLL(62);
             comp_45.append(elt_44);
         }
     }
@@ -708,8 +708,8 @@ void snk_h_top()
             SNK_KEEP(tmp_18); SNK_DROP(comp_45); SNK_GC();
     list<Color> comp_46;  SNK_KEEP(comp_46);
     {
-        auto held_41 = enum_members_(Color{});  SNK_GC_WITH(held_41);
-        for (Color elt_45 : held_41) {  SNK_GC_WITH(held_41, elt_45); SNK_POLL(62);
+        auto held_40 = enum_members_(Color{});  SNK_GC_WITH(held_40);
+        for (Color elt_45 : held_40) {  SNK_GC_WITH(held_40, elt_45); SNK_POLL(62);
             comp_46.append(elt_45);
         }
     }
@@ -730,8 +730,8 @@ void snk_h_top()
     tuple_of<Color> elt_46 = py::unset<tuple_of<Color>>();  SNK_KEEP(elt_46);
     list<Color> comp_47;  SNK_KEEP(comp_47);
     {
-        auto held_42 = enum_members_(Color{});  SNK_GC_WITH(held_42);
-        for (Color elt_47 : held_42) {  SNK_GC_WITH(held_42, elt_47); SNK_POLL(62);
+        auto held_41 = enum_members_(Color{});  SNK_GC_WITH(held_41);
+        for (Color elt_47 : held_41) {  SNK_GC_WITH(held_41, elt_47); SNK_POLL(62);
             comp_47.append(elt_47);
         }
     }
@@ -752,8 +752,8 @@ void snk_h_top()
     Color elt_48 = py::unset<Color>();  SNK_KEEP(elt_48);
     list<Color> comp_49;  SNK_KEEP(comp_49);
     {
-        auto held_43 = enum_members_(Color{});  SNK_GC_WITH(held_43);
-        for (Color elt_49 : held_43) {  SNK_GC_WITH(held_43, elt_49); SNK_POLL(63);
+        auto held_42 = enum_members_(Color{});  SNK_GC_WITH(held_42);
+        for (Color elt_49 : held_42) {  SNK_GC_WITH(held_42, elt_49); SNK_POLL(63);
             comp_49.append(elt_49);
         }
     }
@@ -775,8 +775,8 @@ void snk_h_top()
     Level elt_50 = py::unset<Level>();  SNK_KEEP(elt_50);
     list<Level> comp_51;  SNK_KEEP(comp_51);
     {
-        auto held_44 = enum_members_(Level{});  SNK_GC_WITH(held_44);
-        for (Level elt_51 : held_44) {  SNK_GC_WITH(held_44, elt_51); SNK_POLL(63);
+        auto held_43 = enum_members_(Level{});  SNK_GC_WITH(held_43);
+        for (Level elt_51 : held_43) {  SNK_GC_WITH(held_43, elt_51); SNK_POLL(63);
             comp_51.append(elt_51);
         }
     }

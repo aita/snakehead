@@ -232,10 +232,11 @@ template <class T> void Random::shuffle(list<T> x)
         // L372: x[i], x[j] = x[j], x[i]
         T item_1 = py::unfilled<T>();
         SNK_REQUIRE(x.item(j, item_1), 372);
+        T unpacked372 = item_1;
+        // L372: x[i], x[j] = x[j], x[i]
         T item_2 = py::unfilled<T>();
         SNK_REQUIRE(x.item(i, item_2), 372);
-        auto held = std::pair<T, T>{item_1, item_2};
-        auto& [unpacked372, unpacked372_2] = held;
+        T unpacked372_2 = item_2;
         x.set_unchecked(i, unpacked372);  SNK_CHECK(369);
         x.set(j, unpacked372_2);  SNK_CHECK(369);
     }

@@ -108,11 +108,10 @@ void paired(list<str> ws)
     dict<std::pair<Int, str>, Int> n;
     dict<std::pair<str, std::pair<Int, bool>>, str> t;
     std::int64_t count48_16 = 0;
-            SNK_ROOTS(ws, n, t, (str) counted48_16, (py::shadow::ErasedWide) held,
-                    (std::pair<Int, str>) key);
+            SNK_ROOTS(ws, n, t, (str) counted48_16, (Int) i, (str) w, (std::pair<Int, str>) key);
     for (str counted48_16 : ws) {  SNK_KEEP(counted48_16); SNK_GC_POLL(48);
-        auto held = std::pair<Int, str>{count48_16, counted48_16};  SNK_KEEP(held);
-        auto& [i, w] = held;
+        Int i = py::small(count48_16);  SNK_KEEP(i);
+        str w = counted48_16;  SNK_KEEP(w);
         count48_16 += 1;
         std::pair<Int, str> key = std::pair<Int, str>{py::mod64(i.value(), 2), w};  SNK_KEEP(key);
         n.add_or(key, 5, 1);
@@ -120,7 +119,7 @@ void paired(list<str> ws)
         t.set(std::pair<str, std::pair<Int, bool>>{w,
                 std::pair<Int, bool>{py::mod64(i.value(), 2), i > 2}},
                 t.get(std::pair<str, std::pair<Int, bool>>{w,
-                std::pair<Int, bool>{py::mod64(i.value(), 2), i > 2}}, "") + w);
+                std::pair<Int, bool>{py::mod64(i.value(), 2), i > 2}}, "") + w);  SNK_DROP(w);
     }
             SNK_DROP(ws);
     py::print(n, t);  SNK_DROP(n, t); SNK_CHECK_GC(56);

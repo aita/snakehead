@@ -2156,7 +2156,8 @@ template <class T> deque<T>* deque<T>::snk_u_ZuZucopy_Zu()
 // Reverse *IN PLACE*.
 template <class T> void deque<T>::reverse()
 {
-    auto [unpacked251, unpacked251_2] = std::pair<list<T>, list<T>>{this->_right, this->_left};
+    list<T> unpacked251 = this->_right;
+    list<T> unpacked251_2 = this->_left;
     this->_left = py::stored<list<T>>(this, unpacked251);
     this->_right = py::stored<list<T>>(this, unpacked251_2);
 }

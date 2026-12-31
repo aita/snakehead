@@ -11,7 +11,6 @@
 module;
 
 #include <cstdint>
-#include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -146,8 +145,8 @@ Any chain(list<Int> items)
     Any head = Any();  SNK_KEEP(head); SNK_GC();
     std::int64_t count67_16 = 0;
     for (Int counted67_16 : items) {  SNK_KEEP(counted67_16); SNK_GC_POLL(67);
-        auto held = std::pair<Int, Int>{count67_16, counted67_16};
-        auto& [i, x] = held;
+        Int i = py::small(count67_16);
+        Int x = counted67_16;
         count67_16 += 1;
         // L68: node = Leaf(i, x) if i % 2 else Node(i, x)
         Any value_1;
@@ -250,14 +249,13 @@ void main()
     Any held = py::dyn::unbound();
             SNK_ROOTS(held, (Any) pick_1, (Any) scale_1, (str) tmp_1, (Any) pick_2, (Any) head,
                     (Any) back, (Any) held105, (Any) held105_3, (Any) tmp_3, (Any) tmp_4,
-                    (Any) held105_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
-                    (std::tuple<Any, Any, Any>) held_2, (Any) held107, (Any) held107_2, (Any) tmp_8,
-                    (str) tmp_9, (str) tmp_10, (str) tmp_11, (Any) tmp_12, (str) tmp_13,
-                    (Any) tmp_14, (Any) tmp_15, (str) held110, (Any) tmp_16, (Any) held110_2,
-                    (Any) held110_3, (Any) first_of_1, (Queue*) a, (Leaf*) leaf_1, (Queue*) b,
-                    (Node*) first, (Any) held115, (Any) add_1, (Leaf*) leaf_2, (Any) add_2,
-                    (Any) held115_4, (Any) held116, (str) held116_2, (Any) held116_3,
-                    (Any) held116_5);
+                    (Any) held105_4, (Any) count, (Any) flag, (Any) rate, (Any) held107,
+                    (Any) held107_2, (Any) tmp_5, (str) tmp_6, (str) tmp_7, (str) tmp_8,
+                    (Any) tmp_9, (str) tmp_10, (Any) tmp_11, (Any) tmp_12, (str) held110,
+                    (Any) tmp_13, (Any) held110_2, (Any) held110_3, (Any) first_of_1, (Queue*) a,
+                    (Leaf*) leaf_1, (Queue*) b, (Node*) first, (Any) held115, (Any) add_1,
+                    (Leaf*) leaf_2, (Any) add_2, (Any) held115_4, (Any) held116, (str) held116_2,
+                    (Any) held116_3, (Any) held116_5);
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(99);
         const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -294,13 +292,9 @@ void main()
             : py::dyn::getattr(site_next_1, tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(105);
     Any held105_4 = dynamic_flow_converted::total(tmp_4);  SNK_KEEP(held105_4); SNK_CHECK(105);
     py::print_in_turn(held105, held105_2, held105_3, held105_4);  SNK_CHECK_GC(105);
-    // L106: count, flag, rate = held["count"], held["flag"], held["rate"]
-    Any tmp_5 = py::dyn::getitem(held, py::box(str("count")));  SNK_KEEP(tmp_5); SNK_CHECK_GC(106);
-    Any tmp_6 = py::dyn::getitem(held, py::box(str("flag")));  SNK_KEEP(tmp_6); SNK_CHECK_GC(106);
-    Any tmp_7 = py::dyn::getitem(held, py::box(str("rate")));  SNK_KEEP(tmp_7); SNK_CHECK_GC(106);
-    std::tuple<Any, Any, Any> held_2 = std::tuple<Any, Any, Any>{tmp_5, tmp_6, tmp_7};
-            SNK_KEEP(held_2);
-    auto& [count, flag, rate] = held_2;
+    Any count = py::dyn::getitem(held, py::box(str("count")));  SNK_KEEP(count); SNK_CHECK_GC(106);
+    Any flag = py::dyn::getitem(held, py::box(str("flag")));  SNK_KEEP(flag); SNK_CHECK_GC(106);
+    Any rate = py::dyn::getitem(held, py::box(str("rate")));  SNK_KEEP(rate); SNK_CHECK_GC(106);
     // L107: print(with_default(held), with_default(held, 4))
     Any held107 = dynamic_flow_converted::with_default(held, py::dyn::omitted_value());
             SNK_KEEP(held107); SNK_CHECK_GC(107);
@@ -308,40 +302,40 @@ void main()
             SNK_KEEP(held107_2); SNK_CHECK_GC(107);
     py::print_in_turn(held107, held107_2);  SNK_CHECK_GC(107);
     // L108: print(repr(count + 1), repr(flag), repr(rate), repr(count * rate))
-    Any tmp_8 = py::dyn::add(count, py::box(Int(1)));  SNK_KEEP(tmp_8); SNK_CHECK_GC(108);
-    str tmp_9 = py::dyn::as_str(py::dyn::repr_text(tmp_8));  SNK_KEEP(tmp_9); SNK_CHECK(108);
-    str tmp_10 = py::dyn::as_str(py::dyn::repr_text(flag));  SNK_KEEP(tmp_10); SNK_CHECK(108);
-    str tmp_11 = py::dyn::as_str(py::dyn::repr_text(rate));  SNK_KEEP(tmp_11); SNK_CHECK(108);
-    Any tmp_12 = py::dyn::mul(count, rate);  SNK_KEEP(tmp_12); SNK_CHECK(108);
-    str tmp_13 = py::dyn::as_str(py::dyn::repr_text(tmp_12));  SNK_KEEP(tmp_13); SNK_CHECK(108);
-    py::print(tmp_9, tmp_10, tmp_11, tmp_13);  SNK_CHECK_GC(108);
+    Any tmp_5 = py::dyn::add(count, py::box(Int(1)));  SNK_KEEP(tmp_5); SNK_CHECK_GC(108);
+    str tmp_6 = py::dyn::as_str(py::dyn::repr_text(tmp_5));  SNK_KEEP(tmp_6); SNK_CHECK(108);
+    str tmp_7 = py::dyn::as_str(py::dyn::repr_text(flag));  SNK_KEEP(tmp_7); SNK_CHECK(108);
+    str tmp_8 = py::dyn::as_str(py::dyn::repr_text(rate));  SNK_KEEP(tmp_8); SNK_CHECK(108);
+    Any tmp_9 = py::dyn::mul(count, rate);  SNK_KEEP(tmp_9); SNK_CHECK(108);
+    str tmp_10 = py::dyn::as_str(py::dyn::repr_text(tmp_9));  SNK_KEEP(tmp_10); SNK_CHECK(108);
+    py::print(tmp_6, tmp_7, tmp_8, tmp_10);  SNK_CHECK_GC(108);
     py::dyn::setitem(held, py::box(str("count")), py::box(2.0));  SNK_CHECK_GC(109);
     // L110: print(repr(held["count"] + 1), head.next.weight(), total(None))
-    Any tmp_14 = py::dyn::getitem(held, py::box(str("count")));
-            SNK_KEEP(tmp_14); SNK_CHECK_GC(110);
-    Any tmp_15 = py::dyn::add(tmp_14, py::box(Int(1)));  SNK_KEEP(tmp_15); SNK_CHECK_GC(110);
-    str held110 = py::dyn::as_str(py::dyn::repr_text(tmp_15));  SNK_KEEP(held110); SNK_CHECK(110);
-    Any tmp_16 = py::dyn::is_a<Node>(head) ? py::dyn::as_a<Node>(head)->next
-            : py::dyn::getattr(site_next_2, head);  SNK_KEEP(tmp_16); SNK_CHECK(110);
-    Any held110_2 = py::dyn::is_exactly_plainly<Leaf>(tmp_16)
-            ? py::dyn::as_a<Leaf>(tmp_16)->weight()
-            : py::dyn::callmethod(site_weight_1, tmp_16, {});  SNK_KEEP(held110_2); SNK_CHECK(110);
+    Any tmp_11 = py::dyn::getitem(held, py::box(str("count")));
+            SNK_KEEP(tmp_11); SNK_CHECK_GC(110);
+    Any tmp_12 = py::dyn::add(tmp_11, py::box(Int(1)));  SNK_KEEP(tmp_12); SNK_CHECK_GC(110);
+    str held110 = py::dyn::as_str(py::dyn::repr_text(tmp_12));  SNK_KEEP(held110); SNK_CHECK(110);
+    Any tmp_13 = py::dyn::is_a<Node>(head) ? py::dyn::as_a<Node>(head)->next
+            : py::dyn::getattr(site_next_2, head);  SNK_KEEP(tmp_13); SNK_CHECK(110);
+    Any held110_2 = py::dyn::is_exactly_plainly<Leaf>(tmp_13)
+            ? py::dyn::as_a<Leaf>(tmp_13)->weight()
+            : py::dyn::callmethod(site_weight_1, tmp_13, {});  SNK_KEEP(held110_2); SNK_CHECK(110);
     Any held110_3 = dynamic_flow_converted::total(Any());  SNK_KEEP(held110_3); SNK_CHECK_GC(110);
     py::print_in_turn(held110, held110_2, held110_3);  SNK_CHECK_GC(110);
     // L111: print(Even(1) == NO_NODE, Even(2) == NO_NODE, NO_NODE == Even(4), Even(2) != NO_NODE,
     //         first_of(3) == NO_NODE)
-    bool tmp_17 = py::dyn::eq(py::box(py::init(py::make<Even>(), 1)),
+    bool tmp_14 = py::dyn::eq(py::box(py::init(py::make<Even>(), 1)),
             dynamic_flow_converted::NO_NODE);  SNK_CHECK_GC(111);
-    bool tmp_18 = py::dyn::eq(py::box(py::init(py::make<Even>(), 2)),
+    bool tmp_15 = py::dyn::eq(py::box(py::init(py::make<Even>(), 2)),
             dynamic_flow_converted::NO_NODE);  SNK_CHECK_GC(111);
-    bool tmp_19 = py::dyn::eq(dynamic_flow_converted::NO_NODE,
+    bool tmp_16 = py::dyn::eq(dynamic_flow_converted::NO_NODE,
             py::box(py::init(py::make<Even>(), 4)));  SNK_CHECK_GC(111);
-    bool tmp_20 = py::dyn::ne(py::box(py::init(py::make<Even>(), 2)),
+    bool tmp_17 = py::dyn::ne(py::box(py::init(py::make<Even>(), 2)),
             dynamic_flow_converted::NO_NODE);  SNK_CHECK_GC(111);
     Any first_of_1 = dynamic_flow_converted::first_of(py::box(Int(3)));
             SNK_KEEP(first_of_1); SNK_CHECK_GC(111);
-    bool tmp_21 = py::dyn::eq(first_of_1, dynamic_flow_converted::NO_NODE);  SNK_CHECK(111);
-    py::print(tmp_17, tmp_18, tmp_19, tmp_20, tmp_21);  SNK_GC();
+    bool tmp_18 = py::dyn::eq(first_of_1, dynamic_flow_converted::NO_NODE);  SNK_CHECK(111);
+    py::print(tmp_14, tmp_15, tmp_16, tmp_17, tmp_18);  SNK_GC();
     Queue* a = dynamic_flow_converted::idle(1, dynamic_flow_converted::NO_NODE);
             SNK_KEEP(a); SNK_CHECK(112);
     // L113: b = start(True, Leaf(7, 8))
@@ -367,12 +361,10 @@ void main()
             ? py::dyn::as_a<Leaf>(b->first)->weight()
             : py::dyn::callmethod(site_weight_2, b->first, {});  SNK_KEEP(held116); SNK_CHECK(116);
     str held116_2 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {b->state_}));
-            SNK_KEEP(held116_2);
-            SNK_DROP(add_1, add_2, back, first_of_1, head, held, leaf_1, leaf_2);
-            SNK_DROP(held105, held105_3, held105_4, held107, held107_2, held110, held110_2);
-            SNK_DROP(held110_3, held115, held115_4, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14);
-            SNK_DROP(tmp_15, tmp_16, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8); SNK_DROP(tmp_9);
-            SNK_CHECK_GC(116);
+            SNK_KEEP(held116_2); SNK_DROP(add_1, add_2, back, count, first_of_1, flag, head, held);
+            SNK_DROP(leaf_1, leaf_2, rate, held105, held105_3, held105_4, held107, held107_2);
+            SNK_DROP(held110, held110_2, held110_3, held115, held115_4, tmp_10, tmp_11, tmp_12);
+            SNK_DROP(tmp_13, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(116);
     Any held116_3 = a->state_;  SNK_KEEP(held116_3); SNK_DROP(a);
     Any add_3 = b->add(first);  SNK_DROP(first); SNK_CHECK(116);
     bool held116_4 = py::dyn::is_same(add_3, b->first);  SNK_CHECK_GC(116);

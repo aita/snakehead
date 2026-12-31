@@ -11,7 +11,6 @@ module;
 #include <array>
 #include <cstdint>
 #include <string>
-#include <utility>
 #include "snakehead/check.hpp"
 
 module decorators_methods_classes;
@@ -215,8 +214,8 @@ void main()
     py::stack<Grand> grand_obj;
             SNK_ROOTS(box_obj, (py::stack<Box<str>>) box_obj_1,
                     (py::stack<HasDist_of<P2*>>) hasdist_of_obj, (py::stack<Grand>) grand_obj,
-                    (py::shadow::ErasedWide) held, (Int) snk_u, (Int) snk_u_1, (Int) snk_u_2,
-                    (py::shadow::ErasedWide) held_2, (Base*) x, (fn<Int(Int)>) g, (Int) result_1,
+                    (P2*) p, (P2*) q, (Int) snk_u, (Int) snk_u_1, (Int) snk_u_2,
+                    (py::shadow::ErasedWide) held, (Base*) x, (fn<Int(Int)>) g, (Int) result_1,
                     (list<Int>) comp, (Int) elt, (Iterator<Int>*) generator_1);
     Box<Int>* b = py::init(box_obj.make(), 3);  SNK_GC();
     b->put(4);  SNK_CHECK(104);
@@ -226,28 +225,27 @@ void main()
     str get_2 = py::init(box_obj_1.make(), "s")->get();
             SNK_CHECK(105); SNK_GC_WITH(get_1, val_1, get_2);
     py::print(get_1, val_1, get_2);  SNK_CHECK_GC(105);
-    auto held = std::pair<P2*, P2*>{py::init_fresh(py::make<P2>(), 1),
-            py::init_fresh(py::make<P2>(), 5)};  SNK_KEEP(held);
-    auto& [p, q] = held;
+    P2* p = py::init_fresh(py::make<P2>(), 1);  SNK_KEEP(p);
+    P2* q = py::init_fresh(py::make<P2>(), 5);  SNK_KEEP(q);
     // L107: print(p.dist(q), q.dist(p), p.plus(q).x, p == q)
     Int snk_u = p->dist(q);  SNK_KEEP(snk_u);
     Int snk_u_1 = q->dist(p);  SNK_KEEP(snk_u_1);
     P2* plus_1 = p->plus(q);  SNK_CHECK(107);
     Int snk_u_2 = plus_1->x;  SNK_KEEP(snk_u_2);
-    bool eq_1 = p->eq_(q);  SNK_CHECK(107);
+    bool eq_1 = p->eq_(q);  SNK_KEEP(q); SNK_CHECK(107);
     py::print(snk_u, snk_u_1, snk_u_2, eq_1);  SNK_CHECK_GC(107); SNK_KEEP(hasdist_of_obj);
-    HasDist* h = hasdist_of_obj.make(p);  SNK_GC();
+    HasDist* h = hasdist_of_obj.make(p);  SNK_DROP(p); SNK_GC();
     // L109: print(h.dist(q))
-    Int dist_1 = h->dist(q);  SNK_CHECK(109);
+    Int dist_1 = h->dist(q);  SNK_DROP(q); SNK_CHECK(109);
     py::print(dist_1);  SNK_CHECK_GC(109);
     // L110: print(E.A.twice(), E.B.twice())
     Int E_twice_1 = decorators_methods_classes::E_twice(E::A);  SNK_CHECK(110);
     Int E_twice_2 = decorators_methods_classes::E_twice(E::B);  SNK_CHECK(110);
     py::print(E_twice_1, E_twice_2);  SNK_CHECK_GC(110);
     {
-        auto&& held_2 = list<Base*>{py::make<Base>(), py::make<Kid>(), py::make<Grand>()};
-                SNK_KEEP(held_2);
-        for (Base* x : held_2) {  SNK_KEEP(x); SNK_GC_POLL(111);
+        auto&& held = list<Base*>{py::make<Base>(), py::make<Kid>(), py::make<Grand>()};
+                SNK_KEEP(held);
+        for (Base* x : held) {  SNK_KEEP(x); SNK_GC_POLL(111);
             // L112: print(x.run())
             Int run_1 = x->run();  SNK_CHECK(112);
             py::print(run_1);  SNK_CHECK(112);

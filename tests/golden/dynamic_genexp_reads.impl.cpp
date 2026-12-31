@@ -3580,19 +3580,17 @@ void unpacked()
 {
     SNK_DEF("unpacked", 92, void);
 
-    auto held = std::pair<Int, Int>{1, 2};
-    auto& [a_value, b_value] = held;
+    Int a_value = 1;
+    Int b_value = 2;
     py::Cell<Int>* a = py::make<py::Cell<Int>>();
     a->value = py::stored<Int>(a, a_value);
     py::Cell<Int>* b = py::make<py::Cell<Int>>();
     b->value = py::stored<Int>(b, b_value);
     // L94: g = (x + a * b for x in [0])
     fn<Iterator<Any>*(Any, fn<Any()>, fn<Any()>)> _genexpr_94_8 = _genexpr_94_8_closure_30{};
-            SNK_ROOTS((py::shadow::ErasedWide) held, (py::Cell<Int>*) a, (py::Cell<Int>*) b,
-                    (fn<Iterator<Any>*(Any, fn<Any()>, fn<Any()>)>) _genexpr_94_8, (Any) tmp_1,
-                    (fn<Any()>) tmp_2, (fn<Any()>) tmp_3, (Iterator<Any>*) result_1,
-                    (Any) genexpr_94_8, (Any) g, (std::pair<Int, Int>) values_1);
-            SNK_KEEP(held, a, b, _genexpr_94_8);
+            SNK_ROOTS(a_value, b_value, a, b, _genexpr_94_8, (Any) tmp_1, (fn<Any()>) tmp_2,
+                    (fn<Any()>) tmp_3, (Iterator<Any>*) result_1, (Any) genexpr_94_8, (Any) g,
+                    (std::pair<Int, Int>) values_1);
     Any tmp_1 = py::dyn::iterator_of(py::box(list<Any>{py::box(Int(0))}));
             SNK_KEEP(tmp_1); SNK_CHECK_GC(94);
     fn<Any()> tmp_2 = lambda_closure_31{a};  SNK_KEEP(tmp_2);
@@ -3603,8 +3601,8 @@ void unpacked()
     Any g = genexpr_94_8;  SNK_KEEP(g);
     // L95: a, b = 3, 4
     std::pair<Int, Int> values_1 = std::pair<Int, Int>{3, 4};  SNK_KEEP(values_1);
-    a_value = values_1.first;
-    b_value = values_1.second;  SNK_KEEP(held);
+    a_value = values_1.first;  SNK_KEEP(a_value);
+    b_value = values_1.second;  SNK_KEEP(b_value);
     a->value = py::stored<Int>(a, a_value);
     b->value = py::stored<Int>(b, b_value);
     // L96: print(list(g))

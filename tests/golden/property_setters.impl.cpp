@@ -10,7 +10,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include "snakehead/check.hpp"
 
 module property_setters;
@@ -238,8 +237,8 @@ void main()
     py::print(py::text_of(a), print_arg1_2);  SNK_DROP(print_arg1_2); SNK_CHECK_GC(106);
     a->snk_h_set_euros(9);
     py::print(a->cents, a->euros(), true);  SNK_CHECK_GC(108);
-    auto held = std::pair<Int, str>{3, "carl"};
-    auto& [unpacked109, unpacked109_2] = held;
+    Int unpacked109 = 3;
+    str unpacked109_2 = "carl";
     a->snk_h_set_euros(unpacked109);
     a->owner = py::stored<str>(a, unpacked109_2);
     // L110: print(a)

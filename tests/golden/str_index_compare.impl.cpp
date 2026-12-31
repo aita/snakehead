@@ -13,7 +13,6 @@ module;
 #include <cstdint>
 #include <string_view>
 #include <tuple>
-#include <utility>
 #include "snakehead/check.hpp"
 
 module str_index_compare;
@@ -67,8 +66,8 @@ bool same(str s)
     SNK_DEF("same", 25, bool);
 
     list<str> comp;
-            SNK_ROOTS(s, comp, (list<str>) chars, (Int) i, (py::shadow::ErasedWide) held_2,
-                    (str) tmp_1, (list<str>) tmp_2, (Int) tmp_3);
+            SNK_ROOTS(s, comp, (list<str>) chars, (Int) i, (Int) a, (Int) b, (str) tmp_1,
+                    (list<str>) tmp_2, (Int) tmp_3);
     {
         auto held = s.chars();  SNK_GC_WITH(held);
         for (str c : held) {  SNK_GC_WITH(held, c); SNK_POLL(26);
@@ -95,9 +94,8 @@ bool same(str s)
     i = 0;  SNK_KEEP(i);
     while (i < py::small(n)) {  SNK_GC_POLL(34);
         std::int64_t j = py::mod64(i.value() * 7 + 3, n);
-        auto held_2 = std::pair<Int, Int>{py::min_of<Int>(i, j), py::max_of<Int>(i, j)};
-                SNK_KEEP(held_2);
-        auto& [a, b] = held_2;
+        Int a = py::min_of<Int>(i, j);  SNK_KEEP(a);
+        Int b = py::max_of<Int>(i, j);  SNK_KEEP(b);
         if (s.slice(a, b) != str("").join(chars.slice(a, b)) ||
                 s.unchecked(j) != chars.unchecked(j)) {
             return false;

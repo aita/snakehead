@@ -133,8 +133,8 @@ Any use(Any xs)
     SNK_DEF("use", 59, Any);
 
     Any d = py::dyn::unbound();
-            SNK_ROOTS(xs, d, (Int) count61_16, (Any) counted61_16, (py::dyn::Loop) loop_1,
-                    (py::shadow::ErasedWide) held, (str) tmp_1, (str) tmp_2);
+            SNK_ROOTS(xs, d, (Int) count61_16, (Any) counted61_16, (py::dyn::Loop) loop_1, (Int) i,
+                    (Any) x, (str) tmp_1, (str) tmp_2);
     d = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(d); SNK_CHECK_GC(60);
     Int count61_16 = 0;  SNK_KEEP(count61_16);
     Any counted61_16;  SNK_KEEP(counted61_16);
@@ -145,8 +145,8 @@ Any use(Any xs)
     //              print(type(x).__name__, "unhashable" in str(e))
     py::dyn::Loop loop_1 = py::dyn::loop(xs);  SNK_KEEP(loop_1); SNK_CHECK_GC(61);
     while (loop_1.next(counted61_16)) {  SNK_KEEP(counted61_16); SNK_GC_POLL(61);
-        auto held = std::pair<Int, Any>{count61_16, counted61_16};  SNK_KEEP(held);
-        auto& [i, x] = held;
+        Int i = count61_16;  SNK_KEEP(i);
+        Any x = counted61_16;  SNK_KEEP(x);
         count61_16 += 1;  SNK_KEEP(count61_16);
         SNK_TRY {
             py::dyn::setitem(d, x, py::box(i));  SNK_CHECK(63);
@@ -156,7 +156,7 @@ Any use(Any xs)
                     SNK_KEEP(tmp_1); SNK_CHECK(65);
             str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK(65);
             py::print(tmp_1, tmp_2.contains("unhashable"));  SNK_DROP(tmp_1, tmp_2); SNK_CHECK(65);
-        } SNK_END_TRY
+        } SNK_END_GUARD  SNK_DROP(x); SNK_PASS();
     }
             SNK_DROP(loop_1, counted61_16, xs); SNK_CHECK_GC(61);
     return d;

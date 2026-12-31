@@ -11,7 +11,6 @@ module;
 
 #include <cstdint>
 #include <string_view>
-#include <utility>
 #include "snakehead/check.hpp"
 
 module assignment_expr_reread;
@@ -131,25 +130,23 @@ void comps(list<Int> xs)
 {
     SNK_DEF("comps", 26, void);
 
-    auto held = std::pair<Int, Int>{0, 0};
-    auto& [x, n] = held;
+    Int x = 0;
+    Int n = 0;
     // L28: print([(n := v) + n for v in xs], n)
     list<Int> comp;
-    for (Int v : xs) {  SNK_GC_WITH(xs, held, comp, v); SNK_POLL(28);
+    for (Int v : xs) {  SNK_GC_WITH(xs, x, n, comp, v); SNK_POLL(28);
         n = v;
         comp.append(n + n);
     }
-            SNK_ROOTS(xs, (py::shadow::ErasedWide) held, (dict<Int, Int>) comp_6,
-                    (Int) held_read32_48);
-            SNK_KEEP(held);
+            SNK_ROOTS(xs, x, n, (dict<Int, Int>) comp_6, (Int) held_read32_48);
     py::print(comp, n);  SNK_CHECK_GC(28);
     // L29: print([x + (x := v) + x for v in xs if (x := x + 1) > 0], x)
     list<Int> comp_2;
     for (Int v_2 : xs) {  SNK_POLL(29);
-        x = x + 1;  SNK_KEEP(held); SNK_GC_BIG_WITH(x, comp_2, v_2);
+        x = x + 1;  SNK_KEEP(x); SNK_GC_BIG_WITH(x, comp_2, v_2);
         if (x > 0) {  SNK_GC_WITH(comp_2, v_2);
             Int held_read29_11 = x;
-            x = v_2;  SNK_KEEP(held);
+            x = v_2;  SNK_KEEP(x);
             comp_2.append(py::own::add<1>(held_read29_11 + x, x));
         }
     }
@@ -157,8 +154,8 @@ void comps(list<Int> xs)
     // L30: print([v for v in xs if (xs := [9]) or v], xs)
     list<Int> comp_3;
     {
-        auto held_2 = xs;
-        for (Int v_3 : held_2) {  SNK_GC_WITH(comp_3, held_2, v_3); SNK_POLL(30);
+        auto held = xs;
+        for (Int v_3 : held) {  SNK_GC_WITH(comp_3, held, v_3); SNK_POLL(30);
             xs = list<Int>{9};  SNK_KEEP(xs);
             if (py::len(xs) != 0 || v_3 != 0) {
                 comp_3.append(v_3);
@@ -173,7 +170,7 @@ void comps(list<Int> xs)
         for (; ZuZu31_10 < ZuZu31_10_end_1; ZuZu31_10++) {  SNK_GC_WITH(comp_4);
             list<Int> comp_5;
             for (Int a : xs) {  SNK_GC_WITH(comp_4, comp_5, a); SNK_POLL(31);
-                x = x + a;  SNK_KEEP(held);
+                x = x + a;  SNK_KEEP(x);
                 comp_5.append(x);
             }
             comp_4.append(comp_5 + list<Int>{x});
@@ -183,12 +180,12 @@ void comps(list<Int> xs)
     // L32: print({(n := v): (x := n) + n for v in xs}, x + (x := 1) + n)
     dict<Int, Int> comp_6;  SNK_KEEP(comp_6);
     for (Int v_4 : xs) {  SNK_GC_WITH(v_4); SNK_POLL(32);
-        n = v_4;
-        x = n;  SNK_KEEP(held);
+        n = v_4;  SNK_KEEP(n);
+        x = n;  SNK_KEEP(x);
         comp_6.set(n, x + n);
     }
     Int held_read32_48 = x;  SNK_KEEP(held_read32_48);
-    x = 1;  SNK_KEEP(held);
+    x = 1;  SNK_KEEP(x);
     py::print(comp_6, py::own::add<1>(held_read32_48 + x, n));  SNK_DROP(comp_6); SNK_CHECK_GC(32);
 }
 
@@ -386,9 +383,10 @@ void stores()
     xs.set_unchecked(i, held_value108_13);
     // L109: xs[i], xs[i - 1] = i, (i := 2)
     std::int64_t held_read109_23 = i;
+    Int unpacked109 = held_read109_23;
+    // L109: xs[i], xs[i - 1] = i, (i := 2)
     i = 2;
-    auto held = std::pair<Int, Int>{held_read109_23, i};
-    auto& [unpacked109, unpacked109_2] = held;
+    Int unpacked109_2 = i;
     xs.set_unchecked(i, unpacked109);
     xs.set_unchecked(i - 1, unpacked109_2);
     py::print(xs, i);  SNK_CHECK_GC(110);

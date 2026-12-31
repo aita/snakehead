@@ -1696,319 +1696,319 @@ l 6694 6698
 6731 2806 for i, c in enumerate(mode):
 6741 2807 if c not in "rwxabt+" or c in mode[:i]:
 6743 2808 raise ValueError(f"invalid mode: {mode!r}")
-6748 2809 binary = "b" in mode
-6749 2810 if binary and "t" in mode:
-6751 2811 raise ValueError("can't have text and binary mode at once")
-6756 2812 if len([c for c in mode if c in "rwxa"]) > 1:
-6767 2813 raise ValueError("must have exactly one of create/read/write/append mode")
-6770 2814 if binary and encoding is not None:
-6772 2815 raise ValueError("binary mode doesn't take an encoding argument")
-6775 2816 if binary and errors is not None:
-6777 2817 raise ValueError("binary mode doesn't take an errors argument")
-6780 2818 if binary and newline is not None:
-6782 2819 raise ValueError("binary mode doesn't take a newline argument")
-6785 2820 if buffering == 0 and not binary:
-6787 2821 raise ValueError("can't have unbuffered text I/O")
-6790 2822 raw = FileIO(file, mode.replace("t", ""), closefd)
-6792 2823 if buffering == 0:
-6793 2824 return raw
-6796 2825 if not binary:
-6798 2826 line_buffering = buffering == 1 or (buffering < 0 and raw.isatty())
-6809 2827 try:
-6812 2828 f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
-l 6810 6818
-6819 2830 raw.close()
-6821 2831 raise
-l 6819 6822
-6823 2832 f.mode = mode
-6824 2833 return f
-6828 2834 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
-6830 2835 if "+" in mode:
-6832 2836 return BufferedRandom(raw, size)
-6837 2837 if "r" in mode:
-6839 2838 return BufferedReader(raw, size)
-6845 2839 return BufferedWriter(raw, size)
-6874 2869 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-6883 2892 if closefd and isinstance(file, str):
-6886 2893 return open_dynamic(file, mode, buffering, encoding, errors, newline)
-6894 2894 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
-6901 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-6903 2648 _stdin: TextIOWrapper | None = None
-6904 2649 _stdout: TextIOWrapper | None = None
-6905 2650 _stderr: TextIOWrapper | None = None
-6907 2701 _stdout_now: TextIOBase | None = None
-6908 2702 _stderr_now: TextIOBase | None = None
-6913 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7311
-7312 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7314
-7315 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7317
-7318 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7320
-7321 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7323
-7324 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7326
-7327 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7329
-7330 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7332
-7333 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7335
-7336 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7341
-7342 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7344
-7345 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7350
-7351 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7378
-7379 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7384
-7385 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7388
-7389 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7394
-7395 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7400
-7401 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7407
-7408 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7411
-7412 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7414
-7415 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7417
-7418 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7420
-7421 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7423
-7424 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7429
-7430 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7435
-7436 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7442
-7443 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7447
-7448 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7460
-7461 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7475
-7476 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7481
-7482 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7485
-7486 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7512
-7513 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7521
-7522 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7524
-7525 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7527
-7528 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7530
-7531 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7533
-7534 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7536
-7537 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7539
-7540 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7542
-7543 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7545
-7546 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7548
-7549 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7553
-7554 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7556
-7557 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7562
-7563 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7568
-7569 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7571
-7572 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7575
-7576 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7579
-7580 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7616
-7617 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7621
-7622 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7624
-7625 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7627
-7628 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7630
-7631 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7633
-7634 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7636
-7637 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7639
-7640 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7642
-7643 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7680
-7681 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7686
-7687 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7689
-7690 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7692
-7693 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7695
-7696 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7698
-7699 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7704
-7705 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7708
-7709 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7714
-7715 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7719
-7720 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7725
-7726 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7731
-7732 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7734
-7735 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7762
-7763 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7768
-7769 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7771
-7772 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7774
-7775 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7777
-7778 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7781
-7782 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7787
-7788 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7790
-7791 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7823
-7824 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7829
-7830 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7832
-7833 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7835
-7836 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7838
-7839 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7841
-7842 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7847
-7848 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7851
-7852 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7857
-7858 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7862
-7863 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7868
-7869 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7872
-7873 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7878
-7879 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7881
-7882 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7914
-7915 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7920
-7921 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7924
-7925 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7929
-7930 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7935
-7936 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7941
-7942 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7945
-7946 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7948
-7949 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7951
-7952 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7954
-7955 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7957
-7958 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7963
-7964 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7968
-7969 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7975
-7976 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7980
-7981 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8029
-8030 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8046
-8047 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8049
-8050 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8054
-8055 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8057
-8058 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8066
-8067 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8069
-8070 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8072
-8073 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8075
-8076 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8078
-8079 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8081
-8082 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8084
-8085 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8087
-8088 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8093
-8094 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8098
-8099 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8101
-8102 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8104
-8105 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8108
-8109 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8111
-8112 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8117
-8118 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8123
-8124 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8171
-8172 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8175
-8176 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8178
-8179 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8181
-8182 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8184
-8185 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8188
-8189 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+6749 2809 binary = "b" in mode
+6750 2810 if binary and "t" in mode:
+6752 2811 raise ValueError("can't have text and binary mode at once")
+6757 2812 if len([c for c in mode if c in "rwxa"]) > 1:
+6768 2813 raise ValueError("must have exactly one of create/read/write/append mode")
+6771 2814 if binary and encoding is not None:
+6773 2815 raise ValueError("binary mode doesn't take an encoding argument")
+6776 2816 if binary and errors is not None:
+6778 2817 raise ValueError("binary mode doesn't take an errors argument")
+6781 2818 if binary and newline is not None:
+6783 2819 raise ValueError("binary mode doesn't take a newline argument")
+6786 2820 if buffering == 0 and not binary:
+6788 2821 raise ValueError("can't have unbuffered text I/O")
+6791 2822 raw = FileIO(file, mode.replace("t", ""), closefd)
+6793 2823 if buffering == 0:
+6794 2824 return raw
+6797 2825 if not binary:
+6799 2826 line_buffering = buffering == 1 or (buffering < 0 and raw.isatty())
+6810 2827 try:
+6813 2828 f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
+l 6811 6819
+6820 2830 raw.close()
+6822 2831 raise
+l 6820 6823
+6824 2832 f.mode = mode
+6825 2833 return f
+6829 2834 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
+6831 2835 if "+" in mode:
+6833 2836 return BufferedRandom(raw, size)
+6838 2837 if "r" in mode:
+6840 2838 return BufferedReader(raw, size)
+6846 2839 return BufferedWriter(raw, size)
+6875 2869 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+6884 2892 if closefd and isinstance(file, str):
+6887 2893 return open_dynamic(file, mode, buffering, encoding, errors, newline)
+6895 2894 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
+6902 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+6904 2648 _stdin: TextIOWrapper | None = None
+6905 2649 _stdout: TextIOWrapper | None = None
+6906 2650 _stderr: TextIOWrapper | None = None
+6908 2701 _stdout_now: TextIOBase | None = None
+6909 2702 _stderr_now: TextIOBase | None = None
+6914 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7312
+7313 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7315
+7316 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7318
+7319 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7321
+7322 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7324
+7325 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7327
+7328 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7330
+7331 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7333
+7334 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7336
+7337 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7342
+7343 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7345
+7346 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7351
+7352 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7379
+7380 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7385
+7386 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7389
+7390 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7395
+7396 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7401
+7402 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7408
+7409 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7412
+7413 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7415
+7416 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7418
+7419 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7421
+7422 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7424
+7425 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7430
+7431 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7436
+7437 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7443
+7444 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7448
+7449 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7461
+7462 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7476
+7477 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7482
+7483 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7486
+7487 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7513
+7514 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7522
+7523 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7525
+7526 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7528
+7529 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7531
+7532 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7534
+7535 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7537
+7538 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7540
+7541 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7543
+7544 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7546
+7547 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7549
+7550 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7554
+7555 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7557
+7558 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7563
+7564 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7569
+7570 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7572
+7573 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7576
+7577 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7580
+7581 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7617
+7618 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7622
+7623 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7625
+7626 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7628
+7629 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7631
+7632 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7634
+7635 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7637
+7638 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7640
+7641 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7643
+7644 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7681
+7682 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7687
+7688 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7690
+7691 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7693
+7694 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7696
+7697 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7699
+7700 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7705
+7706 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7709
+7710 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7715
+7716 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7720
+7721 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7726
+7727 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7732
+7733 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7735
+7736 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7763
+7764 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7769
+7770 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7772
+7773 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7775
+7776 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7778
+7779 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7782
+7783 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7788
+7789 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7791
+7792 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7824
+7825 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7830
+7831 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7833
+7834 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7836
+7837 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7839
+7840 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7842
+7843 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7848
+7849 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7852
+7853 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7858
+7859 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7863
+7864 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7869
+7870 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7873
+7874 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7879
+7880 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7882
+7883 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7915
+7916 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7921
+7922 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7925
+7926 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7930
+7931 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7936
+7937 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7942
+7943 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7946
+7947 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7949
+7950 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7952
+7953 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7955
+7956 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7958
+7959 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7964
+7965 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7969
+7970 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7976
+7977 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7981
+7982 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8030
+8031 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8047
+8048 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8050
+8051 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8055
+8056 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8058
+8059 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8067
+8068 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8070
+8071 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8073
+8074 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8076
+8077 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8079
+8080 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8082
+8083 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8085
+8086 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8088
+8089 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8094
+8095 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8099
+8100 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8102
+8103 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8105
+8106 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8109
+8110 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8112
+8113 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8118
+8119 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8124
+8125 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8172
+8173 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8176
+8177 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8179
+8180 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8182
+8183 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8185
+8186 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8189
+8190 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 33 164 def delegate_(it):
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
@@ -2054,35 +2054,35 @@ l 180 183
 345 207 values = list(defaults)
 346 208 have = [c == "1" for c in given]
 357 209 positional = [i for i, c in enumerate(kinds) if c in "pn"]
-378 210 for i, value in zip(positional, args):
-385 211 values[i] = value
-386 212 have[i] = True
-397 213 if "*" in kinds:
-400 214 values[kinds.index("*")] = tuple(args[len(positional):])
-415 215 elif len(args) > len(positional):
-419 216 least = len([i for i in positional if given[i] == "0"]) + 1
-433 217 most = len(positional) + 1
-437 218 takes = f"from {least} to {most} positional arguments" if least < most else f"{most} positional argument{'s' if most != 1 else ''}"
-454 219 raise TypeError(f"{name}() takes {takes} but {len(args) + 1} were given")
-464 220 rest = {}
-477 221 for key in kwds:
-480 222 at = [i for i, n in enumerate(names) if n == key and kinds[i] in "nk"]
-509 223 if at:
-513 224 if at[0] in positional[:len(args)]:
-522 225 raise TypeError(f"{name}() got multiple values for argument '{key}'")
-532 226 values[at[0]] = kwds[key]
-536 227 have[at[0]] = True
-544 228 elif "K" in kinds:
-547 229 rest[key] = kwds[key]
-551 231 raise TypeError(f"{name}() got an unexpected keyword argument '{key}'")
-565 232 if "K" in kinds:
-568 233 values[kinds.index("K")] = rest
-572 234 for what, letters in (("positional", "pn"), ("keyword-only", "k")):
-581 235 missing = [repr(names[i]) for i, c in enumerate(kinds) if c in letters and not have[i]]
-615 236 if missing:
-619 237 shown = missing[0] if len(missing) == 1 else " and ".join(missing) if len(missing) == 2 else ", ".join(missing[:-1]) + ", and " + missing[-1]
-650 238 raise TypeError(f"{name}() missing {len(missing)} required {what} argument{'s' if len(missing) > 1 else ''}: {shown}")
-667 239 return values
+379 210 for i, value in zip(positional, args):
+386 211 values[i] = value
+387 212 have[i] = True
+398 213 if "*" in kinds:
+401 214 values[kinds.index("*")] = tuple(args[len(positional):])
+416 215 elif len(args) > len(positional):
+420 216 least = len([i for i in positional if given[i] == "0"]) + 1
+434 217 most = len(positional) + 1
+438 218 takes = f"from {least} to {most} positional arguments" if least < most else f"{most} positional argument{'s' if most != 1 else ''}"
+455 219 raise TypeError(f"{name}() takes {takes} but {len(args) + 1} were given")
+465 220 rest = {}
+478 221 for key in kwds:
+481 222 at = [i for i, n in enumerate(names) if n == key and kinds[i] in "nk"]
+510 223 if at:
+514 224 if at[0] in positional[:len(args)]:
+523 225 raise TypeError(f"{name}() got multiple values for argument '{key}'")
+533 226 values[at[0]] = kwds[key]
+537 227 have[at[0]] = True
+545 228 elif "K" in kinds:
+548 229 rest[key] = kwds[key]
+552 231 raise TypeError(f"{name}() got an unexpected keyword argument '{key}'")
+566 232 if "K" in kinds:
+569 233 values[kinds.index("K")] = rest
+573 234 for what, letters in (("positional", "pn"), ("keyword-only", "k")):
+582 235 missing = [repr(names[i]) for i, c in enumerate(kinds) if c in letters and not have[i]]
+616 236 if missing:
+620 237 shown = missing[0] if len(missing) == 1 else " and ".join(missing) if len(missing) == 2 else ", ".join(missing[:-1]) + ", and " + missing[-1]
+651 238 raise TypeError(f"{name}() missing {len(missing)} required {what} argument{'s' if len(missing) > 1 else ''}: {shown}")
+668 239 return values
 file copy.cppm ../../stdlib/copy.py
 98 66 class Error(Exception):
 121 129 class _Nothing:
@@ -2931,254 +2931,254 @@ l 6226 6227
 6271 1953 self._prefix = [fromprefix,toprefix]
 6276 1955 def _convert_flags(self,fromlist,tolist,flaglist,context,numlines):
 6281 1956 """Makes list of "next" links"""
-6297 1959 toprefix = self._prefix[1]
-6301 1962 next_id = ['']*len(flaglist)
-6306 1963 next_href = ['']*len(flaglist)
-6311 1964 num_chg, in_change = 0, False
-6315 1965 last = 0
-6316 1966 for i,flag in enumerate(flaglist):
-6358 1967 if flag:
-6373 1968 if not in_change:
-6375 1969 in_change = True
-6376 1970 last = i
-6378 1974 i = max([0,i-numlines])
-6383 1975 next_id[i] = ' id="difflib_chg_%s_%d"' % (toprefix,num_chg)
-6386 1978 num_chg += 1
-6390 1979 next_href[last] = '<a href="#difflib_chg_%s_%d">n</a>' % (
-6395 1982 in_change = False
-6410 1984 if not flaglist:
-6412 1985 flaglist = [False]
-6413 1986 next_id = ['']
-6414 1987 next_href = ['']
-6415 1988 last = 0
-6421 1989 if context:
-6423 1990 fromlist = ['<td></td><td>&nbsp;No Differences Found&nbsp;</td>']
-6427 1991 tolist = fromlist
-6429 1993 fromlist = tolist = ['<td></td><td>&nbsp;Empty File&nbsp;</td>']
-6437 1995 if not flaglist[0]:
-6441 1996 next_href[0] = '<a href="#difflib_chg_%s_0">f</a>' % toprefix
-6446 1998 next_href[last] = '<a href="#difflib_chg_%s_top">t</a>' % (toprefix)
-6450 2000 return fromlist,tolist,flaglist,next_href,next_id
-6456 2002 def make_table(self, fromlines: Any, tolines: Any, fromdesc: str = '', todesc: str = '',
-6472 2004 """Returns HTML table of side by side comparison with change highlights
-6496 2022 self._make_prefix()
-6499 2026 fromlines,tolines = self._tab_newline_replace(fromlines,tolines)
-6506 2029 if context:
-6507 2030 context_lines = numlines
-6509 2032 context_lines = None
-6511 2033 diffs = _mdiff(fromlines,tolines,context_lines,linejunk=self._linejunk,
-6513 2034 charjunk=self._charjunk)
-6517 2037 if self._wrapcolumn:
-6520 2038 diffs = self._line_wrapper(diffs)
-6525 2041 fromlist,tolist,flaglist = self._collect_lines(diffs)
-6536 2044 fromlist,tolist,flaglist,next_href,next_id = self._convert_flags(
-6548 2047 s = []
-6549 2048 fmt = '            <tr><td class="diff_next"%s>%s</td>%s' + \
-6560 2050 for i in range(len(flaglist)):
-6585 2051 if flaglist[i] is None:
-6589 2054 if i > 0:
-6591 2055 s.append('        </tbody>        \n        <tbody>\n')
-6598 2057 s.append( fmt % (next_id[i],next_href[i],fromlist[i],
-6603 2058 next_href[i],tolist[i]))
-6604 2057 s.append( fmt % (next_id[i],next_href[i],fromlist[i],
-6607 2058 next_href[i],tolist[i]))
-6609 2057 s.append( fmt % (next_id[i],next_href[i],fromlist[i],
-6615 2059 if fromdesc or todesc:
-6621 2062 '<th colspan="2" class="diff_header">%s</th>' % fromdesc,
-6625 2064 '<th colspan="2" class="diff_header">%s</th>' % todesc)
-6629 2060 header_row = '<thead><tr>%s%s%s%s</tr></thead>' % (
-6630 2062 '<th colspan="2" class="diff_header">%s</th>' % fromdesc,
-6631 2064 '<th colspan="2" class="diff_header">%s</th>' % todesc)
-6632 2060 header_row = '<thead><tr>%s%s%s%s</tr></thead>' % (
-6634 2066 header_row = ''
-6641 2068 table = self._table_template % dict(
-6643 2069 data_rows=''.join(s),
-6645 2068 table = self._table_template % dict(
-6646 2069 data_rows=''.join(s),
-6647 2071 prefix=self._prefix[1])
-6649 2068 table = self._table_template % dict(
-6651 2071 prefix=self._prefix[1])
-6655 2068 table = self._table_template % dict(
-6662 2073 return table.replace('\0+','<span class="diff_add">'). \
-6683 1804 def expand_tabs(line):
-6694 1806 line = line.replace(' ','\0')
-6698 1808 line = line.expandtabs(self._tabsize)
-6701 1811 line = line.replace(' ','\t')
-6704 1812 return line.replace('\0',' ').rstrip('\n')
-6716 78 def _calculate_ratio(matches, length):
-6722 79 if length:
-6725 80 return 2.0 * matches / length
-6729 81 return 1.0
-6738 707 def get_close_matches(word: str, possibilities: Any, n: int = 3, cutoff: float = 0.6) -> list[str]:
-6750 708 """Use SequenceMatcher to return list of the best "good enough" matches.
-6754 736 if not n >  0:
-6756 737 raise ValueError("n must be > 0: %r" % (n,))
-6759 738 if not 0.0 <= cutoff <= 1.0:
-6761 739 raise ValueError("cutoff must be in [0.0, 1.0]: %r" % (cutoff,))
-6764 740 result = []
-6771 741 s = SequenceMatcher()
-6775 742 s.set_seq2(word)
-6785 743 for x in possibilities:
-6788 744 s.set_seq1(x)
-6795 745 if s.real_quick_ratio() >= cutoff and \
-6801 746 s.quick_ratio() >= cutoff and \
-6808 747 s.ratio() >= cutoff:
-6816 748 result.append((s.ratio(), x))
-6832 751 result = sorted(result, reverse=True)[:n]
-6836 753 return [x for score, x in result]
-6857 756 def _keep_original_ws(s, tag_s):
-6866 758 return ''.join(
-6872 760 for c, tag_c in zip(s, tag_s)
-6873 758 return ''.join(
-6874 760 for c, tag_c in zip(s, tag_s)
-6875 758 return ''.join(
-6879 759 c if tag_c == " " and c.isspace() else tag_c
-6887 758 return ''.join(
-6888 759 c if tag_c == " " and c.isspace() else tag_c
-l 6871 6891
-6892 758 return ''.join(
-l 6892 6898
-6907 1126 def _format_range_unified(start, stop):
-6911 1127 'Convert range to the "ed" format'
-6915 1129 beginning = start + 1     # lines start numbering with one
-6916 1130 length = stop - start
-6919 1131 if length == 1:
-6922 1132 return '{}'.format(beginning)
-6928 1133 if not length:
-6930 1134 beginning -= 1        # empty ranges begin at line just before the range
-6934 1135 return '{},{}'.format(beginning, length)
-6940 1210 def _format_range_context(start, stop):
-6944 1211 'Convert range to the "ed" format'
-6948 1213 beginning = start + 1     # lines start numbering with one
-6949 1214 length = stop - start
-6952 1215 if not length:
-6954 1216 beginning -= 1        # empty ranges begin at line just before the range
-6959 1217 if length <= 1:
-6962 1218 return '{}'.format(beginning)
-6967 1219 return '{},{}'.format(beginning, beginning + length - 1)
-6977 1298 def _check_types(a, b, *args):
-6985 1305 if a and not isinstance(a[0], str):
-6999 1307 (type(a[0]).__name__, a[0]))
-7002 1306 raise TypeError('lines to compare must be str, not %s (%r)' %
-7007 1307 (type(a[0]).__name__, a[0]))
-7014 1308 if b and not isinstance(b[0], str):
-7020 1310 (type(b[0]).__name__, b[0]))
-7023 1309 raise TypeError('lines to compare must be str, not %s (%r)' %
-7028 1310 (type(b[0]).__name__, b[0]))
-7032 1311 if isinstance(a, str):
-7035 1312 raise TypeError('input must be a sequence of strings, not %s' %
-7036 1313 type(a).__name__)
-7038 1312 raise TypeError('input must be a sequence of strings, not %s' %
-7039 1313 type(a).__name__)
-7040 1312 raise TypeError('input must be a sequence of strings, not %s' %
-7042 1314 if isinstance(b, str):
-7045 1315 raise TypeError('input must be a sequence of strings, not %s' %
-7047 1316 type(b).__name__)
-7049 1315 raise TypeError('input must be a sequence of strings, not %s' %
-7050 1316 type(b).__name__)
-7051 1315 raise TypeError('input must be a sequence of strings, not %s' %
-7057 1317 for arg in args:
-7060 1318 if not isinstance(arg, str):
-7062 1319 raise TypeError('all arguments must be str, not: %r' % (arg,))
-7068 1317 for arg in args:
-7072 1384 def _marker_runs(markers):
-7077 1385 "Each run of one of + - ^ in a line of an ndiff's marks: the mark, and where it starts and ends"
-7081 1386 runs = []
-7082 1387 i = 0
-7092 1388 while i < len(markers):
-7097 1389 begin = i
-7098 1390 mark = markers[i]
-7099 1391 i += 1
-7104 1392 if mark in '+-^':
-7108 1393 while i < len(markers) and markers[i] == mark:
-7119 1394 i += 1
-7121 1395 runs.append((mark, (begin, i)))
-7126 1396 return runs
-7130 1399 def _make_line(lines, format_key, side, num_lines):
-7138 1400 """Returns line of text with user's change markup and line formatting.
-7150 1415 num_lines[side] += 1
-7155 1418 if format_key is None:
-7157 1419 return (num_lines[side],lines.pop(0)[2:])
-7181 1421 if format_key == '?':
-7184 1422 text, markers = lines.pop(0), lines.pop(0)
-7191 1424 sub_info = _marker_runs(markers)
-7195 1427 for key,(begin,end) in reversed(sub_info):
-7208 1428 text = text[0:begin]+'\0'+key+text[begin:end]+'\1'+text[end:]
-7222 1429 text = text[2:]
-7226 1432 text = lines.pop(0)[2:]
-7232 1435 if not text:
-7234 1436 text = ' '
-7237 1438 text = '\0' + format_key + text + '\1'
-7245 1442 return (num_lines[side],text)
-7250 1713 def _charrefs(text, charset):
-7256 1714 "text with what charset cannot hold as character references"
-7262 1715 name = charset.lower().replace('_', '-')
-7267 1716 if name in ('utf-8', 'utf8'):
-7274 1717 return text
-7282 1718 if name in ('us-ascii', 'ascii'):
-7289 1719 limit = 0x80
-7295 1720 elif name in ('iso-8859-1', 'iso8859-1', 'latin-1', 'latin1'):
-7310 1721 limit = 0x100
-7313 1723 raise LookupError(f"unknown encoding: {charset}")
-7320 1724 return ''.join([c if ord(c) < limit else f'&#{ord(c)};' for c in text])
-7349 0 
-7366 1321 def diff_bytes(dfunc: Any, a: Any, b: Any, fromfile: bytes = b'', tofile: bytes = b'',
-7370 1322 fromfiledate: bytes = b'', tofiledate: bytes = b'', n: int = 3,
-7374 1323 lineterm: bytes = b'\n') -> Iterator[bytes]:
-7377 1347 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
-g 7384
-7385 1347 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
-7389 1559 charjunk=IS_CHARACTER_JUNK):
-g 7396
-7397 1559 charjunk=IS_CHARACTER_JUNK):
-7402 1648 _file_template = """
-7407 1668 _styles = """
-7412 1686 _table_template = """
-7417 1696 _legend = """
-7422 1743 _file_template = _file_template
-7424 1744 _styles = _styles
-7425 1745 _table_template = _table_template
-7427 1746 _legend = _legend
-7428 1747 _default_prefix = 0
-7433 0 
-g 8407
-g 8412
-g 8415
-g 8418
-g 8421
-g 8424
-g 8427
-g 8463
-g 8471
-g 8474
-g 8477
-g 8480
-g 8483
-g 8495
-g 8498
-g 8502
-g 8506
-g 8509
-g 8515
-g 8518
-g 8521
-g 8566
-g 8571
-g 8574
-g 8577
-g 8581
-g 8585
-g 8589
-g 8638
-g 8649
-g 8660
-g 8663
-g 8666
-g 8669
-g 8672
-g 8675
-g 8678
-g 8681
+6298 1959 toprefix = self._prefix[1]
+6302 1962 next_id = ['']*len(flaglist)
+6307 1963 next_href = ['']*len(flaglist)
+6312 1964 num_chg, in_change = 0, False
+6316 1965 last = 0
+6317 1966 for i,flag in enumerate(flaglist):
+6359 1967 if flag:
+6374 1968 if not in_change:
+6376 1969 in_change = True
+6377 1970 last = i
+6379 1974 i = max([0,i-numlines])
+6384 1975 next_id[i] = ' id="difflib_chg_%s_%d"' % (toprefix,num_chg)
+6387 1978 num_chg += 1
+6391 1979 next_href[last] = '<a href="#difflib_chg_%s_%d">n</a>' % (
+6396 1982 in_change = False
+6411 1984 if not flaglist:
+6413 1985 flaglist = [False]
+6414 1986 next_id = ['']
+6415 1987 next_href = ['']
+6416 1988 last = 0
+6422 1989 if context:
+6424 1990 fromlist = ['<td></td><td>&nbsp;No Differences Found&nbsp;</td>']
+6428 1991 tolist = fromlist
+6430 1993 fromlist = tolist = ['<td></td><td>&nbsp;Empty File&nbsp;</td>']
+6438 1995 if not flaglist[0]:
+6442 1996 next_href[0] = '<a href="#difflib_chg_%s_0">f</a>' % toprefix
+6447 1998 next_href[last] = '<a href="#difflib_chg_%s_top">t</a>' % (toprefix)
+6451 2000 return fromlist,tolist,flaglist,next_href,next_id
+6457 2002 def make_table(self, fromlines: Any, tolines: Any, fromdesc: str = '', todesc: str = '',
+6473 2004 """Returns HTML table of side by side comparison with change highlights
+6497 2022 self._make_prefix()
+6500 2026 fromlines,tolines = self._tab_newline_replace(fromlines,tolines)
+6507 2029 if context:
+6508 2030 context_lines = numlines
+6510 2032 context_lines = None
+6512 2033 diffs = _mdiff(fromlines,tolines,context_lines,linejunk=self._linejunk,
+6514 2034 charjunk=self._charjunk)
+6518 2037 if self._wrapcolumn:
+6521 2038 diffs = self._line_wrapper(diffs)
+6526 2041 fromlist,tolist,flaglist = self._collect_lines(diffs)
+6537 2044 fromlist,tolist,flaglist,next_href,next_id = self._convert_flags(
+6549 2047 s = []
+6550 2048 fmt = '            <tr><td class="diff_next"%s>%s</td>%s' + \
+6561 2050 for i in range(len(flaglist)):
+6586 2051 if flaglist[i] is None:
+6590 2054 if i > 0:
+6592 2055 s.append('        </tbody>        \n        <tbody>\n')
+6599 2057 s.append( fmt % (next_id[i],next_href[i],fromlist[i],
+6604 2058 next_href[i],tolist[i]))
+6605 2057 s.append( fmt % (next_id[i],next_href[i],fromlist[i],
+6608 2058 next_href[i],tolist[i]))
+6610 2057 s.append( fmt % (next_id[i],next_href[i],fromlist[i],
+6616 2059 if fromdesc or todesc:
+6622 2062 '<th colspan="2" class="diff_header">%s</th>' % fromdesc,
+6626 2064 '<th colspan="2" class="diff_header">%s</th>' % todesc)
+6630 2060 header_row = '<thead><tr>%s%s%s%s</tr></thead>' % (
+6631 2062 '<th colspan="2" class="diff_header">%s</th>' % fromdesc,
+6632 2064 '<th colspan="2" class="diff_header">%s</th>' % todesc)
+6633 2060 header_row = '<thead><tr>%s%s%s%s</tr></thead>' % (
+6635 2066 header_row = ''
+6642 2068 table = self._table_template % dict(
+6644 2069 data_rows=''.join(s),
+6646 2068 table = self._table_template % dict(
+6647 2069 data_rows=''.join(s),
+6648 2071 prefix=self._prefix[1])
+6650 2068 table = self._table_template % dict(
+6652 2071 prefix=self._prefix[1])
+6656 2068 table = self._table_template % dict(
+6663 2073 return table.replace('\0+','<span class="diff_add">'). \
+6684 1804 def expand_tabs(line):
+6695 1806 line = line.replace(' ','\0')
+6699 1808 line = line.expandtabs(self._tabsize)
+6702 1811 line = line.replace(' ','\t')
+6705 1812 return line.replace('\0',' ').rstrip('\n')
+6717 78 def _calculate_ratio(matches, length):
+6723 79 if length:
+6726 80 return 2.0 * matches / length
+6730 81 return 1.0
+6739 707 def get_close_matches(word: str, possibilities: Any, n: int = 3, cutoff: float = 0.6) -> list[str]:
+6751 708 """Use SequenceMatcher to return list of the best "good enough" matches.
+6755 736 if not n >  0:
+6757 737 raise ValueError("n must be > 0: %r" % (n,))
+6760 738 if not 0.0 <= cutoff <= 1.0:
+6762 739 raise ValueError("cutoff must be in [0.0, 1.0]: %r" % (cutoff,))
+6765 740 result = []
+6772 741 s = SequenceMatcher()
+6776 742 s.set_seq2(word)
+6786 743 for x in possibilities:
+6789 744 s.set_seq1(x)
+6796 745 if s.real_quick_ratio() >= cutoff and \
+6802 746 s.quick_ratio() >= cutoff and \
+6809 747 s.ratio() >= cutoff:
+6817 748 result.append((s.ratio(), x))
+6833 751 result = sorted(result, reverse=True)[:n]
+6837 753 return [x for score, x in result]
+6858 756 def _keep_original_ws(s, tag_s):
+6867 758 return ''.join(
+6873 760 for c, tag_c in zip(s, tag_s)
+6874 758 return ''.join(
+6875 760 for c, tag_c in zip(s, tag_s)
+6876 758 return ''.join(
+6880 759 c if tag_c == " " and c.isspace() else tag_c
+6888 758 return ''.join(
+6889 759 c if tag_c == " " and c.isspace() else tag_c
+l 6872 6892
+6893 758 return ''.join(
+l 6893 6899
+6908 1126 def _format_range_unified(start, stop):
+6912 1127 'Convert range to the "ed" format'
+6916 1129 beginning = start + 1     # lines start numbering with one
+6917 1130 length = stop - start
+6920 1131 if length == 1:
+6923 1132 return '{}'.format(beginning)
+6929 1133 if not length:
+6931 1134 beginning -= 1        # empty ranges begin at line just before the range
+6935 1135 return '{},{}'.format(beginning, length)
+6941 1210 def _format_range_context(start, stop):
+6945 1211 'Convert range to the "ed" format'
+6949 1213 beginning = start + 1     # lines start numbering with one
+6950 1214 length = stop - start
+6953 1215 if not length:
+6955 1216 beginning -= 1        # empty ranges begin at line just before the range
+6960 1217 if length <= 1:
+6963 1218 return '{}'.format(beginning)
+6968 1219 return '{},{}'.format(beginning, beginning + length - 1)
+6978 1298 def _check_types(a, b, *args):
+6986 1305 if a and not isinstance(a[0], str):
+7000 1307 (type(a[0]).__name__, a[0]))
+7003 1306 raise TypeError('lines to compare must be str, not %s (%r)' %
+7008 1307 (type(a[0]).__name__, a[0]))
+7015 1308 if b and not isinstance(b[0], str):
+7021 1310 (type(b[0]).__name__, b[0]))
+7024 1309 raise TypeError('lines to compare must be str, not %s (%r)' %
+7029 1310 (type(b[0]).__name__, b[0]))
+7033 1311 if isinstance(a, str):
+7036 1312 raise TypeError('input must be a sequence of strings, not %s' %
+7037 1313 type(a).__name__)
+7039 1312 raise TypeError('input must be a sequence of strings, not %s' %
+7040 1313 type(a).__name__)
+7041 1312 raise TypeError('input must be a sequence of strings, not %s' %
+7043 1314 if isinstance(b, str):
+7046 1315 raise TypeError('input must be a sequence of strings, not %s' %
+7048 1316 type(b).__name__)
+7050 1315 raise TypeError('input must be a sequence of strings, not %s' %
+7051 1316 type(b).__name__)
+7052 1315 raise TypeError('input must be a sequence of strings, not %s' %
+7058 1317 for arg in args:
+7061 1318 if not isinstance(arg, str):
+7063 1319 raise TypeError('all arguments must be str, not: %r' % (arg,))
+7069 1317 for arg in args:
+7073 1384 def _marker_runs(markers):
+7078 1385 "Each run of one of + - ^ in a line of an ndiff's marks: the mark, and where it starts and ends"
+7082 1386 runs = []
+7083 1387 i = 0
+7093 1388 while i < len(markers):
+7098 1389 begin = i
+7099 1390 mark = markers[i]
+7100 1391 i += 1
+7105 1392 if mark in '+-^':
+7109 1393 while i < len(markers) and markers[i] == mark:
+7120 1394 i += 1
+7122 1395 runs.append((mark, (begin, i)))
+7127 1396 return runs
+7131 1399 def _make_line(lines, format_key, side, num_lines):
+7139 1400 """Returns line of text with user's change markup and line formatting.
+7151 1415 num_lines[side] += 1
+7156 1418 if format_key is None:
+7158 1419 return (num_lines[side],lines.pop(0)[2:])
+7182 1421 if format_key == '?':
+7185 1422 text, markers = lines.pop(0), lines.pop(0)
+7192 1424 sub_info = _marker_runs(markers)
+7196 1427 for key,(begin,end) in reversed(sub_info):
+7209 1428 text = text[0:begin]+'\0'+key+text[begin:end]+'\1'+text[end:]
+7223 1429 text = text[2:]
+7227 1432 text = lines.pop(0)[2:]
+7233 1435 if not text:
+7235 1436 text = ' '
+7238 1438 text = '\0' + format_key + text + '\1'
+7246 1442 return (num_lines[side],text)
+7251 1713 def _charrefs(text, charset):
+7257 1714 "text with what charset cannot hold as character references"
+7263 1715 name = charset.lower().replace('_', '-')
+7268 1716 if name in ('utf-8', 'utf8'):
+7275 1717 return text
+7283 1718 if name in ('us-ascii', 'ascii'):
+7290 1719 limit = 0x80
+7296 1720 elif name in ('iso-8859-1', 'iso8859-1', 'latin-1', 'latin1'):
+7311 1721 limit = 0x100
+7314 1723 raise LookupError(f"unknown encoding: {charset}")
+7321 1724 return ''.join([c if ord(c) < limit else f'&#{ord(c)};' for c in text])
+7350 0 
+7367 1321 def diff_bytes(dfunc: Any, a: Any, b: Any, fromfile: bytes = b'', tofile: bytes = b'',
+7371 1322 fromfiledate: bytes = b'', tofiledate: bytes = b'', n: int = 3,
+7375 1323 lineterm: bytes = b'\n') -> Iterator[bytes]:
+7378 1347 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
+g 7385
+7386 1347 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
+7390 1559 charjunk=IS_CHARACTER_JUNK):
+g 7397
+7398 1559 charjunk=IS_CHARACTER_JUNK):
+7403 1648 _file_template = """
+7408 1668 _styles = """
+7413 1686 _table_template = """
+7418 1696 _legend = """
+7423 1743 _file_template = _file_template
+7425 1744 _styles = _styles
+7426 1745 _table_template = _table_template
+7428 1746 _legend = _legend
+7429 1747 _default_prefix = 0
+7434 0 
+g 8408
+g 8413
+g 8416
+g 8419
+g 8422
+g 8425
+g 8428
+g 8464
+g 8472
+g 8475
+g 8478
+g 8481
+g 8484
+g 8496
+g 8499
+g 8503
+g 8507
+g 8510
+g 8516
+g 8519
+g 8522
+g 8567
+g 8572
+g 8575
+g 8578
+g 8582
+g 8586
+g 8590
+g 8639
+g 8650
+g 8661
+g 8664
+g 8667
+g 8670
+g 8673
+g 8676
+g 8679
+g 8682
 file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
 46 29 class float_info:
 file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
@@ -3211,78 +3211,78 @@ g 183
 184 24 _sys_platform: str = _platform()
 file errno_.cppm ../../stdlib/errno.py
 file errno_.impl.cpp ../../stdlib/errno.py
-1583 21 EPERM = lib.sys_errno(0)
-1595 22 ENOENT = lib.sys_errno(1)
-1599 23 ESRCH = lib.sys_errno(2)
-1603 24 EINTR = lib.sys_errno(3)
-1607 25 EIO = lib.sys_errno(4)
-1611 26 ENXIO = lib.sys_errno(5)
-1615 27 E2BIG = lib.sys_errno(6)
-1619 28 ENOEXEC = lib.sys_errno(7)
-1623 29 EBADF = lib.sys_errno(8)
-1627 30 ECHILD = lib.sys_errno(9)
-1631 31 EAGAIN = lib.sys_errno(10)
-1635 32 ENOMEM = lib.sys_errno(11)
-1639 33 EACCES = lib.sys_errno(12)
-1643 34 EFAULT = lib.sys_errno(13)
-1647 35 EBUSY = lib.sys_errno(14)
-1651 36 EEXIST = lib.sys_errno(15)
-1655 37 EXDEV = lib.sys_errno(16)
-1659 38 ENODEV = lib.sys_errno(17)
-1663 39 ENOTDIR = lib.sys_errno(18)
-1667 40 EISDIR = lib.sys_errno(19)
-1671 41 EINVAL = lib.sys_errno(20)
-1675 42 ENFILE = lib.sys_errno(21)
-1679 43 EMFILE = lib.sys_errno(22)
-1683 44 ENOTTY = lib.sys_errno(23)
-1687 45 EFBIG = lib.sys_errno(24)
-1691 46 ENOSPC = lib.sys_errno(25)
-1695 47 ESPIPE = lib.sys_errno(26)
-1699 48 EROFS = lib.sys_errno(27)
-1703 49 EMLINK = lib.sys_errno(28)
-1707 50 EPIPE = lib.sys_errno(29)
-1711 51 EDOM = lib.sys_errno(30)
-1715 52 ERANGE = lib.sys_errno(31)
-1719 53 EDEADLK = lib.sys_errno(32)
-1723 54 ENAMETOOLONG = lib.sys_errno(33)
-1727 55 ENOLCK = lib.sys_errno(34)
-1731 56 ENOSYS = lib.sys_errno(35)
-1735 57 ENOTEMPTY = lib.sys_errno(36)
-1739 58 EILSEQ = lib.sys_errno(37)
-1743 59 EWOULDBLOCK = lib.sys_errno(38)
-1747 60 EINPROGRESS = lib.sys_errno(39)
-1751 61 EALREADY = lib.sys_errno(40)
-1755 62 ENOTSOCK = lib.sys_errno(41)
-1759 63 EDESTADDRREQ = lib.sys_errno(42)
-1763 64 EMSGSIZE = lib.sys_errno(43)
-1767 65 EPROTOTYPE = lib.sys_errno(44)
-1771 66 ENOPROTOOPT = lib.sys_errno(45)
-1775 67 EPROTONOSUPPORT = lib.sys_errno(46)
-1779 68 EOPNOTSUPP = lib.sys_errno(47)
-1783 69 EAFNOSUPPORT = lib.sys_errno(48)
-1787 70 EADDRINUSE = lib.sys_errno(49)
-1791 71 EADDRNOTAVAIL = lib.sys_errno(50)
-1795 72 ENETDOWN = lib.sys_errno(51)
-1799 73 ENETUNREACH = lib.sys_errno(52)
-1803 74 ENETRESET = lib.sys_errno(53)
-1807 75 ECONNABORTED = lib.sys_errno(54)
-1811 76 ECONNRESET = lib.sys_errno(55)
-1815 77 ENOBUFS = lib.sys_errno(56)
-1819 78 EISCONN = lib.sys_errno(57)
-1823 79 ENOTCONN = lib.sys_errno(58)
-1827 80 ETIMEDOUT = lib.sys_errno(59)
-1831 81 ECONNREFUSED = lib.sys_errno(60)
-1835 82 ELOOP = lib.sys_errno(61)
-1839 83 EHOSTUNREACH = lib.sys_errno(62)
-1843 84 ECANCELED = lib.sys_errno(63)
-1847 85 EOVERFLOW = lib.sys_errno(64)
-1851 86 ENOTSUP = lib.sys_errno(65)
-1855 87 EPROTO = lib.sys_errno(66)
-1859 88 EIDRM = lib.sys_errno(67)
-1863 89 ENOMSG = lib.sys_errno(68)
-1867 91 _names = """EPERM ENOENT ESRCH EINTR EIO ENXIO E2BIG ENOEXEC
-1872 101 errorcode = {lib.sys_errno(i): name for i, name in enumerate(_names)}
-1897 21 EPERM = lib.sys_errno(0)
+1582 21 EPERM = lib.sys_errno(0)
+1594 22 ENOENT = lib.sys_errno(1)
+1598 23 ESRCH = lib.sys_errno(2)
+1602 24 EINTR = lib.sys_errno(3)
+1606 25 EIO = lib.sys_errno(4)
+1610 26 ENXIO = lib.sys_errno(5)
+1614 27 E2BIG = lib.sys_errno(6)
+1618 28 ENOEXEC = lib.sys_errno(7)
+1622 29 EBADF = lib.sys_errno(8)
+1626 30 ECHILD = lib.sys_errno(9)
+1630 31 EAGAIN = lib.sys_errno(10)
+1634 32 ENOMEM = lib.sys_errno(11)
+1638 33 EACCES = lib.sys_errno(12)
+1642 34 EFAULT = lib.sys_errno(13)
+1646 35 EBUSY = lib.sys_errno(14)
+1650 36 EEXIST = lib.sys_errno(15)
+1654 37 EXDEV = lib.sys_errno(16)
+1658 38 ENODEV = lib.sys_errno(17)
+1662 39 ENOTDIR = lib.sys_errno(18)
+1666 40 EISDIR = lib.sys_errno(19)
+1670 41 EINVAL = lib.sys_errno(20)
+1674 42 ENFILE = lib.sys_errno(21)
+1678 43 EMFILE = lib.sys_errno(22)
+1682 44 ENOTTY = lib.sys_errno(23)
+1686 45 EFBIG = lib.sys_errno(24)
+1690 46 ENOSPC = lib.sys_errno(25)
+1694 47 ESPIPE = lib.sys_errno(26)
+1698 48 EROFS = lib.sys_errno(27)
+1702 49 EMLINK = lib.sys_errno(28)
+1706 50 EPIPE = lib.sys_errno(29)
+1710 51 EDOM = lib.sys_errno(30)
+1714 52 ERANGE = lib.sys_errno(31)
+1718 53 EDEADLK = lib.sys_errno(32)
+1722 54 ENAMETOOLONG = lib.sys_errno(33)
+1726 55 ENOLCK = lib.sys_errno(34)
+1730 56 ENOSYS = lib.sys_errno(35)
+1734 57 ENOTEMPTY = lib.sys_errno(36)
+1738 58 EILSEQ = lib.sys_errno(37)
+1742 59 EWOULDBLOCK = lib.sys_errno(38)
+1746 60 EINPROGRESS = lib.sys_errno(39)
+1750 61 EALREADY = lib.sys_errno(40)
+1754 62 ENOTSOCK = lib.sys_errno(41)
+1758 63 EDESTADDRREQ = lib.sys_errno(42)
+1762 64 EMSGSIZE = lib.sys_errno(43)
+1766 65 EPROTOTYPE = lib.sys_errno(44)
+1770 66 ENOPROTOOPT = lib.sys_errno(45)
+1774 67 EPROTONOSUPPORT = lib.sys_errno(46)
+1778 68 EOPNOTSUPP = lib.sys_errno(47)
+1782 69 EAFNOSUPPORT = lib.sys_errno(48)
+1786 70 EADDRINUSE = lib.sys_errno(49)
+1790 71 EADDRNOTAVAIL = lib.sys_errno(50)
+1794 72 ENETDOWN = lib.sys_errno(51)
+1798 73 ENETUNREACH = lib.sys_errno(52)
+1802 74 ENETRESET = lib.sys_errno(53)
+1806 75 ECONNABORTED = lib.sys_errno(54)
+1810 76 ECONNRESET = lib.sys_errno(55)
+1814 77 ENOBUFS = lib.sys_errno(56)
+1818 78 EISCONN = lib.sys_errno(57)
+1822 79 ENOTCONN = lib.sys_errno(58)
+1826 80 ETIMEDOUT = lib.sys_errno(59)
+1830 81 ECONNREFUSED = lib.sys_errno(60)
+1834 82 ELOOP = lib.sys_errno(61)
+1838 83 EHOSTUNREACH = lib.sys_errno(62)
+1842 84 ECANCELED = lib.sys_errno(63)
+1846 85 EOVERFLOW = lib.sys_errno(64)
+1850 86 ENOTSUP = lib.sys_errno(65)
+1854 87 EPROTO = lib.sys_errno(66)
+1858 88 EIDRM = lib.sys_errno(67)
+1862 89 ENOMSG = lib.sys_errno(68)
+1866 91 _names = """EPERM ENOENT ESRCH EINTR EIO ENXIO E2BIG ENOEXEC
+1871 101 errorcode = {lib.sys_errno(i): name for i, name in enumerate(_names)}
+1896 21 EPERM = lib.sys_errno(0)
 file snakehead_osbase.cppm ../../stdlib/snakehead_osbase.py
 455 22 class AllowMissing:
 477 134 class Environ:
@@ -8177,823 +8177,823 @@ l 6412 6415
 6445 2014 return namespace, args
 6449 2016 def _parse_known_args(self, arg_strings, namespace, intermixed):
 6492 2018 if self.fromfile_prefix_chars is not None:
-6565 2019 arg_strings = self._read_args_from_files(arg_strings)
-6570 2023 action_conflicts = {}
-6579 2024 for mutex_group in self._mutually_exclusive_groups:
-6583 2025 group_actions = mutex_group._group_actions
-6585 2026 for i, mutex_action in enumerate(mutex_group._group_actions):
-6599 2027 conflicts = action_conflicts.setdefault(mutex_action, [])
-6602 2028 conflicts.extend(group_actions[:i])
-6607 2029 conflicts.extend(group_actions[i + 1:])
-6618 2034 option_string_indices = {}
-6620 2035 arg_string_pattern_parts = []
-6621 2036 arg_strings_iter = iter(arg_strings)
-6623 2037 for i, arg_string in enumerate(arg_strings_iter):
-6666 2040 if arg_string == '--':
-6668 2041 arg_string_pattern_parts.append('-')
-6673 2042 for arg_string in arg_strings_iter:
-6677 2043 arg_string_pattern_parts.append('A')
-6682 2048 option_tuples = self._parse_optional(arg_string)
-6683 2049 if option_tuples is None:
-6684 2050 pattern = 'A'
-6686 2052 option_string_indices[i] = option_tuples
-6687 2053 pattern = 'O'
-6689 2054 arg_string_pattern_parts.append(pattern)
-6696 2057 arg_strings_pattern = _join('', arg_string_pattern_parts)
-6700 2060 seen_actions = set()
-6701 2061 seen_non_default_actions = set()
-6703 2062 warned = set()
-6705 2064 def take_action(action, argument_strings, option_string=None):
-6710 2084 def consume_optional(start_index):
-6714 2185 positionals = self._get_positional_actions()
-6717 2188 def consume_positionals(start_index):
-6722 2221 extras = []
-6723 2222 extras_pattern = []
-6724 2223 start_index = 0
-6729 2224 if option_string_indices:
-6731 2225 max_option_string_index = max(option_string_indices)
-6734 2227 max_option_string_index = -1
-6765 2228 while start_index <= max_option_string_index:
-6770 2231 next_option_string_index = start_index
-6775 2232 while next_option_string_index <= max_option_string_index:
-6782 2233 if next_option_string_index in option_string_indices:
-6785 2234 break
-6787 2235 next_option_string_index += 1
-6800 2236 if not intermixed and start_index != next_option_string_index:
-6805 2237 positionals_end_index = consume_positionals(start_index)
-6813 2241 if positionals_end_index > start_index:
-6815 2242 start_index = positionals_end_index
-6816 2243 continue
-6818 2245 start_index = positionals_end_index
-6828 2249 if start_index not in option_string_indices:
-6830 2250 strings = arg_strings[start_index:next_option_string_index]
-6832 2251 extras.extend(strings)
-6834 2252 extras_pattern.extend(arg_strings_pattern[start_index:next_option_string_index])
-6840 2253 start_index = next_option_string_index
-6844 2256 start_index = consume_optional(start_index)
-6871 2258 if not intermixed:
-6874 2260 stop_index = consume_positionals(start_index)
-6878 2263 extras.extend(arg_strings[stop_index:])
-6885 2265 extras.extend(arg_strings[start_index:])
-6891 2266 extras_pattern.extend(arg_strings_pattern[start_index:])
-6897 2267 extras_pattern = _join('', extras_pattern)
-6900 2268 assert len(extras_pattern) == len(extras)
-6905 2270 arg_strings = [s for s, c in zip(extras, extras_pattern) if c != 'O']
-6922 2271 arg_strings_pattern = extras_pattern.replace('O', '')
-6926 2272 stop_index = consume_positionals(0)
-6928 2274 for i, c in enumerate(extras_pattern):
-6946 2275 if not stop_index:
-6948 2276 break
-6953 2277 if c != 'O':
-6955 2278 stop_index -= 1
-6957 2279 extras[i] = None
-6961 2280 extras = [s for s in extras if s is not None]
-6974 2284 required_actions = []
-6991 2285 for action in self._actions:
-7008 2286 if action not in seen_actions:
-7023 2287 if action.required:
-7028 2288 required_actions.append(_get_action_name(action))
-7040 2294 if (action.default is not None and
-7044 2295 isinstance(action.default, str) and
-7050 2296 hasattr(namespace, action.dest) and
-7059 2297 action.default is getattr(namespace, action.dest)):
-7074 2298 setattr(namespace, action.dest,
-7078 2299 self._get_value(action, action.default))
-7084 2298 setattr(namespace, action.dest,
-7085 2299 self._get_value(action, action.default))
-7105 2301 if required_actions:
-7109 2302 raise ArgumentError(None, _('the following arguments are required: %s') %
-7112 2303 _join(', ', required_actions))
-7114 2302 raise ArgumentError(None, _('the following arguments are required: %s') %
-7115 2303 _join(', ', required_actions))
+6567 2019 arg_strings = self._read_args_from_files(arg_strings)
+6572 2023 action_conflicts = {}
+6581 2024 for mutex_group in self._mutually_exclusive_groups:
+6585 2025 group_actions = mutex_group._group_actions
+6587 2026 for i, mutex_action in enumerate(mutex_group._group_actions):
+6601 2027 conflicts = action_conflicts.setdefault(mutex_action, [])
+6604 2028 conflicts.extend(group_actions[:i])
+6609 2029 conflicts.extend(group_actions[i + 1:])
+6620 2034 option_string_indices = {}
+6622 2035 arg_string_pattern_parts = []
+6623 2036 arg_strings_iter = iter(arg_strings)
+6625 2037 for i, arg_string in enumerate(arg_strings_iter):
+6668 2040 if arg_string == '--':
+6670 2041 arg_string_pattern_parts.append('-')
+6675 2042 for arg_string in arg_strings_iter:
+6679 2043 arg_string_pattern_parts.append('A')
+6684 2048 option_tuples = self._parse_optional(arg_string)
+6685 2049 if option_tuples is None:
+6686 2050 pattern = 'A'
+6688 2052 option_string_indices[i] = option_tuples
+6689 2053 pattern = 'O'
+6691 2054 arg_string_pattern_parts.append(pattern)
+6698 2057 arg_strings_pattern = _join('', arg_string_pattern_parts)
+6702 2060 seen_actions = set()
+6703 2061 seen_non_default_actions = set()
+6705 2062 warned = set()
+6707 2064 def take_action(action, argument_strings, option_string=None):
+6712 2084 def consume_optional(start_index):
+6716 2185 positionals = self._get_positional_actions()
+6719 2188 def consume_positionals(start_index):
+6724 2221 extras = []
+6725 2222 extras_pattern = []
+6726 2223 start_index = 0
+6731 2224 if option_string_indices:
+6733 2225 max_option_string_index = max(option_string_indices)
+6736 2227 max_option_string_index = -1
+6767 2228 while start_index <= max_option_string_index:
+6772 2231 next_option_string_index = start_index
+6777 2232 while next_option_string_index <= max_option_string_index:
+6784 2233 if next_option_string_index in option_string_indices:
+6787 2234 break
+6789 2235 next_option_string_index += 1
+6802 2236 if not intermixed and start_index != next_option_string_index:
+6807 2237 positionals_end_index = consume_positionals(start_index)
+6815 2241 if positionals_end_index > start_index:
+6817 2242 start_index = positionals_end_index
+6818 2243 continue
+6820 2245 start_index = positionals_end_index
+6830 2249 if start_index not in option_string_indices:
+6832 2250 strings = arg_strings[start_index:next_option_string_index]
+6834 2251 extras.extend(strings)
+6836 2252 extras_pattern.extend(arg_strings_pattern[start_index:next_option_string_index])
+6842 2253 start_index = next_option_string_index
+6846 2256 start_index = consume_optional(start_index)
+6873 2258 if not intermixed:
+6876 2260 stop_index = consume_positionals(start_index)
+6880 2263 extras.extend(arg_strings[stop_index:])
+6887 2265 extras.extend(arg_strings[start_index:])
+6893 2266 extras_pattern.extend(arg_strings_pattern[start_index:])
+6899 2267 extras_pattern = _join('', extras_pattern)
+6902 2268 assert len(extras_pattern) == len(extras)
+6907 2270 arg_strings = [s for s, c in zip(extras, extras_pattern) if c != 'O']
+6924 2271 arg_strings_pattern = extras_pattern.replace('O', '')
+6928 2272 stop_index = consume_positionals(0)
+6930 2274 for i, c in enumerate(extras_pattern):
+6948 2275 if not stop_index:
+6950 2276 break
+6955 2277 if c != 'O':
+6957 2278 stop_index -= 1
+6959 2279 extras[i] = None
+6963 2280 extras = [s for s in extras if s is not None]
+6976 2284 required_actions = []
+6993 2285 for action in self._actions:
+7010 2286 if action not in seen_actions:
+7025 2287 if action.required:
+7030 2288 required_actions.append(_get_action_name(action))
+7042 2294 if (action.default is not None and
+7046 2295 isinstance(action.default, str) and
+7052 2296 hasattr(namespace, action.dest) and
+7061 2297 action.default is getattr(namespace, action.dest)):
+7076 2298 setattr(namespace, action.dest,
+7080 2299 self._get_value(action, action.default))
+7086 2298 setattr(namespace, action.dest,
+7087 2299 self._get_value(action, action.default))
+7107 2301 if required_actions:
+7111 2302 raise ArgumentError(None, _('the following arguments are required: %s') %
+7114 2303 _join(', ', required_actions))
 7116 2302 raise ArgumentError(None, _('the following arguments are required: %s') %
-7138 2306 for group in self._mutually_exclusive_groups:
-7155 2307 if group.required:
-7159 2308 for action in group._group_actions:
-7178 2309 if action in seen_non_default_actions:
-7180 2310 break
-7185 2308 for action in group._group_actions:
-7186 2314 names = [_get_action_name(action)
-7191 2315 for action in group._group_actions
-7193 2314 names = [_get_action_name(action)
-7194 2315 for action in group._group_actions
-7196 2314 names = [_get_action_name(action)
-7200 2316 if action.help is not SUPPRESS]
-7205 2314 names = [_get_action_name(action)
-7206 2316 if action.help is not SUPPRESS]
-7210 2314 names = [_get_action_name(action)
-7217 2317 msg = _('one of the arguments %s is required')
-7220 2318 raise ArgumentError(None, msg % _join(' ', names))
-7232 2306 for group in self._mutually_exclusive_groups:
-7234 2321 return namespace, extras
-7238 2323 def _read_args_from_files(self, arg_strings):
-7247 2325 new_arg_strings = []
-7281 2326 for arg_string in arg_strings:
-7303 2329 if not arg_string or arg_string[0] not in self.fromfile_prefix_chars:
-7317 2330 new_arg_strings.append(arg_string)
-7319 2334 try:
-7329 2335 with open(arg_string[1:],
-7348 2338 arg_strings = []
-7353 2339 for arg_line in args_file.read().splitlines():
-7362 2340 for arg in self.convert_arg_line_to_args(arg_line):
-7367 2341 arg_strings.append(arg)
-7374 2342 arg_strings = self._read_args_from_files(arg_strings)
-7377 2343 new_arg_strings.extend(arg_strings)
-l 7345 7379
-l 7320 7380
-7382 2345 raise ArgumentError(None, str(err))
-l 7381 7391
-7396 2348 return new_arg_strings
-7400 2350 def convert_arg_line_to_args(self, arg_line):
-7402 2351 return [arg_line]
-7406 2353 def _match_argument(self, action, arg_strings_pattern):
-7415 2355 nargs_pattern = self._get_nargs_pattern(action)
-7425 2356 match: _re.Match[str] | None = _re.match(str(nargs_pattern), str(arg_strings_pattern))
-7435 2359 if match is None:
-7436 2360 nargs_errors = {
-7442 2365 msg = nargs_errors.get(action.nargs)
-7448 2366 if msg is None:
-7452 2367 msg = ngettext('expected %s argument',
-7454 2369 action.nargs) % action.nargs
-7456 2367 msg = ngettext('expected %s argument',
-7457 2369 action.nargs) % action.nargs
-7459 2367 msg = ngettext('expected %s argument',
-7465 2370 raise ArgumentError(action, msg)
-7474 2373 return len(match.group(1))
-7481 2375 def _match_arguments_partial(self, actions, arg_strings_pattern):
-7485 2378 for i in range(len(actions), 0, -1):
-7509 2379 actions_slice = actions[:i]
-7513 2380 pattern = _join('', [self._get_nargs_pattern(action)
-7526 2382 match: _re.Match[str] | None = _re.match(str(pattern), str(arg_strings_pattern))
-7535 2383 if match is not None:
-7536 2384 result = [len(string) for string in match.groups()]
-7551 2385 if (match.end() < len(arg_strings_pattern)
-7555 2386 and arg_strings_pattern[match.end()] == 'O'):
-7564 2387 while result and not result[-1]:
-7575 2388 del result[-1]
-7580 2389 return result
-7585 2390 return []
-7589 2392 def _parse_optional(self, arg_string):
-7594 2394 if not arg_string:
-7606 2395 return None
-7611 2398 if not arg_string[0] in self.prefix_chars:
-7614 2399 return None
-7620 2402 if arg_string in self._option_string_actions:
-7622 2403 action = self._option_string_actions[arg_string]
-7624 2404 return [(action, arg_string, None, None)]
-7631 2407 if len(arg_string) == 1:
-7633 2408 return None
-7637 2411 option_string, sep, explicit_arg = arg_string.partition('=')
-7649 2412 if sep and option_string in self._option_string_actions:
-7653 2413 action = self._option_string_actions[option_string]
-7655 2414 return [(action, option_string, sep, explicit_arg)]
-7662 2418 option_tuples = self._get_option_tuples(arg_string)
-7666 2420 if option_tuples:
-7668 2421 return option_tuples
-7674 2426 if self._negative_number_matcher.match(arg_string):
-7681 2427 if not self._has_negative_number_optionals:
-7683 2428 return None
-7689 2431 if ' ' in arg_string:
-7691 2432 return None
-7694 2436 return [(None, arg_string, None, None)]
-7699 2438 def _get_option_tuples(self, option_string):
-7710 2439 result = []
-7721 2443 chars = self.prefix_chars
-7760 2444 if option_string[0] in chars and option_string[1] in chars:
-7778 2445 if self.allow_abbrev:
-7784 2446 option_prefix, sep, explicit_arg = option_string.partition('=')
-7795 2447 if not sep:
-7797 2448 sep = explicit_arg = None
-7805 2449 for option_string in self._option_string_actions:
-7812 2450 if option_string.startswith(option_prefix):
-7816 2451 action = self._option_string_actions[option_string]
-7818 2452 tup = action, option_string, sep, explicit_arg
-7821 2453 result.append(tup)
-7824 2449 for option_string in self._option_string_actions:
-7847 2458 elif option_string[0] in chars and option_string[1] not in chars:
-7858 2459 option_prefix, sep, explicit_arg = option_string.partition('=')
-7869 2460 if not sep:
-7871 2461 sep = explicit_arg = None
-7874 2462 short_option_prefix = option_string[:2]
-7876 2463 short_explicit_arg = option_string[2:]
-7888 2465 for option_string in self._option_string_actions:
-7899 2466 if option_string == short_option_prefix:
-7901 2467 action = self._option_string_actions[option_string]
-7903 2468 tup = action, option_string, '', short_explicit_arg
-7906 2469 result.append(tup)
-7912 2470 elif self.allow_abbrev and option_string.startswith(option_prefix):
-7922 2471 action = self._option_string_actions[option_string]
-7924 2472 tup = action, option_string, sep, explicit_arg
-7927 2473 result.append(tup)
-7932 2465 for option_string in self._option_string_actions:
-7935 2477 raise ArgumentError(None, _('unexpected option string: %s') % option_string)
-7947 2480 return result
-7951 2482 def _get_nargs_pattern(self, action):
-7957 2485 nargs = action.nargs
-7963 2487 option = action.option_strings
-7966 2490 if nargs is None:
-7968 2491 nargs_pattern = '([A])' if option else '(-*A-*)'
-7997 2494 elif nargs == OPTIONAL:
-8000 2495 nargs_pattern = '(A?)' if option else '(-*A?-*)'
-8026 2498 elif nargs == ZERO_OR_MORE:
-8029 2499 nargs_pattern = '(A*)' if option else '(-*[A-]*)'
-8051 2502 elif nargs == ONE_OR_MORE:
-8054 2503 nargs_pattern = '(A+)' if option else '(-*A[A-]*)'
-8072 2506 elif nargs == REMAINDER:
-8075 2507 nargs_pattern = '([AO]*)' if option else '(.*)'
-8089 2510 elif nargs == PARSER:
-8092 2511 nargs_pattern = '(A[AO]*)' if option else '(-*A[-AO]*)'
-8102 2514 elif nargs == SUPPRESS:
-8105 2515 nargs_pattern = '()' if option else '(-*)'
-8110 2519 nargs_pattern = '([AO]{%d})' % nargs if option else '((?:-*A){%d}-*)' % nargs
-8130 2522 return nargs_pattern
-8134 2528 def parse_intermixed_args(self, args=None, namespace=None):
-8138 2529 args, argv = self.parse_known_intermixed_args(args, namespace)
-8156 2530 if argv:
-8159 2531 msg = _('unrecognized arguments: %s') % _join(' ', argv)
-8166 2532 if self.exit_on_error:
-8171 2533 self.error(msg)
-8174 2535 raise ArgumentError(None, msg)
-8182 2536 return args
-8186 2538 def parse_known_intermixed_args(self, args=None, namespace=None):
-8193 2547 positionals = self._get_positional_actions()
-8201 2548 a = [action for action in positionals
-8209 2549 if action.nargs in [PARSER, REMAINDER]]
-8214 2548 a = [action for action in positionals
-8215 2549 if action.nargs in [PARSER, REMAINDER]]
+7117 2303 _join(', ', required_actions))
+7118 2302 raise ArgumentError(None, _('the following arguments are required: %s') %
+7140 2306 for group in self._mutually_exclusive_groups:
+7157 2307 if group.required:
+7161 2308 for action in group._group_actions:
+7180 2309 if action in seen_non_default_actions:
+7182 2310 break
+7187 2308 for action in group._group_actions:
+7188 2314 names = [_get_action_name(action)
+7193 2315 for action in group._group_actions
+7195 2314 names = [_get_action_name(action)
+7196 2315 for action in group._group_actions
+7198 2314 names = [_get_action_name(action)
+7202 2316 if action.help is not SUPPRESS]
+7207 2314 names = [_get_action_name(action)
+7208 2316 if action.help is not SUPPRESS]
+7212 2314 names = [_get_action_name(action)
+7219 2317 msg = _('one of the arguments %s is required')
+7222 2318 raise ArgumentError(None, msg % _join(' ', names))
+7234 2306 for group in self._mutually_exclusive_groups:
+7236 2321 return namespace, extras
+7240 2323 def _read_args_from_files(self, arg_strings):
+7249 2325 new_arg_strings = []
+7283 2326 for arg_string in arg_strings:
+7305 2329 if not arg_string or arg_string[0] not in self.fromfile_prefix_chars:
+7319 2330 new_arg_strings.append(arg_string)
+7321 2334 try:
+7331 2335 with open(arg_string[1:],
+7350 2338 arg_strings = []
+7355 2339 for arg_line in args_file.read().splitlines():
+7364 2340 for arg in self.convert_arg_line_to_args(arg_line):
+7369 2341 arg_strings.append(arg)
+7376 2342 arg_strings = self._read_args_from_files(arg_strings)
+7379 2343 new_arg_strings.extend(arg_strings)
+l 7347 7381
+l 7322 7382
+7384 2345 raise ArgumentError(None, str(err))
+l 7383 7393
+7398 2348 return new_arg_strings
+7402 2350 def convert_arg_line_to_args(self, arg_line):
+7404 2351 return [arg_line]
+7408 2353 def _match_argument(self, action, arg_strings_pattern):
+7417 2355 nargs_pattern = self._get_nargs_pattern(action)
+7427 2356 match: _re.Match[str] | None = _re.match(str(nargs_pattern), str(arg_strings_pattern))
+7437 2359 if match is None:
+7438 2360 nargs_errors = {
+7444 2365 msg = nargs_errors.get(action.nargs)
+7450 2366 if msg is None:
+7454 2367 msg = ngettext('expected %s argument',
+7456 2369 action.nargs) % action.nargs
+7458 2367 msg = ngettext('expected %s argument',
+7459 2369 action.nargs) % action.nargs
+7461 2367 msg = ngettext('expected %s argument',
+7467 2370 raise ArgumentError(action, msg)
+7476 2373 return len(match.group(1))
+7483 2375 def _match_arguments_partial(self, actions, arg_strings_pattern):
+7487 2378 for i in range(len(actions), 0, -1):
+7511 2379 actions_slice = actions[:i]
+7515 2380 pattern = _join('', [self._get_nargs_pattern(action)
+7528 2382 match: _re.Match[str] | None = _re.match(str(pattern), str(arg_strings_pattern))
+7537 2383 if match is not None:
+7538 2384 result = [len(string) for string in match.groups()]
+7553 2385 if (match.end() < len(arg_strings_pattern)
+7557 2386 and arg_strings_pattern[match.end()] == 'O'):
+7566 2387 while result and not result[-1]:
+7577 2388 del result[-1]
+7582 2389 return result
+7587 2390 return []
+7591 2392 def _parse_optional(self, arg_string):
+7596 2394 if not arg_string:
+7608 2395 return None
+7613 2398 if not arg_string[0] in self.prefix_chars:
+7616 2399 return None
+7622 2402 if arg_string in self._option_string_actions:
+7624 2403 action = self._option_string_actions[arg_string]
+7626 2404 return [(action, arg_string, None, None)]
+7633 2407 if len(arg_string) == 1:
+7635 2408 return None
+7639 2411 option_string, sep, explicit_arg = arg_string.partition('=')
+7651 2412 if sep and option_string in self._option_string_actions:
+7655 2413 action = self._option_string_actions[option_string]
+7657 2414 return [(action, option_string, sep, explicit_arg)]
+7664 2418 option_tuples = self._get_option_tuples(arg_string)
+7668 2420 if option_tuples:
+7670 2421 return option_tuples
+7676 2426 if self._negative_number_matcher.match(arg_string):
+7683 2427 if not self._has_negative_number_optionals:
+7685 2428 return None
+7691 2431 if ' ' in arg_string:
+7693 2432 return None
+7696 2436 return [(None, arg_string, None, None)]
+7701 2438 def _get_option_tuples(self, option_string):
+7712 2439 result = []
+7723 2443 chars = self.prefix_chars
+7762 2444 if option_string[0] in chars and option_string[1] in chars:
+7780 2445 if self.allow_abbrev:
+7786 2446 option_prefix, sep, explicit_arg = option_string.partition('=')
+7797 2447 if not sep:
+7799 2448 sep = explicit_arg = None
+7807 2449 for option_string in self._option_string_actions:
+7814 2450 if option_string.startswith(option_prefix):
+7818 2451 action = self._option_string_actions[option_string]
+7820 2452 tup = action, option_string, sep, explicit_arg
+7823 2453 result.append(tup)
+7826 2449 for option_string in self._option_string_actions:
+7849 2458 elif option_string[0] in chars and option_string[1] not in chars:
+7860 2459 option_prefix, sep, explicit_arg = option_string.partition('=')
+7871 2460 if not sep:
+7873 2461 sep = explicit_arg = None
+7876 2462 short_option_prefix = option_string[:2]
+7878 2463 short_explicit_arg = option_string[2:]
+7890 2465 for option_string in self._option_string_actions:
+7901 2466 if option_string == short_option_prefix:
+7903 2467 action = self._option_string_actions[option_string]
+7905 2468 tup = action, option_string, '', short_explicit_arg
+7908 2469 result.append(tup)
+7914 2470 elif self.allow_abbrev and option_string.startswith(option_prefix):
+7924 2471 action = self._option_string_actions[option_string]
+7926 2472 tup = action, option_string, sep, explicit_arg
+7929 2473 result.append(tup)
+7934 2465 for option_string in self._option_string_actions:
+7937 2477 raise ArgumentError(None, _('unexpected option string: %s') % option_string)
+7949 2480 return result
+7953 2482 def _get_nargs_pattern(self, action):
+7959 2485 nargs = action.nargs
+7965 2487 option = action.option_strings
+7968 2490 if nargs is None:
+7970 2491 nargs_pattern = '([A])' if option else '(-*A-*)'
+7999 2494 elif nargs == OPTIONAL:
+8002 2495 nargs_pattern = '(A?)' if option else '(-*A?-*)'
+8028 2498 elif nargs == ZERO_OR_MORE:
+8031 2499 nargs_pattern = '(A*)' if option else '(-*[A-]*)'
+8053 2502 elif nargs == ONE_OR_MORE:
+8056 2503 nargs_pattern = '(A+)' if option else '(-*A[A-]*)'
+8074 2506 elif nargs == REMAINDER:
+8077 2507 nargs_pattern = '([AO]*)' if option else '(.*)'
+8091 2510 elif nargs == PARSER:
+8094 2511 nargs_pattern = '(A[AO]*)' if option else '(-*A[-AO]*)'
+8104 2514 elif nargs == SUPPRESS:
+8107 2515 nargs_pattern = '()' if option else '(-*)'
+8112 2519 nargs_pattern = '([AO]{%d})' % nargs if option else '((?:-*A){%d}-*)' % nargs
+8132 2522 return nargs_pattern
+8136 2528 def parse_intermixed_args(self, args=None, namespace=None):
+8140 2529 args, argv = self.parse_known_intermixed_args(args, namespace)
+8158 2530 if argv:
+8161 2531 msg = _('unrecognized arguments: %s') % _join(' ', argv)
+8168 2532 if self.exit_on_error:
+8173 2533 self.error(msg)
+8176 2535 raise ArgumentError(None, msg)
+8184 2536 return args
+8188 2538 def parse_known_intermixed_args(self, args=None, namespace=None):
+8195 2547 positionals = self._get_positional_actions()
+8203 2548 a = [action for action in positionals
+8211 2549 if action.nargs in [PARSER, REMAINDER]]
 8216 2548 a = [action for action in positionals
-8224 2550 if a:
-8228 2551 raise TypeError('parse_intermixed_args: positional arg'
-8230 2552 ' with nargs=%s'%a[0].nargs)
-8234 2551 raise TypeError('parse_intermixed_args: positional arg'
-8235 2552 ' with nargs=%s'%a[0].nargs)
+8217 2549 if action.nargs in [PARSER, REMAINDER]]
+8218 2548 a = [action for action in positionals
+8226 2550 if a:
+8230 2551 raise TypeError('parse_intermixed_args: positional arg'
+8232 2552 ' with nargs=%s'%a[0].nargs)
 8236 2551 raise TypeError('parse_intermixed_args: positional arg'
-8240 2554 return self._parse_known_args2(args, namespace, intermixed=True)
-8246 2560 def _get_values(self, action, arg_strings):
-8262 2562 if not arg_strings and action.nargs == OPTIONAL:
-8324 2563 if action.option_strings:
-8328 2564 value = action.const
-8331 2566 value = action.default
-8336 2567 if isinstance(value, str) and value is not SUPPRESS:
-8339 2568 value = self._get_value(action, value)
-8374 2572 elif (not arg_strings and action.nargs == ZERO_OR_MORE and
-8383 2573 not action.option_strings):
-8390 2572 elif (not arg_strings and action.nargs == ZERO_OR_MORE and
-8395 2574 if action.default is not None:
-8398 2575 value = action.default
-8401 2577 value = []
-8427 2580 elif len(arg_strings) == 1 and action.nargs in [None, OPTIONAL]:
-8440 2581 arg_string, = arg_strings
-8444 2582 value = self._get_value(action, arg_string)
-8445 2583 self._check_value(action, value)
-8464 2586 elif action.nargs == REMAINDER:
-8468 2587 value = [self._get_value(action, v) for v in arg_strings]
-8492 2590 elif action.nargs == PARSER:
-8497 2591 value = [self._get_value(action, v) for v in arg_strings]
-8508 2592 self._check_value(action, value[0])
-8519 2595 elif action.nargs == SUPPRESS:
-8524 2596 value = SUPPRESS
-8526 2600 value = [self._get_value(action, v) for v in arg_strings]
-8539 2601 for v in value:
-8543 2602 self._check_value(action, v)
-8545 2601 for v in value:
-8553 2605 return value
-8557 2607 def _get_value(self, action, arg_string):
-8565 2608 type_func = self._registry_get('type', action.type, action.type)
-8583 2609 if not callable(type_func):
-8588 2610 raise TypeError(f'{type_func!r} is not callable')
-8594 2613 try:
-8596 2614 result = type_func(arg_string)
-l 8595 8598
-8600 2618 msg = str(err)
-8603 2619 raise ArgumentError(action, msg)
-l 8599 8609
-8611 2623 name = getattr(action.type, '__name__', repr(action.type))
-8622 2624 args = {'type': name, 'value': arg_string}
-8626 2625 msg = _('invalid %(type)s value: %(value)r')
-8629 2626 raise ArgumentError(action, msg % args)
-l 8610 8636
-8638 2629 return result
-8642 2631 def _check_value(self, action, value):
-8650 2633 choices = action.choices
-8662 2634 if choices is None:
-8663 2635 return
-8666 2637 if isinstance(choices, str):
-8667 2638 choices = iter(choices)
-8684 2640 if value not in choices:
-8688 2641 args = {'value': str(value),
-8692 2642 'choices': _join(', ', [repr(str(choice)) for choice in action.choices])}
-8706 2641 args = {'value': str(value),
-8707 2642 'choices': _join(', ', [repr(str(choice)) for choice in action.choices])}
-8708 2643 msg = _('invalid choice: %(value)r (choose from %(choices)s)')
-8718 2645 if self.suggest_on_error and isinstance(value, str):
-8730 2646 if all(isinstance(choice, str) for choice in action.choices):
-l 8733 8745
-l 8746 8752
-8755 2647 suggestions = _difflib.get_close_matches(value, action.choices, 1)
-8768 2648 if suggestions:
-8771 2649 args['closest'] = suggestions[0]
-8774 2650 msg = _('invalid choice: %(value)r, maybe you meant %(closest)r? '
-8788 2653 raise ArgumentError(action, msg % args)
-8799 2659 def format_usage(self) -> str:
-8806 2660 formatter = self._get_formatter()
-8810 2661 formatter.add_usage(self.usage, self._actions,
-8816 2662 self._mutually_exclusive_groups)
-8818 2663 return formatter.format_help()
-8830 2665 def format_help(self) -> str:
-8851 2666 formatter = self._get_formatter()
-8860 2669 formatter.add_usage(self.usage, self._actions,
-8866 2670 self._mutually_exclusive_groups)
-8869 2673 formatter.add_text(self.description)
-8881 2676 for action_group in self._action_groups:
-8886 2677 formatter.start_section(action_group.title)
-8894 2678 formatter.add_text(action_group.description)
-8905 2679 formatter.add_arguments(action_group._group_actions)
-8913 2680 formatter.end_section()
-8921 2683 formatter.add_text(self.epilog)
-8932 2686 return formatter.format_help()
-8944 2688 def _get_formatter(self):
-8950 2689 formatter = self.formatter_class(prog=self.prog)
-8961 2690 formatter._set_color(self.color)
-8970 2691 return formatter
-8974 2693 def _get_validation_formatter(self):
-8980 2696 if self._cached_formatter is None:
-8985 2697 self._cached_formatter = self._get_formatter()
-8990 2698 return self._cached_formatter
-8997 2704 def print_usage(self, file=None):
-9001 2705 if file is None:
-9003 2706 file = _sys.stdout
-9007 2707 self._print_message(self.format_usage(), file)
-9012 2709 def print_help(self, file=None):
-9016 2710 if file is None:
-9018 2711 file = _sys.stdout
-9022 2712 self._print_message(self.format_help(), file)
-9027 2714 def _print_message(self, message, file=None):
-9039 2715 if message:
-9042 2716 file = file or _sys.stderr
-9049 2717 try:
-9050 2718 file.write(message)
-l 9050 9051
-l 9052 9052
-9057 2726 def exit(self, status=0, message=None):
-9065 2727 if message:
-9068 2728 self._print_message(message, _sys.stderr)
-9073 2729 _sys.exit(int(status))
-9078 2731 def error(self, message):
-9082 2732 """error(message: string)
-9086 2740 self.print_usage(_sys.stderr)
-9090 2741 args = {'prog': self.prog, 'message': message}
-9096 2742 self.exit(2, _('%(prog)s: error: %(message)s\n') % args)
-9103 2744 def _warning(self, message):
-9107 2745 args = {'prog': self.prog, 'message': message}
-9117 2746 self._print_message(_('%(prog)s: warning: %(message)s\n') % args, _sys.stderr)
-9125 2064 def take_action(action, argument_strings, option_string=None):
-9133 2065 seen_actions.add(action)
-9141 2066 argument_values = self._get_values(action, argument_strings)
-9151 2070 if action.option_strings or argument_strings:
-9160 2071 seen_non_default_actions.add(action)
-9167 2072 for conflict_action in action_conflicts.get(action, []):
-9176 2073 if conflict_action in seen_non_default_actions:
-9179 2074 msg = _('not allowed with argument %s')
-9180 2075 action_name = _get_action_name(conflict_action)
-9183 2076 raise ArgumentError(action, msg % action_name)
-9197 2080 if argument_values is not SUPPRESS:
-9199 2081 action(self, namespace, argument_values, option_string)
-9205 2084 def consume_optional(start_index):
-9222 2087 option_tuples = option_string_indices[start_index]
-9273 2089 if len(option_tuples) > 1:
-9277 2090 options = _join(', ', [option_string
-9293 2092 args = {'option': arg_strings[start_index], 'matches': options}
-9298 2093 msg = _('ambiguous option: %(option)s could match %(matches)s')
-9301 2094 raise ArgumentError(None, msg % args)
-9312 2096 action, option_string, sep, explicit_arg = option_tuples[0]
-9322 2100 match_argument = self._match_argument
-9324 2101 action_tuples = []
-9325 2102 while True:
-9326 2105 if action is None:
-9328 2106 extras.append(arg_strings[start_index])
-9334 2107 extras_pattern.append('O')
-9339 2108 return start_index + 1
-9343 2112 if explicit_arg is not None:
-9344 2113 arg_count = match_argument(action, 'A')
-9347 2118 chars = self.prefix_chars
-9388 2120 arg_count == 0
-9389 2119 if (
+8237 2552 ' with nargs=%s'%a[0].nargs)
+8238 2551 raise TypeError('parse_intermixed_args: positional arg'
+8242 2554 return self._parse_known_args2(args, namespace, intermixed=True)
+8248 2560 def _get_values(self, action, arg_strings):
+8264 2562 if not arg_strings and action.nargs == OPTIONAL:
+8326 2563 if action.option_strings:
+8330 2564 value = action.const
+8333 2566 value = action.default
+8338 2567 if isinstance(value, str) and value is not SUPPRESS:
+8341 2568 value = self._get_value(action, value)
+8376 2572 elif (not arg_strings and action.nargs == ZERO_OR_MORE and
+8385 2573 not action.option_strings):
+8392 2572 elif (not arg_strings and action.nargs == ZERO_OR_MORE and
+8397 2574 if action.default is not None:
+8400 2575 value = action.default
+8403 2577 value = []
+8429 2580 elif len(arg_strings) == 1 and action.nargs in [None, OPTIONAL]:
+8442 2581 arg_string, = arg_strings
+8446 2582 value = self._get_value(action, arg_string)
+8447 2583 self._check_value(action, value)
+8466 2586 elif action.nargs == REMAINDER:
+8470 2587 value = [self._get_value(action, v) for v in arg_strings]
+8494 2590 elif action.nargs == PARSER:
+8499 2591 value = [self._get_value(action, v) for v in arg_strings]
+8510 2592 self._check_value(action, value[0])
+8521 2595 elif action.nargs == SUPPRESS:
+8526 2596 value = SUPPRESS
+8528 2600 value = [self._get_value(action, v) for v in arg_strings]
+8541 2601 for v in value:
+8545 2602 self._check_value(action, v)
+8547 2601 for v in value:
+8555 2605 return value
+8559 2607 def _get_value(self, action, arg_string):
+8567 2608 type_func = self._registry_get('type', action.type, action.type)
+8585 2609 if not callable(type_func):
+8590 2610 raise TypeError(f'{type_func!r} is not callable')
+8596 2613 try:
+8598 2614 result = type_func(arg_string)
+l 8597 8600
+8602 2618 msg = str(err)
+8605 2619 raise ArgumentError(action, msg)
+l 8601 8611
+8613 2623 name = getattr(action.type, '__name__', repr(action.type))
+8624 2624 args = {'type': name, 'value': arg_string}
+8628 2625 msg = _('invalid %(type)s value: %(value)r')
+8631 2626 raise ArgumentError(action, msg % args)
+l 8612 8638
+8640 2629 return result
+8644 2631 def _check_value(self, action, value):
+8652 2633 choices = action.choices
+8664 2634 if choices is None:
+8665 2635 return
+8668 2637 if isinstance(choices, str):
+8669 2638 choices = iter(choices)
+8686 2640 if value not in choices:
+8690 2641 args = {'value': str(value),
+8694 2642 'choices': _join(', ', [repr(str(choice)) for choice in action.choices])}
+8708 2641 args = {'value': str(value),
+8709 2642 'choices': _join(', ', [repr(str(choice)) for choice in action.choices])}
+8710 2643 msg = _('invalid choice: %(value)r (choose from %(choices)s)')
+8720 2645 if self.suggest_on_error and isinstance(value, str):
+8732 2646 if all(isinstance(choice, str) for choice in action.choices):
+l 8735 8747
+l 8748 8754
+8757 2647 suggestions = _difflib.get_close_matches(value, action.choices, 1)
+8770 2648 if suggestions:
+8773 2649 args['closest'] = suggestions[0]
+8776 2650 msg = _('invalid choice: %(value)r, maybe you meant %(closest)r? '
+8790 2653 raise ArgumentError(action, msg % args)
+8801 2659 def format_usage(self) -> str:
+8808 2660 formatter = self._get_formatter()
+8812 2661 formatter.add_usage(self.usage, self._actions,
+8818 2662 self._mutually_exclusive_groups)
+8820 2663 return formatter.format_help()
+8832 2665 def format_help(self) -> str:
+8853 2666 formatter = self._get_formatter()
+8862 2669 formatter.add_usage(self.usage, self._actions,
+8868 2670 self._mutually_exclusive_groups)
+8871 2673 formatter.add_text(self.description)
+8883 2676 for action_group in self._action_groups:
+8888 2677 formatter.start_section(action_group.title)
+8896 2678 formatter.add_text(action_group.description)
+8907 2679 formatter.add_arguments(action_group._group_actions)
+8915 2680 formatter.end_section()
+8923 2683 formatter.add_text(self.epilog)
+8934 2686 return formatter.format_help()
+8946 2688 def _get_formatter(self):
+8952 2689 formatter = self.formatter_class(prog=self.prog)
+8963 2690 formatter._set_color(self.color)
+8972 2691 return formatter
+8976 2693 def _get_validation_formatter(self):
+8982 2696 if self._cached_formatter is None:
+8987 2697 self._cached_formatter = self._get_formatter()
+8992 2698 return self._cached_formatter
+8999 2704 def print_usage(self, file=None):
+9003 2705 if file is None:
+9005 2706 file = _sys.stdout
+9009 2707 self._print_message(self.format_usage(), file)
+9014 2709 def print_help(self, file=None):
+9018 2710 if file is None:
+9020 2711 file = _sys.stdout
+9024 2712 self._print_message(self.format_help(), file)
+9029 2714 def _print_message(self, message, file=None):
+9041 2715 if message:
+9044 2716 file = file or _sys.stderr
+9051 2717 try:
+9052 2718 file.write(message)
+l 9052 9053
+l 9054 9054
+9059 2726 def exit(self, status=0, message=None):
+9067 2727 if message:
+9070 2728 self._print_message(message, _sys.stderr)
+9075 2729 _sys.exit(int(status))
+9080 2731 def error(self, message):
+9084 2732 """error(message: string)
+9088 2740 self.print_usage(_sys.stderr)
+9092 2741 args = {'prog': self.prog, 'message': message}
+9098 2742 self.exit(2, _('%(prog)s: error: %(message)s\n') % args)
+9105 2744 def _warning(self, message):
+9109 2745 args = {'prog': self.prog, 'message': message}
+9119 2746 self._print_message(_('%(prog)s: warning: %(message)s\n') % args, _sys.stderr)
+9127 2064 def take_action(action, argument_strings, option_string=None):
+9135 2065 seen_actions.add(action)
+9143 2066 argument_values = self._get_values(action, argument_strings)
+9153 2070 if action.option_strings or argument_strings:
+9162 2071 seen_non_default_actions.add(action)
+9169 2072 for conflict_action in action_conflicts.get(action, []):
+9178 2073 if conflict_action in seen_non_default_actions:
+9181 2074 msg = _('not allowed with argument %s')
+9182 2075 action_name = _get_action_name(conflict_action)
+9185 2076 raise ArgumentError(action, msg % action_name)
+9199 2080 if argument_values is not SUPPRESS:
+9201 2081 action(self, namespace, argument_values, option_string)
+9207 2084 def consume_optional(start_index):
+9224 2087 option_tuples = option_string_indices[start_index]
+9275 2089 if len(option_tuples) > 1:
+9279 2090 options = _join(', ', [option_string
+9295 2092 args = {'option': arg_strings[start_index], 'matches': options}
+9300 2093 msg = _('ambiguous option: %(option)s could match %(matches)s')
+9303 2094 raise ArgumentError(None, msg % args)
+9314 2096 action, option_string, sep, explicit_arg = option_tuples[0]
+9324 2100 match_argument = self._match_argument
+9326 2101 action_tuples = []
+9327 2102 while True:
+9328 2105 if action is None:
+9330 2106 extras.append(arg_strings[start_index])
+9336 2107 extras_pattern.append('O')
+9341 2108 return start_index + 1
+9345 2112 if explicit_arg is not None:
+9346 2113 arg_count = match_argument(action, 'A')
+9349 2118 chars = self.prefix_chars
 9390 2120 arg_count == 0
 9391 2119 if (
-9392 2121 and option_string[1] not in chars
-9397 2119 if (
-9398 2122 and explicit_arg != ''
-9402 2119 if (
-9406 2124 if sep or explicit_arg[0] in chars:
-9414 2125 msg = _('ignored explicit argument %r')
-9416 2126 raise ArgumentError(action, msg % explicit_arg)
-9424 2127 action_tuples.append((action, [], option_string))
-9428 2128 char = option_string[0]
-9431 2129 option_string = char + explicit_arg[0]
-9434 2130 optionals_map = self._option_string_actions
-9450 2131 if option_string in optionals_map:
-9452 2132 action = optionals_map[option_string]
-9454 2133 explicit_arg = explicit_arg[1:]
-9463 2134 if not explicit_arg:
-9465 2135 sep = explicit_arg = None
-9473 2136 elif explicit_arg[0] == '=':
-9478 2137 sep = '='
-9479 2138 explicit_arg = explicit_arg[1:]
-9482 2140 sep = ''
-9487 2142 extras.append(char + explicit_arg)
-9494 2143 extras_pattern.append('O')
-9498 2144 stop = start_index + 1
-9500 2145 break
-9514 2148 elif arg_count == 1:
-9516 2149 stop = start_index + 1
-9518 2150 args = [explicit_arg]
-9519 2151 action_tuples.append((action, args, option_string))
-9522 2152 break
-9524 2157 msg = _('ignored explicit argument %r')
-9526 2158 raise ArgumentError(action, msg % explicit_arg)
-9536 2164 start = start_index + 1
-9537 2165 selected_patterns = arg_strings_pattern[start:]
-9539 2166 arg_count = match_argument(action, selected_patterns)
-9541 2167 stop = start + arg_count
-9542 2168 args = arg_strings[start:stop]
-9544 2169 action_tuples.append((action, args, option_string))
-9547 2170 break
-9552 2174 assert action_tuples
-9563 2175 for action, args, option_string in action_tuples:
-9578 2176 if action.deprecated and option_string not in warned:
-9586 2177 self._warning(_("option '%(option)s' is deprecated") %
-9588 2178 {'option': option_string})
-9591 2177 self._warning(_("option '%(option)s' is deprecated") %
-9592 2178 {'option': option_string})
+9392 2120 arg_count == 0
+9393 2119 if (
+9394 2121 and option_string[1] not in chars
+9399 2119 if (
+9400 2122 and explicit_arg != ''
+9404 2119 if (
+9408 2124 if sep or explicit_arg[0] in chars:
+9416 2125 msg = _('ignored explicit argument %r')
+9418 2126 raise ArgumentError(action, msg % explicit_arg)
+9426 2127 action_tuples.append((action, [], option_string))
+9430 2128 char = option_string[0]
+9433 2129 option_string = char + explicit_arg[0]
+9436 2130 optionals_map = self._option_string_actions
+9452 2131 if option_string in optionals_map:
+9454 2132 action = optionals_map[option_string]
+9456 2133 explicit_arg = explicit_arg[1:]
+9465 2134 if not explicit_arg:
+9467 2135 sep = explicit_arg = None
+9475 2136 elif explicit_arg[0] == '=':
+9480 2137 sep = '='
+9481 2138 explicit_arg = explicit_arg[1:]
+9484 2140 sep = ''
+9489 2142 extras.append(char + explicit_arg)
+9496 2143 extras_pattern.append('O')
+9500 2144 stop = start_index + 1
+9502 2145 break
+9516 2148 elif arg_count == 1:
+9518 2149 stop = start_index + 1
+9520 2150 args = [explicit_arg]
+9521 2151 action_tuples.append((action, args, option_string))
+9524 2152 break
+9526 2157 msg = _('ignored explicit argument %r')
+9528 2158 raise ArgumentError(action, msg % explicit_arg)
+9538 2164 start = start_index + 1
+9539 2165 selected_patterns = arg_strings_pattern[start:]
+9541 2166 arg_count = match_argument(action, selected_patterns)
+9543 2167 stop = start + arg_count
+9544 2168 args = arg_strings[start:stop]
+9546 2169 action_tuples.append((action, args, option_string))
+9549 2170 break
+9554 2174 assert action_tuples
+9565 2175 for action, args, option_string in action_tuples:
+9580 2176 if action.deprecated and option_string not in warned:
+9588 2177 self._warning(_("option '%(option)s' is deprecated") %
+9590 2178 {'option': option_string})
 9593 2177 self._warning(_("option '%(option)s' is deprecated") %
-9594 2179 warned.add(option_string)
-9598 2180 take_action(action, args, option_string)
-9600 2175 for action, args, option_string in action_tuples:
-9601 2181 return stop
-9605 2188 def consume_positionals(start_index):
-9622 2190 match_partial = self._match_arguments_partial
-9636 2191 selected_pattern = arg_strings_pattern[start_index:]
-9638 2192 arg_counts = match_partial(positionals, selected_pattern)
-9659 2196 for action, arg_count in zip(positionals, arg_counts):
-9670 2197 args = arg_strings[start_index: start_index + arg_count]
-9682 2199 if action.nargs == PARSER:
-9689 2200 if arg_strings_pattern[start_index] == '-':
-9694 2201 assert args[0] == '--'
-9701 2202 args.remove('--')
-9708 2203 elif action.nargs != REMAINDER:
-9715 2204 if (arg_strings_pattern.find('-', start_index,
-9717 2205 start_index + arg_count) >= 0):
-9719 2204 if (arg_strings_pattern.find('-', start_index,
-9721 2205 start_index + arg_count) >= 0):
-9722 2204 if (arg_strings_pattern.find('-', start_index,
-9725 2206 args.remove('--')
-9730 2207 start_index += arg_count
-9736 2208 if args and action.deprecated and action.dest not in warned:
-9749 2209 self._warning(_("argument '%(argument_name)s' is deprecated") %
-9752 2210 {'argument_name': action.dest})
-9758 2209 self._warning(_("argument '%(argument_name)s' is deprecated") %
-9759 2210 {'argument_name': action.dest})
+9594 2178 {'option': option_string})
+9595 2177 self._warning(_("option '%(option)s' is deprecated") %
+9596 2179 warned.add(option_string)
+9600 2180 take_action(action, args, option_string)
+9602 2175 for action, args, option_string in action_tuples:
+9603 2181 return stop
+9607 2188 def consume_positionals(start_index):
+9624 2190 match_partial = self._match_arguments_partial
+9638 2191 selected_pattern = arg_strings_pattern[start_index:]
+9640 2192 arg_counts = match_partial(positionals, selected_pattern)
+9661 2196 for action, arg_count in zip(positionals, arg_counts):
+9672 2197 args = arg_strings[start_index: start_index + arg_count]
+9684 2199 if action.nargs == PARSER:
+9691 2200 if arg_strings_pattern[start_index] == '-':
+9696 2201 assert args[0] == '--'
+9703 2202 args.remove('--')
+9710 2203 elif action.nargs != REMAINDER:
+9717 2204 if (arg_strings_pattern.find('-', start_index,
+9719 2205 start_index + arg_count) >= 0):
+9721 2204 if (arg_strings_pattern.find('-', start_index,
+9723 2205 start_index + arg_count) >= 0):
+9724 2204 if (arg_strings_pattern.find('-', start_index,
+9727 2206 args.remove('--')
+9732 2207 start_index += arg_count
+9738 2208 if args and action.deprecated and action.dest not in warned:
+9751 2209 self._warning(_("argument '%(argument_name)s' is deprecated") %
+9754 2210 {'argument_name': action.dest})
 9760 2209 self._warning(_("argument '%(argument_name)s' is deprecated") %
-9762 2211 warned.add(action.dest)
-9774 2212 take_action(action, args)
-9779 2216 positionals[:] = positionals[len(arg_counts):]
-9784 2217 return start_index
-9792 57 def _(message):
-9794 58 return message
-9798 61 def ngettext(singular, plural, n):
-9803 62 return singular if n == 1 else plural
-9808 98 def _join(separator, parts):
-9817 99 return separator.join([str(part) for part in parts])
-9831 102 def _attributes(obj: "_AttributeHolder"):
-9836 103 found = {}
-9845 104 for name, value in vars(obj).items():
-9855 105 found[name] = value
-9858 106 return found
-9862 140 def _copy_items(items):
-9866 141 if items is None:
-9867 142 return []
-9871 146 if type(items) is list:
-9876 147 return items[:]
-9880 148 return _copy.copy(items)
-9885 151 def _identity(value):
-9887 152 return value
-9891 770 def _get_action_name(argument):
-9907 771 if argument is None:
-9912 772 return None
-9932 773 elif argument.option_strings:
-9939 774 return _join('/', argument.option_strings)
-9962 775 elif argument.metavar is not None and argument.metavar != SUPPRESS:
-9973 776 metavar = argument.metavar
-9978 777 if not isinstance(metavar, tuple):
-9980 778 return metavar
-9988 779 if argument.nargs == ZERO_OR_MORE and len(metavar) == 2:
-9998 780 return '%s[, %s]' % metavar
-10005 781 elif argument.nargs == ONE_OR_MORE:
-10011 782 return '%s[, %s]' % metavar
-10016 784 return _join(', ', metavar)
-10027 785 elif argument.dest is not None and argument.dest != SUPPRESS:
-10040 786 return argument.dest
-10049 787 elif argument.choices:
-10056 788 return '{%s}' % _join(',', map(str, argument.choices))
-10071 790 return None
-10077 771 if argument is None:
-10081 1794 def _prog_name(prog=None):
-10085 1795 if prog is not None:
-10086 1796 return prog
-10089 1797 return _os.path.basename(_sys.argv[0])
-10100 5 """Command-line parsing library.
-10105 0 
-10131 20 __version__ = '1.1'
-10133 46 import copy as _copy
-10134 47 import difflib as _difflib
-10135 48 import os as _os
-10136 49 import re as _re
-10137 50 import shutil as _shutil
-10139 83 _THEME = _Theme()
-10141 85 SUPPRESS = '==SUPPRESS=='
-10143 87 OPTIONAL = '?'
-10144 88 ZERO_OR_MORE = '*'
-10145 89 ONE_OR_MORE = '+'
-10146 90 PARSER = 'A...'
-10147 91 REMAINDER = '...'
-10148 92 _UNRECOGNIZED_ARGS_ATTR = '_unrecognized_args'
-10149 1156 dest=SUPPRESS,
-10151 1157 default=SUPPRESS,
-10153 1178 dest=SUPPRESS,
-10155 1179 default=SUPPRESS,
-10157 1217 dest=SUPPRESS,
-10159 1830 parents=[],
-10161 1831 formatter_class=HelpFormatter,
-10167 5 """Command-line parsing library.
-g 10806
-10807 5 """Command-line parsing library.
-g 10819
-10820 5 """Command-line parsing library.
-g 10822
-10823 5 """Command-line parsing library.
-g 10825
-10826 5 """Command-line parsing library.
-g 10852
-10853 5 """Command-line parsing library.
-g 10857
-10858 5 """Command-line parsing library.
-g 10948
-10949 5 """Command-line parsing library.
-g 10956
-10957 5 """Command-line parsing library.
-g 10959
-10960 5 """Command-line parsing library.
-g 10962
-10963 5 """Command-line parsing library.
-g 10965
-10966 5 """Command-line parsing library.
-g 10968
-10969 5 """Command-line parsing library.
-g 10971
-10972 5 """Command-line parsing library.
-g 10974
-10975 5 """Command-line parsing library.
-g 10977
-10978 5 """Command-line parsing library.
-g 10982
-10983 5 """Command-line parsing library.
-g 10985
-10986 5 """Command-line parsing library.
-g 10988
-10989 5 """Command-line parsing library.
-g 10991
-10992 5 """Command-line parsing library.
-g 10994
-10995 5 """Command-line parsing library.
-g 10997
-10998 5 """Command-line parsing library.
-g 11000
-11001 5 """Command-line parsing library.
-g 11003
-11004 5 """Command-line parsing library.
-g 11006
-11007 5 """Command-line parsing library.
-g 11009
-11010 5 """Command-line parsing library.
-g 11012
-11013 5 """Command-line parsing library.
-g 11015
-11016 5 """Command-line parsing library.
-g 11018
-11019 5 """Command-line parsing library.
-g 11021
-11022 5 """Command-line parsing library.
-g 11025
-11026 5 """Command-line parsing library.
-g 11028
-11029 5 """Command-line parsing library.
-g 11031
-11032 5 """Command-line parsing library.
-g 11034
-11035 5 """Command-line parsing library.
-g 11038
-11039 5 """Command-line parsing library.
-g 11065
-11066 5 """Command-line parsing library.
-g 11092
-11093 5 """Command-line parsing library.
-g 11117
-11118 5 """Command-line parsing library.
-g 11144
-11145 5 """Command-line parsing library.
-g 11148
-11149 5 """Command-line parsing library.
-g 11179
-11180 5 """Command-line parsing library.
-g 11233
-11234 5 """Command-line parsing library.
-g 11247
-11248 5 """Command-line parsing library.
-g 11250
-11251 5 """Command-line parsing library.
-g 11253
-11254 5 """Command-line parsing library.
-g 11288
-11289 5 """Command-line parsing library.
-g 11297
-11298 5 """Command-line parsing library.
-g 11303
-11304 5 """Command-line parsing library.
-g 11334
-11335 5 """Command-line parsing library.
-g 11348
-11349 5 """Command-line parsing library.
-g 11385
-11386 5 """Command-line parsing library.
-g 11396
-11397 5 """Command-line parsing library.
-g 11427
-11428 5 """Command-line parsing library.
-g 11458
-11459 5 """Command-line parsing library.
-g 11493
-11494 5 """Command-line parsing library.
-g 11507
-11508 5 """Command-line parsing library.
-g 11545
-11546 5 """Command-line parsing library.
-g 11556
-11557 5 """Command-line parsing library.
-g 11591
-11592 5 """Command-line parsing library.
-g 11599
-11600 5 """Command-line parsing library.
-g 11629
-11630 5 """Command-line parsing library.
-g 11638
-11639 5 """Command-line parsing library.
-g 11673
-11674 5 """Command-line parsing library.
-g 11683
-11684 5 """Command-line parsing library.
-g 11712
-11713 5 """Command-line parsing library.
-g 11752
-11753 5 """Command-line parsing library.
-g 11762
-11763 5 """Command-line parsing library.
-g 11767
-11768 5 """Command-line parsing library.
-g 11770
-11771 5 """Command-line parsing library.
-g 11800
-11801 5 """Command-line parsing library.
-g 11844
-11845 5 """Command-line parsing library.
-g 11852
-11853 5 """Command-line parsing library.
-g 11855
-11856 5 """Command-line parsing library.
-g 11880
-11881 5 """Command-line parsing library.
-g 11884
-11885 5 """Command-line parsing library.
-g 11887
-11888 5 """Command-line parsing library.
-g 11964
-11965 5 """Command-line parsing library.
-g 11967
-11968 5 """Command-line parsing library.
-g 11970
-11971 5 """Command-line parsing library.
-g 11975
-11976 5 """Command-line parsing library.
-g 11979
-11980 5 """Command-line parsing library.
-g 11982
-11983 5 """Command-line parsing library.
-g 11987
-11988 5 """Command-line parsing library.
-g 11993
-11994 5 """Command-line parsing library.
-g 11998
-11999 5 """Command-line parsing library.
-g 12001
-12002 5 """Command-line parsing library.
-g 12005
-12006 5 """Command-line parsing library.
-g 12008
-12009 5 """Command-line parsing library.
-g 12012
-12013 5 """Command-line parsing library.
-g 12017
-12018 5 """Command-line parsing library.
-g 12022
-12023 5 """Command-line parsing library.
-g 12025
-12026 5 """Command-line parsing library.
-g 12028
-12029 5 """Command-line parsing library.
-g 12031
-12032 5 """Command-line parsing library.
-g 12034
-12035 5 """Command-line parsing library.
-g 12074
-12075 5 """Command-line parsing library.
-g 12080
-12081 5 """Command-line parsing library.
-g 12083
-12084 5 """Command-line parsing library.
-g 12086
-12087 5 """Command-line parsing library.
-g 12131
-12132 5 """Command-line parsing library.
-g 12136
-12137 5 """Command-line parsing library.
-g 12139
-12140 5 """Command-line parsing library.
-g 12142
-12143 5 """Command-line parsing library.
-g 12306
-12307 5 """Command-line parsing library.
-g 12328
-12329 5 """Command-line parsing library.
-g 12331
-12332 5 """Command-line parsing library.
-g 12335
-12336 5 """Command-line parsing library.
-g 12338
-12339 5 """Command-line parsing library.
-g 12341
-12342 5 """Command-line parsing library.
-g 12344
-12345 5 """Command-line parsing library.
-g 12350
-12351 5 """Command-line parsing library.
-g 12356
-12357 5 """Command-line parsing library.
-g 12359
-12360 5 """Command-line parsing library.
-g 12362
-12363 5 """Command-line parsing library.
-g 12365
-12366 5 """Command-line parsing library.
-g 12368
-12369 5 """Command-line parsing library.
-g 12371
-12372 5 """Command-line parsing library.
-g 12374
-12375 5 """Command-line parsing library.
-g 12377
-12378 5 """Command-line parsing library.
-g 12380
-12381 5 """Command-line parsing library.
-g 12383
-12384 5 """Command-line parsing library.
-g 12389
-12390 5 """Command-line parsing library.
-g 12395
-12396 5 """Command-line parsing library.
-g 12398
-12399 5 """Command-line parsing library.
-g 12401
-12402 5 """Command-line parsing library.
-g 12404
-12405 5 """Command-line parsing library.
-g 12407
-12408 5 """Command-line parsing library.
-g 12410
-12411 5 """Command-line parsing library.
-g 12413
-12414 5 """Command-line parsing library.
-g 12416
-12417 5 """Command-line parsing library.
-g 12421
-12422 5 """Command-line parsing library.
-g 12426
-12427 5 """Command-line parsing library.
-g 12431
-12432 5 """Command-line parsing library.
-g 12437
-12438 5 """Command-line parsing library.
-g 12440
-12441 5 """Command-line parsing library.
+9761 2210 {'argument_name': action.dest})
+9762 2209 self._warning(_("argument '%(argument_name)s' is deprecated") %
+9764 2211 warned.add(action.dest)
+9776 2212 take_action(action, args)
+9781 2216 positionals[:] = positionals[len(arg_counts):]
+9786 2217 return start_index
+9794 57 def _(message):
+9796 58 return message
+9800 61 def ngettext(singular, plural, n):
+9805 62 return singular if n == 1 else plural
+9810 98 def _join(separator, parts):
+9819 99 return separator.join([str(part) for part in parts])
+9833 102 def _attributes(obj: "_AttributeHolder"):
+9838 103 found = {}
+9847 104 for name, value in vars(obj).items():
+9857 105 found[name] = value
+9860 106 return found
+9864 140 def _copy_items(items):
+9868 141 if items is None:
+9869 142 return []
+9873 146 if type(items) is list:
+9878 147 return items[:]
+9882 148 return _copy.copy(items)
+9887 151 def _identity(value):
+9889 152 return value
+9893 770 def _get_action_name(argument):
+9909 771 if argument is None:
+9914 772 return None
+9934 773 elif argument.option_strings:
+9941 774 return _join('/', argument.option_strings)
+9964 775 elif argument.metavar is not None and argument.metavar != SUPPRESS:
+9975 776 metavar = argument.metavar
+9980 777 if not isinstance(metavar, tuple):
+9982 778 return metavar
+9990 779 if argument.nargs == ZERO_OR_MORE and len(metavar) == 2:
+10000 780 return '%s[, %s]' % metavar
+10007 781 elif argument.nargs == ONE_OR_MORE:
+10013 782 return '%s[, %s]' % metavar
+10018 784 return _join(', ', metavar)
+10029 785 elif argument.dest is not None and argument.dest != SUPPRESS:
+10042 786 return argument.dest
+10051 787 elif argument.choices:
+10058 788 return '{%s}' % _join(',', map(str, argument.choices))
+10073 790 return None
+10079 771 if argument is None:
+10083 1794 def _prog_name(prog=None):
+10087 1795 if prog is not None:
+10088 1796 return prog
+10091 1797 return _os.path.basename(_sys.argv[0])
+10102 5 """Command-line parsing library.
+10107 0 
+10133 20 __version__ = '1.1'
+10135 46 import copy as _copy
+10136 47 import difflib as _difflib
+10137 48 import os as _os
+10138 49 import re as _re
+10139 50 import shutil as _shutil
+10141 83 _THEME = _Theme()
+10143 85 SUPPRESS = '==SUPPRESS=='
+10145 87 OPTIONAL = '?'
+10146 88 ZERO_OR_MORE = '*'
+10147 89 ONE_OR_MORE = '+'
+10148 90 PARSER = 'A...'
+10149 91 REMAINDER = '...'
+10150 92 _UNRECOGNIZED_ARGS_ATTR = '_unrecognized_args'
+10151 1156 dest=SUPPRESS,
+10153 1157 default=SUPPRESS,
+10155 1178 dest=SUPPRESS,
+10157 1179 default=SUPPRESS,
+10159 1217 dest=SUPPRESS,
+10161 1830 parents=[],
+10163 1831 formatter_class=HelpFormatter,
+10169 5 """Command-line parsing library.
+g 10808
+10809 5 """Command-line parsing library.
+g 10821
+10822 5 """Command-line parsing library.
+g 10824
+10825 5 """Command-line parsing library.
+g 10827
+10828 5 """Command-line parsing library.
+g 10854
+10855 5 """Command-line parsing library.
+g 10859
+10860 5 """Command-line parsing library.
+g 10950
+10951 5 """Command-line parsing library.
+g 10958
+10959 5 """Command-line parsing library.
+g 10961
+10962 5 """Command-line parsing library.
+g 10964
+10965 5 """Command-line parsing library.
+g 10967
+10968 5 """Command-line parsing library.
+g 10970
+10971 5 """Command-line parsing library.
+g 10973
+10974 5 """Command-line parsing library.
+g 10976
+10977 5 """Command-line parsing library.
+g 10979
+10980 5 """Command-line parsing library.
+g 10984
+10985 5 """Command-line parsing library.
+g 10987
+10988 5 """Command-line parsing library.
+g 10990
+10991 5 """Command-line parsing library.
+g 10993
+10994 5 """Command-line parsing library.
+g 10996
+10997 5 """Command-line parsing library.
+g 10999
+11000 5 """Command-line parsing library.
+g 11002
+11003 5 """Command-line parsing library.
+g 11005
+11006 5 """Command-line parsing library.
+g 11008
+11009 5 """Command-line parsing library.
+g 11011
+11012 5 """Command-line parsing library.
+g 11014
+11015 5 """Command-line parsing library.
+g 11017
+11018 5 """Command-line parsing library.
+g 11020
+11021 5 """Command-line parsing library.
+g 11023
+11024 5 """Command-line parsing library.
+g 11027
+11028 5 """Command-line parsing library.
+g 11030
+11031 5 """Command-line parsing library.
+g 11033
+11034 5 """Command-line parsing library.
+g 11036
+11037 5 """Command-line parsing library.
+g 11040
+11041 5 """Command-line parsing library.
+g 11067
+11068 5 """Command-line parsing library.
+g 11094
+11095 5 """Command-line parsing library.
+g 11119
+11120 5 """Command-line parsing library.
+g 11146
+11147 5 """Command-line parsing library.
+g 11150
+11151 5 """Command-line parsing library.
+g 11181
+11182 5 """Command-line parsing library.
+g 11235
+11236 5 """Command-line parsing library.
+g 11249
+11250 5 """Command-line parsing library.
+g 11252
+11253 5 """Command-line parsing library.
+g 11255
+11256 5 """Command-line parsing library.
+g 11290
+11291 5 """Command-line parsing library.
+g 11299
+11300 5 """Command-line parsing library.
+g 11305
+11306 5 """Command-line parsing library.
+g 11336
+11337 5 """Command-line parsing library.
+g 11350
+11351 5 """Command-line parsing library.
+g 11387
+11388 5 """Command-line parsing library.
+g 11398
+11399 5 """Command-line parsing library.
+g 11429
+11430 5 """Command-line parsing library.
+g 11460
+11461 5 """Command-line parsing library.
+g 11495
+11496 5 """Command-line parsing library.
+g 11509
+11510 5 """Command-line parsing library.
+g 11547
+11548 5 """Command-line parsing library.
+g 11558
+11559 5 """Command-line parsing library.
+g 11593
+11594 5 """Command-line parsing library.
+g 11601
+11602 5 """Command-line parsing library.
+g 11631
+11632 5 """Command-line parsing library.
+g 11640
+11641 5 """Command-line parsing library.
+g 11675
+11676 5 """Command-line parsing library.
+g 11685
+11686 5 """Command-line parsing library.
+g 11714
+11715 5 """Command-line parsing library.
+g 11754
+11755 5 """Command-line parsing library.
+g 11764
+11765 5 """Command-line parsing library.
+g 11769
+11770 5 """Command-line parsing library.
+g 11772
+11773 5 """Command-line parsing library.
+g 11802
+11803 5 """Command-line parsing library.
+g 11846
+11847 5 """Command-line parsing library.
+g 11854
+11855 5 """Command-line parsing library.
+g 11857
+11858 5 """Command-line parsing library.
+g 11882
+11883 5 """Command-line parsing library.
+g 11886
+11887 5 """Command-line parsing library.
+g 11889
+11890 5 """Command-line parsing library.
+g 11966
+11967 5 """Command-line parsing library.
+g 11969
+11970 5 """Command-line parsing library.
+g 11972
+11973 5 """Command-line parsing library.
+g 11977
+11978 5 """Command-line parsing library.
+g 11981
+11982 5 """Command-line parsing library.
+g 11984
+11985 5 """Command-line parsing library.
+g 11989
+11990 5 """Command-line parsing library.
+g 11995
+11996 5 """Command-line parsing library.
+g 12000
+12001 5 """Command-line parsing library.
+g 12003
+12004 5 """Command-line parsing library.
+g 12007
+12008 5 """Command-line parsing library.
+g 12010
+12011 5 """Command-line parsing library.
+g 12014
+12015 5 """Command-line parsing library.
+g 12019
+12020 5 """Command-line parsing library.
+g 12024
+12025 5 """Command-line parsing library.
+g 12027
+12028 5 """Command-line parsing library.
+g 12030
+12031 5 """Command-line parsing library.
+g 12033
+12034 5 """Command-line parsing library.
+g 12036
+12037 5 """Command-line parsing library.
+g 12076
+12077 5 """Command-line parsing library.
+g 12082
+12083 5 """Command-line parsing library.
+g 12085
+12086 5 """Command-line parsing library.
+g 12088
+12089 5 """Command-line parsing library.
+g 12133
+12134 5 """Command-line parsing library.
+g 12138
+12139 5 """Command-line parsing library.
+g 12141
+12142 5 """Command-line parsing library.
+g 12144
+12145 5 """Command-line parsing library.
+g 12308
+12309 5 """Command-line parsing library.
+g 12330
+12331 5 """Command-line parsing library.
+g 12333
+12334 5 """Command-line parsing library.
+g 12337
+12338 5 """Command-line parsing library.
+g 12340
+12341 5 """Command-line parsing library.
+g 12343
+12344 5 """Command-line parsing library.
+g 12346
+12347 5 """Command-line parsing library.
+g 12352
+12353 5 """Command-line parsing library.
+g 12358
+12359 5 """Command-line parsing library.
+g 12361
+12362 5 """Command-line parsing library.
+g 12364
+12365 5 """Command-line parsing library.
+g 12367
+12368 5 """Command-line parsing library.
+g 12370
+12371 5 """Command-line parsing library.
+g 12373
+12374 5 """Command-line parsing library.
+g 12376
+12377 5 """Command-line parsing library.
+g 12379
+12380 5 """Command-line parsing library.
+g 12382
+12383 5 """Command-line parsing library.
+g 12385
+12386 5 """Command-line parsing library.
+g 12391
+12392 5 """Command-line parsing library.
+g 12397
+12398 5 """Command-line parsing library.
+g 12400
+12401 5 """Command-line parsing library.
+g 12403
+12404 5 """Command-line parsing library.
+g 12406
+12407 5 """Command-line parsing library.
+g 12409
+12410 5 """Command-line parsing library.
+g 12412
+12413 5 """Command-line parsing library.
+g 12415
+12416 5 """Command-line parsing library.
+g 12418
+12419 5 """Command-line parsing library.
+g 12423
+12424 5 """Command-line parsing library.
+g 12428
+12429 5 """Command-line parsing library.
+g 12433
+12434 5 """Command-line parsing library.
+g 12439
+12440 5 """Command-line parsing library.
+g 12442
+12443 5 """Command-line parsing library.
 file dynamic_flow_namespace_by_name.cppm dynamic_flow_namespace_by_name.py
 31 11 class NS:
 file dynamic_flow_namespace_by_name.impl.cpp dynamic_flow_namespace_by_name.py

@@ -100,95 +100,95 @@ g 445
 g 451
 452 30 TIMEOUT_MAX: float = 9223372036.0
 file threads_dynamic_places.cppm threads_dynamic_places.py
-28 8 class A:
-52 24 class B:
-75 39 class C:
+27 8 class A:
+51 24 class B:
+74 39 class C:
 file threads_dynamic_places.impl.cpp threads_dynamic_places.py
-27 9 def __init__(self, n):
-31 10 self.pad = None
-32 11 self.n = n
-34 12 self.k = n + 1
-f 28 36 9 __init__
-39 14 def step(self, d):
-44 15 return self.n + d
-f 40 46 14 step
-49 17 def __add__(self, o):
-55 18 return self.n + 1
-f 50 58 17 __add__
-61 20 def __len__(self):
-63 21 return 1
-67 25 def __init__(self, n):
-72 26 self.k = n + 2
-74 27 self.n = n
-f 68 75 25 __init__
-78 29 def step(self, d):
-83 30 return self.n + 2 * d
-f 79 87 29 step
-90 32 def __add__(self, o):
-96 33 return self.n + 2
-f 91 99 32 __add__
-102 35 def __len__(self):
-104 36 return 2
-108 42 def __init__(self, n):
-110 43 self.one = 1
-111 44 self.two = 2
-112 45 self.three = 3
-113 46 self.n = n
-117 48 def step(self, d):
-122 49 return self.n + 3 * d
-f 118 126 48 step
-129 51 def __add__(self, o):
-135 52 return self.n + 3
-f 130 138 51 __add__
-141 54 def __len__(self):
-143 55 return 3
-147 58 def visit(o):
-156 59 o.n = 5
-158 60 return o.n + o.k + o.step(10) + (o + o) + len(o)
-f 148 170 58 visit
-173 63 def work(make, out, at):
-177 64 total = 0
-179 65 for i in range(4000):
-183 66 total += visit(make(5))
-189 67 out[at] = total
-f 174 190 63 work
-193 70 def main():
-199 71 makers = [A, B, C, A, B, C]
-211 72 out = [0] * len(makers)
-214 73 threads = [threading.Thread(target=work, args=(m, out, i)) for i, m in enumerate(makers)]
-237 74 for t in threads:
-239 75 t.start()
-244 76 for t in threads:
-247 77 t.join()
-250 78 print(out)
-f 194 251 70 main
-254 5 import threading
-259 0 
-261 40 k = 7
-264 81 main()
-f 255 265 1 <module>
-269 5 import threading
-g 335
-336 5 import threading
-g 338
-339 5 import threading
-g 341
-342 5 import threading
-g 344
-345 5 import threading
-g 367
-368 5 import threading
-g 370
-371 5 import threading
-g 373
-374 5 import threading
-g 376
-377 5 import threading
-g 407
-408 5 import threading
-g 410
-411 5 import threading
-g 413
-414 5 import threading
-g 416
-417 5 import threading
+26 9 def __init__(self, n):
+30 10 self.pad = None
+31 11 self.n = n
+33 12 self.k = n + 1
+f 27 35 9 __init__
+38 14 def step(self, d):
+43 15 return self.n + d
+f 39 45 14 step
+48 17 def __add__(self, o):
+54 18 return self.n + 1
+f 49 57 17 __add__
+60 20 def __len__(self):
+62 21 return 1
+66 25 def __init__(self, n):
+71 26 self.k = n + 2
+73 27 self.n = n
+f 67 74 25 __init__
+77 29 def step(self, d):
+82 30 return self.n + 2 * d
+f 78 86 29 step
+89 32 def __add__(self, o):
+95 33 return self.n + 2
+f 90 98 32 __add__
+101 35 def __len__(self):
+103 36 return 2
+107 42 def __init__(self, n):
+109 43 self.one = 1
+110 44 self.two = 2
+111 45 self.three = 3
+112 46 self.n = n
+116 48 def step(self, d):
+121 49 return self.n + 3 * d
+f 117 125 48 step
+128 51 def __add__(self, o):
+134 52 return self.n + 3
+f 129 137 51 __add__
+140 54 def __len__(self):
+142 55 return 3
+146 58 def visit(o):
+155 59 o.n = 5
+157 60 return o.n + o.k + o.step(10) + (o + o) + len(o)
+f 147 169 58 visit
+172 63 def work(make, out, at):
+176 64 total = 0
+178 65 for i in range(4000):
+182 66 total += visit(make(5))
+188 67 out[at] = total
+f 173 189 63 work
+192 70 def main():
+198 71 makers = [A, B, C, A, B, C]
+210 72 out = [0] * len(makers)
+213 73 threads = [threading.Thread(target=work, args=(m, out, i)) for i, m in enumerate(makers)]
+236 74 for t in threads:
+238 75 t.start()
+243 76 for t in threads:
+246 77 t.join()
+249 78 print(out)
+f 193 250 70 main
+253 5 import threading
+258 0 
+260 40 k = 7
+263 81 main()
+f 254 264 1 <module>
+268 5 import threading
+g 334
+335 5 import threading
+g 337
+338 5 import threading
+g 340
+341 5 import threading
+g 343
+344 5 import threading
+g 366
+367 5 import threading
+g 369
+370 5 import threading
+g 372
+373 5 import threading
+g 375
+376 5 import threading
+g 406
+407 5 import threading
+g 409
+410 5 import threading
+g 412
+413 5 import threading
+g 415
+416 5 import threading

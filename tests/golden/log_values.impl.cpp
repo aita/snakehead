@@ -766,7 +766,7 @@ void cycles()
     xs.append(py::box(xs));  SNK_GC_WITH(xs);
             SNK_ROOTS(xs, (Optional<dict<str, Any>>) made_152_27_, (dict<str, Any>) d,
                     (Optional<dict<str, Any>>) made_156_25_, (list<Int>) same,
-                    (Optional<dict<str, Any>>) made_158_37_, (py::shadow::ErasedWide) held,
+                    (Optional<dict<str, Any>>) made_158_37_, (ValueError*) a, (ValueError*) b,
                     (Optional<dict<str, Any>>) made_162_32_, (ValueError*) top, (ValueError*) e,
                     (Optional<dict<str, Any>>) made_168_32_);
     if (py::log::on<"log_values", 20>()) {
@@ -806,14 +806,10 @@ void cycles()
                 SNK_DROP(made_158_37_);
     }
             SNK_DROP(same); SNK_GC();
-    // L159: a, b = ValueError("a"), ValueError("b")
-    ValueError* tmp_1 = py::exception_with<ValueError>(py::box(str("a")));  SNK_GC_WITH(tmp_1);
-    ValueError* tmp_2 = py::exception_with<ValueError>(py::box(str("b")));
-            SNK_GC_WITH(tmp_1, tmp_2);
-    auto held = std::pair<ValueError*, ValueError*>{tmp_1, tmp_2};  SNK_KEEP(held);
-    auto& [a, b] = held;
+    ValueError* a = py::exception_with<ValueError>(py::box(str("a")));  SNK_KEEP(a); SNK_GC();
+    ValueError* b = py::exception_with<ValueError>(py::box(str("b")));  SNK_KEEP(b); SNK_GC();
     log_values::linked(a, b);  SNK_CHECK(160);
-    log_values::linked(b, a);  SNK_CHECK(161);
+    log_values::linked(b, a);  SNK_DROP(b); SNK_CHECK(161);
     if (py::log::on<"log_values", 40>()) {
         Optional<dict<str, Any>> made_162_32_ =
                 py::log::emit("log_values", 40, "errors", "error", "log_values.py", 162, "cycles",
@@ -824,7 +820,7 @@ void cycles()
         }
                 SNK_DROP(made_162_32_);
     }
-            SNK_GC();
+            SNK_DROP(a); SNK_GC();
     ValueError* top = py::exception_with<ValueError>(py::box(str("0")));  SNK_KEEP(top); SNK_GC();
     for (std::int64_t i = 1; i < 12; ) {  SNK_GC_POLL(164);
         const std::int64_t i_end_1 = py::range_block_end(i, 12, 1);

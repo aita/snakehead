@@ -885,7 +885,7 @@ str numbered()
 
     std::uint64_t out_room = 0;
             SNK_ROOTS((list<str>) q, (str) out_, (py::shadow::ErasedWide) held, (str) counted323_16,
-                    (py::shadow::ErasedWide) held_2);
+                    (Int) i, (str) e);
     list<str> q = shadow_roots::fresh(40);  SNK_KEEP(q); SNK_CHECK(321);
     out_room = 0;
     str out_ = "";  SNK_KEEP(out_);
@@ -893,14 +893,14 @@ str numbered()
     {
         auto&& held = q;  SNK_KEEP(held);
         for (str counted323_16 : held) {  SNK_KEEP(counted323_16); SNK_GC_POLL(323);
-            auto held_2 = std::pair<Int, str>{count323_16, counted323_16};  SNK_KEEP(held_2);
-            auto& [i, e] = held_2;
+            Int i = py::small(count323_16);  SNK_KEEP(i);
+            str e = counted323_16;  SNK_KEEP(e);
             count323_16 += 1;
             q = list<str>{"other"};  SNK_KEEP(q);
             shadow_roots::churn(3);  SNK_CHECK(325);
             // L326: out += e + str(i)
             str tmp_1 = py::to_str(i);  SNK_CHECK(326);
-            out_ = py::own::append(out_, out_room, e, tmp_1);  SNK_KEEP(out_);
+            out_ = py::own::append(out_, out_room, e, tmp_1);  SNK_KEEP(out_); SNK_DROP(e);
         }
     }
     return py::own::share(out_, out_room);

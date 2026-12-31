@@ -106,22 +106,20 @@ namespace snk::threads_globals {
 // L24: def swap() -> None:
 void swap()
 {
-    SNK_DEF("swap", 24, void);  SNK_ROOTS((Box*) tmp_1);
+    SNK_DEF("swap", 24, void);  SNK_ROOTS((Box*) a_value, (list<str>) u_value);
 
     for (std::int64_t i = 0; i < 20000; ) {  SNK_GC_POLL(26);
         const std::int64_t i_end_1 = py::range_block_end(i, 20000, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            // L27: a, b = b, Box(i)
-            Box* tmp_1 = py::load_global(threads_globals::b);  SNK_KEEP(tmp_1);
-            Box* box_1 = py::init_rooted(py::make<Box>(), py::small(i));  SNK_CHECK(27);
-            auto held = std::pair<Box*, Box*>{tmp_1, box_1};  SNK_DROP(tmp_1);
-            auto& [a_value, b_value] = held;
+            Box* a_value = py::load_global(threads_globals::b);  SNK_KEEP(a_value);
+            Box* b_value = py::init_rooted(py::make<Box>(), py::small(i));  SNK_CHECK(27);
             py::store_global(threads_globals::a, py::stored_global<Box*>(a_value));
+                    SNK_DROP(a_value);
             py::store_global(threads_globals::b, py::stored_global<Box*>(b_value));
-            auto held_2 = std::pair<list<str>, list<str>>{py::load_global(threads_globals::w),
-                    list<str>{py::format("n", i)}};
-            auto& [u_value, w_value] = held_2;
+            list<str> u_value = py::load_global(threads_globals::w);  SNK_KEEP(u_value);
+            list<str> w_value{py::format("n", i)};
             py::store_global(threads_globals::u, py::stored_global<list<str>>(u_value));
+                    SNK_DROP(u_value);
             py::store_global(threads_globals::w, py::stored_global<list<str>>(w_value));
         }
     }

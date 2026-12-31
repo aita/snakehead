@@ -103,12 +103,12 @@ Optional<std::pair<Int, Int>> pair(list<list<Int>> xs, Int n)
     list<std::pair<Int, Int>> comp;
     std::int64_t count26_37 = 0;
     for (list<Int> counted26_37 : xs) {  SNK_GC_WITH(xs, n, comp, counted26_37); SNK_POLL(26);
-        auto held = std::pair<Int, list<Int>>{count26_37, counted26_37};
-        auto& [i, ys] = held;
+        Int i = py::small(count26_37);
+        list<Int> ys = counted26_37;
         count26_37 += 1;
         for (Int x : ys) {  SNK_POLL(26);
             Int seen_1 = next_genexp::seen(x);  SNK_CHECK(26);
-            if (seen_1 == n) {  SNK_GC_WITH(xs, n, comp, held, x);
+            if (seen_1 == n) {  SNK_GC_WITH(xs, n, comp, i, ys, x);
                 comp.append(std::pair<Int, Int>{i, x});
                 break;
             }

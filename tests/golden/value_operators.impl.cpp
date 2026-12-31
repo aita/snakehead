@@ -8,7 +8,6 @@
 //         reflected.
 module;
 
-#include <utility>
 #include "snakehead/check.hpp"
 
 module value_operators;
@@ -148,28 +147,27 @@ void main()
     SNK_DEF("main", 54, void);
 
     py::stack<Holder> holder_obj;
-    auto held = std::pair<M, M>{M{2.0}, M{5.0}};
-    auto& [a, b] = held;
+    M a{2.0};
+    M b{5.0};
     // L56: print(a @ b, a * b, b // 2.0, b % 3.0, a**3, a & b, a | b, a ^ b, a << 3, b >> 1)
     M _floordiv_1 = b.snk_u_ZuZufloordiv_Zu(2.0);  SNK_CHECK(56);
     double _mod_1 = b.snk_u_ZuZumod_Zu(3.0);  SNK_CHECK(56);
     M _pow_1 = a.snk_u_ZuZupow_Zu(3);  SNK_CHECK(56);
     M _lshift_1 = a.snk_u_ZuZulshift_Zu(3);  SNK_CHECK(56);
     M _rshift_1 = b.snk_u_ZuZurshift_Zu(1);  SNK_CHECK(56);
-            SNK_ROOTS((py::stack<Holder>) holder_obj, (py::shadow::ErasedWide) held,
-                    (M) _floordiv_1, (M) _pow_1, (M) _lshift_1, (M) _rshift_1);
-            SNK_KEEP(held, _floordiv_1, _pow_1, _lshift_1, _rshift_1);
+            SNK_ROOTS((py::stack<Holder>) holder_obj, a, b, _floordiv_1, _pow_1, _lshift_1,
+                    _rshift_1);
     py::print(a.snk_u_ZuZumatmul_Zu(b), a.operator*(b), _floordiv_1, _mod_1, _pow_1,
             a.snk_u_ZuZuand_Zu(b), a.snk_u_ZuZuor_Zu(b), a.snk_u_ZuZuxor_Zu(b), _lshift_1,
             _rshift_1);  SNK_DROP(_floordiv_1, _lshift_1, _pow_1, _rshift_1); SNK_CHECK_GC(56);
     a = a.snk_u_ZuZumatmul_Zu(b);
-    a = a.snk_u_ZuZulshift_Zu(1);  SNK_KEEP(held); SNK_CHECK(58);
+    a = a.snk_u_ZuZulshift_Zu(1);  SNK_KEEP(a); SNK_CHECK(58);
     py::print(a, b.snk_u_ZuZurmatmul_Zu(3.0), b.snk_u_ZuZuradd_Zu(1.5),
             a.snk_u_ZuZumatmul_Zu(b).snk_u_ZuZumatmul_Zu(b));
-            SNK_CHECK_GC(59); SNK_KEEP(holder_obj);
+            SNK_DROP(a); SNK_CHECK_GC(59); SNK_KEEP(holder_obj);
     Holder* h = py::init_rooted(holder_obj.make());  SNK_CHECK_GC(60);
     M aug_item61_4 = h->m;
-    aug_item61_4 = aug_item61_4.snk_u_ZuZumatmul_Zu(b);
+    aug_item61_4 = aug_item61_4.snk_u_ZuZumatmul_Zu(b);  SNK_DROP(b);
     h->m = aug_item61_4;
     list<M> object62_4 = h->ms;
     // L62: h.ms[1] @= h.m

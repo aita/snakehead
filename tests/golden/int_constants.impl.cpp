@@ -372,7 +372,7 @@ void main()
                     (Int) print_arg10, (Int) print_arg11, (Int) snk_u, (Int) snk_u_1, (Int) local_1,
                     (Int) local_2, (list<Int>) fns_1, (Int) lam_1, (list<Int>) comp, (Int) elt,
                     (int_constants::gen*) gen_1, (list<bool>) cmps_1, (Int) getters_1,
-                    (Int) getters_2, (Any) obj_1, (py::shadow::ErasedWide) held);
+                    (Int) getters_2, (Any) obj_1, (Int) a, (Int) b);
     // L129: print(P(), P(TOP), N(TOP), C().n, C().k, C(TOP).n, ret(), ret_const(), opt(True),
     //         opt(False), either(True, 1), default())
     P* print_arg0 = py::init(p_obj.make(), py::int_constant<std::int64_t{9223372036854775807}>(),
@@ -444,12 +444,12 @@ void main()
     // L142: print(held(c, xs), c.n, xs)
     bool held_1 = int_constants::held(c, xs);  SNK_CHECK(142);
     py::print(held_1, c->n, xs);  SNK_CHECK_GC(142);
-    auto held = std::pair<Int, Int>{py::int_constant<TOP>(), py::int_constant<LOW>()};
-    auto& [a, b] = held;
+    Int a = py::int_constant<TOP>();
+    Int b = py::int_constant<LOW>();
     // L144: a, b = b, a
     std::pair<Int, Int> values_1 = std::pair<Int, Int>{b, a};
-    a = values_1.first;
-    b = values_1.second;  SNK_KEEP(held);
+    a = values_1.first;  SNK_KEEP(a);
+    b = values_1.second;  SNK_KEEP(b);
     py::print(a, b);  SNK_CHECK_GC(145);
 }
 

@@ -176,8 +176,8 @@ Any numbered(Any s, tuple_of<Any> t)
             SNK_DROP(s); SNK_CHECK(67); SNK_GC_WITH(tmp_1);
     py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(67);
     while (loop_1.next(counted67_16)) {  SNK_KEEP(counted67_16); SNK_GC_POLL(67);
-        auto held = std::pair<Any, Any>{py::box(count67_16), counted67_16};
-        auto& [_dyn_i_67_4, _dyn_x_67_4] = held;
+        Any _dyn_i_67_4 = py::box(count67_16);
+        Any _dyn_x_67_4 = counted67_16;
         count67_16 += 1;  SNK_KEEP(count67_16);
         i = _dyn_i_67_4;  SNK_KEEP(i);
         x = _dyn_x_67_4;  SNK_KEEP(x);

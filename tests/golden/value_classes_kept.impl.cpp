@@ -562,8 +562,8 @@ void main()
 
     Unpacked* u = py::init(unpacked_obj.make(), 1, 2);  SNK_GC();
     Unpacked* v = u;  SNK_KEEP(v);
-    auto held = std::pair<Int, Int>{u->y, u->x};
-    auto& [unpacked324, unpacked324_2] = held;
+    Int unpacked324 = u->y;
+    Int unpacked324_2 = u->x;
     u->x = py::stored<Int>(u, unpacked324);
     u->y = py::stored<Int>(u, unpacked324_2);
     py::print(v->x, v->y);  SNK_DROP(v); SNK_CHECK_GC(325); SNK_KEEP(holds_obj);

@@ -323,15 +323,14 @@ Any match(Any v)
 // L56: def swap(v):
 void swap(Any v)
 {
-    SNK_DEF("swap", 56, void);  SNK_ROOTS(v, (Any) tmp_1, (py::shadow::ErasedWide) held);
+    SNK_DEF("swap", 56, void);  SNK_ROOTS(v, (Any) unpacked56, (Any) unpacked56_2);
 
-    // L56: v[0], v[1] = v[1], v[0]
-    Any tmp_1 = py::dyn::getitem(v, py::box(Int(1)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
-    Any tmp_2 = py::dyn::getitem(v, py::box(Int(0)));  SNK_CHECK(56); SNK_GC_WITH(tmp_2);
-    auto held = std::pair<Any, Any>{tmp_1, tmp_2};  SNK_KEEP(held); SNK_DROP(tmp_1);
-    auto& [unpacked56, unpacked56_2] = held;
-    py::dyn::setitem(v, py::box(Int(0)), unpacked56);  SNK_CHECK_GC(56);
-    py::dyn::setitem(v, py::box(Int(1)), unpacked56_2);  SNK_DROP(v); SNK_CHECK_GC(56);
+    Any unpacked56 = py::dyn::getitem(v, py::box(Int(1)));  SNK_KEEP(unpacked56); SNK_CHECK_GC(56);
+    Any unpacked56_2 = py::dyn::getitem(v, py::box(Int(0)));
+            SNK_KEEP(unpacked56_2); SNK_CHECK_GC(56);
+    py::dyn::setitem(v, py::box(Int(0)), unpacked56);  SNK_DROP(unpacked56); SNK_CHECK_GC(56);
+    py::dyn::setitem(v, py::box(Int(1)), unpacked56_2);
+            SNK_DROP(unpacked56_2, v); SNK_CHECK_GC(56);
 }
 
 Any lambda_closure_0::operator()()

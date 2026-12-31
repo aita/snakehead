@@ -7,7 +7,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include "snakehead/check.hpp"
 
 module unpacked_in_loops;
@@ -72,71 +71,57 @@ Int run(Int steps)
         py::RangeLoop<true> step_range_1 = py::RangeLoop<true>(step_from_1, step_to_1, 1);
                 SNK_GC_WITH(steps, boxes, sets, total, step_from_1, step_to_1, step_range_1);
         Int step_big_1;
-                SNK_ROOTS(boxes, sets, total, step_range_1, step_big_1,
-                        (py::shadow::ErasedWide) held, (Box*) pick_1,
-                        (py::shadow::ErasedWide) held_2);
+                SNK_ROOTS(boxes, sets, total, step_range_1, step_big_1, (set<Int>) a, (set<Int>) b,
+                        (Box*) p, (Box*) q);
         for (; step_range_1.next(step_big_1); ) {
                     SNK_KEEP(step_big_1); SNK_KEEP_MOVED(step_range_1); SNK_GC_POLL(18);
-            auto held = std::pair<set<Int>, set<Int>>{sets.unchecked((step_big_1 % 3).value()),
-                    sets.unchecked(py::own::mod<1>(step_big_1 + 1, Int(3)).value())};
-                    SNK_KEEP(held);
-            auto& [a, b] = held;
-            // L20: p, q = pick(boxes, step % 3), pick(boxes, 1)
-            Box* pick_1 = unpacked_in_loops::pick(boxes, step_big_1 % 3);
-                    SNK_KEEP(pick_1); SNK_CHECK(20);
-            Box* pick_2 = unpacked_in_loops::pick(boxes, 1);  SNK_CHECK(20);
-            auto held_2 = std::pair<Box*, Box*>{pick_1, pick_2};
-                    SNK_KEEP(held_2); SNK_DROP(pick_1);
-            auto& [p, q] = held_2;
+            set<Int> a = sets.unchecked((step_big_1 % 3).value());  SNK_KEEP(a);
+            set<Int> b = sets.unchecked(py::own::mod<1>(step_big_1 + 1, Int(3)).value());
+                    SNK_KEEP(b);
+            Box* p = unpacked_in_loops::pick(boxes, step_big_1 % 3);  SNK_KEEP(p); SNK_CHECK(20);
+            Box* q = unpacked_in_loops::pick(boxes, 1);  SNK_KEEP(q); SNK_CHECK(20);
             if (static_cast<std::int64_t>(step_big_1.low_bits() & 1ULL) == 0) {
-                a |= b;  SNK_KEEP(held);
-                p = unpacked_in_loops::pick(boxes, 2);  SNK_KEEP(held_2); SNK_CHECK(23);
+                a |= b;  SNK_KEEP(a);
+                p = unpacked_in_loops::pick(boxes, 2);  SNK_KEEP(p); SNK_CHECK(23);
             } else {
-                a ^= b;  SNK_KEEP(held);
-                q = unpacked_in_loops::pick(boxes, 0);  SNK_KEEP(held_2); SNK_CHECK(26);
+                a ^= b;  SNK_KEEP(a);
+                q = unpacked_in_loops::pick(boxes, 0);  SNK_KEEP(q); SNK_CHECK(26);
             }
+                    SNK_DROP(b);
             for (std::int64_t k = 0; k < static_cast<std::int64_t>(step_big_1.low_bits() & 3ULL);
                     ) {  SNK_GC_POLL(27);
                 const std::int64_t k_end_2 =
                         py::range_block_end(k,
                         static_cast<std::int64_t>(step_big_1.low_bits() & 3ULL), 1);
                 for (; k < k_end_2; k++) {  SNK_GC();
-                    auto held_3 = std::pair<Box*, Box*>{py::init(py::make<Box>(), py::small(k)),
-                            py::init(py::make<Box>(), step_big_1)};
-                    auto& [x, y] = held_3;
+                    Box* x = py::init(py::make<Box>(), py::small(k));
+                    Box* y = py::init(py::make<Box>(), step_big_1);
                     x = py::init(py::make<Box>(), x->n + y->n);
                     total = py::own::add<1>(total, x->n);  SNK_KEEP(total);
                 }
             }
             total = py::own::add<3>(total, py::own::add<2>(py::len(a), p->n * q->n));
-                    SNK_KEEP(total);
-            SNK_REQUIRE(boxes.put(step_big_1 % 3, p), 32);
+                    SNK_KEEP(total); SNK_DROP(a, q);
+            SNK_REQUIRE(boxes.put(step_big_1 % 3, p), 32);  SNK_DROP(p);
         }
                 SNK_DROP(boxes, sets); SNK_GC();
-    } else {
-                SNK_ROOTS(boxes, sets, total, (py::shadow::ErasedWide) held_4, (Box*) pick_3,
-                        (py::shadow::ErasedWide) held_5);
+    } else {  SNK_ROOTS(boxes, sets, total, (set<Int>) a, (set<Int>) b, (Box*) p, (Box*) q);
         for (std::int64_t step = step_a_1; step < step_b_1; ) {  SNK_GC_POLL(18);
             const std::int64_t step_end_1 = py::range_block_end(step, step_b_1, 1);
             for (; step < step_end_1; step++) {  SNK_GC();
-                auto held_4 = std::pair<set<Int>, set<Int>>{sets.unchecked((Int(step) % 3).value()),
-                        sets.unchecked(py::own::mod<1>(Int(step) + 1, Int(3)).value())};
-                        SNK_KEEP(held_4);
-                auto& [a, b] = held_4;
-                // L20: p, q = pick(boxes, step % 3), pick(boxes, 1)
-                Box* pick_3 = unpacked_in_loops::pick(boxes, Int(step) % 3);
-                        SNK_KEEP(pick_3); SNK_CHECK(20);
-                Box* pick_4 = unpacked_in_loops::pick(boxes, 1);  SNK_CHECK(20);
-                auto held_5 = std::pair<Box*, Box*>{pick_3, pick_4};
-                        SNK_KEEP(held_5); SNK_DROP(pick_3);
-                auto& [p, q] = held_5;
+                set<Int> a = sets.unchecked((Int(step) % 3).value());  SNK_KEEP(a);
+                set<Int> b = sets.unchecked(py::own::mod<1>(Int(step) + 1, Int(3)).value());
+                        SNK_KEEP(b);
+                Box* p = unpacked_in_loops::pick(boxes, Int(step) % 3);  SNK_KEEP(p); SNK_CHECK(20);
+                Box* q = unpacked_in_loops::pick(boxes, 1);  SNK_KEEP(q); SNK_CHECK(20);
                 if (static_cast<std::int64_t>(static_cast<std::uint64_t>(step) & 1ULL) == 0) {
-                    a |= b;  SNK_KEEP(held_4);
-                    p = unpacked_in_loops::pick(boxes, 2);  SNK_KEEP(held_5); SNK_CHECK(23);
+                    a |= b;  SNK_KEEP(a);
+                    p = unpacked_in_loops::pick(boxes, 2);  SNK_KEEP(p); SNK_CHECK(23);
                 } else {
-                    a ^= b;  SNK_KEEP(held_4);
-                    q = unpacked_in_loops::pick(boxes, 0);  SNK_KEEP(held_5); SNK_CHECK(26);
+                    a ^= b;  SNK_KEEP(a);
+                    q = unpacked_in_loops::pick(boxes, 0);  SNK_KEEP(q); SNK_CHECK(26);
                 }
+                        SNK_DROP(b);
                 for (std::int64_t k = 0; k <
                         static_cast<std::int64_t>(static_cast<std::uint64_t>(step) & 3ULL); ) {
                             SNK_GC_POLL(27);
@@ -144,16 +129,15 @@ Int run(Int steps)
                             py::range_block_end(k,
                             static_cast<std::int64_t>(static_cast<std::uint64_t>(step) & 3ULL), 1);
                     for (; k < k_end_1; k++) {  SNK_GC();
-                        auto held_6 = std::pair<Box*, Box*>{py::init(py::make<Box>(), py::small(k)),
-                                py::init(py::make<Box>(), step)};
-                        auto& [x, y] = held_6;
+                        Box* x = py::init(py::make<Box>(), py::small(k));
+                        Box* y = py::init(py::make<Box>(), step);
                         x = py::init(py::make<Box>(), x->n + y->n);
                         total = py::own::add<1>(total, x->n);  SNK_KEEP(total);
                     }
                 }
                 total = py::own::add<3>(total, py::own::add<2>(py::len(a), p->n * q->n));
-                        SNK_KEEP(total);
-                SNK_REQUIRE(boxes.put(Int(step) % 3, p), 32);
+                        SNK_KEEP(total); SNK_DROP(a, q);
+                SNK_REQUIRE(boxes.put(Int(step) % 3, p), 32);  SNK_DROP(p);
             }
         }
     }

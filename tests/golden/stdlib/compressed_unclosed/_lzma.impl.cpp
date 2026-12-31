@@ -32,7 +32,6 @@ module;
 #include <cstdint>
 #include <string_view>
 #include <tuple>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -545,9 +544,9 @@ bytes _packed(Any spec)
     Any value = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), spec, filter_id, names, given, values, known, i, name, value,
                     (Any) tmp_3, (Int) _unsigned_1, (Int) tmp_4, (Int) count191_19,
-                    (Any) counted191_19, (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held,
-                    (Any) tmp_6, (Int) _unsigned_2, (Int) tmp_10, (Any) tmp_12, (list<Any>) comp,
-                    (Any) n, (py::dyn::Loop) loop_2);
+                    (Any) counted191_19, (py::dyn::Loop) loop_1, (Any) _dyn_i_191_4,
+                    (Any) _dyn_name_191_4, (Any) tmp_6, (Int) _unsigned_2, (Int) tmp_10,
+                    (Any) tmp_12, (list<Any>) comp, (Any) n, (py::dyn::Loop) loop_2);
     // L182: if not isinstance(spec, dict):
     //           raise TypeError("Filter specifier must be a dict or dict-like object")
     bool or_1 = py::any_is_dict(spec);
@@ -599,8 +598,8 @@ bytes _packed(Any spec)
     //                   given |= _WRONG
     py::dyn::Loop loop_1 = py::dyn::loop(names);  SNK_KEEP(loop_1); SNK_CHECK(191);
     while (loop_1.next(counted191_19)) {  SNK_KEEP(counted191_19);
-        auto held = std::pair<Any, Any>{py::box(count191_19), counted191_19};  SNK_KEEP(held);
-        auto& [_dyn_i_191_4, _dyn_name_191_4] = held;
+        Any _dyn_i_191_4 = py::box(count191_19);  SNK_KEEP(_dyn_i_191_4);
+        Any _dyn_name_191_4 = counted191_19;  SNK_KEEP(_dyn_name_191_4);
         count191_19 += 1;  SNK_KEEP(count191_19);
         i = _dyn_i_191_4;  SNK_KEEP(i);
         name = _dyn_name_191_4;  SNK_KEEP(name);

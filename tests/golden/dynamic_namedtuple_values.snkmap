@@ -163,21 +163,21 @@ g 481
 528 74 print(r(a=5), r.__name__, hasattr(mk(1), "_asdict"), getattr(mk(1), "_other", None), list(map(mk(1, 1).count, [1, 2])))
 560 75 x, y = mk(7, 8)
 565 76 for i, (m, n) in enumerate([mk(1, 2), mk(3, 4)]):
-581 77 print(i, m, n, x, y)
-f 210 585 41 main
-588 4 from dataclasses import dataclass, field
-593 0 
-596 8 class P(NamedTuple):
-600 80 main()
-f 589 602 1 <module>
-606 4 from dataclasses import dataclass, field
-g 706
-707 4 from dataclasses import dataclass, field
-g 742
-743 4 from dataclasses import dataclass, field
-g 745
-746 4 from dataclasses import dataclass, field
-g 748
-749 4 from dataclasses import dataclass, field
-g 751
-752 4 from dataclasses import dataclass, field
+582 77 print(i, m, n, x, y)
+f 210 586 41 main
+589 4 from dataclasses import dataclass, field
+594 0 
+597 8 class P(NamedTuple):
+601 80 main()
+f 590 603 1 <module>
+607 4 from dataclasses import dataclass, field
+g 707
+708 4 from dataclasses import dataclass, field
+g 743
+744 4 from dataclasses import dataclass, field
+g 746
+747 4 from dataclasses import dataclass, field
+g 749
+750 4 from dataclasses import dataclass, field
+g 752
+753 4 from dataclasses import dataclass, field

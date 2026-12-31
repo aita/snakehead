@@ -166,8 +166,8 @@ void Writer_::array(Any lst, Any level)
     out_ = this->out_;
             SNK_ROOTS(this, lst, level, out_, (Any) markerid, (Any) separator, newline_indent, i,
                     value, (Any) value_1, (Any) snk_u_1, (Any) snk_u, (Int) count236_24,
-                    (Any) counted236_24, (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held,
-                    (str) tmp_7, (str) tmp_8, (Any) tmp_9, (Any) snk_u_2);
+                    (Any) counted236_24, (py::dyn::Loop) loop_1, (Any) _dyn_i_236_8,
+                    (Any) _dyn_value_236_8, (str) tmp_7, (str) tmp_8, (Any) tmp_9, (Any) snk_u_2);
     // L226: if not (_size(lst) if self.whole else lst):
     //           out.append('[]')
     //           return
@@ -216,8 +216,8 @@ void Writer_::array(Any lst, Any level)
     //               raise
     py::dyn::Loop loop_1 = py::dyn::loop(lst);  SNK_KEEP(loop_1); SNK_CHECK_GC(236);
     while (loop_1.next(counted236_24)) {  SNK_KEEP(counted236_24); SNK_GC_POLL(236);
-        auto held = std::pair<Any, Any>{py::box(count236_24), counted236_24};  SNK_KEEP(held);
-        auto& [_dyn_i_236_8, _dyn_value_236_8] = held;
+        Any _dyn_i_236_8 = py::box(count236_24);  SNK_KEEP(_dyn_i_236_8);
+        Any _dyn_value_236_8 = counted236_24;  SNK_KEEP(_dyn_value_236_8);
         count236_24 += 1;  SNK_KEEP(count236_24);
         i = _dyn_i_236_8;  SNK_KEEP(i);
         value = _dyn_value_236_8;  SNK_KEEP(value);
@@ -240,7 +240,7 @@ void Writer_::array(Any lst, Any level)
                     SNK_DROP(tmp_7, tmp_8);
             // L243: raise
             py::raise(exc);  SNK_PASS();
-        } SNK_END_TRY
+        } SNK_END_GUARD  SNK_DROP(_dyn_i_236_8, _dyn_value_236_8); SNK_PASS();
     }
             SNK_DROP(i, loop_1, lst, newline_indent, separator, counted236_24, value, value_1);
             SNK_CHECK_GC(236);

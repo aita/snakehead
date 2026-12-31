@@ -8,7 +8,6 @@
 // A frozen object whose field is assigned through a Protocol keeps what it was given.
 module;
 
-#include <utility>
 #include "snakehead/check.hpp"
 
 export module gc_freeze_protocol;

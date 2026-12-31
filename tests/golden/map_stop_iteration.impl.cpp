@@ -306,8 +306,8 @@ void main()
             (Int) y, (Iterator<Int>*) generator_3, (list<Int>) comp_2, (Int) a,
             (Iterator<Int>*) generator_4, (Iterator<Int>*) m, (Int) tmp_8, (Int) tmp_9,
             (Int) count63_28, (Int) counted63_28, (Iterator<Int>*) generator_5,
-            (py::shadow::ErasedWide) held, (std::pair<Int, Int>) item65_20, (Iterator<Int>*) tmp_12,
-            (Iterator<std::pair<Int, Int>>*) generator_6, (py::shadow::ErasedWide) held_2,
+            (std::pair<Int, Int>) item65_20, (Iterator<Int>*) tmp_12,
+            (Iterator<std::pair<Int, Int>>*) generator_6, (py::shadow::ErasedWide) held,
             (Int) sum_of_comp, (Int) elt_2, (Iterator<Int>*) generator_7, (list<Int>) comp_3,
             (Int) elt_3, (Iterator<Int>*) generator_8, (list<Int>) comp_4, (Int) elt_4,
             (Iterator<Int>*) generator_9, (str) print_arg1);
@@ -391,8 +391,8 @@ void main()
                     Iterator<Int>* generator_5 = tmp_11;  SNK_KEEP(generator_5);
                     while (generator_5->next(counted63_28)) {
                                 SNK_KEEP(counted63_28); SNK_GC_POLL(63);
-                        auto held = std::pair<Int, Int>{count63_28, counted63_28};  SNK_KEEP(held);
-                        auto& [i, z] = held;
+                        Int i = count63_28;
+                        Int z = counted63_28;
                         count63_28 += 1;  SNK_KEEP(count63_28);
                         py::print(i, z);  SNK_CHECK(63);
                     }
@@ -406,8 +406,8 @@ void main()
                             py::zip_iter(tmp_12, py::iter_list(xs));
                             SNK_KEEP(generator_6); SNK_DROP(tmp_12);
                     while (generator_6->next(item65_20)) {  SNK_KEEP(item65_20); SNK_GC_POLL(65);
-                        auto held_2 = item65_20;  SNK_KEEP(held_2);
-                        auto& [u, w] = held_2;
+                        auto held = item65_20;  SNK_KEEP(held);
+                        auto& [u, w] = held;
                         py::print(u, w);  SNK_CHECK(65);
                     }
                             SNK_DROP(generator_6, item65_20); SNK_CHECK(65);

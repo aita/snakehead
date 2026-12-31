@@ -54,16 +54,16 @@ l 222 223
 335 427 return None
 file itertools.impl.cpp ../../stdlib/itertools.py
 file dynamic_tee_again.cppm dynamic_tee_again.py
-30 8 def counted(log: list[int]) -> Iterator[int]:
+29 8 def counted(log: list[int]) -> Iterator[int]:
 file dynamic_tee_again.impl.cpp dynamic_tee_again.py
-41 9 for i in range(4):
-48 10 log.append(i)
-50 11 yield i * 10
-c 32 58 8 counted
-85 14 def main() -> None:
-102 15 a = tee("xyz", 1)[0]
-108 16 t = tee(a)
-110 17 b, c = t[0], t[1]
+40 9 for i in range(4):
+47 10 log.append(i)
+49 11 yield i * 10
+c 31 57 8 counted
+84 14 def main() -> None:
+101 15 a = tee("xyz", 1)[0]
+107 16 t = tee(a)
+109 17 b, c = t[0], t[1]
 117 18 print(next(a), next(b), next(c))
 122 19 d = tee(b, 1)[0]
 127 20 print(list(d), next(b), list(a), list(b), list(c), list(d))
@@ -76,7 +76,7 @@ c 32 58 8 counted
 232 27 for x in tee([1.5, 2.5])[0]:
 239 28 print(x)
 241 27 for x in tee([1.5, 2.5])[0]:
-f 86 242 14 main
+f 85 242 14 main
 245 34 def drawn(xs):
 254 35 p, q = tee(iter(xs))
 273 36 next(p)

@@ -398,8 +398,8 @@ l 355 355
 375 144 if (b - BIG) % 7 != 0:
 376 145 bad.append("big of a loop")
 380 146 for k, s in enumerate(ALL.texts):
-389 147 if ":" not in s or k > 900:
-390 148 bad.append("text of a loop")
+388 147 if ":" not in s or k > 900:
+389 148 bad.append("text of a loop")
 f 265 397 109 read
 400 151 def main() -> None:
 404 152 bads: list[list[str]] = [[] for _ in range(3)]

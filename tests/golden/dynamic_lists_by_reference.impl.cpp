@@ -281,8 +281,8 @@ Any pairs(str xs)
     {  SNK_ROOTS(xs, comp);
         auto held = xs.chars();  SNK_GC_WITH(held);
         for (str counted116_31 : held) {  SNK_GC_WITH(held, counted116_31); SNK_POLL(116);
-            auto held_2 = std::pair<Int, str>{count116_31, counted116_31};
-            auto& [i, x] = held_2;
+            Int i = py::small(count116_31);
+            str x = counted116_31;
             count116_31 += 1;
             comp.append(py::box(std::pair<Any, Any>{py::box(i), py::box(x)}));  SNK_CHECK(116);
         }

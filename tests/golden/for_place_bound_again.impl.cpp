@@ -9,7 +9,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include "snakehead/check.hpp"
 
 module for_place_bound_again;
@@ -136,8 +135,8 @@ Int numbered()
     {
         auto held = xs;
         for (Node* counted54_16 : held) {  SNK_GC_WITH(xs, t, held, counted54_16); SNK_POLL(54);
-            auto held_2 = std::pair<Int, Node*>{count54_16, counted54_16};
-            auto& [i, x] = held_2;
+            Int i = py::small(count54_16);
+            Node* x = counted54_16;
             count54_16 += 1;
             xs = list<Node*>{py::init(py::make<Node>(), 5)};
             py::replace(t, py::own::add<3>(t * 1000, x->v * py::small(i.value() + 1)));

@@ -11,7 +11,6 @@
 module;
 
 #include <cstdint>
-#include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -105,33 +104,31 @@ void main()
     SNK_DEF("main", 58, void);
 
     std::uint64_t row_room = 0;
-    auto held = std::tuple<Plain*, Plain*, Below*>{py::init(py::make<Plain>(), 1),
-            py::init(py::make<Plain>(), 1), py::init(py::make<Below>(), 1)};
-    auto& [p, q, r] = held;
-    auto held_2 = std::tuple<WithEq*, WithEq*, BelowEq*>{py::init(py::make<WithEq>(), 1),
-            py::init(py::make<WithEq>(), 1), py::init(py::make<BelowEq>(), 1)};
-    auto& [w, x, y] = held_2;
+    Plain* p = py::init(py::make<Plain>(), 1);
+    Plain* q = py::init(py::make<Plain>(), 1);
+    Below* r = py::init(py::make<Below>(), 1);
+    WithEq* w = py::init(py::make<WithEq>(), 1);
+    WithEq* x = py::init(py::make<WithEq>(), 1);
+    BelowEq* y = py::init(py::make<BelowEq>(), 1);
     Loud* loud = py::make<Loud>();
     // L62: things = [p, q, r, w, x, y, loud, OnlyNe(), Point(1, 2), Point(1, 2), Failed("a"),
     //         Failed("a"), None, 1, "a"]
-    Any tmp_1 = py::box(p);  SNK_GC_WITH(held, held_2, loud, tmp_1);
-    Any tmp_2 = py::box(q);  SNK_GC_WITH(held, held_2, loud, tmp_1, tmp_2);
-    Any tmp_3 = py::box(r);  SNK_GC_WITH(held, held_2, loud, tmp_1, tmp_2, tmp_3);
+    Any tmp_1 = py::box(p);  SNK_GC_WITH(p, q, r, w, x, y, loud, tmp_1);
+    Any tmp_2 = py::box(q);  SNK_GC_WITH(p, q, r, w, x, y, loud, tmp_1, tmp_2);
+    Any tmp_3 = py::box(r);  SNK_GC_WITH(p, q, r, w, x, y, loud, tmp_1, tmp_2, tmp_3);
     Any tmp_4 = py::box(w);
-            SNK_CHECK(62); SNK_GC_WITH(held, held_2, loud, tmp_1, tmp_2, tmp_3, tmp_4);
+            SNK_CHECK(62); SNK_GC_WITH(p, q, r, w, x, y, loud, tmp_1, tmp_2, tmp_3, tmp_4);
     Any tmp_5 = py::box(x);
-            SNK_CHECK(62); SNK_GC_WITH(held, held_2, loud, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
+            SNK_CHECK(62); SNK_GC_WITH(p, q, r, w, x, y, loud, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5);
     Any tmp_6 = py::box(y);
             SNK_CHECK(62);
-            SNK_GC_WITH(held, held_2, loud, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
+            SNK_GC_WITH(p, q, r, w, x, y, loud, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6);
     Any tmp_7 = py::box(loud);
             SNK_CHECK(62);
-            SNK_GC_WITH(held, held_2, loud, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
-            SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Loud*) loud,
-                    (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6,
-                    (Any) tmp_7, (list<Any>) things, (Any) a, (str) row, (Any) b, (str) tmp_8,
-                    (Any) tmp_11, (Int) tmp_12, (Int) snk_u_1, (Plain*) item_1);
-            SNK_KEEP(held, held_2, loud, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5); SNK_KEEP(tmp_6, tmp_7);
+            SNK_GC_WITH(p, q, r, w, x, y, loud, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7);
+            SNK_ROOTS(p, q, r, w, x, loud, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7,
+                    (list<Any>) things, (Any) a, (str) row, (Any) b, (str) tmp_8, (Any) tmp_11,
+                    (Int) tmp_12, (Int) snk_u_1, (Plain*) item_1);
     list<Any> things{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, py::box(py::make<OnlyNe>()),
             py::box(py::init_fresh(py::make<Point>(), 1, 2)),
             py::box(py::init_fresh(py::make<Point>(), 1, 2)),
@@ -170,7 +167,7 @@ void main()
             list<Plain*>{q, p}.contains(p));  SNK_CHECK_GC(68);
     // L69: print([p, q, r].count(q), {1: p}[1] == p, (p, q) == (p, q), (p, q) == (q, p), [w] ==
     //         [x], [p] == [q])
-    Int snk_u_1 = list<Plain*>{p, q, r}.count(q);  SNK_KEEP(snk_u_1); SNK_GC();
+    Int snk_u_1 = list<Plain*>{p, q, r}.count(q);  SNK_KEEP(snk_u_1); SNK_DROP(r); SNK_GC();
     Plain* item_1 = nullptr;
     SNK_REQUIRE((dict<Int, Plain*>{{1, p}}.item(1, item_1)), 69);  SNK_KEEP(item_1);
     bool tmp_13 = py::dyn::eq(py::box(item_1), py::box(p));  SNK_DROP(item_1); SNK_CHECK_GC(69);
@@ -178,13 +175,13 @@ void main()
             py::box(std::pair<Any, Any>{py::box(p), py::box(q)}));  SNK_CHECK_GC(69);
     bool tmp_15 = py::dyn::eq_pair(py::box(p), py::box(q),
             py::box(std::pair<Any, Any>{py::box(q), py::box(p)}));  SNK_CHECK_GC(69);
-    Any tmp_16 = py::box(w);  SNK_CHECK(69); SNK_GC_WITH(tmp_16);
+    Any tmp_16 = py::box(w);  SNK_DROP(w); SNK_CHECK(69); SNK_GC_WITH(tmp_16);
     Any snk_u = py::box(list<Any>{tmp_16});  SNK_GC_WITH(snk_u);
-    Any tmp_17 = py::box(x);  SNK_CHECK(69); SNK_GC_WITH(snk_u, tmp_17);
+    Any tmp_17 = py::box(x);  SNK_DROP(x); SNK_CHECK(69); SNK_GC_WITH(snk_u, tmp_17);
     Any snk_u_2 = py::box(list<Any>{tmp_17});  SNK_GC_WITH(snk_u, snk_u_2);
     bool tmp_18 = py::dyn::eq(snk_u, snk_u_2);  SNK_CHECK(69);
     bool tmp_19 = py::dyn::eq(py::box(list<Any>{py::box(p)}), py::box(list<Any>{py::box(q)}));
-            SNK_CHECK_GC(69);
+            SNK_DROP(p, q); SNK_CHECK_GC(69);
     py::print(snk_u_1, tmp_13, tmp_14, tmp_15, tmp_18, tmp_19);  SNK_CHECK_GC(69);
 }
 

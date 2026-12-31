@@ -362,8 +362,8 @@ Any indexOf(Any a, Any b)
     //               return i
     py::dyn::Loop loop_1 = py::dyn::loop(a);  SNK_KEEP(loop_1); SNK_CHECK(191);
     while (loop_1.next(counted191_16)) {  SNK_KEEP(counted191_16);
-        auto held = std::pair<Any, Any>{py::box(count191_16), counted191_16};
-        auto& [_dyn_i_191_4, _dyn_j_191_4] = held;
+        Any _dyn_i_191_4 = py::box(count191_16);
+        Any _dyn_j_191_4 = counted191_16;
         count191_16 += 1;  SNK_KEEP(count191_16);
         i = _dyn_i_191_4;  SNK_KEEP(i);
         j = _dyn_j_191_4;  SNK_KEEP(j);

@@ -508,11 +508,10 @@ namespace snk::_snakehead_log {
 // L280: def _said(e: Exception) -> str:
 SNK_SMALL str _said(Exception* e)
 {
-    SNK_ROOTS_IN(py::ctx(), e, (py::shadow::ErasedWide) held);
+    SNK_ROOTS_IN(py::ctx(), e, (str) name, (str) text);
 
-    auto held = std::pair<str, str>{py::type_attr_name(py::type_of(e)),
-            py::exception_report_str(e)};  SNK_KEEP(held); SNK_DROP(e);
-    auto& [name, text] = held;
+    str name = py::type_attr_name(py::type_of(e));  SNK_KEEP(name);
+    str text = py::exception_report_str(e);  SNK_KEEP(text); SNK_DROP(e);
     return py::len(text) != 0 ? py::format(name, ": ", text) : name;
 }
 

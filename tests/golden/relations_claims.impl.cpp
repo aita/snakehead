@@ -13,7 +13,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include "snakehead/check.hpp"
 
 module relations_claims;
@@ -59,7 +58,8 @@ Int bisect(list<Int> xs, Int x)
 {
     SNK_DEF("bisect", 10, Int);
 
-    auto [lo, hi] = std::pair<Int, Int>{0, py::len(xs)};
+    Int lo = 0;
+    Int hi = py::len(xs);
     while (lo < hi) {  SNK_POLL(12);
         std::int64_t mid = py::floordiv64(lo.value() + hi.value(), 2);
         if (xs.unchecked(mid) < x) {

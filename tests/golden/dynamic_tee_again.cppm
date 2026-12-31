@@ -9,7 +9,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include "snakehead/check.hpp"
 
 export module dynamic_tee_again;

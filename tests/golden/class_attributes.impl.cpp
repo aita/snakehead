@@ -10,7 +10,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include "snakehead/check.hpp"
 
 module class_attributes;
@@ -230,8 +229,8 @@ void snk_h_top()
     class_attributes::snk_h_class_CounterZd_total = 3.0;
     py::print(class_attributes::snk_h_class_CounterZd_made,
             class_attributes::snk_h_class_CounterZd_total > 2.5);  SNK_CHECK_GC(100);
-    auto held = std::pair<str, str>{"f", "g"};
-    auto& [unpacked101, unpacked101_2] = held;
+    str unpacked101 = "f";
+    str unpacked101_2 = "g";
     class_attributes::first = py::stored_global<str>(unpacked101);
     class_attributes::snk_h_class_CounterZd_label = py::stored_global<str>(unpacked101_2);
     py::print(class_attributes::first, class_attributes::snk_h_class_CounterZd_label);

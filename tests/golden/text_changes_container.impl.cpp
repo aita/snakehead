@@ -322,16 +322,15 @@ str attempt(Int k)
         //         in zip(xs, xs)])
         list<std::pair<Int, Int>> comp_7;
         std::int64_t count92_45 = 0;
-                SNK_ROOTS(xs, comp_7, (Item*) counted92_45, (py::shadow::ErasedWide) held,
-                        (str) tmp_18, (list<std::pair<Int, Int>>) comp_8,
-                        (std::pair<Item*, Item*>) item92_87,
+                SNK_ROOTS(xs, comp_7, (Item*) counted92_45, (Int) i, (Item*) x_7, (str) tmp_18,
+                        (list<std::pair<Int, Int>>) comp_8, (std::pair<Item*, Item*>) item92_87,
                         (Iterator<std::pair<Item*, Item*>>*) generator_3,
-                        (py::shadow::ErasedWide) held_2);
+                        (py::shadow::ErasedWide) held);
         for (Item* counted92_45 : xs) {  SNK_KEEP(counted92_45); SNK_GC_POLL(92);
-            auto held = std::pair<Int, Item*>{count92_45, counted92_45};  SNK_KEEP(held);
-            auto& [i, x_7] = held;
+            Int i = py::small(count92_45);  SNK_KEEP(i);
+            Item* x_7 = counted92_45;  SNK_KEEP(x_7);
             count92_45 += 1;
-            Int key_4 = x_7->key();  SNK_CHECK(92);
+            Int key_4 = x_7->key();  SNK_DROP(x_7); SNK_CHECK(92);
             comp_7.append(std::pair<Int, Int>{i, key_4});
         }
         str tmp_18 = str(repr_text(comp_7));  SNK_KEEP(tmp_18); SNK_DROP(comp_7); SNK_CHECK_GC(92);
@@ -341,8 +340,8 @@ str attempt(Int k)
                 py::zip_iter(py::iter_list(xs), py::iter_list(xs));
                 SNK_KEEP(generator_3); SNK_GC();
         while (generator_3->next(item92_87)) {  SNK_KEEP(item92_87); SNK_GC_POLL(92);
-            auto held_2 = item92_87;  SNK_KEEP(held_2);
-            auto& [a, b] = held_2;
+            auto held = item92_87;  SNK_KEEP(held);
+            auto& [a, b] = held;
             Int key_5 = a->key();  SNK_CHECK(92);
             comp_8.append(std::pair<Int, Int>{key_5, b->n});
         }

@@ -1,26 +1,26 @@
 snakehead-sourcemap 1
 file relations_claims.cppm relations_claims.py
 0 129 main()
-33 76 class Ring:
+32 76 class Ring:
 file relations_claims.impl.cpp relations_claims.py
 0 129 main()
-31 77 def __init__(self, size: int) -> None:
-36 78 self.items = [0] * size
-38 79 self.at = 0
-f 32 39 77 __init__
-43 82 def push(self, x: int) -> None:
-48 83 if 0 <= self.at < len(self.items):
-50 84 self.items[self.at] = x
-51 85 self.at = (self.at + 1) % len(self.items)
-58 10 def bisect(xs: list[int], x: int) -> int:
-62 11 lo, hi = 0, len(xs)
+30 77 def __init__(self, size: int) -> None:
+35 78 self.items = [0] * size
+37 79 self.at = 0
+f 31 38 77 __init__
+42 82 def push(self, x: int) -> None:
+47 83 if 0 <= self.at < len(self.items):
+49 84 self.items[self.at] = x
+50 85 self.at = (self.at + 1) % len(self.items)
+57 10 def bisect(xs: list[int], x: int) -> int:
+61 11 lo, hi = 0, len(xs)
 63 12 while lo < hi:
 64 13 mid = (lo + hi) // 2
 65 14 if xs[mid] < x:
 66 15 lo = mid + 1
 68 17 hi = mid
 71 18 return lo
-f 59 72 10 bisect
+f 58 72 10 bisect
 77 23 def between(xs: list[int], lo: int, hi: int) -> int:
 79 24 if 0 <= lo and lo < hi and hi <= len(xs):
 80 25 return xs[lo]

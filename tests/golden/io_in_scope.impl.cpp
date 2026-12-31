@@ -11,7 +11,6 @@ module;
 
 #include <cstdint>
 #include <string_view>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -342,9 +341,9 @@ void held()
     py::stack<Outer> outer_obj;
             SNK_ROOTS(outer_obj, (Int) fd, (::snk::io::TextIOWrapper*) tmp_1,
                     (list<::snk::io::TextIOWrapper*>) files, (list<Int>) fds,
-                    (py::shadow::ErasedWide) held_2, (Int) third, (::snk::io::TextIOWrapper*) maybe,
-                    (Int) value_1, (Int) fourth, (list<Int>) comp_2,
-                    (py::shadow::ErasedWide) held_3, (Int) n);
+                    (::snk::io::TextIOWrapper*) first, (Int) second, (Int) third,
+                    (::snk::io::TextIOWrapper*) maybe, (Int) value_1, (Int) fourth,
+                    (list<Int>) comp_2, (py::shadow::ErasedWide) held_2, (Int) n);
     Outer* outer = py::init_rooted(outer_obj.make(), io_in_scope::ROOT + "/held.txt");
             SNK_CHECK_GC(71);
     Int fd = outer->holder->file->fileno();  SNK_KEEP(fd); SNK_CHECK(72);
@@ -384,12 +383,11 @@ void held()
             std::in_place_index<2>, io_in_scope::ROOT + "/three.txt"}, "w", -1,
             Optional<str>{py::nothing}, Optional<str>{py::nothing}, Optional<str>{py::nothing},
             true);  SNK_CHECK(75); SNK_GC_WITH(open_3);
-    ::snk::io::TextIOWrapper* tmp_3 =
+    ::snk::io::TextIOWrapper* first =
             py::overload_member<4>(open_3, "open", "TextIOWrapper",
             "BufferedRandom|BufferedReader|BufferedWriter|FileIO|TextIOWrapper");
-            SNK_CHECK(75); SNK_GC_WITH(tmp_3);
-    auto held_2 = std::pair<::snk::io::TextIOWrapper*, Int>{tmp_3, 3};  SNK_KEEP(held_2);
-    auto& [first, second] = held_2;
+            SNK_KEEP(first); SNK_CHECK_GC(75);
+    Int second = 3;  SNK_KEEP(second);
     Int third = first->fileno();  SNK_KEEP(third); SNK_CHECK(76);
     // L77: maybe: io.TextIOWrapper | None = open(ROOT + "/four.txt", "w")
     std::variant<::snk::io::BufferedRandom*, ::snk::io::BufferedReader*, ::snk::io::BufferedWriter*,
@@ -415,8 +413,8 @@ void held()
     // L80: print("held", [os.fstat(n).st_size for n in [fd] + fds + [third, fourth]], second)
     list<Int> comp_2;  SNK_KEEP(comp_2);
     {
-        auto&& held_3 = list<Int>{fd} + fds + list<Int>{third, fourth};  SNK_KEEP(held_3); SNK_GC();
-        for (Int n : held_3) {  SNK_KEEP(n); SNK_GC_POLL(80);
+        auto&& held_2 = list<Int>{fd} + fds + list<Int>{third, fourth};  SNK_KEEP(held_2); SNK_GC();
+        for (Int n : held_2) {  SNK_KEEP(n); SNK_GC_POLL(80);
             ::snk::snakehead_osbase::stat_result* fstat_1 = ::snk::os::fstat(n);  SNK_CHECK(80);
             comp_2.append(fstat_1->st_size);
         }

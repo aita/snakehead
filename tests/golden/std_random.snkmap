@@ -60,27 +60,27 @@ file random.cppm ../../stdlib/random.py
 221 369 for i in range(len(x) - 1, 0, -1):
 222 371 j = self._randbelow(i + 1)
 224 372 x[i], x[j] = x[j], x[i]
-237 374 def sample[T](self, population: Iterable[T], k: int) -> list[T]:
-242 376 pool = list(population)
-252 377 return [pool[j] for j in self._sample_indices(len(pool), k)]
-267 379 def choices[T](self, population: list[T], weights: Iterable[float] | None = None, *,
-273 382 w = None if weights is None else list(weights)
-292 383 c = None if cum_weights is None else list(cum_weights)
-307 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-332 81 def random() -> float:
-385 661 def choice[T](seq: list[T]) -> T:
-390 663 return seq[_inst._index_below(len(seq))]
-398 666 def shuffle[T](x: list[T]) -> None:
-402 668 _inst.shuffle(x)
-407 671 def sample[T](population: Iterable[T], k: int) -> list[T]:
-412 673 pool = list(population)
-421 674 return [pool[j] for j in _inst._sample_indices(len(pool), k)]
-436 677 def choices[T](population: list[T], weights: Iterable[float] | None = None, *,
-442 680 w = None if weights is None else list(weights)
-461 681 c = None if cum_weights is None else list(cum_weights)
-476 682 return [population[j] for j in _inst._weighted(len(population), w, c, k)]
-490 685 def uniform(a: float, b: float) -> float:
-492 687 return a + (b - a) * random()
+238 374 def sample[T](self, population: Iterable[T], k: int) -> list[T]:
+243 376 pool = list(population)
+253 377 return [pool[j] for j in self._sample_indices(len(pool), k)]
+268 379 def choices[T](self, population: list[T], weights: Iterable[float] | None = None, *,
+274 382 w = None if weights is None else list(weights)
+293 383 c = None if cum_weights is None else list(cum_weights)
+308 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+333 81 def random() -> float:
+386 661 def choice[T](seq: list[T]) -> T:
+391 663 return seq[_inst._index_below(len(seq))]
+399 666 def shuffle[T](x: list[T]) -> None:
+403 668 _inst.shuffle(x)
+408 671 def sample[T](population: Iterable[T], k: int) -> list[T]:
+413 673 pool = list(population)
+422 674 return [pool[j] for j in _inst._sample_indices(len(pool), k)]
+437 677 def choices[T](population: list[T], weights: Iterable[float] | None = None, *,
+443 680 w = None if weights is None else list(weights)
+462 681 c = None if cum_weights is None else list(cum_weights)
+477 682 return [population[j] for j in _inst._weighted(len(population), w, c, k)]
+491 685 def uniform(a: float, b: float) -> float:
+493 687 return a + (b - a) * random()
 file random.impl.cpp ../../stdlib/random.py
 82 610 def _start(self, x: int | None) -> None:
 85 613 def seed(self, a: int | None = None) -> None:

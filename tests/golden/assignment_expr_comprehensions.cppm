@@ -9,7 +9,6 @@
 // lambda.
 module;
 
-#include <tuple>
 #include "snakehead/check.hpp"
 
 export module assignment_expr_comprehensions;

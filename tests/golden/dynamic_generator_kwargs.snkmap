@@ -44,35 +44,35 @@ l 180 183
 345 207 values = list(defaults)
 346 208 have = [c == "1" for c in given]
 357 209 positional = [i for i, c in enumerate(kinds) if c in "pn"]
-378 210 for i, value in zip(positional, args):
-385 211 values[i] = value
-386 212 have[i] = True
-397 213 if "*" in kinds:
-400 214 values[kinds.index("*")] = tuple(args[len(positional):])
-415 215 elif len(args) > len(positional):
-419 216 least = len([i for i in positional if given[i] == "0"]) + 1
-433 217 most = len(positional) + 1
-437 218 takes = f"from {least} to {most} positional arguments" if least < most else f"{most} positional argument{'s' if most != 1 else ''}"
-454 219 raise TypeError(f"{name}() takes {takes} but {len(args) + 1} were given")
-464 220 rest = {}
-477 221 for key in kwds:
-480 222 at = [i for i, n in enumerate(names) if n == key and kinds[i] in "nk"]
-509 223 if at:
-513 224 if at[0] in positional[:len(args)]:
-522 225 raise TypeError(f"{name}() got multiple values for argument '{key}'")
-532 226 values[at[0]] = kwds[key]
-536 227 have[at[0]] = True
-544 228 elif "K" in kinds:
-547 229 rest[key] = kwds[key]
-551 231 raise TypeError(f"{name}() got an unexpected keyword argument '{key}'")
-565 232 if "K" in kinds:
-568 233 values[kinds.index("K")] = rest
-572 234 for what, letters in (("positional", "pn"), ("keyword-only", "k")):
-581 235 missing = [repr(names[i]) for i, c in enumerate(kinds) if c in letters and not have[i]]
-615 236 if missing:
-619 237 shown = missing[0] if len(missing) == 1 else " and ".join(missing) if len(missing) == 2 else ", ".join(missing[:-1]) + ", and " + missing[-1]
-650 238 raise TypeError(f"{name}() missing {len(missing)} required {what} argument{'s' if len(missing) > 1 else ''}: {shown}")
-667 239 return values
+379 210 for i, value in zip(positional, args):
+386 211 values[i] = value
+387 212 have[i] = True
+398 213 if "*" in kinds:
+401 214 values[kinds.index("*")] = tuple(args[len(positional):])
+416 215 elif len(args) > len(positional):
+420 216 least = len([i for i in positional if given[i] == "0"]) + 1
+434 217 most = len(positional) + 1
+438 218 takes = f"from {least} to {most} positional arguments" if least < most else f"{most} positional argument{'s' if most != 1 else ''}"
+455 219 raise TypeError(f"{name}() takes {takes} but {len(args) + 1} were given")
+465 220 rest = {}
+478 221 for key in kwds:
+481 222 at = [i for i, n in enumerate(names) if n == key and kinds[i] in "nk"]
+510 223 if at:
+514 224 if at[0] in positional[:len(args)]:
+523 225 raise TypeError(f"{name}() got multiple values for argument '{key}'")
+533 226 values[at[0]] = kwds[key]
+537 227 have[at[0]] = True
+545 228 elif "K" in kinds:
+548 229 rest[key] = kwds[key]
+552 231 raise TypeError(f"{name}() got an unexpected keyword argument '{key}'")
+566 232 if "K" in kinds:
+569 233 values[kinds.index("K")] = rest
+573 234 for what, letters in (("positional", "pn"), ("keyword-only", "k")):
+582 235 missing = [repr(names[i]) for i, c in enumerate(kinds) if c in letters and not have[i]]
+616 236 if missing:
+620 237 shown = missing[0] if len(missing) == 1 else " and ".join(missing) if len(missing) == 2 else ", ".join(missing[:-1]) + ", and " + missing[-1]
+651 238 raise TypeError(f"{name}() missing {len(missing)} required {what} argument{'s' if len(missing) > 1 else ''}: {shown}")
+668 239 return values
 file dynamic_generator_kwargs.cppm dynamic_generator_kwargs.py
 30 5 class S:
 54 27 class T(S):

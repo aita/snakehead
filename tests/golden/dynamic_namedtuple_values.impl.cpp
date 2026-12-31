@@ -247,8 +247,8 @@ void main()
                     (Any) held74_2, (Any) tmp_62, (Any) held74_3, (Any) tmp_63, (Any) held74_4,
                     (Any) tmp_64, (Any) tmp_65, (Any) tmp_66, (Any) held74_5, (Any) tmp_67,
                     (py::shadow::ErasedWide) held_4, (Any) tmp_68, (Any) tmp_69,
-                    (py::shadow::ErasedWide) held_5, (Any) counted76_21,
-                    (py::shadow::ErasedWide) held_6, (Int) i, (py::shadow::ErasedWide) held_7));
+                    (py::shadow::ErasedWide) held_5, (Any) counted76_21, (Any) unpacked76_2,
+                    (Int) i, (py::shadow::ErasedWide) held_6));
     auto held =
             py::dyn::as_pair(py::dyn::unpacked(
             py::box(list<Any>{py::box(&P::descriptor), py::box(&Q::descriptor)}), 2));
@@ -572,11 +572,12 @@ void main()
     {
         auto&& held_5 = list<Any>{tmp_68, tmp_69};  SNK_KEEP(held_5);
         for (Any counted76_21 : held_5) {  SNK_KEEP(counted76_21); SNK_GC_POLL(76);
-            auto held_6 = std::pair<Int, Any>{count76_21, counted76_21};  SNK_KEEP(held_6);
-            auto& [unpacked76, unpacked76_2] = held_6;
+            Int unpacked76 = py::small(count76_21);
+            Any unpacked76_2 = counted76_21;  SNK_KEEP(unpacked76_2);
             Int i = unpacked76;  SNK_KEEP(i);
-            auto held_7 = py::dyn::as_pair(py::dyn::unpacked(unpacked76_2, 2));  SNK_KEEP(held_7);
-            auto& [m, n] = held_7;  SNK_CHECK(76);
+            auto held_6 = py::dyn::as_pair(py::dyn::unpacked(unpacked76_2, 2));
+                    SNK_KEEP(held_6); SNK_DROP(unpacked76_2);
+            auto& [m, n] = held_6;  SNK_CHECK(76);
             count76_21 += 1;
             py::print_in_turn(i, m, n, x, y);  SNK_CHECK(77);
         }

@@ -10,7 +10,6 @@
 // reaches is closed first, then what module variables hold, as CPython's finalization does.
 module;
 
-#include <utility>
 #include "snakehead/check.hpp"
 
 export module suspended_at_end;

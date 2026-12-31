@@ -4453,8 +4453,8 @@ void SequenceMatcher::snk_u_ZuSequenceMatcher_Zuchain_b()
     py::dyn::Loop loop_1 = py::dyn::loop(b);  SNK_KEEP(loop_1); SNK_CHECK(319);
     while (loop_1.next(counted319_22)) {  SNK_KEEP(counted319_22);
 
-        auto held = std::pair<Any, Any>{py::box(count319_22), counted319_22};
-        auto& [_dyn_i_319_8, _dyn_elt_319_8] = held;
+        Any _dyn_i_319_8 = py::box(count319_22);
+        Any _dyn_elt_319_8 = counted319_22;
 
         count319_22 += 1;  SNK_KEEP(count319_22);
 
@@ -4539,8 +4539,8 @@ void SequenceMatcher::snk_u_ZuSequenceMatcher_Zuchain_b()
                     SNK_KEEP(tmp_9); SNK_CHECK(338);
             py::dyn::Loop loop_4 = py::dyn::loop(tmp_9);  SNK_KEEP(loop_4); SNK_CHECK(338);
             while (loop_4.next(item338_16)) {  SNK_KEEP(item338_16);
-                auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item338_16, 2));
-                auto& [_dyn_elt_338_12, _dyn_idxs_338_12] = held_2;  SNK_CHECK(338);
+                auto held = py::dyn::as_pair(py::dyn::unpacked(item338_16, 2));
+                auto& [_dyn_elt_338_12, _dyn_idxs_338_12] = held;  SNK_CHECK(338);
                 elt = _dyn_elt_338_12;  SNK_KEEP(elt);
                 idxs = _dyn_idxs_338_12;  SNK_KEEP(idxs);
                 // L339: if len(idxs) > ntest:
@@ -6310,8 +6310,8 @@ Any HtmlDiff::_convert_flags(Any fromlist, Any tolist, Any flaglist, Any context
                     (Any) last, i, flag, (Any) tmp_1, (list<Any>) tmp_2, (Int) tmp_3,
                     (list<Any>) value_1, (list<Any>) tmp_4, (Int) tmp_5, (list<Any>) value_2,
                     (std::pair<Any, Any>) values_1, (Int) count1966_22, (Any) counted1966_22,
-                    (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held, (Any) tmp_8, (Any) tmp_9,
-                    (Any) tmp_16);
+                    (py::dyn::Loop) loop_1, (Any) _dyn_i_1966_8, (Any) _dyn_flag_1966_8,
+                    (Any) tmp_8, (Any) tmp_9, (Any) tmp_16);
     // L1959: toprefix = self._prefix[1]
 
     Any tmp_1 = py::dyn::getattr(site_prefix_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK(1959);
@@ -6354,8 +6354,8 @@ Any HtmlDiff::_convert_flags(Any fromlist, Any tolist, Any flaglist, Any context
     //                in_change = False
     py::dyn::Loop loop_1 = py::dyn::loop(flaglist);  SNK_KEEP(loop_1); SNK_CHECK(1966);
     while (loop_1.next(counted1966_22)) {  SNK_KEEP(counted1966_22);
-        auto held = std::pair<Any, Any>{py::box(count1966_22), counted1966_22};  SNK_KEEP(held);
-        auto& [_dyn_i_1966_8, _dyn_flag_1966_8] = held;
+        Any _dyn_i_1966_8 = py::box(count1966_22);  SNK_KEEP(_dyn_i_1966_8);
+        Any _dyn_flag_1966_8 = counted1966_22;  SNK_KEEP(_dyn_flag_1966_8);
         count1966_22 += 1;  SNK_KEEP(count1966_22);
         i = _dyn_i_1966_8;  SNK_KEEP(i);
         flag = _dyn_flag_1966_8;  SNK_KEEP(flag);
@@ -6414,6 +6414,7 @@ Any HtmlDiff::_convert_flags(Any fromlist, Any tolist, Any flaglist, Any context
         } else {
             in_change = py::box(false);  SNK_KEEP(in_change);
         }
+                SNK_DROP(_dyn_flag_1966_8, _dyn_i_1966_8);
     }
             SNK_DROP(flag, i, in_change, loop_1, num_chg, numlines, counted1966_22, tmp_1);
             SNK_DROP(tmp_2, tmp_4, value_1, value_2, values_1); SNK_CHECK(1966);

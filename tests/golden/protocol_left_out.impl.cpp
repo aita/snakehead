@@ -7,7 +7,6 @@
 module;
 
 #include <type_traits>
-#include <utility>
 #include "snakehead/check.hpp"
 
 module protocol_left_out;
@@ -197,11 +196,10 @@ void main()
 
     py::stack<Loud> loud_obj;
     py::stack<Some<Int>> some_obj;
-    auto held = std::pair<Square*, Fixed*>{py::init(py::make<Square>(), 3.0), py::make<Fixed>()};
-    auto& [square, fixed] = held;
-            SNK_ROOTS((py::stack<Loud>) loud_obj, (py::stack<Some<Int>>) some_obj,
-                    (py::shadow::ErasedWide) held, (str) through_1, (str) both_1);
-            SNK_KEEP(held);
+    Square* square = py::init(py::make<Square>(), 3.0);
+    Fixed* fixed = py::make<Fixed>();
+            SNK_ROOTS((py::stack<Loud>) loud_obj, (py::stack<Some<Int>>) some_obj, square, fixed,
+                    (str) through_1, (str) both_1);
     // L104: print(total([square, Loud(1.0), Direct()]))
     double total_1 = protocol_left_out::total(
             list<Shape*>{py::make<Shape_of<Square*>>(square),
@@ -213,10 +211,11 @@ void main()
             SNK_KEEP(through_1); SNK_CHECK(105); SNK_KEEP(loud_obj);
     str through_2 = protocol_left_out::through(py::init(loud_obj.make(), 2.0));
             SNK_CHECK(105); SNK_GC_WITH(through_2);
-    py::print(through_1, through_2, square->name);  SNK_DROP(through_1); SNK_CHECK_GC(105);
+    py::print(through_1, through_2, square->name);  SNK_DROP(square, through_1); SNK_CHECK_GC(105);
     fixed->shut();
     // L107: print(fixed.both(), Some(3).get())
-    str both_1 = fixed->both();  SNK_KEEP(both_1); SNK_CHECK(107); SNK_KEEP(some_obj);
+    str both_1 = fixed->both();
+            SNK_KEEP(both_1); SNK_DROP(fixed); SNK_CHECK(107); SNK_KEEP(some_obj);
     py::print(both_1, py::init(some_obj.make(), 3)->get());  SNK_DROP(both_1); SNK_CHECK_GC(107);
 }
 

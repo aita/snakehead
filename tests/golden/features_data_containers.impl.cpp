@@ -125,7 +125,7 @@ void tuples()
 
     std::pair<Int, str> t = std::pair<Int, str>{1, "a"};
             SNK_ROOTS(t, (std::pair<Int, Int>) tn, (std::pair<Int, Int>) un,
-                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_3);
+                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
     py::print(t, std::get<0>(t), std::get<1>(t), py::tuple_concat(t, std::pair<Int, str>{3, "c"}));
             SNK_CHECK_GC(36);
     std::pair<Int, Int> tn = std::pair<Int, Int>{1, 2};  SNK_KEEP(tn);
@@ -135,11 +135,11 @@ void tuples()
     auto held = t;  SNK_KEEP(held); SNK_DROP(t);
     auto& [a, b] = held;
     py::print(a, b);  SNK_CHECK_GC(41);
-    auto held_2 = std::pair<Int, std::pair<Int, Int>>{1, std::pair<Int, Int>{2, 3}};
-    auto& [unpacked42, unpacked42_2] = held_2;
+    Int unpacked42 = 1;
+    std::pair<Int, Int> unpacked42_2 = std::pair<Int, Int>{2, 3};
     Int c = unpacked42;
-    auto held_3 = unpacked42_2;  SNK_KEEP(held_3);
-    auto& [d, e] = held_3;
+    auto held_2 = unpacked42_2;  SNK_KEEP(held_2);
+    auto& [d, e] = held_2;
     py::print(c, d, e);  SNK_CHECK_GC(43);
 }
 
@@ -221,7 +221,7 @@ void unpacking()
     auto held = t3;
     auto& [a, b, c] = held;
             SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
-                    (std::pair<Int, Int>) counted85_21, (py::shadow::ErasedWide) held_4);
+                    (std::pair<Int, Int>) counted85_21, (py::shadow::ErasedWide) held_3);
             SNK_KEEP(held);
     py::print(a, b, c);  SNK_CHECK_GC(84);
     std::int64_t count85_21 = 0;
@@ -229,11 +229,11 @@ void unpacking()
         auto&& held_2 = list<std::pair<Int, Int>>{std::pair<Int, Int>{1, 2},
                 std::pair<Int, Int>{3, 4}};  SNK_KEEP(held_2);
         for (std::pair<Int, Int> counted85_21 : held_2) {  SNK_KEEP(counted85_21); SNK_GC_POLL(85);
-            auto held_3 = std::pair<Int, std::pair<Int, Int>>{count85_21, counted85_21};
-            auto& [unpacked85, unpacked85_2] = held_3;
+            Int unpacked85 = py::small(count85_21);
+            std::pair<Int, Int> unpacked85_2 = counted85_21;
             Int i = unpacked85;
-            auto held_4 = unpacked85_2;  SNK_KEEP(held_4);
-            auto& [x, y] = held_4;
+            auto held_3 = unpacked85_2;  SNK_KEEP(held_3);
+            auto& [x, y] = held_3;
             count85_21 += 1;
             py::print(i, x, y);  SNK_CHECK(86);
         }

@@ -3532,115 +3532,115 @@ file html.parser.impl.cpp ../../stdlib/html/parser.py
 592 462 return j
 596 465 def parse_starttag(self, i: int) -> int:
 600 468 self._starttag_text = None
-606 469 endpos = self.check_for_whole_start_tag(i)
-607 470 if endpos < 0:
-608 471 return endpos
-610 472 rawdata = self.rawdata
-611 473 self._starttag_text = rawdata[i:endpos]
-614 476 attrs: list[tuple[str, str | None]] = []
-615 477 match = tagfind_tolerant.match(rawdata, i+1)
-617 478 assert match, 'unexpected call to parse_starttag()'
-620 479 k = match.end()
-623 480 self.lasttag = tag = match.group(1).lower()
-629 481 while k < endpos:
-630 482 m = attrfind_tolerant.match(rawdata, k)
-632 483 if not m:
-633 484 break
-636 485 attrname, rest = m.group(1), m.group(2)
-644 486 attrvalue: str | None = m.group(3)
-647 487 if not rest:
-648 488 attrvalue = None
-649 489 elif attrvalue is not None and (attrvalue[:1] == '\'' == attrvalue[-1:] or
-656 491 attrvalue = attrvalue[1:-1]
-658 492 if attrvalue:
-660 493 attrvalue = _unescape_attrvalue(attrvalue)
-664 494 attrs.append((attrname.lower(), attrvalue))
-667 495 k = m.end()
-671 497 end = rawdata[k:endpos].strip()
-672 498 if end != ">" and end != "/>":
-673 499 self.handle_data(rawdata[i:endpos])
-674 500 return endpos
-677 501 if end.endswith('/>'):
-678 503 self.handle_startendtag(tag, attrs)
-680 505 self.handle_starttag(tag, attrs)
-681 506 if (tag in self.CDATA_CONTENT_ELEMENTS or
-682 507 (self.scripting and tag == "noscript") or
-683 509 self.set_cdata_mode(tag, escapable=False)
-684 510 elif tag in self.RCDATA_CONTENT_ELEMENTS:
-685 511 self.set_cdata_mode(tag, escapable=True)
-688 512 return endpos
-692 516 def check_for_whole_start_tag(self, i: int) -> int:
-696 517 rawdata = self.rawdata
-698 518 match = locatetagend.match(rawdata, i+1)
-700 519 assert match
-703 520 j = match.end()
-706 521 if rawdata[j-1] != ">":
-709 522 return -1
-711 523 return j
-715 526 def parse_endtag(self, i: int) -> int:
-719 529 rawdata = self.rawdata
-720 530 assert rawdata[i:i+2] == "</", "unexpected call to parse_endtag"
-725 531 if rawdata.find('>', i+2) < 0:  # fast check
-726 532 return -1
-734 533 if not endtagopen.match(rawdata, i):  # </ + letter
-738 534 if rawdata[i+2:i+3] == '>':  # </> is ignored
-739 536 return i+3
-742 538 return self.parse_bogus_comment(i)
-747 540 match = locatetagend.match(rawdata, i+2)
-749 541 assert match
-752 542 j = match.end()
-756 543 if rawdata[j-1] != ">":
-759 544 return -1
-762 548 match = tagfind_tolerant.match(rawdata, i+2)
-764 549 assert match
-768 550 tag = match.group(1).lower()
-772 551 self.handle_endtag(tag)
-773 552 self.clear_cdata_mode()
-774 553 return j
-778 556 def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-782 557 self.handle_starttag(tag, attrs)
-783 558 self.handle_endtag(tag)
-787 561 def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
-790 565 def handle_endtag(self, tag: str) -> None:
-793 569 def handle_charref(self, name: str) -> None:
-796 573 def handle_entityref(self, name: str) -> None:
-799 577 def handle_data(self, data: str) -> None:
-802 581 def handle_comment(self, data: str) -> None:
-805 585 def handle_decl(self, decl: str) -> None:
-808 589 def handle_pi(self, data: str) -> None:
-811 592 def unknown_decl(self, data: str) -> None:
-818 103 def _replace_attr_charref(match: re.Match[str]) -> str:
-822 104 ref = match.group(0)
-823 106 if ref.startswith('&#'):
-825 107 return unescape(ref)
-828 110 if not ref.endswith('=') and ref[1:] in html5_entities:
-830 111 return unescape(ref)
-833 113 return ref
-837 115 def _unescape_attrvalue(s: str) -> str:
-842 116 return attr_charref.sub(_replace_attr_charref, s)
-853 22 import re
-868 24 from html import unescape
-869 25 from html.entities import html5 as html5_entities
-872 32 interesting_normal: re.Pattern[str] = re.compile('[&<]')
-878 33 incomplete: re.Pattern[str] = re.compile('&[a-zA-Z#]')
-884 35 entityref: re.Pattern[str] = re.compile('&([a-zA-Z][-.a-zA-Z0-9]*)[^a-zA-Z0-9]')
-890 36 charref: re.Pattern[str] = re.compile('&#(?:[0-9]+|[xX][0-9a-fA-F]+)[^0-9a-fA-F]')
-896 37 incomplete_charref: re.Pattern[str] = re.compile('&#(?:[0-9]|[xX][0-9a-fA-F])')
-904 38 attr_charref: re.Pattern[str] = re.compile(r'&(#[0-9]+|#[xX][0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]*)[;=]?')
-911 40 starttagopen: re.Pattern[str] = re.compile('<[a-zA-Z]')
-916 41 endtagopen: re.Pattern[str] = re.compile('</[a-zA-Z]')
-921 42 piclose: re.Pattern[str] = re.compile('>')
-926 43 commentclose: re.Pattern[str] = re.compile(r'--!?>')
-931 44 commentabruptclose: re.Pattern[str] = re.compile(r'-?>')
-938 54 tagfind_tolerant: re.Pattern[str] = re.compile(r'([a-zA-Z][^\t\n\r\f />]*)(?:[\t\n\r\f ]|/(?!>))*')
-956 55 attrfind_tolerant: re.Pattern[str] = re.compile(r"""
-977 67 locatetagend: re.Pattern[str] = re.compile(r"""
-998 83 locatestarttagend_tolerant: re.Pattern[str] = re.compile(r"""
-1006 98 endendtag: re.Pattern[str] = re.compile('>')
-1011 99 endtagfind: re.Pattern[str] = re.compile(r'</\s*([a-zA-Z][-.a-zA-Z0-9:_]*)\s*>')
-1016 144 CDATA_CONTENT_ELEMENTS: tuple[str, ...] = ("script", "style", "xmp", "iframe", "noembed", "noframes")
-1019 145 RCDATA_CONTENT_ELEMENTS: tuple[str, ...] = ("textarea", "title")
-1025 22 import re
+605 469 endpos = self.check_for_whole_start_tag(i)
+606 470 if endpos < 0:
+607 471 return endpos
+609 472 rawdata = self.rawdata
+610 473 self._starttag_text = rawdata[i:endpos]
+613 476 attrs: list[tuple[str, str | None]] = []
+614 477 match = tagfind_tolerant.match(rawdata, i+1)
+616 478 assert match, 'unexpected call to parse_starttag()'
+619 479 k = match.end()
+622 480 self.lasttag = tag = match.group(1).lower()
+628 481 while k < endpos:
+629 482 m = attrfind_tolerant.match(rawdata, k)
+631 483 if not m:
+632 484 break
+634 485 attrname, rest = m.group(1), m.group(2)
+639 486 attrvalue: str | None = m.group(3)
+642 487 if not rest:
+643 488 attrvalue = None
+644 489 elif attrvalue is not None and (attrvalue[:1] == '\'' == attrvalue[-1:] or
+651 491 attrvalue = attrvalue[1:-1]
+654 492 if attrvalue:
+656 493 attrvalue = _unescape_attrvalue(attrvalue)
+660 494 attrs.append((attrname.lower(), attrvalue))
+663 495 k = m.end()
+667 497 end = rawdata[k:endpos].strip()
+668 498 if end != ">" and end != "/>":
+669 499 self.handle_data(rawdata[i:endpos])
+670 500 return endpos
+673 501 if end.endswith('/>'):
+674 503 self.handle_startendtag(tag, attrs)
+676 505 self.handle_starttag(tag, attrs)
+677 506 if (tag in self.CDATA_CONTENT_ELEMENTS or
+678 507 (self.scripting and tag == "noscript") or
+679 509 self.set_cdata_mode(tag, escapable=False)
+680 510 elif tag in self.RCDATA_CONTENT_ELEMENTS:
+681 511 self.set_cdata_mode(tag, escapable=True)
+684 512 return endpos
+688 516 def check_for_whole_start_tag(self, i: int) -> int:
+692 517 rawdata = self.rawdata
+694 518 match = locatetagend.match(rawdata, i+1)
+696 519 assert match
+699 520 j = match.end()
+702 521 if rawdata[j-1] != ">":
+705 522 return -1
+707 523 return j
+711 526 def parse_endtag(self, i: int) -> int:
+715 529 rawdata = self.rawdata
+716 530 assert rawdata[i:i+2] == "</", "unexpected call to parse_endtag"
+721 531 if rawdata.find('>', i+2) < 0:  # fast check
+722 532 return -1
+730 533 if not endtagopen.match(rawdata, i):  # </ + letter
+734 534 if rawdata[i+2:i+3] == '>':  # </> is ignored
+735 536 return i+3
+738 538 return self.parse_bogus_comment(i)
+743 540 match = locatetagend.match(rawdata, i+2)
+745 541 assert match
+748 542 j = match.end()
+752 543 if rawdata[j-1] != ">":
+755 544 return -1
+758 548 match = tagfind_tolerant.match(rawdata, i+2)
+760 549 assert match
+764 550 tag = match.group(1).lower()
+768 551 self.handle_endtag(tag)
+769 552 self.clear_cdata_mode()
+770 553 return j
+774 556 def handle_startendtag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+778 557 self.handle_starttag(tag, attrs)
+779 558 self.handle_endtag(tag)
+783 561 def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+786 565 def handle_endtag(self, tag: str) -> None:
+789 569 def handle_charref(self, name: str) -> None:
+792 573 def handle_entityref(self, name: str) -> None:
+795 577 def handle_data(self, data: str) -> None:
+798 581 def handle_comment(self, data: str) -> None:
+801 585 def handle_decl(self, decl: str) -> None:
+804 589 def handle_pi(self, data: str) -> None:
+807 592 def unknown_decl(self, data: str) -> None:
+814 103 def _replace_attr_charref(match: re.Match[str]) -> str:
+818 104 ref = match.group(0)
+819 106 if ref.startswith('&#'):
+821 107 return unescape(ref)
+824 110 if not ref.endswith('=') and ref[1:] in html5_entities:
+826 111 return unescape(ref)
+829 113 return ref
+833 115 def _unescape_attrvalue(s: str) -> str:
+838 116 return attr_charref.sub(_replace_attr_charref, s)
+849 22 import re
+864 24 from html import unescape
+865 25 from html.entities import html5 as html5_entities
+868 32 interesting_normal: re.Pattern[str] = re.compile('[&<]')
+874 33 incomplete: re.Pattern[str] = re.compile('&[a-zA-Z#]')
+880 35 entityref: re.Pattern[str] = re.compile('&([a-zA-Z][-.a-zA-Z0-9]*)[^a-zA-Z0-9]')
+886 36 charref: re.Pattern[str] = re.compile('&#(?:[0-9]+|[xX][0-9a-fA-F]+)[^0-9a-fA-F]')
+892 37 incomplete_charref: re.Pattern[str] = re.compile('&#(?:[0-9]|[xX][0-9a-fA-F])')
+900 38 attr_charref: re.Pattern[str] = re.compile(r'&(#[0-9]+|#[xX][0-9a-fA-F]+|[a-zA-Z][a-zA-Z0-9]*)[;=]?')
+907 40 starttagopen: re.Pattern[str] = re.compile('<[a-zA-Z]')
+912 41 endtagopen: re.Pattern[str] = re.compile('</[a-zA-Z]')
+917 42 piclose: re.Pattern[str] = re.compile('>')
+922 43 commentclose: re.Pattern[str] = re.compile(r'--!?>')
+927 44 commentabruptclose: re.Pattern[str] = re.compile(r'-?>')
+934 54 tagfind_tolerant: re.Pattern[str] = re.compile(r'([a-zA-Z][^\t\n\r\f />]*)(?:[\t\n\r\f ]|/(?!>))*')
+952 55 attrfind_tolerant: re.Pattern[str] = re.compile(r"""
+973 67 locatetagend: re.Pattern[str] = re.compile(r"""
+994 83 locatestarttagend_tolerant: re.Pattern[str] = re.compile(r"""
+1002 98 endendtag: re.Pattern[str] = re.compile('>')
+1007 99 endtagfind: re.Pattern[str] = re.compile(r'</\s*([a-zA-Z][-.a-zA-Z0-9:_]*)\s*>')
+1012 144 CDATA_CONTENT_ELEMENTS: tuple[str, ...] = ("script", "style", "xmp", "iframe", "noembed", "noframes")
+1015 145 RCDATA_CONTENT_ELEMENTS: tuple[str, ...] = ("textarea", "title")
+1021 22 import re
 file std_htmlparser.cppm std_htmlparser.py
 56 6 class P(HTMLParser):
 91 35 class Q(HTMLParser):

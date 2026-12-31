@@ -225,13 +225,14 @@ PurePath* PurePath::with_segments(
 
     str path = "";
     std::int64_t count142_26 = 0;
-            SNK_ROOTS_IN(py::ctx(), this, pathsegments, path, (py::shadow::ErasedWide) held,
+            SNK_ROOTS_IN(py::ctx(), this, pathsegments, path, (Int) i,
+                    (std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>) segment,
                     (str) piece);
     for (std::variant<::snk::snakehead_files::PathLike*, PurePath*, str> counted142_26
             : pathsegments) {
-        auto held = std::pair<Int, std::variant<::snk::snakehead_files::PathLike*, PurePath*, str>>{
-                count142_26, counted142_26};  SNK_KEEP(held);
-        auto& [i, segment] = held;
+        Int i = py::small(count142_26);  SNK_KEEP(i);
+        std::variant<::snk::snakehead_files::PathLike*, PurePath*, str> segment = counted142_26;
+                SNK_KEEP(segment);
         count142_26 += 1;
         str piece = pathlib::_text_of(segment, this->_windows);  SNK_KEEP(piece);
         // L144: path = piece if i == 0 else ntpath.join(path, piece) if self._windows else

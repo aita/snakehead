@@ -1172,11 +1172,11 @@ std::pair<str, bool> Sniffer::_guess_delimiter(str data, Optional<str> delimiter
             SNK_ROOTS_IN(py::ctx(), this, data, delimiters, comp, (list<str>) lines,
                     (list<str>) ascii, (Int) iteration, (dict<str, dict<Int, Int>>) frequency,
                     (dict<str, std::pair<Int, Int>>) modes, (dict<str, std::pair<Int, Int>>) delims,
-                    (py::shadow::ErasedWide) held, (str) k, (std::pair<Int, Int>) v, (str) delim,
-                    (str) char_, (py::shadow::ErasedWide) held_2, (str) line, (dict<Int, Int>) meta,
-                    (Int) rest, (dict<Int, Int>) item_1, (py::shadow::ErasedWide) held_3,
+                    (Int) start, (Int) end, (str) k, (std::pair<Int, Int>) v, (str) delim,
+                    (str) char_, (py::shadow::ErasedWide) held, (str) line, (dict<Int, Int>) meta,
+                    (Int) rest, (dict<Int, Int>) item_1, (py::shadow::ErasedWide) held_2,
                     (str) item_4, (str) d, (str) item_5, (std::pair<Int, Int>) most,
-                    (py::shadow::ErasedWide) held_4, (str) item_6);
+                    (py::shadow::ErasedWide) held_3, (str) item_6);
     // L489: [line for line in data.split("\n") if line]
     list<str> tmp_1 = data.split("\n");  SNK_DROP(data); SNK_CHECK(489);
     for (str line_2 : tmp_1) {
@@ -1201,8 +1201,8 @@ std::pair<str, bool> Sniffer::_guess_delimiter(str data, Optional<str> delimiter
     dict<str, dict<Int, Int>> frequency;  SNK_KEEP(frequency);
     dict<str, std::pair<Int, Int>> modes;  SNK_KEEP(modes);
     dict<str, std::pair<Int, Int>> delims;  SNK_KEEP(delims);
-    auto held = std::pair<Int, Int>{0, chunk};  SNK_KEEP(held);
-    auto& [start, end] = held;
+    Int start = 0;  SNK_KEEP(start);
+    Int end = py::small(chunk);  SNK_KEEP(end);
     str k;  SNK_KEEP(k);
     std::pair<Int, Int> v;  SNK_KEEP(v);
     str delim;  SNK_KEEP(delim);
@@ -1210,8 +1210,8 @@ std::pair<str, bool> Sniffer::_guess_delimiter(str data, Optional<str> delimiter
         iteration = py::own::add<1>(iteration, Int(1));  SNK_KEEP(iteration);
         str char_;  SNK_KEEP(char_);
         {
-            auto&& held_2 = lines.slice(start, end);  SNK_KEEP(held_2);
-            for (str line : held_2) {  SNK_KEEP(line);
+            auto&& held = lines.slice(start, end);  SNK_KEEP(held);
+            for (str line : held) {  SNK_KEEP(line);
                 for (str char_item_1 : ascii) {
                     char_ = char_item_1;  SNK_KEEP(char_);
                     dict<Int, Int> meta = frequency.setdefault(char_, dict<Int, Int>());
@@ -1258,8 +1258,8 @@ std::pair<str, bool> Sniffer::_guess_delimiter(str data, Optional<str> delimiter
         double threshold = 0.9;
         while (py::len(delims) == 0 && consistency >= threshold) {
             {
-                auto&& held_3 = modes.items();  SNK_KEEP(held_3);
-                for (std::pair<str, std::pair<Int, Int>> item533_20 : held_3) {
+                auto&& held_2 = modes.items();  SNK_KEEP(held_2);
+                for (std::pair<str, std::pair<Int, Int>> item533_20 : held_2) {
                     // L533: for k, v in modes.items():
                     std::pair<str, std::pair<Int, Int>> values_1 = item533_20;
                     k = values_1.first;  SNK_KEEP(k);
@@ -1294,8 +1294,8 @@ std::pair<str, bool> Sniffer::_guess_delimiter(str data, Optional<str> delimiter
             return {delim, item_4.count(delim) == lines.unchecked(0).count(delim + " ")};
         }
 
-        start = end;
-        end += chunk;  SNK_KEEP(held);
+        start = end;  SNK_KEEP(start);
+        end += chunk;  SNK_KEEP(end);
     }
             SNK_DROP(ascii, delimiters, frequency);
 
@@ -1317,8 +1317,8 @@ std::pair<str, bool> Sniffer::_guess_delimiter(str data, Optional<str> delimiter
     delim = "";  SNK_KEEP(delim);
     std::pair<Int, Int> most = std::pair<Int, Int>{0, 0};  SNK_KEEP(most);
     {
-        auto&& held_4 = delims.items();  SNK_KEEP(held_4);
-        for (std::pair<str, std::pair<Int, Int>> item560_12 : held_4) {
+        auto&& held_3 = delims.items();  SNK_KEEP(held_3);
+        for (std::pair<str, std::pair<Int, Int>> item560_12 : held_3) {
             // L560: for k, v in delims.items():
             std::pair<str, std::pair<Int, Int>> values_2 = item560_12;
             k = values_2.first;  SNK_KEEP(k);

@@ -262,18 +262,15 @@ void signed_()
 {
     SNK_DEF("signed", 110, void);
 
-    auto held = std::pair<Signed*, Signed*>{
-            py::init_fresh(py::make<Signed>(), py::init_fresh(py::make<Close>(), 1.0), 0.0),
-            py::init_fresh(py::make<Signed>(), py::init_fresh(py::make<Close>(), 1.0), -0.0)};
-    auto& [a, b] = held;
-            SNK_ROOTS((py::shadow::ErasedWide) held, (Int) tmp_3, (Signed*) c, (Int) tmp_5);
-            SNK_KEEP(held);
+    Signed* a = py::init_fresh(py::make<Signed>(), py::init_fresh(py::make<Close>(), 1.0), 0.0);
+    Signed* b = py::init_fresh(py::make<Signed>(), py::init_fresh(py::make<Close>(), 1.0), -0.0);
+            SNK_ROOTS(a, b, (Int) tmp_3, (Signed*) c, (Int) tmp_5);
     // L112: print(a in [b], a in [a], [a, b].index(b), a == b, a == a)
     bool tmp_1 = py::py_contains(list<Signed*>{b}, a);  SNK_CHECK_GC(112);
     bool tmp_2 = py::py_contains(list<Signed*>{a}, a);  SNK_CHECK_GC(112);
     Int tmp_3 = py::py_index(list<Signed*>{a, b}, b);  SNK_KEEP(tmp_3); SNK_CHECK_GC(112);
-    bool eq_1 = a->eq_(b);  SNK_CHECK(112);
-    bool eq_2 = a->eq_(a);  SNK_CHECK(112);
+    bool eq_1 = a->eq_(b);  SNK_DROP(b); SNK_CHECK(112);
+    bool eq_2 = a->eq_(a);  SNK_KEEP(a); SNK_CHECK(112);
     py::print(tmp_1, tmp_2, tmp_3, eq_1, eq_2);  SNK_CHECK_GC(112);
     Signed* c = py::init_fresh(py::make<Signed>(),
             py::init_fresh(py::make<Close>(), ::snk::math::nan), ::snk::math::nan);  SNK_KEEP(c);
@@ -284,7 +281,7 @@ void signed_()
     Int tmp_5 = py::py_count(list<Signed*>{c}, c);  SNK_KEEP(tmp_5); SNK_DROP(c); SNK_CHECK_GC(114);
     bool tmp_6 = py::py_contains(list<Signed*>{a},
             py::init_fresh(py::make<Signed>(), py::init_fresh(py::make<Close>(), 1.0), 0.0));
-            SNK_CHECK_GC(114);
+            SNK_DROP(a); SNK_CHECK_GC(114);
     py::print(eq_3, tmp_4, tmp_5, tmp_6,
             py::py_contains(list<Close*>{py::init_fresh(py::make<Close>(), ::snk::math::inf)},
             py::init_fresh(py::make<Close>(), ::snk::math::inf)));  SNK_CHECK_GC(114);

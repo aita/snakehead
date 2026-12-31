@@ -199,8 +199,8 @@ str loop_else(list<Int> xs, Int want)
 {
     SNK_DEF("loop_else", 98, str);
 
-    auto held = std::pair<Int, Int>{0, 0};
-    auto& [it, got] = held;
+    Int it = 0;
+    Int got = 0;
     bool broke100_4 = false;
     // L100: while (it := it + 1) < len(xs):
     //           if (got := xs[it]) == want:
@@ -219,12 +219,11 @@ str loop_else(list<Int> xs, Int want)
             break;
         }
     }
-    if (!broke100_4) {  SNK_ROOTS((py::shadow::ErasedWide) held); SNK_KEEP(held);
+    if (!broke100_4) {  SNK_ROOTS(it, got);
         // L104: return f"no {it}"
-        str value_1 = py::format("no ", it);  SNK_CHECK(104); SNK_GC_WITH(xs, want, value_1);
+        str value_1 = py::format("no ", it);  SNK_CHECK(104); SNK_GC_WITH(value_1);
         return value_1;
     }
-            SNK_ROOTS((py::shadow::ErasedWide) held); SNK_KEEP(held);
     // L105: return f"yes {it} {got}"
     str value_2 = py::format("yes ", it, " ", got);  SNK_CHECK(105); SNK_GC_WITH(value_2);
     return value_2;
@@ -279,10 +278,9 @@ void main()
                     (V) held123_3, (Base*) o, (Base*) h, (Any) z, (list<Int>) comp, (Int) elt,
                     (assignment_expr_uses::chunks*) chunks_1, (str) matcher_1, (str) matcher_2,
                     (Int) early_1, (str) loop_else_1, (std::variant<Int, str>) u,
-                    (std::pair<Int, Int>) tup, (std::pair<Int, str>) pair,
-                    (py::shadow::ErasedWide) held, (fn<Int(Int)>) f, (bytes) by,
-                    (bytes) held_read152_10, (set<Int>) st, (set<Int>) held_read154_17, (Int) tmp_1,
-                    (str) en);
+                    (std::pair<Int, Int>) tup, (std::pair<Int, str>) pair, (Int) c,
+                    (fn<Int(Int)>) f, (bytes) by, (bytes) held_read152_10, (set<Int>) st,
+                    (set<Int>) held_read154_17, (Int) tmp_1, (str) en);
     Box<Int>* b = py::init(box_obj.make(), k);  SNK_GC();
     // L119: print(k, b.swap(4), b.total(), ident(1, 2), ident("a", "b"))
     Int swap_1 = b->swap(4);  SNK_KEEP(swap_1); SNK_CHECK(119);
@@ -389,10 +387,12 @@ void main()
     pair = std::pair<Int, str>{1, "a"};  SNK_KEEP(pair);
     py::print(tup, p, q, std::get<1>(pair), pair);  SNK_DROP(pair, tup); SNK_CHECK_GC(143);
     std::int64_t e;
+    std::int64_t e;
     // L144: c, d = (e := 3), e + 1
     e = 3;
-    auto held = std::pair<Int, Int>{e, e + 1};  SNK_KEEP(held);
-    auto& [c, d] = held;
+    Int c = e;  SNK_KEEP(c);
+    std::int64_t e;
+    Int d = py::small(e + 1);
     py::print(c, d, e);  SNK_CHECK_GC(145);
     fn<Int(Int)> f = lambda_closure_1{};  SNK_KEEP(f);
     // L147: print(f(2))

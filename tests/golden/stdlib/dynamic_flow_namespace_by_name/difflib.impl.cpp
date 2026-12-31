@@ -4427,11 +4427,11 @@ void SequenceMatcher::snk_u_ZuSequenceMatcher_Zuchain_b()
     b = this->b;
             SNK_ROOTS_IN(py::ctx(), this, b, b2j, i, elt, indices, junk, isjunk, popular, n, ntest,
                     idxs, (Any) chained317_8, (Int) count319_22, (Any) counted319_22,
-                    (py::dyn::Loop) loop_1, (Any) chained324_8, (Any) _dyn_elt_327_12, (Any) tmp_2,
-                    (py::dyn::Loop) loop_2, (Any) _dyn_elt_330_12, (py::dyn::Loop) loop_3,
-                    (Any) chained334_8, (Int) tmp_5, (Any) tmp_8, (Any) item338_16, (Any) tmp_9,
-                    (py::dyn::Loop) loop_4, (Int) tmp_10, (Any) _dyn_elt_341_12,
-                    (py::dyn::Loop) loop_5);
+                    (py::dyn::Loop) loop_1, (Any) _dyn_i_319_8, (Any) _dyn_elt_319_8,
+                    (Any) chained324_8, (Any) _dyn_elt_327_12, (Any) tmp_2, (py::dyn::Loop) loop_2,
+                    (Any) _dyn_elt_330_12, (py::dyn::Loop) loop_3, (Any) chained334_8, (Int) tmp_5,
+                    (Any) tmp_8, (Any) item338_16, (Any) tmp_9, (py::dyn::Loop) loop_4,
+                    (Int) tmp_10, (Any) _dyn_elt_341_12, (py::dyn::Loop) loop_5);
     Any chained317_8 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
             SNK_KEEP(chained317_8); SNK_CHECK(317);
     py::dyn::setattr(site_b2j_1, py::box(this), chained317_8);  SNK_CHECK(317);
@@ -4446,8 +4446,8 @@ void SequenceMatcher::snk_u_ZuSequenceMatcher_Zuchain_b()
     py::dyn::Loop loop_1 = py::dyn::loop(b);  SNK_KEEP(loop_1); SNK_CHECK(319);
     while (loop_1.next(counted319_22)) {  SNK_KEEP(counted319_22);
 
-        auto held = std::pair<Any, Any>{py::box(count319_22), counted319_22};
-        auto& [_dyn_i_319_8, _dyn_elt_319_8] = held;
+        Any _dyn_i_319_8 = py::box(count319_22);  SNK_KEEP(_dyn_i_319_8);
+        Any _dyn_elt_319_8 = counted319_22;  SNK_KEEP(_dyn_elt_319_8);
 
         count319_22 += 1;  SNK_KEEP(count319_22);
 
@@ -4532,8 +4532,8 @@ void SequenceMatcher::snk_u_ZuSequenceMatcher_Zuchain_b()
                     SNK_KEEP(tmp_9); SNK_CHECK(338);
             py::dyn::Loop loop_4 = py::dyn::loop(tmp_9);  SNK_KEEP(loop_4); SNK_CHECK(338);
             while (loop_4.next(item338_16)) {  SNK_KEEP(item338_16);
-                auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item338_16, 2));
-                auto& [_dyn_elt_338_12, _dyn_idxs_338_12] = held_2;  SNK_CHECK(338);
+                auto held = py::dyn::as_pair(py::dyn::unpacked(item338_16, 2));
+                auto& [_dyn_elt_338_12, _dyn_idxs_338_12] = held;  SNK_CHECK(338);
                 elt = _dyn_elt_338_12;  SNK_KEEP(elt);
                 idxs = _dyn_idxs_338_12;  SNK_KEEP(idxs);
                 // L339: if len(idxs) > ntest:
@@ -6291,7 +6291,8 @@ Any HtmlDiff::_convert_flags(Any fromlist, Any tolist, Any flaglist, Any context
                     (list<Any>) tmp_2, (Int) tmp_3, (list<Any>) value_1, (list<Any>) tmp_4,
                     (Int) tmp_5, (list<Any>) value_2, (std::pair<Any, Any>) values_1,
                     (Int) count1966_22, (Any) counted1966_22, (py::dyn::Loop) loop_1,
-                    (py::shadow::ErasedWide) held, (Any) tmp_8, (Any) tmp_9, (Any) tmp_16);
+                    (Any) _dyn_i_1966_8, (Any) _dyn_flag_1966_8, (Any) tmp_8, (Any) tmp_9,
+                    (Any) tmp_16);
     // L1959: toprefix = self._prefix[1]
 
     Any tmp_1 = py::dyn::getattr(site_prefix_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK(1959);
@@ -6334,8 +6335,8 @@ Any HtmlDiff::_convert_flags(Any fromlist, Any tolist, Any flaglist, Any context
     //                in_change = False
     py::dyn::Loop loop_1 = py::dyn::loop(flaglist);  SNK_KEEP(loop_1); SNK_CHECK(1966);
     while (loop_1.next(counted1966_22)) {  SNK_KEEP(counted1966_22);
-        auto held = std::pair<Any, Any>{py::box(count1966_22), counted1966_22};  SNK_KEEP(held);
-        auto& [_dyn_i_1966_8, _dyn_flag_1966_8] = held;
+        Any _dyn_i_1966_8 = py::box(count1966_22);  SNK_KEEP(_dyn_i_1966_8);
+        Any _dyn_flag_1966_8 = counted1966_22;  SNK_KEEP(_dyn_flag_1966_8);
         count1966_22 += 1;  SNK_KEEP(count1966_22);
         i = _dyn_i_1966_8;  SNK_KEEP(i);
         flag = _dyn_flag_1966_8;  SNK_KEEP(flag);

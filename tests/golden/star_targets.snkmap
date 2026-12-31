@@ -1,47 +1,47 @@
 snakehead-sourcemap 1
 file star_targets.cppm star_targets.py
-30 8 class P:
-44 13 def gen(n: int) -> Iterator[int]:
+29 8 class P:
+43 13 def gen(n: int) -> Iterator[int]:
 file star_targets.impl.cpp star_targets.py
-30 9 def __init__(self, xs: list[int]) -> None:
-34 10 self.a, *self.b = xs
-f 31 47 9 __init__
-62 14 for i in range(n):
-67 15 yield i * i
-c 53 76 13 gen
-103 18 def lists(xs: list[int]) -> None:
-107 19 first, *rest = xs
-120 20 print(first, rest)
-121 21 *init, last = xs
-130 22 print(init, last)
-131 23 a, *mid, z = xs
-141 24 print(a, mid, z)
-142 25 (*every,) = xs
-145 26 print(every, every == xs)
-146 27 [p, q, *r] = xs
-159 28 print(p, q, r)
-f 104 160 18 lists
-163 31 def others(t: tuple[int, ...], u: tuple[int, str, float], d: dict[str, int]) -> None:
-167 32 b, *s = t
-190 33 print(b, s)
-191 34 c2, *v2, e2 = u
-195 35 print(c2, v2, e2)
-196 36 (*k,) = d
-200 37 print(k)
-201 38 *o, q = gen(5)
-219 39 print(o, q)
-220 40 *w, z = range(3)
-233 41 print(w, z)
-234 42 q1, *q2 = (1, 2, 3)
-238 43 print(q1, q2)
-239 44 for h, *i in [(1, 2, 3), (4, 5, 6)]:
-246 45 print(h, i)
-249 46 for h2, *i2 in [[7, 8, 9], [1]]:
-262 47 print(h2, i2)
-266 48 print([j for _, *j in [[1, 2, 3], [4]]])
-284 49 x, (y, *ys) = 1, [2, 3, 4]
+29 9 def __init__(self, xs: list[int]) -> None:
+33 10 self.a, *self.b = xs
+f 30 46 9 __init__
+61 14 for i in range(n):
+66 15 yield i * i
+c 52 75 13 gen
+102 18 def lists(xs: list[int]) -> None:
+106 19 first, *rest = xs
+119 20 print(first, rest)
+120 21 *init, last = xs
+129 22 print(init, last)
+130 23 a, *mid, z = xs
+140 24 print(a, mid, z)
+141 25 (*every,) = xs
+144 26 print(every, every == xs)
+145 27 [p, q, *r] = xs
+158 28 print(p, q, r)
+f 103 159 18 lists
+162 31 def others(t: tuple[int, ...], u: tuple[int, str, float], d: dict[str, int]) -> None:
+166 32 b, *s = t
+189 33 print(b, s)
+190 34 c2, *v2, e2 = u
+194 35 print(c2, v2, e2)
+195 36 (*k,) = d
+199 37 print(k)
+200 38 *o, q = gen(5)
+218 39 print(o, q)
+219 40 *w, z = range(3)
+232 41 print(w, z)
+233 42 q1, *q2 = (1, 2, 3)
+237 43 print(q1, q2)
+238 44 for h, *i in [(1, 2, 3), (4, 5, 6)]:
+245 45 print(h, i)
+248 46 for h2, *i2 in [[7, 8, 9], [1]]:
+261 47 print(h2, i2)
+265 48 print([j for _, *j in [[1, 2, 3], [4]]])
+283 49 x, (y, *ys) = 1, [2, 3, 4]
 300 50 print(x, y, ys)
-f 164 301 31 others
+f 163 301 31 others
 304 53 def targets() -> None:
 313 54 p = P([1, 2, 3])
 314 55 print(p.a, p.b)

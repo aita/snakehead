@@ -524,7 +524,7 @@ str translate(str pat, bool recursive, bool include_hidden, Optional<str> seps)
                     (str) escaped_seps, (str) any_sep, (str) not_sep, (str) one_last_segment,
                     (str) one_segment, (str) any_segments, (str) any_last_segments,
                     (list<str>) results, (py::shadow::ErasedWide) held_2, (str) s, (str) item_1,
-                    (list<str>) parts, (str) counted198_21, (py::shadow::ErasedWide) held_3,
+                    (list<str>) parts, (str) counted198_21, (Int) idx, (str) part,
                     (std::pair<list<str>, list<Int>>) translate_part_1, (str) res);
     if (seps == none) {
         value_1 = list<str>{::snk::os::path::sep};  SNK_KEEP(value_1);
@@ -585,8 +585,8 @@ str translate(str pat, bool recursive, bool include_hidden, Optional<str> seps)
     std::int64_t last_part_idx = py::len(parts).value() - 1;
     std::int64_t count198_21 = 0;
     for (str counted198_21 : parts) {  SNK_KEEP(counted198_21);
-        auto held_3 = std::pair<Int, str>{count198_21, counted198_21};  SNK_KEEP(held_3);
-        auto& [idx, part] = held_3;
+        Int idx = py::small(count198_21);  SNK_KEEP(idx);
+        str part = counted198_21;  SNK_KEEP(part);
         count198_21 += 1;
         if (part == "*") {
             results.append(idx < py::small(last_part_idx) ? one_segment : one_last_segment);
@@ -617,6 +617,7 @@ str translate(str pat, bool recursive, bool include_hidden, Optional<str> seps)
                 results.append(any_sep);
             }
         }
+                SNK_DROP(part);
     }
     str res = str("").join(results);  SNK_KEEP(res);
     return py::format("(?s:", res, ")\\z");

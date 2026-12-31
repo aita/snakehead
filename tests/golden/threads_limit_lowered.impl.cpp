@@ -9,7 +9,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -84,13 +83,12 @@ void wait_deep(Int n, ::snk::threading::Event* deep, Flag* told, list<str> out_)
 void main()
 {
     SNK_DEF("main", 38, void);
-    SNK_ROOTS((py::shadow::ErasedWide) held, (list<str>) out_, (fn<void()>) _call4_1,
-            (::snk::threading::Thread*) t);
+    SNK_ROOTS((::snk::threading::Event*) deep, (Flag*) told, (list<str>) out_,
+            (fn<void()>) _call4_1, (::snk::threading::Thread*) t);
 
-    auto held = std::pair<::snk::threading::Event*, Flag*>{
-            py::init_rooted(py::make<::snk::threading::Event>()), py::init(py::make<Flag>())};
-            SNK_KEEP(held);
-    auto& [deep, told] = held;
+    ::snk::threading::Event* deep = py::init_rooted(py::make<::snk::threading::Event>());
+            SNK_KEEP(deep);
+    Flag* told = py::init(py::make<Flag>());  SNK_KEEP(told);
     list<str> out_;  SNK_KEEP(out_);
     // L41: t = Thread(target=wait_deep, args=(400, deep, told, out))
     fn<void()> _call4_1 = ::snk::threading::_call4<Int, ::snk::threading::Event*, Flag*, list<str>>(
@@ -99,9 +97,9 @@ void main()
             Optional<str>{py::nothing}, "wait_deep");
             SNK_KEEP(t); SNK_DROP(_call4_1); SNK_CHECK(41);
     t->start();  SNK_CHECK(42);
-    deep->wait(Optional<double>{py::nothing});  SNK_CHECK(43);
+    deep->wait(Optional<double>{py::nothing});  SNK_DROP(deep); SNK_CHECK(43);
     py::sys::setrecursionlimit(300);  SNK_CHECK_GC(44);
-    py::store(told->on, true);
+    py::store(told->on, true);  SNK_DROP(told);
     t->join(Optional<double>{py::nothing});  SNK_DROP(t); SNK_CHECK(46);
     py::print(out_, py::sys::getrecursionlimit());  SNK_DROP(out_); SNK_CHECK_GC(47);
 }

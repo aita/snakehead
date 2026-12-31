@@ -936,9 +936,9 @@ l 3159 3172
 4938 908 plans = [self.plan(args[i], c.held.get(name)) for i, name in enumerate(c.fields)] if c.held else []
 4968 909 x = cls(*args)
 4974 910 for i, plan in enumerate(plans):
-4989 911 if plan is not None:
-4992 912 __put__(x, c.fields[i], args[i], True)   # (as put() has it, which a call has not)
-4999 913 self.note(plan, getattr(x, c.fields[i]), x, c.fields[i])
+4988 911 if plan is not None:
+4991 912 __put__(x, c.fields[i], args[i], True)   # (as put() has it, which a call has not)
+4998 913 self.note(plan, getattr(x, c.fields[i]), x, c.fields[i])
 5011 910 for i, plan in enumerate(plans):
 5012 914 return x
 5021 915 if c.date:

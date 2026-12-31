@@ -60,14 +60,14 @@ file random.hpp ../../stdlib/random.py
 208 369 for i in range(len(x) - 1, 0, -1):
 209 371 j = self._randbelow(i + 1)
 211 372 x[i], x[j] = x[j], x[i]
-224 374 def sample[T](self, population: Iterable[T], k: int) -> list[T]:
-229 376 pool = list(population)
-239 377 return [pool[j] for j in self._sample_indices(len(pool), k)]
-254 379 def choices[T](self, population: list[T], weights: Iterable[float] | None = None, *,
-260 382 w = None if weights is None else list(weights)
-279 383 c = None if cum_weights is None else list(cum_weights)
-294 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
-311 81 def random() -> float:
+225 374 def sample[T](self, population: Iterable[T], k: int) -> list[T]:
+230 376 pool = list(population)
+240 377 return [pool[j] for j in self._sample_indices(len(pool), k)]
+255 379 def choices[T](self, population: list[T], weights: Iterable[float] | None = None, *,
+261 382 w = None if weights is None else list(weights)
+280 383 c = None if cum_weights is None else list(cum_weights)
+295 384 return [population[j] for j in self._weighted(len(population), w, c, k)]
+312 81 def random() -> float:
 file random.cpp ../../stdlib/random.py
 71 610 def _start(self, x: int | None) -> None:
 74 613 def seed(self, a: int | None = None) -> None:

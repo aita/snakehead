@@ -3593,9 +3593,8 @@ void C14NWriterTarget::_snk_flush()
     Any data = py::dyn::unbound();
     Any args = py::dyn::unbound();
     Any qname_text = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, data, args, qname_text, (str) tmp_1,
-                    (py::shadow::ErasedWide) held, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
-                    (Any) snk_u);
+            SNK_ROOTS_IN(py::ctx(), this, data, args, qname_text, (str) tmp_1, (Any) unpacked1864,
+                    (Any) unpacked1864_2, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9, (Any) snk_u);
     // L1859: data = ''.join(self._snk_data)
     str tmp_1 =
             py::dyn::as_str(py::dyn::callmethod(site_join_1, py::box(str("")), {this->_snk_data}));
@@ -3613,8 +3612,8 @@ void C14NWriterTarget::_snk_flush()
         }
     }
     if (!this->_pending_start.is_none()) {
-        auto held = std::pair<Any, Any>{this->_pending_start, Any()};  SNK_KEEP(held);
-        auto& [unpacked1864, unpacked1864_2] = held;
+        Any unpacked1864 = this->_pending_start;  SNK_KEEP(unpacked1864);
+        Any unpacked1864_2 = Any();  SNK_KEEP(unpacked1864_2);
         args = unpacked1864;  SNK_KEEP(args);
         this->_pending_start = py::stored<Any>(this, unpacked1864_2);
         // L1865: qname_text = data if data and _looks_like_prefix_name(data) else None
@@ -3634,7 +3633,7 @@ void C14NWriterTarget::_snk_flush()
                 SNK_KEEP(tmp_8); SNK_CHECK(1866);
         Any tmp_9 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_9); SNK_CHECK(1866);
         py::dyn::run(py::dyn::Op(36), "_start/*", {tmp_7, tmp_8, tmp_9});
-                SNK_DROP(tmp_7, tmp_8, tmp_9); SNK_CHECK(1866);
+                SNK_DROP(unpacked1864, unpacked1864_2, tmp_7, tmp_8, tmp_9); SNK_CHECK(1866);
         if (!qname_text.is_none()) {
             return;
         }

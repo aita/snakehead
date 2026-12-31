@@ -1677,49 +1677,49 @@ l 6767 6771
 6804 2806 for i, c in enumerate(mode):
 6814 2807 if c not in "rwxabt+" or c in mode[:i]:
 6816 2808 raise ValueError(f"invalid mode: {mode!r}")
-6821 2809 binary = "b" in mode
-6822 2810 if binary and "t" in mode:
-6824 2811 raise ValueError("can't have text and binary mode at once")
-6829 2812 if len([c for c in mode if c in "rwxa"]) > 1:
-6840 2813 raise ValueError("must have exactly one of create/read/write/append mode")
-6843 2814 if binary and encoding is not None:
-6845 2815 raise ValueError("binary mode doesn't take an encoding argument")
-6848 2816 if binary and errors is not None:
-6850 2817 raise ValueError("binary mode doesn't take an errors argument")
-6853 2818 if binary and newline is not None:
-6855 2819 raise ValueError("binary mode doesn't take a newline argument")
-6858 2820 if buffering == 0 and not binary:
-6860 2821 raise ValueError("can't have unbuffered text I/O")
-6863 2822 raw = FileIO(file, mode.replace("t", ""), closefd)
-6865 2823 if buffering == 0:
-6866 2824 return raw
-6869 2825 if not binary:
-6871 2826 line_buffering = buffering == 1 or (buffering < 0 and raw.isatty())
-6882 2827 try:
-6885 2828 f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
-l 6883 6891
-6892 2830 raw.close()
-6894 2831 raise
-l 6892 6895
-6896 2832 f.mode = mode
-6897 2833 return f
-6901 2834 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
-6903 2835 if "+" in mode:
-6905 2836 return BufferedRandom(raw, size)
-6910 2837 if "r" in mode:
-6912 2838 return BufferedReader(raw, size)
-6918 2839 return BufferedWriter(raw, size)
-6947 2869 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-6956 2892 if closefd and isinstance(file, str):
-6959 2893 return open_dynamic(file, mode, buffering, encoding, errors, newline)
-6967 2894 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
-6974 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-6976 2648 _stdin: TextIOWrapper | None = None
-6977 2649 _stdout: TextIOWrapper | None = None
-6978 2650 _stderr: TextIOWrapper | None = None
-6980 2701 _stdout_now: TextIOBase | None = None
-6981 2702 _stderr_now: TextIOBase | None = None
-6986 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+6822 2809 binary = "b" in mode
+6823 2810 if binary and "t" in mode:
+6825 2811 raise ValueError("can't have text and binary mode at once")
+6830 2812 if len([c for c in mode if c in "rwxa"]) > 1:
+6841 2813 raise ValueError("must have exactly one of create/read/write/append mode")
+6844 2814 if binary and encoding is not None:
+6846 2815 raise ValueError("binary mode doesn't take an encoding argument")
+6849 2816 if binary and errors is not None:
+6851 2817 raise ValueError("binary mode doesn't take an errors argument")
+6854 2818 if binary and newline is not None:
+6856 2819 raise ValueError("binary mode doesn't take a newline argument")
+6859 2820 if buffering == 0 and not binary:
+6861 2821 raise ValueError("can't have unbuffered text I/O")
+6864 2822 raw = FileIO(file, mode.replace("t", ""), closefd)
+6866 2823 if buffering == 0:
+6867 2824 return raw
+6870 2825 if not binary:
+6872 2826 line_buffering = buffering == 1 or (buffering < 0 and raw.isatty())
+6883 2827 try:
+6886 2828 f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
+l 6884 6892
+6893 2830 raw.close()
+6895 2831 raise
+l 6893 6896
+6897 2832 f.mode = mode
+6898 2833 return f
+6902 2834 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
+6904 2835 if "+" in mode:
+6906 2836 return BufferedRandom(raw, size)
+6911 2837 if "r" in mode:
+6913 2838 return BufferedReader(raw, size)
+6919 2839 return BufferedWriter(raw, size)
+6948 2869 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+6957 2892 if closefd and isinstance(file, str):
+6960 2893 return open_dynamic(file, mode, buffering, encoding, errors, newline)
+6968 2894 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
+6975 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+6977 2648 _stdin: TextIOWrapper | None = None
+6978 2649 _stdout: TextIOWrapper | None = None
+6979 2650 _stderr: TextIOWrapper | None = None
+6981 2701 _stdout_now: TextIOBase | None = None
+6982 2702 _stderr_now: TextIOBase | None = None
+6987 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
 40 29 class float_info:
 file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
@@ -1748,78 +1748,78 @@ file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
 95 24 _sys_platform: str = _platform()
 file errno_.cppm ../../stdlib/errno.py
 file errno_.impl.cpp ../../stdlib/errno.py
-1636 21 EPERM = lib.sys_errno(0)
-1648 22 ENOENT = lib.sys_errno(1)
-1652 23 ESRCH = lib.sys_errno(2)
-1656 24 EINTR = lib.sys_errno(3)
-1660 25 EIO = lib.sys_errno(4)
-1664 26 ENXIO = lib.sys_errno(5)
-1668 27 E2BIG = lib.sys_errno(6)
-1672 28 ENOEXEC = lib.sys_errno(7)
-1676 29 EBADF = lib.sys_errno(8)
-1680 30 ECHILD = lib.sys_errno(9)
-1684 31 EAGAIN = lib.sys_errno(10)
-1688 32 ENOMEM = lib.sys_errno(11)
-1692 33 EACCES = lib.sys_errno(12)
-1696 34 EFAULT = lib.sys_errno(13)
-1700 35 EBUSY = lib.sys_errno(14)
-1704 36 EEXIST = lib.sys_errno(15)
-1708 37 EXDEV = lib.sys_errno(16)
-1712 38 ENODEV = lib.sys_errno(17)
-1716 39 ENOTDIR = lib.sys_errno(18)
-1720 40 EISDIR = lib.sys_errno(19)
-1724 41 EINVAL = lib.sys_errno(20)
-1728 42 ENFILE = lib.sys_errno(21)
-1732 43 EMFILE = lib.sys_errno(22)
-1736 44 ENOTTY = lib.sys_errno(23)
-1740 45 EFBIG = lib.sys_errno(24)
-1744 46 ENOSPC = lib.sys_errno(25)
-1748 47 ESPIPE = lib.sys_errno(26)
-1752 48 EROFS = lib.sys_errno(27)
-1756 49 EMLINK = lib.sys_errno(28)
-1760 50 EPIPE = lib.sys_errno(29)
-1764 51 EDOM = lib.sys_errno(30)
-1768 52 ERANGE = lib.sys_errno(31)
-1772 53 EDEADLK = lib.sys_errno(32)
-1776 54 ENAMETOOLONG = lib.sys_errno(33)
-1780 55 ENOLCK = lib.sys_errno(34)
-1784 56 ENOSYS = lib.sys_errno(35)
-1788 57 ENOTEMPTY = lib.sys_errno(36)
-1792 58 EILSEQ = lib.sys_errno(37)
-1796 59 EWOULDBLOCK = lib.sys_errno(38)
-1800 60 EINPROGRESS = lib.sys_errno(39)
-1804 61 EALREADY = lib.sys_errno(40)
-1808 62 ENOTSOCK = lib.sys_errno(41)
-1812 63 EDESTADDRREQ = lib.sys_errno(42)
-1816 64 EMSGSIZE = lib.sys_errno(43)
-1820 65 EPROTOTYPE = lib.sys_errno(44)
-1824 66 ENOPROTOOPT = lib.sys_errno(45)
-1828 67 EPROTONOSUPPORT = lib.sys_errno(46)
-1833 68 EOPNOTSUPP = lib.sys_errno(47)
-1837 69 EAFNOSUPPORT = lib.sys_errno(48)
-1841 70 EADDRINUSE = lib.sys_errno(49)
-1845 71 EADDRNOTAVAIL = lib.sys_errno(50)
-1849 72 ENETDOWN = lib.sys_errno(51)
-1853 73 ENETUNREACH = lib.sys_errno(52)
-1857 74 ENETRESET = lib.sys_errno(53)
-1861 75 ECONNABORTED = lib.sys_errno(54)
-1865 76 ECONNRESET = lib.sys_errno(55)
-1869 77 ENOBUFS = lib.sys_errno(56)
-1873 78 EISCONN = lib.sys_errno(57)
-1877 79 ENOTCONN = lib.sys_errno(58)
-1881 80 ETIMEDOUT = lib.sys_errno(59)
-1885 81 ECONNREFUSED = lib.sys_errno(60)
-1889 82 ELOOP = lib.sys_errno(61)
-1893 83 EHOSTUNREACH = lib.sys_errno(62)
-1897 84 ECANCELED = lib.sys_errno(63)
-1901 85 EOVERFLOW = lib.sys_errno(64)
-1905 86 ENOTSUP = lib.sys_errno(65)
-1909 87 EPROTO = lib.sys_errno(66)
-1913 88 EIDRM = lib.sys_errno(67)
-1917 89 ENOMSG = lib.sys_errno(68)
-1921 91 _names = """EPERM ENOENT ESRCH EINTR EIO ENXIO E2BIG ENOEXEC
-1926 101 errorcode = {lib.sys_errno(i): name for i, name in enumerate(_names)}
-1951 21 EPERM = lib.sys_errno(0)
+1635 21 EPERM = lib.sys_errno(0)
+1647 22 ENOENT = lib.sys_errno(1)
+1651 23 ESRCH = lib.sys_errno(2)
+1655 24 EINTR = lib.sys_errno(3)
+1659 25 EIO = lib.sys_errno(4)
+1663 26 ENXIO = lib.sys_errno(5)
+1667 27 E2BIG = lib.sys_errno(6)
+1671 28 ENOEXEC = lib.sys_errno(7)
+1675 29 EBADF = lib.sys_errno(8)
+1679 30 ECHILD = lib.sys_errno(9)
+1683 31 EAGAIN = lib.sys_errno(10)
+1687 32 ENOMEM = lib.sys_errno(11)
+1691 33 EACCES = lib.sys_errno(12)
+1695 34 EFAULT = lib.sys_errno(13)
+1699 35 EBUSY = lib.sys_errno(14)
+1703 36 EEXIST = lib.sys_errno(15)
+1707 37 EXDEV = lib.sys_errno(16)
+1711 38 ENODEV = lib.sys_errno(17)
+1715 39 ENOTDIR = lib.sys_errno(18)
+1719 40 EISDIR = lib.sys_errno(19)
+1723 41 EINVAL = lib.sys_errno(20)
+1727 42 ENFILE = lib.sys_errno(21)
+1731 43 EMFILE = lib.sys_errno(22)
+1735 44 ENOTTY = lib.sys_errno(23)
+1739 45 EFBIG = lib.sys_errno(24)
+1743 46 ENOSPC = lib.sys_errno(25)
+1747 47 ESPIPE = lib.sys_errno(26)
+1751 48 EROFS = lib.sys_errno(27)
+1755 49 EMLINK = lib.sys_errno(28)
+1759 50 EPIPE = lib.sys_errno(29)
+1763 51 EDOM = lib.sys_errno(30)
+1767 52 ERANGE = lib.sys_errno(31)
+1771 53 EDEADLK = lib.sys_errno(32)
+1775 54 ENAMETOOLONG = lib.sys_errno(33)
+1779 55 ENOLCK = lib.sys_errno(34)
+1783 56 ENOSYS = lib.sys_errno(35)
+1787 57 ENOTEMPTY = lib.sys_errno(36)
+1791 58 EILSEQ = lib.sys_errno(37)
+1795 59 EWOULDBLOCK = lib.sys_errno(38)
+1799 60 EINPROGRESS = lib.sys_errno(39)
+1803 61 EALREADY = lib.sys_errno(40)
+1807 62 ENOTSOCK = lib.sys_errno(41)
+1811 63 EDESTADDRREQ = lib.sys_errno(42)
+1815 64 EMSGSIZE = lib.sys_errno(43)
+1819 65 EPROTOTYPE = lib.sys_errno(44)
+1823 66 ENOPROTOOPT = lib.sys_errno(45)
+1827 67 EPROTONOSUPPORT = lib.sys_errno(46)
+1832 68 EOPNOTSUPP = lib.sys_errno(47)
+1836 69 EAFNOSUPPORT = lib.sys_errno(48)
+1840 70 EADDRINUSE = lib.sys_errno(49)
+1844 71 EADDRNOTAVAIL = lib.sys_errno(50)
+1848 72 ENETDOWN = lib.sys_errno(51)
+1852 73 ENETUNREACH = lib.sys_errno(52)
+1856 74 ENETRESET = lib.sys_errno(53)
+1860 75 ECONNABORTED = lib.sys_errno(54)
+1864 76 ECONNRESET = lib.sys_errno(55)
+1868 77 ENOBUFS = lib.sys_errno(56)
+1872 78 EISCONN = lib.sys_errno(57)
+1876 79 ENOTCONN = lib.sys_errno(58)
+1880 80 ETIMEDOUT = lib.sys_errno(59)
+1884 81 ECONNREFUSED = lib.sys_errno(60)
+1888 82 ELOOP = lib.sys_errno(61)
+1892 83 EHOSTUNREACH = lib.sys_errno(62)
+1896 84 ECANCELED = lib.sys_errno(63)
+1900 85 EOVERFLOW = lib.sys_errno(64)
+1904 86 ENOTSUP = lib.sys_errno(65)
+1908 87 EPROTO = lib.sys_errno(66)
+1912 88 EIDRM = lib.sys_errno(67)
+1916 89 ENOMSG = lib.sys_errno(68)
+1920 91 _names = """EPERM ENOENT ESRCH EINTR EIO ENXIO E2BIG ENOEXEC
+1925 101 errorcode = {lib.sys_errno(i): name for i, name in enumerate(_names)}
+1950 21 EPERM = lib.sys_errno(0)
 file snakehead_osbase.cppm ../../stdlib/snakehead_osbase.py
 465 22 class AllowMissing:
 477 40 class stat_result:

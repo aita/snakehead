@@ -805,8 +805,8 @@ template <class T> list<std::pair<Optional<T>, Int>> pairs(list<T> xs)
     list<std::pair<Optional<T>, Int>> out_{std::pair<Optional<T>, Int>{py::none_of<T>(), -1}};
     std::int64_t count156_16 = 0;
     for (T counted156_16 : xs) {  SNK_GC_WITH(xs, out_, counted156_16); SNK_POLL(156);
-        auto held = std::pair<Int, T>{count156_16, counted156_16};
-        auto& [i, x] = held;
+        Int i = py::small(count156_16);
+        T x = counted156_16;
         count156_16 += 1;
         out_.append(std::pair<Optional<T>, Int>{py::some_of<T>(x), i});  SNK_CHECK(157);
     }

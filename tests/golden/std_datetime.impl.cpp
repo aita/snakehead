@@ -9,7 +9,6 @@ module;
 #include <string>
 #include <tuple>
 #include <type_traits>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -133,7 +132,7 @@ void deltas()
                     (list<::snk::datetime::timedelta*>) values, (::snk::datetime::timedelta*) d,
                     (str) print_arg0, (Int) print_arg2, (Int) print_arg3, (Int) print_arg4,
                     (::snk::datetime::timedelta*) _neg_1, (str) print_arg7,
-                    (::snk::datetime::timedelta*) timedelta_13, (py::shadow::ErasedWide) held,
+                    (::snk::datetime::timedelta*) a, (::snk::datetime::timedelta*) b,
                     (::snk::datetime::timedelta*) print_arg0_2,
                     (::snk::datetime::timedelta*) print_arg1,
                     (::snk::datetime::timedelta*) print_arg2_2,
@@ -300,29 +299,22 @@ void deltas()
         py::print(print_arg0, py::text_of(d), print_arg2, print_arg3, print_arg4, print_arg5,
                 print_arg6, print_arg7);  SNK_DROP(print_arg0, print_arg7); SNK_CHECK(37);
     }
-    // L38: a, b = timedelta(days=3, seconds=7), timedelta(hours=-5, microseconds=3)
-    ::snk::datetime::timedelta* timedelta_13 =
-            py::init_rooted(py::make<::snk::datetime::timedelta>(),
+    ::snk::datetime::timedelta* a = py::init_rooted(py::make<::snk::datetime::timedelta>(),
             std::variant<double, Int>{std::in_place_index<1>, 3},
             std::variant<double, Int>{std::in_place_index<1>, 7},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
-            std::variant<double, Int>{std::in_place_index<1>, 0});
-            SNK_KEEP(timedelta_13); SNK_CHECK(38);
-    ::snk::datetime::timedelta* timedelta_14 =
-            py::init_rooted(py::make<::snk::datetime::timedelta>(),
+            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_KEEP(a); SNK_CHECK(38);
+    ::snk::datetime::timedelta* b = py::init_rooted(py::make<::snk::datetime::timedelta>(),
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 3},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, -5},
-            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(38);
-    auto held = std::pair<::snk::datetime::timedelta*, ::snk::datetime::timedelta*>{timedelta_13,
-            timedelta_14};  SNK_KEEP(held); SNK_DROP(timedelta_13);
-    auto& [a, b] = held;
+            std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_KEEP(b); SNK_CHECK(38);
     // L39: print(a + b, a - b, a * 3, a * -2, a * 0.5, b * 1.25, a // 7, b // -3, a / b, a % b)
     ::snk::datetime::timedelta* print_arg0_2 = a->operator+(b);
             SNK_KEEP(print_arg0_2); SNK_CHECK(39);
@@ -357,7 +349,7 @@ void deltas()
     bool snk_u_1 = a->snk_u_ZuZule_Zu(b);
     bool snk_u_2 = a->snk_u_ZuZugt_Zu(b);
     bool snk_u_3 = a->snk_u_ZuZuge_Zu(b);  SNK_KEEP(timedelta_obj);
-    ::snk::datetime::timedelta* timedelta_15 =
+    ::snk::datetime::timedelta* timedelta_13 =
             py::init_rooted(timedelta_obj.make(),
             std::variant<double, Int>{std::in_place_index<1>, 3},
             std::variant<double, Int>{std::in_place_index<1>, 7},
@@ -366,11 +358,12 @@ void deltas()
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK_GC(40);
-    bool snk_u_4 = a->eq_(timedelta_15);
-    py::print(a->eq_(b), !a->eq_(b), snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4);  SNK_GC();
+    bool snk_u_4 = a->eq_(timedelta_13);
+    py::print(a->eq_(b), !a->eq_(b), snk_u, snk_u_1, snk_u_2, snk_u_3, snk_u_4);
+            SNK_DROP(b); SNK_GC();
     // L41: print(hash(a) == hash(timedelta(3, 7)), {a: "a"}[timedelta(3, 7)])
     Int tmp_1 = py::hash_result(a->hash_());  SNK_KEEP(tmp_1); SNK_GC(); SNK_KEEP(timedelta_obj_1);
-    ::snk::datetime::timedelta* timedelta_16 =
+    ::snk::datetime::timedelta* timedelta_14 =
             py::init_rooted(timedelta_obj_1.make(),
             std::variant<double, Int>{std::in_place_index<1>, 3},
             std::variant<double, Int>{std::in_place_index<1>, 7},
@@ -379,10 +372,10 @@ void deltas()
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK_GC(41);
-    Int tmp_2 = py::hash_result(timedelta_16->hash_());  SNK_KEEP(tmp_2); SNK_GC();
+    Int tmp_2 = py::hash_result(timedelta_14->hash_());  SNK_KEEP(tmp_2); SNK_GC();
     dict<::snk::datetime::timedelta*, str> tmp_3 = dict<::snk::datetime::timedelta*, str>{{a, "a"}};
-            SNK_KEEP(tmp_3);
-    ::snk::datetime::timedelta* timedelta_17 =
+            SNK_KEEP(tmp_3); SNK_DROP(a);
+    ::snk::datetime::timedelta* timedelta_15 =
             py::init_rooted(py::make<::snk::datetime::timedelta>(),
             std::variant<double, Int>{std::in_place_index<1>, 3},
             std::variant<double, Int>{std::in_place_index<1>, 7},
@@ -392,7 +385,7 @@ void deltas()
             std::variant<double, Int>{std::in_place_index<1>, 0},
             std::variant<double, Int>{std::in_place_index<1>, 0});  SNK_CHECK(41);
     str item_1{};
-    SNK_REQUIRE(tmp_3.item(timedelta_17, item_1), 41);  SNK_KEEP(item_1); SNK_DROP(tmp_3); SNK_GC();
+    SNK_REQUIRE(tmp_3.item(timedelta_15, item_1), 41);  SNK_KEEP(item_1); SNK_DROP(tmp_3); SNK_GC();
     py::print(tmp_1 == tmp_2, item_1);  SNK_DROP(item_1); SNK_CHECK_GC(41);
     // L42: print(timedelta.min, timedelta.max, timedelta.resolution)
     ::snk::datetime::timedelta* print_arg1_2 = ::snk::datetime::snk_h_class_timedeltaZd_max;

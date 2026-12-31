@@ -10,7 +10,6 @@
 module;
 
 #include <tuple>
-#include <utility>
 #include "snakehead/check.hpp"
 
 module class_method_attributes;
@@ -106,7 +105,8 @@ void Counter::reset()
 {
     SNK_DEF("reset", 16, void);
 
-    auto [unpacked17, unpacked17_2] = std::pair<Int, str>{0, "again"};
+    Int unpacked17 = 0;
+    str unpacked17_2 = "again";
     class_method_attributes::snk_u_Zudyncls_CounterZd_total =
             py::stored_global<Any>(py::box(unpacked17));
     class_method_attributes::snk_u_Zudyncls_CounterZd_label =

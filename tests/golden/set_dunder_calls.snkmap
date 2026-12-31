@@ -1,57 +1,57 @@
 snakehead-sourcemap 1
 file set_dunder_calls.cppm set_dunder_calls.py
-31 5 class K:
+30 5 class K:
 file set_dunder_calls.impl.cpp set_dunder_calls.py
-28 8 def __init__(self, n: int, h: int) -> None:
-30 9 self.n = n
-31 10 self.h = h
-35 12 def __hash__(self) -> int:
-39 13 print("hash", self.n)
-40 14 if self.h == 99:
-42 15 raise ValueError("no hash")
-44 16 return self.h
-f 36 45 12 __hash__
-48 18 def __eq__(self, other: object) -> bool:
-52 21 print("eq", self.n, other.n)
-53 22 if self.n + other.n == 100:
-55 23 raise KeyError("no eq")
-57 24 return self.n == other.n
-f 49 58 18 __eq__
-61 27 def main() -> None:
-68 28 s: set[K] = set()
-69 29 a, b, c = K(1, 5), K(2, 5), K(3, 13)
-76 30 for k in [a, b, c, a, K(1, 5)]:
-79 31 s.add(k)
-81 32 print(len(s))
-86 33 print(a in s, K(2, 5) in s, K(7, 7) in s)
-90 34 s.discard(b)
-91 35 s.discard(K(3, 13))
-93 36 print(len(s))
-95 37 try:
-96 38 s.add(K(4, 99))
+27 8 def __init__(self, n: int, h: int) -> None:
+29 9 self.n = n
+30 10 self.h = h
+34 12 def __hash__(self) -> int:
+38 13 print("hash", self.n)
+39 14 if self.h == 99:
+41 15 raise ValueError("no hash")
+43 16 return self.h
+f 35 44 12 __hash__
+47 18 def __eq__(self, other: object) -> bool:
+51 21 print("eq", self.n, other.n)
+52 22 if self.n + other.n == 100:
+54 23 raise KeyError("no eq")
+56 24 return self.n == other.n
+f 48 57 18 __eq__
+60 27 def main() -> None:
+67 28 s: set[K] = set()
+68 29 a, b, c = K(1, 5), K(2, 5), K(3, 13)
+74 30 for k in [a, b, c, a, K(1, 5)]:
+77 31 s.add(k)
+79 32 print(len(s))
+84 33 print(a in s, K(2, 5) in s, K(7, 7) in s)
+88 34 s.discard(b)
+89 35 s.discard(K(3, 13))
+91 36 print(len(s))
+93 37 try:
+94 38 s.add(K(4, 99))
+l 94 95
+96 40 print("VE", e)
 l 96 97
-98 40 print("VE", e)
-l 98 99
-101 41 print(len(s))
-103 42 try:
-104 43 s.add(K(99, 5))
+99 41 print(len(s))
+101 42 try:
+102 43 s.add(K(99, 5))
+l 102 103
+104 45 print("KE", e)
 l 104 105
-106 45 print("KE", e)
-l 106 107
-109 46 print(len(s))
-111 47 try:
-112 48 s.remove(K(5, 5))
+107 46 print(len(s))
+109 47 try:
+110 48 s.remove(K(5, 5))
+l 110 111
+112 50 print("gone", type(e).__name__)
 l 112 113
-114 50 print("gone", type(e).__name__)
-l 114 115
-116 51 try:
-119 52 print(K(99, 5) in s)
-l 117 121
-122 54 print("KE", e)
-l 122 123
-124 55 t = {a, K(8, 6)}
-126 56 u = s | t
-129 57 print(len(u), len(s & t), len(t - s), len(s ^ t))
-f 62 137 27 main
-140 60 main()
-f 141 145 1 <module>
+114 51 try:
+117 52 print(K(99, 5) in s)
+l 115 119
+120 54 print("KE", e)
+l 120 121
+122 55 t = {a, K(8, 6)}
+124 56 u = s | t
+127 57 print(len(u), len(s & t), len(t - s), len(s ^ t))
+f 61 135 27 main
+138 60 main()
+f 139 143 1 <module>

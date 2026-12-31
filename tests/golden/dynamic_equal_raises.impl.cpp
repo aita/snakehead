@@ -356,7 +356,7 @@ void main()
                     (py::stack<py::fn_object<fn<Any()>, lambda_closure_14>>) lambda_frame_11,
                     (Any) deep, a, e, (Any) held46, (Any) held47, (Any) held48, (Any) held49,
                     (Any) held50, (Any) held53, (Any) held54, (Any) held55, (Any) held56,
-                    (Any) held58_2, (Any) tried_2, (py::shadow::ErasedWide) held);
+                    (Any) held58_2, (Any) in_set, (Any) in_dict);
     // L45: print(
     //          tried(lambda: a.index(e)),
     //          tried(lambda: a.count(e)),
@@ -413,15 +413,12 @@ void main()
     py::print(tried_1);  SNK_CHECK_GC(59);
     deep = dynamic_equal_raises::tuple_nest(80000);
             SNK_KEEP(deep); SNK_CHECK(61); SNK_KEEP(lambda_frame_10);
-    // L62: in_set, in_dict = tried(lambda: len({deep})), tried(lambda: len({deep: 1}))
-    Any tried_2 = dynamic_equal_raises::tried(
+    Any in_set = dynamic_equal_raises::tried(
             py::in_frame(lambda_frame_10.make(lambda_closure_13{deep})));
-            SNK_KEEP(tried_2); SNK_CHECK(62); SNK_KEEP(lambda_frame_11);
-    Any tried_3 = dynamic_equal_raises::tried(
+            SNK_KEEP(in_set); SNK_CHECK(62); SNK_KEEP(lambda_frame_11);
+    Any in_dict = dynamic_equal_raises::tried(
             py::in_frame(lambda_frame_11.make(lambda_closure_14{deep})));
-            SNK_DROP(deep); SNK_CHECK(62);
-    auto held = std::pair<Any, Any>{tried_2, tried_3};  SNK_KEEP(held); SNK_DROP(tried_2);
-    auto& [in_set, in_dict] = held;
+            SNK_KEEP(in_dict); SNK_DROP(deep); SNK_CHECK(62);
     // L63: print(
     //          in_set == 1 or in_set == "RecursionError",
     //          in_dict == 1 or in_dict == "RecursionError",
@@ -433,6 +430,7 @@ void main()
         bool tmp_3 = py::dyn::eq(in_set, py::box(str("RecursionError")));  SNK_CHECK_GC(64);
         or_1 = tmp_3;
     }
+            SNK_DROP(in_set);
     bool tmp_4 = py::dyn::eq(in_dict, py::box(Int(1)));  SNK_CHECK_GC(65);
     bool or_2 =
             tmp_4;
@@ -440,6 +438,7 @@ void main()
         bool tmp_5 = py::dyn::eq(in_dict, py::box(str("RecursionError")));  SNK_CHECK_GC(65);
         or_2 = tmp_5;
     }
+            SNK_DROP(in_dict);
     py::print(or_1, or_2);  SNK_GC();
 }
 

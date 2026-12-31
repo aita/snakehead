@@ -131,41 +131,41 @@ g 404
 584 306 raise RuntimeError("list changed size during iteration")
 589 307 if not before:
 591 308 break
-594 309 heap[parentpos], heap[pos] = heap[pos], heap[parentpos]
-600 310 pos = parentpos
-605 313 def _siftup_max(heap, pos):
-609 314 endpos = len(heap)
-619 315 startpos = pos
-622 316 if pos >= endpos:
-625 317 raise IndexError("index out of range")
-627 318 while pos < endpos >> 1:
-642 320 childpos = 2 * pos + 1
-643 321 if childpos + 1 < endpos:
-646 322 if not heap[childpos + 1] < heap[childpos]:
-651 323 childpos += 1
-655 324 if len(heap) != endpos:
-658 325 raise RuntimeError("list changed size during iteration")
-663 326 heap[childpos], heap[pos] = heap[pos], heap[childpos]
-670 327 pos = childpos
-672 318 while pos < endpos >> 1:
-693 320 childpos = 2 * pos + 1
-701 321 if childpos + 1 < endpos:
-706 322 if not heap[childpos + 1] < heap[childpos]:
-711 323 childpos += 1
-716 324 if len(heap) != endpos:
-720 325 raise RuntimeError("list changed size during iteration")
-725 326 heap[childpos], heap[pos] = heap[pos], heap[childpos]
-731 327 pos = childpos
-735 328 _siftdown_max(heap, startpos, pos)
-739 334 def _entry_less(a, b, reverse):
-746 336 if a[0] < b[0]:
-751 337 return not reverse
-756 338 if b[0] < a[0]:
-760 339 return reverse
-764 340 return a[1] < b[1]
-775 0 
-782 331 _done = object()
-788 0 
+593 309 heap[parentpos], heap[pos] = heap[pos], heap[parentpos]
+598 310 pos = parentpos
+603 313 def _siftup_max(heap, pos):
+607 314 endpos = len(heap)
+617 315 startpos = pos
+620 316 if pos >= endpos:
+623 317 raise IndexError("index out of range")
+625 318 while pos < endpos >> 1:
+640 320 childpos = 2 * pos + 1
+641 321 if childpos + 1 < endpos:
+644 322 if not heap[childpos + 1] < heap[childpos]:
+649 323 childpos += 1
+653 324 if len(heap) != endpos:
+656 325 raise RuntimeError("list changed size during iteration")
+660 326 heap[childpos], heap[pos] = heap[pos], heap[childpos]
+668 327 pos = childpos
+670 318 while pos < endpos >> 1:
+691 320 childpos = 2 * pos + 1
+699 321 if childpos + 1 < endpos:
+704 322 if not heap[childpos + 1] < heap[childpos]:
+709 323 childpos += 1
+714 324 if len(heap) != endpos:
+718 325 raise RuntimeError("list changed size during iteration")
+722 326 heap[childpos], heap[pos] = heap[pos], heap[childpos]
+729 327 pos = childpos
+733 328 _siftdown_max(heap, startpos, pos)
+737 334 def _entry_less(a, b, reverse):
+744 336 if a[0] < b[0]:
+749 337 return not reverse
+754 338 if b[0] < a[0]:
+758 339 return reverse
+762 340 return a[1] < b[1]
+773 0 
+780 331 _done = object()
+786 0 
 file itertools.cppm ../../stdlib/itertools.py
 60 430 class _TeeData[T]:
 106 60 def count(start: int = 0, step: int = 1) -> Iterator[int]:

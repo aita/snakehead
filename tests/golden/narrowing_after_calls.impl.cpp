@@ -9,7 +9,6 @@ module;
 #include <cstdint>
 #include <string>
 #include <type_traits>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -386,10 +385,10 @@ void main()
             SNK_ROOTS((py::stack<py::fn_object<fn<Int()>, swap_closure_0>>) swap_frame,
                     (py::stack<H>) h_obj,
                     (py::stack<py::fn_object<fn<Int()>, swap2_closure_1>>) swap2_frame, a,
-                    (str) n1_1, (str) n2_1, (py::shadow::ErasedWide) held, (str) n3_1, (str) n3_2,
-                    (H*) h, (str) n4_1, (str) n5_1, (str) n5_2, (A*) r, (Iterator<Int>*) g,
-                    (Int) tmp_1, (list<Int>) comp, (Int) elt, (Iterator<Int>*) generator_1,
-                    (str) n9_1, (str) n9_2, (str) n9_3, (str) n10_1, (str) n10_2);
+                    (str) n1_1, (str) n2_1, (A*) p, (str) n3_1, (str) n3_2, (H*) h, (str) n4_1,
+                    (str) n5_1, (str) n5_2, (A*) r, (Iterator<Int>*) g, (Int) tmp_1,
+                    (list<Int>) comp, (Int) elt, (Iterator<Int>*) generator_1, (str) n9_1,
+                    (str) n9_2, (str) n9_3, (str) n10_1, (str) n10_2);
     // L149: print(n1(a, a.clear), n1(a, a.clear))
     str n1_1 = narrowing_after_calls::n1(a, py::bind_method(a, &A::clear));
             SNK_KEEP(n1_1); SNK_CHECK_GC(149);
@@ -401,13 +400,12 @@ void main()
             SNK_KEEP(n2_1); SNK_CHECK(150);
     str n2_2 = narrowing_after_calls::n2(a);  SNK_CHECK(150);
     py::print(n2_1, n2_2);  SNK_DROP(n2_1); SNK_CHECK_GC(150);
-    auto held = std::pair<A*, A*>{py::init(py::make<A>(), 1), py::init(py::make<A>(), 2)};
-            SNK_KEEP(held);
-    auto& [p, q] = held;
+    A* p = py::init(py::make<A>(), 1);  SNK_KEEP(p);
+    A* q = py::init(py::make<A>(), 2);
     p->next = q;
     // L153: print(n3(p, 5), n3(p, 1), n3(None, 1))
     str n3_1 = narrowing_after_calls::n3(p, 5);  SNK_KEEP(n3_1); SNK_CHECK(153);
-    str n3_2 = narrowing_after_calls::n3(p, 1);  SNK_KEEP(n3_2); SNK_CHECK(153);
+    str n3_2 = narrowing_after_calls::n3(p, 1);  SNK_KEEP(n3_2); SNK_DROP(p); SNK_CHECK(153);
     str n3_3 = narrowing_after_calls::n3(nullptr, 1);  SNK_CHECK(153);
     py::print(n3_1, n3_2, n3_3);  SNK_DROP(n3_1, n3_2); SNK_CHECK_GC(153);
     H* h = py::init(py::make<H>(), py::init(py::make<B>(), 6));  SNK_KEEP(h, swap_frame);

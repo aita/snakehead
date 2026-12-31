@@ -10,7 +10,6 @@
 module;
 
 #include <cstdint>
-#include <tuple>
 #include "snakehead/check.hpp"
 
 module set_dunder_calls;
@@ -66,16 +65,15 @@ void main()
     py::stack<K> k_obj_1;
     py::stack<K> k_obj_2;
     set<K*> s;
-    auto held = std::tuple<K*, K*, K*>{py::init(py::make<K>(), 1, 5), py::init(py::make<K>(), 2, 5),
-            py::init(py::make<K>(), 3, 13)};
-    auto& [a, b, c] = held;
-            SNK_ROOTS((py::stack<K>) k_obj, (py::stack<K>) k_obj_1, (py::stack<K>) k_obj_2, s,
-                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (K*) k,
-                    (set<K*>) t, (Int) tmp_9, (Int) tmp_10, (Int) tmp_11);
-            SNK_KEEP(held);
+    K* a = py::init(py::make<K>(), 1, 5);
+    K* b = py::init(py::make<K>(), 2, 5);
+    K* c = py::init(py::make<K>(), 3, 13);
+            SNK_ROOTS((py::stack<K>) k_obj, (py::stack<K>) k_obj_1, (py::stack<K>) k_obj_2, s, a, b,
+                    c, (py::shadow::ErasedWide) held, (K*) k, (set<K*>) t, (Int) tmp_9,
+                    (Int) tmp_10, (Int) tmp_11);
     {
-        auto&& held_2 = list<K*>{a, b, c, a, py::init(py::make<K>(), 1, 5)};  SNK_KEEP(held_2);
-        for (K* k : held_2) {  SNK_KEEP(k); SNK_GC_POLL(30);
+        auto&& held = list<K*>{a, b, c, a, py::init(py::make<K>(), 1, 5)};  SNK_KEEP(held);
+        for (K* k : held) {  SNK_KEEP(k); SNK_GC_POLL(30);
             s.add(k);  SNK_CHECK(31);
             // L32: print(len(s))
             Int tmp_1 = py::len(s);  SNK_CHECK(32);

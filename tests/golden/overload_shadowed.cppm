@@ -7,7 +7,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -62,8 +61,8 @@ template <class T> Int count(list<T> x, Int y)
     std::int64_t count14_49 = 0;
     for (std::variant<Int, str> counted14_49 : mixed) {
                 SNK_GC_WITH(x, y, mixed, comp, texts, comp_2, counted14_49); SNK_POLL(14);
-        auto held = std::pair<Int, std::variant<Int, str>>{count14_49, counted14_49};
-        auto& [i, y_3] = held;
+        Int i = py::small(count14_49);
+        std::variant<Int, str> y_3 = counted14_49;
         count14_49 += 1;
         comp_2.set(i, y_3.index() == 1);
     }
@@ -87,9 +86,9 @@ template <class T> Int count(list<T> x, Int y)
     std::int64_t sum_of_comp = 0;  SNK_ROOTS(x, is_text, told, tmp_1, (Int) tmp_3);
 
     {
-        auto held_2 = is_text.values();  SNK_GC_WITH(held_2);
+        auto held = is_text.values();  SNK_GC_WITH(held);
 
-        for (bool v : held_2) {  SNK_POLL(20);
+        for (bool v : held) {  SNK_POLL(20);
 
             if (v) {
                 sum_of_comp += 1;
@@ -141,8 +140,8 @@ template <class T> Int snk_h_ov1_count(dict<str, T> x, Int y)
     std::int64_t count14_4100049 = 0;
     for (std::variant<Int, str> counted14_4100049 : mixed) {
                 SNK_GC_WITH(x, y, mixed, comp, texts, comp_2, counted14_4100049); SNK_POLL(14);
-        auto held = std::pair<Int, std::variant<Int, str>>{count14_4100049, counted14_4100049};
-        auto& [i, y_3] = held;
+        Int i = py::small(count14_4100049);
+        std::variant<Int, str> y_3 = counted14_4100049;
         count14_4100049 += 1;
         comp_2.set(i, y_3.index() == 1);
     }
@@ -166,9 +165,9 @@ template <class T> Int snk_h_ov1_count(dict<str, T> x, Int y)
     std::int64_t sum_of_comp = 0;  SNK_ROOTS(x, is_text, told, tmp_1, (Int) tmp_3);
 
     {
-        auto held_2 = is_text.values();  SNK_GC_WITH(held_2);
+        auto held = is_text.values();  SNK_GC_WITH(held);
 
-        for (bool v : held_2) {  SNK_POLL(20);
+        for (bool v : held) {  SNK_POLL(20);
 
             if (v) {
                 sum_of_comp += 1;

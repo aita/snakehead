@@ -1020,28 +1020,28 @@ g 314
 464 112 from json.decoder import JSONDecodeError, JSONDecoder
 file json_plain_runs.cppm json_plain_runs.py
 file json_plain_runs.impl.cpp json_plain_runs.py
-29 6 def read(text: str, strict: bool = True) -> str:
-34 7 try:
-36 8 return json.dumps(json.loads(text, strict=strict), ensure_ascii=False)
-l 35 42
-44 10 return f"{e.msg} {e.pos} {e.lineno} {e.colno}"
-l 43 47
-48 7 try:
-f 30 49 6 read
-52 13 def main() -> None:
-58 14 for before in range(18):
-61 15 run = "abcdefgh !~#[]\x7fxyz"[:before]
-62 16 for end in ['"', '\\n"', '\x1f"', '\x00"', '\t"', "", "\\", 'é"', '\x20"', '😀\\u0041"', '!"', '#"', ']"', '[\\\\"']:
-67 17 for after in ["", "tail tail tail"]:
-70 18 text = '"' + run + end + after
-72 19 strict, loose = read(text), read(text, False)
-79 20 print(before, repr(end), len(after), strict, "" if loose == strict else loose)
-89 22 print(read('"' + "\xa0\xa2\xdc\u0122\u015c" * 5 + '"'))
-93 23 print(read('["' + "!#[]" * 9 + '", "' + " " * 40 + '", ""]'))
-97 24 long = read('"' + "v" * 1000 + '"')
-99 25 print(len(long), long.count("v"))
-f 53 100 13 main
-103 3 import json
-109 28 main()
-f 104 110 1 <module>
-114 3 import json
+28 6 def read(text: str, strict: bool = True) -> str:
+33 7 try:
+35 8 return json.dumps(json.loads(text, strict=strict), ensure_ascii=False)
+l 34 41
+43 10 return f"{e.msg} {e.pos} {e.lineno} {e.colno}"
+l 42 46
+47 7 try:
+f 29 48 6 read
+51 13 def main() -> None:
+57 14 for before in range(18):
+60 15 run = "abcdefgh !~#[]\x7fxyz"[:before]
+61 16 for end in ['"', '\\n"', '\x1f"', '\x00"', '\t"', "", "\\", 'é"', '\x20"', '😀\\u0041"', '!"', '#"', ']"', '[\\\\"']:
+66 17 for after in ["", "tail tail tail"]:
+69 18 text = '"' + run + end + after
+70 19 strict, loose = read(text), read(text, False)
+74 20 print(before, repr(end), len(after), strict, "" if loose == strict else loose)
+85 22 print(read('"' + "\xa0\xa2\xdc\u0122\u015c" * 5 + '"'))
+89 23 print(read('["' + "!#[]" * 9 + '", "' + " " * 40 + '", ""]'))
+93 24 long = read('"' + "v" * 1000 + '"')
+95 25 print(len(long), long.count("v"))
+f 52 96 13 main
+99 3 import json
+105 28 main()
+f 100 106 1 <module>
+110 3 import json

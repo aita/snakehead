@@ -102,48 +102,43 @@ SNK_SMALL str N::repr_()
 Any f(V* v, Any C)
 {
     SNK_DEF("f", 18, Any);
-    SNK_ROOTS(v, C, (Any) tmp_1, (Any) tmp_2, (py::shadow::ErasedWide) held, (Any) tmp_4,
-            (Any) tmp_6, (Any) tmp_8, (Any) value_1, (Any) tmp_9, (Any) tmp_13, (Any) tmp_15,
-            (Any) tmp_16, (Any) tmp_19);
+    SNK_ROOTS(v, C, (Any) a, (Any) b, (Any) tmp_2, (Any) tmp_4, (Any) tmp_6, (Any) value_1,
+            (Any) tmp_7, (Any) tmp_11, (Any) tmp_13, (Any) tmp_14, (Any) tmp_17);
 
-    // L19: a, b = C(v, 1), C(v, 1)
-    Any tmp_1 = py::dyn::call(C, {py::box(v), py::box(Int(1))});  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
-    Any tmp_2 = py::dyn::call(C, {py::box(v), py::box(Int(1))});  SNK_KEEP(tmp_2); SNK_CHECK_GC(19);
-    auto held = std::pair<Any, Any>{tmp_1, tmp_2};  SNK_KEEP(held);
-    auto& [a, b] = held;
+    Any a = py::dyn::call(C, {py::box(v), py::box(Int(1))});  SNK_KEEP(a); SNK_CHECK_GC(19);
+    Any b = py::dyn::call(C, {py::box(v), py::box(Int(1))});  SNK_KEEP(b); SNK_CHECK_GC(19);
     // L20: return a == b, a != b, a == a, hash(a) == hash(b) if C is P else 0, [a] == [b], (v,) ==
     //         (v,), {1: v} == {1: v}, v in [v]
-    bool tmp_3 = py::dyn::eq(a, b);  SNK_CHECK(20);
+    bool tmp_1 = py::dyn::eq(a, b);  SNK_CHECK(20);
+    Any tmp_2 = py::box(tmp_1);  SNK_KEEP(tmp_2); SNK_GC();
+    bool tmp_3 = py::dyn::ne(a, b);  SNK_CHECK(20);
     Any tmp_4 = py::box(tmp_3);  SNK_KEEP(tmp_4); SNK_GC();
-    bool tmp_5 = py::dyn::ne(a, b);  SNK_CHECK(20);
+    bool tmp_5 = py::dyn::eq(a, a);  SNK_CHECK(20);
     Any tmp_6 = py::box(tmp_5);  SNK_KEEP(tmp_6); SNK_GC();
-    bool tmp_7 = py::dyn::eq(a, a);  SNK_CHECK(20);
-    Any tmp_8 = py::box(tmp_7);  SNK_KEEP(tmp_8); SNK_GC();
     Any value_1;  SNK_KEEP(value_1);
     if (py::any_is(C, py::box(&P::descriptor))) {
-        Any tmp_9 = py::dyn::run(py::dyn::Op(49), "hash", {a});  SNK_KEEP(tmp_9); SNK_CHECK_GC(20);
-        Any tmp_10 = py::dyn::run(py::dyn::Op(49), "hash", {b});
-                SNK_CHECK(20); SNK_GC_WITH(tmp_10);
-        bool tmp_11 = py::dyn::eq(tmp_9, tmp_10);  SNK_DROP(tmp_9); SNK_CHECK(20);
-        value_1 = py::box(tmp_11);  SNK_KEEP(value_1); SNK_GC();
+        Any tmp_7 = py::dyn::run(py::dyn::Op(49), "hash", {a});  SNK_KEEP(tmp_7); SNK_CHECK_GC(20);
+        Any tmp_8 = py::dyn::run(py::dyn::Op(49), "hash", {b});  SNK_CHECK(20); SNK_GC_WITH(tmp_8);
+        bool tmp_9 = py::dyn::eq(tmp_7, tmp_8);  SNK_DROP(tmp_7); SNK_CHECK(20);
+        value_1 = py::box(tmp_9);  SNK_KEEP(value_1); SNK_GC();
     } else {
         value_1 = py::box(Int(0));  SNK_KEEP(value_1); SNK_GC();
     }
             SNK_GC();
-    bool tmp_12 = py::dyn::eq(py::box(list<Any>{a}), py::box(list<Any>{b}));  SNK_CHECK_GC(20);
-    Any tmp_13 = py::box(tmp_12);  SNK_KEEP(tmp_13); SNK_GC();
-    bool tmp_14 = py::dyn::eq(py::box(std::tuple<Any>{py::box(v)}),
+    bool tmp_10 = py::dyn::eq(py::box(list<Any>{a}), py::box(list<Any>{b}));  SNK_CHECK_GC(20);
+    Any tmp_11 = py::box(tmp_10);  SNK_KEEP(tmp_11); SNK_GC();
+    bool tmp_12 = py::dyn::eq(py::box(std::tuple<Any>{py::box(v)}),
             py::box(std::tuple<Any>{py::box(v)}));  SNK_CHECK_GC(20);
-    Any tmp_15 = py::box(tmp_14);  SNK_KEEP(tmp_15); SNK_GC();
-    Any tmp_16 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(Int(1)), py::box(v)});
-            SNK_KEEP(tmp_16); SNK_CHECK_GC(20);
-    Any tmp_17 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(Int(1)), py::box(v)});
-            SNK_DROP(C, tmp_1, tmp_2); SNK_CHECK(20); SNK_GC_WITH(tmp_17);
-    bool tmp_18 = py::dyn::eq(tmp_16, tmp_17);  SNK_DROP(tmp_16); SNK_CHECK(20);
-    Any tmp_19 = py::box(tmp_18);  SNK_KEEP(tmp_19); SNK_GC();
-    Any tmp_20 = py::box(py::py_contains(list<V*>{v}, v));  SNK_DROP(v); SNK_GC_WITH(tmp_20);
-    return py::box(std::tuple<Any, Any, Any, Any, Any, Any, Any, Any>{tmp_4, tmp_6, tmp_8, value_1,
-            tmp_13, tmp_15, tmp_19, tmp_20});
+    Any tmp_13 = py::box(tmp_12);  SNK_KEEP(tmp_13); SNK_GC();
+    Any tmp_14 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(Int(1)), py::box(v)});
+            SNK_KEEP(tmp_14); SNK_CHECK_GC(20);
+    Any tmp_15 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(Int(1)), py::box(v)});
+            SNK_DROP(C, a, b); SNK_CHECK(20); SNK_GC_WITH(tmp_15);
+    bool tmp_16 = py::dyn::eq(tmp_14, tmp_15);  SNK_DROP(tmp_14); SNK_CHECK(20);
+    Any tmp_17 = py::box(tmp_16);  SNK_KEEP(tmp_17); SNK_GC();
+    Any tmp_18 = py::box(py::py_contains(list<V*>{v}, v));  SNK_DROP(v); SNK_GC_WITH(tmp_18);
+    return py::box(std::tuple<Any, Any, Any, Any, Any, Any, Any, Any>{tmp_2, tmp_4, tmp_6, value_1,
+            tmp_11, tmp_13, tmp_17, tmp_18});
 }
 
 // dynamic_dataclass_eq.py's top, which the initialisation runs.

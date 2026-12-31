@@ -548,6 +548,8 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
         if Eager.moved_out vs xs v then C.s (C.ExprS (C.Bin ("=", C.Id (var_id v), C.Id t)))
         else C.s (C.ExprS (C.Call (C.Id "snakehead::replace", [ C.Id (var_id v); C.Id t ])))) vs items in
     split (List.concat_map snd items) stores
+  | Unpack (vs, { e = TupleLit xs; _ }) when Semantic.Cpp_shape.declares_apart ~generator:(fx.gen <> None) fx.place.decisions s vs xs ->
+    List.concat (List.map2 (fun v x -> lstmt_ fx sx { s with s = Assign (v, x) }) vs xs)
   | Unpack (vs, x) ->
     need_parts x.ty;
     let all_init = List.for_all (fun v -> Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Init s.id)) vs && fx.gen = None in

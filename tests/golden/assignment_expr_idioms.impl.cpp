@@ -9,7 +9,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -178,8 +177,8 @@ void main()
     py::stack<Lexer> lexer_obj;
             SNK_ROOTS((py::stack<P>) p_obj, (py::stack<Lexer>) lexer_obj, (Int) early_1,
                     (Int) find_1, (Int) attr_1, (Int) attr_2, (list<Int>) comp, (list<str>) all_1,
-                    (Int) load_1, (py::shadow::ErasedWide) held, (list<Int>) xs, (str) s,
-                    (Int) tmp_1, (str) text, (list<str>) comp_3, (list<str>) tmp_2, (str) part);
+                    (Int) load_1, (Int) total, (Int) sq, (list<Int>) xs, (str) s, (Int) tmp_1,
+                    (str) text, (list<str>) comp_3, (list<str>) tmp_2, (str) part);
     // L62: print(early(0), early(3))
     Int early_1 = assignment_expr_idioms::early(0);  SNK_KEEP(early_1); SNK_CHECK(62);
     Int early_2 = assignment_expr_idioms::early(3);  SNK_CHECK(62);
@@ -236,14 +235,14 @@ void main()
     g = assignment_expr_idioms::mk(3);  SNK_CHECK(69);
     Int r = g != none ? g->v : Int(0);
     py::print(r);  SNK_CHECK_GC(70);
-    auto held = std::pair<Int, Int>{0, 0};  SNK_KEEP(held);
-    auto& [total, sq] = held;
+    Int total = 0;  SNK_KEEP(total);
+    Int sq = 0;  SNK_KEEP(sq);
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(72);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
             // L73: total += (sq := i * i) + sq
-            sq = py::small(i * i);
-            total += sq + sq;  SNK_KEEP(held);
+            sq = py::small(i * i);  SNK_KEEP(sq);
+            total += sq + sq;  SNK_KEEP(total);
         }
     }
     py::print(total, total != 0 ? sq : Int(0));  SNK_CHECK_GC(74);

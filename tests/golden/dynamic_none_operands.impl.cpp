@@ -388,16 +388,17 @@ Int chain(N* a)
 // L119: def swapped(q):
 Any swapped(S* q)
 {
-    SNK_DEF("swapped", 119, Any);  SNK_ROOTS(q, (py::shadow::ErasedWide) held);
+    SNK_DEF("swapped", 119, Any);  SNK_ROOTS(q, (Any) unpacked120, (Any) unpacked120_2);
 
     // L120: q.xs[0], q.xs[1] = at(q.xs[1]), at(8)
     Any tmp_1 = py::dyn::getitem(q->xs, py::box(Int(1)));  SNK_CHECK(120); SNK_GC_WITH(tmp_1);
-    Any at_1 = dynamic_none_operands::at(tmp_1);
-    auto held = std::pair<Any, Any>{at_1, dynamic_none_operands::at(py::box(Int(8)))};
-            SNK_KEEP(held); SNK_GC();
-    auto& [unpacked120, unpacked120_2] = held;
-    py::dyn::setitem(q->xs, py::box(Int(0)), unpacked120);  SNK_CHECK_GC(120);
-    py::dyn::setitem(q->xs, py::box(Int(1)), unpacked120_2);  SNK_CHECK_GC(120);
+    Any unpacked120 = dynamic_none_operands::at(tmp_1);  SNK_KEEP(unpacked120);
+    Any unpacked120_2 = dynamic_none_operands::at(py::box(Int(8)));
+            SNK_KEEP(unpacked120_2); SNK_GC();
+    py::dyn::setitem(q->xs, py::box(Int(0)), unpacked120);
+            SNK_DROP(unpacked120); SNK_CHECK_GC(120);
+    py::dyn::setitem(q->xs, py::box(Int(1)), unpacked120_2);
+            SNK_DROP(unpacked120_2); SNK_CHECK_GC(120);
     return q->xs;
 }
 

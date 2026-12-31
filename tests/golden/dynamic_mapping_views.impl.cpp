@@ -72,7 +72,7 @@ void ordered()
                     (Any) tmp_12, (Any) held49_2, (Any) tmp_13, (Any) tmp_14, (Any) held49_3,
                     (str) held49_4, (Any) item50_8, (Any) a, (Any) b, (Any) items_2,
                     (py::dyn::Loop) loop_2, (Int) count51_21, (Any) counted51_21, (Any) items_3,
-                    (py::dyn::Loop) loop_3, (py::shadow::ErasedWide) held, (Int) n, (Any) values_5,
+                    (py::dyn::Loop) loop_3, (Any) unpacked51_2, (Int) n, (Any) values_5,
                     (Any) held52, (Any) values_6, (Any) held52_2, (Any) keys_2, (Any) values_7,
                     (Any) tmp_15, (Any) held52_3, (Any) tmp_16, (Any) tmp_17),
                     ((Any) held53, (Any) tmp_18, (Any) held53_2, (Any) tmp_19, (Any) tmp_20,
@@ -204,12 +204,12 @@ void ordered()
     Any items_3 = od->items();  SNK_KEEP(items_3); SNK_CHECK(51);
     py::dyn::Loop loop_3 = py::dyn::loop(items_3);  SNK_KEEP(loop_3); SNK_CHECK_GC(51);
     while (loop_3.next(counted51_21)) {  SNK_KEEP(counted51_21); SNK_GC_POLL(51);
-        auto held = std::pair<Int, Any>{count51_21, counted51_21};  SNK_KEEP(held);
-        auto& [unpacked51, unpacked51_2] = held;
+        Int unpacked51 = count51_21;
+        Any unpacked51_2 = counted51_21;  SNK_KEEP(unpacked51_2);
         Int n = unpacked51;  SNK_KEEP(n);
         // L51: for n, (a, b) in enumerate(od.items()): print(n, a, b)
         std::pair<Any, Any> values_4 = py::dyn::as_pair(py::dyn::unpacked(unpacked51_2, 2));
-                SNK_CHECK(51);
+                SNK_DROP(unpacked51_2); SNK_CHECK(51);
         a = values_4.first;  SNK_KEEP(a);
         b = values_4.second;  SNK_KEEP(b);
         count51_21 += 1;  SNK_KEEP(count51_21);

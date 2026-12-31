@@ -8,7 +8,6 @@
 // A lexer and a precedence parser without hints: re, a deque, a table of lambdas.
 module;
 
-#include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -36,8 +35,9 @@ SNK_SMALL void Token::init_(Any kind, Any val, Any pos)
     SNK_DEF("__init__", 5, void);
 
     this->val = py::stored<Any>(this, Any());
-    std::tuple<Any, Any, Any> held = std::tuple<Any, Any, Any>{kind, val, pos};
-    auto& [unpacked5, unpacked5_2, unpacked5_3] = held;
+    Any unpacked5 = kind;
+    Any unpacked5_2 = val;
+    Any unpacked5_3 = pos;
     this->kind = py::stored<Any>(this, unpacked5);
     this->val = py::stored<Any>(this, unpacked5_2);
     this->pos = py::stored<Any>(this, unpacked5_3);

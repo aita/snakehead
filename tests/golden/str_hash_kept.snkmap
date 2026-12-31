@@ -1364,52 +1364,52 @@ g 6264
 g 6268
 6269 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file str_hash_kept.cppm str_hash_kept.py
-27 15 class Same:
+26 15 class Same:
 file str_hash_kept.impl.cpp str_hash_kept.py
-25 18 def __init__(self, text):
-27 19 self.text = text
-31 21 def __hash__(self):
-37 22 return hash(self.text)
-f 32 41 21 __hash__
-44 24 def __eq__(self, other):
-50 25 return isinstance(other, str) and other == self.text
-f 45 56 24 __eq__
-59 6 def grown(n: int) -> str:
-64 7 s = "k"
-70 8 for i in range(n):
-82 9 s += str(i % 10)
-85 10 if hash(s) != hash("k" + "0123456789"[: i + 1]):
-91 11 print("wrong", i)
-99 9 s += str(i % 10)
-102 10 if hash(s) != hash("k" + "0123456789"[: i + 1]):
-108 11 print("wrong", i)
-113 12 return s
-f 60 114 6 grown
-117 28 def main() -> None:
-122 29 s = "alphabet"
-135 30 first = hash(s)
-140 31 print(first == hash(s), first == hash("alpha" + "bet"), hash(s[:5]) == hash("alpha"), hash(s[5:]) == hash("bet"))
-160 32 print(len(s), len(s[1:]), s[-1], len(""), hash("") == hash(s[:0]))
-172 33 print(grown(10))
-174 35 for t in ["", "a", "\x7f", "\x80", "é", "naïve", "日本語", "x" * 200, "é" * 200]:
-179 36 h = hash(t)
-184 37 print(len(t), h == hash(t), h == hash(t[:1] + t[1:]), t[-1:] == t[len(t) - 1 :] if t else True)
-199 38 d = {}
-200 39 for i, w in enumerate("one two three two one naïve naïve".split()):
-209 40 d[w] = d.get(w, 0) + i
-216 41 print(d)
-218 42 d[Same("two")] = 100   # (found by the str's hash, and its __eq__)
-222 43 print(d["two"], d[Same("one")], len(d), Same("naïve") in d, "tw" + "o" in d)
-232 44 print({"b", "a", "c"} == set("cab"), frozenset(["ab", "cd"]) == frozenset(["cd", "a" + "b"]))
-250 45 sys.stdout.flush()
-f 118 253 28 main
-256 3 import sys
-262 48 main()
-f 257 263 1 <module>
-267 3 import sys
-g 310
-311 3 import sys
-g 314
-315 3 import sys
-g 317
-318 3 import sys
+24 18 def __init__(self, text):
+26 19 self.text = text
+30 21 def __hash__(self):
+36 22 return hash(self.text)
+f 31 40 21 __hash__
+43 24 def __eq__(self, other):
+49 25 return isinstance(other, str) and other == self.text
+f 44 55 24 __eq__
+58 6 def grown(n: int) -> str:
+63 7 s = "k"
+69 8 for i in range(n):
+81 9 s += str(i % 10)
+84 10 if hash(s) != hash("k" + "0123456789"[: i + 1]):
+90 11 print("wrong", i)
+98 9 s += str(i % 10)
+101 10 if hash(s) != hash("k" + "0123456789"[: i + 1]):
+107 11 print("wrong", i)
+112 12 return s
+f 59 113 6 grown
+116 28 def main() -> None:
+121 29 s = "alphabet"
+133 30 first = hash(s)
+138 31 print(first == hash(s), first == hash("alpha" + "bet"), hash(s[:5]) == hash("alpha"), hash(s[5:]) == hash("bet"))
+158 32 print(len(s), len(s[1:]), s[-1], len(""), hash("") == hash(s[:0]))
+170 33 print(grown(10))
+172 35 for t in ["", "a", "\x7f", "\x80", "é", "naïve", "日本語", "x" * 200, "é" * 200]:
+177 36 h = hash(t)
+182 37 print(len(t), h == hash(t), h == hash(t[:1] + t[1:]), t[-1:] == t[len(t) - 1 :] if t else True)
+197 38 d = {}
+198 39 for i, w in enumerate("one two three two one naïve naïve".split()):
+207 40 d[w] = d.get(w, 0) + i
+214 41 print(d)
+216 42 d[Same("two")] = 100   # (found by the str's hash, and its __eq__)
+220 43 print(d["two"], d[Same("one")], len(d), Same("naïve") in d, "tw" + "o" in d)
+230 44 print({"b", "a", "c"} == set("cab"), frozenset(["ab", "cd"]) == frozenset(["cd", "a" + "b"]))
+248 45 sys.stdout.flush()
+f 117 251 28 main
+254 3 import sys
+260 48 main()
+f 255 261 1 <module>
+265 3 import sys
+g 308
+309 3 import sys
+g 312
+313 3 import sys
+g 315
+316 3 import sys

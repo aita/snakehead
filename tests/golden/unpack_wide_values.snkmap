@@ -26,23 +26,23 @@ f 44 50 47 nested
 96 61 print(g.n, h.n, i.p.c, i.q.d, j.n)
 97 62 pairs = [(Node(7), NINE), (Node(8), NINE)]
 101 63 for k, (m, n) in enumerate(pairs):
-110 64 o = Node(k)
-111 65 print(k, m.n, n.a, o.n)
-113 66 q = {1: (Node(9), Pair(NINE, FOUR))}
-118 67 for r, (s, t) in q.items():
-125 68 u = Node(r)
-126 69 print(r, s.n, t.p.b, u.n)
-129 67 for r, (s, t) in q.items():
-131 70 v, w, x, y = Node(1), FOUR, FOUR, "s" + str(c.n)
-137 71 z = Node(2)
-138 72 print(v.n, w.a, x.b, y, z.n)
-140 73 print([(m.n, n.i, Node(5).n) for m, n in pairs])
-148 74 whole = (Node(3), NINE)
-150 75 held = Node(4)
-151 76 print(whole[0].n, whole[1].b, held.n)
-f 54 153 51 main
-156 39 NINE = Nine(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0)
-161 40 FOUR = Four(1.0, 2.0, 3.0, 4.0)
-163 79 main()
-f 157 164 1 <module>
-168 39 NINE = Nine(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0)
+109 64 o = Node(k)
+110 65 print(k, m.n, n.a, o.n)
+112 66 q = {1: (Node(9), Pair(NINE, FOUR))}
+117 67 for r, (s, t) in q.items():
+124 68 u = Node(r)
+125 69 print(r, s.n, t.p.b, u.n)
+128 67 for r, (s, t) in q.items():
+129 70 v, w, x, y = Node(1), FOUR, FOUR, "s" + str(c.n)
+135 71 z = Node(2)
+136 72 print(v.n, w.a, x.b, y, z.n)
+138 73 print([(m.n, n.i, Node(5).n) for m, n in pairs])
+146 74 whole = (Node(3), NINE)
+148 75 held = Node(4)
+149 76 print(whole[0].n, whole[1].b, held.n)
+f 54 151 51 main
+154 39 NINE = Nine(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0)
+159 40 FOUR = Four(1.0, 2.0, 3.0, 4.0)
+161 79 main()
+f 155 162 1 <module>
+166 39 NINE = Nine(1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0)

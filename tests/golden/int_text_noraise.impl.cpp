@@ -7,7 +7,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include "snakehead/check.hpp"
 
 module int_text_noraise;
@@ -111,8 +110,7 @@ Int counted(std::int64_t k)
 // L53: def bounded(n: int, xs: list[int], s: str) -> None:
 void bounded(Int n, list<Int> xs, str s)
 {
-    SNK_DEF("bounded", 53, void);
-    SNK_ROOTS(n, xs, s, (Int) counted55_16, (py::shadow::ErasedWide) held);
+    SNK_DEF("bounded", 53, void);  SNK_ROOTS(n, xs, s, (Int) counted55_16, (Int) i, (Int) x);
 
     py::print(py::format(py::format_int(n, "x")).slice(0, 5),
             py::format(py::format_int(n, "#b")).slice(0, 5),
@@ -120,8 +118,8 @@ void bounded(Int n, list<Int> xs, str s)
             SNK_DROP(s); SNK_CHECK_GC(54);
     std::int64_t count55_16 = 1;
     for (Int counted55_16 : xs) {  SNK_KEEP(counted55_16); SNK_GC_POLL(55);
-        auto held = std::pair<Int, Int>{count55_16, counted55_16};  SNK_KEEP(held);
-        auto& [i, x] = held;
+        Int i = py::small(count55_16);  SNK_KEEP(i);
+        Int x = counted55_16;  SNK_KEEP(x);
         count55_16 += 1;
         py::print(i, i.value() + 1, x == n);  SNK_CHECK(56);
     }

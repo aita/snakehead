@@ -144,59 +144,59 @@ l 200 201
 548 264 return _Streamed(stream, 3, False, True).write
 557 280 def _said(e: Exception) -> str:
 561 281 name, text = type(e).__name__, _safe_str(e)
-564 282 return f"{name}: {text}" if text else name
-568 285 def _sink_raised(e: Exception) -> None:
-572 286 _complain(0, f"a sink raised {_said(e)}; later errors of sinks are not shown")
-582 302 def tee(*sinks: tuple[int, Sink]) -> Sink:
-589 304 sink = _Tee(sinks).write
-591 305 parts = ""
-593 306 low = _NEVER
-595 307 for level, s in sinks:
-597 308 b = _known(s)
-598 309 if b.plan != 0:
-600 310 parts += f"{_level(level)}:{b.plan} "
-604 311 if b.low != _NEVER:
-605 312 low = min(low, max(_level(level), b.low))
-612 313 return _remember(sink, _tee_plan(parts), low)
-621 352 def configure(*, level: int | None = None, levels: dict[str, int] | None = None, sink: Sink | None = None, redact: list[str] | None = None,
-630 355 if values is not None:
-631 356 for k in values:
-634 357 if k in _OWN_KEYS:
-637 358 raise ValueError(f"log.configure(values=): {k} is a key of every record's own; name the value otherwise")
-643 356 for k in values:
-645 359 if redact is not None:
-647 360 _set_redact("".join([k.lower() + "\n" for k in redact]))
-656 361 if values is not None:
-657 362 _set_values(values)
-659 363 if level is not None:
-660 364 _set_level(level)
-662 365 if levels is not None:
-664 366 _set_levels("".join([f"{_level(n)}={name}\0" for name, n in levels.items()]))
-677 367 if sink is not None:
-678 368 b = _known(sink)
-679 369 _state.sink = sink
-680 370 _set_deliver(_deliver)
-681 371 _set_route(b.plan, b.low)
-687 374 def _deliver(values: dict[str, Any], logger: str, level: int, msg: str, file: str, line: int, func: str) -> None:
-693 375 if _enter_sink():
-694 376 try:
-695 377 thread = _thread()
-696 378 stack = _state.stacks.get(thread)
-699 379 sink = stack[-1] if stack is not None else _state.sink
-708 380 sink(Record(_now(), level, logger, msg, values, file, line, func, thread, "", "", ""))
-l 695 710
-711 382 _sink_raised(e)
-l 711 712
-713 384 _leave_sink()
-l 713 714
-723 464 def _untyped() -> None:
-729 465 raise TypeError("snakehead.log: a call that logs is made where the program is compiled, which needs the Logger's type: annotate it (x: log.Logger)")
-741 515 def _logger(name: str, values: dict[str, Any]) -> Logger:
-743 516 return Logger(name, values)
-747 185 _made: Final[list[_BuiltIn]] = []
-754 348 _state: Final = _State()
-756 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
-765 185 _made: Final[list[_BuiltIn]] = []
+563 282 return f"{name}: {text}" if text else name
+567 285 def _sink_raised(e: Exception) -> None:
+571 286 _complain(0, f"a sink raised {_said(e)}; later errors of sinks are not shown")
+581 302 def tee(*sinks: tuple[int, Sink]) -> Sink:
+588 304 sink = _Tee(sinks).write
+590 305 parts = ""
+592 306 low = _NEVER
+594 307 for level, s in sinks:
+596 308 b = _known(s)
+597 309 if b.plan != 0:
+599 310 parts += f"{_level(level)}:{b.plan} "
+603 311 if b.low != _NEVER:
+604 312 low = min(low, max(_level(level), b.low))
+611 313 return _remember(sink, _tee_plan(parts), low)
+620 352 def configure(*, level: int | None = None, levels: dict[str, int] | None = None, sink: Sink | None = None, redact: list[str] | None = None,
+629 355 if values is not None:
+630 356 for k in values:
+633 357 if k in _OWN_KEYS:
+636 358 raise ValueError(f"log.configure(values=): {k} is a key of every record's own; name the value otherwise")
+642 356 for k in values:
+644 359 if redact is not None:
+646 360 _set_redact("".join([k.lower() + "\n" for k in redact]))
+655 361 if values is not None:
+656 362 _set_values(values)
+658 363 if level is not None:
+659 364 _set_level(level)
+661 365 if levels is not None:
+663 366 _set_levels("".join([f"{_level(n)}={name}\0" for name, n in levels.items()]))
+676 367 if sink is not None:
+677 368 b = _known(sink)
+678 369 _state.sink = sink
+679 370 _set_deliver(_deliver)
+680 371 _set_route(b.plan, b.low)
+686 374 def _deliver(values: dict[str, Any], logger: str, level: int, msg: str, file: str, line: int, func: str) -> None:
+692 375 if _enter_sink():
+693 376 try:
+694 377 thread = _thread()
+695 378 stack = _state.stacks.get(thread)
+698 379 sink = stack[-1] if stack is not None else _state.sink
+707 380 sink(Record(_now(), level, logger, msg, values, file, line, func, thread, "", "", ""))
+l 694 709
+710 382 _sink_raised(e)
+l 710 711
+712 384 _leave_sink()
+l 712 713
+722 464 def _untyped() -> None:
+728 465 raise TypeError("snakehead.log: a call that logs is made where the program is compiled, which needs the Logger's type: annotate it (x: log.Logger)")
+740 515 def _logger(name: str, values: dict[str, Any]) -> Logger:
+742 516 return Logger(name, values)
+746 185 _made: Final[list[_BuiltIn]] = []
+753 348 _state: Final = _State()
+755 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
+764 185 _made: Final[list[_BuiltIn]] = []
 file log_inject.cppm log_inject.py
 0 62 main()
 32 6 class Out:
@@ -209,46 +209,46 @@ file log_inject.impl.cpp log_inject.py
 40 12 return len(s)
 44 18 def main() -> None:
 48 19 text, json = Out(), Out()
-61 20 log.configure(sink=log.tee((0, log.Text(text, time=False)), (0, log.Json(json))))
-78 21 for s in BAD:
-81 22 log.info(s, v=s, d={s: 1})
-92 23 log.logger(s).info("m")
-106 24 try:
-108 25 raise ValueError(s)
-l 107 109
-110 27 log.error("e", error=e)
-l 110 120
-123 28 lines = text.text.split("\n")
-124 30 print(len(lines) - 1, len(BAD) * 5, len(text.text.splitlines()), text.text.isascii())
-127 31 print(sum([1 for line in lines if line.startswith("  ")]), len(BAD) * 2)
-135 32 print(len(json.text.split("\n")) - 1, len(BAD) * 3)
-139 33 for line in lines:
-141 34 print(line)
-147 35 for line in json.text.split("\n"):
-150 36 if line:
-152 37 print(ascii_only(line[line.index(",") + 1:]))
-159 38 short_texts()
-f 45 160 18 main
-165 41 def short_texts() -> None:
-169 43 out = Out()
-175 44 log.configure(sink=log.Json(out))
-181 45 for n in range(19):
-184 46 whole = "abcdefghijklmnopqr"[:n]
-185 47 log.info(whole, v=whole)
-195 48 for at in range(n):
-198 49 for c in ("\n", '"', "\\", "\x1f", " ", "\x7f"):
-202 50 s = whole[:at] + c + whole[at + 1:]
-204 51 log.info(s, v=[s])
-226 52 for line in out.text.split("\n"):
-228 53 if line:
-230 54 print(ascii_only(line[line.index("msg"):line.index(",\"file")]))
-f 166 236 41 short_texts
-239 57 def ascii_only(s: str) -> str:
-244 58 return "".join([c if " " <= c <= "~" else f"<{ord(c):x}>" for c in s])
-f 240 259 57 ascii_only
-262 3 from snakehead import log
-270 15 BAD = ["a\nb", "\x1b[2J", "\r", "x\u2028y\u2029z", "\u0085", "\x00", "\x7f", "\u202e", chr(0xDC80), "\\n", "\ufeff", "a\u00a0b", "plain"]
-f 263 274 1 <module>
-278 3 from snakehead import log
-297 18 def main() -> None:
-302 62 main()
+58 20 log.configure(sink=log.tee((0, log.Text(text, time=False)), (0, log.Json(json))))
+75 21 for s in BAD:
+78 22 log.info(s, v=s, d={s: 1})
+89 23 log.logger(s).info("m")
+103 24 try:
+105 25 raise ValueError(s)
+l 104 106
+107 27 log.error("e", error=e)
+l 107 117
+120 28 lines = text.text.split("\n")
+121 30 print(len(lines) - 1, len(BAD) * 5, len(text.text.splitlines()), text.text.isascii())
+124 31 print(sum([1 for line in lines if line.startswith("  ")]), len(BAD) * 2)
+132 32 print(len(json.text.split("\n")) - 1, len(BAD) * 3)
+136 33 for line in lines:
+138 34 print(line)
+144 35 for line in json.text.split("\n"):
+147 36 if line:
+149 37 print(ascii_only(line[line.index(",") + 1:]))
+156 38 short_texts()
+f 45 157 18 main
+162 41 def short_texts() -> None:
+166 43 out = Out()
+172 44 log.configure(sink=log.Json(out))
+178 45 for n in range(19):
+181 46 whole = "abcdefghijklmnopqr"[:n]
+182 47 log.info(whole, v=whole)
+192 48 for at in range(n):
+195 49 for c in ("\n", '"', "\\", "\x1f", " ", "\x7f"):
+199 50 s = whole[:at] + c + whole[at + 1:]
+201 51 log.info(s, v=[s])
+223 52 for line in out.text.split("\n"):
+225 53 if line:
+227 54 print(ascii_only(line[line.index("msg"):line.index(",\"file")]))
+f 163 233 41 short_texts
+236 57 def ascii_only(s: str) -> str:
+241 58 return "".join([c if " " <= c <= "~" else f"<{ord(c):x}>" for c in s])
+f 237 256 57 ascii_only
+259 3 from snakehead import log
+267 15 BAD = ["a\nb", "\x1b[2J", "\r", "x\u2028y\u2029z", "\u0085", "\x00", "\x7f", "\u202e", chr(0xDC80), "\\n", "\ufeff", "a\u00a0b", "plain"]
+f 260 271 1 <module>
+275 3 from snakehead import log
+294 18 def main() -> None:
+299 62 main()

@@ -12,7 +12,6 @@ module;
 
 #include <string_view>
 #include <tuple>
-#include <utility>
 #include "snakehead/check.hpp"
 
 export module str_index_compare;

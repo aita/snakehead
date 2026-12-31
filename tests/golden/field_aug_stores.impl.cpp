@@ -11,7 +11,6 @@
 module;
 
 #include <string_view>
-#include <utility>
 #include "snakehead/check.hpp"
 
 module field_aug_stores;
@@ -55,11 +54,11 @@ void main()
     py::stack<Box> box_obj;
     py::stack<py::fn_object<fn<void()>, grow_closure_0>> grow_frame;
             SNK_ROOTS(box_obj, (py::stack<py::fn_object<fn<void()>, grow_closure_0>>) grow_frame,
-                    (py::shadow::ErasedWide) held, (py::Cell<str>*) text,
+                    (bytearray) ba, (list<Int>) l, (py::Cell<str>*) text,
                     (py::Cell<bytearray>*) data, (bytearray) alias);
     Box* box = py::init_rooted(box_obj.make());  SNK_CHECK_GC(21);
-    auto held = std::pair<bytearray, list<Int>>{box->ba, box->l};  SNK_KEEP(held);
-    auto& [ba, l] = held;
+    bytearray ba = box->ba;  SNK_KEEP(ba);
+    list<Int> l = box->l;  SNK_KEEP(l);
     box->s = py::stored<str>(box, box->s + str("b") * 2);  SNK_GC();
     box->b = py::stored<bytes>(box, box->b + py::bytes_literal<"y">());  SNK_GC();
     box->t = py::stored<tuple_of<Int>>(box, box->t + tuple_of<Int>{2, 3});  SNK_GC();
@@ -67,7 +66,7 @@ void main()
     box->ba += py::bytes_literal<"r">();  SNK_GC();
     box->l += list<Int>{2};  SNK_GC();
     py::print(box->s, box->b, box->t, box->fs.sorted());  SNK_CHECK_GC(29);
-    py::print(ba, l);  SNK_CHECK_GC(30);
+    py::print(ba, l);  SNK_DROP(ba, l); SNK_CHECK_GC(30);
     field_aug_stores::name += "n";
     field_aug_stores::name = py::stored_global<str>(field_aug_stores::name);
     field_aug_stores::parts.append(field_aug_stores::name);

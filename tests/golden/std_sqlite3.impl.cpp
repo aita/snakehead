@@ -1063,10 +1063,10 @@ void factories()
     SNK_ROOTS((::snk::sqlite3::Connection*) con, (::snk::sqlite3::Cursor*) before, (str) sql,
             (list<::snk::sqlite3::Row*>) kept, (Any) row, (::snk::sqlite3::Cursor*) execute_1,
             (::snk::sqlite3::Cursor_ZuZuiter_Zu*) Cursor_iter_1, (::snk::sqlite3::Row*) tmp_1,
-            (Any) _getitem_1, (::snk::sqlite3::Row*) tmp_2, (py::shadow::ErasedWide) held,
-            (Int) tmp_3, (str) tmp_4, (str) snk_u, (::snk::sqlite3::Row*) tmp_5, (Int) _len_1,
-            (::snk::sqlite3::Row*) tmp_6, (list<str>) keys_1, (::snk::sqlite3::Row*) tmp_7,
-            (str) show_1, (::snk::sqlite3::Row*) tmp_8, (str) show_2, (list<str>) comp, (Any) v,
+            (Any) key, (::snk::sqlite3::Row*) tmp_2, (Any) name, (Int) tmp_3, (str) tmp_4,
+            (str) snk_u, (::snk::sqlite3::Row*) tmp_5, (Int) _len_1, (::snk::sqlite3::Row*) tmp_6,
+            (list<str>) keys_1, (::snk::sqlite3::Row*) tmp_7, (str) show_1,
+            (::snk::sqlite3::Row*) tmp_8, (str) show_2, (list<str>) comp, (Any) v,
             (::snk::sqlite3::Row_ZuZuiter_Zu*) Row_iter_1, (list<Any>) missing, (Any) wrong,
             (::snk::sqlite3::Row*) tmp_11, (list<::snk::sqlite3::Row*>) comp_2,
             (::snk::sqlite3::Cursor*) execute_2, (list<Any>) fetchall_1, (Any) row_2,
@@ -1110,15 +1110,13 @@ void factories()
             // L344: key, name = row["ID"], row["name"]
             ::snk::sqlite3::Row* tmp_1 = py::unbox_object<::snk::sqlite3::Row>(row, nullptr);
                     SNK_KEEP(tmp_1); SNK_CHECK(344);
-            Any _getitem_1 = tmp_1->snk_u_ZuZugetitem_Zu(py::box(str("ID")));
-                    SNK_KEEP(_getitem_1); SNK_DROP(tmp_1); SNK_CHECK(344);
+            Any key = tmp_1->snk_u_ZuZugetitem_Zu(py::box(str("ID")));
+                    SNK_KEEP(key); SNK_DROP(tmp_1); SNK_CHECK(344);
+            // L344: key, name = row["ID"], row["name"]
             ::snk::sqlite3::Row* tmp_2 = py::unbox_object<::snk::sqlite3::Row>(row, nullptr);
                     SNK_KEEP(tmp_2); SNK_CHECK(344);
-            Any _getitem_2 = tmp_2->snk_u_ZuZugetitem_Zu(py::box(str("name")));
-                    SNK_DROP(tmp_2); SNK_CHECK(344);
-            auto held = std::pair<Any, Any>{_getitem_1, _getitem_2};
-                    SNK_KEEP(held); SNK_DROP(_getitem_1);
-            auto& [key, name] = held;
+            Any name = tmp_2->snk_u_ZuZugetitem_Zu(py::box(str("name")));
+                    SNK_KEEP(name); SNK_DROP(tmp_2); SNK_CHECK(344);
             if (py::any_is_int(key) && py::any_is_str(name)) {
                 // L346: print(key + 1, name.upper(), len(row), row.keys(), show(row[0]),
                 //         show(row[-2]), [show(v) for v in row][:2])
@@ -1135,14 +1133,14 @@ void factories()
                         SNK_KEEP(keys_1); SNK_DROP(tmp_6); SNK_CHECK(346);
                 ::snk::sqlite3::Row* tmp_7 = py::unbox_object<::snk::sqlite3::Row>(row, nullptr);
                         SNK_KEEP(tmp_7); SNK_CHECK(346);
-                Any _getitem_3 = tmp_7->snk_u_ZuZugetitem_Zu(py::box(Int(0)));
+                Any _getitem_1 = tmp_7->snk_u_ZuZugetitem_Zu(py::box(Int(0)));
                         SNK_DROP(tmp_7); SNK_CHECK(346);
-                str show_1 = std_sqlite3::show(_getitem_3);  SNK_KEEP(show_1); SNK_CHECK(346);
+                str show_1 = std_sqlite3::show(_getitem_1);  SNK_KEEP(show_1); SNK_CHECK(346);
                 ::snk::sqlite3::Row* tmp_8 = py::unbox_object<::snk::sqlite3::Row>(row, nullptr);
                         SNK_KEEP(tmp_8); SNK_CHECK(346);
-                Any _getitem_4 = tmp_8->snk_u_ZuZugetitem_Zu(py::box(Int(-2)));
+                Any _getitem_2 = tmp_8->snk_u_ZuZugetitem_Zu(py::box(Int(-2)));
                         SNK_DROP(tmp_8); SNK_CHECK(346);
-                str show_2 = std_sqlite3::show(_getitem_4);  SNK_KEEP(show_2); SNK_CHECK(346);
+                str show_2 = std_sqlite3::show(_getitem_2);  SNK_KEEP(show_2); SNK_CHECK(346);
                 list<str> comp;  SNK_KEEP(comp);
                 Any v;  SNK_KEEP(v);
                 ::snk::sqlite3::Row* tmp_9 = py::unbox_object<::snk::sqlite3::Row>(row, nullptr);
@@ -1162,6 +1160,7 @@ void factories()
                 py::print(tmp_3 + 1, snk_u, _len_1, keys_1, show_1, show_2, snk_u_1);
                         SNK_DROP(keys_1, show_1, show_2, snk_u); SNK_CHECK(346);
             }
+                    SNK_DROP(key, name);
             // L347: kept.append(row)
             ::snk::sqlite3::Row* tmp_10 = py::unbox_object<::snk::sqlite3::Row>(row, nullptr);
                     SNK_CHECK(347);
@@ -1174,9 +1173,9 @@ void factories()
                     ::snk::sqlite3::Row* tmp_11 =
                             py::unbox_object<::snk::sqlite3::Row>(row, nullptr);
                             SNK_KEEP(tmp_11); SNK_CHECK(351);
-                    Any _getitem_5 = tmp_11->snk_u_ZuZugetitem_Zu(wrong);
+                    Any _getitem_3 = tmp_11->snk_u_ZuZugetitem_Zu(wrong);
                             SNK_DROP(tmp_11); SNK_CHECK(351);
-                    str show_4 = std_sqlite3::show(_getitem_5);  SNK_CHECK(351);
+                    str show_4 = std_sqlite3::show(_getitem_3);  SNK_CHECK(351);
                     py::print(show_4);  SNK_CHECK(351);
                 } SNK_EXCEPT(IndexError, e) {
                     // L353: print(e)

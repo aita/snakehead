@@ -13,7 +13,6 @@
 module;
 
 #include <cstdint>
-#include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -479,15 +478,19 @@ void new_spellings()
 {
     SNK_DEF("new_spellings", 116, void);
 
-    auto held = std::tuple<list<Int>, Int, list<Int>, Int>{list<Int>{1, 2}, 5, list<Int>{3}, 6};
-    auto& [snk_u_snk_h_comp_120_8, snk_u_snk_h_v_x_120_8, snk_u_ZuZusnk_comp_120_8,
-            snk_u_ZuZusnk_v_x_120_8] = held;
+    list<Int> snk_u_snk_h_comp_120_8{1, 2};
+    Int snk_u_snk_h_v_x_120_8 = 5;
+    list<Int> snk_u_ZuZusnk_comp_120_8{3};
+    Int snk_u_ZuZusnk_v_x_120_8 = 6;
     list<Int> xs{1, 2, 3};
     list<Int> comp;
-    for (Int x : xs) {  SNK_GC_WITH(held, xs, comp, x); SNK_POLL(120);
+    for (Int x : xs) {
+                SNK_GC_WITH(snk_u_snk_h_comp_120_8, snk_u_snk_h_v_x_120_8, snk_u_ZuZusnk_comp_120_8,
+                        snk_u_ZuZusnk_v_x_120_8, xs, comp, x);
+                SNK_POLL(120);
         comp.append(x + 1);
     }
-    list<Int> r = comp;  SNK_ROOTS((py::shadow::ErasedWide) held); SNK_KEEP(held);
+    list<Int> r = comp;
     py::print(r, snk_u_snk_h_comp_120_8, snk_u_snk_h_v_x_120_8, snk_u_ZuZusnk_comp_120_8,
             snk_u_ZuZusnk_v_x_120_8);  SNK_CHECK_GC(121);
 }
@@ -533,7 +536,8 @@ void nested_parts(list<list<Int>> xs)
 {
     SNK_DEF("nested_parts", 153, void);
 
-    auto [_item_156_14, _matched_155_4] = std::pair<str, str>{"o", "m"};
+    str _item_156_14 = "o";
+    str _matched_155_4 = "m";
     bool matched = false;
     if (py::len(xs) == 2) {
         list<Int> part_item = xs.unchecked(0);

@@ -8,7 +8,6 @@ module;
 
 #include <cstdint>
 #include <string_view>
-#include <utility>
 #include "snakehead/check.hpp"
 
 module int_huge_positions;
@@ -39,15 +38,12 @@ void bounds(Int n)
 {
     SNK_DEF("bounds", 11, void);
 
-    auto held = std::pair<str, str>{"abcab", "é漢字é漢"};
-    auto& [s, t] = held;
+    str s = "abcab";
+    str t = "é漢字é漢";
     list<Int> xs{1, 2, 3, 1};
-            SNK_ROOTS(n, (py::shadow::ErasedWide) held, (list<Int>) xs,
-                    (py::shadow::ErasedWide) held_2, (list<Int>) ys);
-            SNK_KEEP(held, xs);
-    auto held_2 = std::pair<bytes, bytearray>{py::bytes_literal<"abcab">(),
-            bytearray::of_view(py::bytes_literal<"abcab">())};  SNK_KEEP(held_2); SNK_GC();
-    auto& [b, ba] = held_2;
+    bytes b = py::bytes_literal<"abcab">();
+            SNK_ROOTS(n, s, t, xs, b, (bytearray) ba, (list<Int>) ys);
+    bytearray ba = bytearray::of_view(py::bytes_literal<"abcab">());  SNK_KEEP(ba); SNK_GC();
     // L15: print(s[n:], s[:n], s[1:n], s[n:3], t[n:], t[:n], t[1:n], t[n:3], s[n:n], t[::n],
     //         s[n::-1], s[:n:-1])
     str snk_u = s.slice(n, py::len(s));  SNK_GC_WITH(snk_u);
@@ -108,13 +104,13 @@ void bounds(Int n)
     py::print(s.find("a", n), s.find("b", 0, n), s.rfind("a", n), s.rfind("a", 0, n),
             s.count("a", n), s.count("a", 0, n));  SNK_CHECK_GC(18);
     py::print(t.find("é", n), t.find("漢", 0, n), t.rfind("é", n), t.rfind("é", 0, n),
-            t.count("é", n), t.count("é", 0, n));  SNK_CHECK_GC(19);
+            t.count("é", n), t.count("é", 0, n));  SNK_DROP(t); SNK_CHECK_GC(19);
     py::print(s.startswith("a", n), s.startswith("a", 0, n), s.endswith("b", n),
-            s.endswith("b", 0, n));  SNK_GC();
+            s.endswith("b", 0, n));  SNK_DROP(s); SNK_GC();
     py::print(b.find(py::bytes_literal<"a">(), n), b.find(py::bytes_literal<"b">(), 0, n),
             b.count(py::bytes_literal<"a">(), n), b.startswith(py::bytes_literal<"a">(), n),
             b.endswith(py::bytes_literal<"b">(), 0, n), ba.find(py::bytes_literal<"a">(), n));
-            SNK_CHECK_GC(21);
+            SNK_DROP(b); SNK_CHECK_GC(21);
     list<Int> ys = xs.slice(0, py::int_constant<std::int64_t{9223372036854775807}>());
             SNK_KEEP(ys); SNK_DROP(xs); SNK_GC();
     ys.set_slice(n, nullptr, list<Int>{7});  SNK_CHECK_GC(23);
@@ -126,7 +122,7 @@ void bounds(Int n)
     ba.set_slice(n, nullptr, py::bytes_literal<"xy">());  SNK_CHECK_GC(29);
     py::print(ba);  SNK_GC();
     ba.erase_slice(nullptr, n);  SNK_DROP(n); SNK_CHECK_GC(31);
-    py::print(ba);  SNK_GC();
+    py::print(ba);  SNK_DROP(ba); SNK_GC();
 }
 
 // L35: def attempt(k: int, n: int) -> None:
@@ -134,16 +130,13 @@ void attempt(Int k, Int n)
 {
     SNK_DEF("attempt", 35, void);
 
-    auto held = std::pair<str, str>{"abcab", "é漢字é漢"};
-    auto& [s, t] = held;
+    str s = "abcab";
+    str t = "é漢字é漢";
     list<Int> xs{1, 2, 3, 1};
-            SNK_ROOTS(k, n, (py::shadow::ErasedWide) held, (list<Int>) xs,
-                    (py::shadow::ErasedWide) held_2, (Int) tmp_20, (str) tmp_22, (str) tmp_23,
+    bytes b = py::bytes_literal<"abcab">();
+            SNK_ROOTS(k, n, s, t, xs, b, (bytearray) ba, (Int) tmp_20, (str) tmp_22, (str) tmp_23,
                     (str) tmp_24, (str) tmp_25);
-            SNK_KEEP(held, xs);
-    auto held_2 = std::pair<bytes, bytearray>{py::bytes_literal<"abcab">(),
-            bytearray::of_view(py::bytes_literal<"abcab">())};  SNK_KEEP(held_2); SNK_GC();
-    auto& [b, ba] = held_2;
+    bytearray ba = bytearray::of_view(py::bytes_literal<"abcab">());  SNK_KEEP(ba); SNK_GC();
     if (k == 0) {
         // L40: print(s[n])
         str item_1{};
@@ -319,7 +312,7 @@ void attempt(Int k, Int n)
         str tmp_23 = py::percent_chr(n);  SNK_KEEP(tmp_23); SNK_CHECK_GC(133);
         py::print(py::format(tmp_23));  SNK_DROP(tmp_23); SNK_CHECK_GC(133);
     } else if (k == 46) {
-        ba *= n;  SNK_KEEP(held_2); SNK_CHECK_GC(135);
+        ba *= n;  SNK_KEEP(ba); SNK_CHECK_GC(135);
         py::print(ba);  SNK_GC();
     } else if (k == 47) {
         // L138: print(f"{1.5:.{n}f}")

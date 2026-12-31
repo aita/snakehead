@@ -1677,49 +1677,49 @@ l 6639 6643
 6676 2806 for i, c in enumerate(mode):
 6686 2807 if c not in "rwxabt+" or c in mode[:i]:
 6688 2808 raise ValueError(f"invalid mode: {mode!r}")
-6693 2809 binary = "b" in mode
-6694 2810 if binary and "t" in mode:
-6696 2811 raise ValueError("can't have text and binary mode at once")
-6701 2812 if len([c for c in mode if c in "rwxa"]) > 1:
-6712 2813 raise ValueError("must have exactly one of create/read/write/append mode")
-6715 2814 if binary and encoding is not None:
-6717 2815 raise ValueError("binary mode doesn't take an encoding argument")
-6720 2816 if binary and errors is not None:
-6722 2817 raise ValueError("binary mode doesn't take an errors argument")
-6725 2818 if binary and newline is not None:
-6727 2819 raise ValueError("binary mode doesn't take a newline argument")
-6730 2820 if buffering == 0 and not binary:
-6732 2821 raise ValueError("can't have unbuffered text I/O")
-6735 2822 raw = FileIO(file, mode.replace("t", ""), closefd)
-6737 2823 if buffering == 0:
-6738 2824 return raw
-6741 2825 if not binary:
-6743 2826 line_buffering = buffering == 1 or (buffering < 0 and raw.isatty())
-6754 2827 try:
-6757 2828 f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
-l 6755 6763
-6764 2830 raw.close()
-6766 2831 raise
-l 6764 6767
-6768 2832 f.mode = mode
-6769 2833 return f
-6773 2834 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
-6775 2835 if "+" in mode:
-6777 2836 return BufferedRandom(raw, size)
-6782 2837 if "r" in mode:
-6784 2838 return BufferedReader(raw, size)
-6790 2839 return BufferedWriter(raw, size)
-6819 2869 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-6828 2892 if closefd and isinstance(file, str):
-6831 2893 return open_dynamic(file, mode, buffering, encoding, errors, newline)
-6839 2894 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
-6846 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-6848 2648 _stdin: TextIOWrapper | None = None
-6849 2649 _stdout: TextIOWrapper | None = None
-6850 2650 _stderr: TextIOWrapper | None = None
-6852 2701 _stdout_now: TextIOBase | None = None
-6853 2702 _stderr_now: TextIOBase | None = None
-6858 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+6694 2809 binary = "b" in mode
+6695 2810 if binary and "t" in mode:
+6697 2811 raise ValueError("can't have text and binary mode at once")
+6702 2812 if len([c for c in mode if c in "rwxa"]) > 1:
+6713 2813 raise ValueError("must have exactly one of create/read/write/append mode")
+6716 2814 if binary and encoding is not None:
+6718 2815 raise ValueError("binary mode doesn't take an encoding argument")
+6721 2816 if binary and errors is not None:
+6723 2817 raise ValueError("binary mode doesn't take an errors argument")
+6726 2818 if binary and newline is not None:
+6728 2819 raise ValueError("binary mode doesn't take a newline argument")
+6731 2820 if buffering == 0 and not binary:
+6733 2821 raise ValueError("can't have unbuffered text I/O")
+6736 2822 raw = FileIO(file, mode.replace("t", ""), closefd)
+6738 2823 if buffering == 0:
+6739 2824 return raw
+6742 2825 if not binary:
+6744 2826 line_buffering = buffering == 1 or (buffering < 0 and raw.isatty())
+6755 2827 try:
+6758 2828 f = TextIOWrapper(_buffered(raw, mode, buffering), encoding, errors, newline, line_buffering)
+l 6756 6764
+6765 2830 raw.close()
+6767 2831 raise
+l 6765 6768
+6769 2832 f.mode = mode
+6770 2833 return f
+6774 2834 size = buffering if buffering > 1 else DEFAULT_BUFFER_SIZE
+6776 2835 if "+" in mode:
+6778 2836 return BufferedRandom(raw, size)
+6783 2837 if "r" in mode:
+6785 2838 return BufferedReader(raw, size)
+6791 2839 return BufferedWriter(raw, size)
+6820 2869 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+6829 2892 if closefd and isinstance(file, str):
+6832 2893 return open_dynamic(file, mode, buffering, encoding, errors, newline)
+6840 2894 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
+6847 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+6849 2648 _stdin: TextIOWrapper | None = None
+6850 2649 _stdout: TextIOWrapper | None = None
+6851 2650 _stderr: TextIOWrapper | None = None
+6853 2701 _stdout_now: TextIOBase | None = None
+6854 2702 _stderr_now: TextIOBase | None = None
+6859 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
 40 29 class float_info:
 file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
@@ -1748,78 +1748,78 @@ file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
 93 24 _sys_platform: str = _platform()
 file errno_.cppm ../../stdlib/errno.py
 file errno_.impl.cpp ../../stdlib/errno.py
-1583 21 EPERM = lib.sys_errno(0)
-1595 22 ENOENT = lib.sys_errno(1)
-1599 23 ESRCH = lib.sys_errno(2)
-1603 24 EINTR = lib.sys_errno(3)
-1607 25 EIO = lib.sys_errno(4)
-1611 26 ENXIO = lib.sys_errno(5)
-1615 27 E2BIG = lib.sys_errno(6)
-1619 28 ENOEXEC = lib.sys_errno(7)
-1623 29 EBADF = lib.sys_errno(8)
-1627 30 ECHILD = lib.sys_errno(9)
-1631 31 EAGAIN = lib.sys_errno(10)
-1635 32 ENOMEM = lib.sys_errno(11)
-1639 33 EACCES = lib.sys_errno(12)
-1643 34 EFAULT = lib.sys_errno(13)
-1647 35 EBUSY = lib.sys_errno(14)
-1651 36 EEXIST = lib.sys_errno(15)
-1655 37 EXDEV = lib.sys_errno(16)
-1659 38 ENODEV = lib.sys_errno(17)
-1663 39 ENOTDIR = lib.sys_errno(18)
-1667 40 EISDIR = lib.sys_errno(19)
-1671 41 EINVAL = lib.sys_errno(20)
-1675 42 ENFILE = lib.sys_errno(21)
-1679 43 EMFILE = lib.sys_errno(22)
-1683 44 ENOTTY = lib.sys_errno(23)
-1687 45 EFBIG = lib.sys_errno(24)
-1691 46 ENOSPC = lib.sys_errno(25)
-1695 47 ESPIPE = lib.sys_errno(26)
-1699 48 EROFS = lib.sys_errno(27)
-1703 49 EMLINK = lib.sys_errno(28)
-1707 50 EPIPE = lib.sys_errno(29)
-1711 51 EDOM = lib.sys_errno(30)
-1715 52 ERANGE = lib.sys_errno(31)
-1719 53 EDEADLK = lib.sys_errno(32)
-1723 54 ENAMETOOLONG = lib.sys_errno(33)
-1727 55 ENOLCK = lib.sys_errno(34)
-1731 56 ENOSYS = lib.sys_errno(35)
-1735 57 ENOTEMPTY = lib.sys_errno(36)
-1739 58 EILSEQ = lib.sys_errno(37)
-1743 59 EWOULDBLOCK = lib.sys_errno(38)
-1747 60 EINPROGRESS = lib.sys_errno(39)
-1751 61 EALREADY = lib.sys_errno(40)
-1755 62 ENOTSOCK = lib.sys_errno(41)
-1759 63 EDESTADDRREQ = lib.sys_errno(42)
-1763 64 EMSGSIZE = lib.sys_errno(43)
-1767 65 EPROTOTYPE = lib.sys_errno(44)
-1771 66 ENOPROTOOPT = lib.sys_errno(45)
-1775 67 EPROTONOSUPPORT = lib.sys_errno(46)
-1779 68 EOPNOTSUPP = lib.sys_errno(47)
-1783 69 EAFNOSUPPORT = lib.sys_errno(48)
-1787 70 EADDRINUSE = lib.sys_errno(49)
-1791 71 EADDRNOTAVAIL = lib.sys_errno(50)
-1795 72 ENETDOWN = lib.sys_errno(51)
-1799 73 ENETUNREACH = lib.sys_errno(52)
-1803 74 ENETRESET = lib.sys_errno(53)
-1807 75 ECONNABORTED = lib.sys_errno(54)
-1811 76 ECONNRESET = lib.sys_errno(55)
-1815 77 ENOBUFS = lib.sys_errno(56)
-1819 78 EISCONN = lib.sys_errno(57)
-1823 79 ENOTCONN = lib.sys_errno(58)
-1827 80 ETIMEDOUT = lib.sys_errno(59)
-1831 81 ECONNREFUSED = lib.sys_errno(60)
-1835 82 ELOOP = lib.sys_errno(61)
-1839 83 EHOSTUNREACH = lib.sys_errno(62)
-1843 84 ECANCELED = lib.sys_errno(63)
-1847 85 EOVERFLOW = lib.sys_errno(64)
-1851 86 ENOTSUP = lib.sys_errno(65)
-1855 87 EPROTO = lib.sys_errno(66)
-1859 88 EIDRM = lib.sys_errno(67)
-1863 89 ENOMSG = lib.sys_errno(68)
-1867 91 _names = """EPERM ENOENT ESRCH EINTR EIO ENXIO E2BIG ENOEXEC
-1872 101 errorcode = {lib.sys_errno(i): name for i, name in enumerate(_names)}
-1897 21 EPERM = lib.sys_errno(0)
+1582 21 EPERM = lib.sys_errno(0)
+1594 22 ENOENT = lib.sys_errno(1)
+1598 23 ESRCH = lib.sys_errno(2)
+1602 24 EINTR = lib.sys_errno(3)
+1606 25 EIO = lib.sys_errno(4)
+1610 26 ENXIO = lib.sys_errno(5)
+1614 27 E2BIG = lib.sys_errno(6)
+1618 28 ENOEXEC = lib.sys_errno(7)
+1622 29 EBADF = lib.sys_errno(8)
+1626 30 ECHILD = lib.sys_errno(9)
+1630 31 EAGAIN = lib.sys_errno(10)
+1634 32 ENOMEM = lib.sys_errno(11)
+1638 33 EACCES = lib.sys_errno(12)
+1642 34 EFAULT = lib.sys_errno(13)
+1646 35 EBUSY = lib.sys_errno(14)
+1650 36 EEXIST = lib.sys_errno(15)
+1654 37 EXDEV = lib.sys_errno(16)
+1658 38 ENODEV = lib.sys_errno(17)
+1662 39 ENOTDIR = lib.sys_errno(18)
+1666 40 EISDIR = lib.sys_errno(19)
+1670 41 EINVAL = lib.sys_errno(20)
+1674 42 ENFILE = lib.sys_errno(21)
+1678 43 EMFILE = lib.sys_errno(22)
+1682 44 ENOTTY = lib.sys_errno(23)
+1686 45 EFBIG = lib.sys_errno(24)
+1690 46 ENOSPC = lib.sys_errno(25)
+1694 47 ESPIPE = lib.sys_errno(26)
+1698 48 EROFS = lib.sys_errno(27)
+1702 49 EMLINK = lib.sys_errno(28)
+1706 50 EPIPE = lib.sys_errno(29)
+1710 51 EDOM = lib.sys_errno(30)
+1714 52 ERANGE = lib.sys_errno(31)
+1718 53 EDEADLK = lib.sys_errno(32)
+1722 54 ENAMETOOLONG = lib.sys_errno(33)
+1726 55 ENOLCK = lib.sys_errno(34)
+1730 56 ENOSYS = lib.sys_errno(35)
+1734 57 ENOTEMPTY = lib.sys_errno(36)
+1738 58 EILSEQ = lib.sys_errno(37)
+1742 59 EWOULDBLOCK = lib.sys_errno(38)
+1746 60 EINPROGRESS = lib.sys_errno(39)
+1750 61 EALREADY = lib.sys_errno(40)
+1754 62 ENOTSOCK = lib.sys_errno(41)
+1758 63 EDESTADDRREQ = lib.sys_errno(42)
+1762 64 EMSGSIZE = lib.sys_errno(43)
+1766 65 EPROTOTYPE = lib.sys_errno(44)
+1770 66 ENOPROTOOPT = lib.sys_errno(45)
+1774 67 EPROTONOSUPPORT = lib.sys_errno(46)
+1778 68 EOPNOTSUPP = lib.sys_errno(47)
+1782 69 EAFNOSUPPORT = lib.sys_errno(48)
+1786 70 EADDRINUSE = lib.sys_errno(49)
+1790 71 EADDRNOTAVAIL = lib.sys_errno(50)
+1794 72 ENETDOWN = lib.sys_errno(51)
+1798 73 ENETUNREACH = lib.sys_errno(52)
+1802 74 ENETRESET = lib.sys_errno(53)
+1806 75 ECONNABORTED = lib.sys_errno(54)
+1810 76 ECONNRESET = lib.sys_errno(55)
+1814 77 ENOBUFS = lib.sys_errno(56)
+1818 78 EISCONN = lib.sys_errno(57)
+1822 79 ENOTCONN = lib.sys_errno(58)
+1826 80 ETIMEDOUT = lib.sys_errno(59)
+1830 81 ECONNREFUSED = lib.sys_errno(60)
+1834 82 ELOOP = lib.sys_errno(61)
+1838 83 EHOSTUNREACH = lib.sys_errno(62)
+1842 84 ECANCELED = lib.sys_errno(63)
+1846 85 EOVERFLOW = lib.sys_errno(64)
+1850 86 ENOTSUP = lib.sys_errno(65)
+1854 87 EPROTO = lib.sys_errno(66)
+1858 88 EIDRM = lib.sys_errno(67)
+1862 89 ENOMSG = lib.sys_errno(68)
+1866 91 _names = """EPERM ENOENT ESRCH EINTR EIO ENXIO E2BIG ENOEXEC
+1871 101 errorcode = {lib.sys_errno(i): name for i, name in enumerate(_names)}
+1896 21 EPERM = lib.sys_errno(0)
 file snakehead_osbase.cppm ../../stdlib/snakehead_osbase.py
 465 22 class AllowMissing:
 477 40 class stat_result:
@@ -2706,118 +2706,118 @@ l 2367 2371
 2423 44 tempdir: str | None = None
 2428 19 import os
 file io_in_scope.cppm io_in_scope.py
-33 25 class Holder:
-46 31 class Outer:
-107 93 class Job:
-120 101 class Steps:
-137 83 def workdir() -> Iterator[str]:
-184 108 return lambda: d.name
+32 25 class Holder:
+45 31 class Outer:
+106 93 class Job:
+119 101 class Steps:
+136 83 def workdir() -> Iterator[str]:
+183 108 return lambda: d.name
 file io_in_scope.impl.cpp io_in_scope.py
-38 26 def __init__(self, path: str) -> None:
-43 27 self.file = open(path, "w")
-54 28 self.name = path
-f 39 55 26 __init__
-58 32 def __init__(self, path: str) -> None:
-63 33 self.holder = Holder(path)
-f 59 66 32 __init__
-69 102 def __init__(self, steps: Iterator[str]) -> None:
-71 103 self.steps = steps
-75 94 def __init__(self) -> None:
-80 95 self.dir = tempfile.TemporaryDirectory(dir=ROOT)
-f 76 87 94 __init__
-90 97 def path(self) -> str:
-92 98 return self.dir.name
-109 84 d = tempfile.TemporaryDirectory(dir=ROOT)
-120 85 yield d.name
-130 86 print("workdir's end", os.path.isdir(d.name))
-c 99 142 83 workdir
-170 13 def work() -> int:
-174 15 total = 0
-175 16 for i in range(200):
-177 17 total += len(bytes(1_000_000 + i))
-180 18 return total
-f 171 181 13 work
-184 21 def new_dir(prefix: str) -> tempfile.TemporaryDirectory[str]:
-189 22 return tempfile.TemporaryDirectory(prefix=prefix, dir=ROOT)
-f 185 195 21 new_dir
-198 36 def directory() -> None:
-204 37 d = new_dir("job")
-206 38 p = os.path.join(d.name, "x")
-214 39 with open(p, "w") as f:
-225 40 f.write("x")
-l 223 226
-227 41 work()
-229 42 print("directory", os.path.exists(p))
-f 199 233 36 directory
-236 45 def temporary() -> None:
-241 46 f = tempfile.NamedTemporaryFile(dir=ROOT)
-251 47 name = f.name
-252 48 work()
-254 49 print("temporary", os.path.exists(name))
-f 237 258 45 temporary
-261 52 def descriptor() -> None:
-269 53 log = open(ROOT + "/log.txt", "w")
-278 54 fd = log.fileno()
-279 55 work()
-284 56 with open(ROOT + "/db.txt", "w") as db:
-296 57 os.write(fd, b"to the log")
-297 58 work()
-298 59 db.write("db")
-l 294 299
-302 60 with open(ROOT + "/db.txt") as back:
-315 61 print("descriptor", back.read(), os.path.getsize(ROOT + "/log.txt"))
-l 312 320
-f 262 321 52 descriptor
-324 64 def parameter(f: io.TextIOWrapper) -> None:
-328 65 fd = f.fileno()
-330 66 work()
-332 67 print("parameter", os.fstat(fd).st_size)
-f 325 335 64 parameter
-338 70 def held() -> None:
-348 71 outer = Outer(ROOT + "/held.txt")
-350 72 fd = outer.holder.file.fileno()
-352 73 files = [open(ROOT + "/one.txt", "w"), open(ROOT + "/two.txt", "w")]
-373 74 fds = [f.fileno() for f in files]
-381 75 first, second = open(ROOT + "/three.txt", "w"), 3
-393 76 third = first.fileno()
-395 77 maybe: io.TextIOWrapper | None = open(ROOT + "/four.txt", "w")
-406 78 fourth = maybe.fileno() if maybe is not None else -1
-414 79 work()
-416 80 print("held", [os.fstat(n).st_size for n in [fd] + fds + [third, fourth]], second)
-f 339 425 70 held
-427 108 return lambda: d.name
-433 106 def maker() -> Callable[[], str]:
-437 107 d = tempfile.TemporaryDirectory(dir=ROOT)
-442 108 return lambda: d.name
-f 434 443 106 maker
-446 111 def indirect() -> None:
-451 112 g = workdir()
-455 113 p = next(g)
-457 114 named: Named = Job()
-459 115 q = named.path()
-460 116 call = maker()
-461 117 r = call()
-462 118 steps = Steps(workdir())
-463 119 s = next(steps.steps)
-464 120 work()
-466 121 print("indirect", [os.path.isdir(x) for x in [p, q, r, s]])
-f 447 477 111 indirect
-480 124 def main() -> None:
-484 125 os.makedirs(ROOT, exist_ok=True)
-486 126 directory()
-487 127 temporary()
-488 128 descriptor()
-490 129 parameter(open(ROOT + "/param.txt", "w"))
-501 130 held()
-502 131 indirect()
-f 481 503 124 main
-506 1 """An object whose finalizer is seen (a file, a temporary file or directory) is alive while its variable
-513 5 import os
-514 6 import tempfile
-516 10 ROOT = "build/io_in_scope.tmp"
-518 134 main()
-522 135 for name in sorted(os.listdir(ROOT)):
-532 136 if name.endswith(".txt"):
-535 137 os.remove(os.path.join(ROOT, name))
-f 507 546 1 <module>
-550 1 """An object whose finalizer is seen (a file, a temporary file or directory) is alive while its variable
+37 26 def __init__(self, path: str) -> None:
+42 27 self.file = open(path, "w")
+53 28 self.name = path
+f 38 54 26 __init__
+57 32 def __init__(self, path: str) -> None:
+62 33 self.holder = Holder(path)
+f 58 65 32 __init__
+68 102 def __init__(self, steps: Iterator[str]) -> None:
+70 103 self.steps = steps
+74 94 def __init__(self) -> None:
+79 95 self.dir = tempfile.TemporaryDirectory(dir=ROOT)
+f 75 86 94 __init__
+89 97 def path(self) -> str:
+91 98 return self.dir.name
+108 84 d = tempfile.TemporaryDirectory(dir=ROOT)
+119 85 yield d.name
+129 86 print("workdir's end", os.path.isdir(d.name))
+c 98 141 83 workdir
+169 13 def work() -> int:
+173 15 total = 0
+174 16 for i in range(200):
+176 17 total += len(bytes(1_000_000 + i))
+179 18 return total
+f 170 180 13 work
+183 21 def new_dir(prefix: str) -> tempfile.TemporaryDirectory[str]:
+188 22 return tempfile.TemporaryDirectory(prefix=prefix, dir=ROOT)
+f 184 194 21 new_dir
+197 36 def directory() -> None:
+203 37 d = new_dir("job")
+205 38 p = os.path.join(d.name, "x")
+213 39 with open(p, "w") as f:
+224 40 f.write("x")
+l 222 225
+226 41 work()
+228 42 print("directory", os.path.exists(p))
+f 198 232 36 directory
+235 45 def temporary() -> None:
+240 46 f = tempfile.NamedTemporaryFile(dir=ROOT)
+250 47 name = f.name
+251 48 work()
+253 49 print("temporary", os.path.exists(name))
+f 236 257 45 temporary
+260 52 def descriptor() -> None:
+268 53 log = open(ROOT + "/log.txt", "w")
+277 54 fd = log.fileno()
+278 55 work()
+283 56 with open(ROOT + "/db.txt", "w") as db:
+295 57 os.write(fd, b"to the log")
+296 58 work()
+297 59 db.write("db")
+l 293 298
+301 60 with open(ROOT + "/db.txt") as back:
+314 61 print("descriptor", back.read(), os.path.getsize(ROOT + "/log.txt"))
+l 311 319
+f 261 320 52 descriptor
+323 64 def parameter(f: io.TextIOWrapper) -> None:
+327 65 fd = f.fileno()
+329 66 work()
+331 67 print("parameter", os.fstat(fd).st_size)
+f 324 334 64 parameter
+337 70 def held() -> None:
+347 71 outer = Outer(ROOT + "/held.txt")
+349 72 fd = outer.holder.file.fileno()
+351 73 files = [open(ROOT + "/one.txt", "w"), open(ROOT + "/two.txt", "w")]
+372 74 fds = [f.fileno() for f in files]
+380 75 first, second = open(ROOT + "/three.txt", "w"), 3
+391 76 third = first.fileno()
+393 77 maybe: io.TextIOWrapper | None = open(ROOT + "/four.txt", "w")
+404 78 fourth = maybe.fileno() if maybe is not None else -1
+412 79 work()
+414 80 print("held", [os.fstat(n).st_size for n in [fd] + fds + [third, fourth]], second)
+f 338 423 70 held
+425 108 return lambda: d.name
+431 106 def maker() -> Callable[[], str]:
+435 107 d = tempfile.TemporaryDirectory(dir=ROOT)
+440 108 return lambda: d.name
+f 432 441 106 maker
+444 111 def indirect() -> None:
+449 112 g = workdir()
+453 113 p = next(g)
+455 114 named: Named = Job()
+457 115 q = named.path()
+458 116 call = maker()
+459 117 r = call()
+460 118 steps = Steps(workdir())
+461 119 s = next(steps.steps)
+462 120 work()
+464 121 print("indirect", [os.path.isdir(x) for x in [p, q, r, s]])
+f 445 475 111 indirect
+478 124 def main() -> None:
+482 125 os.makedirs(ROOT, exist_ok=True)
+484 126 directory()
+485 127 temporary()
+486 128 descriptor()
+488 129 parameter(open(ROOT + "/param.txt", "w"))
+499 130 held()
+500 131 indirect()
+f 479 501 124 main
+504 1 """An object whose finalizer is seen (a file, a temporary file or directory) is alive while its variable
+511 5 import os
+512 6 import tempfile
+514 10 ROOT = "build/io_in_scope.tmp"
+516 134 main()
+520 135 for name in sorted(os.listdir(ROOT)):
+530 136 if name.endswith(".txt"):
+533 137 os.remove(os.path.join(ROOT, name))
+f 505 544 1 <module>
+548 1 """An object whose finalizer is seen (a file, a temporary file or directory) is alive while its variable

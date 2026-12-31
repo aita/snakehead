@@ -178,9 +178,9 @@ void both(str name, Any get, Any plain, Any ops)
 
     Any item76_8;
             SNK_ROOTS(name, get, plain, item76_8, (py::dyn::Loop) loop_1,
-                    (py::shadow::ErasedWide) held_2, (Shop*) shop_1,
-                    (py::shadow::ErasedWide) held_3, (Any) held, (str) result_2, (str) one,
-                    (str) result_3, (str) two, (str) snk_u, (Any) tmp_4, (str) tmp_5, (str) seen_1);
+                    (py::shadow::ErasedWide) held_2, (Shop*) shop, (Any) own, (Any) held,
+                    (str) result_2, (str) one, (str) result_3, (str) two, (str) snk_u, (Any) tmp_3,
+                    (str) tmp_4, (str) seen_1);
     // L76: for op, f in ops:
     //          shop, own = Shop(), plain()
     //          held = get(shop)
@@ -192,34 +192,31 @@ void both(str name, Any get, Any plain, Any ops)
     while (loop_1.next(item76_8)) {  SNK_KEEP(item76_8); SNK_GC_POLL(76);
         auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item76_8, 2));  SNK_KEEP(held_2);
         auto& [op, f] = held_2;  SNK_CHECK(76);
-        // L77: shop, own = Shop(), plain()
-        Shop* shop_1 = py::init_rooted(py::make<Shop>());  SNK_KEEP(shop_1); SNK_CHECK(77);
-        Any tmp_1 = py::dyn::call(plain, {});  SNK_CHECK(77);
-        auto held_3 = std::pair<Shop*, Any>{shop_1, tmp_1};  SNK_KEEP(held_3); SNK_DROP(shop_1);
-        auto& [shop, own] = held_3;
+        Shop* shop = py::init_rooted(py::make<Shop>());  SNK_KEEP(shop); SNK_CHECK(77);
+        Any own = py::dyn::call(plain, {});  SNK_KEEP(own); SNK_CHECK(77);
         Any held = py::dyn::call(get, {py::box(shop)});  SNK_KEEP(held); SNK_CHECK(78);
         // L79: one = result(f, held) + " " + repr(held)
         str result_2 = dyn_typed_dict_changes::result(f, tuple_of<Any>{held});
                 SNK_KEEP(result_2); SNK_CHECK(79);
-        str tmp_2 = py::dyn::as_str(py::dyn::repr_text(held));  SNK_CHECK(79);
-        str one = py::format(result_2, " ", tmp_2);  SNK_KEEP(one); SNK_DROP(result_2);
+        str tmp_1 = py::dyn::as_str(py::dyn::repr_text(held));  SNK_CHECK(79);
+        str one = py::format(result_2, " ", tmp_1);  SNK_KEEP(one); SNK_DROP(result_2);
         // L80: two = result(f, own) + " " + repr(own)
         str result_3 = dyn_typed_dict_changes::result(f, tuple_of<Any>{own});
                 SNK_KEEP(result_3); SNK_CHECK(80);
-        str tmp_3 = py::dyn::as_str(py::dyn::repr_text(own));  SNK_CHECK(80);
-        str two = py::format(result_3, " ", tmp_3);  SNK_KEEP(two); SNK_DROP(result_3);
+        str tmp_2 = py::dyn::as_str(py::dyn::repr_text(own));  SNK_DROP(own); SNK_CHECK(80);
+        str two = py::format(result_3, " ", tmp_2);  SNK_KEEP(two); SNK_DROP(result_3);
         // L81: print(name, op, one if one == two else "differs: " + one + " and " + two,
         //         repr(get(shop)) in shop.seen(), get(shop) is held)
         str snk_u = one == two ? one : py::format("differs: ", one, " and ", two);
                 SNK_KEEP(snk_u); SNK_DROP(one, two);
-        Any tmp_4 = py::dyn::call(get, {py::box(shop)});  SNK_KEEP(tmp_4); SNK_CHECK(81);
-        str tmp_5 = py::dyn::as_str(py::dyn::repr_text(tmp_4));
-                SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK(81);
+        Any tmp_3 = py::dyn::call(get, {py::box(shop)});  SNK_KEEP(tmp_3); SNK_CHECK(81);
+        str tmp_4 = py::dyn::as_str(py::dyn::repr_text(tmp_3));
+                SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK(81);
         str seen_1 = shop->seen();  SNK_KEEP(seen_1); SNK_CHECK(81);
-        bool snk_u_1 = seen_1.contains(tmp_5);  SNK_DROP(seen_1, tmp_5);
-        Any tmp_6 = py::dyn::call(get, {py::box(shop)});  SNK_CHECK(81);
-        bool tmp_7 = py::dyn::is_same(tmp_6, held);  SNK_DROP(held); SNK_CHECK(81);
-        py::print(name, op, snk_u, snk_u_1, tmp_7);  SNK_DROP(snk_u); SNK_CHECK(81);
+        bool snk_u_1 = seen_1.contains(tmp_4);  SNK_DROP(seen_1, tmp_4);
+        Any tmp_5 = py::dyn::call(get, {py::box(shop)});  SNK_DROP(shop); SNK_CHECK(81);
+        bool tmp_6 = py::dyn::is_same(tmp_5, held);  SNK_DROP(held); SNK_CHECK(81);
+        py::print(name, op, snk_u, snk_u_1, tmp_6);  SNK_DROP(snk_u); SNK_CHECK(81);
     }
             SNK_DROP(get, loop_1, name, plain, item76_8); SNK_CHECK_GC(76);
 }
@@ -277,7 +274,7 @@ void main()
             SNK_ROOTS((py::stack<Shop>) shop_obj, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
                     (list<Int>) own90, (dict<str, double>) snk_u, (str) seen_1, (Item*) item_4,
                     (dict<str, Int>) given, (dict<str, Int>) item_6, (dict<str, Int>) item_7,
-                    (py::shadow::ErasedWide) held, (str) seen_2);
+                    (dict<str, Int>) words, (set<Int>) nums, (str) seen_2);
     // L85: both("words", lambda s: s.words, lambda: {"a": 1, "b": 2, "c": 3}, WORDS)
     Any tmp_1 = py::dyn::function(fn<Any(Any)>(lambda_closure_30{}),
             []() -> const py::dyn::FuncInfo* {
@@ -351,11 +348,10 @@ void main()
     SNK_REQUIRE(shop->nested.item("given", item_7), 102);  SNK_KEEP(item_7);
     py::print(given, item_6, py::same_object(item_7, given));
             SNK_DROP(given, item_6, item_7); SNK_CHECK_GC(102);
-    auto held = std::pair<dict<str, Int>, set<Int>>{dict<str, Int>{{"w", 1}}, set<Int>{1, 2}};
-            SNK_KEEP(held);
-    auto& [words, nums] = held;
-    auto held_2 = std::pair<dict<str, Int>, set<Int>>{words, nums};
-    auto& [unpacked105, unpacked105_2] = held_2;
+    dict<str, Int> words = dict<str, Int>{{"w", 1}};  SNK_KEEP(words);
+    set<Int> nums = set<Int>{1, 2};  SNK_KEEP(nums);
+    dict<str, Int> unpacked105 = words;
+    set<Int> unpacked105_2 = nums;
     shop->words = py::stored<dict<str, Int>>(shop, unpacked105);
     shop->nums = py::stored<set<Int>>(shop, unpacked105_2);
     words.set("x", 2);
@@ -363,7 +359,7 @@ void main()
     // L108: print(shop.seen(), shop.words is words, shop.nums is nums)
     str seen_2 = shop->seen();  SNK_KEEP(seen_2); SNK_CHECK(108);
     py::print(seen_2, py::same_object(shop->words, words), py::same_object(shop->nums, nums));
-            SNK_DROP(seen_2); SNK_CHECK_GC(108);
+            SNK_DROP(nums, seen_2, words); SNK_CHECK_GC(108);
 }
 
 Any lambda_closure_0::operator()(Any d)

@@ -8,7 +8,6 @@
 // A lexer and a precedence parser without hints: re, a deque, a table of lambdas.
 module;
 
-#include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
 

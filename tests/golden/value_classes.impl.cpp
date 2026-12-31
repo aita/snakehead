@@ -11,7 +11,6 @@ module;
 
 #include <cstdint>
 #include <string>
-#include <tuple>
 #include <type_traits>
 #include <utility>
 #include <variant>
@@ -311,7 +310,7 @@ void lists()
     }
     list<P> xs = comp;
     list<P> ys = xs.slice(2, 5);  SNK_GC_WITH(comp, xs, ys);
-            SNK_ROOTS(comp, xs, ys, (list<P>) zs, (list<P>) zs2, (py::shadow::ErasedWide) held,
+            SNK_ROOTS(comp, xs, ys, (list<P>) zs, (list<P>) zs2, (P) a, (P) b,
                     (std::pair<P, P>) values_1, (tuple_of<P>) t, (list<P>) unpacked171_4, (P) first,
                     (list<P>) rest, (P) p, (const P&) counted172_16, (std::pair<P, P>) item174_8,
                     (Iterator<std::pair<P, P>>*) generator_1, (P) q, (Iterator<P>*) generator_2,
@@ -330,12 +329,12 @@ void lists()
     xs.clear();  SNK_GC();
     zs.erase(0);  SNK_CHECK_GC(166);
     zs.set_slice(1, 3, ys);  SNK_CHECK_GC(167);
-    auto held = std::pair<P, P>{ys.unchecked(0), ys.unchecked(1)};
-    auto& [a, b] = held;
+    P a = ys.unchecked(0);
+    P b = ys.unchecked(1);
     // L169: a, b = b, a
     std::pair<P, P> values_1 = std::pair<P, P>{b, a};  SNK_KEEP(values_1);
-    a = values_1.first;
-    b = values_1.second;  SNK_KEEP(held);
+    a = values_1.first;  SNK_KEEP(a);
+    b = values_1.second;  SNK_KEEP(b);
     tuple_of<P> t = py::to_tuple(ys);  SNK_KEEP(t); SNK_GC();
     list<P> unpacked171_4 = zs2;  SNK_KEEP(unpacked171_4);
     if (py::len(unpacked171_4) < 1) {
@@ -393,7 +392,7 @@ void lists()
     }
             SNK_DROP(ws);
     py::print(snk_u, comp_2, big.x, py::len(t), first.x, py::len(rest), a.x, b.x);
-            SNK_DROP(big, first, rest, comp_2, t); SNK_CHECK_GC(183);
+            SNK_DROP(a, b, big, first, rest, comp_2, t); SNK_CHECK_GC(183);
     if (g != none) {
         py::print((*g).x);  SNK_CHECK_GC(185);
     }
@@ -476,9 +475,8 @@ void order()
     py::stack<Cell> cell_obj;
     list<Pt> xs{Pt{1}};
             SNK_ROOTS(cell_obj, xs, (Pt) p_1, (Pt) p_2, (Pt) p_3, (Pt) self_1, (Int) snk_u,
-                    (Pt) self_2, (Int) snk_u_1, (Pt) self_3, (Pt) item_3,
-                    (py::shadow::ErasedWide) held, (Pt) tmp_1, (py::shadow::ErasedWide) held_2,
-                    (const Pt&) p, (Pt) value_1);
+                    (Pt) self_2, (Int) snk_u_1, (Pt) self_3, (Pt) a, (Pt) b, (Pt) tmp_1,
+                    (py::shadow::ErasedWide) held, (const Pt&) p, (Pt) value_1);
     Cell* c = py::init(cell_obj.make(), Pt{1});  SNK_GC();
     // L229: show(xs[0], change(xs, c), xs[0])
     Pt p_1 = xs.unchecked(0);  SNK_KEEP(p_1);
@@ -509,18 +507,18 @@ void order()
     py::print(snk_u, snk_u_1, snk_u_2);  SNK_CHECK_GC(232);
     // L233: a, k, b = xs[0], change(xs, c), xs[0]
     Pt item_3{};
-    SNK_REQUIRE(xs.item(0, item_3), 233);  SNK_KEEP(item_3);
-    Int change_7 = value_classes::change(xs, c);  SNK_CHECK(233);
+    SNK_REQUIRE(xs.item(0, item_3), 233);
+    Pt a = item_3;  SNK_KEEP(a);
+    Int k = value_classes::change(xs, c);  SNK_CHECK(233);
+    // L233: a, k, b = xs[0], change(xs, c), xs[0]
     Pt item_4{};
     SNK_REQUIRE(xs.item(0, item_4), 233);
-    auto held = std::tuple<Pt, Int, Pt>{item_3, change_7, item_4};
-            SNK_KEEP(held); SNK_DROP(item_3);
-    auto& [a, k, b] = held;
-    py::print(a.n, k, b.n);  SNK_CHECK_GC(234);
+    Pt b = item_4;  SNK_KEEP(b);
+    py::print(a.n, k, b.n);  SNK_DROP(a, b); SNK_CHECK_GC(234);
     // L235: both = [xs[0], Pt(change(xs, c)), xs[0], c.p]
     Pt tmp_1 = xs.unchecked(0);  SNK_KEEP(tmp_1);
-    Int change_8 = value_classes::change(xs, c);  SNK_CHECK(235);
-    Pt pt_1 = Pt{change_8};
+    Int change_7 = value_classes::change(xs, c);  SNK_CHECK(235);
+    Pt pt_1 = Pt{change_7};
     Pt item_5{};
     SNK_REQUIRE(xs.item(0, item_5), 235);
     list<Pt> both{tmp_1, pt_1, item_5, c->p};  SNK_DROP(tmp_1);
@@ -531,27 +529,27 @@ void order()
     }
     py::print(comp);  SNK_CHECK_GC(236);
     {
-        auto&& held_2 = xs.slice(0, 2);  SNK_KEEP(held_2); SNK_GC();
-        for (const Pt& p : held_2) {  SNK_KEEP(p); SNK_GC_POLL(237);
+        auto&& held = xs.slice(0, 2);  SNK_KEEP(held); SNK_GC();
+        for (const Pt& p : held) {  SNK_KEEP(p); SNK_GC_POLL(237);
             // L238: print(p.n, change(xs, c), p.n)
-            Int change_9 = value_classes::change(xs, c);  SNK_CHECK(238);
-            py::print(p.n, change_9, p.n);  SNK_CHECK(238);
+            Int change_8 = value_classes::change(xs, c);  SNK_CHECK(238);
+            py::print(p.n, change_8, p.n);  SNK_CHECK(238);
         }
     }
     // L239: show(xs[0] if change(xs, c) > 0 else now, change(xs, c), xs[0])
-    Int change_10 = value_classes::change(xs, c);  SNK_CHECK(239);
+    Int change_9 = value_classes::change(xs, c);  SNK_CHECK(239);
     Pt value_1 = py::unset<Pt>();
-    if (change_10 > 0) {
+    if (change_9 > 0) {
         Pt item_6{};
         SNK_REQUIRE(xs.item(0, item_6), 239);
         value_1 = item_6;  SNK_KEEP(value_1);
     } else {
         value_1 = value_classes::now;  SNK_KEEP(value_1);
     }
-    Int change_11 = value_classes::change(xs, c);  SNK_CHECK(239);
+    Int change_10 = value_classes::change(xs, c);  SNK_CHECK(239);
     Pt item_7{};
     SNK_REQUIRE(xs.item(0, item_7), 239);
-    value_classes::show(value_1, change_11, item_7);  SNK_CHECK(239);
+    value_classes::show(value_1, change_10, item_7);  SNK_CHECK(239);
 }
 
 // L242: def main() -> None:
@@ -560,9 +558,9 @@ void main()
     SNK_DEF("main", 242, void);
     SNK_ROOTS((Body*) body, (Optional<Vec>) print_arg1, (list<Vec>) print_arg2, (str) print_text1,
             (Vec) unit_1, (Big) b, (list<Big>) kept, (Int) sum_of_comp,
-            (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
-            (list<Money>) print_arg2_2, (str) _str_1, (str) print_arg6, (str) _str_2,
-            (str) print_arg7, (str) print_text1_2, (Bare) s, (dict<str, Vec>) names, (Vec) item_5);
+            (py::shadow::ErasedWide) held, (Money) a, (Money) c, (list<Money>) print_arg2_2,
+            (str) _str_1, (str) print_arg6, (str) _str_2, (str) print_arg7, (str) print_text1_2,
+            (Bare) s, (dict<str, Vec>) names, (Vec) item_5);
 
     Body* body = py::init_rooted(py::make<Body>(), value_classes::ORIGIN);
             SNK_KEEP(body); SNK_CHECK(243);
@@ -625,8 +623,8 @@ void main()
     auto held = value_classes::pair(7);  SNK_KEEP(held);
     auto& [v, g] = held;  SNK_CHECK(257);
     py::print(v, g.n, g.eq_(Big{7, false}), g.eq_(Big{8, true}));  SNK_CHECK_GC(258);
-    auto held_2 = std::pair<Money, Money>{Money{250}, Money{99}};  SNK_KEEP(held_2);
-    auto& [a, c] = held_2;
+    Money a{250};  SNK_KEEP(a);
+    Money c{99};  SNK_KEEP(c);
     // L260: print(a, c, [a, c], a == c, a < c, c < a, f"{a} and {c!r}", str(a) + repr(c))
     list<Money> print_arg2_2{a, c};  SNK_KEEP(print_arg2_2);
     bool print_arg3_2 = a.eq_(c);  SNK_GC();
@@ -709,11 +707,11 @@ void main()
             SNK_KEEP(names); SNK_DROP(b);
     // L274: names["c"] = names["a"] + Vec(1.0, 1.0, 1.0)
     Vec item_4{};
-    SNK_REQUIRE(names.item("a", item_4), 274);
+    SNK_REQUIRE(names.item("a", item_4), 274);  SNK_DROP(a);
     names.set("c", item_4.operator+(Vec{1.0, 1.0, 1.0}));
     // L275: print(names["c"], len(names))
     Vec item_5{};
-    SNK_REQUIRE(names.item("c", item_5), 275);  SNK_KEEP(item_5);
+    SNK_REQUIRE(names.item("c", item_5), 275);  SNK_KEEP(item_5); SNK_DROP(c);
     py::print(item_5, py::len(names));  SNK_DROP(item_5, names); SNK_CHECK_GC(275);
     value_classes::lists();  SNK_CHECK(276);
     value_classes::order();  SNK_CHECK(277);

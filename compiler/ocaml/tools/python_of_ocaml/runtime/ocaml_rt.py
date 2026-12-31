@@ -1467,12 +1467,20 @@ def set_singleton[A](x: A) -> list[A]:
 
 def set_add[A](s: list[A], x: A, cmp: Callable[[A, A], int]) -> list[A]:
     i, found = _set_index(s, x, cmp)
-    return s if found else s[:i] + [x] + s[i:]
+    if found:
+        return s
+    r = s.copy()
+    r.insert(i, x)
+    return r
 
 
 def set_remove[A](s: list[A], x: A, cmp: Callable[[A, A], int]) -> list[A]:
     i, found = _set_index(s, x, cmp)
-    return s[:i] + s[i + 1:] if found else s
+    if not found:
+        return s
+    r = s.copy()
+    del r[i]
+    return r
 
 
 def set_mem[A](s: list[A], x: A, cmp: Callable[[A, A], int]) -> bool:
@@ -1717,12 +1725,21 @@ def map_singleton[K, V](k: K, v: V) -> list[tuple[K, V]]:
 
 def map_add[K, V](k: K, v: V, m: list[tuple[K, V]], cmp: Callable[[K, K], int]) -> list[tuple[K, V]]:
     i, found = _map_index(m, k, cmp)
-    return m[:i] + [(k, v)] + m[i + 1:] if found else m[:i] + [(k, v)] + m[i:]
+    r = m.copy()
+    if found:
+        r[i] = (k, v)
+    else:
+        r.insert(i, (k, v))
+    return r
 
 
 def map_remove[K, V](k: K, m: list[tuple[K, V]], cmp: Callable[[K, K], int]) -> list[tuple[K, V]]:
     i, found = _map_index(m, k, cmp)
-    return m[:i] + m[i + 1:] if found else m
+    if not found:
+        return m
+    r = m.copy()
+    del r[i]
+    return r
 
 
 def map_mem[K, V](k: K, m: list[tuple[K, V]], cmp: Callable[[K, K], int]) -> bool:

@@ -197,34 +197,34 @@ f 54 68 9 __repr__
 86 29 def main():
 103 30 held = [1]
 105 31 p = P(1, [2, 3], held)
-116 32 a, b = copy.copy(p), copy.deepcopy(p)
-121 33 held.append(4)
-122 34 print(p, a, b)
-125 35 print(a == p, b == p, a is p, type(a).__name__, type(b).__name__, a.any is held, b.any is held)
-138 36 f = F(p, p, {"k": 1})
-142 37 c, g = copy.copy(f), copy.deepcopy(f)
-147 38 held.append(5)
-149 39 print(f, c, g)
-152 40 print(g.p is g.q, g.p is p, c.p is p, c == f, g == f)
-166 41 e = copy.deepcopy(Box(p))
-169 42 print(e.v, e.v is e.w, e.v is p)
-180 43 print(copy.deepcopy([p, (p, 1), {"a": p}]))
-193 44 for o, n in ((p, "x"), (a, "z"), (f, "p"), (g, "d"), (e.v, "ys")):
-205 45 try:
-206 46 setattr(o, n, 1)
-l 206 207
-209 48 print(type(err).__name__, err)
-l 208 212
-f 87 215 29 main
-218 4 import copy
-223 0 
-225 9 class P(NamedTuple):
-230 51 main()
-f 219 231 1 <module>
-235 4 import copy
-g 318
-319 4 import copy
-g 321
-322 4 import copy
-g 381
-382 4 import copy
+113 32 a, b = copy.copy(p), copy.deepcopy(p)
+115 33 held.append(4)
+116 34 print(p, a, b)
+119 35 print(a == p, b == p, a is p, type(a).__name__, type(b).__name__, a.any is held, b.any is held)
+132 36 f = F(p, p, {"k": 1})
+135 37 c, g = copy.copy(f), copy.deepcopy(f)
+137 38 held.append(5)
+139 39 print(f, c, g)
+142 40 print(g.p is g.q, g.p is p, c.p is p, c == f, g == f)
+156 41 e = copy.deepcopy(Box(p))
+159 42 print(e.v, e.v is e.w, e.v is p)
+170 43 print(copy.deepcopy([p, (p, 1), {"a": p}]))
+183 44 for o, n in ((p, "x"), (a, "z"), (f, "p"), (g, "d"), (e.v, "ys")):
+195 45 try:
+196 46 setattr(o, n, 1)
+l 196 197
+199 48 print(type(err).__name__, err)
+l 198 202
+f 87 205 29 main
+208 4 import copy
+213 0 
+215 9 class P(NamedTuple):
+220 51 main()
+f 209 221 1 <module>
+225 4 import copy
+g 308
+309 4 import copy
+g 311
+312 4 import copy
+g 371
+372 4 import copy

@@ -175,12 +175,13 @@ Any Outer::points()
 {
     SNK_DEF("points", 93, Any);
 
-    auto held = std::pair<snk_u_OuterZppointsZpZflocalsZgZpP*, snk_u_OuterZppointsZpZflocalsZgZpP*>{
-            py::init(py::make<snk_u_OuterZppointsZpZflocalsZgZpP>(), 1, list<Any>(), 3),
-            py::init(py::make<snk_u_OuterZppointsZpZflocalsZgZpP>(), 2, list<Any>(), 3)};
-            SNK_GC_WITH(held);
-    auto& [p, q] = held;
-    p->tags.append(py::box(str("p")));  SNK_CHECK(101); SNK_GC_WITH(held);
+    snk_u_OuterZppointsZpZflocalsZgZpP* p =
+            py::init(py::make<snk_u_OuterZppointsZpZflocalsZgZpP>(), 1, list<Any>(), 3);
+            SNK_GC_WITH(p);
+    snk_u_OuterZppointsZpZflocalsZgZpP* q =
+            py::init(py::make<snk_u_OuterZppointsZpZflocalsZgZpP>(), 2, list<Any>(), 3);
+            SNK_GC_WITH(p, q);
+    p->tags.append(py::box(str("p")));  SNK_CHECK(101); SNK_GC_WITH(p, q);
     return py::box(std::pair<Any, Any>{py::box(p), py::box(q)});
 }
 

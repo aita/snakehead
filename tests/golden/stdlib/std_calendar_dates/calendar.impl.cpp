@@ -1383,9 +1383,9 @@ str TextCalendar::formatyear(Int theyear, Int w, Int l, Int c, Int m)
                     (this, theyear, w, l, c, m, colwidth, v, (Any) a, (Any) header, i, row, months,
                     names, headers, height, j, weeks, cal, (str) tmp_1, (Any) tmp_2, (Any) tmp_3,
                     (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (str) value_1, (str) formatweekheader_1,
-                    (list<Any>) yeardays2calendar_1, (Any) counted431_24,
-                    (py::shadow::ErasedWide) held, (Any) tmp_7, (Any) tmp_8, (Any) snk_u,
-                    (Any) tmp_9, (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (str) value_2,
+                    (list<Any>) yeardays2calendar_1, (Any) counted431_24, (Any) _dyn_i_431_8,
+                    (Any) _dyn_row_431_8, (Any) tmp_7, (Any) tmp_8, (Any) snk_u, (Any) tmp_9,
+                    (Any) tmp_10, (Any) tmp_11, (Any) tmp_12, (str) value_2,
                     (fn<Iterator<Any>*(Any, fn<Any()>, Any, Any)>) _genexpr_435_20, (Any) tmp_13,
                     (fn<Any()>) tmp_14, (Any) genexpr_435_20, (Int) tmp_15, (str) formatstring_1,
                     (str) value_3, (fn<Iterator<Any>*(Any, fn<Any()>)>) _genexpr_439_22,
@@ -1394,7 +1394,7 @@ str TextCalendar::formatyear(Int theyear, Int w, Int l, Int c, Int m)
                     (Int) _dyn_j_445_12_from_1, (Int) _dyn_j_445_12_to_1,
                     (py::RangeLoop<true>) _dyn_j_445_12_range_1, (Int) _dyn_j_445_12_big_1,
                     (Any) _dyn_cal_447_16, (py::dyn::Loop) loop_2, (Int) tmp_21, (Any) tmp_23,
-                    (str) formatweek_1, (str) formatstring_3), ((str) value_5));
+                    (str) formatweek_1), ((str) formatstring_3, (str) value_5));
     a = py::dyn::getattr(site_append_1, v);  SNK_KEEP(a); SNK_CHECK(427);
     // L428: a(repr(theyear).center(colwidth*m+c*(m-1)).rstrip())
     str tmp_1 = py::to_str(theyear);  SNK_KEEP(tmp_1); SNK_CHECK(428);
@@ -1440,8 +1440,8 @@ str TextCalendar::formatyear(Int theyear, Int w, Int l, Int c, Int m)
     list<Any> yeardays2calendar_1 = yeardays2calendar(theyear, m);
             SNK_KEEP(yeardays2calendar_1); SNK_CHECK(431);
     for (Any counted431_24 : yeardays2calendar_1) {  SNK_KEEP(counted431_24);
-        auto held = std::pair<Any, Any>{py::box(Int(count431_24)), counted431_24};  SNK_KEEP(held);
-        auto& [_dyn_i_431_8, _dyn_row_431_8] = held;
+        Any _dyn_i_431_8 = py::box(Int(count431_24));  SNK_KEEP(_dyn_i_431_8);
+        Any _dyn_row_431_8 = counted431_24;  SNK_KEEP(_dyn_row_431_8);
         count431_24 += 1;
         i = _dyn_i_431_8;  SNK_KEEP(i);
         row = _dyn_row_431_8;  SNK_KEEP(row);
@@ -1521,10 +1521,10 @@ str TextCalendar::formatyear(Int theyear, Int w, Int l, Int c, Int m)
 
         height = py::dyn::run(py::dyn::Op(49), "max", {py::box(comp)});
                 SNK_KEEP(height);
-                SNK_DROP(_genexpr_435_20, _genexpr_439_22, formatstring_1, formatstring_2);
-                SNK_DROP(genexpr_435_20, genexpr_439_22, comp, snk_u, tmp_10, tmp_11, tmp_12);
-                SNK_DROP(tmp_13, tmp_14, tmp_16, tmp_7, tmp_8, tmp_9, value_2, value_3);
-                SNK_DROP(value_4); SNK_CHECK(444);
+                SNK_DROP(_dyn_i_431_8, _dyn_row_431_8, _genexpr_435_20, _genexpr_439_22);
+                SNK_DROP(formatstring_1, formatstring_2, genexpr_435_20, genexpr_439_22, comp);
+                SNK_DROP(snk_u, tmp_10, tmp_11, tmp_12, tmp_13, tmp_14, tmp_16, tmp_7);
+                SNK_DROP(tmp_8, tmp_9, value_2, value_3, value_4); SNK_CHECK(444);
         // L445: for j in range(height):
         //           weeks = []
         //           for cal in row:

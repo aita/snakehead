@@ -20,7 +20,6 @@ module;
 
 #include <cstdint>
 #include <tuple>
-#include <utility>
 #include "snakehead/check.hpp"
 
 module _dyn_collections;
@@ -874,7 +873,8 @@ Any deque::snk_u_ZuZucopy_Zu()
 // Reverse *IN PLACE*.
 void deque::reverse()
 {
-    auto [unpacked1053, unpacked1053_2] = std::pair<Any, Any>{this->_snk_right, this->_snk_left};
+    Any unpacked1053 = this->_snk_right;
+    Any unpacked1053_2 = this->_snk_left;
     this->_snk_left = py::stored<Any>(this, unpacked1053);
     this->_snk_right = py::stored<Any>(this, unpacked1053_2);
 }

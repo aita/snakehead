@@ -8,7 +8,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -181,10 +180,9 @@ void main()
             (dict<Int, Node*>) comp_2, (dict<Int, Node*>) table, (dict<str, Int>) counts,
             (set<str>) comp_3, (set<str>) seen, (Node*) node_3,
             (::snk::collections::deque<Node*>*) line, (Iterator<Node*>*) gen, (fn<Node*()>) step,
-            (Node*) item_2, (Node*) item_3, (Node*) tmp_1, (py::shadow::ErasedWide) held,
-            (Node*) result_1, (py::shadow::ErasedWide) held_2, (Node*) item_5,
-            (list<list<str>>) comp_4, (Node*) k_3, (Int) snk_u_2, (Int) snk_u_3, (Int) snk_u_4,
-            (Int) item_7, (Int) sum_of_comp_2, (Int) sum_of_comp_3, (Node*) k_7,
+            (Node*) item_2, (Node*) item_3, (Node*) a, (Node*) b, (Node*) c, (Node*) d,
+            (Node*) item_5, (list<list<str>>) comp_4, (Node*) k_3, (Int) snk_u_2, (Int) snk_u_3,
+            (Int) snk_u_4, (Int) item_7, (Int) sum_of_comp_2, (Int) sum_of_comp_3, (Node*) k_7,
             (Iterator<Node*>*) generator_1, (Node*) _getitem_1, (Node*) first, (list<str>) comp_7,
             (list<str>) names_3, (Node*) _getitem_2);
 
@@ -290,17 +288,14 @@ void main()
     nodes.insert(1, node_9);  SNK_GC();
     nodes.erase_slice(2, 20);  SNK_CHECK_GC(85);
     line->popleft();  SNK_CHECK(86);
-    // L87: a, b = next(gen), next(gen)
-    Node* tmp_1 = py::next_or_stop(gen);  SNK_KEEP(tmp_1); SNK_CHECK_GC(87);
-    Node* tmp_2 = py::next_or_stop(gen);  SNK_DROP(gen); SNK_CHECK(87); SNK_GC_WITH(tmp_2);
-    auto held = std::pair<Node*, Node*>{tmp_1, tmp_2};  SNK_KEEP(held); SNK_DROP(tmp_1);
-    auto& [a, b] = held;
+    Node* a = py::next_or_stop(gen);  SNK_KEEP(a); SNK_CHECK_GC(87);
+    Node* b = py::next_or_stop(gen);  SNK_KEEP(b); SNK_DROP(gen); SNK_CHECK_GC(87);
     // L88: c, d = step(), step()
-    Node* result_1 = step();  SNK_KEEP(result_1); SNK_CHECK_GC(88);
+    Node* result_1 = step();  SNK_CHECK(88); SNK_GC_WITH(result_1);
+    Node* c = result_1;  SNK_KEEP(c);
+    // L88: c, d = step(), step()
     Node* result_2 = step();  SNK_DROP(step); SNK_CHECK(88); SNK_GC_WITH(result_2);
-    auto held_2 = std::pair<Node*, Node*>{result_1, result_2};
-            SNK_KEEP(held_2); SNK_DROP(result_1);
-    auto& [c, d] = held_2;
+    Node* d = result_2;  SNK_KEEP(d);
     gc_freeze::churn();  SNK_CHECK(89);
     // L90: print(sum(k.n for k in nodes), len(nodes), nodes[0].name, nodes[-1].name)
     Int sum_of_comp = 0;
@@ -348,10 +343,9 @@ void main()
     // L93: print(sum(k.n for k in table.values()), sum(k.n for k in line), line[-1].name)
     Int sum_of_comp_2 = 0;  SNK_KEEP(sum_of_comp_2);
     {
-        auto held_3 = table.values();  SNK_GC_WITH(held_3);
-        for (Node* k_6 : held_3) {  SNK_POLL(93);
-            sum_of_comp_2 += k_6->n;
-                    SNK_KEEP(sum_of_comp_2); SNK_GC_BIG_WITH(sum_of_comp_2, held_3);
+        auto held = table.values();  SNK_GC_WITH(held);
+        for (Node* k_6 : held) {  SNK_POLL(93);
+            sum_of_comp_2 += k_6->n;  SNK_KEEP(sum_of_comp_2); SNK_GC_BIG_WITH(sum_of_comp_2, held);
         }
     }
     Int sum_of_comp_3 = 0;  SNK_KEEP(sum_of_comp_3);
@@ -368,7 +362,8 @@ void main()
     Node* _getitem_1 = line->snk_u_ZuZugetitem_Zu(-1);  SNK_KEEP(_getitem_1); SNK_CHECK(93);
     py::print(sum_of_comp_2, sum_of_comp_3, _getitem_1->name);
             SNK_DROP(_getitem_1); SNK_CHECK_GC(93);
-    py::print(a->name, b->name, py::same_object(b->next, a), c->name, d->name);  SNK_CHECK_GC(94);
+    py::print(a->name, b->name, py::same_object(b->next, a), c->name, d->name);
+            SNK_DROP(a, b, c, d); SNK_CHECK_GC(94);
     ::snk::gc::freeze();  SNK_CHECK(96);
     Node* first = py::init_rooted(py::make<Node>(), 1, nullptr);  SNK_KEEP(first); SNK_CHECK(97);
     // L98: nodes[0].next = first

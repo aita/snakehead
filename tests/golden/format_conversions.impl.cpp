@@ -12,7 +12,6 @@ module;
 
 #include <cstdint>
 #include <string>
-#include <tuple>
 #include <type_traits>
 #include <utility>
 #include <variant>
@@ -115,25 +114,25 @@ void main()
     py::stack<E> e_obj;
     py::stack<E> e_obj_1;
     py::stack<E> e_obj_2;
-    auto held = std::tuple<A*, B*, C*>{py::make<A>(), py::make<B>(), py::make<C>()};
-    auto& [a, b, c] = held;
+    A* a = py::make<A>();
+    B* b = py::make<B>();
+    C* c = py::make<C>();
     std::int64_t w = 5;
             SNK_ROOTS_GROUPS(((py::stack<D>) d_obj, (py::stack<D>) d_obj_1, (py::stack<D>) d_obj_2,
                     (py::stack<D>) d_obj_3, (py::stack<E>) e_obj, (py::stack<E>) e_obj_1,
-                    (py::stack<E>) e_obj_2, (py::shadow::ErasedWide) held, (str) _format_1,
-                    (str) _str_1, (str) tmp_1, (str) _format_2, (str) tmp_2, (str) tmp_4,
-                    (str) tmp_5, (str) _format_3, (str) _str_2, (str) tmp_6, (str) _format_4,
-                    (str) tmp_7, (str) tmp_8, (str) snk_u, (str) tmp_9, (str) snk_u_1,
-                    (str) snk_u_2, (str) snk_u_3, (str) snk_u_4, (str) tmp_10, (str) g_1, (A*) y,
-                    (str) _str_3, (str) tmp_11, (str) _str_4, (str) _format_7, (list<A*>) tmp_12,
-                    (str) tmp_13, (A*) o, (A*) n, (Optional<str>) s, (std::variant<A*, Int>) u,
-                    (str) tmp_14, (str) tmp_15, (str) tmp_16, (str) tmp_17, (str) tmp_18,
-                    (str) tmp_19, (str) tmp_20, (str) tmp_21, (str) tmp_22, (str) tmp_24,
-                    (str) tmp_25, (str) _format_8, (str) _str_5, (str) tmp_26, (str) _format_9,
-                    (str) tmp_27, (str) tmp_28, (str) _str_6, (str) tmp_29, (str) tmp_30,
-                    (str) tmp_31, (dict<Int, A*>) one, (str) tmp_32, (str) value_2),
-                    ((str) value_3, (str) tmp_33, (str) _str_7, (str) tmp_34));
-            SNK_KEEP(held);
+                    (py::stack<E>) e_obj_2, a, b, c, (str) _format_1, (str) _str_1, (str) tmp_1,
+                    (str) _format_2, (str) tmp_2, (str) tmp_4, (str) tmp_5, (str) _format_3,
+                    (str) _str_2, (str) tmp_6, (str) _format_4, (str) tmp_7, (str) tmp_8,
+                    (str) snk_u, (str) tmp_9, (str) snk_u_1, (str) snk_u_2, (str) snk_u_3,
+                    (str) snk_u_4, (str) tmp_10, (str) g_1, (A*) y, (str) _str_3, (str) tmp_11,
+                    (str) _str_4, (str) _format_7, (list<A*>) tmp_12, (str) tmp_13, (A*) o, (A*) n,
+                    (Optional<str>) s, (std::variant<A*, Int>) u, (str) tmp_14, (str) tmp_15,
+                    (str) tmp_16, (str) tmp_17, (str) tmp_18, (str) tmp_19, (str) tmp_20,
+                    (str) tmp_21, (str) tmp_22, (str) tmp_24, (str) tmp_25, (str) _format_8,
+                    (str) _str_5, (str) tmp_26, (str) _format_9, (str) tmp_27, (str) tmp_28,
+                    (str) _str_6, (str) tmp_29, (str) tmp_30, (str) tmp_31, (dict<Int, A*>) one),
+                    ((str) tmp_32, (str) value_2, (str) value_3, (str) tmp_33, (str) _str_7,
+                    (str) tmp_34));
     // L61: print(f"{a}|{a!s}|{a!r}|{a:q}|{a!s:>4}|{a!r:<4}|{a!s:{w}}|")
     str _format_1 = a->format_("");  SNK_KEEP(_format_1); SNK_CHECK(61);
     str _str_1 = a->str_();  SNK_KEEP(_str_1);
@@ -233,13 +232,14 @@ void main()
     str tmp_31 = str(repr_text(a));  SNK_KEEP(tmp_31); SNK_CHECK_GC(75);
     py::print(py::format(_str_6, "|", tmp_29, "|", tmp_30, "|", py::format_str(tmp_31, "<4"), "|",
             b->str_()), py::format(a->str_()), py::format(str(repr_text(c))));
-            SNK_DROP(_str_6, tmp_29, tmp_30, tmp_31); SNK_CHECK_GC(75);
+            SNK_DROP(_str_6, c, tmp_29, tmp_30, tmp_31); SNK_CHECK_GC(75);
     dict<Int, A*> one = dict<Int, A*>{{1, a}};  SNK_KEEP(one);
     // L77: print(str([a, b]), f"{[a, b]}", f"{one}", f"{(a, b)!s:>10}")
     str tmp_32 = str(repr_text(list<A*>{a, b}));  SNK_KEEP(tmp_32); SNK_CHECK_GC(77);
     str value_2 = py::format(list<A*>{a, b});  SNK_KEEP(value_2); SNK_CHECK_GC(77);
     str value_3 = py::format(one);  SNK_KEEP(value_3); SNK_DROP(one); SNK_CHECK_GC(77);
-    str tmp_33 = str(py::repr_text(std::pair<A*, B*>{a, b}));  SNK_KEEP(tmp_33); SNK_CHECK_GC(77);
+    str tmp_33 = str(py::repr_text(std::pair<A*, B*>{a, b}));
+            SNK_KEEP(tmp_33); SNK_DROP(a, b); SNK_CHECK_GC(77);
     py::print(tmp_32, value_2, value_3, py::format(py::format_str(tmp_33, ">10")));
             SNK_DROP(tmp_32, tmp_33, value_2, value_3); SNK_CHECK_GC(77); SNK_KEEP(d_obj);
     // L78: print(f"{D()!s}|{D()!r}|{D()}|{D():x}|{E()!s}|{E()}|{E():x}")

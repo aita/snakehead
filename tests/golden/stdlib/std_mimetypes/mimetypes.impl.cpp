@@ -386,7 +386,8 @@ void MimeTypes::readfp(::snk::io::TextIOBase* fp, bool strict)
 {
     SNK_LIB_FRAME(void);
 
-    str line;  SNK_ROOTS_IN(py::ctx(), this, fp, line, (py::shadow::ErasedWide) held, (str) suff);
+    str line;
+            SNK_ROOTS_IN(py::ctx(), this, fp, line, (str) type_, (list<str>) suffixes, (str) suff);
     // L487: while line := fp.readline():
     //           words = line.split()
     //           for i in range(len(words)):
@@ -422,13 +423,13 @@ void MimeTypes::readfp(::snk::io::TextIOBase* fp, bool strict)
         if (py::len(words) == 0) {
             continue;
         }
-        auto held = std::pair<str, list<str>>{words.unchecked(0),
-                words.slice(1, py::int_constant<std::int64_t{9223372036854775807}>())};
-                SNK_KEEP(held);
-        auto& [type_, suffixes] = held;
+        str type_ = words.unchecked(0);  SNK_KEEP(type_);
+        list<str> suffixes = words.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
+                SNK_KEEP(suffixes);
         for (str suff : suffixes) {  SNK_KEEP(suff);
             add_type(type_, "." + suff, strict);  SNK_CHECK(497);
         }
+                SNK_DROP(suffixes, type_);
     }
 }
 

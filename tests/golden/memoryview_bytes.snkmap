@@ -475,282 +475,282 @@ l 639 640
 1417 3 """The built-in memoryview, of typed code: a module that names it imports it from here (Syntax.Implicit_import), and the
 file memoryview_bytes.cppm memoryview_bytes.py
 0 181 main()
-67 31 error(f"v[{i}]", lambda: v[i])
-76 35 error("w[4]", lambda: w[4])
-84 38 error("index", lambda: v.index(5))
-92 39 error("index 300", lambda: v.index(300))
-100 40 error("index after", lambda: v.index(99, 3))
-108 42 error("tobytes", lambda: v.tobytes("X"))
-116 44 error("hex", lambda: v.hex("::"))
-124 45 error("hex", lambda: v.hex("\u00e9"))
-135 57 error("hash", lambda: hash(x))
-143 58 error("hash readonly", lambda: hash(x.toreadonly()))
-154 87 def put(m: memoryview, i: int, n: int) -> int:
-161 91 def put_part(m: memoryview, i: int, j: int, n: bytes) -> int:
-168 97 error(f"m[{i}] = {n}", lambda: put(m, i, n))
-179 99 error(f"m[{i}:{j}] = {p!r}", lambda: put_part(m, i, j, p))
-197 116 def head() -> int:
-208 138 error("item", lambda: v[0])
-216 139 error("len", lambda: len(v))
-224 140 error("tobytes", lambda: v.tobytes())
-232 141 error("tolist", lambda: len(v.tolist()))
-240 142 error("hex", lambda: v.hex())
-248 143 error("hash", lambda: hash(v))
-256 144 error("nbytes", lambda: v.nbytes)
-264 145 error("format", lambda: v.format)
-272 146 error("readonly", lambda: v.readonly)
-280 147 error("obj", lambda: v.obj)
-288 148 error("shape", lambda: v.shape)
-296 149 error("part", lambda: v[0:1])
-304 150 error("readonly", lambda: v.toreadonly())
-312 151 error("again", lambda: memoryview(v))
-320 152 error("bytes", lambda: bytes(v))
-328 153 error("list", lambda: len(list(v)))
-336 154 error("index", lambda: v.index(1))
-344 155 error("count", lambda: v.count(1))
-352 156 error("bool", lambda: bool(v))
-360 158 def put() -> int:
-368 162 def enter() -> int:
-376 167 error("store", lambda: put())
-384 168 error("with", lambda: enter())
+66 31 error(f"v[{i}]", lambda: v[i])
+75 35 error("w[4]", lambda: w[4])
+83 38 error("index", lambda: v.index(5))
+91 39 error("index 300", lambda: v.index(300))
+99 40 error("index after", lambda: v.index(99, 3))
+107 42 error("tobytes", lambda: v.tobytes("X"))
+115 44 error("hex", lambda: v.hex("::"))
+123 45 error("hex", lambda: v.hex("\u00e9"))
+134 57 error("hash", lambda: hash(x))
+142 58 error("hash readonly", lambda: hash(x.toreadonly()))
+153 87 def put(m: memoryview, i: int, n: int) -> int:
+160 91 def put_part(m: memoryview, i: int, j: int, n: bytes) -> int:
+167 97 error(f"m[{i}] = {n}", lambda: put(m, i, n))
+178 99 error(f"m[{i}:{j}] = {p!r}", lambda: put_part(m, i, j, p))
+196 116 def head() -> int:
+207 138 error("item", lambda: v[0])
+215 139 error("len", lambda: len(v))
+223 140 error("tobytes", lambda: v.tobytes())
+231 141 error("tolist", lambda: len(v.tolist()))
+239 142 error("hex", lambda: v.hex())
+247 143 error("hash", lambda: hash(v))
+255 144 error("nbytes", lambda: v.nbytes)
+263 145 error("format", lambda: v.format)
+271 146 error("readonly", lambda: v.readonly)
+279 147 error("obj", lambda: v.obj)
+287 148 error("shape", lambda: v.shape)
+295 149 error("part", lambda: v[0:1])
+303 150 error("readonly", lambda: v.toreadonly())
+311 151 error("again", lambda: memoryview(v))
+319 152 error("bytes", lambda: bytes(v))
+327 153 error("list", lambda: len(list(v)))
+335 154 error("index", lambda: v.index(1))
+343 155 error("count", lambda: v.count(1))
+351 156 error("bool", lambda: bool(v))
+359 158 def put() -> int:
+367 162 def enter() -> int:
+375 167 error("store", lambda: put())
+383 168 error("with", lambda: enter())
 file memoryview_bytes.impl.cpp memoryview_bytes.py
 0 181 main()
-35 6 def error(what: str, f: Callable[[], object]) -> None:
-39 7 try:
-40 8 f()
-41 9 print(what, "raised nothing")
-l 40 42
-44 11 print(what, type(e).__name__, e)
-l 43 47
-f 36 48 6 error
-51 14 def total(v: memoryview) -> int:
-55 15 t = 0
-58 16 for i in range(len(v)):
-71 17 t += v[i]
-85 18 return t
-f 52 86 14 total
-89 21 def fill(v: memoryview, n: int) -> None:
-95 22 for i in range(len(v)):
-108 23 v[i] = (i * n) & 255
-f 90 123 21 fill
-125 31 error(f"v[{i}]", lambda: v[i])
-f 126 132 31 <lambda>
-134 35 error("w[4]", lambda: w[4])
-f 135 141 35 <lambda>
-143 38 error("index", lambda: v.index(5))
-f 144 150 38 <lambda>
-152 39 error("index 300", lambda: v.index(300))
-f 153 160 39 <lambda>
-162 40 error("index after", lambda: v.index(99, 3))
-f 163 169 40 <lambda>
-171 42 error("tobytes", lambda: v.tobytes("X"))
-f 172 179 42 <lambda>
-181 44 error("hex", lambda: v.hex("::"))
-f 182 188 44 <lambda>
-190 45 error("hex", lambda: v.hex("\u00e9"))
-f 191 197 45 <lambda>
-200 26 def reads() -> None:
-212 27 b = b"abcdef"
-253 28 v = memoryview(b)
-259 29 print(len(v), v[0], v[-1], v[5], v[-6], total(v), bool(v), bool(v[3:3]))
-272 30 for i in (6, -7, 2**70, -(2**70), 2**63 - 1, -(2**63)):
-288 31 error(f"v[{i}]", lambda: v[i])
-298 32 print(v[1:3].tobytes(), v[5:2].tobytes(), v[-3:].tobytes(), v[:-4].tobytes(), v[10:].tobytes(), v[-100:100].tobytes())
-330 33 w = v[1:5]
-334 34 print(w[1:3].tobytes(), w[-1], len(w[2:]), w[:].tolist(), list(w), list(reversed(w)))
-367 35 error("w[4]", lambda: w[4])
-370 36 print(max(v), sum(v), sorted(v)[:2], 97 in v, 5 in v, 300 in v, -1 in v)
-415 37 print(v.index(99), v.index(99, -5, -1), v.count(97), v.count(500))
-420 38 error("index", lambda: v.index(5))
-422 39 error("index 300", lambda: v.index(300))
-424 40 error("index after", lambda: v.index(99, 3))
-427 41 print(v.hex(), v.hex(":"), v.hex(":", 2), v.tobytes("A"), v.tobytes(None))
-434 42 error("tobytes", lambda: v.tobytes("X"))
-437 43 print([v[:5].hex("-", n) for n in (-3, -2, -1, 0, 2, 3, 4, 5, 9)], v[:0].hex(":"))
-467 44 error("hex", lambda: v.hex("::"))
-469 45 error("hex", lambda: v.hex("\u00e9"))
-471 46 k = slice(1, -1)
-475 47 print(v[k].tobytes(), v[slice(None, 2)].tobytes())
-f 201 487 26 reads
-489 57 error("hash", lambda: hash(x))
-f 490 496 57 <lambda>
-498 58 error("hash readonly", lambda: hash(x.toreadonly()))
-f 499 508 58 <lambda>
-511 50 def answers() -> None:
-519 51 b = b"abcdef"
-537 52 a = bytearray(b)
-539 53 v, x = memoryview(b), memoryview(a)
-555 54 print(v == b, b == v, v == a, a == v, v == x, v != b, v == b"abc", v[:3] == b"abc", v == memoryview(b[:]))
-584 55 print(v == 5, v == "a", v is memoryview(v), v[:] == v)
-596 56 print(hash(v) == hash(b), hash(v[1:3]) == hash(b"bc"), {v[:2]: 1}[memoryview(b"ab")])
-618 57 error("hash", lambda: hash(x))
-620 58 error("hash readonly", lambda: hash(x.toreadonly()))
-625 59 for m in (v, x, x[1:3], x.toreadonly()):
-636 60 print(m.nbytes, m.itemsize, m.format, m.ndim, m.shape, m.strides, m.suboffsets, m.readonly, m.obj, m.contiguous, m.c_contiguous, m.f_contiguous)
-655 61 print(isinstance(v, memoryview), type(v).__name__)
-f 512 656 50 answers
-658 87 def put(m: memoryview, i: int, n: int) -> int:
-662 88 m[i] = n
-663 89 return 0
-f 659 664 87 put
-666 91 def put_part(m: memoryview, i: int, j: int, n: bytes) -> int:
-671 92 m[i:j] = n
-674 93 return 0
-f 668 675 91 put_part
-677 97 error(f"m[{i}] = {n}", lambda: put(m, i, n))
-f 678 684 97 <lambda>
-686 99 error(f"m[{i}:{j}] = {p!r}", lambda: put_part(m, i, j, p))
-f 687 694 99 <lambda>
-697 64 def stores() -> None:
-738 65 a = bytearray(b"abcdef")
-739 66 v = memoryview(a)
-744 67 v[0] = 90
-745 68 v[-1] = 255
-747 69 print(a, v.tobytes())
-749 70 v[1:3] = b"xy"
-753 71 v[3:5] = v[0:2]
-759 72 v[0:0] = b""
-762 73 print(a)
-764 74 v[0:4] = v[2:6]
-770 75 print(a)
-772 76 v[1:5] = v[0:4]
-778 77 print(a)
-780 78 v[slice(0, 2)] = bytearray(b"--")
-788 79 print(a)
-789 80 fill(v, 7)
-791 81 print(a, total(v))
-793 82 part = v[2:4]
-796 83 part[0] += 1
-799 84 part[1] ^= 255
-803 85 print(a, part.tolist())
-806 87 def put(m: memoryview, i: int, n: int) -> int:
-809 91 def put_part(m: memoryview, i: int, j: int, n: bytes) -> int:
-812 95 ro = memoryview(b"abc")
-822 96 for m, i, n in ((ro, 0, 1), (ro, 99, 1), (v, 99, 1), (v, 99, 300), (v, -7, 300), (v, 0, 300), (v, 0, -1), (v, 0, 2**70), (v, 2**70, 0), (v.toreadonly(), 0, 1)):
-877 97 error(f"m[{i}] = {n}", lambda: put(m, i, n))
-888 98 for m, i, j, p in ((ro, 0, 1, b"x"), (v, 0, 2, b"x"), (v, 0, 2, b"xyz"), (v, 9, 12, b"x"), (v[1:1], 0, 1, b"")):
-926 99 error(f"m[{i}:{j}] = {p!r}", lambda: put_part(m, i, j, p))
-f 698 933 64 stores
-936 102 def uses() -> None:
-956 103 v = memoryview(b"hello world")
-961 104 a = bytearray(b"[")
-963 105 a += v[:5]
-969 106 a.extend(v[5:])
-975 107 a[0:1] = v[6:8]
-981 108 print(a, bytes(v[1:3]), bytearray(v[3:5]), b"<" + v[:2], a + v[:1])
-1005 109 print(b"hello".find(v[1:3]), b"hello".startswith(v[:4]), v[2:4] in b"hello", int.from_bytes(v[:4], "big"), int.from_bytes(v[:2]))
-1034 110 print(bytes(v[:5]).decode())
-f 937 1041 102 uses
-1043 116 def head() -> int:
-1049 117 return memoryview(a)[0]
-f 1044 1056 116 head
-1059 113 def changed() -> None:
-1070 114 a = bytearray(b"abc")
-1073 116 def head() -> int:
-1076 119 print(head())
-1078 120 a.append(100)  # (no view is left)
-1082 121 with memoryview(a) as v:
-1091 122 print(v[3], len(v))
-l 1087 1094
-1095 123 a.append(101)
-1096 124 v = memoryview(a)
-1100 125 v.release()
-1101 126 a.clear()
-1102 127 print(a)
-f 1060 1103 113 changed
-1105 138 error("item", lambda: v[0])
-f 1106 1112 138 <lambda>
-1114 139 error("len", lambda: len(v))
-f 1115 1121 139 <lambda>
-1123 140 error("tobytes", lambda: v.tobytes())
-f 1124 1131 140 <lambda>
-1133 141 error("tolist", lambda: len(v.tolist()))
-f 1134 1140 141 <lambda>
-1142 142 error("hex", lambda: v.hex())
-f 1143 1149 142 <lambda>
-1151 143 error("hash", lambda: hash(v))
-f 1152 1158 143 <lambda>
-1160 144 error("nbytes", lambda: v.nbytes)
-f 1161 1167 144 <lambda>
-1169 145 error("format", lambda: v.format)
-f 1170 1176 145 <lambda>
-1178 146 error("readonly", lambda: v.readonly)
-f 1179 1185 146 <lambda>
-1187 147 error("obj", lambda: v.obj)
-f 1188 1195 147 <lambda>
-1197 148 error("shape", lambda: v.shape)
-f 1198 1204 148 <lambda>
-1206 149 error("part", lambda: v[0:1])
-f 1207 1216 149 <lambda>
-1218 150 error("readonly", lambda: v.toreadonly())
-f 1219 1227 150 <lambda>
-1229 151 error("again", lambda: memoryview(v))
-f 1230 1241 151 <lambda>
-1243 152 error("bytes", lambda: bytes(v))
-f 1244 1250 152 <lambda>
-1252 153 error("list", lambda: len(list(v)))
-f 1253 1267 153 <lambda>
-1269 154 error("index", lambda: v.index(1))
-f 1270 1276 154 <lambda>
-1278 155 error("count", lambda: v.count(1))
-f 1279 1285 155 <lambda>
-1287 156 error("bool", lambda: bool(v))
-f 1288 1294 156 <lambda>
-1296 158 def put() -> int:
-1300 159 v[0] = 1
-1301 160 return 0
-f 1297 1302 158 put
-1304 162 def enter() -> int:
-1308 163 with v:
-1309 164 print("entered")
-l 1308 1310
-1311 165 return 0
-f 1305 1312 162 enter
-1314 167 error("store", lambda: put())
-f 1315 1321 167 <lambda>
-1323 168 error("with", lambda: enter())
-f 1324 1330 168 <lambda>
-1333 130 def ended() -> None:
-1386 131 a = bytearray(b"abc")
-1387 132 v = memoryview(a)
-1392 133 part = v[1:]
-1395 134 same = v
-1396 135 v.release()
-1397 136 v.release()
-1399 137 print(part.tobytes(), same is v, v == v, v == a, same == part)
-1408 138 error("item", lambda: v[0])
-1410 139 error("len", lambda: len(v))
-1412 140 error("tobytes", lambda: v.tobytes())
-1414 141 error("tolist", lambda: len(v.tolist()))
-1416 142 error("hex", lambda: v.hex())
-1418 143 error("hash", lambda: hash(v))
-1420 144 error("nbytes", lambda: v.nbytes)
-1422 145 error("format", lambda: v.format)
-1424 146 error("readonly", lambda: v.readonly)
-1426 147 error("obj", lambda: v.obj)
-1428 148 error("shape", lambda: v.shape)
-1430 149 error("part", lambda: v[0:1])
-1432 150 error("readonly", lambda: v.toreadonly())
-1434 151 error("again", lambda: memoryview(v))
-1436 152 error("bytes", lambda: bytes(v))
-1438 153 error("list", lambda: len(list(v)))
-1440 154 error("index", lambda: v.index(1))
-1442 155 error("count", lambda: v.count(1))
-1444 156 error("bool", lambda: bool(v))
-1447 158 def put() -> int:
-1449 162 def enter() -> int:
-1452 167 error("store", lambda: put())
-1454 168 error("with", lambda: enter())
-f 1334 1456 130 ended
-1459 171 def main() -> None:
-1463 172 reads()
-1464 173 answers()
-1465 174 stores()
-1466 175 uses()
-1467 176 changed()
-1468 177 ended()
-f 1460 1469 171 main
-1472 2 """memoryview of a bytes and of a bytearray: items, parts, stores, what it answers, its end."""
-f 1473 1477 1 <module>
-1495 171 def main() -> None:
-1500 181 main()
+34 6 def error(what: str, f: Callable[[], object]) -> None:
+38 7 try:
+39 8 f()
+40 9 print(what, "raised nothing")
+l 39 41
+43 11 print(what, type(e).__name__, e)
+l 42 46
+f 35 47 6 error
+50 14 def total(v: memoryview) -> int:
+54 15 t = 0
+57 16 for i in range(len(v)):
+70 17 t += v[i]
+84 18 return t
+f 51 85 14 total
+88 21 def fill(v: memoryview, n: int) -> None:
+94 22 for i in range(len(v)):
+107 23 v[i] = (i * n) & 255
+f 89 122 21 fill
+124 31 error(f"v[{i}]", lambda: v[i])
+f 125 131 31 <lambda>
+133 35 error("w[4]", lambda: w[4])
+f 134 140 35 <lambda>
+142 38 error("index", lambda: v.index(5))
+f 143 149 38 <lambda>
+151 39 error("index 300", lambda: v.index(300))
+f 152 159 39 <lambda>
+161 40 error("index after", lambda: v.index(99, 3))
+f 162 168 40 <lambda>
+170 42 error("tobytes", lambda: v.tobytes("X"))
+f 171 178 42 <lambda>
+180 44 error("hex", lambda: v.hex("::"))
+f 181 187 44 <lambda>
+189 45 error("hex", lambda: v.hex("\u00e9"))
+f 190 196 45 <lambda>
+199 26 def reads() -> None:
+211 27 b = b"abcdef"
+252 28 v = memoryview(b)
+258 29 print(len(v), v[0], v[-1], v[5], v[-6], total(v), bool(v), bool(v[3:3]))
+271 30 for i in (6, -7, 2**70, -(2**70), 2**63 - 1, -(2**63)):
+287 31 error(f"v[{i}]", lambda: v[i])
+297 32 print(v[1:3].tobytes(), v[5:2].tobytes(), v[-3:].tobytes(), v[:-4].tobytes(), v[10:].tobytes(), v[-100:100].tobytes())
+329 33 w = v[1:5]
+333 34 print(w[1:3].tobytes(), w[-1], len(w[2:]), w[:].tolist(), list(w), list(reversed(w)))
+366 35 error("w[4]", lambda: w[4])
+369 36 print(max(v), sum(v), sorted(v)[:2], 97 in v, 5 in v, 300 in v, -1 in v)
+414 37 print(v.index(99), v.index(99, -5, -1), v.count(97), v.count(500))
+419 38 error("index", lambda: v.index(5))
+421 39 error("index 300", lambda: v.index(300))
+423 40 error("index after", lambda: v.index(99, 3))
+426 41 print(v.hex(), v.hex(":"), v.hex(":", 2), v.tobytes("A"), v.tobytes(None))
+433 42 error("tobytes", lambda: v.tobytes("X"))
+436 43 print([v[:5].hex("-", n) for n in (-3, -2, -1, 0, 2, 3, 4, 5, 9)], v[:0].hex(":"))
+466 44 error("hex", lambda: v.hex("::"))
+468 45 error("hex", lambda: v.hex("\u00e9"))
+470 46 k = slice(1, -1)
+474 47 print(v[k].tobytes(), v[slice(None, 2)].tobytes())
+f 200 486 26 reads
+488 57 error("hash", lambda: hash(x))
+f 489 495 57 <lambda>
+497 58 error("hash readonly", lambda: hash(x.toreadonly()))
+f 498 507 58 <lambda>
+510 50 def answers() -> None:
+518 51 b = b"abcdef"
+536 52 a = bytearray(b)
+537 53 v, x = memoryview(b), memoryview(a)
+549 54 print(v == b, b == v, v == a, a == v, v == x, v != b, v == b"abc", v[:3] == b"abc", v == memoryview(b[:]))
+578 55 print(v == 5, v == "a", v is memoryview(v), v[:] == v)
+590 56 print(hash(v) == hash(b), hash(v[1:3]) == hash(b"bc"), {v[:2]: 1}[memoryview(b"ab")])
+612 57 error("hash", lambda: hash(x))
+614 58 error("hash readonly", lambda: hash(x.toreadonly()))
+619 59 for m in (v, x, x[1:3], x.toreadonly()):
+630 60 print(m.nbytes, m.itemsize, m.format, m.ndim, m.shape, m.strides, m.suboffsets, m.readonly, m.obj, m.contiguous, m.c_contiguous, m.f_contiguous)
+649 61 print(isinstance(v, memoryview), type(v).__name__)
+f 511 650 50 answers
+652 87 def put(m: memoryview, i: int, n: int) -> int:
+656 88 m[i] = n
+657 89 return 0
+f 653 658 87 put
+660 91 def put_part(m: memoryview, i: int, j: int, n: bytes) -> int:
+665 92 m[i:j] = n
+668 93 return 0
+f 662 669 91 put_part
+671 97 error(f"m[{i}] = {n}", lambda: put(m, i, n))
+f 672 678 97 <lambda>
+680 99 error(f"m[{i}:{j}] = {p!r}", lambda: put_part(m, i, j, p))
+f 681 688 99 <lambda>
+691 64 def stores() -> None:
+732 65 a = bytearray(b"abcdef")
+733 66 v = memoryview(a)
+738 67 v[0] = 90
+739 68 v[-1] = 255
+741 69 print(a, v.tobytes())
+743 70 v[1:3] = b"xy"
+747 71 v[3:5] = v[0:2]
+753 72 v[0:0] = b""
+756 73 print(a)
+758 74 v[0:4] = v[2:6]
+764 75 print(a)
+766 76 v[1:5] = v[0:4]
+772 77 print(a)
+774 78 v[slice(0, 2)] = bytearray(b"--")
+782 79 print(a)
+783 80 fill(v, 7)
+785 81 print(a, total(v))
+787 82 part = v[2:4]
+790 83 part[0] += 1
+793 84 part[1] ^= 255
+797 85 print(a, part.tolist())
+800 87 def put(m: memoryview, i: int, n: int) -> int:
+803 91 def put_part(m: memoryview, i: int, j: int, n: bytes) -> int:
+806 95 ro = memoryview(b"abc")
+816 96 for m, i, n in ((ro, 0, 1), (ro, 99, 1), (v, 99, 1), (v, 99, 300), (v, -7, 300), (v, 0, 300), (v, 0, -1), (v, 0, 2**70), (v, 2**70, 0), (v.toreadonly(), 0, 1)):
+871 97 error(f"m[{i}] = {n}", lambda: put(m, i, n))
+882 98 for m, i, j, p in ((ro, 0, 1, b"x"), (v, 0, 2, b"x"), (v, 0, 2, b"xyz"), (v, 9, 12, b"x"), (v[1:1], 0, 1, b"")):
+920 99 error(f"m[{i}:{j}] = {p!r}", lambda: put_part(m, i, j, p))
+f 692 927 64 stores
+930 102 def uses() -> None:
+950 103 v = memoryview(b"hello world")
+955 104 a = bytearray(b"[")
+957 105 a += v[:5]
+963 106 a.extend(v[5:])
+969 107 a[0:1] = v[6:8]
+975 108 print(a, bytes(v[1:3]), bytearray(v[3:5]), b"<" + v[:2], a + v[:1])
+999 109 print(b"hello".find(v[1:3]), b"hello".startswith(v[:4]), v[2:4] in b"hello", int.from_bytes(v[:4], "big"), int.from_bytes(v[:2]))
+1028 110 print(bytes(v[:5]).decode())
+f 931 1035 102 uses
+1037 116 def head() -> int:
+1043 117 return memoryview(a)[0]
+f 1038 1050 116 head
+1053 113 def changed() -> None:
+1064 114 a = bytearray(b"abc")
+1067 116 def head() -> int:
+1070 119 print(head())
+1072 120 a.append(100)  # (no view is left)
+1076 121 with memoryview(a) as v:
+1085 122 print(v[3], len(v))
+l 1081 1088
+1089 123 a.append(101)
+1090 124 v = memoryview(a)
+1094 125 v.release()
+1095 126 a.clear()
+1096 127 print(a)
+f 1054 1097 113 changed
+1099 138 error("item", lambda: v[0])
+f 1100 1106 138 <lambda>
+1108 139 error("len", lambda: len(v))
+f 1109 1115 139 <lambda>
+1117 140 error("tobytes", lambda: v.tobytes())
+f 1118 1125 140 <lambda>
+1127 141 error("tolist", lambda: len(v.tolist()))
+f 1128 1134 141 <lambda>
+1136 142 error("hex", lambda: v.hex())
+f 1137 1143 142 <lambda>
+1145 143 error("hash", lambda: hash(v))
+f 1146 1152 143 <lambda>
+1154 144 error("nbytes", lambda: v.nbytes)
+f 1155 1161 144 <lambda>
+1163 145 error("format", lambda: v.format)
+f 1164 1170 145 <lambda>
+1172 146 error("readonly", lambda: v.readonly)
+f 1173 1179 146 <lambda>
+1181 147 error("obj", lambda: v.obj)
+f 1182 1189 147 <lambda>
+1191 148 error("shape", lambda: v.shape)
+f 1192 1198 148 <lambda>
+1200 149 error("part", lambda: v[0:1])
+f 1201 1210 149 <lambda>
+1212 150 error("readonly", lambda: v.toreadonly())
+f 1213 1221 150 <lambda>
+1223 151 error("again", lambda: memoryview(v))
+f 1224 1235 151 <lambda>
+1237 152 error("bytes", lambda: bytes(v))
+f 1238 1244 152 <lambda>
+1246 153 error("list", lambda: len(list(v)))
+f 1247 1261 153 <lambda>
+1263 154 error("index", lambda: v.index(1))
+f 1264 1270 154 <lambda>
+1272 155 error("count", lambda: v.count(1))
+f 1273 1279 155 <lambda>
+1281 156 error("bool", lambda: bool(v))
+f 1282 1288 156 <lambda>
+1290 158 def put() -> int:
+1294 159 v[0] = 1
+1295 160 return 0
+f 1291 1296 158 put
+1298 162 def enter() -> int:
+1302 163 with v:
+1303 164 print("entered")
+l 1302 1304
+1305 165 return 0
+f 1299 1306 162 enter
+1308 167 error("store", lambda: put())
+f 1309 1315 167 <lambda>
+1317 168 error("with", lambda: enter())
+f 1318 1324 168 <lambda>
+1327 130 def ended() -> None:
+1380 131 a = bytearray(b"abc")
+1381 132 v = memoryview(a)
+1386 133 part = v[1:]
+1389 134 same = v
+1390 135 v.release()
+1391 136 v.release()
+1393 137 print(part.tobytes(), same is v, v == v, v == a, same == part)
+1402 138 error("item", lambda: v[0])
+1404 139 error("len", lambda: len(v))
+1406 140 error("tobytes", lambda: v.tobytes())
+1408 141 error("tolist", lambda: len(v.tolist()))
+1410 142 error("hex", lambda: v.hex())
+1412 143 error("hash", lambda: hash(v))
+1414 144 error("nbytes", lambda: v.nbytes)
+1416 145 error("format", lambda: v.format)
+1418 146 error("readonly", lambda: v.readonly)
+1420 147 error("obj", lambda: v.obj)
+1422 148 error("shape", lambda: v.shape)
+1424 149 error("part", lambda: v[0:1])
+1426 150 error("readonly", lambda: v.toreadonly())
+1428 151 error("again", lambda: memoryview(v))
+1430 152 error("bytes", lambda: bytes(v))
+1432 153 error("list", lambda: len(list(v)))
+1434 154 error("index", lambda: v.index(1))
+1436 155 error("count", lambda: v.count(1))
+1438 156 error("bool", lambda: bool(v))
+1441 158 def put() -> int:
+1443 162 def enter() -> int:
+1446 167 error("store", lambda: put())
+1448 168 error("with", lambda: enter())
+f 1328 1450 130 ended
+1453 171 def main() -> None:
+1457 172 reads()
+1458 173 answers()
+1459 174 stores()
+1460 175 uses()
+1461 176 changed()
+1462 177 ended()
+f 1454 1463 171 main
+1466 2 """memoryview of a bytes and of a bytearray: items, parts, stores, what it answers, its end."""
+f 1467 1471 1 <module>
+1489 171 def main() -> None:
+1494 181 main()

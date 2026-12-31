@@ -6,7 +6,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -108,9 +107,8 @@ void orders()
     py::stack<::snk::queue::LifoQueue<str>> lifoqueue_obj;
     py::stack<::snk::queue::SimpleQueue<double>> simplequeue_obj;
             SNK_ROOTS(lifoqueue_obj, (py::stack<::snk::queue::SimpleQueue<double>>) simplequeue_obj,
-                    (py::shadow::ErasedWide) held, (str) counted42_19,
-                    (py::shadow::ErasedWide) held_2, (list<str>) comp, (list<double>) comp_2,
-                    (py::shadow::ErasedWide) held_3);
+                    (py::shadow::ErasedWide) held, (str) counted42_19, (Int) i, (list<str>) comp,
+                    (list<double>) comp_2, (py::shadow::ErasedWide) held_2);
     ::snk::queue::LifoQueue<str>* lifo = py::init_rooted(lifoqueue_obj.make(), 0);
             SNK_GC(); SNK_KEEP(simplequeue_obj);
     ::snk::queue::SimpleQueue<double>* simple = py::init_rooted(simplequeue_obj.make());
@@ -119,8 +117,8 @@ void orders()
     {
         auto held = list<str>{"c", "a", "b"};  SNK_KEEP(held);
         for (str counted42_19 : held) {  SNK_KEEP(counted42_19); SNK_GC_POLL(42);
-            auto held_2 = std::pair<Int, str>{count42_19, counted42_19};  SNK_KEEP(held_2);
-            auto& [i, word] = held_2;
+            Int i = py::small(count42_19);  SNK_KEEP(i);
+            str word = counted42_19;
             count42_19 += 1;
             lifo->put(word, true, Optional<double>{py::nothing});  SNK_CHECK(43);
             // L44: simple.put(i / 2)
@@ -155,8 +153,8 @@ void orders()
         py::print("empty");  SNK_GC();
     } SNK_END_TRY
     {
-        auto held_3 = list<bool>{false, true};  SNK_KEEP(held_3);
-        for (bool block : held_3) {  SNK_GC_POLL(51);
+        auto held_2 = list<bool>{false, true};  SNK_KEEP(held_2);
+        for (bool block : held_2) {  SNK_GC_POLL(51);
             SNK_TRY {
                 simple->get(block, Optional<double>{py::some, -1.0});  SNK_CHECK(53);
             } SNK_EXCEPT(::snk::queue::Empty) {

@@ -172,8 +172,8 @@ Int fib(Int n)
 {
     SNK_DEF("fib", 27, Int);
 
-    auto held = std::pair<Int, Int>{0, 1};
-    auto& [a, b] = held;
+    Int a = 0;
+    Int b = 1;
     // L29: for _ in range(n):
     //          a, b = b, a + b
     Int _from_1 = Int(0);
@@ -184,20 +184,20 @@ Int fib(Int n)
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_GC_WITH(held, _range_1);
+                SNK_GC_WITH(a, b, _range_1);
         Int _big_1;
-        for (; _range_1.next(_big_1); ) {  SNK_GC_WITH(held, _range_1, _big_1); SNK_POLL(29);
+        for (; _range_1.next(_big_1); ) {  SNK_GC_WITH(a, b, _range_1, _big_1); SNK_POLL(29);
             // L30: a, b = b, a + b
             const Int item_3 = b;
             const Int item_4 = a + b;
             py::replace(a, item_3);
             b = item_4;
         }
-                SNK_GC_WITH(held);
+                SNK_GC_WITH(a);
     } else {
-        for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_WITH(held); SNK_POLL(29);
+        for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_WITH(a, b); SNK_POLL(29);
             const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
-            for (; _ < _end_1; _++) {  SNK_GC_WITH(held);
+            for (; _ < _end_1; _++) {  SNK_GC_WITH(a, b);
                 // L30: a, b = b, a + b
                 const Int item_1 = b;
                 const Int item_2 = a + b;

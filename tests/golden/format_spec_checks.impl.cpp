@@ -7,7 +7,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include "snakehead/check.hpp"
 
 module format_spec_checks;
@@ -72,8 +71,8 @@ Int mix(Int h, str r)
     {  SNK_ROOTS(h, r, sum_of_comp);
         auto held = r.chars();  SNK_GC_WITH(held);
         for (str counted20_55 : held) {  SNK_GC_WITH(held, counted20_55); SNK_POLL(20);
-            auto held_2 = std::pair<Int, str>{count20_55, counted20_55};
-            auto& [j, c] = held_2;
+            Int j = py::small(count20_55);
+            str c = counted20_55;
             count20_55 += 1;
             Int tmp_1 = py::ord(c);  SNK_CHECK(20);
             sum_of_comp = py::own::add<3>(sum_of_comp, tmp_1 * py::small(j.value() + 1));

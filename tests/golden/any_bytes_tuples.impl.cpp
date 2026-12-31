@@ -183,8 +183,8 @@ void main()
                     (std::pair<Optional<str>, Int>) maybe, (str) kind_1, (str) kind_2, (str) kind_4,
                     (str) kind_5, (str) kind_6, (str) kind_7, (str) kind_9, (str) kind_10,
                     (str) kind_11, (str) kind_12, (str) matched_1, (str) matched_2, (str) matched_3,
-                    (list<Any>) parts_1, (Any) p, (Any) item_1, (py::shadow::ErasedWide) held,
-                    (str) kind_14, (Int) size_1, (Int) size_2, (dict<str, Any>) d, (str) kind_16);
+                    (list<Any>) parts_1, (Any) p, (Any) a, (Any) b, (str) kind_14, (Int) size_1,
+                    (Int) size_2, (dict<str, Any>) d, (str) kind_16);
     bytearray ba = bytearray::of_view(py::bytes_literal<"xy">());  SNK_KEEP(ba); SNK_GC();
     tuple_of<Int> some = tuple_of<Int>{1, 2, 3};  SNK_KEEP(some);
     std::pair<Optional<str>, Int> maybe =
@@ -243,15 +243,16 @@ void main()
             // L65: a, b = p[0], p[1]
             tuple_of<Any> tmp_1 = py::unbox_tuple(p, nullptr);  SNK_CHECK(65);
             Any item_1{};
-            SNK_REQUIRE(tmp_1.item(0, item_1), 65);  SNK_KEEP(item_1);
+            SNK_REQUIRE(tmp_1.item(0, item_1), 65);
+            Any a = item_1;  SNK_KEEP(a);
+            // L65: a, b = p[0], p[1]
             tuple_of<Any> tmp_2 = py::unbox_tuple(p, nullptr);  SNK_CHECK(65);
             Any item_2{};
             SNK_REQUIRE(tmp_2.item(1, item_2), 65);
-            auto held = std::pair<Any, Any>{item_1, item_2};  SNK_KEEP(held); SNK_DROP(item_1);
-            auto& [a, b] = held;
+            Any b = item_2;  SNK_KEEP(b);
             // L66: print(kind(a), kind(b))
-            str kind_14 = any_bytes_tuples::kind(a);  SNK_KEEP(kind_14); SNK_CHECK(66);
-            str kind_15 = any_bytes_tuples::kind(b);  SNK_CHECK(66);
+            str kind_14 = any_bytes_tuples::kind(a);  SNK_KEEP(kind_14); SNK_DROP(a); SNK_CHECK(66);
+            str kind_15 = any_bytes_tuples::kind(b);  SNK_DROP(b); SNK_CHECK(66);
             py::print(kind_14, kind_15);  SNK_DROP(kind_14); SNK_CHECK(66);
         }
     }

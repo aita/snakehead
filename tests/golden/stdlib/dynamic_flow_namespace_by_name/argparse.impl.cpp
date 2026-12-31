@@ -2229,13 +2229,13 @@ Any HelpFormatter::_get_actions_usage_parts(Any actions, Any groups)
                     (Any) _dyn_action_440_8, (py::dyn::Loop) loop_6, (list<Any>) tmp_20,
                     (list<Any>) comp_3, (Any) action2_2, (Any) tmp_21, (py::dyn::Loop) loop_7,
                     (Any) tmp_26, (Any) tmp_27, (Int) count457_36, (Any) counted457_36,
-                    (Any) tmp_28, (py::dyn::Loop) loop_8, (py::shadow::ErasedWide) held,
-                    (Any) _dyn_i_457_8, (py::shadow::ErasedWide) held_2, (Int) tmp_29, (Int) tmp_30,
+                    (Any) tmp_28, (py::dyn::Loop) loop_8, (Any) unpacked457, (Any) unpacked457_2,
+                    (Any) _dyn_i_457_8, (py::shadow::ErasedWide) held, (Int) tmp_29, (Int) tmp_30,
                     (Int) tmp_32, (Any) _dyn_action_462_12, (py::dyn::Loop) loop_9, (Any) tmp_36,
-                    (Any) tmp_38, (Any) tmp_41, (Any) tmp_43, (Any) tmp_45, (str) tmp_47),
-                    ((str) tmp_48, (Any) tmp_49, (str) tmp_50, (str) tmp_51, (str) tmp_52,
-                    (Any) tmp_53, (str) tmp_54, (str) tmp_55, (Any) tmp_56, (str) tmp_57,
-                    (Any) snk_u, (Any) part_range0, (Int) part_range1,
+                    (Any) tmp_38, (Any) tmp_41, (Any) tmp_43, (Any) tmp_45),
+                    ((str) tmp_47, (str) tmp_48, (Any) tmp_49, (str) tmp_50, (str) tmp_51,
+                    (str) tmp_52, (Any) tmp_53, (str) tmp_54, (str) tmp_55, (Any) tmp_56,
+                    (str) tmp_57, (Any) snk_u, (Any) part_range0, (Int) part_range1,
                     (py::RangeLoop<true>) _dyn_i_506_16_range_1, (Int) _dyn_i_506_16,
                     (Any) aug_item507_20, (Any) aug_item508_16));
     // L416: [action for action in actions if action.help is not SUPPRESS]
@@ -2533,11 +2533,11 @@ Any HelpFormatter::_get_actions_usage_parts(Any actions, Any groups)
     Any tmp_28 = py::dyn::add(optionals, positionals);  SNK_KEEP(tmp_28); SNK_CHECK(457);
     py::dyn::Loop loop_8 = py::dyn::loop(tmp_28);  SNK_KEEP(loop_8); SNK_CHECK(457);
     while (loop_8.next(counted457_36)) {  SNK_KEEP(counted457_36);
-        auto held = std::pair<Any, Any>{py::box(count457_36), counted457_36};  SNK_KEEP(held);
-        auto& [unpacked457, unpacked457_2] = held;
+        Any unpacked457 = py::box(count457_36);  SNK_KEEP(unpacked457);
+        Any unpacked457_2 = counted457_36;  SNK_KEEP(unpacked457_2);
         Any _dyn_i_457_8 = unpacked457;  SNK_KEEP(_dyn_i_457_8);
-        auto held_2 = py::dyn::as_pair(py::dyn::unpacked(unpacked457_2, 2));  SNK_KEEP(held_2);
-        auto& [_dyn_required_457_8, _dyn_group_457_8] = held_2;  SNK_CHECK(457);
+        auto held = py::dyn::as_pair(py::dyn::unpacked(unpacked457_2, 2));  SNK_KEEP(held);
+        auto& [_dyn_required_457_8, _dyn_group_457_8] = held;  SNK_CHECK(457);
         count457_36 += 1;  SNK_KEEP(count457_36);
         i = _dyn_i_457_8;  SNK_KEEP(i);
         required = _dyn_required_457_8;  SNK_KEEP(required);
@@ -2839,7 +2839,7 @@ Any HelpFormatter::_get_actions_usage_parts(Any actions, Any groups)
             py::dyn::setitem(parts, py::box(Int(-1)), aug_item508_16);
                     SNK_DROP(aug_item508_16); SNK_CHECK(508);
         }
-                SNK_DROP(loop_9);
+                SNK_DROP(loop_9, unpacked457, unpacked457_2);
     }
             SNK_DROP(loop_1, loop_2, loop_4, loop_6, loop_8, comp, counted457_36, action_2);
             SNK_DROP(tmp_28, tmp_3); SNK_CHECK(457);
@@ -6545,13 +6545,15 @@ Any ArgumentParser::_parse_known_args(Any arg_strings_arg, Any namespace_, Any i
                     next_option_string_index, positionals_end_index, strings, stop_index, c,
                     required_actions, action, group, names, msg, (Any) _dyn_mutex_group_2024_8,
                     (py::dyn::Loop) loop_1, (Int) count2026_35, (Any) counted2026_35,
-                    (py::dyn::Loop) loop_2, (Any) tmp_2, (Any) tmp_4, (Any) tmp_5,
-                    (Int) count2037_29, (Any) counted2037_29, (py::dyn::Loop) loop_3,
+                    (py::dyn::Loop) loop_2, (Any) _dyn_i_2026_12, (Any) _dyn_mutex_action_2026_12,
+                    (Any) tmp_2, (Any) tmp_4, (Any) tmp_5, (Int) count2037_29, (Any) counted2037_29,
+                    (py::dyn::Loop) loop_3, (Any) _dyn_i_2037_8, (Any) _dyn_arg_string_2037_8,
                     (Any) _dyn_arg_string_2042_16, (py::dyn::Loop) loop_4, (Any) _join_1,
                     (Any) tmp_16, (Any) tmp_19, (Any) tmp_21, (Any) tmp_23, (Int) tmp_25,
-                    (Int) tmp_26, (list<Any>) comp, (Any) item2270_33, (py::dyn::Loop) loop_5,
-                    (py::shadow::ErasedWide) held_3, (Int) count2274_24, (Any) counted2274_24),
-                    ((py::dyn::Loop) loop_6, (list<Any>) comp_2, (Any) s_2, (py::dyn::Loop) loop_7,
+                    (Int) tmp_26, (list<Any>) comp, (Any) item2270_33),
+                    ((py::dyn::Loop) loop_5, (py::shadow::ErasedWide) held, (Int) count2274_24,
+                    (Any) counted2274_24, (py::dyn::Loop) loop_6, (Any) _dyn_i_2274_12,
+                    (Any) _dyn_c_2274_12, (list<Any>) comp_2, (Any) s_2, (py::dyn::Loop) loop_7,
                     (Any) _dyn_action_2285_8, (py::dyn::Loop) loop_8, (Any) tmp_33, (Any) tmp_35,
                     (Any) tmp_36, (Any) tmp_37, (Any) tmp_38, (Any) tmp_39, (Any) tmp_41,
                     (Any) tmp_42, (Any) tmp_43, (Any) tmp_45, (Any) tmp_46, (Any) _get_value_1,
@@ -6591,8 +6593,8 @@ Any ArgumentParser::_parse_known_args(Any arg_strings_arg, Any namespace_, Any i
         Any tmp_1 = py::dyn::getattr(site_group_actions_2, mutex_group);  SNK_CHECK(2026);
         py::dyn::Loop loop_2 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_2); SNK_CHECK(2026);
         while (loop_2.next(counted2026_35)) {  SNK_KEEP(counted2026_35);
-            auto held = std::pair<Any, Any>{py::box(count2026_35), counted2026_35};
-            auto& [_dyn_i_2026_12, _dyn_mutex_action_2026_12] = held;
+            Any _dyn_i_2026_12 = py::box(count2026_35);  SNK_KEEP(_dyn_i_2026_12);
+            Any _dyn_mutex_action_2026_12 = counted2026_35;  SNK_KEEP(_dyn_mutex_action_2026_12);
             count2026_35 += 1;  SNK_KEEP(count2026_35);
             i = _dyn_i_2026_12;  SNK_KEEP(i);
             mutex_action = _dyn_mutex_action_2026_12;  SNK_KEEP(mutex_action);
@@ -6642,8 +6644,8 @@ Any ArgumentParser::_parse_known_args(Any arg_strings_arg, Any namespace_, Any i
     //                arg_string_pattern_parts.append(pattern)
     py::dyn::Loop loop_3 = py::dyn::loop(arg_strings_iter);  SNK_KEEP(loop_3); SNK_CHECK(2037);
     while (loop_3.next(counted2037_29)) {  SNK_KEEP(counted2037_29);
-        auto held_2 = std::pair<Any, Any>{py::box(count2037_29), counted2037_29};
-        auto& [_dyn_i_2037_8, _dyn_arg_string_2037_8] = held_2;
+        Any _dyn_i_2037_8 = py::box(count2037_29);  SNK_KEEP(_dyn_i_2037_8);
+        Any _dyn_arg_string_2037_8 = counted2037_29;  SNK_KEEP(_dyn_arg_string_2037_8);
         count2037_29 += 1;  SNK_KEEP(count2037_29);
         i = _dyn_i_2037_8;  SNK_KEEP(i);
         arg_string = _dyn_arg_string_2037_8;  SNK_KEEP(arg_string);
@@ -6908,8 +6910,8 @@ Any ArgumentParser::_parse_known_args(Any arg_strings_arg, Any namespace_, Any i
         Any tmp_27 = py::dyn::zip_of(extras->value, extras_pattern->value);  SNK_CHECK(2270);
         py::dyn::Loop loop_5 = py::dyn::loop(tmp_27);  SNK_KEEP(loop_5); SNK_CHECK(2270);
         while (loop_5.next(item2270_33)) {  SNK_KEEP(item2270_33);
-            auto held_3 = py::dyn::as_pair(py::dyn::unpacked(item2270_33, 2));  SNK_KEEP(held_3);
-            auto& [s, c_2] = held_3;  SNK_CHECK(2270);
+            auto held = py::dyn::as_pair(py::dyn::unpacked(item2270_33, 2));  SNK_KEEP(held);
+            auto& [s, c_2] = held;  SNK_CHECK(2270);
             // L2270: [s for s, c in zip(extras, extras_pattern) if c != 'O']
             bool tmp_28 = py::dyn::ne(c_2, py::box(str("O")));  SNK_CHECK(2270);
             if (tmp_28) {
@@ -6936,8 +6938,8 @@ Any ArgumentParser::_parse_known_args(Any arg_strings_arg, Any namespace_, Any i
         py::dyn::Loop loop_6 = py::dyn::loop(extras_pattern->value);
                 SNK_KEEP(loop_6); SNK_CHECK(2274);
         while (loop_6.next(counted2274_24)) {  SNK_KEEP(counted2274_24);
-            auto held_4 = std::pair<Any, Any>{py::box(count2274_24), counted2274_24};
-            auto& [_dyn_i_2274_12, _dyn_c_2274_12] = held_4;
+            Any _dyn_i_2274_12 = py::box(count2274_24);  SNK_KEEP(_dyn_i_2274_12);
+            Any _dyn_c_2274_12 = counted2274_24;  SNK_KEEP(_dyn_c_2274_12);
             count2274_24 += 1;  SNK_KEEP(count2274_24);
             i = _dyn_i_2274_12;  SNK_KEEP(i);
             c = _dyn_c_2274_12;  SNK_KEEP(c);

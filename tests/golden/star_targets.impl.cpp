@@ -11,7 +11,6 @@ module;
 
 #include <cstdint>
 #include <tuple>
-#include <utility>
 #include "snakehead/check.hpp"
 
 module star_targets;
@@ -175,8 +174,8 @@ void others(tuple_of<Int> t, std::tuple<Int, str, double> u, dict<str, Int> d)
                     (py::shadow::ErasedWide) held, (std::tuple<Int, Int, Int>) item44_8,
                     (py::shadow::ErasedWide) held_2, (list<Int>) item46_8, (list<Int>) unpacked46_8,
                     (list<list<Int>>) comp_3, (py::shadow::ErasedWide) held_3,
-                    (list<Int>) item48_17, (list<Int>) unpacked48_17,
-                    (py::shadow::ErasedWide) held_4, (Int) x, (list<Int>) unpacked49_8);
+                    (list<Int>) item48_17, (list<Int>) unpacked48_17, (Int) unpacked49,
+                    (list<Int>) unpacked49_2, (Int) x, (list<Int>) unpacked49_8);
     list<Int> items32_4 = unpacked32_4.copy();  SNK_KEEP(items32_4); SNK_GC();
     if (py::len(items32_4) < 1) {
         // L32: b, *s = t
@@ -281,8 +280,8 @@ void others(tuple_of<Int> t, std::tuple<Int, str, double> u, dict<str, Int> d)
         }
     }
     py::print(comp_3);  SNK_CHECK_GC(48);
-    auto held_4 = std::pair<Int, list<Int>>{1, list<Int>{2, 3, 4}};  SNK_KEEP(held_4);
-    auto& [unpacked49, unpacked49_2] = held_4;
+    Int unpacked49 = 1;  SNK_KEEP(unpacked49);
+    list<Int> unpacked49_2{2, 3, 4};  SNK_KEEP(unpacked49_2);
     Int x = unpacked49;  SNK_KEEP(x);
     list<Int> unpacked49_8 = unpacked49_2;  SNK_KEEP(unpacked49_8);
     if (py::len(unpacked49_8) < 1) {
@@ -293,7 +292,8 @@ void others(tuple_of<Int> t, std::tuple<Int, str, double> u, dict<str, Int> d)
     }
             SNK_DROP(d, generator_1, k, o, q2, s, comp, comp_2);
             SNK_DROP(comp_3, items32_4, items36_5, items38_4, unpacked32_4, unpacked34_4);
-            SNK_DROP(unpacked36_5, unpacked38_4, unpacked40_4, unpacked42_4, t, u, v2, w);
+            SNK_DROP(unpacked36_5, unpacked38_4, unpacked40_4, unpacked42_4, unpacked49_2, t, u);
+            SNK_DROP(v2, w);
     Int y = unpacked49_8.unchecked(0);
     list<Int> ys = unpacked49_8.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
             SNK_DROP(unpacked49_8); SNK_GC_WITH(y, ys);

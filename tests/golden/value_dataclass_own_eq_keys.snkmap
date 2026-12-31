@@ -24,11 +24,11 @@ f 55 60 24 __eq__
 79 36 n = Never(1)
 82 37 print({n: "two"} == {n: "two"}, {n: "two"} == {n: "three"}, {n} == {n})
 85 38 a, b = Signed(0.0), Signed(-0.0)
-89 39 print(len({a, b, a}), {a: 1, b: 2}[b], len({n, Never(1)}))
-96 40 o = give(1)
-99 41 print(o in [o], [o, None].index(o), [o] == [o], (o, 1) == (o, 1), give(0) in [o], give(1) in [o])
-f 76 108 35 main
-111 5 import math
-117 44 main()
-f 112 118 1 <module>
-122 5 import math
+88 39 print(len({a, b, a}), {a: 1, b: 2}[b], len({n, Never(1)}))
+95 40 o = give(1)
+98 41 print(o in [o], [o, None].index(o), [o] == [o], (o, 1) == (o, 1), give(0) in [o], give(1) in [o])
+f 76 107 35 main
+110 5 import math
+116 44 main()
+f 111 117 1 <module>
+121 5 import math

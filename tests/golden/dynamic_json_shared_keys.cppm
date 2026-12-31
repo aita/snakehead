@@ -9,7 +9,6 @@
 //         they are.
 module;
 
-#include <utility>
 #include "snakehead/check.hpp"
 
 export module dynamic_json_shared_keys;

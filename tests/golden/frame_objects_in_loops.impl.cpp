@@ -107,7 +107,8 @@ SNK_SMALL P* P::add(P* o)
 // L160: def swap(self) -> "P":
 SNK_SMALL P* P::swap()
 {
-    auto [unpacked161, unpacked161_2] = std::pair<Int, Int>{this->y, this->x};
+    Int unpacked161 = this->y;
+    Int unpacked161_2 = this->x;
     this->x = py::stored<Int>(this, unpacked161);
     this->y = py::stored<Int>(this, unpacked161_2);
     return this;

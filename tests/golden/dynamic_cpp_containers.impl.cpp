@@ -401,9 +401,8 @@ void walks()
     Any late = py::dyn::unbound();
             SNK_ROOTS(late, (Any) r, (Any) held73, (Int) held73_2, (Any) held73_3, (Any) held73_4,
                     (Any) held73_7, (list<Int>) comp, (list<Int>) held73_8, (Int) held73_9,
-                    (py::shadow::ErasedWide) held, (str) counted74_17,
-                    (py::shadow::ErasedWide) held_2, (Any) item76_8, (Any) tmp_1,
-                    (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held_3, (Any) tmp_2,
+                    (py::shadow::ErasedWide) held, (str) counted74_17, (Any) item76_8, (Any) tmp_1,
+                    (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held_2, (Any) tmp_2,
                     (Any) held78, (Any) tmp_3, (Any) held78_2, (Any) it, (Any) held80,
                     (Any) held80_2, (Any) held80_3, (list<std::pair<Int, str>>) comp_2,
                     (list<std::pair<Int, str>>) held80_4, (Int) held80_5, (Any) held80_6,
@@ -434,8 +433,8 @@ void walks()
     {
         auto&& held = str("abc").chars();  SNK_KEEP(held); SNK_GC();
         for (str counted74_17 : held) {  SNK_KEEP(counted74_17); SNK_GC_POLL(74);
-            auto held_2 = std::pair<Int, str>{count74_17, counted74_17};  SNK_KEEP(held_2);
-            auto& [i, ch] = held_2;
+            Int i = py::small(count74_17);
+            str ch = counted74_17;
             count74_17 += 1;
             py::print_with(" ", " ", i, ch);  SNK_CHECK(75);
         }
@@ -448,8 +447,8 @@ void walks()
             py::box(str("xy")));  SNK_KEEP(tmp_1); SNK_CHECK_GC(76);
     py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(76);
     while (loop_1.next(item76_8)) {  SNK_KEEP(item76_8); SNK_GC_POLL(76);
-        auto held_3 = py::dyn::as_pair(py::dyn::unpacked(item76_8, 2));  SNK_KEEP(held_3);
-        auto& [p, q] = held_3;  SNK_CHECK(76);
+        auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item76_8, 2));  SNK_KEEP(held_2);
+        auto& [p, q] = held_2;  SNK_CHECK(76);
         py::print_with(" ", " ", p, q);  SNK_CHECK(77);
     }
             SNK_KEEP(item76_8); SNK_CHECK_GC(76);
@@ -475,8 +474,8 @@ void walks()
     list<std::pair<Int, str>> comp_2;  SNK_KEEP(comp_2);
     std::int64_t count80_53 = 0;
     {
-        auto held_4 = list<str>{"a", "b"};
-        for (str counted80_53 : held_4) {  SNK_GC_WITH(held_4, counted80_53); SNK_POLL(80);
+        auto held_3 = list<str>{"a", "b"};
+        for (str counted80_53 : held_3) {  SNK_GC_WITH(held_3, counted80_53); SNK_POLL(80);
             std::pair<Int, str> elt_2 = std::pair<Int, str>{count80_53, counted80_53};
             count80_53 += 1;
             comp_2.append(elt_2);

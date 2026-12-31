@@ -201,8 +201,8 @@ fn<Int()> unpacked()
 {
     SNK_DEF("unpacked", 52, fn<Int()>);
 
-    auto held = std::pair<Int, Int>{1, 2};
-    auto& [a_value, b_value] = held;
+    Int a_value = 1;
+    Int b_value = 2;
     py::Cell<Int>* a = py::make<py::Cell<Int>>();
     a->value = py::stored<Int>(a, a_value);
     py::Cell<Int>* b = py::make<py::Cell<Int>>();

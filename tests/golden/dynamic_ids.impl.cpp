@@ -211,12 +211,12 @@ void main()
                     (Int) tmp_7, (Any) tmp_8, (Any) part_chained_0, (Any) tmp_9,
                     (Any) part_chained_1, (Any) tmp_13, (Any) tmp_14, (Any) tmp_16, (Any) tmp_17,
                     (Any) tmp_19, (Any) tmp_20, (dict<Int, Int>) comp_5, (Int) count25_34,
-                    (Any) counted25_34, (py::dyn::Loop) loop_3, (py::shadow::ErasedWide) held_2,
-                    (dict<Int, Int>) by_id, (list<Any>) comp_6, (Any) x_4, (py::dyn::Loop) loop_4,
-                    (Any) tmp_26, (Any) snk_u_1, (Any) tmp_27, (Any) tmp_28, (Any) tmp_29,
-                    (Any) item_2, (Any) tmp_31, (Any) tmp_32, (Any) item_3, (Any) tmp_34,
-                    (Any) tmp_35, (fn<Any(Any)>) f, (Any) tmp_37, (Any) result_1, (Any) item_4,
-                    (Any) tmp_39, (Any) tmp_40, (Any) tmp_41, (Any) tmp_42);
+                    (Any) counted25_34, (py::dyn::Loop) loop_3, (Int) n, (dict<Int, Int>) by_id,
+                    (list<Any>) comp_6, (Any) x_4, (py::dyn::Loop) loop_4, (Any) tmp_26,
+                    (Any) snk_u_1, (Any) tmp_27, (Any) tmp_28, (Any) tmp_29, (Any) item_2,
+                    (Any) tmp_31, (Any) tmp_32, (Any) item_3, (Any) tmp_34, (Any) tmp_35,
+                    (fn<Any(Any)>) f, (Any) tmp_37, (Any) result_1, (Any) item_4, (Any) tmp_39,
+                    (Any) tmp_40, (Any) tmp_41, (Any) tmp_42);
     held = dynamic_ids::objects();  SNK_KEEP(held); SNK_CHECK(21);
     list<Any> comp;  SNK_KEEP(comp);
     Any x;  SNK_KEEP(x);
@@ -294,8 +294,8 @@ void main()
     // L25: {id(x): n for n, x in enumerate(held)}
     py::dyn::Loop loop_3 = py::dyn::loop(held);  SNK_KEEP(loop_3); SNK_CHECK_GC(25);
     while (loop_3.next(counted25_34)) {  SNK_KEEP(counted25_34); SNK_GC_POLL(25);
-        auto held_2 = std::pair<Int, Any>{count25_34, counted25_34};  SNK_KEEP(held_2);
-        auto& [n, x_3] = held_2;
+        Int n = count25_34;  SNK_KEEP(n);
+        Any x_3 = counted25_34;
         count25_34 += 1;  SNK_KEEP(count25_34);
         // L25: {id(x): n for n, x in enumerate(held)}
         Any tmp_22 = py::dyn::id_of(x_3);  SNK_CHECK(25);

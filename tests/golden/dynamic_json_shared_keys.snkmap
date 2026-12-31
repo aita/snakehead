@@ -1020,19 +1020,19 @@ g 314
 464 112 from json.decoder import JSONDecodeError, JSONDecoder
 file dynamic_json_shared_keys.cppm dynamic_json_shared_keys.py
 file dynamic_json_shared_keys.impl.cpp dynamic_json_shared_keys.py
-29 8 def key(form: str, i: int) -> str:
-34 9 return form.replace("#", str(i))
-f 30 36 8 key
-39 12 def main() -> None:
-43 13 for n in [1, 10, 100, 3000]:
-54 14 for form in ["key#", "#", "a long name of a key, number #, that ends alike", "\u00e9#"]:
-61 15 one = "{" + ", ".join('"' + key(form, i) + '": ' + str(i) for i in range(n)) + "}"
-92 16 pairs = json.loads("[" + one + ", " + one + ', {"": 1}, {"": 2}]')
-97 17 first, second = pairs[0], pairs[1]
-104 18 shared = len({id(k) for k in first} | {id(k) for k in second})
-125 19 print(n, len(first), len(second), first == second, shared == n, pairs[2:], first[key(form, n // 2)])
-f 40 141 12 main
-144 5 import json
-150 22 main()
-f 145 151 1 <module>
-155 5 import json
+28 8 def key(form: str, i: int) -> str:
+33 9 return form.replace("#", str(i))
+f 29 35 8 key
+38 12 def main() -> None:
+42 13 for n in [1, 10, 100, 3000]:
+53 14 for form in ["key#", "#", "a long name of a key, number #, that ends alike", "\u00e9#"]:
+60 15 one = "{" + ", ".join('"' + key(form, i) + '": ' + str(i) for i in range(n)) + "}"
+91 16 pairs = json.loads("[" + one + ", " + one + ', {"": 1}, {"": 2}]')
+95 17 first, second = pairs[0], pairs[1]
+100 18 shared = len({id(k) for k in first} | {id(k) for k in second})
+121 19 print(n, len(first), len(second), first == second, shared == n, pairs[2:], first[key(form, n // 2)])
+f 39 137 12 main
+140 5 import json
+146 22 main()
+f 141 147 1 <module>
+151 5 import json

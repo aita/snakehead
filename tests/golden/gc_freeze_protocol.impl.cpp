@@ -9,7 +9,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include "snakehead/check.hpp"
 
 module gc_freeze_protocol;
@@ -67,18 +66,17 @@ void rename(list<Named*> xs, Int turn)
 {
     SNK_DEF("rename", 33, void);
 
-    std::int64_t count34_16 = 0;
-            SNK_ROOTS(xs, turn, (Named*) counted34_16, (py::shadow::ErasedWide) held);
+    std::int64_t count34_16 = 0;  SNK_ROOTS(xs, turn, (Named*) counted34_16, (Int) i, (Named*) x);
     for (Named* counted34_16 : xs) {  SNK_KEEP(counted34_16); SNK_GC_POLL(34);
-        auto held = std::pair<Int, Named*>{count34_16, counted34_16};  SNK_KEEP(held);
-        auto& [i, x] = held;
+        Int i = py::small(count34_16);  SNK_KEEP(i);
+        Named* x = counted34_16;  SNK_KEEP(x);
         count34_16 += 1;
         // L35: x.unit += f" turn {turn}"
         str value_1 = py::format(" turn ", turn);  SNK_CHECK(35);
         x->unit = py::stored<str>(&x->unit, x->unit + value_1);
         // L36: x.parts = [turn, i, x.size()]
         Int size_1 = x->size();  SNK_CHECK(36);
-        x->parts = py::stored<list<Int>>(&x->parts, list<Int>{turn, i, size_1});
+        x->parts = py::stored<list<Int>>(&x->parts, list<Int>{turn, i, size_1});  SNK_DROP(x);
     }
 }
 
@@ -110,7 +108,7 @@ void main()
 
     // L46: bags, ropes = [Bag(i) for i in range(5)], [Rope(i) for i in range(5)]
     list<Bag*> comp;
-            SNK_ROOTS(comp, (list<Rope*>) comp_2, (py::shadow::ErasedWide) held,
+            SNK_ROOTS(comp, (list<Bag*>) bags, (list<Rope*>) comp_2, (list<Rope*>) ropes,
                     (list<Named*>) part_display, (list<Named*>) named, (str) snk_u, (Rope*) item_2);
     for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(46);
         const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
@@ -119,6 +117,8 @@ void main()
             comp.append(bag_1);
         }
     }
+    list<Bag*> bags = comp;  SNK_KEEP(bags); SNK_DROP(comp);
+    // L46: bags, ropes = [Bag(i) for i in range(5)], [Rope(i) for i in range(5)]
     list<Rope*> comp_2;  SNK_KEEP(comp_2);
     for (std::int64_t i_2 = 0; i_2 < 5; ) {  SNK_GC_POLL(46);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 5, 1);
@@ -127,9 +127,7 @@ void main()
             comp_2.append(rope_1);
         }
     }
-    auto held = std::pair<list<Bag*>, list<Rope*>>{comp, comp_2};
-            SNK_KEEP(held); SNK_DROP(comp, comp_2);
-    auto& [bags, ropes] = held;
+    list<Rope*> ropes = comp_2;  SNK_KEEP(ropes); SNK_DROP(comp_2);
     // L47: named: list[Named] = [*bags, *ropes]
     list<Named*> part_display;  SNK_KEEP(part_display);
     list<Named*> comp_3;
@@ -176,12 +174,12 @@ void main()
     gc_freeze_protocol::churn();  SNK_CHECK(55);
     // L56: print(bags[0].unit, ropes[4].unit, ropes[4].parts)
     Bag* item_1 = nullptr;
-    SNK_REQUIRE(bags.item(0, item_1), 56);
+    SNK_REQUIRE(bags.item(0, item_1), 56);  SNK_DROP(bags);
     str snk_u = item_1->unit;  SNK_KEEP(snk_u);
     Rope* item_2 = nullptr;
     SNK_REQUIRE(ropes.item(4, item_2), 56);  SNK_KEEP(item_2);
     py::print(snk_u, item_2->unit, ropes.unchecked(4)->parts);
-            SNK_DROP(item_2, snk_u); SNK_CHECK_GC(56);
+            SNK_DROP(item_2, ropes, snk_u); SNK_CHECK_GC(56);
 }
 
 // gc_freeze_protocol.py's top, which the initialisation runs.

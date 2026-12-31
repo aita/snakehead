@@ -183,17 +183,15 @@ void kept()
     std::pair<std::uint8_t, std::uint8_t> t =
             std::pair<std::uint8_t, std::uint8_t>{static_cast<std::uint8_t>(255),
             static_cast<std::uint8_t>(1)};
-    auto held = std::pair<std::uint8_t, std::uint8_t>{static_cast<std::uint8_t>(255),
-            static_cast<std::uint8_t>(1)};
-    auto& [p, q] = held;
-    auto held_2 = t;
-    auto& [a, b] = held_2;
-            SNK_ROOTS(t, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
-                    (list<Int>) xs, (dict<Int, Int>) d, (Int) tmp_7, (Int) tmp_8, (Int) snk_u_2,
-                    (Int) snk_u_3, (Int) item_1, (set<Int>) s, (Int) snk_u_7, (Int) snk_u_8,
-                    (dict<Int, Int>) dd, (Int) item_2, (Int) item_3, (str) snk_u_9,
-                    (str) formatted);
-            SNK_KEEP(held, held_2);
+    std::uint8_t p = static_cast<std::uint8_t>(255);
+    std::uint8_t q = static_cast<std::uint8_t>(1);
+    auto held = t;
+    auto& [a, b] = held;
+            SNK_ROOTS(t, (py::shadow::ErasedWide) held, (list<Int>) xs, (dict<Int, Int>) d,
+                    (Int) tmp_7, (Int) tmp_8, (Int) snk_u_2, (Int) snk_u_3, (Int) item_1,
+                    (set<Int>) s, (Int) snk_u_7, (Int) snk_u_8, (dict<Int, Int>) dd, (Int) item_2,
+                    (Int) item_3, (str) snk_u_9, (str) formatted);
+            SNK_KEEP(held);
     py::print(static_cast<std::int64_t>(
             py::fixed_add<std::uint8_t>(std::get<0>(t), static_cast<std::uint8_t>(1))), t,
             static_cast<std::int64_t>(py::fixed_add<std::uint8_t>(p, static_cast<std::uint8_t>(1))),

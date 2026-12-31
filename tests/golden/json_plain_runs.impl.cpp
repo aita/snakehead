@@ -9,7 +9,6 @@ module;
 
 #include <cstdint>
 #include <string_view>
-#include <utility>
 #include "snakehead/check.hpp"
 
 module json_plain_runs;
@@ -53,7 +52,7 @@ void main()
 {
     SNK_DEF("main", 13, void);
     SNK_ROOTS((str) run, (py::shadow::ErasedWide) held, (str) end, (py::shadow::ErasedWide) held_2,
-            (str) after, (str) text, (str) read_1, (py::shadow::ErasedWide) held_3, (str) long_);
+            (str) after, (str) text, (str) strict, (str) loose, (str) long_);
 
     for (std::int64_t before = 0; before < 18; ) {  SNK_GC_POLL(14);
         const std::int64_t before_end_1 = py::range_block_end(before, 18, 1);
@@ -68,16 +67,13 @@ void main()
                         auto&& held_2 = list<str>{"", "tail tail tail"};  SNK_KEEP(held_2);
                         for (str after : held_2) {  SNK_KEEP(after); SNK_GC_POLL(17);
                             str text = py::format("\"", run, end, after);  SNK_KEEP(text);
-                            // L19: strict, loose = read(text), read(text, False)
-                            str read_1 = json_plain_runs::read(text, true);
-                                    SNK_KEEP(read_1); SNK_CHECK(19);
-                            str read_2 = json_plain_runs::read(text, false);
-                                    SNK_DROP(text); SNK_CHECK(19);
-                            auto held_3 = std::pair<str, str>{read_1, read_2};
-                                    SNK_KEEP(held_3); SNK_DROP(read_1);
-                            auto& [strict, loose] = held_3;
+                            str strict = json_plain_runs::read(text, true);
+                                    SNK_KEEP(strict); SNK_CHECK(19);
+                            str loose = json_plain_runs::read(text, false);
+                                    SNK_KEEP(loose); SNK_DROP(text); SNK_CHECK(19);
                             py::print(before, py::repr(end), py::len(after), strict,
-                                    loose == strict ? "" : loose);  SNK_CHECK(20);
+                                    loose == strict ? "" : loose);
+                                    SNK_DROP(loose, strict); SNK_CHECK(20);
                         }
                     }
                 }
@@ -86,14 +82,14 @@ void main()
         }
     }
     // L22: print(read('"' + "\xa0\xa2\xdc\u0122\u015c" * 5 + '"'))
-    str read_3 = json_plain_runs::read(py::format("\"", str(" ¢ÜĢŜ") * 5, "\""), true);
-            SNK_CHECK(22); SNK_GC_WITH(read_3);
-    py::print(read_3);  SNK_CHECK_GC(22);
+    str read_1 = json_plain_runs::read(py::format("\"", str(" ¢ÜĢŜ") * 5, "\""), true);
+            SNK_CHECK(22); SNK_GC_WITH(read_1);
+    py::print(read_1);  SNK_CHECK_GC(22);
     // L23: print(read('["' + "!#[]" * 9 + '", "' + " " * 40 + '", ""]'))
-    str read_4 = json_plain_runs::read(
+    str read_2 = json_plain_runs::read(
             py::format("[\"", str("!#[]") * 9, "\", \"", str(" ") * 40, "\", \"\"]"), true);
-            SNK_CHECK(23); SNK_GC_WITH(read_4);
-    py::print(read_4);  SNK_CHECK_GC(23);
+            SNK_CHECK(23); SNK_GC_WITH(read_2);
+    py::print(read_2);  SNK_CHECK_GC(23);
     str long_ = json_plain_runs::read(py::format("\"", str("v") * 1000, "\""), true);
             SNK_KEEP(long_); SNK_CHECK_GC(24);
     py::print(py::len(long_), long_.count("v"));  SNK_DROP(long_); SNK_CHECK_GC(25);

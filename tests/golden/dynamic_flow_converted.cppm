@@ -10,7 +10,6 @@
 // they are, an object stays the same object, and None is None.
 module;
 
-#include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
 

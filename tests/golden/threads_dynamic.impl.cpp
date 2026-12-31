@@ -9,7 +9,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -62,10 +61,12 @@ bool whole(Any v)
         list<Any> tmp_3 = py::unbox_list(v, nullptr);  SNK_CHECK(22);
         Any item_1{};
         SNK_REQUIRE(tmp_3.item(0, item_1), 22);
+        Any a = item_1;
+        // L22: a, b = v[0], v[1]
         list<Any> tmp_4 = py::unbox_list(v, nullptr);  SNK_CHECK(22);
         Any item_2{};
         SNK_REQUIRE(tmp_4.item(1, item_2), 22);
-        auto [a, b] = std::pair<Any, Any>{item_1, item_2};
+        Any b = item_2;
         // L23: return len(v) == 2 and isinstance(a, int) and isinstance(b, int) and a == b
         list<Any> tmp_5 = py::unbox_list(v, nullptr);  SNK_CHECK(23);
         bool and_1 = py::len(tmp_5) == 2;

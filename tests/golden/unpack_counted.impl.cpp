@@ -461,7 +461,7 @@ void main()
                     (Int) unpacked73_2, (py::shadow::ErasedWide) held, (list<Int>) item75_8,
                     (list<Int>) unpacked75_8, (Int) i, (Int) j, (list<Int>) comp,
                     (py::shadow::ErasedWide) held_2, (list<Int>) item77_21,
-                    (list<Int>) unpacked77_21, (py::shadow::ErasedWide) held_3,
+                    (list<Int>) unpacked77_21, (list<Int>) unpacked78, (Int) unpacked78_2,
                     (list<Int>) unpacked78_5, (Int) m, (Int) n, (Int) o, (list<Int>) unpacked80_4,
                     (Int) unpacked80, (Int) y, (Int) _, (dict<str, Int>) unpacked82_4,
                     (list<str>) items82_4, (str) k, (str) v, (fn<Int(str)>) snk_u,
@@ -567,8 +567,8 @@ void main()
         }
     }
     py::print(comp);  SNK_CHECK_GC(77);
-    auto held_3 = std::pair<list<Int>, Int>{list<Int>{7, 8}, 9};  SNK_KEEP(held_3);
-    auto& [unpacked78, unpacked78_2] = held_3;
+    list<Int> unpacked78{7, 8};  SNK_KEEP(unpacked78);
+    Int unpacked78_2 = 9;  SNK_KEEP(unpacked78_2);
     list<Int> unpacked78_5 = unpacked78;  SNK_KEEP(unpacked78_5);
     if (py::len(unpacked78_5) < 2) {
         // L78: (m, n), o = [7, 8], 9
@@ -696,8 +696,8 @@ void main()
                 py::len(unpacked88_4), ")"))), 88);
     }
             SNK_DROP(generator_1, k, size_1, comp, items82_4, items84_4, unpacked69_4);
-            SNK_DROP(unpacked72_4, unpacked73_4, unpacked78_5, unpacked80_4, unpacked82_4);
-            SNK_DROP(unpacked84_4, unpacked86_4, snk_u, v, xs);
+            SNK_DROP(unpacked72_4, unpacked73_4, unpacked78, unpacked78_5, unpacked80_4);
+            SNK_DROP(unpacked82_4, unpacked84_4, unpacked86_4, snk_u, v, xs);
     Int q = unpacked88_4.unchecked(0);
     Int r = unpacked88_4.unchecked(1);  SNK_DROP(unpacked88_4);
     py::print(q, r);  SNK_CHECK_GC(89);

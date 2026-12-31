@@ -7,7 +7,6 @@
 module;
 
 #include <cstdint>
-#include <tuple>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -375,8 +374,9 @@ Int change(Rows* m)
     // L90: m[1, 1] = m[1, 1] + 4
     double _getitem_1 = m->snk_u_ZuZugetitem_Zu(std::pair<Int, Int>{1, 1});  SNK_CHECK(90);
     m->snk_u_ZuZusetitem_Zu(std::pair<Int, Int>{1, 1}, _getitem_1 + 4.0);  SNK_CHECK(90);
-    auto [unpacked91, unpacked91_2, unpacked91_3] =
-            std::tuple<Int, double, std::pair<Int, Int>>{1, 2.5, std::pair<Int, Int>{3, 4}};
+    Int unpacked91 = 1;
+    double unpacked91_2 = 2.5;
+    std::pair<Int, Int> unpacked91_3 = std::pair<Int, Int>{3, 4};
     Int x = unpacked91;
     m->snk_u_ZuZusetitem_Zu(std::pair<Int, Int>{2, 0}, unpacked91_2);  SNK_CHECK(91);
     auto [a, b] = unpacked91_3;

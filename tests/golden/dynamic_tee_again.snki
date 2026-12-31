@@ -6,4 +6,4 @@ def main() -> None: may raise IndexError, ValueError, RuntimeError, TypeError, R
 def drawn(xs: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate; escapes xs
 def $init() -> None: may raise IndexError, ValueError, UnicodeEncodeError, StopIteration, KeyboardInterrupt, RecursionError, TypeError, AttributeError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate
 def $start() -> None: may raise IndexError, ValueError, UnicodeEncodeError, StopIteration, KeyboardInterrupt, RecursionError, TypeError, AttributeError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate
-cpp-interface a18023506a02b9ca07642c586d8b8b86
+cpp-interface 42b03d535208311d31f261f1761d8fa1

@@ -7,7 +7,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include "snakehead/check.hpp"
 
 module step_without_alloc;
@@ -394,13 +393,12 @@ void main()
     SNK_DEF("main", 211, void);
 
     py::stack<Enters> enters_obj;
-    auto held = std::pair<Op*, SubOp*>{py::init(py::make<Op>(), 1), py::init(py::make<SubOp>(), 2)};
-    auto& [o, p] = held;
-            SNK_ROOTS((py::stack<Enters>) enters_obj, (py::shadow::ErasedWide) held,
-                    (list<Derived*>) comp, (list<Below*>) comp_3, (list<PostBelow*>) comp_5,
-                    (list<Operators*>) comp_7, (list<Calls*>) comp_9, (list<Withs*>) comp_11,
-                    (list<Runtime*>) comp_13, (list<Makes*>) comp_15, (list<Control*>) comp_17);
-            SNK_KEEP(held, enters_obj);
+    Op* o = py::init(py::make<Op>(), 1);
+    SubOp* p = py::init(py::make<SubOp>(), 2);
+            SNK_ROOTS(enters_obj, o, p, (list<Derived*>) comp, (list<Below*>) comp_3,
+                    (list<PostBelow*>) comp_5, (list<Operators*>) comp_7, (list<Calls*>) comp_9,
+                    (list<Withs*>) comp_11, (list<Runtime*>) comp_13, (list<Makes*>) comp_15,
+                    (list<Control*>) comp_17);
     Enters* e = enters_obj.make();  SNK_GC();
     list<Derived*> comp;  SNK_KEEP(comp);
     for (std::int64_t i = 100; i < 105; ) {  SNK_GC_POLL(215);
@@ -513,6 +511,7 @@ void main()
             comp_13.append(runtime_1);
         }
     }
+            SNK_DROP(p);
     list<Runtime*> runtime = comp_13;  SNK_DROP(comp_13);
     // L228: print([x.k for x in runtime])
     list<Int> comp_14;
@@ -546,6 +545,7 @@ void main()
             comp_17.append(control_1);
         }
     }
+            SNK_DROP(o);
     list<Control*> control = comp_17;  SNK_DROP(comp_17);
     // L232: print([x.k for x in control])
     list<Int> comp_18;

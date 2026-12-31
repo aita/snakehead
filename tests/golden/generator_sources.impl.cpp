@@ -478,8 +478,8 @@ void snk_h_top()
     Int counted23_15;  SNK_KEEP(counted23_15);
     generator_sources::c* c_13 = py::make<generator_sources::c>(2);  SNK_KEEP(c_13);
     while (c_13->snk_h_next(counted23_15)) {  SNK_KEEP(counted23_15); SNK_GC_POLL(23);
-        auto held_2 = std::pair<Int, Int>{count23_15, counted23_15};
-        auto& [key_of_2, value_of_2] = held_2;
+        Int key_of_2 = count23_15;
+        Int value_of_2 = counted23_15;
         count23_15 += 1;  SNK_KEEP(count23_15);
         comp_16.set(key_of_2, value_of_2);
     }

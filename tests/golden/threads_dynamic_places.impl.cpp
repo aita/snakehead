@@ -7,7 +7,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -205,7 +204,7 @@ void main()
             py::box(&snk_h_type_A::descriptor), py::box(&snk_h_type_B::descriptor),
             py::box(&snk_h_type_C::descriptor)});  SNK_GC_WITH(makers, out_, threads);
             SNK_ROOTS(makers, (Any) out_, (Any) threads, (list<Any>) comp, (Int) count73_75,
-                    (Any) counted73_75, (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held,
+                    (Any) counted73_75, (py::dyn::Loop) loop_1, (Int) i, (Any) m,
                     (fn<void()>) _call3_1, (Any) t, (py::dyn::Loop) loop_2, (py::dyn::Loop) loop_3);
     // L72: out = [0] * len(makers)
     Int tmp_1 = py::dyn::len(makers);  SNK_CHECK(72);
@@ -218,12 +217,12 @@ void main()
     py::dyn::Loop loop_1 = py::dyn::loop(makers);
             SNK_KEEP(loop_1); SNK_DROP(makers); SNK_CHECK_GC(73);
     while (loop_1.next(counted73_75)) {  SNK_KEEP(counted73_75); SNK_GC_POLL(73);
-        auto held = std::pair<Int, Any>{count73_75, counted73_75};  SNK_KEEP(held);
-        auto& [i, m] = held;
+        Int i = count73_75;  SNK_KEEP(i);
+        Any m = counted73_75;  SNK_KEEP(m);
         count73_75 += 1;  SNK_KEEP(count73_75);
         // L73: [threading.Thread(target=work, args=(m, out, i)) for i, m in enumerate(makers)]
         fn<void()> _call3_1 = ::snk::threading::_call3<Any, Any, Any>(threads_dynamic_places::work,
-                m, out_, py::box(i));  SNK_KEEP(_call3_1);
+                m, out_, py::box(i));  SNK_KEEP(_call3_1); SNK_DROP(m);
         ::snk::threading::Thread* thread_1 =
                 py::init_rooted(py::make<::snk::threading::Thread>(), _call3_1,
                 Optional<str>{py::nothing}, "work");  SNK_DROP(_call3_1); SNK_CHECK(73);

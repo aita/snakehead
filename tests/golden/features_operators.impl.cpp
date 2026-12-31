@@ -40,7 +40,8 @@ void arithmetic()
 {
     SNK_DEF("arithmetic", 13, void);
 
-    auto [a, b] = std::pair<Int, Int>{17, 5};
+    Int a = 17;
+    Int b = 5;
     // L15: print(a + b, a - b, a * b, a / b, a // b, a % b, a ** 2, -a, abs(-a))
     double truediv_1{};
     SNK_REQUIRE(py::truediv(a, b, truediv_1), 15);
@@ -76,7 +77,8 @@ void comparisons()
 {
     SNK_DEF("comparisons", 31, void);
 
-    auto [x, y] = std::pair<Int, Int>{3, 4};
+    Int x = 3;
+    Int y = 4;
     py::print(x == 3, x != y, x < y, x <= 3, y > x, y >= 5);
     py::print(1 < 2 && 3 < 4, 1 > 2 || 3 < 4, !(1 > 2));
     // L35: print(1 < noisy(2) < 3, 1 < 5 < 3, 4 > 3 > 2 > 1)
@@ -143,13 +145,12 @@ void builtins()
 {
     SNK_DEF("builtins", 54, void);
 
-    auto held = std::pair<Int, Int>{17, 5};
-    auto& [a, b] = held;
-            SNK_ROOTS((py::shadow::ErasedWide) held, (std::pair<Int, Int>) tmp_1,
-                    (std::pair<Int, Int>) tmp_2, (Int) tmp_3, (Int) tmp_5, (Int) tmp_6, (Int) tmp_8,
-                    (Int) snk_u, (Int) tmp_9, (list<str>) tmp_10, (str) tmp_11, (str) formatted,
-                    (list<Int>) comp, (list<Int>) comp_2);
-            SNK_KEEP(held);
+    Int a = 17;
+    Int b = 5;
+            SNK_ROOTS(a, b, (std::pair<Int, Int>) tmp_1, (std::pair<Int, Int>) tmp_2, (Int) tmp_3,
+                    (Int) tmp_5, (Int) tmp_6, (Int) tmp_8, (Int) snk_u, (Int) tmp_9,
+                    (list<str>) tmp_10, (str) tmp_11, (str) formatted, (list<Int>) comp,
+                    (list<Int>) comp_2);
     // L56: print(divmod(a, b), divmod(a, -b), pow(2, 10), pow(3, 4, 5), pow(2, -1, 5))
     std::pair<Int, Int> tmp_1 = py::divmod_int(a, b);  SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
     std::pair<Int, Int> tmp_2 = py::divmod_int(a, -b.value());  SNK_KEEP(tmp_2); SNK_CHECK_GC(56);

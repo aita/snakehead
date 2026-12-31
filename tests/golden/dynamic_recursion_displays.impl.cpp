@@ -9,7 +9,6 @@ module;
 #include <cstdint>
 #include <string>
 #include <type_traits>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -54,8 +53,8 @@ Int queens(Int n, Int row, list<Int> cols)
             bool comp = true;
             std::int64_t count9_60 = 0;
             for (Int counted9_60 : cols) {  SNK_GC_WITH(counted9_60); SNK_POLL(9);
-                auto held = std::pair<Int, Int>{count9_60, counted9_60};
-                auto& [i, d] = held;
+                Int i = py::small(count9_60);
+                Int d = counted9_60;
                 count9_60 += 1;
                 if (!(c_big_1 != d && py::abs_int(c_big_1 - d) != row - i)) {
                     comp = false;

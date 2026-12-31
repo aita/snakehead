@@ -151,8 +151,8 @@ void write(Int rounds)
     std::int64_t count78_36 = 0;
     for (str counted78_36 : names) {  SNK_GC_WITH(comp_8, counted78_36);
         SNK_REQUIRE(SNK_POLLED_WITH(comp_8, counted78_36), 78);
-        auto held = std::pair<Int, str>{count78_36, counted78_36};
-        auto& [i_6, n_2] = held;
+        Int i_6 = py::small(count78_36);
+        str n_2 = counted78_36;
         count78_36 += 1;
         comp_8.set(n_2, py::init(py::make<Node>(), i_6));
     }
@@ -171,8 +171,8 @@ void write(Int rounds)
     const bool comp_own_1_9 = comp_10.unshared();
     for (str counted80_37 : names.each_asked(names_own_2)) {  SNK_GC_WITH(comp_10, counted80_37);
         SNK_REQUIRE(SNK_POLLED_WITH(comp_10, counted80_37), 80);
-        auto held_2 = std::pair<Int, str>{count80_37, counted80_37};
-        auto& [i_8, n_3] = held_2;
+        Int i_8 = py::small(count80_37);
+        str n_3 = counted80_37;
         count80_37 += 1;
         // L80: {n: i + 0.5 for i, n in enumerate(names)}
         double value_1{};
@@ -241,8 +241,8 @@ void write(Int rounds)
                 Int count93_48 = 0;
                 for (str counted93_48 : names) {  SNK_GC_WITH(comp_12, count93_48, counted93_48);
                     SNK_REQUIRE(SNK_POLLED_WITH(comp_12, count93_48, counted93_48), 93);
-                    auto held_3 = std::pair<Int, str>{count93_48, counted93_48};
-                    auto& [i_9, n_4] = held_3;
+                    Int i_9 = count93_48;
+                    str n_4 = counted93_48;
                     count93_48 += 1;
                     comp_12.set(n_4, py::init(py::make<Node>(), i_9 + k_big_1));
                 }
@@ -292,8 +292,8 @@ void write(Int rounds)
                     for (str counted93_48 : names) {
                                 SNK_GC_WITH(comp_12, count93_48, counted93_48);
                         SNK_REQUIRE(SNK_POLLED_WITH(comp_12, count93_48, counted93_48), 93);
-                        auto held_4 = std::pair<Int, str>{count93_48, counted93_48};
-                        auto& [i_9, n_4] = held_4;
+                        Int i_9 = count93_48;
+                        str n_4 = counted93_48;
                         count93_48 += 1;
                         comp_12.set(n_4, py::init(py::make<Node>(), i_9 + k));
                     }
@@ -424,18 +424,18 @@ void main()
     list<list<str>> bads = comp;
     list<::snk::threading::Thread*> comp_2;
     std::int64_t count139_63 = 0;
-            SNK_ROOTS(bads, comp_2, (list<str>) counted139_63, (py::shadow::ErasedWide) held,
+            SNK_ROOTS(bads, comp_2, (list<str>) counted139_63, (Int) i, (list<str>) bad_2,
                     (fn<void()>) _call2_1, (list<::snk::threading::Thread*>) ts,
                     (fn<void()>) _call1_1, (::snk::threading::Thread*) t,
                     (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2,
                     (list<str>) bad);
     for (list<str> counted139_63 : bads) {  SNK_KEEP(counted139_63); SNK_GC_POLL(139);
-        auto held = std::pair<Int, list<str>>{count139_63, counted139_63};  SNK_KEEP(held);
-        auto& [i, bad_2] = held;
+        Int i = py::small(count139_63);  SNK_KEEP(i);
+        list<str> bad_2 = counted139_63;  SNK_KEEP(bad_2);
         count139_63 += 1;
         // L139: [Thread(target=read, args=(i + 1, bad)) for i, bad in enumerate(bads)]
         fn<void()> _call2_1 = ::snk::threading::_call2<Int, list<str>>(threads_reads_dicts::read,
-                py::small(i.value() + 1), bad_2);  SNK_KEEP(_call2_1);
+                py::small(i.value() + 1), bad_2);  SNK_KEEP(_call2_1); SNK_DROP(bad_2);
         ::snk::threading::Thread* thread_1 =
                 py::init_rooted(py::make<::snk::threading::Thread>(), _call2_1,
                 Optional<str>{py::nothing}, "read");  SNK_DROP(_call2_1); SNK_CHECK(139);

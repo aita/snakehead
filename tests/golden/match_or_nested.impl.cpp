@@ -999,34 +999,30 @@ void main()
 {
     SNK_DEF("main", 165, void);
 
-    auto held = std::pair<TInt, TStr>{TInt{}, TStr{}};
-    auto& [i, s] = held;
-    auto held_2 = std::pair<TList*, TList*>{
-            py::init_fresh(py::make<TList>(),
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i}),
-            py::init_fresh(py::make<TList>(),
-            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s})};
-    auto& [li, ls] = held_2;
+    TInt i{};
+    TStr s{};
+    TList* li = py::init_fresh(py::make<TList>(),
+            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i});
+    TList* ls = py::init_fresh(py::make<TList>(),
+            std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s});
     TFun* f = py::init_fresh(py::make<TFun>(),
             tuple_of<std::variant<TFun*, TInt, TList*, TPair*, TStr>>{
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i},
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}},
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i});
-            SNK_ROOTS((py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (TFun*) f,
-                    (list<std::variant<TFun*, TInt, TList*, TPair*, TStr>>) ts,
+            SNK_ROOTS(i, s, li, ls, f, (list<std::variant<TFun*, TInt, TList*, TPair*, TStr>>) ts,
                     (std::variant<TFun*, TInt, TList*, TPair*, TStr>) t,
                     (std::variant<TFun*, TInt, TList*, TPair*, TStr>) t_item_1, (str) inner_1,
-                    (list<str>) loop_1, (list<str>) loop_2, (py::shadow::ErasedWide) held_3,
+                    (list<str>) loop_1, (list<str>) loop_2, (py::shadow::ErasedWide) held,
                     (Shape*) sh, (list<std::variant<TFun*, TInt, TList*, TPair*, TStr>>) more,
-                    (py::shadow::ErasedWide) held_4,
+                    (py::shadow::ErasedWide) held_2,
                     (std::variant<TFun*, TInt, TList*, TPair*, TStr>) t_item_2, (str) ends_1,
-                    (str) ends_2, (py::shadow::ErasedWide) held_5, (dict<str, list<Int>>) d,
+                    (str) ends_2, (py::shadow::ErasedWide) held_3, (dict<str, list<Int>>) d,
                     (list<list<str>>) comp_2,
                     (list<std::variant<TFun*, TInt, TList*, TPair*, TStr>>) tmp_1,
                     (std::variant<TFun*, TInt, TList*, TPair*, TStr>) a, (list<str>) comp_3,
                     (list<std::variant<TFun*, TInt, TList*, TPair*, TStr>>) tmp_2,
                     (std::variant<TFun*, TInt, TList*, TPair*, TStr>) b);
-            SNK_KEEP(held, held_2, f);
     list<std::variant<TFun*, TInt, TList*, TPair*, TStr>> ts{
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i},
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s},
@@ -1083,7 +1079,7 @@ void main()
             py::init_fresh(py::make<TPair>(),
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s},
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}, 7)}};
-            SNK_KEEP(ts); SNK_DROP(f); SNK_GC();
+            SNK_KEEP(ts); SNK_DROP(f, ls); SNK_GC();
     // L171: print([ints(t) for t in ts])
     list<bool> comp;
     for (std::variant<TFun*, TInt, TList*, TPair*, TStr> t_2 : ts) {
@@ -1119,15 +1115,15 @@ void main()
             SNK_CHECK(174); SNK_GC_WITH(loop_3);
     py::print(loop_1, loop_2, loop_3);  SNK_DROP(loop_1, loop_2); SNK_CHECK_GC(174);
     {
-        auto&& held_3 =
+        auto&& held =
                 list<Shape*>{py::init(py::make<Dot>(), "d", std::pair<Int, Int>{0, 4}, list<Int>()),
                 py::init(py::make<Shape>(), "s", std::pair<Int, Int>{0, 4}, list<Int>{1, 2, 3}),
                 py::init(py::make<Shape>(), "s", std::pair<Int, Int>{5, 0}, list<Int>()),
                 py::init(py::make<Shape>(), "any", std::pair<Int, Int>{1, 2}, list<Int>()),
                 py::init(py::make<Shape>(), "s", std::pair<Int, Int>{1, 1}, list<Int>{9}),
                 py::init(py::make<Shape>(), "s", std::pair<Int, Int>{1, 1}, list<Int>())};
-                SNK_KEEP(held_3); SNK_GC();
-        for (Shape* sh : held_3) {  SNK_KEEP(sh); SNK_GC_POLL(175);
+                SNK_KEEP(held); SNK_GC();
+        for (Shape* sh : held) {  SNK_KEEP(sh); SNK_GC_POLL(175);
             // L177: print(shapes(sh))
             str shapes_1 = match_or_nested::shapes(sh);  SNK_CHECK(177);
             py::print(shapes_1);  SNK_CHECK(177);
@@ -1159,8 +1155,8 @@ void main()
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i})})}};
             SNK_KEEP(more);
     {
-        auto&& held_4 = ts + more;  SNK_KEEP(held_4); SNK_GC();
-        for (std::variant<TFun*, TInt, TList*, TPair*, TStr> t_item_2 : held_4) {
+        auto&& held_2 = ts + more;  SNK_KEEP(held_2); SNK_GC();
+        for (std::variant<TFun*, TInt, TList*, TPair*, TStr> t_item_2 : held_2) {
                     SNK_KEEP(t_item_2); SNK_GC();
             t = t_item_2;  SNK_KEEP(t); SNK_POLL(180);
             // L181: print(params(t))
@@ -1181,16 +1177,16 @@ void main()
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s},
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<1>, i},
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<2>, li}});
-            SNK_CHECK(182);
+            SNK_DROP(i, li); SNK_CHECK(182);
     py::print(ends_1, ends_2, ends_3);  SNK_DROP(ends_1, ends_2); SNK_CHECK_GC(182);
     {
-        auto&& held_5 = list<dict<str, list<Int>>>{dict<str, list<Int>>{{"a", list<Int>{1, 2}}},
+        auto&& held_3 = list<dict<str, list<Int>>>{dict<str, list<Int>>{{"a", list<Int>{1, 2}}},
                 dict<str, list<Int>>{{"b", list<Int>{1, 2}}},
                 dict<str, list<Int>>{{"a", list<Int>{1}}, {"b", list<Int>{7}}, {"c", list<Int>{3}}},
                 dict<str, list<Int>>{{"a", list<Int>{6}}},
                 dict<str, list<Int>>{{"d", list<Int>{4, 5, 6}}},
-                dict<str, list<Int>>{{"e", list<Int>{1}}}};  SNK_KEEP(held_5);
-        for (dict<str, list<Int>> d : held_5) {  SNK_KEEP(d); SNK_GC_POLL(183);
+                dict<str, list<Int>>{{"e", list<Int>{1}}}};  SNK_KEEP(held_3);
+        for (dict<str, list<Int>> d : held_3) {  SNK_KEEP(d); SNK_GC_POLL(183);
             // L184: print(table(d))
             list<Int> table_1 = match_or_nested::table(d);  SNK_CHECK(184);
             py::print(table_1);  SNK_CHECK(184);

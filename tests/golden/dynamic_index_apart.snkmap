@@ -201,133 +201,133 @@ f 404 410 125 read
 415 133 said.append(what)
 416 134 return x
 420 137 def swap(m, i, j):
-426 138 m[i], m[j] = m[j], m[i]
-f 421 432 137 swap
-435 141 def order(m):
-442 142 m[say(0, "index 1")], m[say(1, "index 2")] = say(m[1], "value 1"), say(m[0], "value 2")
-457 143 m[say(2, "index 3"), say(1, "index 4")] = say(5.5, "value 3")
-463 144 say(m, "object")[say(1, "index 5")] = say([8.0, 9.0, 10.0], "value 4")
-f 436 470 141 order
-473 147 def total(m, w, h):
-477 148 t = 0.0
-482 149 for y in range(h):
-498 150 for x in range(w):
-512 151 t = t * 0.5 + m[x, y]
-536 152 return t
-f 474 537 147 total
-540 155 def rows(m, h):
-544 156 return [[c * 2 for c in m[y]] for y in range(h)]
-f 541 574 155 rows
-577 159 def change(m):
-584 160 m[1][0] += 3
-591 161 m[1, 1] += 4
-598 162 m[0][1:] = [6.0, 7.0]
-606 163 x, m[2, 0], (a, b) = 1, 2.5, (3, 4)
-614 164 return x + a + b
-f 578 615 159 change
-618 167 def either(u, flag):
-622 168 k = (1, 2) if flag else 5
-625 169 return u[k]
-f 619 627 167 either
-630 172 def maybe(e, there):
-635 173 r = e if there else None
-636 174 try:
-638 175 return r[1]
-l 637 642
-644 177 return str(ex)
-l 643 646
-647 174 try:
-f 631 648 172 maybe
-651 180 def fails(f, *args):
-658 181 try:
-660 182 f(*args)
-l 659 666
-669 184 print(type(e).__name__, e, [t.name for t in traceback.extract_tb(e.__traceback__)][1:])
-l 667 682
-f 652 683 180 fails
-686 187 def bad_get(m):
-691 188 return m[5]
-f 687 694 187 bad_get
-697 191 def bad_set(e):
-701 192 e[9, 1] = 2
-f 698 703 191 bad_set
-706 195 def bad_seven(e):
-710 196 e[7] = 2
-f 707 711 195 bad_seven
-714 5 import traceback
-737 129 said = []
-740 199 r = Rows(3, 2)
-743 200 f = Flat(3, 2)
-745 201 for y in range(2):
-750 202 for x in range(3):
-756 203 r[x, y] = x + y * 10.0
-770 204 f[x, y] = x - y * 10.0
-787 205 swap(r, 0, 1)
-789 206 order(r)
-792 207 print(total(r, 3, 2), total(f, 3, 2), rows(r, 2), change(r), r.data, f.size(), r.size())
-807 208 print(said)
-809 209 top = r[0]
-813 210 r[0], r[1] = r[1], top
-821 211 print(r.data, len(f.data))
-835 212 for e in (Early(), Below()):
-843 213 e[1] = "a"
-847 214 e[2, 3] = "b"
-852 215 print(e[4], e[5, 6], e.log, e.cells, maybe(e, True), maybe(e, False))
+424 138 m[i], m[j] = m[j], m[i]
+f 421 428 137 swap
+431 141 def order(m):
+438 142 m[say(0, "index 1")], m[say(1, "index 2")] = say(m[1], "value 1"), say(m[0], "value 2")
+452 143 m[say(2, "index 3"), say(1, "index 4")] = say(5.5, "value 3")
+458 144 say(m, "object")[say(1, "index 5")] = say([8.0, 9.0, 10.0], "value 4")
+f 432 465 141 order
+468 147 def total(m, w, h):
+472 148 t = 0.0
+477 149 for y in range(h):
+493 150 for x in range(w):
+507 151 t = t * 0.5 + m[x, y]
+531 152 return t
+f 469 532 147 total
+535 155 def rows(m, h):
+539 156 return [[c * 2 for c in m[y]] for y in range(h)]
+f 536 569 155 rows
+572 159 def change(m):
+579 160 m[1][0] += 3
+586 161 m[1, 1] += 4
+593 162 m[0][1:] = [6.0, 7.0]
+601 163 x, m[2, 0], (a, b) = 1, 2.5, (3, 4)
+609 164 return x + a + b
+f 573 610 159 change
+613 167 def either(u, flag):
+617 168 k = (1, 2) if flag else 5
+620 169 return u[k]
+f 614 622 167 either
+625 172 def maybe(e, there):
+630 173 r = e if there else None
+631 174 try:
+633 175 return r[1]
+l 632 637
+639 177 return str(ex)
+l 638 641
+642 174 try:
+f 626 643 172 maybe
+646 180 def fails(f, *args):
+653 181 try:
+655 182 f(*args)
+l 654 661
+664 184 print(type(e).__name__, e, [t.name for t in traceback.extract_tb(e.__traceback__)][1:])
+l 662 677
+f 647 678 180 fails
+681 187 def bad_get(m):
+686 188 return m[5]
+f 682 689 187 bad_get
+692 191 def bad_set(e):
+696 192 e[9, 1] = 2
+f 693 698 191 bad_set
+701 195 def bad_seven(e):
+705 196 e[7] = 2
+f 702 706 195 bad_seven
+709 5 import traceback
+732 129 said = []
+735 199 r = Rows(3, 2)
+738 200 f = Flat(3, 2)
+740 201 for y in range(2):
+745 202 for x in range(3):
+751 203 r[x, y] = x + y * 10.0
+765 204 f[x, y] = x - y * 10.0
+782 205 swap(r, 0, 1)
+784 206 order(r)
+787 207 print(total(r, 3, 2), total(f, 3, 2), rows(r, 2), change(r), r.data, f.size(), r.size())
+802 208 print(said)
+804 209 top = r[0]
+807 210 r[0], r[1] = r[1], top
+814 211 print(r.data, len(f.data))
+828 212 for e in (Early(), Below()):
+836 213 e[1] = "a"
+840 214 e[2, 3] = "b"
+845 215 print(e[4], e[5, 6], e.log, e.cells, maybe(e, True), maybe(e, False))
+865 216 fails(bad_set, e)
+g 871
 872 216 fails(bad_set, e)
-g 878
-879 216 fails(bad_set, e)
+876 217 fails(bad_seven, e)
+g 882
 883 217 fails(bad_seven, e)
-g 889
-890 217 fails(bad_seven, e)
+893 218 fails(bad_get, r)
+g 899
 900 218 fails(bad_get, r)
-g 906
-907 218 fails(bad_get, r)
-910 219 g = Gone()
-912 220 print(list(g), g[1, 2, 3], g[3], sum(g), 4 in list(g))
-929 221 print(either(Unsure(), True), either(Unsure(), False))
-935 222 n = Named()
-937 223 n[1] = "x"
-938 224 n[2, 0] = "y"
-940 225 print(n[3], n[4, 5], n.held, type(n).__name__)
-945 226 late = Late()
-947 227 fails(late.read)
-950 228 late.fill()
-952 229 print(late.read(), late.width)
-f 715 958 1 <module>
-962 5 import traceback
+903 219 g = Gone()
+905 220 print(list(g), g[1, 2, 3], g[3], sum(g), 4 in list(g))
+922 221 print(either(Unsure(), True), either(Unsure(), False))
+928 222 n = Named()
+930 223 n[1] = "x"
+931 224 n[2, 0] = "y"
+933 225 print(n[3], n[4, 5], n.held, type(n).__name__)
+938 226 late = Late()
+940 227 fails(late.read)
+943 228 late.fill()
+945 229 print(late.read(), late.width)
+f 710 951 1 <module>
+955 5 import traceback
+g 1087
+1088 5 import traceback
+g 1091
+1092 5 import traceback
 g 1094
 1095 5 import traceback
-g 1098
-1099 5 import traceback
-g 1101
-1102 5 import traceback
-g 1104
-1105 5 import traceback
+g 1097
+1098 5 import traceback
+g 1115
+1116 5 import traceback
+g 1119
+1120 5 import traceback
 g 1122
 1123 5 import traceback
-g 1126
-1127 5 import traceback
-g 1129
-1130 5 import traceback
-g 1157
-1158 5 import traceback
-g 1160
-1161 5 import traceback
-g 1163
-1164 5 import traceback
-g 1184
-1185 5 import traceback
-g 1198
-1199 5 import traceback
-g 1221
-1222 5 import traceback
+g 1150
+1151 5 import traceback
+g 1153
+1154 5 import traceback
+g 1156
+1157 5 import traceback
+g 1177
+1178 5 import traceback
+g 1191
+1192 5 import traceback
+g 1214
+1215 5 import traceback
+g 1217
+1218 5 import traceback
 g 1224
 1225 5 import traceback
-g 1231
-1232 5 import traceback
-g 1248
-1249 5 import traceback
-g 1251
-1252 5 import traceback
-g 1254
-1255 5 import traceback
+g 1241
+1242 5 import traceback
+g 1244
+1245 5 import traceback
+g 1247
+1248 5 import traceback

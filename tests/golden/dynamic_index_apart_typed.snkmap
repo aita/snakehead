@@ -1,85 +1,85 @@
 snakehead-sourcemap 1
 file dynamic_index_apart_typed.cppm dynamic_index_apart_typed.py
-28 8 class Flat(object):
-53 26 class Rows(Flat):
-81 49 class Below(Rows):
-92 56 class Early:
+27 8 class Flat(object):
+52 26 class Rows(Flat):
+80 49 class Below(Rows):
+91 56 class Early:
 file dynamic_index_apart_typed.impl.cpp dynamic_index_apart_typed.py
-26 9 def __init__(self, w, h):
-30 10 self.width = w
-31 11 self.height = h
-34 12 self.data = array("d", [0]) * (w * h)
-f 27 40 9 __init__
-43 14 def __getitem__(self, at):
-47 15 x, y = at
-49 16 return self.data[y * self.width + x]
-f 44 57 14 __getitem__
-60 18 def __setitem__(self, at, v):
-64 19 x, y = at
-66 20 self.data[y * self.width + x] = v
-f 61 73 18 __setitem__
-76 22 def size(self):
-81 23 return self.width * self.height
-f 77 85 22 size
-88 27 def __init__(self, w, h):
-92 28 self.width = w
-93 29 self.height = h
-94 30 self.data = [array("d", [0]) * w for y in range(h)]
-f 89 128 27 __init__
-131 32 def __getitem__(self, at):
-136 34 return self.data[at[1]][at[0]]
-f 132 141 32 __getitem__
-144 32 def __getitem__(self, at):
-149 36 return self.data[at]
-f 145 152 32 __getitem__
-155 38 def __setitem__(self, at, v):
-160 40 self.data[at[1]][at[0]] = v
-f 156 163 38 __setitem__
-166 38 def __setitem__(self, at, v):
-170 42 self.data[at] = v
-f 167 171 38 __setitem__
-174 44 def copy_from(self, other):
-184 45 for a, b in zip(self.data, other.data):
-191 46 a[:] = b
-193 45 for a, b in zip(self.data, other.data):
-f 175 194 44 copy_from
-197 52 def first(self):
-202 53 return self[0][0] + self.data[0][1]
-f 198 210 52 first
-213 57 def __init__(self):
-215 58 self.pairs = 0
-216 59 self.ones = 0
-220 61 def __getitem__(self, key):
-222 62 self.pairs += 1 if isinstance(key, tuple) else 0
-223 66 a, b = key
-224 67 return a * 100 + b
-228 61 def __getitem__(self, key):
-232 62 self.pairs += 1 if isinstance(key, tuple) else 0
-233 64 self.ones += 1
-235 65 return "row " + str(key)
-f 229 237 61 __getitem__
-240 70 def fill(m, w, h):
-247 71 for y in range(h):
-260 72 for x in range(w):
-272 73 m[x, y] = x + y * 10.0
-f 241 295 70 fill
-298 76 def swap(m, i, j):
-302 77 m[i], m[j] = m[j], m[i]
-f 299 306 76 swap
-309 80 def total(m, w, h):
-313 81 t = 0.0
-317 82 for y in range(h):
-330 83 for x in range(w):
-342 84 t = t * 0.5 + m[x, y]
-361 85 return t
-f 310 362 80 total
-365 88 def change(m):
-370 89 m[1][0] += 3
-376 90 m[1, 1] = m[1, 1] + 4
-378 91 x, m[2, 0], (a, b) = 1, 2.5, (3, 4)
+25 9 def __init__(self, w, h):
+29 10 self.width = w
+30 11 self.height = h
+33 12 self.data = array("d", [0]) * (w * h)
+f 26 39 9 __init__
+42 14 def __getitem__(self, at):
+46 15 x, y = at
+48 16 return self.data[y * self.width + x]
+f 43 56 14 __getitem__
+59 18 def __setitem__(self, at, v):
+63 19 x, y = at
+65 20 self.data[y * self.width + x] = v
+f 60 72 18 __setitem__
+75 22 def size(self):
+80 23 return self.width * self.height
+f 76 84 22 size
+87 27 def __init__(self, w, h):
+91 28 self.width = w
+92 29 self.height = h
+93 30 self.data = [array("d", [0]) * w for y in range(h)]
+f 88 127 27 __init__
+130 32 def __getitem__(self, at):
+135 34 return self.data[at[1]][at[0]]
+f 131 140 32 __getitem__
+143 32 def __getitem__(self, at):
+148 36 return self.data[at]
+f 144 151 32 __getitem__
+154 38 def __setitem__(self, at, v):
+159 40 self.data[at[1]][at[0]] = v
+f 155 162 38 __setitem__
+165 38 def __setitem__(self, at, v):
+169 42 self.data[at] = v
+f 166 170 38 __setitem__
+173 44 def copy_from(self, other):
+183 45 for a, b in zip(self.data, other.data):
+190 46 a[:] = b
+192 45 for a, b in zip(self.data, other.data):
+f 174 193 44 copy_from
+196 52 def first(self):
+201 53 return self[0][0] + self.data[0][1]
+f 197 209 52 first
+212 57 def __init__(self):
+214 58 self.pairs = 0
+215 59 self.ones = 0
+219 61 def __getitem__(self, key):
+221 62 self.pairs += 1 if isinstance(key, tuple) else 0
+222 66 a, b = key
+223 67 return a * 100 + b
+227 61 def __getitem__(self, key):
+231 62 self.pairs += 1 if isinstance(key, tuple) else 0
+232 64 self.ones += 1
+234 65 return "row " + str(key)
+f 228 236 61 __getitem__
+239 70 def fill(m, w, h):
+246 71 for y in range(h):
+259 72 for x in range(w):
+271 73 m[x, y] = x + y * 10.0
+f 240 294 70 fill
+297 76 def swap(m, i, j):
+301 77 m[i], m[j] = m[j], m[i]
+f 298 305 76 swap
+308 80 def total(m, w, h):
+312 81 t = 0.0
+316 82 for y in range(h):
+329 83 for x in range(w):
+341 84 t = t * 0.5 + m[x, y]
+360 85 return t
+f 309 361 80 total
+364 88 def change(m):
+369 89 m[1][0] += 3
+375 90 m[1, 1] = m[1, 1] + 4
+377 91 x, m[2, 0], (a, b) = 1, 2.5, (3, 4)
 383 92 m[len(m[0]) - 2] = m[0]
 388 93 return x + a + b
-f 366 389 88 change
+f 365 389 88 change
 392 96 def picks(m, up):
 396 97 k = 1 if up else 0
 398 98 t = sum([c * 2 for c in m[k]])

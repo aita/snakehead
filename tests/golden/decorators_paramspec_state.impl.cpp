@@ -11,7 +11,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -401,7 +400,7 @@ void main()
 {
     SNK_DEF("main", 146, void);
     SNK_ROOTS((str) shout_1, (list<double>) comp, (py::shadow::ErasedWide) held, (str) name_1,
-            (py::shadow::ErasedWide) held_2, (str) label_1);
+            (Shape*) a, (Cube*) b, (str) label_1);
 
     py::print(decorators_paramspec_state::order);  SNK_CHECK_GC(147);
     // L148: print(add(1), add(1, y=5), add(x=2, n=10))
@@ -432,9 +431,8 @@ void main()
     str name_2 = decorators_paramspec_state::name("c", 3);  SNK_CHECK(152);
     py::print(name_1, name_2);  SNK_DROP(name_1); SNK_CHECK_GC(152);
     decorators_paramspec_state::nothing(2);  SNK_CHECK(153);
-    auto held_2 = std::pair<Shape*, Cube*>{py::init(py::make<Shape>(), 2),
-            py::init(py::make<Cube>(), 3)};  SNK_KEEP(held_2);
-    auto& [a, b] = held_2;
+    Shape* a = py::init(py::make<Shape>(), 2);  SNK_KEEP(a);
+    Cube* b = py::init(py::make<Cube>(), 3);  SNK_KEEP(b);
     // L155: print(a.area(), b.area(), a.area())
     Int area_1 = a->area();  SNK_CHECK(155);
     Int area_2 = b->area();  SNK_CHECK(155);
@@ -446,9 +444,9 @@ void main()
     py::print(label_1, label_2);  SNK_DROP(label_1); SNK_CHECK_GC(157);
     // L158: print(a.scale(2), b.scale(2), a.scale(2), a.side)
     Int scale_1 = a->scale(2);
-    Int scale_2 = b->scale(2);
+    Int scale_2 = b->scale(2);  SNK_DROP(b);
     Int scale_3 = a->scale(2);
-    py::print(scale_1, scale_2, scale_3, a->side);  SNK_CHECK_GC(158);
+    py::print(scale_1, scale_2, scale_3, a->side);  SNK_DROP(a); SNK_CHECK_GC(158);
 }
 
 Int lambda_closure_0::operator()(Shape* a0, Int a1)

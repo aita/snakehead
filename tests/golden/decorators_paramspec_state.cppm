@@ -10,7 +10,6 @@
 // and other decorators that do on methods.
 module;
 
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
