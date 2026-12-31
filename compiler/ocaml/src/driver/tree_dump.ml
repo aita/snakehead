@@ -46,6 +46,7 @@ let init = function
 let test = function
   | TCheck l -> node "TCheck" [ int l ]
   | TRequire (e, l) -> node "TRequire" [ expr e; int l ]
+  | TMissed (e, f) -> node "TMissed" [ expr e; str f ]
   | TPass -> node "TPass" []
   | TSafepoint l -> node "TSafepoint" [ int l ]
   | TRaise (e, l) -> node "TRaise" [ expr e; int l ]

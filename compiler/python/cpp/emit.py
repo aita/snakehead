@@ -83,6 +83,7 @@ from cpp.cpp import (
     TestS,
     TPass,
     TRaise,
+    TMissed,
     TRequire,
     TryGuard,
     TSafepoint,
@@ -1071,7 +1072,7 @@ class SlotNames:
                 self.expr(e)
             case DeclS(_, _, Brace(es)):
                 self.exprs(es)
-            case ExprS(e) | TestS(TRequire(e, _)) | TestS(TRaise(e, _)):
+            case ExprS(e) | TestS(TRequire(e, _)) | TestS(TMissed(e, _)) | TestS(TRaise(e, _)):
                 self.expr(e)
             case Return(result):
                 if result is not None:
@@ -1196,6 +1197,8 @@ def stmt(o: Out, ind: int, x: Stmt) -> None:
                 stmt(o, ind + 1, then)
         case TestS(TRequire(ok, line)):
             o.put_line(ind, f"SNK_REQUIRE({macro_arg(expr(ok))}, {source_line(line)});")
+        case TestS(TMissed(ok, flag)):
+            o.put_line(ind, f"SNK_MISSED({macro_arg(expr(ok))}, {flag});")
         case TestS(TRaise(value, line)):
             o.put_line(ind, f"SNK_RAISE({macro_arg(expr(value))}, {source_line(line)});")
         case TestS():

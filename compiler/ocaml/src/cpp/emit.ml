@@ -572,7 +572,7 @@ let name_slots (body : stmt list) =
   let init = function NoInit -> () | Eq e -> ex e | Brace es -> List.iter ex es in
   let rec st (x : stmt) = match x.st with
     | Decl (_, _, i) -> init i
-    | ExprS e | Return (Some e) | Test (TRequire (e, _) | TRaise (e, _)) -> ex e
+    | ExprS e | Return (Some e) | Test (TRequire (e, _) | TMissed (e, _) | TRaise (e, _)) -> ex e
     | If (c, a, b) -> ex c; List.iter st a; List.iter st b
     | Check (c, s) -> ex c; st s
     | While (c, a) | Switch (c, a) -> ex c; List.iter st a
@@ -626,6 +626,7 @@ let rec stmt o ind (x : stmt) =
      | Some ws -> List.iter (line o (ind + 1)) (word_texts ~room:width ws)
      | None -> stmt o (ind + 1) body)
   | Test (TRequire (ok, l)) -> line o ind (Printf.sprintf "SNK_REQUIRE(%s, %d);" (macro_arg (expr ok)) (shown_line l))
+  | Test (TMissed (ok, f)) -> line o ind (Printf.sprintf "SNK_MISSED(%s, %s);" (macro_arg (expr ok)) f)
   | Test (TRaise (x, l)) -> line o ind (Printf.sprintf "SNK_RAISE(%s, %d);" (macro_arg (expr x)) (shown_line l))
   | Test (TCheck _ | TPass | TSafepoint _) -> behind o ind x.src (Option.value (words x) ~default:[])
   | If (Un ("!", ok), b, []) when (match leaves_machine b with Some (Some _) -> true | _ -> false) ->

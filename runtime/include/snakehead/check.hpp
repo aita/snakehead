@@ -145,6 +145,16 @@
         }                                                                                          \
     } while (0)
 
+// The same in the body of a try whose clause cannot tell an exception from a jump (branch: docs/design/exceptions.md):
+// none is made, and the clause's code runs after the guard where its flag is set.
+#define SNK_MISSED(ok, flag)                                                                       \
+    do {                                                                                           \
+        if (!(ok)) {                                                                               \
+            flag = true;                                                                           \
+            return;                                                                                \
+        }                                                                                          \
+    } while (0)
+
 // Where no entry is added: after a guard for an exception already pending inside it, after a
 // bare raise.
 #define SNK_PASS()                                                                                 \

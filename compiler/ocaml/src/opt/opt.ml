@@ -16,8 +16,11 @@ let off : string list ref = ref []
 
 (* (the quick copies of loops are made by the lowering: Lowering.Quick) *)
 let quick = "quick"
-let all = List.map (fun (r : Rewrite.t) -> r.name) rewrites @ [ quick ]
+(* (what fails into a clause that cannot tell is a jump: made by the back ends, Semantic.Quiet) *)
+let branch = Semantic.Quiet.name
+let all = List.map (fun (r : Rewrite.t) -> r.name) rewrites @ [ quick; branch ]
 let quick_loops () = not (List.mem quick !off)
+let branches () = not (List.mem branch !off)
 
 let check_name ~where n =
   if not (List.mem n all) then failwith (Printf.sprintf "%s: there is no rewrite %S (%s)" where n (String.concat ", " all))

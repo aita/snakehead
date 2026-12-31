@@ -66,6 +66,7 @@ from cpp.cpp import (
     TestS,
     TPass,
     TRaise,
+    TMissed,
     TRequire,
     TryGuard,
     TSafepoint,
@@ -269,6 +270,8 @@ def test_node(r: Reader, tag: str) -> Test:
         return TCheck(r.integer())
     if tag == "TRequire":
         return TRequire(read_expr(r), r.integer())
+    if tag == "TMissed":
+        return TMissed(read_expr(r), r.string())
     if tag == "TPass":
         return TPass()
     if tag == "TSafepoint":

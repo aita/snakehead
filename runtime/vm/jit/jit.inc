@@ -404,10 +404,30 @@ JH(h_calln)
     R[opA(ins)] = out;
     return 0;
 }
+// What fails with an E goes unseen to a clause that cannot tell (vm.cpp): no exception is made. The answer is then that of
+// one all the same (1), and the dispatch loop, which finds none pending, goes on where the frame's ip says.
+template <class E>
+bool goes_unseen()
+{
+    Frame& f = frames[nframes - 1];
+    const std::uint32_t* const to = unseen(f, &E::descriptor);
+    if (to != nullptr)
+        f.ip = to;
+    return to != nullptr;
+}
 JH(h_dget)
 {
     Object* d = R[opB(ins)].p;
     Word v;
+    if (!is_a_dict(d)) {
+        if (is_dict_s(d) ? dict<str, Word>::of_object(static_cast<VDictS*>(d)).found(as_str(R[opC(ins)]), v)
+                         : dict<Int, Word>::of_object(static_cast<VDictI*>(d)).found(iv(R[opC(ins)]), v)) [[likely]] {
+            R[opA(ins)] = v;
+            return 0;
+        }
+        if (goes_unseen<KeyError>())
+            return 1;
+    }
     if (!(is_dict_s(d) ? dict<str, Word>::of_object(static_cast<VDictS*>(d)).item(as_str(R[opC(ins)]), v)
           : is_a_dict(d) ? dict<AnyKey, Word>::of_object(static_cast<VDictA*>(d)).item(AnyKey{R[opC(ins)]}, v)
                          : dict<Int, Word>::of_object(static_cast<VDictI*>(d)).item(iv(R[opC(ins)]), v)))
@@ -437,6 +457,8 @@ JH(h_strlen) { R[opA(ins)] = wi(as_str(R[opB(ins)]).size().value()); return 0; }
 JH(h_sget)
 {
     str c = snakehead::unfilled<str>();
+    if (!snakehead::detail::in_reach(iv(R[opC(ins)]), as_str(R[opB(ins)]).size().value()) && goes_unseen<IndexError>()) [[unlikely]]
+        return 1;
     if (!as_str(R[opB(ins)]).item(iv(R[opC(ins)]), c))
         return 1;
     R[opA(ins)] = of_str(c);
@@ -447,6 +469,8 @@ JH(h_grow) { const Word v = str_append(R[opA(ins)], R[opB(ins)], R[opC(ins)]); R
 JH(h_share) { str_share(R[opA(ins)], R[opB(ins)]); return 0; }
 JH(h_lgetv)
 {
+    if (!snakehead::detail::in_reach(iv(R[opC(ins)]), own_list_size(R[opB(ins)].p)) && goes_unseen<IndexError>()) [[unlikely]]
+        return 1;
     const Word v = list_get_checked(R[opB(ins)].p, iv(R[opC(ins)]));
     if (raised())
         return 1;
@@ -1269,6 +1293,8 @@ std::uint64_t h_arith(Word* R, Frame* fr)
     const std::uint32_t ins = *fr->ip;
     const Int b = iv(R[opB(ins)]), c = iv(R[opC(ins)]);
     Word v;
+    if (((ins & 0xff) == FDIVI || (ins & 0xff) == MODI) && c == Int(0) && goes_unseen<ZeroDivisionError>()) [[unlikely]]
+        return 1;
     switch (static_cast<Op>(ins & 0xff)) {
     case ADDI: v = wI(b + c); break;
     case SUBI: v = wI(b - c); break;

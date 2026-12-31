@@ -54,7 +54,7 @@ must be so after. The second run checks it, since it judges the claims too.
 | | |
 |---|---|
 | `--no-opt` | no rewrite |
-| `--no-opt=NAME[,NAME]` | all but these; `quick`: no quick copies of loops and no quick ways through functions, which are the lowering's ([quick-loops.md](quick-loops.md), [quick-functions.md](quick-functions.md)) |
+| `--no-opt=NAME[,NAME]` | all but these; `quick`: no quick copies of loops and no quick ways through functions, which are the lowering's ([quick-loops.md](quick-loops.md), [quick-functions.md](quick-functions.md)); `branch`: an exception object wherever something fails, which the back ends else leave out where the clause cannot tell ([exceptions.md](exceptions.md)) |
 | `SNAKEHEAD_NO_OPT=1`, `SNAKEHEAD_NO_OPT=NAME,...` | the same, for a test suite |
 | `build(opt=False)`, `build(opt=["NAME", ...])` | in `snakehead.build`: no rewrite, or these alone |
 | `snakehead check --opts FILE` | each rewrite applied, with its line, and each candidate turned down with the first precondition that failed |

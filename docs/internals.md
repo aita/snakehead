@@ -30,6 +30,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/ocaml/src/semantic/check.ml` | the checker's core: expressions, calls, statements, closures, comprehensions, and the module driver (`check_module`) |
 | `compiler/ocaml/src/semantic/struct_expand.ml` | `struct` calls with a constant format, written out as typed reads and writes |
 | `compiler/ocaml/src/semantic/context.ml` | what the checker knows while it checks: a module's names, a function's scope, the checker's state (the body, the module and the program being checked), the names of the locals it makes |
+| `compiler/ocaml/src/semantic/quiet.ml` | which failures go to an `except` clause of their own function as a jump, with no exception made ([design/exceptions.md](design/exceptions.md)); both back ends ask |
 | `compiler/ocaml/src/semantic/ranges.ml` | the range rules of SPEC.md 3.3 as `docs/design/integers.md` section 2 makes them an algorithm: each int expression's range or why it has none (`of_expr`), each int local's, whether a value is held in 64 bits, 128 bits or tagged (`held`), the conversions to a plain int that may allocate (`conversions`); the `@noalloc` rule (`effects.ml`) and the lowering's decisions (`cpp_shape.ml`) read them, and `snakehead check --ranges` prints them (`report`) |
 | `compiler/ocaml/src/semantic/types.ml` | annotations, unions, type parameters and bounds, generic class instances, hashability, `assignable`, `expect_ty`, the unifier, constant folding |
 | `compiler/ocaml/src/semantic/closed_world.ml` | the checks that depend on the classes below a class, run at the use and again once every module is checked |
@@ -390,6 +391,7 @@ python tests/stop_model_test.py                     # the stop of all threads, a
 python tests/lend_model_test.py                     # an object's lock lent to a thread and taken back, as a model
 python tests/open_model_test.py                     # an open list, and how it is closed, as a model
 python tests/threads_alone_test.py                  # which programs that import threading are built for one thread
+python tests/branch_random_test.py [--seeds A:B]      # random functions that fail in a try of their own, on the VM (interpreted, by its JIT) and compiled to C++
 python tests/str_grow_random_test.py [--seeds A:B]    # random functions whose strs grow in loops, on the VM (interpreted, by its JIT) and compiled to C++
 python tests/vm_inline_test.py --seeds 200          # small functions in the place of their calls (docs/design/bytecode-opt.md, 7): random programs with and without
 python tests/vm_jit_test.py [--shvm SHVM]           # the VM's JIT at the edges of its stencils (docs/design/jit.md); SNAKEHEAD_VM_JIT=1 runs vm_test with every function compiled

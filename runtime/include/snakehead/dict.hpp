@@ -1645,6 +1645,23 @@ public:
         }
     }
 
+    // ... and false alone where the key is not there: for a try whose clause cannot tell (branch: docs/design/exceptions.md)
+    SNAKEHEAD_INLINE bool found(const K& key, V& out, [[maybe_unused]] Asked asked = {}) const
+    {
+        if constexpr (atomic_operations) {
+            std::optional<V> v = read(key, asked);
+            if (!v) [[unlikely]]
+                return false;
+            out = *std::move(v);
+        } else {
+            const std::int64_t at = o_->table.find(key);
+            if (at < 0) [[unlikely]]
+                return false;
+            out = o_->table.entries[static_cast<std::size_t>(at)].value;
+        }
+        return true;
+    }
+
     // d[key] = value
     SNAKEHEAD_INLINE void set(const K& key, V value, [[maybe_unused]] Asked asked = {}) const
     {
@@ -1660,7 +1677,19 @@ public:
     // augmented assignment reads d[key] and stores back with set(), as CPython does.
     // False: the key is not there, its KeyError pending (item()).
     template <class Op, class X>
-    SNAKEHEAD_INLINE bool update(const K& key, Op op, const X& x, [[maybe_unused]] Asked asked = {}) const
+    SNAKEHEAD_INLINE bool update(const K& key, Op op, const X& x, Asked asked = {}) const
+    {
+        return update_or(key, op, x, asked, [&] { return missing(key); });
+    }
+    // ... (found(); keys that the runtime alone compares)
+    template <class Op, class X>
+    SNAKEHEAD_INLINE bool update_found(const K& key, Op op, const X& x, Asked asked = {}) const
+        requires(detail::plain_key<K>)
+    {
+        return update_or(key, op, x, asked, [] { return false; });
+    }
+    template <class Op, class X, class Missing>
+    SNAKEHEAD_INLINE bool update_or(const K& key, Op op, const X& x, [[maybe_unused]] Asked asked, Missing absent) const
     {
         // (two lookups, as CPython makes: a __hash__ runs twice; with threads the one operation T7 promises)
         if constexpr (!detail::plain_key<K> && !atomic_operations) {
@@ -1682,13 +1711,13 @@ public:
                     found = true;
                 }, asked);
                 if (!found) [[unlikely]]
-                    return missing(key);
+                    return absent();
                 return true;
             }
         }
         const std::int64_t at = o_->table.find(key);
         if (at < 0) [[unlikely]]
-            return missing(key);
+            return absent();
         V& slot = o_->table.entries.in_place(static_cast<std::size_t>(at)).value;
         slot = stored(o_, op(static_cast<const V&>(slot), x));
         return true;
