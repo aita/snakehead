@@ -202,7 +202,7 @@ let hashed_type_args (p : program) =
     | TInt | TFloat | TBool | TStr | TNone | TVar _ | TAny -> ()
     | _ ->
       (* (each type once in a scope) *)
-      let k = List.map fst scope in
+      let k = (Types.shape 3 t, List.map fst scope) in
       let met = Option.value (Hashtbl.find_opt seen k) ~default:[] in
       if not (List.exists (equal_ty t) met) then begin
         Hashtbl.replace seen k (t :: met);

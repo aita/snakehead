@@ -874,8 +874,8 @@ let exception_sites : (int, exception_args) Hashtbl.t = Hashtbl.create 16
 
 (* Keys of functions and methods in the analyses' tables: closures may share a name, not a
    place; two modules may have a function or class of one name. *)
-let func_key (f : func) = Printf.sprintf "f:%s:%s:%d:%d" f.fmod f.name f.floc_.line f.floc_.col
-let meth_key (m : meth) = Printf.sprintf "m:%s:%s.%s" m.mcls.cmod m.mcls.cname m.mname
+let func_key (f : func) = String.concat ":" [ "f"; f.fmod; f.name; string_of_int f.floc_.line; string_of_int f.floc_.col ]
+let meth_key (m : meth) = String.concat "" [ "m:"; m.mcls.cmod; ":"; m.mcls.cname; "."; m.mname ]
 
 let rec subclass c d = c == d || match c.base with Some b -> subclass b d | None -> false
 
@@ -1598,9 +1598,23 @@ let closure_qualnames (m : module_) : (func * string) list =
         | IFunc f -> [ (f.body, fun () -> written f.name f.floc_) ]
         | IClass k -> List.map (fun (me : meth) -> (me.mbody, fun () -> k.cname ^ "." ^ written me.mname me.mloc)) k.methods
         | _ -> []) m.items in
+  (* what holds each closure, the first in the list: every body is walked once, and not once for each closure *)
+  let holders bodies =
+    let first : (string, func * int) Hashtbl.t = Hashtbl.create 64 in
+    List.iteri (fun i (maker, body) ->
+        let expr (x : expr) = match x.e with
+          | Closure g when not (match maker with Some m -> m == g | None -> false) ->
+            let k = func_key g in
+            if not (List.exists (fun (h, _) -> h == g) (Hashtbl.find_all first k)) then Hashtbl.add first k (g, i)
+          | _ -> () in
+        List.iter (iter_stmt (fun s -> List.iter (iter_expr expr) (stmt_exprs s))) body) bodies;
+    fun (c : func) -> Option.map snd (List.find_opt (fun (h, _) -> h == c) (Hashtbl.find_all first (func_key c))) in
+  let inner_ = Array.of_list inner and outers_ = Array.of_list outers in
+  let holder_inner = holders (List.map (fun (g : func) -> (Some g, g.body)) inner)
+  and holder_outer = holders (List.map (fun (body, _) -> (None, body)) outers) in
   let memo = ref [] in
   let rec qual (c : func) =
-    let around = lazy (List.find_opt (fun (g : func) -> g != c && holds g.body c) inner) in
+    let around = lazy (Option.map (fun i -> inner_.(i)) (holder_inner c)) in
     match List.assq_opt c !memo with
     | Some q -> q
     (* (a lambda inside the one that holds its defaults: that one's name) *)
@@ -1611,8 +1625,8 @@ let closure_qualnames (m : module_) : (func * string) list =
           match Lazy.force around with
           | Some g -> Some (qual g)
           | None -> (
-              match List.find_opt (fun (body, _) -> holds body c) outers with
-              | Some (_, name) -> Some (name ())
+              match holder_outer c with
+              | Some i -> Some (snd outers_.(i) ())
               | None -> Option.map (fun (o : func) -> written o.name o.floc_) (List.assq_opt c m.closures)) in
         (* (one made at the module's top, in no function: by its name alone, or a class attribute's of dynamic code by its class) *)
         let of_class () =

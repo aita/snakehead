@@ -330,7 +330,7 @@ let generator_of (c : cls) name =
 
 let generates (c : cls) name = generator_of c name <> None
 
-let generated_key (c : cls) name = let g = Option.value (generator_of c name) ~default:(generic_of c) in Printf.sprintf "g:%s:%s.%s" g.cmod g.cname name
+let generated_key (c : cls) name = let g = Option.value (generator_of c name) ~default:(generic_of c) in String.concat "" [ "g:"; g.cmod; ":"; g.cname; "."; name ]
 
 let generated_nodes : (string, int) Hashtbl.t = Hashtbl.create 8
 let generated_of : (int, cls * string) Hashtbl.t = Hashtbl.create 8
@@ -482,11 +482,21 @@ let note_raise_tables () =
   Facts.note "generator-raises" "-" (fun () -> fact_digest (fact_names !any_generator_raises));
   Facts.note "job-raises" "-" (fun () -> fact_digest (fact_names !job_raises))
 
+(* (asked of every call of a function value, again at each round, and a large program makes values of a thousand function types:
+   what it found is kept by the type while [fn_raises] is the same list) *)
+let kept_value_raises : ((ty * cls list) list * (int, ty * cls list) Hashtbl.t) ref = ref ([], Hashtbl.create 1)
 let value_raises (t : ty) =
   note_raise_tables ();
-  let r = if !loads then [ Exceptions.base_exc ] else [] in
-  let r = List.fold_left (fun acc (t', rs) -> if ty_match t t' then union acc rs else acc) r !fn_raises in
-  Facts.note "value-raises" (ty_name t) (fun () -> fact_names r); r
+  if fst !kept_value_raises != !fn_raises then kept_value_raises := (!fn_raises, Hashtbl.create 64);
+  let kept = snd !kept_value_raises and key = Types.shape 3 t in
+  let found = match List.find_opt (fun (u, _) -> u == t || equal_ty u t) (Hashtbl.find_all kept key) with
+    | Some (_, r) -> r
+    | None ->
+      let r = List.fold_left (fun acc (t', rs) -> if ty_match t t' then union acc rs else acc) [] !fn_raises in
+      Hashtbl.add kept key (t, r); r in
+  let r = if !loads then union [ Exceptions.base_exc ] found else found in
+  if !Facts.enabled then Facts.note "value-raises" (ty_name t) (fun () -> fact_names r);
+  r
 
 (* The classes the runtime's own functions raise, by their C++ name (Hir.builtin_info.bcall), as
    CPython's do (C1 part 2). Int arithmetic raises none: it wraps (SPEC.md 3.3).

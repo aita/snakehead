@@ -15,6 +15,12 @@ let starts p s = String.starts_with ~prefix:p s
 let is_ident_char c = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c = '_'
 let is_digit c = c >= '0' && c <= '9'
 
+(* Whether [s] stands in [text] at [p] (nothing is copied: this is asked at every character) *)
+let is_at text p s =
+  let k = String.length s in
+  let rec same i = i = k || (text.[p + i] = s.[i] && same (i + 1)) in
+  p >= 0 && p + k <= String.length text && same 0
+
 module Name_set = Set.Make (String)
 
 let short_types =
@@ -39,7 +45,7 @@ type kind =
 
 let words f text =
   let n = String.length text in
-  let is_at p s = p >= 0 && p + String.length s <= n && String.sub text p (String.length s) = s in
+  let is_at p s = is_at text p s in
   let rec stop i = if i < n && is_ident_char text.[i] then stop (i + 1) else i in
   let rec go i quote =
     if i < n then
@@ -72,7 +78,7 @@ let optional_open = "std::variant<"
 
 let optionals text =
   let n = String.length text in
-  let is_at p s = p + String.length s <= n && String.sub text p (String.length s) = s in
+  let is_at p s = is_at text p s in
   let rec has i = i + 13 <= n && (is_at i optional_open || has (i + 1)) in
   if not (has 0) then text
   else begin
@@ -140,7 +146,7 @@ let unions_in f text =
   let n = String.length text and k = String.length optional_open in
   let rec go i =
     if i + k <= n then
-      if text.[i] = 's' && String.sub text i k = optional_open then
+      if text.[i] = 's' && is_at text i optional_open then
         match union_end text i with
         | Some (stop, commas) when commas >= many && f i stop -> go stop
         | _ -> go (i + k)
