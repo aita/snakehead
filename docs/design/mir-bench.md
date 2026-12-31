@@ -183,3 +183,47 @@ The same measurement (`mir.py`, three runs) of the branch `claude/05-mir-objects
 | deltablue, pyperformance | 0.7 | **0.8** | 0.84 | 0.80 | 0.70 | 0.77 | 6, 14 |
 
 **What stops the loops now**, by the reason that the compiler gives (two shorter runs; a loop can have several): a call of a function that cannot go in 49, of a method that several classes have 19, of a function value or a generator 6, an attribute or another operation of an `Any` 12, an `Any` as a class or another type 17. Among the functions that cannot go in most are recursive or long.
+
+## 5. Beside PyPy and LuaJIT (2026-12-31)
+
+The owner: 「mIRの当面の目標はpypy, lua jitより早くする」. are-we-fast-yet in each engine's own language, on one machine, by turns (`bench/vm_jit/rivals.py`; three runs of 0.8 s each): the fastest iteration in ms, and in brackets the median of the runs' second halves. PyPy 7.3.23, LuaJIT 2.1 (Ubuntu's, of 2023-12-23). A ratio above 1: MIR's JIT is ahead. **Within 20% nothing is said.**
+
+| | JIT | MIR | MIR, hints | PyPy | LuaJIT | PyPy / MIR | LuaJIT / MIR | PyPy / hints | LuaJIT / hints |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Richards | 273.0 (289.5) | 240.2 (296.8) | 146.9 (183.4) | 63.3 (73.1) | 378.1 (432.5) | 0.26 | 1.57 | 0.43 | 2.57 |
+| DeltaBlue | 57.5 (72.3) | 69.4 (78.2) | – | 50.1 (55.3) | 135.8 (162.6) | 0.72 | 1.96 | – | – |
+| Json | 99.6 (127.1) | 113.6 (129.0) | – | 84.8 (144.6) | 74.6 (82.9) | 0.75 | 0.66 | – | – |
+| CD | 171.2 (189.1) | 164.0 (189.9) | 82.0 (98.2) | 144.1 (161.9) | 247.3 (300.3) | 0.88 | 1.51 | 1.76 | 3.02 |
+| Havlak | 895.6 (1028.9) | 981.2 (1085.1) | 680.5 (745.3) | 597.1 (615.4) | 2667.3 (3347.2) | 0.61 | 2.72 | 0.88 | 3.92 |
+| Bounce | 163.5 (177.6) | 114.5 (124.9) | 115.8 (120.5) | 54.4 (59.0) | 130.7 (148.7) | 0.48 | 1.14 | 0.47 | 1.13 |
+| List | 21.7 (24.8) | 22.5 (25.3) | 23.5 (23.8) | 128.3 (133.1) | 62.8 (66.3) | 5.71 | 2.79 | 5.46 | 2.67 |
+| Permute | 46.0 (51.5) | 45.3 (52.0) | 36.4 (40.8) | 124.2 (131.5) | 10.2 (16.2) | 2.74 | 0.22 | 3.41 | 0.28 |
+| Queens | 65.6 (70.1) | 71.5 (72.1) | 61.5 (62.4) | 82.4 (88.1) | 40.2 (42.8) | 1.15 | 0.56 | 1.34 | 0.65 |
+| Sieve | 58.7 (75.8) | 52.8 (60.0) | 57.9 (74.0) | 58.8 (61.4) | 57.2 (62.0) | 1.11 | 1.08 | 1.02 | 0.99 |
+| Storage | 89.1 (94.2) | 87.6 (90.8) | 102.7 (106.3) | 60.4 (62.6) | 121.0 (139.8) | 0.69 | 1.38 | 0.59 | 1.18 |
+| Towers | 29.5 (31.6) | 29.7 (31.9) | 26.4 (29.1) | 133.5 (138.3) | 16.6 (20.8) | 4.50 | 0.56 | 5.05 | 0.63 |
+| Mandelbrot | 61.4 (75.5) | 39.7 (47.5) | 39.9 (43.0) | 35.9 (42.4) | 29.9 (32.6) | 0.90 | 0.75 | 0.90 | 0.75 |
+| NBody | 51.7 (58.0) | 41.3 (45.4) | 41.8 (45.9) | 94.0 (106.4) | 36.8 (38.2) | 2.28 | 0.89 | 2.25 | 0.88 |
+
+- **On the whole it is level with both**: geometric means 1.12 (PyPy) and 1.05 (LuaJIT) without hints, 1.38 and 1.19 with them (12 programs). That is not the goal yet: program by program, without hints, PyPy is well ahead in 6 of the 14 and LuaJIT in 5.
+- **Much of this is today's JIT**: in 9 of the 14 programs under a tenth of the time is in MIR's code ([mir-vm.md](mir-vm.md), section 7).
+
+**Where it is behind, and why** (samples of 1 ms, without hints):
+
+| | against | where the time is |
+|---|---|---|
+| Permute 0.22, Queens 0.56, Towers 0.56 | LuaJIT | 93 to 97% in today's JIT: short functions that call themselves and each other |
+| Richards 0.26, Json 0.75 and 0.66 | PyPy; both | 69 and 68% in today's JIT, 27 and 29% in the VM; `Richards`' loop is left at each round, at a call it does not have |
+| Bounce 0.48 | PyPy | 86% in MIR's own code; 10% is the VM called for one instruction |
+| Havlak 0.61, Storage 0.69, DeltaBlue 0.72 | PyPy | 59, 78 and 48% in the VM: new objects and the collector |
+| Mandelbrot 0.75 | LuaJIT | all in MIR's own code |
+| NBody 0.89 | LuaJIT | 64% in MIR's code; about 25% is the VM called for one instruction or native, `sqrt` by the source |
+
+**The order of work that follows ([Proposed])**, by what it can bring:
+
+1. **`sqrt` and `abs` as instructions**, not calls of the VM. Small; `NBody` would pass LuaJIT if most of that quarter goes.
+2. **Functions as units** ([mir-calls.md](mir-calls.md), section 6): `Permute`, `Queens`, `Towers`, `Richards`, `Json`, five of the ten that are behind. The large one, with a design first.
+3. **Objects and the collector**: `Havlak`, `Storage`, `DeltaBlue`. This is the VM's runtime, where MIR's code cannot help but by making fewer objects.
+4. **MIR's own code** for `Bounce` and `Mandelbrot`: what it does worse than PyPy there was not looked at.
+
+Leaving out more reads is not in the list: it helps none of these.
