@@ -498,6 +498,16 @@ The header form is the default ("The header form", above). Three changes came wi
   is compiled from there, so that its debug information does not name one program's build directory. The
   C++ of most standard modules is the same in every program, so a second program compiles its own
   files alone; the key holds all of the C++ and every option an object is keyed by.
+- <a id="the-library-of-a-development-build"></a>**The library of a development build** (`Library_files`, `Shared_library`; [check-cache.md](design/check-cache.md), section 7): the C++ of the standard modules is one text for
+  all programs, made once from the library alone, all of it, its users unseen (`Semantic.Library_apart`). There are four texts: for a program with dynamic code or
+  without, with `threading` or without. A build makes the program's C++ as ever, and then takes the shared text of each standard module whose header declares all that
+  the module's header for this program does (`Cppgen.Declared`). One that does not, as where a class of the program's overrides a method, keeps the C++ of this program, and
+  so do the modules that import it; `--explain` says which and why. A release build, one with a host, and one with ints of a fixed size (`--int`) have all of
+  their own. The texts are in the cache, `library/`, or in `library-cpp` beside the compiler (`snakehead prebuild -o`), or where `SNAKEHEAD_LIBRARY_CPP` says.
+  `SNAKEHEAD_LIBRARY_SHARED=0` is without them.
+- **What `check` said** (`Check_cache`, `check/` in the cache): `snakehead check` of a program that has not changed says again what it said, errors and warnings
+  too, in some 20 ms. An entry holds every file that the check read or looked for, with what it found, and counts only while all of that is so. It is for the same
+  command line, directory, `SNAKEHEAD...` environment and compiler. With the comparison with CPython's `ast`, and with options that write a file, nothing is kept.
 - **ThinLTO's cache in the shared cache** (`thinlto/`, the release profile; beside the executable without a
   shared cache): lld names each entry by all it is made from, and prunes it itself, at most every 20 minutes:
   14 days unused, 1 GB.

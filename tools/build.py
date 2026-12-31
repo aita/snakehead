@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
-"""Everything a user needs, built at once: the compiler, and the register VM that `snakehead repl` runs.
+"""Everything a user needs, built at once: the compiler, the C++ of the standard library that development builds share, and the register VM
+that `snakehead repl` runs.
 
     python tools/build.py
 
@@ -7,7 +8,8 @@
 build/vm the first time one of them needs it: that first command is silent for as long as the
 build takes. This script builds the compiler with dune (not its tests), then runs the compiler's own
 `snakehead repl` with no input, which builds shvm if it is not built yet and exits at once.
-The compiler builds it so that the next `snakehead repl` finds it as it would have made it.
+The compiler builds it so that the next `snakehead repl` finds it as it would have made it. So with the library's
+C++, which the first development build would wait for (`snakehead prebuild`, about a minute).
 """
 
 from __future__ import annotations
@@ -42,6 +44,7 @@ def main() -> None:
     run("dune build (the compiler)", ["dune", "build", "compiler/ocaml/src/cli/main.exe"])
     if not SNAKEHEAD.exists():
         sys.exit(f"build.py: dune build made no {SNAKEHEAD}")
+    run("snakehead prebuild (the standard library's C++ for development builds, if it is not made)", [str(SNAKEHEAD), "prebuild"])
     if os.environ.get("SNAKEHEAD_SHVM"):
         step(f"snakehead repl uses the VM SNAKEHEAD_SHVM names ({os.environ['SNAKEHEAD_SHVM']}): nothing to build")
         return

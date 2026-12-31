@@ -405,7 +405,7 @@ let map_of smap n =
    wherever that has all that this program's would have: whatever is not declared there, or declared otherwise, a method that a
    class of the program's overrides among them, keeps the module's C++ for this program, and with it that of each module that
    imports it. *)
-let take_shared (lib : Library_files.t) (g : generated) =
+let take_shared ~root_dir (lib : Library_files.t) (g : generated) =
   let std = Hashtbl.create 64 in
   List.iter (fun (n, _) -> Hashtbl.replace std n ()) g.declared;
   List.iter (fun (m, u) -> if Hashtbl.mem std u then Hashtbl.replace std m ()) g.owners;
@@ -455,7 +455,13 @@ let take_shared (lib : Library_files.t) (g : generated) =
             if String.starts_with ~prefix:"file " l then
               (on := match String.split_on_char ' ' l with _ :: f :: _ -> not (is_taken (Filename.remove_extension f)) | _ -> true);
             if !on && l <> "" then (Buffer.add_string b l; Buffer.add_char b '\n')) (String.split_on_char '\n' (String.sub smap (k + 1) (String.length smap - k - 1)));
-        String.sub smap 0 (k + 1) ^ String.concat "" (List.map (fun (n, _) -> text n ".map") units) ^ Buffer.contents b in
+        (* (each file of the library named from the program's directory, as this program's own text does) *)
+        let above = match Lazy.force Semantic.Stdmods.dir with Some d -> Filename.dirname d | None -> "" in
+        let placed l = match String.split_on_char ' ' l with
+          | "file" :: f :: (_ :: _ as path) -> String.concat " " [ "file"; f; Semantic.Front.relative_to root_dir (Filename.concat above (String.concat " " path)) ]
+          | _ -> l in
+        String.sub smap 0 (k + 1)
+        ^ String.concat "" (List.map (fun (n, _) -> String.concat "\n" (List.map placed (String.split_on_char '\n' (text n ".map")))) units) ^ Buffer.contents b in
     ({ g with
        headers = List.map (fun (n, _) -> (n, text n ".hpp", Library_files.file lib n ".cpp")) units @ List.filter (fun (n, _, _) -> not (is_taken n)) g.headers;
        imports = units @ List.filter (fun (n, _) -> not (is_taken n)) g.imports;
@@ -475,7 +481,7 @@ let may_share ~modules (project : Semantic.Project.t) =
   && Sys.getenv_opt "SNAKEHEAD_SHADOW_STACK" = None && not !Semantic.Ffi.web && not (Semantic.Project.has_host project)
 
 (* [generate] for such a program: its own C++, the library's shared *)
-let generate_shared ?(explain = false) make =
+let generate_shared ?(explain = false) ~file make =
   let used = Semantic.Library_apart.used in
   Fun.protect ~finally:(fun () -> used := false) @@ fun () ->
   used := true;
@@ -487,7 +493,7 @@ let generate_shared ?(explain = false) make =
     match Library_files.get kind with
     | None -> g
     | Some lib ->
-      let g, own = take_shared lib g in
+      let g, own = take_shared ~root_dir:(let _, d, _, _, _, _ = Semantic.Front.root_of file in d) lib g in
       if explain then
         List.iter print_endline (List.sort compare (Hashtbl.fold (fun n why l -> Printf.sprintf "%s: C++ of this program's own: %s" n why :: l) own []));
       g
@@ -1268,7 +1274,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
                "stdlib " ^ String.concat " " (Semantic.Stdmods.search_dirs ());
                "shadow_stack " ^ Option.value (Sys.getenv_opt "SNAKEHEAD_SHADOW_STACK") ~default:"";
                "value_classes " ^ Option.value (Semantic.Value_classes.setting ()) ~default:"";
-               "snakehead " ^ file_digest Sys.executable_name;
+               "snakehead " ^ Lazy.force Cache.compiler;
                (* which runtime, not its newest file alone: another checkout's may be as new to the second *)
                Printf.sprintf "runtime %s newest %.6f" (norm_path runtime) runtime_time;
                (* (what __file__ is: Syntax.Place) *)
@@ -1304,10 +1310,11 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
     Syntax.Threads.host_keeps := Semantic.Project.host_keeps project;
     Syntax.Threads.host_enters := Semantic.Project.enters project;
     Semantic.Value_classes.enabled := true;
-    let g = Fun.protect ~finally:(fun () -> Syntax.Threads.whole := false; Semantic.Value_classes.enabled := false) @@ fun () -> (if share then generate_shared ~explain else fun make -> make ()) @@ fun () -> generate ~project ~modules ~header_hosts:(Toolchain.runtime_global t) ~split_members:(Toolchain.methods_apart t) file in
+    let g = Fun.protect ~finally:(fun () -> Syntax.Threads.whole := false; Semantic.Value_classes.enabled := false) @@ fun () -> (if share then generate_shared ~explain ~file else fun make -> make ()) @@ fun () -> generate ~project ~modules ~header_hosts:(Toolchain.runtime_global t) ~split_members:(Toolchain.methods_apart t) file in
     if explain then List.iter print_endline (Semantic.Value_classes.lines ());
     let loads = !Semantic.Front.loads in
     if loads then check_loads t ~modules;
+    Option.iter (write_if_changed (Filename.concat dir (prog_name ^ ".exports"))) (Given_out.text ());
     Toolchain.vm_flags := (if loads then vm_flags else []);
     if !Syntax.Threads.on then begin
       (match t.kind with

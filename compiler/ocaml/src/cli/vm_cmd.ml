@@ -217,7 +217,7 @@ let rec package_files name dir =
 (* `snakehead vm --module FILE`: the image of a module, or of the package in a directory, alone, which a program
    loads while it runs (importlib.import_module; docs/design/loading.md, 3). It is compiled as the import of a
    program that has no other statement, and that program is left out. *)
-let vm_module ~(project : Semantic.Project.t) ~for_tests ~out file =
+let vm_module ~(project : Semantic.Project.t) ~for_tests ?against ~out file =
   let rec strip d = if String.length d > 1 && (Filename.check_suffix d "/" || Filename.check_suffix d Filename.dir_sep) then strip (String.sub d 0 (String.length d - 1)) else d in
   let file = strip file in
   let package = Sys.file_exists file && Sys.is_directory file in
@@ -228,6 +228,10 @@ let vm_module ~(project : Semantic.Project.t) ~for_tests ~out file =
   let dir = Filename.dirname file in
   let file = within dir (Filename.basename file) in
   let files = if package then package_files name file else [ (name, file) ] in
+  (* (before it is compiled, by its source alone: the image does not depend on what the file says) *)
+  Option.iter (fun path ->
+      let given = Driver.Given_out.read path in
+      List.iter (fun (_, f) -> Syntax.Diag.file := f; Driver.Given_out.check given (Syntax.Parse.module_ (Syntax.Parse.read_file f))) files) (Option.join against);
   let root = Filename.concat dir "<load>.py" in
   let text = String.concat "" (List.map (fun (m, _) -> "import " ^ m ^ "\n") files) in
   Semantic.Front.loaded := Some (name, List.map snd files);
@@ -297,6 +301,7 @@ let vm ?program ~project ?runtime ~libs ~out ~uses ~run ~args file =
   | image, glue ->
     let out = match out with Some o -> o | None -> Filename.remove_extension file ^ ".shbc" in
     Out_channel.with_open_bin out (fun oc -> output_string oc image);
+    Option.iter (fun text -> Out_channel.with_open_bin (Filename.remove_extension out ^ ".exports") (fun oc -> output_string oc text)) (Driver.Given_out.text ());
     Option.iter (fun path -> Out_channel.with_open_bin path (fun oc -> output_string oc (Vmgen.uses ()))) uses;
     (* the host glue beside the image (IMAGE.host.cpp), which shvm is built with *)
     let glue_file = Filename.remove_extension out ^ ".host.cpp" in

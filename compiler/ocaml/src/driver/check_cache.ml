@@ -6,26 +6,10 @@
 
 module S = Syntax.Seen
 
-(* This compiler: the digest of the executable, itself kept by its size and time, as reading it takes longer than a check *)
-let compiler = lazy (
-  let exe = Sys.executable_name in
-  let digest () = Digest.to_hex (Digest.file exe) in
-  match Cache.root (), Unix.stat exe with
-  | None, _ | exception Unix.Unix_error _ -> digest ()
-  | Some root, st ->
-    let id = Digest.to_hex (Digest.string (Printf.sprintf "%s %d %d %.9f %.9f" exe st.st_ino st.st_size st.st_mtime st.st_ctime)) in
-    let file = Filename.concat (Filename.concat root "compiler") id in
-    match In_channel.with_open_bin file In_channel.input_all with
-    | d when String.length d = 32 -> d
-    | _ | exception Sys_error _ ->
-      let d = digest () in
-      (try Toolchain.mkdir_p (Filename.dirname file); Toolchain.write_file_atomic file d with Sys_error _ | Unix.Unix_error _ -> ());
-      d)
-
 (* The command: its words, where it runs, and what of the environment the compiler reads *)
 let key () =
   let env = List.filter (fun v -> String.starts_with ~prefix:"SNAKEHEAD" v && not (String.starts_with ~prefix:"SNAKEHEAD_CACHE_DIR=" v)) (Array.to_list (Unix.environment ())) in
-  Digest.to_hex (Digest.string (String.concat "\000" (("check 1" :: Lazy.force compiler :: Sys.getcwd () :: List.tl (Array.to_list Sys.argv)) @ ("" :: List.sort compare env))))
+  Digest.to_hex (Digest.string (String.concat "\000" (("check 1" :: Lazy.force Cache.compiler :: Sys.getcwd () :: List.tl (Array.to_list Sys.argv)) @ ("" :: List.sort compare env))))
 
 let entry () = Option.map (fun root -> Filename.concat (Filename.concat root "check") (key ())) (Cache.root ())
 let file dir = Filename.concat dir "said"

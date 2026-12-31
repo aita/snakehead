@@ -183,6 +183,9 @@ compiles one program, or `snakehead build` one program per run):
 | `Ffi.defined` | the program's functions under `@ffi.def_extern()`, which C calls | one program: `Ffi.reset`; `Cdata_check.callbacks` fills it as each module is loaded |
 | `Ffi.types_made`, `Cdata_check.classes` | the C types whose cdata each module makes (Ffi_cpp writes a `snakehead::ffi::CType` for each), and the class record of each C type, and of each module's library of `ffi.dlopen` | one program: `Ffi.reset` |
 | `Log_calls.places`, `scopes` | each module's Python name and file, and the functions of a file by their source ranges, for the place of a log call | one program: `Front.load_program_once` resets both |
+| `Library_apart.building`, `used` | whether the program is the standard library itself, its users unseen; whether it may take the C++ made so (`Build.generate_shared`) | the process; one build |
+| `Library_apart.whole`, `excluded` | what `snakehead prebuild NAME` checks whole, and the functions it found not to compile | the process |
+| `Syntax.Seen.answers` | what a check asked of the file system (`Driver.Check_cache`): the front end asks through `Syntax.Seen` alone | the process, once `on` |
 | `Opt.off` | the rewrites of the HIR left out (`--no-opt`) | the process: the command sets it |
 | `Facts.carried` | the facts a rewrite read, by the body it decided on | one program: `Opt.run` resets it |
 | `Effects.recursive`, `any_generator_raises`, `fn_raises` | the recursive functions, what generators and function values raise | one program: set by `Effects.raises_and_fails` |
@@ -331,6 +334,11 @@ python tests/ranges_random_test.py [--seed S] [--count N]  # random functions on
 python tests/field_ranges_random_test.py [--seed S] [--count N] [--stores N]  # the same of classes with int fields; --stores: programs that are not built, whose stores CPython records
 python tests/check_again_test.py [--verify] [--shard K/N] [NAME ...]  # the bodies that inference's runs leave out, and the trees kept from load to load, change nothing: every program of the tests, as it is, without
                                                     # hints and as dynamic code, gives the same HIR and messages with every body checked in every run (8 minutes on 4 cores)
+python tests/given_out_test.py                      # APP.exports: what a program gives the modules that it loads, and `vm --module --against` it; the image is the same with it
+python tests/check_cache_test.py [--shard K/N] [NAME ...]  # `check` says the same without the cache, with an empty one and from it, for every program of the tests; and after each of a row
+                                                    # of edits, one for each kind of question that a check puts to the file system
+python tests/shared_library_test.py [--shard K/N] [--fraction N] [NAME ...]  # a development build's standard modules have the C++ that all programs share, or one of the program's own with a reason;
+                                                    # the shared texts come out the same each time, wherever they are made
 python tests/reuse_test.py                          # inference reusing instances across runs gives what whole-program restarts give
 python tests/infer_random_test.py [-n N --seed S]  # random programs without hints: inference ends, and gives what starting over at each record gives
 python tests/cli_test.py                            # errors of no place (a missing file, an unknown toolchain, no entry point) in the one format

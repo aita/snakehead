@@ -31,7 +31,9 @@ let usage =
                      that would change (exit 1), --diff prints the change; --no-infer only
                      formats (the one mode for now)
   vm --module FILE   compile a module, or a package's directory, alone: for a program on the register VM
-                     to load while it runs, with importlib.import_module (FILE.shbc, -o PATH)
+                     to load while it runs, with importlib.import_module (FILE.shbc, -o PATH); --against
+                     APP.exports, which build and vm write beside such a program: an error here where the
+                     module asks the program for a name it does not give, or calls it with other arguments
   vm FILE            compile to an image for the register VM (FILE.shbc, -o PATH); with --run,
                      run it with shvm (docs/design/microcontroller.md); --uses PATH: also the list of the
                      instructions and natives it uses, a header for a firmware with no others
@@ -266,6 +268,7 @@ type opts = {
   mutable vm_run : bool;  (** vm --run *)
   mutable vm_module : bool;  (** vm --module: a module for importlib.import_module *)
   mutable vm_for_tests : bool;  (** ... which is a test file (Tests.rewrite) *)
+  mutable vm_against : string option;  (** vm --module --against PATH: what the program gives (Given_out) *)
   mutable vm_uses : string option;  (** vm --uses PATH *)
   mutable device : string option;  (** repl --device CMD *)
   mutable typed_repl : bool;  (** repl --typed *)
@@ -326,6 +329,7 @@ let take ?(comment = false) o (option : Syntax.Options.t) value =
   | "module" -> o.vm_module <- true
   | "for-tests" -> o.vm_for_tests <- true
   | "uses" -> o.vm_uses <- value
+  | "against" -> o.vm_against <- value
   | "device" -> o.device <- value
   | "from-hir" -> o.from_hir <- true
   | "analyse" -> o.analyse <- true
@@ -395,7 +399,7 @@ let rec test_words : string list -> Driver.Tests.options * string list = functio
 let parse_opts ?tests args =
   let o = { file = None; out = None; cc = "clang"; cc_given = None; pack = None; gc = None; shvm = None; kind = None; cpp_options = []; runtime = None; debug = true; debug_checks = false; release = None; small = None; cpu = None; pgo = false; static_cxx = false; separate_methods = false; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; relations = false; ranges = false; opts = false; values = false; no_opt = None; args = []; tests; project = None; explain = false;
             modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; libs = None; int_size = None;
-            vm_run = false; vm_module = false; vm_for_tests = false; vm_uses = None; device = None; typed_repl = false; dynamic = None; open_exports = None; from_hir = false; analyse = false;
+            vm_run = false; vm_module = false; vm_for_tests = false; vm_uses = None; vm_against = None; device = None; typed_repl = false; dynamic = None; open_exports = None; from_hir = false; analyse = false;
             show_options = false; given = []; from_comment = [] } in
   let rec go args =
     match args with
@@ -746,6 +750,10 @@ let () =
     prerr_endline "--module compiles a module for a program to load: snakehead vm --module FILE [-o PATH]";
     exit 2
   end;
+  if o.vm_against <> None && not o.vm_module then begin
+    prerr_endline "--against is of a module for a program to load: snakehead vm --module FILE --against APP.exports";
+    exit 2
+  end;
   if o.from_hir && o.int_size <> None then begin
     prerr_endline "--int and --no-bigint are of a program's check: its HIR says what int is";
     exit 2
@@ -893,7 +901,7 @@ let () =
         failwith "--gc is of the VM that runs the program, not of its image: give it with --run";
       (* (what Driver.Standard runs) *)
       if o.vm_module && file = Driver.Standard.name then Vm_cmd.vm_standard ~out:(Option.get o.out) else
-      if o.vm_module then Vm_cmd.vm_module ~project ~for_tests:o.vm_for_tests ~out:o.out file else
+      if o.vm_module then Vm_cmd.vm_module ~project ~for_tests:o.vm_for_tests ~against:o.vm_against ~out:o.out file else
       let project = if o.vm_run then Vm_cmd.with_gc ?runtime:o.runtime ~gc:o.gc project else project in
       Vm_cmd.vm ?program ~project ?runtime:o.runtime ~libs ~out:o.out ~uses:o.vm_uses ~run:o.vm_run ~args:o.args file
     | "hir" ->
@@ -911,7 +919,7 @@ let () =
       let modules = Option.value o.modules ~default:project.modules in
       Semantic.Value_classes.enabled := o.values;
       let share = Driver.Build.library_setting () = Some "1" && program = None && Driver.Build.may_share ~modules project in
-      let g = try (if share then Driver.Build.generate_shared ~explain:o.explain else fun make -> make ()) (fun () -> Driver.Build.generate ?program ~project ~modules file)
+      let g = try (if share then Driver.Build.generate_shared ~explain:o.explain ~file else fun make -> make ()) (fun () -> Driver.Build.generate ?program ~project ~modules file)
         with Driver.Build.Runtime_header_host why ->
           failwith (why ^ ": the module form imports the runtime as a module, so it needs the header form (build falls back to it)") in
       let cppms, main_cpp, register_cpp, smap, spis = Driver.Build.write_generated (Option.value o.out ~default:".") g in

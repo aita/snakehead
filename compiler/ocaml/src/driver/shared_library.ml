@@ -130,7 +130,11 @@ if calls:
 |};
   Buffer.contents b
 
-let root_file = "snk_library.py"
+(* The library's first module, which is in no file: beside stdlib/, so that the text names each file of the library as stdlib/... and is the
+   same wherever Snakehead lies *)
+let root () = match Lazy.force Semantic.Stdmods.dir with
+  | Some d -> Filename.concat (Filename.dirname d) "snk_library.py"
+  | None -> failwith "the standard library (stdlib/) is not found"
 
 (* Makes the text of [k] in [dir]: of each unit its header, its source, its part of the source map and what the header declares; the list of
    the units; and at last the file that says that all are there *)
@@ -138,12 +142,16 @@ let make (k : kind) dir =
   Toolchain.mkdir_p dir;
   let path n = Filename.concat dir n in
   (try Sys.remove (path made_file) with Sys_error _ -> ());
-  Toolchain.write_file (path root_file) (root_text k);
+  let root = root () and text = root_text k in
+  let tree = Syntax.Parse.module_ text in
+  Semantic.Front.given := (fun f -> if f = root then Some (text, tree) else None);
   Semantic.Library_apart.building := true;
   (* (of the library: nothing to mend for who builds) *)
   Syntax.Diag.warning_view := (fun _ -> None);
-  let g = Build.generate ~project:Semantic.Project.empty (path root_file) in
-  let std n = n <> g.root_name in
+  let g = Build.generate ~project:Semantic.Project.empty root in
+  (* (one whose code holds its file's name, which a program has from where it lies: that is each program's own) *)
+  let placed n = List.exists (fun (n', h, c) -> n = n' && (Build.contains h "\"stdlib/" || Build.contains (Option.value c ~default:"") "\"stdlib/")) g.headers in
+  let std n = n <> g.root_name && not (placed n) in
   List.iter (fun (n, h, c) ->
       if std n then begin
         Toolchain.write_file (path (n ^ ".hpp")) h;
