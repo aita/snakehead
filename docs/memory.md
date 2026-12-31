@@ -108,7 +108,7 @@ every heap class
 - The debug checks of the collector's inline code (`SNAKEHEAD_GC_DEBUG`) are on with `SNAKEHEAD_DEBUG`
   (the dev profile, and `--release --debug-checks`).
 
-- A mark starts once twice as much was allocated as is live, and at least 2 MiB ("When a mark starts", below), and advances a part
+- A mark starts once twice as much was allocated as is live, and at least 8 MiB ("When a mark starts", below), and advances a part
   per step, paced by what was allocated since the last one. Meanwhile the script runs between
   steps: a reference stored into the heap is shaded (Dijkstra's insertion barrier: generated
   stores write `snakehead::shaded(x)`, `member<T>` fields and the containers' own stores shade
@@ -873,10 +873,10 @@ depth 18 takes about 5% longer (1.90 and 1.94 s, then 1.99 and 2.03 s); aobench,
 host that calls `collect_step()` are the same within the noise.
 
 **When a mark starts.** The incremental collector starts one once twice as much was allocated as was live after the last: the
-heap grows to three times what lives, and a program that keeps much has fewer marks of it. A small heap waits for 2 MiB; a
-thread's or a job's own for 1 MiB, as there may be many. (The threads' shared heap has a pace of its own, design/threads-gc.md.)
+heap grows to three times what lives, and a program that keeps much has fewer marks of it. A small heap waits for 8 MiB (2 MiB until 0.4:
+are-we-fast-yet's Storage takes 13% less time with 8, its DeltaBlue 7%, and a process a few MB more); a thread's or a job's own for 1 MiB, as there may be many. (The threads' shared heap has a pace of its own, design/threads-gc.md.)
 `SNAKEHEAD_GC_PACE=1`, an environment variable the program reads when it starts, gives the pace of 0.3 back: a mark after as
-much as is live, at least 1 MiB. It takes any number from 0.25 to 16, the times what is live and the MiB of a small heap; less
+much as is live, at least 4 MiB. It takes any number from 0.25 to 16, the times what is live and the times 4 MiB of a small heap; less
 is less memory and more marks. The mini collector has another way (a full arena) and does not read it.
 
 | release, clang, x86-64; time and peak memory | `SNAKEHEAD_GC_PACE=1` | 2, the default |

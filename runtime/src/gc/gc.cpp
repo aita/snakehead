@@ -1767,12 +1767,13 @@ bool is_marked(Records &, const Object *o) noexcept
     return bits != nullptr && test_bit(bits->shared, c);
 }
 
-/* How much is allocated before a mark: pace() times what is live, and at least as many MiB in the program's own heap.
- * A thread's or a job's waits for no more than 1 MiB of a small one: there may be many of them. */
+/* How much is allocated before a mark: pace() times what is live, and at least as many times 4 MiB in the program's own heap,
+ * where what a small one keeps is mostly in the processor's cache still. A thread's or a job's waits for no more than 1 MiB
+ * of a small one: there may be many of them. */
 std::uint64_t mark_after(const Heap &h, const Records &r) noexcept
 {
     const double times = pace();
-    const double least = &h == &detail::the_default_heap.heap || times < 1.0 ? times : 1.0;
+    const double least = &h == &detail::the_default_heap.heap ? times * 4.0 : times < 1.0 ? times : 1.0;
     return static_cast<std::uint64_t>(std::max(times * static_cast<double>(r.totals.live_bytes), least * static_cast<double>(mark_floor)));
 }
 
