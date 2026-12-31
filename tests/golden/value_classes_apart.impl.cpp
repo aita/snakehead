@@ -26,7 +26,7 @@ namespace snk::value_classes_apart {
 namespace py = snakehead;
 using py::Int, py::Optional, py::ValueError, py::fn, py::list, py::none, py::str;
 
-// L6: def __init__(self, n: int) -> None:
+// L7: def __init__(self, n: int) -> None:
 SNK_SMALL void Node::init_(Int n)
 {
     this->n = py::stored<Int>(this, n);
@@ -41,7 +41,7 @@ void Split::init_(str head, list<str> rest, double weight)
     this->weight = weight;
 }
 
-// L78: def __init__(self, first: Node, last: "Node | None", n: int) -> None:
+// L79: def __init__(self, first: Node, last: "Node | None", n: int) -> None:
 SNK_SMALL void Ends::init_(Node* first, Node* last, Int n)
 {
     this->_first = first;
@@ -49,20 +49,20 @@ SNK_SMALL void Ends::init_(Node* first, Node* last, Int n)
     this->_n = py::stored<Int>(this, n);
 }
 
-// L97: def __init__(self, a: list[int], b: list[int]) -> None:
+// L98: def __init__(self, a: list[int], b: list[int]) -> None:
 SNK_SMALL void Pair::init_(list<Int> a, list<Int> b)
 {
     this->a = py::stored<list<Int>>(this, a);
     this->b = py::stored<list<Int>>(this, b);
 }
 
-// L101: def swapped(self) -> "Pair":
+// L102: def swapped(self) -> "Pair":
 SNK_SMALL std::pair<list<Int>, list<Int>> Pair::swapped()
 {
     return {this->b, this->a};
 }
 
-// L114: def __init__(self, xs: list[int]) -> None:
+// L115: def __init__(self, xs: list[int]) -> None:
 SNK_SMALL void Kept::init_(list<Int> xs)
 {
     this->xs = py::stored<list<Int>>(this, xs);
@@ -74,45 +74,161 @@ str Shown::str_()
     return repr_();
 }
 
-// L144: def __init__(self, xs: list[int]) -> None:
+// L145: def __init__(self, xs: list[int]) -> None:
 SNK_SMALL void Shown::init_(list<Int> xs)
 {
     this->xs = py::stored<list<Int>>(this, xs);
 }
 
-// L147: def __repr__(self) -> str:
+// L148: def __repr__(self) -> str:
 SNK_SMALL str Shown::repr_()
 {
-    SNK_DEF("__repr__", 147, str);
+    SNK_DEF("__repr__", 148, str);
 
     py::Unrooted unrooted_;  SNK_ROOTS(this, (str) value_1);
-    // L148: return f"Shown{self.xs}"
-    str value_1 = py::format("Shown", this->xs);  SNK_KEEP(value_1); SNK_CHECK_GC(148);
+    // L149: return f"Shown{self.xs}"
+    str value_1 = py::format("Shown", this->xs);  SNK_KEEP(value_1); SNK_CHECK_GC(149);
     return value_1;
 }
 
-// L56: def split(words: list[str]) -> Split:
+// (the __init__ @dataclass generates)
+void Item::init_(Int rank, str name)
+{
+    this->rank = py::stored<Int>(this, rank);
+    this->name = py::stored<str>(this, name);
+}
+
+// (the __eq__ @dataclass generates)
+bool Item::eq_(const Item* other) const
+{
+    return this == other || rank == other->rank && name == other->name;
+}
+
+// (the __lt__ @dataclass(order=True) generates)
+bool Item::lt_(const Item* other) const
+{
+    if (this == other) {
+        return false;
+    }
+    if (rank != other->rank) {
+        return rank < other->rank;
+    }
+    if (name != other->name) {
+        return name < other->name;
+    }
+    return false;
+}
+
+// (the __le__ @dataclass(order=True) generates)
+bool Item::le_(const Item* other) const
+{
+    if (this == other) {
+        return true;
+    }
+    if (rank != other->rank) {
+        return rank <= other->rank;
+    }
+    if (name != other->name) {
+        return name <= other->name;
+    }
+    return true;
+}
+
+// (the __gt__ @dataclass(order=True) generates)
+bool Item::gt_(const Item* other) const
+{
+    if (this == other) {
+        return false;
+    }
+    if (rank != other->rank) {
+        return rank > other->rank;
+    }
+    if (name != other->name) {
+        return name > other->name;
+    }
+    return false;
+}
+
+// (the __ge__ @dataclass(order=True) generates)
+bool Item::ge_(const Item* other) const
+{
+    if (this == other) {
+        return true;
+    }
+    if (rank != other->rank) {
+        return rank >= other->rank;
+    }
+    if (name != other->name) {
+        return name >= other->name;
+    }
+    return true;
+}
+
+// (the __init__ @dataclass generates)
+void Measure::init_(Int n, double w)
+{
+    this->n = py::stored<Int>(this, n);
+    this->w = w;
+}
+
+// (the __eq__ @dataclass generates)
+bool Measure::eq_(const Measure* other) const
+{
+    return this == other || n == other->n && w == other->w;
+}
+
+// (the __init__ @dataclass generates)
+void ById::init_(Int n)
+{
+    this->n = py::stored<Int>(this, n);
+}
+
+// (the __init__ @dataclass generates)
+void Listed::init_(list<Int> xs)
+{
+    this->xs = py::stored<list<Int>>(this, xs);
+}
+
+// (the __eq__ @dataclass generates)
+bool Listed::eq_(const Listed* other) const
+{
+    return this == other || py::py_eq(xs, other->xs);
+}
+
+// (the __init__ @dataclass generates)
+void Own::init_(Int n)
+{
+    this->n = py::stored<Int>(this, n);
+}
+
+// L185: def __eq__(self, o: object) -> bool:
+SNK_SMALL bool Own::eq_(Own* o)
+{
+    return this->n % 10 == o->n % 10;
+}
+
+// L57: def split(words: list[str]) -> Split:
 std::tuple<str, list<str>, double> split(list<str> words)
 {
-    SNK_DEF("split", 56, std::tuple<str, list<str>, double>);  SNK_ROOTS(words);
+    SNK_DEF("split", 57, std::tuple<str, list<str>, double>);  SNK_ROOTS(words);
 
     if (py::len(words) == 0) {
-        // L58: raise ValueError("no words")
-        SNK_RAISE(py::exception_with<ValueError>(py::box(str("no words"))), 58);
+        // L59: raise ValueError("no words")
+        SNK_RAISE(py::exception_with<ValueError>(py::box(str("no words"))), 59);
     }
     return {words.unchecked(0), words.slice(1,
             py::int_constant<std::int64_t{9223372036854775807}>()), 0.5};
 }
 
-// L62: def longest(words: list[str]) -> str:
+// L63: def longest(words: list[str]) -> str:
 str longest(list<str> words)
 {
-    SNK_DEF("longest", 62, str);
+    SNK_DEF("longest", 63, str);
 
     str best = "";  SNK_ROOTS(words, best, (py::shadow::ErasedWide) held);
-    while (py::len(words) != 0) {  SNK_GC_POLL(64);
+    while (py::len(words) != 0) {  SNK_GC_POLL(65);
         auto held = value_classes_apart::split(words);  SNK_KEEP(held);
-        auto& [snk_u_sZdhead, snk_u_sZdrest, snk_u_sZdweight] = held;  SNK_CHECK(65);
+        auto& [snk_u_sZdhead, snk_u_sZdrest, snk_u_sZdweight] = held;  SNK_CHECK(66);
         if (py::to_float(py::len(snk_u_sZdhead)) * snk_u_sZdweight > py::to_float(py::len(best)) *
                 snk_u_sZdweight) {
             best = snk_u_sZdhead;  SNK_KEEP(best);
@@ -122,25 +238,25 @@ str longest(list<str> words)
     return best;
 }
 
-// L72: def step(n: int) -> int:
+// L73: def step(n: int) -> int:
 SNK_SMALL Int step(Int n)
 {
-    SNK_DEF("step", 72, Int);
+    SNK_DEF("step", 73, Int);
 
-    py::print("step", n);  SNK_CHECK(73);
+    py::print("step", n);  SNK_CHECK(74);
     return n;
 }
 
-// L84: def ends(n: int) -> int:
+// L85: def ends(n: int) -> int:
 Int ends(Int n)
 {
-    SNK_DEF("ends", 84, Int);
+    SNK_DEF("ends", 85, Int);
     SNK_ROOTS((py::stack<Node>) node_obj, (Int) total, (Int) i_from_1, (Int) i_to_1,
             (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Int) step_1, (Int) step_2);
 
     py::stack<Node> node_obj;  SNK_KEEP(node_obj);
     Int total = 0;  SNK_KEEP(total);
-    // L86: for i in range(n):
+    // L87: for i in range(n):
     //          e = Ends(Node(step(i)), None, step(i * 10))
     //          if e._last is None:
     //              total += e._first.n + e._n
@@ -156,26 +272,26 @@ Int ends(Int n)
                 SNK_KEEP(i_range_1); SNK_GC();
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(86);
-            // L87: e = Ends(Node(step(i)), None, step(i * 10))
-            Int step_1 = value_classes_apart::step(i_big_1);  SNK_KEEP(step_1); SNK_CHECK(87);
+                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(87);
+            // L88: e = Ends(Node(step(i)), None, step(i * 10))
+            Int step_1 = value_classes_apart::step(i_big_1);  SNK_KEEP(step_1); SNK_CHECK(88);
             Node* snk_u_eZd_first = py::init(node_obj.make(), step_1);
             Node* snk_u_eZd_last = nullptr;
-            Int snk_u_eZd_n = value_classes_apart::step(i_big_1 * 10);  SNK_CHECK(87);
+            Int snk_u_eZd_n = value_classes_apart::step(i_big_1 * 10);  SNK_CHECK(88);
             if (snk_u_eZd_last == none) {
                 total = py::own::add<3>(total, snk_u_eZd_first->n + snk_u_eZd_n);  SNK_KEEP(total);
             }
         }
                 SNK_GC();
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(86);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(87);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
-                // L87: e = Ends(Node(step(i)), None, step(i * 10))
-                Int step_2 = value_classes_apart::step(i);  SNK_KEEP(step_2); SNK_CHECK(87);
+                // L88: e = Ends(Node(step(i)), None, step(i * 10))
+                Int step_2 = value_classes_apart::step(i);  SNK_KEEP(step_2); SNK_CHECK(88);
                 Node* snk_u_eZd_first = py::init(node_obj.make(), step_2);
                 Node* snk_u_eZd_last = nullptr;
-                Int snk_u_eZd_n = value_classes_apart::step(Int(i) * 10);  SNK_CHECK(87);
+                Int snk_u_eZd_n = value_classes_apart::step(Int(i) * 10);  SNK_CHECK(88);
                 if (snk_u_eZd_last == none) {
                     total = py::own::add<3>(total, snk_u_eZd_first->n + snk_u_eZd_n);
                             SNK_KEEP(total);
@@ -186,24 +302,24 @@ Int ends(Int n)
     return total;
 }
 
-// L105: def pair(n: int) -> Pair:
+// L106: def pair(n: int) -> Pair:
 SNK_SMALL Pair* pair(Int n)
 {
-    SNK_DEF("pair", 105, Pair*);
+    SNK_DEF("pair", 106, Pair*);
 
     return py::init(py::make<Pair>(), list<Int>{n}, list<Int>{n, n});
 }
 
-// L109: def passed(p: Pair) -> int:
+// L110: def passed(p: Pair) -> int:
 SNK_SMALL Int passed(Pair* p)
 {
     return py::len(p->b);
 }
 
-// L118: def kept(n: int) -> Kept:
+// L119: def kept(n: int) -> Kept:
 SNK_SMALL Kept* kept(Int n)
 {
-    SNK_DEF("kept", 118, Kept*);
+    SNK_DEF("kept", 119, Kept*);
 
     return py::init(py::make<Kept>(), list<Int>{n});
 }
@@ -213,54 +329,152 @@ list<Int> read_closure_0::operator()()
     return m->xs;
 }
 
-// L122: def objects() -> None:
+// L123: def objects() -> None:
 void objects()
 {
-    SNK_DEF("objects", 122, void);
+    SNK_DEF("objects", 123, void);
     SNK_ROOTS((Pair*) p, (py::shadow::ErasedWide) held, (Kept*) k, (fn<Kept*(Int)>) f,
             (fn<list<Int>()>) read, (Kept*) result_1, (list<Int>) snk_u, (list<Int>) snk_u_1,
             (Kept*) last);
 
-    Pair* p = value_classes_apart::pair(1);  SNK_KEEP(p); SNK_CHECK_GC(123);
-    py::print(value_classes_apart::passed(p), p->a);  SNK_CHECK_GC(124);
+    Pair* p = value_classes_apart::pair(1);  SNK_KEEP(p); SNK_CHECK_GC(124);
+    py::print(value_classes_apart::passed(p), p->a);  SNK_CHECK_GC(125);
     auto held = p->swapped();  SNK_KEEP(held); SNK_DROP(p);
     auto& [snk_u_qZda, snk_u_qZdb] = held;
-    py::print(snk_u_qZda, snk_u_qZdb);  SNK_CHECK_GC(126);
-    Kept* k = value_classes_apart::kept(1);  SNK_KEEP(k); SNK_CHECK(127);
+    py::print(snk_u_qZda, snk_u_qZdb);  SNK_CHECK_GC(127);
+    Kept* k = value_classes_apart::kept(1);  SNK_KEEP(k); SNK_CHECK(128);
     k->xs = py::stored<list<Int>>(k, list<Int>{5});
-    py::print(k->xs);  SNK_DROP(k); SNK_CHECK_GC(129);
+    py::print(k->xs);  SNK_DROP(k); SNK_CHECK_GC(130);
     fn<Kept*(Int)> f = value_classes_apart::kept;  SNK_KEEP(f);
-    Kept* m = value_classes_apart::kept(2);  SNK_CHECK(131);
+    Kept* m = value_classes_apart::kept(2);  SNK_CHECK(132);
 
     fn<list<Int>()> read = read_closure_0{m};  SNK_KEEP(read);
 
-    // L136: print(f(3).xs, read())
-    Kept* result_1 = f(Int(3));  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(136);
+    // L137: print(f(3).xs, read())
+    Kept* result_1 = f(Int(3));  SNK_KEEP(result_1); SNK_DROP(f); SNK_CHECK_GC(137);
     list<Int> snk_u = result_1->xs;  SNK_KEEP(snk_u); SNK_DROP(result_1);
     list<Int> snk_u_1 = read();  SNK_KEEP(snk_u_1); SNK_DROP(read); SNK_GC();
-    py::print(snk_u, snk_u_1);  SNK_DROP(snk_u, snk_u_1); SNK_CHECK_GC(136);
-    Kept* last = value_classes_apart::kept(0);  SNK_KEEP(last); SNK_CHECK(137);
-    for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(138);
+    py::print(snk_u, snk_u_1);  SNK_DROP(snk_u, snk_u_1); SNK_CHECK_GC(137);
+    Kept* last = value_classes_apart::kept(0);  SNK_KEEP(last); SNK_CHECK(138);
+    for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(139);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            py::print(last->xs);  SNK_CHECK(139);
-            last = value_classes_apart::kept(py::small(i));  SNK_KEEP(last); SNK_CHECK(140);
+            py::print(last->xs);  SNK_CHECK(140);
+            last = value_classes_apart::kept(py::small(i));  SNK_KEEP(last); SNK_CHECK(141);
         }
     }
 }
 
-// L151: def shown() -> Shown:
+// L152: def shown() -> Shown:
 SNK_SMALL Shown* shown()
 {
-    SNK_DEF("shown", 151, Shown*);
+    SNK_DEF("shown", 152, Shown*);
 
     return py::init(py::make<Shown>(), list<Int>{1});
 }
 
-// L155: def main() -> None:
+// L189: def compared() -> None:
+void compared()
+{
+    SNK_DEF("compared", 189, void);
+    SNK_ROOTS((py::stack<Measure>) measure_obj, (py::stack<ById>) byid_obj,
+            (py::stack<ById>) byid_obj_1, (py::stack<Listed>) listed_obj,
+            (py::stack<Listed>) listed_obj_1, (py::stack<Listed>) listed_obj_2,
+            (py::stack<Listed>) listed_obj_3, (py::stack<Own>) own_obj, (py::stack<Own>) own_obj_1,
+            (py::stack<Own>) own_obj_2, (py::stack<Own>) own_obj_3, (py::stack<Item>) item_obj,
+            (py::stack<Item>) item_obj_1, (std::pair<Int, str>) tmp_1, (Int) step_1,
+            (str) snk_u_aZdname, (Int) snk_u_bZdrank, (str) snk_u_bZdname, (Int) snk_u_cZdrank,
+            (str) snk_u_cZdname, (Measure*) r, (Measure*) same, (ById*) x, (ById*) y);
+
+    py::stack<Measure> measure_obj;  SNK_KEEP(measure_obj);
+    py::stack<ById> byid_obj;  SNK_KEEP(byid_obj);
+    py::stack<ById> byid_obj_1;  SNK_KEEP(byid_obj_1);
+    py::stack<Listed> listed_obj;  SNK_KEEP(listed_obj);
+    py::stack<Listed> listed_obj_1;  SNK_KEEP(listed_obj_1);
+    py::stack<Listed> listed_obj_2;  SNK_KEEP(listed_obj_2);
+    py::stack<Listed> listed_obj_3;  SNK_KEEP(listed_obj_3);
+    py::stack<Own> own_obj;  SNK_KEEP(own_obj);
+    py::stack<Own> own_obj_1;  SNK_KEEP(own_obj_1);
+    py::stack<Own> own_obj_2;  SNK_KEEP(own_obj_2);
+    py::stack<Own> own_obj_3;  SNK_KEEP(own_obj_3);
+    py::stack<Item> item_obj;  SNK_KEEP(item_obj);
+    py::stack<Item> item_obj_1;  SNK_KEEP(item_obj_1);
+    std::int64_t t = 0;
+    for (std::int64_t i = 0; i < 10; ) {  SNK_GC_POLL(191);
+        const std::int64_t i_end_1 = py::range_block_end(i, 10, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
+            t += Int(py::py_eq(std::pair<Int, str>{py::mod64(i, 5), "x"},
+                    std::pair<Int, str>{3, "x"})).value();
+            // L193: t += Item(i, name="x") != Item(rank=step(i))
+            std::pair<Int, str> tmp_1 = std::pair<Int, str>{i, "x"};  SNK_KEEP(tmp_1);
+            Int step_1 = value_classes_apart::step(py::small(i));  SNK_KEEP(step_1); SNK_CHECK(193);
+            t += Int(!py::py_eq(tmp_1, std::pair<Int, str>{step_1, "x"})).value();  SNK_DROP(tmp_1);
+        }
+    }
+    py::print(t);  SNK_GC();
+    std::int64_t snk_u_aZdrank = 1;
+    str snk_u_aZdname = "a";  SNK_KEEP(snk_u_aZdname);
+    Int snk_u_bZdrank =
+            (
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {588251136u, 790460597u, 86u}}; return py::bigint::constant_int(k); }());
+            SNK_KEEP(snk_u_bZdrank);
+    str snk_u_bZdname = "a";  SNK_KEEP(snk_u_bZdname);
+    Int snk_u_cZdrank =
+            (
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {588251136u, 790460597u, 86u}}; return py::bigint::constant_int(k); }());
+            SNK_KEEP(snk_u_cZdrank);
+    str snk_u_cZdname = "x";  SNK_KEEP(snk_u_cZdname);
+    py::print(py::small(snk_u_aZdrank) == snk_u_bZdrank && snk_u_aZdname == snk_u_bZdname,
+            snk_u_bZdrank == snk_u_cZdrank && snk_u_bZdname == snk_u_cZdname,
+            !(py::small(snk_u_aZdrank) == snk_u_bZdrank && snk_u_aZdname == snk_u_bZdname),
+            py::py_eq(std::pair<Int, str>{snk_u_bZdrank, snk_u_bZdname},
+            std::pair<Int, str>{
+            (
+            []() noexcept { static constexpr py::bigint::Constant<3> k{&py::bigint::Big::gc_type, 3,
+            3, {588251136u, 790460597u, 86u}}; return py::bigint::constant_int(k); }()), "a"}),
+            py::py_eq(std::pair<Int, str>{1, "a"},
+            std::pair<Int, str>{snk_u_aZdrank, snk_u_aZdname}));
+            SNK_DROP(snk_u_aZdname, snk_u_bZdname, snk_u_cZdname); SNK_GC();
+    double nan = py::parse_float("nan");  SNK_CHECK_GC(199);
+    std::int64_t snk_u_mZdn = 1;
+    double snk_u_mZdw = nan;
+    std::int64_t snk_u_kZdn = 1;
+    double snk_u_kZdw = nan;
+    py::print(snk_u_mZdn == snk_u_kZdn && snk_u_mZdw == snk_u_kZdw,
+            !(snk_u_mZdn == snk_u_kZdn && snk_u_mZdw == snk_u_kZdw), snk_u_mZdw == snk_u_mZdw);
+            SNK_GC();
+    std::int64_t snk_u_pZdn = 1;
+    double snk_u_pZdw = 0.0;
+    std::int64_t snk_u_qZdn = 1;
+    double snk_u_qZdw = -0.0;
+    py::print(snk_u_pZdn == snk_u_qZdn && snk_u_pZdw == snk_u_qZdw);  SNK_GC();
+    Measure* r = py::init_rooted(measure_obj.make(), 2, nan);  SNK_KEEP(r); SNK_GC();
+    Measure* same = r;  SNK_KEEP(same);
+    py::print(r->eq_(same));  SNK_DROP(r, same); SNK_GC();
+    ById* x = py::init_rooted(byid_obj.make(), 1);  SNK_KEEP(x); SNK_GC();
+    ById* y = py::init_rooted(byid_obj_1.make(), 1);  SNK_KEEP(y); SNK_GC();
+    py::print(x == y, x != y);  SNK_DROP(y); SNK_GC();
+    py::print(py::init_rooted(listed_obj.make(),
+            list<Int>{1})->eq_(py::init_rooted(listed_obj_1.make(), list<Int>{1})),
+            py::init_rooted(listed_obj_2.make(),
+            list<Int>{1})->eq_(py::init_rooted(listed_obj_3.make(), list<Int>{2})));  SNK_GC();
+    py::print(py::init_rooted(own_obj.make(), 3)->eq_(py::init_rooted(own_obj_1.make(), 13)),
+            !py::init_rooted(own_obj_2.make(), 3)->eq_(py::init_rooted(own_obj_3.make(), 4)));
+            SNK_GC();
+    py::print(py::py_eq(list<Item*>{py::init_rooted(py::make<Item>(), 1, "x")},
+            list<Item*>{py::init_rooted(py::make<Item>(), 1, "x")}),
+            py::py_contains(list<Item*>{py::init_rooted(py::make<Item>(), 2, "x")},
+            py::init_rooted(py::make<Item>(), 2, "x")),
+            py::init_rooted(item_obj.make(), 1,
+            "x")->lt_(py::init_rooted(item_obj_1.make(), 2, "x")));  SNK_DROP(x); SNK_GC();
+}
+
+// L217: def main() -> None:
 void main()
 {
-    SNK_DEF("main", 155, void);
+    SNK_DEF("main", 217, void);
     SNK_ROOTS((py::stack<Table<str>>) table_obj, (py::stack<Table<double>>) table_obj_1,
             (Table<str>*) t, (Optional<str>) put_1, (Optional<str>) put_2, (Optional<str>) put_3,
             (Int) touch_1, (Int) touch_2, (list<str>) snk_u_1, (Node*) snk_u, (Node*) item_2,
@@ -270,53 +484,54 @@ void main()
 
     py::stack<Table<str>> table_obj;  SNK_KEEP(table_obj);
     py::stack<Table<double>> table_obj_1;  SNK_KEEP(table_obj_1);
-    Table<str>* t = py::init_rooted(table_obj.make());  SNK_KEEP(t); SNK_CHECK_GC(156);
-    // L157: print(t.put(1, "a"), t.put(2, "b"), t.put(1, "c"), t.touch(2, "d"), t.touch(3, "e"))
-    Optional<str> put_1 = t->put(1, "a");  SNK_KEEP(put_1); SNK_CHECK(157);
-    Optional<str> put_2 = t->put(2, "b");  SNK_KEEP(put_2); SNK_CHECK(157);
-    Optional<str> put_3 = t->put(1, "c");  SNK_KEEP(put_3); SNK_CHECK(157);
-    Int touch_1 = t->touch(2, "d");  SNK_KEEP(touch_1); SNK_CHECK(157);
-    Int touch_2 = t->touch(3, "e");  SNK_KEEP(touch_2); SNK_CHECK(157);
+    Table<str>* t = py::init_rooted(table_obj.make());  SNK_KEEP(t); SNK_CHECK_GC(218);
+    // L219: print(t.put(1, "a"), t.put(2, "b"), t.put(1, "c"), t.touch(2, "d"), t.touch(3, "e"))
+    Optional<str> put_1 = t->put(1, "a");  SNK_KEEP(put_1); SNK_CHECK(219);
+    Optional<str> put_2 = t->put(2, "b");  SNK_KEEP(put_2); SNK_CHECK(219);
+    Optional<str> put_3 = t->put(1, "c");  SNK_KEEP(put_3); SNK_CHECK(219);
+    Int touch_1 = t->touch(2, "d");  SNK_KEEP(touch_1); SNK_CHECK(219);
+    Int touch_2 = t->touch(3, "e");  SNK_KEEP(touch_2); SNK_CHECK(219);
     py::print(value_classes_apart::union_text_(put_1), value_classes_apart::union_text_(put_2),
             value_classes_apart::union_text_(put_3), touch_1, touch_2);
-            SNK_DROP(put_1, put_2, put_3); SNK_CHECK_GC(157);
-    // L158: print(t.values, t.nodes[0].next is t.nodes[1])
+            SNK_DROP(put_1, put_2, put_3); SNK_CHECK_GC(219);
+    // L220: print(t.values, t.nodes[0].next is t.nodes[1])
     list<str> snk_u_1 = t->values;  SNK_KEEP(snk_u_1);
     Node* item_1 = nullptr;
-    SNK_REQUIRE(t->nodes.item(0, item_1), 158);
+    SNK_REQUIRE(t->nodes.item(0, item_1), 220);
     Node* snk_u = item_1->next;  SNK_KEEP(snk_u);
     Node* item_2 = nullptr;
-    SNK_REQUIRE(t->nodes.item(1, item_2), 158);  SNK_KEEP(item_2); SNK_DROP(t);
+    SNK_REQUIRE(t->nodes.item(1, item_2), 220);  SNK_KEEP(item_2); SNK_DROP(t);
     py::print(snk_u_1, py::same_object(snk_u, item_2));
-            SNK_DROP(item_2, snk_u, snk_u_1); SNK_CHECK_GC(158);
-    Table<double>* u = py::init_rooted(table_obj_1.make());  SNK_KEEP(u); SNK_CHECK_GC(159);
-    // L160: print(u.put(1, 1.5), u.put(1, 2.5))
-    Optional<double> put_4 = u->put(1, 1.5);  SNK_KEEP(put_4); SNK_CHECK(160);
-    Optional<double> put_5 = u->put(1, 2.5);  SNK_KEEP(put_5); SNK_DROP(u); SNK_CHECK(160);
+            SNK_DROP(item_2, snk_u, snk_u_1); SNK_CHECK_GC(220);
+    Table<double>* u = py::init_rooted(table_obj_1.make());  SNK_KEEP(u); SNK_CHECK_GC(221);
+    // L222: print(u.put(1, 1.5), u.put(1, 2.5))
+    Optional<double> put_4 = u->put(1, 1.5);  SNK_KEEP(put_4); SNK_CHECK(222);
+    Optional<double> put_5 = u->put(1, 2.5);  SNK_KEEP(put_5); SNK_DROP(u); SNK_CHECK(222);
     py::print(value_classes_apart::union_text_(put_4), value_classes_apart::union_text_(put_5));
-            SNK_DROP(put_4, put_5); SNK_CHECK_GC(160);
-    // L161: print(longest(["a", "ccc", "bb"]))
-    str longest_1 = value_classes_apart::longest(list<str>{"a", "ccc", "bb"});  SNK_CHECK(161);
-    py::print(longest_1);  SNK_CHECK_GC(161);
+            SNK_DROP(put_4, put_5); SNK_CHECK_GC(222);
+    // L223: print(longest(["a", "ccc", "bb"]))
+    str longest_1 = value_classes_apart::longest(list<str>{"a", "ccc", "bb"});  SNK_CHECK(223);
+    py::print(longest_1);  SNK_CHECK_GC(223);
     SNK_TRY {
         auto held = value_classes_apart::split(list<str>());  SNK_KEEP(held); SNK_GC();
-        auto& [snk_u_sZdhead, snk_u_sZdrest, snk_u_sZdweight] = held;  SNK_CHECK(163);
-        py::print(snk_u_sZdhead);  SNK_CHECK_GC(164);
+        auto& [snk_u_sZdhead, snk_u_sZdrest, snk_u_sZdweight] = held;  SNK_CHECK(225);
+        py::print(snk_u_sZdhead);  SNK_CHECK_GC(226);
     } SNK_EXCEPT(ValueError, x) {
-        // L166: print(x)
-        str tmp_1 = py::exception_str(x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(166);
-        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(166);
+        // L228: print(x)
+        str tmp_1 = py::exception_str(x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(228);
+        py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(228);
     } SNK_END_TRY
-    // L167: print(ends(3))
-    Int ends_1 = value_classes_apart::ends(3);  SNK_CHECK(167);
-    py::print(ends_1);  SNK_CHECK_GC(167);
-    value_classes_apart::objects();  SNK_CHECK(168);
-    // L169: print(shown(), [shown()])
-    Shown* print_arg0 = value_classes_apart::shown();  SNK_KEEP(print_arg0); SNK_CHECK(169);
-    Shown* shown_1 = value_classes_apart::shown();  SNK_CHECK(169);
+    // L229: print(ends(3))
+    Int ends_1 = value_classes_apart::ends(3);  SNK_CHECK(229);
+    py::print(ends_1);  SNK_CHECK_GC(229);
+    value_classes_apart::objects();  SNK_CHECK(230);
+    // L231: print(shown(), [shown()])
+    Shown* print_arg0 = value_classes_apart::shown();  SNK_KEEP(print_arg0); SNK_CHECK(231);
+    Shown* shown_1 = value_classes_apart::shown();  SNK_CHECK(231);
     list<Shown*> print_arg1{shown_1};  SNK_KEEP(print_arg1);
     py::print_in_turn(py::text_of(print_arg0), print_arg1);
-            SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(169);
+            SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(231);
+    value_classes_apart::compared();  SNK_CHECK(232);
 }
 
 // value_classes_apart.py's top, which the initialisation runs.
@@ -324,7 +539,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    value_classes_apart::main();  SNK_CHECK_GC(172);
+    value_classes_apart::main();  SNK_CHECK_GC(235);
 }
 
 // The module's initialisation (value_classes_apart.py's top): it runs once, at the first import of
@@ -342,12 +557,12 @@ void snk_h_init()
     }
 }
 
-// L172: main()
+// L2: import dataclasses from dataclasses import dataclass class Node:
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    value_classes_apart::snk_h_init();  SNK_CHECK(172);
+    value_classes_apart::snk_h_init();  SNK_CHECK(2);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
@@ -402,6 +617,58 @@ void Shown::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(Shown, "Shown", "__main__");
+
+void Item::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->rank);
+    py::trace(t, this->name);
+}
+
+const py::GcType Item::gc_type{sizeof(Item), &py::trace_object<Item>, nullptr, false, 0,
+        &Item::descriptor};
+const py::Descriptor Item::descriptor{"Item", nullptr, &Item::gc_type, "__main__",
+        py::type_id("__main__", "Item"), py::Kind::Class, 0, py::object_offset_of<Item>};
+
+void Measure::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->n);
+    py::trace(t, this->w);
+}
+
+const py::GcType Measure::gc_type{sizeof(Measure), &py::trace_object<Measure>, nullptr, false, 0,
+        &Measure::descriptor};
+const py::Descriptor Measure::descriptor{"Measure", nullptr, &Measure::gc_type, "__main__",
+        py::type_id("__main__", "Measure"), py::Kind::Class, 0, py::object_offset_of<Measure>};
+
+void ById::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->n);
+}
+
+const py::GcType ById::gc_type{sizeof(ById), &py::trace_object<ById>, nullptr, false, 0,
+        &ById::descriptor};
+const py::Descriptor ById::descriptor{"ById", nullptr, &ById::gc_type, "__main__",
+        py::type_id("__main__", "ById"), py::Kind::Class, 0, py::object_offset_of<ById>};
+
+void Listed::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->xs);
+}
+
+const py::GcType Listed::gc_type{sizeof(Listed), &py::trace_object<Listed>, nullptr, false, 0,
+        &Listed::descriptor};
+const py::Descriptor Listed::descriptor{"Listed", nullptr, &Listed::gc_type, "__main__",
+        py::type_id("__main__", "Listed"), py::Kind::Class, 0, py::object_offset_of<Listed>};
+
+void Own::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->n);
+}
+
+const py::GcType Own::gc_type{sizeof(Own), &py::trace_object<Own>, nullptr, false, 0,
+        &Own::descriptor};
+const py::Descriptor Own::descriptor{"Own", nullptr, &Own::gc_type, "__main__",
+        py::type_id("__main__", "Own"), py::Kind::Class, 0, py::object_offset_of<Own>};
 
 void read_closure_0::trace_fields(py::Tracer& t) const
 {

@@ -2914,10 +2914,11 @@ public:
     friend bool operator==(const fn& f, std::nullptr_t) { return f.o_ == nullptr; }
     friend bool operator!=(const fn& f, std::nullptr_t) { return f.o_ != nullptr; }
     friend bool operator==(const fn& f, none_t) { return f.o_ == nullptr; }
-    // from a closure's struct or a function: a new heap object holding it
+    // from a closure's struct or a function: a new heap object holding it (snakehead::make: the struct is of the program's namespace, where a
+    // function named make may take any type)
     template <class F, class = std::enable_if_t<!std::is_same_v<std::decay_t<F>, fn> &&
                                                 std::is_invocable_r_v<R, std::decay_t<F>&, A...>>>
-    fn(F f) : o_(make<FnImpl<std::decay_t<F>, R, A...>>(f))
+    fn(F f) : o_(snakehead::make<FnImpl<std::decay_t<F>, R, A...>>(f))
     {
     }
     R operator()(A... a) const

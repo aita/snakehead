@@ -64,20 +64,20 @@ std::string union_repr_(const std::variant<Ts...>& v)
 
 export namespace snk::value_classes_apart {
 
-// L5: class Node:
+// L6: class Node:
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
     py::member<Node> next{};
 
-    // L6: def __init__(self, n: int) -> None:
+    // L7: def __init__(self, n: int) -> None:
     SNK_SMALL void init_(Int n);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L11: class Found[T]:
+// L12: class Found[T]:
 template <class T>
 struct Found : Object {
     static const py::GcType gc_type;
@@ -86,13 +86,13 @@ struct Found : Object {
     py::member<Node> node{};
     Optional<T> old{};
 
-    // L12: def __init__(self, new: bool, node: Node | None, old: "T | None") -> None:
+    // L13: def __init__(self, new: bool, node: Node | None, old: "T | None") -> None:
     SNK_SMALL void init_(bool new_, Node* node, Optional<T> old);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L12: def __init__(self, new: bool, node: Node | None, old: "T | None") -> None:
+// L13: def __init__(self, new: bool, node: Node | None, old: "T | None") -> None:
 template <class T> SNK_SMALL void Found<T>::init_(bool new_, Node* node, Optional<T> old)
 {
     this->new_ = new_;
@@ -113,7 +113,7 @@ template <class T> const py::Descriptor Found<T>::descriptor{"Found", nullptr, &
         "__main__", py::type_id("__main__", "Found"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Found<T>>};
 
-// L18: class Table[T]:
+// L19: class Table[T]:
 template <class T>
 struct Table : Object {
     static const py::GcType gc_type;
@@ -121,36 +121,36 @@ struct Table : Object {
     list<Node*> nodes = snakehead::unfilled<snakehead::list<Node*>>();
     list<T> values = snakehead::unfilled<snakehead::list<T>>();
 
-    // L19: def __init__(self) -> None:
+    // L20: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    // L23: def _find(self, n: int, value: T) -> "Found[T]":
+    // L24: def _find(self, n: int, value: T) -> "Found[T]":
     std::tuple<bool, Node*, Optional<T>> _find(Int n, T value);
 
-    // L34: def put(self, n: int, value: T) -> T | None:
+    // L35: def put(self, n: int, value: T) -> T | None:
     SNK_SMALL Optional<T> put(Int n, T value);
 
-    // L44: def touch(self, n: int, value: T) -> int:
+    // L45: def touch(self, n: int, value: T) -> int:
     SNK_SMALL Int touch(Int n, T value);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L19: def __init__(self) -> None:
+// L20: def __init__(self) -> None:
 template <class T> SNK_SMALL void Table<T>::init_()
 {
-    SNK_DEF("__init__", 19, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 20, void);  SNK_ROOTS(this);
 
     this->nodes = py::stored<list<Node*>>(this, list<Node*>());  SNK_GC();
     this->values = py::stored<list<T>>(this, list<T>());  SNK_GC();
 }
 
-// L23: def _find(self, n: int, value: T) -> "Found[T]":
+// L24: def _find(self, n: int, value: T) -> "Found[T]":
 template <class T> std::tuple<bool, Node*, Optional<T>> Table<T>::_find(Int n, T value)
 {
-    SNK_DEF("_find", 23, std::tuple<bool, Node*, Optional<T>>);
+    SNK_DEF("_find", 24, std::tuple<bool, Node*, Optional<T>>);
 
-    // L24: for i in range(len(self.nodes)):
+    // L25: for i in range(len(self.nodes)):
     //          if self.nodes[i].n == n:
     //              old = self.values[i]
     //              self.values[i] = value
@@ -166,11 +166,11 @@ template <class T> std::tuple<bool, Node*, Optional<T>> Table<T>::_find(Int n, T
                 SNK_GC_WITH(this, n, value, i_range_1);
         Int i_big_1;
         for (; i_range_1.next(i_big_1); ) {
-                    SNK_GC_WITH(this, n, value, i_range_1, i_big_1); SNK_POLL(24);
+                    SNK_GC_WITH(this, n, value, i_range_1, i_big_1); SNK_POLL(25);
             if (this->nodes.unchecked(i_big_1.value())->n == n) {
-                // L26: old = self.values[i]
+                // L27: old = self.values[i]
                 T item_1 = py::unfilled<T>();
-                SNK_REQUIRE(this->values.item(i_big_1, item_1), 26);
+                SNK_REQUIRE(this->values.item(i_big_1, item_1), 27);
                 T old = item_1;
                 this->values.set_unchecked(i_big_1.value(), value);
                 return {false, none, py::some_of<T>(old)};
@@ -178,13 +178,13 @@ template <class T> std::tuple<bool, Node*, Optional<T>> Table<T>::_find(Int n, T
         }
                 SNK_GC_WITH(this, n, value);
     } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(this, n, value); SNK_POLL(24);
+        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(this, n, value); SNK_POLL(25);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {
                 if (this->nodes.unchecked(i)->n == n) {  SNK_GC_WITH(this, n, value);
-                    // L26: old = self.values[i]
+                    // L27: old = self.values[i]
                     T item_2 = py::unfilled<T>();
-                    SNK_REQUIRE(this->values.item(i, item_2), 26);
+                    SNK_REQUIRE(this->values.item(i, item_2), 27);
                     T old = item_2;
                     this->values.set_unchecked(i, value);
                     return {false, none, py::some_of<T>(old)};
@@ -198,19 +198,19 @@ template <class T> std::tuple<bool, Node*, Optional<T>> Table<T>::_find(Int n, T
     return {true, node, py::none_of<T>()};
 }
 
-// L34: def put(self, n: int, value: T) -> T | None:
+// L35: def put(self, n: int, value: T) -> T | None:
 template <class T> SNK_SMALL Optional<T> Table<T>::put(Int n, T value)
 {
-    SNK_DEF("put", 34, Optional<T>);  SNK_ROOTS(this, (py::shadow::ErasedWide) held, (Node*) node);
+    SNK_DEF("put", 35, Optional<T>);  SNK_ROOTS(this, (py::shadow::ErasedWide) held, (Node*) node);
 
     auto held = _find(n, value);  SNK_KEEP(held); SNK_GC();
-    auto& [snk_u_foundZdnew, snk_u_foundZdnode, snk_u_foundZdold] = held;  SNK_CHECK(35);
+    auto& [snk_u_foundZdnew, snk_u_foundZdnode, snk_u_foundZdold] = held;  SNK_CHECK(36);
     if (!snk_u_foundZdnew) {
         return snk_u_foundZdold;
     }
     Node* node = snk_u_foundZdnode;  SNK_KEEP(node);
     if (!(node != none)) {
-        py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(39);
+        py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(40);
     }
     if (py::len(this->nodes) > 1) {
         this->nodes[-2]->next = node;
@@ -218,12 +218,12 @@ template <class T> SNK_SMALL Optional<T> Table<T>::put(Int n, T value)
     return py::none_of<T>();
 }
 
-// L44: def touch(self, n: int, value: T) -> int:
+// L45: def touch(self, n: int, value: T) -> int:
 template <class T> SNK_SMALL Int Table<T>::touch(Int n, T value)
 {
-    SNK_DEF("touch", 44, Int);  SNK_ROOTS(this);
+    SNK_DEF("touch", 45, Int);  SNK_ROOTS(this);
 
-    _find(n, value);  SNK_CHECK_GC(45);
+    _find(n, value);  SNK_CHECK_GC(46);
     return py::len(this->nodes);
 }
 
@@ -239,8 +239,8 @@ template <class T> const py::Descriptor Table<T>::descriptor{"Table", nullptr, &
         "__main__", py::type_id("__main__", "Table"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Table<T>>};
 
-// L49: @dataclass
-// L50: class Split:
+// L50: @dataclass
+// L51: class Split:
 struct Split : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -254,7 +254,7 @@ struct Split : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L77: class Ends:
+// L78: class Ends:
 struct Ends : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -262,41 +262,41 @@ struct Ends : Object {
     py::member<Node> _last{};
     Int _n{};
 
-    // L78: def __init__(self, first: Node, last: "Node | None", n: int) -> None:
+    // L79: def __init__(self, first: Node, last: "Node | None", n: int) -> None:
     SNK_SMALL void init_(Node* first, Node* last, Int n);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L96: class Pair:
+// L97: class Pair:
 struct Pair : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     list<Int> a = py::unfilled<list<Int>>();
     list<Int> b = py::unfilled<list<Int>>();
 
-    // L97: def __init__(self, a: list[int], b: list[int]) -> None:
+    // L98: def __init__(self, a: list[int], b: list[int]) -> None:
     SNK_SMALL void init_(list<Int> a, list<Int> b);
 
-    // L101: def swapped(self) -> "Pair":
+    // L102: def swapped(self) -> "Pair":
     SNK_SMALL std::pair<list<Int>, list<Int>> swapped();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L113: class Kept:
+// L114: class Kept:
 struct Kept : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     list<Int> xs = py::unfilled<list<Int>>();
 
-    // L114: def __init__(self, xs: list[int]) -> None:
+    // L115: def __init__(self, xs: list[int]) -> None:
     SNK_SMALL void init_(list<Int> xs);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L143: class Shown:
+// L144: class Shown:
 struct Shown : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -305,37 +305,128 @@ struct Shown : Object {
     // (object.__str__: its __repr__)
     str str_();
 
-    // L144: def __init__(self, xs: list[int]) -> None:
+    // L145: def __init__(self, xs: list[int]) -> None:
     SNK_SMALL void init_(list<Int> xs);
 
-    // L147: def __repr__(self) -> str:
+    // L148: def __repr__(self) -> str:
     SNK_SMALL str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L56: def split(words: list[str]) -> Split:
+// L159: @dataclasses.dataclass(order=True)
+// L160: class Item:
+struct Item : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int rank{};
+    str name{};
+
+    // (the __init__ @dataclass generates)
+    void init_(Int rank, str name = "x");
+
+    // (the __eq__ @dataclass generates)
+    bool eq_(const Item* snk_h_other) const;
+
+    // (the __lt__ @dataclass(order=True) generates)
+    bool lt_(const Item* snk_h_other) const;
+
+    // (the __le__ @dataclass(order=True) generates)
+    bool le_(const Item* snk_h_other) const;
+
+    // (the __gt__ @dataclass(order=True) generates)
+    bool gt_(const Item* snk_h_other) const;
+
+    // (the __ge__ @dataclass(order=True) generates)
+    bool ge_(const Item* snk_h_other) const;
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L165: @dataclass
+// L166: class Measure:
+struct Measure : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
+    double w{};
+
+    // (the __init__ @dataclass generates)
+    void init_(Int n, double w);
+
+    // (the __eq__ @dataclass generates)
+    bool eq_(const Measure* snk_h_other) const;
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L171: @dataclass(eq=False)
+// L172: class ById:
+struct ById : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
+
+    // (the __init__ @dataclass generates)
+    void init_(Int n);
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L176: @dataclass
+// L177: class Listed:
+struct Listed : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<Int> xs{};
+
+    // (the __init__ @dataclass generates)
+    void init_(list<Int> xs);
+
+    // (the __eq__ @dataclass generates)
+    bool eq_(const Listed* snk_h_other) const;
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L181: @dataclass
+// L182: class Own:
+struct Own : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Int n{};
+
+    // (the __init__ @dataclass generates)
+    void init_(Int n);
+
+    // L185: def __eq__(self, o: object) -> bool:
+    SNK_SMALL bool eq_(Own* o);
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L57: def split(words: list[str]) -> Split:
 std::tuple<str, list<str>, double> split(list<str> words);
 
-// L62: def longest(words: list[str]) -> str:
+// L63: def longest(words: list[str]) -> str:
 str longest(list<str> words);
 
-// L72: def step(n: int) -> int:
+// L73: def step(n: int) -> int:
 SNK_SMALL Int step(Int n);
 
-// L84: def ends(n: int) -> int:
+// L85: def ends(n: int) -> int:
 Int ends(Int n);
 
-// L105: def pair(n: int) -> Pair:
+// L106: def pair(n: int) -> Pair:
 SNK_SMALL Pair* pair(Int n);
 
-// L109: def passed(p: Pair) -> int:
+// L110: def passed(p: Pair) -> int:
 SNK_SMALL Int passed(Pair* p);
 
-// L118: def kept(n: int) -> Kept:
+// L119: def kept(n: int) -> Kept:
 SNK_SMALL Kept* kept(Int n);
 
-// L133: def read() -> list[int]:
+// L134: def read() -> list[int]:
 struct read_closure_0 {
     Kept* m;
     list<Int> operator()();
@@ -343,13 +434,16 @@ struct read_closure_0 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L122: def objects() -> None:
+// L123: def objects() -> None:
 void objects();
 
-// L151: def shown() -> Shown:
+// L152: def shown() -> Shown:
 SNK_SMALL Shown* shown();
 
-// L155: def main() -> None:
+// L189: def compared() -> None:
+void compared();
+
+// L217: def main() -> None:
 void main();
 
 // value_classes_apart.py's top, which the initialisation runs.
@@ -359,7 +453,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L172: main()
+// L2: import dataclasses from dataclasses import dataclass class Node:
 void snk_h_start();
 
 }  // namespace snk::value_classes_apart
