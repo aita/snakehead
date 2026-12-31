@@ -741,9 +741,9 @@ public:
             out.o_->items.assign(o_->items.begin(), o_->items.end());
         return out;
     }
-    // Takes the element at i out if it is x, or else the first that is x (by identity or value, as
-    // ==): whether there was one. (py_remove, which compared the elements with no lock.)
-    bool erase_same(std::int64_t i, const T& x) const
+    // Takes the element at i out if it is x, or else the first that is x (the same bits as in a list's
+    // storage): whether there was one. (py_remove, which compared the elements with no lock.)
+    bool erase_same(std::int64_t i, const typename Slot::type& x) const
     {
         if (!changing()) [[unlikely]]
             return true;
