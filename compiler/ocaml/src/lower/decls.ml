@@ -1059,6 +1059,17 @@ let dc_init_method (c : cls) =
   { C.comment = [ "(the __init__ @dataclass generates)" ]; ret = "void"; name = "init_";
     params = dc_params c; qual = ""; inits = []; body = order @ List.concat_map set (chain_members c) @ post_init_call c; fields = []; fsrc = None; prefix = "" }
 
+(* The same for an object that was just made and that nothing else has yet (Lexpr.fresh_init): the stores alone. *)
+let dc_fresh_method (c : cls) =
+  let set (f : field) =
+    let n = Semantic.Names.cpp f.fname in
+    let field = C.Arrow (C.Id "this", n) and v = dc_value c f.fname in
+    C.s (C.ExprS (
+      if is_member_field f.fty then C.Call (C.Dot (field, "fresh"), [ v ])
+      else C.Bin ("=", field, if barrier_needed f.fty v then C.Call (C.Id ("snakehead::stored_fresh<" ^ cty f.fty ^ ">"), [ C.Id "this"; v ]) else v))) in
+  let own (f : field) = List.exists (fun (g : field) -> g.fname = f.fname) (generic_of c).dfields in
+  { (dc_init_method c) with C.comment = []; name = "init_fresh_"; prefix = "inline "; body = List.map set (List.filter own (chain_members c)) }
+
 (* A method a dataclass generates, on a cycle of the recursion test (a dataclass nested through
    its fields, item 1): it counts its depth, as the program's functions do with SNK_ENTER, and
    returns [failed] with the RecursionError pending past the limit. *)
@@ -1439,6 +1450,7 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
         | Some { chost = Some q; cbuiltin = false; _ } -> [ C.MText (Printf.sprintf "using snk_host_ = %s;" q) ]
         | _ -> [])
     @ (match ctor with Some k -> [ C.MBlank; C.MFunc k ] | None -> [])
+    @ (match ctor, fresh_init c with Some _, Some d when d == generic_of c -> [ C.MFunc (dc_fresh_method c) ] | _ -> [])
     @ reflects_marker c
     @ List.map generated_method
         ((if gen_repr c then [ C.MBlank; repr_method c ] else [])

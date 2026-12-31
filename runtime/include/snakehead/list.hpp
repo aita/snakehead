@@ -898,7 +898,8 @@ public:
                 i = std::max<std::int64_t>(i + n, 0);
             return std::min(i, n);
         };
-        const std::int64_t a = clamp(start.clamped()), b = clamp(stop.clamped());
+        // (xs[a:] has the largest index for its stop, an int past the small ones: past any list too)
+        const std::int64_t a = clamp(start.clamped()), b = stop.is_small() ? clamp(stop.clamped()) : stop.sign() < 0 ? 0 : n;
         if (a < b)
             out.o_->items.assign(o_->items.begin() + a, o_->items.begin() + b);
         return out;

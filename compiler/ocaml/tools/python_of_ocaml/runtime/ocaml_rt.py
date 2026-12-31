@@ -72,11 +72,15 @@ class Unreachable(Exception):
 
 
 def int_div(a: int, b: int) -> int:
+    if a >= 0 and b > 0:
+        return a // b
     q = abs(a) // abs(b)
     return q if (a < 0) == (b < 0) else -q
 
 
 def int_mod(a: int, b: int) -> int:
+    if a >= 0 and b > 0:
+        return a % b
     r = abs(a) % abs(b)
     return -r if a < 0 else r
 
@@ -161,7 +165,12 @@ def int_of_string(s: bytes) -> int:
     return r.v
 
 
+SMALL_NUMBERS = [str(i).encode() for i in range(1000)]
+
+
 def string_of_int(n: int) -> bytes:
+    if 0 <= n < 1000:
+        return SMALL_NUMBERS[n]
     return str(n).encode()
 
 
@@ -978,6 +987,9 @@ def hashtbl_size(n: int) -> int:
 
 def int_key(n: int) -> int:
     """The hash of a table's integer key: OCaml's 30 bits, and above them the integer, so that no text is needed"""
+    if -0x80000000 <= n <= 0x7FFFFFFF:
+        t = 2 * n + 1
+        return _hash_final(_hash_mix(0, (t >> 32 ^ t >> 63 ^ t) & 0xFFFFFFFF)) | (n & 0xFFFFFFFF) << 30
     return hash_int(n) | (n & 0xFFFFFFFF) << 30
 
 
@@ -2445,26 +2457,25 @@ def float_of_string_opt(s: bytes) -> Some[float] | None:
 # -- Hashtbl.hash: OCaml's MurmurHash3 -----------------------------------------
 
 
+# (Each step of a hash is a variable of its own, cut to 32 bits, and the products are by halves, no part of which is
+# longer than an int of 63 bits: so the compiler keeps every one in a machine integer.)
 def _hash_mix(h: int, d: int) -> int:
-    """(The low 32 bits of each product by halves, no part of which is longer than an int of 63 bits, and the
-    parameters cut to 32 bits first: every step is a machine integer's)"""
     a = d & 0xFFFFFFFF
-    a = ((a >> 16) * 0xCC9E2D51 & 0xFFFF) * 0x10000 + (a & 0xFFFF) * 0xCC9E2D51 & 0xFFFFFFFF
-    a = (a << 15 | a >> 17) & 0xFFFFFFFF
-    a = ((a >> 16) * 0x1B873593 & 0xFFFF) * 0x10000 + (a & 0xFFFF) * 0x1B873593 & 0xFFFFFFFF
-    a ^= h & 0xFFFFFFFF
-    a = (a << 13 | a >> 19) & 0xFFFFFFFF
-    return a * 5 + 0xE6546B64 & 0xFFFFFFFF
+    b = ((a >> 16) * 0xCC9E2D51 & 0xFFFF) * 0x10000 + (a & 0xFFFF) * 0xCC9E2D51 & 0xFFFFFFFF
+    c = (b << 15 | b >> 17) & 0xFFFFFFFF
+    e = ((c >> 16) * 0x1B873593 & 0xFFFF) * 0x10000 + (c & 0xFFFF) * 0x1B873593 & 0xFFFFFFFF
+    f = (h & 0xFFFFFFFF ^ e) & 0xFFFFFFFF
+    g = (f << 13 | f >> 19) & 0xFFFFFFFF
+    return g * 5 + 0xE6546B64 & 0xFFFFFFFF
 
 
 def _hash_final(h: int) -> int:
     a = h & 0xFFFFFFFF
-    a ^= a >> 16
-    a = ((a >> 16) * 0x85EBCA6B & 0xFFFF) * 0x10000 + (a & 0xFFFF) * 0x85EBCA6B & 0xFFFFFFFF
-    a ^= a >> 13
-    a = ((a >> 16) * 0xC2B2AE35 & 0xFFFF) * 0x10000 + (a & 0xFFFF) * 0xC2B2AE35 & 0xFFFFFFFF
-    a ^= a >> 16
-    return a & 0x3FFFFFFF
+    b = (a ^ a >> 16) & 0xFFFFFFFF
+    c = ((b >> 16) * 0x85EBCA6B & 0xFFFF) * 0x10000 + (b & 0xFFFF) * 0x85EBCA6B & 0xFFFFFFFF
+    d = (c ^ c >> 13) & 0xFFFFFFFF
+    e = ((d >> 16) * 0xC2B2AE35 & 0xFFFF) * 0x10000 + (d & 0xFFFF) * 0xC2B2AE35 & 0xFFFFFFFF
+    return (e ^ e >> 16) & 0x3FFFFFFF
 
 
 def hash_int(n: int) -> int:
@@ -2472,19 +2483,30 @@ def hash_int(n: int) -> int:
     return _hash_final(_hash_mix(0, (n >> 32 ^ n >> 63 ^ n) & 0xFFFFFFFF))
 
 
-def hash_bytes(s: bytes) -> int:
+def _hash_words(h: int, s: bytes) -> int:
+    """_hash_mix of each 32 bits of a string and of what is left, then its length: most of the tables' keys are strings"""
     n = len(s)
-    h = 0
+    a = h & 0xFFFFFFFF
     i = 0
     while i + 4 <= n:
-        h = _hash_mix(h, struct.unpack_from("<I", s, i)[0])
+        w = struct.unpack_from("<I", s, i)[0] & 0xFFFFFFFF
         i += 4
-    if n & 3 != 0:
-        w = 0
-        for k in range(n & 3):
-            w |= s[i + k] << 8 * k
-        h = _hash_mix(h, w)
-    return _hash_final(h ^ n & 0xFFFFFFFF)
+        b = ((w >> 16) * 0xCC9E2D51 & 0xFFFF) * 0x10000 + (w & 0xFFFF) * 0xCC9E2D51 & 0xFFFFFFFF
+        c = (b << 15 | b >> 17) & 0xFFFFFFFF
+        e = ((c >> 16) * 0x1B873593 & 0xFFFF) * 0x10000 + (c & 0xFFFF) * 0x1B873593 & 0xFFFFFFFF
+        f = (a ^ e) & 0xFFFFFFFF
+        g = (f << 13 | f >> 19) & 0xFFFFFFFF
+        a = g * 5 + 0xE6546B64 & 0xFFFFFFFF
+    if i < n:
+        x = s[i]
+        y = s[i + 1] if i + 1 < n else 0
+        z = s[i + 2] if i + 2 < n else 0
+        a = _hash_mix(a, x | y << 8 | z << 16)
+    return (a ^ n & 0xFFFFFFFF) & 0xFFFFFFFF
+
+
+def hash_bytes(s: bytes) -> int:
+    return _hash_final(_hash_words(0, s))
 
 
 def _hash_mix_intnat(h: int, d: int) -> int:
@@ -2495,17 +2517,7 @@ def _hash_mix_intnat(h: int, d: int) -> int:
 
 def _hash_mix_string(h: int, s: bytes) -> int:
     """caml_hash_mix_string: 32-bit little-endian blocks, then the rest, then the length"""
-    n = len(s)
-    i = 0
-    while i + 4 <= n:
-        h = _hash_mix(h, struct.unpack_from("<I", s, i)[0])
-        i += 4
-    if n & 3 != 0:
-        w = 0
-        for k in range(n & 3):
-            w |= s[i + k] << 8 * k
-        h = _hash_mix(h, w)
-    return h ^ n & 0xFFFFFFFF
+    return _hash_words(h, s)
 
 
 def _hash_mix_double(h: int, x: float) -> int:
@@ -4468,15 +4480,13 @@ def int_sub(a: int, b: int) -> int:
 def int_mul(a: int, b: int) -> int:
     if -0x40000000 <= a <= 0x40000000 and -0x40000000 <= b <= 0x40000000:
         return a * b
-    # (the low 63 bits of the product, from parts of 21 bits: no integer here has more than 64)
-    a0, a1, a2 = a & 0x1FFFFF, a >> 21 & 0x1FFFFF, a >> 42 & 0x1FFFFF
-    b0, b1, b2 = b & 0x1FFFFF, b >> 21 & 0x1FFFFF, b >> 42 & 0x1FFFFF
-    middle = a0 * b1 + a1 * b0
-    low = a0 * b0 + ((middle & 0x1FFFFF) << 21)
-    high = a0 * b2 + a1 * b1 + a2 * b0 + (middle >> 21) + (low >> 42) & 0x1FFFFF
-    if high >= 0x100000:
-        high -= 0x200000
-    return (high << 42) + (low & 0x3FFFFFFFFFF)
+    # (the low 63 bits of the product, from halves of 31 and 32 bits, the higher two of which leave one bit: no integer
+    # here has more than 64)
+    a0, a1 = a & 0x7FFFFFFF, a >> 31 & 0xFFFFFFFF
+    b0, b1 = b & 0x7FFFFFFF, b >> 31 & 0xFFFFFFFF
+    low = a0 * b0
+    high = (a1 * b0 & 0xFFFFFFFF) + (a0 * b1 & 0xFFFFFFFF) + (low >> 31) + ((a1 & b1 & 1) << 31) & 0xFFFFFFFF
+    return ((high - 0x100000000 if high >= 0x80000000 else high) << 31) + (low & 0x7FFFFFFF)
 
 
 def int_lsl(a: int, n: int) -> int:

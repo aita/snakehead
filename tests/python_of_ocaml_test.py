@@ -77,7 +77,7 @@ def big_questions(n: int) -> str:
 
 def libraries() -> list[str]:
     """The compiler's .cmt files, and in place of its parser the one that polypact makes in Python (runtime/pygram.py)."""
-    given = ["--given", f"Pygram={TOOL / 'runtime' / 'pygram.py'}", "--copy", f"syntax/polypact_pygram.py={ROOT / 'compiler' / 'python' / 'syntax' / 'pygram.py'}"]
+    given = ["--given", f"Pygram={TOOL / 'runtime' / 'pygram.py'}", "--copy", f"syntax/polypact_pygram.py={ROOT / 'compiler' / 'python' / 'syntax' / 'pygram.py'}+{TOOL / 'runtime' / 'pygram_loop.py'}"]
     return given + [arg for lib in ("syntax", "hir", "semantic") for arg in ("-I", f"{lib}={next((BUILD / 'src' / lib).glob('.*.objs')) / 'byte'}")]
 
 

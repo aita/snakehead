@@ -932,6 +932,19 @@ let call_mark (callee : callee) (target : C.expr) =
       mark (E.virtual_steps m) (E.virtual_allocates m)
     | _ -> target
 
+(* The dataclass whose generated __init__ makes an object of [c] by only storing its arguments, one for each
+   field: its init_fresh_ (Decls.dc_fresh_method) then does, in the header, so that it is part of what makes the
+   object. No collection runs between the allocation and the last of the stores, so they need no barrier. *)
+let fresh_init (c : cls) =
+  match init_source c with
+  | `Gen d
+    when d.two_phase && (not d.dnoinit) && (not (is_typeddict d)) && find_method d "__post_init__" = None
+         && Semantic.Unset.order_cap d = 0
+         && List.for_all (fun (f : field) ->
+                f.fopts.finit && f.fopts.ffactory = None && (not f.fopts.finitvar) && bit_field d f.fname = None
+                && not (Semantic.Unset.class_attribute_only d f.fname)) d.dfields -> Some d
+  | _ -> None
+
 (* Making an object: a value struct braced; one in the frame built in its storage,
    declared first in the body; others on the heap. *)
 let ctor_call ?(boxed = []) fx (c : cls) (site : int) (cargs : C.expr list) =
@@ -943,7 +956,8 @@ let ctor_call ?(boxed = []) fx (c : cls) (site : int) (cargs : C.expr list) =
      frame holds the new object, which it returns: snakehead::init_rooted keeps it in a slot *)
   let init_fn =
     let steps = match init_source c with `Own m -> Semantic.Effects.meth_steps m | `Gen _ -> Semantic.Effects.callee_steps (Ctor (c, site)) | `None -> false in
-    if Shadow.enabled () && steps then "snakehead::init_rooted" else "snakehead::init" in
+    if Shadow.enabled () && steps then "snakehead::init_rooted"
+    else if boxed = [] && fresh_init c <> None then "snakehead::init_fresh" else "snakehead::init" in
   let cargs, wrap = if two_phase then ([], fun made -> C.Call (C.Id init_fn, made :: cargs)) else (cargs, fun made -> made) in
   (* a program's exception class keeps its positional arguments as args, set before its __init__ *)
   let wrap = if boxed = [] then wrap else fun made -> wrap (C.Call (C.Id "snakehead::exception_new", made :: boxed)) in

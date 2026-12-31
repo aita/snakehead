@@ -85,7 +85,7 @@ constexpr std::array<OneByte, 256> one_byte_objects(std::index_sequence<I...>)
 constinit std::array<OneByte, 256> one_bytes = one_byte_objects(std::make_index_sequence<256>());
 
 // A new bytes object of n bytes that the caller writes at once, and the NUL after them.
-BytesObject* new_blank_bytes(std::size_t n)
+[[gnu::noinline]] BytesObject* new_blank_bytes_aside(std::size_t n)
 {
     void* p = allocate_headed(sizeof(BytesObject) + n + 1, sizeof(BytesObject));
     detail::adopt(p, detail::typed_cell<BytesObject>(p));
@@ -93,6 +93,17 @@ BytesObject* new_blank_bytes(std::size_t n)
     o->size = n;
     o->data()[n] = '\0';
     return o;
+}
+BytesObject* new_blank_bytes(std::size_t n)
+{
+#if defined(SNAKEHEAD_MAKE_IN_PLACE)
+    if (void* at = detail::cell_in_place(sizeof(BytesObject) + n + 1); at != nullptr) [[likely]] {
+        auto* made = ::new (at) BytesObject(&BytesObject::gc_type, n);
+        made->data()[n] = '\0';
+        return made;
+    }
+#endif
+    return new_blank_bytes_aside(n);
 }
 
 BytesObject* new_bytes_object(std::string_view raw)

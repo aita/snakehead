@@ -603,6 +603,18 @@ T* make_in_place()
     snakehead::gc::replace_type(o->type, &T::gc_type);
     return o;
 }
+// A cell of `bytes` for an object of the runtime's that the caller builds at once, whole, with its type: null where
+// it takes the long way (a large one, a full page, a mark or a sweep under way).
+SNAKEHEAD_INLINE void* cell_in_place(std::size_t bytes)
+{
+    snakehead::gc::Heap& heap = snakehead::gc::current_heap();
+    if (bytes > snakehead::gc::small_max || snakehead::gc::detail::collecting(heap.state)) [[unlikely]]
+        return nullptr;
+    void* p = snakehead::gc::detail::take_cell(heap, bytes);
+    if (p != nullptr) [[likely]]
+        ctx().allocations += 1;
+    return p;
+}
 }  // namespace detail
 #endif
 template <class T, class... Args>
@@ -1286,6 +1298,17 @@ SNAKEHEAD_INLINE const T& stored_new([[maybe_unused]] const H* holder, const T& 
 #endif
     snakehead::gc::changed(holder);
     return detail::only_shaded(v);
+}
+
+// The same where no step of the collector's ran since the holder was allocated (gc::Ref::fresh): the value alone.
+template <class T, class H>
+SNAKEHEAD_INLINE const T& stored_fresh([[maybe_unused]] const H* holder, const T& v)
+{
+#if defined(SNAKEHEAD_GC_STORE_ENTRY) || defined(SNAKEHEAD_THREADS) || defined(SNAKEHEAD_GC_MINI) || defined(SNAKEHEAD_GC_FREEZE)
+    return stored<T>(holder, v);
+#else
+    return v;
+#endif
 }
 
 // -- the fields of a shared object (T7) ----------------------------------------------------
@@ -2434,6 +2457,17 @@ SNAKEHEAD_INLINE T* init(unbuilt<T> u, A&&... args)
     detail::share_sometimes();
 #endif
     u.object->init_(std::forward<A>(args)...);
+    return u.object;
+}
+
+// The same for an __init__ that only stores its arguments: init_fresh_, whose stores need no barrier.
+template <class T, class... A>
+SNAKEHEAD_INLINE T* init_fresh(unbuilt<T> u, A&&... args)
+{
+#if defined(SNAKEHEAD_SHARE_AT_CALL)
+    detail::share_sometimes();
+#endif
+    u.object->init_fresh_(std::forward<A>(args)...);
     return u.object;
 }
 

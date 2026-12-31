@@ -181,7 +181,7 @@ let () =
           | None -> raise (Arg.Bad "--given MODULE=FILE")), "MODULE=FILE  a module that is not translated, and the Python in its place");
       ("--copy", Arg.String (fun s -> match String.index_opt s '=' with
           | Some i -> copies := (String.sub s 0 i, String.sub s (i + 1) (String.length s - i - 1)) :: !copies
-          | None -> raise (Arg.Bad "--copy PATH=FILE")), "PATH=FILE  a file of Python that a given module needs, written at PATH");
+          | None -> raise (Arg.Bad "--copy PATH=FILE")), "PATH=FILE  a file of Python that a given module needs, written at PATH (FILE+FILE: one after the other)");
       ("--runtime", Arg.Set_string runtime, "FILE  ocaml_rt.py") ]
     (fun m -> mods := m :: !mods) "python_of_ocaml -I LIB=DIR ... --runtime FILE -o DIR MODULE ...";
   (* (the idents and the types made here are told from the program's by their numbers, which the .cmt files give those:
@@ -219,6 +219,6 @@ let () =
   List.iter make (List.rev !mods);
   write (Filename.concat !out "poly.py") (poly_module ());
   write (Filename.concat !out "ocaml_rt.py") src;
-  List.iter (fun (path, file) -> write (Filename.concat !out path) (In_channel.with_open_bin file In_channel.input_all)) !copies;
+  List.iter (fun (path, file) -> write (Filename.concat !out path) (String.concat "" (List.map (fun f -> In_channel.with_open_bin f In_channel.input_all) (String.split_on_char '+' file)))) !copies;
   List.iter (fun ((l : Location.t), s) -> Printf.printf "%s:%d: not translated: %s\n" l.loc_start.pos_fname l.loc_start.pos_lnum s) (List.sort_uniq compare !todos);
   exit (if !todos = [] then 0 else 1)

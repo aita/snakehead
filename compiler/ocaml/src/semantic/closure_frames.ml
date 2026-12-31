@@ -42,8 +42,14 @@ let budget = 1024
 let size (f : func) = 24 + (if f.captures_self <> None then 8 else 0) + List.fold_left (fun n (v : var) ->
     n + match v.vty with TTuple ts when not v.boxed -> 8 * List.length ts | TUnion _ when not v.boxed -> 16 | _ -> 8) 0 f.captures
 
-let run (p : program) =
-  Hashtbl.reset frames;
+(* The parameters that only ever lend a function value to the call they are of: every use of one is a call of it, a
+   function of the program it is given to in turn, or a capture by a closure of which the same is true. So whoever
+   made the value, or was given it, is below on the stack while it is called through the parameter (Effects.calls_of
+   reads them, by Hir.var.vid). Lifetime: one program. *)
+let lending : (int, unit) Hashtbl.t = Hashtbl.create 256
+
+let analyse ~lent_only (p : program) =
+  if not lent_only then Hashtbl.reset frames;
   let sites = ref [] and count = ref 0 in
   let into : (holder, holder) Hashtbl.t = Hashtbl.create 1024 in     (* from what is held to what holds it *)
   let params : (int, unit) Hashtbl.t = Hashtbl.create 1024 in
@@ -107,6 +113,10 @@ let run (p : program) =
       List.iter mark (Hashtbl.find_all from h)
     done in
   settle ();
+  if lent_only then begin
+    Hashtbl.reset lending;
+    Hashtbl.iter (fun v () -> if not (Hashtbl.mem escaped (V v)) then Hashtbl.replace lending v ()) params
+  end else
   (* the loops' rule *)
   List.iter (fun s ->
       let is_param = function V v -> Hashtbl.mem params v | C _ -> false in
@@ -129,3 +139,6 @@ let run (p : program) =
         end) (List.rev !sites);
     if !full then (settle (); choose ()) in
   choose ()
+
+let run (p : program) = analyse ~lent_only:false p
+let find_lending (p : program) = analyse ~lent_only:true p

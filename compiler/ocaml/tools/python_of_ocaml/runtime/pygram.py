@@ -542,7 +542,7 @@ def parse_file_input_tokens(
 ) -> Cons[A.Stmt] | None:
     p = Parser()
     try:
-        return p.stmts(G.parse_file_input_tokens(p.tokens(tokens), 1000 if max_depth is None else max_depth.v))
+        return p.stmts(G.file_input_of(p.tokens(tokens), 1000 if max_depth is None else max_depth.v))
     except G.ParseError as e:
         raise refused(e.error) from None
 
@@ -555,6 +555,6 @@ def parse_expr_input_tokens(
 ) -> A.Expr:
     p = Parser()
     try:
-        return p.expr(G.parse_expr_input_tokens(p.tokens(tokens), 1000 if max_depth is None else max_depth.v))
+        return p.expr(G.expr_input_of(p.tokens(tokens), 1000 if max_depth is None else max_depth.v))
     except G.ParseError as e:
         raise refused(e.error) from None

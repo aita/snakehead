@@ -16,7 +16,8 @@ python tests/python_of_ocaml_test.py --compiled
 
 The parser is not translated: the one that polypact makes in Python of the same grammar (`compiler/python/syntax/pygram.py`,
 the port's) stands in its place. `runtime/pygram.py` gives it the tokens and the tree of the translated modules
-(`--given Pygram=runtime/pygram.py --copy syntax/polypact_pygram.py=...`).
+(`--given Pygram=runtime/pygram.py --copy syntax/polypact_pygram.py=...`), and `runtime/pygram_loop.py`, written after the
+copy, is its loop with fewer lists made.
 
 `src/main.exe -I LIBRARY=DIRECTORY ... --runtime runtime/ocaml_rt.py -o OUT MODULE ...` writes the modules and all that they use,
 or `all`; it lists what it could not translate (`# not translated` in the Python) and then exits with 1.
