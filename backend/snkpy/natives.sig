@@ -140,8 +140,16 @@ dict.prev_pos              ..>i       reads(dict) raises
 dict.setdefault            ..>v
 dict.update                ..>n
 divmod_f                   ff>f
+dyn.bump                   ..>n
 dyn.hand                   ..>=
 dyn.handed                 ..>=
+dyn.has_vars               a>b
+dyn.known_vars             a>a
+dyn.module_is              as>b
+dyn.note_ordered           a>n
+dyn.note_vars              a>n
+dyn.own_names              a>b
+dyn.set_vars               aa>b
 encode_ascii               s>M        allocates raises
 encode_latin1              s>M        allocates raises
 encode_named               sss>M      allocates raises
@@ -384,16 +392,20 @@ re.byte_or_none            ..>i
 re.bytes_start             ..>i
 re.code_at                 ..>i
 re.find_byte               ..>i
+re.find_heads              ..>i
 re.find_part               ..>i
 re.flag                    ..>b
 re.has_at                  ..>b
 re.in_category             ..>b
 re.index_of_offset         ..>i
 re.iscased                 ..>b
+re.json_is_name            ..>b
 re.json_name               ..>s
+re.json_place              ..>i
 re.json_plain_end          ..>b
 re.json_put                ..>n
 re.json_quote              ..>n
+re.json_room               ..>n
 re.json_text               ..>s
 re.load                    ..>i
 re.lower                   ..>i

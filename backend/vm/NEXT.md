@@ -43,7 +43,7 @@ dicts, natives). **Next**, by what stops loops now:
 - The random programs hardly ever have one object by two names: `test.py same` does.
 - `snakehead` finds its library by where it is: a copy of it elsewhere compiles no program that wants a module, and `random --objects` says `no image`.
 - The order of a set of strs changes from run to run: a program that prints one "differs" (`dyn_typed_sets.py`, `dynamic_set_looked_for.py`).
-- `backend/tests/natives_test.py` has 19 faults since before this branch: `natives.sig` lacks 12 natives that commits of 2026-12-30 added to the VM (3a462bc1c, 9758dd662, a51d199ad, fa75b6503).
+- A native that is added to the VM needs its line in `natives.sig`: `backend/tests/natives_test.py` says so. Run it, and `py_test.py`, after a merge of the VM's branches.
 - `backend/tests/any_test.py` fails since before this branch: the compiler makes one function with a union's parameter where it made one for each type.
 
 **To build and test** (`EXE` = `_build/default/compiler/ocaml/src/cli/main.exe`, by `dune build ./compiler/ocaml/src/cli/main.exe`; python 3.14):
