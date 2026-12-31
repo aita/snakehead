@@ -540,3 +540,18 @@ Its lexer takes 1% more instructions. What such code needs is how long its objec
 So the frame alone, without inlining, has little left to take. Results that are an option and are tested at once (`hashtbl_find_opt`, `map_find_opt`, `option_map`) are the
 clear case. Most `Cons` are made by `children`, `list_map`, `stmt_exprs` and `of_array`: lists of any length, or made by functions too large to go into their callers; these need
 the loop over them written into one, not a frame.
+
+**An option that is tested at once**: three ways to write a function that looks a key up in a generic table and gives an option, and a loop that calls it, by hand
+(clang 18, `--release`; ns are the fastest of nine runs):
+
+| | instructions a call | ns a call |
+|---|---:|---:|
+| `Some[V] \| None`, as python_of_ocaml writes it | 120 | 7.6 |
+| the function written into its caller, whose `Some` is then in the frame | 95 | 5.5 |
+| `tuple[V] \| None`, a value | 71 | 3.8 |
+| `V \| None`, for comparison: not the same where V may be None | 62 | 3.3 |
+
+So putting such calls in place gains about half of what the value does, and only where they are put in place. To put them there the pass would have to take generic functions, those of
+other modules with their private names, and those that call others, whose depth is then to be counted in the caller. A tuple needs none of it, and holds an option in a field or a list as a value too.
+python_of_ocaml's `run_format` with every `Some` written as a tuple gives the same answers under CPython and compiled, for 1.4% fewer instructions and no less time: it makes few options.
+In the checker `Some` is one in five or six of the `Some` and `Cons` made; the whole checker was not built this way.
