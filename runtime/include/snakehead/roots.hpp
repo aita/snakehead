@@ -279,7 +279,7 @@
 // A range() loop's counter after its step: into its slot only past the small ints.
 #define SNK_KEEP_MOVED(name) snakehead::shadow::root_moved_in<snk_k_::k##name>(snk_roots_, name)
 
-// In a function without a frame, a safe point is given the references that are used after it: they go into a frame
+// A safe point is given the references that are used after it and have no slot: they go into a frame
 // only if a collection runs. _BIG: after an int operator, for a result that is a big int (its first argument).
 #define SNK_GC_WITH(...) snakehead::shadow::safe_point_with(__VA_ARGS__)
 #define SNK_GC_BIG(made) snakehead::shadow::safe_point_big(made)

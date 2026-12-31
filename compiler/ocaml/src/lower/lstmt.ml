@@ -921,6 +921,8 @@ and aug fx sx ?read ?(read_first = false) ?write ?write_stmt (s : stmt) (target 
     | TDict _, BitOr -> true
     | _ -> false in
   let frozen = (match target_h.ty with TFrozenSet _ | TTupleOf _ -> true | _ -> false) in
+  (* (a text or a list, whose operator copies items and runs no code of the program's) *)
+  let copied = (match target_h.ty with TStr | TList _ | TTupleOf _ | TBytes | TByteArray -> true | _ -> false) in
   let combine a b =
     match op with
     | _ when fixed <> None -> fixed_arith (Option.get fixed) op a b   (* wraps modulo the width *)
@@ -936,14 +938,14 @@ and aug fx sx ?read ?(read_first = false) ?write ?write_stmt (s : stmt) (target 
       C.Bin (binop_text op, a, b)   (* Flag values: the enum's own operators *)
     | BitAnd | BitOr | BitXor when target_h.ty = TBool -> C.Call (C.Id "bool", [ C.Bin (binop_text op, a, b) ])   (* b &= c of bools *)
     | BitAnd | BitOr | BitXor when target_h.ty = TInt -> C.Bin (binop_text op, a, C.Call (C.Id "snakehead::Int", [ b ]))
-    | _ -> C.Bin (binop_text op, (if target_h.ty = TInt then int_operand a else if holds_references target_h.ty then bulk_operand a else a), b)
+    | _ -> C.Bin (binop_text op, (if target_h.ty = TInt then int_operand a else if copied then copied_operand a else if holds_references target_h.ty then bulk_operand a else a), b)
   in
   let fused = List.mem op Syntax.Ast.[ Div; FloorDiv; Mod; Pow; LShift; RShift ] && Semantic.Effects.arith_raises op target_h.ty (Some x) <> [] in
   (* one that has no such form leaves its exception pending (Effects.result_tested): tested after it *)
   let left = not fused && Semantic.Effects.(arith_raises op target_h.ty (Some x) <> [] || result_tested (mk (Arith (op, target_h, x)) target_h.ty s.sloc)) in
   let after = if left then [ check_stmt fx sx ] else [] in
   if in_place then begin
-    let update a = C.s (C.ExprS (C.Bin (binop_text op ^ "=", a, bulk_operand cx))) in
+    let update a = C.s (C.ExprS (C.Bin (binop_text op ^ "=", a, (if copied then copied_operand cx else bulk_operand cx)))) in
     (* a container's element is stored back after it changes in place, as CPython's
        __setitem__ follows __iadd__ *)
     if reorder || write <> None then begin

@@ -106,6 +106,47 @@ struct Slot<T> {
     }
 };
 
+// What a slot holds of a local that is one reference to an object, whatever its class: a T*, or a str, a list, a dict...
+// (a class of one pointer, its object()). The slots of all such locals are of this one type, so that the frames of as many
+// of them are one type too, with one function that traces them.
+struct OneObject {
+    const snakehead::gc::Object* o = nullptr;
+    SNAKEHEAD_INLINE void trace_fields(Tracer& t) const noexcept { t.mark(o); }
+};
+template <class T>
+inline constexpr bool one_object = false;
+template <class T>
+    requires std::is_base_of_v<Object, T>
+inline constexpr bool one_object<T*> = true;
+template <class T>
+    requires(std::is_class_v<T> && !is_stack<T>::value && sizeof(T) == sizeof(void*)
+             && requires(const T& v) { requires std::is_convertible_v<decltype(v.object()), const Object*>; })
+inline constexpr bool one_object<T> = true;
+template <>
+inline constexpr bool one_object<OneObject> = true;
+template <class T>
+using held_t = std::conditional_t<one_object<T>, OneObject, T>;
+SNAKEHEAD_INLINE OneObject held(std::nullptr_t) noexcept { return {}; }
+SNAKEHEAD_INLINE OneObject held(OneObject r) noexcept { return r; }
+template <class T>
+    requires one_object<T*>
+SNAKEHEAD_INLINE OneObject held(T* p) noexcept { return {p}; }
+template <class T>
+    requires(one_object<T> && !std::is_pointer_v<T>)
+SNAKEHEAD_INLINE OneObject held(const T& v) noexcept { return {v.object()}; }
+template <class T>
+    requires(!one_object<T>)
+SNAKEHEAD_INLINE const T& held(const T& v) noexcept { return v; }
+
+template <>
+struct Slot<OneObject> {
+    OneObject r;
+    template <class U>
+    SNAKEHEAD_INLINE void set(const U& v) noexcept { r = held(v); }
+    SNAKEHEAD_INLINE void clear() noexcept { r = {}; }
+    SNAKEHEAD_INLINE void trace_slot(Tracer& t) const noexcept { t.mark(r.o); }
+};
+
 // An object in its function's frame (SPEC.md 5.1, snakehead::stack<T>): the storage's address,
 // written where it is declared, which also clears the storage's type until make() builds it; its
 // fields are traced through its type, since the tracer's mark() passes by memory outside the heap.
@@ -253,9 +294,11 @@ constexpr std::size_t slot_bytes() noexcept
     return sum;
 }
 template <class... Ts>
-using Roots = std::conditional_t<(slot_bytes<std::remove_cvref_t<Ts>...>() > cleared_slots),
-                                 WideFrameOf<std::index_sequence_for<Ts...>, std::make_index_sequence<(sizeof...(Ts) + 63) / 64>, std::remove_cvref_t<Ts>...>,
-                                 FrameOf<std::index_sequence_for<Ts...>, std::remove_cvref_t<Ts>...>>;
+using RootsOf = std::conditional_t<(slot_bytes<Ts...>() > cleared_slots),
+                                   WideFrameOf<std::index_sequence_for<Ts...>, std::make_index_sequence<(sizeof...(Ts) + 63) / 64>, Ts...>,
+                                   FrameOf<std::index_sequence_for<Ts...>, Ts...>>;
+template <class... Ts>
+using Roots = RootsOf<held_t<std::remove_cvref_t<Ts>>...>;
 
 // The frame's link, also kept in a local of its own whose address does not escape, so that
 // unlinking is one store and reads nothing back. A fatal error's jump runs no
@@ -504,9 +547,8 @@ SNAKEHEAD_INLINE void safe_point_big([[maybe_unused]] const Int& made)
 #endif
 }
 
-// The two in a function that has no frame, as no collection runs under it but at its own safe points
-// (compiler/ocaml/src/lower/shadow.ml, without_frame): `live` are the references it holds here and uses
-// later. Only a step puts them into a frame, so that the way past the test stores none.
+// The two with the references that the function holds here, uses later and has in no slot (`live`:
+// compiler/ocaml/src/lower/shadow.ml, points_given). Only a step puts them into a frame, so that the way past the test stores none.
 template <class F, std::size_t... I, class... Ts>
 SNAKEHEAD_INLINE void root_each(F& f, std::index_sequence<I...>, const Ts&... live) noexcept
 {
@@ -522,14 +564,38 @@ SNAKEHEAD_COLD void step_with(Ts... live)
     root_each(roots, std::index_sequence_for<Ts...>{}, live...);
     step();
 }
+// The same of a loop's interrupt check in a program with threads (SNK_POLLED_WITH), where the thread may stop for another's
+// collection.
+template <class... Ts>
+SNAKEHEAD_COLD bool poll_with(Ts... live)
+{
+    Roots<Ts...> roots(ctx());
+    const Unlink unlink{ctx(), roots.prev};
+    if (NoStep::is(roots.prev))
+        roots.prev = roots.prev->prev;
+    root_each(roots, std::index_sequence_for<Ts...>{}, live...);
+#if defined(SNAKEHEAD_GC_STRESS)
+    step();
+#endif
+    return safepoint();
+}
+template <class... Ts>
+[[nodiscard]] SNAKEHEAD_INLINE bool polled_with(const Ts&... live)
+{
+#if !defined(SNAKEHEAD_GC_STRESS)
+    if (snakehead::detail::interrupt_state.load(std::memory_order_relaxed) == 0) [[likely]]
+        return true;
+#endif
+    return poll_with<held_t<Ts>...>(held(live)...);
+}
 template <class... Ts>
 SNAKEHEAD_INLINE void safe_point_with(const Ts&... live)
 {
 #if defined(SNAKEHEAD_GC_STRESS)
-    step_with<Ts...>(live...);
+    step_with<held_t<Ts>...>(held(live)...);
 #else
     if (snakehead::gc::step_wanted()) [[unlikely]]
-        step_with<Ts...>(live...);
+        step_with<held_t<Ts>...>(held(live)...);
 #endif
 }
 template <class... Ts>

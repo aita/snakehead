@@ -149,6 +149,10 @@ let begins_nothing ~known (b : stmt list) =
    before the raise sets (find_leaves), so that what the callers test and what the entry does agree
    whatever a later pass makes of the body. *)
 let leaves : (string, unit) Hashtbl.t = Hashtbl.create 64
+(* Those that a loop of the runtime may call each round (found with them, below), by the same keys *)
+let passed_on : (string, unit) Hashtbl.t = Hashtbl.create 64
+(* Whether every call of f is one that the program writes, by its name *)
+let called_by_name (f : func) = f.extern = None && f.generator = None && not (Hashtbl.mem passed_on (func_key f))
 
 let find_leaves (p : program) =
   Hashtbl.reset leaves;
@@ -172,7 +176,8 @@ let find_leaves (p : program) =
     | _ -> None in
   (* what a loop of the runtime may call each round (sorted()'s key, a comparison): it counts where it calls a function, since only
      a caller that counts has a safe point after a call that allocates, and that loop has none of its own *)
-  let given = Hashtbl.create 64 and got = Hashtbl.create 64 in
+  Hashtbl.reset passed_on;
+  let given = passed_on and got = Hashtbl.create 64 in
   let value (x : expr) = match x.e with
     | Closure f | FuncRef f | GenericRef (f, _) -> Hashtbl.replace given (func_key f) ()
     | BoundMethod (_, m) -> Hashtbl.replace given (meth_key m) ()

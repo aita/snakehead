@@ -89,7 +89,7 @@ Two programs (`shop.py`, `n.py`, 40 lines each) written by hand in this form, cl
 the tree that leaves `Shadow`, so no pass knows of them. What the text above does not say:
 
 - **More words.** `SNK_DEF_RECURSIVE`, `SNK_DEF_LEAF` (no depth is counted), `SNK_LIB_DEF` (`stdlib/`), `SNK_PART_OF` (a generator's
-  machine). `SNK_GC_WITH(a, b)` and `SNK_GC_BIG(n)` are the safe points of a function without a frame and after an int operator.
+  machine). `SNK_GC_WITH(a, b)` is a safe point given the references that have no slot, `SNK_GC_BIG(n)` one after an int operator.
   `SNK_KEEP_AS(slot, value)` is a store whose value is not the local of the slot's name. In a generator's machine `SNK_LEAVE_CHECK(line)`,
   `SNK_LEAVE_REQUIRE(ok, line)`, `SNK_LEAVE_PASS()` and `SNK_LEAVE_POLL()` are the tests, which finish the generator.
 - **`SNK_ROOTS_IN(context, ...)`** where the function counts no depth, and `SNK_ROOTS_GROUPS((a, b), (c))` for more than 64 roots: MSVC

@@ -519,16 +519,17 @@ let rec behind ?(first = []) o ind src words =
 let roots_of (body : stmt list) =
   match body with
   | { st = ExprS (Call (Id "SNK_ROOTS", Id context :: types)); _ } :: rest ->
-    let types = Array.of_list (List.map (function Id t -> t | t -> expr t) types) in
+    (* (each type with the number of its slot: a function may have a frame in each of its branches) *)
+    let slots = List.map (function Index (Id t, Id k) -> (int_of_string k, t) | t -> invalid_arg ("Emit: a slot " ^ expr t)) types in
     let bare = Hashtbl.create 8 in
     let rec stores = function
       | ({ st = ExprS e; _ } : stmt) :: rest as all -> (
         match root_store e with
-        | Some (k, Id v) when local v = slot_name k && not (starts (shadow_ns ^ "Erased") types.(k)) -> Hashtbl.replace bare k (); stores rest
+        | Some (k, Id v) when local v = slot_name k && List.exists (fun (j, t) -> j = k && not (starts (shadow_ns ^ "Erased") t)) slots && not (Hashtbl.mem bare k) -> Hashtbl.replace bare k (); stores rest
         | _ -> all)
       | rest -> rest in
     let rest = stores rest in
-    let elements = List.mapi (fun k t -> if Hashtbl.mem bare k then slot_name k else "(" ^ t ^ ") " ^ slot_name k) (Array.to_list types) in
+    let elements = List.map (fun (k, t) -> if Hashtbl.mem bare k then slot_name k else "(" ^ t ^ ") " ^ slot_name k) slots in
     let rec groups = function
       | [] -> []
       | xs -> ("(" ^ String.concat ", " (List.filteri (fun i _ -> i < 64) xs) ^ ")") :: groups (List.filteri (fun i _ -> i >= 64) xs) in
