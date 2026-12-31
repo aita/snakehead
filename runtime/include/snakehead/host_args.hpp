@@ -46,9 +46,9 @@ public:
     template <class T>
     explicit host_items(const list<T>& xs) { all(xs); }
     template <class A, class B>
-    explicit host_items(const std::variant<A, B>& v)
+    explicit host_items(const snakehead::Union<A, B>& v)
     {
-        std::visit([this](const auto& x) {
+        snakehead::visit([this](const auto& x) {
             if constexpr (requires { x.slots(); })
                 all(x);
             else

@@ -104,7 +104,7 @@ let rec box_text ?(field = false) (t : ty) (c : string) =
     Some ("snakehead::box(" ^ c ^ ")")
   (* a union with a typed list (list[int] | None): the member it holds, a list by reference *)
   | TUnion ts when List.exists (function TList e -> e <> TAny | _ -> false) ts ->
-    let member i t = if t = TNone then Some "snakehead::Any()" else box_text ~field t (Printf.sprintf "std::get<%d>(snk_u)" i) in
+    let member i t = if t = TNone then Some "snakehead::Any()" else box_text ~field t (Printf.sprintf "(*snakehead::get_if<%d>(&snk_u))" i) in
     let members = List.mapi member ts in
     if List.for_all Option.is_some members then
       let () = need "variant" in   (* (the field of another module's class: no text of this module may name it) *)

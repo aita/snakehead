@@ -53,7 +53,7 @@ int main()
     const double other = -qnan;
     expect(py_eq(P{qnan, 1}, P{qnan, 1}) && !py_eq(P{qnan, 1}, P{other, 1}), "(nan, 1) == (nan, 1), and not (-nan, 1)");
     expect(!py_eq(qnan, qnan), "nan == nan is False");
-    using U = std::variant<double, Int>;
+    using U = snakehead::Union<double, Int>;
     expect(!py_eq(U{qnan}, U{qnan}) && item_eq(U{qnan}, U{qnan}), "a union's nan: == is False, an item is itself");
     list<double> ds;
     ds.append(1.0);

@@ -64,7 +64,7 @@ namespace detail {
 template <class T>
 inline constexpr bool holds_none_v = false;
 template <class... Ts>
-inline constexpr bool holds_none_v<std::variant<Ts...>> = (std::is_same_v<Ts, std::monostate> || ...);
+inline constexpr bool holds_none_v<snakehead::Union<Ts...>> = (std::is_same_v<Ts, std::monostate> || ...);
 }  // namespace detail
 
 // A value of one of those types as another: what send() passed (an S) into the slot, the slot
@@ -75,7 +75,7 @@ To slot_as(const From& v)
     if constexpr (std::is_same_v<To, From>) {
         return v;
     } else if constexpr (is_variant_v<From>) {
-        return std::visit([](const auto& x) -> To {
+        return snakehead::visit([](const auto& x) -> To {
             using X = std::decay_t<decltype(x)>;
             if constexpr (std::is_same_v<X, std::monostate>) {
                 if constexpr (detail::holds_none_v<To>)
@@ -467,7 +467,7 @@ bool is_none_value(const T& v)
     else if constexpr (std::is_pointer_v<T>)
         return v == nullptr;
     else if constexpr (holds_none_v<T>)
-        return std::holds_alternative<std::monostate>(v);
+        return snakehead::holds_alternative<std::monostate>(v);
     else if constexpr (requires { v.is_none(); })   // (an Any)
         return v.is_none();
     else

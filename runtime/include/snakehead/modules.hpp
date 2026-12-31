@@ -829,13 +829,13 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE void sleep_int(Int seconds)
         (void)detail::safepoint_slow();   // KeyboardInterrupt
 }
 
-// time.sleep(secs), declared `secs: int | float`, which lowers to std::variant<double, Int>
-SNAKEHEAD_RAISES SNAKEHEAD_INLINE void sleep(const std::variant<double, Int>& seconds)
+// time.sleep(secs), declared `secs: int | float`, which lowers to snakehead::Union<double, Int>
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE void sleep(const snakehead::Union<double, Int>& seconds)
 {
-    if (std::holds_alternative<Int>(seconds))
-        sleep_int(std::get<Int>(seconds));
+    if (snakehead::holds_alternative<Int>(seconds))
+        sleep_int((*snakehead::get_if<Int>(&seconds)));
     else
-        sleep_float(std::get<double>(seconds));
+        sleep_float((*snakehead::get_if<double>(&seconds)));
 }
 
 }  // namespace snakehead::time

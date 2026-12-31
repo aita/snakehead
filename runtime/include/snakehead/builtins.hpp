@@ -553,8 +553,8 @@ std::int64_t element_hash(const T& v)
         return hash_word(v->hash_());
     else if constexpr (requires { v.hash_(); })
         return hash_word(v.hash_());
-    else if constexpr (requires { std::variant_size<T>::value; })
-        return std::visit([](const auto& x) -> std::int64_t { return element_hash(x); }, v);
+    else if constexpr (union_size_v<T> != 0)
+        return snakehead::visit([](const auto& x) -> std::int64_t { return element_hash(x); }, v);
     else if constexpr (std::is_pointer_v<T>)
         return static_cast<std::int64_t>(hash_key(v));   // (not hash_of(v): a pointer converts to bool)
     else if constexpr (requires { hash_of(v); })
@@ -715,7 +715,7 @@ bool exit_suppresses(BaseException* e, const T& result)
 
 // The truth of an Optional: it holds a value, and that value is true.
 template <class T>
-SNAKEHEAD_INLINE bool truthy(const std::variant<T, std::monostate>& v)
+SNAKEHEAD_INLINE bool truthy(const snakehead::Union<T, std::monostate>& v)
 {
     if (v == none)
         return false;

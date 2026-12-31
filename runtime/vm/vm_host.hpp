@@ -234,10 +234,10 @@ constexpr int optional_kind()
         return 0;
 }
 
-// An `X | None` of a value type, as generated code holds it (std::variant<T, std::monostate>,
+// An `X | None` of a value type, as generated code holds it (snakehead::Union<T, std::monostate>,
 // which snakehead::host_optional makes the host's std::optional): the VM's Any word.
 template <class T>
-std::variant<T, std::monostate> union_from_word(std::uint64_t w)
+snakehead::Union<T, std::monostate> union_from_word(std::uint64_t w)
 {
     std::uint64_t v = 0;
     if (!snakehead::vm::unbox_value(w, optional_kind<T>(), &v))
@@ -248,9 +248,9 @@ std::variant<T, std::monostate> union_from_word(std::uint64_t w)
         return from_word<T>(v);
 }
 template <class T>
-std::uint64_t to_word(const std::variant<T, std::monostate>& v)
+std::uint64_t to_word(const snakehead::Union<T, std::monostate>& v)
 {
-    return v.index() == 0 ? snakehead::vm::box_value(to_word(std::get<0>(v)), optional_kind<T>()) : 0;
+    return v.index() == 0 ? snakehead::vm::box_value(to_word(*snakehead::get_if<0>(&v)), optional_kind<T>()) : 0;
 }
 
 
@@ -329,7 +329,7 @@ template <class T> struct is_tuple_t : std::false_type {};
 template <class... Ts> struct is_tuple_t<std::tuple<Ts...>> : std::true_type {};
 template <class A, class B> struct is_tuple_t<std::pair<A, B>> : std::true_type {};
 template <class T> struct is_variant_t : std::false_type {};
-template <class T> struct is_variant_t<std::variant<T, std::monostate>> : std::true_type { using alt = T; };
+template <class T> struct is_variant_t<snakehead::Union<T, std::monostate>> : std::true_type { using alt = T; };
 template <class T> struct is_fn_t : std::false_type {};
 template <class R, class... A> struct is_fn_t<snakehead::fn<R(A...)>> : std::true_type {};
 

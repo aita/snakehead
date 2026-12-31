@@ -1000,7 +1000,7 @@ void os_error_holds(const char* name, const char* type, const Any& v)
 }
 }  // namespace
 
-std::variant<Int, std::monostate> os_error_errno(const BaseException* e)
+snakehead::Union<Int, std::monostate> os_error_errno(const BaseException* e)
 {
     const Any v = os_error_attribute(e, 0);
     if (v.is_none())
@@ -1011,7 +1011,7 @@ std::variant<Int, std::monostate> os_error_errno(const BaseException* e)
     return std::monostate{};
 }
 
-std::variant<str, std::monostate> os_error_strerror(const BaseException* e)
+snakehead::Union<str, std::monostate> os_error_strerror(const BaseException* e)
 {
     const Any v = os_error_attribute(e, 1);
     if (v.is_none())
@@ -1223,7 +1223,7 @@ list<str> exception_notes(BaseException* e)
     return list<str>::of_object(static_cast<ListObject<str>*>(e->notes_));
 }
 
-std::variant<Int, str, std::monostate> exception_code(const BaseException* e)
+snakehead::Union<Int, str, std::monostate> exception_code(const BaseException* e)
 {
     const std::size_t n = has_set_value(e) ? 1 : args_size(e);
     if (n == 0)

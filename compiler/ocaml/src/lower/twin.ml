@@ -551,7 +551,7 @@ let rec eval st env (x : expr) (k : env -> value -> C.stmt list) : C.stmt list =
       | _ -> raise No)
   | UnionGet (a, i) when object_union a.ty -> eval st env a (fun env v -> match v, a.ty with
       | As_is (c, _), TUnion ts -> (match List.nth ts i with
-          | TClass q -> named st q; pointer st env q "object" (C.Un ("*", C.Call (id (Printf.sprintf "std::get_if<%d>" i), [ C.Un ("&", c) ]))) (fun env c -> k env (object_ q c))
+          | TClass q -> named st q; pointer st env q "object" (C.Un ("*", C.Call (id (Printf.sprintf "snakehead::get_if<%d>" i), [ C.Un ("&", c) ]))) (fun env c -> k env (object_ q c))
           | _ -> raise No)
       | _ -> raise No)
   (* (a number out of what may be None too, after its test) *)

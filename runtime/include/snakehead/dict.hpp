@@ -91,7 +91,7 @@ constexpr bool plain_key<std::tuple<Ts...>> = (plain_key<Ts> && ...);
 template <class T>
 constexpr bool plain_key<tuple_of<T>> = plain_key<T>;
 template <class... Ts>
-constexpr bool plain_key<std::variant<Ts...>> = ((plain_key<Ts> || std::is_same_v<Ts, std::monostate>) && ...);
+constexpr bool plain_key<snakehead::Union<Ts...>> = ((plain_key<Ts> || std::is_same_v<Ts, std::monostate>) && ...);
 
 // The table under dict and set, laid out as CPython's dict: the entries in
 // insertion order, and an open-addressed index of their positions. A removed
@@ -2985,9 +2985,9 @@ inline bool append_translated(std::string& out, const str& text)
 }
 inline bool append_translated(std::string&, std::monostate) { return true; }
 template <class... Ts>
-bool append_translated(std::string& out, const std::variant<Ts...>& v)
+bool append_translated(std::string& out, const snakehead::Union<Ts...>& v)
 {
-    return std::visit([&](const auto& m) { return append_translated(out, m); }, v);
+    return snakehead::visit([&](const auto& m) { return append_translated(out, m); }, v);
 }
 // false at a mapping beyond range(0x110000)
 template <class V>
@@ -3042,11 +3042,11 @@ SNAKEHEAD_INLINE dict<Int, Int> str_maketrans(const str& x, const str& y)
 }
 
 // str.maketrans(x, y, z): and each code point of z to None
-SNAKEHEAD_INLINE dict<Int, std::variant<Int, std::monostate>> str_maketrans(const str& x, const str& y, const str& z)
+SNAKEHEAD_INLINE dict<Int, snakehead::Union<Int, std::monostate>> str_maketrans(const str& x, const str& y, const str& z)
 {
     if (x.size() != y.size()) [[unlikely]]
-        return raise_kind(FaultKind::ValueError, "the first two maketrans arguments must have equal length"), dict<Int, std::variant<Int, std::monostate>>();
-    auto out = detail::maketrans_points<std::variant<Int, std::monostate>>(x, y);
+        return raise_kind(FaultKind::ValueError, "the first two maketrans arguments must have equal length"), dict<Int, snakehead::Union<Int, std::monostate>>();
+    auto out = detail::maketrans_points<snakehead::Union<Int, std::monostate>>(x, y);
     for (const char32_t c : detail::code_points_of(z))
         out.set(static_cast<std::int64_t>(c), std::monostate{});
     return out;
@@ -3112,7 +3112,7 @@ bool py_eq(const std::tuple<Ts...>& a, const std::tuple<Ts...>& b);
 template <class T>
 bool py_eq(const set<T>& a, const set<T>& b);
 template <class... Ts>
-bool py_eq(const std::variant<Ts...>& a, const std::variant<Ts...>& b);
+bool py_eq(const snakehead::Union<Ts...>& a, const snakehead::Union<Ts...>& b);
 
 namespace detail {
 // A host class that declares snakehead_operators (docs/hosts.md): its eq() is its __eq__ and its
@@ -3465,11 +3465,11 @@ bool py_eq(const set<T>& a, const set<T>& b)
 // checker takes only other unions no value of one member of which equals a value of another)
 namespace detail {
 template <class X, class Y, class... Ts>
-bool equal_across(const std::variant<Ts...>& a, const std::variant<Ts...>& b)
+bool equal_across(const snakehead::Union<Ts...>& a, const snakehead::Union<Ts...>& b)
 {
     if constexpr ((std::is_same_v<Ts, X> || ...) && (std::is_same_v<Ts, Y> || ...)) {
-        if (const X* x = std::get_if<X>(&a))
-            if (const Y* y = std::get_if<Y>(&b)) {
+        if (const auto x = snakehead::get_if<X>(&a))
+            if (const auto y = snakehead::get_if<Y>(&b)) {
                 if constexpr (std::is_same_v<X, bool>)
                     return *y == (*x ? 1.0 : 0.0);
                 else
@@ -3480,19 +3480,19 @@ bool equal_across(const std::variant<Ts...>& a, const std::variant<Ts...>& b)
 }
 }  // namespace detail
 template <class... Ts>
-bool py_eq(const std::variant<Ts...>& a, const std::variant<Ts...>& b)
+bool py_eq(const snakehead::Union<Ts...>& a, const snakehead::Union<Ts...>& b)
 {
     if (a.index() != b.index())
         return detail::of_family(a, b, [](auto* x, auto* y) { return py_eq(x, y); })
                || detail::equal_across<Int, double>(a, b) || detail::equal_across<Int, double>(b, a)
                || detail::equal_across<bool, double>(a, b) || detail::equal_across<bool, double>(b, a)
                || detail::equal_across<bytes, bytearray>(a, b) || detail::equal_across<bytes, bytearray>(b, a);
-    return std::visit([&](const auto& x) -> bool {
+    return snakehead::visit([&](const auto& x) -> bool {
         using X = std::decay_t<decltype(x)>;
         if constexpr (std::is_same_v<X, std::monostate>)
             return true;
         else
-            return py_eq(x, *std::get_if<X>(&b));
+            return py_eq(x, *snakehead::get_if<X>(&b));
     }, a);
 }
 
@@ -3519,7 +3519,7 @@ bool item_eq(const T& a, const T& b)
     else if constexpr (std::is_same_v<T, std::optional<double>>)
         return a && b ? detail::same_float(*a, *b) : a.has_value() == b.has_value();
     else if constexpr (detail::union_with_float<T>) {
-        const double *x = std::get_if<double>(&a), *y = std::get_if<double>(&b);
+        const double *x = snakehead::get_if<double>(&a), *y = snakehead::get_if<double>(&b);
         return x != nullptr && y != nullptr ? detail::same_float(*x, *y) : py_eq(a, b);
     } else
         return py_eq(a, b);

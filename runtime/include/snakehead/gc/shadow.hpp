@@ -58,7 +58,7 @@ struct copied_as_bytes<std::tuple<Ts...>> : std::conjunction<copied_as_bytes<Ts>
 template <class T, class U>
 struct copied_as_bytes<std::pair<T, U>> : std::conjunction<copied_as_bytes<T>, copied_as_bytes<U>> {};
 template <class... Ts>
-struct copied_as_bytes<std::variant<Ts...>> : std::conjunction<copied_as_bytes<Ts>...> {};
+struct copied_as_bytes<snakehead::Union<Ts...>> : std::conjunction<copied_as_bytes<Ts>...> {};
 
 // A slot of a C++ type: what the collector needs of a local of that type.
 template <class T>

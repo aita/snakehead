@@ -68,12 +68,12 @@ let words f text =
 
 (* A type T | None as snakehead::Optional<T>, and how one is made, in a line of C++ or a part of one; what stands in a string
    literal or behind // is left. *)
-let optional_open = "std::variant<"
+let optional_open = "snakehead::Union<"
 
 let optionals text =
   let n = String.length text in
   let is_at p s = p + String.length s <= n && String.sub text p (String.length s) = s in
-  let rec has i = i + 13 <= n && (is_at i optional_open || has (i + 1)) in
+  let rec has i = i + String.length optional_open <= n && (is_at i optional_open || has (i + 1)) in
   if not (has 0) then text
   else begin
     let buf = Buffer.create n in
@@ -99,16 +99,16 @@ let optionals text =
         else if c = '"' then (Buffer.add_char buf c; go (i + 1) stop true)
         else if is_at i " // " then Buffer.add_string buf (String.sub text i (stop - i))
         else if is_at i optional_open then
-          match args (i + 13) with
+          match args (i + String.length optional_open) with
           | Some (close, [ comma ]) when close < stop && String.sub text comma (close - comma) = ", std::monostate" ->
             Buffer.add_string buf "snakehead::Optional<";
-            go (i + 13) comma false;
+            go (i + String.length optional_open) comma false;
             Buffer.add_char buf '>';
             let tag of_ word k = if is_at (close + 1) of_ then Some (word, close + 1 + String.length of_) else k in
             (match tag "{std::in_place_index<0>" "{snakehead::some" (tag "{std::in_place_index<1>" "{snakehead::nothing" None) with
              | Some (word, next) -> Buffer.add_string buf word; go next stop false
              | None -> go (close + 1) stop false)
-          | _ -> Buffer.add_string buf optional_open; go (i + 13) stop false
+          | _ -> Buffer.add_string buf optional_open; go (i + String.length optional_open) stop false
         else (Buffer.add_char buf c; go (i + 1) stop false) in
     go 0 n false;
     Buffer.contents buf

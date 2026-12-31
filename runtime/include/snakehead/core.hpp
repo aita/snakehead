@@ -83,6 +83,7 @@
 #include "snakehead/errors.hpp"
 #include "snakehead/interrupt.hpp"
 #include "snakehead/int.hpp"
+#include "snakehead/union.hpp"
 #include "snakehead/lock.hpp"
 
 // None and Optional[T] as generated code writes them (docs/design/readable-cpp.md).
@@ -93,20 +94,20 @@ SNAKEHEAD_EXPORT namespace snakehead {
 template <class T>
 inline constexpr bool is_variant_v = false;
 template <class... Ts>
-inline constexpr bool is_variant_v<std::variant<Ts...>> = true;
+inline constexpr bool is_variant_v<snakehead::Union<Ts...>> = true;
 namespace detail {
 template <class T>
 struct or_none {
-    using type = std::variant<T, std::monostate>;
+    using type = snakehead::Union<T, std::monostate>;
 };
 template <class T>
 struct or_none<T*> {
     using type = T*;
 };
 template <class... Ts>
-struct or_none<std::variant<Ts...>> {
-    using type = std::conditional_t<(std::is_same_v<Ts, std::monostate> || ...), std::variant<Ts...>,
-                                    std::variant<Ts..., std::monostate>>;
+struct or_none<snakehead::Union<Ts...>> {
+    using type = std::conditional_t<(std::is_same_v<Ts, std::monostate> || ...), snakehead::Union<Ts...>,
+                                    snakehead::Union<Ts..., std::monostate>>;
 };
 template <class T>
 inline constexpr bool none_is_null = std::is_pointer_v<T>;   // None of such a type is a null reference (and a fn's)
@@ -138,21 +139,21 @@ SNAKEHEAD_INLINE bool operator==(const snakehead::gc::Ref<T>& p, none_t) noexcep
     return p == nullptr;
 }
 template <class... Ts>
-SNAKEHEAD_INLINE constexpr bool operator==(const std::variant<Ts...>& v, none_t) noexcept
+SNAKEHEAD_INLINE constexpr bool operator==(const snakehead::Union<Ts...>& v, none_t) noexcept
 {
-    return std::holds_alternative<std::monostate>(v);
+    return snakehead::holds_alternative<std::monostate>(v);
 }
 
 // *x: the value of an Optional that holds one (a test before it says so).
 template <class T>
-SNAKEHEAD_INLINE constexpr T& operator*(std::variant<T, std::monostate>& v) noexcept
+SNAKEHEAD_INLINE constexpr T& operator*(snakehead::Union<T, std::monostate>& v) noexcept
 {
-    return *std::get_if<0>(&v);
+    return *snakehead::get_if<0>(&v);
 }
 template <class T>
-SNAKEHEAD_INLINE constexpr const T& operator*(const std::variant<T, std::monostate>& v) noexcept
+SNAKEHEAD_INLINE constexpr const T& operator*(const snakehead::Union<T, std::monostate>& v) noexcept
 {
-    return *std::get_if<0>(&v);
+    return *snakehead::get_if<0>(&v);
 }
 }  // namespace snakehead
 
@@ -768,7 +769,7 @@ inline void trace(Tracer&, const NoneType&) {}
 // a pair, ... A pair or tuple of value structs has no associated namespace that holds these
 // overloads, so argument-dependent lookup at instantiation would not find a later one.
 template <class... Ts>
-void trace(Tracer& t, const std::variant<Ts...>& v);
+void trace(Tracer& t, const snakehead::Union<Ts...>& v);
 template <class... Ts>
 void trace(Tracer& t, const std::tuple<Ts...>& v);
 template <class A, class B>
@@ -778,14 +779,17 @@ void trace(Tracer& t, const std::pair<A, B>& v);
 // a module that instantiates trace() of a variant the modules it imports instantiate too, as
 // a generic class's Optional field does (tests/cases/std_itertools.py: itertools.compress's `s`).
 template <class... Ts, std::size_t... I>
-void trace_alternatives(Tracer& t, const std::variant<Ts...>& v, std::index_sequence<I...>)
+void trace_alternatives(Tracer& t, const snakehead::Union<Ts...>& v, std::index_sequence<I...>)
 {
-    ((v.index() == I ? trace(t, *std::get_if<I>(&v)) : void()), ...);
+    ((v.index() == I ? trace(t, *snakehead::get_if<I>(&v)) : void()), ...);
 }
 template <class... Ts>
-void trace(Tracer& t, const std::variant<Ts...>& v)
+void trace(Tracer& t, const snakehead::Union<Ts...>& v)
 {
-    trace_alternatives(t, v, std::index_sequence_for<Ts...>{});
+    if constexpr (detail::union_in_word<Ts...>)
+        v.template trace_word<Object>(t);
+    else
+        trace_alternatives(t, v, std::index_sequence_for<Ts...>{});
 }
 template <class... Ts>
 void trace(Tracer& t, const std::tuple<Ts...>& v)
@@ -820,8 +824,8 @@ struct Unset<std::pair<A, B>> {
     static std::pair<A, B> value() { return std::pair<A, B>(Unset<A>::value(), Unset<B>::value()); }
 };
 template <class A, class... Ts>
-struct Unset<std::variant<A, Ts...>> {
-    static std::variant<A, Ts...> value() { return std::variant<A, Ts...>(std::in_place_index<0>, Unset<A>::value()); }
+struct Unset<snakehead::Union<A, Ts...>> {
+    static snakehead::Union<A, Ts...> value() { return snakehead::Union<A, Ts...>(std::in_place_index<0>, Unset<A>::value()); }
 };
 template <class T>
 SNAKEHEAD_INLINE T unset()
@@ -2722,7 +2726,7 @@ auto bind_method(const O&, R (*method)(A...)) -> R (*)(A...)
 template <class T, class V>
 struct variant_has;
 template <class T, class... Ts>
-struct variant_has<T, std::variant<Ts...>> : std::bool_constant<(std::is_same_v<T, Ts> || ...)> {};
+struct variant_has<T, snakehead::Union<Ts...>> : std::bool_constant<(std::is_same_v<T, Ts> || ...)> {};
 
 namespace detail {
 // The TypeError of a narrowed value that holds another type where it is read (SPEC.md 4.3 rows
@@ -2736,9 +2740,9 @@ SNAKEHEAD_RAISES SNAKEHEAD_COLD void raise_narrowed_type(NarrowForm form, const 
                                                          std::size_t index, const char* object_name);
 // the class of the object a union holds (its own, a subclass's), or null for another member
 template <class... Ts>
-const char* held_object_name(const std::variant<Ts...>& v)
+const char* held_object_name(const snakehead::Union<Ts...>& v)
 {
-    return std::visit([](const auto& x) -> const char* {
+    return snakehead::visit([](const auto& x) -> const char* {
         if constexpr (std::is_pointer_v<std::decay_t<decltype(x)>>)
             return x != nullptr ? type_short_name(descriptor_of(x)) : "NoneType";
         else
@@ -2754,7 +2758,7 @@ const char* held_object_name(const std::variant<Ts...>& v)
 // them); a local cannot hold another, and is not tested. union_cast is the cast, of a union
 // that holds one of Target's members.
 template <class Target, class... Ts>
-SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool union_holds(const std::variant<Ts...>& v, const char* where, const char* expected,
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool union_holds(const snakehead::Union<Ts...>& v, const char* where, const char* expected,
                                                                  const char* names, detail::NarrowForm form = detail::NarrowForm::narrowed)
 {
     static constexpr bool kept[] = {variant_has<Ts, Target>::value...};
@@ -2763,9 +2767,9 @@ SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool union_holds(const std::vari
     return true;
 }
 template <class Target, class... Ts>
-SNAKEHEAD_INLINE Target union_cast(const std::variant<Ts...>& v)
+SNAKEHEAD_INLINE Target union_cast(const snakehead::Union<Ts...>& v)
 {
-    return std::visit([](const auto& x) -> Target {
+    return snakehead::visit([](const auto& x) -> Target {
         using X = std::decay_t<decltype(x)>;
         if constexpr (variant_has<X, Target>::value)
             return Target{std::in_place_type<X>, x};
@@ -2776,10 +2780,10 @@ SNAKEHEAD_INLINE Target union_cast(const std::variant<Ts...>& v)
 // A union as a union holding every one of its members (and maybe more): it cannot fail, which
 // the compiler checks.
 template <class Target, class... Ts>
-Target widen_union(const std::variant<Ts...>& v)
+Target widen_union(const snakehead::Union<Ts...>& v)
 {
     static_assert((variant_has<Ts, Target>::value && ...), "widen_union: a member the target union does not hold");
-    return std::visit([](const auto& x) -> Target { return Target{std::in_place_type<std::decay_t<decltype(x)>>, x}; }, v);
+    return snakehead::visit([](const auto& x) -> Target { return Target{std::in_place_type<std::decay_t<decltype(x)>>, x}; }, v);
 }
 
 // An overloaded function's implementation result (a union) as the union the chosen overload
@@ -2818,7 +2822,7 @@ SNAKEHEAD_INLINE decltype(auto) value_of(const Optional<T>& v)
     else if constexpr (is_variant_v<T>)
         return union_cast<T>(v);
     else
-        return (*std::get_if<0>(&v));
+        return (*snakehead::get_if<0>(&v));
 }
 
 // t + u of two fixed tuples: their items joined in order. A pair is a std::pair in the
@@ -2834,12 +2838,12 @@ auto tuple_concat(const A& a, const B& b)
 }
 
 // A field narrowed by isinstance(), read again where it is used: whether it still holds member
-// K, which the generated code tests before it reads it (*std::get_if<K>). A call since the test
+// K, which the generated code tests before it reads it (*snakehead::get_if<K>). A call since the test
 // may have stored another member (Python's typing does not see it): false, a TypeError pending
 // (SPEC.md 4.3 row 10), "field 'n' of 'C': expected T, got U" (where, expected, names: as
 // union_holds's).
 template <std::size_t K, class... Ts>
-SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool holds_member(const std::variant<Ts...>& v, const char* where, const char* expected,
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool holds_member(const snakehead::Union<Ts...>& v, const char* where, const char* expected,
                                                                   const char* names)
 {
     if (v.index() != K) [[unlikely]]
@@ -2867,13 +2871,13 @@ SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool holds_value(const Optional<
 // not check it): "f() returned U, but the overload chosen for this call gives T".
 // (calls: the TypeError pending, the result the member's zero or null)
 template <std::size_t K, class... Ts>
-SNAKEHEAD_RAISES SNAKEHEAD_INLINE auto overload_member(std::variant<Ts...> v, const char* function, const char* expected, const char* names)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE auto overload_member(snakehead::Union<Ts...> v, const char* function, const char* expected, const char* names)
 {
     if (v.index() != K) [[unlikely]] {
         detail::raise_narrowed_type(detail::NarrowForm::overload, function, expected, names, v.index(), detail::held_object_name(v));
-        return std::variant_alternative_t<K, std::variant<Ts...>>{};
+        return snakehead::union_member_t<K, snakehead::Union<Ts...>>{};
     }
-    return std::move(*std::get_if<K>(&v));
+    return std::move(*snakehead::get_if<K>(&v));
 }
 template <class T>
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE T* overload_not_none(T* p, const char* function, const char* expected)
@@ -3589,7 +3593,7 @@ SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool not_none_or(const member<T>
     return not_none_or(static_cast<const T*>(static_cast<T*>(p)), text);
 }
 template <class T>
-SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool not_none_or(const std::variant<T, std::monostate>& v, const char* text)
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool not_none_or(const snakehead::Union<T, std::monostate>& v, const char* text)
 {
     if (v.index() != 0) [[unlikely]]
         return detail::raise_none_used(text), false;
@@ -3605,14 +3609,14 @@ SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool not_none_or(const fn<F>& f,
 template <class P>
 SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool not_none_key(const P& p) { return not_none_or(p, nullptr); }
 template <class T>
-SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool not_none_attr_ok(const std::variant<T, std::monostate>& v, const char* attr)
+SNAKEHEAD_RAISES [[nodiscard]] SNAKEHEAD_INLINE bool not_none_attr_ok(const snakehead::Union<T, std::monostate>& v, const char* attr)
 {
     if (v.index() != 0) [[unlikely]]
         return detail::raise_no_attribute(nullptr, attr), false;
     return true;
 }
 template <class T>
-SNAKEHEAD_INLINE const T& not_none(const std::variant<T, std::monostate>& v) { return *std::get_if<0>(&v); }
+SNAKEHEAD_INLINE const T& not_none(const snakehead::Union<T, std::monostate>& v) { return *snakehead::get_if<0>(&v); }
 template <class F>
 SNAKEHEAD_INLINE const fn<F>& not_none(const fn<F>& f) { return f; }
 // (a function value, whose call of None is the TypeError)

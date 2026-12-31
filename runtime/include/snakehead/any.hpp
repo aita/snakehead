@@ -276,9 +276,9 @@ inline Any box(const T& v)
 // a union's value, by the member it holds (an element of a tuple: zip_longest's)
 template <class... Ts>
     requires ((requires (const Ts& x) { box(x); }) && ...)
-inline Any box(const std::variant<Ts...>& v)
+inline Any box(const snakehead::Union<Ts...>& v)
 {
-    return std::visit([](const auto& x) { return box(x); }, v);
+    return snakehead::visit([](const auto& x) { return box(x); }, v);
 }
 // A tuple of any length: a tuple of its elements boxed; one of Anys as it is.
 inline Any box(const tuple_of<Any>& xs) { return Any::of_object(&tuple_type, xs.object()); }
@@ -532,9 +532,9 @@ bool outlives_frame(const std::tuple<Ts...>& t)
 }  // namespace detail
 // A union's key: the member it holds.
 template <class... Ts>
-Object* key_args(const std::variant<Ts...>& key)
+Object* key_args(const snakehead::Union<Ts...>& key)
 {
-    return std::visit([](const auto& x) -> Object* {
+    return snakehead::visit([](const auto& x) -> Object* {
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return key_args(Any());
         else
@@ -735,15 +735,15 @@ inline Any exception_value(const BaseException* e)
 // SystemExit.code, as typeshed types it (sys._ExitCode, int | str | None): None for no argument,
 // the argument for one (CPython's SystemExit.__init__). A code that is none of them (a bool, a
 // float, the tuple of several arguments) raises TypeError: the union cannot hold it.
-SNAKEHEAD_RAISES std::variant<Int, str, std::monostate> exception_code(const BaseException* e);
+SNAKEHEAD_RAISES snakehead::Union<Int, str, std::monostate> exception_code(const BaseException* e);
 
 // An OSError's own attributes, as typeshed types them: errno (int | None), strerror (str | None),
 // filename and filename2 (Any); None for one not made from an errno and a text. winerror is an int
 // on Windows, and an AttributeError elsewhere.
 Any os_error_attribute(const BaseException* e, int which);   // 0 to 4, in os_error_'s order
 unsigned os_error_there(const BaseException* e);   // the bits of those that it has
-SNAKEHEAD_RAISES std::variant<Int, std::monostate> os_error_errno(const BaseException* e);
-SNAKEHEAD_RAISES std::variant<str, std::monostate> os_error_strerror(const BaseException* e);
+SNAKEHEAD_RAISES snakehead::Union<Int, std::monostate> os_error_errno(const BaseException* e);
+SNAKEHEAD_RAISES snakehead::Union<str, std::monostate> os_error_strerror(const BaseException* e);
 inline Any os_error_filename(const BaseException* e) { return os_error_attribute(e, 2); }
 inline Any os_error_filename2(const BaseException* e) { return os_error_attribute(e, 3); }
 SNAKEHEAD_RAISES Int os_error_winerror(const BaseException* e);
@@ -996,22 +996,22 @@ SNAKEHEAD_RAISES SNAKEHEAD_INLINE T* narrow_object(U* o)
 
 // x a union, T its member K
 template <std::size_t K, class... Ts>
-SNAKEHEAD_RAISES SNAKEHEAD_INLINE std::variant_alternative_t<K, std::variant<Ts...>> narrow_member(const std::variant<Ts...>& v)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE snakehead::union_member_t<K, snakehead::Union<Ts...>> narrow_member(const snakehead::Union<Ts...>& v)
 {
-    using T = std::variant_alternative_t<K, std::variant<Ts...>>;
+    using T = snakehead::union_member_t<K, snakehead::Union<Ts...>>;
     if (v.index() == K) [[likely]]
-        return std::get<K>(v);
-    detail::narrow_failed(detail::narrow_name<T>(), std::visit([](const auto& m) { return detail::narrow_name_of(m); }, v));
+        return (*snakehead::get_if<K>(&v));
+    detail::narrow_failed(detail::narrow_name<T>(), snakehead::visit([](const auto& m) { return detail::narrow_name_of(m); }, v));
     return T{};
 }
 
 // x a union, T a class related to its member K's (a subclass of it, or a base)
 template <std::size_t K, class T, class... Ts>
-SNAKEHEAD_RAISES SNAKEHEAD_INLINE T* narrow_member_object(const std::variant<Ts...>& v)
+SNAKEHEAD_RAISES SNAKEHEAD_INLINE T* narrow_member_object(const snakehead::Union<Ts...>& v)
 {
-    if (v.index() == K && is<T>(std::get<K>(v))) [[likely]]
-        return static_cast<T*>(std::get<K>(v));
-    detail::narrow_failed(type_short_name(&T::descriptor), std::visit([](const auto& m) { return detail::narrow_name_of(m); }, v));
+    if (v.index() == K && is<T>((*snakehead::get_if<K>(&v)))) [[likely]]
+        return static_cast<T*>((*snakehead::get_if<K>(&v)));
+    detail::narrow_failed(type_short_name(&T::descriptor), snakehead::visit([](const auto& m) { return detail::narrow_name_of(m); }, v));
     return nullptr;
 }
 

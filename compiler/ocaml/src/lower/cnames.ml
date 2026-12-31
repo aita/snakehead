@@ -255,7 +255,7 @@ and cty ?(q = "") (t : ty) =
   | TUnion [ (TVar _ as t); TNone ] -> "snakehead::Optional<" ^ cty ~q t ^ ">"   (* the runtime chooses what holds it *)
   | TUnion ts ->
     need "variant";
-    "std::variant<" ^ String.concat ", " (List.map (function TNone -> "std::monostate" | t -> cty ~q t) ts) ^ ">"
+    "snakehead::Union<" ^ String.concat ", " (List.map (function TNone -> "std::monostate" | t -> cty ~q t) ts) ^ ">"
 
 (* The type of a function's result *)
 and ret_cty ?(q = "") (t : ty) = if t = TNone then "void" else cty ~q t

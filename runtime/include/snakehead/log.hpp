@@ -251,7 +251,7 @@ struct IsTuple<std::pair<A, B>> : std::true_type {};
 template <class T>
 struct IsUnion : std::false_type {};
 template <class... Ts>
-struct IsUnion<std::variant<Ts...>> : std::true_type {};
+struct IsUnion<snakehead::Union<Ts...>> : std::true_type {};
 
 // A value of any type the compiler lets a log call take, as a record keeps it.
 template <class T>
@@ -276,7 +276,7 @@ Value value(Convert& c, const T& x)
     } else if constexpr (std::is_same_v<T, Any>) {
         return c.any(x);
     } else if constexpr (IsUnion<T>::value) {
-        return std::visit([&](const auto& held) { return value(c, held); }, x);
+        return snakehead::visit([&](const auto& held) { return value(c, held); }, x);
     } else if constexpr (IsList<T>::value) {
         if (c.path != nullptr && c.path->holds(x.object()))
             return c.text("<cycle>");
@@ -418,7 +418,7 @@ public:
     // the record written, where only built-in sinks want it; else false, and values() are the record's
     bool written();
     bool dropped() const;   // made while this thread's sink handles a record
-    inline std::variant<dict<str, Any>, std::monostate> finish()
+    inline snakehead::Union<dict<str, Any>, std::monostate> finish()
     {
         if (written())
             return std::monostate{};
@@ -439,7 +439,7 @@ private:
 };
 
 template <class... Ts>
-std::variant<dict<str, Any>, std::monostate> emit(Text logger, Int level, Text msg, Text keys, Text file, Int line, Text func, const Ts&... xs)
+snakehead::Union<dict<str, Any>, std::monostate> emit(Text logger, Int level, Text msg, Text keys, Text file, Int line, Text func, const Ts&... xs)
 {
     Call call(logger, level, msg, keys, file, line, func);
     if (call.dropped())
@@ -453,7 +453,7 @@ std::variant<dict<str, Any>, std::monostate> emit(Text logger, Int level, Text m
 
 // The same on a Logger, whose own values come after the call's.
 template <class... Ts>
-std::variant<dict<str, Any>, std::monostate> emit_bound(const dict<str, Any>& bound, Text logger, Int level, Text msg, Text keys, Text file, Int line,
+snakehead::Union<dict<str, Any>, std::monostate> emit_bound(const dict<str, Any>& bound, Text logger, Int level, Text msg, Text keys, Text file, Int line,
                                                         Text func, const Ts&... xs)
 {
     Call call(logger, level, msg, keys, file, line, func);

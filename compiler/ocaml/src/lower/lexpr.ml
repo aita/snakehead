@@ -208,7 +208,7 @@ let none_pointer = C.Lined (C.mark_none, C.Id "nullptr")
 
 (* The address of member [k] of the union [c], of the type [t], which holds it *)
 let held_member (t : ty) k c =
-  let read = C.Call (C.Id (Printf.sprintf "std::get_if<%d>" k), [ C.Un ("&", c) ]) in
+  let read = C.Call (C.Id (Printf.sprintf "snakehead::get_if<%d>" k), [ C.Un ("&", c) ]) in
   match t with
   | TUnion [ other; TNone ] when other <> TNone && k = 0 -> C.Lined (C.mark_optional, read)
   | _ -> read
@@ -906,7 +906,7 @@ let method_cpp_name (m : meth) =
    call; a returned one is copied into a snakehead::str (SPEC.md 5.2 B8). A list or a function value
    crosses as itself: the host keeps it only through a Handle, a root tracer or a traced field. *)
 (* `X | None` of a value type X (int, float, bool, a fixed-width type, str): std::optional of X's
-   host form in the host's signature, std::variant<X, std::monostate> in generated code; an
+   host form in the host's signature, snakehead::Union<X, std::monostate> in generated code; an
    object's `T | None` is a pointer that may be null on both sides (COMPILER.md "Unions"). *)
 let host_optional_value = function
   | TUnion [ (TInt | TFloat | TBool | TStr | TFixed _); TNone ] -> true
@@ -1263,7 +1263,7 @@ let box_value (x : expr) ((c : C.expr), k) =
   | TIter _ | TGen _ -> C.Call (C.Id "snakehead::dyn::from_iterator", [ c ])
   | TUnion _ when is_union x.ty ->
     (* the member it holds, boxed (std::monostate is None) *)
-    C.Call (C.Id "std::visit", [ C.Id (Printf.sprintf "[](const auto& v) { return snakehead::%s(v); }" (if Dyn_conv.has_typed_list x.ty then "dyn::boxed" else "box")); c ])
+    C.Call (C.Id "snakehead::visit", [ C.Id (Printf.sprintf "[](const auto& v) { return snakehead::%s(v); }" (if Dyn_conv.has_typed_list x.ty then "dyn::boxed" else "box")); c ])
   (* a list of tuples of dynamic code: a copy, each tuple one of Anys, as the VM's *)
   | TList (TTuple _ | TEnum _) -> C.Call (C.Id "snakehead::dyn::box_copy", [ c ])
   | TTuple _ when Dyn_conv.has_typed_list x.ty -> C.Call (C.Id "snakehead::dyn::boxed", [ c ])
@@ -1875,7 +1875,7 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
     let pre, c = lexpr fx sx x in
     let t = cty e.ty in
     need "type_traits";
-    (pre, C.Call (C.Id "std::visit", [ C.Id (Printf.sprintf "[](const auto& x) { return %s{std::in_place_type<std::decay_t<decltype(x)>>, x}; }" t); c ]), KNone)
+    (pre, C.Call (C.Id "snakehead::visit", [ C.Id (Printf.sprintf "[](const auto& x) { return %s{std::in_place_type<std::decay_t<decltype(x)>>, x}; }" t); c ]), KNone)
   | ToUnion (k, x) when open_optional e.ty <> None ->
     let of_ name = C.Id (Printf.sprintf "snakehead::%s<%s>" name (cty (Option.get (open_optional e.ty)))) in
     let pre, c = lexpr fx sx x in

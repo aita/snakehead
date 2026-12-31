@@ -721,7 +721,7 @@ type scope = { mutable names : string list; mutable rest : C.stmt list; around :
 
 (* Functions of the runtime that may take any room but run no code of the program's or a host's (read one by one:
    any.hpp, builtins.hpp, int.hpp, str.hpp), so that no collection runs in them *)
-let runs_nothing = [ "snakehead::RangeLoop"; "snakehead::str"; "std::get_if"; "snakehead::format_int"; "snakehead::int_text";
+let runs_nothing = [ "snakehead::RangeLoop"; "snakehead::str"; "snakehead::get_if"; "snakehead::format_int"; "snakehead::int_text";
                      "snakehead::exception_with"; "snakehead::box"; "snakehead::unreachable"; "snakehead::parse_int"; "snakehead::ipow" ]
 
 let without_frame ~slotted ~kept ~pointer ~in_place ~(params : string list) (body : C.stmt list) : C.stmt list option =
@@ -1007,7 +1007,7 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
         | C.Call (C.Dot (_, ("code_at" | "code_unchecked" | "code" | "at_asked" | "unchecked_asked" | "size_asked" | "unshared" | "look" | "each_asked")), _)
         | C.Call (C.Id "snakehead::text_has", _) -> []
         (* (a member of a union read, by the union's address: a value class's fields are not assigned) *)
-        | C.Call (C.Id f, _) when starts "std::get_if<" f -> []
+        | C.Call (C.Id f, _) when starts "snakehead::get_if<" f -> []
         | C.Call (C.Dot (C.Id v, _), xs) when in_place v -> v :: List.concat_map named xs
         (* a generator's next, a host's method, a loop's next over a value of dynamic code *)
         | C.Call (C.Dot (_, "next"), xs) -> List.concat_map named xs

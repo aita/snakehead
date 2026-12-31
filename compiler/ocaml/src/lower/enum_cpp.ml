@@ -159,7 +159,7 @@ and lower_flag src (en : enum_) : C.decl list =
     Printf.sprintf "    return snakehead::flag_name(%s, values, names, %d);" (v64 "c") (List.length en.members);
     "}";
     "";
-    Printf.sprintf "inline std::variant<snakehead::str, std::monostate> enum_name_or_none_(%s c)" n;
+    Printf.sprintf "inline snakehead::Union<snakehead::str, std::monostate> enum_name_or_none_(%s c)" n;
     "{";
     "    std::string name = enum_flag_name_(c);";
     "    if (name.empty())";

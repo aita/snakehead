@@ -219,7 +219,7 @@ struct DcField final : Object {
     bool init = true;
     bool repr = true;
     bool compare = true;
-    std::variant<bool, std::monostate> hash = std::monostate{};
+    snakehead::Union<bool, std::monostate> hash = std::monostate{};
     bool kw_only = false;
     dict<str, Any> metadata;
     inline void trace_fields(Tracer& t) const
@@ -426,7 +426,7 @@ SNAKEHEAD_INLINE R get(const Object* o, const str& name, const Descriptor* t)
     return detail::unbox_as<T>(v);
 }
 
-// reflect.get_optional(o, name, T): R is T | None (a pointer, or a std::variant<T, monostate>)
+// reflect.get_optional(o, name, T): R is T | None (a pointer, or a snakehead::Union<T, monostate>)
 template <class R, class T>
 SNAKEHEAD_INLINE R get_optional(const Object* o, const str& name, const Descriptor* t)
 {

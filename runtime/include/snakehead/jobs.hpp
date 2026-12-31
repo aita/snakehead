@@ -84,14 +84,14 @@ std::tuple<Ts...> send(const std::tuple<Ts...>& t)
 }
 // (by index, not std::visit: see trace_alternatives)
 template <class... Ts, std::size_t... I>
-std::variant<Ts...> send_alternatives(const std::variant<Ts...>& v, std::index_sequence<I...>)
+snakehead::Union<Ts...> send_alternatives(const snakehead::Union<Ts...>& v, std::index_sequence<I...>)
 {
-    std::variant<Ts...> out;
-    ((v.index() == I ? void(out.template emplace<I>(send(*std::get_if<I>(&v)))) : void()), ...);
+    snakehead::Union<Ts...> out;
+    ((v.index() == I ? void(out.template emplace<I>(send(*snakehead::get_if<I>(&v)))) : void()), ...);
     return out;
 }
 template <class... Ts>
-std::variant<Ts...> send(const std::variant<Ts...>& v)
+snakehead::Union<Ts...> send(const snakehead::Union<Ts...>& v)
 {
     return send_alternatives(v, std::index_sequence_for<Ts...>{});
 }
@@ -125,7 +125,7 @@ struct is_sendable<std::pair<A, B>> : std::bool_constant<is_sendable<A>::value &
 template <class... Ts>
 struct is_sendable<std::tuple<Ts...>> : std::bool_constant<(is_sendable<Ts>::value && ...)> {};
 template <class... Ts>
-struct is_sendable<std::variant<Ts...>> : std::bool_constant<(is_sendable<Ts>::value && ...)> {};
+struct is_sendable<snakehead::Union<Ts...>> : std::bool_constant<(is_sendable<Ts>::value && ...)> {};
 template <class T>
 struct is_sendable<tuple_of<T>> : is_sendable<T> {};
 }  // namespace detail

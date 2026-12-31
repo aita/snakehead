@@ -1276,9 +1276,9 @@ SNAKEHEAD_RAISES Library* dlopen()
     return detail::open_library(T, nullptr);
 }
 template <const LibraryType& T>
-SNAKEHEAD_RAISES Library* dlopen(const std::variant<str, std::monostate>& path)
+SNAKEHEAD_RAISES Library* dlopen(const snakehead::Union<str, std::monostate>& path)
 {
-    const str* p = std::get_if<str>(&path);
+    const str* p = snakehead::get_if<str>(&path);
     return p != nullptr ? dlopen<T>(*p) : dlopen<T>();
 }
 // ffi.dlclose(lib): nothing the second time

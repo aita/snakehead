@@ -63,7 +63,7 @@ SNAKEHEAD_INLINE bool same_float(T a, T b)
 template <class T>
 inline constexpr bool union_with_float = false;
 template <class... Ts>
-inline constexpr bool union_with_float<std::variant<Ts...>> = (std::is_same_v<Ts, double> || ...);
+inline constexpr bool union_with_float<snakehead::Union<Ts...>> = (std::is_same_v<Ts, double> || ...);
 // == of two items of a container whose type compares by its C++ ==, and a float among them, or in a tuple, as above
 template <class T>
 SNAKEHEAD_INLINE bool same_item(const T& a, const T& b)
@@ -77,7 +77,7 @@ SNAKEHEAD_INLINE bool same_item(const T& a, const T& b)
     else if constexpr (std::is_same_v<T, std::optional<double>>)
         return a == b || (a && b && same_float(*a, *b));
     else if constexpr (union_with_float<T>) {
-        const double *x = std::get_if<double>(&a), *y = std::get_if<double>(&b);
+        const double *x = snakehead::get_if<double>(&a), *y = snakehead::get_if<double>(&b);
         return a == b || (x != nullptr && y != nullptr && same_float(*x, *y));
     } else
         return a == b;
@@ -184,8 +184,8 @@ struct Unfilled<std::pair<A, B>> {
     static SNAKEHEAD_INLINE std::pair<A, B> make() { return {Unfilled<A>::make(), Unfilled<B>::make()}; }
 };
 template <class T, class... Ts>
-struct Unfilled<std::variant<T, Ts...>> {
-    static SNAKEHEAD_INLINE std::variant<T, Ts...> make() { return std::variant<T, Ts...>(std::in_place_index<0>, Unfilled<T>::make()); }
+struct Unfilled<snakehead::Union<T, Ts...>> {
+    static SNAKEHEAD_INLINE snakehead::Union<T, Ts...> make() { return snakehead::Union<T, Ts...>(std::in_place_index<0>, Unfilled<T>::make()); }
 };
 }  // namespace detail
 // The value of a variable of type T until an operation gives it one (list::item): a container with no

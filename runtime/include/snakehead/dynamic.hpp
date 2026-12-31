@@ -463,7 +463,7 @@ concept ReadOfAny = (std::is_pointer_v<T> && requires { std::remove_pointer_t<T>
 template <class V, std::size_t I = 0>
 V to_union(const Any& a, const char* type)
 {
-    if constexpr (I == std::variant_size_v<V>) {
+    if constexpr (I == snakehead::union_size_v<V>) {
         // a bool where an int is a member, an int where a float is one
         if constexpr (requires { V(std::in_place_type<Int>, Int()); })
             if (a.kind() == Kind::Bool)
@@ -473,7 +473,7 @@ V to_union(const Any& a, const char* type)
                 return V(std::in_place_type<double>, to_float(a));
         return expected(a, type), unfilled<V>();
     } else {
-        using T = std::variant_alternative_t<I, V>;
+        using T = snakehead::union_member_t<I, V>;
         if constexpr (ReadOfAny<T>)   // (a Protocol's wrapper is made of no Any)
             if (AnyTo<T>::fits(a))
                 return V(std::in_place_index<I>, AnyTo<T>::get(a));
@@ -518,12 +518,12 @@ template <class E>
     requires (std::is_enum_v<E>)
 bool item_from(const Any& x, E& out) { return is_enum<E>(x) && (out = to_enum<E>(x, ""), true); }
 template <ReadOfAny... Ts>
-bool item_from(const Any& x, std::variant<Ts...>& out)
+bool item_from(const Any& x, snakehead::Union<Ts...>& out)
 {
     const Kind k = x.kind();   // (a bool as an int, an int as a float: to_union)
     if (!((AnyTo<Ts>::fits(x) || (k == Kind::Bool && std::is_same_v<Ts, Int>) || (k == Kind::Int && std::is_same_v<Ts, double>)) || ...))
         return false;
-    out = to_union<std::variant<Ts...>>(x, "");
+    out = to_union<snakehead::Union<Ts...>>(x, "");
     return true;
 }
 template <BoxedValue C>
@@ -655,10 +655,10 @@ struct Boxed<std::pair<A, B>> {
     }
 };
 template <class... Ts>
-struct Boxed<std::variant<Ts...>> {
-    static Any of(const std::variant<Ts...>& v)
+struct Boxed<snakehead::Union<Ts...>> {
+    static Any of(const snakehead::Union<Ts...>& v)
     {
-        return std::visit([](const auto& x) { return boxed(x); }, v);
+        return snakehead::visit([](const auto& x) { return boxed(x); }, v);
     }
 };
 }  // namespace boxing
@@ -835,7 +835,7 @@ struct HeldText {
     }
 };
 template <class... Ts>
-struct HeldText<std::variant<Ts...>> {
+struct HeldText<snakehead::Union<Ts...>> {
     static std::string of()
     {
         std::string s;
@@ -1353,8 +1353,8 @@ bool same_item(const Any& a, [[maybe_unused]] const T& typed)
         return a.type() == &float_type;
     else if constexpr (std::is_same_v<T, Int>)
         return a.type() == &int_type;
-    else if constexpr (requires(const T& v) { v.index(); std::variant_size<T>::value; })
-        return std::visit([&](const auto& x) { return same_item(a, x); }, typed);
+    else if constexpr (union_size_v<T> != 0)
+        return snakehead::visit([&](const auto& x) { return same_item(a, x); }, typed);
     else
         return true;
 }
@@ -1418,10 +1418,10 @@ struct Lending<std::pair<A, B>> {
     }
 };
 template <class... Ts>
-struct Lending<std::variant<Ts...>> {
-    static void of(const Any& a, const std::variant<Ts...>& typed, Given how)
+struct Lending<snakehead::Union<Ts...>> {
+    static void of(const Any& a, const snakehead::Union<Ts...>& typed, Given how)
     {
-        std::visit([&](const auto& x) { lend_all(a, x, how); }, typed);
+        snakehead::visit([&](const auto& x) { lend_all(a, x, how); }, typed);
     }
 };
 // a converted by f, and lent
@@ -2922,23 +2922,23 @@ SNAKEHEAD_EXPORT namespace snakehead {
 // (SPEC.md 3.2), whose member is its type, so that an int stays an int. An operand here is one, a double or
 // an Int. Two floats first, inline; what is left goes to dynamic code's own operation, which ends with a safe
 // point of its own as those above do.
-using Num = std::variant<double, Int>;
+using Num = snakehead::Union<double, Int>;
 
 namespace num {
 SNAKEHEAD_INLINE bool is_float(double) { return true; }
 SNAKEHEAD_INLINE bool is_float(Int) { return false; }
 SNAKEHEAD_INLINE bool is_float(const Num& a) { return a.index() == 0; }
 // (one that may be None too)
-using MaybeNum = std::variant<double, Int, std::monostate>;
+using MaybeNum = snakehead::Union<double, Int, std::monostate>;
 SNAKEHEAD_INLINE bool is_float(const MaybeNum& a) { return a.index() == 0; }
-SNAKEHEAD_INLINE double float_in(const MaybeNum& a) { return *std::get_if<0>(&a); }
+SNAKEHEAD_INLINE double float_in(const MaybeNum& a) { return *snakehead::get_if<0>(&a); }
 SNAKEHEAD_INLINE Any any(const MaybeNum& a) { return box(a); }
 SNAKEHEAD_INLINE double float_in(double a) { return a; }
 SNAKEHEAD_INLINE double float_in(Int) { return 0.0; }
-SNAKEHEAD_INLINE double float_in(const Num& a) { return *std::get_if<0>(&a); }
+SNAKEHEAD_INLINE double float_in(const Num& a) { return *snakehead::get_if<0>(&a); }
 SNAKEHEAD_INLINE Int int_in(double) { return Int(); }
 SNAKEHEAD_INLINE Int int_in(Int a) { return a; }
-SNAKEHEAD_INLINE Int int_in(const Num& a) { return *std::get_if<1>(&a); }
+SNAKEHEAD_INLINE Int int_in(const Num& a) { return *snakehead::get_if<1>(&a); }
 SNAKEHEAD_INLINE Any any(double a) { return Any::of_float(a); }
 SNAKEHEAD_INLINE Any any(Int a) { return Any::of_int(a); }
 SNAKEHEAD_INLINE Any any(const Num& a) { return is_float(a) ? Any::of_float(float_in(a)) : Any::of_int(int_in(a)); }
@@ -3064,7 +3064,7 @@ SNAKEHEAD_INLINE Num pow(const Num& a, Int b)
 SNAKEHEAD_INLINE Num neg(const Num& a) { return is_float(a) ? Num(-float_in(a)) : of_any(dyn::neg(any(a))); }
 SNAKEHEAD_INLINE Num absolute(const Num& a) { return is_float(a) ? Num(std::fabs(float_in(a))) : of_any(dyn::absolute(any(a))); }
 SNAKEHEAD_INLINE double to_float(const Num& a) { return is_float(a) ? float_in(a) : float_of_int(int_in(a)); }
-SNAKEHEAD_INLINE bool truth(const MaybeNum& a) { return is_float(a) ? float_in(a) != 0.0 : a.index() == 1 && std::get_if<1>(&a)->sign() != 0; }
+SNAKEHEAD_INLINE bool truth(const MaybeNum& a) { return is_float(a) ? float_in(a) != 0.0 : a.index() == 1 && snakehead::get_if<1>(&a)->sign() != 0; }
 SNAKEHEAD_INLINE Num neg(const MaybeNum& a) { return is_float(a) ? Num(-float_in(a)) : of_any(dyn::neg(any(a))); }
 SNAKEHEAD_INLINE Num absolute(const MaybeNum& a) { return is_float(a) ? Num(std::fabs(float_in(a))) : of_any(dyn::absolute(any(a))); }
 SNAKEHEAD_INLINE bool truth(const Num& a) { return is_float(a) ? float_in(a) != 0.0 : int_in(a).sign() != 0; }
@@ -3098,9 +3098,9 @@ SNK_NUM_COMPARE(ge, Ge, >=)
 // What the quick way through a function (compiler/ocaml/src/lower/twin.ml) has for an int | float: the Any of it, and back
 namespace dyn {
 SNAKEHEAD_INLINE Any quick_boxed(const Num& a) { return num::any(a); }
-SNAKEHEAD_INLINE Any quick_boxed(const num::MaybeNum& a) { return a.index() == 0 ? Any::of_float(*std::get_if<0>(&a)) : a.index() == 1 ? Any::of_int(*std::get_if<1>(&a)) : Any(); }
-SNAKEHEAD_INLINE Any quick_boxed(const Optional<double>& a) { return a.index() == 0 ? Any::of_float(*std::get_if<0>(&a)) : Any(); }
-SNAKEHEAD_INLINE Any quick_boxed(const Optional<Int>& a) { return a.index() == 0 ? Any::of_int(*std::get_if<0>(&a)) : Any(); }
+SNAKEHEAD_INLINE Any quick_boxed(const num::MaybeNum& a) { return a.index() == 0 ? Any::of_float(*snakehead::get_if<0>(&a)) : a.index() == 1 ? Any::of_int(*snakehead::get_if<1>(&a)) : Any(); }
+SNAKEHEAD_INLINE Any quick_boxed(const Optional<double>& a) { return a.index() == 0 ? Any::of_float(*snakehead::get_if<0>(&a)) : Any(); }
+SNAKEHEAD_INLINE Any quick_boxed(const Optional<Int>& a) { return a.index() == 0 ? Any::of_int(*snakehead::get_if<0>(&a)) : Any(); }
 SNAKEHEAD_INLINE bool quick_number(const Any& a) { return a.type() == &float_type || a.type() == &int_type; }
 SNAKEHEAD_INLINE Num quick_num(double a) { return Num(a); }
 SNAKEHEAD_INLINE Num quick_num(Int a) { return Num(a); }

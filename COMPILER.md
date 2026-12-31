@@ -167,6 +167,7 @@ experiment (made to measure, not a part of a release); dropped.
 | `memoryview` and `mmap`: files and arrays in place (built); `Span` (proposed) | built in part | [docs/design/span.md](docs/design/span.md) |
 | Programs where speed is the point: spans, unchecked code, parallel loops, SIMD, GPU kernels | built in part | [docs/design/performance.md](docs/design/performance.md) |
 | A str's UTF-8 as a `memoryview`: an earlier proposal with a trial | proposed | [docs/design/memoryview.md](docs/design/memoryview.md) |
+| A type of the runtime's own in place of `std::variant`: what it gives, measured | experiment | [docs/design/variant-experiment.md](docs/design/variant-experiment.md) |
 | `utf8_view`: a str read as its UTF-8 bytes (recommended: not now) | proposed | [docs/design/utf8-view.md](docs/design/utf8-view.md) |
 
 ## Titles inside a section

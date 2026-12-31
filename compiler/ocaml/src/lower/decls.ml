@@ -2055,9 +2055,9 @@ let lower_module ?entry ?runner ?(program_file = "") ?(hand_written_main = false
       need "variant";
       let helper name f none =
         [ "template <class... Ts>";
-          Printf.sprintf "std::string %s(const std::variant<Ts...>& v)" name;
+          Printf.sprintf "std::string %s(const snakehead::Union<Ts...>& v)" name;
           "{";
-          "    return std::visit([](const auto& x) -> std::string {";
+          "    return snakehead::visit([](const auto& x) -> std::string {";
           Printf.sprintf "        using snakehead::%s;" f;
           "        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)";
           Printf.sprintf "            return \"%s\";" none;

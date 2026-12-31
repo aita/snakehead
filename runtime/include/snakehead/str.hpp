@@ -445,20 +445,20 @@ template <class T, class... Ts>
 concept holds_str = (std::is_same_v<Ts, str> || ...) && (std::is_same_v<T, str> || std::is_array_v<T>);
 template <class T, class... Ts>
     requires holds_str<T, Ts...>
-SNAKEHEAD_INLINE bool operator==(const std::variant<Ts...>& v, const T& s)
+SNAKEHEAD_INLINE bool operator==(const snakehead::Union<Ts...>& v, const T& s)
 {
-    const str* const held = std::get_if<str>(&v);
+    const str* const held = snakehead::get_if<str>(&v);
     return held != nullptr && *held == s;
 }
 template <class T, class... Ts>
     requires holds_str<T, Ts...>
-SNAKEHEAD_INLINE bool operator!=(const std::variant<Ts...>& v, const T& s) { return !(v == s); }
+SNAKEHEAD_INLINE bool operator!=(const snakehead::Union<Ts...>& v, const T& s) { return !(v == s); }
 template <class T, class... Ts>
     requires holds_str<T, Ts...>
-SNAKEHEAD_INLINE bool operator==(const T& s, const std::variant<Ts...>& v) { return v == s; }
+SNAKEHEAD_INLINE bool operator==(const T& s, const snakehead::Union<Ts...>& v) { return v == s; }
 template <class T, class... Ts>
     requires holds_str<T, Ts...>
-SNAKEHEAD_INLINE bool operator!=(const T& s, const std::variant<Ts...>& v) { return !(v == s); }
+SNAKEHEAD_INLINE bool operator!=(const T& s, const snakehead::Union<Ts...>& v) { return !(v == s); }
 // c in "abc", of a literal: no str is made of it; one ASCII character, the usual case, is looked
 // for by its byte. The second form takes a code point (s[i] in "abc").
 template <std::size_t N>
@@ -838,7 +838,7 @@ inline constexpr bool key_runs_code<Int> = false;
 template <>
 inline constexpr bool key_runs_code<str> = false;
 template <class... Ts>
-inline constexpr bool key_runs_code<std::variant<Ts...>> = (key_runs_code<Ts> || ...);
+inline constexpr bool key_runs_code<snakehead::Union<Ts...>> = (key_runs_code<Ts> || ...);
 template <>
 inline constexpr bool key_runs_code<std::monostate> = false;
 template <class A, class B>
@@ -870,9 +870,9 @@ template <class A, class B>
 inline constexpr bool one_family = !std::is_same_v<A, B> && !std::is_void_v<eq_family_t<A>> && std::is_same_v<eq_family_t<A>, eq_family_t<B>>;
 // f(x, y) of two members of one family; false for others
 template <class F, class... Ts>
-bool of_family(const std::variant<Ts...>& a, const std::variant<Ts...>& b, F f)
+bool of_family(const snakehead::Union<Ts...>& a, const snakehead::Union<Ts...>& b, F f)
 {
-    return std::visit([&](const auto& x, const auto& y) -> bool {
+    return snakehead::visit([&](const auto& x, const auto& y) -> bool {
         using X = std::decay_t<decltype(x)>;
         using Y = std::decay_t<decltype(y)>;
         if constexpr (one_family<X, Y>)
@@ -883,9 +883,9 @@ bool of_family(const std::variant<Ts...>& a, const std::variant<Ts...>& b, F f)
 }
 }  // namespace detail
 template <class... Ts>
-std::uint64_t hash_key(const std::variant<Ts...>& v)
+std::uint64_t hash_key(const snakehead::Union<Ts...>& v)
 {
-    return std::visit([&](const auto& x) -> std::uint64_t {
+    return snakehead::visit([&](const auto& x) -> std::uint64_t {
         if constexpr (std::is_void_v<detail::eq_family_t<std::decay_t<decltype(x)>>>)
             return hash_key(x) ^ v.index();
         else
@@ -893,12 +893,12 @@ std::uint64_t hash_key(const std::variant<Ts...>& v)
     }, v);
 }
 template <class... Ts>
-bool key_equal(const std::variant<Ts...>& a, const std::variant<Ts...>& b)
+bool key_equal(const snakehead::Union<Ts...>& a, const snakehead::Union<Ts...>& b)
 {
     if (a.index() != b.index())
         return detail::of_family(a, b, [](auto* x, auto* y) { return key_equal(x, y); });
-    return std::visit([&](const auto& x) -> bool {
-        return key_equal(x, *std::get_if<std::decay_t<decltype(x)>>(&b));
+    return snakehead::visit([&](const auto& x) -> bool {
+        return key_equal(x, *snakehead::get_if<std::decay_t<decltype(x)>>(&b));
     }, a);
 }
 
@@ -1086,7 +1086,7 @@ std::string to_text(const std::pair<A, B>& p);
 template <class... Ts>
 std::string to_text(const std::tuple<Ts...>& t);
 template <class... Ts>
-std::string to_text(const std::variant<Ts...>& v);
+std::string to_text(const snakehead::Union<Ts...>& v);
 template <class T>
 std::string to_text(const tuple_of<T>& xs);
 
@@ -1131,7 +1131,7 @@ inline std::int64_t flag_invert(std::int64_t v, std::int64_t mask)
 inline std::string repr_text(const str& s) { return repr(s).text(); }
 // a union element: its member's (an Enum's found next to it)
 template <class... Ts>
-std::string repr_text(const std::variant<Ts...>& v);
+std::string repr_text(const snakehead::Union<Ts...>& v);
 template <class T>
 std::string repr_text(const T& v)
 {
@@ -1142,9 +1142,9 @@ std::string repr_text(const T& v)
 }
 
 template <class... Ts>
-std::string repr_text(const std::variant<Ts...>& v)
+std::string repr_text(const snakehead::Union<Ts...>& v)
 {
-    return std::visit([](const auto& x) -> std::string {
+    return snakehead::visit([](const auto& x) -> std::string {
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -1175,9 +1175,9 @@ std::string str_text(const T& v)
 
 // a union (a type parameter's, in generic code): its member's
 template <class... Ts>
-std::string to_text(const std::variant<Ts...>& v)
+std::string to_text(const snakehead::Union<Ts...>& v)
 {
-    return std::visit([](const auto& x) -> std::string {
+    return snakehead::visit([](const auto& x) -> std::string {
         if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
             return "None";
         else
@@ -1531,21 +1531,21 @@ void print_stderr_in_turn_with(const S& sep, const E& end, const Args&... args)
 
 // A host function's `X | None` of a value type X (int, float, bool, a fixed-width type, str) is
 // std::optional of X's host form in its C++ signature (std::int64_t for an int, std::string_view
-// for a str, valid for the call), where generated code holds std::variant<X, std::monostate>:
+// for a str, valid for the call), where generated code holds snakehead::Union<X, std::monostate>:
 // host_optional converts an argument, host_unoptional<V> a result (a str copied).
 template <class T>
-SNAKEHEAD_INLINE auto host_optional(const std::variant<T, std::monostate>& v)
+SNAKEHEAD_INLINE auto host_optional(const snakehead::Union<T, std::monostate>& v)
 {
     if constexpr (std::is_same_v<T, Int>) {
-        if (const Int* x = std::get_if<0>(&v))
+        if (const Int* x = snakehead::get_if<0>(&v))
             return std::optional<std::int64_t>(host_int(*x));
         return std::optional<std::int64_t>();
     } else if constexpr (std::is_same_v<T, str>) {
-        if (const str* x = std::get_if<0>(&v))
+        if (const str* x = snakehead::get_if<0>(&v))
             return std::optional<std::string_view>(x->view());
         return std::optional<std::string_view>();
     } else {
-        if (const T* x = std::get_if<0>(&v))
+        if (const auto x = snakehead::get_if<0>(&v))
             return std::optional<T>(*x);
         return std::optional<T>();
     }
@@ -1553,7 +1553,7 @@ SNAKEHEAD_INLINE auto host_optional(const std::variant<T, std::monostate>& v)
 template <class V, class O>
 SNAKEHEAD_INLINE V host_unoptional(const std::optional<O>& o)
 {
-    using T = std::variant_alternative_t<0, V>;
+    using T = snakehead::union_member_t<0, V>;
     if (!o)
         return V{std::in_place_index<1>};
     if constexpr (std::is_same_v<T, Int>)
