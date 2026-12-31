@@ -119,7 +119,9 @@ let opt_flags ?(engine = false) t =
   | Msvc _, Dev -> [ "/Od"; "/Ob1" ]
   | Msvc _, Release -> [ (if t.small then "/O1" else "/O2"); "/GL" ] @ cpu_flags t
   | (Clang _ | Gcc _ | Emscripten _), Dev -> [ "-O0" ]
-  | (Clang _ | Gcc _ | Emscripten _), Release -> (optimise t :: cpu_flags t) @ (if lto t then [ "-flto=thin" ] else [])
+  | (Clang _ | Gcc _ | Emscripten _), Release -> (optimise t :: cpu_flags t)
+    (* (what the linker leaves out, or makes one, it does by the section) *)
+    @ (if lto t then [ "-flto=thin" ] else match t.kind with (Clang _ | Gcc _) when not Sys.win32 -> [ "-ffunction-sections" ] | _ -> [])
 
 let obj_ext t = match t.kind with Clang _ | Gcc _ | Emscripten _ -> ".o" | Msvc _ -> ".obj"
 
@@ -829,10 +831,11 @@ let link_command ?(note = false) ?cache ?(as_needed = []) t ~libraries ~undefine
        out what nothing refers to, and the symbol table, which only a debugger or a profiler reads (the
        runtime finds its frames without it). A build with debug information keeps both. A section that
        code finds by __start_NAME and __stop_NAME alone, as a host library's registry may, is kept:
-       lld drops it by default. ELF only *)
+       lld drops it by default. Functions of the same code are one where nothing takes their address (safe: all would
+       make `f is g` true of two functions with one body). ELF only *)
     let trim =
       if t.debug || t.profile <> Release || not (Lazy.force elf) then []
-      else (if t.lld <> None && wants_lld t then [ "-Wl,--gc-sections"; "-Wl,-z,nostart-stop-gc" ] else []) @ [ "-Wl,-s" ] in
+      else (if t.lld <> None && wants_lld t then [ "-Wl,--gc-sections"; "-Wl,-z,nostart-stop-gc"; "-Wl,--icf=safe" ] else []) @ [ "-Wl,-s" ] in
     (* the fault report's DbgHelp calls and the hashes' random secret on Windows: the runtime's sources carry
        #pragma comment(lib, "dbghelp.lib") and bcrypt's, which MinGW's GCC does not read *)
     let platform_libs = match t.kind with Gcc _ when Sys.win32 -> [ "-ldbghelp"; "-lbcrypt" ] | _ -> [] in

@@ -246,6 +246,7 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
   (* the header, and the source's files *)
   let in_parts (m : Hir.module_) (h, c) =
     let parts = Cppgen.Split.parts c in
+    let h, parts = if owner m.mod_name = None then Cppgen.Split.hide_closures h parts else (h, parts) in
     let of_header, of_source = if owner m.mod_name = None then Cppgen.Spelling.name_unions ~large:(List.length parts > 1) h parts else ([], []) in
     let named = List.map (fun c -> named m (h, c)) parts in
     let h = with_cstdint (fst (List.hd named)) in

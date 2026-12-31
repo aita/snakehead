@@ -231,7 +231,8 @@ a host with a build of its own that includes a generated header needs the option
   texts and tracebacks included. On x86-64 Linux `print("hi")`, stripped, is 228 KB instead of 279; aobench
   takes 24% longer, and `str()` of an int nearly twice as long. The dev profile stays as it is. Objects are made by one
   function of the runtime's and not in the place, as also in any release build of more than 8 MB of C++ (`Build.shares_cells`),
-  which some 200 bytes at each place make slow to compile and no faster. For
+  which some 200 bytes at each place make slow to compile and no faster. With lld and without debug information a release links with `--icf=safe`: functions of the same
+  code are one where nothing takes their address. For
   the microcontroller boards see [design/consoles.md](design/consoles.md), section 4. What is smaller still changes results,
   so it is asked for by itself: `--int 64` or `32` (SPEC.md 3.3).
 - **`--cpu NAME`** (or `build(cpu="NAME")` in snakehead.build, which `--cpu baseline` overrides) is a release

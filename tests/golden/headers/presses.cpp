@@ -15,6 +15,19 @@ using py::OverflowError, py::ValueError, py::fn, py::none;
 
 constexpr const char* snk_file_ = "presses.py";
 
+// L112: total print(f([1.0, 2.0], 2.0), f(4.0, 0.5)) def errors() -> None:
+struct lambda_closure_0 {
+    double operator()(std::variant<double, list<double>> snk_u_ZuZusnakehead_a0,
+            double snk_u_ZuZusnakehead_a1);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+
+}  // namespace snk::presses
+
+namespace snk::presses {
+
 // L39: def __init__(self, keys: list[str]) -> None:
 SNK_SMALL void Combo::init_(list<str> keys)
 {
