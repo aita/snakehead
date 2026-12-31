@@ -3231,13 +3231,14 @@ let own_params id =
   let ps = params (args_of f) in
   if f.cls <> None && f.kind <> Static then (match ps with _ :: r -> r | [] -> []) else ps
 
-(* Whether the functions of a group can have one signature: as many parameters, all by place and without a default *)
+(* Whether the functions of a group can have one signature: as many parameters, all by place and without a default. (A lambda, which
+   has no hints of its own, takes the types that are expected where it is given) *)
 let plain_group g =
   let ms = Option.value (Hashtbl.find_opt members g) ~default:[] in
   let shape id =
     let f = fn_of id and a = args_of (fn_of id) in
     if a.vararg <> None || a.kwarg <> None || a.kwonlyargs <> [] || a.defaults <> [] || f.gen || f.ext || f.opened || f.u.std
-       || (match f.body with Def _ -> false | _ -> true) || (match f.cls with Some c -> (cls_of c).opaque | None -> false) then None
+       || (match f.body with Module _ -> true | Def _ | Lam _ -> false) || (match f.cls with Some c -> (cls_of c).opaque | None -> false) then None
     else Some (List.length (own_params id)) in
   match List.map shape ms with
   | Some n :: rest when List.for_all (fun x -> x = Some n) rest -> Some (n, ms)
@@ -3347,7 +3348,7 @@ and members_text u depth (l : atom list) =
     let fs = List.filter_map fn_of_atom l in
     (match plain_group (group (List.hd fs)) with
      | Some (n, ms) when List.for_all (fun m -> List.for_all (fun (x : A.arg) -> x.annotation = None) (own_params m)
-                                                 && (match (fn_of m).body with Def d -> d.returns = None | _ -> false)) ms ->
+                                                 && (match (fn_of m).body with Def d -> d.returns = None | Lam _ -> true | Module _ -> false)) ms ->
        let ps = List.init n (fun i -> text u (depth + 1) (slot_set (List.hd fs) i)) in
        let r = text ~bare_none:true u (depth + 1) (slot_set (List.hd fs) (-1)) in
        if List.for_all (fun x -> x <> None) ps && r <> None then
