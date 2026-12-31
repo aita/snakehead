@@ -24,6 +24,7 @@
 
 #include "any.hpp"
 #include "array.hpp"
+#include "builtins.hpp"
 #include "bytes.hpp"
 #include "generators.hpp"
 #include "str.hpp"
