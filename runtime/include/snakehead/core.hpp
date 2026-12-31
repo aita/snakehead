@@ -1058,9 +1058,26 @@ void add_own_roots(RootTracerFn fn, void* data);
 // mark is under way is shaded, so the mark cannot miss it. Generated code stores through it
 // (`o->name = snakehead::shaded(s)`); member<T> fields and the containers' own stores shade inside.
 namespace detail {
+// (by value and out of line: a caller keeps no tracer, and no address of the value, in its frame for it)
+template <class T>
+SNAKEHEAD_COLD void shade_value(T v)
+{
+    Tracer t;
+    trace(t, v);
+}
 template <class T>
 SNAKEHEAD_INLINE const T& only_shaded(const T& v)
 {
+    if constexpr (std::is_pointer_v<T> && std::is_object_v<std::remove_pointer_t<T>>) {
+        if constexpr (std::is_base_of_v<Object, std::remove_cv_t<std::remove_pointer_t<T>>>)
+            snakehead::gc::shade_ref(v);
+        return v;
+    }
+    if constexpr (std::is_trivially_copyable_v<T> && sizeof(T) <= 2 * sizeof(void*)) {
+        if (snakehead::gc::may_mark()) [[unlikely]]
+            shade_value<T>(v);
+        return v;
+    }
     if (snakehead::gc::marking()) [[unlikely]] {
         Tracer t;
         if constexpr (std::is_trivially_copy_constructible_v<T> && sizeof(T) <= 64) {

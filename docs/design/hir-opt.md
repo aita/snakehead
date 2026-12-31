@@ -283,6 +283,34 @@ others +0.0%).
 A chain of five pieces: 1174 instructions to 494 (-58%). `len(b"some bytes")` 200 times 200 times in the
 VM, start included: 59.5 M to 18.3 M.
 
+### literals (built)
+
+A list, a set or a dict of constants, written where it is looked into, is not made: `k in {1, 3, 6}`, `w not in ["a", "b"]`, `{"n": 1, "e": 2}[k]`,
+`{...}.get(k)` and `{...}.get(k, x)`. `k` is compared with each constant (`in_literals`, `literal_item` and the others of `dict.hpp`; for a local, `or` of `==`).
+
+- **Lemma.** Nothing but the look-up has the container, and what comes out of it is a constant: neither its identity nor its order is to be seen. `==` of
+  ints, strs and floats is what their hashes and `__eq__` say, and runs none of the program's code. `k` is evaluated where it was, once. A key that is
+  missing raises the `KeyError` of `k`.
+- *Preconditions*: at most 64 elements, each an int, a str without a NUL or (in a list or a set) a float; a dict's keys differ, and its values are ints, strs, bools or floats
+  (in dynamic code `None` too); `k` is of the elements' type.
+- **Dynamic code**: a `k` that is a str, a small int or `None` when it runs is compared (`dyn::in_literal_set` and the others). For any other the container is made and
+  looked into as before: its `__hash__` and `__eq__` run in CPython's order, and an unhashable one's `TypeError` is the same.
+- Not a static object made once: it would be a root of the collector, published to the threads, and one for each heap of a job. No object at all is faster too.
+- A container that has a name, is looped over, or holds something that is no constant (`{"+": add}[op]`) is left. The VM has `in` with a local alone; the rest it makes.
+
+Instructions a round, with the loop's own (callgrind, `--release`):
+
+| | before | now |
+|---|---:|---:|
+| `(i & 7) in {1, 3, 6}` | 1357 | 14 |
+| `i & 7 in [1, 3, 6]` | 71 | 14 |
+| `{"n": 1, "e": 2, "s": 3, "w": 4}[w]` | 880 | 34 |
+| the same with `.get(w, 0)` | 1079 | 31 |
+| dynamic: `x in {"n", "s", 3}` | 1637 | 46 |
+| dynamic: `{"n": 1, "e": 2, "s": 3, 5: 4}[x]` | 1732 | 62 |
+
+Tests: `tests/opts/literals.py`, `tests/cases/literals_looked_into.py`, `tests/cases/dynamic_literals_looked_into.py`.
+
 ### probe (built)
 
 - **One lookup.** `d[k] = d.get(k, c) + x` becomes `d.add_or(k, c, x)`, an operation of the runtime's dict, and so

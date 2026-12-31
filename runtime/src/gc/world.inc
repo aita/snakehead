@@ -28,7 +28,7 @@ void abandon_mark(Heap &h, Records &r) noexcept
             PageHeader *pg = detail::page_of(reinterpret_cast<void *>(a));
             std::memset(pg->mark, 0, sizeof pg->mark);
         }
-    h.state.marking = false;
+    detail::set_marking(h, false);
     h.state.partial = nullptr;
 }
 
@@ -673,6 +673,7 @@ void hand_over(Heap &heap) noexcept
     Records &r = *heap.records;
     detail::State &state = heap.state;
     if (state.id == 0) {
+        detail::set_marking(heap, false);
         delete heap.records;
         heap.records = nullptr;
         return;
@@ -843,6 +844,7 @@ void hand_over(Heap &heap) noexcept
         s.released_regions += 1;
         unlock_space(s);
     }
+    detail::set_marking(heap, false);
     state = detail::State{};
     delete heap.records;
     heap.records = nullptr;

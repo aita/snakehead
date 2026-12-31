@@ -3170,6 +3170,112 @@ Any zip_of(Any a, Any b);
 // x in c, x not in c, str(a), repr(a) and format(a)
 bool is_in(Any x, Any c);
 bool is_not_in(Any x, Any c);
+
+// x in {"a", 3}, {"a": 1}[x] and get(x) of dynamic code, whose constants the compiler gives in turn (opt/literals.ml). A str, a small
+// int or None is compared with each and no container is made; for any other x (its __hash__ and __eq__, an unhashable one's
+// TypeError) the container is, and is looked into, as CPython does.
+namespace displays {
+SNAKEHEAD_INLINE Any literal(std::nullptr_t) { return Any(); }
+SNAKEHEAD_INLINE Any literal(none_t) { return Any(); }
+template <std::size_t N>
+SNAKEHEAD_INLINE Any literal(const char (&text)[N]) { return box(str(text)); }
+template <class C>
+    requires(!std::is_array_v<C>)
+SNAKEHEAD_INLINE Any literal(const C& c)
+{
+    if constexpr (std::is_same_v<C, bool> || std::is_same_v<C, double>)
+        return box(c);
+    else
+        return box(Int(c));
+}
+// What x is: a str (text), a small int (number), None, or something else
+enum class Sought : unsigned char { text, number, none, other };
+SNAKEHEAD_INLINE Sought sought(const Any& x, std::string_view& text, std::int64_t& number)
+{
+    if (x.is_none())
+        return Sought::none;
+    if (x.type() == &StrObject::descriptor) {
+        text = str::of_object(static_cast<StrObject*>(x.object_unchecked())).view();
+        return Sought::text;
+    }
+    return quick_small(x, number) ? Sought::number : Sought::other;
+}
+template <std::size_t N>
+SNAKEHEAD_INLINE bool same(Sought s, std::string_view text, std::int64_t, const char (&key)[N])
+{
+    return s == Sought::text && text.size() == N - 1 && std::memcmp(text.data(), key, N - 1) == 0;
+}
+template <class C>
+    requires(!std::is_array_v<C>)
+SNAKEHEAD_INLINE bool same(Sought s, std::string_view, std::int64_t number, const C& key)
+{
+    if constexpr (std::is_same_v<C, Int>)
+        return s == Sought::number && Int(number) == key;
+    else
+        return s == Sought::number && number == static_cast<std::int64_t>(key);
+}
+template <class C, class V, class... More>
+SNAKEHEAD_INLINE bool found(Sought s, std::string_view text, std::int64_t number, Any& out, const C& key, const V& value, const More&... more)
+{
+    if (same(s, text, number, key)) {
+        out = literal(value);
+        return true;
+    }
+    if constexpr (sizeof...(More) != 0)
+        return found(s, text, number, out, more...);
+    else
+        return false;
+}
+enum class Display : unsigned char { list, set, dict };
+// (dynamic.cpp: the container made)
+SNAKEHEAD_RAISES SNAKEHEAD_COLD bool in_display(Display what, Any x, const Any* keys, std::size_t n);
+SNAKEHEAD_RAISES SNAKEHEAD_COLD Any display_item(Any x, const Any* entries, std::size_t n);
+SNAKEHEAD_RAISES SNAKEHEAD_COLD Any display_get(Any x, Any otherwise, const Any* entries, std::size_t n);
+template <Display What, class... C>
+bool in_literals(const Any& x, const C&... keys)
+{
+    std::string_view text;
+    std::int64_t number = 0;
+    const Sought s = sought(x, text, number);
+    if (s == Sought::other) [[unlikely]] {
+        const Any made[] = {literal(keys)...};
+        return in_display(What, x, made, sizeof...(C));
+    }
+    return (... || same(s, text, number, keys));
+}
+}  // namespace displays
+template <class... C>
+SNAKEHEAD_INLINE bool in_literal_list(const Any& x, const C&... keys) { return displays::in_literals<displays::Display::list>(x, keys...); }
+template <class... C>
+SNAKEHEAD_INLINE bool in_literal_set(const Any& x, const C&... keys) { return displays::in_literals<displays::Display::set>(x, keys...); }
+template <class... C>
+SNAKEHEAD_INLINE bool in_literal_dict(const Any& x, const C&... keys) { return displays::in_literals<displays::Display::dict>(x, keys...); }
+template <class... C>
+Any literal_item(const Any& x, const C&... entries)
+{
+    std::string_view text;
+    std::int64_t number = 0;
+    const displays::Sought s = displays::sought(x, text, number);
+    if (Any out; s != displays::Sought::other && displays::found(s, text, number, out, entries...)) [[likely]]
+        return out;
+    const Any made[] = {displays::literal(entries)...};   // (the KeyError too)
+    return displays::display_item(x, made, sizeof...(C));
+}
+template <class T, class... C>
+Any literal_get(const Any& x, const T& otherwise, const C&... entries)
+{
+    std::string_view text;
+    std::int64_t number = 0;
+    const displays::Sought s = displays::sought(x, text, number);
+    if (s != displays::Sought::other) [[likely]] {
+        Any out;
+        return displays::found(s, text, number, out, entries...) ? out : Any(otherwise);
+    }
+    const Any made[] = {displays::literal(entries)...};
+    return displays::display_get(x, Any(otherwise), made, sizeof...(C));
+}
+template <class... C>
+Any literal_get_or_none(const Any& x, const C&... entries) { return literal_get(x, Any(), entries...); }
 Any str_text(Any a);
 Any repr_text(Any a);
 Any plain_text(Any a);

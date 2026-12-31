@@ -124,8 +124,7 @@ void snk_h_top()
     // L31: print(C().m(), {71, 7, 135})
     str m_1 = c_obj.make()->m();  SNK_KEEP(m_1); SNK_CHECK_GC(31);
     py::print(m_1, py::set_constant<Int>({135, 71, 7}));  SNK_DROP(m_1); SNK_CHECK_GC(31);
-    py::print(py::set_constant<Int>({3, 11, 19}).contains(3), py::set_constant<Int>({3, 11, 19}));
-            SNK_CHECK_GC(32);
+    py::print(py::in_literals(3, 3, 11, 19), py::set_constant<Int>({3, 11, 19}));  SNK_CHECK_GC(32);
     {
         auto&& held = list<set<Int>>{py::set_constant<Int>({5, 13, 21}),
                 py::set_constant<Int>({5, 13, 21})};  SNK_KEEP(held); SNK_GC();

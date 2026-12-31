@@ -679,30 +679,24 @@ bool unified_diff::body_2(str& out)
             // L1266: if tag in {'replace', 'delete'}:
             //            for line in a[i1:i2]:
             //                yield '-' + line
-            tmp_18 = py::dyn::run(py::dyn::Op(49), "set_of",
-                    {py::box(str("replace")), py::box(str("delete"))});
+            tmp_18 = py::dyn::in_literal_set(tag, "replace", "delete");
             if (py::raised()) {
                 tstate_2 = 0;
                 return false;
             }
-            tmp_19 = py::dyn::is_in(tag, tmp_18);
-            if (py::raised()) {
-                tstate_2 = 0;
-                return false;
-            }
-            if (tmp_19) {
+            if (tmp_18) {
                 // L1267: for line in a[i1:i2]:
-                tmp_20 = py::dyn::getslice(a, i1, i2, Any());
+                tmp_19 = py::dyn::getslice(a, i1, i2, Any());
                 if (py::raised()) {
                     tstate_2 = 0;
                     return false;
                 }
-                tmp_21 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_20}));
+                tmp_20 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_19}));
                 if (py::raised()) {
                     tstate_2 = 0;
                     return false;
                 }
-                generator_3 = tmp_21;
+                generator_3 = tmp_20;
             case 2:;
                 if (py::region_step(this, tstate_4, hexc_4, [&] { return body_4(out); })) {
                     tstate_2 = 2;
@@ -716,30 +710,24 @@ bool unified_diff::body_2(str& out)
             // L1269: if tag in {'replace', 'insert'}:
             //            for line in b[j1:j2]:
             //                yield '+' + line
-            tmp_24 = py::dyn::run(py::dyn::Op(49), "set_of",
-                    {py::box(str("replace")), py::box(str("insert"))});
+            tmp_23 = py::dyn::in_literal_set(tag, "replace", "insert");
             if (py::raised()) {
                 tstate_2 = 0;
                 return false;
             }
-            tmp_25 = py::dyn::is_in(tag, tmp_24);
-            if (py::raised()) {
-                tstate_2 = 0;
-                return false;
-            }
-            if (tmp_25) {
+            if (tmp_23) {
                 // L1270: for line in b[j1:j2]:
-                tmp_26 = py::dyn::getslice(b, j1, j2, Any());
+                tmp_24 = py::dyn::getslice(b, j1, j2, Any());
                 if (py::raised()) {
                     tstate_2 = 0;
                     return false;
                 }
-                tmp_27 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_26}));
+                tmp_25 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_24}));
                 if (py::raised()) {
                     tstate_2 = 0;
                     return false;
                 }
-                generator_4 = tmp_27;
+                generator_4 = tmp_25;
             case 3:;
                 if (py::region_step(this, tstate_5, hexc_5, [&] { return body_5(out); })) {
                     tstate_2 = 3;
@@ -804,17 +792,17 @@ bool unified_diff::body_4(str& out)
         while (generator_3->next(_dyn_line_1267_16)) {
             line = _dyn_line_1267_16;
             // L1268: yield '-' + line
-            tmp_22 = py::dyn::add(py::box(str("-")), line);
+            tmp_21 = py::dyn::add(py::box(str("-")), line);
             if (py::raised()) {
                 tstate_4 = 0;
                 return false;
             }
-            tmp_23 = py::dyn::to_str(tmp_22);
+            tmp_22 = py::dyn::to_str(tmp_21);
             if (py::raised()) {
                 tstate_4 = 0;
                 return false;
             }
-            out = tmp_23;
+            out = tmp_22;
             tstate_4 = 1;
             return true;
         case 1:;
@@ -840,17 +828,17 @@ bool unified_diff::body_5(str& out)
         while (generator_4->next(_dyn_line_1270_16)) {
             line = _dyn_line_1270_16;
             // L1271: yield '+' + line
-            tmp_28 = py::dyn::add(py::box(str("+")), line);
+            tmp_26 = py::dyn::add(py::box(str("+")), line);
             if (py::raised()) {
                 tstate_5 = 0;
                 return false;
             }
-            tmp_29 = py::dyn::to_str(tmp_28);
+            tmp_27 = py::dyn::to_str(tmp_26);
             if (py::raised()) {
                 tstate_5 = 0;
                 return false;
             }
-            out = tmp_29;
+            out = tmp_27;
             tstate_5 = 1;
             return true;
         case 1:;
@@ -1094,14 +1082,11 @@ bool context_diff::body_1(str& out)
                     }
 
                     {
-                        Any tmp_10 = py::dyn::run(py::dyn::Op(49), "set_of",
-                                {py::box(str("replace")), py::box(str("delete"))});
+                        bool tmp_10 = py::dyn::in_literal_set(snk_h_v_tag_1351_11, "replace",
+                                "delete");
                         if (py::raised())
                             return;
-                        bool tmp_11 = py::dyn::is_in(snk_h_v_tag_1351_11, tmp_10);
-                        if (py::raised())
-                            return;
-                        if (tmp_11) {
+                        if (tmp_10) {
                             snk_h_comp_1351_11 = true;
 
                             break;
@@ -1127,12 +1112,12 @@ bool context_diff::body_1(str& out)
 
             if (snk_h_comp_1351_11) {
                 // L1352: for tag, i1, i2, _, _ in group:
-                tmp_12 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {group}));
+                tmp_11 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {group}));
                 if (py::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                generator_1 = tmp_12;
+                generator_1 = tmp_11;
             case 5:;
                 if (py::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
                     tstate_1 = 5;
@@ -1145,29 +1130,29 @@ bool context_diff::body_1(str& out)
             }
 
             // L1357: file2_range = _format_range_context(first[3], last[4])
-            tmp_19 = py::dyn::getitem(first, py::box(Int(3)));
+            tmp_18 = py::dyn::getitem(first, py::box(Int(3)));
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            tmp_20 = py::dyn::getitem(last, py::box(Int(4)));
+            tmp_19 = py::dyn::getitem(last, py::box(Int(4)));
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            _format_range_context_2 = difflib::_format_range_context(tmp_19, tmp_20);
+            _format_range_context_2 = difflib::_format_range_context(tmp_18, tmp_19);
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
             file2_range = _format_range_context_2;
             // L1358: yield '--- {} ----{}'.format(file2_range, lineterm)
-            tmp_21 = py::dyn::as_str(py::dyn::plain_text(file2_range));
+            tmp_20 = py::dyn::as_str(py::dyn::plain_text(file2_range));
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            out = py::format("--- ", tmp_21, " ----", lineterm);
+            out = py::format("--- ", tmp_20, " ----", lineterm);
             tstate_1 = 6;
             return true;
         case 6:;
@@ -1208,14 +1193,11 @@ bool context_diff::body_1(str& out)
                     }
 
                     {
-                        Any tmp_22 = py::dyn::run(py::dyn::Op(49), "set_of",
-                                {py::box(str("replace")), py::box(str("insert"))});
+                        bool tmp_21 = py::dyn::in_literal_set(snk_h_v_tag_1360_11, "replace",
+                                "insert");
                         if (py::raised())
                             return;
-                        bool tmp_23 = py::dyn::is_in(snk_h_v_tag_1360_11, tmp_22);
-                        if (py::raised())
-                            return;
-                        if (tmp_23) {
+                        if (tmp_21) {
                             snk_h_comp_1360_11 = true;
 
                             break;
@@ -1241,12 +1223,12 @@ bool context_diff::body_1(str& out)
 
             if (snk_h_comp_1360_11) {
                 // L1361: for tag, _, _, j1, j2 in group:
-                tmp_24 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {group}));
+                tmp_22 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {group}));
                 if (py::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                generator_3 = tmp_24;
+                generator_3 = tmp_22;
             case 7:;
                 if (py::region_step(this, tstate_4, hexc_4, [&] { return body_4(out); })) {
                     tstate_1 = 7;
@@ -1296,24 +1278,24 @@ bool context_diff::body_2(str& out)
             // L1353: if tag != 'insert':
             //            for line in a[i1:i2]:
             //                yield prefix[tag] + line
-            tmp_13 = py::dyn::ne(tag, py::box(str("insert")));
+            tmp_12 = py::dyn::ne(tag, py::box(str("insert")));
             if (py::raised()) {
                 tstate_2 = 0;
                 return false;
             }
-            if (tmp_13) {
+            if (tmp_12) {
                 // L1354: for line in a[i1:i2]:
-                tmp_14 = py::dyn::getslice(a, i1, i2, Any());
+                tmp_13 = py::dyn::getslice(a, i1, i2, Any());
                 if (py::raised()) {
                     tstate_2 = 0;
                     return false;
                 }
-                tmp_15 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_14}));
+                tmp_14 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_13}));
                 if (py::raised()) {
                     tstate_2 = 0;
                     return false;
                 }
-                generator_2 = tmp_15;
+                generator_2 = tmp_14;
             case 1:;
                 if (py::region_step(this, tstate_3, hexc_3, [&] { return body_3(out); })) {
                     tstate_2 = 1;
@@ -1342,22 +1324,22 @@ bool context_diff::body_3(str& out)
         while (generator_2->next(_dyn_line_1354_20)) {
             line = _dyn_line_1354_20;
             // L1355: yield prefix[tag] + line
-            tmp_16 = py::dyn::getitem(prefix, tag);
+            tmp_15 = py::dyn::getitem(prefix, tag);
             if (py::raised()) {
                 tstate_3 = 0;
                 return false;
             }
-            tmp_17 = py::dyn::add(tmp_16, line);
+            tmp_16 = py::dyn::add(tmp_15, line);
             if (py::raised()) {
                 tstate_3 = 0;
                 return false;
             }
-            tmp_18 = py::dyn::to_str(tmp_17);
+            tmp_17 = py::dyn::to_str(tmp_16);
             if (py::raised()) {
                 tstate_3 = 0;
                 return false;
             }
-            out = tmp_18;
+            out = tmp_17;
             tstate_3 = 1;
             return true;
         case 1:;
@@ -1404,24 +1386,24 @@ bool context_diff::body_4(str& out)
             // L1362: if tag != 'delete':
             //            for line in b[j1:j2]:
             //                yield prefix[tag] + line
-            tmp_25 = py::dyn::ne(tag, py::box(str("delete")));
+            tmp_23 = py::dyn::ne(tag, py::box(str("delete")));
             if (py::raised()) {
                 tstate_4 = 0;
                 return false;
             }
-            if (tmp_25) {
+            if (tmp_23) {
                 // L1363: for line in b[j1:j2]:
-                tmp_26 = py::dyn::getslice(b, j1, j2, Any());
+                tmp_24 = py::dyn::getslice(b, j1, j2, Any());
                 if (py::raised()) {
                     tstate_4 = 0;
                     return false;
                 }
-                tmp_27 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_26}));
+                tmp_25 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {tmp_24}));
                 if (py::raised()) {
                     tstate_4 = 0;
                     return false;
                 }
-                generator_4 = tmp_27;
+                generator_4 = tmp_25;
             case 1:;
                 if (py::region_step(this, tstate_5, hexc_5, [&] { return body_5(out); })) {
                     tstate_4 = 1;
@@ -1450,22 +1432,22 @@ bool context_diff::body_5(str& out)
         while (generator_4->next(_dyn_line_1363_20)) {
             line = _dyn_line_1363_20;
             // L1364: yield prefix[tag] + line
-            tmp_28 = py::dyn::getitem(prefix, tag);
+            tmp_26 = py::dyn::getitem(prefix, tag);
             if (py::raised()) {
                 tstate_5 = 0;
                 return false;
             }
-            tmp_29 = py::dyn::add(tmp_28, line);
+            tmp_27 = py::dyn::add(tmp_26, line);
             if (py::raised()) {
                 tstate_5 = 0;
                 return false;
             }
-            tmp_30 = py::dyn::to_str(tmp_29);
+            tmp_28 = py::dyn::to_str(tmp_27);
             if (py::raised()) {
                 tstate_5 = 0;
                 return false;
             }
-            out = tmp_30;
+            out = tmp_28;
             tstate_5 = 1;
             return true;
         case 1:;
@@ -3942,29 +3924,29 @@ bool restore::body_1(str& out)
             line = _dyn_line_2176_4;
             // L2177: if line[:2] in prefixes:
             //            yield line[2:]
-            tmp_5 = py::dyn::getslice(line, Any(), py::box(Int(2)), Any());
+            tmp_4 = py::dyn::getslice(line, Any(), py::box(Int(2)), Any());
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            tmp_6 = py::dyn::is_in(tmp_5, prefixes);
+            tmp_5 = py::dyn::is_in(tmp_4, prefixes);
             if (py::raised()) {
                 tstate_1 = 0;
                 return false;
             }
-            if (tmp_6) {
+            if (tmp_5) {
                 // L2178: yield line[2:]
-                tmp_7 = py::dyn::getslice(line, py::box(Int(2)), Any(), Any());
+                tmp_6 = py::dyn::getslice(line, py::box(Int(2)), Any(), Any());
                 if (py::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                tmp_8 = py::dyn::to_str(tmp_7);
+                tmp_7 = py::dyn::to_str(tmp_6);
                 if (py::raised()) {
                     tstate_1 = 0;
                     return false;
                 }
-                out = tmp_8;
+                out = tmp_7;
                 tstate_1 = 1;
                 return true;
             case 1:;
@@ -3987,7 +3969,7 @@ bool restore::body_1(str& out)
 bool restore::snk_h_step(str& out)
 {
     const int resume = state;
-    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out, (Any) tmp_1, (Any) tmp_3);
+    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out, (Any) tmp_2);
     switch (resume) {
     case py::running_state:
         return py::detail::already_running();
@@ -3998,29 +3980,24 @@ bool restore::snk_h_step(str& out)
         SNK_TRY {
             {
                 // L2171: tag = {1: "- ", 2: "+ "}[int(which)]
-                Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",
-                        {py::box(Int(1)), py::box(str("- ")), py::box(Int(2)), py::box(str("+ "))});
-                        SNK_KEEP(tmp_1);
+                Any tmp_1 = py::dyn::literal_item(py::box(which), 1, "- ", 2, "+ ");
                 if (py::raised())
                     return;
-                Any tmp_2 = py::dyn::getitem(tmp_1, py::box(which));
-                if (py::raised())
-                    return;
-                tag = tmp_2;
+                tag = tmp_1;
             }
         } SNK_EXCEPT(KeyError) {
             // L2173: raise ValueError('unknown delta choice (must be 1 or 2): %r'
             //                           % which) from None
-            Any tmp_3 = py::dyn::mod(py::box(str("unknown delta choice (must be 1 or 2): %r")),
-                    py::box(which));  SNK_KEEP(tmp_3);
+            Any tmp_2 = py::dyn::mod(py::box(str("unknown delta choice (must be 1 or 2): %r")),
+                    py::box(which));  SNK_KEEP(tmp_2);
             if (py::raised())
                 return;
-            py::raise(py::with_cause(py::exception_with<ValueError>(tmp_3), nullptr));
+            py::raise(py::with_cause(py::exception_with<ValueError>(tmp_2), nullptr));
         } SNK_END_GUARD  SNK_LEAVE_PASS();
         prefixes = py::box(std::pair<Any, Any>{py::box(str("  ")), tag});
         // L2176: for line in delta:
-        tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {delta}));  SNK_LEAVE_PASS();
-        generator_1 = tmp_4;
+        tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {delta}));  SNK_LEAVE_PASS();
+        generator_1 = tmp_3;
     case 1:;
         if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
             state = 1;
@@ -8673,17 +8650,15 @@ void unified_diff::trace_fields(py::Tracer& t) const
     py::trace(t, this->tmp_18);
     py::trace(t, this->tmp_19);
     py::trace(t, this->tmp_20);
-    py::trace(t, this->tmp_21);
+    py::trace(t, this->tmp_23);
     py::trace(t, this->tmp_24);
     py::trace(t, this->tmp_25);
-    py::trace(t, this->tmp_26);
-    py::trace(t, this->tmp_27);
     py::trace(t, this->tmp_16);
     py::trace(t, this->tmp_17);
+    py::trace(t, this->tmp_21);
     py::trace(t, this->tmp_22);
-    py::trace(t, this->tmp_23);
-    py::trace(t, this->tmp_28);
-    py::trace(t, this->tmp_29);
+    py::trace(t, this->tmp_26);
+    py::trace(t, this->tmp_27);
     py::trace(t, this->SequenceMatcher_get_grouped_opcodes_1);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);
@@ -8779,26 +8754,26 @@ void context_diff::trace_fields(py::Tracer& t) const
     py::trace(t, this->tmp_8);
     py::trace(t, this->_format_range_context_1);
     py::trace(t, this->tmp_9);
-    py::trace(t, this->tmp_12);
+    py::trace(t, this->tmp_11);
+    py::trace(t, this->tmp_18);
     py::trace(t, this->tmp_19);
-    py::trace(t, this->tmp_20);
     py::trace(t, this->_format_range_context_2);
-    py::trace(t, this->tmp_21);
-    py::trace(t, this->tmp_24);
+    py::trace(t, this->tmp_20);
+    py::trace(t, this->tmp_22);
     py::trace(t, this->values_3);
+    py::trace(t, this->tmp_12);
     py::trace(t, this->tmp_13);
     py::trace(t, this->tmp_14);
     py::trace(t, this->tmp_15);
     py::trace(t, this->tmp_16);
     py::trace(t, this->tmp_17);
-    py::trace(t, this->tmp_18);
     py::trace(t, this->values_5);
+    py::trace(t, this->tmp_23);
+    py::trace(t, this->tmp_24);
     py::trace(t, this->tmp_25);
     py::trace(t, this->tmp_26);
     py::trace(t, this->tmp_27);
     py::trace(t, this->tmp_28);
-    py::trace(t, this->tmp_29);
-    py::trace(t, this->tmp_30);
     py::trace(t, this->SequenceMatcher_get_grouped_opcodes_1);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);
@@ -9342,11 +9317,11 @@ void restore::trace_fields(py::Tracer& t) const
     py::trace(t, this->prefixes);
     py::trace(t, this->line);
     py::trace(t, this->_dyn_line_2176_4);
+    py::trace(t, this->tmp_3);
     py::trace(t, this->tmp_4);
     py::trace(t, this->tmp_5);
     py::trace(t, this->tmp_6);
     py::trace(t, this->tmp_7);
-    py::trace(t, this->tmp_8);
     py::trace(t, this->generator_1);
     py::trace(t, this->tstate_1);
     py::trace(t, this->hexc_1);

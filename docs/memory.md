@@ -112,7 +112,11 @@ every heap class
   per step, paced by what was allocated since the last one. Meanwhile the script runs between
   steps: a reference stored into the heap is shaded (Dijkstra's insertion barrier: generated
   stores write `snakehead::shaded(x)`, `member<T>` fields and the containers' own stores shade
-  inside), and new objects start grey. At the mark's end the roots and the generators still
+  inside), and new objects start grey. A store asks one word first, how many heaps of the process have a mark under way
+  (`heaps_marking`, which `set_marking()` alone changes): 0 nearly always, and then nothing is left to do. A count for the process, and no flag for each
+  thread, as another thread may begin or end the mark of a heap: a stopped region's, a job's, or that of a host whose threads take turns. A store of a
+  literal `None` asks nothing. (Against a test of the heap's own flag: Richards -14% time without hints and -8% with them, -6% and -5% instructions; Towers
+  -3 to -4% time; without any test it would be -22%, -13% and -7%.) At the mark's end the roots and the generators still
   alive (their fields change without the barrier) are traced again and the finalizers run;
   what was made during the mark waits for the next one.
 - The sweep is lazy: large objects at once, then the pages a few per step (about one per 4 KiB

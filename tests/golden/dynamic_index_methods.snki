@@ -9,7 +9,7 @@ class Seen: heap
 class ByInt: heap
   def __getitem__(at: int) -> int: may raise IndexError, RecursionError; may allocate
 class ByStr: heap
-  def __getitem__(at: str) -> float: may raise KeyError, RecursionError; may allocate; escapes at
+  def __getitem__(at: str) -> float: may raise KeyError, RecursionError; noalloc; escapes at
 class ByBoth: heap
   def __getitem__(at: tuple[int, int]) -> int: may raise RecursionError; may allocate
   def $ov240___getitem__(at: int) -> str: may raise ValueError, RecursionError; may allocate

@@ -265,6 +265,8 @@ python tests/corpus_test.py --store-entry           # with T7's store entry on (
                                                     # by is the fatal error at the program's end (docs/memory.md)
 python tests/corpus_test.py --stress                # the shadow stack on (SNAKEHEAD_SHADOW_STACK=check) and a whole collection at
                                                     # every safe point (SNAKEHEAD_GC_STRESS), freed cells poisoned (docs/memory.md)
+python tests/corpus_test.py --stress --stress-steps # a few steps of a mark at every safe point instead, and each mark checked by a whole one: the write
+                                                    # barrier's test, as a whole collection never sees a store (SNAKEHEAD_GC_STRESS_STEPS)
 python3 tests/corpus_test.py --cc wasm              # the same under node (where emsdk is: WSL here)
 python tests/runtime_test.py [--sanitize | --tsan] [--store-entry]  # the runtime's C++ tests (tests/runtime); --store-entry
                                                     # also runs store_entry.cpp's containers and its raw-store control

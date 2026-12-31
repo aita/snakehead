@@ -3586,6 +3586,74 @@ std::int64_t first_equal(const list<T>& xs, std::int64_t i, const T& x)
 
 // `x in xs`, xs.index(x), xs.count(x) and xs.remove(x) where the elements compare by their
 // __eq__ (dataclasses); x as the elements' type (a literal None: nullptr)
+// x in {1, 3}, {"a": 1, "b": 2}[x] and get(x), whose constants the compiler gives in turn (opt/literals.ml): x is compared
+// with each key, and no container is made. K: an Int, a str or a double; the constants as the generated code writes them.
+namespace detail {
+template <class C>
+struct LiteralValue {
+    using type = std::conditional_t<std::is_same_v<C, bool> || std::is_same_v<C, double> || std::is_same_v<C, Int>, C, Int>;
+};
+template <std::size_t N>
+struct LiteralValue<char[N]> {
+    using type = str;
+};
+template <>
+struct LiteralValue<str> {
+    using type = str;
+};
+// What is looked for: a literal as the str it is (two arrays of chars would be compared by their addresses)
+template <class K>
+SNAKEHEAD_INLINE const K& literal_sought(const K& x) { return x; }
+template <std::size_t N>
+SNAKEHEAD_INLINE str literal_sought(const char (&x)[N]) { return str(x); }
+// (of the constants K, V, K, V...: what the values are)
+template <class... C>
+using literal_value = typename LiteralValue<std::remove_cvref_t<std::tuple_element_t<1, std::tuple<const C&...>>>>::type;
+// out: the value beside the key x; false where there is none
+template <class T, class K, class C, class V, class... More>
+SNAKEHEAD_INLINE bool literal_found(const K& x, T& out, const C& key, const V& value, const More&... more)
+{
+    if (x == key) {
+        out = T(value);
+        return true;
+    }
+    if constexpr (sizeof...(More) != 0)
+        return literal_found(x, out, more...);
+    else
+        return false;
+}
+}  // namespace detail
+template <class K, class... C>
+bool in_literals(const K& given, const C&... keys)
+{
+    const auto& x = detail::literal_sought(given);
+    return (... || (x == keys));
+}
+template <class K, class... C>
+SNAKEHEAD_RAISES auto literal_item(const K& given, const C&... entries) -> detail::literal_value<C...>
+{
+    const auto& x = detail::literal_sought(given);
+    detail::literal_value<C...> out{};
+    if (!detail::literal_found(x, out, entries...)) [[unlikely]]
+        detail::raise_key_of(typename detail::LiteralValue<std::remove_cvref_t<decltype(x)>>::type(x));
+    return out;
+}
+template <class K, class T, class... C>
+auto literal_get(const K& given, const T& otherwise, const C&... entries) -> detail::literal_value<C...>
+{
+    const auto& x = detail::literal_sought(given);
+    detail::literal_value<C...> out{};
+    return detail::literal_found(x, out, entries...) ? out : detail::literal_value<C...>(otherwise);
+}
+template <class K, class... C>
+auto literal_get_or_none(const K& given, const C&... entries) -> Optional<detail::literal_value<C...>>
+{
+    using V = detail::literal_value<C...>;
+    const auto& x = detail::literal_sought(given);
+    V out{};
+    return detail::literal_found(x, out, entries...) ? some_of<V>(out) : none_of<V>();
+}
+
 template <class T>
 bool py_contains(const list<T>& given, const std::type_identity_t<T>& x)
 {
