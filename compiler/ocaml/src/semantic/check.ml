@@ -18269,7 +18269,9 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
     let order_stmts = (match init_fn with Some i -> i.body | None -> []) @ guard_call in
     (* (a chunk of the REPL runs after all that was typed before it, in whatever order the program has it) *)
     let in_order = not (root && !Class_consts.open_ended) in
-    if order_stmts <> [] && in_order then check_init_order ~cyclic ~read_later:(Early_reads.may_read ~beside m.body) ~defs_at ~tops:(List.map (fun (s : A.stmt) -> s.sloc) m.body) ~mod_name ?init:init_fn order_stmts init_vars;
+    if order_stmts <> [] && in_order then
+      Runtime_calls.keeping_classes (fun () ->
+          check_init_order ~cyclic ~read_later:(Early_reads.may_read ~beside m.body) ~defs_at ~tops:(List.map (fun (s : A.stmt) -> s.sloc) m.body) ~mod_name ?init:init_fn order_stmts init_vars);
     Option.iter (fun (i : func) -> if List.exists (fun (v : var) -> v.vmaybe) init_vars then i.body <- set_flags i.body) init_fn;
     (* a function that rebinds such a variable (`global x`) sets its flag too *)
     let flag_functions = List.exists (fun (v : var) -> v.vmaybe && is_rebound v) init_vars in

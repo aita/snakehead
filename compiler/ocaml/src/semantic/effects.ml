@@ -2261,6 +2261,7 @@ let raises_and_fails (p : program) =
   Hashtbl.reset overrides_cache;
   Hashtbl.reset generated_nodes;
   Hashtbl.reset generated_of;
+  Hashtbl.reset kept_enum_texts;
   texted_enums := List.concat_map (fun (m : module_) ->
       List.filter_map (function IEnum en when en.estr <> None || en.erepr <> None -> Some en | _ -> None) m.items) p.modules;
   note_held_texts (List.map (fun (f : func) -> f.body) funcs @ List.map (fun (m : meth) -> m.mbody) meths);

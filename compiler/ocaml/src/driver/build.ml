@@ -189,7 +189,7 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
   Lowering.Cnames.note_hidden_types ~host:(project.main <> None || project.entry <> None) p;
   Lowering.Shadow.note_finalized !Hir.all_classes;
   Lowering.Known_classes.start ~vars_of:(fun m -> fst (Lowering.Decls.module_vars m)) p;
-  let lowered = List.map (fun (m : Hir.module_) ->
+  let lower (m : Hir.module_) =
       let root = m == p.root in
       if root && project.main = None then Semantic.Restrictions.entry_point ~has_entry:(project.entry <> None) m;
       let out = Syntax.Timing.phase ~m:m.mod_name "lower" (fun () ->
@@ -201,7 +201,28 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
       (* (a module importing itself: no import of its own) *)
       let out = { out with cppm = { out.cppm with imports = List.filter (fun i -> i <> m.mod_name) out.cppm.imports } } in
       let imports = List.filter (fun i -> List.mem i names && i <> m.mod_name) out.cppm.imports in
-      (m, out, imports)) p.modules in
+      (out, imports) in
+  let modules_ = Array.of_list p.modules in
+  (* each module's C++ in full, its parts printed: here, or by processes that share the modules (Workers) *)
+  let rec all ~alone =
+  let workers =
+    if alone || modules || cycles <> [] || !Syntax.Timing.enabled || !Tree_dump.path <> None || project.register <> Reg_none then Workers.Alone
+    else Workers.start ~count:(Jobs.default_count ()) (Array.map (fun (m : Hir.module_) -> String.length m.source) modules_) in
+  let made = Hashtbl.create 64 in   (* (the modules lowered in this process) *)
+  let told =
+    let tell i =
+      let m = modules_.(i) in
+      let out, imports = lower m in
+      Hashtbl.replace made i out;
+      (imports, Cppgen.Spelling.module_of ~ns:(Hir.namespace_of m.mod_name) out.Lowering.Decls.cppm, out.main_cpp) in
+    Workers.exchange workers (Array.length modules_) tell in
+  let told = List.map snd (List.sort (fun (a, _) (b, _) -> Int.compare a b) told) in
+  let nothing = { Cppgen.Cpp.header = []; pragma_once = false; includes = []; local_includes = []; module_name = None; imports = []; decls = []; names = [] } in
+  let lowered = List.mapi (fun i (imports, _, main_cpp) ->
+      let out = match Hashtbl.find_opt made i with
+        | Some out -> out
+        | None -> { Lowering.Decls.cppm = nothing; main_cpp; facts = [] } in
+      (modules_.(i), out, imports)) told in
   let module_imports = List.map (fun ((m : Hir.module_), _, imports) -> (m.mod_name, imports)) lowered in
   (* the units: each module's, each cycle's after its members' imports from outside it (where
      its last module is, in the program's order) and its members' forwarding units after it *)
@@ -241,8 +262,7 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
   let record_interface_imports unit imports =
     Hashtbl.replace interface_imports_of unit (List.filter (fun n -> List.mem n names) imports) in
   (* each module's short names, in its header and in its source (Cppgen.Spelling) *)
-  let spelled = List.map (fun ((m : Hir.module_), (out : Lowering.Decls.output), _) ->
-      (m.mod_name, Cppgen.Spelling.module_of ~ns:(Hir.namespace_of m.mod_name) out.cppm)) lowered in
+  let spelled = List.map2 (fun ((m : Hir.module_), _, _) (_, names, _) -> (m.mod_name, names)) lowered told in
   let named (m : Hir.module_) files = Cppgen.Spelling.give (List.map snd spelled) (List.assoc m.mod_name spelled) files in
   (* the header, and the source's files *)
   let in_parts (m : Hir.module_) (h, c) =
@@ -256,10 +276,11 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
     let sources = List.mapi (fun i (_, c) -> let t, r = Cppgen.Emit.file c in (part_file m.mod_name i, t, r)) named in
     Cppgen.Spelling.forget_source_unions ();
     (having of_header h, sources) in
-  let outs = List.map (fun ((m : Hir.module_), (out : Lowering.Decls.output), imports) ->
+  let lowered_ = Array.of_list lowered in
+  let print i =
+      let (m : Hir.module_), (out : Lowering.Decls.output), imports = lowered_.(i) in
       Syntax.Timing.phase ~m:m.mod_name "emit" @@ fun () ->
       (* the module form, or the header and the source with their own records *)
-      let text, records = Cppgen.Emit.file out.cppm in
       let files, interface =
         match owner m.mod_name with
         | None when modules ->
@@ -296,7 +317,19 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
               ~imports:(List.filter_map (fun i -> if List.mem i ms then None else Some (i ^ ".hpp")) imports) ~closure:(closure u) in
           let h, sources = in_parts m (h, c) in
           (sources, Some h) in
-      (m, text, files, imports, out, interface)) lowered in
+      (* the source map's sections: the records' numbers are this process's *)
+      let maps = List.map (fun (cpp_name, text, records) -> Lowering.Decls.source_map m ~cpp_name ~thunks:(Lowering.Dyn_conv.thunk_lines text) records) files in
+      (List.map (fun (name, text, _) -> (name, text)) files, maps, interface) in
+  let printed = match workers with
+    | Workers.Alone -> List.mapi (fun i _ -> print i) lowered
+    | Workers.Worker { mine; to_parent; _ } ->
+      Workers.worker (fun () ->
+          Workers.send to_parent (List.filter_map (fun i -> if mine i then Some (i, print i) else None) (List.init (Array.length modules_) Fun.id)))
+    | Workers.Parent _ ->
+      let all = Workers.gather workers in
+      Workers.finish workers;
+      List.map snd (List.sort (fun (a, _) (b, _) -> Int.compare a b) all) in
+  let outs = List.map2 (fun (m, out, imports) (files, maps, interface) -> (m, maps, files, imports, out, interface)) lowered printed in
   (* each cycle's unit: its members' interfaces (or headers) merged (Cppgen.Cycle_unit) *)
   let cycle_units = List.map (fun (u, (ms : Hir.module_ list)) ->
       let mnames = List.map (fun (m : Hir.module_) -> m.mod_name) ms in
@@ -348,8 +381,7 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
     end in
   (* one source map: a `file` section per generated file; a cycle's unit, of several modules,
      has a section per module *)
-  let sections = List.concat_map (fun ((m : Hir.module_), _, files, _, _, _) ->
-      List.map (fun (cpp_name, text, records) -> Lowering.Decls.source_map m ~cpp_name ~thunks:(Lowering.Dyn_conv.thunk_lines text) records) files) outs
+  let sections = List.concat_map (fun (_, maps, _, _, _, _) -> maps) outs
     @ List.concat_map (fun (u, ms, text, records) ->
         let ns = Cppgen.Cycle_unit.line_namespaces text in
         let in_ns (m : Hir.module_) (line, _) = line < Array.length ns && ns.(line) = Hir.namespace_of m.mod_name in
@@ -361,8 +393,8 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
       if i = 0 then s else (match String.index_opt s '\n' with Some k -> String.sub s (k + 1) (String.length s - k - 1) | None -> s)) sections) in
   let header_dirs = List.concat_map (fun (m : Hir.module_) ->
       List.filter_map (function Hir.HostHeader h -> Some (Filename.dirname h) | Hir.HostModule _ -> None) m.host_imports) p.modules in
-  let text_of files suffix = List.find_map (fun (n, t, _) -> if Filename.check_suffix n suffix then Some t else None) files in
-  let sources_of files = List.filter_map (fun (n, t, _) -> if Filename.check_suffix n ".cpp" then Some (n, t) else None) files in
+  let text_of files suffix = List.find_map (fun (n, t) -> if Filename.check_suffix n suffix then Some t else None) files in
+  let sources_of files = List.filter_map (fun (n, t) -> if Filename.check_suffix n ".cpp" then Some (n, t) else None) files in
   let out_of n = List.find (fun ((m : Hir.module_), _, _, _, _, _) -> m.mod_name = n) outs in
   let files_of n = let _, _, files, _, _, _ = out_of n in files in
   let cycle_text u = let _, _, t, _ = List.find (fun (u', _, _, _) -> u' = u) cycle_units in t in
@@ -396,7 +428,10 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
                              (* a member's forwarding module is `export module n; export import u;` *)
                              | Some u when not (List.mem_assoc n cycles) -> (n, [ u ])
                              | Some _ | None -> (n, Option.value (Hashtbl.find_opt interface_imports_of n) ~default:[])) order);
-    root_name = p.root.mod_name; functions; facts }
+    root_name = p.root.mod_name; functions; facts } in
+  try all ~alone:false with
+  | _ when !Workers.in_worker -> Unix._exit 1
+  | Workers.Failed -> all ~alone:true
 
 (* Write [text] to [path] unless it holds it already (its time then stays). *)
 let write_if_changed path text =

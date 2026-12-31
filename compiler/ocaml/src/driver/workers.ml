@@ -1,0 +1,90 @@
+(* SPDX-License-Identifier: MIT *)
+(* A large program's C++ is made by several processes (Build.generate): once the analyses are done, what each module's
+   lowering and printing reads no longer changes, and neither leaves anything that another module's reads. So this process
+   forks workers, each with the whole program in its memory and some of the modules to do. A worker says what the others
+   must know of its modules (the first message), is told what all said, and sends what it made (the second).
+
+   Not where there is no fork (Windows), and nothing depends on it: whatever goes wrong in a worker, an error in the program
+   that the lowering finds too, ends in [Failed], and the caller does the work itself. *)
+
+exception Failed
+
+type 'a t =
+  | Alone
+  | Parent of { pids : int list; from_ : in_channel list; to_ : out_channel list }
+  | Worker of { mine : int -> bool; from_parent : in_channel; to_parent : out_channel }
+
+(* This process is one: nothing that goes wrong in it may be taken for the parent's *)
+let in_worker = ref false
+
+(* From how many bytes of source it pays (the tests lower it) *)
+let from = Option.value (Option.bind (Sys.getenv_opt "SNAKEHEAD_WORKERS_FROM") int_of_string_opt) ~default:1_000_000
+
+(* [weights]: of each module, how long it is likely to take. The heaviest go first, each to the worker with the least. *)
+let share ~count weights =
+  let load = Array.make count 0 and owner = Array.make (Array.length weights) 0 in
+  let order = List.stable_sort (fun a b -> Int.compare weights.(b) weights.(a)) (List.init (Array.length weights) Fun.id) in
+  List.iter (fun i ->
+      let least = ref 0 in
+      Array.iteri (fun k l -> if l < load.(!least) then least := k) load;
+      owner.(i) <- !least;
+      load.(!least) <- load.(!least) + weights.(i)) order;
+  owner
+
+let start ~count (weights : int array) =
+  let count = min count (Array.length weights) in
+  if Sys.win32 || count < 2 || Array.fold_left ( + ) 0 weights < from then Alone
+  else begin
+    let owner = share ~count weights in
+    flush_all ();
+    let rec go k pids from_ to_ =
+      if k = count then Parent { pids; from_ = List.rev from_; to_ = List.rev to_ }
+      else begin
+        let up_r, up_w = Unix.pipe ~cloexec:true () and down_r, down_w = Unix.pipe ~cloexec:true () in
+        match Unix.fork () with
+        | 0 ->
+          in_worker := true;
+          Unix.close up_r; Unix.close down_w;
+          List.iter close_in_noerr from_; List.iter close_out_noerr to_;
+          (* (its memory is the parent's until it is written to, as a collection would do to all of it) *)
+          Gc.set { (Gc.get ()) with space_overhead = 1000 };
+          Worker { mine = (fun i -> owner.(i) = k); from_parent = Unix.in_channel_of_descr down_r; to_parent = Unix.out_channel_of_descr up_w }
+        | pid ->
+          Unix.close up_w; Unix.close down_r;
+          go (k + 1) (pid :: pids) (Unix.in_channel_of_descr up_r :: from_) (Unix.out_channel_of_descr down_w :: to_)
+      end in
+    (* (Failure: OCaml forks no process that has begun another domain) *)
+    try go 0 [] [] [] with Failure _ | Unix.Unix_error _ -> Alone
+  end
+
+let send oc x = Marshal.to_channel oc x []; flush oc
+
+(* The parent, once it needs its workers no more or one has failed *)
+let finish = function
+  | Parent { pids; from_; to_ } ->
+    List.iter close_out_noerr to_;
+    List.iter close_in_noerr from_;
+    List.iter (fun pid -> try ignore (Unix.waitpid [] pid) with Unix.Unix_error _ -> ()) pids
+  | Alone | Worker _ -> ()
+
+(* What every worker sent; [Failed] where one did not *)
+let gather t : (int * 'b) list = match t with
+  | Parent { from_; _ } ->
+    (try List.concat_map (fun ic -> (Marshal.from_channel ic : (int * 'b) list)) from_
+     with End_of_file | Failure _ | Sys_error _ -> finish t; raise Failed)
+  | Alone | Worker _ -> invalid_arg "Workers.gather"
+
+(* [xs i] of each of its modules sent, and what all workers sent come back; the parent passes it on *)
+let exchange t (n : int) (x : int -> 'b) : (int * 'b) list = match t with
+  | Worker { mine; from_parent; to_parent } ->
+    send to_parent (List.filter_map (fun i -> if mine i then Some (i, x i) else None) (List.init n Fun.id));
+    (Marshal.from_channel from_parent : (int * 'b) list)
+  | Parent { to_; _ } ->
+    let all = gather t in
+    (try List.iter (fun oc -> send oc all) to_ with Sys_error _ -> finish t; raise Failed);
+    all
+  | Alone -> List.init n (fun i -> (i, x i))
+
+(* A worker's part, [f], which does not come back: it ends without what this process would do at its end *)
+let worker f =
+  (try f (); flush_all (); Unix._exit 0 with _ -> Unix._exit 1)
