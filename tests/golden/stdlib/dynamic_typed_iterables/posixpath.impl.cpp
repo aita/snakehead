@@ -64,7 +64,7 @@ str join(std::variant<::snk::snakehead_files::PathLike*, str> a,
 
 namespace snk::posixpath {
 
-// L280: def _common(a: list[str], b: list[str]) -> int:
+// L286: def _common(a: list[str], b: list[str]) -> int:
 // How many parts two paths start with in common.
 Int _common(list<str> a, list<str> b)
 {
@@ -80,13 +80,13 @@ Int _common(list<str> a, list<str> b)
 
 namespace snk::posixpath {
 
-// L288: def commonpath(paths: Iterable[str]) -> str:
+// L294: def commonpath(paths: Iterable[str]) -> str:
 // Given a sequence of path names, returns the longest common sub-path.
 str commonpath(Iterator<str>* paths)
 {
     SNK_LIB_FRAME(str);
 
-    // L290: names = list(paths)
+    // L296: names = list(paths)
     list<str> comp;
     str elt;
     Iterator<str>* generator_1 = paths;
@@ -96,12 +96,12 @@ str commonpath(Iterator<str>* paths)
     while (generator_1->next(elt)) {  SNK_KEEP(elt);
         comp.append(elt);
     }
-            SNK_KEEP(elt); SNK_CHECK(290);
+            SNK_KEEP(elt); SNK_CHECK(296);
     list<str> names = comp;  SNK_KEEP(names);
     if (py::len(names) == 0) {
-        // L292: raise ValueError("commonpath() arg is an empty sequence")
+        // L298: raise ValueError("commonpath() arg is an empty sequence")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("commonpath() arg is an empty sequence"))), 292);
+                py::box(str("commonpath() arg is an empty sequence"))), 298);
     }
             SNK_DROP(generator_1, comp, elt);
     bool absolute = names.unchecked(0).startswith("/");
@@ -109,14 +109,14 @@ str commonpath(Iterator<str>* paths)
     for (str path_item_1 : names) {  SNK_KEEP(path_item_1);
         path = path_item_1;  SNK_KEEP(path);
         if (path.startswith("/") != absolute) {
-            // L296: raise ValueError("Can't mix absolute and relative paths")
+            // L302: raise ValueError("Can't mix absolute and relative paths")
             SNK_RAISE(py::exception_with<ValueError>(
-                    py::box(str("Can't mix absolute and relative paths"))), 296);
+                    py::box(str("Can't mix absolute and relative paths"))), 302);
         }
     }
     list<str> comp_2;  SNK_KEEP(comp_2);
-    // L297: [c for c in names[0].split("/") if c and c != "."]
-    list<str> tmp_1 = names.unchecked(0).split("/");  SNK_CHECK(297);
+    // L303: [c for c in names[0].split("/") if c and c != "."]
+    list<str> tmp_1 = names.unchecked(0).split("/");  SNK_CHECK(303);
     for (str c : tmp_1) {
         if (py::len(c) != 0 && c != ".") {
             comp_2.append(c);
@@ -128,10 +128,10 @@ str commonpath(Iterator<str>* paths)
                 SNK_KEEP(held);
         for (str path_item_2 : held) {  SNK_KEEP(path_item_2);
             path = path_item_2;  SNK_KEEP(path);
-            // L299: common = common[: _common(common, [c for c in path.split("/") if c and c !=
+            // L305: common = common[: _common(common, [c for c in path.split("/") if c and c !=
             //         "."])]
             list<str> comp_3;  SNK_KEEP(comp_3);
-            list<str> tmp_2 = path.split("/");  SNK_CHECK(299);
+            list<str> tmp_2 = path.split("/");  SNK_CHECK(305);
             for (str c_2 : tmp_2) {
                 if (py::len(c_2) != 0 && c_2 != ".") {
                     comp_3.append(c_2);
@@ -145,36 +145,36 @@ str commonpath(Iterator<str>* paths)
     return (absolute ? str("/") : str("")) + str("/").join(common);
 }
 
-// L397: def commonprefix(m: Iterable[str]) -> str:
+// L403: def commonprefix(m: Iterable[str]) -> str:
 // Given a list of pathnames, returns the longest common leading component
 str commonprefix(Iterator<str>* m)
 {
     SNK_LIB_FRAME(str);
 
-    // L399: names = list(m)
+    // L405: names = list(m)
     list<str> comp;
     str elt;
     Iterator<str>* generator_1 = m;
             SNK_ROOTS_IN(py::ctx(), m, comp, elt, generator_1, (list<str>) names, (str) s1,
-                    (str) s2, (py::shadow::ErasedWide) held, (str) counted404_16,
+                    (str) s2, (py::shadow::ErasedWide) held, (str) counted410_16,
                     (py::shadow::ErasedWide) held_2);
     while (generator_1->next(elt)) {  SNK_KEEP(elt);
         comp.append(elt);
     }
-            SNK_DROP(generator_1, elt); SNK_CHECK(399);
+            SNK_DROP(generator_1, elt); SNK_CHECK(405);
     list<str> names = comp;  SNK_KEEP(names); SNK_DROP(comp);
     if (py::len(names) == 0) {
         return "";
     }
-    str s1 = py::list_min(names);  SNK_KEEP(s1); SNK_CHECK(402);
-    str s2 = py::list_max(names);  SNK_KEEP(s2); SNK_DROP(names); SNK_CHECK(403);
-    std::int64_t count404_16 = 0;
+    str s1 = py::list_min(names);  SNK_KEEP(s1); SNK_CHECK(408);
+    str s2 = py::list_max(names);  SNK_KEEP(s2); SNK_DROP(names); SNK_CHECK(409);
+    std::int64_t count410_16 = 0;
     {
         auto&& held = s1.chars();  SNK_KEEP(held);
-        for (str counted404_16 : held) {  SNK_KEEP(counted404_16);
-            auto held_2 = std::pair<Int, str>{count404_16, counted404_16};  SNK_KEEP(held_2);
+        for (str counted410_16 : held) {  SNK_KEEP(counted410_16);
+            auto held_2 = std::pair<Int, str>{count410_16, counted410_16};  SNK_KEEP(held_2);
             auto& [i, c] = held_2;
-            count404_16 += 1;
+            count410_16 += 1;
             if (i >= py::len(s2) || c != s2.unchecked(i.value())) {
                 return s1.slice(0, i);
             }

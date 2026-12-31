@@ -25,7 +25,7 @@ export namespace snk::set_aug_in_place {
 struct C : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    set<Int> s{};
+    set<Int> s = py::unfilled<set<Int>>();
 
     // L32: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -37,9 +37,9 @@ struct C : Object {
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    set<Int> s{};
-    list<Int> items{};
-    dict<str, Int> d{};
+    set<Int> s = py::unfilled<set<Int>>();
+    list<Int> items = py::unfilled<list<Int>>();
+    dict<str, Int> d = py::unfilled<dict<str, Int>>();
 
     // L99: def __init__(self) -> None:
     SNK_SMALL void init_();

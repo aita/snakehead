@@ -521,7 +521,7 @@ struct DirEntry : Object {
 struct ScandirIterator : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<DirEntry*> _entries{};
+    list<DirEntry*> _entries = py::unfilled<list<DirEntry*>>();
     Int _next{};
 
     SNK_SMALL void init_(list<DirEntry*> entries);

@@ -48,6 +48,11 @@ counts the instructions a frame under valgrind, against `figures.json`, which al
 before. The CI's job `speed` fails when one is over by more than 3%; `--update` stores the new figures, for a change
 whose commit says why.
 
+`bench/instructions.py` counts the instructions and simulated cache misses of are-we-fast-yet and the small programs here
+under callgrind, to compare commits (`--json`, `--against`) and to see what one mechanism of the runtime costs at most
+(`--switch`: the shadow stack, the depth count, the exception tests, the bounds tests, big ints). Its first results are in
+[docs/design/perf-experiments.md](../docs/design/perf-experiments.md).
+
 `bench/dynamic/` measures code without type hints (`# snakehead: dynamic`): five small programs on the C++
 path and the VM against CPython and Cython, with the instructions of a step under valgrind, and with
 `--ops` those of each operation on values of no known type (`measure.py`; docs/design/dynamic-speed.md

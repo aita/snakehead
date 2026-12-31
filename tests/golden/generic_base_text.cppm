@@ -96,7 +96,7 @@ template <class T>
 struct Bag : Plain {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<T> xs{};
+    list<T> xs = snakehead::unfilled<snakehead::list<T>>();
 
     // L28: def __init__(self, xs: list[T]) -> None:
     SNK_SMALL void init_(list<T> xs);

@@ -29,6 +29,8 @@ namespace snk::posixpath {
 namespace py = snakehead;
 using py::Int, py::Optional, py::str;
 
+Int _head_end(str name, Int i);
+
 }  // namespace snk::posixpath
 
 export namespace snk::posixpath {
@@ -47,19 +49,32 @@ inline str devnull{};
 // everything after the final slash.  Either part may be empty.
 std::pair<str, str> split(std::variant<::snk::snakehead_files::PathLike*, str> p);
 
-// L110: def basename(p: StrPath) -> str:
+}  // namespace snk::posixpath
+
+namespace snk::posixpath {
+
+// L71: def _head_end(name: str, i: int) -> int:
+// Where name[:i], which ends with a slash or is empty, ends without its last slashes; i where it
+//         has nothing else.
+Int _head_end(str name, Int i);
+
+}  // namespace snk::posixpath
+
+export namespace snk::posixpath {
+
+// L115: def basename(p: StrPath) -> str:
 // Returns the final component of a pathname
 SNK_SMALL str basename(std::variant<::snk::snakehead_files::PathLike*, str> p);
 
-// L306: def exists(path: StrPath | int) -> bool:
+// L312: def exists(path: StrPath | int) -> bool:
 // Test whether a path exists.  Returns False for broken symbolic links
 bool exists(std::variant<::snk::snakehead_files::PathLike*, Int, str> path);
 
-// L333: def isdir(s: StrPath | int) -> bool:
+// L339: def isdir(s: StrPath | int) -> bool:
 // Return true if the pathname refers to an existing directory.
 bool isdir(std::variant<::snk::snakehead_files::PathLike*, Int, str> s);
 
-// L358: def getsize(filename: StrPath | int) -> int:
+// L364: def getsize(filename: StrPath | int) -> int:
 // Return the size of a file, reported by os.stat().
 SNK_SMALL Int getsize(std::variant<::snk::snakehead_files::PathLike*, Int, str> filename);
 

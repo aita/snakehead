@@ -394,10 +394,11 @@ struct SectionProxy : Object {
 struct RawConfigParser : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    dict<str, bool> BOOLEAN_STATES{};
-    dict<str, dict<str, Optional<str>>> _sections{};
-    dict<str, Optional<str>> _defaults{};
-    list<str> _delimiters{};
+    dict<str, bool> BOOLEAN_STATES = py::unfilled<dict<str, bool>>();
+    dict<str, dict<str, Optional<str>>> _sections =
+            py::unfilled<dict<str, dict<str, Optional<str>>>>();
+    dict<str, Optional<str>> _defaults = py::unfilled<dict<str, Optional<str>>>();
+    list<str> _delimiters = py::unfilled<list<str>>();
     py::member<::snk::re::Pattern<str>> _optcre{};
     py::member<::snk::re::Pattern<str>> SECTCRE{};
     py::member<::snk::re::Pattern<str>> _comments{};
@@ -405,7 +406,7 @@ struct RawConfigParser : Object {
     bool _allow_no_value{};
     bool _empty_lines_in_values{};
     str default_section{};
-    dict<str, SectionProxy*> _proxies{};
+    dict<str, SectionProxy*> _proxies = py::unfilled<dict<str, SectionProxy*>>();
     py::member<Interpolation> _interpolation{};
 
     void init_(Optional<dict<str, str>> defaults, bool allow_no_value, tuple_of<str> delimiters,

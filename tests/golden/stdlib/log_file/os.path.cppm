@@ -64,7 +64,7 @@ str basename(std::variant<::snk::snakehead_files::PathLike*, str> p);
 
 // L95: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
-SNK_SMALL str dirname(std::variant<::snk::snakehead_files::PathLike*, str> p);
+str dirname(std::variant<::snk::snakehead_files::PathLike*, str> p);
 
 // L105: def expanduser(path: StrPath) -> str:
 // Expand ~ and ~user constructions.  If user or $HOME is unknown,

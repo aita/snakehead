@@ -1369,6 +1369,10 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
       let init = match f.fdefault with
         | Some d when c.value -> C.Eq (snd (lexpr (const_fctx ()) top_sx d))
         | _ when c.value -> C.NoInit
+        (* a list, dict or set that the class's own __init__ assigns before anything can read it (Semantic.Unset): none until
+           then, as {} makes an empty one, an allocation for each object. (Not where pickle makes objects without __init__.) *)
+        | None when Semantic.Unset.own_init c <> None && not (Dyn_tables.pickled c) && not (List.mem f.fname (generic_of c).maybe_unset)
+                    && (match f.fty with TList _ | TDict _ | TSet _ -> true | _ -> false) -> unfilled_value (field_ty f.fty)
         | _ -> C.Brace [] in
       let ty = if Semantic.Field_ranges.is_machine c f then (need "cstdint"; raw_int ()) else field_ty f.fty in
       (* (two words side by side, which some processors read and write whole: snakehead::field_align) *)

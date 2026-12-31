@@ -48,7 +48,7 @@ struct Part : Object {
     static const py::Descriptor descriptor;
     str name{};
     Int size{};
-    list<Int> parts{};
+    list<Int> parts = py::unfilled<list<Int>>();
 
     // L16: def __init__(self, name: str, size: int, seen: list["Part"]) -> None:
     SNK_SMALL void init_(str name, Int size, list<Part*> seen);

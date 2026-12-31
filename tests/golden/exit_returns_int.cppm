@@ -64,7 +64,7 @@ struct Text : Object {
 struct Items : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<str> seen{};
+    list<str> seen = py::unfilled<list<str>>();
 
     // L28: def __init__(self) -> None:
     SNK_SMALL void init_();

@@ -69,8 +69,8 @@ struct Gate : Object {
 struct State : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Item*> xs{};
-    list<Item*> a{};
+    list<Item*> xs = py::unfilled<list<Item*>>();
+    list<Item*> a = py::unfilled<list<Item*>>();
     py::member<Gate> cm{};
     bool stop{};
     py::member<::snk::threading::Lock> lock{};

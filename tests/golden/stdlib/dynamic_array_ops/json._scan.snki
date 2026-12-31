@@ -44,4 +44,4 @@ class Scanner: heap
   def array(pos: i64) -> list[Any]: may raise json._scan.ScanError, TypeError, ValueError, RecursionError, KeyboardInterrupt, IndexError; may allocate; escapes pos
   def object(pos: i64) -> dict[str, Any]: may raise json._scan.ScanError, IndexError, TypeError, ValueError, RecursionError, KeyboardInterrupt; may allocate; escapes pos
 def $init() -> None: may allocate
-cpp-interface f728edc5b5d56ba39cdd515b4d076119
+cpp-interface 6725af0b9f2a6294d7bce67014d8d8cb

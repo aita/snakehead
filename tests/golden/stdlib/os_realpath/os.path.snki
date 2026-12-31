@@ -2,10 +2,10 @@ snakehead-interface 1
 module os.path (../../stdlib/os/path.py)
 imports snakehead_sys ntpath posixpath snakehead_files snakehead_osbase
 def join(a: PathLike | str, p: tuple[PathLike | str, ...]) -> str: may allocate; escapes a
-def split(p: PathLike | str) -> tuple[str, str]: may raise MemoryError, OverflowError; may allocate; escapes p
+def split(p: PathLike | str) -> tuple[str, str]: may raise IndexError; may allocate; escapes p
 def basename(p: PathLike | str) -> str: may allocate; escapes p
-def dirname(p: PathLike | str) -> str: may raise MemoryError, OverflowError; may allocate; escapes p
+def dirname(p: PathLike | str) -> str: may raise IndexError; may allocate; escapes p
 def abspath(path: PathLike | str) -> str: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate; escapes path
 def realpath(filename: PathLike | str, strict: AllowMissing | bool) -> str: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, RecursionError, KeyboardInterrupt, KeyError; may allocate; escapes filename
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate
-cpp-interface 457a2c1568716e912e1d262201eaa57a
+cpp-interface bde18ec8917814f7452e89e0aabc5b35

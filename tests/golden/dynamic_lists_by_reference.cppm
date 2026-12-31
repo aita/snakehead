@@ -47,11 +47,11 @@ struct C : Object {
 struct T : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> xs{};
-    list<double> fs{};
-    list<str> ss{};
-    list<C*> cs{};
-    list<C*> os{};
+    list<Int> xs = py::unfilled<list<Int>>();
+    list<double> fs = py::unfilled<list<double>>();
+    list<str> ss = py::unfilled<list<str>>();
+    list<C*> cs = py::unfilled<list<C*>>();
+    list<C*> os = py::unfilled<list<C*>>();
     Any dyn_attrs_{};
 
     // L16: def __init__(self):

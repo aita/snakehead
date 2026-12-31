@@ -37,7 +37,7 @@ struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str name{};
-    list<Any> items{};
+    list<Any> items = py::unfilled<list<Any>>();
     Any dyn_attrs_{};
 
     SNK_SMALL void init_(str name);

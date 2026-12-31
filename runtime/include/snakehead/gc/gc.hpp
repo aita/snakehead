@@ -1585,7 +1585,9 @@ struct BoxReport {
 /* Whether the heap is over the limit: what is live after the last collection
  * plus what was allocated since plus the spares (Stats::spare_bytes), over
  * heap_limit times what is live (at least 1 MiB). A mark starts at three times
- * what is live, unless SNAKEHEAD_GC_PACE says otherwise. */
+ * what is live, unless SNAKEHEAD_GC_PACE says otherwise; in the program's own heap
+ * later while little is live (up to 64 MiB allocated), past the limit: a host that
+ * takes steps while this is true has it marked at the limit. */
 bool over_heap_limit() noexcept;
 
 /* The same measure as a ratio: what the heap holds over heap_limit times what is

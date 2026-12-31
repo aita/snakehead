@@ -99,7 +99,7 @@ struct Rows : Flat {
 struct Early : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<str> log{};
+    list<str> log = py::unfilled<list<str>>();
     Any cells{};
     Any dyn_attrs_{};
 
@@ -154,7 +154,7 @@ struct Unsure : Object {
 struct Named : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    dict<Int, str> held{};
+    dict<Int, str> held = py::unfilled<dict<Int, str>>();
     Any dyn_attrs_{};
 
     // L101: def __init__(self):

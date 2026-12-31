@@ -28,7 +28,7 @@ struct Tag : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str name{};
-    list<str> log{};
+    list<str> log = py::unfilled<list<str>>();
 
     // L7: def __init__(self, name: str, log: list[str]) -> None:
     SNK_SMALL void init_(str name, list<str> log);

@@ -215,7 +215,7 @@ template <class K, class V>
 struct ChainMap : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<dict<K, V>> maps{};
+    list<dict<K, V>> maps = snakehead::unfilled<snakehead::list<snakehead::dict<K, V>>>();
 
     // (object.__str__: its __repr__)
     str str_();

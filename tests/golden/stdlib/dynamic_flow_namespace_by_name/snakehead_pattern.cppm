@@ -44,7 +44,7 @@ struct Piece : Object {
     static const py::Descriptor descriptor;
     Int kind{};
     str chars{};
-    list<std::pair<str, str>> ranges{};
+    list<std::pair<str, str>> ranges = py::unfilled<list<std::pair<str, str>>>();
 
     SNK_SMALL void init_(Int kind, str chars, list<std::pair<str, str>> ranges);
 
@@ -89,7 +89,7 @@ struct Pattern : Object {
     static const py::Descriptor descriptor;
     str _sep{};
     bool _fold{};
-    list<Piece*> _pieces{};
+    list<Piece*> _pieces = py::unfilled<list<Piece*>>();
     bool _ends{};
     str _before{};
     str _after{};

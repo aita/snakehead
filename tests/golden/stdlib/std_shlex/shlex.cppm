@@ -20,7 +20,8 @@
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (snakehead/stdlib/LICENSE-CPYTHON in
 // this repository). Changes: dynamic code with typeshed's types on the public signatures; lists
-// instead of deques, a class of its own instead of StringIO; split() of a str alone.
+// instead of deques, a class of its own instead of StringIO; split() of a str alone, its posix form
+// in one loop.
 module;
 
 #include <tuple>
@@ -47,7 +48,7 @@ str quote(str s);
 
 namespace snk::shlex {
 
-// L27: class _Text:
+// L28: class _Text:
 // The part of io.StringIO that shlex reads
 struct Text_ : Object {
     static const py::GcType gc_type;
@@ -56,35 +57,35 @@ struct Text_ : Object {
     Any pos{};
     Any dyn_attrs_{};
 
-    // L30: def __init__(self, text):
+    // L31: def __init__(self, text):
     SNK_SMALL void init_(Any text);
 
-    // L34: def read(self, size):
+    // L35: def read(self, size):
     Any read(Any size);
 
-    // L39: def readline(self):
+    // L40: def readline(self):
     Any readline();
 
-    // L46: def close(self):
+    // L47: def close(self):
     SNK_SMALL void close();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L50: class _NoInput:
+// L51: class _NoInput:
 // What a shlex given nothing to read has in place of CPython's sys.stdin
 struct NoInput_ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    // L53: def read(self, size):
+    // L54: def read(self, size):
     void read(Any size);
 
-    // L56: def readline(self):
+    // L57: def readline(self):
     SNK_SMALL void readline();
 
-    // L59: def close(self):
+    // L60: def close(self):
     SNK_SMALL void close();
 
     void trace_fields(py::Tracer& t) const;
@@ -94,7 +95,7 @@ struct NoInput_ : Object {
 
 export namespace snk::shlex {
 
-// L63: class shlex:
+// L64: class shlex:
 // A lexical analyzer class for simple shell-like syntaxes.
 struct shlex : Object {
     static const py::GcType gc_type;
@@ -120,45 +121,45 @@ struct shlex : Object {
     Any _punctuation_chars{};
     Any dyn_attrs_{};
 
-    // L66: def __init__(self, instream: Any = None, infile: Any = None, posix: bool = False,
+    // L67: def __init__(self, instream: Any = None, infile: Any = None, posix: bool = False,
     //         punctuation_chars: Any = False) -> None:
     void init_(Any instream = Any(), Any infile = Any(), bool posix = false,
             Any punctuation_chars = py::box(false));
 
-    // L112: def punctuation_chars(self):
+    // L113: def punctuation_chars(self):
     SNK_SMALL Any punctuation_chars();
 
-    // L115: def push_token(self, tok: str) -> None:
+    // L116: def push_token(self, tok: str) -> None:
     // Push a token onto the stack popped by the get_token method
     SNK_SMALL void push_token(str tok);
 
-    // L121: def push_source(self, newstream: Any, newfile: str | None = None) -> None:
+    // L122: def push_source(self, newstream: Any, newfile: str | None = None) -> None:
     // Push an input source onto the lexer's input source stack.
     void push_source(Any newstream, Optional<str> newfile = Optional<str>{py::nothing});
 
-    // L135: def pop_source(self) -> None:
+    // L136: def pop_source(self) -> None:
     // Pop the input source stack.
     void pop_source();
 
-    // L144: def get_token(self) -> str | None:
+    // L145: def get_token(self) -> str | None:
     Optional<str> get_token();
 
-    // L176: def read_token(self) -> str | None:
+    // L177: def read_token(self) -> str | None:
     Optional<str> read_token();
 
-    // L322: def sourcehook(self, newfile: Any) -> Any:
+    // L323: def sourcehook(self, newfile: Any) -> Any:
     // Hook called on a filename to be sourced.
     Any sourcehook(Any newfile);
 
-    // L326: def error_leader(self, infile: str | None = None, lineno: int | None = None) -> str:
+    // L327: def error_leader(self, infile: str | None = None, lineno: int | None = None) -> str:
     // Emit a C-compiler-like, Emacs-friendly error-message leader.
     str error_leader(Optional<str> infile = Optional<str>{py::nothing},
             Optional<Int> lineno = Optional<Int>{py::nothing});
 
-    // L334: def __iter__(self):
+    // L335: def __iter__(self):
     SNK_SMALL Any snk_u_ZuZuiter_Zu();
 
-    // L337: def __next__(self) -> str:
+    // L338: def __next__(self) -> str:
     SNK_SMALL str snk_u_ZuZunext_Zu();
 
     void trace_fields(py::Tracer& t) const;
@@ -167,14 +168,28 @@ struct shlex : Object {
 inline Any snk_u_ZuZuall_Zu{};
 inline bool snk_h_set_ZuZuall_Zu{};
 
-// L344: def split(s: str, comments: bool = False, posix: bool = True) -> list[str]:
+}  // namespace snk::shlex
+
+namespace snk::shlex {
+
+// L345: def _posix_words(s: str, comments: bool) -> list[str]:
+// What a posix shlex of s that splits at whitespace alone gives: read_token()'s states, a run of
+//         plain
+// characters at a time.
+list<str> _posix_words(str s, bool comments);
+
+}  // namespace snk::shlex
+
+export namespace snk::shlex {
+
+// L411: def split(s: str, comments: bool = False, posix: bool = True) -> list[str]:
 list<str> split(str s, bool comments = false, bool posix = true);
 
-// L353: def join(split_command: Any) -> str:
+// L422: def join(split_command: Any) -> str:
 // Return a shell-escaped string from *split_command*.
 str join(Any split_command);
 
-// L358: def quote(s: str) -> str:
+// L427: def quote(s: str) -> str:
 str quote(str s);
 
 // The module variables that hold references: roots of the collector.

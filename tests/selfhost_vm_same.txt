@@ -46,6 +46,7 @@ builtins_more
 bytearray_alias_grow
 bytearray_loop_changes
 bytearray_repr_quotes
+bytearray_slices
 bytes_basics
 bytes_codec_handlers
 bytes_codec_names
@@ -56,6 +57,7 @@ bytes_translate
 bytes_unions
 bytes_words
 bytes_words_small
+bytes_written_once
 c_macro_names
 cachemain
 callable_module_function
@@ -121,6 +123,7 @@ cycle_callback
 cycle_classes
 cycle_classread
 cycle_copied
+cycle_copiedbox
 cycle_cyclepkg
 cycle_dynamic
 cycle_early
@@ -751,6 +754,7 @@ exception_chaining
 exception_context_narrowing
 exception_in_args
 exception_in_args_text
+exception_late_parts
 exception_notes_changed
 exception_objects
 exception_own_attributes
@@ -1008,6 +1012,7 @@ infer_type_parameter_names
 infer_union_field
 infer_while_one
 inherited_field_top
+init_containers_unmade
 init_dispatch
 init_dispatch_more
 init_dispatch_special
@@ -1685,6 +1690,8 @@ unpacked_loop_roots
 unset_field_of_field
 value_aug_operator
 value_classes
+value_classes_apart
+value_classes_generic
 value_classes_held
 value_classes_kept
 value_dataclass_own_eq

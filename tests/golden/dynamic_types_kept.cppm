@@ -74,7 +74,7 @@ struct Box : Object {
     static const py::Descriptor descriptor;
     Any w{};
     std::variant<double, Int> h{};
-    list<std::variant<double, Int>> cells{};
+    list<std::variant<double, Int>> cells = py::unfilled<list<std::variant<double, Int>>>();
     Any dyn_attrs_{};
 
     // L41: def __init__(self, w=COUNT, h=RATE):

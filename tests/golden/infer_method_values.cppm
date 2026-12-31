@@ -76,7 +76,7 @@ struct Double : Plain {
 struct Bus : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<fn<void(str)>> listeners{};
+    list<fn<void(str)>> listeners = py::unfilled<list<fn<void(str)>>>();
 
     // L60: def __init__(self):
     SNK_SMALL void init_();
@@ -95,7 +95,7 @@ struct Log : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str tag{};
-    list<str> lines{};
+    list<str> lines = py::unfilled<list<str>>();
 
     // L72: def __init__(self, tag):
     SNK_SMALL void init_(str tag);

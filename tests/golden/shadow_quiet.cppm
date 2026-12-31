@@ -47,7 +47,7 @@ struct Node : Object {
 struct Bag : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Node*> items{};
+    list<Node*> items = py::unfilled<list<Node*>>();
     str label{};
 
     // L18: def __init__(self, n: int) -> None:

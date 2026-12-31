@@ -111,7 +111,7 @@ struct Late : Object {
 struct Cells : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Optional<Int>> cells{};
+    list<Optional<Int>> cells = py::unfilled<list<Optional<Int>>>();
     Optional<dict<str, list<Int>>> rows{};
     Any dyn_attrs_{};
 
