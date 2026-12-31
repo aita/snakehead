@@ -688,6 +688,61 @@ using AnyTable = snakehead::detail::HashedTable<AnyKey, Word>;
 struct Place {
     std::int64_t at, hash;
 };
+// The hash of a plain value, or of a tuple of them (coordinates, a memo's arguments), at once: a small int, a float, a
+// bool, None, a str. false: another value, which hash_of asks
+bool plain_hash(Word w, std::int64_t* h, int deep = 4)
+{
+    if (anyw::is_int48(w)) {
+        const std::int64_t v = static_cast<std::int64_t>(w.u << 16) >> 16;
+        *h = v == -1 ? -2 : v;
+        return true;
+    }
+    if (w.u == anyw::none)
+        return *h = snk_hash_none, true;
+    if (w.u == anyw::false_ || w.u == anyw::true_)
+        return *h = w.u == anyw::true_ ? 1 : 0, true;
+    if (!anyw::is_ref(w))
+        return *h = snk_hash_double(any_float(w)), true;
+    if (w.p->type == &StrObject::gc_type) {
+        *h = static_cast<const StrObject*>(w.p)->kept_hash();
+        if (*h == 0)
+            *h = snakehead::detail::hash_text(as_str(w));
+        return true;
+    }
+    if (!is_tuple_object(w.p) || deep == 0)
+        return false;
+    std::uint64_t acc = snk_hash_tuple_start;
+    const std::int64_t n = tuple_size(w.p);
+    const Word* const items = fields_of(w.p);
+    for (std::int64_t i = 0; i < n; ++i) {
+        std::int64_t lane;
+        if (!plain_hash(items[i], &lane, deep - 1))
+            return false;
+        acc = snk_hash_tuple_add(acc, lane);
+    }
+    *h = snk_hash_tuple_end(acc, static_cast<std::uint64_t>(n));
+    return true;
+}
+inline int same_plain(Word a, Word b);
+// Whether two of those are the same key: 1, 0, or -1 where only any_same can tell
+int same_key_plain(Word a, Word b, int deep = 4)
+{
+    if (a.u == b.u)
+        return 1;
+    if (a.u == anyw::none || b.u == anyw::none || !anyw::is_ref(a) || !anyw::is_ref(b) || !is_tuple_object(a.p) || !is_tuple_object(b.p))
+        return same_plain(a, b);
+    if (deep == 0)
+        return -1;
+    const std::int64_t n = tuple_size(a.p);
+    if (n != tuple_size(b.p))
+        return 0;
+    // (in their order, as CPython compares them: an item that only any_same can tell may be the program's)
+    for (std::int64_t i = 0; i < n; ++i)
+        if (const int same = same_key_plain(fields_of(a.p)[i], fields_of(b.p)[i], deep - 1); same != 1)
+            return same;
+    return 1;
+}
+
 inline Place place_of(const AnyTable& t, Word key)
 {
     if (anyw::is_int48(key)) {
@@ -710,6 +765,8 @@ inline Place place_of(const AnyTable& t, Word key)
             return x->size == k->size && std::memcmp(x->data(), k->data(), k->size) == 0 ? 1 : 0;
         }), h};
     }
+    if (std::int64_t h; plain_hash(key, &h))
+        return {t.find_at_once(h, [&](const AnyKey& held) { return same_key_plain(held.w, key); }), h};
     return {AnyTable::ask, 0};
 }
 // d[key] = x at its place there
@@ -933,6 +990,8 @@ bool is_namedtuple_w(Word w);
 
 bool hash_of(Word w, std::int64_t* out, const char** bad)
 {
+    if (plain_hash(w, out))
+        return true;
     SNAKEHEAD_VM_DEFER(foreign(w), hash_foreign(w, out))
     if (nested_check())
         return true;
@@ -1082,8 +1141,12 @@ again:   // from the start when an __eq__ made the table anew or changed the slo
             if (k.u == SLOT_EMPTY)
                 return j;
             if (t[2 * j + 1].i == h && k.u != SLOT_DUMMY) {
-                if (k.u == key.u)
-                    return j;
+                const int same = same_key_plain(k, key);
+                if (same >= 0) {
+                    if (same != 0)
+                        return j;
+                    goto next;
+                }
                 const bool equal = any_same(k, key);
                 if (raised())
                     return 0;
@@ -1092,6 +1155,7 @@ again:   // from the start when an __eq__ made the table anew or changed the slo
                 if (equal)
                     return j;
             }
+        next:
             if (probes-- == 0)
                 break;
             j++;
@@ -1182,7 +1246,8 @@ again:   // (as set_lookkey's; an equal element ends the search first, as in CPy
                 break;
             }
             if (t[2 * j + 1].i == h) {
-                if (k.u == key.u || any_same(k, key) || raised())
+                const int same = same_key_plain(k, key);
+                if (same > 0 || (same < 0 && (any_same(k, key) || raised())))
                     return;   // there already
                 if (!same_table(s, table, mask) || (t = st(s))[2 * j].u != k.u)
                     goto again;
@@ -5191,6 +5256,43 @@ SNAKEHEAD_VM_HOT bool dyn_item_fast(const Word* x, Word* out)
     return false;
 }
 
+// x in s, of a set or a dict of Anys and a plain value or a tuple of them; false for the rest, dyn_contains'
+bool dyn_contains_fast(Word x, Word s, Word* out)
+{
+    if (any_kind(s) != A_OBJ)
+        return false;
+    if (s.p->type == &VDictA::gc_type) {
+        const Place p = place_of(static_cast<VDictA*>(s.p)->table, x);
+        *out = wi(p.at >= 0 ? 1 : 0);
+        return p.at != AnyTable::ask;
+    }
+    std::int64_t h;
+    if (!is_set_object(s.p) || !plain_hash(x, &h))
+        return false;
+    const Word* const t = st(s.p);
+    const std::uint64_t mask = sf(s.p)[SF_MASK].u;
+    std::uint64_t perturb = static_cast<std::uint64_t>(h);
+    for (std::uint64_t i = perturb & mask;; perturb >>= 5, i = (i * 5 + 1 + perturb) & mask) {   // (set_lookkey's probes)
+        const std::uint64_t end = i + LINEAR_PROBES <= mask ? i + LINEAR_PROBES : i;
+        for (std::uint64_t j = i; j <= end; ++j) {
+            const Word k = t[2 * j];
+            if (k.u == SLOT_EMPTY) {
+                *out = wi(0);
+                return true;
+            }
+            if (t[2 * j + 1].i != h || k.u == SLOT_DUMMY)
+                continue;
+            const int same = same_key_plain(k, x);
+            if (same < 0)
+                return false;
+            if (same != 0) {
+                *out = wi(1);
+                return true;
+            }
+        }
+    }
+}
+
 // v[i] = x of a list of Anys and an int within it, or of a dict and such an int or a str; false for the rest, dyn_setitem's
 SNAKEHEAD_VM_HOT bool dyn_setitem_fast(const Word* x)
 {
@@ -5936,6 +6038,9 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
                 return wp(nullptr);
             }
         } else if (is_a_dict(v.p) && (n == 2 || n == 3) && name == "get") {
+            const auto& table = static_cast<VDictA*>(v.p)->table;
+            if (const Place p = place_of(table, args[1]); p.at != AnyTable::ask)
+                return p.at >= 0 ? table.entries[static_cast<std::size_t>(p.at)].value : n == 3 ? args[2] : wp(nullptr);
             const Word* x = dict_a(v).find(AnyKey{args[1]});
             return x != nullptr ? *x : n == 3 ? args[2] : wp(nullptr);
         } else if (n == 2 && name == "add" && v.p->type == &set_class.gctype) {   // (a set made of a generator adds so)

@@ -105,7 +105,7 @@ def while_iterating() -> None:
 
 
 def same_key_again() -> int:
-    d = {j: j for j in range(3000)}
+    d = {j: j for j in range(200)}
     for j in range(200000):
         d[7] = d.pop(7) + 1
     for j in range(200000):

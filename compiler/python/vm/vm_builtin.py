@@ -13,6 +13,7 @@ from hir.hir import (
     Expr,
     FloatLit,
     IntLit,
+    Items,
     Leaf,
     ListLit,
     Not,
@@ -66,6 +67,7 @@ from vm.vm_dyn import (
     view_list,
 )
 from vm.vm_expr import (
+    any_box,
     box_reg,
     compare,
     construct,
@@ -146,6 +148,7 @@ from vm.vm_types import (
     KF,
     KI,
     KR,
+    NONE,
     Gen,
     base_ty,
     classref,
@@ -827,10 +830,41 @@ def box(g: Gen, code: Code, line: int, x: Expr, d: int) -> None:
                 case _:
                     into(g, code, x, d)
                     return
+        if plain_tuple(g, x):
+            into(g, code, boxed_items(g, x), d)
+            return
     r = expr(g, code, x)
     # (a tuple's lists by reference: BOX's third form)
     code.abc(BOX, d, r, 2 if in_dynamic(g) and shares_lists(x.ty) else 0)
     code.word(type_index(g, x.ty, line))
+
+
+def plain_tuple(g: Gen, x: Expr) -> bool:
+    """(a, b) as an Any, of numbers, strs, None and such tuples: a tuple of Anys at once, not a typed one that BOX
+    copies."""
+    match x.e:
+        case Items(xs, False, _) if isinstance(base_ty(x.ty), TTuple):
+            for y in xs:
+                if plain_tuple(g, y):
+                    continue
+                if enum_of(g, y.ty) is not None:
+                    return False
+                t = base_ty(y.ty)
+                if not (is_int(t) or is_bool(t) or is_str(t) or t == NONE or t == ANY or kind_of(t) == KF):
+                    return False
+            return True
+        case _:
+            return False
+
+
+def boxed_items(g: Gen, x: Expr) -> Expr:
+    match x.e:
+        case Items(xs, spread, whole) if plain_tuple(g, x):
+            items = [boxed_items(g, y) for y in xs]
+            anys: tuple[Ty, ...] = tuple([ANY for _ in xs])
+            return Expr(Items(items, spread, whole), TTuple(anys), x.line)
+        case _:
+            return any_box(x)
 
 
 def typed_member(g: Gen, ts: tuple[Ty, ...]) -> bool:

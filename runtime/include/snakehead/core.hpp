@@ -600,8 +600,9 @@ std::conditional_t<detail::has_init<T>, unbuilt<T>, T*> make(Args&&... args)
         return o;
 }
 
-// An object with `more` bytes after it in its cell, for what it holds (list<T>::with_room): zeroed as it is
-#if !defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_STORE_ENTRY) && !defined(SNAKEHEAD_MCU)
+// An object with `more` bytes after it in its cell, for what it holds (list<T>::with_room): zeroed as it is.
+// (Not with the mini collector: it moves objects, and the pointer into the object's own cell would stay behind.)
+#if !defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_STORE_ENTRY) && !defined(SNAKEHEAD_MCU) && !defined(SNAKEHEAD_GC_MINI)
 #define SNAKEHEAD_ITEMS_INSIDE 1
 template <class T>
     requires(!detail::has_init<T>)

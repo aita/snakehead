@@ -1292,6 +1292,19 @@ and chain_operand fc ~fresh (a : expr) d =
 (* An expression's value into register d. *)
 (* A literal's Any word (the VM's NaN-boxing, docs/design/microcontroller.md 9.7): an int of 48
    bits, a float, a bool; None for others. *)
+(* (a, b) as an Any, of numbers, strs, None and such tuples: a tuple of Anys at once, not a typed one that BOX copies *)
+and plain_tuple (x : expr) =
+  match x.e, base_ty x.ty with
+  | TupleLit xs, TTuple _ ->
+    List.for_all (fun (y : expr) -> plain_tuple y || (enum_of y.ty = None && match base_ty y.ty with TInt | TFloat | TBool | TStr | TNone | TAny -> true | _ -> false)) xs
+  | _ -> false
+
+and boxed_items (x : expr) =
+  match x.e with
+  | TupleLit xs when plain_tuple x -> { x with e = TupleLit (List.map boxed_items xs); ty = TTuple (List.map (fun _ -> TAny) xs) }
+  | _ when base_ty x.ty = TAny -> x
+  | _ -> Semantic.Builtin_facts.call AnyBox TAny x.loc [ x ]
+
 and boxed_literal (x : expr) =
   match (base_ty x.ty, x.e) with
   | TInt, Int n when Int64.compare n (Int64.neg (Int64.shift_left 1L 47)) >= 0 && Int64.compare n (Int64.sub (Int64.shift_left 1L 47) 1L) <= 0 ->
@@ -1981,35 +1994,43 @@ and view_set loc (e : expr) =
     let elt = match l.ty with TList t -> t | t -> t in
     Semantic.Builtin_facts.call (Dyn "builtin:set") (TSet elt) loc [ boxed_elements loc l ]
 
-(* The head of a walk over the dict in register w (w + 1 .. w + 3 its state, set here): the
-   loop's top, the jump out at its end (to patch), and the register of the step's item. The
-   step's end adds 1 to w + 1 and takes 1 from w + 2. *)
-and dict_walk_head ?size fc loc w mode (dty : ty) =
+(* The head of a walk over the dict in register w + 3 (w .. w + 2 its state, set here: the position, the entries
+   left and the size): the loop's top, the jump out at its end (to patch), and the registers of the step's item: one,
+   or with [apart] the key's and the value's, with no tuple made. The step's end adds 1 to w and takes 1 from w + 1. *)
+and dict_walk_head ?size ?(apart = false) fc loc w mode (dty : ty) =
   (match size with
-   | Some r -> abc fc "MOV" (w + 3) r 0   (* its size when iter() made the iterator *)
-   | None -> abc fc "DLEN" (w + 3) w 0);
-  abx fc "LOADI" (w + 1) 32768;
-  abc fc "MOV" (w + 2) (w + 3) 0;
+   | Some r -> abc fc "MOV" (w + 2) r 0   (* its size when iter() made the iterator *)
+   | None -> abc fc "DLEN" (w + 2) (w + 3) 0);
+  abx fc "LOADI" w 32768;
+  abc fc "MOV" (w + 1) (w + 2) 0;
   let zero = temp loc fc in
   abx fc "LOADI" zero 32768;
   let c = temps loc fc 4 in
   let top = here fc in
-  for k = 0 to 3 do abc fc "MOV" (c + k) (w + k) 0 done;
-  abx fc "CALLN" c 4;
-  word fc (native "dict.next_pos");
-  abc fc "MOV" (w + 1) c 0;
+  abx fc "CALLN" w 4;
+  word fc (native "dict.step");
   let jf = here fc in
-  abc fc "JFGEI" (w + 1) zero 0;
+  abc fc "JFGEI" w zero 0;
   word fc 0;
-  abc fc "MOV" c w 0;
-  abc fc "MOV" (c + 1) (w + 1) 0;
-  abx fc "LOADI" (c + 2) (mode + 32768);
-  (match base_ty dty, mode with
-   | TDict (k, v), 2 -> abx fc "LOADI" (c + 3) (type_index loc (TTuple [ k; v ]) + 32768)
-   | _ -> abx fc "LOADI" (c + 3) 32768);
-  abx fc "CALLN" c 4;
-  word fc (native "dict.item_at");
-  walked_item fc loc mode dty c;
+  let at c mode =
+    abc fc "MOV" c w 0;
+    abc fc "MOV" (c + 1) (w + 3) 0;
+    abx fc "CALLN" c 2;
+    word fc (native (if mode = 0 then "dict.key_at" else "dict.value_at"));
+    walked_item fc loc mode dty c in
+  (match mode with
+   | 2 when apart -> at c 0; at (c + 1) 1
+   | 2 ->
+     abc fc "MOV" c (w + 3) 0;
+     abc fc "MOV" (c + 1) w 0;
+     abx fc "LOADI" (c + 2) (2 + 32768);
+     (match base_ty dty with
+      | TDict (k, v) -> abx fc "LOADI" (c + 3) (type_index loc (TTuple [ k; v ]) + 32768)
+      | _ -> abx fc "LOADI" (c + 3) 32768);
+     abx fc "CALLN" c 4;
+     word fc (native "dict.item_at");
+     walked_item fc loc mode dty c
+   | _ -> at c mode);
   (top, jf, c)
 
 (* What dict.item_at gives of a dict of dynamic code's keys, Anys, in register c: as its static type *)
@@ -2690,6 +2711,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     | _ ->
     match base_ty x.ty with
     | _ when enum_of x.ty <> None -> let r = expr fc x in abc fc "BOX" d r 0; word fc (type_index loc x.ty)
+    | TTuple _ when plain_tuple x -> into fc (boxed_items x) d
     (* (a tuple's lists by reference: BOX's third form) *)
     | TTuple _ | TTupleOf _ when shares_lists x.ty && Hashtbl.mem Semantic.Types.dynamic_mods !cur_mod -> let r = expr fc x in abc fc "BOX" d r 2; word fc (type_index loc x.ty)
     | TInt | TFloat | TBool | TTuple _ | TTupleOf _ | TType _ | TExcType | TOptional (TType _ | TExcType) -> let r = expr fc x in abc fc "BOX" d r 0; word fc (type_index loc x.ty)
@@ -3708,17 +3730,25 @@ and stmt fc (s : stmt) =
      stmt fc { s with s = ForList (v, l, body) }
    | ForList (v, e, body) when dict_walked e <> None ->
      (* over a dict (its keys) or a view of one, by position in its entries as CPython's dictiter
-        (dict.next_pos): a key deleted and another added go on; its size checked at each step *)
+        (dict.step): a key deleted and another added go on; its size checked at each step *)
      let d, mode = Option.get (dict_walked e) in
      let w = temps loc fc 4 in
-     into fc d w;
-     let top, jf, item = dict_walk_head fc loc w mode d.ty in
-     (match v.vglobal with
-      | None -> abc fc "MOV" (reg_of loc fc v) item 0
-      | Some _ -> abx fc "SETG" item (global_index loc v));
+     into fc d (w + 3);
+     let step_var (v : var) item =
+       match v.vglobal with
+       | None -> abc fc "MOV" (reg_of loc fc v) item 0
+       | Some _ -> abx fc "SETG" item (global_index loc v) in
+     (* (for k, v in d.items(): the pair has a name of the compiler's own, which nothing else reads) *)
+     let pair, body = match body with
+       | { s = Unpack ([ a; b ], { e = Local x; _ }); _ } :: rest when mode = 2 && x.vid = v.vid && String.starts_with ~prefix:"$item" v.vname -> (Some (a, b), rest)
+       | _ -> (None, body) in
+     let top, jf, item = dict_walk_head ~apart:(pair <> None) fc loc w mode d.ty in
+     (match pair with
+      | Some (a, b) -> step_var a item; step_var b (item + 1)
+      | None -> step_var v item);
      let one = temp loc fc in
      abx fc "LOADI" one (1 + 32768);
-     loop_body fc body ~cont:(fun () -> abc fc "ADDI" (w + 1) (w + 1) one; abc fc "SUBI" (w + 2) (w + 2) one) ~top;
+     loop_body fc body ~cont:(fun () -> abc fc "ADDI" w w one; abc fc "SUBI" (w + 1) (w + 1) one) ~top;
      patch fc jf (here fc);
      patch_breaks fc
    | ForList (v, e, body) -> (
@@ -4548,12 +4578,12 @@ let iter_generator loc op (tys : ty list) (owned : bool list) (y : ty) =
      jump_to fc "LOOP" 0 top
    | ("dictiter0" | "dictiter1" | "dictiter2"), [ dt; TInt ] ->
      let w = temps loc fc 4 in
-     abc fc "MOV" w (p 0) 0;
+     abc fc "MOV" (w + 3) (p 0) 0;
      let top, jf, item = dict_walk_head ~size:(p 1) fc loc w (Char.code op.[8] - 48) dt in
      ends := jf :: !ends;
      abc fc "YIELD" item 0 0;
-     abc fc "ADDI" (w + 1) (w + 1) one;
-     abc fc "SUBI" (w + 2) (w + 2) one;
+     abc fc "ADDI" w w one;
+     abc fc "SUBI" (w + 1) (w + 1) one;
      jump_to fc "LOOP" 0 top
    | ("dictrev0" | "dictrev1" | "dictrev2"), [ dt; TInt; TInt ] ->
      (* w the dict, w + 1 the position, w + 2 its size when reversed() began *)
