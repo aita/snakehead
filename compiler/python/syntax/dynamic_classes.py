@@ -643,7 +643,6 @@ class EnumClass:
         self.scope: list[Loc] = []
         self.making = ""  # the member whose value is written
         self.order: Expr | None = None  # what _order_ is, and the place of its statement
-        self.order_at = NO_LOC
         self.made: list[tuple[str, str, Expr, Loc]] = []  # a "member", an "attribute" that is none, an "ignored" name
         self.rest: list[Stmt] = []  # what stays in the class
         self.attributes: Names = {}
@@ -736,7 +735,6 @@ class EnumClass:
                 self.member(n, given, s.loc)
             case Assign([Expr(e=Name("_order_"))], v):
                 self.order = v
-                self.order_at = s.loc
             case Assign([Expr(e=Name(n))], v):
                 if n.startswith("_") and n.endswith("_") and not n.startswith("__"):
                     raise SourceError(s.loc, f"{n} in an Enum is not supported yet")
@@ -1033,7 +1031,7 @@ class EnumClass:
         if info.is_flags() and self.count > 0:
             out.append(end.s(ExprStmt(self.hook(end, "_all_made_", [self.var(end, MEMBERS), self.var(end, "_flags_")]))))
         if self.order is not None:
-            m = At(self.order_at)
+            m = At(Loc(self.loc.line, self.loc.col + 1, self.loc.end_line, self.loc.end_col))  # (reported at the class statement)
             out.append(m.s(ExprStmt(self.hook(m, "_in_order_", [self.var(m, MEMBERS), self.order]))))
         for d in reversed(checks):  # (where the class has its name)
             last = At(Loc(self.loc.end_line, self.loc.end_col + 1, d.loc.end_line, d.loc.end_col))

@@ -235,7 +235,8 @@ let module_ ~dynamic ?(loaded = false) (m : A.module_) : A.module_ =
   let body = if not (dynamic && powers) then body else List.concat_map (fun (s : A.stmt) -> match s.s with
       | A.FunctionDef f when count f.fname = 1 && real_loop ~binds:(fun n -> Implicit_import.binds n m.body) f -> twice := true; both s f
       | _ -> [ s ]) body in
-  let named = not own && Implicit_import.(reads "complex" body || annotates "complex" body) in
+  (* (made: the hint that inference may write) *)
+  let named = not own && (Implicit_import.(reads "complex" body || annotates "complex" body) || (!made && not dynamic)) in
   let add used ?as_ name body = if used then Implicit_import.add ~m:module_name ?as_ name body else body in
   (* (dynamic code's maker is also what gives the runtimes 0j: Twins) *)
   let body = add (!made || (dynamic && (powers || !literal || named))) ~as_:maker "make" body in

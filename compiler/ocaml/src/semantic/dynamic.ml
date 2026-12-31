@@ -951,7 +951,7 @@ let enum_class ~info_of ~functions ~of_enum (s : A.stmt) (c : A.classdef) (i : e
       match b.s with
       | A.Assign ([ { desc = A.Name "_ignore_"; _ } ], _) -> ()
       | (A.Assign ([ { desc = A.Name n; _ } ], v) | A.AnnAssign ({ desc = A.Name n; _ }, _, Some v, _)) when is_member n && not (is_method v) -> member n v b.sloc
-      | A.Assign ([ { desc = A.Name "_order_"; _ } ], v) -> order := Some (v, b.sloc)
+      | A.Assign ([ { desc = A.Name "_order_"; _ } ], v) -> order := Some v
       | A.Assign ([ { desc = A.Name n; _ } ], _) when String.starts_with ~prefix:"_" n && String.ends_with ~suffix:"_" n && not (String.starts_with ~prefix:"__" n) ->
         error b.sloc "%s in an Enum is not supported yet" n
       | A.Assign ([ { desc = A.Name n; _ } ], v) when reads v -> made := `Attr (n, v, b.sloc) :: !made
@@ -1089,6 +1089,7 @@ let enum_class ~info_of ~functions ~of_enum (s : A.stmt) (c : A.classdef) (i : e
   let checks, decorators = List.partition (fun (d : A.expr) -> match of_enum (match d.desc with A.Call (f, _, _) -> f | _ -> d) with Some ("unique" | "verify") -> true | _ -> false) c.cdecorators in
   let after = List.concat_map one made in
   let ended = { s.sloc with A.line = s.sloc.end_line; col = s.sloc.end_col } in
+  let order_at = { s.sloc with A.col = s.sloc.col + 1 } in   (* (reported at the class statement, as CPython does) *)
   let last (d : A.expr) = { d.loc with A.line = s.sloc.end_line; col = s.sloc.end_col + 1 } in   (* (where the class has its name) *)
   (i,
    { s with s = A.ClassDef { c with keywords; cdecorators = decorators; cbody = (if rest = [] then [ { A.s = A.Pass; sloc = s.sloc } ] else rest) } }
@@ -1106,7 +1107,7 @@ let enum_class ~info_of ~functions ~of_enum (s : A.stmt) (c : A.classdef) (i : e
    @ (if is_flags i.root && members_ <> [] then [ { A.s = A.Expr (hook "_all_made_" ended [ var members ended; var "_flags_" ended ]); sloc = ended } ] else [])
    @ (match !order with
        | None -> []
-       | Some (v, l) -> [ { A.s = A.Expr (hook "_in_order_" l [ var members l; v ]); sloc = l } ])
+       | Some v -> [ { A.s = A.Expr (hook "_in_order_" order_at [ var members order_at; v ]); sloc = order_at } ])
    @ List.rev_map (fun d -> { A.s = A.Expr (mk (A.Call (d, [ mk (A.Name c.cname) (last d) ], [])) d.loc); sloc = last d }) checks)
 
 let enums (body : A.stmt list) =

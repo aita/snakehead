@@ -162,6 +162,10 @@ class Given:
         self.parents: dict[str, list[str]] = {}
         self.bound: dict[str, list[str]] = {}
         self.slots: dict[str, list[str]] = {}
+        # what a function stores in its first parameter, one inside it too: as a class's decorator, in the class
+        self.first: dict[str, list[str]] = {}
+        for s in ss:
+            self.firsts([], s)
         self.classes(ss)
         for s in ss:
             self.stmt(None, None, None, s)
@@ -170,6 +174,63 @@ class Given:
         held = table.setdefault(key, [])
         if value not in held:
             held.append(value)
+
+    def firsts(self, outer: list[str], s: Stmt) -> None:
+        match s.s:
+            case FunctionDef() as f:
+                names = [f.name] + outer
+                args = f.args.posonlyargs + f.args.args
+                if len(args) > 0:
+                    for t in f.body:
+                        self.stored(names, args[0].name, t)
+                for t in f.body:
+                    self.firsts(names, t)
+            case ClassDef():
+                pass
+            case _:
+                for block in blocks(s):
+                    for t in block:
+                        self.firsts(outer, t)
+
+    def stored(self, names: list[str], param: str, s: Stmt) -> None:
+        targets: list[Expr] = []
+        match s.s:
+            case Assign(ts, _):
+                targets = ts
+            case AugAssign(changed, _, _):
+                targets = [changed]
+            case _:
+                pass
+        for t in targets:
+            self.stored_target(names, param, t)
+        for block in blocks(s):
+            for u in block:
+                self.stored(names, param, u)
+
+    def stored_target(self, names: list[str], param: str, t: Expr) -> None:
+        match t.e:
+            case Attribute(o, n) if named(o) == param and param != "" and not (n.startswith("__") and n.endswith("__")):
+                for f in names:
+                    self.add(self.first, f, n)
+            case Tuple(ts) | List(ts):
+                for x in ts:
+                    self.stored_target(names, param, x)
+            case _:
+                pass
+
+    def decorated(self, f: Expr, k: str) -> None:
+        """f(C) or f(...)(C), as a class's decorator is by now (decorate.py)"""
+        match f.e:
+            case Call(g, _, _):
+                f = g
+            case _:
+                pass
+        match f.e:
+            case Name(n) | Attribute(_, n):
+                for x in self.first.get(n, []):
+                    self.add(self.own, k, x)
+            case _:
+                pass
 
     def base(self, own: str, b: Expr) -> None:
         match b.e:
@@ -253,6 +314,8 @@ class Given:
         match x.e:
             case Call(Expr(e=Name("setattr")), [o, Expr(e=Constant("str", text)), _], []):
                 self.give(own, cls, me, o, text.decode("utf-8", "replace"))
+            case Call(f, [Expr(e=Name(k))], []) if last_name(k) in self.bound:
+                self.decorated(f, last_name(k))
             case _:
                 pass
         for y in children(x):

@@ -230,6 +230,9 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   module has no `__init__` of its own: compile-time errors. `copy` and `pickle` refuse its objects, on which CPython calls `__new__` again. `K.__new__` and
   `K.__init__` as values, and called so outside the classes, are an AttributeError, and a traceback through them has one more line, of the class statement.
 - `g.__doc__` of a function that several modules define by one name, with other docstrings, is a TypeError where `g` is a variable.
+- Dynamic code has descriptors (`tests/vm/cases/dynamic_descriptors.py`), known by the class that the class's body calls (`x = Typed(int)`) or that decorates a
+  method (`@Lazy`). One in a class under a decorator, and a name that the body gives another value too, are compile-time errors, as one that is put into a
+  class later (`C.x = Typed(int)`).
 - `__getattr__`, `__getattribute__`, `__setattr__` and `__delattr__` in a class are compile-time
   errors: attributes are read and set directly, so CPython would call them and compiled code would
   not (`tests/rejects/getattr_method.py`, `setattr_method.py`; a host API stub may declare them,

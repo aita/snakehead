@@ -538,6 +538,7 @@ and hint_spelled (u : unit_in) (t : ty) : string =
     end else
       match List.find_opt (fun (_, (_, x)) -> x = c.cname) u.imports with
       | Some (n, _) -> n
+      | None when c.cname = "complex" && c.cmod = Syntax.Complex_forms.module_name -> c.cname
       | None -> not_imported u c.cmod c.cname in
   match t with
   | TClass { cself = true; _ } when List.exists (fun (n, (_, x)) -> n = "Self" && x = "Self") u.imports -> "Self"

@@ -132,6 +132,9 @@ let module_ (m : A.module_) : A.module_ =
       Hashtbl.replace owners c.cname (!mine @ above);
       { s with s = A.ClassDef { c with cbody } } :: List.rev !after in
     let rec stmt (s : A.stmt) : A.stmt list = match s.s with
+      | A.Assign (ts, { desc = A.Call (f, _, _); _ }) when has f <> [] && is_descriptor (has f)
+          && List.exists (fun (t : A.expr) -> match t.desc with A.Attribute ({ desc = A.Name c; _ }, _) -> c = "cls" || Hashtbl.mem owners c | _ -> false) ts ->
+        Diag.error s.sloc "a descriptor that a class is given after its class statement is not supported yet: write it in the class's body"
       | A.ClassDef c -> class_ s { c with cbody = List.concat_map stmt c.cbody }
       | A.FunctionDef f -> [ { s with s = A.FunctionDef { f with body = List.concat_map stmt f.body } } ]
       | _ -> [ W.map_blocks (List.concat_map stmt) s ] in

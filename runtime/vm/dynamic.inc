@@ -3759,6 +3759,7 @@ bool refused_slot([[maybe_unused]] const VClass* c, [[maybe_unused]] std::string
 #endif
     return false;
 }
+Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const Names& kws);
 bool type_getattr(Word v, std::string_view name, Word* out)
 {
     const Descriptor* d = reinterpret_cast<const Descriptor*>(fields_of(v.p)[0].p);
@@ -3788,6 +3789,14 @@ bool type_getattr(Word v, std::string_view name, Word* out)
             }
             if (class_default(c, name, out))
                 return true;
+            // C.x of a descriptor (compiler/ocaml/src/syntax/descriptors.ml)
+            if (Word* slot = is_property(c, name) ? class_attr(c, "_snk_descr_" + std::string(name)) : nullptr) {
+                Word asked[3] = {*slot, wp(nullptr), v}, get;
+                *out = *slot;
+                if (try_getattr(asked[0], "_snk_descr_get", &get))
+                    *out = dyn_callmethod_kw(asked, 3, "_snk_descr_get", {});
+                return true;
+            }
 #if SNAKEHEAD_VM_LOADING
             if (refused_slot(c, name, true))
                 return *out = wp(nullptr), true;
