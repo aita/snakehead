@@ -1,6 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
-(* H1 from the syntax tree: what each name is, by the scopes. A module's tree is lowered once, whole, when its check begins
-   ([module_]: Check.module_phases); the checker and the records it makes (Hir.func.fast, meth.mast) have H1 alone from there on. *)
+(* H1 from the syntax tree: what each name is, by the scopes. A module's tree is lowered once for a load, whole, before the
+   inference ([module_]: Front.load_program); the inference, the checker and the records it makes (Hir.func.fast, meth.mast) have H1 alone from there on. *)
 
 module S = Syntax.Ast
 module W = Syntax.Ast_walk
@@ -211,3 +211,4 @@ and back_def (f : T.funcdef) : S.funcdef =
   { S.fname = f.fname; fargs = T.arguments_to_syntax f.fargs; body = back_block f.body; decorators = List.map T.to_syntax f.decorators; returns = f.returns;
     type_params = f.type_params; is_async = f.is_async }
 
+let back_module (m : T.module_) : S.module_ = { S.body = back_block m.body }

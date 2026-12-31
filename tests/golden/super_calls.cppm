@@ -33,7 +33,7 @@ struct Entity : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str name{};
-    list<str> log{};
+    list<str> log = py::unfilled<list<str>>();
 
     // (object.__format__: str(self), for an empty spec)
     str format_(str);

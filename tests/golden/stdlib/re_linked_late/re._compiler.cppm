@@ -63,7 +63,7 @@ namespace snk::re::_compiler {
 struct Prefix_ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> prefix{};
+    list<Int> prefix = py::unfilled<list<Int>>();
     Int skip{};
     bool got_all{};
 
@@ -78,8 +78,8 @@ struct Prefix_ : Object {
 struct Dis_ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> code{};
-    set<Int> labels{};
+    list<Int> code = py::unfilled<list<Int>>();
+    set<Int> labels = py::unfilled<set<Int>>();
     Int level{};
     Int offset_width{};
 

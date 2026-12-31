@@ -37,7 +37,7 @@ struct Mover : host::Node {
     double vx{};
     double vy{};
     Int hits{};
-    list<Int> slots{};
+    list<Int> slots = py::unfilled<list<Int>>();
     using snk_host_ = host::Node;
 
     // L12: def __init__(self, i: int) -> None:

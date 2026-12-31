@@ -97,6 +97,7 @@ std_json_files
 std_lzma
 std_names_by_text
 std_pickle_dump
+std_shlex_split
 std_statistics
 std_statistics_counted
 std_tomllib_typed

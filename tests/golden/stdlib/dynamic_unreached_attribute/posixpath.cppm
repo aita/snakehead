@@ -49,7 +49,7 @@ inline str devnull{};
 str join(std::variant<::snk::snakehead_files::PathLike*, str> a,
         tuple_of<std::variant<::snk::snakehead_files::PathLike*, str>> p);
 
-// L110: def basename(p: StrPath) -> str:
+// L115: def basename(p: StrPath) -> str:
 // Returns the final component of a pathname
 SNK_SMALL str basename(std::variant<::snk::snakehead_files::PathLike*, str> p);
 

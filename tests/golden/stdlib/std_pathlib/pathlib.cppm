@@ -81,7 +81,7 @@ struct PurePath : Object {
     str _drv{};
     str _root{};
     str _str{};
-    list<str> _tail{};
+    list<str> _tail = py::unfilled<list<str>>();
     static constexpr bool snk_reflects_eq_ = true;  
             // (snakehead::py_eq: CPython's reflected operand)
 

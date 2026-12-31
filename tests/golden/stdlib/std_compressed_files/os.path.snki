@@ -5,11 +5,11 @@ def join(a: PathLike | str, p: tuple[PathLike | str, ...]) -> str: may allocate;
 def splitdrive(p: PathLike | str) -> tuple[str, str]: may allocate; escapes p
 def splitroot(p: PathLike | str) -> tuple[str, str, str]: may allocate; escapes p
 def basename(p: PathLike | str) -> str: may allocate; escapes p
-def dirname(p: PathLike | str) -> str: may raise MemoryError, OverflowError; may allocate; escapes p
+def dirname(p: PathLike | str) -> str: may raise IndexError; may allocate; escapes p
 def ismount(path: PathLike | str) -> bool: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, KeyError; may allocate; escapes path
 def expanduser(path: PathLike | str) -> str: may allocate; escapes path
 def expandvars(path: PathLike | str) -> str: may allocate; escapes path
 def abspath(path: PathLike | str) -> str: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate; escapes path
 def realpath(filename: PathLike | str, strict: AllowMissing | bool) -> str: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, RecursionError, KeyboardInterrupt, KeyError; may allocate; escapes filename
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate
-cpp-interface 991fb1d5eeed3a9a3ab3afffa359b3e3
+cpp-interface 746830f270aacd093d5864853150a6a4

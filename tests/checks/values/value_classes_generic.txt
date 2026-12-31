@@ -1,0 +1,20 @@
+value_classes_generic.py:12: Point is held by value (16 bytes)
+value_classes_generic.py:27: Number is held by value (8 bytes)
+value_classes_generic.py:37: Counted is an object: a field is assigned outside __init__ (value_classes_generic.py:46)
+value_classes_generic.py:50: Node is an object: it is generic
+value_classes_generic.py:67: Chain is an object: it is generic
+value_classes_generic.py:135: Cell is held by value (16 bytes)
+value_classes_generic.py:141: Box is an object: it is generic
+value_classes_generic.py:153: Pair is an object: it is generic
+value_classes_generic.py:169: InList is an object: a built-in that may show its identity takes it (value_classes_generic.py:178)
+value_classes_generic.py:181: Passed is an object: a built-in that may show its identity takes it (value_classes_generic.py:178)
+value_classes_generic.py:190: Moved is an object: a field is assigned outside __init__ (value_classes_generic.py:196)
+value_classes_generic.py:217: Square is an object: something has the type of its base Shape (value_classes_generic.py:284)
+value_classes_generic.py:225: Round is an object: something has the type of its base Shape (value_classes_generic.py:284)
+value_classes_generic.py:238: Test is an object: it has a base
+value_classes_generic.py:254: Part is an object: it has a base
+value_classes_generic.py:267: Tag is held by value (8 bytes)
+value_classes_generic.py:275: Holder is an object: it is generic
+value_classes_generic.py:296: Hidden is held by value (16 bytes)
+value_classes_generic.py:305: ByName is an object: its __init__ is called by a parameter's name, and the field has another
+value_classes_generic.py:310: Mirror is held by value (16 bytes)

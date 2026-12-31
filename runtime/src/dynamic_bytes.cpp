@@ -591,6 +591,12 @@ bool bytes_call(const Any& self, std::string_view name, const Any* args, std::si
             r.parts.append(like(self, p));
         return true;
     };
+    auto pieces_of = [&](detail::ByteSplit pieces) {
+        r.shape = BytesResult::List;
+        for (std::string_view p; pieces.next(p);)
+            r.parts.append(like(self, p));
+        return true;
+    };
     auto give = [&](const Any& v) {
         r.value = v;
         return true;
@@ -649,13 +655,13 @@ bool bytes_call(const Any& self, std::string_view name, const Any* args, std::si
         if (raised())
             return true;
         if (sep == nullptr || sep->is_none())
-            return parts(name == "split" ? detail::bytes_split_whitespace(s, n) : split_right(s, nullptr, n), BytesResult::List);
+            return name == "split" ? pieces_of(detail::ByteSplit(s, n)) : parts(split_right(s, nullptr, n), BytesResult::List);
         const std::string_view by = need_bytes(*sep);
         if (raised())
             return true;
         if (by.empty())
             return bad_value("empty separator"), true;
-        return parts(name == "split" ? detail::bytes_split(s, by, n) : split_right(s, &by, n), BytesResult::List);
+        return name == "split" ? pieces_of(detail::ByteSplit(s, by, n)) : parts(split_right(s, &by, n), BytesResult::List);
     }
     if (name == "splitlines") {
         if (!a.keywords({"keepends"}))
@@ -703,7 +709,8 @@ bool bytes_call(const Any& self, std::string_view name, const Any* args, std::si
         const std::int64_t most = npos > 2 ? sized(args[2]) : -1;
         if (raised())
             return true;
-        return give(like(self, detail::bytes_replace(s, byte_view(args[0]), byte_view(args[1]), most)));
+        return is_bytearray(self) ? give(box(bytearray::replaced(s, byte_view(args[0]), byte_view(args[1]), most)))
+                                  : give(box(bytes::replaced(s, byte_view(args[0]), byte_view(args[1]), most)));
     }
     if (name == "removeprefix" || name == "removesuffix") {
         const std::string_view part = need_bytes(args[0]);
@@ -726,7 +733,7 @@ bool bytes_call(const Any& self, std::string_view name, const Any* args, std::si
         if (raised())
             return true;
         if (sep == nullptr)
-            return give(box(str(detail::bytes_hex(s))));
+            return give(box(detail::bytes_hex(s)));
         if (sep->kind() != Kind::Str && !is_bytes_like(*sep))
             return bad_type(sep->is_none() || whole(*sep) || sep->kind() == Kind::Float ? "object of type " + quote(*sep) + " has no len()"
                                                                                  : "sep must be str or bytes."), true;
@@ -789,7 +796,7 @@ bool bytes_call(const Any& self, std::string_view name, const Any* args, std::si
         return give(table_mapped(self, *table, removed));
     }
     if (name == "upper" || name == "lower")
-        return give(like(self, name == "upper" ? detail::bytes_upper(s) : detail::bytes_lower(s)));
+        return is_bytearray(self) ? give(box(bytearray::cased(s, name == "upper"))) : give(box(bytes::cased(s, name == "upper")));
     if (name == "title" || name == "capitalize" || name == "swapcase")
         return give(like(self, mapped_case(s, name)));
     if (name == "isupper" || name == "islower")

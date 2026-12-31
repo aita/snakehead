@@ -36,9 +36,9 @@ export namespace snk::threads_twice {
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<str> words{};
-    list<Int> nums{};
-    list<double> floats{};
+    list<str> words = py::unfilled<list<str>>();
+    list<Int> nums = py::unfilled<list<Int>>();
+    list<double> floats = py::unfilled<list<double>>();
     bytearray raw{};
     bool stop{};
     py::member<::snk::threading::Event> began{};
@@ -70,7 +70,7 @@ inline bool key_equal(Key* a, Key* b) { return py::py_eq(a, b); }
 struct Value : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> xs{};
+    list<Int> xs = py::unfilled<list<Int>>();
 
     // L34: def __init__(self, xs: list[int]) -> None:
     SNK_SMALL void init_(list<Int> xs);

@@ -56,7 +56,7 @@ struct Grid : Object {
 struct Rows : Grid {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<py::array<double>> snk_h_own0_data{};
+    list<py::array<double>> snk_h_own0_data = py::unfilled<list<py::array<double>>>();
 
     // L31: def __init__(self, w, h):
     void init_(Int w, Int h);

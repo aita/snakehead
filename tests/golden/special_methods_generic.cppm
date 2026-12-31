@@ -70,7 +70,7 @@ template <class T>
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<T> xs{};
+    list<T> xs = snakehead::unfilled<snakehead::list<T>>();
 
     // (object.__str__: its __repr__)
     str str_();
@@ -121,7 +121,7 @@ struct Table : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     fn<V()> make{};
-    dict<K, V> d{};
+    dict<K, V> d = snakehead::unfilled<snakehead::dict<K, V>>();
 
     // (object.__str__: its __repr__)
     str str_();

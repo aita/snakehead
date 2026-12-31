@@ -443,6 +443,8 @@ JH(h_sget)
     return 0;
 }
 JH(h_concat) { R[opA(ins)] = of_str(as_str(R[opB(ins)]) + as_str(R[opC(ins)])); return 0; }
+JH(h_grow) { const Word v = str_append(R[opA(ins)], R[opB(ins)], R[opC(ins)]); R[opA(ins)] = v; return 0; }
+JH(h_share) { str_share(R[opA(ins)], R[opB(ins)]); return 0; }
 JH(h_lgetv)
 {
     const Word v = list_get_checked(R[opB(ins)].p, iv(R[opC(ins)]));
@@ -2437,6 +2439,8 @@ void Compiler::instruction(std::uint32_t pc)
     case STRLEN: helper(pc, &h_strlen, a); break;
     case SGET: helper(pc, &h_sget, a); break;
     case CONCAT: helper(pc, &h_concat, a); break;
+    case APPEND: helper(pc, &h_grow, a); break;   // (its room is above it)
+    case SHARE: helper(pc, &h_share, a); break;
     case NEWTUP: make_tuple(pc, tref_of(im, w)); break;
     case LTS: case LES: case GTS: case GES: case STRMUL: case SLICE: case SIN: case JOIN: case TOSTR: case REPR:
     case FIXED: case NEWLIST: case LSLICE: case NEWDICT: case DLEN: case TRUTH: case FUNC:

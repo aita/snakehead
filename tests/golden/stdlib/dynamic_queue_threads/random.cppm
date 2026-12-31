@@ -87,7 +87,7 @@ export namespace snk::random {
 struct Random : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<std::uint32_t> _state{};
+    list<std::uint32_t> _state = py::unfilled<list<std::uint32_t>>();
     Int _index{};
     SNK_FIELD(Any) gauss_next{};
 

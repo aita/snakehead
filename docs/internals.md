@@ -26,7 +26,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/ocaml/src/semantic/small.ml` | which functions are small enough that the C++ compiler is told to inline them (`SNK_SMALL`) |
 | `compiler/ocaml/src/semantic/restrictions.ml` | everything not supported yet, decided on the checked HIR before the lowering (below), so the lowering never rejects what the checker accepted and `snakehead check` need not lower |
 | `compiler/ocaml/src/semantic/cpp_shape.ml` | how the lowering writes C++, where a restriction depends on it, decided on the HIR and read by both the restrictions and the lowering: stable expressions, whether an expression needs statements before it (`needs_pre`), where locals are declared, a generator's regions and the generator a call makes, the order of a module's definitions and their C++ names, another module's private names |
-| `compiler/ocaml/src/h1/` | H1, the HIR before its types, which the checker of bodies reads: the form (`tree.ml`), its making from the syntax tree (`lower.ml`), the questions about it (`walk.ml`, written by `tools/hir_move/move.py`) ([design/hir-check.md](design/hir-check.md)) |
+| `compiler/ocaml/src/h1/` | H1, the HIR before its types, which the checker of bodies reads: the form (`tree.ml`), its making from the syntax tree (`lower.ml`), the questions about it (`walk.ml`, written by `tools/hir_move/move.py`; `bodies.ml`, those that the inference asks) ([design/hir-check.md](design/hir-check.md)) |
 | `compiler/ocaml/src/semantic/check.ml` | the checker's core: expressions, calls, statements, closures, comprehensions, and the module driver (`check_module`) |
 | `compiler/ocaml/src/semantic/struct_expand.ml` | `struct` calls with a constant format, written out as typed reads and writes |
 | `compiler/ocaml/src/semantic/context.ml` | what the checker knows while it checks: a module's names, a function's scope, the checker's state (the body, the module and the program being checked), the names of the locals it makes |
@@ -57,6 +57,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/ocaml/src/semantic/callgraph.ml`, `runtime_calls.ml`, `settled.ml`, `facts.ml` | the call graph with its components and worklist; which methods the runtime calls on a value; answers about an expression remembered while the lowering runs; the facts a lowering reads ([build.md](build.md), "Timings") |
 | `compiler/ocaml/src/semantic/jobs_check.ml`, `pools.ml`, `thread_types.ml`, `thread_vars.ml` | what a job may reach; which kind of executor a program has; the classes and the module variables that no other thread reaches |
 | `compiler/ocaml/src/semantic/value_classes.ml` | which ordinary classes `build` holds by value, as the frozen dataclasses they could have been written as (docs/design/value-classes.md) |
+| `compiler/ocaml/src/semantic/split_objects.ml` | the objects that are only read where they are made or given back, which `build` takes apart into locals and tuples (the same page) |
 | `compiler/ocaml/src/semantic/ffi.ml`, `cdef.ml`, `cdata_check.ml`, `cdata_views.ml` | snakehead.ffi: the build files, C's declarations, the operations on cdata, structs of C's memory bound to a name |
 | `compiler/ocaml/src/semantic/guards.ml`, `def_defaults.ml`, `ordered_args.ml`, `numeric_args.ml` | the checks of reads of a module still initialising; the defaults computed where a def runs; the classes given for `Ordered` and the types for `Numeric` |
 | `compiler/ocaml/src/semantic/array_check.ml`, `bytes_check.ml`, `re_groups.ml`, `reflect_types.ml` | `array.array`; bytes and bytearray; the groups of a pattern; the types of `snakehead.reflect` |
@@ -390,6 +391,7 @@ python tests/stop_model_test.py                     # the stop of all threads, a
 python tests/lend_model_test.py                     # an object's lock lent to a thread and taken back, as a model
 python tests/open_model_test.py                     # an open list, and how it is closed, as a model
 python tests/threads_alone_test.py                  # which programs that import threading are built for one thread
+python tests/str_grow_random_test.py [--seeds A:B]    # random functions whose strs grow in loops, on the VM (interpreted, by its JIT) and compiled to C++
 python tests/vm_inline_test.py --seeds 200          # small functions in the place of their calls (docs/design/bytecode-opt.md, 7): random programs with and without
 python tests/vm_jit_test.py [--shvm SHVM]           # the VM's JIT at the edges of its stencils (docs/design/jit.md); SNAKEHEAD_VM_JIT=1 runs vm_test with every function compiled
 python tests/vm_fixed_test.py [--shvm SHVM]         # ... on fixed widths and strs compared, random programs against CPython

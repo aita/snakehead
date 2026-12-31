@@ -62,10 +62,10 @@ struct Bag : Object {
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> xs{};
-    list<Int> ys{};
-    list<str> ss{};
-    list<std::pair<str, Int>> ps{};
+    list<Int> xs = py::unfilled<list<Int>>();
+    list<Int> ys = py::unfilled<list<Int>>();
+    list<str> ss = py::unfilled<list<str>>();
+    list<std::pair<str, Int>> ps = py::unfilled<list<std::pair<str, Int>>>();
 
     // L34: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -79,9 +79,9 @@ struct Node : Object {
     static const py::Descriptor descriptor;
     str name{};
     py::member<Node> first{};
-    list<Node*> peers{};
-    list<Node*> same{};
-    list<Node*> other{};
+    list<Node*> peers = py::unfilled<list<Node*>>();
+    list<Node*> same = py::unfilled<list<Node*>>();
+    list<Node*> other = py::unfilled<list<Node*>>();
 
     // L42: def __init__(self, name: str, first: Node | None = None) -> None:
     SNK_SMALL void init_(str name, Node* first = nullptr);

@@ -11,6 +11,7 @@ const _APPEND: int = 32
 class UnsupportedOperation(OSError): heap
 def _room(n: int) -> bytes: may allocate
 def _give_back(data: bytes) -> None: noalloc
+def _put(to: bytearray, data: bytes, start: int, n: int) -> None: noalloc
 def _ascii_of(text: str) -> cdata_char_P | None: may allocate
 def _request_collection() -> None: noalloc
 def _claim(file: IOBase) -> bool: noalloc
@@ -304,4 +305,4 @@ def TextIOBase__snk_iterate(self: TextIOBase) -> Iterator[str]: generator; may r
 def TextIOWrapper___iter__(self: TextIOWrapper) -> Iterator[str]: generator; may raise RecursionError, KeyboardInterrupt, ValueError, Exception, io.UnsupportedOperation, UnicodeEncodeError, LookupError, RuntimeError, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, NotImplementedError, AttributeError, KeyError, ZeroDivisionError, AssertionError, NameError, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, _zstd.ZstdError, EOFError, BaseException; may allocate; escapes self
 def TextIOWrapper__snk_iterate(self: TextIOWrapper) -> Iterator[str]: generator; may raise RecursionError, KeyboardInterrupt, ValueError, Exception, io.UnsupportedOperation, UnicodeEncodeError, LookupError, RuntimeError, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, NotImplementedError, AttributeError, KeyError, ZeroDivisionError, AssertionError, NameError, struct.error, zlib.error, _gzip.BadGzipFile, _lzma.LZMAError, _zstd.ZstdError, EOFError, BaseException; may allocate; escapes self
 def $init() -> None: noalloc
-cpp-interface 4b42038be1046b9c5c1018eadd73f74f
+cpp-interface 2f1502c63eb6abb33c452a153e700f9d

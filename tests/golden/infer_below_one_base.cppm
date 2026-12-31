@@ -105,8 +105,8 @@ struct C : A {
 struct Scene : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<A*> items{};
-    dict<str, A*> names{};
+    list<A*> items = py::unfilled<list<A*>>();
+    dict<str, A*> names = py::unfilled<dict<str, A*>>();
 
     // L70: def __init__(self):
     SNK_SMALL void init_();

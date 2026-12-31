@@ -7,7 +7,7 @@ const SEEK_SET: int = 0
 const SEEK_CUR: int = 1
 def chdir(path: PathLike | str) -> None: may raise RecursionError, KeyboardInterrupt, Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes path
 def mkdir(path: PathLike | str, mode: int) -> None: may raise RecursionError, KeyboardInterrupt, Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes path, mode
-def makedirs(name: PathLike | str, mode: int, exist_ok: bool) -> None: may raise RecursionError, KeyboardInterrupt, MemoryError, OverflowError, Exception, IndexError, RuntimeError, TypeError, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException; may allocate; escapes name, mode
+def makedirs(name: PathLike | str, mode: int, exist_ok: bool) -> None: may raise RecursionError, KeyboardInterrupt, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError, ValueError, UnicodeEncodeError, UnicodeDecodeError, BaseException; may allocate; escapes name, mode
 def rmdir(path: PathLike | str) -> None: may raise RecursionError, KeyboardInterrupt, Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes path
 def _entries(p: str) -> tuple[str, list[str]]: may raise Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, KeyError; may allocate; escapes p
 def listdir(path: PathLike | str | None) -> list[str]: may raise RecursionError, KeyboardInterrupt, Exception, ValueError, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, KeyError; may allocate; escapes path
@@ -68,4 +68,4 @@ def cpu_count() -> int | None: may raise Exception; may allocate
 def strerror(code: int) -> str: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate
 def ScandirIterator__snk_iterate(self: ScandirIterator) -> Iterator[DirEntry]: generator; may raise IndexError; may allocate; escapes self
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate
-cpp-interface 392a6abefc4da01c3c0d5a2d3854c670
+cpp-interface 0e3d8ef4afb192c999e3534c64d14982

@@ -90,7 +90,7 @@ struct Flat : Object {
 struct Rows : Flat {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Any> snk_h_own0_data{};
+    list<Any> snk_h_own0_data = py::unfilled<list<Any>>();
 
     // L46: def __init__(self, w, h, data=None):
     void init_(Any w, Any h, Any data = Any());

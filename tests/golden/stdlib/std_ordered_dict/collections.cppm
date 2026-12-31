@@ -240,8 +240,8 @@ template <class K, class V>
 struct OrderedDict : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    dict<K, V> _d{};
-    dict<K, Link_<K>*> _map{};
+    dict<K, V> _d = snakehead::unfilled<snakehead::dict<K, V>>();
+    dict<K, Link_<K>*> _map = snakehead::unfilled<snakehead::dict<K, Link_<K>*>>();
     py::member<Link_<K>> _first{};
     py::member<Link_<K>> _last{};
     Int _state{};

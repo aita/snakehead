@@ -125,7 +125,8 @@ struct Wall : Object {
 struct Scene : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<std::pair<std::variant<Ball*, Wall*>, str>> things{};
+    list<std::pair<std::variant<Ball*, Wall*>, str>> things =
+            py::unfilled<list<std::pair<std::variant<Ball*, Wall*>, str>>>();
     Any dyn_attrs_{};
 
     // L54: def __init__(self):

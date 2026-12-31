@@ -37,7 +37,7 @@ export namespace snk::regions {
 struct Payload : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> values{};
+    list<Int> values = py::unfilled<list<Int>>();
     str name{};
 
     // L18: def __init__(self, seed: int) -> None:
@@ -85,7 +85,7 @@ struct Scope : Object {
 struct Saved : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Payload*> payloads{};
+    list<Payload*> payloads = py::unfilled<list<Payload*>>();
 
     // L92: def __init__(self) -> None:
     SNK_SMALL void init_();

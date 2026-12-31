@@ -53,7 +53,7 @@ struct Account : Object {
     SNK_FIELD(Optional<str>) note{};
     py::member<Point> last{};
     py::member<::snk::threading::Lock> lock{};
-    list<std::pair<Int, str>> history{};
+    list<std::pair<Int, str>> history = py::unfilled<list<std::pair<Int, str>>>();
 
     // L15: def __init__(self, owner: str) -> None:
     SNK_SMALL void init_(str owner);
@@ -70,7 +70,7 @@ struct Worker : ::snk::threading::Thread {
     static const py::Descriptor descriptor;
     py::member<Account> account{};
     Int n{};
-    dict<str, Int> seen{};
+    dict<str, Int> seen = py::unfilled<dict<str, Int>>();
 
     // L35: def __init__(self, account: Account, n: int) -> None:
     SNK_SMALL void init_(Account* account, Int n);
@@ -85,7 +85,7 @@ struct Worker : ::snk::threading::Thread {
 struct Queue : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<str> items{};
+    list<str> items = py::unfilled<list<str>>();
     Int size{};
     py::member<::snk::threading::Condition> cond{};
     bool closed{};

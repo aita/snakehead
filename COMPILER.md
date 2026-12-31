@@ -94,6 +94,7 @@ experiment (made to measure, not a part of a release); dropped.
 | Hints: what they bind, an option that ignores them, and unhinted code compiled faster | proposed, for 0.5 | [docs/design/trust-hints.md](docs/design/trust-hints.md) |
 | The kinds of build (native, bytecode, bundle, wasm) and their packing (.AppImage, .app) | built | [docs/design/build-kinds.md](docs/design/build-kinds.md) |
 | The performance budget: what each mechanism costs against C++, and what could go | built in part | [docs/design/performance-budget.md](docs/design/performance-budget.md) |
+| Inlining, lists inside their owners, containers copied by element type, no shadow stack: tried by hand, with the bound of each | measured | [docs/design/perf-experiments.md](docs/design/perf-experiments.md) |
 | Large displays of literals as constant tables, not temporaries in one frame | built | [docs/design/displays.md](docs/design/displays.md) |
 | Rewrites of the HIR: the stage, `simplify`, `fuse`, `concat` and `probe` | built | [docs/design/hir-opt.md](docs/design/hir-opt.md) |
 | The quick copy of a loop over arrays of floats: every test, and no more | built | [docs/design/quick-loops.md](docs/design/quick-loops.md) |
@@ -121,6 +122,7 @@ experiment (made to measure, not a part of a release); dropped.
 | Types, hints and their options as one form: two language modes | decided, not built | [docs/design/types-and-options.md](docs/design/types-and-options.md) |
 | One bytecode for both language modes | not taken | [docs/design/shared-bytecode.md](docs/design/shared-bytecode.md) |
 | The runtime: C++ with a border in C; in Snakehead's own languages, weighed | decided, not built | [docs/design/own-runtime.md](docs/design/own-runtime.md) |
+| The standard library in the runtime: what it costs in programs and in builds, measured | experiment | [docs/design/no-std-experiment.md](docs/design/no-std-experiment.md) |
 | The compiler's forms of a program, from the syntax tree to MIR, looked at together | decided, not built | [docs/design/ir-layers.md](docs/design/ir-layers.md) |
 | Bytecode as the way into MIR ahead of time: weighed against the HIR; the JIT's record written out for both | not taken; the record decided, not built | [docs/design/bytecode-aot.md](docs/design/bytecode-aot.md) |
 | The REPL on a desktop: sessions, editing, completion, files, speed | built in part | [docs/design/repl.md](docs/design/repl.md) |

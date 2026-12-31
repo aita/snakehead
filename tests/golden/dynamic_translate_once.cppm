@@ -30,7 +30,7 @@ export namespace snk::dynamic_translate_once {
 struct Counting : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Any> asked{};
+    list<Any> asked = py::unfilled<list<Any>>();
     Any dyn_attrs_{};
 
     // L7: def __init__(self):

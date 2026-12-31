@@ -6531,7 +6531,7 @@ void gen_ended(Word returned)
     if (any_kind(returned) != A_NONE) {
         tuple_of<snakehead::Any> args;
         args.append(argument_over(returned));
-        stop->args_ = snakehead::stored(stop, static_cast<Object*>(args.object()));
+        stop->set_args(args.object());
     }
     snakehead::raise(stop);
 }
@@ -6695,7 +6695,7 @@ bool step_call(DynIter* it, Word* x, std::uint32_t n, Word* out)
         return true;
     if (!snakehead::raised_is<StopIteration>())
         return false;
-    shade_word(it->count = wp(snakehead::take_raised()->args_));   // (for a next(): its StopIteration has them)
+    shade_word(it->count = wp(snakehead::take_raised()->args()));   // (for a next(): its StopIteration has them)
     return false;
 }
 
@@ -6815,7 +6815,7 @@ bool dyn_step(DynIter* it, Word* out)
         if (it->kind == DI_GETITEM)
             it->index = -1;
         else
-            shade_word(it->count = wp(stop->args_));   // (as step_call's)
+            shade_word(it->count = wp(stop->args()));   // (as step_call's)
         return false;
     }
     case DI_CALL: {
@@ -8289,7 +8289,7 @@ Word dyn_exec(DOp op, std::string_view name, Word* x, std::uint32_t n)
                 return x[1];
             auto* const stop = make<StopIteration>();   // (with its own one's args)
             if (const Word args = static_cast<DynIter*>(it.p)->count; any_kind(args) == A_OBJ)
-                stop->args_ = snakehead::stored(stop, args.p);
+                stop->set_args(args.p);
             return snakehead::raise(stop), Word();
         }
         if (!is_gen(x[0]) && !is_dyniter(x[0]))
@@ -8306,7 +8306,7 @@ Word dyn_exec(DOp op, std::string_view name, Word* x, std::uint32_t n)
             return gen_ended(out), Word();
         auto* stop = make<StopIteration>();
         if (const auto* it = static_cast<DynIter*>(x[0].p); (it->kind == DI_MAP || it->kind == DI_FILTER) && any_kind(it->count) == A_OBJ)
-            stop->args_ = snakehead::stored(stop, it->count.p);
+            stop->set_args(it->count.p);
         return snakehead::raise(stop), Word();
     }
     case DOp::Iter: return dyn_iter(x[0], true);

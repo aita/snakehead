@@ -1190,10 +1190,25 @@ namespace detail {
 // raise, and nothing more of the program's runs then
 template <class T>
 inline constexpr bool text_raises = !(std::is_arithmetic_v<T> || std::is_same_v<T, str> || (!SNAKEHEAD_BIGINT && std::is_same_v<T, Int>));
+// ... of a number and a str, without a text of its own between
+void put_repr(std::string& out, const str& s);
+void put_repr(std::string& out, std::int64_t v);
+void put_repr(std::string& out, double v);
 template <class T>
 SNAKEHEAD_INLINE bool add_repr(std::string& out, const T& v)
 {
-    out += repr_text(v);
+    if constexpr (std::is_same_v<T, str> || std::is_same_v<T, double> || std::is_same_v<T, std::int64_t>)
+        return put_repr(out, v), true;
+    if constexpr (std::is_same_v<T, Int>) {
+#if SNAKEHEAD_BIGINT
+        if (v.is_small()) [[likely]]
+#endif
+            return put_repr(out, static_cast<std::int64_t>(v.value())), true;
+    }
+    if constexpr (std::is_pointer_v<T> && requires { v->repr_().view(); })
+        out += v ? v->repr_().view() : std::string_view("None");
+    else
+        out += repr_text(v);
     if constexpr (text_raises<T>)
         return !raised();
     else

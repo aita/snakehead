@@ -72,8 +72,8 @@ struct TOMLDecodeError : ValueError {
 struct Flags : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    py::dict<str, Any> _flags{};
-    list<Any> _pending_flags{};
+    py::dict<str, Any> _flags = py::unfilled<py::dict<str, Any>>();
+    list<Any> _pending_flags = py::unfilled<list<Any>>();
     Any dyn_attrs_{};
 
     // L188: def __init__(self) -> None:
@@ -101,7 +101,7 @@ struct Flags : Object {
 struct NestedDict : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    py::dict<str, Any> dict{};
+    py::dict<str, Any> dict = py::unfilled<py::dict<str, Any>>();
     Any dyn_attrs_{};
 
     // L238: def __init__(self) -> None:
