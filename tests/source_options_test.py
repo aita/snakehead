@@ -131,7 +131,7 @@ SAID = [
     ("# snakehead: int=64\n", ["--report=options"], "int=64                       program.py:1\n"),
     ("# snakehead: int=64\n", ["--report=options", "--int", "32"], "int=32                       the command line\n"),
     ("# snakehead: int=big\nassert 2**64 > 0\n", ["--report=options", "PROJECT", '[build]\nint = 32\nstatic-cxx = true'], "static-cxx                   snakehead.toml\n"),
-    ("x = 1\n", ["--report=options", "PROJECT", '[profile.release]\nseparate-methods = true'], "separate-methods             snakehead.toml\n"),
+    ("x = 1\n", ["--report=options", "PROJECT", '[build]\nprofile = "release"\n[profile.release]\nseparate-methods = true'], "separate-methods             the profile release\n"),
     ("x = 1\n", ["--report=options", "PROJECT", '[build]\nint = 32'], "int=32                       snakehead.toml\n"),
     ("# snakehead: dynamic, pedantic\nimport json\nd = json.loads('1')\nprint(d)\n", [], "[untyped]"),
     # the warnings' levels are the module's

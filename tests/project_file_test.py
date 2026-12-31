@@ -7,6 +7,8 @@
 - which file is read: the nearest directory's, snakehead.toml before a pyproject.toml beside it;
 - [bin.NAME]: by --bin, and by the program's path; its keys over [build]'s, and the command line's and the comment's over both;
 - [[overrides]]: which modules a pattern names, the last that names one, what a module's own comment says over it;
+- [profile.NAME]: what one inherits, and that a build has it;
+- --config: over the file, the comment and [bin.NAME], and under an option of the command line;
 - the errors, each with its place in the file.
 
 How TOML itself is read: tests/toml_test.py.
@@ -34,8 +36,31 @@ CASES: list[tuple[str, dict[str, str], list[str], bool, str]] = [
     ("[build]", {"snakehead.toml": '[build]\ngc = "mini"\nhash-seed = 7\nstatic-cxx = true\nopt = false\n'}, ["check", "--report=options", "app.py"], True,
      "\0gc=mini                      snakehead.toml\nhash-seed=7                  snakehead.toml\nstatic-cxx                   snakehead.toml\n"),
     ("profile", {"snakehead.toml": '[build]\nprofile = "release"\n[profile.release]\nopt-level = "s"\ncpu = "x86-64-v2"\nseparate-methods = true\n'}, ["check", "--report=options", "app.py"], True,
-     "\0release                      snakehead.toml\nsize=small                   snakehead.toml\nseparate-methods             snakehead.toml\n"),
+     "\0profile=release              snakehead.toml\nopt-level=s                  the profile release\ncpu=x86-64-v2                the profile release\nseparate-methods             the profile release\n"),
     ("opt-level 3", {"snakehead.toml": "[profile.release]\nopt-level = 3\n"}, ["check", "--report=options", "app.py"], True, "\0app.py: ok"),
+    ("a profile that is not this build's", {"snakehead.toml": '[profile.release]\nopt-level = "s"\n'}, ["check", "--report=options", "app.py"], True, "\0app.py: ok"),
+    ("--profile", {"snakehead.toml": '[build]\nprofile = "release"\n[profile.tiny]\ninherits = "small"\ndebug = "none"\n[profile.small]\ninherits = "release"\nopt-level = "s"\n'},
+     ["check", "--report=options", "--profile", "tiny", "app.py"], False, "--profile is no option of check"),
+    ("a profile of a profile", {"snakehead.toml": '[build]\nprofile = "tiny"\n[profile.tiny]\ninherits = "small"\ndebug = "none"\n[profile.small]\ninherits = "release"\nopt-level = "s"\ndebug-checks = true\n'},
+     ["check", "--report=options", "app.py"], True, "\0profile=tiny                 snakehead.toml\nopt-level=s                  the profile tiny\ndebug=none                   the profile tiny\ndebug-checks                 the profile tiny\n"),
+    ("one that inherits itself", {"snakehead.toml": '[build]\nprofile = "a"\n[profile.a]\ninherits = "b"\n[profile.b]\ninherits = "a"\n'}, ["check", "app.py"], False, "[profile.a] inherits itself: a, b, a"),
+    ("one that is not there", {"snakehead.toml": '[build]\nprofile = "fast"\n'}, ["check", "app.py"], False, "there is no profile fast: there is dev, release, test; write [profile.fast] for another"),
+    ("... nearly", {"snakehead.toml": '[build]\nprofile = "relase"\n'}, ["check", "app.py"], False, "there is no profile relase: did you mean release?"),
+    ("cpu of one that does not optimise", {"snakehead.toml": '[profile.dev]\ncpu = "native"\n'}, ["check", "app.py"], False, "the profile dev has cpu, which is of an optimised build, and its opt-level is 0"),
+    # --config
+    ("--config", {"snakehead.toml": '[build]\nint = 32\ngc = "mini"\n'}, ["check", "--report=options", "--config", "build.int=64", "app.py"], True, "\0int=64                       --config\ngc=mini                      snakehead.toml\n"),
+    ("--config without a file", {}, ["check", "--report=options", "--config=build.gc=\"mini\"", "app.py"], True, "\0gc=mini                      --config\n"),
+    ("--config over [bin]", {"snakehead.toml": '[bin.app]\npath = "app.py"\nint = 32\n'}, ["check", "--report=options", "--config", "build.int=64", "app.py"], True, "\0int=64                       --config\n"),
+    ("--config over the comment", {"app.py": "# snakehead: int=32\n" + APP}, ["check", "--report=options", "--config", "build.int=64", "app.py"], True, "\0int=64                       --config\n"),
+    ("an option over --config", {}, ["check", "--report=options", "--int=32", "--config", "build.int=64", "app.py"], True, "\0int=32                       the command line\n"),
+    ("--config of a profile", {"snakehead.toml": '[build]\nprofile = "release"\n[profile.release]\ncpu = "x86-64-v2"\n'}, ["check", "--report=options", "--config", 'profile.release.opt-level="s"', "app.py"], True,
+     "\0profile=release              snakehead.toml\nopt-level=s                  the profile release\ncpu=x86-64-v2                the profile release\n"),
+    ("--config of a warning, over a module's comment", {"tidy.py": "# snakehead: cpython-diff-warnings=off\ndef g(x: int) -> int:\n    y: float = 2\n    print(y)\n    return x\n"},
+     ["check", "--config", 'lints.cpython-diff="error"', "app.py"], False, "tidy.py:3:16: error: differs from CPython"),
+    ("--config twice", {}, ["check", "--report=options", "--config", "build.int=64", "--config", 'build.gc="mini"', "app.py"], True, "\0int=64                       --config\ngc=mini                      --config\n"),
+    ("--config of a bare word", {}, ["check", "--config", "build.gc=mini", "app.py"], False, '--config build.gc=mini: mini is no value: a string is in quotes, as in "mini"'),
+    ("--config of no key", {}, ["check", "--config", "build.gcc=1", "app.py"], False, "--config build.gcc=1: there is no gcc in [build]: did you mean gc?"),
+    ("--config of a program", {}, ["check", "--config", 'bin.a.path="a.py"', "app.py"], False, "there is no bin in the project file"),
     ("dotted keys", {"snakehead.toml": 'build.gc = "mini"\nlints.always-raises = "error"\n'}, ["check", "--report=options", "app.py"], True,
      "\0gc=mini                      snakehead.toml\nalways-raises-warnings=error snakehead.toml\n"),
     ("[exports]", {"snakehead.toml": '[exports]\nmodules = ["nope"]\n'}, ["check", "app.py"], False, "modules in [exports] of snakehead.toml names nope, which is no module of the program"),
@@ -95,13 +120,13 @@ WRONG = [
     ('[build]\nvm = "yes"\n', "2:6: error: vm in [build] takes true or false, not a string"),
     ('[build]\nint = 63\n', '2:7: error: int in [build] takes "big", "native", 64 or 32'),
     ("[build]\npaths = [1]\n", "2:10: error: paths in [build] takes an array of strings, and a whole number is in it"),
-    ('[build]\nprofile = "fast"\n', '2:11: error: profile in [build] takes "dev" or "release", not "fast"'),
     ("[build]\nstandalone = true\n", " error: standalone goes with vm = true"),
     ('[build]\nvm = true\ntarget = "wasm"\n', " error: vm and target: a program is an image for the VM"),
     ("[build]\ndynamic = []\n", "2:11: error: dynamic in [build] takes true, false or an array with the names of modules"),
     ("build = 1\n", "1:9: error: build takes a table, not a whole number"),
-    ("[profile.dev]\n", "1:10: error: there is no dev in [profile]: it has release"),
-    ("[profile.release]\nopt-level = 2\n", '2:13: error: opt-level in [profile.release] takes 3 (for speed) or "s" (for size)'),
+    ('[profile.dev]\ninherits = "release"\n', "1:10: error: [profile.dev] inherits nothing: it is what others inherit"),
+    ("[profile.fast]\ncpu = 'native'\n", "1:10: error: [profile.fast] needs inherits, the profile that it is like"),
+    ("[profile.release]\nopt-level = 2\n", '2:13: error: opt-level in [profile.release] takes 0 (quick to compile), 3 (for speed) or "s" (for size)'),
     ("[lints]\nuntypd = 'off'\n", "2:1: error: there is no untypd in [lints]: did you mean untyped?"),
     ("[host]\nmain = 'a.cpp'\nrunner = 'f'\n", " error: [host] takes runner or main, not both"),
     ("[host]\ndefines = ['A', '1B']\n", '2:17: error: defines in [host] takes NAME or NAME=VALUE, not "1B"'),
@@ -139,8 +164,29 @@ def main() -> int:
             return None
         return f"FAIL {what}: {' '.join(command)}\n  expected: {'success' if succeeds else 'an error'}, {says!r}\n  got exit {r.returncode}: {said!r}"
 
+    def built(tmp: Path) -> list[str]:
+        """The directory of a build says its profile, and the program whether it has the runtime's checks"""
+        d = tmp / "built"
+        d.mkdir()
+        (d / "a.py").write_text("print(1)\n", encoding="utf-8")
+        (d / "snakehead.toml").write_text('[profile.release]\nopt-level = "s"\n[profile.quick]\ninherits = "dev"\ndebug-checks = false\n[profile.checked]\ninherits = "release"\nopt-level = 3\ndebug-checks = true\n', encoding="utf-8")
+        out: list[str] = []
+        plain = 0
+        for options, where, checks in (([], "-dev", True), (["--profile", "quick"], "-dev", False), (["--release"], "-release-small", False), (["--release", "--size=normal"], "-release", False),
+                                       (["--profile", "checked"], "-release", True), (["--config", "profile.dev.opt-level=3"], "-release", True)):
+            r = subprocess.run([exe, "build", "a.py", "--static-cxx", *options], cwd=d, capture_output=True, text=True, encoding="utf-8")
+            made = d / r.stdout.strip().splitlines()[-1] if r.returncode == 0 else d
+            # (a dev build has a text that only the checks have; a release drops it, and is larger with them)
+            data = made.read_bytes() if r.returncode == 0 else b""
+            if where == "-release" and not checks:
+                plain = len(data)
+            has = b"a host function raised while an exception was pending" in data if where == "-dev" else len(data) > plain and where == "-release"
+            if not made.parent.name.endswith(where) or has != checks:
+                out.append(f"FAIL build {options}: {made}, not in *{where}, or the runtime's checks are {has}, not {checks}\n{r.stderr[-800:]}")
+        return out
+
     with tempfile.TemporaryDirectory() as tmp, ThreadPoolExecutor(4) as pool:
-        failed = [f for f in pool.map(one, enumerate(CASES + wrong)) if f]
+        failed = [f for f in pool.map(one, enumerate(CASES + wrong)) if f] + built(Path(tmp))
     print("\n".join(failed) or f"{len(CASES)} project files as expected, {len(wrong)} refused")
     return 1 if failed else 0
 
