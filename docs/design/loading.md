@@ -117,7 +117,7 @@ snakehead build --lib plugins/greet.py  # plugins/libgreet.so, with the program'
 
 The names are the owner's (2026-12-31; `docs/design/libraries.md`): `--lib` and the system's own name for the file. A program that loads modules
 takes compiled ones without a word in its project file (the owner, 2026-12-31). **Nothing can check what such a module does**, as an image is checked: `load_native=False` refuses them, for a program that loads what others
-wrote. `load_native=True` makes a build where they are not supported an error, which else loads bytecode alone.
+wrote. `load_native=True` makes a build where they are not supported an error, which else loads bytecode alone; and `run` of a release then builds a VM that takes them, in the user's cache, as `bin/shvm` does not.
 
 1. **It is the same module as B's.** What `build --lib --vm` makes an image of, dynamic code compiled alone (`Syntax.Loaded`), goes to the C++ back end. So it finds the
    program by name, takes and gives the same values, and may be loaded as `greet.shbc` or as `libgreet.so`; a directory that has both gives the library. (`greet.so` would be CPython's

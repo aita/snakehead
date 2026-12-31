@@ -692,6 +692,7 @@ and ty_in env (t : ty) : F.ty =
   | TClass c when protocol_class c <> None ->
     let p = Option.get (protocol_class c) in
     F.TParam (abs_index ("Protocol " ^ p.cname) (TClass p))
+  | TClass c when c.cself && c.targs = [] && (generic_of c).subclasses <> [] -> ty env (TClass (generic_of c))   (* (Self: any of them) *)
   | TClass c when c.subclasses = [] -> F.TClass (cls_index env c)
   (* a class with subclasses: an object of any of them *)
   | TClass c -> F.TUnion (List.map (fun d -> F.TClass (cls_index env d)) (subtree c))

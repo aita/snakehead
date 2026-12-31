@@ -483,7 +483,7 @@ StrEnum.title: may raise AttributeError, TypeError, ValueError, IndexError, KeyE
 StrEnum.translate: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation, gaierror, herror; may allocate: line 465 runs a dynamic operation, which may do anything
 StrEnum.upper: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation, gaierror, herror; may allocate: line 468 runs a dynamic operation, which may do anything
 StrEnum.zfill: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation, gaierror, herror; may allocate: line 471 runs a dynamic operation, which may do anything
-[../../<snakehead_sockets.py> (its Enums in dynamic code)]
+[<snakehead_sockets.py> (its Enums in dynamic code)]
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, UnsupportedOperation, gaierror, herror, Exception, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException, TimeoutError; may allocate: line 25 runs a dynamic operation, which may do anything
 [../../stdlib/gc.py]
 _collect: noraise; noalloc

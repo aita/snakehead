@@ -65,7 +65,7 @@ void snk_h_top();
 //         module (again after one that raised).
 void snk_h_init();
 
-// L109: print(move_fields(chain(40), 1500)) print(move_items(1500)) print(move_from_closure(400))
+// L110: print(move_fields(chain(40), 1500)) print(move_items(1500)) print(move_from_closure(400))
 void snk_h_start();
 
 }  // namespace snk::barrier_moves

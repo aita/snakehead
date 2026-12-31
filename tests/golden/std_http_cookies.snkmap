@@ -4808,10 +4808,10 @@ g 3843
 3844 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
 g 3847
 3848 80 return isinstance(v, (IntEnum, int, float))   # (a member is an int: the class first, which is quick to ask)
-file _dyn_enums_http.cppm ../../<http.py> (its Enums in dynamic code)
+file _dyn_enums_http.cppm <http.py> (its Enums in dynamic code)
 31 162 
 61 261 
-file _dyn_enums_http.impl.cpp ../../<http.py> (its Enums in dynamic code)
+file _dyn_enums_http.impl.cpp <http.py> (its Enums in dynamic code)
 25 233 
 126 162 
 f 26 131 233 phrase

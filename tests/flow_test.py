@@ -137,7 +137,7 @@ def outside(recorded: dict[str, set[str]], sets: dict[str, set[str]]) -> tuple[i
 
 
 # (CPython's name of the objects of a class that has another here, or of one below it)
-CPYTHONS = {"posixpath": "path", "windowspath": "path", "hashxof": "hash", "blake2b": "hash", "blake2s": "hash"}
+CPYTHONS = {"sslsocket": "socket", "posixpath": "path", "windowspath": "path", "hashxof": "hash", "blake2b": "hash", "blake2s": "hash"}
 
 
 def library(name: str) -> str:
