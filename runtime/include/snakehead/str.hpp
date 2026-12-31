@@ -82,7 +82,12 @@ struct StrObject : Object {
     inline std::int64_t kept_hash() const { return 0; }
     inline void keep_hash(std::int64_t) {}
 #endif
+    // The code points between two kept offsets: what an index walks at most. A board keeps fewer, for its memory.
+#if defined(SNAKEHEAD_MCU)
     static constexpr std::int64_t index_step = 64;
+#else
+    static constexpr std::int64_t index_step = 16;
+#endif
 
     StrObject() = default;
     // one in static storage (the one-character strs, str.cpp)

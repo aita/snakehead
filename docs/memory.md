@@ -192,7 +192,7 @@ every heap class
   in blocks that are heap objects of their own (`detail::HeapVec`; growing allocates the new
   block first, so a failed allocation leaves the container as it was), and a str is one
   object, its UTF-8 bytes and a NUL after the header, then, where it was grown in place, room to
-  spare, and in a long str that is not all ASCII the offsets of every 64th character, filled when
+  spare, and in a long str that is not all ASCII the offsets of every 16th character (on a board, every 64th), filled when
   first needed. Its text never changes while two places hold it. The empty str, those of one ASCII
   character and a program's literals are made once and lie outside the heap (with the mini collector a literal is
   made in the heap each time), as an int constant past the small ints does. The collector counts it
