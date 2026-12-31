@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: step 1 of the order below is built** (2026-12-26); the rest is to be built in 0.4. What `snakehead test` does already is in [usage.md](../usage.md), "Tests", and [test-native.md](test-native.md).
+**Status: steps 1 and 2 of the order below are built**; step 3 is to be built in 0.5. What `snakehead test` does already is in [usage.md](../usage.md), "Tests", and [test-native.md](test-native.md).
 
 One test file runs three ways: by pytest on CPython, on the register VM, and against the compiled C++. It writes `import pytest`. CPython finds pytest; `snakehead test` gives a module of its own of
 that name, plain Python compiled like a test file and run on the VM, so the program's C++ does not change by it. None of pytest's code is in it.
@@ -18,7 +18,7 @@ that name, plain Python compiled like a test file and run on the VM, so the prog
 - **`-k EXPR`** (`and`, `or`, `not`, brackets), **`-x`**, and `file.py::test` as an argument.
 - **Exit codes** as pytest's: 0, 1, 2 where a file raised when it was imported, 5 for no tests.
 
-**Refused by name**: `request`, `monkeypatch`, `usefixtures`, a `pytest_*` hook, plugins, `importorskip`, `warns`, doctests. A name of pytest's that is not there is a refusal that is
+**Refused by name**: `request`, `monkeypatch`, fixtures' `params=` and package scope, a `pytest_*` hook, plugins, `importorskip`, `warns`, doctests. A name of pytest's that is not there is a refusal that is
 noted, never an `AttributeError` that a test can catch. The first to come after this is `monkeypatch` (`setattr`, `setenv`), which real suites use most.
 
 ## The message of an assert
@@ -27,6 +27,13 @@ Test files are compiled with an option that keeps the value of each side: `asser
 
 ## How
 
+- **Fixtures** are set up as pytest does it: the autouse ones (the outermost holder first, a module's in the order of its names, the functions around tests among them), then `usefixtures`, then the test's parameters,
+  each with those that it takes, depth first; and then by their scopes, the widest first. A scope's values are kept where it is, and torn down when it is left, the last set up first.
+- **A fixture's parameters** cannot be asked of a function of dynamic code: `Tests.rewrite` writes them into the test file's module, as a decorator above the fixture's.
+  What a module has is found by the names that its top binds (`Tests.read`).
+- **A `conftest.py`** is a module like a test file, under a name of its own (`conftest`, then `_snk_conftest2`, ...). One that pytest reads before it collects (in the directories of what is asked
+  for and above) stops the run with status 4 where it raises; another one is an error of the files below it.
+- **`capsys`** puts streams of its own in `sys.stdout` and `sys.stderr`, which the compiled code's `print` takes too, so the runtime needs no hook. **`tmp_path`** is a new directory in `build/test/tmp`, cleared before a run.
 - **The module** is `stdlib/snakehead_test/pytest.py`, dynamic code that is compiled as a test file is. The runner is in it too: the module that is compiled with the program (`Driver.Tests.runner`) only
   loads it and gives it what a loaded module cannot have: the import of a file, the traceback, what was refused, `re.search`.
 - **What the compiler reads from a test file** (`Tests.read`): its tests and their parameters, its classes with their bases, the functions around tests, in pytest's order. The values of the marks are known
@@ -39,8 +46,7 @@ Test files are compiled with an option that keeps the value of each side: `asser
 
 1. **`match=`** needs `re`, which a loaded module cannot import. The runner has it as soon as one test file has `import pytest`. That first mention builds the runner again, and the output says why; later
    changes of a test do not.
-2. **`capsys`**: a hook in the runtime's writer, which takes the VM's and the C++'s output alike. It is one test of a pointer on the writer's slow path: a print costs nothing more where no test uses it.
-3. **`tmp_path`** is a `pathlib.Path` of the program's side, whose methods a loaded module calls. One with a type that cannot go over is refused by name.
+(`capsys` and `tmp_path` needed nothing below it: see above.)
 
 ## How it is proved
 
@@ -52,5 +58,5 @@ judged wrongly.
 1. (Built.) Classes, the functions around tests, `parametrize`, marks, `raises`, `approx`, `-k`; static and class methods called on the class (`app.Shop.open()`), and an attribute of a class set by a test.
 (From here on in 0.5: decided, 2026-12-26.)
 
-2. Fixtures, `conftest.py`, `capsys`, `tmp_path`.
+2. (Built.) Fixtures, `conftest.py`, `capsys`, `tmp_path`.
 3. The message of an assert.

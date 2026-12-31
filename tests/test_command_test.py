@@ -35,7 +35,7 @@ BOTH = {
     "test_bad": "it does not compile as a module that is loaded",
     "test_probed": "module 'inv' has no attribute '_unnamed' that a loaded module can use",
     "test_instance": "setting the attribute 'other' of a 'Box', which keeps its attributes in fixed places",
-    "test_fixture": "it takes arguments (tmp_path), and there are no fixtures yet",
+    "test_fixture": "the fixture 'monkeypatch' is not supported",
     "test_made": "it is not a function or a class that the file defines",
     "test_sort": "typed code changes this list, which it takes as list[int]: it would change a copy",
     "test_caught_in_typed_code": "expected Item, got NoneType: a hint says the type, which CPython does not look at",
@@ -359,10 +359,14 @@ def main() -> int:
         error(", Idle.wait (./inv.py:", "app.py", "--native")
         (here / "inv.py").write_text((HERE / "inv.py").read_text())
         if not args.native:
-            (here / "tests" / "conftest.py").write_text("")
+            (here / "tests" / "conftest.py").write_text("def pytest_configure(config):\n    pass\n")
             code, output = run(snakehead, here, "app.py", "tests/test_good.py")
-            check(code == 0 and "note: not read: tests/conftest.py" in output, f"a conftest.py: {code}\n{output}")
+            check(code == 1 and "conftest.py has pytest_configure" in output, f"a conftest.py with a hook: {code}\n{output}")
             (here / "tests" / "conftest.py").unlink()
+            (here / "pytest.ini").write_text("[pytest]\n")
+            code, output = run(snakehead, here, "app.py", "tests/test_good.py")
+            check(code == 0 and "note: not read: pytest.ini" in output, f"pytest.ini: {code}\n{output}")
+            (here / "pytest.ini").unlink()
         (here / "empty" / "app.py").write_text("X = 1\n")
         (here / "empty" / "test_one.py").write_text("def test_x():\n    pass\n")
         (here / "tests" / "inv.py").write_text("X = 1\n")

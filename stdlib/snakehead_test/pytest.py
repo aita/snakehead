@@ -315,7 +315,7 @@ class MarkGenerator:
         """__getattr__, which dynamic code does not have: the VM calls this one (dynamic.inc, dyn_getattr)"""
         if name[:1] == "_":
             raise AttributeError("Marker name must NOT start with underscore")
-        if name in ("usefixtures", "filterwarnings"):
+        if name == "filterwarnings":
             _refuse(f"pytest.mark.{name}")
         return Mark(name, (), {})
 
@@ -347,6 +347,166 @@ def param(*values, marks=(), id=None):
     return ParameterSet(values, tuple(marks), id)
 
 
+# -- fixtures -----------------------------------------------------------------------------------------------------
+
+
+_SCOPES = {"function": 0, "class": 1, "module": 2, "session": 3}
+
+
+class FixtureDef:
+    """What @fixture makes of a function; in a module's dict, under the name that the fixture is asked by, unless name= says one"""
+
+    def __init__(self, func, scope, autouse, name):
+        self.func = func
+        self.scope = scope
+        self.autouse = autouse
+        self.name = name
+        self.args = []  # its parameters without a default: _takes, which Driver.Tests.rewrite puts above it
+        self.generator = False
+        self.method = ""  # of a class: the attribute that the method is
+        self.around = None  # setup_module and its like (_xunit)
+        self.builtin = False
+
+    def __call__(self, *args, **kwargs):
+        shown = self.name or getattr(self.func, "__name__", "")
+        raise Failed(f'Fixture "{shown}" called directly. Fixtures are not meant to be called directly,\nbut are created automatically when test functions request them as parameters.', False)
+
+
+def fixture(fixture_function=None, *, scope="function", params=None, autouse=False, ids=None, name=None):
+    if params is not None:
+        _refuse("pytest.fixture(params=...)")
+    if callable(scope):
+        _refuse("pytest.fixture(scope=a function)")
+    if scope == "package":
+        _refuse("pytest.fixture(scope='package')")
+    if scope not in _SCOPES:
+        raise ValueError(f"fixture got an unexpected scope value '{scope}'")
+
+    def decorate(function):
+        if isinstance(function, FixtureDef):
+            raise ValueError("@pytest.fixture is being applied more than once to the same function")
+        return FixtureDef(function, scope, autouse, name)
+
+    return decorate(fixture_function) if fixture_function is not None else decorate
+
+
+def _takes(args, generator):
+    """What the reader of the file knows of a fixture's function, which dynamic code cannot ask it (Driver.Tests.rewrite)"""
+
+    def decorate(definition):
+        if not isinstance(definition, FixtureDef):
+            _refuse("a fixture's decorator below another decorator")
+        definition.args = list(args)
+        definition.generator = generator
+        return definition
+
+    return decorate
+
+
+_method_fixtures = []  # (the class, the attribute, its definition)
+
+
+def _fix(cls, name, args, generator, decorator):
+    """The method `name` of cls as a fixture, by its decorator (Driver.Tests.rewrite takes it off the method)"""
+    definition = _takes(args, generator)(decorator(getattr(cls, name)))
+    definition.method = name
+    _method_fixtures.append((cls, name, definition))
+
+
+# -- the built-in fixtures ----------------------------------------------------------------------------------------
+
+
+class CaptureResult:
+    """What readouterr() gives: the pair (out, err), which has them by name too"""
+
+    def __init__(self, out, err):
+        self.out = out
+        self.err = err
+
+    def __iter__(self):
+        return iter((self.out, self.err))
+
+    def __getitem__(self, i):
+        return (self.out, self.err)[i]
+
+    def __len__(self):
+        return 2
+
+    def __eq__(self, other):
+        if isinstance(other, CaptureResult):
+            other = (other.out, other.err)
+        return (self.out, self.err) == other
+
+    def __repr__(self):
+        return f"CaptureResult(out={self.out!r}, err={self.err!r})"
+
+
+class _Capture:
+    """capsys: sys.stdout and sys.stderr are the test's own while it runs, what the program's code prints too"""
+
+    def __init__(self):
+        import io
+        import sys
+
+        self.old = (sys.stdout, sys.stderr)
+        self.out = io.StringIO()
+        self.err = io.StringIO()
+        sys.stdout = self.out
+        sys.stderr = self.err
+
+    def _snk_getattr(self, name):
+        _refuse(f"capsys.{name}")
+
+    def readouterr(self):
+        result = CaptureResult(self.out.getvalue(), self.err.getvalue())
+        for stream in (self.out, self.err):
+            stream.seek(0)
+            stream.truncate(0)
+        return result
+
+    def close(self):
+        import sys
+
+        sys.stdout = self.old[0]
+        sys.stderr = self.old[1]
+
+
+def _capsys():
+    capture = _Capture()
+    yield capture
+    capture.close()
+
+
+_tmp = {"root": "", "made": {}}
+
+
+def _tmp_path(shown):
+    from pathlib import Path
+
+    name = "".join([c if c.isalnum() or c == "_" else "_" for c in shown.split("::")[-1]])[:30]
+    n = _tmp["made"].get(name, 0)
+    _tmp["made"][name] = n + 1
+    path = Path(_tmp["root"]) / f"{name}{n}"
+    path.mkdir(parents=True)
+    return path
+
+
+def _builtin(name, func, args, generator):
+    definition = FixtureDef(func, "function", False, name)
+    definition.args = args
+    definition.generator = generator
+    definition.builtin = True
+    return definition
+
+
+_builtins = {"capsys": _builtin("capsys", _capsys, [], True), "tmp_path": _builtin("tmp_path", _tmp_path, [], False)}
+
+# those of pytest's and of common plugins that are not here: refused by name, where pytest's error would be for another name
+_NOT_HERE = ("request", "monkeypatch", "capfd", "capfdbinary", "capsysbinary", "capteesys", "caplog", "tmp_path_factory", "tmpdir", "tmpdir_factory", "recwarn",
+             "pytestconfig", "record_property", "record_testsuite_property", "record_xml_attribute", "doctest_namespace", "cache", "testdir", "pytester", "subtests",
+             "mocker", "benchmark", "requests_mock", "httpx_mock", "respx_mock", "snapshot", "freezer", "event_loop", "anyio_backend", "faker")
+
+
 # -- the tools that the runner's module gives, which a module that is loaded cannot have ---------------------------------
 
 
@@ -358,6 +518,11 @@ def _refuse(what):
     raise NotImplementedError(what + " is not supported by Snakehead's pytest yet")
 
 
+def _refuse_again(why):
+    """What was refused when a fixture of a wider scope was set up, for each test that has it"""
+    raise NotImplementedError(why if "Snakehead" in why else why + " (Snakehead)")
+
+
 # -- the runner ---------------------------------------------------------------------------------------------------
 
 
@@ -367,6 +532,8 @@ class _File:
         self.dir = ""
         self.name = ""
         self.lines = []  # its tests, as the plan has them
+        self.names = []  # what its top binds, where its fixtures are
+        self.uses = []  # the conftest.py files above it, the outermost first
         self.module = None
         self.error = None
         self.why = ""
@@ -385,6 +552,10 @@ class _Item:
         self.params = params
         self.marks = marks
         self.refused = refused
+        self.required = []
+        self.takes = []
+        self.visible = {}  # a name's fixtures, the one that is asked for last
+        self.closure = []  # the names of the fixtures that are set up for it, in their order
 
 
 def _call(f, *args, **kwargs):
@@ -480,7 +651,7 @@ def _set_ids(names, sets, ids, where):
     return out
 
 
-def _parametrized(marks, required, takes, where):
+def _parametrized(marks, required, takes, closure, where):
     """The sets of parameters of a test by its marks: (its id, name to value, the sets' own marks)"""
     calls = [([], {}, [])]
     for m in marks:
@@ -488,9 +659,9 @@ def _parametrized(marks, required, takes, where):
             continue
         names, sets, ids = _parameters(m, where)
         for name in names:
-            if name not in takes:
+            if name not in takes and name not in closure:
                 raise UsageError(f"In {where}: function uses no argument '{name}'")
-            if name not in required:
+            if name in takes and name not in required:
                 raise UsageError(f"In {where}: function already takes an argument '{name}' with a default value")
             if name in calls[0][1]:
                 raise UsageError(f"In {where}: duplicate parametrization of '{name}'")
@@ -566,6 +737,98 @@ def _collect(file):
     return [i for i in items if not any([i.classes[: len(c)] == c for c in without])]
 
 
+def _visible_in(holder, names):
+    """The fixtures that a module has, in the order of its names, as pytest reads a module"""
+    found = []
+    for n in sorted(names):
+        value = getattr(holder, n, None)
+        if isinstance(value, FixtureDef):
+            found.append((value.name or n, value))
+    return found
+
+
+def _class_fixtures(classes):
+    """Those of a class and of the bases that are given, a method of the class in front of a base's of its name"""
+    found = {}
+    for cls in classes:
+        for of, attribute, definition in _method_fixtures:
+            if of is cls:
+                found[attribute] = definition
+    return [(found[n].name or n, found[n]) for n in sorted(found)]
+
+
+_xunits = {}  # by the file and the classes: setup_module and its like as fixtures of their own
+
+
+def _xunit(file, classes, level):
+    """The function around the tests of a module (level 0) or of a class, and the one around each test there: as fixtures"""
+    key = (file.path, "::".join(classes[:level]), level)
+    if key not in _xunits:
+        prefix = "" if level == 0 else key[1] + "::"
+        names = [("setup_module", "teardown_module"), ("setup_function", "teardown_function")] if level == 0 else [("setup_class", "teardown_class"), ("setup_method", "teardown_method")]
+        pair = []
+        for i, (before, after) in enumerate(names):
+            if file.around.get(prefix + before, "") or file.around.get(prefix + after, ""):
+                d = FixtureDef(None, ("module" if level == 0 else "class") if i == 0 else "function", True, f"_xunit_{key[1]}_{before}")
+                d.around = (classes[:level], file.around.get(prefix + before, ""), before, file.around.get(prefix + after, ""), after)
+                pair.append((d.name, d))
+        _xunits[key] = pair
+    return _xunits[key]
+
+
+def _visible(file, classes, chain):
+    """The fixtures that a test sees, by name, and the autouse names in the order of the holders"""
+    visible = {name: [d] for name, d in _builtins.items()}
+    autouse = []
+
+    def holder(found):
+        for name, d in found:
+            visible.setdefault(name, []).append(d)
+            if d.autouse and name not in autouse:
+                autouse.append(name)
+
+    for conftest in file.uses:
+        holder(_visible_in(conftest.module, conftest.names))
+    def around(level):  # (setup_function and setup_method: of the module's own functions, of the class's own methods)
+        return [(n, d) for n, d in _xunit(file, classes, level) if d.scope != "function" or level == len(classes)]
+
+    holder(around(0) + _visible_in(file.module, file.names))
+    for i, bases in enumerate(chain):
+        holder(around(i + 1) + _class_fixtures(bases))
+    return visible, autouse
+
+
+def _closure(initial, visible, direct):
+    """The names that are set up, depth first from those asked for, then by their scopes, the widest first"""
+    out = []
+    used = {}
+
+    def add(name):
+        index = used.get(name)
+        if index == -1:
+            return
+        if index is None:
+            out.append(name)
+            used[name] = -1
+        found = [] if name in direct else visible.get(name, [])
+        index = used[name]
+        if -index > len(found):
+            return
+        used[name] = index - 1
+        for dep in found[index].args:
+            add(dep)
+        used[name] = index
+
+    for name in initial:
+        add(name)
+
+    def rank(name):
+        found = [] if name in direct else visible.get(name, [])
+        return -_SCOPES[found[-1].scope] if found else 0
+
+    return sorted(out, key=rank)
+
+
 def _tests(file, path, required, takes, owner):
     """The items of one function or method. owner: the class that defines it, where that is a base of the last of path"""
     at = file.module
@@ -582,11 +845,18 @@ def _tests(file, path, required, takes, owner):
     holder = None if at is file.module else getattr(file.module, owner) if owner else at
     marks = _own_marks(file.module, holder, name, found, chain)
     where = f"{file.path}::{'::'.join(path)}"
+    visible, autouse = _visible(file, path[:-1], chain)
+    used = [n for m in marks if m.name == "usefixtures" for n in m.args]
+    initial = [*autouse, *used, *required]
     items = []
-    for ids, params, own in _parametrized(marks, required, takes, where):
-        missing = [a for a in required if a not in params]
-        why = f"it takes arguments ({', '.join(missing)}), and there are no fixtures yet" if missing else ""
-        items.append(_Item(file, path[:-1], name, "[" + "-".join(ids) + "]" if ids else "", params, [*own, *marks], why))
+    for ids, params, own in _parametrized(marks, required, takes, _closure(initial, visible, []), where):
+        item = _Item(file, path[:-1], name, "[" + "-".join(ids) + "]" if ids else "", params, [*own, *marks], "")
+        item.required = required
+        item.takes = takes
+        item.visible = visible
+        more = [n for m in own if m.name == "usefixtures" for n in m.args]  # (those of a set's marks)
+        item.closure = _closure([*autouse, *more, *used, *required], visible, list(params))
+        items.append(item)
     return items
 
 
@@ -738,13 +1008,14 @@ def _xfail_of(marks):
 
 
 class _Scope:
-    """What is set up around the tests of a module or a class: its teardown is called after the last of them"""
+    """What is set up for the run, for a module, for a class or for one test: its fixtures' values, and what is torn down
+    when it is left"""
 
     def __init__(self, path):
         self.path = path
-        self.error = None
-        self.why = ""
-        self.teardown = None
+        self.cache = {}  # by a definition: its value, what it raised, what was refused
+        self.teardowns = []  # (function, its arguments), the last set up torn down first
+        self.instance = None  # of the class of tests: that of the test, or of the class's own fixtures
 
 
 class _Runner:
@@ -757,7 +1028,7 @@ class _Runner:
         self.expected = None  # the xfail of the test that runs
         self.left = []  # what its own teardown raised, as leave() gives it
         self.refused = {}  # of a file the first test of it that was refused
-        self.scopes = []  # the module's, then those of the classes that the last test was in
+        self.scopes = []  # the run's, the module's, then those of the classes that the last test was in
 
     def say(self, how, name, why=""):
         self.count[how] = self.count.get(how, 0) + 1
@@ -771,46 +1042,34 @@ class _Runner:
     def bad(self):
         return sum([self.count.get(how, 0) for how in ("FAILED", "ERROR", "refused")])
 
-    def around(self, item, name):
-        """A function around tests, setup_module or its like: the plan's word on it, "": it is not there, "0" or "1": its arguments"""
-        return item.file.around.get(name, "")
+    def wanted(self, item):
+        return ["", item.file.path] + ["::".join(item.classes[: i + 1]) for i in range(len(item.classes))]
 
     def enter(self, item):
-        """The scopes of the item: those that it is not in are left, those that are new are set up"""
-        want = [item.file.path] + ["::".join(item.classes[: i + 1]) for i in range(len(item.classes))]
-        have = [s.path for s in self.scopes]
+        """The scopes of the item: those that it is not in are left, those that are new are made"""
+        want = self.wanted(item)
         n = 0
-        while n < len(want) and n < len(have) and want[n] == have[n]:
+        while n < len(want) and n < len(self.scopes) and want[n] == self.scopes[n].path:
             n += 1
         errors = self.leave(n)
         for i in range(n, len(want)):
-            s = _Scope(want[i])
-            self.scopes.append(s)
-            if any([x.error is not None or x.why for x in self.scopes[:-1]]):
-                continue
-            of = item.file.module
-            for c in item.classes[:i]:
-                of = getattr(of, c)
-            before, after = ("setup_module", "teardown_module") if i == 0 else ("setup_class", "teardown_class")
-            prefix = "" if i == 0 else want[i] + "::"
-            takes = self.around(item, prefix + before)
-            if takes:
-                _, s.error, s.why = _call(getattr(of, before), *([of] if takes == "1" and i == 0 else []))
-            if s.error is None and not s.why:
-                takes = self.around(item, prefix + after)
-                if takes:
-                    s.teardown = (getattr(of, after), [of] if takes == "1" and i == 0 else [])
+            self.scopes.append(_Scope(want[i]))
         return errors
 
     def leave(self, n):
         """The scopes after the first n are left, the innermost first: what their teardowns raised"""
         errors = []
         while len(self.scopes) > n:
-            s = self.scopes.pop()
-            if s.teardown is not None:
-                _, error, why = _call(s.teardown[0], *s.teardown[1])
-                if error is not None or why:
-                    errors.append((error, why))
+            errors += self.tear_down(self.scopes.pop())
+        return errors
+
+    def tear_down(self, scope):
+        errors = []
+        while scope.teardowns:
+            f, args = scope.teardowns.pop()
+            _, error, why = _call(f, *args)
+            if error is not None or why:
+                errors.append((error, why))
         return errors
 
     def run(self, item, last):
@@ -828,7 +1087,7 @@ class _Runner:
         # (the teardown of a module or a class belongs to the last test in it)
         keep = 0
         if last is not None:
-            want = [last.file.path] + ["::".join(last.classes[: i + 1]) for i in range(len(last.classes))]
+            want = self.wanted(last)
             while keep < len(want) and keep < len(self.scopes) and want[keep] == self.scopes[keep].path:
                 keep += 1
         self.after(item, self.left + self.leave(keep))
@@ -873,50 +1132,149 @@ class _Runner:
         self.expected = expected
         if error is None and expected is not None and not expected.run:
             return self.say("xfailed", item.shown, "[NOTRUN] " + expected.reason)
-        teardown = None
         setup = True
         value = None
+        own = _Scope(item.shown)
+        import sys
+
+        streams = (sys.stdout, sys.stderr)
         if error is None:
-            value, error, teardown, setup = self.body(item, step, refused)
-        if teardown is not None:
-            _, late = step(teardown[0], *teardown[1])
-            if late is not None:
-                self.left.append((late, ""))
+            value, error, setup = self.body(item, own, step, refused)
+        self.left += self.tear_down(own)
+        sys.stdout = streams[0]  # (a test that left its own there: pytest's capture puts its own back)
+        sys.stderr = streams[1]
         if refused:
             self.left = []
             return self.say("refused", item.shown, refused[0])
         return self.verdict(item, value, error, expected, setup)
 
-    def body(self, item, step, refused):
-        """The setup and the test: its value, what was raised, the teardown to call, whether it was the setup that raised"""
-        self.enter(item)
-        for s in self.scopes:
-            if s.why:
-                refused.append(s.why)
-                return None, None, None, True
-            if s.error is not None:
-                return None, s.error, None, True
+    def body(self, item, own, step, refused):
+        """The setup and the test: its value, what was raised, and whether it was the setup that raised"""
+        errors = self.enter(item)
+        self.left += errors
+        values = {}
+        for name in item.closure:
+            if name in item.params:
+                continue
+            _, error = step(self.value, item, own, name, None, values, [])
+            if refused:
+                return None, None, True
+            if error is not None:
+                return None, error, True
+        of, error = step(self.holder, item, own)
+        if error is not None:
+            return None, error, True
+        kwargs = {n: v for n, v in item.params.items() if n in item.takes}  # (a fixture's alone is not the test's)
+        for name in item.required:
+            if name not in kwargs:
+                kwargs[name] = values[name]
+        value, error = step(getattr(of, item.name), **kwargs)
+        return value, error, False
+
+    def holder(self, item, scope):
+        """The module, or the object of the class whose method the test is, made once for the test"""
         of = item.file.module
-        before, after, prefix = "setup_function", "teardown_function", ""
         for c in item.classes:
             of = getattr(of, c)
-            before, after, prefix = "setup_method", "teardown_method", "::".join(item.classes) + "::"
-        if item.classes:
-            of, error = step(of)
-            if error is not None:
-                return None, error, None, True
-        test = getattr(of, item.name)
-        teardown = None
-        takes = self.around(item, prefix + before)
-        if takes:
-            _, error = step(getattr(of, before), *([test] if takes == "1" else []))
-            if error is not None:
-                return None, error, None, True
-        takes = self.around(item, prefix + after)
-        if takes:
-            teardown = (getattr(of, after), [test] if takes == "1" else [])
-        value, error = step(test, **item.params)
-        return value, error, teardown, False
+        if not item.classes:
+            return of
+        if scope.instance is None:
+            scope.instance = of()
+        return scope.instance
+
+    def value(self, item, own, name, asker, values, asking):
+        """The value of the fixture that is asked by `name`, set up if its scope has none; asker: the fixture that asks"""
+        if name in item.params:
+            if asker is not None and _SCOPES[asker.scope] > 0:
+                raise Failed(f"ScopeMismatch: You tried to access the function scoped fixture {name} with a {asker.scope} scoped request object.", False)
+            return item.params[name]
+        found = item.visible.get(name, [])
+        if asker is not None and asker in found:
+            found = found[: found.index(asker)]  # (one that asks for the one that it stands in front of)
+        if not found:
+            if name in _NOT_HERE:
+                _refuse(f"the fixture '{name}'")
+            raise Failed(f"fixture '{name}' not found", False)
+        definition = found[-1]
+        if asker is not None and _SCOPES[definition.scope] < _SCOPES[asker.scope]:
+            raise Failed(f"ScopeMismatch: You tried to access the {definition.scope} scoped fixture {name} with a {asker.scope} scoped request object.", False)
+        if definition in asking:
+            raise Failed(f"recursive dependency involving fixture '{name}' detected", False)
+        scope = own
+        if definition.scope == "session":
+            scope = self.scopes[0]
+        elif definition.scope == "module":
+            scope = self.scopes[1]
+        elif definition.scope == "class" and item.classes:
+            scope = self.scopes[-1]
+        if definition not in scope.cache:
+            before = _tools["refused"]()  # (of what was set up before it, which else this one would keep as its own)
+            if before:
+                _refuse_again(before)
+            value = None
+            error = None
+            try:
+                value = self.set_up(item, own, scope, definition, values, [*asking, definition])
+            except KeyboardInterrupt:
+                raise
+            except BaseException as e:
+                error = e
+            scope.cache[definition] = (value, error, _tools["refused"]())
+        value, error, why = scope.cache[definition]
+        if why:
+            _refuse_again(why)
+        if error is not None:
+            raise error
+        values[name] = value
+        return value
+
+    def set_up(self, item, own, scope, definition, values, asking):
+        if definition.around is not None:
+            return self.set_up_around(item, own, scope, definition)
+        kwargs = {}
+        if definition.builtin and definition.name == "tmp_path":
+            return _tmp_path(item.shown)
+        for name in definition.args:
+            kwargs[name] = self.value(item, own, name, definition, values, asking)
+        f = definition.func
+        if definition.method:
+            holder = self.holder(item, own if definition.scope == "function" else scope)
+            f = getattr(holder, definition.method)
+        if not definition.generator:
+            return f(**kwargs)
+        generator = f(**kwargs)
+        try:
+            value = next(generator)
+        except StopIteration:
+            raise ValueError(f"{definition.name or definition.func.__name__} did not yield a value") from None
+
+        def finish():
+            try:
+                next(generator)
+            except StopIteration:
+                return
+            raise Failed(f"fixture function has more than one 'yield': {definition.name or definition.func.__name__}", False)
+
+        scope.teardowns.append((finish, []))
+        return value
+
+    def set_up_around(self, item, own, scope, definition):
+        classes, takes_before, before, takes_after, after = definition.around
+        of = item.file.module
+        for c in classes:
+            of = getattr(of, c)
+        if definition.scope == "function":
+            test = getattr(self.holder(item, own), item.name)
+            of = self.holder(item, own) if item.classes else of
+            args = [test]
+        else:
+            args = [of]
+            if classes:
+                args = []
+        if takes_before:
+            getattr(of, before)(*(args if takes_before == "1" else []))
+        if takes_after:
+            scope.teardowns.append((getattr(of, after), args if takes_after == "1" else []))
 
     def verdict(self, item, value, error, expected, setup):
         if isinstance(error, XFailed):
@@ -941,6 +1299,8 @@ class _Runner:
 class _Plan:
     def __init__(self, text):
         self.files = []
+        self.conftests = {}
+        self.initial = []  # those that are imported before any test file
         self.runs = []  # what is asked for, in its order: a file, and a test or a class of it or ""
         self.expression = ""
         self.stop_at_first = False
@@ -956,6 +1316,21 @@ class _Plan:
                 self.files[-1].dir = rest
             elif word == "module":
                 self.files[-1].name = rest
+            elif word == "conftest":
+                name, where, path, names = rest.split("\t")
+                conftest = _File(path)
+                conftest.name = name
+                conftest.dir = where
+                conftest.names = _words(names)
+                self.conftests[path] = conftest
+            elif word == "initial":
+                self.initial.append(self.conftests[rest])
+            elif word == "names":
+                self.files[-1].names = _words(rest)
+            elif word == "uses":
+                self.files[-1].uses = [self.conftests[p] for p in rest.split("\t")]
+            elif word == "tmp":
+                _tmp["root"] = rest
             elif word == "whole":
                 self.files[-1].why = rest
             elif word == "syntax":
@@ -979,9 +1354,21 @@ class _Plan:
                 self.files[-1].lines.append(line)
 
 
+def _import_conftest(conftest, now, import_from):
+    if conftest.module is None and conftest.error is None and not conftest.why:
+        now("the import of " + conftest.path)
+        conftest.module, conftest.error, conftest.why = _call(import_from, conftest.dir, conftest.name)
+
+
 def _import(plan, now, import_from):
     for file in plan.files:
         if not file.dir:
+            continue
+        for conftest in file.uses:
+            _import_conftest(conftest, now, import_from)
+        broken = [c for c in file.uses if c.error is not None or c.why]
+        if broken:
+            file.error, file.why = broken[0].error, broken[0].why
             continue
         now("the import of " + file.path)
         file.module, file.error, file.why = _call(import_from, file.dir, file.name)
@@ -1008,6 +1395,13 @@ def _main(text, now, report, refused, regexp, import_from):
         except UsageError as e:
             now("done")
             print(f"ERROR: {e}")
+            return 4
+    for conftest in plan.initial:
+        _import_conftest(conftest, now, import_from)
+        if conftest.error is not None:
+            now("done")
+            print(f"ImportError while loading conftest '{conftest.path}'.")
+            report(conftest.error)
             return 4
     _import(plan, now, import_from)
     # (a file that raises when it is imported: pytest runs no test then)
@@ -1060,6 +1454,8 @@ def _main(text, now, report, refused, regexp, import_from):
             runner.run(item, items[at] if at < len(items) else None)
         if plan.stop_at_first and runner.bad():
             break
+    if runner.scopes:  # (-x)
+        runner.after(items[at - 1], runner.leave(0))
     now("done")
     if stop:
         others = [f.path for f in plan.files if f.error is None and not f.why]

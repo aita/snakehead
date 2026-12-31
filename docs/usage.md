@@ -259,7 +259,9 @@ refused  test_first: module 'shop' has no attribute 'first' that a loaded module
   - `pytest.raises(E, match=...)`, also with a tuple and as `raises(E, f, *args)`; `pytest.approx` of numbers and of lists, tuples and dicts of them;
   - `pytest.mark.parametrize`, stacked, with `ids=` and `pytest.param`, and with pytest's names (`test_x[1-a]`); `mark.skip`, `skipif`, `xfail`, marks of your own; `skip()`, `fail()`, `xfail()`;
   - classes `Test*`, `setup_module`, `setup_class`, `setup_method`, `setup_function` and their teardowns, `pytestmark`.
-  There are no fixtures yet. What pytest has and this has not is refused by name. The first test file that has `import pytest` builds the program for the tests again with `--native`, once.
+  - `pytest.fixture` of function, class, module and session scope, with `yield`, `autouse=`, `name=`, fixtures that take fixtures and override one another, and `mark.usefixtures`;
+    those of each `conftest.py` above a test file, up to the program's directory, and the fixtures that a test file imports; `capsys` and `tmp_path`. They are set up and torn down in pytest's order.
+  What pytest has and this has not is refused by name: `params=`, `scope="package"`, `request`, `monkeypatch` and the other fixtures of pytest and of plugins, and a `conftest.py` with a hook (`pytest_*`), `pytest_plugins` or `collect_ignore`. The first test file that has `import pytest` builds the program for the tests again with `--native`, once.
 - **`-k EXPR`** runs the tests whose names match (`-k "cart and not slow"`), `-x` stops at the first failure, and `tests/test_shop.py::TestCart::test_add` names one. What is
   named runs in the order given, each test once.
 - **A class's attribute** that a test sets (`shop.Cart.rate = 5`) is a variable for the program in the build for the tests. The class must be named there, and the attribute be its own.
@@ -268,9 +270,9 @@ refused  test_first: module 'shop' has no attribute 'first' that a loaded module
 - **`refused`** is a test that did something CPython does and Snakehead does not, with the first such thing; it is neither passed nor failed, also where
   the test caught the exception. The exit status is 1. A refused test
   may end early, and what it would have set for the tests after it is not set then: a failure in the same file says `after a refused test`. These are refused:
-  - what is no test yet: a function with parameters that no `parametrize` gives (there are no fixtures), `async def`, a class
-    of unittest's, and `from ... import *`. `conftest.py` and pytest's settings (`pytest.ini`, `pyproject.toml`) are not read, which a run that finds one says;
-  - a test file that does not compile as a loaded module: it has the few standard modules listed above, so no `unittest`, `json`, `os` or `re`;
+  - what is no test yet: `async def`, a class
+    of unittest's, and `from ... import *`. pytest's settings (`pytest.ini`, `pyproject.toml`) are not read, which a run that finds one says;
+  - a test file that does not compile as a loaded module: it has the standard modules that a loaded module has ("Modules loaded while a program runs"), such as `re`, `json`, `os` and `pathlib`, but not `unittest`;
   - a generic class, and a generic function that compares values of its type parameter or has a bound for it;
   - an argument of another type than a hint says, which CPython does not look at;
   - a list of the test's that a typed function changes: it would change a copy. Give it as `list(...)` where the change does not matter;
