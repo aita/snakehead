@@ -312,7 +312,29 @@ let script_recursive : (string, unit) Hashtbl.t = Hashtbl.create 8
 let is_script_recursive_func (f : func) = Hashtbl.mem script_recursive (func_key f)
 let is_script_recursive_meth (m : meth) = Hashtbl.mem script_recursive (meth_key m)
 
-let union a b = List.fold_left (fun acc c -> if List.memq c acc then acc else acc @ [ c ]) a b
+(* (a, then what b has more: a itself where that is nothing) *)
+let union a b =
+  if a == b then a
+  else match List.fold_left (fun more c -> if List.memq c a || List.memq c more then more else c :: more) [] b with
+    | [] -> a
+    | more -> a @ List.rev more
+
+(* Answers about a class that do not change within a computation ([keeping], raises_and_fails), which asks them of every
+   expression at each round: by the class and a name. *)
+let kept_answers : (string * string, cls * bool) Hashtbl.t list ref = ref []
+let keep_answer table (c : cls) name f =
+  match !kept_answers with
+  | [] -> f ()
+  | tables ->
+    let t = List.nth tables table in
+    let k = (c.cname, name) in
+    match List.find_opt (fun (d, _) -> d == c) (Hashtbl.find_all t k) with
+    | Some (_, r) -> r
+    | None -> let r = f () in Hashtbl.add t k (c, r); r
+let keeping_answers f =
+  let before = !kept_answers in
+  kept_answers := [ Hashtbl.create 256; Hashtbl.create 256 ];
+  Fun.protect ~finally:(fun () -> kept_answers := before) f
 
 (* What the runtime runs of the program's code: classes_in, runtime_dunder, default_runs *)
 include Runtime_calls
@@ -351,6 +373,7 @@ let generated_node (c : cls) name =
 
 (* Whether the generated [name] of [c] is on a cycle (it counts its depth: Lower.Decls). *)
 let is_recursive_generated (c : cls) name =
+  keep_answer 0 c name @@ fun () ->
   let k = generated_key c name in
   let r = Hashtbl.mem recursive k in
   Facts.note "generated-recursive" k (fun () -> fact_bool r); r
@@ -614,6 +637,7 @@ let is_exception_text = function
 (* Whether the method [name] a dataclass generates, [c]'s or a subclass's, reads a field that may be unset
    (Lower.Decls.require_set: AttributeError) *)
 let rec generated_reads_unset (c : cls) name =
+  keep_answer 1 c name @@ fun () ->
   (match generator_of c name with
    | Some g -> List.exists (fun (f : field) -> (if name = "__repr__" then f.fopts.frepr else f.fopts.fcompare) && checked_field c f.fname <> None) g.dfields
    | None -> false)
@@ -2402,6 +2426,7 @@ let raises_and_fails (p : program) =
       let before = !fn_raises in
       update_values ();
       let fn_changed = not (same_fn_raises before !fn_raises) in
+      if not fn_changed then fn_raises := before;   (* (what value_raises keeps is of the list) *)
       (* the next round's generators' set reads the function values' *)
       if fn_changed then shared_stale := true;
       if List.map (fun (_, rs) -> List.length rs) !fn_raises <> List.map (fun (_, rs) -> List.length rs) before then
@@ -2433,7 +2458,7 @@ let raises_and_fails (p : program) =
   any_generator_raises := [];
   job_raises := [];
   Bodies.reset ranges_cache;
-  Callgraph.Worklist.run w ~round ~eval
+  keeping_answers (fun () -> Callgraph.Worklist.run w ~round ~eval)
 
 (* A next(g) or g.send(v) of a generator's own body (not of a closure in it) where no try around
    it catches StopIteration (an except clause naming it or a base of it) and no with around it
