@@ -467,6 +467,22 @@ gives one of the runs the program had:
   and the call's line, which may be such a number itself (`Ast.take_in`). The C++ writes it as `SNK_IN(17, {{"get", snk_file_, 9}, 10})`,
   a constant of which only the failing path reads the address. So no analysis or lowering had to learn of it but where it prints a line.
 
+- **The short way of a function that calls itself, in its own calls.** Where the body begins with a test of the parameters and one
+  side of it calls nothing, that side goes into each call the function makes of itself, and the call stays for the other:
+
+  ```python
+  if n - 1 == 1 and room(1):       # snakehead::quick_room: one more activation would not be past the limit
+      ...                          # what _permute(1) does
+  else:
+      self._permute(n - 1)
+  ```
+
+  Permute calls itself 8,660 times a run, 5,040 of them with `n == 1`, and each such call saved every register the loop needs
+  (perf-experiments.md). Where there is no room the call is made, and raises `RecursionError` with the traceback it had, so the depth is
+  exactly what it was; `tests/inline_test.py` compares it at each depth around the limit. *Preconditions*: the test reads parameters and constants
+  (fields too, where nothing stands before it) and cannot raise; what stands before it calls nothing and assigns nothing it reads; the
+  side is as small as any function put in. Only the function's own calls, not those of functions that call each other.
+
 **An exception with a text** (`raise ValueError("...")`) is now one of no arguments, numbers or strings for `Effects.leaves`, as its
 comment said: the text was boxed for the exception's `args`, and so every function with such a `raise` counted its depth. This is
 in every profile.
@@ -480,11 +496,13 @@ in every profile.
 | `bench/dynamic/attrs.py` | -7.4% | |
 | the others of are-we-fast-yet | within 0.5% | within 0.5% |
 
-| time, the fastest of nine runs in turns | without hints | with |
+| time, the fastest of five runs in turns | without hints | with |
 |---|---:|---:|
-| Queens | -17% | -20% |
-| Towers | -16% | -18% |
-| Permute | 0% | -6% |
+| Queens | -18% | -21% |
+| Towers | -23% | -24% |
+| Permute | -21% | -23% |
+
+Without the short ways Towers was at -16% and -18%, Permute at 0% and -6%. By hand Permute's went to -38% and -46% (optimization-survey.md): one test there stands before two calls.
 
 What was found on the way:
 
@@ -502,3 +520,23 @@ taken by both rules, 529 by neither, 68 by the VM's alone and none by this one a
 text, or call `math`. The first is the next thing to widen `Effects.leaves` by, if anything (`Vector3D.minus` of CD).
 
 Left for later: a function with a `return` on one of several ways through a branch.
+
+**The checker that python_of_ocaml makes** (measured 2026-12-31 on `worktree-purrfect-sleeping-breeze` with this pass put on it) gains nothing from it:
+
+| in the whole checker, by the source | as written | with the pass |
+|---|---:|---:|
+| calls of its functions | 67,820 | 66,603 |
+| closures in a frame, on the heap | 8,981, 6,114 | the same |
+| `Some` in a frame, on the heap | 1,043, 3,392 | 1,068, 3,442 |
+| `Cons` in a frame, on the heap | 651, 7,203 | 661, 7,223 |
+
+Its lexer takes 1% more instructions. What such code needs is how long its objects live, counted under CPython while the checker checks two programs of `tests/cases`:
+
+| gone before this returns | the function that makes it | its caller too | and that one's |
+|---|---:|---:|---:|
+| `Some` (8,225 and 35,317 made) | 16%, 14% | 49%, 39% | 84%, 85% |
+| `Cons` (41,132 and 126,904 made) | 13%, 5% | 39%, 37% | 57%, 66% |
+
+So the frame alone, without inlining, has little left to take. Results that are an option and are tested at once (`hashtbl_find_opt`, `map_find_opt`, `option_map`) are the
+clear case. Most `Cons` are made by `children`, `list_map`, `stmt_exprs` and `of_array`: lists of any length, or made by functions too large to go into their callers; these need
+the loop over them written into one, not a frame.

@@ -9,3 +9,4 @@
 62: inline: the call of maybe: not rewritten: it returns from one of several ways through a branch
 63: inline: the call of large: not rewritten: large is not small
 63: inline: the call of get
+72: inline: the short way of down

@@ -64,3 +64,18 @@ def main(b: Box, p: Point) -> None:
 
 
 main(Box(), Point(1))
+
+
+def down(n: int) -> int:
+    if n <= 0:
+        return 0
+    return down(n - 1) + 1
+
+
+def both(n: int) -> int:
+    if n > 3:
+        return both(n - 1)
+    return both(n - 2) if n > 0 else 0
+
+
+print(down(5), both(5))
