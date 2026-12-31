@@ -132,6 +132,9 @@ snakehead run app.py                      # compiled to C++; or: snakehead vm ap
 
 CPython runs the same files, from `greet.py`.
 
+**A program that loads what strangers wrote** (mods, users' scripts) says `build(load_native=False)` in its project file. Without it the program also loads modules compiled to machine code, `libNAME.so`, which nothing
+can check: like CPython's extension modules, they may do whatever the program may. Bytecode is checked before it runs. For the same reason, put no directory on `sys.path` that others can write to.
+
 - **Where it is found**: among the modules imported already, then the program's own, then `NAME.shbc` in the directories of
   `sys.path`, which is empty until the program adds to it. A package is one image: `snakehead vm --module plugins/pack` makes
   `plugins/pack.shbc` of `plugins/pack/__init__.py` and all its modules.
