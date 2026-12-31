@@ -158,7 +158,11 @@ void leave_registers()
 // The recursion is counted once for both sides: the VM has as many frames more as the context has levels left, and what it
 // has pushed is taken from the context when it calls the program (Left).
 int frames_entered = 0;   // the frames there were when the program last called the VM
+#if SNAKEHEAD_VM_LOADING
 bool program_on_vm();   // loading.inc
+#else
+bool program_on_vm() { return false; }
+#endif
 // (a program on the VM has a frame below its first module's, which no limit counts)
 int entry_frame() { return frames_entered == 0 && program_on_vm() ? 1 : 0; }
 void limit_frames(int n)
@@ -674,6 +678,7 @@ Any typed_over(Word w)
     return Any::of_object(&snakehead::FieldList::descriptor, f);
 }
 
+#if SNAKEHEAD_VM_LOADING
 // ... and a dict that typed code of a program on the VM holds (HeldDict, NotedDictType, a dict[str, Any]): a table that stays the VM's, which
 // the runtime reads and changes through these (TableKind, docs/design/typed-tables.md). Dynamic code's operations look at each entry
 template <class F>
@@ -791,6 +796,11 @@ bool dict_from(Word w, Given how, Word* out, bool (*take)(Word, const Image*, st
             return false;
     }
 }
+#else
+Any dict_by_reference(Object* o) { return to_any(wp(o)); }
+Object* dict_behind(const Any&) { return nullptr; }
+bool typed_codes_dict(const Object*) { return false; }
+#endif
 const Object* list_behind_typed(const Object* of) { return of->type == &FieldListW::gc_type ? static_cast<const FieldListW*>(of)->of : of; }
 
 static_assert(sizeof(ListObject<Word>) == sizeof(ListObject<Any>));
@@ -1042,8 +1052,16 @@ Word back(const Any& a)
         return wp(t);
     }
     if (snakehead::dyn::border::is_frozenset(a)) {   // (one of the VM's own: the object would not say that it is frozen)
-        const snakehead::dyn::border::Shape s = snakehead::dyn::border::set_shape(a.object());
         Object* const made = new_set();
+        if (a.type() == &snakehead::dyn::TypedTable::frozenset_type) {   // (typed code's)
+            const auto* const t = static_cast<const snakehead::dyn::TypedTable*>(a.object());
+            std::int64_t hash = 0;
+            for (std::int64_t i = 0; i < t->kind->places(t->of) && !raised(); i++)
+                if (Any key; t->kind->slot(t->of, i, &hash) == 1 && t->kind->entry(t->of, i, &key, nullptr))
+                    set_add(made, back(key));
+            return wp(freeze(made));
+        }
+        const snakehead::dyn::border::Shape s = snakehead::dyn::border::set_shape(a.object());
         for (std::size_t i = 0; i < s.size && !raised(); i++)
             if (Any key; snakehead::dyn::border::set_at(a.object(), i, &key))
                 set_add(made, back(key));

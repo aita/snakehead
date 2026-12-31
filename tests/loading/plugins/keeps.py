@@ -18,6 +18,7 @@ def fill(b):
 
 
 def text(b):
+    print(sorted(b.fz), type(b.fz).__name__, type(b.s).__name__, 4 in b.fz, len(b.fz), b.fz | {9} == {3, 4, 9})
     return f"{b.d} {b.by} {b.a} {sorted(map(str, b.free))} {sorted(b.s)} {b.t} {b.f} {b.n}"
 
 

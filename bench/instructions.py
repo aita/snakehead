@@ -203,7 +203,7 @@ def main() -> int:
                 shutil.copytree(source(w, n).parent, a.write / w / n)
         return 0
     tree = a.tree.resolve()
-    compiler = fetch.Snakehead(tree, "Snakehead").exe
+    compiler = fetch.Snakehead(tree, "Snakehead")
     runtimes = {s: runtime(tree, s) for s in a.switch}
     forms = ["", *a.switch, *(["edited"] if a.edited else []), *(["again"] if a.twice else []), *(["C++"] if a.cpp else [])]
     harness = cpp() if a.cpp else None
@@ -211,8 +211,8 @@ def main() -> int:
     failed: dict[tuple[str, str, str], str] = {}
 
     def build(main: Path, form: str, out: Path) -> str:
-        output([str(compiler), "build", str(main), *(["--int", "native"] if form in NATIVE else []), "--runtime",
-                str(runtimes.get(form, tree / "runtime")), "--cc", "clang", "--release", *([] if a.symbols else ["--no-debug"]), "-o", str(out)], dict(os.environ))
+        output(compiler.spelled([str(compiler.exe), "build", str(main), *(["--int", "native"] if form in NATIVE else []), "--runtime",
+                str(runtimes.get(form, tree / "runtime")), "--cc", "clang", "--release", *([] if a.symbols else ["--no-debug"]), "--build-dir", str(out)]), dict(os.environ))
         return str(next(out.glob(f"*-release/{main.stem}.exe")))
 
     def one(job: tuple[str, str, str]) -> None:

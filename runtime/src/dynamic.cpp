@@ -12628,15 +12628,25 @@ static dict<str, Any> strs_dict(const Any& a, bool take)
 // -- typed dicts and sets --
 const GcType TypedTable::gc_type = heap_type<TypedTable>();
 const Descriptor TypedTable::descriptor = detail::runtime_descriptor<TypedTable>("dict", Kind::Dict);
-const Descriptor TypedTable::set_type = detail::runtime_descriptor<TypedTable>("set", Kind::Set);
-const Descriptor TypedTable::frozenset_type = detail::runtime_descriptor<TypedTable>("frozenset");
+// (an object says itself which it is: the VM in a program has it without its Any)
+static constexpr GcType table_like(const Descriptor* d)
+{
+    GcType t = heap_type<TypedTable>();
+    t.extension = d;
+    return t;
+}
+static const GcType typed_set_gc = table_like(&TypedTable::set_type), typed_frozenset_gc = table_like(&TypedTable::frozenset_type);
+const Descriptor TypedTable::set_type{"set", nullptr, &typed_set_gc, nullptr, 0, Kind::Set, 0, object_offset_of<TypedTable>};
+const Descriptor TypedTable::frozenset_type{"frozenset", nullptr, &typed_frozenset_gc, nullptr, 0, Kind::Class, 0, object_offset_of<TypedTable>};
 Any typed_table(TableOf what, Object* of, const TableKind* kind, const char* text)
 {
     TypedTable* const t = make<TypedTable>();
     t->of = stored_new(t, of);
     t->kind = kind;
     t->text = text;
-    return Any::of_object(what == TableOf::Dict ? &TypedTable::descriptor : what == TableOf::Set ? &TypedTable::set_type : &TypedTable::frozenset_type, t);
+    const Descriptor* const d = what == TableOf::Dict ? &TypedTable::descriptor : what == TableOf::Set ? &TypedTable::set_type : &TypedTable::frozenset_type;
+    t->type = d->type;
+    return Any::of_object(d, t);
 }
 Object* table_of_type(const Any& a, const Descriptor* type, std::uint64_t nones)
 {

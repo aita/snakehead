@@ -3874,7 +3874,11 @@ Word builtin_foreign(std::string_view spec, const Word* x, std::uint32_t n);
 Word own_mapping(Word m);
 Word own_container(Word w);
 bool foreign_list(Word w);
+#if SNAKEHEAD_VM_LOADING
 bool foreign_dict(Word w);
+#else
+#define foreign_dict(w) false
+#endif
 bool dict_from(Word w, snakehead::dyn::Given how, Word* out, bool (*take)(Word, const struct Image*, std::uint32_t, Word*, snakehead::dyn::Given), const struct Image* im, std::uint32_t t);
 Word back(const snakehead::Any& a);
 struct DynIter;

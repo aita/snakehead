@@ -15,6 +15,7 @@ class Box:
         self.a: dict[str, Any] = {}
         self.free: dict[Any, Any] = {}
         self.s: set[int] = set()
+        self.fz: frozenset[int] = frozenset({3, 4})
         self.t: dict[tuple[int, int], str] = {}
         self.f: dict[str, float] = {}
         self.n: dict[str, dict[str, int]] = {}

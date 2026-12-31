@@ -41,7 +41,6 @@ CASES = [
     (["test", "tests/corpus/aobench.py", "--dev"], "snakehead: error: --dev is of compiled C++: give it with test --native"),
     (["build", "tests/corpus/aobench.py", "--", "x"],
      "snakehead: error: build runs nothing, so it takes no arguments after --: they are for --pgo, or for snakehead run"),
-    (["build", "tests/corpus/aobench.py", "-o", "tests/corpus/aobench.py"], "snakehead: error: -o tests/corpus/aobench.py is the program itself"),
     # the profiles are options of build and run (--release, --dev), not files
     (["run", "--native", "tests/corpus/aobench.py", "--release", "--dev", "--cc", "no_such_toolchain"],
      "snakehead: error: unknown toolchain no_such_toolchain"),
