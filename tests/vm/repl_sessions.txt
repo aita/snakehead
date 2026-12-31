@@ -2200,3 +2200,8 @@ class G:
     def __getattr__(self, n): return n * 2
 
 G().ab, G().f
+=== what a module's top sets, first used after the line of its import
+import string, functools
+functools.reduce(max, [], None) is None
+string.Template("$a").safe_substitute()
+string.Template("$a").safe_substitute()
