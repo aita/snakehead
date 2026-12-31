@@ -124,7 +124,7 @@ The same measurement (`mir.py`, three runs) of the branch `claude/05-mir-objects
 
 - **134 loops of the public programs are in use at the end, where 17 were**; 110 are refused, and 18 codes were given up on the way.
 - **Whole programs gain little yet**: 1.10 without hints and 1.13 with them (geometric means of the fastest iteration; 1.06 both before), pyperformance 1.00 (0.93). What gains is `Mandelbrot`, `NBody`, `Bounce`, `Sieve`, `chaos`: 1.2 to 2.2.
-- **That a loop is taken does not make it fast.** `CD` and `Havlak` have dozens in use and stay as they were. I take two reasons for it, neither measured: most time is in functions that a loop calls and that are not taken, and the code for objects loads every field and length anew.
+- **That a loop is taken does not make it fast.** `CD` and `Havlak` have dozens in use and stay as they were. Their loops in use hold 1 to 19% of the time; that these load every field anew hardly matters (both measured since: [mir-vm.md](mir-vm.md), section 7).
 - **The noise is what it was.** `Permute` with hints has no loop in use and shows 0.81; run again by turns, with MIR's JIT and without, it is the same.
 - **Loops that are mostly the VM's own work lose a little** (`words`: strs and a dict).
 

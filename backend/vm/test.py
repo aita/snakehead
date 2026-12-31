@@ -2,6 +2,7 @@
 """MIR's JIT in the VM against the interpreter (docs/design/mir-vm.md).
 
     python backend/vm/test.py --shvm SHVM --snakehead EXE two       # the two loops, each guard failing in turn
+    python backend/vm/test.py ... same      # one object by two names: what was read before a store must not be taken again
     python backend/vm/test.py ... random [--seeds 200] [--first 0]  # random loops over ints and floats
     python backend/vm/test.py ... lose [--seeds 60]                 # an exit without one register must be noticed
     python backend/vm/test.py ... corpus                            # the repository's own programs
@@ -49,6 +50,132 @@ def main() -> None:
     for k in (0, 1, 2, 3, 50, 1000):
         print(int_loop(k, 1), int_loop(k, -7), int_loop(k, 2 ** 40), int_loop(k, 2 ** 90))
         print(float_loop(k, 0.0), float_loop(k, 1e300), float_loop(k, float("nan")), float_loop(k, -5.0))
+
+
+main()
+'''
+
+
+SAME = '''
+from __future__ import annotations
+
+G = 5
+
+
+class P:
+    def __init__(self, v: int, w: float) -> None:
+        self.v = v
+        self.u = 7
+        self.w = w
+        self.xs = [v, v + 1, v + 2]
+        self.next: P = self
+
+
+def fields(a: P, b: P, n: int) -> int:
+    s = 0
+    for i in range(n):
+        s += a.v
+        b.v = i
+        s += a.v * 3 + a.u
+        b.u = s & 63
+        s += a.v - a.u
+    return s
+
+
+def one_way(a: P, b: P, n: int) -> int:
+    s = 0
+    for i in range(n):
+        s += a.v
+        if i & 3 == 1:
+            b.v = i + s % 7
+        s += a.v * 5
+        if i & 1 == 0:
+            a.u = i
+        else:
+            a.u = 2 * i
+        s += a.u + b.u
+    return s
+
+
+def inner(a: P, b: P, n: int) -> float:
+    s = 0.0
+    for i in range(n):
+        s += a.w
+        for j in range(i & 3):
+            s += a.w
+            b.w = b.w * 0.5 + j
+        s += a.w * 2.0
+    return s
+
+
+def lists(xs: list[int], ys: list[int], n: int) -> int:
+    s = 0
+    for i in range(n):
+        k = i % 3
+        s += xs[k] + xs[0]
+        ys[k] = i
+        s += xs[k] * 3 + xs[0]
+        ys[-1] = s & 15
+        s += xs[len(xs) - 1]
+    return s
+
+
+def grows(xs: list[int], ys: list[int], n: int) -> int:
+    s = 0
+    for i in range(n):
+        s += len(xs) + xs[-1]
+        ys.append(i)
+        s += len(xs) * 2 + xs[-1]
+    return s
+
+
+def through(p: P, n: int) -> int:
+    s = 0
+    for i in range(n):
+        s += p.v + p.next.xs[0]
+        p.next.v = i
+        p.next.xs = [i, s & 7]
+        s += p.v * 2 + p.xs[0] + p.next.xs[1]
+        p = p.next
+    return s
+
+
+def globals_(n: int) -> int:
+    global G
+    s = 0
+    for i in range(n):
+        s += G
+        G = i & 31
+        s += G * 3
+    return s
+
+
+def bump(a: P, i: int) -> None:
+    a.v += i
+
+
+def calls(a: P, b: P, n: int) -> int:
+    s = 0
+    for i in range(n):
+        s += a.v
+        bump(b, i)
+        s += a.v
+        if i % 5 == 4:
+            b.v = -i
+            t = str(a.v)
+            s += len(t) + a.v
+    return s
+
+
+def main() -> None:
+    for n in (3, 60, 400):
+        for same in (True, False):
+            a = P(3, 1.5)
+            b = a if same else P(4, 2.5)
+            a.next = b
+            print(fields(a, b, n), one_way(a, b, n), inner(a, b, n), calls(a, b, n))
+            print(lists(a.xs, b.xs, n), grows(a.xs, b.xs, n), through(a, n), globals_(n))
+            print(a.v, a.u, a.w, a.xs[:5], b.v, b.u, b.w, b.xs[:5], G)
 
 
 main()
@@ -389,9 +516,9 @@ class Runner:
         return r.returncode, r.stdout.decode(errors="replace"), STATS.sub("", err), tuple(map(int, m.groups())) if m else (0, 0, 0, 0)
 
 
-def two(t: Runner, d: Path) -> int:
-    src = d / "two.py"
-    src.write_text(TWO)
+def one_program(t: Runner, d: Path, name: str, text: str) -> int:
+    src = d / f"{name}.py"
+    src.write_text(text)
     image = t.image(src)
     assert image is not None
     want = t.run(image, "off", "", d)
@@ -402,7 +529,7 @@ def two(t: Runner, d: Path) -> int:
             if got[:3] != want[:3] or got[3][0] == 0:
                 bad += 1
                 print("differs:", mode, got)
-    print(f"two: {len(modes)} ways, {bad} differ")
+    print(f"{name}: {len(modes)} ways, {bad} differ")
     return bad
 
 
@@ -485,7 +612,7 @@ def corpus(t: Runner, d: Path, images: Path | None) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["two", "random", "lose", "corpus"])
+    ap.add_argument("what", choices=["two", "same", "random", "lose", "corpus"])
     ap.add_argument("--shvm", required=True)
     ap.add_argument("--snakehead", required=True)
     ap.add_argument("--seeds", type=int, default=100)
@@ -507,8 +634,8 @@ def main() -> int:
         a.images.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         d = Path(tmp)
-        if a.what == "two":
-            bad = two(t, d)
+        if a.what in ["two", "same"]:
+            bad = one_program(t, d, "two", TWO) if a.what == "two" else one_program(t, d, "same", SAME)
         elif a.what == "corpus":
             bad = corpus(t, d, a.images)
         else:

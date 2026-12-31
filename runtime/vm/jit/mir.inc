@@ -66,7 +66,7 @@ const void* mir_place(std::int64_t which, MirLoop* loop)
     case 8: return &frame_last;
     case 9: return regs + SNAKEHEAD_VM_REGISTERS;
     case 10: return &regs_used;
-    case 11: return reinterpret_cast<const void*>(&mir_do);
+    case 11: case 12: return reinterpret_cast<const void*>(&mir_do);
     default:
         // a function (of the image, or the loop's own) or a word of its code (inline.py)
         if (which >= std::int64_t{1} << 40) {
@@ -246,6 +246,9 @@ const void* optimise(Word* R, Frame*, MirLoop* loop)
     loop->asked = false;
     loop->code = cache.base + loop->at;
     loop->left = -1;
+    if (mir.why)   // (for whoever samples where the time goes)
+        snakehead::write_line(snakehead::Stream::err, "mir code: " + std::to_string(reinterpret_cast<std::uint64_t>(loop->code)) + " " + std::to_string(size) + " " + std::string(fn->name)
+                              + " at " + std::to_string(loop->pc));
     return loop->code;
 }
 

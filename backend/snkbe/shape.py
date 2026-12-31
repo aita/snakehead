@@ -11,7 +11,7 @@ from __future__ import annotations
 from snkbe.ir import Generic, Inst, Module, Operand, Sig, Value
 from snkbe.layout import Array, DataLayout, Named, show_layout
 from snkbe.machine import Machine, Scalar, Undefined
-from snkbe.table import Effect, InstDef, Op, Table, effects_of, layout_of
+from snkbe.table import Effect, Effects, InstDef, Op, Table, effects_of, layout_of
 from snkbe.ty import CODE, DATA, F32, F64, FNPTR, I8, I16, I32, I64, PTR, Type, core_type, is_float, is_int, show_type
 
 # what `kind` is: the instructions that some pass or back end has a rule for
@@ -39,12 +39,13 @@ COMMON = [I8, I16, I32, I64, F32, F64, PTR, FNPTR]
 
 
 class Shape:
-    def __init__(self, number: int, inst: Inst, args: list[int], results: list[int], keep: bool, d: InstDef, plan: list[int]) -> None:
+    def __init__(self, number: int, inst: Inst, args: list[int], results: list[int], keep: bool, d: InstDef, plan: list[int], effects: Effects) -> None:
         self.number = number
         self.inst = inst  # one of them, whose operands have the types and nothing else
         self.args = args  # types' numbers
         self.results = results
         self.keep = keep or d.effect == Effect.END  # it does more than give its results
+        self.reads, self.writes = effects.reads, effects.writes  # regions of memory
         self.op: Op | None = d.op
         self.plan = plan  # `addr`: the bytes that its path adds, and by index operand, how many one is
         self.kind = KINDS.index(inst.op) if inst.op in KINDS else OTHER
@@ -133,7 +134,7 @@ class Shapes:
         )  # fmt: skip
         n = len(self.all)
         self.ids[key] = n
-        self.all.append(Shape(n, like, args, results, keep, self.table.get(inst.op), plan))
+        self.all.append(Shape(n, like, args, results, keep, self.table.get(inst.op), plan, effects))
         return n
 
     def like(self, s: int, op: str) -> int:

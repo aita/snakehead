@@ -122,3 +122,40 @@ python backend/vm/build.py --snakehead EXE -o DIR
 SNAKEHEAD_VM_MIR=1000,stats,why DIR/shvm prog.shbc     # `only=PC`: the loops there alone; more in runtime/vm/jit/mir.inc
 python backend/vm/test.py --shvm DIR/shvm --snakehead EXE random --seeds 100 --lists     # or --dynamic, --objects, --calls
 ```
+
+## 7. What was read is not read again (2026-12-31)
+
+A pass, `snkbe/loads.py`: a load that a path has done already, or whose place was just written, is left out. **It is worth it for one program of the public ones, `Bounce` (1.2 times as fast); for the others nothing can be told from the noise.** So it stays as small as it is, and what comes next is functions as units ([mir-calls.md](mir-calls.md), section 6).
+
+**What was measured first**, before anything was built:
+
+| a round of a loop, ns | as written | the reads taken out by hand |
+|---|---:|---:|
+| fields that are only read | 1.7 to 1.9 | 1.5 to 1.9 |
+| a list in a field, two items | 1.7 to 2.3 | 1.5 to 1.9 |
+| two fields read, added to and written | 2.0 to 2.5 | 0.9 to 1.2 (the writes stay) |
+
+A read by itself costs almost nothing. What costs is to read back what the round before wrote. Neither of the hot loops looked at (`Bounce`, `NBody`) does that to a place that could be kept: they go to another object each round, or `NBody` writes the same field of a second object that may be the first.
+
+**And how much of a program's time is in MIR's code** (samples of 1 ms): `Mandelbrot` 100%, `Sieve` 97 to 99, `Bounce` 88, `NBody` 72, `List` 39 to 46, `pyperformance`'s `nbody` 25; the other 21 of the 32 programs at most 19%, most of them under 5. `Permute`, `Queens` and `Towers` are 83 to 97% in today's JIT. **This settles section 4 of [mir-bench.md](mir-bench.md)**: `CD` and `Havlak` stay as they were because their loops in use hold 1 to 19% of the time, not because of what these loops read.
+
+**What it gives**, one VM for both ways, by turns, 11 runs, medians:
+
+| | without, ms | with, ms | |
+|---|---:|---:|---:|
+| Bounce | 149.8 | 125.3 | **1.20** |
+| Bounce, with hints | 156.4 | 124.7 | **1.25** |
+| Mandelbrot (the same code: this is the noise) | 42.9 | 43.0 | 1.00 |
+| NBody | 44.7 | 45.2 | 0.99 |
+| NBody, with hints | 43.9 | 44.5 | 0.99 |
+| Sieve | 58.2 | 60.6 | 0.96 |
+
+The code of 237 loops is 3% smaller, and compiling takes as long as before.
+
+- **Two VMs built apart cannot be compared**: `Mandelbrot` with the same bytes showed 0.80. One VM and a switch can.
+- **Results that are worked out again** (`x & 1`, a comparison) were left out as well for a trial: no more was gained, so that is not in. An item of a list is therefore still read again: its address is worked out anew.
+- **How it knows**: a load or a store says which memory it means, `field`, `global`, `size`, `items`, `vm`, or `fixed`, which nothing writes. One that says nothing, as the polls, is never left out. In `field` and `size` a base is where an object starts, so two offsets are two places. The pass knows no operation of Python's; the caller names these regions. What the VM does for the code writes no object that was there, but for `append` and natives that say so (`vm.do_apart`).
+
+**Is it right?** 900 random programs (893 the same, 5 too slow, 2 that do not compile), the repository's 1,713, and `test.py same`, which is new: one object by two names. It was needed: a pass that forgets that two names may be one object went unseen by 40 random programs with objects. Of five ways to break the pass on purpose the new test finds four. The fifth forgets stores to items, which changes nothing while items are read again.
+
+**Not done**: a value kept in a register around a loop; `sqrt`, a call of the VM's in `NBody`, which spends 22% of its time in the VM (how much of that is `sqrt` was not measured).

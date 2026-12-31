@@ -8,8 +8,8 @@ to come with the optimiser, not built).
 dicts, natives). **Next**, by what stops loops now:
 
 - **Functions as units** (`mir-calls.md`, 6): long and recursive callees. Not begun; it wants a design first.
-- **Better code for objects**: every field and every list's length is loaded again each time, and each int from a field is asked again whether it is large. No pass
-  removes a load that was done before, or takes one out of a loop. Loops over objects gain little until one does.
+- **Reads that were done before** are left out since 2026-12-31 (`snkbe/loads.py`, `mir-vm.md`, 7). `Bounce` gains, no other: MIR's code has a small part of most programs'
+  time. So functions as units come first.
 - **Several callees** at one place: record which was called, as an `Any`'s word is recorded (`unit.py: recorded_as`).
 - **Mixed kinds** at one place (a list of ints and floats): a test that leads to one version or another.
 
@@ -25,6 +25,8 @@ dicts, natives). **Next**, by what stops loops now:
 - An int from a list, a call or a field may be a large one: `K_INT`, not `K_SMALL`.
 - An Enum's member is an int in a register and an object as an `Any`.
 - The compiler is built with ints of 64 bits: a set of registers is one int, so functions with more than 62 are refused, with what is put in counted.
+- Two VMs built apart differ by up to 20% on the same code: compare two ways within one VM, by turns, and by medians.
+- The random programs hardly ever have one object by two names: `test.py same` does.
 - The order of a set of strs changes from run to run: a program that prints one "differs" (`dyn_typed_sets.py`).
 - `backend/tests/any_test.py` fails since before this branch: the compiler makes one function with a union's parameter where it made one for each type.
 
@@ -34,7 +36,7 @@ dicts, natives). **Next**, by what stops loops now:
 python backend/vm/build.py --snakehead EXE -o DIR                      # 75 s, then 4 to 30 s: it compiles what changed
 mypy --strict -p snkbe -p snkpy -p snkx64                              # in backend/
 snakehead check mir_lib.py                                             # beside copies of snkbe, snkpy, snkx64: the subset (the build says it too)
-python backend/vm/test.py --shvm DIR/shvm --snakehead EXE two|random|lose     # random also with --lists, --dynamic, --objects, --calls (these two are the widest)
+python backend/vm/test.py --shvm DIR/shvm --snakehead EXE two|same|random|lose     # random also with --lists, --dynamic, --objects, --calls (these two are the widest)
 python backend/vm/test.py ... corpus --images DIR2                     # 70 s, then 30 s: the images are kept (of one EXE)
 python backend/tests/py_test.py; x64_test.py --seeds 0:300
 python3.14 tests/vm_jit_test.py --shvm DIR/shvm --snakehead EXE        # with SNAKEHEAD_VM_MIR=1 as well, which also tests a VM without the compiler

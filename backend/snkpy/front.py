@@ -24,7 +24,7 @@ from __future__ import annotations
 
 from snkbe.bits import wrap
 from snkbe.flat import FLOAT, INT, MADE, Flat, unflatten
-from snkbe.ir import Function, Generic, Module, Value
+from snkbe.ir import Function, Generic, Inst, Module, Value
 from snkbe.layout import DataLayout
 from snkbe import shape as shapes
 from snkbe.ranges import Ranges, find_ranges
@@ -665,6 +665,7 @@ class Front(Code):
     def core_shape(self, name: str) -> int:
         kit, k = self.kit, self.k
         i64, f64 = kit.types[T_I64], kit.types[T_F64]
+        name, _, where = name.partition(" in ")  # (of which memory: `load float in field`)
         op, _, more = name.partition(" ")
         if op == "fcmp":
             return kit.simple(op, f64, [T_F64, T_F64], [T_I8], more)
@@ -688,10 +689,11 @@ class Front(Code):
         if op == "reinterpret":
             return kit.simple(op, kit.types[t], [k.ref if t == T_PTR else T_I64], [t])
         c = t if self.named else kit.core[t]
+        mem: dict[str, str] = {"mem": where} if where else {}
         if op == "load":
-            return kit.simple("load", kit.types[c], [T_PTR], [c])
+            return kit.of(Inst("load", kit.types[c], settings=mem), [T_PTR], [c], kit.nothing)
         assert op == "store"
-        return kit.simple("store", kit.types[c], [c, T_PTR], [])
+        return kit.of(Inst("store", kit.types[c], settings=mem), [c, T_PTR], [], kit.nothing)
 
     def word_of(self, t: int) -> str:
         return "int" if t == self.k.int else "any" if t == self.k.any else "ref" if t == self.k.ref else "float" if t == T_F64 else "word"

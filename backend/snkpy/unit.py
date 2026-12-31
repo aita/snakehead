@@ -17,6 +17,7 @@ from __future__ import annotations
 
 from snkbe.flat import Flat
 from snkbe.layout import MirError
+from snkbe.loads import forward_loads
 from snkbe.ranges import find_ranges
 from snkbe.shape import T_I8, T_I64, T_PTR
 from snkbe.table import core_table
@@ -52,8 +53,8 @@ for number in [DLEN, DGET, DSET, DIN, LIN, ISINST, POWI, POWF, FDIVF, MODF, PARS
     HELPED[number] = ALLOWED[number] = True
 
 # the VM's variables that the code reads and writes, in the order in which the VM gives their addresses
-PLACES = ["vm.interrupt", "vm.to_step", "vm.fails", "vm.count", "vm.marking", "vm.words", "vm.last", "vm.nframes", "vm.frame_last", "vm.regs_end", "vm.regs_used", "vm.do"]
-INTERRUPT, TO_STEP, FAILS, COUNT, MARKING, WORDS, LAST, NFRAMES, FRAME_LAST, REGS_END, REGS_USED, DO = range(12)
+PLACES = ["vm.interrupt", "vm.to_step", "vm.fails", "vm.count", "vm.marking", "vm.words", "vm.last", "vm.nframes", "vm.frame_last", "vm.regs_end", "vm.regs_used", "vm.do", "vm.do_apart"]
+INTERRUPT, TO_STEP, FAILS, COUNT, MARKING, WORDS, LAST, NFRAMES, FRAME_LAST, REGS_END, REGS_USED, DO, DO_APART = range(13)
 SEEN = 32  # and up: the slots for the words of Anys
 GLOBAL = 100  # and up: the slots of the image's globals
 CONSTANT = 1 << 20  # and up: those of its constants
@@ -381,7 +382,7 @@ class Unit(Front):
     def force(self, failed: int) -> int:
         """A test: `failed`, or it is this guard's turn."""
         n = self.core("load word", [self.place(COUNT)])
-        self.core("store word", [self.core("add", [n, self.b.number(T_I64, 1)]), self.place(COUNT)])
+        self.core("store word in vm", [self.core("add", [n, self.b.number(T_I64, 1)]), self.place(COUNT)])
         turn = self.core("none of", [self.core("and", [n, self.b.number(T_I64, self.every - 1)]), self.b.number(T_I64, 0)])
         return self.core("or", [failed, turn])
 
@@ -468,13 +469,13 @@ class Unit(Front):
         if op == INTO:
             if c:
                 into = self.f.regions[self.f.region(self.jump(pc))]
-                table = self.core("load ptr", [self.offset(self.core("load ptr", [self.read(a, self.k.ref)]), self.vtable)])
-                self.guard(self.core("is set", [self.core("load word", [self.offset(table, 8 * into.slot)]), self.core("word of", [self.place(FUNCTION + into.function)])]))
+                table = self.core("load ptr in fixed", [self.offset(self.core("load ptr in fixed", [self.read(a, self.k.ref)]), self.vtable)])
+                self.guard(self.core("is set", [self.core("load word in fixed", [self.offset(table, 8 * into.slot)]), self.core("word of", [self.place(FUNCTION + into.function)])]))
             self.go(self.jump(pc))
         elif op == DYNTO:
             self.env[a] = self.env[b]
         elif op == LOADK and gives != K_FLOAT and gives != K_ANY and self.k.mir[gives] == self.k.ref:
-            self.env[a] = self.core("load ref", [self.place(CONSTANT + n)])
+            self.env[a] = self.core("load ref in fixed", [self.place(CONSTANT + n)])
         elif op == SHL or op == SHR:
             self.env[a] = self.tested("py::int::try_shl" if op == SHL else "py::int::try_shr", [self.read(b, self.k.int), self.read(c, self.k.int)])[0]
         elif op == DYN and self.get(b) == K_ANY:
@@ -501,21 +502,21 @@ class Unit(Front):
             p = self.read(b, self.k.ref)
             if op == GETFC:
                 self.guard(self.unset(p, c))
-            self.env[a] = self.loaded_from(pc, self.offset(p, self.header + 8 * c), self.field(b, c), gives)
+            self.env[a] = self.loaded_from(pc, self.offset(p, self.header + 8 * c), self.field(b, c), gives, "field")
         elif op == TGET:
-            self.env[a] = self.loaded_from(pc, self.offset(self.read(b, self.k.ref), self.header + 8 * c), self.given(pc), gives)
+            self.env[a] = self.loaded_from(pc, self.offset(self.read(b, self.k.ref), self.header + 8 * c), self.given(pc), gives, "fixed")
         elif op == GETG:
-            self.env[a] = self.loaded_from(pc, self.place(GLOBAL + n), self.given(pc), gives)
+            self.env[a] = self.loaded_from(pc, self.place(GLOBAL + n), self.given(pc), gives, "global")
         elif op == SETF or op == SETFS:
             p = self.read(a, self.k.ref)
             t = self.field(a, b)
             x = self.stored(c, t)
             if op == SETFS:
                 self.guard(self.unset(p, b))
-            self.put_word(x, self.mir(t), self.offset(p, self.header + 8 * b))
+            self.put_word(x, self.mir(t), self.offset(p, self.header + 8 * b), "field")
         elif op == SETG:
             t = self.k.at(self.image.globals[n][1])
-            self.put_word(self.stored(a, t), self.mir(t), self.place(GLOBAL + n))
+            self.put_word(self.stored(a, t), self.mir(t), self.place(GLOBAL + n), "global")
         elif op == LGET or op == DYN2 and self.dynamic_op(pc) == D_ITEM:
             xs = self.words_list(b)
             x = self.op("py::list::get<any>", [xs, self.item(xs, self.read(c, self.k.int))])[0]
@@ -543,7 +544,7 @@ class Unit(Front):
             self.do(pc)
             if WRITES[op]:
                 self.dirty |= 1 << a
-                self.env[a] = self.loaded_from(pc, self.offset(self.file, 8 * a), gives if gives > K_FLOAT else self.given(pc), gives) if gives != K_NONE else -1
+                self.env[a] = self.loaded_from(pc, self.offset(self.file, 8 * a), gives if gives > K_FLOAT else self.given(pc), gives, "vm") if gives != K_NONE else -1
         else:
             return False
         return True
@@ -561,25 +562,25 @@ class Unit(Front):
     def words_list(self, r: int) -> int:
         """A list of Anys: one that typed code has a copy of, or that is another's, has another type."""
         xs = self.tested("py::any::try_ref", [self.have(r)])[0] if self.get(r) == K_ANY else self.read(r, self.k.ref)
-        self.guard(self.core("is set", [self.core("load word", [xs]), self.core("load word", [self.place(WORDS)])]))
+        self.guard(self.core("is set", [self.core("load word in fixed", [xs]), self.core("load word in fixed", [self.place(WORDS)])]))
         return xs
 
     def unset(self, p: int, field: int) -> int:
         """Whether the object's class does not record its fields' writes, or this field was not written."""
         b = self.b
-        cls = self.core("load ptr", [p])
-        slot = self.core("and", [self.core("load word", [self.offset(cls, self.set_slot)]), b.number(T_I64, 0xFFFFFFFF)])
+        cls = self.core("load ptr in fixed", [p])
+        slot = self.core("and", [self.core("load word in fixed", [self.offset(cls, self.set_slot)]), b.number(T_I64, 0xFFFFFFFF)])
         self.guard(self.core("not below", [slot, b.number(T_I64, 1 << 16)]))
         at = self.core("ptradd", [p, self.core("mul", [slot, b.number(T_I64, 8)])])
         w = self.core("load word", [self.offset(at, self.header + 8 * (field // 60))])
         return self.core("none of", [self.core("and", [w, b.number(T_I64, 2 << field % 60)]), b.number(T_I64, 0)])
 
-    def loaded_from(self, pc: int, at: int, t: int, gives: int) -> int:
+    def loaded_from(self, pc: int, at: int, t: int, gives: int, where: str) -> int:
         """The word at an address, which holds a value of type t."""
         m = self.mir(t)
         if m == T_I8:
-            return self.core("set", [self.core("load word", [at]), self.b.number(T_I64, 0)])
-        x = self.core("load " + self.word_of(m), [at])
+            return self.core("set", [self.core("load word in " + where, [at]), self.b.number(T_I64, 0)])
+        x = self.core(f"load {self.word_of(m)} in {where}", [at])
         return self.recorded_as(pc, x, gives) if t == K_ANY else x
 
     def recorded_as(self, pc: int, x: int, gives: int) -> int:
@@ -592,7 +593,7 @@ class Unit(Front):
             if pc not in self.recorded and len(self.recorded) < MOST_SEEN:
                 self.recorded.append(pc)
             if pc in self.recorded:
-                self.core("store any", [x, self.place(SEEN + self.recorded.index(pc))])
+                self.core("store any in vm", [x, self.place(SEEN + self.recorded.index(pc))])
         return x
 
     def stored(self, r: int, t: int) -> int:
@@ -604,10 +605,10 @@ class Unit(Front):
             return self.convert(self.tested("py::int::try_short", [self.have(r)])[0], K_SMALL, K_ANY)
         return self.value(r, t)
 
-    def put_word(self, x: int, m: int, at: int) -> None:
+    def put_word(self, x: int, m: int, at: int, where: str) -> None:
         if m == T_I8:
             x = self.core("select", [x, self.b.number(T_I64, 2), self.b.number(T_I64, 0)])
-        self.core("store word" if m == T_I8 else "store " + self.word_of(m), [x, at])
+        self.core(f"store {'word' if m == T_I8 else self.word_of(m)} in {where}", [x, at])
 
     def keeps(self) -> bool:
         """Whether the loop stores what may be a reference: a large int is one too."""
@@ -627,7 +628,7 @@ class Unit(Front):
             if some >> r & 1:
                 at = self.offset(self.file, 8 * r)
                 if self.get(r) == K_NONE:
-                    self.core("store word", [m.number(T_I64, 0), at])
+                    self.core("store word in vm", [m.number(T_I64, 0), at])
                 else:
                     self.write(self.have(r), self.regs[r], self.known[pc][r], at)
         self.dirty |= some
@@ -637,7 +638,13 @@ class Unit(Front):
             x = self.f.regions[regions[-1]]
             inner, base, shift = x.function, x.start, x.shift
         args = [self.offset(self.file, 8 * shift), self.place(WORD + (inner << 20) + pc - base), self.place(FUNCTION + inner)]
-        raised = self.runtime(f"vm {DO}", args, [T_PTR, T_PTR, T_PTR], [T_I64])
+        op = self.f.code[pc] & 255
+        # (what is another object's stays as it was, but for a list that gets an item; a native is one whose effects are known)
+        quiet = self.native(pc).effects if op == CALLN else ["raises"]
+        if op == LAPPEND or LAPPENDI <= op <= LAPPENDR or quiet is None or any([w.startswith("writes(") for w in quiet]):
+            raised = self.runtime(f"vm {DO}", args, [T_PTR, T_PTR, T_PTR], [T_I64])
+        else:
+            raised = self.runtime(f"vm {DO_APART}", args, [T_PTR, T_PTR, T_PTR], [T_I64], ["raises", "writes(vm)"])
         way = self.leaves(pc, self.regs, False)
         way.raises = True
         _, on = m.branch(self.core("set", [raised, m.number(T_I64, 0)]), way.block, [], -1, [])
@@ -656,7 +663,7 @@ class Unit(Front):
             _, on = m.branch(self.core("above", [x, y]), way.block, [], -1, [])
             m.enter([on] if on >= 0 else [], [], 0)
         used = self.core("load word", [self.place(REGS_USED)])
-        self.core("store word", [self.core("select", [self.core("above", [end, used]), end, used]), self.place(REGS_USED)])
+        self.core("store word in vm", [self.core("select", [self.core("above", [end, used]), end, used]), self.place(REGS_USED)])
 
     def open_at(self, pc: int) -> list[int]:
         """The regions that a pc is in, the outermost first."""
@@ -680,16 +687,16 @@ class Unit(Front):
         shift = 0
         for i in regions:
             x = self.f.regions[i]
-            self.core("store word", [self.core("word of", [self.place(WORD + (inner << 20) + x.call + 2 - base)]), self.offset(fp, 8)])
+            self.core("store word in vm", [self.core("word of", [self.place(WORD + (inner << 20) + x.call + 2 - base)]), self.offset(fp, 8)])
             fp = self.offset(fp, FRAME)
             words = [(0, self.core("word of", [self.place(FUNCTION + x.function)])), (16, self.core("word of", [self.offset(self.file, 8 * x.shift)]))]
             words += [(24, m.number(T_I64, x.shift - shift)), (32, m.number(T_I64, 0)), (40, m.number(T_I64, 0))]
             for at, value in words:
-                self.core("store word", [value, self.offset(fp, at)])
+                self.core("store word in vm", [value, self.offset(fp, at)])
             inner, base, shift = x.function, x.start, x.shift
         # (an int of 32 bits; what is behind it stays as it is)
         at = self.place(NFRAMES)
-        self.core("store word", [self.core("add", [self.core("load word", [at]), m.number(T_I64, len(regions))]), at])
+        self.core("store word in vm", [self.core("add", [self.core("load word", [at]), m.number(T_I64, len(regions))]), at])
         return w.pc - base
 
     def clear_window(self, w: Way) -> None:
@@ -701,7 +708,7 @@ class Unit(Front):
         x = self.f.regions[regions[-1]]
         for r in range(self.f.regions[regions[0]].shift, x.shift + x.nregs):
             if (w.env[r] < 0 or not self.live[w.pc] >> r & 1) and r not in written:
-                self.core("store word", [self.b.number(T_I64, 0), self.offset(self.file, 8 * r)])
+                self.core("store word in vm", [self.b.number(T_I64, 0), self.offset(self.file, 8 * r)])
 
     def as_word(self, r: int) -> int:
         """What the VM's register r would hold, of a None, an Any or an object."""
@@ -840,9 +847,9 @@ class Unit(Front):
             if w.counts:
                 at = self.place(FAILS)
                 left = self.core("add", [self.core("load word", [at]), m.number(T_I64, -1)])
-                self.core("store word", [m.number(T_I64, -1) if w.asks and self.recorded else left, at])
+                self.core("store word in vm", [m.number(T_I64, -1) if w.asks and self.recorded else left, at])
                 # (the VM asks: another code for this loop is of no use where an instruction is not taken)
-                self.core("store word", [m.number(T_I64, -1 - w.pc if w.asks else w.pc), self.place(LAST)])
+                self.core("store word in vm", [m.number(T_I64, -1 - w.pc if w.asks else w.pc), self.place(LAST)])
             plain = self.known[w.pc]
             k = 0
             lost = self.lose
@@ -850,7 +857,7 @@ class Unit(Front):
                 if w.env[r] < 0:
                     if w.kinds[r] == K_NONE and self.live[w.pc] >> r & 1:
                         at = self.core("ptradd", [self.file, m.number(T_I64, 8 * r)])
-                        self.core("store word", [m.number(T_I64, 0), at])
+                        self.core("store word in vm", [m.number(T_I64, 0), at])
                     continue
                 x = held[k]
                 k += 1
@@ -866,7 +873,7 @@ class Unit(Front):
                 if w.env[q] >= 0:
                     self.write(held[sum([1 for x in w.env[:q] if x >= 0])], w.kinds[q], plain[q], at)
                 elif w.kinds[q] == K_NONE:
-                    self.core("store word", [m.number(T_I64, 0), at])
+                    self.core("store word in vm", [m.number(T_I64, 0), at])
             self.clear_window(w)
             m.give([m.number(T_I64, self.write_frames(w) | (1 << 32 if w.raises else 0))])
 
@@ -875,20 +882,21 @@ class Unit(Front):
         if t == UNSET:
             raise Refused("a register that holds nothing")
         if t == K_OBJECT or self.k.mir[t] == self.k.ref or t == K_ANY:
-            self.core("store word", [x, at])
+            self.core("store word in vm", [x, at])
         elif to == K_ANY:
-            self.core("store word", [self.convert(x, t, to), at])
+            self.core("store word in vm", [self.convert(x, t, to), at])
         elif to != UNSET and to != K_CLASH and self.k.mir[to] != self.k.mir[t]:
             raise Refused("a register whose type is not known where the loop is left")
         elif t == K_FLOAT:
-            self.core("store float", [x, at])
+            self.core("store float in vm", [x, at])
         elif t == K_BOOL:
-            self.core("store word", [self.core("select", [x, self.b.number(T_I64, 2), self.b.number(T_I64, 0)]), at])
+            self.core("store word in vm", [self.core("select", [x, self.b.number(T_I64, 2), self.b.number(T_I64, 0)]), at])
         else:
-            self.core("store word", [x, at])
+            self.core("store word in vm", [x, at])
 
     def finished(self) -> Flat:
         f = self.build()
+        forward_loads(f, ["field", "size", "fixed"])
         r = find_ranges(f)
         self.write_ways()
         assert r.now >= -1

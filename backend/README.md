@@ -17,6 +17,7 @@ says what it found, and [another](../docs/design/mir-step1.md) how ops and types
 | `snkbe/expand.py` | ops become their bodies, a language's types what they are made of |
 | `snkbe/simplify.py` | constants worked out, what is unused taken out; no back end runs it by itself |
 | `snkbe/ranges.py`, `params.py` | what integers a value can be, and the tests this decides; needless block parameters |
+| `snkbe/loads.py` | what was read before, or just written, is not read again (in the VM's JIT alone) |
 | `snkbe/thread.py` | a way into a test that is decided there goes straight on |
 | `snkbe/lower.py`, `split.py`, `reducible.py` | the other passes |
 | `snkbe/wasm/` | the WebAssembly writer |
