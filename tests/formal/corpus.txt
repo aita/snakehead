@@ -25,14 +25,14 @@
 # such bounds: 3227
 # functions with an assignment expression, their int ranges not checked: 946
 # int expressions with a range: 674712
-# functions with their int ranges verified, --int 64: 55451
-# functions with their int ranges verified, --int 32: 27518
+# functions with their int ranges verified, --int 64: 55481
+# functions with their int ranges verified, --int 32: 27548
 # programs run by the interpreter: 1086
 # of them held to their expect line: 28
-# functions inferred the same: 105805
-# of them with something to infer: 33404
+# functions inferred the same: 105893
+# of them with something to infer: 33420
 # definitions left to the compiler's inference: 305
-# programs of tests/cases: 1684
+# programs of tests/cases: 1685
 # of them with every function in the slice and every claim verified: 694
 # of these with none given the compiler's word: 24
 # of these with no opaque part: 21
