@@ -233,7 +233,13 @@ let compile_file ?program ?(loaded = ignore) ?(std = false) ?runtime ?(libs = Dr
   give_beside project;
   std_file := if std then std_library ?runtime ~project ~libs () else None;
   Vmgen.Std_so.active := !std_file <> None;
-  let image = Vmgen.compile ~shared:(!Semantic.Front.loads && project.main = None && project.runner = None) p in
+  let compile () = Vmgen.compile ~shared:(!Semantic.Front.loads && project.main = None && project.runner = None) p in
+  let image = try compile () with
+    | Vmgen.Unsupported _ when !Vmgen.Std_so.active ->
+      (* (a program that uses of these modules, which are the library's own, what the VM cannot reach in them) *)
+      Vmgen.Std_so.unmark ();
+      std_file := None;
+      compile () in
   let glue = match !Vmgen.host_calls with
     | [] when project.main = None && project.runner = None -> None
     | calls ->
