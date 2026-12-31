@@ -7,8 +7,9 @@ to come with the optimiser, not built).
 **Done since the first trial**: fields, `None`, `is`; stores and lists of `Any`s; short functions put into the loop; what the VM does for the code (objects, strs,
 dicts, natives). **Next**, by what stops loops now:
 
-- **Functions as units**: step 1 is built (`docs/design/mir-functions.md`, 9, which says what stops the others). Next: the barrier, so that code runs while the
-  collector marks; `==` that the VM does; then step 2.
+- **Functions as units**: steps 1 and 2 are built (`docs/design/mir-functions.md`, 9 and 10). Next: function values (step 3), and attributes and methods of `Any`s, which
+  stop most code without hints.
+- A copy of a build's directory is newer than the sources: touch `runtime/vm/vm.cpp` and `jit/*`, or the VM's part is not built again.
 - **Reads that were done before** are left out since 2026-12-31 (`snkbe/loads.py`, `mir-vm.md`, 7). `Bounce` gains, no other: MIR's code has a small part of most programs'
   time. So functions as units come first.
 - **Several callees** at one place: record which was called, as an `Any`'s word is recorded (`unit.py: recorded_as`).

@@ -253,3 +253,28 @@ The same measurement of the same day's code with [mir-functions.md](mir-function
 - **`Queens`, `Towers` and `List` gain 1.5 to 3 times over today's JIT**, `Permute` 1.6 without hints and 2.6 with them. Of LuaJIT `Queens` is ahead now; `Towers` is level.
 - **Still behind, without hints, by more than 20%**: PyPy in `Richards`, `DeltaBlue`, `Json`, `Havlak`, `Bounce`; LuaJIT in `Permute` and `Json`. `Storage` (0.82) is just within the noise.
 - `Richards`, `Json`, `CD`, `DeltaBlue` and `Havlak` are as they were: their functions are refused or left, by the table in mir-functions.md, section 9.
+
+## 7. With step 2 (2026-12-31, later still)
+
+The same measurement (0.7 s a run) with [mir-functions.md](mir-functions.md), section 10; the machine was noisier than before.
+
+| | JIT | MIR | MIR, hints | PyPy | LuaJIT | PyPy / MIR | LuaJIT / MIR | PyPy / hints | LuaJIT / hints |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Richards | 285.3 (327.8) | 312.3 (330.4) | 171.1 (192.1) | 62.0 (75.0) | 392.7 (437.0) | 0.20 | 1.26 | 0.36 | 2.30 |
+| DeltaBlue | 69.3 (77.7) | 68.5 (75.8) | – | 52.4 (58.7) | 140.7 (193.4) | 0.77 | 2.05 | – | – |
+| Json | 125.8 (129.5) | 95.1 (102.2) | – | 89.2 (147.8) | 79.9 (117.7) | 0.94 | 0.84 | – | – |
+| CD | 176.0 (187.3) | 179.2 (201.4) | 95.6 (109.3) | 143.2 (168.8) | 252.2 (290.0) | 0.80 | 1.41 | 1.50 | 2.64 |
+| Havlak | 989.8 (1105.1) | 944.1 (1081.2) | 787.3 (853.0) | 622.8 (658.2) | 3180.3 (4041.5) | 0.66 | 3.37 | 0.79 | 4.04 |
+| Bounce | 179.9 (276.9) | 91.0 (98.1) | 97.9 (131.3) | 54.9 (58.4) | 121.4 (172.8) | 0.60 | 1.33 | 0.56 | 1.24 |
+| List | 23.8 (25.0) | 10.1 (10.8) | 12.2 (12.5) | 129.3 (135.6) | 60.9 (66.0) | 12.86 | 6.06 | 10.55 | 4.97 |
+| Permute | 45.0 (52.5) | 26.6 (29.1) | 16.0 (17.6) | 124.7 (146.8) | 13.8 (14.8) | 4.68 | 0.52 | 7.81 | 0.86 |
+| Queens | 66.0 (70.7) | 28.0 (30.0) | 17.4 (18.8) | 83.6 (89.8) | 34.6 (42.3) | 2.99 | 1.24 | 4.80 | 1.99 |
+| Sieve | 65.8 (75.1) | 37.0 (40.2) | 33.1 (41.7) | 61.6 (67.1) | 56.7 (63.9) | 1.66 | 1.53 | 1.86 | 1.71 |
+| Storage | 88.2 (100.9) | 67.6 (130.4) | 91.3 (146.1) | 65.9 (69.4) | 137.9 (184.7) | 0.97 | 2.04 | 0.72 | 1.51 |
+| Towers | 29.4 (38.3) | 21.0 (39.5) | 14.7 (29.6) | 139.1 (179.7) | 20.5 (26.9) | 6.62 | 0.98 | 9.49 | 1.40 |
+| Mandelbrot | 75.5 (102.3) | 40.7 (49.0) | 42.8 (50.8) | 42.6 (47.6) | 38.5 (41.7) | 1.05 | 0.95 | 0.99 | 0.90 |
+| NBody | 58.8 (83.0) | 35.1 (61.9) | 33.4 (55.6) | 99.8 (120.2) | 40.3 (48.1) | 2.85 | 1.15 | 2.99 | 1.21 |
+
+- **Only `Json` gained for certain**: 95 ms where it was 119, by turns with today's JIT, which stayed at about 120. It is level with PyPy and LuaJIT now, within the noise.
+- **The means are as they were**: 1.49 and 1.45 without hints (1.65 and 1.55), 1.98 and 1.78 with them (2.08 and 1.80).
+- `Richards` without hints may be some 5 to 10% slower than by today's JIT (0.91 here, 0.91 to 1.02 in shorter runs): its functions are tried and given up.

@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: step 1 of section 6 is built** (2026-12-31), as a trial and off by default; the rest is a design. Section 9 has what came of it. The goal is the owner's: 「mIRの当面の目標はpypy, lua jitより早くする」. It follows [mir-calls.md](mir-calls.md), whose section 6 asks for it; the distance to PyPy and LuaJIT is in [mir-bench.md](mir-bench.md), section 5.
+**Status: steps 1 and 2 of section 6 are built** (2026-12-31), as a trial and off by default; the rest is a design. Sections 9 and 10 have what came of them. The goal is the owner's: 「mIRの当面の目標はpypy, lua jitより早くする」. It follows [mir-calls.md](mir-calls.md), whose section 6 asks for it; the distance to PyPy and LuaJIT is in [mir-bench.md](mir-bench.md), section 5.
 
 - **A function becomes a native one**: values go in and come out in the processor's registers, and a unit calls another directly.
 - **The VM's frames are written only when a unit is left**, by each function on the way out. In a model by hand this takes half the time of writing them at each call.
@@ -109,7 +109,7 @@ The tests of today's units, and for what is new:
 
 **Tested**: `test.py functions`, which is new (recursion through exceptions, large ints, many arguments, the collector, tracebacks, `RecursionError`), in 146 ways with guards that fail; 370 random programs, 3 of them too slow; the repository's 1,714 programs, with 45,527 pieces of code in 1,202 of them; `tests/vm_jit_test.py` with it and without. Not tested: random programs that call themselves; the stress collector, as before; several threads.
 
-**What stands in the way next**, by where code is left or refused:
+**What stood in the way then**, by where code is left or refused (section 10 has what is done):
 
 | | |
 |---|---|
@@ -118,3 +118,25 @@ The tests of today's units, and for what is new:
 | `CD` | dynamic operations with a name (34), `free_var` |
 | `Json`, `DeltaBlue`, `Storage` | **left at the entry while the collector marks**, tens of thousands of times: a function that stores a reference is not entered then. The barrier itself, in the cold code, would end that |
 | all | `raise` is no instruction of a unit's: it is left there, which counts as a failure |
+
+## 10. The collector, `==`, and step 2 (2026-12-31, later)
+
+- **Code runs while the collector marks.** A stored reference is told to it (`shade`), behind one test of a byte. The call for it leaves every register as it was, so a loop's values stay where they are (`!` in `emit.py`). No loop or function asks at its entry any more whether the collector marks.
+- **`==` of values of which not all is known**: two strs of at most 8 bytes, or of different lengths, are compared in the code. The VM answers for the rest (`mir_eqt`), unless an object's own `__eq__` might be asked: there the code is left. The VM's general comparison was no way: `Json` took 2.4 times as long with it.
+- **A method** is called through the object's class, however many classes there are. The callee's record says how its unit takes its arguments (`unit_form`), and the caller compares that with what it passes. So a class of a module that is loaded later is no danger.
+- **A block that ends in `raise`** is left without counting as a failure. `raise` itself stays the interpreter's.
+- A function whose loop begins with its first instruction may be a unit too. It had been left out.
+- `SNAKEHEAD_VM_MIR=..,upto=N` makes no more than N pieces of code: to find the one that is wrong.
+
+**What the tests found**: a caller that was left wrote over the registers of the function it had called, where a `MOV` had made a copy before the call. That was in step 1 too, unseen until liveness was made more exact. `test.py methods` is new: classes that differ in a method, `==` of strs, `None`, numbers and objects with their own `__eq__`, references stored while the collector marks.
+
+**Tested**: `functions`, `methods` and `same` in 146 ways each; 320 random programs; the repository's 1,713 programs (47,033 pieces of code in 1,205 of them); `tests/vm_jit_test.py` with it and without. What section 9 says is not tested is so still.
+
+**What stands in the way next**:
+
+| | |
+|---|---|
+| `Richards` | a call of a function value (step 3): the scheduler's loop is left there |
+| `CD`, `DeltaBlue` | an attribute or a method of an `Any`: nearly all their functions without hints are refused for it |
+| `Havlak`, `Storage`, `DeltaBlue` | new objects and the collector, in the VM |
+| `Bounce` | its loop is in MIR's code; not looked at |
