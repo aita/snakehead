@@ -390,6 +390,7 @@ python tests/stop_model_test.py                     # the stop of all threads, a
 python tests/lend_model_test.py                     # an object's lock lent to a thread and taken back, as a model
 python tests/open_model_test.py                     # an open list, and how it is closed, as a model
 python tests/threads_alone_test.py                  # which programs that import threading are built for one thread
+python tests/str_grow_random_test.py [--seeds A:B]    # random functions whose strs grow in loops, on the VM (interpreted, by its JIT) and compiled to C++
 python tests/vm_inline_test.py --seeds 200          # small functions in the place of their calls (docs/design/bytecode-opt.md, 7): random programs with and without
 python tests/vm_jit_test.py [--shvm SHVM]           # the VM's JIT at the edges of its stencils (docs/design/jit.md); SNAKEHEAD_VM_JIT=1 runs vm_test with every function compiled
 python tests/vm_fixed_test.py [--shvm SHVM]         # ... on fixed widths and strs compared, random programs against CPython

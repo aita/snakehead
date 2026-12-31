@@ -31,9 +31,9 @@ void expect(bool ok, const char* what)
 // e.args as a list (empty for ())
 list<Any> args_of(const BaseException* e)
 {
-    if (e->args_ == nullptr)
+    if (e->args() == nullptr)
         return list<Any>();
-    return list<Any>::of_object(static_cast<ListObject<Any>*>(e->args_));
+    return list<Any>::of_object(static_cast<ListObject<Any>*>(e->args()));
 }
 
 std::string arg_text(const BaseException* e, std::int64_t i)

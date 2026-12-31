@@ -6946,7 +6946,7 @@ Any exception_of_args(Any made, const Any* args, std::size_t n)
     if (n >= 2 && n <= 5 && is_instance(e, &OSError::descriptor))
         os_error_of_args(e, given);
     else
-        e->args_ = stored(e, static_cast<Object*>(given.object()));
+        e->set_args(given.object());
     if (n == 5 && is_instance(e, &UnicodeError::descriptor))
         snakehead::detail::unicode_error_of_args(static_cast<UnicodeError*>(e), given);
     return made;
@@ -8845,7 +8845,7 @@ bool set_exception_attr(Object* o, std::string_view name, const Any& v, const An
     if (name == "__traceback__") {
         if (!v.is_none())
             return type_error("__traceback__ must be a traceback or None"), true;
-        store(e->traceback, static_cast<Traceback*>(nullptr));
+        e->set_trace(nullptr);
         return true;
     }
     if (const int at = own_value_at(o, name); at >= 0)
@@ -9349,9 +9349,9 @@ bool operand_declined(const Descriptor* t, std::string_view name)
 {
     static constexpr std::string_view orders[] = {"__lt__", "__le__", "__gt__", "__ge__", "__divmod__", "__rdivmod__"};
     const BaseException* const e = ctx().raised;
-    if (descriptor_of(e) != &TypeError::descriptor || e->args_ == nullptr)
+    if (descriptor_of(e) != &TypeError::descriptor || e->args() == nullptr)
         return false;
-    const list<Any> args = list<Any>::of_object(static_cast<ListObject<Any>*>(e->args_));
+    const list<Any> args = list<Any>::of_object(static_cast<ListObject<Any>*>(e->args()));
     // (raise_narrowed_type's text)
     if (args.size() != 1 || !is_str(args[0]) || !str_of(args[0]).view().starts_with("expected "))
         return false;
