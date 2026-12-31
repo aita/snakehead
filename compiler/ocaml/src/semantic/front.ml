@@ -161,17 +161,21 @@ let type_protocols = [ "Closable"; "Seekable" ]
 
 (* `from snakehead import log` is an import of this module under that name, `from snakehead.log import x` one from it. *)
 let log_module = Log_calls.log_module
+(* ... and `from snakehead import plugin` of this one: what the checks of a project are written with (docs/design/plugins.md) *)
+let plugin_module = Stdmods.plugin_module
+let own_module = function "log" -> Some log_module | "plugin" -> Some plugin_module | _ -> None
 let rec heap_imports (body : A.stmt list) =
   List.concat_map (fun (s : A.stmt) ->
       match s.s with
       | A.ImportFrom (Some (("snakehead" | "snakehead.runtime") as from), names, 0) ->
         let ours, rest = List.partition (fun (a : A.alias) -> List.mem a.aname heap_names) names in
-        let logs, rest = List.partition (fun (a : A.alias) -> from = "snakehead" && a.aname = "log") rest in
+        let logs, rest = List.partition (fun (a : A.alias) -> from = "snakehead" && own_module a.aname <> None) rest in
         List.map (fun (a : A.alias) ->
-            { s with s = A.Import [ { a with aname = log_module; asname = Some (Option.value a.asname ~default:"log") } ] }) logs
+            { s with s = A.Import [ { a with aname = Option.get (own_module a.aname); asname = Some (Option.value a.asname ~default:a.aname) } ] }) logs
         @ (if rest <> [] || (ours = [] && logs = []) then [ { s with s = A.ImportFrom (Some from, rest, 0) } ] else [])
         @ (if ours = [] then [] else [ { s with s = A.ImportFrom (Some "_snakehead_heap", ours, 0) } ])
       | A.ImportFrom (Some "snakehead.log", names, 0) -> [ { s with s = A.ImportFrom (Some log_module, names, 0) } ]
+      | A.ImportFrom (Some "snakehead.plugin", names, 0) -> [ { s with s = A.ImportFrom (Some plugin_module, names, 0) } ]
       (* (and snakehead.types' Protocols as stdlib's _snakehead_protocols) *)
       | A.ImportFrom (Some "snakehead.types", names, 0) when List.exists (fun (a : A.alias) -> List.mem a.aname type_protocols) names ->
         let ours, rest = List.partition (fun (a : A.alias) -> List.mem a.aname type_protocols) names in
@@ -232,6 +236,7 @@ let made (u : unit_) = List.mem_assoc u.pyname !made_modules
 let find_file st pyname =
   match Hashtbl.find_opt Enum_twins.made pyname, List.assoc_opt pyname !made_modules with
   | Some (path, _), _ | None, Some path -> Some (path, false)
+  | None, None when pyname = plugin_module -> Option.map (fun f -> (f, false)) (Stdmods.plugin_file ())
   | None, None ->
   let first = List.hd (String.split_on_char '.' pyname) in
   let dirs = search_path st in
@@ -3515,6 +3520,9 @@ let extra_loads = ref 0
    checked as an ordinary one first, its types inferred; one that does not pass is taken again with the names
    concerned as Anys, more of them until it does, at last all of them (Anys). The error of a program that does
    not pass so either is that of all of them taken as Anys. *)
+(* The checks of the project's own, on a program that passed (Driver.Plugins): what they report is a warning as any *)
+let own_checks : (Project.t -> program -> unit) ref = ref (fun _ _ -> ())
+
 let rec load_program ?(project : Project.t = Project.empty) source : program =
   Hashtbl.reset Whose.no_proof;
   Anys.reset (); Late_fields.reset (); Dropped_hints.reset (); Module_values.reset (); Syntax.Memo.reset (); Syntax.Module_stores.reset (); Typed_loops.reset (); Types.typed_rules := false; Types.typed_takes := false; Types.identity_asked := false; Types.identity_solved := false;
@@ -3690,6 +3698,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     let reported = Untyped.warn ~left_out p in
     Hint_conflicts.check p;
     Unchecked.warn ~reported p;
+    if project.checks <> [] && not !Syntax.Diag.said then !own_checks project p;
     Syntax.Diag.flush_warnings ~judged:(judged_ignores p) ~default:source ();
     if Hashtbl.length Types.dynamic_mods > 0 then !lend p;
     if Lazy.force Syntax.Check_counts.enabled then Syntax.Check_counts.report ();
@@ -4360,7 +4369,9 @@ let load_program ?(project : Project.t = Project.empty) source : program =
   let load_program ~project source = Flow.gave_up := false; load_program ~project source in
   let as_written () = Bare_hints.keep_any := true; Fun.protect ~finally:(fun () -> Bare_hints.keep_any := false) (fun () -> load_program ~project source) in
   Bare_hints.any_seen := false;
-  let p = as_written () in
+  Types_at.reset ();
+  Types_at.on := project.checks <> [];
+  let p = Fun.protect ~finally:(fun () -> Types_at.on := false) as_written in
   if not !Bare_hints.any_seen then p
   else
     Syntax.Diag.already_said (fun () ->

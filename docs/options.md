@@ -31,7 +31,7 @@ options.py: ok
 
 | Words | Count in |
 |---|---|
-| `dynamic`, `pedantic`, `TAG-warnings=...` | the module that has the comment |
+| `dynamic`, `pedantic`, `TAG-warnings=...`, `no-plugins` | the module that has the comment |
 | `int=`, `no-bigint`, `threads=racy` | the main file; an imported module that has one is an error unless the program is built that way |
 | `gc=`, `kind=`, `libs=`, `static-cxx`, `separate-methods`, `modules`, `hash-seed=` | the main file only |
 
@@ -66,6 +66,7 @@ build(release=True, pedantic=True, paths=["../shared"])
 | `int=64`, `bigint=False` | `--int 64`, `--no-bigint` |
 | `static_cxx=True`, `separate_methods=True`, `libs="source"`, `kind="bundle"`, `pack="appimage"` | the options of the same names |
 | `hash_seed=0` | `--hash-seed 0` |
+| `checks=["tools/rules.py"]` | `--plugin` for each: [checks of your own](plugins.md) |
 | `paths=[...]` | more directories to find your modules in (the variable `SNAKEHEADPATH` adds some too) |
 
 `warnings(cpython_diff="off")` sets the level of one kind of warning. What a host or a C library needs in
@@ -84,6 +85,8 @@ A warning ends with its tag, in brackets.
 | `unused-ignore` | a `# snakehead: ignore[...]` that silences nothing | off | error |
 | `untyped` | a name of dynamic code for which no type was found | off | error |
 | `unchecked-any` | an `Any` used before its type is tested | off | error |
+
+A tag with a dot is that of a [check of the project's own](plugins.md).
 
 `--TAG-warnings=error|warn|off` sets one, whatever `--pedantic` says.
 

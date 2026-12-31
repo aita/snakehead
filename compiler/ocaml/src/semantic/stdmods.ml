@@ -32,6 +32,12 @@ let build_file = function
   | "snakehead_system" -> Option.map (fun d -> Filename.concat d "snakehead_system_build.py") (Lazy.force dir)
   | _ -> None
 
+(* snakehead.plugin, what the checks of a project are written with (Driver.Plugins): the support package's own file, which
+   CPython runs too, compiled as a module of the program's that imports it. *)
+let plugin_module = "_snakehead_plugin"
+let support () = Option.map (fun d -> Filename.concat (Filename.dirname d) "cpython-compat") (Lazy.force dir)
+let plugin_file () = Option.map (fun d -> d ^ "/snakehead/plugin.py") (support ())
+
 (* Whether [path] is in the directory of the standard modules. *)
 let in_dir =
   let same c = if c = '\\' then '/' else Char.lowercase_ascii c in

@@ -1,0 +1,9 @@
+shop.py: warning: a module starts with its title [game.title]
+game.py:24:8: warning: compare floats with math.isclose() [game.float-equal]
+game.py:24:33: warning: compare floats with math.isclose() [game.float-equal]
+game.py:35:1: warning: the name foo is not to be used [game.words]
+game.py:36:1: warning: the name foo is not to be used [game.words]
+game.py:37:1: warning: the name foo is not to be used [game.words]
+game.py:9:5: error: shop.Cart.wait() stops every task [game.blocking]
+  hint: await a coroutine's sleep()
+exit 1

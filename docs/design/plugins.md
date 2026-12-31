@@ -2,7 +2,9 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: proposed** (checked 2026-12-26). Wanted by the owner; the shape below is not decided, and nothing is built. Not in 0.4.
+**Status: built in part** (2026-12-31): checks, step 1 of section 4, for 0.5, by the owner's word ("checks go into 0.5"). [plugins.md](../plugins.md)
+says how they are used. Rewrites are proposed, with no version, and nothing of them is built. The owner had not decided the shape of
+the checks: what was chosen in building them is **[Proposed]** still, and listed in section 6.
 
 **Goal.** A project, or a library, adds its own steps to the compiler: **checks** (a rule of the project's, a use of a library that is
 wrong) and **rewrites** (a file in another notation, code made from a schema). A plugin is written in Python.
@@ -26,7 +28,7 @@ def float_equal(module: plugin.Module, report: plugin.Report) -> None:
             report(e, "compare floats with math.isclose()")
 ```
 
-A check's report is one of the compiler's: a warning, or an error if the plugin says so, silenced by `# snakehead: ignore[game.float-equal]`.
+(Built as written here.) A check's report is one of the compiler's: a warning, or an error if the plugin says so, silenced by `# snakehead: ignore[game.float-equal]`.
 
 ## 2. Rules for rewrites
 
@@ -57,13 +59,46 @@ Code that only adds methods to a class needs none of this: that is `comptime`, t
 
 | | Content | Rough size |
 |---|---|---|
-| 1 | Checks: the tree with types, reports and tags, the project file's lines | 1,000 lines |
+| 1 | (built) Checks: the tree with types, reports and tags, the project file's lines | 1,000 lines |
 | 2 | Rewrites: `expand`, the table of lines, kept results | 700 lines |
 | 3 | Plugins that come with a library (a wheel says which it has; the project still names them) | 300 lines |
 
-Checks first: they cannot break a program, and they show whether the tree is a good one. They could come in 0.5; rewrites after self-hosting.
+Checks first: they cannot break a program, and they show whether the tree is a good one. Rewrites after self-hosting.
 
 ## 5. Open
 
-- The order between this and `comptime`: which of the two is wanted first.
+- The order between rewrites and `comptime`: which of the two is wanted first.
 - Whether a check may suggest a mend that `snakehead` applies when asked.
+
+## 6. What was chosen for the checks
+
+Each is **[Proposed]**: built so, and the owner's to change.
+
+- **C1. Names.** `build(checks=[...])` as in section 3; on the command line `--plugin FILE`, once for each, since `--checks` is already the
+  report on index checks. `--no-plugins` leaves them out, `--no-plugins=TAG,...` some.
+- **C2. The comment that says which apply** (section 3) says which do not: `# snakehead: no-plugins`, or `no-plugins=TAG, TAG`. Every check applies to
+  every module otherwise.
+- **C3. A tag has a dot** (`game.float-equal`), so it is never one of the compiler's, today's or a later one. An `ignore[...]` of such a tag is
+  accepted in a project without checks; in one with checks, one that none of them has is an error, as for the compiler's.
+- **C4. The level is the report's**: `report(place, text, error=True, hint="...")`. Neither `--pedantic` nor `warnings(...)` changes it.
+- **C5. The tree** has the names of CPython's `ast` and is the module as written, not what the compiler makes of it. It differs where a
+  check would have to do work that is the same in each: a comparison of two is one node (a longer one is a `Chain`), operators are texts,
+  parameters are one list. Its version is 1 (`plugin.VERSION`, `Plugin_tree.version`).
+- **C6. Types are texts**, as in messages; a function compiled for several types has all of them with ` | ` between. `Call.callee` is the full name of
+  what is called: a rule about a library needs it more than any type.
+- **C7. Which modules**: the program's own, as for the warnings that `--pedantic` raises: not `stdlib/`, nor installed packages.
+- **C8. When**: after a program passed, in every command that compiles one (`check`, `build`, `run`, `cpp`, `hir`, `vm`, `test`), not in `annotate` nor at the REPL.
+- **C9. Where**: under CPython where there is one, else on the register VM (`SNAKEHEAD_PLUGINS_ON`). Section 3 names the VM first. CPython starts in
+  50 ms and has every library; on the VM the plugin is compiled each time a module has changed, about 4 s, and shvm is built once.
+  `plugin.py` is one file for both.
+- **C10. Kept results** are by module, in the user's cache: the key is the module's tree with its types, so that a change elsewhere counts where it
+  changes a type here. A check may not carry anything from one module to the next. Files that it reads are named by `plugin.read()`.
+- **C11. A check that fails** (an exception, a file with an error) stops the build.
+- **C12. A project file that names a check runs it**, also when the project is someone else's and only `snakehead check` is asked for, which ran nothing
+  before. Section 3 says that compiling a file someone sent must not run anything: that holds for the sources alone. The documentation says so
+  and names `--no-plugins`. The other way is to ask once for each project, as editors do.
+
+**Not built**: a check of the whole program at once (each sees one module); comments in the tree (`module.source` has the text); a mend that is applied (section 5);
+the type of a name that is assigned (its value has one).
+
+**Tests**: `tests/plugins_test.py`. The trees of the 1,535 programs of `tests/corpus` and `tests/cases` that compile are CPython's, node by node.

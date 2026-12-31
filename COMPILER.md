@@ -61,6 +61,7 @@ This file is the index: each section is a file under `docs/`. A reference such a
 | Differences from CPython (documented) | [docs/differences.md](docs/differences.md) |
 | CPython's own tests: how far Snakehead is | [docs/cpython-survey.md](docs/cpython-survey.md) |
 | Warnings | [docs/options.md](docs/options.md) |
+| Checks of a project's own, in Python | [docs/plugins.md](docs/plugins.md) |
 | Not yet | [docs/differences.md](docs/differences.md) |
 
 ## The compiler's source
@@ -161,7 +162,7 @@ experiment (made to measure, not a part of a release); dropped.
 | Decorators: the design | built in part | [docs/design/decorators.md](docs/design/decorators.md) |
 | Compile-time decorators and bases, hints that combine, a mypy plugin | proposed | [docs/design/comptime.md](docs/design/comptime.md) |
 | iOS and Android: a library for apps, whole apps | decided in part, not built | [docs/design/mobile.md](docs/design/mobile.md) |
-| Plugins of the compiler: checks and rewrites of a project's own | proposed | [docs/design/plugins.md](docs/design/plugins.md) |
+| Plugins of the compiler: checks and rewrites of a project's own | built in part | [docs/design/plugins.md](docs/design/plugins.md) |
 | Contracts on functions and classes, proven by the compiler | proposed | [docs/design/contracts.md](docs/design/contracts.md) |
 | Records: C-like structs written in Python alone, views and arrays of them | proposed | [docs/design/records.md](docs/design/records.md) |
 | `snakehead.types`: which ready-made types, and what of Rust's traits | built in part | [docs/design/types-module.md](docs/design/types-module.md) |

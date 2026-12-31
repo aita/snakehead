@@ -254,6 +254,8 @@ type t = {
       (** warnings(always_raises="error", ...): the mode of a tag, which the tag's own option overrides *)
   opt : opt;  (** the rewrites of the HIR (docs/design/hir-opt.md): build(opt=...) *)
   dynamic : dynamic;
+  checks : string list;
+      (** build(checks=["tools/rules.py"]) and --plugin: the files of the project's own checks (Driver.Plugins) *)
   notices : string list;
       (** the hosts' third-party notices (text files): snakehead build appends them to the
           runtime's in the THIRD-PARTY-NOTICES.txt it writes beside the program *)
@@ -277,7 +279,7 @@ type t = {
           NAME=VALUE of runtime/vm/profiles.py (image, quicken, caches, hot_sram, dispatch) *)
 }
 
-let empty = { pfile = None; given = []; pack = []; application = None; kind = []; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
+let empty = { pfile = None; checks = []; given = []; pack = []; application = None; kind = []; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
           include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; separate_methods = false; small = false; cpu = None; int_size = None; hash_seed = None; host_threads = false; host_shares = false; host_enters = false; register = Reg_none; refuse = []; open_exports = Marked; pedantic = false; warnings = []; dynamic = Marked; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
 
 (* The modules of --dynamic=NAME[,NAME] *)
@@ -334,12 +336,21 @@ let option_of k v =
   match k, v with
   | "bigint", VBool false -> of_ "no-bigint" None
   | "opt", VBool false -> of_ "no-opt" None
-  | ("opt" | "bigint" | "main" | "paths"), _ -> []
+  | ("opt" | "bigint" | "main" | "paths" | "checks"), _ -> []
   | ("int" | "hash_seed"), VInt n -> of_ k (Some (string_of_int n))
   | _, VBool true -> of_ k None
   | _, VStr s -> of_ k (Some s)
   | _, VList vs -> of_ k (Some (String.concat "," (List.filter_map (function VStr s -> Some s | _ -> None) vs)))
   | _ -> []
+
+(* Why a file can be no plugin: it is imported by its name *)
+let no_plugin f =
+  let name = Filename.remove_extension (Filename.basename f) in
+  if not (Filename.check_suffix f ".py") || name = "" || (name.[0] >= '0' && name.[0] <= '9')
+     || not (String.for_all (fun c -> c = '_' || (c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) name)
+  then Some "which is not a Python file that can be imported (NAME.py)"
+  else if not (Sys.file_exists f) then Some "which does not exist"
+  else None
 
 let has_host p = p.entry <> None || p.runner <> None || p.main <> None || p.sources <> [] || p.stubs <> [] || p.libraries <> [] || p.cffi_modules <> []
 
@@ -444,6 +455,10 @@ let read path : t =
                       | None -> false) -> ()
                   | _ -> error loc "vm_options= takes NAME=VALUE: image=ram|flash, quicken=on|off, caches=on|off, hot_sram=on|off, dispatch=goto|switch, gc=mini|incremental; not %S" o) os;
               p := { !p with vm_options = os }
+            | "checks" ->
+              let files = List.map (resolve dir) (strs loc "checks" v) in
+              List.iter (fun f -> Option.iter (fun why -> error loc "checks= names %s, %s" f why) (no_plugin f)) files;
+              p := { !p with checks = files }
             | "include_dirs" -> p := { !p with include_dirs = List.map (resolve dir) (strs loc "include_dirs" v) }
             | "defines" ->
               let ds = strs loc "defines" v in

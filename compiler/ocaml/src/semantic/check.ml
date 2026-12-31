@@ -571,6 +571,11 @@ and boxed_unions fs (e : A.expr) (f : unit -> expr) : expr =
        | exception (Syntax.Diag.Error _ as failed) -> give_up failed)
 
 and check_expr_ fs ?expected (e : A.expr) : expr =
+  let x = check_whole_expr fs ?expected e in
+  if !Types_at.on then Types_at.note e x;
+  x
+
+and check_whole_expr fs ?expected (e : A.expr) : expr =
   let x = match e.desc with
     | A.Name _ | A.Constant _ | A.Lambda _ -> check_expr_into fs ?expected e
     | _ -> boxed_unions fs e (fun () -> check_expr_into fs ?expected e) in

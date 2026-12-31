@@ -85,6 +85,7 @@ let note ~file ~own src =
               let at = { loc with col; end_col = col + String.length name } in
               match Diag.tag_named name with
               | Some itag -> Some { Diag.itag; at; own; within = within loc.line tree.body }
+              | None when Diag.is_own_tag name -> Some { Diag.itag = Own (name, Warn); at; own; within = within loc.line tree.body }
               | None when own ->
                 Diag.error at "there is no warning tag %s to ignore: the tags are %s" name (String.concat ", " Diag.tag_names)
               | None -> None) (tags_of c.ctext)) comments in

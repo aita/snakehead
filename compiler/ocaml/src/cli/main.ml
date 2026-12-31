@@ -159,6 +159,11 @@ options:
                                          (default: off)
                        never-called      a function without hints that nothing calls, which is not
                                          compiled (default: warn; not one of --pedantic's)
+  --plugin FILE      check, cpp, build, run, vm, test, hir: also make the checks of the project's own that the Python file
+                     FILE defines (docs/plugins.md); build(checks=["FILE"]) in snakehead.build. It is a program that
+                     runs now. May be given several times
+  --no-plugins[=TAG,...]
+                     without the project's own checks, or without those with these tags
   --effects          check: print each function's effects, as the claims @noraise and @noalloc judge
                      them: "noraise" or what it may raise (not RecursionError or KeyboardInterrupt,
                      which every call of the program's functions may raise), "noalloc" or where
@@ -252,6 +257,8 @@ type opts = {
   mutable args : string list;
   mutable tests : string list option;  (** test: the files after the first *)
   mutable project : string option;
+  mutable plugins : string list;  (** --plugin, one for each *)
+  mutable no_plugins : string option;  (** --no-plugins (""), --no-plugins=TAGS *)
   mutable explain : bool;
   mutable modules : bool option;  (** --modules / --no-modules; the project's build(modules=...) otherwise *)
   mutable show_inferred : bool;
@@ -309,6 +316,8 @@ let take ?(comment = false) o (option : Syntax.Options.t) value =
   let text = Option.value value ~default:"" in
   match option.name with
   | "project" -> o.project <- value
+  | "plugin" -> o.plugins <- o.plugins @ [ text ]
+  | "no-plugins" -> o.no_plugins <- Some text
   | "cc" -> o.cc <- text; o.cc_given <- value
   | "pack" -> o.pack <- value
   | "shvm" -> o.shvm <- value
@@ -388,7 +397,7 @@ let rec test_words : string list -> Driver.Tests.options * string list = functio
   | [] -> (no_test_options, [])
 
 let parse_opts ?tests args =
-  let o = { file = None; out = None; cc = "clang"; cc_given = None; pack = None; gc = None; shvm = None; kind = None; cpp_options = []; runtime = None; debug = true; debug_checks = false; release = None; small = None; cpu = None; pgo = false; static_cxx = false; separate_methods = false; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; relations = false; ranges = false; opts = false; values = false; no_opt = None; args = []; tests; project = None; explain = false;
+  let o = { file = None; out = None; cc = "clang"; cc_given = None; pack = None; gc = None; shvm = None; kind = None; cpp_options = []; runtime = None; debug = true; debug_checks = false; release = None; small = None; cpu = None; pgo = false; static_cxx = false; separate_methods = false; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; relations = false; ranges = false; opts = false; values = false; no_opt = None; args = []; tests; project = None; plugins = []; no_plugins = None; explain = false;
             modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; libs = None; int_size = None;
             vm_run = false; vm_module = false; vm_for_tests = false; vm_uses = None; device = None; typed_repl = false; dynamic = None; open_exports = None; from_hir = false; analyse = false;
             show_options = false; given = []; from_comment = [] } in
@@ -453,6 +462,12 @@ let show_options o ~(project : Semantic.Project.t) file (p : Hir.program) =
   let of_modules = List.filter (fun (g, v, _) -> not (is_default g v) || of_all (subject g)) of_modules in
   List.iter (fun (g, v, from) -> if g.scope <> Machine && (not (is_default g v) || List.exists (fun (h, _, _) -> h == g) of_modules) then print_endline (Printf.sprintf "%-28s %s" (shown g.name v) from))
     (!of_program @ of_modules)
+
+(* The files of the project's own checks: its project file's, and the command line's *)
+let own_checks o (project : Semantic.Project.t) =
+  List.iter (fun f -> Option.iter (fun why -> failwith (Printf.sprintf "--plugin names %s, %s" f why)) (Semantic.Project.no_plugin f)) o.plugins;
+  Driver.Plugins.off := (match o.no_plugins with Some tags -> List.filter (( <> ) "") (List.map String.trim (String.split_on_char ',' tags)) | None -> []);
+  if o.no_plugins = Some "" then { project with checks = [] } else { project with checks = project.checks @ o.plugins }
 
 (* --gc mini of a program compiled to C++: every unit is built with SNAKEHEAD_GC_MINI
    (docs/design/microcontroller.md), through the flags that key the build's objects *)
@@ -718,6 +733,7 @@ let () =
     let project = Semantic.Project.load ?project:o.project file in
     let project = match o.dynamic with Some d -> { project with dynamic = d } | None -> project in
     let project = match o.open_exports with Some d -> { project with open_exports = d } | None -> project in
+    let project = own_checks o project in
     Syntax.Diag.project.pedantic <- Some project.pedantic;
     Syntax.Diag.project.modes <- project.warnings;
     if program = None then begin

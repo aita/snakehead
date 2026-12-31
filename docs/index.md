@@ -19,6 +19,7 @@ usage
 modules
 no-hints
 options
+plugins
 debugging
 packaging
 errors

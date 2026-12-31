@@ -785,7 +785,7 @@ let run ~project ~device:cmd ~dynamic ~program:command () =
     (* (what differs from CPython is of interest in a program, and what always raises is about to) *)
     Diag.warning_view := (fun _ -> None);
     Diag.file := "";
-    let program = Semantic.Front.load_program ~project file in
+    let program = Semantic.Front.load_program ~project:{ project with checks = [] } file in
     (* (the chunk's: none before it could import the module) *)
     if !Syntax.Threads.on then
       Diag.error (match p.body @ List.map (fun (c : cell) -> c.stmt) p.own with s :: _ -> s.sloc | [] -> A.no_loc)

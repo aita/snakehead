@@ -32,7 +32,8 @@ let hash_seed_of_text s =
   else None
 
 let table =
-  [ valued Of_module "dynamic" (Flag_or "the names of modules") ~key:"dynamic=True"; flag Of_module "pedantic" ~key:"pedantic=True"; flag Of_module "no-pedantic" ]
+  [ valued Of_module "dynamic" (Flag_or "the names of modules") ~key:"dynamic=True"; flag Of_module "pedantic" ~key:"pedantic=True"; flag Of_module "no-pedantic";
+    valued Of_module "no-plugins" (Flag_or "the tags of the project's own checks") ]
   @ List.concat_map (fun (k : Diag.kind) ->
       [ valued Of_module (k.name ^ "-warnings") (One [ "error"; "warn"; "off" ]); flag Of_module ("no-" ^ k.name ^ "-warnings") ]) Diag.kinds
   @ [
@@ -59,6 +60,7 @@ let table =
     flag Profile "debug-checks" ~cpp:true;
     flag Profile "no-debug" ~cpp:true;
     valued Machine "project" (Text "a project file");
+    valued Machine "plugin" (Text "a Python file") ~key:"checks=[...]";
     valued Machine "cc" (Text "a C++ compiler");
     valued Machine "runtime" (Text "a directory");
     valued Machine "shvm" (Text "a VM");
@@ -95,6 +97,7 @@ let says o value =
   | "no-bigint" -> ("int", "native")
   | "no-pedantic" -> ("pedantic", "off")
   | "no-modules" -> ("modules", "off")
+  | "no-plugins" -> ("plugins", "off")
   | "dev" -> ("release", "off")
   | n when o.scope = Of_module && String.starts_with ~prefix:"no-" n -> (String.sub n 3 (String.length n - 3), "off")
   | n -> (n, value)
@@ -175,6 +178,9 @@ let of_words (words : (Ast.loc * string) list) : word list =
           name (match o.key with Some k -> Printf.sprintf ", or build(%s) in snakehead.build" k | None -> "")
       | Some o ->
         let more, rest = match o.values, value with
+          | _, Some _ when o.name = "no-plugins" ->
+            let rec go = function (_, w) :: rest when Diag.is_own_tag w && not (String.contains w '=') -> let more, rest = go rest in (w :: more, rest) | rest -> ([], rest) in
+            go rest
           | Several vs, Some _ ->
             let rec go = function (_, w) :: rest when List.mem w vs -> let more, rest = go rest in (w :: more, rest) | rest -> ([], rest) in
             go rest
@@ -182,7 +188,7 @@ let of_words (words : (Ast.loc * string) list) : word list =
         let known = if name = "threads" then [ "racy"; "atomic" ] else choices o in
         (match o.values, value with
          | _, Some v when String.contains v '#' -> error loc "a note cannot follow the options on their line: write it in a comment of its own"
-         | (Flag | Flag_or _), Some _ -> error loc "%s takes no value here" name
+         | (Flag | Flag_or _), Some _ when name <> "no-plugins" -> error loc "%s takes no value here" name
          | Text what, None -> error loc "%s takes a value: %s=N, %s" name name what
          | (One _ | Several _), None -> error loc "%s takes a value: %s" name (either (List.map (fun v -> name ^ "=" ^ v) known))
          | Text what, Some v when name = "hash-seed" && hash_seed_of_text v = None -> error loc "%s takes %s, not %s" name what v

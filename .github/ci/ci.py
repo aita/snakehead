@@ -133,7 +133,7 @@ def expect(name: str, set: str, tools: Tools, *options: str) -> Job:
 
 
 FRONT_END = [py(f"tests/{t}.py") for t in (
-    "parser/diff_test", "parser/reject_test", "rejects_test", "warnings_test", "pedantic_test", "source_options_test", "cycles_test",
+    "parser/diff_test", "parser/reject_test", "rejects_test", "warnings_test", "pedantic_test", "plugins_test", "source_options_test", "cycles_test",
     "escapes_test", "checks_test", "ranges_test", "relations_test", "opts_test", "golden_test", "readability_test")]
 
 JOBS = [
@@ -210,6 +210,7 @@ JOBS = [
         py("tests/stubgen_test.py"),
         py("tests/log_env_test.py"),
         py("tests/vm_test.py"),
+        py("tests/plugins_test.py", "--vm"),
         py("tests/io_test.py"),
         py("tests/repl_tty_test.py"),
         py("tests/border_test.py"), py("tests/border_test.py", "--stress"),

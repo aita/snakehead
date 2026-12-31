@@ -68,6 +68,7 @@ def main() -> int:
     groups: list[tuple[str, list[Path], Path, list[Path]]] = [
         ("cpython-compat/snakehead", [ROOT / "cpython-compat" / "snakehead" / "__init__.py", ROOT / "cpython-compat" / "snakehead" / "types.py", ROOT / "cpython-compat" / "snakehead" / "runtime.py", ROOT / "cpython-compat" / "snakehead" / "pragma.py", ROOT / "cpython-compat" / "snakehead" / "reflect.py",
                                       ROOT / "cpython-compat" / "snakehead" / "futures.py",
+                                      ROOT / "cpython-compat" / "snakehead" / "plugin.py", ROOT / "tests" / "plugins" / "tools" / "rules.py",
                                       ROOT / "cpython-compat" / "snakehead" / "_futures.py",
                                       ROOT / "cpython-compat" / "snakehead" / "_startup.py"], ROOT, []),
         ("corpus", sorted(p for p in (ROOT / "tests" / "corpus").glob("*.py") if not is_dynamic(p)), ROOT, []),

@@ -59,6 +59,9 @@ let format ~file (loc : Ast.loc) msg =
 
 (* -- warnings: compiled code that differs from CPython, or that is likely broken --------- *)
 
+(* Each tag on its own: printed, off, or an error that stops the build. *)
+type mode = Warn | Off | As_error
+
 (* The kinds of warnings, by the tag each is printed with. [Diff]: the compiled program certainly does
    what CPython would not (an int converted where a float is expected prints 2.0); [May_diff]: it may,
    depending on the run (a recursion's depth). [Raises]: code that raises whenever it runs, as it does in
@@ -67,10 +70,9 @@ let format ~file (loc : Ast.loc) msg =
    [Unchecked_any]: an operation of dynamic code on an Any that nothing has narrowed (Unchecked).
    [Never_called]: a function without hints that nothing calls, so that it is not compiled (Infer, D7). Each prints as "WHERE: warning: HEADING: WHAT [NAME]", then a hint line that says
    what to write instead. *)
-type tag = Diff | May_diff | Raises | Unused_ignore | Untyped | Unchecked_any | Never_called
-
-(* Each tag on its own: printed, off, or an error that stops the build. *)
-type mode = Warn | Off | As_error
+(* [Own]: a check of the project's own (Driver.Plugins), by its tag, which says itself whether what it found is an error;
+   printed as "WHERE: warning: WHAT [NAME]". *)
+type tag = Diff | May_diff | Raises | Unused_ignore | Untyped | Unchecked_any | Never_called | Own of string * mode
 
 (* [pedantic]: --pedantic makes it an error (docs/design/pedantic.md, 4.2) *)
 type kind = { tag : tag; name : string; heading : string; default : mode; pedantic : bool }
@@ -85,9 +87,13 @@ let kinds = [
   { tag = Never_called; name = "never-called"; heading = "never called"; default = Warn; pedantic = false };
 ]
 
-let kind_of tag = List.find (fun k -> k.tag = tag) kinds
+let kind_of = function
+  | Own (name, default) as tag -> { tag; name; heading = ""; default; pedantic = false }
+  | tag -> List.find (fun k -> k.tag = tag) kinds
 let tag_name tag = (kind_of tag).name
 let tag_named name = Option.map (fun k -> k.tag) (List.find_opt (fun k -> k.name = name) kinds)
+(* A tag with a dot is a check's of some project's own, which only those that the program is checked with are known of *)
+let is_own_tag name = String.contains name '.'
 let tag_names = List.map (fun k -> k.name) kinds
 
 (* What the command line says, and what the project file does (warnings(...), build(pedantic=True)). A tag's own
@@ -164,13 +170,14 @@ type ignore_ = { itag : tag; at : Ast.loc; own : bool; within : (int * int) opti
 let ignores : (string, ignore_ list) Hashtbl.t = Hashtbl.create 8
 
 let ignores_at file tag (loc : Ast.loc) =
-  List.filter (fun i -> i.itag = tag && i.at.line = loc.line) (Option.value (Hashtbl.find_opt ignores file) ~default:[])
+  List.filter (fun i -> tag_name i.itag = tag_name tag && i.at.line = loc.line) (Option.value (Hashtbl.find_opt ignores file) ~default:[])
 let ignored_by (w : warning) = ignores_at w.wfile w.wtag w.wloc
 
 let format_warning ~severity (w : warning) =
   let where = if w.wloc = Ast.no_loc then w.wfile else Printf.sprintf "%s:%d:%d" w.wfile w.wloc.line (w.wloc.col + 1) in
-  Printf.sprintf "%s: %s: %s: %s [%s]\n  hint: %s" where severity
-    (kind_of w.wtag).heading w.what (tag_name w.wtag) w.hint
+  let heading = match (kind_of w.wtag).heading with "" -> "" | h -> h ^ ": " in
+  Printf.sprintf "%s: %s: %s%s [%s]%s" where severity heading w.what (tag_name w.wtag)
+    (if w.hint = "" then "" else "\n  hint: " ^ w.hint)
 
 (* The checked program's warnings, printed in the order of their files and places, after the
    last run of the checker; those of a tag made an error are printed as errors, the last of them
@@ -188,13 +195,17 @@ let warned = ref false
 let printed : (string, unit) Hashtbl.t option ref = ref None
 let once_a_build () = printed := Some (Hashtbl.create 16)
 
+(* Whether a check of the project's own was made of a file: set by those who make them *)
+let own_check_made : (string -> string -> bool) ref = ref (fun _file _tag -> false)
+let not_looked_for file = function Own (name, _) -> not (!own_check_made file name) | tag -> mode_in file tag = Off
+
 (* The ignores of [judged], a file and one of its ignores, that silence none of [ws] and are of a tag that is
    not off (what an ignore of one that is off would silence is not known) *)
 let unused_ignores judged ws =
   let find judged ws =
     let used = List.concat_map (fun w -> List.map (fun i -> (w.wfile, i)) (ignored_by w)) ws in
     List.filter_map (fun (file, i) ->
-        if mode_in file Unused_ignore = Off || mode_in file i.itag = Off || List.mem (file, i) used then None
+        if mode_in file Unused_ignore = Off || not_looked_for file i.itag || List.mem (file, i) used then None
         else Some { wfile = file; wloc = i.at; wtag = Unused_ignore; once = None;
                     what = Printf.sprintf "no %s warning is given on this line" (tag_name i.itag);
                     hint = "take the tag out of the comment, or put the comment on the line that the warning names" }) judged in

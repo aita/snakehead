@@ -1,0 +1,1 @@
+build(checks=["tools/rules.py"])

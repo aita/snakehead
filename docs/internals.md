@@ -90,6 +90,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/ocaml/src/driver/` | clang, MSVC, GCC (the header form) and Emscripten, the runtime (module or sources) built once per toolchain, the build (`build.ml`, `toolchain.ml`, `jobs.ml`), running a wasm build (`wasm.ml`); `bundle.ml`, `pack.ml`: `--kind=bundle` and `--pack`; `summary.ml`: the interface summaries; `timings.ml`: `--timings`; `stubgen.ml`, `annotate.ml`: those commands; `astcheck.ml`: `check`'s comparison with CPython's `ast` |
 | `compiler/ocaml/src/driver/native.ml` | the C libraries of standard modules (zlib, SQLite, HACL\*, libbzip2, liblzma, libzstd): the one table, the search for the system's, the sources fetched, checked and compiled (docs/design/native-libs.md) |
 | `compiler/ocaml/src/driver/standard.ml` | the image of those standard modules that the program does not import itself, compiled once and kept in the cache |
+| `compiler/ocaml/src/driver/plugins.ml`, `plugin_tree.ml` | the checks of a project's own ([plugins.md](plugins.md), [design/plugins.md](design/plugins.md)): the process they run in and the reports kept; a module's tree with its types (`semantic/types_at.ml`) as JSON, which `cpython-compat/snakehead/plugin.py` reads |
 | `compiler/ocaml/src/cli/repl.ml`, `compiler/ocaml/src/term/` | the REPL's host side ([design/repl.md](design/repl.md)): what was typed as cells, compiled again when a name in them is bound anew; the line editor, its keys, its history file, the columns of characters (`width_data.ml`, written by `tools/unicode_tables.py`) |
 | `compiler/ocaml/src/fmt/` | `snakehead fmt`: the layout IR and printer (`doc.ml`), what the formatter reads of the source besides the tree (`src.ml`), literals (`strings.ml`), the AST printer (`pyfmt.ml`), `--diff` (`udiff.ml`) |
 | `compiler/ocaml/src/cli/` | the `snakehead` command: `main.ml`; `kinds.ml`: `--kind` and `--pack`; `vm_cmd.ml`: `vm` and `repl`; `test_cmd.ml`: `test` (`driver/tests.ml` reads the test files and writes the runner); `complete.ml`, `help.ml`, `interface.ml`: the REPL's completion, its `help()`, and a module as it checks one whose code the device has |
@@ -377,6 +378,8 @@ python tests/cycles_test.py                         # tests/cycles: import cycle
 python tests/warnings_test.py                       # tests/warnings: exactly the warnings expected
 python tests/source_options_test.py [--no-build]    # an option in the comment at a file's top is what it is on the command line; its errors, and what an imported module demands
 python tests/pedantic_test.py [--update]            # tests/pedantic: what --pedantic and the options of the tags give, and that the C++ does not depend on them
+python tests/plugins_test.py [--update] [--every] [--vm]   # tests/plugins: what checks of a project's own report, what leaves them out, when they are made
+                                                    # again; the tree they are given against CPython's ast. --vm: on the register VM
 python tests/output_test.py                         # what print() of a built program writes, byte for byte, and when
 python tests/header_depth_test.py [--layout gcc]    # the header form's includes do not nest; its layout (build.md)
 python tests/docs_test.py                           # the documentation: every page reached, every link and anchor
