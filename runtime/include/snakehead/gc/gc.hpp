@@ -212,6 +212,12 @@
 #else
 #define SNAKEHEAD_GC_INLINE __attribute__((always_inline)) inline
 #endif
+/* What the optimiser may take as so. */
+#if defined(_MSC_VER) && !defined(__clang__)
+#define SNAKEHEAD_GC_ASSUME(...) __assume(__VA_ARGS__)
+#else
+#define SNAKEHEAD_GC_ASSUME(...) static_cast<void>((__VA_ARGS__) ? static_cast<void>(0) : __builtin_unreachable())
+#endif
 
 namespace snakehead {
 /* snakehead/class/class.hpp (a Type's class; never read here) */
@@ -969,12 +975,13 @@ SNAKEHEAD_GC_INLINE void *take_cell(Heap &heap, std::size_t bytes) noexcept
     const std::size_t cell = (k + 1) * cell_step;
     SizeClass &h = s.classes[k];
     void *p;
-    if (h.free != nullptr) {
+    if (h.free != nullptr) {   /* (first: one just released is in the cache) */
         p = h.free;
         h.free = *static_cast<void **>(p);
     } else if (static_cast<std::size_t>(h.limit - h.cursor) >= cell) {
         p = h.cursor;
         h.cursor += cell;
+        SNAKEHEAD_GC_ASSUME(p != nullptr);
 #if defined(SNAKEHEAD_GC_RUNS)
         /* (the bits of a run's cells were set as it was taken) */
         count_allocated(heap, bytes);

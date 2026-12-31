@@ -101,7 +101,7 @@ let grown_in_place text =
              String.sub l 0 i ^ "done.append(" ^ String.sub l (i + 8) (String.length l - i - 8 - 8) ^ ")"
            | _ -> l)
       else if !flat then
-        (if l = "        acc = [*rev[0], *acc]" then "        acc.extend(reversed(rev[at]))"
+        (if l = "        acc = [*rev[0], *acc]" then "        acc.extend([x for x in reversed(rev[at])])"
          else if l = "        rev = rev[1:]" then "        at += 1"
          else if l = "        if len(rev) == 0:" then "        if at == len(rev):"
          else if l = "            return acc" then "            acc.reverse()\n            return acc"

@@ -384,6 +384,17 @@ struct fields_init_t {
 inline constexpr fields_init_t fields_init{};
 
 
+namespace detail {
+// For host_call, which compares what was allocated before and after (allocation_mark): the collector's own count of
+// bytes says it; the mini collector keeps none.
+SNAKEHEAD_INLINE void count_allocation()
+{
+#if defined(SNAKEHEAD_GC_MINI)
+    ctx().allocations += 1;
+#endif
+}
+}  // namespace detail
+
 // A zeroed cell of the heap (specification 5.2 A1), counted (host_call compares the count).
 // Inline: for make<T> the size is a constant, so the collector's fast path chooses the class at
 // compile time.
@@ -393,7 +404,7 @@ SNAKEHEAD_INLINE void* allocate(snakehead::gc::Heap& heap, std::size_t bytes)
     const snakehead::gc::Status status = snakehead::gc::allocate(heap, bytes, &p);
     if (status != snakehead::gc::Status::ok) [[unlikely]]
         gc_failed(status);
-    ctx().allocations += 1;
+    detail::count_allocation();
     return p;
 }
 // (on the current heap: a caller making an object reaches it once and passes it on)
@@ -405,7 +416,7 @@ SNAKEHEAD_INLINE void* allocate_headed(std::size_t bytes, std::size_t head)
     const snakehead::gc::Status status = snakehead::gc::allocate<false>(snakehead::gc::current_heap(), bytes, &p, head);
     if (status != snakehead::gc::Status::ok) [[unlikely]]
         gc_failed(status);
-    ctx().allocations += 1;
+    detail::count_allocation();
     return p;
 }
 
@@ -643,7 +654,6 @@ T* make_in_place()
     void* p = snakehead::gc::detail::take_cell(heap, sizeof(T));
     if (p == nullptr) [[unlikely]]
         return make_aside<T>(heap);
-    ctx().allocations += 1;
     return write_first_values<T>(p);
 }
 // A cell of `bytes` for an object of the runtime's that the caller builds at once, whole, with its type: null where
@@ -654,8 +664,6 @@ SNAKEHEAD_INLINE void* cell_in_place(std::size_t bytes)
     if (bytes > snakehead::gc::small_max || snakehead::gc::detail::collecting(heap.state)) [[unlikely]]
         return nullptr;
     void* p = snakehead::gc::detail::take_cell(heap, bytes);
-    if (p != nullptr) [[likely]]
-        ctx().allocations += 1;
     return p;
 }
 }  // namespace detail
