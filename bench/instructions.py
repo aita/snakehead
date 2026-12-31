@@ -32,7 +32,7 @@ the script.
     int-native  --int native: ints of 64 bits that wrap
     all         all of them at once: what is left to C++ is no single test's
 
---cpp counts the suite's own C++ programs too (clang++ -O3 -flto, its files as they are but Havlak's one number) and says how many
+--cpp counts the suite's own C++ programs too (clang++ -O3 -flto, its files as they are) and says how many
 times their instructions each program takes. Their ints have 32 bits, and std::array and std::vector test an index
 where the suite writes at().
 
@@ -53,12 +53,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "bench"), str(ROOT / "bench" / "awfy")]
 import fetch  # noqa: E402
+import originals  # noqa: E402
 import measure as awfy  # noqa: E402
 
 OUT = ROOT / "build" / "instructions"
 EVENTS = ("instructions", "L1 misses", "1 MB misses")
 CACHES = ["--cache-sim=yes", "--I1=32768,8,64", "--D1=32768,8,64", "--LL=1048576,16,64"]
-TIMEOUT = 600   # (without its mechanism a program may not end)
+TIMEOUT = 1800   # (without its mechanism a program may not end)
 ENV = os.environ | {"SNAKEHEAD_HASH_SEED": "0"}
 
 # program: its inner count, and the iterations of the two runs
@@ -67,9 +68,6 @@ AWFY = {
     "List": (2, 1, 5), "Permute": (2, 1, 5), "Queens": (5, 1, 5), "Sieve": (10, 1, 5), "Storage": (1, 1, 5), "Towers": (1, 1, 5),
     "Mandelbrot": (30, 1, 5), "NBody": (1000, 1, 5),
 }
-# Havlak looks for the loops of its graph 50 times more: once more gives the same result.
-HAVLAK = ("main(inner_iterations, 50, ", "main(inner_iterations, 1, ")
-HAVLAK_CPP = ("inner_iterations, 50, 10", "inner_iterations, 1, 10")
 LANGS = "tools/bench_drafts/langs/snakehead"
 BENCH = {
     "fib": ("bench/dynamic/fib.py", ["12"], ["19"]), "loop": ("bench/dynamic/loop.py", ["2000"], ["52000"]),
@@ -149,26 +147,14 @@ def names(way: str, only: list[str]) -> list[str]:
 def source(way: str, name: str) -> Path:
     if way == "bench":
         return ROOT / BENCH[name][0]
-    main = awfy.Suite({}).dynamic_copy(name, "typed" if way == "typed" else "Snakehead")
-    if name == "Havlak":
-        text = main.with_name("havlak.py").read_text(encoding="utf-8")
-        if text.count(HAVLAK[0]) != 1:
-            sys.exit("havlak.py is not as this script expects it")
-        main.with_name("havlak.py").write_text(text.replace(*HAVLAK), encoding="utf-8")
-    return main
+    return awfy.Suite({}).copy(name, way == "typed", OUT / "source" / way / name)
 
 
 def cpp() -> Path:
     """The suite's C++ harness."""
-    copy, exe = OUT / "source" / "cpp", OUT / "programs" / "cpp" / "harness"
-    shutil.rmtree(copy, ignore_errors=True)
-    shutil.copytree(awfy.python_files().parent / "C++" / "src", copy)
-    text = (copy / "havlak.h").read_text(encoding="utf-8")
-    if text.count(HAVLAK_CPP[0]) != 1:
-        sys.exit("havlak.h is not as this script expects it")
-    (copy / "havlak.h").write_text(text.replace(*HAVLAK_CPP), encoding="utf-8")
+    src, exe = awfy.python_files().parent / "C++" / "src", OUT / "programs" / "cpp" / "harness"
     exe.parent.mkdir(parents=True, exist_ok=True)
-    output(["clang++", "-O3", "-flto", "-ffp-contract=off", "-std=c++17", *map(str, sorted(copy.rglob("*.cpp"))), "-o", str(exe)])
+    output(["clang++", "-O3", "-flto", "-ffp-contract=off", "-std=c++17", *map(str, sorted(src.rglob("*.cpp"))), "-o", str(exe)])
     return exe
 
 
@@ -196,6 +182,7 @@ def main() -> int:
     ap.add_argument("--write", type=Path, metavar="DIR", help="write are-we-fast-yet's sources into DIR/WAY/NAME, and end")
     ap.add_argument("--edited", type=Path, metavar="DIR", help="also measure the programs of such a directory")
     a = ap.parse_args()
+    originals.check("bench/dynamic/", "bench/shadow_stack/", "tools/bench_drafts/langs/", "tests/corpus/")
     programs = [(w, n) for w in a.ways for n in names(w, a.only)]
     if a.write:
         for w, n in programs:
@@ -211,7 +198,7 @@ def main() -> int:
     failed: dict[tuple[str, str, str], str] = {}
 
     def build(main: Path, form: str, out: Path) -> str:
-        output(compiler.spelled([str(compiler.exe), "build", str(main), *(["--int", "native"] if form in NATIVE else []), "--runtime",
+        output(compiler.spelled([str(compiler.exe), "build", str(main), *(["--dynamic"] if main.name == "harness.py" else []), *(["--int", "native"] if form in NATIVE else []), "--runtime",
                 str(runtimes.get(form, tree / "runtime")), "--cc", "clang", "--release", *([] if a.symbols else ["--no-debug"]), "--build-dir", str(out)]), dict(os.environ))
         return str(next(out.glob(f"*-release/{main.stem}.exe")))
 

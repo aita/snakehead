@@ -6,7 +6,7 @@
 
 duum (https://github.com/hmofet/duum, 3,400 lines of engine and 200 of rasteriser that import only
 struct and math) at a pinned commit, and Freedoom's levels, are fetched into a cache outside the
-repository (bench/fetch.py) and checked by their hashes. Its files are built as they are, with
+repository (bench/fetch.py) and checked by their hashes. Its files are built as they are, byte for byte, with
 --dynamic; this directory adds the platform they ask for (uno.py: a file, a clock and keys, no
 window), the input (script.py) and the program (replay.py).
 
@@ -37,6 +37,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT / "bench"))
 import fetch  # noqa: E402
+import originals  # noqa: E402
 
 OUT = ROOT / "build" / "duum"
 URL = "https://github.com/hmofet/duum"
@@ -109,6 +110,7 @@ def main() -> int:
     ap.add_argument("--tree", type=Path, default=ROOT, help="the checkout of Snakehead to measure (default: this one)")
     ap.add_argument("--before", type=Path, help="another checkout, measured in the same turns")
     a = ap.parse_args()
+    originals.check("bench/duum/")
     if not 1 <= a.frames <= FRAMES:
         ap.error(f"--frames is 1 to {FRAMES}")
     replay, wad = program()

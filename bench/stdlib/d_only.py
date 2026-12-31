@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: MIT
 # snakehead: dynamic
-"""What only dynamic code has: functools.partial, operator's getters, bisect with a key."""
+"""What only dynamic code has: functools.partial, operator's getters, bisect with a key, asdict() of a class whose fields have two types."""
 import bisect
+import dataclasses
 import functools
 import itertools
 import operator
@@ -17,6 +18,20 @@ class Node:
     def __init__(self, name, children):
         self.name = name
         self.children = children
+
+
+@dataclasses.dataclass(order=True)
+class Item:
+    rank: int
+    name: str = "x"
+
+
+def dataclasses_asdict(n: int) -> int:
+    t = 0
+    it = Item(1)
+    for i in range(n):
+        t += len(dataclasses.asdict(it))
+    return t
 
 
 def partial(n: int) -> int:
@@ -101,3 +116,4 @@ run("chain.from_iterable /item", chain_from, 1000)
 run("string.Template", template)
 run("zip_longest /item", zip_longest, 1000)
 run("starmap /item", starmap, 1000)
+run("dataclasses.asdict", dataclasses_asdict)
