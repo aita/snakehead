@@ -147,10 +147,13 @@ class Flow(Code):
     def fields(self, t: list[int]) -> list[int]:
         if t[0] == im.OPT:  # (it was asked whether it is None)
             t = self.typed(t[1])
+        if t[0] == im.TUPLE:  # (of one: what holds a variable that a function inside sets too)
+            return t[1:]
         if t[0] != im.CLASS or t[1] >= len(self.image.classrefs):
             return []
         name = self.image.classrefs[t[1]]
-        return [f[1] for f in self.image.classes[name].fields] if name in self.image.classes else []
+        # (the last, <attrs>, has another place in a class below: one that the function takes the object for without a word in the image)
+        return [f[1] for f in self.image.classes[name].fields if f[0] != "<attrs>"] if name in self.image.classes else []
 
     def callee(self, pc: int) -> str:
         op, a, _, _ = self.parts(pc)

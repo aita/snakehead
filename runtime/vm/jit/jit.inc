@@ -402,7 +402,7 @@ JH(h_more)
         }
         FnObj* o = new_fn(f, nullptr, c);
         for (std::uint32_t i = 0; i < c; i++)
-            o->caps()[i] = R[b + i];
+            shade_word(o->caps()[i] = R[b + i]);
         v = wp(o);
         break;
     }
