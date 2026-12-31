@@ -520,7 +520,8 @@ The header form is the default ("The header form", above). Three changes came wi
   compile would read more than 10 MB of generated headers between them (`SNAKEHEAD_PROGRAM_PCH_FROM`), these are precompiled
   first, going on from the runtime's, as `<program>-pch.pch`. Each source includes the headers of all the modules it reaches, so
   a program of many modules had them parsed, and what they use of the templates instantiated, once for each. The objects are
-  the same with it, and no key holds it. Not for a program under a host, whose headers' macros other modules would see.
+  the same with it, and no key holds it. A module's header that
+  reaches a host's is not among them, as its macros would be seen by other modules.
 - **The longest compiles begin first** (`Jobs`: by the size of the source), as one begun last runs alone.
 - **The C++ of a large program is made by several processes** (`Driver.Workers`; more than 1 MB of Python,
   `SNAKEHEAD_WORKERS_FROM`; not on Windows, in the module form, with an import cycle or with `--timings`): after the analyses

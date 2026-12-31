@@ -1515,25 +1515,34 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
               let pch = if shared <> None && Toolchain.pch_object t "" <> None then None else pch in
               Some (name, file, engine, key (Summary.digest h :: Summary.digest c :: Printf.sprintf "engine %b" engine :: deps_of (closure name)), pch, shared)) module_files in
         let obj_of_file file = o (Filename.remove_extension (Filename.basename file)) in
-        (* the program's headers precompiled, where the units to compile read enough of them (not a host's headers, whose macros
-           other modules' units would see) *)
-        let sizes = Hashtbl.create 64 in
-        List.iter (fun (n, h, _) -> Hashtbl.replace sizes n (String.length h)) g.headers;
+        (* the program's headers precompiled, where the units to compile read enough of them. Not one that includes a host's
+           header, itself or by a module it imports: its macros would be seen by units of modules that do not import it *)
+        let sizes = Hashtbl.create 64 and has_host = Hashtbl.create 64 in
+        let generated = Hashtbl.create 64 in
+        List.iter (fun (n, _, _) -> Hashtbl.replace generated (n ^ ".hpp") ()) g.headers;
+        List.iter (fun (n, h, _) ->
+            Hashtbl.replace sizes n (String.length h);
+            let of_host l = match String.split_on_char '"' l with
+              | [ inc; file; _ ] when String.trim inc = "#include" -> not (Hashtbl.mem generated file || String.starts_with ~prefix:"snakehead/" file)
+              | _ -> false in
+            if List.exists of_host (String.split_on_char '\n' h) then Hashtbl.replace has_host n ()) g.headers;
         let size n = Option.value (Hashtbl.find_opt sizes n) ~default:0 in
+        let precompiled n = Hashtbl.mem sizes n && not (List.exists (Hashtbl.mem has_host) (n :: closure n)) in
         let theirs (name, file, engine, key, pch, shared) =
           Option.is_some pch && shared = None && not engine
           && not (let obj = obj_of_file file in up_to_date obj key && deps_current obj) && Hashtbl.mem sizes name in
         let read = List.fold_left (fun n ((name, _, _, _, _, _) as u) ->
-            if theirs u then List.fold_left (fun n m -> n + size m) n (List.sort_uniq compare (name :: closure name)) else n) 0 units in
-        if Option.is_some project.main || project.sources <> [] || g.header_dirs <> [] || host_includes <> [] then ()
-        else begin
+            if theirs u then List.fold_left (fun n m -> if precompiled m then n + size m else n) n (List.sort_uniq compare (name :: closure name)) else n) 0 units in
+        if read >= program_pch_from then begin
           let listed = Hashtbl.create 64 and headers = ref [] in
           let rec list n = if not (Hashtbl.mem listed n) then begin
               Hashtbl.replace listed n ();
               List.iter list (Option.value (List.assoc_opt n g.imports) ~default:[]);
-              match List.find_opt (fun (m, _, _) -> m = n) g.headers with Some (_, h, _) -> headers := (n, h) :: !headers | None -> ()
+              match List.find_opt (fun (m, _, _) -> m = n) g.headers with
+              | Some (_, h, _) when precompiled n -> headers := (n, h) :: !headers
+              | _ -> ()
             end in
-          if read >= program_pch_from then List.iter (fun (n, _, _) -> list n) g.headers;
+          List.iter (fun (n, _, _) -> list n) g.headers;
           match program_pch t ~runtime ~defines:project.defines ~dir ~program:g.program ~base:pch ~read ~headers:(List.rev !headers) with
           | Some (p, jobs) -> whole_pch := Some p; jobs_rev := List.rev_append jobs !jobs_rev
           | None -> ()
