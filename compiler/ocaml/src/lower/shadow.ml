@@ -500,17 +500,15 @@ type flow = { leave : Names.t; brk : Names.t; cont : Names.t }  (* what is read 
 
 let live_needed ~(params : string list) ~(names : string -> bool) (body : C.stmt list) =
   let need = ref Names.empty in
-  let words : (string, Names.t) Hashtbl.t = Hashtbl.create 64 in
   let is_word c = match c with 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '_' -> true | _ -> false in
-  let named s = if names s then Names.singleton s else Names.empty in
-  let words_of s =
-    if String.for_all is_word s then named s
-    else match Hashtbl.find_opt words s with
-      | Some w -> w
-      | None ->
-        let w = String.fold_left (fun (acc, b) c -> if is_word c then (acc, b ^ String.make 1 c) else ((if b = "" then acc else b :: acc), "")) ([], "") s in
-        let w = List.fold_left (fun acc x -> Names.union acc (named x)) Names.empty (snd w :: fst w) in
-        Hashtbl.replace words s w; w in
+  let split s =
+    if String.for_all is_word s then [ s ]
+    else
+      let acc = ref [] and from = ref 0 in
+      let upto i = if i > !from then acc := String.sub s !from (i - !from) :: !acc in
+      String.iteri (fun i c -> if not (is_word c) then (upto i; from := i + 1)) s;
+      upto (String.length s);
+      !acc in
   (* a name bound to a part of what another holds (auto& x = v): who reads it reads that *)
   let bound : (string, C.expr list) Hashtbl.t = Hashtbl.create 8 in
   let binding n = List.map String.trim (String.split_on_char ',' (String.sub n 1 (String.length n - 2))) in
@@ -525,33 +523,34 @@ let live_needed ~(params : string list) ~(names : string -> bool) (body : C.stmt
      | _ -> ());
     List.iter note (sub_stmts x) in
   List.iter note body;
-  let rec reads scope (e : C.expr) =
-    match e with
-    | C.Id s ->
-      let w = if opaque s then scope else words_of s in
-      let w = if of_this s && names "this" then Names.add "this" w else w in
-      if Hashtbl.length bound = 0 then w
-      else if String.for_all is_word s then through scope [ s ] s w
-      else List.fold_left (fun w b -> if mentions b s then through scope [ b ] b w else w) w (Hashtbl.fold (fun b _ l -> b :: l) bound [])
-    | C.Line _ | C.Rows _ -> Names.empty
-    | C.Call (g, xs) -> List.fold_left (fun acc x -> Names.union acc (reads scope x)) (reads scope g) xs
-    | C.Bin (_, a, b) | C.Index (a, b) -> Names.union (reads scope a) (reads scope b)
-    | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> reads scope a
-    | C.Cond (a, b, c) -> Names.union (reads scope a) (Names.union (reads scope b) (reads scope c))
-    | C.Braced (_, xs) -> List.fold_left (fun acc x -> Names.union acc (reads scope x)) Names.empty xs
-  and through scope path b w =
-    List.fold_left (fun w es ->
-        List.fold_left (fun w e ->
-            let rec ids (e : C.expr) = match e with
-              | C.Id s when List.mem s path -> Names.empty
-              | C.Id s when Hashtbl.mem bound s -> through scope (s :: path) s (words_of s)
-              | C.Id _ | C.Line _ | C.Rows _ -> reads scope e
-              | C.Call (g, xs) -> List.fold_left (fun acc x -> Names.union acc (ids x)) (ids g) xs
-              | C.Bin (_, a, b) | C.Index (a, b) -> Names.union (ids a) (ids b)
-              | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> ids a
-              | C.Cond (a, b, c) -> Names.union (ids a) (Names.union (ids b) (ids c))
-              | C.Braced (_, xs) -> List.fold_left (fun acc x -> Names.union acc (ids x)) Names.empty xs in
-            Names.union w (ids e)) w es) w (Hashtbl.find_all bound b) in
+  let rec texts acc (e : C.expr) = match e with
+    | C.Id s -> s :: acc
+    | C.Line _ | C.Rows _ -> acc
+    | C.Call (g, xs) -> List.fold_left texts (texts acc g) xs
+    | C.Bin (_, a, b) | C.Index (a, b) -> texts (texts acc a) b
+    | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> texts acc a
+    | C.Cond (a, b, c) -> texts (texts (texts acc a) b) c
+    | C.Braced (_, xs) -> List.fold_left texts acc xs in
+  (* what a text reads, and all that is reached from it by the bindings: the names, and whether any of it is opaque *)
+  let read : (string, Names.t * bool) Hashtbl.t = Hashtbl.create 64 in
+  let read_by s = match Hashtbl.find_opt read s with
+    | Some r -> r
+    | None ->
+      let seen = Hashtbl.create 8 and found = ref Names.empty and unknown = ref false in
+      let rec text s =
+        if opaque s then unknown := true;
+        if of_this s && names "this" then found := Names.add "this" !found;
+        List.iter (fun w ->
+            if not (Hashtbl.mem seen w) then begin
+              Hashtbl.replace seen w ();
+              if names w then found := Names.add w !found;
+              List.iter (fun es -> List.iter text (List.fold_left texts [] es)) (Hashtbl.find_all bound w)
+            end) (split s) in
+      text s;
+      Hashtbl.replace read s (!found, !unknown);
+      (!found, !unknown) in
+  let reads scope e =
+    List.fold_left (fun acc s -> let found, unknown = read_by s in Names.union acc (if unknown then Names.union scope found else found)) Names.empty (texts [] e) in
   let all_reads scope es = List.fold_left (fun acc e -> Names.union acc (reads scope e)) Names.empty es in
   let keep s = need := Names.union !need s in
   (* (a name declared where one outside has it already is another: what is read may be that one) *)
@@ -585,9 +584,9 @@ let live_needed ~(params : string list) ~(names : string -> bool) (body : C.stmt
       let l = Names.union held r in
       if List.exists collects es then keep l;
       l in
-    let loop first =
-      (* (twice: what one round reads is read after the round before) *)
-      first (first Names.empty) in
+    (* what the next round of the loop reads of the names outside it (as if none were assigned first: one walk of a body, and not
+       two at each level of the loops in it) *)
+    let round () = Names.inter scope (inside scope x) in
     match x.st with
     | C.Decl (_, n, _) -> own (kill scope n after)
     | C.ExprS (C.Bin ("=", C.Id n, r)) when names n && not (Names.mem n (reads scope r)) ->
@@ -606,25 +605,20 @@ let live_needed ~(params : string list) ~(names : string -> bool) (body : C.stmt
     | C.Check (c, s) -> head [ c ] (Names.union (stmt f scope s after) after)
     | C.Block a -> block f scope a after
     | C.While (c, a) ->
-      loop (fun again -> head [ c ] (Names.union after (block { f with brk = after; cont = Names.union again after } scope a (Names.union again after))))
+      let again = Names.union after (round ()) in
+      head [ c ] (Names.union again (block { f with brk = after; cont = again } scope a again))
     | C.For (h, a) ->
-      let fixed = Names.union after (all_reads scope [ h.fcond; h.fstep ]) in
-      let l = loop (fun again ->
-          let again = Names.union again fixed in
-          let l = Names.union fixed (block { f with brk = after; cont = again } scope a again) in
-          if List.exists collects [ h.fcond; h.fstep ] then keep l;
-          l) in
+      let again = Names.union (Names.union after (round ())) (all_reads scope [ h.fcond; h.fstep ]) in
+      let l = Names.union again (block { f with brk = after; cont = again } scope a again) in
+      if List.exists collects [ h.fcond; h.fstep ] then keep l;
       let l = if h.ftype <> None then kill scope h.fvar l else l in
       let r = reads scope h.fstart in
       if collects h.fstart then keep (Names.union l r);
       Names.union l r
     | C.ForEach (_, n, r, a) ->
       let scope' = if names n then Names.add n scope else scope in
-      let fixed = Names.union after (reads scope r) in
-      let l = loop (fun again ->
-          let again = Names.union again fixed in
-          let l = block { f with brk = after; cont = again } scope' a again in
-          Names.union fixed (kill scope n l)) in
+      let again = Names.union (Names.union after (round ())) (reads scope r) in
+      let l = Names.union again (kill scope n (block { f with brk = after; cont = again } scope' a again)) in
       if collects r then keep l;
       l
     | C.Switch _ | C.TryGuard _ | C.WithGuard _ ->
