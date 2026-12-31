@@ -436,7 +436,7 @@ class Emitter:
             raise Refused(f"{sh.inst.op} of 8 bits")
         a = f.args[n]
         if kind == STORE:
-            self.store(a[0], a[1])
+            self.store(a[0], a[1], self.a.offset.get(n, 0))
             return
         if not sh.results:
             raise Refused(sh.inst.op)
@@ -521,20 +521,20 @@ class Emitter:
         elif kind == ITOP or kind == PTOI:
             self.move(w, self.source(a[0]), False)
         elif kind == LOAD:
-            base = self.int_register(a[0], RAX)
+            base, offset = self.int_register(a[0], RAX), self.a.offset.get(n, 0)
             if floats:
-                asm.at_(0xF2, 0, TWO | 0x10, w, base, 0)
+                asm.at_(0xF2, 0, TWO | 0x10, w, base, offset)
             elif sh.bits == 8:
-                asm.at_(0, 0, TWO | 0xB6, w, base, 0)
+                asm.at_(0, 0, TWO | 0xB6, w, base, offset)
             else:
-                asm.at_(0, 8, 0x8B, w, base, 0)
+                asm.at_(0, 8, 0x8B, w, base, offset)
         elif kind == ADDR:
             self.address(a, sh.plan, w)
         else:
             raise Refused(f"the instruction {sh.inst.op}")
         self.move(to, w, floats)
 
-    def store(self, x: int, p: int) -> None:
+    def store(self, x: int, p: int, offset: int) -> None:
         asm = self.asm
         base = self.int_register(p, R11)
         t = self.f.type[x]
@@ -542,11 +542,11 @@ class Emitter:
             q = self.float_place(x)
             r = q if 0 <= q < 16 else X1
             asm.movsd(r, q)
-            asm.at_(0xF2, 0, TWO | 0x11, r, base, 0)
+            asm.at_(0xF2, 0, TWO | 0x11, r, base, offset)
         elif t == T_I8:
-            asm.at_(0, 0, 0x88, self.int_register(x, RAX), base, 0, True)
+            asm.at_(0, 0, 0x88, self.int_register(x, RAX), base, offset, True)
         else:
-            asm.at_(0, 8, 0x89, self.int_register(x, RAX), base, 0)
+            asm.at_(0, 8, 0x89, self.int_register(x, RAX), base, offset)
 
     def address(self, a: list[int], plan: list[int], w: int) -> None:
         """A path of fields and indexes: what is constant is summed, each index is scaled and added."""
@@ -554,6 +554,9 @@ class Emitter:
         f = self.f
         offset = plan[0]
         base = self.int_register(a[0], RAX)
+        if len(plan) == 2 and plan[1] in [1, 2, 4, 8] and f.what[a[1]] != INT and self.shapes.bits[f.type[a[1]]] == 64:
+            asm.lea_scaled(w, base, self.int_register(a[1], R11), [1, 2, 4, 8].index(plan[1]), offset)
+            return
         for k in range(1, len(plan)):
             i, size = a[k], plan[k]
             if f.what[i] == INT:

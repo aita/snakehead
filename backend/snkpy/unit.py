@@ -53,7 +53,7 @@ for number in [LSETF, LSETB, *range(EQI, GEF + 1), *range(JFEQI, JFGEF + 1)]:
 HELPED = [False] * 256
 for number in [NEW, NEWLIST, NEWTUP, NEWDICT, STRLEN, SGET, CONCAT, STRMUL, SLICE, SIN, JOIN, TOSTR, REPR, FIXED, LSLICE, EQS, NES, LTS, LES, GTS, GES]:
     HELPED[number] = ALLOWED[number] = True
-for number in [DLEN, DGET, DSET, DIN, LIN, ISINST, POWI, POWF, FDIVF, MODF, PARSEI, PARSEF, F2I, ABSI, CALLN, FUNC, BIND, BINDV]:
+for number in [DLEN, DGET, DSET, DIN, LIN, ISINST, POWI, POWF, FDIVF, MODF, PARSEI, PARSEF, F2I, CALLN, FUNC, BIND, BINDV]:
     HELPED[number] = ALLOWED[number] = True
 
 # dynamic operations (runtime/include/snakehead/dynamic.hpp, Op)
@@ -61,7 +61,7 @@ D_IS, D_ISNOT, D_NEG, D_TRUTH, D_GETATTR, D_SETATTR, D_METHOD, D_CALL, D_SETITEM
 UNBOUND = 4  # the word of a local of dynamic code that is not set yet
 FLOAT_READERS = [*range(ADDF, DIVF + 1), *range(EQF, GEF + 1), *range(JFEQF, JFGEF + 1), NEGF, ABSF, POWF, FDIVF, MODF, F2I, LSETF, LAPPENDF]
 # the VM's variables that the code reads and writes, in the order in which the VM gives their addresses
-for number in [CALL, CALLV, CALLF, RET, RET0]:
+for number in [CALL, CALLV, CALLF, RET, RET0, ABSI]:
     ALLOWED[number] = True
 PLACES = ["vm.interrupt", "vm.to_step", "vm.fails", "vm.count", "vm.marking", "vm.words", "vm.last", "vm.nframes", "vm.frame_last", "vm.regs_end", "vm.regs_used", "vm.do", "vm.do_apart", "vm.unit_last", "vm.left", "vm.loop", "vm.unbox", "vm.shade", "vm.eqt", "vm.str", "vm.dyn", "vm.target", "vm.param", "vm.box", "vm.epoch", "vm.function", "vm.dyn_changes", "vm.closed", "vm.outside", "vm.records"]
 INTERRUPT, TO_STEP, FAILS, COUNT, MARKING, WORDS, LAST, NFRAMES, FRAME_LAST, REGS_END, REGS_USED, DO, DO_APART, UNIT_LAST, LEFT, THIS, UNBOXES, SHADE, EQUAL, TEXT, DYNAMIC, TARGET, PARAM, BOXES, EPOCH, FN_TYPE, DYN_CHANGES, CLOSED, OUTSIDE, RECORDS = range(30)
@@ -137,6 +137,7 @@ class Unit(Front):
         self.calls = False  # it calls another unit
         self.cold: list[int] = []  # the ways to a call that the VM makes, each with the function
         self.other = -1  # the function that may have refused what it was given
+        self.loops: list[bool] = []  # by pc: a loop's head
         self.catches = 0  # how many values of the function around it a function value of it holds: whoever calls it puts them behind the parameters
         self.general = False  # an operation of Anys whose types were not told may be the VM's: there is no more to learn
         self.wants_general = False  # ... and there is one
@@ -291,6 +292,8 @@ class Unit(Front):
             t = self.f.code[pc + 1] & 0x3FFFFFFF
             if not self.simple(t) and not (self.image.types[t][0] == im.OPT and self.simple(self.image.types[t][1])) and not self.asks_eqt(pc):
                 raise Refused("whether two objects are equal")
+        elif op == ABSI:
+            self.regs[a] = K_SMALL
         elif HELPED[op]:
             self.helped(pc)
             if WRITES[op]:
@@ -1076,6 +1079,10 @@ class Unit(Front):
         elif op == DIVI:
             x = self.number(self.get(b), self.read(b, self.k.int), True)
             self.env[a] = self.checked("py::float::div", [x, self.number(self.get(c), self.read(c, self.k.int), True)])
+        elif op == ABSI:
+            x = self.read(b, self.k.int)
+            y = self.tried("py::int::sub", [self.small(0), x])
+            self.env[a] = self.core("select", [self.op("py::int::fast_lt", [x, self.small(0)])[0], y, x])
         elif op == TRUTH:
             x = self.op("py::list::len", [self.read(b, self.k.ref)])[0] if self.truth_of(pc) == 1 else self.as_word(b)
             self.env[a] = self.core("set", [x, self.b.number(T_I64, 0)])
@@ -1843,6 +1850,13 @@ class Unit(Front):
         self.decode()
         self.flow.at, self.flow.starts = self.at, self.starts
         self.liveness()
+        self.loops = [False] * (len(self.f.code) + 1)
+        for s in self.starts:
+            last = self.block(s)[-1]
+            to = self.jump(last)
+            # (the end of a body that was put in leads back up to behind the call, and is no loop)
+            if 0 <= to <= last and not (self.f.regions and self.f.region(last) != self.f.region(to)):
+                self.loops[to] = True
         self.find_twins()
         self.find_loop()
         first = [self.kind_now(r) for r in range(self.f.nregs)]
@@ -1900,7 +1914,7 @@ class Unit(Front):
 
     def fill(self, s: int) -> None:
         pcs = self.block(s)
-        if self.headed[s]:
+        if self.loops[s]:
             self.pc = s
             self.poll(s)
         for pc in pcs:
@@ -2279,7 +2293,7 @@ class Session:
                     continue
                 self.recorded = u.recorded
                 self.form_ = u.form_number(func) if head < 0 else 0
-                self.small = not u.calls and not any(u.headed)
+                self.small = not u.calls and not any(u.loops)
                 return [u.way_in(), f] + (u.for_any() if self.serves[number] else []) if head < 0 else [f]
             except Refused as e:
                 self.said = str(e)

@@ -27,6 +27,8 @@ from snkbe.table import Table
 from snkbe.thread import THREAD
 from snkbe.ty import CODE, DATA
 
+NEUTRAL = [ADD, SUB, OR, XOR, SHL, ASHR, LSHR, PTRADD]
+
 # what a value is
 MADE, INT, FLOAT, SYM = 0, 1, 2, 3
 
@@ -165,6 +167,11 @@ class Flat:
             r = self.fold(sh, args)
             if r >= 0:
                 return r
+        if len(args) == 2 and not self.plain and sh.kind in NEUTRAL:  # x + 0, x | 0 and their like
+            if self.what[args[1]] == INT and self.num[args[1]] == 0:
+                return args[0]
+            if sh.kind != PTRADD and sh.kind != SUB and self.what[args[0]] == INT and self.num[args[0]] == 0 and sh.kind not in [SHL, ASHR, LSHR]:
+                return args[1]
         n = self.inst(s, args)
         out = -1
         for t in sh.results:

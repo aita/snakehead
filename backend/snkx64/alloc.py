@@ -8,8 +8,8 @@ the loop; what a loop reads and does not write lives to its end, by liveness.
 
 from __future__ import annotations
 
-from snkbe.flat import MADE, Flat
-from snkbe.shape import CALL, RET
+from snkbe.flat import INT, MADE, Flat
+from snkbe.shape import CALL, LOAD, PTRADD, RET, STORE
 from snkx64.asm import *
 
 
@@ -42,9 +42,58 @@ class Allocation:
         self.slots = 0
         self.todo: list[int] = []
         self.used = [False] * 16  # callee-saved registers
+        self.offset: dict[int, int] = {}  # by load or store: how far behind its address, which is what a constant was added to
+        self.fold()
         self.arrange()
         self.live()
         self.scan()
+
+    # ---- addresses
+
+    def fold(self) -> None:
+        """An address that is another and a constant is worked out where it is read or written, by the instruction itself."""
+        f = self.f
+        base: dict[int, int] = {}
+        far: dict[int, int] = {}
+        for b in self.graph.order:
+            for n in f.insts[b]:
+                kind = f.shapes.all[f.shape[n]].kind
+                a = f.args[n]
+                if kind == PTRADD:
+                    p, k = f.find(a[0]), f.find(a[1])
+                    if f.what[p] == MADE and f.what[k] == INT:
+                        at = f.num[k] + far.get(p, 0)
+                        if -(1 << 30) <= at < 1 << 30:
+                            base[f.first[n]], far[f.first[n]] = base.get(p, p), at
+                elif kind == LOAD or kind == STORE:
+                    i = 0 if kind == LOAD else 1
+                    p = f.find(a[i])
+                    if p in base:
+                        f.args[n] = [base[p]] if i == 0 else [a[0], base[p]]
+                        self.offset[n] = far[p]
+        # (what only they had read)
+        read: dict[int, bool] = {}
+        for b in reversed(self.graph.order):
+            e = f.edges[f.insts[b][-1]]
+            for i in range(e, e + f.ways_out(b)):
+                for v in f.given[i]:
+                    read[f.find(v)] = True
+        for b in self.graph.order:
+            for n in f.insts[b]:
+                if f.first[n] not in base:
+                    for v in f.args[n]:
+                        read[f.find(v)] = True
+        for b in reversed(self.graph.order):
+            left: list[int] = []
+            for n in reversed(f.insts[b]):
+                r = f.first[n]
+                if r in base and f.shapes.all[f.shape[n]].kind == PTRADD:
+                    if r not in read:
+                        continue
+                    read[f.find(f.args[n][0])] = True
+                left.append(n)
+            left.reverse()
+            f.insts[b] = left
 
     # ---- the order
 
