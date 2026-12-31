@@ -14,6 +14,9 @@ let rewrites : Rewrite.t list = [ Inline.rewrite; Simplify.rewrite; Literals.rew
 (* The rewrites left out, by name. Lifetime: the process; the command sets it (configure). *)
 let off : string list ref = ref []
 
+(* What a development build leaves out that says nothing of it *)
+let in_development = [ Inline.rewrite.name ]
+
 (* (the quick copies of loops are made by the lowering: Lowering.Quick) *)
 let quick = "quick"
 (* (what fails into a clause that cannot tell is a jump: made by the back ends, Semantic.Quiet) *)

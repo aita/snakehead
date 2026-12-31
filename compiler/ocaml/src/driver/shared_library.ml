@@ -12,7 +12,7 @@ let left_out n =
     [ "pickle"; "importlib"; "_snakehead_derive"; "_snakehead_load"; "_snakehead_path"; "_snakehead_pickle"; "_snakehead_plain"; "_given_files"; "_given_subprocess"; "_given_tools"; "_given_urls"; "nofiles";
       "snakehead_test"; "snakehead_system_build" ]
 
-let threaded = [ "threading"; "queue"; "concurrent.futures" ]
+(* (each that imports threading, or comes to it by what it imports, is one of a program with threads: [modules]) *)
 (* (imported by those alone) *)
 let parts = [ "concurrent"; "concurrent.futures._base"; "concurrent.futures.thread" ]
 
@@ -28,15 +28,24 @@ let modules (k : kind) =
       (List.sort compare (Array.to_list (Sys.readdir d))) in
   let all = files "" dir in
   (* a module that is dynamic code, or comes to one by what it imports: with it a program has dynamic code *)
-  let known = Hashtbl.create 64 in
   (* (an import of a.b loads a) *)
   let rec packages n = n :: match String.rindex_opt n '.' with Some k -> packages (String.sub n 0 k) | None -> [] in
-  let rec dynamic n = match Hashtbl.find_opt known n, List.assoc_opt n all with
+  let sources = Hashtbl.create 64 in
+  let reading n path = match Hashtbl.find_opt sources n with
+    | Some x -> x
+    | None ->
+      let source = Syntax.Parse.read_file path in
+      let x = (source, Syntax.Parse.module_ source) in
+      Hashtbl.replace sources n x; x in
+  (* whether [is], of its source, holds of a module or of one that it comes to *)
+  let comes_to is =
+    let known = Hashtbl.create 64 in
+    let rec found n = match Hashtbl.find_opt known n, List.assoc_opt n all with
     | Some d, _ -> d
     | None, None -> false
     | None, Some path ->
       Hashtbl.replace known n false;
-      let source = Syntax.Parse.read_file path in
+      let source, tree = reading n path in
       let rec imports (s : Syntax.Ast.stmt) = (match s.s with
           | Import names -> List.map (fun (a : Syntax.Ast.alias) -> a.aname) names
           | ImportFrom (m, names, level) ->
@@ -47,10 +56,12 @@ let modules (k : kind) =
           | FunctionDef f -> List.concat_map imports f.body
           | ClassDef c -> List.concat_map imports c.cbody
           | _ -> []) @ List.concat_map (List.concat_map imports) (Syntax.Ast_walk.blocks s) in
-      let d = Semantic.Dynamic.is_dynamic_source source || List.exists dynamic (List.concat_map packages (List.concat_map imports (Syntax.Parse.module_ source).body)) in
+      let d = is n source || List.exists found (List.concat_map packages (List.concat_map imports tree.body)) in
       Hashtbl.replace known n d; d in
+    found in
+  let dynamic = comes_to (fun _ source -> Semantic.Dynamic.is_dynamic_source source) and threaded = comes_to (fun n _ -> n = "threading") in
   List.filter_map (fun (n, _) ->
-      if left_out n || List.mem n parts || (List.mem n threaded && not k.threads) || ((not k.dynamic) && List.exists dynamic (packages n)) then None else Some n) all
+      if left_out n || List.mem n parts || ((not k.threads) && List.exists threaded (packages n)) || ((not k.dynamic) && List.exists dynamic (packages n)) then None else Some n) all
 
 (* The library's first module. Its class does what any class of a user's may do where the library's code meets one: as a type argument, as
    what conforms to a Protocol. Each method keeps what it is given, calls what is not known and raises what it likes *)
@@ -168,6 +179,7 @@ let make (k : kind) dir =
   let tree = Syntax.Parse.module_ text in
   Semantic.Front.given := (fun f -> if f = root then Some (text, tree) else None);
   Semantic.Library_apart.building := true;
+  Opt.off := Opt.in_development;
   (* (of the library: nothing to mend for who builds) *)
   Syntax.Diag.warning_view := (fun _ -> None);
   let g = Build.generate ~project:Semantic.Project.empty root in

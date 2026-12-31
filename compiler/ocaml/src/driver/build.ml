@@ -406,6 +406,8 @@ let map_of smap n =
       if !on then (Buffer.add_string b l; Buffer.add_char b '\n')) (String.split_on_char '\n' smap);
   Buffer.contents b
 
+let generic_containers = [ "heapq"; "bisect"; "collections" ]
+
 (* [g], a development build's, with the C++ of its standard modules that every program shares (Library_files) in place of its own,
    wherever that has all that this program's would have: whatever is not declared there, or declared otherwise, a method that a
    class of the program's overrides among them, keeps the module's C++ for this program, and with it that of each module that
@@ -429,6 +431,9 @@ let take_shared ~root_dir (lib : Library_files.t) (g : generated) =
             List.iter (fun l -> Hashtbl.replace there l ()) (Library_files.lines (Option.value (Library_files.file lib n ".declared") ~default:""));
             Option.iter (fun l -> ignore (keep n l)) (List.find_opt (fun l -> not (Hashtbl.mem there l)) here)) (List.assoc_opt n g.declared);
         if List.assoc_opt n lib.members <> List.assoc_opt n g.owners then ignore (keep n "its import cycle is another")) std;
+  (* (containers of items of any type, whose loops are 13 to 37% slower in the shared text: where the program itself imports them) *)
+  List.iter (fun (m, imports) ->
+      if not (Hashtbl.mem std m) then List.iter (fun n -> if List.mem n generic_containers && Hashtbl.mem std n then ignore (keep n "the program uses it, and its own is faster")) imports) g.imports;
   let rec spread () =
     let more = Hashtbl.fold (fun n () more ->
         let bad d = Hashtbl.mem own d || (not (Hashtbl.mem std d) && needs_c d) in
@@ -484,7 +489,7 @@ let library_setting () = Sys.getenv_opt "SNAKEHEAD_LIBRARY_SHARED"
 let may_share ~modules (project : Semantic.Project.t) =
   library_setting () <> Some "0" && not modules && project.main = None && project.runner = None && project.entry = None && project.register = Reg_none
   && !Syntax.Int_mode.bigint && !Syntax.Int_mode.eager_free && not !Syntax.Int_mode.assert_ranges && not !Semantic.Relations.host_threads
-  && !Semantic.Context.test_names = None && !Opt.off = [] && (match Semantic.Value_classes.setting () with None | Some "check" -> true | Some _ -> false)
+  && !Semantic.Context.test_names = None && !Opt.off = Opt.in_development && (match Semantic.Value_classes.setting () with None | Some "check" -> true | Some _ -> false)
   && Sys.getenv_opt "SNAKEHEAD_SHADOW_STACK" = None && not !Semantic.Ffi.web && not (Semantic.Project.has_host project) && Semantic.Project.has_files project
 
 (* [generate] for such a program: its own C++, the library's shared *)

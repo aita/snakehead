@@ -52,7 +52,7 @@ send its checked trees back, which takes longer than the 0.36 s.
 | standard modules' objects that dev builds of 1,023 programs of the tests compiled, by four checkouts | 1,892, now 783 |
 | of 111 programs that import something, those whose standard modules are all shared | 101 |
 | are-we-fast-yet in dev, 12 programs | the same on average, 6% slower at worst (Havlak) |
-| `bench/stdlib` in dev, 102 operations | 1% slower on average. Generic containers are 13 to 37% slower in loops of nothing else: `heapq`, `bisect`, `deque.append`, `ChainMap.get`. Their items may be of any class, whose methods may raise |
+| `bench/stdlib` in dev, 102 operations | 1% slower on average. Generic containers are 13 to 37% slower in loops of nothing else: `heapq`, `bisect`, `deque.append`, `ChainMap.get`. Their items may be of any class, whose methods may raise. So a program that imports `heapq`, `bisect` or `collections` itself has its own C++ of them |
 | the four texts | 35 s to make, together; 51 MB, not compressed |
 | a second program with `re`: in the compiler | over 1 s as before: the criterion of step 4 (0.3 s) is **not met**, as its analyses still take the library with it |
 | the first dev build that uses a module | slower, as said in section 7: 15.9 s in place of 9.0 for `re` and `json`; after `prebuild --objects` (some 5 minutes) 3.3 s |
