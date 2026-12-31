@@ -2867,18 +2867,6 @@ let claims_and_rules (p : program) =
   fn_raises := List.map (fun (t, rs) -> (t, settled rs)) !fn_raises;
   converting := false
 
-(* The allocations again, with what is known over the whole program: an int that no function alone shows to be small may be
-   (`n - 1` of a parameter that is given small ints), and one that makes none, nor calls what does, needs no frame of roots and no
-   safe point. For the lowering alone: the claims and the messages are judged without, so that they do not turn on a program's
-   other modules. After Field_ranges, on the bodies that are lowered; a site only ever goes. *)
-let allocations_again (w : whole) (p : program) =
-  let funcs = program_funcs p and meths = program_meths p in
-  whole := Some w;
-  Bodies.reset ranges_cache;
-  List.iter (fun (f : func) -> if f.extern = None && f.body <> [] then f.unsafe <- None) funcs;
-  List.iter (fun (m : meth) -> if m.mhost = None && m.mbody <> [] then m.munsafe <- None) meths;
-  allocations funcs meths
-
 (* The effects report (snakehead check --effects): one line per function and method, with what
    the two claims (SPEC.md 4.5) would find: "noraise" or what it may raise, "noalloc" or the first
    site that allocates. It leaves RecursionError and KeyboardInterrupt out, as @noraise does:
@@ -2953,3 +2941,16 @@ let find_stops funcs meths =
           if not (Hashtbl.mem stopping (meth_key m)) && body m.mbody callees then (Hashtbl.replace stopping (meth_key m) (); again := true)) meths
     done
   end
+
+(* The allocations again, with what is known over the whole program: an int that no function alone shows to be small may be
+   (`n - 1` of a parameter that is given small ints), and one that makes none, nor calls what does, needs no frame of roots and no
+   safe point. For the lowering alone: the claims and the messages are judged without, so that they do not turn on a program's
+   other modules. After Field_ranges, on the bodies that are lowered; a site only ever goes. *)
+let allocations_again (w : whole) (p : program) =
+  let funcs = program_funcs p and meths = program_meths p in
+  whole := Some w;
+  Bodies.reset ranges_cache;
+  List.iter (fun (f : func) -> if f.extern = None && f.body <> [] then f.unsafe <- None) funcs;
+  List.iter (fun (m : meth) -> if m.mhost = None && m.mbody <> [] then m.munsafe <- None) meths;
+  allocations funcs meths;
+  find_stops funcs meths
