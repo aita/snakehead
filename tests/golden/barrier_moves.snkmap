@@ -143,10 +143,11 @@ f 264 454 61 move_items
 478 103 nodes = chain(9)
 481 104 for r in range(rounds):
 494 105 swap(nodes[r % 9])
-513 106 return sum([node.next.value for node in nodes if node.next is not None]) + (0 if held is None else held.value)
-f 465 529 94 move_from_closure
-532 109 print(move_fields(chain(40), 1500))
-543 110 print(move_items(1500))
-546 111 print(move_from_closure(400))
-f 533 548 1 <module>
-552 109 print(move_fields(chain(40), 1500))
+511 106 total = 0 if held is None else held.value
+513 107 return total + sum([node.next.value for node in nodes if node.next is not None])
+f 465 522 94 move_from_closure
+525 110 print(move_fields(chain(40), 1500))
+536 111 print(move_items(1500))
+539 112 print(move_from_closure(400))
+f 526 541 1 <module>
+545 110 print(move_fields(chain(40), 1500))

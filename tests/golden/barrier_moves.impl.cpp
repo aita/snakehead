@@ -467,7 +467,7 @@ Int move_from_closure(Int rounds)
 
     py::Cell<Node*>* held = py::make<py::Cell<Node*>>();
             SNK_ROOTS(rounds, held, (Node*) node_1, (fn<void(Node*)>) swap, (list<Node*>) nodes,
-                    (py::RangeLoop<true>) r_range_1, (Int) r_big_1, (Int) sum_of_comp,
+                    (py::RangeLoop<true>) r_range_1, (Int) r_big_1, (Int) total, (Int) sum_of_comp,
                     (Node*) node);
     // L95: held: Node | None = Node(1)
     Node* node_1 = py::init_rooted(py::make<Node>(), 1);  SNK_KEEP(node_1); SNK_CHECK_GC(95);
@@ -508,24 +508,17 @@ Int move_from_closure(Int rounds)
         }
     }
             SNK_DROP(swap);
-    // L106: return sum([node.next.value for node in nodes if node.next is not None]) + (0 if held
-    //         is None else held.value)
+    Int total = held->value == none ? Int(0) : held->value->value;  SNK_KEEP(total); SNK_DROP(held);
+    // L107: return total + sum([node.next.value for node in nodes if node.next is not None])
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-    for (Node* node : nodes) {  SNK_KEEP(node); SNK_POLL(106);
+    for (Node* node : nodes) {  SNK_KEEP(node); SNK_POLL(107);
         if (node->next != none) {  SNK_GC();
-            SNK_REQUIRE(py::not_none_attr_ok(node->next, "value"), 106);
+            SNK_REQUIRE(py::not_none_attr_ok(node->next, "value"), 107);
             sum_of_comp = py::own::add<1>(sum_of_comp, py::not_none(node->next)->value);
                     SNK_KEEP(sum_of_comp);
         }
     }
-    Int value_1;
-    if (held->value == none) {
-        value_1 = Int(0);
-    } else {
-        SNK_REQUIRE(py::not_none_attr_ok(held->value, "value"), 106);
-        value_1 = py::not_none(held->value)->value;
-    }
-    return sum_of_comp + value_1;
+    return total + sum_of_comp;
 }
 
 // barrier_moves.py's top, which the initialisation runs.
@@ -533,18 +526,18 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);  SNK_ROOTS((list<Node*>) chain_1);
 
-    // L109: print(move_fields(chain(40), 1500))
+    // L110: print(move_fields(chain(40), 1500))
 
-    list<Node*> chain_1 = barrier_moves::chain(40);  SNK_KEEP(chain_1); SNK_CHECK_GC(109);
+    list<Node*> chain_1 = barrier_moves::chain(40);  SNK_KEEP(chain_1); SNK_CHECK_GC(110);
     Int move_fields_1 = barrier_moves::move_fields(chain_1, 1500);
-            SNK_DROP(chain_1); SNK_CHECK(109);
-    py::print(move_fields_1);  SNK_CHECK_GC(109);
-    // L110: print(move_items(1500))
-    Int move_items_1 = barrier_moves::move_items(1500);  SNK_CHECK(110);
-    py::print(move_items_1);  SNK_CHECK_GC(110);
-    // L111: print(move_from_closure(400))
-    Int move_from_closure_1 = barrier_moves::move_from_closure(400);  SNK_CHECK(111);
-    py::print(move_from_closure_1);  SNK_CHECK_GC(111);
+            SNK_DROP(chain_1); SNK_CHECK(110);
+    py::print(move_fields_1);  SNK_CHECK_GC(110);
+    // L111: print(move_items(1500))
+    Int move_items_1 = barrier_moves::move_items(1500);  SNK_CHECK(111);
+    py::print(move_items_1);  SNK_CHECK_GC(111);
+    // L112: print(move_from_closure(400))
+    Int move_from_closure_1 = barrier_moves::move_from_closure(400);  SNK_CHECK(112);
+    py::print(move_from_closure_1);  SNK_CHECK_GC(112);
 }
 
 // The module's initialisation (barrier_moves.py's top): it runs once, at the first import of the
@@ -562,12 +555,12 @@ void snk_h_init()
     }
 }
 
-// L109: print(move_fields(chain(40), 1500)) print(move_items(1500)) print(move_from_closure(400))
+// L110: print(move_fields(chain(40), 1500)) print(move_items(1500)) print(move_from_closure(400))
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    barrier_moves::snk_h_init();  SNK_CHECK(109);
+    barrier_moves::snk_h_init();  SNK_CHECK(110);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

@@ -481,7 +481,7 @@ class Suite:
                 self.fail(f"{name}.py", f"CPython ({w.returncode}):\n{w.stdout}{w.stderr}\nhere ({g.returncode}):\n{g.stdout}{g.stderr}")
         # what each side takes for granted of the other; and modules that are loaded, or that import one of the program's, before
         # the program has run that itself
-        for name, project, args in [("early_app", "early.toml", []), ("reads_app", "reads.toml", []), *((f"reads_{n}_app", f"reads_{n}.toml", []) for n in ("import", "called", "inside")), ("own_names_app", "own_names.build", []), ("sets_app", "sets.build", []), ("keeps_app", "keeps.build", []), ("std_app", "std.toml", []), ("derive_app", "derive.toml", []), *(("across_app", "across.build", [n]) for n in ACROSS), *(("given_app", "given.toml", [n]) for n in ("iterables", "tables", "functions")),
+        for name, project, args in [("early_app", "early.toml", []), ("reads_app", "reads.toml", []), *((f"reads_{n}_app", f"reads_{n}.toml", []) for n in ("import", "called", "inside")), ("own_names_app", "own_names.toml", []), ("sets_app", "sets.toml", []), ("keeps_app", "keeps.toml", []), ("std_app", "std.toml", []), ("derive_app", "derive.toml", []), *(("across_app", "across.toml", [n]) for n in ACROSS), *(("given_app", "given.toml", [n]) for n in ("iterables", "tables", "functions")),
                                     ("open_all_app", "open_all.toml", ["open_bare", "open_hinted"])]:
             if self.wraps and name == "std_app":   # (it imports decimal, which needs ints of any size)
                 continue
