@@ -22,8 +22,7 @@ import snakehead;
 namespace snk::next_genexp_order {
 
 namespace py = snakehead;
-using py::Generator, py::Int, py::Iterator, py::RuntimeError, py::StopIteration, py::dict, py::list,
-        py::str;
+using py::Generator, py::Int, py::RuntimeError, py::StopIteration, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "next_genexp_order.py";
 
@@ -269,16 +268,15 @@ void main()
             (py::shadow::ErasedWide) held_2, (Int) part_next_7, (Int) pick_1,
             (dict<str, Int>) part_iterable_7, (str) part_default_7, (list<str>) comp_8,
             (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4, (str) part_next_8,
-            (list<Int>) part_iterable_8, (list<Int>) part_iterable_9, (Int) part_default_8,
-            (list<Int>) comp_9, (std::pair<Int, Int>) item94_22,
-            (Iterator<std::pair<Int, Int>>*) generator_1, (py::shadow::ErasedWide) held_5,
-            (Int) part_next_9, (list<Int>) comp_10, (py::shadow::ErasedWide) held_6, (Int) x_6,
-            (str) print_arg2, (str) print_arg3, (list<Int>) comp_11, (list<Int>) fail_list_1,
-            (Int) x_7, (Int) part_next_11, (list<Int>) comp_12, (py::shadow::ErasedWide) held_7,
-            (Int) x_8), ((Int) y, (next_genexp_order::fail_gen*) fail_gen_1, (Int) part_next_12,
-            (list<Int>) comp_13, (py::shadow::ErasedWide) held_8, (Int) x_9,
-            (list<Int>) fail_list_2, (Int) y_2, (Int) part_next_13, (list<double>) comp_14,
-            (py::shadow::ErasedWide) held_9));
+            (list<Int>) part_iterable_8, (Int) part_default_8, (list<Int>) comp_9,
+            (list<Int>) from0_1_item94_22, (list<Int>) from1_1_item94_22,
+            (py::shadow::ErasedWide) held_5, (Int) part_next_9, (list<Int>) comp_10,
+            (py::shadow::ErasedWide) held_6, (Int) x_6, (str) print_arg2, (str) print_arg3,
+            (list<Int>) comp_11, (list<Int>) fail_list_1, (Int) x_7, (Int) part_next_11,
+            (list<Int>) comp_12, (py::shadow::ErasedWide) held_7, (Int) x_8, (Int) y),
+            ((next_genexp_order::fail_gen*) fail_gen_1, (Int) part_next_12, (list<Int>) comp_13,
+            (py::shadow::ErasedWide) held_8, (Int) x_9, (list<Int>) fail_list_2, (Int) y_2,
+            (Int) part_next_13, (list<double>) comp_14, (py::shadow::ErasedWide) held_9));
 
     py::stack<T> t_obj;  SNK_KEEP(t_obj);
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
@@ -450,15 +448,23 @@ void main()
             py::line_arg(pick_1), part_next_8);  SNK_DROP(part_next_8); SNK_CHECK_GC(91);
     // L94: print(next((a for a, c in zip(b.xs, items()) if a == c), total))
     list<Int> part_iterable_8 = b->xs;  SNK_KEEP(part_iterable_8);
-    list<Int> part_iterable_9 = next_genexp_order::items();
-            SNK_KEEP(part_iterable_9); SNK_CHECK(94);
+    list<Int> part_iterable_9 = next_genexp_order::items();  SNK_CHECK(94);
     Int part_default_8 = next_genexp_order::total;  SNK_KEEP(part_default_8);
     list<Int> comp_9;  SNK_KEEP(comp_9);
-    std::pair<Int, Int> item94_22;  SNK_KEEP(item94_22);
-    Iterator<std::pair<Int, Int>>* generator_1 =
-            py::zip_iter(py::iter_list(part_iterable_8), py::iter_list(part_iterable_9));
-            SNK_KEEP(generator_1); SNK_DROP(part_iterable_8, part_iterable_9); SNK_GC();
-    while (generator_1->next(item94_22)) {  SNK_KEEP(item94_22); SNK_GC_POLL(94);
+    list<Int> from0_1_item94_22 = part_iterable_8;
+            SNK_KEEP(from0_1_item94_22); SNK_DROP(part_iterable_8);
+    list<Int> from1_1_item94_22 = part_iterable_9;  SNK_KEEP(from1_1_item94_22);
+    for (std::int64_t k1_item94_22 = 0; k1_item94_22 < std::int64_t{1152921504606846975};
+            k1_item94_22++) {  SNK_GC_POLL(94);
+        if (py::small(k1_item94_22) >= py::len(from0_1_item94_22)) {
+            break;
+        }
+        Int now0_1_item94_22 = from0_1_item94_22.unchecked(k1_item94_22);
+        if (py::small(k1_item94_22) >= py::len(from1_1_item94_22)) {
+            break;
+        }
+        Int now1_1_item94_22 = from1_1_item94_22.unchecked(k1_item94_22);
+        std::pair<Int, Int> item94_22 = std::pair<Int, Int>{now0_1_item94_22, now1_1_item94_22};
         auto held_5 = item94_22;  SNK_KEEP(held_5);
         auto& [a, c] = held_5;
         if (a == c) {
@@ -466,7 +472,7 @@ void main()
             break;
         }
     }
-            SNK_DROP(generator_1, item94_22); SNK_CHECK(94);
+            SNK_DROP(from0_1_item94_22, from1_1_item94_22);
     Int part_next_9 = part_default_8;  SNK_KEEP(part_next_9);
     for (Int part_found_9 : comp_9) {  SNK_POLL(94);
         part_next_9 = part_found_9;  SNK_KEEP(part_next_9);

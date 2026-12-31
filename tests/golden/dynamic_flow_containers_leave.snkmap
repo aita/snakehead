@@ -31,16 +31,16 @@ file itertools.cppm ../../stdlib/itertools.py
 180 114 total = first[0]
 183 115 yield total
 192 116 for element in it:
-264 778 def starmap[A, B, R](function: Callable[[A, B], R], iterable: Iterable[tuple[A, B]], /) -> Iterator[R]:
-321 783 for a, b in iterable:
-324 784 try:
-325 785 made = function(a, b)
+264 781 def starmap[A, B, R](function: Callable[[A, B], R], iterable: Iterable[tuple[A, B]], /) -> Iterator[R]:
+321 786 for a, b in iterable:
+324 787 try:
+325 788 made = function(a, b)
 l 325 332
-333 787 return
+333 790 return
 l 333 334
-335 784 try:
-344 788 yield made
-372 783 for a, b in iterable:
+335 787 try:
+344 791 yield made
+372 786 for a, b in iterable:
 445 458 def _take[T](it: Iterator[T]) -> list[T]:
 452 459 for x in it:
 454 460 return [x]

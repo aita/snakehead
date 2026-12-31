@@ -310,9 +310,9 @@ void main()
             (Int) now9_counted63_28, (Int) asked9_counted63_28, (py::shadow::ErasedWide) held,
             (std::pair<Int, Int>) item65_20, (Iterator<Int>*) tmp_7,
             (Iterator<std::pair<Int, Int>>*) generator_1, (py::shadow::ErasedWide) held_2,
-            (Int) sum_of_comp, (list<Int>) from12_elt, (Int) now11_elt, (Int) asked11_elt,
-            (list<Int>) comp_3, (list<Int>) from14_elt, (Int) now13_elt, (Int) asked13_elt,
-            (list<Int>) comp_4, (list<Int>) from16_elt, (Int) now15_elt, (str) print_arg1);
+            (Int) sum_of_comp, (list<Int>) from13_elt, (Int) now12_elt, (Int) asked12_elt,
+            (list<Int>) comp_3, (list<Int>) from15_elt, (Int) now14_elt, (Int) asked14_elt,
+            (list<Int>) comp_4, (list<Int>) from17_elt, (Int) now16_elt, (str) print_arg1);
 
     map_stop_iteration::nexts();  SNK_CHECK_GC(43);
     Iterator<Int>* g = py::make<map_stop_iteration::inside>(list<Int>{1, 2, 3});  SNK_KEEP(g);
@@ -458,62 +458,62 @@ void main()
                 } else if (how == 7) {
                     // L66: print(sum(map(f, xs)))
                     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-                    list<Int> from12_elt = xs;  SNK_KEEP(from12_elt);
-                    for (Int now11_elt : from12_elt) {  SNK_KEEP(now11_elt); SNK_GC();
+                    list<Int> from13_elt = xs;  SNK_KEEP(from13_elt);
+                    for (Int now12_elt : from13_elt) {  SNK_KEEP(now12_elt); SNK_GC();
                         bool breaking_5 = false;  SNK_POLL(66);
-                        Int asked11_elt;  SNK_KEEP(asked11_elt);
+                        Int asked12_elt;  SNK_KEEP(asked12_elt);
                         SNK_TRY {
-                            Int f_5 = map_stop_iteration::f(now11_elt);  SNK_CHECK(66);
-                            asked11_elt = f_5;  SNK_KEEP(asked11_elt);
+                            Int f_5 = map_stop_iteration::f(now12_elt);  SNK_CHECK(66);
+                            asked12_elt = f_5;  SNK_KEEP(asked12_elt);
                         } SNK_EXCEPT(StopIteration) {
                             breaking_5 = true;
                         } SNK_END_GUARD  py::expect_none_left();
                         if (breaking_5)
                             break;
-                        Int elt_2 = asked11_elt;
+                        Int elt_2 = asked12_elt;
                         sum_of_comp += elt_2;  SNK_KEEP(sum_of_comp);
                     }
-                            SNK_DROP(from12_elt);
+                            SNK_DROP(from13_elt);
                     py::print(sum_of_comp);  SNK_CHECK(66);
                 } else {
                     // L67: print(sorted(map(f, xs)), tuple(filter(p, xs)))
                     list<Int> comp_3;  SNK_KEEP(comp_3);
-                    list<Int> from14_elt = xs;  SNK_KEEP(from14_elt);
-                    for (Int now13_elt : from14_elt) {  SNK_KEEP(now13_elt); SNK_GC();
+                    list<Int> from15_elt = xs;  SNK_KEEP(from15_elt);
+                    for (Int now14_elt : from15_elt) {  SNK_KEEP(now14_elt); SNK_GC();
                         bool breaking_6 = false;  SNK_POLL(67);
-                        Int asked13_elt;  SNK_KEEP(asked13_elt);
+                        Int asked14_elt;  SNK_KEEP(asked14_elt);
                         SNK_TRY {
-                            Int f_6 = map_stop_iteration::f(now13_elt);  SNK_CHECK(67);
-                            asked13_elt = f_6;  SNK_KEEP(asked13_elt);
+                            Int f_6 = map_stop_iteration::f(now14_elt);  SNK_CHECK(67);
+                            asked14_elt = f_6;  SNK_KEEP(asked14_elt);
                         } SNK_EXCEPT(StopIteration) {
                             breaking_6 = true;
                         } SNK_END_GUARD  py::expect_none_left();
                         if (breaking_6)
                             break;
-                        Int elt_3 = asked13_elt;
+                        Int elt_3 = asked14_elt;
                         comp_3.append(elt_3);
                     }
-                            SNK_DROP(from14_elt);
+                            SNK_DROP(from15_elt);
                     comp_3.sort(false);
                     list<Int> comp_4;  SNK_KEEP(comp_4);
-                    list<Int> from16_elt = xs;  SNK_KEEP(from16_elt);
-                    for (Int now15_elt : from16_elt) {  SNK_KEEP(now15_elt); SNK_GC();
+                    list<Int> from17_elt = xs;  SNK_KEEP(from17_elt);
+                    for (Int now16_elt : from17_elt) {  SNK_KEEP(now16_elt); SNK_GC();
                         bool breaking_7 = false;  SNK_POLL(67);
-                        bool asked15_elt;
+                        bool asked16_elt;
                         SNK_TRY {
-                            bool p_2 = map_stop_iteration::p(now15_elt);  SNK_CHECK(67);
-                            asked15_elt = p_2;
+                            bool p_2 = map_stop_iteration::p(now16_elt);  SNK_CHECK(67);
+                            asked16_elt = p_2;
                         } SNK_EXCEPT(StopIteration) {
                             breaking_7 = true;
                         } SNK_END_TRY
                         if (breaking_7)
                             break;
-                        if (asked15_elt) {
-                            Int elt_4 = now15_elt;
+                        if (asked16_elt) {
+                            Int elt_4 = now16_elt;
                             comp_4.append(elt_4);
                         }
                     }
-                            SNK_DROP(from16_elt);
+                            SNK_DROP(from17_elt);
                     py::print(comp_3, py::to_tuple(comp_4));
                             SNK_DROP(comp_3, comp_4); SNK_CHECK(67);
                 }

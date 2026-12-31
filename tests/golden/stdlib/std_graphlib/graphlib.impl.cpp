@@ -142,17 +142,17 @@ void TopologicalSorter::init_(Any graph)
     static constinit const py::dyn::Site site_add_2{"add"};
     Any node = py::dyn::unbound();
     Any predecessors = py::dyn::unbound();
-    // L51: self._node2number = {}
+    // L51: self._snk_node2number = {}
     Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(51);
-    this->_node2number = py::stored<Any>(this, tmp_1);
-    this->_nodes = py::stored<list<Any>>(this, list<Any>::to_fill());
+    this->_snk_node2number = py::stored<Any>(this, tmp_1);
+    this->_snk_nodes = py::stored<list<Any>>(this, list<Any>::to_fill());
             SNK_ROOTS_IN(py::ctx(), this, graph, node, predecessors, tmp_1, (Any) item70_16,
                     (Any) tmp_2, (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held);
 
-    this->_npredecessors = py::stored<list<Int>>(this, list<Int>());
+    this->_snk_npredecessors = py::stored<list<Int>>(this, list<Int>());
 
-    this->_successors = py::stored<list<list<Int>>>(this, list<list<Int>>());
-    this->_given = py::stored<list<list<Any>>>(this, list<list<Any>>());
+    this->_snk_successors = py::stored<list<list<Int>>>(this, list<list<Int>>());
+    this->_snk_given = py::stored<list<list<Any>>>(this, list<list<Any>>());
 
     this->_ready_nodes = py::stored<Optional<list<Any>>>(this, Optional<list<Any>>{py::nothing});
     this->_npassedout = 0;
@@ -165,7 +165,7 @@ void TopologicalSorter::init_(Any graph)
         //          if own:
         //              self.add(node, *predecessors)
         //          else:
-        //              self._add(node, tuple(predecessors))
+        //              self._snk_add(node, tuple(predecessors))
         Any tmp_2 = py::dyn::callmethod(site_items_1, graph, {});  SNK_KEEP(tmp_2); SNK_CHECK(70);
         py::dyn::Loop loop_1 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_1); SNK_CHECK(70);
         while (loop_1.next(item70_16)) {  SNK_KEEP(item70_16);
@@ -178,24 +178,24 @@ void TopologicalSorter::init_(Any graph)
                 Any tmp_3 = py::dyn::method_there(site_add_1, py::box(this));  SNK_CHECK(72);
                 py::dyn::callmethod_spread(site_add_2, tmp_3, {node, predecessors});  SNK_CHECK(72);
             } else {
-                // L74: self._add(node, tuple(predecessors))
+                // L74: self._snk_add(node, tuple(predecessors))
                 Any tmp_4 = py::dyn::run(py::dyn::Op(49), "tuple", {predecessors});  SNK_CHECK(74);
                 tuple_of<Any> tmp_5 = py::dyn::to_tuple(tmp_4);  SNK_CHECK(74);
-                _add(node, tmp_5);  SNK_CHECK(74);
+                _snk_add(node, tmp_5);  SNK_CHECK(74);
             }
         }
                 SNK_KEEP(item70_16); SNK_CHECK(70);
     }
 }
 
-// L76: def _number(self, node: Any) -> int:
-Int TopologicalSorter::_number(Any node)
+// L76: def _snk_number(self, node: Any) -> int:
+Int TopologicalSorter::_snk_number(Any node)
 {
     SNK_LIB_FRAME(Int);
 
     static constinit const py::dyn::Site site_get_1{"get"};
     Any found = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, node, found);
-    found = py::dyn::callmethod(site_get_1, this->_node2number, {node});
+    found = py::dyn::callmethod(site_get_1, this->_snk_node2number, {node});
             SNK_KEEP(found); SNK_CHECK(77);
     if (!found.is_none()) {
         // L79: return int(found)
@@ -203,12 +203,12 @@ Int TopologicalSorter::_number(Any node)
         return tmp_1;
     }
             SNK_DROP(found);
-    std::int64_t n = py::len(this->_nodes).value();
-    py::dyn::setitem(this->_node2number, node, py::box(Int(n)));  SNK_CHECK(81);
-    this->_nodes.append(node);  SNK_DROP(node); SNK_CHECK(82);
-    this->_npredecessors.append(0);
-    this->_successors.append(list<Int>());
-    this->_given.append(list<Any>::to_fill());
+    std::int64_t n = py::len(this->_snk_nodes).value();
+    py::dyn::setitem(this->_snk_node2number, node, py::box(Int(n)));  SNK_CHECK(81);
+    this->_snk_nodes.append(node);  SNK_DROP(node); SNK_CHECK(82);
+    this->_snk_npredecessors.append(0);
+    this->_snk_successors.append(list<Int>());
+    this->_snk_given.append(list<Any>::to_fill());
     return py::small(n);
 }
 
@@ -235,20 +235,20 @@ void TopologicalSorter::add(Any node, tuple_of<Any> predecessors)
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(str("Nodes cannot be added after a call to prepare()"))), 104);
     }
-    _add(node, predecessors);  SNK_CHECK(105);
+    _snk_add(node, predecessors);  SNK_CHECK(105);
 }
 
-// L107: def _add(self, node: Any, predecessors: tuple[Any, ...]) -> None:
-void TopologicalSorter::_add(Any node, tuple_of<Any> predecessors)
+// L107: def _snk_add(self, node: Any, predecessors: tuple[Any, ...]) -> None:
+void TopologicalSorter::_snk_add(Any node, tuple_of<Any> predecessors)
 {
     SNK_LIB_FRAME(void);
 
     Any pred = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, node, predecessors, pred, (Int) number,
                     (Any) _dyn_pred_113_8, (Int) before, (list<Int>) own115);
-    Int number = _number(node);  SNK_KEEP(number); SNK_CHECK(109);
-    // L110: self._npredecessors[number] += len(predecessors)
-    list<Int> target_1 = this->_npredecessors;
+    Int number = _snk_number(node);  SNK_KEEP(number); SNK_CHECK(109);
+    // L110: self._snk_npredecessors[number] += len(predecessors)
+    list<Int> target_1 = this->_snk_npredecessors;
     Int item_1{};
     SNK_REQUIRE(target_1.item(number, item_1), 110);
     SNK_REQUIRE(target_1.put(number, item_1 + py::len(predecessors)), 110);
@@ -256,16 +256,16 @@ void TopologicalSorter::_add(Any node, tuple_of<Any> predecessors)
     for (Any _dyn_pred_113_8 : predecessors) {  SNK_KEEP(_dyn_pred_113_8);
 
         pred = _dyn_pred_113_8;  SNK_KEEP(pred);
-        Int before = _number(pred);  SNK_KEEP(before); SNK_CHECK(114);
-        // L115: self._successors[before].append(number)
+        Int before = _snk_number(pred);  SNK_KEEP(before); SNK_CHECK(114);
+        // L115: self._snk_successors[before].append(number)
         list<Int> item_2 = py::unfilled<list<Int>>();
-        SNK_REQUIRE(this->_successors.item(before, item_2), 115);
+        SNK_REQUIRE(this->_snk_successors.item(before, item_2), 115);
         list<Int> own115 = item_2;  SNK_KEEP(own115);
         py::dyn::own_list(own115);  SNK_CHECK(115);
         own115.append(number);  SNK_DROP(own115);
-        // L116: self._given[before].append(node)
+        // L116: self._snk_given[before].append(node)
         list<Any> item_3 = py::unfilled<list<Any>>();
-        SNK_REQUIRE(this->_given.item(before, item_3), 116);
+        SNK_REQUIRE(this->_snk_given.item(before, item_3), 116);
         item_3.append(node);  SNK_CHECK(116);
     }
 }
@@ -286,13 +286,13 @@ void TopologicalSorter::prepare()
     if (this->_ready_nodes == none) {
         list<Any> ready = list<Any>::to_fill();
         std::int64_t k = 0;
-        while (py::small(k) < py::len(this->_nodes)) {
-            // L136: if self._npredecessors[k] == 0:
-            //           ready.append(self._nodes[k])
+        while (py::small(k) < py::len(this->_snk_nodes)) {
+            // L136: if self._snk_npredecessors[k] == 0:
+            //           ready.append(self._snk_nodes[k])
             Int item_1{};
-            SNK_REQUIRE(this->_npredecessors.item(k, item_1), 136);
+            SNK_REQUIRE(this->_snk_npredecessors.item(k, item_1), 136);
             if (item_1 == 0) {
-                ready.append(this->_nodes.unchecked(k));  SNK_CHECK(137);
+                ready.append(this->_snk_nodes.unchecked(k));  SNK_CHECK(137);
             }
             k += 1;
         }
@@ -334,13 +334,13 @@ tuple_of<Any> TopologicalSorter::get_ready()
             SNK_KEEP(result); SNK_CHECK(162);
     Any _dyn_node_163_8;  SNK_KEEP(_dyn_node_163_8);
     // L163: for node in result:
-    //           self._npredecessors[int(self._node2number[node])] = _NODE_OUT
+    //           self._snk_npredecessors[int(self._snk_node2number[node])] = _NODE_OUT
     py::dyn::Loop loop_1 = py::dyn::loop(result);  SNK_KEEP(loop_1); SNK_CHECK(163);
     while (loop_1.next(_dyn_node_163_8)) {  SNK_KEEP(_dyn_node_163_8);
         node = _dyn_node_163_8;  SNK_KEEP(node);
-        // L164: self._npredecessors[int(self._node2number[node])] = _NODE_OUT
-        list<Int> tmp_1 = this->_npredecessors;  SNK_KEEP(tmp_1);
-        Any tmp_2 = py::dyn::getitem(this->_node2number, node);  SNK_CHECK(164);
+        // L164: self._snk_npredecessors[int(self._snk_node2number[node])] = _NODE_OUT
+        list<Int> tmp_1 = this->_snk_npredecessors;  SNK_KEEP(tmp_1);
+        Any tmp_2 = py::dyn::getitem(this->_snk_node2number, node);  SNK_CHECK(164);
         Int tmp_3 = py::dyn::whole_of(tmp_2);  SNK_CHECK(164);
         SNK_REQUIRE(tmp_1.put(tmp_3, graphlib::NODE_OUT_), 164);  SNK_DROP(tmp_1);
     }
@@ -420,7 +420,7 @@ void TopologicalSorter::done(tuple_of<Any> nodes)
 
         node = _dyn_node_205_8;  SNK_KEEP(node);
 
-        found = py::dyn::callmethod(site_get_1, this->_node2number, {node});
+        found = py::dyn::callmethod(site_get_1, this->_snk_node2number, {node});
                 SNK_KEEP(found); SNK_CHECK(208);
         if (found.is_none()) {
             // L210: raise ValueError(f"node {node!r} was not added using add()")
@@ -430,9 +430,9 @@ void TopologicalSorter::done(tuple_of<Any> nodes)
         }
         Int number = py::dyn::whole_of(found);  SNK_KEEP(number); SNK_CHECK(211);
 
-        // L214: stat: int = self._npredecessors[number]
+        // L214: stat: int = self._snk_npredecessors[number]
         Int item_1{};
-        SNK_REQUIRE(this->_npredecessors.item(number, item_1), 214);  SNK_KEEP(item_1);
+        SNK_REQUIRE(this->_snk_npredecessors.item(number, item_1), 214);  SNK_KEEP(item_1);
         Int stat = item_1;  SNK_KEEP(stat);
         if (stat != graphlib::NODE_OUT_) {
             if (stat >= 0) {
@@ -458,28 +458,28 @@ void TopologicalSorter::done(tuple_of<Any> nodes)
             }
         }
 
-        this->_npredecessors.set(number, graphlib::NODE_DONE_);
+        this->_snk_npredecessors.set(number, graphlib::NODE_DONE_);
 
-        // L230: successors: list[int] = self._successors[number]
+        // L230: successors: list[int] = self._snk_successors[number]
         list<Int> item_2 = py::unfilled<list<Int>>();
-        SNK_REQUIRE(this->_successors.item(number, item_2), 230);
+        SNK_REQUIRE(this->_snk_successors.item(number, item_2), 230);
         list<Int> successors = item_2;  SNK_KEEP(successors);
         std::int64_t i = 0;
         while (py::small(i) < py::len(successors)) {
             Int successor = successors.unchecked(i);
-            // L234: left: int = self._npredecessors[successor] - 1
+            // L234: left: int = self._snk_npredecessors[successor] - 1
             Int item_3{};
-            SNK_REQUIRE(this->_npredecessors.item(successor, item_3), 234);
+            SNK_REQUIRE(this->_snk_npredecessors.item(successor, item_3), 234);
             Int left = item_3 - 1;  SNK_KEEP(left);
-            this->_npredecessors.set(successor, left);
+            this->_snk_npredecessors.set(successor, left);
             if (left == 0) {
-                // L237: self._ready_nodes.append(self._given[number][i])
+                // L237: self._ready_nodes.append(self._snk_given[number][i])
                 SNK_REQUIRE(py::holds_member<0>(this->_ready_nodes,
                         "field '_ready_nodes' of 'TopologicalSorter'", "list", "list|NoneType"),
                         237);
                 list<Any> snk_u = *this->_ready_nodes;
                 list<Any> item_4 = py::unfilled<list<Any>>();
-                SNK_REQUIRE(this->_given.item(number, item_4), 237);
+                SNK_REQUIRE(this->_snk_given.item(number, item_4), 237);
                 Any item_5{};
                 SNK_REQUIRE(item_4.item(i, item_5), 237);
                 snk_u.append(item_5);  SNK_CHECK(237);
@@ -497,7 +497,7 @@ Optional<list<Any>> TopologicalSorter::_find_cycle()
     SNK_LIB_FRAME(Optional<list<Any>>);
 
     Any node = py::dyn::unbound();
-    std::int64_t count = py::len(this->_nodes).value();
+    std::int64_t count = py::len(this->_snk_nodes).value();
             SNK_ROOTS_IN(py::ctx(), this, node, (list<Int>) place, (list<Int>) taken,
                     (list<Int>) stack, (list<Any>) reached, (Int) at, (Int) i, (Int) item_1);
     // L245: place: list[int] = [_UNSEEN] * count
@@ -519,7 +519,7 @@ Optional<list<Any>> TopologicalSorter::_find_cycle()
             continue;
         }
 
-        node = this->_nodes.unchecked(at.value());  SNK_KEEP(node);
+        node = this->_snk_nodes.unchecked(at.value());  SNK_KEEP(node);
         while (true) {
             // L261: if place[at] == _UNSEEN:
             //           place[at] = len(stack)
@@ -548,24 +548,24 @@ Optional<list<Any>> TopologicalSorter::_find_cycle()
                 Int item_2{};
                 SNK_REQUIRE(taken.item(at, item_2), 273);
                 i = item_2;  SNK_KEEP(i);
-                // L274: if i < len(self._successors[at]):
+                // L274: if i < len(self._snk_successors[at]):
                 //           taken[at] = i + 1
-                //           node = self._given[at][i]
-                //           at = self._successors[at][i]
+                //           node = self._snk_given[at][i]
+                //           at = self._snk_successors[at][i]
                 //           break
                 list<Int> item_3 = py::unfilled<list<Int>>();
-                SNK_REQUIRE(this->_successors.item(at, item_3), 274);
+                SNK_REQUIRE(this->_snk_successors.item(at, item_3), 274);
                 if (i < py::len(item_3)) {
                     taken.set(at, i + 1);
-                    // L276: node = self._given[at][i]
+                    // L276: node = self._snk_given[at][i]
                     list<Any> item_4 = py::unfilled<list<Any>>();
-                    SNK_REQUIRE(this->_given.item(at, item_4), 276);
+                    SNK_REQUIRE(this->_snk_given.item(at, item_4), 276);
                     Any item_5{};
                     SNK_REQUIRE(item_4.item(i, item_5), 276);
                     node = item_5;  SNK_KEEP(node);
-                    // L277: at = self._successors[at][i]
+                    // L277: at = self._snk_successors[at][i]
                     Int item_6{};
-                    SNK_REQUIRE(this->_successors[at].item(i, item_6), 277);
+                    SNK_REQUIRE(this->_snk_successors[at].item(i, item_6), 277);
                     at = item_6;  SNK_KEEP(at);
                     broke271_16 = true;
                     break;
@@ -638,11 +638,11 @@ const py::Descriptor CycleError::descriptor{"graphlib.CycleError", &ValueError::
 
 void TopologicalSorter::trace_fields(py::Tracer& t) const
 {
-    py::trace(t, this->_node2number);
-    py::trace(t, this->_nodes);
-    py::trace(t, this->_npredecessors);
-    py::trace(t, this->_successors);
-    py::trace(t, this->_given);
+    py::trace(t, this->_snk_node2number);
+    py::trace(t, this->_snk_nodes);
+    py::trace(t, this->_snk_npredecessors);
+    py::trace(t, this->_snk_successors);
+    py::trace(t, this->_snk_given);
     py::trace(t, this->_ready_nodes);
     py::trace(t, this->_npassedout);
     py::trace(t, this->_nfinished);
@@ -689,46 +689,49 @@ static const py::dyn::ClassTable snk_dyn_CycleError_{&CycleError::descriptor, nu
 static const bool snk_dyn_CycleError_registered_ = py::dyn::register_class(&snk_dyn_CycleError_);
 // the names of class TopologicalSorter for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_TopologicalSorter_fields_[] = {
-    py::dyn::any_field("_node2number",
-        [](Object* o) -> Any* { return &static_cast<TopologicalSorter*>(o)->_node2number; }),
-    {"_nodes", [](Object* o) -> Any { return py::box(static_cast<TopologicalSorter*>(o)->_nodes); },
+    py::dyn::any_field("_snk_node2number",
+        [](Object* o) -> Any* { return &static_cast<TopologicalSorter*>(o)->_snk_node2number; }),
+    {"_snk_nodes",
+        [](Object* o) -> Any { return py::box(static_cast<TopologicalSorter*>(o)->_snk_nodes); },
         [](Object* o, const Any& v) { const auto x = py::dyn::to_list(v); if (py::raised()) return;
-        static_cast<TopologicalSorter*>(o)->_nodes = py::stored<list<Any>>(o, x); }},
-    {"_npredecessors",
+        static_cast<TopologicalSorter*>(o)->_snk_nodes = py::stored<list<Any>>(o, x); }},
+    {"_snk_npredecessors",
         [](Object* o) -> Any { return py::dyn::box_list(
-        static_cast<TopologicalSorter*>(o)->_npredecessors, "list[int]"); },
+        static_cast<TopologicalSorter*>(o)->_snk_npredecessors, "list[int]"); },
         [](Object* o, const Any& v) { const auto x =
         py::dyn::given<py::dyn::Given::Keep>(v,
         [](const Any& v) -> list<Int> { return py::dyn::to_list_int(v); });
-        if (py::raised()) return; static_cast<TopologicalSorter*>(o)->_npredecessors =
+        if (py::raised()) return; static_cast<TopologicalSorter*>(o)->_snk_npredecessors =
         py::stored<list<Int>>(o, x); }, false,
         [](Object* o, Object* set, bool fill) {
-         return py::dyn::field_list(o, static_cast<TopologicalSorter*>(o)->_npredecessors, set,
+         return py::dyn::field_list(o, static_cast<TopologicalSorter*>(o)->_snk_npredecessors, set,
         fill); }},
-    {"_successors",
+    {"_snk_successors",
         [](Object* o) -> Any { return py::dyn::box_list(
-        static_cast<TopologicalSorter*>(o)->_successors, "list[list[int]]"); },
+        static_cast<TopologicalSorter*>(o)->_snk_successors, "list[list[int]]"); },
         [](Object* o, const Any& v) { const auto x =
         py::dyn::given<py::dyn::Given::Keep>(v,
         [](const Any& v) -> list<list<Int>> {
          return py::dyn::to_list_by<list<Int>>(v, "list[list[int]]",
         [](const Any& x) -> list<Int> { return py::dyn::to_list_int(x); }); });
-        if (py::raised()) return; static_cast<TopologicalSorter*>(o)->_successors =
+        if (py::raised()) return; static_cast<TopologicalSorter*>(o)->_snk_successors =
         py::stored<list<list<Int>>>(o, x); }, false,
         [](Object* o, Object* set, bool fill) {
-         return py::dyn::field_list(o, static_cast<TopologicalSorter*>(o)->_successors, set, fill);
-        }},
-    {"_given",
-        [](Object* o) -> Any { return py::dyn::box_list(static_cast<TopologicalSorter*>(o)->_given,
-        "list[list[Any]]"); }, [](Object* o,
-        const Any& v) { const auto x = py::dyn::given<py::dyn::Given::Keep>(v,
+         return py::dyn::field_list(o, static_cast<TopologicalSorter*>(o)->_snk_successors, set,
+        fill); }},
+    {"_snk_given",
+        [](Object* o) -> Any { return py::dyn::box_list(
+        static_cast<TopologicalSorter*>(o)->_snk_given, "list[list[Any]]"); },
+        [](Object* o, const Any& v) { const auto x =
+        py::dyn::given<py::dyn::Given::Keep>(v,
         [](const Any& v) -> list<list<Any>> {
          return py::dyn::to_list_by<list<Any>>(v, "list[list[Any]]",
         [](const Any& x) -> list<Any> { return py::dyn::to_list(x); }); });
-        if (py::raised()) return; static_cast<TopologicalSorter*>(o)->_given =
+        if (py::raised()) return; static_cast<TopologicalSorter*>(o)->_snk_given =
         py::stored<list<list<Any>>>(o, x); }, false,
         [](Object* o, Object* set, bool fill) {
-         return py::dyn::field_list(o, static_cast<TopologicalSorter*>(o)->_given, set, fill); }},
+         return py::dyn::field_list(o, static_cast<TopologicalSorter*>(o)->_snk_given, set, fill);
+        }},
     {"_ready_nodes",
         [](Object* o) -> Any { return py::box(static_cast<TopologicalSorter*>(o)->_ready_nodes); },
         [](Object* o, const Any& v) { const auto x =
@@ -757,17 +760,17 @@ static const py::dyn::Method snk_dyn_TopologicalSorter_methods_[] = {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
         if (py::raised()) return Any(); static_cast<TopologicalSorter*>(o)->init_(a0_);
         return Any(); }},
-    {"_number", snk_dyn_TopologicalSorter_params1_, 1,
+    {"_snk_number", snk_dyn_TopologicalSorter_params1_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<TopologicalSorter*>(o)->_number(a[0])); }},
+         return py::box(static_cast<TopologicalSorter*>(o)->_snk_number(a[0])); }},
     {"add", snk_dyn_TopologicalSorter_params2_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a1_ = py::dyn::to_tuple(a[1]); if (py::raised()) return Any();
         static_cast<TopologicalSorter*>(o)->add(a[0], a1_); return Any(); }},
-    {"_add", snk_dyn_TopologicalSorter_params3_, 2,
+    {"_snk_add", snk_dyn_TopologicalSorter_params3_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a1_ = py::dyn::to_tuple(a[1]); if (py::raised()) return Any();
-        static_cast<TopologicalSorter*>(o)->_add(a[0], a1_); return Any(); }},
+        static_cast<TopologicalSorter*>(o)->_snk_add(a[0], a1_); return Any(); }},
     {"prepare", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          static_cast<TopologicalSorter*>(o)->prepare(); return Any(); }},

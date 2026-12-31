@@ -28,4 +28,4 @@ def _snk_product_mixed_4[A, B, C, D](a: Iterator[A], b: Iterator[B], c: Iterator
 def _product_4[A, B, C, D](a: list[A], b: list[B], c: list[C], d: list[D]) -> Iterator[tuple[A, B, C, D]]: generator; noalloc; escapes a, b, c, d
 def permutations[T](iterable: Iterator[T], r: int | None) -> Iterator[tuple[T, ...]]: may raise OverflowError, ValueError, TypeError, KeyboardInterrupt, RecursionError, IndexError, AttributeError, KeyError, ZeroDivisionError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate; escapes r
 def _permutations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]: generator; may raise TypeError, IndexError; may allocate; escapes pool, r
-cpp-interface 3435ad107ea1d4ff1742fede3cce8279
+cpp-interface ee7a6fa9cb638a089e5323fe086df3f9

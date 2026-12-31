@@ -21,7 +21,7 @@ import snakehead;
 namespace snk::jobs_ordered {
 
 namespace py = snakehead;
-using py::BaseException, py::Exception, py::Int, py::Iterator, py::list, py::str;
+using py::BaseException, py::Exception, py::Int, py::list, py::str;
 
 constexpr const char* snk_file_ = "jobs_ordered.py";
 
@@ -96,8 +96,8 @@ void main()
     SNK_ROOTS((py::Executor*) ex, (py::Future<list<Int>>*) a, (list<py::Future<list<Int>>*>) comp,
             (list<py::Future<list<Int>>*>) bs, (list<py::Future<Int>*>) comp_2,
             (py::shadow::ErasedWide) held, (Int) n, (list<py::Future<Int>*>) cs,
-            (py::Future<Int>*) c, (Iterator<py::Future<Int>*>*) generator_1,
-            (py::Future<list<Int>>*) b, (list<Int>) tmp_4);
+            (list<py::Future<Int>*>) from1_c, (py::Future<Int>*) c, (py::Future<list<Int>>*) b,
+            (list<Int>) tmp_4);
 
     py::Executor* ex = py::make_executor();  SNK_KEEP(ex); SNK_CHECK_GC(32);
     py::print_with(" ", ": ", "main");  SNK_GC();
@@ -127,24 +127,23 @@ void main()
             SNK_DROP(ex, comp);
     list<py::Future<Int>*> cs = comp_2;  SNK_KEEP(cs); SNK_DROP(comp_2);
     py::print("all submitted");  SNK_GC();
-    py::Future<Int>* c = nullptr;
-    // L39: for c in reversed(cs):
-    //          try:
-    //              print("half", c.result())
-    //          except Odd as err:
-    //              print("odd", err.n)
-    Iterator<py::Future<Int>*>* generator_1 = py::reversed_list(cs);
-            SNK_KEEP(generator_1); SNK_DROP(cs); SNK_GC();
-    while (generator_1->next(c)) {  SNK_KEEP(c); SNK_GC_POLL(39);
+    list<py::Future<Int>*> from1_c = cs;  SNK_KEEP(from1_c); SNK_DROP(cs);
+    std::int64_t n1_c = py::len(from1_c).value();
+    for (std::int64_t k1_c = 0; k1_c < n1_c; k1_c++) {  SNK_GC_POLL(39);
+        std::int64_t i1_c = n1_c - 1 - k1_c;
+        if (py::small(i1_c) >= py::len(from1_c)) {
+            break;
+        }
+        py::Future<Int>* c = from1_c.unchecked(i1_c);  SNK_KEEP(c);
         SNK_TRY {
             // L41: print("half", c.result())
             Int tmp_3 = c->result();  SNK_CHECK(41);
             py::print("half", tmp_3);  SNK_CHECK(41);
         } SNK_EXCEPT(Odd, err) {
             py::print("odd", err->n);  SNK_CHECK(43);
-        } SNK_END_TRY
+        } SNK_END_GUARD  SNK_DROP(c); SNK_PASS();
     }
-            SNK_DROP(c, generator_1); SNK_CHECK(39);
+            SNK_DROP(from1_c);
     for (py::Future<list<Int>>* b : bs) {  SNK_KEEP(b); SNK_GC_POLL(44);
         // L45: print(sum(b.result()))
         list<Int> tmp_4 = b->result();  SNK_KEEP(tmp_4); SNK_CHECK(45);

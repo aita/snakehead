@@ -20,4 +20,4 @@ def _snk_product_mixed_4[A, B, C, D](a: Iterator[A], b: Iterator[B], c: Iterator
 def _product_4[A, B, C, D](a: list[A], b: list[B], c: list[C], d: list[D]) -> Iterator[tuple[A, B, C, D]]: generator; noalloc; escapes a, b, c, d
 def combinations[T](iterable: Iterator[T], r: int) -> Iterator[tuple[T, ...]]: may raise OverflowError, ValueError, IndexError, MemoryError, RecursionError; may allocate; escapes r
 def _combinations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]: generator; may raise IndexError; may allocate; escapes pool, r
-cpp-interface afd5c0ca390e1c6ecd194286172ccbcd
+cpp-interface 937d6977dfa515ffbdba54700728b88c

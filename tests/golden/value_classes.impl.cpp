@@ -25,8 +25,8 @@ import math;
 namespace snk::value_classes {
 
 namespace py = snakehead;
-using py::AttributeError, py::Int, py::Iterator, py::Optional, py::ValueError, py::dict, py::list,
-        py::none, py::str, py::tuple_of;
+using py::AttributeError, py::Int, py::Optional, py::ValueError, py::dict, py::list, py::none,
+        py::str, py::tuple_of;
 using py::operator*;
 
 constexpr const char* snk_file_ = "value_classes.py";
@@ -306,13 +306,12 @@ void lists()
             SNK_ROOTS(comp, (list<P>) xs, (list<P>) ys, (list<P>) zs, (list<P>) zs2,
                     (py::shadow::ErasedWide) held, (std::pair<P, P>) values_1, (tuple_of<P>) t,
                     (list<P>) unpacked171_4, (P) first, (list<P>) rest, (P) p,
-                    (const P&) counted172_16, (std::pair<P, P>) item174_8,
-                    (Iterator<std::pair<P, P>>*) generator_1, (P) q, (Iterator<P>*) generator_2,
-                    (P) big, (list<P>) ws, (dict<str, P>) d, (Optional<P>) g, (P) tmp_1,
-                    (Int) snk_u, (list<Int>) comp_2, (const P&) w, (Int) sum_of_comp,
-                    (const P&) p_3, (list<Int>) comp_4, (list<P>) from2_elt, (const P&) now1_elt,
-                    (list<Int>) m, (list<P>) comp_5, (list<P>) from4_p, (const P&) now3_p,
-                    (list<P>) n);
+                    (const P&) counted172_16, (list<P>) from0_1_item174_8,
+                    (list<P>) from1_1_item174_8, (P) q, (list<P>) from2_p, (P) big, (list<P>) ws,
+                    (dict<str, P>) d, (Optional<P>) g, (P) tmp_1, (Int) snk_u, (list<Int>) comp_2,
+                    (const P&) w, (Int) sum_of_comp, (const P&) p_3, (list<Int>) comp_4,
+                    (list<P>) from4_elt, (const P&) now3_elt, (list<Int>) m, (list<P>) comp_5,
+                    (list<P>) from6_p, (const P&) now5_p, (list<P>) n);
     for (std::int64_t i_2 = 0; i_2 < 9; ) {  SNK_GC_POLL(155);
         const std::int64_t i_end_1 = py::range_block_end(i_2, 9, 1);
         for (; i_2 < i_end_1; i_2++) {  SNK_GC();
@@ -360,26 +359,37 @@ void lists()
         count172_16 += 1;
         py::print(i, p.x);  SNK_CHECK(173);
     }
-    std::pair<P, P> item174_8;  SNK_KEEP(item174_8);
-    // L174: for p, q in zip(ys, zs):
-    //           print(p.x + q.x)
-    Iterator<std::pair<P, P>>* generator_1 = py::zip_iter(py::iter_list(ys), py::iter_list(zs));
-            SNK_KEEP(generator_1); SNK_GC();
-    while (generator_1->next(item174_8)) {  SNK_KEEP(item174_8); SNK_GC_POLL(174);
+    list<P> from0_1_item174_8 = ys;  SNK_KEEP(from0_1_item174_8);
+    list<P> from1_1_item174_8 = zs;  SNK_KEEP(from1_1_item174_8);
+    for (std::int64_t k1_item174_8 = 0; k1_item174_8 < std::int64_t{1152921504606846975};
+            k1_item174_8++) {  SNK_GC_POLL(174);
+        if (py::small(k1_item174_8) >= py::len(from0_1_item174_8)) {
+            break;
+        }
+        P now0_1_item174_8 = from0_1_item174_8.unchecked(k1_item174_8);
+        if (py::small(k1_item174_8) >= py::len(from1_1_item174_8)) {
+            break;
+        }
+        P now1_1_item174_8 = from1_1_item174_8.unchecked(k1_item174_8);
+        std::pair<P, P> item174_8 = std::pair<P, P>{now0_1_item174_8, now1_1_item174_8};
         // L174: for p, q in zip(ys, zs):
         std::pair<P, P> values_3 = item174_8;
         p = values_3.first;  SNK_KEEP(p);
         P q = values_3.second;  SNK_KEEP(q);
         py::print(p.x + q.x);  SNK_DROP(q); SNK_CHECK(175);
     }
-            SNK_DROP(generator_1, item174_8); SNK_CHECK(174);
-    // L176: for p in reversed(ys):
-    //           print(p.x)
-    Iterator<P>* generator_2 = py::reversed_list(ys);  SNK_KEEP(generator_2); SNK_GC();
-    while (generator_2->next(p)) {  SNK_KEEP(p); SNK_GC_POLL(176);
+            SNK_DROP(from0_1_item174_8, from1_1_item174_8);
+    list<P> from2_p = ys;  SNK_KEEP(from2_p);
+    std::int64_t n2_p = py::len(from2_p).value();
+    for (std::int64_t k2_p = 0; k2_p < n2_p; k2_p++) {  SNK_GC_POLL(176);
+        std::int64_t i2_p = n2_p - 1 - k2_p;
+        if (py::small(i2_p) >= py::len(from2_p)) {
+            break;
+        }
+        p = from2_p.unchecked(i2_p);  SNK_KEEP(p);
         py::print(p.x);  SNK_CHECK(177);
     }
-            SNK_DROP(generator_2, p); SNK_CHECK(176);
+            SNK_DROP(p, from2_p);
     P big = py::list_max_by(ys, lambda_closure_0{});  SNK_KEEP(big); SNK_CHECK_GC(178);
     ys.sort_by(lambda_closure_1{}, false);  SNK_CHECK_GC(179);
     list<P> ws = py::sorted_by(zs, lambda_closure_2{}, false);
@@ -417,22 +427,22 @@ void lists()
     }
     // L188: m = list(map(lambda p: p.x, ys))
     list<Int> comp_4;  SNK_KEEP(comp_4);
-    list<P> from2_elt = ys;  SNK_KEEP(from2_elt);
-    for (const P& now1_elt : from2_elt) {  SNK_KEEP(now1_elt); SNK_GC_POLL(188);
-        Int elt = now1_elt.x;
+    list<P> from4_elt = ys;  SNK_KEEP(from4_elt);
+    for (const P& now3_elt : from4_elt) {  SNK_KEEP(now3_elt); SNK_GC_POLL(188);
+        Int elt = now3_elt.x;
         comp_4.append(elt);
     }
-            SNK_DROP(from2_elt);
+            SNK_DROP(from4_elt);
     list<Int> m = comp_4;  SNK_KEEP(m); SNK_DROP(comp_4);
     list<P> comp_5;  SNK_KEEP(comp_5);
-    list<P> from4_p = ys;  SNK_KEEP(from4_p); SNK_DROP(ys);
-    for (const P& now3_p : from4_p) {  SNK_KEEP(now3_p); SNK_POLL(189);
-        if (now3_p.x > 2) {  SNK_GC();
-            P p_4 = now3_p;
+    list<P> from6_p = ys;  SNK_KEEP(from6_p); SNK_DROP(ys);
+    for (const P& now5_p : from6_p) {  SNK_KEEP(now5_p); SNK_POLL(189);
+        if (now5_p.x > 2) {  SNK_GC();
+            P p_4 = now5_p;
             comp_5.append(p_4);
         }
     }
-            SNK_DROP(from4_p);
+            SNK_DROP(from6_p);
     list<P> n = comp_5;  SNK_KEEP(n); SNK_DROP(comp_5);
     py::print(m, py::len(n));  SNK_DROP(m, n); SNK_CHECK_GC(190);
 }

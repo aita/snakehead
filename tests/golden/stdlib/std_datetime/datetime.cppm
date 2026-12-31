@@ -512,7 +512,7 @@ struct datetime : Object {
     py::member<snk_h_type_tzinfo> _tzinfo{};
     Int _fold{};
 
-    SNK_SMALL void init_(Int year, Int month, Int day, Int hour = 0, Int minute = 0, Int second = 0,
+    void init_(Int year, Int month, Int day, Int hour = 0, Int minute = 0, Int second = 0,
             Int microsecond = 0, snk_h_type_tzinfo* tzinfo = nullptr, Int fold = 0);
 
     SNK_SMALL Int year();
@@ -820,11 +820,11 @@ snk_h_type_tzinfo* _replaced_tz(std::variant<bool, snk_h_type_tzinfo*, std::mono
 // L1550: def _same_offset(a: timedelta | None, b: timedelta | None) -> bool:
 SNK_SMALL bool _same_offset(timedelta* a, timedelta* b);
 
-// L2070: def _from_seconds(t: int, us: int, tz: tzinfo | None, fold: int) -> datetime:
+// L2073: def _from_seconds(t: int, us: int, tz: tzinfo | None, fold: int) -> datetime:
 // the datetime t seconds after 1970-01-01 00:00
 datetime* _from_seconds(Int t, Int us, snk_h_type_tzinfo* tz, Int fold);
 
-// L2081: def _mktime(t: int, fold: int) -> int:
+// L2084: def _mktime(t: int, fold: int) -> int:
 // the POSIX time of the local time t seconds after 1970-01-01 00:00
 Int _mktime(Int t, Int fold);
 

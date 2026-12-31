@@ -235,16 +235,16 @@ file itertools.cppm ../../stdlib/itertools.py
 2087 509 yield x
 2096 511 break
 2118 507 for x in iterable:
-2182 778 def starmap[A, B, R](function: Callable[[A, B], R], iterable: Iterable[tuple[A, B]], /) -> Iterator[R]:
-2239 783 for a, b in iterable:
-2242 784 try:
-2243 785 made = function(a, b)
+2182 781 def starmap[A, B, R](function: Callable[[A, B], R], iterable: Iterable[tuple[A, B]], /) -> Iterator[R]:
+2239 786 for a, b in iterable:
+2242 787 try:
+2243 788 made = function(a, b)
 l 2243 2250
-2251 787 return
+2251 790 return
 l 2251 2252
-2253 784 try:
-2262 788 yield made
-2290 783 for a, b in iterable:
+2253 787 try:
+2262 791 yield made
+2290 786 for a, b in iterable:
 2361 282 def grouper(self, id: int) -> Iterator[T]:
 2406 284 while self.id == id:
 2409 285 if not self.fresh and not self.advance():

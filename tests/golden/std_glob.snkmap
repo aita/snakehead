@@ -2439,7 +2439,7 @@ file os.cppm ../../stdlib/os/__init__.py
 520 232 class ScandirIterator:
 549 272 class _Place:
 620 280 def walk(top: StrPath, topdown: bool = True, onerror: Callable[[OSError], None] | None = None,
-678 242 def __next__(self) -> DirEntry:
+684 242 def __next__(self) -> DirEntry:
 file os.impl.cpp ../../stdlib/os/__init__.py
 1606 184 def __init__(self, directory: str, name: str, kind: str) -> None:
 1608 185 self.name = name
@@ -2503,109 +2503,107 @@ l 1803 1807
 1860 353 files.append(found.name)
 1863 354 if topdown:
 1865 355 yield here, dirs, files
-1873 356 for child in reversed(dirs):
-1875 357 p = path.join(here, child)
-1883 358 if followlinks or not path.islink(p):
-1891 359 left.append(_Place(p, None))
-1895 356 for child in reversed(dirs):
-1897 361 left.append(_Place(here, (here, dirs, files)))
-1902 362 for p in reversed(below):
-1904 363 left.append(_Place(p, None))
-1907 362 for p in reversed(below):
-1945 242 def __next__(self) -> DirEntry:
-l 1947 1958
-l 1959 1960
-2000 235 def __init__(self, entries: list[DirEntry]) -> None:
-2002 236 self._entries = entries
-2003 237 self._next = 0
-2007 239 def __iter__(self) -> "ScandirIterator":
-2009 240 return self
-2013 242 def __next__(self) -> DirEntry:
-2017 243 if self._next >= len(self._entries):
-2019 244 raise StopIteration
-2021 245 self._next += 1
-2023 246 return self._entries[self._next - 1]
-2029 248 def close(self) -> None:
-2033 249 self._entries = []
-2037 251 def __enter__(self) -> "ScandirIterator":
-2039 252 return self
-2044 254 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
-2047 255 self.close()
-2052 242 def __next__(self) -> DirEntry:
-2059 91 def mkdir(path: StrPath, mode: int = 0o777) -> None:
-2063 93 p = fspath(path)
-2066 94 r = lib.sys_mkdir(encode_path(p), mode)
-2072 95 if r < 0:
-2074 96 raise path_error(r, p)
-2087 99 def makedirs(name: StrPath, mode: int = 0o777, exist_ok: bool = False) -> None:
-2091 108 p = fspath(name)
-2093 109 head, tail = path.split(p)
-2097 110 if not tail:
-2099 111 head, tail = path.split(head)
-2113 112 if head and tail and not path.exists(head):
-2118 113 try:
-2119 114 makedirs(head, exist_ok=exist_ok)
-l 2119 2121
-l 2122 2122
-2123 118 if tail == curdir:   # xxx/newdir/. exists if xxx/newdir exists
-2124 119 return
-2128 120 try:
-2129 121 mkdir(p, mode)
-l 2129 2131
-2134 125 if not exist_ok or not path.isdir(p):
-2143 126 raise
-l 2132 2145
-2150 129 def rmdir(path: StrPath) -> None:
-2154 131 p = fspath(path)
-2157 132 r = lib.sys_rmdir(encode_path(p))
-2163 133 if r < 0:
-2165 134 raise path_error(r, p)
-2176 159 def _entries(p: str) -> tuple[str, list[str]]:
-2181 161 encoded = encode_path(p)
-2182 162 n = lib.sys_listdir(encoded)
-2185 163 while n == EINTR:
-2186 164 check_signals()
-2187 165 n = lib.sys_listdir(encoded)
-2192 166 if n < 0:
-2194 167 raise path_error(n, p)
-2199 168 names = decode_name(taken(n)).split("\0")
-2205 169 return names.pop(0), names
-2210 225 def _kind_of(p: str) -> int:
-2215 226 try:
-2217 227 return lstat(p).st_mode & 0o170000
-l 2216 2223
-2224 229 return 0
-l 2224 2225
-2226 226 try:
-2241 258 def scandir(path: StrPath | None = None) -> ScandirIterator:
-2248 267 p = "." if path is None else fspath(path)
-2252 268 kinds, names = _entries(p)
-2255 269 return ScandirIterator([DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
-2288 369 def unlink(path: StrPath) -> None:
-2292 371 p = fspath(path)
-2295 372 r = lib.sys_unlink(encode_path(p))
-2301 373 if r < 0:
-2303 374 raise path_error(r, p)
-2310 377 def remove(path: StrPath) -> None:
-2314 379 unlink(path)
-2318 19 from io import open as fdopen
-2323 20 from os import path as path
-2324 32 from snakehead_osbase import environ as environ
-2326 53 name = "nt" if on_windows else "posix"
-2328 54 linesep = "\r\n" if on_windows else "\n"
-2332 66 O_RDONLY = lib.sys_open_flag(0)
-2336 67 O_WRONLY = lib.sys_open_flag(1)
-2340 68 O_RDWR = lib.sys_open_flag(2)
-2344 69 O_APPEND = lib.sys_open_flag(3)
-2348 70 O_CREAT = lib.sys_open_flag(4)
-2352 71 O_EXCL = lib.sys_open_flag(5)
-2356 72 O_TRUNC = lib.sys_open_flag(6)
-2361 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
-2365 74 O_CLOEXEC = lib.sys_open_flag(8)
-2369 75 O_NOFOLLOW = lib.sys_open_flag(9)
-2373 76 O_DIRECTORY = lib.sys_open_flag(10)
-2377 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
-2384 19 from io import open as fdopen
+1869 356 for child in reversed(dirs):
+1877 357 p = path.join(here, child)
+1885 358 if followlinks or not path.islink(p):
+1893 359 left.append(_Place(p, None))
+1898 361 left.append(_Place(here, (here, dirs, files)))
+1901 362 for p in reversed(below):
+1909 363 left.append(_Place(p, None))
+1949 242 def __next__(self) -> DirEntry:
+l 1951 1962
+l 1963 1964
+2004 235 def __init__(self, entries: list[DirEntry]) -> None:
+2006 236 self._entries = entries
+2007 237 self._next = 0
+2011 239 def __iter__(self) -> "ScandirIterator":
+2013 240 return self
+2017 242 def __next__(self) -> DirEntry:
+2021 243 if self._next >= len(self._entries):
+2023 244 raise StopIteration
+2025 245 self._next += 1
+2027 246 return self._entries[self._next - 1]
+2033 248 def close(self) -> None:
+2037 249 self._entries = []
+2041 251 def __enter__(self) -> "ScandirIterator":
+2043 252 return self
+2048 254 def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb: TracebackType | None) -> None:
+2051 255 self.close()
+2056 242 def __next__(self) -> DirEntry:
+2063 91 def mkdir(path: StrPath, mode: int = 0o777) -> None:
+2067 93 p = fspath(path)
+2070 94 r = lib.sys_mkdir(encode_path(p), mode)
+2076 95 if r < 0:
+2078 96 raise path_error(r, p)
+2091 99 def makedirs(name: StrPath, mode: int = 0o777, exist_ok: bool = False) -> None:
+2095 108 p = fspath(name)
+2097 109 head, tail = path.split(p)
+2101 110 if not tail:
+2103 111 head, tail = path.split(head)
+2117 112 if head and tail and not path.exists(head):
+2122 113 try:
+2123 114 makedirs(head, exist_ok=exist_ok)
+l 2123 2125
+l 2126 2126
+2127 118 if tail == curdir:   # xxx/newdir/. exists if xxx/newdir exists
+2128 119 return
+2132 120 try:
+2133 121 mkdir(p, mode)
+l 2133 2135
+2138 125 if not exist_ok or not path.isdir(p):
+2147 126 raise
+l 2136 2149
+2154 129 def rmdir(path: StrPath) -> None:
+2158 131 p = fspath(path)
+2161 132 r = lib.sys_rmdir(encode_path(p))
+2167 133 if r < 0:
+2169 134 raise path_error(r, p)
+2180 159 def _entries(p: str) -> tuple[str, list[str]]:
+2185 161 encoded = encode_path(p)
+2186 162 n = lib.sys_listdir(encoded)
+2189 163 while n == EINTR:
+2190 164 check_signals()
+2191 165 n = lib.sys_listdir(encoded)
+2196 166 if n < 0:
+2198 167 raise path_error(n, p)
+2203 168 names = decode_name(taken(n)).split("\0")
+2209 169 return names.pop(0), names
+2214 225 def _kind_of(p: str) -> int:
+2219 226 try:
+2221 227 return lstat(p).st_mode & 0o170000
+l 2220 2227
+2228 229 return 0
+l 2228 2229
+2230 226 try:
+2245 258 def scandir(path: StrPath | None = None) -> ScandirIterator:
+2252 267 p = "." if path is None else fspath(path)
+2256 268 kinds, names = _entries(p)
+2259 269 return ScandirIterator([DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
+2292 369 def unlink(path: StrPath) -> None:
+2296 371 p = fspath(path)
+2299 372 r = lib.sys_unlink(encode_path(p))
+2305 373 if r < 0:
+2307 374 raise path_error(r, p)
+2314 377 def remove(path: StrPath) -> None:
+2318 379 unlink(path)
+2322 19 from io import open as fdopen
+2327 20 from os import path as path
+2328 32 from snakehead_osbase import environ as environ
+2330 53 name = "nt" if on_windows else "posix"
+2332 54 linesep = "\r\n" if on_windows else "\n"
+2336 66 O_RDONLY = lib.sys_open_flag(0)
+2340 67 O_WRONLY = lib.sys_open_flag(1)
+2344 68 O_RDWR = lib.sys_open_flag(2)
+2348 69 O_APPEND = lib.sys_open_flag(3)
+2352 70 O_CREAT = lib.sys_open_flag(4)
+2356 71 O_EXCL = lib.sys_open_flag(5)
+2360 72 O_TRUNC = lib.sys_open_flag(6)
+2365 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
+2369 74 O_CLOEXEC = lib.sys_open_flag(8)
+2373 75 O_NOFOLLOW = lib.sys_open_flag(9)
+2377 76 O_DIRECTORY = lib.sys_open_flag(10)
+2381 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
+2388 19 from io import open as fdopen
 file glob.cppm ../../stdlib/glob.py
 38 82 def _iglob(pathname: str, root_dir: str, recursive: bool, dironly: bool, include_hidden: bool) -> Iterator[str]:
 109 48 def iglob(pathname: str, *, root_dir: StrPath | None = None, recursive: bool = False,

@@ -61,11 +61,11 @@ struct CycleError : ValueError {
 struct TopologicalSorter : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any _node2number{};
-    list<Any> _nodes{};
-    list<Int> _npredecessors{};
-    list<list<Int>> _successors{};
-    list<list<Any>> _given{};
+    Any _snk_node2number{};
+    list<Any> _snk_nodes{};
+    list<Int> _snk_npredecessors{};
+    list<list<Int>> _snk_successors{};
+    list<list<Any>> _snk_given{};
     Optional<list<Any>> _ready_nodes{};
     Int _npassedout{};
     Int _nfinished{};
@@ -73,11 +73,11 @@ struct TopologicalSorter : Object {
 
     void init_(Any graph = Any());
 
-    Int _number(Any node);
+    Int _snk_number(Any node);
 
     void add(Any node, tuple_of<Any> predecessors);
 
-    void _add(Any node, tuple_of<Any> predecessors);
+    void _snk_add(Any node, tuple_of<Any> predecessors);
 
     void prepare();
 

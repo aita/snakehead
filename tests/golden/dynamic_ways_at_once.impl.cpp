@@ -29,8 +29,8 @@ import collections;
 namespace snk::dynamic_ways_at_once {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Generator, py::Int, py::Iterator, py::Object,
-        py::UnboundLocalError, py::dict, py::fn, py::list, py::none, py::str, py::tuple_of;
+using py::Any, py::Exception, py::Generator, py::Int, py::Object, py::UnboundLocalError, py::dict,
+        py::fn, py::list, py::none, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_ways_at_once.py";
 
@@ -906,11 +906,10 @@ void snk_h_top()
                     (str) word_item_1, (str) word_1, (Any) aug_item187_4, (str) word_2,
                     (Any) aug_item188_0, (::snk::_dyn_collections::Counter*) print_arg0,
                     (Any) print_arg1, (Any) tmp_17, (Int) print_arg2, (list<Int>) comp,
-                    (std::pair<Int, Int>) item190_17, (Iterator<Int>*) snk_u,
-                    (std::pair<Int, Int>) taken190_40, (list<Int>) taken_items190_40,
-                    (Iterator<Int>*) snk_u_1, (Iterator<std::pair<Int, Int>>*) generator_1,
+                    (list<Int>) from0_1_item190_17, (std::pair<Int, Int>) taken190_40,
+                    (list<Int>) taken_items190_40, (list<Int>) from1_1_item190_17,
                     (py::shadow::ErasedWide) held_3, (list<std::pair<Int, Int>>) comp_2,
-                    (std::pair<Int, Int>) elt, (Iterator<std::pair<Int, Int>>*) generator_2);
+                    (list<Int>) from0_2_elt, (list<Int>) from1_2_elt);
     py::stack<Stack> stack_obj;  SNK_KEEP(stack_obj);
     static constinit const py::dyn::Site site_send_1{"send"};
     ::snk::_dyn_bases::snk_h_init();  SNK_GC();
@@ -1149,30 +1148,45 @@ void snk_h_top()
             SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(189);
     // L190: print([a + b for a, b in zip([1, 2, 3], (4, 5))], list(zip([1], [2, 3])))
     list<Int> comp;  SNK_KEEP(comp);
-    std::pair<Int, Int> item190_17;  SNK_KEEP(item190_17);
-    Iterator<Int>* snk_u = py::iter_list(list<Int>{1, 2, 3});  SNK_KEEP(snk_u); SNK_GC();
+    list<Int> from0_1_item190_17{1, 2, 3};  SNK_KEEP(from0_1_item190_17);
     std::pair<Int, Int> taken190_40 = std::pair<Int, Int>{4, 5};  SNK_KEEP(taken190_40);
     list<Int> taken_items190_40{std::get<0>(taken190_40), std::get<1>(taken190_40)};
             SNK_KEEP(taken_items190_40); SNK_DROP(taken190_40); SNK_GC();
-    Iterator<Int>* snk_u_1 = py::iter_list(taken_items190_40);
-            SNK_KEEP(snk_u_1); SNK_DROP(taken_items190_40); SNK_GC();
-    Iterator<std::pair<Int, Int>>* generator_1 = py::zip_iter(snk_u, snk_u_1);
-            SNK_KEEP(generator_1); SNK_DROP(snk_u, snk_u_1); SNK_GC();
-    while (generator_1->next(item190_17)) {  SNK_KEEP(item190_17); SNK_GC_POLL(190);
+    list<Int> from1_1_item190_17 = taken_items190_40;
+            SNK_KEEP(from1_1_item190_17); SNK_DROP(taken_items190_40);
+    for (std::int64_t k1_item190_17 = 0; k1_item190_17 < std::int64_t{1152921504606846975};
+            k1_item190_17++) {  SNK_GC_POLL(190);
+        if (py::small(k1_item190_17) >= py::len(from0_1_item190_17)) {
+            break;
+        }
+        Int now0_1_item190_17 = from0_1_item190_17.unchecked(k1_item190_17);
+        if (py::small(k1_item190_17) >= py::len(from1_1_item190_17)) {
+            break;
+        }
+        Int now1_1_item190_17 = from1_1_item190_17.unchecked(k1_item190_17);
+        std::pair<Int, Int> item190_17 = std::pair<Int, Int>{now0_1_item190_17, now1_1_item190_17};
         auto held_3 = item190_17;  SNK_KEEP(held_3);
         auto& [a_2, b] = held_3;
         comp.append(a_2 + b);
     }
-            SNK_DROP(generator_1, item190_17); SNK_CHECK(190);
+            SNK_DROP(from0_1_item190_17, from1_1_item190_17);
     list<std::pair<Int, Int>> comp_2;  SNK_KEEP(comp_2);
-    std::pair<Int, Int> elt;  SNK_KEEP(elt);
-    Iterator<std::pair<Int, Int>>* generator_2 =
-            py::zip_iter(py::iter_list(list<Int>{1}), py::iter_list(list<Int>{2, 3}));
-            SNK_KEEP(generator_2); SNK_GC();
-    while (generator_2->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(190);
+    list<Int> from0_2_elt{1};  SNK_KEEP(from0_2_elt);
+    list<Int> from1_2_elt{2, 3};  SNK_KEEP(from1_2_elt);
+    for (std::int64_t k2_elt = 0; k2_elt < std::int64_t{1152921504606846975}; k2_elt++) {
+                SNK_GC_POLL(190);
+        if (py::small(k2_elt) >= py::len(from0_2_elt)) {
+            break;
+        }
+        Int now0_2_elt = from0_2_elt.unchecked(k2_elt);
+        if (py::small(k2_elt) >= py::len(from1_2_elt)) {
+            break;
+        }
+        Int now1_2_elt = from1_2_elt.unchecked(k2_elt);
+        std::pair<Int, Int> elt = std::pair<Int, Int>{now0_2_elt, now1_2_elt};
         comp_2.append(elt);
     }
-            SNK_DROP(generator_2, elt); SNK_CHECK(190);
+            SNK_DROP(from0_2_elt, from1_2_elt);
     py::print(comp, comp_2);  SNK_DROP(comp_2, comp); SNK_CHECK_GC(190);
 
     // L199: one, two = Item(1), Item(1)
@@ -1185,15 +1199,15 @@ void snk_h_top()
             py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}));  SNK_GC();
     // L201: print(one is one, one is two, one == one, one == two, t is t, None is None, one is
     //         None, t is not None)
-    bool snk_u_2 = py::same_object(dynamic_ways_at_once::one, dynamic_ways_at_once::one);
-    bool snk_u_3 = py::same_object(dynamic_ways_at_once::one, dynamic_ways_at_once::two);
+    bool snk_u = py::same_object(dynamic_ways_at_once::one, dynamic_ways_at_once::one);
+    bool snk_u_1 = py::same_object(dynamic_ways_at_once::one, dynamic_ways_at_once::two);
     bool tmp_18 = py::dyn::eq(py::box(dynamic_ways_at_once::one),
             py::box(dynamic_ways_at_once::one));  SNK_CHECK_GC(201);
     bool tmp_19 = py::dyn::eq(py::box(dynamic_ways_at_once::one),
             py::box(dynamic_ways_at_once::two));  SNK_CHECK_GC(201);
     bool tmp_20 = py::dyn::is_same(dynamic_ways_at_once::t, dynamic_ways_at_once::t);
             SNK_CHECK_GC(201);
-    py::print(snk_u_2, snk_u_3, tmp_18, tmp_19, tmp_20, nullptr == none,
+    py::print(snk_u, snk_u_1, tmp_18, tmp_19, tmp_20, nullptr == none,
             py::box(dynamic_ways_at_once::one).is_none(), !dynamic_ways_at_once::t.is_none());
             SNK_GC();
 }

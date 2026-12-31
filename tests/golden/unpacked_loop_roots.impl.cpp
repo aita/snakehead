@@ -23,7 +23,7 @@ import snakehead;
 namespace snk::unpacked_loop_roots {
 
 namespace py = snakehead;
-using py::Generator, py::Int, py::Iterator, py::dict, py::list, py::str;
+using py::Generator, py::Int, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "unpacked_loop_roots.py";
 
@@ -414,9 +414,8 @@ Int enumerated(Int rounds)
             SNK_ROOTS(rounds, comp, (list<Node*>) xs, (list<list<Int>>) comp_2,
                     (list<list<Int>>) ys, (Int) bad, (Int) _from_1, (Int) _to_1,
                     (py::RangeLoop<true>) _range_1, (Int) _big_1, (Node*) x, (Int) was,
-                    (Node*) counted63_20, (Int) i, (std::pair<Node*, list<Int>>) item69_12,
-                    (Iterator<std::pair<Node*, list<Int>>>*) generator_2, (list<Int>) y,
-                    (Iterator<std::pair<Node*, list<Int>>>*) generator_1);
+                    (Node*) counted63_20, (Int) i, (list<Node*>) from0_1_item69_12,
+                    (list<list<Int>>) from1_1_item69_12, (list<Int>) y);
     for (std::int64_t i_2 = 0; i_2 < 30; ) {  SNK_GC_POLL(59);
         const std::int64_t i_end_1 = py::range_block_end(i_2, 30, 1);
         for (; i_2 < i_end_1; i_2++) {  SNK_GC();
@@ -479,18 +478,20 @@ Int enumerated(Int rounds)
                     bad = py::own::add<1>(bad, Int(1));  SNK_KEEP(bad);
                 }
             }
-            std::pair<Node*, list<Int>> item69_12 = py::unset<std::pair<Node*, list<Int>>>();
-                    SNK_KEEP(item69_12);
-            // L69: for x, y in zip(xs, ys):
-            //          was = x.v
-            //          xs[was % 30] = Node(was)
-            //          ys[y[0]] = [y[0]]
-            //          waste(20)
-            //          if not whole(x, was) or len(y) != 1:
-            //              bad += 1
-            Iterator<std::pair<Node*, list<Int>>>* generator_2 =
-                    py::zip_iter(py::iter_list(xs), py::iter_list(ys));  SNK_KEEP(generator_2);
-            while (generator_2->next(item69_12)) {  SNK_KEEP(item69_12); SNK_GC_POLL(69);
+            list<Node*> from0_1_item69_12 = xs;  SNK_KEEP(from0_1_item69_12);
+            list<list<Int>> from1_1_item69_12 = ys;  SNK_KEEP(from1_1_item69_12);
+            for (std::int64_t k1_item69_12 = 0; k1_item69_12 < std::int64_t{1152921504606846975};
+                    k1_item69_12++) {  SNK_GC_POLL(69);
+                if (py::small(k1_item69_12) >= py::len(from0_1_item69_12)) {
+                    break;
+                }
+                Node* now0_1_item69_12 = from0_1_item69_12.unchecked(k1_item69_12);
+                if (py::small(k1_item69_12) >= py::len(from1_1_item69_12)) {
+                    break;
+                }
+                list<Int> now1_1_item69_12 = from1_1_item69_12.unchecked(k1_item69_12);
+                std::pair<Node*, list<Int>> item69_12 =
+                        std::pair<Node*, list<Int>>{now0_1_item69_12, now1_1_item69_12};
                 // L69: for x, y in zip(xs, ys):
                 std::pair<Node*, list<Int>> values_4 = item69_12;
                 x = values_4.first;  SNK_KEEP(x);
@@ -512,7 +513,7 @@ Int enumerated(Int rounds)
                 }
                         SNK_DROP(y);
             }
-                    SNK_DROP(generator_2, item69_12, x); SNK_CHECK(69);
+                    SNK_DROP(from0_1_item69_12, from1_1_item69_12, x);
         }
                 SNK_GC();
     } else {
@@ -541,18 +542,21 @@ Int enumerated(Int rounds)
                         bad = py::own::add<1>(bad, Int(1));  SNK_KEEP(bad);
                     }
                 }
-                std::pair<Node*, list<Int>> item69_12 = py::unset<std::pair<Node*, list<Int>>>();
-                        SNK_KEEP(item69_12);
-                // L69: for x, y in zip(xs, ys):
-                //          was = x.v
-                //          xs[was % 30] = Node(was)
-                //          ys[y[0]] = [y[0]]
-                //          waste(20)
-                //          if not whole(x, was) or len(y) != 1:
-                //              bad += 1
-                Iterator<std::pair<Node*, list<Int>>>* generator_1 =
-                        py::zip_iter(py::iter_list(xs), py::iter_list(ys));  SNK_KEEP(generator_1);
-                while (generator_1->next(item69_12)) {  SNK_KEEP(item69_12); SNK_GC_POLL(69);
+                list<Node*> from0_1_item69_12 = xs;  SNK_KEEP(from0_1_item69_12);
+                list<list<Int>> from1_1_item69_12 = ys;  SNK_KEEP(from1_1_item69_12);
+                for (std::int64_t k1_item69_12 = 0;
+                        k1_item69_12 < std::int64_t{1152921504606846975}; k1_item69_12++) {
+                            SNK_GC_POLL(69);
+                    if (py::small(k1_item69_12) >= py::len(from0_1_item69_12)) {
+                        break;
+                    }
+                    Node* now0_1_item69_12 = from0_1_item69_12.unchecked(k1_item69_12);
+                    if (py::small(k1_item69_12) >= py::len(from1_1_item69_12)) {
+                        break;
+                    }
+                    list<Int> now1_1_item69_12 = from1_1_item69_12.unchecked(k1_item69_12);
+                    std::pair<Node*, list<Int>> item69_12 =
+                            std::pair<Node*, list<Int>>{now0_1_item69_12, now1_1_item69_12};
                     // L69: for x, y in zip(xs, ys):
                     std::pair<Node*, list<Int>> values_2 = item69_12;
                     x = values_2.first;  SNK_KEEP(x);
@@ -574,7 +578,7 @@ Int enumerated(Int rounds)
                     }
                             SNK_DROP(y);
                 }
-                        SNK_DROP(generator_1, item69_12, x); SNK_CHECK(69);
+                        SNK_DROP(from0_1_item69_12, from1_1_item69_12, x);
             }
         }
     }

@@ -31,17 +31,17 @@ f 293 322 110 objs
 331 126 q = (str("t0"), str("t1"), str("t2"), str("t3"), str("t4"), str("t5"), str("t6"), str("t7"), str("t8"), str("t9"), str("t10"), str("t11"), str("t12"), str("t13"), str("t14"), str("t15"), str("t16"), str("t17"), str("t18"), str("t19"), str("t20"), str("t21"), str("t22"), str("t23"), str("t24"), str("t25"), str("t26"), str("t27"), str("t28"), str("t29"), str("t30"), str("t31"), str("t32"), str("t33"), str("t34"), str("t35"), str("t36"), str("t37"), str("t38"), str("t39"))
 341 127 return q
 345 130 for e in E:
-371 131 print(e.value, end=" ")
-375 132 print()
-376 133 for i, s in enumerate(S):
-388 134 print(i, s.name, s, end=" ")
-397 135 print([e for e in E if e % 7 == 0], [s.value for s in S][:3], {s: s.value for s in S}[S.B4])
-424 136 print(len(E), len(S))
-426 137 print(sum(int(e) for e in walk()), "".join(texts()), objs(), sum(wide()))
-450 138 m = many()
-454 139 print(m[0], m[-1], len(m), "t3" in m)
-458 140 for x in reversed([e for e in E]):
-470 141 print(int(x), end=",")
-476 142 print(any(e > 39 for e in E), [a.name + b.name for a, b in zip([e for e in E], [s for s in S])][:2])
-f 346 513 1 <module>
-517 130 for e in E:
+370 131 print(e.value, end=" ")
+374 132 print()
+375 133 for i, s in enumerate(S):
+387 134 print(i, s.name, s, end=" ")
+396 135 print([e for e in E if e % 7 == 0], [s.value for s in S][:3], {s: s.value for s in S}[S.B4])
+423 136 print(len(E), len(S))
+425 137 print(sum(int(e) for e in walk()), "".join(texts()), objs(), sum(wide()))
+449 138 m = many()
+453 139 print(m[0], m[-1], len(m), "t3" in m)
+456 140 for x in reversed([e for e in E]):
+473 141 print(int(x), end=",")
+479 142 print(any(e > 39 for e in E), [a.name + b.name for a, b in zip([e for e in E], [s for s in S])][:2])
+f 346 523 1 <module>
+527 130 for e in E:
