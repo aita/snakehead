@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: 5 節までは決定、6 節の N1 と 7 節の形と時期は決定 (`readonly` の名前は未決)、6 節のほかの直し方と 8 節は提案。コードと SPEC.md は未着手** (2026-12-31)。設計は [types-and-options.md](types-and-options.md) (以下 TO) と [shared-bytecode.md](shared-bytecode.md)。オーナーは 0.5 に入れると決めた。0.5 の取り込み (`claude/05-next`) の上で始める。
+**Status: 5 節までは決定、6 節の N1 と 7 節の形と時期は決定 (`readonly` の名前は未決)、8 節は決定、6 節のほかの直し方は提案。コードと SPEC.md は未着手** (2026-12-31)。設計は [types-and-options.md](types-and-options.md) (以下 TO) と [shared-bytecode.md](shared-bytecode.md)。オーナーは 0.5 に入れると決めた。0.5 の取り込み (`claude/05-next`) の上で始める。
 
 **方針 (オーナー、2026-12-31、中央の伝達による)**:
 - 「1.0までは後方互換性は気にしなくてよい」。古い書き方の別名も、警告だけの期間も置かない。
@@ -148,8 +148,8 @@ TO 13 の残り (3 リリースでの最適化、6 0.5 より後のプラグイ�
 
 | 版 | 書くこと |
 |---|---|
-| **0.5** | 言語モード `snakehead` と `python` (2 節の段階 0 から 5)。S2、S3、S4。名前ごとの `readonly` (7 節)。P7 は、0.5 に予定済みの複素数と一緒に。`ExceptionGroup` と `except*` (S6 のうち。[決定]、互換性の担当が進めている) |
-| **0.6** | 実行中の差し替えと後から足す属性 (P4)。実行時の `ImportError` と、警告としての `SyntaxWarning` (P6)。`weakref` と `__del__`、回収されたときに動く形で (P3)。S6 の残り (`**kwargs`、`ParamSpec`、`__init__` の外の属性)。非公開の指定 `private` と、モジュール全体の `readonly` (7 節)。0.5 に入らなければリストの共有 (B6) |
+| **0.5** | 言語モード `snakehead` と `python` (2 節の段階 0 から 5)。S2、S3、S4。名前ごとの `readonly` (7 節、名前が決まれば)。定数 (8 節の C1 から C4): `Final[int]` の埋め込み、ローカルの `Final`、コンパイル時の計算、`python` モードの `Final` の扱い。P7 は、0.5 に予定済みの複素数と一緒に。`ExceptionGroup` と `except*` (S6 のうち。[決定]、互換性の担当が進めている) |
+| **0.6** | 実行中の差し替えと後から足す属性 (P4)。実行時の `ImportError` と、警告としての `SyntaxWarning` (P6)。`weakref` と `__del__`、回収されたときに動く形で (P3)。S6 の残り (`**kwargs`、`ParamSpec`、`__init__` の外の属性)。非公開の指定 `private` と、モジュール全体の `readonly` (7 節)。`Final[Sequence[...]]` と `Final[Mapping[...]]`、`Once` のクラス (8 節の C5、C7)。0.5 に入らなければリストの共有 (B6) |
 | **0.7** | メタクラスと `type(name, bases, dict)` (P2)。REPL と開発時の VM の `eval`、`exec` (P1) |
 | **1.0** | 読むだけのフレームの参照 (P5)。二つの互換性の目標を満たす |
 
@@ -322,7 +322,7 @@ mypy 2.5 `--strict`、CPython、PyPy 7.3.23 で確かめた:
 
 ## 8. 定数
 
-**[提案]** オーナー (2026-12-31、中央の伝達による): 「定数の扱いも考えて」。条件: mypy と CPython で同じに動く。今の状態は `claude/05-next` の `79397b74e` で、生成した C++ と VM の実行を見て確かめた。定数の dict と set を一度だけ作る最適化は `claude/05-barrier-const` の作業で、ここでは扱わない (まだ push されていないので、中身は見ていない)。
+**[決定]** オーナー (2026-12-31、中央の伝達による): 「定数の扱いも考えて」、この案に「推奨どおりで進めて」。条件: mypy と CPython で同じに動く。今の状態は `claude/05-next` の `79397b74e` で、生成した C++ と VM の実行を見て確かめた。定数の dict と set を一度だけ作る最適化は `claude/05-barrier-const` の作業で、ここでは扱わない (まだ push されていないので、中身は見ていない)。
 
 ### 8.1 方針
 
@@ -401,7 +401,7 @@ conn.get()              # 代入の前は RuntimeError
 
 小さな試作 (`list` で値を持つ普通のクラス) は、mypy `--strict`、CPython、今の VM のどれでも同じに動いた。コンパイラの変更は要らない。`get()` のたびに調べるので、`Final` ほど速くはない。
 
-### 8.8 推奨と時期
+### 8.8 することと時期
 
 | | すること | 時期 |
 |---|---|---|
