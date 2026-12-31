@@ -66,7 +66,7 @@ module;
 #include <sys/stat.h>   // place.cpp, log.cpp
 #if !defined(_WIN32)
 #include <unistd.h>
-#if !defined(__wasm__)
+#if !defined(__wasm__) && !defined(__APPLE__)
 #include <sys/random.h>   // builtins.cpp: the secret of the hashes
 #endif
 #if defined(__APPLE__)

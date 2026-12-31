@@ -390,7 +390,8 @@ class Suite:
         cache = Path(os.environ.get("SNAKEHEAD_CACHE_DIR") or Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "snakehead")
         made = sorted((cache / "stencils").glob("*/jit_stencils.h"), key=lambda f: f.stat().st_mtime)
         if made and shutil.which("clang++") is not None:
-            r = subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "jit" / "build_stencils.py"), "-o", str(scripts / "jit_stencils.h"), "--gc", "incremental", "--border"],
+            r = subprocess.run([sys.executable, str(ROOT / "runtime" / "vm" / "jit" / "build_stencils.py"), "-o", str(scripts / "jit_stencils.h"), "--gc", "incremental", "--border",
+                                "--machine", "aarch64" if platform.machine() in ("aarch64", "arm64") else "x86_64"],
                                capture_output=True, text=True, timeout=300)
             if r.returncode == 0 and (scripts / "jit_stencils.h").read_bytes() != made[-1].read_bytes():
                 self.fail("jit_stencils.h: compiler/ocaml/src/driver/stencils.ml does not make what runtime/vm/jit/build_stencils.py does")
@@ -809,7 +810,7 @@ def main() -> int:
         s.compare()
         if a.compiled:
             s.made_files()
-        if not s.slow and a.int is None and sys.platform == "linux" and platform.machine() == "x86_64" and not (shvm.parent / "shvm.nojit").exists():   # (runtime/vm/build.py, jit_stencils)
+        if not s.slow and a.int is None and sys.platform == "linux" and platform.machine() in ("x86_64", "aarch64") and not (shvm.parent / "shvm.nojit").exists():   # (runtime/vm/build.py, jit_stencils)
             s.loops()
         s.refusals()
         s.lies()
