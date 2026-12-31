@@ -7,19 +7,20 @@ to come with the optimiser, not built).
 **Done since the first trial**: fields, `None`, `is`; stores and lists of `Any`s; short functions put into the loop; what the VM does for the code (objects, strs,
 dicts, natives). **Next**, by what stops loops now:
 
-- **Functions as units**: steps 1 and 2 are built (`docs/design/mir-functions.md`, 9 and 10). Next: function values (step 3), and attributes and methods of `Any`s, which
-  stop most code without hints.
+- **Functions as units**: all three steps are built (`docs/design/mir-functions.md`, 9 to 11), attributes and methods of `Any`s too. Next: what an object is taken for where the
+  image does not say it (`Richards`), then what the programs spend in the VM: new objects, function values and the collector (`Havlak`, `Storage`, `DeltaBlue`).
 - A copy of a build's directory is newer than the sources: touch `runtime/vm/vm.cpp` and `jit/*`, or the VM's part is not built again.
 - **Reads that were done before** are left out since 2026-12-31 (`snkbe/loads.py`, `mir-vm.md`, 7). `Bounce` gains, no other: MIR's code has a small part of most programs'
   time. So functions as units come first.
-- **Several callees** at one place: record which was called, as an `Any`'s word is recorded (`unit.py: recorded_as`).
-- **Mixed kinds** at one place (a list of ints and floats): a test that leads to one version or another.
 
 **Where**: `snkpy/unit.py` (`ALLOWED`, `HELPED`, `step`, `more`, `do`, `write_ways`), `snkpy/inline.py`; `runtime/vm/jit/mir.inc` (`optimise`, `mir_do`,
 `mir_place`). No pass knows Python's operations, and that stays so (the owner's decision).
 
 **What was learnt the hard way**
 
+- The benchmarks find what the test programs do not: they have more types, classes and functions. Run them (`bench/vm_jit/rivals.py`) before anything is said to be right.
+- To find why a unit is given up: `SNAKEHEAD_VM_MIR=1000,why,stats`; the instruction it is left at is often not the cause but a call of a function that has no unit.
+- The number behind an instruction is an operation for `DYN` and `DYN2` alone, a type for most others.
 - What an instruction reads has to be known of every opcode, or registers are not written back (`front.py: READS`, `R_ANY`).
 - A register that nothing reads later is still read by today's JIT if a `MOV` made it the same as another (`find_twins`).
 - An instruction's guards come before anything it stores, and before the call of the VM.
@@ -38,7 +39,7 @@ dicts, natives). **Next**, by what stops loops now:
 python backend/vm/build.py --snakehead EXE -o DIR                      # 75 s, then 4 to 30 s: it compiles what changed
 mypy --strict -p snkbe -p snkpy -p snkx64                              # in backend/
 snakehead check mir_lib.py                                             # beside copies of snkbe, snkpy, snkx64: the subset (the build says it too)
-python backend/vm/test.py --shvm DIR/shvm --snakehead EXE two|same|random|lose     # random also with --lists, --dynamic, --objects, --calls (these two are the widest)
+python backend/vm/test.py --shvm DIR/shvm --snakehead EXE two|same|functions|methods|values|anys|random|lose     # random also with --lists, --dynamic, --objects, --calls (these two are the widest)
 python backend/vm/test.py ... corpus --images DIR2                     # 70 s, then 30 s: the images are kept (of one EXE)
 python backend/tests/py_test.py; x64_test.py --seeds 0:300
 python3.14 tests/vm_jit_test.py --shvm DIR/shvm --snakehead EXE        # with SNAKEHEAD_VM_MIR=1 as well, which also tests a VM without the compiler

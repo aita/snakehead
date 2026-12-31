@@ -278,3 +278,31 @@ The same measurement (0.7 s a run) with [mir-functions.md](mir-functions.md), se
 - **Only `Json` gained for certain**: 95 ms where it was 119, by turns with today's JIT, which stayed at about 120. It is level with PyPy and LuaJIT now, within the noise.
 - **The means are lower: 1.49 and 1.45 without hints (1.65 and 1.55), 1.98 and 1.78 with them (2.08 and 1.80). How much of that is the noise cannot be told.** Against today's JIT, which both runs have, MIR's went from 1.50 to 1.48. The two VMs by turns, 15 runs of 8 programs without hints: medians between 0.92 and 1.37, and `Mandelbrot`, whose code is the same, 0.97 by the median and 0.83 by the fastest. So no loss is shown, and one of some per cent, by the test at each stored reference, is not excluded.
 - `Richards` without hints may be some 5 to 10% slower than by today's JIT (0.91 here, 0.91 to 1.02 in shorter runs): its functions are tried and given up.
+
+## 8. With `Any`s' attributes and methods, and function values (2026-12-31, night)
+
+The same measurement (1 s a run) with [mir-functions.md](mir-functions.md), section 11.
+
+| | JIT | MIR | MIR, hints | PyPy | LuaJIT | PyPy / MIR | LuaJIT / MIR | PyPy / hints | LuaJIT / hints |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Richards | 253.2 (304.2) | 212.7 (350.8) | 172.7 (180.4) | 58.8 (73.4) | 344.2 (405.6) | 0.28 | 1.62 | 0.34 | 1.99 |
+| DeltaBlue | 67.5 (77.0) | 54.7 (65.0) | – | 55.2 (62.6) | 171.2 (237.3) | 1.01 | 3.13 | – | – |
+| Json | 99.2 (122.7) | 65.5 (83.8) | – | 80.4 (120.9) | 70.0 (79.4) | 1.23 | 1.07 | – | – |
+| CD | 149.2 (175.6) | 93.6 (95.7) | 73.9 (91.3) | 163.5 (168.9) | 253.2 (290.6) | 1.75 | 2.70 | 2.21 | 3.43 |
+| Havlak | 881.8 (1095.5) | 892.5 (1020.4) | 817.9 (845.5) | 649.3 (687.7) | 2986.9 (3725.5) | 0.73 | 3.35 | 0.79 | 3.65 |
+| Bounce | 188.2 (205.3) | 96.6 (135.0) | 97.2 (107.2) | 50.8 (56.7) | 146.6 (172.7) | 0.53 | 1.52 | 0.52 | 1.51 |
+| List | 21.9 (24.8) | 8.3 (10.7) | 9.7 (12.4) | 139.2 (144.1) | 51.4 (55.5) | 16.81 | 6.21 | 14.30 | 5.28 |
+| Permute | 44.3 (50.2) | 25.6 (32.1) | 16.4 (17.6) | 136.7 (149.8) | 12.5 (15.4) | 5.33 | 0.49 | 8.31 | 0.76 |
+| Queens | 52.1 (67.1) | 31.6 (35.1) | 18.1 (19.5) | 92.1 (98.4) | 43.2 (44.0) | 2.91 | 1.37 | 5.08 | 2.38 |
+| Sieve | 73.0 (78.6) | 29.2 (38.4) | 33.4 (35.5) | 59.2 (66.5) | 59.1 (63.0) | 2.03 | 2.03 | 1.77 | 1.77 |
+| Storage | 89.7 (97.9) | 80.1 (86.9) | 83.4 (90.5) | 66.9 (71.0) | 125.5 (137.7) | 0.84 | 1.57 | 0.80 | 1.51 |
+| Towers | 28.7 (30.2) | 21.4 (23.5) | 14.7 (17.9) | 130.7 (135.4) | 18.8 (21.1) | 6.12 | 0.88 | 8.88 | 1.28 |
+| Mandelbrot | 61.9 (78.3) | 38.2 (40.8) | 33.6 (40.4) | 39.7 (44.4) | 31.5 (36.1) | 1.04 | 0.83 | 1.18 | 0.94 |
+| NBody | 54.5 (58.2) | 31.4 (35.3) | 33.3 (35.1) | 108.8 (119.9) | 36.0 (38.7) | 3.46 | 1.15 | 3.26 | 1.08 |
+
+- **Geometric means: 1.73 (PyPy) and 1.61 (LuaJIT) without hints** (1.49 and 1.45); 2.14 and 1.81 with them (1.98 and 1.78).
+- **`CD` takes half the time** (94 ms, 179 before) and is ahead of both. `DeltaBlue` is level with PyPy (0.77 before), `Json` ahead of it (0.94) and level with LuaJIT.
+- **Still behind PyPy by more than 10%, without hints**: `Richards` (0.28), `Bounce` (0.53), `Havlak` (0.73), `Storage` (0.84). **Behind LuaJIT**: `Permute` (0.49), `Mandelbrot` (0.83), `Towers` (0.88).
+- `Richards`: two of its four task functions have no unit (mir-functions.md, section 11), and the VM runs them. The median of its runs (351 ms) is far from the fastest (213): not explained.
+- `Havlak` is as fast as with today's JIT. Most of its time is the VM's: new objects and function values, and the collector, which has 25 to 30% with either. It compiles for 0.25 to 0.3 s first.
+- The machine was as noisy as before: the same VM's times differed by up to a factor of 2 for some seconds. So these are the fastest iterations, and differences under some 10% say nothing.

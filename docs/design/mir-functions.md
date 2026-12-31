@@ -140,3 +140,38 @@ The tests of today's units, and for what is new:
 | `CD`, `DeltaBlue` | an attribute or a method of an `Any`: nearly all their functions without hints are refused for it |
 | `Havlak`, `Storage`, `DeltaBlue` | new objects and the collector, in the VM |
 | `Bounce` | its loop is in MIR's code; not looked at |
+
+## 11. Values of no known type, and function values: step 3 (2026-12-31, night)
+
+**What is in the code now**, where the type of what an `Any` holds is one of the two that were met there first (`known_class`, the cell of that place):
+
+- **An attribute read and written.** The cell has the field's place and what it holds: an `Any`, an int, a bool or a float. A number is taken from the field as it is and made no `Any` in between. An object stored in a field that is declared for a class passes if one of its type did.
+- **A method called.** The function is found by the object's type (`call_any`). A function has a third way in, `any_unit`, which takes `Any`s and gives one: it tests and converts what the unit wants, or says that it does not take it, with nothing done (`OTHER`). `mir_epoch` counts how often the objects of a class were given methods of their own; a cell of an older count is not believed.
+- **A function value called** (`CALLF`): the first code for the place records the form of the function that it met; the next calls whatever comes with that form. An `Any` that is a function goes the way of a method.
+- **Variables of the function around it**: the caller puts what the function value holds behind the arguments, where the interpreter has it too, and the unit reads it there. The box of one that is set inside too is a tuple of one. Where the image does not say its type, it is looked up where the function value is made (`closed`).
+- `is`, a truth value, `None` where it may be, items of a list of `Any`s, comparisons of ints; functions made (`FUNC`, `BIND`).
+
+**The VM does the rest, and comes back** (`mir_outside`). A unit asks it to run a function that has none, or an operation that may run code of the program. Before this **one function that could not be compiled took all that called it with it**: each left for it 200 times and was given up. That was the reason for most of what was slow without hints. What it needs:
+
+- The frames of the units under way are not written, but count towards the recursion limit.
+- The VM may give up the code of a unit that is under way: code and cells are freed once none is (`mir_free`).
+- It goes 16 deep, for the native stack; beyond, the unit is left as before, which counts for nothing.
+
+**What a refusal is kept by**: the instruction **and the types of what it reads**. One path on which a value was `None` had stopped the instruction for all others.
+
+**A number that is met often makes the code anew**: a place whose value was only recorded, never tested, had kept its slow code. A place that met a number first and something else later is taken for no number from then on, in place of three tries and none.
+
+**Errors found by the tests, all mended**:
+
+| | |
+|---|---|
+| A register whose value is not known where two ways meet was written as 0 when the unit was left | since step 1. Now such a unit is refused, or the register is known to be dead: `RERAISE` was taken to read them all, and what a handler reads was wanted everywhere |
+| `enter` with an edge that is not taken went on behind another block | since the first trial. An exception was lost: a division by zero, inlined, whose result nothing used |
+| A store and a read by the VM shared one list of effects | a field read again after `x.a = ..` could be the old one |
+| The compiler read the image after the interpreter had changed it (`QDYN`) | it refused what it knows |
+| A class's hidden last field, `<attrs>`, was taken for the first field of a class below it | `Richards` gave a wrong answer |
+| The number of a type was read as that of an operation (22: `is not`) | `Havlak` crashed. **No test had so many types**; `test.py anys` has now |
+
+**Not done**: a function that takes an object for one of a class below its declared one, without a word in the image, is refused where it reads a field (`fn` in `Richards`: two of four). The compiler knows the class; the image does not say it.
+
+**Tested**: `values` and `anys` are new. They, `functions`, `methods`, `same` and `two` in 146 ways each; 170 random programs, 1 too slow; the repository's 1,713 programs (61,106 pieces of code in 1,245 of them); `tests/vm_jit_test.py` with it and without; each program of section 8 of [mir-bench.md](mir-bench.md) checks its own result. Not tested: what section 9 says; loading a module while a unit is under way; the native stack of a thread.
