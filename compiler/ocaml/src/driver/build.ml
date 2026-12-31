@@ -246,11 +246,14 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
   (* the header, and the source's files *)
   let in_parts (m : Hir.module_) (h, c) =
     let parts = Cppgen.Split.parts c in
-    let unions = if List.length parts > 1 && owner m.mod_name = None then Cppgen.Spelling.name_unions [ h; c ] else [] in
+    let of_header, of_source = if owner m.mod_name = None then Cppgen.Spelling.name_unions ~large:(List.length parts > 1) h parts else ([], []) in
     let named = List.map (fun c -> named m (h, c)) parts in
     let h = with_cstdint (fst (List.hd named)) in
-    ((if unions = [] then h else { h with decls = Cppgen.Cpp.DNamespace (Hir.namespace_of m.mod_name, false, unions) :: h.decls }),
-     List.mapi (fun i (_, c) -> let t, r = Cppgen.Emit.file c in (part_file m.mod_name i, t, r)) named) in
+    let having ds (f : Cppgen.Cpp.file) = if ds = [] then f else { f with decls = Cppgen.Cpp.DNamespace (Hir.namespace_of m.mod_name, false, ds) :: f.decls } in
+    let named = List.map (fun (h, c) -> (h, having of_source c)) named in
+    let sources = List.mapi (fun i (_, c) -> let t, r = Cppgen.Emit.file c in (part_file m.mod_name i, t, r)) named in
+    Cppgen.Spelling.forget_source_unions ();
+    (having of_header h, sources) in
   let outs = List.map (fun ((m : Hir.module_), (out : Lowering.Decls.output), imports) ->
       Syntax.Timing.phase ~m:m.mod_name "emit" @@ fun () ->
       (* the module form, or the header and the source with their own records *)
@@ -1089,6 +1092,13 @@ let lay_data ~(project : Semantic.Project.t) dir =
    away), a define like the project's, so it keys their objects; it builds in its own directory
    (<toolchain>-<profile>-shipping); the generated C++, the analyses and the runtime are those of
    every other kind. *)
+(* Whether the program makes its objects by functions of the runtime's (SNAKEHEAD_SHARED_CELLS in snakehead/core.hpp), and not in
+   the place: one built for size, or whose generated sources, [files], are so long that its code is slower for its length. *)
+let shared_from = 8_000_000
+let shares_cells (t : Toolchain.t) files =
+  t.profile = Toolchain.Release
+  && (t.small || List.fold_left (fun n f -> if Filename.check_suffix f ".cpp" then n + (Unix.stat f).Unix.st_size else n) 0 files > shared_from)
+
 let rec build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(explain = false) ?(modules = false) ?(shipping = false) ?(libs = Native.Auto) ?jobs ~build_dir file =
   try build_form t ~project ?runtime ~explain ~modules ~shipping ~libs ?jobs ~build_dir file
   with Runtime_header_host why when modules ->
@@ -1203,6 +1213,9 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
     end;
     Toolchain.write_file places_file (String.concat "\n" !Syntax.Place.named);
     let module_files, main_cpp, register_cpp, _, _ = Syntax.Timing.phase "write" (fun () -> write_generated ~summaries:true ~prune:true dir g) in
+    let shared = shares_cells t (List.map snd module_files) in
+    let project = if shared then { project with defines = project.defines @ [ "SNAKEHEAD_SHARED_CELLS" ] } else project in
+    let object_opts = if shared then "shared_cells" :: object_opts else object_opts in
     (* the keys and what is up to date: --timings's "plan" *)
     let plan_start = Syntax.Timing.now () in
     (* the C libraries of the standard modules the program imports (Native) *)

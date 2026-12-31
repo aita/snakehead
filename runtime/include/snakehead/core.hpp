@@ -578,10 +578,23 @@ SNAKEHEAD_COLD BaseException* make_plain_exception(const GcType* type);
     && !defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_STORE_ENTRY)
 #define SNAKEHEAD_MAKE_IN_PLACE 1
 namespace detail {
+// In a large program (SNAKEHEAD_SHARED_CELLS: Build.shares_cells) what is the same for every type is out of line (core.cpp):
+// written out at each place that makes an object it is 200 bytes, and was a quarter of the code. A small one has
+// it inline, which is some 3% faster.
+// A cell for an object of `bytes` bytes, whose type its maker writes: what it holds is not zeroed.
+SNAKEHEAD_NOINLINE void* cell_in_place(std::size_t bytes, const GcType* type);
+// A zeroed cell with its type written `offset` bytes into it, known to the collector (typed_cell and adopt).
+SNAKEHEAD_NOINLINE void* object_cell(std::size_t bytes, const GcType* type, std::size_t offset);
 template <class T>
 concept made_plainly = requires { requires T::made_plainly; };
 template <class T>
 concept in_place = (has_init<T> || made_plainly<T>) && sizeof(T) <= snakehead::gc::small_max && !std::is_polymorphic_v<T>;
+#if defined(SNAKEHEAD_SHARED_CELLS)
+template <class T>
+SNAKEHEAD_INLINE T* make_in_place()
+{
+    T* o = ::new (cell_in_place(sizeof(T), &T::gc_type)) T();
+#else
 template <class T>
 SNAKEHEAD_NOINLINE T* make_aside(snakehead::gc::Heap& heap)
 {
@@ -600,6 +613,7 @@ T* make_in_place()
         return make_aside<T>(heap);
     ctx().allocations += 1;
     T* o = ::new (p) T();
+#endif
     snakehead::gc::replace_type(o->type, &T::gc_type);
     return o;
 }
@@ -618,12 +632,17 @@ std::conditional_t<detail::has_init<T>, unbuilt<T>, T*> make(Args&&... args)
         return static_cast<T*>(detail::make_plain_exception(&T::gc_type));
 #endif
     snakehead::gc::Heap& heap = snakehead::gc::current_heap();
+#if defined(SNAKEHEAD_MAKE_IN_PLACE) && defined(SNAKEHEAD_SHARED_CELLS)
+    void* p = detail::object_cell(sizeof(T), &T::gc_type, detail::object_offset<T>);
+    Object* base = reinterpret_cast<Object*>(static_cast<char*>(p) + detail::object_offset<T>);
+#else
     void* p = allocate(heap, sizeof(T));
 #if defined(SNAKEHEAD_GC_STRESS)
     detail::fill_unset(p, sizeof(T));
 #endif
     Object* base = detail::typed_cell<T>(p);
     detail::adopt(heap, p, base);
+#endif
     T* o = detail::construct_typed<T>(heap, p, std::forward<Args>(args)...);
 #if defined(SNAKEHEAD_GC_STRESS)
     detail::refuse_unset_members(o, T::gc_type, __PRETTY_FUNCTION__);
@@ -790,9 +809,30 @@ void trace(Tracer& t, const std::pair<A, B>& v);
 // libstdc++ 13 (Ubuntu 24.04) crashes in its ASTReader, generating std::__do_visit, compiling
 // a module that instantiates trace() of a variant the modules it imports instantiate too, as
 // a generic class's Optional field does (tests/cases/std_itertools.py: itertools.compress's `s`).
+//
+// Most alternatives of a large union are pointers to objects whose header comes first: one test for all of them.
+template <class T>
+inline constexpr bool plain_reference = false;
+template <class T>
+    requires(std::is_base_of_v<Object, T> && !std::is_polymorphic_v<T>)
+inline constexpr bool plain_reference<T*> = true;
 template <class... Ts, std::size_t... I>
 void trace_alternatives(Tracer& t, const std::variant<Ts...>& v, std::index_sequence<I...>)
 {
+#if (defined(__GLIBCXX__) || defined(_LIBCPP_VERSION)) && !defined(SNAKEHEAD_GC_MINI) && !defined(SNAKEHEAD_THREADS)
+    if constexpr (sizeof...(Ts) > 4 && sizeof...(Ts) <= 64) {
+        constexpr std::uint64_t plain = ((plain_reference<Ts> ? std::uint64_t{1} << I : 0) | ...);
+        if (const std::size_t at = v.index(); at < 64 && (plain >> at & 1) != 0) {
+            // (these libraries keep the value at the start)
+            const Object* o;
+            std::memcpy(&o, static_cast<const void*>(&v), sizeof o);
+            t.mark(o);
+            return;
+        }
+        ((!plain_reference<Ts> && v.index() == I ? trace(t, *std::get_if<I>(&v)) : void()), ...);
+        return;
+    }
+#endif
     ((v.index() == I ? trace(t, *std::get_if<I>(&v)) : void()), ...);
 }
 template <class... Ts>
@@ -1071,12 +1111,28 @@ void add_own_roots(RootTracerFn fn, void* data);
 // mark is under way is shaded, so the mark cannot miss it. Generated code stores through it
 // (`o->name = snakehead::shaded(s)`); member<T> fields and the containers' own stores shade inside.
 namespace detail {
+// A union of many has a test for each: out of line, once for the type.
+template <class T>
+inline constexpr bool long_union = false;
+template <class... Ts>
+inline constexpr bool long_union<std::variant<Ts...>> = sizeof...(Ts) > 4;
+template <class T>
+SNAKEHEAD_COLD void shade(const T& v)
+{
+    Tracer t;
+    trace(t, v);
+}
 template <class T>
 SNAKEHEAD_INLINE const T& only_shaded(const T& v)
 {
     if (snakehead::gc::marking()) [[unlikely]] {
-        Tracer t;
-        trace(t, v);
+        if constexpr (long_union<T>) {
+            const T copy = v;   // (the address of v itself would keep it in memory on the way past)
+            shade(copy);
+        } else {
+            Tracer t;
+            trace(t, v);
+        }
     }
     return v;
 }

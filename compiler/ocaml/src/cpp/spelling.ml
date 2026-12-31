@@ -277,25 +277,60 @@ let text_size d =
   decl_texts ~bodies:true (fun t -> n := !n + String.length t) ignore d;
   !n
 
-(* The unions of many members that these declarations write, of the classes of other modules alone, and their definitions: they
-   stand before the module's own classes *)
-let name_unions (files : file list) : decl list =
+(* The unions of many members that a module's header writes often, and those its source does (what its header names stands there
+   too): their definitions, for each. A name for the header is chosen by the header alone, so that an edit of a body changes no
+   header. They stand before the module's own classes, of which those they have are declared first; one of another name of the
+   module's own (a template's class, an Enum) is written out. [large]: a source in parts, which names each it writes. *)
+let source_union = "snk_union_s"
+let name_unions ~large (header : file) (sources : file list) : decl list * decl list =
   Hashtbl.reset unions;
-  let found = ref [] in
-  let own text = let own = ref false in
-    words (fun i e kind -> if kind = Free && not (List.mem (String.sub text i (e - i)) [ "std"; "const"; "void"; "bool"; "double" ]) then own := true) text; !own in
-  let rec note text =
-    unions_in (fun i stop ->
-        let u = String.sub text i (stop - i) in
-        if not (Hashtbl.mem unions u) && not (own u) then begin
-          let name = Printf.sprintf "snk_union_%d" (Hashtbl.length unions + 1) in
-          Hashtbl.replace unions u name;
-          found := DText (Printf.sprintf "using %s = %c%s%c;" name full_from u full_to) :: !found;
-          note (String.sub u 1 (String.length u - 1))
-        end;
-        Hashtbl.mem unions u) text in
-  List.iter (fun (f : file) -> List.iter (decl_texts ~bodies:true note ignore) f.decls) files;
-  List.rev !found
+  let structs = Hashtbl.create 16 in
+  let rec classes = function
+    | DStruct (_, n, _, _, _) when n <> "" && String.for_all is_ident_char n -> Hashtbl.replace structs n ()
+    | DNamespace (_, _, ds) -> List.iter classes ds
+    | _ -> () in
+  List.iter classes header.decls;
+  let known = [ "std"; "const"; "void"; "bool"; "double" ] in
+  (* the module's own classes it has, or None where it has another name of the module's own *)
+  let own text =
+    let names = ref (Some []) in
+    words (fun i e kind ->
+        let x = String.sub text i (e - i) in
+        if kind = Free && not (is_digit x.[0] || List.mem x known) then
+          names := match !names with
+            | Some l when Hashtbl.mem structs x -> Some (if List.mem x l then l else x :: l)
+            | _ -> None) text;
+    !names in
+  let find prefix least (files : file list) =
+    let uses = Hashtbl.create 16 and order = ref [] in
+    let rec note text =
+      unions_in (fun i stop ->
+          let u = String.sub text i (stop - i) in
+          (match Hashtbl.find_opt uses u with
+           | Some n -> incr n
+           | None -> if not (Hashtbl.mem unions u) then (Hashtbl.replace uses u (ref 1); order := u :: !order));
+          note (String.sub u 1 (String.length u - 1));
+          true) text in
+    List.iter (fun (f : file) -> List.iter (decl_texts ~bodies:true note ignore) f.decls) files;
+    let n = ref 0 and declared = Hashtbl.create 16 in
+    List.concat_map (fun u ->
+        if !(Hashtbl.find uses u) < least then []
+        else match own u with
+          | None -> []
+          | Some mine ->
+            incr n;
+            let name = Printf.sprintf "%s%d" prefix !n in
+            Hashtbl.replace unions u name;
+            let first = List.filter (fun x -> not (Hashtbl.mem declared x)) (List.rev mine) in
+            List.iter (fun x -> Hashtbl.replace declared x ()) first;
+            List.map (fun x -> DText (Printf.sprintf "struct %s;" x)) first
+            @ [ DText (Printf.sprintf "using %s = %c%s%c;" name full_from u full_to) ]) (List.rev !order) in
+  let least = if large then 1 else 8 in
+  let of_header = find "snk_union_" least [ header ] in
+  (of_header, find source_union least sources)
+
+(* once the sources are printed, for the header, which has none of theirs *)
+let forget_source_unions () = Hashtbl.filter_map_inplace (fun _ name -> if starts source_union name then None else Some name) unions
 
 type found = {
   mutable free : Name_set.t;  (** the names it looks up where they stand, those it declares among them *)

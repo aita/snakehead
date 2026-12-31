@@ -950,7 +950,9 @@ inline constinit thread_local std::uint64_t allocations = 0;
 #if !defined(SNAKEHEAD_GC_MINI)
 namespace detail {
 /* The common case of allocate(): a freed cell of the class of `bytes` (1 to small_max), or the next of its
- * page, marked taken and counted, its contents what they were; null where allocate_slow() has to find one. */
+ * page, marked taken and counted, its contents what they were; null where allocate_slow() has to find one.
+ * Constant false: the compiler does not know the size, and a division by it would be slow (cell_index). */
+template <bool Constant = true>
 SNAKEHEAD_GC_INLINE void *take_cell(Heap &heap, std::size_t bytes) noexcept
 {
     State &s = heap.state;
@@ -968,7 +970,11 @@ SNAKEHEAD_GC_INLINE void *take_cell(Heap &heap, std::size_t bytes) noexcept
         return nullptr;
     }
     PageHeader *pg = page_of(p);
-    const std::size_t i = static_cast<std::size_t>(static_cast<char *>(p) - reinterpret_cast<char *>(pg) - page_header) / cell;
+    std::size_t i = static_cast<std::size_t>(static_cast<char *>(p) - reinterpret_cast<char *>(pg) - page_header);
+    if constexpr (Constant)
+        i /= cell;
+    else
+        i = cell_index(pg, i);
     pg->alloc[i >> 6] |= std::uint64_t{1} << (i & 63);
     if (s.sweeping) [[unlikely]]
         taken_while_sweeping(heap, pg, i);

@@ -58,6 +58,57 @@
 #include <ctime>
 #endif
 
+namespace snakehead {
+// -- what make<T>() and the frames share ------------------------------------------------------
+#if defined(SNAKEHEAD_MAKE_IN_PLACE)
+namespace detail {
+void* object_cell(std::size_t bytes, const GcType* type, std::size_t offset)
+{
+    snakehead::gc::Heap& heap = snakehead::gc::current_heap();
+    void* p = allocate(heap, bytes);
+    char* at = static_cast<char*>(p) + offset;
+    std::memcpy(at, &type, sizeof type);
+    adopt(heap, p, reinterpret_cast<Object*>(at));
+    return p;
+}
+void* cell_in_place(std::size_t bytes, const GcType* type)
+{
+    snakehead::gc::Heap& heap = snakehead::gc::current_heap();
+    if (snakehead::gc::detail::collecting(heap.state) || type->rescan || type->finalize != nullptr) [[unlikely]]
+        return object_cell(bytes, type, 0);
+    void* p = snakehead::gc::detail::take_cell<false>(heap, bytes);
+    if (p == nullptr) [[unlikely]]
+        return object_cell(bytes, type, 0);
+    ctx().allocations += 1;
+    return p;
+}
+}  // namespace detail
+#endif
+
+#if defined(SNAKEHEAD_WIDE_BY_TABLE)
+namespace shadow {
+void trace_filled(const Frame* f, const WideSlot* slots, std::size_t n, Tracer& t) noexcept
+{
+    const char* const at = reinterpret_cast<const char*>(f);
+    for (std::size_t word = 0; word * 64 < n; ++word) {
+        std::uint64_t bits;
+        std::memcpy(&bits, at + sizeof(Frame) + word * sizeof bits, sizeof bits);
+        for (; bits != 0; bits &= bits - 1) {
+            const WideSlot& s = slots[word * 64 + static_cast<std::size_t>(std::countr_zero(bits))];
+            if (s.trace != nullptr) {
+                s.trace(at + s.offset, t);
+            } else {
+                const Object* o;
+                std::memcpy(&o, at + s.offset, sizeof o);
+                t.mark(o);
+            }
+        }
+    }
+}
+}  // namespace shadow
+#endif
+}  // namespace snakehead
+
 #include "message.hpp"
 
 namespace snakehead {

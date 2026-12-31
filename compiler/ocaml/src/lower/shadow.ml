@@ -490,6 +490,169 @@ let needed ~(params : string list) (body : C.stmt list) =
   block body;
   need
 
+module Names = Set.Make (String)
+
+(* The locals of [names] that need a slot, by where each is live: those that some path from a call in which a collection may
+   run still reads. [needed] takes a compound statement as one use and one call, so in it every name that a match reads
+   before the call of its arm has a slot; here each branch is judged alone. A try and a with are still judged as [needed]
+   does, as an exception leaves them anywhere. Not for a generator's machine, whose labels enter its blocks. *)
+type flow = { leave : Names.t; brk : Names.t; cont : Names.t }  (* what is read after a return or an exception, a break, a continue *)
+
+let live_needed ~(params : string list) ~(names : string -> bool) (body : C.stmt list) =
+  let need = ref Names.empty in
+  let words : (string, Names.t) Hashtbl.t = Hashtbl.create 64 in
+  let is_word c = match c with 'a' .. 'z' | 'A' .. 'Z' | '0' .. '9' | '_' -> true | _ -> false in
+  let named s = if names s then Names.singleton s else Names.empty in
+  let words_of s =
+    if String.for_all is_word s then named s
+    else match Hashtbl.find_opt words s with
+      | Some w -> w
+      | None ->
+        let w = String.fold_left (fun (acc, b) c -> if is_word c then (acc, b ^ String.make 1 c) else ((if b = "" then acc else b :: acc), "")) ([], "") s in
+        let w = List.fold_left (fun acc x -> Names.union acc (named x)) Names.empty (snd w :: fst w) in
+        Hashtbl.replace words s w; w in
+  (* a name bound to a part of what another holds (auto& x = v): who reads it reads that *)
+  let bound : (string, C.expr list) Hashtbl.t = Hashtbl.create 8 in
+  let binding n = List.map String.trim (String.split_on_char ',' (String.sub n 1 (String.length n - 2))) in
+  let rec note (x : C.stmt) =
+    (match x.st with
+     | C.Decl (t, n, i) ->
+       let ns = if n <> "" && n.[0] = '[' then binding n else [ n ] in
+       if String.contains t '&' || (n <> "" && n.[0] = '[') then List.iter (fun n -> Hashtbl.add bound n (init_exprs i)) ns
+     | C.ForEach (t, n, r, _) ->
+       let ns = if n <> "" && n.[0] = '[' then binding n else [ n ] in
+       if String.contains t '&' then List.iter (fun n -> Hashtbl.add bound n [ r ]) ns
+     | _ -> ());
+    List.iter note (sub_stmts x) in
+  List.iter note body;
+  let rec reads scope (e : C.expr) =
+    match e with
+    | C.Id s ->
+      let w = if opaque s then scope else words_of s in
+      let w = if of_this s && names "this" then Names.add "this" w else w in
+      if Hashtbl.length bound = 0 then w
+      else if String.for_all is_word s then through scope [ s ] s w
+      else List.fold_left (fun w b -> if mentions b s then through scope [ b ] b w else w) w (Hashtbl.fold (fun b _ l -> b :: l) bound [])
+    | C.Line _ | C.Rows _ -> Names.empty
+    | C.Call (g, xs) -> List.fold_left (fun acc x -> Names.union acc (reads scope x)) (reads scope g) xs
+    | C.Bin (_, a, b) | C.Index (a, b) -> Names.union (reads scope a) (reads scope b)
+    | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> reads scope a
+    | C.Cond (a, b, c) -> Names.union (reads scope a) (Names.union (reads scope b) (reads scope c))
+    | C.Braced (_, xs) -> List.fold_left (fun acc x -> Names.union acc (reads scope x)) Names.empty xs
+  and through scope path b w =
+    List.fold_left (fun w es ->
+        List.fold_left (fun w e ->
+            let rec ids (e : C.expr) = match e with
+              | C.Id s when List.mem s path -> Names.empty
+              | C.Id s when Hashtbl.mem bound s -> through scope (s :: path) s (words_of s)
+              | C.Id _ | C.Line _ | C.Rows _ -> reads scope e
+              | C.Call (g, xs) -> List.fold_left (fun acc x -> Names.union acc (ids x)) (ids g) xs
+              | C.Bin (_, a, b) | C.Index (a, b) -> Names.union (ids a) (ids b)
+              | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> ids a
+              | C.Cond (a, b, c) -> Names.union (ids a) (Names.union (ids b) (ids c))
+              | C.Braced (_, xs) -> List.fold_left (fun acc x -> Names.union acc (ids x)) Names.empty xs in
+            Names.union w (ids e)) w es) w (Hashtbl.find_all bound b) in
+  let all_reads scope es = List.fold_left (fun acc e -> Names.union acc (reads scope e)) Names.empty es in
+  let keep s = need := Names.union !need s in
+  (* (a name declared where one outside has it already is another: what is read may be that one) *)
+  let kill scope n s =
+    List.fold_left (fun s n -> if Names.mem n scope then s else Names.remove n s) s (if n <> "" && n.[0] = '[' then binding n else [ n ]) in
+  let rec inside scope (x : C.stmt) =
+    let scope = List.fold_left (fun acc x -> declared x acc) scope (sub_stmts x) in
+    List.fold_left (fun acc x -> Names.union acc (inside scope x)) (all_reads scope (own_exprs x)) (sub_stmts x)
+  and declared (x : C.stmt) scope = match x.st with
+    | C.Decl (_, n, _) when names n -> Names.add n scope
+    | _ -> scope in
+  (* what is read from the statement on, given what is read after it *)
+  let rec block f scope xs after =
+    match xs with
+    | [] -> after
+    | x :: rest ->
+      let scope' = declared x scope in
+      stmt f scope x (block f scope' rest after)
+  and stmt f scope (x : C.stmt) after =
+    (* the expressions of a statement without others in it: [held], what is read after them *)
+    let own held =
+      let es = own_exprs x in
+      let r = all_reads scope es in
+      if List.exists collects es then begin
+        keep held;
+        keep (Names.filter (fun v -> not (passed_only v x)) r)
+      end;
+      Names.union held r in
+    let head es held =
+      let r = all_reads scope es in
+      let l = Names.union held r in
+      if List.exists collects es then keep l;
+      l in
+    let loop first =
+      (* (twice: what one round reads is read after the round before) *)
+      first (first Names.empty) in
+    match x.st with
+    | C.Decl (_, n, _) -> own (kill scope n after)
+    | C.ExprS (C.Bin ("=", C.Id n, r)) when names n && not (Names.mem n (reads scope r)) ->
+      (* (an exception between the call and the assignment leaves the old value: [leave] has it if a handler reads it) *)
+      let held = Names.union (Names.remove n after) f.leave in
+      let u = reads scope r in
+      if collects r then (keep held; keep (Names.filter (fun v -> not (passed_only v x)) u));
+      Names.union held u
+    | C.ExprS _ -> own (Names.union after f.leave)
+    | C.Return _ | C.Test (C.TRaise _) -> own f.leave
+    | C.Test (C.TSafepoint _) -> if !Syntax.Threads.on then keep after; Names.union after f.leave
+    | C.Test _ -> own (Names.union after f.leave)
+    | C.Break -> f.brk
+    | C.Continue -> f.cont
+    | C.If (c, a, d) -> head [ c ] (Names.union (block f scope a after) (block f scope d after))
+    | C.Check (c, s) -> head [ c ] (Names.union (stmt f scope s after) after)
+    | C.Block a -> block f scope a after
+    | C.While (c, a) ->
+      loop (fun again -> head [ c ] (Names.union after (block { f with brk = after; cont = Names.union again after } scope a (Names.union again after))))
+    | C.For (h, a) ->
+      let fixed = Names.union after (all_reads scope [ h.fcond; h.fstep ]) in
+      let l = loop (fun again ->
+          let again = Names.union again fixed in
+          let l = Names.union fixed (block { f with brk = after; cont = again } scope a again) in
+          if List.exists collects [ h.fcond; h.fstep ] then keep l;
+          l) in
+      let l = if h.ftype <> None then kill scope h.fvar l else l in
+      let r = reads scope h.fstart in
+      if collects h.fstart then keep (Names.union l r);
+      Names.union l r
+    | C.ForEach (_, n, r, a) ->
+      let scope' = if names n then Names.add n scope else scope in
+      let fixed = Names.union after (reads scope r) in
+      let l = loop (fun again ->
+          let again = Names.union again fixed in
+          let l = block { f with brk = after; cont = again } scope' a again in
+          Names.union fixed (kill scope n l)) in
+      if collects r then keep l;
+      l
+    | C.Switch _ | C.TryGuard _ | C.WithGuard _ ->
+      (* (a name of its own is read in it alone) *)
+      let mine = Hashtbl.create 8 in
+      let rec note_own (x : C.stmt) =
+        (match x.st with C.Decl (_, n, _) | C.ForEach (_, n, _, _) when not (Names.mem n scope) -> Hashtbl.replace mine n () | _ -> ());
+        List.iter note_own (sub_stmts x) in
+      note_own x;
+      let read = Names.filter (fun n -> not (Hashtbl.mem mine n)) (inside scope x) in
+      let l = Names.union after (Names.union f.leave (Names.union f.brk (Names.union f.cont read))) in
+      if stmt_collects x then keep l;
+      let g = { leave = l; brk = l; cont = l } in
+      let sub a = ignore (block g scope a l) in
+      (match x.st with
+       | C.Switch (_, a) -> sub a
+       | C.TryGuard (a, hs, o, fin) -> sub a; List.iter (fun (_, _, h) -> sub h) hs; Option.iter sub o; Option.iter sub fin
+       | C.WithGuard (_, _, _, a, c, _) -> sub a; sub c
+       | _ -> ());
+      l
+    | C.Comment _ | C.Case _ | C.Blank -> after in
+  let none = { leave = Names.empty; brk = Names.empty; cont = Names.empty } in
+  let scope = List.fold_left (fun s p -> if names p then Names.add p s else s) Names.empty params in
+  ignore (block none scope body Names.empty);
+  let out = Hashtbl.create 16 in
+  Names.iter (fun n -> Hashtbl.replace out n ()) !need;
+  out
+
 (* -- safe points ---------------------------------------------------------------------- *)
 
 (* A safe point (snakehead::shadow::safe_point()): where the collector may take a step while
@@ -953,7 +1116,9 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
         let all = Semantic.Ffi.program_uses () in
         List.iter (fun k -> if Hashtbl.mem slots k then Hashtbl.replace kept_whole k ()) owned;
         let keeps name _ = Hashtbl.mem kept_whole name in
-        let need = needed ~params:(List.map fst params) body in
+        let need =
+          let params = List.map fst params in
+          if context <> "" then needed ~params body else live_needed ~params ~names:(Hashtbl.mem slots) body in
         let kept = Hashtbl.create 16 and n' = ref 0 in
         let names = Hashtbl.fold (fun name (k, t) acc -> (k, name, t) :: acc) slots [] |> List.sort compare in
         List.iter (fun (_, name, t) ->
