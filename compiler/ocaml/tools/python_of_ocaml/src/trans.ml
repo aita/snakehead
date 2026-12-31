@@ -648,8 +648,9 @@ and keyer loc t : string =
     match desc t with
       | T.Ttuple l -> def [ L ("return " ^ all (List.mapi (fun i t -> key_text loc t (strf "a[%d]" i)) l)) ]
       | T.Tvariant row ->
+        (* a name each: they have types of their own *)
         def [ B ("match a:", List.filter_map (fun (tag, f) -> match T.row_field_repr f with
-            | T.Rpresent (Some t) -> Some (B (strf "case %s(x):" (poly_class tag true), [ L (strf "return b\"%s \" + %s" tag (key_text loc t "x")) ]))
+            | T.Rpresent (Some t) -> let x = "of_" ^ tag in Some (B (strf "case %s(%s):" (poly_class tag true) x, [ L (strf "return b\"%s \" + %s" tag (key_text loc t x)) ]))
             | Rpresent None -> Some (B (strf "case %s():" (poly_class tag false), [ L (strf "return b\"%s \"" tag) ]))
             | _ -> None) (T.row_fields row)) ]
       | T.Tconstr (p, args, _) ->
