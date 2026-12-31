@@ -451,45 +451,61 @@ let passed_only v (x : C.stmt) =
         | _ -> false in
       direct e) (own_exprs x)
 
-(* Whether [v], holding its value at the start of [rest], may be used after a call made while
-   it holds it, in which a collection may run. A compound statement that uses it counts as such
-   a use if it makes such a call. *)
+(* Whether [v], holding a value at the start of [rest] or given one in it, may be used after a call made while it holds that value, in which a
+   collection may run: what each way through the statements does, from their end back. [live]: the value may be used after them; [next]
+   and [out]: after a `continue` and a `break` of the loop around. A statement of another kind that uses it is asked as a whole. *)
+exception Held
 let live_across v (rest : C.stmt list) =
-  let rec go crossed = function
-    | [] -> false
-    | (x : C.stmt) :: tl ->
-      let u = stmt_uses v x and c = stmt_collects x in
-      if u && (crossed || (c && not (passed_only v x))) then true
-      else go (crossed || c) tl in
-  go false rest
+  let rec back ~next ~out live (xs : C.stmt list) = List.fold_right (fun x live -> step ~next ~out live x) xs live
+  and step ~next ~out live (x : C.stmt) : bool =
+    (* its own expressions, evaluated before what follows, which uses the value where [after] *)
+    let own ?(reads = fun e -> uses v e) after =
+      let u = List.exists reads (own_exprs x) in
+      if List.exists collects (own_exprs x) && (after || (u && not (passed_only v { x with st = (match x.st with C.If (c, _, _) | C.Check (c, _) -> C.ExprS c | st -> st) }))) then
+        raise Held;
+      after || u in
+    match x.st with
+    | C.Comment _ | C.Blank -> live
+    | C.Break -> out
+    | C.Continue -> next
+    | C.Return _ -> own false
+    (* (another value from here back) *)
+    | C.ExprS (C.Bin ("=", C.Id n, r)) when n = v && not (opaque v) ->
+      let u = uses v r in
+      if collects r && u && not (passed_only v { x with st = C.ExprS r }) then raise Held;
+      u
+    | C.Decl _ | C.ExprS _ -> own live
+    | C.Test _ when stmt_collects x -> if live || stmt_uses v x then raise Held else false
+    | C.Test _ -> own live
+    | C.If (_, a, b) -> let a = back ~next ~out live a and b = back ~next ~out live b in own (a || b)
+    | C.Check (_, one) -> let a = step ~next ~out live one in own (a || live)
+    | C.Block a -> back ~next ~out live a
+    | C.While (_, a) | C.For (_, a) | C.ForEach (_, _, _, a) ->
+      let u = List.exists (uses v) (own_exprs x) and calls = List.exists collects (own_exprs x) in
+      let rec go around =
+        if calls && (around || live || u) then raise Held;
+        let at_head = around || u || live in
+        let first = back ~next:at_head ~out:live at_head a in
+        if first && not around then go true else at_head in
+      go false
+    | C.Switch _ | C.Case _ | C.TryGuard _ | C.WithGuard _ ->
+      let u = stmt_uses v x in
+      if stmt_collects x && (u || live) then raise Held;
+      u || live in
+  try ignore (back ~next:false ~out:false false rest); false with Held -> true
 
-(* The locals that need a slot: each one live across a call after one of its definitions.
-   A local assigned after its declaration, and a loop variable, are judged on the rest of
-   their scope as a whole (any use after any call). *)
+(* The locals that need a slot: each one live across a call after one of its definitions. *)
 let needed ~(params : string list) (body : C.stmt list) =
   let need = Hashtbl.create 16 in
-  let assigned = Hashtbl.create 16 in
-  let rec note_assign (e : C.expr) = match e with
-    | C.Bin ("=", C.Id n, r) -> Hashtbl.replace assigned n (); note_assign r
-    | C.Call (g, xs) -> note_assign g; List.iter note_assign xs
-    | C.Bin (_, a, b) | C.Index (a, b) -> note_assign a; note_assign b
-    | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> note_assign a
-    | C.Cond (a, b, c) -> note_assign a; note_assign b; note_assign c
-    | C.Braced (_, xs) -> List.iter note_assign xs
-    | C.Id _ | C.Line _ | C.Rows _ -> () in
-  let rec all_assigns (xs : C.stmt list) = List.iter (fun x -> List.iter note_assign (own_exprs x); all_assigns (sub_stmts x)) xs in
-  all_assigns body;
-  let whole v rest = (* any use after any call, anywhere in the rest *)
-    List.exists stmt_collects rest && List.exists (stmt_uses v) rest in
-  List.iter (fun p -> if (if Hashtbl.mem assigned p then whole p body else live_across p body) then Hashtbl.replace need p ()) params;
+  List.iter (fun p -> if live_across p body then Hashtbl.replace need p ()) params;
   let rec block (xs : C.stmt list) =
     match xs with
     | [] -> ()
     | x :: rest ->
       (match x.st with
        | C.Decl (_, n, _) ->
-         if (if Hashtbl.mem assigned n then whole n (x :: rest) else live_across n rest) then Hashtbl.replace need n ()
-       | C.ForEach (_, n, _, a) -> if whole n a then Hashtbl.replace need n ()
+         if live_across n rest then Hashtbl.replace need n ()
+       | C.ForEach (_, n, _, a) -> if live_across n a then Hashtbl.replace need n ()
        | _ -> ());
       List.iter (fun (b : C.stmt list) -> block b) (sub_blocks x);
       block rest

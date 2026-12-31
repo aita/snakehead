@@ -217,6 +217,9 @@ let store ?(of_ = TAny) ?(typed : typed) (o : C.expr) name (v : C.expr) (general
                       [ C.Bin ("=", member self f, C.Call (C.Id (Printf.sprintf "snakehead::stored<%s>" (cty f.fty)), [ self; x ])) ])) in
       match field_of c name, typed with
       | Some ({ fty = TAny; _ } as f), _ when not frozen -> set f v
+      (* (None) *)
+      | Some { fty = TOptional (TClass k); _ }, _ when not frozen && v = C.Call (C.Id "snakehead::Any", []) ->
+        set (Option.get (field_of c name)) (C.Call (C.Id (Printf.sprintf "static_cast<%s*>" (cls_cpp k)), [ C.Id "nullptr" ]))
       | Some f, Some (t, x) when not frozen && not (Semantic.Field_ranges.is_machine c f) && goes ~target:f.fty t -> set f x
       | _ -> None)
 

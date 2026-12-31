@@ -91,6 +91,16 @@ let begins_nothing ~known (b : stmt list) =
     | TInt | TFloat | TBool | TStr | TBytes | TNone | TEnum _ | TFixed _ -> true
     | TLiteral (t, _) -> plain t
     | _ -> false in
+  (* (== of two such objects asks which they are) *)
+  let rec by_identity = function
+    | TOptional t -> by_identity t
+    | TNone -> true
+    | TClass c -> 
+      let rec generates (c : cls) = c.dataclass || List.exists generates c.subclasses in
+      let rec above (c : cls) = c :: (match c.base with Some b -> above b | None -> []) in
+      List.for_all (fun (c : cls) -> c.ckind = CKPlain && not c.value && c.chost = None && not c.cbuiltin && not c.dataclass) (above c)
+      && not (generates c) && Runtime_calls.runtime_dunder (generic_of c) "__eq__" = []
+    | _ -> false in
   let sequence = function TList _ | TArray _ | TTuple _ | TTupleOf _ | TStr | TBytes -> true | _ -> false in
   let sized = function TDict _ | TSet _ | TFrozenSet _ | TByteArray -> true | t -> sequence t in
   (* (a host class's attribute may be a function's, and a Protocol's is read through its adapter) *)
@@ -112,7 +122,8 @@ let begins_nothing ~known (b : stmt list) =
     | Not a | IsNone (a, _) | NotNone (a, _) | UnionGet (a, _) | IsInstance (a, _) | InstanceOf (a, _) -> e a
     | ToUnion (_, a) -> e a
     | Truth a -> (plain a.ty || sized a.ty) && e a
-    | Compare (_, a, b) -> plain a.ty && plain b.ty && e a && e b
+    | Compare (_, a, b) when plain a.ty && plain b.ty -> e a && e b
+    | Compare ((Eq | NotEq), a, b) -> by_identity a.ty && by_identity b.ty && e a && e b
     | Chain (xs, _) -> all (fun (a : expr) -> plain a.ty && e a) xs
     | And xs | Or xs | TupleLit xs -> all e xs
     | IfExp (c, a, b) -> e c && e a && e b
