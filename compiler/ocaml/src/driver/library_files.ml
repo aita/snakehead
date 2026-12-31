@@ -25,12 +25,13 @@ let lines s = List.filter (( <> ) "") (String.split_on_char '\n' s)
 (* The file that is written last, and says that the others are whole and what they were made of *)
 let made_file = "made"
 
-let read_dir dir =
+(* [trusted]: a release's, which came with this compiler *)
+let read_dir ?(trusted = false) dir =
   match read (Filename.concat dir made_file) with
   | exception Sys_error _ -> None
   | text -> (
       match lines text with
-      | k :: rest when k = Lazy.force key ->
+      | k :: rest when trusted || k = Lazy.force key ->
         let units = List.filter_map (fun l -> match words l with "unit" :: n :: imports -> Some (n, imports) | _ -> None) rest in
         let members = List.filter_map (fun l -> match words l with [ "member"; m; u ] -> Some (m, u) | _ -> None) rest in
         Some { dir; units; members }
@@ -45,7 +46,14 @@ let shipped () = match Sys.getenv_opt "SNAKEHEAD_LIBRARY_CPP" with
 
 let cached () = Option.map (fun root -> Filename.concat (Filename.concat root "library") (Lazy.force key)) (Cache.root ())
 
-let find k = List.find_map (fun d -> read_dir (Filename.concat d (kind_name k))) (shipped () @ Option.to_list (cached ()))
+(* A release's own (tools/dist.py) *)
+let of_release () = if Sys.getenv_opt "SNAKEHEAD_LIBRARY_CPP" <> None then None else Standard.in_release "lib/library-cpp"
+
+let find k =
+  let place d = Filename.concat d (kind_name k) in
+  match Option.bind (of_release ()) (fun d -> read_dir ~trusted:true (place d)) with
+  | Some t -> Some t
+  | None -> List.find_map (fun d -> read_dir (place d)) (shipped () @ Option.to_list (cached ()))
 
 (* The text of [k], made if there is none, in a process of its own: the compiler's tables are one program's *)
 let get ?(quiet = false) k =

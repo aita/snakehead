@@ -9,19 +9,12 @@ module A = Syntax.Ast
 module W = Syntax.Ast_walk
 
 (* The directory of the standard modules: $SNAKEHEAD_STDLIB, or stdlib/ found upward from the
-   executable (then from the current directory), as the runtime is found. *)
+   executable (then from the current directory), as the runtime is found (Place_of_compiler). *)
 let dir : string option Lazy.t =
   lazy
     (match Sys.getenv_opt "SNAKEHEAD_STDLIB" with
      | Some d when d <> "" -> Some d
-     | _ ->
-       let rec up d =
-         let cand = Filename.concat d "stdlib" in
-         if Syntax.Seen.file_exists (Filename.concat cand "heapq.py") then Some cand
-         else
-           let parent = Filename.dirname d in
-           if parent = d then None else up parent in
-       List.find_map up [ Filename.dirname Sys.executable_name; Sys.getcwd () ])
+     | _ -> Place_of_compiler.find "stdlib" ~has:"heapq.py")
 
 (* The directories the standard modules add to the search path: theirs. *)
 let search_dirs () = Option.to_list (Lazy.force dir)

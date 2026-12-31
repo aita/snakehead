@@ -67,9 +67,10 @@ let table = [
              To -o PATH, or the standard output. It is text, for you to read: the compiler does not use it yet.\n";
     takes = [ "o" ] };
   { name = "prebuild"; args = "[NAME...]"; summary = "make beforehand what the first runs, builds and checks would make"; sources = false;
-    about = "For the image of a CI, an installer or a new checkout: the VM that run, test and repl use, the standard library\n\
-             for the modules that programs load, and its C++ that development builds share. Then it checks the packages\n\
-             and modules NAME whole, each of their functions, called or not: without a name all on the project's paths.\n\
+    about = "For the image of a CI, an installer or a new checkout: the VM that run, test and repl use, the standard\n\
+             library for the modules that programs load, and its C++ that development builds share. Then it checks\n\
+             the packages and modules NAME whole, each of their functions, called or not: without a name all on\n\
+             the project's paths.\n\
              With names it does that and the library's C++ alone. It exits with 1 where one of them has errors.\n";
     takes = [ "o"; "objects"; "gc"; "cc"; "no-debug"; "debug-checks"; "jobs"; "library-cpp"; "unit"; "pedantic" ] @ reading
             @ List.map (fun (k : Syntax.Diag.kind) -> k.name ^ "-warnings") Syntax.Diag.kinds };

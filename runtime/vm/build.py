@@ -123,6 +123,8 @@ def put_in_place(linked: pathlib.Path, exe: pathlib.Path) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("-o", "--out", default=str(ROOT / "build" / "vm"))
+    ap.add_argument("--shared", type=pathlib.Path, default=ROOT / "build" / "vm", metavar="DIR", help="where the runtime's objects are kept that every "
+                    "shvm with a host glue or a C library is linked with (default: build/vm of the source tree)")
     ap.add_argument("--debug", action="store_true", help="-O0 -g and the runtime's debug checks")
     ap.add_argument("--sanitize", choices=["address"],
                     help="AddressSanitizer (Clang): the free blocks of the C heap and of the collector's arenas are poisoned")
@@ -225,7 +227,7 @@ def main() -> int:
     # (with a host glue or a C library, the runtime's objects are shared with every such build, in build/vm, and
     # the hosts' own are this program's, in DIR)
     key = "obj-" + hashlib.sha1(" ".join([a.cxx, *flags]).encode()).hexdigest()[:10]
-    objdir = (ROOT / "build" / "vm" if a.host_glue or a.native and not a.ship else out) / key
+    objdir = (a.shared if a.host_glue or a.native and not a.ship else out) / key
     objdir.mkdir(parents=True, exist_ok=True)
     if stencils is not None:
         # their bytes: a header in the objects' directory (its time stamp a header's)

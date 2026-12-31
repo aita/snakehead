@@ -561,20 +561,12 @@ let write_generated ?(summaries = false) ?(prune = false) dir (g : generated) =
   (module_files, main_cpp, register_cpp, p (g.program ^ ".snkmap"), spis)
 
 (* The runtime directory: --runtime, or found upward from the executable or the
-   current directory. *)
+   current directory (Semantic.Place_of_compiler). *)
 let find_runtime ?runtime () =
   match runtime with
   | Some r -> r
   | None ->
-    let rec up d =
-      let cand = Filename.concat d "runtime" in
-      if Sys.file_exists (Filename.concat cand "modules/snakehead.cppm") then Some cand
-      else
-        let parent = Filename.dirname d in
-        if parent = d then None else up parent
-    in
-    let starts = [ Sys.getcwd (); Filename.dirname Sys.executable_name ] in
-    match List.find_map up starts with
+    match Semantic.Place_of_compiler.find "runtime" ~has:"modules/snakehead.cppm" with
     | Some r -> r
     | None -> failwith "the snakehead runtime was not found: pass --runtime DIR"
 
