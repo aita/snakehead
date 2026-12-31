@@ -237,7 +237,7 @@ class Emitter:
                 count -= 1
                 masked = insts[count]
         told = -1  # a comparison that others read too: its flags are there for the branch
-        if count and fused < 0 and self.shapes.all[f.shape[last]].kind == BRIF and f.first[insts[count - 1]] == f.args[last][0] and self.shapes.all[f.shape[insts[count - 1]]].kind == ICMP:
+        if count and fused < 0 and self.shapes.all[f.shape[last]].kind == BRIF and f.first[insts[count - 1]] == f.args[last][0] and self.tells(insts[count - 1]):
             count -= 1
             told = insts[count]
         polled = -1  # a load of which the branch behind it asks alone whether it is 0, or less
@@ -255,6 +255,11 @@ class Emitter:
                 continue
             self.inst(n)
         self.end(last, fused, masked, polled, told)
+
+    def tells(self, n: int) -> bool:
+        """Whether an instruction leaves the flags as a branch by its result wants them."""
+        sh = self.shapes.all[self.f.shape[n]]
+        return sh.kind == ICMP or sh.kind in [AND, OR] and sh.bits == 8
 
     def selects(self, n: int, by: int) -> bool:
         """Whether a comparison is read by the select behind it alone."""
@@ -337,7 +342,11 @@ class Emitter:
                     asm.four(number)
                 conds = [NE_ if test < 0 else CONDITIONS[self.shapes.all[f.shape[test]].pred]]
             elif told >= 0:
-                conds = self.flag(told, self.place[f.first[told]])
+                if self.shapes.all[f.shape[told]].kind == ICMP:
+                    conds = self.flag(told, self.place[f.first[told]])
+                else:
+                    self.binary(told, self.shapes.all[f.shape[told]])
+                    conds = [NE_]
             else:
                 conds = [NE_] if test < 0 else self.test(test, masked)
             if test < 0 and polled < 0 and told < 0:

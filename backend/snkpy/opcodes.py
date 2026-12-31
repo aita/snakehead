@@ -63,6 +63,10 @@ class Code:
                 self.is_start[to] = True
                 self.is_start[nxt] = True
             pc = nxt
+        for at in self.f.cases:
+            self.is_start[self.at[at]] = True
+            for _, i in self.f.cases[at]:
+                self.is_start[self.f.regions[i].start] = True
         self.starts = [s for s in range(n) if self.is_start[s]]
 
     def jump(self, pc: int) -> int:
@@ -85,7 +89,17 @@ class Code:
         to = self.jump(pc)
         if op == JMP or op == LOOP or op == INTO:
             return [to]
+        if pc in self.f.cases:
+            return [self.at[pc]] + self.bodies(pc)
         return [self.at[pc], to] if to >= 0 else [self.at[pc]]
+
+    def bodies(self, pc: int) -> list[int]:
+        """Where the bodies begin that a method's call leads to by its object's type."""
+        out: list[int] = []
+        for _, i in self.f.cases.get(pc, []):
+            if self.f.regions[i].start not in out:
+                out.append(self.f.regions[i].start)
+        return out
 
     def block(self, start: int) -> list[int]:
         """The instructions of a block."""

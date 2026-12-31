@@ -55,6 +55,7 @@ class Func:
     declared: dict[int, int]  # a variable's register: its type
     regions: list[Region] = field(default_factory=list)
     yields: int = -1  # a generator function's: the type of what it yields, by its number
+    cases: dict[int, list[tuple[int, int]]] = field(default_factory=dict)  # by the pc of a method's call: a class's number, and the region for its objects
 
     def region(self, pc: int) -> int:
         """The innermost that a pc is in, or -1."""

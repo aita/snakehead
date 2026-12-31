@@ -830,6 +830,7 @@ struct FnCode;
 struct MirLoop;
 void start();   // (jit/jit.inc)
 void forget(const Func* f);
+bool by_type(const Func* f);
 void hides(const VClass* c);   // the calls that machine code makes for the class's objects go through the interpreter from now on
 void forgotten();
 void loaded_after(const Image* before, const Image* now);
@@ -6230,7 +6231,7 @@ void relink(const Image* im, std::size_t before)
 #if SNAKEHEAD_VM_JIT
         // (machine code names the function it calls: made again from the bytecode)
         for (const Func* f : i->funcs)
-            if (calls || f->again != nullptr)
+            if (calls || f->again != nullptr || jit::by_type(f))
                 jit::forget(f);
 #endif
         for (QSlot* q : i->qslots)

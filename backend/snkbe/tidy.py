@@ -88,8 +88,9 @@ def skip_empty(f: Flat) -> None:
         f.drop_unreached()
 
 
-def join_blocks(f: Flat) -> None:
-    """A block that one `br` alone goes to is the rest of the block with the `br`."""
+def join_blocks(f: Flat, exits: bool = True) -> None:
+    """A block that one `br` alone goes to is the rest of the block with the `br`. Without `exits`: but for those that end in `unreachable`,
+    which somebody will still fill."""
     ways = [0] * len(f.insts)
     for b in f.order:
         first = f.edges[f.insts[b][-1]]
@@ -102,7 +103,7 @@ def join_blocks(f: Flat) -> None:
         while f.shape[f.insts[b][-1]] == f.shapes.br:
             e = f.edges[f.insts[b][-1]]
             to = f.to[e]
-            if ways[to] != 1 or to == b:
+            if ways[to] != 1 or to == b or not exits and f.shape[f.insts[to][-1]] == f.shapes.unreachable:
                 break
             takes = f.takes[to]
             for k in range(len(takes)):

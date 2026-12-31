@@ -10,6 +10,7 @@
     python backend/vm/test.py ... slices    # slices, insert, pop, sets, tuples and iterators by the functions that take values
 python backend/vm/test.py ... generators # from yield to yield, by whoever takes the values
 python backend/vm/test.py ... mixed     # tuples as Anys, isinstance, powers, int(), ints of 32 bits, methods of the VM's own objects
+python backend/vm/test.py ... cases     # methods of a few classes that go in, `and` and `or` of fields, loops over ranges and lists as Anys
 python backend/vm/test.py ... random [--seeds 200] [--first 0]  # random loops over ints and floats
     python backend/vm/test.py ... lose [--seeds 60]                 # an exit without one register must be noticed
     python backend/vm/test.py ... corpus                            # the repository's own programs
@@ -2613,6 +2614,364 @@ main()
 '''
 
 
+# Calls that tell a few classes apart, whose methods go in (inline.py, cases): they raise, call each other and themselves, give objects of
+# several types, and are left at every depth; `and` and `or` of fields (either.py)
+CASES = '''
+from __future__ import annotations
+
+import traceback
+
+
+class Rec:
+    def __init__(self, n: int) -> None:
+        self.n = n
+        self.on = n % 2 == 0
+        self.next: Rec | None = None
+
+
+class State:
+    def __init__(self, k: int) -> None:
+        self.k = k
+        self.a = k % 2 == 0
+        self.b = k % 3 == 0
+        self.c = k % 5 == 0
+        self.rec: Rec | None = None
+
+    def held(self) -> bool:
+        return self.c or (not self.a and self.b)
+
+    def three(self) -> bool:
+        return self.a and self.b and not self.c
+
+    def mixed(self) -> bool:
+        return (self.a or self.b) and (self.b or self.c)
+
+    def flip(self) -> State:
+        self.a, self.b, self.c = self.b, self.c, not self.a
+        return self
+
+
+class Task(State):
+    def __init__(self, k: int, log: list[int]) -> None:
+        super().__init__(k)
+        self.log = log
+        self.link: Task | None = None
+
+    def fn(self, x: int, r: Rec | None) -> Task | None:
+        raise NotImplementedError
+
+    def weight(self, x: int) -> float:
+        raise NotImplementedError
+
+    def run(self, x: int) -> Task | None:
+        if self.three():
+            self.flip()
+            r = self.rec
+        else:
+            r = None
+        return self.fn(x, r)
+
+    def other(self) -> Task | None:
+        return self.link
+
+
+class One(Task):
+    def fn(self, x: int, r: Rec | None) -> Task | None:
+        if r is None:
+            self.rec = Rec(x)
+            return self.link
+        if x % 11 == 10:
+            raise ValueError("one " + str(x))
+        r.n += x
+        return self.pick(r.n)
+
+    def pick(self, i: int) -> Task:
+        t = self.link
+        if t is None or i % 4 == 3:
+            return self
+        return t
+
+    def weight(self, x: int) -> float:
+        return x * 0.5
+
+
+class Two(Task):
+    def fn(self, x: int, r: Rec | None) -> Task | None:
+        if x > 3 and self.link is not None:
+            return self.link.fn(x - 3, r)
+        self.log.append(x)
+        return self
+
+    def weight(self, x: int) -> float:
+        if x <= 0:
+            return 1.0
+        return self.weight(x - 1) + 0.25
+
+
+class Three(Task):
+    def fn(self, x: int, r: Rec | None) -> Task | None:
+        for i in range(x % 5):
+            self.k += i
+        if self.k % 7 == 6:
+            return None
+        return self.flip_all(x)
+
+    def flip_all(self, x: int) -> Task:
+        self.flip()
+        return self if self.held() else One(x, self.log)
+
+    def weight(self, x: int) -> float:
+        return 100.0 / (x % 4)
+
+
+class Four(Three):
+    def weight(self, x: int) -> float:
+        t = self.link
+        return 0.0 if t is None else t.weight(x + 1) * 2
+
+
+def ring(log: list[int]) -> list[Task]:
+    all: list[Task] = [One(1, log), Two(2, log), Three(3, log), Four(4, log), One(6, log), Two(30, log)]
+    for i in range(len(all)):
+        all[i].link = all[(i + 1) % len(all)]
+    return all
+
+
+def schedule(all: list[Task], n: int) -> int:
+    t: Task | None = all[0]
+    s = 0
+    for i in range(n):
+        if t is None:
+            t = all[i % len(all)]
+            s += 1000
+        if t.held():
+            t.flip()
+            t = t.other()
+        else:
+            t = t.run(i)
+        s += 1 if t is not None and t.mixed() else 2
+    return s
+
+
+def tried(all: list[Task], n: int) -> str:
+    out = ""
+    k = 0
+    while k < n:
+        try:
+            k += 7
+            out += str(schedule(all, k)) + ","
+        except ValueError as e:
+            out += str(e) + ";"
+    return out
+
+
+def weights(all: list[Task], n: int) -> float:
+    s = 0.0
+    for i in range(n):
+        t = all[i % len(all)]
+        try:
+            s += t.weight(i % 9)
+        except ZeroDivisionError:
+            s -= 1.0
+    return s
+
+
+def nested(t: Task, x: int, d: int) -> int:
+    r = t.fn(x, t.rec)
+    if d == 0 or r is None:
+        return t.k
+    return nested(r, x + 1, d - 1) + (1 if t.held() else 0)
+
+
+def bare(t: Task) -> None:
+    t.fn(1, None)
+
+
+def main() -> None:
+    log: list[int] = []
+    all = ring(log)
+    for n in (5, 40, 300):
+        print(tried(all, n), weights(all, n), len(log), sum(log), [t.k for t in all])
+    for t in all:
+        for x in range(12):
+            try:
+                print(nested(t, x, 9), end=" ")
+            except ValueError as e:
+                print(e, end=" ")
+    print()
+    for i in range(300):
+        for t in all:
+            if not isinstance(t, Three):
+                t.weight(i % 4 + 1)
+    try:
+        for i in range(400):
+            bare(all[i % 2] if i < 390 else Task(1, log))
+    except NotImplementedError:
+        print(traceback.format_exc())
+    try:
+        for i in range(400):
+            all[0].rec = Rec(1)
+            all[0].fn(i % 9 if i < 390 else 10, all[0].rec)
+    except ValueError:
+        print(traceback.format_exc())
+
+
+main()
+'''
+
+
+# Loops over ranges, lists and iterators that are values of no known type; the few classes without hints
+CASES_ANYS = '''
+R = range(4)
+DOWN = range(9, 0, -2)
+NONE = range(3, 3)
+XS = [1, 2.5, "x", None]
+FAR = range(2 ** 60, 2 ** 60 + 3)
+
+
+class Base:
+    def __init__(self, x):
+        self.x = x
+        self.up = None
+
+    def go(self, y):
+        raise NotImplementedError
+
+    def twice(self, y):
+        return self.go(y), self.go(y)
+
+
+class A(Base):
+    def go(self, y):
+        for i in R:
+            self.x += i
+        return self.x if y else None
+
+
+class B(Base):
+    def go(self, y):
+        if self.up is not None and self.up.x > 5 or not y:
+            return self.up
+        return self
+
+
+class C(A):
+    def go(self, y):
+        s = 0
+        for i in y:
+            s = i
+        return s
+
+
+def loops(n):
+    s = 0
+    for k in range(n):
+        for i in R:
+            s += i
+            if i == 2 and k % 3 == 0:
+                break
+        for i in DOWN:
+            s += i * k
+        for i in NONE:
+            s += 1000
+        for x in XS:
+            if x is None:
+                s += 1
+            elif not isinstance(x, str):
+                s += int(x)
+        for i in FAR:
+            s ^= i
+        for i in R:
+            for j in R:
+                s += i * j
+        it = iter(R)
+        next(it)
+        for i in it:
+            s += i
+        for i in it:
+            s += 1000000
+        for i in (R if k % 2 else XS[:2]):
+            s += int(i)
+    return s
+
+
+def grows(xs, n):
+    for i in xs:
+        if len(xs) < n:
+            xs.append(i + 1)
+    return len(xs), sum(xs)
+
+
+def calls(all, n):
+    s = 0
+    for i in range(n):
+        o = all[i % len(all)]
+        r = o.go(R if type(o) is C else i % 3)
+        s += r if isinstance(r, int) else 7 if r is None else r.x
+        if i % 50 == 49:
+            p, q = all[1].twice(i % 2)
+            s += (p is q) + (p is None)
+    return s
+
+
+def wrong(n, last):
+    s = 0
+    for i in range(n):
+        try:
+            for x in (R if i < n - 3 else last):
+                s += 1
+        except TypeError as e:
+            s += len(str(e))
+    return s
+
+
+def mark(x):
+    return x
+
+
+def is_mark(o):
+    if o is not None and o is not mark:
+        return 0
+    return 1 if o is mark else 2
+
+
+def marks(n):
+    s = 0
+    for i in range(n):
+        s = s * 3 % 1000003 + is_mark([mark, None, A, 5][i % 4])
+    return s
+
+
+def kept(n):
+    out = []
+    for i in range(n):
+        it = iter(R)
+        for x in it:
+            if x == i % 4:
+                break
+        if i % 9 == 0:
+            out.append(it)
+    return [list(it) for it in out[:5]], len(out)
+
+
+def main():
+    print(loops(3), loops(120))
+    print(grows([1], 400), grows([5, 6], 30))
+    a, b, c = A(1), B(2), C(3)
+    b.up = a
+    print(calls([a, b, c], 400), a.x, b.x, c.x)
+    b.up = None
+    print(calls([b, a], 200))
+    b.go = lambda y: 5
+    print(calls([a, b, c], 200))
+    print(wrong(200, 5), wrong(200, None), wrong(200, "abc"))
+    print(kept(300), marks(300))
+
+
+main()
+'''
+
+
 # Tuples that are made Anys and tuples again, `isinstance`, powers, roots, int(), ints of 32 bits (in random), len and methods of the VM's own
 MIXED_ANYS = '''
 import math
@@ -2899,7 +3258,7 @@ def corpus(t: Runner, d: Path, images: Path | None) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["two", "same", "functions", "methods", "values", "anys", "makes", "slices", "generators", "mixed", "random", "lose", "corpus"])
+    ap.add_argument("what", choices=["two", "same", "functions", "methods", "values", "anys", "makes", "slices", "generators", "mixed", "cases", "random", "lose", "corpus"])
     ap.add_argument("--shvm", required=True)
     ap.add_argument("--snakehead", required=True)
     ap.add_argument("--seeds", type=int, default=100)
@@ -2921,14 +3280,16 @@ def main() -> int:
         a.images.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         d = Path(tmp)
-        if a.what in ["two", "same", "functions", "methods", "values", "anys", "makes", "slices", "generators", "mixed"]:
-            bad = one_program(t, d, "mixed_anys", MIXED_ANYS, "--dynamic") if a.what == "mixed" else one_program(t, d, "two", TWO) if a.what == "two" else one_program(t, d, a.what, {"same": SAME, "functions": FUNCTIONS, "methods": METHODS, "values": VALUES, "anys": ANYS, "makes": MAKES, "slices": SLICES, "generators": GENERATORS}[a.what])
+        if a.what in ["two", "same", "functions", "methods", "values", "anys", "makes", "slices", "generators", "mixed", "cases"]:
+            bad = one_program(t, d, "mixed_anys", MIXED_ANYS, "--dynamic") if a.what == "mixed" else one_program(t, d, "two", TWO) if a.what == "two" else one_program(t, d, a.what, {"same": SAME, "functions": FUNCTIONS, "methods": METHODS, "values": VALUES, "anys": ANYS, "makes": MAKES, "slices": SLICES, "generators": GENERATORS, "cases": CASES}[a.what])
             if a.what == "makes":
                 bad += one_program(t, d, "makes_anys", MAKES_ANYS, "--dynamic")
             if a.what == "slices":
                 bad += one_program(t, d, "slices_anys", SLICES_ANYS, "--dynamic")
             if a.what == "generators":
                 bad += one_program(t, d, "generators_anys", GENERATORS_ANYS, "--dynamic")
+            if a.what == "cases":
+                bad += one_program(t, d, "cases_anys", CASES_ANYS, "--dynamic")
         elif a.what == "corpus":
             bad = corpus(t, d, a.images)
         else:

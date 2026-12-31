@@ -267,7 +267,10 @@ class Flow(Code):
             s = todo.pop()
             self.enter(s)
             pcs = self.block(s)
+            was = self.regs
             for pc in pcs:
+                if pc in self.f.cases:
+                    was = dict(self.regs)
                 for h in self.f.handlers:
                     # (what raises has written nothing: a handler is reached with what was there before any of its instructions)
                     if h.start <= pc < h.end and (pc == s or pc == h.start or self.at_write):
@@ -277,8 +280,9 @@ class Flow(Code):
                             todo.append(h.target)
                 self.at_write = self.f.code[pc] & 255 not in NOTHING
                 self.step(pc)
+            bodies = self.bodies(pcs[-1])
             for to in self.ends(pcs[-1]):
-                if self.reach(to, self.regs):
+                if self.reach(to, was if to in bodies else self.regs):
                     todo.append(to)
 
     def enter(self, s: int) -> None:

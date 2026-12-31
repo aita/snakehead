@@ -1239,6 +1239,7 @@ const void* mir_made(std::int64_t what, std::uint32_t n, const Image* im)
     case 7: return function_value(im->funcrefs[n]);
     case 8: return reinterpret_cast<const void*>(std::uint64_t{tref_of(im, n)} << 32);
     case 10: return box_type(&snakehead::dyn::omitted).p;   // (one object, kept)
+    case 12: return &range_class.gctype;
     case 9: init_tuple_class(); return &tuple_class.gctype;
     default: break;
     }
@@ -1246,6 +1247,14 @@ const void* mir_made(std::int64_t what, std::uint32_t n, const Image* im)
     {
         if (what == 4)
             return &classes[n];
+        if (what == 11) {   // (the class of objects is made ready with the first)
+            static_assert(offsetof(DynIter, count) == 16 && offsetof(DynIter, mode) == 52);
+            if (sizeof(DynIter) != 64)   // (for a program that holds the VM it has one word more)
+                return none;
+            if (dyniter_class.gctype.trace == nullptr)
+                (void)new_dyniter_of(dyniter_class, "iterator", wp(nullptr), DI_RANGE, 0);
+            return &classes[64 / 16 - 1];
+        }
         const VClass* const c = im->classrefs[n & 0xFFFFF].vc;
         const std::size_t fields = n >> 20;
         if (c != nullptr && !c->exception && c->field_offset == 16 && c->fields.size() == fields && !c->gctype.rescan && c->gctype.finalize == nullptr)

@@ -2253,6 +2253,17 @@ void hides(const VClass* c)
             __atomic_store_n(&t.cls, nullptr, __ATOMIC_RELEASE);
 }
 
+// Whether MIR's JIT made code of f, which may name the methods that the classes it met have (unit.py, call_unit)
+bool by_type(const Func* f)
+{
+    if (f->gen_unit != nullptr)
+        return true;
+    if (f->jit != nullptr)
+        for (const auto& l : f->jit->loops)
+            if (l->code != nullptr)
+                return true;
+    return false;
+}
 void forget(const Func* f)
 {
     f->countdown = 1;
