@@ -72,15 +72,19 @@ class Unreachable(Exception):
 
 
 def int_div(a: int, b: int) -> int:
-    if a >= 0 and b > 0:
-        return a // b
+    return a // b if a >= 0 and b > 0 else _int_div_signed(a, b)
+
+
+def _int_div_signed(a: int, b: int) -> int:
     q = abs(a) // abs(b)
     return q if (a < 0) == (b < 0) else -q
 
 
 def int_mod(a: int, b: int) -> int:
-    if a >= 0 and b > 0:
-        return a % b
+    return a % b if a >= 0 and b > 0 else _int_mod_signed(a, b)
+
+
+def _int_mod_signed(a: int, b: int) -> int:
     r = abs(a) % abs(b)
     return -r if a < 0 else r
 
@@ -4540,8 +4544,10 @@ def int_sub(a: int, b: int) -> int:
 
 
 def int_mul(a: int, b: int) -> int:
-    if -0x40000000 <= a <= 0x40000000 and -0x40000000 <= b <= 0x40000000:
-        return a * b
+    return a * b if -0x40000000 <= a <= 0x40000000 and -0x40000000 <= b <= 0x40000000 else _int_mul_wide(a, b)
+
+
+def _int_mul_wide(a: int, b: int) -> int:
     # (the low 63 bits of the product, from halves of 31 and 32 bits, the higher two of which leave one bit: no integer
     # here has more than 64)
     a0, a1 = a & 0x7FFFFFFF, a >> 31 & 0xFFFFFFFF

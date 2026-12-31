@@ -92,7 +92,7 @@ str Pipes::snk_h_get1_quotechar()
 // L36: def main() -> None:
 void main()
 {
-    SNK_LARGE_FRAME(273248, void);
+    SNK_LARGE_FRAME_DEV(273248, void);
     SNK_DEF("main", 36, void);
 
     py::stack<::snk::csv::DictWriter> dictwriter_obj;

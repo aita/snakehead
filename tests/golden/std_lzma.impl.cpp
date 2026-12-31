@@ -95,7 +95,7 @@ str chain(Optional<list<Any>> filters, Int format)
 // L28: def main() -> None:
 void main()
 {
-    SNK_LARGE_FRAME(278720, void);
+    SNK_LARGE_FRAME_DEV(278720, void);
     SNK_DEF("main", 28, void);
 
     py::stack<::snk::random::Random> random_obj;

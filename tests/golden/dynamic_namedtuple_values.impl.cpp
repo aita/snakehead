@@ -208,7 +208,7 @@ Any lambda_closure_7::operator()()
 // L41: def main():
 void main()
 {
-    SNK_LARGE_FRAME(277064, void);
+    SNK_LARGE_FRAME_DEV(277064, void);
     SNK_DEF("main", 41, void);
 
     static constinit const py::dyn::Site site_b_1{"b"};

@@ -554,7 +554,7 @@ str lambda_closure_22::operator()()
 // L56: def main() -> None:
 void main()
 {
-    SNK_LARGE_FRAME(370880, void);
+    SNK_LARGE_FRAME_DEV(370880, void);
     SNK_DEF("main", 56, void);
 
     py::stack<py::fn_object<fn<str()>, lambda_closure_14>> lambda_frame;

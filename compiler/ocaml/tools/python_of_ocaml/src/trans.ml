@@ -321,12 +321,28 @@ let only_read_and_written id body =
    what starts below that and is counted up or down by steps of less than 2^10, for no program takes as many. *)
 let small : (string, int) Hashtbl.t = Hashtbl.create 256    (* by the name of a variable, or of a ref *)
 let is_int e = match Types.get_desc e.exp_type with Types.Tconstr (p, [], _) -> Path.same p Predef.path_int | _ -> false
+(* The integers that the module's top names once and for all *)
+let int_constants : (string, int) Hashtbl.t = Hashtbl.create 16
+let rec const_int e = match e.exp_desc with
+  | Texp_constant (Const_int n) -> Some n
+  | Texp_ident (Path.Pident i, _, _) when is_int e -> Hashtbl.find_opt int_constants (Ident.unique_name i)
+  | Texp_apply (f, args) when is_int e && full args ->
+    (match std_ident f, List.map const_int (the args) with
+     | Some "+", [ Some a; Some b ] -> Some (a + b)
+     | Some "-", [ Some a; Some b ] -> Some (a - b)
+     | Some "*", [ Some a; Some b ] -> Some (a * b)
+     | Some "~-", [ Some a ] -> Some (- a)
+     | Some "land", [ Some a; Some b ] -> Some (a land b)
+     | Some "lor", [ Some a; Some b ] -> Some (a lor b)
+     | Some "lsl", [ Some a; Some b ] when b >= 0 && b < 63 -> Some (a lsl b)
+     | _ -> None)
+  | _ -> None
 let rec bits e =
   let of_const n = let rec go b = if b > 61 then None else if abs n < 1 lsl b then Some b else go (b + 1) in go 0 in
   let within = function Some b when b <= 61 -> Some b | _ -> None in
   let both f a b = match bits a, bits b with Some a, Some b -> within (Some (f a b)) | _ -> None in
+  match const_int e with Some n -> of_const n | None ->
   match e.exp_desc with
-  | Texp_constant (Const_int n) -> of_const n
   | Texp_ident (Path.Pident i, _, _) when is_int e -> Hashtbl.find_opt small (Ident.unique_name i)
   | Texp_ifthenelse (_, a, Some b) -> both max a b
   | Texp_let (_, _, b) | Texp_sequence (_, b) -> bits b
@@ -339,9 +355,15 @@ let rec bits e =
      | Some ("+" | "-"), [ a; b ] -> both (fun a b -> max a b + 1) a b
      | Some "*", [ a; b ] -> both ( + ) a b
      | Some ("min" | "max"), [ a; b ] when is_int e -> both max a b
-     | Some "land", [ _; { exp_desc = Texp_constant (Const_int n); _ } ] when n >= 0 -> of_const n
-     | Some "land", [ { exp_desc = Texp_constant (Const_int n); _ }; _ ] when n >= 0 -> of_const n
-     | Some "mod", [ _; { exp_desc = Texp_constant (Const_int n); _ } ] when n > 0 -> of_const n
+     | Some (("land" | "mod" | "lsl" | "lsr" | "asr") as op), [ a; b ] ->
+       (match op, const_int a, const_int b with
+        | "land", _, Some n when n >= 0 -> of_const n
+        | "land", Some n, _ when n >= 0 -> of_const n
+        | "mod", _, Some n when n > 0 -> of_const n
+        | "lsr", _, Some k when k >= 2 && k < 63 -> Some (63 - k)
+        | "asr", _, Some k when k >= 1 && k < 63 -> Some (62 - k)
+        | "lsl", _, Some k when k >= 0 && k < 62 -> within (Option.map (fun b -> b + k) (bits a))
+        | _ -> None)
      | Some ("/" | "abs" | "~-"), a :: _ -> bits a
      | Some ("succ" | "pred"), [ a ] -> within (Option.map succ (bits a))
      | _ -> None)
@@ -389,7 +411,7 @@ let find_small (str : structure) =
     if not (Hashtbl.mem large (name i)) then Hashtbl.replace small (name i) b in
   while !again do
     again := false;
-    Hashtbl.reset small; Hashtbl.reset bound;
+    Hashtbl.reset small; Hashtbl.reset bound; Hashtbl.reset int_constants;
     (* (what the iterator meets first is bound before what reads it) *)
     let funcs = Hashtbl.create 64 and refs = Hashtbl.create 64 and depth = ref 0 in
     let binding self (vb : value_binding) =
@@ -406,6 +428,7 @@ let find_small (str : structure) =
       Tast_iterator.default_iterator.value_binding self vb;
       decr depth;
       match vb.vb_pat.pat_desc with
+      | Tpat_var (id, _, _) when !depth = 0 && const_int vb.vb_expr <> None -> Hashtbl.replace int_constants (name id) (Option.get (const_int vb.vb_expr))
       | Tpat_var (id, _, _) when is_int vb.vb_expr ->
         (match bits vb.vb_expr with
          | Some b -> set id b
@@ -2215,7 +2238,11 @@ and stdcall ?result ~params env n f args : block * pe =
   | "*", _ -> two (fun a b -> call ~k:Const (rt "int_mul") [ a; b ])
   | "/", _ -> two (fun a b -> call ~k:Read (rt "int_div") [ a; b ]) | "mod", _ -> two (fun a b -> call ~k:Read (rt "int_mod") [ a; b ])
   | "land", _ -> two (binary "&" 8) | "lor", _ -> two (binary "|" 6) | "lxor", _ -> two (binary "^" 7)
+  | "lsl", [ a; b ] when wraps_nowhere whole && const_int b <> None -> ignore a; two (binary "<<" 9)
   | "lsl", _ -> two (fun a b -> call ~k:Const (rt "int_lsl") [ a; b ])
+  | "asr", [ _; b ] when (match const_int b with Some k -> k >= 0 && k < 63 | None -> false) -> two (binary ">>" 9)
+  | "lsr", [ _; b ] when (match const_int b with Some k -> k > 0 && k < 63 | None -> false) ->
+    two (fun a b -> binary ">>" 9 (binary "&" 8 a (atom "0x7FFFFFFFFFFFFFFF")) b)
   | "asr", _ -> two (fun a b -> call ~k:Const (rt "int_asr") [ a; b ])
   | "lsr", _ -> two (fun a b -> call ~k:Const (rt "int_lsr") [ a; b ])
   | ("+." | "-." | "*." | "/."), _ -> two (binary (String.sub n 0 1) (if n = "+." || n = "-." then 10 else 11))

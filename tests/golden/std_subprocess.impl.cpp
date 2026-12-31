@@ -37,7 +37,7 @@ constexpr const char* snk_file_ = "std_subprocess.py";
 // L12: def runs() -> None:
 void runs()
 {
-    SNK_LARGE_FRAME(264064, void);
+    SNK_LARGE_FRAME_DEV(264064, void);
     SNK_DEF("runs", 12, void);
     SNK_ROOTS(
             (

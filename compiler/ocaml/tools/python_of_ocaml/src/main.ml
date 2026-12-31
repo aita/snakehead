@@ -104,6 +104,9 @@ let rec module_ ?names m : string =
                    Hashtbl.reset tv;
                    [ L ""; L ""; at ] @ define ~named:true env n (Some id) f f.exp_type) (snd (Hashtbl.find variants (m.mname ^ "." ^ n)))
              | Texp_function _ -> [ L ""; L ""; at ] @ define ~named:true env n (Some id) vb.vb_expr vb.vb_pat.pat_type
+             | _ when const_int vb.vb_expr <> None ->
+               std_used := SS.add "Final" !std_used;
+               [ L ""; at; L (strf "%s: Final = %d" n (Option.get (const_int vb.vb_expr))) ]
              | _ -> [ L ""; at ] @ stmt env (Set (n, ty vb.vb_expr.exp_type, ref true)) vb.vb_expr)
           | Tpat_construct _ | Tpat_any -> [ L ""; at ] @ stmt env Drop vb.vb_expr
           | _ -> unsupported vb.vb_loc "a pattern at the module's level")) vbs
@@ -143,7 +146,7 @@ let rec module_ ?names m : string =
   from "collections.abc" (of_std [ "Callable" ]);
   from "dataclasses" (of_std [ "dataclass"; "replace" ]);
   from "enum" (of_std [ "Enum" ]);
-  from "typing" (of_std [ "NoReturn" ]);
+  from "typing" (of_std [ "Final"; "NoReturn" ]);
   Buffer.add_string b "\n";
   if !poly_used then Buffer.add_string b "import poly\n";
   from "ocaml_rt" (SS.elements !rt_used);

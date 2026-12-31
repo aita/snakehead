@@ -1492,7 +1492,7 @@ def func_body(o: Out, ind: int, body: list[Stmt]) -> None:
     if body:
         match body[0].st:
             # (a large frame's: the whole body is a lambda's, whose head follows)
-            case ExprS(Call(Id("SNK_LARGE_FRAME"), _)):
+            case ExprS(Call(Id("SNK_LARGE_FRAME" | "SNK_LARGE_FRAME_DEV"), _)):
                 stmt(o, ind, body[0])
                 func_body(o, ind, body[1:])
                 return

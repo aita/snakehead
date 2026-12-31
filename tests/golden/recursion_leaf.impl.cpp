@@ -133,7 +133,7 @@ double fall(Int n, Point* p, const Large& x)
 //         itself too.
 Int wide(Int k)
 {
-    SNK_LARGE_FRAME(450944, Int);
+    SNK_LARGE_FRAME_DEV(450944, Int);
     SNK_DEF("wide", 90, Int);
 
     // L93: total: int = (k ** k // k + k ** k // k + k ** k // k + k ** k // k

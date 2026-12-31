@@ -243,7 +243,7 @@ SNK_SMALL list<bytes> parts()
 // L101: def run(b):
 void run(Any b)
 {
-    SNK_LARGE_FRAME(276400, void);
+    SNK_LARGE_FRAME_DEV(276400, void);
     SNK_DEF("run", 101, void);
 
     static constinit const py::dyn::Site site_decode_1{"decode"};
