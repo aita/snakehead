@@ -7,7 +7,7 @@ FILE: an archive, a .deb, an .AppImage or an .app.zip; those in build/dist, else
 space and a letter that is not ASCII in its name, outside the repository, with an empty cache and none of Snakehead's variables set. Then:
 
 - its files: the checksum, the licences, what README.md names, and nothing of the tests; what is the form's own (a package's control file, an app's Info.plist);
-- with nothing on the PATH, neither a C++ compiler nor Python: --version, check, vm --run, repl, test, and a bundle, which runs
+- with nothing on the PATH, neither a C++ compiler nor Python: --version, check, run, repl, test, and a bundle, which runs
   without the release; also started by a link, and from inside another Snakehead's tree, whose runtime and modules it must not take;
 - with the system's C++ compilers: run and build --release (--no-cxx leaves these out), all of it for an archive, one program for the others;
 - a VM built for a program (`--gc mini`), which goes to the user's cache;
@@ -223,19 +223,19 @@ def try_out(file: Path, no_cxx: bool, processors: int) -> None:
         expect_run("--version", run("--version"), f"snakehead {about['version']}\n")
         got = run("check", "program.py")
         expect(got[0] == 0, f"check: {got[0]} {got[2][-500:]}")
-        expect_run("vm --run, with no compiler and no Python", run("vm", "program.py", "--run"))
+        expect_run("run, with no compiler and no Python", run("run", "program.py"))
         (work / "images").mkdir()
-        got = run("vm", "--module", "program_part.py", "-o", "images/program_part.shbc")
-        expect(got[0] == 0, f"vm --module: {got[0]} {got[2][-500:]}")
-        got = run("vm", "loads.py", "--run")
+        got = run("build", "--lib", "--vm", "program_part.py", "-o", "images/program_part.shbc")
+        expect(got[0] == 0, f"build --lib --vm: {got[0]} {got[2][-500:]}")
+        got = run("run", "loads.py")
         expect_run("a program that loads a module, on the VM", got, "42\n")
         expect("compiling the standard library" not in got[2], "and the release has the standard modules compiled")
         got = run("repl", given="print(6 * 7)\n")
         expect(got[0] == 0 and "42" in got[1], f"repl: {got[0]} {got[1][-300:]!r} {got[2][-500:]}")
         got = run("test", "test_program.py")
         expect(got[0] == 0 and "1 passed" in got[1] + got[2], f"test: {got[0]} {got[1][-500:]}{got[2][-500:]}")
-        got = run("build", "program.py", "--kind=bundle")
-        expect(got[0] == 0, f"build --kind=bundle: {got[0]} {got[2][-800:]}")
+        got = run("build", "program.py", "--vm", "--standalone")
+        expect(got[0] == 0, f"build --vm --standalone: {got[0]} {got[2][-800:]}")
         if got[0] == 0:
             alone = top / "alone"
             alone.mkdir()
@@ -249,43 +249,43 @@ def try_out(file: Path, no_cxx: bool, processors: int) -> None:
         (other / "runtime" / "modules" / "snakehead.cppm").write_text("#error another runtime\n", encoding="utf-8")
         (other / "stdlib" / "heapq.py").write_text("another library(\n", encoding="utf-8")
         shutil.copy(work / "program.py", other)
-        expect_run("from inside another Snakehead's tree", run("vm", "program.py", "--run", cwd=other))
+        expect_run("from inside another Snakehead's tree", run("run", "program.py", cwd=other))
         if not WINDOWS:   # (an AppImage by any name: also this)
             link = top / "links" / "snakehead"
             link.parent.mkdir()
             link.symlink_to(snakehead)
-            expect_run("started by a link", run("vm", "program.py", "--run", "-o", "by_link.shbc", exe=link))
+            expect_run("started by a link", run("run", "program.py", exe=link))
 
         jobs = ["--jobs", str(max(1, processors // 2))]
         cxx = "msvc" if WINDOWS else "clang"
         if placed.form == "appimage":
             nowhere = {**bare, "HOME": "/dev/null/none", "XDG_CACHE_HOME": "/dev/null/none", "SNAKEHEAD_CACHE_DIR": ""}
-            expect_run("without a cache it runs from where it is mounted", run("vm", "program.py", "--run", env=nowhere))
+            expect_run("without a cache it runs from where it is mounted", run("run", "program.py", env=nowhere))
             if not no_cxx:
                 kept = top / "user" / "cache" / "snakehead" / "runtime"
-                expect_run("run --cc clang", run("run", "program.py", "--cc", "clang", "-o", "build-1", *jobs, env=clean))
+                expect_run("run --native --cc clang", run("run", "program.py", "--native", "--cc", "clang", "--build-dir", "build-1", *jobs, env=clean))
                 first = sorted(p.name for p in kept.iterdir() if p.is_dir())
-                expect_run("and again, into another directory", run("run", "program.py", "--cc", "clang", "-o", "build-2", *jobs, env=clean))
+                expect_run("and again, into another directory", run("run", "program.py", "--native", "--cc", "clang", "--build-dir", "build-2", *jobs, env=clean))
                 expect(len(first) == 1 and sorted(p.name for p in kept.iterdir() if p.is_dir()) == first, f"which finds the runtime that the first one built: {first}")
         elif placed.form != "archive":
             if not no_cxx:
-                expect_run(f"run --cc {cxx}", run("run", "program.py", "--cc", cxx, *jobs, env=clean))
+                expect_run(f"run --native --cc {cxx}", run("run", "program.py", "--native", "--cc", cxx, *jobs, env=clean))
         elif not no_cxx:
             compilers = ["clang", "msvc"] if WINDOWS else ["clang", *(["gcc"] if sys.platform == "linux" else [])]
 
             def compiled(cc: str) -> list[tuple[str, tuple[int, str, str]]]:
-                results = [(f"run --cc {cc}", run("run", "program.py", "--cc", cc, "-o", f"build-{cc}", *jobs, env=clean))]
-                made = run("build", "program.py", "--release", "--cc", cc, "-o", f"build-{cc}", *jobs, env=clean)
+                results = [(f"run --native --cc {cc}", run("run", "program.py", "--native", "--cc", cc, "--build-dir", f"build-{cc}", *jobs, env=clean))]
+                made = run("build", "program.py", "--release", "--cc", cc, "--build-dir", f"build-{cc}", *jobs, env=clean)
                 return [*results, (f"build --release --cc {cc}", run(exe=work / made[1].strip()) if made[0] == 0 else made)]
 
             with ThreadPoolExecutor(2) as pool:
                 for results in pool.map(compiled, compilers):
                     for what, result in results:
                         expect_run(what, result)
-            expect_run("a compiled program that loads a module", run("run", "loads.py", "--cc", "clang", *jobs, env=clean), "42\n")
-            expect_run("run from inside another Snakehead's tree", run("run", "program.py", "--cc", "clang", *jobs, env=clean, cwd=other))
+            expect_run("a compiled program that loads a module", run("run", "loads.py", "--native", "--cc", "clang", *jobs, env=clean), "42\n")
+            expect_run("run from inside another Snakehead's tree", run("run", "program.py", "--native", "--cc", "clang", *jobs, env=clean, cwd=other))
             # (python: the one that runs this)
-            expect_run("a VM of its own options is built in the user's cache", run("vm", "program.py", "--run", "--gc", "mini", env={**clean, "PYTHON": sys.executable}))
+            expect_run("a VM of its own options is built in the user's cache", run("run", "program.py", "--gc", "mini", env={**clean, "PYTHON": sys.executable}))
             expect(any(p for p in (top / "user" / "cache").rglob(f"shvm{EXE}")), "and is there")
 
         after = tree(home)

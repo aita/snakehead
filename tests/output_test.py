@@ -68,7 +68,7 @@ main()
 def build(snakehead: Path, cc: str, tmp: Path, name: str, text: str) -> str:
     src = tmp / f"{name}.py"
     src.write_text(text, encoding="utf-8")
-    b = subprocess.run([str(snakehead), "build", str(src), "--cc", cc, "-o", str(tmp / "out")], capture_output=True, text=True,
+    b = subprocess.run([str(snakehead), "build", str(src), "--cc", cc, "--build-dir", str(tmp / "out")], capture_output=True, text=True,
                        stdin=subprocess.DEVNULL)
     if b.returncode != 0:
         sys.exit(f"FAIL the build of {name} failed\n{b.stdout}{b.stderr}")

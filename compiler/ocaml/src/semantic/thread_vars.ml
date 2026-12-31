@@ -34,7 +34,7 @@ let is_own (v : var) =
     r
 
 (* Why: of each shared variable, the function on the walk that names it first; or, where every variable is shared, what
-   in which function the walk could not follow (`snakehead check --opts`). *)
+   in which function the walk could not follow (`snakehead check --report=rewrites`). *)
 let why : (string * string, string) Hashtbl.t = Hashtbl.create 16
 let everything : string option ref = ref None
 
@@ -257,7 +257,7 @@ let program (p : program) =
     with Anything what -> Hashtbl.reset own; everything := Some what
   end
 
-(* What may make a second thread, said for `check --opts`; None: nothing in the program, whether reached or not. A
+(* What may make a second thread, said for `check --report=rewrites`; None: nothing in the program, whether reached or not. A
    constructor of Thread or of a class below it, or such a class as a value; and what may do so out of sight: reflection
    and dynamic code, an executor's jobs, and a host's function or a C library's, which may call back from a thread of its own. *)
 let second : string option ref = ref None
@@ -289,7 +289,7 @@ let find_alone (p : program) =
     Syntax.Threads.alone := !second = None && !Syntax.Threads.whole && not !Syntax.Threads.always
   end
 
-(* `snakehead check --opts`: each module variable of a program with threads, and whether a started thread may come to
+(* `snakehead check --report=rewrites`: each module variable of a program with threads, and whether a started thread may come to
    it, by what. *)
 let report () =
   if not !Syntax.Threads.on then []

@@ -35,7 +35,7 @@ takes 4 seconds, `snakehead-formal` 14: a job of their own would save nothing.)
 - a night carries results as a push does (the week's run carries nothing, and finds what a carried result hid);
 - `corpus-msvc-modules` (64) runs in one turn of three, not each night: what it found that night the others found too, but for one program,
   and each push has a part of it;
-- `--assert-wrapping`, `--no-opt` and `--one-thread` (28, 22 and 11) run in the week's set alone: "The clang variants";
+- `--assert-wrapping`, `-X no-opt` and `--one-thread` (28, 22 and 11) run in the week's set alone: "The clang variants";
 - `boards` (3) too: programs built for the microcontroller boards change seldom, but in no set nobody saw that the smallest had grown by a third;
 - `dist-linux`, `dist-arm64` and `dist-windows` too: they make and try a release's files, which are asked for at a release, and what they are made of
   the other jobs test each night;
@@ -86,13 +86,13 @@ ends in a check of its own, `Release result`, with a line for each job: ran here
 
 ## The clang variants
 
-`--assert-ranges`, `--assert-wrapping`, `--no-opt`, `--poison-freed`, `--one-thread` and `--share-at-call`, in 17 to 79 runs each, **never** found
-a program that no other corpus job found. `--store-entry` did in 5 runs, `--stress` in 2, `--modules` in 2, `--all-threads` in 1; GCC in 1.
+`-X assert-ranges`, `--assert-wrapping`, `-X no-opt`, `--poison-freed`, `--one-thread` and `--share-at-call`, in 17 to 79 runs each, **never** found
+a program that no other corpus job found. `--store-entry` did in 5 runs, `--stress` in 2, `--cxx-modules` in 2, `--all-threads` in 1; GCC in 1.
 
 - `--poison-freed` was `corpus-clang` run again: the dev profile's debug checks fill freed cells already, and the runtime's preprocessed text is the same
-  byte for byte. It goes. `--assert-ranges --store-entry` become one build, `corpus-clang-checks`: 55 minutes to about 22 (*est.*).
+  byte for byte. It goes. `-X assert-ranges --store-entry` become one build, `corpus-clang-checks`: 55 minutes to about 22 (*est.*).
   `tests/planted_test.py` plants a fault of each kind in a copy of the runtime, and each is found with all the checks on.
-- The three with `--stress` stay apart, as they collect or publish at different places. `--assert-wrapping`, `--no-opt` and `--one-thread` run in the week's set
+- The three with `--stress` stay apart, as they collect or publish at different places. `--assert-wrapping`, `-X no-opt` and `--one-thread` run in the week's set
   and for a release.
 
 ## The slowest jobs

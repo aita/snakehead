@@ -5,9 +5,9 @@
         [--stress] [--fuzz N] [--seed S] [--corpus K]
 
 - tests/loading/app.py imports the modules of tests/loading/plugins, under CPython from their .py files and on the VM from
-  the images `snakehead vm --module` makes: the output is the same.
+  the images `snakehead build --lib --vm` makes: the output is the same.
 - What is refused, and with what message: a module's image for another VM, of another module, cut or changed; a module of
-  the program's that it does not export; what `vm --module` does not compile; a program compiled to C++.
+  the program's that it does not export; what `build --lib --vm` does not compile; a program compiled to C++.
 - The programs of tests/cases (one in K, by the name: --corpus) as modules: what compiles, the VM's check accepts, or it names what
   a loaded module may not use.
 - Those of them that it accepts are imported by a program: they print what they do under CPython.
@@ -139,7 +139,7 @@ NOT_BUILT = {
                 "threads.py:1:1: error: a program that imports threading cannot load modules (importlib.import_module, sys.path) yet: the bytecode they are in runs on one thread"),
     "wraps": ("import sys\n\nsys.path.append('x')\n", ["--int", "32"], "wraps.py:3:1: error: importlib.import_module and sys.path load bytecode, whose ints have 64 bits at least: not with --int 32"),
     "mini": ("import importlib\n\nimportlib.import_module('x')\n", ["--gc", "mini"], "needs the incremental collector (not --gc mini)"),
-    "modules": ("import importlib\n\nimportlib.import_module('x')\n", ["--modules"], "is not built as C++ modules yet (--no-modules)"),
+    "modules": ("import importlib\n\nimportlib.import_module('x')\n", ["--cxx-modules"], "is not built as C++ modules yet (--cxx-modules=off)"),
 }
 # The programs of tests/cases whose code the check does not follow as modules, though nothing is wrong with it
 NOT_FOLLOWED = {"std_itertools"}
@@ -368,11 +368,11 @@ class Suite:
             options = ["--project", project] if project else []
             if self.compiled is None:
                 image = self.out / f"{name}.shbc"
-                r = subprocess.run([str(self.snakehead), "vm", *options, f"{name}.py", "-o", str(image)], cwd=directory, capture_output=True, text=True, timeout=120)
+                r = subprocess.run([str(self.snakehead), "build", "--vm", *options, f"{name}.py", "-o", str(image)], cwd=directory, capture_output=True, text=True, timeout=120)
                 self.programs[name] = [str(self.shvm), str(image)]
             else:
                 # (a build directory for all of them: it has the VM's objects)
-                r = subprocess.run([str(self.snakehead), "build", *self.compiled, *options, f"{name}.py", "-o", str(self.out / "build")], cwd=directory, env={**os.environ, "PYTHON": str(self.out / "no-python")},   # (a build runs no Python)
+                r = subprocess.run([str(self.snakehead), "build", *self.compiled, *options, f"{name}.py", "--build-dir", str(self.out / "build")], cwd=directory, env={**os.environ, "PYTHON": str(self.out / "no-python")},   # (a build runs no Python)
                                    capture_output=True, text=True, encoding="utf-8", timeout=1200)
                 self.programs[name] = r.stdout.splitlines()[-1:]
             if r.returncode != 0:
@@ -401,7 +401,7 @@ class Suite:
         print(f"FAIL {what}" + (f"\n{detail}" if detail else ""))
 
     def module(self, source: Path, image: Path) -> subprocess.CompletedProcess[str]:
-        return subprocess.run([str(self.snakehead), "vm", "--module", str(source), "-o", str(image)], capture_output=True, text=True, encoding="utf-8", timeout=120)
+        return subprocess.run([str(self.snakehead), "build", "--lib", "--vm", str(source), "-o", str(image)], capture_output=True, text=True, encoding="utf-8", timeout=120)
 
     def verify(self, name: str, image: Path) -> str:
         r = subprocess.run([str(self.shvm), "--verify", name, str(image)], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
@@ -477,7 +477,7 @@ class Suite:
         # what CPython has no word for: a source without its image, and what the file's name is
         shutil.copy(HERE / "plugins" / "maths.py", images / "only_source.py")
         for name, says in [("only_source", f"ModuleNotFoundError No module named 'only_source' ({images}/only_source.py is there, but a program loads bytecode: "
-                            f"make it with `snakehead vm --module {images}/only_source.py`)")]:
+                            f"make it with `snakehead build --lib --vm {images}/only_source.py`)")]:
             self.expect(name, self.call(images, name, "register"), says)
 
     def expect(self, what: str, got: str, says: str) -> None:
@@ -497,7 +497,7 @@ class Suite:
         for what, (source, options, says) in NOT_BUILT.items():
             (d / f"{what}.py").write_text(source, encoding="utf-8")
             (d / f"{what}.build").write_text("", encoding="utf-8")
-            r = subprocess.run([str(self.snakehead), "build", "--project", f"{what}.build", *options, f"{what}.py", "-o", str(d / "none")], cwd=d, capture_output=True, text=True, timeout=120)
+            r = subprocess.run([str(self.snakehead), "build", "--project", f"{what}.build", *options, f"{what}.py", "--build-dir", str(d / "none")], cwd=d, capture_output=True, text=True, timeout=120)
             self.expect(what, r.stderr, says)
 
     def run(self, directory: Path, name: str, functions: str, timeout: float = 60, limit: int = 0) -> subprocess.CompletedProcess[bytes]:
@@ -527,7 +527,7 @@ class Suite:
                 self.fail(name, r.stderr)
             self.expect(name, self.call(d, name, "f"), says)
         good = (self.out / "images" / "hello.shbc").read_bytes()
-        subprocess.run([str(self.snakehead), "vm", "caller.py"], cwd=self.out / "caller", capture_output=True, timeout=120)
+        subprocess.run([str(self.snakehead), "build", "--vm", "caller.py", "-o", "caller.shbc"], cwd=self.out / "caller", capture_output=True, timeout=120)
         image = image_listing.read_image(good)
         end = image.parts[-1][2]
         first = next(f for f in image.funcs if f.name == "hello.cube")

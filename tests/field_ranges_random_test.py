@@ -7,7 +7,7 @@
 Each program has a class, a class below it and methods that store into the fields of `self` and of another object,
 which may be the same one: sums that a clamp, a mask or a remainder brings back, before or after a call, a loop, a
 return or an operation that raises, and some that grow without end. Of every few programs one is dynamic code, which
-sets a field by name too, and one runs its methods on a thread. It is built with --assert-ranges (a store outside the
+sets a field by name too, and one runs its methods on a thread. It is built with -X assert-ranges (a store outside the
 field's range is a fatal error naming its line) and without, and what it prints must be CPython's. The programs
 together must have fields of both kinds, machine integers and ints. A program that differs is kept in
 build/field_ranges_random.
@@ -324,7 +324,7 @@ def outside(args: argparse.Namespace, build: Path, seeds: range) -> tuple[list[s
         src = build / f"s{seed}.py"
         src.write_text(program(seed, args.methods), encoding="utf-8")
         doc = src.with_suffix(".json")
-        r = subprocess.run([str(args.snakehead), "hir", "--no-relations", "--no-always-raises-warnings", str(src), "-o", str(doc)], capture_output=True, text=True, check=False)
+        r = subprocess.run([str(args.snakehead), "emit", "hir", "-X", "no-relations", "--always-raises-warnings=off", str(src), "-o", str(doc)], capture_output=True, text=True, check=False)
         if r.returncode != 0:
             return [f"seed {seed}: {r.stderr[-600:]}"], 0
         listed.append(f"{doc} {src.with_suffix('.found')}\n")
@@ -395,9 +395,9 @@ def main() -> int:
         want = subprocess.run([sys.executable, str(src)], capture_output=True, text=True, timeout=60, check=False)
         if want.returncode != 0:
             return f"seed {seed}: CPython fails\n{want.stderr[-600:]}"
-        for flags in ([] if args.no_assert else [["--assert-ranges"]]) + [["--release"] if args.release else []]:
+        for flags in ([] if args.no_assert else [["-X", "assert-ranges"]]) + [["--release"] if args.release else []]:
             out = build / f"out{slot}{''.join(flags)}"
-            b = subprocess.run([str(args.snakehead), "build", str(src), "--cc", args.cc, "-o", str(out), "-j", "1", "--no-always-raises-warnings", *flags],
+            b = subprocess.run([str(args.snakehead), "build", str(src), "--cc", args.cc, "--build-dir", str(out), "-j", "1", "--always-raises-warnings=off", *flags],
                                capture_output=True, text=True, check=False)
             if b.returncode != 0:
                 return f"seed {seed} {flags}: not built\n{b.stderr[-1500:]}"

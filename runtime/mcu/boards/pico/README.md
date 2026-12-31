@@ -45,7 +45,7 @@ the dispatch loop from SRAM (24 KiB of it, out of the 16 KiB XIP cache's way);
 ## A compiled program
 
 ```bash
-snakehead cpp prog.py -o build/prog-gen
+snakehead emit cpp prog.py -o build/prog-gen
 ```
 
 ```bash

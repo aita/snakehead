@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 """The range rules: tests/ranges/*.py (and no_bigint/*.py, where an int wraps) against their *.txt, the
-expected `snakehead check --ranges` output (each int local's range and each int expression's, or why it
+expected `snakehead check --report=ranges` output (each int local's range and each int expression's, or why it
 has none; docs/design/integers.md section 2).
 
     python tests/ranges_test.py [--update] [--snakehead PATH]
@@ -21,7 +21,7 @@ def main() -> int:
     failed = 0
     files = sorted((ROOT / "tests" / "ranges").rglob("*.py"))
     for f in files:
-        r = subprocess.run([str(args.snakehead), "check", "--no-ast-compare", "--ranges", str(f)], capture_output=True, text=True)
+        r = subprocess.run([str(args.snakehead), "check", "-X", "no-ast-compare", "--report=ranges", str(f)], capture_output=True, text=True)
         got = "".join(line + "\n" for line in r.stdout.splitlines() if not line.endswith(": ok"))
         expected = f.with_suffix(".txt")
         if args.update:

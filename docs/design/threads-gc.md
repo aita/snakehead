@@ -305,8 +305,8 @@ turns no proof back on.
 `--threads=racy` (`Threads.alone`): it has nobody to race with. `Thread_vars.find_alone` asks the checked program,
 all of it, reached or not. Any of these makes it an ordinary one: a constructor of `Thread` or of a class below it, or such a
 class as a value; reflection or dynamic code; an executor; a host's function or class, or a C library's, which may call back from a thread
-of its own. And only `snakehead build` and `run` of a stand-alone program do it: under a host, and in what `snakehead cpp`
-writes, nothing is left out. A thread started all the same is a fatal error, in every build. `snakehead check --opts` says which it is.
+of its own. And only `snakehead build` and `run` of a stand-alone program do it: under a host, and in what `snakehead emit cpp`
+writes, nothing is left out. A thread started all the same is a fatal error, in every build. `snakehead check --report=rewrites` says which it is.
 
 **An object's identity** (`id()`, a dict keyed by objects with no `__hash__`) is its address in a program
 with threads: no table, no lock, and the same through promotion and the end of its thread. This holds
@@ -460,7 +460,7 @@ whole program from what threads run: the functions given to a `Thread`, `run()` 
 they call, and the dunder methods of the classes whose values they may hold. Each module variable met on the way is shared.
 What the walk cannot see through widens it: a function value from elsewhere may be any that the program makes, an `Any`
 may run any dunder method, a Protocol's method is that name in any class, and dynamic code, reflection and the host's API
-may do anything, so that every variable is shared. `snakehead check --opts` says of each variable whether it is
+may do anything, so that every variable is shared. `snakehead check --report=rewrites` says of each variable whether it is
 shared and which function on the walk names it, or what shares them all ("every module variable is shared at the first
 start(): load runs dynamic code").
 
@@ -599,7 +599,7 @@ containers, the fields of a class, its bases and every class below it, and what 
 The fields of every other class are plain ones, and a store into one asks nothing.
 
 - What the walk cannot follow leaves no class out: an Any, a Protocol, an iterator, an exception, a type parameter
-  that is not its class's own, dynamic code, reflection, a C library, a job. `snakehead check --opts` says which it was, or the classes.
+  that is not its class's own, dynamic code, reflection, a C library, a job. `snakehead check --report=rewrites` says which it was, or the classes.
 - A field counts as its declaring class's, so that each access of it, through whichever class, is of one kind.
 - **A hole in the proof ends the program**, in a release build too: the type of such a class has an `on_share` that is a fatal error
   naming the class (`snakehead::never_shared`), called before another thread can reach the object. It costs nothing otherwise.

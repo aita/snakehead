@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 """The rewrites of the HIR (docs/design/hir-opt.md): tests/opts/*.py against their *.txt, the
-expected `snakehead check --opts` output (each rewrite, and each candidate left and why); the switches; and
+expected `snakehead check --report=rewrites` output (each rewrite, and each candidate left and why); the switches; and
 that no verdict of the checker's depends on them.
 
     python tests/opts_test.py [--update] [--snakehead PATH]
@@ -35,7 +35,7 @@ def main() -> int:
     failed = 0
 
     def check(file: Path, *options: str, no_opt: str = "") -> tuple[int, str]:
-        r = subprocess.run([str(args.snakehead), "check", "--no-ast-compare", "--no-cpython-may-diff-warnings", *options, str(file)],
+        r = subprocess.run([str(args.snakehead), "check", "-X", "no-ast-compare", "--cpython-may-diff-warnings=off", *options, str(file)],
                            capture_output=True, text=True, env={**os.environ, "SNAKEHEAD_NO_OPT": no_opt})
         lines = (r.stdout + r.stderr).splitlines()
         return r.returncode, "".join(line + "\n" for line in lines if not line.endswith(": ok"))
@@ -48,7 +48,7 @@ def main() -> int:
 
     files = sorted((ROOT / "tests" / "opts").glob("*.py"))
     for f in files:
-        code, got = check(f, "--opts")
+        code, got = check(f, "--report=rewrites")
         expected = f.with_suffix(".txt")
         if args.update:
             expected.write_text(got, encoding="utf-8", newline="\n")
@@ -63,31 +63,31 @@ def main() -> int:
 
         def ran(project: str, *options: str, no_opt: str = "") -> str:
             (d / "snakehead.build").write_text(project, encoding="utf-8")
-            code, got = check(both, "--opts", *options, no_opt=no_opt)
+            code, got = check(both, "--report=rewrites", *options, no_opt=no_opt)
             met = {line.split(": ")[1] for line in got.splitlines()} if code == 0 else set()
             return " ".join(n for n in ("simplify", "fuse") if n in met) if code == 0 else got
         plain = "build()\n"
         for want, got in [
             ("simplify fuse", ran(plain)),
-            ("", ran(plain, "--no-opt")),
-            ("simplify", ran(plain, "--no-opt=fuse")),
-            ("", ran(plain, "--no-opt=fuse,simplify")),
+            ("", ran(plain, "-X", "no-opt")),
+            ("simplify", ran(plain, "-X", "no-opt=fuse")),
+            ("", ran(plain, "-X", "no-opt=fuse,simplify")),
             ("", ran(plain, no_opt="1")),
             ("fuse", ran(plain, no_opt="simplify")),
-            ("simplify", ran(plain, "--no-opt=fuse", no_opt="1")),
+            ("simplify", ran(plain, "-X", "no-opt=fuse", no_opt="1")),
             ("", ran("build(opt=False)\n")),
             ("fuse", ran('build(opt=["fuse"])\n')),
             ("simplify", ran("build(opt=False)\n", no_opt="fuse")),
             ("simplify fuse", ran("build(opt=True)\n")),
         ]:
             expect("switches", got == want, f"want {want!r}, got {got!r}")
-        for got in (ran(plain, "--no-opt=fuze"), ran(plain, no_opt="fuze"), ran('build(opt=["fuze"])\n')):
+        for got in (ran(plain, "-X", "no-opt=fuze"), ran(plain, no_opt="fuze"), ran('build(opt=["fuze"])\n')):
             expect("an unknown name", 'there is no rewrite "fuze" (simplify, fuse' in got, got)
 
         claim = d / "claim.py"
         claim.write_text(CLAIM, encoding="utf-8")
         (d / "snakehead.build").write_text(plain, encoding="utf-8")
-        with_, without = check(claim), check(claim, "--no-opt")
+        with_, without = check(claim), check(claim, "-X", "no-opt")
         expect("@noalloc", with_ == without and with_[0] == 1 and "@noalloc" in with_[1], with_[1] + without[1])
 
     print(f"{len(files)} reports of rewrites, the switches and the verdicts: {failed} failed")

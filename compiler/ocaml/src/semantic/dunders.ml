@@ -355,7 +355,7 @@ and last_answer = function [] -> [] | [ x ] -> [ answer x ] | x :: rest -> x :: 
 
 (* Whether a checked __eq__ or __ne__ declines: by its own `return NotImplemented`, or as it returns the
    answer of one that does (`return super().__eq__(other)`). Read from its body, which a program's HIR
-   read back (--from-hir) has too, and not from its syntax tree. *)
+   read back (-X from-hir) has too, and not from its syntax tree. *)
 let body_declines (m : meth) =
   let rec go seen (m : meth) =
     (not (List.memq m seen)) && (m.mname = "__eq__" || m.mname = "__ne__") && m.mcls.chost = None && not m.mcls.value

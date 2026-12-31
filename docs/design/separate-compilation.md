@@ -79,7 +79,7 @@ In the shared cache, `units/<name>-<key>/`; for the standard library, in a read-
 | `unit.snki` | **shape**: public names; functions with parameters, defaults, kinds, overloads, claims; classes with bases, fields in order, method slots, flags, special methods; type parameters with bounds; constants; Enums; module variables; the modules' imports and order. **facts**: per function its edges, raises, allocates, escapes, touches, whether it counts its depth, polls, may collect; what it makes function values of. **obligations** (section 5). **failed**: functions that did not compile, each with its error. **warnings**, to be given again | every user, first |
 | `unit.snkb` | **bodies**: the checked tree of each function, before the rewrites (`Opt`), with an index by name. For a template (unhinted, or generic) its syntax tree too | who specialises one function: that one. A release build: all |
 | `*.hpp`, `*.o` | the C++ and its objects, one set for each toolchain and profile | clang, the linker |
-| `unit.shbc` | the VM's image | `snakehead vm`, bundles |
+| `unit.shbc` | the VM's image | `snakehead build --vm`, bundles |
 | `unit.key` | the fingerprint's parts, one a line, so that `--explain` can say which one changed | the driver |
 
 **The format.** Build-speed.md chose `Marshal` for S6b. It is wrong here for two reasons: 0.5 ports the compiler to Python, which cannot read it, and a marshalled graph is read whole, where most users
@@ -188,7 +188,7 @@ Inside a unit, compiling only the C++ files whose text changed stays as it is.
 - field and method numbers are fixed when an image is made, from the bases' layouts: they are in the shape, and the loader compares its digest;
 - a construct the VM lacks is an error of the function, recorded in `failed` for this back end.
 
-Boards and `--kind=bundle` make one image of the program from the bodies, as now: a firmware holds only the instructions and natives its program uses.
+Boards and `--vm --standalone` make one image of the program from the bodies, as now: a firmware holds only the instructions and natives its program uses.
 
 ## 10. What gets weaker
 

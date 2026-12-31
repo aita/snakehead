@@ -4,7 +4,7 @@
     # error: LINE:COL: text
 
 (or `# error: text` for an error of the whole file, which has no place) and both
-`snakehead check` and `snakehead cpp` must fail with an error at that line and column whose
+`snakehead check` and `snakehead emit cpp` must fail with an error at that line and column whose
 message contains the text. Every restriction is decided before the lowering, which check
 does not run: cpp, which lowers what check accepted, must reject the same way.
 
@@ -61,7 +61,7 @@ def main() -> int:
                 continue
             line, col, text = m.group(1), m.group(2), m.group(3)
             where = f"{line}:{col}: " if line else ""
-            for argv in (["check", "--no-ast-compare", str(f)], ["cpp", str(f), "-o", tmp]):
+            for argv in (["check", "-X", "no-ast-compare", str(f)], ["emit", "cpp", str(f), "-o", tmp]):
                 r = subprocess.run([str(args.snakehead), *argv], capture_output=True, text=True)
                 if line:
                     placed = f":{line}:{col}: error: " in r.stderr

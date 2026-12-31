@@ -3,7 +3,7 @@
 
     python tests/vm_test.py [--snakehead EXE] [--shvm EXE] [--device CMD] [--corpus] [--repl] [--sanitize address] [--programs FILE]
 
-Each program in tests/vm/cases is compiled to bytecode (`snakehead vm FILE --run`) and run on
+Each program in tests/vm/cases is compiled to bytecode (`snakehead run FILE`) and run on
 shvm; its stdout, its exit status and the last line of its stderr (the exception, when one
 escapes) must be CPython's. Then the tethered REPL (`snakehead repl`) is fed tests/vm/repl.txt and
 its output compared with tests/vm/repl.expected, and the sessions of tests/vm/repl_sessions.txt,
@@ -121,7 +121,7 @@ HOST_PROGRAMS = [("tests/hosts/counter/tally.py",) * 2, ("tests/vm/hosts/gauge/m
                  ("tests/hosts/reentry/run.py", "tests/hosts/reentry/reentry.py")]
 HOST_REFUSED = [("tests/hosts/vectors/cells.py", "not supported by the VM yet: Vec, whose objects a host's __eq__ compares"),
                 ("tests/hosts/troupe/troupe.py", "not supported by the VM yet: register= in snakehead.build"),
-                ("tests/ffi/tiny.py", "not supported by the VM yet: the C function tiny_add_i8 of snakehead.ffi in the VM")]
+                ("tests/ffi/tiny.py", "the VM has no snakehead.ffi")]
 
 
 # Programs whose uncaught exception's traceback is compared too: a decorated function's frames, and
@@ -215,7 +215,7 @@ def threads_check(snakehead: Path, shvm: Path, env: dict[str, str], out: Path) -
 
     def image(name: str, text: str) -> Path:
         (out / f"{name}.py").write_text(text, encoding="utf-8")
-        subprocess.run([str(snakehead), "vm", f"{name}.py"], cwd=out, env=env, check=True, capture_output=True, timeout=120)
+        subprocess.run([str(snakehead), "build", "--vm", f"{name}.py", "-o", f"{name}.shbc"], cwd=out, env=env, check=True, capture_output=True, timeout=120)
         return out / f"{name}.shbc"
     r = subprocess.run([str(shvm), str(image("turns", TURNS))], capture_output=True, text=True, env=env, timeout=120)
     if (r.returncode, r.stdout, r.stderr) != (0, "True\n", ""):
@@ -269,7 +269,7 @@ def corpus(snakehead: Path, shvm: Path, out: Path, names: set[str] | None = None
         if "/hosts/" in build or (wanted is not None and sys.version_info[:2] < wanted):
             return 0, 0, 0, said
         image = out / ("corpus_" + name + ".shbc")
-        c = subprocess.run([str(snakehead), "vm", src.name, "-o", str(image)], capture_output=True, text=True,
+        c = subprocess.run([str(snakehead), "build", "--vm", src.name, "-o", str(image)], capture_output=True, text=True,
                            timeout=300, cwd=src.parent)
         if c.returncode != 0:
             return 1, 0, 0, said
@@ -364,7 +364,7 @@ def interrupted_check(snakehead: Path, shvm: Path, out: Path) -> int:
     if os.name == "nt":
         return 0
     (out / "sleeper.py").write_text(SLEEPER, encoding="utf-8")
-    subprocess.run([str(snakehead), "vm", "sleeper.py"], cwd=out, check=True, capture_output=True, timeout=120)
+    subprocess.run([str(snakehead), "build", "--vm", "sleeper.py", "-o", "sleeper.shbc"], cwd=out, check=True, capture_output=True, timeout=120)
     p = subprocess.Popen([str(shvm), str(out / "sleeper.shbc")], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
     assert p.stdout is not None
     p.stdout.readline()
@@ -387,7 +387,7 @@ def raising_check(snakehead: Path, shvm: Path, out: Path) -> int:
         src = out / f"raising_{count}.py"
         src.write_text(RAISING_PROGRAM.replace("COUNT", str(count)), encoding="utf-8")
         image = src.with_suffix(".shbc")
-        subprocess.run([str(snakehead), "vm", str(src), "-o", str(image)], check=True, capture_output=True)
+        subprocess.run([str(snakehead), "build", "--vm", str(src), "-o", str(image)], check=True, capture_output=True)
         with subprocess.Popen([str(shvm), str(image)], stdout=subprocess.DEVNULL) as run:
             _, status, usage = os.wait4(run.pid, 0)
             run.returncode = os.waitstatus_to_exitcode(status)
@@ -420,8 +420,8 @@ def one_program_check(snakehead: Path, out: Path) -> int:
     uses = out / "one_uses.hpp"
     for name, text in programs.items():
         (out / f"one_{name}.py").write_text(text)
-        cmd = [str(snakehead), "vm", str(out / f"one_{name}.py"), "-o", str(out / f"one_{name}.shbc")]
-        r = subprocess.run(cmd + (["--uses", str(uses)] if name == "one" else []), capture_output=True, text=True)
+        cmd = [str(snakehead), "build", "--vm", str(out / f"one_{name}.py"), "-o", str(out / f"one_{name}.shbc")]
+        r = subprocess.run(cmd + (["-X", f"uses={uses}"] if name == "one" else []), capture_output=True, text=True)
         if r.returncode != 0:
             print(f"FAIL one program: {name} does not compile\n{r.stderr}")
             return 1
@@ -448,7 +448,7 @@ def verify_check(snakehead: Path, shvm: Path, out: Path, ops: list[str]) -> int:
     src = out / "verify_mix.py"
     src.write_text(VERIFY_PROGRAM)
     image = out / "verify_mix.shbc"
-    r = subprocess.run([str(snakehead), "vm", str(src), "-o", str(image)], capture_output=True, text=True)
+    r = subprocess.run([str(snakehead), "build", "--vm", str(src), "-o", str(image)], capture_output=True, text=True)
     if r.returncode != 0:
         print(f"FAIL verify: does not compile\n{r.stderr}")
         return 1
@@ -528,7 +528,7 @@ def typed_dict_check(snakehead: Path, env: dict[str, str], out: Path) -> int:
         for name, given in (("KEY", key), ("VALUE", value), ("FIRST", first), ("SECOND", second), ("ONE", one), ("TWO", two)):
             text = text.replace(name, given)
         src.write_text(text)
-        r = subprocess.run([str(snakehead), "vm", str(src), "-o", str(out / "typed_dict.shbc"), "--run"],
+        r = subprocess.run([str(snakehead), "run", str(src), "--build-dir", str(out / "run")],
                            capture_output=True, text=True, env=env, timeout=300)
         want = f"{{{first}: {one}}}\n" * 2 + f"[{{{first}: {one}}}]\n{{{first}: {one}, {second}: {two}}} {two.strip(chr(39))}\nrefused\n"
         if r.stdout != want:
@@ -777,8 +777,8 @@ def main() -> int:
     for case in [] if args.repl else sorted(CASES.glob("*.py")):
         if names is not None and f"tests/vm/cases/{case.name}" not in names:
             continue
-        image = out / (case.stem + ".shbc")
-        vm = subprocess.run([str(args.snakehead), "vm", str(case), "-o", str(image), "--run"],
+        image = out / "run" / "bytecode" / (case.stem + ".shbc")
+        vm = subprocess.run([str(args.snakehead), "run", str(case), "--build-dir", str(out / "run")],
                             capture_output=True, text=True, cwd=CASES, env=env, timeout=300)
         py = subprocess.run([sys.executable, str(case)], capture_output=True, text=True, cwd=CASES, timeout=300,
                             env=dict(os.environ, PYTHONPATH=str(ROOT / "cpython-compat")))
@@ -803,19 +803,18 @@ def main() -> int:
     # a host program the VM refuses, with why
     for prog, why in HOST_REFUSED if names is None else []:
         src = ROOT / prog
-        vm = subprocess.run([str(args.snakehead), "vm", src.name, "-o", str(out / "refused.shbc")], capture_output=True, text=True, cwd=src.parent)
+        vm = subprocess.run([str(args.snakehead), "build", "--vm", "-X", "host-glue", src.name, "-o", str(out / "refused.shbc")], capture_output=True, text=True, cwd=src.parent)
         ok = vm.returncode != 0 and why in vm.stderr
         failures += not ok
         print(f"ok   refused {prog}" if ok else f"FAIL refused {prog}: exit status {vm.returncode}, {vm.stderr!r}")
 
-    # host programs: the VM calls their C++ through the glue `snakehead vm` generates and builds
+    # host programs: the VM calls their C++ through the glue `snakehead run` generates and builds
     # into a shvm of their own; CPython runs them with the host's Python twin beside them
     for twin, prog in [] if args.repl else HOST_PROGRAMS:
         if names is not None and prog not in names:
             continue
         src = ROOT / prog
-        image = out / ("host_" + src.stem + ".shbc")
-        vm = subprocess.run([str(args.snakehead), "vm", src.name, "-o", str(image), "--run"],
+        vm = subprocess.run([str(args.snakehead), "run", src.name, "--build-dir", str(out / "hosts")],
                             capture_output=True, text=True, cwd=src.parent, timeout=600)
         py = subprocess.run([sys.executable, Path(twin).name], capture_output=True, text=True, cwd=src.parent, timeout=300,
                             env=dict(os.environ, PYTHONPATH=f"{ROOT / 'cpython-compat'}{os.pathsep}{src.parent}"))

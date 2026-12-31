@@ -54,7 +54,7 @@ So it would be the `cpython` module's code, with a table beside it: hints for a 
 
 ### 4.1 Speed
 
-The same source in both forms on today's VM. **Shared** is what `vm --module` writes, the existing form for callers that are not known. **Locals inferred** is a better one: hints off, called with ints, floats and strs, so that parameters are open and inference types the rest. Milliseconds, the fastest of 9:
+The same source in both forms on today's VM. **Shared** is what `build --lib --vm` writes, the existing form for callers that are not known. **Locals inferred** is a better one: hints off, called with ints, floats and strs, so that parameters are open and inference types the rest. Milliseconds, the fastest of 9:
 
 | | interpreter: typed | locals inferred | shared | ratio | JIT: typed | locals inferred | shared | ratio |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -141,7 +141,7 @@ So general code is near to right for `snakehead` texts. Meaning is not what stop
 | **S2** | typed instructions with a way back, on boxed values | the same | 1.26 at the very best in an interpreter; ints of 48 bits. It is S1 with another order of tests | no |
 | **S3** | typed code turned into general code when the image is loaded | not met: section 3, what is thrown away | a table for 585 natives and most of the 157 instructions, in C++ | no |
 | **S4** | both codes in an image, one chosen at import | met for a `snakehead` image at a `cpython` prompt, which is the usual case, and without the compiler; the reverse needs the check | every image 2.2 times as large | no; better than the tree if the requirement is wanted after all |
-| **S5** | the tree in the image, lowered again (TO 9 as it stood) | met | 1.8 times the size; the compiler; 30 to 50 ms for a module of 50 to 140 lines (**measured**, `vm --module` from source, the process's start included); two results for one image | no |
+| **S5** | the tree in the image, lowered again (TO 9 as it stood) | met | 1.8 times the size; the compiler; 30 to 50 ms for a module of 50 to 140 lines (**measured**, `build --lib --vm` from source, the process's start included); two results for one image | no |
 | **B** | **a module keeps the mode it was built in** | **given up** for built modules | `TypeError`s of a `snakehead` module at a `cpython` prompt | **decided** |
 
 ## 7. Decided: B, the mode it was built in
@@ -178,7 +178,7 @@ So general code is near to right for `snakehead` texts. Meaning is not what stop
 
 A shared 4-CPU virtual machine (Xeon, 2.8 GHz), clang 18, the compiler and `shvm --loading` of `b3a50e65`. A few per cent between runs are noise.
 
-- **Programs**: `bench/vm_jit/typed.py` (fib to objects), `nbody` and `bintrees` of `tools/bench_drafts`, `tests/corpus/aobench.py` with a small random generator of its own in place of `random`, and two written for this (lcg, bodies, table, tokens; the hash). "Shared": the file compiled by `vm --module`, loaded by a program of four lines that calls its `main()`. Both forms ran by
+- **Programs**: `bench/vm_jit/typed.py` (fib to objects), `nbody` and `bintrees` of `tools/bench_drafts`, `tests/corpus/aobench.py` with a small random generator of its own in place of `random`, and two written for this (lcg, bodies, table, tokens; the hash). "Shared": the file compiled by `build --lib --vm`, loaded by a program of four lines that calls its `main()`. Both forms ran by
   turns in one VM, the JIT on and `SNAKEHEAD_VM_JIT=off`; outputs were compared. aobench ran apart from the others, and has no "locals inferred": that form did not compile.
 - **Results and sizes**: every file of `tests/cases`, `tests/vm/cases` and `tests/corpus` (1,887), once; 1,101 compile for the VM and are not marked `dynamic`. Interpreted, `if __name__ == "__main__"` made true.
 - **The small interpreter**: 130 lines of C++, threaded code, no collector, no calls into a runtime, so its ratios say what the tests cost and not what the VM would show.

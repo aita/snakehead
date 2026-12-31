@@ -6,7 +6,7 @@
 Valid programs (default: tests/corpus/*.py, tests/parser/cases/*.py and tests/cases/*.py) are
 mutated a token or a line at a time: a token deleted, duplicated, swapped with the next one or
 replaced by another, a line deleted, duplicated, indented or dedented. Each mutant goes to
-CPython's `ast.parse` and to `snakehead parse --dump`:
+CPython's `ast.parse` and to `snakehead emit ast`:
 
 - CPython rejects it and Snakehead accepts it: a failure (the parser accepts what is not Python);
 - both accept it: the trees must be equal, as in diff_test.py;
@@ -195,7 +195,7 @@ def main() -> int:
                 failures.append(f"a known invalid case CPython accepts: {src!r}")
                 continue
             path.write_bytes(src.encode("utf-8"))
-            if subprocess.run([str(args.snakehead), "parse", "--dump", str(path)], capture_output=True).returncode == 0:
+            if subprocess.run([str(args.snakehead), "emit", "ast", str(path)], capture_output=True).returncode == 0:
                 failures.append(f"accepted a known invalid case: {src!r}")
     seen: set[str] = set()
     counts = {"agree-reject": 0, "agree-accept": 0, "subset-reject": 0, "accepted-invalid": 0, "different": 0}
@@ -211,7 +211,7 @@ def main() -> int:
             seen.add(m)
             path.write_bytes(m.encode("utf-8"))
             want = cpython(m)
-            r = subprocess.run([str(args.snakehead), "parse", "--dump", str(path)], capture_output=True)
+            r = subprocess.run([str(args.snakehead), "emit", "ast", str(path)], capture_output=True)
             accepted = r.returncode == 0
             if want is None and (not accepted or refused_later(m, args.snakehead, path)):
                 counts["agree-reject"] += 1

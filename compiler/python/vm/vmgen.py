@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 """The VM's generator (compiler/ocaml/src/vm/vmgen.ml), but for the host glue and reflect.fields(): reads
-a program's HIR and makes the image `snakehead vm --from-hir` writes, byte for byte, or says what it does not
+a program's HIR and makes the image `snakehead build --vm -X from-hir` writes, byte for byte, or says what it does not
 generate yet (docs/design/self-hosting-vm.md).
 """
 

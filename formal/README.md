@@ -517,7 +517,7 @@ bridge, with which bodies a call may run; that a container has at most 2^48 item
 
 What it does not prove is in `tests/formal/relations_left.txt`, by program and function. A place that is proven and is no longer fails
 the gate, and so does a new one that is not. With each claim taken narrower by one, the walk refuses all of `tests/formal/relations.py` but those that hold so
-too (`relations.claims.txt`), and with every function said to leave each length as it was it proves nothing. That the C++ is written without the check only where the compiler claims it is not proved: `--assert-ranges` tests it.
+too (`relations.claims.txt`), and with every function said to leave each length as it was it proves nothing. That the C++ is written without the check only where the compiler claims it is not proved: `-X assert-ranges` tests it.
 
 Two rules of the lowering are proved as rules. **No output of the compiler is checked against them
 yet**: that it follows them is read from its code.
@@ -682,7 +682,7 @@ table order; the others meet what the runtime has learned since, such as the lim
 use what the interpreter does not model (dynamic code, type objects as values, reflection of
 properties and containers, a class attribute read through an object, a set or dict of what has the program's
 own `__eq__`, threads, host code beyond the trace), reach a value it cannot use, or are the demos, which are only checked. In a program built with 64-bit ints
-(`build(bigint=False)`) the interpreter wraps int arithmetic as the compiled program does; the
+(`build(int="native")`) the interpreter wraps int arithmetic as the compiled program does; the
 theorems are about `int` as Python has it, of any size.
 The interpreter is the reference semantics, not a fast one: its frames and heap are lists, so a
 program building a million-element list is not run (out of time).
@@ -821,7 +821,7 @@ decorator's wrapper (27, a closure that captures a function value) and a class w
    fixed-width wrapping (as a rule of the lowering: done, `LowBits.v`), evaluation order.
 2. The typed-HIR checker, extracted to OCaml and run on the compiler's HIR (done, as
    `snakehead-formal check`), and the slice grown until most of the test programs are inside it.
-3. Escape-analysis safety, with a checker for the placements `--escapes` reports (done,
+3. Escape-analysis safety, with a checker for the placements `--report=escapes` reports (done,
    `Escape.v`), and the reuse of a frame object's storage in a loop (done, `Reuse.v`).
 4. The other HIR passes: definite assignment and raise sets (done, `Raises.v`),
    side-effect levels and `@noalloc` (done, `Effects.v`), unset fields (done, `Unset.v`), integers given

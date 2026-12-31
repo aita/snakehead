@@ -833,7 +833,7 @@ inline std::string as_str_text(Word w) { return w.p == nullptr ? std::string("No
 
 // A firmware for one program (runtime/mcu/build.py --vm PROGRAM) has the instructions and the natives
 // its image uses and no others: SNAKEHEAD_VM_USES names the header that lists them (used_ops and
-// used_natives, from `snakehead vm --uses`). Another image's are refused when it is loaded.
+// used_natives, from `snakehead build --vm -X uses`). Another image's are refused when it is loaded.
 #if defined(SNAKEHEAD_VM_USES)
 #include SNAKEHEAD_VM_USES
 template <std::size_t N>

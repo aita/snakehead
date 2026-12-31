@@ -89,7 +89,7 @@ def check(src: Path, snakehead: Path, shvm: Path, tmp: Path) -> str:
     for how in ("0", ""):
         out = tmp / (re.sub(r"\W", "_", str(src))[-80:] + how + ".shbc")
         env = {k: v for k, v in os.environ.items() if k != "SNAKEHEAD_VM_INLINE"} | ({"SNAKEHEAD_VM_INLINE": how} if how else {})
-        made = subprocess.run([str(snakehead), "vm", str(src), "-o", str(out)], capture_output=True, text=True, env=env, cwd=ROOT)
+        made = subprocess.run([str(snakehead), "build", "--vm", str(src), "-o", str(out)], capture_output=True, text=True, env=env, cwd=ROOT)
         if made.returncode != 0:
             return "refused" if how else "differs: does not compile: " + made.stderr[-200:]
         images.append(out)

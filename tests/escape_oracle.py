@@ -3,7 +3,7 @@
 
     python tests/escape_oracle.py PROGRAM < SITES
 
-SITES is what `snakehead check --escapes` says of the program. It is run under CPython, and each object
+SITES is what `snakehead check --report=escapes` says of the program. It is run under CPython, and each object
 made at a site said to be in its function's frame is watched through a weak reference: after that
 function has returned (and a collection, for objects in a cycle) nothing may hold it; and in a loop
 nothing may hold the one before the last, whose storage the loop reuses. Each that is held is

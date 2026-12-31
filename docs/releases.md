@@ -63,7 +63,7 @@ Each works where it is put, and nothing is written there. In all of them:
 
 | | |
 |---|---|
-| `bin/snakehead`, `bin/shvm` | the compiler and the register VM. With the VM there, `vm --run`, `repl`, `test` and `--kind=bundle` need no C++ compiler and no Python |
+| `bin/snakehead`, `bin/shvm` | the compiler and the register VM. With the VM there, `run`, `test`, `repl` and `build --vm --standalone` need no C++ compiler and no Python |
 | `runtime/`, `stdlib/`, `cpython-compat/` | as in the repository, without the runtime's tests, its benchmarks and the boards' firmware (`runtime/mcu`) |
 | `lib/standard.shbc` | the standard modules compiled for modules loaded while a program runs, which would take a minute or two at the first use |
 | `LICENSE`, `THIRD-PARTY-NOTICES.txt` | the notices of the runtime and the standard modules (CPython, Unicode and others), of HACL* in `shvm`, and of what is linked into the compiler: OCaml and Yojson, and on Windows MinGW-w64 and FlexDLL. `runtime/` and `stdlib/` have their `LICENSE-CPYTHON` |
@@ -88,7 +88,7 @@ python tests/dist_test.py                   # tries each, put elsewhere, first w
 - **Which compiler is in it**: `FRONTS` in `tools/dist.py`, one entry for each that can be packed, with how it is built, where its executable is
   and whose licences that has; `RELEASED` names those that a release has. The rest asks of a compiler only that it is one executable,
   answers `--version`, and finds `runtime/` and `stdlib/` upward from itself.
-- **Compiled to C++, or bytecode with the VM**: a compiler written in Python can be either (`snakehead build --release`, or `--kind=bundle`). An entry with `on_vm` is the second, and
+- **Compiled to C++, or bytecode with the VM**: a compiler written in Python can be either (`snakehead build --release`, or `--vm --standalone`). An entry with `on_vm` is the second, and
   its files are named `snakehead-vm`. The one in OCaml has no such form, so that no release has it yet.
 - **The CI makes them** in the jobs `dist-linux`, `dist-arm64` and `dist-windows`, which are of the week's set and so of a release's run: a commit
   whose files do not work gets no tag. `.github/ci/release.sh` takes what these jobs left, by the tagged commit, and builds nothing

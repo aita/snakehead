@@ -32,7 +32,7 @@ def main() -> int:
     exes = {}
     for name, compiler in compilers.items():
         out = OUT / name
-        r = subprocess.run([str(compiler), "build", "--release", "--no-debug", "--runtime", str(ROOT / "runtime"), "-o", str(out), str(source)],
+        r = subprocess.run([str(compiler), "build", "--release", "--no-debug", "--runtime", str(ROOT / "runtime"), "--build-dir", str(out), str(source)],
                            capture_output=True, text=True)
         if r.returncode != 0:
             print(r.stderr)
@@ -64,7 +64,7 @@ def main() -> int:
             runs = []
             for _ in range(args.runs):
                 t = time.perf_counter()
-                subprocess.run([str(compiler), "check", "--no-ast-compare", str(ROOT / f)], capture_output=True, check=True)
+                subprocess.run([str(compiler), "check", "-X", "no-ast-compare", str(ROOT / f)], capture_output=True, check=True)
                 runs.append(time.perf_counter() - t)
             cells.append(f"{statistics.median(runs) * 1000:.0f}")
         print(f"| {f} | {' | '.join(cells)} |")

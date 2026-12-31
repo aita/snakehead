@@ -61,7 +61,7 @@ an override raises). `effects.ml`'s raise sets hold the faults by class: the ope
 `ValueError` of an enum, `RecursionError` for every call of the program's code since part 4), the methods the
 runtime calls on objects (text dunders, `__eq__`/`__hash__`), function values given to
 built-ins, and `Exception` for host functions and methods (what the host reports);
-`--effects` and `.snki` say "may raise" with the classes and no longer "may fault".
+`--report=effects` and `.snki` say "may raise" with the classes and no longer "may fault".
 **Part 2:** each built-in's classes, CPython's (`Effects.builtin_raises`, and `runtime_raises` by
 the runtime function's C++ name; a conversion to int past 64 bits is none of them); the methods a dataclass
 generates (`__eq__`, `__repr__`, `__hash__`, which have no HIR body) are nodes of the recursion
@@ -104,7 +104,7 @@ an exception pending); `Effects.counts_func` and `counts_meth` say which (not `s
 host's methods, `$start`, nor a small function without a loop that calls nothing: [recursion-limit.md](recursion-limit.md);
 a function of `stdlib/` on a call cycle still counts). Each of them
 has `RecursionError` in its raise set, so every call of one is followed by its test;
-`--effects` leaves RecursionError out of its lines, the `.snki` summary keeps it.
+`--report=effects` leaves RecursionError out of its lines, the `.snki` summary keeps it.
 `recursion_guard` is left only in the methods a dataclass generates, on a cycle (they are
 runtime code). A key
 function given to `list.sort`, `sorted`, `min` or `max` needs no such form: those test after
@@ -374,7 +374,7 @@ The choices, one line each:
 
 Prototypes, kept outside the tree (their sources, the patch scripts and the run scripts are
 attached to the pull request that added this section): hand-patched copies of the C++ that
-`snakehead cpp --no-modules` writes for `tests/corpus/aobench.py` and for `ops.py`
+`snakehead emit cpp --cxx-modules=off` writes for `tests/corpus/aobench.py` and for `ops.py`
 (a program written for this, below), a one-file form of `tests/hosts/reentry` (its script, its
 mock host and its driver), and `micro.cpp`, hand-written against the
 runtime. The copies were rewritten into the shape the pending model needs (a statement per user
@@ -1334,7 +1334,7 @@ the header and of two lines per function, not of the tests.
 - **The analyses:** `Effects.polling_loops` (the polling loop statements, by id) is filled
   before the raise sets; such a loop may raise `KeyboardInterrupt`, and so does a function
   whose entry polls (beside `RecursionError`), in a shipping build too (4.5, 4.6).
-  `@noraise` and `--effects` leave it out as they leave `RecursionError` out (4.5: "judged on
+  `@noraise` and `--report=effects` leave it out as they leave `RecursionError` out (4.5: "judged on
   the shipping build's shape"). The lowering reads `Effects.polls`, so a loop has a safe point
   exactly when its raise set says so.
 - **The runtime** (`snakehead/interrupt.hpp`, `src/interrupt.cpp`; not errors.hpp): one
@@ -1375,7 +1375,7 @@ the header and of two lines per function, not of the tests.
 - **Methods the runtime calls** (`__eq__`, `__hash__`, `__repr__`, `__str__`, `__lt__`, ...,
   `runtime_called` in decls.ml): one on a cycle of calls polls at its entry, and the runtime returns
   with a `KeyboardInterrupt` pending there as with any exception they raise.
-- **Shipping builds:** the generated C++ is the same; `snakehead build --shipping` (and
+- **Shipping builds:** the generated C++ is the same; `snakehead build --no-interrupt-checks` (and
   `run`; only under a host: `build(main=...)` or `build(runner=...)`; refused on `check` and
   `cpp`) compiles every unit it compiles for the program (its modules, the host's sources and
   main) with `SNAKEHEAD_NO_INTERRUPT_CHECKS`, which turns `SNK_ENTER_POLL` into `SNK_ENTER`

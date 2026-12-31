@@ -37,7 +37,7 @@ def main() -> int:
             path = Path(tmp) / f"calls{i}.py"
             path.write_text(top + end, encoding="utf-8")
             subprocess.run([sys.executable, "-B", str(path)], check=True, capture_output=True, timeout=60)
-            out = subprocess.run([a.snakehead, "cpp", str(path)], capture_output=True, text=True, timeout=120, cwd=tmp)
+            out = subprocess.run([a.snakehead, "emit", "cpp", str(path)], capture_output=True, text=True, timeout=120, cwd=tmp)
             # (relax's inner loop, and factor's)
             copies = len(re.findall(r"_quick_\d+ = 0;", path.with_suffix(".cpp").read_text(encoding="utf-8"))) if out.returncode == 0 else 0
             if out.returncode != 0 or copies < 2:

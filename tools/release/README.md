@@ -14,8 +14,8 @@ To check the file: `{check}`, with `SHA256SUMS` of the same release.
 ## What it needs
 
 - {needs}
-- **A C++20 compiler, for `run` and `build`**: {cxx}
-- **None for the register VM**: `snakehead vm FILE --run`, `repl`, `test` and `build --kind=bundle` use `bin/shvm`, which is
+- **A C++20 compiler, for `build`, and for `run` and `test` with `--native`**: {cxx}
+- **None for the register VM**: `run`, `test`, `repl` and `build --vm --standalone` use `bin/shvm`, which is
   here ready to run. A program that imports `zlib`, `sqlite3`, `bz2`, `lzma` or `zstd`, or calls C++ of its own, needs a VM built for it:
   the first run builds that, with Python 3 and clang++.
 - OCaml and Python are not needed otherwise.

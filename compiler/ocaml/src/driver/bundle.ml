@@ -1,5 +1,5 @@
 (* SPDX-License-Identifier: MIT *)
-(* snakehead build --kind=bundle (docs/design/build-kinds.md, section 4): a program's image appended to a
+(* snakehead build --vm --standalone (docs/design/build-kinds.md, section 4): a program's image appended to a
    copy of shvm, and shvm's slot (runtime/vm/attached.hpp), found by its mark, filled in with where
    the image is. It works on the file's bytes, whatever system the shvm is for. *)
 

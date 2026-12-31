@@ -1,7 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
-(* snakehead vm and snakehead repl: the register VM's commands (docs/design/microcontroller.md
-   sections 3 to 8). `vm FILE` writes the program's image (FILE.shbc, -o PATH); `vm FILE --run`
-   runs it with shvm. `repl` is the tethered REPL (repl.ml): each chunk typed is compiled here and
+(* The register VM's side of the commands (docs/design/microcontroller.md, sections 3 to 8): shvm itself, a program's
+   image and its run, `build --lib --vm` and `repl`, the tethered REPL (repl.ml): each chunk typed is compiled here and
    runs on the device, which keeps the definitions and the globals: shvm --repl by default, or any
    command that speaks the same protocol on its stdin and stdout (--device CMD: a QEMU board, a
    serial port bridge). *)
@@ -28,7 +27,6 @@ let vm_option_args (project : Semantic.Project.t) =
   (match project.vm_profile with Some p -> [ "--profile"; p ] | None -> [])
   @ List.concat_map (fun o ->
       match String.index_opt o '=' with
-      | Some _ when o = "gc=default" -> []
       | Some k -> [ "--" ^ String.map (fun c -> if c = '_' then '-' else c) (String.sub o 0 k);
                     String.sub o (k + 1) (String.length o - k - 1) ]
       | None -> []) project.vm_options
@@ -41,15 +39,11 @@ let default_gc ?runtime () =
   | Some l -> let n = String.length prefix in String.sub l n (String.index_from l n '"' - n)
   | None -> failwith (file ^ " does not say DEFAULT_GC")
 
-(* [project] with the collector that --gc names ([gc]) or its own vm_options do; the default one is no option, so that
+(* [project] with the collector that --gc names ([gc]) or build(gc=...), among its vm_options; the default one is no option, so that
    its shvm is the one that is built already. A shvm that is given (SNAKEHEAD_SHVM, --shvm) has the one it was built with. *)
 let with_gc ?runtime ?given ~gc (project : Semantic.Project.t) =
-  let is_gc = String.starts_with ~prefix:"gc=" in
-  let asked = match gc with Some g -> Some g | None -> Option.map (fun o -> String.sub o 3 (String.length o - 3)) (List.find_opt is_gc (List.rev project.vm_options)) in
-  let others = List.filter (fun o -> not (is_gc o)) project.vm_options in
-  match asked with
-  | None -> project
-  | Some "default" -> { project with vm_options = others }
+  match (match gc with Some _ -> gc | None -> project.gc) with
+  | None | Some "default" -> project
   | Some g ->
     (match (match given with Some _ -> given | None -> Sys.getenv_opt "SNAKEHEAD_SHVM"), gc with
      | Some p, Some _ -> failwith (Printf.sprintf "--gc %s: the VM is given, %s, and has the collector that it was built with (runtime/vm/build.py --gc %s builds one)" g p g)
@@ -58,7 +52,7 @@ let with_gc ?runtime ?given ~gc (project : Semantic.Project.t) =
      | Some (("mcu" | "mcu-fast") as p) when g = "incremental" ->
        failwith (Printf.sprintf "--gc incremental: the VM's profile is %s, a board's, which has the mini collector: the incremental one needs more memory than a board has" p)
      | _ -> ());
-    { project with vm_options = (if g = (match project.vm_profile with Some ("mcu" | "mcu-fast") -> "mini" | _ -> default_gc ?runtime ()) then others else others @ [ "gc=" ^ g ]) }
+    { project with vm_options = (if g = (match project.vm_profile with Some ("mcu" | "mcu-fast") -> "mini" | _ -> default_gc ?runtime ()) then project.vm_options else project.vm_options @ [ "gc=" ^ g ]) }
 
 (* The C libraries of the standard modules the program just loaded imports (Driver.Native): the
    arguments of runtime/vm/build.py that build shvm with them, in the directory [dir]. *)
@@ -181,9 +175,11 @@ let give_beside project =
 
 (* The program's image, and the C++ glue of the host functions it calls with whether the glue
    imports the runtime as a C++ module (none where it calls none: the plain shvm runs it).
-   [program]: [file]'s program, read back from its HIR's JSON. *)
-let compile_file ?program ~(project : Semantic.Project.t) file =
+   [program]: [file]'s program, read back from its HIR's JSON. [loaded]: called when the program is read, before it is
+   compiled. *)
+let compile_file ?program ?(loaded = ignore) ~(project : Semantic.Project.t) file =
   let p = match program with Some p -> p | None -> let p, settable = Driver.Exports.load_vm ~project file in Vmgen.settable := settable; Vmgen.offer := Driver.Exports.offer; p in
+  loaded ();
   ignore (Opt.run ~vm:true p);
   give_beside project;
   let image = Vmgen.compile ~shared:(!Semantic.Front.loads && project.main = None && project.runner = None) p in
@@ -248,7 +244,7 @@ let rec package_files name dir =
       let d = within dir f in
       if Sys.is_directory d && Sys.file_exists (Filename.concat d "__init__.py") then package_files (name ^ "." ^ f) d else []) entries
 
-(* `snakehead vm --module FILE`: the image of a module, or of the package in a directory, alone, which a program
+(* `snakehead build --lib --vm FILE`: the image of a module, or of the package in a directory, alone, which a program
    loads while it runs (importlib.import_module; docs/design/loading.md, 3). It is compiled as the import of a
    program that has no other statement, and that program is left out. *)
 let vm_module ~(project : Semantic.Project.t) ~for_tests ~out file =
@@ -293,11 +289,14 @@ let vm_module ~(project : Semantic.Project.t) ~for_tests ~out file =
   match go () with
   | exception Vmgen.Unsupported (l, msg) -> report_unsupported file l msg; exit 1
   | image ->
-       let out = match out with Some o -> o | None -> Filename.concat dir (name ^ ".shbc") in
+       let out = match out with
+         | Some o when Sys.file_exists o && Sys.is_directory o -> Filename.concat o (name ^ ".shbc")
+         | Some o -> o
+         | None -> Filename.concat dir (name ^ ".shbc") in
        Out_channel.with_open_bin out (fun oc -> output_string oc image);
        print_endline out
 
-(* `snakehead vm --standard`: the image of the standard modules that a program gives those that it loads (Semantic.Given_std).
+(* The image of the standard modules that a program gives those that it loads (Semantic.Given_std).
    Driver.Standard runs this, once for each version. *)
 let vm_standard ~out =
   let root = "<standard>.py" in
@@ -320,48 +319,27 @@ let vm_standard ~out =
   | exception Vmgen.Unsupported (l, msg) -> report_unsupported root l msg; exit 1
   | image -> Out_channel.with_open_bin out (fun oc -> output_string oc image)
 
-let vm ?program ~project ?runtime ~libs ~out ~uses ~run ~args file =
-  Vmgen.for_board := uses <> None;
-  match compile_file ?program ~project file with
-  | exception Vmgen.Unsupported (l, msg) -> report_unsupported file l msg; exit 1
-  | _ when project.Semantic.Project.register <> Semantic.Project.Reg_none && not (Vmgen.loads_modules ()) ->
-    failwith "not supported by the VM yet: register= in snakehead.build, for a host (on the VM it names what the modules that a program loads with importlib.import_module may import, and this one loads none)"
-  | _ when program <> None && Vmgen.loads_modules () ->
-    failwith "a program that loads modules (importlib.import_module) is compiled from its source: its HIR does not say what its modules export"
-  | image, glue ->
-    let out = match out with Some o -> o | None -> Filename.remove_extension file ^ ".shbc" in
-    Out_channel.with_open_bin out (fun oc -> output_string oc image);
-    Option.iter (fun path -> Out_channel.with_open_bin path (fun oc -> output_string oc (Vmgen.uses ()))) uses;
-    (* the host glue beside the image (IMAGE.host.cpp), which shvm is built with *)
-    let glue_file = Filename.remove_extension out ^ ".host.cpp" in
-    (match glue with
-     | Some ((text, _), _) -> Out_channel.with_open_bin glue_file (fun oc -> output_string oc text)
-     | None -> ());
-    (* with a host's own driver, the module it imports (IMAGE.entry.cppm) *)
-    let entry_file = Filename.remove_extension out ^ ".entry.cppm" in
-    let entry = match glue, project.main with
-      | Some (_, program), Some _ ->
-        Out_channel.with_open_bin entry_file (fun oc -> output_string oc (Vmgen.Host_glue.entry_module ~abs:absolute program program.root));
-        Some (absolute entry_file)
-      | _ -> None in
-    if not run then begin
-      print_endline out;
-      if glue <> None then print_endline glue_file;
-      if entry <> None then print_endline entry_file;
-      exit 0
-    end
-    else begin
-      let exe = match glue with
-        | None -> shvm ?runtime ~project ~libs ~loading:(Vmgen.loads_modules ()) ()
-        | Some ((_, modules), program) ->
-          shvm_with_host ?runtime ?entry ~loading:(Vmgen.loads_modules ()) ~libs ~project ~program ~glue:(absolute glue_file) ~modules (Filename.remove_extension out ^ ".shvm") in
-      (* (the host's driver runs the image linked into it: no image argument) *)
-      let argv = if project.main <> None then exe :: args else exe :: out :: args in
-      let pid = Unix.create_process exe (Array.of_list argv) Unix.stdin Unix.stdout Unix.stderr in
-      match Unix.waitpid [] pid with
-      | _, Unix.WEXITED n -> exit n
-      | _ -> exit 1
-    end
+(* The host glue beside the image [out] (IMAGE.host.cpp), which shvm is built with, and with a host's own driver the
+   module that it imports (IMAGE.entry.cppm): the files *)
+let write_glue ~(project : Semantic.Project.t) ~out glue =
+  match glue with
+  | None -> []
+  | Some ((text, _), (program : Hir.program)) ->
+    let write ext text = let f = Filename.remove_extension out ^ ext in Out_channel.with_open_bin f (fun oc -> output_string oc text); f in
+    let host = write ".host.cpp" text in
+    host :: (if project.main = None then [] else [ write ".entry.cppm" (Vmgen.Host_glue.entry_module ~abs:absolute program program.root) ])
+
+(* The program's image [out] run on shvm, or on one with its host's glue: the exit status *)
+let run ?runtime ~libs ~(project : Semantic.Project.t) ~out ~args glue =
+  let loading = Vmgen.loads_modules () in
+  let building () = prerr_endline "note: building the register VM with runtime/vm/build.py, once" in
+  let exe = match glue, write_glue ~project ~out glue with
+    | Some ((_, modules), program), host :: entry ->
+      let entry = match entry with e :: _ -> Some (absolute e) | [] -> None in
+      shvm_with_host ?runtime ?entry ~loading ~libs ~project ~program ~glue:(absolute host) ~modules (Filename.remove_extension out ^ ".shvm")
+    | _ -> shvm ?runtime ~project ~libs ~loading ~building () in
+  (* (the host's driver runs the image linked into it: no image argument) *)
+  Driver.Toolchain.run ~program:true exe (if project.main <> None then args else out :: args)
 
 (* The REPL (Repl), after the program [program] (a file and its arguments, or []), on shvm, or on another device: a command that speaks its protocol. *)
 let repl ~project ?runtime ~device ~dynamic ~program () =

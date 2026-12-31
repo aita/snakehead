@@ -179,7 +179,7 @@ let uses () =
     Printf.sprintf "inline constexpr std::string_view used_%s[] = {%s};\n" kind
       (String.concat ", " (List.map (Printf.sprintf "%S") ("" :: names))) in
   let used = List.filter (Hashtbl.mem used_ops) (Array.to_list ops) in
-  "// SPDX-License-Identifier: MIT\n// what the program's image uses (snakehead vm --uses)\n#include <string_view>\n"
+  "// SPDX-License-Identifier: MIT\n// what the program's image uses (snakehead build --vm -X uses)\n#include <string_view>\n"
   ^ row "ops" used ^ row "natives" (List.sort compare (items !img.natives))
 
 (* The host functions, methods, constructors and fields the program uses (the glue's natives,

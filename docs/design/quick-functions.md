@@ -90,7 +90,7 @@ the common way too, so they take values, and a store shades its value from the p
 
 ## What it is for, and what not
 
-Off with `--no-opt=quick` (`SNAKEHEAD_NO_OPT=quick`), in a build for size, in a program with threads, and with `--no-bigint` (whose ints
+Off with `-X no-opt=quick` (`SNAKEHEAD_NO_OPT=quick`), in a build for size, in a program with threads, and with `--int=native` (whose ints
 wrap).
 
 **Tests**: `tests/quick_random_test.py` makes small functions and classes at random, with operands that leave at every place (big ints, bools, strs, None,

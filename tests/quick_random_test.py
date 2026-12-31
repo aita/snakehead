@@ -267,7 +267,7 @@ def one(seed, a, keep):
         want = subprocess.run([a.python, str(src)], capture_output=True, text=True, timeout=120)
         if want.returncode != 0:
             return seed, "CPython: " + want.stderr[-400:]
-        build = subprocess.run([a.snakehead, "build", str(src), "-o", str(d / "out"), *(["--release"] if a.release else [])], capture_output=True, text=True)
+        build = subprocess.run([a.snakehead, "build", str(src), "--build-dir", str(d / "out"), *(["--release"] if a.release else [])], capture_output=True, text=True)
         if build.returncode != 0:
             return seed, "build: " + (build.stdout + build.stderr)[-1500:]
         exe = next(p for p in (d / "out").rglob(f"quick{seed}*") if os.access(p, os.X_OK) and p.is_file() and p.suffix in ("", ".exe"))

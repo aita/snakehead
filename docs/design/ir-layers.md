@@ -47,7 +47,7 @@ Lines of code are counted where they exist; what does not is marked *est.*, a gu
 |---|---|---|---|---|
 | **syntax tree** | the source's form, places, hints as text | spaces, comments (kept aside for the formatter) | parser, formatter, inference (it writes hints here), all that runs while a module is loaded | stays |
 | **H1** | what each name is; sugar that is only spelling is one node | the choice of how it was written | the checker; later front ends of other languages | stays |
-| **H2** | types, resolved calls, conversions written out; still loops, `with`, comprehensions, `finally` | hints, overloads that were not chosen | analyses, rewrites, `snakehead hir`, and all back ends | **the middle of the compiler**: what is worth knowing of a program is found here |
+| **H2** | types, resolved calls, conversions written out; still loops, `with`, comprehensions, `finally` | hints, overloads that were not chosen | analyses, rewrites, `snakehead emit hir`, and all back ends | **the middle of the compiler**: what is worth knowing of a program is found here |
 | **CppIR** (was H3) | C++ names and forms, `two_phase`, `raw`, sites' numbers, comprehensions as loops with hidden locals | | the lowering to C++ alone | **not HIR** (decided): it is the lowering's, which nothing else reads |
 | **C++ tree** | C++ statements and expressions | Python | the printer, splitting into files | stays; 144 lines of types |
 | **flat form** (new, in memory) | instructions with typed registers, jumps, handlers, places in the source; the facts at the instruction they are of | nested statements | VM's image, MIR | **new; takes the place of the generator's code buffer** |

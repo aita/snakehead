@@ -23,7 +23,7 @@ def rows(command: list[str]) -> dict[str, tuple[str, float]]:
 
 def compiled(a: argparse.Namespace) -> str:
     """The program's executable, built."""
-    out = subprocess.run([a.snakehead, "build", PROGRAM, "-o", ROOT / "build" / "bench_re", "--dev" if a.dev else "--release"],
+    out = subprocess.run([a.snakehead, "build", PROGRAM, "--build-dir", ROOT / "build" / "bench_re", "--dev" if a.dev else "--release"],
                          check=True, capture_output=True, text=True).stdout
     return out.splitlines()[-1]
 
@@ -39,7 +39,7 @@ def main() -> int:
     if a.vm:
         image = ROOT / "build" / "bench_re" / "bench_re.shbc"
         image.parent.mkdir(parents=True, exist_ok=True)
-        subprocess.run([a.snakehead, "vm", PROGRAM, "-o", image], check=True, capture_output=True)
+        subprocess.run([a.snakehead, "build", "--vm", PROGRAM, "-o", image], check=True, capture_output=True)
         subprocess.run([sys.executable, ROOT / "runtime" / "vm" / "build.py", "-o", ROOT / "build" / "vm"], check=True, capture_output=True)
         command = [str(ROOT / "build" / "vm" / "shvm"), str(image), size]
     else:

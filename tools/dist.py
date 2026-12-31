@@ -18,7 +18,7 @@ tests/dist_test.py tries them.
 FRONTS has the compilers that can be packed. An entry says how it is built, where its executable is and whose licences that
 has. All that is asked of one: it is one executable, prints "snakehead VERSION" for --version, and finds runtime/ and
 stdlib/ upward from itself (compiler/ocaml/src/semantic/place_of_compiler.ml). A compiler that is bytecode with the register VM
-(snakehead build --kind=bundle) is one with on_vm: its files are named snakehead-vm.
+(snakehead build --vm --standalone) is one with on_vm: its files are named snakehead-vm.
 """
 from __future__ import annotations
 
@@ -142,7 +142,7 @@ def standard_image(compiler: Path, out: Path) -> bytes:
     """The standard modules compiled for those that a program loads while it runs: a minute or two, once in each user's cache without it."""
     print("dist.py: compiling the standard modules", file=sys.stderr, flush=True)
     image = out / "standard.shbc"
-    out_of(str(compiler.resolve()), "vm", "--module", "<standard>", "-o", str(image))
+    out_of(str(compiler.resolve()), "build", "--lib", "--vm", "<standard>", "-o", str(image))
     data = image.read_bytes()
     image.unlink()
     return data

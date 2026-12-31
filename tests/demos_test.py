@@ -69,7 +69,7 @@ def bindings(snakehead: str) -> bool:
                 if made.returncode != 0 or (ran.returncode, ran.stdout, ran.stderr) != (0, want, ""):
                     print(f"FAIL: demos/bindings/{name}.py under CPython: exit {ran.returncode}\n{made.stderr if made.returncode else ''}{ran.stdout}{ran.stderr}")
                     good = False
-            done = subprocess.run([snakehead, "run", f"{name}.py", "--cc", f"clang={clang}", "-o", tmp], cwd=BINDINGS, capture_output=True, text=True, encoding="utf-8")
+            done = subprocess.run([snakehead, "run", "--native", f"{name}.py", "--cc", f"clang={clang}", "--build-dir", tmp], cwd=BINDINGS, capture_output=True, text=True, encoding="utf-8")
             if done.returncode != 0 or done.stdout != want:
                 print(f"FAIL: demos/bindings/{name}.py: exit {done.returncode}\n{done.stdout}{done.stderr}")
                 good = False

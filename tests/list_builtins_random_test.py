@@ -166,12 +166,12 @@ def main():
         path.write_text(text, encoding="utf-8")
         engines = {}
         if not a.no_cpp:
-            made = run([a.snakehead, "build", path, "-o", tmp, *(["--release"] if a.release else [])])
+            made = run([a.snakehead, "build", path, "--build-dir", tmp, *(["--release"] if a.release else [])])
             if made.returncode != 0:
                 sys.exit(made.stdout + made.stderr)
             engines["C++"] = [made.stdout.strip().splitlines()[-1]]
         if a.shvm:
-            made = run([a.snakehead, "vm", path, "-o", path.with_suffix(".shbc")])
+            made = run([a.snakehead, "build", "--vm", path, "-o", path.with_suffix(".shbc")])
             if made.returncode != 0:
                 sys.exit(made.stdout + made.stderr)
             engines["VM"] = [a.shvm, path.with_suffix(".shbc")]

@@ -34,7 +34,7 @@ print(f"{len(primes)} primes, the last is {primes[-1]}")
 ```
 $ python primes.py
 78498 primes, the last is 999983
-$ snakehead run primes.py --release
+$ snakehead run primes.py
 78498 primes, the last is 999983
 ```
 
@@ -49,7 +49,7 @@ $ snakehead run primes.py --release
   compiled. Where results differ from CPython's, [the differences](docs/differences.md) say how.
 - **C and C++.** Call C libraries from Python, or embed compiled Python in a C++ program
   ([hosts](docs/hosts.md)).
-- **Readable output.** `snakehead cpp` writes the C++, made to be read and debugged.
+- **Readable output.** `snakehead emit cpp` writes the C++, made to be read and debugged.
 
 ## Getting started
 
@@ -67,7 +67,7 @@ dune exec snakehead -- run path/to/program.py
 ```
 
 To build everything in one command, including the register VM that `snakehead repl` and
-`snakehead vm FILE --run` use (otherwise built the first time one of them needs it):
+`snakehead run FILE` use (otherwise built the first time one of them needs it):
 
 ```
 python tools/build.py
