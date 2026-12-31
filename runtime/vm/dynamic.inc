@@ -6762,6 +6762,19 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
             it->back = true;
             return wp(it);
         }
+        if (is_range(x[0])) {
+            const auto* r = static_cast<const DynIter*>(x[0].p);
+            constexpr std::int64_t least = std::numeric_limits<std::int64_t>::min(), most = std::numeric_limits<std::int64_t>::max();
+            if (r->step != least && (r->step > 0 ? r->index >= least + r->step : r->index <= most + r->step)) {   // (the end is an int64 too)
+                const std::uint64_t n = range_len(r);
+                const std::int64_t before = r->index - r->step, back = -r->step;
+                const std::int64_t last = n == 0 ? before : snakehead::dyn::range_at(r->index, r->step, n - 1);
+                DynIter* it = new_dyniter_of(dyniter_classes[6], "range_iterator", wp(nullptr), DI_RANGE, last);
+                it->stop = before;
+                it->step = back;
+                return wp(it);
+            }
+        }
         Object* l = dyn_aslist(x[0]).p;
         if (raised())
             return Word();

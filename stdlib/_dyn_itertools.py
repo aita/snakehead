@@ -238,8 +238,8 @@ class groupby:
 
     def __next__(self):
         self._snk_group = None
-        # (`in` a tuple: one object equals itself)
-        while self._snk_now is _missing or (self._snk_target is not _missing and self._snk_target in (self._snk_now,)):
+        # (`in` a tuple: one object equals itself; the group's key is asked first)
+        while self._snk_now is _missing or (self._snk_target is not _missing and self._snk_now in (self._snk_target,)):
             self._snk_step()
         self._snk_target = self._snk_now
         self._snk_group = group = _grouper(self, self._snk_target)
@@ -261,9 +261,11 @@ class _grouper:
             raise StopIteration
         if parent._snk_value is _missing:
             parent._snk_step()
-        if self._snk_target not in (parent._snk_now,):
+        if parent._snk_now not in (self._snk_target,):
             raise StopIteration
         value = parent._snk_value
+        if value is _missing:   # (the comparison took it)
+            raise StopIteration
         parent._snk_value = _missing
         return value
 

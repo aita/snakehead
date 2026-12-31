@@ -17753,6 +17753,10 @@ let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Has
   let taken : (ty * func * string list) list ref = ref [] in
   (* the module of the code being followed *)
   let reader = ref mod_name in
+  (* (the question whether a dataclass's default has a hash, at the decorator's line, which may run any __hash__: not one of a class further down) *)
+  let asks_hash (s : stmt) = match s.s with
+    | ExprStmt { e = Call (Func f, _, _); _ } -> f.name = "field_value" && f.fmod = "_dyn_cell" && Stdmods.is_std_module f.fmod
+    | _ -> false in
   List.iter (fun (s : stmt) ->
       let line = s.sloc.line in
       (* the functions and methods followed, each with the modules that calls had imported by then
@@ -17974,7 +17978,7 @@ let check_init_order ?(cyclic = false) ~read_later ~(defs_at : (string, int) Has
           | Try (_, hs, _, _) -> List.iter (fun (h : handler) -> Option.iter set h.hvar) hs
           | _ -> ()) s;
       Defassign.quiet := true;
-      paths := Fun.protect ~finally:(fun () -> Defassign.quiet := false) (fun () -> Defassign.block !paths [ s ])) stmts;
+      paths := Fun.protect ~finally:(fun () -> Defassign.quiet := false) (fun () -> Defassign.block !paths [ s ])) (List.filter (fun s -> not (asks_hash s)) stmts);
   List.iter (fun (v : var) -> if not (definite v) then v.vmaybe <- true) vars
 
 (* The flag of a module variable the top may leave unassigned (var.vmaybe): a bool module

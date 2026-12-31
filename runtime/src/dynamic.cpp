@@ -7719,6 +7719,14 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return type_error("reversed expected 1 argument, got " + std::to_string(npos)), Any();
         if (Any r; dunder(x[0], "__reversed__"_site, nullptr, 0, r))
             return r;
+        if (is_range(x[0])) {
+            const RangeObj* const r = range_obj(x[0]);
+            RangeIter* it = make<RangeIter>();
+            it->left = range_len(r);
+            it->cur = range_at(r->start, r->step, it->left - 1);
+            it->step = static_cast<std::int64_t>(0 - static_cast<std::uint64_t>(r->step));
+            return Any::of_object(&RangeIter::descriptor, static_cast<Object*>(static_cast<DynIterator*>(it)));
+        }
         if (has_method(x[0], "__getitem__"_site) && has_method(x[0], "__len__"_site)) {
             const std::int64_t m = length(x[0]);
             if (raised())
