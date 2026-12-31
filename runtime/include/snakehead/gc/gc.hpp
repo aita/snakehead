@@ -105,6 +105,10 @@
  *     5). On with SNAKEHEAD_GC_DEBUG; =0 turns it off there, =1 on in a
  *     release build; defined as nothing, it is an error. Off, none of it is
  *     compiled.
+ *   - SNAKEHEAD_GC_RUNS: an experiment, off by default (docs/design/gc-experiment.md): the sweep
+ *     of a page of small cells only writes its bitmaps, and allocation takes runs of free
+ *     cells from them. The headers' allocate() differs, so all that link together are built
+ *     with it or without it.
  *   - SNAKEHEAD_GC_MUTANTS: tests only: parts of the design that a test can
  *     leave out, to show that it fails without them (tests/gc/
  *     test_gc_promotion.cpp).
@@ -995,6 +999,13 @@ inline constexpr CellInverses cell_inverses;
     } else if (static_cast<std::size_t>(h.limit - h.cursor) >= cell) {
         p = h.cursor;
         h.cursor += cell;
+#if defined(SNAKEHEAD_GC_RUNS)
+        /* (the bits of a run's cells were set as it was taken) */
+        std::memset(p, 0, bytes);
+        detail::count_allocated(heap, bytes);
+        *out = p;
+        return Status::ok;
+#endif
     } else {
         return detail::allocate_slow(heap, bytes, out);
     }
