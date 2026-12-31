@@ -240,7 +240,7 @@ void tried(Int k, Int x)
                         SNK_GC();
             }
             if (!seen_of_comp) {
-                Int tmp_1 = py::list_max(list<Int>());  SNK_KEEP(tmp_1); SNK_CHECK_GC(49);
+                Int tmp_1 = py::list_max(list<Int>::to_fill());  SNK_KEEP(tmp_1); SNK_CHECK_GC(49);
                 max_of_comp = tmp_1;  SNK_KEEP(max_of_comp);
             }
             Int min_of_comp = 0;  SNK_KEEP(min_of_comp);
@@ -268,7 +268,7 @@ void tried(Int k, Int x)
                         SNK_GC();
             }
             if (!seen_of_comp_2) {
-                Int tmp_2 = py::list_min(list<Int>());  SNK_KEEP(tmp_2); SNK_CHECK_GC(49);
+                Int tmp_2 = py::list_min(list<Int>::to_fill());  SNK_KEEP(tmp_2); SNK_CHECK_GC(49);
                 min_of_comp = tmp_2;  SNK_KEEP(min_of_comp);
             }
             py::print(max_of_comp, min_of_comp);  SNK_CHECK_GC(49);
@@ -291,7 +291,7 @@ void tried(Int k, Int x)
             py::print("<" + py::not_none(text_2));  SNK_DROP(text_2); SNK_CHECK_GC(53);
         } else if (k == 6) {
             // L55: print(sorted([text(i) + '.' for i in range(x, 3)]))
-            list<str> comp;  SNK_KEEP(comp);
+            list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
             Int i_from_1_5 = x;  SNK_KEEP(i_from_1_5);
             Int i_to_1_5 = Int(3);  SNK_KEEP(i_to_1_5);
             py::RangeLoop<true> i_range_1_5 = py::RangeLoop<true>(i_from_1_5, i_to_1_5, 1);
@@ -337,7 +337,7 @@ void tried(Int k, Int x)
             // L63: print(m.group(2) == "b", [g or "-" for g in m.groups()])
             Optional<str> group_1 = m->group(std::variant<Int, str>{std::in_place_index<0>, 2});
                     SNK_KEEP(group_1); SNK_CHECK(63);
-            list<str> comp_2;  SNK_KEEP(comp_2);
+            list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
             list<Optional<str>> groups_1 = m->groups(Optional<str>{py::nothing});
                     SNK_KEEP(groups_1); SNK_DROP(m); SNK_CHECK(63);
             for (Optional<str> g : groups_1) {  SNK_KEEP(g); SNK_GC_POLL(63);

@@ -88,7 +88,7 @@ Int outer2()
     for (std::int64_t i = 0; i < 3; i++) {
         base->value += i;  SNK_GC_BIG(base->value);
     }
-    list<fn<Int()>> fs;  SNK_KEEP(fs);
+    list<fn<Int()>> fs = list<fn<Int()>>::to_fill();  SNK_KEEP(fs);
     fs.append(lambda_closure_1{y, bound_y, base});  SNK_DROP(base); SNK_CHECK(17);
     y->value = 10;  SNK_DROP(y);
     bound_y->value = true;  SNK_DROP(bound_y);
@@ -158,7 +158,7 @@ Int outer5()
     py::Cell<Int>* k = py::make<py::Cell<Int>>();
     py::Cell<Int>* m = py::make<py::Cell<Int>>();
     py::Cell<bool>* bound_m = py::make<py::Cell<bool>>();
-    list<fn<Int()>> fs;
+    list<fn<Int()>> fs = list<fn<Int()>>::to_fill();
     std::int64_t base = 1;  SNK_ROOTS(k, m, bound_m, fs, (Int) result_1, (Int) result_2);
     for (std::int64_t k_value = 0; k_value < 3; k_value++) {  SNK_GC();
         k->value = py::stored<Int>(k, k_value);
@@ -396,7 +396,7 @@ str called_in_loop()
     py::Cell<Int>* k = py::make<py::Cell<Int>>();
     py::Cell<Int>* m = py::make<py::Cell<Int>>();
     py::Cell<bool>* bound_m = py::make<py::Cell<bool>>();
-    list<fn<Int()>> fs;
+    list<fn<Int()>> fs = list<fn<Int()>>::to_fill();
     out_room = 0;
     str out_ = "";
             SNK_ROOTS(k, m, bound_m, fs, out_, (fn<Int()>) item_1, (fn<Int()>) item_2,
@@ -596,15 +596,16 @@ str narrowed()
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((str) annotated_1, (Int) nested_levels_1, (Int) outer_1, (Int) outer2_1,
-            (Int) outer4_1);
 
-    closure_forward_reference::saved = py::stored_global<list<fn<Int()>>>(list<fn<Int()>>());
-            SNK_GC();
-
+    closure_forward_reference::saved =
+            py::stored_global<list<fn<Int()>>>(list<fn<Int()>>::to_fill());
+            SNK_ROOTS((str) narrowed_1, (str) annotated_1, (Int) nested_levels_1, (Int) outer_1,
+                    (Int) outer2_1, (Int) outer4_1);
     // L179: print(narrowed())
-    str narrowed_1 = closure_forward_reference::narrowed();  SNK_CHECK(179);
-    py::print(narrowed_1);  SNK_CHECK_GC(179);
+
+    str narrowed_1 = closure_forward_reference::narrowed();
+            SNK_KEEP(narrowed_1); SNK_CHECK_GC(179);
+    py::print(narrowed_1);  SNK_DROP(narrowed_1); SNK_CHECK_GC(179);
     // L180: print(two_closures())
     str two_closures_1 = closure_forward_reference::two_closures();  SNK_CHECK(180);
     py::print(two_closures_1);  SNK_CHECK_GC(180);

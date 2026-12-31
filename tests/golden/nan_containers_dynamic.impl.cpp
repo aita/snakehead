@@ -368,7 +368,7 @@ void snk_h_top()
             py::stored_global<Any>(py::box(
             std::pair<Any, Any>{py::box(str("x")), py::box(str("y"))}));  SNK_GC();
 
-    nan_containers_dynamic::calls = py::stored_global<list<str>>(list<str>());  SNK_GC();
+    nan_containers_dynamic::calls = py::stored_global<list<str>>(list<str>::to_fill());
 
     // L22: lru_cache(maxsize=2)
     Any lru_cache_1 = ::snk::_dyn_functools::lru_cache(py::box(Int(2)), py::box(false));

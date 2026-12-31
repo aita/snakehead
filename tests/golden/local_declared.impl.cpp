@@ -67,7 +67,7 @@ list<str> words()
 {
     SNK_DEF("words", 30, list<str>);
 
-    list<str> got;
+    list<str> got = list<str>::to_fill();
     dict<str, Int> seen;  SNK_ROOTS(got, seen, (py::shadow::ErasedWide) held, (str) w);
     {
         auto&& held = list<str>{"a", "b", "a"};  SNK_KEEP(held);

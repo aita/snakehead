@@ -272,7 +272,7 @@ void main()
             SNK_CHECK_GC(81);
     std::int64_t n = py::len("abc").value();
     // L83: print(n, list(numbers()))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     typing_names::numbers* numbers_1 = py::make<typing_names::numbers>();  SNK_KEEP(numbers_1);
     while (numbers_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(83);

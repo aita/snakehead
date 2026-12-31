@@ -124,7 +124,7 @@ void loops()
         }
     }
     // L43: print([m for _, m, _ in [ints(), (4, 5, 6)]])
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held_4 = list<std::tuple<Int, Int, Int>>{unpack_same_name::ints(),
                 std::tuple<Int, Int, Int>{4, 5, 6}};  SNK_KEEP(held_4);

@@ -59,14 +59,14 @@ void shared(Int seed)
 
     ::snk::random::seed(Optional<Int>{py::some, seed});  SNK_DROP(seed); SNK_GC();
     // L18: print(floats([random.random() for _ in range(5)]))
-    list<double> comp;  SNK_KEEP(comp);
+    list<double> comp = list<double>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t ZuZu18_17 = 0; ZuZu18_17 < 5; ZuZu18_17++) {  SNK_GC();
         comp.append(py::random::random());
     }
     str floats_1 = std_random::floats(comp);  SNK_DROP(comp); SNK_CHECK(18);
     py::print(floats_1);  SNK_CHECK_GC(18);
     // L19: print([random.getrandbits(k) for k in [0, 1, 7, 31, 32, 33, 64, 65, 200]])
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     {
         auto&& held = [] {
             static constexpr std::int32_t snk_rows_[] = {
@@ -90,7 +90,7 @@ void shared(Int seed)
     py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK_GC(19);
     // L20: print([randint(1, 6) for _ in range(12)], [random.randint(-10**30, 10**30) for _ in
     //         range(3)])
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
     for (std::int64_t ZuZu20_10 = 0; ZuZu20_10 < 12; ) {  SNK_GC_POLL(20);
         const std::int64_t ZuZu20_10_end_1 = py::range_block_end(ZuZu20_10, 12, 1);
         for (; ZuZu20_10 < ZuZu20_10_end_1; ZuZu20_10++) {  SNK_GC();
@@ -98,7 +98,7 @@ void shared(Int seed)
             comp_3.append(randint_1);
         }
     }
-    list<Int> comp_4;  SNK_KEEP(comp_4);
+    list<Int> comp_4 = list<Int>::to_fill();  SNK_KEEP(comp_4);
     for (std::int64_t ZuZu20_46 = 0; ZuZu20_46 < 3; ) {  SNK_GC_POLL(20);
         const std::int64_t ZuZu20_46_end_1 = py::range_block_end(ZuZu20_46, 3, 1);
         for (; ZuZu20_46 < ZuZu20_46_end_1; ZuZu20_46++) {  SNK_GC();
@@ -118,7 +118,7 @@ void shared(Int seed)
     // L21: print([random.randrange(10) for _ in range(8)], [random.randrange(5, 50, 7) for _ in
     //         range(6)],
     //            [random.randrange(20, -20, -3) for _ in range(6)], random.randrange(10**25))
-    list<Int> comp_5;  SNK_KEEP(comp_5);
+    list<Int> comp_5 = list<Int>::to_fill();  SNK_KEEP(comp_5);
     for (std::int64_t ZuZu21_10 = 0; ZuZu21_10 < 8; ) {  SNK_GC_POLL(21);
         const std::int64_t ZuZu21_10_end_1 = py::range_block_end(ZuZu21_10, 8, 1);
         for (; ZuZu21_10 < ZuZu21_10_end_1; ZuZu21_10++) {  SNK_GC();
@@ -127,7 +127,7 @@ void shared(Int seed)
             comp_5.append(randrange_1);
         }
     }
-    list<Int> comp_6;  SNK_KEEP(comp_6);
+    list<Int> comp_6 = list<Int>::to_fill();  SNK_KEEP(comp_6);
     for (std::int64_t ZuZu21_52 = 0; ZuZu21_52 < 6; ) {  SNK_GC_POLL(21);
         const std::int64_t ZuZu21_52_end_1 = py::range_block_end(ZuZu21_52, 6, 1);
         for (; ZuZu21_52 < ZuZu21_52_end_1; ZuZu21_52++) {  SNK_GC();
@@ -136,7 +136,7 @@ void shared(Int seed)
             comp_6.append(randrange_2);
         }
     }
-    list<Int> comp_7;  SNK_KEEP(comp_7);
+    list<Int> comp_7 = list<Int>::to_fill();  SNK_KEEP(comp_7);
     for (std::int64_t ZuZu22_10 = 0; ZuZu22_10 < 6; ) {  SNK_GC_POLL(22);
         const std::int64_t ZuZu22_10_end_1 = py::range_block_end(ZuZu22_10, 6, 1);
         for (; ZuZu22_10 < ZuZu22_10_end_1; ZuZu22_10++) {  SNK_GC();
@@ -233,7 +233,7 @@ void shared(Int seed)
     // L35: print(floats([random.gauss() for _ in range(5)] + [random.gauss(10, 2.5),
     //         random.normalvariate(),
     //                    random.normalvariate(5, 0.1), random.lognormvariate(0, 0.5)]))
-    list<double> comp_12;  SNK_KEEP(comp_12);
+    list<double> comp_12 = list<double>::to_fill();  SNK_KEEP(comp_12);
     for (std::int64_t ZuZu35_17 = 0; ZuZu35_17 < 5; ) {  SNK_GC_POLL(35);
         const std::int64_t ZuZu35_17_end_1 = py::range_block_end(ZuZu35_17, 5, 1);
         for (; ZuZu35_17 < ZuZu35_17_end_1; ZuZu35_17++) {  SNK_GC();
@@ -265,7 +265,7 @@ void shared(Int seed)
     // L39: print(floats([random.gammavariate(a, 2) for a in [0.3, 1.0, 2.7, 9.0]] +
     //         [random.betavariate(2, 3),
     //                    random.betavariate(0.5, 0.5)]))
-    list<double> comp_13;  SNK_KEEP(comp_13);
+    list<double> comp_13 = list<double>::to_fill();  SNK_KEEP(comp_13);
     {
         auto&& held_2 = list<double>{0.3, 1.0, 2.7, 9.0};  SNK_KEEP(held_2);
         for (double a : held_2) {  SNK_GC_POLL(39);
@@ -297,7 +297,7 @@ void binomial(Int seed)
     //         0.4), (100, 0.0),
     //                                                       (100, 1.0), (10**6, 0.5)] for _ in
     //         range(4)])
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<std::pair<Int, double>>{std::pair<Int, double>{1, 0.5},
                 std::pair<Int, double>{10, 0.3}, std::pair<Int, double>{10, 0.9},
@@ -355,7 +355,7 @@ void own(Int seed)
     // L57: print(floats([r.random() for _ in range(3)] + [s.random()]), r.getrandbits(100),
     //         r.randint(0, 99),
     //            r.randrange(1, 100, 2))
-    list<double> comp;  SNK_KEEP(comp);
+    list<double> comp = list<double>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t ZuZu57_17 = 0; ZuZu57_17 < 3; ) {  SNK_GC_POLL(57);
         const std::int64_t ZuZu57_17_end_1 = py::range_block_end(ZuZu57_17, 3, 1);
         for (; ZuZu57_17 < ZuZu57_17_end_1; ZuZu57_17++) {  SNK_GC();

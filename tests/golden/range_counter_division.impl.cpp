@@ -26,7 +26,7 @@ list<double> halves(Int n)
 {
     SNK_DEF("halves", 7, list<double>);
 
-    list<double> comp;
+    list<double> comp = list<double>::to_fill();
     // L8: [i / 2 for i in range(n)]
     Int i_from_1 = Int(0);
     Int i_to_1 = n;
@@ -61,7 +61,7 @@ list<std::pair<double, bool>> pairs(Int n)
 {
     SNK_DEF("pairs", 11, list<std::pair<double, bool>>);
 
-    list<std::pair<double, bool>> comp;
+    list<std::pair<double, bool>> comp = list<std::pair<double, bool>>::to_fill();
     // L12: [((i + 1) / 2, i == 1) for i in range(n)]
     Int i_from_1 = Int(0);
     Int i_to_1 = n;
@@ -161,7 +161,7 @@ list<double> past(Int a, Int b)
 {
     SNK_DEF("past", 24, list<double>);
 
-    list<double> comp;
+    list<double> comp = list<double>::to_fill();
     Int i_from_1 = a;
     Int i_to_1 = b;
     py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);

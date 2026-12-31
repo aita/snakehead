@@ -153,7 +153,7 @@ list<FrameSummary*> extract_tb(py::Traceback* tb, Optional<Int> limit)
 {
     SNK_LIB_FRAME(list<FrameSummary*>);
 
-    list<FrameSummary*> frames;
+    list<FrameSummary*> frames = list<FrameSummary*>::to_fill();
             SNK_ROOTS_IN(py::ctx(), tb, limit, frames, (str) filename, (Optional<Int>) lineno,
                     (str) name, (Optional<str>) line);
     while (tb != none) {

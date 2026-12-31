@@ -769,7 +769,7 @@ Any FileType::snk_u_ZuZucall_Zu(Any string)
             bool comp = false;
             SNK_TRY {
                 {
-                    auto&& held = str("wax").chars();  SNK_KEEP(held);
+                    auto&& held = str("wax").each_char();  SNK_KEEP(held);
                     for (str c : held) {  SNK_KEEP(c);
                         bool tmp_4 = py::dyn::is_in(py::box(c), this->_mode);  SNK_CHECK(1356);
                         if (tmp_4) {

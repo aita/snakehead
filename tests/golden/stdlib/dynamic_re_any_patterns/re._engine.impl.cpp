@@ -62,8 +62,8 @@ void Node_::init_(std::int64_t op)
     this->fold = static_cast<std::int64_t>(0);
     this->negated = false;
     this->whole = false;
-    this->words = py::stored<list<Int>>(this, list<Int>());
-    this->alts = py::stored<list<Node_*>>(this, list<Node_*>());
+    this->words = py::stored<list<Int>>(this, list<Int>::to_fill());
+    this->alts = py::stored<list<Node_*>>(this, list<Node_*>::to_fill());
 }
 
 // L340: def __init__(self, code: list[int], istext: bool) -> None:
@@ -346,7 +346,7 @@ list<Node_*> Linker_::block(Int i, Int stop, list<Node_*> ends)
                 node = py::init_rooted(py::make<Node_>(), static_cast<std::int64_t>(10));
                         SNK_KEEP(node);
                 ends = _engine::_after_ends(ends, node);  SNK_KEEP(ends);
-                ends = list<Node_*>();  SNK_KEEP(ends);
+                ends = list<Node_*>::to_fill();  SNK_KEEP(ends);
                 i += 1;  SNK_KEEP(i);
                 // L473: while code[i] != 0:
                 //           head = _Node(i64(_ALT))
@@ -1157,7 +1157,7 @@ void State::init_(Program* program, Any text, std::int64_t begin, std::int64_t s
     this->begin = begin;
     this->start = start;
     this->end = end;
-    this->ptr = start;  SNK_ROOTS_IN(py::ctx(), this, program);
+    this->ptr = start;
     // L1024: self.marks: list[i64] = [i64(-1)] * (program.groups * 2)
     list<std::int64_t> value_1 = list<std::int64_t>{static_cast<std::int64_t>(-1)} *
             (program->groups * 2);  SNK_CHECK(1024);
@@ -1167,7 +1167,7 @@ void State::init_(Program* program, Any text, std::int64_t begin, std::int64_t s
     this->must_advance = false;
     this->match_all = false;
     this->repeat = nullptr;
-    this->saved = py::stored<list<std::int64_t>>(this, list<std::int64_t>());
+    this->saved = py::stored<list<std::int64_t>>(this, list<std::int64_t>::to_fill());
     this->steps = static_cast<std::int64_t>(0);
     this->top = py::init(py::make<Frame_>(), program->node);
 }

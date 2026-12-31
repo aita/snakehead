@@ -92,7 +92,7 @@ void Rows::init_(Int w, Int h)
 
     py::set_field(this, &Flat::width, &Flat::fields_set_, 0) = py::stored<Int>(this, w);
     py::set_field(this, &Flat::height, &Flat::fields_set_, 1) = py::stored<Int>(this, h);
-    list<py::array<double>> comp;
+    list<py::array<double>> comp = list<py::array<double>>::to_fill();
     // L30: [array("d", [0]) * w for y in range(h)]
     Int y_from_1 = Int(0);
     Int y_to_1 = h;

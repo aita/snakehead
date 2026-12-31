@@ -43,9 +43,7 @@ using py::operator*;
 // L521: def __init__(self) -> None:
 SNK_SMALL void Prefix_::init_()
 {
-    SNK_ROOTS_IN(py::ctx(), this);
-
-    this->prefix = py::stored<list<Int>>(this, list<Int>());
+    this->prefix = py::stored<list<Int>>(this, list<Int>::to_fill());
     this->skip = py::stored<Int>(this, -1);
     this->got_all = false;
 }
@@ -216,7 +214,7 @@ void Dis_::dis(Int start, Int end)
                 SNK_REQUIRE(code.item(i, item_11), 738);
                 Int arg = item_11;  SNK_KEEP(arg);
                 i += 1;  SNK_KEEP(i);
-                list<Int> mapping;  SNK_KEEP(mapping);
+                list<Int> mapping = list<Int>::to_fill();  SNK_KEEP(mapping);
                 std::int64_t j;
                 {
                     auto&& held = code.slice(i, i.value() + 64);  SNK_KEEP(held);
@@ -724,7 +722,7 @@ void _compile(list<Int> code, ::snk::re::_parser::SubPattern* pattern, Int flags
                     code.append(at);
                 } else if (op == ::snk::re::_constants::BRANCH) {  SNK_GC();
                     code.append(op);
-                    list<Int> tails;  SNK_KEEP(tails);
+                    list<Int> tails = list<Int>::to_fill();  SNK_KEEP(tails);
                     // L211: for branch in item.get_branches():
                     //           skip = len(code)
                     //           code.append(0)
@@ -965,8 +963,8 @@ std::pair<list<::snk::re::_parser::Item*>, bool> _optimize_charset(
 {
     SNK_LIB_FRAME(std::pair<list<::snk::re::_parser::Item*>, bool>);
 
-    list<::snk::re::_parser::Item*> out_;
-    list<::snk::re::_parser::Item*> tail;
+    list<::snk::re::_parser::Item*> out_ = list<::snk::re::_parser::Item*>::to_fill();
+    list<::snk::re::_parser::Item*> tail = list<::snk::re::_parser::Item*>::to_fill();
             SNK_ROOTS_IN(py::ctx(), charset, mode, out_, tail, (bytearray) charmap,
                     (::snk::re::_parser::Item*) item, (Int) op, (bytes) tmp_1,
                     (list<std::pair<Int, Int>>) runs, (Int) q, (Int) p, (bytes) whole,
@@ -1010,7 +1008,7 @@ std::pair<list<::snk::re::_parser::Item*>, bool> _optimize_charset(
                     for (::snk::re::_parser::Item* t : tail) {
                         if (t->op == ::snk::re::_constants::CATEGORY &&
                                 t->arg == ::snk::re::_constants::ch_negate(item->arg)) {
-                            return {py::len(out_) != 0 ? list<::snk::re::_parser::Item*>()
+                            return {py::len(out_) != 0 ? list<::snk::re::_parser::Item*>::to_fill()
                                     : list<::snk::re::_parser::Item*>{
                                     py::init(py::make<::snk::re::_parser::Item>(),
                                     ::snk::re::_constants::NEGATE, 0, 0, 0,
@@ -1053,7 +1051,7 @@ std::pair<list<::snk::re::_parser::Item*>, bool> _optimize_charset(
     }
             SNK_DROP(mode);
 
-    list<std::pair<Int, Int>> runs;  SNK_KEEP(runs);
+    list<std::pair<Int, Int>> runs = list<std::pair<Int, Int>>::to_fill();  SNK_KEEP(runs);
     Int q = 0;  SNK_KEEP(q);
     bool few = true;
     Int p;  SNK_KEEP(p);
@@ -1114,7 +1112,7 @@ std::pair<list<::snk::re::_parser::Item*>, bool> _optimize_charset(
 
     bytes whole = bytes::of_view(charmap);  SNK_KEEP(whole); SNK_DROP(charmap);
     dict<bytes, Int> comps;  SNK_KEEP(comps);
-    list<Int> mapping;  SNK_KEEP(mapping);
+    list<Int> mapping = list<Int>::to_fill();  SNK_KEEP(mapping);
     bytearray chunks = bytearray();  SNK_KEEP(chunks);
     std::int64_t i;
     for (std::int64_t i = 0; i < 65536; i += 256) {
@@ -1161,7 +1159,7 @@ list<Int> _mk_bitmap(bytearray bits)
 {
     SNK_LIB_FRAME(list<Int>);
 
-    list<Int> data;
+    list<Int> data = list<Int>::to_fill();
     // L475: for i in range(0, len(bits), 32):
     //           word = 0
     //           for j in range(32):
@@ -1429,7 +1427,7 @@ Optional<list<::snk::re::_parser::Item*>> _get_charset_prefix(
     } else {
         ::snk::re::_parser::Item* item;
         if (first->op == ::snk::re::_constants::BRANCH) {
-            list<::snk::re::_parser::Item*> charset;
+            list<::snk::re::_parser::Item*> charset = list<::snk::re::_parser::Item*>::to_fill();
             // L582: for p in first.get_branches():
             //           if not p.data:
             //               return None
@@ -1499,7 +1497,8 @@ void _compile_info(list<Int> code, ::snk::re::_parser::SubPattern* pattern, Int 
         return;
     }
     Prefix_* found = py::init_rooted(_prefix_obj.make());  SNK_KEEP(found);
-    list<::snk::re::_parser::Item*> charset;  SNK_KEEP(charset);
+    list<::snk::re::_parser::Item*> charset = list<::snk::re::_parser::Item*>::to_fill();
+            SNK_KEEP(charset);
     if (!(static_cast<std::int64_t>(flags.low_bits() & 2ULL) != 0 &&
             static_cast<std::int64_t>(flags.low_bits() & 4ULL) != 0)) {
         found = _compiler::_get_literal_prefix(pattern, flags);  SNK_KEEP(found); SNK_CHECK(622);
@@ -1517,7 +1516,7 @@ void _compile_info(list<Int> code, ::snk::re::_parser::SubPattern* pattern, Int 
                     py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(628);
                 }
                 if (_compiler::_is_charset_all(charset)) {
-                    charset = list<::snk::re::_parser::Item*>();  SNK_KEEP(charset);
+                    charset = list<::snk::re::_parser::Item*>::to_fill();  SNK_KEEP(charset);
                 }
             }
                     SNK_DROP(first);
@@ -1565,7 +1564,7 @@ SNK_SMALL list<Int> make_code(::snk::re::_parser::SubPattern* p, Int flags)
     SNK_LIB_FRAME(list<Int>);
 
     flags = p->state_->flags | flags;
-    list<Int> code;  SNK_ROOTS_IN(py::ctx(), p, flags, code);
+    list<Int> code = list<Int>::to_fill();  SNK_ROOTS_IN(py::ctx(), p, flags, code);
 
     _compiler::_compile_info(code, p, flags);  SNK_CHECK(666);
 

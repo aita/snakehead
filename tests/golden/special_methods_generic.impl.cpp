@@ -73,7 +73,7 @@ list<Int> lambda_closure_3::operator()()
 {
     SNK_DEF("<lambda>", 93, list<Int>);
 
-    return list<Int>();
+    return list<Int>::to_fill();
 }
 
 str lambda_closure_4::operator()()
@@ -147,7 +147,7 @@ void main()
             ds->same(py::init(box_obj.make(),
             list<D*>{py::init_rooted(py::make<D>(), 1, "a"),
             py::init_rooted(py::make<D>(), 2, "b")}));  SNK_CHECK_GC(84);
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     D* d = nullptr;
     special_methods_generic::Box_ZuZuiter_Zu<D*>* Box_iter_1 =
             py::make<special_methods_generic::Box_ZuZuiter_Zu<D*>>(ds);  SNK_KEEP(Box_iter_1);
@@ -184,7 +184,7 @@ void main()
     }
             SNK_KEEP(elt); SNK_DROP(Box_iter_2); SNK_CHECK(88);
     Int print_arg1_3 = sum_of_comp;  SNK_KEEP(print_arg1_3);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     Int elt_2;  SNK_KEEP(elt_2);
     Box<Int>* part_sized = ns;  SNK_KEEP(part_sized);
     Iterator<Int>* part_sized_iter = part_sized->snk_u_ZuZuiter_Zu();

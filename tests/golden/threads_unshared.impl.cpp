@@ -326,11 +326,12 @@ void main()
     Captured* c = py::init(py::make<Captured>(), 0);  SNK_KEEP(c);
     Bound* bound = py::init(py::make<Bound>(), 0);  SNK_KEEP(bound);
     RunsArgument* arg = py::init(py::make<RunsArgument>(), 0);  SNK_KEEP(arg);
-    list<Int> out_;  SNK_KEEP(out_);
+    list<Int> out_ = list<Int>::to_fill();  SNK_KEEP(out_);
 
     fn<void()> with_captured = with_captured_closure_1{c};  SNK_KEEP(with_captured);
 
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp);
 
     for (std::int64_t ZuZu194_28 = 0; ZuZu194_28 < 2; ) {  SNK_GC_POLL(194);
 
@@ -351,7 +352,8 @@ void main()
 
     list<::snk::threading::Thread*> threads = comp;  SNK_KEEP(threads); SNK_DROP(comp);
     // L195: threads += [Thread(target=bound.go) for _ in range(2)]
-    list<::snk::threading::Thread*> comp_2;  SNK_KEEP(comp_2);
+    list<::snk::threading::Thread*> comp_2 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_2);
     for (std::int64_t ZuZu195_15 = 0; ZuZu195_15 < 2; ) {  SNK_GC_POLL(195);
         const std::int64_t ZuZu195_15_end_1 = py::range_block_end(ZuZu195_15, 2, 1);
         for (; ZuZu195_15 < ZuZu195_15_end_1; ZuZu195_15++) {  SNK_GC();
@@ -373,7 +375,8 @@ void main()
         }
     }
     // L198: threads += [Thread(target=work, args=(g, h, b, box, later, out)) for _ in range(3)]
-    list<::snk::threading::Thread*> comp_3;  SNK_KEEP(comp_3);
+    list<::snk::threading::Thread*> comp_3 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_3);
     for (std::int64_t ZuZu198_15 = 0; ZuZu198_15 < 3; ) {  SNK_GC_POLL(198);
         const std::int64_t ZuZu198_15_end_1 = py::range_block_end(ZuZu198_15, 3, 1);
         for (; ZuZu198_15 < ZuZu198_15_end_1; ZuZu198_15++) {  SNK_GC();
@@ -441,7 +444,7 @@ void snk_h_top()
     py::store_global(threads_unshared::table,
             py::stored_global<dict<str, list<InGlobal*>>>(dict<str, list<InGlobal*>>()));  SNK_GC();
     py::store_global(threads_unshared::made,
-            py::stored_global<list<MadeThere*>>(list<MadeThere*>()));  SNK_GC();
+            py::stored_global<list<MadeThere*>>(list<MadeThere*>::to_fill()));
 
     threads_unshared::main();  SNK_CHECK(210);
 }

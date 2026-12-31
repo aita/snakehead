@@ -278,7 +278,7 @@ Any h(bytes d, str fmt_arg)
     Any tmp_4 = py::box(result_4);  SNK_KEEP(tmp_4); SNK_GC();
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     {
-        auto&& held = str("ab").chars();  SNK_KEEP(held); SNK_GC();
+        auto&& held = str("ab").each_char();  SNK_KEEP(held); SNK_GC();
         for (str fmt_2 : held) {  SNK_KEEP(fmt_2); SNK_GC_POLL(39);
             comp.append(py::box(fmt_2));  SNK_CHECK(39);
         }

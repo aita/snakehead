@@ -62,7 +62,7 @@ void Child::hook()
     SNK_DEF("hook", 27, void);
 
     py::set_field(this, &Child::after, &Child::fields_set_, 1, &Child::fields_order_, 2) = 30;
-    list<str> names;
+    list<str> names = list<str>::to_fill();
             SNK_ROOTS(names, (dict<str, Any>) tmp_1, (py::shadow::ErasedWide) held,
                     (py::shadow::ErasedWide) held_2);
     // L30: for k, v in vars(self).items():
@@ -156,7 +156,7 @@ list<str> names(std::variant<Base*, Point*, Root*> o)
 {
     SNK_DEF("names", 85, list<str>);
 
-    list<str> out_;
+    list<str> out_ = list<str>::to_fill();
     str k;
     Any v;
             SNK_ROOTS(o, out_, k, v, (dict<str, Any>) tmp_1, (py::shadow::ErasedWide) held,

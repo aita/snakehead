@@ -196,8 +196,8 @@ void main()
     // L60: print(first(None), first([]), first([3]))
     list<Int> first_1 = bool_values::first(Optional<list<Int>>{py::nothing});
             SNK_KEEP(first_1); SNK_CHECK(60);
-    list<Int> first_2 = bool_values::first(Optional<list<Int>>{py::some, list<Int>()});
-            SNK_KEEP(first_2); SNK_CHECK_GC(60);
+    list<Int> first_2 = bool_values::first(Optional<list<Int>>{py::some, list<Int>::to_fill()});
+            SNK_KEEP(first_2); SNK_CHECK(60);
     list<Int> first_3 = bool_values::first(Optional<list<Int>>{py::some, list<Int>{3}});
             SNK_CHECK(60);
     py::print(first_1, first_2, first_3);  SNK_DROP(first_1, first_2); SNK_CHECK_GC(60);
@@ -208,7 +208,7 @@ void main()
     std::int64_t y = x != 0 ? x + 1 : x;
     py::print(x, y);  SNK_GC();
     Optional<list<Int>> empty = Optional<list<Int>>{py::nothing};  SNK_KEEP(empty);
-    list<Int> ys = py::truthy(empty) ? *empty : list<Int>();  SNK_KEEP(ys); SNK_GC();
+    list<Int> ys = py::truthy(empty) ? *empty : list<Int>::to_fill();  SNK_KEEP(ys); SNK_GC();
     ys.append(1);
     py::print(ys, bool_values::union_text_(empty));  SNK_DROP(empty, ys); SNK_CHECK_GC(68);
     Optional<dict<str, Int>> d = Optional<dict<str, Int>>{py::nothing};  SNK_KEEP(d);

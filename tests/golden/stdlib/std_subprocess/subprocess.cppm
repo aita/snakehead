@@ -1022,8 +1022,8 @@ template <class T> void Popen<T>::init_(std::variant<list<str>, str> args, str e
     this->_communication_started = false;
     this->_input = py::stored<bytes>(this, py::bytes_literal<"">());
     this->_input_offset = 0;
-    this->_outs = py::stored<list<bytes>>(this, list<bytes>());
-    this->_errs = py::stored<list<bytes>>(this, list<bytes>());
+    this->_outs = py::stored<list<bytes>>(this, list<bytes>::to_fill());
+    this->_errs = py::stored<list<bytes>>(this, list<bytes>::to_fill());
 }
 
 // L470: def _execute(self, args: _Command, executable: StrPath | None, close_fds: bool, shell:
@@ -1073,7 +1073,7 @@ template <class T> void Popen<T>::_execute(std::variant<list<str>, str> args,
             SNK_DROP(program);
     str name = value_1;  SNK_KEEP(name);
     Int how = 0;  SNK_KEEP(how);
-    list<bytes> given;  SNK_KEEP(given);
+    list<bytes> given = list<bytes>::to_fill();  SNK_KEEP(given);
     if (env != none) {
         how = how | Int(ENV_);  SNK_KEEP(how);
         // L484: for k, v in env.items():
@@ -1111,7 +1111,7 @@ template <class T> void Popen<T>::_execute(std::variant<list<str>, str> args,
         bytes encode_path_3 = ::snk::snakehead_files::encode_path(name);  SNK_CHECK(489);
         programs = list<bytes>{encode_path_3};  SNK_KEEP(programs);
     } else {
-        list<bytes> comp;  SNK_KEEP(comp);
+        list<bytes> comp = list<bytes>::to_fill();  SNK_KEEP(comp);
         // L491: [encode_path(os.path.join(d, name)) for d in _exec_path(env)]
         list<str> _exec_path_1 = subprocess::_exec_path(env);
                 SNK_KEEP(_exec_path_1); SNK_CHECK(491);
@@ -1148,7 +1148,7 @@ template <class T> void Popen<T>::_execute(std::variant<list<str>, str> args,
         how = how | Int(SESSION_);  SNK_KEEP(how);
     }
     // L504: kept = " ".join(str(fd) for fd in sorted(set(pass_fds))).encode()
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     set<Int> tmp_2 = py::set_of(pass_fds);  SNK_KEEP(tmp_2); SNK_CHECK(504);
     {
         auto&& held_3 = tmp_2.sorted();  SNK_KEEP(held_3);

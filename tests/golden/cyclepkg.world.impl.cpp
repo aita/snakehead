@@ -24,10 +24,10 @@ constexpr const char* snk_file_ = "cyclepkg/world.py";
 // L7: def __init__(self) -> None:
 SNK_SMALL void World::init_()
 {
-    SNK_DEF("__init__", 7, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 7, void);
 
     this->units = py::stored<list<::snk::cyclepkg::units::Unit*>>(this,
-            list<::snk::cyclepkg::units::Unit*>());  SNK_GC();
+            list<::snk::cyclepkg::units::Unit*>::to_fill());
 }
 
 // L10: def add(self, u: Unit) -> None:

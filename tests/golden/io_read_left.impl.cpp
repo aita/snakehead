@@ -94,7 +94,7 @@ str look(str path, Int size, Int first, Int change, Int step)
             (Int) i_big_1, (Int) tmp_2, (str) value_1);
 
     io_read_left::fill(path, size, "wb");  SNK_CHECK_GC(14);
-    list<Int> out_;  SNK_KEEP(out_);
+    list<Int> out_ = list<Int>::to_fill();  SNK_KEEP(out_);
     // L16: with open(path, "rb") as f:
     //          out.append(len(f.read(first)))
     //          if change > 0:

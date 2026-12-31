@@ -26,9 +26,9 @@ constexpr const char* snk_file_ = "with_narrowing_kept.py";
 // L14: def __init__(self) -> None:
 SNK_SMALL void DB::init_()
 {
-    SNK_DEF("__init__", 14, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 14, void);
 
-    this->log = py::stored<list<str>>(this, list<str>());  SNK_GC();
+    this->log = py::stored<list<str>>(this, list<str>::to_fill());
 }
 
 }  // namespace snk::with_narrowing_kept

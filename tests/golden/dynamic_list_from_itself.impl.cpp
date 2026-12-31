@@ -39,9 +39,9 @@ SNK_SMALL void Node::init_(Int name, Any seen)
 // L41: def __init__(self):
 SNK_SMALL void Counter::init_()
 {
-    SNK_DEF("__init__", 41, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 41, void);
 
-    this->items = py::stored<list<Int>>(this, list<Int>());  SNK_GC();
+    this->items = py::stored<list<Int>>(this, list<Int>::to_fill());
 }
 
 // L44: def step(self):
@@ -55,7 +55,7 @@ list<Widget*> widgets(Int n)
 {
     SNK_DEF("widgets", 14, list<Widget*>);
 
-    list<Widget*> made;
+    list<Widget*> made = list<Widget*>::to_fill();
     // L16: for i in range(n):
     //          before = [w.number for w in made]
     //          made.append(Widget(i, before, [w for w in made if w.number % 2]))
@@ -79,7 +79,7 @@ list<Widget*> widgets(Int n)
             }
             list<Int> before = comp;  SNK_KEEP(before); SNK_DROP(comp);
             // L18: made.append(Widget(i, before, [w for w in made if w.number % 2]))
-            list<Widget*> comp_2;  SNK_KEEP(comp_2);
+            list<Widget*> comp_2 = list<Widget*>::to_fill();  SNK_KEEP(comp_2);
             for (Widget* w_2 : made) {  SNK_KEEP(w_2); SNK_POLL(18);
                 if (static_cast<std::int64_t>(w_2->number.low_bits() & 1ULL) != 0) {  SNK_GC();
                     comp_2.append(w_2);  SNK_CHECK(18);
@@ -98,7 +98,7 @@ list<Node*> nodes(Int n)
 {
     SNK_DEF("nodes", 32, list<Node*>);
 
-    list<Node*> made;
+    list<Node*> made = list<Node*>::to_fill();
     // L34: for i in range(n):
     //          made.append(Node(i, [x.name for x in made]))
     Int i_from_1 = Int(0);
@@ -130,7 +130,7 @@ list<Int> ints(Int n)
 {
     SNK_DEF("ints", 48, list<Int>);
 
-    list<Int> xs;
+    list<Int> xs = list<Int>::to_fill();
     // L50: for _ in range(n):
     //          xs.append(xs[-1] + 1 if xs else 0)
     Int _from_1 = Int(0);
@@ -163,7 +163,7 @@ list<std::variant<double, Int>> numbers(Int n)
 {
     SNK_DEF("numbers", 56, list<std::variant<double, Int>>);
 
-    list<std::variant<double, Int>> xs;
+    list<std::variant<double, Int>> xs = list<std::variant<double, Int>>::to_fill();
     // L58: for _ in range(n):
     //          xs.append(xs[-1] * 1.5 if xs else 2)
     Int _from_1 = Int(0);
@@ -215,7 +215,7 @@ list<std::variant<double, Int>> halves(Int n)
 {
     SNK_DEF("halves", 64, list<std::variant<double, Int>>);
 
-    list<std::variant<double, Int>> xs;
+    list<std::variant<double, Int>> xs = list<std::variant<double, Int>>::to_fill();
     // L66: for _ in range(n):
     //          xs.append(xs[-1] / 2 if xs else 8.0)
     Int _from_1 = Int(0);
@@ -479,7 +479,7 @@ list<str> texts(Int n)
 {
     SNK_DEF("texts", 97, list<str>);
 
-    list<str> out_;
+    list<str> out_ = list<str>::to_fill();
     // L99: for _ in range(n):
     //          out.append(out[-1] + "b" if out else "a")
     Int _from_1 = Int(0);

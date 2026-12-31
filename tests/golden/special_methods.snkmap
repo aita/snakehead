@@ -105,16 +105,16 @@ l 434 435
 531 110 print(list(h.bag))
 545 111 print(maybe(None), maybe(Bag([])), maybe(b))
 551 112 print(bool(Bag([])), bool(b), not b, bool(Flag(True)), "x" if Flag(False) else "y")
-561 113 while c:
-565 114 del c[0]
-568 115 print(len(c))
-571 116 e = iter(b)
-573 117 print(next(e))
-575 118 try:
-577 119 print(len(Neg()))
-l 576 580
-581 121 print("ValueError", err)
-l 581 582
-f 279 583 90 main
-586 124 main()
-f 587 591 1 <module>
+562 113 while c:
+566 114 del c[0]
+569 115 print(len(c))
+572 116 e = iter(b)
+574 117 print(next(e))
+576 118 try:
+578 119 print(len(Neg()))
+l 577 581
+582 121 print("ValueError", err)
+l 582 583
+f 279 584 90 main
+587 124 main()
+f 588 592 1 <module>

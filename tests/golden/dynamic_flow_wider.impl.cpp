@@ -1064,7 +1064,7 @@ void generators()
     dynamic_flow_wider::show(tuple_of<Any>{tmp_7, tmp_9, tmp_11});  SNK_CHECK(143);
     // L144: print(",".join(Bag(["a", "b"])), any(Bag([0, 1])), sorted(Bag([2, 1])),
     //         dict(enumerate(Bag("xy"))))
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     Any elt;  SNK_KEEP(elt);
     py::dyn::Loop loop_3 = py::dyn::loop(
             py::box(py::init(py::make<Bag>(),
@@ -1468,7 +1468,7 @@ void buffers()
             SNK_DROP(tmp_9, until_1, until_2, value_1); SNK_CHECK_GC(249);
     // L250: print(b, 98 in b, [q for q in b][-1], b.pop())
     bool tmp_10 = b.contains(98);  SNK_CHECK_GC(250);
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     for (Int q : b) {  SNK_KEEP(q); SNK_GC_POLL(250);
         comp.append(q);
     }

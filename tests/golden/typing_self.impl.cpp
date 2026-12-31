@@ -103,9 +103,9 @@ SNK_SMALL Shape* Dot::snk_h_new_0_Shape_1(str maker_arg0)
 // L81: def __init__(self) -> None:
 SNK_SMALL void Resource::init_()
 {
-    SNK_DEF("__init__", 81, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 81, void);
 
-    this->log = py::stored<list<str>>(this, list<str>());  SNK_GC();
+    this->log = py::stored<list<str>>(this, list<str>::to_fill());
 }
 
 // L84: def __enter__(self) -> Self:
@@ -594,7 +594,7 @@ void main()
             SNK_DROP(c);
     Shape* a = self_1->under(under_1);  SNK_KEEP(a);
     // L150: print([n.name for n in a.chain()], len(a.twins()))
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     Shape* n = nullptr;
     typing_self::Shape_chain* Shape_chain_1 = py::make<typing_self::Shape_chain>(a);
             SNK_KEEP(Shape_chain_1);
@@ -644,7 +644,7 @@ void main()
     // L157: print(g.log, h.log, [x for x in g.lines()])
     list<str> snk_u_8 = g->log;  SNK_KEEP(snk_u_8);
     list<str> snk_u_9 = h->log;  SNK_KEEP(snk_u_9); SNK_DROP(h);
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     str x;  SNK_KEEP(x);
     typing_self::File_lines* File_lines_1 = py::make<typing_self::File_lines>(g);
             SNK_KEEP(File_lines_1); SNK_DROP(g);

@@ -66,11 +66,11 @@ bool same(str s)
 {
     SNK_DEF("same", 25, bool);
 
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
             SNK_ROOTS(s, comp, (py::shadow::ErasedWide) held, (str) c, (list<str>) chars, (Int) i,
                     (py::shadow::ErasedWide) held_2, (str) tmp_1, (list<str>) tmp_2, (Int) tmp_3);
     {
-        auto&& held = s.chars();  SNK_KEEP(held); SNK_GC();
+        auto&& held = s.each_char();  SNK_KEEP(held); SNK_GC();
         for (str c : held) {  SNK_KEEP(c); SNK_GC_POLL(26);
             comp.append(c);
         }
@@ -449,7 +449,7 @@ void main()
     str text = str(std::string_view("([ )]\t\n　éñ漢😀'\\\"xyzw\000", 29));
             SNK_KEEP(text); SNK_GC();
     // L106: print([kind(text, i) for i in range(len(text))])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
     Int i_to_1 = py::len(text);  SNK_KEEP(i_to_1);
     std::int64_t i_a_1 = 0;

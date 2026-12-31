@@ -173,8 +173,8 @@ void main()
     while (counter_1->snk_h_next(t)) {  SNK_KEEP(t); SNK_GC_POLL(29);
         py::print("total", t);  SNK_CHECK(30);
     }
-            SNK_KEEP(t); SNK_DROP(counter_1); SNK_CHECK_GC(29);
-    list<fn<Int()>> peeks;  SNK_KEEP(peeks);
+            SNK_KEEP(t); SNK_CHECK_GC(29);
+    list<fn<Int()>> peeks = list<fn<Int()>>::to_fill();  SNK_KEEP(peeks); SNK_DROP(counter_1);
     fn<Int()> p;  SNK_KEEP(p);
     generator_closures::watcher* watcher_1 = py::make<generator_closures::watcher>();
             SNK_KEEP(watcher_1);

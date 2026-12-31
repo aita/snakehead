@@ -825,7 +825,7 @@ template <class K> Counter<K>* Counter<K>::_keep_positive()
 
     // L975: for elem in [elem for elem, count in self._d.items() if not count > 0]:
     //           del self._d[elem]
-    list<K> comp;
+    list<K> comp = list<K>::to_fill();
             SNK_ROOTS_IN(py::ctx(), this, comp, (py::shadow::ErasedWide) held,
                     (py::shadow::ErasedWide) held_2);
     {

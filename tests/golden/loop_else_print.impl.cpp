@@ -137,7 +137,7 @@ void main()
     if (!broke37_4) {
         py::print("not reached");  SNK_GC();
     }
-    list<Int> none;  SNK_KEEP(none);
+    list<Int> none = list<Int>::to_fill();  SNK_KEEP(none);
     for (Int x : none) {  SNK_KEEP(x); SNK_GC_POLL(47);
         py::print(x);  SNK_CHECK(48);
     }

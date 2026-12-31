@@ -73,7 +73,7 @@ template <class T> std::pair<list<T>, Node*> Joiner<T>::parts(T x, Int k)
 {
     SNK_DEF("parts", 22, std::pair<list<T>, Node*>);
 
-    list<T> out_;
+    list<T> out_ = list<T>::to_fill();
     Node* chain = py::init(py::make<Node>(), "first", nullptr);
     // L25: for i in range(k):
     //          chain = Node("link" + str(i), chain)

@@ -133,7 +133,7 @@ void orders()
         }
     }
     // L45: print([lifo.get() for _ in range(3)])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t ZuZu45_10 = 0; ZuZu45_10 < 3; ) {  SNK_GC_POLL(45);
         const std::int64_t ZuZu45_10_end_1 = py::range_block_end(ZuZu45_10, 3, 1);
         for (; ZuZu45_10 < ZuZu45_10_end_1; ZuZu45_10++) {  SNK_GC();
@@ -144,7 +144,7 @@ void orders()
             SNK_DROP(lifo);
     py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(45);
     // L46: print([simple.get() for _ in range(3)], simple.empty(), simple.qsize())
-    list<double> comp_2;  SNK_KEEP(comp_2);
+    list<double> comp_2 = list<double>::to_fill();  SNK_KEEP(comp_2);
     for (std::int64_t ZuZu46_10 = 0; ZuZu46_10 < 3; ) {  SNK_GC_POLL(46);
         const std::int64_t ZuZu46_10_end_1 = py::range_block_end(ZuZu46_10, 3, 1);
         for (; ZuZu46_10 < ZuZu46_10_end_1; ZuZu46_10++) {  SNK_GC();
@@ -229,7 +229,7 @@ void threads()
 {
     SNK_DEF("threads", 89, void);
 
-    list<::snk::threading::Thread*> comp;
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
             SNK_ROOTS(comp, (fn<void()>) _call0_1, (list<::snk::threading::Thread*>) workers,
                     (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
                     (::snk::threading::Thread*) t_item_2, (Int) qsize_1, (Int) sum_of_comp);

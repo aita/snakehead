@@ -447,7 +447,7 @@ Any lists(Any xs, dict<str, Int> d)
     static constinit const py::dyn::Site site_extend_1{"extend"};
     static constinit const py::dyn::Site site_extend_2{"extend"};
     Any f = py::dyn::unbound();
-    list<std::variant<Int, str>> comp;
+    list<std::variant<Int, str>> comp = list<std::variant<Int, str>>::to_fill();
     Any x_2;
             SNK_ROOTS(xs, d, f, comp, x_2, (py::dyn::Loop) loop_1, (list<std::variant<Int, str>>) a,
                     (list<Int>) b, (Any) x, (py::dyn::Loop) loop_2, (list<Int>) e,
@@ -468,7 +468,7 @@ Any lists(Any xs, dict<str, Int> d)
     }
             SNK_KEEP(x_2); SNK_CHECK_GC(66);
     list<std::variant<Int, str>> a = comp;  SNK_KEEP(a);
-    list<Int> b;  SNK_KEEP(b);
+    list<Int> b = list<Int>::to_fill();  SNK_KEEP(b);
     Any x;  SNK_KEEP(x);
     // L68: for x in xs:
     //          b.append(x)
@@ -479,7 +479,7 @@ Any lists(Any xs, dict<str, Int> d)
         b.append(tmp_3);
     }
             SNK_KEEP(x); SNK_CHECK_GC(68);
-    list<Int> e;  SNK_KEEP(e);
+    list<Int> e = list<Int>::to_fill();  SNK_KEEP(e);
     // L71: for x in xs:
     //          if x > 1:
     //              break
@@ -508,14 +508,15 @@ Any lists(Any xs, dict<str, Int> d)
     }
             SNK_CHECK(75);
     f = py::box(comp_2);  SNK_KEEP(f); SNK_GC();
-    list<Int> g;  SNK_KEEP(g);
+    list<Int> g = list<Int>::to_fill();  SNK_KEEP(g);
     for (Int item77_8 : g) {  SNK_KEEP(item77_8); SNK_GC_POLL(77);
         x = py::box(item77_8);  SNK_KEEP(x);
         // L78: g.append(x)
         Int tmp_6 = py::unbox_int(x, nullptr);  SNK_CHECK(78);
         g.append(tmp_6);
     }
-    list<std::variant<Int, str>> comp_3;  SNK_KEEP(comp_3);
+    list<std::variant<Int, str>> comp_3 = list<std::variant<Int, str>>::to_fill();
+            SNK_KEEP(comp_3);
     for (std::variant<Int, str> x_3 : a) {  SNK_KEEP(x_3); SNK_GC_POLL(79);
         {
             auto&& held_3 = list<std::variant<Int, str>>{x_3, x_3};  SNK_KEEP(held_3);
@@ -558,7 +559,7 @@ Any grows(list<Int> xs)
             SNK_ROOTS(xs, value_1, (list<Int>) comp, (py::shadow::ErasedWide) held, (Int) x_2,
                     (list<Int>) out_, (py::shadow::ErasedWide) held_2, (Int) x, (Any) tmp_2);
     if (py::len(xs) < 0) {
-        list<Int> comp;  SNK_KEEP(comp);
+        list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
         {
             auto&& held = xs;  SNK_KEEP(held);
             for (Int x_2 : held) {  SNK_KEEP(x_2); SNK_GC_POLL(90);
@@ -573,7 +574,7 @@ Any grows(list<Int> xs)
         }
         value_1 = comp;  SNK_KEEP(value_1); SNK_DROP(comp);
     } else {
-        value_1 = list<Int>();  SNK_KEEP(value_1); SNK_GC();
+        value_1 = list<Int>::to_fill();  SNK_KEEP(value_1);
     }
     list<Int> out_ = value_1;  SNK_KEEP(out_);
     {
@@ -606,7 +607,7 @@ void sorts()
             {
                 auto&& held = list<bool>{false, true};  SNK_KEEP(held);
                 for (bool r : held) {  SNK_GC_POLL(103);
-                    list<str> comp;  SNK_KEEP(comp);
+                    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
                     for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(104);
                         const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
                         for (; i < i_end_1; i++) {  SNK_GC();
@@ -1148,7 +1149,7 @@ void snk_h_top()
     py::print_in_turn(py::text_of(print_arg0), print_arg1, print_arg2);
             SNK_DROP(print_arg0, print_arg1); SNK_CHECK_GC(189);
     // L190: print([a + b for a, b in zip([1, 2, 3], (4, 5))], list(zip([1], [2, 3])))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     std::pair<Int, Int> item190_17;  SNK_KEEP(item190_17);
     Iterator<Int>* snk_u = py::iter_list(list<Int>{1, 2, 3});  SNK_KEEP(snk_u); SNK_GC();
     std::pair<Int, Int> taken190_40 = std::pair<Int, Int>{4, 5};  SNK_KEEP(taken190_40);
@@ -1164,7 +1165,7 @@ void snk_h_top()
         comp.append(a_2 + b);
     }
             SNK_DROP(generator_1, item190_17); SNK_CHECK(190);
-    list<std::pair<Int, Int>> comp_2;  SNK_KEEP(comp_2);
+    list<std::pair<Int, Int>> comp_2 = list<std::pair<Int, Int>>::to_fill();  SNK_KEEP(comp_2);
     std::pair<Int, Int> elt;  SNK_KEEP(elt);
     Iterator<std::pair<Int, Int>>* generator_2 =
             py::zip_iter(py::iter_list(list<Int>{1}), py::iter_list(list<Int>{2, 3}));

@@ -69,7 +69,7 @@ list<fn<Int()>> loop_lambdas()
     SNK_DEF("loop_lambdas", 8, list<fn<Int()>>);
 
     py::Cell<Int>* i = py::make<py::Cell<Int>>();
-    list<fn<Int()>> out_;
+    list<fn<Int()>> out_ = list<fn<Int()>>::to_fill();
     for (std::int64_t i_value = 0; i_value < 3; i_value++) {  SNK_GC_WITH(i, out_);
         i->value = py::stored<Int>(i, i_value);
         out_.append(lambda_closure_0{i});  SNK_CHECK(11);
@@ -141,7 +141,7 @@ list<Int> seen_while_looping()
     SNK_DEF("seen_while_looping", 29, list<Int>);
 
     py::Cell<Int>* i = py::make<py::Cell<Int>>();
-    list<Int> got;  SNK_ROOTS(i, got, (fn<Int()>) peek);
+    list<Int> got = list<Int>::to_fill();  SNK_ROOTS(i, got, (fn<Int()>) peek);
     for (std::int64_t i_value = 0; i_value < 4; ) {  SNK_GC_POLL(31);
         const std::int64_t i_value_end_1 = py::range_block_end(i_value, 4, 1);
         for (; i_value < i_value_end_1; i_value++) {  SNK_GC();
@@ -277,7 +277,7 @@ list<Int> except_targets()
 
     py::Cell<Oops*>* e = py::make<py::Cell<Oops*>>();
     py::Cell<bool>* clause_e = py::make<py::Cell<bool>>();
-    list<Int> got;  SNK_ROOTS(e, clause_e, got, (fn<Int()>) read);
+    list<Int> got = list<Int>::to_fill();  SNK_ROOTS(e, clause_e, got, (fn<Int()>) read);
     for (std::int64_t k = 0; k < 2; ) {  SNK_GC_POLL(92);
         const std::int64_t k_end_1 = py::range_block_end(k, 2, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
@@ -328,7 +328,7 @@ void main()
     SNK_DEF("main", 113, void);
 
     // L114: print([f() for f in loop_lambdas()])
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
             SNK_ROOTS(comp, (list<fn<Int()>>) loop_lambdas_1, (fn<Int()>) f, (list<str>) comp_2,
                     (list<fn<str()>>) loop_over_list_1, (fn<str()>) f_2, (fn<str()>) loop_pairs_1,
                     (str) result_3, (fn<Int()>) c, (Int) result_4, (Int) result_5,
@@ -343,7 +343,7 @@ void main()
             SNK_DROP(loop_lambdas_1);
     py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(114);
     // L115: print([f() for f in loop_over_list(["x", "y", "z"])])
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     list<fn<str()>> loop_over_list_1 =
             closure_shared_targets::loop_over_list(list<str>{"x", "y", "z"});
             SNK_KEEP(loop_over_list_1); SNK_CHECK(115);

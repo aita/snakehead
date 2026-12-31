@@ -90,11 +90,11 @@ Int churn()
     SNK_ROOTS((list<list<str>>) comp, (list<str>) comp_2, (list<list<str>>) junk);
 
     ::snk::gc::collect(2);  SNK_CHECK_GC(40);
-    list<list<str>> comp;  SNK_KEEP(comp);
+    list<list<str>> comp = list<list<str>>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 500; ) {  SNK_GC_POLL(41);
         const std::int64_t i_end_1 = py::range_block_end(i, 500, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            list<str> comp_2;  SNK_KEEP(comp_2);
+            list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
             for (std::int64_t j = 0; j < 3; j++) {  SNK_GC();
                 comp_2.append(py::format("junk ", i, " ", j));
             }
@@ -111,7 +111,7 @@ void main()
     SNK_DEF("main", 45, void);
 
     // L46: bags, ropes = [Bag(i) for i in range(5)], [Rope(i) for i in range(5)]
-    list<Bag*> comp;
+    list<Bag*> comp = list<Bag*>::to_fill();
             SNK_ROOTS(comp, (list<Rope*>) comp_2, (py::shadow::ErasedWide) held,
                     (list<Named*>) part_display, (list<Named*>) comp_3, (Bag*) elt,
                     (list<Named*>) comp_4, (Rope*) elt_2, (list<Named*>) named, (list<str>) comp_5,
@@ -124,7 +124,7 @@ void main()
             comp.append(bag_1);
         }
     }
-    list<Rope*> comp_2;  SNK_KEEP(comp_2);
+    list<Rope*> comp_2 = list<Rope*>::to_fill();  SNK_KEEP(comp_2);
     for (std::int64_t i_2 = 0; i_2 < 5; ) {  SNK_GC_POLL(46);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 5, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
@@ -136,7 +136,7 @@ void main()
             SNK_KEEP(held); SNK_DROP(comp, comp_2);
     auto& [bags, ropes] = held;
     // L47: named: list[Named] = [*bags, *ropes]
-    list<Named*> part_display;  SNK_KEEP(part_display);
+    list<Named*> part_display = list<Named*>::to_fill();  SNK_KEEP(part_display);
     list<Named*> comp_3 = list<Named*>::with_room(py::room_of(bags));  SNK_KEEP(comp_3);
     for (Bag* elt : bags) {  SNK_KEEP(elt); SNK_GC_POLL(47);
         comp_3.append(py::make<Named_of<Bag*>>(elt));

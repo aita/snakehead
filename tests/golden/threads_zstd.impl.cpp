@@ -92,8 +92,9 @@ void main()
     ::snk::_zstd::ZstdCompressor* shared =
             py::init_rooted(py::make<::snk::_zstd::ZstdCompressor>(), Optional<Int>{py::some, 3},
             Optional<dict<Int, Int>>{py::nothing}, Any());  SNK_KEEP(shared); SNK_CHECK_GC(25);
-    list<bytes> frames;  SNK_KEEP(frames);
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    list<bytes> frames = list<bytes>::to_fill();  SNK_KEEP(frames);
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(27);
         const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -154,7 +155,7 @@ void snk_h_top()
 
     ::snk::compression::zstd::snk_h_init();
 
-    list<bytes> comp;  SNK_KEEP(comp);
+    list<bytes> comp = list<bytes>::to_fill();  SNK_KEEP(comp);
 
     py::ListNote comp_own_1 = comp.look();
     for (std::int64_t i = 0; i < 4; i++) {  SNK_GC();

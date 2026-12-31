@@ -36,9 +36,9 @@ SNK_SMALL void Node::init_(Int n, Node* below)
     SNK_DEF("__init__", 12, void);
 
     py::store(this, this->n, py::stored<Int>(this, n));
-    py::store(this, this->below, below);  SNK_ROOTS(this, n);
+    py::store(this, this->below, below);
     py::store(this, this->more, py::stored<dict<str, list<Int>>>(this,
-            dict<str, list<Int>>{{"a", list<Int>{n}}, {"b", list<Int>()}}));  SNK_DROP(n); SNK_GC();
+            dict<str, list<Int>>{{"a", list<Int>{n}}, {"b", list<Int>::to_fill()}}));
 }
 
 counting::counting(Node* node) : node(node) {}
@@ -161,7 +161,7 @@ SNK_SMALL list<Node*> listed(std::variant<Node*, Int, list<Node*>> value)
 {
     SNK_DEF("listed", 54, list<Node*>);  SNK_ROOTS(value);
 
-    return value.index() == 2 ? *std::get_if<2>(&value) : list<Node*>();
+    return value.index() == 2 ? *std::get_if<2>(&value) : list<Node*>::to_fill();
 }
 
 // L58: def length() -> int:
@@ -210,7 +210,7 @@ void work(Int k)
                         Node* node_2 = py::init_rooted(py::make<Node>(), k, nullptr);
                                 SNK_CHECK(76);
                         list<Node*> part_display{node_2};  SNK_KEEP(part_display);
-                        list<Node*> comp;  SNK_KEEP(comp);
+                        list<Node*> comp = list<Node*>::to_fill();  SNK_KEEP(comp);
                         py::ListNote comp_own_1 = comp.look();
                         list<Node*> listed_1 = threads_first_start::listed(
                                 py::load_global(threads_first_start::EITHER));
@@ -274,7 +274,7 @@ void run(Int threads)
 {
     SNK_DEF("run", 88, void);
 
-    list<::snk::threading::Thread*> comp;
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
     // L89: [Thread(target=work, args=(k,)) for k in range(threads)]
     Int k_from_1 = Int(0);
     Int k_to_1 = threads;
@@ -464,8 +464,8 @@ void snk_h_top()
             (
             []() noexcept { static constexpr py::bigint::Constant<7> k{&py::bigint::Big::gc_type, 7,
             7, {0u, 0u, 0u, 0u, 0u, 0u, 1048576u}}; return py::bigint::constant_int(k); }())));
-    py::store_global(threads_first_start::LATER, py::stored_global<list<Node*>>(list<Node*>()));
-            SNK_GC();
+    py::store_global(threads_first_start::LATER,
+            py::stored_global<list<Node*>>(list<Node*>::to_fill()));
 
     threads_first_start::main();  SNK_CHECK(122);
 }

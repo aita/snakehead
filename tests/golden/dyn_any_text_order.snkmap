@@ -15,8 +15,8 @@ f 38 47 12 __repr__
 67 21 print(f"{x} {g} {y}", "%s %d %s" % (x, 1, g), "{} {}".format(x, g))
 f 51 85 18 show
 88 4 g = None
-97 5 seen = []
-100 24 g = A(1)
+94 5 seen = []
+97 24 g = A(1)
 103 25 for v in (A(5), 3, "s", [A(7)], None, 2.5):
 115 26 show(v, g)
 120 27 seen.append(g)

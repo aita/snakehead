@@ -10,4 +10,4 @@ def join[T](points: list[T], lines: list[list[int]]) -> bytes: may raise TypeErr
 def packed(xs: Any) -> bytes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, struct.error, UnicodeEncodeError, MemoryError, Exception, BufferError; may allocate; escapes xs
 def $init() -> None: may raise ValueError, MemoryError, struct.error, RecursionError, KeyboardInterrupt, UnicodeEncodeError, TypeError, ZeroDivisionError, NameError, AttributeError, IndexError, KeyError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, Exception, BufferError; may allocate
 def $start() -> None: may raise ValueError, MemoryError, struct.error, RecursionError, KeyboardInterrupt, UnicodeEncodeError, TypeError, ZeroDivisionError, NameError, AttributeError, IndexError, KeyError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, Exception, BufferError; may allocate
-cpp-interface 19e3504ca2f4c2c9ef99e1e5b97faa13
+cpp-interface 90451683df9486918ea41cb10579433f

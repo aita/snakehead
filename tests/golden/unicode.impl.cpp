@@ -33,7 +33,7 @@ Int mix(Int h, str s)
     SNK_DEF("mix", 14, Int);  SNK_ROOTS(h, s, (py::shadow::ErasedWide) held, (str) ch);
 
     {
-        auto&& held = s.chars();  SNK_KEEP(held); SNK_GC();
+        auto&& held = s.each_char();  SNK_KEEP(held); SNK_GC();
         for (str ch : held) {  SNK_KEEP(ch); SNK_GC_POLL(15);
             // L16: h = (h * 131 + ord(ch)) % MODULUS
             Int tmp_1 = py::ord(ch);  SNK_CHECK(16);

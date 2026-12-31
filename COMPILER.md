@@ -171,6 +171,7 @@ experiment (made to measure, not a part of a release); dropped.
 | Programs where speed is the point: spans, unchecked code, parallel loops, SIMD, GPU kernels | built in part | [docs/design/performance.md](docs/design/performance.md) |
 | A str's UTF-8 as a `memoryview`: an earlier proposal with a trial | proposed | [docs/design/memoryview.md](docs/design/memoryview.md) |
 | `utf8_view`: a str read as its UTF-8 bytes (recommended: not now) | proposed | [docs/design/utf8-view.md](docs/design/utf8-view.md) |
+| Speed of str indexing and of small lists: measured, with causes and fixes | built | [docs/design/str-list-speed.md](docs/design/str-list-speed.md) |
 
 ## Titles inside a section
 

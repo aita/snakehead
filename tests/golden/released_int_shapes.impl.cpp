@@ -483,7 +483,7 @@ list<Int> pairs(Int a)
 {
     SNK_DEF("pairs", 96, list<Int>);
 
-    list<Int> comp;  SNK_ROOTS(a, comp, (Int) tmp_1);
+    list<Int> comp = list<Int>::to_fill();  SNK_ROOTS(a, comp, (Int) tmp_1);
     for (std::int64_t x = 0; x < 3; ) {  SNK_GC_POLL(97);
         const std::int64_t x_end_1 = py::range_block_end(x, 3, 1);
         for (; x < x_end_1; x++) {  SNK_GC();

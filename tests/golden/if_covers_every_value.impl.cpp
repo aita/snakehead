@@ -408,13 +408,13 @@ void snk_h_top()
             Color::RED)->kind();  SNK_KEEP(snk_u_7);
     str snk_u_8 = py::init(py::make<Node>(), std::variant<Int, str>{std::in_place_index<1>, ""},
             Color::RED)->kind();  SNK_KEEP(snk_u_8);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held_2 = enum_members_(Color{});  SNK_KEEP(held_2); SNK_GC();
         for (Color c : held_2) {  SNK_KEEP(c); SNK_GC_POLL(243);
             str through_1 = if_covers_every_value::through(
                     py::init(py::make<Node>(), std::variant<Int, str>{std::in_place_index<0>, 1},
-                    c), list<str>());
+                    c), list<str>::to_fill());
             comp.append(through_1);
         }
     }

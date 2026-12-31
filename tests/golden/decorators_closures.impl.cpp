@@ -237,7 +237,7 @@ Int three(Int x)
 {
     SNK_DEF("w", 68, Int);
 
-    list<Int> xs;
+    list<Int> xs = list<Int>::to_fill();
 
     fn<void()> add = add_closure_9{xs, x};  SNK_ROOTS(xs, add);
 
@@ -280,7 +280,7 @@ str four(str s)
 {
     SNK_DEF("w", 73, str);
 
-    list<str> xs;
+    list<str> xs = list<str>::to_fill();
 
     fn<void()> add = add_closure_10{xs, s};  SNK_ROOTS(xs, add);
 

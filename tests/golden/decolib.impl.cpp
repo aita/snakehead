@@ -61,10 +61,12 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    decolib::log = py::stored_global<list<str>>(list<str>());  SNK_GC();
-
+    decolib::log = py::stored_global<list<str>>(list<str>::to_fill());
+            SNK_ROOTS((fn<Int(Int)>) twice_1);
     // L16: twice
-    fn<Int(Int)> twice_1 = decolib::twice(decolib::_decorated_inc);  SNK_CHECK(16);
+
+    fn<Int(Int)> twice_1 = decolib::twice(decolib::_decorated_inc);
+            SNK_KEEP(twice_1); SNK_CHECK_GC(16);
     decolib::inc = py::stored_global<fn<Int(Int)>>(twice_1);  SNK_CHECK(16);
 }
 

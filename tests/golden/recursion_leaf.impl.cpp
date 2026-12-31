@@ -1445,7 +1445,7 @@ void main()
     Point* p = py::init_rooted(point_obj.make(), 3, 4);  SNK_KEEP(p); SNK_GC();
     Int base = recursion_leaf::deepest(0, p, 0);  SNK_KEEP(base); SNK_CHECK(239);
     // L241: print([abs(deepest(k, p, 0) - base) <= 5 for k in range(7)], 990 < base < 1001)
-    list<bool> comp;  SNK_KEEP(comp);
+    list<bool> comp = list<bool>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t k = 0; k < 7; ) {  SNK_GC_POLL(241);
         const std::int64_t k_end_1 = py::range_block_end(k, 7, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
@@ -1459,7 +1459,7 @@ void main()
     str at_the_limit_1 = recursion_leaf::at_the_limit(0, p);  SNK_CHECK(242);
     py::print(many_leaves_1, at_the_limit_1);  SNK_CHECK_GC(242);
     SNK_TRY {
-        p->put(list<Int>(), 2);  SNK_CHECK_GC(245);
+        p->put(list<Int>::to_fill(), 2);  SNK_CHECK(245);
     } SNK_EXCEPT(IndexError, e) {
         py::print("IndexError", py::text_of_exception(e));  SNK_CHECK_GC(247);
     } SNK_END_TRY

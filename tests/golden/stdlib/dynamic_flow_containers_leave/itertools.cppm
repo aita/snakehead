@@ -453,8 +453,8 @@ template <class T> list<T> _take(Iterator<T>* it)
     while (generator_1->next(x)) {  SNK_KEEP(x);
         return list<T>{x};
     }
-            SNK_DROP(generator_1, x); SNK_CHECK(459);
-    return list<T>();
+            SNK_KEEP(x); SNK_CHECK(459);
+    return list<T>::to_fill();
 }
 
 }  // namespace snk::itertools

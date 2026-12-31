@@ -666,7 +666,7 @@ Any asked(Any x)
             py::box(py::any_is_float(x)), py::box(py::any_is_bool(x))}));
             SNK_KEEP(answers); SNK_CHECK_GC(44);
     // L45: return "".join("01"[a] for a in answers)
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     bool part_running = false;
     SNK_TRY {
         Any a;  SNK_KEEP(a);

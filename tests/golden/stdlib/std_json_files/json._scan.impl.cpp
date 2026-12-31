@@ -50,8 +50,8 @@ void Scanner::init_(str text, bool strict)
     this->text = py::stored<str>(this, text);
     this->strict = strict;  SNK_ROOTS_IN(py::ctx(), this, text);
     this->size = py::re::str_size(text);
-    this->ascii = this->size == py::len(text);  SNK_DROP(text);
-    this->names = py::stored<list<str>>(this, list<str>());
+    this->ascii = this->size == py::len(text);
+    this->names = py::stored<list<str>>(this, list<str>::to_fill());
     this->found = static_cast<std::int64_t>(-1);
     this->end = static_cast<std::int64_t>(0);
 }
@@ -437,7 +437,7 @@ str Scanner::escaped(std::int64_t start, std::int64_t stop)
     SNK_LIB_FRAME(str);
 
     std::int64_t begin = py::fixed_sub<std::int64_t>(start, static_cast<std::int64_t>(1));
-    list<str> chunks;  SNK_ROOTS_IN(py::ctx(), this, chunks);
+    list<str> chunks = list<str>::to_fill();  SNK_ROOTS_IN(py::ctx(), this, chunks);
     while (true) {
         if (stop > start) {
             chunks.append(slice(start, stop));

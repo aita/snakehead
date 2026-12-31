@@ -1099,7 +1099,7 @@ Any lambda_closure_40::operator()()
     SNK_DEF("<lambda>", 67, Any);
 
     // L67: " ".join(L(["a", "b"]))
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     Any elt;  SNK_ROOTS(comp, elt, (L*) l_1, (py::dyn::Loop) loop_1);
     L* l_1 = py::init_rooted(py::make<L>(),
             py::box(list<Any>{py::box(str("a")), py::box(str("b"))}));

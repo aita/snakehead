@@ -219,7 +219,7 @@ void attempt(Int k)
                             py::box(py::format("too many values to unpack (expected 2, got ",
                             py::len(unpacked44_12), ")"))), 44);
                 }
-                list<str> items44_12;  SNK_KEEP(items44_12);
+                list<str> items44_12 = list<str>::to_fill();  SNK_KEEP(items44_12);
                 for (str part_item : unpacked44_12) {  SNK_KEEP(part_item); SNK_GC_POLL(44);
                     items44_12.append(part_item);
                     if (py::len(items44_12) > 2) {
@@ -241,7 +241,7 @@ void attempt(Int k)
                 c = items44_12.unchecked(0);  SNK_KEEP(c);
                 e = items44_12.unchecked(1);  SNK_KEEP(e); SNK_DROP(items44_12);
             } else if (k == 4) {
-                list<Int> items46_12;  SNK_KEEP(items46_12);
+                list<Int> items46_12 = list<Int>::to_fill();  SNK_KEEP(items46_12);
                 for (std::int64_t part_item_2 = 0; part_item_2 < 3; part_item_2++) {  SNK_GC();
                     items46_12.append(py::small(part_item_2));
                     if (py::len(items46_12) > 2) {
@@ -262,7 +262,7 @@ void attempt(Int k)
                 a = items46_12.unchecked(0);  SNK_KEEP(a);
                 b = items46_12.unchecked(1);  SNK_KEEP(b); SNK_DROP(items46_12);
             } else if (k == 5) {
-                list<Int> items48_12;  SNK_KEEP(items48_12);
+                list<Int> items48_12 = list<Int>::to_fill();  SNK_KEEP(items48_12);
                 for (std::int64_t part_item_3 = 0; part_item_3 < 1; part_item_3++) {  SNK_GC();
                     items48_12.append(py::small(part_item_3));
                     if (py::len(items48_12) > 2) {
@@ -285,7 +285,7 @@ void attempt(Int k)
             } else if (k == 6) {
                 Iterator<Int>* unpacked50_12 = py::make<unpack_counted::count>();
                         SNK_KEEP(unpacked50_12);
-                list<Int> items50_12;  SNK_KEEP(items50_12);
+                list<Int> items50_12 = list<Int>::to_fill();  SNK_KEEP(items50_12);
                 Int part_item_4;  SNK_KEEP(part_item_4);
                 // L50: a, b = count()
                 Iterator<Int>* generator_1 = unpacked50_12;  SNK_KEEP(generator_1);
@@ -313,7 +313,7 @@ void attempt(Int k)
             } else if (k == 7) {
                 py::dict_values<str, Int> unpacked52_12 = d.values_view();
                         SNK_KEEP(unpacked52_12); SNK_GC();
-                list<Int> items52_12;  SNK_KEEP(items52_12);
+                list<Int> items52_12 = list<Int>::to_fill();  SNK_KEEP(items52_12);
                 for (Int part_item_5 : unpacked52_12) {  SNK_KEEP(part_item_5); SNK_GC_POLL(52);
                     items52_12.append(part_item_5);
                     if (py::len(items52_12) > 2) {
@@ -337,7 +337,7 @@ void attempt(Int k)
             } else if (k == 8) {
                 Iterator<Int>* unpacked54_12 = py::iter_list(one);
                         SNK_KEEP(unpacked54_12); SNK_GC();
-                list<Int> items54_12;  SNK_KEEP(items54_12);
+                list<Int> items54_12 = list<Int>::to_fill();  SNK_KEEP(items54_12);
                 Int part_item_6;  SNK_KEEP(part_item_6);
                 // L54: a, b = iter(one)
                 Iterator<Int>* generator_2 = unpacked54_12;  SNK_KEEP(generator_2);
@@ -365,7 +365,8 @@ void attempt(Int k)
             } else if (k == 9) {
                 py::dict_items<str, Int> unpacked56_12 = d.items_view();
                         SNK_KEEP(unpacked56_12); SNK_GC();
-                list<std::pair<str, Int>> items56_12;  SNK_KEEP(items56_12);
+                list<std::pair<str, Int>> items56_12 = list<std::pair<str, Int>>::to_fill();
+                        SNK_KEEP(items56_12);
                 for (std::pair<str, Int> part_item_7 : unpacked56_12) {
                             SNK_KEEP(part_item_7); SNK_GC_POLL(56);
                     items56_12.append(part_item_7);
@@ -412,7 +413,7 @@ void attempt(Int k)
                 a = unpacked58_12.unchecked(0);  SNK_KEEP(a);
                 b = unpacked58_12.unchecked(1);  SNK_KEEP(b); SNK_DROP(unpacked58_12);
             } else if (k == 11) {
-                list<Int> comp;  SNK_KEEP(comp);
+                list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
                 for (Int x : xs) {  SNK_KEEP(x); SNK_POLL(60);
                     if (x > 5) {  SNK_GC();
                         comp.append(x);
@@ -547,7 +548,7 @@ void main()
         }
     }
     // L77: print([i * j for i, j in [[1, 2], [3, 4]]])
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held_2 = list<list<Int>>{list<Int>{1, 2}, list<Int>{3, 4}};  SNK_KEEP(held_2);
         for (list<Int> item77_21 : held_2) {  SNK_KEEP(item77_21); SNK_GC_POLL(77);
@@ -617,7 +618,7 @@ void main()
                 py::box(py::format("too many values to unpack (expected 2, got ",
                 py::len(unpacked82_4), ")"))), 82);
     }
-    list<str> items82_4;  SNK_KEEP(items82_4);
+    list<str> items82_4 = list<str>::to_fill();  SNK_KEEP(items82_4);
     for (str part_item : unpacked82_4) {  SNK_KEEP(part_item); SNK_GC_POLL(82);
         items82_4.append(part_item);
         if (py::len(items82_4) > 2) {
@@ -642,7 +643,7 @@ void main()
     fn<Int(str)> snk_u = lambda_closure_0{};  SNK_KEEP(snk_u);
     Iterator<Int>* unpacked84_4 = py::map_iter(snk_u, py::iter_list(str("7 8").split()));
             SNK_KEEP(unpacked84_4); SNK_CHECK_GC(84);
-    list<Int> items84_4;  SNK_KEEP(items84_4);
+    list<Int> items84_4 = list<Int>::to_fill();  SNK_KEEP(items84_4);
     Int part_item_2;  SNK_KEEP(part_item_2);
     // L84: f, g = map(int, "7 8".split())
     Iterator<Int>* generator_1 = unpacked84_4;  SNK_KEEP(generator_1);
@@ -715,7 +716,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    list<Int> items15_0;  SNK_ROOTS(items15_0, (list<str>) unpacked16_0);
+    list<Int> items15_0 = list<Int>::to_fill();  SNK_ROOTS(items15_0, (list<str>) unpacked16_0);
 
     for (std::int64_t part_item = 0; part_item < 3; part_item++) {  SNK_GC();
 

@@ -62,7 +62,7 @@ double dist(Iterator<double>* p, Iterator<double>* q)
     SNK_LIB_FRAME(double);
 
     // L329: ps = list(p)
-    list<double> comp;
+    list<double> comp = list<double>::to_fill();
     double elt;
     Iterator<double>* generator_1 = p;
             SNK_ROOTS_IN(py::ctx(), q, comp, generator_1, (list<double>) ps, (list<double>) comp_2,
@@ -74,7 +74,7 @@ double dist(Iterator<double>* p, Iterator<double>* q)
             SNK_DROP(generator_1); SNK_CHECK(329);
     list<double> ps = comp;  SNK_KEEP(ps); SNK_DROP(comp);
     // L330: qs = list(q)
-    list<double> comp_2;  SNK_KEEP(comp_2);
+    list<double> comp_2 = list<double>::to_fill();  SNK_KEEP(comp_2);
     double elt_2;
     Iterator<double>* generator_2 = q;  SNK_KEEP(generator_2); SNK_DROP(q);
     while (generator_2->next(elt_2)) {
@@ -87,7 +87,7 @@ double dist(Iterator<double>* p, Iterator<double>* q)
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(str("both points must have the same number of dimensions"))), 332);
     }
-    list<double> vec;  SNK_KEEP(vec);
+    list<double> vec = list<double>::to_fill();  SNK_KEEP(vec);
     double biggest = 0.0;
     bool found_nan = false;
     // L336: for i in range(len(ps)):
@@ -179,7 +179,7 @@ double fsum(Iterator<double>* seq)
 {
     SNK_LIB_FRAME(double);
 
-    list<double> partials;
+    list<double> partials = list<double>::to_fill();
     double special_sum = 0.0;
     double inf_sum = 0.0;
     double item;

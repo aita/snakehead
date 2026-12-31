@@ -159,7 +159,7 @@ list<Int> numbers(Int n)
 {
     SNK_DEF("numbers", 51, list<Int>);
 
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     // L52: [r.randrange(40) for _ in range(n)]
     Int ZuZu52_11_from_1 = Int(0);
     Int ZuZu52_11_to_1 = n;

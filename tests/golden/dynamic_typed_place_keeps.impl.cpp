@@ -124,7 +124,7 @@ void main()
 {
     SNK_DEF("main", 51, void);
 
-    list<N*> got;
+    list<N*> got = list<N*>::to_fill();
     Int total = 0;
             SNK_ROOTS(got, total, (Int) handed_1, (list<Int>) comp, (py::shadow::ErasedWide) held,
                     (N*) o, (list<Int>) comp_2, (N*) o_2);
@@ -166,9 +166,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_typed_place_keeps::KEPT = py::stored_global<list<N*>>(list<N*>());  SNK_GC();
+    dynamic_typed_place_keeps::KEPT = py::stored_global<list<N*>>(list<N*>::to_fill());
 
-    dynamic_typed_place_keeps::main();  SNK_CHECK(61);
+    dynamic_typed_place_keeps::main();  SNK_CHECK_GC(61);
 }
 
 // The module's initialisation (dynamic_typed_place_keeps.py's top): it runs once, at the first

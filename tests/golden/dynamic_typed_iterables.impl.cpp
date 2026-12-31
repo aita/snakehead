@@ -46,7 +46,7 @@ Iterator<double>* Up::snk_u_ZuZuiter_Zu()
     SNK_DEF("__iter__", 14, Iterator<double>*);
 
     // L15: return iter([i + 0.5 for i in range(self.n)])
-    list<double> comp;
+    list<double> comp = list<double>::to_fill();
     Int i_from_1 = Int(0);
     Int i_to_1 = this->n;
     std::int64_t i_a_1 = 0;
@@ -479,7 +479,7 @@ void snk_h_top()
             SNK_KEEP(tmp_20); SNK_CHECK_GC(44);
     bool tmp_21 = py::dyn::eq(dynamic_typed_iterables::xs, tmp_20);  SNK_CHECK(44);
     py::print(fsum_1, tmp_21);  SNK_GC();
-    list<double> comp;  SNK_KEEP(comp);
+    list<double> comp = list<double>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 2000; i++) {  SNK_GC();
         comp.append(static_cast<double>(i) * 0.1);
     }

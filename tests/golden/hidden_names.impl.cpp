@@ -220,7 +220,7 @@ void comp_nested()
     std::int64_t n = py::len(_comp_17_12).value();
     std::int64_t k = 1;  SNK_ROOTS(_comp_17_12, (list<Int>) comp);
     if (k > 0) {
-        list<Int> comp;  SNK_KEEP(comp);
+        list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
         for (std::int64_t j = 0; j < n; ) {  SNK_GC_POLL(17);
             const std::int64_t j_end_1 = py::range_block_end(j, n, 1);
             for (; j < j_end_1; j++) {  SNK_GC();
@@ -239,7 +239,7 @@ void comp_same_block()
 
     list<Int> _comp_24_8{10, 20, 30, 40};
     std::int64_t n = py::len(_comp_24_8).value();
-    list<Int> comp;  SNK_ROOTS(_comp_24_8, comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_ROOTS(_comp_24_8, comp);
     for (std::int64_t j = 0; j < n; ) {  SNK_GC_POLL(24);
         const std::int64_t j_end_1 = py::range_block_end(j, n, 1);
         for (; j < j_end_1; j++) {  SNK_GC();
@@ -314,7 +314,7 @@ void reversed_start(Int a, Int n)
     SNK_DEF("reversed_start", 56, void);
 
     std::int64_t _start60_22 = -1;
-    list<Int> out_;
+    list<Int> out_ = list<Int>::to_fill();
     Int start60_22 = a + 1;
     // L60: for i in reversed(range(a + 1, n)):
     //          out.append(i)
@@ -531,7 +531,7 @@ void suspend_result()
 
     Generator<Int, py::NoneType, str>* g = py::make<hidden_names::outer>();
     // L150: print(list(g))
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     Int elt;
     Generator<Int, py::NoneType, str>* generator_1 = g;  SNK_ROOTS(comp, elt, generator_1);
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(150);
@@ -585,7 +585,7 @@ void main()
     hidden_names::reversed_start(0, 5);  SNK_CHECK(169);
     hidden_names::reversed_start(2, 2);  SNK_CHECK(170);
     hidden_names::any_all(list<Int>{1, 2, 0});  SNK_CHECK(171);
-    hidden_names::any_all(list<Int>());  SNK_CHECK_GC(172);
+    hidden_names::any_all(list<Int>::to_fill());  SNK_CHECK(172);
     hidden_names::sort_key(list<str>{"ccc", "a", "bb"});  SNK_CHECK(173);
     hidden_names::subject_and_parts(py::init_rooted(point_obj.make(), 0, 3),
             std::pair<Int, Int>{0, 9}, dict<str, Int>{{"a", 1}, {"b", 2}});  SNK_CHECK_GC(174);

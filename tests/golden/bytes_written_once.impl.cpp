@@ -91,7 +91,7 @@ void bytes_edges()
                 for (bytes new_ : held_3) {  SNK_KEEP(new_); SNK_GC_POLL(16);
                     // L17: print(n, new, [len(s.replace(b"-", new, k)) for k in (-1, 0, 1, 31, 32,
                     //         33)], s.replace(b"-", new)[-9:])
-                    list<Int> comp;  SNK_KEEP(comp);
+                    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
                     {
                         auto&& held_4 = list<Int>{-1, 0, 1, 31, 32, 33};  SNK_KEEP(held_4);
                         for (Int k : held_4) {  SNK_KEEP(k); SNK_GC_POLL(17);
@@ -141,7 +141,7 @@ void bytes_edges()
         }
     }
             SNK_DROP(s);
-    list<list<bytes>> lists{list<bytes>(), list<bytes>{py::bytes_literal<"">()},
+    list<list<bytes>> lists{list<bytes>::to_fill(), list<bytes>{py::bytes_literal<"">()},
             list<bytes>{py::bytes_literal<"">(), py::bytes_literal<"">()},
             list<bytes>{py::bytes_literal<"z">()}, list<bytes>{py::bytes_literal<"ab">()},
             list<bytes>{py::bytes_literal<"a">(), py::bytes_literal<"">(),

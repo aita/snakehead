@@ -405,8 +405,8 @@ template <class T> void deque<T>::init_(Iterator<T>* iterable, Optional<Int> max
                     88);
         }
     }
-    py::store(this, this->_left, py::stored<list<T>>(this, list<T>()));
-    py::store(this, this->_right, py::stored<list<T>>(this, list<T>()));
+    py::store(this, this->_left, py::stored<list<T>>(this, list<T>::to_fill()));
+    py::store(this, this->_right, py::stored<list<T>>(this, list<T>::to_fill()));
     py::store(this, this->_limit, py::stored<Int>(this, maxlen == none ? Int(-1) : *maxlen));
             SNK_DROP(maxlen);
     py::store(this, this->_state, 0);

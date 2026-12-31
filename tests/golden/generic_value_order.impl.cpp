@@ -113,7 +113,7 @@ void main()
     bool result_3 = a(p, p);  SNK_DROP(a, p); SNK_CHECK_GC(68);
     py::print(result_1, result_2, result_3);  SNK_GC();
     // L69: print([v.n for v in b([V(3), V(1), V(2)])], c([V(3), V(1), V(2)]).n)
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     list<V*> result_4 =
             b(list<V*>{py::init(py::make<V>(), 3), py::init(py::make<V>(), 1),
             py::init(py::make<V>(), 2)});  SNK_KEEP(result_4); SNK_DROP(b); SNK_CHECK_GC(69);

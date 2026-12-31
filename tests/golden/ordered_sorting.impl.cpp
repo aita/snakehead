@@ -262,7 +262,7 @@ void snk_h_top()
     // L116: print(b.low().tag, [v.tag for v in b.take()], b.top().tag)
     V* low_1 = ordered_sorting::b->low();  SNK_CHECK(116);
     str snk_u_5 = low_1->tag;  SNK_KEEP(snk_u_5);
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     list<V*> take_1 = ordered_sorting::b->take();  SNK_KEEP(take_1); SNK_CHECK(116);
     for (V* v_2 : take_1) {  SNK_KEEP(v_2); SNK_GC_POLL(116);
         comp_2.append(v_2->tag);
@@ -279,7 +279,7 @@ void snk_h_top()
         py::print("ValueError", py::text_of_exception(e));  SNK_CHECK_GC(120);
     } SNK_END_TRY
     SNK_TRY {
-        ordered_sorting::empty = py::stored_global<list<V*>>(list<V*>());  SNK_GC();
+        ordered_sorting::empty = py::stored_global<list<V*>>(list<V*>::to_fill());
         ordered_sorting::snk_h_set_empty = true;
         // L123: ends(empty)
         list<V*> empty_1 = ordered_sorting::empty;

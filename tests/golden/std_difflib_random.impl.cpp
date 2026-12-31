@@ -34,7 +34,7 @@ str text(Int n, str letters)
     SNK_DEF("text", 12, str);
 
     // L13: return "".join(letters[r.randrange(len(letters))] for _ in range(n))
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     Int ZuZu13_18_from_1 = Int(0);
     Int ZuZu13_18_to_1 = n;
     std::int64_t ZuZu13_18_a_1 = 0;
@@ -171,7 +171,7 @@ void note(Any value)
     str tmp_1 = py::dyn::as_str(py::dyn::repr_text(value));
             SNK_KEEP(tmp_1); SNK_DROP(value); SNK_CHECK_GC(32);
     {
-        auto&& held = tmp_1.chars();  SNK_KEEP(held); SNK_GC();
+        auto&& held = tmp_1.each_char();  SNK_KEEP(held); SNK_GC();
         for (str c : held) {  SNK_KEEP(c); SNK_GC_POLL(32);
             // L33: total = (total * 131 + ord(c)) % 1000000007
             Int tmp_2 = std_difflib_random::total * 131;
@@ -338,7 +338,7 @@ void snk_h_top()
             list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
             str a_7 = std_difflib_random::a;  SNK_KEEP(a_7); SNK_DROP(a);
             {
-                auto&& held = a_7.chars();  SNK_KEEP(held);
+                auto&& held = a_7.each_char();  SNK_KEEP(held);
                 for (str c : held) {  SNK_KEEP(c); SNK_GC_POLL(42);
                     Int tmp_4 = py::ord(c);  SNK_KEEP(tmp_4); SNK_CHECK(42);
                     comp.append(py::box(tmp_4));  SNK_CHECK(42);
@@ -348,7 +348,7 @@ void snk_h_top()
             list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
             str b_5 = std_difflib_random::b;  SNK_KEEP(b_5);
             {
-                auto&& held_2 = b_5.chars();  SNK_KEEP(held_2);
+                auto&& held_2 = b_5.each_char();  SNK_KEEP(held_2);
                 for (str c_2 : held_2) {  SNK_KEEP(c_2); SNK_GC_POLL(42);
                     Int tmp_5 = py::ord(c_2);  SNK_KEEP(tmp_5); SNK_CHECK(42);
                     comp_2.append(py::box(tmp_5));  SNK_CHECK(42);

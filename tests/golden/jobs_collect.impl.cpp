@@ -85,7 +85,7 @@ void main()
 {
     SNK_DEF("main", 20, void);
 
-    list<N*> comp;
+    list<N*> comp = list<N*>::to_fill();
             SNK_ROOTS(comp, (list<N*>) keep, (py::Executor*) executor, (list<Int>) rs,
                     (py::Executor*) ex, (list<py::Future<Int>*>) comp_2,
                     (list<py::Future<Int>*>) fs, (list<Int>) comp_3, (py::Future<Int>*) f,
@@ -103,7 +103,7 @@ void main()
     list<Int> rs = py::unset<list<Int>>();  SNK_KEEP(rs);
     SNK_TRY {
         py::Executor* ex = executor;  SNK_KEEP(ex);
-        list<py::Future<Int>*> comp_2;  SNK_KEEP(comp_2);
+        list<py::Future<Int>*> comp_2 = list<py::Future<Int>*>::to_fill();  SNK_KEEP(comp_2);
         for (std::int64_t ZuZu23_13 = 0; ZuZu23_13 < 3; ZuZu23_13++) {  SNK_GC();
             // L23: [ex.submit(work, 20000) for _ in range(3)]
             py::Future<Int>* tmp_1 = py::submit_job(ex,

@@ -27,8 +27,8 @@ SNK_SMALL void C::init_()
 {
     SNK_DEF("__init__", 9, void);
 
-    this->x = 1.0;  SNK_ROOTS(this);
-    this->log = py::stored<list<str>>(this, list<str>());  SNK_GC();
+    this->x = 1.0;
+    this->log = py::stored<list<str>>(this, list<str>::to_fill());
 }
 
 // L13: def __enter__(self) -> "C":
@@ -503,7 +503,7 @@ void main()
         py::print(tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(100);
     } SNK_END_TRY
     // L101: print([i / 2 for i in range(3)], len("abc") / 2, (big % 7) / 2, (big & 255) / 2)
-    list<double> comp;  SNK_KEEP(comp);
+    list<double> comp = list<double>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
         comp.append(py::truediv(i, 2));
     }
@@ -590,7 +590,7 @@ void more()
 {
     SNK_DEF("more", 139, void);
 
-    list<double> ys;  SNK_ROOTS(ys);
+    list<double> ys = list<double>::to_fill();  SNK_ROOTS(ys);
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(141);
         const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
         for (; i < i_end_1; i++) {  SNK_GC();

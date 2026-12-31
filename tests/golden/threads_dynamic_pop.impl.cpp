@@ -74,7 +74,7 @@ void taken_at(Int n)
 {
     SNK_DEF("taken_at", 12, void);
 
-    list<std::variant<Int, str>> mine;
+    list<std::variant<Int, str>> mine = list<std::variant<Int, str>>::to_fill();
     py::ListNote mine_own_1 = mine.look();
     // L14: for i in range(n):
     //          mine.append(ITEMS.pop((i * 37) % 100))
@@ -317,7 +317,8 @@ void main()
     for (std::int64_t k = 0; k < 5; ) {  SNK_GC_POLL(67);
         const std::int64_t k_end_1 = py::range_block_end(k, 5, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
-            list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+            list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+                    SNK_KEEP(comp);
             for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(68);
                 const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
                 for (; i < i_end_1; i++) {  SNK_GC();
@@ -348,7 +349,8 @@ void main()
             py::print(k, snk_u, snk_u_1);
         }
     }
-    list<::snk::threading::Thread*> comp_2;  SNK_KEEP(comp_2);
+    list<::snk::threading::Thread*> comp_2 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_2);
     for (std::int64_t ZuZu74_14 = 0; ZuZu74_14 < 4; ) {  SNK_GC_POLL(74);
         const std::int64_t ZuZu74_14_end_1 = py::range_block_end(ZuZu74_14, 4, 1);
         for (; ZuZu74_14 < ZuZu74_14_end_1; ZuZu74_14++) {  SNK_GC();
@@ -374,7 +376,8 @@ void main()
     // L79: print(len(EQUAL), [x for x in EQUAL if x != "other"])
     Int tmp_2 = py::len(py::load_global(threads_dynamic_pop::EQUAL));  SNK_CHECK(79);
     std::int64_t held79 = tmp_2.value();
-    list<std::variant<Same*, str>> comp_3;  SNK_KEEP(comp_3);
+    list<std::variant<Same*, str>> comp_3 = list<std::variant<Same*, str>>::to_fill();
+            SNK_KEEP(comp_3);
     py::ListNote comp_own_1 = comp_3.look();
     {
         auto held = py::load_global(threads_dynamic_pop::EQUAL);  SNK_KEEP(held);
@@ -401,7 +404,7 @@ void snk_h_top()
 
     ::snk::threading::snk_h_init();  SNK_GC();
 
-    list<std::variant<Int, str>> comp;  SNK_KEEP(comp);
+    list<std::variant<Int, str>> comp = list<std::variant<Int, str>>::to_fill();  SNK_KEEP(comp);
 
     py::ListNote comp_own_1 = comp.look();
     for (std::int64_t i = 0; i < 600; i++) {  SNK_GC();
@@ -417,7 +420,8 @@ void snk_h_top()
             py::stored_global<list<std::variant<Int, str>>>(
             py::load_global(threads_dynamic_pop::ALL).copy()));  SNK_GC();
 
-    list<std::variant<Same*, str>> comp_2;  SNK_KEEP(comp_2);
+    list<std::variant<Same*, str>> comp_2 = list<std::variant<Same*, str>>::to_fill();
+            SNK_KEEP(comp_2);
 
     for (std::int64_t i_2 = 0; i_2 < 1000; ) {  SNK_GC_POLL(47);
 

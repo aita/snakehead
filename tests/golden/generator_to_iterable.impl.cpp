@@ -82,7 +82,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     // L11: print(list(pairwise(gen(4))), list(islice(gen(9), 2)))
-    list<std::pair<Int, Int>> comp;
+    list<std::pair<Int, Int>> comp = list<std::pair<Int, Int>>::to_fill();
 
     std::pair<Int, Int> elt;
 
@@ -101,7 +101,7 @@ void snk_h_top()
         py::close_generator(pairwise_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(pairwise_1, elt); SNK_PASS();
 
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     Int elt_2;  SNK_KEEP(elt_2);
 
     Generator<Int, py::NoneType, py::NoneType>* iterable = py::make<generator_to_iterable::gen>(9);

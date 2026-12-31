@@ -1597,7 +1597,7 @@ void snk_h_top()
     dynamic_array_ops::snk_h_set_a = false;
 
     {
-        auto&& held = str("bBhHiIlLqQfd").chars();  SNK_KEEP(held); SNK_GC();
+        auto&& held = str("bBhHiIlLqQfd").each_char();  SNK_KEEP(held); SNK_GC();
 
         for (str c_value : held) {  SNK_KEEP(c_value); SNK_GC_POLL(31);
 

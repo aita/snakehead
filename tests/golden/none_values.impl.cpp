@@ -77,7 +77,7 @@ void main()
         }
     }
     // L24: print(list(s), len(s.names), s.last)
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     str elt;  SNK_KEEP(elt);
     Iterator<str>* _iter_1 = s->snk_u_ZuZuiter_Zu();  SNK_CHECK(24);
     Iterator<str>* generator_1 = _iter_1;  SNK_KEEP(generator_1);
@@ -106,7 +106,7 @@ void main()
     dict<Int, py::NoneType> item_2 = py::unfilled<dict<Int, py::NoneType>>();
     SNK_REQUIRE(d.item("x", item_2), 31);
     Int snk_u = py::len(item_2);  SNK_KEEP(snk_u);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     dict<Int, py::NoneType> item_3 = py::unfilled<dict<Int, py::NoneType>>();
     SNK_REQUIRE(d.item("x", item_3), 31);  SNK_KEEP(item_3);
     for (Int k_2 : item_3) {  SNK_KEEP(k_2); SNK_GC_POLL(31);

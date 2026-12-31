@@ -272,7 +272,7 @@ void main()
     str c;  SNK_KEEP(c);
     Any v;  SNK_KEEP(v);
     {
-        auto&& held_2 = str("bBhHiIlLqQnN").chars();  SNK_KEEP(held_2); SNK_GC();
+        auto&& held_2 = str("bBhHiIlLqQnN").each_char();  SNK_KEEP(held_2); SNK_GC();
         for (str c_item_1 : held_2) {  SNK_KEEP(c_item_1); SNK_GC();
             c = c_item_1;  SNK_KEEP(c); SNK_POLL(52);
             {
@@ -351,7 +351,7 @@ void main()
         }
     }
     {
-        auto&& held_4 = str("efd").chars();  SNK_KEEP(held_4); SNK_GC();
+        auto&& held_4 = str("efd").each_char();  SNK_KEEP(held_4); SNK_GC();
         for (str c_item_2 : held_4) {  SNK_KEEP(c_item_2); SNK_GC();
             c = c_item_2;  SNK_KEEP(c); SNK_POLL(60);
             {

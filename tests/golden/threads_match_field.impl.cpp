@@ -141,8 +141,7 @@ void snk_h_top()
 
     ::snk::threading::snk_h_init();  SNK_GC();
 
-    py::store_global(threads_match_field::SHARED, py::stored_global<list<Y*>>(list<Y*>()));
-            SNK_GC();
+    py::store_global(threads_match_field::SHARED, py::stored_global<list<Y*>>(list<Y*>::to_fill()));
 
     threads_match_field::main();  SNK_CHECK(55);
 }

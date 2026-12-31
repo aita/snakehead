@@ -227,7 +227,7 @@ str timedelta::repr_()
     SNK_LIB_FRAME(str);
 
     py::Unrooted unrooted_;
-    list<str> args;  SNK_ROOTS_IN(py::ctx(), this, args);
+    list<str> args = list<str>::to_fill();  SNK_ROOTS_IN(py::ctx(), this, args);
     if (this->_days != 0) {
         // L844: args.append(f"days={self._days}")
         str value_1 = py::format("days=", this->_days);  SNK_CHECK(844);
@@ -3640,7 +3640,7 @@ str _wrap_strftime(str format, Int year, Int month, Int day, Int hour, Int minut
 {
     SNK_LIB_FRAME(str);
 
-    list<str> new_;
+    list<str> new_ = list<str>::to_fill();
     std::int64_t i = 0;
     std::int64_t n = py::len(format).value();
             SNK_ROOTS_IN(py::ctx(), format, year, month, day, hour, minute, second, microsecond,
@@ -3756,7 +3756,7 @@ str _strftime(str format, Int year, Int month, Int day, Int hour, Int minute, In
     std::int64_t hour12 = py::own::mod<1>(hour + 11, Int(12)).value() + 1;
     auto held = ::snk::datetime::_iso_week(ordinal, year);  SNK_KEEP(held);
     auto& [iso_year, week] = held;  SNK_CHECK(378);
-    list<str> out_;  SNK_KEEP(out_);
+    list<str> out_ = list<str>::to_fill();  SNK_KEEP(out_);
     std::int64_t i = 0;
     std::int64_t n = py::len(format).value();
     while (i < n) {  SNK_GC_POLL(382);
@@ -3785,7 +3785,7 @@ str _strftime(str format, Int year, Int month, Int day, Int hour, Int minute, In
         while (i < n && py::text_has("0123456789", format.code_unchecked(i)) && width < 1000000) {
                     SNK_GC_POLL(402);
             // L403: width = width * 10 + ord(format[i]) - ord("0")
-            Int tmp_1 = py::ord(format.unchecked(i));  SNK_CHECK(403);
+            Int tmp_1 = py::ord_code(format.code_unchecked(i));  SNK_CHECK(403);
             Int tmp_2 = py::own::add<1>(width * 10, tmp_1);
             Int tmp_3 = py::ord("0");  SNK_CHECK(403);
             width = py::own::sub<1>(tmp_2, tmp_3);  SNK_KEEP(width);

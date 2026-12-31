@@ -207,7 +207,7 @@ void rounds()
                 5e-324, 1.7976931348623157e308, 1e16 + 2.0};  SNK_KEEP(held);
         for (double x : held) {  SNK_GC_POLL(71);
             // L72: print([repr(round(x, n)) for n in [-309, -2, -1, 0, 1, 2, 3, 10, 22, 323, 324]])
-            list<str> comp;  SNK_KEEP(comp);
+            list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
             {
                 auto&& held_2 = [] {
                     static constexpr std::int32_t snk_rows_[] = {

@@ -40,9 +40,9 @@ SNK_SMALL void Node::init_(Int v)
 // L16: def __init__(self) -> None:
 SNK_SMALL void Box::init_()
 {
-    SNK_DEF("__init__", 16, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 16, void);
 
-    py::store(this, this->held, py::stored<list<Node*>>(this, list<Node*>()));  SNK_GC();
+    py::store(this, this->held, py::stored<list<Node*>>(this, list<Node*>::to_fill()));
 }
 
 // L39: def wait(self) -> None:
@@ -130,7 +130,7 @@ list<Node*> make(Int n, Int base)
 {
     SNK_DEF("make", 27, list<Node*>);
 
-    list<Node*> comp;
+    list<Node*> comp = list<Node*>::to_fill();
     // L28: [Node(base + i) for i in range(n)]
     Int i_from_1 = Int(0);
     Int i_to_1 = n;
@@ -381,7 +381,7 @@ void main()
     Waits* waits = waits_obj.make();  SNK_KEEP(waits); SNK_GC();
     Spins* spins = py::init(spins_obj.make());  SNK_KEEP(spins); SNK_GC();
     Above* above = above_obj.make();  SNK_KEEP(above); SNK_GC();
-    list<str> bad;  SNK_KEEP(bad);
+    list<str> bad = list<str>::to_fill();  SNK_KEEP(bad);
     for (std::int64_t r = 0; r < 2; ) {  SNK_GC_POLL(175);
         const std::int64_t r_end_1 = py::range_block_end(r, 2, 1);
         for (; r < r_end_1; r++) {  SNK_GC();
@@ -459,12 +459,11 @@ void snk_h_top()
     py::store_global(threads_roots::ROUNDS, 12);
     // L23: BOX = Box()
     Box* box_1 = py::init_rooted(py::make<Box>());  SNK_KEEP(box_1); SNK_CHECK_GC(23);
-    py::store_global(threads_roots::BOX, py::stored_own_global<Box*>(box_1));
-            SNK_DROP(box_1); SNK_CHECK(23);
-    py::store_global(threads_roots::EMPTY, py::stored_own_global<list<Node*>>(list<Node*>()));
-            SNK_GC();
+    py::store_global(threads_roots::BOX, py::stored_own_global<Box*>(box_1));  SNK_CHECK(23);
+    py::store_global(threads_roots::EMPTY,
+            py::stored_own_global<list<Node*>>(list<Node*>::to_fill()));
 
-    py::store_global(threads_roots::SHARED, py::stored_global<list<Box*>>(list<Box*>()));  SNK_GC();
+    py::store_global(threads_roots::SHARED, py::stored_global<list<Box*>>(list<Box*>::to_fill()));
 }
 
 // The module's initialisation (threads_roots.py's top): it runs once, at the first import of the

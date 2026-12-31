@@ -404,7 +404,7 @@ void main()
             SNK_CHECK(146);
     py::print(grown_1);  SNK_CHECK_GC(146);
     // L147: print(list(lines(4)), total([1, 2]), total(["a"]))
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     str elt;  SNK_KEEP(elt);
     opt_concat::lines* lines_1 = py::make<opt_concat::lines>(4);  SNK_KEEP(lines_1);
     while (lines_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(147);
@@ -521,7 +521,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    opt_concat::LOG = py::stored_global<list<str>>(list<str>());  SNK_GC();
+    opt_concat::LOG = py::stored_global<list<str>>(list<str>::to_fill());
 
     opt_concat::HEAD = py::stored_global<str>(py::format("== ", 6 * 7, " head =="));  SNK_GC();
 }

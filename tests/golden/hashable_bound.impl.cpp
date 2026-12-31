@@ -124,7 +124,7 @@ void snk_h_top()
             SNK_KEEP(unique_1); SNK_CHECK_GC(102);
     list<str> unique_2 = hashable_bound::unique<str>(list<str>{"a", "b", "a"});
             SNK_KEEP(unique_2); SNK_CHECK(103);
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     snk_h_type_V* v_1 = py::init_rooted(py::make<snk_h_type_V>(), 1);
             SNK_KEEP(v_1); SNK_CHECK_GC(104);
     snk_h_type_V* v_2 = py::init_rooted(py::make<snk_h_type_V>(), 2);

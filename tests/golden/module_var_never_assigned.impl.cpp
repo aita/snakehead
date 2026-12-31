@@ -140,7 +140,7 @@ void snk_h_top()
     }
             SNK_ROOTS((py::shadow::ErasedWide) held, (fn<Int()>) f_item_1);
     while (false) {  SNK_GC_POLL(10);
-        module_var_never_assigned::names = py::stored_global<list<str>>(list<str>());
+        module_var_never_assigned::names = py::stored_global<list<str>>(list<str>::to_fill());
         module_var_never_assigned::snk_h_set_names = true;
     }
     if (true) {

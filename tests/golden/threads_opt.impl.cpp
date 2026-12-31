@@ -234,7 +234,8 @@ void reads(Counter* c, list<Int> out_, Int k)
                 }
             }
             if (!seen_of_comp) {
-                max_of_comp = py::list_max(list<Int>());  SNK_KEEP(max_of_comp); SNK_CHECK(52);
+                max_of_comp = py::list_max(list<Int>::to_fill());
+                        SNK_KEEP(max_of_comp); SNK_CHECK(52);
             }
             Int tmp_1 = sum_of_comp + max_of_comp;  SNK_KEEP(tmp_1);
             std::int64_t len_of_comp = 0;
@@ -288,7 +289,8 @@ void main()
 
     Counter* c = py::init_rooted(py::make<Counter>());  SNK_KEEP(c); SNK_CHECK_GC(58);
     list<Int> out_ = list<Int>::filled(4, 0);  SNK_KEEP(out_); SNK_GC();
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp);
     for (std::int64_t ZuZu60_14 = 0; ZuZu60_14 < 4; ) {  SNK_GC_POLL(60);
         const std::int64_t ZuZu60_14_end_1 = py::range_block_end(ZuZu60_14, 4, 1);
         for (; ZuZu60_14 < ZuZu60_14_end_1; ZuZu60_14++) {  SNK_GC();
@@ -305,7 +307,8 @@ void main()
     }
     list<::snk::threading::Thread*> threads = comp;  SNK_KEEP(threads); SNK_DROP(comp);
     // L61: threads += [Thread(target=own, args=(k, 400)) for k in range(4)]
-    list<::snk::threading::Thread*> comp_2;  SNK_KEEP(comp_2);
+    list<::snk::threading::Thread*> comp_2 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_2);
     for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(61);
         const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
@@ -319,7 +322,8 @@ void main()
     }
     threads += comp_2;  SNK_KEEP(threads); SNK_DROP(comp_2); SNK_GC();
     // L62: threads += [Thread(target=reads, args=(c, out, k)) for k in range(4)]
-    list<::snk::threading::Thread*> comp_3;  SNK_KEEP(comp_3);
+    list<::snk::threading::Thread*> comp_3 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_3);
     for (std::int64_t k_2 = 0; k_2 < 4; ) {  SNK_GC_POLL(62);
         const std::int64_t k_end_1_2 = py::range_block_end(k_2, 4, 1);
         for (; k_2 < k_end_1_2; k_2++) {  SNK_GC();
@@ -349,7 +353,7 @@ void main()
     list<std::pair<str, Int>> snk_u_1 =
             py::sorted(py::load_global(threads_opt::TOTALS).items_view().list(), false);
             SNK_KEEP(snk_u_1); SNK_GC();
-    list<double> comp_4;  SNK_KEEP(comp_4);
+    list<double> comp_4 = list<double>::to_fill();  SNK_KEEP(comp_4);
     py::ListNote comp_own_1 = comp_4.look();
     {
         auto held = list<str>{"a", "b", "c"};  SNK_KEEP(held);

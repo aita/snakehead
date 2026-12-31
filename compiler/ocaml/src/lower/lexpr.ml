@@ -1306,11 +1306,12 @@ let only_compared (x : expr) (with_ : expr) =
   match (x.e, with_.e) with
   | Index ({ ty = TStr; _ }, _), Str s when code_point_literal s <> None && Semantic.Effects.op_tested x -> An.Phys.replace compared_codes x ()
   | _ -> ()
-(* ... or looked for in a literal (builtin_call's Contains) *)
+(* ... or looked for in a literal (builtin_call's Contains), or given to ord() *)
 let only_looked_for (callee : callee) (args : expr list) =
   match (callee, args) with
   | Builtin { bk = Contains _; _ }, [ { e = Str s; _ }; ({ e = Index ({ ty = TStr; _ }, _); _ } as x) ]
     when (not (String.contains s '\000')) && Semantic.Effects.op_tested x -> An.Phys.replace compared_codes x ()
+  | Builtin { bk = Ord; _ }, [ ({ e = Index ({ ty = TStr; _ }, _); _ } as x) ] when Semantic.Effects.op_tested x -> An.Phys.replace compared_codes x ()
   | _ -> ()
 
 (* s[i] of a str, lowered to [c], as the code point it is (snakehead::str::code_at): where it is
@@ -1352,6 +1353,11 @@ let builtin_call ?(site = fun _ -> None) (e : expr) (b : builtin) (args : expr l
     | _ -> cargs in
   let first_ty = match args with a :: _ -> a.ty | [] -> TNone in
   match (b.info.bcall, b.bk) with
+  | CFunc ("snakehead::ord" as f), Ord ->
+    (* ord(s[i]): the code point, no str made of s[i] *)
+    (match (args, cargs) with
+     | [ x ], [ c ] -> (match code_of_index x c with Some c -> C.Call (C.Id "snakehead::ord_code", [ c ]) | None -> C.Call (C.Id f, [ c ]))
+     | _ -> C.Call (C.Id f, cargs))
   | CFunc n, _ when String.starts_with ~prefix:"snakehead::overload_" n ->
     (* an overloaded function's result as its chosen overload gives it (SPEC.md 4.3 row 12): the
        function's name and the types, for the TypeError's text *)
@@ -1641,8 +1647,8 @@ let assigned_test fx (v : var) =
 (* An expression inside another: the statements that must run first, its C++ and its int kind.
    Whether there are statements is Semantic.Cpp_shape.needs_pre, which the restrictions read:
    the two must agree. *)
-(* [] of dynamic values, which is appended to soon: list<T>::to_fill *)
-let to_fill (e : expr) = e.e = ListLit [] && e.ty = TList TAny
+(* [], which is appended to soon: list<T>::to_fill *)
+let to_fill (e : expr) = e.e = ListLit [] && (match e.ty with TList _ -> true | _ -> false)
 
 let rec lexpr_k fx sx ?text (e : expr) : C.stmt list * C.expr * ik =
   let e = Option.value (number_operation e) ~default:e in

@@ -146,13 +146,13 @@ void snk_h_top()
 
     dynamic_lambda_defaults::x = py::stored_global<Any>(py::dyn::unbound());
     dynamic_lambda_defaults::snk_h_set_x = false;
+    dynamic_lambda_defaults::log = py::stored_global<list<Int>>(list<Int>::to_fill());
             SNK_ROOTS((Int) t_1, (Any) tmp_1, (Any) held6, (Int) held6_2, (list<Int>) held6_3,
                     (Any) tmp_2, (Any) call_1, (Int) t_2, (Any) tmp_4, (Any) call_2,
                     (py::dyn::Loop) loop_1, (Int) t_3, (Any) tmp_5, (Any) tmp_6, (Any) x_1,
                     (Any) tmp_7, (Any) held10, (Any) x_2, (Any) tmp_8, (Any) held10_2);
-    dynamic_lambda_defaults::log = py::stored_global<list<Int>>(list<Int>());  SNK_GC();
     // L6: t(1)
-    Int t_1 = dynamic_lambda_defaults::t(1);  SNK_KEEP(t_1);
+    Int t_1 = dynamic_lambda_defaults::t(1);  SNK_KEEP(t_1); SNK_GC();
     dynamic_lambda_defaults::snk_u_Zudyndef_Zusnk_lambda_6_11Zd_k = py::stored_global<Int>(t_1);
     // L6: print(call(lambda *a, k=t(1): (a, k), 5), t(2), log)
     Any tmp_1 =

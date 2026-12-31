@@ -2449,22 +2449,22 @@ l 2271 2271
 2631 994 if _text_mode(encoding, errors, text, universal_newlines):
 2640 995 return _snk_class_Popen_str(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
 2652 997 return _snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
-2675 1166 def call(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPath | None = None,
-2693 1181 _checked(stdout, startupinfo, creationflags)
-2694 1182 _text_mode(encoding, errors, text, universal_newlines)
-2709 1183 with _snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
-2717 1185 try:
-2719 1186 return p.wait(timeout)
-l 2718 2722
-2724 1188 p.kill()
-2726 1190 raise
-l 2723 2727
-2728 1185 try:
-l 2715 2730
-2731 1183 with _snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
-2735 8 """Subprocesses with accessible I/O streams
-2740 48 import os
-2745 8 """Subprocesses with accessible I/O streams
+2676 1166 def call(args: _Command | os.PathLike[str], bufsize: int = -1, executable: StrPath | None = None,
+2694 1181 _checked(stdout, startupinfo, creationflags)
+2695 1182 _text_mode(encoding, errors, text, universal_newlines)
+2710 1183 with _snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
+2718 1185 try:
+2720 1186 return p.wait(timeout)
+l 2719 2723
+2725 1188 p.kill()
+2727 1190 raise
+l 2724 2728
+2729 1185 try:
+l 2716 2731
+2732 1183 with _snk_class_Popen_bytes(args, bufsize, executable, stdin, stdout, stderr, close_fds, shell, cwd, env, restore_signals,
+2736 8 """Subprocesses with accessible I/O streams
+2741 48 import os
+2746 8 """Subprocesses with accessible I/O streams
 file some_systems.cppm some_systems.py
 29 31 class Runner:
 file some_systems.impl.cpp some_systems.py

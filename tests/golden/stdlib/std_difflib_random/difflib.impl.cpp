@@ -2785,7 +2785,7 @@ bool _line_iterator::snk_h_step(Any& out)
                 py::dyn::callmethod(site_append_2, tmp_2, {tmp_3});  SNK_LEAVE_PASS();
             }
             // L1532: s = ''.join([line[0] for line in lines])
-            snk_h_comp_1532_20 = list<str>();
+            snk_h_comp_1532_20 = list<str>::to_fill();
             loop_1 = py::dyn::loop(lines);  SNK_LEAVE_PASS();
             while (loop_1.next(snk_h_v_line_1532_20)) {
                 tmp_4 = py::dyn::getitem(snk_h_v_line_1532_20, py::box(Int(0)));  SNK_LEAVE_PASS();
@@ -7660,7 +7660,7 @@ list<str> get_close_matches(str word, Any possibilities, Int n, double cutoff)
             SNK_CHECK(819);
     result = py::dyn::getslice(tmp_9, Any(), py::box(n), Any());
             SNK_KEEP(result); SNK_DROP(n, tmp_9); SNK_CHECK(819);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     Any item821_18;  SNK_KEEP(item821_18);
     // L821: [x for score, x in result]
     py::dyn::Loop loop_2 = py::dyn::loop(result);
@@ -7691,7 +7691,7 @@ Any _keep_original_ws(Any s, Any tag_s)
     //           c if tag_c == " " and c.isspace() else tag_c
     //           for c, tag_c in zip(s, tag_s)
     //       )
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     bool part_running = false;
             SNK_ROOTS_IN(py::ctx(), s, tag_s, comp, (Any) item828_12, (Any) tmp_1,
                     (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held);
@@ -8305,7 +8305,7 @@ Any _charrefs(Any text, Any charset)
         }
     }
     // L1792: return ''.join([c if ord(c) < limit else f'&#{ord(c)};' for c in text])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     Any c;  SNK_KEEP(c);
     py::dyn::Loop loop_1 = py::dyn::loop(text);  SNK_KEEP(loop_1); SNK_CHECK(1792);
     while (loop_1.next(c)) {  SNK_KEEP(c);

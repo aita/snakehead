@@ -117,7 +117,7 @@ str Template::_substitute(dict<str, str> mapping, bool safe)
 {
     SNK_LIB_FRAME(str);
 
-    list<str> out_;
+    list<str> out_ = list<str>::to_fill();
     Int i = 0;
     std::int64_t n = py::len(this->template_).value();
             SNK_ROOTS_IN(py::ctx(), this, mapping, out_, i, (Int) j, (py::shadow::ErasedWide) held);
@@ -221,7 +221,7 @@ list<str> Template::get_identifiers()
 {
     SNK_LIB_FRAME(list<str>);
 
-    list<str> ids;
+    list<str> ids = list<str>::to_fill();
     Int i = 0;
     std::int64_t n = py::len(this->template_).value();
             SNK_ROOTS_IN(py::ctx(), this, ids, (Int) j, (py::shadow::ErasedWide) held);

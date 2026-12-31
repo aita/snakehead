@@ -101,9 +101,9 @@ void main()
         err = e;  SNK_KEEP(err);
     } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
     py::print(py::id_of(err) == py::id_of(err));  SNK_DROP(err); SNK_GC();
-    list<Node*> below;  SNK_KEEP(below);
+    list<Node*> below = list<Node*>::to_fill();  SNK_KEEP(below);
     id_identity::fill(below, 300);  SNK_CHECK(39);
-    list<Node*> keep;  SNK_KEEP(keep);
+    list<Node*> keep = list<Node*>::to_fill();  SNK_KEEP(keep);
     id_identity::fill(keep, 50);  SNK_CHECK(41);
     list<Int> comp = list<Int>::with_room(py::room_of(keep));  SNK_KEEP(comp);
     for (Node* x : keep) {  SNK_KEEP(x); SNK_GC_POLL(42);
@@ -115,7 +115,7 @@ void main()
     for (std::int64_t i = 0; i < 300; ) {  SNK_GC_POLL(45);
         const std::int64_t i_end_1 = py::range_block_end(i, 300, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
-            list<Node*> comp_2;  SNK_KEEP(comp_2);
+            list<Node*> comp_2 = list<Node*>::to_fill();  SNK_KEEP(comp_2);
             for (std::int64_t j = 0; j < py::mod64(i, 40); ) {  SNK_GC_POLL(46);
                 const std::int64_t j_end_1 = py::range_block_end(j, py::mod64(i, 40), 1);
                 for (; j < j_end_1; j++) {  SNK_GC();

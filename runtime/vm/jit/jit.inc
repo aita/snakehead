@@ -564,10 +564,9 @@ JH(h_more)
     case PARSEF: v = wf(parse_float(as_str(R[b]))); break;
     case FIXED: v = of_str(str(std::string_view(fixed(R[b].f, static_cast<int>(c))))); break;
     case NEWLIST: {
-        Object* l = new_list(ip[1]);
+        Object* l = new_list(ip[1], c);
         if (l->type == &ListObject<Word>::gc_type && c != 0) {
             auto& items = static_cast<ListObject<Word>*>(l)->items;
-            items.reserve(c);
             items.insert(items.end(), R + b, R + b + c);
         } else {
             for (std::uint32_t i = 0; i < c; i++)

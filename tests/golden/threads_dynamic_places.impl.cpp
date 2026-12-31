@@ -210,7 +210,8 @@ void main()
     // L72: out = [0] * len(makers)
     list<Int> value_1 = list<Int>::filled(py::len(makers), 0);  SNK_KEEP(value_1); SNK_CHECK_GC(72);
     out_ = py::dyn::box_copy(value_1);  SNK_KEEP(out_); SNK_DROP(value_1); SNK_CHECK_GC(72);
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp);
     std::int64_t count73_75 = 0;
     for (Any counted73_75 : makers) {  SNK_KEEP(counted73_75); SNK_GC_POLL(73);
         auto held = std::pair<Int, Any>{count73_75, counted73_75};  SNK_KEEP(held);

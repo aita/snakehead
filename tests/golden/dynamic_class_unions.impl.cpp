@@ -1442,7 +1442,9 @@ void main()
             SNK_DROP(print_arg2_2, print_arg3, print_arg3_2, print_arg4, value_1, value_3);
     // L152: print([colour(n) for n in range(4)])
     list<std::tuple<std::variant<double, Int>, std::variant<double, Int>,
-            std::variant<double, Int>>> comp_6;  SNK_KEEP(comp_6);
+            std::variant<double, Int>>> comp_6 =
+            list<std::tuple<std::variant<double, Int>, std::variant<double, Int>,
+            std::variant<double, Int>>>::to_fill();  SNK_KEEP(comp_6);
     for (std::int64_t n = 0; n < 4; ) {  SNK_GC_POLL(152);
         const std::int64_t n_end_1 = py::range_block_end(n, 4, 1);
         for (; n < n_end_1; n++) {  SNK_GC();

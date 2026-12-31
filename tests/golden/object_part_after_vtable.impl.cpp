@@ -140,7 +140,7 @@ list<str> names(Point* p)
 {
     SNK_DEF("names", 51, list<str>);
 
-    list<str> out_;
+    list<str> out_ = list<str>::to_fill();
             SNK_ROOTS(out_, (dict<str, Any>) tmp_1, (py::shadow::ErasedWide) held,
                     (py::shadow::ErasedWide) held_2);
     // L53: for k, v in vars(p).items():
@@ -162,7 +162,7 @@ void main()
 {
     SNK_DEF("main", 58, void);
 
-    list<Labelled*> kept;
+    list<Labelled*> kept = list<Labelled*>::to_fill();
     list<Shape*> shapes{py::init(py::make<Shape>(), 0)};
             SNK_ROOTS(kept, shapes, (str) tmp_1, (list<str>) names_1, (str) tmp_2,
                     (list<str>) names_2, (Labelled*) s, (Any) label, (str) tmp_3,

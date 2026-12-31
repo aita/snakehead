@@ -52,7 +52,7 @@ Int digest(set<Int> s)
     //          h = (h * 31 + ord(c)) % 1000000007
     str tmp_1 = str(repr_text(s));  SNK_KEEP(tmp_1); SNK_DROP(s); SNK_CHECK_GC(15);
     {
-        auto&& held = tmp_1.chars();  SNK_KEEP(held); SNK_GC();
+        auto&& held = tmp_1.each_char();  SNK_KEEP(held); SNK_GC();
         for (str c : held) {  SNK_KEEP(c); SNK_GC_POLL(15);
             // L16: h = (h * 31 + ord(c)) % 1000000007
             Int tmp_2 = py::ord(c);  SNK_CHECK(16);

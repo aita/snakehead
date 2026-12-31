@@ -135,7 +135,8 @@ void main()
             (Int) sum_of_comp, (Cell*) c, (Int) sum_of_comp_2, (Cell*) c_2);
 
     list<Cell*> xs = list<Cell*>::filled(64, nullptr);  SNK_KEEP(xs); SNK_GC();
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp);
     for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(23);
         const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
         for (; k < k_end_1; k++) {  SNK_GC();

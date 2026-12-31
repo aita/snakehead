@@ -342,7 +342,7 @@ void snk_h_top()
     py::print_in_turn(held15, held15_2, held15_3, held15_4, held15_5, held15_6, held15_7, held15_8,
             held15_9, held15_10);  SNK_CHECK_GC(15);
     // L17: print([of(o) for o in (P(), Q(), R())])
-    list<std::pair<Int, Int>> comp;  SNK_KEEP(comp);
+    list<std::pair<Int, Int>> comp = list<std::pair<Int, Int>>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<P*>{py::make<P>(), py::make<Q>(), py::make<R>()};  SNK_KEEP(held);
         for (P* o : held) {  SNK_KEEP(o); SNK_GC_POLL(17);

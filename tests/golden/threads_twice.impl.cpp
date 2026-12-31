@@ -35,11 +35,12 @@ constexpr const char* snk_file_ = "threads_twice.py";
 // L11: def __init__(self) -> None:
 SNK_SMALL void Box::init_()
 {
-    SNK_DEF("__init__", 11, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 11, void);
 
-    py::store(this, this->words, py::stored<list<str>>(this, list<str>()));  SNK_GC();
-    py::store(this, this->nums, py::stored<list<Int>>(this, list<Int>()));  SNK_GC();
-    py::store(this, this->floats, py::stored<list<double>>(this, list<double>()));  SNK_GC();
+    py::store(this, this->words, py::stored<list<str>>(this, list<str>::to_fill()));
+    py::store(this, this->nums, py::stored<list<Int>>(this, list<Int>::to_fill()));
+    py::store(this, this->floats, py::stored<list<double>>(this, list<double>::to_fill()));
+            SNK_ROOTS(this);
     py::store(this, this->raw, py::stored<bytearray>(this, bytearray()));  SNK_GC();
     py::store(this->stop, false);
     py::store(this, this->began, py::init_rooted(py::make<::snk::threading::Event>()));  SNK_GC();
@@ -769,7 +770,8 @@ void main()
     bytearray top = py::load_global(threads_twice::RAW);  SNK_KEEP(top);
     // L154: ts = [Thread(target=grow, args=(BOX, 1000)) for _ in range(3)] +
     //         [Thread(target=grow_global, args=(1000,)) for _ in range(3)]
-    list<::snk::threading::Thread*> comp_2;  SNK_KEEP(comp_2);
+    list<::snk::threading::Thread*> comp_2 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_2);
     for (std::int64_t ZuZu154_9 = 0; ZuZu154_9 < 3; ) {  SNK_GC_POLL(154);
         const std::int64_t ZuZu154_9_end_1 = py::range_block_end(ZuZu154_9, 3, 1);
         for (; ZuZu154_9 < ZuZu154_9_end_1; ZuZu154_9++) {  SNK_GC();
@@ -781,7 +783,8 @@ void main()
             comp_2.append(thread_2);
         }
     }
-    list<::snk::threading::Thread*> comp_3;  SNK_KEEP(comp_3);
+    list<::snk::threading::Thread*> comp_3 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_3);
     for (std::int64_t ZuZu154_69 = 0; ZuZu154_69 < 3; ) {  SNK_GC_POLL(154);
         const std::int64_t ZuZu154_69_end_1 = py::range_block_end(ZuZu154_69, 3, 1);
         for (; ZuZu154_69 < ZuZu154_69_end_1; ZuZu154_69++) {  SNK_GC();
@@ -807,7 +810,7 @@ void main()
             py::len(py::load_global(threads_twice::RAW)), py::len(top));
             SNK_DROP(alias, top); SNK_GC();
 
-    list<Key*> comp_4;  SNK_KEEP(comp_4);
+    list<Key*> comp_4 = list<Key*>::to_fill();  SNK_KEEP(comp_4);
 
     for (std::int64_t ZuZu161_11 = 0; ZuZu161_11 < 300; ) {  SNK_GC_POLL(161);
 
@@ -823,12 +826,13 @@ void main()
     dict<Key*, Value*> comp_5;  SNK_KEEP(comp_5);
     list<Key*> tmp_4 = keys.slice(0, 1);  SNK_KEEP(tmp_4); SNK_CHECK_GC(162);
     for (Key* k : tmp_4) {  SNK_KEEP(k); SNK_GC_POLL(162);
-        comp_5.set(k, py::init(py::make<Value>(), list<Int>()));  SNK_CHECK(162);
+        comp_5.set(k, py::init(py::make<Value>(), list<Int>::to_fill()));  SNK_CHECK(162);
     }
             SNK_DROP(tmp_4);
     py::load_global(threads_twice::HELD).append(comp_5);  SNK_DROP(comp_5); SNK_CHECK(162);
     list<list<Key*>> shared{keys};  SNK_KEEP(shared);
-    list<::snk::threading::Thread*> comp_6;  SNK_KEEP(comp_6);
+    list<::snk::threading::Thread*> comp_6 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_6);
     for (std::int64_t ZuZu164_9 = 0; ZuZu164_9 < 3; ) {  SNK_GC_POLL(164);
         const std::int64_t ZuZu164_9_end_1 = py::range_block_end(ZuZu164_9, 3, 1);
         for (; ZuZu164_9 < ZuZu164_9_end_1; ZuZu164_9++) {  SNK_GC();
@@ -874,9 +878,9 @@ void snk_h_top()
             py::stored_own_global<::snk::threading::Lock*>(
             py::init(py::make<::snk::threading::Lock>())));
     py::store_global(threads_twice::SHARES,
-            py::stored_global<list<dict<Key*, Value*>>>(list<dict<Key*, Value*>>()));  SNK_GC();
+            py::stored_global<list<dict<Key*, Value*>>>(list<dict<Key*, Value*>>::to_fill()));
     py::store_global(threads_twice::HELD,
-            py::stored_global<list<dict<Key*, Value*>>>(list<dict<Key*, Value*>>()));  SNK_GC();
+            py::stored_global<list<dict<Key*, Value*>>>(list<dict<Key*, Value*>>::to_fill()));
 }
 
 // The module's initialisation (threads_twice.py's top): it runs once, at the first import of the

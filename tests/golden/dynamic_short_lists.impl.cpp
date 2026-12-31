@@ -446,7 +446,7 @@ void snk_h_top()
     py::print_in_turn(held97, held97_2);  SNK_CHECK_GC(97);
 
     dynamic_short_lists::l = py::stored_global<list<std::variant<B*, Int>>>(
-            list<std::variant<B*, Int>>());  SNK_GC();
+            list<std::variant<B*, Int>>::to_fill());
     dynamic_short_lists::l.append(std::variant<B*, Int>{std::in_place_index<0>,
             py::init(py::make<B>(), 0, dynamic_short_lists::l)});
     // L114: print(all(l), len(l))
@@ -825,7 +825,7 @@ void snk_h_top()
     }
     Any comp_13 = py::dyn::empty_dict();  SNK_KEEP(comp_13); SNK_CHECK(185);
     {
-        auto&& held_12 = str("abca").chars();  SNK_KEEP(held_12); SNK_GC();
+        auto&& held_12 = str("abca").each_char();  SNK_KEEP(held_12); SNK_GC();
         for (str k_3 : held_12) {  SNK_KEEP(k_3); SNK_GC_POLL(185);
             py::dyn::include_item(comp_13, py::box(k_3), py::box(k_3));  SNK_CHECK(185);
         }
@@ -841,7 +841,7 @@ void snk_h_top()
             Int _dyn_n_186_0_1 = dynamic_short_lists::_dyn_n_186_0;  SNK_KEEP(_dyn_n_186_0_1);
             dynamic_short_lists::n = py::stored_global<Any>(py::box(_dyn_n_186_0_1));
             dynamic_short_lists::snk_h_set_n = true;
-            list<Int> comp_14;  SNK_KEEP(comp_14);
+            list<Int> comp_14 = list<Int>::to_fill();  SNK_KEEP(comp_14);
             // L187: [(i * 13 - 20) * (1 if i % 2 else 8) for i in range(n)]
             Int i_from_1_4 = Int(0);  SNK_KEEP(i_from_1_4);
             Any n_4 = dynamic_short_lists::n;  SNK_KEEP(n_4);
@@ -906,7 +906,7 @@ void snk_h_top()
                     SNK_CHECK(188);
             // L189: print(list(set([y % 4 for y in ys])), all(ys), any(ys), tuple(ys) ==
             //         tuple(list(ys)))
-            list<Int> comp_15;  SNK_KEEP(comp_15);
+            list<Int> comp_15 = list<Int>::to_fill();  SNK_KEEP(comp_15);
             list<Int> ys_5 = dynamic_short_lists::ys;  SNK_KEEP(ys_5);
             for (Int y : ys_5) {  SNK_KEEP(y); SNK_GC_POLL(189);
                 comp_15.append(py::small(static_cast<std::int64_t>(y.low_bits() & 3ULL)));
@@ -969,7 +969,7 @@ void snk_h_top()
             SNK_CHECK_GC(190);
     // L191: print([hex(v) + bin(v) + oct(v) for v in (0, 1, -1, 7, 8, 255, -256, 2**61, -(2**61),
     //         2**63, -(2**64))])
-    list<str> comp_18;  SNK_KEEP(comp_18);
+    list<str> comp_18 = list<str>::to_fill();  SNK_KEEP(comp_18);
     {
         auto&& held_13 = list<Int>{0, 1, -1, 7, 8, 255, -256, std::int64_t{2305843009213693952},
                 -std::int64_t{2305843009213693952},

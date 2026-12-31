@@ -191,7 +191,7 @@ Any becomes(Any x, Any n)
 {
     SNK_DEF("becomes", 21, Any);
 
-    list<str> kinds;
+    list<str> kinds = list<str>::to_fill();
     // L24: for _ in range(n):
     //          kinds.append("int" if isinstance(x, int) else "float" if isinstance(x, float) else
     //         "other")
@@ -238,7 +238,7 @@ Any snk_h_ov200_becomes(std::variant<double, Int> x, Int n)
 {
     SNK_DEF("becomes", 21, Any);
 
-    list<str> kinds;
+    list<str> kinds = list<str>::to_fill();
     // L24: for _ in range(n):
     //          kinds.append("int" if isinstance(x, int) else "float" if isinstance(x, float) else
     //         "other")
@@ -285,7 +285,7 @@ Any snk_h_ov250_becomes(double x, Int n)
 {
     SNK_DEF("becomes", 21, Any);
 
-    list<str> kinds;
+    list<str> kinds = list<str>::to_fill();
     // L24: for _ in range(n):
     //          kinds.append("int" if isinstance(x, int) else "float" if isinstance(x, float) else
     //         "other")

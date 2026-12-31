@@ -59,10 +59,10 @@ void snk_h_top()
             // L8: print(repr(prefix), [struct.calcsize(prefix + c) for c in codes])
             str prefix_3 = std_struct::prefix;
             str snk_u = py::repr(prefix_3);  SNK_KEEP(snk_u);
-            list<Int> comp;  SNK_KEEP(comp);
+            list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
             str codes_1 = std_struct::codes;  SNK_KEEP(codes_1);
             {
-                auto&& held_2 = codes_1.chars();  SNK_KEEP(held_2);
+                auto&& held_2 = codes_1.each_char();  SNK_KEEP(held_2);
                 for (str c : held_2) {  SNK_KEEP(c); SNK_GC_POLL(8);
                     str prefix_4 = std_struct::prefix;  SNK_KEEP(prefix_4);
                     Int calcsize_1 = ::snk::struct_::calcsize(
@@ -73,10 +73,10 @@ void snk_h_top()
             }
             py::print(snk_u, comp);  SNK_DROP(comp, snk_u); SNK_CHECK(8);
             // L9: print([struct.calcsize(prefix + "c" + c) for c in codes])
-            list<Int> comp_2;  SNK_KEEP(comp_2);
+            list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
             str codes_2 = std_struct::codes;  SNK_KEEP(codes_2);
             {
-                auto&& held_3 = codes_2.chars();  SNK_KEEP(held_3);
+                auto&& held_3 = codes_2.each_char();  SNK_KEEP(held_3);
                 for (str c_2 : held_3) {  SNK_KEEP(c_2); SNK_GC_POLL(9);
                     str prefix_5 = std_struct::prefix;  SNK_KEEP(prefix_5);
                     Int calcsize_2 = ::snk::struct_::calcsize(
@@ -87,10 +87,10 @@ void snk_h_top()
             }
             py::print(comp_2);  SNK_DROP(comp_2); SNK_CHECK(9);
             // L10: print([struct.calcsize(prefix + "B3" + c + "0" + c) for c in codes])
-            list<Int> comp_3;  SNK_KEEP(comp_3);
+            list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
             str codes_3 = std_struct::codes;  SNK_KEEP(codes_3);
             {
-                auto&& held_4 = codes_3.chars();  SNK_KEEP(held_4);
+                auto&& held_4 = codes_3.each_char();  SNK_KEEP(held_4);
                 for (str c_3 : held_4) {  SNK_KEEP(c_3); SNK_GC_POLL(10);
                     str prefix_6 = std_struct::prefix;  SNK_KEEP(prefix_6);
                     Int calcsize_3 = ::snk::struct_::calcsize(

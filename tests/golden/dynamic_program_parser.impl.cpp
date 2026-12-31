@@ -419,7 +419,7 @@ void snk_h_top()
             py::box(std::pair<Any, Any>{py::box(str("OP")), py::box(str("[-+*/()=]"))}),
             py::box(std::pair<Any, Any>{py::box(str("WS")), py::box(str("\\s+"))})}));  SNK_GC();
     // L9: RX = re.compile("|".join(f"(?P<{n}>{p})" for n, p in SPEC))
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     bool part_running = false;
     SNK_TRY {
         Any item9_49;  SNK_KEEP(item9_49);
@@ -504,7 +504,7 @@ void snk_h_top()
         }
     }
     // L29: print(list(Lexer("a = 1")))
-    list<Token*> comp_2;  SNK_KEEP(comp_2);
+    list<Token*> comp_2 = list<Token*>::to_fill();  SNK_KEEP(comp_2);
     Token* elt = nullptr;
     dynamic_program_parser::Lexer_ZuZuiter_Zu* Lexer_iter_1 =
             py::make<dynamic_program_parser::Lexer_ZuZuiter_Zu>(

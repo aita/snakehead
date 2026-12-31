@@ -31,7 +31,7 @@ str digest(Any value)
 {
     SNK_DEF("digest", 7, str);
 
-    list<bytes> comp;
+    list<bytes> comp = list<bytes>::to_fill();
             SNK_ROOTS(value, comp, (py::shadow::ErasedWide) held, (Optional<Int>) p,
                     (list<bytes>) streams, (bytes) s, (bytes) dumps_2, (bytes) item_1,
                     (list<str>) comp_2, (bytes) s_2, (Int) tmp_1, (Int) tmp_2);

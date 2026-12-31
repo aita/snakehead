@@ -710,6 +710,16 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let sx' = { sx with loop = Some lp; crossed = false } in
     let pre, cl = lexpr fx sx l in
     let cl = match asked fx l with Some own -> C.Call (C.Dot (cl, "each_asked"), [ C.Id own ]) | None -> cl in
+    (* for c in s: each str made as the loop comes to it, no list of them first (str::each_char). A generator
+       keeps the list, whose iterator its next() resumes. *)
+    let rec one_at_a_time = function
+      | C.Lined (k, c) -> Option.map (fun c -> C.Lined (k, c)) (one_at_a_time c)
+      | C.Call (C.Dot (s, "chars"), []) -> Some (C.Call (C.Dot (s, "each_char"), []))
+      | _ -> None in
+    let cl = match l.e with
+      | Call (Builtin { bk = Runtime; info = { bcall = CMethod "chars"; _ }; _ }, [ { ty = TStr; _ } ], _) when fx.gen = None ->
+        Option.value (one_at_a_time cl) ~default:cl
+      | _ -> cl in
     (* a dict that may change meanwhile: the loop ends with the RuntimeError pending, tested after it *)
     let after = if Semantic.Effects.loop_may_change l b then [ check_stmt fx sx ] else [] in
     let header = Hashtbl.find_opt fx.place.decisions v.vid = Some (An.Header s.id) in

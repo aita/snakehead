@@ -108,7 +108,7 @@ void heaps()
 {
     SNK_DEF("heaps", 31, void);
 
-    list<Int> h;
+    list<Int> h = list<Int>::to_fill();
             SNK_ROOTS(h, (py::shadow::ErasedWide) held, (Int) x, (Int) heappushpop_1, (Int) t,
                     (list<std::pair<double, str>>) k, (std::pair<double, str>) item_1,
                     (std::pair<double, str>) heappop_2, (list<str>) s);

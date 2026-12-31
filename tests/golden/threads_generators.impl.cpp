@@ -97,7 +97,7 @@ Int churn(Int k)
 {
     SNK_DEF("churn", 18, Int);
 
-    list<list<Int>> xs;
+    list<list<Int>> xs = list<list<Int>>::to_fill();
     py::ListNote xs_own_1 = xs.look();
     // L20: for i in range(k):
     //          xs.append([i])
@@ -188,11 +188,11 @@ void main()
             (Iterator<Int>*) g);
 
     py::stack<Holder> holder_obj;  SNK_KEEP(holder_obj);
-    list<Iterator<Int>*> box;  SNK_KEEP(box);
-    list<Iterator<Int>*> back;  SNK_KEEP(back);
+    list<Iterator<Int>*> box = list<Iterator<Int>*>::to_fill();  SNK_KEEP(box);
+    list<Iterator<Int>*> back = list<Iterator<Int>*>::to_fill();  SNK_KEEP(back);
     Holder* h = py::init(py::make<Holder>());  SNK_KEEP(h);
     Holder* h2 = py::init(holder_obj.make());  SNK_KEEP(h2); SNK_GC();
-    list<Int> out_;  SNK_KEEP(out_);
+    list<Int> out_ = list<Int>::to_fill();  SNK_KEEP(out_);
     auto held = std::pair<::snk::threading::Event*, ::snk::threading::Event*>{
             py::init_rooted(py::make<::snk::threading::Event>()),
             py::init_rooted(py::make<::snk::threading::Event>())};  SNK_KEEP(held); SNK_GC();
@@ -207,7 +207,7 @@ void main()
             Optional<str>{py::nothing}, "make");  SNK_KEEP(t); SNK_DROP(_call6_1); SNK_CHECK_GC(47);
     t->start();  SNK_CHECK(48);
     made->wait(Optional<double>{py::nothing});  SNK_CHECK(49);
-    list<Iterator<Int>*> comp;  SNK_KEEP(comp);
+    list<Iterator<Int>*> comp = list<Iterator<Int>*>::to_fill();  SNK_KEEP(comp);
     py::ListNote comp_own_1 = comp.look();
     py::ListNote box_own_1 = box.look();
     for (std::int64_t ZuZu50_11 = 0; ZuZu50_11 < 4; ZuZu50_11++) {  SNK_GC();

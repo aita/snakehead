@@ -41,7 +41,7 @@ void main()
             (Int) tmp_6, (Int) item_4, (Int) tmp_7, (Int) item_5);
 
     py::stack<Node> node_obj;  SNK_KEEP(node_obj);
-    list<Node*> xs;  SNK_KEEP(xs);
+    list<Node*> xs = list<Node*>::to_fill();  SNK_KEEP(xs);
     for (std::int64_t i = 0; i < 100; ) {  SNK_GC_POLL(12);
         const std::int64_t i_end_1 = py::range_block_end(i, 100, 1);
         for (; i < i_end_1; i++) {  SNK_GC();

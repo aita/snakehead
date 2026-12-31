@@ -189,7 +189,7 @@ void snk_h_top()
                 SNK_DROP(print_arg0_2); SNK_CHECK_GC(86);
     } SNK_END_TRY
     // L87: print([f.name for f in reflect.fields(r)])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     list<py::reflect::FieldInfo*> tmp_1 = py::reflect::fields(reflect_properties::r);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(87);
     for (py::reflect::FieldInfo* f : tmp_1) {  SNK_KEEP(f); SNK_GC_POLL(87);

@@ -36,7 +36,7 @@ Tally* tally(str name, Int n)
     SNK_DEF("tally", 13, Tally*);
 
     // L14: return Tally(name + " done", [i * i for i in range(n)])
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     Int i_from_1 = Int(0);
     Int i_to_1 = n;
     std::int64_t i_a_1 = 0;
@@ -93,7 +93,7 @@ Int churn(Int n)
     for (std::int64_t turn = 0; turn < 3; ) {  SNK_GC_POLL(27);
         const std::int64_t turn_end_1 = py::range_block_end(turn, 3, 1);
         for (; turn < turn_end_1; turn++) {  SNK_GC();
-            list<list<str>> comp;  SNK_KEEP(comp);
+            list<list<str>> comp = list<list<str>>::to_fill();  SNK_KEEP(comp);
             // L28: [[str(i), str(i * turn)] for i in range(n)]
             Int i_from_1 = Int(0);
             Int i_to_1 = n;
@@ -141,7 +141,7 @@ void main()
     py::Executor* executor = py::make_executor(1);  SNK_KEEP(executor); SNK_CHECK_GC(35);
     SNK_TRY {
         py::Executor* ex = executor;  SNK_KEEP(ex);
-        list<py::Future<Tally*>*> comp;  SNK_KEEP(comp);
+        list<py::Future<Tally*>*> comp = list<py::Future<Tally*>*>::to_fill();  SNK_KEEP(comp);
         for (std::int64_t i = 0; i < 20; i++) {  SNK_GC();
             // L36: [ex.submit(tally, f"job {i}", 5 + i) for i in range(20)]
             py::Future<Tally*>* tmp_1 = py::submit_job(ex,
@@ -150,7 +150,7 @@ void main()
             comp.append(tmp_1);
         }
         list<py::Future<Tally*>*> tallies = comp;  SNK_KEEP(tallies);
-        list<py::Future<str>*> comp_2;  SNK_KEEP(comp_2);
+        list<py::Future<str>*> comp_2 = list<py::Future<str>*>::to_fill();  SNK_KEEP(comp_2);
         for (std::int64_t i_2 = 0; i_2 < 20; i_2++) {  SNK_GC();
             // L37: [ex.submit(label, f"text {i}", i) for i in range(20)]
             py::Future<str>* tmp_2 = py::submit_job(ex,

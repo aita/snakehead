@@ -91,7 +91,8 @@ void snk_h_top()
                         for (bool header_item_1 : held_3) {  SNK_GC();
                             std_quopri_lines::header = header_item_1;  SNK_POLL(39);
                             std_quopri_lines::snk_h_set_header = true;
-                            std_quopri_lines::out_ = py::stored_global<list<bytes>>(list<bytes>());
+                            std_quopri_lines::out_ =
+                                    py::stored_global<list<bytes>>(list<bytes>::to_fill());
                             std_quopri_lines::snk_h_set_out = true;
                             for (std::int64_t _i_1 = 0; _i_1 < 3000; ) {  SNK_GC_POLL(41);
                                 const std::int64_t _i_1_end_1 = py::range_block_end(_i_1, 3000, 1);
@@ -103,7 +104,7 @@ void snk_h_top()
                                     //         range(r.randrange(12))]
                                     //      )
                                     bytes snk_u = py::bytes_literal<"">();  SNK_KEEP(snk_u);
-                                    list<bytes> comp;  SNK_KEEP(comp);
+                                    list<bytes> comp = list<bytes>::to_fill();  SNK_KEEP(comp);
                                     // L43: [PIECES[r.randrange(len(PIECES))] for _ in
                                     //         range(r.randrange(12))]
                                     Int ZuZu43_20_from_1 = Int(0);  SNK_KEEP(ZuZu43_20_from_1);

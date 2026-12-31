@@ -191,7 +191,7 @@ list<Int> lines(py::Traceback* tb)
 {
     SNK_DEF("lines", 7, list<Int>);
 
-    list<Int> out_;  SNK_ROOTS(tb, out_);
+    list<Int> out_ = list<Int>::to_fill();  SNK_ROOTS(tb, out_);
     while (tb != none) {  SNK_GC_POLL(9);
         out_.append(py::traceback_lineno(tb));
         tb = py::traceback_next(tb);  SNK_KEEP(tb);

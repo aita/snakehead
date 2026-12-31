@@ -1404,11 +1404,11 @@ void orders()
     py::print(texts);  SNK_DROP(texts); SNK_CHECK_GC(152);
     // L153: pairs = [("same", i) for i in range(20)] + [("same text of some length", i) for i in
     //         range(20)]
-    list<std::pair<str, Int>> comp;  SNK_KEEP(comp);
+    list<std::pair<str, Int>> comp = list<std::pair<str, Int>>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 20; i++) {  SNK_GC();
         comp.append(std::pair<str, Int>{"same", i});
     }
-    list<std::pair<str, Int>> comp_2;  SNK_KEEP(comp_2);
+    list<std::pair<str, Int>> comp_2 = list<std::pair<str, Int>>::to_fill();  SNK_KEEP(comp_2);
     for (std::int64_t i_2 = 0; i_2 < 20; i_2++) {  SNK_GC();
         comp_2.append(std::pair<str, Int>{"same text of some length", i_2});
     }

@@ -155,6 +155,16 @@ std::size_t offset_of(const str& s, std::int64_t i)
     return forward(t, 0, i);
 }
 
+// The byte offset of code point b of an indexed or short str, where code point a <= b starts at byte `from`: walked
+// on from there where that is no farther than a look-up's own walk may be.
+std::size_t offset_after(const str& s, std::size_t from, std::int64_t a, std::int64_t b)
+{
+    const StrObject* const o = s.object();
+    if (o != nullptr && !o->all_ascii() && b - a <= index_step)
+        return forward(s.view(), from, b - a);
+    return offset_of(s, b);
+}
+
 // The code point starting at byte `at`, which moves past it.
 char32_t decode(std::string_view t, std::size_t& at)
 {
@@ -634,7 +644,7 @@ str str::slice(Int start, Int stop) const
         return str(std::string_view());
     const std::string_view t = view();
     const std::size_t from = offset_of(*this, a);
-    return of_object(new_str(t.substr(from, offset_of(*this, b) - from), b - a));
+    return of_object(new_str(t.substr(from, offset_after(*this, from, a, b) - from), b - a));
 }
 
 str str::slice_stepped(Bound start, Bound stop, Int step) const
@@ -646,7 +656,7 @@ str str::slice_stepped(Bound start, Bound stop, Int step) const
         return str(std::string_view());
     if (r.step == 1) {
         const std::size_t from = offset_of(*this, r.start);
-        return of_object(new_str(t.substr(from, offset_of(*this, r.start + r.count) - from), r.count));
+        return of_object(new_str(t.substr(from, offset_after(*this, from, r.start, r.start + r.count) - from), r.count));
     }
     if (all_ascii())
         return written(static_cast<std::size_t>(r.count), r.count, [&](char* out) {
@@ -1180,6 +1190,14 @@ list<str> str::splitlines(bool keepends) const
         at = line.next;
     }
     return out;
+}
+
+str str::char_at_byte(std::size_t& at) const
+{
+    const std::string_view t = view();
+    const std::size_t start = at;
+    decode(t, at);
+    return of_object(new_str(t.substr(start, at - start), 1));
 }
 
 list<str> str::chars() const

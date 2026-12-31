@@ -36,7 +36,7 @@ void Rows::init_(Int w, Int h)
 
     this->width = py::stored<Int>(this, w);
     this->height = py::stored<Int>(this, h);
-    list<py::array<double>> comp;
+    list<py::array<double>> comp = list<py::array<double>>::to_fill();
     // L34: [array("d", [0]) * w for y in range(h)]
     Int y_from_1 = Int(0);
     Int y_to_1 = h;

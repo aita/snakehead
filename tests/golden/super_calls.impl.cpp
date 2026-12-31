@@ -55,7 +55,7 @@ list<str> Player::lines()
 {
     SNK_DEF("lines", 59, list<str>);
 
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
             SNK_ROOTS(this, comp, (str) describe_1, (list<str>) a, (list<str>) comp_2, (str) p,
                     (Iterator<str>*) parts_1, (Iterator<str>*) generator_1, (list<str>) b);
     for (std::int64_t i = 0; i < 2; ) {  SNK_GC_POLL(62);
@@ -68,7 +68,7 @@ list<str> Player::lines()
     }
     list<str> a = comp;  SNK_KEEP(a); SNK_DROP(comp);
     // L63: b = sorted(p for p in super().parts())
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     str p;  SNK_KEEP(p);
     Iterator<str>* parts_1 = Mover::parts();  SNK_KEEP(parts_1); SNK_CHECK_GC(63);
     Iterator<str>* generator_1 = parts_1;  SNK_KEEP(generator_1); SNK_DROP(parts_1);
@@ -207,8 +207,8 @@ void Entity::init_(str name)
 {
     SNK_DEF("__init__", 9, void);
 
-    this->name = py::stored<str>(this, name);  SNK_ROOTS(this);
-    this->log = py::stored<list<str>>(this, list<str>());  SNK_GC();
+    this->name = py::stored<str>(this, name);
+    this->log = py::stored<list<str>>(this, list<str>::to_fill());
 }
 
 // L13: def update(self, dt: float) -> float:

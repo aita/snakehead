@@ -94,7 +94,7 @@ void kinds()
 {
     SNK_DEF("kinds", 32, void);
 
-    list<::snk::_snakehead_log::Record*> kept;
+    list<::snk::_snakehead_log::Record*> kept = list<::snk::_snakehead_log::Record*>::to_fill();
     Counter* c = py::init(py::make<Counter>());
             SNK_ROOTS(kept, c, (fn<void(::snk::_snakehead_log::Record*)>) result_1,
                     (fn<void(::snk::_snakehead_log::Record*)>) tmp_1,
@@ -183,7 +183,7 @@ void tees()
 {
     SNK_DEF("tees", 47, void);
 
-    list<::snk::_snakehead_log::Record*> kept;
+    list<::snk::_snakehead_log::Record*> kept = list<::snk::_snakehead_log::Record*>::to_fill();
             SNK_ROOTS(kept, (fn<void(::snk::_snakehead_log::Record*)>) Text_1,
                     (std::pair<Int, fn<void(::snk::_snakehead_log::Record*)>>) tmp_1,
                     (fn<void(::snk::_snakehead_log::Record*)>) result_1,
@@ -411,7 +411,8 @@ void standard()
                 SNK_DROP(made_69_22_);
     }
             SNK_GC();
-    list<::snk::_snakehead_log::Record*> kept;  SNK_KEEP(kept);
+    list<::snk::_snakehead_log::Record*> kept = list<::snk::_snakehead_log::Record*>::to_fill();
+            SNK_KEEP(kept);
     // L71: log.configure(sink=log.tee((log.INFO, log.Text(sys.stdout, time=False)), (log.ERROR,
     //         kept.append)))
     fn<void(::snk::_snakehead_log::Record*)> Text_4 =

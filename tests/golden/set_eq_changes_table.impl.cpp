@@ -104,7 +104,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     set_eq_changes_table::S = py::stored_global<set<K*>>(set<K*>());  SNK_GC();
-    set_eq_changes_table::LOG = py::stored_global<list<Int>>(list<Int>());  SNK_GC();
+    set_eq_changes_table::LOG = py::stored_global<list<Int>>(list<Int>::to_fill());
 
     set_eq_changes_table::main();  SNK_CHECK(49);
 }

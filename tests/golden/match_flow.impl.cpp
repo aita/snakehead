@@ -335,7 +335,7 @@ void main()
             std::variant<Move*, Quit*, Say*>{std::in_place_index<0>,
             py::init_rooted(py::make<Move>(), 1, 1)}});  SNK_KEEP(run_2); SNK_CHECK_GC(146);
     py::print(run_2);  SNK_CHECK_GC(146);
-    list<str> out_;  SNK_KEEP(out_);
+    list<str> out_ = list<str>::to_fill();  SNK_KEEP(out_);
     str t;  SNK_KEEP(t);
     match_flow::tokens* tokens_1 = py::make<match_flow::tokens>(
             list<str>{"(", "a", "+", "12", ")", "-"});

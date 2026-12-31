@@ -918,7 +918,7 @@ void plain(Plain* v, Plain* w, list<str> seen)
     } SNK_END_TRY
     SNK_TRY {
         // L422: list(v)
-        list<Int> comp;  SNK_KEEP(comp);
+        list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
         Int elt;  SNK_KEEP(elt);
         Plain* part_sized = v;  SNK_KEEP(part_sized);
         Iterator<Int>* part_sized_iter = part_sized->snk_u_ZuZuiter_Zu();
@@ -1319,7 +1319,7 @@ void frozen(Frozen* v, Frozen* w, list<str> seen)
     } SNK_END_TRY
     SNK_TRY {
         // L614: list(v)
-        list<Int> comp;  SNK_KEEP(comp);
+        list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
         Int elt;  SNK_KEEP(elt);
         Frozen* part_sized = v;  SNK_KEEP(part_sized);
         Iterator<Int>* part_sized_iter = part_sized->snk_u_ZuZuiter_Zu();
@@ -1856,7 +1856,7 @@ void main()
     SNK_DEF("main", 872, void);  SNK_ROOTS((py::stack<Differs>) differs_obj, (list<str>) seen);
 
     py::stack<Differs> differs_obj;  SNK_KEEP(differs_obj);
-    list<str> seen;  SNK_KEEP(seen);
+    list<str> seen = list<str>::to_fill();  SNK_KEEP(seen);
     special_methods_raise::plain(py::init(py::make<Plain>(), 2), py::init(py::make<Plain>(), 1),
             seen);  SNK_CHECK_GC(874);
     special_methods_raise::frozen(py::init_rooted(py::make<Frozen>(), 2),

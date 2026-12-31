@@ -1675,7 +1675,7 @@ str commonpath(Iterator<str>* paths)
     SNK_LIB_FRAME(str);
 
     // L368: names = list(paths)
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     str elt;
     Iterator<str>* generator_1 = paths;
             SNK_ROOTS_IN(py::ctx(), paths, comp, elt, generator_1, (list<str>) names,
@@ -1697,7 +1697,7 @@ str commonpath(Iterator<str>* paths)
             ntpath::splitroot(std::variant<::snk::snakehead_files::PathLike*, str>{
             std::in_place_index<1>, names.unchecked(0).replace("/", "\\")});  SNK_KEEP(held);
     auto& [drive, root, tail] = held;
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     // L372: [c for c in tail.split("\\") if c and c != "."]
     list<str> tmp_1 = tail.split("\\");  SNK_CHECK(372);
     for (str c : tmp_1) {
@@ -1729,7 +1729,7 @@ str commonpath(Iterator<str>* paths)
                 SNK_RAISE(py::exception_with<ValueError>(
                         py::box(str("Can't mix rooted and not-rooted paths"))), 380);
             }
-            list<str> comp_3;  SNK_KEEP(comp_3);
+            list<str> comp_3 = list<str>::to_fill();  SNK_KEEP(comp_3);
             // L381: [c for c in t.split("\\") if c and c != "."]
             list<str> tmp_2 = t.split("\\");  SNK_CHECK(381);
             for (str c_2 : tmp_2) {
@@ -1774,17 +1774,17 @@ void snk_h_top()
     //                                   + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}"
     //         for c in "123456789\xb9\xb2\xb3"])
     list<str> tmp_1 = list<str>{"CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"};  SNK_KEEP(tmp_1);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     {
-        auto&& held = str("123456789¹²³").chars();  SNK_KEEP(held);
+        auto&& held = str("123456789¹²³").each_char();  SNK_KEEP(held);
         for (str c : held) {  SNK_KEEP(c);
             comp.append(py::format("COM", c));
         }
     }
     list<str> tmp_2 = tmp_1 + comp;  SNK_KEEP(tmp_2); SNK_DROP(comp, tmp_1);
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     {
-        auto&& held_2 = str("123456789¹²³").chars();  SNK_KEEP(held_2);
+        auto&& held_2 = str("123456789¹²³").each_char();  SNK_KEEP(held_2);
         for (str c_2 : held_2) {  SNK_KEEP(c_2);
             comp_2.append(py::format("LPT", c_2));
         }

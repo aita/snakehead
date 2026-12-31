@@ -1212,7 +1212,7 @@ str TextCalendar::formatweek(Any theweek, Int width)
     SNK_LIB_FRAME(str);
 
     // L365: return ' '.join(self.formatday(d, wd, width) for (d, wd) in theweek)
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     bool part_running = false;
             SNK_ROOTS_IN(py::ctx(), this, theweek, width, comp, (Any) item365_57,
                     (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held);
@@ -1270,7 +1270,7 @@ str TextCalendar::formatweekheader(Int width)
     SNK_LIB_FRAME(str);
 
     // L381: return ' '.join(self.formatweekday(i, width) for i in self.iterweekdays())
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
             SNK_ROOTS_IN(py::ctx(), this, width, comp, (Int) i,
                     (calendar::Calendar_iterweekdays*) Calendar_iterweekdays_1);
     SNK_TRY {
@@ -1716,7 +1716,7 @@ str HTMLCalendar::formatweek(Any theweek)
 
     Any s = py::dyn::unbound();
     // L499: s = ''.join(self.formatday(d, wd) for (d, wd) in theweek)
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     bool part_running = false;
             SNK_ROOTS_IN(py::ctx(), this, theweek, s, comp, (Any) item499_46,
                     (py::dyn::Loop) loop_1, (py::shadow::ErasedWide) held);
@@ -1778,7 +1778,7 @@ str HTMLCalendar::formatweekheader()
 
     Any s = py::dyn::unbound();
     // L513: s = ''.join(self.formatweekday(i) for i in self.iterweekdays())
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
             SNK_ROOTS_IN(py::ctx(), this, s, comp, (Int) i,
                     (calendar::Calendar_iterweekdays*) Calendar_iterweekdays_1);
     SNK_TRY {
@@ -2439,7 +2439,7 @@ str formatstring(Any cols, Int colwidth, Int spacing)
                     (Any) c, (py::dyn::Loop) loop_1);
     // L658: return (spacing * ' ').join(c.center(colwidth) for c in cols)
     str value_1 = spacing * str(" ");  SNK_KEEP(value_1); SNK_DROP(spacing); SNK_CHECK(658);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     bool part_running = false;
     SNK_TRY {
         Any c;  SNK_KEEP(c);

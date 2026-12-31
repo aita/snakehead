@@ -35,7 +35,7 @@ void snk_h_top()
 
     ::snk::fnmatch::snk_h_init();  SNK_GC();
 
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
 
     for (std::int64_t n = 0; n < 5; ) {  SNK_GC_POLL(7);
 
@@ -118,7 +118,7 @@ void snk_h_top()
                             py::own::mod<1>(py::own::add<1>(tmp_1, places_1), Int(1000000007)));
                     // L15: assert all([fnmatch.fnmatchcase(x, pattern) for x in found])
                     bool comp_2 = true;
-                    list<bool> comp_3;  SNK_KEEP(comp_3);
+                    list<bool> comp_3 = list<bool>::to_fill();  SNK_KEEP(comp_3);
                     list<str> found_3 = std_fnmatch_all::found;  SNK_KEEP(found_3);
                     for (str x_2 : found_3) {  SNK_KEEP(x_2); SNK_GC_POLL(15);
                         str pattern_2 = std_fnmatch_all::pattern;

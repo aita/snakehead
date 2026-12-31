@@ -24,9 +24,9 @@ constexpr const char* snk_file_ = "eq_changes_container.py";
 // L4: def __init__(self) -> None:
 void World::init_()
 {
-    SNK_DEF("__init__", 4, void);  SNK_ROOTS(this);
+    SNK_DEF("__init__", 4, void);
 
-    this->xs = py::stored<list<Item*>>(this, list<Item*>());  SNK_GC();
+    this->xs = py::stored<list<Item*>>(this, list<Item*>::to_fill());  SNK_ROOTS(this);
     this->d = py::stored<dict<Int, Item*>>(this, dict<Int, Item*>());  SNK_GC();
     this->how = 0;
     this->calls = 0;
@@ -53,7 +53,7 @@ bool Item::eq_(Item* other)
         } else if (eq_changes_container::W->how == 2) {
             // L25: W.xs.extend([Item(50 + i) for i in range(100)])
             list<Item*> snk_u = eq_changes_container::W->xs;  SNK_KEEP(snk_u);
-            list<Item*> comp;  SNK_KEEP(comp);
+            list<Item*> comp = list<Item*>::to_fill();  SNK_KEEP(comp);
             for (std::int64_t i_2 = 0; i_2 < 100; ) {  SNK_GC_POLL(25);
                 const std::int64_t i_end_1_2 = py::range_block_end(i_2, 100, 1);
                 for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
@@ -75,7 +75,7 @@ bool Item::eq_(Item* other)
             // L31: raise ValueError("eq")
             SNK_RAISE(py::exception_with<ValueError>(py::box(str("eq"))), 31);
         }
-        list<Item*> comp_2;  SNK_KEEP(comp_2);
+        list<Item*> comp_2 = list<Item*>::to_fill();  SNK_KEEP(comp_2);
         for (std::int64_t i_3 = 0; i_3 < 200; ) {  SNK_GC_POLL(32);
             const std::int64_t i_end_1_3 = py::range_block_end(i_3, 200, 1);
             for (; i_3 < i_end_1_3; i_3++) {  SNK_GC();
@@ -115,7 +115,7 @@ str attempt(Int k)
     SNK_DEF("attempt", 43, str);
 
     list<Item*> xs = eq_changes_container::W->xs;
-    list<Item*> comp;
+    list<Item*> comp = list<Item*>::to_fill();
             SNK_ROOTS(k, xs, comp, (list<Item*>) ys, (Int) tmp_2, (str) tmp_3, (Int) tmp_4,
                     (str) tmp_5, (dict<Int, Item*>) comp_2);
     for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(45);
@@ -206,7 +206,7 @@ void main()
             for (std::int64_t k = 0; k < 10; ) {  SNK_GC_POLL(73);
                 const std::int64_t k_end_1 = py::range_block_end(k, 10, 1);
                 for (; k < k_end_1; k++) {  SNK_GC();
-                    list<Item*> comp;  SNK_KEEP(comp);
+                    list<Item*> comp = list<Item*>::to_fill();  SNK_KEEP(comp);
                     for (std::int64_t i = 0; i < 5; ) {  SNK_GC_POLL(74);
                         const std::int64_t i_end_1 = py::range_block_end(i, 5, 1);
                         for (; i < i_end_1; i++) {  SNK_GC();

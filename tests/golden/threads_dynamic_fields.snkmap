@@ -147,17 +147,17 @@ f 43 265 21 work
 272 53 o = Node(0)
 279 54 bad = []
 280 55 ts = [threading.Thread(target=work, args=([o][0], k, bad)) for k in range(4)]
-298 56 for t in ts:
-300 57 t.start()
-302 58 for t in ts:
-304 59 t.join()
-307 60 print(bad[:5], len(bad), type(o.next).__name__, len(o.s))
-f 269 314 52 main
-317 5 import threading
-322 0 
-324 9 count = 0
-327 63 main()
-f 318 328 1 <module>
-332 5 import threading
-g 397
-398 5 import threading
+299 56 for t in ts:
+301 57 t.start()
+303 58 for t in ts:
+305 59 t.join()
+308 60 print(bad[:5], len(bad), type(o.next).__name__, len(o.s))
+f 269 315 52 main
+318 5 import threading
+323 0 
+325 9 count = 0
+328 63 main()
+f 319 329 1 <module>
+333 5 import threading
+g 398
+399 5 import threading

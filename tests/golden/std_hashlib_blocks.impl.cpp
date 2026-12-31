@@ -125,7 +125,7 @@ void snk_h_top()
     ::snk::hashlib::snk_h_init();  SNK_CHECK_GC(5);
 
     // L7: DATA = bytes([(i * i * 7 + i // 3) % 256 for i in range(5000)])
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
 
     for (std::int64_t i = 0; i < 5000; ) {  SNK_GC_POLL(7);
 

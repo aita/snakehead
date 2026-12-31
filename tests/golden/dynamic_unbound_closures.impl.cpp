@@ -40,7 +40,7 @@ list<Int> f()
     py::Cell<Any>* n = py::make<py::Cell<Any>>();
     n->value = py::stored<Any>(n, py::dyn::unbound());
     py::fn<Any()> g = g_closure_0{n};
-    list<Int> r;  SNK_ROOTS(n, g, r);
+    list<Int> r = list<Int>::to_fill();  SNK_ROOTS(n, g, r);
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(12);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -102,7 +102,7 @@ Any h()
     py::Cell<Any>* z = py::make<py::Cell<Any>>();
     len->value = py::stored<Any>(len, py::dyn::unbound());
     z->value = py::stored<Any>(z, py::dyn::unbound());
-    list<py::fn<Any()>> comp;
+    list<py::fn<Any()>> comp = list<py::fn<Any()>>::to_fill();
             SNK_ROOTS(len, z, comp, (list<py::fn<Any()>>) fs, (Any) tmp_1, (py::fn<Any()>) item_1,
                     (Any) result_1);
     for (std::int64_t ZuZu26_9 = 0; ZuZu26_9 < 2; ZuZu26_9++) {  SNK_GC();
@@ -161,7 +161,7 @@ std::pair<list<Int>, list<Int>> comp()
     SNK_DEF("comp", 41, std::pair<list<Int>, list<Int>>);
 
     // L42: return [n for i in range(2)], [n for n in range(2)]
-    list<Int> comp_2;  SNK_ROOTS(comp_2, (list<Int>) comp_3);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_ROOTS(comp_2, (list<Int>) comp_3);
     for (std::int64_t i = 0; i < 2; i++) {  SNK_GC();
         comp_2.append(dynamic_unbound_closures::n);
     }

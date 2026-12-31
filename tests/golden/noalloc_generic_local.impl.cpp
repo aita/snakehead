@@ -106,7 +106,7 @@ void main()
     // L82: print(
     //          list(both(x, y)), list(both("s", "t")), [p.x for p in both(Point(3), Point(4))]
     //      )
-    list<list<Int>> comp;  SNK_KEEP(comp);
+    list<list<Int>> comp = list<list<Int>>::to_fill();  SNK_KEEP(comp);
     list<Int> elt = py::unset<list<Int>>();  SNK_KEEP(elt);
     noalloc_generic_local::both<list<Int>>* both_1 =
             py::make<noalloc_generic_local::both<list<Int>>>(x, y);
@@ -115,7 +115,7 @@ void main()
         comp.append(elt);
     }
             SNK_DROP(both_1, elt); SNK_CHECK(83);
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     str elt_2;  SNK_KEEP(elt_2);
     noalloc_generic_local::both<str>* both_2 = py::make<noalloc_generic_local::both<str>>("s", "t");
             SNK_KEEP(both_2);
@@ -123,7 +123,7 @@ void main()
         comp_2.append(elt_2);
     }
             SNK_DROP(both_2, elt_2); SNK_CHECK(83);
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
     Point* p = nullptr;
     noalloc_generic_local::both<Point*>* both_3 =
             py::make<noalloc_generic_local::both<Point*>>(py::init(py::make<Point>(), 3),

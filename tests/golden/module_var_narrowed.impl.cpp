@@ -234,7 +234,7 @@ void snk_h_top()
                     (Int) size_2, (Int) size_3, (str) tmp_1, (str) tmp_2, (str) after_call_1);
     str kind_1 = module_var_narrowed::kind();  SNK_KEEP(kind_1); SNK_CHECK_GC(63);
 
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     str elt;  SNK_KEEP(elt);
 
     module_var_narrowed::steps* steps_1 = py::make<module_var_narrowed::steps>();

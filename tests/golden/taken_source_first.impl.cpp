@@ -140,7 +140,7 @@ void main()
     Iterator<Int>* taken28_17 = py::iter_list(h->xs);  SNK_KEEP(taken28_17); SNK_GC();
     Int swap_1 = h->swap();  SNK_CHECK(28);
     bool arg1_of_comp_3 = swap_1 == 1;
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     Iterator<Int>* generator_1 = taken28_17;  SNK_KEEP(generator_1); SNK_DROP(taken28_17);
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(28);
@@ -155,7 +155,7 @@ void main()
     Iterator<Int>* taken30_17 = py::reversed_list(h->xs);  SNK_KEEP(taken30_17); SNK_GC();
     Int swap_2 = h->swap();  SNK_CHECK(30);
     bool arg1_of_comp_4 = swap_2 == 1;
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     Int elt_2;  SNK_KEEP(elt_2);
     Iterator<Int>* generator_2 = taken30_17;  SNK_KEEP(generator_2); SNK_DROP(taken30_17);
     while (generator_2->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(30);
@@ -172,7 +172,7 @@ void main()
             SNK_KEEP(taken32_17); SNK_DROP(snk_u); SNK_GC();
     Int swap_3 = h->swap();  SNK_DROP(h); SNK_CHECK(32);
     bool arg1_of_comp_5 = swap_3 == 1;
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
     Int elt_3;  SNK_KEEP(elt_3);
     Iterator<Int>* generator_3 = taken32_17;  SNK_KEEP(generator_3); SNK_DROP(taken32_17);
     while (generator_3->next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(32);

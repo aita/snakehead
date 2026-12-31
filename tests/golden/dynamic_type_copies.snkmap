@@ -383,41 +383,41 @@ l 1038 1056
 1069 210 fails("x")
 l 1069 1070
 1072 212 print(e, [(s.name, s.lineno) for s in traceback.extract_tb(e.__traceback__)])
-l 1071 1083
-1084 213 try:
-1085 214 deep(1)
-l 1085 1086
-1087 216 print(type(e).__name__)
-l 1087 1088
-1089 217 try:
-1090 218 deep("a")
-l 1090 1091
-1092 220 print(type(e).__name__)
-l 1092 1093
-f 786 1094 181 main
-1097 3 import functools
-1103 4 import traceback
-1104 0 
-1106 60 only = "the module's"
-1108 87 def gathers(x, into=[]):
-1111 105 counted.calls = 0
-1112 109 return x if isinstance(x, int) else x + x
-1117 112 first = twice(4), twice("ab")
-1126 116 return x if isinstance(x, int) else x * 3
-1131 119 @functools.cache
-g 1137
-1138 119 @functools.cache
-1142 138 total = 0
-1144 223 main()
-f 1098 1145 1 <module>
-1149 3 import functools
-g 1219
-1220 3 import functools
-g 1223
-1224 3 import functools
-g 1246
-1247 3 import functools
-g 1249
-1250 3 import functools
-g 1252
-1253 3 import functools
+l 1071 1084
+1085 213 try:
+1086 214 deep(1)
+l 1086 1087
+1088 216 print(type(e).__name__)
+l 1088 1089
+1090 217 try:
+1091 218 deep("a")
+l 1091 1092
+1093 220 print(type(e).__name__)
+l 1093 1094
+f 786 1095 181 main
+1098 3 import functools
+1104 4 import traceback
+1105 0 
+1107 60 only = "the module's"
+1109 87 def gathers(x, into=[]):
+1112 105 counted.calls = 0
+1113 109 return x if isinstance(x, int) else x + x
+1118 112 first = twice(4), twice("ab")
+1127 116 return x if isinstance(x, int) else x * 3
+1132 119 @functools.cache
+g 1138
+1139 119 @functools.cache
+1143 138 total = 0
+1145 223 main()
+f 1099 1146 1 <module>
+1150 3 import functools
+g 1220
+1221 3 import functools
+g 1224
+1225 3 import functools
+g 1247
+1248 3 import functools
+g 1250
+1251 3 import functools
+g 1253
+1254 3 import functools

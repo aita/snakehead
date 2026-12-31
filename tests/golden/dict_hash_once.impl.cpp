@@ -87,7 +87,7 @@ void main()
     py::stack<Sum> sum_obj;  SNK_KEEP(sum_obj);
     py::stack<Key> key_obj;  SNK_KEEP(key_obj);
     py::stack<Key> key_obj_1;  SNK_KEEP(key_obj_1);
-    list<str> log;  SNK_KEEP(log);
+    list<str> log = list<str>::to_fill();  SNK_KEEP(log);
     dict<Key*, Int> d;  SNK_KEEP(d);
     Key* k = py::init(py::make<Key>(), 3, log);  SNK_KEEP(k);
     d.set(k, 1);  SNK_CHECK(36);

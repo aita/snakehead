@@ -88,56 +88,56 @@ file threads_one_left.impl.cpp threads_one_left.py
 33 10 self.before = before
 37 14 def __init__(self) -> None:
 41 15 self.items: list[int] = []
-42 16 self.seen: dict[int, int] = {}
-43 17 self.names: set[int] = set()
-44 18 self.last: Note | None = None
-45 19 self.notes: list[Note] = []
-f 38 46 14 __init__
-49 25 def change(b: Board, start: int, count: int) -> None:
-53 26 for i in range(start, start + count):
-60 27 b.items.append(i)
-61 28 b.seen[i % 97] = i
-62 29 b.names.add(i)
-63 30 note = Note(i, Note(-i, None))
-64 31 b.last = note
-65 32 b.notes.append(note)
-f 50 69 25 change
-72 35 def nested(b: Board, start: int, count: int) -> None:
-78 36 inner = threading.Thread(target=change, args=(b, start, count))
-84 37 inner.start()
-85 38 change(b, start + count, count)
-86 40 KEPT.append(inner)
-f 73 87 35 nested
-90 46 def main() -> None:
-94 47 b = BOARD
-95 48 at = 0
-101 49 for _ in range(30):
-104 51 change(b, at, 40)
-105 52 at += 40
-107 54 t = threading.Thread(target=change, args=(b, at, 200))
-112 55 t.start()
-113 56 change(b, at + 200, 200)
-114 57 t.join()
-115 58 at += 400
-116 60 change(b, at, 40)
-117 61 at += 40
-119 63 u = threading.Thread(target=nested, args=(b, at, 100))
-124 64 u.start()
-125 65 change(b, at + 200, 100)
-126 66 u.join()
-127 67 for k in KEPT:
-130 68 k.join()
-133 69 KEPT.clear()
-134 70 at += 300
-137 71 print(at, len(b.items), len(b.names), len(b.notes), len(b.seen))
-140 72 print(sum(b.items) == at * (at - 1) // 2, sum(n.n for n in b.notes) == sum(b.items))
-152 73 print(all(n.before is not None and n.before.n == -n.n for n in b.notes))
-169 74 b.items.sort()
-171 75 print(b.items == list(range(at)))
-f 91 174 46 main
-177 2 """One thread left, several, and one again: what the runtime leaves out for a thread that is alone (an object's lock,
-184 22 BOARD = Board()
-188 43 KEPT: list[threading.Thread] = []
-192 78 main()
-f 178 193 1 <module>
-197 2 """One thread left, several, and one again: what the runtime leaves out for a thread that is alone (an object's lock,
+43 16 self.seen: dict[int, int] = {}
+44 17 self.names: set[int] = set()
+45 18 self.last: Note | None = None
+46 19 self.notes: list[Note] = []
+f 38 47 14 __init__
+50 25 def change(b: Board, start: int, count: int) -> None:
+54 26 for i in range(start, start + count):
+61 27 b.items.append(i)
+62 28 b.seen[i % 97] = i
+63 29 b.names.add(i)
+64 30 note = Note(i, Note(-i, None))
+65 31 b.last = note
+66 32 b.notes.append(note)
+f 51 70 25 change
+73 35 def nested(b: Board, start: int, count: int) -> None:
+79 36 inner = threading.Thread(target=change, args=(b, start, count))
+85 37 inner.start()
+86 38 change(b, start + count, count)
+87 40 KEPT.append(inner)
+f 74 88 35 nested
+91 46 def main() -> None:
+95 47 b = BOARD
+96 48 at = 0
+102 49 for _ in range(30):
+105 51 change(b, at, 40)
+106 52 at += 40
+108 54 t = threading.Thread(target=change, args=(b, at, 200))
+113 55 t.start()
+114 56 change(b, at + 200, 200)
+115 57 t.join()
+116 58 at += 400
+117 60 change(b, at, 40)
+118 61 at += 40
+120 63 u = threading.Thread(target=nested, args=(b, at, 100))
+125 64 u.start()
+126 65 change(b, at + 200, 100)
+127 66 u.join()
+128 67 for k in KEPT:
+131 68 k.join()
+134 69 KEPT.clear()
+135 70 at += 300
+138 71 print(at, len(b.items), len(b.names), len(b.notes), len(b.seen))
+141 72 print(sum(b.items) == at * (at - 1) // 2, sum(n.n for n in b.notes) == sum(b.items))
+153 73 print(all(n.before is not None and n.before.n == -n.n for n in b.notes))
+170 74 b.items.sort()
+172 75 print(b.items == list(range(at)))
+f 92 175 46 main
+178 2 """One thread left, several, and one again: what the runtime leaves out for a thread that is alone (an object's lock,
+185 22 BOARD = Board()
+189 43 KEPT: list[threading.Thread] = []
+193 78 main()
+f 179 194 1 <module>
+198 2 """One thread left, several, and one again: what the runtime leaves out for a thread that is alone (an object's lock,

@@ -184,7 +184,8 @@ void snk_h_top()
             SNK_KEEP(tmp_2); SNK_CHECK_GC(17);
     Any held17_4 = dynamic_zip_pairs::pairs(tmp_1, tmp_2);  SNK_KEEP(held17_4); SNK_CHECK(17);
 
-    list<std::tuple<Int, Int, Int, Int, Int>> comp;  SNK_KEEP(comp);
+    list<std::tuple<Int, Int, Int, Int, Int>> comp =
+            list<std::tuple<Int, Int, Int, Int, Int>>::to_fill();  SNK_KEEP(comp);
 
     std::tuple<Int, Int, Int, Int, Int> elt;  SNK_KEEP(elt);
 
@@ -206,7 +207,7 @@ void snk_h_top()
     // L19: print(pairs(it, [9]), list(it), pairs([9], iter("xyz")), list(zip([1, 2])))
     Any held19 = dynamic_zip_pairs::pairs(py::dyn::from_iterator(dynamic_zip_pairs::it),
             py::box(list<Any>{py::box(Int(9))}));  SNK_KEEP(held19); SNK_CHECK_GC(19);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     Int elt_2;  SNK_KEEP(elt_2);
     Iterator<Int>* generator_2 = dynamic_zip_pairs::it;  SNK_KEEP(generator_2);
     while (generator_2->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(19);
@@ -217,7 +218,7 @@ void snk_h_top()
     Any a = py::box(list<Any>{py::box(Int(9))});  SNK_KEEP(a); SNK_GC();
     Any tmp_3 = py::dyn::iterator_of(py::box(str("xyz")));  SNK_KEEP(tmp_3); SNK_CHECK_GC(19);
     Any held19_3 = dynamic_zip_pairs::pairs(a, tmp_3);  SNK_KEEP(held19_3); SNK_CHECK(19);
-    list<std::tuple<Int>> comp_3;  SNK_KEEP(comp_3);
+    list<std::tuple<Int>> comp_3 = list<std::tuple<Int>>::to_fill();  SNK_KEEP(comp_3);
     std::tuple<Int> elt_3;  SNK_KEEP(elt_3);
     Iterator<std::tuple<Int>>* generator_3 = py::zip_iter(py::iter_list(list<Int>{1, 2}));
             SNK_KEEP(generator_3); SNK_GC();

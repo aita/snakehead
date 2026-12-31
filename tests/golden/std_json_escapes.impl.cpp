@@ -86,7 +86,7 @@ void main()
         }
     }
     // L20: print("".join(json.dumps(chr(c)) for c in range(256)))
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     SNK_TRY {
         for (std::int64_t c = 0; c < 256; ) {  SNK_GC_POLL(20);
             const std::int64_t c_end_1 = py::range_block_end(c, 256, 1);
@@ -105,7 +105,7 @@ void main()
     } SNK_END_TRY
     py::print(str("").join(comp));  SNK_DROP(comp); SNK_CHECK_GC(20);
     // L21: print("".join(json.dumps(chr(c), ensure_ascii=False) for c in range(128)))
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     SNK_TRY {
         for (std::int64_t c_2 = 0; c_2 < 128; ) {  SNK_GC_POLL(21);
             const std::int64_t c_end_1_2 = py::range_block_end(c_2, 128, 1);

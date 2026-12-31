@@ -111,7 +111,7 @@ void main()
 {
     SNK_DEF("main", 57, void);
 
-    list<list<str>> comp;
+    list<list<str>> comp = list<list<str>>::to_fill();
     py::ListNote comp_own_1 = comp.look();
             SNK_ROOTS(comp, (list<list<str>>) outs, (list<::snk::threading::Thread*>) comp_2,
                     (list<str>) out_Zu59_9, (fn<void()>) _call1_1,
@@ -120,7 +120,7 @@ void main()
                     (list<str>) item_2, (str) tmp_1, (list<str>) item_3, (str) tmp_2,
                     (list<str>) item_4);
     for (std::int64_t ZuZu58_28 = 0; ZuZu58_28 < 3; ZuZu58_28++) {  SNK_GC();
-        comp.append(list<str>(), py::Asked{comp_own_1});
+        comp.append(list<str>::to_fill(), py::Asked{comp_own_1});
     }
     list<list<str>> outs = comp;  SNK_KEEP(outs); SNK_DROP(comp);
     list<::snk::threading::Thread*> comp_2 =

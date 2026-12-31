@@ -181,7 +181,7 @@ Any through(Any xs)
 {
     SNK_DEF("through", 41, Any);
 
-    list<std::variant<double, Int>> out_;
+    list<std::variant<double, Int>> out_ = list<std::variant<double, Int>>::to_fill();
     Any x;
             SNK_ROOTS(xs, out_, x, (py::dyn::Loop) loop_1, (Any) unpacked45_4,
                     (std::pair<Any, Any>) items45_4, (Any) first, (Any) rest, (Any) tmp_2,

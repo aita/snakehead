@@ -188,7 +188,7 @@ void snk_h_top()
 
     // L18: print(list(itertools.islice(gen(), 2)), list(itertools.pairwise(gen())),
     //         list(itertools.takewhile(lambda x: x < 3, gen())))
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
 
     Int elt;
 
@@ -213,7 +213,7 @@ void snk_h_top()
         py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1); SNK_CHECK(18);
 
-    list<std::pair<Int, Int>> comp_2;  SNK_KEEP(comp_2);
+    list<std::pair<Int, Int>> comp_2 = list<std::pair<Int, Int>>::to_fill();  SNK_KEEP(comp_2);
     std::pair<Int, Int> elt_2;  SNK_KEEP(elt_2);
 
     ::snk::itertools::pairwise<Int>* pairwise_1 =
@@ -230,7 +230,7 @@ void snk_h_top()
         py::close_generator(pairwise_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(pairwise_1, elt_2); SNK_PASS();
 
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
     Int elt_3;  SNK_KEEP(elt_3);
 
     fn<bool(Int)> predicate = lambda_closure_3{};

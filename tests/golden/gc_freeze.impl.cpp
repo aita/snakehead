@@ -35,8 +35,8 @@ SNK_SMALL void Node::init_(Int n, Node* next)
     this->next = next;  SNK_ROOTS(this, (str) value_1);
     // L14: self.name = f"node {n}"
     str value_1 = py::format("node ", n);  SNK_KEEP(value_1); SNK_CHECK_GC(14);
-    this->name = py::stored<str>(this, value_1);  SNK_DROP(value_1);
-    this->tags = py::stored<list<str>>(this, list<str>());  SNK_GC();
+    this->name = py::stored<str>(this, value_1);
+    this->tags = py::stored<list<str>>(this, list<str>::to_fill());
     this->size = 1;
 }
 
@@ -105,7 +105,7 @@ list<str> names(Node* node)
 {
     SNK_DEF("names", 19, list<str>);
 
-    list<str> out_;
+    list<str> out_ = list<str>::to_fill();
     while (node != none) {  SNK_GC_WITH(node, out_); SNK_POLL(21);
         out_.append(node->name);
         node = node->next;
@@ -121,7 +121,7 @@ Int churn()
     SNK_ROOTS((list<Node*>) comp, (Node*) node_1, (list<Node*>) junk, (list<str>) comp_2);
 
     ::snk::gc::collect(2);  SNK_CHECK_GC(29);
-    list<Node*> comp;  SNK_KEEP(comp);
+    list<Node*> comp = list<Node*>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 400; ) {  SNK_GC_POLL(30);
         const std::int64_t i_end_1 = py::range_block_end(i, 400, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -134,7 +134,7 @@ Int churn()
         }
     }
     list<Node*> junk = comp;  SNK_KEEP(junk); SNK_DROP(comp);
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     for (std::int64_t i_2 = 0; i_2 < 400; i_2++) {  SNK_GC();
         comp_2.append(py::format("junk ", i_2, " ", i_2 * i_2));
     }
@@ -193,7 +193,7 @@ void main()
             (Node*) _getitem_2);
 
     py::print(::snk::gc::get_freeze_count());  SNK_CHECK_GC(54);
-    list<Node*> comp;  SNK_KEEP(comp);
+    list<Node*> comp = list<Node*>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i_2 = 0; i_2 < 50; ) {  SNK_GC_POLL(55);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 50, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
@@ -324,20 +324,20 @@ void main()
     Node* item_6 = nullptr;
     SNK_REQUIRE(nodes.item(-4, item_6), 91);
     bool snk_u_1 = item_6->next == none;
-    list<list<str>> comp_4;  SNK_KEEP(comp_4);
+    list<list<str>> comp_4 = list<list<str>>::to_fill();  SNK_KEEP(comp_4);
     for (Node* k_3 : nodes) {  SNK_KEEP(k_3); SNK_POLL(91);
         if (k_3->next != none) {  SNK_GC();
             list<str> names_1 = gc_freeze::names(k_3);  SNK_CHECK(91);
             comp_4.append(names_1);
         }
     }
-    list<list<str>> comp_5;  SNK_KEEP(comp_5);
+    list<list<str>> comp_5 = list<list<str>>::to_fill();  SNK_KEEP(comp_5);
     for (Node* k_4 : nodes) {  SNK_KEEP(k_4); SNK_POLL(91);
         if (py::len(k_4->tags) != 0) {  SNK_GC();
             comp_5.append(k_4->tags);
         }
     }
-    list<Int> comp_6;  SNK_KEEP(comp_6);
+    list<Int> comp_6 = list<Int>::to_fill();  SNK_KEEP(comp_6);
     for (Node* k_5 : nodes) {  SNK_KEEP(k_5); SNK_POLL(91);
         if (k_5->size > 1) {  SNK_GC();
             comp_6.append(k_5->size);

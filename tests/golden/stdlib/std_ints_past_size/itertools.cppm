@@ -276,7 +276,7 @@ template <class T> bool _batched<T>::body_1(tuple_of<T>& out)
                     tstate_1 = 0;
                     return false;
                 }
-                batch = list<T>();
+                batch = list<T>::to_fill();
             }
         }
         if (py::raised()) {
@@ -297,7 +297,7 @@ template <class T> bool _batched<T>::snk_h_step(tuple_of<T>& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        batch = list<T>();
+        batch = list<T>::to_fill();
         // L146: for element in it:
         generator_1 = it;
     case 1:;
@@ -754,7 +754,7 @@ template <class T> bool _permutations<T>::snk_h_step(tuple_of<T>& out)
         }
         snk_h_comp_684_14 = py::range_list(0, n, 1);
         indices = snk_h_comp_684_14;
-        snk_h_comp_685_13 = list<Int>();
+        snk_h_comp_685_13 = list<Int>::to_fill();
         // L685: [n - i for i in range(r)]
         snk_h_v_i_685_13_from_1 = Int(0);
         snk_h_v_i_685_13_to_1 = r;
@@ -770,7 +770,7 @@ template <class T> bool _permutations<T>::snk_h_step(tuple_of<T>& out)
         }
                 SNK_LEAVE_PASS();
         cycles = snk_h_comp_685_13;
-        snk_h_comp_686_13 = list<T>();
+        snk_h_comp_686_13 = list<T>::to_fill();
         // L686: [pool[k] for k in range(r)]
         snk_h_v_k_686_13_from_1 = Int(0);
         snk_h_v_k_686_13_to_1 = r;
@@ -1255,7 +1255,7 @@ template <class T> bool _combinations_with_replacement<T>::snk_h_step(tuple_of<T
         }
         snk_h_comp_760_14 = list<Int>::same(r, 0);
         indices = snk_h_comp_760_14;
-        snk_h_comp_761_13 = list<T>();
+        snk_h_comp_761_13 = list<T>::to_fill();
         // L761: [pool[0] for _ in range(r)]
         snk_h_v_ZuZu761_13_from_1 = Int(0);
         snk_h_v_ZuZu761_13_to_1 = r;
@@ -1558,7 +1558,7 @@ template <class T> Iterator<tuple_of<T>>* permutations(Iterator<T>* iterable,
     if (r != none) {
         itertools::_size(*r);  SNK_CHECK(670);
     }
-    list<T> comp;  SNK_KEEP(comp);
+    list<T> comp = list<T>::to_fill();  SNK_KEEP(comp);
     T x = py::unset<T>();  SNK_KEEP(x);
     // L671: [x for x in iterable]
     Iterator<T>* generator_1 = iterable;  SNK_KEEP(generator_1); SNK_DROP(iterable);
@@ -1593,7 +1593,7 @@ template <class T> Iterator<tuple_of<T>>* combinations(Iterator<T>* iterable, In
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("r must be non-negative"))), 719);
     }
     // L720: return _combinations([x for x in iterable], r)
-    list<T> comp;  SNK_KEEP(comp);
+    list<T> comp = list<T>::to_fill();  SNK_KEEP(comp);
     T x = py::unset<T>();  SNK_KEEP(x);
     Iterator<T>* generator_1 = iterable;  SNK_KEEP(generator_1);
     while (generator_1->next(x)) {  SNK_KEEP(x);
@@ -1624,7 +1624,7 @@ template <class T> Iterator<tuple_of<T>>* combinations_with_replacement(Iterator
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("r must be non-negative"))), 752);
     }
     // L753: return _combinations_with_replacement([x for x in iterable], r)
-    list<T> comp;  SNK_KEEP(comp);
+    list<T> comp = list<T>::to_fill();  SNK_KEEP(comp);
     T x = py::unset<T>();  SNK_KEEP(x);
     Iterator<T>* generator_1 = iterable;  SNK_KEEP(generator_1);
     while (generator_1->next(x)) {  SNK_KEEP(x);

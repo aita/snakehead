@@ -240,7 +240,7 @@ void main()
     Int forget_1 = a->forget();  SNK_CHECK(47);
     py::print(snk_u_2, snk_u_3, forget_1);  SNK_DROP(snk_u_2); SNK_CHECK_GC(47);
     dict<Node*, Int> seen;  SNK_KEEP(seen);
-    list<Node*> comp;  SNK_KEEP(comp);
+    list<Node*> comp = list<Node*>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t ZuZu49_12 = 0; ZuZu49_12 < 1000; ) {  SNK_GC_POLL(49);
         const std::int64_t ZuZu49_12_end_1 = py::range_block_end(ZuZu49_12, 1000, 1);
         for (; ZuZu49_12 < ZuZu49_12_end_1; ZuZu49_12++) {  SNK_GC();

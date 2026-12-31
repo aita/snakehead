@@ -84,7 +84,7 @@ void main()
     py::print(a->n, b.i, c->n);  SNK_CHECK_GC(55);
     std::pair<Node*, Nine> held_3 = unpack_wide_values::make(3);  SNK_KEEP(held_3);
     auto& [d, e] = held_3;  SNK_CHECK(56);
-    list<Node*> comp;  SNK_KEEP(comp);
+    list<Node*> comp = list<Node*>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i_2 = 0; i_2 < 3; ) {  SNK_GC_POLL(57);
         const std::int64_t i_end_1 = py::range_block_end(i_2, 3, 1);
         for (; i_2 < i_end_1; i_2++) {  SNK_GC();

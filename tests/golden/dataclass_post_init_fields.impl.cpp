@@ -460,7 +460,7 @@ void snk_h_top()
 
     // L119: print([f.name for f in fields(Post("t"))], Post("q") == Post("q"), Post("q") ==
     //         Post("Q"))
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     Post* post_2 = py::init_rooted(py::make<Post>(), "t", 0);  SNK_KEEP(post_2); SNK_CHECK_GC(119);
     list<py::reflect::DcField*> tmp_1 = py::reflect::dc_fields(post_2);
             SNK_KEEP(tmp_1); SNK_DROP(post_2); SNK_CHECK_GC(119);
@@ -507,7 +507,7 @@ void snk_h_top()
             SNK_KEEP(print_arg0_3); SNK_CHECK_GC(127);
     Plain* print_arg1_3 = py::init_rooted(plain_obj.make(), 3, 5);
             SNK_KEEP(print_arg1_3); SNK_GC();
-    Early* print_arg2_2 = py::init_rooted(early_obj.make(), 4, list<str>());
+    Early* print_arg2_2 = py::init_rooted(early_obj.make(), 4, list<str>::to_fill());
             SNK_KEEP(print_arg2_2); SNK_CHECK_GC(127);
     py::print(py::text_of(print_arg0_3), py::text_of(print_arg1_3), py::text_of(print_arg2_2));
             SNK_DROP(print_arg0_3, print_arg1_3, print_arg2_2); SNK_CHECK_GC(127);
@@ -523,21 +523,21 @@ void snk_h_top()
     dataclass_post_init_fields::plain =
             py::stored_global<Plain*>(py::init_rooted(py::make<Plain>(), 3, 5));  SNK_GC();
     // L131: print([k for k in vars(post)], [k for k in vars(derived)], [k for k in vars(plain)])
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     dict<str, Any> tmp_3 = py::reflect::vars(dataclass_post_init_fields::post);
             SNK_KEEP(tmp_3); SNK_CHECK_GC(131);
     for (str k : tmp_3) {  SNK_KEEP(k); SNK_GC_POLL(131);
         comp_2.append(k);
     }
             SNK_DROP(tmp_3);
-    list<str> comp_3;  SNK_KEEP(comp_3);
+    list<str> comp_3 = list<str>::to_fill();  SNK_KEEP(comp_3);
     dict<str, Any> tmp_4 = py::reflect::vars(dataclass_post_init_fields::derived);
             SNK_KEEP(tmp_4); SNK_CHECK_GC(131);
     for (str k_2 : tmp_4) {  SNK_KEEP(k_2); SNK_GC_POLL(131);
         comp_3.append(k_2);
     }
             SNK_DROP(tmp_4);
-    list<str> comp_4;  SNK_KEEP(comp_4);
+    list<str> comp_4 = list<str>::to_fill();  SNK_KEEP(comp_4);
     dict<str, Any> tmp_5 = py::reflect::vars(dataclass_post_init_fields::plain);
             SNK_KEEP(tmp_5); SNK_CHECK_GC(131);
     for (str k_3 : tmp_5) {  SNK_KEEP(k_3); SNK_GC_POLL(131);
@@ -556,7 +556,7 @@ void snk_h_top()
                     py::stored_global<Order*>(py::init_rooted(py::make<Order>(), flip_1, 9));
             dataclass_post_init_fields::snk_h_set_order = true;
             // L134: print([k for k in vars(order)], order)
-            list<str> comp_5;  SNK_KEEP(comp_5);
+            list<str> comp_5 = list<str>::to_fill();  SNK_KEEP(comp_5);
             Order* order_1 = dataclass_post_init_fields::order;
             dict<str, Any> tmp_6 = py::reflect::vars(order_1);  SNK_KEEP(tmp_6); SNK_CHECK(134);
             for (str k_4 : tmp_6) {  SNK_KEEP(k_4); SNK_GC_POLL(134);

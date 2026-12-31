@@ -147,7 +147,7 @@ void main()
 {
     SNK_DEF("main", 22, void);
 
-    list<::snk::threading::Thread*> comp;
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
             SNK_ROOTS(comp, (fn<void()>) _call1_1, (list<::snk::threading::Thread*>) ts,
                     (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
                     (::snk::threading::Thread*) t_item_2);
@@ -192,8 +192,7 @@ void snk_h_top()
             SNK_KEEP(tmp_1); SNK_CHECK_GC(7);
     py::store_global(threads_struct_array::SHARED, py::stored_global<py::array<Int>>(tmp_1));
             SNK_DROP(tmp_1); SNK_CHECK(7);
-    py::store_global(threads_struct_array::BAD, py::stored_global<list<Int>>(list<Int>()));
-            SNK_GC();
+    py::store_global(threads_struct_array::BAD, py::stored_global<list<Int>>(list<Int>::to_fill()));
 
     threads_struct_array::main();  SNK_CHECK(31);
 }

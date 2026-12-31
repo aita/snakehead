@@ -50,7 +50,7 @@ list<Int> some(Dice* d, Int n, Int top)
 {
     SNK_DEF("some", 15, list<Int>);
 
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     // L16: [d.roll(top) for _ in range(n)]
     Int ZuZu16_11_from_1 = Int(0);
     Int ZuZu16_11_to_1 = n;
@@ -381,7 +381,7 @@ void snk_h_top()
                     //          total = (total * 31 + ord(ch)) % 1000000007
                     str text_1 = dynamic_frozenset_ints::text;  SNK_KEEP(text_1);
                     {
-                        auto&& held_3 = text_1.chars();  SNK_KEEP(held_3);
+                        auto&& held_3 = text_1.each_char();  SNK_KEEP(held_3);
                         for (str ch_item_1 : held_3) {  SNK_KEEP(ch_item_1); SNK_GC();
                             dynamic_frozenset_ints::ch = ch_item_1;  SNK_POLL(39);
                             dynamic_frozenset_ints::snk_h_set_ch = true;

@@ -138,7 +138,7 @@ void snk_h_top()
             py::stored_global<Any>(dynamic_class_scope::snk_u_Zudyncls_CZd_x);
     Any comp_3 = py::dyn::empty_dict();  SNK_KEEP(comp_3); SNK_CHECK(11);
     {
-        auto&& held = str("a").chars();  SNK_KEEP(held); SNK_GC();
+        auto&& held = str("a").each_char();  SNK_KEEP(held); SNK_GC();
         for (str k : held) {  SNK_KEEP(k); SNK_GC_POLL(11);
             py::dyn::include_item(comp_3, py::box(k), py::box(dynamic_class_scope::x));
                     SNK_CHECK(11);
@@ -149,9 +149,9 @@ void snk_h_top()
     Any result_1 = lambda_closure_0{}();  SNK_KEEP(result_1); SNK_CHECK_GC(12);
     dynamic_class_scope::snk_u_Zudyncls_CZd_t = py::stored_global<Any>(result_1);
     // L13: s = list(x for _ in "a")
-    list<str> comp_4;  SNK_KEEP(comp_4);
+    list<str> comp_4 = list<str>::to_fill();  SNK_KEEP(comp_4);
     {
-        auto&& held_2 = str("a").chars();  SNK_KEEP(held_2); SNK_GC();
+        auto&& held_2 = str("a").each_char();  SNK_KEEP(held_2); SNK_GC();
         for (str ZuZu13_12 : held_2) {  SNK_GC_POLL(13);
             comp_4.append(dynamic_class_scope::x);
         }
@@ -160,7 +160,7 @@ void snk_h_top()
     dynamic_class_scope::snk_u_Zudyncls_CZd_s = py::stored_global<Any>(tmp_3);  SNK_CHECK(13);
     list<Any> comp_5 = list<Any>::to_fill();  SNK_KEEP(comp_5);
     {
-        auto&& held_3 = str("ab").chars();  SNK_KEEP(held_3); SNK_GC();
+        auto&& held_3 = str("ab").each_char();  SNK_KEEP(held_3); SNK_GC();
         for (str x : held_3) {  SNK_KEEP(x); SNK_GC_POLL(14);
             comp_5.append(py::box(x));  SNK_CHECK(14);
         }

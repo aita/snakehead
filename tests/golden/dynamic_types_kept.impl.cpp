@@ -38,7 +38,8 @@ void Box::init_(Any w, std::variant<double, Int> h)
 
     this->w = py::stored<Any>(this, w);
     this->h = py::stored<std::variant<double, Int>>(this, h);
-    list<std::variant<double, Int>> comp;  SNK_ROOTS(this, w, comp);
+    list<std::variant<double, Int>> comp = list<std::variant<double, Int>>::to_fill();
+            SNK_ROOTS(this, w, comp);
     for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
         // L44: [i * w for i in range(3)]
         Any tmp_1 = py::dyn::mul(py::box(Int(i)), w);  SNK_CHECK(44);
@@ -323,9 +324,8 @@ void snk_h_top()
                     (Any) tmp_12, (list<Any>) comp_12, (Any) v_4, (py::dyn::Loop) loop_3,
                     (Any) tmp_14, (bytes) snk_u, (list<str>) comp_13, (Any) v_5,
                     (py::dyn::Loop) loop_4, (str) snk_u_1, (list<Int>) own35, (list<Int>) grown_1,
-                    (list<Int>) own35_2, (list<Int>) grown_2, (list<Int>) own35_3,
-                    (list<Int>) grown_4, (Box*) box_1, (Any) held101,
-                    (std::variant<double, Int>) held101_2,
+                    (list<Int>) own35_2, (list<Int>) grown_2, (list<Int>) own35_3, (Box*) box_1,
+                    (Any) held101, (std::variant<double, Int>) held101_2,
                     (list<std::variant<double, Int>>) held101_3, (Box*) box_2,
                     (std::variant<double, Int>) held101_4, (Box*) box_3, (Any) held101_5,
                     (Box*) box_4, (list<std::variant<double, Int>>) held101_6,
@@ -470,7 +470,7 @@ void snk_h_top()
     //         bytes(PAIR))
     bytes held59 = bytes::of_ints(list<Int>{1, 2});  SNK_KEEP(held59); SNK_CHECK_GC(59);
     bytes held59_2 = bytes::of_ints(list<Int>{3, 4});  SNK_KEEP(held59_2); SNK_CHECK_GC(59);
-    list<Int> comp_4;  SNK_KEEP(comp_4);
+    list<Int> comp_4 = list<Int>::to_fill();  SNK_KEEP(comp_4);
     for (std::int64_t i = 0; i < 3; i++) {  SNK_GC();
         comp_4.append(py::small(i * 2));
     }
@@ -488,7 +488,8 @@ void snk_h_top()
     }
 
     dynamic_types_kept::squares = py::stored_global<Any>(py::box(comp_5));  SNK_GC();
-    list<std::variant<double, Int>> comp_6;  SNK_KEEP(comp_6);
+    list<std::variant<double, Int>> comp_6 = list<std::variant<double, Int>>::to_fill();
+            SNK_KEEP(comp_6);
     for (std::int64_t i_4 = 0; i_4 < 3; i_4++) {  SNK_GC();
         comp_6.append(std::variant<double, Int>{std::in_place_index<0>, py::truediv(i_4, 2)});
     }
@@ -515,11 +516,11 @@ void snk_h_top()
     Any held68_4 = py::dyn::run(py::dyn::Op(49), "max", {dynamic_types_kept::squares});
             SNK_KEEP(held68_4); SNK_CHECK_GC(68);
     py::print_in_turn(held68, held68_2, held68_3, held68_4);  SNK_CHECK_GC(68);
-    list<list<Int>> comp_8;  SNK_KEEP(comp_8);
+    list<list<Int>> comp_8 = list<list<Int>>::to_fill();  SNK_KEEP(comp_8);
     for (std::int64_t y = 0; y < 2; ) {  SNK_GC_POLL(69);
         const std::int64_t y_end_1 = py::range_block_end(y, 2, 1);
         for (; y < y_end_1; y++) {  SNK_GC();
-            list<Int> comp_9;  SNK_KEEP(comp_9);
+            list<Int> comp_9 = list<Int>::to_fill();  SNK_KEEP(comp_9);
             for (std::int64_t x_2 = 0; x_2 < 3; x_2++) {  SNK_GC();
                 comp_9.append(py::small(x_2 * y));
             }
@@ -549,7 +550,7 @@ void snk_h_top()
         }
     }
     py::print(dynamic_types_kept::grid);  SNK_CHECK_GC(73);
-    list<str> comp_10;  SNK_KEEP(comp_10);
+    list<str> comp_10 = list<str>::to_fill();  SNK_KEEP(comp_10);
     {
         auto&& held_4 = list<str>{"a", "b"};  SNK_KEEP(held_4);
         for (str n : held_4) {  SNK_KEEP(n); SNK_GC_POLL(74);
@@ -703,7 +704,7 @@ void snk_h_top()
     bytes snk_u = py::bytes_literal<"-">().join(
             list<bytes>{py::bytes_literal<"a">(), py::bytes_literal<"b">()});
             SNK_KEEP(snk_u); SNK_GC();
-    list<str> comp_13;  SNK_KEEP(comp_13);
+    list<str> comp_13 = list<str>::to_fill();  SNK_KEEP(comp_13);
     bool part_running_2 = false;
     SNK_TRY {
         Any v_5;  SNK_KEEP(v_5);
@@ -769,10 +770,9 @@ void snk_h_top()
     py::dyn::own_list(own35_3);  SNK_CHECK_GC(35);
     list<Int> grown_3 = dynamic_types_kept::grown(own35_3);  SNK_DROP(own35_3); SNK_CHECK(99);
     bool snk_u_3 = py::same_object(grown_3, dynamic_types_kept::SHARED);
-    list<Int> grown_4 = dynamic_types_kept::grown(list<Int>());
-            SNK_KEEP(grown_4); SNK_CHECK_GC(99);
+    list<Int> grown_4 = dynamic_types_kept::grown(list<Int>::to_fill());  SNK_CHECK(99);
     py::print(grown_1, grown_2, dynamic_types_kept::SHARED, snk_u_3, grown_4,
-            dynamic_types_kept::SHARED);  SNK_DROP(grown_1, grown_2, grown_4); SNK_CHECK_GC(99);
+            dynamic_types_kept::SHARED);  SNK_DROP(grown_1, grown_2); SNK_CHECK_GC(99);
     // L100: b = Box()
     Box* box_1 = py::init_rooted(py::make<Box>(),
             dynamic_types_kept::snk_h_default_BoxZd_ZuZuinit_ZuZd_w,

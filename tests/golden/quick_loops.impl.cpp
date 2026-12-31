@@ -338,7 +338,7 @@ list<double> shown(py::array<double> xs)
 {
     SNK_DEF("shown", 73, list<double>);
 
-    list<double> comp;  SNK_ROOTS(xs, comp);
+    list<double> comp = list<double>::to_fill();  SNK_ROOTS(xs, comp);
     for (double v : xs) {  SNK_GC_POLL(74);
         // L74: [round(v, 6) for v in xs]
         double tmp_1 = py::round_float_digits(v, 6);  SNK_CHECK(74);
@@ -361,7 +361,8 @@ void raised(fn<void()> f)
         // L81: print(type(e).__name__, e, [(t.name, t.lineno) for t in
         //         traceback.extract_tb(e.__traceback__)][2:])
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        list<std::pair<str, Optional<Int>>> comp;  SNK_KEEP(comp);
+        list<std::pair<str, Optional<Int>>> comp = list<std::pair<str, Optional<Int>>>::to_fill();
+                SNK_KEEP(comp);
         list<::snk::traceback::FrameSummary*> extract_tb_1 =
                 ::snk::traceback::extract_tb(py::exception_traceback_read(e),
                 Optional<Int>{py::nothing});  SNK_KEEP(extract_tb_1); SNK_CHECK_GC(81);
@@ -935,7 +936,7 @@ void snk_h_top()
             py::stored<py::array<double>>(quick_loops::g, tmp_3);  SNK_DROP(tmp_3);
     quick_loops::relax(1.0, quick_loops::g, 1, 3, 1, 3);  SNK_CHECK(115);
     // L116: print([str(v) for v in g.data])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     SNK_REQUIRE(py::field_set_ok(quick_loops::g, &Grid::fields_set_, 2, "data"), 116);
     {
         auto&& held_3 = py::get_field(quick_loops::g, &Grid::data, &Grid::fields_set_, 2, "data");

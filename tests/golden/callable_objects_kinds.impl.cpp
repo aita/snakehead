@@ -297,7 +297,7 @@ void g(std::variant<Dbl*, Prop*> x)
         py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1); SNK_CHECK(44);
     // L46: print([i for i in x.items()], sum(x.items()))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int i_2;  SNK_KEEP(i_2);
     Iterator<Int>* value_2;
     if (x.index() == 0) {
@@ -379,7 +379,7 @@ void main()
             py::init(box_obj_2.make(), list<Int>{1})->snk_u_ZuZucall_Zu());  SNK_CHECK_GC(51);
     // L52: print(list(Gen()(4)))
     Iterator<Int>* taken52_15 = py::make<Gen>()->snk_u_ZuZucall_Zu(4);  SNK_CHECK(52);
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     Iterator<Int>* generator_1 = taken52_15;  SNK_KEEP(generator_1);
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(52);
