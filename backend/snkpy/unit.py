@@ -72,8 +72,8 @@ INTERRUPT, TO_STEP, FAILS, COUNT, MARKING, WORDS, LAST, NFRAMES, FRAME_LAST, REG
 NEAR_PLACES = [x for x in PLACES if x not in ["vm.fails", "vm.last", "vm.loop", "vm.words", "vm.function"]]  # the VM's own variables and functions
 # functions of the VM's that take values, for what the VM's natives would do with registers (mir.inc)
 QUICK = 60
-Q_SLICE, Q_COPY, Q_EXTEND, Q_SET_SLICE, Q_POP, Q_INSERT, Q_METHOD, Q_ITERATOR, Q_GENERATOR, Q_GEN_END, Q_HANDLING, Q_BOX, Q_POW, Q_TO_INT, Q_BITS, Q_RANDOM, Q_STEP, Q_FILL, Q_TAKEN = range(QUICK, QUICK + 19)
-NEAR_QUICK = [f"vm {k}" for k in [*range(QUICK, Q_METHOD + 1), Q_GEN_END, Q_BOX, Q_POW, Q_TO_INT, Q_BITS, Q_RANDOM, Q_FILL]]
+Q_SLICE, Q_COPY, Q_EXTEND, Q_SET_SLICE, Q_POP, Q_INSERT, Q_METHOD, Q_ITERATOR, Q_GENERATOR, Q_GEN_END, Q_HANDLING, Q_BOX, Q_POW, Q_TO_INT, Q_BITS, Q_RANDOM, Q_STEP, Q_FILL, Q_TAKEN, Q_SPLICE = range(QUICK, QUICK + 20)
+NEAR_QUICK = [f"vm {k}" for k in [*range(QUICK, Q_METHOD + 1), Q_GEN_END, Q_BOX, Q_POW, Q_TO_INT, Q_BITS, Q_RANDOM, Q_FILL, Q_SPLICE]]
 METHODS = {"add": 1, "append": 2, "pop": 3, "remove": 4}  # of the VM's own sets and lists
 PURE = [MOV, LOADK, LOADI, LOADNIL, LOADB, ADDI, SUBI, NEGI, LLEN]  # what may stand between the operations on a list that is not made (held_from)
 MOST_HELD = 4  # such lists at once
@@ -178,6 +178,8 @@ class Unit(Front):
         self.redo: Way | None = None  # where the first operation on a list that is not made is left before: the next ones leave there too
         self.redo_to = -1  # ... up to this instruction
         self.unmade: dict[int, int] = {}  # by pc: which such list a slice becomes
+        self.splices: dict[int, int] = {}  # by the pc of a slice's store: that of the slice, if that is all that is stored
+        self.lent: dict[int, list[int]] = {}  # by the pc of such a slice: its list, the bounds and the step, the flags; nothing is done for it before the store
 
     # ---- which blocks
 
@@ -1634,11 +1636,27 @@ class Unit(Front):
                 if last < len(self.live) and not any([self.live[last] >> r & 1 for r in holds if r != a]):
                     self.unmade.update(found)
                     self.redo_to = at
+                    if n == 1:
+                        self.splices[at] = pc
                 return
             if some or op not in PURE:
                 return
             if a in holds:
                 holds.pop(a)
+
+    def splice(self, xs: int, given: list[int], flags: int, lent: list[int], word: int) -> int:
+        """xs[..] = ys[..]: in one call, if the steps are 1 and 1 or -1, and one bound is left out; else in two."""
+        m = self.b
+        p, i64 = T_PTR, T_I64
+        steps = [m.find(given[2]), m.find(lent[3])]
+        some = [x for x, absent in [(given[0], flags & 1), (given[1], flags & 2), (lent[1], lent[4] & 1), (lent[2], lent[4] & 2)] if not absent]
+        if all([m.what[x] == INT for x in steps]) and m.num[steps[0]] == 2 and m.num[steps[1]] in [2, -2] and len(some) < 4:
+            how = flags & 3 | (lent[4] & 3) << 2 | (16 if m.num[steps[1]] < 0 else 0)
+            some += [m.number(i64, 0)] * (3 - len(some))
+            return self.runtime(f"vm {Q_SPLICE}", [xs, lent[0], *some, m.number(i64, how)], [p, p, i64, i64, i64, i64], [i64])
+        ys = self.runtime(f"vm {Q_SLICE}", [*lent[:4], m.number(i64, lent[4]), word], [p, i64, i64, i64, i64, p], [p], ["writes(vm)"])
+        self.guard(self.core("is set", [self.core("word of", [ys]), m.number(i64, 0)]))
+        return self.runtime(f"vm {Q_SET_SLICE}", [xs, *given, m.number(i64, flags), ys], [p, i64, i64, i64, i64, p], [i64])
 
     def list_kind(self, r: int) -> int:
         """The kind of the list in register r, if its items are words; or -1."""
@@ -1681,6 +1699,11 @@ class Unit(Front):
                 flags = m.num[x] // 2
             if pc in self.unmade:
                 flags |= self.unmade[pc] + 1 << 8
+                if pc in self.splices.values():
+                    self.lent[pc] = [lists, *given, flags]
+                    self.env[a] = self.nothing_of(self.k.ref)
+                    self.dirty |= 1 << a
+                    return True
             out = self.runtime(f"vm {Q_SLICE}", [lists, *given, m.number(T_I64, flags), word], [p, i64, i64, i64, i64, p], [p], ["writes(vm)"])
         elif name == "list.copy":
             out = self.runtime(f"vm {Q_COPY}", [lists, word], [p, p], [p], ["writes(vm)"])
@@ -1692,7 +1715,11 @@ class Unit(Front):
             x = m.find(self.have(a + 5))
             if m.what[x] != INT or self.list_kind(a + 4) != kind:
                 return False
-            out = self.runtime(f"vm {Q_SET_SLICE}", [lists, *given, m.number(T_I64, m.num[x] // 2), self.read(a + 4, self.k.ref)], [p, i64, i64, i64, i64, p], [i64])
+            flags = m.num[x] // 2
+            if pc in self.splices and self.splices[pc] in self.lent:
+                out = self.splice(lists, given, flags, self.lent[self.splices[pc]], word)
+            else:
+                out = self.runtime(f"vm {Q_SET_SLICE}", [lists, *given, m.number(T_I64, flags), self.read(a + 4, self.k.ref)], [p, i64, i64, i64, i64, p], [i64])
         elif name == "list.fill":
             out = self.runtime(f"vm {Q_FILL}", [lists, self.item_words([a + 1], kind)[0], self.have(a + 2), word], [p, i64, i64, p], [i64])
         elif name == "list.pop":

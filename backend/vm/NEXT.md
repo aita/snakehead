@@ -9,9 +9,9 @@ dicts, natives). **Next**, by what stops loops now:
 
 - **The goal** (the owner): twice as fast as PyPy, on `pyperformance` too, and no benchmark given up that is behind. The benchmarks are not changed; the collector stays exact.
 - **Where it stands** (`docs/design/mir-functions.md`, 9 to 16; `mir-bench.md`, 11): `are-we-fast-yet` without hints 2.85 of PyPy and 2.68 of LuaJIT, none behind PyPy; `Havlak`, `Bounce`,
-  `Mandelbrot` are level (1.02 to 1.06). `pyperformance`: 1.50 (richards 1.18, nqueens 1.38, fannkuch 1.41, nbody 1.31, chaos 3.44, deltablue 1.08). **The goal is reached on the first in the mean, not on the second.**
-- **Next**: 1. `richards`, `deltablue`, `nqueens`, `nbody` and `fannkuch` of `pyperformance`, and `Richards` and `Havlak`. In `fannkuch` 60% of the time is `mir_slice`, `mir_set_slice`, `mir_pop` and `mir_insert`, for lists of
-  ten items: such copies in the code itself. `Bounce` and `Mandelbrot` are one loop of code that is as good as PyPy's: only another form of it (several at once, less memory) would gain. 2. the compiler's time: large functions take
+  `Mandelbrot` are level (1.02 to 1.06). `pyperformance`: 1.52 (richards 1.19, nqueens 1.40, fannkuch 1.63, nbody 1.31, chaos 3.37, deltablue 1.04). **The goal is reached on the first in the mean, not on the second.**
+- **Next**: 1. `pyperformance`: `richards` (calls of a method of one of a few classes by a test of the type; an iterator of a range in an `Any`), `deltablue`, `nbody`, `nqueens`: the end of section 16 says where their time is.
+  `Bounce` and `Mandelbrot` are one loop of code that is as good as PyPy's: only another form of it (several at once, less memory) would gain. 2. the compiler's time: large functions take
   10 to 150 ms (`re`: 1 to 2 s in all), on the program's own thread. 3. the key types of new dicts, more natives.
 - `why,stats` says what the VM did for the code and how often: look there first.
 - A copy of a build's directory is newer than the sources: touch `runtime/vm/vm.cpp` and `jit/*`, or the VM's part is not built again.
@@ -43,7 +43,7 @@ dicts, natives). **Next**, by what stops loops now:
 - The random programs hardly ever have one object by two names: `test.py same` does.
 - `snakehead` finds its library by where it is: a copy of it elsewhere compiles no program that wants a module, and `random --objects` says `no image`.
 - The order of a set of strs changes from run to run: a program that prints one "differs" (`dyn_typed_sets.py`, `dynamic_set_looked_for.py`).
-- `backend/tests/natives_test.py` has 19 faults since before this branch: `natives.sig` lacks natives that were added.
+- `backend/tests/natives_test.py` has 19 faults since before this branch: `natives.sig` lacks 12 natives that commits of 2026-12-30 added to the VM (3a462bc1c, 9758dd662, a51d199ad, fa75b6503).
 - `backend/tests/any_test.py` fails since before this branch: the compiler makes one function with a union's parameter where it made one for each type.
 
 **To build and test** (`EXE` = `_build/default/compiler/ocaml/src/cli/main.exe`, by `dune build ./compiler/ocaml/src/cli/main.exe`; python 3.14):

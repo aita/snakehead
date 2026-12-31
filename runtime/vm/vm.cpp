@@ -38,6 +38,7 @@
 #include <vector>
 #if SNAKEHEAD_VM_JIT
 // (jit/jit.inc's, here before the module form's import)
+#include <emmintrin.h>
 #include <sys/mman.h>
 #include <time.h>
 #include <unistd.h>

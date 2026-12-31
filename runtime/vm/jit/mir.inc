@@ -197,6 +197,7 @@ void mir_hold(WordList* xs, std::size_t n)
     if (words.size() < n)
         words.resize(std::max(n * 2, std::size_t{64}));
     xs->data = words.data();
+    xs->room = static_cast<std::int64_t>(words.size());
 }
 [[gnu::always_inline]] inline void mir_words(std::uint64_t* to, const std::uint64_t* from, std::int64_t n)
 {
@@ -208,6 +209,27 @@ void mir_hold(WordList* xs, std::size_t n)
         to[i] = from[i];
         __asm__("" : : : "memory");   // (no call of memmove)
     }
+}
+// Up to so many words are copied without a jump that depends on how many they are: for short slices of any length such a jump is what takes the time
+constexpr std::int64_t mir_few = 8;
+alignas(16) constexpr std::uint64_t mir_first[2 * mir_few] = {~0ull, ~0ull, ~0ull, ~0ull, ~0ull, ~0ull, ~0ull, ~0ull};
+// The first n <= mir_few words of `to`, which has room for all of them, become from[at(0)], from[at(1)] ..; what is behind the n stays as it is.
+// All are read before one is written
+template <class At>
+[[gnu::always_inline]] inline void mir_few_words(std::uint64_t* to, const std::uint64_t* from, std::int64_t n, const At& at)
+{
+    const auto pair = [&](std::int64_t i) {
+        const auto* const low = reinterpret_cast<const double*>(from + at(i));
+        const __m128d x = _mm_loadh_pd(_mm_load_sd(low), reinterpret_cast<const double*>(from + at(i + 1)));
+        const __m128d mask = _mm_loadu_pd(reinterpret_cast<const double*>(mir_first + mir_few - n + i));
+        return _mm_or_pd(_mm_and_pd(mask, x), _mm_andnot_pd(mask, _mm_loadu_pd(reinterpret_cast<const double*>(to + i))));
+    };
+    const __m128d x0 = pair(0), x2 = pair(2), x4 = pair(4), x6 = pair(6);
+    auto* const out = reinterpret_cast<double*>(to);
+    _mm_storeu_pd(out, x0);
+    _mm_storeu_pd(out + 2, x2);
+    _mm_storeu_pd(out + 4, x4);
+    _mm_storeu_pd(out + 6, x6);
 }
 // An index as a number: a large one is beyond any list
 inline std::int64_t mir_index(std::uint64_t w)
@@ -280,7 +302,17 @@ extern "C" WordList* mir_slice(const WordList* xs, std::uint64_t lo, std::uint64
         out = mir_new_list(type, r.count);
     }
     const std::uint64_t* from = xs->data + r.start;
-    if (by == 1) {
+    if (flags >= 256 && by == -1 && r.count > 0 && r.count <= mir_few) {
+        // (what is behind the last is not looked at: the first item stands for those that there are none of)
+        const std::uint64_t* const data = xs->data;
+        std::uint64_t* const to = out->data;
+        for (std::int64_t i = 0; i < mir_few; i++) {
+            std::int64_t at = r.start - i;
+            at &= ~(at >> 63);
+            to[i] = data[at];
+            __asm__("" : : : "memory");
+        }
+    } else if (by == 1) {
         mir_words(out->data, from, r.count);
     } else {
         for (std::int64_t i = 0; i < r.count; i++, from += by)
@@ -331,7 +363,10 @@ extern "C" std::uint64_t mir_set_slice(WordList* xs, std::uint64_t lo, std::uint
                 for (std::int64_t i = more; i < 0; i++)
                     xs->data[xs->size - 1 - i] = 0;
             }
-            mir_words(at, ys->data, ys->size);
+            if (ys->size <= mir_few && r.start + mir_few <= xs->room && ys->room >= mir_few)
+                mir_few_words(at, ys->data, ys->size, [](std::int64_t i) { return i; });
+            else
+                mir_words(at, ys->data, ys->size);
             return 1;
         }
     }
@@ -347,6 +382,31 @@ extern "C" std::uint64_t mir_set_slice(WordList* xs, std::uint64_t lo, std::uint
         l.set_slice((flags & 1) != 0 ? Bound(nullptr) : Bound(iv(low)), (flags & 2) != 0 ? Bound(nullptr) : Bound(iv(high)), iv(stepped), list_at<T>(y.p));
     });
     return raised() ? 2 : 1;
+}
+// xs[lo:hi] = ys[lo:hi:step] in one. `flags`: 1, 2: xs has no lo, no hi; 4, 8: nor has ys; 16: ys's step is -1, else 1. `p`, `q`, `r`: the bounds that
+// there are, in order. As mir_set_slice() answers
+extern "C" std::uint64_t mir_splice(WordList* xs, const WordList* ys, std::uint64_t p, std::uint64_t q, std::uint64_t r, std::uint64_t flags)
+{
+    const std::uint64_t given[4] = {p, q, r, 0};
+    std::uint64_t w[4];
+    std::size_t n = 0;
+    for (std::size_t i = 0; i < 4; i++)
+        w[i] = (flags >> i & 1) != 0 ? 0 : given[n++];
+    const std::int64_t by = (flags & 16) != 0 ? -1 : 1;
+    if (xs->type == ys->type && !mir_marks()) {
+        const MirRange to = mir_range(xs->size, w[0], w[1], 1, flags & 3), from = mir_range(ys->size, w[2], w[3], by, flags >> 2 & 3);
+        if (to.count == from.count && from.count > 0 && from.count <= mir_few && to.start + mir_few <= xs->room) {
+            // (what is behind the last is not looked at: the last item stands for those that there are none of)
+            const std::int64_t last = ys->size - 1;
+            if (by < 0)
+                mir_few_words(xs->data + to.start, ys->data, from.count, [&](std::int64_t i) { return (from.start - i) & ~((from.start - i) >> 63); });
+            else
+                mir_few_words(xs->data + to.start, ys->data, from.count, [&](std::int64_t i) { return std::min(from.start + i, last); });
+            return 1;
+        }
+    }
+    const WordList* const some = mir_slice(ys, w[2], w[3], static_cast<std::uint64_t>(by * 2), (flags >> 2 & 3) | 256, ys->type);
+    return mir_set_slice(xs, w[0], w[1], 2, flags & 3, some);
 }
 extern "C" MirWord mir_pop(WordList* xs, std::uint64_t at, const snakehead::gc::Type* type)
 {
@@ -1307,7 +1367,7 @@ const void* mir_place(std::int64_t which, MirLoop* loop)
                                                 reinterpret_cast<const void*>(&mir_set_slice), reinterpret_cast<const void*>(&mir_pop), reinterpret_cast<const void*>(&mir_insert), reinterpret_cast<const void*>(&mir_method),
                                                 &dyniter_class.gctype, &gen_class.gctype, reinterpret_cast<const void*>(&mir_gen_end), &ctx().handling,
                                                 reinterpret_cast<const void*>(&mir_box_typed), reinterpret_cast<const void*>(&mir_pow), reinterpret_cast<const void*>(&mir_to_int), reinterpret_cast<const void*>(&mir_bits),
-                                                reinterpret_cast<const void*>(&mir_random), reinterpret_cast<const void*>(&mir_step_gc), reinterpret_cast<const void*>(&mir_fill), reinterpret_cast<const void*>(&mir_taken)};
+                                                reinterpret_cast<const void*>(&mir_random), reinterpret_cast<const void*>(&mir_step_gc), reinterpret_cast<const void*>(&mir_fill), reinterpret_cast<const void*>(&mir_taken), reinterpret_cast<const void*>(&mir_splice)};
             return quick[which - 60];
         }
         if (which < 60)

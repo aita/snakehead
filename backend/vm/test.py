@@ -2018,6 +2018,36 @@ def objects(n: int, ps: list[P]) -> int:
     return s
 
 
+def spliced(n: int, xs: list[int], ys: list[int], fs: list[float], ps: list[P], big: int) -> int:
+    s = 0
+    for i in range(n):
+        a, b, c = i % 13 - 6, i % 11 - 5, i % 7
+        k = i % 9 + 1
+        xs[:k] = ys[:k]
+        xs[-k:] = ys[-k:]
+        s = (s * 3 + sum(xs) * 7 + len(xs)) % 1000003
+        ys[c:] = xs[c:]
+        xs[:k] = xs[c : c + k]
+        xs[c:] = xs[:c:-1]
+        s = (s * 3 + sum(ys) + sum(xs) * 5 + len(xs)) % 1000003
+        ys[:a] = xs[b::-1]
+        xs[a:] = ys[:b]
+        fs[:k] = fs[k - 1 :: -1]
+        fs[a:b] = fs[b:]
+        ps[: c + 1] = ps[c::-1]
+        s = (s * 3 + sum(ys) + sum(xs) * 5 + int(sum(fs, 0.0) * 2) + ps[0].x * 11 + ps[-1].x) % 1000003
+        if i % 100 == 99:
+            xs[:big] = ys[-big:]
+        if len(xs) < 4 or len(xs) > 20:
+            xs[:] = [i + j for j in range(10)]
+        if len(ys) < 4 or len(ys) > 20:
+            ys[:] = [i * j for j in range(c + 6)]
+        if len(fs) < 4 or len(fs) > 20:
+            fs[:] = [j / 2 for j in range(c + 8)]
+        s = (s * 3 + len(xs) + len(ys) * 3 + len(fs) * 5) % 1000003
+    return s
+
+
 def beyond(n: int, xs: list[int]) -> str:
     out = ""
     for i in range(n):
@@ -2058,6 +2088,7 @@ def main() -> None:
     print(parts(3000, list(range(15)), [x / 2 for x in range(15)], [P(x) for x in range(15)], big))
     print(sizes(4000, list(range(12))), itself(3000, list(range(8))), moved(5000, list(range(12)), big))
     print(objects(4000, [P(x) for x in range(8)]), beyond(400, list(range(12))), garbage(20000))
+    print(spliced(4000, list(range(10)), list(range(20, 30)), [x / 2 for x in range(10)], [P(x) for x in range(9)], big))
     print(turned(100, [big, 1, -big, 3]), moved(100, [big + i for i in range(9)], big) if big else 0)
 
 

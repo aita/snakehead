@@ -294,3 +294,12 @@ Compiling takes about 10% longer than before these (0.31 s for `Havlak`'s 102 pi
 (24.1 and 24.2 ms), so that was taken out again. PyPy's code for these two is as good.
 
 The times are in [mir-bench.md](mir-bench.md), section 11.
+
+**After that: `xs[a:b] = ys[c:d:±1]` is one call** (`splice`, `mir_splice`). Nothing is done at the slice; the store has all of its bounds, at most three. Up to 8 words are read, mixed with what is behind them and written
+with no jump that depends on how many they are, all read before one is written: so a list turns itself round in place. `fannkuch`: 44.7 ms, now 39.1 (PyPy 63.7: 1.63). What is left of a step is a chain: the first item says how much is turned next.
+
+**What `pyperformance`'s `richards` and `deltablue` wait for** (profiles with `SNAKEHEAD_VM_MIR=1000,code`; with `why` the counting itself is in them):
+
+- `richards` (1.19): 85% is in the machine code, 33% in `Task.runTask` alone, at the call of `self.fn`: one of four functions, found by object, type, table, function, unit, each load waiting for the one before. A test of the type for the
+  four that were met, with a straight call for each, would know sooner where it goes. Some 8% goes to `for i in BUFSIZE_RANGE`, a range in an `Any`: its iterator is made by `mir_outside` and `dyn_exec`.
+- `deltablue` (1.04): nothing has more than 14%. `mir_target` 5%, `"v%s" % i` (`TOSTR`, `JOIN`) and the growing of lists by the VM about 10% together, and many calls of short functions.
