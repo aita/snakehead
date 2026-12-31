@@ -1716,6 +1716,7 @@ vm_dynamic_class_details
 vm_dynamic_class_unpacked
 vm_dynamic_classes
 vm_dynamic_collections_hints
+vm_dynamic_colorsys
 vm_dynamic_common_first
 vm_dynamic_compare
 vm_dynamic_compat_builtins
@@ -1729,6 +1730,7 @@ vm_dynamic_compat_protocols
 vm_dynamic_compat_raising
 vm_dynamic_compat_sequences
 vm_dynamic_compat_targets
+vm_dynamic_configparser_fallback
 vm_dynamic_cycles
 vm_dynamic_dataclass
 vm_dynamic_dataclass_hash
@@ -1742,6 +1744,7 @@ vm_dynamic_dicts
 vm_dynamic_displays_apart
 vm_dynamic_docstrings
 vm_dynamic_enum
+vm_dynamic_enum_order
 vm_dynamic_eq_object
 vm_dynamic_equals_none
 vm_dynamic_except_as_unbound
@@ -1767,6 +1770,7 @@ vm_dynamic_function_class_uses
 vm_dynamic_function_classes
 vm_dynamic_function_groups
 vm_dynamic_function_identity
+vm_dynamic_generator_close
 vm_dynamic_generator_closures
 vm_dynamic_generators
 vm_dynamic_generators_share
@@ -1783,6 +1787,9 @@ vm_dynamic_inplace
 vm_dynamic_int_enum
 vm_dynamic_isinstance_kinds
 vm_dynamic_iter_changed
+vm_dynamic_iterator_arguments
+vm_dynamic_iterator_names
+vm_dynamic_itertools_errors
 vm_dynamic_kept_objects
 vm_dynamic_keyerror
 vm_dynamic_known_classes
@@ -1857,6 +1864,7 @@ vm_dynamic_star_objects
 vm_dynamic_star_targets
 vm_dynamic_static_decorated
 vm_dynamic_std_iterables
+vm_dynamic_std_star
 vm_dynamic_stored_builtin_names
 vm_dynamic_stored_computed_std
 vm_dynamic_stored_nested
