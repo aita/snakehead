@@ -247,3 +247,29 @@ Compiling takes about 10% longer than before these (0.31 s for `Havlak`'s 102 pi
 **Tested**: as section 13, on this code: eight programs in 146 ways each, 240 random ones (3 too slow, 1 that does not compile), the repository's 1,713 (68,485 pieces of code in 1,257 of them; `dyn_typed_sets.py` differs, which prints a set of strs), `tests/vm_jit_test.py` with it and without, `tests/vm_test.py`, the collector's 141.
 
 **What stops loops now**, in those programs: generators (`RESUME`, the most by far), more than 62 registers, `YIELD`, `LGETV`, `print`. In `fannkuch` the time is in slices, `pop` and `insert` of the runtime's.
+
+## 15. What `Permute` and `Havlak` wanted (2026-12-31, after that)
+
+- **Code that has recorded enough is made anew without recording** (`recorded_as`, `settles`). An `Any` that was no number was recorded each time, for ever. The counter of failures counts these words too, a failure as 64 of them. After six codes nothing is asked for any more (`NO_MORE`).
+- **The new code asks for the type that an `UNBOX` met**, as a constant, and is left for another (`MET`), where the old one had a way through the VM beside it. So the next test of the same object is known.
+- **What was worked out, or asked, in a block above is not again** (`loads.py`). An address and a constant are one with the load; `(x | 8) & 1` is `x & 1`.
+- **A negative index is not looked for until one is met** (`NEGATIVE`, `item`).
+- A short function's body goes in, once, where it calls itself (`inline.py`, `ITSELF`). Loops begin at a multiple of 16: the same code of `Sieve` had taken 28 or 33 ms by where it lay.
+
+| fastest, ms | section 14 | now | PyPy | LuaJIT |
+|---|---:|---:|---:|---:|
+| Permute | 23.2 | 11.9 | 120 | 9.2 or 12 to 13.5 |
+| Queens | 23.7 | 15.3 | 79 | 40 |
+| Towers | 18.7 | 13.9 | 116 | 18 |
+| Json | 52.1 | 47.8 | 67 | 62 |
+| Havlak | 631 | 581 | 501 | 2496 |
+| Havlak, with `claude/05-gc-speed`'s `gc.cpp` | | **469** | 501 | |
+
+- **The mean of the 14 is 2.57 of PyPy's** (one run by turns).
+- **`Permute` is level with LuaJIT**: that has two speeds, by the process: 9.2 ms in two of eight, 12.2 to 13.5 in six. This code took 11.8 to 12.0 in all eight.
+- **`Havlak` is ahead of PyPy only with the collector's changes of `claude/05-gc-speed`** (its commit 347df4d2; it waits longer since, which was not measured here). They are not on this branch.
+- Compiling takes a quarter longer for `Havlak` (0.37 s, 118 pieces), as code is made anew more often.
+
+**Tried and taken out**: the frame made, and registers saved, only where a function goes on to call something. `Permute` 4% slower, `Towers` and `List` 3 to 6% faster: no gain on the whole for 130 lines.
+
+**Tested**: eight programs in 146 ways each, 120 random ones, the repository's 1,712 with the same result, `tests/vm_jit_test.py` with it and without. Two differed: `dyn_typed_sets.py` (a set of strs, as ever), and `std_re_assertions.py`, which took more than the 5 s that a program has there when four run at once and every guard fails; alone it takes 4.3 s and is right. That is the compiler's time.

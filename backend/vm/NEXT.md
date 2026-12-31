@@ -7,9 +7,12 @@ to come with the optimiser, not built).
 **Done since the first trial**: fields, `None`, `is`; stores and lists of `Any`s; short functions put into the loop; what the VM does for the code (objects, strs,
 dicts, natives). **Next**, by what stops loops now:
 
-- **Functions as units**, new objects in the code, natives and operations that the VM runs for it: built (`docs/design/mir-functions.md`, 9 to 14). Next: **generators** (`for x in gen()`, the
-  first reason for which loops are refused), `fannkuch` (slices, `insert`, `pop` in the code or shorter), a bound method called as a value, `[x] * n` of an unknown n, the steps of the
-  collector, for which all units are left. `pyperformance` is where it is behind PyPy; of `are-we-fast-yet` only `Havlak` (the collector, `claude/05-gc-speed`), and `Permute` behind LuaJIT.
+- **The goal** (the owner): twice as fast as PyPy, on `pyperformance` too, and no benchmark given up that is behind. The benchmarks are not changed; the collector stays exact.
+- **Where it stands** (`docs/design/mir-functions.md`, 9 to 15): `are-we-fast-yet` without hints 2.57 of PyPy, none behind once `claude/05-gc-speed` is in (`Havlak`). `Permute` is level with LuaJIT.
+  `pyperformance`: fannkuch 0.57, nqueens 0.9, richards 0.8 to 1.0, chaos 1.0, deltablue 0.9 to 1.2, nbody 1.2.
+- **Next, in this order**: 1. generators (`RESUME`: `for x in gen()`, the first reason for which loops are refused; `nqueens`). 2. `fannkuch`: slices, `insert` and `pop` of small lists
+  in the code, or by a call shorter than `mir_do`, `h_calln`, the native. 3. the steps of the collector, for which all units under way are left (`_do_dfs` of `Havlak`, 160,000 times a round).
+  4. `Mandelbrot`, `Bounce`, `Richards` are only 1.06 to 1.1 of PyPy. 5. the compiler's time: large functions take 10 to 150 ms (`re`), on the program's own thread.
 - `why,stats` says what the VM did for the code and how often: look there first.
 - A copy of a build's directory is newer than the sources: touch `runtime/vm/vm.cpp` and `jit/*`, or the VM's part is not built again.
 - **Reads that were done before** are left out since 2026-12-31 (`snkbe/loads.py`, `mir-vm.md`, 7). `Bounce` gains, no other: MIR's code has a small part of most programs'
@@ -20,6 +23,8 @@ dicts, natives). **Next**, by what stops loops now:
 
 **What was learnt the hard way**
 
+- `bench/vm_jit/rivals.py` wants `luajit` (`apt-get install luajit`). LuaJIT's times have two values by the process: more than three runs.
+- The same code is up to 20% faster or slower by where it lies.
 - The benchmarks find what the test programs do not: they have more types, classes and functions. Run them (`bench/vm_jit/rivals.py`) before anything is said to be right.
 - To find why a unit is given up: `SNAKEHEAD_VM_MIR=1000,why,stats`; the instruction it is left at is often not the cause but a call of a function that has no unit.
 - The number behind an instruction is an operation for `DYN` and `DYN2` alone, a type for most others.
