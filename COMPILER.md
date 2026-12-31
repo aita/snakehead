@@ -118,7 +118,8 @@ experiment (made to measure, not a part of a release); dropped.
 | The extent of mini-C++: program and system profiles | built in part | [docs/design/mini-cpp.md](docs/design/mini-cpp.md) |
 | Generated C++ that reads like the program | built in part | [docs/design/readable-cpp.md](docs/design/readable-cpp.md) |
 | 言語モードの実装: 着手前に決めることと順番 | decided, not built | [docs/design/language-modes-plan.md](docs/design/language-modes-plan.md) |
-| 方言: python、snakehead、system、kernel を一つの仕組みに | proposed | [docs/design/dialects-plan.md](docs/design/dialects-plan.md) |
+| 方言: python、snakehead、system、kernel を一つの仕組みに | decided in part, not built | [docs/design/dialects-plan.md](docs/design/dialects-plan.md) |
+| HIR を言語ごとに拡張する、最初の対象は Luau | proposed | [docs/design/hir-extension-plan.md](docs/design/hir-extension-plan.md) |
 | docstring とソース行を、実行ファイルとは別のファイルに | decided: its build number for 0.5, the rest for 0.6 | [docs/design/text-file.md](docs/design/text-file.md) |
 | The tables of dict and set in the core | proposed | [docs/design/core-tables.md](docs/design/core-tables.md) |
 | The runtime's output without stdio | built | [docs/design/output.md](docs/design/output.md) |
