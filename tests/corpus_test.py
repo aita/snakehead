@@ -255,6 +255,7 @@ PROGRAMS += [(f"infer_{p.stem}", f"tests/infer/{p.name}", f"tests/infer/{p.name}
 # package (python -m arcade), and two modules against a host API (snakehead.build)
 PROGRAMS += [
     ("zoo", "tests/modules/zoo/zoo.py", "tests/modules/zoo/zoo.py", []),
+    ("samenames", "tests/modules/samenames/samenames.py", "tests/modules/samenames/samenames.py", []),
     ("madelater", "tests/modules/madelater/madelater.py", "tests/modules/madelater/madelater.py", []),
     ("severalbases", "tests/modules/severalbases/severalbases.py", "tests/modules/severalbases/severalbases.py", []),
     ("uncalled", "tests/modules/uncalled/uncalled.py", "tests/modules/uncalled/uncalled.py", []),
