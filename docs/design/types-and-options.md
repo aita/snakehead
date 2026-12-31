@@ -122,14 +122,14 @@ mode it was built in, as everywhere (section 9). Options of speed and of diagnos
 | A value that does not fit a hint | **the build fails**; no test is left in the program | accepted, as in CPython |
 | A name without a hint | inferred (SPEC.md 3.5); where no one type, written union or base class fits, the build fails with the hint that settles it | takes anything. Held as what is proved, else as what was seen and widened, else a box; never an error |
 | What inference finds | binds within the build | cannot be seen (P4) |
-| `Any` | only where written; narrowed before use (SPEC.md 3.2), which is what leaves no test inside a build | any name may be one; used freely |
+| `Any` | only where written; used without narrowing, each use tested as it runs, a `TypeError` where the value does not fit (section 12, line 18) | any name may be one; used freely |
 | An int **literal** where a `float` is wanted | it is the float: `x: float = 0` holds `0.0` (section 6) | stays the int `0`; given to a `snakehead` module's `float` parameter it is the float (section 6) |
 | An int **value** for a `float`, a bool for an `int` | the build fails (`write float(n)`, `int(flag)`); at a border a `TypeError`. Today it is converted | kept as it is |
 | A bare `list`, an untyped decorator, a hint that cannot be checked | the build fails | accepted |
 | A function without hints that nothing calls | has no type: not compiled, the warning `never-called` (as today) | compiled |
 | Declarations (section 7): a dataclass's fields, `Final`, a host's stubs, `cdef` | as they say | as they say |
 | A fixed width (`i32`) | wraps | the build fails: there is no result of CPython's to match |
-| A `TypeError` for a hint as it runs | only at a border (section 8) | never for its own hints; at a `snakehead` module's border |
+| A `TypeError` for a hint as it runs | at a border (section 8), and where an `Any` or an `object` is used (line 18) | never for its own hints; at a `snakehead` module's border |
 | `eval()`, what the language lacks | the build fails | the build fails |
 
 All rows but "what it is" and the last are **[Decided]** (lines 2 to 4 and 6 to 11 of section 12).
@@ -374,6 +374,8 @@ In the order they came, as relayed (words that the dictation got wrong are writt
 16. On one bytecode for both modes: 「バイトコードは共通にできない？」, then 「共通化を調べて、だめならモジュールのビルドに合わせる」. The study says no ([shared-bytecode.md](shared-bytecode.md)), so a module keeps the mode of its build. **This replaces the last sentence of line 7, and of line 13 the
     parts on building an image again, on a `python` image that does not pass, and on trees in images.**
 17. 2026-12-31, on the name of the mode `cpython`: 「pythonに変えて」. **The mode is named `python`**, and there is no alias; where the lines above say `cpython` of a mode, it is this one. "CPython" is the implementation, as before.
+18. 2026-12-31, on what each mode is to be compatible with: 「cpythonモードはpypyと同程度の互換性」, 「snakeheadはmypy strictが通ればコンパイルできる程度の互換性」, both for 1.0. An int value for a `float` and a bool for an `int` stay errors in `snakehead`: 「エラーのままでよい」. On the rest: 「残りは推奨どおりで進めて」. So in
+    `snakehead` an `Any` or an `object` **is used without narrowing**, and tested as the program runs. **This replaces "narrowed before use" wherever this note has it**, and adds the use of an `Any` to the places of line 8's `TypeError`. The whole list is in [language-modes-plan.md](language-modes-plan.md), section 4.
 
 How the earlier lines read now: 1 and 4 are the `python` mode, 4 word for word. 2, 3 and 5 are the `snakehead` mode, with line 8 saying that its `TypeError` is the border's alone, and line 5's "dynamic
 library" a module that is loaded. An earlier form of this note had one language with a switch for hints (`hints=checked|cpython`) and a group of diagnostics (`typed`), with tests as the program runs wherever
