@@ -9,7 +9,7 @@ the header form) g++ 13 or later for `build`.
 
 ```
 dune build                                          # _build/default/compiler/ocaml/src/cli/main.exe is `snakehead`
-snakehead check app.py                        # parse, check (every restriction; no lowering), compare the tree with CPython's ast
+snakehead check app.py                        # parse, check (every restriction; no lowering)
 snakehead cpp app.py -o out                   # app.hpp, app.cpp, app_main.cpp, app.snkmap
 snakehead cpp app.py -o out --modules         # the module form: app.cppm, app.impl.cpp, ...
 snakehead hir app.py -o app.hir.json          # the checked program as JSON, for other tools (docs/design/hir-json.md)

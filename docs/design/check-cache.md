@@ -95,6 +95,24 @@ What clang needs for the library's modules, summed over its jobs; a build on 4 c
 
 With the library's objects there, a second program with `re` still took 2.6 to 3.2 s: clang 1.2 for its own file, and **1.3 to 1.8 s in the compiler itself**, most of it on the library: analyses 0.3, rewrites 0.3, lowering 0.14 to 0.2, key plan 0.24. That part H2 alone does not remove. It goes when the C++ is not made again.
 
+### 2.5 Step 0, built
+
+In 0.5, on `tools/buildbench.py`'s programs (4 cores, clang 18, one run after another on a quiet machine):
+
+| `check` | before | after |
+|---|---|---|
+| wide, 100 modules | 1.0 s | 0.4 s |
+| wide, 400 | 22.6 s | 2.4 to 3.0 s |
+| chain, 400 | 28.9 s | 2.5 s |
+| wide, 400, each module with a variable and four statements at its top that call its classes | 38.5 s (without the comparison with `ast`) | 5.2 s |
+
+- `check` compares with CPython's `ast` only with `--ast-compare`.
+- `check_init_order` goes by `Init_facts`: what a body reads and binds, calls, makes and imports, collected once. And it follows a
+  function again only where a module is missing on which what it did before rested: a module with nothing to run at its top never is one. That, and not the walk through
+  the expressions, was the cost of the wide program: none of its 400 modules has a statement at its top, so that none counted as run, and each function of `core` was
+  followed for each of 400 sets of modules.
+- The same C++, errors and warnings on 4,214 programs of the tests and on 4,200 random ones of up to seven modules. `tests/check_counts_test.py` counts the functions followed.
+
 ## 3. What is kept
 
 Five parts for each unit, in SC's files. What differs from SC 4 is in bold.

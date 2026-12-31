@@ -5,7 +5,7 @@ let usage =
   {|usage: snakehead COMMAND FILE [options]
        snakehead --version
 
-  check FILE         parse and check; compare the tree with CPython's ast when python is present
+  check FILE         parse and check
   annotate FILE...   infer the hints FILE's program leaves out and write them into its source
                      (--check: list the files that lack them; --diff: print the change); the
                      record of written hints is snakehead.hints beside the project file
@@ -139,7 +139,8 @@ options:
   --modules          cpp, build, run: each module as a C++20 module (m.cppm, m.impl.cpp) instead
                      of (the default) a header and a source; also build(modules=True) in snakehead.build
   --no-modules       cpp, build, run: the header form explicitly (the default)
-  --no-ast-compare   check without comparing with CPython's ast
+  --ast-compare      check: also compare each module's tree with the one of CPython's ast, a test of Snakehead's
+                     parser, where python is present (--no-ast-compare: not, the default)
   --pedantic         check, cpp, build, run: code that is likely broken is an error: the warnings tagged
                      always-raises, unused-ignore, untyped and unchecked-any; also build(pedantic=True) in
                      snakehead.build
@@ -347,6 +348,7 @@ let take ?(comment = false) o (option : Syntax.Options.t) value =
   | "separate-methods" -> o.separate_methods <- true
   | "shipping" -> o.shipping <- true
   | "gc" -> o.gc <- value
+  | "ast-compare" -> o.ast_compare <- true
   | "no-ast-compare" -> o.ast_compare <- false
   | "effects" -> o.effects <- true
   | "escapes" -> o.escapes <- true
@@ -388,7 +390,7 @@ let rec test_words : string list -> Driver.Tests.options * string list = functio
   | [] -> (no_test_options, [])
 
 let parse_opts ?tests args =
-  let o = { file = None; out = None; cc = "clang"; cc_given = None; pack = None; gc = None; shvm = None; kind = None; cpp_options = []; runtime = None; debug = true; debug_checks = false; release = None; small = None; cpu = None; pgo = false; static_cxx = false; separate_methods = false; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; relations = false; ranges = false; opts = false; values = false; no_opt = None; args = []; tests; project = None; explain = false;
+  let o = { file = None; out = None; cc = "clang"; cc_given = None; pack = None; gc = None; shvm = None; kind = None; cpp_options = []; runtime = None; debug = true; debug_checks = false; release = None; small = None; cpu = None; pgo = false; static_cxx = false; separate_methods = false; shipping = false; ast_compare = false; effects = false; escapes = false; checks = false; relations = false; ranges = false; opts = false; values = false; no_opt = None; args = []; tests; project = None; explain = false;
             modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; libs = None; int_size = None;
             vm_run = false; vm_module = false; vm_for_tests = false; vm_uses = None; device = None; typed_repl = false; dynamic = None; open_exports = None; from_hir = false; analyse = false;
             show_options = false; given = []; from_comment = [] } in
