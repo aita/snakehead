@@ -37,17 +37,17 @@ export namespace snk::_snakehead_diff {
 struct Places : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> b{};
-    list<bool> sought{};
-    list<str> names{};
-    dict<str, Int> _numbers{};
-    list<bool> _junk{};
-    list<Int> _count{};
-    list<Int> _a{};
-    list<Int> _first{};
-    list<Int> _next{};
-    list<Int> _was{};
-    list<Int> _now{};
+    list<Int> b = py::unfilled<list<Int>>();
+    list<bool> sought = py::unfilled<list<bool>>();
+    list<str> names = py::unfilled<list<str>>();
+    dict<str, Int> _numbers = py::unfilled<dict<str, Int>>();
+    list<bool> _junk = py::unfilled<list<bool>>();
+    list<Int> _count = py::unfilled<list<Int>>();
+    list<Int> _a = py::unfilled<list<Int>>();
+    list<Int> _first = py::unfilled<list<Int>>();
+    list<Int> _next = py::unfilled<list<Int>>();
+    list<Int> _was = py::unfilled<list<Int>>();
+    list<Int> _now = py::unfilled<list<Int>>();
 
     // L16: def __init__(self, b: list[int], junk: list[bool], sought: list[bool]) -> None:
     void init_(list<Int> b, list<bool> junk, list<bool> sought);

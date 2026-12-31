@@ -118,8 +118,8 @@ template <class T>
 struct Table : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Node*> nodes{};
-    list<T> values{};
+    list<Node*> nodes = snakehead::unfilled<snakehead::list<Node*>>();
+    list<T> values = snakehead::unfilled<snakehead::list<T>>();
 
     // L19: def __init__(self) -> None:
     SNK_SMALL void init_();
@@ -272,8 +272,8 @@ struct Ends : Object {
 struct Pair : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> a{};
-    list<Int> b{};
+    list<Int> a = py::unfilled<list<Int>>();
+    list<Int> b = py::unfilled<list<Int>>();
 
     // L97: def __init__(self, a: list[int], b: list[int]) -> None:
     SNK_SMALL void init_(list<Int> a, list<Int> b);
@@ -288,7 +288,7 @@ struct Pair : Object {
 struct Kept : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> xs{};
+    list<Int> xs = py::unfilled<list<Int>>();
 
     // L114: def __init__(self, xs: list[int]) -> None:
     SNK_SMALL void init_(list<Int> xs);
@@ -300,7 +300,7 @@ struct Kept : Object {
 struct Shown : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> xs{};
+    list<Int> xs = py::unfilled<list<Int>>();
 
     // (object.__str__: its __repr__)
     str str_();

@@ -1587,226 +1587,226 @@ file concurrent.futures._base.cppm ../../stdlib/concurrent/futures/_base.py
 97 41 class InvalidStateError(Error):
 110 51 class _Waiter[T]:
 154 73 class Future[T]:
-226 337 class DoneAndNotDoneFutures[T]:
-283 293 def as_completed[T](fs: Iterable[Future[T]], timeout: float | None = None) -> Iterator[Future[T]]:
-350 316 for f in _install(futures, waiter):
-360 317 pending -= 1
-362 318 yield f
-371 319 while pending > 0:
-372 320 wait_timeout: float | None = None
-373 321 if timeout is not None:
-374 322 wait_timeout = end_time - time.monotonic()
-375 323 if wait_timeout < 0:
-377 324 raise TimeoutError(f"{pending} (of {len(futures)}) futures unfinished")
-388 325 waiter.event.wait(wait_timeout)
-393 326 with waiter.lock:
-394 327 finished = waiter.finished
-395 328 waiter.finished = []
-397 329 waiter.event.clear()
-l 393 400
-401 326 with waiter.lock:
-405 330 for f in finished:
-410 331 pending -= 1
-412 332 yield f
-436 311 end_time = 0.0 if timeout is None else timeout + time.monotonic()
-438 312 futures = _distinct(fs)
-440 313 pending = len(futures)
-441 314 waiter: _Waiter[T] = _Waiter(-1, True, False)
-444 315 try:
-451 334 _remove(futures, waiter)
-452 315 try:
-526 349 def __iter__(self) -> Iterator[set[Future[T]]]:
-569 350 yield self.done
-574 351 yield self.not_done
-624 54 def __init__(self, awaited: int, first: bool, stop_on_exception: bool) -> None:
-628 55 self.event = threading.Event()
-629 56 self.lock = threading.Lock()
-630 57 self.finished: list[Future[T]] = []
-631 58 self.awaited = awaited
-632 59 self.first = first  # the first to end is enough
-633 60 self.stop_on_exception = stop_on_exception
-637 62 def add(self, future: "Future[T]", raised: bool) -> None:
-641 63 with self.lock:
-644 64 self.finished.append(future)
-645 65 self.count(raised)
-l 643 646
-648 63 with self.lock:
-652 67 def count(self, raised: bool) -> None:
-656 68 self.awaited -= 1
-658 69 if self.awaited == 0 or self.first or (raised and self.stop_on_exception):
-660 70 self.event.set()
-670 76 def __init__(self) -> None:
-674 78 self._condition = threading.Condition()
-678 79 self._state = _PENDING
-679 80 self._result: list[T] = []  # (the one there is)
-680 81 self._exception: BaseException | None = None
-681 82 self._waiters: list[_Waiter[T]] = []
-682 83 self._done_callbacks: list[Callable[[Future[T]], object]] = []
-687 85 def _call_back(self, fn: "Callable[[Future[T]], object]") -> None:
-693 86 try:
-694 87 fn(self)
-l 694 695
-698 90 sys.stderr.write(f"exception calling callback for {self!r}\n" + "".join(traceback.format_exception(e)))
-l 696 705
-709 92 def _invoke_callbacks(self) -> None:
-715 93 for callback in self._done_callbacks:
-718 94 self._call_back(callback)
-724 96 def __repr__(self) -> str:
-732 97 with self._condition:
-736 98 shown = f"<Future at {id(self):#x} state={_SHOWN[self._state]}"
-741 99 if self._state != _FINISHED:
-742 100 return shown + ">"
-745 101 if self._exception is not None:
-747 102 return f"{shown} raised {type(self._exception).__name__}>"
-755 103 return shown + ">"  # (CPython names the result's type too: type() of a T is not supported yet)
-l 734 756
-758 97 with self._condition:
-767 105 def cancel(self) -> bool:
-773 111 with self._condition:
-776 112 if self._state == _RUNNING or self._state == _FINISHED:
-777 113 return False
-781 114 if self._state != _PENDING:
-782 115 return True
-786 116 self._state = _CANCELLED
-787 117 self._condition.notify_all()
-l 775 788
-790 111 with self._condition:
-793 118 self._invoke_callbacks()
-794 119 return True
-799 121 def cancelled(self) -> bool:
-804 123 with self._condition:
-807 124 return self._state == _CANCELLED or self._state == _NOTIFIED
-l 806 808
-810 123 with self._condition:
-816 126 def running(self) -> bool:
-821 128 with self._condition:
-824 129 return self._state == _RUNNING
-l 823 825
-827 128 with self._condition:
-833 131 def done(self) -> bool:
-838 133 with self._condition:
-841 134 return self._state >= _CANCELLED
-l 840 842
-844 133 with self._condition:
-859 136 def add_done_callback(self, fn: "Callable[[Future[T]], object]") -> None:
-864 148 with self._condition:
-867 149 if self._state < _CANCELLED:
-868 150 self._done_callbacks.append(fn)
-869 151 return
-l 866 872
-874 148 with self._condition:
-877 152 self._call_back(fn)
-883 154 def _wait(self, timeout: float | None) -> None:
-887 156 if self._state < _CANCELLED:
-888 157 self._condition.wait(timeout)
-890 158 if self._state == _CANCELLED or self._state == _NOTIFIED:
-893 159 raise CancelledError()
-895 160 if self._state != _FINISHED:
-897 161 raise TimeoutError()
-918 163 def result(self, timeout: float | None = None) -> T:
-925 181 with self._condition:
-928 182 self._wait(timeout)
-929 183 if self._exception is not None:
-931 184 raise self._exception
-937 185 return self._result[0]
-l 927 940
-942 181 with self._condition:
-962 187 def exception(self, timeout: float | None = None) -> BaseException | None:
-968 204 with self._condition:
-971 205 self._wait(timeout)
-972 206 return self._exception
-l 970 973
-975 204 with self._condition:
-990 209 def set_running_or_notify_cancel(self) -> bool:
-998 221 with self._condition:
-1001 222 if self._state == _CANCELLED:
-1002 223 self._state = _NOTIFIED
-1003 224 for waiter in self._waiters:
-1006 225 waiter.add(self, False)
-1009 226 return False
-1012 227 if self._state == _PENDING:
-1013 228 self._state = _RUNNING
-1014 229 return True
-1019 230 sys.stderr.write(f"Future {id(self)} in unexpected state: {_NAMES[self._state]}\n")
-1028 231 raise RuntimeError("Future in unexpected state")
-l 1000 1030
-1032 221 with self._condition:
-1037 233 def _end(self, raised: bool) -> None:
-1041 234 self._state = _FINISHED
-1043 235 for waiter in self._waiters:
-1046 236 waiter.add(self, raised)
-1049 237 self._condition.notify_all()
-1056 239 def set_result(self, result: T) -> None:
-1061 244 with self._condition:
-1064 245 if self._state >= _CANCELLED:
-1066 246 raise InvalidStateError(f"{_NAMES[self._state]}: {self!r}")
-1072 247 self._result.append(result)
-1073 248 self._end(False)
-l 1063 1074
-1077 249 self._invoke_callbacks()
-1084 251 def set_exception(self, exception: BaseException | None) -> None:
-1090 256 with self._condition:
-1093 257 if self._state >= _CANCELLED:
-1095 258 raise InvalidStateError(f"{_NAMES[self._state]}: {self!r}")
-1101 259 self._exception = exception
-1102 260 self._end(True)
-l 1092 1103
-1106 261 self._invoke_callbacks()
-1110 341 def __init__(self, done: set[Future[T]], not_done: set[Future[T]]) -> None:
-1113 342 self.done = done
-1114 343 self.not_done = not_done
-1119 345 def _pair(self) -> tuple[set[Future[T]], set[Future[T]]]:
-1121 347 return (self.done, self.not_done)
-1125 349 def __iter__(self) -> Iterator[set[Future[T]]]:
-1131 353 def __len__(self) -> int:
-1133 354 return 2
-1137 356 def __getitem__(self, i: int) -> set[Future[T]]:
-1142 357 return [self.done, self.not_done][i]
-1155 264 def _install[T](fs: list[Future[T]], waiter: _Waiter[T]) -> list[Future[T]]:
-1159 266 ended: list[Future[T]] = []
-1162 267 for f in fs:
-1163 268 with f._condition:
-1166 269 if f._state >= _NOTIFIED:
-1167 270 ended.append(f)
-1169 272 f._waiters.append(waiter)
-l 1165 1171
-1173 268 with f._condition:
-1175 273 return ended
-1179 276 def _remove[T](fs: list[Future[T]], waiter: _Waiter[T]) -> None:
-1184 277 for f in fs:
-1185 278 with f._condition:
-1188 279 if waiter in f._waiters:
-1189 280 f._waiters.remove(waiter)
-l 1187 1191
-1193 278 with f._condition:
-1198 283 def _distinct[T](fs: Iterable[Future[T]]) -> list[Future[T]]:
-1202 284 seen: set[Future[T]] = set()
-1203 285 out: list[Future[T]] = []
-1211 286 for f in fs:
-1213 287 if f not in seen:
-1214 288 seen.add(f)
-1215 289 out.append(f)
-1219 290 return out
-1252 360 def wait[T](fs: Iterable[Future[T]], timeout: float | None = None,
-1261 387 futures = _distinct(fs)
-1262 388 waiter: _Waiter[T] = _Waiter(len(futures), return_when == FIRST_COMPLETED, return_when == FIRST_EXCEPTION)
-1264 389 done = _install(futures, waiter)
-1265 390 with waiter.lock:
-1268 391 for f in done:
-1269 392 waiter.count(f._exception is not None)
-l 1267 1271
-1273 390 with waiter.lock:
-1274 393 if len(done) < len(futures):
-1275 394 if return_when != FIRST_COMPLETED and return_when != FIRST_EXCEPTION and return_when != ALL_COMPLETED:
-1277 395 _remove(futures, waiter)
-1279 396 raise ValueError(f"Invalid return condition: {return_when!r}")
-1282 397 waiter.event.wait(timeout)
-1283 398 _remove(futures, waiter)
-1287 399 with waiter.lock:
-1291 400 ended = set(done + waiter.finished)
-l 1289 1293
-1295 399 with waiter.lock:
-1297 401 return DoneAndNotDoneFutures(ended, {f for f in futures if f not in ended})
+227 337 class DoneAndNotDoneFutures[T]:
+284 293 def as_completed[T](fs: Iterable[Future[T]], timeout: float | None = None) -> Iterator[Future[T]]:
+351 316 for f in _install(futures, waiter):
+361 317 pending -= 1
+363 318 yield f
+372 319 while pending > 0:
+373 320 wait_timeout: float | None = None
+374 321 if timeout is not None:
+375 322 wait_timeout = end_time - time.monotonic()
+376 323 if wait_timeout < 0:
+378 324 raise TimeoutError(f"{pending} (of {len(futures)}) futures unfinished")
+389 325 waiter.event.wait(wait_timeout)
+394 326 with waiter.lock:
+395 327 finished = waiter.finished
+396 328 waiter.finished = []
+398 329 waiter.event.clear()
+l 394 401
+402 326 with waiter.lock:
+406 330 for f in finished:
+411 331 pending -= 1
+413 332 yield f
+437 311 end_time = 0.0 if timeout is None else timeout + time.monotonic()
+439 312 futures = _distinct(fs)
+441 313 pending = len(futures)
+442 314 waiter: _Waiter[T] = _Waiter(-1, True, False)
+445 315 try:
+452 334 _remove(futures, waiter)
+453 315 try:
+527 349 def __iter__(self) -> Iterator[set[Future[T]]]:
+570 350 yield self.done
+575 351 yield self.not_done
+625 54 def __init__(self, awaited: int, first: bool, stop_on_exception: bool) -> None:
+629 55 self.event = threading.Event()
+630 56 self.lock = threading.Lock()
+631 57 self.finished: list[Future[T]] = []
+632 58 self.awaited = awaited
+633 59 self.first = first  # the first to end is enough
+634 60 self.stop_on_exception = stop_on_exception
+638 62 def add(self, future: "Future[T]", raised: bool) -> None:
+642 63 with self.lock:
+645 64 self.finished.append(future)
+646 65 self.count(raised)
+l 644 647
+649 63 with self.lock:
+653 67 def count(self, raised: bool) -> None:
+657 68 self.awaited -= 1
+659 69 if self.awaited == 0 or self.first or (raised and self.stop_on_exception):
+661 70 self.event.set()
+671 76 def __init__(self) -> None:
+675 78 self._condition = threading.Condition()
+679 79 self._state = _PENDING
+680 80 self._result: list[T] = []  # (the one there is)
+681 81 self._exception: BaseException | None = None
+682 82 self._waiters: list[_Waiter[T]] = []
+683 83 self._done_callbacks: list[Callable[[Future[T]], object]] = []
+688 85 def _call_back(self, fn: "Callable[[Future[T]], object]") -> None:
+694 86 try:
+695 87 fn(self)
+l 695 696
+699 90 sys.stderr.write(f"exception calling callback for {self!r}\n" + "".join(traceback.format_exception(e)))
+l 697 706
+710 92 def _invoke_callbacks(self) -> None:
+716 93 for callback in self._done_callbacks:
+719 94 self._call_back(callback)
+725 96 def __repr__(self) -> str:
+733 97 with self._condition:
+737 98 shown = f"<Future at {id(self):#x} state={_SHOWN[self._state]}"
+742 99 if self._state != _FINISHED:
+743 100 return shown + ">"
+746 101 if self._exception is not None:
+748 102 return f"{shown} raised {type(self._exception).__name__}>"
+756 103 return shown + ">"  # (CPython names the result's type too: type() of a T is not supported yet)
+l 735 757
+759 97 with self._condition:
+768 105 def cancel(self) -> bool:
+774 111 with self._condition:
+777 112 if self._state == _RUNNING or self._state == _FINISHED:
+778 113 return False
+782 114 if self._state != _PENDING:
+783 115 return True
+787 116 self._state = _CANCELLED
+788 117 self._condition.notify_all()
+l 776 789
+791 111 with self._condition:
+794 118 self._invoke_callbacks()
+795 119 return True
+800 121 def cancelled(self) -> bool:
+805 123 with self._condition:
+808 124 return self._state == _CANCELLED or self._state == _NOTIFIED
+l 807 809
+811 123 with self._condition:
+817 126 def running(self) -> bool:
+822 128 with self._condition:
+825 129 return self._state == _RUNNING
+l 824 826
+828 128 with self._condition:
+834 131 def done(self) -> bool:
+839 133 with self._condition:
+842 134 return self._state >= _CANCELLED
+l 841 843
+845 133 with self._condition:
+860 136 def add_done_callback(self, fn: "Callable[[Future[T]], object]") -> None:
+865 148 with self._condition:
+868 149 if self._state < _CANCELLED:
+869 150 self._done_callbacks.append(fn)
+870 151 return
+l 867 873
+875 148 with self._condition:
+878 152 self._call_back(fn)
+884 154 def _wait(self, timeout: float | None) -> None:
+888 156 if self._state < _CANCELLED:
+889 157 self._condition.wait(timeout)
+891 158 if self._state == _CANCELLED or self._state == _NOTIFIED:
+894 159 raise CancelledError()
+896 160 if self._state != _FINISHED:
+898 161 raise TimeoutError()
+919 163 def result(self, timeout: float | None = None) -> T:
+926 181 with self._condition:
+929 182 self._wait(timeout)
+930 183 if self._exception is not None:
+932 184 raise self._exception
+938 185 return self._result[0]
+l 928 941
+943 181 with self._condition:
+963 187 def exception(self, timeout: float | None = None) -> BaseException | None:
+969 204 with self._condition:
+972 205 self._wait(timeout)
+973 206 return self._exception
+l 971 974
+976 204 with self._condition:
+991 209 def set_running_or_notify_cancel(self) -> bool:
+999 221 with self._condition:
+1002 222 if self._state == _CANCELLED:
+1003 223 self._state = _NOTIFIED
+1004 224 for waiter in self._waiters:
+1007 225 waiter.add(self, False)
+1010 226 return False
+1013 227 if self._state == _PENDING:
+1014 228 self._state = _RUNNING
+1015 229 return True
+1020 230 sys.stderr.write(f"Future {id(self)} in unexpected state: {_NAMES[self._state]}\n")
+1029 231 raise RuntimeError("Future in unexpected state")
+l 1001 1031
+1033 221 with self._condition:
+1038 233 def _end(self, raised: bool) -> None:
+1042 234 self._state = _FINISHED
+1044 235 for waiter in self._waiters:
+1047 236 waiter.add(self, raised)
+1050 237 self._condition.notify_all()
+1057 239 def set_result(self, result: T) -> None:
+1062 244 with self._condition:
+1065 245 if self._state >= _CANCELLED:
+1067 246 raise InvalidStateError(f"{_NAMES[self._state]}: {self!r}")
+1073 247 self._result.append(result)
+1074 248 self._end(False)
+l 1064 1075
+1078 249 self._invoke_callbacks()
+1085 251 def set_exception(self, exception: BaseException | None) -> None:
+1091 256 with self._condition:
+1094 257 if self._state >= _CANCELLED:
+1096 258 raise InvalidStateError(f"{_NAMES[self._state]}: {self!r}")
+1102 259 self._exception = exception
+1103 260 self._end(True)
+l 1093 1104
+1107 261 self._invoke_callbacks()
+1111 341 def __init__(self, done: set[Future[T]], not_done: set[Future[T]]) -> None:
+1114 342 self.done = done
+1115 343 self.not_done = not_done
+1120 345 def _pair(self) -> tuple[set[Future[T]], set[Future[T]]]:
+1122 347 return (self.done, self.not_done)
+1126 349 def __iter__(self) -> Iterator[set[Future[T]]]:
+1132 353 def __len__(self) -> int:
+1134 354 return 2
+1138 356 def __getitem__(self, i: int) -> set[Future[T]]:
+1143 357 return [self.done, self.not_done][i]
+1156 264 def _install[T](fs: list[Future[T]], waiter: _Waiter[T]) -> list[Future[T]]:
+1160 266 ended: list[Future[T]] = []
+1163 267 for f in fs:
+1164 268 with f._condition:
+1167 269 if f._state >= _NOTIFIED:
+1168 270 ended.append(f)
+1170 272 f._waiters.append(waiter)
+l 1166 1172
+1174 268 with f._condition:
+1176 273 return ended
+1180 276 def _remove[T](fs: list[Future[T]], waiter: _Waiter[T]) -> None:
+1185 277 for f in fs:
+1186 278 with f._condition:
+1189 279 if waiter in f._waiters:
+1190 280 f._waiters.remove(waiter)
+l 1188 1192
+1194 278 with f._condition:
+1199 283 def _distinct[T](fs: Iterable[Future[T]]) -> list[Future[T]]:
+1203 284 seen: set[Future[T]] = set()
+1204 285 out: list[Future[T]] = []
+1212 286 for f in fs:
+1214 287 if f not in seen:
+1215 288 seen.add(f)
+1216 289 out.append(f)
+1220 290 return out
+1253 360 def wait[T](fs: Iterable[Future[T]], timeout: float | None = None,
+1262 387 futures = _distinct(fs)
+1263 388 waiter: _Waiter[T] = _Waiter(len(futures), return_when == FIRST_COMPLETED, return_when == FIRST_EXCEPTION)
+1265 389 done = _install(futures, waiter)
+1266 390 with waiter.lock:
+1269 391 for f in done:
+1270 392 waiter.count(f._exception is not None)
+l 1268 1272
+1274 390 with waiter.lock:
+1275 393 if len(done) < len(futures):
+1276 394 if return_when != FIRST_COMPLETED and return_when != FIRST_EXCEPTION and return_when != ALL_COMPLETED:
+1278 395 _remove(futures, waiter)
+1280 396 raise ValueError(f"Invalid return condition: {return_when!r}")
+1283 397 waiter.event.wait(timeout)
+1284 398 _remove(futures, waiter)
+1288 399 with waiter.lock:
+1292 400 ended = set(done + waiter.finished)
+l 1290 1294
+1296 399 with waiter.lock:
+1298 401 return DoneAndNotDoneFutures(ended, {f for f in futures if f not in ended})
 file concurrent.futures._base.impl.cpp ../../stdlib/concurrent/futures/_base.py
 40 2 """Futures, and what waits for several of them.
 43 13 import threading

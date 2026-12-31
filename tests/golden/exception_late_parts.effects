@@ -1,0 +1,23 @@
+[../../stdlib/traceback.py]
+_tb_name: noraise; may allocate: line 49 allocates a str
+_tb_filename: noraise; may allocate: line 55 allocates a str
+_tb_source: noraise; may allocate: line 61 allocates a str
+FrameSummary.__init__: may raise ValueError; may allocate: line 111 allocates a list
+FrameSummary.__eq__: noraise; noalloc
+FrameSummary.__repr__: noraise; may allocate: line 124 allocates a str
+extract_tb: may raise ValueError; may allocate: line 143 allocates a list
+$init: noraise; noalloc
+[exception_late_parts.py]
+Twice.__init__: noraise; may allocate: line 13 allocates a str
+shown: may raise TypeError, AttributeError; may allocate: line 20 allocates a str
+index: may raise IndexError; may allocate: line 25 allocates a list
+lookup: may raise KeyError; noalloc
+named: may raise KeyError; noalloc
+deep: may raise Own; may allocate: line 39 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+lines: may raise ValueError; may allocate: line 43 allocates a list
+show: may raise TypeError, AttributeError; may allocate: line 47 allocates a str
+text_first: may raise TypeError, AttributeError; may allocate: line 51 allocates a str
+again: may raise BaseException; noalloc
+through: may raise ValueError, BaseException; may allocate: line 93 calls index, which allocates a list (line 25)
+$init: may raise TypeError, AttributeError, ValueError, NameError, BaseException; may allocate: line 56 allocates a list
+$start: may raise TypeError, AttributeError, ValueError, NameError, BaseException; may allocate: line 3 calls $init, which allocates a list (line 56)

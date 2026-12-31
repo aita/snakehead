@@ -573,7 +573,7 @@ struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     T item{};
-    list<T> all{};
+    list<T> all = snakehead::unfilled<snakehead::list<T>>();
 
     // L142: def __init__(self, item: T) -> None:
     SNK_SMALL void init_(T item);
