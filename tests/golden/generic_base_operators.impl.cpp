@@ -37,8 +37,8 @@ Int Ints::total()
         attribute_value_0 = generic_base_operators::snk_h_class_IntsZd_default;
     }
     Int value_1;
-            SNK_ROOTS(this, attribute_value_0, value_1, (Optional<Int>) attribute_value_1,
-                    (Int) more, (Int) sum_of_comp, (Int) x, (Iterator<Int>*) _iter_1,
+            SNK_ROOTS(this, value_1, (Optional<Int>) attribute_value_1, (Int) more,
+                    (Int) sum_of_comp, (Int) x, (Iterator<Int>*) _iter_1,
                     (Iterator<Int>*) generator_1);
     if (attribute_value_0 != none) {
         Optional<Int> attribute_value_1;  SNK_KEEP(attribute_value_1);
@@ -55,7 +55,6 @@ Int Ints::total()
     } else {
         value_1 = Int(0);  SNK_KEEP(value_1);
     }
-            SNK_DROP(attribute_value_0);
     Int more = value_1;  SNK_KEEP(more);
     // L40: return sum([x for x in self]) + more
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);

@@ -108,9 +108,9 @@ void mixed(str mode, Int size, Int seed)
             (::snk::io::BufferedRandom*) bufferedrandom_1, (::snk::io::BufferedRandom*) f, (Int) op,
             (Int) n, (str) got, (bytes) read_1, (bytes) read1_1, (bytes) readline_1,
             (bytes) readline_2, (bytes) peek_1, (bytes) tmp_1, (bytes) content_1, (bytearray) b,
-            (Int) readinto_1, (Int) value_3, (str) value_4, (bytes) read_2, (bytes) read_3,
-            (Int) tmp_7, (str) tmp_8, (Int) tmp_10, (bytes) tmp_11, (Int) crc32_1, (Int) snk_u,
-            (bytes) content_3, (bytes) snk_u_1);
+            (Int) readinto_1, (bytes) read_2, (bytes) read_3, (Int) tmp_7, (str) tmp_8,
+            (Int) tmp_10, (bytes) tmp_11, (Int) crc32_1, (Int) snk_u, (bytes) content_3,
+            (bytes) snk_u_1);
 
     py::stack<::snk::random::Random> random_obj;  SNK_KEEP(random_obj);
     ::snk::random::Random* rng = py::init_rooted(random_obj.make(), Optional<Int>{py::some, seed});
@@ -248,25 +248,25 @@ void mixed(str mode, Int size, Int seed)
                         got = value_2;  SNK_KEEP(got);
                     } else if (op == 13) {
                         // L56: got = str(f.truncate() if n == 7 else f.tell())
-                        Int value_3;  SNK_KEEP(value_3);
+                        Int value_3;
                         if (n == 7) {
                             Int truncate_1 = f->truncate(Optional<Int>{py::nothing});
                                     SNK_CHECK(56);
-                            value_3 = truncate_1;  SNK_KEEP(value_3);
+                            value_3 = truncate_1;
                         } else {
                             Int tell_1 = f->tell();  SNK_CHECK(56);
-                            value_3 = tell_1;  SNK_KEEP(value_3);
+                            value_3 = tell_1;
                         }
                         str tmp_6 = py::to_str(value_3);  SNK_CHECK(56);
                         got = tmp_6;  SNK_KEEP(got);
                     } else {
                         // L58: got = repr(f.read()) if n == 5 else f"{f.read(3)!r} {f.write(b'--')}
                         //         {f.read(3)!r}"
-                        str value_4;  SNK_KEEP(value_4);
+                        str value_4;
                         if (n == 5) {
                             bytes read_2 = f->read(Optional<Int>{py::some, -1});
                                     SNK_KEEP(read_2); SNK_CHECK(58);
-                            value_4 = str(repr_text(read_2));  SNK_KEEP(value_4); SNK_DROP(read_2);
+                            value_4 = str(repr_text(read_2));  SNK_DROP(read_2);
                         } else {
                             bytes read_3 = f->read(Optional<Int>{py::some, 3});
                                     SNK_KEEP(read_3); SNK_CHECK(58);
@@ -275,9 +275,9 @@ void mixed(str mode, Int size, Int seed)
                             bytes read_4 = f->read(Optional<Int>{py::some, 3});  SNK_CHECK(58);
                             str value_5 = py::format(read_3, " ", tmp_7, " ", read_4);
                                     SNK_DROP(read_3); SNK_CHECK(58);
-                            value_4 = value_5;  SNK_KEEP(value_4);
+                            value_4 = value_5;
                         }
-                        got = value_4;  SNK_KEEP(got); SNK_DROP(value_4);
+                        got = value_4;  SNK_KEEP(got);
                     }
                 } SNK_EXCEPT(OSError, e) {
                     // L60: got = f"{type(e).__name__} {e}"

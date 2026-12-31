@@ -276,8 +276,7 @@ Int garbage(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(len_of_comp, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1);
+            SNK_ROOTS(len_of_comp, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -745,9 +744,8 @@ void changing()
             (py::RangeLoop<true>) index116_13_range_1, (Int) index116_13_big_1, (pads::Pad*) a,
             (pads::Pads*) container117_17, (Int) index117_17_from_2, (Int) index117_17_to_2,
             (py::RangeLoop<true>) index117_17_range_2, (Int) index117_17_big_2, (pads::Pad*) b,
-            (Int) tmp_4, (Int) tmp_5, (Int) index117_17_from_1, (Int) index117_17_to_1,
-            (py::RangeLoop<true>) index117_17_range_1, (Int) index117_17_big_1, (Int) tmp_6,
-            (Int) tmp_7, (Int) tmp_8, (Int) tmp_9);
+            (Int) index117_17_from_1, (Int) index117_17_to_1,
+            (py::RangeLoop<true>) index117_17_range_1, (Int) index117_17_big_1);
 
     pads::Pads* pads = players::ports(4);  SNK_KEEP(pads); SNK_CHECK_GC(105);
     list<Int> seen;  SNK_KEEP(seen);
@@ -943,8 +941,8 @@ void changing()
                             py::host_int(index117_17_big_2));  SNK_KEEP(b); SNK_CHECK(117);
                     // L118: if a.id > b.id > 1:
                     //           print(a.id, b.id, end=" ")
-                    Int tmp_4 = a->id;  SNK_KEEP(tmp_4);
-                    Int tmp_5 = b->id;  SNK_KEEP(tmp_5);
+                    Int tmp_4 = a->id;
+                    Int tmp_5 = b->id;
                     if (tmp_4 > tmp_5 && tmp_5 > 1) {
                         py::print_with(" ", " ", a->id, b->id);  SNK_CHECK(119);
                     }
@@ -998,8 +996,8 @@ void changing()
                             py::host_int(index117_17_big_1));  SNK_KEEP(b); SNK_CHECK(117);
                     // L118: if a.id > b.id > 1:
                     //           print(a.id, b.id, end=" ")
-                    Int tmp_6 = a->id;  SNK_KEEP(tmp_6);
-                    Int tmp_7 = b->id;  SNK_KEEP(tmp_7);
+                    Int tmp_6 = a->id;
+                    Int tmp_7 = b->id;
                     if (tmp_6 > tmp_7 && tmp_7 > 1) {
                         py::print_with(" ", " ", a->id, b->id);  SNK_CHECK(119);
                     }
@@ -1020,8 +1018,8 @@ void changing()
                             index117_17);  SNK_KEEP(b); SNK_CHECK(117);
                     // L118: if a.id > b.id > 1:
                     //           print(a.id, b.id, end=" ")
-                    Int tmp_8 = a->id;  SNK_KEEP(tmp_8);
-                    Int tmp_9 = b->id;  SNK_KEEP(tmp_9);
+                    Int tmp_8 = a->id;
+                    Int tmp_9 = b->id;
                     if (tmp_8 > tmp_9 && tmp_9 > 1) {
                         py::print_with(" ", " ", a->id, b->id);  SNK_CHECK(119);
                     }

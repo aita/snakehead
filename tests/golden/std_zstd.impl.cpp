@@ -291,8 +291,7 @@ void main()
             (::snk::_zstd::ZstdCompressor*) c, (::snk::_zstd::ZstdDecompressor*) d, (bytes) got,
             (Int) at, (py::shadow::ErasedWide) held, (bytes) data, (py::shadow::ErasedWide) held_2,
             (Int) level, (bytes) print_arg2, (::snk::_zstd::FrameInfo*) print_arg4, (bytes) snk_u,
-            (list<bytes>) comp_2, (Int) at_from_1_2, (Int) at_to_1_2,
-            (py::RangeLoop<true>) at_range_1_2, (Int) at_big_1, (Int) first,
+            (list<bytes>) comp_2, (py::RangeLoop<true>) at_range_1_2, (Int) at_big_1, (Int) first,
             (py::RangeLoop<true>) at_range_1, (bytes) print_arg3_2, (Int) print_arg4_2,
             (::snk::_zstd::FrameInfo*) print_arg5_2, (list<str>) steps, (bytes) decompress_4,
             (bytes) decompress_5, (bytes) decompress_6, (bytes) decompress_7, (bytes) value_2,
@@ -301,10 +300,9 @@ void main()
             (bytes) tmp_4, (bytes) tmp_5, (bytes) decompress_8, (py::shadow::ErasedWide) held_4,
             (dict<Int, Int>) given, (py::shadow::ErasedWide) held_5,
             (::snk::_zstd::CompressionParameter) p, (str) snk_u_3, (Int) snk_u_4, (Int) snk_u_5,
-            (list<str>) comp_3, (py::shadow::ErasedWide) held_6),
-            ((::snk::_zstd::Strategy) s, (dict<Int, Int>) small, (bytes) big, (Any) wrong,
-            (bytes) decompress_9, (bytes) compress_3, (bytes) flush_5, (str) print_arg1_3,
-            (str) tmp_6));
+            (list<str>) comp_3, (py::shadow::ErasedWide) held_6, (::snk::_zstd::Strategy) s,
+            (dict<Int, Int>) small), ((bytes) big, (Any) wrong, (bytes) decompress_9,
+            (bytes) compress_3, (bytes) flush_5, (str) print_arg1_3, (str) tmp_6));
 
     py::stack<::snk::random::Random> random_obj;  SNK_KEEP(random_obj);
     py::stack<::snk::_zstd::ZstdCompressor> zstdcompressor_obj;  SNK_KEEP(zstdcompressor_obj);
@@ -379,13 +377,12 @@ void main()
             //         7001)])
             bytes snk_u = py::bytes_literal<"">();  SNK_KEEP(snk_u);
             list<bytes> comp_2;  SNK_KEEP(comp_2);
-            Int at_from_1_2 = Int(0);  SNK_KEEP(at_from_1_2);
-            Int at_to_1_2 = py::len(data);  SNK_KEEP(at_to_1_2);
+            Int at_from_1_2 = Int(0);
+            Int at_to_1_2 = py::len(data);
             std::int64_t at_a_1 = 0;
             std::int64_t at_b_1 = 0;
             bool at_cut_1 = false;
             py::range_bounds(at_from_1_2, at_to_1_2, 7001, at_a_1, at_b_1, nullptr, &at_cut_1);
-                    SNK_KEEP(at_from_1_2, at_to_1_2);
             if (at_cut_1) {
                 py::RangeLoop<true> at_range_1_2 =
                         py::RangeLoop<true>(at_from_1_2, at_to_1_2, 7001);  SNK_KEEP(at_range_1_2);

@@ -271,8 +271,8 @@ template <class T> list<T> map_with(list<T> xs, fn<T(T)> f, Int times)
 {
     SNK_DEF("map_with", 84, list<T>);
     SNK_ROOTS(xs, f, times, (py::stack<py::fn_object<fn<T(T)>, lambda_closure_1<T>>>) lambda_frame,
-            (list<T>) out_, (T) x, (fn<T(T)>) step, (T) y, (Int) _from_1, (Int) _to_1,
-            (py::RangeLoop<true>) _range_1, (Int) _big_1);
+            (list<T>) out_, (T) x, (fn<T(T)>) step, (T) y, (py::RangeLoop<true>) _range_1,
+            (Int) _big_1);
 
     py::stack<py::fn_object<fn<T(T)>, lambda_closure_1<T>>> lambda_frame;  SNK_KEEP(lambda_frame);
     list<T> out_;  SNK_KEEP(out_);
@@ -281,13 +281,12 @@ template <class T> list<T> map_with(list<T> xs, fn<T(T)> f, Int times)
         T y = x;  SNK_KEEP(y);
         // L89: for _ in range(times):
         //          y = step(y)
-        Int _from_1 = Int(0);  SNK_KEEP(_from_1);
-        Int _to_1 = times;  SNK_KEEP(_to_1);
+        Int _from_1 = Int(0);
+        Int _to_1 = times;
         std::int64_t _a_1 = 0;
         std::int64_t _b_1 = 0;
         bool _cut_1 = false;
         py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-                SNK_KEEP(_from_1, _to_1);
         if (_cut_1) {
             py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                     SNK_KEEP(_range_1);

@@ -157,40 +157,40 @@ l 1488 1489
 1651 378 return [x]
 1654 379 return []
 1663 406 def tee[T](iterable: Iterable[T], n: int = 2, /) -> tuple[Iterator[T], ...]:
-1670 408 if n < 0:
-1672 409 raise ValueError("n must be >= 0")
-1674 410 its: list[Iterator[T]] = []
-1675 411 if n > 0:
-1676 412 it = iter(iterable)
-1677 413 reader = _TeeData(it).reader()
-1679 415 copy = _copied(it, reader)
-1680 416 its.append(reader if copy is None else copy)
-1685 417 for _ in range(n - 1):
-1698 418 more = _copied(its[0], reader)
-1701 419 if more is not None:
-1702 420 its.append(more)
-1708 418 more = _copied(its[0], reader)
-1711 419 if more is not None:
-1712 420 its.append(more)
-1719 421 return _as_tuple(*its)
-1729 424 def _copied[T](it: Iterator[T], like: Iterator[T]) -> Iterator[T] | None:
-1731 427 return None
-1752 465 def product[T](*iterables: Iterable[T], repeat: int = 1) -> Iterator[tuple[T, ...]]:
-1758 480 if _size(repeat) < 0:
-1763 481 raise ValueError("repeat argument cannot be negative")
-1766 482 pools: list[list[T]] = []
-1767 483 for it in iterables:
-1769 484 pools.append([x for x in it])
-1778 485 return _product(pools, repeat)
-1786 504 def permutations[T](iterable: Iterable[T], r: int | None = None) -> Iterator[tuple[T, ...]]:
-1793 509 if r is not None:
-1794 510 _size(r)
-1796 511 pool = [x for x in iterable]
-1805 512 n = len(pool)
-1806 513 k = n if r is None else r
-1807 514 if k < 0:
-1809 515 raise ValueError("r must be non-negative")
-1811 516 return _permutations(pool, k)
+1669 408 if n < 0:
+1671 409 raise ValueError("n must be >= 0")
+1673 410 its: list[Iterator[T]] = []
+1674 411 if n > 0:
+1675 412 it = iter(iterable)
+1676 413 reader = _TeeData(it).reader()
+1678 415 copy = _copied(it, reader)
+1679 416 its.append(reader if copy is None else copy)
+1684 417 for _ in range(n - 1):
+1696 418 more = _copied(its[0], reader)
+1699 419 if more is not None:
+1700 420 its.append(more)
+1706 418 more = _copied(its[0], reader)
+1709 419 if more is not None:
+1710 420 its.append(more)
+1717 421 return _as_tuple(*its)
+1727 424 def _copied[T](it: Iterator[T], like: Iterator[T]) -> Iterator[T] | None:
+1729 427 return None
+1750 465 def product[T](*iterables: Iterable[T], repeat: int = 1) -> Iterator[tuple[T, ...]]:
+1756 480 if _size(repeat) < 0:
+1761 481 raise ValueError("repeat argument cannot be negative")
+1764 482 pools: list[list[T]] = []
+1765 483 for it in iterables:
+1767 484 pools.append([x for x in it])
+1776 485 return _product(pools, repeat)
+1784 504 def permutations[T](iterable: Iterable[T], r: int | None = None) -> Iterator[tuple[T, ...]]:
+1791 509 if r is not None:
+1792 510 _size(r)
+1794 511 pool = [x for x in iterable]
+1803 512 n = len(pool)
+1804 513 k = n if r is None else r
+1805 514 if k < 0:
+1807 515 raise ValueError("r must be non-negative")
+1809 516 return _permutations(pool, k)
 file itertools.impl.cpp ../../stdlib/itertools.py
 61 70 n = start
 62 71 while True:

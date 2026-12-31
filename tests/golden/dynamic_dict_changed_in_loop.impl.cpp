@@ -89,10 +89,10 @@ void main()
                     (list<bool>) comp, (py::shadow::ErasedWide) held_6, (std::pair<Int, str>) k_2,
                     (py::shadow::ErasedWide) held_7, (std::pair<Int, str>) k_item_3,
                     (py::shadow::ErasedWide) held_8, (std::pair<Int, str>) k_item_4,
-                    (py::shadow::ErasedWide) held_9, (Int) v_item_2, (Int) print_arg0,
-                    (Int) print_arg2, (dict<std::pair<Int, str>, Int>) print_arg4,
-                    (dict<K*, Int>) o, (K*) q, (str) tmp_1, (dict<double, Int>) f,
-                    (py::shadow::ErasedWide) held_10, (str) tmp_2);
+                    (py::shadow::ErasedWide) held_9, (Int) print_arg0, (Int) print_arg2,
+                    (dict<std::pair<Int, str>, Int>) print_arg4, (dict<K*, Int>) o, (K*) q,
+                    (str) tmp_1, (dict<double, Int>) f, (py::shadow::ErasedWide) held_10,
+                    (str) tmp_2);
     py::stack<py::fn_object<fn<void()>, change_closure_0>> change_frame;  SNK_KEEP(change_frame);
     for (std::int64_t act_value = 0; act_value < 4; ) {  SNK_GC_POLL(18);
         const std::int64_t act_value_end_1 = py::range_block_end(act_value, 4, 1);
@@ -209,7 +209,7 @@ void main()
                                         k = k_item_4;  SNK_KEEP(k); SNK_POLL(63);
                                         {
                                             auto&& held_9 = d->value.values();  SNK_KEEP(held_9);
-                                            for (Int v_item_2 : held_9) {  SNK_KEEP(v_item_2);
+                                            for (Int v_item_2 : held_9) {
                                                 v = v_item_2;  SNK_KEEP(v); SNK_POLL(64);
                                                 seen->value += v;  SNK_GC_BIG(seen->value);
                                             }

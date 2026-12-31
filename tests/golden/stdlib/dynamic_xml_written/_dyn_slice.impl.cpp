@@ -29,9 +29,7 @@ using py::Any, py::Int, py::Object, py::TypeError, py::ValueError, py::str, py::
 // L12: def __init__(self, *args):
 void slice::init_(tuple_of<Any> _dyn_args)
 {
-    SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), this, _dyn_args, (Any) args, (Int) tmp_2, (str) value_1, (Int) tmp_4,
-            (Any) value_2, (Int) tmp_6, (Any) value_3, (Int) tmp_9, (Any) value_4);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, _dyn_args, (Any) args, (str) value_1);
 
     Any args = py::box(_dyn_args);  SNK_KEEP(args);
     // L13: if not args:
@@ -44,7 +42,7 @@ void slice::init_(tuple_of<Any> _dyn_args)
     }
     // L15: if len(args) > 3:
     //          raise TypeError(f"slice expected at most 3 arguments, got {len(args)}")
-    Int tmp_2 = py::dyn::len(args);  SNK_KEEP(tmp_2); SNK_CHECK(15);
+    Int tmp_2 = py::dyn::len(args);  SNK_CHECK(15);
     if (tmp_2 > 3) {
         // L16: raise TypeError(f"slice expected at most 3 arguments, got {len(args)}")
         Int tmp_3 = py::dyn::len(args);  SNK_CHECK(16);
@@ -53,34 +51,34 @@ void slice::init_(tuple_of<Any> _dyn_args)
         SNK_RAISE(py::exception_with<TypeError>(py::box(value_1)), 16);
     }
     // L17: self.start = args[0] if len(args) > 1 else None
-    Int tmp_4 = py::dyn::len(args);  SNK_KEEP(tmp_4); SNK_CHECK(17);
-    Any value_2;  SNK_KEEP(value_2);
+    Int tmp_4 = py::dyn::len(args);  SNK_CHECK(17);
+    Any value_2;
     if (tmp_4 > 1) {
         Any tmp_5 = py::dyn::getitem(args, py::box(Int(0)));  SNK_CHECK(17);
-        value_2 = tmp_5;  SNK_KEEP(value_2);
+        value_2 = tmp_5;
     } else {
-        value_2 = Any();  SNK_KEEP(value_2);
+        value_2 = Any();
     }
-    this->start = py::stored<Any>(this, value_2);  SNK_DROP(value_2);
+    this->start = py::stored<Any>(this, value_2);
     // L18: self.stop = args[1] if len(args) > 1 else args[0]
-    Int tmp_6 = py::dyn::len(args);  SNK_KEEP(tmp_6); SNK_CHECK(18);
-    Any value_3;  SNK_KEEP(value_3);
+    Int tmp_6 = py::dyn::len(args);  SNK_CHECK(18);
+    Any value_3;
     if (tmp_6 > 1) {
         Any tmp_7 = py::dyn::getitem(args, py::box(Int(1)));  SNK_CHECK(18);
-        value_3 = tmp_7;  SNK_KEEP(value_3);
+        value_3 = tmp_7;
     } else {
         Any tmp_8 = py::dyn::getitem(args, py::box(Int(0)));  SNK_CHECK(18);
-        value_3 = tmp_8;  SNK_KEEP(value_3);
+        value_3 = tmp_8;
     }
-    this->stop = py::stored<Any>(this, value_3);  SNK_DROP(value_3);
+    this->stop = py::stored<Any>(this, value_3);
     // L19: self.step = args[2] if len(args) == 3 else None
-    Int tmp_9 = py::dyn::len(args);  SNK_KEEP(tmp_9); SNK_CHECK(19);
-    Any value_4;  SNK_KEEP(value_4);
+    Int tmp_9 = py::dyn::len(args);  SNK_CHECK(19);
+    Any value_4;
     if (tmp_9 == 3) {
         Any tmp_10 = py::dyn::getitem(args, py::box(Int(2)));  SNK_CHECK(19);
-        value_4 = tmp_10;  SNK_KEEP(value_4);
+        value_4 = tmp_10;
     } else {
-        value_4 = Any();  SNK_KEEP(value_4);
+        value_4 = Any();
     }
     this->step = py::stored<Any>(this, value_4);
 }
@@ -151,8 +149,8 @@ Any slice::indices(Any length)
     Any upper = py::dyn::unbound();
     Any start = py::dyn::unbound();
     Any stop = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, length, step, lower, upper, start, stop, (Any) value_1,
-                    (Any) value_2, (Any) x, (Any) x_1);
+            SNK_ROOTS_IN(py::ctx(), this, length, step, lower, upper, start, stop, (Any) x,
+                    (Any) x_1);
     // L34: if length < 0:
     //          raise ValueError("length should not be negative")
     bool tmp_1 = py::dyn::lt(length, py::box(Int(0)));  SNK_CHECK(34);
@@ -162,14 +160,14 @@ Any slice::indices(Any length)
                 35);
     }
     // L36: step = 1 if self.step is None else _index(self.step)
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     if (this->step.is_none()) {
-        value_1 = py::box(Int(1));  SNK_KEEP(value_1);
+        value_1 = py::box(Int(1));
     } else {
         Any _index_1 = _dyn_slice::_index(this->step);  SNK_CHECK(36);
-        value_1 = _index_1;  SNK_KEEP(value_1);
+        value_1 = _index_1;
     }
-    step = value_1;  SNK_KEEP(step); SNK_DROP(value_1);
+    step = value_1;  SNK_KEEP(step);
     // L37: if step == 0:
     //          raise ValueError("slice step cannot be zero")
     bool tmp_2 = py::dyn::eq(step, py::box(Int(0)));  SNK_CHECK(37);
@@ -182,14 +180,14 @@ Any slice::indices(Any length)
     lower = py::box(tmp_3 ? Int(-1) : Int(0));  SNK_KEEP(lower);
     // L40: upper = length - 1 if step < 0 else length
     bool tmp_4 = py::dyn::lt(step, py::box(Int(0)));  SNK_CHECK(40);
-    Any value_2;  SNK_KEEP(value_2);
+    Any value_2;
     if (tmp_4) {
         Any tmp_5 = py::dyn::sub(length, py::box(Int(1)));  SNK_CHECK(40);
-        value_2 = tmp_5;  SNK_KEEP(value_2);
+        value_2 = tmp_5;
     } else {
-        value_2 = length;  SNK_KEEP(value_2);
+        value_2 = length;
     }
-    upper = value_2;  SNK_KEEP(upper); SNK_DROP(value_2);
+    upper = value_2;  SNK_KEEP(upper);
     // L41: start = _bound(self.start, length, lower, upper, upper if step < 0 else lower)
     Any x = this->start;  SNK_KEEP(x);
     bool tmp_6 = py::dyn::lt(step, py::box(Int(0)));  SNK_CHECK(41);

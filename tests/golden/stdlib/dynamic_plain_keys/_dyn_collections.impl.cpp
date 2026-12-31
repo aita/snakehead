@@ -308,12 +308,12 @@ void DictBase::_snk_merge(Any d, Any what, Any args, Any kwds)
 
     Any other = py::dyn::unbound();
     Any key = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), d, what, args, kwds, other, key, (Int) tmp_1, (str) tmp_2,
-                    (str) value_1, (Any) _dyn_other_89_8, (py::dyn::Loop) loop_1,
-                    (Any) _dyn_key_91_8, (py::dyn::Loop) loop_2);
+            SNK_ROOTS_IN(py::ctx(), d, what, args, kwds, other, key, (str) tmp_2, (str) value_1,
+                    (Any) _dyn_other_89_8, (py::dyn::Loop) loop_1, (Any) _dyn_key_91_8,
+                    (py::dyn::Loop) loop_2);
     // L87: if len(args) > 1:
     //          raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
-    Int tmp_1 = py::dyn::len(args);  SNK_KEEP(tmp_1); SNK_CHECK(87);
+    Int tmp_1 = py::dyn::len(args);  SNK_CHECK(87);
     if (tmp_1 > 1) {
         // L88: raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
         str tmp_2 = py::dyn::as_str(py::dyn::plain_text(what));  SNK_KEEP(tmp_2); SNK_CHECK(88);
@@ -540,8 +540,8 @@ Any Counter::most_common(Any n)
 
     static constinit const py::dyn::Site site_items_1{"items"};
     Any items = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, n, items, (Any) tmp_1, (Any) tmp_2, (Any) value_1,
-                    (Any) snk_u, (Any) tmp_3);
+            SNK_ROOTS_IN(py::ctx(), this, n, items, (Any) tmp_1, (Any) tmp_2, (Any) snk_u,
+                    (Any) tmp_3);
     // L430: items = sorted(self._snk_d.items(), key=_count_of, reverse=True)
     Any tmp_1 = py::dyn::is_a_plainly<DictBase>(this->_snk_d)
             ? py::dyn::as_a<DictBase>(this->_snk_d)->items()
@@ -557,14 +557,14 @@ Any Counter::most_common(Any n)
     items = py::dyn::run(py::dyn::Op(49), "sorted/key,reverse", {tmp_1, tmp_2, py::box(true)});
             SNK_KEEP(items); SNK_DROP(tmp_1, tmp_2); SNK_CHECK(430);
     // L431: return items if n is None else items[:max(n, 0)]
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     if (n.is_none()) {
-        value_1 = items;  SNK_KEEP(value_1);
+        value_1 = items;
     } else {
         Any snk_u = Any();  SNK_KEEP(snk_u);
         Any tmp_3 = py::dyn::greater(n, py::box(Int(0)));  SNK_KEEP(tmp_3); SNK_CHECK(431);
         Any tmp_4 = py::dyn::getslice(items, snk_u, tmp_3, Any());  SNK_CHECK(431);
-        value_1 = tmp_4;  SNK_KEEP(value_1);
+        value_1 = tmp_4;
     }
     return value_1;
 }
@@ -911,8 +911,8 @@ bool Counter::snk_u_ZuZule_Zu(Any other)
     Any c = py::dyn::unbound();
     Any e = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, other, c, e, (Counter*) tmp_2,
-                    (py::shadow::ErasedWide) held, (Counter*) _dyn_c_500_8, (Any) _dyn_e_501_12,
-                    (py::dyn::Loop) loop_1, (Any) _getitem_1, (Counter*) tmp_4);
+                    (py::shadow::ErasedWide) held, (Any) _dyn_e_501_12, (py::dyn::Loop) loop_1,
+                    (Any) _getitem_1, (Counter*) tmp_4);
     if (!py::any_is_object<Counter>(other)) {
         // L499: return NotImplemented
         bool tmp_1 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
@@ -926,7 +926,7 @@ bool Counter::snk_u_ZuZule_Zu(Any other)
     Counter* tmp_2 = py::unbox_object<Counter>(other, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK(500);
     {
         auto&& held = list<Counter*>{this, tmp_2};  SNK_KEEP(held);
-        for (Counter* _dyn_c_500_8 : held) {  SNK_KEEP(_dyn_c_500_8);
+        for (Counter* _dyn_c_500_8 : held) {
             c = py::box(_dyn_c_500_8);  SNK_KEEP(c); SNK_CHECK(500);
             Any _dyn_e_501_12;  SNK_KEEP(_dyn_e_501_12);
             // L501: for e in c._snk_d:

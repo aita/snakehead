@@ -132,14 +132,14 @@ str matcher(Int v)
         w = py::small(v.value() + 10);
         and_1 = w > 5;
     }
-            SNK_ROOTS(v, w, (str) value_1, (str) value_2, (str) value_3);
+            SNK_ROOTS((str) value_1, (str) value_2, (str) value_3);
     if (and_1) {
         // L74: return f"one {w}"
         str value_1 = py::format("one ", w);  SNK_KEEP(value_1); SNK_CHECK_GC(74);
         return value_1;
     } else {
         // L75: _
-        w = v;  SNK_KEEP(w);
+        w = v;
         if (w > 3) {
             // L76: return f"big {w}"
             str value_2 = py::format("big ", w);  SNK_KEEP(value_2); SNK_CHECK_GC(76);
@@ -274,11 +274,11 @@ void main()
             (Int) total_1, (list<Int>) ident_1, (Mode) m, (V) v, (Int) held123, (V) held123_2,
             (V) held123_3, (Base*) o, (Base*) h, (Sub*) walrus129_11, (Any) z, (list<Int>) comp,
             (Int) elt, (assignment_expr_uses::chunks*) chunks_1, (str) matcher_1, (str) matcher_2,
-            (Int) early_1, (str) loop_else_1, (str) t, (std::variant<Int, str>) u,
-            (std::pair<Int, Int>) tup, (std::pair<Int, str>) pair, (py::shadow::ErasedWide) held,
-            (fn<Int(Int)>) f, (Int) result_1, (bytes) by, (bytes) held_read152_10, (set<Int>) st,
-            (set<Int>) held_read154_17, (dict<str, Int>) dd, (Int) tmp_1, (str) value_1,
-            (str) tmp_2, (str) value_2, (str) en, (str) value_3, (str) snk_u_4);
+            (Int) early_1, (str) loop_else_1, (std::variant<Int, str>) u, (std::pair<Int, Int>) tup,
+            (std::pair<Int, str>) pair, (py::shadow::ErasedWide) held, (fn<Int(Int)>) f,
+            (Int) result_1, (bytes) by, (bytes) held_read152_10, (set<Int>) st,
+            (set<Int>) held_read154_17, (Int) tmp_1, (str) value_1, (str) tmp_2, (str) value_2,
+            (str) en, (str) value_3, (str) snk_u_4);
 
     py::stack<Box<Int>> box_obj;  SNK_KEEP(box_obj);
     py::stack<Sub> sub_obj;  SNK_KEEP(sub_obj);
@@ -364,14 +364,13 @@ void main()
             SNK_KEEP(loop_else_1); SNK_CHECK(135);
     str loop_else_2 = assignment_expr_uses::loop_else(list<Int>{1, 2, 3}, 9);  SNK_CHECK(135);
     py::print(loop_else_1, loop_else_2);  SNK_DROP(loop_else_1); SNK_CHECK_GC(135);
-    str t;  SNK_KEEP(t);
+    str t;
     // L136: if (t := lit(1)) == "a":
     //           print(t)
-    t = assignment_expr_uses::lit(1);  SNK_KEEP(t);
+    t = assignment_expr_uses::lit(1);
     if (t == "a") {
         py::print(t);  SNK_CHECK_GC(137);
     }
-            SNK_DROP(t);
     std::variant<Int, str> u = std::variant<Int, str>{std::in_place_index<1>, "x"};  SNK_KEEP(u);
     // L139: print((u := 5) + 1, u)
     std::int64_t walrus139_11 = 5;
@@ -422,14 +421,14 @@ void main()
     st = set<Int>{5};  SNK_KEEP(st);
     py::print((held_read154_17 | st | st).sorted());
             SNK_DROP(held_read154_17, st); SNK_CHECK_GC(154);
-    dict<str, Int> dd = dict<str, Int>{{"a", 1}};  SNK_KEEP(dd);
+    dict<str, Int> dd = dict<str, Int>{{"a", 1}};
     // L156: dd["b"] = (dd := {"z": 0})["z"]
-    dd = dict<str, Int>{{"z", 0}};  SNK_KEEP(dd);
+    dd = dict<str, Int>{{"z", 0}};
     Int item_1{};
     SNK_REQUIRE(dd.item("z", item_1), 156);  SNK_DROP(z);
     Int held_value156_14 = item_1;
     dd.set("b", held_value156_14);  SNK_DROP(b);
-    py::print(dd);  SNK_DROP(dd); SNK_CHECK_GC(157);
+    py::print(dd);  SNK_CHECK_GC(157);
     std::int64_t w;
     // L158: print(f"{(w := 10)} {w:>{(w := 4)}} {(w := 3)!r}")
     std::int64_t walrus158_14 = 10;

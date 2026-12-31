@@ -56,12 +56,12 @@ SNK_SMALL str dirname(std::variant<::snk::snakehead_files::PathLike*, str> p)
     SNK_LIB_FRAME(str);
 
     // L97: return ntpath.dirname(p) if on_windows else posixpath.dirname(p)
-    str value_1;  SNK_ROOTS_IN(py::ctx(), p, value_1);
+    str value_1;  SNK_ROOTS_IN(py::ctx(), p);
     if (py::load_global(::snk::snakehead_osbase::on_windows)) {
-        value_1 = ::snk::ntpath::dirname(p);  SNK_KEEP(value_1);
+        value_1 = ::snk::ntpath::dirname(p);
     } else {
         str dirname_1 = ::snk::posixpath::dirname(p);  SNK_CHECK(97);
-        value_1 = dirname_1;  SNK_KEEP(value_1);
+        value_1 = dirname_1;
     }
     return value_1;
 }

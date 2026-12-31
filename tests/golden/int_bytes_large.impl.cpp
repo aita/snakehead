@@ -29,20 +29,19 @@ constexpr const char* snk_file_ = "int_bytes_large.py";
 bytes pattern(Int n, Int seed)
 {
     SNK_DEF("pattern", 6, bytes);
-    SNK_ROOTS(n, seed, (bytearray) out_, (Int) x, (Int) _from_1, (Int) _to_1,
-            (py::RangeLoop<true>) _range_1, (Int) _big_1);
+    SNK_ROOTS(n, seed, (bytearray) out_, (Int) x, (py::RangeLoop<true>) _range_1, (Int) _big_1);
 
     bytearray out_ = bytearray();  SNK_KEEP(out_); SNK_GC();
     Int x = seed;  SNK_KEEP(x); SNK_DROP(seed);
     // L9: for _ in range(n):
     //         x = (x * 1103515245 + 12345) % 2147483648
     //         out.append(x >> 16 & 255)
-    Int _from_1 = Int(0);  SNK_KEEP(_from_1);
-    Int _to_1 = n;  SNK_KEEP(_to_1); SNK_DROP(n);
+    Int _from_1 = Int(0);
+    Int _to_1 = n;  SNK_DROP(n);
     std::int64_t _a_1 = 0;
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
-    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);  SNK_KEEP(_from_1, _to_1);
+    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                 SNK_KEEP(_range_1); SNK_GC();

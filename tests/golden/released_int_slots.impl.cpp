@@ -219,8 +219,8 @@ Int products(Int a, Keep* k, Int rounds)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS(a, k, t, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1,
-                    (Int) tmp_1, (Int) tmp_2);
+            SNK_ROOTS(a, k, t, (py::RangeLoop<true>) _range_1, (Int) _big_1, (Int) tmp_1,
+                    (Int) tmp_2);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                 SNK_KEEP(_range_1); SNK_GC();

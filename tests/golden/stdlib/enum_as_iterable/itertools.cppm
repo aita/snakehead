@@ -1043,15 +1043,15 @@ template <class T> Iterator<tuple_of<T>>* product(tuple_of<Iterator<T>*> iterabl
     // L480: if _size(repeat) < 0:
     //           raise ValueError("repeat argument cannot be negative")
     Int _size_1 = itertools::_size(repeat);  SNK_CHECK(480);
-            SNK_ROOTS_IN(py::ctx(), iterables, repeat, _size_1, (list<list<T>>) pools,
-                    (Iterator<T>*) it, (list<T>) comp, (T) x, (Iterator<T>*) generator_1);
+            SNK_ROOTS_IN(py::ctx(), iterables, repeat, (list<list<T>>) pools, (list<T>) comp, (T) x,
+                    (Iterator<T>*) generator_1);
     if (_size_1 < 0) {
         // L481: raise ValueError("repeat argument cannot be negative")
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(str("repeat argument cannot be negative"))), 481);
     }
     list<list<T>> pools;  SNK_KEEP(pools);
-    for (Iterator<T>* it : iterables) {  SNK_KEEP(it);
+    for (Iterator<T>* it : iterables) {
         // L484: pools.append([x for x in it])
         list<T> comp;  SNK_KEEP(comp);
         T x = py::unset<T>();  SNK_KEEP(x);
@@ -1076,8 +1076,7 @@ template <class T> Iterator<tuple_of<T>>* combinations(Iterator<T>* iterable, In
     // L554: if _size(r) < 0:
     //           raise ValueError("r must be non-negative")
     Int _size_1 = itertools::_size(r);  SNK_CHECK(554);
-            SNK_ROOTS_IN(py::ctx(), iterable, r, _size_1, (list<T>) comp, (T) x,
-                    (Iterator<T>*) generator_1);
+            SNK_ROOTS_IN(py::ctx(), r, (list<T>) comp, (T) x, (Iterator<T>*) generator_1);
     if (_size_1 < 0) {
         // L555: raise ValueError("r must be non-negative")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("r must be non-negative"))), 555);
@@ -1085,7 +1084,7 @@ template <class T> Iterator<tuple_of<T>>* combinations(Iterator<T>* iterable, In
     // L556: return _combinations([x for x in iterable], r)
     list<T> comp;  SNK_KEEP(comp);
     T x = py::unset<T>();  SNK_KEEP(x);
-    Iterator<T>* generator_1 = iterable;  SNK_KEEP(generator_1); SNK_DROP(iterable);
+    Iterator<T>* generator_1 = iterable;  SNK_KEEP(generator_1);
     while (generator_1->next(x)) {  SNK_KEEP(x);
         comp.append(x);
     }

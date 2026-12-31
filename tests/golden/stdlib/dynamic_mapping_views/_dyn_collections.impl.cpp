@@ -369,12 +369,12 @@ void DictBase::_snk_merge(Any d, Any what, Any args, Any kwds)
 
     Any other = py::dyn::unbound();
     Any key = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), d, what, args, kwds, other, key, (Int) tmp_1, (str) tmp_2,
-                    (str) value_1, (Any) _dyn_other_89_8, (py::dyn::Loop) loop_1,
-                    (Any) _dyn_key_91_8, (py::dyn::Loop) loop_2);
+            SNK_ROOTS_IN(py::ctx(), d, what, args, kwds, other, key, (str) tmp_2, (str) value_1,
+                    (Any) _dyn_other_89_8, (py::dyn::Loop) loop_1, (Any) _dyn_key_91_8,
+                    (py::dyn::Loop) loop_2);
     // L87: if len(args) > 1:
     //          raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
-    Int tmp_1 = py::dyn::len(args);  SNK_KEEP(tmp_1); SNK_CHECK(87);
+    Int tmp_1 = py::dyn::len(args);  SNK_CHECK(87);
     if (tmp_1 > 1) {
         // L88: raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
         str tmp_2 = py::dyn::as_str(py::dyn::plain_text(what));  SNK_KEEP(tmp_2); SNK_CHECK(88);
@@ -884,14 +884,14 @@ Any SetView_::snk_u_ZuZuor_Zu(Any other)
 {
     SNK_LIB_FRAME(Any);
     SNK_ROOTS_IN(py::ctx(), this, other, (Any) comp, (Any) tmp_1, (py::shadow::ErasedWide) held,
-            (Any) xs, (Any) x, (py::dyn::Loop) loop_1);
+            (Any) x, (py::dyn::Loop) loop_1);
 
     // L225: return {x for xs in (self, other) for x in xs}
     Any comp = py::dyn::empty_set();  SNK_KEEP(comp); SNK_CHECK(225);
     Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK(225);
     {
         auto&& held = list<Any>{tmp_1, other};  SNK_KEEP(held);
-        for (Any xs : held) {  SNK_KEEP(xs);
+        for (Any xs : held) {
             Any x;  SNK_KEEP(x);
             py::dyn::Loop loop_1 = py::dyn::loop(xs);  SNK_KEEP(loop_1); SNK_CHECK(225);
             while (loop_1.next(x)) {  SNK_KEEP(x);
@@ -908,14 +908,14 @@ Any SetView_::snk_u_ZuZuror_Zu(Any other)
 {
     SNK_LIB_FRAME(Any);
     SNK_ROOTS_IN(py::ctx(), this, other, (Any) comp, (Any) tmp_1, (py::shadow::ErasedWide) held,
-            (Any) xs, (Any) x, (py::dyn::Loop) loop_1);
+            (Any) x, (py::dyn::Loop) loop_1);
 
     // L228: return {x for xs in (self, other) for x in xs}
     Any comp = py::dyn::empty_set();  SNK_KEEP(comp); SNK_CHECK(228);
     Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK(228);
     {
         auto&& held = list<Any>{tmp_1, other};  SNK_KEEP(held);
-        for (Any xs : held) {  SNK_KEEP(xs);
+        for (Any xs : held) {
             Any x;  SNK_KEEP(x);
             py::dyn::Loop loop_1 = py::dyn::loop(xs);  SNK_KEEP(loop_1); SNK_CHECK(228);
             while (loop_1.next(x)) {  SNK_KEEP(x);
@@ -1921,16 +1921,16 @@ Any ChainMap::snk_u_ZuZumissing_Zu(Any key)
 // L695: def get(self, key, default=None):
 Any ChainMap::get(Any key, Any default_)
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, key, default_, (Any) value_1);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this, key, default_);
 
     // L696: return self[key] if key in self else default
     bool _contains_1 = snk_u_ZuZucontains_Zu(key);  SNK_CHECK(696);
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     if (_contains_1) {
         Any _getitem_1 = snk_u_ZuZugetitem_Zu(key);  SNK_CHECK(696);
-        value_1 = _getitem_1;  SNK_KEEP(value_1);
+        value_1 = _getitem_1;
     } else {
-        value_1 = default_;  SNK_KEEP(value_1);
+        value_1 = default_;
     }
     return value_1;
 }

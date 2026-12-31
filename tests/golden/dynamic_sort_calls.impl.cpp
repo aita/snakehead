@@ -319,26 +319,27 @@ void snk_h_top()
             SNK_ROOTS_GROUPS(((Any) tmp_1, (str) shown_1, (Any) tmp_2, (str) shown_2, (Any) tmp_3,
                     (Int) tmp_4, (Any) tmp_5, (Int) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) tmp_9,
                     (Int) tmp_10, (Any) tmp_11, (Any) tmp_12, (Any) tmp_13, (Int) tmp_14,
-                    (py::dyn::Loop) loop_1, (str) shown_3, (list<Any>) comp, (Any) ZuZu55_19,
-                    (py::dyn::Loop) loop_2, (str) shown_4, (Any) held57, (Any) held57_2,
-                    (Job*) job_1, (Any) tmp_15, (Job*) job_2, (Any) tmp_16, (Job*) job_3,
-                    (Any) tmp_17, (Job*) job_4, (Any) tmp_18, (Job*) job_5, (Any) tmp_19,
-                    (Job*) job_6, (Job*) job_7, (list<Any>) comp_2, (Any) j, (py::dyn::Loop) loop_3,
-                    (Any) print_arg1, (list<Any>) comp_3, (Any) j_2, (py::dyn::Loop) loop_4,
-                    (Any) print_arg1_2, (list<Any>) comp_4, (py::shadow::ErasedWide) held,
-                    (Int) n_2, (list<Any>) comp_5, (Any) g, (py::dyn::Loop) loop_5, (Int) tmp_22,
-                    (Any) print_arg1_3, (list<Any>) comp_6, (Int) randrange_1,
-                    (py::dyn::Loop) loop_6, (Any) tmp_23, (Any) held108, (Any) held108_2,
-                    (Any) held108_3, (Any) held108_4, (Any) tmp_24, (Any) held112, (Any) held112_2,
-                    (Any) held112_3), ((Any) held112_4, (Any) held112_5, (list<Any>) comp_7,
-                    (Any) held113, (Any) held113_2, (Any) held113_3, (Any) n, (Any) tmp_25,
-                    (Any) held113_4, (str) tmp_26, (list<Any>) comp_8, (Any) tmp_28, (Any) tmp_29,
-                    (list<std::pair<Int, Int>>) comp_9, (list<std::pair<Int, Int>>) tmp_30,
-                    (list<std::pair<Int, Int>>) snk_u, (list<std::pair<Int, Int>>) tmp_31,
-                    (list<std::pair<Int, Int>>) snk_u_1, (list<Any>) comp_10, (Int) randrange_3,
-                    (Any) tmp_32, (Any) tmp_33, (Any) tmp_34, (Any) tmp_35, (Any) held132_2,
-                    (Any) tmp_36, (Any) tmp_37, (Any) tmp_38, (Any) held132_3, (list<Int>) comp_11,
-                    (Any) c, (list<Any>) comp_12, (Any) z, (py::dyn::Loop) loop_7, (Int) tmp_39,
+                    (py::dyn::Loop) loop_1, (Any) heap, (str) shown_3, (list<Any>) comp,
+                    (Any) ZuZu55_19, (py::dyn::Loop) loop_2, (str) shown_4, (Any) held57,
+                    (Any) held57_2, (Job*) job_1, (Any) tmp_15, (Job*) job_2, (Any) tmp_16,
+                    (Job*) job_3, (Any) tmp_17, (Job*) job_4, (Any) tmp_18, (Job*) job_5,
+                    (Any) tmp_19, (Job*) job_6, (Job*) job_7, (list<Any>) comp_2, (Any) j,
+                    (py::dyn::Loop) loop_3, (Any) print_arg1, (list<Any>) comp_3, (Any) j_2,
+                    (py::dyn::Loop) loop_4, (Any) print_arg1_2, (list<Any>) comp_4,
+                    (py::shadow::ErasedWide) held, (Int) n_2, (list<Any>) comp_5, (Any) g,
+                    (py::dyn::Loop) loop_5, (Int) tmp_22, (Any) print_arg1_3, (list<Any>) comp_6,
+                    (Int) randrange_1, (py::dyn::Loop) loop_6, (Any) tmp_23, (Any) held108,
+                    (Any) held108_2, (Any) held108_3, (Any) held108_4, (Any) tmp_24, (Any) held112,
+                    (Any) held112_2), ((Any) held112_3, (Any) held112_4, (Any) held112_5,
+                    (list<Any>) comp_7, (Any) held113, (Any) held113_2, (Any) held113_3, (Any) n,
+                    (Any) tmp_25, (Any) held113_4, (str) tmp_26, (list<Any>) comp_8, (Any) tmp_28,
+                    (Any) tmp_29, (list<std::pair<Int, Int>>) comp_9,
+                    (list<std::pair<Int, Int>>) tmp_30, (list<std::pair<Int, Int>>) snk_u,
+                    (list<std::pair<Int, Int>>) tmp_31, (list<std::pair<Int, Int>>) snk_u_1,
+                    (list<Any>) comp_10, (Int) randrange_3, (Any) tmp_32, (Any) tmp_33,
+                    (Any) tmp_34, (Any) tmp_35, (Any) held132_2, (Any) tmp_36, (Any) tmp_37,
+                    (Any) tmp_38, (Any) held132_3, (list<Int>) comp_11, (Any) c,
+                    (list<Any>) comp_12, (Any) z, (py::dyn::Loop) loop_7, (Int) tmp_39,
                     (Any) tmp_40, (py::dyn::Loop) loop_8, (list<Int>) tmp_42, (str) tmp_43,
                     (str) tmp_44, (list<C*>) comp_13, (Any) z_2, (Any) tmp_45,
                     (py::dyn::Loop) loop_9, (list<Int>) comp_14, (py::shadow::ErasedWide) held_2,
@@ -395,9 +396,9 @@ void snk_h_top()
     while (loop_1.next(x)) {  SNK_GC_POLL(52);
         dynamic_sort_calls::snk_h_set_x = true;
         // L53: heapq.heappush(heap, x)
-        Any heap = py::box(dynamic_sort_calls::heap);
+        Any heap = py::box(dynamic_sort_calls::heap);  SNK_KEEP(heap);
         Any x_1 = dynamic_sort_calls::x;
-        ::snk::_dyn_heapq::heappush(heap, x_1);  SNK_CHECK(53);
+        ::snk::_dyn_heapq::heappush(heap, x_1);  SNK_DROP(heap); SNK_CHECK(53);
     }
             SNK_CHECK_GC(52);
     // L54: print("heap", shown(heap))

@@ -200,7 +200,7 @@ void keep_far(fn<Int(Int)> f, Int deep)
 {
     SNK_DEF_RECURSIVE("keep_far", 46, void);
 
-    fn<Int(Int)> g = f;  SNK_ROOTS(deep, g);
+    fn<Int(Int)> g = f;  SNK_ROOTS(deep);
     if (deep == 0) {
         closures_in_frame::keep(g);  SNK_CHECK_GC(49);
     } else {
@@ -338,9 +338,8 @@ list<Int> in_a_loop(Int n)
     py::Cell<Int>* k = py::make<py::Cell<Int>>();
             SNK_ROOTS(k, (py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_7>>) lambda_frame,
                     (py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_7>>) lambda_frame_1,
-                    (list<Int>) out_, (fn<Int(Int)>) last, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Node*) f_node_default,
-                    (fn<Int(Int, Node*)>) f);
+                    (list<Int>) out_, (fn<Int(Int)>) last, (py::RangeLoop<true>) i_range_1,
+                    (Int) i_big_1, (Node*) f_node_default, (fn<Int(Int, Node*)>) f);
     py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_7>> lambda_frame;  SNK_KEEP(lambda_frame);
     py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_7>> lambda_frame_1;
             SNK_KEEP(lambda_frame_1);
@@ -358,13 +357,12 @@ list<Int> in_a_loop(Int n)
     //          last = f
     //          k = i * 10
     //          out.extend(mapped([1, 2], lambda x: x + k))
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -486,8 +484,7 @@ Int grown(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(f, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (Int) result_1);
+            SNK_ROOTS(f, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Int) result_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();

@@ -947,8 +947,7 @@ Any use(Any g, tuple_of<Any> _dyn_vs)
     static constinit const py::dyn::Site site_append_8{"append"};
     static constinit const py::dyn::Site site_close_1{"close"};
             SNK_ROOTS(g, _dyn_vs, (Any) vs, (Any) out_, (Any) tmp_1, (Any) tmp_2, (Any) v,
-                    (py::dyn::Loop) loop_1, (Any) tmp_3, (Any) value_1, (Any) tmp_6, (Any) tmp_7,
-                    (str) tmp_8);
+                    (py::dyn::Loop) loop_1, (Any) tmp_3, (Any) tmp_6, (Any) tmp_7, (str) tmp_8);
 
     Any vs = py::box(_dyn_vs);  SNK_KEEP(vs); SNK_GC();
     Any out_ = py::dyn::unbound();  SNK_KEEP(out_);
@@ -965,18 +964,17 @@ Any use(Any g, tuple_of<Any> _dyn_vs)
         while (loop_1.next(v)) {  SNK_KEEP(v); SNK_GC_POLL(33);
             // L34: out.append(g.throw(v) if isinstance(v, BaseException) else g.send(v))
             Any tmp_3 = py::dyn::method_there(site_append_3, out_);  SNK_KEEP(tmp_3); SNK_CHECK(34);
-            Any value_1;  SNK_KEEP(value_1);
+            Any value_1;
             if (py::any_is_object<BaseException>(v)) {
                 Any tmp_4 = py::dyn::is_exactly_plainly<It2>(g) ? py::dyn::as_a<It2>(g)->throw_(v)
                         : py::dyn::callmethod(site_throw_1, g, {v});  SNK_KEEP(v); SNK_CHECK(34);
-                value_1 = tmp_4;  SNK_KEEP(value_1);
+                value_1 = tmp_4;
             } else {
                 Any tmp_5 = py::dyn::is_exactly_plainly<It2>(g) ? py::dyn::as_a<It2>(g)->send(v)
                         : py::dyn::callmethod(site_send_1, g, {v});  SNK_KEEP(v); SNK_CHECK(34);
-                value_1 = tmp_5;  SNK_KEEP(value_1);
+                value_1 = tmp_5;
             }
-            py::dyn::callmethod(site_append_4, tmp_3, {value_1});
-                    SNK_DROP(tmp_3, value_1); SNK_CHECK(34);
+            py::dyn::callmethod(site_append_4, tmp_3, {value_1});  SNK_DROP(tmp_3); SNK_CHECK(34);
         }
                 SNK_DROP(loop_1, v); SNK_CHECK_GC(33);
     } SNK_EXCEPT(BaseException, e) {

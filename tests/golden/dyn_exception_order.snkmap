@@ -242,20 +242,20 @@ f 32 45 11 __init__
 48 21 def __init__(self, n):
 52 22 if n:
 53 23 self.value = 1
-56 24 self.t = 2
-f 49 57 21 __init__
-59 33 e.add_note = lambda t: print("mine", t)
-f 60 67 33 <lambda>
-70 31 def noted():
-77 32 e = Os("a")
-79 33 e.add_note = lambda t: print("mine", t)
-g 83
-84 33 e.add_note = lambda t: print("mine", t)
-86 34 e.add_note("n")
-f 71 88 31 noted
-91 0 
-101 27 for e in [Below(1), Below(3), End(0), End(5)]:
-122 28 print(vars(e))
-128 37 noted()
-f 92 129 1 <module>
-133 0 
+55 24 self.t = 2
+f 49 56 21 __init__
+58 33 e.add_note = lambda t: print("mine", t)
+f 59 66 33 <lambda>
+69 31 def noted():
+76 32 e = Os("a")
+78 33 e.add_note = lambda t: print("mine", t)
+g 82
+83 33 e.add_note = lambda t: print("mine", t)
+85 34 e.add_note("n")
+f 70 87 31 noted
+90 0 
+100 27 for e in [Below(1), Below(3), End(0), End(5)]:
+121 28 print(vars(e))
+127 37 noted()
+f 91 128 1 <module>
+132 0 

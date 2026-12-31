@@ -271,69 +271,69 @@ file math.impl.cpp ../../stdlib/math.py
 132 622 xsave = x
 133 623 i = 0
 134 624 for j in range(len(partials)):
-158 625 y = partials[j]
-159 626 if fabs(x) < fabs(y):
-161 627 x, y = y, x
-165 628 hi = x + y
-166 629 yr = hi - x
-167 630 lo = y - yr
-168 631 if lo != 0.0:
-169 632 partials[i] = lo
-170 633 i += 1
-172 634 x = hi
-176 625 y = partials[j]
-177 626 if fabs(x) < fabs(y):
-179 627 x, y = y, x
-183 628 hi = x + y
-184 629 yr = hi - x
-185 630 lo = y - yr
-186 631 if lo != 0.0:
-187 632 partials[i] = lo
-188 633 i += 1
-190 634 x = hi
-193 635 n = i
-194 636 if x != 0.0:
-195 637 if not isfinite(x):
-196 639 if isfinite(xsave):
-198 640 raise OverflowError("intermediate overflow in fsum")
-201 641 if isinf(xsave):
-202 642 inf_sum += xsave
-204 643 special_sum += xsave
-205 644 n = 0
-207 646 if n < len(partials):
-208 647 partials[n] = x
-210 649 partials.append(x)
-212 650 n += 1
-215 651 del partials[n:]
-218 652 if special_sum != 0.0:
-219 653 if isnan(inf_sum):
-221 654 raise ValueError("-inf + inf in fsum")
-223 655 return special_sum
-225 656 n = len(partials)
-226 657 hi = 0.0
-227 658 if n > 0:
-228 659 n -= 1
-229 660 hi = partials[n]
-230 661 lo = 0.0
-231 663 while n > 0:
-233 664 x = hi
-234 665 n -= 1
-235 666 y = partials[n]
-236 667 hi = x + y
-237 668 yr = hi - x
-238 669 lo = y - yr
-239 670 if lo != 0.0:
-240 671 break
-243 673 if n > 0 and ((lo < 0.0 and partials[n - 1] < 0.0) or (lo > 0.0 and partials[n - 1] > 0.0)):
-245 674 y = lo * 2.0
-246 675 x = hi + y
-247 676 yr = x - hi
-248 677 if y == yr:
-249 678 hi = x
-253 679 return hi
-257 46 inf: Final = float("inf")
-265 47 nan: Final = float("nan")
-271 46 inf: Final = float("inf")
+157 625 y = partials[j]
+158 626 if fabs(x) < fabs(y):
+160 627 x, y = y, x
+164 628 hi = x + y
+165 629 yr = hi - x
+166 630 lo = y - yr
+167 631 if lo != 0.0:
+168 632 partials[i] = lo
+169 633 i += 1
+171 634 x = hi
+175 625 y = partials[j]
+176 626 if fabs(x) < fabs(y):
+178 627 x, y = y, x
+182 628 hi = x + y
+183 629 yr = hi - x
+184 630 lo = y - yr
+185 631 if lo != 0.0:
+186 632 partials[i] = lo
+187 633 i += 1
+189 634 x = hi
+192 635 n = i
+193 636 if x != 0.0:
+194 637 if not isfinite(x):
+195 639 if isfinite(xsave):
+197 640 raise OverflowError("intermediate overflow in fsum")
+200 641 if isinf(xsave):
+201 642 inf_sum += xsave
+203 643 special_sum += xsave
+204 644 n = 0
+206 646 if n < len(partials):
+207 647 partials[n] = x
+209 649 partials.append(x)
+211 650 n += 1
+214 651 del partials[n:]
+217 652 if special_sum != 0.0:
+218 653 if isnan(inf_sum):
+220 654 raise ValueError("-inf + inf in fsum")
+222 655 return special_sum
+224 656 n = len(partials)
+225 657 hi = 0.0
+226 658 if n > 0:
+227 659 n -= 1
+228 660 hi = partials[n]
+229 661 lo = 0.0
+230 663 while n > 0:
+232 664 x = hi
+233 665 n -= 1
+234 666 y = partials[n]
+235 667 hi = x + y
+236 668 yr = hi - x
+237 669 lo = y - yr
+238 670 if lo != 0.0:
+239 671 break
+242 673 if n > 0 and ((lo < 0.0 and partials[n - 1] < 0.0) or (lo > 0.0 and partials[n - 1] > 0.0)):
+244 674 y = lo * 2.0
+245 675 x = hi + y
+246 676 yr = x - hi
+247 677 if y == yr:
+248 678 hi = x
+252 679 return hi
+256 46 inf: Final = float("inf")
+264 47 nan: Final = float("nan")
+270 46 inf: Final = float("inf")
 file threads_twice.cppm threads_twice.py
 0 173 main()
 36 10 class Box:

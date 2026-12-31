@@ -166,7 +166,6 @@ list<Int> each(bytes data)
     py::range_bounds(part_struct_record_from_1, part_struct_record_to_1, 1, part_struct_record_a_1,
             part_struct_record_b_1, nullptr, &part_struct_record_cut_1);
             SNK_ROOTS(comp, item31_22, part_struct_buffer, part_struct_all,
-                    part_struct_record_from_1, part_struct_record_to_1,
                     (py::RangeLoop<true>) part_struct_record_range_1,
                     (Int) part_struct_record_big_1,
                     (Iterator<std::pair<Int, Int>>*) part_struct_struct,

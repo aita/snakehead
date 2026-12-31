@@ -122,13 +122,13 @@ Int fib(Int n)
     SNK_DEF_RECURSIVE("fib", 21, Int);
 
     // L22: return n if n < 2 else fib(n - 1) + fib(n - 2)
-    Int value_1;  SNK_ROOTS(n, value_1, (Int) fib_1);
+    Int value_1;  SNK_ROOTS(n, (Int) fib_1);
     if (n < 2) {
-        value_1 = n;  SNK_KEEP(value_1);
+        value_1 = n;
     } else {
         Int fib_1 = dynamic_computed_names::fib(n - 1);  SNK_KEEP(fib_1); SNK_CHECK_GC(22);
         Int fib_2 = dynamic_computed_names::fib(n - 2);  SNK_CHECK(22);
-        value_1 = fib_1 + fib_2;  SNK_KEEP(value_1);
+        value_1 = fib_1 + fib_2;
     }
     return value_1;
 }

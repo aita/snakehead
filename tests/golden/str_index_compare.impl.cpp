@@ -181,8 +181,7 @@ std::tuple<Int, Int, Int> grow(str piece, Int n)
     std::int64_t quotes = 0;
     Int same = 0;
     std::int64_t word = 0;
-            SNK_ROOTS(piece, n, s, same, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(piece, s, same, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     // ints within these bounds: the loop in 64 bits; any other: the loop as written
     if (py::within<55>(n) && py::within<55>(quotes) && py::within<55>(same) &&
             py::within<55>(word)) {
@@ -241,13 +240,12 @@ std::tuple<Int, Int, Int> grow(str piece, Int n)
         //              word += 1
         //          if "é" == s[len(s) - 1] and s[0] == s[1]:
         //              same += 100
-        Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-        Int i_to_1 = n;  SNK_KEEP(i_to_1);
+        Int i_from_1 = Int(0);
+        Int i_to_1 = n;
         std::int64_t i_a_1 = 0;
         std::int64_t i_b_1 = 0;
         bool i_cut_1 = false;
         py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                SNK_KEEP(i_from_1, i_to_1);
         if (i_cut_1) {
             py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                     SNK_KEEP(i_range_1); SNK_GC();
@@ -349,9 +347,9 @@ str after(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(n, s, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (str) item_1, (str) item_2, (str) out_, (Int) i_from_2, (Int) i_to_2,
-                    (py::RangeLoop<true>) i_range_2, (Int) i_big_2, (char32_t) code_1, (str) tmp_1);
+            SNK_ROOTS(n, s, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) item_1,
+                    (str) item_2, (str) out_, (py::RangeLoop<true>) i_range_2, (Int) i_big_2,
+                    (char32_t) code_1, (str) tmp_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -387,13 +385,12 @@ str after(Int n)
     //              out += s[i]
     //          else:
     //              out += "?"
-    Int i_from_2 = Int(0);  SNK_KEEP(i_from_2);
-    Int i_to_2 = py::len(s);  SNK_KEEP(i_to_2);
+    Int i_from_2 = Int(0);
+    Int i_to_2 = py::len(s);
     std::int64_t i_a_2 = 0;
     std::int64_t i_b_2 = 0;
     bool i_cut_2 = false;
     py::range_bounds(i_from_2, i_to_2, 37, i_a_2, i_b_2, nullptr, &i_cut_2);
-            SNK_KEEP(i_from_2, i_to_2);
     if (i_cut_2) {
         py::RangeLoop<true> i_range_2 = py::RangeLoop<true>(i_from_2, i_to_2, 37);
                 SNK_KEEP(i_range_2); SNK_GC();

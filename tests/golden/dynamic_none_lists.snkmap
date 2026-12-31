@@ -44,58 +44,58 @@ f 146 180 33 __init__
 f 184 247 36 fill
 250 41 def table(n):
 254 42 t = [None for _ in range(n)]
-287 43 for i in range(n): t[i] = str(i)
-312 44 return t
-f 251 313 41 table
-316 45 def early(n):
-323 46 xs = [None] * n
-326 47 try: print(xs[0] + 1)
-l 327 333
-335 48 except TypeError as e: print(e)
-l 334 337
-338 49 xs[0] = 1
-340 50 print(xs[0] + 1, xs)
-f 317 344 45 early
-347 51 def leaf(n): return [None] * n
-f 348 355 51 leaf
-358 62 def build(depth):
-363 63 if depth == 1:
-364 64 return [None] * 3
-366 65 arr = [None] * 4
-367 66 for i in range(4):
-371 67 arr[i] = build(depth - 1)
-376 68 return arr
-f 359 377 62 build
-380 24 print(Piles().go())
-393 31 print(Late().go())
-396 52 c = Cells(4)
-399 53 print(c.fill(), c.cells, c.rows, table(3), len(leaf(3)), leaf(2))
-409 54 g = Cells(2)
-411 55 print(g.cells, g.rows)
-413 56 try: g.rows["x"]
-l 414 419
-421 57 except TypeError as e: print(e)
-l 420 423
-424 58 early(2)
-427 71 tree = build(3)
-430 72 print(tree, len(tree[0]), tree[1][2] is None)
-f 381 440 1 <module>
-444 24 print(Piles().go())
-g 518
-519 24 print(Piles().go())
+285 43 for i in range(n): t[i] = str(i)
+309 44 return t
+f 251 310 41 table
+313 45 def early(n):
+320 46 xs = [None] * n
+323 47 try: print(xs[0] + 1)
+l 324 330
+332 48 except TypeError as e: print(e)
+l 331 334
+335 49 xs[0] = 1
+337 50 print(xs[0] + 1, xs)
+f 314 341 45 early
+344 51 def leaf(n): return [None] * n
+f 345 352 51 leaf
+355 62 def build(depth):
+360 63 if depth == 1:
+361 64 return [None] * 3
+363 65 arr = [None] * 4
+364 66 for i in range(4):
+368 67 arr[i] = build(depth - 1)
+373 68 return arr
+f 356 374 62 build
+377 24 print(Piles().go())
+390 31 print(Late().go())
+393 52 c = Cells(4)
+396 53 print(c.fill(), c.cells, c.rows, table(3), len(leaf(3)), leaf(2))
+406 54 g = Cells(2)
+408 55 print(g.cells, g.rows)
+410 56 try: g.rows["x"]
+l 411 416
+418 57 except TypeError as e: print(e)
+l 417 420
+421 58 early(2)
+424 71 tree = build(3)
+427 72 print(tree, len(tree[0]), tree[1][2] is None)
+f 378 437 1 <module>
+441 24 print(Piles().go())
+g 515
+516 24 print(Piles().go())
+g 550
+551 24 print(Piles().go())
 g 553
 554 24 print(Piles().go())
-g 556
-557 24 print(Piles().go())
-g 561
-562 24 print(Piles().go())
-g 565
-566 24 print(Piles().go())
+g 558
+559 24 print(Piles().go())
+g 562
+563 24 print(Piles().go())
+g 588
+589 24 print(Piles().go())
 g 591
 592 24 print(Piles().go())
-g 594
-595 24 print(Piles().go())
-g 631
-632 24 print(Piles().go())
-g 635
-636 24 print(Piles().go())
+g 628
+629 24 print(Piles().go())
+g 632
+633 24 print(Piles().go())

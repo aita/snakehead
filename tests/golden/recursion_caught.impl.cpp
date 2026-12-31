@@ -57,12 +57,12 @@ SNK_SMALL str Deep::repr_()
 
     py::Unrooted unrooted_;
     // L116: return "Deep" + str(down(0) if self.n == 2 else self.n)
-    Int value_1;  SNK_ROOTS(this, value_1, (Int) down_1, (str) value_2);
+    Int value_1;  SNK_ROOTS((Int) down_1, (str) value_2);
     if (this->n == 2) {
         Int down_1 = recursion_caught::down(0);  SNK_KEEP(down_1); SNK_CHECK_GC(116);
-        value_1 = down_1;  SNK_KEEP(value_1);
+        value_1 = down_1;
     } else {
-        value_1 = this->n;  SNK_KEEP(value_1);
+        value_1 = this->n;
     }
     str value_2 = py::format("Deep", value_1);  SNK_KEEP(value_2); SNK_CHECK_GC(116);
     return value_2;
@@ -410,12 +410,12 @@ SNK_SMALL Int key(Int n)
     SNK_DEF("key", 99, Int);
 
     // L100: return down(0) if n == 2 else n
-    Int value_1;  SNK_ROOTS(n, value_1, (Int) down_1);
+    Int value_1;  SNK_ROOTS((Int) down_1);
     if (n == 2) {
         Int down_1 = recursion_caught::down(0);  SNK_KEEP(down_1); SNK_CHECK_GC(100);
-        value_1 = down_1;  SNK_KEEP(value_1);
+        value_1 = down_1;
     } else {
-        value_1 = n;  SNK_KEEP(value_1);
+        value_1 = n;
     }
     return value_1;
 }

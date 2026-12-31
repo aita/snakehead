@@ -106,16 +106,16 @@ SNK_SMALL str Named::repr_()
 // L25: def pick(table, key, other=None):
 SNK_SMALL Any pick(Any table, Any key, Any other)
 {
-    SNK_DEF("pick", 25, Any);  SNK_ROOTS(table, key, other, (Any) value_1);
+    SNK_DEF("pick", 25, Any);  SNK_ROOTS(table, key, other);
 
     // L26: return table[key] if key in table else other
     bool tmp_1 = py::dyn::is_in(key, table);  SNK_CHECK_GC(26);
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     if (tmp_1) {
         Any tmp_2 = py::dyn::getitem(table, key);  SNK_CHECK(26);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        value_1 = tmp_2;
     } else {
-        value_1 = other;  SNK_KEEP(value_1);
+        value_1 = other;
     }
     return value_1;
 }

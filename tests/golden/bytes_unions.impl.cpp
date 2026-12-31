@@ -168,12 +168,12 @@ SNK_SMALL Optional<bytes> optional(Int n)
     SNK_DEF("optional", 55, Optional<bytes>);
 
     // L56: return None if n == 0 else bytes([64 + n])
-    Optional<bytes> value_1;  SNK_ROOTS(n, value_1, (bytes) tmp_1);
+    Optional<bytes> value_1;  SNK_ROOTS(n, (bytes) tmp_1);
     if (n == 0) {
-        value_1 = Optional<bytes>{py::nothing};  SNK_KEEP(value_1);
+        value_1 = Optional<bytes>{py::nothing};
     } else {
         bytes tmp_1 = bytes::of_ints(list<Int>{64 + n});  SNK_KEEP(tmp_1); SNK_CHECK_GC(56);
-        value_1 = Optional<bytes>{py::some, tmp_1};  SNK_KEEP(value_1);
+        value_1 = Optional<bytes>{py::some, tmp_1};
     }
     return value_1;
 }

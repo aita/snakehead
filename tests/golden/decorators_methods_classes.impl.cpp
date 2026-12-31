@@ -182,7 +182,7 @@ SNK_SMALL Int Grand::fail()
 
 Int inner_closure_1::operator()(P2* a, P2* b)
 {
-    SNK_DEF_RECURSIVE("inner", 36, Int);  SNK_ROOTS(a, b, (Int) result_1, (Int) result_2);
+    SNK_DEF_RECURSIVE("inner", 36, Int);  SNK_ROOTS((Int) result_1, (Int) result_2);
 
     if (a->x > b->x) {
         // L38: return f(b, a)
@@ -190,7 +190,7 @@ Int inner_closure_1::operator()(P2* a, P2* b)
         return result_1;
     }
     // L39: return f(a, b)
-    Int result_2 = f(a, b);  SNK_KEEP(result_2); SNK_DROP(a, b); SNK_CHECK_GC(39);
+    Int result_2 = f(a, b);  SNK_KEEP(result_2); SNK_CHECK_GC(39);
     return result_2;
 }
 

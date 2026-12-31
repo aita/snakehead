@@ -81,15 +81,14 @@ void Grid::fill(list<Any> data)
     // L44: for i in range(len(self.data)):
     //          self.data[i] = data[i]
     Int i_from_1 = Int(0);
-            SNK_ROOTS(this, data, i_from_1, (Int) tmp_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) item_1, (Any) item_2);
+            SNK_ROOTS(this, data, i_from_1, (Int) tmp_1, (py::RangeLoop<true>) i_range_1,
+                    (Int) i_big_1, (Any) item_1, (Any) item_2);
     Int tmp_1 = py::dyn::len(this->data);  SNK_KEEP(tmp_1); SNK_CHECK_GC(44);
-    Int i_to_1 = tmp_1;  SNK_KEEP(i_to_1);
+    Int i_to_1 = tmp_1;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);  SNK_KEEP(i_from_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();

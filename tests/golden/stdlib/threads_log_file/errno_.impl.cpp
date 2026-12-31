@@ -1637,7 +1637,7 @@ void snk_h_top()
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(py::ctx(), (dict<Int, str>) comp, (py::shadow::ErasedWide) held,
-            (str) counted101_51, (py::shadow::ErasedWide) held_2);
+            (py::shadow::ErasedWide) held_2);
 
     // L21: EPERM = lib.sys_errno(0)
 
@@ -1930,8 +1930,7 @@ void snk_h_top()
     {
         auto held = py::load_global(errno_::_names);  SNK_KEEP(held);
 
-        for (str counted101_51 : held) {  SNK_KEEP(counted101_51);
-
+        for (str counted101_51 : held) {
             auto held_2 = std::pair<Int, str>{count101_51, counted101_51};  SNK_KEEP(held_2);
             auto& [i, name] = held_2;
 

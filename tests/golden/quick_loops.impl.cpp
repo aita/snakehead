@@ -765,7 +765,7 @@ void put_all(Int a, Int b)
 // L185: def deep(n: int, g: Grid) -> int:
 Int deep(Int n, Grid* g)
 {
-    SNK_DEF_RECURSIVE("deep", 185, Int);  SNK_ROOTS(n, g, (Int) deep_1);
+    SNK_DEF_RECURSIVE("deep", 185, Int);  SNK_ROOTS(n, (Int) deep_1);
 
     if (n > 0) {
         // L187: return deep(n - 1, g)
@@ -773,7 +773,7 @@ Int deep(Int n, Grid* g)
         return deep_1;
     }
             SNK_DROP(n);
-    quick_loops::relax(1.0, g, 1, 5, 1, 4);  SNK_DROP(g); SNK_CHECK_GC(188);
+    quick_loops::relax(1.0, g, 1, 5, 1, 4);  SNK_CHECK_GC(188);
     return 0;
 }
 

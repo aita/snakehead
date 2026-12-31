@@ -99,9 +99,8 @@ void own(Int k, Int rounds)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(k, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (py::shadow::ErasedWide) held, (str) value_1, (py::shadow::ErasedWide) held_2,
-                    (str) value_3);
+            SNK_ROOTS(k, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -113,15 +112,14 @@ void own(Int k, Int rounds)
                 auto held = py::load_global(threads_opt::LOCK);  SNK_KEEP(held);
                 SNK_WITH(held, 41, bool) {
                     // L42: TEXTS[k] = TEXTS.get(k, "<") + str(n) if i % 40 else "<" + str(k) + ">"
-                    str value_1;  SNK_KEEP(value_1);
+                    str value_1;
                     if (i_big_1 % 40 != 0) {
                         value_1 = py::format(py::load_global(threads_opt::TEXTS).get(k, "<"), n);
-                                SNK_KEEP(value_1);
                     } else {
                         str value_2 = py::format("<", k, ">");  SNK_CHECK(42);
-                        value_1 = value_2;  SNK_KEEP(value_1);
+                        value_1 = value_2;
                     }
-                    py::load_global(threads_opt::TEXTS).set(k, value_1);  SNK_DROP(value_1);
+                    py::load_global(threads_opt::TEXTS).set(k, value_1);
                 } SNK_END_WITH
             }
                     SNK_PASS();
@@ -157,15 +155,15 @@ void own(Int k, Int rounds)
                     SNK_WITH(held_2, 41, bool) {
                         // L42: TEXTS[k] = TEXTS.get(k, "<") + str(n) if i % 40 else "<" + str(k) +
                         //         ">"
-                        str value_3;  SNK_KEEP(value_3);
+                        str value_3;
                         if (Int(i) % 40 != 0) {
                             value_3 = py::format(py::load_global(threads_opt::TEXTS).get(k, "<"),
-                                    n);  SNK_KEEP(value_3);
+                                    n);
                         } else {
                             str value_4 = py::format("<", k, ">");  SNK_CHECK(42);
-                            value_3 = value_4;  SNK_KEEP(value_3);
+                            value_3 = value_4;
                         }
-                        py::load_global(threads_opt::TEXTS).set(k, value_3);  SNK_DROP(value_3);
+                        py::load_global(threads_opt::TEXTS).set(k, value_3);
                     } SNK_END_WITH
                 }
                         SNK_PASS();
@@ -204,8 +202,7 @@ void reads(Counter* c, list<Int> out_, Int k)
             SNK_ROOTS(c, out_, k, (Int) sum_of_comp, (py::shadow::ErasedWide) held, (str) w,
                     (Int) max_of_comp, (py::shadow::ErasedWide) held_2, (str) w_2,
                     (Int) item_of_comp, (Int) tmp_1, (py::shadow::ErasedWide) held_3,
-                    (list<str>) comp, (py::shadow::ErasedWide) held_4, (str) w_3, (str) item_1,
-                    (str) shown_1);
+                    (list<str>) comp, (py::shadow::ErasedWide) held_4, (str) w_3, (str) shown_1);
     for (std::int64_t _ = 0; _ < 200; ) {  SNK_GC_POLL(51);
         const std::int64_t _end_1 = py::range_block_end(_, 200, 1);
         for (; _ < _end_1; _++) {  SNK_GC();
@@ -260,11 +257,10 @@ void reads(Counter* c, list<Int> out_, Int k)
             }
             comp.sort(false);
             str item_1{};
-            SNK_REQUIRE(comp.item(0, item_1), 53);  SNK_KEEP(item_1); SNK_DROP(comp);
+            SNK_REQUIRE(comp.item(0, item_1), 53);  SNK_DROP(comp);
             if (!(item_1 == "a")) {
                 py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(53);
             }
-                    SNK_DROP(item_1);
             // L54: assert c.shown().startswith("counter: 1 ")
             str shown_1 = c->shown();  SNK_KEEP(shown_1); SNK_CHECK(54);
             if (!shown_1.startswith("counter: 1 ")) {

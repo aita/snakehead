@@ -812,15 +812,14 @@ template <class T> void Popen<T>::_execute(std::variant<list<str>, str> args,
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(py::ctx(), this, args, executable, cwd, env, pass_fds, umask, process_group, pipes,
-            (list<str>) argv, (Optional<str>) program, (str) value_1, (str) name, (Int) how,
-            (list<bytes>) given, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
-            (bytes) encode_path_1, (bytes) tmp_1, (bytes) encode_path_2, (list<bytes>) programs,
-            (str) dirname_1, (list<bytes>) comp, (list<str>) _exec_path_1, (str) d,
-            (bytes) directory, (str) where, (list<str>) comp_2, (set<Int>) tmp_2,
-            (py::shadow::ErasedWide) held_3, (Int) fd, (bytes) kept, (py::ffi::CData*) a0,
-            (list<bytes>) comp_3, (str) a, (py::ffi::CData*) a1, (Int) a2, (py::ffi::CData*) a3,
-            (Int) a4, (bytes) _joined_3, (py::ffi::CData*) a5, (Int) a6, (py::ffi::CData*) a7,
-            (Int) a8, (Int) a9, (Int) a10, (py::ffi::CData*) a11, (Int) a12, (Int) r, (Int) step);
+            (list<str>) argv, (Optional<str>) program, (str) name, (Int) how, (list<bytes>) given,
+            (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (bytes) encode_path_1,
+            (bytes) tmp_1, (bytes) encode_path_2, (list<bytes>) programs, (list<bytes>) comp,
+            (list<str>) _exec_path_1, (str) d, (bytes) directory, (str) where, (list<str>) comp_2,
+            (set<Int>) tmp_2, (py::shadow::ErasedWide) held_3, (bytes) kept, (py::ffi::CData*) a0,
+            (list<bytes>) comp_3, (py::ffi::CData*) a1, (Int) a2, (py::ffi::CData*) a3, (Int) a4,
+            (bytes) _joined_3, (py::ffi::CData*) a5, (Int) a6, (py::ffi::CData*) a7, (Int) a8,
+            (Int) a9, (Int) a10, (py::ffi::CData*) a11, (Int) a12, (Int) r, (Int) step);
 
     list<str> argv = args.index() == 1 ? list<str>{*std::get_if<1>(&args)}
             : (*std::get_if<0>(&args)).copy();  SNK_KEEP(argv); SNK_DROP(args);
@@ -836,16 +835,16 @@ template <class T> void Popen<T>::_execute(std::variant<list<str>, str> args,
         }
     }
     // L478: name = argv[0] if program is None else program
-    str value_1;  SNK_KEEP(value_1);
+    str value_1;
     if (program == none) {
         str item_1{};
         SNK_REQUIRE(argv.item(0, item_1), 478);
-        value_1 = item_1;  SNK_KEEP(value_1);
+        value_1 = item_1;
     } else {
-        value_1 = *program;  SNK_KEEP(value_1);
+        value_1 = *program;
     }
             SNK_DROP(program);
-    str name = value_1;  SNK_KEEP(name); SNK_DROP(value_1);
+    str name = value_1;  SNK_KEEP(name);
     Int how = 0;  SNK_KEEP(how);
     list<bytes> given;  SNK_KEEP(given);
     if (env != none) {
@@ -879,7 +878,7 @@ template <class T> void Popen<T>::_execute(std::variant<list<str>, str> args,
     //           programs = [encode_path(os.path.join(d, name)) for d in _exec_path(env)]
     str dirname_1 = ::snk::os::path::dirname(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, name});
-            SNK_KEEP(dirname_1); SNK_CHECK(487);
+            SNK_CHECK(487);
     if (py::len(dirname_1) != 0) {
         // L488: programs = [encode_path(name)]
         bytes encode_path_3 = ::snk::snakehead_files::encode_path(name);  SNK_CHECK(488);
@@ -902,7 +901,7 @@ template <class T> void Popen<T>::_execute(std::variant<list<str>, str> args,
                 SNK_DROP(_exec_path_1);
         programs = comp;  SNK_KEEP(programs); SNK_DROP(comp);
     }
-            SNK_DROP(dirname_1, env);
+            SNK_DROP(env);
     bytes directory = py::bytes_literal<"">();  SNK_KEEP(directory);
     str where = "";  SNK_KEEP(where);
     if (cwd != none) {
@@ -928,7 +927,7 @@ template <class T> void Popen<T>::_execute(std::variant<list<str>, str> args,
     set<Int> tmp_2 = py::set_of(pass_fds);  SNK_KEEP(tmp_2); SNK_CHECK(503);
     {
         auto held_3 = tmp_2.sorted();  SNK_KEEP(held_3);
-        for (Int fd : held_3) {  SNK_KEEP(fd);
+        for (Int fd : held_3) {
             str tmp_3 = py::to_str(fd);  SNK_CHECK(503);
             comp_2.append(tmp_3, py::Asked{comp_own_1});
         }
@@ -943,7 +942,7 @@ template <class T> void Popen<T>::_execute(std::variant<list<str>, str> args,
     //                           how, umask, process_group)
     py::ffi::CData* a0 = py::load(this->_record);  SNK_KEEP(a0);
     list<bytes> comp_3;  SNK_KEEP(comp_3);
-    for (str a : argv) {  SNK_KEEP(a);
+    for (str a : argv) {
         bytes encode_path_5 = ::snk::snakehead_files::encode_path(a);  SNK_CHECK(504);
         comp_3.append(encode_path_5);
     }
@@ -989,7 +988,7 @@ template <class T> void Popen<T>::_execute(std::variant<list<str>, str> args,
 template <class T> void Popen<T>::_failed(Pipes_* pipes)
 {
     SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), this, pipes, (py::shadow::ErasedWide) held, (::snk::io::IOBase*) f);
+    SNK_ROOTS_IN(py::ctx(), pipes, (py::shadow::ErasedWide) held, (::snk::io::IOBase*) f);
 
     {
         auto held = list<::snk::io::IOBase*>{py::load(this->_in), py::load(this->_out),
@@ -1049,9 +1048,7 @@ template <class T> Int Popen<T>::_wait(std::variant<double, Int, std::monostate>
     SNK_LIB_FRAME(Int);
 
     // L542: endtime = 0.0 if timeout is None else _time() + _float(timeout)
-    double value_1;
-            SNK_ROOTS_IN(py::ctx(), this, timeout, (Optional<Int>) code, (Int) ms,
-                    (Int) child_sleep_1);
+    double value_1;  SNK_ROOTS_IN(py::ctx(), this, timeout, (Optional<Int>) code, (Int) ms);
     if (timeout == none) {
         value_1 = 0.0;
     } else {
@@ -1088,7 +1085,7 @@ template <class T> Int Popen<T>::_wait(std::variant<double, Int, std::monostate>
         //           check_signals()
         Int child_sleep_1 = py::ffi::int_result(
                 py::host_call(ffi_fn_snakehead_system_child_sleep_, py::load(this->_record), ms));
-                SNK_KEEP(child_sleep_1); SNK_CHECK(553);
+                SNK_CHECK(553);
         if (child_sleep_1 == ::snk::snakehead_files::EINTR_) {
             py::check_signals();  SNK_CHECK(554);
         }
@@ -1167,12 +1164,11 @@ template <class T> void Popen<T>::send_signal(Int sig)
     //           r = lib.child_signal(self._record, sig)
     //           if r < 0:
     //               raise os_error(r)
-    Optional<Int> poll_1 = poll();  SNK_CHECK(576);
-            SNK_ROOTS_IN(py::ctx(), this, sig, poll_1, (Int) r);
+    Optional<Int> poll_1 = poll();  SNK_CHECK(576);  SNK_ROOTS_IN(py::ctx(), this, sig);
     if (poll_1 == none) {
         Int r =
                 py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_child_signal_,
-                py::load(this->_record), sig));  SNK_KEEP(r); SNK_CHECK(577);
+                py::load(this->_record), sig));  SNK_CHECK(577);
         if (r < 0) {
             // L579: raise os_error(r)
             OSError* os_error_1 = ::snk::snakehead_files::os_error(r);  SNK_CHECK(579);
@@ -1324,8 +1320,8 @@ template <class T> void Popen<T>::_all_at_once(bytes data,
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(py::ctx(), this, data, timeout, (::snk::io::IOBase*) value_2, (Int) into,
-            (Int) out_, (Int) err, (Int) ms, (Int) ready, (Int) old_1, (bytes) part,
-            (::snk::io::IOBase*) value_9, (::snk::io::IOBase*) value_10);
+            (Int) out_, (Int) err, (Int) ms, (Int) ready, (Int) old_1, (::snk::io::IOBase*) value_9,
+            (::snk::io::IOBase*) value_10);
 
     if (!py::load(this->_communication_started)) {
         // L642: if self._in is not None and not self._in.closed:
@@ -1449,9 +1445,9 @@ template <class T> void Popen<T>::_all_at_once(bytes data,
                 _close_in();  SNK_CHECK(682);
             } SNK_END_TRY
         }
-        bytes part;  SNK_KEEP(part);
+        bytes part;
         if (static_cast<std::int64_t>(ready.low_bits() & 2ULL) != 0) {
-            part = subprocess::_part(out_);  SNK_KEEP(part); SNK_CHECK(684);
+            part = subprocess::_part(out_);  SNK_CHECK(684);
             if (py::len(part) != 0) {
                 py::load(this->_outs).append(part);
             } else if (py::load(this->_out) != none) {
@@ -1462,7 +1458,7 @@ template <class T> void Popen<T>::_all_at_once(bytes data,
             }
         }
         if (static_cast<std::int64_t>(ready.low_bits() & 4ULL) != 0) {
-            part = subprocess::_part(err);  SNK_KEEP(part); SNK_CHECK(690);
+            part = subprocess::_part(err);  SNK_CHECK(690);
             if (py::len(part) != 0) {
                 py::load(this->_errs).append(part);
             } else if (py::load(this->_err) != none) {
@@ -1472,7 +1468,6 @@ template <class T> void Popen<T>::_all_at_once(bytes data,
                 py::not_none(value_10)->close();  SNK_DROP(value_10); SNK_CHECK(694);
             }
         }
-                SNK_DROP(part);
     }
 }
 

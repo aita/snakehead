@@ -2667,12 +2667,12 @@ SNK_SMALL Any plain(Any v)
 
     static constinit const py::dyn::Site site_value_1{"_value_"};
     // L76: return v._value_ if isinstance(v, (IntEnum, StrEnum)) else v
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), v, value_1);
+    Any value_1;  SNK_ROOTS_IN(py::ctx(), v);
     if (py::any_is_object<IntEnum>(v) || py::any_is_object<StrEnum>(v)) {
         Any tmp_1 = py::dyn::getattr(site_value_1, v);  SNK_CHECK(76);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        value_1 = tmp_1;
     } else {
-        value_1 = v;  SNK_KEEP(value_1);
+        value_1 = v;
     }
     return value_1;
 }

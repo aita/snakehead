@@ -68,8 +68,7 @@ Int run(Int steps)
     std::int64_t step_b_1 = 0;
     bool step_cut_1 = false;
     py::range_bounds(step_from_1, step_to_1, 1, step_a_1, step_b_1, nullptr, &step_cut_1);
-            SNK_ROOTS(boxes, sets, total, step_from_1, step_to_1,
-                    (py::RangeLoop<true>) step_range_1, (Int) step_big_1,
+            SNK_ROOTS(boxes, sets, total, (py::RangeLoop<true>) step_range_1, (Int) step_big_1,
                     (py::shadow::ErasedWide) held, (Box*) pick_1, (py::shadow::ErasedWide) held_2,
                     (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4, (Box*) pick_3,
                     (py::shadow::ErasedWide) held_5, (py::shadow::ErasedWide) held_6);

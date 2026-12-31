@@ -55,7 +55,7 @@ void again(dict<str, Int> d, Int times)
 
     std::int64_t n = 0;
             SNK_ROOTS(d, times, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
-                    (Int) _from_1, (Int) _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1);
+                    (py::RangeLoop<true>) _range_1, (Int) _big_1);
     SNK_TRY {
         // L22: for k, v in d.items():
         {
@@ -69,13 +69,12 @@ void again(dict<str, Int> d, Int times)
                 }
                 // L27: for _ in range(times):
                 //          d[k] = d.pop(k) + 1
-                Int _from_1 = Int(0);  SNK_KEEP(_from_1);
-                Int _to_1 = times;  SNK_KEEP(_to_1);
+                Int _from_1 = Int(0);
+                Int _to_1 = times;
                 std::int64_t _a_1 = 0;
                 std::int64_t _b_1 = 0;
                 bool _cut_1 = false;
                 py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-                        SNK_KEEP(_from_1, _to_1);
                 if (_cut_1) {
                     py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                             SNK_KEEP(_range_1);
@@ -110,9 +109,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::shadow::ErasedWide) held, (Int) size_item_1, (dict<Int, Int>) comp,
-            (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-            (dict<str, Int>) d, (dict<Int, Int>) comp_2, (dict<Int, Int>) snk_u,
-            (py::shadow::ErasedWide) held_2, (Int) k_item_1);
+            (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (dict<str, Int>) d,
+            (dict<Int, Int>) comp_2, (dict<Int, Int>) snk_u, (py::shadow::ErasedWide) held_2,
+            (Int) k_item_1);
 
     {
         auto&& held = list<Int>{1, 2, 4, 5, 6, 10, 11};  SNK_KEEP(held);
@@ -124,14 +123,13 @@ void snk_h_top()
             dict_entries_move::snk_h_set_size = true;
             // L35: churn({i: i for i in range(size)}, 100)
             dict<Int, Int> comp;  SNK_KEEP(comp);
-            Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
+            Int i_from_1 = Int(0);
             Int size_1 = dict_entries_move::size;
-            Int i_to_1 = size_1;  SNK_KEEP(i_to_1);
+            Int i_to_1 = size_1;
             std::int64_t i_a_1 = 0;
             std::int64_t i_b_1 = 0;
             bool i_cut_1 = false;
             py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                    SNK_KEEP(i_from_1, i_to_1);
             if (i_cut_1) {
                 py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                         SNK_KEEP(i_range_1);

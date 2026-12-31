@@ -74,10 +74,10 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::shadow::ErasedWide) held, (std::pair<Int, Int>) args_item_1,
-            (std::pair<Int, Int>) args_1, (X*) x_1, (std::pair<Int, Int>) args_2, (Int) k_1,
-            (X*) print_arg3, (X*) a_1, (Int) k_2, (X*) print_arg3_2, (X*) a_2, (Int) k_3,
-            (X*) print_arg0, (Int) print_arg1, (X*) print_arg2, (str) print_sep, (str) print_end,
-            (Int) k_4, (X*) print_arg1_2, (X*) a_4, (X*) b_6);
+            (std::pair<Int, Int>) args_1, (X*) x_1, (std::pair<Int, Int>) args_2, (X*) print_arg3,
+            (X*) a_1, (X*) print_arg3_2, (X*) a_2, (X*) print_arg0, (Int) print_arg1,
+            (X*) print_arg2, (str) print_sep, (str) print_end, (X*) print_arg1_2, (X*) a_4,
+            (X*) b_6);
 
     {
         auto&& held = list<std::pair<Int, Int>>{std::pair<Int, Int>{1, 2},
@@ -114,7 +114,7 @@ void snk_h_top()
                         //          print(a, b, file=sys.stdout)
                         //      else:
                         //          print(f"{a}{b}", b)
-                        Int k_1 = print_before_raise::k;  SNK_KEEP(k_1);
+                        Int k_1 = print_before_raise::k;
                         if (k_1 == 0) {
                             // L32: print("a", a, "b", b, "c")
                             X* b_1 = print_before_raise::b;
@@ -133,7 +133,7 @@ void snk_h_top()
                             //          print(a, b, file=sys.stdout)
                             //      else:
                             //          print(f"{a}{b}", b)
-                            Int k_2 = print_before_raise::k;  SNK_KEEP(k_2);
+                            Int k_2 = print_before_raise::k;
                             if (k_2 == 1) {
                                 // L34: print("a", 1, a, b, sep="-", end="!\n")
                                 X* b_2 = print_before_raise::b;
@@ -151,7 +151,7 @@ void snk_h_top()
                                 //          print(a, b, file=sys.stdout)
                                 //      else:
                                 //          print(f"{a}{b}", b)
-                                Int k_3 = print_before_raise::k;  SNK_KEEP(k_3);
+                                Int k_3 = print_before_raise::k;
                                 if (k_3 == 2) {
                                     // L36: print(a, ev(3), b, sep=str(ev(4)), end=f"{ev(5)}\n")
                                     X* a_3 = print_before_raise::a;
@@ -175,7 +175,7 @@ void snk_h_top()
                                     //          print(a, b, file=sys.stdout)
                                     //      else:
                                     //          print(f"{a}{b}", b)
-                                    Int k_4 = print_before_raise::k;  SNK_KEEP(k_4);
+                                    Int k_4 = print_before_raise::k;
                                     if (k_4 == 3) {
                                         // L38: print(a, b, file=sys.stdout)
                                         X* b_4 = print_before_raise::b;

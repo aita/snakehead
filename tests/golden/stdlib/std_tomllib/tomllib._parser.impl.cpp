@@ -1420,7 +1420,7 @@ Any parse_key(Any src, Any pos)
     Any key_part = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), src, pos, key_part, (Any) parse_key_part_1,
                     (std::pair<Any, Any>) values_1, (Any) key, (Optional<str>) char_, (Any) tmp_1,
-                    (Any) parse_key_part_2, (Int) tmp_4, (str) value_1);
+                    (Any) parse_key_part_2, (str) value_1);
     // L423: pos, key_part = parse_key_part(src, pos)
     Any parse_key_part_1 = _parser::parse_key_part(src, pos);
             SNK_KEEP(parse_key_part_1); SNK_CHECK(423);
@@ -1463,7 +1463,7 @@ Any parse_key(Any src, Any pos)
         //           raise RecursionError(
         //               f"TOML key has more than the allowed {MAX_KEY_PARTS} parts"
         //           )
-        Int tmp_4 = py::dyn::len(key);  SNK_KEEP(tmp_4); SNK_CHECK(437);
+        Int tmp_4 = py::dyn::len(key);  SNK_CHECK(437);
         if (tmp_4 > _parser::MAX_KEY_PARTS) {
             // L438: raise RecursionError(
             //           f"TOML key has more than the allowed {MAX_KEY_PARTS} parts"

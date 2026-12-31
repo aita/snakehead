@@ -245,10 +245,10 @@ f 47 164 18 main
 f 170 240 41 short_texts
 243 57 def ascii_only(s: str) -> str:
 248 58 return "".join([c if " " <= c <= "~" else f"<{ord(c):x}>" for c in s])
-f 244 264 57 ascii_only
-267 3 from snakehead import log
-275 15 BAD = ["a\nb", "\x1b[2J", "\r", "x\u2028y\u2029z", "\u0085", "\x00", "\x7f", "\u202e", chr(0xDC80), "\\n", "\ufeff", "a\u00a0b", "plain"]
-f 268 279 1 <module>
-283 3 from snakehead import log
-302 18 def main() -> None:
-307 62 main()
+f 244 263 57 ascii_only
+266 3 from snakehead import log
+274 15 BAD = ["a\nb", "\x1b[2J", "\r", "x\u2028y\u2029z", "\u0085", "\x00", "\x7f", "\u202e", chr(0xDC80), "\\n", "\ufeff", "a\u00a0b", "plain"]
+f 267 278 1 <module>
+282 3 from snakehead import log
+301 18 def main() -> None:
+306 62 main()

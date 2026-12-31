@@ -64,9 +64,7 @@ str g(Int x)
     Int subject = x;
     bool matched = false;
     // L8: _
-    x = x + 5;
-            SNK_ROOTS(x, subject, (str) value_1, (str) value_2, (Int) k, (str) value_3,
-                    (str) value_4);
+    x = x + 5;  SNK_ROOTS((str) value_1, (str) value_2, (str) value_3, (str) value_4);
     if (x > 9) {
         // L9: return f"big {x}"
         str value_1 = py::format("big ", x);  SNK_KEEP(value_1); SNK_CHECK_GC(9);
@@ -76,9 +74,9 @@ str g(Int x)
         str value_2 = py::format("one ", x);  SNK_KEEP(value_2); SNK_CHECK_GC(11);
         return value_2;
     } else {
-        Int k = subject;  SNK_KEEP(k);
+        Int k = subject;
         // L12: k
-        k = k + 1;  SNK_KEEP(k);
+        k = k + 1;
         if (k == 3) {
             matched = true;
             // L13: return f"three {k} {x}"
@@ -91,7 +89,6 @@ str g(Int x)
             return value_4;
         }
     }
-            SNK_DROP(x);
     py::unreachable();  SNK_GC();
 }
 
@@ -114,14 +111,14 @@ str t(Int x)
     //              return f"b {z} {w} {x}"
     x = 2;
     Int subject1 = x;
-    Int z;  SNK_ROOTS(x, subject0, subject1, z, (str) value_1, (str) value_2);
+    Int z;  SNK_ROOTS((str) value_1, (str) value_2);
     if (subject0 == 1) {
-        z = subject1;  SNK_KEEP(z);
+        z = subject1;
         // L21: return f"a {z} {x}"
         str value_1 = py::format("a ", z, " ", x);  SNK_KEEP(value_1); SNK_CHECK_GC(21);
         return value_1;
     } else {
-        z = subject0;  SNK_KEEP(z);
+        z = subject0;
         Int w = subject1;
         // L23: return f"b {z} {w} {x}"
         str value_2 = py::format("b ", z, " ", w, " ", x);  SNK_KEEP(value_2); SNK_CHECK_GC(23);

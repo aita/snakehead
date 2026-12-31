@@ -106,28 +106,28 @@ f 256 267 146 <lambda>
 363 135 print(loop_else([1, 2, 3], 3), loop_else([1, 2, 3], 9))
 370 136 if (t := lit(1)) == "a":
 372 137 print(t)
-375 138 u: int | str = "x"
-377 139 print((u := 5) + 1, u)
-380 140 if isinstance(u, int):
-381 141 print(u + 1)
-387 142 tup = (p := 1, q := 2)
-392 143 print(tup, p, q, (pair := (1, "a"))[1], pair)
-396 144 c, d = (e := 3), e + 1
-399 145 print(c, d, e)
-400 146 f: Callable[[int], int] = lambda s: s + (s := s + 1) + (r := s) * r
-402 147 print(f(2))
-404 148 fwd()
-405 149 fl: float = 0.5
-407 150 print(fl + (fl := 1.5), (fl := 2.5) * 2)
-414 151 by = b"ab"
-416 152 print(by + (by := b"c") + by)
-419 153 st = {1, 2}
-421 154 print(sorted(st | (st := {5}) | st))
-425 155 dd = {"a": 1}
-427 156 dd["b"] = (dd := {"z": 0})["z"]
-432 157 print(dd)
-435 158 print(f"{(w := 10)} {w:>{(w := 4)}} {(w := 3)!r}")
-450 159 print(not (g := False), g, (g := True) and g)
-460 160 print("x" * (nn := 3) + str(nn), end=(en := "!\n"))
-465 161 print(en == "!\n")
-f 271 466 117 main
+374 138 u: int | str = "x"
+376 139 print((u := 5) + 1, u)
+379 140 if isinstance(u, int):
+380 141 print(u + 1)
+386 142 tup = (p := 1, q := 2)
+391 143 print(tup, p, q, (pair := (1, "a"))[1], pair)
+395 144 c, d = (e := 3), e + 1
+398 145 print(c, d, e)
+399 146 f: Callable[[int], int] = lambda s: s + (s := s + 1) + (r := s) * r
+401 147 print(f(2))
+403 148 fwd()
+404 149 fl: float = 0.5
+406 150 print(fl + (fl := 1.5), (fl := 2.5) * 2)
+413 151 by = b"ab"
+415 152 print(by + (by := b"c") + by)
+418 153 st = {1, 2}
+420 154 print(sorted(st | (st := {5}) | st))
+424 155 dd = {"a": 1}
+426 156 dd["b"] = (dd := {"z": 0})["z"]
+431 157 print(dd)
+434 158 print(f"{(w := 10)} {w:>{(w := 4)}} {(w := 3)!r}")
+449 159 print(not (g := False), g, (g := True) and g)
+459 160 print("x" * (nn := 3) + str(nn), end=(en := "!\n"))
+464 161 print(en == "!\n")
+f 271 465 117 main

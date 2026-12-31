@@ -24,8 +24,7 @@ constexpr const char* snk_file_ = "threads_array.py";
 // L9: def add(n: int, k: int) -> None:
 void add(Int n, Int k)
 {
-    SNK_DEF("add", 9, void);
-    SNK_ROOTS(n, k, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+    SNK_DEF("add", 9, void);  SNK_ROOTS(n, k, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
     py::load_global(threads_array::ready)->wait(Optional<double>{py::nothing});  SNK_CHECK_GC(10);
     // L11: for i in range(n):
@@ -34,13 +33,12 @@ void add(Int n, Int k)
     //          if i % 10 == 9:
     //              shared.extend([k] * 3)
     //              shared.extend(array("I", [k]))
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1); SNK_DROP(n);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;  SNK_DROP(n);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -89,8 +87,7 @@ void add(Int n, Int k)
 void shuffle(Int n)
 {
     SNK_DEF("shuffle", 19, void);
-    SNK_ROOTS(n, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-            (py::array<Int>) part);
+    SNK_ROOTS(n, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (py::array<Int>) part);
 
     py::load_global(threads_array::ready)->wait(Optional<double>{py::nothing});  SNK_CHECK_GC(20);
     // L21: for i in range(n):
@@ -101,13 +98,12 @@ void shuffle(Int n)
     //          part = shared[-4:]
     //          if len(part) > 4 or len(shared.tolist()) == 0 or len(repr(shared)) < 5:
     //              print("torn")
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1); SNK_DROP(n);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;  SNK_DROP(n);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();

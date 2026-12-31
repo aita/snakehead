@@ -124,7 +124,7 @@ Int _int(Int value, str code, Int size, bool signed_)
     // L127: above = value >> (bits - 1)
     Int rshift_1{};
     SNK_REQUIRE(py::rshift(value, bits - 1, rshift_1), 127);
-    Int above = rshift_1;  SNK_ROOTS_IN(py::ctx(), value, code, size, bits, above, (str) _limits_1);
+    Int above = rshift_1;  SNK_ROOTS_IN(py::ctx(), code, (str) _limits_1);
     if (code == "P") {
         // L130: if above < -1 or value >> bits > 0:
         //           raise error("int too large to convert")
@@ -559,8 +559,8 @@ void _fill(str format, bytearray out_, Int start, tuple_of<Any> values)
     SNK_ROOTS_IN(py::ctx(), format, out_, start, values,
             (std::pair<list<std::tuple<str, Int, Int, Int>>, Int>) _groups_1,
             (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Int) at,
-            (Int) k_from_1, (Int) k_to_1, (py::RangeLoop<true>) k_range_1, (Int) k_big_1,
-            (Any) value, (Int) _as_int_1, (bytes) _char_2, (Int) _as_int_2);
+            (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (Int) _as_int_1, (bytes) _char_2,
+            (Int) _as_int_2);
 
     bool little = !format.startswith_any(std::pair<str, str>{">", "!"});
     std::int64_t length = py::len(out_).value();
@@ -630,13 +630,12 @@ void _fill(str format, bytearray out_, Int start, tuple_of<Any> values)
                 //               whole = _int(_as_int(value), code, size, code in "bhilqn")
                 //               _unchanged(out, length)
                 //               _write_int(out, at + k * size, size, little, whole)
-                Int k_from_1 = Int(0);  SNK_KEEP(k_from_1);
-                Int k_to_1 = count;  SNK_KEEP(k_to_1);
+                Int k_from_1 = Int(0);
+                Int k_to_1 = count;
                 std::int64_t k_a_1 = 0;
                 std::int64_t k_b_1 = 0;
                 bool k_cut_1 = false;
                 py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-                        SNK_KEEP(k_from_1, k_to_1);
                 if (k_cut_1) {
                     py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
                             SNK_KEEP(k_range_1);
@@ -646,7 +645,7 @@ void _fill(str format, bytearray out_, Int start, tuple_of<Any> values)
                         // L421: value = values[i]
                         Any item_3{};
                         SNK_REQUIRE(values.item(i, item_3), 421);
-                        Any value = item_3;  SNK_KEEP(value);
+                        Any value = item_3;
                         i += 1;
                         if (code == "c") {
                             // L424: _write_bytes(out, at + k, 1, _char(_as_bytes(value, code)))
@@ -674,14 +673,13 @@ void _fill(str format, bytearray out_, Int start, tuple_of<Any> values)
                             py::structs::write_int(out_, py::own::add<2>(at, k_big_1 * size), size,
                                     little, whole);
                         }
-                                SNK_DROP(value);
                     }
                 } else {
                     for (std::int64_t k = k_a_1; k < k_b_1; k++) {
                         // L421: value = values[i]
                         Any item_4{};
                         SNK_REQUIRE(values.item(i, item_4), 421);
-                        Any value = item_4;  SNK_KEEP(value);
+                        Any value = item_4;
                         i += 1;
                         if (code == "c") {
                             // L424: _write_bytes(out, at + k, 1, _char(_as_bytes(value, code)))
@@ -711,7 +709,6 @@ void _fill(str format, bytearray out_, Int start, tuple_of<Any> values)
                             py::structs::write_int(out_, py::own::add<2>(at, py::small(k) * size),
                                     size, little, whole);
                         }
-                                SNK_DROP(value);
                     }
                 }
             }

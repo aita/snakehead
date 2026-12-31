@@ -261,7 +261,7 @@ Int lambda_closure_0::operator()(str x)
 void run(Int k, Int n)
 {
     SNK_DEF("run", 59, void);
-    SNK_ROOTS(k, n, (py::stack<D>) d_obj, (py::stack<D>) d_obj_1, (str) value_1, (str) s,
+    SNK_ROOTS(n, (py::stack<D>) d_obj, (py::stack<D>) d_obj_1, (str) value_1, (str) s,
             (str) _format_1, (str) tmp_1, (str) value_2, (str) g, (int_text_limit::gen*) gen_1,
             (str) value_3, (str) tmp_2, (str) tmp_3);
 

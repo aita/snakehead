@@ -241,52 +241,52 @@ f 67 79 8 up
 82 16 def total(o, n):
 92 17 t = 0
 99 18 for i in range(n):
-112 19 if i == n // 2: W.UP = V(100)
-117 20 t += o.UP.x
-128 19 if i == n // 2: W.UP = V(100)
-133 20 t += o.UP.x
-141 21 return t
-f 83 142 16 total
-145 29 def late(): W.LATE = 3
-f 146 151 29 late
-153 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
-f 154 162 26 <lambda>
-f 165 174 26 <lambda>
-f 177 185 26 <lambda>
-188 0 
-250 8 def up(self): return V.UP.x + self.x
-259 9 V.ZERO = V(0)
-261 10 V.UP = V(1)
-264 11 print(V.ZERO.x, V(5).up(), V(0) == V.ZERO, V(3).UP.x)
-281 12 class W(V): pass
-288 13 print(W.ZERO is V.ZERO, W(1).UP is V.UP, W.UP.x)
-304 14 W.UP = V(10)
-307 15 print(W.UP.x, V.UP.x, W(1).UP.x, V(1).UP.x, W(1).up())
-329 22 print(total(W(0), 3000), total(V(0), 3000))
-334 23 w = W(1)
-337 24 w.UP = V(7)
-341 25 print(w.UP.x, W.UP.x, vars(w).keys())
-358 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
-g 361
-362 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
-g 366
-367 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
-g 371
-372 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
-378 27 try: print(f())
-l 379 382
-383 28 except AttributeError as e: print(e)
-l 383 385
-388 30 try: print(V.LATE)
-l 389 393
-395 31 except AttributeError as e: print(e)
-l 394 397
-398 32 late(); print(W.LATE, W(0).LATE, hasattr(V, "LATE"), hasattr(W, "LATE"), hasattr(V(0), "LATE"), getattr(V, "LATE", None))
-425 33 V.LATE = 4; print(V.LATE, W.LATE)
-432 34 W.LATE += 1; V.LATE += 10; print(V.LATE, W.LATE)
-f 189 452 1 <module>
-456 0 
-g 523
-g 526
-g 529
-g 532
+111 19 if i == n // 2: W.UP = V(100)
+116 20 t += o.UP.x
+127 19 if i == n // 2: W.UP = V(100)
+132 20 t += o.UP.x
+140 21 return t
+f 83 141 16 total
+144 29 def late(): W.LATE = 3
+f 145 150 29 late
+152 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
+f 153 161 26 <lambda>
+f 164 173 26 <lambda>
+f 176 184 26 <lambda>
+187 0 
+249 8 def up(self): return V.UP.x + self.x
+258 9 V.ZERO = V(0)
+260 10 V.UP = V(1)
+263 11 print(V.ZERO.x, V(5).up(), V(0) == V.ZERO, V(3).UP.x)
+280 12 class W(V): pass
+287 13 print(W.ZERO is V.ZERO, W(1).UP is V.UP, W.UP.x)
+303 14 W.UP = V(10)
+306 15 print(W.UP.x, V.UP.x, W(1).UP.x, V(1).UP.x, W(1).up())
+328 22 print(total(W(0), 3000), total(V(0), 3000))
+333 23 w = W(1)
+336 24 w.UP = V(7)
+340 25 print(w.UP.x, W.UP.x, vars(w).keys())
+357 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
+g 360
+361 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
+g 365
+366 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
+g 370
+371 26 for f in (lambda: V.NOPE, lambda: V(1).NOPE, lambda: W.LATE):
+377 27 try: print(f())
+l 378 381
+382 28 except AttributeError as e: print(e)
+l 382 384
+387 30 try: print(V.LATE)
+l 388 392
+394 31 except AttributeError as e: print(e)
+l 393 396
+397 32 late(); print(W.LATE, W(0).LATE, hasattr(V, "LATE"), hasattr(W, "LATE"), hasattr(V(0), "LATE"), getattr(V, "LATE", None))
+424 33 V.LATE = 4; print(V.LATE, W.LATE)
+431 34 W.LATE += 1; V.LATE += 10; print(V.LATE, W.LATE)
+f 188 451 1 <module>
+455 0 
+g 522
+g 525
+g 528
+g 531

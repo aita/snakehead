@@ -87,8 +87,7 @@ Any heappop(Any heap)
 
     Any lastelt = py::dyn::unbound();
     Any returnitem = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), heap, lastelt, returnitem, (Any) _no_list_1, (list<Any>) tmp_3,
-                    (list<Any>) tmp_4, (list<Any>) tmp_5);
+            SNK_ROOTS_IN(py::ctx(), heap, lastelt, returnitem, (Any) _no_list_1, (list<Any>) tmp_4);
     if (!py::any_is_list(heap)) {
         // L27: raise _no_list("heappop() argument", heap)
         Any _no_list_1 = _dyn_heapq::_no_list(py::box(str("heappop() argument")), heap);
@@ -100,12 +99,11 @@ Any heappop(Any heap)
     }
     // L28: if not heap:
     //          raise IndexError("index out of range")
-    list<Any> tmp_3 = py::unbox_list(heap, nullptr);  SNK_KEEP(tmp_3); SNK_CHECK(28);
+    list<Any> tmp_3 = py::unbox_list(heap, nullptr);  SNK_CHECK(28);
     if (py::len(tmp_3) == 0) {
         // L29: raise IndexError("index out of range")
         SNK_RAISE(py::exception_with<IndexError>(py::box(str("index out of range"))), 29);
     }
-            SNK_DROP(tmp_3);
     // L30: lastelt = heap.pop()    # raises appropriate IndexError if heap is empty
     list<Any> tmp_4 = py::unbox_list(heap, nullptr);  SNK_KEEP(tmp_4); SNK_CHECK(30);
     lastelt = tmp_4.pop();  SNK_KEEP(lastelt); SNK_DROP(tmp_4); SNK_CHECK(30);
@@ -114,7 +112,7 @@ Any heappop(Any heap)
     //          heap[0] = lastelt
     //          _siftup(heap, 0)
     //          return returnitem
-    list<Any> tmp_5 = py::unbox_list(heap, nullptr);  SNK_KEEP(tmp_5); SNK_CHECK(31);
+    list<Any> tmp_5 = py::unbox_list(heap, nullptr);  SNK_CHECK(31);
     if (py::len(tmp_5) != 0) {
         // L32: returnitem = heap[0]
         list<Any> tmp_6 = py::unbox_list(heap, nullptr);  SNK_CHECK(32);
@@ -211,9 +209,8 @@ void _siftup(Any heap, Any pos)
     Any startpos = py::dyn::unbound();
     Any childpos = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), heap, pos, endpos, startpos, childpos, (Int) endpos_2,
-                    (Int) pos_2, (Any) tmp_3, (Int) tmp_6, (Any) tmp_7,
-                    (py::shadow::ErasedWide) held, (Any) tmp_11, (Any) tmp_14, (Int) tmp_18,
-                    (Any) tmp_20, (py::shadow::ErasedWide) held_2);
+                    (Any) tmp_3, (Any) tmp_7, (py::shadow::ErasedWide) held, (Any) tmp_11,
+                    (Any) tmp_14, (Int) tmp_18, (Any) tmp_20, (py::shadow::ErasedWide) held_2);
     // L106: endpos = len(heap)
     Int tmp_1 = py::dyn::len(heap);  SNK_CHECK(106);
     endpos = py::box(tmp_1);  SNK_KEEP(endpos);
@@ -229,7 +226,7 @@ void _siftup(Any heap, Any pos)
     if (py::dyn::is_just_int(endpos) && py::dyn::is_just_int(pos)) {
         std::int64_t childpos_2 = 0;
         Int endpos_2 = py::unbox_int(endpos, nullptr);  SNK_KEEP(endpos_2); SNK_CHECK(110);
-        Int pos_2 = py::unbox_int(pos, nullptr);  SNK_KEEP(pos_2); SNK_CHECK(110);
+        Int pos_2 = py::unbox_int(pos, nullptr);  SNK_CHECK(110);
         // ints within these bounds: the loop in 64 bits; what it leaves, or all, is the loop below
         if (py::within<61>(endpos_2) && py::within<61>(pos_2)) {
             rest = false;
@@ -254,7 +251,7 @@ void _siftup(Any heap, Any pos)
                     }
                     // L116: if len(heap) != endpos:
                     //           raise RuntimeError("list changed size during iteration")
-                    Int tmp_6 = py::dyn::len(heap);  SNK_KEEP(tmp_6); SNK_CHECK(116);
+                    Int tmp_6 = py::dyn::len(heap);  SNK_CHECK(116);
                     if (tmp_6 != py::small(endpos_3)) {
                         // L117: raise RuntimeError("list changed size during iteration")
                         SNK_RAISE(py::exception_with<RuntimeError>(
@@ -271,7 +268,7 @@ void _siftup(Any heap, Any pos)
                 py::dyn::setitem(heap, py::box(Int(pos_3)), unpacked118_2);  SNK_CHECK(118);
                 pos_3 = childpos_2;
             }
-            pos_2 = py::small(pos_3);  SNK_KEEP(pos_2);
+            pos_2 = py::small(pos_3);
             pos = py::box(pos_2);  SNK_KEEP(pos);
         }
     }

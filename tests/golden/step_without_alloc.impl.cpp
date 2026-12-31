@@ -255,7 +255,7 @@ SNK_SMALL void Derived::init_(Int k)
 // L135: def __init__(self, k: int) -> None:
 SNK_SMALL void Below::init_(Int k)
 {
-    SNK_DEF("__init__", 135, void);  SNK_ROOTS(this, k);
+    SNK_DEF("__init__", 135, void);  SNK_ROOTS(k);
 
     if (k > 0) {
         Base::init_(k);  SNK_CHECK_GC(137);

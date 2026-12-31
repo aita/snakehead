@@ -44,7 +44,7 @@ void ops(bool p, bool q, Int n, str s)
 
     bool a = p;
     a = q && a;
-            SNK_ROOTS(n, (Int) m, (list<Int>) xs, (std::pair<Int, Int>) u, (Optional<Int>) o,
+            SNK_ROOTS(n, (list<Int>) xs, (std::pair<Int, Int>) u, (Optional<Int>) o,
                     (py::shadow::ErasedWide) held);
     py::print(a);  SNK_GC();
     a = p;
@@ -80,8 +80,8 @@ void ops(bool p, bool q, Int n, str s)
     a = p;
     a = n > 1 ? q && a : q || a;
     py::print(a);  SNK_GC();
-    Int m = n;  SNK_KEEP(m);
-    m = m < 0 ? Int(7) : m * m;  SNK_KEEP(m);
+    Int m = n;
+    m = m < 0 ? Int(7) : m * m;
     py::print(m);  SNK_CHECK_GC(36);
     bool c = p;
     SNK_TRY {

@@ -6,13 +6,13 @@ file comprehension_key_first.impl.cpp comprehension_key_first.py
 32 7 return x
 f 28 33 5 say
 36 10 print({say(1, k): [say(2, i) for i in range(k)] for k in [1, 2]})
-101 11 print({say(3, k) + 1: {say(4, i): i for i in range(k)} for k in [1]})
-137 12 print({k: [say(5, i) for i in range(k)] for k in [2]})
-172 13 print({"a": [say(6, i) for i in range(k)] for k in [1]})
-206 14 try:
-208 15 print({1 // k: [say(7, i) for i in range(2)] for k in [0]})
-l 207 227
-229 17 print(e)
-l 228 231
-f 37 232 1 <module>
-236 10 print({say(1, k): [say(2, i) for i in range(k)] for k in [1, 2]})
+97 11 print({say(3, k) + 1: {say(4, i): i for i in range(k)} for k in [1]})
+132 12 print({k: [say(5, i) for i in range(k)] for k in [2]})
+166 13 print({"a": [say(6, i) for i in range(k)] for k in [1]})
+199 14 try:
+201 15 print({1 // k: [say(7, i) for i in range(2)] for k in [0]})
+l 200 220
+222 17 print(e)
+l 221 224
+f 37 225 1 <module>
+229 10 print({say(1, k): [say(2, i) for i in range(k)] for k in [1, 2]})

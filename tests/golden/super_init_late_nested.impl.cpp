@@ -47,7 +47,7 @@ void Base::show()
 // L17: def __init__(self, k: int) -> None:
 SNK_SMALL void Under::init_(Int k)
 {
-    SNK_DEF("__init__", 17, void);  SNK_ROOTS(this, k);
+    SNK_DEF("__init__", 17, void);  SNK_ROOTS(this);
 
     if (k > 0) {
         Base::init_();  SNK_CHECK_GC(19);

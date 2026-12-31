@@ -159,9 +159,9 @@ SNK_SMALL void s3(Any a, Any v)
 // L49: def s4(a, v):
 SNK_SMALL void s4(Any a, Any v)
 {
-    SNK_DEF("s4", 49, void);  SNK_ROOTS(a);
+    SNK_DEF("s4", 49, void);
 
-    a = py::dyn::iadd(a, v);  SNK_DROP(a); SNK_CHECK_GC(50);
+    a = py::dyn::iadd(a, v);  SNK_CHECK_GC(50);
 }
 
 // dynamic_slices_raise.py's top, which the initialisation runs.

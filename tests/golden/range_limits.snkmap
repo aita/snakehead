@@ -37,22 +37,22 @@ f 82 116 30 backward
 253 48 return out
 f 120 254 34 backward_by
 257 51 def main() -> None:
-270 52 xs = [0] * (2 + len(sys.argv))
-273 54 big: list[int] = []
-277 55 for i in range(1, len(xs), HI):
-291 56 big.append(i)
-304 57 print(big)
-306 58 print(forward(HI - 7, HI, 3), forward(LO + 7, LO, -3))
-314 59 print(forward(0, HI, 1), forward(-5, HI, 1), forward(5, LO, -1), forward(0, LO, -1))
-325 60 print(backward(LO, LO + 5), backward(HI - 5, HI), backward(LO, LO + 1), backward(HI - 1, HI))
-340 61 print(backward_by(HI, HI - 10, -1), backward_by(LO + 10, LO, -1))
-348 62 print(backward_by(LO, LO + 9, 2), backward_by(HI - 9, HI, 2))
-356 63 print(backward_by(LO + 5, HI, 9), backward_by(HI, LO, -9), backward_by(LO, HI, 9))
-366 64 print(backward(3, 3), backward_by(LO, LO, 2), backward_by(HI, HI, -1))
-373 65 total = 0
-376 66 for i in reversed(range(LO, LO + 5)):
-385 67 total += 1
-391 68 for i in reversed(range(len(xs))):
-400 69 total += i
-404 70 print(total)
-f 258 405 51 main
+269 52 xs = [0] * (2 + len(sys.argv))
+272 54 big: list[int] = []
+276 55 for i in range(1, len(xs), HI):
+290 56 big.append(i)
+303 57 print(big)
+305 58 print(forward(HI - 7, HI, 3), forward(LO + 7, LO, -3))
+313 59 print(forward(0, HI, 1), forward(-5, HI, 1), forward(5, LO, -1), forward(0, LO, -1))
+324 60 print(backward(LO, LO + 5), backward(HI - 5, HI), backward(LO, LO + 1), backward(HI - 1, HI))
+339 61 print(backward_by(HI, HI - 10, -1), backward_by(LO + 10, LO, -1))
+347 62 print(backward_by(LO, LO + 9, 2), backward_by(HI - 9, HI, 2))
+355 63 print(backward_by(LO + 5, HI, 9), backward_by(HI, LO, -9), backward_by(LO, HI, 9))
+365 64 print(backward(3, 3), backward_by(LO, LO, 2), backward_by(HI, HI, -1))
+372 65 total = 0
+375 66 for i in reversed(range(LO, LO + 5)):
+384 67 total += 1
+390 68 for i in reversed(range(len(xs))):
+399 69 total += i
+403 70 print(total)
+f 258 404 51 main

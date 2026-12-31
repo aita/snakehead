@@ -1473,7 +1473,7 @@ template <class T> Iterator<tuple_of<T>>* permutations(Iterator<T>* iterable,
 {
     SNK_LIB_FRAME(Iterator<tuple_of<T>>*);
     SNK_ROOTS_IN(py::ctx(), iterable, r, (list<T>) comp, (T) x, (Iterator<T>*) generator_1,
-            (list<T>) pool, (Int) k);
+            (list<T>) pool);
 
     if (r != none) {
         itertools::_size(*r);  SNK_CHECK(510);
@@ -1488,7 +1488,7 @@ template <class T> Iterator<tuple_of<T>>* permutations(Iterator<T>* iterable,
             SNK_DROP(generator_1, x); SNK_CHECK(511);
     list<T> pool = comp;  SNK_KEEP(pool); SNK_DROP(comp);
     std::int64_t n = py::len(pool).value();
-    Int k = r == none ? py::small(n) : *r;  SNK_KEEP(k);
+    Int k = r == none ? py::small(n) : *r;
     if (k < 0) {
         // L515: raise ValueError("r must be non-negative")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("r must be non-negative"))), 515);
@@ -1507,8 +1507,7 @@ template <class T> Iterator<tuple_of<T>>* combinations(Iterator<T>* iterable, In
     // L554: if _size(r) < 0:
     //           raise ValueError("r must be non-negative")
     Int _size_1 = itertools::_size(r);  SNK_CHECK(554);
-            SNK_ROOTS_IN(py::ctx(), iterable, r, _size_1, (list<T>) comp, (T) x,
-                    (Iterator<T>*) generator_1);
+            SNK_ROOTS_IN(py::ctx(), r, (list<T>) comp, (T) x, (Iterator<T>*) generator_1);
     if (_size_1 < 0) {
         // L555: raise ValueError("r must be non-negative")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("r must be non-negative"))), 555);
@@ -1516,7 +1515,7 @@ template <class T> Iterator<tuple_of<T>>* combinations(Iterator<T>* iterable, In
     // L556: return _combinations([x for x in iterable], r)
     list<T> comp;  SNK_KEEP(comp);
     T x = py::unset<T>();  SNK_KEEP(x);
-    Iterator<T>* generator_1 = iterable;  SNK_KEEP(generator_1); SNK_DROP(iterable);
+    Iterator<T>* generator_1 = iterable;  SNK_KEEP(generator_1);
     while (generator_1->next(x)) {  SNK_KEEP(x);
         comp.append(x);
     }
@@ -1539,8 +1538,7 @@ template <class T> Iterator<tuple_of<T>>* combinations_with_replacement(Iterator
     // L584: if _size(r) < 0:
     //           raise ValueError("r must be non-negative")
     Int _size_1 = itertools::_size(r);  SNK_CHECK(584);
-            SNK_ROOTS_IN(py::ctx(), iterable, r, _size_1, (list<T>) comp, (T) x,
-                    (Iterator<T>*) generator_1);
+            SNK_ROOTS_IN(py::ctx(), r, (list<T>) comp, (T) x, (Iterator<T>*) generator_1);
     if (_size_1 < 0) {
         // L585: raise ValueError("r must be non-negative")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("r must be non-negative"))), 585);
@@ -1548,7 +1546,7 @@ template <class T> Iterator<tuple_of<T>>* combinations_with_replacement(Iterator
     // L586: return _combinations_with_replacement([x for x in iterable], r)
     list<T> comp;  SNK_KEEP(comp);
     T x = py::unset<T>();  SNK_KEEP(x);
-    Iterator<T>* generator_1 = iterable;  SNK_KEEP(generator_1); SNK_DROP(iterable);
+    Iterator<T>* generator_1 = iterable;  SNK_KEEP(generator_1);
     while (generator_1->next(x)) {  SNK_KEEP(x);
         comp.append(x);
     }

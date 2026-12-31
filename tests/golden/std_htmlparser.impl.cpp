@@ -117,8 +117,7 @@ void run(str doc, bool convert, Int step)
     std::int64_t part_range_start = 0;
     std::int64_t part_range_stop = py::len(doc).value();
     Int part_range_step = step;
-            SNK_ROOTS(doc, step, p, part_range_step, (Int) part_range_at_from_1,
-                    (Int) part_range_at_to_1, (py::RangeLoop<true>) part_range_at_range_1,
+            SNK_ROOTS(doc, step, p, part_range_step, (py::RangeLoop<true>) part_range_at_range_1,
                     (Int) part_range_at_big_1, (Int) i);
     if (part_range_step == 0) {
         // L51: for i in range(0, len(doc), step):
@@ -135,14 +134,13 @@ void run(str doc, bool convert, Int step)
     Int part_range_count = floordiv_1;
     // L51: for i in range(0, len(doc), step):
     //          p.feed(doc[i:i + step])
-    Int part_range_at_from_1 = Int(0);  SNK_KEEP(part_range_at_from_1);
-    Int part_range_at_to_1 = part_range_count;  SNK_KEEP(part_range_at_to_1);
+    Int part_range_at_from_1 = Int(0);
+    Int part_range_at_to_1 = part_range_count;
     std::int64_t part_range_at_a_1 = 0;
     std::int64_t part_range_at_b_1 = 0;
     bool part_range_at_cut_1 = false;
     py::range_bounds(part_range_at_from_1, part_range_at_to_1, 1, part_range_at_a_1,
             part_range_at_b_1, nullptr, &part_range_at_cut_1);
-            SNK_KEEP(part_range_at_from_1, part_range_at_to_1);
     if (part_range_at_cut_1) {
         py::RangeLoop<true> part_range_at_range_1 =
                 py::RangeLoop<true>(part_range_at_from_1, part_range_at_to_1, 1);

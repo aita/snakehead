@@ -126,7 +126,7 @@ void tuples()
 
     std::pair<Int, str> t = std::pair<Int, str>{1, "a"};
             SNK_ROOTS(t, (std::pair<Int, Int>) tn, (std::pair<Int, Int>) un,
-                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
+                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Int) c,
                     (py::shadow::ErasedWide) held_3);
     py::print(t, std::get<0>(t), std::get<1>(t), py::tuple_concat(t, std::pair<Int, str>{3, "c"}));
             SNK_CHECK_GC(36);
@@ -140,7 +140,7 @@ void tuples()
     auto held_2 = std::pair<Int, std::pair<Int, Int>>{1, std::pair<Int, Int>{2, 3}};
             SNK_KEEP(held_2);
     auto& [unpacked42, unpacked42_2] = held_2;
-    Int c = unpacked42;
+    Int c = unpacked42;  SNK_KEEP(c);
     auto held_3 = unpacked42_2;  SNK_KEEP(held_3);
     auto& [d, e] = held_3;
     py::print(c, d, e);  SNK_CHECK_GC(43);

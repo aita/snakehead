@@ -351,13 +351,12 @@ list<Any> ListObject::_snk_own()
     SNK_LIB_FRAME(list<Any>);
 
     // L103: return self._snk_l if hasattr(self, "_snk_l") else []
-    list<Any> value_1 = py::unset<list<Any>>();  SNK_ROOTS_IN(py::ctx(), this, value_1);
+    list<Any> value_1 = py::unset<list<Any>>();
     if (py::field_is_set(this, &ListObject::fields_set_, 0)) {
         SNK_REQUIRE(py::field_set_ok(this, &ListObject::fields_set_, 0, "_snk_l"), 103);
         value_1 = py::get_field(this, &ListObject::_snk_l, &ListObject::fields_set_, 0, "_snk_l");
-                SNK_KEEP(value_1);
     } else {
-        value_1 = list<Any>();  SNK_KEEP(value_1);
+        value_1 = list<Any>();
     }
     return value_1;
 }

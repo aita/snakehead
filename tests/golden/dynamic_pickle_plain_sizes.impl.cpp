@@ -36,8 +36,8 @@ str digest(Any value)
     list<bytes> comp;
             SNK_ROOTS(value, comp, (py::shadow::ErasedWide) held, (Optional<Int>) p,
                     (list<bytes>) streams, (bytes) s, (bytes) dumps_2, (bytes) item_1,
-                    (bytes) dumps_3, (list<str>) comp_2, (bytes) s_2, (Any) snk_u, (Any) tmp_1,
-                    (Any) tmp_2, (Any) tmp_3);
+                    (list<str>) comp_2, (bytes) s_2, (Any) snk_u, (Any) tmp_1, (Any) tmp_2,
+                    (Any) tmp_3);
     {
         auto&& held = list<Optional<Int>>{Optional<Int>{py::some, 4}, Optional<Int>{py::some, 5},
                 Optional<Int>{py::nothing}, Optional<Int>{py::some, 2}};  SNK_KEEP(held);
@@ -61,11 +61,11 @@ str digest(Any value)
                 std::variant<bytearray, bytes>{std::in_place_index<1>, item_1}, true, "ASCII",
                 "strict");  SNK_DROP(item_1); SNK_CHECK(10);
         bytes dumps_3 = ::snk::pickle::dumps(loads_2, Optional<Int>{py::some, 5}, true);
-                SNK_KEEP(dumps_3); SNK_CHECK(10);
+                SNK_CHECK(10);
         if (!(dumps_2 == dumps_3)) {
             py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK(10);
         }
-                SNK_DROP(dumps_2, dumps_3);
+                SNK_DROP(dumps_2);
     }
     // L11: return " ".join(str(len(s)) + ":" + hex(int.from_bytes(s, "big") % (2**31 - 1)) for s in
     //         streams)

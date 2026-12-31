@@ -1065,7 +1065,7 @@ void Groups_::advance()
 {
     SNK_LIB_FRAME(void);
 
-    Any value = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, value, (Any) value_1);
+    Any value = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, value);
     value = py::dyn::run(py::dyn::Op(42), "", {this->it, _dyn_itertools::_missing});
             SNK_KEEP(value); SNK_CHECK(114);
     // L115: if value is _missing:
@@ -1080,14 +1080,14 @@ void Groups_::advance()
     } else {
         this->value = py::stored<Any>(this, value);
         // L119: self.now = value if self.key is None else self.key(value)
-        Any value_1;  SNK_KEEP(value_1);
+        Any value_1;
         if (this->key.is_none()) {
-            value_1 = value;  SNK_KEEP(value_1);
+            value_1 = value;
         } else {
             Any tmp_2 = py::dyn::call(this->key, {value});  SNK_CHECK(119);
-            value_1 = tmp_2;  SNK_KEEP(value_1);
+            value_1 = tmp_2;
         }
-        this->now = py::stored<Any>(this, value_1);  SNK_DROP(value_1);
+        this->now = py::stored<Any>(this, value_1);
         this->same = py::stored<Any>(this, py::box(false));
     }
 }

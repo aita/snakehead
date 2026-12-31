@@ -58,8 +58,8 @@ void main()
                     (py::shadow::ErasedWide) held, (Any) _dyn_args_16_4, (Any) tmp_4, (Any) tmp_5,
                     (Any) tmp_6, (Any) tmp_7, (Any) held23, (Any) held23_2, (Any) tmp_8,
                     (py::shadow::ErasedWide) held_2, (Any) overload_arg0, (Any) overload_arg1,
-                    (Any) overload_arg0_2, (Any) overload_arg1_2, (Any) overload_arg0_3,
-                    (Any) overload_arg1_3, (Any) overload_arg0_4);
+                    (std::variant<double, Int>) x, (Any) overload_arg0_2, (Any) overload_arg1_2,
+                    (Any) overload_arg0_3, (Any) overload_arg1_3, (Any) overload_arg0_4);
     // L15: h, two, ten = [math.log, math.log2, math.log10]
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_math_log::snk_h_called_log_of_math>,
@@ -184,10 +184,11 @@ void main()
         if (py::any_is_int(overload_arg1)) {
             Int tmp_9 = py::dyn::to_int(overload_arg0);  SNK_CHECK(25);
             std::variant<double, Int> x = std::variant<double, Int>{std::in_place_index<1>, tmp_9};
+                    SNK_KEEP(x);
             Int tmp_10 = py::dyn::to_int(overload_arg1);  SNK_CHECK(25);
             double log_1 = ::snk::math::log(x,
                     std::variant<double, Int, std::monostate>{std::in_place_index<1>, tmp_10});
-                    SNK_CHECK(25);
+                    SNK_DROP(x); SNK_CHECK(25);
             value_2 = log_1;
         } else {
             Int tmp_11 = py::dyn::to_int(overload_arg0);  SNK_CHECK(25);
@@ -366,8 +367,7 @@ namespace snk::dynamic_math_log {
 // L15: math.log
 Any snk_h_called_log_of_math(Any x, Any base)
 {
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), x, base, (Any) value_1, (Any) overload_arg0, (Any) overload_arg1);
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), x, base, (Any) overload_arg0, (Any) overload_arg1);
 
     // L15: math.log
     bool and_1 = py::any_is_str(base);
@@ -376,7 +376,7 @@ Any snk_h_called_log_of_math(Any x, Any base)
                 SNK_CHECK(15);
         and_1 = tmp_1;
     }
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     if (and_1) {
         Any overload_arg0 = x;  SNK_KEEP(overload_arg0);
         // L15: math.log
@@ -398,7 +398,7 @@ Any snk_h_called_log_of_math(Any x, Any base)
         }
                 SNK_DROP(overload_arg0);
         double overload_result0 = value_2;
-        value_1 = py::box(overload_result0);  SNK_KEEP(value_1);
+        value_1 = py::box(overload_result0);
     } else {
         Any overload_arg0 = x;  SNK_KEEP(overload_arg0);
         // L15: math.log
@@ -458,7 +458,7 @@ Any snk_h_called_log_of_math(Any x, Any base)
         }
                 SNK_DROP(overload_arg0);
         double overload_result0 = value_3;
-        value_1 = py::box(overload_result0);  SNK_KEEP(value_1);
+        value_1 = py::box(overload_result0);
     }
     return value_1;
 }

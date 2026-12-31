@@ -22,29 +22,29 @@ f 97 115 21 copy_from
 126 27 g = Grid(n, 2)
 127 28 h = Grid(n, 2)
 130 29 for x in range(n):
-144 30 g[x, 1] = x * scale
-159 31 h.copy_from(g)
-161 32 return h[n - 1, 1] + h[0, 0]
-f 119 164 26 run
-167 35 def pairs(xs, ys):
-171 36 n = 0
-178 37 for x, y in zip(xs, ys):
-183 38 n += x * len(y)
-184 39 xs[-1] = 10
-187 40 return n
-f 168 188 35 pairs
-191 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
-g 203
-204 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
-215 44 print(run(3, 0.5), run(4, 1.5), pairs([1, 2, 3], ["a", "bb", "ccc", "d"]))
-220 45 print(len(TABLE), sorted(TABLE))
-f 192 222 1 <module>
-226 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
-g 286
-287 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
-g 290
-291 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
-g 297
-298 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
-g 304
-305 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
+143 30 g[x, 1] = x * scale
+158 31 h.copy_from(g)
+160 32 return h[n - 1, 1] + h[0, 0]
+f 119 163 26 run
+166 35 def pairs(xs, ys):
+170 36 n = 0
+177 37 for x, y in zip(xs, ys):
+182 38 n += x * len(y)
+183 39 xs[-1] = 10
+186 40 return n
+f 167 187 35 pairs
+190 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
+g 202
+203 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
+214 44 print(run(3, 0.5), run(4, 1.5), pairs([1, 2, 3], ["a", "bb", "ccc", "d"]))
+219 45 print(len(TABLE), sorted(TABLE))
+f 191 221 1 <module>
+225 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
+g 285
+286 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
+g 289
+290 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
+g 296
+297 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
+g 303
+304 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}

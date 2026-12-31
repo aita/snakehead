@@ -56,7 +56,7 @@ void main()
     std::uint64_t acc_room = 0;
             SNK_ROOTS((py::stack<Named>) named_obj, (str) s, (Int) snk_u, (str) item_1,
                     (str) item_2, (list<str>) parts, (str) snk_u_1, (str) snk_u_2, (str) snk_u_3,
-                    (Int) tmp_2, (str) tmp_3, (str) tmp_4, (str) _format_1, (str) t, (str) acc,
+                    (Int) tmp_2, (str) tmp_3, (str) tmp_4, (str) _format_1, (str) acc,
                     (py::shadow::ErasedWide) held, (str) part, (str) r_1, (dict<str, str>) tags,
                     (str) snk_u_4, (str) tmp_5, (str) snk_u_5, (str) snk_u_6, (str) tmp_6,
                     (list<str>) tmp_7);
@@ -95,11 +95,10 @@ void main()
             SNK_KEEP(_format_1); SNK_CHECK_GC(21);
     py::print(py::format(tmp_4, " ", s, " ", _format_1));
             SNK_DROP(_format_1, s, tmp_4); SNK_CHECK_GC(21);
-    str t = "";  SNK_KEEP(t);
+    str t = "";
     if (py::len(t) == 0) {
         py::print("empty");  SNK_GC();
     }
-            SNK_DROP(t);
     acc_room = 0;
     str acc = "";  SNK_KEEP(acc);
     {

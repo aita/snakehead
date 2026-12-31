@@ -72,7 +72,7 @@ file errno_.impl.cpp ../../stdlib/errno.py
 1863 89 ENOMSG = lib.sys_errno(68)
 1867 91 _names = """EPERM ENOENT ESRCH EINTR EIO ENXIO E2BIG ENOEXEC
 1872 101 errorcode = {lib.sys_errno(i): name for i, name in enumerate(_names)}
-1898 21 EPERM = lib.sys_errno(0)
+1897 21 EPERM = lib.sys_errno(0)
 file dynamic_float_power_args.cppm dynamic_float_power_args.py
 32 7 def power(x, y):
 45 8 try:

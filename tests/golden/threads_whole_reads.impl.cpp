@@ -108,7 +108,7 @@ void look(::snk::threading::Event* done, list<str> torn)
                     (std::pair<str, Int>) tmp_10, (std::pair<str, Int>) tmp_11,
                     (std::pair<str, Int>) tmp_12, (std::pair<str, Int>) tmp_14,
                     (std::pair<str, Int>) tmp_16, (std::pair<str, Int>) tmp_17,
-                    (std::pair<str, Int>) tmp_18, (Int) value_2, (std::pair<str, Int>) tmp_20,
+                    (std::pair<str, Int>) tmp_18, (std::pair<str, Int>) tmp_20,
                     (std::pair<str, Int>) tmp_22, (list<std::pair<str, Int>>) sizes,
                     (py::shadow::ErasedWide) held);
     while (!done->is_set()) {  SNK_GC_POLL(39);
@@ -186,13 +186,13 @@ void look(::snk::threading::Event* done, list<str> torn)
         std::pair<str, Int> tmp_18 = std::pair<str, Int>{"join bytes",
                 py::len(py::bytes_literal<"">().join(py::load_global(threads_whole_reads::BYTES)))};
                 SNK_KEEP(tmp_18);
-        Int value_2;  SNK_KEEP(value_2);
+        Int value_2;
         if (py::len(py::load_global(threads_whole_reads::ONES)) != 0) {
             str tmp_19 = str(repr_text(py::load_global(threads_whole_reads::ONES)));  SNK_CHECK(60);
             value_2 = py::small(py::len(
-                    py::line_arg(tmp_19)).value() - 2 + 2);  SNK_KEEP(value_2);
+                    py::line_arg(tmp_19)).value() - 2 + 2);
         } else {
-            value_2 = Int(0);  SNK_KEEP(value_2);
+            value_2 = Int(0);
         }
         std::pair<str, Int> tmp_20 = std::pair<str, Int>{"repr", value_2};  SNK_KEEP(tmp_20);
         set<Int> tmp_21 = py::set_of(py::load_global(threads_whole_reads::KEYS));  SNK_CHECK(61);

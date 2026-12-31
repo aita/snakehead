@@ -50,7 +50,7 @@ SNK_SMALL str strs(str a, str b)
 str attempt(Int k, Int n, Int z, list<Int> xs, str s, dict<str, Int> d, bytes b)
 {
     SNK_DEF("attempt", 19, str);
-    SNK_ROOTS_GROUPS((k, n, z, xs, s, d, b, (Int) tick_1, (Int) tick_2, (Int) tick_4, (Int) tick_5,
+    SNK_ROOTS_GROUPS((n, z, xs, s, d, b, (Int) tick_1, (Int) tick_2, (Int) tick_4, (Int) tick_5,
             (Int) tick_7, (Int) tick_8, (Int) tmp_1, (Int) tick_9, (str) tmp_2, (Int) tick_10,
             (Int) item_3, (Int) tick_11, (str) tmp_3, (Int) tick_12, (Int) item_4, (Int) tick_13,
             (str) tmp_4, (str) item_5, (Int) tick_14, (str) tmp_5, (Int) tick_15, (str) tmp_6,
@@ -60,7 +60,7 @@ str attempt(Int k, Int n, Int z, list<Int> xs, str s, dict<str, Int> d, bytes b)
             (str) value_31, (Int) tick_30, (Int) tmp_16, (str) value_32, (Int) item_10,
             (Int) tick_32, (Int) tick_33, (Int) tmp_18, (Int) item_12, (Int) tick_35, (str) tmp_19,
             (str) tmp_20, (str) a, (str) tmp_21, (str) tmp_22, (str) tmp_23, (list<str>) tmp_24,
-            (str) a_1), ((str) tmp_25, (Int) tick_39, (list<Int>) tmp_26, (str) tmp_27,
+            (str) a_1, (str) tmp_25), ((Int) tick_39, (list<Int>) tmp_26, (str) tmp_27,
             (str) value_33, (Int) tmp_28, (Int) tick_42, (Int) tmp_29, (Int) tick_43, (str) tmp_30,
             (Int) tick_45, (std::pair<Int, Int>) tmp_32, (Int) tmp_33, (Int) tick_46, (str) tmp_34,
             (str) tmp_35, (str) a_2, (str) tmp_36, (str) tmp_37, (str) tmp_38));

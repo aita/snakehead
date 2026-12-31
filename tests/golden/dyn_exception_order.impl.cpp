@@ -47,12 +47,11 @@ void Below::init_(Int n)
 // L21: def __init__(self, n):
 SNK_SMALL void End::init_(Int n)
 {
-    SNK_DEF("__init__", 21, void);  SNK_ROOTS(this, n);
+    SNK_DEF("__init__", 21, void);  SNK_ROOTS(this);
 
     if (n != 0) {
         py::exception_set_value(this, 0, py::box(Int(1)));  SNK_GC();
     }
-            SNK_DROP(n);
     this->t = py::stored<Any>(this, py::box(Int(2)));  SNK_GC();
 }
 

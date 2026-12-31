@@ -46,19 +46,19 @@ using py::operator*;
 bytes compress(bytes data, Int compresslevel, Optional<double> mtime)
 {
     SNK_LIB_FRAME(bytes);
-    SNK_ROOTS_IN(py::ctx(), (bytes) gzip_data, (Int) value_1, (Int) seconds, (bytes) snk_u,
-            (bytes) tmp_3, (bytes) tmp_4);
+    SNK_ROOTS_IN(py::ctx(), (bytes) gzip_data, (Int) seconds, (bytes) snk_u, (bytes) tmp_3,
+            (bytes) tmp_4);
 
     bytes gzip_data = ::snk::zlib::compress(data, compresslevel, 31);
             SNK_KEEP(gzip_data); SNK_CHECK(82);
     // L83: seconds = int(time.time()) if mtime is None else int(mtime)
-    Int value_1;  SNK_KEEP(value_1);
+    Int value_1;
     if (mtime == none) {
         Int tmp_1 = py::to_int(py::time::time());  SNK_CHECK(83);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        value_1 = tmp_1;
     } else {
         Int tmp_2 = py::to_int(*mtime);  SNK_CHECK(83);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        value_1 = tmp_2;
     }
     Int seconds = value_1;  SNK_KEEP(seconds);
     if (!(0 <= seconds && seconds <= std::int64_t{4294967295})) {

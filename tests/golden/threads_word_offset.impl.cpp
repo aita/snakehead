@@ -59,9 +59,8 @@ void main()
                     (::snk::threading::Thread*) thread_1, (fn<void()>) _call0_2,
                     (::snk::threading::Thread*) thread_2, (list<::snk::threading::Thread*>) threads,
                     (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
-                    (set<Int>) seen, (Int) part_struct_at, (Int) part_struct_at_2,
-                    (::snk::threading::Thread*) t_item_2, (Int) whole, (list<Int>) comp_2,
-                    (py::shadow::ErasedWide) held, (Int) x);
+                    (set<Int>) seen, (::snk::threading::Thread*) t_item_2, (Int) whole,
+                    (list<Int>) comp_2, (py::shadow::ErasedWide) held, (Int) x);
     // L9: b = bytes(range(16))
     list<Int> comp = py::range_list(0, 16, 1);  SNK_KEEP(comp); SNK_GC();
     bytes b = bytes::of_ints(comp);  SNK_KEEP(b); SNK_DROP(comp); SNK_CHECK_GC(9);
@@ -108,17 +107,16 @@ void main()
                 // L33: seen.add(struct.unpack_from("<I", b, o)[0])
                 bytes part_struct_buffer = b;
                 Int part_struct_offset = py::load(o->value);
-                Int part_struct_at;  SNK_KEEP(part_struct_at);
+                Int part_struct_at;
                 if (0 <= part_struct_offset &&
                         0 <= py::small(py::len(part_struct_buffer).value() - 4) -
                         part_struct_offset) {
-                    part_struct_at = part_struct_offset;  SNK_KEEP(part_struct_at);
+                    part_struct_at = part_struct_offset;
                 } else {
                     Int _start_1 = ::snk::struct_::_start(py::len(part_struct_buffer),
                             part_struct_offset, 4);  SNK_CHECK(33);
                     part_struct_at = py::small(
                             static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL));
-                            SNK_KEEP(part_struct_at);
                 }
                 std::int64_t part_struct_item =
                         py::structs::read_uint(part_struct_buffer, part_struct_at, 4, true).value();
@@ -126,17 +124,16 @@ void main()
                 // L34: seen.add(struct.unpack_from("<I", b, at_top)[0])
                 bytes part_struct_buffer_2 = b;
                 Int part_struct_offset_2 = py::load_global(threads_word_offset::at_top);
-                Int part_struct_at_2;  SNK_KEEP(part_struct_at_2);
+                Int part_struct_at_2;
                 if (0 <= part_struct_offset_2 &&
                         0 <= py::small(py::len(part_struct_buffer_2).value() - 4) -
                         part_struct_offset_2) {
-                    part_struct_at_2 = part_struct_offset_2;  SNK_KEEP(part_struct_at_2);
+                    part_struct_at_2 = part_struct_offset_2;
                 } else {
                     Int _start_2 = ::snk::struct_::_start(py::len(part_struct_buffer_2),
                             part_struct_offset_2, 4);  SNK_CHECK(34);
                     part_struct_at_2 = py::small(
                             static_cast<std::int64_t>(_start_2.low_bits() & 281474976710655ULL));
-                            SNK_KEEP(part_struct_at_2);
                 }
                 std::int64_t part_struct_item_2 =
                         py::structs::read_uint(part_struct_buffer_2, part_struct_at_2, 4,

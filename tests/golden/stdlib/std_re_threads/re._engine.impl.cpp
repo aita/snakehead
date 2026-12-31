@@ -119,8 +119,7 @@ Node_* Linker_::one(Int i)
     Int item_1{};
     SNK_REQUIRE(code.item(i, item_1), 364);
     Int op = item_1;
-            SNK_ROOTS_IN(py::ctx(), this, i, code, op, (Int) item_2, (Int) c, (list<Int>) words,
-                    (Int) skip);
+            SNK_ROOTS_IN(py::ctx(), this, i, code, op, (Int) c, (list<Int>) words, (Int) skip);
     // L365: if op == LITERAL and (code[i + 1] < 128 or not self.istext):
     //           self.at = i + 2
     //           c = code[i + 1]
@@ -131,7 +130,7 @@ Node_* Linker_::one(Int i)
     //           return node
     if (op == ::snk::re::_constants::LITERAL) {
         Int item_2{};
-        SNK_REQUIRE(code.item(i.value() + 1, item_2), 365);  SNK_KEEP(item_2);
+        SNK_REQUIRE(code.item(i.value() + 1, item_2), 365);
         if (item_2 < 128 || !py::load(this->istext)) {
             py::store(this, this->at, py::small(i.value() + 2));
             // L367: c = code[i + 1]
@@ -242,9 +241,9 @@ list<Node_*> Linker_::block(Int i, Int stop, list<Node_*> ends)
     SNK_LIB_DEF_RECURSIVE(list<Node_*>);
 
     list<Int> code = py::load(this->code);
-            SNK_ROOTS(this, i, stop, ends, code, (bytearray) literal, (Int) op, (Int) c,
-                    (Node_*) node, (Int) value_1, (Int) skip, (Node_*) head, (Int) until,
-                    (Int) item_15, (Node_*) last, (Node_*) yes, (Node_*) no, (Int) target);
+            SNK_ROOTS(this, i, stop, ends, code, (bytearray) literal, (Int) op, (Node_*) node,
+                    (Int) skip, (Node_*) head, (Int) until, (Int) item_15, (Node_*) last,
+                    (Node_*) yes, (Node_*) no, (Int) target);
     bytearray literal = bytearray();  SNK_KEEP(literal); SNK_GC();
     while (i < stop) {  SNK_GC_POLL(414);
         // L415: op = code[i]
@@ -255,7 +254,7 @@ list<Node_*> Linker_::block(Int i, Int stop, list<Node_*> ends)
             // L417: c = code[i + 1]
             Int item_2{};
             SNK_REQUIRE(code.item(i.value() + 1, item_2), 417);
-            Int c = item_2;  SNK_KEEP(c);
+            Int c = item_2;
             if (py::load(this->istext)) {
                 _engine::_utf8(c, literal);  SNK_CHECK(419);
                 i += 2;  SNK_KEEP(i);
@@ -330,13 +329,13 @@ list<Node_*> Linker_::block(Int i, Int stop, list<Node_*> ends)
             // L458: node.hi = i64(code[i + 3] if code[i + 3] != MAXREPEAT else _NO_LIMIT)
             Int item_7{};
             SNK_REQUIRE(code.item(i.value() + 3, item_7), 458);
-            Int value_1;  SNK_KEEP(value_1);
+            Int value_1;
             if (item_7 != ::snk::re::_constants::MAXREPEAT) {
                 Int item_8{};
                 SNK_REQUIRE(code.item(i.value() + 3, item_8), 458);
-                value_1 = item_8;  SNK_KEEP(value_1);
+                value_1 = item_8;
             } else {
-                value_1 = py::int_constant<NO_LIMIT_>();  SNK_KEEP(value_1);
+                value_1 = py::int_constant<NO_LIMIT_>();
             }
             py::store(node->hi, static_cast<std::int64_t>(value_1.low_bits()));
             // L459: node.sub = self.one(i + 4)
@@ -650,9 +649,9 @@ void Program::init_(list<Int> code, Int groups, bool istext)
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(py::ctx(), this, code, (py::stack<Linker_>) _linker_obj,
-            (py::stack<First_>) _first_obj, (Linker_*) linker, (Node_*) head, (Node_*) value_1,
-            (Int) item_1, (Int) flags, (bytearray) part, (Int) item_4,
-            (py::shadow::ErasedWide) held, (Int) c, (Int) item_6, (Node_*) node, (First_*) first);
+            (py::stack<First_>) _first_obj, (Linker_*) linker, (Node_*) head, (Int) flags,
+            (bytearray) part, (Int) item_4, (py::shadow::ErasedWide) held, (Int) item_6,
+            (Node_*) node, (First_*) first);
 
     py::stack<Linker_> _linker_obj;  SNK_KEEP(_linker_obj);
     py::stack<First_> _first_obj;  SNK_KEEP(_first_obj);
@@ -676,11 +675,11 @@ void Program::init_(list<Int> code, Int groups, bool istext)
     Node_* value_1;
     if (!py::load(linker->refers)) {
         Node_* _run_of_1 = _engine::_run_of(py::load(this->node), istext);  SNK_CHECK(655);
-        value_1 = _run_of_1;  SNK_KEEP(value_1);
+        value_1 = _run_of_1;
     } else {
-        value_1 = nullptr;  SNK_KEEP(value_1);
+        value_1 = nullptr;
     }
-    py::store(this, this->run, value_1);  SNK_DROP(value_1);
+    py::store(this, this->run, value_1);
     // L656: if code[0] == INFO:
     //           flags = code[2]
     //           self.least = i64(code[3])
@@ -712,7 +711,7 @@ void Program::init_(list<Int> code, Int groups, bool istext)
     //               self.search_kind = i64(_SEARCH_SET)
     //               return
     Int item_1{};
-    SNK_REQUIRE(code.item(0, item_1), 656);  SNK_KEEP(item_1);
+    SNK_REQUIRE(code.item(0, item_1), 656);
     if (item_1 == ::snk::re::_constants::INFO) {
         // L657: flags = code[2]
         Int item_2{};
@@ -736,7 +735,7 @@ void Program::init_(list<Int> code, Int groups, bool istext)
             SNK_REQUIRE(code.item(5, item_4), 663);  SNK_KEEP(item_4);
             {
                 auto held = code.slice(7, 7 + item_4);  SNK_KEEP(held);
-                for (Int c : held) {  SNK_KEEP(c);
+                for (Int c : held) {
                     if (istext) {
                         _engine::_utf8(c, part);  SNK_CHECK(665);
                     } else if (c < 256) {
@@ -1090,13 +1089,12 @@ bool _charset(list<Int> words, Int ch)
 
     bool ok = true;
     Int i = 0;
-    const bool words_own_1 = words.unshared();
-            SNK_ROOTS_IN(py::ctx(), words, ch, i, (Int) op, (Int) item_3);
+    const bool words_own_1 = words.unshared();  SNK_ROOTS_IN(py::ctx(), words, ch, i, (Int) item_3);
     while (true) {
         // L210: op = words[i]
         Int item_1{};
         SNK_REQUIRE(words.item_asked(words_own_1, i, item_1), 210);
-        Int op = item_1;  SNK_KEEP(op);
+        Int op = item_1;
         i += 1;  SNK_KEEP(i);
         if (op == ::snk::re::_constants::FAILURE) {
             return !ok;
@@ -1427,8 +1425,7 @@ void _mark_alternatives(Node_* start)
     list<Node_*> seen{start};
     py::set<Int> done;
             SNK_ROOTS_IN(py::ctx(), seen, done, (Node_*) node, (Node_*) alt,
-                    (py::shadow::ErasedWide) held, (Node_*) alt_item_1,
-                    (py::shadow::ErasedWide) held_2);
+                    (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
     while (py::len(seen) != 0) {
         Node_* node = seen.pop();  SNK_KEEP(node); SNK_CHECK(701);
         while (!done.contains(py::id_of(node))) {
@@ -1438,7 +1435,7 @@ void _mark_alternatives(Node_* start)
             if (op == BRANCH_) {
                 {
                     auto held = py::load(node->alts);  SNK_KEEP(held);
-                    for (Node_* alt_item_1 : held) {  SNK_KEEP(alt_item_1);
+                    for (Node_* alt_item_1 : held) {
                         alt = alt_item_1;  SNK_KEEP(alt);
                         _engine::_mark_alternative(alt);  SNK_CHECK(707);
                         seen.append(py::load(alt->nxt));
@@ -1520,8 +1517,7 @@ Node_* _run_of(Node_* node, bool istext)
     std::int64_t c_b_1 = 0;
     bool c_cut_1 = false;
     py::range_bounds(c_from_1, c_to_1, 1, c_a_1, c_b_1, nullptr, &c_cut_1);
-            SNK_ROOTS_IN(py::ctx(), node, one, c_from_1, c_to_1, (py::RangeLoop<true>) c_range_1,
-                    (Int) c_big_1);
+            SNK_ROOTS_IN(py::ctx(), node, one, (py::RangeLoop<true>) c_range_1, (Int) c_big_1);
     if (c_cut_1) {
         py::RangeLoop<true> c_range_1 = py::RangeLoop<true>(c_from_1, c_to_1, 1);
                 SNK_KEEP(c_range_1);
@@ -1664,8 +1660,7 @@ void _save_marks(State* st, std::int64_t lastmark)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS_IN(py::ctx(), st, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1);
+            SNK_ROOTS_IN(py::ctx(), st, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1);
@@ -1703,8 +1698,7 @@ void _restore_marks(State* st, std::int64_t lastmark)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS_IN(py::ctx(), st, at, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1);
+            SNK_ROOTS_IN(py::ctx(), st, at, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1);
@@ -1738,8 +1732,7 @@ void _drop_marks(State* st, std::int64_t lastmark)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS_IN(py::ctx(), st, _from_1, _to_1, (py::RangeLoop<true>) _range_1,
-                    (Int) _big_1);
+            SNK_ROOTS_IN(py::ctx(), st, (py::RangeLoop<true>) _range_1, (Int) _big_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);  SNK_KEEP(_range_1);
         Int _big_1;  SNK_KEEP(_big_1);
@@ -1871,7 +1864,7 @@ std::int64_t _count(State* st, Node_* node, std::int64_t ptr, std::int64_t most)
     SNK_LIB_FRAME(std::int64_t);
 
     Any text = py::load(st->text);
-    std::int64_t end = py::load(st->end);  SNK_ROOTS_IN(py::ctx(), st, node, text, (bytes) table);
+    std::int64_t end = py::load(st->end);  SNK_ROOTS_IN(py::ctx(), node, text, (bytes) table);
     py::kept_t<decltype(node->op)> snk_kept_1 = py::load(node->op);
     if (snk_kept_1 == BYTE_) {
         if (most < py::fixed_sub<std::int64_t>(end, ptr)) {
@@ -1935,7 +1928,6 @@ std::int64_t _count(State* st, Node_* node, std::int64_t ptr, std::int64_t most)
     if (!py::load(py::load(st->program)->istext)) {
         return py::fixed_add<std::int64_t>(ptr, most);
     }
-            SNK_DROP(st);
     while (most > 0 && ptr < end) {
         ptr = py::re::after(text, ptr);
         most = py::fixed_sub<std::int64_t>(most, static_cast<std::int64_t>(1));

@@ -1482,13 +1482,13 @@ void Box::loop()
 {
     SNK_DEF("loop", 348, void);
 
-    Int t = 0;  SNK_ROOTS(this, t, (py::shadow::ErasedWide) held, (Int) x);
+    Int t = 0;  SNK_ROOTS(this, t, (py::shadow::ErasedWide) held);
     // L350: for x in self.xs:
     //           t += x
     SNK_REQUIRE(py::not_none_or(this->xs, "'NoneType' object is not iterable"), 350);  SNK_GC();
     {
         auto&& held = py::not_none(this->xs);  SNK_KEEP(held);
-        for (Int x : held) {  SNK_KEEP(x); SNK_POLL(350);
+        for (Int x : held) {  SNK_POLL(350);
             t += x;  SNK_KEEP(t); SNK_GC_BIG(t);
         }
     }

@@ -56,7 +56,7 @@ f 246 250 29 items
 259 41 def items(self) -> Iterator[int]:
 f 260 264 41 items
 267 43 def g(x: Dbl | Prop) -> None:
-280 44 for i in x.items():
+274 44 for i in x.items():
 293 45 print(i)
 l 292 296
 l 297 298

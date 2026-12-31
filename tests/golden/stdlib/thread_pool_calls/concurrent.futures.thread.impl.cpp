@@ -164,8 +164,7 @@ namespace snk::concurrent::futures::thread {
 // thread_name_prefix: An optional name prefix to give our threads.
 void ThreadPoolExecutor::init_(Optional<Int> max_workers, str thread_name_prefix)
 {
-    SNK_LIB_FRAME(void);
-    SNK_ROOTS_IN(py::ctx(), this, max_workers, thread_name_prefix, (str) value_1);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, max_workers, thread_name_prefix);
 
     if (max_workers == none) {
         max_workers = Optional<Int>{py::some,
@@ -191,13 +190,13 @@ void ThreadPoolExecutor::init_(Optional<Int> max_workers, str thread_name_prefix
             list<::snk::threading::Thread*>()));
     py::store(this->_shutdown, false);
     // L91: self._thread_name_prefix = thread_name_prefix or f"ThreadPoolExecutor-{_pools.number()}"
-    str value_1;  SNK_KEEP(value_1);
+    str value_1;
     if (py::len(thread_name_prefix) != 0) {
-        value_1 = thread_name_prefix;  SNK_KEEP(value_1);
+        value_1 = thread_name_prefix;
     } else {
         Int number_1 = py::load_global(thread::_pools)->number();  SNK_CHECK(91);
         str value_2 = py::format("ThreadPoolExecutor-", number_1);  SNK_CHECK(91);
-        value_1 = value_2;  SNK_KEEP(value_1);
+        value_1 = value_2;
     }
     py::store(this, this->_thread_name_prefix, py::stored<str>(this, value_1));
 }

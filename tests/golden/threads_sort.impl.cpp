@@ -67,8 +67,7 @@ void sorts(list<Item*> xs, Int rounds)
     bool i_value_cut_1 = false;
     py::range_bounds(i_value_from_1, i_value_to_1, 1, i_value_a_1, i_value_b_1, nullptr,
             &i_value_cut_1);
-            SNK_ROOTS(xs, i, i_value_from_1, i_value_to_1, (py::RangeLoop<true>) i_value_range_1,
-                    (Int) i_value_big_1);
+            SNK_ROOTS(xs, i, (py::RangeLoop<true>) i_value_range_1, (Int) i_value_big_1);
     if (i_value_cut_1) {
         py::RangeLoop<true> i_value_range_1 = py::RangeLoop<true>(i_value_from_1, i_value_to_1, 1);
                 SNK_KEEP(i_value_range_1); SNK_GC();
@@ -115,9 +114,9 @@ void reads(list<Item*> xs, Int rounds, ::snk::threading::Lock* lock, list<Int> o
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(xs, lock, out_, wrong, made, i_from_1, i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (py::shadow::ErasedWide) held,
-                    (Item*) x, (str) tmp_1, (py::shadow::ErasedWide) held_2, (str) tmp_2);
+            SNK_ROOTS(xs, lock, out_, wrong, made, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (py::shadow::ErasedWide) held, (Item*) x, (str) tmp_1,
+                    (py::shadow::ErasedWide) held_2, (str) tmp_2);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -197,7 +196,7 @@ Int churn(Int rounds)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(kept, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(kept, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -248,8 +247,8 @@ void own(Shelf* shelf, Int rounds)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS(shelf, mine, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1,
-                    (list<Item*>) comp, (list<Item*>) snk_u_1, (list<Item*>) snk_u);
+            SNK_ROOTS(shelf, mine, (py::RangeLoop<true>) _range_1, (Int) _big_1, (list<Item*>) comp,
+                    (list<Item*>) snk_u_1, (list<Item*>) snk_u);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                 SNK_KEEP(_range_1); SNK_GC();

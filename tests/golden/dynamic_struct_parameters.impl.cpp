@@ -179,7 +179,7 @@ Any g_closure_2::operator()()
     Any fmt = py::dyn::unbound();
     {
         auto held = list<Int>{1, 2};
-        for (Int _dyn_fmt_25_8 : held) {  SNK_GC_WITH(fmt, held, _dyn_fmt_25_8); SNK_POLL(25);
+        for (Int _dyn_fmt_25_8 : held) {  SNK_GC_WITH(held, _dyn_fmt_25_8); SNK_POLL(25);
             fmt = py::box(_dyn_fmt_25_8);
         }
     }

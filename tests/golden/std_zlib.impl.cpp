@@ -39,8 +39,8 @@ bytes noise(::snk::random::Random* rng, Int size, Int kinds)
     bool ZuZu35_17_cut_1 = false;
     py::range_bounds(ZuZu35_17_from_1, ZuZu35_17_to_1, 1, ZuZu35_17_a_1, ZuZu35_17_b_1, nullptr,
             &ZuZu35_17_cut_1);
-            SNK_ROOTS(rng, kinds, comp, ZuZu35_17_from_1, ZuZu35_17_to_1,
-                    (py::RangeLoop<true>) ZuZu35_17_range_1, (Int) ZuZu35_17_big_1, (bytes) tmp_1);
+            SNK_ROOTS(rng, kinds, comp, (py::RangeLoop<true>) ZuZu35_17_range_1,
+                    (Int) ZuZu35_17_big_1, (bytes) tmp_1);
     if (ZuZu35_17_cut_1) {
         py::RangeLoop<true> ZuZu35_17_range_1 =
                 py::RangeLoop<true>(ZuZu35_17_from_1, ZuZu35_17_to_1, 1);
@@ -343,8 +343,8 @@ void objects()
             (bytes) flush_6, (::snk::zlib::Decompress_*) decompressobj_1,
             (::snk::zlib::Decompress_*) decompressobj_2, (::snk::zlib::Decompress_*) copy_1,
             (py::shadow::ErasedWide) held_2, (bytes) zdict,
-            (::snk::zlib::Decompress_*) decompressobj_3, (bytes) decompress_7, (str) value_1,
-            (str) tmp_3, (bytes) compress_4, (bytes) flush_7, (::snk::zlib::Decompress_*) wrong,
+            (::snk::zlib::Decompress_*) decompressobj_3, (bytes) decompress_7, (str) tmp_3,
+            (bytes) compress_4, (bytes) flush_7, (::snk::zlib::Decompress_*) wrong,
             (py::shadow::ErasedWide) held_3, (bytes) data);
 
     ::snk::zlib::Decompress_* d = ::snk::zlib::decompressobj(15, py::bytes_literal<"">());
@@ -462,14 +462,14 @@ void objects()
                         py::print(decompress_7 == std_zlib::TEXT_);  SNK_DROP(decompress_7);
                     } SNK_EXCEPT(::snk::zlib::error, err) {
                         // L145: print(str(err)[:40] if wbits > 0 else "raw")
-                        str value_1;  SNK_KEEP(value_1);
+                        str value_1;
                         if (wbits > 0) {
                             str tmp_3 = py::exception_str(err);  SNK_KEEP(tmp_3); SNK_CHECK(145);
-                            value_1 = tmp_3.slice(0, 40);  SNK_KEEP(value_1); SNK_DROP(tmp_3);
+                            value_1 = tmp_3.slice(0, 40);  SNK_DROP(tmp_3);
                         } else {
-                            value_1 = "raw";  SNK_KEEP(value_1);
+                            value_1 = "raw";
                         }
-                        py::print(value_1);  SNK_DROP(value_1); SNK_CHECK(145);
+                        py::print(value_1);  SNK_CHECK(145);
                     } SNK_END_TRY
                 }
             }

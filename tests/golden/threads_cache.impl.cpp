@@ -164,13 +164,13 @@ Int _decorated_every(Int n)
     SNK_DEF_RECURSIVE("every", 13, Int);
 
     // L15: return n if n < 2 else every(n - 1) + n
-    Int value_1;  SNK_ROOTS(n, value_1, (Int) cached_every_1);
+    Int value_1;  SNK_ROOTS(n, (Int) cached_every_1);
     if (n < 2) {
-        value_1 = n;  SNK_KEEP(value_1);
+        value_1 = n;
     } else {
         Int cached_every_1 = threads_cache::snk_h_cached_every(2, n - 1);
                 SNK_KEEP(cached_every_1); SNK_CHECK_GC(15);
-        value_1 = cached_every_1 + n;  SNK_KEEP(value_1);
+        value_1 = cached_every_1 + n;
     }
     return value_1;
 }

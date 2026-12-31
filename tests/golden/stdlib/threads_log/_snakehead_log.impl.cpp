@@ -73,7 +73,7 @@ Record* Record::_with_values(dict<str, Any> values)
     str k;
     Any v;
             SNK_ROOTS_IN(py::ctx(), this, values, merged, k, v, (py::shadow::ErasedWide) held,
-                    (py::shadow::ErasedWide) held_2, (std::pair<str, Any>) item153_12);
+                    (py::shadow::ErasedWide) held_2);
     {
         auto held = values.items();  SNK_KEEP(held);
         for (std::pair<str, Any> item151_12 : held) {
@@ -87,7 +87,7 @@ Record* Record::_with_values(dict<str, Any> values)
             SNK_DROP(values); SNK_CHECK(151);
     {
         auto held_2 = py::load(this->values).items();  SNK_KEEP(held_2);
-        for (std::pair<str, Any> item153_12 : held_2) {  SNK_KEEP(item153_12);
+        for (std::pair<str, Any> item153_12 : held_2) {
             // L153: for k, v in self.values.items():
             std::pair<str, Any> values_2 = item153_12;
             k = values_2.first;  SNK_KEEP(k);
@@ -197,7 +197,7 @@ SNK_SMALL void Tee_::init_(tuple_of<std::pair<Int, fn<void(Record*)>>> sinks)
 void Tee_::write(Record* r)
 {
     SNK_LIB_DEF_RECURSIVE(void);
-    SNK_ROOTS(this, r, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
+    SNK_ROOTS(r, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
 
     // L294: for level, sink in self.sinks:
     {
@@ -788,8 +788,8 @@ void _deliver(dict<str, Any> values, str logger, Int level, str msg, str file, I
 {
     SNK_LIB_FRAME(void);
     SNK_ROOTS_IN(py::ctx(), values, logger, level, msg, file, line, func, (Int) thread,
-            (Optional<list<fn<void(Record*)>>>) stack, (fn<void(Record*)>) value_1,
-            (fn<void(Record*)>) item_1, (fn<void(Record*)>) sink);
+            (Optional<list<fn<void(Record*)>>>) stack, (fn<void(Record*)>) item_1,
+            (fn<void(Record*)>) sink);
 
     if (py::log::enter_sink()) {
         SNK_TRY {
@@ -798,17 +798,16 @@ void _deliver(dict<str, Any> values, str logger, Int level, str msg, str file, I
                     py::load(py::load_global(_snakehead_log::_state)->stacks).get_or_none(thread);
                     SNK_KEEP(stack);
             // L379: sink = stack[-1] if stack is not None else _state.sink
-            fn<void(Record*)> value_1;  SNK_KEEP(value_1);
+            fn<void(Record*)> value_1;
             if (stack != none) {
                 fn<void(Record*)> item_1{};
                 SNK_REQUIRE((*stack).item(-1, item_1), 379);  SNK_KEEP(item_1);
-                value_1 = item_1;  SNK_KEEP(value_1); SNK_DROP(item_1);
+                value_1 = item_1;  SNK_DROP(item_1);
             } else {
                 value_1 = py::load(py::load_global(_snakehead_log::_state)->sink);
-                        SNK_KEEP(value_1);
             }
                     SNK_DROP(stack);
-            fn<void(Record*)> sink = value_1;  SNK_KEEP(sink); SNK_DROP(value_1);
+            fn<void(Record*)> sink = value_1;  SNK_KEEP(sink);
             sink(py::init(py::make<Record>(), py::log::now(), level, logger, msg, values, file,
                     line, func, thread, "", "", ""));  SNK_CHECK(380);
         } SNK_EXCEPT(Exception, e) {

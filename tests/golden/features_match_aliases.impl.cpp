@@ -125,8 +125,7 @@ str shape(std::variant<Circle*, Rect*> s)
 str seq(list<Int> xs)
 {
     SNK_DEF("seq", 74, str);
-    SNK_ROOTS(xs, (str) value_1, (Int) first, (list<Int>) rest, (Int) total, (Int) r,
-            (str) value_2);
+    SNK_ROOTS(xs, (str) value_1, (Int) first, (list<Int>) rest, (Int) total, (str) value_2);
 
     if (py::len(xs) == 0) {
         return "empty";
@@ -140,7 +139,7 @@ str seq(list<Int> xs)
         list<Int> rest = xs.slice(1, py::int_constant<std::int64_t{9223372036854775807}>());
                 SNK_KEEP(rest); SNK_GC();
         Int total = 0;  SNK_KEEP(total);
-        for (Int r : rest) {  SNK_KEEP(r); SNK_POLL(82);
+        for (Int r : rest) {  SNK_POLL(82);
             total += r;  SNK_KEEP(total); SNK_GC_BIG(total);
         }
         // L84: return "head " + str(first) + " rest " + str(total)
@@ -201,28 +200,27 @@ SNK_SMALL str pair(std::pair<Int, Int> v)
 
     auto held = v;
     auto& [subject0, subject1] = held;
-            SNK_ROOTS((py::shadow::ErasedWide) held, (Int) x, (str) value_1, (Int) y, (str) value_2,
-                    (str) value_3);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (str) value_1, (str) value_2, (str) value_3);
             SNK_KEEP(held);
     if (subject0 == 0 && subject1 == 0) {
         return "origin";
     } else {
-        Int x;  SNK_KEEP(x);
+        Int x;
         if (subject1 == 0) {
-            x = subject0;  SNK_KEEP(x);
+            x = subject0;
             // L104: return "x-axis " + str(x)
             str value_1 = py::format("x-axis ", x);  SNK_KEEP(value_1); SNK_CHECK_GC(104);
             return value_1;
         } else {
-            Int y;  SNK_KEEP(y);
+            Int y;
             if (subject0 == 0) {
-                y = subject1;  SNK_KEEP(y);
+                y = subject1;
                 // L106: return "y-axis " + str(y)
                 str value_2 = py::format("y-axis ", y);  SNK_KEEP(value_2); SNK_CHECK_GC(106);
                 return value_2;
             } else {
-                x = subject0;  SNK_KEEP(x);
-                y = subject1;  SNK_KEEP(y);
+                x = subject0;
+                y = subject1;
                 // L108: return "point " + str(x) + "," + str(y)
                 str value_3 = py::format("point ", x, ",", y);
                         SNK_KEEP(value_3); SNK_CHECK_GC(108);
@@ -253,8 +251,8 @@ void main()
             (py::shadow::ErasedWide) held, (Int) n_2, (list<str>) comp_2,
             (py::shadow::ErasedWide) held_2, (Color) c, (str) shape_1, (str) shape_2, (str) shape_3,
             (str) shape_4, (str) seq_1, (str) seq_2, (str) seq_3, (str) mapping_1, (str) mapping_2,
-            (str) mapping_3, (str) pair_1, (str) pair_2, (str) pair_3, (str) subject1,
-            (std::variant<Int, str>) v, (Int) n, (str) s);
+            (str) mapping_3, (str) pair_1, (str) pair_2, (str) pair_3, (std::variant<Int, str>) v,
+            (Int) n, (str) s);
 
     py::stack<Circle> circle_obj;  SNK_KEEP(circle_obj);
     py::stack<Circle> circle_obj_1;  SNK_KEEP(circle_obj_1);
@@ -323,14 +321,13 @@ void main()
 
     std::int64_t subject0 = 1;
 
-    str subject1 = "a";  SNK_KEEP(subject1);
+    str subject1 = "a";
     if (subject0 == 1) {
         str letter = subject1;
         py::print("tuple", letter);  SNK_CHECK_GC(133);
     } else {
         py::print("other");  SNK_GC();
     }
-            SNK_DROP(subject1);
 
     std::variant<Int, str> v = std::variant<Int, str>{std::in_place_index<0>, 5};  SNK_KEEP(v);
     if (v.index() == 0) {

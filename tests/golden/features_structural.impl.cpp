@@ -168,7 +168,7 @@ SNK_SMALL std::variant<Int, str> double_(std::variant<Int, str> x)
 // L80: def find(k: int, missing_ok: bool = False) -> str | None:
 SNK_SMALL Optional<str> find(Int k, bool missing_ok)
 {
-    SNK_DEF("find", 80, Optional<str>);  SNK_ROOTS(k, (str) value_1);
+    SNK_DEF("find", 80, Optional<str>);  SNK_ROOTS((str) value_1);
 
     if (k > 0) {
         // L82: return "v" + str(k)
@@ -190,7 +190,7 @@ void main()
             (py::stack<Movie>) movie_obj_1, (str) describe_1, (str) describe_2,
             (list<Shape*>) shapes, (list<str>) comp, (Shape*) s, (Point) p, (dict<Point, str>) seen,
             (str) item_1, (Movie*) m, (Int) snk_u, (Movie*) tmp_1, (Options*) o, (Int) tmp_2,
-            (str) tmp_3, (str) tmp_4, (Optional<str>) find_2, (str) tmp_5, (Int) v);
+            (str) tmp_3, (str) tmp_4, (Optional<str>) find_2, (str) tmp_5);
 
     py::stack<Square> square_obj;  SNK_KEEP(square_obj);
     py::stack<Circle> circle_obj;  SNK_KEEP(circle_obj);
@@ -264,7 +264,7 @@ void main()
     py::print(tmp_4, features_structural::union_text_(find_2), tmp_5);
             SNK_DROP(find_2, tmp_4, tmp_5); SNK_CHECK_GC(112);
 
-    Int v = 2;  SNK_KEEP(v);
+    Int v = 2;
     if (v == 1) {
         py::print("one");  SNK_GC();
     } else if (v == 2) {

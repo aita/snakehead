@@ -142,8 +142,8 @@ void snk_h_top()
                     (Any) held19_2, (Any) a, (Any) tmp_5, (Any) held19_3, (Any) tmp_6,
                     (Any) held19_4, (py::shadow::ErasedWide) held, (Any) item20_4, (Any) a_2,
                     (Any) b, (str) tmp_8, (Any) tmp_9, (Any) tmp_10, (str) tmp_11, (Any) item34_4,
-                    (py::dyn::Loop) loop_1, (Int) tmp_13, (Any) tmp_14, (Any) a_3, (Any) a_4,
-                    (Any) b_2, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20,
+                    (py::dyn::Loop) loop_1, (Any) tmp_14, (Any) a_3, (Any) a_4, (Any) b_2,
+                    (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20,
                     (Any) tmp_21, (Any) tmp_22, (Any) tmp_23, (Any) tmp_24, (Any) tmp_25,
                     (py::shadow::ErasedWide) held_2, (Any) c_item_1,
                     (std::tuple<bool, bool, bool>) same_1, (std::tuple<bool, bool, bool>) same_2);
@@ -272,7 +272,7 @@ void snk_h_top()
         dynamic_zip_pairs::snk_h_set_a = true;
         // L35: if len(xs) < 6:
         //          xs.append(a * 10)
-        Int tmp_13 = py::dyn::len(dynamic_zip_pairs::xs);  SNK_KEEP(tmp_13); SNK_CHECK(35);
+        Int tmp_13 = py::dyn::len(dynamic_zip_pairs::xs);  SNK_CHECK(35);
         if (tmp_13 < 6) {
             // L36: xs.append(a * 10)
             Any tmp_14 = py::dyn::method_there(site_append_1, dynamic_zip_pairs::xs);

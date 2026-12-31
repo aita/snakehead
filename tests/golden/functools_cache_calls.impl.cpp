@@ -35,13 +35,13 @@ Int _decorated_deep(Int n)
     SNK_DEF_RECURSIVE("deep", 13, Int);
 
     // L15: return 0 if n == 0 else 1 + deep(n - 1)
-    Int value_1;  SNK_ROOTS(n, value_1, (Int) cached_deep_1);
+    Int value_1;  SNK_ROOTS(n, (Int) cached_deep_1);
     if (n == 0) {
-        value_1 = Int(0);  SNK_KEEP(value_1);
+        value_1 = Int(0);
     } else {
         Int cached_deep_1 = functools_cache_calls::snk_h_cached_deep(2, n - 1);
                 SNK_KEEP(cached_deep_1); SNK_CHECK_GC(15);
-        value_1 = 1 + cached_deep_1;  SNK_KEEP(value_1);
+        value_1 = 1 + cached_deep_1;
     }
     return value_1;
 }
@@ -215,16 +215,16 @@ namespace snk::functools_cache_calls {
 // L24: @lru_cache(maxsize=1) def again(n: int) -> int:
 Int _decorated_again(Int n)
 {
-    SNK_DEF_RECURSIVE("again", 24, Int);  SNK_ROOTS(n, (Int) value_1);
+    SNK_DEF_RECURSIVE("again", 24, Int);  SNK_ROOTS(n);
 
     py::print("again", n);  SNK_CHECK_GC(26);
     // L27: return n if n == 0 else again(n - 1) + 1
-    Int value_1;  SNK_KEEP(value_1);
+    Int value_1;
     if (n == 0) {
-        value_1 = n;  SNK_KEEP(value_1);
+        value_1 = n;
     } else {
         Int cached_again_1 = functools_cache_calls::snk_h_cached_again(2, n - 1);  SNK_CHECK(27);
-        value_1 = cached_again_1 + 1;  SNK_KEEP(value_1);
+        value_1 = cached_again_1 + 1;
     }
     return value_1;
 }

@@ -60,8 +60,7 @@ SNK_SMALL bytes pick(Int k)
 bytes joined(Int rounds)
 {
     SNK_DEF("joined", 22, bytes);
-    SNK_ROOTS(rounds, (bytes) out_, (Int) k_from_1, (Int) k_to_1, (py::RangeLoop<true>) k_range_1,
-            (Int) k_big_1, (bytes) piece);
+    SNK_ROOTS(rounds, (bytes) out_, (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (bytes) piece);
 
     bytes out_ = py::bytes_literal<"">();  SNK_KEEP(out_); SNK_GC();
     // L24: for k in range(rounds):
@@ -69,13 +68,12 @@ bytes joined(Int rounds)
     //          piece = b"some bytes"
     //          if piece.startswith(b"some") and b"\0" not in piece:
     //              out += piece[k % 5 : 7]
-    Int k_from_1 = Int(0);  SNK_KEEP(k_from_1);
-    Int k_to_1 = rounds;  SNK_KEEP(k_to_1); SNK_DROP(rounds);
+    Int k_from_1 = Int(0);
+    Int k_to_1 = rounds;  SNK_DROP(rounds);
     std::int64_t k_a_1 = 0;
     std::int64_t k_b_1 = 0;
     bool k_cut_1 = false;
     py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-            SNK_KEEP(k_from_1, k_to_1);
     if (k_cut_1) {
         py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
                 SNK_KEEP(k_range_1); SNK_GC();

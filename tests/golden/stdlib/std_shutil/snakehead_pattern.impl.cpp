@@ -76,7 +76,7 @@ void Pattern::init_(str pattern, bool fold, str sep)
     this->_sep = py::stored<str>(this, sep);
     this->_fold = fold;
             SNK_ROOTS_IN(py::ctx(), this, pattern, sep, (py::shadow::ErasedWide) held,
-                    (list<std::pair<str, str>>) none, (str) c, (list<Piece*>) snk_u);
+                    (list<std::pair<str, str>>) none, (list<Piece*>) snk_u);
     this->_pieces = py::stored<list<Piece*>>(this, list<Piece*>());
     if (fold) {
         pattern = pattern.lower();  SNK_KEEP(pattern);
@@ -91,7 +91,7 @@ void Pattern::init_(str pattern, bool fold, str sep)
     std::int64_t i = 0;
     std::int64_t n = py::len(pattern).value();
     while (i < n) {
-        str c = pattern.unchecked(i);  SNK_KEEP(c);
+        str c = pattern.unchecked(i);
         i += 1;
         if (c == "*") {
             while (i < n && pattern.code_unchecked(i) == U'*') {
@@ -124,7 +124,6 @@ void Pattern::init_(str pattern, bool fold, str sep)
         } else {
             this->_pieces.append(py::init(py::make<Piece>(), snakehead_pattern::LITERAL, c, none));
         }
-                SNK_DROP(c);
     }
 }
 
@@ -199,7 +198,7 @@ Piece* _set(str stuff)
 
     std::uint64_t chars_room = 0;
             SNK_ROOTS_IN(py::ctx(), stuff, (str) chars, (list<std::pair<str, str>>) ranges,
-                    (list<str>) chunks, (Int) i, (Int) k, (str) item_1, (str) item_2, (str) item_3,
+                    (list<str>) chunks, (Int) i, (Int) k, (str) item_1,
                     (py::RangeLoop<true>) k_range_1, (str) chunk);
     bool negated = stuff.slice(0, 1) == "!";
     if (negated) {
@@ -235,9 +234,9 @@ Piece* _set(str stuff)
             //          chunks[k - 1] = chunks[k - 1][:-1] + chunks[k][1:]
             //          del chunks[k]
             str item_2{};
-            SNK_REQUIRE(chunks.unchecked(k.value() - 1).item(-1, item_2), 72);  SNK_KEEP(item_2);
+            SNK_REQUIRE(chunks.unchecked(k.value() - 1).item(-1, item_2), 72);
             str item_3{};
-            SNK_REQUIRE(chunks.unchecked(k.value()).item(0, item_3), 72);  SNK_KEEP(item_3);
+            SNK_REQUIRE(chunks.unchecked(k.value()).item(0, item_3), 72);
             if (item_2 > item_3) {
                 chunks.set_unchecked(k.value() - 1,
                         chunks.unchecked(k.value() - 1).slice(0, -1) +
@@ -245,7 +244,6 @@ Piece* _set(str stuff)
                         py::int_constant<std::int64_t{9223372036854775807}>()));
                 chunks.erase(k);  SNK_CHECK(74);
             }
-                    SNK_DROP(item_2, item_3);
         }
         Int k_from_1 = Int(0);
         Int k_to_1 = py::len(chunks);

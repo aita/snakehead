@@ -72,7 +72,7 @@ bool Key::eq_(Key* other)
     // L28: if len(SHARES) > 0:
     //          HELD.append(SHARES.pop())
     Int tmp_1 = py::len(py::load_global(threads_twice::SHARES));  SNK_CHECK(28);
-            SNK_ROOTS(this, other, tmp_1, (dict<Key*, Value*>) tmp_2);
+            SNK_ROOTS(this, other, (dict<Key*, Value*>) tmp_2);
     if (tmp_1 > 0) {
         // L29: HELD.append(SHARES.pop())
         dict<Key*, Value*> tmp_2 = py::load_global(threads_twice::SHARES).pop();
@@ -138,8 +138,8 @@ Int joined(list<str> words, Int rounds)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS(words, bad, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1,
-                    (str) text, (list<str>) tmp_1, (str) part, (list<str>) tmp_2);
+            SNK_ROOTS(words, bad, (py::RangeLoop<true>) _range_1, (Int) _big_1, (str) text,
+                    (list<str>) tmp_1, (str) part, (list<str>) tmp_2);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                 SNK_KEEP(_range_1); SNK_GC();
@@ -206,7 +206,7 @@ Int extremes(list<Int> nums, Int rounds)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS(nums, bad, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1);
+            SNK_ROOTS(nums, bad, (py::RangeLoop<true>) _range_1, (Int) _big_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                 SNK_KEEP(_range_1); SNK_GC();
@@ -366,14 +366,14 @@ Int collected(list<Int> nums, list<double> floats, Int rounds)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS(nums, floats, bad, _from_1, _to_1, (py::RangeLoop<true>) _range_1,
-                    (Int) _big_1, (Int) n, (set<Int>) tmp_1, (set<Int>) tmp_2,
-                    (py::shadow::ErasedWide) held, (Int) n_item_2, (Iterator<Int>*) generator_3,
-                    (std::pair<Int, Int>) item104_12, (Iterator<std::pair<Int, Int>>*) generator_4,
-                    (py::shadow::ErasedWide) held_2, (Int) item_1, (set<Int>) tmp_6,
-                    (set<Int>) tmp_7, (py::shadow::ErasedWide) held_3, (Int) n_item_1,
-                    (Iterator<Int>*) generator_1, (Iterator<std::pair<Int, Int>>*) generator_2,
-                    (py::shadow::ErasedWide) held_4, (Int) item_2);
+            SNK_ROOTS(nums, floats, bad, (py::RangeLoop<true>) _range_1, (Int) _big_1, (Int) n,
+                    (set<Int>) tmp_1, (set<Int>) tmp_2, (py::shadow::ErasedWide) held,
+                    (Int) n_item_2, (Iterator<Int>*) generator_3, (std::pair<Int, Int>) item104_12,
+                    (Iterator<std::pair<Int, Int>>*) generator_4, (py::shadow::ErasedWide) held_2,
+                    (Int) item_1, (set<Int>) tmp_6, (set<Int>) tmp_7,
+                    (py::shadow::ErasedWide) held_3, (Int) n_item_1, (Iterator<Int>*) generator_1,
+                    (Iterator<std::pair<Int, Int>>*) generator_2, (py::shadow::ErasedWide) held_4,
+                    (Int) item_2);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                 SNK_KEEP(_range_1); SNK_GC();
@@ -547,8 +547,8 @@ void grow(Box* box, Int n)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS(box, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1,
-                    (bytearray) old_2, (bytearray) old_1);
+            SNK_ROOTS(box, (py::RangeLoop<true>) _range_1, (Int) _big_1, (bytearray) old_2,
+                    (bytearray) old_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                 SNK_KEEP(_range_1); SNK_GC();
@@ -587,8 +587,8 @@ void grow_global(Int n)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS(_from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1,
-                    (bytearray) old_2, (bytearray) old_1);
+            SNK_ROOTS((py::RangeLoop<true>) _range_1, (Int) _big_1, (bytearray) old_2,
+                    (bytearray) old_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                 SNK_KEEP(_range_1); SNK_GC();
@@ -629,7 +629,7 @@ void take_out(list<Key*> xs, Int n)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS(xs, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1);
+            SNK_ROOTS(xs, (py::RangeLoop<true>) _range_1, (Int) _big_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                 SNK_KEEP(_range_1); SNK_GC();

@@ -204,7 +204,7 @@ void main()
             (tuple_of<Int>) held83_2, (Int) pop_2, (Int) total_2, (list<str>) held84,
             (str) held84_2, (Row*) row, (tuple_of<str>) held85, (str) grow_7, (str) with_1,
             (str) grow_8, (Row*) row_1, (Wide*) wide_1, (list<str>) snk_u, (tuple_of<str>) held90,
-            (str) grow_9, (str) join_6, (tuple_of<str>) held91, (str) grow_10, (str) join_7);
+            (str) grow_9, (tuple_of<str>) held91, (str) grow_10, (str) join_7);
 
     py::stack<Row> row_obj;  SNK_KEEP(row_obj);
     py::stack<Row> row_obj_1;  SNK_KEEP(row_obj_1);
@@ -307,7 +307,7 @@ void main()
             tuple_of<str> held90 = tuple_of<str>::of(py::spread(names));  SNK_KEEP(held90);
             str grow_9 = star_args_order::grow(names, py::to_str(Int(i)));  SNK_KEEP(grow_9);
             str join_6 = star_args_order::join(tuple_of<str>::of(py::spread(held90), grow_9));
-                    SNK_KEEP(join_6); SNK_DROP(grow_9, held90); SNK_CHECK(90);
+                    SNK_DROP(grow_9, held90); SNK_CHECK(90);
             if (py::len(join_6) > 40) {
                 // L91: print(i, join(*names, grow(names, "m")).count("m"))
                 tuple_of<str> held91 = tuple_of<str>::of(py::spread(names));  SNK_KEEP(held91);
@@ -316,7 +316,6 @@ void main()
                         SNK_KEEP(join_7); SNK_DROP(grow_10, held91); SNK_CHECK(91);
                 py::print(i, join_7.count("m"));  SNK_DROP(join_7); SNK_CHECK(91);
             }
-                    SNK_DROP(join_6);
         }
     }
 }

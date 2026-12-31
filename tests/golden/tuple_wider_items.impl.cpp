@@ -206,7 +206,7 @@ Int some(Optional<tuple_of<Optional<Int>>> t)
     } else {
         std::int64_t sum_of_comp = 0;
         {
-            auto held = *t;  SNK_GC_WITH(t, value_1, held);
+            auto held = *t;  SNK_GC_WITH(t, held);
             for (Optional<Int> x : held) {  SNK_POLL(63);
                 if (x != none) {
                     sum_of_comp += 1;

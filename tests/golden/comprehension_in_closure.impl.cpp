@@ -186,7 +186,7 @@ Int k(list<list<Int>> d)
 {
     SNK_DEF("k", 35, Int);
     SNK_ROOTS(d, (py::stack<py::fn_object<fn<list<Int>()>, g_closure_4>>) g_frame,
-            (fn<list<Int>()>) g, (Int) sum_of_comp, (list<Int>) e_2, (Int) v_2, (Int) x,
+            (fn<list<Int>()>) g, (Int) sum_of_comp, (list<Int>) e_2, (Int) x,
             (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (list<Int>) result_1,
             (Int) tmp_1, (Int) max_of_comp, (py::shadow::ErasedWide) held_3, (Int) v_3);
 
@@ -199,8 +199,7 @@ Int k(list<list<Int>> d)
     for (list<Int> e_2 : d) {  SNK_KEEP(e_2); SNK_GC_POLL(39);
 
 
-        for (Int v_2 : e_2) {  SNK_KEEP(v_2); SNK_POLL(39);
-
+        for (Int v_2 : e_2) {  SNK_POLL(39);
 
             sum_of_comp += v_2;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
         }
@@ -339,12 +338,11 @@ Int g_closure_8::operator()()
 
     // L65: t = sum(v for e in d for v in e)
     Int sum_of_comp = 0;
-            SNK_ROOTS(sum_of_comp, (list<Int>) e, (Int) v_2, (Int) t, (Int) len_of_comp,
-                    (list<Int>) e_2, (set<Int>) comp, (list<Int>) e_3, (Int) v_4, (Int) tmp_1,
-                    (dict<Int, Int>) comp_2, (list<Int>) item_1, (Int) v_5, (list<Int>) item_2,
-                    (Int) v);
+            SNK_ROOTS(sum_of_comp, (list<Int>) e, (Int) t, (Int) len_of_comp, (list<Int>) e_2,
+                    (set<Int>) comp, (list<Int>) e_3, (Int) v_4, (Int) tmp_1,
+                    (dict<Int, Int>) comp_2, (list<Int>) item_1, (Int) v_5, (list<Int>) item_2);
     for (list<Int> e : d) {  SNK_KEEP(e); SNK_GC_POLL(65);
-        for (Int v_2 : e) {  SNK_KEEP(v_2); SNK_POLL(65);
+        for (Int v_2 : e) {  SNK_POLL(65);
             sum_of_comp += v_2;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
         }
     }
@@ -382,7 +380,7 @@ Int g_closure_8::operator()()
     //          t += v
     list<Int> item_2 = py::unfilled<list<Int>>();
     SNK_REQUIRE(d.item(0, item_2), 67);  SNK_KEEP(item_2);
-    for (Int v : item_2) {  SNK_KEEP(v); SNK_POLL(67);
+    for (Int v : item_2) {  SNK_POLL(67);
         t += v;  SNK_KEEP(t); SNK_GC_BIG(t);
     }
     return t;

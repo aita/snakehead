@@ -51,7 +51,7 @@ void Worker::run()
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(this, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(this, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -108,12 +108,12 @@ Int deep(Int n)
     SNK_DEF_RECURSIVE("deep", 24, Int);
 
     // L25: return 0 if n == 0 else 1 + deep(n - 1)
-    Int value_1;  SNK_ROOTS(n, value_1, (Int) deep_1);
+    Int value_1;  SNK_ROOTS(n, (Int) deep_1);
     if (n == 0) {
-        value_1 = Int(0);  SNK_KEEP(value_1);
+        value_1 = Int(0);
     } else {
         Int deep_1 = threads_errors::deep(n - 1);  SNK_KEEP(deep_1); SNK_CHECK_GC(25);
-        value_1 = 1 + deep_1;  SNK_KEEP(value_1);
+        value_1 = 1 + deep_1;
     }
     return value_1;
 }

@@ -37,17 +37,17 @@ SNK_SMALL Any either(Any a, Any b)
 // L17: def of(t, *args):
 SNK_SMALL Any of(Any t, tuple_of<Any> _dyn_args)
 {
-    SNK_DEF("of", 17, Any);  SNK_ROOTS(t, (Any) args, (Int) tmp_1, (Any) value_1, (Any) tmp_2);
+    SNK_DEF("of", 17, Any);  SNK_ROOTS(t, (Any) args, (Any) tmp_2);
 
     Any args = py::box(_dyn_args);  SNK_KEEP(args); SNK_GC();
     // L18: return t[args if len(args) != 1 else args[0]]
-    Int tmp_1 = py::dyn::len(args);  SNK_KEEP(tmp_1); SNK_CHECK(18);
-    Any value_1;  SNK_KEEP(value_1);
+    Int tmp_1 = py::dyn::len(args);  SNK_CHECK(18);
+    Any value_1;
     if (tmp_1 != 1) {
-        value_1 = args;  SNK_KEEP(value_1);
+        value_1 = args;
     } else {
         Any tmp_2 = py::dyn::getitem(args, py::box(Int(0)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(18);
-        value_1 = tmp_2;  SNK_KEEP(value_1); SNK_DROP(tmp_2);
+        value_1 = tmp_2;  SNK_DROP(tmp_2);
     }
             SNK_DROP(args);
     Any tmp_3 = py::dyn::getitem(t, value_1);  SNK_CHECK(18);

@@ -118,7 +118,7 @@ void fill(dict<str, Int> d, Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(d, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(d, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -161,7 +161,7 @@ void grow(set<Int> s, Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(s, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(s, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -236,11 +236,10 @@ Int depth(dict<str, dict<str, Int>> d)
     SNK_DEF("depth", 62, Int);
 
     // L63: return sum(len(v) for v in d.values())
-    Int sum_of_comp = 0;
-            SNK_ROOTS(d, sum_of_comp, (py::shadow::ErasedWide) held, (dict<str, Int>) v);
+    Int sum_of_comp = 0;  SNK_ROOTS(d, sum_of_comp, (py::shadow::ErasedWide) held);
     {
         auto&& held = d.values();  SNK_KEEP(held); SNK_GC();
-        for (dict<str, Int> v : held) {  SNK_KEEP(v); SNK_POLL(63);
+        for (dict<str, Int> v : held) {  SNK_POLL(63);
             sum_of_comp += py::len(v);  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
         }
     }

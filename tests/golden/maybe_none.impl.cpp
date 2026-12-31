@@ -123,12 +123,12 @@ SNK_SMALL Optional<str> text(Int x)
     SNK_DEF("text", 24, Optional<str>);
 
     // L25: return None if x < 0 else "text" + str(x)
-    Optional<str> value_1;  SNK_ROOTS(x, value_1, (str) value_2);
+    Optional<str> value_1;  SNK_ROOTS((str) value_2);
     if (x < 0) {
-        value_1 = Optional<str>{py::nothing};  SNK_KEEP(value_1);
+        value_1 = Optional<str>{py::nothing};
     } else {
         str value_2 = py::format("text", x);  SNK_KEEP(value_2); SNK_CHECK_GC(25);
-        value_1 = Optional<str>{py::some, value_2};  SNK_KEEP(value_1);
+        value_1 = Optional<str>{py::some, value_2};
     }
     return value_1;
 }
@@ -144,15 +144,15 @@ SNK_SMALL Optional<Int> number(Int x)
 // L32: def node(x: int) -> Node | Any:
 SNK_SMALL Node* node(Int x)
 {
-    SNK_DEF("node", 32, Node*);  SNK_ROOTS(x, (Node*) value_1, (str) value_2);
+    SNK_DEF("node", 32, Node*);
 
     // L33: return None if x < 0 else Node("n" + str(x))
-    Node* value_1;
+    Node* value_1;  SNK_ROOTS((str) value_2);
     if (x < 0) {
-        value_1 = nullptr;  SNK_KEEP(value_1);
+        value_1 = nullptr;
     } else {
         str value_2 = py::format("n", x);  SNK_KEEP(value_2); SNK_CHECK_GC(33);
-        value_1 = py::init(py::make<Node>(), value_2);  SNK_KEEP(value_1);
+        value_1 = py::init(py::make<Node>(), value_2);
     }
     return value_1;
 }
@@ -167,7 +167,7 @@ SNK_SMALL Optional<list<str>> words(Int x)
     if (x < 0) {
         value_1 = Optional<list<str>>{py::nothing};
     } else {
-        list<str> value_2 = list<str>{"a", "b"} * x;  SNK_CHECK(37); SNK_GC_WITH(value_1, value_2);
+        list<str> value_2 = list<str>{"a", "b"} * x;  SNK_CHECK(37); SNK_GC_WITH(value_2);
         value_1 = Optional<list<str>>{py::some, value_2};
     }
     return value_1;
@@ -297,7 +297,7 @@ void errors(Int x)
     SNK_ROOTS(x, (Optional<str>) t, (Optional<Int>) n, (Int) value_2, (Optional<str>) text_1,
             (py::shadow::ErasedWide) held, (str) c, (Node*) node_1, (Node*) node_2, (Node*) node_3,
             (Optional<list<str>>) words_1, (Optional<list<str>>) words_2, (Int) snk_u, (str) tmp_5,
-            (str) tmp_6, (list<Int>) tmp_7, (Int) sum_of_comp, (Int) elt_from_1, (Int) elt_to_1,
+            (str) tmp_6, (list<Int>) tmp_7, (Int) sum_of_comp, (Int) elt_from_1,
             (py::RangeLoop<true>) elt_range_1, (Int) elt_big_1, (Int) lshift_1,
             (Optional<list<str>>) words_3, (dict<str, Int>) tmp_8, (str) print_arg1);
 
@@ -509,12 +509,12 @@ void errors(Int x)
                     Int elt_from_1 = Int(0);  SNK_KEEP(elt_from_1);
                     SNK_REQUIRE(py::not_none_or(n,
                             "'NoneType' object cannot be interpreted as an integer"), 168);
-                    Int elt_to_1 = py::not_none(n);  SNK_KEEP(elt_to_1);
+                    Int elt_to_1 = py::not_none(n);
                     std::int64_t elt_a_1 = 0;
                     std::int64_t elt_b_1 = 0;
                     bool elt_cut_1 = false;
                     py::range_bounds(elt_from_1, elt_to_1, 1, elt_a_1, elt_b_1, nullptr,
-                            &elt_cut_1);  SNK_KEEP(elt_from_1, elt_to_1);
+                            &elt_cut_1);  SNK_KEEP(elt_from_1);
                     if (elt_cut_1) {
                         py::RangeLoop<true> elt_range_1 =
                                 py::RangeLoop<true>(elt_from_1, elt_to_1, 1);

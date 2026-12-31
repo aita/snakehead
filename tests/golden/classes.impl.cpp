@@ -75,19 +75,18 @@ SNK_SMALL void Box::init_(Int size)
 void Shelf::init_(Int n)
 {
     SNK_DEF("__init__", 41, void);
-    SNK_ROOTS(this, n, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-            (list<Box*>) snk_u_1, (list<Box*>) snk_u);
+    SNK_ROOTS(this, n, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (list<Box*>) snk_u_1,
+            (list<Box*>) snk_u);
 
     this->boxes = py::stored<list<Box*>>(this, list<Box*>());  SNK_GC();
     // L43: for i in range(n):
     //          self.boxes.append(Box(i + 1))
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();

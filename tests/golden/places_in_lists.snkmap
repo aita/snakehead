@@ -51,9 +51,9 @@ f 87 132 27 near
 179 48 print()
 182 49 ys = [0, 1, 0, 0, 3, 0]
 184 50 print([near(ys, i, {2: 2, 4: 1, 1: 7}) for i in range(len(ys))])
-214 51 try:
-215 52 near(ys, 6, {})
-l 215 216
-218 54 print(e)
-l 217 220
-f 136 221 40 main
+213 51 try:
+214 52 near(ys, 6, {})
+l 214 215
+217 54 print(e)
+l 216 219
+f 136 220 40 main

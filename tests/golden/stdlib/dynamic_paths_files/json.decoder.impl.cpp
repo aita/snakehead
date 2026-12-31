@@ -961,7 +961,7 @@ Any _number(Any s, Any idx)
     Any real = py::dyn::unbound();
     Any at = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), s, idx, size, digits, pos, real, at, (Any) tmp_2, (Any) tmp_3,
-                    (Any) tmp_8, (Any) tmp_13, (Any) tmp_14, (str) tmp_26, (str) tmp_29);
+                    (Any) tmp_8, (Any) tmp_13, (Any) tmp_14);
     // L217: size = len(s)
     Int tmp_1 = py::dyn::len(s);  SNK_CHECK(217);
     size = py::box(tmp_1);  SNK_KEEP(size);
@@ -1062,7 +1062,7 @@ Any _number(Any s, Any idx)
     bool tmp_24 = py::dyn::lt(pos, size);  SNK_CHECK(235);
     if (tmp_24) {
         Any tmp_25 = py::dyn::getitem(s, pos);  SNK_CHECK(235);
-        str tmp_26 = py::dyn::str_to_find(tmp_25);  SNK_KEEP(tmp_26); SNK_CHECK(235);
+        str tmp_26 = py::dyn::str_to_find(tmp_25);  SNK_CHECK(235);
         if (py::text_has("eE", tmp_26)) {
             at = py::dyn::add(pos, py::box(Int(1)));  SNK_KEEP(at); SNK_CHECK(236);
             // L237: if at < size and s[at] in "+-":
@@ -1070,11 +1070,10 @@ Any _number(Any s, Any idx)
             bool tmp_27 = py::dyn::lt(at, size);  SNK_CHECK(237);
             if (tmp_27) {
                 Any tmp_28 = py::dyn::getitem(s, at);  SNK_CHECK(237);
-                str tmp_29 = py::dyn::str_to_find(tmp_28);  SNK_KEEP(tmp_29); SNK_CHECK(237);
+                str tmp_29 = py::dyn::str_to_find(tmp_28);  SNK_CHECK(237);
                 if (py::text_has("+-", tmp_29)) {
                     at = py::dyn::iadd(at, py::box(Int(1)));  SNK_KEEP(at); SNK_CHECK(238);
                 }
-                        SNK_DROP(tmp_29);
             }
             // L239: if at < size and s[at] in digits:
             //           real = True
@@ -1105,7 +1104,6 @@ Any _number(Any s, Any idx)
                 }
             }
         }
-                SNK_DROP(tmp_26);
     }
     return py::box(std::pair<Any, Any>{pos, real});
 }

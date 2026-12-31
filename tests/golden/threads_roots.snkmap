@@ -361,66 +361,66 @@ l 300 301
 304 147 return xs
 f 284 305 140 by_with
 309 150 def churn(n: int) -> None:
-315 152 b = Box()
-316 153 SHARED.append(b)
-319 154 for i in range(n):
-333 155 b.held = make(200, i)
-348 156 SHARED.clear()
-f 310 349 150 churn
-353 162 def held_up(started: Event, n: int) -> None:
-357 164 with GATE:
-360 165 started.set()
-361 166 churn(n)
-l 359 362
-364 164 with GATE:
-f 354 365 162 held_up
-368 169 def main() -> None:
-381 170 want = total(make(200, 7))
-383 171 waits = Waits()
-384 172 spins = Spins()
-385 173 above = Above()
-386 174 bad: list[str] = []
-387 175 for r in range(2):
-390 176 for which in range(10):
-393 177 fill()
-394 178 started = Event()
-398 179 t = Thread(target=held_up, args=(started, ROUNDS))
-405 180 t.start()
-406 181 started.wait()
-409 182 if which == 0:
-410 183 xs = by_acquire()
-411 184 elif which == 1:
-412 185 xs = by_method(waits)
-413 186 elif which == 2:
-414 187 xs = by_method(spins)
-415 188 elif which == 3:
-416 189 xs = by_method(above)
-417 190 elif which == 4:
-418 191 xs = by_property(spins)
-419 192 elif which == 5:
-420 193 xs = by_index(spins)
-421 194 elif which == 6:
-422 195 xs = by_truth(spins)
-423 196 elif which == 7:
-424 197 xs = by_contains(spins)
-425 198 elif which == 8:
-426 199 xs = by_join(t)
-428 201 xs = by_with()
-430 202 ys = make(200, 1000)
-431 203 got = total(xs)
-433 204 if got != want or len(ys) != 200:
-435 205 bad.append(f"round {r}, {which}: {got} for {want}")
-440 206 t.join()
-446 207 print(bad)
-f 369 447 169 main
-450 1 """A call that may stop the thread keeps the caller's references in its frame, whatever it is a call of
-456 20 GATE = Lock()
-459 21 AGAIN = RLock()
-462 22 ROUNDS = 12
-464 23 BOX = Box()
-467 24 EMPTY: list[Node] = []
-470 159 SHARED: list[Box] = []
-f 451 471 1 <module>
-475 1 """A call that may stop the thread keeps the caller's references in its frame, whatever it is a call of
-492 169 def main() -> None:
-497 211 main()
+314 152 b = Box()
+315 153 SHARED.append(b)
+318 154 for i in range(n):
+331 155 b.held = make(200, i)
+346 156 SHARED.clear()
+f 310 347 150 churn
+351 162 def held_up(started: Event, n: int) -> None:
+355 164 with GATE:
+358 165 started.set()
+359 166 churn(n)
+l 357 360
+362 164 with GATE:
+f 352 363 162 held_up
+366 169 def main() -> None:
+379 170 want = total(make(200, 7))
+381 171 waits = Waits()
+382 172 spins = Spins()
+383 173 above = Above()
+384 174 bad: list[str] = []
+385 175 for r in range(2):
+388 176 for which in range(10):
+391 177 fill()
+392 178 started = Event()
+396 179 t = Thread(target=held_up, args=(started, ROUNDS))
+403 180 t.start()
+404 181 started.wait()
+407 182 if which == 0:
+408 183 xs = by_acquire()
+409 184 elif which == 1:
+410 185 xs = by_method(waits)
+411 186 elif which == 2:
+412 187 xs = by_method(spins)
+413 188 elif which == 3:
+414 189 xs = by_method(above)
+415 190 elif which == 4:
+416 191 xs = by_property(spins)
+417 192 elif which == 5:
+418 193 xs = by_index(spins)
+419 194 elif which == 6:
+420 195 xs = by_truth(spins)
+421 196 elif which == 7:
+422 197 xs = by_contains(spins)
+423 198 elif which == 8:
+424 199 xs = by_join(t)
+426 201 xs = by_with()
+428 202 ys = make(200, 1000)
+429 203 got = total(xs)
+430 204 if got != want or len(ys) != 200:
+432 205 bad.append(f"round {r}, {which}: {got} for {want}")
+437 206 t.join()
+443 207 print(bad)
+f 367 444 169 main
+447 1 """A call that may stop the thread keeps the caller's references in its frame, whatever it is a call of
+453 20 GATE = Lock()
+456 21 AGAIN = RLock()
+459 22 ROUNDS = 12
+461 23 BOX = Box()
+464 24 EMPTY: list[Node] = []
+467 159 SHARED: list[Box] = []
+f 448 468 1 <module>
+472 1 """A call that may stop the thread keeps the caller's references in its frame, whatever it is a call of
+489 169 def main() -> None:
+494 211 main()

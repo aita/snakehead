@@ -212,8 +212,8 @@ Any _reduced(Any x, Any how)
     Any reductor = py::dyn::unbound();
     Any name = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), x, how, reductor, name, (Any) tmp_3, (Any) value_1, (Any) tmp_4,
-                    (Any) value_2, (Any) tmp_5, (Any) value_3, (Any) tmp_6, (Any) value_4,
-                    (Any) tmp_7, (str) tmp_8, (Any) tmp_9, (str) tmp_10, (str) tmp_11);
+                    (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (str) tmp_8, (Any) tmp_9, (str) tmp_10,
+                    (str) tmp_11);
     reductor = py::dyn::getattr_or(site_reduce_ex_2, x, Any());  SNK_KEEP(reductor); SNK_CHECK(104);
     if (!reductor.is_none()) {
         // L106: return reductor(4)
@@ -239,39 +239,39 @@ Any _reduced(Any x, Any how)
     } else {
         Any tmp_4 = py::dyn::getattr_or(site_setstate_2, x, Any());
                 SNK_KEEP(tmp_4); SNK_CHECK(112);
-        Any value_2;  SNK_KEEP(value_2);
+        Any value_2;
         if (!
                 tmp_4.is_none()) {
-            value_2 = py::box(str("__setstate__"));  SNK_KEEP(value_2);
+            value_2 = py::box(str("__setstate__"));
         } else {
             Any tmp_5 = py::dyn::getattr_or(site_getnewargs_2, x, Any());
                     SNK_KEEP(tmp_5); SNK_CHECK(113);
-            Any value_3;  SNK_KEEP(value_3);
+            Any value_3;
             if (!
                     tmp_5.is_none()) {
-                value_3 = py::box(str("__getnewargs__"));  SNK_KEEP(value_3);
+                value_3 = py::box(str("__getnewargs__"));
             } else {
                 Any tmp_6 = py::dyn::getattr_or(site_getnewargs_ex_2, x, Any());
                         SNK_KEEP(tmp_6); SNK_CHECK(114);
-                Any value_4;  SNK_KEEP(value_4);
+                Any value_4;
                 if (!
                         tmp_6.is_none()) {
-                    value_4 = py::box(str("__getnewargs_ex__"));  SNK_KEEP(value_4);
+                    value_4 = py::box(str("__getnewargs_ex__"));
                 } else {
                     Any tmp_7 = py::dyn::getattr_or(site_getinitargs_2, x, Any());
                             SNK_KEEP(tmp_7); SNK_CHECK(115);
                     value_4 = !
                             tmp_7.is_none() ? py::box(str("__getinitargs__")) : Any();
-                            SNK_KEEP(value_4); SNK_DROP(tmp_7);
+                            SNK_DROP(tmp_7);
                 }
                         SNK_DROP(tmp_6);
-                value_3 = value_4;  SNK_KEEP(value_3); SNK_DROP(value_4);
+                value_3 = value_4;
             }
                     SNK_DROP(tmp_5);
-            value_2 = value_3;  SNK_KEEP(value_2); SNK_DROP(value_3);
+            value_2 = value_3;
         }
                 SNK_DROP(tmp_4);
-        value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
+        value_1 = value_2;  SNK_KEEP(value_1);
     }
     name = value_1;  SNK_KEEP(name);
     if (!name.is_none()) {
@@ -571,8 +571,7 @@ Any _deepcopy_list(Any x, Any memo)
     Any a = py::dyn::unbound();
     Any cls = py::dyn::unbound();
     list<Any> y;
-            SNK_ROOTS(x, memo, a, cls, y, (Any) snk_u, (Any) _dyn_a_189_4, (py::dyn::Loop) loop_1,
-                    (Any) value_1);
+            SNK_ROOTS(x, memo, a, cls, y, (Any) snk_u, (Any) _dyn_a_189_4, (py::dyn::Loop) loop_1);
     // L188: memo[id(x)] = y
     Any snk_u = py::box(y);  SNK_KEEP(snk_u); SNK_GC();
     Any tmp_1 = py::dyn::id_of(x);  SNK_CHECK(188);
@@ -607,14 +606,14 @@ Any _deepcopy_list(Any x, Any memo)
         if (!or_1) {
             or_1 = a.is_none();
         }
-        Any value_1;  SNK_KEEP(value_1);
+        Any value_1;
         if (or_1) {
-            value_1 = a;  SNK_KEEP(value_1);
+            value_1 = a;
         } else {
             Any _deepcopy_1 = copy::_deepcopy(a, memo);  SNK_CHECK(192);
-            value_1 = _deepcopy_1;  SNK_KEEP(value_1);
+            value_1 = _deepcopy_1;
         }
-        y.append(value_1);  SNK_DROP(value_1); SNK_CHECK(192);
+        y.append(value_1);  SNK_CHECK(192);
     }
             SNK_KEEP(_dyn_a_189_4); SNK_DROP(loop_1); SNK_CHECK_GC(189);
     return py::box(y);

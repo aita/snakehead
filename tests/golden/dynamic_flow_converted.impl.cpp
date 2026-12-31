@@ -144,7 +144,7 @@ Any chain(list<Int> items)
 
     static constinit const py::dyn::Site site_next_1{"next"};
             SNK_ROOTS(items, (Any) head, (Int) counted67_16, (py::shadow::ErasedWide) held,
-                    (Any) value_1, (Any) node);
+                    (Any) node);
     Any head = Any();  SNK_KEEP(head); SNK_GC();
     std::int64_t count67_16 = 0;
     for (Int counted67_16 : items) {  SNK_KEEP(counted67_16); SNK_GC_POLL(67);
@@ -152,15 +152,15 @@ Any chain(list<Int> items)
         auto& [i, x] = held;
         count67_16 += 1;
         // L68: node = Leaf(i, x) if i % 2 else Node(i, x)
-        Any value_1;  SNK_KEEP(value_1);
+        Any value_1;
         if (py::mod64(i.value(), 2) != 0) {
             Leaf* leaf_1 = py::init(py::make<Leaf>(), py::box(i), py::box(x));  SNK_CHECK(68);
-            value_1 = py::box(leaf_1);  SNK_KEEP(value_1);
+            value_1 = py::box(leaf_1);
         } else {
             Node* node_1 = py::init(py::make<Node>(), py::box(i), py::box(x));  SNK_CHECK(68);
-            value_1 = py::box(node_1);  SNK_KEEP(value_1);
+            value_1 = py::box(node_1);
         }
-        Any node = value_1;  SNK_KEEP(node); SNK_DROP(value_1);
+        Any node = value_1;  SNK_KEEP(node);
         static_cast<void>(py::dyn::is_a<Node>(node)
                 ? static_cast<void>(py::dyn::as_a<Node>(node)->next =
                 py::stored<Any>(py::dyn::as_a<Node>(node), head))

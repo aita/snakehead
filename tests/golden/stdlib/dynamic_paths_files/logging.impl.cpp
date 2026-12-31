@@ -733,8 +733,8 @@ void Logger::handle(Any record)
     Any found = py::dyn::unbound();
     Any hdlr = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, record, found, hdlr, (Any) c, (Any) _dyn_hdlr_274_12,
-                    (Any) tmp_2, (py::dyn::Loop) loop_1, (Any) tmp_3, (Any) tmp_4, (Any) value_1,
-                    (Any) tmp_10, (Any) tmp_12, (Any) value_2, (Any) snk_u);
+                    (Any) tmp_2, (py::dyn::Loop) loop_1, (Any) tmp_3, (Any) tmp_4, (Any) tmp_10,
+                    (Any) tmp_12, (Any) snk_u);
     // L269: if self.disabled:
     //           return
     bool tmp_1 = py::dyn::truth(this->disabled);  SNK_CHECK(269);
@@ -779,15 +779,15 @@ void Logger::handle(Any record)
         Any tmp_6 = py::dyn::is_exactly<Logger>(c) ? py::dyn::as_a<Logger>(c)->propagate
                 : py::dyn::getattr(site_propagate_1, c);  SNK_CHECK(278);
         bool tmp_7 = py::dyn::truth(tmp_6);  SNK_CHECK(278);
-        Any value_1;  SNK_KEEP(value_1);
+        Any value_1;
         if (tmp_7) {
             Any tmp_8 = py::dyn::is_exactly<Logger>(c) ? py::dyn::as_a<Logger>(c)->parent
                     : py::dyn::getattr(site_parent_1, c);  SNK_CHECK(278);
-            value_1 = tmp_8;  SNK_KEEP(value_1);
+            value_1 = tmp_8;
         } else {
-            value_1 = Any();  SNK_KEEP(value_1);
+            value_1 = Any();
         }
-        c = value_1;  SNK_KEEP(c); SNK_DROP(value_1);
+        c = value_1;  SNK_KEEP(c);
     }
     // L280: if found == 0 and record.levelno >= WARNING:
     //           print(record.getMessage() + ("\n" + record.exc_text if record.exc_text else ""),
@@ -810,18 +810,18 @@ void Logger::handle(Any record)
                     ? py::dyn::as_a<LogRecord>(record)->exc_text
                     : py::dyn::getattr(site_exc_text_1, record);  SNK_CHECK(281);
             bool tmp_14 = py::dyn::truth(tmp_13);  SNK_CHECK(281);
-            Any value_2;  SNK_KEEP(value_2);
+            Any value_2;
             if (tmp_14) {
                 Any snk_u = py::box(str("\n"));  SNK_KEEP(snk_u);
                 Any tmp_15 = py::dyn::is_exactly<LogRecord>(record)
                         ? py::dyn::as_a<LogRecord>(record)->exc_text
                         : py::dyn::getattr(site_exc_text_2, record);  SNK_CHECK(281);
                 Any tmp_16 = py::dyn::add(snk_u, tmp_15);  SNK_DROP(snk_u); SNK_CHECK(281);
-                value_2 = tmp_16;  SNK_KEEP(value_2);
+                value_2 = tmp_16;
             } else {
-                value_2 = py::box(str(""));  SNK_KEEP(value_2);
+                value_2 = py::box(str(""));
             }
-            Any tmp_17 = py::dyn::add(tmp_12, value_2);  SNK_DROP(tmp_12, value_2); SNK_CHECK(281);
+            Any tmp_17 = py::dyn::add(tmp_12, value_2);  SNK_DROP(tmp_12); SNK_CHECK(281);
             py::print_stderr(tmp_17);
         }
     }
@@ -1071,8 +1071,7 @@ Logger* getLogger(Optional<str> name)
     bool or_1 = name == none;
             SNK_ROOTS_IN(py::ctx(), name, logger, i, above, prefix, other, child, (Any) snk_u,
                     (Any) item_1, (Logger*) logger_1, (str) part_sliced, (Int) value_1, (str) tmp_9,
-                    (Any) item_2, (py::shadow::ErasedWide) held, (str) _dyn_other_349_4,
-                    (Any) tmp_19);
+                    (Any) item_2, (py::shadow::ErasedWide) held, (Any) tmp_19);
     if (!or_1) {
         or_1 = *name == "";
     }
@@ -1182,7 +1181,7 @@ Logger* getLogger(Optional<str> name)
             "name '_loggers' is not defined"), 349);
     {
         auto&& held = logging::_loggers;  SNK_KEEP(held);
-        for (str _dyn_other_349_4 : held) {  SNK_KEEP(_dyn_other_349_4);
+        for (str _dyn_other_349_4 : held) {
             other = py::box(_dyn_other_349_4);  SNK_KEEP(other);
             // L350: child = _loggers[other]
             SNK_REQUIRE(py::var_is_set(logging::snk_h_set_Zuloggers, py::FaultKind::NameError,

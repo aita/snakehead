@@ -80,8 +80,8 @@ void write(Int rounds)
             (list<Int>) comp_2, (list<Int>) big, (list<double>) comp_3, (list<double>) floats,
             (list<str>) comp_4, (list<str>) texts, (list<Node*>) comp_5, (list<Node*>) nodes,
             (list<std::pair<Int, Int>>) comp_6, (list<std::pair<Int, Int>>) pairs,
-            (list<list<Int>>) comp_7, (list<list<Int>>) inner, (Random*) r, (Int) k_from_1,
-            (Int) k_to_1, (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (list<Node*>) snk_u_1,
+            (list<list<Int>>) comp_7, (list<list<Int>>) inner, (Random*) r,
+            (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (list<Node*>) snk_u_1,
             (list<Node*>) comp_8, (list<Int>) comp_9, (list<Node*>) snk_u);
 
     py::stack<Random> random_obj;  SNK_KEEP(random_obj);
@@ -147,13 +147,12 @@ void write(Int rounds)
     //              ALL.nodes.sort(key=lambda n: -n.v)
     //              nodes = [Node(i + k) for i in range(50)]
     //              big = [BIG + 7 * (i + k) for i in range(50)]
-    Int k_from_1 = Int(0);  SNK_KEEP(k_from_1);
-    Int k_to_1 = rounds;  SNK_KEEP(k_to_1); SNK_DROP(rounds);
+    Int k_from_1 = Int(0);
+    Int k_to_1 = rounds;  SNK_DROP(rounds);
     std::int64_t k_a_1 = 0;
     std::int64_t k_b_1 = 0;
     bool k_cut_1 = false;
     py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-            SNK_KEEP(k_from_1, k_to_1);
     if (k_cut_1) {
         py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
                 SNK_KEEP(k_range_1); SNK_GC();
@@ -261,9 +260,10 @@ void read(Int seed, list<str> bad)
 {
     SNK_DEF("read", 109, void);
     SNK_ROOTS(seed, bad, (py::stack<Random>) random_obj, (Random*) r, (Int) reads, (Node*) n,
-            (Int) i, (str) item_4, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
-            (Node*) n_item_1, (py::shadow::ErasedWide) held_3, (Int) b, (Int) count146_24,
-            (py::shadow::ErasedWide) held_4, (str) counted146_24, (py::shadow::ErasedWide) held_5);
+            (Int) i, (str) item_4, (list<str>) a, (py::shadow::ErasedWide) held,
+            (py::shadow::ErasedWide) held_2, (Node*) n_item_1, (py::shadow::ErasedWide) held_3,
+            (Int) b, (Int) count146_24, (py::shadow::ErasedWide) held_4, (str) counted146_24,
+            (py::shadow::ErasedWide) held_5);
 
     py::stack<Random> random_obj;  SNK_KEEP(random_obj);
     Random* r = py::init(random_obj.make(), seed);  SNK_KEEP(r); SNK_DROP(seed); SNK_GC();
@@ -306,7 +306,7 @@ void read(Int seed, list<str> bad)
             str item_4{};
             SNK_REQUIRE(py::load(py::load_global(threads_reads::ALL)->texts).item(i, item_4), 123);
                     SNK_KEEP(item_4);
-            list<str> a = item_4.split(":");  SNK_DROP(item_4); SNK_CHECK(123);
+            list<str> a = item_4.split(":");  SNK_KEEP(a); SNK_DROP(item_4); SNK_CHECK(123);
             // L124: if len(a) != 2 or a[0] != a[1]:
             //           bad.append("text")
             bool or_1 = py::len(a) != 2;
@@ -317,6 +317,7 @@ void read(Int seed, list<str> bad)
                 SNK_REQUIRE(a.item(1, item_6), 124);
                 or_1 = item_5 != item_6;
             }
+                    SNK_DROP(a);
             if (or_1) {
                 bad.append("text", py::Asked{bad_own_1});
             }

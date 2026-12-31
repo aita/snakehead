@@ -32,8 +32,8 @@ constexpr const char* snk_file_ = "lines_of_operations.py";
 void fails(Int k, Int big, Int zero, list<Int> xs, str s)
 {
     SNK_DEF("fails", 6, void);
-    SNK_ROOTS(k, big, zero, xs, s, (Int) tmp_1, (str) value_1, (str) tmp_2, (Int) tmp_3,
-            (Int) item_1, (Int) lshift_1, (Int) floordiv_1, (Int) mod_1);
+    SNK_ROOTS(big, s, (Int) tmp_1, (str) value_1, (str) tmp_2, (Int) tmp_3, (Int) item_1,
+            (Int) lshift_1, (Int) floordiv_1, (Int) mod_1);
 
     if (k == 0) {
         // L8: print("a" + s +

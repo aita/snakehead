@@ -144,11 +144,11 @@ void main()
 {
     SNK_DEF("main", 53, void);
     SNK_ROOTS((py::stack<Box>) box_obj, (Box*) b, (list<Int>) lines_1, (list<Int>) lines_2,
-            (list<Int>) lines_3, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
-            (Int) i_big_1, (list<Int>) lines_4, (list<Int>) lines_5, (list<Int>) lines_6,
-            (BaseException*) ctx, (list<Int>) lines_7, (fn<Int(Int)>) f, (list<Int>) lines_8,
-            (list<Int>) xs, (py::shadow::ErasedWide) held, (Int) k, (list<Int>) lines_9,
-            (ValueError*) e2, (list<Int>) lines_10, (list<Int>) lines_11);
+            (list<Int>) lines_3, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+            (list<Int>) lines_4, (list<Int>) lines_5, (list<Int>) lines_6, (BaseException*) ctx,
+            (list<Int>) lines_7, (fn<Int(Int)>) f, (list<Int>) lines_8, (list<Int>) xs,
+            (py::shadow::ErasedWide) held, (Int) k, (list<Int>) lines_9, (ValueError*) e2,
+            (list<Int>) lines_10, (list<Int>) lines_11);
 
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
     Box* b = py::init(box_obj.make(), 1);  SNK_KEEP(b); SNK_GC();
@@ -193,15 +193,14 @@ void main()
     SNK_TRY {
         // L70: for i in range(10 // 0):
         //          print(i)
-        Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
+        Int i_from_1 = Int(0);
         Int floordiv_1{};
         SNK_REQUIRE(py::floordiv(Int(10), Int(0), floordiv_1), 70);
-        Int i_to_1 = floordiv_1;  SNK_KEEP(i_to_1);
+        Int i_to_1 = floordiv_1;
         std::int64_t i_a_1 = 0;
         std::int64_t i_b_1 = 0;
         bool i_cut_1 = false;
         py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                SNK_KEEP(i_from_1, i_to_1);
         if (i_cut_1) {
             py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                     SNK_KEEP(i_range_1); SNK_GC();

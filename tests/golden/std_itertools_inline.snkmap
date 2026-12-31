@@ -127,8 +127,8 @@ file itertools.cppm ../../stdlib/itertools.py
 1317 516 return _permutations(pool, k)
 1324 549 def combinations[T](iterable: Iterable[T], r: int) -> Iterator[tuple[T, ...]]:
 1330 554 if _size(r) < 0:
-1335 555 raise ValueError("r must be non-negative")
-1338 556 return _combinations([x for x in iterable], r)
+1334 555 raise ValueError("r must be non-negative")
+1337 556 return _combinations([x for x in iterable], r)
 file itertools.impl.cpp ../../stdlib/itertools.py
 61 70 n = start
 62 71 while True:

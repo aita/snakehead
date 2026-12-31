@@ -235,8 +235,8 @@ void main()
             (Drone*) t, (Drone*) tmp_10, (Int) tmp_11, (Drone*) base, (list<bool>) comp_2,
             (py::shadow::ErasedWide) held_2, (str) n_2, (Any) rk, (Secret*) sc, (list<bool>) comp_3,
             (py::shadow::ErasedWide) held_3, (str) n_3, (Any) pin, (Int) tmp_16, (list<Int>) xs,
-            (Int) total, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
-            (Int) i_big_1, (Any) cargo, (list<Any>) tmp_17);
+            (Int) total, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) cargo,
+            (list<Any>) tmp_17);
 
     Drone* d = py::init(py::make<Drone>(), 100.0, "drone", 3, Team::RED,
             static_cast<std::int32_t>(5), list<Any>());  SNK_KEEP(d); SNK_GC();
@@ -396,13 +396,12 @@ void main()
     // L162: for i in range(len(xs)):
     //           setattr(d, key, xs[i])
     //           total += xs[i] + d.hp
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = py::len(xs);  SNK_KEEP(i_to_1);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = py::len(xs);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();

@@ -68,13 +68,13 @@ SNK_SMALL str pair_text(Pair* p)
     SNK_DEF("pair_text", 35, str);
 
     bool matched = false;
-    str r;  SNK_ROOTS(p, r, (Int) n, (str) value_1);
+    str r;  SNK_ROOTS(r, (str) value_1);
     if (p->left == 0) {
         r = p->right;  SNK_KEEP(r);
         return "zero " + r;
     } else {
         if (p->right == "x") {
-            Int n = p->left;  SNK_KEEP(n);
+            Int n = p->left;
             if (n > 5) {
                 matched = true;
                 // L40: return f"big x {n}"
@@ -87,7 +87,7 @@ SNK_SMALL str pair_text(Pair* p)
             return "other " + r;
         }
     }
-            SNK_DROP(p, r);
+            SNK_DROP(r);
     py::unreachable();  SNK_GC();
 }
 

@@ -194,21 +194,20 @@ void main()
     SNK_ROOTS_GROUPS(((py::stack<py::fn_object<fn<list<Int>(Int)>, lambda_closure_0>>) lambda_frame,
             (py::stack<Box>) box_obj, (list<Int>) xs, (list<Int>) comp, (Int) x_2,
             (Int) sum_of_comp, (Int) x_3, (Int) max_of_comp, (Int) x_4, (Int) min_of_comp,
-            (Int) x_5, (Int) item_of_comp_2, (list<Int>) comp_2, (Int) x_6, (set<Int>) comp_3,
-            (Int) x_7, (py::shadow::ErasedWide) held, (Int) elt, (py::shadow::ErasedWide) held_2,
-            (str) elt_2, (Int) x_14, (py::shadow::ErasedWide) held_3, (Int) y, (list<str>) comp_13,
-            (Int) x_15, (str) snk_u, (list<Int>) comp_14, (Int) x_16,
-            (dict<Int, list<Int>>) comp_15, (list<Int>) comp_16, (dict<Int, list<Int>>) d,
-            (dict<Int, Int>) comp_17, (py::shadow::ErasedWide) held_4,
-            (py::shadow::ErasedWide) held_5, (Int) n, (list<Int>) value_1, (list<Int>) comp_18,
-            (Int) x_18, (list<Int>) comp_19, (Int) x_19, (list<Int>) ys, (Int) noisy_5,
-            (py::shadow::ErasedWide) held_6, (Int) x_20, (set<Int>) comp_20, (Int) x_21,
-            (set<Int>) s, (list<Int>) snk_u_1, (Int) total, (list<list<Int>>) comp_22,
+            (Int) item_of_comp_2, (list<Int>) comp_2, (Int) x_6, (set<Int>) comp_3, (Int) x_7,
+            (py::shadow::ErasedWide) held, (Int) elt, (py::shadow::ErasedWide) held_2, (str) elt_2,
+            (Int) x_14, (py::shadow::ErasedWide) held_3, (Int) y, (list<str>) comp_13, (Int) x_15,
+            (str) snk_u, (list<Int>) comp_14, (Int) x_16, (dict<Int, list<Int>>) comp_15,
+            (list<Int>) comp_16, (dict<Int, list<Int>>) d, (dict<Int, Int>) comp_17,
+            (py::shadow::ErasedWide) held_4, (py::shadow::ErasedWide) held_5, (Int) n,
+            (list<Int>) comp_18, (Int) x_18, (list<Int>) comp_19, (Int) x_19, (list<Int>) ys,
+            (Int) noisy_5, (py::shadow::ErasedWide) held_6, (Int) x_20, (set<Int>) comp_20,
+            (Int) x_21, (set<Int>) s, (list<Int>) snk_u_1, (Int) total, (list<list<Int>>) comp_22,
             (list<Int>) comp_23, (list<Int>) row, (Int) sum_of_comp_3, (Int) v_3, (list<Int>) ws,
             (fn<list<Int>(Int)>) f, (list<Int>) result_1, (list<Int>) comp_25, (Int) g,
             (comprehensions::gen*) gen_1, (Box*) b, (list<Int>) big_1, (Int) count_1,
-            (list<Int>) comp_26), ((list<P*>) comp_27, (Int) x_25, (P*) p,
-            (list<list<Int>>) comp_28, (list<Int>) comp_29, (Int) sum_of_comp_4,
+            (list<Int>) comp_26, (list<P*>) comp_27, (Int) x_25),
+            ((P*) p, (list<list<Int>>) comp_28, (list<Int>) comp_29, (Int) sum_of_comp_4,
             (py::shadow::ErasedWide) held_7, (list<Int>) r_2, (list<Int>) comp_of, (Int) elt_3,
             (list<Iterator<Int>*>) comp_30, (py::shadow::ErasedWide) held_8, (list<Int>) w,
             (Iterator<Int>*) generator_1, (list<Int>) comp_of_2, (Int) elt_4,
@@ -264,7 +263,7 @@ void main()
     }
     Int min_of_comp = 0;  SNK_KEEP(min_of_comp);
     bool seen_of_comp_2 = false;
-    for (Int x_5 : xs) {  SNK_KEEP(x_5); SNK_POLL(48);
+    for (Int x_5 : xs) {  SNK_POLL(48);
         Int item_of_comp_2 = -x_5;  SNK_KEEP(item_of_comp_2); SNK_GC_BIG(item_of_comp_2);
         if (!seen_of_comp_2) {
             min_of_comp = item_of_comp_2;  SNK_KEEP(min_of_comp);
@@ -435,22 +434,22 @@ void main()
     }
     py::print(n);  SNK_CHECK_GC(61);
     // L62: ys = [x for x in xs] if n > 2 else [noisy(x) for x in xs]
-    list<Int> value_1 = py::unset<list<Int>>();  SNK_KEEP(value_1);
+    list<Int> value_1 = py::unset<list<Int>>();
     if (n > 2) {
         list<Int> comp_18;  SNK_KEEP(comp_18);
         for (Int x_18 : xs) {  SNK_KEEP(x_18); SNK_GC_POLL(62);
             comp_18.append(x_18);
         }
-        value_1 = comp_18;  SNK_KEEP(value_1); SNK_DROP(comp_18);
+        value_1 = comp_18;  SNK_DROP(comp_18);
     } else {
         list<Int> comp_19;  SNK_KEEP(comp_19);
         for (Int x_19 : xs) {  SNK_KEEP(x_19); SNK_GC_POLL(62);
             Int noisy_4 = comprehensions::noisy(x_19);  SNK_CHECK(62);
             comp_19.append(noisy_4);
         }
-        value_1 = comp_19;  SNK_KEEP(value_1); SNK_DROP(comp_19);
+        value_1 = comp_19;  SNK_DROP(comp_19);
     }
-    list<Int> ys = value_1;  SNK_KEEP(ys); SNK_DROP(value_1);
+    list<Int> ys = value_1;  SNK_KEEP(ys);
     // L63: print(ys, noisy(1) + len([noisy(x) for x in [7, 8]]))
     Int noisy_5 = comprehensions::noisy(1);  SNK_KEEP(noisy_5); SNK_CHECK(63);
     std::int64_t len_of_comp_2 = 0;

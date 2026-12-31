@@ -52,12 +52,12 @@ SNK_SMALL str show(C* c)
     SNK_DEF("show", 28, str);
 
     // L29: return "none" if c is None else str(c.k)
-    str value_1;  SNK_ROOTS(c, value_1, (str) tmp_1);
+    str value_1;  SNK_ROOTS(c, (str) tmp_1);
     if (c == none) {
-        value_1 = "none";  SNK_KEEP(value_1);
+        value_1 = "none";
     } else {
         str tmp_1 = py::to_str(c->k);  SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        value_1 = tmp_1;
     }
     return value_1;
 }

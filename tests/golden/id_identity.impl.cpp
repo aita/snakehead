@@ -68,8 +68,7 @@ void main()
             (Node*) c, (list<Int>) xs, (list<Int>) ys, (list<Int>) zs, (dict<str, Int>) d,
             (set<Int>) s, (bytearray) ba, (dict<Int, str>) seen, (str) item_1, (ValueError*) err,
             (list<Node*>) below, (list<Node*>) keep, (list<Int>) comp, (Node*) x, (list<Int>) ids,
-            (list<Node*>) comp_2, (Int) k_from_1, (Int) k_to_1, (py::RangeLoop<true>) k_range_1,
-            (Int) k_big_1, (set<Int>) tmp_3);
+            (list<Node*>) comp_2, (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (set<Int>) tmp_3);
 
     py::stack<Node> node_obj;  SNK_KEEP(node_obj);
     py::stack<Node> node_obj_1;  SNK_KEEP(node_obj_1);
@@ -131,13 +130,12 @@ void main()
     // L49: for k in range(len(keep)):
     //          if id(keep[k]) != ids[k]:
     //              same = False
-    Int k_from_1 = Int(0);  SNK_KEEP(k_from_1);
-    Int k_to_1 = py::len(keep);  SNK_KEEP(k_to_1);
+    Int k_from_1 = Int(0);
+    Int k_to_1 = py::len(keep);
     std::int64_t k_a_1 = 0;
     std::int64_t k_b_1 = 0;
     bool k_cut_1 = false;
     py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-            SNK_KEEP(k_from_1, k_to_1);
     if (k_cut_1) {
         py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
                 SNK_KEEP(k_range_1); SNK_GC();

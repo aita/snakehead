@@ -108,43 +108,43 @@ f 235 246 134 show
 254 140 bad = 0
 255 141 kept: list[Checked] = []
 269 142 for i in range(count):
-282 143 try:
-284 144 p: Checked = Picky(i)
-286 145 if i % 5 == 0:
-288 146 p = Lazy(i)
-291 147 made += 1
-292 148 if i % 997 == 0:
-293 149 kept.append(p)
-l 283 295
-296 151 bad += e.code % 7
-l 296 297
-304 143 try:
-306 144 p: Checked = Picky(i)
-308 145 if i % 5 == 0:
-310 146 p = Lazy(i)
-313 147 made += 1
-314 148 if i % 997 == 0:
-315 149 kept.append(p)
-l 305 317
-318 151 bad += e.code % 7
-l 318 319
-323 152 t = 0
-324 153 for p in kept:
-326 154 if isinstance(p, Lazy):
-327 155 t += len(p.mine)
-330 157 t += len(p.names) + len(p.tail)
-340 158 print(made, bad, len(kept), t)
-f 250 341 138 churn
-344 161 def main() -> None:
-379 162 h = Half(True)
-381 163 print(h.n, h.on)
-383 164 h.label = "late"
-385 165 print(show(h), Half(False).label)
-391 166 print(show(Matched("one")), Matched("two").n)
-401 167 print(show(Tried(4)), Tried(4).ok, Tried(-3).n, Tried(-3).ok)
-414 168 print(show(Within(3)), Within(3).extra)
-422 169 print(Holder("a", True).n, len(Holder(1, False).items), Holder[int](2, True).label)
-437 170 print(C(True).a, C(False).a, D().d, B().a)
-449 171 churn(30000)
-451 172 print(Half(True).label)
-f 345 455 161 main
+281 143 try:
+283 144 p: Checked = Picky(i)
+285 145 if i % 5 == 0:
+287 146 p = Lazy(i)
+290 147 made += 1
+291 148 if i % 997 == 0:
+292 149 kept.append(p)
+l 282 294
+295 151 bad += e.code % 7
+l 295 296
+303 143 try:
+305 144 p: Checked = Picky(i)
+307 145 if i % 5 == 0:
+309 146 p = Lazy(i)
+312 147 made += 1
+313 148 if i % 997 == 0:
+314 149 kept.append(p)
+l 304 316
+317 151 bad += e.code % 7
+l 317 318
+322 152 t = 0
+323 153 for p in kept:
+325 154 if isinstance(p, Lazy):
+326 155 t += len(p.mine)
+329 157 t += len(p.names) + len(p.tail)
+339 158 print(made, bad, len(kept), t)
+f 250 340 138 churn
+343 161 def main() -> None:
+378 162 h = Half(True)
+380 163 print(h.n, h.on)
+382 164 h.label = "late"
+384 165 print(show(h), Half(False).label)
+390 166 print(show(Matched("one")), Matched("two").n)
+400 167 print(show(Tried(4)), Tried(4).ok, Tried(-3).n, Tried(-3).ok)
+413 168 print(show(Within(3)), Within(3).extra)
+421 169 print(Holder("a", True).n, len(Holder(1, False).items), Holder[int](2, True).label)
+436 170 print(C(True).a, C(False).a, D().d, B().a)
+448 171 churn(30000)
+450 172 print(Half(True).label)
+f 344 454 161 main

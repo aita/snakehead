@@ -609,7 +609,7 @@ SNK_SMALL ::snk::contextlib::GeneratorContextManager_<str>* tag(str name)
 // L46: def risky(n: int) -> int:
 Int risky(Int n)
 {
-    SNK_DEF("risky", 46, Int);  SNK_ROOTS(n, (NotFound*) notfound_1);
+    SNK_DEF("risky", 46, Int);  SNK_ROOTS((NotFound*) notfound_1);
 
     if (n < 0) {
         // L48: raise ValueError("negative")

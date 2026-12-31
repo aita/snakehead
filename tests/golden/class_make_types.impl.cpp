@@ -98,7 +98,7 @@ SNK_SMALL str Tag::show()
     } else {
         value_1 = Int(0);
     }
-    std::int64_t legs = value_1.value();  SNK_ROOTS(this, value_1, (str) value_2);
+    std::int64_t legs = value_1.value();  SNK_ROOTS(this, (str) value_2);
     // L36: return f"{type(self).__name__} {self.value} {legs} {self.scale}"
     str value_2 = py::format(py::type_attr_name(py::type_of(this)), " ",
             class_make_types::union_text_(this->value), " ", legs, " ", this->scale);

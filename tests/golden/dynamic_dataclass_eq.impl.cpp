@@ -156,7 +156,7 @@ void snk_h_top()
     dynamic_dataclass_eq::snk_h_set_C = false;
     dynamic_dataclass_eq::snk_u_Zudyncls_NZd_Zufields = py::stored_global<Any>(py::dyn::unbound());
     dynamic_dataclass_eq::ps = py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS((py::shadow::ErasedWide) held, (Any) _dyn_C_23_0_item_1, (V*) v_1,
+            SNK_ROOTS((py::shadow::ErasedWide) held, (Any) _dyn_C_23_0_item_1, (V*) v, (V*) v_1,
                     (Any) snk_u, (V*) v_2, (Any) tmp_1, (V*) v_3, (Any) snk_u_1, (V*) v_4, (V*) v_5,
                     (Any) snk_u_2, (V*) v_6, (V*) v_7, (Any) snk_u_3, (V*) v_8, (Any) tmp_10,
                     (Any) snk_u_4, (Any) tmp_11, (Any) snk_u_5, (Any) tmp_13, (Any) snk_u_6,
@@ -177,9 +177,9 @@ void snk_h_top()
             dynamic_dataclass_eq::C = py::stored_global<Any>(_dyn_C_23_0_1);
             dynamic_dataclass_eq::snk_h_set_C = true;
             // L23: print(f(V(3), C))
-            V* v = py::init(py::make<V>(), 3);
+            V* v = py::init(py::make<V>(), 3);  SNK_KEEP(v);
             Any C_1 = dynamic_dataclass_eq::C;
-            Any f_1 = dynamic_dataclass_eq::f(v, C_1);  SNK_CHECK(23);
+            Any f_1 = dynamic_dataclass_eq::f(v, C_1);  SNK_DROP(v); SNK_CHECK(23);
             py::print(f_1);  SNK_CHECK(23);
         }
     }

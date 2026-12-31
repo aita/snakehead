@@ -143,7 +143,7 @@ void main()
     SNK_DEF("main", 29, void);
     SNK_ROOTS((list<Item*>) deep, (list<list<str>>) comp, (list<str>) comp_2,
             (list<list<str>>) texts, (list<Item*>) comp_3, (Int) snk_u, (Int) total_1,
-            (Int) sum_of_comp, (list<str>) row, (str) t);
+            (Int) sum_of_comp, (list<str>) row);
 
     list<Item*> deep = gc_long_lists::nest(7, 520);  SNK_KEEP(deep); SNK_CHECK_GC(30);
     list<list<str>> comp;  SNK_KEEP(comp);
@@ -175,7 +175,7 @@ void main()
             Int total_1 = gc_long_lists::total(deep);  SNK_KEEP(total_1); SNK_CHECK(35);
             Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
             for (list<str> row : texts) {  SNK_KEEP(row); SNK_GC_POLL(35);
-                for (str t : row) {  SNK_KEEP(t); SNK_POLL(35);
+                for (str t : row) {  SNK_POLL(35);
                     sum_of_comp += py::len(t);  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
                 }
             }

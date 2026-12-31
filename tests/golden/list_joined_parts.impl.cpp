@@ -110,7 +110,7 @@ void main()
             (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4, (list<str>) grouped_1,
             (list<str>) grouped_2, (list<double>) part_1, (list<double>) part_2,
             (list<Node*>) comp_3, (list<Node*>) comp_4, (list<Node*>) nodes, (list<Int>) comp_5,
-            (Node*) x, (list<Int>) snk_u, (Int) sum_of_comp, (Node*) x_2);
+            (Node*) x, (list<Int>) snk_u, (Int) sum_of_comp);
 
     // L42: xs = list(range(8))
     list<Int> comp = py::range_list(0, 8, 1);  SNK_KEEP(comp); SNK_GC();
@@ -213,7 +213,7 @@ void main()
     }
     list<Int> snk_u = comp_5.slice(0, 10);  SNK_KEEP(snk_u); SNK_DROP(comp_5); SNK_GC();
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-    for (Node* x_2 : nodes) {  SNK_KEEP(x_2); SNK_POLL(62);
+    for (Node* x_2 : nodes) {  SNK_POLL(62);
         sum_of_comp += x_2->n;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
     }
             SNK_DROP(nodes);

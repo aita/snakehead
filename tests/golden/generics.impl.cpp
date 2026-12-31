@@ -82,7 +82,7 @@ void main()
             SNK_ROOTS(nums, (list<Int>) map_list_1, (list<Unit*>) units, (Int) snk_u,
                     (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
                     (list<str>) repeat_1, (list<Int>) ends_1, (list<Int>) reversed_copy_1,
-                    (list<Int>) empty, (Int) snk_u_1, (Int) value_1);
+                    (Int) snk_u_1);
     py::print(first_1, last_1, first_2);  SNK_CHECK_GC(72);
     // L73: print(map_list(nums, lambda x: x * 10), map_list(nums, lambda x: str(x) + "!"))
     list<Int> map_list_1 = generics::map_list<Int, Int>(nums, lambda_closure_0{});
@@ -128,20 +128,20 @@ void main()
             SNK_DROP(units); SNK_CHECK(85);
     Int first_3 = generics::first<Int>(map_list_5);  SNK_CHECK(85);
     py::print(first_3);  SNK_CHECK_GC(85);
-    list<Int> empty;  SNK_KEEP(empty);
+    list<Int> empty;
     // L87: print(len(sys.argv), first(keep(nums, lambda x: x > 100)) if len(empty) > 0 else
     //         last(empty))
     Int snk_u_1 = py::len(py::sys::argv);  SNK_KEEP(snk_u_1);
-    Int value_1;  SNK_KEEP(value_1);
+    Int value_1;
     if (py::len(empty) > 0) {
         list<Int> keep_1 = generics::keep<Int>(nums, lambda_closure_6{});  SNK_CHECK(87);
         Int first_4 = generics::first<Int>(keep_1);  SNK_CHECK(87);
-        value_1 = first_4;  SNK_KEEP(value_1);
+        value_1 = first_4;
     } else {
         Int last_2 = generics::last<Int>(empty);  SNK_CHECK(87);
-        value_1 = last_2;  SNK_KEEP(value_1);
+        value_1 = last_2;
     }
-            SNK_DROP(empty, nums);
+            SNK_DROP(nums);
     py::print(snk_u_1, value_1);  SNK_CHECK_GC(87);
 }
 

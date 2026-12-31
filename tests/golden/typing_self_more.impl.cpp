@@ -96,8 +96,7 @@ A* A::each(Int k)
     SNK_DEF("each", 46, A*);
     SNK_ROOTS((py::stack<py::fn_object<fn<void(Int)>, add_closure_0>>) add_frame,
             (py::stack<py::fn_object<fn<A*()>, lambda_closure_1>>) lambda_frame,
-            (fn<void(Int)>) add, (fn<A*()>) f, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            (fn<void(Int)>) add, (fn<A*()>) f, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
     py::stack<py::fn_object<fn<void(Int)>, add_closure_0>> add_frame;  SNK_KEEP(add_frame);
     py::stack<py::fn_object<fn<A*()>, lambda_closure_1>> lambda_frame;  SNK_KEEP(lambda_frame);
@@ -105,13 +104,12 @@ A* A::each(Int k)
     fn<A*()> f = py::in_frame(lambda_frame.make(lambda_closure_1{this}));  SNK_KEEP(f);
     // L50: for i in range(k):
     //          add(i)
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = k;  SNK_KEEP(i_to_1);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = k;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();

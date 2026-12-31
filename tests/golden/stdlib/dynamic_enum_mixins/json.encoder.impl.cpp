@@ -72,7 +72,7 @@ SNK_SMALL Any Writer_::string(Any s)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_ensure_ascii_1{"ensure_ascii"};
-            SNK_ROOTS_IN(py::ctx(), this, s, (str) value_1);
+            SNK_ROOTS_IN(py::ctx(), this, s);
     // L206: return encode_basestring_ascii(s) if self.encoder.ensure_ascii else
     //         encode_basestring(s)
     Any tmp_1 = py::dyn::is_exactly<::snk::json::_encode::PlainEncoder>(this->encoder)
@@ -81,16 +81,16 @@ SNK_SMALL Any Writer_::string(Any s)
             ? py::dyn::as_a<JSONEncoder>(this->encoder)->ensure_ascii
             : py::dyn::getattr(site_ensure_ascii_1, this->encoder);  SNK_CHECK(206);
     bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(206);
-    str value_1;  SNK_KEEP(value_1);
+    str value_1;
     if (tmp_2) {
         str tmp_3 = py::dyn::to_str(s);  SNK_CHECK(206);
         str encode_basestring_ascii_1 = ::snk::json::_encode::encode_basestring_ascii(tmp_3);
                 SNK_CHECK(206);
-        value_1 = encode_basestring_ascii_1;  SNK_KEEP(value_1);
+        value_1 = encode_basestring_ascii_1;
     } else {
         str tmp_4 = py::dyn::to_str(s);  SNK_CHECK(206);
         str encode_basestring_1 = ::snk::json::_encode::encode_basestring(tmp_4);  SNK_CHECK(206);
-        value_1 = encode_basestring_1;  SNK_KEEP(value_1);
+        value_1 = encode_basestring_1;
     }
             SNK_DROP(s);
     return py::box(value_1);
@@ -845,8 +845,7 @@ void JSONEncoder::init_(bool skipkeys, bool ensure_ascii, bool check_circular, b
 
     Any item_separator = py::dyn::unbound();
     Any key_separator = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), this, indent, separators, default_, item_separator,
-                    key_separator);
+            SNK_ROOTS_IN(py::ctx(), this, indent, separators, default_);
 
     this->skipkeys = py::stored<Any>(this, py::box(skipkeys));
     this->ensure_ascii = py::stored<Any>(this, py::box(ensure_ascii));
@@ -860,8 +859,8 @@ void JSONEncoder::init_(bool skipkeys, bool ensure_ascii, bool check_circular, b
         // L108: item_separator, key_separator = separators
         std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(separators, 2));
                 SNK_CHECK(108);
-        item_separator = values_1.first;  SNK_KEEP(item_separator);
-        key_separator = values_1.second;  SNK_KEEP(key_separator);
+        item_separator = values_1.first;
+        key_separator = values_1.second;
         this->item_separator = py::stored<Any>(this, item_separator);
         this->key_separator = py::stored<Any>(this, key_separator);
     } else if (!indent.is_none()) {
@@ -919,13 +918,12 @@ Any JSONEncoder::_snk_plain(Any o)
 
     Any option = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, o, option, (py::shadow::ErasedWide) held,
-                    (Any) _dyn_option_145_8, (py::shadow::ErasedWide) held_2,
-                    (Any) _dyn_option_148_8, (Any) _snk_indent_text_1, (Any) tmp_6,
+                    (py::shadow::ErasedWide) held_2, (Any) _snk_indent_text_1, (Any) tmp_6,
                     (Optional<str>) tmp_7, (str) tmp_8, (str) tmp_9, (Optional<str>) encode_1);
     {
         auto&& held = list<Any>{this->ensure_ascii, this->allow_nan, this->sort_keys};
                 SNK_KEEP(held);
-        for (Any _dyn_option_145_8 : held) {  SNK_KEEP(_dyn_option_145_8);
+        for (Any _dyn_option_145_8 : held) {
             option = _dyn_option_145_8;  SNK_KEEP(option);
             // L146: if option is not True and option is not False:
             //           return None
@@ -940,7 +938,7 @@ Any JSONEncoder::_snk_plain(Any o)
     }
     {
         auto&& held_2 = list<Any>{this->item_separator, this->key_separator};  SNK_KEEP(held_2);
-        for (Any _dyn_option_148_8 : held_2) {  SNK_KEEP(_dyn_option_148_8);
+        for (Any _dyn_option_148_8 : held_2) {
             option = _dyn_option_148_8;  SNK_KEEP(option);
             if (!py::dyn::is_str(option)) {
                 return Any();
@@ -1027,8 +1025,7 @@ Any _size(Any x)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_len_1{"__len__"};
-    static constinit const py::dyn::Site site_len_2{"__len__"};
-            SNK_ROOTS_IN(py::ctx(), x, (Any) value_1);
+    static constinit const py::dyn::Site site_len_2{"__len__"};  SNK_ROOTS_IN(py::ctx(), x);
     // L189: if isinstance(x, dict):
     //           return dict.__len__(x)
     bool or_1 = py::any_is_dict(x);
@@ -1045,14 +1042,14 @@ Any _size(Any x)
         return tmp_3;
     }
     // L191: return list.__len__(x) if isinstance(x, list) else len(x)
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     if (py::any_is_list(x)) {
         Any tmp_4 = py::box(&py::list_type);  SNK_CHECK(191);
         Any tmp_5 = py::dyn::callmethod(site_len_2, tmp_4, {x});  SNK_CHECK(191);
-        value_1 = tmp_5;  SNK_KEEP(value_1);
+        value_1 = tmp_5;
     } else {
         Int tmp_6 = py::dyn::len(x);  SNK_CHECK(191);
-        value_1 = py::box(tmp_6);  SNK_KEEP(value_1);
+        value_1 = py::box(tmp_6);
     }
     return value_1;
 }

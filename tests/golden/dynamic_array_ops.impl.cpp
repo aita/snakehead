@@ -403,8 +403,7 @@ std::pair<list<Any>, Any> growing()
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_append_2{"append"};
     Any b = py::dyn::unbound();
-            SNK_ROOTS(b, (list<Any>) out_, (Any) x, (py::dyn::Loop) loop_1, (Int) tmp_1,
-                    (Any) tmp_2);
+            SNK_ROOTS(b, (list<Any>) out_, (Any) x, (py::dyn::Loop) loop_1, (Any) tmp_2);
     b = dynamic_array_ops::A(py::box(str("i")),
             tuple_of<Any>{py::box(list<Any>{py::box(Int(1)), py::box(Int(2))})});
             SNK_KEEP(b); SNK_CHECK_GC(225);
@@ -419,7 +418,7 @@ std::pair<list<Any>, Any> growing()
         out_.append(x);  SNK_CHECK(228);
         // L229: if len(b) < 5:
         //           b.append(x * 2)
-        Int tmp_1 = py::dyn::len(b);  SNK_KEEP(tmp_1); SNK_CHECK(229);
+        Int tmp_1 = py::dyn::len(b);  SNK_CHECK(229);
         if (tmp_1 < 5) {
             // L230: b.append(x * 2)
             Any tmp_2 = py::dyn::method_there(site_append_1, b);  SNK_KEEP(tmp_2); SNK_CHECK(230);

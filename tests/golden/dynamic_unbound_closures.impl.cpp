@@ -72,8 +72,7 @@ Int g(Int q)
     SNK_DEF("g", 18, Int);
 
     py::Cell<Any>* n = py::make<py::Cell<Any>>();
-            SNK_ROOTS(q, n,
-                    (py::stack<py::fn_object<py::fn<Any()>, lambda_closure_1>>) lambda_frame,
+            SNK_ROOTS(n, (py::stack<py::fn_object<py::fn<Any()>, lambda_closure_1>>) lambda_frame,
                     (py::fn<Any()>) k, (Any) result_1, (Int) tmp_1);
     py::stack<py::fn_object<py::fn<Any()>, lambda_closure_1>> lambda_frame;  SNK_KEEP(lambda_frame);
     n->value = py::stored<Any>(n, py::dyn::unbound());
@@ -81,7 +80,7 @@ Int g(Int q)
     if (q != 0) {
         n->value = py::stored<Any>(n, py::box(Int(2)));  SNK_GC();
     }
-            SNK_DROP(n, q);
+            SNK_DROP(n);
     // L22: return k()
     Any result_1 = k();  SNK_KEEP(result_1); SNK_DROP(k); SNK_CHECK_GC(22);
     Int tmp_1 = py::unbox_int(result_1, nullptr);
@@ -329,7 +328,7 @@ std::pair<Int, Int> loop(Any xs)
     bool is_set_t = false;
     Int u;
     bool is_set_u = false;
-    Any v;  SNK_ROOTS(t, u, v, (py::dyn::Loop) loop_1, (Int) read87);
+    Any v;  SNK_ROOTS(t, u, v, (py::dyn::Loop) loop_1);
     // L83: for v in xs:
     //          t: int = v * 2
     //          if t > 4:
@@ -353,7 +352,7 @@ std::pair<Int, Int> loop(Any xs)
                 str("cannot access local variable 't' where it is not associated with a value"))),
                 87);
     }
-    Int read87 = t;  SNK_KEEP(read87);
+    Int read87 = t;
     if (!is_set_u) {
         SNK_RAISE(py::exception_with<UnboundLocalError>(
                 py::box(

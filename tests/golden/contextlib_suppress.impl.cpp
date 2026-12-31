@@ -200,7 +200,7 @@ void main()
             (py::stack<::snk::contextlib::nullcontext<str>>) nullcontext_obj_1,
             (py::stack<::snk::contextlib::suppress>) suppress_obj_10,
             (py::stack<::snk::contextlib::suppress>) suppress_obj_11, (py::shadow::ErasedWide) held,
-            (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3,
+            (dict<str, Int>) d, (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3,
             (py::shadow::ErasedWide) held_4, (str) tmp_1, (py::shadow::ErasedWide) held_5,
             (str) tmp_2, (py::shadow::ErasedWide) held_6, (py::shadow::ErasedWide) held_7,
             (py::shadow::ErasedWide) held_8, (py::shadow::ErasedWide) held_9,
@@ -235,10 +235,10 @@ void main()
                 tuple_of<const py::Descriptor*>{&KeyError::descriptor, &IndexError::descriptor});
                 SNK_KEEP(held); SNK_GC();
         SNK_WITH(held, 56, void) {
-            dict<str, Int> d;
+            dict<str, Int> d;  SNK_KEEP(d);
             // L58: print(d["missing"])
             Int item_1{};
-            SNK_REQUIRE(d.item("missing", item_1), 58);
+            SNK_REQUIRE(d.item("missing", item_1), 58);  SNK_DROP(d);
             py::print(item_1);  SNK_CHECK_GC(58);
         } SNK_END_WITH
     }

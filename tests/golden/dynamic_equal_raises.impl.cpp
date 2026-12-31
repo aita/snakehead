@@ -52,21 +52,19 @@ SNK_SMALL Int E::hash_()
 Any nest(Int n, fn<Any(Any)> make)
 {
     SNK_DEF("nest", 17, Any);
-    SNK_ROOTS(n, make, (Any) result_1, (Any) x, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+    SNK_ROOTS(n, make, (Any) result_1, (Any) x, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
     // L18: x = make(None)
     Any result_1 = make(Any());  SNK_KEEP(result_1); SNK_CHECK_GC(18);
     Any x = result_1;  SNK_KEEP(x); SNK_DROP(result_1);
     // L19: for i in range(n):
     //          x = make(x)
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1); SNK_DROP(n);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;  SNK_DROP(n);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();

@@ -145,7 +145,7 @@ SNK_SMALL Any by_unset(Any q)
     static constinit const py::dyn::Site site_xs_1{"xs"};
     static constinit const py::dyn::Site site_xs_2{"xs"};
     static constinit const py::dyn::Site site_xs_3{"xs"};
-    Any i = py::dyn::unbound();  SNK_ROOTS(q, i, (Any) tmp_1, (Int) tmp_3);
+    Any i = py::dyn::unbound();  SNK_ROOTS(q, i, (Any) tmp_1);
     // L43: if q.xs is not None and len(q.xs) > 5:
     //          i = 1
     Any tmp_1 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
@@ -153,7 +153,7 @@ SNK_SMALL Any by_unset(Any q)
     if (!tmp_1.is_none()) {
         Any tmp_2 = py::dyn::is_exactly<S>(q) ? py::dyn::as_a<S>(q)->xs
                 : py::dyn::getattr(site_xs_2, q);  SNK_CHECK(43);
-        Int tmp_3 = py::dyn::len(tmp_2);  SNK_KEEP(tmp_3); SNK_CHECK(43);
+        Int tmp_3 = py::dyn::len(tmp_2);  SNK_CHECK(43);
         if (tmp_3 > 5) {
             i = py::box(Int(1));  SNK_KEEP(i); SNK_GC();
         }

@@ -83,14 +83,14 @@ SNK_SMALL Int either(std::variant<Add*, fn<Int(Int)>> g)
     SNK_DEF("either", 39, Int);
 
     // L40: return g(100)
-    Int value_1;  SNK_ROOTS(g, value_1, (Int) _call_1, (Int) result_1);
+    Int value_1;  SNK_ROOTS(g, (Int) _call_1, (Int) result_1);
     if (g.index() == 0) {
         Int _call_1 = (*std::get_if<0>(&g))->snk_u_ZuZucall_Zu(100, 0);
                 SNK_KEEP(_call_1); SNK_GC();
-        value_1 = _call_1;  SNK_KEEP(value_1);
+        value_1 = _call_1;
     } else {
         Int result_1 = (*std::get_if<1>(&g))(Int(100));  SNK_KEEP(result_1); SNK_CHECK_GC(40);
-        value_1 = result_1;  SNK_KEEP(value_1);
+        value_1 = result_1;
     }
     return value_1;
 }

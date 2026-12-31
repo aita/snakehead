@@ -7173,8 +7173,7 @@ Any _marker_runs(Any markers)
     Any i = py::dyn::unbound();
     Any begin = py::dyn::unbound();
     Any mark = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), markers, runs, i, begin, mark, (Int) tmp_1, (str) tmp_3,
-                    (Int) tmp_4);
+            SNK_ROOTS_IN(py::ctx(), markers, runs, i, begin, mark, (Int) tmp_1, (Int) tmp_4);
     runs = py::box(list<Any>());  SNK_KEEP(runs);
     i = py::box(Int(0));  SNK_KEEP(i);
     // L1388: while i < len(markers):
@@ -7197,7 +7196,7 @@ Any _marker_runs(Any markers)
         //            while i < len(markers) and markers[i] == mark:
         //                i += 1
         //            runs.append((mark, (begin, i)))
-        str tmp_3 = py::dyn::str_to_find(mark);  SNK_KEEP(tmp_3); SNK_CHECK(1392);
+        str tmp_3 = py::dyn::str_to_find(mark);  SNK_CHECK(1392);
         if (py::text_has("+-^", tmp_3)) {
             // L1393: while i < len(markers) and markers[i] == mark:
             //            i += 1
@@ -7218,7 +7217,6 @@ Any _marker_runs(Any markers)
                     {py::box(std::pair<Any, Any>{mark, py::box(std::pair<Any, Any>{begin, i})})});
                     SNK_CHECK(1395);
         }
-                SNK_DROP(tmp_3);
     }
     return runs;
 }

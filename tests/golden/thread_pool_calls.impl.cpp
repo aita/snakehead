@@ -145,10 +145,9 @@ Int deep(::snk::concurrent::futures::thread::ThreadPoolExecutor* ex, Int n)
 
     // L31: return 0 if n == 0 else 1 + ex.submit(deep, ex, n - 1).result()
     Int value_1;
-            SNK_ROOTS(ex, n, value_1,
-                    (::snk::concurrent::futures::_base::Future<Int>*) part_pool_result);
+            SNK_ROOTS(ex, n, (::snk::concurrent::futures::_base::Future<Int>*) part_pool_result);
     if (n == 0) {
-        value_1 = Int(0);  SNK_KEEP(value_1);
+        value_1 = Int(0);
     } else {
         ::snk::concurrent::futures::thread::ThreadPoolExecutor* part_pool = ex;
         ::snk::concurrent::futures::_base::Future<Int>* part_pool_result =
@@ -156,7 +155,7 @@ Int deep(::snk::concurrent::futures::thread::ThreadPoolExecutor* ex, Int n)
                 Int, Int>(part_pool, thread_pool_calls::deep, ex, n - 1);
                 SNK_KEEP(part_pool_result); SNK_CHECK_GC(31);
         Int result_1 = part_pool_result->result(Optional<double>{py::nothing});  SNK_CHECK(31);
-        value_1 = 1 + result_1;  SNK_KEEP(value_1);
+        value_1 = 1 + result_1;
     }
     return value_1;
 }

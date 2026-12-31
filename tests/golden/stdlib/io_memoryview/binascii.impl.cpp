@@ -72,12 +72,11 @@ namespace snk::binascii {
 // Hexadecimal representation of binary data.
 bytes b2a_hex(bytes data, str sep, Int bytes_per_sep)
 {
-    SNK_LIB_FRAME(bytes);
-    SNK_ROOTS_IN(py::ctx(), data, sep, bytes_per_sep, (bytearray) out_, (Int) group);
+    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), data, sep, bytes_per_sep);
 
-    bytearray out_ = bytearray();  SNK_KEEP(out_);
+    bytearray out_ = bytearray();
     std::int64_t n = py::len(data).value();
-    Int group = 0;  SNK_KEEP(group);
+    Int group = 0;
     std::int64_t mark = 0;
     if (py::len(sep) != 0) {
         if (py::len(sep) != 1) {
@@ -91,7 +90,7 @@ bytes b2a_hex(bytes data, str sep, Int bytes_per_sep)
             // L78: raise ValueError("sep must be ASCII.")
             SNK_RAISE(py::exception_with<ValueError>(py::box(str("sep must be ASCII."))), 78);
         }
-        group = py::abs_int(bytes_per_sep);  SNK_KEEP(group);
+        group = py::abs_int(bytes_per_sep);
     }
             SNK_DROP(sep);
     if (!(group != 0)) {

@@ -1868,7 +1868,7 @@ str normpath(std::variant<::snk::snakehead_files::PathLike*, str> path)
 {
     SNK_LIB_FRAME(str);
     SNK_ROOTS_IN(py::ctx(), path, (py::shadow::ErasedWide) held, (str) prefix, (list<str>) kept,
-            (list<str>) tmp_1, (str) part);
+            (list<str>) tmp_1);
 
     auto held =
             ntpath::splitroot(std::variant<::snk::snakehead_files::PathLike*, str>{
@@ -1888,7 +1888,7 @@ str normpath(std::variant<::snk::snakehead_files::PathLike*, str> path)
     //                   continue
     //           kept.append(part)
     list<str> tmp_1 = tail.split("\\");  SNK_KEEP(tmp_1); SNK_CHECK(294);
-    for (str part : tmp_1) {  SNK_KEEP(part);
+    for (str part : tmp_1) {
         if (py::len(part) == 0 || part == ".") {
             continue;
         }

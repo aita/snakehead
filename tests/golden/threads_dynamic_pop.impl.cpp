@@ -69,8 +69,8 @@ void taken_at(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(mine, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (Any) tmp_1, (Any) tmp_3, (Any) tmp_4);
+            SNK_ROOTS(mine, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) tmp_1,
+                    (Any) tmp_3, (Any) tmp_4);
     {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -119,8 +119,8 @@ void taken_last(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) x,
-                    (Any) tmp_1, (Any) tmp_2);
+            SNK_ROOTS((py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) x, (Any) tmp_1,
+                    (Any) tmp_2);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -180,8 +180,8 @@ void turned(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) tmp_1,
-                    (Any) x, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
+            SNK_ROOTS((py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) tmp_1, (Any) x,
+                    (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -245,8 +245,8 @@ void held(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) tmp_1,
-                    (list<Any>) mine, (Any) tmp_3);
+            SNK_ROOTS((py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) tmp_1, (list<Any>) mine,
+                    (Any) tmp_3);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -293,15 +293,15 @@ void removed(Any n)
     // L51: for _ in range(n):
     //          EQUAL.remove(Same(1))
     Int _from_1 = Int(0);
-            SNK_ROOTS(n, _from_1, (Any) tmp_1, (Int) _to_1, (py::RangeLoop<true>) _range_1,
-                    (Int) _big_1, (Any) tmp_3, (Any) tmp_4);
+            SNK_ROOTS(n, _from_1, (Any) tmp_1, (py::RangeLoop<true>) _range_1, (Int) _big_1,
+                    (Any) tmp_3, (Any) tmp_4);
     Any tmp_1 = py::box(py::dyn::index_value(n));  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(51);
     Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(51);
-    Int _to_1 = tmp_2;  SNK_KEEP(_to_1);
+    Int _to_1 = tmp_2;
     std::int64_t _a_1 = 0;
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
-    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);  SNK_KEEP(_from_1, _to_1);
+    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);  SNK_KEEP(_from_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                 SNK_KEEP(_range_1); SNK_GC();
@@ -497,8 +497,7 @@ void main()
 // threads_dynamic_pop.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((list<Any>) comp, (Any) tmp_1, (list<Any>) comp_2, (Any) value_1);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((list<Any>) comp, (Any) tmp_1, (list<Any>) comp_2);
 
     ::snk::threading::snk_h_init();  SNK_GC();
 
@@ -527,14 +526,14 @@ void snk_h_top()
         for (; i_2 < i_end_1; i_2++) {  SNK_GC();
 
             // L47: [Same(1) if i % 50 else "other" for i in range(1000)]
-            Any value_1;  SNK_KEEP(value_1);
+            Any value_1;
             if (py::mod64(i_2, 50) != 0) {
                 Any tmp_2 = py::box(py::init(py::make<Same>(), 1));  SNK_CHECK(47);
-                value_1 = tmp_2;  SNK_KEEP(value_1);
+                value_1 = tmp_2;
             } else {
-                value_1 = py::box(str("other"));  SNK_KEEP(value_1);
+                value_1 = py::box(str("other"));
             }
-            comp_2.append(value_1);  SNK_DROP(value_1); SNK_CHECK(47);
+            comp_2.append(value_1);  SNK_CHECK(47);
         }
     }
 

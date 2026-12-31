@@ -38,11 +38,11 @@ Int cleanup(list<Int> items)
 {
     SNK_DEF("cleanup", 5, Int);
 
-    Int total = 0;  SNK_ROOTS(items, total, (Int) i, (fn<Int(list<Int>)>) first, (Int) result_1);
+    Int total = 0;  SNK_ROOTS(items, total, (fn<Int(list<Int>)>) first, (Int) result_1);
     SNK_TRY {
         total = py::list_sum(items);  SNK_KEEP(total); SNK_GC();
     } SNK_FINALLY {
-        for (Int i : items) {  SNK_KEEP(i); SNK_POLL(10);
+        for (Int i : items) {  SNK_POLL(10);
             if (i < 0) {
                 continue;
             }

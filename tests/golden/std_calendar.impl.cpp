@@ -32,8 +32,8 @@ void main()
     SNK_ROOTS((str) month_1, (Int) snk_u_2, (Int) snk_u_3, (list<Int>) comp,
             (::snk::calendar::TextCalendar*) sunday, (Int) timegm_1, (Int) timegm_2, (Int) snk_u_4,
             (list<Int>) comp_2, (Int) d,
-            (::snk::calendar::Calendar_iterweekdays*) Calendar_iterweekdays_1, (str) value_1,
-            (str) value_2, (str) tmp_1, (Int) print_arg1);
+            (::snk::calendar::Calendar_iterweekdays*) Calendar_iterweekdays_1, (str) tmp_1,
+            (Int) print_arg1);
 
     // L12: print(calendar.month(2024, 2), end="")
     str month_1 = ::snk::calendar::month(2024, 2, 0, 0);  SNK_KEEP(month_1); SNK_CHECK_GC(12);
@@ -96,30 +96,30 @@ void main()
         ::snk::calendar::monthrange(2024, 13);  SNK_CHECK(22);
     } SNK_EXCEPT(ValueError, e) {
         // L24: print(e)
-        str value_1;  SNK_KEEP(value_1);
+        str value_1;
         if (py::is<::snk::calendar::IllegalMonthError>(e)) {
             SNK_REQUIRE(
                     (py::narrowed_ok<::snk::calendar::IllegalMonthError, ValueError>(e, nullptr)),
                     24);
             str _str_1 = py::narrowed_cast<::snk::calendar::IllegalMonthError, ValueError>(e)->str_(
                     );  SNK_CHECK(24);
-            value_1 = _str_1;  SNK_KEEP(value_1);
+            value_1 = _str_1;
         } else {
-            str value_2;  SNK_KEEP(value_2);
+            str value_2;
             if (py::is<::snk::calendar::IllegalWeekdayError>(e)) {
                 SNK_REQUIRE(
                         (py::narrowed_ok<::snk::calendar::IllegalWeekdayError, ValueError>(e,
                         nullptr)), 24);
                 str _str_2 = py::narrowed_cast<::snk::calendar::IllegalWeekdayError, ValueError>(
                         e)->str_();  SNK_CHECK(24);
-                value_2 = _str_2;  SNK_KEEP(value_2);
+                value_2 = _str_2;
             } else {
                 str tmp_1 = py::exception_own_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(24);
-                value_2 = tmp_1;  SNK_KEEP(value_2); SNK_DROP(tmp_1);
+                value_2 = tmp_1;  SNK_DROP(tmp_1);
             }
-            value_1 = value_2;  SNK_KEEP(value_1); SNK_DROP(value_2);
+            value_1 = value_2;
         }
-        py::print(value_1);  SNK_DROP(value_1); SNK_CHECK_GC(24);
+        py::print(value_1);  SNK_CHECK_GC(24);
     } SNK_END_TRY
     SNK_TRY {
         ::snk::calendar::setfirstweekday(9);  SNK_CHECK(26);

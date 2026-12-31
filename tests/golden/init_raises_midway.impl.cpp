@@ -117,7 +117,7 @@ void main()
             SNK_ROOTS(seen, (Part*) p, (py::shadow::ErasedWide) held,
                     (py::shadow::ErasedWide) held_2, (Part*) p_item_1, (list<Strict*>) comp,
                     (Part*) p_2, (list<Strict*>) strict, (list<Int>) comp_2, (Strict*) s,
-                    (Int) snk_u, (Int) sum_of_comp, (Part*) p_3, (Int) sum_of_comp_2, (Part*) p_4);
+                    (Int) snk_u, (Int) sum_of_comp, (Int) sum_of_comp_2);
     Part* p;
     // L51: for name, size in [("a", 1), ("b", -1), ("s1", 3), ("s2", 30), ("c", 2)]:
     {
@@ -174,11 +174,11 @@ void main()
     // L70: print(len(seen), refused, sum(p.size for p in seen), sum(len(p.parts) for p in seen))
     Int snk_u = py::len(seen);  SNK_KEEP(snk_u);
     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
-    for (Part* p_3 : seen) {  SNK_KEEP(p_3); SNK_POLL(70);
+    for (Part* p_3 : seen) {  SNK_POLL(70);
         sum_of_comp += p_3->size;  SNK_KEEP(sum_of_comp); SNK_GC_BIG(sum_of_comp);
     }
     Int sum_of_comp_2 = 0;  SNK_KEEP(sum_of_comp_2);
-    for (Part* p_4 : seen) {  SNK_KEEP(p_4); SNK_POLL(70);
+    for (Part* p_4 : seen) {  SNK_POLL(70);
         sum_of_comp_2 += py::len(p_4->parts);  SNK_KEEP(sum_of_comp_2); SNK_GC_BIG(sum_of_comp_2);
     }
             SNK_DROP(seen);

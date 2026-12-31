@@ -185,13 +185,13 @@ Any Graph::path(Any s, Any t)
     Any _ = py::dyn::unbound();
     Any prev = py::dyn::unbound();
     Any out_ = py::dyn::unbound();
-            SNK_ROOTS(this, s, t, _, prev, out_, (Any) dijkstra_1, (std::pair<Any, Any>) values_1,
+            SNK_ROOTS(this, s, t, prev, out_, (Any) dijkstra_1, (std::pair<Any, Any>) values_1,
                     (Any) tmp_3, (Any) tmp_6);
     // L18: _, prev = self.dijkstra(s); out = [t]
     Any dijkstra_1 = dijkstra(s);  SNK_KEEP(dijkstra_1); SNK_CHECK_GC(18);
     std::pair<Any, Any> values_1 = py::dyn::as_pair(py::dyn::unpacked(dijkstra_1, 2));
             SNK_KEEP(values_1); SNK_DROP(dijkstra_1); SNK_CHECK_GC(18);
-    _ = values_1.first;  SNK_DROP(_);
+    _ = values_1.first;
     prev = values_1.second;  SNK_KEEP(prev); SNK_DROP(values_1);
     out_ = py::box(list<Any>{t});  SNK_KEEP(out_); SNK_DROP(t); SNK_GC();
     // L19: while out[-1] != s: out.append(prev[out[-1]])

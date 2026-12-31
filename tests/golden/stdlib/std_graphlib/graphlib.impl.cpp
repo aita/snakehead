@@ -221,7 +221,7 @@ void TopologicalSorter::add(Any node, tuple_of<Any> predecessors)
     Any pred = py::dyn::unbound();
     Any pred_info = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, node, predecessors, nodeinfo, pred, pred_info,
-                    (Any) aug_item93_8, (Any) _dyn_pred_96_8);
+                    (Any) aug_item93_8);
     if (!this->_ready_nodes.is_none()) {
         // L89: raise ValueError("Nodes cannot be added after a call to prepare()")
         SNK_RAISE(py::exception_with<ValueError>(
@@ -241,8 +241,7 @@ void TopologicalSorter::add(Any node, tuple_of<Any> predecessors)
             : py::dyn::setattr(site_npredecessors_2, nodeinfo, aug_item93_8));
             SNK_DROP(nodeinfo, aug_item93_8); SNK_CHECK(93);
 
-    for (Any _dyn_pred_96_8 : predecessors) {  SNK_KEEP(_dyn_pred_96_8);
-
+    for (Any _dyn_pred_96_8 : predecessors) {
         pred = _dyn_pred_96_8;  SNK_KEEP(pred);
         pred_info = _get_nodeinfo(pred);  SNK_KEEP(pred_info); SNK_CHECK(97);
         // L98: pred_info.successors.append(node)

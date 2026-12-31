@@ -49,8 +49,8 @@ void work(Int k)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(k, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (str) pad_16_51_, (Optional<dict<str, Any>>) made_16_51_);
+            SNK_ROOTS(k, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) pad_16_51_,
+                    (Optional<dict<str, Any>>) made_16_51_);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();

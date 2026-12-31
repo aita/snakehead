@@ -210,7 +210,7 @@ void look(Any done, Any torn)
                     (Int) tmp_18, (Any) tmp_19, (Any) tmp_20, (Int) tmp_21, (Any) tmp_22,
                     (list<Any>) sizes, (list<Any>) comp_2, (Any) n, (Any) elt, (Any) tmp_25,
                     (Any) tmp_26, (Any) tmp_27, (Any) tmp_28, (Any) tmp_29, (Any) tmp_30,
-                    (Any) tmp_31, (Any) tmp_32, (py::shadow::ErasedWide) held, (Any) read);
+                    (Any) tmp_31, (py::shadow::ErasedWide) held, (Any) read);
     // L50: while not done.is_set():
     //          sizes = [len(list(ONES)), len(ONES[:]), len(ONES + []), len(ONES * 1), sum(ONES),
     //         ONES.count(1), len([*ONES]), len(sorted(ONES))]
@@ -322,7 +322,6 @@ void look(Any done, Any torn)
                 return &info; }(),
                 [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
                 });
-                SNK_KEEP(tmp_32);
                 SNK_DROP(sizes, comp_2, tmp_1, tmp_11, tmp_12, tmp_14, tmp_15, tmp_16);
                 SNK_DROP(tmp_17, tmp_19, tmp_20, tmp_22, tmp_3, tmp_5, tmp_6, tmp_8);
                 SNK_DROP(tmp_9); SNK_CHECK(54);
@@ -334,7 +333,7 @@ void look(Any done, Any torn)
                         SNK_CHECK(55);
             }
         }
-                SNK_DROP(tmp_25, tmp_26, tmp_27, tmp_28, tmp_29, tmp_30, tmp_31, tmp_32);
+                SNK_DROP(tmp_25, tmp_26, tmp_27, tmp_28, tmp_29, tmp_30, tmp_31);
     }
 }
 

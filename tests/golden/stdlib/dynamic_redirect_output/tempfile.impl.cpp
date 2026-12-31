@@ -1616,11 +1616,11 @@ list<str> _candidate_tempdir_list()
     SNK_LIB_FRAME(list<str>);
 
     list<str> dirlist;
-            SNK_ROOTS_IN(py::ctx(), dirlist, (py::shadow::ErasedWide) held, (str) envname,
-                    (Optional<str>) dirname, (str) expanduser_1, (str) expandvars_1);
+            SNK_ROOTS_IN(py::ctx(), dirlist, (py::shadow::ErasedWide) held, (Optional<str>) dirname,
+                    (str) expanduser_1, (str) expandvars_1);
     {
         auto&& held = list<str>{"TMPDIR", "TEMP", "TMP"};  SNK_KEEP(held);
-        for (str envname : held) {  SNK_KEEP(envname);
+        for (str envname : held) {
             Optional<str> dirname = ::snk::os::getenv(envname, Optional<str>{py::nothing});
                     SNK_KEEP(dirname);
             if (py::truthy(dirname)) {
@@ -1717,8 +1717,7 @@ str gettempdir()
     SNK_LIB_FRAME(str);
 
     Optional<str> known = tempfile::tempdir;
-            SNK_ROOTS_IN(py::ctx(), known, (list<str>) dirlist, (str) name, (str) value_1,
-                    (str) directory);
+            SNK_ROOTS_IN(py::ctx(), known, (list<str>) dirlist, (str) name, (str) directory);
     if (known != none) {
         return *known;
     }
@@ -1726,16 +1725,16 @@ str gettempdir()
     list<str> dirlist = tempfile::_candidate_tempdir_list();  SNK_KEEP(dirlist); SNK_CHECK(102);
     for (str name : dirlist) {  SNK_KEEP(name);
         // L104: directory = name if name == os.curdir else os.path.abspath(name)
-        str value_1;  SNK_KEEP(value_1);
+        str value_1;
         if (name == ::snk::os::path::curdir) {
-            value_1 = name;  SNK_KEEP(value_1);
+            value_1 = name;
         } else {
             str abspath_1 = ::snk::os::path::abspath(
                     std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
                     name});  SNK_CHECK(104);
-            value_1 = abspath_1;  SNK_KEEP(value_1);
+            value_1 = abspath_1;
         }
-        str directory = value_1;  SNK_KEEP(directory); SNK_DROP(value_1);
+        str directory = value_1;  SNK_KEEP(directory);
         // L105: if _usable(directory):
         //           tempdir = directory
         //           return directory

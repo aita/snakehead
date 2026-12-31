@@ -52,7 +52,7 @@ void Shared::run(Int n)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS(this, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1,
+            SNK_ROOTS(this, (py::RangeLoop<true>) _range_1, (Int) _big_1,
                     (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);

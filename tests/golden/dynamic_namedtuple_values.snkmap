@@ -3,62 +3,62 @@ file _dyn_slice.cppm ../../stdlib/_dyn_slice.py
 37 9 class slice:
 file _dyn_slice.impl.cpp ../../stdlib/_dyn_slice.py
 30 12 def __init__(self, *args):
-39 13 if not args:
-42 14 raise TypeError("slice expected at least 1 argument, got 0")
-47 15 if len(args) > 3:
-50 16 raise TypeError(f"slice expected at most 3 arguments, got {len(args)}")
-56 17 self.start = args[0] if len(args) > 1 else None
-66 18 self.stop = args[1] if len(args) > 1 else args[0]
-77 19 self.step = args[2] if len(args) == 3 else None
-89 21 def __repr__(self):
-95 22 return f"slice({self.start!r}, {self.stop!r}, {self.step!r})"
-102 24 def __eq__(self, other):
-109 25 if not isinstance(other, slice):
-111 26 return NotImplemented
-116 27 return (self.start, self.stop, self.step) == (other.start, other.stop, other.step)
-131 29 def __hash__(self):
-137 30 return hash((self.start, self.stop, self.step))
-145 32 def indices(self, length, /):
-149 34 if length < 0:
-161 35 raise ValueError("length should not be negative")
-165 36 step = 1 if self.step is None else _index(self.step)
-175 37 if step == 0:
-178 38 raise ValueError("slice step cannot be zero")
-181 39 lower = -1 if step < 0 else 0
-184 40 upper = length - 1 if step < 0 else length
-194 41 start = _bound(self.start, length, lower, upper, upper if step < 0 else lower)
-200 42 stop = _bound(self.stop, length, lower, upper, lower if step < 0 else upper)
-205 43 return start, stop, step
-209 45 def _snk_get(self, of, /):
-214 46 return of[self.start:self.stop:self.step]
-219 48 def _snk_set(self, of, values, /):
-223 49 of[self.start:self.stop:self.step] = values
-227 51 def _snk_del(self, of, /):
-231 52 del of[self.start:self.stop:self.step]
-239 55 def _index(x):
-244 56 if isinstance(x, int):
-245 57 return x
-249 58 if hasattr(x, "__index__"):
-254 59 return x.__index__()
-259 60 raise TypeError("slice indices must be integers or None or have an __index__ method")
-265 63 def _bound(x, length, lower, upper, default):
-269 64 if x is None:
-271 65 return default
-274 66 at = _index(x)
-277 67 if at < 0:
-280 68 return max(at + length, lower)
-286 69 return min(at, upper)
-295 0 
-298 10 __slots__ = ("start", "stop", "step")
-306 0 
-g 351
-g 355
-g 358
-g 361
-g 364
-g 367
-g 370
-g 373
+37 13 if not args:
+40 14 raise TypeError("slice expected at least 1 argument, got 0")
+45 15 if len(args) > 3:
+48 16 raise TypeError(f"slice expected at most 3 arguments, got {len(args)}")
+54 17 self.start = args[0] if len(args) > 1 else None
+64 18 self.stop = args[1] if len(args) > 1 else args[0]
+75 19 self.step = args[2] if len(args) == 3 else None
+87 21 def __repr__(self):
+93 22 return f"slice({self.start!r}, {self.stop!r}, {self.step!r})"
+100 24 def __eq__(self, other):
+107 25 if not isinstance(other, slice):
+109 26 return NotImplemented
+114 27 return (self.start, self.stop, self.step) == (other.start, other.stop, other.step)
+129 29 def __hash__(self):
+135 30 return hash((self.start, self.stop, self.step))
+143 32 def indices(self, length, /):
+147 34 if length < 0:
+159 35 raise ValueError("length should not be negative")
+163 36 step = 1 if self.step is None else _index(self.step)
+173 37 if step == 0:
+176 38 raise ValueError("slice step cannot be zero")
+179 39 lower = -1 if step < 0 else 0
+182 40 upper = length - 1 if step < 0 else length
+192 41 start = _bound(self.start, length, lower, upper, upper if step < 0 else lower)
+198 42 stop = _bound(self.stop, length, lower, upper, lower if step < 0 else upper)
+203 43 return start, stop, step
+207 45 def _snk_get(self, of, /):
+212 46 return of[self.start:self.stop:self.step]
+217 48 def _snk_set(self, of, values, /):
+221 49 of[self.start:self.stop:self.step] = values
+225 51 def _snk_del(self, of, /):
+229 52 del of[self.start:self.stop:self.step]
+237 55 def _index(x):
+242 56 if isinstance(x, int):
+243 57 return x
+247 58 if hasattr(x, "__index__"):
+252 59 return x.__index__()
+257 60 raise TypeError("slice indices must be integers or None or have an __index__ method")
+263 63 def _bound(x, length, lower, upper, default):
+267 64 if x is None:
+269 65 return default
+272 66 at = _index(x)
+275 67 if at < 0:
+278 68 return max(at + length, lower)
+284 69 return min(at, upper)
+293 0 
+296 10 __slots__ = ("start", "stop", "step")
+304 0 
+g 349
+g 353
+g 356
+g 359
+g 362
+g 365
+g 368
+g 371
 file dynamic_namedtuple_values.cppm dynamic_namedtuple_values.py
 27 8 class P(NamedTuple):
 46 14 class Q:

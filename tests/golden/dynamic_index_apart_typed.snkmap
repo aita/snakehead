@@ -82,54 +82,54 @@ f 368 391 88 change
 394 96 def picks(m, up):
 398 97 k = 1 if up else 0
 400 98 t = sum([c * 2 for c in m[k]])
-411 99 return t + (m[0] if up else m[1])[0] + (m[k, 0] if up else 0.0)
-f 395 434 96 picks
-437 102 r = Rows(3, 2)
-449 103 f = Flat(3, 2)
-453 104 b = Below(3, 2)
-457 105 fill(r, 3, 2)
-458 106 fill(f, 3, 2)
-459 107 b.copy_from(r)
-460 108 swap(r, 0, 1)
-461 109 swap(b, 1, 0)
-464 110 print(total(r, 3, 2), total(f, 3, 2), total(b, 3, 2), change(r), picks(r, True), picks(b, False), f.size(), b.size(), b.first())
-482 111 print(total(r, 3, 2), r[0] is r[1], r[1][2])
-495 112 top = r[0]
-500 113 r[0] = r[1]
-506 114 r[1] = top
-510 115 e = Early()
-512 116 print(e[4], e[5, 6], e[1, 2] + 1, e.pairs, e.ones)
-520 117 try:
-522 118 print(r[7])
-l 521 525
-527 120 print(ex)
-l 526 529
-530 121 try:
-532 122 print(r[7, 0])
-l 531 535
-537 124 print(ex)
-l 536 539
-f 438 540 1 <module>
-544 102 r = Rows(3, 2)
-g 643
-644 102 r = Rows(3, 2)
-g 647
-648 102 r = Rows(3, 2)
-g 654
-655 102 r = Rows(3, 2)
-g 661
-662 102 r = Rows(3, 2)
-g 693
-694 102 r = Rows(3, 2)
-g 697
-698 102 r = Rows(3, 2)
-g 704
-705 102 r = Rows(3, 2)
-g 711
-712 102 r = Rows(3, 2)
-g 726
-727 102 r = Rows(3, 2)
-g 747
-748 102 r = Rows(3, 2)
-g 750
-751 102 r = Rows(3, 2)
+410 99 return t + (m[0] if up else m[1])[0] + (m[k, 0] if up else 0.0)
+f 395 433 96 picks
+436 102 r = Rows(3, 2)
+448 103 f = Flat(3, 2)
+452 104 b = Below(3, 2)
+456 105 fill(r, 3, 2)
+457 106 fill(f, 3, 2)
+458 107 b.copy_from(r)
+459 108 swap(r, 0, 1)
+460 109 swap(b, 1, 0)
+463 110 print(total(r, 3, 2), total(f, 3, 2), total(b, 3, 2), change(r), picks(r, True), picks(b, False), f.size(), b.size(), b.first())
+481 111 print(total(r, 3, 2), r[0] is r[1], r[1][2])
+494 112 top = r[0]
+499 113 r[0] = r[1]
+505 114 r[1] = top
+509 115 e = Early()
+511 116 print(e[4], e[5, 6], e[1, 2] + 1, e.pairs, e.ones)
+519 117 try:
+521 118 print(r[7])
+l 520 524
+526 120 print(ex)
+l 525 528
+529 121 try:
+531 122 print(r[7, 0])
+l 530 534
+536 124 print(ex)
+l 535 538
+f 437 539 1 <module>
+543 102 r = Rows(3, 2)
+g 642
+643 102 r = Rows(3, 2)
+g 646
+647 102 r = Rows(3, 2)
+g 653
+654 102 r = Rows(3, 2)
+g 660
+661 102 r = Rows(3, 2)
+g 692
+693 102 r = Rows(3, 2)
+g 696
+697 102 r = Rows(3, 2)
+g 703
+704 102 r = Rows(3, 2)
+g 710
+711 102 r = Rows(3, 2)
+g 725
+726 102 r = Rows(3, 2)
+g 746
+747 102 r = Rows(3, 2)
+g 749
+750 102 r = Rows(3, 2)

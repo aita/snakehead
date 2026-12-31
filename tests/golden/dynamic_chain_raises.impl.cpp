@@ -162,8 +162,7 @@ SNK_SMALL Any z(Any x)
 Any y(Any a, Any b)
 {
     SNK_DEF("y", 26, Any);
-    SNK_ROOTS(a, b, (Any) value_1, (list<Any>) comp, (Any) part_chained_1, (Any) tmp_8,
-            (Any) tmp_11);
+    SNK_ROOTS(a, b, (list<Any>) comp, (Any) part_chained_1, (Any) tmp_8, (Any) tmp_11);
 
     // L27: while z(a) < b <= z(10): a += 1; b = b + 1 if b < 9 else 0
     while (true) {  SNK_GC();
@@ -180,14 +179,14 @@ Any y(Any a, Any b)
             break;  SNK_POLL(27);
         a = py::dyn::iadd(a, py::box(Int(1)));  SNK_KEEP(a); SNK_CHECK(27);
         bool tmp_3 = py::dyn::lt(b, py::box(Int(9)));  SNK_CHECK(27);
-        Any value_1;  SNK_KEEP(value_1);
+        Any value_1;
         if (tmp_3) {
             Any tmp_4 = py::dyn::add(b, py::box(Int(1)));  SNK_CHECK(27);
-            value_1 = tmp_4;  SNK_KEEP(value_1);
+            value_1 = tmp_4;
         } else {
-            value_1 = py::box(Int(0));  SNK_KEEP(value_1);
+            value_1 = py::box(Int(0));
         }
-        b = value_1;  SNK_KEEP(b); SNK_DROP(value_1);
+        b = value_1;  SNK_KEEP(b);
     }
     // L28: return [i for i in range(9) if a < i <= b + 6], a if 0 < a < 100 else b
     list<Any> comp;  SNK_KEEP(comp);

@@ -139,8 +139,8 @@ void main()
     std::int64_t far_ = std::int64_t{9223372036854775807};
             SNK_ROOTS((list<list<Int>>) lists, (list<Int>) xs, (py::shadow::ErasedWide) held,
                     (Int) i, (str) at_1, (str) put_1, (list<std::pair<Int, str>>) comp, (Int) x,
-                    (list<Int>) ys, (list<Int>) comp_2, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) tmp_1);
+                    (list<Int>) ys, (list<Int>) comp_2, (py::RangeLoop<true>) i_range_1,
+                    (Int) i_big_1, (str) tmp_1);
     list<list<Int>> lists{list<Int>(), list<Int>{5}, list<Int>{5, 6, 7}};
             SNK_KEEP(lists); SNK_GC();
     for (list<Int> xs : lists) {  SNK_KEEP(xs); SNK_GC_POLL(43);
@@ -182,13 +182,12 @@ void main()
     list<Int> ys{0, 1, 0, 0, 3, 0};  SNK_KEEP(ys);
     // L50: print([near(ys, i, {2: 2, 4: 1, 1: 7}) for i in range(len(ys))])
     list<Int> comp_2;  SNK_KEEP(comp_2);
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = py::len(ys);  SNK_KEEP(i_to_1);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = py::len(ys);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();

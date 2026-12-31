@@ -303,7 +303,7 @@ Any Scanner::number(std::int64_t start, str missing)
     SNK_LIB_FRAME(Any);
 
     str text = this->text;
-    std::int64_t pos = start;  SNK_ROOTS_IN(py::ctx(), this, missing, text, (str) digits);
+    std::int64_t pos = start;  SNK_ROOTS_IN(py::ctx(), this, missing, text);
     if (py::re::byte_or_none(text, pos) == 45) {
         pos = py::fixed_add<std::int64_t>(pos, static_cast<std::int64_t>(1));
         if (this->data.startswith(py::bytes_literal<"Infinity">(), pos)) {
@@ -366,14 +366,14 @@ Any Scanner::number(std::int64_t start, str missing)
                 : n));
     }
             SNK_DROP(text);
-    str digits = slice(start, pos);  SNK_KEEP(digits);
+    str digits = slice(start, pos);
     if (real) {
         // L210: return float(digits)
         double tmp_5 = py::parse_float(digits);  SNK_CHECK(210);
         return py::box(tmp_5);
     }
     // L211: return int(digits)
-    Int tmp_6 = py::parse_int(digits);  SNK_DROP(digits); SNK_CHECK(211);
+    Int tmp_6 = py::parse_int(digits);  SNK_CHECK(211);
     return py::box(tmp_6);
 }
 
@@ -417,14 +417,14 @@ str Scanner::key(std::int64_t pos)
 // The first quote or backslash from pos on, in the string whose quote is at begin.
 std::int64_t Scanner::plain(std::int64_t pos, std::int64_t begin)
 {
-    SNK_LIB_FRAME(std::int64_t);  SNK_ROOTS_IN(py::ctx(), this, (Int) item_1);
+    SNK_LIB_FRAME(std::int64_t);  SNK_ROOTS_IN(py::ctx(), this);
 
     pos = py::re::json_plain_end(this->text, pos, this->strict);
     if (pos < this->size) {
         // L233: if self.data[pos] < 32:
         //           raise ScanError("Invalid control character at", pos)
         Int item_1{};
-        SNK_REQUIRE(this->data.item(pos, item_1), 233);  SNK_KEEP(item_1);
+        SNK_REQUIRE(this->data.item(pos, item_1), 233);
         if (item_1 < 32) {
             // L234: raise ScanError("Invalid control character at", pos)
             SNK_RAISE(py::init_rooted(py::make<ScanError>(), "Invalid control character at", pos),
@@ -444,7 +444,7 @@ str Scanner::escaped(std::int64_t start, std::int64_t stop)
     SNK_LIB_FRAME(str);
 
     std::int64_t begin = py::fixed_sub<std::int64_t>(start, static_cast<std::int64_t>(1));
-    list<str> chunks;  SNK_ROOTS_IN(py::ctx(), this, chunks, (Int) item_1);
+    list<str> chunks;  SNK_ROOTS_IN(py::ctx(), this, chunks);
     while (true) {
         if (stop > start) {
             chunks.append(slice(start, stop));
@@ -453,7 +453,7 @@ str Scanner::escaped(std::int64_t start, std::int64_t stop)
         //           self.end = stop + 1
         //           return "".join(chunks)
         Int item_1{};
-        SNK_REQUIRE(this->data.item(stop, item_1), 245);  SNK_KEEP(item_1);
+        SNK_REQUIRE(this->data.item(stop, item_1), 245);
         if (item_1 == 34) {
             this->end = py::fixed_add<std::int64_t>(stop, static_cast<std::int64_t>(1));
             return str("").join(chunks);
@@ -475,8 +475,7 @@ str Scanner::escape(std::int64_t pos, std::int64_t begin)
 {
     SNK_LIB_FRAME(str);
 
-    bytes data = this->data;
-            SNK_ROOTS_IN(py::ctx(), this, data, (Int) c, (Int) code, (Int) item_2, (Int) item_3);
+    bytes data = this->data;  SNK_ROOTS_IN(py::ctx(), this, data, (Int) code);
     if (pos >= this->size) {
         // L256: raise ScanError("Unterminated string starting at", begin)
         SNK_RAISE(py::init_rooted(py::make<ScanError>(), "Unterminated string starting at", begin),
@@ -485,7 +484,7 @@ str Scanner::escape(std::int64_t pos, std::int64_t begin)
     // L257: c = data[pos]
     Int item_1{};
     SNK_REQUIRE(data.item(pos, item_1), 257);
-    Int c = item_1;  SNK_KEEP(c);
+    Int c = item_1;
     this->end = py::fixed_add<std::int64_t>(pos, static_cast<std::int64_t>(1));
     if (c == 110) {
         return "\n";
@@ -527,11 +526,11 @@ str Scanner::escape(std::int64_t pos, std::int64_t begin)
     if (55296 <= code && code <= 56319 &&
             py::fixed_add<std::int64_t>(pos, static_cast<std::int64_t>(1)) < this->size) {
         Int item_2{};
-        SNK_REQUIRE(data.item(pos, item_2), 279);  SNK_KEEP(item_2);
+        SNK_REQUIRE(data.item(pos, item_2), 279);
         if (item_2 == 92) {
             Int item_3{};
             SNK_REQUIRE(data.item(py::fixed_add<std::int64_t>(pos, static_cast<std::int64_t>(1)),
-                    item_3), 279);  SNK_KEEP(item_3);
+                    item_3), 279);
             if (item_3 == 117) {
                 Int low = hex4(py::fixed_add<std::int64_t>(pos, static_cast<std::int64_t>(1)));
                         SNK_CHECK(280);
@@ -556,13 +555,13 @@ str Scanner::escape(std::int64_t pos, std::int64_t begin)
 // The four hexadecimal digits after the u at pos, which are not the document's end.
 Int Scanner::hex4(std::int64_t pos)
 {
-    SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), this, (Int) code, (Int) d);
+    SNK_LIB_FRAME(Int);
 
     if (py::fixed_add<std::int64_t>(pos, static_cast<std::int64_t>(5)) >= this->size) {
         // L290: raise ScanError("Invalid \\uXXXX escape", pos)
         SNK_RAISE(py::init_rooted(py::make<ScanError>(), "Invalid \\uXXXX escape", pos), 290);
     }
-    Int code = 0;  SNK_KEEP(code);
+    Int code = 0;
     // L292: for i in range(pos + 1, pos + 5):
     //           d = _hex_digit(self.data[i])
     //           if d < 0:
@@ -574,12 +573,12 @@ Int Scanner::hex4(std::int64_t pos)
         // L293: d = _hex_digit(self.data[i])
         Int item_1{};
         SNK_REQUIRE(this->data.item(i, item_1), 293);
-        Int d = _scan::_hex_digit(item_1);  SNK_KEEP(d);
+        Int d = _scan::_hex_digit(item_1);
         if (d < 0) {
             // L295: raise ScanError("Invalid \\uXXXX escape", pos)
             SNK_RAISE(py::init_rooted(py::make<ScanError>(), "Invalid \\uXXXX escape", pos), 295);
         }
-        py::replace(code, py::own::add<1>(code * 16, d));  SNK_KEEP(code);
+        py::replace(code, py::own::add<1>(code * 16, d));
     }
     return code;
 }

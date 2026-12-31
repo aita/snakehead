@@ -169,24 +169,24 @@ l 872 873
 1035 378 return [x]
 1038 379 return []
 1047 406 def tee[T](iterable: Iterable[T], n: int = 2, /) -> tuple[Iterator[T], ...]:
-1054 408 if n < 0:
-1056 409 raise ValueError("n must be >= 0")
-1058 410 its: list[Iterator[T]] = []
-1059 411 if n > 0:
-1060 412 it = iter(iterable)
-1061 413 reader = _TeeData(it).reader()
-1063 415 copy = _copied(it, reader)
-1064 416 its.append(reader if copy is None else copy)
-1069 417 for _ in range(n - 1):
-1082 418 more = _copied(its[0], reader)
-1085 419 if more is not None:
-1086 420 its.append(more)
-1092 418 more = _copied(its[0], reader)
-1095 419 if more is not None:
-1096 420 its.append(more)
-1103 421 return _as_tuple(*its)
-1113 424 def _copied[T](it: Iterator[T], like: Iterator[T]) -> Iterator[T] | None:
-1115 427 return None
+1053 408 if n < 0:
+1055 409 raise ValueError("n must be >= 0")
+1057 410 its: list[Iterator[T]] = []
+1058 411 if n > 0:
+1059 412 it = iter(iterable)
+1060 413 reader = _TeeData(it).reader()
+1062 415 copy = _copied(it, reader)
+1063 416 its.append(reader if copy is None else copy)
+1068 417 for _ in range(n - 1):
+1080 418 more = _copied(its[0], reader)
+1083 419 if more is not None:
+1084 420 its.append(more)
+1090 418 more = _copied(its[0], reader)
+1093 419 if more is not None:
+1094 420 its.append(more)
+1101 421 return _as_tuple(*its)
+1111 424 def _copied[T](it: Iterator[T], like: Iterator[T]) -> Iterator[T] | None:
+1113 427 return None
 file itertools.impl.cpp ../../stdlib/itertools.py
 61 70 n = start
 62 71 while True:

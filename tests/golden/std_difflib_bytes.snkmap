@@ -846,102 +846,102 @@ l 6928 6934
 7151 1319 raise TypeError('all arguments must be str, not: %r' % (arg,))
 7161 1384 def _marker_runs(markers):
 7166 1385 "Each run of one of + - ^ in a line of an ndiff's marks: the mark, and where it starts and ends"
-7172 1386 runs = []
-7173 1387 i = 0
-7182 1388 while i < len(markers):
-7187 1389 begin = i
-7188 1390 mark = markers[i]
-7189 1391 i += 1
-7194 1392 if mark in '+-^':
-7198 1393 while i < len(markers) and markers[i] == mark:
-7209 1394 i += 1
-7211 1395 runs.append((mark, (begin, i)))
-7217 1396 return runs
-7221 1399 def _make_line(lines, format_key, side, num_lines):
-7229 1400 """Returns line of text with user's change markup and line formatting.
-7241 1415 num_lines[side] += 1
-7246 1418 if format_key is None:
-7248 1419 return (num_lines[side],lines.pop(0)[2:])
-7273 1421 if format_key == '?':
-7276 1422 text, markers = lines.pop(0), lines.pop(0)
-7283 1424 sub_info = _marker_runs(markers)
-7287 1427 for key,(begin,end) in reversed(sub_info):
-7300 1428 text = text[0:begin]+'\0'+key+text[begin:end]+'\1'+text[end:]
-7314 1429 text = text[2:]
-7318 1432 text = lines.pop(0)[2:]
-7324 1435 if not text:
-7326 1436 text = ' '
-7329 1438 text = '\0' + format_key + text + '\1'
-7337 1442 return (num_lines[side],text)
-7343 1713 def _charrefs(text, charset):
-7349 1714 "text with what charset cannot hold as character references"
-7355 1715 name = charset.lower().replace('_', '-')
-7360 1716 if name in ('utf-8', 'utf8'):
-7367 1717 return text
-7375 1718 if name in ('us-ascii', 'ascii'):
-7382 1719 limit = 0x80
-7388 1720 elif name in ('iso-8859-1', 'iso8859-1', 'latin-1', 'latin1'):
-7403 1721 limit = 0x100
-7406 1723 raise LookupError(f"unknown encoding: {charset}")
-7413 1724 return ''.join([c if ord(c) < limit else f'&#{ord(c)};' for c in text])
-7442 0 
-7459 1321 def diff_bytes(dfunc: Any, a: Any, b: Any, fromfile: bytes = b'', tofile: bytes = b'',
-7463 1322 fromfiledate: bytes = b'', tofiledate: bytes = b'', n: int = 3,
-7467 1323 lineterm: bytes = b'\n') -> Iterator[bytes]:
-7470 1347 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
-g 7477
-7478 1347 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
-7482 1559 charjunk=IS_CHARACTER_JUNK):
-g 7489
-7490 1559 charjunk=IS_CHARACTER_JUNK):
-7495 1648 _file_template = """
-7500 1668 _styles = """
-7505 1686 _table_template = """
-7510 1696 _legend = """
-7515 1743 _file_template = _file_template
-7517 1744 _styles = _styles
-7518 1745 _table_template = _table_template
-7520 1746 _legend = _legend
-7521 1747 _default_prefix = 0
-7526 0 
-g 8494
-g 8499
-g 8502
-g 8505
-g 8508
-g 8511
-g 8514
-g 8550
-g 8558
-g 8561
-g 8564
-g 8567
-g 8570
-g 8582
-g 8585
-g 8589
-g 8593
-g 8596
-g 8602
-g 8605
-g 8608
-g 8653
-g 8658
-g 8661
-g 8664
-g 8668
-g 8672
-g 8676
-g 8725
-g 8736
-g 8747
-g 8750
-g 8753
-g 8756
-g 8759
-g 8762
-g 8765
-g 8768
+7171 1386 runs = []
+7172 1387 i = 0
+7181 1388 while i < len(markers):
+7186 1389 begin = i
+7187 1390 mark = markers[i]
+7188 1391 i += 1
+7193 1392 if mark in '+-^':
+7197 1393 while i < len(markers) and markers[i] == mark:
+7208 1394 i += 1
+7210 1395 runs.append((mark, (begin, i)))
+7215 1396 return runs
+7219 1399 def _make_line(lines, format_key, side, num_lines):
+7227 1400 """Returns line of text with user's change markup and line formatting.
+7239 1415 num_lines[side] += 1
+7244 1418 if format_key is None:
+7246 1419 return (num_lines[side],lines.pop(0)[2:])
+7271 1421 if format_key == '?':
+7274 1422 text, markers = lines.pop(0), lines.pop(0)
+7281 1424 sub_info = _marker_runs(markers)
+7285 1427 for key,(begin,end) in reversed(sub_info):
+7298 1428 text = text[0:begin]+'\0'+key+text[begin:end]+'\1'+text[end:]
+7312 1429 text = text[2:]
+7316 1432 text = lines.pop(0)[2:]
+7322 1435 if not text:
+7324 1436 text = ' '
+7327 1438 text = '\0' + format_key + text + '\1'
+7335 1442 return (num_lines[side],text)
+7341 1713 def _charrefs(text, charset):
+7347 1714 "text with what charset cannot hold as character references"
+7353 1715 name = charset.lower().replace('_', '-')
+7358 1716 if name in ('utf-8', 'utf8'):
+7365 1717 return text
+7373 1718 if name in ('us-ascii', 'ascii'):
+7380 1719 limit = 0x80
+7386 1720 elif name in ('iso-8859-1', 'iso8859-1', 'latin-1', 'latin1'):
+7401 1721 limit = 0x100
+7404 1723 raise LookupError(f"unknown encoding: {charset}")
+7411 1724 return ''.join([c if ord(c) < limit else f'&#{ord(c)};' for c in text])
+7440 0 
+7457 1321 def diff_bytes(dfunc: Any, a: Any, b: Any, fromfile: bytes = b'', tofile: bytes = b'',
+7461 1322 fromfiledate: bytes = b'', tofiledate: bytes = b'', n: int = 3,
+7465 1323 lineterm: bytes = b'\n') -> Iterator[bytes]:
+7468 1347 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
+g 7475
+7476 1347 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
+7480 1559 charjunk=IS_CHARACTER_JUNK):
+g 7487
+7488 1559 charjunk=IS_CHARACTER_JUNK):
+7493 1648 _file_template = """
+7498 1668 _styles = """
+7503 1686 _table_template = """
+7508 1696 _legend = """
+7513 1743 _file_template = _file_template
+7515 1744 _styles = _styles
+7516 1745 _table_template = _table_template
+7518 1746 _legend = _legend
+7519 1747 _default_prefix = 0
+7524 0 
+g 8492
+g 8497
+g 8500
+g 8503
+g 8506
+g 8509
+g 8512
+g 8548
+g 8556
+g 8559
+g 8562
+g 8565
+g 8568
+g 8580
+g 8583
+g 8587
+g 8591
+g 8594
+g 8600
+g 8603
+g 8606
+g 8651
+g 8656
+g 8659
+g 8662
+g 8666
+g 8670
+g 8674
+g 8723
+g 8734
+g 8745
+g 8748
+g 8751
+g 8754
+g 8757
+g 8760
+g 8763
+g 8766
 file std_difflib_bytes.cppm std_difflib_bytes.py
 file std_difflib_bytes.impl.cpp std_difflib_bytes.py
 25 3 import difflib

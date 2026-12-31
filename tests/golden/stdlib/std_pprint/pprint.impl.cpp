@@ -342,8 +342,7 @@ void PrettyPrinter::_format(Any object, Any stream, Any indent, Any allowance, A
             SNK_ROOTS_IN(py::ctx(), this, object, stream, indent, allowance, context, level, objid,
                     rep, max_width, typ, p, (Any) tmp_2, (Any) _recursion_1, (Any) tmp_3,
                     (Int) tmp_4, (Any) tmp_6, (Any) value_1, (Any) tmp_9, (Any) value_2,
-                    (Any) tmp_12, (Any) value_3, (Any) value_4, (Any) tmp_17, (Any) value_5,
-                    (Any) tmp_22);
+                    (Any) tmp_12, (Any) value_3, (Any) value_4, (Any) tmp_17, (Any) tmp_22);
     objid = py::dyn::id_of(object);  SNK_KEEP(objid); SNK_CHECK(229);
     // L230: if objid in context:
     //           stream.write(_recursion(object))
@@ -428,15 +427,15 @@ void PrettyPrinter::_format(Any object, Any stream, Any indent, Any allowance, A
                             or_1 = tmp_20;
                         }
                                 SNK_DROP(tmp_17);
-                        Any value_5;  SNK_KEEP(value_5);
+                        Any value_5;
                         if (or_1) {
                             Any tmp_21 = py::dyn::getattr(site_pprint_set_1, py::box(this));
                                     SNK_CHECK(241);
-                            value_5 = tmp_21;  SNK_KEEP(value_5);
+                            value_5 = tmp_21;
                         } else {
-                            value_5 = Any();  SNK_KEEP(value_5);
+                            value_5 = Any();
                         }
-                        value_4 = value_5;  SNK_KEEP(value_4); SNK_DROP(value_5);
+                        value_4 = value_5;  SNK_KEEP(value_4);
                     }
                     value_3 = value_4;  SNK_KEEP(value_3); SNK_DROP(value_4);
                 }
@@ -476,7 +475,7 @@ void PrettyPrinter::_pprint_dict(Any object, Any stream, Any indent, Any allowan
     Any length = py::dyn::unbound();
     Any items = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, object, stream, indent, allowance, context, level, write,
-                    length, items, (Any) tmp_2);
+                    items, (Any) tmp_2);
     write = py::dyn::getattr(site_write_1, stream);  SNK_KEEP(write); SNK_CHECK(250);
     py::dyn::call(write, {py::box(str("{"))});  SNK_CHECK(251);
     // L252: if self._indent_per_level > 1:
@@ -491,7 +490,7 @@ void PrettyPrinter::_pprint_dict(Any object, Any stream, Any indent, Any allowan
     }
     // L254: length = len(object)
     Int tmp_4 = py::dyn::len(object);  SNK_CHECK(254);
-    length = py::box(tmp_4);  SNK_KEEP(length);
+    length = py::box(tmp_4);
     // L255: if length:
     //           if self._sort_dicts:
     //               items = _snk_sorted_items(object)
@@ -499,7 +498,7 @@ void PrettyPrinter::_pprint_dict(Any object, Any stream, Any indent, Any allowan
     //               items = object.items()
     //           self._format_dict_items(items, stream, indent, allowance + 1,
     //                                   context, level)
-    bool tmp_5 = py::dyn::truth(length);  SNK_DROP(length); SNK_CHECK(255);
+    bool tmp_5 = py::dyn::truth(length);  SNK_CHECK(255);
     if (tmp_5) {
         // L256: if self._sort_dicts:
         //           items = _snk_sorted_items(object)
@@ -1174,18 +1173,17 @@ Any PrettyPrinter::_repr(Any object, Any context, Any level)
     //         context.copy(),
     //                                                  self._depth, level)
     Any value_1;
-            SNK_ROOTS_IN(py::ctx(), this, object, context, level, repr, readable, recursive,
-                    value_1, (std::tuple<Any, Any, Any>) values_1);
+            SNK_ROOTS_IN(py::ctx(), this, object, level, repr, readable, recursive,
+                    (std::tuple<Any, Any, Any>) values_1);
     if (this->_snk_plain) {
-        value_1 = context;  SNK_KEEP(value_1);
+        value_1 = context;
     } else {
         Any tmp_1 = py::dyn::callmethod(site_copy_1, context, {});  SNK_CHECK(398);
-        value_1 = tmp_1;  SNK_KEEP(value_1);
+        value_1 = tmp_1;
     }
-            SNK_DROP(context);
     std::tuple<Any, Any, Any> values_1 = _snk_item(object, value_1,
             py::line_arg(this->_depth), level);
-            SNK_KEEP(values_1); SNK_DROP(level, object, value_1); SNK_CHECK(399);
+            SNK_KEEP(values_1); SNK_DROP(level, object); SNK_CHECK(399);
     repr = std::get<0>(values_1);  SNK_KEEP(repr);
     readable = std::get<1>(values_1);  SNK_KEEP(readable);
     recursive = std::get<2>(values_1);  SNK_KEEP(recursive); SNK_DROP(values_1);

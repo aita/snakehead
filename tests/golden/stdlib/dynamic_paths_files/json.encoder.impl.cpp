@@ -71,7 +71,7 @@ SNK_SMALL Any Writer_::string(Any s)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_ensure_ascii_1{"ensure_ascii"};
-            SNK_ROOTS_IN(py::ctx(), this, s, (str) value_1);
+            SNK_ROOTS_IN(py::ctx(), this, s);
     // L206: return encode_basestring_ascii(s) if self.encoder.ensure_ascii else
     //         encode_basestring(s)
     Any tmp_1 = py::dyn::is_exactly<::snk::json::_encode::PlainEncoder>(this->encoder)
@@ -80,16 +80,16 @@ SNK_SMALL Any Writer_::string(Any s)
             ? py::dyn::as_a<JSONEncoder>(this->encoder)->ensure_ascii
             : py::dyn::getattr(site_ensure_ascii_1, this->encoder);  SNK_CHECK(206);
     bool tmp_2 = py::dyn::truth(tmp_1);  SNK_CHECK(206);
-    str value_1;  SNK_KEEP(value_1);
+    str value_1;
     if (tmp_2) {
         str tmp_3 = py::dyn::to_str(s);  SNK_CHECK(206);
         str encode_basestring_ascii_1 = ::snk::json::_encode::encode_basestring_ascii(tmp_3);
                 SNK_CHECK(206);
-        value_1 = encode_basestring_ascii_1;  SNK_KEEP(value_1);
+        value_1 = encode_basestring_ascii_1;
     } else {
         str tmp_4 = py::dyn::to_str(s);  SNK_CHECK(206);
         str encode_basestring_1 = ::snk::json::_encode::encode_basestring(tmp_4);  SNK_CHECK(206);
-        value_1 = encode_basestring_1;  SNK_KEEP(value_1);
+        value_1 = encode_basestring_1;
     }
     return py::box(value_1);
 }
@@ -1027,8 +1027,7 @@ Any _size(Any x)
     SNK_LIB_FRAME(Any);
 
     static constinit const py::dyn::Site site_len_1{"__len__"};
-    static constinit const py::dyn::Site site_len_2{"__len__"};
-            SNK_ROOTS_IN(py::ctx(), x, (Any) value_1);
+    static constinit const py::dyn::Site site_len_2{"__len__"};  SNK_ROOTS_IN(py::ctx(), x);
     // L189: if isinstance(x, dict):
     //           return dict.__len__(x)
     bool or_1 = py::any_is_dict(x);
@@ -1045,14 +1044,14 @@ Any _size(Any x)
         return tmp_3;
     }
     // L191: return list.__len__(x) if isinstance(x, list) else len(x)
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     if (py::any_is_list(x)) {
         Any tmp_4 = py::box(&py::list_type);  SNK_CHECK(191);
         Any tmp_5 = py::dyn::callmethod(site_len_2, tmp_4, {x});  SNK_CHECK(191);
-        value_1 = tmp_5;  SNK_KEEP(value_1);
+        value_1 = tmp_5;
     } else {
         Int tmp_6 = py::dyn::len(x);  SNK_CHECK(191);
-        value_1 = py::box(tmp_6);  SNK_KEEP(value_1);
+        value_1 = py::box(tmp_6);
     }
     return value_1;
 }

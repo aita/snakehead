@@ -59,8 +59,7 @@ Int total(list<Int> xs)
     std::int64_t n = py::len(xs).value();
     std::int64_t i;
     const bool xs_own_1 = xs.unshared();
-            SNK_ROOTS(xs, t, (Int) x, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1);
+            SNK_ROOTS(xs, t, (Int) x, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     for (std::int64_t i = 0; i < n; ) {  SNK_GC_POLL(32);
         const std::int64_t i_end_1 = py::range_block_end(i, n, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -78,13 +77,12 @@ Int total(list<Int> xs)
     // L36: for i in range(len(xs)):
     //          xs[i] = xs[i] + 1
     //          xs[i] += 1
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = xs.size_asked(xs_own_3);  SNK_KEEP(i_to_1);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = xs.size_asked(xs_own_3);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -196,8 +194,7 @@ std::pair<Int, Int> tolerant(list<Int> xs, Int rounds)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS(xs, good, bad, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1,
-                    (Int) item_1, (Int) x, (Int) item_2);
+            SNK_ROOTS(xs, good, bad, (py::RangeLoop<true>) _range_1, (Int) _big_1, (Int) x);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                 SNK_KEEP(_range_1); SNK_GC();
@@ -213,7 +210,7 @@ std::pair<Int, Int> tolerant(list<Int> xs, Int rounds)
                         // L66: if xs[i] != 7:
                         //          bad += 1
                         Int item_1{};
-                        SNK_REQUIRE(xs.item_asked(xs_own_1, i, item_1), 66);  SNK_KEEP(item_1);
+                        SNK_REQUIRE(xs.item_asked(xs_own_1, i, item_1), 66);
                         if (item_1 != 7) {
                             bad += 1;  SNK_KEEP(bad); SNK_GC_BIG(bad);
                         }
@@ -253,7 +250,7 @@ std::pair<Int, Int> tolerant(list<Int> xs, Int rounds)
                             // L66: if xs[i] != 7:
                             //          bad += 1
                             Int item_2{};
-                            SNK_REQUIRE(xs.item_asked(xs_own_1, i, item_2), 66);  SNK_KEEP(item_2);
+                            SNK_REQUIRE(xs.item_asked(xs_own_1, i, item_2), 66);
                             if (item_2 != 7) {
                                 bad += 1;  SNK_KEEP(bad); SNK_GC_BIG(bad);
                             }
@@ -341,7 +338,7 @@ Int shares_by_field(list<Int> own, ::snk::threading::Event* go)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(own, go, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(own, go, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -413,7 +410,7 @@ Int shares_by_call(list<Int> own, ::snk::threading::Event* go)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(own, go, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(own, go, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -469,9 +466,9 @@ Int shares_by_start(list<Int> own)
 
     std::int64_t good = 0;
     list<::snk::threading::Thread*> done;
-            SNK_ROOTS(own, done, (::snk::threading::Thread*) t, (Int) i_from_1, (Int) i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (fn<void()>) _call1_1,
-                    (fn<void()>) _call1_2, (::snk::threading::Thread*) t_item_1);
+            SNK_ROOTS(own, done, (::snk::threading::Thread*) t, (py::RangeLoop<true>) i_range_1,
+                    (Int) i_big_1, (fn<void()>) _call1_1, (fn<void()>) _call1_2,
+                    (::snk::threading::Thread*) t_item_1);
     ::snk::threading::Thread* t;
     // L134: for i in range(len(own)):
     //           if i == 0:
@@ -483,13 +480,12 @@ Int shares_by_start(list<Int> own)
     //                   good += 1
     //           except IndexError:
     //               good += 1
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = py::len(own);  SNK_KEEP(i_to_1);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = py::len(own);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -585,7 +581,7 @@ Int shares_by_closure(list<Int> own)
 
     std::int64_t good = 0;
             SNK_ROOTS(own, drain, (fn<void()>) _call0_1, (::snk::threading::Thread*) t,
-                    (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     // L160: t = Thread(target=drain)
     fn<void()> _call0_1 = ::snk::threading::_call0<bool>(drain, false);
             SNK_KEEP(_call0_1); SNK_GC();
@@ -600,13 +596,12 @@ Int shares_by_closure(list<Int> own)
     //                   good += 1
     //           except IndexError:
     //               good += 1
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = py::len(own);  SNK_KEEP(i_to_1);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = py::len(own);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -689,8 +684,7 @@ Int tables(dict<Int, Int> d, dict<str, Int> names, dict<Int, Cell*> cells, list<
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(d, names, cells, out_, t, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1);
+            SNK_ROOTS(d, names, cells, out_, t, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -786,7 +780,7 @@ void fill(Box* box, Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(box, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(box, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -900,7 +894,7 @@ Int with_drain(Int which)
 {
     SNK_DEF("with_drain", 246, Int);
     SNK_ROOTS(which, (::snk::threading::Event*) go, (fn<void()>) _call1_1,
-            (::snk::threading::Thread*) t, (list<Int>) own, (Int) value_1, (Int) good);
+            (::snk::threading::Thread*) t, (list<Int>) own, (Int) good);
 
     ::snk::threading::Event* go = py::init_rooted(py::make<::snk::threading::Event>());
             SNK_KEEP(go); SNK_GC();
@@ -913,13 +907,13 @@ Int with_drain(Int which)
     t->start();  SNK_CHECK(249);
     list<Int> own = list<Int>::filled(1500, 7);  SNK_KEEP(own); SNK_GC();
     // L251: good = shares_by_field(own, go) if which == 0 else shares_by_call(own, go)
-    Int value_1;  SNK_KEEP(value_1);
+    Int value_1;
     if (which == 0) {
         Int shares_by_field_1 = threads_asked::shares_by_field(own, go);  SNK_CHECK(251);
-        value_1 = shares_by_field_1;  SNK_KEEP(value_1);
+        value_1 = shares_by_field_1;
     } else {
         Int shares_by_call_1 = threads_asked::shares_by_call(own, go);  SNK_CHECK(251);
-        value_1 = shares_by_call_1;  SNK_KEEP(value_1);
+        value_1 = shares_by_call_1;
     }
             SNK_DROP(go, own, which);
     Int good = value_1;  SNK_KEEP(good);

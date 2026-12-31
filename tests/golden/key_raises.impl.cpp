@@ -65,12 +65,12 @@ SNK_SMALL Int deep_key(Int n)
     SNK_DEF("deep_key", 17, Int);
 
     // L18: return deep(0) if n == 1 else n
-    Int value_1;  SNK_ROOTS(n, value_1, (Int) deep_1);
+    Int value_1;  SNK_ROOTS((Int) deep_1);
     if (n == 1) {
         Int deep_1 = key_raises::deep(0);  SNK_KEEP(deep_1); SNK_CHECK_GC(18);
-        value_1 = deep_1;  SNK_KEEP(value_1);
+        value_1 = deep_1;
     } else {
-        value_1 = n;  SNK_KEEP(value_1);
+        value_1 = n;
     }
     return value_1;
 }

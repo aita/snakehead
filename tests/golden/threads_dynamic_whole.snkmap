@@ -384,23 +384,23 @@ g 316
 317 54 for read in [list, dict, sorted, repr, set, lambda d: d.copy(), lambda d: d | {}, lambda d: list(d.items())]:
 g 323
 324 54 for read in [list, dict, sorted, repr, set, lambda d: d.copy(), lambda d: d | {}, lambda d: list(d.items())]:
-333 55 read(TABLE)
-f 201 339 49 look
-342 58 def whole():
-351 59 done = Event()
-353 60 torn = []
-356 61 ts = [Thread(target=look, args=(done, torn)) for _ in range(2)] + [Thread(target=change, args=(done,))]
-377 62 for t in ts:
-379 63 t.start()
-381 64 for t in ts:
-383 65 t.join()
-386 66 print(torn)
-f 343 387 58 whole
-390 2 """Lists, sets and dicts of code without hints that threads share: an operation on a whole list is one step for the
-395 0 
-398 32 ONES = []
-401 33 TABLE = {}
-405 69 main()
-406 70 whole()
-f 391 407 1 <module>
-411 2 """Lists, sets and dicts of code without hints that threads share: an operation on a whole list is one step for the
+332 55 read(TABLE)
+f 201 338 49 look
+341 58 def whole():
+350 59 done = Event()
+352 60 torn = []
+355 61 ts = [Thread(target=look, args=(done, torn)) for _ in range(2)] + [Thread(target=change, args=(done,))]
+376 62 for t in ts:
+378 63 t.start()
+380 64 for t in ts:
+382 65 t.join()
+385 66 print(torn)
+f 342 386 58 whole
+389 2 """Lists, sets and dicts of code without hints that threads share: an operation on a whole list is one step for the
+394 0 
+397 32 ONES = []
+400 33 TABLE = {}
+404 69 main()
+405 70 whole()
+f 390 406 1 <module>
+410 2 """Lists, sets and dicts of code without hints that threads share: an operation on a whole list is one step for the

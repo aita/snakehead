@@ -269,9 +269,8 @@ Any fib(Any n)
     SNK_DEF_RECURSIVE("fib", 17, Any);
 
     Any r = py::dyn::unbound();
-            SNK_ROOTS(n, r, (Any) _dyn_attr_fibcacheof_1, (Any) _dyn_attr_fibcacheof_2,
-                    (Any) value_1, (Any) tmp_4, (Any) fib_1, (Any) tmp_5, (Any) chained21_4,
-                    (Any) _dyn_attr_fibcacheof_3);
+            SNK_ROOTS(n, (Any) _dyn_attr_fibcacheof_1, (Any) _dyn_attr_fibcacheof_2, (Any) tmp_4,
+                    (Any) fib_1, (Any) tmp_5, (Any) chained21_4, (Any) _dyn_attr_fibcacheof_3);
     // L19: if n in fib.cache:
     //          return fib.cache[n]
     Any _dyn_attr_fibcacheof_1 = dynamic_function_attributes::snk_u_Zudyn_attr_fibZdcacheZdof(Any(),
@@ -289,9 +288,9 @@ Any fib(Any n)
     }
     // L21: fib.cache[n] = r = n if n < 2 else fib(n - 1) + fib(n - 2)
     bool tmp_3 = py::dyn::lt(n, py::box(Int(2)));  SNK_CHECK_GC(21);
-    Any value_1;  SNK_KEEP(value_1);
+    Any value_1;
     if (tmp_3) {
-        value_1 = n;  SNK_KEEP(value_1);
+        value_1 = n;
     } else {
         Any tmp_4 = py::dyn::sub(n, py::box(Int(1)));  SNK_KEEP(tmp_4); SNK_CHECK_GC(21);
         Any fib_1 = dynamic_function_attributes::fib(tmp_4);
@@ -299,14 +298,14 @@ Any fib(Any n)
         Any tmp_5 = py::dyn::sub(n, py::box(Int(2)));  SNK_KEEP(tmp_5); SNK_CHECK_GC(21);
         Any fib_2 = dynamic_function_attributes::fib(tmp_5);  SNK_DROP(tmp_5); SNK_CHECK(21);
         Any tmp_6 = py::dyn::add(fib_1, fib_2);  SNK_DROP(fib_1); SNK_CHECK(21);
-        value_1 = tmp_6;  SNK_KEEP(value_1);
+        value_1 = tmp_6;
     }
-    Any chained21_4 = value_1;  SNK_KEEP(chained21_4); SNK_DROP(value_1);
+    Any chained21_4 = value_1;  SNK_KEEP(chained21_4);
     // L21: fib.cache[n] = r = n if n < 2 else fib(n - 1) + fib(n - 2)
     Any _dyn_attr_fibcacheof_3 = dynamic_function_attributes::snk_u_Zudyn_attr_fibZdcacheZdof(Any(),
             py::box(false), py::box(false));  SNK_KEEP(_dyn_attr_fibcacheof_3); SNK_CHECK_GC(21);
     py::dyn::setitem(_dyn_attr_fibcacheof_3, n, chained21_4);  SNK_CHECK(21);
-    r = chained21_4;  SNK_KEEP(r);
+    r = chained21_4;
     return r;
 }
 

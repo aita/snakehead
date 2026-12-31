@@ -67,8 +67,8 @@ Int churn(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(total, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (str) tmp_1, (str) tmp_2);
+            SNK_ROOTS(total, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (str) tmp_1,
+                    (str) tmp_2);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -116,8 +116,8 @@ void snk_h_top()
             (Node*) node_value_item_1, (Int) number_value,
             (py::RangeLoop<true>) number_value_range_1, (Node*) node_5, (Node*) node_6,
             (py::shadow::ErasedWide) held_2, (Node*) counted43_20, (Node*) node_7, (str) value_1,
-            (str) word_value, (Node*) node_8, (Node*) node_value_1, (Node*) node_9,
-            (Node*) attribute_value_7, (str) snk_u, (list<str>) comp, (str) word_value_item_1);
+            (str) word_value, (Node*) node_8, (Node*) node_value_1, (Node*) node_9, (str) snk_u,
+            (list<str>) comp, (str) word_value_item_1);
 
     py::stack<Node> node_obj;  SNK_KEEP(node_obj);
 
@@ -232,14 +232,11 @@ void snk_h_top()
         SNK_REQUIRE(py::field_set_ok(value_2, &Node::fields_set_, 0, "next"), 54);
         attribute_value_7 =
                 py::load(py::get_field(value_2, &Node::next, &Node::fields_set_, 0, "next"));
-                SNK_KEEP(attribute_value_7);
     } else {
         attribute_value_7 = py::load_own_global(threads_top_targets::snk_h_class_NodeZd_next);
-                SNK_KEEP(attribute_value_7);
     }
     SNK_REQUIRE(py::not_none_attr_ok(attribute_value_7, "text"), 54);
-    str snk_u = py::load(py::not_none(attribute_value_7)->text);
-            SNK_KEEP(snk_u); SNK_DROP(attribute_value_7);
+    str snk_u = py::load(py::not_none(attribute_value_7)->text);  SNK_KEEP(snk_u);
     bool snk_u_1 = py::threading::get_ident() > 0;  SNK_GC();
     py::print(snk_u, py::load_own_global(threads_top_targets::KINDS), snk_u_1);
             SNK_DROP(snk_u); SNK_CHECK_GC(54);

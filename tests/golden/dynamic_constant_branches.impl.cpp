@@ -202,15 +202,13 @@ SNK_SMALL Int size(str fmt)
 
     // L38: if fmt[0] in "<>": return struct.calcsize(fmt)
     char32_t code_1{};
-    SNK_REQUIRE(fmt.code(0, code_1), 38);
-            SNK_ROOTS(fmt, code_1, (Int) calcsize_1, (Int) calcsize_2);
+    SNK_REQUIRE(fmt.code(0, code_1), 38);  SNK_ROOTS(fmt, (Int) calcsize_1, (Int) calcsize_2);
     if (py::text_has("<>", code_1)) {
         Int calcsize_1 = ::snk::struct_::calcsize(
                 std::variant<bytes, str>{std::in_place_index<1>, fmt});
                 SNK_KEEP(calcsize_1); SNK_CHECK_GC(38);
         return calcsize_1;
     }
-            SNK_DROP(code_1);
     // L39: return struct.calcsize("<" + fmt)
     Int calcsize_2 = ::snk::struct_::calcsize(
             std::variant<bytes, str>{std::in_place_index<1>, "<" + fmt});

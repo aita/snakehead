@@ -909,9 +909,8 @@ template <class AnyStr> tuple_of<Optional<AnyStr>> Match<AnyStr>::_several(
 {
     SNK_LIB_FRAME(tuple_of<Optional<AnyStr>>);
 
-    list<Optional<AnyStr>> out_;
-            SNK_ROOTS_IN(py::ctx(), this, groups, out_, (std::variant<Int, str>) group);
-    for (std::variant<Int, str> group : groups) {  SNK_KEEP(group);
+    list<Optional<AnyStr>> out_;  SNK_ROOTS_IN(py::ctx(), this, groups, out_);
+    for (std::variant<Int, str> group : groups) {
         // L285: out.append(self.group(group))
         Optional<AnyStr> group_1 = this->group(group);  SNK_CHECK(285);
         out_.append(group_1);
@@ -952,8 +951,8 @@ template <class AnyStr> tuple_of<Optional<AnyStr>> Match<AnyStr>::groups(Optiona
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS_IN(py::ctx(), this, default_, out_, i_from_1, i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS_IN(py::ctx(), this, default_, out_, (py::RangeLoop<true>) i_range_1,
+                    (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1);
@@ -1082,8 +1081,7 @@ template <class AnyStr> AnyStr Match<AnyStr>::_expand(Template_<AnyStr>* t)
     std::int64_t k_b_1 = 0;
     bool k_cut_1 = false;
     py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-            SNK_ROOTS_IN(py::ctx(), this, t, out_, k_from_1, k_to_1,
-                    (py::RangeLoop<true>) k_range_1, (Int) k_big_1);
+            SNK_ROOTS_IN(py::ctx(), this, t, out_, (py::RangeLoop<true>) k_range_1, (Int) k_big_1);
     if (k_cut_1) {
         py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
                 SNK_KEEP(k_range_1);
@@ -1127,8 +1125,7 @@ template <class AnyStr> tuple_of<std::pair<Int, Int>> Match<AnyStr>::regs()
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS_IN(py::ctx(), this, comp, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1,
-                    (Int) i_big_1);
+            SNK_ROOTS_IN(py::ctx(), this, comp, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1);
@@ -1285,7 +1282,7 @@ template <class AnyStr> Match<AnyStr>* Pattern<AnyStr>::match(AnyStr string, Int
 {
     SNK_LIB_FRAME(Match<AnyStr>*);
     SNK_ROOTS_IN(py::ctx(), this, string, pos, endpos, (re::_engine::State*) st,
-            (Match<AnyStr>*) value_1, (Match<AnyStr>*) found);
+            (Match<AnyStr>*) found);
 
     re::_engine::State* st = _state(string, pos, endpos);  SNK_KEEP(st); SNK_CHECK(407);
     // L408: found = self._found(string, pos, endpos, st) if st.match() else None
@@ -1293,12 +1290,12 @@ template <class AnyStr> Match<AnyStr>* Pattern<AnyStr>::match(AnyStr string, Int
     Match<AnyStr>* value_1;
     if (match_1) {
         Match<AnyStr>* _found_1 = _found(string, pos, endpos, st);  SNK_CHECK(408);
-        value_1 = _found_1;  SNK_KEEP(value_1);
+        value_1 = _found_1;
     } else {
-        value_1 = nullptr;  SNK_KEEP(value_1);
+        value_1 = nullptr;
     }
             SNK_DROP(endpos, pos, string);
-    Match<AnyStr>* found = value_1;  SNK_KEEP(found); SNK_DROP(value_1);
+    Match<AnyStr>* found = value_1;  SNK_KEEP(found);
     _left(st);
     return found;
 }
@@ -1311,7 +1308,7 @@ template <class AnyStr> Match<AnyStr>* Pattern<AnyStr>::fullmatch(AnyStr string,
 {
     SNK_LIB_FRAME(Match<AnyStr>*);
     SNK_ROOTS_IN(py::ctx(), this, string, pos, endpos, (re::_engine::State*) st,
-            (Match<AnyStr>*) value_1, (Match<AnyStr>*) found);
+            (Match<AnyStr>*) found);
 
     re::_engine::State* st = _state(string, pos, endpos);  SNK_KEEP(st); SNK_CHECK(414);
     st->match_all = true;
@@ -1320,12 +1317,12 @@ template <class AnyStr> Match<AnyStr>* Pattern<AnyStr>::fullmatch(AnyStr string,
     Match<AnyStr>* value_1;
     if (match_1) {
         Match<AnyStr>* _found_1 = _found(string, pos, endpos, st);  SNK_CHECK(416);
-        value_1 = _found_1;  SNK_KEEP(value_1);
+        value_1 = _found_1;
     } else {
-        value_1 = nullptr;  SNK_KEEP(value_1);
+        value_1 = nullptr;
     }
             SNK_DROP(endpos, pos, string);
-    Match<AnyStr>* found = value_1;  SNK_KEEP(found); SNK_DROP(value_1);
+    Match<AnyStr>* found = value_1;  SNK_KEEP(found);
     _left(st);
     return found;
 }
@@ -1339,7 +1336,7 @@ template <class AnyStr> Match<AnyStr>* Pattern<AnyStr>::search(AnyStr string, In
 {
     SNK_LIB_FRAME(Match<AnyStr>*);
     SNK_ROOTS_IN(py::ctx(), this, string, pos, endpos, (re::_engine::State*) st,
-            (Match<AnyStr>*) value_1, (Match<AnyStr>*) found);
+            (Match<AnyStr>*) found);
 
     re::_engine::State* st = _state(string, pos, endpos);  SNK_KEEP(st); SNK_CHECK(424);
     // L425: found = self._found(string, pos, endpos, st) if st.search() else None
@@ -1347,12 +1344,12 @@ template <class AnyStr> Match<AnyStr>* Pattern<AnyStr>::search(AnyStr string, In
     Match<AnyStr>* value_1;
     if (search_1) {
         Match<AnyStr>* _found_1 = _found(string, pos, endpos, st);  SNK_CHECK(425);
-        value_1 = _found_1;  SNK_KEEP(value_1);
+        value_1 = _found_1;
     } else {
-        value_1 = nullptr;  SNK_KEEP(value_1);
+        value_1 = nullptr;
     }
             SNK_DROP(endpos, pos, string);
-    Match<AnyStr>* found = value_1;  SNK_KEEP(found); SNK_DROP(value_1);
+    Match<AnyStr>* found = value_1;  SNK_KEEP(found);
     _left(st);
     return found;
 }
@@ -1436,8 +1433,8 @@ template <class AnyStr> list<tuple_of<AnyStr>> Pattern<AnyStr>::_findall_groups(
 
     _counted(this->groups > 1);  SNK_CHECK(474);
             SNK_ROOTS_IN(py::ctx(), this, string, (re::_engine::State*) st,
-                    (list<tuple_of<AnyStr>>) out_, (list<AnyStr>) parts, (Int) i_from_1,
-                    (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+                    (list<tuple_of<AnyStr>>) out_, (list<AnyStr>) parts,
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     re::_engine::State* st = _state(string, pos, endpos);  SNK_KEEP(st); SNK_CHECK(475);
     list<tuple_of<AnyStr>> out_;  SNK_KEEP(out_);
     // L477: while st.search():
@@ -1453,13 +1450,12 @@ template <class AnyStr> list<tuple_of<AnyStr>> Pattern<AnyStr>::_findall_groups(
         list<AnyStr> parts;  SNK_KEEP(parts);
         // L479: for i in range(self.groups):
         //           parts.append(_marked(string, st, i))
-        Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-        Int i_to_1 = this->groups;  SNK_KEEP(i_to_1);
+        Int i_from_1 = Int(0);
+        Int i_to_1 = this->groups;
         std::int64_t i_a_1 = 0;
         std::int64_t i_b_1 = 0;
         bool i_cut_1 = false;
         py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                SNK_KEEP(i_from_1, i_to_1);
         if (i_cut_1) {
             py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                     SNK_KEEP(i_range_1);
@@ -1490,8 +1486,7 @@ template <class AnyStr> list<Optional<AnyStr>> Pattern<AnyStr>::split(AnyStr str
 {
     SNK_LIB_FRAME(list<Optional<AnyStr>>);
     SNK_ROOTS_IN(py::ctx(), this, string, maxsplit, (re::_engine::State*) st,
-            (list<Optional<AnyStr>>) out_, (Int) n, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            (list<Optional<AnyStr>>) out_, (Int) n, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
 
     re::_engine::State* st = _state(string, 0, snk_u_ZuFAR);  SNK_KEEP(st); SNK_CHECK(488);
     list<Optional<AnyStr>> out_;  SNK_KEEP(out_);
@@ -1524,13 +1519,12 @@ template <class AnyStr> list<Optional<AnyStr>> Pattern<AnyStr>::split(AnyStr str
         //               out.append(_marked(string, st, i))
         //           else:
         //               out.append(None)
-        Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-        Int i_to_1 = this->groups;  SNK_KEEP(i_to_1);
+        Int i_from_1 = Int(0);
+        Int i_to_1 = this->groups;
         std::int64_t i_a_1 = 0;
         std::int64_t i_b_1 = 0;
         bool i_cut_1 = false;
         py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-                SNK_KEEP(i_from_1, i_to_1);
         if (i_cut_1) {
             py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                     SNK_KEEP(i_range_1);
@@ -1667,7 +1661,7 @@ template <> std::pair<bytes, Int> Pattern<bytes>::subn(
 template <class AnyStr> Template_<AnyStr>* Pattern<AnyStr>::_template(AnyStr repl)
 {
     SNK_LIB_FRAME(Template_<AnyStr>*);
-    SNK_ROOTS_IN(py::ctx(), this, repl, (py::shadow::ErasedWide) held, (list<AnyStr>) comp, (str) x,
+    SNK_ROOTS_IN(py::ctx(), this, repl, (py::shadow::ErasedWide) held, (list<AnyStr>) comp,
             (Template_<AnyStr>*) t);
 
     Template_<AnyStr>* known = this->_templates.get_or_none(repl);
@@ -1679,7 +1673,7 @@ template <class AnyStr> Template_<AnyStr>* Pattern<AnyStr>::_template(AnyStr rep
     auto& [literals, groups] = held;  SNK_CHECK(566);
     // L567: t = _Template([_encoded(repl, x) for x in literals], groups)
     list<AnyStr> comp;  SNK_KEEP(comp);
-    for (str x : literals) {  SNK_KEEP(x);
+    for (str x : literals) {
         AnyStr _encoded_1 = re::_encoded<AnyStr>(repl, x);  SNK_CHECK(567);
         comp.append(_encoded_1);  SNK_CHECK(567);
     }

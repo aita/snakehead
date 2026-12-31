@@ -83,12 +83,12 @@ SNK_SMALL Optional<str> text(Int x)
     SNK_DEF("text", 35, Optional<str>);
 
     // L36: return None if x < 0 else "t" + str(x)
-    Optional<str> value_1;  SNK_ROOTS(x, value_1, (str) value_2);
+    Optional<str> value_1;  SNK_ROOTS((str) value_2);
     if (x < 0) {
-        value_1 = Optional<str>{py::nothing};  SNK_KEEP(value_1);
+        value_1 = Optional<str>{py::nothing};
     } else {
         str value_2 = py::format("t", x);  SNK_KEEP(value_2); SNK_CHECK_GC(36);
-        value_1 = Optional<str>{py::some, value_2};  SNK_KEEP(value_1);
+        value_1 = Optional<str>{py::some, value_2};
     }
     return value_1;
 }

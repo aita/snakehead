@@ -67,8 +67,8 @@ SNK_SMALL void TextWrapper::init_(Int width, str initial_indent, str subsequent_
 list<str> TextWrapper::_split(str text)
 {
     SNK_LIB_FRAME(list<str>);
-    SNK_ROOTS_IN(py::ctx(), this, text, (py::shadow::ErasedWide) held, (str) c, (list<str>) chunks,
-            (Int) i, (Int) j);
+    SNK_ROOTS_IN(py::ctx(), this, text, (py::shadow::ErasedWide) held, (list<str>) chunks, (Int) i,
+            (Int) j);
 
     if (this->expand_tabs) {
         text = text.expandtabs(this->tabsize);  SNK_KEEP(text); SNK_CHECK(165);
@@ -76,7 +76,7 @@ list<str> TextWrapper::_split(str text)
     if (this->replace_whitespace) {
         {
             auto&& held = str("\t\n\013\014\r ").slice(0, -1).chars();  SNK_KEEP(held);
-            for (str c : held) {  SNK_KEEP(c);
+            for (str c : held) {
                 text = text.replace(c, " ");  SNK_KEEP(text);
             }
         }
@@ -141,8 +141,8 @@ void TextWrapper::_handle_long_word(list<str> reversed_chunks, list<str> cur_lin
     SNK_LIB_FRAME(void);
 
     Int space_left = width < 1 ? Int(1) : width - cur_len;
-            SNK_ROOTS_IN(py::ctx(), this, reversed_chunks, cur_line, space_left, (Int) end,
-                    (str) chunk, (Int) hyphen, (list<bool>) comp_2, (py::shadow::ErasedWide) held);
+            SNK_ROOTS_IN(py::ctx(), reversed_chunks, cur_line, (Int) end, (str) chunk, (Int) hyphen,
+                    (list<bool>) comp_2, (py::shadow::ErasedWide) held);
     if (this->break_long_words && space_left > 0) {
         Int end = space_left;  SNK_KEEP(end);
         // L204: chunk = reversed_chunks[-1]
@@ -451,7 +451,7 @@ Int _chunk_end(str text, Int i, bool hyphens)
         }
         return j;
     }
-            SNK_ROOTS_IN(py::ctx(), text, i, j, (str) item_1);
+            SNK_ROOTS_IN(py::ctx(), text, j);
     if (hyphens) {
         // L80: if i and text[i] == "-" and _is_word_punct(text[i - 1]):
         //          end = _dashes_then_word(text, i)
@@ -459,17 +459,15 @@ Int _chunk_end(str text, Int i, bool hyphens)
         //              return end
         if (i != 0 && text.code_at(i) == U'-') {
             str item_1{};
-            SNK_REQUIRE(text.item(i.value() - 1, item_1), 80);  SNK_KEEP(item_1);
+            SNK_REQUIRE(text.item(i.value() - 1, item_1), 80);
             if (textwrap::_is_word_punct(item_1)) {
                 Int end = textwrap::_dashes_then_word(text, i);  SNK_CHECK(81);
                 if (end != 0) {
                     return end;
                 }
             }
-                    SNK_DROP(item_1);
         }
     }
-            SNK_DROP(i);
     while (j < py::small(n) && !py::text_has("\t\n\013\014\r ", text.code_at(j))) {
         if (hyphens) {
             // L87: if text[j] == "-" and _hyphen_break(text, j):

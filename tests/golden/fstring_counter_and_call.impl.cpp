@@ -60,11 +60,10 @@ list<str> pieces(list<str> names, Int upto)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(names, out_, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (Int) tmp_1, (Int) tmp_2, (Int) tmp_3, (str) value_3, (Int) tmp_4, (str) two_2,
-                    (str) value_4, (str) one_3, (Int) tmp_5, (str) tmp_6, (Int) tmp_7, (Int) tmp_8,
-                    (Int) tmp_9, (str) value_8, (Int) tmp_10, (str) two_4, (str) value_9,
-                    (str) one_7, (Int) tmp_11, (str) tmp_12);
+            SNK_ROOTS(names, out_, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Int) tmp_1,
+                    (Int) tmp_2, (Int) tmp_3, (str) value_3, (Int) tmp_4, (str) two_2, (str) one_3,
+                    (Int) tmp_5, (str) tmp_6, (Int) tmp_7, (Int) tmp_8, (Int) tmp_9, (str) value_8,
+                    (Int) tmp_10, (str) two_4, (str) one_7, (Int) tmp_11, (str) tmp_12);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -89,8 +88,7 @@ list<str> pieces(list<str> names, Int upto)
             Int tmp_4 = py::int_text(i_big_1);  SNK_KEEP(tmp_4); SNK_CHECK(18);
             str two_2 = fstring_counter_and_call::two(list<Int>{i_big_1});
                     SNK_KEEP(two_2); SNK_CHECK(18);
-            str value_4 = py::format(tmp_4, two_2.slice(0, 1));
-                    SNK_KEEP(value_4); SNK_DROP(two_2); SNK_CHECK(18);
+            str value_4 = py::format(tmp_4, two_2.slice(0, 1));  SNK_DROP(two_2); SNK_CHECK(18);
             if (value_3 == value_4) {
                 // L19: out.append(f"{one(i)}{i}{[i, len(names)]}{one(i + 1)}")
                 str one_3 = fstring_counter_and_call::one(i_big_1);  SNK_KEEP(one_3); SNK_CHECK(19);
@@ -102,7 +100,7 @@ list<str> pieces(list<str> names, Int upto)
                         SNK_DROP(one_3, tmp_6); SNK_CHECK(19);
                 out_.append(value_5);
             }
-                    SNK_DROP(value_3, value_4);
+                    SNK_DROP(value_3);
         }
                 SNK_GC();
     } else {
@@ -128,7 +126,7 @@ list<str> pieces(list<str> names, Int upto)
                 str two_4 = fstring_counter_and_call::two(list<Int>{i});
                         SNK_KEEP(two_4); SNK_CHECK(18);
                 str value_9 = py::format(tmp_10, two_4.slice(0, 1));
-                        SNK_KEEP(value_9); SNK_DROP(two_4); SNK_CHECK(18);
+                        SNK_DROP(two_4); SNK_CHECK(18);
                 if (value_8 == value_9) {
                     // L19: out.append(f"{one(i)}{i}{[i, len(names)]}{one(i + 1)}")
                     str one_7 = fstring_counter_and_call::one(i);  SNK_KEEP(one_7); SNK_CHECK(19);
@@ -140,7 +138,7 @@ list<str> pieces(list<str> names, Int upto)
                             SNK_DROP(one_7, tmp_12); SNK_CHECK(19);
                     out_.append(value_10);
                 }
-                        SNK_DROP(value_8, value_9);
+                        SNK_DROP(value_8);
             }
         }
     }
@@ -155,11 +153,10 @@ void main()
     list<str> names{"a", "b"};
     Int i;
             SNK_ROOTS(names, i, (py::shadow::ErasedWide) held, (str) s,
-                    (py::RangeLoop<true>) i_range_1, (Int) tmp_1, (Int) j_from_1, (Int) j_to_1,
-                    (py::RangeLoop<true>) j_range_1, (Int) j_big_1, (str) value_2, (str) one_1,
-                    (Int) tmp_2, (str) value_3, (list<str>) comp, (Int) k_from_1, (Int) k_to_1,
-                    (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (Int) tmp_3, (str) value_5,
-                    (str) one_4, (str) value_6, (list<str>) pieces_1,
+                    (py::RangeLoop<true>) i_range_1, (Int) tmp_1, (py::RangeLoop<true>) j_range_1,
+                    (Int) j_big_1, (str) value_2, (str) one_1, (Int) tmp_2, (str) value_3,
+                    (list<str>) comp, (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (Int) tmp_3,
+                    (str) value_5, (str) one_4, (str) value_6, (list<str>) pieces_1,
                     (py::RangeLoop<true>) i_range_2, (Int) tmp_6);
     {
         auto&& held = names;  SNK_KEEP(held);
@@ -177,13 +174,12 @@ void main()
                 // L28: for j in range(i, len(s) + 1):
                 //          print(f"{i}{j}", one(j), f"{j} {one(i)} {i}", [f"{k}:{one(k)}" for k in
                 //         range(j)])
-                Int j_from_1 = i;  SNK_KEEP(j_from_1);
-                Int j_to_1 = Int(py::len(s).value() + 1);  SNK_KEEP(j_to_1);
+                Int j_from_1 = i;
+                Int j_to_1 = Int(py::len(s).value() + 1);
                 std::int64_t j_a_1 = 0;
                 std::int64_t j_b_1 = 0;
                 bool j_cut_1 = false;
                 py::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
-                        SNK_KEEP(j_from_1, j_to_1);
                 if (j_cut_1) {
                     py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_1, j_to_1, 1);
                             SNK_KEEP(j_range_1);
@@ -200,13 +196,12 @@ void main()
                         str value_3 = py::format(tmp_2, " ", one_2, " ", i);
                                 SNK_KEEP(value_3); SNK_CHECK(29);
                         list<str> comp;  SNK_KEEP(comp);
-                        Int k_from_1 = Int(0);  SNK_KEEP(k_from_1);
-                        Int k_to_1 = j_big_1;  SNK_KEEP(k_to_1);
+                        Int k_from_1 = Int(0);
+                        Int k_to_1 = j_big_1;
                         std::int64_t k_a_1 = 0;
                         std::int64_t k_b_1 = 0;
                         bool k_cut_1 = false;
                         py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-                                SNK_KEEP(k_from_1, k_to_1);
                         {
                             py::RangeLoop<true> k_range_1 =
                                     py::RangeLoop<true>(k_from_1, k_to_1, 1);  SNK_KEEP(k_range_1);

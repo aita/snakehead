@@ -63,26 +63,26 @@ f 184 192 72 total
 206 81 tex = bytes((i * 7) & 255 for i in range(256))
 211 82 c.clear((1, 2, 3))
 217 83 for x in range(c.w):
-231 84 dist = 1.0 + x / 16.0
-235 85 half = 20.0 / dist
-239 86 c.column(x, 20.0 - half, 20.0 + half, tex, x & 15, 1.0 / dist)
-244 87 c.depth[x] = dist
-249 88 c.rect(-2, 30, 10, 60, (9, 8, 7))
-250 89 c.blend(3, 3, (200, 100, 50), 0.5)
-252 90 print(label, c.total(), c.w, c.h, len(c.buf), c.buf[300], c.depth[5])
-f 196 262 79 main
-265 0 
-271 5 W = 64
-272 6 H = 40
-273 7 label = 0
-274 8 label = "canvas"
-275 12 def __init__(self, w=W, h=H):
-280 93 main()
-f 266 281 1 <module>
-285 0 
-g 356
-g 365
-g 372
-g 379
-g 388
-g 397
+230 84 dist = 1.0 + x / 16.0
+234 85 half = 20.0 / dist
+238 86 c.column(x, 20.0 - half, 20.0 + half, tex, x & 15, 1.0 / dist)
+243 87 c.depth[x] = dist
+248 88 c.rect(-2, 30, 10, 60, (9, 8, 7))
+249 89 c.blend(3, 3, (200, 100, 50), 0.5)
+251 90 print(label, c.total(), c.w, c.h, len(c.buf), c.buf[300], c.depth[5])
+f 196 261 79 main
+264 0 
+270 5 W = 64
+271 6 H = 40
+272 7 label = 0
+273 8 label = "canvas"
+274 12 def __init__(self, w=W, h=H):
+279 93 main()
+f 265 280 1 <module>
+284 0 
+g 355
+g 364
+g 371
+g 378
+g 387
+g 396

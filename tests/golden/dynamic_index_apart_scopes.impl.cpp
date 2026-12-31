@@ -30,7 +30,7 @@ SNK_SMALL Any Binds::snk_u_ZuZugetitem_Zu(Any i)
     //          n = len(i)
     //      else:
     //          pass
-    bool tmp_1 = py::dyn::is_tuple_value(i);  SNK_CHECK(11);  SNK_ROOTS(i, n, (Int) tmp_2);
+    bool tmp_1 = py::dyn::is_tuple_value(i);  SNK_CHECK(11);  SNK_ROOTS(n, (Int) tmp_2);
     if (tmp_1) {
         // L12: n = len(i)
         Int tmp_2 = py::dyn::len(i);  SNK_KEEP(tmp_2); SNK_CHECK_GC(12);

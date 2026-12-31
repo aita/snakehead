@@ -50,8 +50,7 @@ void World::act()
     if (this->calls != 2) {
         return;
     }
-            SNK_ROOTS(this, (list<Item*>) snk_u, (list<Item*>) comp, (list<Item*>) comp_2,
-                    (list<Item*>) junk);
+            SNK_ROOTS(this, (list<Item*>) snk_u, (list<Item*>) comp, (list<Item*>) comp_2);
     if (this->how == 1) {
         this->xs.clear();  SNK_GC();
     } else if (this->how == 2) {
@@ -82,7 +81,7 @@ void World::act()
             comp_2.append(py::init(py::make<Item>(), py::small(i_2)));
         }
     }
-    list<Item*> junk = comp_2;  SNK_KEEP(junk); SNK_DROP(comp_2);
+    list<Item*> junk = comp_2;  SNK_DROP(comp_2);
     if (!(py::len(junk) == 300)) {
         py::raise_kind(py::FaultKind::AssertionError, "");  SNK_CHECK_GC(28);
     }
@@ -178,7 +177,7 @@ str attempt(Int k)
     SNK_DEF("attempt", 53, str);
 
     list<Item*> xs = text_changes_container::W->xs;
-            SNK_ROOTS(k, xs, (str) tmp_1, (str) value_1, (str) tmp_2, (str) tmp_3, (str) tmp_4,
+            SNK_ROOTS(xs, (str) tmp_1, (str) value_1, (str) tmp_2, (str) tmp_3, (str) tmp_4,
                     (dict<Int, Item*>) held66, (list<Int>) comp, (list<Item*>) tmp_5, (Item*) x,
                     (str) tmp_6, (Item*) tmp_7, (str) tmp_8, (list<Int>) comp_2, (Int) y,
                     (fn<Int(Item*)>) snk_u, (Iterator<Int>*) tmp_9, (Iterator<Int>*) generator_1,
@@ -391,8 +390,8 @@ str attempt(Int k)
 void main()
 {
     SNK_DEF("main", 99, void);
-    SNK_ROOTS((list<Item*>) comp, (dict<Int, Item*>) comp_2, (dict<Item*, Int>) value_1,
-            (dict<Item*, Int>) comp_3, (str) r, (str) tmp_1);
+    SNK_ROOTS((list<Item*>) comp, (dict<Int, Item*>) comp_2, (dict<Item*, Int>) comp_3, (str) r,
+            (str) tmp_1);
 
     for (std::int64_t how = 0; how < 7; ) {  SNK_GC_POLL(100);
         const std::int64_t how_end_1 = py::range_block_end(how, 7, 1);
@@ -424,7 +423,7 @@ void main()
                             py::stored<dict<Int, Item*>>(text_changes_container::W, comp_2);
                             SNK_DROP(comp_2);
                     // L106: W.k = {Item(i): i for i in range(4)} if k == 15 else {}
-                    dict<Item*, Int> value_1 = py::unset<dict<Item*, Int>>();  SNK_KEEP(value_1);
+                    dict<Item*, Int> value_1 = py::unset<dict<Item*, Int>>();
                     if (k == 15) {
                         dict<Item*, Int> comp_3;  SNK_KEEP(comp_3);
                         for (std::int64_t i_3 = 0; i_3 < 4; ) {  SNK_GC_POLL(106);
@@ -433,13 +432,12 @@ void main()
                                 comp_3.set(py::init(py::make<Item>(), py::small(i_3)), i_3);
                             }
                         }
-                        value_1 = comp_3;  SNK_KEEP(value_1); SNK_DROP(comp_3);
+                        value_1 = comp_3;  SNK_DROP(comp_3);
                     } else {
-                        value_1 = dict<Item*, Int>();  SNK_KEEP(value_1);
+                        value_1 = dict<Item*, Int>();
                     }
                     text_changes_container::W->k =
                             py::stored<dict<Item*, Int>>(text_changes_container::W, value_1);
-                            SNK_DROP(value_1);
                     text_changes_container::W->how = how;
                     text_changes_container::W->calls = 0;
                     str r;  SNK_KEEP(r);

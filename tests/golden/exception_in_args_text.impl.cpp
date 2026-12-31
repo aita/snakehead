@@ -55,8 +55,8 @@ SNK_SMALL void Wrap::init_(Exception* e, Int n)
 void show(Exception* e)
 {
     SNK_DEF("show", 23, void);
-    SNK_ROOTS(e, (str) value_1, (str) tmp_1, (str) value_2, (str) value_3, (str) tmp_2,
-            (str) value_4, (str) tmp_3);
+    SNK_ROOTS(e, (str) value_1, (str) tmp_1, (str) value_2, (str) tmp_2, (str) value_4,
+            (str) tmp_3);
 
     SNK_TRY {
         // L25: print(str(e), "|", repr(e), "|", f"{e}")
@@ -73,16 +73,16 @@ void show(Exception* e)
             SNK_REQUIRE((py::narrowed_ok<Loud, Exception>(e, nullptr)), 25);
             value_2 = py::narrowed_cast<Loud, Exception>(e)->repr_();  SNK_KEEP(value_2);
         } else {
-            str value_3;  SNK_KEEP(value_3);
+            str value_3;
             if (py::is<Bad>(e)) {
                 SNK_REQUIRE((py::narrowed_ok<Bad, Exception>(e, nullptr)), 25);
                 str _repr_1 = py::narrowed_cast<Bad, Exception>(e)->repr_();  SNK_CHECK(25);
-                value_3 = _repr_1;  SNK_KEEP(value_3);
+                value_3 = _repr_1;
             } else {
                 str tmp_2 = py::exception_own_repr(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(25);
-                value_3 = tmp_2;  SNK_KEEP(value_3); SNK_DROP(tmp_2);
+                value_3 = tmp_2;  SNK_DROP(tmp_2);
             }
-            value_2 = value_3;  SNK_KEEP(value_2); SNK_DROP(value_3);
+            value_2 = value_3;  SNK_KEEP(value_2);
         }
         str value_4;  SNK_KEEP(value_4);
         if (py::is<Loud>(e)) {

@@ -41,7 +41,7 @@ Int grow(bytearray ba)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(ba, other, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
+            SNK_ROOTS(ba, other, (py::RangeLoop<true>) i_range_1, (Int) i_big_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -74,8 +74,8 @@ Int grow(bytearray ba)
 void main()
 {
     SNK_DEF("main", 17, void);
-    SNK_ROOTS((bytearray) ba, (Int) grow_1, (bytearray) other, (Int) _from_1, (Int) _to_1,
-            (py::RangeLoop<true>) _range_1, (Int) _big_1, (Int) grow_2);
+    SNK_ROOTS((bytearray) ba, (Int) grow_1, (bytearray) other, (py::RangeLoop<true>) _range_1,
+            (Int) _big_1, (Int) grow_2);
 
     bytearray ba = bytearray::of_view(py::bytes_literal<"abc">());  SNK_KEEP(ba); SNK_GC();
     // L19: print(grow(ba), ba, len(ba))
@@ -85,12 +85,12 @@ void main()
     // L21: for _ in range(len(ba)):
     //          other *= 1
     //          other.append(33)
-    Int _from_1 = Int(0);  SNK_KEEP(_from_1);
-    Int _to_1 = py::len(ba);  SNK_KEEP(_to_1);
+    Int _from_1 = Int(0);
+    Int _to_1 = py::len(ba);
     std::int64_t _a_1 = 0;
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
-    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);  SNK_KEEP(_from_1, _to_1);
+    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                 SNK_KEEP(_range_1); SNK_GC();

@@ -196,7 +196,7 @@ void main()
 {
     SNK_DEF("main", 79, void);
     SNK_ROOTS((py::stack<Canvas>) canvas_obj, (Canvas*) c, (list<Int>) comp, (bytes) tex,
-            (Int) x_from_1, (Int) x_to_1, (py::RangeLoop<true>) x_range_1, (Int) x_big_1);
+            (py::RangeLoop<true>) x_range_1, (Int) x_big_1);
 
     py::stack<Canvas> canvas_obj;  SNK_KEEP(canvas_obj);
     Canvas* c = py::init_rooted(canvas_obj.make(),
@@ -214,13 +214,12 @@ void main()
     //          half = 20.0 / dist
     //          c.column(x, 20.0 - half, 20.0 + half, tex, x & 15, 1.0 / dist)
     //          c.depth[x] = dist
-    Int x_from_1 = Int(0);  SNK_KEEP(x_from_1);
-    Int x_to_1 = c->w;  SNK_KEEP(x_to_1);
+    Int x_from_1 = Int(0);
+    Int x_to_1 = c->w;
     std::int64_t x_a_1 = 0;
     std::int64_t x_b_1 = 0;
     bool x_cut_1 = false;
     py::range_bounds(x_from_1, x_to_1, 1, x_a_1, x_b_1, nullptr, &x_cut_1);
-            SNK_KEEP(x_from_1, x_to_1);
     {
         py::RangeLoop<true> x_range_1 = py::RangeLoop<true>(x_from_1, x_to_1, 1);
                 SNK_KEEP(x_range_1); SNK_GC();

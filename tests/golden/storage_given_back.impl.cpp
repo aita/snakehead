@@ -369,7 +369,7 @@ Int moves(Int n)
             3, {0u, 0u, 1024u}}; return py::bigint::constant_int(k); }()) + n;
     Int b = 0;
     Int t = 0;
-    while (n > 0) {  SNK_GC_WITH(n, a, b, t); SNK_POLL(186);
+    while (n > 0) {  SNK_GC_WITH(n, a, t); SNK_POLL(186);
         b = a;
         a = Int();
         py::replace(a, py::own::add<1>(b * 3, n));

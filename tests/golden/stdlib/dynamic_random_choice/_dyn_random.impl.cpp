@@ -73,9 +73,8 @@ Any sample(Any population, Any k)
     Any selected = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), population, k, n, result, setsize, pool, i, j, selected,
                     (Int) tmp_6, (Any) overload_arg0, (Int) ceil_1, (Int) ipow_1,
-                    (Int) _dyn_i_39_8_from_1, (Int) _dyn_i_39_8_to_1,
-                    (py::RangeLoop<true>) _dyn_i_39_8_range_1, (Int) _dyn_i_39_8_big_1,
-                    (Any) tmp_18, (Int) _dyn_i_45_8_from_1, (Int) _dyn_i_45_8_to_1,
+                    (Int) _dyn_i_39_8_from_1, (py::RangeLoop<true>) _dyn_i_39_8_range_1,
+                    (Int) _dyn_i_39_8_big_1, (Any) tmp_18, (Int) _dyn_i_45_8_from_1,
                     (py::RangeLoop<true>) _dyn_i_45_8_range_1, (Int) _dyn_i_45_8_big_1);
     // L26: if isinstance(population, (dict, set, frozenset)) or not hasattr(population,
     //         "__getitem__"):
@@ -189,12 +188,12 @@ Any sample(Any population, Any k)
         Int _dyn_i_39_8_from_1 = Int(0);  SNK_KEEP(_dyn_i_39_8_from_1);
         Any tmp_13 = py::box(py::dyn::index_value(k));  SNK_CHECK(39);
         Int tmp_14 = py::dyn::to_int(tmp_13);  SNK_CHECK(39);
-        Int _dyn_i_39_8_to_1 = tmp_14;  SNK_KEEP(_dyn_i_39_8_to_1);
+        Int _dyn_i_39_8_to_1 = tmp_14;
         std::int64_t _dyn_i_39_8_a_1 = 0;
         std::int64_t _dyn_i_39_8_b_1 = 0;
         bool _dyn_i_39_8_cut_1 = false;
         py::range_bounds(_dyn_i_39_8_from_1, _dyn_i_39_8_to_1, 1, _dyn_i_39_8_a_1, _dyn_i_39_8_b_1,
-                nullptr, &_dyn_i_39_8_cut_1);  SNK_KEEP(_dyn_i_39_8_from_1, _dyn_i_39_8_to_1);
+                nullptr, &_dyn_i_39_8_cut_1);  SNK_KEEP(_dyn_i_39_8_from_1);
         {
             py::RangeLoop<true> _dyn_i_39_8_range_1 =
                     py::RangeLoop<true>(_dyn_i_39_8_from_1, _dyn_i_39_8_to_1, 1);
@@ -231,12 +230,12 @@ Any sample(Any population, Any k)
         Int _dyn_i_45_8_from_1 = Int(0);  SNK_KEEP(_dyn_i_45_8_from_1);
         Any tmp_21 = py::box(py::dyn::index_value(k));  SNK_CHECK(45);
         Int tmp_22 = py::dyn::to_int(tmp_21);  SNK_CHECK(45);
-        Int _dyn_i_45_8_to_1 = tmp_22;  SNK_KEEP(_dyn_i_45_8_to_1);
+        Int _dyn_i_45_8_to_1 = tmp_22;
         std::int64_t _dyn_i_45_8_a_1 = 0;
         std::int64_t _dyn_i_45_8_b_1 = 0;
         bool _dyn_i_45_8_cut_1 = false;
         py::range_bounds(_dyn_i_45_8_from_1, _dyn_i_45_8_to_1, 1, _dyn_i_45_8_a_1, _dyn_i_45_8_b_1,
-                nullptr, &_dyn_i_45_8_cut_1);  SNK_KEEP(_dyn_i_45_8_from_1, _dyn_i_45_8_to_1);
+                nullptr, &_dyn_i_45_8_cut_1);  SNK_KEEP(_dyn_i_45_8_from_1);
         {
             py::RangeLoop<true> _dyn_i_45_8_range_1 =
                     py::RangeLoop<true>(_dyn_i_45_8_from_1, _dyn_i_45_8_to_1, 1);
@@ -286,9 +285,8 @@ Any choices(Any population, Any weights, Any cum_weights, Any k)
                     (Int) tmp_1, (list<Any>) comp, (Int) i_from_1, (Any) tmp_2, (Int) tmp_3,
                     (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Any) tmp_4,
                     (Any) tmp_7, (str) value_1, (Any) _dyn_w_69_8, (py::dyn::Loop) loop_1,
-                    (Any) value_2, (Int) tmp_12, (Any) tmp_14, (list<Any>) comp_2, (Int) i_from_1_2,
-                    (Int) i_to_1_2, (py::RangeLoop<true>) i_range_1_2, (Int) i_big_1_2,
-                    (Any) tmp_19, (Any) tmp_21);
+                    (Int) tmp_12, (Any) tmp_14, (list<Any>) comp_2, (Int) i_from_1_2,
+                    (py::RangeLoop<true>) i_range_1_2, (Int) i_big_1_2, (Any) tmp_19, (Any) tmp_21);
     // L60: n = len(population)
     Int tmp_1 = py::dyn::len(population);  SNK_KEEP(tmp_1); SNK_CHECK(60);
     n = py::box(tmp_1);  SNK_KEEP(n);
@@ -351,14 +349,14 @@ Any choices(Any population, Any weights, Any cum_weights, Any k)
         while (loop_1.next(_dyn_w_69_8)) {  SNK_KEEP(_dyn_w_69_8);
             w = _dyn_w_69_8;  SNK_KEEP(w);
             // L70: total = w if total is None else total + w
-            Any value_2;  SNK_KEEP(value_2);
+            Any value_2;
             if (total.is_none()) {
-                value_2 = w;  SNK_KEEP(value_2);
+                value_2 = w;
             } else {
                 Any tmp_11 = py::dyn::add(total, w);  SNK_CHECK(70);
-                value_2 = tmp_11;  SNK_KEEP(value_2);
+                value_2 = tmp_11;
             }
-            total = value_2;  SNK_KEEP(total); SNK_DROP(value_2);
+            total = value_2;  SNK_KEEP(total);
             py::dyn::callmethod(site_append_1, cum_weights, {total});  SNK_CHECK(71);
         }
                 SNK_DROP(_dyn_w_69_8, loop_1); SNK_CHECK(69);
@@ -403,12 +401,12 @@ Any choices(Any population, Any weights, Any cum_weights, Any k)
     Int i_from_1_2 = Int(0);  SNK_KEEP(i_from_1_2);
     Any tmp_17 = py::box(py::dyn::index_value(k));  SNK_DROP(k); SNK_CHECK(82);
     Int tmp_18 = py::dyn::to_int(tmp_17);  SNK_CHECK(82);
-    Int i_to_1_2 = tmp_18;  SNK_KEEP(i_to_1_2);
+    Int i_to_1_2 = tmp_18;
     std::int64_t i_a_1_2 = 0;
     std::int64_t i_b_1_2 = 0;
     bool i_cut_1_2 = false;
     py::range_bounds(i_from_1_2, i_to_1_2, 1, i_a_1_2, i_b_1_2, nullptr, &i_cut_1_2);
-            SNK_KEEP(i_from_1_2, i_to_1_2);
+            SNK_KEEP(i_from_1_2);
     if (i_cut_1_2) {
         py::RangeLoop<true> i_range_1_2 = py::RangeLoop<true>(i_from_1_2, i_to_1_2, 1);
                 SNK_KEEP(i_range_1_2);

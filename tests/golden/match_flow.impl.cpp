@@ -60,7 +60,7 @@ SNK_SMALL str Machine::step()
 {
     SNK_DEF("step", 47, str);
 
-    State subject = this->state_;  SNK_ROOTS(this, subject, (str) value_1);
+    State subject = this->state_;  SNK_ROOTS(this, (str) value_1);
     if (subject == State::IDLE) {
         this->state_ = State::RUNNING;
         return "start";
@@ -176,7 +176,7 @@ SNK_SMALL str evaluated_once(Int n)
 {
     SNK_DEF("evaluated_once", 72, str);
 
-    Int subject = match_flow::next_value(n);  SNK_CHECK(73);  SNK_ROOTS(subject, (str) value_1);
+    Int subject = match_flow::next_value(n);  SNK_CHECK(73);  SNK_ROOTS((str) value_1);
     if (subject == 10) {
         return "ten";
     } else if (subject == 20) {

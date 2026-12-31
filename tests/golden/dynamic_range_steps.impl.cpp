@@ -138,7 +138,6 @@ list<Int> walk(Int a, Int b, Int step)
     Int part_range_stop = b;
     Int part_range_step = step;
             SNK_ROOTS(a, b, step, out_, part_range_start, part_range_stop, part_range_step,
-                    (Int) part_range_at_from_1, (Int) part_range_at_to_1,
                     (py::RangeLoop<true>) part_range_at_range_1, (Int) part_range_at_big_1);
     if (part_range_step == 0) {
         // L8: for i in range(a, b, step):
@@ -156,14 +155,13 @@ list<Int> walk(Int a, Int b, Int step)
     Int part_range_count = floordiv_1;
     // L8: for i in range(a, b, step):
     //         out.append(i)
-    Int part_range_at_from_1 = Int(0);  SNK_KEEP(part_range_at_from_1);
-    Int part_range_at_to_1 = part_range_count;  SNK_KEEP(part_range_at_to_1);
+    Int part_range_at_from_1 = Int(0);
+    Int part_range_at_to_1 = part_range_count;
     std::int64_t part_range_at_a_1 = 0;
     std::int64_t part_range_at_b_1 = 0;
     bool part_range_at_cut_1 = false;
     py::range_bounds(part_range_at_from_1, part_range_at_to_1, 1, part_range_at_a_1,
             part_range_at_b_1, nullptr, &part_range_at_cut_1);
-            SNK_KEEP(part_range_at_from_1, part_range_at_to_1);
     if (part_range_at_cut_1) {
         py::RangeLoop<true> part_range_at_range_1 =
                 py::RangeLoop<true>(part_range_at_from_1, part_range_at_to_1, 1);
@@ -200,8 +198,8 @@ list<Int> back(Int a, Int b, Int step)
     Int part_range_stop = b;
     Int part_range_step = step;
             SNK_ROOTS(a, b, step, out_, part_range_start, part_range_stop, part_range_step,
-                    (Int) part_range_count, (Int) part_range_at_from_1, (Int) part_range_at_to_1,
-                    (py::RangeLoop<true>) part_range_at_range_1, (Int) part_range_at_big_1);
+                    (Int) part_range_count, (py::RangeLoop<true>) part_range_at_range_1,
+                    (Int) part_range_at_big_1);
     if (part_range_step == 0) {
         // L15: for i in reversed(range(a, b, step)):
         //          out.append(i)
@@ -235,14 +233,13 @@ list<Int> back(Int a, Int b, Int step)
     } else {
         // L15: for i in reversed(range(a, b, step)):
         //          out.append(i)
-        Int part_range_at_from_1 = Int(0);  SNK_KEEP(part_range_at_from_1);
-        Int part_range_at_to_1 = part_range_count;  SNK_KEEP(part_range_at_to_1);
+        Int part_range_at_from_1 = Int(0);
+        Int part_range_at_to_1 = part_range_count;
         std::int64_t part_range_at_a_1 = 0;
         std::int64_t part_range_at_b_1 = 0;
         bool part_range_at_cut_1 = false;
         py::range_bounds(part_range_at_from_1, part_range_at_to_1, 1, part_range_at_a_1,
                 part_range_at_b_1, nullptr, &part_range_at_cut_1);
-                SNK_KEEP(part_range_at_from_1, part_range_at_to_1);
         if (part_range_at_cut_1) {
             py::RangeLoop<true> part_range_at_range_1 =
                     py::RangeLoop<true>(part_range_at_from_1, part_range_at_to_1, 1);
@@ -284,7 +281,6 @@ list<Int> doubled(Int n)
     Int step = 1;
     Int part_range_step;
             SNK_ROOTS(n, seen, step, part_range_step, (Int) part_range_stop,
-                    (Int) part_range_at_from_1, (Int) part_range_at_to_1,
                     (py::RangeLoop<true>) part_range_at_range_1, (Int) part_range_at_big_1);
     while (step < n) {  SNK_GC_POLL(24);
         std::int64_t part_range_start = 0;
@@ -306,14 +302,13 @@ list<Int> doubled(Int n)
         //          seen.append(i)
         //          if i > 5:
         //              step += 1
-        Int part_range_at_from_1 = Int(0);  SNK_KEEP(part_range_at_from_1);
-        Int part_range_at_to_1 = part_range_count;  SNK_KEEP(part_range_at_to_1);
+        Int part_range_at_from_1 = Int(0);
+        Int part_range_at_to_1 = part_range_count;
         std::int64_t part_range_at_a_1 = 0;
         std::int64_t part_range_at_b_1 = 0;
         bool part_range_at_cut_1 = false;
         py::range_bounds(part_range_at_from_1, part_range_at_to_1, 1, part_range_at_a_1,
                 part_range_at_b_1, nullptr, &part_range_at_cut_1);
-                SNK_KEEP(part_range_at_from_1, part_range_at_to_1);
         if (part_range_at_cut_1) {
             py::RangeLoop<true> part_range_at_range_1 =
                     py::RangeLoop<true>(part_range_at_from_1, part_range_at_to_1, 1);
@@ -359,9 +354,8 @@ std::pair<str, Int> leaves(Int n, Int step)
     std::int64_t part_range_start = 0;
     Int part_range_stop = n;
     Int part_range_step = step;
-            SNK_ROOTS(n, step, i, part_range_stop, part_range_step, (Int) part_range_at_from_1,
-                    (Int) part_range_at_to_1, (py::RangeLoop<true>) part_range_at_range_1,
-                    (Int) part_range_at_big_1);
+            SNK_ROOTS(n, step, i, part_range_stop, part_range_step,
+                    (py::RangeLoop<true>) part_range_at_range_1, (Int) part_range_at_big_1);
     if (part_range_step == 0) {
         // L35: for i in range(0, n, step):
         //          if i == 6:
@@ -394,14 +388,13 @@ std::pair<str, Int> leaves(Int n, Int step)
     //              continue
     //      else:
     //          return "ended", i
-    Int part_range_at_from_1 = Int(0);  SNK_KEEP(part_range_at_from_1);
-    Int part_range_at_to_1 = part_range_count;  SNK_KEEP(part_range_at_to_1);
+    Int part_range_at_from_1 = Int(0);
+    Int part_range_at_to_1 = part_range_count;
     std::int64_t part_range_at_a_1 = 0;
     std::int64_t part_range_at_b_1 = 0;
     bool part_range_at_cut_1 = false;
     py::range_bounds(part_range_at_from_1, part_range_at_to_1, 1, part_range_at_a_1,
             part_range_at_b_1, nullptr, &part_range_at_cut_1);
-            SNK_KEEP(part_range_at_from_1, part_range_at_to_1);
     if (part_range_at_cut_1) {
         py::RangeLoop<true> part_range_at_range_1 =
                 py::RangeLoop<true>(part_range_at_from_1, part_range_at_to_1, 1);
@@ -452,7 +445,6 @@ std::tuple<list<Int>, Int, Int> changed(Int n, Int step)
     Int part_range_stop = n;
     Int part_range_step = step;
             SNK_ROOTS(n, step, i, out_, part_range_stop, part_range_step,
-                    (Int) part_range_at_from_1, (Int) part_range_at_to_1,
                     (py::RangeLoop<true>) part_range_at_range_1, (Int) part_range_at_big_1,
                     (Int) tmp_4);
     if (part_range_step == 0) {
@@ -478,14 +470,13 @@ std::tuple<list<Int>, Int, Int> changed(Int n, Int step)
     //          out.append(i)
     //          i = 100
     //          n = 0
-    Int part_range_at_from_1 = Int(0);  SNK_KEEP(part_range_at_from_1);
-    Int part_range_at_to_1 = part_range_count;  SNK_KEEP(part_range_at_to_1);
+    Int part_range_at_from_1 = Int(0);
+    Int part_range_at_to_1 = part_range_count;
     std::int64_t part_range_at_a_1 = 0;
     std::int64_t part_range_at_b_1 = 0;
     bool part_range_at_cut_1 = false;
     py::range_bounds(part_range_at_from_1, part_range_at_to_1, 1, part_range_at_a_1,
             part_range_at_b_1, nullptr, &part_range_at_cut_1);
-            SNK_KEEP(part_range_at_from_1, part_range_at_to_1);
     if (part_range_at_cut_1) {
         py::RangeLoop<true> part_range_at_range_1 =
                 py::RangeLoop<true>(part_range_at_from_1, part_range_at_to_1, 1);
@@ -543,8 +534,7 @@ list<Int> order(list<Int> log)
     SNK_ROOTS(log, (py::stack<py::fn_object<fn<Int(Int)>, say_closure_0>>) say_frame,
             (fn<Int(Int)>) say, (Int) result_1, (Int) part_range_start, (Int) result_2,
             (Int) part_range_stop, (Int) result_3, (Int) part_range_step, (Int) part_range_count,
-            (Int) i, (Int) part_range_at_from_1, (Int) part_range_at_to_1,
-            (py::RangeLoop<true>) part_range_at_range_1, (Int) part_range_at_big_1);
+            (Int) i, (py::RangeLoop<true>) part_range_at_range_1, (Int) part_range_at_big_1);
 
     py::stack<py::fn_object<fn<Int(Int)>, say_closure_0>> say_frame;  SNK_KEEP(say_frame);
     fn<Int(Int)> say = py::in_frame(say_frame.make(say_closure_0{log}));  SNK_KEEP(say);
@@ -585,14 +575,13 @@ list<Int> order(list<Int> log)
 
     // L59: for i in range(say(1), say(9), say(3)):
     //          log.append(-i)
-    Int part_range_at_from_1 = Int(0);  SNK_KEEP(part_range_at_from_1);
-    Int part_range_at_to_1 = part_range_count;  SNK_KEEP(part_range_at_to_1);
+    Int part_range_at_from_1 = Int(0);
+    Int part_range_at_to_1 = part_range_count;
     std::int64_t part_range_at_a_1 = 0;
     std::int64_t part_range_at_b_1 = 0;
     bool part_range_at_cut_1 = false;
     py::range_bounds(part_range_at_from_1, part_range_at_to_1, 1, part_range_at_a_1,
             part_range_at_b_1, nullptr, &part_range_at_cut_1);
-            SNK_KEEP(part_range_at_from_1, part_range_at_to_1);
     if (part_range_at_cut_1) {
         py::RangeLoop<true> part_range_at_range_1 =
                 py::RangeLoop<true>(part_range_at_from_1, part_range_at_to_1, 1);

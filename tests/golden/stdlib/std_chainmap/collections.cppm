@@ -1177,8 +1177,7 @@ template <class K, class V> bool chainmap_items<K, V>::snk_u_ZuZucontains_Zu(std
     auto& [key, value] = held;
     // L1086: return key in self._cm and value in [self._cm[key]]
     bool and_1 = this->_cm->snk_u_ZuZucontains_Zu(key);
-            SNK_ROOTS_IN(py::ctx(), this, (py::shadow::ErasedWide) held, (V) _getitem_1);
-            SNK_KEEP(held);
+            SNK_ROOTS_IN(py::ctx(), (py::shadow::ErasedWide) held, (V) _getitem_1); SNK_KEEP(held);
     if (and_1) {
         V _getitem_1 = this->_cm->snk_u_ZuZugetitem_Zu(key);  SNK_KEEP(_getitem_1); SNK_CHECK(1086);
         and_1 = py::py_contains(list<V>{_getitem_1}, value);

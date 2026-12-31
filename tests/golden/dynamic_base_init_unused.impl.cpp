@@ -132,8 +132,7 @@ void Rows::init_(Int w, Int h)
     bool ZuZu34_20_cut_1 = false;
     py::range_bounds(ZuZu34_20_from_1, ZuZu34_20_to_1, 1, ZuZu34_20_a_1, ZuZu34_20_b_1, nullptr,
             &ZuZu34_20_cut_1);
-            SNK_ROOTS(this, w, comp, ZuZu34_20_from_1, ZuZu34_20_to_1,
-                    (py::RangeLoop<true>) ZuZu34_20_range_1, (Int) ZuZu34_20_big_1,
+            SNK_ROOTS(this, w, comp, (py::RangeLoop<true>) ZuZu34_20_range_1, (Int) ZuZu34_20_big_1,
                     (py::array<double>) tmp_1, (py::array<double>) tmp_2);
     if (ZuZu34_20_cut_1) {
         py::RangeLoop<true> ZuZu34_20_range_1 =

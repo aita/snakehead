@@ -54,11 +54,11 @@ str Square::snk_h_dflt_label(Int mask, str sep, str end)
     if (static_cast<std::int64_t>(mask.low_bits() & 2ULL) != 0) {
         end = ".";
     }
-            SNK_ROOTS(this, sep, end, (str) label_1);
+            SNK_ROOTS(this, (str) label_1);
     // L9: def label(self, sep="=", end="."):
     //         return "sq" + sep + str(self.n) + end
 
-    str label_1 = label(sep, end);  SNK_KEEP(label_1); SNK_DROP(end, sep); SNK_CHECK_GC(9);
+    str label_1 = label(sep, end);  SNK_KEEP(label_1); SNK_CHECK_GC(9);
     return label_1;
 }
 
@@ -83,10 +83,10 @@ SNK_SMALL str Tile::snk_h_dflt_label(Int mask, str sep, str end)
     if (static_cast<std::int64_t>(mask.low_bits() & 2ULL) != 0) {
         end = "!";
     }
-            SNK_ROOTS(this, sep, end, (str) label_1);
+            SNK_ROOTS(this, (str) label_1);
     // L14: def label(self, sep="~", end="!"):
     //          return "tile" + sep + str(self.n) + end
-    str label_1 = label(sep, end);  SNK_KEEP(label_1); SNK_DROP(end, sep); SNK_CHECK_GC(14);
+    str label_1 = label(sep, end);  SNK_KEEP(label_1); SNK_CHECK_GC(14);
     return label_1;
 }
 

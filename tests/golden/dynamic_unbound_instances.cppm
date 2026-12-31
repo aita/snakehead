@@ -95,11 +95,10 @@ template <> inline Any maybe<Int>(Int x, bool bind)
 
     Any result = {};
     bool returning = false;
-    Any y = py::dyn::unbound();  SNK_ROOTS(x, result, y, (str) tmp_2);
+    Any y = py::dyn::unbound();  SNK_ROOTS(result, y, (str) tmp_2);
     if (bind) {
         y = py::box(x);  SNK_KEEP(y); SNK_GC();
     }
-            SNK_DROP(x);
     SNK_TRY {
         // L9: return y
         Any tmp_1 = py::dyn::bound(y, "y");  SNK_CHECK(9);
@@ -123,11 +122,10 @@ template <> inline Any maybe<str>(str x, bool bind)
 
     Any result = {};
     bool returning = false;
-    Any y = py::dyn::unbound();  SNK_ROOTS(x, result, y, (str) tmp_2);
+    Any y = py::dyn::unbound();  SNK_ROOTS(result, y, (str) tmp_2);
     if (bind) {
         y = py::box(x);  SNK_KEEP(y); SNK_GC();
     }
-            SNK_DROP(x);
     SNK_TRY {
         // L9: return y
         Any tmp_1 = py::dyn::bound(y, "y");  SNK_CHECK(9);

@@ -207,25 +207,25 @@ file _snakehead_log.impl.cpp ../../stdlib/_snakehead_log.py
 554 377 thread = _thread()
 555 378 stack = _state.stacks.get(thread)
 559 379 sink = stack[-1] if stack is not None else _state.sink
-570 380 sink(Record(_now(), level, logger, msg, values, file, line, func, thread, "", "", ""))
-l 553 572
-573 382 _sink_raised(e)
-l 573 574
-575 384 _leave_sink()
-l 575 576
-585 464 def _untyped() -> None:
-591 465 raise TypeError("snakehead.log: a call that logs is made where the program is compiled, which needs the Logger's type: annotate it (x: log.Logger)")
-603 515 def _logger(name: str, values: dict[str, Any]) -> Logger:
-605 516 return Logger(name, values)
-609 529 def warning(msg: str, /) -> None:
-613 530 _untyped()
-614 531 _deliver({}, "", WARNING, msg, "", 0, "")
-618 552 def logger(name: str, /) -> Logger:
-622 553 return _logger(name, {})
-626 185 _made: Final[list[_BuiltIn]] = []
-633 348 _state: Final = _State()
-635 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
-644 185 _made: Final[list[_BuiltIn]] = []
+569 380 sink(Record(_now(), level, logger, msg, values, file, line, func, thread, "", "", ""))
+l 553 571
+572 382 _sink_raised(e)
+l 572 573
+574 384 _leave_sink()
+l 574 575
+584 464 def _untyped() -> None:
+590 465 raise TypeError("snakehead.log: a call that logs is made where the program is compiled, which needs the Logger's type: annotate it (x: log.Logger)")
+602 515 def _logger(name: str, values: dict[str, Any]) -> Logger:
+604 516 return Logger(name, values)
+608 529 def warning(msg: str, /) -> None:
+612 530 _untyped()
+613 531 _deliver({}, "", WARNING, msg, "", 0, "")
+617 552 def logger(name: str, /) -> Logger:
+621 553 return _logger(name, {})
+625 185 _made: Final[list[_BuiltIn]] = []
+632 348 _state: Final = _State()
+634 349 _OWN_KEYS: Final = ("time", "level", "logger", "msg", "file", "line", "func", "thread", "span", "trace_id", "span_id", "duration_ms")
+643 185 _made: Final[list[_BuiltIn]] = []
 file threads_log_sink.cppm threads_log_sink.py
 file threads_log_sink.impl.cpp threads_log_sink.py
 31 11 def sink(r: log.Record) -> None:

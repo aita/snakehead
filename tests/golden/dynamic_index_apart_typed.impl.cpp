@@ -99,8 +99,8 @@ void Rows::init_(Int w, Int h)
     std::int64_t y_b_1 = 0;
     bool y_cut_1 = false;
     py::range_bounds(y_from_1, y_to_1, 1, y_a_1, y_b_1, nullptr, &y_cut_1);
-            SNK_ROOTS(this, w, comp, y_from_1, y_to_1, (py::RangeLoop<true>) y_range_1,
-                    (Int) y_big_1, (py::array<double>) tmp_1, (py::array<double>) tmp_2);
+            SNK_ROOTS(this, w, comp, (py::RangeLoop<true>) y_range_1, (Int) y_big_1,
+                    (py::array<double>) tmp_1, (py::array<double>) tmp_2);
     if (y_cut_1) {
         py::RangeLoop<true> y_range_1 = py::RangeLoop<true>(y_from_1, y_to_1, 1);
                 SNK_KEEP(y_range_1); SNK_GC();
@@ -400,24 +400,23 @@ double picks(Rows* m, bool up)
     list<Any> comp;
     py::array<double> ov240_ZuZugetitem_Zu_1 = m->snk_h_ov240_ZuZugetitem_Zu(py::small(k));
             SNK_CHECK(98);
-            SNK_ROOTS(m, comp, ov240_ZuZugetitem_Zu_1, (Any) t, (py::array<double>) value_1,
-                    (Any) tmp_1, (Any) tmp_2);
+            SNK_ROOTS(m, comp, ov240_ZuZugetitem_Zu_1, (Any) t, (Any) tmp_1, (Any) tmp_2);
     for (double c : ov240_ZuZugetitem_Zu_1) {  SNK_GC_POLL(98);
         comp.append(py::box(c * 2.0));  SNK_CHECK(98);
     }
     Any t = py::dyn::run(py::dyn::Op(49), "sum", {py::box(comp)});
             SNK_KEEP(t); SNK_DROP(comp, ov240_ZuZugetitem_Zu_1); SNK_CHECK_GC(98);
     // L99: return t + (m[0] if up else m[1])[0] + (m[k, 0] if up else 0.0)
-    py::array<double> value_1;  SNK_KEEP(value_1);
+    py::array<double> value_1;
     if (up) {
         py::array<double> ov240_ZuZugetitem_Zu_2 = m->snk_h_ov240_ZuZugetitem_Zu(0);  SNK_CHECK(99);
-        value_1 = ov240_ZuZugetitem_Zu_2;  SNK_KEEP(value_1);
+        value_1 = ov240_ZuZugetitem_Zu_2;
     } else {
         py::array<double> ov240_ZuZugetitem_Zu_3 = m->snk_h_ov240_ZuZugetitem_Zu(1);  SNK_CHECK(99);
-        value_1 = ov240_ZuZugetitem_Zu_3;  SNK_KEEP(value_1);
+        value_1 = ov240_ZuZugetitem_Zu_3;
     }
     double item_1{};
-    SNK_REQUIRE(value_1.item(0, item_1), 99);  SNK_DROP(value_1);
+    SNK_REQUIRE(value_1.item(0, item_1), 99);
     Any tmp_1 = py::dyn::add(t, py::box(item_1));  SNK_KEEP(tmp_1); SNK_DROP(t); SNK_CHECK_GC(99);
     double value_2;
     if (up) {

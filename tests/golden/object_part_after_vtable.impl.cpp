@@ -166,7 +166,7 @@ void main()
     list<Shape*> shapes{py::init(py::make<Shape>(), 0)};
             SNK_ROOTS(kept, shapes, (str) tmp_1, (list<str>) names_1, (str) tmp_2, (Labelled*) s,
                     (Any) label, (str) tmp_3, (list<str>) names_3, (str) value_1, (str) tmp_4,
-                    (Shape*) sh, (Int) total, (Labelled*) p, (Int) value_2);
+                    (Shape*) sh, (Int) total, (Labelled*) p);
     for (std::int64_t i = 0; i < 200; ) {  SNK_GC_POLL(61);
         const std::int64_t i_end_1 = py::range_block_end(i, 200, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -231,13 +231,12 @@ void main()
     Int total = 0;  SNK_KEEP(total);
     for (Labelled* p : kept) {  SNK_KEEP(p); SNK_POLL(77);
         // L78: total += p.x if isinstance(p, Labelled) and not isinstance(p, Skipping) else 0
-        Int value_2;  SNK_KEEP(value_2);
+        Int value_2;
         if (!py::is<Skipping>(p)) {
             SNK_REQUIRE(py::field_readable_ok(p, &Point::fields_set_, 0, 1, "x"), 78);
             value_2 = py::get_field_d(p, &Point::x, &Point::fields_set_, 0, 1, "x");
-                    SNK_KEEP(value_2);
         } else {  SNK_GC();
-            value_2 = Int(0);  SNK_KEEP(value_2);
+            value_2 = Int(0);
         }
         total += value_2;  SNK_KEEP(total); SNK_GC_BIG(total);
     }

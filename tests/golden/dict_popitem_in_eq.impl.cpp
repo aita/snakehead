@@ -67,19 +67,18 @@ bool K::eq_(K* other)
 void fill(Int n, Int pops)
 {
     SNK_DEF("fill", 29, void);
-    SNK_ROOTS(n, pops, (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+    SNK_ROOTS(n, pops, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
             (py::shadow::ErasedWide) held);
 
     dict_popitem_in_eq::D.clear();  SNK_GC();
     // L31: for i in range(n):
     //          D[K(i, i // 3, 0)] = "v" * i
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = n;  SNK_KEEP(i_to_1); SNK_DROP(n);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = n;  SNK_DROP(n);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();

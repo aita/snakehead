@@ -71,10 +71,10 @@ SNK_SMALL void Shared::init_()
 void adds(Shared* s, Int who, Int rounds, list<Int> lost)
 {
     SNK_DEF("adds", 32, void);
-    SNK_ROOTS(s, who, lost, (py::stack<Key>) key_obj, (py::stack<Key>) key_obj_1, (Int) i_from_1,
-            (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Int) mine,
-            (set<str>) snk_u_1, (set<Key*>) snk_u_2, (set<std::pair<Int, str>>) snk_u_3,
-            (str) value_2, (Key*) key_2, (str) value_4, (set<str>) snk_u_4, (set<Key*>) snk_u_5,
+    SNK_ROOTS(s, who, lost, (py::stack<Key>) key_obj, (py::stack<Key>) key_obj_1,
+            (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Int) mine, (set<str>) snk_u_1,
+            (set<Key*>) snk_u_2, (set<std::pair<Int, str>>) snk_u_3, (str) value_2, (Key*) key_2,
+            (str) value_4, (set<str>) snk_u_4, (set<Key*>) snk_u_5,
             (set<std::pair<Int, str>>) snk_u_6, (str) value_6, (set<Int>) old_4, (set<Int>) old_5,
             (set<Key*>) old_6, (set<Key*>) tmp_3, (set<str>) snk_u, (set<Key*>) snk_u_7,
             (set<std::pair<Int, str>>) snk_u_8, (str) value_8, (Key*) key_7, (str) value_10,
@@ -107,13 +107,12 @@ void adds(Shared* s, Int who, Int rounds, list<Int> lost)
     //          s.updated |= {mine, mine + 5000}
     //          s.updated -= {mine + 5000}
     //          s.marks |= {Key(mine)}
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = rounds;  SNK_KEEP(i_to_1);
+    Int i_from_1 = Int(0);
+    Int i_to_1 = rounds;
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
                 SNK_KEEP(i_range_1); SNK_GC();
@@ -321,8 +320,8 @@ void reads(Shared* s, Int rounds, list<Int> lost)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-            SNK_ROOTS(s, lost, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1,
-                    (set<Int>) both, (set<Int>) some);
+            SNK_ROOTS(s, lost, (py::RangeLoop<true>) _range_1, (Int) _big_1, (set<Int>) both,
+                    (set<Int>) some);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                 SNK_KEEP(_range_1); SNK_GC();
