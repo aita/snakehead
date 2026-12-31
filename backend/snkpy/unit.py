@@ -58,6 +58,8 @@ for number in [DLEN, DGET, DSET, DIN, LIN, ISINST, POWI, POWF, FDIVF, MODF, PARS
 
 # dynamic operations (runtime/include/snakehead/dynamic.hpp, Op)
 D_IS, D_ISNOT, D_NEG, D_TRUTH, D_GETATTR, D_SETATTR, D_METHOD, D_CALL, D_SETITEM = 21, 22, 23, 27, 34, 35, 36, 37, 39
+D_IN, D_NOTIN, D_INT, D_FLOAT = 19, 20, 31, 32
+OF_VM = [3, *range(7, 13), D_IN, D_NOTIN, 23, 24, 25, 26, 29, 30, D_INT, D_FLOAT, 33, 40, 42, 43, 44, 45, 46, 47]  # @, ** .. ^, in, not in, -x, +x, ~x, abs, str, repr, int, float, format, a list of, next, iter, slices, del
 UNBOUND = 4  # the word of a local of dynamic code that is not set yet
 FLOAT_READERS = [*range(ADDF, DIVF + 1), *range(EQF, GEF + 1), *range(JFEQF, JFGEF + 1), NEGF, ABSF, POWF, FDIVF, MODF, F2I, LSETF, LAPPENDF]
 # the VM's variables that the code reads and writes, in the order in which the VM gives their addresses
@@ -267,9 +269,9 @@ class Unit(Front):
             raise Refused(f"the instruction {op}")
         if op == LOADK:
             k = self.f.code[pc] >> 16
-            x = self.image.constants[k]
-            if k not in self.image.raw and isinstance(x, int) and not -(1 << 62) <= x < 1 << 62:
-                raise Refused("a constant that is a large int")
+            if self.large(k):
+                self.regs[a] = K_INT
+                return
         if op in [GETF, GETFC] and not self.plain_class(b) or op in [SETF, SETFS] and not self.plain_class(a):
             raise Refused("a field of an object that has them elsewhere")
         how = self.by_any(pc)
@@ -288,7 +290,7 @@ class Unit(Front):
             self.regs[a] = K_ANY
         elif op == SHL or op == SHR or op == DIVI or op == TRUTH:
             self.regs[a] = K_BOOL if op == TRUTH else K_FLOAT if op == DIVI else K_SMALL
-            if op == TRUTH and self.truth_of(pc) == 0:
+            if op == TRUTH and self.truth_of(pc) == 0 and (self.get(b) == K_CLASH or self.get(b) > K_ANY and self.k.mir[self.get(b)] != self.k.ref):
                 raise Refused("whether an object is true that has to be asked")
         elif op == DYN2 and self.dynamic_op(pc) == D_ITEM and self.any_list(b) and self.get(c) <= K_INT:
             self.regs[a] = K_ANY
@@ -305,8 +307,6 @@ class Unit(Front):
             self.helped(pc)
             if WRITES[op]:
                 self.set(a, self.given(pc))
-                if op == CALLN and self.regs[a] == K_ANY:
-                    raise Refused("a native that gives an Any")
         elif op == TGET:
             self.regs[a] = self.given(pc)
         elif op == UNBOX and self.opens(pc):
@@ -323,7 +323,7 @@ class Unit(Front):
             self.set(a, self.value_form(pc).pop())
         else:
             super().step(pc)
-        if (op in [CALL, CALLV, LGET, GETF, GETFC, TGET, GETG, DGET] or op == DYN2 and self.dynamic_op(pc) == D_ITEM) and self.regs[a] == K_ANY and pc in self.seen_words:
+        if (op in [CALL, CALLV, LGET, GETF, GETFC, TGET, GETG, DGET, CALLN] or op == DYN2 and self.dynamic_op(pc) == D_ITEM) and self.regs[a] == K_ANY and pc in self.seen_words:
             held = self.inside(self.seen_words[pc])[0]
             self.regs[a] = K_SMALL if held == K_INT else K_ANY if held in [K_BOOL, K_NONE] else held
             return
@@ -387,7 +387,7 @@ class Unit(Front):
         if op == DYN and what == D_BUILTIN and self.image.constants[(self.f.code[pc + 1] >> 8) - 1] == "unbound":
             return K_ANY
         first, second = self.get(b), self.get(c if op == DYN2 else b + 1) if op == DYN2 or c > 1 else K_NONE
-        if first not in [K_ANY, K_STR, K_NONE] and self.k.mir[first] != self.k.ref and second <= K_FLOAT:
+        if first not in [K_ANY, K_STR, K_NONE] and self.k.mir[first] != self.k.ref and first <= K_FLOAT and second <= K_FLOAT:
             return UNSET
         if op == DYN and what == D_BUILTIN:
             name = self.image.constants[(self.f.code[pc + 1] >> 8) - 1]
@@ -419,6 +419,12 @@ class Unit(Front):
             return K_ANY
         if op == DYN and what == D_TRUTH:
             return K_BOOL
+        if what in OF_VM:  # (whatever it asks of the program: the VM runs it)
+            for r in [b, c] if op == DYN2 else [b + i for i in range(c)]:
+                have = self.regs[r]
+                if have == UNSET or have == K_CLASH or have > K_ANY and self.k.mir[have] != self.k.ref:
+                    return UNSET
+            return K_BOOL if what in [D_IN, D_NOTIN] else K_INT if what == D_INT else K_FLOAT if what == D_FLOAT else K_ANY
         if what >= D_IADD:
             what -= D_IADD
         if self.f.code[pc + 1] >> 8 or not (what <= D_MOD and what != 3 or D_EQ <= what <= D_GE or what == D_ITEM):
@@ -643,7 +649,7 @@ class Unit(Front):
             if slow:
                 m.enter(slow, no, 0)
             self.hand_over(pc)
-            changes = op == DYN and what in [D_SETATTR, D_SETITEM]
+            changes = op == DYN and what in [D_SETATTR, D_SETITEM] or what in OF_VM
             args = [*self.where(pc), self.place(CELL + pc)]
             if changes:
                 said = self.runtime(f"vm {DYN_CHANGES}", args, [T_PTR, T_PTR, T_PTR, T_PTR], [T_I64])
@@ -791,9 +797,19 @@ class Unit(Front):
         """Whether what register r holds is taken for a list of Anys (which is then tested)."""
         return self.get(r) == K_ANY or self.type_of(r)[0] == im.LIST and self.type_of(r)[2] == 0
 
+    def large(self, k: int) -> bool:
+        """Whether a constant is an int that is an object."""
+        x = self.image.constants[k]
+        return k not in self.image.raw and isinstance(x, int) and not -(1 << 62) <= x < 1 << 62
+
     def truth_of(self, pc: int) -> int:
-        """TRUTH: 1: by a list's length; 2: whether there is an object; 0: another way."""
+        """TRUTH: 1: by a list's length; 2: whether there is an object; 3: of a number; 4: of a str; 0: the VM asks."""
         t = self.image.types[self.f.code[pc + 1]]
+        have = self.get(self.f.code[pc] >> 16 & 255)
+        if t[0] in [im.INT, im.FLOAT, im.BOOL] and have <= K_BOOL:
+            return 3
+        if t[0] == im.STR and self.k.all[have][0] == im.STR:
+            return 4
         if t[0] == im.OPT and self.image.types[t[1]][0] == im.CLASS or t[0] == im.CLASS:
             return 2
         return 1 if t[0] == im.LIST else 0
@@ -890,8 +906,9 @@ class Unit(Front):
             if d[0] != im.DICT or not self.simple(d[1]):
                 raise Refused("a dict whose keys are objects")
         elif op == CALLN:
-            if self.native(pc).effects is None:
-                raise Refused(f"the native {self.image.natives[self.f.code[pc + 1]]}")
+            name = self.image.natives[self.f.code[pc + 1]]
+            if self.native(pc).effects is None and not no_code(name) and not may_call(name):
+                raise Refused(f"the native {name}")
 
     def plain_class(self, r: int) -> bool:
         """Whether the fields of the object in register r start where most objects' do: not an exception's or a host class's."""
@@ -1099,6 +1116,8 @@ class Unit(Front):
             else:
                 self.b.give([self.stored(a, self.result) if op == RET else self.nothing_of(self.passed(self.result)), zero])
             self.returns = True
+        elif op == LOADK and self.large(n):
+            self.env[a] = self.core("load word in fixed", [self.place(CONSTANT + n)])
         elif op == LOADK and gives != K_FLOAT and gives != K_ANY and self.k.mir[gives] == self.k.ref:
             self.env[a] = self.core("load ref in fixed", [self.place(CONSTANT + n)])
         elif op == SHL or op == SHR:
@@ -1120,7 +1139,18 @@ class Unit(Front):
             x = self.read(b, self.k.int)
             y = self.tried("py::int::sub", [self.small(0), x])
             self.env[a] = self.core("select", [self.op("py::int::fast_lt", [x, self.small(0)])[0], y, x])
-        elif op == TRUTH:
+        elif op == TRUTH and self.truth_of(pc) == 3:
+            t = self.get(b)
+            if t == K_BOOL:
+                self.env[a] = self.have(b)
+            elif t == K_FLOAT:
+                self.env[a] = self.core("fcmp ne", [self.have(b), self.b.real(T_F64, 0.0)])
+            else:
+                self.env[a] = self.core("set", [self.have(b), self.b.number(T_I64, 0)])
+        elif op == TRUTH and self.truth_of(pc) == 4:
+            size = self.core("load word", [self.offset(self.read(b, self.k.ref), 8)])
+            self.env[a] = self.core("set", [self.core("shl", [size, self.b.number(T_I64, 2)]), self.b.number(T_I64, 0)])
+        elif op == TRUTH and self.truth_of(pc) != 0:
             x = self.op("py::list::len", [self.read(b, self.k.ref)])[0] if self.truth_of(pc) == 1 else self.as_word(b)
             self.env[a] = self.core("set", [x, self.b.number(T_I64, 0)])
         elif op == CHECK:
@@ -1164,6 +1194,14 @@ class Unit(Front):
             ways: list[int] = []
             if room >= 0:
                 self.b.enter([room], none, 0)
+                if op != LAPPENDB:  # (the first item: with room for three more)
+                    first, more = self.b.branch(self.core("none of", [self.core("load word in size", [self.offset(xs, 24)]), self.b.number(T_I64, 0)]), -1, none, -1, none)
+                    rest = [more]
+                    self.b.enter([first], none, 0)
+                    self.may_make(48, rest)
+                    self.new_items(xs, [self.core("bits of", [x]) if op == LAPPENDF else self.core("word of", [x]) if self.mir(self.item_type(op, LAPPENDI)) == self.k.ref else x], rest, 4)
+                    ways.append(self.b.go(-1, []))
+                    self.b.enter([e for e in rest if e >= 0], none, 0)
                 self.do(pc)
                 ways.append(self.b.go(-1, []))
             if full >= 0:
@@ -1178,7 +1216,11 @@ class Unit(Front):
             no: list[int] = []
             slow: list[int] = []
             turned = op == NES or op == EQT and self.f.code[pc + 1] >> 31 == 1
-            done = self.compared_objects(pc, slow, turned) if op == EQT and self.of_classes(pc) else self.compared_texts(pc, slow, turned)
+            if self.get(b) <= K_BOOL or self.get(c) <= K_BOOL:  # (a number beside an Any)
+                slow.append(m.go(-1, no))
+                done: list[int] = []
+            else:
+                done = self.compared_objects(pc, slow, turned) if op == EQT and self.of_classes(pc) else self.compared_texts(pc, slow, turned)
             m.enter(slow, no, 0)
             self.hand_over(pc)
             said = self.runtime(f"vm {EQUAL}", [*self.where(pc), self.place(CELL + pc)], [T_PTR, T_PTR, T_PTR, T_PTR], [T_I64], ["raises", "writes(vm)"])
@@ -1194,9 +1236,22 @@ class Unit(Front):
             pass
         elif op in [FUNC, BIND, BINDV, NEWTUP] and self.makes_other(pc):
             pass
-        elif HELPED[op] or op == EQT:
-            self.do(pc)
-            if WRITES[op]:
+        elif HELPED[op] or op == EQT or op == TRUTH:
+            if op == TRUTH or op == CALLN and self.native(pc).effects is None and may_call(self.image.natives[self.f.code[pc + 1]]):
+                self.hand_over(pc)
+                said = self.asks_vm(pc, self.b.number(T_I64, 0))
+                way = self.leaves(pc, self.regs, False)
+                _, on = self.b.branch(self.core("none of", [said, self.b.number(T_I64, 2)]), way.block, [], -1, [])
+                self.b.enter([on] if on >= 0 else [], [], 0)
+                self.raises_if(pc, said)
+            else:
+                self.do(pc)
+            if op == CALLN and gives != K_NONE and self.given(pc) == K_ANY:
+                self.dirty |= 1 << a
+                x = self.core("load any in vm", [self.offset(self.file, 8 * a)])
+                self.behind(pc, a, x, len(self.env))
+                self.env[a] = self.recorded_as(pc, x, gives)
+            elif WRITES[op]:
                 self.dirty |= 1 << a
                 self.env[a] = self.loaded_from(pc, self.offset(self.file, 8 * a), gives if gives > K_FLOAT else self.given(pc), gives, "vm") if gives != K_NONE else -1
         else:
@@ -1256,10 +1311,10 @@ class Unit(Front):
         for i in range(len(words)):
             self.core("store word in made", [words[i], self.offset(p, at + 8 * i)])
 
-    def new_items(self, p: int, words: list[int], slow: list[int]) -> None:
-        """Into the list at p, which is empty: its block with these, each of 8 bytes."""
+    def new_items(self, p: int, words: list[int], slow: list[int], least: int = 0) -> None:
+        """Into the list at p, which is empty: its block with these, each of 8 bytes, and room for `least` of them."""
         zero = self.b.number(T_I64, 0)
-        size = (16 + 8 * len(words) + 15) // 16 * 16
+        size = (16 + 8 * max(least, len(words)) + 15) // 16 * 16
         room = (size - 16) // 8
         q = self.cell(self.need(MADE_CLASS, size // 16 - 1), size, slow)
         self.put_made([self.core("word of", [self.need(MADE_BLOCK, 0)]), zero, *words, *[zero] * (room - len(words))], q, 0)
@@ -2403,6 +2458,22 @@ def method_of(image: im.Image, t: list[int], slot: int) -> str:
         return ""
     table = image.classes[image.classrefs[t[1]]].vtable
     return table[slot] if slot < len(table) else ""
+
+
+def no_code(name: str) -> bool:
+    """A native of which natives.sig says no effects, but which runs no code of the program and wants no frame."""
+    first = name.partition(".")[0] if "." in name else ""
+    if first == "struct":
+        return name != "struct.number"
+    return first in ["b", "binascii", "bytearray", "fixed", "int", "random", "str", "arr", "flag"] or first == "re" and name != "re.poll" or name in ["len_result", "hash_result", "id", "bit_count", "range_count", "range_last", "list.as_floats", "list.boxed_t", "list.erase_slice", "list.set_slice", "slice3"]
+
+
+def may_call(name: str) -> bool:
+    """... or one that may: a key's or an item's method, a function it is given."""
+    first = name.partition(".")[0] if "." in name else ""
+    if first == "":
+        return name in ["hash", "divmod_f"] or name.partition("_")[0] in ["max", "min", "max2", "min2"]
+    return first in ["dict", "set", "tuple", "tupleof", "math"] or name.startswith("list.sort_")
 
 
 def never_held() -> list[int]:

@@ -142,7 +142,7 @@ class Flow(Code):
         """(runtime/include/snakehead/dynamic.hpp, Op)"""
         if 13 <= op <= 22 or op == 27:
             return T_BOOL
-        return T_INT if op == 28 else T_ANY
+        return T_INT if op in [28, 31] else T_FLOAT if op == 32 else T_ANY  # (len, int(), float())
 
     def fields(self, t: list[int]) -> list[int]:
         if t[0] == im.OPT:  # (it was asked whether it is None)

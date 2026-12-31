@@ -566,6 +566,8 @@ class Front(Code):
         if t[0] == im.OPT:  # (it was asked whether it is None, or this raises)
             t = self.k.all[self.k.at(t[1])]
         fields = self.flow.fields(t)
+        if k >= len(fields) and self.f.type_at(self.pc, r) >= 0:  # (a variable's register that was given an object for one of a class above it)
+            fields = self.flow.fields(self.k.all[self.k.at(self.f.type_at(self.pc, r))])
         if k >= len(fields):
             raise Refused("a field of an object whose class is not known")
         return self.k.at(fields[k])

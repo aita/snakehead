@@ -394,7 +394,8 @@ extern "C" std::int64_t mir_outside(Word* R, const std::uint32_t* ip, const Func
     mir_under_way.depth++;
     Word v;
     v.u = 0;
-    if ((ins & 0xff) == DYN || (ins & 0xff) == QDYN || (ins & 0xff) == DYN2) {
+    const bool native = (ins & 0xff) == CALLN || (ins & 0xff) == TRUTH;
+    if (native || (ins & 0xff) == DYN || (ins & 0xff) == QDYN || (ins & 0xff) == DYN2) {
         // (the arguments are copied behind the top frame's registers: behind this function's)
         Func top;
         top.name = f->name;
@@ -410,11 +411,17 @@ extern "C" std::int64_t mir_outside(Word* R, const std::uint32_t* ip, const Func
         if (R + f->nregs > regs_used)
             regs_used = R + f->nregs;
         frames[nframes++] = Frame{&top, ip + 2, R, 0, M_NEXT, nullptr};
+        if (native) {   // (which puts its result there itself)
+            if (((ins & 0xff) == CALLN ? h_calln(R, ins, im, ip, nullptr) : h_more(R, ins, im, ip, nullptr)) == 0)
+                v = R[a];
+            nframes--;
+        } else {
         const std::uint32_t w = dyn_word(im, ip);
         Word two[2] = {R[opB(ins)], R[opC(ins)]};
         const bool pair = (ins & 0xff) == DYN2;
         v = dyn_exec(static_cast<DOp>(w & 0xff), const_name(im, w >> 8), pair ? two : R + opB(ins), pair ? 2 : opC(ins));
         nframes--;
+        }
     } else {
         Word* base = R + a;
         const FnObj* o = nullptr;
