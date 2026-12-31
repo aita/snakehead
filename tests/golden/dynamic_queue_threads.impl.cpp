@@ -38,8 +38,7 @@ void worker()
             break;
         }
         // L9: results.append(item ** 2); q.task_done()
-        Any tmp_1 = py::dyn::arith(py::dyn::Op(7), item, py::box(Int(2)));
-                SNK_DROP(item); SNK_CHECK(9);
+        Any tmp_1 = py::dyn::power(item, py::box(Int(2)));  SNK_DROP(item); SNK_CHECK(9);
         py::load_global(dynamic_queue_threads::results).append(tmp_1);  SNK_CHECK(9);
         py::load_global(dynamic_queue_threads::q)->task_done();  SNK_CHECK(9);
     }

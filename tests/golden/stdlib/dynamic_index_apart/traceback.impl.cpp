@@ -36,7 +36,7 @@
 // LICENSE (stdlib/LICENSE-CPYTHON in this repository). Changes: type annotations; the
 // frames read from the traceback's entries through the runtime instead of from frame objects; the
 // chain walked directly (compact=True's single line of causes and contexts) instead of through
-// TracebackException objects; no colours, exception groups or SyntaxError details.
+// TracebackException objects; no colours or SyntaxError details.
 module;
 
 #include <cstdint>
@@ -55,8 +55,8 @@ namespace py = snakehead;
 using py::Any, py::Int, py::Object, py::Optional, py::list, py::none, py::str;
 using py::operator*;
 
-// L92: def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None = None)
-//         -> None:
+// L104: def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None =
+//         None) -> None:
 // Construct a FrameSummary.
 //
 // :param lookup_line: If True, `linecache` is consulted for the source
@@ -77,8 +77,8 @@ SNK_SMALL void FrameSummary::init_(str filename, Optional<Int> lineno, str name,
     Optional<str> text = Optional<str>{py::nothing};
             SNK_ROOTS_IN(py::ctx(), this, lineno, line, text, (list<str>) tmp_1);
     if (line != none) {
-        // L111: text = line.split("\n", 1)[0].strip()
-        list<str> tmp_1 = (*line).split("\n", 1);  SNK_KEEP(tmp_1); SNK_CHECK(111);
+        // L123: text = line.split("\n", 1)[0].strip()
+        list<str> tmp_1 = (*line).split("\n", 1);  SNK_KEEP(tmp_1); SNK_CHECK(123);
         text = Optional<str>{py::some, tmp_1.unchecked(0).strip()};  SNK_KEEP(text);
     } else if (lineno != none) {
         text = Optional<str>{py::some, ""};  SNK_KEEP(text);
@@ -86,7 +86,7 @@ SNK_SMALL void FrameSummary::init_(str filename, Optional<Int> lineno, str name,
     this->line = py::stored<Optional<str>>(this, text);
 }
 
-// L116: def __eq__(self, other: object) -> bool:
+// L128: def __eq__(self, other: object) -> bool:
 // CPython's: another FrameSummary by filename, lineno, name (and locals, always None
 // here); a tuple as (filename, lineno, name, line). Unhashable, as CPython's.
 SNK_SMALL bool FrameSummary::eq_(FrameSummary* other)
@@ -95,15 +95,15 @@ SNK_SMALL bool FrameSummary::eq_(FrameSummary* other)
             this->name == other->name;
 }
 
-// L123: def __repr__(self) -> str:
+// L135: def __repr__(self) -> str:
 SNK_SMALL str FrameSummary::repr_()
 {
     SNK_LIB_FRAME(str);
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this);
-    // L124: return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
+    // L136: return f"<FrameSummary file {self.filename}, line {self.lineno} in {self.name}>"
     str value_1 = py::format("<FrameSummary file ", this->filename, ", line ",
-            traceback::union_text_(this->lineno), " in ", this->name, ">");  SNK_CHECK(124);
+            traceback::union_text_(this->lineno), " in ", this->name, ">");  SNK_CHECK(136);
     return value_1;
 }
 
@@ -136,7 +136,7 @@ SNK_SMALL str _tb_source(py::Traceback* tb)
 
 namespace snk::traceback {
 
-// L127: def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
+// L139: def extract_tb(tb: TracebackType | None, limit: int | None = None) -> list[FrameSummary]:
 // Return a StackSummary object representing a list of
 // pre-processed entries from traceback.
 //
@@ -157,14 +157,14 @@ list<FrameSummary*> extract_tb(py::Traceback* tb, Optional<Int> limit)
             SNK_ROOTS_IN(py::ctx(), tb, limit, frames, (str) filename, (Optional<Int>) lineno,
                     (str) name, (Optional<str>) line);
     while (tb != none) {
-        // L145: frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb),
+        // L157: frames.append(FrameSummary(_tb_filename(tb), tb.tb_lineno, _tb_name(tb),
         //         line=_tb_source(tb)))
         str filename = py::traceback_filename(tb);  SNK_KEEP(filename);
         Optional<Int> lineno = Optional<Int>{py::some, py::traceback_lineno(tb)};  SNK_KEEP(lineno);
         str name = py::traceback_name(tb);  SNK_KEEP(name);
         Optional<str> line = Optional<str>{py::some, py::traceback_source(tb)};  SNK_KEEP(line);
         FrameSummary* framesummary_1 = py::init_rooted(py::make<FrameSummary>(), filename, lineno,
-                name, line);  SNK_DROP(filename, line, lineno, name); SNK_CHECK(145);
+                name, line);  SNK_DROP(filename, line, lineno, name); SNK_CHECK(157);
         frames.append(framesummary_1);
         tb = py::traceback_next(tb);  SNK_KEEP(tb);
     }
@@ -186,6 +186,9 @@ void snk_h_top()
             "\nThe above exception was the direct cause of the following exception:\n\n");
     traceback::CONTEXT_ = py::stored_global<str>(
             "\nDuring handling of the above exception, another exception occurred:\n\n");
+
+    traceback::GROUP_WIDTH_ = 15;
+    traceback::GROUP_DEPTH_ = 10;
 }
 
 // The module's initialisation (../../stdlib/traceback.py's top): it runs once, at the first import

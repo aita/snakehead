@@ -4,18 +4,25 @@ _tb_filename: noraise; may allocate: line 55 allocates a str
 _tb_source: noraise; may allocate: line 61 allocates a str
 _type_name: noraise; may allocate: line 67 allocates a str
 _safe_str: noraise; may allocate: line 73 allocates a str
-FrameSummary.__init__: may raise ValueError; may allocate: line 111 allocates a list
+_group_size: noraise; may allocate: line 79 makes an int that has no range (`def _group_size(exc: BaseException, /) -> int` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+_group_item: noraise; noalloc
+FrameSummary.__init__: may raise ValueError; may allocate: line 123 allocates a list
 FrameSummary.__eq__: noraise; noalloc
-FrameSummary.__repr__: noraise; may allocate: line 124 allocates a str
-extract_tb: may raise ValueError; may allocate: line 143 allocates a list
-_format_frame: noraise; may allocate: line 154 allocates a str
-_repeated: noraise; may allocate: line 162 makes an int that has no range (`count` is a parameter of plain int), which may be a big int, which allocates
-_format_frames: noraise; may allocate: line 169 allocates a list
-format_tb: may raise ValueError; may allocate: line 189 calls extract_tb, which allocates a list (line 143)
-_exception_only: may raise ValueError; may allocate: line 234 allocates a list
-_seen_in: noraise; noalloc
-format_exception: may raise ValueError; may allocate: line 271 allocates a list
-format_exc: may raise ValueError; may allocate: line 304 calls format_exception, which allocates a list (line 271)
+FrameSummary.__repr__: noraise; may allocate: line 136 allocates a str
+extract_tb: may raise ValueError; may allocate: line 155 allocates a list
+_format_frame: noraise; may allocate: line 166 allocates a str
+_repeated: noraise; may allocate: line 174 makes an int that has no range (`count` is a parameter of plain int), which may be a big int, which allocates
+_format_frames: noraise; may allocate: line 181 allocates a list
+format_tb: may raise ValueError; may allocate: line 201 calls extract_tb, which allocates a list (line 155)
+_exception_only: may raise ValueError; may allocate: line 246 allocates a list
+_Shown.__init__: noraise; may allocate: line 275 allocates a list
+_shown: may raise TypeError; may allocate: line 280 allocates a set
+_Text.__init__: noraise; may allocate: line 312 allocates a list
+_Text.emit: may raise MemoryError, OverflowError; may allocate: line 318 grows a list, which can allocate
+_Text.group: may raise MemoryError, OverflowError, ValueError, IndexError, TypeError; may allocate: line 329 allocates a list
+_Text.exception: may raise TypeError, ValueError, MemoryError, OverflowError, IndexError; may allocate: line 354 allocates a list
+format_exception: may raise TypeError, ValueError, MemoryError, OverflowError, IndexError; may allocate: line 394 allocates a list
+format_exc: may raise TypeError, ValueError, MemoryError, OverflowError, IndexError; may allocate: line 402 calls format_exception, which allocates a list (line 394)
 $init: noraise; noalloc
 [std_traceback_text.py]
 lines: noraise; may allocate: line 8 allocates a list
@@ -25,7 +32,7 @@ Temp.__init__: noraise; noalloc
 Temp.kelvin: may raise ValueError; noalloc
 outer: may raise ZeroDivisionError; may allocate: line 46 makes a function value, which allocates
 chained: may raise RuntimeError; may allocate: line 54 allocates a dict
-main: may raise ValueError; may allocate: line 62 calls down, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 30)
-$init: may raise ValueError; may allocate: line 100 calls main, which calls down, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 30)
-$start: may raise ValueError; may allocate: line 3 calls $init, which calls main, which calls down, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 30)
+main: may raise ValueError, TypeError, MemoryError, OverflowError, IndexError; may allocate: line 62 calls down, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 30)
+$init: may raise ValueError, TypeError, MemoryError, OverflowError, IndexError; may allocate: line 100 calls main, which calls down, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 30)
+$start: may raise ValueError, TypeError, MemoryError, OverflowError, IndexError; may allocate: line 3 calls $init, which calls main, which calls down, which makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates (line 30)
 inner (line 46): may raise ZeroDivisionError; may allocate: line 47 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates

@@ -30,7 +30,7 @@ SNK_SMALL Any p(Int a, Int b)
     SNK_DEF("p", 8, Any);  SNK_ROOTS(a, b, (Any) tmp_1);
 
     // L9: return a**b
-    Any tmp_1 = py::dyn::arith(py::dyn::Op(7), py::box(a), py::box(b));
+    Any tmp_1 = py::dyn::power(py::box(a), py::box(b));
             SNK_KEEP(tmp_1); SNK_DROP(a, b); SNK_CHECK_GC(9);
     return tmp_1;
 }

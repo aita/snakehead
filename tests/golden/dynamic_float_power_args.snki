@@ -4,4 +4,4 @@ imports _dyn_snakehead_complex errno_
 def power[T](x: float, y: T) -> None: may raise UnicodeEncodeError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, OverflowError; may allocate; escapes x, y
 def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception, UnicodeEncodeError; may allocate
 def $start() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception, UnicodeEncodeError; may allocate
-cpp-interface 39ed6582e5590565637cf80f50a3413e
+cpp-interface 4617191c0f62c790aa8370639df9b6d4

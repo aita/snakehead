@@ -792,6 +792,7 @@ void snk_h_top()
             SNK_CHECK_GC(37);
     ::snk::_dyn_slice::snk_h_init();
     ::snk::io::snk_h_init();
+    ::snk::contextlib::snk_h_init();
     ::snk::_dyn_contextlib::snk_h_init();
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(4);
     ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK(4);

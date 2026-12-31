@@ -1,0 +1,352 @@
+snakehead-sourcemap 1
+file snakehead_group_parts.cppm ../../stdlib/snakehead_group_parts.py
+file snakehead_group_parts.impl.cpp ../../stdlib/snakehead_group_parts.py
+25 14 def _begin(group: BaseException, message: str, /) -> None:
+32 20 def _add(group: BaseException, item: BaseException, /) -> None:
+43 26 def handle(exc: BaseException, /) -> None:
+50 32 def handled() -> BaseException | None:
+57 43 def set_rest(f: Callable[[BaseException, Callable[[BaseException], bool]], BaseException | None]) -> None:
+61 44 if not _rest:
+62 45 _rest.append(f)
+68 53 def as_tuple(group: BaseException, message: str, items: list[BaseException]) -> tuple[BaseException, ...]:
+72 54 _begin(group, message)
+73 55 for item in items:
+74 56 _add(group, item)
+77 57 return tuple(items)
+83 61 def copy_metadata(old: BaseException, new: BaseException, /) -> None:
+91 67 def same_metadata(a: BaseException, b: BaseException, /) -> bool:
+97 10 _rest: list[Callable[[BaseException, Callable[[BaseException], bool]], BaseException | None]] = []
+file snakehead_groups.cppm ../../stdlib/snakehead_groups.py
+64 20 class BaseExceptionGroup(BaseException):
+97 96 class ExceptionGroup(BaseExceptionGroup):
+107 243 again = _split(whole, False, lambda e: id(e) in kept, False)[0] if kept else None
+115 173 class Star:
+file snakehead_groups.impl.cpp ../../stdlib/snakehead_groups.py
+44 176 def __init__(self) -> None:
+46 177 whole = handled()
+48 178 self.whole = whole
+49 179 self.rest = whole
+50 180 self.raised = []
+54 182 def takes(self, types) -> bool:
+58 183 """Whether the clause of these types takes some of what is left: that is the exception being handled then
+67 185 for t in types if isinstance(types, tuple) else (types,):
+76 186 if not _is_exception_class(t):
+80 187 raise TypeError("catching classes that do not inherit from BaseException is not allowed")
+88 188 if issubclass(t, BaseExceptionGroup):
+94 189 raise TypeError("catching ExceptionGroup with except* is not allowed. Use except instead.")
+103 190 return self._snk_take(True, types)
+109 192 def takes_those(self, test) -> bool:
+114 194 return self._snk_take(False, test)
+119 196 def _snk_take(self, by_class, types) -> bool:
+123 197 e = self.rest
+131 198 if e is None:
+132 199 return False
+149 200 if (isinstance(e, types) if by_class else types(e)):
+162 201 taken = e if isinstance(e, BaseExceptionGroup) else make_group("", (e,))
+171 202 self.rest = None
+172 203 elif isinstance(e, BaseExceptionGroup):
+174 204 pair = e.split(types)
+180 205 if not isinstance(pair, tuple):
+184 206 raise TypeError(f"{type(e).__name__}.split must return a tuple, not {type(pair).__name__}")
+196 207 if len(pair) < 2:
+200 208 raise TypeError(f"{type(e).__name__}.split must return a 2-tuple, got tuple of size {len(pair)}")
+209 209 taken = pair[0]
+211 210 self.rest = pair[1]
+214 212 return False
+217 213 if taken is None:
+218 214 return False
+221 215 handle(taken)
+224 216 return True
+229 218 def failed(self, e) -> None:
+234 220 self.raised.append(e)
+238 222 def ends(self) -> bool:
+242 223 """Whether something is left to raise, which is the exception being handled then (_PyExc_PrepReraiseStar)."""
+243 224 left = self._snk_left()
+244 225 if left is None:
+245 226 return False
+248 227 handle(left)
+251 228 return True
+255 230 def _snk_left(self):
+262 231 whole = self.whole
+272 232 if not isinstance(whole, BaseExceptionGroup):
+274 233 return self.raised[0] if self.raised else self.rest
+284 234 raised = []
+285 235 kept = []
+294 236 for e in [*self.raised, self.rest]:
+301 237 if e is None:
+302 238 continue
+308 239 if same_metadata(e, whole):
+313 240 _leaves(e, kept)
+315 242 raised.append(e)
+321 243 again = _split(whole, False, lambda e: id(e) in kept, False)[0] if kept else None
+g 330
+331 243 again = _split(whole, False, lambda e: id(e) in kept, False)[0] if kept else None
+344 244 if not raised:
+346 245 return again
+348 246 if again is not None:
+349 247 raised.append(again)
+353 248 return make_group("", raised) if len(raised) > 1 else raised[0]
+366 23 def __init__(self, message, exceptions, /) -> None:
+370 24 super().__init__(message, exceptions)
+379 25 if not isinstance(message, str):
+381 26 given = "None" if message is None else type(message).__name__
+391 27 raise TypeError(f"BaseExceptionGroup.__new__() argument 1 must be str, not {given}")
+399 28 if isinstance(exceptions, (dict, set, frozenset)) or not hasattr(exceptions, "__getitem__"):
+428 29 raise TypeError("second argument (exceptions) must be a sequence")
+433 30 if len(exceptions) == 0:
+436 31 raise ValueError("second argument (exceptions) must be a non-empty sequence")
+439 32 items: list[BaseException] = []
+440 33 only = True
+441 34 for i, item in enumerate(exceptions):
+457 35 if not isinstance(item, BaseException):
+460 36 raise ValueError(f"Item {i} of second argument (exceptions) is not an exception")
+465 37 if not isinstance(item, Exception):
+466 38 only = False
+469 39 items.append(item)
+477 40 if not only and isinstance(self, Exception):
+479 41 if type(self) is ExceptionGroup:
+481 42 raise TypeError("Cannot nest BaseExceptions in an ExceptionGroup")
+485 43 raise TypeError(f"Cannot nest BaseExceptions in '{type(self).__name__}'")
+489 44 set_rest(_rest_of)
+491 45 self._snk_message: str = message
+495 46 self._snk_exceptions: tuple[BaseException, ...] = as_tuple(self, message, items)
+501 47 self._snk_given: str = "[" if isinstance(exceptions, list) else "(" if isinstance(exceptions, tuple) else repr(exceptions)
+521 50 def message(self) -> str:
+526 52 return self._snk_message
+533 55 def exceptions(self) -> tuple[BaseException, ...]:
+538 57 return self._snk_exceptions
+544 59 def derive(self, excs, /):
+549 60 return make_group(self._snk_message, excs)
+558 62 def split(self, condition, /):
+562 63 types = _is_types(condition)
+567 64 return _split(self, types, condition, True)
+573 66 def subgroup(self, condition, /):
+577 67 types = _is_types(condition)
+583 68 return _split(self, types, condition, False)[0]
+591 71 def _snk_typed_split(self, condition, /) -> "tuple[BaseExceptionGroup | None, BaseExceptionGroup | None]":
+596 72 taken, left = self.split(condition)
+605 73 a: BaseExceptionGroup | None = taken
+607 74 b: BaseExceptionGroup | None = left
+608 75 return a, b
+612 77 def _snk_typed_subgroup(self, condition, /) -> "BaseExceptionGroup | None":
+617 78 taken: BaseExceptionGroup | None = self.subgroup(condition)
+620 79 return taken
+624 81 def __str__(self) -> str:
+629 82 n = len(self._snk_exceptions)
+638 83 return f"{self._snk_message} ({n} sub-exception{'' if n == 1 else 's'})"
+648 85 def __repr__(self) -> str:
+653 86 texts = ", ".join([repr(e) for e in self._snk_exceptions])
+683 87 if self._snk_given == "[":
+687 88 texts = "[" + texts + "]"
+695 89 elif self._snk_given == "(":
+699 90 texts = "(" + texts + (",)" if len(self._snk_exceptions) == 1 else ")")
+710 92 texts = self._snk_given
+719 93 return f"{type(self).__name__}({self._snk_message!r}, {texts})"
+730 243 again = _split(whole, False, lambda e: id(e) in kept, False)[0] if kept else None
+741 100 def make_group(message, exceptions, /):
+747 101 """BaseExceptionGroup(message, exceptions): an ExceptionGroup where each of them is an Exception."""
+750 102 try:
+755 103 for e in exceptions:
+758 104 if not isinstance(e, Exception):
+760 105 return BaseExceptionGroup(message, exceptions)
+l 751 769
+l 770 771
+772 102 try:
+775 108 return ExceptionGroup(message, exceptions)
+786 111 def _is_exception_class(x) -> bool:
+791 112 return isinstance(x, type) and issubclass(x, BaseException)
+805 115 def _is_types(condition) -> bool:
+809 116 """Whether the condition of split() or subgroup() is a class or a tuple of classes, and no function."""
+821 117 if isinstance(condition, tuple):
+824 118 for t in condition:
+836 119 if not _is_exception_class(t):
+838 120 break
+843 118 for t in condition:
+844 122 return True
+852 123 elif isinstance(condition, type):
+858 124 if issubclass(condition, BaseException):
+862 125 return True
+867 126 elif callable(condition):
+870 127 return False
+876 128 raise TypeError("expected an exception type, a tuple of exception types, or a callable (other than a class)")
+884 131 def _split(e, types, condition, with_rest):
+890 132 """Those of e that the condition takes, as a group or e itself, and those it does not; None for none
+900 134 if (isinstance(e, condition) if types else condition(e)):
+912 135 return e, None
+914 136 if not isinstance(e, BaseExceptionGroup):
+915 137 return None, e
+918 138 taken = []
+919 139 left = []
+926 140 for item in e.exceptions:
+934 141 a, b = _split(item, types, condition, with_rest)
+940 142 if a is not None:
+941 143 taken.append(a)
+945 144 if with_rest and b is not None:
+947 145 left.append(b)
+952 146 return _part(e, taken), _part(e, left)
+961 149 def _rest_of(group: BaseException, taken: Callable[[BaseException], bool]) -> BaseException | None:
+967 150 rest: BaseException | None = group.split(taken)[1] if isinstance(group, BaseExceptionGroup) else None
+g 974
+975 150 rest: BaseException | None = group.split(taken)[1] if isinstance(group, BaseExceptionGroup) else None
+985 151 return rest
+989 154 def _part(group, items):
+994 155 """A group of the items, with what the whole one has (exceptiongroup_subset)."""
+998 156 if not items:
+1000 157 return None
+1002 158 part = group.derive(items)
+1006 159 if not isinstance(part, BaseExceptionGroup):
+1008 160 raise TypeError("derive must return an instance of BaseExceptionGroup")
+1012 161 copy_metadata(group, part)
+1017 162 return part
+1021 165 def _leaves(e, found) -> None:
+1027 166 if isinstance(e, BaseExceptionGroup):
+1034 167 for item in e.exceptions:
+1041 168 _leaves(item, found)
+1046 170 found.append(id(e))
+1059 17 from snakehead_group_parts import as_tuple, copy_metadata, handle, handled, same_metadata, set_rest
+g 1163
+1164 17 from snakehead_group_parts import as_tuple, copy_metadata, handle, handled, same_metadata, set_rest
+g 1166
+1167 17 from snakehead_group_parts import as_tuple, copy_metadata, handle, handled, same_metadata, set_rest
+g 1169
+1170 17 from snakehead_group_parts import as_tuple, copy_metadata, handle, handled, same_metadata, set_rest
+g 1172
+1173 17 from snakehead_group_parts import as_tuple, copy_metadata, handle, handled, same_metadata, set_rest
+g 1175
+1176 17 from snakehead_group_parts import as_tuple, copy_metadata, handle, handled, same_metadata, set_rest
+g 1178
+1179 17 from snakehead_group_parts import as_tuple, copy_metadata, handle, handled, same_metadata, set_rest
+g 1181
+1182 17 from snakehead_group_parts import as_tuple, copy_metadata, handle, handled, same_metadata, set_rest
+g 1228
+1229 17 from snakehead_group_parts import as_tuple, copy_metadata, handle, handled, same_metadata, set_rest
+g 1231
+1232 17 from snakehead_group_parts import as_tuple, copy_metadata, handle, handled, same_metadata, set_rest
+g 1234
+1235 17 from snakehead_group_parts import as_tuple, copy_metadata, handle, handled, same_metadata, set_rest
+g 1237
+1238 17 from snakehead_group_parts import as_tuple, copy_metadata, handle, handled, same_metadata, set_rest
+g 1240
+1241 17 from snakehead_group_parts import as_tuple, copy_metadata, handle, handled, same_metadata, set_rest
+g 1243
+1244 17 from snakehead_group_parts import as_tuple, copy_metadata, handle, handled, same_metadata, set_rest
+g 1246
+1247 17 from snakehead_group_parts import as_tuple, copy_metadata, handle, handled, same_metadata, set_rest
+file traceback.cppm ../../stdlib/traceback.py
+file traceback.impl.cpp ../../stdlib/traceback.py
+54 45 _RECURSIVE_CUTOFF = 3
+58 259 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
+60 260 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
+63 264 _GROUP_WIDTH = 15
+64 265 _GROUP_DEPTH = 10
+69 45 _RECURSIVE_CUTOFF = 3
+file exception_groups.cppm exception_groups.py
+27 2 class Bad(Exception):
+39 6 class Stop(BaseException): pass
+47 7 class Mine(ExceptionGroup):
+72 16 except* Bad as e:
+79 20 except* (ValueError, TypeError) as e:
+95 33 c = g.subgroup(lambda e: isinstance(e, KeyError))
+102 45 except* Stop as s:
+file exception_groups.impl.cpp exception_groups.py
+27 3 def __init__(self, code: int) -> None:
+32 4 super().__init__(f"code {code}")
+34 5 self.code = code
+f 28 35 3 __init__
+38 9 def collect(errors: list[Exception]) -> None:
+44 10 if errors:
+46 11 raise ExceptionGroup("several", errors)
+f 39 54 9 collect
+56 16 except* Bad as e:
+f 57 61 16 <lambda>
+63 20 except* (ValueError, TypeError) as e:
+f 64 69 20 <lambda>
+72 12 def work(errors: list[Exception]) -> int:
+81 13 n = 0
+82 14 try:
+83 15 collect(errors)
+l 83 84
+85 16 except* Bad as e:
+l 88 88
+l 89 89
+g 99
+100 16 except* Bad as e:
+l 105 110
+114 17 for x in e.exceptions:
+117 18 if isinstance(x, Bad): n += x.code
+119 19 elif isinstance(x, ExceptionGroup): n += 100 * len(x.exceptions)
+l 111 128
+l 104 129
+130 16 except* Bad as e:
+l 130 131
+133 20 except* (ValueError, TypeError) as e:
+l 134 134
+l 135 135
+g 144
+145 20 except* (ValueError, TypeError) as e:
+l 150 154
+156 21 print(e.message, len(e.exceptions), repr(e), str(e))
+163 22 n += 1000
+l 155 164
+l 149 165
+166 20 except* (ValueError, TypeError) as e:
+l 166 167
+173 16 except* Bad as e:
+l 85 181
+182 24 print("nothing")
+l 182 183
+184 25 return n
+f 73 185 12 work
+188 37 def f(x: Exception) -> str:
+192 38 if isinstance(x, BaseExceptionGroup): return "group " + x.message
+198 39 if isinstance(x, ExceptionGroup): return "never"
+201 40 return "plain"
+f 189 202 37 f
+205 51 def h(x: ExceptionGroup[ValueError]) -> int: return len(x.exceptions)
+f 206 212 51 h
+214 33 c = g.subgroup(lambda e: isinstance(e, KeyError))
+f 215 219 33 <lambda>
+221 45 except* Stop as s:
+f 222 226 45 <lambda>
+229 1 import traceback
+260 26 print(work([]), work([Bad(1), Bad(2)]), work([Bad(1), ValueError("v"), ExceptionGroup("in", [Bad(5), TypeError()])]))
+279 27 try:
+281 28 work([Bad(1), KeyError("k")])
+l 280 285
+287 30 print(repr(g), g.__context__ is None, len(g.args))
+291 31 a, b = g.split(KeyError)
+302 32 if a is not None and b is not None: print(repr(a), b, b.message)
+320 33 c = g.subgroup(lambda e: isinstance(e, KeyError))
+g 324
+325 33 c = g.subgroup(lambda e: isinstance(e, KeyError))
+334 34 if c is not None:
+337 35 first = c.exceptions[0]
+344 36 print(c.message, first)
+l 286 370
+373 41 print(f(ValueError()), f(ExceptionGroup("g", [ValueError()])), f(Mine("m", [ValueError()])))
+389 42 try:
+390 43 try:
+392 44 raise Stop()
+l 391 393
+394 45 except* Stop as s:
+l 399 399
+l 400 400
+g 410
+411 45 except* Stop as s:
+l 417 421
+423 46 print(repr(s))
+426 47 raise ValueError(2)
+l 422 427
+l 416 428
+432 45 except* Stop as s:
+l 429 436
+l 394 450
+l 390 451
+452 49 w = v.__context__
+456 50 if w is not None: print(repr(w))
+l 452 479
+484 52 print(h(ExceptionGroup("q", [ValueError(), ValueError()])))
+496 53 b2 = BaseExceptionGroup("z", [ValueError()])
+502 54 print(isinstance(b2, ExceptionGroup))
+f 230 504 1 <module>
+508 1 import traceback

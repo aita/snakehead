@@ -140,22 +140,18 @@ namespace snk::with_narrowing_kept {
 // L5: def f(x: int | str) -> str:
 str f(std::variant<Int, str> x)
 {
-    SNK_DEF("f", 5, str);
-    SNK_ROOTS(x, (py::stack<::snk::contextlib::suppress>) suppress_obj,
-            (py::shadow::ErasedWide) held, (str) tmp_1);
+    SNK_DEF("f", 5, str);  SNK_ROOTS(x, (py::shadow::ErasedWide) held, (str) tmp_1);
 
-    py::stack<::snk::contextlib::suppress> suppress_obj;  SNK_KEEP(suppress_obj);
     if (x.index() == 0) {
         {
-            auto&& held = py::init(suppress_obj.make(),
-                    tuple_of<const py::Descriptor*>{&ValueError::descriptor});
-                    SNK_KEEP(held); SNK_GC();
-            py::with_(held, [&](void) {
+            auto&& held = py::init(py::make<::snk::contextlib::suppress>(),
+                    tuple_of<const py::Descriptor*>{&ValueError::descriptor});  SNK_KEEP(held);
+            SNK_WITH(held, 7, void) {
                 x = std::variant<Int, str>{std::in_place_index<0>, *std::get_if<0>(&x) + 1};
                         SNK_KEEP(x); SNK_GC();
-            });
+            } SNK_END_WITH
         }
-                py::expect_none_left(); SNK_GC();
+                SNK_PASS();
         // L9: return str(x + 1)
         str tmp_1 = py::to_str(*std::get_if<0>(&x) + 1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
         return tmp_1;
@@ -201,8 +197,9 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((DB*) db_1, (str) f_1, (str) f_2, (list<str>) print_arg1);
 
-    // L38: db = DB()
+    ::snk::contextlib::snk_h_init();  SNK_GC();
 
+    // L38: db = DB()
     DB* db_1 = py::init_rooted(py::make<DB>());  SNK_KEEP(db_1); SNK_CHECK_GC(38);
     with_narrowing_kept::db = py::stored_global<DB*>(db_1);  SNK_DROP(db_1); SNK_CHECK(38);
     // L39: print(f(1), f("a"), use(db, 3), db.log)

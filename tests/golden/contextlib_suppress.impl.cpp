@@ -183,29 +183,17 @@ void lookups::snk_h_release()
 void main()
 {
     SNK_DEF("main", 55, void);
-    SNK_ROOTS((py::stack<::snk::contextlib::suppress>) suppress_obj,
-            (py::stack<::snk::contextlib::suppress>) suppress_obj_1,
-            (py::stack<::snk::contextlib::suppress>) suppress_obj_2,
-            (py::stack<::snk::contextlib::suppress>) suppress_obj_3,
-            (py::stack<::snk::contextlib::suppress>) suppress_obj_4,
-            (py::stack<::snk::contextlib::suppress>) suppress_obj_5,
-            (py::stack<::snk::contextlib::suppress>) suppress_obj_6,
-            (py::stack<::snk::contextlib::suppress>) suppress_obj_7,
-            (py::stack<::snk::contextlib::suppress>) suppress_obj_8,
-            (py::stack<::snk::contextlib::suppress>) suppress_obj_9,
-            (py::stack<::snk::contextlib::closing<Resource*>>) closing_obj,
+    SNK_ROOTS((py::stack<::snk::contextlib::closing<Resource*>>) closing_obj,
             (py::stack<::snk::contextlib::closing<Resource*>>) closing_obj_1,
             (py::stack<::snk::contextlib::NullContext_>) _nullcontext_obj,
             (py::stack<::snk::contextlib::nullcontext<Int>>) nullcontext_obj,
             (py::stack<::snk::contextlib::nullcontext<str>>) nullcontext_obj_1,
-            (py::stack<::snk::contextlib::suppress>) suppress_obj_10,
-            (py::stack<::snk::contextlib::suppress>) suppress_obj_11, (py::shadow::ErasedWide) held,
-            (py::shadow::ErasedWide) held_2, (py::shadow::ErasedWide) held_3,
-            (py::shadow::ErasedWide) held_4, (str) tmp_1, (py::shadow::ErasedWide) held_5,
-            (str) tmp_2, (py::shadow::ErasedWide) held_6, (py::shadow::ErasedWide) held_7,
-            (py::shadow::ErasedWide) held_8, (py::shadow::ErasedWide) held_9,
-            (py::shadow::ErasedWide) held_10, (list<Int>) comp, (Int) elt,
-            (contextlib_suppress::lookups*) lookups_1, (Resource*) r,
+            (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2,
+            (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4, (str) tmp_1,
+            (py::shadow::ErasedWide) held_5, (str) tmp_2, (py::shadow::ErasedWide) held_6,
+            (py::shadow::ErasedWide) held_7, (py::shadow::ErasedWide) held_8,
+            (py::shadow::ErasedWide) held_9, (py::shadow::ErasedWide) held_10, (list<Int>) comp,
+            (Int) elt, (contextlib_suppress::lookups*) lookups_1, (Resource*) r,
             (py::shadow::ErasedWide) held_11, (Resource*) same, (py::shadow::ErasedWide) held_12,
             (str) tmp_3, (py::shadow::ErasedWide) held_13, (py::shadow::ErasedWide) held_14,
             (Int) seven, (py::shadow::ErasedWide) held_15, (str) s,
@@ -213,27 +201,15 @@ void main()
             (py::shadow::ErasedWide) held_18, (py::shadow::ErasedWide) held_19, (str) tmp_4,
             (py::shadow::ErasedWide) held_20);
 
-    py::stack<::snk::contextlib::suppress> suppress_obj;  SNK_KEEP(suppress_obj);
-    py::stack<::snk::contextlib::suppress> suppress_obj_1;  SNK_KEEP(suppress_obj_1);
-    py::stack<::snk::contextlib::suppress> suppress_obj_2;  SNK_KEEP(suppress_obj_2);
-    py::stack<::snk::contextlib::suppress> suppress_obj_3;  SNK_KEEP(suppress_obj_3);
-    py::stack<::snk::contextlib::suppress> suppress_obj_4;  SNK_KEEP(suppress_obj_4);
-    py::stack<::snk::contextlib::suppress> suppress_obj_5;  SNK_KEEP(suppress_obj_5);
-    py::stack<::snk::contextlib::suppress> suppress_obj_6;  SNK_KEEP(suppress_obj_6);
-    py::stack<::snk::contextlib::suppress> suppress_obj_7;  SNK_KEEP(suppress_obj_7);
-    py::stack<::snk::contextlib::suppress> suppress_obj_8;  SNK_KEEP(suppress_obj_8);
-    py::stack<::snk::contextlib::suppress> suppress_obj_9;  SNK_KEEP(suppress_obj_9);
     py::stack<::snk::contextlib::closing<Resource*>> closing_obj;  SNK_KEEP(closing_obj);
     py::stack<::snk::contextlib::closing<Resource*>> closing_obj_1;  SNK_KEEP(closing_obj_1);
     py::stack<::snk::contextlib::NullContext_> _nullcontext_obj;  SNK_KEEP(_nullcontext_obj);
     py::stack<::snk::contextlib::nullcontext<Int>> nullcontext_obj;  SNK_KEEP(nullcontext_obj);
     py::stack<::snk::contextlib::nullcontext<str>> nullcontext_obj_1;  SNK_KEEP(nullcontext_obj_1);
-    py::stack<::snk::contextlib::suppress> suppress_obj_10;  SNK_KEEP(suppress_obj_10);
-    py::stack<::snk::contextlib::suppress> suppress_obj_11;  SNK_KEEP(suppress_obj_11);
     {
-        auto&& held = py::init(suppress_obj.make(),
+        auto&& held = py::init(py::make<::snk::contextlib::suppress>(),
                 tuple_of<const py::Descriptor*>{&KeyError::descriptor, &IndexError::descriptor});
-                SNK_KEEP(held); SNK_GC();
+                SNK_KEEP(held);
         SNK_WITH(held, 56, void) {
             dict<str, Int> d;
             // L58: print(d["missing"])
@@ -245,9 +221,8 @@ void main()
             SNK_PASS();
     py::print("after KeyError");  SNK_GC();
     {
-        auto&& held_2 = py::init(suppress_obj_1.make(),
-                tuple_of<const py::Descriptor*>{&LookupError::descriptor});
-                SNK_KEEP(held_2); SNK_GC();
+        auto&& held_2 = py::init(py::make<::snk::contextlib::suppress>(),
+                tuple_of<const py::Descriptor*>{&LookupError::descriptor});  SNK_KEEP(held_2);
         SNK_WITH(held_2, 60, void) {
             // L61: print([1][5])
             Int item_2{};
@@ -258,9 +233,8 @@ void main()
             SNK_PASS();
     py::print("after IndexError");  SNK_GC();
     {
-        auto&& held_3 = py::init(suppress_obj_2.make(),
-                tuple_of<const py::Descriptor*>{&AppError::descriptor});
-                SNK_KEEP(held_3); SNK_GC();
+        auto&& held_3 = py::init(py::make<::snk::contextlib::suppress>(),
+                tuple_of<const py::Descriptor*>{&AppError::descriptor});  SNK_KEEP(held_3);
         SNK_WITH(held_3, 63, void) {
             // L64: raise DiskError("full")
             SNK_RAISE(py::exception_with<DiskError>(py::box(str("full"))), 64);
@@ -270,9 +244,8 @@ void main()
     py::print("after DiskError");  SNK_GC();
     SNK_TRY {
         {
-            auto&& held_4 = py::init(suppress_obj_3.make(),
-                    tuple_of<const py::Descriptor*>{&DiskError::descriptor});
-                    SNK_KEEP(held_4); SNK_GC();
+            auto&& held_4 = py::init(py::make<::snk::contextlib::suppress>(),
+                    tuple_of<const py::Descriptor*>{&DiskError::descriptor});  SNK_KEEP(held_4);
             SNK_WITH(held_4, 67, void) {
                 // L68: raise AppError("base")
                 SNK_RAISE(py::exception_with<AppError>(py::box(str("base"))), 68);
@@ -286,8 +259,8 @@ void main()
     } SNK_END_TRY
     SNK_TRY {
         {
-            auto&& held_5 = py::init(suppress_obj_4.make(), tuple_of<const py::Descriptor*>());
-                    SNK_KEEP(held_5); SNK_GC();
+            auto&& held_5 = py::init(py::make<::snk::contextlib::suppress>(),
+                    tuple_of<const py::Descriptor*>());  SNK_KEEP(held_5); SNK_GC();
             SNK_WITH(held_5, 72, void) {
                 // L73: raise ValueError("none suppressed")
                 SNK_RAISE(py::exception_with<ValueError>(py::box(str("none suppressed"))), 73);
@@ -300,14 +273,12 @@ void main()
         py::print("passed", tmp_2);  SNK_DROP(tmp_2); SNK_CHECK_GC(75);
     } SNK_END_TRY
     {
-        auto&& held_6 = py::init(suppress_obj_5.make(),
-                tuple_of<const py::Descriptor*>{&ValueError::descriptor});
-                SNK_KEEP(held_6); SNK_GC();
+        auto&& held_6 = py::init(py::make<::snk::contextlib::suppress>(),
+                tuple_of<const py::Descriptor*>{&ValueError::descriptor});  SNK_KEEP(held_6);
         SNK_WITH(held_6, 76, void) {
             {
-                auto&& held_7 = py::init(suppress_obj_6.make(),
-                        tuple_of<const py::Descriptor*>{&KeyError::descriptor});
-                        SNK_KEEP(held_7); SNK_GC();
+                auto&& held_7 = py::init(py::make<::snk::contextlib::suppress>(),
+                        tuple_of<const py::Descriptor*>{&KeyError::descriptor});  SNK_KEEP(held_7);
                 SNK_WITH(held_7, 77, void) {
                     // L78: raise ValueError("outer")
                     SNK_RAISE(py::exception_with<ValueError>(py::box(str("outer"))), 78);
@@ -320,9 +291,8 @@ void main()
             SNK_PASS();
     std::int64_t zero = py::len(py::sys::argv).value() - 1;
     {
-        auto&& held_8 = py::init(suppress_obj_7.make(),
-                tuple_of<const py::Descriptor*>{&ZeroDivisionError::descriptor});
-                SNK_KEEP(held_8); SNK_GC();
+        auto&& held_8 = py::init(py::make<::snk::contextlib::suppress>(),
+                tuple_of<const py::Descriptor*>{&ZeroDivisionError::descriptor});  SNK_KEEP(held_8);
         SNK_WITH(held_8, 81, void) {
             // L82: print(1 // zero)
             std::int64_t floordiv64_1{};
@@ -332,18 +302,16 @@ void main()
     }
             SNK_PASS();
     {
-        auto&& held_9 = py::init(suppress_obj_8.make(),
-                tuple_of<const py::Descriptor*>{&KeyError::descriptor});
-                SNK_KEEP(held_9); SNK_GC();
-        py::with_(held_9, [&](void) {
+        auto&& held_9 = py::init(py::make<::snk::contextlib::suppress>(),
+                tuple_of<const py::Descriptor*>{&KeyError::descriptor});  SNK_KEEP(held_9);
+        SNK_WITH(held_9, 83, void) {
             py::print("nothing raised");  SNK_GC();
-        });
+        } SNK_END_WITH
     }
-            py::expect_none_left(); SNK_GC();
+            SNK_PASS();
     {
-        auto&& held_10 = py::init(suppress_obj_9.make(),
-                tuple_of<const py::Descriptor*>{&BaseException::descriptor});
-                SNK_KEEP(held_10); SNK_GC();
+        auto&& held_10 = py::init(py::make<::snk::contextlib::suppress>(),
+                tuple_of<const py::Descriptor*>{&BaseException::descriptor});  SNK_KEEP(held_10);
         SNK_WITH(held_10, 85, void) {
             // L86: raise SystemExit(3)
             SNK_RAISE(py::exception_with<SystemExit>(py::box(Int(3))), 86);
@@ -409,9 +377,8 @@ void main()
         SNK_WITH(held_15, 101, str s) {
                     SNK_KEEP(s);
             {
-                auto&& held_16 = py::init(suppress_obj_10.make(),
-                        tuple_of<const py::Descriptor*>{&KeyError::descriptor});
-                        SNK_KEEP(held_16); SNK_GC();
+                auto&& held_16 = py::init(py::make<::snk::contextlib::suppress>(),
+                        tuple_of<const py::Descriptor*>{&KeyError::descriptor});  SNK_KEEP(held_16);
                 SNK_WITH(held_16, 101, void) {
                     py::print(s);  SNK_CHECK_GC(102);
                     // L103: raise KeyError(s)
@@ -456,9 +423,8 @@ void main()
         py::print("passed", tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(112);
     } SNK_END_TRY
     {
-        auto&& held_20 = py::init(suppress_obj_11.make(),
-                tuple_of<const py::Descriptor*>{&KeyError::descriptor});
-                SNK_KEEP(held_20); SNK_GC();
+        auto&& held_20 = py::init(py::make<::snk::contextlib::suppress>(),
+                tuple_of<const py::Descriptor*>{&KeyError::descriptor});  SNK_KEEP(held_20);
         SNK_WITH(held_20, 113, void) {
             // L114: raise IndexError("uncaught")
             SNK_RAISE(py::exception_with<IndexError>(py::box(str("uncaught"))), 114);
@@ -472,7 +438,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    contextlib_suppress::main();  SNK_CHECK_GC(117);
+    ::snk::contextlib::snk_h_init();  SNK_GC();
+
+    contextlib_suppress::main();  SNK_CHECK(117);
 }
 
 // The module's initialisation (contextlib_suppress.py's top): it runs once, at the first import of

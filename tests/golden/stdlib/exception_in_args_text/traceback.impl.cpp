@@ -36,7 +36,7 @@
 // LICENSE (stdlib/LICENSE-CPYTHON in this repository). Changes: type annotations; the
 // frames read from the traceback's entries through the runtime instead of from frame objects; the
 // chain walked directly (compact=True's single line of causes and contexts) instead of through
-// TracebackException objects; no colours, exception groups or SyntaxError details.
+// TracebackException objects; no colours or SyntaxError details.
 module;
 
 #include "snakehead/check.hpp"
@@ -68,7 +68,7 @@ SNK_SMALL str _safe_str(BaseException* exc)
 
 namespace snk::traceback {
 
-// L209: def format_exception_only(exc: BaseException | None, /) -> list[str]:
+// L221: def format_exception_only(exc: BaseException | None, /) -> list[str]:
 // Format the exception part of a traceback.
 //
 // The return value is a list of strings, each ending in a newline.
@@ -88,8 +88,8 @@ SNK_SMALL list<str> format_exception_only(BaseException* exc)
 {
     SNK_LIB_FRAME(list<str>);
 
-    // L228: return _exception_only(exc)
-    list<str> _exception_only_1 = traceback::_exception_only(exc);  SNK_CHECK(228);
+    // L240: return _exception_only(exc)
+    list<str> _exception_only_1 = traceback::_exception_only(exc);  SNK_CHECK(240);
     return _exception_only_1;
 }
 
@@ -97,7 +97,7 @@ SNK_SMALL list<str> format_exception_only(BaseException* exc)
 
 namespace snk::traceback {
 
-// L231: def _exception_only(exc: BaseException | None) -> list[str]:
+// L243: def _exception_only(exc: BaseException | None) -> list[str]:
 // TracebackException.format_exception_only: the last line, then the notes, a line each.
 list<str> _exception_only(BaseException* exc)
 {
@@ -113,16 +113,16 @@ list<str> _exception_only(BaseException* exc)
             : py::format(py::exception_type_name(exc), "\n")};  SNK_KEEP(lines); SNK_DROP(text);
     list<str> notes = py::unset<list<str>>();  SNK_KEEP(notes);
     SNK_TRY {
-        // L238: notes = exc.__notes__
-        list<str> tmp_1 = py::exception_notes(exc);  SNK_CHECK(238);
+        // L250: notes = exc.__notes__
+        list<str> tmp_1 = py::exception_notes(exc);  SNK_CHECK(250);
         notes = tmp_1;  SNK_KEEP(notes);
     } SNK_EXCEPT(AttributeError) {
         notes = list<str>();  SNK_KEEP(notes);
     } SNK_END_GUARD  SNK_DROP(exc); py::expect_none_left();
     for (str note : notes) {  SNK_KEEP(note);
-        // L242: for part in note.split("\n"):
+        // L254: for part in note.split("\n"):
         //           lines.append(part + "\n")
-        list<str> tmp_2 = note.split("\n");  SNK_KEEP(tmp_2); SNK_CHECK(242);
+        list<str> tmp_2 = note.split("\n");  SNK_KEEP(tmp_2); SNK_CHECK(254);
         for (str part : tmp_2) {  SNK_KEEP(part);
             lines.append(part + "\n");
         }
@@ -144,6 +144,9 @@ void snk_h_top()
             "\nThe above exception was the direct cause of the following exception:\n\n");
     traceback::CONTEXT_ = py::stored_global<str>(
             "\nDuring handling of the above exception, another exception occurred:\n\n");
+
+    traceback::GROUP_WIDTH_ = 15;
+    traceback::GROUP_DEPTH_ = 10;
 }
 
 // The module's initialisation (../../stdlib/traceback.py's top): it runs once, at the first import

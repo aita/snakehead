@@ -132,11 +132,10 @@ bool evens::next(Int& out)
 // L10: def power(base, exp=2, *, scale=1):
 SNK_SMALL Any power(Any base, Any exp, Any scale)
 {
-    SNK_DEF("power", 10, Any);  SNK_ROOTS(base, exp, scale, (Any) tmp_1);
+    SNK_DEF("power", 10, Any);  SNK_ROOTS(scale, (Any) tmp_1);
 
     // L11: return scale * base**exp
-    Any tmp_1 = py::dyn::arith(py::dyn::Op(7), base, exp);
-            SNK_KEEP(tmp_1); SNK_DROP(base, exp); SNK_CHECK_GC(11);
+    Any tmp_1 = py::dyn::power(base, exp);  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
     Any tmp_2 = py::dyn::mul(scale, tmp_1);  SNK_CHECK(11);
     return tmp_2;
 }

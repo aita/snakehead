@@ -45,8 +45,7 @@ template <> inline void power<double>(double x, double y)
                     (str) tmp_13);
     SNK_TRY {
         // L9: print(x**y)
-        Any tmp_1 = py::dyn::arith(py::dyn::Op(7), py::box(x), py::box(y));
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
+        Any tmp_1 = py::dyn::power(py::box(x), py::box(y));  SNK_KEEP(tmp_1); SNK_CHECK_GC(9);
         py::print(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK_GC(9);
     } SNK_EXCEPT(OverflowError, e) {
         // L11: print(type(e).__name__, len(e.args), e.args[0] == errno.ERANGE, e.args[0],

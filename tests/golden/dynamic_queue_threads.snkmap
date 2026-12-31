@@ -1244,15 +1244,15 @@ file dynamic_queue_threads.impl.cpp dynamic_queue_threads.py
 35 7 item = q.get()
 37 8 if item is None: break
 41 9 results.append(item ** 2); q.task_done()
-f 31 46 5 worker
-49 3 import threading, queue, time, random, collections
-64 4 q = queue.Queue(); results = []
-70 10 ts = [threading.Thread(target=worker) for _ in range(3)]
-86 11 for t in ts: t.start()
-99 12 for i in range(10): q.put(i)
-110 13 q.join()
-111 14 for _ in ts: q.put(None)
-122 15 for t in ts: t.join()
-137 16 print(sorted(results))
-f 50 141 1 <module>
-145 3 import threading, queue, time, random, collections
+f 31 45 5 worker
+48 3 import threading, queue, time, random, collections
+63 4 q = queue.Queue(); results = []
+69 10 ts = [threading.Thread(target=worker) for _ in range(3)]
+85 11 for t in ts: t.start()
+98 12 for i in range(10): q.put(i)
+109 13 q.join()
+110 14 for _ in ts: q.put(None)
+121 15 for t in ts: t.join()
+136 16 print(sorted(results))
+f 49 140 1 <module>
+144 3 import threading, queue, time, random, collections

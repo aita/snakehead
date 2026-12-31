@@ -95,8 +95,7 @@ Any Square::area()
     SNK_DEF("area", 28, Any);  SNK_ROOTS(this, (Any) tmp_1);
 
     // L29: return self.size ** 2
-    Any tmp_1 = py::dyn::arith(py::dyn::Op(7), this->size, py::box(Int(2)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
+    Any tmp_1 = py::dyn::power(this->size, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(29);
     return tmp_1;
 }
 
@@ -161,8 +160,7 @@ SNK_SMALL Any Cube::area()
     SNK_DEF("area", 39, Any);  SNK_ROOTS(this, (Any) tmp_1);
 
     // L40: return self.size ** 3
-    Any tmp_1 = py::dyn::arith(py::dyn::Op(7), this->size, py::box(Int(3)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
+    Any tmp_1 = py::dyn::power(this->size, py::box(Int(3)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
     return tmp_1;
 }
 

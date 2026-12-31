@@ -65,8 +65,8 @@ str _no_zero(str s, bool point);
 
 export namespace snk::snakehead_complex {
 
-// L57: @dataclass(frozen=True)
-// L58: class complex:
+// L62: @dataclass(frozen=True)
+// L63: class complex:
 struct complex : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -132,7 +132,7 @@ SNK_SMALL double c_hypot(double x, double y);
 // What cmath's functions are given for a real number (Check.std_float)
 SNK_SMALL complex* snk_u_snk_real_complex(double x);
 
-// L33: def imaginary(x: float) -> complex:
+// L38: def imaginary(x: float) -> complex:
 // What a literal is: 2j
 SNK_SMALL complex* imaginary(double x);
 
@@ -140,70 +140,70 @@ SNK_SMALL complex* imaginary(double x);
 
 namespace snk::snakehead_complex {
 
-// L38: def _boxed(x: float) -> float:
+// L43: def _boxed(x: float) -> float:
 SNK_SMALL double _boxed(double x);
 
-// L42: def _no_nan(x: float) -> float:
+// L47: def _no_nan(x: float) -> float:
 SNK_SMALL double _no_nan(double x);
 
-// L46: def _float(x: float | int) -> float:
+// L51: def _float(x: float | int) -> float:
 SNK_SMALL double _float(std::variant<double, Int> x);
 
-// L50: def _shown(x: float, sign: bool) -> str:
+// L55: def _shown(x: float, sign: bool) -> str:
 SNK_SMALL str _shown(double x, bool sign);
 
-// L150: def _prod(z: complex, w: complex) -> complex:
+// L155: def _prod(z: complex, w: complex) -> complex:
 complex* _prod(complex* z, complex* w);
 
 }  // namespace snk::snakehead_complex
 
 export namespace snk::snakehead_complex {
 
-// L170: def quot(a: complex, b: complex) -> complex:
+// L175: def quot(a: complex, b: complex) -> complex:
 complex* quot(complex* a, complex* b);
 
 }  // namespace snk::snakehead_complex
 
 namespace snk::snakehead_complex {
 
-// L194: def _real_quot(a: float, b: complex) -> complex:
+// L199: def _real_quot(a: float, b: complex) -> complex:
 complex* _real_quot(double a, complex* b);
 
-// L213: def _raised(x: float, y: float) -> float:
+// L218: def _raised(x: float, y: float) -> float:
 // C's pow() of a number that is not negative.
 double _raised(double x, double y);
 
-// L221: def _pow(a: complex, b: complex) -> complex:
+// L226: def _pow(a: complex, b: complex) -> complex:
 complex* _pow(complex* a, complex* b);
 
-// L255: def _whole_pow(x: complex, n: int) -> complex:
+// L260: def _whole_pow(x: complex, n: int) -> complex:
 complex* _whole_pow(complex* x, Int n);
 
-// L271: def _number_end(s: str, i: int) -> int:
+// L276: def _number_end(s: str, i: int) -> int:
 // Where the longest float that starts at s[i] ends (i: there is none): C's strtod, with nan, inf
 //         and infinity.
 Int _number_end(str s, Int i);
 
-// L302: def _grouped(s: str) -> bool:
+// L307: def _grouped(s: str) -> bool:
 // Whether each _ of s stands between two digits.
 bool _grouped(str s);
 
-// L310: def _of_text(text: str) -> complex:
+// L315: def _of_text(text: str) -> complex:
 // complex(text)
 complex* _of_text(str text);
 
-// L348: def _formatted(z: complex, spec: str) -> str:
+// L353: def _formatted(z: complex, spec: str) -> str:
 // format(z, spec): each part as a float's, but that the alignment is of the two together
 str _formatted(complex* z, str spec);
 
-// L410: def _no_zero(s: str, point: bool) -> str:
+// L415: def _no_zero(s: str, point: bool) -> str:
 SNK_SMALL str _no_zero(str s, bool point);
 
 }  // namespace snk::snakehead_complex
 
 export namespace snk::snakehead_complex {
 
-// L414: def make(real: complex | float | int | str = 0.0, imag: complex | float | int | None =
+// L419: def make(real: complex | float | int | str = 0.0, imag: complex | float | int | None =
 //         None) -> complex:
 // complex(real, imag)
 complex* make(std::variant<complex*, double, Int, str> real =

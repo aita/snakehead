@@ -40,7 +40,7 @@ void complex::init_(double real, double imag)
     this->imag = imag;
 }
 
-// L62: def __repr__(self) -> str:
+// L67: def __repr__(self) -> str:
 str complex::repr_()
 {
     SNK_LIB_FRAME(str);
@@ -48,24 +48,24 @@ str complex::repr_()
     py::Unrooted unrooted_;
             SNK_ROOTS_IN(py::ctx(), this, (str) _shown_1, (str) _shown_2, (str) _shown_3);
     if (this->real == 0.0 && py::math::copysign(1.0, this->real) == 1.0) {
-        // L64: return _shown(self.imag, False) + "j"
+        // L69: return _shown(self.imag, False) + "j"
         str _shown_1 = snakehead_complex::_shown(this->imag, false);
-                SNK_KEEP(_shown_1); SNK_CHECK(64);
+                SNK_KEEP(_shown_1); SNK_CHECK(69);
         return _shown_1 + "j";
     }
-    // L65: return "(" + _shown(self.real, False) + _shown(self.imag, True) + "j)"
-    str _shown_2 = snakehead_complex::_shown(this->real, false);  SNK_KEEP(_shown_2); SNK_CHECK(65);
-    str _shown_3 = snakehead_complex::_shown(this->imag, true);  SNK_KEEP(_shown_3); SNK_CHECK(65);
+    // L70: return "(" + _shown(self.real, False) + _shown(self.imag, True) + "j)"
+    str _shown_2 = snakehead_complex::_shown(this->real, false);  SNK_KEEP(_shown_2); SNK_CHECK(70);
+    str _shown_3 = snakehead_complex::_shown(this->imag, true);  SNK_KEEP(_shown_3); SNK_CHECK(70);
     return py::format("(", _shown_2, _shown_3, "j)");
 }
 
-// L67: def __eq__(self, other: object) -> bool:
+// L72: def __eq__(self, other: object) -> bool:
 bool complex::eq_(complex* other)
 {
     return this->real == other->real && this->imag == other->imag;
 }
 
-// L76: def __hash__(self) -> int:
+// L81: def __hash__(self) -> int:
 Int complex::hash_()
 {
     auto [real, imag] = std::pair<Int, Int>{py::hash_float(this->real), py::hash_float(this->imag)};
@@ -85,13 +85,13 @@ Int complex::hash_()
     return h == -1 ? Int(-2) : h;
 }
 
-// L85: def __bool__(self) -> bool:
+// L90: def __bool__(self) -> bool:
 bool complex::snk_u_ZuZubool_Zu()
 {
     return this->real != 0.0 || this->imag != 0.0;
 }
 
-// L88: def __neg__(self) -> complex:
+// L93: def __neg__(self) -> complex:
 complex* complex::snk_u_ZuZuneg_Zu()
 {
     SNK_ROOTS_IN(py::ctx(), this);
@@ -99,13 +99,13 @@ complex* complex::snk_u_ZuZuneg_Zu()
     return py::init_rooted(py::make<complex>(), -this->real, -this->imag);
 }
 
-// L91: def __pos__(self) -> complex:
+// L96: def __pos__(self) -> complex:
 complex* complex::snk_u_ZuZupos_Zu()
 {
     return this;
 }
 
-// L94: def __abs__(self) -> float:
+// L99: def __abs__(self) -> float:
 double complex::snk_u_ZuZuabs_Zu()
 {
     SNK_LIB_FRAME(double);
@@ -115,31 +115,31 @@ double complex::snk_u_ZuZuabs_Zu()
     }
     double r = py::math::c_hypot(this->real, this->imag);
     if (py::math::isinf(r)) {
-        // L99: raise OverflowError("absolute value too large")
-        SNK_RAISE(py::exception_with<OverflowError>(py::box(str("absolute value too large"))), 99);
+        // L104: raise OverflowError("absolute value too large")
+        SNK_RAISE(py::exception_with<OverflowError>(py::box(str("absolute value too large"))), 104);
     }
     return r;
 }
 
-// L102: def __format__(self, spec: str) -> str:
+// L107: def __format__(self, spec: str) -> str:
 str complex::format_(str spec)
 {
     SNK_LIB_DEF_RECURSIVE(str);
 
     py::Unrooted unrooted_;  SNK_ROOTS((str) _formatted_1);
-    // L103: return _formatted(self, spec)
+    // L108: return _formatted(self, spec)
     str _formatted_1 = snakehead_complex::_formatted(this, spec);
-            SNK_KEEP(_formatted_1); SNK_CHECK_GC(103);
+            SNK_KEEP(_formatted_1); SNK_CHECK_GC(108);
     return _formatted_1;
 }
 
-// L105: def __complex__(self) -> complex:
+// L110: def __complex__(self) -> complex:
 complex* complex::snk_u_ZuZucomplex_Zu()
 {
     return this;
 }
 
-// L108: def conjugate(self) -> complex:
+// L113: def conjugate(self) -> complex:
 complex* complex::conjugate()
 {
     SNK_ROOTS_IN(py::ctx(), this);
@@ -147,7 +147,7 @@ complex* complex::conjugate()
     return py::init_rooted(py::make<complex>(), this->real, -this->imag);
 }
 
-// L111: def __add__(self, other: complex | float | int) -> complex:
+// L116: def __add__(self, other: complex | float | int) -> complex:
 complex* complex::operator+(std::variant<complex*, double, Int> other)
 {
     SNK_LIB_FRAME(complex*);
@@ -157,26 +157,26 @@ complex* complex::operator+(std::variant<complex*, double, Int> other)
         return py::init_rooted(py::make<complex>(), this->real + (*std::get_if<0>(&other))->real,
                 this->imag + (*std::get_if<0>(&other))->imag);
     }
-    // L114: return complex(self.real + _float(other), self.imag)
+    // L119: return complex(self.real + _float(other), self.imag)
     double tmp_1 = this->real;
     double _float_1 = snakehead_complex::_float(py::union_cast<std::variant<double, Int>>(other));
-            SNK_DROP(other); SNK_CHECK(114);
+            SNK_DROP(other); SNK_CHECK(119);
     return py::init_rooted(py::make<complex>(), tmp_1 + _float_1, this->imag);
 }
 
-// L116: def __radd__(self, other: float | int) -> complex:
+// L121: def __radd__(self, other: float | int) -> complex:
 complex* complex::snk_u_ZuZuradd_Zu(std::variant<double, Int> other)
 {
     SNK_LIB_FRAME(complex*);
 
-    // L117: return complex(self.real + _float(other), self.imag)
+    // L122: return complex(self.real + _float(other), self.imag)
     double tmp_1 = this->real;
-    double _float_1 = snakehead_complex::_float(other);  SNK_CHECK(117);
+    double _float_1 = snakehead_complex::_float(other);  SNK_CHECK(122);
             SNK_ROOTS_IN(py::ctx(), this);
     return py::init_rooted(py::make<complex>(), tmp_1 + _float_1, this->imag);
 }
 
-// L119: def __sub__(self, other: complex | float | int) -> complex:
+// L124: def __sub__(self, other: complex | float | int) -> complex:
 complex* complex::operator-(std::variant<complex*, double, Int> other)
 {
     SNK_LIB_FRAME(complex*);
@@ -186,25 +186,25 @@ complex* complex::operator-(std::variant<complex*, double, Int> other)
         return py::init_rooted(py::make<complex>(), this->real - (*std::get_if<0>(&other))->real,
                 this->imag - (*std::get_if<0>(&other))->imag);
     }
-    // L122: return complex(self.real - _float(other), self.imag)
+    // L127: return complex(self.real - _float(other), self.imag)
     double tmp_1 = this->real;
     double _float_1 = snakehead_complex::_float(py::union_cast<std::variant<double, Int>>(other));
-            SNK_DROP(other); SNK_CHECK(122);
+            SNK_DROP(other); SNK_CHECK(127);
     return py::init_rooted(py::make<complex>(), tmp_1 - _float_1, this->imag);
 }
 
-// L124: def __rsub__(self, other: float | int) -> complex:
+// L129: def __rsub__(self, other: float | int) -> complex:
 complex* complex::snk_u_ZuZursub_Zu(std::variant<double, Int> other)
 {
     SNK_LIB_FRAME(complex*);
 
-    // L125: return complex(_float(other) - self.real, -self.imag)
-    double _float_1 = snakehead_complex::_float(other);  SNK_CHECK(125);
+    // L130: return complex(_float(other) - self.real, -self.imag)
+    double _float_1 = snakehead_complex::_float(other);  SNK_CHECK(130);
             SNK_ROOTS_IN(py::ctx(), this);
     return py::init_rooted(py::make<complex>(), _float_1 - this->real, -this->imag);
 }
 
-// L127: def __mul__(self, other: complex | float | int) -> complex:
+// L132: def __mul__(self, other: complex | float | int) -> complex:
 complex* complex::operator*(std::variant<complex*, double, Int> other)
 {
     SNK_LIB_FRAME(complex*);
@@ -213,137 +213,137 @@ complex* complex::operator*(std::variant<complex*, double, Int> other)
     if (other.index() == 0) {
         return snakehead_complex::_prod(this, *std::get_if<0>(&other));
     }
-    // L130: return complex(self.real * _float(other), self.imag * _float(other))
+    // L135: return complex(self.real * _float(other), self.imag * _float(other))
     double tmp_1 = this->real;
     double _float_1 = snakehead_complex::_float(py::union_cast<std::variant<double, Int>>(other));
-            SNK_CHECK(130);
+            SNK_CHECK(135);
     double tmp_2 = this->imag;
     double _float_2 = snakehead_complex::_float(py::union_cast<std::variant<double, Int>>(other));
-            SNK_DROP(other); SNK_CHECK(130);
+            SNK_DROP(other); SNK_CHECK(135);
     return py::init_rooted(py::make<complex>(), tmp_1 * _float_1, tmp_2 * _float_2);
 }
 
-// L132: def __rmul__(self, other: float | int) -> complex:
+// L137: def __rmul__(self, other: float | int) -> complex:
 complex* complex::snk_u_ZuZurmul_Zu(std::variant<double, Int> other)
 {
     SNK_LIB_FRAME(complex*);
 
-    // L133: return complex(self.real * _float(other), self.imag * _float(other))
+    // L138: return complex(self.real * _float(other), self.imag * _float(other))
     double tmp_1 = this->real;
-    double _float_1 = snakehead_complex::_float(other);  SNK_CHECK(133);
+    double _float_1 = snakehead_complex::_float(other);  SNK_CHECK(138);
     double tmp_2 = this->imag;
-    double _float_2 = snakehead_complex::_float(other);  SNK_CHECK(133);
+    double _float_2 = snakehead_complex::_float(other);  SNK_CHECK(138);
     return py::init_rooted(py::make<complex>(), tmp_1 * _float_1, tmp_2 * _float_2);
 }
 
-// L135: def __truediv__(self, other: complex | float | int) -> complex:
+// L140: def __truediv__(self, other: complex | float | int) -> complex:
 complex* complex::operator/(std::variant<complex*, double, Int> other)
 {
     SNK_LIB_FRAME(complex*);
 
     py::Unrooted unrooted_;  SNK_ROOTS_IN(py::ctx(), this, other);
     if (other.index() == 0) {
-        // L137: return quot(self, other)
-        complex* quot_1 = snakehead_complex::quot(this, *std::get_if<0>(&other));  SNK_CHECK(137);
+        // L142: return quot(self, other)
+        complex* quot_1 = snakehead_complex::quot(this, *std::get_if<0>(&other));  SNK_CHECK(142);
         return quot_1;
     }
-    // L138: return complex(self.real / _float(other), self.imag / _float(other))
+    // L143: return complex(self.real / _float(other), self.imag / _float(other))
     double tmp_1 = this->real;
     double _float_1 = snakehead_complex::_float(py::union_cast<std::variant<double, Int>>(other));
-            SNK_CHECK(138);
+            SNK_CHECK(143);
     double div_1{};
-    SNK_REQUIRE(py::div(tmp_1, _float_1, div_1), 138);
+    SNK_REQUIRE(py::div(tmp_1, _float_1, div_1), 143);
     double tmp_2 = this->imag;
     double _float_2 = snakehead_complex::_float(py::union_cast<std::variant<double, Int>>(other));
-            SNK_DROP(other); SNK_CHECK(138);
+            SNK_DROP(other); SNK_CHECK(143);
     double div_2{};
-    SNK_REQUIRE(py::div(tmp_2, _float_2, div_2), 138);
+    SNK_REQUIRE(py::div(tmp_2, _float_2, div_2), 143);
     return py::init_rooted(py::make<complex>(), div_1, div_2);
 }
 
-// L140: def __rtruediv__(self, other: float | int) -> complex:
+// L145: def __rtruediv__(self, other: float | int) -> complex:
 complex* complex::snk_u_ZuZurtruediv_Zu(std::variant<double, Int> other)
 {
     SNK_LIB_FRAME(complex*);
 
-    // L141: return _real_quot(_float(other), self)
-    double _float_1 = snakehead_complex::_float(other);  SNK_CHECK(141);
-    complex* _real_quot_1 = snakehead_complex::_real_quot(_float_1, this);  SNK_CHECK(141);
+    // L146: return _real_quot(_float(other), self)
+    double _float_1 = snakehead_complex::_float(other);  SNK_CHECK(146);
+    complex* _real_quot_1 = snakehead_complex::_real_quot(_float_1, this);  SNK_CHECK(146);
     return _real_quot_1;
 }
 
-// L143: def __pow__(self, other: complex | float | int) -> complex:
+// L148: def __pow__(self, other: complex | float | int) -> complex:
 complex* complex::snk_u_ZuZupow_Zu(std::variant<complex*, double, Int> other)
 {
     SNK_LIB_FRAME(complex*);
     SNK_ROOTS_IN(py::ctx(), this, other, (py::stack<complex>) complex_obj, (complex*) value_1);
 
     py::stack<complex> complex_obj;  SNK_KEEP(complex_obj);
-    // L144: return _pow(self, other if isinstance(other, complex) else complex(_float(other), 0.0))
+    // L149: return _pow(self, other if isinstance(other, complex) else complex(_float(other), 0.0))
     complex* value_1;
     if (other.index() == 0) {
         value_1 = *std::get_if<0>(&other);  SNK_KEEP(value_1);
     } else {
         double _float_1 = snakehead_complex::_float(
-                py::union_cast<std::variant<double, Int>>(other));  SNK_CHECK(144);
+                py::union_cast<std::variant<double, Int>>(other));  SNK_CHECK(149);
         value_1 = py::init_rooted(complex_obj.make(), _float_1, 0.0);  SNK_KEEP(value_1);
     }
             SNK_DROP(other);
-    complex* _pow_1 = snakehead_complex::_pow(this, value_1);  SNK_CHECK(144);
+    complex* _pow_1 = snakehead_complex::_pow(this, value_1);  SNK_CHECK(149);
     return _pow_1;
 }
 
-// L146: def __rpow__(self, other: float | int) -> complex:
+// L151: def __rpow__(self, other: float | int) -> complex:
 complex* complex::snk_u_ZuZurpow_Zu(std::variant<double, Int> other)
 {
     SNK_LIB_FRAME(complex*);
 
-    // L147: return _pow(complex(_float(other), 0.0), self)
-    double _float_1 = snakehead_complex::_float(other);  SNK_CHECK(147);
+    // L152: return _pow(complex(_float(other), 0.0), self)
+    double _float_1 = snakehead_complex::_float(other);  SNK_CHECK(152);
             SNK_ROOTS_IN(py::ctx(), this);
     complex* _pow_1 = snakehead_complex::_pow(py::init_rooted(py::make<complex>(), _float_1, 0.0),
-            this);  SNK_CHECK(147);
+            this);  SNK_CHECK(152);
     return _pow_1;
 }
 
-// L67: def __eq__(self, other: object) -> bool:
+// L72: def __eq__(self, other: object) -> bool:
 Optional<bool> complex::snk_h_eq_object(Any other)
 {
     SNK_LIB_FRAME(Optional<bool>);
 
     if (py::any_is_object<complex>(other)) {
-        // L69: return self.real == other.real and self.imag == other.imag
+        // L74: return self.real == other.real and self.imag == other.imag
         double tmp_1 = this->real;
-        complex* tmp_2 = py::unbox_object<complex>(other, nullptr);  SNK_CHECK(69);
+        complex* tmp_2 = py::unbox_object<complex>(other, nullptr);  SNK_CHECK(74);
         bool and_1 = tmp_1 == tmp_2->real;
         if (and_1) {
             double tmp_3 = this->imag;
-            complex* tmp_4 = py::unbox_object<complex>(other, nullptr);  SNK_CHECK(69);
+            complex* tmp_4 = py::unbox_object<complex>(other, nullptr);  SNK_CHECK(74);
             and_1 = tmp_3 == tmp_4->imag;
         }
         return Optional<bool>{py::some, and_1};
     }
     if (py::any_is_float(other)) {
-        // L71: return self.real == other and self.imag == 0.0
+        // L76: return self.real == other and self.imag == 0.0
         double tmp_5 = this->real;
-        double tmp_6 = py::unbox_float(other, nullptr);  SNK_CHECK(71);
+        double tmp_6 = py::unbox_float(other, nullptr);  SNK_CHECK(76);
         return Optional<bool>{py::some, tmp_5 == tmp_6 && this->imag == 0.0};
     }
     if (py::any_is_bool(other)) {
-        // L73: return self.imag == 0.0 and self.real == other
+        // L78: return self.imag == 0.0 and self.real == other
         bool and_2 = this->imag == 0.0;
         if (and_2) {
             double tmp_7 = this->real;
-            bool tmp_8 = py::unbox_bool(other, nullptr);  SNK_CHECK(73);
+            bool tmp_8 = py::unbox_bool(other, nullptr);  SNK_CHECK(78);
             and_2 = tmp_7 == static_cast<double>(Int(tmp_8).value());
         }
         return Optional<bool>{py::some, and_2};
     } else if (py::any_is_int(other)) {
-        // L73: return self.imag == 0.0 and self.real == other
+        // L78: return self.imag == 0.0 and self.real == other
         bool and_3 = this->imag == 0.0;
         if (and_3) {
             double tmp_9 = this->real;
-            Int tmp_10 = py::unbox_int(other, nullptr);  SNK_CHECK(73);
+            Int tmp_10 = py::unbox_int(other, nullptr);  SNK_CHECK(78);
             and_3 = tmp_9 == tmp_10;
         }
         return Optional<bool>{py::some, and_3};
@@ -369,36 +369,36 @@ SNK_SMALL complex* snk_u_snk_real_complex(double x)
 
 namespace snk::snakehead_complex {
 
-// L38: def _boxed(x: float) -> float:
+// L43: def _boxed(x: float) -> float:
 SNK_SMALL double _boxed(double x)
 {
     return py::math::copysign(py::math::isinf(x) ? 1.0 : 0.0, x);
 }
 
-// L42: def _no_nan(x: float) -> float:
+// L47: def _no_nan(x: float) -> float:
 SNK_SMALL double _no_nan(double x)
 {
     return x != x ? py::math::copysign(0.0, x) : x;
 }
 
-// L46: def _float(x: float | int) -> float:
+// L51: def _float(x: float | int) -> float:
 SNK_SMALL double _float(std::variant<double, Int> x)
 {
     SNK_LIB_FRAME(double);
 
-    // L47: return x if isinstance(x, float) else float(x)
+    // L52: return x if isinstance(x, float) else float(x)
     double value_1;
     if (x.index() == 0) {
         value_1 = *std::get_if<0>(&x);
     } else {
         double value_2{};
-        SNK_REQUIRE(py::to_float(*std::get_if<1>(&x), value_2), 47);
+        SNK_REQUIRE(py::to_float(*std::get_if<1>(&x), value_2), 52);
         value_1 = value_2;
     }
     return value_1;
 }
 
-// L50: def _shown(x: float, sign: bool) -> str:
+// L55: def _shown(x: float, sign: bool) -> str:
 SNK_SMALL str _shown(double x, bool sign)
 {
     SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), (str) s);
@@ -407,17 +407,17 @@ SNK_SMALL str _shown(double x, bool sign)
     if (s.endswith(".0")) {
         s = s.slice(0, -2);  SNK_KEEP(s);
     }
-    // L54: return "+" + s if sign and s[0] != "-" else s
+    // L59: return "+" + s if sign and s[0] != "-" else s
     bool and_1 = sign;
     if (and_1) {
         char32_t code_1{};
-        SNK_REQUIRE(s.code(0, code_1), 54);
+        SNK_REQUIRE(s.code(0, code_1), 59);
         and_1 = code_1 != U'-';
     }
     return and_1 ? "+" + s : s;
 }
 
-// L150: def _prod(z: complex, w: complex) -> complex:
+// L155: def _prod(z: complex, w: complex) -> complex:
 complex* _prod(complex* z, complex* w)
 {
     auto held = std::tuple<double, double, double, double>{z->real, z->imag, w->real, w->imag};
@@ -435,7 +435,7 @@ complex* _prod(complex* z, complex* w)
     if (real != real && imag != imag) {
         bool again = false;
         if (py::math::isinf(a) || py::math::isinf(b)) {
-            // L157: a, b, c, d = _boxed(a), _boxed(b), _no_nan(c), _no_nan(d)
+            // L162: a, b, c, d = _boxed(a), _boxed(b), _no_nan(c), _no_nan(d)
             std::tuple<double, double, double, double> values_1 =
                     std::tuple<double, double, double, double>{snakehead_complex::_boxed(a),
                     snakehead_complex::_boxed(b), snakehead_complex::_no_nan(c),
@@ -447,7 +447,7 @@ complex* _prod(complex* z, complex* w)
             again = true;
         }
         if (py::math::isinf(c) || py::math::isinf(d)) {
-            // L160: c, d, a, b = _boxed(c), _boxed(d), _no_nan(a), _no_nan(b)
+            // L165: c, d, a, b = _boxed(c), _boxed(d), _no_nan(a), _no_nan(b)
             std::tuple<double, double, double, double> values_2 =
                     std::tuple<double, double, double, double>{snakehead_complex::_boxed(c),
                     snakehead_complex::_boxed(d), snakehead_complex::_no_nan(a),
@@ -460,7 +460,7 @@ complex* _prod(complex* z, complex* w)
         }
         if (!again && (py::math::isinf(ac) || py::math::isinf(bd) || py::math::isinf(ad) ||
                 py::math::isinf(bc))) {
-            // L163: a, b, c, d = _no_nan(a), _no_nan(b), _no_nan(c), _no_nan(d)
+            // L168: a, b, c, d = _no_nan(a), _no_nan(b), _no_nan(c), _no_nan(d)
             std::tuple<double, double, double, double> values_3 =
                     std::tuple<double, double, double, double>{snakehead_complex::_no_nan(a),
                     snakehead_complex::_no_nan(b), snakehead_complex::_no_nan(c),
@@ -472,7 +472,7 @@ complex* _prod(complex* z, complex* w)
             again = true;
         }
         if (again) {
-            // L166: real, imag = _INF * (a * c - b * d), _INF * (a * d + b * c)
+            // L171: real, imag = _INF * (a * c - b * d), _INF * (a * d + b * c)
             std::pair<double, double> values_4 =
                     std::pair<double, double>{snakehead_complex::INF_ * (a * c - b * d),
                     snakehead_complex::INF_ * (a * d + b * c)};
@@ -487,7 +487,7 @@ complex* _prod(complex* z, complex* w)
 
 namespace snk::snakehead_complex {
 
-// L170: def quot(a: complex, b: complex) -> complex:
+// L175: def quot(a: complex, b: complex) -> complex:
 complex* quot(complex* a, complex* b)
 {
     SNK_LIB_FRAME(complex*);
@@ -500,53 +500,53 @@ complex* quot(complex* a, complex* b)
     double imag;  SNK_ROOTS_IN(py::ctx(), a, b, (py::shadow::ErasedWide) held); SNK_KEEP(held);
     if (abs_real >= abs_imag) {
         if (abs_real == 0.0) {
-            // L174: raise ZeroDivisionError("division by zero")
-            SNK_RAISE(py::exception_with<ZeroDivisionError>(py::box(str("division by zero"))), 174);
+            // L179: raise ZeroDivisionError("division by zero")
+            SNK_RAISE(py::exception_with<ZeroDivisionError>(py::box(str("division by zero"))), 179);
         }
-        // L175: ratio = b.imag / b.real
+        // L180: ratio = b.imag / b.real
         double div_1{};
-        SNK_REQUIRE(py::div(b->imag, b->real, div_1), 175);
+        SNK_REQUIRE(py::div(b->imag, b->real, div_1), 180);
         ratio = div_1;
         denom = b->real + b->imag * ratio;
-        // L177: real, imag = (a.real + a.imag * ratio) / denom, (a.imag - a.real * ratio) / denom
+        // L182: real, imag = (a.real + a.imag * ratio) / denom, (a.imag - a.real * ratio) / denom
         double div_2{};
-        SNK_REQUIRE(py::div(a->real + a->imag * ratio, denom, div_2), 177);
+        SNK_REQUIRE(py::div(a->real + a->imag * ratio, denom, div_2), 182);
         double div_3{};
-        SNK_REQUIRE(py::div(a->imag - a->real * ratio, denom, div_3), 177);
+        SNK_REQUIRE(py::div(a->imag - a->real * ratio, denom, div_3), 182);
         std::pair<double, double> values_1 = std::pair<double, double>{div_2, div_3};
         real = values_1.first;
         imag = values_1.second;
     } else if (abs_imag >= abs_real) {
-        // L179: ratio = b.real / b.imag
+        // L184: ratio = b.real / b.imag
         double div_4{};
-        SNK_REQUIRE(py::div(b->real, b->imag, div_4), 179);
+        SNK_REQUIRE(py::div(b->real, b->imag, div_4), 184);
         ratio = div_4;
         denom = b->real * ratio + b->imag;
-        // L181: real, imag = (a.real * ratio + a.imag) / denom, (a.imag * ratio - a.real) / denom
+        // L186: real, imag = (a.real * ratio + a.imag) / denom, (a.imag * ratio - a.real) / denom
         double div_5{};
-        SNK_REQUIRE(py::div(a->real * ratio + a->imag, denom, div_5), 181);
+        SNK_REQUIRE(py::div(a->real * ratio + a->imag, denom, div_5), 186);
         double div_6{};
-        SNK_REQUIRE(py::div(a->imag * ratio - a->real, denom, div_6), 181);
+        SNK_REQUIRE(py::div(a->imag * ratio - a->real, denom, div_6), 186);
         std::pair<double, double> values_2 = std::pair<double, double>{div_5, div_6};
         real = values_2.first;
         imag = values_2.second;
     } else {
-        double chained183_8 = snakehead_complex::snk_u_ZuNAN;
-        real = chained183_8;
-        imag = chained183_8;
+        double chained188_8 = snakehead_complex::snk_u_ZuNAN;
+        real = chained188_8;
+        imag = chained188_8;
     }
     if (real != real && imag != imag) {
         double x;
         double y;
         if ((py::math::isinf(a->real) || py::math::isinf(a->imag)) && py::math::isfinite(b->real) &&
                 py::math::isfinite(b->imag)) {
-            // L186: x, y = _boxed(a.real), _boxed(a.imag)
+            // L191: x, y = _boxed(a.real), _boxed(a.imag)
             std::pair<double, double> values_3 =
                     std::pair<double, double>{snakehead_complex::_boxed(a->real),
                     snakehead_complex::_boxed(a->imag)};
             x = values_3.first;
             y = values_3.second;
-            // L187: real, imag = _INF * (x * b.real + y * b.imag), _INF * (y * b.real - x * b.imag)
+            // L192: real, imag = _INF * (x * b.real + y * b.imag), _INF * (y * b.real - x * b.imag)
             std::pair<double, double> values_4 =
                     std::pair<double, double>{snakehead_complex::INF_ * (x * b->real + y * b->imag),
                     snakehead_complex::INF_ * (y * b->real - x * b->imag)};
@@ -554,13 +554,13 @@ complex* quot(complex* a, complex* b)
             imag = values_4.second;
         } else if ((py::math::isinf(abs_real) || py::math::isinf(abs_imag)) &&
                 py::math::isfinite(a->real) && py::math::isfinite(a->imag)) {
-            // L189: x, y = _boxed(b.real), _boxed(b.imag)
+            // L194: x, y = _boxed(b.real), _boxed(b.imag)
             std::pair<double, double> values_5 =
                     std::pair<double, double>{snakehead_complex::_boxed(b->real),
                     snakehead_complex::_boxed(b->imag)};
             x = values_5.first;
             y = values_5.second;
-            // L190: real, imag = 0.0 * (a.real * x + a.imag * y), 0.0 * (a.imag * x - a.real * y)
+            // L195: real, imag = 0.0 * (a.real * x + a.imag * y), 0.0 * (a.imag * x - a.real * y)
             std::pair<double, double> values_6 =
                     std::pair<double, double>{0.0 * (a->real * x + a->imag * y),
                     0.0 * (a->imag * x - a->real * y)};
@@ -576,7 +576,7 @@ complex* quot(complex* a, complex* b)
 
 namespace snk::snakehead_complex {
 
-// L194: def _real_quot(a: float, b: complex) -> complex:
+// L199: def _real_quot(a: float, b: complex) -> complex:
 complex* _real_quot(double a, complex* b)
 {
     SNK_LIB_FRAME(complex*);
@@ -589,44 +589,44 @@ complex* _real_quot(double a, complex* b)
     double imag;  SNK_ROOTS_IN(py::ctx(), b, (py::shadow::ErasedWide) held); SNK_KEEP(held);
     if (abs_real >= abs_imag) {
         if (abs_real == 0.0) {
-            // L198: raise ZeroDivisionError("division by zero")
-            SNK_RAISE(py::exception_with<ZeroDivisionError>(py::box(str("division by zero"))), 198);
+            // L203: raise ZeroDivisionError("division by zero")
+            SNK_RAISE(py::exception_with<ZeroDivisionError>(py::box(str("division by zero"))), 203);
         }
-        // L199: ratio = b.imag / b.real
+        // L204: ratio = b.imag / b.real
         double div_1{};
-        SNK_REQUIRE(py::div(b->imag, b->real, div_1), 199);
+        SNK_REQUIRE(py::div(b->imag, b->real, div_1), 204);
         ratio = div_1;
         denom = b->real + b->imag * ratio;
-        // L201: real, imag = a / denom, (-a * ratio) / denom
+        // L206: real, imag = a / denom, (-a * ratio) / denom
         double div_2{};
-        SNK_REQUIRE(py::div(a, denom, div_2), 201);
+        SNK_REQUIRE(py::div(a, denom, div_2), 206);
         double div_3{};
-        SNK_REQUIRE(py::div(-a * ratio, denom, div_3), 201);
+        SNK_REQUIRE(py::div(-a * ratio, denom, div_3), 206);
         std::pair<double, double> values_1 = std::pair<double, double>{div_2, div_3};
         real = values_1.first;
         imag = values_1.second;
     } else if (abs_imag >= abs_real) {
-        // L203: ratio = b.real / b.imag
+        // L208: ratio = b.real / b.imag
         double div_4{};
-        SNK_REQUIRE(py::div(b->real, b->imag, div_4), 203);
+        SNK_REQUIRE(py::div(b->real, b->imag, div_4), 208);
         ratio = div_4;
         denom = b->real * ratio + b->imag;
-        // L205: real, imag = (a * ratio) / denom, -a / denom
+        // L210: real, imag = (a * ratio) / denom, -a / denom
         double div_5{};
-        SNK_REQUIRE(py::div(a * ratio, denom, div_5), 205);
+        SNK_REQUIRE(py::div(a * ratio, denom, div_5), 210);
         double div_6{};
-        SNK_REQUIRE(py::div(-a, denom, div_6), 205);
+        SNK_REQUIRE(py::div(-a, denom, div_6), 210);
         std::pair<double, double> values_2 = std::pair<double, double>{div_5, div_6};
         real = values_2.first;
         imag = values_2.second;
     } else {
-        double chained207_8 = snakehead_complex::snk_u_ZuNAN;
-        real = chained207_8;
-        imag = chained207_8;
+        double chained212_8 = snakehead_complex::snk_u_ZuNAN;
+        real = chained212_8;
+        imag = chained212_8;
     }
     if (real != real && imag != imag && py::math::isfinite(a) &&
             (py::math::isinf(abs_real) || py::math::isinf(abs_imag))) {
-        // L209: real, imag = 0.0 * (a * _boxed(b.real)), 0.0 * (-a * _boxed(b.imag))
+        // L214: real, imag = 0.0 * (a * _boxed(b.real)), 0.0 * (-a * _boxed(b.imag))
         std::pair<double, double> values_3 =
                 std::pair<double, double>{0.0 * (a * snakehead_complex::_boxed(b->real)),
                 0.0 * (-a * snakehead_complex::_boxed(b->imag))};
@@ -637,7 +637,7 @@ complex* _real_quot(double a, complex* b)
     return py::init_rooted(py::make<complex>(), real, imag);
 }
 
-// L213: def _raised(x: float, y: float) -> float:
+// L218: def _raised(x: float, y: float) -> float:
 // C's pow() of a number that is not negative.
 double _raised(double x, double y)
 {
@@ -645,8 +645,8 @@ double _raised(double x, double y)
 
     double result = 0.0;
     SNK_TRY {
-        // L216: return math.pow(x, y)
-        double tmp_1 = py::math::pow(x, y);  SNK_CHECK(216);
+        // L221: return math.pow(x, y)
+        double tmp_1 = py::math::pow(x, y);  SNK_CHECK(221);
         result = tmp_1;
     } SNK_EXCEPT(OverflowError) {
         result = snakehead_complex::INF_;
@@ -654,7 +654,7 @@ double _raised(double x, double y)
     return result;
 }
 
-// L221: def _pow(a: complex, b: complex) -> complex:
+// L226: def _pow(a: complex, b: complex) -> complex:
 complex* _pow(complex* a, complex* b)
 {
     SNK_LIB_FRAME(complex*);
@@ -662,7 +662,7 @@ complex* _pow(complex* a, complex* b)
 
     py::stack<complex> complex_obj;  SNK_KEEP(complex_obj);
     complex* r;
-    // L222: if b.imag == 0.0 and b.real == math.floor(b.real) and abs(b.real) <= 100.0 if
+    // L227: if b.imag == 0.0 and b.real == math.floor(b.real) and abs(b.real) <= 100.0 if
     //         math.isfinite(b.real) else False:
     //           n = int(b.real)
     //           r = _whole_pow(a, abs(n))
@@ -698,7 +698,7 @@ complex* _pow(complex* a, complex* b)
         if (and_1) {
             double tmp_1 = b->real;
             Int floor_1 = ::snk::math::floor(
-                    std::variant<double, Int>{std::in_place_index<0>, b->real});  SNK_CHECK(222);
+                    std::variant<double, Int>{std::in_place_index<0>, b->real});  SNK_CHECK(227);
             and_1 = tmp_1 == floor_1;
         }
         if (and_1) {
@@ -709,68 +709,68 @@ complex* _pow(complex* a, complex* b)
         value_1 = false;
     }
     if (value_1) {
-        Int n = py::to_int(b->real);  SNK_KEEP(n); SNK_CHECK(223);
+        Int n = py::to_int(b->real);  SNK_KEEP(n); SNK_CHECK(228);
         r = snakehead_complex::_whole_pow(a, py::abs_int(n));  SNK_KEEP(r);
         if (n <= 0) {
             if (r->real == 0.0 && r->imag == 0.0) {
-                // L227: raise ZeroDivisionError("zero to a negative or complex power")
+                // L232: raise ZeroDivisionError("zero to a negative or complex power")
                 SNK_RAISE(py::exception_with<ZeroDivisionError>(
-                        py::box(str("zero to a negative or complex power"))), 227);
+                        py::box(str("zero to a negative or complex power"))), 232);
             }
             r = snakehead_complex::quot(py::init_rooted(complex_obj.make(), 1.0, 0.0), r);
-                    SNK_KEEP(r); SNK_CHECK(228);
+                    SNK_KEEP(r); SNK_CHECK(233);
         }
     } else if (b->real == 0.0 && b->imag == 0.0) {
         return py::init_rooted(py::make<complex>(), 1.0, 0.0);
     } else if (a->real == 0.0 && a->imag == 0.0) {
         if (b->imag != 0.0 || b->real < 0.0) {
-            // L233: raise ZeroDivisionError("zero to a negative or complex power")
+            // L238: raise ZeroDivisionError("zero to a negative or complex power")
             SNK_RAISE(py::exception_with<ZeroDivisionError>(
-                    py::box(str("zero to a negative or complex power"))), 233);
+                    py::box(str("zero to a negative or complex power"))), 238);
         }
         return py::init_rooted(py::make<complex>(), 0.0, 0.0);
     } else {
         double size = py::math::c_hypot(a->real, a->imag);
-        double length = snakehead_complex::_raised(size, b->real);  SNK_CHECK(237);
+        double length = snakehead_complex::_raised(size, b->real);  SNK_CHECK(242);
         double at = py::math::atan2(a->imag, a->real);
         double phase = at * b->real;
         if (b->imag != 0.0) {
             SNK_TRY {
-                // L242: length *= math.exp(-at * b.imag)
-                double tmp_2 = py::math::exp(-at * b->imag);  SNK_CHECK(242);
+                // L247: length *= math.exp(-at * b.imag)
+                double tmp_2 = py::math::exp(-at * b->imag);  SNK_CHECK(247);
                 length *= tmp_2;
             } SNK_EXCEPT(OverflowError) {
                 length *= snakehead_complex::INF_;
             } SNK_END_TRY
-            // L245: phase += b.imag * math.log(size)
+            // L250: phase += b.imag * math.log(size)
             double tmp_3 = b->imag;
             double log_1 = ::snk::math::log(std::variant<double, Int>{std::in_place_index<0>, size},
                     std::variant<double, Int, std::monostate>{std::in_place_index<2>});
-                    SNK_CHECK(245);
+                    SNK_CHECK(250);
             phase += tmp_3 * log_1;
         }
         if (py::math::isinf(phase)) {
-            // L247: raise ZeroDivisionError("zero to a negative or complex power")   # (what C's
+            // L252: raise ZeroDivisionError("zero to a negative or complex power")   # (what C's
             //         cos() says of it, as CPython reads it)
             SNK_RAISE(py::exception_with<ZeroDivisionError>(
-                    py::box(str("zero to a negative or complex power"))), 247);
+                    py::box(str("zero to a negative or complex power"))), 252);
         } else {
-            // L249: r = complex(length * math.cos(phase), length * math.sin(phase))
-            double tmp_4 = py::math::cos(phase);  SNK_CHECK(249);
+            // L254: r = complex(length * math.cos(phase), length * math.sin(phase))
+            double tmp_4 = py::math::cos(phase);  SNK_CHECK(254);
             double real = length * tmp_4;
-            double tmp_5 = py::math::sin(phase);  SNK_CHECK(249);
+            double tmp_5 = py::math::sin(phase);  SNK_CHECK(254);
             r = py::init_rooted(py::make<complex>(), real, length * tmp_5);  SNK_KEEP(r);
         }
     }
             SNK_DROP(a, b);
     if (py::math::isinf(r->real) || py::math::isinf(r->imag)) {
-        // L251: raise OverflowError("complex exponentiation")
-        SNK_RAISE(py::exception_with<OverflowError>(py::box(str("complex exponentiation"))), 251);
+        // L256: raise OverflowError("complex exponentiation")
+        SNK_RAISE(py::exception_with<OverflowError>(py::box(str("complex exponentiation"))), 256);
     }
     return r;
 }
 
-// L255: def _whole_pow(x: complex, n: int) -> complex:
+// L260: def _whole_pow(x: complex, n: int) -> complex:
 complex* _whole_pow(complex* x, Int n)
 {
     SNK_ROOTS_IN(py::ctx(), x, n, (py::shadow::ErasedWide) held);
@@ -788,7 +788,7 @@ complex* _whole_pow(complex* x, Int n)
     return r;
 }
 
-// L348: def _formatted(z: complex, spec: str) -> str:
+// L353: def _formatted(z: complex, spec: str) -> str:
 // format(z, spec): each part as a float's, but that the alignment is of the two together
 str _formatted(complex* z, str spec)
 {
@@ -803,31 +803,31 @@ str _formatted(complex* z, str spec)
                     (std::pair<str, str>) values_3, (str) text, (Int) space, (Int) left,
                     (str) value_3, (str) value_4);
     if (spec == "") {
-        // L351: return repr(z)
-        str tmp_1 = str(repr_text(z));  SNK_KEEP(tmp_1); SNK_CHECK_GC(351);
+        // L356: return repr(z)
+        str tmp_1 = str(repr_text(z));  SNK_KEEP(tmp_1); SNK_CHECK_GC(356);
         return tmp_1;
     }
     auto held = std::tuple<Int, str, str>{0, " ", ">"};  SNK_KEEP(held);
     auto& [i, fill, align] = held;
     bool filled = py::len(spec) > 1 && py::text_has("<>=^", spec.code_unchecked(1));
     if (filled) {
-        // L355: fill, align, i = spec[0], spec[1], 2
+        // L360: fill, align, i = spec[0], spec[1], 2
         str item_1{};
-        SNK_REQUIRE(spec.item(0, item_1), 355);
+        SNK_REQUIRE(spec.item(0, item_1), 360);
         str item_2{};
-        SNK_REQUIRE(spec.item(1, item_2), 355);
+        SNK_REQUIRE(spec.item(1, item_2), 360);
         std::tuple<str, str, Int> values_1 = std::tuple<str, str, Int>{item_1, item_2, 2};
                 SNK_KEEP(values_1);
         fill = std::get<0>(values_1);  SNK_KEEP(held); SNK_GC();
         align = std::get<1>(values_1);  SNK_KEEP(held); SNK_GC();
         i = std::get<2>(values_1);  SNK_KEEP(held); SNK_DROP(values_1); SNK_GC();
     } else {
-        // L356: elif spec[0] in "<>=^":
+        // L361: elif spec[0] in "<>=^":
         //           align, i = spec[0], 1
         char32_t code_1{};
-        SNK_REQUIRE(spec.code(0, code_1), 356);
+        SNK_REQUIRE(spec.code(0, code_1), 361);
         if (py::text_has("<>=^", code_1)) {
-            // L357: align, i = spec[0], 1
+            // L362: align, i = spec[0], 1
             std::pair<str, Int> values_2 = std::pair<str, Int>{spec.unchecked(0), 1};
             align = values_2.first;  SNK_KEEP(held);
             i = values_2.second;  SNK_KEEP(held);
@@ -855,7 +855,7 @@ str _formatted(complex* z, str spec)
         i += 1;  SNK_KEEP(held);
     }
     std::int64_t j = i.value();
-    // L374: while j < n and "0" <= spec[j] <= "9":
+    // L379: while j < n and "0" <= spec[j] <= "9":
     //           j += 1
     while (true) {  SNK_GC();
         bool and_1 = j < n;
@@ -864,13 +864,13 @@ str _formatted(complex* z, str spec)
             and_1 = "0" <= tmp_2 && tmp_2 <= "9";
         }
         if (!and_1)
-            break;  SNK_POLL(374);
+            break;  SNK_POLL(379);
         j += 1;
     }
-    // L376: width = int(spec[i:j]) if j > i else 0
+    // L381: width = int(spec[i:j]) if j > i else 0
     Int value_1;  SNK_KEEP(value_1);
     if (py::small(j) > i) {
-        Int tmp_3 = py::parse_int(spec.slice(i, j));  SNK_KEEP(tmp_3); SNK_CHECK_GC(376);
+        Int tmp_3 = py::parse_int(spec.slice(i, j));  SNK_KEEP(tmp_3); SNK_CHECK_GC(381);
         value_1 = tmp_3;  SNK_KEEP(value_1);
     } else {
         value_1 = Int(0);  SNK_KEEP(value_1);
@@ -880,7 +880,7 @@ str _formatted(complex* z, str spec)
     str kind = py::len(rest) != 0 && (rest[-1].isalpha_() || rest.code_at(-1) == U'%') ? rest[-1]
             : "";  SNK_KEEP(kind); SNK_GC();
     str plain = py::len(kind) != 0 ? rest.slice(0, -1) : rest;  SNK_KEEP(plain); SNK_GC();
-    // L380: if kind and kind not in "eEfFgGn" or kind == "n" and plain[:1] != "" and plain[0] in
+    // L385: if kind and kind not in "eEfFgGn" or kind == "n" and plain[:1] != "" and plain[0] in
     //         ",_":
     //           format(1.0, plain + "f")   # (what is wrong before the type)
     //           for sep in ",_":
@@ -896,46 +896,46 @@ str _formatted(complex* z, str spec)
         }
         if (and_2) {
             char32_t code_2{};
-            SNK_REQUIRE(plain.code(0, code_2), 380);
+            SNK_REQUIRE(plain.code(0, code_2), 385);
             and_2 = py::text_has(",_", code_2);
         }
         or_1 = and_2;
     }
     if (or_1) {
-        // L381: format(1.0, plain + "f")   # (what is wrong before the type)
+        // L386: format(1.0, plain + "f")   # (what is wrong before the type)
         str tmp_4 = py::format_float(1.0, py::format(plain, "f"));
-                SNK_KEEP(tmp_4); SNK_CHECK_GC(381);
+                SNK_KEEP(tmp_4); SNK_CHECK_GC(386);
         py::format(tmp_4);  SNK_DROP(tmp_4); SNK_GC();
         {
             auto&& held_2 = str(",_").chars();  SNK_KEEP(held_2); SNK_GC();
-            for (str sep : held_2) {  SNK_KEEP(sep); SNK_GC_POLL(382);
+            for (str sep : held_2) {  SNK_KEEP(sep); SNK_GC_POLL(387);
                 if (plain.slice(0, 1) == sep && !py::text_has("d%", kind) &&
                         !(sep == "_" && py::text_has("boxX", kind))) {
-                    // L384: raise ValueError(f"Cannot specify '{sep}' with '{kind}'.")
+                    // L389: raise ValueError(f"Cannot specify '{sep}' with '{kind}'.")
                     SNK_RAISE(py::exception_with<ValueError>(
                             py::box(py::format("Cannot specify '", sep, "' with '", kind, "'."))),
-                            384);
+                            389);
                 }
             }
         }
-        // L385: raise ValueError(f"Unknown format code '{kind}' for object of type 'complex'")
+        // L390: raise ValueError(f"Unknown format code '{kind}' for object of type 'complex'")
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(py::format("Unknown format code '", kind,
-                "' for object of type 'complex'"))), 385);
+                "' for object of type 'complex'"))), 390);
     }
-    // L386: format(1.0, plain + "f")
-    str tmp_5 = py::format_float(1.0, py::format(plain, "f"));  SNK_KEEP(tmp_5); SNK_CHECK_GC(386);
+    // L391: format(1.0, plain + "f")
+    str tmp_5 = py::format_float(1.0, py::format(plain, "f"));  SNK_KEEP(tmp_5); SNK_CHECK_GC(391);
     py::format(tmp_5);  SNK_GC();
     if (fill == "0") {
-        // L388: raise ValueError("Zero padding is not allowed in complex format specifier")
+        // L393: raise ValueError("Zero padding is not allowed in complex format specifier")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("Zero padding is not allowed in complex format specifier"))), 388);
+                py::box(str("Zero padding is not allowed in complex format specifier"))), 393);
     }
     if (align == "=") {
-        // L390: raise ValueError("'=' alignment flag is not allowed in complex format specifier")
+        // L395: raise ValueError("'=' alignment flag is not allowed in complex format specifier")
         SNK_RAISE(py::exception_with<ValueError>(
                 py::box(str("'=' alignment flag is not allowed in complex format specifier"))),
-                390);
+                395);
     }
     bool skip = kind == "" && z->real == 0.0 && py::math::copysign(1.0, z->real) == 1.0;  SNK_GC();
     bool parens = kind == "" && !skip;
@@ -944,22 +944,22 @@ str _formatted(complex* z, str spec)
         body = rest + "g";  SNK_KEEP(body); SNK_GC();
     }
             SNK_GC();
-    // L396: imag = format(z.imag, (sign if skip else "+") + flags + body)
+    // L401: imag = format(z.imag, (sign if skip else "+") + flags + body)
     str tmp_6 = py::format_float(z->imag, py::format(skip ? sign : "+", flags, body));
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(396);
+            SNK_KEEP(tmp_6); SNK_CHECK_GC(401);
     str imag = py::format(tmp_6);  SNK_KEEP(imag); SNK_GC();
-    // L397: real = "" if skip else format(z.real, sign + flags + body)
+    // L402: real = "" if skip else format(z.real, sign + flags + body)
     str value_2;  SNK_KEEP(value_2);
     if (skip) {
         value_2 = "";  SNK_KEEP(value_2);
     } else {
         str tmp_7 = py::format_float(z->real, py::format(sign, flags, body));
-                SNK_KEEP(tmp_7); SNK_CHECK_GC(397);
+                SNK_KEEP(tmp_7); SNK_CHECK_GC(402);
         value_2 = py::format(tmp_7);  SNK_KEEP(value_2); SNK_DROP(tmp_7); SNK_GC();
     }
     str real = value_2;  SNK_KEEP(real);
     if (kind == "" && !rest.contains(".")) {
-        // L399: real, imag = _no_zero(real, "#" in flags), _no_zero(imag, "#" in flags)
+        // L404: real, imag = _no_zero(real, "#" in flags), _no_zero(imag, "#" in flags)
         std::pair<str, str> values_3 = std::pair<str, str>{
                 snakehead_complex::_no_zero(real, flags.contains("#")),
                 snakehead_complex::_no_zero(imag, flags.contains("#"))};
@@ -980,13 +980,13 @@ str _formatted(complex* z, str spec)
     }
     Int left = align == "<" ? Int(0) : align == ">" ? space : py::floordiv(space, Int(2));
             SNK_KEEP(left);
-    // L407: return fill * left + text + fill * (space - left)
-    str value_3 = fill * left;  SNK_KEEP(value_3); SNK_CHECK_GC(407);
-    str value_4 = fill * (space - left);  SNK_KEEP(value_4); SNK_CHECK_GC(407);
+    // L412: return fill * left + text + fill * (space - left)
+    str value_3 = fill * left;  SNK_KEEP(value_3); SNK_CHECK_GC(412);
+    str value_4 = fill * (space - left);  SNK_KEEP(value_4); SNK_CHECK_GC(412);
     return py::format(value_3, text, value_4);
 }
 
-// L410: def _no_zero(s: str, point: bool) -> str:
+// L415: def _no_zero(s: str, point: bool) -> str:
 SNK_SMALL str _no_zero(str s, bool point)
 {
     SNK_ROOTS_IN(py::ctx(), s);
@@ -1038,7 +1038,7 @@ void complex::trace_fields(py::Tracer& t) const
 
 const py::GcType complex::gc_type{sizeof(complex), nullptr, nullptr, false, 0,
         &complex::descriptor};
-const py::Descriptor complex::descriptor{"builtins.complex", nullptr, &complex::gc_type, "builtins",
+const py::Descriptor complex::descriptor{"complex", nullptr, &complex::gc_type, "builtins",
         py::type_id("builtins", "complex"), py::Kind::Class, 0, py::object_offset_of<complex>};
 static const bool complex_repr_registered_ =
         py::register_object_repr(&complex::descriptor,

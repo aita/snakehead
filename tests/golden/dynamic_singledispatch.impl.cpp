@@ -236,7 +236,7 @@ SNK_SMALL Any snk_u_Zudecorated_ZuZd_5(Sq* s)
     SNK_DEF("_", 35, Any);  SNK_ROOTS(s, (Any) tmp_1);
 
     // L36: return s.a ** 2
-    Any tmp_1 = py::dyn::arith(py::dyn::Op(7), s->a, py::box(Int(2)));
+    Any tmp_1 = py::dyn::power(s->a, py::box(Int(2)));
             SNK_KEEP(tmp_1); SNK_DROP(s); SNK_CHECK_GC(36);
     return tmp_1;
 }

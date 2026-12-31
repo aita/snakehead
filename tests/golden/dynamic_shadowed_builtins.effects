@@ -361,7 +361,10 @@ TextIOBase__snk_iterate: may raise UnsupportedOperation, ValueError, RuntimeErro
 TextIOWrapper___iter__: may raise ValueError, UnsupportedOperation, UnicodeEncodeError, LookupError, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate: line 2220 is a generator, whose call allocates its frame
 TextIOWrapper__snk_iterate: may raise ValueError, UnsupportedOperation, UnicodeEncodeError, LookupError, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate: line 2240 is a generator, whose call allocates its frame
 $init: noraise; noalloc
+[../../stdlib/snakehead_group_parts.py]
+$init: noraise; may allocate: line 10 allocates a list
 [../../stdlib/contextlib.py]
+$init: noraise; may allocate: line 34 calls $init, which allocates a list (line 10)
 [../../stdlib/functools.py]
 [../../stdlib/itertools.py]
 [../../stdlib/_dyn_contextlib.py]

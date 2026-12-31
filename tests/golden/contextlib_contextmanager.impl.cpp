@@ -1998,7 +1998,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    contextlib_contextmanager::main();  SNK_CHECK_GC(253);
+    ::snk::contextlib::snk_h_init();  SNK_GC();
+
+    contextlib_contextmanager::main();  SNK_CHECK(253);
 }
 
 // The module's initialisation (contextlib_contextmanager.py's top): it runs once, at the first

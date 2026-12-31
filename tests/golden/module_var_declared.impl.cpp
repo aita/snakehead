@@ -64,6 +64,8 @@ void snk_h_top()
 
     py::stack<::snk::contextlib::nullcontext<Int>> nullcontext_obj;  SNK_KEEP(nullcontext_obj);
 
+    ::snk::contextlib::snk_h_init();  SNK_GC();
+
     if (py::len("abc") > 5) {
         module_var_declared::size = 1;
     } else {

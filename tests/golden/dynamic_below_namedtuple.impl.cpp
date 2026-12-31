@@ -167,10 +167,8 @@ SNK_SMALL Any Point_3::r2()
     SNK_DEF("r2", 32, Any);  SNK_ROOTS(this, (Any) tmp_1, (Any) tmp_2);
 
     // L32: return self.x ** 2 + self.y ** 2
-    Any tmp_1 = py::dyn::arith(py::dyn::Op(7), this->x, py::box(Int(2)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
-    Any tmp_2 = py::dyn::arith(py::dyn::Op(7), this->y, py::box(Int(2)));
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(32);
+    Any tmp_1 = py::dyn::power(this->x, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_CHECK_GC(32);
+    Any tmp_2 = py::dyn::power(this->y, py::box(Int(2)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(32);
     Any tmp_3 = py::dyn::add(tmp_1, tmp_2);  SNK_CHECK(32);
     return tmp_3;
 }

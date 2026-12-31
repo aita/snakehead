@@ -322,6 +322,7 @@ void snk_h_top()
     SNK_ROOTS((Box*) box_1, (Box*) box_2, (Box*) box_3, (Box*) box_4, (Box*) box_5);
 
     ::snk::threading::snk_h_init();  SNK_GC();
+    ::snk::contextlib::snk_h_init();
 
     // L13: a = Box(1)
     Box* box_1 = py::init_rooted(py::make<Box>(), 1);  SNK_KEEP(box_1); SNK_CHECK_GC(13);

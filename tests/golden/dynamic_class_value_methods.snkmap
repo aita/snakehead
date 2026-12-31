@@ -63,41 +63,41 @@ f 70 76 20 check
 85 16 def create(cls, *sizes, scale=1):
 93 28 def area(self):
 98 29 return self.size ** 2
-f 94 101 28 area
-104 27 class Square(Shape):
-112 34 def create(cls, *sizes, scale=1):
-122 35 made = super().create(*sizes, scale=scale)
-151 36 print("cubes", cls.__name__, len(made))
-155 37 return made
-f 113 156 34 create
-159 39 def area(self):
-164 40 return self.size ** 3
-f 160 167 39 area
-170 32 class Cube(Square):
-178 49 def first(k):
-185 50 make = k.create
-187 51 return make(5)[0].area()
-f 179 194 49 first
-197 0 
-222 4 kinds = {}
-225 5 made = 0
-228 43 for kind, shape in [("shape", Shape), ("square", Square), ("cube", Cube)]:
-249 44 print(shape.register(kind).__name__, shape.check(1), shape.check(size=-1))
-268 45 for kind in sorted(Shape.kinds):
-276 46 print(kind, [type(s).__name__ + str(s.area()) for s in Shape.kinds[kind].create(1, 2, scale=3)])
-303 54 print(first(Square), first(Cube), [f(3) for f in (Shape.check, Cube.check)])
-330 55 try:
-332 56 Shape.kinds["cube"].check()
-l 331 335
-337 58 print(e)
-l 336 339
-f 198 340 1 <module>
-344 0 
-g 412
-g 415
-g 418
-g 423
-g 426
-g 454
-g 470
-g 475
+f 94 100 28 area
+103 27 class Square(Shape):
+111 34 def create(cls, *sizes, scale=1):
+121 35 made = super().create(*sizes, scale=scale)
+150 36 print("cubes", cls.__name__, len(made))
+154 37 return made
+f 112 155 34 create
+158 39 def area(self):
+163 40 return self.size ** 3
+f 159 165 39 area
+168 32 class Cube(Square):
+176 49 def first(k):
+183 50 make = k.create
+185 51 return make(5)[0].area()
+f 177 192 49 first
+195 0 
+220 4 kinds = {}
+223 5 made = 0
+226 43 for kind, shape in [("shape", Shape), ("square", Square), ("cube", Cube)]:
+247 44 print(shape.register(kind).__name__, shape.check(1), shape.check(size=-1))
+266 45 for kind in sorted(Shape.kinds):
+274 46 print(kind, [type(s).__name__ + str(s.area()) for s in Shape.kinds[kind].create(1, 2, scale=3)])
+301 54 print(first(Square), first(Cube), [f(3) for f in (Shape.check, Cube.check)])
+328 55 try:
+330 56 Shape.kinds["cube"].check()
+l 329 333
+335 58 print(e)
+l 334 337
+f 196 338 1 <module>
+342 0 
+g 410
+g 413
+g 416
+g 421
+g 424
+g 452
+g 468
+g 473

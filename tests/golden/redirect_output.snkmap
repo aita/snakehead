@@ -1301,24 +1301,28 @@ l 5328 5329
 5636 2701 _stdout_now: TextIOBase | None = None
 5637 2702 _stderr_now: TextIOBase | None = None
 5642 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+file snakehead_group_parts.cppm ../../stdlib/snakehead_group_parts.py
+file snakehead_group_parts.impl.cpp ../../stdlib/snakehead_group_parts.py
+24 10 _rest: list[Callable[[BaseException, Callable[[BaseException], bool]], BaseException | None]] = []
 file contextlib.cppm ../../stdlib/contextlib.py
-116 314 class redirect_stdout[T: _Redirectable]:
-136 329 def __init__(self, new_target: T) -> None:
-138 330 self._new_target = new_target
-142 332 def __enter__(self) -> T:
-147 333 self._new_target._snk_redirect(1, True)
-148 334 return self._new_target
-153 336 def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None,
-158 338 self._new_target._snk_redirect(1, False)
-176 341 class redirect_stderr[T: _Redirectable]:
-196 344 def __init__(self, new_target: T) -> None:
-198 345 self._new_target = new_target
-202 347 def __enter__(self) -> T:
-207 348 self._new_target._snk_redirect(2, True)
-208 349 return self._new_target
-213 351 def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None,
-218 353 self._new_target._snk_redirect(2, False)
+115 326 class redirect_stdout[T: _Redirectable]:
+135 341 def __init__(self, new_target: T) -> None:
+137 342 self._new_target = new_target
+141 344 def __enter__(self) -> T:
+146 345 self._new_target._snk_redirect(1, True)
+147 346 return self._new_target
+152 348 def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None,
+157 350 self._new_target._snk_redirect(1, False)
+175 353 class redirect_stderr[T: _Redirectable]:
+195 356 def __init__(self, new_target: T) -> None:
+197 357 self._new_target = new_target
+201 359 def __enter__(self) -> T:
+206 360 self._new_target._snk_redirect(2, True)
+207 361 return self._new_target
+212 363 def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None,
+217 365 self._new_target._snk_redirect(2, False)
 file contextlib.impl.cpp ../../stdlib/contextlib.py
+48 34 from snakehead_group_parts import group_size, rest_of
 file redirect_output.cppm redirect_output.py
 file redirect_output.impl.cpp redirect_output.py
 27 7 def report(n: int) -> int:
@@ -1337,32 +1341,33 @@ l 61 72
 76 18 return r, out.getvalue(), err.getvalue()
 f 38 79 13 captured
 82 2 import io
+108 4 from contextlib import redirect_stderr, redirect_stdout
 111 21 print(captured(3))
-115 22 both = io.StringIO()
-120 23 with redirect_stdout(both) as same:
-126 24 print("one", end="")
-128 25 print("", both.getvalue())
-130 26 both.write("own\n")
-131 27 print("two")
-132 28 with redirect_stderr(both):
-136 29 print("three", file=sys.stderr)
-l 135 137
-139 28 with redirect_stderr(both):
-l 123 140
-142 23 with redirect_stdout(both) as same:
-144 30 print(same is both, repr(both.getvalue()))
-148 31 try:
-149 32 with redirect_stdout(both):
-153 33 print("four")
-155 34 raise ValueError("out")
-l 152 156
-158 32 with redirect_stdout(both):
-l 149 159
-161 36 print(e, both.getvalue().split())
-l 160 165
-168 37 with redirect_stdout(sys.stderr):
-174 38 print("to the errors")
-l 173 175
-177 37 with redirect_stdout(sys.stderr):
-f 83 178 1 <module>
-182 2 import io
+114 22 both = io.StringIO()
+119 23 with redirect_stdout(both) as same:
+125 24 print("one", end="")
+127 25 print("", both.getvalue())
+129 26 both.write("own\n")
+130 27 print("two")
+131 28 with redirect_stderr(both):
+135 29 print("three", file=sys.stderr)
+l 134 136
+138 28 with redirect_stderr(both):
+l 122 139
+141 23 with redirect_stdout(both) as same:
+143 30 print(same is both, repr(both.getvalue()))
+147 31 try:
+148 32 with redirect_stdout(both):
+152 33 print("four")
+154 34 raise ValueError("out")
+l 151 155
+157 32 with redirect_stdout(both):
+l 148 158
+160 36 print(e, both.getvalue().split())
+l 159 164
+167 37 with redirect_stdout(sys.stderr):
+173 38 print("to the errors")
+l 172 174
+176 37 with redirect_stdout(sys.stderr):
+f 83 177 1 <module>
+181 2 import io

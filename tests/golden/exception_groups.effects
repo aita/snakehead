@@ -1,0 +1,51 @@
+[../../stdlib/snakehead_group_parts.py]
+_begin: noraise; may allocate: line 14 allocates a list
+_add: noraise; may allocate: line 20 lengthens a list
+handle: noraise; noalloc
+handled: noraise; noalloc
+set_rest: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseExceptionGroup, ExceptionGroup, Bad, Stop, Mine; may allocate: line 45 appends to a list, which can allocate
+as_tuple: noraise; may allocate: line 54 allocates a list
+copy_metadata: noraise; may allocate: line 61 allocates a list
+same_metadata: noraise; noalloc
+$init: noraise; may allocate: line 10 allocates a list
+[../../stdlib/snakehead_groups.py]
+BaseExceptionGroup.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseExceptionGroup, ExceptionGroup, Bad, Stop, Mine; may allocate: line 24 allocates the exception's args
+BaseExceptionGroup.message: may raise AttributeError; noalloc
+BaseExceptionGroup.exceptions: may raise AttributeError; noalloc
+BaseExceptionGroup.derive: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseExceptionGroup, ExceptionGroup, Bad, Stop, Mine, TypeError; may allocate: line 60 calls make_group, which runs a dynamic operation, which may do anything (line 103)
+BaseExceptionGroup.split: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseExceptionGroup, ExceptionGroup, Bad, Stop, Mine; may allocate: line 63 calls _is_types, which runs a dynamic operation, which may do anything (line 117)
+BaseExceptionGroup.subgroup: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseExceptionGroup, ExceptionGroup, Bad, Stop, Mine; may allocate: line 67 calls _is_types, which runs a dynamic operation, which may do anything (line 117)
+BaseExceptionGroup._snk_typed_split: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseExceptionGroup, ExceptionGroup, Bad, Stop, Mine; may allocate: line 72 calls BaseExceptionGroup.split, which calls _is_types, which runs a dynamic operation, which may do anything (line 117)
+BaseExceptionGroup._snk_typed_subgroup: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseExceptionGroup, ExceptionGroup, Bad, Stop, Mine; may allocate: line 78 calls BaseExceptionGroup.subgroup, which calls _is_types, which runs a dynamic operation, which may do anything (line 117)
+BaseExceptionGroup.__str__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseExceptionGroup, ExceptionGroup, Bad, Stop, Mine; may allocate: line 83 runs a dynamic operation, which may do anything
+BaseExceptionGroup.__repr__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseExceptionGroup, ExceptionGroup, Bad, Stop, Mine; may allocate: line 86 allocates a list
+make_group: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseExceptionGroup, ExceptionGroup, Bad, Stop, Mine, TypeError; may allocate: line 103 runs a dynamic operation, which may do anything
+_is_exception_class: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseExceptionGroup, ExceptionGroup, Bad, Stop, Mine; may allocate: line 112 runs a dynamic operation, which may do anything
+_is_types: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseExceptionGroup, ExceptionGroup, Bad, Stop, Mine; may allocate: line 117 runs a dynamic operation, which may do anything
+_split: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseExceptionGroup, ExceptionGroup, Bad, Stop, Mine; may allocate: line 134 runs a dynamic operation, which may do anything
+_rest_of: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseExceptionGroup, ExceptionGroup, Bad, Stop, Mine; may allocate: line 150 makes an object of what it stores as Any, which allocates
+_part: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseExceptionGroup, ExceptionGroup, Bad, Stop, Mine; may allocate: line 156 runs a dynamic operation, which may do anything
+_leaves: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseExceptionGroup, ExceptionGroup, Bad, Stop, Mine; may allocate: line 168 calls _leaves, which runs a dynamic operation, which may do anything (line 170)
+Star.__init__: noraise; may allocate: line 180 allocates a list
+Star.takes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseExceptionGroup, ExceptionGroup, Bad, Stop, Mine; may allocate: line 185 runs a dynamic operation, which may do anything
+Star.takes_those: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseExceptionGroup, ExceptionGroup, Bad, Stop, Mine; may allocate: line 194 calls Star._snk_take, which runs a dynamic operation, which may do anything (line 200)
+Star._snk_take: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseExceptionGroup, ExceptionGroup, Bad, Stop, Mine; may allocate: line 200 runs a dynamic operation, which may do anything
+Star.failed: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseExceptionGroup, ExceptionGroup, Bad, Stop, Mine; may allocate: line 220 runs a dynamic operation, which may do anything
+Star.ends: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseExceptionGroup, ExceptionGroup, Bad, Stop, Mine; may allocate: line 224 calls Star._snk_left, which runs a dynamic operation, which may do anything (line 233)
+Star._snk_left: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseExceptionGroup, ExceptionGroup, Bad, Stop, Mine; may allocate: line 233 runs a dynamic operation, which may do anything
+$init: noraise; may allocate: line 17 calls $init, which allocates a list (line 10)
+lambda (line 243): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseExceptionGroup, ExceptionGroup, Bad, Stop, Mine; may allocate: line 243 runs a dynamic operation, which may do anything
+[../../stdlib/traceback.py]
+$init: noraise; noalloc
+[exception_groups.py]
+Bad.__init__: noraise; may allocate: line 4 allocates a str
+collect: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseExceptionGroup, ExceptionGroup, Bad, Stop, Mine; may allocate: line 11 runs a dynamic operation, which may do anything
+work: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseExceptionGroup, ExceptionGroup, Bad, Stop, Mine, BaseException; may allocate: line 15 calls collect, which runs a dynamic operation, which may do anything (line 11)
+f: may raise AttributeError; may allocate: line 38 allocates a str
+h: may raise AttributeError; noalloc
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseExceptionGroup, ExceptionGroup, Bad, Stop, Mine, BaseException; may allocate: line 1 calls $init, which calls $init, which allocates a list (line 10)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseExceptionGroup, ExceptionGroup, Bad, Stop, Mine, BaseException; may allocate: line 1 calls $init, which calls $init, which calls $init, which allocates a list (line 10)
+lambda (line 33): noraise; noalloc
+lambda (line 45): noraise; noalloc
+lambda (line 16): noraise; noalloc
+lambda (line 20): noraise; noalloc

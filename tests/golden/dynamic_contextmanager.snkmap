@@ -76,23 +76,40 @@ g 319
 g 322
 g 325
 g 328
+file snakehead_group_parts.cppm ../../stdlib/snakehead_group_parts.py
+file snakehead_group_parts.impl.cpp ../../stdlib/snakehead_group_parts.py
+25 38 def group_size(exc: BaseException, /) -> int:
+33 48 def rest_of(group: BaseException, taken: Callable[[BaseException], bool]) -> BaseException | None:
+38 50 return _rest[0](group, taken)
+44 10 _rest: list[Callable[[BaseException, Callable[[BaseException], bool]], BaseException | None]] = []
 file contextlib.cppm ../../stdlib/contextlib.py
-61 276 class suppress:
+60 277 class suppress:
 file contextlib.impl.cpp ../../stdlib/contextlib.py
-49 292 def __init__(self, *exceptions: type[BaseException]) -> None:
-51 293 self._exceptions = exceptions
-55 295 def __enter__(self) -> None:
-59 298 def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None,
-61 300 if exctype is None:
-62 301 return False
-64 302 for e in self._exceptions:
-65 303 if issubclass(exctype, e):
-66 304 return True
-69 305 return False
-g 96
-97 305 return False
-g 99
-100 305 return False
+49 293 def __init__(self, *exceptions: type[BaseException]) -> None:
+51 294 self._exceptions = exceptions
+55 296 def __enter__(self) -> None:
+59 299 def __exit__(self, exctype: type[BaseException] | None, excinst: BaseException | None,
+64 301 if exctype is None:
+65 302 return False
+68 303 for e in self._exceptions:
+69 304 if issubclass(exctype, e):
+70 305 return True
+73 306 if excinst is not None and group_size(excinst) >= 0:
+74 307 rest = rest_of(excinst, self._takes)
+76 308 if rest is None:
+77 309 return True
+80 310 raise rest
+82 311 return False
+86 313 def _takes(self, exc: BaseException) -> bool:
+88 314 for e in self._exceptions:
+89 315 if issubclass(type(exc), e):
+90 316 return True
+93 317 return False
+97 34 from snakehead_group_parts import group_size, rest_of
+g 141
+142 34 from snakehead_group_parts import group_size, rest_of
+g 144
+145 34 from snakehead_group_parts import group_size, rest_of
 file time.cppm ../../stdlib/time.py
 file time.impl.cpp ../../stdlib/time.py
 file dynamic_contextmanager.cppm dynamic_contextmanager.py
@@ -121,53 +138,54 @@ f 308 312 18 _contextmanager_hold
 315 19 def hold(self): self.n += 1; yield self; self.n -= 1
 f 316 332 19 hold
 335 2 """@contextmanager functions and methods without hints."""
-372 0 
-379 4 @contextlib.contextmanager
-g 389
-390 4 @contextlib.contextmanager
-394 9 l = []
-395 10 with cd(3, l) as y: print(y)
-l 403 408
-l 409 421
-l 402 422
-l 423 427
-428 11 with cd("a", l) as y: print(y)
-l 436 441
-l 442 454
-l 435 455
-l 456 460
-461 12 try:
-462 13 with cd([1], l): raise KeyError("k")
-l 469 471
-l 472 484
-l 468 485
-l 486 490
-l 462 491
-492 14 except KeyError as e: print("caught", e)
-l 492 493
-494 15 print(l)
-496 20 r = R()
-498 21 with r.hold() as q: print(q.n, r is q)
-l 505 515
-l 516 528
-l 504 529
-l 530 534
-536 22 print(r.n)
-542 23 @contextlib.contextmanager
-g 549
-550 23 @contextlib.contextmanager
-554 27 with sup(): raise ValueError
-l 560 562
-l 563 575
-l 559 576
-l 577 581
-582 28 with contextlib.suppress(KeyError): {}["a"]
-l 585 590
-f 336 593 1 <module>
-597 2 """@contextmanager functions and methods without hints."""
-g 680
-681 2 """@contextmanager functions and methods without hints."""
-g 683
-684 2 """@contextmanager functions and methods without hints."""
-g 686
-687 2 """@contextmanager functions and methods without hints."""
+370 3 import contextlib, time
+371 0 
+378 4 @contextlib.contextmanager
+g 388
+389 4 @contextlib.contextmanager
+393 9 l = []
+394 10 with cd(3, l) as y: print(y)
+l 402 407
+l 408 420
+l 401 421
+l 422 426
+427 11 with cd("a", l) as y: print(y)
+l 435 440
+l 441 453
+l 434 454
+l 455 459
+460 12 try:
+461 13 with cd([1], l): raise KeyError("k")
+l 468 470
+l 471 483
+l 467 484
+l 485 489
+l 461 490
+491 14 except KeyError as e: print("caught", e)
+l 491 492
+493 15 print(l)
+495 20 r = R()
+497 21 with r.hold() as q: print(q.n, r is q)
+l 504 514
+l 515 527
+l 503 528
+l 529 533
+535 22 print(r.n)
+541 23 @contextlib.contextmanager
+g 548
+549 23 @contextlib.contextmanager
+553 27 with sup(): raise ValueError
+l 559 561
+l 562 574
+l 558 575
+l 576 580
+581 28 with contextlib.suppress(KeyError): {}["a"]
+l 584 589
+f 336 592 1 <module>
+596 2 """@contextmanager functions and methods without hints."""
+g 679
+680 2 """@contextmanager functions and methods without hints."""
+g 682
+683 2 """@contextmanager functions and methods without hints."""
+g 685
+686 2 """@contextmanager functions and methods without hints."""

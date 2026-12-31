@@ -91,11 +91,10 @@ void snk_h_top()
             py::stack<::snk::contextlib::redirect_stdout<::snk::io::StringIO*>>) redirect_stdout_obj_1,
             (
             py::stack<::snk::contextlib::redirect_stdout<::snk::io::TextIOWrapper*>>) redirect_stdout_obj_2,
-            (std::tuple<Int, str, str>) captured_1, (::snk::io::StringIO*) stringio_1,
-            (py::shadow::ErasedWide) held, (::snk::io::StringIO*) same_1,
-            (py::shadow::ErasedWide) held_2, (str) snk_u_1, (py::shadow::ErasedWide) held_3,
-            (str) getvalue_3, (list<str>) print_arg1, (::snk::io::TextIOWrapper*) _sys_stderr_1,
-            (py::shadow::ErasedWide) held_4);
+            (::snk::io::StringIO*) stringio_1, (py::shadow::ErasedWide) held,
+            (::snk::io::StringIO*) same_1, (py::shadow::ErasedWide) held_2, (str) snk_u_1,
+            (py::shadow::ErasedWide) held_3, (str) getvalue_3, (list<str>) print_arg1,
+            (::snk::io::TextIOWrapper*) _sys_stderr_1, (py::shadow::ErasedWide) held_4);
 
     py::stack<::snk::contextlib::redirect_stdout<::snk::io::StringIO*>> redirect_stdout_obj;
             SNK_KEEP(redirect_stdout_obj);
@@ -106,11 +105,11 @@ void snk_h_top()
     py::stack<::snk::contextlib::redirect_stdout<::snk::io::TextIOWrapper*>> redirect_stdout_obj_2;
             SNK_KEEP(redirect_stdout_obj_2);
     ::snk::io::snk_h_init();
+    ::snk::contextlib::snk_h_init();  SNK_GC();
 
     // L21: print(captured(3))
-    std::tuple<Int, str, str> captured_1 = redirect_output::captured(3);
-            SNK_KEEP(captured_1); SNK_CHECK_GC(21);
-    py::print(captured_1);  SNK_DROP(captured_1); SNK_CHECK_GC(21);
+    std::tuple<Int, str, str> captured_1 = redirect_output::captured(3);  SNK_CHECK(21);
+    py::print(captured_1);  SNK_CHECK_GC(21);
     // L22: both = io.StringIO()
     ::snk::io::StringIO* stringio_1 =
             py::init_rooted(py::make<::snk::io::StringIO>(), Optional<str>{py::some, ""},

@@ -610,13 +610,13 @@ Any IntEnum::snk_u_ZuZupow_Zu(Any other)
     SNK_LIB_FRAME(Any);
 
     // L199: return self._value_ ** plain(other) if number(other) else NotImplemented
-    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1, (Any) snk_u, (Any) plain_1);
+    Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1, (Any) snk_u);
     if (_enum::number(other)) {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 199);
         Any snk_u = py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_");
                 SNK_KEEP(snk_u);
-        Any plain_1 = _enum::plain(other);  SNK_KEEP(plain_1); SNK_CHECK(199);
-        Any tmp_1 = py::dyn::arith(py::dyn::Op(7), snk_u, plain_1);  SNK_CHECK(199);
+        Any plain_1 = _enum::plain(other);  SNK_CHECK(199);
+        Any tmp_1 = py::dyn::power(snk_u, plain_1);  SNK_CHECK(199);
         value_1 = tmp_1;  SNK_KEEP(value_1);
     } else {
         Any tmp_2 = py::dyn::run(py::dyn::Op(49), "notimplemented", {});  SNK_CHECK(199);
@@ -634,7 +634,7 @@ SNK_SMALL Any IntEnum::snk_u_ZuZurpow_Zu(Any other)
     Any value_1;  SNK_ROOTS_IN(py::ctx(), this, other, value_1);
     if (_enum::number(other)) {
         SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 202);
-        Any tmp_1 = py::dyn::arith(py::dyn::Op(7), other,
+        Any tmp_1 = py::dyn::power(other,
                 py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"));
                 SNK_CHECK(202);
         value_1 = tmp_1;  SNK_KEEP(value_1);
