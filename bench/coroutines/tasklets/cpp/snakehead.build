@@ -1,0 +1,2 @@
+stubgen_files("../../cpp/co.snkstub")
+build(include_dirs=["../../cpp"], paths=[".", ".."])
