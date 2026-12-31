@@ -1,32 +1,27 @@
 snakehead-interface 1
 module graphlib (../../stdlib/graphlib.py)
 imports _dyn_builtins
-class _NodeInfo: heap
-  field node: Any
-  field npredecessors: int
-  field successors: list[Any]
-  field infos: list[_NodeInfo]
-  field place: int
-  field taken: int
-  def __init__(node: Any) -> None: may allocate; escapes node
 class CycleError(ValueError): heap
 class TopologicalSorter: heap
-  field _node2info: Any
-  field _infos: list[_NodeInfo]
+  field _node2number: Any
+  field _nodes: list[Any]
+  field _npredecessors: list[int]
+  field _successors: list[list[int]]
+  field _given: list[list[Any]]
   field _ready_nodes: list[Any] | None
   field _npassedout: int
   field _nfinished: int
-  def __init__(graph: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, graphlib.CycleError, BaseException; may allocate; escapes self, graph
-  def _get_nodeinfo(node: Any) -> _NodeInfo: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, graphlib.CycleError; may allocate; escapes node
+  def __init__(graph: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, graphlib.CycleError, BaseException, MemoryError; may allocate; escapes self, graph
+  def _number(node: Any) -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, graphlib.CycleError; may allocate; escapes node
   def add(node: Any, predecessors: tuple[Any, ...]) -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, graphlib.CycleError; may allocate; escapes node
   def _add(node: Any, predecessors: tuple[Any, ...]) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, graphlib.CycleError; may allocate; escapes node
-  def prepare() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, graphlib.CycleError; may allocate
-  def get_ready() -> tuple[Any, ...]: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, graphlib.CycleError, BaseException; may allocate
+  def prepare() -> None: may raise ValueError, IndexError, TypeError, MemoryError, KeyError, AttributeError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, graphlib.CycleError; may allocate
+  def get_ready() -> tuple[Any, ...]: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, graphlib.CycleError, BaseException, MemoryError; may allocate
   def is_active() -> bool: may raise ValueError, TypeError; noalloc
   def __bool__() -> bool: may raise ValueError, TypeError; noalloc
   def done(nodes: tuple[Any, ...]) -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, graphlib.CycleError; may allocate
-  def _find_cycle() -> list[Any] | None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, graphlib.CycleError; may allocate
+  def _find_cycle() -> list[Any] | None: may raise MemoryError, IndexError, TypeError, KeyError; may allocate
   def static_order() -> Iterator[Any]: may allocate; escapes self
-def TopologicalSorter_static_order(self: TopologicalSorter) -> Iterator[Any]: generator; may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, graphlib.CycleError, BaseException; may allocate; escapes self
+def TopologicalSorter_static_order(self: TopologicalSorter) -> Iterator[Any]: generator; may raise ValueError, IndexError, TypeError, MemoryError, KeyError, AttributeError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, graphlib.CycleError, BaseException; may allocate; escapes self
 def $init() -> None: noalloc
-cpp-interface 3e4cd3720b9e8a0416aa9a17d109da87
+cpp-interface 128997693f87d534238cba3787ac951c

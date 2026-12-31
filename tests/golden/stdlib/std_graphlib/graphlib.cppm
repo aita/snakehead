@@ -15,8 +15,7 @@
 // Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (snakehead/stdlib/LICENSE-CPYTHON in
 // this repository). Changes: typeshed's types on the public signatures; no __class_getitem__ and no
-// __slots__; the nodes' records hold each
-// other's, and _find_cycle()'s walk.
+// __slots__; a node is a number, and what CPython's _NodeInfo has is in lists.
 module;
 
 #include <utility>
@@ -39,32 +38,7 @@ export namespace snk::graphlib {
 
 struct TopologicalSorter;
 
-}  // namespace snk::graphlib
-
-namespace snk::graphlib {
-
-// L30: class _NodeInfo:
-struct NodeInfo_ : Object {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    Any node{};
-    Int npredecessors{};
-    list<Any> successors{};
-    list<NodeInfo_*> infos{};
-    Int place{};
-    Int taken{};
-    Any dyn_attrs_{};
-
-    SNK_SMALL void init_(Any node);
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-}  // namespace snk::graphlib
-
-export namespace snk::graphlib {
-
-// L52: class CycleError(ValueError):
+// L29: class CycleError(ValueError):
 // Subclass of ValueError raised by TopologicalSorter.prepare if cycles
 // exist in the working graph.
 //
@@ -82,13 +56,16 @@ struct CycleError : ValueError {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L67: class TopologicalSorter:
+// L44: class TopologicalSorter:
 // Provides functionality to topologically sort a graph of hashable nodes
 struct TopologicalSorter : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any _node2info{};
-    list<NodeInfo_*> _infos{};
+    Any _node2number{};
+    list<Any> _nodes{};
+    list<Int> _npredecessors{};
+    list<list<Int>> _successors{};
+    list<list<Any>> _given{};
     Optional<list<Any>> _ready_nodes{};
     Int _npassedout{};
     Int _nfinished{};
@@ -96,7 +73,7 @@ struct TopologicalSorter : Object {
 
     void init_(Any graph = Any());
 
-    NodeInfo_* _get_nodeinfo(Any node);
+    Int _number(Any node);
 
     void add(Any node, tuple_of<Any> predecessors);
 
@@ -126,7 +103,7 @@ inline Int NODE_DONE_{};
 inline Int UNSEEN_{};
 inline Int LEFT_{};
 
-// L284: def static_order(self) -> Iterator[Any]:
+// L286: def static_order(self) -> Iterator[Any]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct TopologicalSorter_static_order final : Generator<Any, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -137,7 +114,7 @@ struct TopologicalSorter_static_order final : Generator<Any, py::NoneType, py::N
     static inline constinit const py::dyn::Site site_done_1{"done"};
     TopologicalSorter* self = nullptr;
     Any node_group;
-    Any _dyn_from_296_12;
+    Any _dyn_from_298_12;
     bool is_active_1;
     tuple_of<Any> get_ready_1;
     Iterator<Any>* tmp_1 = nullptr;
@@ -150,7 +127,7 @@ struct TopologicalSorter_static_order final : Generator<Any, py::NoneType, py::N
 
     explicit TopologicalSorter_static_order(TopologicalSorter* self);
 
-    // L296: for: the body, to its next yield (false when it ends)
+    // L298: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
