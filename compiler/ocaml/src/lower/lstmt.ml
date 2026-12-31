@@ -431,7 +431,16 @@ and lstmt_ fx sx (s : stmt) : C.stmt list =
     let holder = match field_holder obj co target with
       | C.Un ("&", _) -> None
       | h -> if references && rereadable h then Some h else None in
-    split pre [ C.s (if own && references then stores_own f.fty target cx else if own then C.ExprS (C.Bin ("=", target, cx)) else stores ?holder ~refs:references target cx) ]
+    let stored_after = match cx with
+      (* (in optimised builds: the value is in no register over the call that shades it) *)
+      | C.Call (C.Id fn, [ h; v ]) when !Semantic.Direct_fns.on && not (own || !Syntax.Threads.on || Syntax.Threads.atomic_fields () || Syntax.Threads.marked_stores ())
+                                        && base_ty f.fty <> TInt && String.starts_with ~prefix:"snakehead::stored<" fn && (match target with C.Arrow _ -> true | _ -> false) ->
+        let types = String.sub fn 18 (String.length fn - 18) in
+        Some (C.ExprS (C.Call (C.Id ("snakehead::quick_store<" ^ types), [ h; target; v ])))
+      | _ -> None in
+    split pre [ C.s (match stored_after with
+        | Some store -> store
+        | None -> if own && references then stores_own f.fty target cx else if own then C.ExprS (C.Bin ("=", target, cx)) else stores ?holder ~refs:references target cx) ]
   | SetIndex (l, i, x) ->
     let pre, xks = seq_k fx sx [ (x, "", false); (l, "", false); (i, "", false) ] in
     let xs = List.map fst xks and ki = snd (List.nth xks 2) in

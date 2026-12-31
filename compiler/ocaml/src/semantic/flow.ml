@@ -17,6 +17,7 @@ module W = Syntax.Ast_walk
 
 type unit_in = { cname : string; py : string; path : string; display : string; ast : A.module_; imports : (string * (string * string)) list;
                  reachable : string list;
+                 root : bool;  (** the program's main module, which no other imports *)
                  std : bool  (** a standard module: typed code that is not followed. Its functions give what their hints say *) }
 
 (* What a place can hold: a value of a built-in type, an object of a class (its own, not one below it), a
@@ -644,6 +645,10 @@ let () = site_ := (fun u l x -> site ~ictx:x u l 12)
 (* The classes and functions whose objects are kept apart, by their places: found by a first solving without *)
 let split_classes : (string * A.loc, unit) Hashtbl.t = Hashtbl.create 16
 let split_fns : (string * A.loc, unit) Hashtbl.t = Hashtbl.create 16
+(* ... and of these the functions that are given such an object and give one back: one that a method of an object calls is the object's, as
+   its methods are. The places that call each copy so *)
+let split_passes : (string * A.loc, unit) Hashtbl.t = Hashtbl.create 16
+let passed : (int * int, int) Hashtbl.t = Hashtbl.create 16
 let max_contexts = 1024 and max_of_class = 48
 
 (* The context of what the call at [at] makes, in the function looked at: the call's place and that of the
@@ -1521,7 +1526,15 @@ and call_value ?at ?way v pos kw ~star =
     Top
   end
   else joins (List.map (function
-      | Fn f -> call_fn ?way (if (fn_of f).fsplit then inst_at f (made_at (-1)) else f) pos kw ~star
+      | Fn f ->
+        let g = fn_of f and st = s () in
+        let caller = if st.cur >= 0 then st.fns.(st.cur).ictx else 0 in
+        call_fn ?way (if not g.fsplit then f
+                      else match at with
+                        | Some p when caller <> 0 && Hashtbl.mem split_passes (g.u.cname, g.loc) ->
+                          if not (List.mem p (Hashtbl.find_all passed (f, caller))) then Hashtbl.add passed (f, caller) p;
+                          inst_at f caller
+                        | _ -> inst_at f (made_at (-1))) pos kw ~star
       | Bound (c, x, f) -> call_fn ?way (inst f x) (one (Obj (c, x)) :: pos) kw ~star
       | Bound_cls (c, f) -> call_fn ?way (if (fn_of f).fsplit then inst_at f (made_at (-1)) else f) (one (Cls c) :: pos) kw ~star
       | Cls c ->
@@ -3440,7 +3453,7 @@ let () = shown_atom := type_name
    where that can tell: contexts are the costly part. *)
 let choose () =
   let s = s () in
-  Hashtbl.reset split_classes; Hashtbl.reset split_fns;
+  Hashtbl.reset split_classes; Hashtbl.reset split_fns; Hashtbl.reset split_passes; Hashtbl.reset passed;
   let rec wide depth v = match v with
     | Top -> true
     | Of x ->
@@ -3465,13 +3478,27 @@ let choose () =
   let first = Hashtbl.copy chosen in
   Hashtbl.iter (fun (f, c) () ->
       if Hashtbl.mem first c then match (fn_of (outer f)).cls with Some d when ok d -> Hashtbl.replace chosen d () | _ -> ()) s.makes;
+  (* (a class below one has its methods, which make the same) *)
+  let below = List.filter (fun c -> ok c && List.exists (Hashtbl.mem chosen) (cls_of c).mro) (List.init s.ncls Fun.id) in
+  List.iter (fun c -> Hashtbl.replace chosen c ()) below;
   Hashtbl.iter (fun c () -> let k = cls_of c in Hashtbl.replace split_classes (k.cu.cname, k.cloc) ()) chosen;
   Hashtbl.iter (fun (f, c) () ->
       let g = fn_of (outer f) in
       if Hashtbl.mem chosen c && g.id = f && (g.cls = None || g.kind = Static || g.kind = Class_method) && not (g.gen || g.ext || g.u.std)
          && (match g.body with Def d -> not (has_class d.body) | _ -> false)
          && (match (place (Ret f)).v with Of x -> S.mem (Obj (c, 0)) x | Top -> false) then
-        Hashtbl.replace split_fns (g.u.cname, g.loc) ()) s.makes
+        Hashtbl.replace split_fns (g.u.cname, g.loc) ()) s.makes;
+  (* (a function outside a class that is given such an object, or a part of one, and gives one back: `minimum(node)` of a tree's nodes) *)
+  for id = 0 to s.nfns - 1 do
+    let g = fn_of id in
+    let of_chosen v = match v with Of x -> S.exists (function Obj (c, _) -> Hashtbl.mem chosen c | _ -> false) x | Top -> false in
+    if g.orig = id && g.reached && g.cls = None && g.parent = None && not (g.gen || g.ext || g.u.std || g.as_value)
+       && (match g.body with Def d -> not (has_class d.body) | _ -> false) && of_chosen (place (Ret id)).v
+       && List.exists (fun (x : A.arg) -> of_chosen (place (Var (id, x.name))).v) (all_params (args_of g)) && not (Hashtbl.mem split_fns (g.u.cname, g.loc)) then begin
+      Hashtbl.replace split_fns (g.u.cname, g.loc) ();
+      Hashtbl.replace split_passes (g.u.cname, g.loc) ()
+    end
+  done
 
 (* The sets of a solving with contexts, by the names of the program: a function's over its copies, a field's over
    the contexts of its class, a list's items over the copies of its place *)
@@ -3508,9 +3535,12 @@ let copies = ref 0
 let plain_state : state option ref = ref None
 let full_state : state option ref = ref None
 
+(* What asks the sets while they are still apart (Class_copies) *)
+let kept_apart : (unit_in list -> unit) ref = ref ignore
+
 let solve (units : unit_in list) =
   let t0 = Sys.time () in
-  Hashtbl.reset split_classes; Hashtbl.reset split_fns; copies := 0;
+  Hashtbl.reset split_classes; Hashtbl.reset split_fns; Hashtbl.reset split_passes; Hashtbl.reset passed; copies := 0;
   solve1 units;
   plain_state := !st;
   if contexts () then begin
@@ -3520,8 +3550,9 @@ let solve (units : unit_in list) =
       try
         solve1 ~limit:(steps * 12 + 2000) units;
         copies := Hashtbl.length (s ()).insts;
+        !kept_apart units;
         project ()
-      with Too_much -> Hashtbl.reset split_classes; Hashtbl.reset split_fns; copies := -1; st := !plain_state
+      with Too_much -> Hashtbl.reset split_classes; Hashtbl.reset split_fns; Hashtbl.reset split_passes; Hashtbl.reset passed; copies := -1; st := !plain_state
     end
   end;
   full_state := !st;
@@ -3665,8 +3696,12 @@ let receiver_classes cname (loc : A.loc) : (string * string) list option =
         else Some (List.map (fun (k : cls) -> (k.cu.cname, k.cdef.cname)) ks)
       | _ -> None)
 
+(* The classes that the hints of a module name and that it does not import, by its path: imported for the types alone (Anys.ask_import)
+   when such a hint is written ([hints]) *)
+let foreign : (string, string * string) Hashtbl.t = Hashtbl.create 8
+
 let reset_hook : (unit -> unit) ref = ref ignore
-let reset () = solved := false; Hashtbl.reset array_imports; Hashtbl.reset collection_imports; st := None; plain_state := None; full_state := None; Hashtbl.reset live; Hashtbl.reset rejected; Hashtbl.reset postponed; loads := 0; !reset_hook ()
+let reset () = solved := false; Hashtbl.reset foreign; Hashtbl.reset array_imports; Hashtbl.reset collection_imports; st := None; plain_state := None; full_state := None; Hashtbl.reset live; Hashtbl.reset rejected; Hashtbl.reset postponed; loads := 0; !reset_hook ()
 
 (* The rounds of tries at the end of the loads (Front.typed_more: the names that are Anys and have a type here are checked without their Any)
    after the first, SNAKEHEAD_FLOW_ROUNDS; -1: not the first either. They are what types a function called by name out of a table (tests/table_calls_test.py), and
@@ -3701,13 +3736,19 @@ let class_name (u : unit_in) c =
   let k = cls_of c in
   if not k.top || k.opaque || String.contains k.cdef.cname '.' then None
   else if k.cu.cname = u.cname then Some k.cdef.cname
-  else List.find_map (fun (n, (m, x)) -> if m = k.cu.py && x = k.cdef.cname && not (String.contains n '.') then Some n else None) u.imports
+  else match List.find_map (fun (n, (m, x)) -> if m = k.cu.py && x = k.cdef.cname && not (String.contains n '.') then Some n else None) u.imports with
+    | None when not k.cu.std && not u.std && not k.cu.root && (Hashtbl.mem Types.marked_mods u.cname || Hashtbl.mem Types.mixed_mods u.cname) ->
+      let from = (k.cu.py, k.cdef.cname) in
+      if not (List.mem from (Hashtbl.find_all foreign u.path)) then Hashtbl.add foreign u.path from;
+      Some (Anys.type_name from)
+    | n -> n
 
 (* The functions that meet in one place are a group, with one signature *)
 let groups : (int, int) Hashtbl.t = Hashtbl.create 64
 let rec group id = match Hashtbl.find_opt groups id with Some p when p <> id -> let r = group p in Hashtbl.replace groups id r; r | _ -> id
 let members : (int, int list) Hashtbl.t = Hashtbl.create 64
 let tabled : (int, unit) Hashtbl.t = Hashtbl.create 16   (* the groups of which a function is in a tuple, beside what it is called with *)
+let held_in : (int, unit_in) Hashtbl.t = Hashtbl.create 16   (* the modules whose names hold a function of the group *)
 let fn_of_atom = function Fn f | Bound (_, _, f) | Bound_cls (_, f) -> Some f | _ -> None
 
 let forget_signatures : (unit -> unit) ref = ref ignore
@@ -3718,7 +3759,16 @@ let find_groups () =
       match List.filter_map fn_of_atom (atoms p.v) with
       | f :: rest -> List.iter (fun g -> let a = group f and b = group g in if a <> b then Hashtbl.replace groups a b) rest
       | [] -> ()) s.places;
-  Hashtbl.reset tabled;
+  Hashtbl.reset tabled; Hashtbl.reset held_in;
+  Hashtbl.iter (fun k (p : place) ->
+      let u = match k with
+        | Var (id, _) | Ret id -> Some (fn_of id).u
+        | Field (c, _, _) | Cattr (c, _) -> Some (cls_of c).cu
+        | Glob (m, _) -> Hashtbl.find_opt s.by_cname m
+        | _ -> None in
+      Option.iter (fun (u : unit_in) -> List.iter (fun f ->
+          let g = group f in
+          if not u.std && not (List.memq u (Hashtbl.find_all held_in g)) then Hashtbl.add held_in g u) (List.filter_map fn_of_atom (atoms p.v))) u) s.places;
   Hashtbl.iter (fun k (p : place) -> match k with
       | Item _ -> List.iter (fun f -> Hashtbl.replace tabled (group f) ()) (List.filter_map fn_of_atom (atoms p.v))
       | _ -> ()) s.places;
@@ -3732,13 +3782,14 @@ let own_params id =
   let ps = params (args_of f) in
   if f.cls <> None && f.kind <> Static then (match ps with _ :: r -> r | [] -> []) else ps
 
-(* Whether the functions of a group can have one signature: as many parameters, all by place and without a default *)
+(* Whether the functions of a group can have one signature: as many parameters, all by place and without a default. (A lambda, which
+   has no hints of its own, takes the types that are expected where it is given) *)
 let plain_group g =
   let ms = Option.value (Hashtbl.find_opt members g) ~default:[] in
   let shape id =
     let f = fn_of id and a = args_of (fn_of id) in
     if a.vararg <> None || a.kwarg <> None || a.kwonlyargs <> [] || a.defaults <> [] || f.gen || f.ext || f.opened || f.u.std
-       || (match f.body with Def _ -> false | _ -> true) || (match f.cls with Some c -> (cls_of c).opaque | None -> false) then None
+       || (match f.body with Module _ -> true | Def _ | Lam _ -> false) || (match f.cls with Some c -> (cls_of c).opaque | None -> false) then None
     else Some (List.length (own_params id)) in
   match List.map shape ms with
   | Some n :: rest when List.for_all (fun x -> x = Some n) rest -> Some (n, ms)
@@ -3754,6 +3805,9 @@ let slot_set id i =
   else begin
     let g = group id in
     match plain_group g with
+    (* (where a module that holds them cannot write the type, a class of the main module in it, what is called there is an Any) *)
+    | Some _ when not (Hashtbl.mem tabled g) && not (!signed g)
+           && List.exists (fun m -> match (fn_of m).body with Lam _ -> true | _ -> false) (Option.value (Hashtbl.find_opt members g) ~default:[]) -> Top
     | Some (_, ms) when !signed g || not (Hashtbl.mem tabled g) -> List.fold_left (fun acc m -> union acc (one_ m)) none ms
     (* (no Callable holds the functions of a table: each is an Any there, and converts what it is called with to its own types. All that
        calls it was seen, or it was opened) *)
@@ -3848,7 +3902,7 @@ and members_text u depth (l : atom list) =
     let fs = List.filter_map fn_of_atom l in
     (match plain_group (group (List.hd fs)) with
      | Some (n, ms) when List.for_all (fun m -> List.for_all (fun (x : A.arg) -> x.annotation = None) (own_params m)
-                                                 && (match (fn_of m).body with Def d -> d.returns = None | _ -> false)) ms ->
+                                                 && (match (fn_of m).body with Def d -> d.returns = None | Lam _ -> true | Module _ -> false)) ms ->
        let ps = List.init n (fun i -> text u (depth + 1) (slot_set (List.hd fs) i)) in
        let r = text ~bare_none:true u (depth + 1) (slot_set (List.hd fs) (-1)) in
        if List.for_all (fun x -> x <> None) ps && r <> None then
@@ -3893,7 +3947,7 @@ let () = signed := (fun g ->
       (* (while it is asked: a function that is given functions of its own group) *)
       Hashtbl.replace signatures g true;
       let known = match Hashtbl.find_opt members g with
-        | Some (id :: _) -> members_text (fn_of id).u 0 [ Fn id ] <> None
+        | Some (id :: _) -> members_text (fn_of id).u 0 [ Fn id ] <> None && List.for_all (fun u -> members_text u 0 [ Fn id ] <> None) (Hashtbl.find_all held_in g)
         | _ -> false in
       Hashtbl.replace signatures g known;
       known)
@@ -4127,7 +4181,7 @@ let doubted f =
       let a, b, c = states in
       st := a; plain_state := b; full_state := c;
       put split_classes classes; put split_fns fns) (fun () ->
-      Hashtbl.reset split_classes; Hashtbl.reset split_fns;
+      Hashtbl.reset split_classes; Hashtbl.reset split_fns; Hashtbl.reset split_passes; Hashtbl.reset passed;
       doubt := true;
       solve1 !solved_units;
       full_state := !st;
@@ -4460,6 +4514,13 @@ let hints (units : unit_in list) : fn_hint list * var_hint list =
             Option.iter (fun t -> vars := { vu = k.cu.cname; vloc = st.sloc; target = "self." ^ x; hint = t } :: !vars) (field_hint c x))
         (if k.opaque || k.cu.std then [] else field_sites k)
     done;
+    List.iter (fun (u : unit_in) ->
+        List.iter (fun from ->
+            let name = Anys.type_name from in
+            let names t = Anys.names_word name t in
+            if List.exists (fun (h : fn_hint) -> h.fu = u.cname && (List.exists (fun (_, t) -> names t) h.params || Option.fold ~none:false ~some:names h.ret)) !fns
+            || List.exists (fun (h : var_hint) -> h.vu = u.cname && names h.hint) !vars then Anys.ask_import u.path from)
+          (List.sort_uniq compare (Hashtbl.find_all foreign u.path))) units;
     (!fns, !vars)
   end
 

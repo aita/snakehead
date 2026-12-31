@@ -1247,6 +1247,10 @@ and check_binop_expr fs ?expected loc (a : A.expr) op (b : A.expr) =
      exponential time), then the operator chosen by their types; the right one first, as
      before (the order a closure lists its captures in) *)
   (* ([0] * n where a list[int] is expected: dynamic code's display is else one of Anys; [None] * n where a list[T | None] is) *)
+  let expected = match expected with
+    | Some (TUnion ts) when op = A.Mult -> (match List.filter (function TList _ -> true | _ -> false) ts with [ l ] -> Some l | _ -> expected)
+    | Some (TOptional (TList _ as l)) when op = A.Mult -> Some l
+    | _ -> expected in
   let held e = match expected with Some (TList t) when op = A.Mult && t <> TAny && list_display e && (dynamic_now () || takes_none t) -> expected | _ -> None in
   let y = check_expr fs ?expected:(held b) b in
   let x = check_expr fs ?expected:(held a) a in
@@ -4345,6 +4349,16 @@ and compare_checked fs loc ops xs =
     when mixed_now () && (let typed (x : expr) = match (x.ty, x.e) with (TTuple _ | TTupleOf _), TupleLit _ -> false | (TTuple _ | TTupleOf _), _ -> true | _ -> false in
                           typed x || typed y) ->
     error loc "`is` of a tuple with a type, which is no object"   (* (made into an Any it is a new one each time) *)
+  (* (an object of a class of the program, or None, beside an Any or another such: the pointers alone, and no Any is made) *)
+  | [ (A.Is | A.IsNot) as op ], [ x; y ]
+    when dynamic_now () && (match (x.ty, y.ty) with
+        | TAny, TAny -> false
+        | TAny, t | t, TAny -> plain_object t
+        | t, u -> plain_object t && plain_object u && (match (identity_class t, identity_class u) with
+            | Some a, Some b -> subclass a b || subclass b a
+            | _ -> false)) ->
+    let same = call_rt (runtime ~allocates:nothing ~level:Pure ~escape:ArgsPrinted (CFunc "snakehead::same_object")) TBool loc [ x; y ] in
+    if op = A.IsNot then mk (Not same) TBool loc else same
   | [ (A.Is | A.IsNot) as op ], [ x; y ] when x.ty = TAny || y.ty = TAny ->
     (* x is obj of an Any and an object: whether the box holds that very object *)
     let other = if x.ty = TAny then y else x in
@@ -12245,7 +12259,7 @@ and module_menv fs m = match Hashtbl.find_opt pctx.module_globals m with Some g 
 (* A type of the inference's records read back; one that names a class [menv]'s module does not
    import is an error at [at], the place that needs the type *)
 and parse_ty ~at menv text =
-  let read menv = ann_ty menv (Syntax.Ast_walk.expr_of_text text) in
+  let read menv = ann_ty menv (Syntax.Ast_walk.expr_of_text ~made:true text) in
   try
     try read menv
     with Syntax.Diag.Error (l, _) when l.line = 1 && types_looked_for () ->
@@ -15070,6 +15084,7 @@ and check_return fs loc (v : A.expr option) =
          warn_return_any rejects returning it where the result is not Any *)
       if target <> TAny && mypy_reads_as_any v then
         error v.loc "returning getattr()'s result directly: mypy --strict reads it as Any (warn_return_any); assign it to an annotated variable first";
+      let x = if target = TNone then call_alone x else x in
       let x = expect_ty v.loc ~target (as_iterator target x) in
       Some (match fctx.meth with
           | Some { mname = "__eq__" | "__ne__"; _ } when fs.outer = None -> Dunders.answer x
@@ -16211,7 +16226,7 @@ and nested_def fs loc (f : A.funcdef) =
               match (x.annotation, List.nth_opt tys k) with
               | None, Some t ->
                 let text = ty_name t in
-                { x with annotation = Some (try Syntax.Ast_walk.expr_of_text text with _ -> S.mk (S.Name text) loc) }
+                { x with annotation = Some (try Syntax.Ast_walk.expr_of_text ~made:true text with _ -> S.mk (S.Name text) loc) }
               | _ -> x) f.fargs.args in
           let f' = { f with fname = f.fname ^ "'" ^ string_of_int !count; fargs = { f.fargs with args };
                             returns = (match f.returns with Some r -> Some r | None -> Some (S.mk (S.Name (match retv with TVar n -> n | _ -> "?")) loc)) } in
@@ -16964,6 +16979,7 @@ and check_assign fs loc (target : A.expr) (value : A.expr) =
   | A.Attribute (b, f) when !Implicit.active && is_self fs b && fs.in_init
                             && (generic_of (Option.get fs.self_cls)).tparams = []
                             && (match find_field (Option.get fs.self_cls) f with
+                                | Some _ when nones value -> false   (* ([None] * n: a list as the field's type says, assign_field) *)
                                 | Some fld ->
                                   let x = unwiden (check_expr fs value) in
                                   not (Implicit.mentions_placeholder fld.fty || Implicit.mentions_placeholder x.ty)
@@ -19291,7 +19307,7 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
       (* (a class's constant held in a variable of the module is as public as its class) *)
       let n = match Hashtbl.find_opt Class_consts.constant_of n with Some (c, _) -> c | None -> n in
       (* (a computed default is read where another module's call leaves the argument out) *)
-      Def_defaults.is_hidden n || Context.sets_for_loaded n || (Context.kept_for_tests ~private_:(W.is_private n) n && not (Stdmods.is_std_module mod_name)) || (match all with Some names -> List.mem n names | None -> not (W.is_private n)) in
+      Def_defaults.is_hidden n || Context.sets_for_loaded n || Context.wanted_elsewhere mod_name n || (Context.kept_for_tests ~private_:(W.is_private n) n && not (Stdmods.is_std_module mod_name)) || (match all with Some names -> List.mem n names | None -> not (W.is_private n)) in
     let doc = W.docstring m.body in
     let closures, method_closures = !bodies in
     let init_fn, init_vars, init_closures = !init_result in

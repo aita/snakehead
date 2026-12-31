@@ -510,6 +510,8 @@ SNAKEHEAD_INLINE bool quick_int(Int v, std::int64_t& out)
     out = v.value();
     return true;
 }
+// a value for a field that is a std::int64_t: one of the small ints
+SNAKEHEAD_INLINE bool quick_fits(std::int64_t n) { return n >= bigint::small_min && n <= bigint::small_max; }
 SNAKEHEAD_INLINE bool quick_inside(std::int64_t i, std::int64_t n) { return static_cast<std::uint64_t>(i) < static_cast<std::uint64_t>(n); }
 SNAKEHEAD_INLINE bool quick_add(std::int64_t a, std::int64_t b, std::int64_t& out) { return detail::word_add(a, b, out); }
 SNAKEHEAD_INLINE bool quick_sub(std::int64_t a, std::int64_t b, std::int64_t& out) { return detail::word_sub(a, b, out); }

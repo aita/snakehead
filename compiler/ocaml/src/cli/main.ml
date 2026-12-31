@@ -820,6 +820,8 @@ let of_program cmd o =
   let inline = (Option.value o.release ~default:false || o.pgo || project.release || cmd = "test") && not small && form <> Wasm in
   Opt.configure ~inline ~small ~command:o.no_opt ~project:project.opt;
   Lowering.Quick.enabled := Opt.quick_loops ();
+  Semantic.Direct_fns.on := (Option.value o.release ~default:false || o.pgo || project.release || cmd = "test") && not small && form <> Image
+                            && Sys.getenv_opt "SNAKEHEAD_DIRECT_FNS" <> Some "0";
   Semantic.Quiet.on := Opt.branches ();
   let libs = Option.value (Option.bind (match o.libs with Some _ -> o.libs | None -> project.libs) Driver.Native.mode_of) ~default:Driver.Native.Auto in
   let proves = List.exists (fun r -> List.mem r o.reports) [ "effects"; "bounds"; "relations"; "ranges"; "escapes"; "rewrites" ] || !Semantic.Certificates.file <> None in

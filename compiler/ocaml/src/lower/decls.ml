@@ -188,7 +188,9 @@ let default_text (p : param) =
 (* A parameter; [by_value]: one the body assigns (a value struct is then copied, not const&);
    [defaults]: false on a prototype, whose definition has them. *)
 let param_decl ?(q = "") ?(by_value = []) ?(defaults = true) (p : param) =
-  (if By_type.is_param p.pvar then By_type.type_name p.pvar else if List.mem p.pvar.vid by_value || p.pvar.boxed then cty ~q p.pty else param_ty ~q p.pty)
+  (match Hashtbl.find_opt Semantic.Direct_fns.params p.pvar.vid with
+   | Some t -> t
+   | None -> if By_type.is_param p.pvar then By_type.type_name p.pvar else if List.mem p.pvar.vid by_value || p.pvar.boxed then cty ~q p.pty else param_ty ~q p.pty)
   ^ " " ^ (if p.pvar.boxed then boxed_param_name p.pvar else p.pvar.cname_) ^ (if defaults then default_text p else "")
 
 (* A function's parameters: C++ default arguments only where every parameter after has one
@@ -337,7 +339,7 @@ let template_head ?(by_type = []) (tps : Syntax.Ast.type_param list) =
 
 (* (with the types of the function values it is given by their type: By_type) *)
 let template_prefix (f : func) = template_head ~by_type:(By_type.heads f.fsig.params) f.fast.type_params
-let meth_head (me : meth) = template_head ~by_type:(By_type.heads me.msig.params) me.mast.type_params
+let meth_head (me : meth) = template_head ~by_type:(Semantic.Direct_fns.types me.msig.params @ By_type.heads me.msig.params) me.mast.type_params
 
 (* The shadow stack's frame, when the measurement asks for one (Shadow): the parameters that
    are references (not a boxed one, whose cell is a local), and `this` in a method of a class
@@ -349,8 +351,14 @@ let shadow_frame ?this ~recursive ~allocates ~enter ~(hir : stmt list) (params :
     let () = uses_tests := true in
     let ps = List.filter_map (fun (p : param) ->
         if holds_references p.pty && not p.pvar.boxed then Some (p.pvar.cname_, "decltype(" ^ p.pvar.cname_ ^ ")") else None) params in
-    let owned = Shadow.kept_vars (collect_vars (List.map (fun (p : param) -> p.pvar) params) hir) in
-    let frame params = Shadow.frame ~owned ~recursive ~allocates ~enter ~params body in
+    let vars = collect_vars (List.map (fun (p : param) -> p.pvar) params) hir in
+    let owned = Shadow.kept_vars vars in
+    let frame params =
+      Hashtbl.reset Shadow.objects;
+      List.iter (fun (v : var) -> match v.vty with
+          | (TClass c | TOptional (TClass c)) when not v.boxed && List.for_all Twin.plain_class (c :: Twin.above c) -> Hashtbl.replace Shadow.objects v.cname_ ()
+          | _ -> ()) vars;
+      Fun.protect ~finally:(fun () -> Hashtbl.reset Shadow.objects) (fun () -> Shadow.frame ~owned ~recursive ~allocates ~enter ~params body) in
     let body = match this with
       | None -> frame ps
       | Some (c : cls) ->

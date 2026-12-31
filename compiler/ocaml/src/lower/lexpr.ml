@@ -3083,7 +3083,16 @@ and lcall_args fx sx callee (args : expr list) order =
     | Ctor (c, _) -> List.map (fun p -> p.pname) (Semantic.Check.ctor_params c)
     | Builtin _ -> List.map (fun _ -> "") args
   in
-  lcall_places fx sx callee params args order
+  let pre, recv, kargs = lcall_places fx sx callee params args order in
+  (match callee with
+   (* (a closure as it is, for a parameter that is only called: Semantic.Direct_fns; a function by its name is a function value) *)
+   | Method m | Super m when List.exists Semantic.Direct_fns.is_param m.msig.params ->
+     let one i ((c, k) as arg) = match (if i = 0 then None else List.nth_opt m.msig.params (i - 1)) with
+       | Some p when Semantic.Direct_fns.is_param p ->
+         (match (List.nth args i).e with Closure _ | Local _ | BoundMethod _ -> arg | _ -> (C.Call (C.Id (cty p.pty), [ c ]), k))
+       | _ -> arg in
+     (pre, recv, List.mapi one kargs)
+   | _ -> (pre, recv, kargs))
 
 and lcall_places fx sx callee params (args : expr list) order =
   let text = match callee with Builtin { bk = Print _; _ } -> true | _ -> false in

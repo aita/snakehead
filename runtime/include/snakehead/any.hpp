@@ -113,9 +113,11 @@ public:
 
 #if !defined(SNAKEHEAD_THREADS)
     // The first of [p, end) that a trace has to look at: groups of small ints and of floats, which
-    // hold no reference, are passed over (a long list of numbers: ListObject::trace_from).
+    // hold no reference, are passed over (a long list of numbers: ListObject::trace_from), and None.
     static inline const Any* past_numbers(const Any* p, const Any* end)
     {
+        while (p != end && p->type_ == nullptr)
+            ++p;
         for (; end - p >= 4; p += 4) {
             const Descriptor* const type = p->type_;
             if (type != &int_type && type != &float_type)

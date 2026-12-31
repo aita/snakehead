@@ -10,9 +10,8 @@
      holds its value in which a collection may run (Live below), and for each object in the
      function's frame; no frame without a slot; the frame pushed before the first statement of
      the body in which a collection may run; a slot emptied once its local is not used again; and
-     no frame where collections run only at safe points of the function's own, each given what it
-     keeps (without_frame below);
-   - "check": as "live", and a function without a frame ends the program when a collection runs under it
+     no frame where only safe points of the function's own have something to keep, each given it (without_frame below);
+   - "check": as "live", and a function without a frame that says no collection runs under it ends the program when one does
      (tests/corpus_test.py --stress);
    - "alloc": as "live", but a slot for every local of a type that is not a number, and the
      frame pushed at the function's start (measured: docs/memory.md);
@@ -360,6 +359,9 @@ let of_this s =
           | Some i when i > 1 && s.[i - 1] = ':' -> Hashtbl.mem members (String.sub s (i + 1) (String.length s - i - 1))
           | _ -> false))
 
+(* The locals of the function being lowered that hold an object of a class of the program's own, whose methods are all the program's *)
+let objects : (string, unit) Hashtbl.t = Hashtbl.create 16
+
 let rec uses x (e : C.expr) =
   match e with
   | C.Id s -> s = x || opaque s || mentions x s || (x = "this" && of_this s)  (* text with a call: maybe *)
@@ -419,6 +421,7 @@ let passed_only v (x : C.stmt) =
   && (let rec ncalls (e : C.expr) = match e with
       | C.Call (C.Id f, xs) when is_root_fn f || is_access f -> List.fold_left (fun n e -> n + ncalls e) 0 xs
       (* (print() that makes its arguments' texts one after the other keeps none of them itself: str.hpp) *)
+      | C.Call (C.Id "snakehead::not_none", [ C.Id _ ]) -> 0
       | C.Call (C.Id ("snakehead::print_in_turn" | "snakehead::print_in_turn_with" | "snakehead::print_stderr_in_turn_with"), _) -> 2
       | C.Call (g, xs) -> 1 + ncalls g + List.fold_left (fun n e -> n + ncalls e) 0 xs
       | C.Id s -> if opaque s then 2 else 0
@@ -437,51 +440,76 @@ let passed_only v (x : C.stmt) =
           List.exists (function C.Id s -> s = v | _ -> false) args || List.exists direct args
         (* (a call of a method of `this`: its receiver, which the method keeps as an argument) *)
         | C.Call (C.Id m, _) when v = "this" && of_this m -> true
+        (* (and one of another object of the program's) *)
+        | C.Call ((C.Arrow (o, _) | C.Lined (_, C.Arrow (o, _))), _)
+          when Hashtbl.mem objects v && (match o with C.Id o | C.Call (C.Id "snakehead::not_none", [ C.Id o ]) | C.Lined (_, C.Id o) -> o = v | _ -> false) ->
+          true
         | C.Call (_, xs) -> List.exists (function C.Id s -> s = v | _ -> false) xs || List.exists direct xs
         | C.Bin (_, a, b) -> direct a || direct b
         | C.Un (_, a) | C.Lined (_, a) -> direct a
         | _ -> false in
       direct e) (own_exprs x)
 
-(* Whether [v], holding its value at the start of [rest], may be used after a call made while
-   it holds it, in which a collection may run. A compound statement that uses it counts as such
-   a use if it makes such a call. *)
+(* Whether [v], holding a value at the start of [rest] or given one in it, may be used after a call made while it holds that value, in which a
+   collection may run: what each way through the statements does, from their end back. [live]: the value may be used after them; [next]
+   and [out]: after a `continue` and a `break` of the loop around. A statement of another kind that uses it is asked as a whole. *)
+let itself (x : C.stmt) = match x.st with C.If (c, _, _) | C.Check (c, _) -> { x with st = C.ExprS c } | _ -> x
+exception Held
 let live_across v (rest : C.stmt list) =
-  let rec go crossed = function
-    | [] -> false
-    | (x : C.stmt) :: tl ->
-      let u = stmt_uses v x and c = stmt_collects x in
-      if u && (crossed || (c && not (passed_only v x))) then true
-      else go (crossed || c) tl in
-  go false rest
+  let depth = ref 0 in
+  let rec back ~next ~out live (xs : C.stmt list) = List.fold_right (fun x live -> step ~next ~out live x) xs live
+  and step ~next ~out live (x : C.stmt) : bool =
+    (* its own expressions, evaluated before what follows, which uses the value where [after] *)
+    let own ?(reads = fun e -> uses v e) after =
+      let u = List.exists reads (own_exprs x) in
+      if List.exists collects (own_exprs x) && (after || (u && not (passed_only v (itself x)))) then
+        raise Held;
+      after || u in
+    match x.st with
+    | C.Comment _ | C.Blank -> live
+    | C.Break -> out
+    | C.Continue -> next
+    | C.Return _ -> own false
+    (* (another value from here back) *)
+    | C.ExprS (C.Bin ("=", C.Id n, r)) when n = v && not (opaque v) ->
+      let u = uses v r in
+      if collects r && u && not (passed_only v { x with st = C.ExprS r }) then raise Held;
+      u
+    | C.Decl _ | C.ExprS _ -> own live
+    | C.Test _ when stmt_collects x -> if live || stmt_uses v x then raise Held else false
+    | C.Test _ -> own live
+    | C.If (_, a, b) -> let a = back ~next ~out live a and b = back ~next ~out live b in own (a || b)
+    | C.Check (_, one) -> let a = step ~next ~out live one in own (a || live)
+    | C.Block a -> back ~next ~out live a
+    | C.While (_, a) | C.For (_, a) | C.ForEach (_, _, _, a) ->
+      let u = List.exists (uses v) (own_exprs x) and calls = List.exists collects (own_exprs x) in
+      incr depth;
+      let rec go around =
+        if calls && (around || live || u) then raise Held;
+        let at_head = around || u || live in
+        let first = back ~next:at_head ~out:live at_head a in
+        if first && not at_head then go true else at_head in
+      (* (twice for a loop, so not so exactly deep down in others) *)
+      let r = go (!depth > 4 && List.exists (stmt_uses v) a) in
+      decr depth; r
+    | C.Switch _ | C.Case _ | C.TryGuard _ | C.WithGuard _ ->
+      let u = stmt_uses v x in
+      if stmt_collects x && (u || live) then raise Held;
+      u || live in
+  try ignore (back ~next:false ~out:false false rest); false with Held -> true
 
-(* The locals that need a slot: each one live across a call after one of its definitions.
-   A local assigned after its declaration, and a loop variable, are judged on the rest of
-   their scope as a whole (any use after any call). *)
+(* The locals that need a slot: each one live across a call after one of its definitions. *)
 let needed ~(params : string list) (body : C.stmt list) =
   let need = Hashtbl.create 16 in
-  let assigned = Hashtbl.create 16 in
-  let rec note_assign (e : C.expr) = match e with
-    | C.Bin ("=", C.Id n, r) -> Hashtbl.replace assigned n (); note_assign r
-    | C.Call (g, xs) -> note_assign g; List.iter note_assign xs
-    | C.Bin (_, a, b) | C.Index (a, b) -> note_assign a; note_assign b
-    | C.Un (_, a) | C.Dot (a, _) | C.Arrow (a, _) | C.Post (_, a) | C.Lined (_, a) -> note_assign a
-    | C.Cond (a, b, c) -> note_assign a; note_assign b; note_assign c
-    | C.Braced (_, xs) -> List.iter note_assign xs
-    | C.Id _ | C.Line _ | C.Rows _ -> () in
-  let rec all_assigns (xs : C.stmt list) = List.iter (fun x -> List.iter note_assign (own_exprs x); all_assigns (sub_stmts x)) xs in
-  all_assigns body;
-  let whole v rest = (* any use after any call, anywhere in the rest *)
-    List.exists stmt_collects rest && List.exists (stmt_uses v) rest in
-  List.iter (fun p -> if (if Hashtbl.mem assigned p then whole p body else live_across p body) then Hashtbl.replace need p ()) params;
+  List.iter (fun p -> if live_across p body then Hashtbl.replace need p ()) params;
   let rec block (xs : C.stmt list) =
     match xs with
     | [] -> ()
     | x :: rest ->
       (match x.st with
        | C.Decl (_, n, _) ->
-         if (if Hashtbl.mem assigned n then whole n (x :: rest) else live_across n rest) then Hashtbl.replace need n ()
-       | C.ForEach (_, n, _, a) -> if whole n a then Hashtbl.replace need n ()
+         if live_across n rest then Hashtbl.replace need n ()
+       | C.ForEach (_, n, _, a) -> if live_across n a then Hashtbl.replace need n ()
        | _ -> ());
       List.iter (fun (b : C.stmt list) -> block b) (sub_blocks x);
       block rest
@@ -864,8 +892,8 @@ and after_tests = function
   | x :: rest -> x :: after_tests rest
   | [] -> []
 
-(* A function under which collections run only at safe points of its own (it calls nothing that
-   reaches one, and a try's or a with's body is not in it) has no frame: each safe point is given
+(* A function in which a reference is live only across safe points of its own (it calls nothing that reaches one, or nothing that
+   leaves a local used after it: `return self.f(x)`; a try's or a with's body is not in it) has no frame: each safe point is given
    the references live across it, safe_point_with(xs, ys), and puts them into a frame only where it
    takes a step. On the way round a loop nothing is stored, and the locals stay in registers.
    [slotted]: the locals that need a slot (needed), by name; [kept]: those among them that count as used to
@@ -881,7 +909,8 @@ type scope = { mutable names : string list; mutable rest : C.stmt list; around :
 let runs_nothing = [ "snakehead::RangeLoop"; "snakehead::str"; "std::get_if"; "snakehead::format_int"; "snakehead::int_text";
                      "snakehead::exception_with"; "snakehead::box"; "snakehead::unreachable"; "snakehead::parse_int"; "snakehead::ipow" ]
 
-let without_frame ~slotted ~kept ~pointer ~in_place ~(params : string list) (body : C.stmt list) : C.stmt list option =
+let without_frame ~slotted ~kept ~pointer ~in_place ~(params : string list) (body : C.stmt list) : (C.stmt list * bool) option =
+  let under = ref false in   (* a collection may run under it, in a call *)
   let safe (x : C.stmt) = match x.st with
     | C.ExprS (C.Call (C.Id f, xs)) when f = safe_point_fn || f = safe_point_big_fn -> not (List.exists collects xs)
     | _ -> false in
@@ -892,7 +921,7 @@ let without_frame ~slotted ~kept ~pointer ~in_place ~(params : string list) (bod
           | C.Dot (C.Id v, "next") -> in_place v
           | C.Lined (_, C.Lined (k, _)) -> k = C.mark_copies
           | _ -> false)) in
-  let live scopes =
+  let live ?(kept = kept) scopes =
     (* from the innermost scope out: what follows in each, and the loops entered since the name's declaration *)
     let rec go later acc = function
       | [] -> acc
@@ -924,8 +953,13 @@ let without_frame ~slotted ~kept ~pointer ~in_place ~(params : string list) (bod
         let f = if f = safe_point_fn then safe_point_with_fn else safe_point_big_with_fn in
         { x with st = C.ExprS (C.Call (C.Id f, xs @ List.map (fun v -> C.Id v) vs)) }
       | _ -> x
-    else if List.exists collects (own_exprs x) then raise Framed
+    else if List.exists collects (own_exprs x)
+         (* (a call of the program's: what is used after it, a branch or a loop's body that it decides on among that, has to be in a frame) *)
+         && (live ~kept:(fun v -> v <> "this" && kept v) scopes <> []
+             || List.exists (fun s -> List.exists (fun v ->
+                 List.exists (stmt_uses v) (sub_stmts x) || List.exists (uses v) (own_exprs x) && not (passed_only v (itself x))) s.names) scopes) then raise Framed
     else
+      let () = if List.exists collects (own_exprs x) then under := true in
       let sub = block scopes and loop ?names = block ~around:x ?names scopes in
       { x with st = (match x.st with
           (* (what a for walks, itself and not the place it was read from, which its body may bind again) *)
@@ -943,7 +977,7 @@ let without_frame ~slotted ~kept ~pointer ~in_place ~(params : string list) (bod
           | C.TryGuard _ | C.WithGuard _ | C.Switch _ | C.Case _ -> raise Framed
           | st -> st) } in
   match block ~names:params [] body with
-  | body -> Some body
+  | body -> Some (body, !under)
   | exception Framed -> None
 
 (* [params]: the parameters (and `this`) that are references, by C++ name, with their C++
@@ -1310,7 +1344,7 @@ and frame_ ?(context = "") ?(always = []) ?(owned = []) ?(recursive = false) ~al
       let plain = not !Syntax.Threads.on && clears && always = [] && Hashtbl.length kept_whole = 0 && Hashtbl.length stacks = 0 in
       match (if plain then without_frame ~slotted ~pointer ~in_place ~params:(List.map fst params) body
                  ~kept:(fun v -> v = "this" || is_held v || Hashtbl.mem referred v) else None) with
-      | Some body -> no_step body
+      | Some (body, under) -> if under then body else no_step body
       | None ->
       let clearable name =
         slotted name && not (Hashtbl.mem referred name) && not (Hashtbl.mem stacks name) && not (is_held name)

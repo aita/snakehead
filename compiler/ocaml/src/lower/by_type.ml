@@ -109,7 +109,7 @@ let start ~whole ~(func_variants : func -> func list) ~(meth_variants : meth -> 
     List.iter (fun (k, (g : signature)) ->
         if not (Hashtbl.mem values k) then
           List.iteri (fun i q ->
-              if is_fn q.pty && q.pdefault = None && q.pkind <> VarArgs && q.pkind <> KwArgs && not q.pvar.boxed && not (Hashtbl.mem assigned q.pvar.vid)
+              if is_fn q.pty && q.pdefault = None && q.pkind <> VarArgs && q.pkind <> KwArgs && not q.pvar.boxed && not (Semantic.Direct_fns.is_param q) && not (Hashtbl.mem assigned q.pvar.vid)
                  && Hashtbl.mem uses q.pvar.vid then Hashtbl.replace fit (k, i) q.pvar) g.params) !candidates;
     let fits v = List.for_all (function `Called -> true | `Given k -> Hashtbl.mem fit k | `Other -> false) (Hashtbl.find_all uses v) in
     let rec settle () =

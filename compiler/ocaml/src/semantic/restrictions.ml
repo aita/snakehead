@@ -245,7 +245,12 @@ let private_names (m : module_) =
     | None -> if md = m.mod_name then Filename.remove_extension (Filename.basename m.file) else md in
   let name md n =
     if md <> "" && md <> m.mod_name && Cpp_shape.private_in md (Names.cpp n) then
-      error !at
+      if List.exists (fun t -> Hashtbl.mem t md) [ Types.dynamic_mods; Types.mixed_mods; Types.marked_mods ] && not (Hashtbl.mem Context.wanted_names (md, n)) then begin
+        (* (dynamic code's own: exported in the next load, for which this one goes on, to find all of them) *)
+        Hashtbl.replace Context.wanted_names (md, n) ();
+        Anys.imports_asked := true
+      end
+      else if not (Hashtbl.mem Context.wanted_names (md, n)) then error !at
         "module %s uses %s of module %s, which is private there (it starts with _ or is not in __all__) and so not exported from its C++ module"
         (shown m.mod_name) n (shown md) in
   let cls_ (c : cls) = let g = generic_of c in name g.cmod g.cname in

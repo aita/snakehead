@@ -91,6 +91,16 @@ let begins_nothing ~known (b : stmt list) =
     | TInt | TFloat | TBool | TStr | TBytes | TNone | TEnum _ | TFixed _ -> true
     | TLiteral (t, _) -> plain t
     | _ -> false in
+  (* (== of two such objects asks which they are) *)
+  let rec by_identity = function
+    | TOptional t -> by_identity t
+    | TNone -> true
+    | TClass c -> 
+      let rec generates (c : cls) = c.dataclass || List.exists generates c.subclasses in
+      let rec above (c : cls) = c :: (match c.base with Some b -> above b | None -> []) in
+      List.for_all (fun (c : cls) -> c.ckind = CKPlain && not c.value && c.chost = None && not c.cbuiltin && not c.dataclass) (above c)
+      && not (generates c) && List.for_all (fun n -> Runtime_calls.runtime_dunder (generic_of c) n = []) [ "__eq__"; "__ne__" ]
+    | _ -> false in
   let sequence = function TList _ | TArray _ | TTuple _ | TTupleOf _ | TStr | TBytes -> true | _ -> false in
   let sized = function TDict _ | TSet _ | TFrozenSet _ | TByteArray -> true | t -> sequence t in
   (* (a host class's attribute may be a function's, and a Protocol's is read through its adapter) *)
@@ -112,7 +122,8 @@ let begins_nothing ~known (b : stmt list) =
     | Not a | IsNone (a, _) | NotNone (a, _) | UnionGet (a, _) | IsInstance (a, _) | InstanceOf (a, _) -> e a
     | ToUnion (_, a) -> e a
     | Truth a -> (plain a.ty || sized a.ty) && e a
-    | Compare (_, a, b) -> plain a.ty && plain b.ty && e a && e b
+    | Compare (_, a, b) when plain a.ty && plain b.ty -> e a && e b
+    | Compare ((Eq | NotEq), a, b) -> by_identity a.ty && by_identity b.ty && e a && e b
     | Chain (xs, _) -> all (fun (a : expr) -> plain a.ty && e a) xs
     | And xs | Or xs | TupleLit xs -> all e xs
     | IfExp (c, a, b) -> e c && e a && e b
@@ -124,6 +135,7 @@ let begins_nothing ~known (b : stmt list) =
     | Call (Builtin { bk = Append; _ }, xs, _) -> all e xs
     | Call (Builtin { bk = AnyGet t; _ }, [ a ], _) -> plain t && e a
     | Call (Builtin { bk = Runtime; info = { bcall = CFunc "snakehead::abs_int"; _ } }, [ a ], _) -> e a   (* (abs() of an int) *)
+    | Call (Builtin { bk = Runtime; info = { bcall = CFunc ("snakehead::same_object" | "snakehead::dyn::own_list"); _ } }, xs, _) -> all e xs
     | _ -> false in
   let list_place (a : expr) i = (match a.ty with TList _ | TArray _ -> true | _ -> false) && e a && e i in
   (* (a built-in exception of no arguments, or of numbers and strings) *)
@@ -156,6 +168,8 @@ let leaves : (string, unit) Hashtbl.t = Hashtbl.create 64
    its depth, or not, as before, so that a RecursionError comes where it did. Lifetime: one program (Passes.analyse). *)
 let leaf_as_written : (string, bool) Hashtbl.t = Hashtbl.create 16
 
+let rec every_override (m : meth) = List.concat_map (fun o -> o :: every_override o) m.moverrides
+
 let find_leaves (p : program) =
   Hashtbl.reset leaves;
   largest_value := List.fold_left (fun n c -> if c.value then max n (value_bytes (TClass c)) else n) 0 (program_classes p);
@@ -173,9 +187,10 @@ let find_leaves (p : program) =
   (* the room of each: its own frame and those of all that it calls. None: it counts, or is being asked about (a recursion counts) *)
   let rooms = Hashtbl.create 256 in
   let called = function
-    | Func f -> Some (func_key f)
-    | Method m when not m.mvirtual && m.mhost = None -> Some (meth_key m)
-    | _ -> None in
+    | Func f -> [ func_key f ]
+    (* (a virtual one: whichever of them it comes to) *)
+    | Method m when List.for_all (fun (m : meth) -> m.mhost = None) (m :: every_override m) -> List.map meth_key (m :: every_override m)
+    | _ -> [] in
   (* what a loop of the runtime may call each round (sorted()'s key, a comparison): it counts where it calls a function, since only
      a caller that counts has a safe point after a call that allocates, and that loop has none of its own *)
   let given = Hashtbl.create 64 and got = Hashtbl.create 64 in
@@ -200,7 +215,10 @@ let find_leaves (p : program) =
         | Some all ->
           List.fold_left (fun most (ps, b) ->
               let below = ref 0 in
-              let known callee = not (Hashtbl.mem given key) && match Option.bind (called callee) room with Some n -> below := !below + n; true | None -> false in
+              let known callee = not (Hashtbl.mem given key) && match List.map room (called callee) with
+                | [] -> false
+                | rooms when List.mem None rooms -> false
+                | rooms -> below := !below + List.fold_left (fun n r -> max n (Option.get r)) 0 rooms; true in
               match most with
               | Some n when begins_nothing ~known b ->
                 let own = frame_bytes ~whole:false ps b + !below in
@@ -1296,7 +1314,7 @@ let exception_texts (e : expr) : meth list =
 
 (* A dict's views and clear() run no method of its keys. *)
 let runs_no_key = function
-  | CMethod ("keys" | "values" | "items" | "keys_view" | "values_view" | "items_view" | "clear") -> true
+  | CMethod ("keys" | "values" | "items" | "keys_view" | "values_view" | "items_view" | "clear") | CFunc ("snakehead::same_object" | "snakehead::dyn::own_list") -> true
   | _ -> false
 
 (* What asks a list for its length or its end, or changes it there, and so meets none of its items' methods. Said of the library where it is
@@ -1548,7 +1566,7 @@ let dc_factory_allocates (f : field) =
   Printf.sprintf "allocates a %s (the default_factory of field %s)" what f.fname
 
 (* Every override of [m], and theirs: what a call of [m] may dispatch to. *)
-let rec all_overrides (m : meth) = List.concat_map (fun o -> o :: all_overrides o) m.moverrides
+let all_overrides = every_override
 
 (* The functions and methods a thread may stop in (find_stops, below), by key. *)
 let stopping : (string, unit) Hashtbl.t = Hashtbl.create 64

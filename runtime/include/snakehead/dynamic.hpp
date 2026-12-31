@@ -24,6 +24,7 @@
 
 #include "any.hpp"
 #include "array.hpp"
+#include "builtins.hpp"
 #include "bytes.hpp"
 #include "generators.hpp"
 #include "str.hpp"
@@ -2598,6 +2599,18 @@ template <class T>
 SNAKEHEAD_INLINE std::int64_t quick_size(const list<T>& l) { return static_cast<std::int64_t>(l.object()->items.size()); }
 template <class T>
 SNAKEHEAD_INLINE const T& quick_item(const list<T>& l, std::int64_t i) { return snakehead::detail::ListSlot<T>::get(l.object()->items.begin()[i]); }
+// A list that is changed as it is: no copy of a list of dynamic code's (own_list)
+template <class T>
+SNAKEHEAD_INLINE bool quick_owned(const list<T>& l)
+{
+    const Object* const o = l.object();
+    return o != nullptr && o->type == &ListObject<T>::gc_type;
+}
+template <class T>
+SNAKEHEAD_INLINE void quick_put(const list<T>& l, std::int64_t i, std::type_identity_t<T> v)
+{
+    l.object()->items.in_place(static_cast<std::size_t>(i)) = typename snakehead::detail::ListSlot<T>::type(l.in_place(v));
+}
 
 // A local of dynamic code before its first assignment: a value no script makes. bound: its read
 // where that may come first (an UnboundLocalError pending); free: the same in a closure.
@@ -3600,5 +3613,20 @@ inline std::string to_text(const Any& a) { return dyn::text(a, true); }
 inline std::string repr_text(const Any& a) { return dyn::text(a, false); }
 // repr() of an Any the shared runtime makes itself (errors.cpp)
 std::string any_repr_text(const Any& a);
+
+// x is o, of an Any and an object of a class (or None): whether the Any holds that very object.
+template <class B>
+    requires(!std::is_same_v<B, Any>)
+SNAKEHEAD_INLINE bool same_object(const Any& a, const B& b)
+{
+    const auto p = detail::object_pointer(b);
+    return p != nullptr ? a.object() == static_cast<const Object*>(p) : a.kind() == Kind::None;
+}
+template <class B>
+    requires(!std::is_same_v<B, Any>)
+SNAKEHEAD_INLINE bool same_object(const B& b, const Any& a)
+{
+    return same_object(a, b);
+}
 
 }  // namespace snakehead
