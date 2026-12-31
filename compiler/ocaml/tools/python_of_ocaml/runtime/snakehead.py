@@ -16,7 +16,9 @@ if __name__ == "__main__":
     try:
         command.run()
     except SystemExit as e:
-        code = e.code if isinstance(e.code, int) else 1
+        # (a variable of its own: a test says nothing of a field)
+        given = e.code
+        code = given if isinstance(given, int) else 1
     ocaml_rt.run_at_exit()
     ocaml_rt.flush_std()
     sys.exit(code)
