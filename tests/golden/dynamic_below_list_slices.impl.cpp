@@ -96,8 +96,8 @@ Any lambda_closure_3::operator()()
 
     // L33: s["a":]
     ::snk::_dyn_slice::slice* slice_1 =
-            py::init_rooted(py::make<::snk::_dyn_slice::slice>(),
-            tuple_of<Any>{py::box(str("a")), Any(), Any()});  SNK_KEEP(slice_1); SNK_CHECK_GC(33);
+            py::init_rooted(py::make<::snk::_dyn_slice::slice>(), py::box(str("a")), Any(), Any(),
+            tuple_of<Any>());  SNK_KEEP(slice_1); SNK_CHECK_GC(33);
     Any tmp_1 = py::box(slice_1);  SNK_KEEP(tmp_1); SNK_DROP(slice_1); SNK_CHECK_GC(33);
     Any _getitem_1 = dynamic_below_list_slices::s->snk_u_ZuZugetitem_Zu(tmp_1);  SNK_CHECK(33);
     return _getitem_1;
@@ -127,7 +127,7 @@ void snk_h_top()
             (Any) held43_3);
 
     ::snk::_dyn_bases::snk_h_init();  SNK_GC();
-    ::snk::_dyn_slice::snk_h_init();
+    ::snk::_dyn_slice::snk_h_init();  SNK_CHECK(3);
 
     // L22: s = Stack([1, 2, 3, 4, 5])
     Stack* stack_1 = py::init_rooted(py::make<Stack>(),
@@ -136,40 +136,38 @@ void snk_h_top()
     dynamic_below_list_slices::s = py::stored_global<Stack*>(stack_1);  SNK_CHECK(22);
     // L23: print(s[0:2], s[::2], s[-2:], s[::-1], s[9:], type(s[0:2]).__name__, s.top())
     ::snk::_dyn_slice::slice* slice_1 =
-            py::init_rooted(py::make<::snk::_dyn_slice::slice>(),
-            tuple_of<Any>{py::box(Int(0)), py::box(Int(2)), Any()});
-            SNK_KEEP(slice_1); SNK_CHECK_GC(23);
+            py::init_rooted(py::make<::snk::_dyn_slice::slice>(), py::box(Int(0)), py::box(Int(2)),
+            Any(), tuple_of<Any>());  SNK_KEEP(slice_1); SNK_CHECK_GC(23);
     Any tmp_1 = py::box(slice_1);  SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
     Any held23 = dynamic_below_list_slices::s->snk_u_ZuZugetitem_Zu(tmp_1);
             SNK_KEEP(held23); SNK_CHECK(23);
     ::snk::_dyn_slice::slice* slice_2 =
-            py::init_rooted(py::make<::snk::_dyn_slice::slice>(),
-            tuple_of<Any>{Any(), Any(), py::box(Int(2))});  SNK_KEEP(slice_2); SNK_CHECK_GC(23);
+            py::init_rooted(py::make<::snk::_dyn_slice::slice>(), Any(), Any(), py::box(Int(2)),
+            tuple_of<Any>());  SNK_KEEP(slice_2); SNK_CHECK_GC(23);
     Any tmp_2 = py::box(slice_2);  SNK_KEEP(tmp_2); SNK_CHECK_GC(23);
     Any held23_2 = dynamic_below_list_slices::s->snk_u_ZuZugetitem_Zu(tmp_2);
             SNK_KEEP(held23_2); SNK_CHECK(23);
     ::snk::_dyn_slice::slice* slice_3 =
-            py::init_rooted(py::make<::snk::_dyn_slice::slice>(),
-            tuple_of<Any>{py::box(Int(-2)), Any(), Any()});  SNK_KEEP(slice_3); SNK_CHECK_GC(23);
+            py::init_rooted(py::make<::snk::_dyn_slice::slice>(), py::box(Int(-2)), Any(), Any(),
+            tuple_of<Any>());  SNK_KEEP(slice_3); SNK_CHECK_GC(23);
     Any tmp_3 = py::box(slice_3);  SNK_KEEP(tmp_3); SNK_CHECK_GC(23);
     Any held23_3 = dynamic_below_list_slices::s->snk_u_ZuZugetitem_Zu(tmp_3);
             SNK_KEEP(held23_3); SNK_CHECK(23);
     ::snk::_dyn_slice::slice* slice_4 =
-            py::init_rooted(py::make<::snk::_dyn_slice::slice>(),
-            tuple_of<Any>{Any(), Any(), py::box(Int(-1))});  SNK_KEEP(slice_4); SNK_CHECK_GC(23);
+            py::init_rooted(py::make<::snk::_dyn_slice::slice>(), Any(), Any(), py::box(Int(-1)),
+            tuple_of<Any>());  SNK_KEEP(slice_4); SNK_CHECK_GC(23);
     Any tmp_4 = py::box(slice_4);  SNK_KEEP(tmp_4); SNK_CHECK_GC(23);
     Any held23_4 = dynamic_below_list_slices::s->snk_u_ZuZugetitem_Zu(tmp_4);
             SNK_KEEP(held23_4); SNK_CHECK(23);
     ::snk::_dyn_slice::slice* slice_5 =
-            py::init_rooted(py::make<::snk::_dyn_slice::slice>(),
-            tuple_of<Any>{py::box(Int(9)), Any(), Any()});  SNK_KEEP(slice_5); SNK_CHECK_GC(23);
+            py::init_rooted(py::make<::snk::_dyn_slice::slice>(), py::box(Int(9)), Any(), Any(),
+            tuple_of<Any>());  SNK_KEEP(slice_5); SNK_CHECK_GC(23);
     Any tmp_5 = py::box(slice_5);  SNK_KEEP(tmp_5); SNK_CHECK_GC(23);
     Any held23_5 = dynamic_below_list_slices::s->snk_u_ZuZugetitem_Zu(tmp_5);
             SNK_KEEP(held23_5); SNK_CHECK(23);
     ::snk::_dyn_slice::slice* slice_6 =
-            py::init_rooted(py::make<::snk::_dyn_slice::slice>(),
-            tuple_of<Any>{py::box(Int(0)), py::box(Int(2)), Any()});
-            SNK_KEEP(slice_6); SNK_CHECK_GC(23);
+            py::init_rooted(py::make<::snk::_dyn_slice::slice>(), py::box(Int(0)), py::box(Int(2)),
+            Any(), tuple_of<Any>());  SNK_KEEP(slice_6); SNK_CHECK_GC(23);
     Any tmp_6 = py::box(slice_6);  SNK_KEEP(tmp_6); SNK_CHECK_GC(23);
     Any _getitem_1 = dynamic_below_list_slices::s->snk_u_ZuZugetitem_Zu(tmp_6);
             SNK_KEEP(_getitem_1); SNK_CHECK(23);
@@ -180,17 +178,16 @@ void snk_h_top()
             SNK_CHECK_GC(23);
     // L24: print(s[slice(1, 3)], s[At()], s[At():], s[True])
     ::snk::_dyn_slice::slice* slice_7 =
-            py::init_rooted(py::make<::snk::_dyn_slice::slice>(),
-            tuple_of<Any>{py::box(Int(1)), py::box(Int(3))});  SNK_KEEP(slice_7); SNK_CHECK_GC(24);
+            py::init_rooted(py::make<::snk::_dyn_slice::slice>(), py::box(Int(1)), py::box(Int(3)),
+            Any(), tuple_of<Any>());  SNK_KEEP(slice_7); SNK_CHECK_GC(24);
     Any tmp_7 = py::box(slice_7);  SNK_KEEP(tmp_7); SNK_CHECK_GC(24);
     Any held24 = dynamic_below_list_slices::s->snk_u_ZuZugetitem_Zu(tmp_7);
             SNK_KEEP(held24); SNK_CHECK(24);
     Any held24_2 = dynamic_below_list_slices::s->snk_u_ZuZugetitem_Zu(py::box(py::make<At>()));
             SNK_KEEP(held24_2); SNK_CHECK_GC(24);
     ::snk::_dyn_slice::slice* slice_8 =
-            py::init_rooted(py::make<::snk::_dyn_slice::slice>(),
-            tuple_of<Any>{py::box(py::make<At>()), Any(), Any()});
-            SNK_KEEP(slice_8); SNK_CHECK_GC(24);
+            py::init_rooted(py::make<::snk::_dyn_slice::slice>(), py::box(py::make<At>()), Any(),
+            Any(), tuple_of<Any>());  SNK_KEEP(slice_8); SNK_CHECK_GC(24);
     Any tmp_8 = py::box(slice_8);  SNK_KEEP(tmp_8); SNK_CHECK_GC(24);
     Any held24_3 = dynamic_below_list_slices::s->snk_u_ZuZugetitem_Zu(tmp_8);
             SNK_KEEP(held24_3); SNK_CHECK(24);
@@ -201,9 +198,8 @@ void snk_h_top()
     Any value = py::box(list<Any>{py::box(Int(20)), py::box(Int(30)), py::box(Int(40))});
             SNK_KEEP(value); SNK_GC();
     ::snk::_dyn_slice::slice* slice_9 =
-            py::init_rooted(py::make<::snk::_dyn_slice::slice>(),
-            tuple_of<Any>{py::box(Int(1)), py::box(Int(3)), Any()});
-            SNK_KEEP(slice_9); SNK_CHECK_GC(25);
+            py::init_rooted(py::make<::snk::_dyn_slice::slice>(), py::box(Int(1)), py::box(Int(3)),
+            Any(), tuple_of<Any>());  SNK_KEEP(slice_9); SNK_CHECK_GC(25);
     Any tmp_9 = py::box(slice_9);  SNK_KEEP(tmp_9); SNK_CHECK_GC(25);
     dynamic_below_list_slices::s->snk_u_ZuZusetitem_Zu(tmp_9, value);  SNK_CHECK(25);
     // L26: print(s, len(s))
@@ -214,8 +210,8 @@ void snk_h_top()
     // L27: s[::2] = "abc"
     Any value_1 = py::box(str("abc"));  SNK_KEEP(value_1); SNK_GC();
     ::snk::_dyn_slice::slice* slice_10 =
-            py::init_rooted(py::make<::snk::_dyn_slice::slice>(),
-            tuple_of<Any>{Any(), Any(), py::box(Int(2))});  SNK_KEEP(slice_10); SNK_CHECK_GC(27);
+            py::init_rooted(py::make<::snk::_dyn_slice::slice>(), Any(), Any(), py::box(Int(2)),
+            tuple_of<Any>());  SNK_KEEP(slice_10); SNK_CHECK_GC(27);
     Any tmp_10 = py::box(slice_10);  SNK_KEEP(tmp_10); SNK_CHECK_GC(27);
     dynamic_below_list_slices::s->snk_u_ZuZusetitem_Zu(tmp_10, value_1);  SNK_CHECK(27);
     // L28: print(s)
@@ -223,9 +219,8 @@ void snk_h_top()
     py::print(_str_1);  SNK_CHECK_GC(28);
     // L29: del s[1:3]
     ::snk::_dyn_slice::slice* slice_11 =
-            py::init_rooted(py::make<::snk::_dyn_slice::slice>(),
-            tuple_of<Any>{py::box(Int(1)), py::box(Int(3)), Any()});
-            SNK_KEEP(slice_11); SNK_CHECK_GC(29);
+            py::init_rooted(py::make<::snk::_dyn_slice::slice>(), py::box(Int(1)), py::box(Int(3)),
+            Any(), tuple_of<Any>());  SNK_KEEP(slice_11); SNK_CHECK_GC(29);
     Any tmp_11 = py::box(slice_11);  SNK_KEEP(tmp_11); SNK_CHECK_GC(29);
     dynamic_below_list_slices::s->snk_u_ZuZudelitem_Zu(tmp_11);  SNK_CHECK(29);
     // L30: print(s, s.top())
@@ -291,9 +286,8 @@ void snk_h_top()
                 py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3)),
                 py::box(Int(4)), py::box(Int(5))});  SNK_KEEP(value_2); SNK_GC();
         ::snk::_dyn_slice::slice* slice_12 =
-                py::init_rooted(py::make<::snk::_dyn_slice::slice>(),
-                tuple_of<Any>{Any(), Any(), py::box(Int(2))});
-                SNK_KEEP(slice_12); SNK_CHECK_GC(39);
+                py::init_rooted(py::make<::snk::_dyn_slice::slice>(), Any(), Any(), py::box(Int(2)),
+                tuple_of<Any>());  SNK_KEEP(slice_12); SNK_CHECK_GC(39);
         Any tmp_17 = py::box(slice_12);  SNK_KEEP(tmp_17); SNK_DROP(slice_12); SNK_CHECK_GC(39);
         dynamic_below_list_slices::s->snk_u_ZuZusetitem_Zu(tmp_17, value_2);
                 SNK_DROP(tmp_17, value_2); SNK_CHECK(39);
@@ -311,14 +305,14 @@ void snk_h_top()
     Any held43 = dynamic_below_list_slices::w->snk_u_ZuZugetitem_Zu(py::box(Int(0)));
             SNK_KEEP(held43); SNK_CHECK_GC(43);
     ::snk::_dyn_slice::slice* slice_13 =
-            py::init_rooted(py::make<::snk::_dyn_slice::slice>(),
-            tuple_of<Any>{py::box(Int(1)), Any(), Any()});  SNK_KEEP(slice_13); SNK_CHECK_GC(43);
+            py::init_rooted(py::make<::snk::_dyn_slice::slice>(), py::box(Int(1)), Any(), Any(),
+            tuple_of<Any>());  SNK_KEEP(slice_13); SNK_CHECK_GC(43);
     Any tmp_19 = py::box(slice_13);  SNK_KEEP(tmp_19); SNK_DROP(slice_13); SNK_CHECK_GC(43);
     Any held43_2 = dynamic_below_list_slices::w->snk_u_ZuZugetitem_Zu(tmp_19);
             SNK_KEEP(held43_2); SNK_DROP(tmp_19); SNK_CHECK(43);
     ::snk::_dyn_slice::slice* slice_14 =
-            py::init_rooted(py::make<::snk::_dyn_slice::slice>(),
-            tuple_of<Any>{Any(), py::box(Int(1)), Any()});  SNK_KEEP(slice_14); SNK_CHECK_GC(43);
+            py::init_rooted(py::make<::snk::_dyn_slice::slice>(), Any(), py::box(Int(1)), Any(),
+            tuple_of<Any>());  SNK_KEEP(slice_14); SNK_CHECK_GC(43);
     Any tmp_20 = py::box(slice_14);  SNK_KEEP(tmp_20); SNK_DROP(slice_14); SNK_CHECK_GC(43);
     Any _getitem_2 = dynamic_below_list_slices::w->snk_u_ZuZugetitem_Zu(tmp_20);
             SNK_KEEP(_getitem_2); SNK_DROP(tmp_20); SNK_CHECK(43);

@@ -5,18 +5,24 @@ o[a:b] of an object whose class has a __getitem__, __setitem__ or __delitem__ ma
 bounds are any values. A built-in sequence indexed by one asks it (_snk_get, _snk_set and _snk_del).
 """
 
+_none_given = object()
+
 
 class slice:
     __slots__ = ("start", "stop", "step")
 
-    def __init__(self, *args):
-        if not args:
+    def __init__(self, first=_none_given, second=_none_given, step=None, /, *more):
+        if more:
+            raise TypeError(f"slice expected at most 3 arguments, got {3 + len(more)}")
+        if first is _none_given:
             raise TypeError("slice expected at least 1 argument, got 0")
-        if len(args) > 3:
-            raise TypeError(f"slice expected at most 3 arguments, got {len(args)}")
-        self.start = args[0] if len(args) > 1 else None
-        self.stop = args[1] if len(args) > 1 else args[0]
-        self.step = args[2] if len(args) == 3 else None
+        if second is _none_given:
+            self.start = None
+            self.stop = first
+        else:
+            self.start = first
+            self.stop = second
+        self.step = step
 
     def __repr__(self):
         return f"slice({self.start!r}, {self.stop!r}, {self.step!r})"

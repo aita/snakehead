@@ -543,7 +543,9 @@ struct SetTable : std::conditional_t<atomic_operations && !plain_key<K>, TableVe
             }
             if (small[at].at != unused)
                 continue;
-            small[at] = Slot{place(from[i]), h};
+            (void)stored(this, from[i]);
+            entries.push_back(Entry{from[i], true});
+            small[at] = Slot{used, h};
             used += 1;
         }
         const bool full = used == 5;

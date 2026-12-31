@@ -114,6 +114,7 @@ bytes.fromhex
 bytes.give_back = snakehead::give_back
 bytes.maketrans = snakehead::bytes_maketrans
 bytes.new = snakehead::bytes
+bytes.of_ascii = snakehead::ffi::of_ascii
 bytes.of_count
 bytes.of_ints
 bytes.of_view

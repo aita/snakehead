@@ -23,7 +23,7 @@ Changes: type annotations; the buffers, and the calls of the system through snak
 
 from collections.abc import Iterator
 from types import TracebackType
-from typing import Final, Literal, TypeAlias, overload
+from typing import Annotated, Final, Literal, TypeAlias, overload
 
 from snakehead_system import ffi, lib
 from snakehead.pragma import cpp
@@ -68,6 +68,12 @@ def _room(n: int, /) -> bytes:
 @cpp("snakehead::give_back", raises=False, allocates=None)
 def _give_back(data: bytes, /) -> None:
     """The memory of a bytes that nothing refers to any more, for the next one of its size."""
+    ...
+
+
+@cpp("snakehead::ffi::of_ascii", raises=False, allocates="allocates a cdata")
+def _ascii_of(text: str, /) -> Annotated[ffi.CData, "char *"] | None:
+    """The characters of an ASCII str, for a C function that reads them; None for any other (and on the register VM)."""
     ...
 
 
@@ -1964,6 +1970,10 @@ class TextIOWrapper(TextIOBase):
         self._telling = True
         self._starting = self._kind == 1
         self._mark_due = self._kind == 1 and buffer.writable() and not (buffer.seekable() and buffer.tell() != 0)
+        # where write() may put ASCII text into the file's own buffer: utf-8 as it is, by no method of a class of the program's
+        self._direct: BufferedWriter | None = None
+        if self._plain and self._written_end == "\n" and type(buffer) is BufferedWriter:
+            self._direct = buffer
 
     def __enter__(self) -> "TextIOWrapper":
         self._check_closed()
@@ -2296,6 +2306,11 @@ class TextIOWrapper(TextIOBase):
     # writing
 
     def write(self, s: str, /) -> int:
+        direct = self._direct
+        if direct is not None and direct is self.buffer and self._kept == 0 and not self.line_buffering and not self.write_through:
+            chars = _ascii_of(s)
+            if chars is not None and lib.file_put_now(direct.raw._file, chars, len(s)):   # (a closed file takes nothing)
+                return len(s)
         self._check_closed()
         if not self.buffer.writable():
             raise UnsupportedOperation("not writable")

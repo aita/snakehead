@@ -1020,7 +1020,7 @@ void snk_h_top()
     py::stack<Unsure> unsure_obj;  SNK_KEEP(unsure_obj);
     py::stack<Unsure> unsure_obj_1;  SNK_KEEP(unsure_obj_1);
     static constinit const py::dyn::Site site_read_1{"read"};
-    ::snk::_dyn_slice::snk_h_init();  SNK_GC();
+    ::snk::_dyn_slice::snk_h_init();  SNK_CHECK_GC(5);
     ::snk::traceback::snk_h_init();
 
     dynamic_index_apart::said = py::stored_global<list<str>>(list<str>());  SNK_GC();

@@ -888,7 +888,7 @@ void snk_h_top()
             str(
             "Can't instantiate abstract class Shape without an implementation for abstract method 'area'"))});
             SNK_CHECK_GC(37);
-    ::snk::_dyn_slice::snk_h_init();
+    ::snk::_dyn_slice::snk_h_init();  SNK_CHECK(0);
     ::snk::io::snk_h_init();
     ::snk::_dyn_contextlib::snk_h_init();
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(4);
@@ -1045,8 +1045,8 @@ void snk_h_top()
             py::box(py::list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}));
             SNK_KEEP(self_2); SNK_GC();
     ::snk::_dyn_slice::slice* slice_1 =
-            py::init_rooted(py::make<::snk::_dyn_slice::slice>(),
-            tuple_of<Any>{py::box(Int(1)), Any(), Any()});  SNK_KEEP(slice_1); SNK_CHECK_GC(57);
+            py::init_rooted(py::make<::snk::_dyn_slice::slice>(), py::box(Int(1)), Any(), Any(),
+            tuple_of<Any>());  SNK_KEEP(slice_1); SNK_CHECK_GC(57);
     Any tmp_17 = py::box(slice_1);  SNK_KEEP(tmp_17); SNK_CHECK_GC(57);
     Any held57 = self_2->snk_u_ZuZugetitem_Zu(tmp_17);  SNK_KEEP(held57); SNK_CHECK(57);
     Any held57_2 = py::init(seq_obj_1.make(),
@@ -1055,8 +1055,8 @@ void snk_h_top()
     Seq* self_3 = py::init(seq_obj_2.make(), py::box(py::list<Any>{py::box(Int(1))}));
             SNK_KEEP(self_3); SNK_GC();
     ::snk::_dyn_slice::slice* slice_2 =
-            py::init_rooted(py::make<::snk::_dyn_slice::slice>(),
-            tuple_of<Any>{Any(), Any(), py::box(Int(2))});  SNK_KEEP(slice_2); SNK_CHECK_GC(57);
+            py::init_rooted(py::make<::snk::_dyn_slice::slice>(), Any(), Any(), py::box(Int(2)),
+            tuple_of<Any>());  SNK_KEEP(slice_2); SNK_CHECK_GC(57);
     Any tmp_18 = py::box(slice_2);  SNK_KEEP(tmp_18); SNK_CHECK_GC(57);
     Any held57_3 = self_3->snk_u_ZuZugetitem_Zu(tmp_18);  SNK_KEEP(held57_3); SNK_CHECK(57);
     py::print_in_turn(held57, held57_2, held57_3);  SNK_CHECK_GC(57);

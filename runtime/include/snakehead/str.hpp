@@ -1332,7 +1332,9 @@ SNAKEHEAD_INLINE TextPart plain_part(const T& v, [[maybe_unused]] std::string*& 
 template <class... Parts>
 str format(const Parts&... parts)
 {
-    if constexpr (sizeof...(Parts) > 0 && (detail::is_plain_part<Parts> && ...)) {
+    if constexpr (sizeof...(Parts) == 1 && (std::is_same_v<Parts, str> && ...))
+        return (parts, ...);   // (f"{s}": s itself)
+    else if constexpr (sizeof...(Parts) > 0 && (detail::is_plain_part<Parts> && ...)) {
         constexpr std::size_t numbers = (std::size_t{0} + ... + (detail::is_number_part<Parts> ? 1 : 0));
         std::string held[numbers + 1];
         std::string* next = held;

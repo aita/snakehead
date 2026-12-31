@@ -516,7 +516,7 @@ struct UnsupportedOperation : OSError {
     void trace_fields(py::Tracer&) const;
 };
 
-// L103: class IOBase:
+// L109: class IOBase:
 // The abstract base class for all I/O classes.
 //
 // This class provides dummy implementations for many methods that
@@ -529,65 +529,65 @@ struct IOBase : Object {
     Int _held{};
     Int _holder{};
 
-    // L114: def __init__(self) -> None:
+    // L120: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    // L120: def closed(self) -> bool:
+    // L126: def closed(self) -> bool:
     virtual bool closed();
 
-    // L123: def _check_closed(self) -> None:
+    // L129: def _check_closed(self) -> None:
     virtual void _check_closed();
 
-    // L127: def _enter(self) -> None:
+    // L133: def _enter(self) -> None:
     void _enter();
 
-    // L131: def _own_repr(self) -> str:
+    // L137: def _own_repr(self) -> str:
     virtual str _own_repr();
 
-    // L134: def close(self) -> None:
+    // L140: def close(self) -> None:
     // Flush and close the IO object.
     //
     // This method has no effect if the file is already closed.
     virtual void close();
 
-    // L145: def flush(self) -> None:
+    // L151: def flush(self) -> None:
     // Flush write buffers, if applicable.
     //
     // This is not implemented for read-only and non-blocking streams.
     virtual void flush();
 
-    // L152: def fileno(self) -> int:
+    // L158: def fileno(self) -> int:
     // Return underlying file descriptor if one exists.
     //
     // Raise OSError if the IO object does not use a file descriptor.
     virtual Int fileno();
 
-    // L159: def isatty(self) -> bool:
+    // L165: def isatty(self) -> bool:
     // Return whether this is an 'interactive' stream.
     //
     // Return False if it can't be determined.
     virtual bool isatty();
 
-    // L167: def readable(self) -> bool:
+    // L173: def readable(self) -> bool:
     // Return whether object was opened for reading.
     //
     // If False, read() will raise OSError.
     virtual bool readable();
 
-    // L174: def writable(self) -> bool:
+    // L180: def writable(self) -> bool:
     // Return whether object was opened for writing.
     //
     // If False, write() will raise OSError.
     virtual bool writable();
 
-    // L181: def seekable(self) -> bool:
+    // L187: def seekable(self) -> bool:
     // Return whether object supports random access.
     //
     // If False, seek(), tell() and truncate() will raise OSError.
     // This method may need to do a test seek().
     virtual bool seekable();
 
-    // L189: def seek(self, offset: int, whence: int = 0, /) -> int:
+    // L195: def seek(self, offset: int, whence: int = 0, /) -> int:
     // Change the stream position to the given byte offset.
     //
     // offset
@@ -605,25 +605,25 @@ struct IOBase : Object {
     // Return the new absolute position.
     virtual Int seek(Int offset, Int whence = 0);
 
-    // L208: def tell(self) -> int:
+    // L214: def tell(self) -> int:
     // Return current stream position.
     virtual Int tell();
 
-    // L212: def truncate(self, size: int | None = None, /) -> int:
+    // L218: def truncate(self, size: int | None = None, /) -> int:
     // Truncate file to size bytes.
     //
     // File pointer is left unchanged. Size defaults to the current IO position
     // as reported by tell(). Return the new size.
     virtual Int truncate(Optional<Int> size = Optional<Int>{py::nothing});
 
-    // L220: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb:
+    // L226: def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None, tb:
     //         TracebackType | None) -> None:
     SNK_SMALL bool exit_(BaseException*);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L224: class _BinaryBase(IOBase):
+// L230: class _BinaryBase(IOBase):
 // What the files of bytes share: the lines, over read().
 struct BinaryBase_ : IOBase {
     static const py::GcType gc_type;
@@ -666,20 +666,20 @@ struct BinaryBase_ : IOBase {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L370: class RawIOBase(_BinaryBase):
+// L376: class RawIOBase(_BinaryBase):
 // Base class for raw binary I/O.
 struct RawIOBase : BinaryBase_ {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    // L373: def readall(self) -> bytes:
+    // L379: def readall(self) -> bytes:
     // Read until EOF, using multiple read() call.
     virtual bytes readall();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L378: class BufferedIOBase(_BinaryBase):
+// L384: class BufferedIOBase(_BinaryBase):
 // Base class for buffered IO objects.
 //
 // The main difference with RawIOBase is that the read() method
@@ -689,27 +689,27 @@ struct BufferedIOBase : BinaryBase_ {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    // L386: def read1(self, size: int | None = -1, /) -> bytes:
+    // L392: def read1(self, size: int | None = -1, /) -> bytes:
     // Read and return up to size bytes, with at most one read() call to the underlying raw stream.
     //
     // Return an empty bytes object on EOF.
     // A short result does not imply that EOF is imminent.
     virtual bytes read1(Optional<Int> size = Optional<Int>{py::some, -1});
 
-    // L394: def _piece(self, n: int) -> bytes:
+    // L400: def _piece(self, n: int) -> bytes:
     // read1(n) for a text layer; a BufferedReader's own fills its buffer.
     virtual bytes _piece(Int n);
 
-    // L398: def readinto(self, buffer: bytearray, /) -> int:
+    // L404: def readinto(self, buffer: bytearray, /) -> int:
     virtual Int readinto(bytearray buffer);
 
-    // L403: def readinto1(self, buffer: bytearray, /) -> int:
+    // L409: def readinto1(self, buffer: bytearray, /) -> int:
     SNK_SMALL Int readinto1(bytearray buffer);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L445: class FileIO(RawIOBase):
+// L451: class FileIO(RawIOBase):
 // Open a file.
 //
 // The mode can be 'r' (default), 'w', 'x' or 'a' for reading,
@@ -731,57 +731,57 @@ struct FileIO : RawIOBase {
     py::member<py::ffi::CData> _file{};
     Int _fd{};
 
-    // L457: def __init__(self, file: str | PathLike | int, mode: str = "r", closefd: bool = True)
+    // L463: def __init__(self, file: str | PathLike | int, mode: str = "r", closefd: bool = True)
     //         -> None:
     void init_(std::variant<::snk::snakehead_files::PathLike*, Int, str> file, str mode = "r",
             bool closefd = true);
 
-    // L507: def write_only(self) -> None:
+    // L513: def write_only(self) -> None:
     // tempfile's: a file opened to be read and written (a BufferedRandom's) that the program writes
     //         alone.
     SNK_SMALL void write_only();
 
-    // L511: def shown_name(self) -> str:
+    // L517: def shown_name(self) -> str:
     SNK_SMALL str shown_name();
 
-    // L516: def name(self) -> str:
+    // L522: def name(self) -> str:
     // The path it was opened by.
     str name();
 
-    // L524: def _check_closed(self) -> None:
+    // L530: def _check_closed(self) -> None:
     void _check_closed() override;
 
-    // L528: def __enter__(self) -> "FileIO":
+    // L534: def __enter__(self) -> "FileIO":
     SNK_SMALL FileIO* enter_();
 
-    // L533: def mode(self) -> str:
+    // L539: def mode(self) -> str:
     // String giving the file mode
     SNK_SMALL str mode();
 
-    // L544: def __repr__(self) -> str:
+    // L550: def __repr__(self) -> str:
     str repr_();
 
-    // L549: def fileno(self) -> int:
+    // L555: def fileno(self) -> int:
     // Return the underlying file descriptor (an integer).
     SNK_SMALL Int fileno() override;
 
-    // L554: def isatty(self) -> bool:
+    // L560: def isatty(self) -> bool:
     // True if the file is connected to a TTY device.
     SNK_SMALL bool isatty() override;
 
-    // L559: def readable(self) -> bool:
+    // L565: def readable(self) -> bool:
     // True if file was opened in a read mode.
     SNK_SMALL bool readable() override;
 
-    // L564: def writable(self) -> bool:
+    // L570: def writable(self) -> bool:
     // True if file was opened in a write mode.
     SNK_SMALL bool writable() override;
 
-    // L569: def seekable(self) -> bool:
+    // L575: def seekable(self) -> bool:
     // True if file supports random-access.
     SNK_SMALL bool seekable() override;
 
-    // L578: def seek(self, offset: int, whence: int = 0, /) -> int:
+    // L584: def seek(self, offset: int, whence: int = 0, /) -> int:
     // Move to new file position and return the file position.
     //
     // Argument offset is a byte count.  Optional argument whence defaults to
@@ -793,43 +793,43 @@ struct FileIO : RawIOBase {
     // Note that not all file objects are seekable.
     Int seek(Int offset, Int whence = 0) override;
 
-    // L597: def tell(self) -> int:
+    // L603: def tell(self) -> int:
     // Current file position.
     //
     // Can raise OSError for non seekable files.
     SNK_SMALL Int tell() override;
 
-    // L604: def truncate(self, size: int | None = None, /) -> int:
+    // L610: def truncate(self, size: int | None = None, /) -> int:
     // Truncate the file to at most size bytes and return the truncated size.
     //
     // Size defaults to the current file position, as returned by tell().
     // The current file position is changed to the value of size.
     Int truncate(Optional<Int> size = Optional<Int>{py::nothing}) override;
 
-    // L622: def _take(self, n: int) -> bytes:
+    // L628: def _take(self, n: int) -> bytes:
     // One read of the system's, of up to n bytes.
     bytes _take(Int n);
 
-    // L640: def _size_left(self) -> int:
+    // L646: def _size_left(self) -> int:
     SNK_SMALL Int _size_left();
 
-    // L645: def _gave(self, n: int) -> None:
+    // L651: def _gave(self, n: int) -> None:
     // A read gave n bytes.
     SNK_SMALL void _gave(Int n);
 
-    // L650: def _once(self, n: int) -> bytes:
+    // L656: def _once(self, n: int) -> bytes:
     // The same of a file on a disk, read where the bytes stay.
     bytes _once(Int n);
 
-    // L662: def _take_into(self, buffer: bytearray) -> int:
+    // L668: def _take_into(self, buffer: bytearray) -> int:
     // The same into a bytearray, from its start: how many bytes.
     Int _take_into(bytearray buffer);
 
-    // L677: def _whole(self, n: int) -> bytes:
+    // L683: def _whole(self, n: int) -> bytes:
     // The next n bytes of a file on a disk, or what there is, read where they stay.
     bytes _whole(Int n);
 
-    // L694: def read(self, size: int | None = -1, /) -> bytes:
+    // L700: def read(self, size: int | None = -1, /) -> bytes:
     // Read at most size bytes, returned as bytes.
     //
     // If size is less than 0, read all bytes in the file making
@@ -840,7 +840,7 @@ struct FileIO : RawIOBase {
     // requested.
     bytes read(Optional<Int> size = Optional<Int>{py::some, -1}) override;
 
-    // L713: def readall(self) -> bytes:
+    // L719: def readall(self) -> bytes:
     // Read all data from the file, returned as bytes.
     //
     // Reads until either there is an error or read() returns size 0
@@ -848,48 +848,48 @@ struct FileIO : RawIOBase {
     // empty bytes object.
     bytes readall() override;
 
-    // L740: def _all_that_comes(self) -> bytes:
+    // L746: def _all_that_comes(self) -> bytes:
     // What a pipe gives until its end, gathered in C's buffer.
     bytes _all_that_comes();
 
-    // L755: def readinto(self, buffer: bytearray, /) -> int:
+    // L761: def readinto(self, buffer: bytearray, /) -> int:
     // Same as RawIOBase.readinto().
     Int readinto(bytearray buffer);
 
-    // L762: def write(self, data: bytes, /) -> int:
+    // L768: def write(self, data: bytes, /) -> int:
     // Write buffer b to file, return number of bytes written.
     //
     // Only makes one system call, so not all of the data may be written.
     // The number of bytes actually written is returned.
     Int write(bytes data) override;
 
-    // L781: def close(self) -> None:
+    // L787: def close(self) -> None:
     // Close the file.
     //
     // A closed file cannot be used for further I/O operations.  close() may be
     // called more than once without error.
     SNK_SMALL void close() override;
 
-    // L789: def _end(self, drain: bool) -> None:
+    // L795: def _end(self, drain: bool) -> None:
     // Closed; drain: what waits written first, by whichever thread it came.
     void _end(bool drain);
 
-    // L806: def _start_buffer(self, size: int) -> None:
+    // L812: def _start_buffer(self, size: int) -> None:
     SNK_SMALL void _start_buffer(Int size);
 
-    // L811: def _pending(self) -> int:
+    // L817: def _pending(self) -> int:
     SNK_SMALL Int _pending();
 
-    // L814: def _put(self, data: bytes) -> None:
+    // L820: def _put(self, data: bytes) -> None:
     void _put(bytes data);
 
-    // L832: def _flush_pending(self) -> None:
+    // L838: def _flush_pending(self) -> None:
     void _flush_pending();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L844: class BufferedFile(BufferedIOBase):
+// L850: class BufferedFile(BufferedIOBase):
 // BufferedReader, BufferedWriter and BufferedRandom. The bytes written wait in the raw file's
 //         record, where
 // a finalizer finds them. A reader's _data[_pos:] is what was read ahead of the file's position,
@@ -904,70 +904,70 @@ struct BufferedFile : BufferedIOBase {
     Int _pos{};
     Int _at{};
 
-    // L849: def __init__(self, raw: FileIO, buffer_size: int) -> None:
+    // L855: def __init__(self, raw: FileIO, buffer_size: int) -> None:
     void init_(FileIO* raw, Int buffer_size);
 
-    // L860: def closed(self) -> bool:
+    // L866: def closed(self) -> bool:
     SNK_SMALL bool closed() override;
 
-    // L864: def name(self) -> str:
+    // L870: def name(self) -> str:
     SNK_SMALL str name();
 
-    // L868: def mode(self) -> str:
+    // L874: def mode(self) -> str:
     SNK_SMALL str mode();
 
-    // L871: def _shown(self, kind: str) -> str:
+    // L877: def _shown(self, kind: str) -> str:
     SNK_SMALL str _shown(str kind);
 
-    // L874: def fileno(self) -> int:
+    // L880: def fileno(self) -> int:
     SNK_SMALL Int fileno() override;
 
-    // L877: def isatty(self) -> bool:
+    // L883: def isatty(self) -> bool:
     SNK_SMALL bool isatty() override;
 
-    // L880: def readable(self) -> bool:
+    // L886: def readable(self) -> bool:
     bool readable() override;
 
-    // L883: def writable(self) -> bool:
+    // L889: def writable(self) -> bool:
     bool writable() override;
 
-    // L886: def seekable(self) -> bool:
+    // L892: def seekable(self) -> bool:
     SNK_SMALL bool seekable() override;
 
-    // L889: def flush(self) -> None:
+    // L895: def flush(self) -> None:
     void flush() override;
 
-    // L894: def _settle(self) -> None:
+    // L900: def _settle(self) -> None:
     // What waits to be written to the system.
     virtual void _settle();
 
-    // L897: def close(self) -> None:
+    // L903: def close(self) -> None:
     void close() override;
 
-    // L906: def _shut(self, flushed: bool) -> None:
+    // L912: def _shut(self, flushed: bool) -> None:
     // The raw file closed, no operation of another thread's under way: what came since the flush is
     //         written.
     void _shut(bool flushed);
 
-    // L915: def _end_buffer(self) -> None:
+    // L921: def _end_buffer(self) -> None:
     // _drop() of a file closed. _data was read for this file alone, and a slice of it is a copy, so
     //         nothing else has it.
     SNK_SMALL void _end_buffer();
 
-    // L921: def _drop(self) -> None:
+    // L927: def _drop(self) -> None:
     SNK_SMALL void _drop();
 
-    // L925: def _enter_open(self, what: str) -> None:
+    // L931: def _enter_open(self, what: str) -> None:
     // _enter() of a file that is open: another thread may have closed it meanwhile.
     void _enter_open(str what);
 
-    // L932: def readinto(self, buffer: bytearray, /) -> int:
+    // L938: def readinto(self, buffer: bytearray, /) -> int:
     Int readinto(bytearray buffer) override;
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L938: class BufferedReader(BufferedFile):
+// L944: class BufferedReader(BufferedFile):
 // Create a new buffered reader using the given readable raw IO object.
 struct BufferedReader : BufferedFile {
     static const py::GcType gc_type;
@@ -1016,7 +1016,7 @@ struct BufferedReader : BufferedFile {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L1198: class BufferedWriter(BufferedFile):
+// L1204: class BufferedWriter(BufferedFile):
 // A buffer for a writeable sequential RawIO object.
 //
 // The constructor creates a BufferedWriter for the given writeable raw
@@ -1026,41 +1026,41 @@ struct BufferedWriter : BufferedFile {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    // L1206: def __init__(self, raw: FileIO, buffer_size: int = 131072) -> None:
+    // L1212: def __init__(self, raw: FileIO, buffer_size: int = 131072) -> None:
     void init_(FileIO* raw, Int buffer_size = 131072);
 
-    // L1212: def __enter__(self) -> "BufferedWriter":
+    // L1218: def __enter__(self) -> "BufferedWriter":
     SNK_SMALL BufferedWriter* enter_();
 
-    // L1216: def __repr__(self) -> str:
+    // L1222: def __repr__(self) -> str:
     SNK_SMALL str repr_();
 
-    // L1219: def readable(self) -> bool:
+    // L1225: def readable(self) -> bool:
     SNK_SMALL bool readable() override;
 
-    // L1222: def _settle(self) -> None:
+    // L1228: def _settle(self) -> None:
     SNK_SMALL void _settle() override;
 
-    // L1226: def write(self, data: bytes, /) -> int:
+    // L1232: def write(self, data: bytes, /) -> int:
     // Write buffer b to the IO stream.
     //
     // Return the number of bytes written, which is always
     // the length of b in bytes.
     Int write(bytes data) override;
 
-    // L1237: def seek(self, offset: int, whence: int = 0, /) -> int:
+    // L1243: def seek(self, offset: int, whence: int = 0, /) -> int:
     Int seek(Int offset, Int whence = 0) override;
 
-    // L1247: def tell(self) -> int:
+    // L1253: def tell(self) -> int:
     SNK_SMALL Int tell() override;
 
-    // L1250: def truncate(self, size: int | None = None, /) -> int:
+    // L1256: def truncate(self, size: int | None = None, /) -> int:
     Int truncate(Optional<Int> size = Optional<Int>{py::nothing}) override;
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L1257: class BufferedRandom(BufferedFile):
+// L1263: class BufferedRandom(BufferedFile):
 // A buffered interface to random access streams.
 //
 // The constructor creates a reader and writer for a seekable stream,
@@ -1111,7 +1111,7 @@ struct BufferedRandom : BufferedFile {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L1524: class BytesIO(BufferedIOBase):
+// L1530: class BytesIO(BufferedIOBase):
 // Buffered I/O implementation using an in-memory bytes buffer.
 struct BytesIO : BufferedIOBase {
     static const py::GcType gc_type;
@@ -1119,54 +1119,54 @@ struct BytesIO : BufferedIOBase {
     bytearray _bytes{};
     Int _pos{};
 
-    // L1527: def __init__(self, initial_bytes: bytes = b"") -> None:
+    // L1533: def __init__(self, initial_bytes: bytes = b"") -> None:
     SNK_SMALL void init_(bytes initial_bytes = py::bytes_literal<"">());
 
-    // L1532: def __enter__(self) -> "BytesIO":
+    // L1538: def __enter__(self) -> "BytesIO":
     SNK_SMALL BytesIO* enter_();
 
-    // L1536: def _check(self) -> None:
+    // L1542: def _check(self) -> None:
     void _check();
 
-    // L1540: def readlines(self, hint: int | None = -1, /) -> list[bytes]:
+    // L1546: def readlines(self, hint: int | None = -1, /) -> list[bytes]:
     list<bytes> readlines(Optional<Int> hint = Optional<Int>{py::some, -1}) override;
 
-    // L1549: def close(self) -> None:
+    // L1555: def close(self) -> None:
     // Disable all I/O operations.
     SNK_SMALL void close() override;
 
-    // L1554: def flush(self) -> None:
+    // L1560: def flush(self) -> None:
     // Does nothing.
     SNK_SMALL void flush() override;
 
-    // L1558: def readable(self) -> bool:
+    // L1564: def readable(self) -> bool:
     // Returns True if the IO object can be read.
     SNK_SMALL bool readable() override;
 
-    // L1563: def writable(self) -> bool:
+    // L1569: def writable(self) -> bool:
     // Returns True if the IO object can be written.
     SNK_SMALL bool writable() override;
 
-    // L1568: def seekable(self) -> bool:
+    // L1574: def seekable(self) -> bool:
     // Returns True if the IO object can be seeked.
     SNK_SMALL bool seekable() override;
 
-    // L1573: def getvalue(self) -> bytes:
+    // L1579: def getvalue(self) -> bytes:
     // Retrieve the entire contents of the BytesIO object.
     SNK_SMALL bytes getvalue();
 
-    // L1578: def read(self, size: int | None = -1, /) -> bytes:
+    // L1584: def read(self, size: int | None = -1, /) -> bytes:
     // Read at most size bytes, returned as a bytes object.
     //
     // If the size argument is negative, read until EOF is reached.
     // Return an empty bytes object at EOF.
     bytes read(Optional<Int> size = Optional<Int>{py::some, -1}) override;
 
-    // L1593: def read1(self, size: int | None = -1, /) -> bytes:
+    // L1599: def read1(self, size: int | None = -1, /) -> bytes:
     // Read at most size bytes, returned as a bytes object.
     SNK_SMALL bytes read1(Optional<Int> size = Optional<Int>{py::some, -1}) override;
 
-    // L1597: def readline(self, size: int | None = -1, /) -> bytes:
+    // L1603: def readline(self, size: int | None = -1, /) -> bytes:
     // Next line from the file, as a bytes object.
     //
     // Retain newline.  A non-negative size argument limits the maximum
@@ -1174,13 +1174,13 @@ struct BytesIO : BufferedIOBase {
     // Return an empty bytes object at EOF.
     bytes readline(Optional<Int> size = Optional<Int>{py::some, -1}) override;
 
-    // L1617: def write(self, data: bytes, /) -> int:
+    // L1623: def write(self, data: bytes, /) -> int:
     // Write bytes to file.
     //
     // Return the number of bytes written.
     Int write(bytes data) override;
 
-    // L1636: def seek(self, offset: int, whence: int = 0, /) -> int:
+    // L1642: def seek(self, offset: int, whence: int = 0, /) -> int:
     // Change stream position.
     //
     // Seek to byte offset pos relative to position indicated by whence:
@@ -1190,11 +1190,11 @@ struct BytesIO : BufferedIOBase {
     // Returns the new absolute position.
     Int seek(Int offset, Int whence = 0) override;
 
-    // L1658: def tell(self) -> int:
+    // L1664: def tell(self) -> int:
     // Current file position, an integer.
     SNK_SMALL Int tell() override;
 
-    // L1663: def truncate(self, size: int | None = None, /) -> int:
+    // L1669: def truncate(self, size: int | None = None, /) -> int:
     // Truncate the file to at most size bytes.
     //
     // Size defaults to the current file position, as returned by tell().
@@ -1204,7 +1204,7 @@ struct BytesIO : BufferedIOBase {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L1715: class TextIOBase(IOBase):
+// L1721: class TextIOBase(IOBase):
 // Base class for text I/O.
 //
 // This class provides a character and line based interface to stream
@@ -1255,7 +1255,7 @@ struct TextIOBase : IOBase {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L1901: class TextIOWrapper(TextIOBase):
+// L1907: class TextIOWrapper(TextIOBase):
 // Character and line based layer over a BufferedIOBase object, buffer.
 //
 // encoding gives the name of the encoding that the stream will be
@@ -1312,6 +1312,7 @@ struct TextIOWrapper : TextIOBase {
     bool _telling{};
     bool _starting{};
     bool _mark_due{};
+    py::member<BufferedWriter> _direct{};
 
     // (object.__str__: its __repr__)
     str str_();
@@ -1401,7 +1402,7 @@ struct TextIOWrapper : TextIOBase {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L2428: class StringIO(TextIOBase):
+// L2443: class StringIO(TextIOBase):
 // Text I/O implementation using an in-memory buffer.
 //
 // The initial_value argument sets the value of object.  The newline
@@ -1420,46 +1421,46 @@ struct StringIO : TextIOBase {
     Int _kept{};
     Int _redirects{};
 
-    // L2437: def __init__(self, initial_value: str | None = "", newline: str | None = "\n") ->
+    // L2452: def __init__(self, initial_value: str | None = "", newline: str | None = "\n") ->
     //         None:
     void init_(Optional<str> initial_value = Optional<str>{py::some, ""},
             Optional<str> newline = Optional<str>{py::some, "\n"});
 
-    // L2454: def __enter__(self) -> "StringIO":
+    // L2469: def __enter__(self) -> "StringIO":
     SNK_SMALL StringIO* enter_();
 
-    // L2458: def _check_closed(self) -> None:
+    // L2473: def _check_closed(self) -> None:
     void _check_closed() override;
 
-    // L2464: def _snk_redirect(self, which: int, on: bool, /) -> None:
+    // L2479: def _snk_redirect(self, which: int, on: bool, /) -> None:
     // contextlib.redirect_stdout (which = 1) or redirect_stderr (2) to this object begins, or ends.
     void _snk_redirect(Int which, bool on);
 
-    // L2484: def _take_kept(self) -> None:
+    // L2499: def _take_kept(self) -> None:
     void _take_kept();
 
-    // L2492: def _join(self) -> None:
+    // L2507: def _join(self) -> None:
     SNK_SMALL void _join();
 
-    // L2498: def line_buffering(self) -> bool:
+    // L2513: def line_buffering(self) -> bool:
     SNK_SMALL bool line_buffering();
 
-    // L2503: def newlines(self) -> str | None:
+    // L2518: def newlines(self) -> str | None:
     SNK_SMALL Optional<str> newlines();
 
-    // L2507: def readable(self) -> bool:
+    // L2522: def readable(self) -> bool:
     // Returns True if the IO object can be read.
     SNK_SMALL bool readable() override;
 
-    // L2512: def writable(self) -> bool:
+    // L2527: def writable(self) -> bool:
     // Returns True if the IO object can be written.
     SNK_SMALL bool writable() override;
 
-    // L2517: def seekable(self) -> bool:
+    // L2532: def seekable(self) -> bool:
     // Returns True if the IO object can be seeked.
     SNK_SMALL bool seekable() override;
 
-    // L2522: def close(self) -> None:
+    // L2537: def close(self) -> None:
     // Close the IO object.
     //
     // Attempting any further operation after the object is closed
@@ -1468,24 +1469,24 @@ struct StringIO : TextIOBase {
     // This method has no effect if the file is already closed.
     SNK_SMALL void close() override;
 
-    // L2534: def getvalue(self) -> str:
+    // L2549: def getvalue(self) -> str:
     // Retrieve the entire contents of the object.
     SNK_SMALL str getvalue();
 
-    // L2540: def read(self, size: int | None = -1, /) -> str:
+    // L2555: def read(self, size: int | None = -1, /) -> str:
     str read(Optional<Int> size = Optional<Int>{py::some, -1}) override;
 
-    // L2547: def readline(self, size: int = -1, /) -> str:
+    // L2562: def readline(self, size: int = -1, /) -> str:
     str readline(Int size = -1) override;
 
-    // L2566: def write(self, s: str, /) -> int:
+    // L2581: def write(self, s: str, /) -> int:
     Int write(str s) override;
 
-    // L2591: def tell(self) -> int:
+    // L2606: def tell(self) -> int:
     // Tell the current file position.
     SNK_SMALL Int tell() override;
 
-    // L2596: def seek(self, pos: int, whence: int = 0, /) -> int:
+    // L2611: def seek(self, pos: int, whence: int = 0, /) -> int:
     // Change stream position.
     //
     // Seek to character offset pos relative to position indicated by whence:
@@ -1495,7 +1496,7 @@ struct StringIO : TextIOBase {
     // Returns the new absolute position.
     Int seek(Int pos, Int whence = 0) override;
 
-    // L2618: def truncate(self, pos: int | None = None, /) -> int:
+    // L2633: def truncate(self, pos: int | None = None, /) -> int:
     // Truncate size to pos.
     //
     // The pos argument defaults to the current file position, as
@@ -1510,32 +1511,32 @@ struct StringIO : TextIOBase {
 
 namespace snk::io {
 
-// L2655: class _Standard(BufferedIOBase):
+// L2670: class _Standard(BufferedIOBase):
 // What sys.stdout and sys.stderr write to: the runtime's output, as print() does.
 struct Standard_ : BufferedIOBase {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int _which{};
 
-    // L2658: def __init__(self, which: int) -> None:
+    // L2673: def __init__(self, which: int) -> None:
     SNK_SMALL void init_(Int which);
 
-    // L2663: def name(self) -> str:
+    // L2678: def name(self) -> str:
     SNK_SMALL str name();
 
-    // L2666: def fileno(self) -> int:
+    // L2681: def fileno(self) -> int:
     SNK_SMALL Int fileno() override;
 
-    // L2669: def isatty(self) -> bool:
+    // L2684: def isatty(self) -> bool:
     SNK_SMALL bool isatty() override;
 
-    // L2672: def writable(self) -> bool:
+    // L2687: def writable(self) -> bool:
     SNK_SMALL bool writable() override;
 
-    // L2675: def write(self, data: bytes, /) -> int:
+    // L2690: def write(self, data: bytes, /) -> int:
     Int write(bytes data) override;
 
-    // L2682: def flush(self) -> None:
+    // L2697: def flush(self) -> None:
     void flush() override;
 
     void trace_fields(py::Tracer& t) const;
@@ -1551,7 +1552,7 @@ inline TextIOWrapper* _stderr{};
 inline TextIOBase* _stdout_now{};
 inline TextIOBase* _stderr_now{};
 
-// L293: def __iter__(self) -> Iterator[bytes]:
+// L299: def __iter__(self) -> Iterator[bytes]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct BinaryBase_ZuZuZuiter_Zu final : Generator<bytes, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -1577,7 +1578,7 @@ struct BinaryBase_ZuZuZuiter_Zu final : Generator<bytes, py::NoneType, py::NoneT
     void trace_fields(py::Tracer& t) const;
 };
 
-// L309: def _snk_then_close_first(self) -> Iterator[bytes]:
+// L315: def _snk_then_close_first(self) -> Iterator[bytes]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct BinaryBase_ZuZusnk_then_close_first final : Generator<bytes, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -1602,7 +1603,7 @@ struct BinaryBase_ZuZusnk_then_close_first final : Generator<bytes, py::NoneType
     void trace_fields(py::Tracer& t) const;
 };
 
-// L323: def _snk_then_close_iterate(self) -> Iterator[bytes]:
+// L329: def _snk_then_close_iterate(self) -> Iterator[bytes]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct BinaryBase_ZuZusnk_then_close_iterate final : Generator<bytes, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -1621,7 +1622,7 @@ struct BinaryBase_ZuZusnk_then_close_iterate final : Generator<bytes, py::NoneTy
 
     explicit BinaryBase_ZuZusnk_then_close_iterate(BinaryBase_* self);
 
-    // L324: try (finally): the body, to its next yield (false when it ends)
+    // L330: try (finally): the body, to its next yield (false when it ends)
     bool body_1(bytes& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -1640,7 +1641,7 @@ struct BinaryBase_ZuZusnk_then_close_iterate final : Generator<bytes, py::NoneTy
     void trace_fields(py::Tracer& t) const;
 };
 
-// L301: def __next__(self) -> bytes:
+// L307: def __next__(self) -> bytes:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct BinaryBase_ZuZusnk_iterate final : Generator<bytes, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -1666,7 +1667,7 @@ struct BinaryBase_ZuZusnk_iterate final : Generator<bytes, py::NoneType, py::Non
     void trace_fields(py::Tracer& t) const;
 };
 
-// L959: def __iter__(self) -> Iterator[bytes]:
+// L965: def __iter__(self) -> Iterator[bytes]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct BufferedReader_ZuZuiter_Zu final : Generator<bytes, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -1693,7 +1694,7 @@ struct BufferedReader_ZuZuiter_Zu final : Generator<bytes, py::NoneType, py::Non
     void trace_fields(py::Tracer& t) const;
 };
 
-// L1286: def __iter__(self) -> Iterator[bytes]:
+// L1292: def __iter__(self) -> Iterator[bytes]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct BufferedRandom_ZuZuiter_Zu final : Generator<bytes, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -1719,7 +1720,7 @@ struct BufferedRandom_ZuZuiter_Zu final : Generator<bytes, py::NoneType, py::Non
     void trace_fields(py::Tracer& t) const;
 };
 
-// L1790: def __iter__(self) -> Iterator[str]:
+// L1796: def __iter__(self) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct TextIOBase_ZuZuiter_Zu final : Generator<str, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -1745,7 +1746,7 @@ struct TextIOBase_ZuZuiter_Zu final : Generator<str, py::NoneType, py::NoneType>
     void trace_fields(py::Tracer& t) const;
 };
 
-// L1806: def _snk_then_close_first(self) -> Iterator[str]:
+// L1812: def _snk_then_close_first(self) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct TextIOBase_Zusnk_then_close_first final : Generator<str, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -1770,7 +1771,7 @@ struct TextIOBase_Zusnk_then_close_first final : Generator<str, py::NoneType, py
     void trace_fields(py::Tracer& t) const;
 };
 
-// L1820: def _snk_then_close_iterate(self) -> Iterator[str]:
+// L1826: def _snk_then_close_iterate(self) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct TextIOBase_Zusnk_then_close_iterate final : Generator<str, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -1789,7 +1790,7 @@ struct TextIOBase_Zusnk_then_close_iterate final : Generator<str, py::NoneType, 
 
     explicit TextIOBase_Zusnk_then_close_iterate(TextIOBase* self);
 
-    // L1821: try (finally): the body, to its next yield (false when it ends)
+    // L1827: try (finally): the body, to its next yield (false when it ends)
     bool body_1(str& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -1808,7 +1809,7 @@ struct TextIOBase_Zusnk_then_close_iterate final : Generator<str, py::NoneType, 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L1798: def __next__(self) -> str:
+// L1804: def __next__(self) -> str:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct TextIOBase_Zusnk_iterate final : Generator<str, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -1834,7 +1835,7 @@ struct TextIOBase_Zusnk_iterate final : Generator<str, py::NoneType, py::NoneTyp
     void trace_fields(py::Tracer& t) const;
 };
 
-// L2261: def __iter__(self) -> Iterator[str]:
+// L2271: def __iter__(self) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct TextIOWrapper_ZuZuiter_Zu final : Generator<str, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -1862,7 +1863,7 @@ struct TextIOWrapper_ZuZuiter_Zu final : Generator<str, py::NoneType, py::NoneTy
     void trace_fields(py::Tracer& t) const;
 };
 
-// L2281: def __next__(self) -> str:
+// L2291: def __next__(self) -> str:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct TextIOWrapper_Zusnk_iterate final : Generator<str, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -1901,77 +1902,82 @@ SNK_SMALL bytes _room(Int n);
 // The memory of a bytes that nothing refers to any more, for the next one of its size.
 SNK_SMALL void _give_back(bytes data);
 
-// L75: def _request_collection() -> None:
+// L75: def _ascii_of(text: str, /) -> Annotated[ffi.CData, "char *"] | None:
+// The characters of an ASCII str, for a C function that reads them; None for any other (and on the
+//         register VM).
+SNK_SMALL py::ffi::CData* _ascii_of(str text);
+
+// L81: def _request_collection() -> None:
 // A whole collection at the program's next safe point.
 SNK_SMALL void _request_collection();
 
-// L81: def _claim(file: IOBase) -> bool:
+// L87: def _claim(file: IOBase) -> bool:
 // The file for this thread alone, once no other has it; False where this one has it already.
 SNK_SMALL bool _claim(IOBase* file);
 
-// L87: def _leave(file: IOBase) -> None:
+// L93: def _leave(file: IOBase) -> None:
 SNK_SMALL void snk_u_Zuleave(IOBase* file);
 
-// L93: def _claim_now(file: IOBase) -> bool:
+// L99: def _claim_now(file: IOBase) -> bool:
 SNK_SMALL bool _claim_now(IOBase* file);
 
-// L97: def _leave_now(file: IOBase) -> None:
+// L103: def _leave_now(file: IOBase) -> None:
 SNK_SMALL void _leave_now(IOBase* file);
 
-// L412: def _open_path(path: str, flags: int, closefd: bool) -> tuple[int, int]:
+// L418: def _open_path(path: str, flags: int, closefd: bool) -> tuple[int, int]:
 // The descriptor, and what sys_look says of it
 std::pair<Int, Int> _open_path(str path, Int flags, bool closefd);
 
-// L430: def _checked_descriptor(fd: int) -> tuple[int, int]:
+// L436: def _checked_descriptor(fd: int) -> tuple[int, int]:
 std::pair<Int, Int> _checked_descriptor(Int fd);
 
-// L439: def _name_of(file: str | PathLike | int) -> str | int:
+// L445: def _name_of(file: str | PathLike | int) -> str | int:
 SNK_SMALL std::variant<Int, str> _name_of(
         std::variant<::snk::snakehead_files::PathLike*, Int, str> file);
 
-// L1681: def _codec_kind(encoding: str) -> int:
+// L1687: def _codec_kind(encoding: str) -> int:
 // How a file's text is cut into characters: 0 utf-8, 1 utf-8 with a mark at its start
 // (utf-8-sig), 2 a byte a character. A LookupError for an encoding there is none of.
 SNK_SMALL Int _codec_kind(str encoding);
 
-// L1694: def _open_kept_output() -> int:
+// L1700: def _open_kept_output() -> int:
 SNK_SMALL Int _open_kept_output();
 
-// L1698: def _close_kept_output(number: int, /) -> None:
+// L1704: def _close_kept_output(number: int, /) -> None:
 SNK_SMALL void _close_kept_output(Int number);
 
-// L1702: def _take_kept_output(number: int, /) -> str:
+// L1708: def _take_kept_output(number: int, /) -> str:
 SNK_SMALL str _take_kept_output(Int number);
 
-// L1706: def _push_output(which: int, to: int, /) -> None:
+// L1712: def _push_output(which: int, to: int, /) -> None:
 // What goes to the output `which` (1 or 2) is kept under the number, or goes to the other output
 //         (-1 or -2).
 SNK_SMALL void _push_output(Int which, Int to);
 
-// L1712: def _pop_output(which: int, to: int, /) -> None:
+// L1718: def _pop_output(which: int, to: int, /) -> None:
 SNK_SMALL void _pop_output(Int which, Int to);
 
-// L1873: def _line_ends(text: str) -> int:
+// L1879: def _line_ends(text: str) -> int:
 Int _line_ends(str text);
 
-// L1886: def _shown_line_ends(seen: int) -> str | None:
+// L1892: def _shown_line_ends(seen: int) -> str | None:
 Optional<str> _shown_line_ends(Int seen);
 
-// L1896: def _check_newline(newline: str | None) -> None:
+// L1902: def _check_newline(newline: str | None) -> None:
 void _check_newline(Optional<str> newline);
 
-// L2640: def _write_output(which: int, data: bytes, /) -> int:
+// L2655: def _write_output(which: int, data: bytes, /) -> int:
 // Bytes to the output print() writes to (1) or the errors' (2), after what was printed.
 SNK_SMALL Int _write_output(Int which, bytes data);
 
-// L2646: def _flush_output(which: int, /) -> int:
+// L2661: def _flush_output(which: int, /) -> int:
 SNK_SMALL Int _flush_output(Int which);
 
-// L2650: def _output_lines(which: int, on: bool, /) -> None:
+// L2665: def _output_lines(which: int, on: bool, /) -> None:
 // Whether what is printed goes out at the end of each line.
 SNK_SMALL void _output_lines(Int which, bool on);
 
-// L2694: def _ignored(file: str, e: OSError) -> None:
+// L2709: def _ignored(file: str, e: OSError) -> None:
 // The end of a file without a name after its one write: an error of what still waited is told, as
 //         CPython's
 // finalizer tells it, not raised.
@@ -1981,11 +1987,11 @@ void _ignored(str file, OSError* e);
 
 export namespace snk::io {
 
-// L2715: def _sys_stdout() -> TextIOWrapper:
+// L2730: def _sys_stdout() -> TextIOWrapper:
 // sys.stdout
 SNK_SMALL TextIOWrapper* _sys_stdout();
 
-// L2728: def _sys_stderr() -> TextIOWrapper:
+// L2743: def _sys_stderr() -> TextIOWrapper:
 // sys.stderr
 SNK_SMALL TextIOWrapper* _sys_stderr();
 
@@ -1993,14 +1999,14 @@ SNK_SMALL TextIOWrapper* _sys_stderr();
 
 namespace snk::io {
 
-// L2818: def _buffered(raw: FileIO, mode: str, buffering: int) -> BufferedIOBase:
+// L2833: def _buffered(raw: FileIO, mode: str, buffering: int) -> BufferedIOBase:
 BufferedIOBase* _buffered(FileIO* raw, str mode, Int buffering);
 
 }  // namespace snk::io
 
 export namespace snk::io {
 
-// L2844: def open_as(file: str | PathLike | int, mode: str, buffering: int, encoding: str | None,
+// L2859: def open_as(file: str | PathLike | int, mode: str, buffering: int, encoding: str | None,
 //         errors: str | None, newline: str | None, closefd: bool) -> TextIOWrapper | FileIO |
 //         BufferedReader | BufferedWriter | BufferedRandom:
 // open() with a mode that is not known here (pathlib's).
@@ -2008,7 +2014,7 @@ std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*, TextIOW
         std::variant<::snk::snakehead_files::PathLike*, Int, str> file, str mode, Int buffering,
         Optional<str> encoding, Optional<str> errors, Optional<str> newline, bool closefd);
 
-// L2883: def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None =
+// L2898: def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None =
 //         None, errors: str | None = None, newline: str | None = None) -> TextIOWrapper | FileIO |
 //         BufferedReader | BufferedWriter | BufferedRandom:
 // open() of dynamic code, whose path and mode are Anys (Check.overload_call).
@@ -2018,7 +2024,7 @@ SNK_SMALL std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO
         Optional<str> errors = Optional<str>{py::nothing},
         Optional<str> newline = Optional<str>{py::nothing});
 
-// L2910: def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str |
+// L2925: def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str |
 //         None = None, errors: str | None = None, newline: str | None = None, closefd: bool = True)
 //         -> TextIOWrapper | FileIO | BufferedReader | BufferedWriter | BufferedRandom:
 // Open file and return a stream.  Raise OSError upon failure.

@@ -86,7 +86,7 @@ void snk_h_top()
     static constinit const py::dyn::Site site_last_1{"last"};
             SNK_ROOTS((Any) compile_1, (H*) h_1, (Any) val, (::snk::_dyn_slice::slice*) slice_1,
                     (Any) tmp_1, (Any) held15, (Any) held15_2);
-    ::snk::_dyn_slice::snk_h_init();  SNK_GC();
+    ::snk::_dyn_slice::snk_h_init();  SNK_CHECK_GC(3);
     ::snk::re::snk_h_init();
     ::snk::_dyn_re::snk_h_init();  SNK_CHECK(3);
     // L4: R = re.compile("[a]")
@@ -102,9 +102,8 @@ void snk_h_top()
     dynamic_slices_unreached::h->add(py::box(str("c")), dict<str, Any>());  SNK_CHECK_GC(15);
     Any val = py::box(Int(3));  SNK_KEEP(val); SNK_GC();
     ::snk::_dyn_slice::slice* slice_1 =
-            py::init_rooted(py::make<::snk::_dyn_slice::slice>(),
-            tuple_of<Any>{py::box(Int(1)), py::box(Int(2)), Any()});
-            SNK_KEEP(slice_1); SNK_CHECK_GC(15);
+            py::init_rooted(py::make<::snk::_dyn_slice::slice>(), py::box(Int(1)), py::box(Int(2)),
+            Any(), tuple_of<Any>());  SNK_KEEP(slice_1); SNK_CHECK_GC(15);
     Any tmp_1 = py::box(slice_1);  SNK_KEEP(tmp_1); SNK_DROP(slice_1); SNK_CHECK_GC(15);
     dynamic_slices_unreached::h->snk_u_ZuZusetitem_Zu(tmp_1, val);
             SNK_DROP(tmp_1, val); SNK_CHECK(15);

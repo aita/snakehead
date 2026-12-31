@@ -1,0 +1,9 @@
+snakehead-interface 1
+module statistics (../../stdlib/statistics.py)
+imports math random
+class StatisticsError(ValueError): heap
+def _counted[T](data: Iterator[T]) -> tuple[list[T], list[int]]: may raise ValueError, IndexError; may allocate
+def mode[T](data: Iterator[T]) -> T: may raise ValueError, IndexError, statistics.StatisticsError; may allocate
+def multimode[T](data: Iterator[T]) -> list[T]: may raise ValueError, IndexError; may allocate
+def $init() -> None: may raise ValueError, IndexError, OverflowError; may allocate
+cpp-interface b40c4ae56980094c56499889e8960a41

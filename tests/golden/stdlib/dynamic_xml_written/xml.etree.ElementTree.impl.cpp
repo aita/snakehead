@@ -7991,7 +7991,7 @@ void snk_h_top()
     ::snk::xml::etree::ElementTree::VERSION = py::stored_global<Any>(py::box(str("1.3.0")));
     ::snk::re::snk_h_init();
 
-    ::snk::_dyn_slice::snk_h_init();
+    ::snk::_dyn_slice::snk_h_init();  SNK_CHECK(111);
     ::snk::_dyn_xml::snk_h_init();
     ::snk::_snakehead_xml::snk_h_init();  SNK_CHECK(113);
 
