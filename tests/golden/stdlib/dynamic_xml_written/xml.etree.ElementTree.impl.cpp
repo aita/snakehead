@@ -6664,10 +6664,9 @@ void indent(Any tree, Any space, Any level)
 {
     SNK_LIB_FRAME(void);
 
-    py::Cell<fn<void(Any, Any)>>* _indent_children = py::make<py::Cell<fn<void(Any, Any)>>>();
     Any indentations = py::dyn::unbound();
-            SNK_ROOTS_IN(py::ctx(), tree, space, level, _indent_children, indentations, (str) tmp_3,
-                    (Int) tmp_4, (Any) snk_u, (Any) tmp_5);
+            SNK_ROOTS_IN(py::ctx(), tree, space, level, indentations, (str) tmp_3, (Int) tmp_4,
+                    (Any) snk_u, (Any) tmp_5, (py::Cell<fn<void(Any, Any)>>*) _indent_children);
     if (py::any_is_object<ElementTree>(tree)) {
         // L1231: tree = tree.getroot()
         ElementTree* tmp_1 = py::unbox_object<ElementTree>(tree, nullptr);  SNK_CHECK(1231);
@@ -6694,6 +6693,8 @@ void indent(Any tree, Any space, Any level)
     Any tmp_5 = py::dyn::mul(level, space);  SNK_KEEP(tmp_5); SNK_CHECK(1238);
     Any tmp_6 = py::dyn::add(snk_u, tmp_5);  SNK_CHECK(1238);
     indentations = py::box(list<Any>{tmp_6});  SNK_KEEP(indentations);
+    py::Cell<fn<void(Any, Any)>>* _indent_children = py::make<py::Cell<fn<void(Any, Any)>>>();
+            SNK_KEEP(_indent_children);
 
     _indent_children->value = py::stored<fn<void(Any, Any)>>(_indent_children,
             _indent_children_closure_9{indentations, space, _indent_children});

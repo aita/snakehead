@@ -173,9 +173,9 @@ Int outer(Int n)
 {
     SNK_DEF("outer", 60, Int);
 
-    py::Cell<Int>* acc = py::make<py::Cell<Int>>();
     py::stack<py::fn_object<fn<Int(Int)>, inner_closure_3>> inner_frame;
-    acc->value = 0;  SNK_ROOTS(acc, inner_frame, (py::shadow::ErasedWide) held, (Int) i);
+    py::Cell<Int>* acc = py::make<py::Cell<Int>>();
+    acc->value = 0;  SNK_ROOTS(inner_frame, acc, (py::shadow::ErasedWide) held, (Int) i);
 
     fn<Int(Int)> inner = py::in_frame(inner_frame.make(inner_closure_3{acc, n}));
 

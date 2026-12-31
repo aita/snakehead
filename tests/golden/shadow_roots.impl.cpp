@@ -734,12 +734,12 @@ str closure()
     SNK_DEF("closure", 255, str);
 
     std::uint64_t out_room = 0;
-    py::Cell<list<str>>* q = py::make<py::Cell<list<str>>>();
     py::stack<py::fn_object<fn<void()>, swap_closure_0>> swap_frame;
-            SNK_ROOTS(q, (py::stack<py::fn_object<fn<void()>, swap_closure_0>>) swap_frame,
-                    (str) out_, (py::shadow::ErasedWide) held, (str) e);
+            SNK_ROOTS((py::stack<py::fn_object<fn<void()>, swap_closure_0>>) swap_frame,
+                    (py::Cell<list<str>>*) q, (str) out_, (py::shadow::ErasedWide) held, (str) e);
     // L256: q = fresh(10)
     list<str> fresh_1 = shadow_roots::fresh(10);  SNK_CHECK(256);
+    py::Cell<list<str>>* q = py::make<py::Cell<list<str>>>();  SNK_KEEP(q);
     q->value = py::stored<list<str>>(q, fresh_1);  SNK_CHECK(256); SNK_KEEP(swap_frame);
 
     fn<void()> swap = py::in_frame(swap_frame.make(swap_closure_0{q}));

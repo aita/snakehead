@@ -131,8 +131,8 @@ f 122 156 59 churn
 168 75 return big - BIG + old.whole()
 f 159 170 70 step
 173 66 def counter(start: int) -> Callable[[], int]:
-179 67 big = BIG + start
-182 68 node = pair(start)
+178 67 big = BIG + start
+181 68 node = pair(start)
 185 70 def step() -> int:
 187 77 return step
 f 174 188 66 counter

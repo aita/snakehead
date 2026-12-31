@@ -6452,9 +6452,6 @@ Any ArgumentParser::_parse_known_args(Any arg_strings_arg, Any namespace_, Any i
 
     py::Cell<Any>* arg_strings = py::make<py::Cell<Any>>();
     arg_strings->value = py::shaded(arg_strings_arg);
-    py::Cell<Any>* arg_strings_pattern = py::make<py::Cell<Any>>();
-    py::Cell<Any>* extras = py::make<py::Cell<Any>>();
-    py::Cell<Any>* extras_pattern = py::make<py::Cell<Any>>();
     static constinit const py::dyn::Site site_group_actions_1{"_group_actions"};
     static constinit const py::dyn::Site site_group_actions_2{"_group_actions"};
     static constinit const py::dyn::Site site_setdefault_1{"setdefault"};
@@ -6504,12 +6501,15 @@ Any ArgumentParser::_parse_known_args(Any arg_strings_arg, Any namespace_, Any i
     Any arg_string = py::dyn::unbound();
     Any option_tuples = py::dyn::unbound();
     Any pattern = py::dyn::unbound();
+    py::Cell<Any>* arg_strings_pattern = py::make<py::Cell<Any>>();
     arg_strings_pattern->value = py::stored<Any>(arg_strings_pattern, py::dyn::unbound());
     Any seen_actions = py::dyn::unbound();
     Any seen_non_default_actions = py::dyn::unbound();
     Any warned = py::dyn::unbound();
     Any positionals = py::dyn::unbound();
+    py::Cell<Any>* extras = py::make<py::Cell<Any>>();
     extras->value = py::stored<Any>(extras, py::dyn::unbound());
+    py::Cell<Any>* extras_pattern = py::make<py::Cell<Any>>();
     extras_pattern->value = py::stored<Any>(extras_pattern, py::dyn::unbound());
     Any start_index = py::dyn::unbound();
     Any max_option_string_index = py::dyn::unbound();
@@ -6528,8 +6528,7 @@ Any ArgumentParser::_parse_known_args(Any arg_strings_arg, Any namespace_, Any i
     SNK_REQUIRE(py::field_set_ok(this, &ArgumentParser::fields_set_, 4, "fromfile_prefix_chars"),
             2018);
             SNK_ROOTS_GROUPS_IN(py::ctx(),
-                    (this, namespace_, intermixed, arg_strings, arg_strings_pattern, extras,
-                    extras_pattern,
+                    (this, namespace_, intermixed, arg_strings,
                     (
                     py::stack<py::fn_object<fn<void(Any, Any, Any)>,
                     take_action_closure_4>>) take_action_frame,
@@ -6541,12 +6540,13 @@ Any ArgumentParser::_parse_known_args(Any arg_strings_arg, Any namespace_, Any i
                     consume_positionals_closure_6>>) consume_positionals_frame, action_conflicts,
                     mutex_group, group_actions, i, mutex_action, conflicts, option_string_indices,
                     arg_string_pattern_parts, arg_strings_iter, arg_string, option_tuples, pattern,
-                    seen_actions, seen_non_default_actions, warned, positionals, start_index,
-                    max_option_string_index, next_option_string_index, positionals_end_index,
-                    strings, stop_index, c, required_actions, action, group, names, msg,
-                    (Any) _dyn_mutex_group_2024_8, (py::dyn::Loop) loop_1, (Int) count2026_35,
-                    (Any) counted2026_35, (py::dyn::Loop) loop_2, (Any) tmp_2, (Any) tmp_4,
-                    (Any) tmp_5, (Int) count2037_29, (Any) counted2037_29, (py::dyn::Loop) loop_3,
+                    arg_strings_pattern, seen_actions, seen_non_default_actions, warned,
+                    positionals, extras, extras_pattern, start_index, max_option_string_index,
+                    next_option_string_index, positionals_end_index, strings, stop_index, c,
+                    required_actions, action, group, names, msg, (Any) _dyn_mutex_group_2024_8,
+                    (py::dyn::Loop) loop_1, (Int) count2026_35, (Any) counted2026_35,
+                    (py::dyn::Loop) loop_2, (Any) tmp_2, (Any) tmp_4, (Any) tmp_5,
+                    (Int) count2037_29, (Any) counted2037_29, (py::dyn::Loop) loop_3,
                     (Any) _dyn_arg_string_2042_16, (py::dyn::Loop) loop_4, (Any) _join_1,
                     (Any) tmp_16, (Any) tmp_19, (Any) tmp_21, (Any) tmp_23, (Int) tmp_25,
                     (Int) tmp_26, (list<Any>) comp, (Any) item2270_33, (py::dyn::Loop) loop_5,

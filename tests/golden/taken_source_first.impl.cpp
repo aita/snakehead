@@ -67,14 +67,12 @@ void main()
 {
     SNK_DEF("main", 23, void);
 
-    py::Cell<list<Int>>* ys = py::make<py::Cell<list<Int>>>();
     py::stack<H> h_obj;
     py::stack<H> h_obj_1;
     py::stack<H> h_obj_2;
     py::stack<H> h_obj_3;
     py::stack<py::fn_object<fn<Int()>, put_closure_2>> put_frame;
-            SNK_ROOTS(ys, h_obj, (py::stack<H>) h_obj_1, (py::stack<H>) h_obj_2,
-                    (py::stack<H>) h_obj_3,
+            SNK_ROOTS(h_obj, (py::stack<H>) h_obj_1, (py::stack<H>) h_obj_2, (py::stack<H>) h_obj_3,
                     (py::stack<py::fn_object<fn<Int()>, put_closure_2>>) put_frame, (H*) h,
                     (list<Int>) taken25_26, (Int) max_of_comp, (Iterator<Int>*) taken28_17,
                     (list<Int>) comp, (Int) elt, (Iterator<Int>*) generator_1,
@@ -183,12 +181,13 @@ void main()
     comp_3.sort(arg1_of_comp_5);  SNK_GC();
     list<Int> taken_items32_10 = comp_3;  SNK_DROP(comp_3);
     py::print(taken_items32_10);  SNK_CHECK_GC(32);
+    py::Cell<list<Int>>* ys = py::make<py::Cell<list<Int>>>();
     ys->value = py::stored<list<Int>>(ys, list<Int>{1, 2});  SNK_KEEP(put_frame);
 
     fn<Int()> put = py::in_frame(put_frame.make(put_closure_2{ys}));
 
     // L40: print(sum((y for y in ys), put()))
-    list<Int> taken40_26 = ys->value;  SNK_KEEP(taken40_26); SNK_DROP(ys);
+    list<Int> taken40_26 = ys->value;  SNK_KEEP(taken40_26);
 
     Int result_1 = put();  SNK_CHECK(40); SNK_GC_WITH(result_1);
     Int arg1_of_comp_6 = result_1;

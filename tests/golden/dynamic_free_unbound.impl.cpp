@@ -43,10 +43,10 @@ void f(Int c)
 {
     SNK_DEF("f", 2, void);
 
-    py::Cell<Any>* e = py::make<py::Cell<Any>>();
     py::stack<py::fn_object<fn<Any()>, rd_closure_0>> rd_frame;
+    py::Cell<Any>* e = py::make<py::Cell<Any>>();
     e->value = py::stored<Any>(e, py::dyn::unbound());
-            SNK_ROOTS(c, e, rd_frame, (str) print_arg0, (str) print_arg0_2, (Any) result_3,
+            SNK_ROOTS(c, rd_frame, e, (str) print_arg0, (str) print_arg0_2, (Any) result_3,
                     (Any) result_4);
     fn<Any()> rd = py::in_frame(rd_frame.make(rd_closure_0{e}));
 
@@ -97,11 +97,11 @@ void g()
 {
     SNK_DEF("g", 24, void);
 
-    py::Cell<Any>* e = py::make<py::Cell<Any>>();
     py::stack<py::fn_object<fn<Any()>, up_closure_2>> up_frame;
+    py::Cell<Any>* e = py::make<py::Cell<Any>>();
     e->value = py::stored<Any>(e, py::dyn::unbound());
     e->value = py::stored<Any>(e, py::box(Int(1)));  SNK_GC_WITH(e);
-            SNK_ROOTS(e, up_frame, (str) print_arg0, (list<Any>) comp, (str) print_arg0_2);
+            SNK_ROOTS(up_frame, e, (str) print_arg0, (list<Any>) comp, (str) print_arg0_2);
 
     fn<Any()> up = py::in_frame(up_frame.make(up_closure_2{e}));
 
@@ -157,10 +157,10 @@ void h()
 {
     SNK_DEF("h", 48, void);
 
-    py::Cell<Any>* e = py::make<py::Cell<Any>>();
     py::stack<py::fn_object<fn<Any()>, rd_closure_3>> rd_frame;
+    py::Cell<Any>* e = py::make<py::Cell<Any>>();
     e->value = py::stored<Any>(e, py::dyn::unbound());
-    e->value = py::stored<Any>(e, py::box(Int(5)));  SNK_GC_WITH(e);  SNK_ROOTS(e, rd_frame);
+    e->value = py::stored<Any>(e, py::box(Int(5)));  SNK_GC_WITH(e);  SNK_ROOTS(rd_frame, e);
 
     fn<Any()> rd = py::in_frame(rd_frame.make(rd_closure_3{e}));
 

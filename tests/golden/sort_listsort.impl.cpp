@@ -352,7 +352,6 @@ void big_cases()
 {
     SNK_DEF("big_cases", 103, void);
 
-    py::Cell<list<double>>* xs = py::make<py::Cell<list<double>>>();
     list<Int> sizes = [] {
         static constexpr std::int32_t snk_rows_[] = {
             0,
@@ -381,10 +380,11 @@ void big_cases()
         };
         return py::of_rows<list<Int>>(snk_rows_);
     }();
+    py::Cell<list<double>>* xs = py::make<py::Cell<list<double>>>();
     {
         auto&& held = list<str>{"random", "dups", "sorted", "reversed", "sawtooth", "nan",
                 "nan_dups"};
-                SNK_ROOTS(xs, sizes, (py::shadow::ErasedWide) held, (str) kind, (list<Int>) row,
+                SNK_ROOTS(sizes, xs, (py::shadow::ErasedWide) held, (str) kind, (list<Int>) row,
                         (Int) n, (list<Int>) idx, (list<double>) ys);
                 SNK_KEEP(held);
         for (str kind : held) {  SNK_KEEP(kind); SNK_GC_POLL(106);

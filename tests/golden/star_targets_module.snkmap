@@ -37,7 +37,7 @@ f 190 206 54 rebound
 208 64 def read() -> list[int]:
 210 65 return rest
 214 61 def shared() -> list[int]:
-220 62 a, *rest = [5, 6]
+219 62 a, *rest = [5, 6]
 233 64 def read() -> list[int]:
 235 67 a, *rest = [6, 7]
 250 68 return read()

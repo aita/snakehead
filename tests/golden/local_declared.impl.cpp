@@ -93,9 +93,9 @@ Int closure()
 {
     SNK_DEF("closure", 42, Int);
 
-    py::Cell<Int>* total = py::make<py::Cell<Int>>();
     py::stack<py::fn_object<fn<void(Int)>, add_closure_0>> add_frame;
-    total->value = 1;  SNK_ROOTS(total, add_frame);
+    py::Cell<Int>* total = py::make<py::Cell<Int>>();
+    total->value = 1;  SNK_ROOTS(add_frame, total);
 
     fn<void(Int)> add = py::in_frame(add_frame.make(add_closure_0{total}));
 

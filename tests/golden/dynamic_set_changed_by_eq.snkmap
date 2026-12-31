@@ -25,7 +25,7 @@ f 92 102 33 <lambda>
 f 105 116 33 <lambda>
 f 119 139 33 <lambda>
 142 23 def main():
-152 24 big = {K(i, i) for i in range(3000)}
+151 24 big = {K(i, i) for i in range(3000)}
 170 25 ACT.append(lambda: big.clear())
 g 174
 175 25 ACT.append(lambda: big.clear())

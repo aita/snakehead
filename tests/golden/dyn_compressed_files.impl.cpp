@@ -110,7 +110,6 @@ void main()
 {
     SNK_DEF("main", 20, void);
 
-    py::Cell<Any>* open_ = py::make<py::Cell<Any>>();
     static constinit const py::dyn::Site site_read_1{"read"};
     py::stack<::snk::tempfile::TemporaryDirectory> temporarydirectory_obj;
     static constinit const py::dyn::Site site_enter_1{"__enter__"};
@@ -140,13 +139,13 @@ void main()
     py::stack<py::fn_object<fn<Any()>, lambda_closure_3>> lambda_frame_3;
     static constinit const py::dyn::Site site_write_3{"write"};
     static constinit const py::dyn::Site site_write_4{"write"};
+    py::Cell<Any>* open_ = py::make<py::Cell<Any>>();
     open_->value = py::stored<Any>(open_, py::dyn::unbound());
-            SNK_ROOTS(open_,
-                    (py::stack<::snk::tempfile::TemporaryDirectory>) temporarydirectory_obj,
+            SNK_ROOTS((py::stack<::snk::tempfile::TemporaryDirectory>) temporarydirectory_obj,
                     (py::stack<py::fn_object<fn<Any()>, lambda_closure_0>>) lambda_frame,
                     (py::stack<py::fn_object<fn<Any()>, lambda_closure_1>>) lambda_frame_1,
                     (py::stack<py::fn_object<fn<Any()>, lambda_closure_2>>) lambda_frame_2,
-                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_3>>) lambda_frame_3,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_3>>) lambda_frame_3, open_,
                     (bytes) compress_1, (::snk::io::BytesIO*) bytesio_1,
                     (list<::snk::io::BytesIO*>) files, (::snk::bz2::BZ2File*) bz2file_1,
                     (bytes) read_1,

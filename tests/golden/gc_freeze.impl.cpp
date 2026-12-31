@@ -158,9 +158,9 @@ fn<Node*()> counter()
 {
     SNK_DEF("counter", 42, fn<Node*()>);
 
-    py::Cell<Node*>* held = py::make<py::Cell<Node*>>();  SNK_ROOTS(held);
     // L43: held = Node(100)
     Node* node_1 = py::init_rooted(py::make<Node>(), 100, nullptr);  SNK_CHECK(43);
+    py::Cell<Node*>* held = py::make<py::Cell<Node*>>();
     held->value = py::stored<Node*>(held, node_1);  SNK_CHECK(43);
 
     fn<Node*()> step = step_closure_0{held};

@@ -452,13 +452,13 @@ Int closure()
 {
     SNK_DEF("closure", 166, Int);
 
-    py::Cell<Acc*>* a = py::make<py::Cell<Acc*>>();
     py::stack<py::fn_object<fn<Int(Int)>, step_closure_0>> step_frame;
     py::stack<py::fn_object<fn<Int()>, lambda_closure_1>> lambda_frame;
+    py::Cell<Acc*>* a = py::make<py::Cell<Acc*>>();
     a->value = py::stored<Acc*>(a, py::init(py::make<Acc>(), 1, list<Int>{1}));
-            SNK_ROOTS(a, step_frame,
-                    (py::stack<py::fn_object<fn<Int()>, lambda_closure_1>>) lambda_frame, (Int) t,
-                    (Int) tmp_1);
+            SNK_ROOTS(step_frame,
+                    (py::stack<py::fn_object<fn<Int()>, lambda_closure_1>>) lambda_frame, a,
+                    (Int) t, (Int) tmp_1);
 
     fn<Int(Int)> step = py::in_frame(step_frame.make(step_closure_0{a}));  SNK_KEEP(lambda_frame);
     fn<Int()> get = py::in_frame(lambda_frame.make(lambda_closure_1{a}));

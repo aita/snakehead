@@ -286,13 +286,13 @@ void places()
 {
     SNK_DEF("places", 126, void);
 
-    py::Cell<bytearray>* w = py::make<py::Cell<bytearray>>();
     py::stack<D> d_obj;
     py::stack<py::fn_object<fn<bytes()>, f_closure_0>> f_frame;
-            SNK_ROOTS(w, d_obj, (py::stack<py::fn_object<fn<bytes()>, f_closure_0>>) f_frame,
-                    (bytearray) b, (dict<str, Int>) d, (bytearray) y, (bytearray) z, (bytearray) w2,
-                    (bytearray) old_3, (dict<Int, dict<str, Int>>) ds, (dict<str, Int>) q,
-                    (dict<str, Int>) old_4, (dict<str, Int>) e);
+            SNK_ROOTS(d_obj, (py::stack<py::fn_object<fn<bytes()>, f_closure_0>>) f_frame,
+                    (bytearray) b, (dict<str, Int>) d, (bytearray) y, (bytearray) z,
+                    (py::Cell<bytearray>*) w, (bytearray) w2, (bytearray) old_3,
+                    (dict<Int, dict<str, Int>>) ds, (dict<str, Int>) q, (dict<str, Int>) old_4,
+                    (dict<str, Int>) e);
     D* c = py::init_rooted(d_obj.make());  SNK_CHECK_GC(127);
     bytearray b = c->b;  SNK_KEEP(b);
     c->b += py::bytes_literal<"cd">();  SNK_GC();
@@ -331,6 +331,7 @@ void places()
     y += py::bytes_literal<"z">();  SNK_KEEP(y); SNK_GC();
     y *= 3;  SNK_KEEP(y); SNK_CHECK_GC(148);
     py::print(z, y);  SNK_GC();
+    py::Cell<bytearray>* w = py::make<py::Cell<bytearray>>();  SNK_KEEP(w);
     w->value = py::stored<bytearray>(w, bytearray::of_view(py::bytes_literal<"w">()));
             SNK_GC(); SNK_KEEP(f_frame);
 

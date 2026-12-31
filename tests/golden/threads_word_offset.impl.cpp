@@ -51,19 +51,19 @@ void change_top_closure_1::operator()()
 void main()
 {
     SNK_DEF("main", 8, void);
+    SNK_ROOTS((bytes) b, (py::Cell<Int>*) o, (py::Cell<bool>*) going, (fn<void()>) change,
+            (fn<void()>) change_top, (fn<void()>) _call0_1, (::snk::threading::Thread*) thread_1,
+            (fn<void()>) _call0_2, (list<::snk::threading::Thread*>) threads,
+            (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1, (set<Int>) seen,
+            (Int) part_struct_at, (Int) part_struct_at_2, (::snk::threading::Thread*) t_item_2,
+            (Int) whole, (list<Int>) comp_2);
 
-    py::Cell<Int>* o = py::make<py::Cell<Int>>();
-    py::Cell<bool>* going = py::make<py::Cell<bool>>();
-            SNK_ROOTS(o, going, (bytes) b, (fn<void()>) change, (fn<void()>) change_top,
-                    (fn<void()>) _call0_1, (::snk::threading::Thread*) thread_1,
-                    (fn<void()>) _call0_2, (list<::snk::threading::Thread*>) threads,
-                    (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
-                    (set<Int>) seen, (Int) part_struct_at, (Int) part_struct_at_2,
-                    (::snk::threading::Thread*) t_item_2, (Int) whole, (list<Int>) comp_2);
     // L9: b = bytes(range(16))
     list<Int> comp = py::range_list(0, 16, 1);  SNK_GC_WITH(comp);
     bytes b = bytes::of_ints(comp);  SNK_KEEP(b); SNK_CHECK_GC(9);
+    py::Cell<Int>* o = py::make<py::Cell<Int>>();  SNK_KEEP(o);
     py::store(o->value, 0);
+    py::Cell<bool>* going = py::make<py::Cell<bool>>();  SNK_KEEP(going);
     py::store(going->value, true);
 
     fn<void()> change = change_closure_0{going, o};  SNK_KEEP(change);

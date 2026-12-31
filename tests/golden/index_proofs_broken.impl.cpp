@@ -757,8 +757,8 @@ void main()
 {
     SNK_DEF("main", 212, void);
 
-    py::Cell<list<Int>>* xs = py::make<py::Cell<list<Int>>>();
     std::int64_t k;
+    py::Cell<list<Int>>* xs = py::make<py::Cell<list<Int>>>();
             SNK_ROOTS(xs, (Popper*) p, (fn<Int(Int)>) cut, (list<Int>) print_arg2,
                     (py::shadow::ErasedWide) held, (Int) n);
     for (std::int64_t k = 0; k < 30; ) {  SNK_GC_POLL(213);

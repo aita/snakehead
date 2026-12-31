@@ -8210,7 +8210,7 @@ l 6412 6415
 6442 2013 self._snk_unrecognized = []
 6445 2014 return namespace, args
 6449 2016 def _parse_known_args(self, arg_strings, namespace, intermixed):
-6495 2018 if self.fromfile_prefix_chars is not None:
+6492 2018 if self.fromfile_prefix_chars is not None:
 6565 2019 arg_strings = self._read_args_from_files(arg_strings)
 6570 2023 action_conflicts = {}
 6579 2024 for mutex_group in self._mutually_exclusive_groups:

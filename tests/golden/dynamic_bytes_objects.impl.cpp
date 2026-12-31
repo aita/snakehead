@@ -496,8 +496,6 @@ void main()
 {
     SNK_DEF("main", 57, void);
 
-    py::Cell<Any>* x = py::make<py::Cell<Any>>();
-    py::Cell<Any>* b = py::make<py::Cell<Any>>();
     py::stack<py::fn_object<fn<Any()>, lambda_closure_0>> lambda_frame;
     py::stack<py::fn_object<fn<Any()>, lambda_closure_1>> lambda_frame_1;
     py::stack<py::fn_object<fn<Any()>, lambda_closure_2>> lambda_frame_2;
@@ -523,7 +521,9 @@ void main()
     py::stack<py::fn_object<fn<Any()>, lambda_closure_31>> lambda_frame_22;
     py::stack<py::fn_object<fn<Any()>, lambda_closure_32>> lambda_frame_23;
     py::stack<py::fn_object<fn<Any()>, lambda_closure_33>> lambda_frame_24;
+    py::Cell<Any>* x = py::make<py::Cell<Any>>();
     x->value = py::stored<Any>(x, py::dyn::unbound());
+    py::Cell<Any>* b = py::make<py::Cell<Any>>();
     b->value = py::stored<Any>(b, py::dyn::unbound());
     // L58: for x in (b"ab", bytearray(b"ab"), "ab", [1], (1,)):
     //          print(type(x).__name__)
@@ -538,7 +538,7 @@ void main()
     //          t(lambda: x * Ix(-1))
     //          t(lambda: x[Ix(0)])
     Any tmp_1 = py::box(py::bytes_literal<"ab">());  SNK_GC_WITH(x, b, tmp_1);
-            SNK_ROOTS(x, b, (py::stack<py::fn_object<fn<Any()>, lambda_closure_0>>) lambda_frame,
+            SNK_ROOTS((py::stack<py::fn_object<fn<Any()>, lambda_closure_0>>) lambda_frame,
                     (py::stack<py::fn_object<fn<Any()>, lambda_closure_1>>) lambda_frame_1,
                     (py::stack<py::fn_object<fn<Any()>, lambda_closure_2>>) lambda_frame_2,
                     (py::stack<py::fn_object<fn<Any()>, lambda_closure_3>>) lambda_frame_3,
@@ -562,8 +562,8 @@ void main()
                     (py::stack<py::fn_object<fn<Any()>, lambda_closure_30>>) lambda_frame_21,
                     (py::stack<py::fn_object<fn<Any()>, lambda_closure_31>>) lambda_frame_22,
                     (py::stack<py::fn_object<fn<Any()>, lambda_closure_32>>) lambda_frame_23,
-                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_33>>) lambda_frame_24, tmp_1,
-                    (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (py::shadow::ErasedWide) held,
+                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_33>>) lambda_frame_24, x, b,
+                    tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4, (py::shadow::ErasedWide) held,
                     (Any) _dyn_x_58_4, (py::shadow::ErasedWide) held_2, (Any) _dyn_x_70_4);
     Any tmp_2 = py::box(bytearray::of_view(py::bytes_literal<"ab">()));  SNK_KEEP(tmp_2); SNK_GC();
     Any tmp_3 = py::box(str("ab"));  SNK_KEEP(tmp_3); SNK_GC();

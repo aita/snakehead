@@ -201,7 +201,6 @@ void reads()
 {
     SNK_DEF("reads", 26, void);
 
-    py::Cell<Int>* i = py::make<py::Cell<Int>>();
     py::stack<py::fn_object<fn<Any()>, lambda_closure_0>> lambda_frame;
     py::stack<py::fn_object<fn<Any()>, lambda_closure_1>> lambda_frame_1;
     py::stack<py::fn_object<fn<Any()>, lambda_closure_2>> lambda_frame_2;
@@ -211,8 +210,7 @@ void reads()
     py::stack<py::fn_object<fn<Any()>, lambda_closure_6>> lambda_frame_6;
     py::stack<py::fn_object<fn<Any()>, lambda_closure_7>> lambda_frame_7;
     bytes b = py::bytes_literal<"abcdef">();
-            SNK_ROOTS_GROUPS(
-                    (i, (py::stack<py::fn_object<fn<Any()>, lambda_closure_0>>) lambda_frame,
+            SNK_ROOTS_GROUPS(((py::stack<py::fn_object<fn<Any()>, lambda_closure_0>>) lambda_frame,
                     (py::stack<py::fn_object<fn<Any()>, lambda_closure_1>>) lambda_frame_1,
                     (py::stack<py::fn_object<fn<Any()>, lambda_closure_2>>) lambda_frame_2,
                     (py::stack<py::fn_object<fn<Any()>, lambda_closure_3>>) lambda_frame_3,
@@ -222,13 +220,13 @@ void reads()
                     (py::stack<py::fn_object<fn<Any()>, lambda_closure_7>>) lambda_frame_7, b,
                     (::snk::snakehead_memoryview::memoryview*) v, (Int) _len_1, (Int) _item_1,
                     (Int) _item_2, (Int) _item_3, (Int) _item_4, (Int) total_1, (Int) _len_2,
-                    (Int) _len_3, (py::shadow::ErasedWide) held, (Int) i_value, (str) value_1,
-                    (::snk::snakehead_memoryview::memoryview*) _part_2, (bytes) tobytes_1,
-                    (::snk::snakehead_memoryview::memoryview*) _part_3, (bytes) tobytes_2,
-                    (::snk::snakehead_memoryview::memoryview*) _part_4, (bytes) tobytes_3,
-                    (::snk::snakehead_memoryview::memoryview*) _part_5, (bytes) tobytes_4,
-                    (::snk::snakehead_memoryview::memoryview*) _part_6, (bytes) tobytes_5,
-                    (::snk::snakehead_memoryview::memoryview*) _part_7,
+                    (Int) _len_3, (py::Cell<Int>*) i, (py::shadow::ErasedWide) held, (Int) i_value,
+                    (str) value_1, (::snk::snakehead_memoryview::memoryview*) _part_2,
+                    (bytes) tobytes_1, (::snk::snakehead_memoryview::memoryview*) _part_3,
+                    (bytes) tobytes_2, (::snk::snakehead_memoryview::memoryview*) _part_4,
+                    (bytes) tobytes_3, (::snk::snakehead_memoryview::memoryview*) _part_5,
+                    (bytes) tobytes_4, (::snk::snakehead_memoryview::memoryview*) _part_6,
+                    (bytes) tobytes_5, (::snk::snakehead_memoryview::memoryview*) _part_7,
                     (::snk::snakehead_memoryview::memoryview*) w,
                     (::snk::snakehead_memoryview::memoryview*) _part_8, (bytes) tobytes_7,
                     (Int) _item_5, (Int) _len_4,
@@ -270,6 +268,7 @@ void reads()
     Int _len_3 = _part_1->snk_u_ZuZulen_Zu();  SNK_KEEP(_len_3); SNK_CHECK(29);
     py::print(_len_1, _item_1, _item_2, _item_3, _item_4, total_1, _len_2 != 0, _len_3 != 0);
             SNK_CHECK_GC(29);
+    py::Cell<Int>* i = py::make<py::Cell<Int>>();  SNK_KEEP(i);
     {
         auto&& held =
                 list<Int>{6, -7,
@@ -699,16 +698,9 @@ void stores()
 {
     SNK_DEF("stores", 64, void);
 
-    py::Cell<::snk::snakehead_memoryview::memoryview*>* m =
-            py::make<py::Cell<::snk::snakehead_memoryview::memoryview*>>();
-    py::Cell<Int>* i = py::make<py::Cell<Int>>();
-    py::Cell<Int>* n = py::make<py::Cell<Int>>();
-    py::Cell<Int>* j = py::make<py::Cell<Int>>();
-    py::Cell<bytes>* p = py::make<py::Cell<bytes>>();
     py::stack<py::fn_object<fn<Any()>, lambda_closure_12>> lambda_frame;
     py::stack<py::fn_object<fn<Any()>, lambda_closure_13>> lambda_frame_1;
-            SNK_ROOTS(m, i, n, j, p,
-                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_12>>) lambda_frame,
+            SNK_ROOTS((py::stack<py::fn_object<fn<Any()>, lambda_closure_12>>) lambda_frame,
                     (py::stack<py::fn_object<fn<Any()>, lambda_closure_13>>) lambda_frame_1,
                     (bytearray) a, (::snk::snakehead_memoryview::memoryview*) v,
                     (::snk::snakehead_memoryview::memoryview*) _part_1,
@@ -729,6 +721,8 @@ void stores()
                     (std::tuple<::snk::snakehead_memoryview::memoryview*, Int, Int>) tmp_8,
                     (std::tuple<::snk::snakehead_memoryview::memoryview*, Int, Int>) tmp_9,
                     (std::tuple<::snk::snakehead_memoryview::memoryview*, Int, Int>) tmp_10,
+                    (py::Cell<Int>*) n, (py::Cell<Int>*) i,
+                    (py::Cell<::snk::snakehead_memoryview::memoryview*>*) m,
                     (py::shadow::ErasedWide) held,
                     (std::tuple<::snk::snakehead_memoryview::memoryview*, Int, Int>) item96_8,
                     (str) value_1,
@@ -737,7 +731,7 @@ void stores()
                     (std::tuple<::snk::snakehead_memoryview::memoryview*, Int, Int, bytes>) tmp_13,
                     (std::tuple<::snk::snakehead_memoryview::memoryview*, Int, Int, bytes>) tmp_14,
                     (std::tuple<::snk::snakehead_memoryview::memoryview*, Int, Int, bytes>) tmp_15,
-                    (py::shadow::ErasedWide) held_2,
+                    (py::Cell<bytes>*) p, (py::Cell<Int>*) j, (py::shadow::ErasedWide) held_2,
                     (
                     std::tuple<::snk::snakehead_memoryview::memoryview*, Int, Int, bytes>) item98_8,
                     (str) value_2);
@@ -860,6 +854,10 @@ void stores()
     std::tuple<::snk::snakehead_memoryview::memoryview*, Int, Int> tmp_10 =
             std::tuple<::snk::snakehead_memoryview::memoryview*, Int, Int>{toreadonly_1, 0, 1};
             SNK_KEEP(tmp_10);
+    py::Cell<Int>* n = py::make<py::Cell<Int>>();  SNK_KEEP(n);
+    py::Cell<Int>* i = py::make<py::Cell<Int>>();  SNK_KEEP(i);
+    py::Cell<::snk::snakehead_memoryview::memoryview*>* m =
+            py::make<py::Cell<::snk::snakehead_memoryview::memoryview*>>();  SNK_KEEP(m);
     {
         auto&& held = list<std::tuple<::snk::snakehead_memoryview::memoryview*, Int, Int>>{tmp_1,
                 tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7, tmp_8, tmp_9, tmp_10};  SNK_KEEP(held);
@@ -905,6 +903,8 @@ void stores()
     std::tuple<::snk::snakehead_memoryview::memoryview*, Int, Int, bytes> tmp_15 =
             std::tuple<::snk::snakehead_memoryview::memoryview*, Int, Int, bytes>{_part_4, 0, 1,
             py::bytes_literal<"">()};  SNK_KEEP(tmp_15);
+    py::Cell<bytes>* p = py::make<py::Cell<bytes>>();  SNK_KEEP(p);
+    py::Cell<Int>* j = py::make<py::Cell<Int>>();  SNK_KEEP(j);
     {
         auto&& held_2 = list<std::tuple<::snk::snakehead_memoryview::memoryview*, Int, Int, bytes>>{
                 tmp_11, tmp_12, tmp_13, tmp_14, tmp_15};  SNK_KEEP(held_2);

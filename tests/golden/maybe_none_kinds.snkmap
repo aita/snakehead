@@ -54,23 +54,23 @@ f 172 184 100 inner
 186 105 g: Callable[[int], str | Any] = lambda q: text(q)
 f 187 193 105 <lambda>
 196 72 def run(k: int) -> None:
-215 73 try:
-217 74 print(color(k), color(k) == Color.RED, color(k) is None)
-224 75 print(color(k).name, color(k).value)
-l 216 232
-234 77 print(e)
-l 233 236
-237 78 try:
-239 79 print(val(k), val(k).a, val(k).b)
-l 238 247
-249 81 print(e)
-l 248 251
-252 82 try:
-254 83 a, b = pair(k)
-261 84 print(a, b, pair(k)[1])
-l 253 266
-268 86 print(e)
-l 267 270
+214 73 try:
+216 74 print(color(k), color(k) == Color.RED, color(k) is None)
+223 75 print(color(k).name, color(k).value)
+l 215 231
+233 77 print(e)
+l 232 235
+236 78 try:
+238 79 print(val(k), val(k).a, val(k).b)
+l 237 246
+248 81 print(e)
+l 247 250
+251 82 try:
+253 83 a, b = pair(k)
+260 84 print(a, b, pair(k)[1])
+l 252 265
+267 86 print(e)
+l 266 269
 271 87 try:
 273 88 print(fl(k) * 2, fl(k) + 1, int(fl(k)))
 l 272 287

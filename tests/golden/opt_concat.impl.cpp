@@ -217,10 +217,10 @@ str changed()
 {
     SNK_DEF("changed", 51, str);
 
-    py::Cell<str>* a = py::make<py::Cell<str>>();
     py::stack<py::fn_object<fn<str()>, turn_closure_0>> turn_frame;
+    py::Cell<str>* a = py::make<py::Cell<str>>();
     a->value = py::stored<str>(a, "a");
-            SNK_ROOTS(a, turn_frame, (str) tmp_1, (str) tmp_2, (str) tmp_3);
+            SNK_ROOTS(turn_frame, a, (str) tmp_1, (str) tmp_2, (str) tmp_3);
 
     fn<str()> turn = py::in_frame(turn_frame.make(turn_closure_0{a}));
 

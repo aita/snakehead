@@ -242,8 +242,8 @@ f 30 37 13 change
 45 23 at_top = 1 << 45
 f 40 48 19 change_top
 51 8 def main() -> None:
-64 9 b = bytes(range(16))
-66 10 o = 0
+62 9 b = bytes(range(16))
+65 10 o = 0
 67 11 going = True
 69 13 def change() -> None:
 71 19 def change_top() -> None:

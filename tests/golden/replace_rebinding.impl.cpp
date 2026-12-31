@@ -59,8 +59,8 @@ P* local()
 {
     SNK_DEF("local", 22, P*);
 
-    py::Cell<P*>* p = py::make<py::Cell<P*>>();
     py::stack<py::fn_object<fn<Int()>, change_closure_0>> change_frame;
+    py::Cell<P*>* p = py::make<py::Cell<P*>>();
     p->value = py::stored<P*>(p, py::init_fresh(py::make<P>(), 3, 4));
             SNK_ROOTS(change_frame, (P*) part_replaced);
 

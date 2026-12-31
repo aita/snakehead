@@ -381,7 +381,6 @@ void pure()
 {
     SNK_DEF("pure", 43, void);
 
-    py::Cell<str>* name = py::make<py::Cell<str>>();
     py::stack<::snk::pathlib::PurePosixPath> pureposixpath_obj;
     py::stack<::snk::pathlib::PurePosixPath> pureposixpath_obj_1;
     py::stack<::snk::pathlib::PurePosixPath> pureposixpath_obj_2;
@@ -401,7 +400,7 @@ void pure()
     py::stack<::snk::pathlib::PurePosixPath> pureposixpath_obj_5;
     py::stack<py::fn_object<fn<str()>, lambda_closure_8>> lambda_frame_6;
     str text;
-            SNK_ROOTS(name, (py::stack<::snk::pathlib::PurePosixPath>) pureposixpath_obj,
+            SNK_ROOTS((py::stack<::snk::pathlib::PurePosixPath>) pureposixpath_obj,
                     (py::stack<::snk::pathlib::PurePosixPath>) pureposixpath_obj_1,
                     (py::stack<::snk::pathlib::PurePosixPath>) pureposixpath_obj_2,
                     (py::stack<::snk::pathlib::PureWindowsPath>) purewindowspath_obj,
@@ -441,9 +440,10 @@ void pure()
                     (::snk::pathlib::PurePosixPath*) q,
                     (::snk::pathlib::PurePosixPath*) print_arg0_3,
                     (::snk::pathlib::PurePosixPath*) print_arg3_3,
-                    (::snk::pathlib::PurePosixPath*) print_arg4_3, (py::shadow::ErasedWide) held_3,
-                    (str) name_value, (str) pattern, (py::shadow::ErasedWide) held_4,
-                    (str) pattern_item_1, (py::shadow::ErasedWide) held_5, (str) text_item_3,
+                    (::snk::pathlib::PurePosixPath*) print_arg4_3, (py::Cell<str>*) name,
+                    (py::shadow::ErasedWide) held_3, (str) name_value, (str) pattern,
+                    (py::shadow::ErasedWide) held_4, (str) pattern_item_1,
+                    (py::shadow::ErasedWide) held_5, (str) text_item_3,
                     (py::shadow::ErasedWide) held_6, (str) pattern_item_2, (str) print_arg0_4,
                     (str) print_arg1_4, (str) print_arg2_4,
                     (::snk::pathlib::PurePath*) print_arg3_4,
@@ -745,6 +745,7 @@ void pure()
             SNK_CHECK(57); SNK_KEEP(lambda_frame_2);
     std_pathlib::attempt("relative_to", py::in_frame(lambda_frame_2.make(lambda_closure_3{q})));
             SNK_CHECK(58);
+    py::Cell<str>* name = py::make<py::Cell<str>>();  SNK_KEEP(name);
     {
         auto&& held_3 = list<str>{"", ".", "a/b"};  SNK_KEEP(held_3);
         for (str name_value : held_3) {  SNK_KEEP(name_value); SNK_GC_POLL(59);

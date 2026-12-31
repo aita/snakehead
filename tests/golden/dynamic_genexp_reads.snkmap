@@ -150,7 +150,7 @@ c 2958 2989 163 _genexpr_163_13_gen
 f 3027 3031 14 _genexpr_14_8
 f 3034 3038 14 <lambda>
 3041 11 def after():
-3046 12 n = 1
+3045 12 n = 1
 3048 13 xs = [1, 2]
 3050 14 g = (x + n for x in xs)
 3058 15 n = 100
@@ -201,7 +201,7 @@ f 3251 3255 54 _genexpr_54_18
 f 3258 3262 54 <lambda>
 f 3265 3269 54 <lambda>
 3272 50 def loop():
-3278 51 gs = []
+3276 51 gs = []
 3281 52 for i in range(3):
 3285 53 k = i * 10
 3287 54 gs.append((x + i + k for x in [1, 2]))
@@ -212,7 +212,7 @@ f 3311 3315 61 _genexpr_61_8
 f 3318 3322 61 <lambda>
 f 3325 3329 61 <lambda>
 3332 58 def clauses():
-3338 59 lo = 0
+3337 59 lo = 0
 3339 60 m = 2
 3341 61 g = ((i, j) for i in range(6) if i > lo for j in range(m) if j != lo)
 3353 62 lo = 3
@@ -251,7 +251,7 @@ f 3491 3512 79 nested
 f 3515 3519 87 _genexpr_87_8
 f 3522 3528 87 <lambda>
 3531 86 def later():
-3536 87 g = (x + late for x in [1])
+3535 87 g = (x + late for x in [1])
 3548 88 late = 5
 3550 89 print(list(g))
 f 3532 3554 86 later
@@ -260,7 +260,7 @@ f 3558 3562 94 _genexpr_94_8
 f 3565 3569 94 <lambda>
 f 3572 3576 94 <lambda>
 3579 92 def unpacked():
-3585 93 a, b = 1, 2
+3583 93 a, b = 1, 2
 3590 94 g = (x + a * b for x in [0])
 3605 95 a, b = 3, 4
 3611 96 print(list(g))

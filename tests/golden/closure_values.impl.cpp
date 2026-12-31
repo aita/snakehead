@@ -105,9 +105,9 @@ list<Int> later(bool flag)
 {
     SNK_DEF("later", 44, list<Int>);
 
-    py::Cell<Int>* v = py::make<py::Cell<Int>>();
     py::stack<py::fn_object<fn<Int()>, lambda_closure_4>> lambda_frame;
-    v->value = 1;  SNK_ROOTS(v, lambda_frame, (list<Int>) seen);
+    py::Cell<Int>* v = py::make<py::Cell<Int>>();
+    v->value = 1;  SNK_ROOTS(lambda_frame, v, (list<Int>) seen);
     fn<Int()> f = py::in_frame(lambda_frame.make(lambda_closure_4{v}));
     // L47: seen = [f()]
     Int result_1 = f();  SNK_CHECK(47); SNK_GC_WITH(result_1);
@@ -141,11 +141,11 @@ list<Int> loops()
 {
     SNK_DEF("loops", 56, list<Int>);
 
-    py::Cell<Int>* v = py::make<py::Cell<Int>>();
     py::stack<py::fn_object<fn<Int()>, lambda_closure_6>> lambda_frame;
     list<fn<Int()>> fs;
+    py::Cell<Int>* v = py::make<py::Cell<Int>>();
     v->value = 0;
-    for (std::int64_t i = 0; i < 3; i++) {  SNK_GC_WITH(v, fs);
+    for (std::int64_t i = 0; i < 3; i++) {  SNK_GC_WITH(fs, v);
         v->value = py::stored<Int>(v, i * i);
         fs.append(lambda_closure_5{v});  SNK_CHECK(61);
     }
@@ -199,13 +199,13 @@ list<str> handled(Int x)
 {
     SNK_DEF("handled", 75, list<str>);
 
-    py::Cell<str>* s = py::make<py::Cell<str>>();
     py::stack<py::fn_object<fn<str()>, lambda_closure_8>> lambda_frame;
     py::stack<py::fn_object<fn<str()>, lambda_closure_9>> lambda_frame_1;
     list<str> out_;
+    py::Cell<str>* s = py::make<py::Cell<str>>();
     s->value = py::stored<str>(s, "0");
-            SNK_ROOTS(s, lambda_frame,
-                    (py::stack<py::fn_object<fn<str()>, lambda_closure_9>>) lambda_frame_1, out_,
+            SNK_ROOTS(lambda_frame,
+                    (py::stack<py::fn_object<fn<str()>, lambda_closure_9>>) lambda_frame_1, out_, s,
                     (str) tmp_1);
     fn<str()> f = py::in_frame(lambda_frame.make(lambda_closure_8{s}));
     SNK_TRY {
@@ -243,9 +243,9 @@ Int counted()
 {
     SNK_DEF("counted", 93, Int);
 
-    py::Cell<Int>* n = py::make<py::Cell<Int>>();
     py::stack<py::fn_object<fn<void()>, bump_closure_10>> bump_frame;
     py::stack<py::fn_object<fn<Int()>, lambda_closure_11>> lambda_frame;
+    py::Cell<Int>* n = py::make<py::Cell<Int>>();
     n->value = 0;
     if (n->value == 0) {
         n->value = 5;
@@ -319,8 +319,8 @@ Int nested_later(Int x)
 {
     SNK_DEF("nested_later", 120, Int);
 
-    py::Cell<Int>* y = py::make<py::Cell<Int>>();
     py::stack<py::fn_object<fn<Int()>, outer_closure_15>> outer_frame;
+    py::Cell<Int>* y = py::make<py::Cell<Int>>();
     y->value = py::stored<Int>(y, x);  SNK_ROOTS(outer_frame);
 
     fn<Int()> outer = py::in_frame(outer_frame.make(outer_closure_15{y}));

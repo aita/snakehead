@@ -589,9 +589,9 @@ template <class T> str in_closure(T y)
 {
     SNK_DEF("in_closure", 65, str);
 
-    py::Cell<Optional<T>>* x = py::make<py::Cell<Optional<T>>>();
     py::stack<py::fn_object<fn<void(T)>, put_closure_0<T>>> put_frame;
-    x->value = py::stored<Optional<T>>(x, py::none_of<T>());  SNK_ROOTS(x, put_frame);
+    py::Cell<Optional<T>>* x = py::make<py::Cell<Optional<T>>>();
+    x->value = py::stored<Optional<T>>(x, py::none_of<T>());  SNK_ROOTS(put_frame, x);
 
     fn<void(T)> put = py::in_frame(put_frame.make(put_closure_0<T>{x}));
 

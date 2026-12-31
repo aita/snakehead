@@ -144,10 +144,10 @@ void main()
 {
     SNK_DEF("main", 38, void);
 
-    py::Cell<Int>* n = py::make<py::Cell<Int>>();
     py::stack<py::fn_object<fn<bool(Int)>, inc_closure_0>> inc_frame;
+    py::Cell<Int>* n = py::make<py::Cell<Int>>();
     n->value = 0;
-            SNK_ROOTS(n, inc_frame, (Int) part_next, (list<Int>) part_iterable_2,
+            SNK_ROOTS(inc_frame, n, (Int) part_next, (list<Int>) part_iterable_2,
                     (Int) part_default_2, (list<Int>) comp_2, (Int) x_2, (Int) part_next_2,
                     (list<K*>) ks, (K*) held54, (K*) held54_2,
                     (Optional<std::pair<Int, Int>>) pair_1, (Optional<std::pair<Int, Int>>) pair_2,

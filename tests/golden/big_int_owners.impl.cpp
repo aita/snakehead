@@ -78,8 +78,6 @@ fn<Int()> shared(Int n)
 {
     SNK_DEF("shared", 17, fn<Int()>);
 
-    py::Cell<Int>* a = py::make<py::Cell<Int>>();
-    py::Cell<Int>* b = py::make<py::Cell<Int>>();
     auto held = std::pair<Int, Int>{
             (
             []() noexcept { static constexpr py::bigint::Constant<11> k{&py::bigint::Big::gc_type,
@@ -92,12 +90,14 @@ fn<Int()> shared(Int n)
             498753734u, 153412735u, 686560223u, 286301377u, 337570203u, 850455968u, 301029378u,
             378234273u, 416798562u, 21404u}}; return py::bigint::constant_int(k); }()) + n};
     auto& [a_value, b_value] = held;
+    py::Cell<Int>* a = py::make<py::Cell<Int>>();
     a->value = py::stored<Int>(a, a_value);
+    py::Cell<Int>* b = py::make<py::Cell<Int>>();
     b->value = py::stored<Int>(b, b_value);
     fn<Int()> get = lambda_closure_0{b, a};
-            SNK_ROOTS(n, a, b, (py::shadow::ErasedWide) held, (fn<Int()>) get, (list<Int>) keep,
-                    (Int) x, (Int) y);
-            SNK_KEEP(held, get);
+            SNK_ROOTS(n, (py::shadow::ErasedWide) held, (py::Cell<Int>*) a, (py::Cell<Int>*) b,
+                    (fn<Int()>) get, (list<Int>) keep, (Int) x, (Int) y);
+            SNK_KEEP(held, a, b, get);
     for (std::int64_t i = 0; i < 6; ) {  SNK_GC_POLL(20);
         const std::int64_t i_end_1 = py::range_block_end(i, 6, 1);
         for (; i < i_end_1; i++) {  SNK_GC();

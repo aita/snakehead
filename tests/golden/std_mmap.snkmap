@@ -3698,190 +3698,190 @@ f 135 142 49 <lambda>
 144 51 error("seek", lambda: m.seek(at, whence))
 f 145 151 51 <lambda>
 154 38 def reads(m: mmap.mmap) -> None:
-168 39 print(len(m), m[0], m[-1], m[1:4], m[5:2], m[:], m)
-226 40 for i in (15, -16, 2**70):
-234 41 error("item", lambda: m[i])
-241 42 print(m.find(b"o"), m.find(b"o", 5), m.find(b"o", -3), m.find(b"zz"), m.find(b"o\nw"), m.find(b"c", 0, 14), m.find(b""))
-257 43 print(m.rfind(b"o"), m.rfind(b"o", 0, 5), m.rfind(b"zz"), m.find(b"abc", -3))
-266 44 for far in (2**63, -(2**63) - 1):
-279 45 error("find", lambda: m.find(b"a", far))
-281 46 error("rfind", lambda: m.rfind(b"a", 0, far))
-288 47 print(m.tell(), m.read(3), m.readline(), m.readline(), m.read(), m.read(), m.readline(), m.tell())
-300 48 print(m.seek(0), m.read_byte(), m.tell(), m.seek(-1, 2), m.read_byte(), m.seek(3), m.seek(2, 1), m.read(4), m.find(b"o"))
-312 49 error("read byte", lambda: (m.seek(0, 2), m.read_byte())[1])
-315 50 for at, whence in ((99, 0), (-1, 0), (0, 5), (1, 2)):
-323 51 error("seek", lambda: m.seek(at, whence))
-330 52 print(m.size(), m.closed, list(m)[:3])
-f 155 341 38 reads
-343 59 error("write byte", lambda: nothing(lambda: m.write_byte(300)))
-f 344 348 59 <lambda>
-f 351 359 59 <lambda>
-361 61 error("write", lambda: m.write(b"abc"))
-f 362 368 61 <lambda>
-370 64 error("store", lambda: put(m, 0, 300))
-f 371 377 64 <lambda>
-379 65 error("store", lambda: put(m, 99, 1))
-f 380 386 65 <lambda>
-388 66 error("store part", lambda: put_part(m, 0, 2, b"h"))
-f 389 396 66 <lambda>
-398 69 error("move", lambda: nothing(lambda: m.move(0, 6, 50)))
-f 399 403 69 <lambda>
-f 406 414 69 <lambda>
-417 55 def writes(m: mmap.mmap) -> None:
-427 56 m.seek(2)
-429 57 print(m.write(b"XY"), m[:6])
-447 58 m.write_byte(65)
-448 59 error("write byte", lambda: nothing(lambda: m.write_byte(300)))
-450 60 m.seek(14)
-451 61 error("write", lambda: m.write(b"abc"))
-453 62 m[0] = 72
-457 63 m[0:2] = b"hh"
-466 64 error("store", lambda: put(m, 0, 300))
-468 65 error("store", lambda: put(m, 99, 1))
-470 66 error("store part", lambda: put_part(m, 0, 2, b"h"))
-472 67 m.move(0, 6, 5)
-474 68 print(m[:])
-484 69 error("move", lambda: nothing(lambda: m.move(0, 6, 50)))
-486 70 m.flush()
-487 71 m.flush(0, 4)
-f 418 488 55 writes
-490 75 error("negative", lambda: mmap.mmap(fd, -1))
-f 491 499 75 <lambda>
-501 76 error("access", lambda: mmap.mmap(fd, 5, access=9))
-f 502 510 76 <lambda>
-513 74 def made(fd: int) -> None:
-523 75 error("negative", lambda: mmap.mmap(fd, -1))
-525 76 error("access", lambda: mmap.mmap(fd, 5, access=9))
-530 77 with mmap.mmap(-1, 10) as m:
-537 78 print(m[:], mmap.PAGESIZE > 0)
-l 533 547
-549 79 print(m.closed, m)
-f 514 551 74 made
-553 85 error("store", lambda: put(r, 0, 1))
-f 554 560 85 <lambda>
-562 86 error("store", lambda: put_part(r, 0, 1, b"a"))
-f 563 570 86 <lambda>
-572 87 error("write", lambda: r.write(b"a"))
-f 573 579 87 <lambda>
-581 88 error("move", lambda: nothing(lambda: r.move(0, 1, 1)))
-f 582 586 88 <lambda>
-f 589 597 88 <lambda>
-600 82 def accesses(fd: int, m: mmap.mmap) -> None:
-614 83 r = mmap.mmap(fd, 0, access=mmap.ACCESS_READ)
-617 84 c = mmap.mmap(fd, 0, access=mmap.ACCESS_COPY)
-620 85 error("store", lambda: put(r, 0, 1))
-622 86 error("store", lambda: put_part(r, 0, 1, b"a"))
-624 87 error("write", lambda: r.write(b"a"))
-626 88 error("move", lambda: nothing(lambda: r.move(0, 1, 1)))
-628 89 r.flush()
-629 90 m[0] = 90
-632 91 c[0] = 1
-636 92 print(m[0], c[0], r)
-647 93 for x in (r, c):
-650 94 x.close()
-f 601 653 82 accesses
-655 103 error("item", lambda: v[15])
-f 656 662 103 <lambda>
-664 104 error("store", lambda: put_view(v, 0, 1))
-f 665 671 104 <lambda>
-673 111 error("close", lambda: nothing(m.close))
-f 674 681 111 <lambda>
-683 116 error("close with a part", lambda: nothing(m.close))
-f 684 691 116 <lambda>
-693 121 error("read", lambda: m[0])
-f 694 704 121 <lambda>
-706 122 error("len", lambda: len(m))
-f 707 713 122 <lambda>
-715 123 error("read", lambda: m.read())
-f 716 722 123 <lambda>
-724 124 error("find", lambda: m.find(b"a"))
-f 725 732 124 <lambda>
-734 125 error("view", lambda: memoryview(m))
-f 735 746 125 <lambda>
-748 126 error("size", lambda: m.size())
-f 749 755 126 <lambda>
-757 127 error("flush", lambda: nothing(lambda: m.flush()))
-f 758 762 127 <lambda>
-f 765 773 127 <lambda>
-775 128 error("close", lambda: nothing(r.close))
-f 776 783 128 <lambda>
-786 97 def views(fd: int, m: mmap.mmap) -> None:
-831 98 m.flush()
-832 99 r = mmap.mmap(fd, 0, access=mmap.ACCESS_READ)
-835 100 v = memoryview(r)
-840 101 w = memoryview(m)
-846 102 print(v.readonly, w.readonly, len(v), v[0], v[-1], w.nbytes, hash(v) == hash(r[:]))
-866 103 error("item", lambda: v[15])
-868 104 error("store", lambda: put_view(v, 0, 1))
-870 105 w[0] = 97
-871 106 w[1:3] = b"--"
-875 107 parts = memoryview(m)
-881 108 parts[4:12].cast("I")[1] = 0x41424344
-888 109 struct.pack_into("<H", w, 13, 0x4142)
-l 909 910
-l 911 913
-916 110 print(m[:], w == m[:], w.tolist() == list(m[:]), struct.unpack_from("<IB", w, 7), parts.cast("b")[2], parts[:4].cast("I")[0], w.index(97))
-982 111 error("close", lambda: nothing(m.close))
-985 112 print(m.closed)
-987 113 part = w[2:4]
-990 114 w.release()
-991 115 parts.release()
-992 116 error("close with a part", lambda: nothing(m.close))
-994 117 part.release()
-995 118 m.close()
-996 119 m.close()
-998 120 print(m.closed, m)
-1000 121 error("read", lambda: m[0])
-1002 122 error("len", lambda: len(m))
-1004 123 error("read", lambda: m.read())
-1006 124 error("find", lambda: m.find(b"a"))
-1008 125 error("view", lambda: memoryview(m))
-1010 126 error("size", lambda: m.size())
-1012 127 error("flush", lambda: nothing(lambda: m.flush()))
-1014 128 error("close", lambda: nothing(r.close))
-1016 129 with v:
-1018 130 print(len(v.tolist()))
-l 1016 1020
-1021 131 r.close()
-1023 132 print(r.closed)
-f 787 1025 97 views
-1028 135 def total(m: mmap.mmap) -> int:
-1036 136 v = memoryview(m)
-1042 137 t = sum(v) + sum(v[2:5])
-1063 138 return t
-f 1029 1064 135 total
-1067 141 def main() -> None:
-1100 142 with tempfile.TemporaryDirectory() as d:
-1107 143 path = os.path.join(d, "x")
-1114 144 with open(path, "wb") as out:
-1126 145 out.write(b"hello\nworld\nabc")
-l 1124 1127
-1138 146 with open(path, "r+b") as f:
-1150 147 fd = f.fileno()
-1152 148 m = mmap.mmap(fd, 0)
-1156 149 reads(m)
-1157 150 writes(m)
-1158 151 made(fd)
-1159 152 accesses(fd, m)
-1161 153 print(total(m))
-1163 154 views(fd, m)
-l 1148 1164
-1168 155 with open(path, "rb") as g:
-1182 156 print(g.read())
-1185 157 m = mmap.mmap(g.fileno(), 0, access=mmap.ACCESS_READ)
-l 1179 1190
-1193 158 with memoryview(m) as v:
-1201 159 print(sum(v))
-l 1198 1211
-1212 160 m.close()
-1214 161 print(m.closed)
-l 1105 1216
-f 1068 1217 141 main
-1220 2 """mmap: a file's bytes as memory, by its own methods and through a memoryview (mmap_unix.py: what Windows has not)."""
-1226 3 import mmap
-1227 4 import os
-1228 5 import struct
-1229 6 import tempfile
-1231 164 main()
-f 1221 1232 1 <module>
-1236 2 """mmap: a file's bytes as memory, by its own methods and through a memoryview (mmap_unix.py: what Windows has not)."""
+164 39 print(len(m), m[0], m[-1], m[1:4], m[5:2], m[:], m)
+224 40 for i in (15, -16, 2**70):
+232 41 error("item", lambda: m[i])
+239 42 print(m.find(b"o"), m.find(b"o", 5), m.find(b"o", -3), m.find(b"zz"), m.find(b"o\nw"), m.find(b"c", 0, 14), m.find(b""))
+255 43 print(m.rfind(b"o"), m.rfind(b"o", 0, 5), m.rfind(b"zz"), m.find(b"abc", -3))
+265 44 for far in (2**63, -(2**63) - 1):
+278 45 error("find", lambda: m.find(b"a", far))
+280 46 error("rfind", lambda: m.rfind(b"a", 0, far))
+287 47 print(m.tell(), m.read(3), m.readline(), m.readline(), m.read(), m.read(), m.readline(), m.tell())
+299 48 print(m.seek(0), m.read_byte(), m.tell(), m.seek(-1, 2), m.read_byte(), m.seek(3), m.seek(2, 1), m.read(4), m.find(b"o"))
+311 49 error("read byte", lambda: (m.seek(0, 2), m.read_byte())[1])
+316 50 for at, whence in ((99, 0), (-1, 0), (0, 5), (1, 2)):
+324 51 error("seek", lambda: m.seek(at, whence))
+331 52 print(m.size(), m.closed, list(m)[:3])
+f 155 342 38 reads
+344 59 error("write byte", lambda: nothing(lambda: m.write_byte(300)))
+f 345 349 59 <lambda>
+f 352 360 59 <lambda>
+362 61 error("write", lambda: m.write(b"abc"))
+f 363 369 61 <lambda>
+371 64 error("store", lambda: put(m, 0, 300))
+f 372 378 64 <lambda>
+380 65 error("store", lambda: put(m, 99, 1))
+f 381 387 65 <lambda>
+389 66 error("store part", lambda: put_part(m, 0, 2, b"h"))
+f 390 397 66 <lambda>
+399 69 error("move", lambda: nothing(lambda: m.move(0, 6, 50)))
+f 400 404 69 <lambda>
+f 407 415 69 <lambda>
+418 55 def writes(m: mmap.mmap) -> None:
+428 56 m.seek(2)
+430 57 print(m.write(b"XY"), m[:6])
+448 58 m.write_byte(65)
+449 59 error("write byte", lambda: nothing(lambda: m.write_byte(300)))
+451 60 m.seek(14)
+452 61 error("write", lambda: m.write(b"abc"))
+454 62 m[0] = 72
+458 63 m[0:2] = b"hh"
+467 64 error("store", lambda: put(m, 0, 300))
+469 65 error("store", lambda: put(m, 99, 1))
+471 66 error("store part", lambda: put_part(m, 0, 2, b"h"))
+473 67 m.move(0, 6, 5)
+475 68 print(m[:])
+485 69 error("move", lambda: nothing(lambda: m.move(0, 6, 50)))
+487 70 m.flush()
+488 71 m.flush(0, 4)
+f 419 489 55 writes
+491 75 error("negative", lambda: mmap.mmap(fd, -1))
+f 492 500 75 <lambda>
+502 76 error("access", lambda: mmap.mmap(fd, 5, access=9))
+f 503 511 76 <lambda>
+514 74 def made(fd: int) -> None:
+524 75 error("negative", lambda: mmap.mmap(fd, -1))
+526 76 error("access", lambda: mmap.mmap(fd, 5, access=9))
+531 77 with mmap.mmap(-1, 10) as m:
+538 78 print(m[:], mmap.PAGESIZE > 0)
+l 534 548
+550 79 print(m.closed, m)
+f 515 552 74 made
+554 85 error("store", lambda: put(r, 0, 1))
+f 555 561 85 <lambda>
+563 86 error("store", lambda: put_part(r, 0, 1, b"a"))
+f 564 571 86 <lambda>
+573 87 error("write", lambda: r.write(b"a"))
+f 574 580 87 <lambda>
+582 88 error("move", lambda: nothing(lambda: r.move(0, 1, 1)))
+f 583 587 88 <lambda>
+f 590 598 88 <lambda>
+601 82 def accesses(fd: int, m: mmap.mmap) -> None:
+615 83 r = mmap.mmap(fd, 0, access=mmap.ACCESS_READ)
+618 84 c = mmap.mmap(fd, 0, access=mmap.ACCESS_COPY)
+621 85 error("store", lambda: put(r, 0, 1))
+623 86 error("store", lambda: put_part(r, 0, 1, b"a"))
+625 87 error("write", lambda: r.write(b"a"))
+627 88 error("move", lambda: nothing(lambda: r.move(0, 1, 1)))
+629 89 r.flush()
+630 90 m[0] = 90
+633 91 c[0] = 1
+637 92 print(m[0], c[0], r)
+648 93 for x in (r, c):
+651 94 x.close()
+f 602 654 82 accesses
+656 103 error("item", lambda: v[15])
+f 657 663 103 <lambda>
+665 104 error("store", lambda: put_view(v, 0, 1))
+f 666 672 104 <lambda>
+674 111 error("close", lambda: nothing(m.close))
+f 675 682 111 <lambda>
+684 116 error("close with a part", lambda: nothing(m.close))
+f 685 692 116 <lambda>
+694 121 error("read", lambda: m[0])
+f 695 705 121 <lambda>
+707 122 error("len", lambda: len(m))
+f 708 714 122 <lambda>
+716 123 error("read", lambda: m.read())
+f 717 723 123 <lambda>
+725 124 error("find", lambda: m.find(b"a"))
+f 726 733 124 <lambda>
+735 125 error("view", lambda: memoryview(m))
+f 736 747 125 <lambda>
+749 126 error("size", lambda: m.size())
+f 750 756 126 <lambda>
+758 127 error("flush", lambda: nothing(lambda: m.flush()))
+f 759 763 127 <lambda>
+f 766 774 127 <lambda>
+776 128 error("close", lambda: nothing(r.close))
+f 777 784 128 <lambda>
+787 97 def views(fd: int, m: mmap.mmap) -> None:
+832 98 m.flush()
+833 99 r = mmap.mmap(fd, 0, access=mmap.ACCESS_READ)
+836 100 v = memoryview(r)
+841 101 w = memoryview(m)
+847 102 print(v.readonly, w.readonly, len(v), v[0], v[-1], w.nbytes, hash(v) == hash(r[:]))
+867 103 error("item", lambda: v[15])
+869 104 error("store", lambda: put_view(v, 0, 1))
+871 105 w[0] = 97
+872 106 w[1:3] = b"--"
+876 107 parts = memoryview(m)
+882 108 parts[4:12].cast("I")[1] = 0x41424344
+889 109 struct.pack_into("<H", w, 13, 0x4142)
+l 910 911
+l 912 914
+917 110 print(m[:], w == m[:], w.tolist() == list(m[:]), struct.unpack_from("<IB", w, 7), parts.cast("b")[2], parts[:4].cast("I")[0], w.index(97))
+983 111 error("close", lambda: nothing(m.close))
+986 112 print(m.closed)
+988 113 part = w[2:4]
+991 114 w.release()
+992 115 parts.release()
+993 116 error("close with a part", lambda: nothing(m.close))
+995 117 part.release()
+996 118 m.close()
+997 119 m.close()
+999 120 print(m.closed, m)
+1001 121 error("read", lambda: m[0])
+1003 122 error("len", lambda: len(m))
+1005 123 error("read", lambda: m.read())
+1007 124 error("find", lambda: m.find(b"a"))
+1009 125 error("view", lambda: memoryview(m))
+1011 126 error("size", lambda: m.size())
+1013 127 error("flush", lambda: nothing(lambda: m.flush()))
+1015 128 error("close", lambda: nothing(r.close))
+1017 129 with v:
+1019 130 print(len(v.tolist()))
+l 1017 1021
+1022 131 r.close()
+1024 132 print(r.closed)
+f 788 1026 97 views
+1029 135 def total(m: mmap.mmap) -> int:
+1037 136 v = memoryview(m)
+1043 137 t = sum(v) + sum(v[2:5])
+1064 138 return t
+f 1030 1065 135 total
+1068 141 def main() -> None:
+1101 142 with tempfile.TemporaryDirectory() as d:
+1108 143 path = os.path.join(d, "x")
+1115 144 with open(path, "wb") as out:
+1127 145 out.write(b"hello\nworld\nabc")
+l 1125 1128
+1139 146 with open(path, "r+b") as f:
+1151 147 fd = f.fileno()
+1153 148 m = mmap.mmap(fd, 0)
+1157 149 reads(m)
+1158 150 writes(m)
+1159 151 made(fd)
+1160 152 accesses(fd, m)
+1162 153 print(total(m))
+1164 154 views(fd, m)
+l 1149 1165
+1169 155 with open(path, "rb") as g:
+1183 156 print(g.read())
+1186 157 m = mmap.mmap(g.fileno(), 0, access=mmap.ACCESS_READ)
+l 1180 1191
+1194 158 with memoryview(m) as v:
+1202 159 print(sum(v))
+l 1199 1212
+1213 160 m.close()
+1215 161 print(m.closed)
+l 1106 1217
+f 1069 1218 141 main
+1221 2 """mmap: a file's bytes as memory, by its own methods and through a memoryview (mmap_unix.py: what Windows has not)."""
+1227 3 import mmap
+1228 4 import os
+1229 5 import struct
+1230 6 import tempfile
+1232 164 main()
+f 1222 1233 1 <module>
+1237 2 """mmap: a file's bytes as memory, by its own methods and through a memoryview (mmap_unix.py: what Windows has not)."""

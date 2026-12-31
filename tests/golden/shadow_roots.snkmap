@@ -236,7 +236,7 @@ f 702 722 245 local
 728 260 q = ["other"]
 f 725 729 258 swap
 732 255 def closure() -> str:
-742 256 q = fresh(10)
+741 256 q = fresh(10)
 745 258 def swap() -> None:
 747 262 out = ""
 749 263 for e in q:

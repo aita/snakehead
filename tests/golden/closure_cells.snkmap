@@ -96,7 +96,7 @@ f 193 201 44 factorial
 223 62 return r
 f 204 224 55 fib
 227 52 def fib_memo(n: int) -> int:
-232 53 memo: dict[int, int] = {}
+231 53 memo: dict[int, int] = {}
 234 55 def fib(k: int) -> int:
 236 63 return fib(n)
 f 228 238 52 fib_memo
@@ -124,33 +124,33 @@ f 278 285 117 apply_twice
 297 157 total += k
 f 293 299 154 add_seen
 302 122 def main() -> None:
-317 123 bump, peek = make_counter(10)
-320 124 print(bump(), bump(), peek())
-324 125 bump2, peek2 = make_counter(0)
-327 126 print(bump2(), peek(), peek2())
-331 127 add = running_text()
-332 128 add("a")
-333 129 add("b")
-334 130 print(add("c"))
-336 131 print(late_binding(), factorial(10), fib_memo(30))
-343 132 print(greet_all(["ann"]))
-345 133 b = Button("ok")
-346 134 b.click()
-348 135 print(b.click())
-350 136 v = Vec(1.0, 2.0)
-351 137 s = v.scaler()
-353 138 print(s(3.0), s(0.5).dot(v))
-356 139 acct = Account("ann")
-357 140 dep = acct.deposit
-359 141 print(dep(5), apply_twice(acct.deposit, 10), acct.balance)
-363 142 sav: Account = Savings("bob")
-365 143 print(apply_twice(sav.deposit, 1))
-368 144 dot_v: Callable[[Vec], float] = v.dot
-369 145 print(dot_v(Vec(3.0, 4.0)))
-370 146 seen: list[int] = []
-372 148 def remember(k: int) -> None:
-373 150 for i in range(3):
-376 151 remember(i * i)
+316 123 bump, peek = make_counter(10)
+319 124 print(bump(), bump(), peek())
+323 125 bump2, peek2 = make_counter(0)
+326 126 print(bump2(), peek(), peek2())
+330 127 add = running_text()
+331 128 add("a")
+332 129 add("b")
+333 130 print(add("c"))
+335 131 print(late_binding(), factorial(10), fib_memo(30))
+342 132 print(greet_all(["ann"]))
+344 133 b = Button("ok")
+345 134 b.click()
+347 135 print(b.click())
+349 136 v = Vec(1.0, 2.0)
+350 137 s = v.scaler()
+352 138 print(s(3.0), s(0.5).dot(v))
+355 139 acct = Account("ann")
+356 140 dep = acct.deposit
+358 141 print(dep(5), apply_twice(acct.deposit, 10), acct.balance)
+362 142 sav: Account = Savings("bob")
+364 143 print(apply_twice(sav.deposit, 1))
+367 144 dot_v: Callable[[Vec], float] = v.dot
+368 145 print(dot_v(Vec(3.0, 4.0)))
+369 146 seen: list[int] = []
+371 148 def remember(k: int) -> None:
+372 150 for i in range(3):
+375 151 remember(i * i)
 379 152 total = 0
 381 154 def add_seen() -> None:
 382 158 add_seen()
@@ -167,7 +167,7 @@ f 303 391 122 main
 410 178 return total
 f 404 411 173 outer
 414 163 def assigned_inside() -> tuple[int, int]:
-422 166 k = 1
+421 166 k = 1
 423 167 total = 0
 428 169 def setk(v: int) -> None:
 430 173 def outer() -> int:

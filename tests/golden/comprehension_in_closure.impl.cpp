@@ -447,9 +447,9 @@ Int still(list<list<Int>> d)
 {
     SNK_DEF("still", 75, Int);
 
-    py::Cell<Int>* v = py::make<py::Cell<Int>>();
     py::stack<py::fn_object<fn<Int()>, lambda_closure_10>> lambda_frame;
-    v->value = 10;  SNK_ROOTS(d, v, lambda_frame);
+    py::Cell<Int>* v = py::make<py::Cell<Int>>();
+    v->value = 10;  SNK_ROOTS(d, lambda_frame, v);
     fn<Int()> f = py::in_frame(lambda_frame.make(lambda_closure_10{d, v}));
     v->value = 20;
     // L79: return f() + sum(v for e in d for v in e) + v

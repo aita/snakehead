@@ -200,7 +200,7 @@ f 331 338 113 <lambda>
 340 116 idx.sort(key=lambda i: xs[i], reverse=True)
 f 341 348 116 <lambda>
 351 103 def big_cases() -> None:
-356 104 sizes = [0, 1, 2, 3, 5, 10, 31, 32, 33, 63, 64, 65, 100, 127, 128, 129, 255, 256, 257, 500,
+355 104 sizes = [0, 1, 2, 3, 5, 10, 31, 32, 33, 63, 64, 65, 100, 127, 128, 129, 255, 256, 257, 500,
 384 106 for kind in ["random", "dups", "sorted", "reversed", "sawtooth", "nan", "nan_dups"]:
 391 107 row: list[int] = []
 392 108 for n in sizes:

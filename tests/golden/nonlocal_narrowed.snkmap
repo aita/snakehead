@@ -45,7 +45,7 @@ f 74 94 32 none_again
 96 51 def clear() -> None:
 98 53 m = None
 102 48 def subclass_again() -> None:
-109 49 m: Node | None = Big(2)
+108 49 m: Node | None = Big(2)
 112 51 def clear() -> None:
 114 55 if isinstance(m, Big):
 116 56 print(m.w)
@@ -85,7 +85,7 @@ f 163 185 77 loop_before_def
 187 102 def clear() -> None:
 189 104 m = None
 193 93 def loop_before_def_subclass() -> None:
-200 94 m: Node | None = Big(4)
+199 94 m: Node | None = Big(4)
 202 95 if isinstance(m, Big):
 203 96 i = 0
 205 97 while i < 2:

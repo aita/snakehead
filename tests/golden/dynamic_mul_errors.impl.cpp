@@ -64,8 +64,8 @@ void main()
     SNK_DEF("main", 25, void);
 
     py::Cell<Any>* x = py::make<py::Cell<Any>>();
-    py::Cell<Any>* s = py::make<py::Cell<Any>>();
     x->value = py::stored<Any>(x, py::dyn::unbound());
+    py::Cell<Any>* s = py::make<py::Cell<Any>>();
     s->value = py::stored<Any>(s, py::dyn::unbound());
             SNK_ROOTS(x, s, (list<Any>) seqs, (py::shadow::ErasedWide) held, (Any) _dyn_x_27_4,
                     (Any) _dyn_s_28_8, (Any) tmp_1, (Any) tmp_2, (py::shadow::ErasedWide) held_2,

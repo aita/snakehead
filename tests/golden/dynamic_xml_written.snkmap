@@ -8675,287 +8675,287 @@ l 6577 6587
 6646 1259 if not child.tail.strip():
 6653 1260 child.tail = indentations[level]
 6663 1215 def indent(tree, space="  ", level=0):
-6668 1216 """Indent an XML document by inserting newlines and indentation space
-6671 1230 if isinstance(tree, ElementTree):
-6673 1231 tree = tree.getroot()
-6678 1232 if level < 0:
-6681 1233 raise ValueError(f"Initial indentation level must be >= 0, got {level}")
-6687 1234 if not len(tree):
-6689 1235 return
-6693 1238 indentations = ["\n" + level * space]
-6698 1240 def _indent_children(elem, level):
-6702 1262 _indent_children(tree, 0)
-6706 1269 def parse(source, parser=None):
-6711 1270 """Parse XML document into element tree.
-6713 1278 tree = ElementTree()
-6716 1279 tree.parse(source, parser)
-6719 1280 return tree
-6723 1283 def iterparse(source, events=None, parser=None) -> Any:
-6727 1284 """Incrementally parse XML document into ElementTree.
-6732 1301 pullparser = XMLPullParser(events=events, _parser=parser)
-6741 1303 if not hasattr(source, "read"):
-6746 1304 source = open(source, "rb")
-6760 1305 close_source = True
-6762 1307 close_source = False
-6765 1309 return IterParseIterator(source, pullparser, close_source)
-6778 1370 def XML(text, parser=None):
-6787 1381 if not parser:
-6790 1382 parser = XMLParser(target=TreeBuilder())
-6797 1383 parser.feed(text)
-6803 1384 return parser.close()
-6808 1387 def XMLID(text, parser=None):
-6816 1388 """Parse XML document from string constant for its IDs.
-6824 1397 if not parser:
-6827 1398 parser = XMLParser(target=TreeBuilder())
-6834 1399 parser.feed(text)
-6839 1400 tree = parser.close()
-6840 1401 ids = {}
-6846 1402 for elem in tree.iter():
-6850 1403 id = elem.get("id")
-6854 1404 if id:
-6856 1405 ids[id] = elem
-6859 1402 for elem in tree.iter():
-6860 1406 return tree, ids
-6864 1413 def fromstringlist(sequence, parser=None):
-6870 1414 """Parse XML document from sequence of string fragments.
-6875 1422 if not parser:
-6878 1423 parser = XMLParser(target=TreeBuilder())
-6888 1424 for text in sequence:
-6891 1425 parser.feed(text)
-6900 1426 return parser.close()
-6905 1708 def canonicalize(xml_data=None, *, out=None, from_file=None, **options):
-6915 1709 """Convert XML to its C14N 2.0 serialised form.
-6920 1722 if xml_data is None and from_file is None:
-6922 1723 raise ValueError("Either 'xml_data' or 'from_file' must be provided as input")
-6925 1724 sio = None
-6926 1725 if out is None:
-6927 1726 sio = out = io.StringIO()
-6935 1728 parser = XMLParser(target=C14NWriterTarget(out.write, **options))
-6946 1730 if xml_data is not None:
-6947 1731 parser.feed(xml_data)
-6953 1732 parser.close()
-6954 1733 elif from_file is not None:
-6955 1734 parse(from_file, parser=parser)
-6960 1736 return sio.getvalue() if sio is not None else None
-6979 1739 def _looks_like_prefix_name(text):
-6984 1740 return re.match(r'^\w+:\w+$', str(text)) is not None
-6992 2004 def _escape_cdata_c14n(text):
-7002 2006 try:
-7005 2010 if '&' in text:
-7008 2011 text = text.replace('&', '&amp;')
-7014 2012 if '<' in text:
-7017 2013 text = text.replace('<', '&lt;')
-7023 2014 if '>' in text:
-7026 2015 text = text.replace('>', '&gt;')
-7032 2016 if '\r' in text:
-7035 2017 text = text.replace('\r', '&#xD;')
-7039 2018 return text
-l 7003 7041
-7043 2020 _raise_serialization_error(text)
-l 7042 7044
-7045 2006 try:
-7051 2023 def _escape_attrib_c14n(text):
-7063 2025 try:
-7066 2026 if '&' in text:
-7069 2027 text = text.replace('&', '&amp;')
-7075 2028 if '<' in text:
-7078 2029 text = text.replace('<', '&lt;')
-7084 2030 if '"' in text:
-7087 2031 text = text.replace('"', '&quot;')
-7093 2032 if '\t' in text:
-7096 2033 text = text.replace('\t', '&#x9;')
-7102 2034 if '\n' in text:
-7105 2035 text = text.replace('\n', '&#xA;')
-7111 2036 if '\r' in text:
-7114 2037 text = text.replace('\r', '&#xD;')
-7118 2038 return text
-l 7064 7120
-7122 2040 _raise_serialization_error(text)
-l 7121 7123
-7124 2025 try:
-7133 1805 def _iter_namespaces(self, ns_stack, _reversed=reversed):
-7144 3 """Lightweight XML support for Python.
-7149 0 
-7167 104 VERSION = "1.3.0"
-7171 107 import re
-7173 111 from _dyn_slice import slice
-7174 112 from _dyn_xml import Events, IterParseIterator
-7175 113 from _snakehead_xml import (COMMENT, DATA, END, END_NS, NEED_MORE, PI as PI_EVENT, SKIPPED, START, START_NS, UNDEFINED_ENTITY,
-7177 118 from . import ElementPath
-7180 182 def __init__(self, tag, attrib={}, **extra):
-7185 460 def SubElement(parent, tag, attrib={}, **extra):
-7190 513 PI = ProcessingInstruction
-g 7197
-7198 513 PI = ProcessingInstruction
-7205 997 _CDATA_CONTENT_ELEMENTS = {"script", "style", "xmp", "iframe", "noembed",
-7215 1000 HTML_EMPTY = {"area", "base", "basefont", "br", "col", "embed", "frame", "hr",
-7231 1060 _serialize = {
-g 7244
-7245 1060 _serialize = {
-g 7260
-7261 1060 _serialize = {
-g 7270
-7271 1060 _serialize = {
-7290 1088 _namespace_map = {
-7305 1805 def _iter_namespaces(self, ns_stack, _reversed=reversed):
-g 7309
-7317 3 """Lightweight XML support for Python.
-g 7675
-7676 3 """Lightweight XML support for Python.
-g 7681
-7682 3 """Lightweight XML support for Python.
-g 7684
-7685 3 """Lightweight XML support for Python.
-g 7687
-7688 3 """Lightweight XML support for Python.
-g 7690
-7691 3 """Lightweight XML support for Python.
-g 7693
-7694 3 """Lightweight XML support for Python.
-g 7696
-7697 3 """Lightweight XML support for Python.
-g 7699
-7700 3 """Lightweight XML support for Python.
-g 7702
-7703 3 """Lightweight XML support for Python.
-g 7705
-7706 3 """Lightweight XML support for Python.
-g 7708
-7709 3 """Lightweight XML support for Python.
-g 7711
-7712 3 """Lightweight XML support for Python.
-g 7714
-7715 3 """Lightweight XML support for Python.
-g 7718
-7719 3 """Lightweight XML support for Python.
-g 7724
-7725 3 """Lightweight XML support for Python.
-g 7728
-7729 3 """Lightweight XML support for Python.
-g 7732
-7733 3 """Lightweight XML support for Python.
-g 7735
-7736 3 """Lightweight XML support for Python.
-g 7739
-7740 3 """Lightweight XML support for Python.
-g 7742
-7743 3 """Lightweight XML support for Python.
-g 7745
-7746 3 """Lightweight XML support for Python.
-g 7748
-7749 3 """Lightweight XML support for Python.
-g 7753
-7754 3 """Lightweight XML support for Python.
-g 7783
-7784 3 """Lightweight XML support for Python.
-g 7787
-7788 3 """Lightweight XML support for Python.
-g 7790
-7791 3 """Lightweight XML support for Python.
-g 7793
-7794 3 """Lightweight XML support for Python.
-g 7796
-7797 3 """Lightweight XML support for Python.
-g 7799
-7800 3 """Lightweight XML support for Python.
-g 7802
-7803 3 """Lightweight XML support for Python.
-g 7805
-7806 3 """Lightweight XML support for Python.
-g 7808
-7809 3 """Lightweight XML support for Python.
-g 7847
-7848 3 """Lightweight XML support for Python.
-g 7853
-7854 3 """Lightweight XML support for Python.
-g 7856
-7857 3 """Lightweight XML support for Python.
-g 7859
-7860 3 """Lightweight XML support for Python.
-g 7863
-7864 3 """Lightweight XML support for Python.
-g 7867
-7868 3 """Lightweight XML support for Python.
-g 7871
-7872 3 """Lightweight XML support for Python.
-g 7877
-7878 3 """Lightweight XML support for Python.
-g 7881
-7882 3 """Lightweight XML support for Python.
-g 7886
-7887 3 """Lightweight XML support for Python.
-g 7895
-7896 3 """Lightweight XML support for Python.
-g 7923
-7924 3 """Lightweight XML support for Python.
-g 7929
-7930 3 """Lightweight XML support for Python.
-g 7932
-7933 3 """Lightweight XML support for Python.
-g 7935
-7936 3 """Lightweight XML support for Python.
-g 7938
-7939 3 """Lightweight XML support for Python.
-g 7941
-7942 3 """Lightweight XML support for Python.
-g 7996
-7997 3 """Lightweight XML support for Python.
-g 8005
-8006 3 """Lightweight XML support for Python.
-g 8008
-8009 3 """Lightweight XML support for Python.
-g 8011
-8012 3 """Lightweight XML support for Python.
-g 8014
-8015 3 """Lightweight XML support for Python.
-g 8017
-8018 3 """Lightweight XML support for Python.
-g 8020
-8021 3 """Lightweight XML support for Python.
-g 8023
-8024 3 """Lightweight XML support for Python.
-g 8027
-8028 3 """Lightweight XML support for Python.
-g 8090
-8091 3 """Lightweight XML support for Python.
-g 8096
-8097 3 """Lightweight XML support for Python.
-g 8099
-8100 3 """Lightweight XML support for Python.
-g 8102
-8103 3 """Lightweight XML support for Python.
-g 8105
-8106 3 """Lightweight XML support for Python.
-g 8108
-8109 3 """Lightweight XML support for Python.
-g 8111
-8112 3 """Lightweight XML support for Python.
-g 8114
-8115 3 """Lightweight XML support for Python.
-g 8192
-8193 3 """Lightweight XML support for Python.
-g 8204
-8205 3 """Lightweight XML support for Python.
-g 8210
-8211 3 """Lightweight XML support for Python.
-g 8213
-8214 3 """Lightweight XML support for Python.
-g 8218
-8219 3 """Lightweight XML support for Python.
-g 8221
-8222 3 """Lightweight XML support for Python.
-g 8224
-8225 3 """Lightweight XML support for Python.
-g 8227
-8228 3 """Lightweight XML support for Python.
-g 8230
-8231 3 """Lightweight XML support for Python.
-g 8235
-8236 3 """Lightweight XML support for Python.
-g 8238
-8239 3 """Lightweight XML support for Python.
-g 8241
-8242 3 """Lightweight XML support for Python.
+6667 1216 """Indent an XML document by inserting newlines and indentation space
+6670 1230 if isinstance(tree, ElementTree):
+6672 1231 tree = tree.getroot()
+6677 1232 if level < 0:
+6680 1233 raise ValueError(f"Initial indentation level must be >= 0, got {level}")
+6686 1234 if not len(tree):
+6688 1235 return
+6692 1238 indentations = ["\n" + level * space]
+6699 1240 def _indent_children(elem, level):
+6703 1262 _indent_children(tree, 0)
+6707 1269 def parse(source, parser=None):
+6712 1270 """Parse XML document into element tree.
+6714 1278 tree = ElementTree()
+6717 1279 tree.parse(source, parser)
+6720 1280 return tree
+6724 1283 def iterparse(source, events=None, parser=None) -> Any:
+6728 1284 """Incrementally parse XML document into ElementTree.
+6733 1301 pullparser = XMLPullParser(events=events, _parser=parser)
+6742 1303 if not hasattr(source, "read"):
+6747 1304 source = open(source, "rb")
+6761 1305 close_source = True
+6763 1307 close_source = False
+6766 1309 return IterParseIterator(source, pullparser, close_source)
+6779 1370 def XML(text, parser=None):
+6788 1381 if not parser:
+6791 1382 parser = XMLParser(target=TreeBuilder())
+6798 1383 parser.feed(text)
+6804 1384 return parser.close()
+6809 1387 def XMLID(text, parser=None):
+6817 1388 """Parse XML document from string constant for its IDs.
+6825 1397 if not parser:
+6828 1398 parser = XMLParser(target=TreeBuilder())
+6835 1399 parser.feed(text)
+6840 1400 tree = parser.close()
+6841 1401 ids = {}
+6847 1402 for elem in tree.iter():
+6851 1403 id = elem.get("id")
+6855 1404 if id:
+6857 1405 ids[id] = elem
+6860 1402 for elem in tree.iter():
+6861 1406 return tree, ids
+6865 1413 def fromstringlist(sequence, parser=None):
+6871 1414 """Parse XML document from sequence of string fragments.
+6876 1422 if not parser:
+6879 1423 parser = XMLParser(target=TreeBuilder())
+6889 1424 for text in sequence:
+6892 1425 parser.feed(text)
+6901 1426 return parser.close()
+6906 1708 def canonicalize(xml_data=None, *, out=None, from_file=None, **options):
+6916 1709 """Convert XML to its C14N 2.0 serialised form.
+6921 1722 if xml_data is None and from_file is None:
+6923 1723 raise ValueError("Either 'xml_data' or 'from_file' must be provided as input")
+6926 1724 sio = None
+6927 1725 if out is None:
+6928 1726 sio = out = io.StringIO()
+6936 1728 parser = XMLParser(target=C14NWriterTarget(out.write, **options))
+6947 1730 if xml_data is not None:
+6948 1731 parser.feed(xml_data)
+6954 1732 parser.close()
+6955 1733 elif from_file is not None:
+6956 1734 parse(from_file, parser=parser)
+6961 1736 return sio.getvalue() if sio is not None else None
+6980 1739 def _looks_like_prefix_name(text):
+6985 1740 return re.match(r'^\w+:\w+$', str(text)) is not None
+6993 2004 def _escape_cdata_c14n(text):
+7003 2006 try:
+7006 2010 if '&' in text:
+7009 2011 text = text.replace('&', '&amp;')
+7015 2012 if '<' in text:
+7018 2013 text = text.replace('<', '&lt;')
+7024 2014 if '>' in text:
+7027 2015 text = text.replace('>', '&gt;')
+7033 2016 if '\r' in text:
+7036 2017 text = text.replace('\r', '&#xD;')
+7040 2018 return text
+l 7004 7042
+7044 2020 _raise_serialization_error(text)
+l 7043 7045
+7046 2006 try:
+7052 2023 def _escape_attrib_c14n(text):
+7064 2025 try:
+7067 2026 if '&' in text:
+7070 2027 text = text.replace('&', '&amp;')
+7076 2028 if '<' in text:
+7079 2029 text = text.replace('<', '&lt;')
+7085 2030 if '"' in text:
+7088 2031 text = text.replace('"', '&quot;')
+7094 2032 if '\t' in text:
+7097 2033 text = text.replace('\t', '&#x9;')
+7103 2034 if '\n' in text:
+7106 2035 text = text.replace('\n', '&#xA;')
+7112 2036 if '\r' in text:
+7115 2037 text = text.replace('\r', '&#xD;')
+7119 2038 return text
+l 7065 7121
+7123 2040 _raise_serialization_error(text)
+l 7122 7124
+7125 2025 try:
+7134 1805 def _iter_namespaces(self, ns_stack, _reversed=reversed):
+7145 3 """Lightweight XML support for Python.
+7150 0 
+7168 104 VERSION = "1.3.0"
+7172 107 import re
+7174 111 from _dyn_slice import slice
+7175 112 from _dyn_xml import Events, IterParseIterator
+7176 113 from _snakehead_xml import (COMMENT, DATA, END, END_NS, NEED_MORE, PI as PI_EVENT, SKIPPED, START, START_NS, UNDEFINED_ENTITY,
+7178 118 from . import ElementPath
+7181 182 def __init__(self, tag, attrib={}, **extra):
+7186 460 def SubElement(parent, tag, attrib={}, **extra):
+7191 513 PI = ProcessingInstruction
+g 7198
+7199 513 PI = ProcessingInstruction
+7206 997 _CDATA_CONTENT_ELEMENTS = {"script", "style", "xmp", "iframe", "noembed",
+7216 1000 HTML_EMPTY = {"area", "base", "basefont", "br", "col", "embed", "frame", "hr",
+7232 1060 _serialize = {
+g 7245
+7246 1060 _serialize = {
+g 7261
+7262 1060 _serialize = {
+g 7271
+7272 1060 _serialize = {
+7291 1088 _namespace_map = {
+7306 1805 def _iter_namespaces(self, ns_stack, _reversed=reversed):
+g 7310
+7318 3 """Lightweight XML support for Python.
+g 7676
+7677 3 """Lightweight XML support for Python.
+g 7682
+7683 3 """Lightweight XML support for Python.
+g 7685
+7686 3 """Lightweight XML support for Python.
+g 7688
+7689 3 """Lightweight XML support for Python.
+g 7691
+7692 3 """Lightweight XML support for Python.
+g 7694
+7695 3 """Lightweight XML support for Python.
+g 7697
+7698 3 """Lightweight XML support for Python.
+g 7700
+7701 3 """Lightweight XML support for Python.
+g 7703
+7704 3 """Lightweight XML support for Python.
+g 7706
+7707 3 """Lightweight XML support for Python.
+g 7709
+7710 3 """Lightweight XML support for Python.
+g 7712
+7713 3 """Lightweight XML support for Python.
+g 7715
+7716 3 """Lightweight XML support for Python.
+g 7719
+7720 3 """Lightweight XML support for Python.
+g 7725
+7726 3 """Lightweight XML support for Python.
+g 7729
+7730 3 """Lightweight XML support for Python.
+g 7733
+7734 3 """Lightweight XML support for Python.
+g 7736
+7737 3 """Lightweight XML support for Python.
+g 7740
+7741 3 """Lightweight XML support for Python.
+g 7743
+7744 3 """Lightweight XML support for Python.
+g 7746
+7747 3 """Lightweight XML support for Python.
+g 7749
+7750 3 """Lightweight XML support for Python.
+g 7754
+7755 3 """Lightweight XML support for Python.
+g 7784
+7785 3 """Lightweight XML support for Python.
+g 7788
+7789 3 """Lightweight XML support for Python.
+g 7791
+7792 3 """Lightweight XML support for Python.
+g 7794
+7795 3 """Lightweight XML support for Python.
+g 7797
+7798 3 """Lightweight XML support for Python.
+g 7800
+7801 3 """Lightweight XML support for Python.
+g 7803
+7804 3 """Lightweight XML support for Python.
+g 7806
+7807 3 """Lightweight XML support for Python.
+g 7809
+7810 3 """Lightweight XML support for Python.
+g 7848
+7849 3 """Lightweight XML support for Python.
+g 7854
+7855 3 """Lightweight XML support for Python.
+g 7857
+7858 3 """Lightweight XML support for Python.
+g 7860
+7861 3 """Lightweight XML support for Python.
+g 7864
+7865 3 """Lightweight XML support for Python.
+g 7868
+7869 3 """Lightweight XML support for Python.
+g 7872
+7873 3 """Lightweight XML support for Python.
+g 7878
+7879 3 """Lightweight XML support for Python.
+g 7882
+7883 3 """Lightweight XML support for Python.
+g 7887
+7888 3 """Lightweight XML support for Python.
+g 7896
+7897 3 """Lightweight XML support for Python.
+g 7924
+7925 3 """Lightweight XML support for Python.
+g 7930
+7931 3 """Lightweight XML support for Python.
+g 7933
+7934 3 """Lightweight XML support for Python.
+g 7936
+7937 3 """Lightweight XML support for Python.
+g 7939
+7940 3 """Lightweight XML support for Python.
+g 7942
+7943 3 """Lightweight XML support for Python.
+g 7997
+7998 3 """Lightweight XML support for Python.
+g 8006
+8007 3 """Lightweight XML support for Python.
+g 8009
+8010 3 """Lightweight XML support for Python.
+g 8012
+8013 3 """Lightweight XML support for Python.
+g 8015
+8016 3 """Lightweight XML support for Python.
+g 8018
+8019 3 """Lightweight XML support for Python.
+g 8021
+8022 3 """Lightweight XML support for Python.
+g 8024
+8025 3 """Lightweight XML support for Python.
+g 8028
+8029 3 """Lightweight XML support for Python.
+g 8091
+8092 3 """Lightweight XML support for Python.
+g 8097
+8098 3 """Lightweight XML support for Python.
+g 8100
+8101 3 """Lightweight XML support for Python.
+g 8103
+8104 3 """Lightweight XML support for Python.
+g 8106
+8107 3 """Lightweight XML support for Python.
+g 8109
+8110 3 """Lightweight XML support for Python.
+g 8112
+8113 3 """Lightweight XML support for Python.
+g 8115
+8116 3 """Lightweight XML support for Python.
+g 8193
+8194 3 """Lightweight XML support for Python.
+g 8205
+8206 3 """Lightweight XML support for Python.
+g 8211
+8212 3 """Lightweight XML support for Python.
+g 8214
+8215 3 """Lightweight XML support for Python.
+g 8219
+8220 3 """Lightweight XML support for Python.
+g 8222
+8223 3 """Lightweight XML support for Python.
+g 8225
+8226 3 """Lightweight XML support for Python.
+g 8228
+8229 3 """Lightweight XML support for Python.
+g 8231
+8232 3 """Lightweight XML support for Python.
+g 8236
+8237 3 """Lightweight XML support for Python.
+g 8239
+8240 3 """Lightweight XML support for Python.
+g 8242
+8243 3 """Lightweight XML support for Python.
 file dynamic_xml_written.cppm dynamic_xml_written.py
 34 43 class Keeping(ET.Element):
 file dynamic_xml_written.impl.cpp dynamic_xml_written.py

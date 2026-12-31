@@ -3492,116 +3492,116 @@ f 368 377 69 <lambda>
 742 56 attempt("relative_to", lambda: str(q.relative_to("/x")))
 744 57 attempt("relative_to", lambda: str(q.relative_to("x", walk_up=True)))
 746 58 attempt("relative_to", lambda: str(q.relative_to("/x/..", walk_up=True)))
-748 59 for name in ["", ".", "a/b"]:
-752 60 attempt("with_name", lambda: str(p.with_name(name)))
-757 61 attempt("with_name", lambda: str(PurePosixPath("/").with_name("x")))
-758 62 attempt("with_suffix", lambda: str(p.with_suffix("txt")))
-760 63 attempt("with_stem", lambda: str(p.with_stem("")))
-763 64 for pattern in ["*.txt", "a/*", "b.*", "/a/*", "x/*.txt", "**", "**/*.txt", "a/**", "*/*", "*", "A/B.TXT"]:
-784 65 print(pattern, p.match(pattern), p.full_match(pattern), p.match(pattern, case_sensitive=False), PureWindowsPath("a/b.txt").full_match(pattern))
-809 66 for text in ["/a", "/srv/x", "a", "/"]:
-813 67 for pattern in ["*/a", "*/*", "**/*", "/**", "/*", "?/a", "**", "/**/*", "*", "?a", "*a", "[!b]/a"]:
-836 68 print(text, pattern, PurePosixPath(text).match(pattern), PurePosixPath(text).full_match(pattern))
-867 69 attempt("match", lambda: str(p.match("")))
-871 70 print(os.fspath(p), f"{p}", str(p.parents[0]), p.parents[-1], len(q.parents), q.parents[1:])
-f 381 894 43 pure
-896 91 attempt_none("touch", lambda: (ROOT / "sub" / "x.py").touch(exist_ok=False))
-f 897 915 91 <lambda>
-917 97 attempt("glob", lambda: str(names(ROOT.glob(""))))
-f 918 927 97 <lambda>
-929 98 attempt("glob", lambda: str(names(ROOT.glob("/x"))))
-f 930 939 98 <lambda>
-941 102 attempt("iterdir", lambda: str(names((ROOT / "none").iterdir())))
-f 942 955 102 <lambda>
-957 103 attempt("read", lambda: (ROOT / "none").read_text())
-f 958 971 103 <lambda>
-973 104 attempt_none("mkdir", lambda: ROOT.mkdir())
-f 974 978 104 <lambda>
-980 106 attempt_none("mkdir", lambda: (ROOT / "q" / "r").mkdir())
-f 981 999 106 <lambda>
-1001 107 attempt_none("mkdir", lambda: a.mkdir(exist_ok=True))
-f 1002 1006 107 <lambda>
-1008 108 attempt_none("unlink", lambda: (ROOT / "none").unlink())
-f 1009 1020 108 <lambda>
-1022 116 attempt("copy", lambda: str(d.copy(d)))
-f 1023 1032 116 <lambda>
-1034 117 attempt("copy", lambda: str((ROOT / "sub").copy(ROOT / "sub" / "in")))
-f 1035 1065 117 <lambda>
-1067 130 attempt_none("rmdir", lambda: (ROOT / "none").rmdir())
-f 1068 1079 130 <lambda>
-1082 73 def files() -> None:
-1183 74 shutil.rmtree(ROOT, ignore_errors=True)
-1188 75 print(ROOT.exists(), ROOT.is_dir())
-1192 76 (ROOT / "sub" / "deep").mkdir(parents=True)
-1206 77 a = ROOT / "a.txt"
-1214 78 print(a.write_text("one\ntwo é\n", encoding="utf-8", newline=""), repr(a.read_text(encoding="utf-8")), a.stat().st_size, a.read_bytes())
-1225 79 print((ROOT / "b.bin").write_bytes(b"\0\1"), (ROOT / "b.bin").read_bytes())
-1244 80 with a.open("a", encoding="utf-8") as f:
-1256 81 f.write("three\n")
-l 1253 1257
-1261 82 with a.open(encoding="utf-8") as f:
-1274 83 for line in f:
-1277 84 print(repr(line))
-l 1270 1280
-1283 85 with (ROOT / "b.bin").open("rb") as g:
-1301 86 print(g.read(1))
-l 1298 1303
-1306 87 print(a.exists(), a.is_file(), a.is_dir(), a.is_symlink(), a.is_fifo(), (ROOT / "none").is_file(), ROOT.is_dir(), Path(".").is_mount())
-1327 88 (ROOT / "sub" / "x.py").touch()
-1343 89 (ROOT / "sub" / "deep" / "y.py").touch(exist_ok=False)
-1366 90 (ROOT / "sub" / ".hidden").touch()
-1381 91 attempt_none("touch", lambda: (ROOT / "sub" / "x.py").touch(exist_ok=False))
-1383 92 print(names(ROOT.iterdir()), [type(p).__name__[-4:] for p in ROOT.iterdir()][:1])
-l 1392 1397
-l 1398 1399
-1401 93 for pattern in ["*", "*.txt", "**/*.py", "**", "*/", "sub/*", "sub/deep/y.py", "none", "**/deep", "sub/../a.txt", "*/*/*", "**/", "[ab].*"]:
-1422 94 print(pattern, names(ROOT.glob(pattern)))
-1430 95 print(names(ROOT.rglob("*.py")), names(ROOT.rglob("*")), names(ROOT.rglob("")))
-1445 96 print(names(ROOT.glob("A.TXT", case_sensitive=True)), names(ROOT.glob("A.TXT", case_sensitive=False)))
-1454 97 attempt("glob", lambda: str(names(ROOT.glob(""))))
-1455 98 attempt("glob", lambda: str(names(ROOT.glob("/x"))))
-1456 99 for top_down in (True, False):
-1462 100 for here, dirs, found in ROOT.walk(top_down):
-1468 101 print(here.as_posix(), sorted(dirs), sorted(found))
-1474 102 attempt("iterdir", lambda: str(names((ROOT / "none").iterdir())))
-1475 103 attempt("read", lambda: (ROOT / "none").read_text())
-1476 104 attempt_none("mkdir", lambda: ROOT.mkdir())
-1477 105 ROOT.mkdir(exist_ok=True)
-1478 106 attempt_none("mkdir", lambda: (ROOT / "q" / "r").mkdir())
-1480 107 attempt_none("mkdir", lambda: a.mkdir(exist_ok=True))
-1482 108 attempt_none("unlink", lambda: (ROOT / "none").unlink())
-1484 109 (ROOT / "none").unlink(missing_ok=True)
-1493 110 moved = a.rename(ROOT / "c.txt")
-1505 111 print(moved.as_posix(), a.exists(), moved.replace(ROOT / "d.txt").as_posix())
-1522 112 d = ROOT / "d.txt"
-1530 113 print(d.copy(ROOT / "e.txt").as_posix(), d.copy_into(ROOT / "sub").read_text(encoding="utf-8") == d.read_text(encoding="utf-8"))
-1561 114 print(names((ROOT / "sub").copy(ROOT / "sub2").rglob("*")))
-1587 115 print((ROOT / "e.txt").move(ROOT / "f.txt").as_posix(), (ROOT / "f.txt").move_into(ROOT / "sub").as_posix())
-1629 116 attempt("copy", lambda: str(d.copy(d)))
-1631 117 attempt("copy", lambda: str((ROOT / "sub").copy(ROOT / "sub" / "in")))
-1634 118 print(d.samefile(ROOT / "sub" / ".." / "d.txt"), d.absolute() == Path.cwd() / d, d.resolve() == Path(os.path.realpath(str(d))))
-1685 119 print(Path("~").expanduser() == Path.home(), Path("x/~").expanduser().as_posix(), (Path.cwd() / "x y").as_uri()[-6:])
-1715 120 if sys.platform != "win32":
-1717 121 link = ROOT / "link"
-1724 122 link.symlink_to("d.txt")
-1728 123 print(link.is_symlink(), link.readlink(), link.resolve() == d.resolve(), link.lstat().st_size, link.exists(follow_symlinks=False))
-1742 124 (ROOT / "dirlink").symlink_to("sub", target_is_directory=True)
-1753 125 print(names(ROOT.glob("**/x.py")), names(ROOT.glob("**/x.py", recurse_symlinks=True)), names(ROOT.glob("dirlink/*.py")))
-1766 126 d.chmod(0o600)
-1768 127 print(oct(d.stat().st_mode), Path("/a b/é").as_uri(), repr(Path("a")))
-1804 128 (ROOT / "hard").hardlink_to(d)
-1815 129 print((ROOT / "hard").stat().st_nlink)
-1825 130 attempt_none("rmdir", lambda: (ROOT / "none").rmdir())
-1826 131 shutil.rmtree(ROOT)
-1832 132 print(ROOT.exists(), {Path("a"): 1}[Path("a")], os.path.join(Path("a"), "b").replace("\\", "/"))
-f 1083 1857 73 files
-1860 1 """pathlib, against CPython's: the parts of a path, on both systems' rules, and the files."""
-1866 3 import os
-1867 4 import shutil
-1868 7 from pathlib import Path, PurePath, PurePosixPath, PureWindowsPath
-1871 9 ROOT = Path("build/std_pathlib.tmp")
-1877 135 pure()
-1878 136 flavours()
-1879 137 files()
-f 1861 1880 1 <module>
-1884 1 """pathlib, against CPython's: the parts of a path, on both systems' rules, and the files."""
+749 59 for name in ["", ".", "a/b"]:
+753 60 attempt("with_name", lambda: str(p.with_name(name)))
+758 61 attempt("with_name", lambda: str(PurePosixPath("/").with_name("x")))
+759 62 attempt("with_suffix", lambda: str(p.with_suffix("txt")))
+761 63 attempt("with_stem", lambda: str(p.with_stem("")))
+764 64 for pattern in ["*.txt", "a/*", "b.*", "/a/*", "x/*.txt", "**", "**/*.txt", "a/**", "*/*", "*", "A/B.TXT"]:
+785 65 print(pattern, p.match(pattern), p.full_match(pattern), p.match(pattern, case_sensitive=False), PureWindowsPath("a/b.txt").full_match(pattern))
+810 66 for text in ["/a", "/srv/x", "a", "/"]:
+814 67 for pattern in ["*/a", "*/*", "**/*", "/**", "/*", "?/a", "**", "/**/*", "*", "?a", "*a", "[!b]/a"]:
+837 68 print(text, pattern, PurePosixPath(text).match(pattern), PurePosixPath(text).full_match(pattern))
+868 69 attempt("match", lambda: str(p.match("")))
+872 70 print(os.fspath(p), f"{p}", str(p.parents[0]), p.parents[-1], len(q.parents), q.parents[1:])
+f 381 895 43 pure
+897 91 attempt_none("touch", lambda: (ROOT / "sub" / "x.py").touch(exist_ok=False))
+f 898 916 91 <lambda>
+918 97 attempt("glob", lambda: str(names(ROOT.glob(""))))
+f 919 928 97 <lambda>
+930 98 attempt("glob", lambda: str(names(ROOT.glob("/x"))))
+f 931 940 98 <lambda>
+942 102 attempt("iterdir", lambda: str(names((ROOT / "none").iterdir())))
+f 943 956 102 <lambda>
+958 103 attempt("read", lambda: (ROOT / "none").read_text())
+f 959 972 103 <lambda>
+974 104 attempt_none("mkdir", lambda: ROOT.mkdir())
+f 975 979 104 <lambda>
+981 106 attempt_none("mkdir", lambda: (ROOT / "q" / "r").mkdir())
+f 982 1000 106 <lambda>
+1002 107 attempt_none("mkdir", lambda: a.mkdir(exist_ok=True))
+f 1003 1007 107 <lambda>
+1009 108 attempt_none("unlink", lambda: (ROOT / "none").unlink())
+f 1010 1021 108 <lambda>
+1023 116 attempt("copy", lambda: str(d.copy(d)))
+f 1024 1033 116 <lambda>
+1035 117 attempt("copy", lambda: str((ROOT / "sub").copy(ROOT / "sub" / "in")))
+f 1036 1066 117 <lambda>
+1068 130 attempt_none("rmdir", lambda: (ROOT / "none").rmdir())
+f 1069 1080 130 <lambda>
+1083 73 def files() -> None:
+1184 74 shutil.rmtree(ROOT, ignore_errors=True)
+1189 75 print(ROOT.exists(), ROOT.is_dir())
+1193 76 (ROOT / "sub" / "deep").mkdir(parents=True)
+1207 77 a = ROOT / "a.txt"
+1215 78 print(a.write_text("one\ntwo é\n", encoding="utf-8", newline=""), repr(a.read_text(encoding="utf-8")), a.stat().st_size, a.read_bytes())
+1226 79 print((ROOT / "b.bin").write_bytes(b"\0\1"), (ROOT / "b.bin").read_bytes())
+1245 80 with a.open("a", encoding="utf-8") as f:
+1257 81 f.write("three\n")
+l 1254 1258
+1262 82 with a.open(encoding="utf-8") as f:
+1275 83 for line in f:
+1278 84 print(repr(line))
+l 1271 1281
+1284 85 with (ROOT / "b.bin").open("rb") as g:
+1302 86 print(g.read(1))
+l 1299 1304
+1307 87 print(a.exists(), a.is_file(), a.is_dir(), a.is_symlink(), a.is_fifo(), (ROOT / "none").is_file(), ROOT.is_dir(), Path(".").is_mount())
+1328 88 (ROOT / "sub" / "x.py").touch()
+1344 89 (ROOT / "sub" / "deep" / "y.py").touch(exist_ok=False)
+1367 90 (ROOT / "sub" / ".hidden").touch()
+1382 91 attempt_none("touch", lambda: (ROOT / "sub" / "x.py").touch(exist_ok=False))
+1384 92 print(names(ROOT.iterdir()), [type(p).__name__[-4:] for p in ROOT.iterdir()][:1])
+l 1393 1398
+l 1399 1400
+1402 93 for pattern in ["*", "*.txt", "**/*.py", "**", "*/", "sub/*", "sub/deep/y.py", "none", "**/deep", "sub/../a.txt", "*/*/*", "**/", "[ab].*"]:
+1423 94 print(pattern, names(ROOT.glob(pattern)))
+1431 95 print(names(ROOT.rglob("*.py")), names(ROOT.rglob("*")), names(ROOT.rglob("")))
+1446 96 print(names(ROOT.glob("A.TXT", case_sensitive=True)), names(ROOT.glob("A.TXT", case_sensitive=False)))
+1455 97 attempt("glob", lambda: str(names(ROOT.glob(""))))
+1456 98 attempt("glob", lambda: str(names(ROOT.glob("/x"))))
+1457 99 for top_down in (True, False):
+1463 100 for here, dirs, found in ROOT.walk(top_down):
+1469 101 print(here.as_posix(), sorted(dirs), sorted(found))
+1475 102 attempt("iterdir", lambda: str(names((ROOT / "none").iterdir())))
+1476 103 attempt("read", lambda: (ROOT / "none").read_text())
+1477 104 attempt_none("mkdir", lambda: ROOT.mkdir())
+1478 105 ROOT.mkdir(exist_ok=True)
+1479 106 attempt_none("mkdir", lambda: (ROOT / "q" / "r").mkdir())
+1481 107 attempt_none("mkdir", lambda: a.mkdir(exist_ok=True))
+1483 108 attempt_none("unlink", lambda: (ROOT / "none").unlink())
+1485 109 (ROOT / "none").unlink(missing_ok=True)
+1494 110 moved = a.rename(ROOT / "c.txt")
+1506 111 print(moved.as_posix(), a.exists(), moved.replace(ROOT / "d.txt").as_posix())
+1523 112 d = ROOT / "d.txt"
+1531 113 print(d.copy(ROOT / "e.txt").as_posix(), d.copy_into(ROOT / "sub").read_text(encoding="utf-8") == d.read_text(encoding="utf-8"))
+1562 114 print(names((ROOT / "sub").copy(ROOT / "sub2").rglob("*")))
+1588 115 print((ROOT / "e.txt").move(ROOT / "f.txt").as_posix(), (ROOT / "f.txt").move_into(ROOT / "sub").as_posix())
+1630 116 attempt("copy", lambda: str(d.copy(d)))
+1632 117 attempt("copy", lambda: str((ROOT / "sub").copy(ROOT / "sub" / "in")))
+1635 118 print(d.samefile(ROOT / "sub" / ".." / "d.txt"), d.absolute() == Path.cwd() / d, d.resolve() == Path(os.path.realpath(str(d))))
+1686 119 print(Path("~").expanduser() == Path.home(), Path("x/~").expanduser().as_posix(), (Path.cwd() / "x y").as_uri()[-6:])
+1716 120 if sys.platform != "win32":
+1718 121 link = ROOT / "link"
+1725 122 link.symlink_to("d.txt")
+1729 123 print(link.is_symlink(), link.readlink(), link.resolve() == d.resolve(), link.lstat().st_size, link.exists(follow_symlinks=False))
+1743 124 (ROOT / "dirlink").symlink_to("sub", target_is_directory=True)
+1754 125 print(names(ROOT.glob("**/x.py")), names(ROOT.glob("**/x.py", recurse_symlinks=True)), names(ROOT.glob("dirlink/*.py")))
+1767 126 d.chmod(0o600)
+1769 127 print(oct(d.stat().st_mode), Path("/a b/é").as_uri(), repr(Path("a")))
+1805 128 (ROOT / "hard").hardlink_to(d)
+1816 129 print((ROOT / "hard").stat().st_nlink)
+1826 130 attempt_none("rmdir", lambda: (ROOT / "none").rmdir())
+1827 131 shutil.rmtree(ROOT)
+1833 132 print(ROOT.exists(), {Path("a"): 1}[Path("a")], os.path.join(Path("a"), "b").replace("\\", "/"))
+f 1084 1858 73 files
+1861 1 """pathlib, against CPython's: the parts of a path, on both systems' rules, and the files."""
+1867 3 import os
+1868 4 import shutil
+1869 7 from pathlib import Path, PurePath, PurePosixPath, PureWindowsPath
+1872 9 ROOT = Path("build/std_pathlib.tmp")
+1878 135 pure()
+1879 136 flavours()
+1880 137 files()
+f 1862 1881 1 <module>
+1885 1 """pathlib, against CPython's: the parts of a path, on both systems' rules, and the files."""

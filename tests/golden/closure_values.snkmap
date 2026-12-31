@@ -61,7 +61,7 @@ f 105 127 44 later
 129 61 fs.append(lambda: v)
 134 63 g = lambda: w + v
 140 56 def loops() -> list[int]:
-146 57 fs: list[Callable[[], int]] = []
+145 57 fs: list[Callable[[], int]] = []
 147 58 v = 0
 148 59 for i in range(3):
 149 60 v = i * i
@@ -81,7 +81,7 @@ f 172 185 67 after_loop
 187 78 f: Callable[[], str] = lambda: s
 192 86 g = lambda: s
 198 75 def handled(x: int) -> list[str]:
-205 76 out: list[str] = []
+204 76 out: list[str] = []
 206 77 s = "0"
 210 78 f: Callable[[], str] = lambda: s
 211 79 try:

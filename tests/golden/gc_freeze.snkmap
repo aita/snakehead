@@ -325,7 +325,7 @@ f 119 143 27 churn
 153 48 return held
 f 146 154 45 step
 157 42 def counter() -> Callable[[], Node]:
-163 43 held = Node(100)
+162 43 held = Node(100)
 166 45 def step() -> Node:
 168 50 return step
 f 158 169 42 counter

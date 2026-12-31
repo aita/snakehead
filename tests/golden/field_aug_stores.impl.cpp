@@ -52,13 +52,11 @@ void main()
 {
     SNK_DEF("main", 20, void);
 
-    py::Cell<str>* text = py::make<py::Cell<str>>();
-    py::Cell<bytearray>* data = py::make<py::Cell<bytearray>>();
     py::stack<Box> box_obj;
     py::stack<py::fn_object<fn<void()>, grow_closure_0>> grow_frame;
-            SNK_ROOTS(text, data, box_obj,
-                    (py::stack<py::fn_object<fn<void()>, grow_closure_0>>) grow_frame,
-                    (py::shadow::ErasedWide) held, (bytearray) alias);
+            SNK_ROOTS(box_obj, (py::stack<py::fn_object<fn<void()>, grow_closure_0>>) grow_frame,
+                    (py::shadow::ErasedWide) held, (py::Cell<str>*) text,
+                    (py::Cell<bytearray>*) data, (bytearray) alias);
     Box* box = py::init_rooted(box_obj.make());  SNK_CHECK_GC(21);
     auto held = std::pair<bytearray, list<Int>>{box->ba, box->l};  SNK_KEEP(held);
     auto& [ba, l] = held;
@@ -74,7 +72,9 @@ void main()
     field_aug_stores::name = py::stored_global<str>(field_aug_stores::name);
     field_aug_stores::parts.append(field_aug_stores::name);
     py::print(field_aug_stores::name, field_aug_stores::parts);  SNK_CHECK_GC(34);
+    py::Cell<str>* text = py::make<py::Cell<str>>();  SNK_KEEP(text);
     text->value = py::stored<str>(text, "c");
+    py::Cell<bytearray>* data = py::make<py::Cell<bytearray>>();  SNK_KEEP(data);
     data->value = py::stored<bytearray>(data, bytearray::of_view(py::bytes_literal<"d">()));
             SNK_GC();
     bytearray alias = data->value;  SNK_KEEP(alias, grow_frame);

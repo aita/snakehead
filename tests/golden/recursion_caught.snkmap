@@ -94,7 +94,7 @@ l 364 367
 368 73 try:
 f 355 369 72 deep
 372 69 def cleanup() -> None:
-377 70 log: list[str] = []
+376 70 log: list[str] = []
 379 72 def deep(n: int) -> int:
 381 79 try:
 382 80 deep(0)

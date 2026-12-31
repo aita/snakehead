@@ -143,18 +143,18 @@ void main()
 {
     SNK_DEF("main", 23, void);
 
-    py::Cell<Any>* s = py::make<py::Cell<Any>>();
     static constinit const py::dyn::Site site_append_1{"append"};
     static constinit const py::dyn::Site site_add_1{"add"};
     static constinit const py::dyn::Site site_add_2{"add"};
     static constinit const py::dyn::Site site_add_3{"add"};
     static constinit const py::dyn::Site site_discard_1{"discard"};
     Any big = py::dyn::unbound();
+    py::Cell<Any>* s = py::make<py::Cell<Any>>();
     s->value = py::stored<Any>(s, py::dyn::unbound());
     Any t = py::dyn::unbound();
     Any acts = py::dyn::unbound();
     Any r = py::dyn::unbound();
-            SNK_ROOTS(s, (Any) big, t, acts, r, (Any) comp, (Any) tmp_1, (Any) tmp_2, (Int) tmp_3,
+            SNK_ROOTS((Any) big, s, t, acts, r, (Any) comp, (Any) tmp_1, (Any) tmp_2, (Int) tmp_3,
                     (list<str>) ops, (str) op, (Any) comp_2, (Any) comp_3, (Any) tmp_4, (Any) tmp_5,
                     (Any) tmp_6, (Any) tmp_7, (Any) tmp_8, (Any) snk_u, (K*) x);
     Any comp = py::dyn::empty_set();  SNK_KEEP(comp); SNK_CHECK_GC(24);

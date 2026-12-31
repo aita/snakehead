@@ -201,7 +201,6 @@ void reads(::snk::snakehead_memoryview::memoryview* v)
 {
     SNK_DEF("reads", 26, void);
 
-    py::Cell<Int>* at = py::make<py::Cell<Int>>();
     py::stack<py::fn_object<fn<Any()>, lambda_closure_0>> lambda_frame;
     py::stack<py::fn_object<fn<Any()>, lambda_closure_1>> lambda_frame_1;
     // L27: print(struct.unpack_from("<IH", v, 2), struct.unpack_from("<I", v[4:]),
@@ -220,7 +219,7 @@ void reads(::snk::snakehead_memoryview::memoryview* v)
         Int _start_1 = ::snk::struct_::_start(_byte_count_2, 2, 6);  SNK_CHECK(27);
         part_struct_at = static_cast<std::int64_t>(_start_1.low_bits() & 281474976710655ULL);
     }
-            SNK_ROOTS(v, at, (py::stack<py::fn_object<fn<Any()>, lambda_closure_0>>) lambda_frame,
+            SNK_ROOTS(v, (py::stack<py::fn_object<fn<Any()>, lambda_closure_0>>) lambda_frame,
                     (py::stack<py::fn_object<fn<Any()>, lambda_closure_1>>) lambda_frame_1,
                     part_struct_buffer, (std::pair<Int, Int>) part_struct_struct,
                     (::snk::snakehead_memoryview::memoryview*) part_struct_buffer_2,
@@ -237,8 +236,8 @@ void reads(::snk::snakehead_memoryview::memoryview* v)
                     (::snk::snakehead_memoryview::memoryview*) part_struct_buffer_8,
                     (::snk::snakehead_memoryview::memoryview*) part_struct_buffer_9,
                     (bytes) part_struct_window_9, (Int) part_struct_from_9, (bytes) tmp_7,
-                    (py::shadow::ErasedWide) held, (Int) at_value, (Int) total, (Int) i_from_1,
-                    (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
+                    (py::Cell<Int>*) at, (py::shadow::ErasedWide) held, (Int) at_value, (Int) total,
+                    (Int) i_from_1, (Int) i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
                     (::snk::snakehead_memoryview::memoryview*) part_struct_buffer_10,
                     (Int) part_struct_at_10);
     bytes part_struct_window = part_struct_buffer->_window(py::small(part_struct_at), 6);
@@ -424,6 +423,7 @@ void reads(::snk::snakehead_memoryview::memoryview* v)
     std::tuple<bytes, bytes, bool> part_struct_struct_8 =
             std::tuple<bytes, bytes, bool>{tmp_7, tmp_8, tmp_9};  SNK_DROP(tmp_7);
     py::print(part_struct_struct_8);  SNK_CHECK_GC(29);
+    py::Cell<Int>* at = py::make<py::Cell<Int>>();  SNK_KEEP(at);
     {
         auto&& held = list<Int>{17, -21, -2, std::int64_t{1099511627776}};  SNK_KEEP(held);
         for (Int at_value : held) {  SNK_KEEP(at_value); SNK_GC_POLL(30);
@@ -624,14 +624,13 @@ void writes(bytearray a)
 {
     SNK_DEF("writes", 40, void);
 
-    py::Cell<Int>* at = py::make<py::Cell<Int>>();
     py::stack<py::fn_object<fn<Any()>, lambda_closure_2>> lambda_frame;
     py::stack<py::fn_object<fn<Any()>, lambda_closure_3>> lambda_frame_1;
     py::stack<py::fn_object<fn<Any()>, lambda_closure_4>> lambda_frame_2;
     py::stack<py::fn_object<fn<Any()>, lambda_closure_5>> lambda_frame_3;
     py::stack<py::fn_object<fn<Any()>, lambda_closure_7>> lambda_frame_4;
     py::stack<py::fn_object<fn<Any()>, lambda_closure_8>> lambda_frame_5;
-            SNK_ROOTS(a, at, (py::stack<py::fn_object<fn<Any()>, lambda_closure_2>>) lambda_frame,
+            SNK_ROOTS(a, (py::stack<py::fn_object<fn<Any()>, lambda_closure_2>>) lambda_frame,
                     (py::stack<py::fn_object<fn<Any()>, lambda_closure_3>>) lambda_frame_1,
                     (py::stack<py::fn_object<fn<Any()>, lambda_closure_4>>) lambda_frame_2,
                     (py::stack<py::fn_object<fn<Any()>, lambda_closure_5>>) lambda_frame_3,
@@ -646,7 +645,7 @@ void writes(bytearray a)
                     (::snk::snakehead_memoryview::memoryview*) part_struct_buffer_4,
                     (bytearray) part_struct_data_4, (Int) part_struct_from_4,
                     (::snk::snakehead_memoryview::memoryview*) part_struct_buffer_5,
-                    (bytearray) part_struct_data_5, (Int) part_struct_from_5,
+                    (bytearray) part_struct_data_5, (Int) part_struct_from_5, (py::Cell<Int>*) at,
                     (py::shadow::ErasedWide) held, (Int) at_value,
                     (::snk::snakehead_memoryview::memoryview*) part);
     ::snk::snakehead_memoryview::memoryview* v =
@@ -837,6 +836,7 @@ void writes(bytearray a)
                 SNK_CHECK(47);
     } SNK_END_GUARD  SNK_DROP(part_struct_buffer_5, part_struct_data_5); SNK_PASS();
     py::print(a.hex());  SNK_CHECK_GC(48);
+    py::Cell<Int>* at = py::make<py::Cell<Int>>();  SNK_KEEP(at);
     {
         auto&& held = list<Int>{18, -3, -30};  SNK_KEEP(held);
         for (Int at_value : held) {  SNK_KEEP(at_value); SNK_GC_POLL(49);

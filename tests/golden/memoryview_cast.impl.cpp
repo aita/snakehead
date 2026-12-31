@@ -81,13 +81,13 @@ void kinds(::snk::snakehead_memoryview::memoryview* v)
 {
     SNK_DEF("kinds", 24, void);
 
-    py::Cell<::snk::snakehead_memoryview::memoryview*>* c =
-            py::make<py::Cell<::snk::snakehead_memoryview::memoryview*>>();
-    py::Cell<Int>* i = py::make<py::Cell<Int>>();
     py::stack<py::fn_object<fn<Any()>, lambda_closure_0>> lambda_frame;
     str code;
-            SNK_ROOTS(v, c, i, (py::stack<py::fn_object<fn<Any()>, lambda_closure_0>>) lambda_frame,
-                    code, (py::shadow::ErasedWide) held, (str) code_item_1, (str) format_1,
+    py::Cell<Int>* i = py::make<py::Cell<Int>>();
+    py::Cell<::snk::snakehead_memoryview::memoryview*>* c =
+            py::make<py::Cell<::snk::snakehead_memoryview::memoryview*>>();
+            SNK_ROOTS(v, (py::stack<py::fn_object<fn<Any()>, lambda_closure_0>>) lambda_frame, code,
+                    i, c, (py::shadow::ErasedWide) held, (str) code_item_1, (str) format_1,
                     (Int) itemsize_1, (Int) _len_1, (Int) nbytes_1, (tuple_of<Int>) shape_1,
                     (tuple_of<Int>) strides_1, (list<Int>) tolist_1, (Int) _item_1, (Int) _item_2,
                     (list<Int>) comp, (Int) elt,
@@ -438,17 +438,16 @@ void errors(::snk::snakehead_memoryview::memoryview* v)
 {
     SNK_DEF("errors", 46, void);
 
-    py::Cell<str>* code = py::make<py::Cell<str>>();
     py::stack<py::fn_object<fn<Any()>, lambda_closure_3>> lambda_frame;
     py::stack<py::fn_object<fn<Any()>, lambda_closure_4>> lambda_frame_1;
     py::stack<py::fn_object<fn<Any()>, lambda_closure_5>> lambda_frame_2;
     py::stack<py::fn_object<fn<Any()>, lambda_closure_6>> lambda_frame_3;
-            SNK_ROOTS(v, code, (py::stack<py::fn_object<fn<Any()>, lambda_closure_3>>) lambda_frame,
+            SNK_ROOTS(v, (py::stack<py::fn_object<fn<Any()>, lambda_closure_3>>) lambda_frame,
                     (py::stack<py::fn_object<fn<Any()>, lambda_closure_4>>) lambda_frame_1,
                     (py::stack<py::fn_object<fn<Any()>, lambda_closure_5>>) lambda_frame_2,
                     (py::stack<py::fn_object<fn<Any()>, lambda_closure_6>>) lambda_frame_3,
-                    (::snk::snakehead_memoryview::memoryview*) c, (py::shadow::ErasedWide) held,
-                    (str) code_value);
+                    (::snk::snakehead_memoryview::memoryview*) c, (py::Cell<str>*) code,
+                    (py::shadow::ErasedWide) held, (str) code_value);
     ::snk::snakehead_memoryview::memoryview* c = v->cast("I");
             SNK_KEEP(c); SNK_CHECK(47); SNK_KEEP(lambda_frame);
     memoryview_cast::error("two", py::in_frame(lambda_frame.make(lambda_closure_3{c})));
@@ -457,6 +456,7 @@ void errors(::snk::snakehead_memoryview::memoryview* v)
             SNK_DROP(c); SNK_CHECK(49); SNK_KEEP(lambda_frame_2);
     memoryview_cast::error("length", py::in_frame(lambda_frame_2.make(lambda_closure_5{v})));
             SNK_CHECK(50);
+    py::Cell<str>* code = py::make<py::Cell<str>>();  SNK_KEEP(code);
     {
         auto&& held = [] {
             static constexpr py::TextRow snk_rows_[] = {
@@ -627,10 +627,6 @@ void stores(bytearray a)
 {
     SNK_DEF("stores", 55, void);
 
-    py::Cell<::snk::snakehead_memoryview::memoryview*>* c =
-            py::make<py::Cell<::snk::snakehead_memoryview::memoryview*>>();
-    py::Cell<Int>* low = py::make<py::Cell<Int>>();
-    py::Cell<Int>* high = py::make<py::Cell<Int>>();
     py::stack<::snk::snakehead_memoryview::memoryview> memoryview_obj;
     py::stack<py::fn_object<fn<Any()>, lambda_closure_7>> lambda_frame;
     py::stack<py::fn_object<fn<Any()>, lambda_closure_8>> lambda_frame_1;
@@ -645,7 +641,7 @@ void stores(bytearray a)
     py::stack<py::fn_object<fn<Any()>, lambda_closure_15>> lambda_frame_8;
     py::stack<py::fn_object<fn<Any()>, lambda_closure_16>> lambda_frame_9;
     py::stack<py::fn_object<fn<Any()>, lambda_closure_17>> lambda_frame_10;
-            SNK_ROOTS(a, c, low, high, memoryview_obj,
+            SNK_ROOTS(a, memoryview_obj,
                     (py::stack<py::fn_object<fn<Any()>, lambda_closure_7>>) lambda_frame,
                     (py::stack<py::fn_object<fn<Any()>, lambda_closure_8>>) lambda_frame_1,
                     (py::stack<py::fn_object<fn<Any()>, lambda_closure_9>>) lambda_frame_2,
@@ -659,6 +655,8 @@ void stores(bytearray a)
                     (py::stack<py::fn_object<fn<Any()>, lambda_closure_15>>) lambda_frame_8,
                     (py::stack<py::fn_object<fn<Any()>, lambda_closure_16>>) lambda_frame_9,
                     (py::stack<py::fn_object<fn<Any()>, lambda_closure_17>>) lambda_frame_10,
+                    (py::Cell<Int>*) high, (py::Cell<Int>*) low,
+                    (py::Cell<::snk::snakehead_memoryview::memoryview*>*) c,
                     (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2, (Int) _item_1,
                     (Int) _item_2, (Int) _item_3, (::snk::snakehead_memoryview::memoryview*) ro);
     ::snk::snakehead_memoryview::memoryview* v =
@@ -668,6 +666,10 @@ void stores(bytearray a)
             SNK_CHECK_GC(56);
     // L57: for code, bits, signed in (("b", 8, True), ("H", 16, False), ("h", 16, True), ("I", 32,
     //         False), ("i", 32, True), ("Q", 64, False), ("q", 64, True)):
+    py::Cell<Int>* high = py::make<py::Cell<Int>>();  SNK_KEEP(high);
+    py::Cell<Int>* low = py::make<py::Cell<Int>>();  SNK_KEEP(low);
+    py::Cell<::snk::snakehead_memoryview::memoryview*>* c =
+            py::make<py::Cell<::snk::snakehead_memoryview::memoryview*>>();  SNK_KEEP(c);
     {
         auto&& held = list<std::tuple<str, Int, bool>>{std::tuple<str, Int, bool>{"b", 8, true},
                 std::tuple<str, Int, bool>{"H", 16, false},

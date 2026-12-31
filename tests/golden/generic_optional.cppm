@@ -852,10 +852,10 @@ template <class T> Optional<T> last_seen(list<T> xs)
 {
     SNK_DEF("last_seen", 167, Optional<T>);
 
-    py::Cell<Optional<T>>* seen = py::make<py::Cell<Optional<T>>>();
     py::stack<py::fn_object<fn<void(T)>, look_closure_0<T>>> look_frame;
+    py::Cell<Optional<T>>* seen = py::make<py::Cell<Optional<T>>>();
     seen->value = py::stored<Optional<T>>(seen, py::none_of<T>());
-            SNK_ROOTS(xs, seen, look_frame, (T) x);
+            SNK_ROOTS(xs, look_frame, seen, (T) x);
 
     fn<void(T)> look = py::in_frame(look_frame.make(look_closure_0<T>{seen}));
 

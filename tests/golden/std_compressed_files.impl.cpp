@@ -294,19 +294,19 @@ void cut(str name, bytes whole, fn<bytes(bytes)> again)
 {
     SNK_DEF("cut", 49, void);
 
-    py::Cell<bytes>* part = py::make<py::Cell<bytes>>();
     py::stack<py::fn_object<fn<str()>, lambda_closure_5>> lambda_frame;
     py::stack<py::fn_object<fn<str()>, lambda_closure_6>> lambda_frame_1;
     py::stack<py::fn_object<fn<str()>, lambda_closure_7>> lambda_frame_2;
     py::stack<py::fn_object<fn<str()>, lambda_closure_8>> lambda_frame_3;
     py::stack<py::fn_object<fn<str()>, lambda_closure_9>> lambda_frame_4;
-            SNK_ROOTS(name, whole, again, part, lambda_frame,
+            SNK_ROOTS(name, whole, again, lambda_frame,
                     (py::stack<py::fn_object<fn<str()>, lambda_closure_6>>) lambda_frame_1,
                     (py::stack<py::fn_object<fn<str()>, lambda_closure_7>>) lambda_frame_2,
                     (py::stack<py::fn_object<fn<str()>, lambda_closure_8>>) lambda_frame_3,
                     (py::stack<py::fn_object<fn<str()>, lambda_closure_9>>) lambda_frame_4,
-                    (str) shown_1, (str) shown_2, (py::shadow::ErasedWide) held, (bytes) part_value,
-                    (str) shown_5, (list<str>) tmp_1);
+                    (str) shown_1, (str) shown_2, (py::Cell<bytes>*) part,
+                    (py::shadow::ErasedWide) held, (bytes) part_value, (str) shown_5,
+                    (list<str>) tmp_1);
     // L50: print(name, shown(lambda: str(len(again(whole)))), shown(lambda: str(len(again(whole +
     //         whole)))), shown(lambda: str(again(b""))))
     str shown_1 = std_compressed_files::shown(
@@ -318,6 +318,7 @@ void cut(str name, bytes whole, fn<bytes(bytes)> again)
     str shown_3 = std_compressed_files::shown(
             py::in_frame(lambda_frame_2.make(lambda_closure_7{again})));  SNK_CHECK(50);
     py::print(name, shown_1, shown_2, shown_3);  SNK_DROP(name, shown_1, shown_2); SNK_CHECK_GC(50);
+    py::Cell<bytes>* part = py::make<py::Cell<bytes>>();  SNK_KEEP(part);
     {
         auto&& held = list<bytes>{whole.slice(0, py::floordiv64(py::len(whole).value(), 2)),
                 whole.slice(0, -1), whole.slice(0, 3), whole.slice(0, 1)};
@@ -556,8 +557,6 @@ void main()
     SNK_LARGE_FRAME(370880, void);
     SNK_DEF("main", 56, void);
 
-    py::Cell<bytearray>* wrong = py::make<py::Cell<bytearray>>();
-    py::Cell<::snk::gzip::GzipFile*>* g = py::make<py::Cell<::snk::gzip::GzipFile*>>();
     py::stack<py::fn_object<fn<str()>, lambda_closure_14>> lambda_frame;
     py::stack<py::fn_object<fn<str()>, lambda_closure_15>> lambda_frame_1;
     py::stack<py::fn_object<fn<str()>, lambda_closure_16>> lambda_frame_2;
@@ -567,9 +566,7 @@ void main()
     py::stack<py::fn_object<fn<str()>, lambda_closure_20>> lambda_frame_6;
     py::stack<::snk::tempfile::TemporaryDirectory> temporarydirectory_obj;
     py::stack<::snk::pathlib::Path> path_obj;
-            SNK_ROOTS_GROUPS(
-                    (wrong, g,
-                    (py::stack<py::fn_object<fn<str()>, lambda_closure_14>>) lambda_frame,
+            SNK_ROOTS_GROUPS(((py::stack<py::fn_object<fn<str()>, lambda_closure_14>>) lambda_frame,
                     (py::stack<py::fn_object<fn<str()>, lambda_closure_15>>) lambda_frame_1,
                     (py::stack<py::fn_object<fn<str()>, lambda_closure_16>>) lambda_frame_2,
                     (py::stack<py::fn_object<fn<str()>, lambda_closure_17>>) lambda_frame_3,
@@ -584,8 +581,9 @@ void main()
                     str>) file, (bytes) small, (bytes) compress_9, (::snk::bz2::BZ2File*) tmp_1,
                     (bytes) compress_10, (::snk::lzma::LZMAFile*) tmp_2, (bytes) packed,
                     (::snk::gzip::GzipFile*) tmp_3, (bytes) _snk_then_close_read_3, (bytes) value_1,
-                    (py::shadow::ErasedWide) held, (Int) at, (::snk::io::BytesIO*) out_,
-                    (::snk::gzip::GzipFile*) g_value, (::snk::gzip::GzipFile*) gzipfile_2,
+                    (py::Cell<bytearray>*) wrong, (py::shadow::ErasedWide) held, (Int) at,
+                    (::snk::io::BytesIO*) out_, (::snk::gzip::GzipFile*) g_value,
+                    (::snk::gzip::GzipFile*) gzipfile_2, (py::Cell<::snk::gzip::GzipFile*>*) g,
                     (::snk::gzip::GzipFile*) g_value_1, (Int) write_1, (Int) write_2, (Int) tell_1,
                     (Int) tell_2, (str) shown_4, (str) shown_5, (bytes) snk_u_2, (bytes) getvalue_3,
                     (::snk::gzip::GzipFile*) back, (Optional<Int>) mtime_1, (bytes) read_1,
@@ -743,6 +741,7 @@ void main()
             py::in_frame(lambda_frame_1.make(lambda_closure_15{packed})));  SNK_CHECK(71);
     py::print(_snk_then_close_read_3 == value_1, shown_2);
             SNK_DROP(_snk_then_close_read_3, value_1); SNK_CHECK_GC(71);
+    py::Cell<bytearray>* wrong = py::make<py::Cell<bytearray>>();  SNK_KEEP(wrong);
     {
         auto&& held = list<Int>{-8, -4, 2};  SNK_KEEP(held);
         for (Int at : held) {  SNK_KEEP(at); SNK_GC_POLL(72);
@@ -775,6 +774,8 @@ void main()
             std::variant<::snk::snakehead_files::PathLike*, str, std::monostate>{
             std::in_place_index<1>, "dir/été.txt.gz"}, Optional<str>{py::some, "wb"}, 9, out_,
             Optional<double>{py::some, 1234567890.0});  SNK_KEEP(gzipfile_2); SNK_CHECK(79);
+    py::Cell<::snk::gzip::GzipFile*>* g = py::make<py::Cell<::snk::gzip::GzipFile*>>();
+            SNK_KEEP(g);
     SNK_WITH(gzipfile_2, 79, ::snk::gzip::GzipFile* g_value_1) {
                 SNK_KEEP(g_value_1);
         g_value = g_value_1;  SNK_KEEP(g_value);

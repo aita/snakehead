@@ -155,10 +155,6 @@ void reads(::snk::mmap::mmap* m)
 {
     SNK_DEF("reads", 38, void);
 
-    py::Cell<Int>* i = py::make<py::Cell<Int>>();
-    py::Cell<Int>* far_ = py::make<py::Cell<Int>>();
-    py::Cell<Int>* at = py::make<py::Cell<Int>>();
-    py::Cell<Int>* whence = py::make<py::Cell<Int>>();
     py::stack<py::fn_object<fn<Any()>, lambda_closure_0>> lambda_frame;
     py::stack<py::fn_object<fn<Any()>, lambda_closure_1>> lambda_frame_1;
     py::stack<py::fn_object<fn<Any()>, lambda_closure_2>> lambda_frame_2;
@@ -166,8 +162,7 @@ void reads(::snk::mmap::mmap* m)
     py::stack<py::fn_object<fn<Any()>, lambda_closure_4>> lambda_frame_4;
     // L39: print(len(m), m[0], m[-1], m[1:4], m[5:2], m[:], m)
     Int print_arg0 = m->snk_u_ZuZulen_Zu();  SNK_CHECK(39);
-            SNK_ROOTS(m, i, far_, at, whence,
-                    (py::stack<py::fn_object<fn<Any()>, lambda_closure_0>>) lambda_frame,
+            SNK_ROOTS(m, (py::stack<py::fn_object<fn<Any()>, lambda_closure_0>>) lambda_frame,
                     (py::stack<py::fn_object<fn<Any()>, lambda_closure_1>>) lambda_frame_1,
                     (py::stack<py::fn_object<fn<Any()>, lambda_closure_2>>) lambda_frame_2,
                     (py::stack<py::fn_object<fn<Any()>, lambda_closure_3>>) lambda_frame_3,
@@ -176,14 +171,16 @@ void reads(::snk::mmap::mmap* m)
                     (::snk::snakehead_slice::slice*) slice_1, (bytes) print_arg3,
                     (::snk::snakehead_slice::slice*) slice_2, (bytes) print_arg4,
                     (::snk::snakehead_slice::slice*) slice_3, (bytes) print_arg5,
-                    (py::shadow::ErasedWide) held, (Int) i_value, (Int) find_1, (Int) find_2,
-                    (Int) find_3, (Int) find_4, (Int) find_5, (Int) find_6, (Int) rfind_1,
-                    (Int) rfind_2, (Int) rfind_3, (py::shadow::ErasedWide) held_2, (Int) far_value,
-                    (Int) tell_1, (bytes) read_1, (bytes) readline_1, (bytes) readline_2,
-                    (bytes) read_2, (bytes) read_3, (Int) seek_1, (Int) read_byte_1, (Int) tell_3,
-                    (Int) seek_2, (Int) read_byte_2, (Int) seek_3, (Int) seek_4, (bytes) read_4,
-                    (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4, (Int) size_1,
-                    (list<bytes>) comp, (bytes) elt, (::snk::mmap::mmap_ZuZuiter_Zu*) mmap_iter_1);
+                    (py::Cell<Int>*) i, (py::shadow::ErasedWide) held, (Int) i_value, (Int) find_1,
+                    (Int) find_2, (Int) find_3, (Int) find_4, (Int) find_5, (Int) find_6,
+                    (Int) rfind_1, (Int) rfind_2, (Int) rfind_3, (py::Cell<Int>*) far_,
+                    (py::shadow::ErasedWide) held_2, (Int) far_value, (Int) tell_1, (bytes) read_1,
+                    (bytes) readline_1, (bytes) readline_2, (bytes) read_2, (bytes) read_3,
+                    (Int) seek_1, (Int) read_byte_1, (Int) tell_3, (Int) seek_2, (Int) read_byte_2,
+                    (Int) seek_3, (Int) seek_4, (bytes) read_4, (py::Cell<Int>*) whence,
+                    (py::Cell<Int>*) at, (py::shadow::ErasedWide) held_3,
+                    (py::shadow::ErasedWide) held_4, (Int) size_1, (list<bytes>) comp, (bytes) elt,
+                    (::snk::mmap::mmap_ZuZuiter_Zu*) mmap_iter_1);
     std::variant<bytes, Int> _getitem_1 =
             m->snk_u_ZuZugetitem_Zu(std::variant<Int, ::snk::snakehead_slice::slice*>{
             std::in_place_index<0>, 0});  SNK_CHECK(39);
@@ -223,6 +220,7 @@ void reads(::snk::mmap::mmap* m)
             SNK_KEEP(print_arg5); SNK_CHECK_GC(39);
     py::print(print_arg0, print_arg1, print_arg2, print_arg3, print_arg4, print_arg5,
             py::text_of(m));  SNK_DROP(print_arg3, print_arg4, print_arg5); SNK_CHECK_GC(39);
+    py::Cell<Int>* i = py::make<py::Cell<Int>>();  SNK_KEEP(i);
     {
         auto&& held = list<Int>{15, -16,
                 (
@@ -263,6 +261,7 @@ void reads(::snk::mmap::mmap* m)
     Int find_8 = m->find(py::bytes_literal<"abc">(), Optional<Int>{py::some, -3},
             Optional<Int>{py::nothing});  SNK_CHECK(43);
     py::print(rfind_1, rfind_2, rfind_3, find_8);  SNK_CHECK_GC(43);
+    py::Cell<Int>* far_ = py::make<py::Cell<Int>>();  SNK_KEEP(far_);
     {
         auto&& held_2 =
                 list<Int>{
@@ -312,6 +311,8 @@ void reads(::snk::mmap::mmap* m)
     std_mmap::error("read byte", py::in_frame(lambda_frame_3.make(lambda_closure_3{m})));
             SNK_CHECK(49);
     // L50: for at, whence in ((99, 0), (-1, 0), (0, 5), (1, 2)):
+    py::Cell<Int>* whence = py::make<py::Cell<Int>>();  SNK_KEEP(whence);
+    py::Cell<Int>* at = py::make<py::Cell<Int>>();  SNK_KEEP(at);
     {
         auto&& held_3 = list<std::pair<Int, Int>>{std::pair<Int, Int>{99, 0},
                 std::pair<Int, Int>{-1, 0}, std::pair<Int, Int>{0, 5}, std::pair<Int, Int>{1, 2}};

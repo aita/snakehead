@@ -54,7 +54,6 @@ void sorts(list<Item*> xs, Int rounds)
 {
     SNK_DEF("sorts", 17, void);
 
-    py::Cell<Int>* i = py::make<py::Cell<Int>>();
     // L18: for i in range(rounds):
     //          try:
     //              xs.sort(key=lambda x: (x.n * (i + 1)) % 53)
@@ -69,8 +68,10 @@ void sorts(list<Item*> xs, Int rounds)
             &i_value_cut_1);
     if (i_value_cut_1) {
         py::RangeLoop<true> i_value_range_1 = py::RangeLoop<true>(i_value_from_1, i_value_to_1, 1);
-                SNK_GC_WITH(xs, rounds, i, i_value_from_1, i_value_to_1, i_value_range_1);
-        Int i_value_big_1;  SNK_ROOTS(xs, i, i_value_range_1, i_value_big_1);
+                SNK_GC_WITH(xs, rounds, i_value_from_1, i_value_to_1, i_value_range_1);
+        Int i_value_big_1;
+        py::Cell<Int>* i = py::make<py::Cell<Int>>();
+                SNK_ROOTS(xs, i_value_range_1, i_value_big_1, i);
         for (; i_value_range_1.next(i_value_big_1); ) {
                     SNK_KEEP(i_value_big_1); SNK_KEEP_MOVED(i_value_range_1); SNK_GC_POLL(18);
             py::store(i->value, py::stored<Int>(i, i_value_big_1));
@@ -80,7 +81,8 @@ void sorts(list<Item*> xs, Int rounds)
             } SNK_END_TRY
         }
                 SNK_DROP(i, xs); SNK_GC();
-    } else {  SNK_ROOTS(xs, i);
+    } else {
+        py::Cell<Int>* i = py::make<py::Cell<Int>>();  SNK_ROOTS(xs, i);
         for (std::int64_t i_value = i_value_a_1; i_value < i_value_b_1; ) {  SNK_GC_POLL(18);
             const std::int64_t i_value_end_1 = py::range_block_end(i_value, i_value_b_1, 1);
             for (; i_value < i_value_end_1; i_value++) {  SNK_GC();
@@ -233,7 +235,6 @@ void own(Shelf* shelf, Int rounds)
 {
     SNK_DEF("own", 52, void);
 
-    py::Cell<list<Item*>>* mine = py::make<py::Cell<list<Item*>>>();
     // L53: for _ in range(rounds):
     //          mine = [Item(i) for i in range(40)]
     //          shelf.lists.clear()
@@ -247,9 +248,10 @@ void own(Shelf* shelf, Int rounds)
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                SNK_GC_WITH(shelf, rounds, mine, _from_1, _to_1, _range_1);
+                SNK_GC_WITH(shelf, rounds, _from_1, _to_1, _range_1);
         Int _big_1;
-                SNK_ROOTS(shelf, mine, _range_1, _big_1, (list<Item*>) comp, (list<Item*>) snk_u_1);
+        py::Cell<list<Item*>>* mine = py::make<py::Cell<list<Item*>>>();
+                SNK_ROOTS(shelf, _range_1, _big_1, mine, (list<Item*>) comp, (list<Item*>) snk_u_1);
         for (; _range_1.next(_big_1); ) {
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(53);
             list<Item*> comp;  SNK_KEEP(comp);
@@ -269,7 +271,9 @@ void own(Shelf* shelf, Int rounds)
             threads_sort::churn(200);  SNK_CHECK(57);
         }
                 SNK_DROP(mine, shelf); SNK_GC();
-    } else {  SNK_ROOTS(shelf, mine, (list<Item*>) comp, (list<Item*>) snk_u);
+    } else {
+        py::Cell<list<Item*>>* mine = py::make<py::Cell<list<Item*>>>();
+                SNK_ROOTS(shelf, mine, (list<Item*>) comp, (list<Item*>) snk_u);
         for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_POLL(53);
             const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {  SNK_GC();

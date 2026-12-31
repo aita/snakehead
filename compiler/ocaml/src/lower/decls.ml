@@ -133,6 +133,31 @@ let dummy_module = { mod_name = ""; file = ""; source = ""; doc = None; items = 
 
 let top_sx = { in_lambda = false; loop = None; crossed = false; guard_depth = 0; in_tail = false }
 
+(* The cells of the locals that closures share, each made in the innermost block that has all that names it, right before
+   the first that does: the branches of a long function that do without one make none. Not in a loop, whose rounds would
+   each make their own: a call has one. *)
+let sink_cells (decls : C.stmt list) (body : C.stmt list) =
+  let named v x = Shadow.mentioned v (Shadow.mentions_of x) in
+  let rec place d v (xs : C.stmt list) = match xs with
+    | [] -> [ d ]
+    | x :: rest when not (named v x) -> x :: place d v rest
+    | x :: rest ->
+      let alone = not (List.exists (named v) rest) in
+      (match x.C.st with
+       | C.If (c, a, e) when alone && not (Shadow.mentioned v (Shadow.mentions_in [ c ])) ->
+         let into b = if List.exists (named v) b then place d v b else b in
+         { x with C.st = C.If (c, into a, into e) } :: rest
+       | C.Block a when alone -> { x with C.st = C.Block (place d v a) } :: rest
+       | _ -> d :: xs) in
+  let rec go = function
+    | [] -> body
+    | (d : C.stmt) :: rest ->
+      let later = go rest in
+      (match d.st with
+       | C.Decl (_, v, C.Eq (C.Call (C.Id f, []))) when String.starts_with ~prefix:"snakehead::make<snakehead::Cell<" f -> place d v later
+       | _ -> d :: later) in
+  go decls
+
 (* The body with the flow variables it needs. *)
 let finish_body fx (body : C.stmt list) =
   let flow =
@@ -141,7 +166,8 @@ let finish_body fx (body : C.stmt list) =
      else [])
     @ (if fx.need_returning then [ C.s (C.Decl ("bool", fx.returning_name, C.Eq (C.Id "false"))) ] else [])
   in
-  let body = !(fx.frame_decls) @ flow @ renumber_temps fx body in
+  let body = flow @ renumber_temps fx body in
+  let body = if fx.gen = None then sink_cells !(fx.frame_decls) body else !(fx.frame_decls) @ body in
   (* a function that returns a value, whose C++ does not visibly end in a return: the checker
      found every path returns or raises (a try whose except and else clauses return, an
      assert_never()), which the C++ compiler cannot see through the flags and the tests

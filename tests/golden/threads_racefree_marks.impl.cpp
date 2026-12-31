@@ -175,11 +175,11 @@ fn<Int()> counter(Int start)
     SNK_DEF("counter", 66, fn<Int()>);
 
     py::Cell<Int>* big = py::make<py::Cell<Int>>();
-    py::Cell<Node*>* node = py::make<py::Cell<Node*>>();
     py::store(big->value, py::stored<Int>(big,
-            py::load_global(threads_racefree_marks::BIG) + start));  SNK_ROOTS(big, node);
+            py::load_global(threads_racefree_marks::BIG) + start));  SNK_ROOTS(big);
     // L68: node = pair(start)
     Node* pair_1 = threads_racefree_marks::pair(start);  SNK_CHECK(68);
+    py::Cell<Node*>* node = py::make<py::Cell<Node*>>();
     py::store(node->value, py::stored<Node*>(node, pair_1));  SNK_CHECK(68);
 
     fn<Int()> step = step_closure_0{big, node};

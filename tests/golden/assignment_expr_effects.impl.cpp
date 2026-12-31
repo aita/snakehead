@@ -87,10 +87,9 @@ void late()
 {
     SNK_DEF("late", 28, void);
 
-    py::Cell<Int>* value = py::make<py::Cell<Int>>();
-    py::Cell<bool>* bound_value = py::make<py::Cell<bool>>();
     py::stack<py::fn_object<fn<Int()>, show_closure_0>> show_frame;
-            SNK_ROOTS(value, bound_value, show_frame);
+    py::Cell<bool>* bound_value = py::make<py::Cell<bool>>();
+    py::Cell<Int>* value = py::make<py::Cell<Int>>();  SNK_ROOTS(show_frame, bound_value, value);
     fn<Int()> show = py::in_frame(show_frame.make(show_closure_0{value, bound_value}));
 
     SNK_TRY {

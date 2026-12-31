@@ -285,10 +285,10 @@ void start_cell()
 {
     SNK_DEF("start_cell", 51, void);
 
-    py::Cell<Int>* n = py::make<py::Cell<Int>>();
     py::stack<py::fn_object<fn<list<Int>()>, bump_closure_0>> bump_frame;
+    py::Cell<Int>* n = py::make<py::Cell<Int>>();
     n->value = 10;
-            SNK_ROOTS(n, bump_frame, (std::pair<Int, Int>) item60_8,
+            SNK_ROOTS(bump_frame, n, (std::pair<Int, Int>) item60_8,
                     (Iterator<std::pair<Int, Int>>*) generator_1, (py::shadow::ErasedWide) held);
 
     fn<list<Int>()> bump = py::in_frame(bump_frame.make(bump_closure_0{n}));

@@ -32,7 +32,7 @@ f 45 50 67 __exit__
 f 54 59 81 __init__
 61 11 out.append(lambda: i * 10)
 67 8 def loop_lambdas() -> list[Callable[[], int]]:
-72 9 out: list[Callable[[], int]] = []
+71 9 out: list[Callable[[], int]] = []
 73 10 for i in range(3):
 75 11 out.append(lambda: i * 10)
 77 12 return out
@@ -40,7 +40,7 @@ f 68 78 8 loop_lambdas
 80 18 out.append(lambda: w.upper())
 f 81 85 18 <lambda>
 88 15 def loop_over_list(words: list[str]) -> list[Callable[[], str]]:
-93 16 out: list[Callable[[], str]] = []
+92 16 out: list[Callable[[], str]] = []
 94 17 for w in words:
 96 18 out.append(lambda: w.upper())
 98 19 return out
@@ -49,7 +49,7 @@ f 89 99 15 loop_over_list
 106 25 last = lambda: f"{name}={n}"
 f 107 113 25 <lambda>
 116 22 def loop_pairs(pairs: list[tuple[str, int]]) -> Callable[[], str]:
-122 23 last: Callable[[], str] = lambda: "none"
+120 23 last: Callable[[], str] = lambda: "none"
 124 24 for name, n in pairs:
 128 25 last = lambda: f"{name}={n}"
 130 26 return last
@@ -57,7 +57,7 @@ f 117 131 22 loop_pairs
 133 32 def peek() -> int:
 135 33 return i
 139 29 def seen_while_looping() -> list[int]:
-145 30 got: list[int] = []
+144 30 got: list[int] = []
 147 31 for i in range(4):
 151 32 def peek() -> int:
 153 34 got.append(peek())
@@ -78,7 +78,7 @@ f 168 175 38 counter
 f 184 192 46 rebound_parameter
 194 54 get: Callable[[], int] = lambda: a + b
 200 52 def unpacked() -> Callable[[], int]:
-206 53 a, b = 1, 2
+204 53 a, b = 1, 2
 210 54 get: Callable[[], int] = lambda: a + b
 212 55 a, b = 10, 20
 217 56 return get
@@ -86,7 +86,7 @@ f 201 218 52 unpacked
 220 73 get: Callable[[], str] = lambda: "none"
 225 76 get = lambda: b.label
 231 72 def with_targets() -> Callable[[], str]:
-236 73 get: Callable[[], str] = lambda: "none"
+235 73 get: Callable[[], str] = lambda: "none"
 237 74 for label in ["a", "b"]:
 243 75 with Box(label) as b:
 248 76 get = lambda: b.label
@@ -100,7 +100,7 @@ f 259 265 86 fail
 267 96 read: Callable[[], int] = lambda: e.code
 f 268 274 96 <lambda>
 277 90 def except_targets() -> list[int]:
-284 91 got: list[int] = []
+282 91 got: list[int] = []
 287 92 for k in range(2):
 290 93 try:
 291 94 fail(k + 7)

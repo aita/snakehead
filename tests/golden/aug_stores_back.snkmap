@@ -134,23 +134,23 @@ f 276 282 152 f
 331 147 y += b"z"
 332 148 y *= 3
 333 149 print(z, y)
-334 150 w = bytearray(b"w")
-337 152 def f() -> bytes:
-339 157 w2 = w
-341 158 w += f()
-345 159 print(w, w2)
-346 160 print(z, y)
-347 161 ds = {1: {"a": 1}}
-350 162 q = ds[1]
-354 163 ds[1] |= {"b": 1}
-359 164 print(q, ds)
-360 165 e = q
-361 166 e |= {"c": 1}
-362 167 print(q)
-f 286 363 126 places
-366 74 main()
-372 114 aliases()
-374 123 G = bytearray(b"g")
-377 170 places()
-f 367 378 1 <module>
-382 74 main()
+335 150 w = bytearray(b"w")
+338 152 def f() -> bytes:
+340 157 w2 = w
+342 158 w += f()
+346 159 print(w, w2)
+347 160 print(z, y)
+348 161 ds = {1: {"a": 1}}
+351 162 q = ds[1]
+355 163 ds[1] |= {"b": 1}
+360 164 print(q, ds)
+361 165 e = q
+362 166 e |= {"c": 1}
+363 167 print(q)
+f 286 364 126 places
+367 74 main()
+373 114 aliases()
+375 123 G = bytearray(b"g")
+378 170 places()
+f 368 379 1 <module>
+383 74 main()

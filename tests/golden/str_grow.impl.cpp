@@ -340,13 +340,13 @@ void closures()
 {
     SNK_DEF("closures", 131, void);
 
-    py::Cell<str>* s = py::make<py::Cell<str>>();
     py::stack<py::fn_object<fn<str()>, lambda_closure_0>> lambda_frame;
     py::stack<py::fn_object<fn<str()>, lambda_closure_1>> lambda_frame_1;
+    py::Cell<str>* s = py::make<py::Cell<str>>();
     s->value = py::stored<str>(s, "c");
     s->value = py::stored<str>(s, s->value + "d");  SNK_GC_WITH(s);
-            SNK_ROOTS(s, lambda_frame,
-                    (py::stack<py::fn_object<fn<str()>, lambda_closure_1>>) lambda_frame_1,
+            SNK_ROOTS(lambda_frame,
+                    (py::stack<py::fn_object<fn<str()>, lambda_closure_1>>) lambda_frame_1, s,
                     (str) fixed);
     fn<str()> early = py::in_frame(lambda_frame.make(lambda_closure_0{s}));
     s->value = py::stored<str>(s, s->value + "e");  SNK_GC();

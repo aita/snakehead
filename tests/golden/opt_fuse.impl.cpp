@@ -1296,9 +1296,9 @@ Int shared(list<Int> xs)
 {
     SNK_DEF("shared", 131, Int);
 
-    py::Cell<Int>* total = py::make<py::Cell<Int>>();
     py::stack<py::fn_object<fn<Int(Int)>, add_closure_1>> add_frame;
-    total->value = 1;  SNK_ROOTS(xs, total, add_frame, (Int) sum_of_comp, (Int) x);
+    py::Cell<Int>* total = py::make<py::Cell<Int>>();
+    total->value = 1;  SNK_ROOTS(xs, add_frame, total, (Int) sum_of_comp, (Int) x);
 
     fn<Int(Int)> add = py::in_frame(add_frame.make(add_closure_1{total}));
 

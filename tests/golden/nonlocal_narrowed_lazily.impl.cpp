@@ -88,9 +88,9 @@ Int f()
 {
     SNK_DEF("f", 34, Int);
 
-    py::Cell<Optional<Int>>* x = py::make<py::Cell<Optional<Int>>>();
     py::stack<py::fn_object<fn<void()>, clear_closure_2>> clear_frame;
-    x->value = py::stored<Optional<Int>>(x, Optional<Int>{py::nothing});  SNK_ROOTS(x, clear_frame);
+    py::Cell<Optional<Int>>* x = py::make<py::Cell<Optional<Int>>>();
+    x->value = py::stored<Optional<Int>>(x, Optional<Int>{py::nothing});  SNK_ROOTS(clear_frame, x);
 
     fn<void()> clear = py::in_frame(clear_frame.make(clear_closure_2{x}));
 
@@ -116,9 +116,9 @@ Int g()
 {
     SNK_DEF("g", 48, Int);
 
-    py::Cell<Optional<Int>>* x = py::make<py::Cell<Optional<Int>>>();
     py::stack<py::fn_object<fn<void()>, clear_closure_3>> clear_frame;
-    x->value = py::stored<Optional<Int>>(x, Optional<Int>{py::nothing});  SNK_ROOTS(x, clear_frame);
+    py::Cell<Optional<Int>>* x = py::make<py::Cell<Optional<Int>>>();
+    x->value = py::stored<Optional<Int>>(x, Optional<Int>{py::nothing});  SNK_ROOTS(clear_frame, x);
 
     fn<void()> clear = py::in_frame(clear_frame.make(clear_closure_3{x}));
 

@@ -16,7 +16,7 @@ file big_int_owners.impl.cpp big_int_owners.py
 f 29 69 6 twice
 71 19 get: Callable[[], int] = lambda: a + b
 77 17 def shared(n: int) -> Callable[[], int]:
-83 18 a, b = 3**200 + n, 5**200 + n
+81 18 a, b = 3**200 + n, 5**200 + n
 97 19 get: Callable[[], int] = lambda: a + b
 101 20 for i in range(6):
 105 21 a, b = a * 3 + i, b * 5 + a

@@ -147,7 +147,7 @@ f 475 482 103 <lambda>
 484 105 t(lambda: b[Sh(b, 0)])
 f 485 492 105 <lambda>
 495 57 def main():
-526 58 for x in (b"ab", bytearray(b"ab"), "ab", [1], (1,)):
+525 58 for x in (b"ab", bytearray(b"ab"), "ab", [1], (1,)):
 577 59 print(type(x).__name__)
 580 60 t(lambda: x + R())
 582 61 t(lambda: iadd(x, R()))

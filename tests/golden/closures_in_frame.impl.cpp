@@ -333,7 +333,6 @@ list<Int> in_a_loop(Int n)
 {
     SNK_DEF("in_a_loop", 86, list<Int>);
 
-    py::Cell<Int>* k = py::make<py::Cell<Int>>();
     py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_7>> lambda_frame;
     py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_7>> lambda_frame_1;
     list<Int> out_;
@@ -358,11 +357,11 @@ list<Int> in_a_loop(Int n)
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(n, k, out_, last, i_from_1, i_to_1, i_range_1);
+                SNK_GC_WITH(n, out_, last, i_from_1, i_to_1, i_range_1);
         Int i_big_1;
-                SNK_ROOTS(k,
-                        (py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_7>>) lambda_frame_1,
-                        out_, last, i_range_1, i_big_1, (Node*) f_node_default,
+        py::Cell<Int>* k = py::make<py::Cell<Int>>();
+                SNK_ROOTS((py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_7>>) lambda_frame_1,
+                        out_, last, i_range_1, i_big_1, k, (Node*) f_node_default,
                         (fn<Int(Int, Node*)>) f);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(89);
@@ -391,9 +390,9 @@ list<Int> in_a_loop(Int n)
         }
                 SNK_DROP(k, last); SNK_GC();
     } else {
-                SNK_ROOTS(k,
-                        (py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_7>>) lambda_frame,
-                        out_, last, (Node*) f_node_default, (fn<Int(Int, Node*)>) f);
+        py::Cell<Int>* k = py::make<py::Cell<Int>>();
+                SNK_ROOTS((py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_7>>) lambda_frame,
+                        out_, last, k, (Node*) f_node_default, (fn<Int(Int, Node*)>) f);
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(89);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
@@ -440,17 +439,17 @@ Int in_a_while(Int n)
 {
     SNK_DEF("in_a_while", 104, Int);
 
-    py::Cell<Int>* m = py::make<py::Cell<Int>>();
     py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_9>> lambda_frame;
     Int s = 0;
     fn<Int(Int)> f = lambda_closure_8{};
-            SNK_ROOTS(n, m, (py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_9>>) lambda_frame,
-                    s, f);
     // L107: while f(n) > 0:
     //           n -= 1
     //           m = n
     //           f = lambda x: m - 1
     //           s += twice(f, 3)
+    py::Cell<Int>* m = py::make<py::Cell<Int>>();
+            SNK_ROOTS(n, (py::stack<py::fn_object<fn<Int(Int)>, lambda_closure_9>>) lambda_frame, s,
+                    f, m);
     while (true) {  SNK_GC();
         Int result_1 = f(n);  SNK_CHECK(107);
         if (!(result_1 > 0))
@@ -534,9 +533,9 @@ Int counted(list<Int> xs)
 {
     SNK_DEF("counted", 127, Int);
 
-    py::Cell<Int>* n = py::make<py::Cell<Int>>();
     py::stack<py::fn_object<fn<void(Int)>, see_closure_12>> see_frame;
-    n->value = 0;  SNK_ROOTS(n, see_frame);
+    py::Cell<Int>* n = py::make<py::Cell<Int>>();
+    n->value = 0;  SNK_ROOTS(see_frame, n);
 
     fn<void(Int)> see = py::in_frame(see_frame.make(see_closure_12{n}));
 

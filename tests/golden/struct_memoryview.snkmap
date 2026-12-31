@@ -862,9 +862,9 @@ f 152 178 31 <lambda>
 180 32 error("size", lambda: struct.unpack("<I", v[:5])[0])
 f 181 197 32 <lambda>
 200 26 def reads(v: memoryview) -> None:
-209 27 print(struct.unpack_from("<IH", v, 2), struct.unpack_from("<I", v[4:]), struct.unpack_from("<I", v, -4), PAIR.unpack_from(v, 3))
-326 28 print(struct.unpack("<I", v[:4]), PAIR.unpack(v[1:7]), struct.unpack_from("<I", v.cast("I"), 4), struct.unpack_from(">hdB", v, 5)[0])
-398 29 print(struct.unpack_from("4s3p?", v[2:], 1))
+208 27 print(struct.unpack_from("<IH", v, 2), struct.unpack_from("<I", v[4:]), struct.unpack_from("<I", v, -4), PAIR.unpack_from(v, 3))
+325 28 print(struct.unpack("<I", v[:4]), PAIR.unpack(v[1:7]), struct.unpack_from("<I", v.cast("I"), 4), struct.unpack_from(">hdB", v, 5)[0])
+397 29 print(struct.unpack_from("4s3p?", v[2:], 1))
 427 30 for at in (17, -21, -2, 2**40):
 431 31 error("read", lambda: struct.unpack_from("<I", v, at)[0])
 436 32 error("size", lambda: struct.unpack("<I", v[:5])[0])
@@ -891,24 +891,24 @@ f 586 611 58 <lambda>
 613 59 error("released", lambda: put(v, 0, 1))
 f 614 620 59 <lambda>
 623 40 def writes(a: bytearray) -> None:
-652 41 v = memoryview(a)
-658 42 struct.pack_into("<IB", v, 1, 0x11223344, 255)
-l 681 694
-l 695 697
-698 43 print(a.hex())
-700 44 struct.pack_into("<I", v[4:], 0, 7)
-l 723 724
-l 725 727
-729 45 PAIR.pack_into(v[10:], 2, 2**32 - 1, 513)
-l 755 771
-l 772 774
-776 46 struct.pack_into(">d", v.cast("I"), 12, 1.5)
-l 800 802
-l 803 805
-807 47 struct.pack_into("4sx", v, 0, b"ab")
-l 831 835
-l 836 838
-839 48 print(a.hex())
+651 41 v = memoryview(a)
+657 42 struct.pack_into("<IB", v, 1, 0x11223344, 255)
+l 680 693
+l 694 696
+697 43 print(a.hex())
+699 44 struct.pack_into("<I", v[4:], 0, 7)
+l 722 723
+l 724 726
+728 45 PAIR.pack_into(v[10:], 2, 2**32 - 1, 513)
+l 754 770
+l 771 773
+775 46 struct.pack_into(">d", v.cast("I"), 12, 1.5)
+l 799 801
+l 802 804
+806 47 struct.pack_into("4sx", v, 0, b"ab")
+l 830 834
+l 835 837
+838 48 print(a.hex())
 840 49 for at in (18, -3, -30):
 844 50 error("write", lambda: put(v, at, 1))
 849 51 error("value", lambda: put_two(v, 9, 300))

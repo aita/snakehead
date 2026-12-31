@@ -34,7 +34,7 @@ f 69 83 18 g
 85 26 fs = [lambda: len(z) for _ in range(2)]
 f 86 94 26 <lambda>
 97 25 def h():
-103 26 fs = [lambda: len(z) for _ in range(2)]
+102 26 fs = [lambda: len(z) for _ in range(2)]
 111 27 len = str
 114 28 z = [1]
 116 29 return fs[0]()
@@ -60,7 +60,7 @@ f 160 171 41 comp
 185 58 return n(k - 1)
 f 174 196 55 n
 199 53 def counted(i):
-207 54 if i > 1:
+206 54 if i > 1:
 211 55 def n(k):
 214 59 print(n.__name__, n.__qualname__)
 g 219

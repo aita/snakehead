@@ -74,14 +74,13 @@ void main()
 {
     SNK_DEF("main", 17, void);
 
-    py::Cell<Int>* act = py::make<py::Cell<Int>>();
+    py::stack<py::fn_object<fn<void()>, change_closure_0>> change_frame;
+    py::Cell<Int>* seen = py::make<py::Cell<Int>>();
     py::Cell<dict<std::pair<Int, str>, Int>>* d =
             py::make<py::Cell<dict<std::pair<Int, str>, Int>>>();
-    py::Cell<Int>* seen = py::make<py::Cell<Int>>();
-    py::stack<py::fn_object<fn<void()>, change_closure_0>> change_frame;
-            SNK_ROOTS(act, d, seen,
-                    (py::stack<py::fn_object<fn<void()>, change_closure_0>>) change_frame,
-                    (std::pair<Int, str>) k, (py::shadow::ErasedWide) held,
+    py::Cell<Int>* act = py::make<py::Cell<Int>>();
+            SNK_ROOTS((py::stack<py::fn_object<fn<void()>, change_closure_0>>) change_frame, seen,
+                    d, act, (std::pair<Int, str>) k, (py::shadow::ErasedWide) held,
                     (std::pair<Int, str>) k_item_1, (py::shadow::ErasedWide) held_2,
                     (std::pair<Int, str>) k_item_2, (Int) v, (py::shadow::ErasedWide) held_3,
                     (Int) v_item_1, (py::shadow::ErasedWide) held_4,
