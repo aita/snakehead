@@ -39,7 +39,7 @@ struct A : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L11: class B:
+// L13: class B:
 struct B : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -47,22 +47,22 @@ struct B : Object {
     set<Int> s{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
-    // L12: def __init__(self, n: int) -> None:
+    // L14: def __init__(self, n: int) -> None:
     SNK_SMALL void init_(Int n);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L15: class C(B):
+// L17: class C(B):
 struct C : B {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     list<Int> ys = py::unfilled<list<Int>>();
 
-    // L16: def __init__(self, n: int) -> None:
+    // L18: def __init__(self, n: int) -> None:
     void init_(Int n);
 
-    // L22: def show(self) -> None:
+    // L24: def show(self) -> None:
     void show();
 
     void trace_fields(py::Tracer& t) const;
@@ -71,10 +71,10 @@ struct C : B {
 // L9: def f(n: int) -> list[int]:
 list<Int> f(Int n);
 
-// L27: def make(n: int) -> None:
+// L29: def make(n: int) -> None:
 void make(Int n);
 
-// L32: def main() -> None:
+// L34: def main() -> None:
 SNK_SMALL void main();
 
 // init_containers_unmade.py's top, which the initialisation runs.

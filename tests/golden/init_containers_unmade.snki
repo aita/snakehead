@@ -5,7 +5,7 @@ class A: heap
   field xs: list[int]
   field d: dict[int, str]
   def __init__(n: int) -> None: may raise ValueError, RecursionError; may allocate; escapes n
-def f(n: int) -> list[int]: may raise KeyError, RecursionError; noalloc; escapes n
+def f(n: int) -> list[int]: may raise KeyError, RecursionError; may allocate; escapes n
 class B: heap
   field xs: list[int]
   field s: set[int]

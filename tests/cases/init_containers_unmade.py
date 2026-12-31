@@ -7,7 +7,9 @@ class A:
         self.xs = [n] * 3
         self.d = {n: "a"}
 def f(n: int) -> list[int]:
-    raise KeyError(n)
+    if n > 1:
+        raise KeyError(n)
+    return [n]
 class B:
     def __init__(self, n: int) -> None:
         self.xs: list[int] = f(n)
@@ -34,4 +36,5 @@ def main() -> None:
     make(-1)
     gc.collect()
     C(2).show()
+    C(1).show()
 main()

@@ -3,11 +3,11 @@ _collect: noraise; noalloc
 collect: may raise ValueError; noalloc
 [init_containers_unmade.py]
 A.__init__: may raise ValueError; may allocate: line 7 allocates a list
-f: may raise KeyError; noalloc
-B.__init__: may raise KeyError; may allocate: line 14 allocates a set
-C.__init__: noraise; may allocate: line 18 calls B.__init__, which allocates a set (line 14)
-C.show: noraise; may allocate: line 24 makes the text it prints, which allocates
-make: noraise; may allocate: line 29 calls A.__init__, which allocates a list (line 7)
-main: may raise ValueError; may allocate: line 33 calls make, which allocates a str (line 31)
-$init: may raise ValueError; may allocate: line 37 calls main, which calls make, which allocates a str (line 31)
-$start: may raise ValueError; may allocate: line 2 calls $init, which calls main, which calls make, which allocates a str (line 31)
+f: may raise KeyError; may allocate: line 12 allocates a list
+B.__init__: may raise KeyError; may allocate: line 15 calls f, which allocates a list (line 12)
+C.__init__: noraise; may allocate: line 20 calls B.__init__, which calls f, which allocates a list (line 12)
+C.show: noraise; may allocate: line 26 makes the text it prints, which allocates
+make: noraise; may allocate: line 31 calls A.__init__, which allocates a list (line 7)
+main: may raise ValueError; may allocate: line 35 calls make, which allocates a str (line 33)
+$init: may raise ValueError; may allocate: line 40 calls main, which calls make, which allocates a str (line 33)
+$start: may raise ValueError; may allocate: line 2 calls $init, which calls main, which calls make, which allocates a str (line 33)
