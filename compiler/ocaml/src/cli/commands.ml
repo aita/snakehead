@@ -101,7 +101,7 @@ let options = [
   ("native", "--native", "compiled to C++, for this machine; what build does without --vm");
   ("standalone", "--standalone", "with --vm: one executable file of the VM and the image");
   ("target", "--target=wasm", "compiled to C++ for WebAssembly (Emscripten; run by node)");
-  ("lib", "--lib", "FILE is a module, or a package's directory, that programs load while they run;\nwith --vm: NAME.shbc, beside it");
+  ("lib", "--lib", "FILE is a module, or a package's directory, that programs load while they run:\nlibNAME.so, beside it (Linux); with --vm: NAME.shbc");
   ("against", "--against APP.exports", "with --lib --vm: an error where the module asks the program for a name it does\nnot give, or calls it with other arguments (build --vm writes the file)");
   ("pack", "--pack=file|appimage|app", "what an executable is packed in: nothing (file), an .AppImage for Linux, an\n.app for macOS; several with commas");
   ("o", "-o PATH", "where the result goes: a file, or a directory that is there or ends in /");

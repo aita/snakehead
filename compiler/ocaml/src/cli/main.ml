@@ -209,7 +209,7 @@ let one_file ~cmd o = match o.files with
 (* The options of the program in the comment at the top of its main file (docs/design/source-options.md): the command
    line's win. [uses]: whether the command has a use for an option about how it is built. *)
 let take_comment o ~uses file =
-  (* (a package's directory is its __main__.py; vm --module's may have none, and says nothing for a program) *)
+  (* (a package's directory is its __main__.py; a library's may have none, and says nothing for a program) *)
   let is_dir = Sys.file_exists file && Sys.is_directory file in
   let file = if is_dir then Filename.concat file "__main__.py" else file in
   let words = if file = Driver.Standard.name || (is_dir && not (Sys.file_exists file)) then [] else begin
@@ -590,8 +590,14 @@ let prepare_pgo o = match o.pgo_generate with
   | Some None -> Vmgen.Places.wanted := true
   | None -> ()
 
+let build_dir_of o = Option.value o.build_dir ~default:"build"
+
+(* The toolchain of a program's build *)
+let program_toolchain o ~wasm ~release ~static_cxx (project : Semantic.Project.t) ~build_dir =
+  toolchain ~wasm ~release ~small:project.small ~static_cxx ~separate_methods:project.separate_methods ?cpu:project.cpu o ~build_dir
+
 (* snakehead build --lib FILE: a module, or a package's directory, that programs load while they run (docs/design/loading.md) *)
-let library o ~project (form : Kinds.form) file =
+let library o ~libs ~(project : Semantic.Project.t) (form : Kinds.form) file =
   let no what = failwith (what ^ ": a library is loaded by a program, and is no program itself") in
   if form = Wasm then no "--target=wasm";
   if o.against <> None && form = Native then failwith "--against is of a library for the VM: build --lib --vm --against APP.exports FILE";
@@ -607,13 +613,19 @@ let library o ~project (form : Kinds.form) file =
     (* (what Driver.Standard runs) *)
     if file = Driver.Standard.name then Vm_cmd.vm_standard ~out:(Option.get o.out)
     else Vm_cmd.vm_module ~project ~for_tests:o.for_tests ~against:o.against ~out:o.out file
-  | Native | Wasm -> failwith "--lib: a library compiled to C++ is not there yet: build --lib --vm makes one for the VM, which a program compiled to C++ loads too"
-
-let build_dir_of o = Option.value o.build_dir ~default:"build"
-
-(* The toolchain of a program's build *)
-let program_toolchain o ~wasm ~release ~static_cxx (project : Semantic.Project.t) ~build_dir =
-  toolchain ~wasm ~release ~small:project.small ~static_cxx ~separate_methods:project.separate_methods ?cpu:project.cpu o ~build_dir
+  | Native | Wasm ->
+    let build_dir = build_dir_of o in
+    if o.shipping then no "--no-interrupt-checks";
+    if o.pgo_generate <> None then no "--pgo-generate";
+    compile_with_gc o project;
+    Syntax.Place.moved := false;
+    let t = program_toolchain o ~wasm:false ~release:project.release ~static_cxx:project.static_cxx project ~build_dir in
+    (* (without the runtime's debug checks, which a dev build has else: it goes with programs that have them and with those that have not) *)
+    let t = { t with checks = o.debug_checks } in
+    (* (what those options are of is the program) *)
+    let project = { project with register = Semantic.Project.Reg_none; load_native = None } in
+    Vm_cmd.build_module ?out:o.out file (fun ~loadable root ->
+        Driver.Build.build t ~loadable ~project ?runtime:o.runtime ~explain:o.explain ~modules:(Option.value o.modules ~default:project.modules) ~libs ?jobs:o.jobs ~build_dir root)
 
 let run_compiled (t : Driver.Toolchain.t) exe args = match t.kind with
   | Driver.Toolchain.Emscripten em -> Driver.Wasm.run ~em exe args
@@ -819,7 +831,7 @@ let of_program cmd o =
   | "cpp" -> emit_cpp o ?program ~project file
   | "run" -> run o ?program ~libs ~project file
   | "test" -> test o ~libs ~project ~given:tests file
-  | _ -> if o.lib then library o ~project form file else build o ?program ~libs ~project form file
+  | _ -> if o.lib then library o ~libs ~project form file else build o ?program ~libs ~project form file
 
 (* snakehead emit ast FILE: the parser's differential test reads it *)
 let emit_ast o =
@@ -848,6 +860,7 @@ let () =
   | _ -> Driver.Library_units.use ~compiler:Compiler_digest.value
 
 let () =
+  Driver.Loadable.version := Version.number;
   match List.tl (Array.to_list Sys.argv) with
   | [ "--version" ] -> print_endline ("snakehead " ^ Version.number)
   | [ ("--help" | "-h") ] -> print_string (Commands.general ())

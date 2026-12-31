@@ -535,6 +535,8 @@ using ThreadAtomic = std::atomic<T>;
  * lowers its own looks at the request after, and the one who asks writes that before the flags: one of
  * the two sees the other's.) */
 inline constinit thread_local ThreadAtomic<bool> step_due{true};
+#elif defined(SNAKEHEAD_NATIVE_MODULE)
+extern constinit thread_local bool step_due;   /* the program's, that loads this module */
 #else
 inline constinit thread_local bool step_due = true;
 #endif
@@ -627,6 +629,8 @@ extern DefaultHeap the_default_heap;
  * share (they stop for its collections): a plain global. */
 inline constinit Heap *current = &the_default_heap.heap;
 Status mini_allocate(Heap &h, std::size_t bytes, void **out) noexcept;
+#elif defined(SNAKEHEAD_NATIVE_MODULE)
+extern constinit thread_local Heap *current;
 #else
 inline constinit thread_local Heap *current = &the_default_heap.heap;
 #endif
@@ -1027,7 +1031,11 @@ void release(const void *p) noexcept;
 namespace detail {
 /* The allocations this thread asked for, in the stress mode alone: what a statement said to make nothing is
  * tested against (snakehead::shadow::said_quiet). */
+#if defined(SNAKEHEAD_NATIVE_MODULE)
+extern constinit thread_local std::uint64_t allocations;
+#else
 inline constinit thread_local std::uint64_t allocations = 0;
+#endif
 }
 #endif
 

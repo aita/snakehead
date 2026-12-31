@@ -807,7 +807,9 @@ let static_cxx_flags t =
    symbol nothing defines is a link error with lld. snakehead.ffi's looked-up functions
    (Ffi.c_unit) are weak references, which GNU ld and lld never resolve from an archive member
    alone. ELF only: Windows' /alternatename pulls the member from a .lib already. *)
-let link_command ?(note = false) ?cache ?(as_needed = []) t ~libraries ~undefined objs exe =
+type output = Program | Exporting | Library of string  (** a program; one whose names a library that it opens finds; a library, and the file of its version script *)
+
+let link_command ?(note = false) ?cache ?(as_needed = []) ?(output = Program) t ~libraries ~undefined objs exe =
   let debug = if t.debug then [ "-g" ] else [] in
   match t.kind with
   | Clang c | Gcc c ->
@@ -865,7 +867,8 @@ let link_command ?(note = false) ?cache ?(as_needed = []) t ~libraries ~undefine
     (* the fault report's DbgHelp calls and the hashes' random secret on Windows: the runtime's sources carry
        #pragma comment(lib, "dbghelp.lib") and bcrypt's, which MinGW's GCC does not read *)
     let platform_libs = match t.kind with Gcc _ when Sys.win32 -> [ "-ldbghelp"; "-lbcrypt" ] | _ -> [] in
-    (c, None, true, extra_clang_flags () @ debug @ linker @ static_cxx_flags t @ stack_link_flags t @ lto_args @ (if t.pgo = Counting then [ "-fprofile-generate" ] else []) @ trim @ pulls @ extra_link_flags () @ objs @ libraries @ shared @ platform_libs @ [ "-o"; exe ])
+    let kind = match output with Program -> [] | Exporting -> [ "-rdynamic" ] | Library script -> [ "-shared"; "-Wl,--version-script=" ^ script ] in
+    (c, None, true, extra_clang_flags () @ kind @ debug @ linker @ static_cxx_flags t @ stack_link_flags t @ lto_args @ (if t.pgo = Counting then [ "-fprofile-generate" ] else []) @ trim @ pulls @ extra_link_flags () @ objs @ libraries @ shared @ platform_libs @ [ "-o"; exe ])
   | Emscripten e ->
     (* release: from -O2 emcc's link optimises the WebAssembly too (Binaryen's wasm-opt), and
        rewrites the DWARF as it goes, losing where inlined functions start and end: a traceback
@@ -923,17 +926,17 @@ let write_manifest exe =
 |} in
   Out_channel.with_open_bin (manifest_file exe) (fun oc -> Out_channel.output_string oc text)
 
-let link ?cache t ?(libraries = []) ?(undefined = []) ?(as_needed = []) objs exe =
+let link ?cache ?output t ?(libraries = []) ?(undefined = []) ?(as_needed = []) objs exe =
   (match t.kind with Msvc _ -> write_manifest exe | _ -> ());
-  let prog, env, loud, args = link_command ~note:true ?cache ~as_needed t ~libraries ~undefined objs exe in
+  let prog, env, loud, args = link_command ~note:true ?cache ?output ~as_needed t ~libraries ~undefined objs exe in
   run_exn ?env ~quiet:(not loud) prog args
 
 (* What decides how [link] links, besides the objects' own keys and the libraries' contents: the
    whole command line (every flag, the libraries as named, the symbols pulled) and the identity
    of the linker driver and the toolchain, so that a changed link flag (here, or a new Snakehead's)
    links again. The objects and the executable stand for themselves, not by path. *)
-let link_flags_key ?as_needed t ~libraries ~undefined =
-  let prog, _, _, args = link_command ?as_needed t ~libraries ~undefined [ "<objects>" ] "<exe>" in
+let link_flags_key ?as_needed ?output t ~libraries ~undefined =
+  let prog, _, _, args = link_command ?as_needed ?output t ~libraries ~undefined [ "<objects>" ] "<exe>" in
   String.concat "\n" ([ "link"; t.name; prog; String.concat " " args ] @ cpu_key t)
 
 (* A runtime module whose entities are attached to the global module (snakehead.cppm, with

@@ -16,6 +16,8 @@ the VM sees a wrong value in a `dict[str, int | None]` only when typed code read
 A `dict[str, int]`, a `set[str]`, a `frozenset[int]` that a hint gives its type, in dynamic code: read and changed there as any other, and one of dynamic code
 given to typed code. In both directions there is **one object**, as in CPython.
 
+A program on the VM that loads a module compiled to C++ gives it such a dict as a `TypedTable` over the VM's own (`held_kind`, `runtime/vm/border.inc`).
+
 ## Typed to dynamic: by reference
 
 The `Any` holds a `TypedTable` (`runtime/include/snakehead/dynamic.hpp`): the typed dict or set, and the functions that read and change one of its types (`TableKind`): size, what is at a

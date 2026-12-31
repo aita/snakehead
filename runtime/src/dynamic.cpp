@@ -2857,6 +2857,10 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
             out = of_str(type_attr_module(d));
             return true;
         }
+#if defined(SNAKEHEAD_VM_BORDER)
+        if (border::hooks.of_class != nullptr && border::hooks.of_class(d, name, out))
+            return true;
+#endif
         for (; d != nullptr; d = d->base)
             if (const ClassTable* t = table_of(d))
                 for (std::uint16_t i = 0; i < t->nattrs; i++)
@@ -9896,6 +9900,10 @@ void check_copies()
 }
 const Object* list_behind(const Object* typed)
 {
+#if SNAKEHEAD_VM_BORDER
+    if (border::hooks.behind != nullptr)
+        typed = border::hooks.behind(typed);
+#endif
     if (watching_lists)
         if (const auto i = kept_pairs().of_typed.find(typed); i != kept_pairs().of_typed.end())
             return kept_pairs().all[i->second].list;
@@ -10778,6 +10786,10 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
     case Op::SetAttr:
         if (object_setattr(x[0], name, x[1]))
             return Any();
+#if defined(SNAKEHEAD_VM_BORDER)
+        if (x[0].kind() == Kind::Type && border::hooks.set_of_class != nullptr && border::hooks.set_of_class(x[0].type_value(), name, x[1]))
+            return Any();
+#endif
         if (x[0].kind() == Kind::Type)   // a class's own variable (Dyn_tables, loaded); a base's stays
             if (const ClassTable* const t = table_of(x[0].type_value()); t != nullptr)
                 for (std::uint16_t i = 0; i < t->nattrs; i++)
@@ -12759,15 +12771,25 @@ static dict<str, Any> strs_dict(const Any& a, bool take)
 // -- typed dicts and sets --
 const GcType TypedTable::gc_type = heap_type<TypedTable>();
 const Descriptor TypedTable::descriptor = detail::runtime_descriptor<TypedTable>("dict", Kind::Dict);
-const Descriptor TypedTable::set_type = detail::runtime_descriptor<TypedTable>("set", Kind::Set);
-const Descriptor TypedTable::frozenset_type = detail::runtime_descriptor<TypedTable>("frozenset");
+// (an object says itself which it is: the VM in a program has it without its Any)
+static constexpr GcType table_like(const Descriptor* d)
+{
+    GcType t = heap_type<TypedTable>();
+    t.extension = d;
+    return t;
+}
+static const GcType typed_set_gc = table_like(&TypedTable::set_type), typed_frozenset_gc = table_like(&TypedTable::frozenset_type);
+const Descriptor TypedTable::set_type{"set", nullptr, &typed_set_gc, nullptr, 0, Kind::Set, 0, object_offset_of<TypedTable>};
+const Descriptor TypedTable::frozenset_type{"frozenset", nullptr, &typed_frozenset_gc, nullptr, 0, Kind::Class, 0, object_offset_of<TypedTable>};
 Any typed_table(TableOf what, Object* of, const TableKind* kind, const char* text)
 {
     TypedTable* const t = make<TypedTable>();
     t->of = stored_new(t, of);
     t->kind = kind;
     t->text = text;
-    return Any::of_object(what == TableOf::Dict ? &TypedTable::descriptor : what == TableOf::Set ? &TypedTable::set_type : &TypedTable::frozenset_type, t);
+    const Descriptor* const d = what == TableOf::Dict ? &TypedTable::descriptor : what == TableOf::Set ? &TypedTable::set_type : &TypedTable::frozenset_type;
+    t->type = d->type;
+    return Any::of_object(d, t);
 }
 Object* table_of_type(const Any& a, const Descriptor* type, std::uint64_t nones)
 {

@@ -5123,6 +5123,7 @@ let exports_table ~name (p : program) =
   let shown = !Semantic.Front.exports in
   u32 b (instructions_hash ());
   str b name;
+  str b (if name = "" || !Syntax.Loaded.source = "" then "" else "snakehead-source " ^ !Syntax.Loaded.source ^ "\n");   (* (found in the file by that) *)
   u32 b (List.length shown);
   List.iter (fun (e : Semantic.Front.export) ->
       str b e.of_module;

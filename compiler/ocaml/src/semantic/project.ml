@@ -249,6 +249,9 @@ type t = {
   open_exports : dynamic;
       (** build(open_exports=True), or a list of modules' Python names, and --open-exports: of those that register= names, the ones
           whose containers a module loaded while the program runs may put anything in, whatever their hints say (Syntax.Open_containers) *)
+  load_native : bool option;
+      (** build(load_native=False): the program loads no modules that are compiled to C++ (Driver.Loadable), which nothing can check. None: it
+          loads them where they are supported; True: a build where they are not is an error *)
   pedantic : bool;  (** build(pedantic=True) (--pedantic=off overrides it) *)
   warnings : (Syntax.Diag.tag * Syntax.Diag.mode) list;
       (** warnings(always_raises="error", ...): the mode of a tag, which the tag's own option overrides *)
@@ -280,7 +283,7 @@ type t = {
 }
 
 let empty = { pfile = None; given = []; pack = []; application = None; vm = false; standalone = false; target = None; run_native = false; gc = None; racy = false; entry = None; runner = None; source_path = false; main = None; sources = []; stubs = []; paths = Stdmods.search_dirs (); modules = false;
-          include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; separate_methods = false; small = false; cpu = None; int_size = None; hash_seed = None; host_threads = false; host_shares = false; host_enters = false; register = Reg_none; refuse = []; open_exports = Marked; pedantic = false; warnings = []; dynamic = Marked; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
+          include_dirs = []; defines = []; libraries = []; release = false; static_cxx = false; separate_methods = false; small = false; cpu = None; int_size = None; hash_seed = None; host_threads = false; host_shares = false; host_enters = false; register = Reg_none; refuse = []; open_exports = Marked; load_native = None; pedantic = false; warnings = []; dynamic = Marked; opt = Opt_all; notices = []; ffi_libraries = []; cffi_modules = []; files = None; libs = None; vm_profile = None; vm_options = [] }
 
 (* The modules of --dynamic=NAME[,NAME] *)
 let dynamic_named text = Named (List.filter (( <> ) "") (List.map String.trim (String.split_on_char ',' text)))
@@ -422,6 +425,7 @@ let read path : t =
               p := { !p with open_exports = (match v with
                   | VList _ | VStr _ -> Named (strs loc "open_exports" v)
                   | _ -> if bool_ loc "open_exports" v then Every else Marked) }
+            | "load_native" -> p := { !p with load_native = Some (bool_ loc "load_native" v) }
             | "refuse" -> p := { !p with refuse = strs loc "refuse" v }
             | "opt" ->
               p := { !p with opt = (match v with

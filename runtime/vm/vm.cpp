@@ -3945,6 +3945,12 @@ Word builtin_foreign(std::string_view spec, const Word* x, std::uint32_t n);
 Word own_mapping(Word m);
 Word own_container(Word w);
 bool foreign_list(Word w);
+#if SNAKEHEAD_VM_LOADING
+bool foreign_dict(Word w);
+#else
+#define foreign_dict(w) false
+#endif
+bool dict_from(Word w, snakehead::dyn::Given how, Word* out, bool (*take)(Word, const struct Image*, std::uint32_t, Word*, snakehead::dyn::Given), const struct Image* im, std::uint32_t t);
 Word back(const snakehead::Any& a);
 struct DynIter;
 // w as the VM's own from here on: a mapping that is read, and a container that the program's code may have been given meanwhile
@@ -3956,6 +3962,7 @@ struct DynIter;
 #define SNAKEHEAD_VM_DEFER(is, ...)
 #define SNAKEHEAD_VM_OWN(make, w) static_cast<void>(0)
 #define foreign_list(w) false
+#define foreign_dict(w) false
 #endif
 bool any_truth(Word w);
 inline std::int64_t tuple_size(const Object* o);
@@ -5142,7 +5149,7 @@ Word from_any(const snakehead::Any& a)
     case Kind::Type: return box_type(a.type_value());
     default:
 #if SNAKEHEAD_VM_BORDER
-        if (a.object() != nullptr && a.type() != &BytesObject::descriptor)
+        if (a.object() != nullptr)
             return back(a);
 #endif
         if (a.type() == &snakehead::tuple_type) {   // the runtime's tuple (a KeyError's key): the VM's
@@ -5787,7 +5794,7 @@ bool any_truth(Word w)
 inline bool fits_any(Word w, const TypeDesc& d)
 {
     if (d.a == 5)
-        return any_kind(w) == A_OBJ && w.p != nullptr && has_strs(w.p);
+        return any_kind(w) == A_OBJ && w.p != nullptr && (has_strs(w.p) || foreign_dict(w));
     if (d.a > 2)
         return any_kind(w) == A_OBJ && is_array(w.p) && (static_cast<const ArrayObject*>(w.p)->code == 'f' || static_cast<const ArrayObject*>(w.p)->code == 'd') == (d.a == 4);
     return d.a == 0 || (any_kind(w) == A_OBJ && w.p->type == (d.a == 1 ? &BytesObject::gc_type : &ByteArrayObject::gc_type));
@@ -5810,7 +5817,7 @@ bool any_isinstance(Word w, const Image* im, bool cls, std::uint32_t what)
     case T_NONE: return k == A_NONE;
     case T_STR: { Word x; return k == A_OBJ && (w.p->type == &StrObject::gc_type || enum_prim(w, true, &x)); }
     case T_LIST: return k == A_OBJ && (is_list_object(w.p) || foreign_list(w));
-    case T_DICT: return k == A_OBJ && is_dict_object(w.p);
+    case T_DICT: return k == A_OBJ && (is_dict_object(w.p) || foreign_dict(w));
     case T_ENUM: { const EnumBox* e = enum_box(w); return (e != nullptr && e->im == im && e->t == what) || enum_twin_position(w, im, what) >= 0; }
     case T_TUPOF:
         if (im->types[im->types[what].a].tag == T_ANY)   // tuple[Any, ...]: any tuple
@@ -5818,7 +5825,7 @@ bool any_isinstance(Word w, const Image* im, bool cls, std::uint32_t what)
         [[fallthrough]];
     case T_TUPLE: { Word x; return dyn_to(w, im, what, &x, true); }
     case T_KIND:
-        return k == A_OBJ && (im->types[what].a == 0 ? is_dict_object(w.p)
+        return k == A_OBJ && (im->types[what].a == 0 ? is_dict_object(w.p) || foreign_dict(w)
                               : is_set_object(w.p) && is_frozenset_object(w.p) == (im->types[what].a == 2));
     case T_ANY: return fits_any(w, im->types[what]);
     default: return false;
@@ -5906,7 +5913,7 @@ bool any_unbox(Word w, const Image* im, bool cls, std::uint32_t what, bool narro
         }
         case T_DICT:   // (a dict of dynamic code where a dict[str, Any] is read: itself, if its keys are strs)
             *out = w;
-            ok = k == A_OBJ && (is_typed_dict(w.p, im, what) || (is_a_dict(w.p) && dyn_to(w, im, what, out)));
+            ok = k == A_OBJ && (is_typed_dict(w.p, im, what) || ((is_a_dict(w.p) || foreign_dict(w)) && dyn_to(w, im, what, out)));
             break;
         case T_ENUM:
             if (const EnumBox* e = enum_box(w); e != nullptr && e->im == im && e->t == what) {
@@ -10274,11 +10281,35 @@ namespace {
 std::string verify(const std::uint8_t* bytes, std::size_t size, const std::string& name) { return verify_image(bytes, size, name, known); }
 #if SNAKEHEAD_VM_BORDER
 namespace border {
+constinit Native (*look_at_native)(const std::string& file, const std::string& name) = nullptr;
+constinit std::string (*open_native)(const std::string& file) = nullptr;
 snakehead::Any import_module(const str& name)
 {
     const Entered entered;
     const Word m = vm::import_module(name.text(), false);
     return raised() ? snakehead::Any() : over(m);
+}
+snakehead::Any import_first(const str& name)
+{
+    const Entered entered;
+    const Word m = vm::import_module(name.text(), true);
+    return raised() ? snakehead::Any() : over(m);
+}
+snakehead::Any import_from(const str& module, const str& name)
+{
+    const Entered entered;
+    const Word x = vm::import_from(module.text(), name.text());
+    return raised() ? snakehead::Any() : over(x);
+}
+void star(const str& module, const str& taken)
+{
+    const Entered entered;
+    vm::import_star(module.text(), taken.text());
+}
+bool star_has(const str& module, const str& name)
+{
+    const Entered entered;
+    return vm::star_has(module.text(), name.text());
 }
 void derivable(const str& module, const str& facts, const Any& get) { derivable_facts(module, facts, get); }
 Any over_of(const Any& self, const str& name)
@@ -10342,6 +10373,10 @@ str refused()
 // importlib of a program compiled to C++ (modules.hpp)
 namespace snakehead::loading {
 Any import_module(const str& name) { return vm::border::import_module(name); }
+Any import_first(const str& name) { return vm::border::import_first(name); }
+Any import_from(const str& module, const str& name) { return vm::border::import_from(module, name); }
+void star(const str& module, const str& taken) { vm::border::star(module, taken); }
+bool star_has(const str& module, const str& name) { return vm::border::star_has(module, name); }
 list<str> search_path() { return list<str>::of_object(static_cast<ListObject<str>*>(vm::search_path())); }
 void provide(const str& name, const str& names, const Any& get, const Any& set) { vm::provide_module(name, names, get, set); }
 void derivable(const str& module, const str& facts, const Any& get) { vm::border::derivable(module, facts, get); }

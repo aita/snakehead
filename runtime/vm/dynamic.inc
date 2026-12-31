@@ -1941,6 +1941,8 @@ bool held_item(Word* x, const Image* im, std::uint32_t t, Given how)
     only_read = refused_inside = false;
     if (!fits)
         return false;
+    if (foreign_dict(*x))
+        *x = out;
     const TypeDesc& e = d.tag == T_OPT ? im->types[d.a] : d;
     if (e.tag != T_LIST || out.p == nullptr || is_field_list(*x) || (im->types[e.a].any_value() && im->types[e.a].items.empty()))
         return !raised();
@@ -1970,6 +1972,15 @@ bool shared_dict_to(Word w, const Image* im, std::uint32_t t, Word* out)
     const bool read = only_read;
     const Given inside = read ? Given::Read : refused_inside ? Given::Refuse : Given::Keep;   // (of the lists in it)
     only_read = refused_inside = false;
+#if SNAKEHEAD_VM_BORDER
+    if (foreign_dict(w))
+        return dict_from(w, inside, out, [](Word own, const Image* image, std::uint32_t type, Word* made, Given how) {
+            *made = own;
+            only_read = how == Given::Read;
+            refused_inside = how == Given::Refuse;
+            return shared_dict_to(own, image, type, made);
+        }, im, t);
+#endif
     if (any_kind(w) != A_OBJ || w.p == nullptr || !has_strs(w.p))
         return false;
     if (w.p->type == held_type(im, t))
@@ -2020,8 +2031,8 @@ bool steps_of(Word w, const Image* im, std::uint32_t yields, Word* out)
     if (any_kind(w) == A_OBJ && w.p != nullptr && w.p->type == &gen_class_gctype())
         if (const Func* const g = static_cast<const GenObj*>(w.p)->fn; g->ytype != 0 && type_goes_as(g->image, g->ytype - 1, im, yields - 1))
             return true;
-    for (const Func* f : im->funcs)
-        if (f->ytype == yields && f->nparams == 1 && f->name.find("._snk_steps") != std::string_view::npos) {
+    for (const Func* f : im->funcs)   // (0: of any values)
+        if (yields == 0 ? f->name.ends_with("._snk_steps_any") : f->ytype == yields && f->nparams == 1 && f->name.find("._snk_steps") != std::string_view::npos) {
             *out = call_function(f, &w, 1);
             return !raised();
         }
@@ -2031,6 +2042,10 @@ bool steps_of(Word w, const Image* im, std::uint32_t yields, Word* out)
 bool is_callable_value(Word v)
 {
     const VClass* const c = script_class(v);
+#if SNAKEHEAD_VM_BORDER
+    if (foreign(v) && !is_typebox(v))
+        return snakehead::dyn::is_callable(to_any(v));
+#endif
     return any_kind(v) == A_OBJ && v.p != nullptr && (v.p->type == &fn_class_gctype() || is_native_bound(v) || is_typebox(v) || (c != nullptr && find_method(c, "__call__") != nullptr));
 }
 // w where typed code takes a Callable[[...], R], type t: a function of typed code's with that signature itself; for another callable one that converts
@@ -2280,6 +2295,12 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
         return true;
     case T_STR: return k == A_OBJ && (w.p->type == &StrObject::gc_type || enum_prim(w, true, out));
     case T_LIST: {
+#if SNAKEHEAD_VM_BORDER
+        if (k == A_OBJ && w.p != nullptr && foreign_list(w)) {   // (the program's: a copy, which lend_word tells the program of)
+            const Word own = list_of_foreign(w);
+            return !raised() && dyn_to(own, im, t, out, member);
+        }
+#endif
         if (k != A_OBJ || !is_list_object(w.p))
             return false;
         const snakehead::gc::Type* want = list_storage(im, d.a);
@@ -2313,6 +2334,14 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
         return true;
     }
     case T_DICT: {
+#if SNAKEHEAD_VM_BORDER
+        if (foreign_dict(w))
+            return dict_from(w, only_read ? Given::Read : refused_inside ? Given::Refuse : Given::Keep, out, [](Word own, const Image* image, std::uint32_t type, Word* made, Given how) {
+                only_read = how == Given::Read;
+                refused_inside = how == Given::Refuse;
+                return dyn_to(own, image, type, made);
+            }, im, t);
+#endif
         if (member || im->types[d.a].tag != T_STR || im->types[d.b].tag != T_ANY)   // (a typed dict held as it is)
             return k == A_OBJ && is_typed_dict(w.p, im, t) && dict_is(w.p, im, t);
         if (k == A_OBJ && is_dict_s(w.p))
@@ -2340,6 +2369,10 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
 #if SNAKEHEAD_VM_LOADING
         if (k == A_OBJ && im->loaded && w.p->type == &gen_class_gctype() && !yields_anys(w.p))
             return throw_text<TypeError>("a generator whose values have a type of the program's is not supported here in a loaded module"), false;
+#endif
+#if SNAKEHEAD_VM_BORDER
+        if (d.a == 0 && foreign(w))
+            return steps_of(w, im, 0, out);
 #endif
         return d.a != 0 ? steps_of(w, im, d.a, out) : k == A_OBJ && w.p->type == &gen_class_gctype();
     case T_ENUM:
@@ -2418,14 +2451,26 @@ void lend_word(Word w, const Image* im, std::uint32_t t, Word out, Given how)
                                       + " given where typed code keeps or changes a " + type);
             return;
         }
-        const int hand = how == Given::Keep && snakehead::handed_now != 0 ? snakehead::dyn::is_handed(w.p, nframes) : 0;
+        const Word lent = w;
+#if SNAKEHEAD_VM_BORDER
+        if (foreign(w)) {
+            if (how == Given::Read || how == Given::Hold)
+                return;
+            if (!is_shared_list(w.p))
+                return throw_text<TypeError>("a list of the program's typed code given where typed code keeps or changes a " + type);
+            w = list_of_foreign(w);   // (its items, as the VM reads them)
+            if (raised())
+                return;
+        }
+#endif
+        const int hand = how == Given::Keep && snakehead::handed_now != 0 ? snakehead::dyn::is_handed(lent.p, nframes) : 0;
         const std::int64_t n = list_size(out.p);
         bool same = true;
         if (how == Given::Back && (e == T_INT || e == T_FLOAT))
             for (std::int64_t i = 0; i < n && same; i++)
                 same = any_kind(list_get(w.p, i)) == (e == T_INT ? A_INT : A_FLOAT);
         if (hand == 0)
-            snakehead::dyn::lend_list(w.p, out.p, how, type.c_str(), same, visit_own_list(out.p, [](auto l) { return sizeof(l.object()->items[0]); }));
+            snakehead::dyn::lend_list(lent.p, out.p, how, type.c_str(), same, visit_own_list(out.p, [](auto l) { return sizeof(l.object()->items[0]); }));
         if (raised())
             return;
         const snakehead::dyn::HandedItems inside{hand - 1};
@@ -2701,6 +2746,10 @@ bool is_iterator(Word w)
 {
     if (script_class(w) != nullptr)
         return has_method(w, "__next__");
+#if SNAKEHEAD_VM_BORDER
+    if (foreign(w))
+        return defer(DOp::Iter, {}, {w}).u == w.u && !raised();
+#endif
     const Word i = dyn_iter(w, false);
     return i.u == w.u && !raised();
 }
@@ -2749,7 +2798,7 @@ const Func* variant_for(const Func* f, std::uint32_t skip, Few<Word>& args)
         auto takes = T_LIST;
         if (is_tuple_w(w) && tuples)
             takes = T_TUPOF;
-        else if (any_kind(w) == A_NONE || (any_kind(w) == A_OBJ && is_list_object(w.p)))
+        else if (any_kind(w) == A_NONE || (any_kind(w) == A_OBJ && (is_list_object(w.p) || foreign_list(w))))
             ;
         else if (Word g; steps != nullptr && is_iterator(w) && steps->a != 0 && steps_of(w, f->image, steps->a, &(g = w))) {
             takes = T_GEN;
@@ -3582,7 +3631,7 @@ bool dyn_compare(DOp op, Word a, Word b)
         const bool same = a.u == b.u || same_typebox(a, b) || same_value(a, b)
                           || (is_field_list(a) && is_field_list(b) && static_cast<FieldListW*>(a.p)->of == static_cast<FieldListW*>(b.p)->of);
 #if SNAKEHEAD_VM_BORDER
-        if (!same && foreign(a) && foreign(b))   // (a dict that typed code took is one with the typed one)
+        if (!same && ((foreign(a) && foreign(b)) || foreign_dict(a) || foreign_dict(b)))   // (a dict that typed code took is one with the typed one)
             return defer_truth(op, {a, b});
 #endif
 #if SNAKEHEAD_VM_LOADING

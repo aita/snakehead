@@ -161,12 +161,12 @@ let interface_cstdint (i : Cppgen.Cpp.file) text =
    (COMPILER.md "Build speed", S2, B4b). An import cycle's modules always move them, since
    another member's class a method uses may be defined after its own. [program]: [file]'s program,
    checked and analysed already (read back from its JSON, Hirjson.Read). *)
-let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(header_hosts = false) ?(split_members = true) file : generated =
+let generate ?program ?(loadable = false) ?(project = Semantic.Project.empty) ?(modules = false) ?(header_hosts = false) ?(split_members = true) file : generated =
   let p = match program with
     | Some (p : Hir.program) when List.exists (fun (m : Hir.module_) -> List.mem m.mod_name [ "importlib"; "_snakehead_path" ]) p.modules ->
       failwith "a program that loads modules (importlib.import_module) is compiled from its source: its HIR does not say what its modules export"
     | Some p -> p
-    | None -> Exports.load ~project file in
+    | None -> if loadable then Exports.load_module ~project file else Exports.load ~project file in
   check_cycle_reads ();
   ignore (Opt.run p);
   Syntax.Timing.phase "field ranges" (fun () ->
@@ -1236,16 +1236,17 @@ let lay_data ~(project : Semantic.Project.t) dir =
    with SNAKEHEAD_NO_INTERRUPT_CHECKS (snakehead/check.hpp's macros then compile the safe points
    away), a define like the project's, so it keys their objects; it builds in its own directory
    (<toolchain>-<profile>-shipping); the generated C++, the analyses and the runtime are those of
-   every other kind. *)
-let rec build (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(explain = false) ?(modules = false) ?(shipping = false) ?(libs = Native.Auto) ?jobs ~build_dir file =
-  try build_form t ~project ?runtime ~explain ~modules ~shipping ~libs ?jobs ~build_dir file
+   every other kind. [loadable]: FILE is what Cli.Vm_cmd.build_module makes of the module of that name, and the result is
+   its shared library, for a program that loads it (Loadable). *)
+let rec build (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?runtime ?(explain = false) ?(modules = false) ?(shipping = false) ?(libs = Native.Auto) ?jobs ~build_dir file =
+  try build_form t ?loadable ~project ?runtime ~explain ~modules ~shipping ~libs ?jobs ~build_dir file
   with Runtime_header_host why when modules ->
     (* the module form imports the runtime as the module snakehead, whose entities such a header
        would declare again outside it: the program is built in the header form, as --cc gcc's is *)
     prerr_endline ("note: " ^ why ^ ": the module form imports the runtime as a module, so the program is built in the header form");
-    build t ~project ?runtime ~explain ~modules:false ~shipping ~libs ?jobs ~build_dir file
+    build t ?loadable ~project ?runtime ~explain ~modules:false ~shipping ~libs ?jobs ~build_dir file
 
-and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(explain = false) ?(modules = false) ?(shipping = false) ~libs ?jobs ~build_dir file =
+and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?runtime ?(explain = false) ?(modules = false) ?(shipping = false) ~libs ?jobs ~build_dir file =
   if !Syntax.Timing.enabled then Syntax.Timing.reset ();
   reset_file_digests ();
   if shipping && project.main = None && project.runner = None then
@@ -1265,12 +1266,14 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
   let runtime_time = runtime_mtime runtime in
   (* a shipping build has a directory of its own, so that switching throws neither cache away *)
   let dir = Filename.concat build_dir (Toolchain.dir_name t ^ if shipping then "-shipping" else "") in
+  (* (each module has its own: what is made for all has the same names in each) *)
+  let dir = match loadable with Some name -> Filename.concat (dir ^ "-modules") name | None -> dir in
   (* snakehead.ffi: a WebAssembly build links the C functions, a desktop build may look them up *)
   Semantic.Ffi.web := (match t.kind with Toolchain.Emscripten _ -> true | Toolchain.Clang _ | Toolchain.Gcc _ | Toolchain.Msvc _ -> false);
   Toolchain.mkdir_p dir;
   Toolchain.with_lock dir @@ fun () ->
   let _, _, _, _, prog_name, _ = Semantic.Front.root_of file in
-  let exe = Filename.concat dir (prog_name ^ Toolchain.exe_ext t) in
+  let exe = Filename.concat dir (match loadable with Some name -> Loadable.file_name name | None -> prog_name ^ Toolchain.exe_ext t) in
   let inputs_file = Filename.concat dir (prog_name ^ ".inputs") in
   (* the C libraries whose code is in the program, one a line, for its notices *)
   let natives_file = Filename.concat dir (prog_name ^ ".natives") in
@@ -1280,12 +1283,14 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
   (* what every object is keyed by: the compiler, the profile and the linker (their flags, and
      whether an object is LLVM bitcode for ThinLTO), the form and the project's options *)
   Toolchain.vm_flags := [];   (* (known once the program is loaded) *)
+  if loadable <> None || project.load_native = Some true then Loadable.check t ~modules;
   let object_opts = [ "toolchain " ^ t.name ^ " " ^ compiler; "debug " ^ string_of_bool t.debug; "checks " ^ string_of_bool t.checks; "int " ^ (if !Syntax.Int_mode.bigint then "big" else string_of_int !Syntax.Int_mode.bits); "racy " ^ string_of_bool !Syntax.Threads.racy;
                "hash_seed " ^ (match !Toolchain.hash_seed with Some n -> string_of_int n | None -> "none");
                "profile " ^ Toolchain.profile_name t.profile ^ " lto " ^ string_of_bool (Toolchain.lto t)
                ^ " lld " ^ Option.value t.lld ~default:"-" ^ " " ^ String.concat " " (Toolchain.opt_flags t @ Toolchain.cpu_key t);
                "flags " ^ String.concat " " (Toolchain.extra_clang_flags ());
                "modules " ^ string_of_bool modules;
+               "loadable " ^ (if loadable = None then "no" else String.concat " " Loadable.flags);
                "include_dirs " ^ String.concat " " project.include_dirs;
                "defines " ^ String.concat " " project.defines ] in
   (* function values by their C++ type, a copy of code for each: where the C++ compiler optimises for speed *)
@@ -1294,7 +1299,8 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
     | _ -> t.profile <> Toolchain.Dev && (match t.kind with Emscripten _ -> false | Clang _ | Gcc _ | Msvc _ -> true) in
   (* the whole build's: these, and what only the link and the generated C++ depend on *)
   let opts = object_opts @
-             [ "host_threads " ^ string_of_bool !Semantic.Relations.host_threads;
+             [ "load_native " ^ (match project.load_native with None -> "-" | Some b -> string_of_bool b);
+               "host_threads " ^ string_of_bool !Semantic.Relations.host_threads;
                "host_keeps " ^ string_of_bool (Semantic.Project.host_keeps project);
                "host_enters " ^ string_of_bool (Semantic.Project.enters project);
                "libs " ^ Native.mode_name libs;
@@ -1340,7 +1346,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
     (* a dev build splits them in every toolchain, generic classes' too: MSVC's /Od /Ob1 inlines
        a member defined in its class and writes no inline-frame record for it, so an error in it
        was reported at the line of its call (COMPILER.md "Build profiles") *)
-    let share = t.profile = Toolchain.Dev && may_share ~modules project in
+    let share = t.profile = Toolchain.Dev && loadable = None && may_share ~modules project in
     (* (objects that one thread alone has are of the whole program, the library's code too) *)
     Syntax.Threads.whole := not (Semantic.Project.has_host project || share);
     Syntax.Threads.host_keeps := Semantic.Project.host_keeps project;
@@ -1348,12 +1354,26 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
     Semantic.Value_classes.enabled := true;
     Lowering.By_type.enabled := by_type;
     Semantic.Escape.through_closures := by_type;
-    let g = Fun.protect ~finally:(fun () -> Syntax.Threads.whole := false; Semantic.Value_classes.enabled := false; Lowering.By_type.enabled := false; Semantic.Escape.through_closures := false) @@ fun () -> (if share then generate_shared ~explain ~file else fun make -> make ()) @@ fun () -> generate ~project ~modules ~header_hosts:(Toolchain.runtime_global t) ~split_members:(Toolchain.methods_apart t) file in
+    let g = Fun.protect ~finally:(fun () -> Syntax.Threads.whole := false; Semantic.Value_classes.enabled := false; Lowering.By_type.enabled := false; Semantic.Escape.through_closures := false) @@ fun () -> (if share then generate_shared ~explain ~file else fun make -> make ()) @@ fun () -> generate ~loadable:(loadable <> None) ~project ~modules ~header_hosts:(Toolchain.runtime_global t) ~split_members:(Toolchain.methods_apart t) file in
     if explain then List.iter print_endline (Semantic.Value_classes.lines ());
-    let loads = !Semantic.Front.loads in
-    if loads then check_loads t ~modules;
-    Option.iter (write_if_changed (Filename.concat dir (prog_name ^ ".exports"))) (Given_out.text ());
-    Toolchain.vm_flags := (if loads then vm_flags else []);
+    let loads = !Semantic.Front.loads && loadable = None in
+    if loads || loadable <> None then check_loads t ~modules;
+    if project.load_native = Some true && loadable = None && not loads then
+      failwith "load_native=True in snakehead.build is of a program that loads modules (importlib.import_module)";
+    if loadable = None then Option.iter (write_if_changed (Filename.concat dir (prog_name ^ ".exports"))) (Given_out.text ());
+    Toolchain.vm_flags := (if loads || loadable <> None then vm_flags else []);
+    (* what the program and a compiled module that it loads must have the same of (of the flags without those that the module has beside) *)
+    (* (the runner of the program's tests loads its own files alone) *)
+    let loads_native = loads && (match project.load_native with
+        | Some b -> b
+        | None -> !Semantic.Context.test_names = None && Loadable.supported t ~modules) in
+    let native_key = if loadable <> None || loads_native then Loadable.key t ~checks:t.checks ~runtime else "" in
+    let g = match loadable with
+      | None -> g
+      | Some name ->
+        Toolchain.vm_flags := vm_flags @ Loadable.flags;
+        { g with main_cpp = Some (Loadable.entry ~name ~key:native_key ~root:g.root_name ~sources:(Hashtbl.fold (fun _ (_, file, path) all ->
+            if Semantic.Front.in_loaded path then (file, Syntax.Parse.read_file path) :: all else all) Semantic.Log_calls.places [])) } in
     if !Syntax.Threads.on then begin
       (match t.kind with
        | Toolchain.Emscripten _ ->
@@ -1376,6 +1396,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
     (* (not on Windows, where some of the runtime's sources read windows.h before its headers; nor with defines of the
        project's, which the runtime is not compiled with) *)
     let runtime_objs, runtime_stamps, runtime_jobs, publish_runtime =
+      if loadable <> None then ([ "runtime" ], [ native_key ], [], fun () -> ()) else   (* (the program's, by its key) *)
       runtime_jobs ~modules ?vm:(if loads then Some (vm_options @ standard_image () @ (if !Syntax.Int_mode.bigint then jit_flags t ~runtime ~dir else [])) else None) ~runtime_time ?pch:(if Sys.win32 || project.defines <> [] then None else pch) t ~runtime ~dir in
     (* (the runtime's stamps say when it was built: not a program's own) *)
     let runtime_stamps = if keyed then List.map (fun _ -> "") runtime_stamps else runtime_stamps and pch_made = if keyed then "" else pch_made in
@@ -1625,6 +1646,23 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
                   ~cflags:(cflags @ [ "-I" ^ Filename.concat runtime "vm" ]) ?pch ~waits:[ runtime_bmi ] src (o ("snakehead_native_" ^ name ^ "_vm")) ])
         @ n.objects) natives in
     let native_jobs = List.concat_map (fun (n : Native.found) -> n.jobs) natives in
+    if loadable <> None && (natives <> [] || Semantic.Ffi.used () <> []) then
+      failwith "build --lib: the module needs a C library, which a program gives to the modules that it loads";
+    let output = match loadable with
+      | Some _ ->
+        let script = Filename.concat dir "names.map" in
+        write_if_changed script Loadable.version_script;
+        Toolchain.Library script
+      | None -> if loads_native then Exporting else Program in
+    (* what opens a compiled module (runtime/vm/native.cpp), and the program's key *)
+    let loader_objs = if not loads_native then [] else begin
+        let src = Filename.concat dir (g.program ^ "_native_key.cpp") and loader = Filename.concat runtime "vm/native.cpp" in
+        note (o (g.program ^ "_native_key")) "the key for compiled modules";
+        note (o "snakehead_vm_native") "the loader of compiled modules";
+        write_if_changed src (Loadable.program_key native_key);
+        [ compile ~key:(key [ "native key"; native_key ]) ~generated:false ~waits:[] src (o (g.program ^ "_native_key"));
+          compile ~key:(key [ "native loader"; file_digest loader ]) ~generated:false ?pch ~waits:[] loader (o "snakehead_vm_native") ]
+      end in
     (* a WebAssembly build links the libraries of snakehead.ffi statically (their web= entries) *)
     let libraries = project.libraries @ List.concat_map (fun (n : Native.found) -> n.libs) natives @ (if !Semantic.Ffi.web then Semantic.Ffi.files () else []) in
     (* the archives found by -l, which another version may replace *)
@@ -1674,16 +1712,16 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
     Syntax.Timing.phase "compile" (fun () -> Jobs.run ?count:jobs ~explain (pch_jobs @ runtime_jobs @ native_jobs @ List.rev !jobs_rev));
     publish_runtime ();
     let compiled = !compiled || runtime_jobs <> [] || native_jobs <> [] in
-    let objs = scripts @ (main_obj :: map_obj :: register_objs) @ host_interfaces @ host_others @ ffi_objs @ native_objs @ runtime_objs
+    let objs = scripts @ (main_obj :: (if loadable = None then [ map_obj ] else []) @ register_objs) @ host_interfaces @ host_others @ ffi_objs @ native_objs @ loader_objs @ (if loadable = None then runtime_objs else [])
                @ Option.to_list (Option.bind pch (Toolchain.pch_object t)) in
     Syntax.Timing.phase "link" (fun () ->
-        let link_key = Summary.digest (String.concat "\n" (Toolchain.link_flags_key t ~libraries ~undefined ~as_needed :: String.concat " " undefined
+        let link_key = Summary.digest (String.concat "\n" (Toolchain.link_flags_key ~output t ~libraries ~undefined ~as_needed :: String.concat " " undefined
                                                              :: List.map (fun ob -> ob ^ " " ^ file_digest (ob ^ ".key")) objs
                                                              @ List.map (fun l -> l ^ " " ^ file_digest l) (libraries @ archives))) in
         if compiled || not (up_to_date exe link_key) then begin
           if explain then print_endline ("link " ^ Filename.basename exe);
           unmark exe;
-          Toolchain.link ?cache:(lto_cache_dir ()) t ~libraries ~undefined ~as_needed objs exe;
+          Toolchain.link ?cache:(lto_cache_dir ()) ~output t ~libraries ~undefined ~as_needed objs exe;
           mark_built exe link_key
         end);
     let record_start = Syntax.Timing.now () in
