@@ -1156,6 +1156,14 @@ list<str> str::splitlines(bool keepends) const
     return out;
 }
 
+str str::char_at_byte(std::size_t& at) const
+{
+    const std::string_view t = view();
+    const std::size_t start = at;
+    decode(t, at);
+    return of_object(new_str(t.substr(start, at - start), 1));
+}
+
 list<str> str::chars() const
 {
     list<str> out;

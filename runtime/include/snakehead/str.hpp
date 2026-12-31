@@ -121,6 +121,8 @@ SNAKEHEAD_RAISES SNAKEHEAD_COLD SNAKEHEAD_NOINLINE R no_separator()
 }
 }  // namespace detail
 
+struct str_each;
+
 class str {
 public:
     inline str() : o_(nullptr) {}
@@ -277,7 +279,10 @@ public:
         return i;
     }
 
-    list<str> chars() const;   // for c in s: each code point as a str
+    list<str> chars() const;   // each code point as a str
+    str_each each_char() const;   // for c in s: the same, one made at a time
+    // the code point that starts at byte `at`, which moves past it
+    str char_at_byte(std::size_t& at) const;
 
     // find, rfind, index, rindex, count, startswith, endswith within s[start:end], with the
     // positions in code points of the whole string, as CPython adjusts them
@@ -562,6 +567,36 @@ inline const str& share(const str& s, std::uint64_t& room)
 }
 
 }  // namespace own
+
+// `for c in s`: the code points as strs, each made as the loop comes to it, from the str as the loop found it (its
+// text never changes while this holds it: a str that grows in place is a local nothing else reads, Lexpr).
+struct str_each {
+    str s;
+    struct iterator {
+        const str_each* of;
+        std::size_t at, next;
+        SNAKEHEAD_INLINE str operator*()
+        {
+            next = at;
+            const std::string_view t = of->s.view();
+            if (const auto c = static_cast<unsigned char>(t[at]); c < 0x80) [[likely]] {
+                next = at + 1;
+                return str::of_object(detail::short_str(c));
+            }
+            return of->s.char_at_byte(next);
+        }
+        SNAKEHEAD_INLINE iterator& operator++()
+        {
+            at = next;
+            return *this;
+        }
+        SNAKEHEAD_INLINE bool operator!=(const iterator& end) const { return at != end.at; }
+    };
+    SNAKEHEAD_INLINE iterator begin() const { return {this, 0, 0}; }
+    SNAKEHEAD_INLINE iterator end() const { return {this, s.view().size(), 0}; }
+    inline void trace_fields(Tracer& t) const { s.trace_fields(t); }
+};
+SNAKEHEAD_INLINE str_each str::each_char() const { return {*this}; }
 
 // s += t and s *= n: a new str in s, as in Python (a str is immutable)
 inline str& operator+=(str& a, const str& b)
