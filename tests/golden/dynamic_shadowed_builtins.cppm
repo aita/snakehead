@@ -14,6 +14,7 @@ module;
 export module dynamic_shadowed_builtins;
 
 import snakehead;
+import _dyn_itertools;
 import _enum;
 import abc;
 import io;
@@ -21,7 +22,7 @@ import io;
 namespace snk::dynamic_shadowed_builtins {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Object, py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_shadowed_builtins
 
@@ -202,7 +203,7 @@ inline Any snk_u_Zudyncls_E2Zd_ONE{};
 inline bool snk_h_set_Zudyncls_E2Zd_ONE{};
 inline ::snk::io::StringIO* buf{};
 inline Any named{};
-inline Generator<Any, Any, Any>* tw{};
+inline ::snk::_dyn_itertools::takewhile* tw{};
 inline CC* c{};
 inline bool snk_h_set_c{};
 

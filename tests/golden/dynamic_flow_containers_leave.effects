@@ -4,9 +4,13 @@ reduce: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, Z
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Own; may allocate: line 15 runs a dynamic operation, which may do anything
 [../../stdlib/itertools.py]
 [../../stdlib/_dyn_itertools.py]
-accumulate: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, Own; may allocate: line 15 is a generator, whose call allocates its frame
-starmap: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, Own; may allocate: line 153 is a generator, whose call allocates its frame
-$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Own; may allocate: line 12 runs a dynamic operation, which may do anything
+accumulate.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Own; may allocate: line 22 runs a dynamic operation, which may do anything
+accumulate.__iter__: noraise; noalloc
+accumulate.__next__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Own; may allocate: line 32 runs a dynamic operation, which may do anything
+starmap.__init__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Own; may allocate: line 278 runs a dynamic operation, which may do anything
+starmap.__iter__: noraise; noalloc
+starmap.__next__: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Own; may allocate: line 284 runs a dynamic operation, which may do anything
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Own; may allocate: line 15 runs a dynamic operation, which may do anything
 [../../stdlib/math.py]
 $init: may raise ValueError; noalloc
 [../../stdlib/_dyn_math.py]

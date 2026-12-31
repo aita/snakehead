@@ -23,8 +23,7 @@ import math;
 namespace snk::dynamic_library_names {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Iterator, py::Optional, py::fn, py::list, py::str,
-        py::tuple_of;
+using py::Any, py::Int, py::Iterator, py::Optional, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_library_names.py";
 
@@ -32,18 +31,21 @@ constexpr const char* snk_file_ = "dynamic_library_names.py";
 SNK_SMALL Any first(Int n)
 {
     SNK_DEF("first", 14, Any);
-    SNK_ROOTS(n, (Generator<Any, Any, Any>*) iterable, (Iterator<Any>*) islice_1, (Any) tmp_1);
+    SNK_ROOTS(n, (::snk::_dyn_itertools::snk_h_type_count*) count_1, (Iterator<Any>*) tmp_1,
+            (Iterator<Any>*) islice_1, (Any) tmp_2);
 
     // L15: return list(islice(icount(3), n))
-    Generator<Any, Any, Any>* iterable =
-            py::make<::snk::_dyn_itertools::count>(py::box(Int(3)), py::box(Int(1)));
-            SNK_KEEP(iterable); SNK_GC();
-    Iterator<Any>* islice_1 = ::snk::itertools::islice<Any>(iterable,
+    ::snk::_dyn_itertools::snk_h_type_count* count_1 =
+            py::init_rooted(py::make<::snk::_dyn_itertools::snk_h_type_count>(), py::box(Int(3)),
+            py::box(Int(1)));  SNK_KEEP(count_1); SNK_CHECK_GC(15);
+    Iterator<Any>* tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {py::box(count_1)}));
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(15);
+    Iterator<Any>* islice_1 = ::snk::itertools::islice<Any>(tmp_1,
             tuple_of<Optional<Int>>{Optional<Int>{py::some, n}});
             SNK_KEEP(islice_1); SNK_CHECK(15);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {py::dyn::from_iterator(islice_1)});
-            SNK_KEEP(tmp_1); SNK_DROP(islice_1, iterable, n); SNK_CHECK_GC(15);
-    return tmp_1;
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "list", {py::dyn::from_iterator(islice_1)});
+            SNK_KEEP(tmp_2); SNK_DROP(count_1, islice_1, n, tmp_1); SNK_CHECK_GC(15);
+    return tmp_2;
 }
 
 Any lambda_closure_0::operator()(Any a, Any b)
@@ -61,9 +63,10 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((Any) tmp_1, (Any) first_1, (list<Int>) comp, (Int) elt, (Iterator<Int>*) islice_1,
             (Iterator<Int>*) generator_1, (list<str>) comp_2, (str) elt_2,
-            (Iterator<str>*) islice_2, (Iterator<str>*) generator_2, (Any) held19, (Any) held19_2,
-            (Any) tmp_2, (Any) held19_3, (Generator<Any, Any, Any>*) iterable,
-            (Iterator<Any>*) islice_3, (Any) tmp_3);
+            (Iterator<str>*) islice_2, (Iterator<str>*) generator_2,
+            (::snk::_dyn_itertools::chain*) chain_1, (Any) held19, (Any) held19_2, (Any) tmp_2,
+            (Any) held19_3, (::snk::_dyn_itertools::snk_h_type_count*) count_1,
+            (Iterator<Any>*) tmp_3, (Iterator<Any>*) islice_3, (Any) tmp_4);
 
     ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK_GC(4);
     ::snk::math::snk_h_init();  SNK_CHECK(5);
@@ -121,10 +124,11 @@ void snk_h_top()
     } SNK_END_GUARD  SNK_CHECK(18);
     py::print(first_1, comp, comp_2);  SNK_CHECK_GC(18);
     // L19: print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
-    Any held19 = py::dyn::run(py::dyn::Op(49), "list",
-            {
-            py::box(py::init_rooted(py::make<::snk::_dyn_itertools::chain>(),
-            tuple_of<Any>{py::box(list<Any>{py::box(Int(1))}), py::box(str("ab"))}))});
+    ::snk::_dyn_itertools::chain* chain_1 =
+            py::init_rooted(py::make<::snk::_dyn_itertools::chain>(),
+            tuple_of<Any>{py::box(list<Any>{py::box(Int(1))}), py::box(str("ab"))});
+            SNK_KEEP(chain_1); SNK_CHECK_GC(19);
+    Any held19 = py::dyn::run(py::dyn::Op(49), "list", {py::box(chain_1)});
             SNK_KEEP(held19); SNK_CHECK_GC(19);
     Any held19_2 = py::dyn::call(dynamic_library_names::root, {py::box(Int(9))});
             SNK_KEEP(held19_2); SNK_CHECK_GC(19);
@@ -139,18 +143,20 @@ void snk_h_top()
             py::dyn::omitted_value());  SNK_KEEP(held19_3); SNK_CHECK_GC(19);
     py::print_in_turn(held19, held19_2, held19_3);  SNK_CHECK_GC(19);
     // L20: print(list(itertools.islice(itertools.count(1), 2)))
-    Generator<Any, Any, Any>* iterable =
-            py::make<::snk::_dyn_itertools::count>(py::box(Int(1)), py::box(Int(1)));
-            SNK_KEEP(iterable); SNK_GC();
-    Iterator<Any>* islice_3 = ::snk::itertools::islice<Any>(iterable,
+    ::snk::_dyn_itertools::snk_h_type_count* count_1 =
+            py::init_rooted(py::make<::snk::_dyn_itertools::snk_h_type_count>(), py::box(Int(1)),
+            py::box(Int(1)));  SNK_KEEP(count_1); SNK_CHECK_GC(20);
+    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {py::box(count_1)}));
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(20);
+    Iterator<Any>* islice_3 = ::snk::itertools::islice<Any>(tmp_3,
             tuple_of<Optional<Int>>{Optional<Int>{py::some, 2}});
             SNK_KEEP(islice_3); SNK_CHECK(20);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list", {py::dyn::from_iterator(islice_3)});
-            SNK_KEEP(tmp_3);
-            SNK_DROP(first_1, generator_1, generator_2, islice_1, islice_2, islice_3, iterable);
-            SNK_DROP(comp, comp_2, elt_2, held19_2, held19_3, held19, tmp_1, tmp_2);
-            SNK_CHECK_GC(20);
-    py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(20);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "list", {py::dyn::from_iterator(islice_3)});
+            SNK_KEEP(tmp_4);
+            SNK_DROP(chain_1, count_1, first_1, generator_1, generator_2, islice_1, islice_2);
+            SNK_DROP(islice_3, comp, comp_2, elt_2, held19_2, held19_3, held19, tmp_1);
+            SNK_DROP(tmp_2, tmp_3); SNK_CHECK_GC(20);
+    py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(20);
 }
 
 // The module's initialisation (dynamic_library_names.py's top): it runs once, at the first import

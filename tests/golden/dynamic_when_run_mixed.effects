@@ -1,3 +1,63 @@
+[../../stdlib/math.py]
+exp: may raise ValueError, OverflowError; noalloc
+_log: may raise ValueError, OverflowError; noalloc
+_ln: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 94 calls _log_int, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 117)
+_log2: may raise ValueError, OverflowError; noalloc
+_log10: may raise ValueError, OverflowError; noalloc
+_log_by: may raise ValueError, OverflowError; noalloc
+_log_int: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 117 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates
+log: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 145 calls _ln, which calls _log_int, which makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates (line 117)
+pow: may raise ValueError, OverflowError; noalloc
+sin: may raise ValueError, OverflowError; noalloc
+cos: may raise ValueError, OverflowError; noalloc
+atan2: noraise; noalloc
+_floor: may raise ValueError, OverflowError; may allocate: line 380 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+floor: may raise ValueError, OverflowError; may allocate: line 406 makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none)
+copysign: noraise; noalloc
+isinf: noraise; noalloc
+isfinite: noraise; noalloc
+_bit_length: noraise; noalloc
+$init: may raise ValueError; noalloc
+[../../stdlib/snakehead_complex.py]
+c_hypot: noraise; noalloc
+snk_real_complex: noraise; may allocate: line 30 allocates a complex object (it escapes: returned at line 30)
+_boxed: noraise; noalloc
+_no_nan: noraise; noalloc
+_float: may raise OverflowError; noalloc
+_shown: may raise IndexError; may allocate: line 51 allocates a str
+complex.__repr__: may raise IndexError; may allocate: line 64 calls _shown, which allocates a str (line 51)
+complex.__eq__: noraise; noalloc
+complex.__hash__: noraise; may allocate: line 80 makes an int that has no range (`hash(self.imag)` is a built-in's result, which no rule gives a range), which may be a big int, which allocates
+complex.__bool__: noraise; noalloc
+complex.__neg__: noraise; may allocate: line 89 allocates a complex object (it escapes: returned at line 89)
+complex.__pos__: noraise; noalloc
+complex.__abs__: may raise OverflowError; noalloc
+complex.__format__: may raise IndexError, ValueError, MemoryError, OverflowError; may allocate: line 103 calls _formatted, which allocates a str (line 351)
+complex.__complex__: noraise; noalloc
+complex.conjugate: noraise; may allocate: line 109 allocates a complex object (it escapes: returned at line 109)
+complex.__add__: may raise OverflowError; may allocate: line 113 allocates a complex object (it escapes: returned at line 113)
+complex.__radd__: may raise OverflowError; may allocate: line 117 allocates a complex object (it escapes: returned at line 117)
+complex.__sub__: may raise OverflowError; may allocate: line 121 allocates a complex object (it escapes: returned at line 121)
+complex.__rsub__: may raise OverflowError; may allocate: line 125 allocates a complex object (it escapes: returned at line 125)
+complex.__mul__: may raise OverflowError; may allocate: line 129 calls _prod, which allocates a complex object (it escapes: returned at line 167) (line 167)
+complex.__rmul__: may raise OverflowError; may allocate: line 133 allocates a complex object (it escapes: returned at line 133)
+complex.__truediv__: may raise ZeroDivisionError, OverflowError; may allocate: line 137 calls quot, which allocates a complex object (it escapes: returned at line 191) (line 191)
+complex.__rtruediv__: may raise OverflowError, ZeroDivisionError; may allocate: line 141 calls _real_quot, which allocates a complex object (it escapes: returned at line 210) (line 210)
+complex.__pow__: may raise OverflowError, ValueError, ZeroDivisionError; may allocate: line 144 calls _pow, which calls floor, which makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none) (line 406)
+complex.__rpow__: may raise OverflowError, ValueError, ZeroDivisionError; may allocate: line 147 allocates a complex object (it escapes: passed to _pow, which keeps it at line 147)
+complex.$eq_object: may raise TypeError, AttributeError; noalloc
+_prod: noraise; may allocate: line 167 allocates a complex object (it escapes: returned at line 167)
+quot: may raise ZeroDivisionError; may allocate: line 191 allocates a complex object (it escapes: returned at line 191)
+_real_quot: may raise ZeroDivisionError; may allocate: line 210 allocates a complex object (it escapes: returned at line 210)
+_raised: may raise ValueError; noalloc
+_pow: may raise ValueError, OverflowError, ZeroDivisionError; may allocate: line 222 calls floor, which makes an int of a float, which may be a big int, which allocates (a fixed-width conversion right around it, i32(...), makes none) (line 406)
+_whole_pow: noraise; may allocate: line 256 allocates a complex object (it escapes: stored in a literal at line 256)
+_formatted: may raise IndexError, ValueError, MemoryError, OverflowError; may allocate: line 351 allocates a str
+_no_zero: noraise; may allocate: line 411 allocates a str
+$init: may raise ValueError; noalloc
+[../../stdlib/_dyn_snakehead_complex.py]
+$init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 11 allocates a complex object (it escapes: passed to a built-in at line 11)
+[dynamic_when_run_mixed.py]
 p: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 9 runs a dynamic operation, which may do anything
 ip: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 13 runs a dynamic operation, which may do anything
 code: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 19 calls a function value, which may do anything
@@ -5,5 +65,5 @@ a: may raise SystemExit; noalloc
 b: may raise SystemExit; noalloc
 c: may raise SystemExit; noalloc
 d: may raise SystemExit; noalloc
-$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 40 allocates a list
-$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 40 calls $init, which allocates a list (line 40)
+$init: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 3 calls $init, which allocates a complex object (it escapes: passed to a built-in at line 11) (line 11)
+$start: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 3 calls $init, which calls $init, which allocates a complex object (it escapes: passed to a built-in at line 11) (line 11)

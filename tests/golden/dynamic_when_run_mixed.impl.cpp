@@ -15,6 +15,7 @@ module;
 module dynamic_when_run_mixed;
 
 import snakehead;
+import _dyn_snakehead_complex;
 
 namespace snk::dynamic_when_run_mixed {
 
@@ -110,6 +111,8 @@ void snk_h_top()
             (Int) tmp_3, (Any) held45_6, (Any) held46, (Any) held46_2, (Any) held46_3,
             (Any) held46_4);
 
+    ::snk::_dyn_snakehead_complex::snk_h_init();  SNK_CHECK_GC(3);
+
     dynamic_when_run_mixed::mix = py::stored_global<list<Any>>(
             list<Any>{py::box(Int(1)), py::box(str("a"))});  SNK_GC();
     {
@@ -173,12 +176,13 @@ void snk_h_init()
     }
 }
 
-// L40: mix = [1, "a"] for m in mix:
+// L3: """** of ints with a negative exponent and a SystemExit's code, in a module of which other
+//         names are Anys.""" import sys def p(a, b):
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_when_run_mixed::snk_h_init();  SNK_CHECK(40);
+    dynamic_when_run_mixed::snk_h_init();  SNK_CHECK(3);
 }
 
 }  // namespace snk::dynamic_when_run_mixed

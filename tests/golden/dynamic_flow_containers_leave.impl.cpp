@@ -262,15 +262,16 @@ void snk_h_top()
             SNK_ROOTS((Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) reduce_1, (Any) tmp_4,
                     (Any) tmp_5, (Any) tmp_6, (Any) tmp_7, (Any) reduce_2, (Any) tmp_8, (Any) tmp_9,
                     (Any) tmp_10, (list<Any>) comp, (Any) q, (Any) tmp_11,
-                    (::snk::_dyn_itertools::starmap*) starmap_1, (Any) tmp_13, (Any) tmp_14,
-                    (Any) tmp_15, (Any) tmp_16, (Any) prod_1, (Any) tmp_17, (Any) tmp_18,
-                    (Any) tmp_19, (Any) tmp_20, (Any) reduce_3, (Any) tmp_21, (Any) tmp_22,
-                    (Any) tmp_23, (Any) tmp_24, (list<Any>) item_1, (Any) reduce_4, (Any) tmp_25,
-                    (Any) tmp_26, (Any) tmp_27, (Any) tmp_28, (Any) reduce_5, (Any) tmp_29,
-                    (Any) tmp_30, (Any) tmp_31, (Int) tmp_32, (list<Any>) comp_2, (Any) q_2,
-                    (Any) tmp_33, (::snk::_dyn_itertools::accumulate*) accumulate_1, (Any) tmp_35,
-                    (Kept*) arg_1, (Int) held136, (Any) tmp_37, (Any) tmp_38, (Any) add_1,
-                    (Any) held136_2);
+                    (::snk::_dyn_itertools::starmap*) starmap_1, (py::dyn::Loop) loop_1,
+                    (Any) tmp_13, (Any) tmp_14, (Any) tmp_15, (Any) tmp_16, (Any) prod_1,
+                    (Any) tmp_17, (Any) tmp_18, (Any) tmp_19, (Any) tmp_20, (Any) reduce_3,
+                    (Any) tmp_21, (Any) tmp_22, (Any) tmp_23, (Any) tmp_24, (list<Any>) item_1,
+                    (Any) reduce_4, (Any) tmp_25, (Any) tmp_26, (Any) tmp_27, (Any) tmp_28,
+                    (Any) reduce_5, (Any) tmp_29, (Any) tmp_30, (Any) tmp_31, (Int) tmp_32,
+                    (list<Any>) comp_2, (Any) q_2, (Any) tmp_33,
+                    (::snk::_dyn_itertools::accumulate*) accumulate_1, (py::dyn::Loop) loop_2,
+                    (Any) tmp_35, (Kept*) arg_1, (Int) held136, (Any) tmp_37, (Any) tmp_38,
+                    (Any) add_1, (Any) held136_2);
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK_GC(5);
     ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK(6);
     ::snk::math::snk_h_init();  SNK_CHECK(7);
@@ -332,20 +333,17 @@ void snk_h_top()
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              return f(a[0], a[1]); });  SNK_KEEP(tmp_11); SNK_CHECK_GC(92);
     ::snk::_dyn_itertools::starmap* starmap_1 =
-            py::make<::snk::_dyn_itertools::starmap>(tmp_11,
+            py::init_rooted(py::make<::snk::_dyn_itertools::starmap>(), tmp_11,
             py::box(
             list<Any>{
             py::box(std::pair<Any, Any>{py::box(py::init(py::make<N>(), py::box(Int(1)))),
-            py::box(str("a"))})}));  SNK_KEEP(starmap_1); SNK_GC();
-    SNK_TRY {
-        while (starmap_1->snk_h_next(q)) {  SNK_KEEP(q); SNK_GC_POLL(92);
-            Any tmp_12 = py::dyn::getattr(site_x_6, q);  SNK_CHECK(92);
-            comp.append(tmp_12);  SNK_CHECK(92);
-        }
-                SNK_KEEP(q); SNK_CHECK(92);
-    } SNK_FINALLY {
-        py::close_generator(starmap_1);  SNK_GC();
-    } SNK_END_TRY
+            py::box(str("a"))})}));  SNK_KEEP(starmap_1); SNK_CHECK_GC(92);
+    py::dyn::Loop loop_1 = py::dyn::loop(py::box(starmap_1));  SNK_KEEP(loop_1); SNK_CHECK_GC(92);
+    while (loop_1.next(q)) {  SNK_KEEP(q); SNK_GC_POLL(92);
+        Any tmp_12 = py::dyn::getattr(site_x_6, q);  SNK_CHECK(92);
+        comp.append(tmp_12);  SNK_CHECK(92);
+    }
+            SNK_KEEP(q); SNK_CHECK_GC(92);
     dynamic_flow_containers_leave::show(py::box(comp));  SNK_CHECK_GC(92);
     // L93: show((2 * R(1)).x)
     Any tmp_13 = py::dyn::mul(py::box(Int(2)), py::box(py::init(py::make<R>(), py::box(Int(1)))));
@@ -457,24 +455,22 @@ void snk_h_top()
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              return f(a[0], a[1]); });  SNK_KEEP(tmp_33); SNK_CHECK_GC(108);
     ::snk::_dyn_itertools::accumulate* accumulate_1 =
-            py::make<::snk::_dyn_itertools::accumulate>(dynamic_flow_containers_leave::mixed,
-            tmp_33, Any());  SNK_KEEP(accumulate_1); SNK_GC();
-    SNK_TRY {
-        while (accumulate_1->snk_h_next(q_2)) {  SNK_KEEP(q_2); SNK_GC_POLL(108);
-            Any tmp_34 = py::dyn::run(py::dyn::Op(49), "getattr", {q_2, py::box(str("x")), q_2});
-                    SNK_CHECK(108);
-            comp_2.append(tmp_34);  SNK_CHECK(108);
-        }
-                SNK_KEEP(q_2); SNK_CHECK(108);
-    } SNK_FINALLY {
-        py::close_generator(accumulate_1);  SNK_GC();
-    } SNK_END_GUARD
-            SNK_DROP(accumulate_1, item_1, prod_1, reduce_1, reduce_2, reduce_3, reduce_4);
-            SNK_DROP(reduce_5, comp, q_2, q, starmap_1, tmp_1, tmp_10, tmp_11);
-            SNK_DROP(tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_2);
-            SNK_DROP(tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25, tmp_26, tmp_27);
-            SNK_DROP(tmp_28, tmp_29, tmp_3, tmp_30, tmp_31, tmp_33, tmp_4, tmp_5);
-            SNK_DROP(tmp_6, tmp_7, tmp_8, tmp_9); SNK_PASS();
+            py::init_rooted(py::make<::snk::_dyn_itertools::accumulate>(),
+            dynamic_flow_containers_leave::mixed, tmp_33, Any());
+            SNK_KEEP(accumulate_1); SNK_CHECK_GC(108);
+    py::dyn::Loop loop_2 = py::dyn::loop(py::box(accumulate_1));
+            SNK_KEEP(loop_2); SNK_CHECK_GC(108);
+    while (loop_2.next(q_2)) {  SNK_KEEP(q_2); SNK_GC_POLL(108);
+        Any tmp_34 = py::dyn::run(py::dyn::Op(49), "getattr", {q_2, py::box(str("x")), q_2});
+                SNK_CHECK(108);
+        comp_2.append(tmp_34);  SNK_CHECK(108);
+    }
+            SNK_DROP(accumulate_1, item_1, loop_1, loop_2, prod_1, reduce_1, reduce_2, reduce_3);
+            SNK_DROP(reduce_4, reduce_5, comp, q_2, q, starmap_1, tmp_1, tmp_10);
+            SNK_DROP(tmp_11, tmp_13, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19);
+            SNK_DROP(tmp_2, tmp_20, tmp_21, tmp_22, tmp_23, tmp_24, tmp_25, tmp_26);
+            SNK_DROP(tmp_27, tmp_28, tmp_29, tmp_3, tmp_30, tmp_31, tmp_33, tmp_4);
+            SNK_DROP(tmp_5, tmp_6, tmp_7, tmp_8, tmp_9); SNK_CHECK_GC(108);
     dynamic_flow_containers_leave::show(py::box(comp_2));  SNK_DROP(comp_2); SNK_CHECK_GC(108);
 
     // L130: print((Kept(1) + 2.5).x)

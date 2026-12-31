@@ -5,18 +5,23 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// itertools for dynamic code: accumulate, chain, compress, count, dropwhile, filterfalse, groupby,
-//         starmap,
+// itertools for dynamic code: accumulate, chain, compress, count, cycle, dropwhile, filterfalse,
+//         groupby, starmap,
 // takewhile and zip_longest over values of any types (compiler/ocaml/src/syntax/twins.ml); the
 //         others are
 // the typed module's, which take Anys as they are.
 //
-// The docstrings and the shape of the loops are from CPython 3.14's Doc/library/itertools.rst and
+// Each is a class, as in CPython: what it is over is asked for its iterator when it is made, and an
+//         exception of it or of a function
+// leaves the object as it was, so that the next next() goes on, where a generator would be over.
+//
+// The docstrings and what each __next__ does are from CPython 3.14's Doc/library/itertools.rst and
 // Modules/itertoolsmodule.c. Copyright (c) 2001 Python Software Foundation; All Rights Reserved.
 //         Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 module;
 
+#include <tuple>
 #include "snakehead/check.hpp"
 
 export module _dyn_itertools;
@@ -26,58 +31,43 @@ import snakehead;
 namespace snk::_dyn_itertools {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Generator, py::Iterator;
+using py::Any, py::Object;
 
 }  // namespace snk::_dyn_itertools
 
 export namespace snk::_dyn_itertools {
 
-inline Any _missing{};
-
-// L73: def takewhile(predicate, iterable, /):
-// A generator: a state machine on the heap; `state` says where next() resumes.
-struct takewhile final : Generator<Any, Any, Any> {
+// L150: class takewhile:
+// Return successive entries from an iterable as long as the predicate evaluates to true for each
+//         entry.
+struct takewhile : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    static constexpr bool handles_exc = false;
-    static constexpr bool holds_exc = true;
-    void close_dropped() override { py::close_generator(this); }
-    Any predicate;
-    Any iterable;
-    Any element;
-    Any _dyn_element_75_4;
-    Iterator<Any>* tmp_1 = nullptr;
-    Any tmp_2;
-    bool tmp_3;
-    Iterator<Any>* generator_1 = nullptr;
-    int tstate_1 = 0;
-    BaseException* hexc_1 = nullptr;
+    Any _snk_predicate{};
+    Any _snk_it{};
+    Any _snk_stop{};
+    Any dyn_attrs_{};
 
-    takewhile(Any predicate, Any iterable);
+    // L153: def __init__(self, predicate, iterable, /):
+    SNK_SMALL void init_(Any predicate, Any iterable);
 
-    // L75: for: the body, to its next yield (false when it ends)
-    bool body_1(Any& out);
+    // L158: def __iter__(self):
+    SNK_SMALL Any snk_u_ZuZuiter_Zu();
 
-    // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Any& out);
-
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
-
-    // The next value into `out`, or false when the generator is finished.
-    bool next(Any& out) override;
-
-    // Lets go of the exceptions it kept, when it has finished.
-    void snk_h_release();
+    // L161: def __next__(self):
+    Any snk_u_ZuZunext_Zu();
 
     void trace_fields(py::Tracer& t) const;
 };
+
+inline Any _missing{};
+inline Any _nothing{};
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, _missing);
+    py::trace(tracer, _nothing);
 }
 
 // ../../stdlib/_dyn_itertools.py's top, which the initialisation runs.

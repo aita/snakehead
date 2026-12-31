@@ -216,7 +216,7 @@ void snk_h_top();
 //         of the module (again after one that raised).
 void snk_h_init();
 
-// L0: from collections.abc import Iterator def power(base, exp=2, *, scale=1):
+// L7: from collections.abc import Iterator def power(base, exp=2, *, scale=1):
 void snk_h_start();
 
 }  // namespace snk::dynamic_cpp_functions

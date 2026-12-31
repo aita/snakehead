@@ -5,13 +5,17 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// itertools for dynamic code: accumulate, chain, compress, count, dropwhile, filterfalse, groupby,
-//         starmap,
+// itertools for dynamic code: accumulate, chain, compress, count, cycle, dropwhile, filterfalse,
+//         groupby, starmap,
 // takewhile and zip_longest over values of any types (compiler/ocaml/src/syntax/twins.ml); the
 //         others are
 // the typed module's, which take Anys as they are.
 //
-// The docstrings and the shape of the loops are from CPython 3.14's Doc/library/itertools.rst and
+// Each is a class, as in CPython: what it is over is asked for its iterator when it is made, and an
+//         exception of it or of a function
+// leaves the object as it was, so that the next next() goes on, where a generator would be over.
+//
+// The docstrings and what each __next__ does are from CPython 3.14's Doc/library/itertools.rst and
 // Modules/itertoolsmodule.c. Copyright (c) 2001 Python Software Foundation; All Rights Reserved.
 //         Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
@@ -29,1094 +33,720 @@ import snakehead;
 namespace snk::_dyn_itertools {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Object, py::list, py::tuple_of;
+using py::Any, py::Int, py::Object, py::StopIteration, py::list, py::tuple_of;
 
-accumulate::accumulate(Any iterable, Any func, Any initial)
-    : iterable(iterable),
-      func(func),
-      initial(initial)
+// L111: def __init__(self, iterable, /):
+SNK_SMALL void cycle::init_(Any iterable)
 {
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
+
+    // L112: self._snk_it = iter(iterable)
+    Any tmp_1 = py::dyn::iterator_of(iterable);  SNK_CHECK(112);
+    this->_snk_it = py::stored<Any>(this, tmp_1);
+    this->_snk_saved = py::stored<Any>(this, py::box(list<Any>()));
+    this->_snk_index = py::stored<Any>(this, py::box(Int(-1)));
 }
 
-// L24: for: the body, to its next yield (false when it ends)
-bool accumulate::body_1(Any& out)
+// L116: def __iter__(self):
+SNK_SMALL Any cycle::snk_u_ZuZuiter_Zu()
 {
-    switch (tstate_1) {
-    case 0:
-        while (generator_1->next(_dyn_element_24_4)) {
-            element = _dyn_element_24_4;
-            // L25: total = total + element if func is None else func(total, element)
-            if (func.is_none()) {
-                tmp_5 = py::dyn::add(total, element);
-                if (py::raised()) {
-                    tstate_1 = 0;
-                    return false;
-                }
-                value_1 = tmp_5;
-            } else {
-                tmp_6 = py::dyn::call(func, {total, element});
-                if (py::raised()) {
-                    tstate_1 = 0;
-                    return false;
-                }
-                value_1 = tmp_6;
-            }
-            total = value_1;
-            // L26: yield total
-            out = total;
-            tstate_1 = 1;
-            return true;
-        case 1:;
-            if (py::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-            sent = py::none_value<decltype(sent)>();
+    return py::box(this);
+}
+
+// L119: def __next__(self):
+Any cycle::snk_u_ZuZunext_Zu()
+{
+    SNK_LIB_FRAME(Any);
+
+    static constinit const py::dyn::Site site_append_1{"append"};
+    Any saved = py::dyn::unbound();
+    Any element = py::dyn::unbound();
+    Any i = py::dyn::unbound();
+    saved = this->_snk_saved;
+            SNK_ROOTS_IN(py::ctx(), this, saved, element, i, (Any) _dyn_element_122_12,
+                    (py::dyn::Loop) loop_1, (Any) tmp_3, (Int) tmp_4, (Any) value_1);
+    // L121: if self._snk_index < 0:
+    //           for element in self._snk_it:
+    //               saved.append(element)
+    //               return element
+    //           if not saved:
+    //               raise StopIteration
+    //           self._snk_index = 0
+    bool tmp_1 = py::dyn::lt(this->_snk_index, py::box(Int(0)));  SNK_CHECK(121);
+    if (tmp_1) {
+        Any _dyn_element_122_12;  SNK_KEEP(_dyn_element_122_12);
+        // L122: for element in self._snk_it:
+        //           saved.append(element)
+        //           return element
+        py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_it);  SNK_KEEP(loop_1); SNK_CHECK(122);
+        while (loop_1.next(_dyn_element_122_12)) {  SNK_KEEP(_dyn_element_122_12);
+            element = _dyn_element_122_12;  SNK_KEEP(element);
+            py::dyn::callmethod(site_append_1, saved, {element});  SNK_CHECK(123);
+            return element;
         }
-        if (py::raised()) {
-            tstate_1 = 0;
-            return false;
+                SNK_DROP(_dyn_element_122_12, loop_1); SNK_CHECK(122);
+        // L125: if not saved:
+        //           raise StopIteration
+        bool tmp_2 = py::dyn::truth(saved);  SNK_CHECK(125);
+        if (!tmp_2) {
+            // L126: raise StopIteration
+            SNK_RAISE(py::exception_with<StopIteration>(), 126);
         }
+        this->_snk_index = py::stored<Any>(this, py::box(Int(0)));
     }
-    tstate_1 = 0;
-    return false;
+            SNK_DROP(element);
+    i = this->_snk_index;  SNK_KEEP(i);
+    // L129: self._snk_index = i + 1 if i + 1 < len(saved) else 0
+    Any tmp_3 = py::dyn::add(i, py::box(Int(1)));  SNK_KEEP(tmp_3); SNK_CHECK(129);
+    Int tmp_4 = py::dyn::len(saved);  SNK_KEEP(tmp_4); SNK_CHECK(129);
+    bool tmp_5 = py::dyn::lt(tmp_3, py::box(tmp_4));  SNK_DROP(tmp_3); SNK_CHECK(129);
+    Any value_1;  SNK_KEEP(value_1);
+    if (tmp_5) {
+        Any tmp_6 = py::dyn::add(i, py::box(Int(1)));  SNK_CHECK(129);
+        value_1 = tmp_6;  SNK_KEEP(value_1);
+    } else {
+        value_1 = py::box(Int(0));  SNK_KEEP(value_1);
+    }
+    this->_snk_index = py::stored<Any>(this, value_1);  SNK_DROP(value_1);
+    // L130: return saved[i]
+    Any tmp_7 = py::dyn::getitem(saved, i);  SNK_CHECK(130);
+    return tmp_7;
 }
 
-// The machine: runs to the next yield (true) or to the end (false).
-bool accumulate::snk_h_step(Any& out)
+// L153: def __init__(self, predicate, iterable, /):
+SNK_SMALL void takewhile::init_(Any predicate, Any iterable)
 {
-    const int resume = state;
-    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
-    switch (resume) {
-    case py::running_state:
-        return py::detail::already_running();
-    case 0:
-        it = py::dyn::unbound();
-        total = py::dyn::unbound();
-        element = py::dyn::unbound();
-        // L17: it = iter(iterable)
-        tmp_1 = py::dyn::iterator_of(iterable);  SNK_LEAVE_PASS();
-        it = tmp_1;
-        total = initial;
-        if (initial.is_none()) {
-            // L20: total = next(it, _missing)
-            tmp_2 = py::dyn::run(py::dyn::Op(42), "", {it, _dyn_itertools::_missing});
-                    SNK_LEAVE_PASS();
-            total = tmp_2;
-            // L21: if total is _missing:
-            //          return
-            tmp_3 = py::dyn::is_same(total, _dyn_itertools::_missing);  SNK_LEAVE_PASS();
+    SNK_LIB_FRAME(void);
+
+    this->_snk_predicate = py::stored<Any>(this, predicate);  SNK_ROOTS_IN(py::ctx(), this);
+    // L155: self._snk_it = iter(iterable)
+    Any tmp_1 = py::dyn::iterator_of(iterable);  SNK_CHECK(155);
+    this->_snk_it = py::stored<Any>(this, tmp_1);
+    this->_snk_stop = py::stored<Any>(this, py::box(false));
+}
+
+// L158: def __iter__(self):
+SNK_SMALL Any takewhile::snk_u_ZuZuiter_Zu()
+{
+    return py::box(this);
+}
+
+// L161: def __next__(self):
+Any takewhile::snk_u_ZuZunext_Zu()
+{
+    SNK_LIB_FRAME(Any);
+
+    Any element = py::dyn::unbound();
+            SNK_ROOTS_IN(py::ctx(), this, element, (Any) _dyn_element_163_12,
+                    (py::dyn::Loop) loop_1);
+    // L162: if not self._snk_stop:
+    //           for element in self._snk_it:
+    //               if self._snk_predicate(element):
+    //                   return element
+    //               self._snk_stop = True
+    //               break
+    bool tmp_1 = py::dyn::truth(this->_snk_stop);  SNK_CHECK(162);
+    if (!tmp_1) {
+        Any _dyn_element_163_12;  SNK_KEEP(_dyn_element_163_12);
+        // L163: for element in self._snk_it:
+        //           if self._snk_predicate(element):
+        //               return element
+        //           self._snk_stop = True
+        //           break
+        py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_it);  SNK_KEEP(loop_1); SNK_CHECK(163);
+        while (loop_1.next(_dyn_element_163_12)) {  SNK_KEEP(_dyn_element_163_12);
+            element = _dyn_element_163_12;  SNK_KEEP(element);
+            // L164: if self._snk_predicate(element):
+            //           return element
+            Any tmp_2 = py::dyn::call(this->_snk_predicate, {element});  SNK_CHECK(164);
+            bool tmp_3 = py::dyn::truth(tmp_2);  SNK_CHECK(164);
             if (tmp_3) {
-                // L22: return
-                returned = Any();
-                state = -1;
-                return false;
+                return element;
             }
+            this->_snk_stop = py::stored<Any>(this, py::box(true));
+            break;
         }
-        // L23: yield total
-        out = total;  SNK_KEEP(out);
-        state = 1;
-        return true;
-    case 1:;  SNK_LEAVE_PASS();
-        sent = py::none_value<decltype(sent)>();
-        // L24: for element in it:
-        tmp_4 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {it}));  SNK_LEAVE_PASS();
-        generator_1 = tmp_4;
-    case 2:;
-        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
-            state = 2;
-            return true;
-        }
-                SNK_LEAVE_PASS();
+                SNK_DROP(_dyn_element_163_12, loop_1); SNK_CHECK(163);
     }
-    state = -1;
-    return false;
+            SNK_DROP(element);
+    // L168: raise StopIteration
+    SNK_RAISE(py::exception_with<StopIteration>(), 168);
 }
 
-// next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool accumulate::snk_h_next(Any& out)
+// L175: def __init__(self, predicate, iterable, /):
+SNK_SMALL void dropwhile::init_(Any predicate, Any iterable)
 {
-    py::resuming(this);
-    return py::suspending(this, snk_h_step(out));
+    SNK_LIB_FRAME(void);
+
+    this->_snk_predicate = py::stored<Any>(this, predicate);  SNK_ROOTS_IN(py::ctx(), this);
+    // L177: self._snk_it = iter(iterable)
+    Any tmp_1 = py::dyn::iterator_of(iterable);  SNK_CHECK(177);
+    this->_snk_it = py::stored<Any>(this, tmp_1);
+    this->_snk_start = py::stored<Any>(this, py::box(false));
 }
 
-// The next value into `out`, or false when the generator is finished.
-bool accumulate::next(Any& out)
+// L180: def __iter__(self):
+SNK_SMALL Any dropwhile::snk_u_ZuZuiter_Zu()
 {
-    py::Unrooted unrooted_;
-    py::RunningLink running_;
-    py::link_running(this, running_);
-    const bool yielded_ = snk_h_next(out);
-    py::unlink_running(running_);
-    return yielded_;
+    return py::box(this);
 }
 
-// Lets go of the exceptions it kept, when it has finished.
-void accumulate::snk_h_release()
+// L183: def __next__(self):
+Any dropwhile::snk_u_ZuZunext_Zu()
 {
-    this->exc_ = nullptr;
-    hexc_1 = nullptr;
+    SNK_LIB_FRAME(Any);
+
+    Any element = py::dyn::unbound();
+    Any _dyn_element_184_8;
+            SNK_ROOTS_IN(py::ctx(), this, element, _dyn_element_184_8, (py::dyn::Loop) loop_1);
+    // L184: for element in self._snk_it:
+    //           if self._snk_start:
+    //               return element
+    //           if not self._snk_predicate(element):
+    //               self._snk_start = True
+    //               return element
+    py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_it);  SNK_KEEP(loop_1); SNK_CHECK(184);
+    while (loop_1.next(_dyn_element_184_8)) {  SNK_KEEP(_dyn_element_184_8);
+        element = _dyn_element_184_8;  SNK_KEEP(element);
+        // L185: if self._snk_start:
+        //           return element
+        bool tmp_1 = py::dyn::truth(this->_snk_start);  SNK_CHECK(185);
+        if (tmp_1) {
+            return element;
+        }
+        // L187: if not self._snk_predicate(element):
+        //           self._snk_start = True
+        //           return element
+        Any tmp_2 = py::dyn::call(this->_snk_predicate, {element});  SNK_CHECK(187);
+        bool tmp_3 = py::dyn::truth(tmp_2);  SNK_CHECK(187);
+        if (!tmp_3) {
+            this->_snk_start = py::stored<Any>(this, py::box(true));
+            return element;
+        }
+    }
+            SNK_DROP(_dyn_element_184_8, element, loop_1); SNK_CHECK(184);
+    // L190: raise StopIteration
+    SNK_RAISE(py::exception_with<StopIteration>(), 190);
+}
+
+// L197: def __init__(self, function, iterable, /):
+SNK_SMALL void filterfalse::init_(Any function, Any iterable)
+{
+    SNK_LIB_FRAME(void);
+
+    this->_snk_function = py::stored<Any>(this, function);  SNK_ROOTS_IN(py::ctx(), this);
+    // L199: self._snk_it = iter(iterable)
+    Any tmp_1 = py::dyn::iterator_of(iterable);  SNK_CHECK(199);
+    this->_snk_it = py::stored<Any>(this, tmp_1);
+}
+
+// L201: def __iter__(self):
+SNK_SMALL Any filterfalse::snk_u_ZuZuiter_Zu()
+{
+    return py::box(this);
+}
+
+// L204: def __next__(self):
+Any filterfalse::snk_u_ZuZunext_Zu()
+{
+    SNK_LIB_FRAME(Any);
+
+    Any function = py::dyn::unbound();
+    Any element = py::dyn::unbound();
+    function = this->_snk_function;
+    Any _dyn_element_206_8;
+            SNK_ROOTS_IN(py::ctx(), this, function, element, _dyn_element_206_8,
+                    (py::dyn::Loop) loop_1, (Any) value_1);
+    // L206: for element in self._snk_it:
+    //           if not (element if function is None else function(element)):
+    //               return element
+    py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_it);  SNK_KEEP(loop_1); SNK_CHECK(206);
+    while (loop_1.next(_dyn_element_206_8)) {  SNK_KEEP(_dyn_element_206_8);
+        element = _dyn_element_206_8;  SNK_KEEP(element);
+        // L207: if not (element if function is None else function(element)):
+        //           return element
+        Any value_1;  SNK_KEEP(value_1);
+        if (function.is_none()) {
+            value_1 = element;  SNK_KEEP(value_1);
+        } else {
+            Any tmp_1 = py::dyn::call(function, {element});  SNK_CHECK(207);
+            value_1 = tmp_1;  SNK_KEEP(value_1);
+        }
+        bool tmp_2 = py::dyn::truth(value_1);  SNK_DROP(value_1); SNK_CHECK(207);
+        if (!tmp_2) {
+            return element;
+        }
+    }
+            SNK_DROP(_dyn_element_206_8, element, function, loop_1); SNK_CHECK(206);
+    // L209: raise StopIteration
+    SNK_RAISE(py::exception_with<StopIteration>(), 209);
 }
 
 }  // namespace snk::_dyn_itertools
 
 namespace snk::_dyn_itertools {
 
-_chained::_chained(Any iterables) : iterables(iterables) {}
-
-// L53: for: the body, to its next yield (false when it ends)
-bool _chained::body_1(Any& out)
+// L276: def __init__(self, function, iterable, /):
+SNK_SMALL void starmap::init_(Any function, Any iterable)
 {
-    switch (tstate_1) {
-    case 0:
-        while (generator_1->next(_dyn_it_53_4)) {
-            it = _dyn_it_53_4;
-            // L54: for element in it:
-            tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {it}));
-            if (py::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-            generator_2 = tmp_2;
-        case 1:;
-            if (py::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
-                tstate_1 = 1;
-                return true;
-            }
-            if (py::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
+    SNK_LIB_FRAME(void);
+
+    this->_snk_function = py::stored<Any>(this, function);  SNK_ROOTS_IN(py::ctx(), this);
+    // L278: self._snk_it = iter(iterable)
+    Any tmp_1 = py::dyn::iterator_of(iterable);  SNK_CHECK(278);
+    this->_snk_it = py::stored<Any>(this, tmp_1);
+}
+
+// L280: def __iter__(self):
+SNK_SMALL Any starmap::snk_u_ZuZuiter_Zu()
+{
+    return py::box(this);
+}
+
+// L283: def __next__(self):
+SNK_SMALL Any starmap::snk_u_ZuZunext_Zu()
+{
+    SNK_LIB_FRAME(Any);
+
+    static constinit const py::dyn::Site site_snk_function_1{"_snk_function"};
+    Any args = py::dyn::unbound();
+            SNK_ROOTS_IN(py::ctx(), this, args, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3);
+    args = py::dyn::run(py::dyn::Op(42), "", {this->_snk_it});  SNK_KEEP(args); SNK_CHECK(284);
+    // L285: return self._snk_function(*args)
+    Any tmp_1 = py::dyn::method_there(site_snk_function_1, py::box(this));
+            SNK_KEEP(tmp_1); SNK_CHECK(285);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "args*1", {args});  SNK_KEEP(tmp_2); SNK_CHECK(285);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});  SNK_KEEP(tmp_3); SNK_CHECK(285);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(36), "_snk_function/*", {tmp_1, tmp_2, tmp_3});
+            SNK_CHECK(285);
+    return tmp_4;
+}
+
+// L21: def __init__(self, iterable, func=None, *, initial=None):
+void accumulate::init_(Any iterable, Any func, Any initial)
+{
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, func, initial);
+
+    // L22: self._snk_it = iter(iterable)
+    Any tmp_1 = py::dyn::iterator_of(iterable);  SNK_CHECK(22);
+    this->_snk_it = py::stored<Any>(this, tmp_1);
+    this->_snk_func = py::stored<Any>(this, func);
+    this->_snk_total = py::stored<Any>(this, _dyn_itertools::_missing);
+    this->_snk_initial = py::stored<Any>(this, initial);
+}
+
+// L27: def __iter__(self):
+Any accumulate::snk_u_ZuZuiter_Zu()
+{
+    return py::box(this);
+}
+
+// L30: def __next__(self):
+Any accumulate::snk_u_ZuZunext_Zu()
+{
+    SNK_LIB_FRAME(Any);
+
+    Any total = py::dyn::unbound();
+    Any element = py::dyn::unbound();
+    Any func = py::dyn::unbound();
+    total = this->_snk_total;
+            SNK_ROOTS_IN(py::ctx(), this, total, element, func, (Any) _dyn_element_38_8,
+                    (py::dyn::Loop) loop_1, (Any) value_1);
+    // L32: if total is _missing:
+    //          if self._snk_initial is not None:
+    //              self._snk_total = self._snk_initial
+    //          else:
+    //              self._snk_total = next(self._snk_it)
+    //          return self._snk_total
+    bool tmp_1 = py::dyn::is_same(total, _dyn_itertools::_missing);  SNK_CHECK(32);
+    if (tmp_1) {
+        if (!this->_snk_initial.is_none()) {
+            this->_snk_total = py::stored<Any>(this, this->_snk_initial);
+        } else {
+            // L36: self._snk_total = next(self._snk_it)
+            Any tmp_2 = py::dyn::run(py::dyn::Op(42), "", {this->_snk_it});  SNK_CHECK(36);
+            this->_snk_total = py::stored<Any>(this, tmp_2);
         }
-        if (py::raised()) {
-            tstate_1 = 0;
-            return false;
-        }
+        return this->_snk_total;
     }
-    tstate_1 = 0;
-    return false;
-}
-
-// L54: for: the body, to its next yield (false when it ends)
-bool _chained::body_2(Any& out)
-{
-    switch (tstate_2) {
-    case 0:
-        while (generator_2->next(_dyn_element_54_8)) {
-            element = _dyn_element_54_8;
-            // L55: yield element
-            out = element;
-            tstate_2 = 1;
-            return true;
-        case 1:;
-            if (py::raised()) {
-                tstate_2 = 0;
-                return false;
-            }
-            sent = py::none_value<decltype(sent)>();
+    Any _dyn_element_38_8;  SNK_KEEP(_dyn_element_38_8);
+    // L38: for element in self._snk_it:
+    //          func = self._snk_func
+    //          self._snk_total = total = total + element if func is None else func(total, element)
+    //          return total
+    py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_it);  SNK_KEEP(loop_1); SNK_CHECK(38);
+    while (loop_1.next(_dyn_element_38_8)) {  SNK_KEEP(_dyn_element_38_8);
+        element = _dyn_element_38_8;  SNK_KEEP(element);
+        func = this->_snk_func;  SNK_KEEP(func);
+        // L40: self._snk_total = total = total + element if func is None else func(total, element)
+        Any value_1;  SNK_KEEP(value_1);
+        if (func.is_none()) {
+            Any tmp_3 = py::dyn::add(total, element);  SNK_CHECK(40);
+            value_1 = tmp_3;  SNK_KEEP(value_1);
+        } else {
+            Any tmp_4 = py::dyn::call(func, {total, element});  SNK_CHECK(40);
+            value_1 = tmp_4;  SNK_KEEP(value_1);
         }
-        if (py::raised()) {
-            tstate_2 = 0;
-            return false;
-        }
+        Any chained40_12 = value_1;  SNK_DROP(value_1);
+        this->_snk_total = py::stored<Any>(this, chained40_12);
+        total = chained40_12;  SNK_KEEP(total);
+        return total;
     }
-    tstate_2 = 0;
-    return false;
+            SNK_DROP(_dyn_element_38_8, element, func, loop_1, total); SNK_CHECK(38);
+    // L42: raise StopIteration
+    SNK_RAISE(py::exception_with<StopIteration>(), 42);
 }
 
-// The machine: runs to the next yield (true) or to the end (false).
-bool _chained::snk_h_step(Any& out)
-{
-    const int resume = state;
-    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
-    switch (resume) {
-    case py::running_state:
-        return py::detail::already_running();
-    case 0:
-        it = py::dyn::unbound();
-        element = py::dyn::unbound();
-        // L53: for it in iterables:
-        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {iterables}));  SNK_LEAVE_PASS();
-        generator_1 = tmp_1;
-    case 1:;
-        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
-            state = 1;
-            return true;
-        }
-                SNK_LEAVE_PASS();
-    }
-    state = -1;
-    return false;
-}
-
-// next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _chained::snk_h_next(Any& out)
-{
-    py::resuming(this);
-    return py::suspending(this, snk_h_step(out));
-}
-
-// The next value into `out`, or false when the generator is finished.
-bool _chained::next(Any& out)
-{
-    py::Unrooted unrooted_;
-    py::RunningLink running_;
-    py::link_running(this, running_);
-    const bool yielded_ = snk_h_next(out);
-    py::unlink_running(running_);
-    return yielded_;
-}
-
-// Lets go of the exceptions it kept, when it has finished.
-void _chained::snk_h_release()
-{
-    this->exc_ = nullptr;
-    hexc_1 = nullptr;
-    hexc_2 = nullptr;
-}
-
-}  // namespace snk::_dyn_itertools
-
-namespace snk::_dyn_itertools {
-
-takewhile::takewhile(Any predicate, Any iterable) : predicate(predicate), iterable(iterable) {}
-
-// L75: for: the body, to its next yield (false when it ends)
-bool takewhile::body_1(Any& out)
-{
-    switch (tstate_1) {
-    case 0:
-        while (generator_1->next(_dyn_element_75_4)) {
-            element = _dyn_element_75_4;
-            // L76: if not predicate(element):
-            //          break
-            tmp_2 = py::dyn::call(predicate, {element});
-            if (py::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-            tmp_3 = py::dyn::truth(tmp_2);
-            if (py::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-            if (!tmp_3) {
-                break;
-            }
-            // L78: yield element
-            out = element;
-            tstate_1 = 1;
-            return true;
-        case 1:;
-            if (py::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-            sent = py::none_value<decltype(sent)>();
-        }
-        if (py::raised()) {
-            tstate_1 = 0;
-            return false;
-        }
-    }
-    tstate_1 = 0;
-    return false;
-}
-
-// The machine: runs to the next yield (true) or to the end (false).
-bool takewhile::snk_h_step(Any& out)
-{
-    const int resume = state;
-    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
-    switch (resume) {
-    case py::running_state:
-        return py::detail::already_running();
-    case 0:
-        element = py::dyn::unbound();
-        // L75: for element in iterable:
-        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {iterable}));  SNK_LEAVE_PASS();
-        generator_1 = tmp_1;
-    case 1:;
-        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
-            state = 1;
-            return true;
-        }
-                SNK_LEAVE_PASS();
-    }
-    state = -1;
-    return false;
-}
-
-// next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool takewhile::snk_h_next(Any& out)
-{
-    py::resuming(this);
-    return py::suspending(this, snk_h_step(out));
-}
-
-// The next value into `out`, or false when the generator is finished.
-bool takewhile::next(Any& out)
-{
-    py::Unrooted unrooted_;
-    py::RunningLink running_;
-    py::link_running(this, running_);
-    const bool yielded_ = snk_h_next(out);
-    py::unlink_running(running_);
-    return yielded_;
-}
-
-// Lets go of the exceptions it kept, when it has finished.
-void takewhile::snk_h_release()
-{
-    this->exc_ = nullptr;
-    hexc_1 = nullptr;
-}
-
-dropwhile::dropwhile(Any predicate, Any iterable) : predicate(predicate), iterable(iterable) {}
-
-// L85: for: the body, to its next yield (false when it ends)
-bool dropwhile::body_1(Any& out)
-{
-    switch (tstate_1) {
-    case 0:
-        while (generator_1->next(_dyn_element_85_4)) {
-            element = _dyn_element_85_4;
-            // L86: if not predicate(element):
-            //          yield element
-            //          break
-            tmp_3 = py::dyn::call(predicate, {element});
-            if (py::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-            tmp_4 = py::dyn::truth(tmp_3);
-            if (py::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-            if (!tmp_4) {
-                // L87: yield element
-                out = element;
-                tstate_1 = 1;
-                return true;
-            case 1:;
-                if (py::raised()) {
-                    tstate_1 = 0;
-                    return false;
-                }
-                sent = py::none_value<decltype(sent)>();
-                break;
-            }
-        }
-        if (py::raised()) {
-            tstate_1 = 0;
-            return false;
-        }
-    }
-    tstate_1 = 0;
-    return false;
-}
-
-// L89: for: the body, to its next yield (false when it ends)
-bool dropwhile::body_2(Any& out)
-{
-    switch (tstate_2) {
-    case 0:
-        while (generator_2->next(_dyn_element_89_4)) {
-            element = _dyn_element_89_4;
-            // L90: yield element
-            out = element;
-            tstate_2 = 1;
-            return true;
-        case 1:;
-            if (py::raised()) {
-                tstate_2 = 0;
-                return false;
-            }
-            sent = py::none_value<decltype(sent)>();
-        }
-        if (py::raised()) {
-            tstate_2 = 0;
-            return false;
-        }
-    }
-    tstate_2 = 0;
-    return false;
-}
-
-// The machine: runs to the next yield (true) or to the end (false).
-bool dropwhile::snk_h_step(Any& out)
-{
-    const int resume = state;
-    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
-    switch (resume) {
-    case py::running_state:
-        return py::detail::already_running();
-    case 0:
-        it = py::dyn::unbound();
-        element = py::dyn::unbound();
-        // L84: it = iter(iterable)
-        tmp_1 = py::dyn::iterator_of(iterable);  SNK_LEAVE_PASS();
-        it = tmp_1;
-        // L85: for element in it:
-        tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {it}));  SNK_LEAVE_PASS();
-        generator_1 = tmp_2;
-    case 1:;
-        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
-            state = 1;
-            return true;
-        }
-                SNK_LEAVE_PASS();
-        // L89: for element in it:
-        tmp_5 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {it}));  SNK_LEAVE_PASS();
-        generator_2 = tmp_5;
-    case 2:;
-        if (py::region_step(this, tstate_2, hexc_2, [&] { return body_2(out); })) {
-            state = 2;
-            return true;
-        }
-                SNK_LEAVE_PASS();
-    }
-    state = -1;
-    return false;
-}
-
-// next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool dropwhile::snk_h_next(Any& out)
-{
-    py::resuming(this);
-    return py::suspending(this, snk_h_step(out));
-}
-
-// The next value into `out`, or false when the generator is finished.
-bool dropwhile::next(Any& out)
-{
-    py::Unrooted unrooted_;
-    py::RunningLink running_;
-    py::link_running(this, running_);
-    const bool yielded_ = snk_h_next(out);
-    py::unlink_running(running_);
-    return yielded_;
-}
-
-// Lets go of the exceptions it kept, when it has finished.
-void dropwhile::snk_h_release()
-{
-    this->exc_ = nullptr;
-    hexc_1 = nullptr;
-    hexc_2 = nullptr;
-}
-
-filterfalse::filterfalse(Any function, Any iterable) : function(function), iterable(iterable) {}
-
-// L96: for: the body, to its next yield (false when it ends)
-bool filterfalse::body_1(Any& out)
-{
-    switch (tstate_1) {
-    case 0:
-        while (generator_1->next(_dyn_element_96_4)) {
-            element = _dyn_element_96_4;
-            // L97: if not (element if function is None else function(element)):
-            //          yield element
-            if (function.is_none()) {
-                value_1 = element;
-            } else {
-                tmp_2 = py::dyn::call(function, {element});
-                if (py::raised()) {
-                    tstate_1 = 0;
-                    return false;
-                }
-                value_1 = tmp_2;
-            }
-            tmp_3 = py::dyn::truth(value_1);
-            if (py::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-            if (!tmp_3) {
-                // L98: yield element
-                out = element;
-                tstate_1 = 1;
-                return true;
-            case 1:;
-                if (py::raised()) {
-                    tstate_1 = 0;
-                    return false;
-                }
-                sent = py::none_value<decltype(sent)>();
-            }
-        }
-        if (py::raised()) {
-            tstate_1 = 0;
-            return false;
-        }
-    }
-    tstate_1 = 0;
-    return false;
-}
-
-// The machine: runs to the next yield (true) or to the end (false).
-bool filterfalse::snk_h_step(Any& out)
-{
-    const int resume = state;
-    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
-    switch (resume) {
-    case py::running_state:
-        return py::detail::already_running();
-    case 0:
-        element = py::dyn::unbound();
-        // L96: for element in iterable:
-        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {iterable}));  SNK_LEAVE_PASS();
-        generator_1 = tmp_1;
-    case 1:;
-        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
-            state = 1;
-            return true;
-        }
-                SNK_LEAVE_PASS();
-    }
-    state = -1;
-    return false;
-}
-
-// next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool filterfalse::snk_h_next(Any& out)
-{
-    py::resuming(this);
-    return py::suspending(this, snk_h_step(out));
-}
-
-// The next value into `out`, or false when the generator is finished.
-bool filterfalse::next(Any& out)
-{
-    py::Unrooted unrooted_;
-    py::RunningLink running_;
-    py::link_running(this, running_);
-    const bool yielded_ = snk_h_next(out);
-    py::unlink_running(running_);
-    return yielded_;
-}
-
-// Lets go of the exceptions it kept, when it has finished.
-void filterfalse::snk_h_release()
-{
-    this->exc_ = nullptr;
-    hexc_1 = nullptr;
-}
-
-}  // namespace snk::_dyn_itertools
-
-namespace snk::_dyn_itertools {
-
-_grouper::_grouper(Any g, Any id) : g(g), id(id) {}
-
-// The machine: runs to the next yield (true) or to the end (false).
-bool _grouper::snk_h_step(Any& out)
-{
-    const int resume = state;
-    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
-    switch (resume) {
-    case py::running_state:
-        return py::detail::already_running();
-    case 0:
-        // L127: while g.id == id and g.in_group():
-        //           yield g.value
-        //           g.advance()
-        while (true) {
-            tmp_1 = py::dyn::is_exactly<Groups_>(g) ? py::dyn::as_a<Groups_>(g)->id
-                    : py::dyn::getattr(site_id_1, g);  SNK_LEAVE_PASS();
-            tmp_2 = py::dyn::eq(tmp_1, id);  SNK_LEAVE_PASS();
-            and_1 = tmp_2;
-            if (and_1) {
-                tmp_3 = py::dyn::is_exactly_plainly<Groups_>(g)
-                        ? py::dyn::as_a<Groups_>(g)->in_group()
-                        : py::dyn::callmethod(site_in_group_1, g, {});  SNK_LEAVE_PASS();
-                tmp_4 = py::dyn::truth(tmp_3);  SNK_LEAVE_PASS();
-                and_1 = tmp_4;
-            }
-            if (!and_1)
-                break;
-            // L128: yield g.value
-            tmp_5 = py::dyn::is_exactly<Groups_>(g) ? py::dyn::as_a<Groups_>(g)->value
-                    : py::dyn::getattr(site_value_1, g);  SNK_LEAVE_PASS();
-            out = tmp_5;  SNK_KEEP(out);
-            state = 1;
-            return true;
-        case 1:;  SNK_LEAVE_PASS();
-            sent = py::none_value<decltype(sent)>();
-            static_cast<void>(py::dyn::is_exactly_plainly<Groups_>(g)
-                    ? (py::dyn::as_a<Groups_>(g)->advance() , Any())
-                    : py::dyn::callmethod(site_advance_1, g, {}));  SNK_LEAVE_PASS();
-        }
-    }
-    state = -1;
-    return false;
-}
-
-// next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool _grouper::snk_h_next(Any& out)
-{
-    py::resuming(this);
-    return py::suspending(this, snk_h_step(out));
-}
-
-// The next value into `out`, or false when the generator is finished.
-bool _grouper::next(Any& out)
-{
-    py::Unrooted unrooted_;
-    py::RunningLink running_;
-    py::link_running(this, running_);
-    const bool yielded_ = snk_h_next(out);
-    py::unlink_running(running_);
-    return yielded_;
-}
-
-}  // namespace snk::_dyn_itertools
-
-namespace snk::_dyn_itertools {
-
-groupby::groupby(Any iterable, Any key) : iterable(iterable), key(key) {}
-
-// The machine: runs to the next yield (true) or to the end (false).
-bool groupby::snk_h_step(Any& out)
-{
-    const int resume = state;
-    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
-    switch (resume) {
-    case py::running_state:
-        return py::detail::already_running();
-    case 0:
-        g = py::dyn::unbound();
-        // L142: g = _Groups(iter(iterable), key)
-        tmp_1 = py::dyn::iterator_of(iterable);  SNK_LEAVE_PASS();
-        g = py::box(py::init(py::make<Groups_>(), tmp_1, key));
-        static_cast<void>(py::dyn::is_exactly_plainly<Groups_>(g)
-                ? (py::dyn::as_a<Groups_>(g)->advance() , Any())
-                : py::dyn::callmethod(site_advance_1, g, {}));  SNK_LEAVE_PASS();
-        // L144: while g.more:
-        //           g.id += 1
-        //           g.target = g.now
-        //           g.same = True
-        //           yield (g.target, _grouper(g, g.id))
-        //           while g.in_group():
-        //               g.advance()
-        while (true) {
-            tmp_2 = py::dyn::is_exactly<Groups_>(g) ? py::dyn::as_a<Groups_>(g)->more
-                    : py::dyn::getattr(site_more_1, g);  SNK_LEAVE_PASS();
-            tmp_3 = py::dyn::truth(tmp_2);  SNK_LEAVE_PASS();
-            if (!tmp_3)
-                break;
-            // L145: g.id += 1
-            tmp_4 = py::dyn::is_exactly<Groups_>(g) ? py::dyn::as_a<Groups_>(g)->id
-                    : py::dyn::getattr(site_id_1, g);  SNK_LEAVE_PASS();
-            snk_h_aug_item145_8 = tmp_4;
-            // L145: g.id += 1
-            tmp_5 = py::dyn::iadd(snk_h_aug_item145_8, py::box(Int(1)));  SNK_LEAVE_PASS();
-            snk_h_aug_item145_8 = tmp_5;
-            static_cast<void>(py::dyn::is_exactly<Groups_>(g)
-                    ? static_cast<void>(py::dyn::as_a<Groups_>(g)->id =
-                    py::stored<Any>(py::dyn::as_a<Groups_>(g), snk_h_aug_item145_8))
-                    : py::dyn::setattr(site_id_2, g, snk_h_aug_item145_8));  SNK_LEAVE_PASS();
-            // L146: g.target = g.now
-            tmp_6 = py::dyn::is_exactly<Groups_>(g) ? py::dyn::as_a<Groups_>(g)->now
-                    : py::dyn::getattr(site_now_1, g);  SNK_LEAVE_PASS();
-            static_cast<void>(py::dyn::is_exactly<Groups_>(g)
-                    ? static_cast<void>(py::dyn::as_a<Groups_>(g)->target =
-                    py::stored<Any>(py::dyn::as_a<Groups_>(g), tmp_6))
-                    : py::dyn::setattr(site_target_1, g, tmp_6));  SNK_LEAVE_PASS();
-            static_cast<void>(py::dyn::is_exactly<Groups_>(g)
-                    ? static_cast<void>(py::dyn::as_a<Groups_>(g)->same =
-                    py::stored<Any>(py::dyn::as_a<Groups_>(g), py::box(true)))
-                    : py::dyn::setattr(site_same_1, g, py::box(true)));  SNK_LEAVE_PASS();
-            // L148: yield (g.target, _grouper(g, g.id))
-            tmp_7 = py::dyn::is_exactly<Groups_>(g) ? py::dyn::as_a<Groups_>(g)->target
-                    : py::dyn::getattr(site_target_2, g);  SNK_LEAVE_PASS();
-            tmp_8 = py::dyn::is_exactly<Groups_>(g) ? py::dyn::as_a<Groups_>(g)->id
-                    : py::dyn::getattr(site_id_3, g);  SNK_LEAVE_PASS();
-            out =
-                    py::box(std::pair<Any, Any>{tmp_7,
-                    py::dyn::from_generator(py::make<_dyn_itertools::_grouper>(g, tmp_8))});
-                    SNK_KEEP(out);
-            state = 1;
-            return true;
-        case 1:;  SNK_LEAVE_PASS();
-            sent = py::none_value<decltype(sent)>();
-            // L149: while g.in_group():
-            //           g.advance()
-            while (true) {
-                tmp_9 = py::dyn::is_exactly_plainly<Groups_>(g)
-                        ? py::dyn::as_a<Groups_>(g)->in_group()
-                        : py::dyn::callmethod(site_in_group_1, g, {});  SNK_LEAVE_PASS();
-                tmp_10 = py::dyn::truth(tmp_9);  SNK_LEAVE_PASS();
-                if (!tmp_10)
-                    break;
-                static_cast<void>(py::dyn::is_exactly_plainly<Groups_>(g)
-                        ? (py::dyn::as_a<Groups_>(g)->advance() , Any())
-                        : py::dyn::callmethod(site_advance_2, g, {}));  SNK_LEAVE_PASS();
-            }
-        }
-    }
-    state = -1;
-    return false;
-}
-
-// next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool groupby::snk_h_next(Any& out)
-{
-    py::resuming(this);
-    return py::suspending(this, snk_h_step(out));
-}
-
-// The next value into `out`, or false when the generator is finished.
-bool groupby::next(Any& out)
-{
-    py::Unrooted unrooted_;
-    py::RunningLink running_;
-    py::link_running(this, running_);
-    const bool yielded_ = snk_h_next(out);
-    py::unlink_running(running_);
-    return yielded_;
-}
-
-starmap::starmap(Any function, Any iterable) : function(function), iterable(iterable) {}
-
-// L155: for: the body, to its next yield (false when it ends)
-bool starmap::body_1(Any& out)
-{
-    switch (tstate_1) {
-    case 0:
-        while (generator_1->next(_dyn_args_155_4)) {
-            args = _dyn_args_155_4;
-            // L156: yield function(*args)
-            tmp_2 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
-            if (py::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-            tmp_3 = py::dyn::run(py::dyn::Op(49), "kwargs*", {});
-            if (py::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-            tmp_4 = py::dyn::run(py::dyn::Op(37), "/*", {function, tmp_2, tmp_3});
-            if (py::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-            out = tmp_4;
-            tstate_1 = 1;
-            return true;
-        case 1:;
-            if (py::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-            sent = py::none_value<decltype(sent)>();
-        }
-        if (py::raised()) {
-            tstate_1 = 0;
-            return false;
-        }
-    }
-    tstate_1 = 0;
-    return false;
-}
-
-// The machine: runs to the next yield (true) or to the end (false).
-bool starmap::snk_h_step(Any& out)
-{
-    const int resume = state;
-    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
-    switch (resume) {
-    case py::running_state:
-        return py::detail::already_running();
-    case 0:
-        args = py::dyn::unbound();
-        // L155: for args in iterable:
-        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {iterable}));  SNK_LEAVE_PASS();
-        generator_1 = tmp_1;
-    case 1:;
-        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
-            state = 1;
-            return true;
-        }
-                SNK_LEAVE_PASS();
-    }
-    state = -1;
-    return false;
-}
-
-// next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool starmap::snk_h_next(Any& out)
-{
-    py::resuming(this);
-    return py::suspending(this, snk_h_step(out));
-}
-
-// The next value into `out`, or false when the generator is finished.
-bool starmap::next(Any& out)
-{
-    py::Unrooted unrooted_;
-    py::RunningLink running_;
-    py::link_running(this, running_);
-    const bool yielded_ = snk_h_next(out);
-    py::unlink_running(running_);
-    return yielded_;
-}
-
-// Lets go of the exceptions it kept, when it has finished.
-void starmap::snk_h_release()
-{
-    this->exc_ = nullptr;
-    hexc_1 = nullptr;
-}
-
-zip_longest::zip_longest(tuple_of<Any> _dyn_iterables, Any fillvalue)
-    : _dyn_iterables(_dyn_iterables),
-      fillvalue(fillvalue)
-{
-}
-
-// The machine: runs to the next yield (true) or to the end (false).
-bool zip_longest::snk_h_step(Any& out)
-{
-    const int resume = state;
-    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
-    switch (resume) {
-    case py::running_state:
-        return py::detail::already_running();
-    case 0:
-
-        iterables = py::box(_dyn_iterables);
-        its = py::dyn::unbound();
-        live = py::dyn::unbound();
-        over = py::dyn::unbound();
-        values = py::dyn::unbound();
-        i = py::dyn::unbound();
-        value = py::dyn::unbound();
-        snk_h_comp_163_10 = list<Any>();
-        // L163: [iter(it) for it in iterables]
-        loop_1 = py::dyn::loop(iterables);  SNK_LEAVE_PASS();
-        while (loop_1.next(snk_h_v_it_163_10)) {
-            // L163: [iter(it) for it in iterables]
-            tmp_1 = py::dyn::iterator_of(snk_h_v_it_163_10);  SNK_LEAVE_PASS();
-            snk_h_comp_163_10.append(tmp_1);  SNK_LEAVE_PASS();
-        }
-                SNK_LEAVE_PASS();
-        its = py::box(snk_h_comp_163_10);
-        // L164: live = len(its)
-        tmp_2 = py::dyn::len(its);  SNK_LEAVE_PASS();
-        live = py::box(tmp_2);
-        // L165: over = [False] * live
-        tmp_3 = py::dyn::mul(py::box(list<Any>{py::box(false)}), live);  SNK_LEAVE_PASS();
-        over = tmp_3;
-        // L166: while live:
-        //           values = []
-        //           for i in range(len(its)):
-        //               value = fillvalue
-        //               if not over[i]:
-        //                   value = next(its[i], _missing)
-        //                   if value is _missing:
-        //                       over[i] = True
-        //                       live -= 1
-        //                       value = fillvalue
-        //               values.append(value)
-        //           if live:
-        //               yield tuple(values)
-        while (true) {
-            tmp_4 = py::dyn::truth(live);  SNK_LEAVE_PASS();
-            if (!tmp_4)
-                break;
-            values = py::box(list<Any>());
-            _dyn_i_168_8_from_1 = Int(0);
-            tmp_5 = py::dyn::len(its);  SNK_LEAVE_PASS();
-            _dyn_i_168_8_to_1 = tmp_5;
-            _dyn_i_168_8_range_1 = py::RangeLoop<true>(_dyn_i_168_8_from_1, _dyn_i_168_8_to_1, 1);
-            for (; _dyn_i_168_8_range_1.next(_dyn_i_168_8); ) {
-                i = py::box(_dyn_i_168_8);
-                value = fillvalue;
-                // L170: if not over[i]:
-                //           value = next(its[i], _missing)
-                //           if value is _missing:
-                //               over[i] = True
-                //               live -= 1
-                //               value = fillvalue
-                tmp_6 = py::dyn::getitem(over, i);  SNK_LEAVE_PASS();
-                tmp_7 = py::dyn::truth(tmp_6);  SNK_LEAVE_PASS();
-                if (!tmp_7) {
-                    // L171: value = next(its[i], _missing)
-                    tmp_8 = py::dyn::getitem(its, i);  SNK_LEAVE_PASS();
-                    tmp_9 = py::dyn::run(py::dyn::Op(42), "", {tmp_8, _dyn_itertools::_missing});
-                            SNK_LEAVE_PASS();
-                    value = tmp_9;
-                    // L172: if value is _missing:
-                    //           over[i] = True
-                    //           live -= 1
-                    //           value = fillvalue
-                    tmp_10 = py::dyn::is_same(value, _dyn_itertools::_missing);  SNK_LEAVE_PASS();
-                    if (tmp_10) {
-                        py::dyn::setitem(over, i, py::box(true));  SNK_LEAVE_PASS();
-                        // L174: live -= 1
-                        tmp_11 = py::dyn::isub(live, py::box(Int(1)));  SNK_LEAVE_PASS();
-                        live = tmp_11;
-                        value = fillvalue;
-                    }
-                }
-                py::dyn::callmethod(site_append_1, values, {value});  SNK_LEAVE_PASS();
-            }
-            // L177: if live:
-            //           yield tuple(values)
-            tmp_12 = py::dyn::truth(live);  SNK_LEAVE_PASS();
-            if (tmp_12) {
-                // L178: yield tuple(values)
-                tmp_13 = py::dyn::run(py::dyn::Op(49), "tuple", {values});  SNK_LEAVE_PASS();
-                out = tmp_13;  SNK_KEEP(out);
-                state = 1;
-                return true;
-            case 1:;  SNK_LEAVE_PASS();
-                sent = py::none_value<decltype(sent)>();
-            }
-        }
-    }
-    state = -1;
-    return false;
-}
-
-// next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool zip_longest::snk_h_next(Any& out)
-{
-    py::resuming(this);
-    return py::suspending(this, snk_h_step(out));
-}
-
-// The next value into `out`, or false when the generator is finished.
-bool zip_longest::next(Any& out)
-{
-    py::Unrooted unrooted_;
-    py::RunningLink running_;
-    py::link_running(this, running_);
-    const bool yielded_ = snk_h_next(out);
-    py::unlink_running(running_);
-    return yielded_;
-}
-
-// L35: def __init__(self, *iterables):
+// L51: def __init__(self, *iterables):
 void chain::init_(tuple_of<Any> _dyn_iterables)
 {
-    SNK_ROOTS_IN(py::ctx(), this, (Any) iterables);
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this);
 
-    Any iterables = py::box(_dyn_iterables);  SNK_KEEP(iterables);
-    this->_snk_items = py::stored<Any>(this,
-            py::dyn::from_generator(py::make<_dyn_itertools::_chained>(iterables)));
+    Any iterables = py::box(_dyn_iterables);
+    // L52: self._snk_source = iter(iterables)
+    Any tmp_1 = py::dyn::iterator_of(iterables);  SNK_CHECK(52);
+    this->_snk_source = py::stored<Any>(this, tmp_1);
+    this->_snk_active = py::stored<Any>(this, Any());
 }
 
-// L39: def from_iterable(iterable):
+// L56: def from_iterable(iterable, /):
 Any chain::from_iterable(Any iterable)
 {
     SNK_LIB_FRAME(Any);
 
-    static constinit const py::dyn::Site site_snk_items_1{"_snk_items"};
-    Any c = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), iterable, c);
-    c = py::box(py::init_rooted(py::make<chain>(), tuple_of<Any>()));  SNK_KEEP(c);
+    static constinit const py::dyn::Site site_snk_source_1{"_snk_source"};
+    Any c = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), iterable, c, (Any) tmp_1);
+    // L58: c = chain()
+    chain* chain_1 = py::init_rooted(py::make<chain>(), tuple_of<Any>());  SNK_CHECK(58);
+    c = py::box(chain_1);  SNK_KEEP(c);
+    // L59: c._snk_source = iter(iterable)
+    Any tmp_1 = py::dyn::iterator_of(iterable);  SNK_KEEP(tmp_1); SNK_DROP(iterable); SNK_CHECK(59);
     static_cast<void>(py::dyn::is_exactly<chain>(c)
-            ? static_cast<void>(py::dyn::as_a<chain>(c)->_snk_items =
-            py::stored<Any>(py::dyn::as_a<chain>(c),
-            py::dyn::from_generator(py::make<_dyn_itertools::_chained>(iterable))))
-            : py::dyn::setattr(site_snk_items_1, c,
-            py::dyn::from_generator(py::make<_dyn_itertools::_chained>(iterable))));  SNK_CHECK(42);
+            ? static_cast<void>(py::dyn::as_a<chain>(c)->_snk_source =
+            py::stored<Any>(py::dyn::as_a<chain>(c), tmp_1))
+            : py::dyn::setattr(site_snk_source_1, c, tmp_1));  SNK_CHECK(59);
     return c;
 }
 
-// L45: def __iter__(self):
+// L62: def __iter__(self):
 Any chain::snk_u_ZuZuiter_Zu()
 {
     return py::box(this);
 }
 
-// L48: def __next__(self):
+// L65: def __next__(self):
 Any chain::snk_u_ZuZunext_Zu()
 {
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), this);
+    SNK_LIB_FRAME(Any);
 
-    // L49: return next(self._snk_items)
-    Any tmp_1 = py::dyn::run(py::dyn::Op(42), "", {this->_snk_items});  SNK_CHECK(49);
-    return tmp_1;
+    Any active = py::dyn::unbound();
+    Any source = py::dyn::unbound();
+    Any element = py::dyn::unbound();
+            SNK_ROOTS_IN(py::ctx(), this, active, source, element, (Any) _dyn_element_73_12,
+                    (py::dyn::Loop) loop_1);
+    while (true) {
+        active = this->_snk_active;  SNK_KEEP(active);
+        if (active.is_none()) {
+            source = this->_snk_source;  SNK_KEEP(source);
+            this->_snk_source = py::stored<Any>(this, _dyn_itertools::_nothing);
+            // L71: self._snk_active = active = iter(next(source))
+            Any tmp_1 = py::dyn::run(py::dyn::Op(42), "", {source});  SNK_CHECK(71);
+            Any chained71_16 = py::dyn::iterator_of(tmp_1);  SNK_CHECK(71);
+            this->_snk_active = py::stored<Any>(this, chained71_16);
+            active = chained71_16;  SNK_KEEP(active);
+            this->_snk_source = py::stored<Any>(this, source);
+        }
+        Any _dyn_element_73_12;  SNK_KEEP(_dyn_element_73_12);
+        // L73: for element in active:
+        //          return element
+        py::dyn::Loop loop_1 = py::dyn::loop(active);  SNK_KEEP(loop_1); SNK_CHECK(73);
+        while (loop_1.next(_dyn_element_73_12)) {  SNK_KEEP(_dyn_element_73_12);
+            element = _dyn_element_73_12;  SNK_KEEP(element);
+            return element;
+        }
+                SNK_DROP(_dyn_element_73_12, loop_1); SNK_CHECK(73);
+        this->_snk_active = py::stored<Any>(this, Any());
+    }
+            SNK_DROP(active, element, source);
+    return Any();
 }
 
-}  // namespace snk::_dyn_itertools
-
-namespace snk::_dyn_itertools {
-
-// L102: def __init__(self, it, key):
-void Groups_::init_(Any it, Any key)
+// L223: def __init__(self, iterable, key=None):
+void groupby::init_(Any iterable, Any key)
 {
-    this->it = py::stored<Any>(this, it);
-    this->key = py::stored<Any>(this, key);
-    this->value = py::stored<Any>(this, Any());
-    this->now = py::stored<Any>(this, Any());
-    this->target = py::stored<Any>(this, Any());
-    this->same = py::stored<Any>(this, py::box(false));
-    this->id = py::stored<Any>(this, py::box(Int(0)));
-    this->more = py::stored<Any>(this, py::box(true));
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), this, key);
+
+    // L224: self._snk_it = iter(iterable)
+    Any tmp_1 = py::dyn::iterator_of(iterable);  SNK_CHECK(224);
+    this->_snk_it = py::stored<Any>(this, tmp_1);
+    this->_snk_key = py::stored<Any>(this, key);  SNK_DROP(key);
+    this->_snk_target = py::stored<Any>(this, _dyn_itertools::_missing);
+    this->_snk_now = py::stored<Any>(this, _dyn_itertools::_missing);
+    this->_snk_value = py::stored<Any>(this, _dyn_itertools::_missing);
+    this->_snk_group = py::stored<Any>(this, Any());
 }
 
-// L113: def advance(self):
-void Groups_::advance()
+// L231: def __iter__(self):
+Any groupby::snk_u_ZuZuiter_Zu()
+{
+    return py::box(this);
+}
+
+// L234: def _snk_step(self):
+void groupby::_snk_step()
 {
     SNK_LIB_FRAME(void);
 
     Any value = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, value, (Any) value_1);
-    value = py::dyn::run(py::dyn::Op(42), "", {this->it, _dyn_itertools::_missing});
-            SNK_KEEP(value); SNK_CHECK(114);
-    // L115: if value is _missing:
-    //           self.more = False
-    //       else:
-    //           self.value = value
-    //           self.now = value if self.key is None else self.key(value)
-    //           self.same = False
-    bool tmp_1 = py::dyn::is_same(value, _dyn_itertools::_missing);  SNK_CHECK(115);
-    if (tmp_1) {
-        this->more = py::stored<Any>(this, py::box(false));
+    value = py::dyn::run(py::dyn::Op(42), "", {this->_snk_it});  SNK_KEEP(value); SNK_CHECK(235);
+    // L236: self._snk_now = value if self._snk_key is None else self._snk_key(value)
+    Any value_1;  SNK_KEEP(value_1);
+    if (this->_snk_key.is_none()) {
+        value_1 = value;  SNK_KEEP(value_1);
     } else {
-        this->value = py::stored<Any>(this, value);
-        // L119: self.now = value if self.key is None else self.key(value)
-        Any value_1;  SNK_KEEP(value_1);
-        if (this->key.is_none()) {
-            value_1 = value;  SNK_KEEP(value_1);
-        } else {
-            Any tmp_2 = py::dyn::call(this->key, {value});  SNK_CHECK(119);
-            value_1 = tmp_2;  SNK_KEEP(value_1);
-        }
-        this->now = py::stored<Any>(this, value_1);  SNK_DROP(value_1);
-        this->same = py::stored<Any>(this, py::box(false));
+        Any tmp_1 = py::dyn::call(this->_snk_key, {value});  SNK_CHECK(236);
+        value_1 = tmp_1;  SNK_KEEP(value_1);
     }
+    this->_snk_now = py::stored<Any>(this, value_1);
+    this->_snk_value = py::stored<Any>(this, value);
 }
 
-// L122: def in_group(self):
-Any Groups_::in_group()
+// L239: def __next__(self):
+Any groupby::snk_u_ZuZunext_Zu()
 {
     SNK_LIB_FRAME(Any);
 
-    // L123: return self.more and (self.same or self.now in (self.target,))   # (one object equals
-    //         itself, and a nan one of its bits)
-    Any boolop = this->more;  SNK_ROOTS_IN(py::ctx(), this, boolop, (Any) boolop_2);
-    bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK(123);
-    if (tmp_1) {
-        Any boolop_2 = this->same;  SNK_KEEP(boolop_2);
-        bool tmp_2 = py::dyn::truth(boolop_2);  SNK_CHECK(123);
-        if (!tmp_2) {
-            bool tmp_3 = py::dyn::is_in(this->now, py::box(std::tuple<Any>{this->target}));
-                    SNK_CHECK(123);
-            boolop_2 = py::box(tmp_3);  SNK_KEEP(boolop_2);
+    Any group = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), this, group, (_grouper*) chained245_8);
+    this->_snk_group = py::stored<Any>(this, Any());
+    // L242: while self._snk_now is _missing or (self._snk_target is not _missing and self._snk_now
+    //         in (self._snk_target,)):
+    //           self._snk_step()
+    while (true) {
+        bool tmp_1 = py::dyn::is_same(this->_snk_now, _dyn_itertools::_missing);  SNK_CHECK(242);
+        bool or_1 = tmp_1;
+        if (!or_1) {
+            bool tmp_2 = py::dyn::is_not_same(this->_snk_target, _dyn_itertools::_missing);
+                    SNK_CHECK(242);
+            bool and_1 = tmp_2;
+            if (and_1) {
+                bool tmp_3 = py::dyn::is_in(this->_snk_now,
+                        py::box(std::tuple<Any>{this->_snk_target}));  SNK_CHECK(242);
+                and_1 = tmp_3;
+            }
+            or_1 = and_1;
         }
-        boolop = boolop_2;  SNK_KEEP(boolop);
+        if (!or_1)
+            break;
+        _snk_step();  SNK_CHECK(243);
     }
-    return boolop;
+    this->_snk_target = py::stored<Any>(this, this->_snk_now);
+    _grouper* chained245_8 = py::init(py::make<_grouper>(), py::box(this), this->_snk_target);
+            SNK_KEEP(chained245_8);
+    this->_snk_group = py::stored<Any>(this, py::box(chained245_8));
+    group = py::box(chained245_8);  SNK_KEEP(group); SNK_DROP(chained245_8);
+    return py::box(std::pair<Any, Any>{this->_snk_now, group});
 }
 
 }  // namespace snk::_dyn_itertools
 
 namespace snk::_dyn_itertools {
+
+// L251: def __init__(self, parent, target):
+void _grouper::init_(Any parent, Any target)
+{
+    this->_snk_parent = py::stored<Any>(this, parent);
+    this->_snk_target = py::stored<Any>(this, target);
+}
+
+// L255: def __iter__(self):
+Any _grouper::snk_u_ZuZuiter_Zu()
+{
+    return py::box(this);
+}
+
+// L258: def __next__(self):
+Any _grouper::snk_u_ZuZunext_Zu()
+{
+    SNK_LIB_FRAME(Any);
+
+    static constinit const py::dyn::Site site_snk_group_1{"_snk_group"};
+    static constinit const py::dyn::Site site_snk_value_1{"_snk_value"};
+    static constinit const py::dyn::Site site_snk_step_1{"_snk_step"};
+    static constinit const py::dyn::Site site_snk_now_1{"_snk_now"};
+    static constinit const py::dyn::Site site_snk_value_2{"_snk_value"};
+    static constinit const py::dyn::Site site_snk_value_3{"_snk_value"};
+    Any parent = py::dyn::unbound();
+    Any value = py::dyn::unbound();
+    parent = this->_snk_parent;
+            SNK_ROOTS_IN(py::ctx(), this, parent, value, (Any) tmp_1, (Any) tmp_2, (Any) tmp_4);
+    // L260: if parent._snk_group is not self:
+    //           raise StopIteration
+    Any tmp_1 = py::dyn::is_exactly<groupby>(parent) ? py::dyn::as_a<groupby>(parent)->_snk_group
+            : py::dyn::getattr(site_snk_group_1, parent);  SNK_KEEP(tmp_1); SNK_CHECK(260);
+    if (!py::any_is(tmp_1, py::box(this))) {
+        // L261: raise StopIteration
+        SNK_RAISE(py::exception_with<StopIteration>(), 261);
+    }
+    // L262: if parent._snk_value is _missing:
+    //           parent._snk_step()
+    Any tmp_2 = py::dyn::is_exactly<groupby>(parent) ? py::dyn::as_a<groupby>(parent)->_snk_value
+            : py::dyn::getattr(site_snk_value_1, parent);  SNK_KEEP(tmp_2); SNK_CHECK(262);
+    bool tmp_3 = py::dyn::is_same(tmp_2, _dyn_itertools::_missing);  SNK_CHECK(262);
+    if (tmp_3) {
+        static_cast<void>(py::dyn::is_exactly_plainly<groupby>(parent)
+                ? (py::dyn::as_a<groupby>(parent)->_snk_step() , Any())
+                : py::dyn::callmethod(site_snk_step_1, parent, {}));  SNK_CHECK(263);
+    }
+            SNK_DROP(tmp_1, tmp_2);
+    // L264: if parent._snk_now not in (self._snk_target,):
+    //           raise StopIteration
+    Any tmp_4 = py::dyn::is_exactly<groupby>(parent) ? py::dyn::as_a<groupby>(parent)->_snk_now
+            : py::dyn::getattr(site_snk_now_1, parent);  SNK_KEEP(tmp_4); SNK_CHECK(264);
+    bool tmp_5 = py::dyn::is_not_in(tmp_4, py::box(std::tuple<Any>{this->_snk_target}));
+            SNK_DROP(tmp_4); SNK_CHECK(264);
+    if (tmp_5) {
+        // L265: raise StopIteration
+        SNK_RAISE(py::exception_with<StopIteration>(), 265);
+    }
+    value = py::dyn::is_exactly<groupby>(parent) ? py::dyn::as_a<groupby>(parent)->_snk_value
+            : py::dyn::getattr(site_snk_value_2, parent);  SNK_KEEP(value); SNK_CHECK(266);
+    // L267: if value is _missing:   # (the comparison took it)
+    //           raise StopIteration
+    bool tmp_6 = py::dyn::is_same(value, _dyn_itertools::_missing);  SNK_CHECK(267);
+    if (tmp_6) {
+        // L268: raise StopIteration
+        SNK_RAISE(py::exception_with<StopIteration>(), 268);
+    }
+    static_cast<void>(py::dyn::is_exactly<groupby>(parent)
+            ? static_cast<void>(py::dyn::as_a<groupby>(parent)->_snk_value =
+            py::stored<Any>(py::dyn::as_a<groupby>(parent), _dyn_itertools::_missing))
+            : py::dyn::setattr(site_snk_value_3, parent, _dyn_itertools::_missing));
+            SNK_CHECK(269);
+    return value;
+}
+
+}  // namespace snk::_dyn_itertools
+
+namespace snk::_dyn_itertools {
+
+// L293: def __init__(self, *iterables, fillvalue=None):
+void zip_longest::init_(tuple_of<Any> _dyn_iterables, Any fillvalue)
+{
+    SNK_LIB_FRAME(void);
+    SNK_ROOTS_IN(py::ctx(), this, fillvalue, (Any) iterables, (list<Any>) comp, (Any) it,
+            (py::dyn::Loop) loop_1, (Int) tmp_2);
+
+    Any iterables = py::box(_dyn_iterables);  SNK_KEEP(iterables);
+    list<Any> comp;  SNK_KEEP(comp);
+    Any it;  SNK_KEEP(it);
+    // L294: [iter(it) for it in iterables]
+    py::dyn::Loop loop_1 = py::dyn::loop(iterables);  SNK_KEEP(loop_1); SNK_CHECK(294);
+    while (loop_1.next(it)) {  SNK_KEEP(it);
+        // L294: [iter(it) for it in iterables]
+        Any tmp_1 = py::dyn::iterator_of(it);  SNK_CHECK(294);
+        comp.append(tmp_1);  SNK_CHECK(294);
+    }
+            SNK_DROP(loop_1, it); SNK_CHECK(294);
+    this->_snk_its = py::stored<Any>(this, py::box(comp));  SNK_DROP(comp);
+    // L295: self._snk_live = len(iterables)
+    Int tmp_2 = py::dyn::len(iterables);  SNK_KEEP(tmp_2); SNK_DROP(iterables); SNK_CHECK(295);
+    this->_snk_live = py::stored<Any>(this, py::box(tmp_2));
+    this->_snk_fill = py::stored<Any>(this, fillvalue);
+}
+
+// L298: def __iter__(self):
+Any zip_longest::snk_u_ZuZuiter_Zu()
+{
+    return py::box(this);
+}
+
+// L301: def __next__(self):
+Any zip_longest::snk_u_ZuZunext_Zu()
+{
+    SNK_LIB_FRAME(Any);
+
+    static constinit const py::dyn::Site site_append_1{"append"};
+    Any live = py::dyn::unbound();
+    Any its = py::dyn::unbound();
+    Any values = py::dyn::unbound();
+    Any i = py::dyn::unbound();
+    Any it = py::dyn::unbound();
+    Any value = py::dyn::unbound();
+    live = this->_snk_live;
+            SNK_ROOTS_IN(py::ctx(), this, live, its, values, i, it, value,
+                    (Int) _dyn_i_308_8_from_1, (Int) tmp_2, (Int) _dyn_i_308_8_to_1,
+                    (py::RangeLoop<true>) _dyn_i_308_8_range_1, (Int) _dyn_i_308_8_big_1);
+    // L303: if live == 0:
+    //           raise StopIteration
+    bool tmp_1 = py::dyn::eq(live, py::box(Int(0)));  SNK_CHECK(303);
+    if (tmp_1) {
+        // L304: raise StopIteration
+        SNK_RAISE(py::exception_with<StopIteration>(), 304);
+    }
+    this->_snk_live = py::stored<Any>(this, py::box(Int(0)));
+    its = this->_snk_its;  SNK_KEEP(its);
+    values = py::box(list<Any>());  SNK_KEEP(values);
+    // L308: for i in range(len(its)):
+    //           it = its[i]
+    //           value = self._snk_fill
+    //           if it is not None:
+    //               value = next(it, _missing)
+    //               if value is _missing:
+    //                   live -= 1
+    //                   if live == 0:
+    //                       raise StopIteration
+    //                   its[i] = None
+    //                   value = self._snk_fill
+    //           values.append(value)
+    Int _dyn_i_308_8_from_1 = Int(0);  SNK_KEEP(_dyn_i_308_8_from_1);
+    Int tmp_2 = py::dyn::len(its);  SNK_KEEP(tmp_2); SNK_CHECK(308);
+    Int _dyn_i_308_8_to_1 = tmp_2;  SNK_KEEP(_dyn_i_308_8_to_1);
+    std::int64_t _dyn_i_308_8_a_1 = 0;
+    std::int64_t _dyn_i_308_8_b_1 = 0;
+    bool _dyn_i_308_8_cut_1 = false;
+    py::range_bounds(_dyn_i_308_8_from_1, _dyn_i_308_8_to_1, 1, _dyn_i_308_8_a_1, _dyn_i_308_8_b_1,
+            nullptr, &_dyn_i_308_8_cut_1);  SNK_KEEP(_dyn_i_308_8_from_1, _dyn_i_308_8_to_1);
+    {
+        py::RangeLoop<true> _dyn_i_308_8_range_1 =
+                py::RangeLoop<true>(_dyn_i_308_8_from_1, _dyn_i_308_8_to_1, 1);
+                SNK_KEEP(_dyn_i_308_8_range_1);
+        Int _dyn_i_308_8_big_1;  SNK_KEEP(_dyn_i_308_8_big_1);
+        for (; _dyn_i_308_8_range_1.next(_dyn_i_308_8_big_1); ) {
+                    SNK_KEEP(_dyn_i_308_8_big_1); SNK_KEEP_MOVED(_dyn_i_308_8_range_1);
+            i = py::box(_dyn_i_308_8_big_1);  SNK_KEEP(i);
+            it = py::dyn::getitem(its, i);  SNK_KEEP(it); SNK_CHECK(309);
+            value = this->_snk_fill;  SNK_KEEP(value);
+            if (!it.is_none()) {
+                value = py::dyn::run(py::dyn::Op(42), "", {it, _dyn_itertools::_missing});
+                        SNK_KEEP(value); SNK_CHECK(312);
+                // L313: if value is _missing:
+                //           live -= 1
+                //           if live == 0:
+                //               raise StopIteration
+                //           its[i] = None
+                //           value = self._snk_fill
+                bool tmp_3 = py::dyn::is_same(value, _dyn_itertools::_missing);  SNK_CHECK(313);
+                if (tmp_3) {
+                    live = py::dyn::isub(live, py::box(Int(1)));  SNK_KEEP(live); SNK_CHECK(314);
+                    // L315: if live == 0:
+                    //           raise StopIteration
+                    bool tmp_4 = py::dyn::eq(live, py::box(Int(0)));  SNK_CHECK(315);
+                    if (tmp_4) {
+                        // L316: raise StopIteration
+                        SNK_RAISE(py::exception_with<StopIteration>(), 316);
+                    }
+                    py::dyn::setitem(its, i, Any());  SNK_CHECK(317);
+                    value = this->_snk_fill;  SNK_KEEP(value);
+                }
+            }
+            py::dyn::callmethod(site_append_1, values, {value});  SNK_CHECK(319);
+        }
+    }
+    this->_snk_live = py::stored<Any>(this, live);
+    // L321: return tuple(values)
+    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "tuple", {values});  SNK_CHECK(321);
+    return tmp_5;
+}
 
 // ../../stdlib/_dyn_itertools.py's top, which the initialisation runs.
 void snk_h_top()
@@ -1124,10 +754,15 @@ void snk_h_top()
     SNK_LIB_FRAME(void);
 
     _dyn_itertools::_missing = py::stored_global<Any>(py::dyn::unbound());
+    _dyn_itertools::_nothing = py::stored_global<Any>(py::dyn::unbound());
 
-    // L12: _missing = object()
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_CHECK(12);
-    _dyn_itertools::_missing = py::stored_global<Any>(tmp_1);  SNK_CHECK(12);
+    // L15: _missing = object()
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_CHECK(15);
+    _dyn_itertools::_missing = py::stored_global<Any>(tmp_1);  SNK_CHECK(15);
+
+    // L78: _nothing = iter(())
+    Any tmp_2 = py::dyn::iterator_of(py::box(std::tuple<>{}));  SNK_CHECK(78);
+    _dyn_itertools::_nothing = py::stored_global<Any>(tmp_2);  SNK_CHECK(78);
 }
 
 // The module's initialisation (../../stdlib/_dyn_itertools.py's top): it runs once, at the first
@@ -1152,9 +787,25 @@ void snk_h_init()
 
 // ---- The classes' tables: for the collector and for reflection ----
 
+void accumulate::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->_snk_it);
+    py::trace(t, this->_snk_func);
+    py::trace(t, this->_snk_total);
+    py::trace(t, this->_snk_initial);
+    py::trace(t, this->dyn_attrs_);
+}
+
+const py::GcType accumulate::gc_type{sizeof(accumulate), &py::trace_object<accumulate>, nullptr,
+        false, 0, &accumulate::descriptor};
+const py::Descriptor accumulate::descriptor{"itertools.accumulate", nullptr, &accumulate::gc_type,
+        "itertools", py::type_id("itertools", "accumulate"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<accumulate>};
+
 void chain::trace_fields(py::Tracer& t) const
 {
-    py::trace(t, this->_snk_items);
+    py::trace(t, this->_snk_source);
+    py::trace(t, this->_snk_active);
     py::trace(t, this->dyn_attrs_);
 }
 
@@ -1164,243 +815,167 @@ const py::Descriptor chain::descriptor{"itertools.chain", nullptr, &chain::gc_ty
         py::type_id("itertools", "chain"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<chain>};
 
-void Groups_::trace_fields(py::Tracer& t) const
+void cycle::trace_fields(py::Tracer& t) const
 {
-    py::trace(t, this->it);
-    py::trace(t, this->key);
-    py::trace(t, this->value);
-    py::trace(t, this->now);
-    py::trace(t, this->target);
-    py::trace(t, this->same);
-    py::trace(t, this->id);
-    py::trace(t, this->more);
+    py::trace(t, this->_snk_it);
+    py::trace(t, this->_snk_saved);
+    py::trace(t, this->_snk_index);
     py::trace(t, this->dyn_attrs_);
 }
 
-const py::GcType Groups_::gc_type{sizeof(Groups_), &py::trace_object<Groups_>, nullptr, false, 0,
-        &Groups_::descriptor};
-const py::Descriptor Groups_::descriptor{"itertools._Groups", nullptr, &Groups_::gc_type,
-        "itertools", py::type_id("itertools", "_Groups"), py::Kind::Class,
-        py::DescFlags::identity_eq, py::object_offset_of<Groups_>};
-
-void accumulate::trace_fields(py::Tracer& t) const
-{
-    Generator<Any, Any, Any>::trace_fields(t);
-    py::trace(t, this->iterable);
-    py::trace(t, this->func);
-    py::trace(t, this->initial);
-    py::trace(t, this->it);
-    py::trace(t, this->total);
-    py::trace(t, this->element);
-    py::trace(t, this->_dyn_element_24_4);
-    py::trace(t, this->tmp_1);
-    py::trace(t, this->tmp_2);
-    py::trace(t, this->tmp_3);
-    py::trace(t, this->tmp_4);
-    py::trace(t, this->value_1);
-    py::trace(t, this->tmp_6);
-    py::trace(t, this->tmp_5);
-    py::trace(t, this->generator_1);
-    py::trace(t, this->tstate_1);
-    py::trace(t, this->hexc_1);
-}
-
-const py::GcType accumulate::gc_type{sizeof(accumulate), &py::trace_object<accumulate>, nullptr,
-        true, 0, &accumulate::descriptor, nullptr, false, nullptr, &py::keep_suspended<accumulate>};
-const py::Descriptor accumulate::descriptor{"accumulate", nullptr, &accumulate::gc_type, nullptr, 0,
-        py::Kind::Class, 0, py::object_offset_of<accumulate>};
-
-void _chained::trace_fields(py::Tracer& t) const
-{
-    Generator<Any, Any, Any>::trace_fields(t);
-    py::trace(t, this->iterables);
-    py::trace(t, this->it);
-    py::trace(t, this->element);
-    py::trace(t, this->_dyn_it_53_4);
-    py::trace(t, this->_dyn_element_54_8);
-    py::trace(t, this->tmp_1);
-    py::trace(t, this->tmp_2);
-    py::trace(t, this->generator_1);
-    py::trace(t, this->tstate_1);
-    py::trace(t, this->hexc_1);
-    py::trace(t, this->generator_2);
-    py::trace(t, this->tstate_2);
-    py::trace(t, this->hexc_2);
-}
-
-const py::GcType _chained::gc_type{sizeof(_chained), &py::trace_object<_chained>, nullptr, true, 0,
-        &_chained::descriptor, nullptr, false, nullptr, &py::keep_suspended<_chained>};
-const py::Descriptor _chained::descriptor{"_chained", nullptr, &_chained::gc_type, nullptr, 0,
-        py::Kind::Class, 0, py::object_offset_of<_chained>};
+const py::GcType cycle::gc_type{sizeof(cycle), &py::trace_object<cycle>, nullptr, false, 0,
+        &cycle::descriptor};
+const py::Descriptor cycle::descriptor{"itertools.cycle", nullptr, &cycle::gc_type, "itertools",
+        py::type_id("itertools", "cycle"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<cycle>};
 
 void takewhile::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, Any, Any>::trace_fields(t);
-    py::trace(t, this->predicate);
-    py::trace(t, this->iterable);
-    py::trace(t, this->element);
-    py::trace(t, this->_dyn_element_75_4);
-    py::trace(t, this->tmp_1);
-    py::trace(t, this->tmp_2);
-    py::trace(t, this->tmp_3);
-    py::trace(t, this->generator_1);
-    py::trace(t, this->tstate_1);
-    py::trace(t, this->hexc_1);
+    py::trace(t, this->_snk_predicate);
+    py::trace(t, this->_snk_it);
+    py::trace(t, this->_snk_stop);
+    py::trace(t, this->dyn_attrs_);
 }
 
-const py::GcType takewhile::gc_type{sizeof(takewhile), &py::trace_object<takewhile>, nullptr, true,
-        0, &takewhile::descriptor, nullptr, false, nullptr, &py::keep_suspended<takewhile>};
-const py::Descriptor takewhile::descriptor{"takewhile", nullptr, &takewhile::gc_type, nullptr, 0,
-        py::Kind::Class, 0, py::object_offset_of<takewhile>};
+const py::GcType takewhile::gc_type{sizeof(takewhile), &py::trace_object<takewhile>, nullptr, false,
+        0, &takewhile::descriptor};
+const py::Descriptor takewhile::descriptor{"itertools.takewhile", nullptr, &takewhile::gc_type,
+        "itertools", py::type_id("itertools", "takewhile"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<takewhile>};
 
 void dropwhile::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, Any, Any>::trace_fields(t);
-    py::trace(t, this->predicate);
-    py::trace(t, this->iterable);
-    py::trace(t, this->it);
-    py::trace(t, this->element);
-    py::trace(t, this->_dyn_element_85_4);
-    py::trace(t, this->_dyn_element_89_4);
-    py::trace(t, this->tmp_1);
-    py::trace(t, this->tmp_2);
-    py::trace(t, this->tmp_5);
-    py::trace(t, this->tmp_3);
-    py::trace(t, this->tmp_4);
-    py::trace(t, this->generator_1);
-    py::trace(t, this->tstate_1);
-    py::trace(t, this->hexc_1);
-    py::trace(t, this->generator_2);
-    py::trace(t, this->tstate_2);
-    py::trace(t, this->hexc_2);
+    py::trace(t, this->_snk_predicate);
+    py::trace(t, this->_snk_it);
+    py::trace(t, this->_snk_start);
+    py::trace(t, this->dyn_attrs_);
 }
 
-const py::GcType dropwhile::gc_type{sizeof(dropwhile), &py::trace_object<dropwhile>, nullptr, true,
-        0, &dropwhile::descriptor, nullptr, false, nullptr, &py::keep_suspended<dropwhile>};
-const py::Descriptor dropwhile::descriptor{"dropwhile", nullptr, &dropwhile::gc_type, nullptr, 0,
-        py::Kind::Class, 0, py::object_offset_of<dropwhile>};
+const py::GcType dropwhile::gc_type{sizeof(dropwhile), &py::trace_object<dropwhile>, nullptr, false,
+        0, &dropwhile::descriptor};
+const py::Descriptor dropwhile::descriptor{"itertools.dropwhile", nullptr, &dropwhile::gc_type,
+        "itertools", py::type_id("itertools", "dropwhile"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<dropwhile>};
 
 void filterfalse::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, Any, Any>::trace_fields(t);
-    py::trace(t, this->function);
-    py::trace(t, this->iterable);
-    py::trace(t, this->element);
-    py::trace(t, this->_dyn_element_96_4);
-    py::trace(t, this->tmp_1);
-    py::trace(t, this->value_1);
-    py::trace(t, this->tmp_2);
-    py::trace(t, this->tmp_3);
-    py::trace(t, this->generator_1);
-    py::trace(t, this->tstate_1);
-    py::trace(t, this->hexc_1);
+    py::trace(t, this->_snk_function);
+    py::trace(t, this->_snk_it);
+    py::trace(t, this->dyn_attrs_);
 }
 
 const py::GcType filterfalse::gc_type{sizeof(filterfalse), &py::trace_object<filterfalse>, nullptr,
-        true, 0, &filterfalse::descriptor, nullptr, false, nullptr,
-        &py::keep_suspended<filterfalse>};
-const py::Descriptor filterfalse::descriptor{"filterfalse", nullptr, &filterfalse::gc_type, nullptr,
-        0, py::Kind::Class, 0, py::object_offset_of<filterfalse>};
-
-void _grouper::trace_fields(py::Tracer& t) const
-{
-    Generator<Any, Any, Any>::trace_fields(t);
-    py::trace(t, this->g);
-    py::trace(t, this->id);
-    py::trace(t, this->tmp_1);
-    py::trace(t, this->tmp_2);
-    py::trace(t, this->and_1);
-    py::trace(t, this->tmp_3);
-    py::trace(t, this->tmp_4);
-    py::trace(t, this->tmp_5);
-}
-
-SNK_GENERATOR_TABLES(_grouper, "_grouper");
+        false, 0, &filterfalse::descriptor};
+const py::Descriptor filterfalse::descriptor{"itertools.filterfalse", nullptr,
+        &filterfalse::gc_type, "itertools", py::type_id("itertools", "filterfalse"),
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<filterfalse>};
 
 void groupby::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, Any, Any>::trace_fields(t);
-    py::trace(t, this->iterable);
-    py::trace(t, this->key);
-    py::trace(t, this->g);
-    py::trace(t, this->snk_h_aug_item145_8);
-    py::trace(t, this->tmp_1);
-    py::trace(t, this->tmp_2);
-    py::trace(t, this->tmp_3);
-    py::trace(t, this->tmp_4);
-    py::trace(t, this->tmp_5);
-    py::trace(t, this->tmp_6);
-    py::trace(t, this->tmp_7);
-    py::trace(t, this->tmp_8);
-    py::trace(t, this->tmp_9);
-    py::trace(t, this->tmp_10);
+    py::trace(t, this->_snk_it);
+    py::trace(t, this->_snk_key);
+    py::trace(t, this->_snk_target);
+    py::trace(t, this->_snk_now);
+    py::trace(t, this->_snk_value);
+    py::trace(t, this->_snk_group);
+    py::trace(t, this->dyn_attrs_);
 }
 
-SNK_GENERATOR_TABLES(groupby, "groupby");
+const py::GcType groupby::gc_type{sizeof(groupby), &py::trace_object<groupby>, nullptr, false, 0,
+        &groupby::descriptor};
+const py::Descriptor groupby::descriptor{"itertools.groupby", nullptr, &groupby::gc_type,
+        "itertools", py::type_id("itertools", "groupby"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<groupby>};
+
+void _grouper::trace_fields(py::Tracer& t) const
+{
+    py::trace(t, this->_snk_parent);
+    py::trace(t, this->_snk_target);
+    py::trace(t, this->dyn_attrs_);
+}
+
+const py::GcType _grouper::gc_type{sizeof(_grouper), &py::trace_object<_grouper>, nullptr, false, 0,
+        &_grouper::descriptor};
+const py::Descriptor _grouper::descriptor{"itertools._grouper", nullptr, &_grouper::gc_type,
+        "itertools", py::type_id("itertools", "_grouper"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<_grouper>};
 
 void starmap::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, Any, Any>::trace_fields(t);
-    py::trace(t, this->function);
-    py::trace(t, this->iterable);
-    py::trace(t, this->args);
-    py::trace(t, this->_dyn_args_155_4);
-    py::trace(t, this->tmp_1);
-    py::trace(t, this->tmp_2);
-    py::trace(t, this->tmp_3);
-    py::trace(t, this->tmp_4);
-    py::trace(t, this->generator_1);
-    py::trace(t, this->tstate_1);
-    py::trace(t, this->hexc_1);
+    py::trace(t, this->_snk_function);
+    py::trace(t, this->_snk_it);
+    py::trace(t, this->dyn_attrs_);
 }
 
-const py::GcType starmap::gc_type{sizeof(starmap), &py::trace_object<starmap>, nullptr, true, 0,
-        &starmap::descriptor, nullptr, false, nullptr, &py::keep_suspended<starmap>};
-const py::Descriptor starmap::descriptor{"starmap", nullptr, &starmap::gc_type, nullptr, 0,
-        py::Kind::Class, 0, py::object_offset_of<starmap>};
+const py::GcType starmap::gc_type{sizeof(starmap), &py::trace_object<starmap>, nullptr, false, 0,
+        &starmap::descriptor};
+const py::Descriptor starmap::descriptor{"itertools.starmap", nullptr, &starmap::gc_type,
+        "itertools", py::type_id("itertools", "starmap"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<starmap>};
 
 void zip_longest::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, Any, Any>::trace_fields(t);
-    py::trace(t, this->_dyn_iterables);
-    py::trace(t, this->fillvalue);
-    py::trace(t, this->iterables);
-    py::trace(t, this->its);
-    py::trace(t, this->live);
-    py::trace(t, this->over);
-    py::trace(t, this->values);
-    py::trace(t, this->i);
-    py::trace(t, this->value);
-    py::trace(t, this->snk_h_v_it_163_10);
-    py::trace(t, this->snk_h_comp_163_10);
-    py::trace(t, this->_dyn_i_168_8);
-    py::trace(t, this->loop_1);
-    py::trace(t, this->tmp_1);
-    py::trace(t, this->tmp_2);
-    py::trace(t, this->tmp_3);
-    py::trace(t, this->tmp_4);
-    py::trace(t, this->_dyn_i_168_8_from_1);
-    py::trace(t, this->tmp_5);
-    py::trace(t, this->_dyn_i_168_8_to_1);
-    py::trace(t, this->_dyn_i_168_8_range_1);
-    py::trace(t, this->tmp_6);
-    py::trace(t, this->tmp_7);
-    py::trace(t, this->tmp_8);
-    py::trace(t, this->tmp_9);
-    py::trace(t, this->tmp_10);
-    py::trace(t, this->tmp_11);
-    py::trace(t, this->tmp_12);
-    py::trace(t, this->tmp_13);
+    py::trace(t, this->_snk_its);
+    py::trace(t, this->_snk_live);
+    py::trace(t, this->_snk_fill);
+    py::trace(t, this->dyn_attrs_);
 }
 
-SNK_GENERATOR_TABLES(zip_longest, "zip_longest");
+const py::GcType zip_longest::gc_type{sizeof(zip_longest), &py::trace_object<zip_longest>, nullptr,
+        false, 0, &zip_longest::descriptor};
+const py::Descriptor zip_longest::descriptor{"itertools.zip_longest", nullptr,
+        &zip_longest::gc_type, "itertools", py::type_id("itertools", "zip_longest"),
+        py::Kind::Class, py::DescFlags::identity_eq, py::object_offset_of<zip_longest>};
+// the names of class accumulate for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_accumulate_fields_[] = {
+    py::dyn::any_field("_snk_it",
+        [](Object* o) -> Any* { return &static_cast<accumulate*>(o)->_snk_it; }),
+    py::dyn::any_field("_snk_func",
+        [](Object* o) -> Any* { return &static_cast<accumulate*>(o)->_snk_func; }),
+    py::dyn::any_field("_snk_total",
+        [](Object* o) -> Any* { return &static_cast<accumulate*>(o)->_snk_total; }),
+    py::dyn::any_field("_snk_initial",
+        [](Object* o) -> Any* { return &static_cast<accumulate*>(o)->_snk_initial; }),
+};
+static const py::dyn::Param snk_dyn_accumulate_params0_[] =
+        {{"iterable", 0, false}, {"func", 0, true}, {"initial", 2, true}};
+static const py::dyn::Method snk_dyn_accumulate_methods_[] = {
+    {"__init__", snk_dyn_accumulate_params0_, 3,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
+        if (py::raised()) return Any(); static_cast<accumulate*>(o)->init_(a[0], a1_, a2_);
+        return Any(); }},
+    {"__iter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<accumulate*>(o)->snk_u_ZuZuiter_Zu(); }},
+    {"__next__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<accumulate*>(o)->snk_u_ZuZunext_Zu(); }},
+};
+static const py::dyn::Param snk_dyn_accumulate_init_[] =
+        {{"iterable", 0, false}, {"func", 0, true}, {"initial", 2, true}};
+static const py::dyn::ClassTable snk_dyn_accumulate_{&accumulate::descriptor,
+        snk_dyn_accumulate_fields_, 4, snk_dyn_accumulate_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<accumulate*>(o)->dyn_attrs_; },
+        snk_dyn_accumulate_init_, 3,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
+        const auto a2_ = (py::dyn::missing(a[2]) ? static_cast<Any>(Any()) : a[2]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<accumulate>(), a[0], a1_, a2_))); }, "accumulate.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<accumulate>};
+static const bool snk_dyn_accumulate_registered_ = py::dyn::register_class(&snk_dyn_accumulate_);
 // the names of class chain for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_chain_fields_[] = {
-    py::dyn::any_field("_snk_items",
-        [](Object* o) -> Any* { return &static_cast<chain*>(o)->_snk_items; }),
+    py::dyn::any_field("_snk_source",
+        [](Object* o) -> Any* { return &static_cast<chain*>(o)->_snk_source; }),
+    py::dyn::any_field("_snk_active",
+        [](Object* o) -> Any* { return &static_cast<chain*>(o)->_snk_active; }),
 };
 static const py::dyn::Param snk_dyn_chain_params0_[] = {{"_dyn_iterables", 3, false}};
-static const py::dyn::Param snk_dyn_chain_params1_[] = {{"iterable", 0, false}};
+static const py::dyn::Param snk_dyn_chain_params1_[] = {{"iterable", 1, false}};
 static const py::dyn::Method snk_dyn_chain_methods_[] = {
     {"__init__", snk_dyn_chain_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
@@ -1417,7 +992,7 @@ static const py::dyn::Method snk_dyn_chain_methods_[] = {
          return static_cast<chain*>(o)->snk_u_ZuZunext_Zu(); }},
 };
 static const py::dyn::Param snk_dyn_chain_init_[] = {{"_dyn_iterables", 3, false}};
-static const py::dyn::ClassTable snk_dyn_chain_{&chain::descriptor, snk_dyn_chain_fields_, 1,
+static const py::dyn::ClassTable snk_dyn_chain_{&chain::descriptor, snk_dyn_chain_fields_, 2,
         snk_dyn_chain_methods_, 4, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<chain*>(o)->dyn_attrs_; }, snk_dyn_chain_init_,
         1, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_tuple(a[0]);
@@ -1426,39 +1001,274 @@ static const py::dyn::ClassTable snk_dyn_chain_{&chain::descriptor, snk_dyn_chai
         "chain.__init__", 0, nullptr, 0, &py::dyn::clone_object<chain>, false,
         &py::dyn::class_itself<chain>};
 static const bool snk_dyn_chain_registered_ = py::dyn::register_class(&snk_dyn_chain_);
-// the names of class _Groups for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Field snk_dyn_Groups_p_fields_[] = {
-    py::dyn::any_field("it", [](Object* o) -> Any* { return &static_cast<Groups_*>(o)->it; }),
-    py::dyn::any_field("key", [](Object* o) -> Any* { return &static_cast<Groups_*>(o)->key; }),
-    py::dyn::any_field("value", [](Object* o) -> Any* { return &static_cast<Groups_*>(o)->value; }),
-    py::dyn::any_field("now", [](Object* o) -> Any* { return &static_cast<Groups_*>(o)->now; }),
-    py::dyn::any_field("target", [](Object* o) -> Any* { return &static_cast<Groups_*>(o)->target;
+// the names of class cycle for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_cycle_fields_[] = {
+    py::dyn::any_field("_snk_it", [](Object* o) -> Any* { return &static_cast<cycle*>(o)->_snk_it;
         }),
-    py::dyn::any_field("same", [](Object* o) -> Any* { return &static_cast<Groups_*>(o)->same; }),
-    py::dyn::any_field("id", [](Object* o) -> Any* { return &static_cast<Groups_*>(o)->id; }),
-    py::dyn::any_field("more", [](Object* o) -> Any* { return &static_cast<Groups_*>(o)->more; }),
+    py::dyn::any_field("_snk_saved",
+        [](Object* o) -> Any* { return &static_cast<cycle*>(o)->_snk_saved; }),
+    py::dyn::any_field("_snk_index",
+        [](Object* o) -> Any* { return &static_cast<cycle*>(o)->_snk_index; }),
 };
-static const py::dyn::Param snk_dyn_Groups_p_params0_[] = {{"it", 0, false}, {"key", 0, false}};
-static const py::dyn::Method snk_dyn_Groups_p_methods_[] = {
-    {"__init__", snk_dyn_Groups_p_params0_, 2,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         static_cast<Groups_*>(o)->init_(a[0], a[1]); return Any(); }},
-    {"advance", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Groups_*>(o)->advance();
+static const py::dyn::Param snk_dyn_cycle_params0_[] = {{"iterable", 1, false}};
+static const py::dyn::Method snk_dyn_cycle_methods_[] = {
+    {"__init__", snk_dyn_cycle_params0_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<cycle*>(o)->init_(a[0]);
         return Any(); }},
-    {"in_group", nullptr, 0,
+    {"__iter__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return static_cast<Groups_*>(o)->in_group(); }},
+         return static_cast<cycle*>(o)->snk_u_ZuZuiter_Zu(); }},
+    {"__next__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<cycle*>(o)->snk_u_ZuZunext_Zu(); }},
 };
-static const py::dyn::Param snk_dyn_Groups_p_init_[] = {{"it", 0, false}, {"key", 0, false}};
-static const py::dyn::ClassTable snk_dyn_Groups_p_{&Groups_::descriptor, snk_dyn_Groups_p_fields_,
-        8, snk_dyn_Groups_p_methods_, 3, nullptr, 0,
-        [](Object* o) -> Any* { return &static_cast<Groups_*>(o)->dyn_attrs_; },
-        snk_dyn_Groups_p_init_, 2,
+static const py::dyn::Param snk_dyn_cycle_init_[] = {{"iterable", 1, false}};
+static const py::dyn::ClassTable snk_dyn_cycle_{&cycle::descriptor, snk_dyn_cycle_fields_, 3,
+        snk_dyn_cycle_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<cycle*>(o)->dyn_attrs_; }, snk_dyn_cycle_init_,
+        1,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(py::init_rooted(py::make<cycle>(), a[0]))); },
+        "cycle.__init__", 0, nullptr, 0, &py::dyn::clone_object<cycle>};
+static const bool snk_dyn_cycle_registered_ = py::dyn::register_class(&snk_dyn_cycle_);
+// the names of class takewhile for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_takewhile_fields_[] = {
+    py::dyn::any_field("_snk_predicate",
+        [](Object* o) -> Any* { return &static_cast<takewhile*>(o)->_snk_predicate; }),
+    py::dyn::any_field("_snk_it",
+        [](Object* o) -> Any* { return &static_cast<takewhile*>(o)->_snk_it; }),
+    py::dyn::any_field("_snk_stop",
+        [](Object* o) -> Any* { return &static_cast<takewhile*>(o)->_snk_stop; }),
+};
+static const py::dyn::Param snk_dyn_takewhile_params0_[] =
+        {{"predicate", 1, false}, {"iterable", 1, false}};
+static const py::dyn::Method snk_dyn_takewhile_methods_[] = {
+    {"__init__", snk_dyn_takewhile_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<takewhile*>(o)->init_(a[0], a[1]); return Any(); }},
+    {"__iter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<takewhile*>(o)->snk_u_ZuZuiter_Zu(); }},
+    {"__next__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<takewhile*>(o)->snk_u_ZuZunext_Zu(); }},
+};
+static const py::dyn::Param snk_dyn_takewhile_init_[] =
+        {{"predicate", 1, false}, {"iterable", 1, false}};
+static const py::dyn::ClassTable snk_dyn_takewhile_{&takewhile::descriptor,
+        snk_dyn_takewhile_fields_, 3, snk_dyn_takewhile_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<takewhile*>(o)->dyn_attrs_; },
+        snk_dyn_takewhile_init_, 2,
         []([[maybe_unused]] const Any* a) -> Any {
          return py::box(static_cast<const Object*>(
-        py::init_rooted(py::make<Groups_>(), a[0], a[1]))); }, "_Groups.__init__", 0, nullptr, 0,
-        &py::dyn::clone_object<Groups_>};
-static const bool snk_dyn_Groups_p_registered_ = py::dyn::register_class(&snk_dyn_Groups_p_);
+        py::init_rooted(py::make<takewhile>(), a[0], a[1]))); }, "takewhile.__init__", 0, nullptr,
+        0, &py::dyn::clone_object<takewhile>};
+static const bool snk_dyn_takewhile_registered_ = py::dyn::register_class(&snk_dyn_takewhile_);
+// the names of class dropwhile for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_dropwhile_fields_[] = {
+    py::dyn::any_field("_snk_predicate",
+        [](Object* o) -> Any* { return &static_cast<dropwhile*>(o)->_snk_predicate; }),
+    py::dyn::any_field("_snk_it",
+        [](Object* o) -> Any* { return &static_cast<dropwhile*>(o)->_snk_it; }),
+    py::dyn::any_field("_snk_start",
+        [](Object* o) -> Any* { return &static_cast<dropwhile*>(o)->_snk_start; }),
+};
+static const py::dyn::Param snk_dyn_dropwhile_params0_[] =
+        {{"predicate", 1, false}, {"iterable", 1, false}};
+static const py::dyn::Method snk_dyn_dropwhile_methods_[] = {
+    {"__init__", snk_dyn_dropwhile_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<dropwhile*>(o)->init_(a[0], a[1]); return Any(); }},
+    {"__iter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<dropwhile*>(o)->snk_u_ZuZuiter_Zu(); }},
+    {"__next__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<dropwhile*>(o)->snk_u_ZuZunext_Zu(); }},
+};
+static const py::dyn::Param snk_dyn_dropwhile_init_[] =
+        {{"predicate", 1, false}, {"iterable", 1, false}};
+static const py::dyn::ClassTable snk_dyn_dropwhile_{&dropwhile::descriptor,
+        snk_dyn_dropwhile_fields_, 3, snk_dyn_dropwhile_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<dropwhile*>(o)->dyn_attrs_; },
+        snk_dyn_dropwhile_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<dropwhile>(), a[0], a[1]))); }, "dropwhile.__init__", 0, nullptr,
+        0, &py::dyn::clone_object<dropwhile>};
+static const bool snk_dyn_dropwhile_registered_ = py::dyn::register_class(&snk_dyn_dropwhile_);
+// the names of class filterfalse for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_filterfalse_fields_[] = {
+    py::dyn::any_field("_snk_function",
+        [](Object* o) -> Any* { return &static_cast<filterfalse*>(o)->_snk_function; }),
+    py::dyn::any_field("_snk_it",
+        [](Object* o) -> Any* { return &static_cast<filterfalse*>(o)->_snk_it; }),
+};
+static const py::dyn::Param snk_dyn_filterfalse_params0_[] =
+        {{"function", 1, false}, {"iterable", 1, false}};
+static const py::dyn::Method snk_dyn_filterfalse_methods_[] = {
+    {"__init__", snk_dyn_filterfalse_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<filterfalse*>(o)->init_(a[0], a[1]); return Any(); }},
+    {"__iter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<filterfalse*>(o)->snk_u_ZuZuiter_Zu(); }},
+    {"__next__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<filterfalse*>(o)->snk_u_ZuZunext_Zu(); }},
+};
+static const py::dyn::Param snk_dyn_filterfalse_init_[] =
+        {{"function", 1, false}, {"iterable", 1, false}};
+static const py::dyn::ClassTable snk_dyn_filterfalse_{&filterfalse::descriptor,
+        snk_dyn_filterfalse_fields_, 2, snk_dyn_filterfalse_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<filterfalse*>(o)->dyn_attrs_; },
+        snk_dyn_filterfalse_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<filterfalse>(), a[0], a[1]))); }, "filterfalse.__init__", 0,
+        nullptr, 0, &py::dyn::clone_object<filterfalse>};
+static const bool snk_dyn_filterfalse_registered_ = py::dyn::register_class(&snk_dyn_filterfalse_);
+// the names of class groupby for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_groupby_fields_[] = {
+    py::dyn::any_field("_snk_it", [](Object* o) -> Any* { return &static_cast<groupby*>(o)->_snk_it;
+        }),
+    py::dyn::any_field("_snk_key",
+        [](Object* o) -> Any* { return &static_cast<groupby*>(o)->_snk_key; }),
+    py::dyn::any_field("_snk_target",
+        [](Object* o) -> Any* { return &static_cast<groupby*>(o)->_snk_target; }),
+    py::dyn::any_field("_snk_now",
+        [](Object* o) -> Any* { return &static_cast<groupby*>(o)->_snk_now; }),
+    py::dyn::any_field("_snk_value",
+        [](Object* o) -> Any* { return &static_cast<groupby*>(o)->_snk_value; }),
+    py::dyn::any_field("_snk_group",
+        [](Object* o) -> Any* { return &static_cast<groupby*>(o)->_snk_group; }),
+};
+static const py::dyn::Param snk_dyn_groupby_params0_[] = {{"iterable", 0, false}, {"key", 0, true}};
+static const py::dyn::Method snk_dyn_groupby_methods_[] = {
+    {"__init__", snk_dyn_groupby_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
+        if (py::raised()) return Any(); static_cast<groupby*>(o)->init_(a[0], a1_); return Any();
+        }},
+    {"__iter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<groupby*>(o)->snk_u_ZuZuiter_Zu(); }},
+    {"_snk_step", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<groupby*>(o)->_snk_step();
+        return Any(); }},
+    {"__next__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<groupby*>(o)->snk_u_ZuZunext_Zu(); }},
+};
+static const py::dyn::Param snk_dyn_groupby_init_[] = {{"iterable", 0, false}, {"key", 0, true}};
+static const py::dyn::ClassTable snk_dyn_groupby_{&groupby::descriptor, snk_dyn_groupby_fields_, 6,
+        snk_dyn_groupby_methods_, 4, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<groupby*>(o)->dyn_attrs_; },
+        snk_dyn_groupby_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<groupby>(), a[0], a1_)));
+        }, "groupby.__init__", 0, nullptr, 0, &py::dyn::clone_object<groupby>};
+static const bool snk_dyn_groupby_registered_ = py::dyn::register_class(&snk_dyn_groupby_);
+// the names of class _grouper for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dynp_grouper_fields_[] = {
+    py::dyn::any_field("_snk_parent",
+        [](Object* o) -> Any* { return &static_cast<_grouper*>(o)->_snk_parent; }),
+    py::dyn::any_field("_snk_target",
+        [](Object* o) -> Any* { return &static_cast<_grouper*>(o)->_snk_target; }),
+};
+static const py::dyn::Param snk_dynp_grouper_params0_[] =
+        {{"parent", 0, false}, {"target", 0, false}};
+static const py::dyn::Method snk_dynp_grouper_methods_[] = {
+    {"__init__", snk_dynp_grouper_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<_grouper*>(o)->init_(a[0], a[1]); return Any(); }},
+    {"__iter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<_grouper*>(o)->snk_u_ZuZuiter_Zu(); }},
+    {"__next__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<_grouper*>(o)->snk_u_ZuZunext_Zu(); }},
+};
+static const py::dyn::Param snk_dynp_grouper_init_[] = {{"parent", 0, false}, {"target", 0, false}};
+static const py::dyn::ClassTable snk_dynp_grouper_{&_grouper::descriptor, snk_dynp_grouper_fields_,
+        2, snk_dynp_grouper_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<_grouper*>(o)->dyn_attrs_; },
+        snk_dynp_grouper_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<_grouper>(), a[0], a[1]))); }, "_grouper.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<_grouper>};
+static const bool snk_dynp_grouper_registered_ = py::dyn::register_class(&snk_dynp_grouper_);
+// the names of class starmap for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_starmap_fields_[] = {
+    py::dyn::any_field("_snk_function",
+        [](Object* o) -> Any* { return &static_cast<starmap*>(o)->_snk_function; }),
+    py::dyn::any_field("_snk_it", [](Object* o) -> Any* { return &static_cast<starmap*>(o)->_snk_it;
+        }),
+};
+static const py::dyn::Param snk_dyn_starmap_params0_[] =
+        {{"function", 1, false}, {"iterable", 1, false}};
+static const py::dyn::Method snk_dyn_starmap_methods_[] = {
+    {"__init__", snk_dyn_starmap_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<starmap*>(o)->init_(a[0], a[1]); return Any(); }},
+    {"__iter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<starmap*>(o)->snk_u_ZuZuiter_Zu(); }},
+    {"__next__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<starmap*>(o)->snk_u_ZuZunext_Zu(); }},
+};
+static const py::dyn::Param snk_dyn_starmap_init_[] =
+        {{"function", 1, false}, {"iterable", 1, false}};
+static const py::dyn::ClassTable snk_dyn_starmap_{&starmap::descriptor, snk_dyn_starmap_fields_, 2,
+        snk_dyn_starmap_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<starmap*>(o)->dyn_attrs_; },
+        snk_dyn_starmap_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<starmap>(), a[0], a[1]))); }, "starmap.__init__", 0, nullptr, 0,
+        &py::dyn::clone_object<starmap>};
+static const bool snk_dyn_starmap_registered_ = py::dyn::register_class(&snk_dyn_starmap_);
+// the names of class zip_longest for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_zip_longest_fields_[] = {
+    py::dyn::any_field("_snk_its",
+        [](Object* o) -> Any* { return &static_cast<zip_longest*>(o)->_snk_its; }),
+    py::dyn::any_field("_snk_live",
+        [](Object* o) -> Any* { return &static_cast<zip_longest*>(o)->_snk_live; }),
+    py::dyn::any_field("_snk_fill",
+        [](Object* o) -> Any* { return &static_cast<zip_longest*>(o)->_snk_fill; }),
+};
+static const py::dyn::Param snk_dyn_zip_longest_params0_[] =
+        {{"_dyn_iterables", 3, false}, {"fillvalue", 2, true}};
+static const py::dyn::Method snk_dyn_zip_longest_methods_[] = {
+    {"__init__", snk_dyn_zip_longest_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_tuple(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
+        if (py::raised()) return Any(); static_cast<zip_longest*>(o)->init_(a0_, a1_); return Any();
+        }},
+    {"__iter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<zip_longest*>(o)->snk_u_ZuZuiter_Zu(); }},
+    {"__next__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<zip_longest*>(o)->snk_u_ZuZunext_Zu(); }},
+};
+static const py::dyn::Param snk_dyn_zip_longest_init_[] =
+        {{"_dyn_iterables", 3, false}, {"fillvalue", 2, true}};
+static const py::dyn::ClassTable snk_dyn_zip_longest_{&zip_longest::descriptor,
+        snk_dyn_zip_longest_fields_, 3, snk_dyn_zip_longest_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<zip_longest*>(o)->dyn_attrs_; },
+        snk_dyn_zip_longest_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_tuple(a[0]);
+        const auto a1_ = (py::dyn::missing(a[1]) ? static_cast<Any>(Any()) : a[1]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<zip_longest>(), a0_, a1_))); }, "zip_longest.__init__", 0, nullptr,
+        0, &py::dyn::clone_object<zip_longest>};
+static const bool snk_dyn_zip_longest_registered_ = py::dyn::register_class(&snk_dyn_zip_longest_);
 
 }  // namespace snk::_dyn_itertools

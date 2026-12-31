@@ -63,7 +63,8 @@ void snk_h_top();
 //         of the module (again after one that raised).
 void snk_h_init();
 
-// L40: mix = [1, "a"] for m in mix:
+// L3: """** of ints with a negative exponent and a SystemExit's code, in a module of which other
+//         names are Anys.""" import sys def p(a, b):
 void snk_h_start();
 
 }  // namespace snk::dynamic_when_run_mixed

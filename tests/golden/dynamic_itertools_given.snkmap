@@ -66,17 +66,29 @@ file itertools.impl.cpp ../../stdlib/itertools.py
 99 46 def _fits(n: int) -> bool:
 101 48 return -sys.maxsize - 1 <= n <= sys.maxsize
 file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
-39 73 def takewhile(predicate, iterable, /):
+43 150 class takewhile:
 file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
-39 75 for element in iterable:
-42 76 if not predicate(element):
-53 77 break
-56 78 yield element
-84 74 """Return successive entries from an iterable as long as the predicate evaluates to true for each entry."""
-86 75 for element in iterable:
-125 0 
-132 12 _missing = object()
-138 0 
+37 153 def __init__(self, predicate, iterable, /):
+41 154 self._snk_predicate = predicate
+43 155 self._snk_it = iter(iterable)
+45 156 self._snk_stop = False
+49 158 def __iter__(self):
+51 159 return self
+55 161 def __next__(self):
+59 162 if not self._snk_stop:
+76 163 for element in self._snk_it:
+81 164 if self._snk_predicate(element):
+84 165 return element
+86 166 self._snk_stop = True
+87 167 break
+93 168 raise StopIteration
+97 0 
+105 15 _missing = object()
+109 78 _nothing = iter(())
+115 0 
+g 161
+g 164
+g 167
 file dynamic_itertools_given.cppm dynamic_itertools_given.py
 27 5 class Bag:
 43 13 class Row:
@@ -118,28 +130,26 @@ f 146 188 31 changed
 190 52 for x in itertools.takewhile(lambda x: True, g):
 f 191 195 52 <lambda>
 198 50 def raising(g):
-203 51 try:
-207 52 for x in itertools.takewhile(lambda x: True, g):
-g 212
-213 52 for x in itertools.takewhile(lambda x: True, g):
-219 53 print(x)
-l 218 222
-l 223 224
-l 204 225
-226 55 print("ValueError", e)
-l 226 227
-f 199 228 50 raising
-231 2 import itertools
-242 27 for v in [[1, 2, 3], (4, 5), "abc", {"a": 1, "b": 2}, range(4), Bag([7, 8]), Row(), 5, None, 1.5]:
-264 28 take(v, 2)
-269 42 changed()
-271 58 raising(bad())
-273 59 raising(bad() if len("a") else None)
-f 232 276 1 <module>
-280 2 import itertools
-g 339
-340 2 import itertools
-g 342
-343 2 import itertools
-g 357
-358 2 import itertools
+204 51 try:
+208 52 for x in itertools.takewhile(lambda x: True, g):
+g 213
+214 52 for x in itertools.takewhile(lambda x: True, g):
+221 53 print(x)
+l 205 224
+225 55 print("ValueError", e)
+l 225 226
+f 199 227 50 raising
+230 2 import itertools
+241 27 for v in [[1, 2, 3], (4, 5), "abc", {"a": 1, "b": 2}, range(4), Bag([7, 8]), Row(), 5, None, 1.5]:
+263 28 take(v, 2)
+268 42 changed()
+270 58 raising(bad())
+272 59 raising(bad() if len("a") else None)
+f 231 275 1 <module>
+279 2 import itertools
+g 338
+339 2 import itertools
+g 341
+342 2 import itertools
+g 356
+357 2 import itertools

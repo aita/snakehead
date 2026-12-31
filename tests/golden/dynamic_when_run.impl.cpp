@@ -16,6 +16,7 @@ module;
 module dynamic_when_run;
 
 import snakehead;
+import _dyn_snakehead_complex;
 
 namespace snk::dynamic_when_run {
 
@@ -110,9 +111,10 @@ void snk_h_top()
             (Int) tmp_1, (Any) held41_5, (Any) snk_u_1, (Int) tmp_2, (Any) held41_6, (Any) held42,
             (Any) held42_2, (Any) held42_3, (Any) held42_4);
 
-    // L41: print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))
+    ::snk::_dyn_snakehead_complex::snk_h_init();  SNK_CHECK_GC(3);
 
-    Any held41 = dynamic_when_run::p(2, -1);  SNK_KEEP(held41); SNK_CHECK_GC(41);
+    // L41: print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))
+    Any held41 = dynamic_when_run::p(2, -1);  SNK_KEEP(held41); SNK_CHECK(41);
 
     Any held41_2 = dynamic_when_run::p(2, 3);  SNK_KEEP(held41_2); SNK_CHECK(41);
 
@@ -156,13 +158,14 @@ void snk_h_init()
     }
 }
 
-// L41: print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))
-//         print(code(a), code(b), code(c), code(d))
+// L3: """** of ints with a negative exponent and a SystemExit's code, whose types are known only
+//         when they run, in a module that nothing else makes dynamic code.""" import sys def p(a,
+//         b):
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_when_run::snk_h_init();  SNK_CHECK(41);
+    dynamic_when_run::snk_h_init();  SNK_CHECK(3);
 }
 
 }  // namespace snk::dynamic_when_run

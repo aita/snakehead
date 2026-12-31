@@ -1,0 +1,18 @@
+snakehead-interface 1
+module dynamic_types_kept (dynamic_types_kept.py)
+imports _dyn_snakehead_complex
+def clamp[T](low: T, x: T, high: T) -> T: may raise RecursionError; noalloc; escapes low, x, high
+def smaller[T, U](a: T, b: U) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes a, b
+def total(row: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, MemoryError, KeyboardInterrupt; may allocate; escapes row
+def scaled(x: Any, by: Any, times: int) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x, by, times
+def same(t: Any) -> Any: noalloc; escapes t
+def grown(xs: list[int]) -> list[int]: may raise TypeError, RecursionError; may allocate; escapes xs
+class Box: heap
+  field w: Any
+  field h: Any
+  field cells: Any
+  def __init__(w: Any, h: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes w, h
+def in_turn(items: Any) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, MemoryError, KeyboardInterrupt; may allocate; escapes items
+def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, MemoryError; may allocate
+def $start() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt, MemoryError; may allocate
+cpp-interface b5366c4cee8e57984bf5678d91083723

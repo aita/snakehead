@@ -353,7 +353,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L0: """Names without hints that have a type beside ones that have none: built-ins of values of
+// L2: """Names without hints that have a type beside ones that have none: built-ins of values of
 //         one type, list comprehensions, tuples that are walked, defaults read from variables. An
 //         int stays an int, a bool a bool, and a tuple the object it is.""" COUNT = 3 RATE = 1.5
 //         PAIR = (1, 2) SHARED = [1] def clamp(low, x, high):

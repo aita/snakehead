@@ -5,18 +5,23 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// itertools for dynamic code: accumulate, chain, compress, count, dropwhile, filterfalse, groupby,
-//         starmap,
+// itertools for dynamic code: accumulate, chain, compress, count, cycle, dropwhile, filterfalse,
+//         groupby, starmap,
 // takewhile and zip_longest over values of any types (compiler/ocaml/src/syntax/twins.ml); the
 //         others are
 // the typed module's, which take Anys as they are.
 //
-// The docstrings and the shape of the loops are from CPython 3.14's Doc/library/itertools.rst and
+// Each is a class, as in CPython: what it is over is asked for its iterator when it is made, and an
+//         exception of it or of a function
+// leaves the object as it was, so that the next next() goes on, where a generator would be over.
+//
+// The docstrings and what each __next__ does are from CPython 3.14's Doc/library/itertools.rst and
 // Modules/itertoolsmodule.c. Copyright (c) 2001 Python Software Foundation; All Rights Reserved.
 //         Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 module;
 
+#include <tuple>
 #include "snakehead/check.hpp"
 
 export module _dyn_itertools;
@@ -26,106 +31,62 @@ import snakehead;
 namespace snk::_dyn_itertools {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Generator, py::Iterator;
+using py::Any, py::Object;
 
 }  // namespace snk::_dyn_itertools
 
 export namespace snk::_dyn_itertools {
 
+// L18: class accumulate:
+// Return series of accumulated sums (or other binary function results).
+struct accumulate : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any _snk_it{};
+    Any _snk_func{};
+    Any _snk_total{};
+    Any _snk_initial{};
+    Any dyn_attrs_{};
+
+    SNK_SMALL void init_(Any iterable, Any func = Any(), Any initial = Any());
+
+    SNK_SMALL Any snk_u_ZuZuiter_Zu();
+
+    Any snk_u_ZuZunext_Zu();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L273: class starmap:
+// Return an iterator whose values are returned from the function evaluated with an argument tuple
+//         taken from the given sequence.
+struct starmap : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any _snk_function{};
+    Any _snk_it{};
+    Any dyn_attrs_{};
+
+    // L276: def __init__(self, function, iterable, /):
+    SNK_SMALL void init_(Any function, Any iterable);
+
+    // L280: def __iter__(self):
+    SNK_SMALL Any snk_u_ZuZuiter_Zu();
+
+    // L283: def __next__(self):
+    SNK_SMALL Any snk_u_ZuZunext_Zu();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
 inline Any _missing{};
-
-// L15: def accumulate(iterable, func=None, *, initial=None):
-// A generator: a state machine on the heap; `state` says where next() resumes.
-struct accumulate final : Generator<Any, Any, Any> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    static constexpr bool handles_exc = false;
-    static constexpr bool holds_exc = true;
-    void close_dropped() override { py::close_generator(this); }
-    Any iterable;
-    Any func;
-    Any initial;
-    Any it;
-    Any total;
-    Any element;
-    Any _dyn_element_24_4;
-    Any tmp_1;
-    Any tmp_2;
-    bool tmp_3;
-    Iterator<Any>* tmp_4 = nullptr;
-    Any value_1;
-    Any tmp_6;
-    Any tmp_5;
-    Iterator<Any>* generator_1 = nullptr;
-    int tstate_1 = 0;
-    BaseException* hexc_1 = nullptr;
-
-    accumulate(Any iterable, Any func = Any(), Any initial = Any());
-
-    // L24: for: the body, to its next yield (false when it ends)
-    bool body_1(Any& out);
-
-    // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Any& out);
-
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
-
-    // The next value into `out`, or false when the generator is finished.
-    bool next(Any& out) override;
-
-    // Lets go of the exceptions it kept, when it has finished.
-    void snk_h_release();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L153: def starmap(function, iterable, /):
-// A generator: a state machine on the heap; `state` says where next() resumes.
-struct starmap final : Generator<Any, Any, Any> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    static constexpr bool handles_exc = false;
-    static constexpr bool holds_exc = true;
-    void close_dropped() override { py::close_generator(this); }
-    Any function;
-    Any iterable;
-    Any args;
-    Any _dyn_args_155_4;
-    Iterator<Any>* tmp_1 = nullptr;
-    Any tmp_2;
-    Any tmp_3;
-    Any tmp_4;
-    Iterator<Any>* generator_1 = nullptr;
-    int tstate_1 = 0;
-    BaseException* hexc_1 = nullptr;
-
-    starmap(Any function, Any iterable);
-
-    // L155: for: the body, to its next yield (false when it ends)
-    bool body_1(Any& out);
-
-    // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Any& out);
-
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
-
-    // The next value into `out`, or false when the generator is finished.
-    bool next(Any& out) override;
-
-    // Lets go of the exceptions it kept, when it has finished.
-    void snk_h_release();
-
-    void trace_fields(py::Tracer& t) const;
-};
+inline Any _nothing{};
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, _missing);
+    py::trace(tracer, _nothing);
 }
 
 // ../../stdlib/_dyn_itertools.py's top, which the initialisation runs.

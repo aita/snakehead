@@ -17,6 +17,7 @@ module dynamic_cpp_functions;
 
 import snakehead;
 import _dyn_builtins;
+import _dyn_snakehead_complex;
 
 namespace snk::dynamic_cpp_functions {
 
@@ -579,7 +580,7 @@ void generators()
             py::dyn::item(t, 1), py::dyn::item(t, 2)};
             }(py::dyn::unpacked(py::dyn::from_iterator(g), 3));  SNK_KEEP(held); SNK_GC();
     auto& [a, b, c3] = held;  SNK_CHECK(79);
-    py::print(a, b, c3);  SNK_CHECK_GC(80);
+    py::print_in_turn(a, b, c3);  SNK_CHECK_GC(80);
     SNK_TRY {
         auto held_2 = py::dyn::as_pair(
                 py::dyn::unpacked(py::dyn::from_iterator(py::make<dynamic_cpp_functions::evens>(8)),
@@ -622,7 +623,8 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_cpp_functions::values();  SNK_CHECK_GC(98);
+    ::snk::_dyn_snakehead_complex::snk_h_init();  SNK_CHECK_GC(7);
+    dynamic_cpp_functions::values();  SNK_CHECK(98);
     dynamic_cpp_functions::keys();  SNK_CHECK(99);
     dynamic_cpp_functions::generators();  SNK_CHECK(100);
 }
@@ -642,12 +644,12 @@ void snk_h_init()
     }
 }
 
-// L0: from collections.abc import Iterator def power(base, exp=2, *, scale=1):
+// L7: from collections.abc import Iterator def power(base, exp=2, *, scale=1):
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_cpp_functions::snk_h_init();  SNK_CHECK(0);
+    dynamic_cpp_functions::snk_h_init();  SNK_CHECK(7);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

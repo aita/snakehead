@@ -54,8 +54,9 @@ void snk_h_top();
 //         module (again after one that raised).
 void snk_h_init();
 
-// L41: print(p(2, -1), p(2, 3), ip(2, -2), ip(3, 2), pow(2, int("-3")), pow(2, int("3")))
-//         print(code(a), code(b), code(c), code(d))
+// L3: """** of ints with a negative exponent and a SystemExit's code, whose types are known only
+//         when they run, in a module that nothing else makes dynamic code.""" import sys def p(a,
+//         b):
 void snk_h_start();
 
 }  // namespace snk::dynamic_when_run

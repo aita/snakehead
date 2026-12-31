@@ -59,37 +59,60 @@ file itertools.impl.cpp ../../stdlib/itertools.py
 98 46 def _fits(n: int) -> bool:
 100 48 return -sys.maxsize - 1 <= n <= sys.maxsize
 file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
-39 29 class chain:
-64 52 def _chained(iterables):
-114 58 def count(start=0, step=1):
+46 45 class chain:
+66 85 class count:
 file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
-39 53 for it in iterables:
-41 54 for element in it:
-74 55 yield element
-102 53 for it in iterables:
-159 59 """Return a count object whose .__next__() method returns consecutive values."""
-160 60 n = start
-161 61 while True:
-163 62 yield n
-169 63 n += step
-196 35 def __init__(self, *iterables):
-201 36 self._snk_items = _chained(iterables)
-206 39 def from_iterable(iterable):
-211 40 """Alternative chain() constructor taking a single iterable argument that evaluates lazily."""
-212 41 c = chain()
-213 42 c._snk_items = _chained(iterable)
-219 43 return c
-223 45 def __iter__(self):
-225 46 return self
-229 48 def __next__(self):
-234 49 return next(self._snk_items)
-239 0 
-246 12 _missing = object()
-252 0 
+37 88 def __init__(self, start=0, step=1):
+43 89 if not _number(start) or not _number(step):
+53 90 raise TypeError("a number is required")
+55 91 self._snk_now = start
+56 92 self._snk_step = step
+60 94 def __iter__(self):
+62 95 return self
+66 97 def __next__(self):
+70 98 now = self._snk_now
+73 99 self._snk_now = now + self._snk_step
+75 100 return now
+79 102 def __repr__(self):
+87 103 if isinstance(self._snk_step, int) and self._snk_step == 1:
+92 104 return f"count({self._snk_now!r})"
+98 105 return f"count({self._snk_now!r}, {self._snk_step!r})"
+106 51 def __init__(self, *iterables):
+112 52 self._snk_source = iter(iterables)
+114 53 self._snk_active = None
+118 56 def from_iterable(iterable, /):
+123 57 """Alternative chain() constructor taking a single iterable argument that evaluates lazily."""
+125 58 c = chain()
+128 59 c._snk_source = iter(iterable)
+133 60 return c
+137 62 def __iter__(self):
+139 63 return self
+143 65 def __next__(self):
+147 66 while True:
+153 67 active = self._snk_active
+154 68 if active is None:
+155 69 source = self._snk_source
+156 70 self._snk_source = _nothing   # (an error of the iterables' own ends it)
+158 71 self._snk_active = active = iter(next(source))
+162 72 self._snk_source = source
+167 73 for element in active:
+170 74 return element
+173 75 self._snk_active = None
+176 66 while True:
+184 81 def _number(x):
+190 82 return not (x is None or isinstance(x, (str, bytes, bytearray, list, tuple, dict, set, frozenset)))
+245 0 
+253 15 _missing = object()
+257 78 _nothing = iter(())
+263 0 
+g 319
+g 323
 g 326
-g 330
-g 333
-g 336
+g 329
+g 352
+g 358
+g 361
+g 364
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
 48 54 def sqrt(x: float, /) -> float:
@@ -122,27 +145,27 @@ l 57 61
 file dynamic_library_names.cppm dynamic_library_names.py
 33 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
 file dynamic_library_names.impl.cpp dynamic_library_names.py
-32 14 def first(n):
+31 14 def first(n):
 38 15 return list(islice(icount(3), n))
-f 33 47 14 first
-49 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
-f 50 56 19 <lambda>
-59 3 import functools
-68 4 import itertools
-69 5 import math
-70 10 fold = functools.reduce
-71 0 
-73 11 root = math.sqrt
-g 79
-80 11 root = math.sqrt
-85 18 print(first(4), list(islice([1, 2, 3, 4, 5], 1, None, 2)), list(islice("abcdef", 2)))
-l 95 101
-l 102 103
-l 113 119
-l 120 121
-124 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
-g 135
-136 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
-142 20 print(list(itertools.islice(itertools.count(1), 2)))
-f 60 154 1 <module>
-158 3 import functools
+f 32 49 14 first
+51 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
+f 52 58 19 <lambda>
+61 3 import functools
+71 4 import itertools
+72 5 import math
+73 10 fold = functools.reduce
+74 0 
+76 11 root = math.sqrt
+g 82
+83 11 root = math.sqrt
+88 18 print(first(4), list(islice([1, 2, 3, 4, 5], 1, None, 2)), list(islice("abcdef", 2)))
+l 98 104
+l 105 106
+l 116 122
+l 123 124
+127 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
+g 139
+140 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
+146 20 print(list(itertools.islice(itertools.count(1), 2)))
+f 62 160 1 <module>
+164 3 import functools

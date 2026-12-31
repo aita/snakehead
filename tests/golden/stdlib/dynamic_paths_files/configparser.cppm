@@ -26,7 +26,6 @@
 module;
 
 #include <cstdint>
-#include <string_view>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -40,8 +39,8 @@ import re;
 namespace snk::configparser {
 
 namespace py = snakehead;
-using py::Exception, py::Generator, py::Int, py::Iterator, py::Object, py::Optional, py::dict,
-        py::list, py::str, py::tuple_of;
+using py::Any, py::Exception, py::Generator, py::Int, py::Iterator, py::Object, py::Optional,
+        py::dict, py::list, py::str, py::tuple_of;
 
 }  // namespace snk::configparser
 
@@ -56,30 +55,39 @@ namespace snk::configparser {
 
 str _option_pattern(str delim, bool no_value);
 
+// L35: class _NotGiven:
+// An argument not given.
+struct NotGiven_ : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+
+    void trace_fields(py::Tracer&) const;
+};
+
 }  // namespace snk::configparser
 
 export namespace snk::configparser {
 
-// L39: class Error(Exception):
+// L43: class Error(Exception):
 // Base class for ConfigParser exceptions.
 struct Error : Exception {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     str message{};
 
-    // L42: def __init__(self, msg: str = "") -> None:
+    // L46: def __init__(self, msg: str = "") -> None:
     SNK_SMALL void init_(str msg = "");
 
-    // L46: def __str__(self) -> str:
+    // L50: def __str__(self) -> str:
     SNK_SMALL str str_();
 
-    // L49: def __repr__(self) -> str:
+    // L53: def __repr__(self) -> str:
     SNK_SMALL str repr_();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L53: class NoSectionError(Error):
+// L57: class NoSectionError(Error):
 // Raised when no section matches a requested option.
 struct NoSectionError : Error {
     static const py::GcType gc_type;
@@ -87,13 +95,13 @@ struct NoSectionError : Error {
     str section{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
-    // L56: def __init__(self, section: str) -> None:
+    // L60: def __init__(self, section: str) -> None:
     SNK_SMALL void init_(str section);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L61: class DuplicateSectionError(Error):
+// L65: class DuplicateSectionError(Error):
 // Raised when a section is repeated in an input source.
 struct DuplicateSectionError : Error {
     static const py::GcType gc_type;
@@ -103,7 +111,7 @@ struct DuplicateSectionError : Error {
     Optional<Int> lineno{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
-    // L64: def __init__(self, section: str, source: str | None = None, lineno: int | None = None)
+    // L68: def __init__(self, section: str, source: str | None = None, lineno: int | None = None)
     //         -> None:
     void init_(str section, Optional<str> source = Optional<str>{py::nothing},
             Optional<Int> lineno = Optional<Int>{py::nothing});
@@ -111,7 +119,7 @@ struct DuplicateSectionError : Error {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L76: class DuplicateOptionError(Error):
+// L80: class DuplicateOptionError(Error):
 // Raised by strict parsers when an option is repeated in an input source.
 struct DuplicateOptionError : Error {
     static const py::GcType gc_type;
@@ -122,7 +130,7 @@ struct DuplicateOptionError : Error {
     Optional<Int> lineno{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
-    // L79: def __init__(self, section: str, option: str, source: str | None = None, lineno: int |
+    // L83: def __init__(self, section: str, option: str, source: str | None = None, lineno: int |
     //         None = None) -> None:
     void init_(str section, str option, Optional<str> source = Optional<str>{py::nothing},
             Optional<Int> lineno = Optional<Int>{py::nothing});
@@ -130,7 +138,7 @@ struct DuplicateOptionError : Error {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L92: class NoOptionError(Error):
+// L96: class NoOptionError(Error):
 // A requested option was not found.
 struct NoOptionError : Error {
     static const py::GcType gc_type;
@@ -139,13 +147,13 @@ struct NoOptionError : Error {
     str section{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
-    // L95: def __init__(self, option: str, section: str) -> None:
+    // L99: def __init__(self, option: str, section: str) -> None:
     SNK_SMALL void init_(str option, str section);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L134: class ParsingError(Error):
+// L138: class ParsingError(Error):
 // Raised when a configuration file does not follow legal syntax.
 struct ParsingError : Error {
     static const py::GcType gc_type;
@@ -154,19 +162,19 @@ struct ParsingError : Error {
     list<std::pair<Int, str>> errors{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
-    // L137: def __init__(self, source: str, lineno: int | None = None, line: str = "") -> None:
+    // L141: def __init__(self, source: str, lineno: int | None = None, line: str = "") -> None:
     void init_(str source, Optional<Int> lineno = Optional<Int>{py::nothing}, str line = "");
 
-    // L144: def append(self, lineno: int, line: str) -> None:
+    // L148: def append(self, lineno: int, line: str) -> None:
     SNK_SMALL void append(Int lineno, str line);
 
-    // L148: def combine(self, others: "list[ParsingError]") -> "ParsingError":
+    // L152: def combine(self, others: "list[ParsingError]") -> "ParsingError":
     ParsingError* combine(list<ParsingError*> others);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L155: class MissingSectionHeaderError(ParsingError):
+// L159: class MissingSectionHeaderError(ParsingError):
 // Raised when a key-value pair is found before any section header.
 struct MissingSectionHeaderError : ParsingError {
     static const py::GcType gc_type;
@@ -175,13 +183,13 @@ struct MissingSectionHeaderError : ParsingError {
     str line{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
-    // L158: def __init__(self, filename: str, lineno: int, line: str) -> None:
+    // L162: def __init__(self, filename: str, lineno: int, line: str) -> None:
     SNK_SMALL void init_(str filename, Int lineno, str line);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L165: class MultilineContinuationError(ParsingError):
+// L169: class MultilineContinuationError(ParsingError):
 // Raised when a key without value is followed by continuation line
 struct MultilineContinuationError : ParsingError {
     static const py::GcType gc_type;
@@ -190,13 +198,13 @@ struct MultilineContinuationError : ParsingError {
     str line{};
     std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
-    // L168: def __init__(self, filename: str, lineno: int, line: str) -> None:
+    // L172: def __init__(self, filename: str, lineno: int, line: str) -> None:
     SNK_SMALL void init_(str filename, Int lineno, str line);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L175: class InvalidWriteError(Error):
+// L179: class InvalidWriteError(Error):
 // Raised when attempting to write data that the parser would read back differently.
 struct InvalidWriteError : Error {
     static const py::GcType gc_type;
@@ -205,26 +213,26 @@ struct InvalidWriteError : Error {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L181: class Interpolation:
+// L185: class Interpolation:
 // Dummy interpolation that passes the value through with no changes.
 struct Interpolation : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    // L184: def before_get(self, parser: "RawConfigParser", section: str, option: str, value: str,
+    // L188: def before_get(self, parser: "RawConfigParser", section: str, option: str, value: str,
     //         defaults: "list[dict[str, str | None]]") -> str:
     SNK_SMALL str before_get(RawConfigParser* parser, str section, str option, str value,
             list<dict<str, Optional<str>>> defaults);
 
-    // L188: def before_set(self, parser: "RawConfigParser", section: str, option: str, value: str)
+    // L192: def before_set(self, parser: "RawConfigParser", section: str, option: str, value: str)
     //         -> str:
     SNK_SMALL str before_set(RawConfigParser* parser, str section, str option, str value);
 
-    // L191: def before_read(self, parser: "RawConfigParser", section: str, option: str, value: str)
+    // L195: def before_read(self, parser: "RawConfigParser", section: str, option: str, value: str)
     //         -> str:
     SNK_SMALL str before_read(RawConfigParser* parser, str section, str option, str value);
 
-    // L194: def before_write(self, parser: "RawConfigParser", section: str, option: str, value:
+    // L198: def before_write(self, parser: "RawConfigParser", section: str, option: str, value:
     //         str) -> str:
     SNK_SMALL str before_write(RawConfigParser* parser, str section, str option, str value);
 
@@ -235,7 +243,7 @@ struct Interpolation : Object {
 
 namespace snk::configparser {
 
-// L333: class _Unset(Interpolation):
+// L337: class _Unset(Interpolation):
 // the interpolation= of a parser that was not given one
 struct Unset_ : Interpolation {
     static const py::GcType gc_type;
@@ -248,7 +256,7 @@ struct Unset_ : Interpolation {
 
 export namespace snk::configparser {
 
-// L359: class SectionProxy:
+// L363: class SectionProxy:
 // A proxy for a single section from a parser.
 struct SectionProxy : Object {
     static const py::GcType gc_type;
@@ -284,26 +292,22 @@ struct SectionProxy : Object {
 
     SNK_SMALL str name();
 
-    SNK_SMALL Optional<str> get(str option, Optional<str> fallback = Optional<str>{py::nothing},
-            bool raw = false, Optional<dict<str, str>> vars =
-            Optional<dict<str, str>>{py::nothing});
-
-    SNK_SMALL Optional<Int> getint(str option, Optional<Int> fallback = Optional<Int>{py::nothing},
-            bool raw = false, Optional<dict<str, str>> vars =
-            Optional<dict<str, str>>{py::nothing});
-
-    SNK_SMALL Optional<double> getfloat(str option,
-            Optional<double> fallback = Optional<double>{py::nothing}, bool raw = false,
+    Any get(str option, Any fallback = Any(), bool raw = false,
             Optional<dict<str, str>> vars = Optional<dict<str, str>>{py::nothing});
 
-    SNK_SMALL Optional<bool> getboolean(str option,
-            Optional<bool> fallback = Optional<bool>{py::nothing}, bool raw = false,
+    Any getint(str option, Any fallback = Any(), bool raw = false,
+            Optional<dict<str, str>> vars = Optional<dict<str, str>>{py::nothing});
+
+    Any getfloat(str option, Any fallback = Any(), bool raw = false,
+            Optional<dict<str, str>> vars = Optional<dict<str, str>>{py::nothing});
+
+    Any getboolean(str option, Any fallback = Any(), bool raw = false,
             Optional<dict<str, str>> vars = Optional<dict<str, str>>{py::nothing});
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L464: class RawConfigParser:
+// L478: class RawConfigParser:
 // ConfigParser that does not do interpolation.
 struct RawConfigParser : Object {
     static const py::GcType gc_type;
@@ -360,22 +364,21 @@ struct RawConfigParser : Object {
 
     str _raw(str section, str option, str fallback);
 
-    Optional<str> get(str section, str option, bool raw, Optional<dict<str, str>> vars,
-            Optional<str> fallback);
+    SNK_SMALL Any get(str section, str option, bool raw, Optional<dict<str, str>> vars,
+            Any fallback);
 
-    SNK_SMALL Optional<Int> getint(str section, str option, bool raw = false,
-            Optional<dict<str, str>> vars = Optional<dict<str, str>>{py::nothing},
-            Optional<Int> fallback = Optional<Int>{py::nothing});
+    str _value(str section, str option, bool raw, Optional<dict<str, str>> vars);
+
+    SNK_SMALL Any getint(str section, str option, bool raw, Optional<dict<str, str>> vars,
+            Any fallback);
 
     bool _missing(str section, str option, Optional<dict<str, str>> vars);
 
-    SNK_SMALL double getfloat(str section, str option, bool raw = false,
-            Optional<dict<str, str>> vars = Optional<dict<str, str>>{py::nothing},
-            Optional<double> fallback = Optional<double>{py::nothing});
+    SNK_SMALL Any getfloat(str section, str option, bool raw, Optional<dict<str, str>> vars,
+            Any fallback);
 
-    SNK_SMALL bool getboolean(str section, str option, bool raw = false,
-            Optional<dict<str, str>> vars = Optional<dict<str, str>>{py::nothing},
-            Optional<bool> fallback = Optional<bool>{py::nothing});
+    SNK_SMALL Any getboolean(str section, str option, bool raw, Optional<dict<str, str>> vars,
+            Any fallback);
 
     list<std::pair<str, str>> items(str section, bool raw = false,
             Optional<dict<str, str>> vars = Optional<dict<str, str>>{py::nothing});
@@ -427,7 +430,7 @@ struct RawConfigParser : Object {
 
 inline str DEFAULTSECT{};
 inline Int MAX_INTERPOLATION_DEPTH{};
-inline str UNSET_{};
+inline NotGiven_* UNSET_{};
 inline Int MAXSIZE_{};
 inline ::snk::re::Pattern<str>* PERCENT_KEY_{};
 inline ::snk::re::Pattern<str>* DOLLAR_KEY_{};
@@ -436,10 +439,12 @@ inline str SECT_{};
 inline ::snk::re::Pattern<str>* NONSPACE_{};
 inline str snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_default_section{};
 inline Interpolation* snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_interpolation{};
-inline Optional<str> snk_h_default_RawConfigParserZd_getZd_fallback =
-        Optional<str>{std::monostate{}};
+inline Any snk_h_default_RawConfigParserZd_getZd_fallback{};
+inline Any snk_h_default_RawConfigParserZd_getintZd_fallback{};
+inline Any snk_h_default_RawConfigParserZd_getfloatZd_fallback{};
+inline Any snk_h_default_RawConfigParserZd_getbooleanZd_fallback{};
 
-// L392: def __iter__(self) -> Iterator[str]:
+// L396: def __iter__(self) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct SectionProxy_ZuZuiter_Zu final : Generator<str, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -467,7 +472,7 @@ struct SectionProxy_ZuZuiter_Zu final : Generator<str, py::NoneType, py::NoneTyp
     void trace_fields(py::Tracer& t) const;
 };
 
-// L396: def keys(self) -> Iterator[str]:
+// L400: def keys(self) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct SectionProxy_keys final : Generator<str, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -495,7 +500,7 @@ struct SectionProxy_keys final : Generator<str, py::NoneType, py::NoneType> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L400: def values(self) -> Iterator[str]:
+// L404: def values(self) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct SectionProxy_values final : Generator<str, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -524,7 +529,7 @@ struct SectionProxy_values final : Generator<str, py::NoneType, py::NoneType> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L404: def items(self) -> Iterator[tuple[str, str]]:
+// L408: def items(self) -> Iterator[tuple[str, str]]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct SectionProxy_items final : Generator<std::pair<str, str>, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -553,7 +558,7 @@ struct SectionProxy_items final : Generator<std::pair<str, str>, py::NoneType, p
     void trace_fields(py::Tracer& t) const;
 };
 
-// L820: def __iter__(self) -> Iterator[str]:
+// L852: def __iter__(self) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct RawConfigParser_ZuZuiter_Zu final : Generator<str, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -580,7 +585,7 @@ struct RawConfigParser_ZuZuiter_Zu final : Generator<str, py::NoneType, py::None
     void trace_fields(py::Tracer& t) const;
 };
 
-// L825: def keys(self) -> Iterator[str]:
+// L857: def keys(self) -> Iterator[str]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct RawConfigParser_keys final : Generator<str, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -606,7 +611,7 @@ struct RawConfigParser_keys final : Generator<str, py::NoneType, py::NoneType> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L829: def values(self) -> Iterator[SectionProxy]:
+// L861: def values(self) -> Iterator[SectionProxy]:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct RawConfigParser_values final : Generator<SectionProxy*, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
@@ -637,7 +642,7 @@ struct RawConfigParser_values final : Generator<SectionProxy*, py::NoneType, py:
 
 namespace snk::configparser {
 
-// L349: def _option_pattern(delim: str, no_value: bool) -> str:
+// L353: def _option_pattern(delim: str, no_value: bool) -> str:
 SNK_SMALL str _option_pattern(str delim, bool no_value);
 
 }  // namespace snk::configparser
@@ -659,6 +664,9 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_default_section);
     py::trace(tracer, snk_h_default_RawConfigParserZd_ZuZuinit_ZuZd_interpolation);
     py::trace(tracer, snk_h_default_RawConfigParserZd_getZd_fallback);
+    py::trace(tracer, snk_h_default_RawConfigParserZd_getintZd_fallback);
+    py::trace(tracer, snk_h_default_RawConfigParserZd_getfloatZd_fallback);
+    py::trace(tracer, snk_h_default_RawConfigParserZd_getbooleanZd_fallback);
 }
 
 // ../../stdlib/configparser.py's top, which the initialisation runs.

@@ -14,6 +14,7 @@ module;
 module dynamic_float_power_args;
 
 import snakehead;
+import _dyn_snakehead_complex;
 import errno_;
 
 namespace snk::dynamic_float_power_args {
@@ -26,7 +27,9 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::errno_::snk_h_init();  SNK_CHECK_GC(4);
+    ::snk::_dyn_snakehead_complex::snk_h_init();  SNK_CHECK_GC(2);
+
+    ::snk::errno_::snk_h_init();  SNK_CHECK(4);
 
     dynamic_float_power_args::power<double>(2.0, 0.5);  SNK_CHECK(14);
     dynamic_float_power_args::power<double>(2.0, 1e9);  SNK_CHECK(15);
@@ -49,12 +52,13 @@ void snk_h_init()
     }
 }
 
-// L4: import errno def power(x, y):
+// L2: """The OverflowError of a float power out of range has two args, the errno and the system's
+//         text of it.""" import errno def power(x, y):
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_float_power_args::snk_h_init();  SNK_CHECK(4);
+    dynamic_float_power_args::snk_h_init();  SNK_CHECK(2);
 }
 
 }  // namespace snk::dynamic_float_power_args

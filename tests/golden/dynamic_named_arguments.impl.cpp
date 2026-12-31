@@ -16,6 +16,7 @@ module;
 module dynamic_named_arguments;
 
 import snakehead;
+import _dyn_snakehead_complex;
 
 namespace snk::dynamic_named_arguments {
 
@@ -168,9 +169,10 @@ void snk_h_top()
             (Any) held24_4, (Any) held24_5, (Any) held25, (Any) held25_2, (Any) held25_3,
             (Any) held25_4);
 
+    ::snk::_dyn_snakehead_complex::snk_h_init();  SNK_CHECK_GC(2);
+
     // L20: print(list(enumerate(iterable="ab")), list(enumerate(iterable=[1], start=5)),
     //         list(enumerate(start=2, iterable=(3,))), list(enumerate("x", start=9)))
-
     Any tmp_1 = py::dyn::run(py::dyn::Op(49), "enumerate/iterable", {py::box(str("ab"))});
             SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
     Any held20 = py::dyn::run(py::dyn::Op(49), "list", {tmp_1});
@@ -301,23 +303,12 @@ void snk_h_init()
     }
 }
 
-// L20: print(list(enumerate(iterable="ab")), list(enumerate(iterable=[1], start=5)),
-//         list(enumerate(start=2, iterable=(3,))), list(enumerate("x", start=9))) print(pow(2,
-//         exp=3), pow(base=2, exp=5), pow(2, 10, mod=7), pow(mod=5, exp=3, base=2), pow(3, exp=-1,
-//         mod=7), pow(2, 3, mod=None)) print(round(number=2.567), round(number=2.567, ndigits=1),
-//         round(2.567, ndigits=2), round(ndigits=None, number=2.5), round(1234, ndigits=-2))
-//         print(round(number=Whole()), round(Whole(), ndigits=None), round(number=Whole(),
-//         ndigits=3), pow(Whole(), exp=1), pow(base=Whole(), exp=1, mod=2)) print(attempt(lambda:
-//         pow(2, base=3)), attempt(lambda: pow(exp=3)), attempt(lambda: pow(2, 3, power=4)),
-//         attempt(lambda: round(ndigits=1)), attempt(lambda: round(1, number=2)))
-//         print(attempt(lambda: list(enumerate(start=1))), attempt(lambda: list(enumerate([1],
-//         iterable=[2]))), attempt(lambda: list(enumerate([1], 2, start=3))), attempt(lambda:
-//         pow(1, 2, 3, 4)))
+// L2: """enumerate(), pow() and round() with their arguments given by name.""" def attempt(f):
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_named_arguments::snk_h_init();  SNK_CHECK(20);
+    dynamic_named_arguments::snk_h_init();  SNK_CHECK(2);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----

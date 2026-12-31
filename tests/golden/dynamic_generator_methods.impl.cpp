@@ -766,9 +766,10 @@ void main()
     static constinit const py::dyn::Site site_close_1{"close"};
     static constinit const py::dyn::Site site_close_2{"close"};
     static constinit const py::dyn::Site site_close_3{"close"};
+    static constinit const py::dyn::Site site_close_4{"close"};
     static constinit const py::dyn::Site site_throw_9{"throw"};
     static constinit const py::dyn::Site site_throw_10{"throw"};
-    static constinit const py::dyn::Site site_close_4{"close"};
+    static constinit const py::dyn::Site site_close_5{"close"};
     static constinit const py::dyn::Site site_throw_11{"throw"};
     static constinit const py::dyn::Site site_throw_12{"throw"};
     static constinit const py::dyn::Site site_send_1{"send"};
@@ -777,7 +778,7 @@ void main()
     static constinit const py::dyn::Site site_throw_15{"throw"};
     static constinit const py::dyn::Site site_throw_16{"throw"};
     static constinit const py::dyn::Site site_throw_17{"throw"};
-    static constinit const py::dyn::Site site_close_5{"close"};
+    static constinit const py::dyn::Site site_close_6{"close"};
     Any c = py::dyn::unbound();
     Any o = py::dyn::unbound();
     Any k = py::dyn::unbound();
@@ -845,12 +846,13 @@ void main()
     // L65: print(list(c))
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "list", {c});  SNK_KEEP(tmp_5); SNK_CHECK_GC(65);
     py::print(tmp_5);  SNK_CHECK_GC(65);
-    py::close_by_hand(py::make<dynamic_generator_methods::cleanup>("not started"));
-            SNK_CHECK_GC(66);
+    py::dyn::callmethod(site_close_3,
+            py::dyn::from_generator(py::make<dynamic_generator_methods::cleanup>("not started")),
+            {});  SNK_CHECK_GC(66);
     o = py::dyn::from_generator(py::make<dynamic_generator_methods::outer>());
             SNK_KEEP(o); SNK_GC();
     py::dyn::run(py::dyn::Op(42), "", {o});  SNK_CHECK_GC(68);
-    py::dyn::callmethod(site_close_3, o, {});  SNK_CHECK(69);
+    py::dyn::callmethod(site_close_4, o, {});  SNK_CHECK(69);
     o = py::dyn::from_generator(py::make<dynamic_generator_methods::outer>());
             SNK_KEEP(o); SNK_GC();
     py::dyn::run(py::dyn::Op(42), "", {o});  SNK_CHECK_GC(71);
@@ -871,7 +873,7 @@ void main()
     Iterator<Int>* a = py::make<dynamic_generator_methods::answers>();  SNK_KEEP(a);
     py::next_or_stop(a);  SNK_CHECK_GC(77);
     SNK_TRY {
-        py::dyn::callmethod(site_close_4, py::dyn::from_iterator(a), {});  SNK_CHECK_GC(79);
+        py::dyn::callmethod(site_close_5, py::dyn::from_iterator(a), {});  SNK_CHECK_GC(79);
     } SNK_EXCEPT(RuntimeError, e) {
         // L81: print(e)
         str tmp_7 = py::exception_str(e);  SNK_KEEP(tmp_7); SNK_CHECK_GC(81);
@@ -951,7 +953,7 @@ void main()
     // L107: print(next(expr))
     Any tmp_16 = py::dyn::run(py::dyn::Op(42), "", {expr});  SNK_KEEP(tmp_16); SNK_CHECK_GC(107);
     py::print(tmp_16);  SNK_CHECK_GC(107);
-    py::dyn::callmethod(site_close_5, expr, {});  SNK_CHECK(108);
+    py::dyn::callmethod(site_close_6, expr, {});  SNK_CHECK(108);
     // L109: print(list(expr))
     Any tmp_17 = py::dyn::run(py::dyn::Op(49), "list", {expr});
             SNK_KEEP(tmp_17); SNK_DROP(_genexpr_106_11, a, c, expr, g, genexpr_106_11, h, k);

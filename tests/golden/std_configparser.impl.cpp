@@ -24,8 +24,8 @@ import snakehead_files;
 namespace snk::std_configparser {
 
 namespace py = snakehead;
-using py::Exception, py::Int, py::KeyError, py::Optional, py::ValueError, py::dict, py::list,
-        py::str, py::tuple_of;
+using py::Any, py::Exception, py::Int, py::KeyError, py::Optional, py::ValueError, py::dict,
+        py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "std_configparser.py";
 
@@ -43,10 +43,12 @@ void basics()
             (list<str>) comp, (str) elt,
             (::snk::configparser::RawConfigParser_ZuZuiter_Zu*) RawConfigParser_iter_1,
             (::snk::configparser::SectionProxy*) s, (str) print_arg1, (str) print_arg2,
-            (str) print_arg3, (str) print_arg4, (str) print_arg5, (str) print_arg6, (str) tmp_1,
-            (Int) tmp_2, (Optional<Int>) getint_2, (Int) tmp_3, (Optional<str>) get_2, (str) tmp_4,
-            (str) tmp_5, (str) tmp_6, (Int) tmp_7, (str) tmp_8, (str) tmp_9, (list<str>) options_1,
-            (std::pair<str, str>) item46_8,
+            (str) print_arg3, (str) print_arg4, (str) _getitem_1, (str) print_arg5,
+            (str) print_arg6, (Any) get_1, (str) tmp_1, (Any) getint_1, (Int) tmp_2,
+            (Any) getboolean_1, (Any) getint_2, (Any) tmp_4, (Optional<Int>) tmp_5, (Any) getint_3,
+            (Int) tmp_6, (Any) get_2, (Any) tmp_7, (Optional<str>) tmp_8, (Any) get_3, (str) tmp_9,
+            (Any) get_4, (str) tmp_11, (Any) get_5, (str) tmp_12, (Any) getint_4, (Int) tmp_13,
+            (str) tmp_14, (str) tmp_15, (list<str>) options_1, (std::pair<str, str>) item46_8,
             (::snk::configparser::SectionProxy_items*) SectionProxy_items_1,
             (py::shadow::ErasedWide) held, (list<str>) comp_2, (str) k_2,
             (::snk::configparser::SectionProxy_ZuZuiter_Zu*) SectionProxy_iter_1, (Int) _len_1,
@@ -77,8 +79,8 @@ void basics()
     while (RawConfigParser_iter_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(37);
         comp.append(elt);
     }
-            SNK_DROP(RawConfigParser_iter_1, elt); SNK_CHECK(37);
-    py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, comp);  SNK_DROP(comp, snk_u); SNK_CHECK_GC(37);
+            SNK_KEEP(elt); SNK_CHECK(37);
+    py::print(snk_u, snk_u_1, snk_u_2, snk_u_3, comp);  SNK_CHECK_GC(37);
     ::snk::configparser::SectionProxy* s = c->snk_u_ZuZugetitem_Zu("server");
             SNK_KEEP(s); SNK_CHECK(38);
     // L39: print(s, s["host"], s["HOST"], s["url"], s["path"], repr(s["multi"]), s.name)
@@ -86,70 +88,84 @@ void basics()
     str print_arg2 = s->snk_u_ZuZugetitem_Zu("HOST");  SNK_KEEP(print_arg2); SNK_CHECK(39);
     str print_arg3 = s->snk_u_ZuZugetitem_Zu("url");  SNK_KEEP(print_arg3); SNK_CHECK(39);
     str print_arg4 = s->snk_u_ZuZugetitem_Zu("path");  SNK_KEEP(print_arg4); SNK_CHECK(39);
-    str _getitem_1 = s->snk_u_ZuZugetitem_Zu("multi");  SNK_CHECK(39);
+    str _getitem_1 = s->snk_u_ZuZugetitem_Zu("multi");  SNK_KEEP(_getitem_1); SNK_CHECK(39);
     str print_arg5 = py::repr(_getitem_1);  SNK_KEEP(print_arg5); SNK_GC();
     str print_arg6 = s->name();  SNK_KEEP(print_arg6);
     py::print(py::text_of(s), print_arg1, print_arg2, print_arg3, print_arg4, print_arg5,
-            print_arg6);
-            SNK_DROP(print_arg1, print_arg2, print_arg3, print_arg4, print_arg5, print_arg6);
-            SNK_CHECK_GC(39);
+            print_arg6);  SNK_CHECK_GC(39);
     // L40: print(c.get("server", "port"), c.getint("server", "port") + 1, c.getboolean("server",
     //         "debug"), s.getint("port"),
     //            s.getint("nothing", 5), s.get("nothing"), s.get("nothing", "d"),
     //         c.getfloat("server", "port"))
-    Optional<str> get_1 = c->get("server", "port", false, Optional<dict<str, str>>{py::nothing},
-            ::snk::configparser::snk_h_default_RawConfigParserZd_getZd_fallback);  SNK_CHECK(40);
-    str tmp_1 = py::overload_member<0>(get_1, "RawConfigParser.get", "str", "str|NoneType");
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
-    Optional<Int> getint_1 = c->getint("server", "port", false,
-            Optional<dict<str, str>>{py::nothing}, Optional<Int>{py::nothing});  SNK_CHECK(40);
-    Int tmp_2 = py::overload_member<0>(getint_1, "RawConfigParser.getint", "int", "int|NoneType");
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(40);
-    bool getboolean_1 = c->getboolean("server", "debug", false,
-            Optional<dict<str, str>>{py::nothing}, Optional<bool>{py::nothing});  SNK_CHECK(40);
-    Optional<Int> getint_2 = s->getint("port", Optional<Int>{py::nothing}, false,
-            Optional<dict<str, str>>{py::nothing});  SNK_KEEP(getint_2); SNK_CHECK(40);
-    Optional<Int> getint_3 = s->getint("nothing", Optional<Int>{py::some, 5}, false,
-            Optional<dict<str, str>>{py::nothing});  SNK_CHECK(41);
-    Int tmp_3 = py::overload_member<0>(getint_3, "SectionProxy.getint", "int", "int|NoneType");
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(41);
-    Optional<str> get_2 = s->get("nothing", Optional<str>{py::nothing}, false,
-            Optional<dict<str, str>>{py::nothing});  SNK_KEEP(get_2); SNK_CHECK(41);
-    Optional<str> get_3 = s->get("nothing", Optional<str>{py::some, "d"}, false,
-            Optional<dict<str, str>>{py::nothing});  SNK_CHECK(41);
-    str tmp_4 = py::overload_member<0>(get_3, "SectionProxy.get", "str", "str|NoneType");
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(41);
-    double getfloat_1 = c->getfloat("server", "port", false, Optional<dict<str, str>>{py::nothing},
-            Optional<double>{py::nothing});  SNK_CHECK(41);
-    py::print(tmp_1, tmp_2 + 1, getboolean_1, std_configparser::union_text_(getint_2),
-            py::line_arg(tmp_3), std_configparser::union_text_(get_2), tmp_4, getfloat_1);
-            SNK_DROP(get_2, getint_2, tmp_1, tmp_4); SNK_CHECK_GC(41);
+    Any get_1 = c->get("server", "port", false, Optional<dict<str, str>>{py::nothing},
+            ::snk::configparser::snk_h_default_RawConfigParserZd_getZd_fallback);
+            SNK_KEEP(get_1); SNK_CHECK(40);
+    str tmp_1 = py::unbox_str(get_1, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(40);
+    Any getint_1 = c->getint("server", "port", false, Optional<dict<str, str>>{py::nothing},
+            ::snk::configparser::snk_h_default_RawConfigParserZd_getintZd_fallback);
+            SNK_KEEP(getint_1); SNK_CHECK(40);
+    Int tmp_2 = py::unbox_int(getint_1, nullptr);  SNK_KEEP(tmp_2); SNK_CHECK_GC(40);
+    Any getboolean_1 = c->getboolean("server", "debug", false,
+            Optional<dict<str, str>>{py::nothing},
+            ::snk::configparser::snk_h_default_RawConfigParserZd_getbooleanZd_fallback);
+            SNK_KEEP(getboolean_1); SNK_CHECK(40);
+    bool tmp_3 = py::unbox_bool(getboolean_1, nullptr);  SNK_CHECK_GC(40);
+    Any getint_2 = s->getint("port", Any(), false, Optional<dict<str, str>>{py::nothing});
+            SNK_KEEP(getint_2); SNK_CHECK_GC(40);
+    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "union",
+            {getint_2, py::box(str("int | None")), py::box(&py::int_type),
+            py::box(&py::none_type)});  SNK_KEEP(tmp_4); SNK_CHECK_GC(40);
+    Optional<Int> tmp_5 = py::dyn::to_union<Optional<Int>>(tmp_4, "int | None");
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(40);
+    Any getint_3 = s->getint("nothing", py::box(Int(5)), false,
+            Optional<dict<str, str>>{py::nothing});  SNK_KEEP(getint_3); SNK_CHECK_GC(41);
+    Int tmp_6 = py::unbox_int(getint_3, nullptr);  SNK_KEEP(tmp_6); SNK_CHECK_GC(41);
+    Any get_2 = s->get("nothing", Any(), false, Optional<dict<str, str>>{py::nothing});
+            SNK_KEEP(get_2); SNK_CHECK_GC(41);
+    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "union",
+            {get_2, py::box(str("str | None")), py::box(&py::StrObject::descriptor),
+            py::box(&py::none_type)});
+            SNK_KEEP(tmp_7);
+            SNK_DROP(RawConfigParser_iter_1, _getitem_1, get_1, get_2, getboolean_1, getint_1);
+            SNK_DROP(getint_2, getint_3, comp, elt, print_arg1, print_arg2, print_arg3, print_arg4);
+            SNK_DROP(print_arg5, print_arg6, snk_u, tmp_4); SNK_CHECK_GC(41);
+    Optional<str> tmp_8 = py::dyn::to_union<Optional<str>>(tmp_7, "str | None");
+            SNK_KEEP(tmp_8); SNK_DROP(tmp_7); SNK_CHECK_GC(41);
+    Any get_3 = s->get("nothing", py::box(str("d")), false, Optional<dict<str, str>>{py::nothing});
+            SNK_KEEP(get_3); SNK_CHECK_GC(41);
+    str tmp_9 = py::unbox_str(get_3, nullptr);  SNK_KEEP(tmp_9); SNK_DROP(get_3); SNK_CHECK_GC(41);
+    Any getfloat_1 = c->getfloat("server", "port", false, Optional<dict<str, str>>{py::nothing},
+            ::snk::configparser::snk_h_default_RawConfigParserZd_getfloatZd_fallback);
+            SNK_CHECK(41);
+    double tmp_10 = py::unbox_float(getfloat_1, nullptr);  SNK_CHECK_GC(41);
+    py::print(tmp_1, tmp_2 + 1, tmp_3, std_configparser::union_text_(tmp_5),
+            py::line_arg(tmp_6), std_configparser::union_text_(tmp_8), tmp_9, tmp_10);
+            SNK_DROP(tmp_1, tmp_5, tmp_8, tmp_9); SNK_CHECK_GC(41);
     // L42: print(c.get("server", "x", fallback="f"), c.get("zz", "x", fallback="g"),
     //         c.getint("server", "x", fallback=3),
     //            c.get("server", "url", raw=True), c.get("server", "url", vars={"host": "other"}))
-    Optional<str> get_4 = c->get("server", "x", false, Optional<dict<str, str>>{py::nothing},
-            Optional<str>{py::some, "f"});  SNK_CHECK(42);
-    str tmp_5 = py::overload_member<0>(get_4, "RawConfigParser.get", "str", "str|NoneType");
-            SNK_KEEP(tmp_5); SNK_CHECK_GC(42);
-    Optional<str> get_5 = c->get("zz", "x", false, Optional<dict<str, str>>{py::nothing},
-            Optional<str>{py::some, "g"});  SNK_CHECK(42);
-    str tmp_6 = py::overload_member<0>(get_5, "RawConfigParser.get", "str", "str|NoneType");
-            SNK_KEEP(tmp_6); SNK_CHECK_GC(42);
-    Optional<Int> getint_4 = c->getint("server", "x", false, Optional<dict<str, str>>{py::nothing},
-            Optional<Int>{py::some, 3});  SNK_CHECK(42);
-    Int tmp_7 = py::overload_member<0>(getint_4, "RawConfigParser.getint", "int", "int|NoneType");
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(42);
-    Optional<str> get_6 = c->get("server", "url", true, Optional<dict<str, str>>{py::nothing},
+    Any get_4 = c->get("server", "x", false, Optional<dict<str, str>>{py::nothing},
+            py::box(str("f")));  SNK_KEEP(get_4); SNK_CHECK_GC(42);
+    str tmp_11 = py::unbox_str(get_4, nullptr);
+            SNK_KEEP(tmp_11); SNK_DROP(get_4); SNK_CHECK_GC(42);
+    Any get_5 = c->get("zz", "x", false, Optional<dict<str, str>>{py::nothing}, py::box(str("g")));
+            SNK_KEEP(get_5); SNK_CHECK_GC(42);
+    str tmp_12 = py::unbox_str(get_5, nullptr);
+            SNK_KEEP(tmp_12); SNK_DROP(get_5); SNK_CHECK_GC(42);
+    Any getint_4 = c->getint("server", "x", false, Optional<dict<str, str>>{py::nothing},
+            py::box(Int(3)));  SNK_KEEP(getint_4); SNK_CHECK_GC(42);
+    Int tmp_13 = py::unbox_int(getint_4, nullptr);
+            SNK_KEEP(tmp_13); SNK_DROP(getint_4); SNK_CHECK_GC(42);
+    Any get_6 = c->get("server", "url", true, Optional<dict<str, str>>{py::nothing},
             ::snk::configparser::snk_h_default_RawConfigParserZd_getZd_fallback);  SNK_CHECK(43);
-    str tmp_8 = py::overload_member<0>(get_6, "RawConfigParser.get", "str", "str|NoneType");
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(43);
-    Optional<str> get_7 = c->get("server", "url", false,
+    str tmp_14 = py::unbox_str(get_6, nullptr);  SNK_KEEP(tmp_14); SNK_CHECK_GC(43);
+    Any get_7 = c->get("server", "url", false,
             Optional<dict<str, str>>{py::some, dict<str, str>{{"host", "other"}}},
             ::snk::configparser::snk_h_default_RawConfigParserZd_getZd_fallback);  SNK_CHECK(43);
-    str tmp_9 = py::overload_member<0>(get_7, "RawConfigParser.get", "str", "str|NoneType");
-            SNK_KEEP(tmp_9); SNK_CHECK_GC(43);
-    py::print(tmp_5, tmp_6, tmp_7,
-            py::line_arg(tmp_8), tmp_9);  SNK_DROP(tmp_5, tmp_6, tmp_8, tmp_9); SNK_CHECK_GC(43);
+    str tmp_15 = py::unbox_str(get_7, nullptr);  SNK_KEEP(tmp_15); SNK_CHECK_GC(43);
+    py::print(tmp_11, tmp_12, tmp_13,
+            py::line_arg(tmp_14), tmp_15);
+            SNK_DROP(tmp_11, tmp_12, tmp_14, tmp_15); SNK_CHECK_GC(43);
     // L44: print(c.options("server"), c.has_option("server", "base"), c.has_option("zz", "base"),
     //         c.has_section("paths"))
     list<str> options_1 = c->options("server");  SNK_KEEP(options_1); SNK_CHECK(44);
@@ -211,20 +227,17 @@ void basics()
             SNK_TRY {
                 if (k == 0) {
                     // L54: c.get("server", "nothing")
-                    Optional<str> get_8 = c->get("server", "nothing", false,
+                    Any get_8 = c->get("server", "nothing", false,
                             Optional<dict<str, str>>{py::nothing},
                             ::snk::configparser::snk_h_default_RawConfigParserZd_getZd_fallback);
                             SNK_CHECK(54);
-                    py::overload_member<0>(get_8, "RawConfigParser.get", "str", "str|NoneType");
-                            SNK_CHECK(54);
+                    py::unbox_str(get_8, nullptr);  SNK_CHECK(54);
                 } else if (k == 1) {
                     // L56: c.get("zz", "a")
-                    Optional<str> get_9 = c->get("zz", "a", false,
-                            Optional<dict<str, str>>{py::nothing},
+                    Any get_9 = c->get("zz", "a", false, Optional<dict<str, str>>{py::nothing},
                             ::snk::configparser::snk_h_default_RawConfigParserZd_getZd_fallback);
                             SNK_CHECK(56);
-                    py::overload_member<0>(get_9, "RawConfigParser.get", "str", "str|NoneType");
-                            SNK_CHECK(56);
+                    py::unbox_str(get_9, nullptr);  SNK_CHECK(56);
                 } else if (k == 2) {
                     c->snk_u_ZuZugetitem_Zu("zz");  SNK_CHECK(58);
                 } else {
@@ -394,8 +407,8 @@ void options()
             (::snk::configparser::SectionProxy*) _getitem_5, (str) _getitem_6,
             (::snk::configparser::SectionProxy*) _getitem_7,
             (::snk::configparser::RawConfigParser*) r, (list<str>) options_1,
-            (::snk::configparser::SectionProxy*) _getitem_8, (str) _getitem_9,
-            (Optional<str>) get_1, (str) tmp_1, (::snk::configparser::SectionProxy*) _getitem_10,
+            (::snk::configparser::SectionProxy*) _getitem_8, (str) _getitem_9, (Any) get_1,
+            (str) tmp_1, (::snk::configparser::SectionProxy*) _getitem_10,
             (::snk::io::TextIOWrapper*) _sys_stdout_1, (::snk::configparser::ConfigParser*) n,
             (::snk::configparser::SectionProxy*) _getitem_11, (str) _getitem_12,
             (::snk::configparser::SectionProxy*) _getitem_13, (str) _getitem_14, (list<str>) comp,
@@ -448,11 +461,10 @@ void options()
     ::snk::configparser::SectionProxy* _getitem_8 = r->snk_u_ZuZugetitem_Zu("a");
             SNK_KEEP(_getitem_8); SNK_CHECK(123);
     str _getitem_9 = _getitem_8->snk_u_ZuZugetitem_Zu("x");  SNK_KEEP(_getitem_9); SNK_CHECK(123);
-    Optional<str> get_1 = r->get("a", "k: v", false, Optional<dict<str, str>>{py::nothing},
+    Any get_1 = r->get("a", "k: v", false, Optional<dict<str, str>>{py::nothing},
             ::snk::configparser::snk_h_default_RawConfigParserZd_getZd_fallback);
             SNK_KEEP(get_1); SNK_CHECK(123);
-    str tmp_1 = py::overload_member<0>(get_1, "RawConfigParser.get", "str", "str|NoneType");
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(123);
+    str tmp_1 = py::unbox_str(get_1, nullptr);  SNK_KEEP(tmp_1); SNK_CHECK_GC(123);
     bool has_option_1 = r->has_option(Optional<str>{py::some, "a"}, "flag");  SNK_CHECK(123);
     ::snk::configparser::SectionProxy* _getitem_10 = r->snk_u_ZuZugetitem_Zu("a");
             SNK_KEEP(_getitem_10); SNK_CHECK(123);

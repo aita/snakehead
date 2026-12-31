@@ -5,18 +5,23 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// itertools for dynamic code: accumulate, chain, compress, count, dropwhile, filterfalse, groupby,
-//         starmap,
+// itertools for dynamic code: accumulate, chain, compress, count, cycle, dropwhile, filterfalse,
+//         groupby, starmap,
 // takewhile and zip_longest over values of any types (compiler/ocaml/src/syntax/twins.ml); the
 //         others are
 // the typed module's, which take Anys as they are.
 //
-// The docstrings and the shape of the loops are from CPython 3.14's Doc/library/itertools.rst and
+// Each is a class, as in CPython: what it is over is asked for its iterator when it is made, and an
+//         exception of it or of a function
+// leaves the object as it was, so that the next next() goes on, where a generator would be over.
+//
+// The docstrings and what each __next__ does are from CPython 3.14's Doc/library/itertools.rst and
 // Modules/itertoolsmodule.c. Copyright (c) 2001 Python Software Foundation; All Rights Reserved.
 //         Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
 module;
 
+#include <tuple>
 #include "snakehead/check.hpp"
 
 module _dyn_itertools;
@@ -26,99 +31,66 @@ import snakehead;
 namespace snk::_dyn_itertools {
 
 namespace py = snakehead;
-using py::Any, py::Generator;
+using py::Any, py::Object, py::StopIteration;
 
-takewhile::takewhile(Any predicate, Any iterable) : predicate(predicate), iterable(iterable) {}
-
-// L75: for: the body, to its next yield (false when it ends)
-bool takewhile::body_1(Any& out)
+// L153: def __init__(self, predicate, iterable, /):
+SNK_SMALL void takewhile::init_(Any predicate, Any iterable)
 {
-    switch (tstate_1) {
-    case 0:
-        while (generator_1->next(_dyn_element_75_4)) {
-            element = _dyn_element_75_4;
-            // L76: if not predicate(element):
-            //          break
-            tmp_2 = py::dyn::call(predicate, {element});
-            if (py::raised()) {
-                tstate_1 = 0;
-                return false;
+    SNK_LIB_FRAME(void);
+
+    this->_snk_predicate = py::stored<Any>(this, predicate);
+            SNK_ROOTS_IN(py::ctx(), this, predicate, iterable);
+    // L155: self._snk_it = iter(iterable)
+    Any tmp_1 = py::dyn::iterator_of(iterable);  SNK_CHECK(155);
+    this->_snk_it = py::stored<Any>(this, tmp_1);
+    this->_snk_stop = py::stored<Any>(this, py::box(false));
+}
+
+// L158: def __iter__(self):
+SNK_SMALL Any takewhile::snk_u_ZuZuiter_Zu()
+{
+    return py::box(this);
+}
+
+// L161: def __next__(self):
+Any takewhile::snk_u_ZuZunext_Zu()
+{
+    SNK_LIB_FRAME(Any);
+
+    Any element = py::dyn::unbound();
+            SNK_ROOTS_IN(py::ctx(), this, element, (Any) _dyn_element_163_12,
+                    (py::dyn::Loop) loop_1);
+    // L162: if not self._snk_stop:
+    //           for element in self._snk_it:
+    //               if self._snk_predicate(element):
+    //                   return element
+    //               self._snk_stop = True
+    //               break
+    bool tmp_1 = py::dyn::truth(this->_snk_stop);  SNK_CHECK(162);
+    if (!tmp_1) {
+        Any _dyn_element_163_12;  SNK_KEEP(_dyn_element_163_12);
+        // L163: for element in self._snk_it:
+        //           if self._snk_predicate(element):
+        //               return element
+        //           self._snk_stop = True
+        //           break
+        py::dyn::Loop loop_1 = py::dyn::loop(this->_snk_it);  SNK_KEEP(loop_1); SNK_CHECK(163);
+        while (loop_1.next(_dyn_element_163_12)) {  SNK_KEEP(_dyn_element_163_12);
+            element = _dyn_element_163_12;  SNK_KEEP(element);
+            // L164: if self._snk_predicate(element):
+            //           return element
+            Any tmp_2 = py::dyn::call(this->_snk_predicate, {element});  SNK_CHECK(164);
+            bool tmp_3 = py::dyn::truth(tmp_2);  SNK_CHECK(164);
+            if (tmp_3) {
+                return element;
             }
-            tmp_3 = py::dyn::truth(tmp_2);
-            if (py::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-            if (!tmp_3) {
-                break;
-            }
-            // L78: yield element
-            out = element;
-            tstate_1 = 1;
-            return true;
-        case 1:;
-            if (py::raised()) {
-                tstate_1 = 0;
-                return false;
-            }
-            sent = py::none_value<decltype(sent)>();
+            this->_snk_stop = py::stored<Any>(this, py::box(true));
+            break;
         }
-        if (py::raised()) {
-            tstate_1 = 0;
-            return false;
-        }
+                SNK_KEEP(_dyn_element_163_12); SNK_DROP(loop_1); SNK_CHECK(163);
     }
-    tstate_1 = 0;
-    return false;
-}
-
-// The machine: runs to the next yield (true) or to the end (false).
-bool takewhile::snk_h_step(Any& out)
-{
-    const int resume = state;
-    state = py::running_state;  SNK_ROOTS_IN(py::ctx(), this, out);
-    switch (resume) {
-    case py::running_state:
-        return py::detail::already_running();
-    case 0:
-        element = py::dyn::unbound();
-        // L75: for element in iterable:
-        tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {iterable}));  SNK_LEAVE_PASS();
-        generator_1 = tmp_1;
-    case 1:;
-        if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
-            state = 1;
-            return true;
-        }
-                SNK_LEAVE_PASS();
-    }
-    state = -1;
-    return false;
-}
-
-// next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool takewhile::snk_h_next(Any& out)
-{
-    py::resuming(this);
-    return py::suspending(this, snk_h_step(out));
-}
-
-// The next value into `out`, or false when the generator is finished.
-bool takewhile::next(Any& out)
-{
-    py::Unrooted unrooted_;
-    py::RunningLink running_;
-    py::link_running(this, running_);
-    const bool yielded_ = snk_h_next(out);
-    py::unlink_running(running_);
-    return yielded_;
-}
-
-// Lets go of the exceptions it kept, when it has finished.
-void takewhile::snk_h_release()
-{
-    this->exc_ = nullptr;
-    hexc_1 = nullptr;
+    // L168: raise StopIteration
+    SNK_RAISE(py::exception_with<StopIteration>(), 168);
 }
 
 // ../../stdlib/_dyn_itertools.py's top, which the initialisation runs.
@@ -127,10 +99,15 @@ void snk_h_top()
     SNK_LIB_FRAME(void);
 
     _dyn_itertools::_missing = py::stored_global<Any>(py::dyn::unbound());
+    _dyn_itertools::_nothing = py::stored_global<Any>(py::dyn::unbound());
 
-    // L12: _missing = object()
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_CHECK(12);
-    _dyn_itertools::_missing = py::stored_global<Any>(tmp_1);  SNK_CHECK(12);
+    // L15: _missing = object()
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "object", {});  SNK_CHECK(15);
+    _dyn_itertools::_missing = py::stored_global<Any>(tmp_1);  SNK_CHECK(15);
+
+    // L78: _nothing = iter(())
+    Any tmp_2 = py::dyn::iterator_of(py::box(std::tuple<>{}));  SNK_CHECK(78);
+    _dyn_itertools::_nothing = py::stored_global<Any>(tmp_2);  SNK_CHECK(78);
 }
 
 // The module's initialisation (../../stdlib/_dyn_itertools.py's top): it runs once, at the first
@@ -157,22 +134,49 @@ void snk_h_init()
 
 void takewhile::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, Any, Any>::trace_fields(t);
-    py::trace(t, this->predicate);
-    py::trace(t, this->iterable);
-    py::trace(t, this->element);
-    py::trace(t, this->_dyn_element_75_4);
-    py::trace(t, this->tmp_1);
-    py::trace(t, this->tmp_2);
-    py::trace(t, this->tmp_3);
-    py::trace(t, this->generator_1);
-    py::trace(t, this->tstate_1);
-    py::trace(t, this->hexc_1);
+    py::trace(t, this->_snk_predicate);
+    py::trace(t, this->_snk_it);
+    py::trace(t, this->_snk_stop);
+    py::trace(t, this->dyn_attrs_);
 }
 
-const py::GcType takewhile::gc_type{sizeof(takewhile), &py::trace_object<takewhile>, nullptr, true,
-        0, &takewhile::descriptor, nullptr, false, nullptr, &py::keep_suspended<takewhile>};
-const py::Descriptor takewhile::descriptor{"takewhile", nullptr, &takewhile::gc_type, nullptr, 0,
-        py::Kind::Class, 0, py::object_offset_of<takewhile>};
+const py::GcType takewhile::gc_type{sizeof(takewhile), &py::trace_object<takewhile>, nullptr, false,
+        0, &takewhile::descriptor};
+const py::Descriptor takewhile::descriptor{"itertools.takewhile", nullptr, &takewhile::gc_type,
+        "itertools", py::type_id("itertools", "takewhile"), py::Kind::Class,
+        py::DescFlags::identity_eq, py::object_offset_of<takewhile>};
+// the names of class takewhile for dynamic code (snakehead::dyn::ClassTable)
+static const py::dyn::Field snk_dyn_takewhile_fields_[] = {
+    py::dyn::any_field("_snk_predicate",
+        [](Object* o) -> Any* { return &static_cast<takewhile*>(o)->_snk_predicate; }),
+    py::dyn::any_field("_snk_it",
+        [](Object* o) -> Any* { return &static_cast<takewhile*>(o)->_snk_it; }),
+    py::dyn::any_field("_snk_stop",
+        [](Object* o) -> Any* { return &static_cast<takewhile*>(o)->_snk_stop; }),
+};
+static const py::dyn::Param snk_dyn_takewhile_params0_[] =
+        {{"predicate", 1, false}, {"iterable", 1, false}};
+static const py::dyn::Method snk_dyn_takewhile_methods_[] = {
+    {"__init__", snk_dyn_takewhile_params0_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         static_cast<takewhile*>(o)->init_(a[0], a[1]); return Any(); }},
+    {"__iter__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<takewhile*>(o)->snk_u_ZuZuiter_Zu(); }},
+    {"__next__", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return static_cast<takewhile*>(o)->snk_u_ZuZunext_Zu(); }},
+};
+static const py::dyn::Param snk_dyn_takewhile_init_[] =
+        {{"predicate", 1, false}, {"iterable", 1, false}};
+static const py::dyn::ClassTable snk_dyn_takewhile_{&takewhile::descriptor,
+        snk_dyn_takewhile_fields_, 3, snk_dyn_takewhile_methods_, 3, nullptr, 0,
+        [](Object* o) -> Any* { return &static_cast<takewhile*>(o)->dyn_attrs_; },
+        snk_dyn_takewhile_init_, 2,
+        []([[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<const Object*>(
+        py::init_rooted(py::make<takewhile>(), a[0], a[1]))); }, "takewhile.__init__", 0, nullptr,
+        0, &py::dyn::clone_object<takewhile>};
+static const bool snk_dyn_takewhile_registered_ = py::dyn::register_class(&snk_dyn_takewhile_);
 
 }  // namespace snk::_dyn_itertools

@@ -5,13 +5,17 @@
 // line and signature; a statement carries its Python line only where the C++
 // does not read like the Python.
 //
-// itertools for dynamic code: accumulate, chain, compress, count, dropwhile, filterfalse, groupby,
-//         starmap,
+// itertools for dynamic code: accumulate, chain, compress, count, cycle, dropwhile, filterfalse,
+//         groupby, starmap,
 // takewhile and zip_longest over values of any types (compiler/ocaml/src/syntax/twins.ml); the
 //         others are
 // the typed module's, which take Anys as they are.
 //
-// The docstrings and the shape of the loops are from CPython 3.14's Doc/library/itertools.rst and
+// Each is a class, as in CPython: what it is over is asked for its iterator when it is made, and an
+//         exception of it or of a function
+// leaves the object as it was, so that the next next() goes on, where a generator would be over.
+//
+// The docstrings and what each __next__ does are from CPython 3.14's Doc/library/itertools.rst and
 // Modules/itertoolsmodule.c. Copyright (c) 2001 Python Software Foundation; All Rights Reserved.
 //         Used under the PSF License
 // Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
@@ -28,21 +32,41 @@ import snakehead;
 namespace snk::_dyn_itertools {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Object, py::list,
-        py::tuple_of;
+using py::Any, py::Object, py::tuple_of;
 
 }  // namespace snk::_dyn_itertools
 
 export namespace snk::_dyn_itertools {
 
-// L29: class chain:
+// L18: class accumulate:
+// Return series of accumulated sums (or other binary function results).
+struct accumulate : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any _snk_it{};
+    Any _snk_func{};
+    Any _snk_total{};
+    Any _snk_initial{};
+    Any dyn_attrs_{};
+
+    SNK_SMALL void init_(Any iterable, Any func = Any(), Any initial = Any());
+
+    SNK_SMALL Any snk_u_ZuZuiter_Zu();
+
+    Any snk_u_ZuZunext_Zu();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L45: class chain:
 // Return a chain object whose .__next__() method returns elements from the
 // first iterable until it is exhausted, then elements from the next
 // iterable, until all of the iterables are exhausted.
 struct chain : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any _snk_items{};
+    Any _snk_source{};
+    Any _snk_active{};
     Any dyn_attrs_{};
 
     SNK_SMALL void init_(tuple_of<Any> _dyn_iterables);
@@ -51,465 +75,209 @@ struct chain : Object {
 
     SNK_SMALL Any snk_u_ZuZuiter_Zu();
 
+    Any snk_u_ZuZunext_Zu();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L108: class cycle:
+// Return elements from the iterable until it is exhausted. Then repeat the sequence indefinitely.
+struct cycle : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any _snk_it{};
+    Any _snk_saved{};
+    Any _snk_index{};
+    Any dyn_attrs_{};
+
+    // L111: def __init__(self, iterable, /):
+    SNK_SMALL void init_(Any iterable);
+
+    // L116: def __iter__(self):
+    SNK_SMALL Any snk_u_ZuZuiter_Zu();
+
+    // L119: def __next__(self):
+    Any snk_u_ZuZunext_Zu();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L150: class takewhile:
+// Return successive entries from an iterable as long as the predicate evaluates to true for each
+//         entry.
+struct takewhile : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any _snk_predicate{};
+    Any _snk_it{};
+    Any _snk_stop{};
+    Any dyn_attrs_{};
+
+    // L153: def __init__(self, predicate, iterable, /):
+    SNK_SMALL void init_(Any predicate, Any iterable);
+
+    // L158: def __iter__(self):
+    SNK_SMALL Any snk_u_ZuZuiter_Zu();
+
+    // L161: def __next__(self):
+    Any snk_u_ZuZunext_Zu();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L171: class dropwhile:
+// Drop items from the iterable while predicate(item) is true, afterwards return every element until
+//         the iterable
+// is exhausted.
+struct dropwhile : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any _snk_predicate{};
+    Any _snk_it{};
+    Any _snk_start{};
+    Any dyn_attrs_{};
+
+    // L175: def __init__(self, predicate, iterable, /):
+    SNK_SMALL void init_(Any predicate, Any iterable);
+
+    // L180: def __iter__(self):
+    SNK_SMALL Any snk_u_ZuZuiter_Zu();
+
+    // L183: def __next__(self):
+    Any snk_u_ZuZunext_Zu();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L193: class filterfalse:
+// Return those items of iterable for which function(item) is false. If function is None, return the
+//         items that
+// are false.
+struct filterfalse : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any _snk_function{};
+    Any _snk_it{};
+    Any dyn_attrs_{};
+
+    // L197: def __init__(self, function, iterable, /):
+    SNK_SMALL void init_(Any function, Any iterable);
+
+    // L201: def __iter__(self):
+    SNK_SMALL Any snk_u_ZuZuiter_Zu();
+
+    // L204: def __next__(self):
+    Any snk_u_ZuZunext_Zu();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L212: class groupby:
+// make an iterator that returns consecutive keys and groups from the iterable
+//
+// iterable
+// Elements to divide into groups according to the key function.
+// key
+// A function for computing the group category for each element.
+// If the key function is not specified or is None, the element itself
+// is used for grouping.
+struct groupby : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any _snk_it{};
+    Any _snk_key{};
+    Any _snk_target{};
+    Any _snk_now{};
+    Any _snk_value{};
+    Any _snk_group{};
+    Any dyn_attrs_{};
+
+    SNK_SMALL void init_(Any iterable, Any key = Any());
+
+    SNK_SMALL Any snk_u_ZuZuiter_Zu();
+
+    SNK_SMALL void _snk_step();
+
+    Any snk_u_ZuZunext_Zu();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+}  // namespace snk::_dyn_itertools
+
+namespace snk::_dyn_itertools {
+
+// L249: class _grouper:
+struct _grouper : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any _snk_parent{};
+    Any _snk_target{};
+    Any dyn_attrs_{};
+
+    SNK_SMALL void init_(Any parent, Any target);
+
+    SNK_SMALL Any snk_u_ZuZuiter_Zu();
+
+    Any snk_u_ZuZunext_Zu();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+}  // namespace snk::_dyn_itertools
+
+export namespace snk::_dyn_itertools {
+
+// L273: class starmap:
+// Return an iterator whose values are returned from the function evaluated with an argument tuple
+//         taken from the given sequence.
+struct starmap : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any _snk_function{};
+    Any _snk_it{};
+    Any dyn_attrs_{};
+
+    // L276: def __init__(self, function, iterable, /):
+    SNK_SMALL void init_(Any function, Any iterable);
+
+    // L280: def __iter__(self):
+    SNK_SMALL Any snk_u_ZuZuiter_Zu();
+
+    // L283: def __next__(self):
     SNK_SMALL Any snk_u_ZuZunext_Zu();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-}  // namespace snk::_dyn_itertools
-
-namespace snk::_dyn_itertools {
-
-// L101: class _Groups:
-struct Groups_ : Object {
+// L288: class zip_longest:
+// Return a zip_longest object whose .__next__() method returns a tuple where
+// the i-th element comes from the i-th iterable argument, until all the iterables are exhausted.
+struct zip_longest : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any it{};
-    Any key{};
-    Any value{};
-    Any now{};
-    Any target{};
-    Any same{};
-    Any id{};
-    Any more{};
+    Any _snk_its{};
+    Any _snk_live{};
+    Any _snk_fill{};
     Any dyn_attrs_{};
 
-    void init_(Any it, Any key);
+    void init_(tuple_of<Any> _dyn_iterables, Any fillvalue = Any());
 
-    void advance();
+    SNK_SMALL Any snk_u_ZuZuiter_Zu();
 
-    Any in_group();
+    Any snk_u_ZuZunext_Zu();
 
     void trace_fields(py::Tracer& t) const;
 };
-
-}  // namespace snk::_dyn_itertools
-
-export namespace snk::_dyn_itertools {
 
 inline Any _missing{};
-
-// L15: def accumulate(iterable, func=None, *, initial=None):
-// A generator: a state machine on the heap; `state` says where next() resumes.
-struct accumulate final : Generator<Any, Any, Any> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    static constexpr bool handles_exc = false;
-    static constexpr bool holds_exc = true;
-    void close_dropped() override { py::close_generator(this); }
-    Any iterable;
-    Any func;
-    Any initial;
-    Any it;
-    Any total;
-    Any element;
-    Any _dyn_element_24_4;
-    Any tmp_1;
-    Any tmp_2;
-    bool tmp_3;
-    Iterator<Any>* tmp_4 = nullptr;
-    Any value_1;
-    Any tmp_6;
-    Any tmp_5;
-    Iterator<Any>* generator_1 = nullptr;
-    int tstate_1 = 0;
-    BaseException* hexc_1 = nullptr;
-
-    accumulate(Any iterable, Any func = Any(), Any initial = Any());
-
-    // L24: for: the body, to its next yield (false when it ends)
-    bool body_1(Any& out);
-
-    // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Any& out);
-
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
-
-    // The next value into `out`, or false when the generator is finished.
-    bool next(Any& out) override;
-
-    // Lets go of the exceptions it kept, when it has finished.
-    void snk_h_release();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-}  // namespace snk::_dyn_itertools
-
-namespace snk::_dyn_itertools {
-
-// L52: def _chained(iterables):
-// A generator: a state machine on the heap; `state` says where next() resumes.
-struct _chained final : Generator<Any, Any, Any> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    static constexpr bool handles_exc = false;
-    static constexpr bool holds_exc = true;
-    void close_dropped() override { py::close_generator(this); }
-    Any iterables;
-    Any it;
-    Any element;
-    Any _dyn_it_53_4;
-    Any _dyn_element_54_8;
-    Iterator<Any>* tmp_1 = nullptr;
-    Iterator<Any>* tmp_2 = nullptr;
-    Iterator<Any>* generator_1 = nullptr;
-    int tstate_1 = 0;
-    BaseException* hexc_1 = nullptr;
-    Iterator<Any>* generator_2 = nullptr;
-    int tstate_2 = 0;
-    BaseException* hexc_2 = nullptr;
-
-    explicit _chained(Any iterables);
-
-    // L53: for: the body, to its next yield (false when it ends)
-    bool body_1(Any& out);
-
-    // L54: for: the body, to its next yield (false when it ends)
-    bool body_2(Any& out);
-
-    // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Any& out);
-
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
-
-    // The next value into `out`, or false when the generator is finished.
-    bool next(Any& out) override;
-
-    // Lets go of the exceptions it kept, when it has finished.
-    void snk_h_release();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-}  // namespace snk::_dyn_itertools
-
-export namespace snk::_dyn_itertools {
-
-// L73: def takewhile(predicate, iterable, /):
-// A generator: a state machine on the heap; `state` says where next() resumes.
-struct takewhile final : Generator<Any, Any, Any> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    static constexpr bool handles_exc = false;
-    static constexpr bool holds_exc = true;
-    void close_dropped() override { py::close_generator(this); }
-    Any predicate;
-    Any iterable;
-    Any element;
-    Any _dyn_element_75_4;
-    Iterator<Any>* tmp_1 = nullptr;
-    Any tmp_2;
-    bool tmp_3;
-    Iterator<Any>* generator_1 = nullptr;
-    int tstate_1 = 0;
-    BaseException* hexc_1 = nullptr;
-
-    takewhile(Any predicate, Any iterable);
-
-    // L75: for: the body, to its next yield (false when it ends)
-    bool body_1(Any& out);
-
-    // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Any& out);
-
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
-
-    // The next value into `out`, or false when the generator is finished.
-    bool next(Any& out) override;
-
-    // Lets go of the exceptions it kept, when it has finished.
-    void snk_h_release();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L81: def dropwhile(predicate, iterable, /):
-// A generator: a state machine on the heap; `state` says where next() resumes.
-struct dropwhile final : Generator<Any, Any, Any> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    static constexpr bool handles_exc = false;
-    static constexpr bool holds_exc = true;
-    void close_dropped() override { py::close_generator(this); }
-    Any predicate;
-    Any iterable;
-    Any it;
-    Any element;
-    Any _dyn_element_85_4;
-    Any _dyn_element_89_4;
-    Any tmp_1;
-    Iterator<Any>* tmp_2 = nullptr;
-    Iterator<Any>* tmp_5 = nullptr;
-    Any tmp_3;
-    bool tmp_4;
-    Iterator<Any>* generator_1 = nullptr;
-    int tstate_1 = 0;
-    BaseException* hexc_1 = nullptr;
-    Iterator<Any>* generator_2 = nullptr;
-    int tstate_2 = 0;
-    BaseException* hexc_2 = nullptr;
-
-    dropwhile(Any predicate, Any iterable);
-
-    // L85: for: the body, to its next yield (false when it ends)
-    bool body_1(Any& out);
-
-    // L89: for: the body, to its next yield (false when it ends)
-    bool body_2(Any& out);
-
-    // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Any& out);
-
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
-
-    // The next value into `out`, or false when the generator is finished.
-    bool next(Any& out) override;
-
-    // Lets go of the exceptions it kept, when it has finished.
-    void snk_h_release();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L93: def filterfalse(function, iterable, /):
-// A generator: a state machine on the heap; `state` says where next() resumes.
-struct filterfalse final : Generator<Any, Any, Any> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    static constexpr bool handles_exc = false;
-    static constexpr bool holds_exc = true;
-    void close_dropped() override { py::close_generator(this); }
-    Any function;
-    Any iterable;
-    Any element;
-    Any _dyn_element_96_4;
-    Iterator<Any>* tmp_1 = nullptr;
-    Any value_1;
-    Any tmp_2;
-    bool tmp_3;
-    Iterator<Any>* generator_1 = nullptr;
-    int tstate_1 = 0;
-    BaseException* hexc_1 = nullptr;
-
-    filterfalse(Any function, Any iterable);
-
-    // L96: for: the body, to its next yield (false when it ends)
-    bool body_1(Any& out);
-
-    // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Any& out);
-
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
-
-    // The next value into `out`, or false when the generator is finished.
-    bool next(Any& out) override;
-
-    // Lets go of the exceptions it kept, when it has finished.
-    void snk_h_release();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-}  // namespace snk::_dyn_itertools
-
-namespace snk::_dyn_itertools {
-
-// L126: def _grouper(g, id):
-// A generator: a state machine on the heap; `state` says where next() resumes.
-struct _grouper final : Generator<Any, Any, Any> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    static constexpr bool handles_exc = false;
-    static constexpr bool holds_exc = false;
-    static inline constinit const py::dyn::Site site_id_1{"id"};
-    static inline constinit const py::dyn::Site site_in_group_1{"in_group"};
-    static inline constinit const py::dyn::Site site_value_1{"value"};
-    static inline constinit const py::dyn::Site site_advance_1{"advance"};
-    Any g;
-    Any id;
-    Any tmp_1;
-    bool tmp_2;
-    bool and_1;
-    Any tmp_3;
-    bool tmp_4;
-    Any tmp_5;
-
-    _grouper(Any g, Any id);
-
-    // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Any& out);
-
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
-
-    // The next value into `out`, or false when the generator is finished.
-    bool next(Any& out) override;
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-}  // namespace snk::_dyn_itertools
-
-export namespace snk::_dyn_itertools {
-
-// L132: def groupby(iterable, key=None):
-// A generator: a state machine on the heap; `state` says where next() resumes.
-struct groupby final : Generator<Any, Any, Any> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    static constexpr bool handles_exc = false;
-    static constexpr bool holds_exc = false;
-    static inline constinit const py::dyn::Site site_advance_1{"advance"};
-    static inline constinit const py::dyn::Site site_more_1{"more"};
-    static inline constinit const py::dyn::Site site_id_1{"id"};
-    static inline constinit const py::dyn::Site site_id_2{"id"};
-    static inline constinit const py::dyn::Site site_now_1{"now"};
-    static inline constinit const py::dyn::Site site_target_1{"target"};
-    static inline constinit const py::dyn::Site site_same_1{"same"};
-    static inline constinit const py::dyn::Site site_target_2{"target"};
-    static inline constinit const py::dyn::Site site_id_3{"id"};
-    static inline constinit const py::dyn::Site site_in_group_1{"in_group"};
-    static inline constinit const py::dyn::Site site_advance_2{"advance"};
-    Any iterable;
-    Any key;
-    Any g;
-    Any snk_h_aug_item145_8;
-    Any tmp_1;
-    Any tmp_2;
-    bool tmp_3;
-    Any tmp_4;
-    Any tmp_5;
-    Any tmp_6;
-    Any tmp_7;
-    Any tmp_8;
-    Any tmp_9;
-    bool tmp_10;
-
-    groupby(Any iterable, Any key = Any());
-
-    // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Any& out);
-
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
-
-    // The next value into `out`, or false when the generator is finished.
-    bool next(Any& out) override;
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L153: def starmap(function, iterable, /):
-// A generator: a state machine on the heap; `state` says where next() resumes.
-struct starmap final : Generator<Any, Any, Any> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    static constexpr bool handles_exc = false;
-    static constexpr bool holds_exc = true;
-    void close_dropped() override { py::close_generator(this); }
-    Any function;
-    Any iterable;
-    Any args;
-    Any _dyn_args_155_4;
-    Iterator<Any>* tmp_1 = nullptr;
-    Any tmp_2;
-    Any tmp_3;
-    Any tmp_4;
-    Iterator<Any>* generator_1 = nullptr;
-    int tstate_1 = 0;
-    BaseException* hexc_1 = nullptr;
-
-    starmap(Any function, Any iterable);
-
-    // L155: for: the body, to its next yield (false when it ends)
-    bool body_1(Any& out);
-
-    // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Any& out);
-
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
-
-    // The next value into `out`, or false when the generator is finished.
-    bool next(Any& out) override;
-
-    // Lets go of the exceptions it kept, when it has finished.
-    void snk_h_release();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L159: def zip_longest(*iterables, fillvalue=None):
-// A generator: a state machine on the heap; `state` says where next() resumes.
-struct zip_longest final : Generator<Any, Any, Any> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    static constexpr bool handles_exc = false;
-    static constexpr bool holds_exc = false;
-    static inline constinit const py::dyn::Site site_append_1{"append"};
-    tuple_of<Any> _dyn_iterables;
-    Any fillvalue;
-    Any iterables;
-    Any its;
-    Any live;
-    Any over;
-    Any values;
-    Any i;
-    Any value;
-    Any snk_h_v_it_163_10;
-    list<Any> snk_h_comp_163_10;
-    Int _dyn_i_168_8;
-    py::dyn::Loop loop_1;
-    Any tmp_1;
-    Int tmp_2;
-    Any tmp_3;
-    bool tmp_4;
-    Int _dyn_i_168_8_from_1;
-    Int tmp_5;
-    Int _dyn_i_168_8_to_1;
-    py::RangeLoop<true> _dyn_i_168_8_range_1;
-    Any tmp_6;
-    bool tmp_7;
-    Any tmp_8;
-    Any tmp_9;
-    bool tmp_10;
-    Any tmp_11;
-    bool tmp_12;
-    Any tmp_13;
-
-    zip_longest(tuple_of<Any> _dyn_iterables, Any fillvalue = Any());
-
-    // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Any& out);
-
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
-
-    // The next value into `out`, or false when the generator is finished.
-    bool next(Any& out) override;
-
-    void trace_fields(py::Tracer& t) const;
-};
+inline Any _nothing{};
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, _missing);
+    py::trace(tracer, _nothing);
 }
 
 // ../../stdlib/_dyn_itertools.py's top, which the initialisation runs.
