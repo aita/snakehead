@@ -620,6 +620,12 @@ def replace_innermost_source(report: str, py_report: str) -> str:
     return "\n".join(lines)
 
 
+# Programs whose threads CPython itself lets change what they are to change as one operation (list.remove() with a class's __eq__ lets go of
+# its lock between the comparison and the removal): CPython runs them with no turn taken from a thread that computes
+ONE_TURN = {"threads_remove_equal"}
+ONE_TURN_RUN = "import runpy, sys; sys.setswitchinterval(1000); sys.argv = sys.argv[1:]; runpy.run_path(sys.argv[0], run_name='__main__')"
+
+
 def python_command(py_file: str) -> tuple[list[str], Path, Path]:
     """How CPython runs a program, in which directory, and the program's directory: a
     package directory runs as `python -m package` from its parent."""
@@ -1531,6 +1537,8 @@ def main() -> int:
             rows.append(f"| {program} | | skipped: CPython {needs[0]}.{needs[1]} | | | |")
             continue
         py_cmd, py_cwd, program_dir = python_command(py_file)
+        if program in ONE_TURN:
+            py_cmd = [py_cmd[0], "-c", ONE_TURN_RUN, *py_cmd[1:]]
         py_env = {**PY_ENV, "PYTHONPATH": os.pathsep.join([PY_ENV["PYTHONPATH"], *(str(ROOT / d) for d in SEARCH_PATHS.get(program, []))])}
         extra_env = program_env(py_file)
         py_env.update(extra_env)
