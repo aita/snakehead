@@ -65,6 +65,7 @@ for number in [CALL, CALLV, CALLF, RET, RET0, ABSI]:
     ALLOWED[number] = True
 PLACES = ["vm.interrupt", "vm.to_step", "vm.fails", "vm.count", "vm.marking", "vm.words", "vm.last", "vm.nframes", "vm.frame_last", "vm.regs_end", "vm.regs_used", "vm.do", "vm.do_apart", "vm.unit_last", "vm.left", "vm.loop", "vm.unbox", "vm.shade", "vm.eqt", "vm.str", "vm.dyn", "vm.target", "vm.param", "vm.box", "vm.epoch", "vm.function", "vm.dyn_changes", "vm.closed", "vm.outside", "vm.records"]
 INTERRUPT, TO_STEP, FAILS, COUNT, MARKING, WORDS, LAST, NFRAMES, FRAME_LAST, REGS_END, REGS_USED, DO, DO_APART, UNIT_LAST, LEFT, THIS, UNBOXES, SHADE, EQUAL, TEXT, DYNAMIC, TARGET, PARAM, BOXES, EPOCH, FN_TYPE, DYN_CHANGES, CLOSED, OUTSIDE, RECORDS = range(30)
+NEAR_PLACES = [x for x in PLACES if x not in ["vm.fails", "vm.last", "vm.loop", "vm.words", "vm.function"]]  # the VM's own variables and functions
 SEEN = 32  # and up: the slots for the words of Anys
 GLOBAL = 100  # and up: the slots of the image's globals
 CONSTANT = 1 << 20  # and up: those of its constants
@@ -2593,7 +2594,8 @@ class Session:
             if not f:
                 continue
             try:
-                code, starts, symbols = compile_flat(f, registers)
+                near = [x for g in f for x in g.symbols if x in NEAR_PLACES or x.startswith("vm ") and int(x[3:]) >= MADE and int(x[3:]) - MADE >> 40 in [MADE_ROOM, MADE_CLASS, MADE_BLOCK]]
+                code, starts, symbols = compile_flat(f, registers, near + [f"vm {k}" for k in range(len(PLACES)) if PLACES[k] in NEAR_PLACES])
                 unit = starts[f[1].name] if head < 0 else 0
                 anys = starts[f[2].name] if len(f) > 2 else 0
                 break

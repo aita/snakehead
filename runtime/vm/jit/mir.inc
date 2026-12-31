@@ -788,13 +788,26 @@ const void* optimise(Word* R, Frame*, MirLoop* loop)
     std::vector<unsigned char> b(size);
     for (std::size_t i = 0; i < size; i++)
         b[i] = static_cast<unsigned char>(out[from + i]);
+    std::vector<std::pair<std::size_t, std::uint64_t>> near;   // (reached from the code: asm.py, NEAR)
     for (std::size_t i = 0; i < places; i++) {
         const auto to = reinterpret_cast<std::uint64_t>(mir_place(out[6 + 2 * i], loop));
-        std::memcpy(&b[static_cast<std::size_t>(out[5 + 2 * i])], &to, 8);
+        if ((out[5 + 2 * i] >> 40) != 0)
+            near.emplace_back(static_cast<std::size_t>(out[5 + 2 * i] & 0xffffffff), to);
+        else
+            std::memcpy(&b[static_cast<std::size_t>(out[5 + 2 * i])], &to, 8);
     }
     {
         const std::lock_guard<std::mutex> held(cache_lock);
         const std::size_t start = room(size);
+        for (const auto& [at, to] : near) {
+            std::int32_t more;
+            std::memcpy(&more, &b[at], 4);
+            const auto far = static_cast<std::int64_t>(to - reinterpret_cast<std::uint64_t>(cache.base + start + at)) + more;
+            more = static_cast<std::int32_t>(far);
+            if (more != far)
+                return nullptr;
+            std::memcpy(&b[at], &more, 4);
+        }
         if (start + size > cache.size || !put(start, b.data(), size))
             return nullptr;
         taken(start, size);

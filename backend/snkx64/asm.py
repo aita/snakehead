@@ -16,6 +16,7 @@ ADD_, OR_, AND_, SUB_, XOR_, CMP_ = 0x03, 0x0B, 0x23, 0x2B, 0x33, 0x3B  # the di
 O, NO, B, AE, E, NE_, BE, A, S, NS, P, NP, L, GE, LE, G = range(16)
 SHL_, SHR_, SAR_ = 4, 5, 7
 ADDSD, MULSD, SUBSD, DIVSD, SQRTSD = 0x58, 0x59, 0x5C, 0x5E, 0x51
+NEAR = 1 << 40  # with the place of a symbol: how far it is, in four bytes, and not its address
 TWO = 0x100  # an instruction's number with 0x0F before it
 
 
@@ -82,22 +83,50 @@ class Asm:
             self.loads.append((len(out), rm - POOL, tail))
             self.four(0)
 
-    def at_(self, prefix: int, wide: int, code: int, reg: int, base: int, offset: int, byte: bool = False) -> None:
-        """The same with memory at a register and an offset."""
+    def near(self, prefix: int, wide: int, code: int, reg: int, name: str, offset: int, tail: int = 0, byte: bool = False) -> None:
+        """The same with memory at a symbol that is near the code."""
         out = self.code
         if prefix:
             out.append(prefix)
-        rex = 0x40 | wide | (4 if reg > 7 else 0) | (1 if base > 7 else 0)
+        rex = 0x40 | wide | (4 if reg > 7 else 0)
+        if rex != 0x40 or byte and reg > 3:
+            out.append(rex)
+        if code >= TWO:
+            out.append(0x0F)
+        out.append(code & 255)
+        out.append((reg & 7) << 3 | 5)
+        self.symbols.append((len(out) + NEAR, name))
+        self.four(offset - 4 - tail)
+
+    def call_near(self, name: str) -> None:
+        self.byte(0xE8)
+        self.symbols.append((len(self.code) + NEAR, name))
+        self.four(-4)
+
+    def at_(self, prefix: int, wide: int, code: int, reg: int, base: int, offset: int, byte: bool = False, index: int = -1, scale: int = 0) -> None:
+        """The same with memory at a register and an offset, and an index if there is one."""
+        out = self.code
+        if prefix:
+            out.append(prefix)
+        rex = 0x40 | wide | (4 if reg > 7 else 0) | (2 if index > 7 else 0) | (1 if base > 7 else 0)
         if rex != 0x40 or byte and reg > 3:
             out.append(rex)
         if code >= TWO:
             out.append(0x0F)
         out.append(code & 255)
         small = -128 <= offset < 128
-        out.append((0x40 if small else 0x80) | (reg & 7) << 3 | base & 7)
-        if base & 7 == 4:
-            out.append(0x24)
-        if small:
+        none = offset == 0 and base & 7 != 5
+        how = 0 if none else 0x40 if small else 0x80
+        if index >= 0:
+            out.append(how | (reg & 7) << 3 | 4)
+            out.append(scale << 6 | (index & 7) << 3 | base & 7)
+        else:
+            out.append(how | (reg & 7) << 3 | base & 7)
+            if base & 7 == 4:
+                out.append(0x24)
+        if none:
+            pass
+        elif small:
             out.append(offset & 255)
         else:
             self.four(offset)

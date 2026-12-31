@@ -7,7 +7,8 @@ Only loads that say of which memory they are (`mem: field`) are looked at: one t
   are two places, whatever the bases are. The caller says which regions these are.
 - Memory that nobody writes is the region that no store names.
 - What a path has is what each way in has, as the same value. At a loop's head: what the way in from above has, less what the loop writes.
-  Nothing is moved, and no parameter is made: a value that differs by the way is read again."""
+- Where ways meet that each have a value for a place, but not the same one, the block gets a parameter for it, once something reads that place.
+  Not at a loop's head: what the loop changes is read again there. Nothing is moved."""
 
 from __future__ import annotations
 
@@ -30,6 +31,10 @@ class Loads:
         self.base = -1
         self.bytes = 0
         self.symbols: dict[str, int] = {}
+        self.type: list[int] = []
+        # where ways with different values meet: the block, the place, and what each way in has (a value, or -2 and below: another of these)
+        self.meet: list[tuple[int, int, list[tuple[int, int]]]] = []
+        self.met: dict[int, int] = {}  # ... those that have a parameter
 
     def address(self, v: int) -> None:
         """Its base and the bytes behind it."""
@@ -61,7 +66,32 @@ class Loads:
             self.ids[key] = n
             self.offset.append(self.bytes)
             self.region.append(region)
+            self.type.append(t)
         return n
+
+    def value(self, v: int) -> int:
+        """What a state says of a place, as a value."""
+        f = self.f
+        if v >= 0:
+            return f.find(v)
+        c = -2 - v
+        if c not in self.met:
+            b, n, ways = self.meet[c]
+            some = {p: self.value(x) for p, x in ways}
+            v = f.fresh(self.type[n])
+            self.met[c] = v
+            f.takes[b] = f.takes[b] + [v]
+            for p in some:
+                e = f.edges[f.insts[p][-1]]
+                for i in range(e, e + f.ways_out(p)):
+                    if f.to[i] == b:
+                        f.given[i] = f.given[i] + [some[p]]
+        return self.met[c]
+
+    def known(self, v: int) -> int:
+        if v < -1 and -2 - v in self.met:
+            v = self.met[-2 - v]
+        return self.f.find(v) if v >= 0 else v
 
     def kill(self, state: dict[int, int], region: str, at: int) -> None:
         """`at`: the bytes behind an object's start where it is written; -1: anywhere in the region."""
@@ -105,10 +135,17 @@ class Loads:
             above = [p for p in g.preds[b] if not g.back_edge(p, b)]
             if above:
                 state = dict(after[above[0]])
-                for p in above[1:]:
-                    other = after[p]
-                    for n in list(state):
-                        if n not in other or f.find(other[n]) != f.find(state[n]):
+                whole = len(above) == len(g.preds[b])
+                for n in list(state):
+                    ways = [(p, after[p].get(n, -1)) for p in above]
+                    x = self.known(state[n])
+                    if any([w == -1 for _, w in ways]):
+                        del state[n]
+                    elif any([self.known(w) != x for _, w in ways]):
+                        if whole:
+                            self.meet.append((b, n, ways))
+                            state[n] = -1 - len(self.meet)
+                        else:
                             del state[n]
             if len(above) < len(g.preds[b]):
                 for w, at in self.loop_writes(g, b, writes):
@@ -152,7 +189,7 @@ class Loads:
                 if sh.reads and sh.reads[0] != ANYWHERE:
                     n = self.place(args[0], sh.results[0], sh.reads[0])
                     if n in state:
-                        f.same[r] = f.find(state[n])
+                        f.same[r] = self.value(state[n])
                         self.gone += 1
                         continue
                     state[n] = r
