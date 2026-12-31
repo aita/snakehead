@@ -2087,6 +2087,9 @@ let constant_default (d : A.expr) = Def_defaults.literal d || (match d.desc with
 (* Whether [defaults] has written a dataclasses.field(), which the module may not import *)
 let needs_field = ref false
 
+(* What says that a dataclass's computed default value is of a class without a hash, as dataclasses does (stdlib/_dyn_cell.py) *)
+let field_value = "_snk_field_value"
+
 let is_dataclass (c : A.classdef) =
   List.exists (fun (d : A.expr) -> match d.desc with
       | A.Name "dataclass" | A.Attribute (_, "dataclass") | A.Call ({ desc = A.Name "dataclass" | A.Attribute (_, "dataclass"); _ }, _, _) -> true
@@ -2131,7 +2134,7 @@ let rec defaults ?(path = []) ~loop (body : A.stmt list) : A.stmt list =
             | A.AnnAssign (t, _, _, _) -> target_names t
             | A.FunctionDef f -> [ f.fname ]
             | _ -> []) c.cbody in
-        let before = ref [] in
+        let before = ref [] and checks = ref [] in
         let cbody = List.map (fun (b : A.stmt) -> match b.s with
             | A.FunctionDef f ->
               let made, f = func ~path:(c.cname :: path) ~class_names f in
@@ -2148,10 +2151,11 @@ let rec defaults ?(path = []) ~loop (body : A.stmt list) : A.stmt list =
               let name n = A.mk (A.Name n) d.loc in
               (* (of the field's type, so that every object gets one value, made once) *)
               before := !before @ [ { A.s = (if c.ctype_params = [] then A.AnnAssign (name var, ann, Some d, true) else A.Assign ([ name var ], d)); sloc = d.loc } ];
+              checks := !checks @ [ { A.s = A.Expr (A.mk (A.Call (name field_value, [ A.mk (A.Constant (A.Str x)) d.loc; name var ], [])) d.loc); sloc = d.loc } ];
               let factory = A.mk (A.Lambda ({ A.posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] }, name var)) d.loc in
               { b with s = A.AnnAssign (t, ann, Some (A.mk (A.Call (name "field", [], [ { A.arg = Some "default_factory"; value = factory; kloc = d.loc } ])) d.loc), simple) }
             | _ -> b) c.cbody in
-        !before @ [ { s with s = A.ClassDef { c with cbody } } ]
+        !before @ !checks @ [ { s with s = A.ClassDef { c with cbody } } ]
       | A.If (c, a, b) -> [ { s with s = A.If (c, block a, block b) } ]
       | A.For (t, i, a, b) -> [ { s with s = A.For (t, i, block ~loop:true a, block b) } ]
       | A.While (c, a, b) -> [ { s with s = A.While (c, block ~loop:true a, block b) } ]
@@ -2497,7 +2501,7 @@ let module_ ~path:p ?(md = "") ?package ?(known = []) ?(note = fun (_ : A.module
     if imports ~modname name m.body then [] else [ { A.s = A.ImportFrom (Some modname, [ { A.aname = name; asname = None; alias_loc = loc } ], 0); sloc = loc } ] in
   let import = import "typing" "Any" @ (if has_generator m.body || has_genexp m then import "collections.abc" "Iterator" @ import "collections.abc" "Generator" else [])
                @ (if has_genexp m then import "collections.abc" "Callable" else [])
-               @ (if !needs_field then import "dataclasses" "field" else [])
+               @ (if !needs_field then import "dataclasses" "field" @ [ { A.s = A.ImportFrom (Some "_dyn_cell", [ { A.aname = "field_value"; asname = Some field_value; alias_loc = loc } ], 0); sloc = loc } ] else [])
                @ built_in
                @ (if tuples then import "typing" "NamedTuple" else []) in
   { A.body = head @ import @ List.map (fun n ->

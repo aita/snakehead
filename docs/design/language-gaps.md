@@ -21,7 +21,8 @@ With several bases and the rest of "Built" together, over every file of the surv
 | | same | part | differs | rejected |
 |---|---:|---:|---:|---:|
 | several bases alone | 3521 | 775 | 177 | 2611 |
-| with all of "Built" | 3594 | 769 | 191 | 2530 |
+| with "Built" but its last row | 3594 | 769 | 191 | 2530 |
+| with all of "Built" | 3732 | 768 | 231 | 2352 |
 
 No program that was the same before is another now. Of the ones that differ, most differ in an error's text alone.
 

@@ -701,7 +701,8 @@ the rest where the statement was. A variable that changes once the class has it 
   other values, so it is a `TypeError` that says so ("... is made a second time, with other values"), unless what the class reads is the same as before.
 
 A class that does not depend on the call has neither, and may be made any number of times. Of an object of the first kind, `type(x)(...)` outside the class's methods is a
-`TypeError`, and the count in the error of a wrong number of arguments is one higher. Cases: `tests/vm/cases/dynamic_function_class*.py`,
+`TypeError`, and the count in the error of a wrong number of arguments is one higher. A dataclass's computed default value of a class without a hash is
+CPython's `ValueError`; to know it, the class statement calls the value's `__hash__`, which CPython does not. Cases: `tests/vm/cases/dynamic_function_class*.py`,
 `tests/expect/dynamic/function_class_twice.py`.
 
 Errors at compile time in dynamic code: a base that is a variable of the function; a body that computes `__slots__` or another special name,

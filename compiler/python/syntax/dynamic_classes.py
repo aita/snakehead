@@ -111,6 +111,7 @@ DELEGATE_NAME = "_dyn_delegate"  # its delegate_, for a `yield from`
 FROM_NAME = "<yield from>"
 VARS_NAME = "_dyn_vars_of"  # vars(x) and x.__dict__: stdlib/_dyn_vars.py's object_dict
 VARS_SORTED_NAME = "_dyn_vars_to_sort"
+FIELD_VALUE = "_snk_field_value"  # stdlib/_dyn_cell.py's: a dataclass's computed default value is refused where its class has no hash
 OMITTED = "$omitted"  # stands in the def for a default that is held in a variable
 
 
@@ -1089,6 +1090,7 @@ class Defaults:
                     pass
         fields = not in_loop and any(is_dataclass_mark(d) for d in c.decorators)
         before: list[Stmt] = []
+        checks: list[Stmt] = []
         body: list[Stmt] = []
         for s in c.body:
             match s.s:
@@ -1105,12 +1107,13 @@ class Defaults:
                     var = default_var(path, c.name, x)
                     # (of the field's type, so that every object gets one value, made once)
                     before.append(m.assign(var, d) if c.type_params else Stmt(AnnAssign(m.name(var), ann, d, True), d.loc))
+                    checks.append(Stmt(ExprStmt(m.call(m.name(FIELD_VALUE), [m.text(x), m.name(var)])), d.loc))
                     factory = m.e(Lambda(Arguments([], [], None, [], [], None, []), m.name(var)))
                     made_by = m.e(Call(m.name("field"), [], [Keyword("default_factory", factory, d.loc)]))
                     body.append(Stmt(AnnAssign(t, ann, made_by, simple), s.loc))
                 case _:
                     body.append(s)
-        return (before, ClassDef(c.name, c.bases, c.keywords, body, c.decorators, c.type_params))
+        return (before + checks, ClassDef(c.name, c.bases, c.keywords, body, c.decorators, c.type_params))
 
     def block(self, path: list[str], ss: list[Stmt], in_loop: bool) -> list[Stmt]:
         out: list[Stmt] = []

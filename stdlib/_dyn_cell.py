@@ -31,6 +31,18 @@ def given(e):
     return e
 
 
+def field_value(name, value):
+    """A dataclass's computed default value, which each object is given: dataclasses refuses one of a class without a hash. (Asked of the
+    object, whose own __hash__ runs: a class does not say that it has none. A tuple of lists has one, and an error of its own.)"""
+    try:
+        hash(value)
+        return
+    except Exception as e:
+        if not isinstance(e, TypeError) or str(e) != f"unhashable type: '{type(value).__name__}'":
+            return
+    raise ValueError(f"mutable default {type(value)} for field {name} is not allowed: use default_factory")
+
+
 def of_run(x, others, classes, e):
     """isinstance(x, others + classes), where an object of one of the classes counts only if it is of the run that e is of."""
     return isinstance(x, others) or (isinstance(x, classes) and x._snk_env.run is e.run)

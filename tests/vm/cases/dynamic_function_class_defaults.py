@@ -1,5 +1,6 @@
 # snakehead: dynamic
 """Default values, other names of special methods, field(), and hooks that give attributes, in classes of functions."""
+from collections import Counter, deque
 from dataclasses import dataclass, field
 
 DEFAULT = 7
@@ -83,3 +84,152 @@ def second(n):
         def m(self, a=n): return a
     return C
 print(second(1)().m(), second(1)().m())
+
+
+class NoHash:
+    __hash__ = None
+
+
+class Equal:
+    def __eq__(self, other):
+        return True
+
+
+class Below(list):
+    pass
+
+
+@dataclass
+class Plain:
+    a: int = 1
+
+
+@dataclass(frozen=True)
+class Frozen:
+    a: int = 1
+
+
+def value_0():
+    @dataclass
+    class R:
+        a: object = NoHash()
+    return R().a is R().a
+
+
+def value_1():
+    @dataclass
+    class R:
+        a: object = field(default=Equal())
+    return R().a is R().a
+
+
+def value_2():
+    @dataclass
+    class R:
+        a: object = [1][:]
+    return R().a is R().a
+
+
+def value_3():
+    @dataclass
+    class R:
+        a: object = field(default=set([1]))
+    return R().a is R().a
+
+
+def value_4():
+    @dataclass
+    class R:
+        a: object = bytearray(b"a")
+    return R().a is R().a
+
+
+def value_5():
+    @dataclass
+    class R:
+        a: object = field(default=Plain())
+    return R().a is R().a
+
+
+def value_6():
+    @dataclass
+    class R:
+        a: object = deque()
+    return R().a is R().a
+
+
+def value_7():
+    @dataclass
+    class R:
+        a: object = field(default=Counter())
+    return R().a is R().a
+
+
+def value_8():
+    @dataclass
+    class R:
+        a: object = Below()
+    return R().a is R().a
+
+
+def value_9():
+    @dataclass
+    class R:
+        a: object = field(default=(1, []))
+    return R().a is R().a
+
+
+def value_10():
+    @dataclass
+    class R:
+        a: object = NoHash
+    return R().a is R().a
+
+
+def value_11():
+    @dataclass
+    class R:
+        a: object = field(default=Frozen())
+    return R().a is R().a
+
+
+def value_12():
+    @dataclass
+    class R:
+        a: object = range(2)
+    return R().a is R().a
+
+
+def value_13():
+    @dataclass
+    class R:
+        a: object = field(default=frozenset())
+    return R().a is R().a
+
+
+def tried(f):
+    try:
+        return f()
+    except ValueError as e:
+        return str(e)
+for f in [value_0, value_1, value_2, value_3, value_4, value_5, value_6, value_7, value_8, value_9, value_10, value_11, value_12, value_13]:
+    print(tried(f))
+
+
+def order():
+    try:
+        @dataclass
+        class O:
+            a: object = NoHash()
+            b: object = print("the body goes on")
+        print("not here")
+    except ValueError as e:
+        print(e)
+order()
+
+
+@dataclass
+class Fine:
+    a: object = NoHash
+    b: tuple = (1, len("ab"))
+print(Fine().a is Fine().a, Fine().b)

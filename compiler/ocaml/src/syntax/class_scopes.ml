@@ -39,6 +39,7 @@ let is_dunder n = String.length n > 4 && String.starts_with ~prefix:"__" n && St
 (* dataclasses' field, for a computed default value: whether the module may have the name, and has to; and how many there are *)
 let field_free = ref false
 let needs_field = ref false
+let checks_field = ref false
 let defaults = ref 0
 
 (* What a class's body has, as the class of the module, and the statements that give the rest when the class statement runs, each
@@ -118,9 +119,13 @@ let rec split ~self (c : A.classdef) : A.classdef * A.stmt list =
       { b with s = A.FunctionDef { m with fargs = { a with defaults; kw_defaults; posonlyargs = List.map arg a.posonlyargs; args = List.map arg a.args; kwonlyargs = List.map arg a.kwonlyargs };
                                           body = doc @ List.rev !filled @ rest } }
     end in
-  let factory v =
+  (* (dataclasses looks at the values when the body has run) *)
+  let checks = ref [] in
+  let factory n v =
     needs_field := true;
+    checks_field := true;
     let var = variable v in
+    checks := { A.sloc = v.loc; s = A.Expr (mk (A.Call (mk (A.Name "_snk_field_value") v.loc, [ mk (A.Constant (A.Str n)) v.loc; var v.loc ], [])) v.loc) } :: !checks;
     let made = mk (A.Lambda ({ posonlyargs = []; args = []; vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = [] }, var v.loc)) v.loc in
     { A.arg = Some "default_factory"; value = made; kloc = v.loc } in
   let cbody = List.concat_map (fun (b : A.stmt) -> match b.s with
@@ -141,14 +146,14 @@ let rec split ~self (c : A.classdef) : A.classdef * A.stmt list =
       | A.AnnAssign (({ desc = A.Name n; _ } as t), _, Some v, _) when c.cdecorators = [] || Local_classes.static ~kind ~names:!same v ->
         value b t n v
       (* (a dataclass's field: each object has the one value, as Dynamic.defaults gives a module's) *)
-      | A.AnnAssign (({ desc = A.Name _; _ } as t), ann, Some v, simple)
+      | A.AnnAssign (({ desc = A.Name n; _ } as t), ann, Some v, simple)
         when kind = None && !field_free && (match v.desc with A.List _ | A.Dict _ | A.Set _ | A.Call ({ desc = A.Name "field" | A.Attribute (_, "field"); _ }, _, _) -> false | _ -> true)
              && not (method_value v) && (match ann.desc with A.Subscript ({ desc = A.Name "ClassVar" | A.Attribute (_, "ClassVar"); _ }, _) | A.Name "ClassVar" -> false | _ -> true) ->
-        [ { b with s = A.AnnAssign (t, ann, Some (mk (A.Call (mk (A.Name "field") v.loc, [], [ factory v ])) v.loc), simple) } ]
-      | A.AnnAssign (t, ann, Some ({ desc = A.Call (({ desc = A.Name "field" | A.Attribute (_, "field"); _ } as g), [], kws); _ } as v), simple)
+        [ { b with s = A.AnnAssign (t, ann, Some (mk (A.Call (mk (A.Name "field") v.loc, [], [ factory n v ])) v.loc), simple) } ]
+      | A.AnnAssign (({ desc = A.Name n; _ } as t), ann, Some ({ desc = A.Call (({ desc = A.Name "field" | A.Attribute (_, "field"); _ } as g), [], kws); _ } as v), simple)
         when kind = None && !field_free && List.for_all (fun (k : A.keyword) -> k.arg = Some "default_factory" || (k.arg = Some "default" && not (method_value k.value)) || Local_classes.constant k.value) kws ->
         [ { b with s = A.AnnAssign (t, ann, Some { v with desc = A.Call (g, [], List.map (fun (k : A.keyword) ->
-              if k.arg = Some "default" && not (Local_classes.constant k.value) then factory k.value else k) kws) }, simple) } ]
+              if k.arg = Some "default" && not (Local_classes.constant k.value) then factory n k.value else k) kws) }, simple) } ]
       | A.For _ | A.While _ | A.If _ | A.With _ | A.Try _ | A.AugAssign _ | A.Assign _ | A.Expr _ | A.Assert _ when kind = None ->
         let rec takes (x : A.stmt) = match x.s with
           | A.FunctionDef _ | A.ClassDef _ | A.Import _ | A.ImportFrom _ | A.Delete _ | A.Match _ | A.AnnAssign _ | A.Global _ | A.Nonlocal _ -> false
@@ -169,7 +174,7 @@ let rec split ~self (c : A.classdef) : A.classdef * A.stmt list =
       | A.FunctionDef m when not (once m.fname) && !moved <> [] && List.exists (fun (t : A.stmt) -> match t.s with
           | A.Assign ([ { desc = A.Attribute (o, n); _ } ], _) -> o == self && n = m.fname | _ -> false) !moved -> raise Stays
       | _ -> ()) c.cbody;
-  ({ c with cbody }, List.rev !moved)
+  ({ c with cbody }, List.rev (!checks @ !moved))
 
 (* -- the names of the scopes around -------------------------------------------------- *)
 
@@ -683,6 +688,7 @@ let module_ (m : A.module_) : A.module_ =
     env_used := false;
     cell_used := false;
     needs_field := false;
+    checks_field := false;
     defaults := 0;
     let imported = List.exists (fun (s : A.stmt) -> match s.s with
         | A.ImportFrom (Some "dataclasses", als, 0) -> List.exists (fun (a : A.alias) -> a.aname = "field" && a.asname = None) als | _ -> false) m.body in
@@ -699,6 +705,7 @@ let module_ (m : A.module_) : A.module_ =
         List.rev_map (fun (n, d, l) -> { A.sloc = l; s = A.Assign ([ mk (A.Name n) l ], mk d l) }) st.globals @ [ s ]) m.body in
     let import used name body = if used then Implicit_import.add ~m:"_dyn_cell" ~as_:("_snk_" ^ name) name body else body in
     let body = if !needs_field && not imported then Implicit_import.add ~m:"dataclasses" "field" body else body in
+    let body = import !checks_field "field_value" body in
     let body = import !env_used "env" (import !env_used "given" (import !env_used "of_run" body)) in
     { A.body = import !cell_used "cell" (import !once_used "once" body) }
   end

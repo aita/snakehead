@@ -20,6 +20,7 @@ from syntax.class_given import BuiltinBases, Given
 from syntax.ctxmgr import is_doc
 from syntax.dynamic_classes import (
     BUILT_INS,
+    FIELD_VALUE,
     BuiltIns,
     Defaults,
     Enums,
@@ -1083,6 +1084,8 @@ def module(given_body: list[Stmt], known: list[str], std: bool = False, stem: st
         wanted.append(("dataclasses", "field"))
     out = body[:top]
     out.extend(imported(wanted, whole, at))
+    if defaults.needs_field:
+        out.append(Stmt(ImportFrom("_dyn_cell", [Alias("field_value", FIELD_VALUE, at)], 0), at))
     out.extend(built_ins.imports())
     if tuples:
         out.extend(imported([("typing", "NamedTuple")], whole, at))

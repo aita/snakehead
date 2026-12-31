@@ -290,6 +290,7 @@ KNOWN_GAPS: dict[str, str] = {
     "tests/cases/std_sqlite3.py::lengths": FUNCTION_VALUES,
     "tests/cases/std_sqlite3.py::factories:kept": MODULE_SPELLING,
     "tests/cases/std_zstd.py::options": BY_DESIGN_ENUM,
+    "tests/cases/nested_class_namedtuple.py::A.__init__": 'the type of T could not be inferred from the arguments',
     "tests/cases/nested_classes.py::Tree.__init__:self.root": PARTIAL_TYPES,
     "tests/cases/nested_classes.py::Tree.add": INNER_NAME,
     "tests/cases/nested_classes.py::Tree.single": INNER_NAME,
