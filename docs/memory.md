@@ -975,10 +975,14 @@ instructions are callgrind's at depth 14, which repeat from run to run.
     header, not a division: 4% of the marks' time (0.522 s to 0.499 s).
 - **The allocation path costs what it did under 0.1** (about 56 instructions an object, a few more while a
   sweep is under way).
-- **Rejected: prefetching the grey objects.** A queue of 8 objects between the grey stack and their
-  tracing, each prefetched as it enters: marks 0.542 s to 0.693 s on bintrees (+28%), and no gain
-  on words or interp. The stack visits a tree in the order it was allocated, which the
-  caches and the hardware's prefetcher already follow; the queue only breaks that order.
+- **Runs of free cells.** The sweep of a page of small cells only writes its bitmaps: no dead cell is touched. Allocation takes
+  the free cells that stand next to each other as one run, whose bits it sets at once, and moves a cursor over it; runs of fewer than
+  4 cells go to the class's free list, as every cell did. `SNAKEHEAD_GC_NO_RUNS` builds it without. The measurements are in
+  the branch claude/05-gc-experiment (docs/design/gc-experiment.md there): are-we-fast-yet's Storage -7%, Havlak -1%, DeltaBlue the same; the
+  checker compiled from Python (python_of_ocaml), whose heap is in the hundreds of MB, -3 to -14%, its sweeps a tenth.
+- **The grey objects are asked of memory 8 ahead** (`Ahead`). In 0.2 a queue of 8 cost bintrees 28% and was
+  rejected: the stack visits a tree in the order it was allocated. A heap of many kinds of object, most of them in no cache, is
+  different: the checker's marks take 20 to 40% less.
 - **Large objects: fewer system calls, hardly any time.** Each run of pages past the range's
   frontier was made writable by an `mprotect` of its own. It is now done 4 MiB at a time
   (`commit_frontier`, POSIX). A program that keeps 12,000 strs of

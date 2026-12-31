@@ -105,6 +105,10 @@
  *     5). On with SNAKEHEAD_GC_DEBUG; =0 turns it off there, =1 on in a
  *     release build; defined as nothing, it is an error. Off, none of it is
  *     compiled.
+ *   - SNAKEHEAD_GC_NO_RUNS: without the runs of free cells (SNAKEHEAD_GC_RUNS): the sweep of a page of small cells
+ *     only writes its bitmaps, and allocation takes runs of free cells from them. The headers' allocate() differs, so
+ *     all that link together are built with it or without it.
+ *   - SNAKEHEAD_GC_AHEAD=N: a mark asks memory for the N objects it traces next (8). Read by gc.cpp alone.
  *   - SNAKEHEAD_GC_MUTANTS: tests only: parts of the design that a test can
  *     leave out, to show that it fails without them (tests/gc/
  *     test_gc_promotion.cpp).
@@ -189,6 +193,10 @@
 /* A program with threads promotes at every store into a shared holder (SPEC.md 5.3 T7). */
 #if defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_STORE_ENTRY)
 #define SNAKEHEAD_GC_STORE_ENTRY 1
+#endif
+
+#if !defined(SNAKEHEAD_GC_NO_RUNS)
+#define SNAKEHEAD_GC_RUNS 1
 #endif
 
 #include <atomic>
@@ -964,6 +972,11 @@ SNAKEHEAD_GC_INLINE void *take_cell(Heap &heap, std::size_t bytes) noexcept
     } else if (static_cast<std::size_t>(h.limit - h.cursor) >= cell) {
         p = h.cursor;
         h.cursor += cell;
+#if defined(SNAKEHEAD_GC_RUNS)
+        /* (the bits of a run's cells were set as it was taken) */
+        count_allocated(heap, bytes);
+        return p;
+#endif
     } else {
         return nullptr;
     }
