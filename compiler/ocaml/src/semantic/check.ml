@@ -19333,7 +19333,8 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
     let items = List.filter (function IFunc f -> not (Hashtbl.mem read_failed (f.fmod, f.floc_)) | _ -> true) (module_items menv !ordered !enum_methods !gen_method_funcs)
                 @ List.map (fun f -> IFunc f) mctx.lifted
                 @ List.map (fun f -> IFunc f) (Option.to_list init_fn @ Option.to_list start) in
-    let private_names = List.filter (fun n -> not (public n)) (List.filter_map W.def_name !ordered)
+    (* (of a program's dynamic code every module may have a class of another's as a type that is found: vectors that hold a `_Node`) *)
+    let private_names = (if Hashtbl.mem Types.mixed_mods mod_name then [] else List.filter (fun n -> not (public n)) (List.filter_map W.def_name !ordered))
                         @ List.map (fun (f : func) -> f.name) mctx.lifted in
     if flag_functions then begin
       List.iter (function

@@ -225,6 +225,8 @@ let special n = String.length n > 4 && String.starts_with ~prefix:"__" n && Stri
 (* SNAKEHEAD_FLOW_WHY=1: each place that comes to hold anything, as it does, with the function looked at then *)
 let why = ref false
 let at_line = ref 0
+let anything_in = ref false   (* whether an expression inside the one looked at gave anything *)
+let told_places : (string * A.loc, unit) Hashtbl.t = Hashtbl.create 16
 let key_text = function
   | Var (id, n) -> Printf.sprintf "%s of %s:%d" n (fn_of id).name (fn_of id).loc.line
   | Glob (m, n) -> m ^ "." ^ n
@@ -423,6 +425,9 @@ and open_fn ~self id =
     f.opened <- true;
     let ps = all_params (args_of f) in
     let ps = if self || f.cls = None || f.kind = Static then ps else (match ps with _ :: r -> r | [] -> []) in
+    if !why && first && not f.u.std then
+      prerr_endline (Printf.sprintf "flow: called by anything: %s:%d %s (at %s)" f.u.path f.loc.line f.name
+                       (if (s ()).cur < 0 then "-" else Printf.sprintf "%s:%d" (Filename.basename (fn_of (s ()).cur).u.path) !at_line));
     if first || self then List.iter (fun (x : A.arg) -> give id x.name Top) ps;
     if first then enqueue id;   (* (its result goes to what calls it) *)
     reach id
@@ -1832,7 +1837,24 @@ and receives u (l : A.loc) v =
 and eval ctx (e : A.expr) : v =
   if not convert then eval_ ctx e
   else begin
+    let above = !anything_in in
+    anything_in := false;
     let v = eval_ ctx e in
+    if !why then begin
+      (* (an expression that gives anything, where nothing in it does: what no rule follows) *)
+      let u = (fn_of ctx.f).u in
+      let read = match e.desc with
+        | A.Name _ | A.Attribute _ | A.Subscript _ -> true
+        | A.Call (f, _, _) -> (match Hashtbl.find_opt (s ()).values (u.cname, f.loc) with
+            | Some (Of x) -> S.exists (function Fn f | Bound (_, _, f) | Bound_cls (_, f) -> not (fn_of f).ext | _ -> false) x
+            | _ -> false)
+        | _ -> false in
+      if v = Top && not !anything_in && not read && not u.std && not (Hashtbl.mem told_places (u.cname, e.loc)) then begin
+        Hashtbl.replace told_places (u.cname, e.loc) ();
+        prerr_endline (Printf.sprintf "flow: not followed: %s:%d:%d-%d:%d" u.path e.loc.line e.loc.col e.loc.end_line e.loc.end_col)
+      end
+    end;
+    anything_in := above || v = Top;
     gives ctx e.loc v;
     v
   end
@@ -2106,6 +2128,9 @@ and call_with ctx (e : A.expr) (f : A.expr) (args : A.expr list) (kws : A.keywor
       | _ -> collection_name u f with
   | Some cls -> made_collection ctx e cls args (pos ()) (kw ())
   | None ->
+  match if star || starred then None else unpacked ctx e f args with
+  | Some v -> goes ~star (pos () @ List.map snd (kw ())); v
+  | None ->
   match f.desc with
   (* super().name(...): the next class's after the method's own, for each class of self *)
   | A.Attribute ({ desc = A.Call ({ desc = A.Name "super"; _ }, [], []); _ }, n) when cur.cls <> None && (match resolve ctx "super" with Builtin _ -> true | _ -> false) ->
@@ -2162,6 +2187,87 @@ and call_with ctx (e : A.expr) (f : A.expr) (args : A.expr list) (kws : A.keywor
       | Place (Glob (m, _) as k) -> (match Hashtbl.find_opt (s ()).by_cname m with Some u -> u.std | None -> false) && not (Hashtbl.mem (s ()).replaced k) && get k = Top
       | _ -> false) -> goes ~star (pos () @ List.map snd (kw ())); Top
   | _ -> let fv = ev f in call_value ~at:(site ~here:false u e.loc 7) ~way fv (pos ()) (kw ()) ~star
+
+(* The function of the standard module struct that an expression names *)
+and struct_name ctx (f : A.expr) =
+  match f.desc with
+  | A.Name n -> (match resolve ctx n with
+      | Place (Glob (m, x) as k) when not (Hashtbl.mem (s ()).replaced k) && (match Hashtbl.find_opt (s ()).by_cname m with Some u -> u.std && u.py = "struct" | None -> false) -> Some x
+      | _ -> None)
+  | _ -> None
+
+(* The value of the one statement that binds the name [n], a local of the function or a variable of its module: none where
+   anything else may. The names in it are the same scope's *)
+and only_value ctx n =
+  let plain (body : A.stmt list) =
+    let rec binds_it (x : A.stmt) = Hashtbl.mem (W.assigned_names [ x ]) n || (match x.s with A.Delete ts -> List.exists (fun t -> List.mem n (W.target_names t)) ts | _ -> false)
+                                    || List.exists (List.exists binds_it) (W.blocks x) in
+    match List.filter binds_it body with
+    | [ { A.s = A.Assign ([ { desc = A.Name m; _ } ], x); _ } ] when m = n -> Some x
+    | _ -> None in
+  match resolve ctx n with
+  | Place (Var (id, _)) when id = ctx.f && not (List.mem_assoc n ctx.comp || Hashtbl.mem (rebound (fn_of id).orig) n) -> (match (fn_of id).body with
+      | Def d when not (List.exists (fun (x : A.arg) -> x.name = n) (all_params d.fargs)) -> plain d.body
+      | _ -> None)
+  | Place (Glob (m, x)) when x = n && (fn_of ctx.f).u.cname = m && empty (get (Foreign (m, n))) -> plain (fn_of ctx.f).u.ast.body
+  | _ -> None
+
+(* What the format given to struct may be, as Check.struct_texts has it: each text, and whether it is that very one or has a 2 for each count that
+   is computed *)
+and format_texts ?(depth = 0) ctx (e : A.expr) : (string * bool) list option =
+  let texts = format_texts ~depth:(depth + 1) ctx in
+  let both a b = match a, b with
+    | Some xs, Some ys when List.length xs * List.length ys <= 16 -> Some (List.concat_map (fun (x, p) -> List.map (fun (y, q) -> (x ^ y, p && q)) ys) xs)
+    | _ -> None in
+  let count (x : A.expr) = match eval ctx x with
+    | Of v when S.equal v (S.singleton Int) -> Some [ ("2", false) ]
+    | _ -> texts x in
+  if depth > 6 then None else
+    match e.desc with
+    | A.Constant (A.Str t | A.Bytes t) -> Some [ (t, true) ]
+    | A.BinOp (a, A.Add, b) -> both (texts a) (texts b)
+    | A.BinOp ({ desc = A.Constant (A.Str t); _ }, A.Mod, given) ->
+      let rec go i (given : A.expr list) = match String.index_from_opt t i '%', given with
+        | None, [] -> Some [ (String.sub t i (String.length t - i), true) ]
+        | Some k, x :: rest when k + 1 < String.length t && (t.[k + 1] = 'd' || t.[k + 1] = 's') -> both (Some [ (String.sub t i (k - i), true) ]) (both (count x) (go (k + 2) rest))
+        | _ -> None in
+      go 0 (match given.desc with A.Tuple xs -> xs | _ -> [ given ])
+    | A.JoinedStr parts ->
+      List.fold_left (fun before (p : A.expr) -> match p.desc with
+          | A.Constant (A.Str t) -> both before (Some [ (t, true) ])
+          | A.FormattedValue (x, conversion, None) when conversion = -1 -> both before (count x)
+          | _ -> None) (Some [ ("", true) ]) parts
+    | A.IfExp (_, a, b) -> (match texts a, texts b with Some a, Some b -> Some (a @ b) | _ -> None)
+    | A.Name n -> Option.bind (only_value ctx n) texts
+    | _ -> None
+
+(* struct.unpack("<hh", d), unpack_from(), iter_unpack(), and those of a struct.Struct whose format is known: a tuple of what the format says *)
+and unpacked ctx (e : A.expr) (f : A.expr) (args : A.expr list) : v option =
+  let names = [ "unpack"; "unpack_from"; "iter_unpack" ] in
+  let rec format_of depth (o : A.expr) = match o.desc with
+    | A.Call (g, [ x ], []) when struct_name ctx g = Some "Struct" -> format_texts ctx x
+    | A.Name n when depth < 4 -> Option.bind (only_value ctx n) (format_of (depth + 1))
+    | A.Attribute (_, x) -> Option.map (fun t -> [ (t, true) ]) (Hashtbl.find_opt Const_params.struct_fields x)
+    | _ -> None in
+  let called = match struct_name ctx f, args, f.desc with
+    | Some n, x :: _, _ when List.mem n names -> Option.map (fun t -> (n, t)) (format_texts ctx x)
+    | _, _, A.Attribute (o, n) when List.mem n names -> Option.map (fun t -> (n, t)) (format_of 0 o)
+    | _ -> None in
+  Option.bind called (fun (n, texts) ->
+      let atoms_ (t, _) = match Struct_expand.layout t with
+        | l -> List.map (fun (i : Struct_expand.item) -> match Struct_expand.item_ty i.code with
+            | Hir.TBool -> Bool | Hir.TFloat -> Float | Hir.TBytes -> Bytes | _ -> Int) l.items
+        | exception Struct_expand.Bad _ -> [] in
+      let all = List.sort_uniq compare (List.map atoms_ texts) in
+      if all = [] || List.mem [] all || List.length all > 8 || not (List.for_all snd texts) then None
+      else begin
+        let u = (fn_of ctx.f).u in
+        let v = of_list (List.mapi (fun k items ->
+            let g = site u e.loc (40 + k) in
+            List.iteri (fun i a -> add (Item (g, i)) (one a)) items;
+            Tup (g, List.length items)) all) in
+        Some (if n = "iter_unpack" then (let g = site u e.loc 0 in add (Elem g) v; one (Iter g)) else v)
+      end)
 
 (* Counter(xs), defaultdict(list), OrderedDict(), deque(xs, maxlen): a dict or a list of its own place *)
 and made_collection ctx (e : A.expr) cls (args : A.expr list) pos kw =
