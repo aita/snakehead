@@ -51,6 +51,7 @@ dynamic_submodule_value
 dynamic_tee_again
 dynamic_unset_typed
 dynamic_xml_attrib
+dynamic_xml_children
 dynamic_xml_etree
 dynamic_xml_etree_module
 dynamic_xml_etree_parse
