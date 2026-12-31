@@ -47,6 +47,8 @@ The first four rows are in 0.4.0, the rest is for 0.5. Each in dynamic code, on 
 | classes in functions that depend on the call: variables, computed bodies, stored attributes, decorators, Enums and the like, class statements in blocks; a second run with other values is an error when it happens | `syntax/class_scopes.ml` |
 | docstrings as values (`__doc__` of the module in typed code too) | `syntax/docs.ml` |
 | `x: int = 1` in a class, where something stores `x` | `semantic/decl.ml`, `semantic/hint_conflicts.ml` |
+| iterators that go on after an exception, `generator.close()`'s value, `_order_` of an Enum | `stdlib/_dyn_itertools.py`, the runtimes, `stdlib/_enum.py` |
+| `complex`, `cmath`, a negative number to a fractional power (typed code has the first two) | `syntax/complex_forms.ml`, `stdlib/snakehead_complex.py` |
 
 Async generators wait for an event loop, without which a program can drive one only by hand.
 
@@ -96,7 +98,6 @@ SPEC.md 3.4 has these as out of scope or for later. The aim is to support all of
 | `ExceptionGroup`, `except*` ("later") | 110 | medium |
 | metaclasses, `type(name, bases, dict)`, `__prepare__` | 90 | large |
 | multiple inheritance: begun for 0.5 ([multiple-inheritance.md](multiple-inheritance.md)) | 46 | large |
-| `complex` | 60 | large |
 | `weakref`, `__del__` | 13 | large |
 | `inspect`, frames, code objects | 100 | large |
 

@@ -60,7 +60,7 @@ What follows is the detail.
   program runs is an int, and a negative `n` there is a ValueError fault: CPython gives a float,
   which an int expression cannot hold (SPEC.md 3.1; `0 ** -n` is CPython's own
   ZeroDivisionError). Write `float(a) ** n` for a float. A negative float to a fractional power is a
-  nan, with no error (CPython gives a complex number; SPEC.md 4.3 row 5, which the warning
+  complex number in dynamic code, as in CPython, and in typed code a nan, with no error (SPEC.md 4.3 row 5, which the warning
   `cpython-may-diff` points out; `math.pow` and `math.sqrt` keep CPython's ValueError); 0.0 to a negative power a
   ZeroDivisionError; a result beyond double an OverflowError.
 - `& | ^ ~ << >>` on ints, and their augmented forms. A negative shift count is a ValueError
@@ -205,6 +205,25 @@ What follows is the detail.
 
 The runtime functions for these (`ipow`, `lshift`, `rshift`, `mod` and `floordiv` on doubles,
 `fpow`) are in `runtime/` (core.hpp, str.hpp).
+
+## Complex numbers
+
+`2j`, `complex(1, 2)`, `complex("1+2j")` and the type `complex` as a hint and in `isinstance()`: `+ - * / **` with a complex number, an
+int or a float, `==`, `abs()`, `hash()` (that of the int or the float it equals), `repr()` and `format()`, `real`, `imag`,
+`conjugate()`, each with CPython 3.14's results to the last bit, infinities and nans too (C11's Annex G). `cmath` has its functions
+([stdlib.md](stdlib.md)).
+
+- It is a class of the standard library written in Python (`stdlib/snakehead_complex.py`): in typed code a value of two floats, with no
+  allocation, in an `Any` and on the VM an object. A module that has a literal or the name imports it
+  (`compiler/ocaml/src/syntax/complex_forms.ml`); a program without them has nothing of it.
+- `x ** y` of dynamic code is a complex number where x is a negative number and y a fractional one. Where the types of a dynamic
+  module are inferred, the result of a power of floats is an `Any`, so that it can be one, unless the module's text shows that it
+  is a float: y is a whole number, or x a sum of squares, an `abs()`, a constant, or a variable that gets nothing else
+  (`Complex_forms.not_negative`).
+- Not yet: an int or a float given to a parameter or a variable with the hint `complex` (write `complex(x)`), a complex number as a
+  match statement's pattern, `complex` as a value that is called (but in `map(complex, xs)`), a class derived from it,
+  `complex.from_number`.
+- Cases: `tests/cases/complex_values.py`, `std_cmath.py`, `tests/vm/cases/dynamic_complex*.py`, `dynamic_cmath.py`.
 
 ## Lists
 

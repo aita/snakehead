@@ -134,6 +134,9 @@ bool int_binary(Op op, Int a, Int b, bool both_bool, Any& out)
     }
 }
 
+// Whether a ** b, a below 0, is a complex number
+bool complex_power(double a, double b) { return std::isfinite(a) && std::isfinite(b) && b != std::floor(b); }
+
 bool float_binary(Op op, double a, double b, Any& out)
 {
     switch (op) {
@@ -255,6 +258,14 @@ bool known(const Any& a)
     return k == Kind::None || k == Kind::Bool || k == Kind::Int || k == Kind::Float || k == Kind::Str || is_buffer(a);
 }
 
+// A negative number to a fractional power, which binary() leaves: the engine makes it by the program's own complex
+// (stdlib/_dyn_snakehead_complex.py), whose 0j it was given
+bool complex_power(Op op, const Any& a, const Any& b)
+{
+    return op == Op::Pow && is_num(a) && is_num(b) && !(is_intlike(a) && is_intlike(b)) && float_of(a) < 0.0 && complex_power(float_of(a), float_of(b));
+}
+void no_complex_power() { refusal("a negative number to a fractional power, a complex number, is not supported here yet"); }
+
 bool binary(Op op, const Any& a, const Any& b, Any& out, bool inplace)
 {
     if (is_num(a) && is_num(b)) {
@@ -266,6 +277,8 @@ bool binary(Op op, const Any& a, const Any& b, Any& out, bool inplace)
         }
         else {
             const double x = float_of(a), y = float_of(b);   // (one of them a float: at most one raises)
+            if (op == Op::Pow && x < 0.0 && complex_power(x, y)) [[unlikely]]
+                return false;
             if (raised() || float_binary(op, x, y, out))
                 return true;
         }
@@ -5390,6 +5403,7 @@ std::int64_t length(const Any& a)
 }
 
 Any arithmetic(Op o, const Any& a, const Any& b, bool in);
+Any& complex_zero();
 Any arithmetic_declined(Op o, const Any& a, const Any& b, bool in);
 Any inplace(Op o, const Any& a, const Any& b);
 Any range_slice(const RangeObj* r, const Bound& lo, const Bound& hi, Int step);
@@ -6744,6 +6758,15 @@ Any call_method(const Any& self, const Spec& s, const Any* args, std::size_t n, 
 }
 
 // a op b, and a op= b (inplace: only its error's text differs; inplace() has what changes a)
+// 0j, once the program has complex numbers
+Any& complex_zero()
+{
+    static Any zero;
+    static const bool rooted = (snakehead::add_root_tracer([](Tracer& t, void* data) noexcept { trace(t, *static_cast<Any*>(data)); }, &zero), true);
+    (void)rooted;
+    return zero;
+}
+
 Any arithmetic(Op o, const Any& a, const Any& b, bool in)
 {
     Any r;
@@ -6758,6 +6781,12 @@ Any arithmetic(Op o, const Any& a, const Any& b, bool in)
     }
     if (binary(o, a, b, r, in))
         return r;
+    if (o == Op::Pow && complex_power(o, a, b)) {
+        if (complex_zero().is_none())
+            return no_complex_power(), Any();
+        const Any x = arithmetic(Op::Add, complex_zero(), a, false);
+        return raised() ? Any() : arithmetic(Op::Pow, x, b, in);
+    }
     if ((has_table(a) || has_table(b)) && binary_dunder_call(o, a, b, r))
         return r;
     return arithmetic_declined(o, a, b, in);
@@ -7050,6 +7079,8 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
     }
     if (is("omitted"))
         return Any::of_type(&omitted);
+    if (is("complex_zero"))
+        return complex_zero() = x[0], Any();
     if (is("notimplemented"))
         return Any::of_type(&not_implemented);
     if (is("declined")) {   // `return NotImplemented` of a method whose result is a bool
@@ -8658,9 +8689,11 @@ bool operand_declined(const Descriptor* t, std::string_view name)
     // (raise_narrowed_type's text)
     if (args.size() != 1 || !is_str(args[0]) || !str_of(args[0]).view().starts_with("expected "))
         return false;
+    const bool name_is_complex = t != nullptr && t->module != nullptr && std::string_view(t->module) == "builtins" && std::string_view(t->name).ends_with("complex");
     bool standard = false;
     for (; t != nullptr && !standard; t = t->base)
         standard = t->module != nullptr && std::find(std::begin(modules), std::end(modules), std::string_view(t->module)) != std::end(modules);
+    standard = standard || name_is_complex;
     bool of_operator = std::find(std::begin(orders), std::end(orders), name) != std::end(orders);
     for (const auto& both : binary_sites)
         of_operator = of_operator || name == both[0].name || name == both[1].name;
@@ -9939,8 +9972,8 @@ Any arith_rest(Op op, Any a, Any b)
     const bool in = op >= Op::IAdd;
     if (is_num(a) && is_num(b)) [[unlikely]] {
         Any r;
-        (void)binary(in ? static_cast<Op>(static_cast<int>(op) - static_cast<int>(Op::IAdd)) : op, a, b, r, in);
-        return settled(r);
+        if (binary(in ? static_cast<Op>(static_cast<int>(op) - static_cast<int>(Op::IAdd)) : op, a, b, r, in)) [[likely]]
+            return settled(r);   // (else a complex number: arithmetic())
     }
     if (Any r; by_method(in ? static_cast<Op>(static_cast<int>(op) - static_cast<int>(Op::IAdd)) : op, a, b, in, r))
         return r;

@@ -655,6 +655,8 @@ and check_display fs ?expected (e : A.expr) : expr =
     dyn "builtin:wraps" TAny loc [ as_bound (check_any fs f); as_bound (check_any fs of_) ]
   | A.Call ({ desc = A.Name "<len>"; _ }, [ a ], []) -> dyn "len" TInt loc [ check_expr fs a ]
   | A.Call ({ desc = A.Name "<at>"; _ }, [ a; i ], []) -> dyn "getitem" TAny loc [ check_expr fs a; to_any loc (check_expr fs i) ]
+  | A.Call ({ desc = A.Name "_complex_zero"; _ }, [ a ], []) when dynamic_now () && Stdmods.in_std_module () ->   (* (stdlib/_dyn_snakehead_complex.py) *)
+    dyn "builtin:complex_zero" TAny loc [ to_any a.loc (check_expr fs a) ]
   | A.Call ({ desc = A.Name "_dataclass_fields"; _ }, [ a ], []) when dynamic_now () && Stdmods.in_std_module () ->   (* (stdlib/_dyn_dataclasses.py) *)
     dyn "builtin:dataclass_fields" TAny loc [ to_any a.loc (check_expr fs a) ]
   | A.Call ({ desc = A.Name n; _ }, [ a ], []) when n = Dynamic.bound_name || (n = "vars" && (late_name () || (dynamic_now () && Stdmods.in_std_module ())) && builtin_name fs "vars") ->
@@ -919,7 +921,7 @@ and literal loc (c : A.constant) =
   | A.None_ -> mk None_ TNone loc
   | A.Ellipsis ->
     error loc "`...` is not supported as a value; as the body of a method (an abstract one, a Protocol's) it gives no types, so the method needs its hints (def f(self) -> T: ...)"
-  | A.Imag _ -> error loc "complex numbers are not supported"
+  | A.Imag _ -> error loc "a complex number is not supported here yet"
 
 (* Whether `a op b` may be a call of the right operand's __rop__: its class has one and is not the
    left's (CPython asks two objects of one class for __op__ alone). A str's % formats any object. *)
@@ -3489,6 +3491,10 @@ and check_operands ~direct fs loc op (a : expr) (b : expr) =
   | (TInt | TFloat), (TInt | TFloat) -> (
     warn_always_raises loc op b;
     match op with
+    | A.Pow when b.ty = TFloat && not (Hashtbl.mem Syntax.Complex_forms.real_powers (!Syntax.Diag.file, loc))
+                 && (match Builtins.const_float a with Some x -> x < 0.0 | None -> true)
+                 && known_when_run ~hinted:(hinted_number a && hinted_number b) loc "whether ** of floats gives a float or a complex number" ->
+      dyn (dyn_binop op) TAny loc [ a; b ]
     | A.Add | A.Sub | A.Mult | A.Div | A.Pow -> mk (Arith (op, to_float a, to_float b)) TFloat loc
     | A.Mod | A.FloorDiv -> mk (Arith (op, to_float a, to_float b)) TFloat loc
     | _ -> error loc "bitwise operators on floats are not allowed")
@@ -7875,9 +7881,17 @@ and instance_of fs loc (x : expr) (c : cls) (t : A.expr) =
    parameter, which takes an int since but keeps it an int in CPython); a list, a tuple or a
    str for an Iterable[T] parameter is its iterator, as for a generic one (infer_generic), a list
    of ints or bools for an Iterable[float] one a copy of its items as floats. *)
+and is_complex (c : cls) = c.cname = "complex" && c.cmod = Syntax.Complex_forms.module_name && Stdmods.is_std_module c.cmod
+
 and std_float fs target (x : expr) =
   match (target, x.ty) with
   | TFloat, TInt -> to_float x
+  (* a real number where cmath takes a complex one *)
+  | TClass c, (TInt | TFloat | TBool) when is_complex c -> (
+    match Option.bind (Hashtbl.find_opt pctx.module_globals c.cmod) (fun g -> Hashtbl.find_opt g "snk_real_complex") with
+    | Some (GFunc g) -> mk (Call (Func g, [ std_float fs TFloat x ], [ 0 ])) target x.loc
+    | _ -> x)
+  | (TOptional (TClass c as t) | TUnion [ (TClass c as t); TNone ]), (TInt | TFloat | TBool) when is_complex c -> std_float fs t x
   (* a bool where an int or a float is taken (math.floor(True)): 1 or 0, as CPython's C code
      reads it *)
   | TInt, TBool -> mk (IfExp (x, mk (Int 1L) TInt x.loc, mk (Int 0L) TInt x.loc)) TInt x.loc

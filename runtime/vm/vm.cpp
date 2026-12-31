@@ -1613,10 +1613,13 @@ std::uint64_t live_bytes()
 }
 // What stands for a default that its def computed (snakehead::dyn::omitted) as an Any: one object, made where it is first asked for
 Word omitted_box;
+Word complex_zero = wp(nullptr);   // 0j, once the program has complex numbers (dyn_binary)
 void trace_register_file(Tracer& t, void*) noexcept
 {
     if (omitted_box.p != nullptr)
         t.edge(omitted_box.p);
+    if (complex_zero.p != nullptr)
+        t.edge(complex_zero.p);
     const auto used = static_cast<std::uint32_t>(regs_used - regs);
     for (std::uint32_t i = 0; i < (used + 63) / 64; i++)
         typed_regs[i] = 0;
@@ -3003,6 +3006,7 @@ constexpr NativeEntry native_table[] = {
         else
             sleep_float(v.float_value());
         *r = wp(nullptr); NE},
+    {"math.c_hypot", NV(x) *r = wf(snakehead::math::c_hypot(a[0].f, a[1].f)); NE},
     {"math.hypot2", NV(x) *r = wf(snakehead::math::hypot2(a[0].f, a[1].f)); NE},
     {"math.hypot3", NV(x) *r = wf(snakehead::math::hypot3(a[0].f, a[1].f, a[2].f)); NE},
     {"math.vector_norm", NV(x) *r = wf(snakehead::math::vector_norm(floats_of(a[0].p), a[1].f, a[2].i != 0)); NE},

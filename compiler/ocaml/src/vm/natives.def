@@ -282,6 +282,7 @@ math.asinh
 math.atan
 math.atan2
 math.atanh
+math.c_hypot
 math.cbrt
 math.ceil
 math.copysign

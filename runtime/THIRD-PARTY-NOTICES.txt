@@ -36,6 +36,7 @@ What is used, from where, and what was changed:
 - snakehead/stdlib/datetime.py: Lib/_pydatetime.py, with the errors and messages of Modules/_datetimemodule.c (its isoformat parser, timedelta's rounding) where the two differ. Changes: typed, without __new__, pickling and __slots__; datetime not derived from date; strftime() written here after the C library's; local time from two functions of the runtime.
 - snakehead/stdlib/random.py: Lib/random.py, with getrandbits() and the Mersenne Twister's seeding and step of Modules/_randommodule.c. Changes: typed; the module's functions call a hidden generator object; a generator of one's own keeps its state in a list; choice(), sample() and choices() of a list (sample() of any iterable); no getstate() or SystemRandom.
 - snakehead/stdlib/struct.py: the format layout, checks and messages of Modules/_struct.c. Changes: written in the Snakehead subset; the reads and writes of one item are the runtime's.
+- snakehead/stdlib/cmath.py: Modules/cmathmodule.c (its functions, their tables of special values and docstrings). Changes: written in Python, over floats' functions.
 - snakehead/stdlib/colorsys.py: Lib/colorsys.py. Changes: type annotations.
 - snakehead/stdlib/keyword.py: Lib/keyword.py (the lists). Changes: type annotations; iskeyword() and issoftkeyword() as functions.
 - snakehead/stdlib/binascii.py: the behaviour and messages of Modules/binascii.c. Changes: written in the Snakehead subset; hex, base64, quoted-printable and crc32 of bytes only.
@@ -111,6 +112,8 @@ What is used, from where, and what was changed:
 - snakehead/stdlib/_dyn_contextlib.py: Lib/contextlib.py (contextmanager and _GeneratorContextManager). Changes: dynamic code; no functools.wraps.
 - snakehead/stdlib/_dyn_csv.py: Lib/csv.py (DictReader and DictWriter). Changes: dynamic code; the formatting parameters are written out.
 - snakehead/stdlib/_dyn_dataclasses.py: Lib/dataclasses.py (asdict, astuple, fields, replace and is_dataclass). Changes: dynamic code; the fields are asked of the runtime.
+- snakehead/stdlib/_dyn_cmath.py: Modules/cmathmodule.c (docstrings). Changes: written in Python.
+- snakehead/stdlib/snakehead_complex.py: Objects/complexobject.c (the operators, repr, format and the parsing of a text). Changes: written in Python.
 - snakehead/stdlib/_dyn_colorsys.py: Lib/colorsys.py. Changes: a docstring of its own.
 - snakehead/stdlib/_dyn_random.py: Lib/random.py (choice, sample, choices and triangular, with their docstrings). Changes: dynamic code; sample() has no counts.
 - snakehead/stdlib/_dyn_statistics.py: Lib/statistics.py (the averages, the spread, quantiles, mode and multimode, with their docstrings). Changes: dynamic code; an exact sum is two ints, not a Fraction.

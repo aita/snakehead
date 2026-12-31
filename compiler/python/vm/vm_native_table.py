@@ -277,6 +277,7 @@ KNOWN = {
     "math.atan": True,
     "math.atan2": True,
     "math.atanh": True,
+    "math.c_hypot": True,
     "math.cbrt": True,
     "math.ceil": True,
     "math.copysign": True,

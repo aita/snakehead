@@ -175,6 +175,7 @@ MATH = {
     "math_1": "ffii",
     "log_of": "ff",
     "whole": "f",
+    "c_hypot": "ff",
     "nextafter_steps": "ffi",
     "sqrt": "f",
     "exp": "f",

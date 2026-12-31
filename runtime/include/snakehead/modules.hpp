@@ -147,6 +147,7 @@ inline double erf(double x) { return std::erf(x); }
 inline double erfc(double x) { return std::erfc(x); }
 inline double fabs(double x) { return std::fabs(x); }
 inline double atan2(double y, double x) { return std::atan2(y, x); }
+inline double c_hypot(double x, double y) { return std::hypot(x, y); }
 inline double copysign(double x, double y) { return std::copysign(x, y); }
 
 namespace detail {

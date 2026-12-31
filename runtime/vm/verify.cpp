@@ -59,7 +59,7 @@ constexpr NativeRule native_rules[] = {
     {"import.from", "ss>a"}, {"import.module", "s>a"}, {"import.path", ">S"}, {"import.refused", ">s"}, {"int.bit_count", "i>i"}, {"int.bit_length", "i>i"}, {"int.from_bytes", "Bsb>i"},
     {"int.to_bytes", "iisb>M"}, {"int_base", "si>i"}, {"len_result", "i>i"}, {"list.as_floats", "J>F"}, {"list.sort_f", "F?b>n"},
     {"list.sort_i", "J?b>n"}, {"list.sort_s", "S?b>n"}, {"math.acos", "f>f"}, {"math.acosh", "f>f"}, {"math.asin", "f>f"},
-    {"math.asinh", "f>f"}, {"math.atan", "f>f"}, {"math.atan2", "ff>f"}, {"math.atanh", "f>f"}, {"math.cbrt", "f>f"},
+    {"math.asinh", "f>f"}, {"math.atan", "f>f"}, {"math.atan2", "ff>f"}, {"math.atanh", "f>f"}, {"math.c_hypot", "ff>f"}, {"math.cbrt", "f>f"},
     {"math.ceil", "f>i"}, {"math.copysign", "ff>f"}, {"math.cos", "f>f"}, {"math.cosh", "f>f"}, {"math.erf", "f>f"}, {"math.erfc", "f>f"},
     {"math.exp", "f>f"}, {"math.exp2", "f>f"}, {"math.expm1", "f>f"}, {"math.fabs", "f>f"}, {"math.floor", "f>i"}, {"math.fma", "fff>f"},
     {"math.fmod", "ff>f"}, {"math.frexp_exponent", "f>i"}, {"math.frexp_mantissa", "f>f"}, {"math.gamma", "f>f"}, {"math.gcd2", "ii>i"},
@@ -100,7 +100,7 @@ struct BuiltinRule {
 constexpr std::uint8_t many = 255;
 constexpr BuiltinRule builtin_rules[] = {
     {"abstract", 2, 2, 'a'}, {"copied", 2, 2, 'a'}, {"all", 0, many, 'a'}, {"any", 0, many, 'a'}, {"bin", 0, many, 'a'}, {"bound", 2, 2, 'a'}, {"bool", 0, many, 'a'}, {"bytearray", 0, many, 'a'},
-    {"bytes", 0, many, 'a'}, {"bytes_like", 1, 1, 'a'}, {"callable", 1, 1, 'a'}, {"ceil", 1, 1, 'a'}, {"chr", 0, many, 'a'},
+    {"bytes", 0, many, 'a'}, {"bytes_like", 1, 1, 'a'}, {"callable", 1, 1, 'a'}, {"ceil", 1, 1, 'a'}, {"chr", 0, many, 'a'}, {"complex_zero", 1, 1, 'a'},
     {"dataclass_fields", 1, 1, 'a'}, {"declined", 0, 0, 'b'}, {"defined", 2, 2, 'a'}, {"delegates", 1, 1, 'b'}, {"delslice", 5, 5, 'a'},
     {"dict", 0, many, 'a'}, {"dict_of", 0, many, 'a'}, {"digits_of", 1, 1, 'a'}, {"divmod", 0, many, 'a'}, {"enumerate", 0, many, 'a'},
     {"exact", 2, 2, 'a'}, {"filter", 0, many, 'a'}, {"float", 0, many, 'a'}, {"float_result", 2, 2, 'a'}, {"floor", 1, 1, 'a'},

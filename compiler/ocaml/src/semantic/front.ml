@@ -945,6 +945,8 @@ and load_unit ?(again = false) st (u : unit_) =
         (* open(), input() and sys.stdin, which every module sees, are io's *)
         let parsed = if u.pyname <> "io" && u.pyname <> "snakehead_sys" then Syntax.Implicit_import.files ~allowed:!Stdmods.files_allowed parsed else parsed in
         let parsed = if Stdmods.in_dir u.path then parsed else Syntax.Implicit_import.on_some_systems parsed in
+        let parsed = if Stdmods.in_dir u.path then parsed else
+            Syntax.Complex_forms.module_ ~dynamic:(is_dynamic u.path src parsed || Project.takes_as_dynamic st.dynamic ~name:u.pyname ~path:u.path) parsed in
         let parsed = if Stdmods.in_dir u.path then parsed else Syntax.Place.expand ~pyname:u.pyname ~path:u.path parsed in
         let parsed = if in_loaded u.path then
             Syntax.Loaded.module_ ~own:own_of_loaded ~standard:Stdmods.has ~absolute:(from_module u) (Syntax.Bare_locals.module_ ~dynamic:true (Syntax.Singledispatch.module_ parsed)) else parsed in   (* (it leaves hints out) *)
@@ -2166,7 +2168,7 @@ let reach ?(register = Project.Reg_none) st (root : unit_) =
       List.iter (visit u) (Syntax.Memo.parts n);
       List.iter (visit u) (Syntax.Overloads.parts n);
       (* a generic class of stdlib/ whose calls and instances are definitions beside it (Types.maker, given_class); random.choice(range(n)) *)
-      if Stdmods.in_dir u.path then List.iter (visit u) [ "_snk_new_" ^ n; "_snk_class_" ^ n ^ "_str"; "_snk_class_" ^ n ^ "_bytes"; "_snk_" ^ n ^ "_of_range" ];
+      if Stdmods.in_dir u.path then List.iter (visit u) [ "_snk_new_" ^ n; "_snk_class_" ^ n ^ "_str"; "_snk_class_" ^ n ^ "_bytes"; "_snk_" ^ n ^ "_of_range"; "snk_real_" ^ n ];
       let acc = Hashtbl.create 16 in
       let d = Hashtbl.find u.defs n in
       (* a module variable: every top-level assignment of it *)

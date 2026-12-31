@@ -2609,6 +2609,12 @@ Word dyn_binary(DOp op, Word a, Word b, bool inplace = false)
     snakehead::Any x = to_any(a), y = to_any(b), r;
     if (snakehead::dyn::binary(op, x, y, r, inplace))
         return from_any(r);
+    if (op == DOp::Pow && snakehead::dyn::complex_power(op, x, y)) {
+        if (complex_zero.p == nullptr)
+            return snakehead::dyn::no_complex_power(), Word();
+        const Word base = dyn_binary(DOp::Add, complex_zero, a);
+        return raised() ? Word() : dyn_binary(DOp::Pow, base, b, inplace);
+    }
     Word out;
     if (binary_dunder_call(op, a, b, &out))
         return out;
@@ -7115,6 +7121,8 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
             list_at<Word>(x[0].p).set_slice(nullptr, nullptr, list_at<Word>(any_list_of(x[1].p)));
         return wp(nullptr);
     }
+    if (name == "complex_zero")
+        return complex_zero = x[0], wp(nullptr);
     if (name == "omitted")
         return box_type(&snakehead::dyn::omitted);
     if (name == "notimplemented")

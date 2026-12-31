@@ -35,6 +35,8 @@ let names = [
                    "stdev"; "pstdev"; "fmean"; "geometric_mean"; "median_grouped" ]);
   ("dataclasses", [ "asdict"; "astuple"; "fields"; "replace"; "is_dataclass"; "Field" ]);
   ("csv", [ "writer"; "DictReader"; "DictWriter" ]);
+  ("snakehead_complex", [ "make"; "imaginary" ]);
+  ("cmath", [ "acos"; "acosh"; "asin"; "asinh"; "atan"; "atanh"; "cos"; "cosh"; "exp"; "log10"; "sin"; "sinh"; "sqrt"; "tan"; "tanh"; "phase"; "polar"; "isfinite"; "isnan"; "isinf"; "log"; "rect"; "isclose" ]);
   ("typing", [ "TypeVar" ]);
   ("types", [ "FunctionType"; "LambdaType"; "GeneratorType"; "BuiltinFunctionType"; "BuiltinMethodType"; "SimpleNamespace"; "MappingProxyType" ]);
   ("itertools", [ "accumulate"; "chain"; "count"; "cycle"; "compress"; "takewhile"; "dropwhile"; "filterfalse"; "groupby"; "starmap"; "zip_longest" ]);
@@ -46,7 +48,7 @@ let hidden = [ ("contextlib", "RedirectStream"); ("contextlib", "GeneratorContex
 (* A module's name as the program sees it: <class 'collections.Counter'>, not '_dyn_collections.Counter' *)
 let python_name m =
   let n = String.length prefix in
-  if m = "_dyn_slice" || m = "_dyn_ellipsis" then "builtins" else   (* (the built-in slice and Ellipsis) *)
+  if m = "_dyn_slice" || m = "_dyn_ellipsis" || m = "snakehead_complex" then "builtins" else   (* (the built-in slice, Ellipsis and complex) *)
   if String.starts_with ~prefix m && List.mem_assoc (String.sub m n (String.length m - n)) names then String.sub m n (String.length m - n) else m
 
 (* The other form of module [m] and the names that one has *)

@@ -1238,6 +1238,11 @@ and builtin ctx (e : A.expr) n (pos : v list) (kw : (string * v) list) =
       | v -> if v = Top then types_asked (); leave v; Top)
   | _ -> List.iter leave pos; List.iter (fun (_, x) -> leave x) kw; Top
 
+(* What a power gives, [v] but for this: of a float it may be a complex number (Syntax.Complex_forms) *)
+and power (u : unit_in) loc (op : A.binop) l r v =
+  let float = function Top -> true | Of s -> S.mem Float s in
+  if op = A.Pow && Hashtbl.mem Syntax.Complex_forms.open_powers (u.display, loc) && float r then Top else v
+
 (* An operator of two values. Of an object it is its class's special method, which is called with anything
    (made), so the other operand leaves; what it gives is the method's result *)
 and binop (op : A.binop) l r =
@@ -1471,7 +1476,7 @@ and eval_ ctx (e : A.expr) : v =
   | A.UnaryOp (_, x) -> (match ev x with
       | Of s when S.for_all (fun a -> number a || a = None_) s -> Of (S.map (function Bool -> Int | a -> a) (S.remove None_ s))
       | v -> leave v; Top)
-  | A.BinOp (a, op, b) -> let l = ev a in let r = ev b in binop op l r
+  | A.BinOp (a, op, b) -> let l = ev a in let r = ev b in power u e.loc op l r (binop op l r)
   (* (the class of a value, compared or named: no object of it is made) *)
   | A.Compare (a, ops, bs) -> compare_ ops (List.map (fun x -> match type_of ctx x with Some y -> ignore (ev y); one Range | None -> ev x) (a :: bs))
   | A.Attribute (x, ("__name__" | "__qualname__" | "__module__")) when type_of ctx x <> None -> ignore (ev (Option.get (type_of ctx x))); one Str
@@ -1785,7 +1790,7 @@ and stmt ctx (st : A.stmt) =
              | Obj (c, x) as a -> (match own_method c x ("__i" ^ op_name op ^ "__") [ one a; r ] with
                  | Some (Of s) -> Of (S.remove Not_impl s) | Some Top -> Top | None -> none)
              | _ -> none) (S.elements rest)) in
-         assign ctx t (joins [ Of (S.filter held s); reflected; (if S.is_empty rest then none else binop op (Of rest) r); own ]))
+         assign ctx t (power u st.sloc op (Of s) r (joins [ Of (S.filter held s); reflected; (if S.is_empty rest then none else binop op (Of rest) r); own ])))
     | A.Return x -> add (Ret ctx.f) (match x with Some x -> ev x | None -> one None_)
     | A.If (c, a, b) | A.While (c, a, b) -> ignore (ev c); let yes, no = cond ctx c in stmts (under_ ctx yes) a; stmts (under_ ctx no) b
     | A.For (t, it, a, b) -> assign ctx t (items (ev it)); stmts ctx a; stmts ctx b

@@ -42,7 +42,6 @@ Of the modules that need neither `re` nor files:
 
 | Module | Why not |
 |---|---|
-| `cmath` | there is no complex type |
 | `numbers` | it is abstract classes to register against, which the type system does not take |
 | `secrets` | left out on purpose: it promises a cryptographic random source |
 | `ipaddress`'s networks and interfaces | objects ordered and compared across classes, reflected operators (the addresses are ported) |

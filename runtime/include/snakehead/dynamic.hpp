@@ -143,6 +143,8 @@ inline bool range_fits(std::uint64_t n)
 // CPython's error where CPython raises one (1 + "a", 1 / 0).
 // (inplace: a += b, which its error's text spells `+=`)
 bool binary(Op op, const Any& a, const Any& b, Any& out, bool inplace = false);
+bool complex_power(Op op, const Any& a, const Any& b);
+SNAKEHEAD_RAISES SNAKEHEAD_COLD void no_complex_power();
 // a == b, a < b...: the same (Eq and Ne of values of different types are an answer, not an error)
 bool compare(Op op, const Any& a, const Any& b, bool& out);
 // -a, +a, ~a, abs(a), bool(a), len(a), str(a), repr(a), int(a), float(a)

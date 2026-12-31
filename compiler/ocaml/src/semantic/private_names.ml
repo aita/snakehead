@@ -96,10 +96,10 @@ let names = [
    ("_next _put _wake _worker",
     "_changed _idle _work"));
   (("configparser", "ConfigParser"),
-   ("_chosen _default_interpolation _maps _merged _missing _raw",
+   ("_chosen _default_interpolation _maps _merged _missing _raw _value",
     ""));
   (("configparser", "RawConfigParser"),
-   ("_chosen _default_interpolation _maps _merged _missing _raw",
+   ("_chosen _default_interpolation _maps _merged _missing _raw _value",
     ""));
   (("contextlib", "_GeneratorContextManager"),
    ("_finish",
