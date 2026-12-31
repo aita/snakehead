@@ -11518,6 +11518,11 @@ Any callmethod_spread(const Site& s, Any o, std::initializer_list<Any> args)
 }
 Any callmethod_of(const Site& s, Any o, std::initializer_list<Any> args)
 {
+#if defined(SNAKEHEAD_VM_BORDER)
+    if (const border::Hooks& h = border::hooks; h.module_type != nullptr && o.type() == h.module_type)
+        if (const Any* const f = h.callee(o.object_unchecked(), s.name, s.size); f != nullptr)
+            return call(*f, args);
+#endif
     if (const std::size_t n = args.size(); (n == 1 || n == 2) && s.hash == name_hash("get") && std::string_view(s.name, s.size) == "get"
         && is_dict(o) && !is_iter(*args.begin())) {
         if (const AnyTable* const t = own_table(o)) [[likely]]

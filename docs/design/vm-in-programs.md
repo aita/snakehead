@@ -144,7 +144,8 @@ class tables that it does not have today. One that does: 3.0 MB more of text in 
 and the tables of the classes in the modules that it exports (`register=`). The first build compiles the VM, about 45 seconds.
 
 **Speed.** The module's own code runs as fast as in shvm (`bench/vm_jit/dyn.py` as a module: every part within 3%, `dlist` 13.1 against 16.9 ms).
-What crosses costs more, as each name is looked up by its text (release profile, ns, against CPython's): a call of the module's function by the program 83 (19), of
+What crosses costs more, as each name is looked up by its text (release profile, ns, against CPython's): a call of the module's function by the program 83 (19; since then as
+fast as CPython's or faster: [loading.md](loading.md), 4, "A call by the module's name"), of
 the program's by the module 77 (24), an append to the program's list 64 (23), a read of a field of the program's object 38 (15). The inline caches of
 compiled dynamic code (SPEC.md 10, item 6 of 0.4) are the place to bring them down.
 

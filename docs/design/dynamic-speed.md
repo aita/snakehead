@@ -356,7 +356,8 @@ by copying. A copy that anything else can see is a wrong program. So:
    A list written in the operation that gives it (`h.xs = [i, 1]`, `rows.append([i])`, `f([i])` of a value `f`) has no other holder,
    so neither list is marked: `Opt.Lend` (`handing`) puts `dyn::hand` around the argument, with the levels of lists that are written there,
    and `dyn::handed_over` around the operation. The conversion finds the list among those handed at its own level of calls; the code that the
-   operation calls is at another, where the list is any other's (it may keep it), and a raise forgets them. Only for an operation that may
+   operation calls is at another, where the list is any other's (it may keep it), and a raise forgets them. So for what is put into a dict that typed
+   code has too (`d[k] = [i]`, `d.setdefault(k, []).append(i)`), in typed modules and in modules that a program loads too, where nothing else is marked so. Only for an operation that may
    reach typed code taking a list (an attribute, a method, a parameter of such a type, a typed list of lists). In instructions:
    `h.xs = [i, 1]` 1073 to 903 in C++ (no marks) and 3770 to 3943 in the VM; an `append([i, 1])` to a list of dynamic code 885 to 909 and 1371 to 1578.
 5. **A dict of dynamic code given where a hint says `dict[str, Any]`** becomes that dict: its values are `Any`s on both sides, and

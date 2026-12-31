@@ -238,7 +238,8 @@ can check: like CPython's extension modules, they may do whatever the program ma
 - **What it gives to the program's functions** is what CPython takes there: a list, a tuple, a set, a `range`, a generator or an object of its own with `__iter__` for an
   `Iterable[T]` or an `Iterator[T]`, whose items are converted one by one as they are asked for. A `dict[str, int]` is one object on both sides, whoever made it: each finds what the
   other puts in. What typed code holds so takes no key and no value of another type than its hint says, a `TypeError`. A list is converted: what the program keeps
-  is a list of its own, and a later change of the module's list is a `TypeError` that says so.
+  is a list of its own, and a later change of the module's list is a `TypeError` that says so. One written where it is put into such a dict (`d[k] = [x]`,
+  `d.setdefault(k, []).append(x)`) has no other holder, and both sides go on with it.
 - **It may set the variables of the modules it imports** (`api.LIMIT = 5`), and the program's own code finds the new value. A value of another type than
   the variable's is a `TypeError`. What the program declares `Final` keeps its value, and so does a variable whose type cannot be written in its module without
   a hint: setting it is an `AttributeError` that says so. For this a name of an exported module that the program itself never sets is a variable and no
