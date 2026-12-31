@@ -149,10 +149,14 @@ TO 13 の残り (3 リリースでの最適化、6 0.5 より後のプラグイ�
 | 版 | 書くこと |
 |---|---|
 | **0.5** | 言語モード `snakehead` と `python` (2 節の段階 0 から 5)。S2、S3、S4。名前ごとの `readonly` (7 節、名前が決まれば)。定数 (8 節の C1 から C4): `Final[int]` の埋め込み、ローカルの `Final`、コンパイル時の計算、`python` モードの `Final` の扱い。`.snkmap` のビルドの番号の照合 ([text-file.md](text-file.md)、実装は統合の担当)。P7 は、0.5 に予定済みの複素数と一緒に。`ExceptionGroup` と `except*` (S6 のうち。[決定]、互換性の担当が進めている) |
-| **0.6** | 実行中の差し替えと後から足す属性 (P4)。実行時の `ImportError` と、警告としての `SyntaxWarning` (P6)。`weakref` と `__del__`、回収されたときに動く形で (P3)。S6 の残り (`**kwargs`、`ParamSpec`、`__init__` の外の属性)。非公開の指定 `private` と、モジュール全体の `readonly` (7 節)。`Final[Sequence[...]]` と `Final[Mapping[...]]`、`Once` のクラス (8 節の C5、C7)。docstring、シグネチャ、ソース行の別ファイル化 ([text-file.md](text-file.md))。0.5 に入らなければリストの共有 (B6) |
+| **0.6** | 実行中の差し替えと後から足す属性 (P4)。実行時の `ImportError` と、警告としての `SyntaxWarning` (P6)。`weakref` と `__del__`、回収されたときに動く形で (P3)。S6 の残り (`**kwargs`、`ParamSpec`、`__init__` の外の属性)。非公開の指定 `private` と、モジュール全体の `readonly` (7 節)。`Final[Sequence[...]]` と `Final[Mapping[...]]`、`Once` のクラス (8 節の C5、C7)。docstring、シグネチャ、ソース行の別ファイル化 ([text-file.md](text-file.md))。`std::variant` を `snakehead::Union` に置き換える (下の項)。0.5 に入らなければリストの共有 (B6) |
 | **0.7** | メタクラスと `type(name, bases, dict)` (P2)。REPL と開発時の VM の `eval`、`exec` (P1) |
 | **1.0** | 読むだけのフレームの参照 (P5)。二つの互換性の目標を満たす |
 
+- **0.6 の `snakehead::Union`** (オーナー、2026-12-31、中央の中継: 「union は 0.6 にする」)。生成する C++ の union を、ランタイムの自前の型にする。言語の意味は変わらない。
+  - 内容と測定は `claude/05-variant-experiment` (`d1c4edf7c`) の `docs/design/variant-experiment.md`。得られるのは C++ のコンパイル時間 (コンパイラの検査部の 5 ユニットで 0.87 倍) と、クラスの union を持つオブジェクトのメモリ (木の例で 270 MB が 183 MB)。ほかのプログラムの実行速度と機械語の大きさは変わらない。
+  - 残り: 約 2,400 の golden の書き直し、移植版の `compiler/python/cpp/spelling.py`、GCC・MSVC・WebAssembly でのビルド (`__type_pack_element` は clang だけの書き方)、全部のテスト。
+  - **`claude/05-codesize` の後に合わせる。** そちらが union に名前を付けて、書き出す文章を減らすため。
 - **1.0 の条件**: `python` は、`tests/pypy_apptests.py` で違う結果になるものと拒否するものが、SPEC に列挙した例外だけであること。`snakehead` は、mypy `--strict` を通るプログラムの集まりで、拒否するものが列挙した例外だけであること。
 - **例外として列挙するもの**: `snakehead` は、S1 と、4.4 でエラーのままとしたもの。`python` は、製品での `eval` と `exec`、`snakehead` のクラスや関数の差し替え、`settrace`、バイトコードの参照、C 拡張。
 - **順番の理由**: P4 は多くのプログラムが当たり、P2 の土台にもなる。P3 は回収の仕組みに手が入るので、メタクラスとは分ける。
