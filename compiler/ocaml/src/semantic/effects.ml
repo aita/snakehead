@@ -1151,7 +1151,7 @@ let dunders_raises ?repr names (x : expr) =
   List.fold_left (fun acc c ->
       List.fold_left (fun acc n ->
           let acc = if generated_reads_unset c (generated_dunder_name n) then union acc [ Exceptions.attribute_error ] else acc in
-          let acc = if is_recursive_generated c (generated_dunder_name n) && generates c (generated_dunder_name n)
+          let acc = if generates c (generated_dunder_name n) && is_recursive_generated c (generated_dunder_name n)
             then union acc [ Exceptions.recursion_error ] else acc in
           List.fold_left (fun acc node -> match node with Callgraph.V m -> union acc (callee_raises (Method m)) | _ -> acc) acc (runtime_dunder c n))
         acc names)
@@ -2347,12 +2347,19 @@ let raises_and_fails (p : program) =
     if scyc.(i) then Hashtbl.replace script_recursive (Callgraph.key_string calls.nodes.(i)) ()
   done;
   let update_values () =
-    fn_raises := List.fold_left (fun acc (t, rs) ->
-        let rs = rs () in
-        if rs = [] then acc
-        else match List.find_opt (fun (t', _) -> equal_ty t t') acc with
-          | Some (_, old) -> (t, union old rs) :: List.filter (fun (t', _) -> not (equal_ty t t')) acc
-          | None -> (t, rs) :: acc) [] !value_sites in
+    (* the last one met first; each type once *)
+    let met = Hashtbl.create 64 and count = ref 0 in
+    List.iter (fun (t, rs) ->
+        match rs () with
+        | [] -> ()
+        | rs ->
+          incr count;
+          let key = Types.shape 3 t in
+          match List.find_opt (fun e -> let _, t', _ = !e in equal_ty t t') (Hashtbl.find_all met key) with
+          | Some e -> let _, _, old = !e in e := (!count, t, union old rs)
+          | None -> Hashtbl.add met key (ref (!count, t, rs))) !value_sites;
+    fn_raises := List.map (fun (_, t, rs) -> (t, rs))
+        (List.sort (fun (a, _, _) (b, _, _) -> Int.compare b a) (Hashtbl.fold (fun _ e acc -> !e :: acc) met [])) in
   (* A fixed point over the raise sets and fail flags, the program's generators' raise set
      and the function values' (any_generator_raises, fn_raises). It gives what rounds over
      every function, in the order of [roots], would (Callgraph.Worklist): each round first
