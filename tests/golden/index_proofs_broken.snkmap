@@ -56,175 +56,173 @@ c 115 135 47 popping
 193 63 ys.pop()
 196 64 elif k == 1:
 197 65 for i in range(len(xs)):
-204 66 t += xs[i]
-209 67 if p == p:
-211 68 t += 1
-215 69 elif k == 2:
-216 70 for i in range(len(xs)):
-223 71 t += xs[i]
-228 72 if p in d:
-230 73 t += 1
-234 74 elif k == 3:
-235 75 for i in range(len(xs)):
-242 76 t += xs[i]
-246 77 t += len(f"{p}")
-250 78 elif k == 4:
-251 79 for i in range(len(xs)):
-258 80 t += xs[i]
-262 81 t += f(i)
-266 82 elif k == 5:
-267 83 for i in range(len(xs)):
-274 84 t += xs[i]
-278 85 t += next(g, 0)
-282 86 elif k == 6:
-283 87 for i in range(len(xs)):
-290 88 t += xs[i]
-293 89 with p as q:
-295 90 t += q
-l 293 296
-299 91 elif k == 7:
-300 92 for i in range(len(xs)):
-306 93 t += xs[i] + p.prop
-312 94 elif k == 8:
-313 95 for i in range(len(xs)):
-320 96 t += xs[i]
-324 97 t += len(sorted([3, 1], key=f))
-328 98 elif k == 9:
-329 99 for i in range(len(xs)):
-336 100 t += xs[i]
-340 101 t += sum([f(j) for j in range(1)])
-351 102 elif k == 10:
-352 103 for i in range(len(xs)):
-359 104 t += xs[i]
-362 105 ys[:] = ys[1:]
-366 106 elif k == 11:
-367 107 for i in range(len(xs)):
-374 108 t += xs[i]
-377 109 del ys[0]
-380 110 elif k == 12:
-381 111 for i in range(len(xs)):
-387 112 t += xs[i]
-390 113 ys *= 0
-393 114 elif k == 13:
-394 115 for i in range(len(xs)):
-402 116 for j in range(i, len(xs)):
-414 117 t += xs[j]
-417 118 xs = xs[:-1]
-425 117 t += xs[j]
-428 118 xs = xs[:-1]
-434 119 elif k == 14:
-435 120 for i in range(len(xs)):
-440 121 t += xs[i] + xs[i - 1] + xs[-i]
-441 122 i += 1
-443 123 t += xs[i]
-448 124 elif k == 15:
-449 125 for i in range(len(xs) - 1, -1, -1):
-454 126 t += xs[i] * (i + 1)
-457 127 if i == 2:
-458 128 ys.clear()
-462 129 elif k == 16:
-463 130 for i in reversed(range(len(xs))):
-474 131 t += xs[i] * (i + 1)
-477 132 if i == 2:
-478 133 ys.clear()
-483 134 elif k == 17:
-484 135 for i in range(n):
-490 136 if ps == [p, p] or ps.count(p) > 5:
-497 137 t += 1
-500 138 t += xs[i]
-505 139 elif k == 18:
-506 140 for i in range(n):
-511 141 t += xs[i]
-515 142 t += len(set([p]))
-520 143 elif k == 19:
-521 144 for i in range(n):
-526 145 t += xs[i]
-530 146 t += len(str(p)) + len("%s" % p) + len("{}".format(p))
-540 147 elif k == 20:
-541 148 while n > 0:
-542 149 n -= 1
-543 150 t += xs[n]
-544 151 if n == 2:
-545 152 xs = [7]
-546 153 n = len(xs)
-549 154 elif k == 21:
-550 155 m = len(xs) - 1
-551 156 for i in range(0, m, 2):
-556 157 t += xs[i] + xs[i + 1]
-561 158 xs.append(1)
-562 159 xs = xs[2:]
-565 160 elif k == 22:
-566 161 for i in range(n):
-571 162 xs, zs = [1], xs
-576 163 t += xs[i] + len(zs)
-581 164 elif k == 23:
-582 165 for i in range(n):
-587 166 t += xs[i]
-590 167 xs = [a for a in xs if a != i]
-599 168 elif k == 24:
-600 169 for i in range(-2, n):
-605 170 t += xs[i] * (i + 3)
-610 171 elif k == 25:
-611 172 for i in range(n):
-616 173 t += xs[i]
-621 174 for i in range(n):
-626 175 t += xs[i]
-630 176 assert i < 3 or f(1) > 0
-640 177 elif k == 26:
-641 178 for i, x in enumerate(xs):
-648 179 t += xs[i] + x
-649 180 ys.pop()
-651 181 elif k == 27:
-652 182 for i in range(n):
-657 183 t += xs[i]
-661 184 t += min([1, 2], key=f)
-665 185 elif k == 28:
-668 186 for i in range(n):
-673 187 t += xs[i]
-677 188 t += sum(map(f, [1]))
-689 189 elif k == 29:
-690 190 for i in range(n):
-695 191 t += xs[i]
-699 192 t += [f][0](1)
-704 193 return t
-f 163 705 53 by
-708 196 def strs(k: int, s: str, n: int) -> str:
-714 197 out = ""
-716 198 m = len(s)
-717 199 for i in range(m):
-721 200 out += s[i]
-724 201 if k == 0:
-725 202 s = s[:-1]
-727 203 elif k == 1:
-728 204 s += "é"
-729 205 elif k == 2 and i + n < m:
-731 206 out += s[i + n]
-734 207 elif k == 3:
-736 208 out += s[i - n]
-742 209 return out
-f 709 743 196 strs
-745 217 def cut(i: int) -> int:
-749 218 if xs:
-750 219 xs.pop()
-752 220 return 1
-f 746 753 217 cut
-756 212 def main() -> None:
-764 213 for k in range(30):
-767 214 xs = [i * i + 1 for i in range(6)]
-772 215 p = Popper(xs, k)
-774 217 def cut(i: int) -> int:
-776 222 try:
-778 223 print(k, by(k, xs, p, cut), xs)
-l 777 781
-783 225 print(k, e, xs)
-l 782 786
-790 226 for k in range(4):
-793 227 for n in (1, 5, -3):
-796 228 try:
-798 229 print(strs(k, "ab漢def", n))
-l 797 801
-802 231 print(k, n, e)
-l 802 803
-f 757 808 212 main
-811 234 main()
-f 812 816 1 <module>
+203 66 t += xs[i]
+208 67 if p == p:
+210 68 t += 1
+214 69 elif k == 2:
+215 70 for i in range(len(xs)):
+221 71 t += xs[i]
+226 72 if p in d:
+228 73 t += 1
+232 74 elif k == 3:
+233 75 for i in range(len(xs)):
+239 76 t += xs[i]
+243 77 t += len(f"{p}")
+247 78 elif k == 4:
+248 79 for i in range(len(xs)):
+254 80 t += xs[i]
+258 81 t += f(i)
+262 82 elif k == 5:
+263 83 for i in range(len(xs)):
+269 84 t += xs[i]
+273 85 t += next(g, 0)
+277 86 elif k == 6:
+278 87 for i in range(len(xs)):
+284 88 t += xs[i]
+287 89 with p as q:
+289 90 t += q
+l 287 290
+293 91 elif k == 7:
+294 92 for i in range(len(xs)):
+300 93 t += xs[i] + p.prop
+306 94 elif k == 8:
+307 95 for i in range(len(xs)):
+313 96 t += xs[i]
+317 97 t += len(sorted([3, 1], key=f))
+321 98 elif k == 9:
+322 99 for i in range(len(xs)):
+328 100 t += xs[i]
+332 101 t += sum([f(j) for j in range(1)])
+344 102 elif k == 10:
+345 103 for i in range(len(xs)):
+351 104 t += xs[i]
+354 105 ys[:] = ys[1:]
+358 106 elif k == 11:
+359 107 for i in range(len(xs)):
+365 108 t += xs[i]
+368 109 del ys[0]
+371 110 elif k == 12:
+372 111 for i in range(len(xs)):
+379 112 t += xs[i]
+382 113 ys *= 0
+385 114 elif k == 13:
+386 115 for i in range(len(xs)):
+395 116 for j in range(i, len(xs)):
+401 117 t += xs[j]
+404 118 xs = xs[:-1]
+409 119 elif k == 14:
+410 120 for i in range(len(xs)):
+415 121 t += xs[i] + xs[i - 1] + xs[-i]
+416 122 i += 1
+418 123 t += xs[i]
+423 124 elif k == 15:
+424 125 for i in range(len(xs) - 1, -1, -1):
+429 126 t += xs[i] * (i + 1)
+432 127 if i == 2:
+433 128 ys.clear()
+437 129 elif k == 16:
+438 130 for i in reversed(range(len(xs))):
+449 131 t += xs[i] * (i + 1)
+452 132 if i == 2:
+453 133 ys.clear()
+458 134 elif k == 17:
+459 135 for i in range(n):
+465 136 if ps == [p, p] or ps.count(p) > 5:
+472 137 t += 1
+475 138 t += xs[i]
+480 139 elif k == 18:
+481 140 for i in range(n):
+486 141 t += xs[i]
+490 142 t += len(set([p]))
+495 143 elif k == 19:
+496 144 for i in range(n):
+501 145 t += xs[i]
+505 146 t += len(str(p)) + len("%s" % p) + len("{}".format(p))
+515 147 elif k == 20:
+516 148 while n > 0:
+517 149 n -= 1
+518 150 t += xs[n]
+519 151 if n == 2:
+520 152 xs = [7]
+521 153 n = len(xs)
+524 154 elif k == 21:
+525 155 m = len(xs) - 1
+526 156 for i in range(0, m, 2):
+531 157 t += xs[i] + xs[i + 1]
+536 158 xs.append(1)
+537 159 xs = xs[2:]
+540 160 elif k == 22:
+541 161 for i in range(n):
+546 162 xs, zs = [1], xs
+551 163 t += xs[i] + len(zs)
+556 164 elif k == 23:
+557 165 for i in range(n):
+562 166 t += xs[i]
+565 167 xs = [a for a in xs if a != i]
+574 168 elif k == 24:
+575 169 for i in range(-2, n):
+580 170 t += xs[i] * (i + 3)
+585 171 elif k == 25:
+586 172 for i in range(n):
+591 173 t += xs[i]
+596 174 for i in range(n):
+601 175 t += xs[i]
+605 176 assert i < 3 or f(1) > 0
+615 177 elif k == 26:
+616 178 for i, x in enumerate(xs):
+623 179 t += xs[i] + x
+624 180 ys.pop()
+626 181 elif k == 27:
+627 182 for i in range(n):
+632 183 t += xs[i]
+636 184 t += min([1, 2], key=f)
+640 185 elif k == 28:
+643 186 for i in range(n):
+648 187 t += xs[i]
+652 188 t += sum(map(f, [1]))
+664 189 elif k == 29:
+665 190 for i in range(n):
+670 191 t += xs[i]
+674 192 t += [f][0](1)
+679 193 return t
+f 163 680 53 by
+683 196 def strs(k: int, s: str, n: int) -> str:
+689 197 out = ""
+691 198 m = len(s)
+692 199 for i in range(m):
+696 200 out += s[i]
+699 201 if k == 0:
+700 202 s = s[:-1]
+702 203 elif k == 1:
+703 204 s += "é"
+704 205 elif k == 2 and i + n < m:
+706 206 out += s[i + n]
+709 207 elif k == 3:
+711 208 out += s[i - n]
+717 209 return out
+f 684 718 196 strs
+720 217 def cut(i: int) -> int:
+724 218 if xs:
+725 219 xs.pop()
+727 220 return 1
+f 721 728 217 cut
+731 212 def main() -> None:
+739 213 for k in range(30):
+742 214 xs = [i * i + 1 for i in range(6)]
+747 215 p = Popper(xs, k)
+749 217 def cut(i: int) -> int:
+751 222 try:
+753 223 print(k, by(k, xs, p, cut), xs)
+l 752 756
+758 225 print(k, e, xs)
+l 757 761
+765 226 for k in range(4):
+768 227 for n in (1, 5, -3):
+771 228 try:
+773 229 print(strs(k, "ab漢def", n))
+l 772 776
+777 231 print(k, n, e)
+l 777 778
+f 732 783 212 main
+786 234 main()
+f 787 791 1 <module>

@@ -1858,105 +1858,105 @@ file snakehead_pattern.impl.cpp ../../stdlib/snakehead_pattern.py
 239 73 chunks[k - 1] = chunks[k - 1][:-1] + chunks[k][1:]
 243 74 del chunks[k]
 246 75 for k in range(len(chunks)):
-250 76 chunk = chunks[k]
-251 77 start = 1 if k > 0 else 0
-252 78 end = len(chunk) - 1 if k < len(chunks) - 1 else len(chunk)
-254 79 if start < end:
-255 80 chars += chunk[start:end]
-257 81 if k > 0:
-259 82 ranges.append((chunks[k - 1][-1], chunk[0]))
-267 83 if not chars and not ranges:
-268 84 return Piece(ANY if negated else NEVER, "", ranges)
-271 85 return Piece(NOT if negated else SET, chars, ranges)
-281 203 def _set_end(pat: str, i: int) -> int:
-285 205 n = len(pat)
-286 206 j = i
-289 207 if j < n and pat[j] == "!":
-293 208 j += 1
-298 209 if j < n and pat[j] == "]":
-302 210 j += 1
-307 211 while j < n and pat[j] != "]":
-316 212 j += 1
-318 213 return j
-324 216 def _chunks(pat: str, i: int, j: int) -> list[str]:
-328 219 if "-" not in pat[i:j]:
-329 220 return [pat[i:j]]
-331 221 chunks: list[str] = []
-333 222 k = i + 2 if pat[i] == "!" else i + 1
-336 223 while True:
-337 224 k = pat.find("-", k, j)
-338 225 if k < 0:
-339 226 break
-341 227 chunks.append(pat[i:k])
-342 228 i = k + 1
-343 229 k = k + 3
-345 230 chunk = pat[i:j]
-346 231 if chunk:
-347 232 chunks.append(chunk)
-350 234 chunks[-1] += "-"
-354 236 for k in range(len(chunks) - 1, 0, -1):
-359 237 if chunks[k - 1][-1] > chunks[k][0]:
-364 238 chunks[k - 1] = chunks[k - 1][:-1] + chunks[k][1:]
-368 239 del chunks[k]
-371 240 return chunks
-379 243 def translate_part(pat: str, star: str, question_mark: str) -> tuple[list[str], list[int]]:
-383 244 res: list[str] = []
-384 245 star_indices: list[int] = []
-386 247 i = 0
-387 248 n = len(pat)
-391 249 while i < n:
-393 250 c = pat[i]
-396 251 i = i + 1
-397 252 if c == "*":
-398 254 star_indices.append(len(res))
-399 255 res.append(star)
-400 257 while i < n and pat[i] == "*":
-401 258 i += 1
-403 259 elif c == "?":
-404 260 res.append(question_mark)
-405 261 elif c == "[":
-406 262 j = _set_end(pat, i)
-407 263 if j >= n:
-408 264 res.append("\\[")
-410 266 chunks = _chunks(pat, i, j)
-413 267 if len(chunks) == 1 and "-" not in pat[i:j]:
-414 268 stuff = chunks[0].replace("\\", "\\\\")
-418 272 stuff = "-".join([s.replace("\\", "\\\\").replace("-", "\\-") for s in chunks])
-424 273 i = j + 1
-425 274 if not stuff:
-426 276 res.append("(?!)")
-427 277 elif stuff == "!":
-428 279 res.append(".")
-431 282 stuff = "".join(["\\" + s if s in "&~|" else s for s in stuff])
-443 283 if stuff[0] == "!":
-446 284 stuff = "^" + stuff[1:]
-447 285 elif stuff[0] == "^" or stuff[0] == "[":
-448 286 stuff = "\\" + stuff
-450 287 res.append(f"[{stuff}]")
-455 289 res.append("\\" + c if c in SPECIAL else c)
-459 290 return res, star_indices
-463 293 def join_translated_parts(parts: list[str], star_indices: list[int]) -> str:
-465 294 if not star_indices:
-466 295 return "(?s:" + "".join(parts) + ")\\z"
-468 296 j = star_indices[0]
-469 297 buffer = parts[:j]   # fixed pieces at the start
-470 298 i = j + 1
-473 299 for j in star_indices[1:]:
-478 307 buffer.append("(?>.*?")
-479 308 buffer.extend(parts[i:j])
-480 309 buffer.append(")")
-481 310 i = j + 1
-484 311 buffer.append(".*")
-485 312 buffer.extend(parts[i:])
-486 313 return "(?s:" + "".join(buffer) + ")\\z"
-490 14 ANY = 0       # ?
-493 15 STAR = 1      # *
-494 16 LITERAL = 2   # a character
-495 17 SET = 3       # [seq]
-496 18 NOT = 4       # [!seq]
-497 19 NEVER = 5     # [seq] with nothing in it, as [b-a]
-499 200 SPECIAL = "()[]{}?*+-|^$\\.&~# \t\n\r\v\f"
-504 14 ANY = 0       # ?
+249 76 chunk = chunks[k]
+250 77 start = 1 if k > 0 else 0
+251 78 end = len(chunk) - 1 if k < len(chunks) - 1 else len(chunk)
+253 79 if start < end:
+254 80 chars += chunk[start:end]
+256 81 if k > 0:
+258 82 ranges.append((chunks[k - 1][-1], chunk[0]))
+266 83 if not chars and not ranges:
+267 84 return Piece(ANY if negated else NEVER, "", ranges)
+270 85 return Piece(NOT if negated else SET, chars, ranges)
+280 203 def _set_end(pat: str, i: int) -> int:
+284 205 n = len(pat)
+285 206 j = i
+288 207 if j < n and pat[j] == "!":
+292 208 j += 1
+297 209 if j < n and pat[j] == "]":
+301 210 j += 1
+306 211 while j < n and pat[j] != "]":
+315 212 j += 1
+317 213 return j
+323 216 def _chunks(pat: str, i: int, j: int) -> list[str]:
+327 219 if "-" not in pat[i:j]:
+328 220 return [pat[i:j]]
+330 221 chunks: list[str] = []
+332 222 k = i + 2 if pat[i] == "!" else i + 1
+335 223 while True:
+336 224 k = pat.find("-", k, j)
+337 225 if k < 0:
+338 226 break
+340 227 chunks.append(pat[i:k])
+341 228 i = k + 1
+342 229 k = k + 3
+344 230 chunk = pat[i:j]
+345 231 if chunk:
+346 232 chunks.append(chunk)
+349 234 chunks[-1] += "-"
+353 236 for k in range(len(chunks) - 1, 0, -1):
+358 237 if chunks[k - 1][-1] > chunks[k][0]:
+363 238 chunks[k - 1] = chunks[k - 1][:-1] + chunks[k][1:]
+367 239 del chunks[k]
+370 240 return chunks
+378 243 def translate_part(pat: str, star: str, question_mark: str) -> tuple[list[str], list[int]]:
+382 244 res: list[str] = []
+383 245 star_indices: list[int] = []
+385 247 i = 0
+386 248 n = len(pat)
+390 249 while i < n:
+392 250 c = pat[i]
+395 251 i = i + 1
+396 252 if c == "*":
+397 254 star_indices.append(len(res))
+398 255 res.append(star)
+399 257 while i < n and pat[i] == "*":
+400 258 i += 1
+402 259 elif c == "?":
+403 260 res.append(question_mark)
+404 261 elif c == "[":
+405 262 j = _set_end(pat, i)
+406 263 if j >= n:
+407 264 res.append("\\[")
+409 266 chunks = _chunks(pat, i, j)
+412 267 if len(chunks) == 1 and "-" not in pat[i:j]:
+413 268 stuff = chunks[0].replace("\\", "\\\\")
+417 272 stuff = "-".join([s.replace("\\", "\\\\").replace("-", "\\-") for s in chunks])
+423 273 i = j + 1
+424 274 if not stuff:
+425 276 res.append("(?!)")
+426 277 elif stuff == "!":
+427 279 res.append(".")
+430 282 stuff = "".join(["\\" + s if s in "&~|" else s for s in stuff])
+442 283 if stuff[0] == "!":
+445 284 stuff = "^" + stuff[1:]
+446 285 elif stuff[0] == "^" or stuff[0] == "[":
+447 286 stuff = "\\" + stuff
+449 287 res.append(f"[{stuff}]")
+454 289 res.append("\\" + c if c in SPECIAL else c)
+458 290 return res, star_indices
+462 293 def join_translated_parts(parts: list[str], star_indices: list[int]) -> str:
+464 294 if not star_indices:
+465 295 return "(?s:" + "".join(parts) + ")\\z"
+467 296 j = star_indices[0]
+468 297 buffer = parts[:j]   # fixed pieces at the start
+469 298 i = j + 1
+472 299 for j in star_indices[1:]:
+477 307 buffer.append("(?>.*?")
+478 308 buffer.extend(parts[i:j])
+479 309 buffer.append(")")
+480 310 i = j + 1
+483 311 buffer.append(".*")
+484 312 buffer.extend(parts[i:])
+485 313 return "(?s:" + "".join(buffer) + ")\\z"
+489 14 ANY = 0       # ?
+492 15 STAR = 1      # *
+493 16 LITERAL = 2   # a character
+494 17 SET = 3       # [seq]
+495 18 NOT = 4       # [!seq]
+496 19 NEVER = 5     # [seq] with nothing in it, as [b-a]
+498 200 SPECIAL = "()[]{}?*+-|^$\\.&~# \t\n\r\v\f"
+503 14 ANY = 0       # ?
 file fnmatch.cppm ../../stdlib/fnmatch.py
 file fnmatch.impl.cpp ../../stdlib/fnmatch.py
 38 24 def _normcase(s: str) -> str:
@@ -2517,32 +2517,32 @@ l 2203 2209
 l 2210 2211
 2212 226 try:
 2227 258 def scandir(path: StrPath | None = None) -> ScandirIterator:
-2234 267 p = "." if path is None else fspath(path)
-2238 268 kinds, names = _entries(p)
-2241 269 return ScandirIterator([DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
-2274 369 def unlink(path: StrPath) -> None:
-2278 371 p = fspath(path)
-2281 372 r = lib.sys_unlink(encode_path(p))
-2287 373 if r < 0:
-2289 374 raise path_error(r, p)
-2295 19 from io import open as fdopen
-2300 20 from os import path as path
-2301 32 from snakehead_osbase import environ as environ
-2303 53 name = "nt" if on_windows else "posix"
-2305 54 linesep = "\r\n" if on_windows else "\n"
-2309 66 O_RDONLY = lib.sys_open_flag(0)
-2313 67 O_WRONLY = lib.sys_open_flag(1)
-2317 68 O_RDWR = lib.sys_open_flag(2)
-2321 69 O_APPEND = lib.sys_open_flag(3)
-2325 70 O_CREAT = lib.sys_open_flag(4)
-2329 71 O_EXCL = lib.sys_open_flag(5)
-2333 72 O_TRUNC = lib.sys_open_flag(6)
-2338 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
-2342 74 O_CLOEXEC = lib.sys_open_flag(8)
-2346 75 O_NOFOLLOW = lib.sys_open_flag(9)
-2350 76 O_DIRECTORY = lib.sys_open_flag(10)
-2354 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
-2361 19 from io import open as fdopen
+2233 267 p = "." if path is None else fspath(path)
+2237 268 kinds, names = _entries(p)
+2240 269 return ScandirIterator([DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
+2254 369 def unlink(path: StrPath) -> None:
+2258 371 p = fspath(path)
+2261 372 r = lib.sys_unlink(encode_path(p))
+2267 373 if r < 0:
+2269 374 raise path_error(r, p)
+2275 19 from io import open as fdopen
+2280 20 from os import path as path
+2281 32 from snakehead_osbase import environ as environ
+2283 53 name = "nt" if on_windows else "posix"
+2285 54 linesep = "\r\n" if on_windows else "\n"
+2289 66 O_RDONLY = lib.sys_open_flag(0)
+2293 67 O_WRONLY = lib.sys_open_flag(1)
+2297 68 O_RDWR = lib.sys_open_flag(2)
+2301 69 O_APPEND = lib.sys_open_flag(3)
+2305 70 O_CREAT = lib.sys_open_flag(4)
+2309 71 O_EXCL = lib.sys_open_flag(5)
+2313 72 O_TRUNC = lib.sys_open_flag(6)
+2318 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
+2322 74 O_CLOEXEC = lib.sys_open_flag(8)
+2326 75 O_NOFOLLOW = lib.sys_open_flag(9)
+2330 76 O_DIRECTORY = lib.sys_open_flag(10)
+2334 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
+2341 19 from io import open as fdopen
 file glob.cppm ../../stdlib/glob.py
 38 82 def _iglob(pathname: str, root_dir: str, recursive: bool, dironly: bool, include_hidden: bool) -> Iterator[str]:
 109 48 def iglob(pathname: str, *, root_dir: StrPath | None = None, recursive: bool = False,

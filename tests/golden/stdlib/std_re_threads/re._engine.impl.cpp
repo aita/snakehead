@@ -1453,86 +1453,38 @@ Node_* _run_of(Node_* node, bool istext)
     //           if one.table[c] != 0 if one.op == _SET else one.arg == c:
     //               if node.arg == c or (node.arg == -2 and node.table[c] != 0) or node.arg == -1:
     //                   return None
-    Int c_from_1 = Int(0);
-    Int c_to_1 = istext ? Int(128) : Int(256);
-    std::int64_t c_a_1 = 0;
-    std::int64_t c_b_1 = 0;
-    bool c_cut_1 = false;
-    py::range_bounds(c_from_1, c_to_1, 1, c_a_1, c_b_1, nullptr, &c_cut_1);
-    if (c_cut_1) {
-        py::RangeLoop<true> c_range_1 = py::RangeLoop<true>(c_from_1, c_to_1, 1);
-        Int c_big_1;
-        for (; c_range_1.next(c_big_1); ) {
-            // L749: if one.table[c] != 0 if one.op == _SET else one.arg == c:
-            //           if node.arg == c or (node.arg == -2 and node.table[c] != 0) or node.arg ==
-            //         -1:
-            //               return None
-            bool value_1;
-            if (py::load(one->op) == SET_) {
-                Int item_1{};
-                SNK_REQUIRE(py::load(one->table).item(c_big_1, item_1), 749);
-                value_1 = item_1 != 0;
-            } else {
-                value_1 = py::load(one->arg) == c_big_1;
-            }
-            if (value_1) {
-                // L750: if node.arg == c or (node.arg == -2 and node.table[c] != 0) or node.arg ==
-                //         -1:
-                //           return None
-                py::kept_t<decltype(node->arg)> snk_kept_1 = py::load(node->arg);
-                bool or_1 = snk_kept_1 == c_big_1;
-                if (!or_1) {
-                    bool and_1 = snk_kept_1 == -2;
-                    if (and_1) {
-                        Int item_2{};
-                        SNK_REQUIRE(py::load(node->table).item(c_big_1, item_2), 750);
-                        and_1 = item_2 != 0;
-                    }
-                    or_1 = and_1;
-                }
-                if (!or_1) {
-                    or_1 = py::load(node->arg) == -1;
-                }
-                if (or_1) {
-                    return nullptr;
-                }
-            }
+    std::int64_t c_stop_1 = (istext ? Int(128) : Int(256)).value();
+    for (std::int64_t c = 0; c < c_stop_1; c++) {
+        // L749: if one.table[c] != 0 if one.op == _SET else one.arg == c:
+        //           if node.arg == c or (node.arg == -2 and node.table[c] != 0) or node.arg == -1:
+        //               return None
+        bool value_1;
+        if (py::load(one->op) == SET_) {
+            Int item_1{};
+            SNK_REQUIRE(py::load(one->table).item(c, item_1), 749);
+            value_1 = item_1 != 0;
+        } else {
+            value_1 = py::load(one->arg) == c;
         }
-    } else {
-        for (std::int64_t c = c_a_1; c < c_b_1; c++) {
-            // L749: if one.table[c] != 0 if one.op == _SET else one.arg == c:
-            //           if node.arg == c or (node.arg == -2 and node.table[c] != 0) or node.arg ==
-            //         -1:
-            //               return None
-            bool value_2;
-            if (py::load(one->op) == SET_) {
-                Int item_3{};
-                SNK_REQUIRE(py::load(one->table).item(c, item_3), 749);
-                value_2 = item_3 != 0;
-            } else {
-                value_2 = py::load(one->arg) == c;
+        if (value_1) {
+            // L750: if node.arg == c or (node.arg == -2 and node.table[c] != 0) or node.arg == -1:
+            //           return None
+            py::kept_t<decltype(node->arg)> snk_kept_1 = py::load(node->arg);
+            bool or_1 = snk_kept_1 == c;
+            if (!or_1) {
+                bool and_1 = snk_kept_1 == -2;
+                if (and_1) {
+                    Int item_2{};
+                    SNK_REQUIRE(py::load(node->table).item(c, item_2), 750);
+                    and_1 = item_2 != 0;
+                }
+                or_1 = and_1;
             }
-            if (value_2) {
-                // L750: if node.arg == c or (node.arg == -2 and node.table[c] != 0) or node.arg ==
-                //         -1:
-                //           return None
-                py::kept_t<decltype(node->arg)> snk_kept_2 = py::load(node->arg);
-                bool or_2 = snk_kept_2 == c;
-                if (!or_2) {
-                    bool and_2 = snk_kept_2 == -2;
-                    if (and_2) {
-                        Int item_4{};
-                        SNK_REQUIRE(py::load(node->table).item(c, item_4), 750);
-                        and_2 = item_4 != 0;
-                    }
-                    or_2 = and_2;
-                }
-                if (!or_2) {
-                    or_2 = py::load(node->arg) == -1;
-                }
-                if (or_2) {
-                    return nullptr;
-                }
+            if (!or_1) {
+                or_1 = py::load(node->arg) == -1;
+            }
+            if (or_1) {
+                return nullptr;
             }
         }
     }

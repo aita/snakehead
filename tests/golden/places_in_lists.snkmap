@@ -43,17 +43,17 @@ f 87 130 27 near
 133 40 def main() -> None:
 137 41 far = 2**63 - 1
 138 42 lists: list[list[int]] = [[], [5], [5, 6, 7]]
-143 43 for xs in lists:
-144 44 for i in (0, 1, 2, 3, -1, -2, -3, -4, far, -far, -far - 1, far + 1, 10**30, -(10**30)):
-157 45 print(i, at(xs, i), put(list(xs), i), part([(x, f"<{x}>") for x in xs], i))
-168 46 for k in range(-4, 5):
-172 47 print(k, at(xs, k), end=" ")
-176 48 print()
-179 49 ys = [0, 1, 0, 0, 3, 0]
-181 50 print([near(ys, i, {2: 2, 4: 1, 1: 7}) for i in range(len(ys))])
-211 51 try:
-212 52 near(ys, 6, {})
-l 212 213
-215 54 print(e)
-l 214 217
-f 134 218 40 main
+142 43 for xs in lists:
+143 44 for i in (0, 1, 2, 3, -1, -2, -3, -4, far, -far, -far - 1, far + 1, 10**30, -(10**30)):
+156 45 print(i, at(xs, i), put(list(xs), i), part([(x, f"<{x}>") for x in xs], i))
+167 46 for k in range(-4, 5):
+171 47 print(k, at(xs, k), end=" ")
+175 48 print()
+178 49 ys = [0, 1, 0, 0, 3, 0]
+180 50 print([near(ys, i, {2: 2, 4: 1, 1: 7}) for i in range(len(ys))])
+191 51 try:
+192 52 near(ys, 6, {})
+l 192 193
+195 54 print(e)
+l 194 197
+f 134 198 40 main

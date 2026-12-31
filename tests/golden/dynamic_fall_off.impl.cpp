@@ -58,27 +58,12 @@ Any find(list<Int> xs, Int y)
     // L13: for i in range(len(xs)):
     //          if xs[i] == y:
     //              return i
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(xs);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_POLL(13);
-            if (xs.unchecked(i_big_1.value()) == y) {
-                return py::box(i_big_1);
-            }
-        }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(13);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {
-                if (xs.unchecked(i) == y) {
-                    return py::box(Int(i));
-                }
+    std::int64_t i_stop_1 = py::len(xs).value();
+    for (std::int64_t i = 0; i < i_stop_1; ) {  SNK_POLL(13);
+        const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1, 1);
+        for (; i < i_end_1; i++) {
+            if (xs.unchecked(i) == y) {
+                return py::box(Int(i));
             }
         }
     }

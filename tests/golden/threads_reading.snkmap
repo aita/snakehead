@@ -2540,61 +2540,61 @@ f 92 109 44 __init__
 121 51 self.lines += len(line)
 f 113 124 49 run
 127 54 def main() -> None:
-149 55 with open(PATH, "rb") as whole:
-162 56 data = whole.read()
-l 159 164
-177 57 with open(PATH, "rb") as f:
-190 58 some = [Pieces(f) for _ in range(3)]
-200 59 for p in some:
-202 60 p.start()
-204 61 for p in some:
-206 62 p.join()
-208 63 pieces: list[bytes] = []
-209 64 for p in some:
-212 65 pieces.extend(p.pieces)
-216 66 print(len(pieces), sorted(b.decode() for b in pieces) == sorted(data[i : i + 10].decode() for i in range(0, len(data), 10)))
-l 187 257
-268 68 with open(PATH, "w+b") as g:
-280 69 writers = [Appends(g, who) for who in range(1, 4)]
-291 70 for a in writers:
-293 71 a.start()
-295 72 for a in writers:
-297 73 a.join()
-299 74 g.seek(0)
-300 75 records = [g.read(9) for _ in range(900)]
-310 76 print(g.read(), [records.count(bytes([who]) * 9) for who in range(1, 4)])
-l 278 320
-322 79 out, into = os.pipe()
-324 80 first = Waits(out)
-325 81 first.start()
-328 82 with open(PATH, "rb") as f:
-342 83 print(len(f.read()))
-l 338 344
-350 84 with open(into, "wb") as end:
-361 85 for i in range(300):
-365 86 end.write(f"{i % 10}\n".encode())
-367 87 if i % 50 == 0:
-368 88 end.flush()
-l 359 372
-373 89 first.join()
-374 90 first.file.close()
-375 91 print(first.lines)
-376 92 os.remove(PATH)
-378 93 os.rmdir(ROOT)
-f 128 380 54 main
-383 1 """Threads that share one file object: each piece of a file they read goes to one of them, a record one of
-391 6 import os
-392 7 import tempfile
-393 8 import threading
-396 10 ROOT = tempfile.mkdtemp()
-400 11 PATH = os.path.join(ROOT, "shared.bin")
-407 12 LINES = 1500
-412 14 with open(PATH, "wb") as w:
-429 15 for i in range(LINES):
-446 16 w.write(f"{i} {'x' * (i % 70)}\n".encode())
-459 15 for i in range(LINES):
-462 16 w.write(f"{i} {'x' * (i % 70)}\n".encode())
-l 422 472
-474 96 main()
-f 384 475 1 <module>
-479 1 """Threads that share one file object: each piece of a file they read goes to one of them, a record one of
+148 55 with open(PATH, "rb") as whole:
+161 56 data = whole.read()
+l 158 163
+176 57 with open(PATH, "rb") as f:
+189 58 some = [Pieces(f) for _ in range(3)]
+199 59 for p in some:
+201 60 p.start()
+203 61 for p in some:
+205 62 p.join()
+207 63 pieces: list[bytes] = []
+208 64 for p in some:
+211 65 pieces.extend(p.pieces)
+215 66 print(len(pieces), sorted(b.decode() for b in pieces) == sorted(data[i : i + 10].decode() for i in range(0, len(data), 10)))
+l 186 238
+249 68 with open(PATH, "w+b") as g:
+261 69 writers = [Appends(g, who) for who in range(1, 4)]
+272 70 for a in writers:
+274 71 a.start()
+276 72 for a in writers:
+278 73 a.join()
+280 74 g.seek(0)
+281 75 records = [g.read(9) for _ in range(900)]
+291 76 print(g.read(), [records.count(bytes([who]) * 9) for who in range(1, 4)])
+l 259 301
+303 79 out, into = os.pipe()
+305 80 first = Waits(out)
+306 81 first.start()
+309 82 with open(PATH, "rb") as f:
+323 83 print(len(f.read()))
+l 319 325
+331 84 with open(into, "wb") as end:
+342 85 for i in range(300):
+346 86 end.write(f"{i % 10}\n".encode())
+348 87 if i % 50 == 0:
+349 88 end.flush()
+l 340 353
+354 89 first.join()
+355 90 first.file.close()
+356 91 print(first.lines)
+357 92 os.remove(PATH)
+359 93 os.rmdir(ROOT)
+f 128 361 54 main
+364 1 """Threads that share one file object: each piece of a file they read goes to one of them, a record one of
+372 6 import os
+373 7 import tempfile
+374 8 import threading
+377 10 ROOT = tempfile.mkdtemp()
+381 11 PATH = os.path.join(ROOT, "shared.bin")
+388 12 LINES = 1500
+393 14 with open(PATH, "wb") as w:
+410 15 for i in range(LINES):
+427 16 w.write(f"{i} {'x' * (i % 70)}\n".encode())
+440 15 for i in range(LINES):
+443 16 w.write(f"{i} {'x' * (i % 70)}\n".encode())
+l 403 453
+455 96 main()
+f 365 456 1 <module>
+460 1 """Threads that share one file object: each piece of a file they read goes to one of them, a record one of

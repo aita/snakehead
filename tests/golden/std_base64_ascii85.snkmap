@@ -14,130 +14,98 @@ file binascii.impl.cpp ../../stdlib/binascii.py
 54 50 def _base64_data(text: bytes, /) -> bytes: ...
 61 56 def _values(alphabet: bytes) -> list[int]:
 63 58 table = [64] * 256
-66 59 for i in range(len(alphabet)):
-76 60 table[alphabet[i]] = i
-83 61 return table
-92 67 def b2a_hex(data: bytes, sep: str = "", bytes_per_sep: int = 1) -> bytes:
-96 69 out = bytearray()
-97 70 n = len(data)
-98 71 group = 0
-99 72 mark = 0
-100 73 if sep:
-101 74 if len(sep) != 1:
-103 75 raise ValueError("sep must be length 1.")
-106 76 mark = ord(sep)
-108 77 if mark > 127:
-110 78 raise ValueError("sep must be ASCII.")
-112 79 group = abs(bytes_per_sep)
-115 80 if not group:
-116 81 return _hex_text(data)
-118 82 for i in range(n):
-119 84 if i and ((n - i) % group == 0 if bytes_per_sep > 0 else i % group == 0):
-121 85 out.append(mark)
-123 86 b = data[i]
-125 87 out.append(_HEX[b >> 4])
-129 88 out.append(_HEX[b & 15])
-133 89 return bytes(out)
-138 97 def a2b_hex(hexstr: bytes, /) -> bytes:
-142 99 if len(hexstr) % 2:
-144 100 raise Error("Odd-length string")
-147 101 out = _hex_data(hexstr)
-148 102 if len(out) * 2 < len(hexstr):
-150 103 raise Error("Non-hexadecimal digit found")
-152 104 return out
-157 117 def a2b_base64(data: bytes, /, *, strict_mode: bool = False) -> bytes:
-163 119 whole = _base64_data(data)
-164 120 done = len(whole) // 3 * 4
-165 121 if done == len(data):
-166 122 return whole
-168 124 out = bytearray(whole)
-169 125 quad = 0  # the position in the group of four
-170 126 left = 0
-171 127 pads = 0
-207 128 for i in range(done, len(data)):
-218 129 c = data[i]
-219 130 if c == 61:  # =
-220 131 pads += 1
-221 132 if (quad >= 2 and quad + pads <= 4) or not strict_mode:
-222 133 continue
-224 134 if quad == 1:
-225 135 break  # the error is the number of data characters
-229 136 raise Error("Leading padding not allowed" if i == 0 else "Excess padding not allowed")
-234 137 v = _BASE64_VALUES[c]
-237 138 if v >= 64:
-238 139 if strict_mode:
-240 140 raise Error("Only base64 data is allowed")
-243 141 continue
-245 142 if strict_mode and pads:
-246 143 if quad + pads == 4:
-248 144 raise Error("Excess data after padding")
-252 145 raise Error("Discontinuous padding not allowed")
-255 146 pads = 0
-256 147 if quad == 0:
-257 148 quad = 1
-258 149 left = v
-259 150 elif quad == 1:
-260 151 quad = 2
-261 152 out.append((left << 2 | v >> 4) & 255)
-265 153 left = v & 15
-266 154 elif quad == 2:
-267 155 quad = 3
-268 156 out.append((left << 4 | v >> 2) & 255)
-272 157 left = v & 3
-274 159 quad = 0
-275 160 out.append((left << 6 | v) & 255)
-278 161 left = 0
-283 129 c = data[i]
-284 130 if c == 61:  # =
-285 131 pads += 1
-286 132 if (quad >= 2 and quad + pads <= 4) or not strict_mode:
-287 133 continue
-289 134 if quad == 1:
-290 135 break  # the error is the number of data characters
-294 136 raise Error("Leading padding not allowed" if i == 0 else "Excess padding not allowed")
-299 137 v = _BASE64_VALUES[c]
-302 138 if v >= 64:
-303 139 if strict_mode:
-305 140 raise Error("Only base64 data is allowed")
-308 141 continue
-310 142 if strict_mode and pads:
-311 143 if quad + pads == 4:
-313 144 raise Error("Excess data after padding")
-317 145 raise Error("Discontinuous padding not allowed")
-320 146 pads = 0
-321 147 if quad == 0:
-322 148 quad = 1
-323 149 left = v
-324 150 elif quad == 1:
-325 151 quad = 2
-326 152 out.append((left << 2 | v >> 4) & 255)
-330 153 left = v & 15
-331 154 elif quad == 2:
-332 155 quad = 3
-333 156 out.append((left << 4 | v >> 2) & 255)
-337 157 left = v & 3
-339 159 quad = 0
-340 160 out.append((left << 6 | v) & 255)
-343 161 left = 0
-347 162 if quad == 1:
-350 163 raise Error("Invalid base64-encoded string: number of data characters "
-355 165 if quad and quad + pads < 4:
-357 166 raise Error("Incorrect padding")
-359 167 return bytes(out)
-367 170 def _crc_table() -> list[int]:
-369 171 table: list[int] = []
-370 172 for n in range(256):
-371 173 c = n
-372 174 for k in range(8):
-373 175 c = 0xEDB88320 ^ (c >> 1) if c & 1 else c >> 1
-377 176 table.append(c)
-379 177 return table
-387 32 _HEX = b"0123456789abcdef"
-390 33 _HEX_UPPER = b"0123456789ABCDEF"
-392 53 _BASE64 = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
-397 64 _BASE64_VALUES = _values(_BASE64)
-401 180 _CRC = _crc_table()
-407 32 _HEX = b"0123456789abcdef"
+64 59 for i in range(len(alphabet)):
+65 60 table[alphabet[i]] = i
+67 61 return table
+76 67 def b2a_hex(data: bytes, sep: str = "", bytes_per_sep: int = 1) -> bytes:
+80 69 out = bytearray()
+81 70 n = len(data)
+82 71 group = 0
+83 72 mark = 0
+84 73 if sep:
+85 74 if len(sep) != 1:
+87 75 raise ValueError("sep must be length 1.")
+90 76 mark = ord(sep)
+92 77 if mark > 127:
+94 78 raise ValueError("sep must be ASCII.")
+96 79 group = abs(bytes_per_sep)
+99 80 if not group:
+100 81 return _hex_text(data)
+102 82 for i in range(n):
+103 84 if i and ((n - i) % group == 0 if bytes_per_sep > 0 else i % group == 0):
+105 85 out.append(mark)
+107 86 b = data[i]
+109 87 out.append(_HEX[b >> 4])
+113 88 out.append(_HEX[b & 15])
+117 89 return bytes(out)
+122 97 def a2b_hex(hexstr: bytes, /) -> bytes:
+126 99 if len(hexstr) % 2:
+128 100 raise Error("Odd-length string")
+131 101 out = _hex_data(hexstr)
+132 102 if len(out) * 2 < len(hexstr):
+134 103 raise Error("Non-hexadecimal digit found")
+136 104 return out
+141 117 def a2b_base64(data: bytes, /, *, strict_mode: bool = False) -> bytes:
+146 119 whole = _base64_data(data)
+147 120 done = len(whole) // 3 * 4
+148 121 if done == len(data):
+149 122 return whole
+151 124 out = bytearray(whole)
+152 125 quad = 0  # the position in the group of four
+153 126 left = 0
+154 127 pads = 0
+190 128 for i in range(done, len(data)):
+192 129 c = data[i]
+193 130 if c == 61:  # =
+194 131 pads += 1
+195 132 if (quad >= 2 and quad + pads <= 4) or not strict_mode:
+196 133 continue
+198 134 if quad == 1:
+199 135 break  # the error is the number of data characters
+203 136 raise Error("Leading padding not allowed" if i == 0 else "Excess padding not allowed")
+208 137 v = _BASE64_VALUES[c]
+211 138 if v >= 64:
+212 139 if strict_mode:
+214 140 raise Error("Only base64 data is allowed")
+217 141 continue
+219 142 if strict_mode and pads:
+220 143 if quad + pads == 4:
+222 144 raise Error("Excess data after padding")
+226 145 raise Error("Discontinuous padding not allowed")
+229 146 pads = 0
+230 147 if quad == 0:
+231 148 quad = 1
+232 149 left = v
+233 150 elif quad == 1:
+234 151 quad = 2
+235 152 out.append((left << 2 | v >> 4) & 255)
+239 153 left = v & 15
+240 154 elif quad == 2:
+241 155 quad = 3
+242 156 out.append((left << 4 | v >> 2) & 255)
+246 157 left = v & 3
+248 159 quad = 0
+249 160 out.append((left << 6 | v) & 255)
+252 161 left = 0
+255 162 if quad == 1:
+258 163 raise Error("Invalid base64-encoded string: number of data characters "
+263 165 if quad and quad + pads < 4:
+265 166 raise Error("Incorrect padding")
+267 167 return bytes(out)
+275 170 def _crc_table() -> list[int]:
+277 171 table: list[int] = []
+278 172 for n in range(256):
+279 173 c = n
+280 174 for k in range(8):
+281 175 c = 0xEDB88320 ^ (c >> 1) if c & 1 else c >> 1
+285 176 table.append(c)
+287 177 return table
+295 32 _HEX = b"0123456789abcdef"
+298 33 _HEX_UPPER = b"0123456789ABCDEF"
+300 53 _BASE64 = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+305 64 _BASE64_VALUES = _values(_BASE64)
+309 180 _CRC = _crc_table()
+315 32 _HEX = b"0123456789abcdef"
 file base64.cppm ../../stdlib/base64.py
 114 69 def standard_b64decode(s: str | bytes | bytearray) -> bytes:
 119 71 return b64decode(s)
@@ -193,211 +161,174 @@ file base64.impl.cpp ../../stdlib/base64.py
 148 99 s = s + b"\0" * (5 - leftover)
 151 100 encoded = bytearray()
 157 101 for i in range(0, len(s), 5):
-168 102 c = s[i] << 32 | s[i + 1] << 24 | s[i + 2] << 16 | s[i + 3] << 8 | s[i + 4]
-181 103 for shift in range(35, -1, -5):
-183 104 encoded.append(alphabet[(c >> shift) & 31])
-191 102 c = s[i] << 32 | s[i + 1] << 24 | s[i + 2] << 16 | s[i + 3] << 8 | s[i + 4]
-204 103 for shift in range(35, -1, -5):
-206 104 encoded.append(alphabet[(c >> shift) & 31])
-212 106 pad = 0 if leftover == 0 else 6 if leftover == 1 else 4 if leftover == 2 else 3 if leftover == 3 else 1
-216 107 for i in range(len(encoded) - pad, len(encoded)):
-226 108 encoded[i] = 61
-233 109 return bytes(encoded)
-238 112 def _b32decode(alphabet: bytes, data: str | bytes | bytearray, casefold: bool, map01: str | bytes | bytearray | None) -> bytes:
-245 113 s = _bytes_from_decode_data(data)
-246 114 rev = [-1] * 256
-248 115 for i in range(32):
-250 116 rev[alphabet[i]] = i
-255 117 if len(s) % 8:
-257 118 raise binascii.Error("Incorrect padding")
-260 120 if map01 is not None:
-261 121 one = _bytes_from_decode_data(map01)
-264 122 assert len(one) == 1, repr(one)
-267 123 s = _swap(s, 48, 49, 79, one[0])
-271 124 if casefold:
-272 125 s = s.upper()
-274 127 length = len(s)
-275 128 s = s.rstrip(b"=")
-276 129 padchars = length - len(s)
-277 131 decoded = bytearray()
-278 132 acc = 0
-288 133 for i in range(0, len(s), 8):
-298 134 acc = 0
-304 135 for k in range(i, min(i + 8, len(s))):
-314 136 v = rev[s[k]]
-315 137 if v < 0:
-317 138 raise binascii.Error("Non-base32 digit found")
-320 139 acc = (acc << 5) + v
-323 140 for shift in range(32, -1, -8):
-324 141 decoded.append((acc >> shift) & 255)
-332 134 acc = 0
-338 135 for k in range(i, min(i + 8, len(s))):
-348 136 v = rev[s[k]]
-349 137 if v < 0:
-351 138 raise binascii.Error("Non-base32 digit found")
-354 139 acc = (acc << 5) + v
-358 136 v = rev[s[k]]
-359 137 if v < 0:
-361 138 raise binascii.Error("Non-base32 digit found")
-364 139 acc = (acc << 5) + v
-367 140 for shift in range(32, -1, -8):
-368 141 decoded.append((acc >> shift) & 255)
-376 143 if length % 8 or padchars not in (0, 1, 3, 4, 6):
-379 144 raise binascii.Error("Incorrect padding")
-382 145 if padchars and decoded:
-384 146 acc <<= 5 * padchars
-387 147 leftover = (43 - 5 * padchars) // 8  # 1: 4, 3: 3, 4: 2, 6: 1
-388 148 for i in range(5):
-389 149 decoded.pop()
-391 150 for i in range(leftover):
-392 151 decoded.append((acc >> (32 - 8 * i)) & 255)
-398 152 return bytes(decoded)
-407 177 def b16encode(s: bytes | bytearray) -> bytes:
-412 179 return binascii.hexlify(_plain(s)).upper()
-419 182 def b16decode(s: str | bytes | bytearray, casefold: bool = False) -> bytes:
-423 184 data = _bytes_from_decode_data(s)
-424 185 if casefold:
-425 186 data = data.upper()
-427 187 if data.translate(None, b"0123456789ABCDEF"):
-429 188 raise binascii.Error("Non-base16 digit found")
-433 189 return binascii.unhexlify(data)
-444 204 def _85encode(b: bytes, chars: bytes, pad: bool, foldnuls: bool, foldspaces: bool) -> bytes:
-448 206 padding = (-len(b)) % 4
-449 207 if padding:
-451 208 b = b + b"\0" * padding
-455 209 out = bytearray()
-470 210 for i in range(0, len(b), 4):
-481 211 word = b[i] << 24 | b[i + 1] << 16 | b[i + 2] << 8 | b[i + 3]
-491 213 if foldnuls and word == 0 and not (padding and not pad and i + 4 == len(b)):
-493 214 out.append(122)
-494 215 elif foldspaces and word == 0x20202020:
-495 216 out.append(121)
-498 218 out.append(chars[word // 52200625])
-502 219 out.append(chars[word // 614125 % 85])
-506 220 out.append(chars[word // 7225 % 85])
-510 221 out.append(chars[word // 85 % 85])
-514 222 out.append(chars[word % 85])
-522 211 word = b[i] << 24 | b[i + 1] << 16 | b[i + 2] << 8 | b[i + 3]
-532 213 if foldnuls and word == 0 and not (padding and not pad and i + 4 == len(b)):
-534 214 out.append(122)
-535 215 elif foldspaces and word == 0x20202020:
-536 216 out.append(121)
-539 218 out.append(chars[word // 52200625])
-543 219 out.append(chars[word // 614125 % 85])
-547 220 out.append(chars[word // 7225 % 85])
-551 221 out.append(chars[word // 85 % 85])
-555 222 out.append(chars[word % 85])
-562 223 if padding and not pad:
-563 224 for i in range(padding):
-564 225 out.pop()
-567 226 return bytes(out)
-593 229 def a85encode(b: bytes | bytearray, *, foldspaces: bool = False, wrapcol: int = 0, pad: bool = False, adobe: bool = False) -> bytes:
-600 248 result = _85encode(_plain(b), _a85alphabet, pad, True, foldspaces)
-602 249 if adobe:
-603 250 result = _A85START + result
-605 251 if wrapcol:
-606 252 width = max(2 if adobe else 1, wrapcol)
-607 253 chunks = [result[i:i + width] for i in range(0, len(result), width)]
-647 254 if adobe:
-650 255 if len(chunks[-1]) + 2 > width:
-653 256 chunks.append(b"")
-656 257 result = b"\n".join(chunks)
-658 258 if adobe:
-659 259 result += _A85END
-661 260 return result
-682 263 def a85decode(b: str | bytes | bytearray, *, foldspaces: bool = False, adobe: bool = False,
-689 282 data = _bytes_from_decode_data(b)
-690 283 if adobe:
-691 284 if not data.endswith(_A85END):
-693 285 raise ValueError(f"Ascii85 encoded byte sequences must end with {_A85END!r}")
-697 287 data = data[2:-2] if data.startswith(_A85START) else data[:-2]
-700 288 ignored = _plain(ignorechars)
-701 289 out = bytearray()
-702 290 acc = 0
-703 291 held = 0  # how many digits acc has
-729 293 for i in range(len(data) + 4):
-731 294 x = data[i] if i < len(data) else 117
-732 295 if 33 <= x <= 117:
-733 296 acc = acc * 85 + (x - 33)
-734 297 held += 1
-735 298 if held == 5:
-736 299 if acc > 0xFFFFFFFF:
-738 300 raise ValueError("Ascii85 overflow")
-741 301 out.append(acc >> 24)
-742 302 out.append(acc >> 16 & 255)
-745 303 out.append(acc >> 8 & 255)
-748 304 out.append(acc & 255)
-750 305 acc = 0
-751 306 held = 0
-753 307 elif x == 122:
-754 308 if held:
-756 309 raise ValueError("z inside Ascii85 5-tuple")
-759 310 out.extend(b"\0\0\0\0")
-760 311 elif foldspaces and x == 121:
-761 312 if held:
-763 313 raise ValueError("y inside Ascii85 5-tuple")
-766 314 out.extend(b"    ")
-770 315 elif x not in ignored:
-773 316 raise ValueError(f"Non-Ascii85 digit found: {chr(x)}")
-780 318 for i in range(4 - held):
-781 319 out.pop()
-783 320 return bytes(out)
-791 334 def _85decode(data: bytes, alphabet: bytes, name: str) -> bytes:
-795 335 rev = [-1] * 256
-797 336 for i in range(85):
-799 337 rev[alphabet[i]] = i
-803 338 padding = (-len(data)) % 5
-805 339 data = data + alphabet[84:] * padding
-811 340 out = bytearray()
-826 341 for i in range(0, len(data), 5):
-838 342 acc = 0
-844 343 for k in range(i, i + 5):
-857 344 v = rev[data[k]]
-860 345 if v < 0:
-862 346 raise ValueError(f"bad {name} character at position {k}")
-866 347 acc = acc * 85 + v
-869 348 if acc > 0xFFFFFFFF:
-871 349 raise ValueError(f"{name} overflow in hunk starting at byte {i}")
-875 350 out.append(acc >> 24)
-876 351 out.append(acc >> 16 & 255)
-879 352 out.append(acc >> 8 & 255)
-882 353 out.append(acc & 255)
-887 342 acc = 0
-888 343 for k in range(i, i + 5):
-890 344 v = rev[data[k]]
-893 345 if v < 0:
-895 346 raise ValueError(f"bad {name} character at position {k}")
-898 347 acc = acc * 85 + v
-900 348 if acc > 0xFFFFFFFF:
-902 349 raise ValueError(f"{name} overflow in hunk starting at byte {i}")
-905 350 out.append(acc >> 24)
-906 351 out.append(acc >> 16 & 255)
-909 352 out.append(acc >> 8 & 255)
-912 353 out.append(acc & 255)
-917 354 for i in range(padding):
-918 355 out.pop()
-920 356 return bytes(out)
-929 385 def encodebytes(s: bytes | bytearray) -> bytes:
-934 387 data = _plain(s)
-935 388 out = bytearray()
-938 389 for i in range(0, len(data), _MAXBINSIZE):
-950 390 out.extend(binascii.b2a_base64(data[i:i + _MAXBINSIZE]))
-958 391 return bytes(out)
-963 394 def decodebytes(s: bytes | bytearray) -> bytes:
-968 396 return binascii.a2b_base64(_plain(s))
-973 14 import binascii
-981 74 _urlsafe_encode_translation = bytes.maketrans(b"+/", b"-_")
-985 75 _urlsafe_decode_translation = bytes.maketrans(b"-_", b"+/")
-989 90 _b32alphabet = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
-991 91 _b32hexalphabet = b"0123456789ABCDEFGHIJKLMNOPQRSTUV"
-995 194 _a85alphabet = b"".join([bytes([i]) for i in range(33, 118)])
-1004 195 _b85alphabet = (b"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-1007 197 _z85alphabet = (b"0123456789abcdefghijklmnopqrstuvwxyz"
-1010 199 _A85START = b"<~"
-1011 200 _A85END = b"~>"
-1012 201 _A85SPACE = b" \t\n\r\v"  # (a variable: a default that a call of a85decode as a value finds)
-1013 264 ignorechars: bytes | bytearray = _A85SPACE) -> bytes:
-1020 14 import binascii
+160 102 c = s[i] << 32 | s[i + 1] << 24 | s[i + 2] << 16 | s[i + 3] << 8 | s[i + 4]
+173 103 for shift in range(35, -1, -5):
+175 104 encoded.append(alphabet[(c >> shift) & 31])
+180 106 pad = 0 if leftover == 0 else 6 if leftover == 1 else 4 if leftover == 2 else 3 if leftover == 3 else 1
+182 107 for i in range(len(encoded) - pad, len(encoded)):
+183 108 encoded[i] = 61
+185 109 return bytes(encoded)
+190 112 def _b32decode(alphabet: bytes, data: str | bytes | bytearray, casefold: bool, map01: str | bytes | bytearray | None) -> bytes:
+197 113 s = _bytes_from_decode_data(data)
+198 114 rev = [-1] * 256
+200 115 for i in range(32):
+202 116 rev[alphabet[i]] = i
+207 117 if len(s) % 8:
+209 118 raise binascii.Error("Incorrect padding")
+212 120 if map01 is not None:
+213 121 one = _bytes_from_decode_data(map01)
+216 122 assert len(one) == 1, repr(one)
+219 123 s = _swap(s, 48, 49, 79, one[0])
+223 124 if casefold:
+224 125 s = s.upper()
+226 127 length = len(s)
+227 128 s = s.rstrip(b"=")
+228 129 padchars = length - len(s)
+229 131 decoded = bytearray()
+230 132 acc = 0
+240 133 for i in range(0, len(s), 8):
+242 134 acc = 0
+248 135 for k in range(i, min(i + 8, len(s))):
+250 136 v = rev[s[k]]
+251 137 if v < 0:
+253 138 raise binascii.Error("Non-base32 digit found")
+256 139 acc = (acc << 5) + v
+258 140 for shift in range(32, -1, -8):
+259 141 decoded.append((acc >> shift) & 255)
+266 143 if length % 8 or padchars not in (0, 1, 3, 4, 6):
+269 144 raise binascii.Error("Incorrect padding")
+272 145 if padchars and decoded:
+274 146 acc <<= 5 * padchars
+277 147 leftover = (43 - 5 * padchars) // 8  # 1: 4, 3: 3, 4: 2, 6: 1
+278 148 for i in range(5):
+279 149 decoded.pop()
+281 150 for i in range(leftover):
+282 151 decoded.append((acc >> (32 - 8 * i)) & 255)
+288 152 return bytes(decoded)
+297 177 def b16encode(s: bytes | bytearray) -> bytes:
+302 179 return binascii.hexlify(_plain(s)).upper()
+309 182 def b16decode(s: str | bytes | bytearray, casefold: bool = False) -> bytes:
+313 184 data = _bytes_from_decode_data(s)
+314 185 if casefold:
+315 186 data = data.upper()
+317 187 if data.translate(None, b"0123456789ABCDEF"):
+319 188 raise binascii.Error("Non-base16 digit found")
+323 189 return binascii.unhexlify(data)
+334 204 def _85encode(b: bytes, chars: bytes, pad: bool, foldnuls: bool, foldspaces: bool) -> bytes:
+338 206 padding = (-len(b)) % 4
+339 207 if padding:
+341 208 b = b + b"\0" * padding
+345 209 out = bytearray()
+360 210 for i in range(0, len(b), 4):
+363 211 word = b[i] << 24 | b[i + 1] << 16 | b[i + 2] << 8 | b[i + 3]
+373 213 if foldnuls and word == 0 and not (padding and not pad and i + 4 == len(b)):
+374 214 out.append(122)
+375 215 elif foldspaces and word == 0x20202020:
+376 216 out.append(121)
+379 218 out.append(chars[word // 52200625])
+383 219 out.append(chars[word // 614125 % 85])
+387 220 out.append(chars[word // 7225 % 85])
+391 221 out.append(chars[word // 85 % 85])
+395 222 out.append(chars[word % 85])
+401 223 if padding and not pad:
+402 224 for i in range(padding):
+403 225 out.pop()
+406 226 return bytes(out)
+432 229 def a85encode(b: bytes | bytearray, *, foldspaces: bool = False, wrapcol: int = 0, pad: bool = False, adobe: bool = False) -> bytes:
+439 248 result = _85encode(_plain(b), _a85alphabet, pad, True, foldspaces)
+441 249 if adobe:
+442 250 result = _A85START + result
+444 251 if wrapcol:
+445 252 width = max(2 if adobe else 1, wrapcol)
+446 253 chunks = [result[i:i + width] for i in range(0, len(result), width)]
+486 254 if adobe:
+489 255 if len(chunks[-1]) + 2 > width:
+492 256 chunks.append(b"")
+495 257 result = b"\n".join(chunks)
+497 258 if adobe:
+498 259 result += _A85END
+500 260 return result
+521 263 def a85decode(b: str | bytes | bytearray, *, foldspaces: bool = False, adobe: bool = False,
+528 282 data = _bytes_from_decode_data(b)
+529 283 if adobe:
+530 284 if not data.endswith(_A85END):
+532 285 raise ValueError(f"Ascii85 encoded byte sequences must end with {_A85END!r}")
+536 287 data = data[2:-2] if data.startswith(_A85START) else data[:-2]
+539 288 ignored = _plain(ignorechars)
+540 289 out = bytearray()
+541 290 acc = 0
+542 291 held = 0  # how many digits acc has
+568 293 for i in range(len(data) + 4):
+570 294 x = data[i] if i < len(data) else 117
+571 295 if 33 <= x <= 117:
+572 296 acc = acc * 85 + (x - 33)
+573 297 held += 1
+574 298 if held == 5:
+575 299 if acc > 0xFFFFFFFF:
+577 300 raise ValueError("Ascii85 overflow")
+580 301 out.append(acc >> 24)
+581 302 out.append(acc >> 16 & 255)
+584 303 out.append(acc >> 8 & 255)
+587 304 out.append(acc & 255)
+589 305 acc = 0
+590 306 held = 0
+592 307 elif x == 122:
+593 308 if held:
+595 309 raise ValueError("z inside Ascii85 5-tuple")
+598 310 out.extend(b"\0\0\0\0")
+599 311 elif foldspaces and x == 121:
+600 312 if held:
+602 313 raise ValueError("y inside Ascii85 5-tuple")
+605 314 out.extend(b"    ")
+609 315 elif x not in ignored:
+612 316 raise ValueError(f"Non-Ascii85 digit found: {chr(x)}")
+619 318 for i in range(4 - held):
+620 319 out.pop()
+622 320 return bytes(out)
+630 334 def _85decode(data: bytes, alphabet: bytes, name: str) -> bytes:
+634 335 rev = [-1] * 256
+636 336 for i in range(85):
+638 337 rev[alphabet[i]] = i
+642 338 padding = (-len(data)) % 5
+644 339 data = data + alphabet[84:] * padding
+648 340 out = bytearray()
+663 341 for i in range(0, len(data), 5):
+665 342 acc = 0
+666 343 for k in range(i, i + 5):
+668 344 v = rev[data[k]]
+671 345 if v < 0:
+673 346 raise ValueError(f"bad {name} character at position {k}")
+676 347 acc = acc * 85 + v
+678 348 if acc > 0xFFFFFFFF:
+680 349 raise ValueError(f"{name} overflow in hunk starting at byte {i}")
+683 350 out.append(acc >> 24)
+684 351 out.append(acc >> 16 & 255)
+687 352 out.append(acc >> 8 & 255)
+690 353 out.append(acc & 255)
+693 354 for i in range(padding):
+694 355 out.pop()
+696 356 return bytes(out)
+705 385 def encodebytes(s: bytes | bytearray) -> bytes:
+709 387 data = _plain(s)
+710 388 out = bytearray()
+713 389 for i in range(0, len(data), _MAXBINSIZE):
+715 390 out.extend(binascii.b2a_base64(data[i:i + _MAXBINSIZE]))
+717 391 return bytes(out)
+722 394 def decodebytes(s: bytes | bytearray) -> bytes:
+727 396 return binascii.a2b_base64(_plain(s))
+732 14 import binascii
+740 74 _urlsafe_encode_translation = bytes.maketrans(b"+/", b"-_")
+744 75 _urlsafe_decode_translation = bytes.maketrans(b"-_", b"+/")
+748 90 _b32alphabet = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
+750 91 _b32hexalphabet = b"0123456789ABCDEFGHIJKLMNOPQRSTUV"
+754 194 _a85alphabet = b"".join([bytes([i]) for i in range(33, 118)])
+763 195 _b85alphabet = (b"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+766 197 _z85alphabet = (b"0123456789abcdefghijklmnopqrstuvwxyz"
+769 199 _A85START = b"<~"
+770 200 _A85END = b"~>"
+771 201 _A85SPACE = b" \t\n\r\v"  # (a variable: a default that a call of a85decode as a value finds)
+772 264 ignorechars: bytes | bytearray = _A85SPACE) -> bytes:
+779 14 import binascii
 file math.cppm ../../stdlib/math.py
 63 54 def sqrt(x: float, /) -> float:
 76 66 def exp(x: float, /) -> float:
@@ -501,415 +432,403 @@ file random.impl.cpp ../../stdlib/random.py
 164 132 i = 1
 165 133 j = 0
 177 134 for k in range(max(624, len(key))):
-187 135 prev = mt[i - 1]
-189 136 mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1664525)) + key[j] + j
-198 137 i += 1
-199 138 j += 1
-200 139 if i >= 624:
-201 140 mt[0] = mt[623]
-202 141 i = 1
-204 142 if j >= len(key):
-205 143 j = 0
-210 135 prev = mt[i - 1]
-212 136 mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1664525)) + key[j] + j
-221 137 i += 1
-222 138 j += 1
-223 139 if i >= 624:
-224 140 mt[0] = mt[623]
-225 141 i = 1
-227 142 if j >= len(key):
-228 143 j = 0
-232 144 for k in range(623):
-233 145 prev = mt[i - 1]
-235 146 mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1566083941)) - i
-244 147 i += 1
-245 148 if i >= 624:
-246 149 mt[0] = mt[623]
-247 150 i = 1
-250 151 mt[0] = u32(0x80000000)
-251 152 self._state = mt
-252 153 self._index = 624
-256 155 def _next(self) -> u32:
-260 156 mt = self._state
-261 157 i = self._index  # (read once: another thread may draw from the same generator)
-263 158 if i >= 624:
-264 159 for k in range(624):
-266 160 y = (mt[k] & u32(0x80000000)) | (mt[(k + 1) % 624] & 0x7FFFFFFF)
-275 161 mt[k] = mt[(k + 397) % 624] ^ (y >> 1) ^ (u32(0x9908B0DF) if y & 1 else u32(0))
-284 162 i = 0
-287 163 y = mt[i]
-290 164 self._index = i + 1
-291 165 y ^= y >> 11
-292 166 y ^= (y << 7) & u32(0x9D2C5680)
-295 167 y ^= (y << 15) & u32(0xEFC60000)
-298 168 y ^= y >> 18
-299 169 return y
-304 171 def random(self) -> float:
-309 173 a = float(self._next() >> 5)
-314 174 b = float(self._next() >> 6)
-318 175 return (a * 67108864.0 + b) * _RECIP_BPF
-323 177 def getrandbits(self, k: int) -> int:
-327 180 if k > _INT_BITS and _FIXED:
-329 181 raise OverflowError(f"getrandbits({k}): an int holds {_INT_BITS} random bits")
-333 182 if k < 0:
-335 183 raise ValueError("Cannot convert negative int")
-337 184 if k == 0:
-338 185 return 0
-340 186 if k <= 32:
-342 187 return int(self._next() >> (32 - k))
-346 188 if not _FIXED:
-348 189 return int.from_bytes(self._bytes_of_bits(k), "little")
-352 190 result = 0
-353 191 shift = 0
-354 192 while k > 0:
-355 193 r = self._next()
-356 194 if k < 32:
-357 195 r >>= 32 - k
-359 196 result |= int(r) << shift
-361 197 shift += 32
-362 198 k -= 32
-364 199 return result
-369 201 def randbytes(self, n: int) -> bytes:
-373 203 if n < 0:
-375 204 raise ValueError("negative argument not allowed")
-378 205 if _FIXED:
-380 206 return self._bytes_of_bits(n * 8)
-385 207 return self.getrandbits(n * 8).to_bytes(n, "little")
-392 209 def _bytes_of_bits(self, k: int) -> bytes:
-396 211 out = bytearray((k + 7) // 8)
-398 212 at = 0
-399 213 while k > 0:
-400 214 r = self._next()
-401 215 if k < 32:
-402 216 r >>= 32 - k
-404 217 for i in range(at, min(at + 4, len(out))):
-410 218 out[i] = int(r & 255)
-414 219 r >>= 8
-417 220 at += 4
-418 221 k -= 32
-420 222 return bytes(out)
-426 224 def _step_below(self, start: int, last: u64, step: u64) -> int:
-430 227 k = 0
-431 228 n = last + 1
-434 229 if n == 0:
-435 230 k = 65
-437 231 while n != 0:
-438 232 n >>= 1
-439 233 k += 1
-441 234 while True:
-442 235 r = u64(0)
-443 236 fits = True
-452 237 for i in range(0, k, 32):
-465 238 w = u64(self._next())
-467 239 if k - i < 32:
-468 240 w >>= 32 - (k - i)
-471 241 if i < 64:
-472 242 r |= w << i
-474 243 elif w != 0:
-475 244 fits = False
-481 238 w = u64(self._next())
-483 239 if k - i < 32:
-484 240 w >>= 32 - (k - i)
-486 241 if i < 64:
-487 242 r |= w << i
-488 243 elif w != 0:
-489 244 fits = False
-493 245 if fits and r <= last:
-494 246 return int(i64(u64(start) + r * step))
-505 248 def _randbelow(self, n: int) -> int:
-509 250 k = n.bit_length()
-510 251 r = self.getrandbits(k)  # 0 <= r < 2**k
-511 252 while r >= n:
-512 253 r = self.getrandbits(k)
-514 254 return r
-519 258 def randrange(self, start: int, stop: int | None = None, step: int = 1) -> int:
-523 260 if stop is None:
-524 261 if step != 1:
-526 262 raise TypeError("Missing a non-None stop argument")
-529 263 if start > 0:
-531 264 return self._randbelow(start)
-536 265 raise ValueError("empty range for randrange()")
-538 266 width = stop - start
-541 267 if (width > 0) != (stop > start) or (step > 1 and width > 0 and width + step - 1 < 0) or (step < 0 and width < 0 and width + step + 1 > 0):
-544 269 if step > 0 and stop > start:
-547 270 return self._step_below(start, (u64(stop) - u64(start) - 1) // u64(step), u64(step))
-561 271 if step < 0 and stop < start:
-564 272 return self._step_below(start, (u64(start) - u64(stop) - 1) // (u64(0) - u64(step)), u64(step))
-580 273 if step == 1:
-581 274 if width > 0:
-583 275 return start + self._randbelow(width)
-587 276 raise ValueError(f"empty range in randrange({start}, {stop})")
-593 277 if step > 0:
-594 278 n = (width + step - 1) // step
-595 279 elif step < 0:
-596 280 n = (width + step + 1) // step
-599 282 raise ValueError("zero step for randrange()")
-601 283 if n <= 0:
-603 284 raise ValueError(f"empty range in randrange({start}, {stop}, {step})")
-610 285 return start + step * self._randbelow(n)
-616 287 def randint(self, a: int, b: int) -> int:
-620 289 if b < a:
-622 290 raise ValueError(f"empty range in randint({a}, {b})")
-625 291 n = b - a + 1
-626 292 if n <= 0:  # (past an int of a fixed size)
-628 293 return self._step_below(a, u64(b) - u64(a), u64(1))
-637 294 return a + self._randbelow(n)
-642 298 def _index_below(self, n: int) -> int:
-646 299 if not n:
-648 300 raise IndexError("Cannot choose from an empty sequence")
-653 301 return self._randbelow(n)
-658 303 def _sample_indices(self, n: int, k: int) -> list[int]:
-662 304 if not 0 <= k <= n:
-664 305 raise ValueError("Sample larger than population or is negative")
-667 306 result: list[int] = []
-668 307 setsize = 21  # size of a small set minus size of an empty list
-669 308 if k > 5:
-671 309 setsize += 4 ** _math.ceil(_math.log(k * 3, 4))  # table size for big sets
-682 310 if n <= setsize:
-686 311 pool = list(range(n))
-692 312 for i in range(k):
-704 313 j = self._randbelow(n - i)
-706 314 result.append(pool[j])
-709 315 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
-713 313 j = self._randbelow(n - i)
-715 314 result.append(pool[j])
-718 315 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
-722 317 selected: set[int] = set()
-729 318 for i in range(k):
-739 319 j = self._randbelow(n)
-740 320 while j in selected:
-741 321 j = self._randbelow(n)
-743 322 selected.add(j)
-744 323 result.append(j)
-748 319 j = self._randbelow(n)
-749 320 while j in selected:
-750 321 j = self._randbelow(n)
-752 322 selected.add(j)
-753 323 result.append(j)
-757 324 return result
-762 326 def _weighted(self, n: int, weights: list[float] | None, cum_weights: list[float] | None,
-769 328 if cum_weights is None:
-770 329 if weights is None:
-772 330 fn = float(n)
-775 331 return [_math.floor(self.random() * fn) for i in range(k)]
-806 332 cum: list[float] = []
-807 333 total = 0.0
-808 334 for w in weights:
-811 335 total += w
-812 336 cum.append(total)
-815 337 elif weights is not None:
-817 338 raise TypeError("Cannot specify both weights and cumulative weights")
-820 340 cum = cum_weights
-822 341 if len(cum) != n:
-824 342 raise ValueError("The number of weights does not match the population")
-828 343 total = cum[-1] + 0.0
-831 344 if total <= 0.0:
-833 345 raise ValueError("Total of weights must be greater than zero")
-837 346 if not _math.isfinite(total):
-839 347 raise ValueError("Total of weights must be finite")
-842 348 hi = n - 1
-843 349 out: list[int] = []
-855 350 for i in range(k):
-866 351 x = self.random() * total
-868 352 lo = 0
-869 353 top = hi
-870 354 while lo < top:
-871 355 mid = (lo + top) // 2
-872 356 if x < cum[mid]:
-873 357 top = mid
-875 359 lo = mid + 1
-878 360 out.append(lo)
-883 351 x = self.random() * total
-885 352 lo = 0
-886 353 top = hi
-887 354 while lo < top:
-888 355 mid = (lo + top) // 2
-889 356 if x < cum[mid]:
-890 357 top = mid
-892 359 lo = mid + 1
-895 360 out.append(lo)
-898 361 return out
-902 387 def _choice_of_range(self, start: int, stop: int, step: int) -> int:
-907 388 return start + step * self._index_below(_range_length(start, stop, step))
-915 390 def _choices_of_range(self, start: int, stop: int, step: int, weights: Iterable[float] | None = None, *,
-921 392 w = None if weights is None else list(weights)
-939 393 c = None if cum_weights is None else list(cum_weights)
-954 394 return [start + step * j for j in self._weighted(_range_length(start, stop, step), w, c, k)]
-966 398 def uniform(self, a: float, b: float) -> float:
-971 400 return a + (b - a) * self.random()
-978 402 def triangular(self, low: float = 0.0, high: float = 1.0, mode: float | None = None) -> float:
-982 404 u = self.random()
-984 405 if mode is None:
-985 406 c = 0.5
-986 407 elif high == low:
-987 408 return low
-990 410 c = (mode - low) / (high - low)
-994 411 if u > c:
-995 412 u = 1.0 - u
-996 413 c = 1.0 - c
-998 414 low, high = high, low
-1003 415 return low + (high - low) * _math.sqrt(u * c)
-1009 417 def normalvariate(self, mu: float = 0.0, sigma: float = 1.0) -> float:
-1014 419 magic = 4 * _math.exp(-0.5) / _math.sqrt(2.0)
-1020 420 while True:
-1021 421 u1 = self.random()
-1023 422 u2 = 1.0 - self.random()
-1026 423 z = magic * (u1 - 0.5) / u2
-1029 424 zz = z * z / 4.0
-1032 425 if zz <= -_math.log(u2):
-1035 426 break
-1038 427 return mu + z * sigma
-1043 429 def gauss(self, mu: float = 0.0, sigma: float = 1.0) -> float:
-1047 431 held = self.gauss_next
-1048 432 self.gauss_next = None
-1049 433 if held is not None:
-1051 434 return mu + narrow(float, held) * sigma
-1055 435 x2pi = self.random() * (2.0 * _math.pi)
-1058 436 g2rad = _math.sqrt(-2.0 * _math.log(1.0 - self.random()))
-1064 437 self.gauss_next = _math.sin(x2pi) * g2rad
-1067 438 return mu + _math.cos(x2pi) * g2rad * sigma
-1073 440 def lognormvariate(self, mu: float, sigma: float) -> float:
-1078 442 return _math.exp(self.normalvariate(mu, sigma))
-1085 444 def expovariate(self, lambd: float = 1.0) -> float:
-1090 446 return -_math.log(1.0 - self.random()) / lambd
-1101 448 def vonmisesvariate(self, mu: float, kappa: float) -> float:
-1105 450 twopi = 2.0 * _math.pi
-1106 451 if kappa <= 1e-6:
-1108 452 return twopi * self.random()
-1112 453 s = 0.5 / kappa
-1116 454 r = s + _math.sqrt(1.0 + s * s)
-1119 455 while True:
-1120 456 u1 = self.random()
-1121 457 z = _math.cos(_math.pi * u1)
-1123 458 d = z / (r + z)
-1126 459 u2 = self.random()
-1129 460 if u2 < 1.0 - d * d or u2 <= (1.0 - d) * _math.exp(d):
-1135 461 break
-1139 462 q = 1.0 / r
-1143 463 f = (q + z) / (1.0 + q * z)
-1146 464 u3 = self.random()
-1148 465 if u3 > 0.5:
-1150 466 theta = (mu + _math.acos(f)) % twopi
-1156 468 theta = (mu - _math.acos(f)) % twopi
-1161 469 return theta
-1166 471 def gammavariate(self, alpha: float, beta: float) -> float:
-1170 473 if alpha <= 0.0 or beta <= 0.0:
-1172 474 raise ValueError("gammavariate: alpha and beta must be > 0.0")
-1177 475 if alpha > 1.0:
-1178 476 ainv = _math.sqrt(2.0 * alpha - 1.0)
-1180 477 bbb = alpha - _math.log(4.0)
-1183 478 ccc = alpha + ainv
-1184 479 while True:
-1185 480 u1 = self.random()
-1186 481 if not 1e-7 < u1 < 0.9999999:
-1187 482 continue
-1190 483 u2 = 1.0 - self.random()
-1193 484 v = _math.log(u1 / (1.0 - u1)) / ainv
-1203 485 x = alpha * _math.exp(v)
-1205 486 z = u1 * u1 * u2
-1206 487 r = bbb + ccc * v - x
-1209 488 if r + (1.0 + _math.log(4.5)) - 4.5 * z >= 0.0 or r >= _math.log(z):
-1221 489 return x * beta
-1224 490 elif alpha == 1.0:
-1226 491 return -_math.log(1.0 - self.random()) * beta
-1232 493 while True:
-1233 494 u = self.random()
-1234 495 b = (_math.e + alpha) / _math.e
-1235 496 p = b * u
-1236 497 if p <= 1.0:
-1238 498 x = p ** (1.0 / alpha)
-1245 500 x = -_math.log((b - p) / alpha)
-1253 501 u1 = self.random()
-1254 502 if p > 1.0:
-1257 503 if u1 <= x ** (alpha - 1.0):
-1260 504 break
-1265 505 elif u1 <= _math.exp(-x):
-1267 506 break
-1271 507 return x * beta
-1278 509 def betavariate(self, alpha: float, beta: float) -> float:
-1282 511 y = self.gammavariate(alpha, 1.0)
-1283 512 if y:
-1285 513 return y / (y + self.gammavariate(beta, 1.0))
-1290 514 return 0.0
-1295 516 def paretovariate(self, alpha: float) -> float:
-1300 518 u = 1.0 - self.random()
-1303 519 return float(u ** (-1.0 / alpha))
-1312 521 def weibullvariate(self, alpha: float, beta: float) -> float:
-1317 523 u = 1.0 - self.random()
-1320 524 return float(alpha * (-_math.log(u)) ** (1.0 / beta))
-1334 528 def binomialvariate(self, n: int = 1, p: float = 0.5) -> int:
-1338 535 if n < 0:
-1340 536 raise ValueError("n must be non-negative")
-1342 537 if p <= 0.0 or p >= 1.0:
-1343 538 if p == 0.0:
-1344 539 return 0
-1346 540 if p == 1.0:
-1347 541 return n
-1350 542 raise ValueError("p must be in the range 0.0 <= p <= 1.0")
-1354 545 if n == 1:
-1356 546 return 1 if self.random() < p else 0
-1360 549 if p > 0.5:
-1362 550 return n - self.binomialvariate(n, 1.0 - p)
-1384 552 if n * p < 10.0:
-1388 554 x = 0
-1389 555 y = 0
-1390 556 c = _math.log2(1.0 - p)
-1392 557 if not c:
-1393 558 return x
-1395 559 while True:
-1396 560 u = self.random()
-1397 561 if u == 0.0:
-1398 562 continue  # Reject case where random() returned 0.0
-1401 563 y += _math.floor(_math.log2(u) / c) + 1
-1408 564 if y > n:
-1409 565 return x
-1411 566 x += 1
-1415 569 setup_complete = False
-1417 570 spq = _math.sqrt(n * p * (1.0 - p))  # Standard deviation of the distribution
-1420 571 b = 1.15 + 2.53 * spq
-1421 572 a = -0.0873 + 0.0248 * b + 0.01 * p
-1423 573 c = n * p + 0.5
-1427 574 vr = 0.92 - 4.2 / b
-1430 575 alpha = 0.0
-1431 576 lpq = 0.0
-1432 577 m = 0
-1433 578 h = 0.0
-1435 580 while True:
-1437 581 u = self.random()
-1438 582 u -= 0.5
-1439 583 us = 0.5 - _math.fabs(u)
-1441 584 k = _math.floor((2.0 * a / us + b) * u + c)
-1446 585 if k < 0 or k > n:
-1447 586 continue
-1449 587 v = self.random()
-1451 591 if us >= 0.07 and v <= vr:
-1452 592 return k
-1455 594 if not setup_complete:
-1457 595 alpha = (2.83 + 5.1 / b) * spq
-1461 596 lpq = _math.log(p / (1.0 - p))
-1467 597 m = _math.floor((n + 1) * p)  # Mode of the distribution
-1472 598 h = _math.lgamma(m + 1) + _math.lgamma(n - m + 1)
-1479 599 setup_complete = True  # Only needs to be done once
-1483 602 v *= alpha / (a / (us * us) + b)
-1491 603 if _math.log(v) <= h - _math.lgamma(k + 1) - _math.lgamma(n - k + 1) + (k - m) * lpq:
-1503 604 return k
-1514 77 def _seed(n: int, /) -> None: ...
-1524 87 def _word() -> int: ...
-1531 91 def _entropy() -> int:
-1537 96 def _range_length(start: int, stop: int, step: int) -> int:
-1541 97 if step == 0:
-1543 98 raise ValueError("range() arg 3 must not be zero")
-1548 99 n = (stop - start + step - 1) // step if step > 0 else (start - stop - step - 1) // -step
-1560 100 return n if n > 0 else 0
-1569 626 def seed(a: int | None = None) -> None:
-1571 628 _inst.seed(a)
-1576 636 def randbytes(n: int) -> bytes:
-1581 638 return _inst.randbytes(n)
-1586 57 import math as _math
-1591 71 _FIXED: Final = _sys.maxsize + 1 < 0  # whether an int has a fixed size
-1595 72 _INT_BITS: Final = _sys.maxsize.bit_length()
-1599 623 _inst: _Shared = _Shared()
-1606 57 import math as _math
+179 135 prev = mt[i - 1]
+181 136 mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1664525)) + key[j] + j
+190 137 i += 1
+191 138 j += 1
+192 139 if i >= 624:
+193 140 mt[0] = mt[623]
+194 141 i = 1
+196 142 if j >= len(key):
+197 143 j = 0
+200 144 for k in range(623):
+201 145 prev = mt[i - 1]
+203 146 mt[i] = (mt[i] ^ ((prev ^ (prev >> 30)) * 1566083941)) - i
+212 147 i += 1
+213 148 if i >= 624:
+214 149 mt[0] = mt[623]
+215 150 i = 1
+218 151 mt[0] = u32(0x80000000)
+219 152 self._state = mt
+220 153 self._index = 624
+224 155 def _next(self) -> u32:
+228 156 mt = self._state
+229 157 i = self._index  # (read once: another thread may draw from the same generator)
+231 158 if i >= 624:
+232 159 for k in range(624):
+234 160 y = (mt[k] & u32(0x80000000)) | (mt[(k + 1) % 624] & 0x7FFFFFFF)
+243 161 mt[k] = mt[(k + 397) % 624] ^ (y >> 1) ^ (u32(0x9908B0DF) if y & 1 else u32(0))
+252 162 i = 0
+255 163 y = mt[i]
+258 164 self._index = i + 1
+259 165 y ^= y >> 11
+260 166 y ^= (y << 7) & u32(0x9D2C5680)
+263 167 y ^= (y << 15) & u32(0xEFC60000)
+266 168 y ^= y >> 18
+267 169 return y
+272 171 def random(self) -> float:
+277 173 a = float(self._next() >> 5)
+282 174 b = float(self._next() >> 6)
+286 175 return (a * 67108864.0 + b) * _RECIP_BPF
+291 177 def getrandbits(self, k: int) -> int:
+295 180 if k > _INT_BITS and _FIXED:
+297 181 raise OverflowError(f"getrandbits({k}): an int holds {_INT_BITS} random bits")
+301 182 if k < 0:
+303 183 raise ValueError("Cannot convert negative int")
+305 184 if k == 0:
+306 185 return 0
+308 186 if k <= 32:
+310 187 return int(self._next() >> (32 - k))
+314 188 if not _FIXED:
+316 189 return int.from_bytes(self._bytes_of_bits(k), "little")
+320 190 result = 0
+321 191 shift = 0
+322 192 while k > 0:
+323 193 r = self._next()
+324 194 if k < 32:
+325 195 r >>= 32 - k
+327 196 result |= int(r) << shift
+329 197 shift += 32
+330 198 k -= 32
+332 199 return result
+337 201 def randbytes(self, n: int) -> bytes:
+341 203 if n < 0:
+343 204 raise ValueError("negative argument not allowed")
+346 205 if _FIXED:
+348 206 return self._bytes_of_bits(n * 8)
+353 207 return self.getrandbits(n * 8).to_bytes(n, "little")
+360 209 def _bytes_of_bits(self, k: int) -> bytes:
+364 211 out = bytearray((k + 7) // 8)
+366 212 at = 0
+367 213 while k > 0:
+368 214 r = self._next()
+369 215 if k < 32:
+370 216 r >>= 32 - k
+372 217 for i in range(at, min(at + 4, len(out))):
+378 218 out[i] = int(r & 255)
+382 219 r >>= 8
+385 220 at += 4
+386 221 k -= 32
+388 222 return bytes(out)
+394 224 def _step_below(self, start: int, last: u64, step: u64) -> int:
+398 227 k = 0
+399 228 n = last + 1
+402 229 if n == 0:
+403 230 k = 65
+405 231 while n != 0:
+406 232 n >>= 1
+407 233 k += 1
+409 234 while True:
+410 235 r = u64(0)
+411 236 fits = True
+420 237 for i in range(0, k, 32):
+433 238 w = u64(self._next())
+435 239 if k - i < 32:
+436 240 w >>= 32 - (k - i)
+439 241 if i < 64:
+440 242 r |= w << i
+442 243 elif w != 0:
+443 244 fits = False
+449 238 w = u64(self._next())
+451 239 if k - i < 32:
+452 240 w >>= 32 - (k - i)
+454 241 if i < 64:
+455 242 r |= w << i
+456 243 elif w != 0:
+457 244 fits = False
+461 245 if fits and r <= last:
+462 246 return int(i64(u64(start) + r * step))
+473 248 def _randbelow(self, n: int) -> int:
+477 250 k = n.bit_length()
+478 251 r = self.getrandbits(k)  # 0 <= r < 2**k
+479 252 while r >= n:
+480 253 r = self.getrandbits(k)
+482 254 return r
+487 258 def randrange(self, start: int, stop: int | None = None, step: int = 1) -> int:
+491 260 if stop is None:
+492 261 if step != 1:
+494 262 raise TypeError("Missing a non-None stop argument")
+497 263 if start > 0:
+499 264 return self._randbelow(start)
+504 265 raise ValueError("empty range for randrange()")
+506 266 width = stop - start
+509 267 if (width > 0) != (stop > start) or (step > 1 and width > 0 and width + step - 1 < 0) or (step < 0 and width < 0 and width + step + 1 > 0):
+512 269 if step > 0 and stop > start:
+515 270 return self._step_below(start, (u64(stop) - u64(start) - 1) // u64(step), u64(step))
+529 271 if step < 0 and stop < start:
+532 272 return self._step_below(start, (u64(start) - u64(stop) - 1) // (u64(0) - u64(step)), u64(step))
+548 273 if step == 1:
+549 274 if width > 0:
+551 275 return start + self._randbelow(width)
+555 276 raise ValueError(f"empty range in randrange({start}, {stop})")
+561 277 if step > 0:
+562 278 n = (width + step - 1) // step
+563 279 elif step < 0:
+564 280 n = (width + step + 1) // step
+567 282 raise ValueError("zero step for randrange()")
+569 283 if n <= 0:
+571 284 raise ValueError(f"empty range in randrange({start}, {stop}, {step})")
+578 285 return start + step * self._randbelow(n)
+584 287 def randint(self, a: int, b: int) -> int:
+588 289 if b < a:
+590 290 raise ValueError(f"empty range in randint({a}, {b})")
+593 291 n = b - a + 1
+594 292 if n <= 0:  # (past an int of a fixed size)
+596 293 return self._step_below(a, u64(b) - u64(a), u64(1))
+605 294 return a + self._randbelow(n)
+610 298 def _index_below(self, n: int) -> int:
+614 299 if not n:
+616 300 raise IndexError("Cannot choose from an empty sequence")
+621 301 return self._randbelow(n)
+626 303 def _sample_indices(self, n: int, k: int) -> list[int]:
+630 304 if not 0 <= k <= n:
+632 305 raise ValueError("Sample larger than population or is negative")
+635 306 result: list[int] = []
+636 307 setsize = 21  # size of a small set minus size of an empty list
+637 308 if k > 5:
+639 309 setsize += 4 ** _math.ceil(_math.log(k * 3, 4))  # table size for big sets
+650 310 if n <= setsize:
+652 311 pool = list(range(n))
+654 312 for i in range(k):
+655 313 j = self._randbelow(n - i)
+657 314 result.append(pool[j])
+660 315 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
+663 317 selected: set[int] = set()
+670 318 for i in range(k):
+680 319 j = self._randbelow(n)
+681 320 while j in selected:
+682 321 j = self._randbelow(n)
+684 322 selected.add(j)
+685 323 result.append(j)
+689 319 j = self._randbelow(n)
+690 320 while j in selected:
+691 321 j = self._randbelow(n)
+693 322 selected.add(j)
+694 323 result.append(j)
+698 324 return result
+703 326 def _weighted(self, n: int, weights: list[float] | None, cum_weights: list[float] | None,
+710 328 if cum_weights is None:
+711 329 if weights is None:
+713 330 fn = float(n)
+716 331 return [_math.floor(self.random() * fn) for i in range(k)]
+747 332 cum: list[float] = []
+748 333 total = 0.0
+749 334 for w in weights:
+752 335 total += w
+753 336 cum.append(total)
+756 337 elif weights is not None:
+758 338 raise TypeError("Cannot specify both weights and cumulative weights")
+761 340 cum = cum_weights
+763 341 if len(cum) != n:
+765 342 raise ValueError("The number of weights does not match the population")
+769 343 total = cum[-1] + 0.0
+772 344 if total <= 0.0:
+774 345 raise ValueError("Total of weights must be greater than zero")
+778 346 if not _math.isfinite(total):
+780 347 raise ValueError("Total of weights must be finite")
+783 348 hi = n - 1
+784 349 out: list[int] = []
+796 350 for i in range(k):
+807 351 x = self.random() * total
+809 352 lo = 0
+810 353 top = hi
+811 354 while lo < top:
+812 355 mid = (lo + top) // 2
+813 356 if x < cum[mid]:
+814 357 top = mid
+816 359 lo = mid + 1
+819 360 out.append(lo)
+824 351 x = self.random() * total
+826 352 lo = 0
+827 353 top = hi
+828 354 while lo < top:
+829 355 mid = (lo + top) // 2
+830 356 if x < cum[mid]:
+831 357 top = mid
+833 359 lo = mid + 1
+836 360 out.append(lo)
+839 361 return out
+843 387 def _choice_of_range(self, start: int, stop: int, step: int) -> int:
+848 388 return start + step * self._index_below(_range_length(start, stop, step))
+856 390 def _choices_of_range(self, start: int, stop: int, step: int, weights: Iterable[float] | None = None, *,
+862 392 w = None if weights is None else list(weights)
+880 393 c = None if cum_weights is None else list(cum_weights)
+895 394 return [start + step * j for j in self._weighted(_range_length(start, stop, step), w, c, k)]
+907 398 def uniform(self, a: float, b: float) -> float:
+912 400 return a + (b - a) * self.random()
+919 402 def triangular(self, low: float = 0.0, high: float = 1.0, mode: float | None = None) -> float:
+923 404 u = self.random()
+925 405 if mode is None:
+926 406 c = 0.5
+927 407 elif high == low:
+928 408 return low
+931 410 c = (mode - low) / (high - low)
+935 411 if u > c:
+936 412 u = 1.0 - u
+937 413 c = 1.0 - c
+939 414 low, high = high, low
+944 415 return low + (high - low) * _math.sqrt(u * c)
+950 417 def normalvariate(self, mu: float = 0.0, sigma: float = 1.0) -> float:
+955 419 magic = 4 * _math.exp(-0.5) / _math.sqrt(2.0)
+961 420 while True:
+962 421 u1 = self.random()
+964 422 u2 = 1.0 - self.random()
+967 423 z = magic * (u1 - 0.5) / u2
+970 424 zz = z * z / 4.0
+973 425 if zz <= -_math.log(u2):
+976 426 break
+979 427 return mu + z * sigma
+984 429 def gauss(self, mu: float = 0.0, sigma: float = 1.0) -> float:
+988 431 held = self.gauss_next
+989 432 self.gauss_next = None
+990 433 if held is not None:
+992 434 return mu + narrow(float, held) * sigma
+996 435 x2pi = self.random() * (2.0 * _math.pi)
+999 436 g2rad = _math.sqrt(-2.0 * _math.log(1.0 - self.random()))
+1005 437 self.gauss_next = _math.sin(x2pi) * g2rad
+1008 438 return mu + _math.cos(x2pi) * g2rad * sigma
+1014 440 def lognormvariate(self, mu: float, sigma: float) -> float:
+1019 442 return _math.exp(self.normalvariate(mu, sigma))
+1026 444 def expovariate(self, lambd: float = 1.0) -> float:
+1031 446 return -_math.log(1.0 - self.random()) / lambd
+1042 448 def vonmisesvariate(self, mu: float, kappa: float) -> float:
+1046 450 twopi = 2.0 * _math.pi
+1047 451 if kappa <= 1e-6:
+1049 452 return twopi * self.random()
+1053 453 s = 0.5 / kappa
+1057 454 r = s + _math.sqrt(1.0 + s * s)
+1060 455 while True:
+1061 456 u1 = self.random()
+1062 457 z = _math.cos(_math.pi * u1)
+1064 458 d = z / (r + z)
+1067 459 u2 = self.random()
+1070 460 if u2 < 1.0 - d * d or u2 <= (1.0 - d) * _math.exp(d):
+1076 461 break
+1080 462 q = 1.0 / r
+1084 463 f = (q + z) / (1.0 + q * z)
+1087 464 u3 = self.random()
+1089 465 if u3 > 0.5:
+1091 466 theta = (mu + _math.acos(f)) % twopi
+1097 468 theta = (mu - _math.acos(f)) % twopi
+1102 469 return theta
+1107 471 def gammavariate(self, alpha: float, beta: float) -> float:
+1111 473 if alpha <= 0.0 or beta <= 0.0:
+1113 474 raise ValueError("gammavariate: alpha and beta must be > 0.0")
+1118 475 if alpha > 1.0:
+1119 476 ainv = _math.sqrt(2.0 * alpha - 1.0)
+1121 477 bbb = alpha - _math.log(4.0)
+1124 478 ccc = alpha + ainv
+1125 479 while True:
+1126 480 u1 = self.random()
+1127 481 if not 1e-7 < u1 < 0.9999999:
+1128 482 continue
+1131 483 u2 = 1.0 - self.random()
+1134 484 v = _math.log(u1 / (1.0 - u1)) / ainv
+1144 485 x = alpha * _math.exp(v)
+1146 486 z = u1 * u1 * u2
+1147 487 r = bbb + ccc * v - x
+1150 488 if r + (1.0 + _math.log(4.5)) - 4.5 * z >= 0.0 or r >= _math.log(z):
+1162 489 return x * beta
+1165 490 elif alpha == 1.0:
+1167 491 return -_math.log(1.0 - self.random()) * beta
+1173 493 while True:
+1174 494 u = self.random()
+1175 495 b = (_math.e + alpha) / _math.e
+1176 496 p = b * u
+1177 497 if p <= 1.0:
+1179 498 x = p ** (1.0 / alpha)
+1186 500 x = -_math.log((b - p) / alpha)
+1194 501 u1 = self.random()
+1195 502 if p > 1.0:
+1198 503 if u1 <= x ** (alpha - 1.0):
+1201 504 break
+1206 505 elif u1 <= _math.exp(-x):
+1208 506 break
+1212 507 return x * beta
+1219 509 def betavariate(self, alpha: float, beta: float) -> float:
+1223 511 y = self.gammavariate(alpha, 1.0)
+1224 512 if y:
+1226 513 return y / (y + self.gammavariate(beta, 1.0))
+1231 514 return 0.0
+1236 516 def paretovariate(self, alpha: float) -> float:
+1241 518 u = 1.0 - self.random()
+1244 519 return float(u ** (-1.0 / alpha))
+1253 521 def weibullvariate(self, alpha: float, beta: float) -> float:
+1258 523 u = 1.0 - self.random()
+1261 524 return float(alpha * (-_math.log(u)) ** (1.0 / beta))
+1275 528 def binomialvariate(self, n: int = 1, p: float = 0.5) -> int:
+1279 535 if n < 0:
+1281 536 raise ValueError("n must be non-negative")
+1283 537 if p <= 0.0 or p >= 1.0:
+1284 538 if p == 0.0:
+1285 539 return 0
+1287 540 if p == 1.0:
+1288 541 return n
+1291 542 raise ValueError("p must be in the range 0.0 <= p <= 1.0")
+1295 545 if n == 1:
+1297 546 return 1 if self.random() < p else 0
+1301 549 if p > 0.5:
+1303 550 return n - self.binomialvariate(n, 1.0 - p)
+1325 552 if n * p < 10.0:
+1329 554 x = 0
+1330 555 y = 0
+1331 556 c = _math.log2(1.0 - p)
+1333 557 if not c:
+1334 558 return x
+1336 559 while True:
+1337 560 u = self.random()
+1338 561 if u == 0.0:
+1339 562 continue  # Reject case where random() returned 0.0
+1342 563 y += _math.floor(_math.log2(u) / c) + 1
+1349 564 if y > n:
+1350 565 return x
+1352 566 x += 1
+1356 569 setup_complete = False
+1358 570 spq = _math.sqrt(n * p * (1.0 - p))  # Standard deviation of the distribution
+1361 571 b = 1.15 + 2.53 * spq
+1362 572 a = -0.0873 + 0.0248 * b + 0.01 * p
+1364 573 c = n * p + 0.5
+1368 574 vr = 0.92 - 4.2 / b
+1371 575 alpha = 0.0
+1372 576 lpq = 0.0
+1373 577 m = 0
+1374 578 h = 0.0
+1376 580 while True:
+1378 581 u = self.random()
+1379 582 u -= 0.5
+1380 583 us = 0.5 - _math.fabs(u)
+1382 584 k = _math.floor((2.0 * a / us + b) * u + c)
+1387 585 if k < 0 or k > n:
+1388 586 continue
+1390 587 v = self.random()
+1392 591 if us >= 0.07 and v <= vr:
+1393 592 return k
+1396 594 if not setup_complete:
+1398 595 alpha = (2.83 + 5.1 / b) * spq
+1402 596 lpq = _math.log(p / (1.0 - p))
+1408 597 m = _math.floor((n + 1) * p)  # Mode of the distribution
+1413 598 h = _math.lgamma(m + 1) + _math.lgamma(n - m + 1)
+1420 599 setup_complete = True  # Only needs to be done once
+1424 602 v *= alpha / (a / (us * us) + b)
+1432 603 if _math.log(v) <= h - _math.lgamma(k + 1) - _math.lgamma(n - k + 1) + (k - m) * lpq:
+1444 604 return k
+1455 77 def _seed(n: int, /) -> None: ...
+1465 87 def _word() -> int: ...
+1472 91 def _entropy() -> int:
+1478 96 def _range_length(start: int, stop: int, step: int) -> int:
+1482 97 if step == 0:
+1484 98 raise ValueError("range() arg 3 must not be zero")
+1489 99 n = (stop - start + step - 1) // step if step > 0 else (start - stop - step - 1) // -step
+1501 100 return n if n > 0 else 0
+1510 626 def seed(a: int | None = None) -> None:
+1512 628 _inst.seed(a)
+1517 636 def randbytes(n: int) -> bytes:
+1522 638 return _inst.randbytes(n)
+1527 57 import math as _math
+1532 71 _FIXED: Final = _sys.maxsize + 1 < 0  # whether an int has a fixed size
+1536 72 _INT_BITS: Final = _sys.maxsize.bit_length()
+1540 623 _inst: _Shared = _Shared()
+1547 57 import math as _math
 file std_base64_ascii85.cppm std_base64_ascii85.py
 file std_base64_ascii85.impl.cpp std_base64_ascii85.py
 29 8 def ascii85() -> None:

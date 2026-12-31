@@ -554,39 +554,18 @@ bool Item::same(Item* o)
         // L153: for i in range(len(mine)):
         //           if mine[i] is not theirs[i]:
         //               return False
-        Int i_from_1 = Int(0);
-        Int i_to_1 = py::len(mine);
-        std::int64_t i_a_1 = 0;
-        std::int64_t i_b_1 = 0;
-        bool i_cut_1 = false;
-        py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-        if (i_cut_1) {
-            py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-            Int i_big_1;
-            for (; i_range_1.next(i_big_1); ) {  SNK_POLL(153);
+        std::int64_t i_stop_1 = py::len(mine).value();
+        for (std::int64_t i = 0; i < i_stop_1; ) {  SNK_POLL(153);
+            const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1, 1);
+            for (; i < i_end_1; i++) {
                 // L154: if mine[i] is not theirs[i]:
                 //           return False
                 SubPattern* item_1 = nullptr;
-                SNK_REQUIRE(mine.item(i_big_1, item_1), 154);
+                SNK_REQUIRE(mine.item(i, item_1), 154);
                 SubPattern* item_2 = nullptr;
-                SNK_REQUIRE(theirs.item(i_big_1, item_2), 154);
+                SNK_REQUIRE(theirs.item(i, item_2), 154);
                 if (!py::same_object(item_1, item_2)) {
                     return false;
-                }
-            }
-        } else {
-            for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(153);
-                const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-                for (; i < i_end_1; i++) {
-                    // L154: if mine[i] is not theirs[i]:
-                    //           return False
-                    SubPattern* item_3 = nullptr;
-                    SNK_REQUIRE(mine.item(i, item_3), 154);
-                    SubPattern* item_4 = nullptr;
-                    SNK_REQUIRE(theirs.item(i, item_4), 154);
-                    if (!py::same_object(item_3, item_4)) {
-                        return false;
-                    }
                 }
             }
         }
@@ -887,43 +866,20 @@ bool same_items(list<Item*> a, list<Item*> b)
     // L185: for i in range(len(a)):
     //           if not a[i].same(b[i]):
     //               return False
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(a);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_POLL(185);
+    std::int64_t i_stop_1 = py::len(a).value();
+    for (std::int64_t i = 0; i < i_stop_1; ) {  SNK_POLL(185);
+        const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1, 1);
+        for (; i < i_end_1; i++) {
             // L186: if not a[i].same(b[i]):
             //           return False
             Item* item_1 = nullptr;
-            SNK_REQUIRE(a.item(i_big_1, item_1), 186);
+            SNK_REQUIRE(a.item(i, item_1), 186);
             Item* self_1 = item_1;
             Item* item_2 = nullptr;
-            SNK_REQUIRE(b.item(i_big_1, item_2), 186);
+            SNK_REQUIRE(b.item(i, item_2), 186);
             bool same_1 = self_1->same(item_2);  SNK_CHECK(186);
             if (!same_1) {
                 return false;
-            }
-        }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(185);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {
-                // L186: if not a[i].same(b[i]):
-                //           return False
-                Item* item_3 = nullptr;
-                SNK_REQUIRE(a.item(i, item_3), 186);
-                Item* self_2 = item_3;
-                Item* item_4 = nullptr;
-                SNK_REQUIRE(b.item(i, item_4), 186);
-                bool same_2 = self_2->same(item_4);  SNK_CHECK(186);
-                if (!same_2) {
-                    return false;
-                }
             }
         }
     }

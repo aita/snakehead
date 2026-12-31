@@ -1055,6 +1055,11 @@ and lfor_range fx sx (s : stmt) v start stop step b =
      a base, or, for a counter that is the variable itself, cuts it at the 64-bit edge with a
      flag the loop's condition raises on there (snakehead::range_cut) *)
   let pre_b, cb, kb = if reversed <> None then ([], C.Id "0", KLit) else lexpr_k fx sx stop in
+  (* a bound that is an Int and is proven small (a len(), a sum of some) is read as the machine integer it is: one loop *)
+  let read_small (x : expr) c k =
+    if k = KInt && Semantic.Ranges.in_small (Semantic.Ranges.of_expr (Lazy.force fx.place.ranges) x) then (C.Call (C.Dot (c, "value"), []), KRaw) else (c, k) in
+  let ca, ka = if reversed = None && !Syntax.Int_mode.bigint then read_small start ca ka else (ca, ka) in
+  let cb, kb = if reversed = None && !Syntax.Int_mode.bigint then read_small stop cb kb else (cb, kb) in
   let cut_name = lazy (fresh fx (v.cname_ ^ "_cut")) in
   let big_bounds = !Syntax.Int_mode.bigint && reversed = None && (ka = KInt || kb = KInt) in
   (* a counter that is not the variable itself, with such a bound: a snakehead::RangeLoop

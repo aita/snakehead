@@ -1111,7 +1111,7 @@ Int _v6_from_string(str text)
         value = py::lshift(value, Int(16 * skipped));  SNK_KEEP(value);
         py::drop(old_1, value);
         Int i_from_2 = py::len(parts) - lo;
-        Int i_to_2 = py::len(parts);
+        Int i_to_2 = Int(py::len(parts).value());
         py::RangeLoop<true> i_range_2 = py::RangeLoop<true>(i_from_2, i_to_2, 1);
                 SNK_KEEP(i_range_2);
         for (; i_range_2.next(i); ) {  SNK_KEEP(i); SNK_KEEP_MOVED(i_range_2);
@@ -1186,56 +1186,19 @@ str _v6_to_string(Int ip, Int count)
     std::int64_t best_len = 0;
     std::int64_t start = -1;
     std::int64_t length = 0;
-    // L372: for index in range(len(hextets)):
-    //           if hextets[index] == "0":
-    //               length += 1
-    //               if start == -1:
-    //                   start = index
-    //               if length > best_len:
-    //                   best_len = length
-    //                   best_start = start
-    //           else:
-    //               length = 0
-    //               start = -1
-    Int index_from_1 = Int(0);
-    Int index_to_1 = py::len(hextets);
-    std::int64_t index_a_1 = 0;
-    std::int64_t index_b_1 = 0;
-    bool index_cut_1 = false;
-    py::range_bounds(index_from_1, index_to_1, 1, index_a_1, index_b_1, nullptr, &index_cut_1);
-    if (index_cut_1) {
-        py::RangeLoop<true> index_range_1 = py::RangeLoop<true>(index_from_1, index_to_1, 1);
-        Int index_big_1;
-        for (; index_range_1.next(index_big_1); ) {
-            if (hextets.unchecked(index_big_1.value()) == "0") {
-                length += 1;
-                if (start == -1) {
-                    start = index_big_1.value();
-                }
-                if (length > best_len) {
-                    best_len = length;
-                    best_start = start;
-                }
-            } else {
-                length = 0;
-                start = -1;
+    for (std::int64_t index = 0; index < py::len(hextets).value(); index++) {
+        if (hextets.unchecked(index) == "0") {
+            length += 1;
+            if (start == -1) {
+                start = index;
             }
-        }
-    } else {
-        for (std::int64_t index = index_a_1; index < index_b_1; index++) {
-            if (hextets.unchecked(index) == "0") {
-                length += 1;
-                if (start == -1) {
-                    start = index;
-                }
-                if (length > best_len) {
-                    best_len = length;
-                    best_start = start;
-                }
-            } else {
-                length = 0;
-                start = -1;
+            if (length > best_len) {
+                best_len = length;
+                best_start = start;
             }
+        } else {
+            length = 0;
+            start = -1;
         }
     }
     if (best_len > 1) {

@@ -70,47 +70,47 @@ f 287 309 81 big
 312 90 def bounds(xs: list[int]) -> int:
 316 91 t = 0
 317 92 for i in range(len(xs)):
-325 93 t += xs[i]
-328 94 if (i := i + 1) < len(xs):
-330 95 t += xs[i] * 10
-335 96 n = len(xs)
-336 97 j = 0
-337 98 while j < n:
-339 99 t += xs[j] if (n := n - 1) > j else 0
-341 100 j += 1
-348 101 if j < 3 and (j := 7) > 5:
-351 102 try:
-353 103 t += xs[j]
-l 352 356
-358 105 print(e, j)
-l 357 360
-363 106 return t
-f 313 364 90 bounds
-367 109 def held() -> None:
-371 110 a = Node(1)
-373 111 print(a.v + (a := Node(2)).v + a.v)
-381 112 nodes = [a, (a := Node(3, Node(4))), a]
-385 113 print([n.v for n in nodes], [n.next is None for n in nodes])
-394 114 xs = [Node(5)]
-396 115 ys = xs + (xs := [Node(6), Node(7)]) + xs
-401 116 print([n.v for n in ys])
-406 117 names = {"a": a}
-408 118 names[str(a.v)] = (a := Node(8))
-414 119 print([(k, n.v) for k, n in names.items()], a.v)
-f 368 423 109 held
-426 122 def main() -> None:
-434 123 held()
-436 124 print(use_global(3), use_global(0), count)
-440 125 s = cells(2)
-442 126 print(s(), s())
-446 127 print(list(chain(Node(1, Node(2, Node(100))))))
-458 128 print(deep(Node(1, Node(2, Node(3, Node(4))))))
-464 129 print(strings(["ab", "cd", "ef"]))
-467 130 print(big(50))
-470 131 print(bounds([1, 2, 3, 4]), bounds([5]))
-f 427 474 122 main
-477 19 cur: Node | None = None
-480 20 count: int = 0
-485 19 cur: Node | None = None
-504 122 def main() -> None:
-509 135 main()
+321 93 t += xs[i]
+324 94 if (i := i + 1) < len(xs):
+326 95 t += xs[i] * 10
+330 96 n = len(xs)
+331 97 j = 0
+332 98 while j < n:
+334 99 t += xs[j] if (n := n - 1) > j else 0
+336 100 j += 1
+343 101 if j < 3 and (j := 7) > 5:
+346 102 try:
+348 103 t += xs[j]
+l 347 351
+353 105 print(e, j)
+l 352 355
+358 106 return t
+f 313 359 90 bounds
+362 109 def held() -> None:
+366 110 a = Node(1)
+368 111 print(a.v + (a := Node(2)).v + a.v)
+376 112 nodes = [a, (a := Node(3, Node(4))), a]
+380 113 print([n.v for n in nodes], [n.next is None for n in nodes])
+389 114 xs = [Node(5)]
+391 115 ys = xs + (xs := [Node(6), Node(7)]) + xs
+396 116 print([n.v for n in ys])
+401 117 names = {"a": a}
+403 118 names[str(a.v)] = (a := Node(8))
+409 119 print([(k, n.v) for k, n in names.items()], a.v)
+f 363 418 109 held
+421 122 def main() -> None:
+429 123 held()
+431 124 print(use_global(3), use_global(0), count)
+435 125 s = cells(2)
+437 126 print(s(), s())
+441 127 print(list(chain(Node(1, Node(2, Node(100))))))
+453 128 print(deep(Node(1, Node(2, Node(3, Node(4))))))
+459 129 print(strings(["ab", "cd", "ef"]))
+462 130 print(big(50))
+465 131 print(bounds([1, 2, 3, 4]), bounds([5]))
+f 422 469 122 main
+472 19 cur: Node | None = None
+475 20 count: int = 0
+480 19 cur: Node | None = None
+499 122 def main() -> None:
+504 135 main()

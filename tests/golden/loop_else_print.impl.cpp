@@ -29,35 +29,11 @@ Int find(list<Int> xs, Int x)
     SNK_DEF("find", 7, Int);
 
     bool broke8_4 = false;
-    // L8: for i in range(len(xs)):
-    //         if xs[i] == x:
-    //             print("found at", i)
-    //             break
-    //     else:
-    //         return -1
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(xs);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_POLL(8);
-            if (xs.unchecked(i_big_1.value()) == x) {
-                py::print("found at", i_big_1);  SNK_CHECK(10);
-                broke8_4 = true;
-                break;
-            }
-        }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; i++) {  SNK_POLL(8);
-            if (xs.unchecked(i) == x) {
-                py::print("found at", i);
-                broke8_4 = true;
-                break;
-            }
+    for (std::int64_t i = 0; i < py::len(xs).value(); i++) {  SNK_POLL(8);
+        if (xs.unchecked(i) == x) {
+            py::print("found at", i);
+            broke8_4 = true;
+            break;
         }
     }
     if (!broke8_4) {

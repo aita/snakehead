@@ -957,33 +957,14 @@ dict<str, str> DictReader::snk_u_ZuZunext_Zu()
     //               d[names[i]] = row[i]
     //           elif restval is not None:
     //               d[names[i]] = restval
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(*names);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(d, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(d, i_range_1, i_big_1); SNK_POLL(307);
-            if (i_big_1 < py::len(row)) {
-                d.set((*names).unchecked(i_big_1.value()), row.unchecked(i_big_1.value()));
-            } else if (restval != none) {
-                d.set((*names).unchecked(i_big_1.value()), *restval);
-            }
-        }
-                SNK_GC_WITH(d);
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(d); SNK_POLL(307);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {
-                if (py::small(i) < py::len(row)) {  SNK_GC_WITH(d);
-                    d.set((*names).unchecked(i), row.unchecked(i));
-                } else if (restval != none) {  SNK_GC_WITH(d);
-                    d.set((*names).unchecked(i), *restval);
-                }
+    std::int64_t i_stop_1 = py::len(*names).value();
+    for (std::int64_t i = 0; i < i_stop_1; ) {  SNK_GC_WITH(d); SNK_POLL(307);
+        const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1, 1);
+        for (; i < i_end_1; i++) {
+            if (py::small(i) < py::len(row)) {  SNK_GC_WITH(d);
+                d.set((*names).unchecked(i), row.unchecked(i));
+            } else if (restval != none) {  SNK_GC_WITH(d);
+                d.set((*names).unchecked(i), *restval);
             }
         }
     }
@@ -1253,33 +1234,11 @@ std::pair<str, bool> Sniffer::_guess_delimiter(str data, Optional<str> delimiter
             }
             std::int64_t best = 0;
             py::replace(rest, Int(0));
-            // L517: for i in range(len(items)):
-            //           if items[i][1] > items[best][1]:
-            //               best = i
-            //           rest += items[i][1]
-            Int i_from_1 = Int(0);
-            Int i_to_1 = py::len(items);
-            std::int64_t i_a_1 = 0;
-            std::int64_t i_b_1 = 0;
-            bool i_cut_1 = false;
-            py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            if (i_cut_1) {
-                py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                Int i_big_1;
-                for (; i_range_1.next(i_big_1); ) {
-                    if (std::get<1>(items.unchecked(i_big_1.value())) >
-                            std::get<1>(items.unchecked(best))) {
-                        best = i_big_1.value();
-                    }
-                    rest = py::own::add<1>(rest, std::get<1>(items.unchecked(i_big_1.value())));
+            for (std::int64_t i = 0; i < py::len(items).value(); i++) {
+                if (std::get<1>(items.unchecked(i)) > std::get<1>(items.unchecked(best))) {
+                    best = i;
                 }
-            } else {
-                for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-                    if (std::get<1>(items.unchecked(i)) > std::get<1>(items.unchecked(best))) {
-                        best = i;
-                    }
-                    rest = py::own::add<1>(rest, std::get<1>(items.unchecked(i)));
-                }
+                rest = py::own::add<1>(rest, std::get<1>(items.unchecked(i)));
             }
             // L521: rest -= items[best][1]
             Int item_2{};

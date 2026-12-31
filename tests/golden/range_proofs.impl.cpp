@@ -53,27 +53,11 @@ Int Bag::total()
     Int total = 0;
     // L116: for i in range(len(self.items)):
     //           total += self.items[i]
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(this->items);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(this, total, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_GC_WITH(this, total, i_range_1, i_big_1); SNK_POLL(116);
-            total = py::own::add<1>(total, this->items.unchecked(i_big_1.value()));
-        }
-                SNK_GC_WITH(this, total);
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(this, total); SNK_POLL(116);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(this, total);
-                total = py::own::add<1>(total, this->items.unchecked(i));
-            }
+    std::int64_t i_stop_1 = py::len(this->items).value();
+    for (std::int64_t i = 0; i < i_stop_1; ) {  SNK_GC_WITH(this, total); SNK_POLL(116);
+        const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1, 1);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(this, total);
+            total = py::own::add<1>(total, this->items.unchecked(i));
         }
     }
     return total;
@@ -172,30 +156,10 @@ Int from_one(list<Int> xs)
     SNK_DEF("from_one", 42, Int);
 
     Int total = 0;
-    // L44: for i in range(1, len(xs)):
-    //          total += xs[i - 1] * xs[i]
-    Int i_from_1 = Int(1);
-    Int i_to_1 = py::len(xs);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(xs, total, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_GC_WITH(xs, total, i_range_1, i_big_1); SNK_POLL(44);
-            total = py::own::add<3>(total,
-                    xs.unchecked(i_big_1.value() - 1) * xs.unchecked(i_big_1.value()));
-        }
-                SNK_GC_WITH(total);
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(xs, total); SNK_POLL(44);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(xs, total);
-                total = py::own::add<3>(total, xs.unchecked(i - 1) * xs.unchecked(i));
-            }
+    for (std::int64_t i = 1; i < py::len(xs).value(); ) {  SNK_GC_WITH(xs, total); SNK_POLL(44);
+        const std::int64_t i_end_1 = py::range_block_end(i, py::len(xs).value(), 1);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(xs, total);
+            total = py::own::add<3>(total, xs.unchecked(i - 1) * xs.unchecked(i));
         }
     }
     return total;
@@ -301,54 +265,14 @@ Int prefix_pairs(list<Int> xs)
     SNK_DEF("prefix_pairs", 78, Int);
 
     Int count = 0;
-    // L80: for i in range(len(xs)):
-    //          for j in range(i):
-    //              if xs[j] < xs[i]:
-    //                  count += 1
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(xs);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(xs, count, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_GC_WITH(xs, count, i_range_1, i_big_1); SNK_POLL(80);
-            // L81: for j in range(i):
-            //          if xs[j] < xs[i]:
-            //              count += 1
-            Int j_from_1 = Int(0);
-            Int j_to_1 = i_big_1;
-            std::int64_t j_a_1 = 0;
-            std::int64_t j_b_1 = 0;
-            bool j_cut_1 = false;
-            py::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
-            {
-                py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_1, j_to_1, 1);
-                Int j_big_1;
-                for (; j_range_1.next(j_big_1); ) {
-                            SNK_GC_WITH(xs, count, i_range_1, i_big_1, j_range_1, j_big_1);
-                            SNK_POLL(81);
-                    if (xs.unchecked(j_big_1.value()) < xs.unchecked(i_big_1.value())) {
+    for (std::int64_t i = 0; i < py::len(xs).value(); ) {  SNK_GC_WITH(xs, count); SNK_POLL(80);
+        const std::int64_t i_end_1 = py::range_block_end(i, py::len(xs).value(), 1);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(xs, count);
+            for (std::int64_t j = 0; j < i; ) {  SNK_GC_WITH(xs, count); SNK_POLL(81);
+                const std::int64_t j_end_1 = py::range_block_end(j, i, 1);
+                for (; j < j_end_1; j++) {
+                    if (xs.unchecked(j) < xs.unchecked(i)) {  SNK_GC_WITH(xs, count);
                         count = py::own::add<1>(count, Int(1));
-                    }
-                }
-            }
-        }
-                SNK_GC_WITH(count);
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(xs, count); SNK_POLL(80);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(xs, count);
-                for (std::int64_t j = 0; j < i; ) {  SNK_GC_WITH(xs, count); SNK_POLL(81);
-                    const std::int64_t j_end_1 = py::range_block_end(j, i, 1);
-                    for (; j < j_end_1; j++) {
-                        if (xs.unchecked(j) < xs.unchecked(i)) {  SNK_GC_WITH(xs, count);
-                            count = py::own::add<1>(count, Int(1));
-                        }
                     }
                 }
             }
@@ -399,27 +323,11 @@ Int field_of_local(Bag* bag)
     Int total = 0;
     // L146: for i in range(len(bag.items)):
     //           total += bag.items[i]
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(bag->items);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(bag, total, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_GC_WITH(bag, total, i_range_1, i_big_1); SNK_POLL(146);
-            total = py::own::add<1>(total, bag->items.unchecked(i_big_1.value()));
-        }
-                SNK_GC_WITH(total);
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(bag, total); SNK_POLL(146);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(bag, total);
-                total = py::own::add<1>(total, bag->items.unchecked(i));
-            }
+    std::int64_t i_stop_1 = py::len(bag->items).value();
+    for (std::int64_t i = 0; i < i_stop_1; ) {  SNK_GC_WITH(bag, total); SNK_POLL(146);
+        const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1, 1);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(bag, total);
+            total = py::own::add<1>(total, bag->items.unchecked(i));
         }
     }
     return total;
@@ -448,28 +356,10 @@ Int may_reach_end(list<Int> xs)
     SNK_DEF("may_reach_end", 162, Int);
 
     Int total = 0;
-    // L165: for i in range(len(xs)):
-    //           total += i + 1
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(xs);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(total, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(total, i_range_1, i_big_1); SNK_POLL(165);
-            total = py::own::add<1>(total, Int(i_big_1.value() + 1));
-        }
-                SNK_GC_WITH(total);
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(total); SNK_POLL(165);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(total);
-                total = py::own::add<1>(total, Int(i + 1));
-            }
+    for (std::int64_t i = 0; i < py::len(xs).value(); ) {  SNK_GC_WITH(xs, total); SNK_POLL(165);
+        const std::int64_t i_end_1 = py::range_block_end(i, py::len(xs).value(), 1);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(xs, total);
+            total = py::own::add<1>(total, Int(i + 1));
         }
     }
     return total;
@@ -481,30 +371,10 @@ Int scaled(list<Int> xs)
     SNK_DEF("scaled", 170, Int);
 
     Int total = 0;
-    // L173: for i in range(len(xs)):
-    //           total += i * 2 + xs[i]
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(xs);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(xs, total, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_GC_WITH(xs, total, i_range_1, i_big_1); SNK_POLL(173);
-            total = py::own::add<3>(total,
-                    py::small(i_big_1.value() * 2) + xs.unchecked(i_big_1.value()));
-        }
-                SNK_GC_WITH(total);
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(xs, total); SNK_POLL(173);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(xs, total);
-                total = py::own::add<3>(total, py::small(i * 2) + xs.unchecked(i));
-            }
+    for (std::int64_t i = 0; i < py::len(xs).value(); ) {  SNK_GC_WITH(xs, total); SNK_POLL(173);
+        const std::int64_t i_end_1 = py::range_block_end(i, py::len(xs).value(), 1);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(xs, total);
+            total = py::own::add<3>(total, py::small(i * 2) + xs.unchecked(i));
         }
     }
     return total;
@@ -516,32 +386,11 @@ Int wide_counter(list<Int> xs)
     SNK_DEF("wide_counter", 178, Int);
 
     Int total = 0;
-    // L181: for i in range(0, len(xs), 2):
-    //           total += i + 1
-    //           total += xs[i]
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(xs);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 2, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 2);
-                SNK_GC_WITH(xs, total, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_GC_WITH(xs, total, i_range_1, i_big_1); SNK_POLL(181);
-            total = py::own::add<1>(total, Int(i_big_1.value() + 1));
-            total = py::own::add<1>(total, xs.unchecked(i_big_1.value()));
-        }
-                SNK_GC_WITH(total);
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(xs, total); SNK_POLL(181);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 2);
-            for (; i < i_end_1; i += 2) {  SNK_GC_WITH(xs, total);
-                total = py::own::add<1>(total, Int(i + 1));
-                total = py::own::add<1>(total, xs.unchecked(i));
-            }
+    for (std::int64_t i = 0; i < py::len(xs).value(); ) {  SNK_GC_WITH(xs, total); SNK_POLL(181);
+        const std::int64_t i_end_1 = py::range_block_end(i, py::len(xs).value(), 2);
+        for (; i < i_end_1; i += 2) {  SNK_GC_WITH(xs, total);
+            total = py::own::add<1>(total, Int(i + 1));
+            total = py::own::add<1>(total, xs.unchecked(i));
         }
     }
     return total;
@@ -553,35 +402,13 @@ Int negative_start(list<Int> xs)
     SNK_DEF("negative_start", 191, Int);
 
     Int total = 0;
-    // L194: for i in range(-1, len(xs)):
-    //           total = total * 10 + xs[i]
-    Int i_from_1 = Int(-1);
-    Int i_to_1 = py::len(xs);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(xs, total, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_GC_WITH(xs, total, i_range_1, i_big_1); SNK_POLL(194);
+    for (std::int64_t i = -1; i < py::len(xs).value(); ) {  SNK_GC_WITH(xs, total); SNK_POLL(194);
+        const std::int64_t i_end_1 = py::range_block_end(i, py::len(xs).value(), 1);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(xs, total);
             // L195: total = total * 10 + xs[i]
             Int item_1{};
-            SNK_REQUIRE(xs.item(i_big_1, item_1), 195);
+            SNK_REQUIRE(xs.item(i, item_1), 195);
             py::replace(total, py::own::add<1>(total * 10, item_1));
-        }
-                SNK_GC_WITH(total);
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(xs, total); SNK_POLL(194);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(xs, total);
-                // L195: total = total * 10 + xs[i]
-                Int item_2{};
-                SNK_REQUIRE(xs.item(i, item_2), 195);
-                py::replace(total, py::own::add<1>(total * 10, item_2));
-            }
         }
     }
     return total;
@@ -593,35 +420,14 @@ Int other_list(list<Int> xs, list<Int> ys)
     SNK_DEF("other_list", 199, Int);
 
     Int total = 0;
-    // L201: for i in range(len(xs)):
-    //           total += ys[i]
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(xs);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(ys, total, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_GC_WITH(ys, total, i_range_1, i_big_1); SNK_POLL(201);
+    for (std::int64_t i = 0; i < py::len(xs).value(); ) {
+                SNK_GC_WITH(xs, ys, total); SNK_POLL(201);
+        const std::int64_t i_end_1 = py::range_block_end(i, py::len(xs).value(), 1);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(xs, ys, total);
             // L202: total += ys[i]
             Int item_1{};
-            SNK_REQUIRE(ys.item(i_big_1, item_1), 202);
+            SNK_REQUIRE(ys.item(i, item_1), 202);
             total = py::own::add<1>(total, item_1);
-        }
-                SNK_GC_WITH(total);
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(ys, total); SNK_POLL(201);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(ys, total);
-                // L202: total += ys[i]
-                Int item_2{};
-                SNK_REQUIRE(ys.item(i, item_2), 202);
-                total = py::own::add<1>(total, item_2);
-            }
         }
     }
     return total;
@@ -669,29 +475,10 @@ Int wide_step(list<Int> xs)
     SNK_DEF("wide_step", 225, Int);
 
     Int total = 0;
-    // L227: for i in range(0, len(xs), 2):
-    //           total += xs[i]
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(xs);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 2, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 2);
-                SNK_GC_WITH(xs, total, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_GC_WITH(xs, total, i_range_1, i_big_1); SNK_POLL(227);
-            total = py::own::add<1>(total, xs.unchecked(i_big_1.value()));
-        }
-                SNK_GC_WITH(total);
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(xs, total); SNK_POLL(227);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 2);
-            for (; i < i_end_1; i += 2) {  SNK_GC_WITH(xs, total);
-                total = py::own::add<1>(total, xs.unchecked(i));
-            }
+    for (std::int64_t i = 0; i < py::len(xs).value(); ) {  SNK_GC_WITH(xs, total); SNK_POLL(227);
+        const std::int64_t i_end_1 = py::range_block_end(i, py::len(xs).value(), 2);
+        for (; i < i_end_1; i += 2) {  SNK_GC_WITH(xs, total);
+            total = py::own::add<1>(total, xs.unchecked(i));
         }
     }
     return total;

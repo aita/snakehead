@@ -30,35 +30,11 @@ Int index(list<Int> xs, Int u)
 
     bool broke6_4 = false;
     std::int64_t at;
-    // L6: for i in range(len(xs)):
-    //         if u < xs[i]:
-    //             at = i
-    //             break
-    //     else:
-    //         at = len(xs)
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(xs);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_POLL(6);
-            if (u < xs.unchecked(i_big_1.value())) {
-                at = i_big_1.value();
-                broke6_4 = true;
-                break;
-            }
-        }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; i++) {  SNK_POLL(6);
-            if (u < xs.unchecked(i)) {
-                at = i;
-                broke6_4 = true;
-                break;
-            }
+    for (std::int64_t i = 0; i < py::len(xs).value(); i++) {  SNK_POLL(6);
+        if (u < xs.unchecked(i)) {
+            at = i;
+            broke6_4 = true;
+            break;
         }
     }
     if (!broke6_4) {

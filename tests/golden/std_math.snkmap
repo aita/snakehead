@@ -109,214 +109,199 @@ file math.impl.cpp ../../stdlib/math.py
 254 334 biggest = 0.0
 255 335 found_nan = False
 262 336 for i in range(len(ps)):
-272 337 x = fabs(ps[i] - qs[i])
-274 338 vec.append(x)
-275 339 found_nan = found_nan or isnan(x)
-276 340 if x > biggest:
-277 341 biggest = x
-282 337 x = fabs(ps[i] - qs[i])
-283 338 vec.append(x)
-284 339 found_nan = found_nan or isnan(x)
-285 340 if x > biggest:
-286 341 biggest = x
-291 342 return _vector_norm(vec, biggest, found_nan)
-299 346 def _vector_norm(vec: list[float], biggest: float, found_nan: bool, /) -> float: ...
-309 380 def _floor(x: float, /) -> int: ...
-319 384 def _ceil(x: float, /) -> int: ...
-329 388 def _trunc(x: float, /) -> int: ...
-343 492 def _frexp_mantissa(x: float, /) -> float: ...
-349 496 def _frexp_exponent(x: float, /) -> int: ...
-359 509 def _modf_fraction(x: float, /) -> float: ...
-365 513 def _modf_integer(x: float, /) -> float: ...
-375 525 def _nextafter(x: float, y: float, /) -> float: ...
-381 529 def _nextafter_steps(x: float, y: float, steps: int, /) -> float: ...
-412 569 def isclose(a: float, b: float, *, rel_tol: float = 1e-09, abs_tol: float = 0.0) -> bool:
-416 588 if rel_tol < 0.0 or abs_tol < 0.0:
-418 589 raise ValueError("tolerances must be non-negative")
-421 590 if a == b:
-422 591 return True
-424 592 if isinf(a) or isinf(b):
-425 593 return False
-427 594 diff = fabs(b - a)
-428 595 return diff <= fabs(rel_tol * b) or diff <= fabs(rel_tol * a) or diff <= abs_tol
-436 612 def fsum(seq: Iterable[float], /) -> float:
-440 617 partials: list[float] = []
-441 618 special_sum = 0.0
-442 619 inf_sum = 0.0
-482 620 for item in seq:
-484 621 x = item
-485 622 xsave = x
-486 623 i = 0
-498 624 for j in range(len(partials)):
-508 625 y = partials[j]
-509 626 if fabs(x) < fabs(y):
-511 627 x, y = y, x
-515 628 hi = x + y
-516 629 yr = hi - x
-517 630 lo = y - yr
-518 631 if lo != 0.0:
-519 632 partials[i] = lo
-520 633 i += 1
-522 634 x = hi
-526 625 y = partials[j]
-527 626 if fabs(x) < fabs(y):
-529 627 x, y = y, x
-533 628 hi = x + y
-534 629 yr = hi - x
-535 630 lo = y - yr
-536 631 if lo != 0.0:
-537 632 partials[i] = lo
-538 633 i += 1
-540 634 x = hi
-543 635 n = i
-544 636 if x != 0.0:
-545 637 if not isfinite(x):
-546 639 if isfinite(xsave):
-548 640 raise OverflowError("intermediate overflow in fsum")
-551 641 if isinf(xsave):
-552 642 inf_sum += xsave
-554 643 special_sum += xsave
-555 644 n = 0
-557 646 if n < len(partials):
-558 647 partials[n] = x
-560 649 partials.append(x)
-562 650 n += 1
-565 651 del partials[n:]
-567 620 for item in seq:
-568 652 if special_sum != 0.0:
-569 653 if isnan(inf_sum):
-571 654 raise ValueError("-inf + inf in fsum")
-573 655 return special_sum
-575 656 n = len(partials)
-576 657 hi = 0.0
-577 658 if n > 0:
-578 659 n -= 1
-579 660 hi = partials[n]
-580 661 lo = 0.0
-581 663 while n > 0:
-582 664 x = hi
-583 665 n -= 1
-584 666 y = partials[n]
-585 667 hi = x + y
-586 668 yr = hi - x
-587 669 lo = y - yr
-588 670 if lo != 0.0:
-589 671 break
-592 673 if n > 0 and ((lo < 0.0 and partials[n - 1] < 0.0) or (lo > 0.0 and partials[n - 1] > 0.0)):
-594 674 y = lo * 2.0
-595 675 x = hi + y
-596 676 yr = x - hi
-597 677 if y == yr:
-598 678 hi = x
-602 679 return hi
-607 685 def factorial(n: int, /) -> int:
-611 687 if n < 0:
-613 688 raise ValueError("factorial() not defined for negative values")
-616 689 if n > 9223372036854775807:
-618 690 raise OverflowError("factorial() argument should not exceed 9223372036854775807")
-621 691 r = 1
-624 692 for i in range(2, n + 1):
-634 693 r *= i
-641 694 return r
-649 698 def _gcd2(a: int, b: int, /) -> int: ...
-660 701 def gcd(*integers: int) -> int:
-662 704 g = 0
-663 705 for a in integers:
-664 706 g = _gcd2(g, a)
-666 707 return g
-671 710 def lcm(*integers: int) -> int:
-676 713 for a in integers:
-678 714 if a == 0:
-679 715 return 0
-682 719 r = 1
-683 720 for a in integers:
-686 721 q = r // gcd(r, a)
-690 722 r = (-q if q < 0 else q) * abs(a)
-692 723 return r
-701 726 def _bit_length(n: int) -> int:
-703 728 return n.bit_length()
-712 731 def isqrt(n: int, /) -> int:
-716 733 if n < 0:
-718 734 raise ValueError("isqrt() argument must be nonnegative")
-721 735 if n == 0:
-722 736 return 0
-724 737 c = (_bit_length(n) - 1) // 2
-725 738 a = 1
-726 739 d = 0
-732 740 for s in reversed(range(_bit_length(c))):
-742 741 prev = d
-744 742 d = c >> s
-746 743 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
-760 741 prev = d
-762 742 d = c >> s
-764 743 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
-776 745 return a - 1 if a > n // a else a
-793 748 def comb(n: int, k: int, /) -> int:
-797 761 if n < 0:
-799 762 raise ValueError("n must be a non-negative integer")
-802 763 if k < 0:
-804 764 raise ValueError("k must be a non-negative integer")
-807 765 if k > n:
-808 766 return 0
-810 767 k = min(k, n - k)
-811 772 factors = [n - k + j for j in range(1, k + 1)]
-832 773 composite = [False] * (k + 1)
-834 774 first = n - k + 1
-854 775 for p in range(2, k + 1):
-864 776 if composite[p]:
-865 777 continue
-867 778 m = 2 * p
-868 779 while m <= k:
-869 780 composite[m] = True
-870 781 m += p
-872 782 e = 0
-873 783 q = k
-874 784 while q > 0:
-875 785 q //= p
-876 786 e += q
-878 787 j = (p - first % p) % p   # the first factor p divides; then every p-th
-881 788 while e > 0:
-885 789 while e > 0 and factors[j] % p == 0:
-894 790 factors[j] //= p
-896 791 e -= 1
-898 792 j += p
-903 776 if composite[p]:
-904 777 continue
-906 778 m = 2 * p
-907 779 while m <= k:
-908 780 composite[m] = True
-909 781 m += p
-911 782 e = 0
-912 783 q = k
-913 784 while q > 0:
-914 785 q //= p
-915 786 e += q
-917 787 j = (p - first % p) % p   # the first factor p divides; then every p-th
-918 788 while e > 0:
-922 789 while e > 0 and factors[j] % p == 0:
-931 790 factors[j] //= p
-933 791 e -= 1
-935 792 j += p
-939 793 r = 1
-940 794 for f in factors:
-941 795 r *= f
-943 796 return r
-957 799 def perm(n: int, k: int | None = None, /) -> int:
-961 811 if k is None:
-963 812 return factorial(n)
-966 813 if n < 0:
-968 814 raise ValueError("n must be a non-negative integer")
-971 815 if k < 0:
-973 816 raise ValueError("k must be a non-negative integer")
-976 817 if k > n:
-977 818 return 0
-979 820 r = 1
-982 821 for i in range(k):
-992 822 r *= n - i
-999 823 return r
-1003 46 inf: Final = float("inf")
-1011 47 nan: Final = float("nan")
-1017 46 inf: Final = float("inf")
+264 337 x = fabs(ps[i] - qs[i])
+265 338 vec.append(x)
+266 339 found_nan = found_nan or isnan(x)
+267 340 if x > biggest:
+268 341 biggest = x
+272 342 return _vector_norm(vec, biggest, found_nan)
+280 346 def _vector_norm(vec: list[float], biggest: float, found_nan: bool, /) -> float: ...
+290 380 def _floor(x: float, /) -> int: ...
+300 384 def _ceil(x: float, /) -> int: ...
+310 388 def _trunc(x: float, /) -> int: ...
+324 492 def _frexp_mantissa(x: float, /) -> float: ...
+330 496 def _frexp_exponent(x: float, /) -> int: ...
+340 509 def _modf_fraction(x: float, /) -> float: ...
+346 513 def _modf_integer(x: float, /) -> float: ...
+356 525 def _nextafter(x: float, y: float, /) -> float: ...
+362 529 def _nextafter_steps(x: float, y: float, steps: int, /) -> float: ...
+393 569 def isclose(a: float, b: float, *, rel_tol: float = 1e-09, abs_tol: float = 0.0) -> bool:
+397 588 if rel_tol < 0.0 or abs_tol < 0.0:
+399 589 raise ValueError("tolerances must be non-negative")
+402 590 if a == b:
+403 591 return True
+405 592 if isinf(a) or isinf(b):
+406 593 return False
+408 594 diff = fabs(b - a)
+409 595 return diff <= fabs(rel_tol * b) or diff <= fabs(rel_tol * a) or diff <= abs_tol
+417 612 def fsum(seq: Iterable[float], /) -> float:
+421 617 partials: list[float] = []
+422 618 special_sum = 0.0
+423 619 inf_sum = 0.0
+463 620 for item in seq:
+465 621 x = item
+466 622 xsave = x
+467 623 i = 0
+468 624 for j in range(len(partials)):
+469 625 y = partials[j]
+470 626 if fabs(x) < fabs(y):
+472 627 x, y = y, x
+476 628 hi = x + y
+477 629 yr = hi - x
+478 630 lo = y - yr
+479 631 if lo != 0.0:
+480 632 partials[i] = lo
+481 633 i += 1
+483 634 x = hi
+485 635 n = i
+486 636 if x != 0.0:
+487 637 if not isfinite(x):
+488 639 if isfinite(xsave):
+490 640 raise OverflowError("intermediate overflow in fsum")
+493 641 if isinf(xsave):
+494 642 inf_sum += xsave
+496 643 special_sum += xsave
+497 644 n = 0
+499 646 if n < len(partials):
+500 647 partials[n] = x
+502 649 partials.append(x)
+504 650 n += 1
+507 651 del partials[n:]
+509 620 for item in seq:
+510 652 if special_sum != 0.0:
+511 653 if isnan(inf_sum):
+513 654 raise ValueError("-inf + inf in fsum")
+515 655 return special_sum
+517 656 n = len(partials)
+518 657 hi = 0.0
+519 658 if n > 0:
+520 659 n -= 1
+521 660 hi = partials[n]
+522 661 lo = 0.0
+523 663 while n > 0:
+524 664 x = hi
+525 665 n -= 1
+526 666 y = partials[n]
+527 667 hi = x + y
+528 668 yr = hi - x
+529 669 lo = y - yr
+530 670 if lo != 0.0:
+531 671 break
+534 673 if n > 0 and ((lo < 0.0 and partials[n - 1] < 0.0) or (lo > 0.0 and partials[n - 1] > 0.0)):
+536 674 y = lo * 2.0
+537 675 x = hi + y
+538 676 yr = x - hi
+539 677 if y == yr:
+540 678 hi = x
+544 679 return hi
+549 685 def factorial(n: int, /) -> int:
+553 687 if n < 0:
+555 688 raise ValueError("factorial() not defined for negative values")
+558 689 if n > 9223372036854775807:
+560 690 raise OverflowError("factorial() argument should not exceed 9223372036854775807")
+563 691 r = 1
+566 692 for i in range(2, n + 1):
+576 693 r *= i
+583 694 return r
+591 698 def _gcd2(a: int, b: int, /) -> int: ...
+602 701 def gcd(*integers: int) -> int:
+604 704 g = 0
+605 705 for a in integers:
+606 706 g = _gcd2(g, a)
+608 707 return g
+613 710 def lcm(*integers: int) -> int:
+618 713 for a in integers:
+620 714 if a == 0:
+621 715 return 0
+624 719 r = 1
+625 720 for a in integers:
+628 721 q = r // gcd(r, a)
+632 722 r = (-q if q < 0 else q) * abs(a)
+634 723 return r
+643 726 def _bit_length(n: int) -> int:
+645 728 return n.bit_length()
+654 731 def isqrt(n: int, /) -> int:
+658 733 if n < 0:
+660 734 raise ValueError("isqrt() argument must be nonnegative")
+663 735 if n == 0:
+664 736 return 0
+666 737 c = (_bit_length(n) - 1) // 2
+667 738 a = 1
+668 739 d = 0
+674 740 for s in reversed(range(_bit_length(c))):
+684 741 prev = d
+686 742 d = c >> s
+688 743 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
+702 741 prev = d
+704 742 d = c >> s
+706 743 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
+718 745 return a - 1 if a > n // a else a
+735 748 def comb(n: int, k: int, /) -> int:
+739 761 if n < 0:
+741 762 raise ValueError("n must be a non-negative integer")
+744 763 if k < 0:
+746 764 raise ValueError("k must be a non-negative integer")
+749 765 if k > n:
+750 766 return 0
+752 767 k = min(k, n - k)
+753 772 factors = [n - k + j for j in range(1, k + 1)]
+774 773 composite = [False] * (k + 1)
+776 774 first = n - k + 1
+796 775 for p in range(2, k + 1):
+806 776 if composite[p]:
+807 777 continue
+809 778 m = 2 * p
+810 779 while m <= k:
+811 780 composite[m] = True
+812 781 m += p
+814 782 e = 0
+815 783 q = k
+816 784 while q > 0:
+817 785 q //= p
+818 786 e += q
+820 787 j = (p - first % p) % p   # the first factor p divides; then every p-th
+823 788 while e > 0:
+827 789 while e > 0 and factors[j] % p == 0:
+836 790 factors[j] //= p
+838 791 e -= 1
+840 792 j += p
+845 776 if composite[p]:
+846 777 continue
+848 778 m = 2 * p
+849 779 while m <= k:
+850 780 composite[m] = True
+851 781 m += p
+853 782 e = 0
+854 783 q = k
+855 784 while q > 0:
+856 785 q //= p
+857 786 e += q
+859 787 j = (p - first % p) % p   # the first factor p divides; then every p-th
+860 788 while e > 0:
+864 789 while e > 0 and factors[j] % p == 0:
+873 790 factors[j] //= p
+875 791 e -= 1
+877 792 j += p
+881 793 r = 1
+882 794 for f in factors:
+883 795 r *= f
+885 796 return r
+899 799 def perm(n: int, k: int | None = None, /) -> int:
+903 811 if k is None:
+905 812 return factorial(n)
+908 813 if n < 0:
+910 814 raise ValueError("n must be a non-negative integer")
+913 815 if k < 0:
+915 816 raise ValueError("k must be a non-negative integer")
+918 817 if k > n:
+919 818 return 0
+921 820 r = 1
+924 821 for i in range(k):
+934 822 r *= n - i
+941 823 return r
+945 46 inf: Final = float("inf")
+953 47 nan: Final = float("nan")
+959 46 inf: Final = float("inf")
 file std_math.cppm std_math.py
 0 113 main()
 file std_math.impl.cpp std_math.py

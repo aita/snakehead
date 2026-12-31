@@ -1070,19 +1070,9 @@ struct _permutations final : Generator<tuple_of<T>, py::NoneType, py::NoneType> 
     Int item_2;
     Int item_5;
     Int item_6;
-    Int snk_h_v_k_542_33_from_1;
-    Int snk_h_v_k_542_33_to_1;
-    std::int64_t snk_h_v_k_542_33_a_1;
-    std::int64_t snk_h_v_k_542_33_b_1;
-    bool snk_h_v_k_542_33_cut_1;
     Int item_7;
     T item_8 = snakehead::unset<T>();
     Int item_3;
-    Int k_from_1;
-    Int k_to_1;
-    std::int64_t k_a_1;
-    std::int64_t k_b_1;
-    bool k_cut_1;
     Int item_4;
 
     _permutations(list<T> pool, Int r);
@@ -1186,15 +1176,7 @@ template <class T> bool _permutations<T>::snk_h_step(tuple_of<T>& out)
                         return py::raised_out(this);
                     }
                     moved = item_3;
-                    // L533: for k in range(i, n - 1):
-                    //           indices[k] = indices[k + 1]
-                    k_from_1 = i;
-                    k_to_1 = Int(n - 1);
-                    k_a_1 = 0;
-                    k_b_1 = 0;
-                    k_cut_1 = false;
-                    py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-                    for (k = k_a_1; k < k_b_1 || py::range_cut(k_cut_1); k++) {
+                    for (k = i.value(); k < n - 1; k++) {
                         // L534: indices[k] = indices[k + 1]
                         item_4 = Int{};
                         if (!indices.item(k + 1, item_4)) {
@@ -1203,7 +1185,6 @@ template <class T> bool _permutations<T>::snk_h_step(tuple_of<T>& out)
                         }
                         indices.set_unchecked(k, item_4);
                     }
-                            SNK_LEAVE_PASS();
                     if (!indices.put(n - 1, moved)) {
                         state = -1;
                         return py::raised_out(this);
@@ -1228,17 +1209,7 @@ template <class T> bool _permutations<T>::snk_h_step(tuple_of<T>& out)
                     indices.set(n - j.value(), swapped);
                     // L542: yield _as_tuple(*[pool[indices[k]] for k in range(r)])
                     snk_h_comp_542_33 = list<T>();
-                    snk_h_v_k_542_33_from_1 = Int(0);
-                    snk_h_v_k_542_33_to_1 = r;
-                    snk_h_v_k_542_33_a_1 = 0;
-                    snk_h_v_k_542_33_b_1 = 0;
-                    snk_h_v_k_542_33_cut_1 = false;
-                    py::range_bounds(snk_h_v_k_542_33_from_1, snk_h_v_k_542_33_to_1, 1,
-                            snk_h_v_k_542_33_a_1, snk_h_v_k_542_33_b_1, nullptr,
-                            &snk_h_v_k_542_33_cut_1);
-                    for (snk_h_v_k_542_33 = snk_h_v_k_542_33_a_1;
-                            snk_h_v_k_542_33 < snk_h_v_k_542_33_b_1 ||
-                            py::range_cut(snk_h_v_k_542_33_cut_1); snk_h_v_k_542_33++) {
+                    for (snk_h_v_k_542_33 = 0; snk_h_v_k_542_33 < r.value(); snk_h_v_k_542_33++) {
                         item_7 = Int{};
                         if (!indices.item(snk_h_v_k_542_33, item_7)) {
                             state = -1;
@@ -1251,7 +1222,6 @@ template <class T> bool _permutations<T>::snk_h_step(tuple_of<T>& out)
                         }
                         snk_h_comp_542_33.append(item_8);  SNK_LEAVE_PASS();
                     }
-                            SNK_LEAVE_PASS();
                     out = itertools::_as_tuple<T>(tuple_of<T>::of(py::spread(snk_h_comp_542_33)));
                             SNK_KEEP(out);
                     state = 2;
@@ -1328,19 +1298,9 @@ template <class T> void _permutations<T>::trace_fields(py::Tracer& t) const
     py::trace(t, this->item_2);
     py::trace(t, this->item_5);
     py::trace(t, this->item_6);
-    py::trace(t, this->snk_h_v_k_542_33_from_1);
-    py::trace(t, this->snk_h_v_k_542_33_to_1);
-    py::trace(t, this->snk_h_v_k_542_33_a_1);
-    py::trace(t, this->snk_h_v_k_542_33_b_1);
-    py::trace(t, this->snk_h_v_k_542_33_cut_1);
     py::trace(t, this->item_7);
     py::trace(t, this->item_8);
     py::trace(t, this->item_3);
-    py::trace(t, this->k_from_1);
-    py::trace(t, this->k_to_1);
-    py::trace(t, this->k_a_1);
-    py::trace(t, this->k_b_1);
-    py::trace(t, this->k_cut_1);
     py::trace(t, this->item_4);
 }
 

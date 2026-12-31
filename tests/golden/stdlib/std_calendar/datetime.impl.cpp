@@ -3641,8 +3641,7 @@ str _strftime(str format, Int year, Int month, Int day, Int hour, Int minute, In
     SNK_LIB_DEF_RECURSIVE(str);
     SNK_ROOTS(format, year, month, day, hour, minute, second, (Int) ordinal, (Int) yday,
             (py::shadow::ErasedWide) held, (list<str>) out_, (str) flag, (Int) width, (str) tmp_4,
-            (str) text, (str) tmp_5, (str) tmp_6, (Int) k_from_1, (Int) k_to_1,
-            (py::RangeLoop<true>) k_range_1, (Int) k_big_1);
+            (str) text, (str) tmp_5, (str) tmp_6);
 
     Int ordinal = ::snk::datetime::_ymd2ord(year, month, day);
             SNK_KEEP(ordinal); SNK_CHECK_GC(373);
@@ -3905,27 +3904,11 @@ str _strftime(str format, Int year, Int month, Int day, Int hour, Int minute, In
         if (upper) {
             // L507: for k in range(done, len(out)):
             //           out[k] = out[k].upper()
-            Int k_from_1 = Int(done);
-            Int k_to_1 = py::len(out_);
-            std::int64_t k_a_1 = 0;
-            std::int64_t k_b_1 = 0;
-            bool k_cut_1 = false;
-            py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-                    SNK_KEEP(k_from_1, k_to_1);
-            if (k_cut_1) {
-                py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
-                        SNK_KEEP(k_range_1);
-                Int k_big_1;  SNK_KEEP(k_big_1);
-                for (; k_range_1.next(k_big_1); ) {
-                            SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1); SNK_GC_POLL(507);
-                    out_.set_unchecked(k_big_1.value(), out_.unchecked(k_big_1.value()).upper());
-                }
-            } else {
-                for (std::int64_t k = k_a_1; k < k_b_1; ) {  SNK_GC_POLL(507);
-                    const std::int64_t k_end_1 = py::range_block_end(k, k_b_1, 1);
-                    for (; k < k_end_1; k++) {  SNK_GC();
-                        out_.set_unchecked(k, out_.unchecked(k).upper());
-                    }
+            std::int64_t k_stop_1 = py::len(out_).value();
+            for (std::int64_t k = done; k < k_stop_1; ) {  SNK_GC_POLL(507);
+                const std::int64_t k_end_1 = py::range_block_end(k, k_stop_1, 1);
+                for (; k < k_end_1; k++) {  SNK_GC();
+                    out_.set_unchecked(k, out_.unchecked(k).upper());
                 }
             }
         }

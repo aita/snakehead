@@ -295,62 +295,26 @@ str quote_from_bytes(bytes bs, str safe)
     //              out.append(c)
     //          else:
     //              out.append("%" + _HEX[b >> 4] + _HEX[b & 15])
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(bs);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS_IN(py::ctx(), bs, safe, out_, i_from_1, i_to_1,
-                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Int) b, (str) c, (str) item_1,
-                    (str) item_2, (str) item_3, (str) item_4);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1);
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
-            Int b = bs.unchecked(i_big_1.value());  SNK_KEEP(b);
-            str c = py::chr(b);  SNK_KEEP(c); SNK_CHECK(83);
-            if (b < 128 &&
-                    (
-                    py::text_has(
-                    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_.-~", c) ||
-                    safe.contains(c))) {
-                out_.append(c);
-            } else {
-                // L87: out.append("%" + _HEX[b >> 4] + _HEX[b & 15])
-                str item_1{};
-                SNK_REQUIRE(str("0123456789ABCDEF").item(py::rshift64(b.value(), 4), item_1), 87);
-                        SNK_KEEP(item_1);
-                str item_2{};
-                SNK_REQUIRE(str("0123456789ABCDEF").item(b.value() & 15, item_2), 87);
-                        SNK_KEEP(item_2);
-                out_.append(py::format("%", item_1, item_2));  SNK_DROP(item_1, item_2);
-            }
-                    SNK_DROP(c);
+    std::int64_t i_stop_1 = py::len(bs).value();
+            SNK_ROOTS_IN(py::ctx(), bs, safe, out_, (Int) b, (str) c, (str) item_1, (str) item_2);
+    for (std::int64_t i = 0; i < i_stop_1; i++) {
+        Int b = bs.unchecked(i);  SNK_KEEP(b);
+        str c = py::chr(b);  SNK_KEEP(c); SNK_CHECK(83);
+        if (b < 128 &&
+                (py::text_has("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_.-~",
+                c) || safe.contains(c))) {
+            out_.append(c);
+        } else {
+            // L87: out.append("%" + _HEX[b >> 4] + _HEX[b & 15])
+            str item_1{};
+            SNK_REQUIRE(str("0123456789ABCDEF").item(py::rshift64(b.value(), 4), item_1), 87);
+                    SNK_KEEP(item_1);
+            str item_2{};
+            SNK_REQUIRE(str("0123456789ABCDEF").item(b.value() & 15, item_2), 87);
+                    SNK_KEEP(item_2);
+            out_.append(py::format("%", item_1, item_2));  SNK_DROP(item_1, item_2);
         }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            Int b = bs.unchecked(i);  SNK_KEEP(b);
-            str c = py::chr(b);  SNK_KEEP(c); SNK_CHECK(83);
-            if (b < 128 &&
-                    (
-                    py::text_has(
-                    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_.-~", c) ||
-                    safe.contains(c))) {
-                out_.append(c);
-            } else {
-                // L87: out.append("%" + _HEX[b >> 4] + _HEX[b & 15])
-                str item_3{};
-                SNK_REQUIRE(str("0123456789ABCDEF").item(py::rshift64(b.value(), 4), item_3), 87);
-                        SNK_KEEP(item_3);
-                str item_4{};
-                SNK_REQUIRE(str("0123456789ABCDEF").item(b.value() & 15, item_4), 87);
-                        SNK_KEEP(item_4);
-                out_.append(py::format("%", item_3, item_4));  SNK_DROP(item_3, item_4);
-            }
-                    SNK_DROP(c);
-        }
+                SNK_DROP(c);
     }
             SNK_DROP(bs, safe);
     return str("").join(out_);

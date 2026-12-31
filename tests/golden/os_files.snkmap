@@ -2471,129 +2471,129 @@ l 2280 2281
 2282 226 try:
 2297 258 def scandir(path: StrPath | None = None) -> ScandirIterator:
 2302 267 p = "." if path is None else fspath(path)
-2316 268 kinds, names = _entries(p)
-2319 269 return ScandirIterator([DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
-2354 369 def unlink(path: StrPath) -> None:
-2358 371 p = fspath(path)
-2360 372 r = lib.sys_unlink(encode_path(p))
-2366 373 if r < 0:
-2368 374 raise path_error(r, p)
-2375 382 def rename(src: StrPath, dst: StrPath) -> None:
-2382 384 a = fspath(src)
-2383 385 b = fspath(dst)
-2385 386 r = lib.sys_rename(encode_path(a), encode_path(b), 0)
-2391 387 if r < 0:
-2393 388 raise two_path_error(r, a, b)
-2401 391 def replace(src: StrPath, dst: StrPath) -> None:
-2408 393 a = fspath(src)
-2409 394 b = fspath(dst)
-2411 395 r = lib.sys_rename(encode_path(a), encode_path(b), 1)
-2417 396 if r < 0:
-2419 397 raise two_path_error(r, a, b)
-2427 422 def link(src: StrPath, dst: StrPath) -> None:
-2434 424 a = fspath(src)
-2435 425 b = fspath(dst)
-2437 426 r = lib.sys_link(encode_path(a), encode_path(b))
-2443 427 if r < 0:
-2445 428 raise two_path_error(r, a, b)
-2453 447 def chmod(path: StrPath, mode: int) -> None:
-2458 449 p = fspath(path)
-2460 450 r = lib.sys_chmod(encode_path(p), mode)
-2466 451 if r < 0:
-2468 452 raise path_error(r, p)
-2475 455 def access(path: StrPath, mode: int) -> bool:
-2480 457 return lib.sys_access(encode_path(fspath(path)), mode) != 0
-2500 460 def utime(path: StrPath, times: tuple[float, float] | None = None, *, ns: tuple[int, int] | None = None) -> None:
-2508 471 p = fspath(path)
-2509 472 if times is not None and ns is not None:
-2511 473 raise ValueError("utime: you may specify either 'times' or 'ns' but not both")
-2515 474 if ns is not None:
-2517 475 r = lib.sys_utime(encode_path(p), ns[0], ns[1], 0)
-2523 476 elif times is not None:
-2526 477 r = lib.sys_utime(encode_path(p), _nanoseconds(times[0]), _nanoseconds(times[1]), 0)
-2538 479 r = lib.sys_utime(encode_path(p), 0, 0, 1)
-2546 480 if r < 0:
-2548 481 raise path_error(r, p)
-2558 484 def _nanoseconds(seconds: float) -> int:
-2562 485 whole = int(seconds // 1.0)
-2564 486 return whole * 1000000000 + int((seconds - float(whole)) * 1e9)
-2579 492 def fstat(fd: int) -> stat_result:
-2584 498 return stat(fd)
-2593 514 def close(fd: int) -> None:
-2597 516 r = lib.sys_close(fd)
-2599 517 if r < 0:
-2601 518 raise os_error(r)
-2608 521 def read(fd: int, length: int, /) -> bytes:
-2612 523 waits = lib.sys_check(fd)
-2614 524 n = lib.sys_read(fd, length, 1 if waits > 0 else 0)
-2617 525 while n == EINTR:
-2618 526 check_signals()
-2619 527 n = lib.sys_read(fd, length, 1 if waits > 0 else 0)
-2624 528 if n < 0:
-2626 529 raise os_error(n)
-2630 530 return taken(n)
-2636 533 def write(fd: int, data: bytes, /) -> int:
-2642 535 n = lib.sys_write_fd(fd, data, len(data))
-2646 536 while n == EINTR:
-2647 537 check_signals()
-2649 538 n = lib.sys_write_fd(fd, data, len(data))
-2655 539 if n < 0:
-2657 540 raise os_error(n)
-2660 541 if n < len(data):
-2661 542 check_signals()   # (interrupted after some of them)
-2663 543 return n
-2671 579 def lseek(fd: int, position: int, whence: int, /) -> int:
-2675 584 r = lib.sys_seek(fd, position, whence)
-2678 585 if r < 0:
-2680 586 raise os_error(r)
-2683 587 return r
-2688 590 def fsync(fd: int) -> None:
-2692 592 r = lib.sys_fsync(fd)
-2694 593 if r < 0:
-2696 594 raise os_error(r)
-2703 597 def ftruncate(fd: int, length: int, /) -> None:
-2707 599 r = lib.sys_truncate(fd, length)
-2709 600 if r < 0:
-2711 601 raise os_error(r)
-2718 609 def dup(fd: int, /) -> int:
-2722 611 r = lib.sys_dup(fd)
-2724 612 if r < 0:
-2726 613 raise os_error(r)
-2729 614 return r
-2737 617 def pipe() -> tuple[int, int]:
-2741 623 r = lib.sys_pipe()
-2743 624 if r < 0:
-2745 625 raise os_error(r)
-2748 626 return r >> 32, r & 0xFFFFFFFF
-2755 632 def getenv(key: str, default: str | None = None) -> str | None:
-2757 636 return environ.get(key, default)
-2762 664 def urandom(size: int, /) -> bytes:
-2766 666 if size < 0:
-2768 667 raise ValueError("negative argument not allowed")
-2772 668 n = lib.sys_random(size)
-2774 669 if n < 0:
-2776 670 raise os_error(n)
-2780 671 return taken(n)
-2786 682 def strerror(code: int, /) -> str:
-2791 684 return taken(lib.sys_strerror(-code)).decode("utf-8", "replace")
-2801 19 from io import open as fdopen
-2806 20 from os import path as path
-2807 32 from snakehead_osbase import environ as environ
-2809 53 name = "nt" if on_windows else "posix"
-2811 54 linesep = "\r\n" if on_windows else "\n"
-2815 66 O_RDONLY = lib.sys_open_flag(0)
-2819 67 O_WRONLY = lib.sys_open_flag(1)
-2823 68 O_RDWR = lib.sys_open_flag(2)
-2827 69 O_APPEND = lib.sys_open_flag(3)
-2831 70 O_CREAT = lib.sys_open_flag(4)
-2835 71 O_EXCL = lib.sys_open_flag(5)
-2839 72 O_TRUNC = lib.sys_open_flag(6)
-2844 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
-2848 74 O_CLOEXEC = lib.sys_open_flag(8)
-2852 75 O_NOFOLLOW = lib.sys_open_flag(9)
-2856 76 O_DIRECTORY = lib.sys_open_flag(10)
-2860 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
-2867 19 from io import open as fdopen
+2314 268 kinds, names = _entries(p)
+2317 269 return ScandirIterator([DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
+2332 369 def unlink(path: StrPath) -> None:
+2336 371 p = fspath(path)
+2338 372 r = lib.sys_unlink(encode_path(p))
+2344 373 if r < 0:
+2346 374 raise path_error(r, p)
+2353 382 def rename(src: StrPath, dst: StrPath) -> None:
+2360 384 a = fspath(src)
+2361 385 b = fspath(dst)
+2363 386 r = lib.sys_rename(encode_path(a), encode_path(b), 0)
+2369 387 if r < 0:
+2371 388 raise two_path_error(r, a, b)
+2379 391 def replace(src: StrPath, dst: StrPath) -> None:
+2386 393 a = fspath(src)
+2387 394 b = fspath(dst)
+2389 395 r = lib.sys_rename(encode_path(a), encode_path(b), 1)
+2395 396 if r < 0:
+2397 397 raise two_path_error(r, a, b)
+2405 422 def link(src: StrPath, dst: StrPath) -> None:
+2412 424 a = fspath(src)
+2413 425 b = fspath(dst)
+2415 426 r = lib.sys_link(encode_path(a), encode_path(b))
+2421 427 if r < 0:
+2423 428 raise two_path_error(r, a, b)
+2431 447 def chmod(path: StrPath, mode: int) -> None:
+2436 449 p = fspath(path)
+2438 450 r = lib.sys_chmod(encode_path(p), mode)
+2444 451 if r < 0:
+2446 452 raise path_error(r, p)
+2453 455 def access(path: StrPath, mode: int) -> bool:
+2458 457 return lib.sys_access(encode_path(fspath(path)), mode) != 0
+2478 460 def utime(path: StrPath, times: tuple[float, float] | None = None, *, ns: tuple[int, int] | None = None) -> None:
+2486 471 p = fspath(path)
+2487 472 if times is not None and ns is not None:
+2489 473 raise ValueError("utime: you may specify either 'times' or 'ns' but not both")
+2493 474 if ns is not None:
+2495 475 r = lib.sys_utime(encode_path(p), ns[0], ns[1], 0)
+2501 476 elif times is not None:
+2504 477 r = lib.sys_utime(encode_path(p), _nanoseconds(times[0]), _nanoseconds(times[1]), 0)
+2516 479 r = lib.sys_utime(encode_path(p), 0, 0, 1)
+2524 480 if r < 0:
+2526 481 raise path_error(r, p)
+2536 484 def _nanoseconds(seconds: float) -> int:
+2540 485 whole = int(seconds // 1.0)
+2542 486 return whole * 1000000000 + int((seconds - float(whole)) * 1e9)
+2557 492 def fstat(fd: int) -> stat_result:
+2562 498 return stat(fd)
+2571 514 def close(fd: int) -> None:
+2575 516 r = lib.sys_close(fd)
+2577 517 if r < 0:
+2579 518 raise os_error(r)
+2586 521 def read(fd: int, length: int, /) -> bytes:
+2590 523 waits = lib.sys_check(fd)
+2592 524 n = lib.sys_read(fd, length, 1 if waits > 0 else 0)
+2595 525 while n == EINTR:
+2596 526 check_signals()
+2597 527 n = lib.sys_read(fd, length, 1 if waits > 0 else 0)
+2602 528 if n < 0:
+2604 529 raise os_error(n)
+2608 530 return taken(n)
+2614 533 def write(fd: int, data: bytes, /) -> int:
+2620 535 n = lib.sys_write_fd(fd, data, len(data))
+2624 536 while n == EINTR:
+2625 537 check_signals()
+2627 538 n = lib.sys_write_fd(fd, data, len(data))
+2633 539 if n < 0:
+2635 540 raise os_error(n)
+2638 541 if n < len(data):
+2639 542 check_signals()   # (interrupted after some of them)
+2641 543 return n
+2649 579 def lseek(fd: int, position: int, whence: int, /) -> int:
+2653 584 r = lib.sys_seek(fd, position, whence)
+2656 585 if r < 0:
+2658 586 raise os_error(r)
+2661 587 return r
+2666 590 def fsync(fd: int) -> None:
+2670 592 r = lib.sys_fsync(fd)
+2672 593 if r < 0:
+2674 594 raise os_error(r)
+2681 597 def ftruncate(fd: int, length: int, /) -> None:
+2685 599 r = lib.sys_truncate(fd, length)
+2687 600 if r < 0:
+2689 601 raise os_error(r)
+2696 609 def dup(fd: int, /) -> int:
+2700 611 r = lib.sys_dup(fd)
+2702 612 if r < 0:
+2704 613 raise os_error(r)
+2707 614 return r
+2715 617 def pipe() -> tuple[int, int]:
+2719 623 r = lib.sys_pipe()
+2721 624 if r < 0:
+2723 625 raise os_error(r)
+2726 626 return r >> 32, r & 0xFFFFFFFF
+2733 632 def getenv(key: str, default: str | None = None) -> str | None:
+2735 636 return environ.get(key, default)
+2740 664 def urandom(size: int, /) -> bytes:
+2744 666 if size < 0:
+2746 667 raise ValueError("negative argument not allowed")
+2750 668 n = lib.sys_random(size)
+2752 669 if n < 0:
+2754 670 raise os_error(n)
+2758 671 return taken(n)
+2764 682 def strerror(code: int, /) -> str:
+2769 684 return taken(lib.sys_strerror(-code)).decode("utf-8", "replace")
+2779 19 from io import open as fdopen
+2784 20 from os import path as path
+2785 32 from snakehead_osbase import environ as environ
+2787 53 name = "nt" if on_windows else "posix"
+2789 54 linesep = "\r\n" if on_windows else "\n"
+2793 66 O_RDONLY = lib.sys_open_flag(0)
+2797 67 O_WRONLY = lib.sys_open_flag(1)
+2801 68 O_RDWR = lib.sys_open_flag(2)
+2805 69 O_APPEND = lib.sys_open_flag(3)
+2809 70 O_CREAT = lib.sys_open_flag(4)
+2813 71 O_EXCL = lib.sys_open_flag(5)
+2817 72 O_TRUNC = lib.sys_open_flag(6)
+2822 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
+2826 74 O_CLOEXEC = lib.sys_open_flag(8)
+2830 75 O_NOFOLLOW = lib.sys_open_flag(9)
+2834 76 O_DIRECTORY = lib.sys_open_flag(10)
+2838 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
+2845 19 from io import open as fdopen
 file stat.cppm ../../stdlib/stat.py
 50 52 def S_IMODE(mode: int, /) -> int:
 52 56 return mode & 0o7777

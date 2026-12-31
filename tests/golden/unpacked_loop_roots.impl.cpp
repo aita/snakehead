@@ -60,13 +60,8 @@ bool nodes::snk_h_step(Node*& out)
         }
         // L115: for i in range(len(xs)):
         //           yield xs[i]
-        i_from_1 = Int(0);
-        i_to_1 = py::len(xs);
-        i_a_1 = 0;
-        i_b_1 = 0;
-        i_cut_1 = false;
-        py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-        for (i = i_a_1; i < i_b_1 || py::range_cut(i_cut_1); i++) {  SNK_GC(); SNK_LEAVE_POLL();
+        i_stop_1 = py::len(xs).value();
+        for (i = 0; i < i_stop_1; i++) {  SNK_GC(); SNK_LEAVE_POLL();
             // L116: yield xs[i]
             item_1 = nullptr;
             SNK_LEAVE_REQUIRE(xs.item(i, item_1), 116);
@@ -74,12 +69,6 @@ bool nodes::snk_h_step(Node*& out)
             state = 1;
             return true;
         case 1:;  SNK_LEAVE_CHECK(116);
-        }
-                SNK_GC();
-        if (py::raised()) {
-            py::tb_here(&fn_, 115);  SNK_GC();
-            state = -1;
-            return py::raised_out(this);
         }
     }
     state = -1;
@@ -964,11 +953,7 @@ void nodes::trace_fields(py::Tracer& t) const
     Generator<Node*, py::NoneType, py::NoneType>::trace_fields(t);
     py::trace(t, this->xs);
     py::trace(t, this->i);
-    py::trace(t, this->i_from_1);
-    py::trace(t, this->i_to_1);
-    py::trace(t, this->i_a_1);
-    py::trace(t, this->i_b_1);
-    py::trace(t, this->i_cut_1);
+    py::trace(t, this->i_stop_1);
     py::trace(t, this->item_1);
 }
 

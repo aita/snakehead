@@ -407,37 +407,16 @@ void MimeTypes::readfp(::snk::io::TextIOBase* fp, bool strict)
         //           if words[i][0] == '#':
         //               del words[i:]
         //               break
-        Int i_from_1 = Int(0);
-        Int i_to_1 = py::len(words);
-        std::int64_t i_a_1 = 0;
-        std::int64_t i_b_1 = 0;
-        bool i_cut_1 = false;
-        py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-        if (i_cut_1) {
-            py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-            Int i_big_1;
-            for (; i_range_1.next(i_big_1); ) {
-                // L490: if words[i][0] == '#':
-                //           del words[i:]
-                //           break
-                char32_t code_1{};
-                SNK_REQUIRE(words.unchecked(i_big_1.value()).code(0, code_1), 490);
-                if (code_1 == U'#') {
-                    words.erase_slice(i_big_1, nullptr);  SNK_CHECK(491);
-                    break;
-                }
-            }
-        } else {
-            for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-                // L490: if words[i][0] == '#':
-                //           del words[i:]
-                //           break
-                char32_t code_2{};
-                SNK_REQUIRE(words.unchecked(i).code(0, code_2), 490);
-                if (code_2 == U'#') {
-                    words.erase_slice(i, nullptr);  SNK_CHECK(491);
-                    break;
-                }
+        std::int64_t i_stop_1 = py::len(words).value();
+        for (std::int64_t i = 0; i < i_stop_1; i++) {
+            // L490: if words[i][0] == '#':
+            //           del words[i:]
+            //           break
+            char32_t code_1{};
+            SNK_REQUIRE(words.unchecked(i).code(0, code_1), 490);
+            if (code_1 == U'#') {
+                words.erase_slice(i, nullptr);  SNK_CHECK(491);
+                break;
             }
         }
         if (py::len(words) == 0) {

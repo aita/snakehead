@@ -128,13 +128,12 @@ void snk_h_top()
                     (bytes) dumps_10, (Any) held46_2, (Any) tmp_48, (bytes) held46_3, (Any) tmp_49,
                     (bytes) dumps_11, (Any) tmp_50, (bytes) dumps_12, (bytes) dumps_13,
                     (Any) tmp_51, (bytes) dumps_14, (Any) tmp_52, (Any) tmp_53, (bytes) dumps_15,
-                    (Int) at_from_1, (Int) at_to_1, (py::RangeLoop<true>) at_range_1, (Int) at_1,
-                    (bytes) tmp_54, (Int) at_2, (bytes) tmp_55, (Int) at_3, (bytes) tmp_56,
-                    (Int) at_4, (bytes) tmp_57, (Int) at_5, (bytes) tmp_58, (Int) at_6,
-                    (bytes) tmp_59, (Int) at_7, (py::shadow::ErasedWide) held_3, (bytes) bad_item_1,
-                    (Int) at_8, (Int) held52, (bytes) bad_1, (Any) held52_2, (Int) at_9,
-                    (Int) print_arg0), ((str) print_arg1, (py::shadow::ErasedWide) held_4,
-                    (bytes) text_item_1, (bytes) text_1, (Any) loads_4, (str) print_arg0_2));
+                    (Int) at_1, (bytes) tmp_54, (Int) at_2, (bytes) tmp_55, (Int) at_3,
+                    (bytes) tmp_56, (Int) at_4, (bytes) tmp_57, (Int) at_5, (bytes) tmp_58,
+                    (Int) at_6, (bytes) tmp_59, (Int) at_7, (py::shadow::ErasedWide) held_3,
+                    (bytes) bad_item_1, (Int) at_8, (Int) held52, (bytes) bad_1, (Any) held52_2,
+                    (Int) at_9, (Int) print_arg0, (str) print_arg1, (py::shadow::ErasedWide) held_4,
+                    (bytes) text_item_1), ((bytes) text_1, (Any) loads_4, (str) print_arg0_2));
     ::snk::datetime::snk_h_init();  SNK_CHECK(5);
     ::snk::pickle::snk_h_init();  SNK_CHECK(6);
     dynamic_pickle_plain::ints = py::stored_global<Any>(py::dyn::unbound());
@@ -473,65 +472,64 @@ void snk_h_top()
             py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))})}),
             Optional<Int>{py::nothing}, true);  SNK_KEEP(dumps_15); SNK_CHECK_GC(48);
     dynamic_pickle_plain::good = py::stored_global<bytes>(dumps_15);  SNK_CHECK(48);
-    Int at_from_1 = Int(0);  SNK_KEEP(at_from_1);
-    Int at_to_1 = py::len(dynamic_pickle_plain::good);  SNK_KEEP(at_to_1);
-    py::RangeLoop<true> at_range_1 = py::RangeLoop<true>(at_from_1, at_to_1, 3);
-            SNK_KEEP(at_range_1); SNK_GC();
-    for (; at_range_1.next(dynamic_pickle_plain::at); ) {
-                SNK_KEEP_MOVED(at_range_1); SNK_GC_POLL(49);
-        dynamic_pickle_plain::snk_h_set_at = true;
-        // L50: for bad in (good[:at], good[:at] + b"\xff" + good[at + 1:], good[:at] + b"0" +
-        //         good[at:], good[:at] + b"(" + good[at:]):
-        //          try:
-        //              print(at, pickle.loads(bad), end=" ")
-        //          except Exception as e:
-        //              print(at, type(e).__name__, e, end=" ")
-        Int at_1 = dynamic_pickle_plain::at;  SNK_KEEP(at_1);
-        bytes tmp_54 = dynamic_pickle_plain::good.slice(0, at_1);  SNK_KEEP(tmp_54);
-        Int at_2 = dynamic_pickle_plain::at;  SNK_KEEP(at_2);
-        bytes tmp_55 = dynamic_pickle_plain::good.slice(0, at_2) + py::bytes_literal<"\377">();
-                SNK_KEEP(tmp_55);
-        Int at_3 = dynamic_pickle_plain::at;  SNK_KEEP(at_3);
-        bytes tmp_56 = tmp_55 + dynamic_pickle_plain::good.slice(at_3.value() + 1,
-                py::int_constant<std::int64_t{9223372036854775807}>());  SNK_KEEP(tmp_56);
-        Int at_4 = dynamic_pickle_plain::at;  SNK_KEEP(at_4);
-        bytes tmp_57 = dynamic_pickle_plain::good.slice(0, at_4) + py::bytes_literal<"0">();
-                SNK_KEEP(tmp_57);
-        Int at_5 = dynamic_pickle_plain::at;  SNK_KEEP(at_5);
-        bytes tmp_58 = tmp_57 + dynamic_pickle_plain::good.slice(at_5,
-                py::int_constant<std::int64_t{9223372036854775807}>());  SNK_KEEP(tmp_58);
-        Int at_6 = dynamic_pickle_plain::at;  SNK_KEEP(at_6);
-        bytes tmp_59 = dynamic_pickle_plain::good.slice(0, at_6) + py::bytes_literal<"(">();
-                SNK_KEEP(tmp_59);
-        Int at_7 = dynamic_pickle_plain::at;  SNK_KEEP(at_7);
-        {
-            auto&& held_3 = list<bytes>{tmp_54, tmp_56, tmp_58,
-                    tmp_59 + dynamic_pickle_plain::good.slice(at_7,
-                    py::int_constant<std::int64_t{9223372036854775807}>())};  SNK_KEEP(held_3);
-            for (bytes bad_item_1 : held_3) {  SNK_KEEP(bad_item_1); SNK_GC();
-                dynamic_pickle_plain::bad = bad_item_1;  SNK_POLL(50);
-                dynamic_pickle_plain::snk_h_set_bad = true;
-                SNK_TRY {
-                    // L52: print(at, pickle.loads(bad), end=" ")
-                    Int at_8 = dynamic_pickle_plain::at;  SNK_KEEP(at_8);
-                    Int held52 = at_8;  SNK_KEEP(held52);
-                    bytes bad_1 = dynamic_pickle_plain::bad;  SNK_KEEP(bad_1);
-                    Any held52_2 = ::snk::pickle::loads(
-                            std::variant<bytearray, bytes>{std::in_place_index<1>, bad_1}, true,
-                            "ASCII", "strict");  SNK_KEEP(held52_2); SNK_CHECK(52);
-                    py::print_in_turn_with(" ", " ", held52, held52_2);  SNK_CHECK(52);
-                } SNK_EXCEPT(Exception, e) {
-                    // L54: print(at, type(e).__name__, e, end=" ")
-                    Int at_9 = dynamic_pickle_plain::at;  SNK_KEEP(at_9);
-                    Int print_arg0 = at_9;  SNK_KEEP(print_arg0);
-                    str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1);
-                    py::print_with(" ", " ", print_arg0, print_arg1, py::own_text_of_exception(e));
-                            SNK_CHECK(54);
-                } SNK_END_TRY
+    std::int64_t at_stop_1 = py::len(dynamic_pickle_plain::good).value();
+    for (std::int64_t at_i_1 = 0; at_i_1 < at_stop_1; ) {  SNK_GC_POLL(49);
+        const std::int64_t at_i_1_end_1 = py::range_block_end(at_i_1, at_stop_1, 3);
+        for (; at_i_1 < at_i_1_end_1; at_i_1 += 3) {  SNK_GC();
+            dynamic_pickle_plain::at = at_i_1;
+            dynamic_pickle_plain::snk_h_set_at = true;
+            // L50: for bad in (good[:at], good[:at] + b"\xff" + good[at + 1:], good[:at] + b"0" +
+            //         good[at:], good[:at] + b"(" + good[at:]):
+            //          try:
+            //              print(at, pickle.loads(bad), end=" ")
+            //          except Exception as e:
+            //              print(at, type(e).__name__, e, end=" ")
+            Int at_1 = dynamic_pickle_plain::at;  SNK_KEEP(at_1);
+            bytes tmp_54 = dynamic_pickle_plain::good.slice(0, at_1);  SNK_KEEP(tmp_54);
+            Int at_2 = dynamic_pickle_plain::at;  SNK_KEEP(at_2);
+            bytes tmp_55 = dynamic_pickle_plain::good.slice(0, at_2) + py::bytes_literal<"\377">();
+                    SNK_KEEP(tmp_55);
+            Int at_3 = dynamic_pickle_plain::at;  SNK_KEEP(at_3);
+            bytes tmp_56 = tmp_55 + dynamic_pickle_plain::good.slice(at_3.value() + 1,
+                    py::int_constant<std::int64_t{9223372036854775807}>());  SNK_KEEP(tmp_56);
+            Int at_4 = dynamic_pickle_plain::at;  SNK_KEEP(at_4);
+            bytes tmp_57 = dynamic_pickle_plain::good.slice(0, at_4) + py::bytes_literal<"0">();
+                    SNK_KEEP(tmp_57);
+            Int at_5 = dynamic_pickle_plain::at;  SNK_KEEP(at_5);
+            bytes tmp_58 = tmp_57 + dynamic_pickle_plain::good.slice(at_5,
+                    py::int_constant<std::int64_t{9223372036854775807}>());  SNK_KEEP(tmp_58);
+            Int at_6 = dynamic_pickle_plain::at;  SNK_KEEP(at_6);
+            bytes tmp_59 = dynamic_pickle_plain::good.slice(0, at_6) + py::bytes_literal<"(">();
+                    SNK_KEEP(tmp_59);
+            Int at_7 = dynamic_pickle_plain::at;  SNK_KEEP(at_7);
+            {
+                auto&& held_3 = list<bytes>{tmp_54, tmp_56, tmp_58,
+                        tmp_59 + dynamic_pickle_plain::good.slice(at_7,
+                        py::int_constant<std::int64_t{9223372036854775807}>())};  SNK_KEEP(held_3);
+                for (bytes bad_item_1 : held_3) {  SNK_KEEP(bad_item_1); SNK_GC();
+                    dynamic_pickle_plain::bad = bad_item_1;  SNK_POLL(50);
+                    dynamic_pickle_plain::snk_h_set_bad = true;
+                    SNK_TRY {
+                        // L52: print(at, pickle.loads(bad), end=" ")
+                        Int at_8 = dynamic_pickle_plain::at;  SNK_KEEP(at_8);
+                        Int held52 = at_8;  SNK_KEEP(held52);
+                        bytes bad_1 = dynamic_pickle_plain::bad;  SNK_KEEP(bad_1);
+                        Any held52_2 = ::snk::pickle::loads(
+                                std::variant<bytearray, bytes>{std::in_place_index<1>, bad_1}, true,
+                                "ASCII", "strict");  SNK_KEEP(held52_2); SNK_CHECK(52);
+                        py::print_in_turn_with(" ", " ", held52, held52_2);  SNK_CHECK(52);
+                    } SNK_EXCEPT(Exception, e) {
+                        // L54: print(at, type(e).__name__, e, end=" ")
+                        Int at_9 = dynamic_pickle_plain::at;  SNK_KEEP(at_9);
+                        Int print_arg0 = at_9;  SNK_KEEP(print_arg0);
+                        str print_arg1 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg1);
+                        py::print_with(" ", " ", print_arg0, print_arg1,
+                                py::own_text_of_exception(e));  SNK_CHECK(54);
+                    } SNK_END_TRY
+                }
             }
         }
     }
-            SNK_GC();
     py::print();  SNK_GC();
     {
         auto&& held_4 = list<bytes>{py::bytes_literal<"\200\004]}.">(),

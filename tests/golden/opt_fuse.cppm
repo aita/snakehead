@@ -70,11 +70,7 @@ struct running final : Generator<Int, py::NoneType, py::NoneType> {
     Int snk_h_max_of_comp_127_17;
     bool snk_h_seen_of_comp_127_17;
     std::int64_t snk_h_len_of_comp_128_14 = 0;
-    Int k_from_1;
-    Int k_to_1;
-    std::int64_t k_a_1;
-    std::int64_t k_b_1;
-    bool k_cut_1;
+    std::int64_t k_stop_1;
     list<Int> snk_h_v_x_126_18_seq_1;
     py::iterator_of<list<Int>> snk_h_v_x_126_18_it_1;
     list<Int> snk_h_v_x_127_17_seq_1;

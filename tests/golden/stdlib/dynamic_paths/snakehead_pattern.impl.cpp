@@ -259,10 +259,9 @@ Piece* _set(str stuff)
                 chunks.erase(k);  SNK_CHECK(74);
             }
         }
-        Int k_from_1 = Int(0);
-        Int k_to_1 = py::len(chunks);
-        py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
-        for (; k_range_1.next(k); ) {
+        std::int64_t k_stop_1 = py::len(chunks).value();
+        for (std::int64_t k_i_2 = 0; k_i_2 < k_stop_1; k_i_2++) {
+            k = k_i_2;
             str chunk = chunks.unchecked(k.value());
             std::int64_t start = (k > 0 ? Int(1) : Int(0)).value();
             std::int64_t end = k < py::small(py::len(chunks).value() - 1)
@@ -308,7 +307,7 @@ bool match_from(list<str> names, Int i, list<Segment*> parts, Int k)
                 return i < py::len(names);
             }
             Int j_from_1 = i;
-            Int j_to_1 = py::len(names);
+            Int j_to_1 = Int(py::len(names).value());
             py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_1, j_to_1, 1);
                     SNK_KEEP(j_range_1);
             {

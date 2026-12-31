@@ -2656,71 +2656,71 @@ l 2256 2262
 l 2263 2264
 2265 226 try:
 2280 258 def scandir(path: StrPath | None = None) -> ScandirIterator:
-2287 267 p = "." if path is None else fspath(path)
-2291 268 kinds, names = _entries(p)
-2294 269 return ScandirIterator([DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
-2327 369 def unlink(path: StrPath) -> None:
-2331 371 p = fspath(path)
-2334 372 r = lib.sys_unlink(encode_path(p))
-2340 373 if r < 0:
-2342 374 raise path_error(r, p)
-2349 382 def rename(src: StrPath, dst: StrPath) -> None:
-2354 384 a = fspath(src)
-2355 385 b = fspath(dst)
-2359 386 r = lib.sys_rename(encode_path(a), encode_path(b), 0)
-2365 387 if r < 0:
-2367 388 raise two_path_error(r, a, b)
-2380 431 def symlink(src: StrPath, dst: StrPath, target_is_directory: bool = False) -> None:
-2385 439 a = fspath(src)
-2386 440 b = fspath(dst)
-2389 441 directory = target_is_directory or (on_windows and path.isdir(path.join(path.dirname(b), a)))
-2412 442 r = lib.sys_symlink(encode_path(a), encode_path(b), 1 if directory else 0)
-2419 443 if r < 0:
-2421 444 raise two_path_error(r, a, b)
-2429 447 def chmod(path: StrPath, mode: int) -> None:
-2433 449 p = fspath(path)
-2436 450 r = lib.sys_chmod(encode_path(p), mode)
-2442 451 if r < 0:
-2444 452 raise path_error(r, p)
-2451 455 def access(path: StrPath, mode: int) -> bool:
-2456 457 return lib.sys_access(encode_path(fspath(path)), mode) != 0
-2475 460 def utime(path: StrPath, times: tuple[float, float] | None = None, *, ns: tuple[int, int] | None = None) -> None:
-2480 471 p = fspath(path)
-2481 472 if times is not None and ns is not None:
-2483 473 raise ValueError("utime: you may specify either 'times' or 'ns' but not both")
-2489 474 if ns is not None:
-2491 475 r = lib.sys_utime(encode_path(p), ns[0], ns[1], 0)
-2497 476 elif times is not None:
-2500 477 r = lib.sys_utime(encode_path(p), _nanoseconds(times[0]), _nanoseconds(times[1]), 0)
-2512 479 r = lib.sys_utime(encode_path(p), 0, 0, 1)
-2520 480 if r < 0:
-2522 481 raise path_error(r, p)
-2532 484 def _nanoseconds(seconds: float) -> int:
-2536 485 whole = int(seconds // 1.0)
-2538 486 return whole * 1000000000 + int((seconds - float(whole)) * 1e9)
-2550 697 def get_terminal_size(fd: int = 1, /) -> terminal_size:
-2554 699 r = lib.sys_terminal(fd)
-2556 700 if r < 0:
-2558 701 raise os_error(r)
-2561 702 return terminal_size((r >> 32, r & 0xFFFFFFFF))
-2567 19 from io import open as fdopen
-2572 20 from os import path as path
-2573 32 from snakehead_osbase import environ as environ
-2575 53 name = "nt" if on_windows else "posix"
-2577 54 linesep = "\r\n" if on_windows else "\n"
-2581 66 O_RDONLY = lib.sys_open_flag(0)
-2585 67 O_WRONLY = lib.sys_open_flag(1)
-2589 68 O_RDWR = lib.sys_open_flag(2)
-2593 69 O_APPEND = lib.sys_open_flag(3)
-2597 70 O_CREAT = lib.sys_open_flag(4)
-2601 71 O_EXCL = lib.sys_open_flag(5)
-2605 72 O_TRUNC = lib.sys_open_flag(6)
-2610 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
-2614 74 O_CLOEXEC = lib.sys_open_flag(8)
-2618 75 O_NOFOLLOW = lib.sys_open_flag(9)
-2622 76 O_DIRECTORY = lib.sys_open_flag(10)
-2626 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
-2633 19 from io import open as fdopen
+2286 267 p = "." if path is None else fspath(path)
+2290 268 kinds, names = _entries(p)
+2293 269 return ScandirIterator([DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
+2307 369 def unlink(path: StrPath) -> None:
+2311 371 p = fspath(path)
+2314 372 r = lib.sys_unlink(encode_path(p))
+2320 373 if r < 0:
+2322 374 raise path_error(r, p)
+2329 382 def rename(src: StrPath, dst: StrPath) -> None:
+2334 384 a = fspath(src)
+2335 385 b = fspath(dst)
+2339 386 r = lib.sys_rename(encode_path(a), encode_path(b), 0)
+2345 387 if r < 0:
+2347 388 raise two_path_error(r, a, b)
+2360 431 def symlink(src: StrPath, dst: StrPath, target_is_directory: bool = False) -> None:
+2365 439 a = fspath(src)
+2366 440 b = fspath(dst)
+2369 441 directory = target_is_directory or (on_windows and path.isdir(path.join(path.dirname(b), a)))
+2392 442 r = lib.sys_symlink(encode_path(a), encode_path(b), 1 if directory else 0)
+2399 443 if r < 0:
+2401 444 raise two_path_error(r, a, b)
+2409 447 def chmod(path: StrPath, mode: int) -> None:
+2413 449 p = fspath(path)
+2416 450 r = lib.sys_chmod(encode_path(p), mode)
+2422 451 if r < 0:
+2424 452 raise path_error(r, p)
+2431 455 def access(path: StrPath, mode: int) -> bool:
+2436 457 return lib.sys_access(encode_path(fspath(path)), mode) != 0
+2455 460 def utime(path: StrPath, times: tuple[float, float] | None = None, *, ns: tuple[int, int] | None = None) -> None:
+2460 471 p = fspath(path)
+2461 472 if times is not None and ns is not None:
+2463 473 raise ValueError("utime: you may specify either 'times' or 'ns' but not both")
+2469 474 if ns is not None:
+2471 475 r = lib.sys_utime(encode_path(p), ns[0], ns[1], 0)
+2477 476 elif times is not None:
+2480 477 r = lib.sys_utime(encode_path(p), _nanoseconds(times[0]), _nanoseconds(times[1]), 0)
+2492 479 r = lib.sys_utime(encode_path(p), 0, 0, 1)
+2500 480 if r < 0:
+2502 481 raise path_error(r, p)
+2512 484 def _nanoseconds(seconds: float) -> int:
+2516 485 whole = int(seconds // 1.0)
+2518 486 return whole * 1000000000 + int((seconds - float(whole)) * 1e9)
+2530 697 def get_terminal_size(fd: int = 1, /) -> terminal_size:
+2534 699 r = lib.sys_terminal(fd)
+2536 700 if r < 0:
+2538 701 raise os_error(r)
+2541 702 return terminal_size((r >> 32, r & 0xFFFFFFFF))
+2547 19 from io import open as fdopen
+2552 20 from os import path as path
+2553 32 from snakehead_osbase import environ as environ
+2555 53 name = "nt" if on_windows else "posix"
+2557 54 linesep = "\r\n" if on_windows else "\n"
+2561 66 O_RDONLY = lib.sys_open_flag(0)
+2565 67 O_WRONLY = lib.sys_open_flag(1)
+2569 68 O_RDWR = lib.sys_open_flag(2)
+2573 69 O_APPEND = lib.sys_open_flag(3)
+2577 70 O_CREAT = lib.sys_open_flag(4)
+2581 71 O_EXCL = lib.sys_open_flag(5)
+2585 72 O_TRUNC = lib.sys_open_flag(6)
+2590 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
+2594 74 O_CLOEXEC = lib.sys_open_flag(8)
+2598 75 O_NOFOLLOW = lib.sys_open_flag(9)
+2602 76 O_DIRECTORY = lib.sys_open_flag(10)
+2606 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
+2613 19 from io import open as fdopen
 file snakehead_pattern.cppm ../../stdlib/snakehead_pattern.py
 38 22 class Piece:
 58 88 class Pattern:
@@ -2831,24 +2831,24 @@ file snakehead_pattern.impl.cpp ../../stdlib/snakehead_pattern.py
 239 73 chunks[k - 1] = chunks[k - 1][:-1] + chunks[k][1:]
 243 74 del chunks[k]
 246 75 for k in range(len(chunks)):
-250 76 chunk = chunks[k]
-251 77 start = 1 if k > 0 else 0
-252 78 end = len(chunk) - 1 if k < len(chunks) - 1 else len(chunk)
-254 79 if start < end:
-255 80 chars += chunk[start:end]
-257 81 if k > 0:
-259 82 ranges.append((chunks[k - 1][-1], chunk[0]))
-267 83 if not chars and not ranges:
-268 84 return Piece(ANY if negated else NEVER, "", ranges)
-271 85 return Piece(NOT if negated else SET, chars, ranges)
-280 14 ANY = 0       # ?
-283 15 STAR = 1      # *
-284 16 LITERAL = 2   # a character
-285 17 SET = 3       # [seq]
-286 18 NOT = 4       # [!seq]
-287 19 NEVER = 5     # [seq] with nothing in it, as [b-a]
-289 200 SPECIAL = "()[]{}?*+-|^$\\.&~# \t\n\r\v\f"
-294 14 ANY = 0       # ?
+249 76 chunk = chunks[k]
+250 77 start = 1 if k > 0 else 0
+251 78 end = len(chunk) - 1 if k < len(chunks) - 1 else len(chunk)
+253 79 if start < end:
+254 80 chars += chunk[start:end]
+256 81 if k > 0:
+258 82 ranges.append((chunks[k - 1][-1], chunk[0]))
+266 83 if not chars and not ranges:
+267 84 return Piece(ANY if negated else NEVER, "", ranges)
+270 85 return Piece(NOT if negated else SET, chars, ranges)
+279 14 ANY = 0       # ?
+282 15 STAR = 1      # *
+283 16 LITERAL = 2   # a character
+284 17 SET = 3       # [seq]
+285 18 NOT = 4       # [!seq]
+286 19 NEVER = 5     # [seq] with nothing in it, as [b-a]
+288 200 SPECIAL = "()[]{}?*+-|^$\\.&~# \t\n\r\v\f"
+293 14 ANY = 0       # ?
 file fnmatch.cppm ../../stdlib/fnmatch.py
 file fnmatch.impl.cpp ../../stdlib/fnmatch.py
 37 24 def _normcase(s: str) -> str:

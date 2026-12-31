@@ -22,14 +22,14 @@ f 35 44 9 two
 f 48 147 13 pieces
 150 23 def main() -> None:
 154 24 names = ["a", "b"]
-162 25 for s in names:
-165 26 for i in range(len(names)):
-171 27 print(f"{s}/{i} {two([1])}")
-178 28 for j in range(i, len(s) + 1):
-193 29 print(f"{i}{j}", one(j), f"{j} {one(i)} {i}", [f"{k}:{one(k)}" for k in range(j)])
-257 30 print(pieces(names, 3))
-259 31 for i in range(2**64, 2**64 + 2):
-271 32 print(f"{i} {one(i)}")
-f 151 277 23 main
-280 35 main()
-f 281 285 1 <module>
+159 25 for s in names:
+162 26 for i in range(len(names)):
+168 27 print(f"{s}/{i} {two([1])}")
+175 28 for j in range(i, len(s) + 1):
+181 29 print(f"{i}{j}", one(j), f"{j} {one(i)} {i}", [f"{k}:{one(k)}" for k in range(j)])
+208 30 print(pieces(names, 3))
+210 31 for i in range(2**64, 2**64 + 2):
+222 32 print(f"{i} {one(i)}")
+f 151 228 23 main
+231 35 main()
+f 232 236 1 <module>

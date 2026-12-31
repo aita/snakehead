@@ -506,35 +506,15 @@ Int shrinking()
     // L199: for i in range(len(xs)):
     //           total += xs[i]
     //           take_last(xs)
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(xs);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(xs, total, i_from_1, i_to_1, i_range_1);
-        Int i_big_1;  SNK_ROOTS(xs, total, i_range_1, i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(199);
+    std::int64_t i_stop_1 = py::len(xs).value();  SNK_ROOTS(xs, total);
+    for (std::int64_t i = 0; i < i_stop_1; ) {  SNK_GC_POLL(199);
+        const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1, 1);
+        for (; i < i_end_1; i++) {  SNK_GC();
             // L200: total += xs[i]
             Int item_1{};
-            SNK_REQUIRE(xs.item(i_big_1, item_1), 200);
+            SNK_REQUIRE(xs.item(i, item_1), 200);
             total = py::own::add<1>(total, item_1);  SNK_KEEP(total);
             py::host_call(tree::take_last, xs);  SNK_CHECK(201);
-        }
-                SNK_DROP(xs); SNK_GC();
-    } else {  SNK_ROOTS(xs, total);
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(199);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC();
-                // L200: total += xs[i]
-                Int item_2{};
-                SNK_REQUIRE(xs.item(i, item_2), 200);
-                total = py::own::add<1>(total, item_2);  SNK_KEEP(total);
-                py::host_call(tree::take_last, xs);  SNK_CHECK(201);
-            }
         }
     }
     return total;

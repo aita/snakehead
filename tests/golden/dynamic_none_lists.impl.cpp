@@ -185,33 +185,15 @@ std::pair<Int, Int> Cells::fill()
     SNK_DEF("fill", 36, std::pair<Int, Int>);
 
     // L37: for i in range(len(self.cells)): self.cells[i] = i * 2
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(this->cells);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(this, i_from_1, i_to_1, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_GC_WITH(this, i_from_1, i_to_1, i_range_1, i_big_1); SNK_POLL(37);
-            this->cells.set_unchecked(i_big_1.value(),
-                    Optional<Int>{py::some, i_big_1.value() * 2});
-        }
-                SNK_GC_WITH(this, i_from_1, i_to_1);
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {
-                    SNK_GC_WITH(this, i_from_1, i_to_1); SNK_POLL(37);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(this, i_from_1, i_to_1);
-                this->cells.set_unchecked(i, Optional<Int>{py::some, i * 2});
-            }
+    std::int64_t i_stop_1 = py::len(this->cells).value();
+    for (std::int64_t i = 0; i < i_stop_1; ) {  SNK_GC_WITH(this); SNK_POLL(37);
+        const std::int64_t i_end_1 = py::range_block_end(i, i_stop_1, 1);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(this);
+            this->cells.set_unchecked(i, Optional<Int>{py::some, i * 2});
         }
     }
-            SNK_ROOTS(this, i_from_1, i_to_1, (list<Int>) snk_u, (Int) tmp_1,
-                    (Optional<Int>) item_1, (Optional<Int>) part_none_left, (Optional<Int>) item_2,
+            SNK_ROOTS(this, (list<Int>) snk_u, (Int) tmp_1, (Optional<Int>) item_1,
+                    (Optional<Int>) part_none_left, (Optional<Int>) item_2,
                     (Optional<Int>) part_none_right, (Int) value_1);
     this->rows = py::stored<Optional<dict<str, list<Int>>>>(this,
             Optional<dict<str, list<Int>>>{py::some, dict<str, list<Int>>()});  SNK_GC();

@@ -409,11 +409,7 @@ struct indexed final : Generator<Int, py::NoneType, py::NoneType> {
     std::int64_t i = 0;
     std::int64_t last = 0;
     Int j;
-    Int i_from_1;
-    Int i_to_1;
-    std::int64_t i_a_1;
-    std::int64_t i_b_1;
-    bool i_cut_1;
+    std::int64_t i_stop_1;
     Int item_1;
     std::int64_t j_i_1;
 

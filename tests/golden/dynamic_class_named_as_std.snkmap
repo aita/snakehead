@@ -776,729 +776,726 @@ file re._engine.impl.cpp ../../stdlib/re/_engine.py
 1406 746 return None
 1408 747 one = node.sub
 1413 748 for c in range(128 if istext else 256):
-1427 749 if one.table[c] != 0 if one.op == _SET else one.arg == c:
-1439 750 if node.arg == c or (node.arg == -2 and node.table[c] != 0) or node.arg == -1:
-1453 751 return None
-1463 749 if one.table[c] != 0 if one.op == _SET else one.arg == c:
-1475 750 if node.arg == c or (node.arg == -2 and node.table[c] != 0) or node.arg == -1:
-1489 751 return None
-1494 752 return node
-1499 755 def _after_run(st: State, node: _Node, ptr: i64) -> i64:
-1503 757 text = st.text
-1504 758 stop = _count(st, node.sub, ptr, i64(_NO_LIMIT))
-1506 759 at = ptr
-1507 760 while at < stop and _load(text, at) < 128:
-1508 761 at += 1
-1510 762 if at < stop and st.program.istext:   # (what its characters above ASCII may start is not known)
-1511 763 stop = ptr
-1513 764 if stop > ptr:
-1514 765 return stop
-1516 766 return _after(text, ptr) if st.program.istext else ptr + 1
-1521 769 def _mark_alternative(alt: _Node) -> None:
-1526 770 alt.arg = i64(-1)
-1527 771 node = alt.nxt
-1528 772 while node.op == _MARK:
-1529 773 node = node.nxt
-1531 774 if node.op == _BYTE or node.op == _TEXT:
-1532 775 alt.arg = node.arg
-1533 776 return
-1536 777 first = _First()
-1537 778 first.add(node)
-1538 779 if first.known:
-1539 780 alt.table = bytes(first.table)
-1540 781 alt.arg = i64(-2)
-1545 884 def _save_marks(st: State, lastmark: i64) -> None:
-1551 885 for i in range(int(lastmark) + 1):
-1562 886 st.saved.append(st.marks[i])
-1579 889 def _restore_marks(st: State, lastmark: i64) -> None:
-1583 890 n = int(lastmark) + 1
-1584 891 at = len(st.saved) - n
-1587 892 for i in range(n):
-1598 893 st.marks[i] = st.saved[at + i]
-1613 896 def _drop_marks(st: State, lastmark: i64) -> None:
-1619 897 for _ in range(int(lastmark) + 1):
-1629 898 st.saved.pop()
-1639 901 def _is_word(st: State, at: i64, category: i64) -> bool:
-1641 902 c = _load(st.text, at)
-1642 903 if c >= 128 and st.program.istext:
-1643 904 c = _code_at(st.text, at)
-1645 905 return _in_category(category, c)
-1650 908 def _at(st: State, ptr: i64, at: i64) -> bool:
-1652 910 if at == AT_BEGINNING or at == AT_BEGINNING_STRING:
-1654 911 return ptr == st.begin
-1656 912 if at == AT_BEGINNING_LINE:
-1657 913 return ptr == st.begin or _load(st.text, ptr - 1) == 10
-1660 914 if at == AT_END:
-1661 915 return ptr == st.end or (st.end - ptr == 1 and _load(st.text, ptr) == 10)
-1664 916 if at == AT_END_LINE:
-1665 917 return ptr == st.end or _load(st.text, ptr) == 10
-1667 918 if at == AT_END_STRING:
-1668 919 return ptr == st.end
-1671 920 if at == AT_BOUNDARY or at == AT_NON_BOUNDARY:
-1672 921 category = i64(CATEGORY_WORD)
-1673 922 elif at == AT_LOC_BOUNDARY or at == AT_LOC_NON_BOUNDARY:
-1675 923 category = i64(CATEGORY_LOC_WORD)
-1677 925 category = i64(CATEGORY_UNI_WORD)
-1679 926 before = False
-1680 927 if ptr > st.begin:
-1681 928 before = _is_word(st, _before(st.text, ptr) if st.program.istext else ptr - 1, category)
-1684 929 here = ptr < st.end and _is_word(st, ptr, category)
-1685 930 boundary = at == AT_BOUNDARY or at == AT_LOC_BOUNDARY or at == AT_UNI_BOUNDARY
-1688 931 return (before != here) == boundary
-1693 934 def _one(st: State, node: _Node, ptr: i64) -> i64:
-1697 936 c = _load(st.text, ptr)
-1698 937 if node.op == _BYTE:
-1699 938 return ptr + 1 if c == node.arg else i64(-1)
-1702 939 if node.op == _SET:
-1703 940 if _flag(node.table, c):
-1704 941 return ptr + 1
-1706 942 if c < 128 or node.high == _HIGH_NONE:
-1707 943 return i64(-1)
-1711 944 if node.high == _HIGH_ASK and not _in_set(node, _code_at(st.text, ptr)):
-1715 945 return i64(-1)
-1718 946 return _after(st.text, ptr)
-1721 948 return _after(st.text, ptr) if c >= 128 and st.program.istext else ptr + 1
-1727 951 def _is_at(st: State, node: _Node, ptr: i64) -> bool:
-1731 953 if node.op == _TEXT:
-1732 954 return _has_at(st.text, ptr, st.end, node.text)
-1735 955 return ptr < st.end and _one(st, node, ptr) >= 0
-1745 958 def _count(st: State, node: _Node, ptr: i64, most: i64) -> i64:
-1749 960 text = st.text
-1750 961 end = st.end
-1751 962 if node.op == _BYTE:
-1752 963 if most < end - ptr:
-1753 964 end = ptr + most
-1755 965 byte = node.arg
-1756 966 while ptr < end and _load(text, ptr) == byte:
-1757 967 ptr += 1
-1759 968 return ptr
-1761 969 if node.op == _SET:
-1762 970 if most >= end - ptr:
-1763 972 table = node.wide if node.high == _HIGH_ALL else node.table
-1764 973 while True:
-1765 974 ptr = _span(text, ptr, end, table)
-1766 975 if node.high != _HIGH_ASK or ptr >= end or _load(text, ptr) < 128:
-1767 976 return ptr
-1771 977 if not _in_set(node, _code_at(text, ptr)):
-1774 978 return ptr
-1776 979 ptr = _after(text, ptr)
-1780 980 while most > 0 and ptr < end:
-1781 981 to = _span(text, ptr, end if most >= end - ptr else ptr + most, node.table)
-1784 982 most -= to - ptr
-1785 983 ptr = to
-1786 984 if most == 0 or ptr >= end or node.high == _HIGH_NONE or _load(text, ptr) < 128:
-1788 985 return ptr
-1792 986 if node.high == _HIGH_ASK and not _in_set(node, _code_at(text, ptr)):
-1796 987 return ptr
-1799 988 ptr = _after(text, ptr)
-1800 989 most -= 1
-1802 990 return ptr
-1804 992 if most >= end - ptr:
-1805 993 return end
-1807 994 if not st.program.istext:
-1808 995 return ptr + most
-1811 996 while most > 0 and ptr < end:
-1812 997 ptr = _after(text, ptr)
-1813 998 most -= 1
-1815 999 return ptr
-1820 1002 def _forward(st: State, ptr: i64, stop: i64, n: i64) -> i64:
-1822 1004 if not st.program.istext:
-1823 1005 return ptr + n if n <= stop - ptr else i64(-1)
-1827 1006 while n > 0:
-1828 1007 if ptr >= stop:
-1829 1008 return i64(-1)
-1831 1009 ptr = _after(st.text, ptr)
-1832 1010 n -= 1
-1834 1011 return ptr
-1839 1014 def _backward(st: State, ptr: i64, n: i64) -> i64:
-1841 1016 if n > ptr - st.begin:
-1842 1017 return i64(-1)
-1844 1018 if not st.program.istext:
-1845 1019 return ptr - n
-1848 1020 while n > 0:
-1849 1021 if ptr <= st.begin:
-1850 1022 return i64(-1)
-1852 1023 ptr = _before(st.text, ptr)
-1853 1024 n -= 1
-1855 1025 return ptr
-1860 1028 def _same_group(st: State, node: _Node, ptr: i64) -> i64:
-1864 1030 group = int(node.arg)
-1865 1031 if node.arg >= st.lastmark:
-1866 1032 return i64(-1)
-1869 1033 p = st.marks[group]
-1873 1034 e = st.marks[group + 1]
-1876 1035 if p < 0 or e < p:
-1877 1036 return i64(-1)
-1879 1037 if node.fold == _FOLD_NONE:
-1880 1038 n = e - p
-1881 1040 if n > 0 and (n > st.end - ptr or not _same_bytes(st.text, ptr, p, n)):
-1883 1041 return i64(-1)
-1885 1042 return ptr + n
-1887 1043 text = st.text
-1888 1044 istext = st.program.istext
-1889 1045 while p < e:
-1890 1046 if ptr >= st.end:
-1891 1047 return i64(-1)
-1893 1048 a = _load(text, ptr)
-1894 1049 b = _load(text, p)
-1895 1050 if istext and a >= 128:
-1896 1051 a = _code_at(text, ptr)
-1898 1052 if istext and b >= 128:
-1899 1053 b = _code_at(text, p)
-1901 1054 if node.fold == _FOLD_UNICODE:
-1902 1055 if _lower_unicode(a) != _lower_unicode(b):
-1903 1056 return i64(-1)
-1905 1057 elif _lower_ascii(a) != _lower_ascii(b):
-1906 1058 return i64(-1)
-1908 1059 ptr = _after(text, ptr) if istext else ptr + 1
-1910 1060 p = _after(text, p) if istext else p + 1
-1913 1061 return ptr
-1918 1064 def _stands(st: State, node: _Node, ptr: i64) -> bool:
-1922 1066 i = _backward(st, ptr, node.arg)
-1924 1067 return (i >= 0 and _is_at(st, node.sub, i)) == (node.op == _ASSERT)
-1934 1070 def _wait(st: State, jump: i64, node: _Node, ptr: i64, toplevel: bool) -> _Frame:
-1936 1072 top = st.top
-1937 1073 free = top.above   # one that was left
-1939 1074 if free is not None:
-1940 1075 f = free
-1942 1077 f = _Frame(node)
-1943 1078 f.below = top
-1944 1079 top.above = f
-1946 1080 st.top = f
-1947 1081 f.jump = jump
-1948 1082 f.node = node
-1949 1083 f.ptr = ptr
-1950 1084 f.toplevel = toplevel
-1951 1085 return f
-1956 1088 def _next_alternative(st: State, node: _Node, i: i64, ptr: i64) -> i64:
-1960 1090 alts = node.alts
-1961 1091 n = i64(len(alts))
-1963 1092 c = _load(st.text, ptr) if ptr < st.end else i64(-1)
-1964 1093 while i < n:
-1966 1094 alt = alts[int(i)]
-1969 1095 if alt.arg == -1 or (c >= 0 and (alt.arg == c or (alt.arg == -2 and _flag(alt.table, c)))):
-1971 1096 return i
-1974 1097 i += 1
-1976 1098 return i64(-1)
-1981 1101 def _match(st: State, node: _Node, toplevel: bool) -> bool:
-1985 1103 text = st.text
-1986 1104 end = st.end
-1987 1105 ptr = st.ptr
-1988 1106 base = st.top
-1989 1107 steps = st.steps
-1991 1108 while True:
-1992 1109 steps += 1
-1993 1110 if steps & 4095 == 0:
-1994 1111 _poll()   # (a loop of a standard module has no check for an interrupt of its own)
-1996 1113 ret = False
-1997 1114 op = node.op
-2002 1115 if op == _BYTE:
-2003 1116 if ptr < end and _load(text, ptr) == node.arg:
-2004 1117 ptr += 1
-2005 1118 node = node.nxt
-2006 1119 continue
-2008 1121 elif op == _SET:
-2009 1122 if ptr < end:
-2010 1123 c = _load(text, ptr)
-2011 1124 if _flag(node.table, c):
-2012 1125 ptr += 1
-2013 1126 node = node.nxt
-2014 1127 continue
-2016 1128 if c >= 128 and node.high != _HIGH_NONE:
-2021 1129 if node.high == _HIGH_ALL or _in_set(node, _code_at(text, ptr)):
-2028 1130 ptr = _after(text, ptr)
-2029 1131 node = node.nxt
-2030 1132 continue
-2034 1134 elif op == _TEXT:
-2035 1135 if _has_at(text, ptr, end, node.text):
-2036 1136 ptr += node.size
-2037 1137 node = node.nxt
-2038 1138 continue
-2040 1140 elif op == _MARK:
-2041 1142 i = node.arg
-2042 1143 if i & 1 != 0:
-2043 1144 st.lastindex = (i >> 1) + 1
-2046 1145 if i > st.lastmark:
-2047 1149 j = st.lastmark + 1
-2049 1150 while j < i:
-2050 1151 st.marks[int(j)] = i64(-1)
-2051 1152 j += 1
-2053 1153 st.lastmark = i
-2055 1154 st.marks[int(i)] = ptr
-2056 1155 node = node.nxt
-2057 1156 continue
-2061 1158 elif op == _REPEAT_ONE:
-2062 1160 if node.lo <= end - ptr:
-2063 1161 start = ptr
-2064 1162 ptr = _count(st, node.sub, start, node.hi)
-2065 1163 floor = start if node.lo == 0 else _forward(st, start, ptr, node.lo)
-2066 1164 if floor >= 0:
-2067 1167 if (node.nxt.op == _SUCCESS and ptr == end and
-2068 1168 not (toplevel and st.must_advance and ptr == st.start)):
-2069 1170 ret = True
-2071 1174 if node.arg >= 0:
-2072 1175 ptr = _rfind_byte(text, floor, ptr if ptr < end else end - 1, node.arg)
-2075 1176 elif node.arg == -2:
-2076 1177 ptr = _back_to(st, node, floor, ptr)
-2078 1178 if ptr >= floor:
-2079 1179 f = _wait(st, i64(_J_REPEAT_ONE), node, ptr, toplevel)
-2081 1180 f.count = floor
-2082 1181 f.lastmark = st.lastmark
-2083 1182 f.lastindex = st.lastindex
-2084 1183 if st.repeat is not None:
-2085 1184 _save_marks(st, st.lastmark)
-2087 1185 node = node.nxt
-2088 1186 continue
-2093 1188 elif op == _SUCCESS:
-2094 1190 ret = not (toplevel and ((st.match_all and ptr != end) or
-2095 1191 (st.must_advance and ptr == st.start)))
-2096 1193 elif op == _BRANCH:
-2097 1195 i = _next_alternative(st, node, i64(0), ptr)
-2099 1196 if i >= 0:
-2100 1197 f = _wait(st, i64(_J_BRANCH), node, ptr, toplevel)
-2101 1198 f.count = i
-2102 1199 f.lastmark = st.lastmark
-2103 1200 f.lastindex = st.lastindex
-2104 1201 if st.repeat is not None:
-2105 1202 _save_marks(st, st.lastmark)
-2108 1203 node = node.alts[int(i)].nxt
-2111 1204 continue
-2113 1206 elif op == _AT:
-2114 1207 if _at(st, ptr, node.arg):
-2115 1208 node = node.nxt
-2116 1209 continue
-2118 1211 elif op == _ALL:
-2119 1212 if ptr < end:
-2120 1213 ptr = _after(text, ptr) if st.program.istext else ptr + 1
-2122 1214 node = node.nxt
-2123 1215 continue
-2128 1217 elif op == _MAX_UNTIL:
-2129 1219 rep = st.repeat
-2130 1220 if rep is None:
-2132 1221 raise RuntimeError("invalid SRE code")
-2135 1222 count = rep.count + 1
-2136 1223 if count < rep.node.lo:
-2137 1225 rep.count = count
-2138 1226 f = _wait(st, i64(_J_MAX_UNTIL_1), node, ptr, toplevel)
-2139 1227 f.rep = rep
-2140 1228 f.count = count
-2141 1229 node = rep.node.sub
-2142 1230 continue
-2144 1231 if (count < rep.node.hi or rep.node.hi == MAXREPEAT) and ptr != rep.last_ptr:
-2147 1234 rep.count = count
-2148 1235 f = _wait(st, i64(_J_MAX_UNTIL_2), node, ptr, toplevel)
-2150 1236 f.rep = rep
-2151 1237 f.count = count
-2152 1238 f.lastmark = st.lastmark
-2153 1239 f.lastindex = st.lastindex
-2154 1240 _save_marks(st, st.lastmark)
-2155 1242 f.last_ptr = rep.last_ptr
-2156 1243 rep.last_ptr = ptr
-2157 1244 node = rep.node.sub
-2158 1245 continue
-2160 1248 st.repeat = rep.prev
-2161 1249 f = _wait(st, i64(_J_MAX_UNTIL_3), node, ptr, toplevel)
-2162 1250 f.rep = rep
-2163 1251 node = node.nxt
-2164 1252 continue
-2165 1254 elif op == _REPEAT:
-2166 1257 rep = _Repeat(node, st.repeat)
-2167 1258 st.repeat = rep
-2168 1259 f = _wait(st, i64(_J_REPEAT), node, ptr, toplevel)
-2169 1260 f.rep = rep
-2170 1261 node = node.nxt
-2171 1262 continue
-2172 1264 elif op == _MIN_REPEAT_ONE:
-2173 1266 if node.lo <= end - ptr:
-2174 1267 if node.lo > 0:
-2175 1269 start = ptr
-2176 1270 ptr = _count(st, node.sub, start, node.lo)
-2177 1271 ptr = _forward(st, start, ptr, node.lo)
-2179 1272 if ptr >= 0:
-2180 1273 if (node.nxt.op == _SUCCESS and
-2181 1274 not (toplevel and ((st.match_all and ptr != end) or
-2182 1275 (st.must_advance and ptr == st.start)))):
-2183 1277 ret = True
-2185 1279 f = _wait(st, i64(_J_MIN_REPEAT_ONE), node, ptr, toplevel)
-2187 1280 f.count = node.lo
-2188 1281 f.lastmark = st.lastmark
-2189 1282 f.lastindex = st.lastindex
-2190 1283 if st.repeat is not None:
-2191 1284 _save_marks(st, st.lastmark)
-2193 1285 node = node.nxt
-2194 1286 continue
-2198 1288 elif op == _POSSESSIVE_REPEAT_ONE:
-2199 1291 if node.lo <= end - ptr:
-2200 1292 start = ptr
-2201 1293 ptr = _count(st, node.sub, start, node.hi)
-2202 1294 if node.lo == 0 or _forward(st, start, ptr, node.lo) >= 0:
-2203 1295 node = node.nxt
-2204 1296 continue
-2207 1298 elif op == _GROUPREF:
-2208 1300 ptr = _same_group(st, node, ptr)
-2209 1301 if ptr >= 0:
-2210 1302 node = node.nxt
-2211 1303 continue
-2213 1305 elif op == _GROUPREF_EXISTS:
-2214 1306 i = i64(1)
-2215 1307 if node.arg < st.lastmark:
-2217 1308 p = st.marks[int(node.arg)]
-2221 1309 e = st.marks[int(node.arg) + 1]
-2224 1310 if p >= 0 and e >= p:
-2225 1311 i = i64(0)
-2229 1312 node = node.alts[int(i)].nxt
-2232 1313 continue
-2233 1315 elif node.lo == 1 and (op == _ASSERT or op == _ASSERT_NOT):
-2237 1316 if _stands(st, node, ptr):
-2239 1317 node = node.nxt
-2240 1318 continue
-2242 1320 elif op == _ASSERT:
-2243 1322 i = _backward(st, ptr, node.arg)
-2244 1323 if i >= 0:
-2245 1324 f = _wait(st, i64(_J_ASSERT), node, ptr, toplevel)
-2246 1325 ptr = i
-2247 1326 toplevel = False
-2248 1327 node = node.sub
-2249 1328 continue
-2251 1330 elif op == _ASSERT_NOT:
-2252 1332 i = _backward(st, ptr, node.arg)
-2253 1333 if i < 0:
-2254 1334 node = node.nxt
-2255 1335 continue
-2257 1336 f = _wait(st, i64(_J_ASSERT_NOT), node, ptr, toplevel)
-2258 1337 f.lastmark = st.lastmark
-2259 1338 f.lastindex = st.lastindex
-2260 1339 if st.repeat is not None:
-2261 1340 _save_marks(st, st.lastmark)
-2263 1341 ptr = i
-2264 1342 toplevel = False
-2265 1343 node = node.sub
-2266 1344 continue
-2267 1346 elif op == _MIN_UNTIL:
-2268 1348 rep = st.repeat
-2269 1349 if rep is None:
-2271 1350 raise RuntimeError("invalid SRE code")
-2274 1351 count = rep.count + 1
-2275 1352 if count < rep.node.lo:
-2276 1354 rep.count = count
-2277 1355 f = _wait(st, i64(_J_MIN_UNTIL_1), node, ptr, toplevel)
-2278 1356 f.rep = rep
-2279 1357 f.count = count
-2280 1358 node = rep.node.sub
-2281 1359 continue
-2283 1361 st.repeat = rep.prev
-2284 1362 f = _wait(st, i64(_J_MIN_UNTIL_2), node, ptr, toplevel)
-2285 1363 f.rep = rep
-2286 1364 f.count = count
-2287 1365 f.lastmark = st.lastmark
-2288 1366 f.lastindex = st.lastindex
-2289 1367 if st.repeat is not None:
-2290 1368 _save_marks(st, st.lastmark)
-2292 1369 node = node.nxt
-2293 1370 continue
-2294 1372 elif op == _ATOMIC_GROUP:
-2295 1373 f = _wait(st, i64(_J_ATOMIC_GROUP), node, ptr, toplevel)
-2296 1374 toplevel = False
-2297 1375 node = node.sub
-2298 1376 continue
-2299 1378 elif op == _POSSESSIVE_REPEAT:
-2300 1380 rep = _Repeat(node, st.repeat)
-2301 1381 st.repeat = rep
-2302 1382 f = _wait(st, i64(_J_POSS_REPEAT_1), node, ptr, toplevel)
-2304 1383 f.rep = rep
-2305 1384 f.count = i64(0)
-2306 1385 toplevel = False
-2307 1386 if node.lo > 0:
-2308 1387 node = node.sub
-2309 1388 continue
-2311 1390 ret = True
-2312 1391 f.count = i64(-1)
-2317 1394 while True:
-2318 1395 f = st.top
-2319 1396 if f is base:
-2320 1397 st.steps = steps
-2321 1398 if ret:
-2322 1399 st.ptr = ptr
-2324 1400 return ret
-2326 1401 st.top = f.below
-2327 1402 jump = f.jump
-2328 1403 toplevel = f.toplevel
-2330 1405 if jump == _J_BRANCH:
-2331 1406 if ret:
-2332 1407 if st.repeat is not None:
-2333 1408 _drop_marks(st, f.lastmark)
-2335 1409 continue
-2337 1410 if st.repeat is not None:
-2338 1411 _restore_marks(st, f.lastmark)
-2340 1412 st.lastmark = f.lastmark
-2341 1413 st.lastindex = f.lastindex
-2342 1414 ptr = f.ptr
-2343 1415 i = _next_alternative(st, f.node, f.count + 1, ptr)
-2346 1416 if i >= 0:
-2347 1417 f.count = i
-2348 1418 st.top = f
-2350 1419 node = f.node.alts[int(i)].nxt
-2353 1420 break
-2355 1421 if st.repeat is not None:
-2356 1422 _drop_marks(st, f.lastmark)
-2358 1424 elif jump == _J_REPEAT_ONE:
-2359 1425 if ret:
-2360 1426 if st.repeat is not None:
-2361 1427 _drop_marks(st, f.lastmark)
-2363 1428 continue
-2365 1429 if st.repeat is not None:
-2366 1430 _restore_marks(st, f.lastmark)
-2368 1431 st.lastmark = f.lastmark
-2369 1432 st.lastindex = f.lastindex
-2370 1433 ptr = f.ptr
-2371 1434 floor = f.count
-2372 1435 node = f.node
-2373 1436 if ptr > floor:
-2374 1437 ptr = _before(text, ptr) if st.program.istext else ptr - 1
-2376 1438 if node.arg >= 0:
-2377 1439 ptr = _rfind_byte(text, floor, ptr, node.arg)
-2378 1440 elif node.arg == -2:
-2379 1441 ptr = _back_to(st, node, floor, ptr)
-2381 1442 if ptr >= floor:
-2382 1443 f.ptr = ptr
-2383 1444 st.top = f
-2384 1445 node = node.nxt
-2385 1446 break
-2388 1447 if st.repeat is not None:
-2389 1448 _drop_marks(st, f.lastmark)
-2391 1450 elif jump == _J_MIN_REPEAT_ONE:
-2392 1451 if ret:
-2393 1452 if st.repeat is not None:
-2394 1453 _drop_marks(st, f.lastmark)
-2396 1454 continue
-2398 1455 if st.repeat is not None:
-2399 1456 _restore_marks(st, f.lastmark)
-2401 1457 st.lastmark = f.lastmark
-2402 1458 st.lastindex = f.lastindex
-2403 1459 ptr = f.ptr
-2404 1460 node = f.node
-2405 1461 if ptr < end and f.count < node.hi:
-2406 1462 ptr = _one(st, node.sub, ptr)
-2407 1463 if ptr >= 0:
-2408 1464 f.count += 1
-2410 1465 f.ptr = ptr
-2411 1466 st.top = f
-2412 1467 node = node.nxt
-2413 1468 break
-2416 1469 if st.repeat is not None:
-2417 1470 _drop_marks(st, f.lastmark)
-2419 1472 elif jump == _J_REPEAT:
-2420 1473 rep = f.rep
-2421 1474 if rep is not None:
-2422 1475 st.repeat = rep.prev
-2424 1477 elif jump == _J_MAX_UNTIL_1 or jump == _J_MIN_UNTIL_1:
-2425 1478 rep = f.rep
-2426 1479 if not ret and rep is not None:
-2427 1480 rep.count = f.count - 1
-2430 1482 elif jump == _J_MAX_UNTIL_2:
-2431 1483 rep = f.rep
-2432 1484 if rep is not None:
-2433 1485 rep.last_ptr = f.last_ptr
-2434 1486 if ret:
-2435 1487 _drop_marks(st, f.lastmark)
-2436 1488 continue
-2438 1489 _restore_marks(st, f.lastmark)
-2439 1490 _drop_marks(st, f.lastmark)
-2440 1491 st.lastmark = f.lastmark
-2441 1492 st.lastindex = f.lastindex
-2442 1493 rep.count = f.count - 1
-2444 1496 ptr = f.ptr
-2445 1497 st.repeat = rep.prev
-2446 1498 f.jump = i64(_J_MAX_UNTIL_3)
-2447 1499 st.top = f
-2448 1500 node = f.node.nxt
-2449 1501 break
-2451 1503 elif jump == _J_MAX_UNTIL_3:
-2452 1504 st.repeat = f.rep   # restore repeat before return
-2453 1506 elif jump == _J_MIN_UNTIL_2:
-2454 1507 rep = f.rep
-2455 1508 if rep is not None:
-2456 1509 repeat_of_tail = st.repeat is not None
-2457 1510 st.repeat = rep   # restore repeat before return
-2458 1511 if ret:
-2459 1512 if repeat_of_tail:
-2460 1513 _drop_marks(st, f.lastmark)
-2462 1514 continue
-2464 1515 if repeat_of_tail:
-2465 1516 _restore_marks(st, f.lastmark)
-2466 1517 _drop_marks(st, f.lastmark)
-2468 1518 st.lastmark = f.lastmark
-2469 1519 st.lastindex = f.lastindex
-2470 1520 ptr = f.ptr
-2471 1521 if ((f.count < rep.node.hi or rep.node.hi == MAXREPEAT) and
-2473 1522 ptr != rep.last_ptr):
-2474 1523 rep.count = f.count
-2475 1525 f.last_ptr = rep.last_ptr
-2476 1526 rep.last_ptr = ptr
-2477 1527 f.jump = i64(_J_MIN_UNTIL_3)
-2478 1528 st.top = f
-2479 1529 node = rep.node.sub
-2480 1530 break
-2483 1532 elif jump == _J_MIN_UNTIL_3:
-2484 1533 rep = f.rep
-2485 1534 if rep is not None:
-2486 1535 rep.last_ptr = f.last_ptr
-2487 1536 if not ret:
-2488 1537 rep.count = f.count - 1
-2492 1539 elif jump == _J_POSS_REPEAT_1 or jump == _J_POSS_REPEAT_2:
-2493 1540 rep = f.rep
-2494 1541 node = f.node
-2495 1542 if rep is not None:
-2496 1543 if jump == _J_POSS_REPEAT_1:
-2497 1544 if not ret:
-2498 1545 st.repeat = rep.prev
-2499 1546 continue
-2501 1547 f.count += 1
-2503 1548 if f.count < node.lo:
-2504 1550 st.top = f
-2505 1551 toplevel = False
-2506 1552 node = node.sub
-2507 1553 break
-2509 1555 f.ptr = i64(-1)
-2510 1556 f.jump = i64(_J_POSS_REPEAT_2)
-2511 1557 elif ret:
-2512 1558 _drop_marks(st, f.lastmark)
-2513 1559 f.count += 1
-2516 1561 _restore_marks(st, f.lastmark)
-2517 1562 _drop_marks(st, f.lastmark)
-2518 1563 st.lastmark = f.lastmark
-2519 1564 st.lastindex = f.lastindex
-2520 1565 ptr = f.ptr
-2522 1568 if ((ret or jump == _J_POSS_REPEAT_1) and
-2523 1569 (f.count < node.hi or node.hi == MAXREPEAT) and ptr != f.ptr):
-2525 1570 f.lastmark = st.lastmark
-2526 1571 f.lastindex = st.lastindex
-2527 1572 _save_marks(st, st.lastmark)
-2528 1573 f.ptr = ptr
-2529 1574 st.top = f
-2530 1575 toplevel = False
-2531 1576 node = node.sub
-2532 1577 break
-2534 1578 st.repeat = rep.prev
-2535 1579 node = node.nxt
-2536 1580 break
-2538 1582 elif jump == _J_ATOMIC_GROUP:
-2539 1583 if ret:
-2540 1584 node = f.node.nxt
-2541 1585 break
-2543 1587 elif jump == _J_ASSERT:
-2544 1588 if ret:
-2545 1589 ptr = f.ptr
-2546 1590 node = f.node.nxt
-2547 1591 break
-2549 1593 elif jump == _J_ASSERT_NOT:
-2550 1594 if ret:
-2551 1595 if st.repeat is not None:
-2552 1596 _drop_marks(st, f.lastmark)
-2554 1597 ret = False
-2555 1598 continue
-2557 1599 if st.repeat is not None:
-2558 1600 _restore_marks(st, f.lastmark)
-2559 1601 _drop_marks(st, f.lastmark)
-2561 1602 st.lastmark = f.lastmark
-2562 1603 st.lastindex = f.lastindex
-2563 1604 ptr = f.ptr
-2564 1605 node = f.node.nxt
-2565 1606 break
-2575 1609 def _search(st: State) -> bool:
-2579 1611 program = st.program
-2580 1612 text = st.text
-2581 1613 end = st.end
-2582 1614 ptr = st.start
-2583 1615 node = program.node
-2584 1616 if ptr > end or program.least > end - ptr:
-2585 1617 return False
-2587 1618 kind = program.search_kind
-2589 1620 if kind == _SEARCH_BYTE or kind == _SEARCH_TEXT:
-2590 1622 st.must_advance = False
-2591 1623 while True:
-2592 1624 if kind == _SEARCH_BYTE:
-2593 1625 ptr = _find_byte(text, ptr, end, program.byte)
-2594 1626 if ptr >= end:
-2595 1627 return False
-2598 1629 ptr = _find_part(text, ptr, end, program.part)
-2599 1630 if ptr < 0:
-2600 1631 return False
-2603 1632 st.start = ptr
-2604 1633 if program.literal:
-2605 1634 st.ptr = ptr + program.size
-2606 1635 return True   # we got all of it
-2608 1636 st.ptr = ptr
-2611 1637 if _match(st, node, False):
-2613 1638 return True
-2615 1639 ptr += 1
-2616 1640 st.reset()
-2620 1642 if kind == _SEARCH_FIRST or kind == _SEARCH_SET:
-2621 1644 st.must_advance = False
-2622 1646 asserts = (node.op == _ASSERT or node.op == _ASSERT_NOT) and node.lo == 1
-2623 1647 while True:
-2624 1648 ptr = _skip(text, ptr, end, program.first)
-2625 1649 if ptr >= end:
-2626 1650 return False
-2631 1651 if asserts and not _stands(st, node, ptr):
-2634 1652 ptr = _after(text, ptr) if program.istext else ptr + 1
-2636 1653 continue
-2650 1654 if (kind == _SEARCH_FIRST or program.set.high != _HIGH_ASK or _load(text, ptr) < 128
-2658 1655 or _in_set(program.set, _code_at(text, ptr))):
-2663 1654 if (kind == _SEARCH_FIRST or program.set.high != _HIGH_ASK or _load(text, ptr) < 128
-2664 1656 st.start = ptr
-2665 1657 st.ptr = ptr
-2668 1658 if _match(st, node, False):
-2670 1659 return True
-2672 1660 st.reset()
-2673 1661 if program.run is not None:
-2675 1662 ptr = _after_run(st, program.run, ptr)
-2679 1663 continue
-2682 1664 ptr = _after(text, ptr) if program.istext else ptr + 1
-2687 1667 st.ptr = ptr
-2690 1668 if _match(st, node, True):
-2692 1669 return True
-2694 1670 st.must_advance = False
-2695 1671 if node.op == _AT and (node.arg == AT_BEGINNING or node.arg == AT_BEGINNING_STRING):
-2697 1672 st.start = end
-2698 1673 st.ptr = end
-2699 1674 return False
-2701 1675 while ptr < end:
-2702 1676 ptr = _after(text, ptr) if program.istext else ptr + 1
-2704 1677 st.reset()
-2705 1678 st.start = ptr
-2706 1679 st.ptr = ptr
-2709 1680 if _match(st, node, False):
-2711 1681 return True
-2714 1682 return False
-g 2958
-2959 1682 return False
-g 2964
-2965 1682 return False
-g 2971
-2972 1682 return False
-g 2975
-2976 1682 return False
-g 2984
-2985 1682 return False
-g 3014
-3015 1682 return False
-g 3017
-3018 1682 return False
-g 3073
-3074 1682 return False
-g 3114
-3115 1682 return False
-g 3171
-3172 1682 return False
-g 3243
-3244 1682 return False
-g 3246
-3247 1682 return False
-g 3249
-3250 1682 return False
-g 3252
-3253 1682 return False
+1418 749 if one.table[c] != 0 if one.op == _SET else one.arg == c:
+1429 750 if node.arg == c or (node.arg == -2 and node.table[c] != 0) or node.arg == -1:
+1443 751 return None
+1447 752 return node
+1452 755 def _after_run(st: State, node: _Node, ptr: i64) -> i64:
+1456 757 text = st.text
+1457 758 stop = _count(st, node.sub, ptr, i64(_NO_LIMIT))
+1459 759 at = ptr
+1460 760 while at < stop and _load(text, at) < 128:
+1461 761 at += 1
+1463 762 if at < stop and st.program.istext:   # (what its characters above ASCII may start is not known)
+1464 763 stop = ptr
+1466 764 if stop > ptr:
+1467 765 return stop
+1469 766 return _after(text, ptr) if st.program.istext else ptr + 1
+1474 769 def _mark_alternative(alt: _Node) -> None:
+1479 770 alt.arg = i64(-1)
+1480 771 node = alt.nxt
+1481 772 while node.op == _MARK:
+1482 773 node = node.nxt
+1484 774 if node.op == _BYTE or node.op == _TEXT:
+1485 775 alt.arg = node.arg
+1486 776 return
+1489 777 first = _First()
+1490 778 first.add(node)
+1491 779 if first.known:
+1492 780 alt.table = bytes(first.table)
+1493 781 alt.arg = i64(-2)
+1498 884 def _save_marks(st: State, lastmark: i64) -> None:
+1504 885 for i in range(int(lastmark) + 1):
+1515 886 st.saved.append(st.marks[i])
+1532 889 def _restore_marks(st: State, lastmark: i64) -> None:
+1536 890 n = int(lastmark) + 1
+1537 891 at = len(st.saved) - n
+1540 892 for i in range(n):
+1551 893 st.marks[i] = st.saved[at + i]
+1566 896 def _drop_marks(st: State, lastmark: i64) -> None:
+1572 897 for _ in range(int(lastmark) + 1):
+1582 898 st.saved.pop()
+1592 901 def _is_word(st: State, at: i64, category: i64) -> bool:
+1594 902 c = _load(st.text, at)
+1595 903 if c >= 128 and st.program.istext:
+1596 904 c = _code_at(st.text, at)
+1598 905 return _in_category(category, c)
+1603 908 def _at(st: State, ptr: i64, at: i64) -> bool:
+1605 910 if at == AT_BEGINNING or at == AT_BEGINNING_STRING:
+1607 911 return ptr == st.begin
+1609 912 if at == AT_BEGINNING_LINE:
+1610 913 return ptr == st.begin or _load(st.text, ptr - 1) == 10
+1613 914 if at == AT_END:
+1614 915 return ptr == st.end or (st.end - ptr == 1 and _load(st.text, ptr) == 10)
+1617 916 if at == AT_END_LINE:
+1618 917 return ptr == st.end or _load(st.text, ptr) == 10
+1620 918 if at == AT_END_STRING:
+1621 919 return ptr == st.end
+1624 920 if at == AT_BOUNDARY or at == AT_NON_BOUNDARY:
+1625 921 category = i64(CATEGORY_WORD)
+1626 922 elif at == AT_LOC_BOUNDARY or at == AT_LOC_NON_BOUNDARY:
+1628 923 category = i64(CATEGORY_LOC_WORD)
+1630 925 category = i64(CATEGORY_UNI_WORD)
+1632 926 before = False
+1633 927 if ptr > st.begin:
+1634 928 before = _is_word(st, _before(st.text, ptr) if st.program.istext else ptr - 1, category)
+1637 929 here = ptr < st.end and _is_word(st, ptr, category)
+1638 930 boundary = at == AT_BOUNDARY or at == AT_LOC_BOUNDARY or at == AT_UNI_BOUNDARY
+1641 931 return (before != here) == boundary
+1646 934 def _one(st: State, node: _Node, ptr: i64) -> i64:
+1650 936 c = _load(st.text, ptr)
+1651 937 if node.op == _BYTE:
+1652 938 return ptr + 1 if c == node.arg else i64(-1)
+1655 939 if node.op == _SET:
+1656 940 if _flag(node.table, c):
+1657 941 return ptr + 1
+1659 942 if c < 128 or node.high == _HIGH_NONE:
+1660 943 return i64(-1)
+1664 944 if node.high == _HIGH_ASK and not _in_set(node, _code_at(st.text, ptr)):
+1668 945 return i64(-1)
+1671 946 return _after(st.text, ptr)
+1674 948 return _after(st.text, ptr) if c >= 128 and st.program.istext else ptr + 1
+1680 951 def _is_at(st: State, node: _Node, ptr: i64) -> bool:
+1684 953 if node.op == _TEXT:
+1685 954 return _has_at(st.text, ptr, st.end, node.text)
+1688 955 return ptr < st.end and _one(st, node, ptr) >= 0
+1698 958 def _count(st: State, node: _Node, ptr: i64, most: i64) -> i64:
+1702 960 text = st.text
+1703 961 end = st.end
+1704 962 if node.op == _BYTE:
+1705 963 if most < end - ptr:
+1706 964 end = ptr + most
+1708 965 byte = node.arg
+1709 966 while ptr < end and _load(text, ptr) == byte:
+1710 967 ptr += 1
+1712 968 return ptr
+1714 969 if node.op == _SET:
+1715 970 if most >= end - ptr:
+1716 972 table = node.wide if node.high == _HIGH_ALL else node.table
+1717 973 while True:
+1718 974 ptr = _span(text, ptr, end, table)
+1719 975 if node.high != _HIGH_ASK or ptr >= end or _load(text, ptr) < 128:
+1720 976 return ptr
+1724 977 if not _in_set(node, _code_at(text, ptr)):
+1727 978 return ptr
+1729 979 ptr = _after(text, ptr)
+1733 980 while most > 0 and ptr < end:
+1734 981 to = _span(text, ptr, end if most >= end - ptr else ptr + most, node.table)
+1737 982 most -= to - ptr
+1738 983 ptr = to
+1739 984 if most == 0 or ptr >= end or node.high == _HIGH_NONE or _load(text, ptr) < 128:
+1741 985 return ptr
+1745 986 if node.high == _HIGH_ASK and not _in_set(node, _code_at(text, ptr)):
+1749 987 return ptr
+1752 988 ptr = _after(text, ptr)
+1753 989 most -= 1
+1755 990 return ptr
+1757 992 if most >= end - ptr:
+1758 993 return end
+1760 994 if not st.program.istext:
+1761 995 return ptr + most
+1764 996 while most > 0 and ptr < end:
+1765 997 ptr = _after(text, ptr)
+1766 998 most -= 1
+1768 999 return ptr
+1773 1002 def _forward(st: State, ptr: i64, stop: i64, n: i64) -> i64:
+1775 1004 if not st.program.istext:
+1776 1005 return ptr + n if n <= stop - ptr else i64(-1)
+1780 1006 while n > 0:
+1781 1007 if ptr >= stop:
+1782 1008 return i64(-1)
+1784 1009 ptr = _after(st.text, ptr)
+1785 1010 n -= 1
+1787 1011 return ptr
+1792 1014 def _backward(st: State, ptr: i64, n: i64) -> i64:
+1794 1016 if n > ptr - st.begin:
+1795 1017 return i64(-1)
+1797 1018 if not st.program.istext:
+1798 1019 return ptr - n
+1801 1020 while n > 0:
+1802 1021 if ptr <= st.begin:
+1803 1022 return i64(-1)
+1805 1023 ptr = _before(st.text, ptr)
+1806 1024 n -= 1
+1808 1025 return ptr
+1813 1028 def _same_group(st: State, node: _Node, ptr: i64) -> i64:
+1817 1030 group = int(node.arg)
+1818 1031 if node.arg >= st.lastmark:
+1819 1032 return i64(-1)
+1822 1033 p = st.marks[group]
+1826 1034 e = st.marks[group + 1]
+1829 1035 if p < 0 or e < p:
+1830 1036 return i64(-1)
+1832 1037 if node.fold == _FOLD_NONE:
+1833 1038 n = e - p
+1834 1040 if n > 0 and (n > st.end - ptr or not _same_bytes(st.text, ptr, p, n)):
+1836 1041 return i64(-1)
+1838 1042 return ptr + n
+1840 1043 text = st.text
+1841 1044 istext = st.program.istext
+1842 1045 while p < e:
+1843 1046 if ptr >= st.end:
+1844 1047 return i64(-1)
+1846 1048 a = _load(text, ptr)
+1847 1049 b = _load(text, p)
+1848 1050 if istext and a >= 128:
+1849 1051 a = _code_at(text, ptr)
+1851 1052 if istext and b >= 128:
+1852 1053 b = _code_at(text, p)
+1854 1054 if node.fold == _FOLD_UNICODE:
+1855 1055 if _lower_unicode(a) != _lower_unicode(b):
+1856 1056 return i64(-1)
+1858 1057 elif _lower_ascii(a) != _lower_ascii(b):
+1859 1058 return i64(-1)
+1861 1059 ptr = _after(text, ptr) if istext else ptr + 1
+1863 1060 p = _after(text, p) if istext else p + 1
+1866 1061 return ptr
+1871 1064 def _stands(st: State, node: _Node, ptr: i64) -> bool:
+1875 1066 i = _backward(st, ptr, node.arg)
+1877 1067 return (i >= 0 and _is_at(st, node.sub, i)) == (node.op == _ASSERT)
+1887 1070 def _wait(st: State, jump: i64, node: _Node, ptr: i64, toplevel: bool) -> _Frame:
+1889 1072 top = st.top
+1890 1073 free = top.above   # one that was left
+1892 1074 if free is not None:
+1893 1075 f = free
+1895 1077 f = _Frame(node)
+1896 1078 f.below = top
+1897 1079 top.above = f
+1899 1080 st.top = f
+1900 1081 f.jump = jump
+1901 1082 f.node = node
+1902 1083 f.ptr = ptr
+1903 1084 f.toplevel = toplevel
+1904 1085 return f
+1909 1088 def _next_alternative(st: State, node: _Node, i: i64, ptr: i64) -> i64:
+1913 1090 alts = node.alts
+1914 1091 n = i64(len(alts))
+1916 1092 c = _load(st.text, ptr) if ptr < st.end else i64(-1)
+1917 1093 while i < n:
+1919 1094 alt = alts[int(i)]
+1922 1095 if alt.arg == -1 or (c >= 0 and (alt.arg == c or (alt.arg == -2 and _flag(alt.table, c)))):
+1924 1096 return i
+1927 1097 i += 1
+1929 1098 return i64(-1)
+1934 1101 def _match(st: State, node: _Node, toplevel: bool) -> bool:
+1938 1103 text = st.text
+1939 1104 end = st.end
+1940 1105 ptr = st.ptr
+1941 1106 base = st.top
+1942 1107 steps = st.steps
+1944 1108 while True:
+1945 1109 steps += 1
+1946 1110 if steps & 4095 == 0:
+1947 1111 _poll()   # (a loop of a standard module has no check for an interrupt of its own)
+1949 1113 ret = False
+1950 1114 op = node.op
+1955 1115 if op == _BYTE:
+1956 1116 if ptr < end and _load(text, ptr) == node.arg:
+1957 1117 ptr += 1
+1958 1118 node = node.nxt
+1959 1119 continue
+1961 1121 elif op == _SET:
+1962 1122 if ptr < end:
+1963 1123 c = _load(text, ptr)
+1964 1124 if _flag(node.table, c):
+1965 1125 ptr += 1
+1966 1126 node = node.nxt
+1967 1127 continue
+1969 1128 if c >= 128 and node.high != _HIGH_NONE:
+1974 1129 if node.high == _HIGH_ALL or _in_set(node, _code_at(text, ptr)):
+1981 1130 ptr = _after(text, ptr)
+1982 1131 node = node.nxt
+1983 1132 continue
+1987 1134 elif op == _TEXT:
+1988 1135 if _has_at(text, ptr, end, node.text):
+1989 1136 ptr += node.size
+1990 1137 node = node.nxt
+1991 1138 continue
+1993 1140 elif op == _MARK:
+1994 1142 i = node.arg
+1995 1143 if i & 1 != 0:
+1996 1144 st.lastindex = (i >> 1) + 1
+1999 1145 if i > st.lastmark:
+2000 1149 j = st.lastmark + 1
+2002 1150 while j < i:
+2003 1151 st.marks[int(j)] = i64(-1)
+2004 1152 j += 1
+2006 1153 st.lastmark = i
+2008 1154 st.marks[int(i)] = ptr
+2009 1155 node = node.nxt
+2010 1156 continue
+2014 1158 elif op == _REPEAT_ONE:
+2015 1160 if node.lo <= end - ptr:
+2016 1161 start = ptr
+2017 1162 ptr = _count(st, node.sub, start, node.hi)
+2018 1163 floor = start if node.lo == 0 else _forward(st, start, ptr, node.lo)
+2019 1164 if floor >= 0:
+2020 1167 if (node.nxt.op == _SUCCESS and ptr == end and
+2021 1168 not (toplevel and st.must_advance and ptr == st.start)):
+2022 1170 ret = True
+2024 1174 if node.arg >= 0:
+2025 1175 ptr = _rfind_byte(text, floor, ptr if ptr < end else end - 1, node.arg)
+2028 1176 elif node.arg == -2:
+2029 1177 ptr = _back_to(st, node, floor, ptr)
+2031 1178 if ptr >= floor:
+2032 1179 f = _wait(st, i64(_J_REPEAT_ONE), node, ptr, toplevel)
+2034 1180 f.count = floor
+2035 1181 f.lastmark = st.lastmark
+2036 1182 f.lastindex = st.lastindex
+2037 1183 if st.repeat is not None:
+2038 1184 _save_marks(st, st.lastmark)
+2040 1185 node = node.nxt
+2041 1186 continue
+2046 1188 elif op == _SUCCESS:
+2047 1190 ret = not (toplevel and ((st.match_all and ptr != end) or
+2048 1191 (st.must_advance and ptr == st.start)))
+2049 1193 elif op == _BRANCH:
+2050 1195 i = _next_alternative(st, node, i64(0), ptr)
+2052 1196 if i >= 0:
+2053 1197 f = _wait(st, i64(_J_BRANCH), node, ptr, toplevel)
+2054 1198 f.count = i
+2055 1199 f.lastmark = st.lastmark
+2056 1200 f.lastindex = st.lastindex
+2057 1201 if st.repeat is not None:
+2058 1202 _save_marks(st, st.lastmark)
+2061 1203 node = node.alts[int(i)].nxt
+2064 1204 continue
+2066 1206 elif op == _AT:
+2067 1207 if _at(st, ptr, node.arg):
+2068 1208 node = node.nxt
+2069 1209 continue
+2071 1211 elif op == _ALL:
+2072 1212 if ptr < end:
+2073 1213 ptr = _after(text, ptr) if st.program.istext else ptr + 1
+2075 1214 node = node.nxt
+2076 1215 continue
+2081 1217 elif op == _MAX_UNTIL:
+2082 1219 rep = st.repeat
+2083 1220 if rep is None:
+2085 1221 raise RuntimeError("invalid SRE code")
+2088 1222 count = rep.count + 1
+2089 1223 if count < rep.node.lo:
+2090 1225 rep.count = count
+2091 1226 f = _wait(st, i64(_J_MAX_UNTIL_1), node, ptr, toplevel)
+2092 1227 f.rep = rep
+2093 1228 f.count = count
+2094 1229 node = rep.node.sub
+2095 1230 continue
+2097 1231 if (count < rep.node.hi or rep.node.hi == MAXREPEAT) and ptr != rep.last_ptr:
+2100 1234 rep.count = count
+2101 1235 f = _wait(st, i64(_J_MAX_UNTIL_2), node, ptr, toplevel)
+2103 1236 f.rep = rep
+2104 1237 f.count = count
+2105 1238 f.lastmark = st.lastmark
+2106 1239 f.lastindex = st.lastindex
+2107 1240 _save_marks(st, st.lastmark)
+2108 1242 f.last_ptr = rep.last_ptr
+2109 1243 rep.last_ptr = ptr
+2110 1244 node = rep.node.sub
+2111 1245 continue
+2113 1248 st.repeat = rep.prev
+2114 1249 f = _wait(st, i64(_J_MAX_UNTIL_3), node, ptr, toplevel)
+2115 1250 f.rep = rep
+2116 1251 node = node.nxt
+2117 1252 continue
+2118 1254 elif op == _REPEAT:
+2119 1257 rep = _Repeat(node, st.repeat)
+2120 1258 st.repeat = rep
+2121 1259 f = _wait(st, i64(_J_REPEAT), node, ptr, toplevel)
+2122 1260 f.rep = rep
+2123 1261 node = node.nxt
+2124 1262 continue
+2125 1264 elif op == _MIN_REPEAT_ONE:
+2126 1266 if node.lo <= end - ptr:
+2127 1267 if node.lo > 0:
+2128 1269 start = ptr
+2129 1270 ptr = _count(st, node.sub, start, node.lo)
+2130 1271 ptr = _forward(st, start, ptr, node.lo)
+2132 1272 if ptr >= 0:
+2133 1273 if (node.nxt.op == _SUCCESS and
+2134 1274 not (toplevel and ((st.match_all and ptr != end) or
+2135 1275 (st.must_advance and ptr == st.start)))):
+2136 1277 ret = True
+2138 1279 f = _wait(st, i64(_J_MIN_REPEAT_ONE), node, ptr, toplevel)
+2140 1280 f.count = node.lo
+2141 1281 f.lastmark = st.lastmark
+2142 1282 f.lastindex = st.lastindex
+2143 1283 if st.repeat is not None:
+2144 1284 _save_marks(st, st.lastmark)
+2146 1285 node = node.nxt
+2147 1286 continue
+2151 1288 elif op == _POSSESSIVE_REPEAT_ONE:
+2152 1291 if node.lo <= end - ptr:
+2153 1292 start = ptr
+2154 1293 ptr = _count(st, node.sub, start, node.hi)
+2155 1294 if node.lo == 0 or _forward(st, start, ptr, node.lo) >= 0:
+2156 1295 node = node.nxt
+2157 1296 continue
+2160 1298 elif op == _GROUPREF:
+2161 1300 ptr = _same_group(st, node, ptr)
+2162 1301 if ptr >= 0:
+2163 1302 node = node.nxt
+2164 1303 continue
+2166 1305 elif op == _GROUPREF_EXISTS:
+2167 1306 i = i64(1)
+2168 1307 if node.arg < st.lastmark:
+2170 1308 p = st.marks[int(node.arg)]
+2174 1309 e = st.marks[int(node.arg) + 1]
+2177 1310 if p >= 0 and e >= p:
+2178 1311 i = i64(0)
+2182 1312 node = node.alts[int(i)].nxt
+2185 1313 continue
+2186 1315 elif node.lo == 1 and (op == _ASSERT or op == _ASSERT_NOT):
+2190 1316 if _stands(st, node, ptr):
+2192 1317 node = node.nxt
+2193 1318 continue
+2195 1320 elif op == _ASSERT:
+2196 1322 i = _backward(st, ptr, node.arg)
+2197 1323 if i >= 0:
+2198 1324 f = _wait(st, i64(_J_ASSERT), node, ptr, toplevel)
+2199 1325 ptr = i
+2200 1326 toplevel = False
+2201 1327 node = node.sub
+2202 1328 continue
+2204 1330 elif op == _ASSERT_NOT:
+2205 1332 i = _backward(st, ptr, node.arg)
+2206 1333 if i < 0:
+2207 1334 node = node.nxt
+2208 1335 continue
+2210 1336 f = _wait(st, i64(_J_ASSERT_NOT), node, ptr, toplevel)
+2211 1337 f.lastmark = st.lastmark
+2212 1338 f.lastindex = st.lastindex
+2213 1339 if st.repeat is not None:
+2214 1340 _save_marks(st, st.lastmark)
+2216 1341 ptr = i
+2217 1342 toplevel = False
+2218 1343 node = node.sub
+2219 1344 continue
+2220 1346 elif op == _MIN_UNTIL:
+2221 1348 rep = st.repeat
+2222 1349 if rep is None:
+2224 1350 raise RuntimeError("invalid SRE code")
+2227 1351 count = rep.count + 1
+2228 1352 if count < rep.node.lo:
+2229 1354 rep.count = count
+2230 1355 f = _wait(st, i64(_J_MIN_UNTIL_1), node, ptr, toplevel)
+2231 1356 f.rep = rep
+2232 1357 f.count = count
+2233 1358 node = rep.node.sub
+2234 1359 continue
+2236 1361 st.repeat = rep.prev
+2237 1362 f = _wait(st, i64(_J_MIN_UNTIL_2), node, ptr, toplevel)
+2238 1363 f.rep = rep
+2239 1364 f.count = count
+2240 1365 f.lastmark = st.lastmark
+2241 1366 f.lastindex = st.lastindex
+2242 1367 if st.repeat is not None:
+2243 1368 _save_marks(st, st.lastmark)
+2245 1369 node = node.nxt
+2246 1370 continue
+2247 1372 elif op == _ATOMIC_GROUP:
+2248 1373 f = _wait(st, i64(_J_ATOMIC_GROUP), node, ptr, toplevel)
+2249 1374 toplevel = False
+2250 1375 node = node.sub
+2251 1376 continue
+2252 1378 elif op == _POSSESSIVE_REPEAT:
+2253 1380 rep = _Repeat(node, st.repeat)
+2254 1381 st.repeat = rep
+2255 1382 f = _wait(st, i64(_J_POSS_REPEAT_1), node, ptr, toplevel)
+2257 1383 f.rep = rep
+2258 1384 f.count = i64(0)
+2259 1385 toplevel = False
+2260 1386 if node.lo > 0:
+2261 1387 node = node.sub
+2262 1388 continue
+2264 1390 ret = True
+2265 1391 f.count = i64(-1)
+2270 1394 while True:
+2271 1395 f = st.top
+2272 1396 if f is base:
+2273 1397 st.steps = steps
+2274 1398 if ret:
+2275 1399 st.ptr = ptr
+2277 1400 return ret
+2279 1401 st.top = f.below
+2280 1402 jump = f.jump
+2281 1403 toplevel = f.toplevel
+2283 1405 if jump == _J_BRANCH:
+2284 1406 if ret:
+2285 1407 if st.repeat is not None:
+2286 1408 _drop_marks(st, f.lastmark)
+2288 1409 continue
+2290 1410 if st.repeat is not None:
+2291 1411 _restore_marks(st, f.lastmark)
+2293 1412 st.lastmark = f.lastmark
+2294 1413 st.lastindex = f.lastindex
+2295 1414 ptr = f.ptr
+2296 1415 i = _next_alternative(st, f.node, f.count + 1, ptr)
+2299 1416 if i >= 0:
+2300 1417 f.count = i
+2301 1418 st.top = f
+2303 1419 node = f.node.alts[int(i)].nxt
+2306 1420 break
+2308 1421 if st.repeat is not None:
+2309 1422 _drop_marks(st, f.lastmark)
+2311 1424 elif jump == _J_REPEAT_ONE:
+2312 1425 if ret:
+2313 1426 if st.repeat is not None:
+2314 1427 _drop_marks(st, f.lastmark)
+2316 1428 continue
+2318 1429 if st.repeat is not None:
+2319 1430 _restore_marks(st, f.lastmark)
+2321 1431 st.lastmark = f.lastmark
+2322 1432 st.lastindex = f.lastindex
+2323 1433 ptr = f.ptr
+2324 1434 floor = f.count
+2325 1435 node = f.node
+2326 1436 if ptr > floor:
+2327 1437 ptr = _before(text, ptr) if st.program.istext else ptr - 1
+2329 1438 if node.arg >= 0:
+2330 1439 ptr = _rfind_byte(text, floor, ptr, node.arg)
+2331 1440 elif node.arg == -2:
+2332 1441 ptr = _back_to(st, node, floor, ptr)
+2334 1442 if ptr >= floor:
+2335 1443 f.ptr = ptr
+2336 1444 st.top = f
+2337 1445 node = node.nxt
+2338 1446 break
+2341 1447 if st.repeat is not None:
+2342 1448 _drop_marks(st, f.lastmark)
+2344 1450 elif jump == _J_MIN_REPEAT_ONE:
+2345 1451 if ret:
+2346 1452 if st.repeat is not None:
+2347 1453 _drop_marks(st, f.lastmark)
+2349 1454 continue
+2351 1455 if st.repeat is not None:
+2352 1456 _restore_marks(st, f.lastmark)
+2354 1457 st.lastmark = f.lastmark
+2355 1458 st.lastindex = f.lastindex
+2356 1459 ptr = f.ptr
+2357 1460 node = f.node
+2358 1461 if ptr < end and f.count < node.hi:
+2359 1462 ptr = _one(st, node.sub, ptr)
+2360 1463 if ptr >= 0:
+2361 1464 f.count += 1
+2363 1465 f.ptr = ptr
+2364 1466 st.top = f
+2365 1467 node = node.nxt
+2366 1468 break
+2369 1469 if st.repeat is not None:
+2370 1470 _drop_marks(st, f.lastmark)
+2372 1472 elif jump == _J_REPEAT:
+2373 1473 rep = f.rep
+2374 1474 if rep is not None:
+2375 1475 st.repeat = rep.prev
+2377 1477 elif jump == _J_MAX_UNTIL_1 or jump == _J_MIN_UNTIL_1:
+2378 1478 rep = f.rep
+2379 1479 if not ret and rep is not None:
+2380 1480 rep.count = f.count - 1
+2383 1482 elif jump == _J_MAX_UNTIL_2:
+2384 1483 rep = f.rep
+2385 1484 if rep is not None:
+2386 1485 rep.last_ptr = f.last_ptr
+2387 1486 if ret:
+2388 1487 _drop_marks(st, f.lastmark)
+2389 1488 continue
+2391 1489 _restore_marks(st, f.lastmark)
+2392 1490 _drop_marks(st, f.lastmark)
+2393 1491 st.lastmark = f.lastmark
+2394 1492 st.lastindex = f.lastindex
+2395 1493 rep.count = f.count - 1
+2397 1496 ptr = f.ptr
+2398 1497 st.repeat = rep.prev
+2399 1498 f.jump = i64(_J_MAX_UNTIL_3)
+2400 1499 st.top = f
+2401 1500 node = f.node.nxt
+2402 1501 break
+2404 1503 elif jump == _J_MAX_UNTIL_3:
+2405 1504 st.repeat = f.rep   # restore repeat before return
+2406 1506 elif jump == _J_MIN_UNTIL_2:
+2407 1507 rep = f.rep
+2408 1508 if rep is not None:
+2409 1509 repeat_of_tail = st.repeat is not None
+2410 1510 st.repeat = rep   # restore repeat before return
+2411 1511 if ret:
+2412 1512 if repeat_of_tail:
+2413 1513 _drop_marks(st, f.lastmark)
+2415 1514 continue
+2417 1515 if repeat_of_tail:
+2418 1516 _restore_marks(st, f.lastmark)
+2419 1517 _drop_marks(st, f.lastmark)
+2421 1518 st.lastmark = f.lastmark
+2422 1519 st.lastindex = f.lastindex
+2423 1520 ptr = f.ptr
+2424 1521 if ((f.count < rep.node.hi or rep.node.hi == MAXREPEAT) and
+2426 1522 ptr != rep.last_ptr):
+2427 1523 rep.count = f.count
+2428 1525 f.last_ptr = rep.last_ptr
+2429 1526 rep.last_ptr = ptr
+2430 1527 f.jump = i64(_J_MIN_UNTIL_3)
+2431 1528 st.top = f
+2432 1529 node = rep.node.sub
+2433 1530 break
+2436 1532 elif jump == _J_MIN_UNTIL_3:
+2437 1533 rep = f.rep
+2438 1534 if rep is not None:
+2439 1535 rep.last_ptr = f.last_ptr
+2440 1536 if not ret:
+2441 1537 rep.count = f.count - 1
+2445 1539 elif jump == _J_POSS_REPEAT_1 or jump == _J_POSS_REPEAT_2:
+2446 1540 rep = f.rep
+2447 1541 node = f.node
+2448 1542 if rep is not None:
+2449 1543 if jump == _J_POSS_REPEAT_1:
+2450 1544 if not ret:
+2451 1545 st.repeat = rep.prev
+2452 1546 continue
+2454 1547 f.count += 1
+2456 1548 if f.count < node.lo:
+2457 1550 st.top = f
+2458 1551 toplevel = False
+2459 1552 node = node.sub
+2460 1553 break
+2462 1555 f.ptr = i64(-1)
+2463 1556 f.jump = i64(_J_POSS_REPEAT_2)
+2464 1557 elif ret:
+2465 1558 _drop_marks(st, f.lastmark)
+2466 1559 f.count += 1
+2469 1561 _restore_marks(st, f.lastmark)
+2470 1562 _drop_marks(st, f.lastmark)
+2471 1563 st.lastmark = f.lastmark
+2472 1564 st.lastindex = f.lastindex
+2473 1565 ptr = f.ptr
+2475 1568 if ((ret or jump == _J_POSS_REPEAT_1) and
+2476 1569 (f.count < node.hi or node.hi == MAXREPEAT) and ptr != f.ptr):
+2478 1570 f.lastmark = st.lastmark
+2479 1571 f.lastindex = st.lastindex
+2480 1572 _save_marks(st, st.lastmark)
+2481 1573 f.ptr = ptr
+2482 1574 st.top = f
+2483 1575 toplevel = False
+2484 1576 node = node.sub
+2485 1577 break
+2487 1578 st.repeat = rep.prev
+2488 1579 node = node.nxt
+2489 1580 break
+2491 1582 elif jump == _J_ATOMIC_GROUP:
+2492 1583 if ret:
+2493 1584 node = f.node.nxt
+2494 1585 break
+2496 1587 elif jump == _J_ASSERT:
+2497 1588 if ret:
+2498 1589 ptr = f.ptr
+2499 1590 node = f.node.nxt
+2500 1591 break
+2502 1593 elif jump == _J_ASSERT_NOT:
+2503 1594 if ret:
+2504 1595 if st.repeat is not None:
+2505 1596 _drop_marks(st, f.lastmark)
+2507 1597 ret = False
+2508 1598 continue
+2510 1599 if st.repeat is not None:
+2511 1600 _restore_marks(st, f.lastmark)
+2512 1601 _drop_marks(st, f.lastmark)
+2514 1602 st.lastmark = f.lastmark
+2515 1603 st.lastindex = f.lastindex
+2516 1604 ptr = f.ptr
+2517 1605 node = f.node.nxt
+2518 1606 break
+2528 1609 def _search(st: State) -> bool:
+2532 1611 program = st.program
+2533 1612 text = st.text
+2534 1613 end = st.end
+2535 1614 ptr = st.start
+2536 1615 node = program.node
+2537 1616 if ptr > end or program.least > end - ptr:
+2538 1617 return False
+2540 1618 kind = program.search_kind
+2542 1620 if kind == _SEARCH_BYTE or kind == _SEARCH_TEXT:
+2543 1622 st.must_advance = False
+2544 1623 while True:
+2545 1624 if kind == _SEARCH_BYTE:
+2546 1625 ptr = _find_byte(text, ptr, end, program.byte)
+2547 1626 if ptr >= end:
+2548 1627 return False
+2551 1629 ptr = _find_part(text, ptr, end, program.part)
+2552 1630 if ptr < 0:
+2553 1631 return False
+2556 1632 st.start = ptr
+2557 1633 if program.literal:
+2558 1634 st.ptr = ptr + program.size
+2559 1635 return True   # we got all of it
+2561 1636 st.ptr = ptr
+2564 1637 if _match(st, node, False):
+2566 1638 return True
+2568 1639 ptr += 1
+2569 1640 st.reset()
+2573 1642 if kind == _SEARCH_FIRST or kind == _SEARCH_SET:
+2574 1644 st.must_advance = False
+2575 1646 asserts = (node.op == _ASSERT or node.op == _ASSERT_NOT) and node.lo == 1
+2576 1647 while True:
+2577 1648 ptr = _skip(text, ptr, end, program.first)
+2578 1649 if ptr >= end:
+2579 1650 return False
+2584 1651 if asserts and not _stands(st, node, ptr):
+2587 1652 ptr = _after(text, ptr) if program.istext else ptr + 1
+2589 1653 continue
+2603 1654 if (kind == _SEARCH_FIRST or program.set.high != _HIGH_ASK or _load(text, ptr) < 128
+2611 1655 or _in_set(program.set, _code_at(text, ptr))):
+2616 1654 if (kind == _SEARCH_FIRST or program.set.high != _HIGH_ASK or _load(text, ptr) < 128
+2617 1656 st.start = ptr
+2618 1657 st.ptr = ptr
+2621 1658 if _match(st, node, False):
+2623 1659 return True
+2625 1660 st.reset()
+2626 1661 if program.run is not None:
+2628 1662 ptr = _after_run(st, program.run, ptr)
+2632 1663 continue
+2635 1664 ptr = _after(text, ptr) if program.istext else ptr + 1
+2640 1667 st.ptr = ptr
+2643 1668 if _match(st, node, True):
+2645 1669 return True
+2647 1670 st.must_advance = False
+2648 1671 if node.op == _AT and (node.arg == AT_BEGINNING or node.arg == AT_BEGINNING_STRING):
+2650 1672 st.start = end
+2651 1673 st.ptr = end
+2652 1674 return False
+2654 1675 while ptr < end:
+2655 1676 ptr = _after(text, ptr) if program.istext else ptr + 1
+2657 1677 st.reset()
+2658 1678 st.start = ptr
+2659 1679 st.ptr = ptr
+2662 1680 if _match(st, node, False):
+2664 1681 return True
+2667 1682 return False
+g 2911
+2912 1682 return False
+g 2917
+2918 1682 return False
+g 2924
+2925 1682 return False
+g 2928
+2929 1682 return False
+g 2937
+2938 1682 return False
+g 2967
+2968 1682 return False
+g 2970
+2971 1682 return False
+g 3026
+3027 1682 return False
+g 3067
+3068 1682 return False
+g 3124
+3125 1682 return False
+g 3196
+3197 1682 return False
+g 3199
+3200 1682 return False
+g 3202
+3203 1682 return False
+g 3205
+3206 1682 return False
 file re.cppm ../../stdlib/re/__init__.py
 192 204 class _Template[AnyStr: (str, bytes)]:
 206 207 def __init__(self, literals: list[AnyStr], groups: list[int]) -> None:
@@ -1597,215 +1594,211 @@ file re.cppm ../../stdlib/re/__init__.py
 890 335 def _expand(self, t: _Template[AnyStr]) -> AnyStr:
 895 336 out: list[AnyStr] = [t.literals[0]]
 903 337 for k in range(len(t.groups)):
-916 338 part = self._part(t.groups[k])
-917 339 if part is not None:
-918 340 out.append(part)
-921 341 out.append(t.literals[k + 1])
-927 338 part = self._part(t.groups[k])
-928 339 if part is not None:
-929 340 out.append(part)
-932 341 out.append(t.literals[k + 1])
-938 342 return _joined(self.string, out)
-942 345 def regs(self) -> tuple[tuple[int, int], ...]:
-947 346 return tuple([self.span(i) for i in range(self.re.groups + 1)])
-974 349 def lastgroup(self) -> str | None:
-976 351 last = self.lastindex
-977 352 if last is not None:
-979 353 for name, i in self.re._names.items():
-980 354 if i == last:
-981 355 return name
-985 356 return None
-989 358 def __repr__(self) -> str:
-994 359 a, b = self.span()
-997 360 return f"<re.Match object; span=({a}, {b}), match={repr(self._part(0))[:50]}>"
-1011 366 def __init__(self, pattern: AnyStr, flags: int, code: list[int], groups: int, names: dict[str, int]) -> None:
-1016 367 self.pattern: AnyStr = pattern   # The pattern string from which the RE object was compiled.
-1017 368 self.flags: int = flags   # The regex matching flags.
-1018 369 self.groups: int = groups   # The number of capturing groups in the pattern.
-1019 370 self._names: dict[str, int] = names
-1020 371 self._code: list[int] = code
-1021 372 self._istext: bool = _is_text(pattern)
-1023 373 self._program: Program = Program(code, groups, self._istext)
-1027 374 self._templates: dict[AnyStr, _Template[AnyStr]] = {}
-1029 375 self._nothing: list[i64] = []   # the list of marks of a match that needs none
-1030 376 self._states: list[State] = []   # what matches run in, kept for the next ones
-1035 379 def groupindex(self) -> dict[str, int]:
-1039 381 return dict(self._names)
-1043 383 def _state(self, string: AnyStr, pos: int, endpos: int) -> State:
-1051 384 if not (-sys.maxsize - 1 <= pos <= sys.maxsize and -sys.maxsize - 1 <= endpos <= sys.maxsize):
-1056 385 raise OverflowError("Python int too large to convert to C ssize_t")
-1059 387 if len(self._states) > 0:
-1061 388 try:
-1062 389 st = self._states.pop()
-l 1062 1063
-1065 391 return _state_of(self._program, None, string, pos, endpos)
-l 1064 1070
-1071 388 try:
-1074 392 return _state_of(self._program, st, string, pos, endpos)
-1080 393 return _state_of(self._program, None, string, pos, endpos)
-1086 395 def _left(self, st: State) -> None:
-1090 397 st.text = None
-1091 398 if len(self._states) < 4:
-1092 399 self._states.append(st)
-1105 405 def match(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
-1111 407 st = self._state(string, pos, endpos)
-1113 408 found = self._found(string, pos, endpos, st) if st.match() else None
-1123 409 self._left(st)
-1124 410 return found
-1130 412 def fullmatch(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
-1137 414 st = self._state(string, pos, endpos)
-1138 415 st.match_all = True
-1140 416 found = self._found(string, pos, endpos, st) if st.match() else None
-1150 417 self._left(st)
-1151 418 return found
-1159 420 def search(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
-1165 424 st = self._state(string, pos, endpos)
-1167 425 found = self._found(string, pos, endpos, st) if st.search() else None
-1177 426 self._left(st)
-1178 427 return found
-1186 429 def finditer(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Iterator[Match[AnyStr]]:
-1201 453 def _counted(self, right: bool) -> None:
-1205 455 if not right:
-1208 456 raise RuntimeError(f"re: the compiler counted the groups of {self.pattern!r} wrong; it has {self.groups}")
-1217 458 def _findall_texts(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[AnyStr]:
-1222 460 self._counted(self.groups <= 1)
-1224 461 st = self._state(string, pos, endpos)
-1225 462 out: list[AnyStr] = []
-1232 463 while st.search():
-1236 464 if self.groups == 0:
-1237 465 out.append(_cut(string, st.start - st.begin, st.ptr - st.begin))
-1241 467 out.append(_marked(string, st, 0))
-1244 468 st.advance()
-1247 469 self._left(st)
-1248 470 return out
-1253 472 def _findall_groups(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[tuple[AnyStr, ...]]:
-1258 474 self._counted(self.groups > 1)
-1262 475 st = self._state(string, pos, endpos)
-1263 476 out: list[tuple[AnyStr, ...]] = []
-1270 477 while st.search():
-1274 478 parts: list[AnyStr] = []
-1277 479 for i in range(self.groups):
-1290 480 parts.append(_marked(string, st, i))
-1300 481 out.append(tuple(parts))
-1301 482 st.advance()
-1304 483 self._left(st)
-1305 484 return out
-1310 486 def split(self, string: AnyStr, maxsplit: int = 0) -> list[AnyStr | Any]:
-1317 488 st = self._state(string, 0, _FAR)
-1318 489 out: list[AnyStr | Any] = []
-1319 490 last = st.begin
-1320 491 n = 0
-1332 492 while (maxsplit == 0 or n < maxsplit) and st.search():
-1340 493 out.append(_cut(string, last - st.begin, st.start - st.begin))
-1348 495 for i in range(self.groups):
-1365 496 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
-1378 497 out.append(_marked(string, st, i))
-1381 499 out.append(None)
-1391 496 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
-1404 497 out.append(_marked(string, st, i))
-1407 499 out.append(None)
-1411 500 n += 1
-1412 501 last = st.ptr
-1413 502 st.advance()
-1416 503 out.append(_cut(string, last - st.begin, st.end - st.begin))
-1419 504 self._left(st)
-1420 505 return out
-1424 507 def _split_texts(self, string: AnyStr, maxsplit: int = 0) -> list[AnyStr]:
-1428 509 self._counted(self.groups == 0)
-1431 510 st = self._state(string, 0, _FAR)
-1432 511 out: list[AnyStr] = []
-1433 512 last = st.begin
-1434 513 n = 0
-1440 514 while (maxsplit == 0 or n < maxsplit) and st.search():
-1448 515 out.append(_cut(string, last - st.begin, st.start - st.begin))
-1450 516 n += 1
-1451 517 last = st.ptr
-1452 518 st.advance()
-1455 519 out.append(_cut(string, last - st.begin, st.end - st.begin))
-1457 520 self._left(st)
-1458 521 return out
-1465 523 def sub(self, repl: AnyStr | Callable[[Match[AnyStr]], AnyStr], string: AnyStr, count: int = 0) -> AnyStr:
-1471 525 return self.subn(repl, string, count)[0]
-1488 562 def _template(self, repl: AnyStr) -> _Template[AnyStr]:
-1494 563 known = self._templates.get(repl)
-1495 564 if known is not None:
-1496 565 return known
-1498 566 literals, groups = parse_template(_decoded(repl), self._istext, self.groups, self._names)
-1502 567 t = _Template([_encoded(repl, x) for x in literals], groups)
-1509 568 if len(self._templates) >= _MAXTEMPLATES:
-1510 569 self._templates.clear()
-1512 570 self._templates[repl] = t
-1513 571 return t
-1525 581 def __repr__(self) -> str:
-1530 583 flags = self.flags
-1531 584 if self._istext and flags & (4 | 32 | 256) == 32:
-1532 585 flags &= ~32
-1537 586 text = repr(self.pattern)[:200]
-1541 587 return f"re.compile({text}, {_flags_text(flags)})" if flags != 0 else f"re.compile({text})"
-1560 592 def _is_text[AnyStr: (str, bytes)](s: AnyStr) -> bool:
-1562 594 return True
-1565 592 def _is_text[AnyStr: (str, bytes)](s: AnyStr) -> bool:
-1567 596 return False
-1573 599 def _state_of[AnyStr: (str, bytes)](program: Program, st: State | None, string: AnyStr, pos: int, endpos: int) -> State:
-1578 600 n = len(string)
-1580 602 text = text_of_str(string)
-1581 603 begin = str_start()
-1582 604 start = begin
-1583 605 end = begin + str_size(string)
-1584 606 if pos > 0:
-1585 607 start = begin + offset_of_index(string, i64(min(pos, n)))
-1590 608 if endpos < n:
-1591 609 end = begin + offset_of_index(string, i64(max(0, endpos)))
-1596 615 if st is None:
-1598 616 return State(program, text, begin, start, end)
-1602 617 st.again(text, begin, start, end)
-1603 618 return st
-1606 599 def _state_of[AnyStr: (str, bytes)](program: Program, st: State | None, string: AnyStr, pos: int, endpos: int) -> State:
-1611 600 n = len(string)
-1613 611 text = text_of_bytes(string)
-1614 612 begin = bytes_start()
-1615 613 start = begin + i64(max(0, min(pos, n)))
-1618 614 end = begin + i64(max(0, min(endpos, n)))
-1621 615 if st is None:
-1623 616 return State(program, text, begin, start, end)
-1627 617 st.again(text, begin, start, end)
-1628 618 return st
-1633 621 def _cut[AnyStr: (str, bytes)](string: AnyStr, a: i64, b: i64) -> AnyStr:
-1635 624 return part_of(string, a, b)
-1638 621 def _cut[AnyStr: (str, bytes)](string: AnyStr, a: i64, b: i64) -> AnyStr:
-1640 626 return string[int(a):int(b)]
-1645 629 def _marked[AnyStr: (str, bytes)](string: AnyStr, st: State, i: int) -> AnyStr:
-1651 631 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
-1658 632 return _cut(string, st.marks[2 * i] - st.begin, st.marks[2 * i + 1] - st.begin)
-1664 633 return string[:0]
-1667 629 def _marked[AnyStr: (str, bytes)](string: AnyStr, st: State, i: int) -> AnyStr:
-1673 631 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
-1680 632 return _cut(string, st.marks[2 * i] - st.begin, st.marks[2 * i + 1] - st.begin)
-1686 633 return string[:0]
-1691 636 def _place[AnyStr: (str, bytes)](string: AnyStr, at: i64) -> int:
-1693 638 if at < 0:
-1694 639 return -1
-1696 641 return int(index_of_offset(string, at))
-1699 636 def _place[AnyStr: (str, bytes)](string: AnyStr, at: i64) -> int:
-1701 638 if at < 0:
-1702 639 return -1
-1704 643 return int(at)
-1709 646 def _joined[AnyStr: (str, bytes)](like: AnyStr, parts: list[AnyStr]) -> AnyStr:
-1711 647 if len(parts) == 1:
-1712 648 return parts[0]
-1715 649 return like[:0].join(parts)
-1718 646 def _joined[AnyStr: (str, bytes)](like: AnyStr, parts: list[AnyStr]) -> AnyStr:
-1720 647 if len(parts) == 1:
-1721 648 return parts[0]
-1724 649 return like[:0].join(parts)
-1729 652 def _decoded[AnyStr: (str, bytes)](s: AnyStr) -> str:
-1731 654 return s
-1734 652 def _decoded[AnyStr: (str, bytes)](s: AnyStr) -> str:
-1736 656 return s.decode("latin-1")
-1741 659 def _encoded[AnyStr: (str, bytes)](like: AnyStr, s: str) -> AnyStr:
-1743 661 return s
-1746 659 def _encoded[AnyStr: (str, bytes)](like: AnyStr, s: str) -> AnyStr:
-1751 663 return s.encode("latin-1")
+905 338 part = self._part(t.groups[k])
+906 339 if part is not None:
+907 340 out.append(part)
+910 341 out.append(t.literals[k + 1])
+915 342 return _joined(self.string, out)
+919 345 def regs(self) -> tuple[tuple[int, int], ...]:
+924 346 return tuple([self.span(i) for i in range(self.re.groups + 1)])
+951 349 def lastgroup(self) -> str | None:
+953 351 last = self.lastindex
+954 352 if last is not None:
+956 353 for name, i in self.re._names.items():
+957 354 if i == last:
+958 355 return name
+962 356 return None
+966 358 def __repr__(self) -> str:
+971 359 a, b = self.span()
+974 360 return f"<re.Match object; span=({a}, {b}), match={repr(self._part(0))[:50]}>"
+988 366 def __init__(self, pattern: AnyStr, flags: int, code: list[int], groups: int, names: dict[str, int]) -> None:
+993 367 self.pattern: AnyStr = pattern   # The pattern string from which the RE object was compiled.
+994 368 self.flags: int = flags   # The regex matching flags.
+995 369 self.groups: int = groups   # The number of capturing groups in the pattern.
+996 370 self._names: dict[str, int] = names
+997 371 self._code: list[int] = code
+998 372 self._istext: bool = _is_text(pattern)
+1000 373 self._program: Program = Program(code, groups, self._istext)
+1004 374 self._templates: dict[AnyStr, _Template[AnyStr]] = {}
+1006 375 self._nothing: list[i64] = []   # the list of marks of a match that needs none
+1007 376 self._states: list[State] = []   # what matches run in, kept for the next ones
+1012 379 def groupindex(self) -> dict[str, int]:
+1016 381 return dict(self._names)
+1020 383 def _state(self, string: AnyStr, pos: int, endpos: int) -> State:
+1028 384 if not (-sys.maxsize - 1 <= pos <= sys.maxsize and -sys.maxsize - 1 <= endpos <= sys.maxsize):
+1033 385 raise OverflowError("Python int too large to convert to C ssize_t")
+1036 387 if len(self._states) > 0:
+1038 388 try:
+1039 389 st = self._states.pop()
+l 1039 1040
+1042 391 return _state_of(self._program, None, string, pos, endpos)
+l 1041 1047
+1048 388 try:
+1051 392 return _state_of(self._program, st, string, pos, endpos)
+1057 393 return _state_of(self._program, None, string, pos, endpos)
+1063 395 def _left(self, st: State) -> None:
+1067 397 st.text = None
+1068 398 if len(self._states) < 4:
+1069 399 self._states.append(st)
+1082 405 def match(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
+1088 407 st = self._state(string, pos, endpos)
+1090 408 found = self._found(string, pos, endpos, st) if st.match() else None
+1100 409 self._left(st)
+1101 410 return found
+1107 412 def fullmatch(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
+1114 414 st = self._state(string, pos, endpos)
+1115 415 st.match_all = True
+1117 416 found = self._found(string, pos, endpos, st) if st.match() else None
+1127 417 self._left(st)
+1128 418 return found
+1136 420 def search(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Match[AnyStr] | None:
+1142 424 st = self._state(string, pos, endpos)
+1144 425 found = self._found(string, pos, endpos, st) if st.search() else None
+1154 426 self._left(st)
+1155 427 return found
+1163 429 def finditer(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> Iterator[Match[AnyStr]]:
+1178 453 def _counted(self, right: bool) -> None:
+1182 455 if not right:
+1185 456 raise RuntimeError(f"re: the compiler counted the groups of {self.pattern!r} wrong; it has {self.groups}")
+1194 458 def _findall_texts(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[AnyStr]:
+1199 460 self._counted(self.groups <= 1)
+1201 461 st = self._state(string, pos, endpos)
+1202 462 out: list[AnyStr] = []
+1209 463 while st.search():
+1213 464 if self.groups == 0:
+1214 465 out.append(_cut(string, st.start - st.begin, st.ptr - st.begin))
+1218 467 out.append(_marked(string, st, 0))
+1221 468 st.advance()
+1224 469 self._left(st)
+1225 470 return out
+1230 472 def _findall_groups(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) -> list[tuple[AnyStr, ...]]:
+1235 474 self._counted(self.groups > 1)
+1239 475 st = self._state(string, pos, endpos)
+1240 476 out: list[tuple[AnyStr, ...]] = []
+1247 477 while st.search():
+1251 478 parts: list[AnyStr] = []
+1254 479 for i in range(self.groups):
+1267 480 parts.append(_marked(string, st, i))
+1277 481 out.append(tuple(parts))
+1278 482 st.advance()
+1281 483 self._left(st)
+1282 484 return out
+1287 486 def split(self, string: AnyStr, maxsplit: int = 0) -> list[AnyStr | Any]:
+1294 488 st = self._state(string, 0, _FAR)
+1295 489 out: list[AnyStr | Any] = []
+1296 490 last = st.begin
+1297 491 n = 0
+1309 492 while (maxsplit == 0 or n < maxsplit) and st.search():
+1317 493 out.append(_cut(string, last - st.begin, st.start - st.begin))
+1325 495 for i in range(self.groups):
+1342 496 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
+1355 497 out.append(_marked(string, st, i))
+1358 499 out.append(None)
+1368 496 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
+1381 497 out.append(_marked(string, st, i))
+1384 499 out.append(None)
+1388 500 n += 1
+1389 501 last = st.ptr
+1390 502 st.advance()
+1393 503 out.append(_cut(string, last - st.begin, st.end - st.begin))
+1396 504 self._left(st)
+1397 505 return out
+1401 507 def _split_texts(self, string: AnyStr, maxsplit: int = 0) -> list[AnyStr]:
+1405 509 self._counted(self.groups == 0)
+1408 510 st = self._state(string, 0, _FAR)
+1409 511 out: list[AnyStr] = []
+1410 512 last = st.begin
+1411 513 n = 0
+1417 514 while (maxsplit == 0 or n < maxsplit) and st.search():
+1425 515 out.append(_cut(string, last - st.begin, st.start - st.begin))
+1427 516 n += 1
+1428 517 last = st.ptr
+1429 518 st.advance()
+1432 519 out.append(_cut(string, last - st.begin, st.end - st.begin))
+1434 520 self._left(st)
+1435 521 return out
+1442 523 def sub(self, repl: AnyStr | Callable[[Match[AnyStr]], AnyStr], string: AnyStr, count: int = 0) -> AnyStr:
+1448 525 return self.subn(repl, string, count)[0]
+1465 562 def _template(self, repl: AnyStr) -> _Template[AnyStr]:
+1471 563 known = self._templates.get(repl)
+1472 564 if known is not None:
+1473 565 return known
+1475 566 literals, groups = parse_template(_decoded(repl), self._istext, self.groups, self._names)
+1479 567 t = _Template([_encoded(repl, x) for x in literals], groups)
+1486 568 if len(self._templates) >= _MAXTEMPLATES:
+1487 569 self._templates.clear()
+1489 570 self._templates[repl] = t
+1490 571 return t
+1502 581 def __repr__(self) -> str:
+1507 583 flags = self.flags
+1508 584 if self._istext and flags & (4 | 32 | 256) == 32:
+1509 585 flags &= ~32
+1514 586 text = repr(self.pattern)[:200]
+1518 587 return f"re.compile({text}, {_flags_text(flags)})" if flags != 0 else f"re.compile({text})"
+1537 592 def _is_text[AnyStr: (str, bytes)](s: AnyStr) -> bool:
+1539 594 return True
+1542 592 def _is_text[AnyStr: (str, bytes)](s: AnyStr) -> bool:
+1544 596 return False
+1550 599 def _state_of[AnyStr: (str, bytes)](program: Program, st: State | None, string: AnyStr, pos: int, endpos: int) -> State:
+1555 600 n = len(string)
+1557 602 text = text_of_str(string)
+1558 603 begin = str_start()
+1559 604 start = begin
+1560 605 end = begin + str_size(string)
+1561 606 if pos > 0:
+1562 607 start = begin + offset_of_index(string, i64(min(pos, n)))
+1567 608 if endpos < n:
+1568 609 end = begin + offset_of_index(string, i64(max(0, endpos)))
+1573 615 if st is None:
+1575 616 return State(program, text, begin, start, end)
+1579 617 st.again(text, begin, start, end)
+1580 618 return st
+1583 599 def _state_of[AnyStr: (str, bytes)](program: Program, st: State | None, string: AnyStr, pos: int, endpos: int) -> State:
+1588 600 n = len(string)
+1590 611 text = text_of_bytes(string)
+1591 612 begin = bytes_start()
+1592 613 start = begin + i64(max(0, min(pos, n)))
+1595 614 end = begin + i64(max(0, min(endpos, n)))
+1598 615 if st is None:
+1600 616 return State(program, text, begin, start, end)
+1604 617 st.again(text, begin, start, end)
+1605 618 return st
+1610 621 def _cut[AnyStr: (str, bytes)](string: AnyStr, a: i64, b: i64) -> AnyStr:
+1612 624 return part_of(string, a, b)
+1615 621 def _cut[AnyStr: (str, bytes)](string: AnyStr, a: i64, b: i64) -> AnyStr:
+1617 626 return string[int(a):int(b)]
+1622 629 def _marked[AnyStr: (str, bytes)](string: AnyStr, st: State, i: int) -> AnyStr:
+1628 631 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
+1635 632 return _cut(string, st.marks[2 * i] - st.begin, st.marks[2 * i + 1] - st.begin)
+1641 633 return string[:0]
+1644 629 def _marked[AnyStr: (str, bytes)](string: AnyStr, st: State, i: int) -> AnyStr:
+1650 631 if 2 * i < st.lastmark and st.marks[2 * i] >= 0 and st.marks[2 * i + 1] >= 0:
+1657 632 return _cut(string, st.marks[2 * i] - st.begin, st.marks[2 * i + 1] - st.begin)
+1663 633 return string[:0]
+1668 636 def _place[AnyStr: (str, bytes)](string: AnyStr, at: i64) -> int:
+1670 638 if at < 0:
+1671 639 return -1
+1673 641 return int(index_of_offset(string, at))
+1676 636 def _place[AnyStr: (str, bytes)](string: AnyStr, at: i64) -> int:
+1678 638 if at < 0:
+1679 639 return -1
+1681 643 return int(at)
+1686 646 def _joined[AnyStr: (str, bytes)](like: AnyStr, parts: list[AnyStr]) -> AnyStr:
+1688 647 if len(parts) == 1:
+1689 648 return parts[0]
+1692 649 return like[:0].join(parts)
+1695 646 def _joined[AnyStr: (str, bytes)](like: AnyStr, parts: list[AnyStr]) -> AnyStr:
+1697 647 if len(parts) == 1:
+1698 648 return parts[0]
+1701 649 return like[:0].join(parts)
+1706 652 def _decoded[AnyStr: (str, bytes)](s: AnyStr) -> str:
+1708 654 return s
+1711 652 def _decoded[AnyStr: (str, bytes)](s: AnyStr) -> str:
+1713 656 return s.decode("latin-1")
+1718 659 def _encoded[AnyStr: (str, bytes)](like: AnyStr, s: str) -> AnyStr:
+1720 661 return s
+1723 659 def _encoded[AnyStr: (str, bytes)](like: AnyStr, s: str) -> AnyStr:
+1728 663 return s.encode("latin-1")
 file re.impl.cpp ../../stdlib/re/__init__.py
 147 401 def _found(self, string: AnyStr, pos: int, endpos: int, st: State) -> Match[AnyStr]:
 152 402 n = len(string)
@@ -1831,95 +1824,85 @@ file re.impl.cpp ../../stdlib/re/__init__.py
 227 451 return out
 234 527 def subn(self, repl: AnyStr | Callable[[Match[AnyStr]], AnyStr], string: AnyStr, count: int = 0) -> tuple[AnyStr, int]:
 239 529 template: _Template[AnyStr] | None = None
-243 530 if isinstance(repl, (str, bytes)):
-244 531 template = self._template(repl)
-246 532 st = self._state(string, 0, _FAR)
-247 533 out: list[AnyStr] = []
-248 534 last = st.begin
-249 535 n = 0
-270 536 while (count == 0 or n < count) and st.search():
-278 537 if last < st.start:
-279 539 out.append(_cut(string, last - st.begin, st.start - st.begin))
-282 540 if template is None:
-283 541 if not isinstance(repl, (str, bytes)):
-285 543 out.append(repl(self._found(string, 0, _FAR, st)))
-291 545 out.append(template.literals[0])
-301 546 for k in range(len(template.groups)):
-314 547 i = template.groups[k]
-317 548 if i == 0:
-318 549 out.append(_cut(string, st.start - st.begin, st.ptr - st.begin))
-323 551 out.append(_marked(string, st, i - 1))
-327 552 out.append(template.literals[k + 1])
-334 547 i = template.groups[k]
-337 548 if i == 0:
-338 549 out.append(_cut(string, st.start - st.begin, st.ptr - st.begin))
-343 551 out.append(_marked(string, st, i - 1))
-347 552 out.append(template.literals[k + 1])
-353 553 n += 1
-354 554 last = st.ptr
-355 555 st.advance()
-358 557 if last < st.end:
-359 558 out.append(_cut(string, last - st.begin, st.end - st.begin))
-362 559 self._left(st)
-363 560 return _joined(string, out), n
-370 527 def subn(self, repl: AnyStr | Callable[[Match[AnyStr]], AnyStr], string: AnyStr, count: int = 0) -> tuple[AnyStr, int]:
-375 529 template: _Template[AnyStr] | None = None
-379 530 if isinstance(repl, (str, bytes)):
-380 531 template = self._template(repl)
-382 532 st = self._state(string, 0, _FAR)
-383 533 out: list[AnyStr] = []
-384 534 last = st.begin
-385 535 n = 0
-406 536 while (count == 0 or n < count) and st.search():
-414 537 if last < st.start:
-415 539 out.append(_cut(string, last - st.begin, st.start - st.begin))
-418 540 if template is None:
-419 541 if not isinstance(repl, (str, bytes)):
-421 543 out.append(repl(self._found(string, 0, _FAR, st)))
-427 545 out.append(template.literals[0])
-437 546 for k in range(len(template.groups)):
-450 547 i = template.groups[k]
-453 548 if i == 0:
-454 549 out.append(_cut(string, st.start - st.begin, st.ptr - st.begin))
-459 551 out.append(_marked(string, st, i - 1))
-463 552 out.append(template.literals[k + 1])
-470 547 i = template.groups[k]
-473 548 if i == 0:
-474 549 out.append(_cut(string, st.start - st.begin, st.ptr - st.begin))
-479 551 out.append(_marked(string, st, i - 1))
-483 552 out.append(template.literals[k + 1])
-489 553 n += 1
-490 554 last = st.ptr
-491 555 st.advance()
-494 557 if last < st.end:
-495 558 out.append(_cut(string, last - st.begin, st.end - st.begin))
-498 559 self._left(st)
-499 560 return _joined(string, out), n
-503 573 def __eq__(self, other: object) -> bool:
-505 574 if not isinstance(other, Pattern):
-506 575 return NotImplemented
-508 576 return self.flags == other.flags and self._code == other._code and self.pattern == other.pattern
-513 573 def __eq__(self, other: object) -> bool:
-515 574 if not isinstance(other, Pattern):
-516 575 return NotImplemented
-518 576 return self.flags == other.flags and self._code == other._code and self.pattern == other.pattern
-523 578 def __hash__(self) -> int:
-525 579 return hash(self.pattern) ^ self.flags
-529 578 def __hash__(self) -> int:
-531 579 return hash(self.pattern) ^ self.flags
-539 192 def _flags_text(flags: int) -> str:
-541 193 names: list[str] = []
-544 194 for value, name in ((2, "re.IGNORECASE"), (4, "re.LOCALE"), (8, "re.MULTILINE"), (16, "re.DOTALL"),
-560 196 if flags & value != 0:
-561 197 names.append(name)
-562 198 flags &= ~value
-567 199 if flags != 0:
-568 200 names.append(hex(flags))
-571 201 return "|".join(names)
-579 128 from ._compiler import dis, make_code
-582 779 _strs: dict[tuple[str, int], Pattern[str]] = {}
-584 780 _bytes: dict[tuple[str, int], Pattern[bytes]] = {}
-590 128 from ._compiler import dis, make_code
+242 530 if isinstance(repl, (str, bytes)):
+243 531 template = self._template(repl)
+245 532 st = self._state(string, 0, _FAR)
+246 533 out: list[AnyStr] = []
+247 534 last = st.begin
+248 535 n = 0
+269 536 while (count == 0 or n < count) and st.search():
+277 537 if last < st.start:
+278 539 out.append(_cut(string, last - st.begin, st.start - st.begin))
+281 540 if template is None:
+282 541 if not isinstance(repl, (str, bytes)):
+284 543 out.append(repl(self._found(string, 0, _FAR, st)))
+290 545 out.append(template.literals[0])
+300 546 for k in range(len(template.groups)):
+303 547 i = template.groups[k]
+306 548 if i == 0:
+307 549 out.append(_cut(string, st.start - st.begin, st.ptr - st.begin))
+312 551 out.append(_marked(string, st, i - 1))
+316 552 out.append(template.literals[k + 1])
+321 553 n += 1
+322 554 last = st.ptr
+323 555 st.advance()
+326 557 if last < st.end:
+327 558 out.append(_cut(string, last - st.begin, st.end - st.begin))
+330 559 self._left(st)
+331 560 return _joined(string, out), n
+338 527 def subn(self, repl: AnyStr | Callable[[Match[AnyStr]], AnyStr], string: AnyStr, count: int = 0) -> tuple[AnyStr, int]:
+343 529 template: _Template[AnyStr] | None = None
+346 530 if isinstance(repl, (str, bytes)):
+347 531 template = self._template(repl)
+349 532 st = self._state(string, 0, _FAR)
+350 533 out: list[AnyStr] = []
+351 534 last = st.begin
+352 535 n = 0
+373 536 while (count == 0 or n < count) and st.search():
+381 537 if last < st.start:
+382 539 out.append(_cut(string, last - st.begin, st.start - st.begin))
+385 540 if template is None:
+386 541 if not isinstance(repl, (str, bytes)):
+388 543 out.append(repl(self._found(string, 0, _FAR, st)))
+394 545 out.append(template.literals[0])
+404 546 for k in range(len(template.groups)):
+407 547 i = template.groups[k]
+410 548 if i == 0:
+411 549 out.append(_cut(string, st.start - st.begin, st.ptr - st.begin))
+416 551 out.append(_marked(string, st, i - 1))
+420 552 out.append(template.literals[k + 1])
+425 553 n += 1
+426 554 last = st.ptr
+427 555 st.advance()
+430 557 if last < st.end:
+431 558 out.append(_cut(string, last - st.begin, st.end - st.begin))
+434 559 self._left(st)
+435 560 return _joined(string, out), n
+439 573 def __eq__(self, other: object) -> bool:
+441 574 if not isinstance(other, Pattern):
+442 575 return NotImplemented
+444 576 return self.flags == other.flags and self._code == other._code and self.pattern == other.pattern
+449 573 def __eq__(self, other: object) -> bool:
+451 574 if not isinstance(other, Pattern):
+452 575 return NotImplemented
+454 576 return self.flags == other.flags and self._code == other._code and self.pattern == other.pattern
+459 578 def __hash__(self) -> int:
+461 579 return hash(self.pattern) ^ self.flags
+465 578 def __hash__(self) -> int:
+467 579 return hash(self.pattern) ^ self.flags
+475 192 def _flags_text(flags: int) -> str:
+477 193 names: list[str] = []
+480 194 for value, name in ((2, "re.IGNORECASE"), (4, "re.LOCALE"), (8, "re.MULTILINE"), (16, "re.DOTALL"),
+496 196 if flags & value != 0:
+497 197 names.append(name)
+498 198 flags &= ~value
+503 199 if flags != 0:
+504 200 names.append(hex(flags))
+507 201 return "|".join(names)
+515 128 from ._compiler import dis, make_code
+518 779 _strs: dict[tuple[str, int], Pattern[str]] = {}
+520 780 _bytes: dict[tuple[str, int], Pattern[bytes]] = {}
+526 128 from ._compiler import dis, make_code
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
 507 48 def check_signals() -> None:
 516 53 def taken(n: int) -> bytes:
@@ -3366,110 +3349,68 @@ file csv._core.impl.cpp ../../stdlib/csv/_core.py
 551 199 escape = d.escapechar
 561 200 terminator = d.lineterminator
 621 201 for i in range(len(fields)):
-637 202 field = fields[i]
-639 203 wrap = quoted[i]
-648 204 if not field and delimiter == " " and d.skipinitialspace:
-663 205 if d.quoting == QUOTE_NONE or (nulls[i] and (d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
-706 206 raise Error("empty field must be quoted if delimiter is a space and skipinitialspace is true")
-712 207 wrap = True
-715 208 special = (delimiter in field or "\n" in field or "\r" in field
-719 210 if not special and terminator != "\r\n" and terminator != "\n":
-720 211 for c in terminator:
-724 212 if c in field:
-725 213 special = True
-730 214 if special:
-734 216 simple = (d.quoting != QUOTE_NONE and (escape is None or escape not in field)
-750 217 and (quote is None or d.doublequote or quote not in field))
-765 216 simple = (d.quoting != QUOTE_NONE and (escape is None or escape not in field)
-766 218 if simple:
-767 219 if quote is not None and quote in field:
-768 220 field = field.replace(quote, quote + quote)
-770 221 wrap = True
-772 223 chars: list[str] = []
-773 224 for c in field:
-777 225 if (c == delimiter or c == escape or c == quote or c == "\n" or c == "\r" or c in terminator):
-780 226 want_escape = False
-793 227 if d.quoting == QUOTE_NONE:
-803 228 want_escape = True
-805 230 if c == quote:
-810 231 if d.doublequote:
-821 232 chars.append(c)
-823 234 want_escape = True
-825 235 elif c == escape:
-826 236 want_escape = True
-828 237 if not want_escape:
-829 238 wrap = True
-832 239 if want_escape:
-833 240 if escape is None:
-836 241 raise Error("need to escape, but no escapechar set")
-841 242 chars.append(escape)
-844 243 chars.append(c)
-847 244 field = "".join(chars)
-851 245 if wrap and quote is not None:
-852 246 field = quote + field + quote
-854 247 out.append(field)
-858 202 field = fields[i]
-860 203 wrap = quoted[i]
-869 204 if not field and delimiter == " " and d.skipinitialspace:
-884 205 if d.quoting == QUOTE_NONE or (nulls[i] and (d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
-927 206 raise Error("empty field must be quoted if delimiter is a space and skipinitialspace is true")
-933 207 wrap = True
-936 208 special = (delimiter in field or "\n" in field or "\r" in field
-940 210 if not special and terminator != "\r\n" and terminator != "\n":
-941 211 for c in terminator:
-945 212 if c in field:
-946 213 special = True
-951 214 if special:
-955 216 simple = (d.quoting != QUOTE_NONE and (escape is None or escape not in field)
-971 217 and (quote is None or d.doublequote or quote not in field))
-986 216 simple = (d.quoting != QUOTE_NONE and (escape is None or escape not in field)
-987 218 if simple:
-988 219 if quote is not None and quote in field:
-989 220 field = field.replace(quote, quote + quote)
-991 221 wrap = True
-993 223 chars: list[str] = []
-994 224 for c in field:
-998 225 if (c == delimiter or c == escape or c == quote or c == "\n" or c == "\r" or c in terminator):
-1001 226 want_escape = False
-1014 227 if d.quoting == QUOTE_NONE:
-1024 228 want_escape = True
-1026 230 if c == quote:
-1031 231 if d.doublequote:
-1042 232 chars.append(c)
-1044 234 want_escape = True
-1046 235 elif c == escape:
-1047 236 want_escape = True
-1049 237 if not want_escape:
-1050 238 wrap = True
-1053 239 if want_escape:
-1054 240 if escape is None:
-1057 241 raise Error("need to escape, but no escapechar set")
-1062 242 chars.append(escape)
-1065 243 chars.append(c)
-1068 244 field = "".join(chars)
-1072 245 if wrap and quote is not None:
-1073 246 field = quote + field + quote
-1075 247 out.append(field)
-1079 248 line = delimiter.join(out)
-1080 250 if len(fields) > 0 and not line:
-1085 251 if d.quoting == QUOTE_NONE or (
-1095 252 nulls[len(nulls) - 1] and (d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
-1124 251 if d.quoting == QUOTE_NONE or (
-1126 253 raise Error("single empty field record must be quoted")
-1129 254 if quote is not None:
-1130 255 line = quote + quote
-1133 256 return line + terminator
-1137 32 delimiter: str = ""
-1140 33 quotechar: str | None = None
-1142 34 escapechar: str | None = None
-1144 35 doublequote: bool = False
-1145 36 skipinitialspace: bool = False
-1146 37 lineterminator: str = ""
-1147 38 quoting: int = -1
-1148 39 strict: bool = False
-1150 82 _dialects: dict[str, Dialect] = {"excel": excel(), "excel-tab": excel_tab(), "unix": unix_dialect()}
-1154 174 _limit: list[int] = [131072]
-1159 32 delimiter: str = ""
+626 202 field = fields[i]
+628 203 wrap = quoted[i]
+637 204 if not field and delimiter == " " and d.skipinitialspace:
+651 205 if d.quoting == QUOTE_NONE or (nulls[i] and (d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
+694 206 raise Error("empty field must be quoted if delimiter is a space and skipinitialspace is true")
+700 207 wrap = True
+703 208 special = (delimiter in field or "\n" in field or "\r" in field
+707 210 if not special and terminator != "\r\n" and terminator != "\n":
+708 211 for c in terminator:
+712 212 if c in field:
+713 213 special = True
+718 214 if special:
+721 216 simple = (d.quoting != QUOTE_NONE and (escape is None or escape not in field)
+737 217 and (quote is None or d.doublequote or quote not in field))
+752 216 simple = (d.quoting != QUOTE_NONE and (escape is None or escape not in field)
+753 218 if simple:
+754 219 if quote is not None and quote in field:
+755 220 field = field.replace(quote, quote + quote)
+757 221 wrap = True
+759 223 chars: list[str] = []
+760 224 for c in field:
+764 225 if (c == delimiter or c == escape or c == quote or c == "\n" or c == "\r" or c in terminator):
+767 226 want_escape = False
+780 227 if d.quoting == QUOTE_NONE:
+790 228 want_escape = True
+792 230 if c == quote:
+797 231 if d.doublequote:
+808 232 chars.append(c)
+810 234 want_escape = True
+812 235 elif c == escape:
+813 236 want_escape = True
+815 237 if not want_escape:
+816 238 wrap = True
+819 239 if want_escape:
+820 240 if escape is None:
+822 241 raise Error("need to escape, but no escapechar set")
+826 242 chars.append(escape)
+829 243 chars.append(c)
+832 244 field = "".join(chars)
+836 245 if wrap and quote is not None:
+837 246 field = quote + field + quote
+839 247 out.append(field)
+842 248 line = delimiter.join(out)
+843 250 if len(fields) > 0 and not line:
+848 251 if d.quoting == QUOTE_NONE or (
+858 252 nulls[len(nulls) - 1] and (d.quoting == QUOTE_STRINGS or d.quoting == QUOTE_NOTNULL)):
+887 251 if d.quoting == QUOTE_NONE or (
+889 253 raise Error("single empty field record must be quoted")
+892 254 if quote is not None:
+893 255 line = quote + quote
+896 256 return line + terminator
+900 32 delimiter: str = ""
+903 33 quotechar: str | None = None
+905 34 escapechar: str | None = None
+907 35 doublequote: bool = False
+908 36 skipinitialspace: bool = False
+909 37 lineterminator: str = ""
+910 38 quoting: int = -1
+911 39 strict: bool = False
+913 82 _dialects: dict[str, Dialect] = {"excel": excel(), "excel-tab": excel_tab(), "unix": unix_dialect()}
+917 174 _limit: list[int] = [131072]
+922 32 delimiter: str = ""
 file csv._writer.cppm ../../stdlib/csv/_writer.py
 34 17 class Writer:
 file csv._writer.impl.cpp ../../stdlib/csv/_writer.py

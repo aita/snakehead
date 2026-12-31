@@ -61,24 +61,8 @@ SNK_SMALL bytes _base64_data(bytes text)
 list<Int> _values(bytes alphabet)
 {
     list<Int> table = list<Int>::filled(256, 64);
-    // L59: for i in range(len(alphabet)):
-    //          table[alphabet[i]] = i
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(alphabet);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {
-            table.set_unchecked(alphabet.unchecked(i_big_1.value()).value(), i_big_1);
-        }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            table.set_unchecked(alphabet.unchecked(i).value(), py::small(i));
-        }
+    for (std::int64_t i = 0; i < py::len(alphabet).value(); i++) {
+        table.set_unchecked(alphabet.unchecked(i).value(), py::small(i));
     }
     return table;
 }
@@ -157,8 +141,7 @@ bytes a2b_hex(bytes hexstr)
 bytes a2b_base64(bytes data, bool strict_mode)
 {
     SNK_LIB_FRAME(bytes);
-    SNK_ROOTS_IN(py::ctx(), data, (bytes) whole, (bytearray) out_, (Int) left, (Int) i_from_1,
-            (Int) i_to_1);
+    SNK_ROOTS_IN(py::ctx(), data, (bytes) whole, (bytearray) out_, (Int) left);
 
     bytes whole = py::binascii::base64_data(data);  SNK_KEEP(whole);
     std::int64_t done = py::floordiv64(py::len(whole).value(), 3) * 4;
@@ -204,144 +187,69 @@ bytes a2b_base64(bytes data, bool strict_mode)
     //               quad = 0
     //               out.append((left << 6 | v) & 255)
     //               left = 0
-    Int i_from_1 = Int(done);
-    Int i_to_1 = py::len(data);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {
-            Int c = data.unchecked(i_big_1.value());
-            if (c == 61) {
-                pads += 1;
-                if (quad >= 2 && quad + pads <= 4 || !strict_mode) {
-                    continue;
-                }
-                if (quad == 1) {
-                    break;
-                }
-                // L136: raise Error("Leading padding not allowed" if i == 0 else "Excess padding
-                //         not allowed")
-                SNK_RAISE(py::exception_with<Error>(
-                        py::box(i_big_1 == 0 ? str("Leading padding not allowed")
-                        : str("Excess padding not allowed"))), 136);
-            }
-            // L137: v = _BASE64_VALUES[c]
-            Int item_1{};
-            SNK_REQUIRE(binascii::BASE64_VALUES_.item(c, item_1), 137);
-            Int v = item_1;
-            if (v >= 64) {
-                if (strict_mode) {
-                    // L140: raise Error("Only base64 data is allowed")
-                    SNK_RAISE(py::exception_with<Error>(
-                            py::box(str("Only base64 data is allowed"))), 140);
-                }
+    std::int64_t i_stop_1 = py::len(data).value();
+    for (std::int64_t i = done; i < i_stop_1; i++) {
+        Int c = data.unchecked(i);
+        if (c == 61) {
+            pads += 1;
+            if (quad >= 2 && quad + pads <= 4 || !strict_mode) {
                 continue;
             }
-            if (strict_mode && pads != 0) {
-                if (quad + pads == 4) {
-                    // L144: raise Error("Excess data after padding")
-                    SNK_RAISE(py::exception_with<Error>(py::box(str("Excess data after padding"))),
-                            144);
-                }
-                // L145: raise Error("Discontinuous padding not allowed")
-                SNK_RAISE(py::exception_with<Error>(
-                        py::box(str("Discontinuous padding not allowed"))), 145);
+            if (quad == 1) {
+                break;
             }
-            pads = 0;
-            if (quad == 0) {
-                quad = 1;
-                left = v;  SNK_KEEP(left);
-            } else if (quad == 1) {
-                quad = 2;
-                out_.append(
-                        py::small(static_cast<std::int64_t>(
-                        (left.low_bits() << 2 | py::own::low_bits(
-                        py::rshift(v, Int(4)))) & 255ULL)));  SNK_CHECK(152);
-                left = py::small(static_cast<std::int64_t>(v.low_bits() & 15ULL));  SNK_KEEP(left);
-            } else if (quad == 2) {
-                quad = 3;
-                out_.append(
-                        py::small(static_cast<std::int64_t>(
-                        (left.low_bits() << 4 | py::own::low_bits(
-                        py::rshift(v, Int(2)))) & 255ULL)));  SNK_CHECK(156);
-                left = py::small(static_cast<std::int64_t>(v.low_bits() & 3ULL));  SNK_KEEP(left);
-            } else {
-                quad = 0;
-                out_.append(
-                        py::small(static_cast<std::int64_t>(
-                        (left.low_bits() << 6 | v.low_bits()) & 255ULL)));  SNK_CHECK(160);
-                left = 0;  SNK_KEEP(left);
-            }
+            // L136: raise Error("Leading padding not allowed" if i == 0 else "Excess padding not
+            //         allowed")
+            SNK_RAISE(py::exception_with<Error>(
+                    py::box(i == 0 ? str("Leading padding not allowed")
+                    : str("Excess padding not allowed"))), 136);
         }
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; i++) {
-            Int c = data.unchecked(i);
-            if (c == 61) {
-                pads += 1;
-                if (quad >= 2 && quad + pads <= 4 || !strict_mode) {
-                    continue;
-                }
-                if (quad == 1) {
-                    break;
-                }
-                // L136: raise Error("Leading padding not allowed" if i == 0 else "Excess padding
-                //         not allowed")
-                SNK_RAISE(py::exception_with<Error>(
-                        py::box(i == 0 ? str("Leading padding not allowed")
-                        : str("Excess padding not allowed"))), 136);
+        // L137: v = _BASE64_VALUES[c]
+        Int item_1{};
+        SNK_REQUIRE(binascii::BASE64_VALUES_.item(c, item_1), 137);
+        Int v = item_1;
+        if (v >= 64) {
+            if (strict_mode) {
+                // L140: raise Error("Only base64 data is allowed")
+                SNK_RAISE(py::exception_with<Error>(py::box(str("Only base64 data is allowed"))),
+                        140);
             }
-            // L137: v = _BASE64_VALUES[c]
-            Int item_2{};
-            SNK_REQUIRE(binascii::BASE64_VALUES_.item(c, item_2), 137);
-            Int v = item_2;
-            if (v >= 64) {
-                if (strict_mode) {
-                    // L140: raise Error("Only base64 data is allowed")
-                    SNK_RAISE(py::exception_with<Error>(
-                            py::box(str("Only base64 data is allowed"))), 140);
-                }
-                continue;
+            continue;
+        }
+        if (strict_mode && pads != 0) {
+            if (quad + pads == 4) {
+                // L144: raise Error("Excess data after padding")
+                SNK_RAISE(py::exception_with<Error>(py::box(str("Excess data after padding"))),
+                        144);
             }
-            if (strict_mode && pads != 0) {
-                if (quad + pads == 4) {
-                    // L144: raise Error("Excess data after padding")
-                    SNK_RAISE(py::exception_with<Error>(py::box(str("Excess data after padding"))),
-                            144);
-                }
-                // L145: raise Error("Discontinuous padding not allowed")
-                SNK_RAISE(py::exception_with<Error>(
-                        py::box(str("Discontinuous padding not allowed"))), 145);
-            }
-            pads = 0;
-            if (quad == 0) {
-                quad = 1;
-                left = v;  SNK_KEEP(left);
-            } else if (quad == 1) {
-                quad = 2;
-                out_.append(
-                        py::small(static_cast<std::int64_t>(
-                        (left.low_bits() << 2 | py::own::low_bits(
-                        py::rshift(v, Int(4)))) & 255ULL)));  SNK_CHECK(152);
-                left = py::small(static_cast<std::int64_t>(v.low_bits() & 15ULL));  SNK_KEEP(left);
-            } else if (quad == 2) {
-                quad = 3;
-                out_.append(
-                        py::small(static_cast<std::int64_t>(
-                        (left.low_bits() << 4 | py::own::low_bits(
-                        py::rshift(v, Int(2)))) & 255ULL)));  SNK_CHECK(156);
-                left = py::small(static_cast<std::int64_t>(v.low_bits() & 3ULL));  SNK_KEEP(left);
-            } else {
-                quad = 0;
-                out_.append(
-                        py::small(static_cast<std::int64_t>(
-                        (left.low_bits() << 6 | v.low_bits()) & 255ULL)));  SNK_CHECK(160);
-                left = 0;  SNK_KEEP(left);
-            }
+            // L145: raise Error("Discontinuous padding not allowed")
+            SNK_RAISE(py::exception_with<Error>(py::box(str("Discontinuous padding not allowed"))),
+                    145);
+        }
+        pads = 0;
+        if (quad == 0) {
+            quad = 1;
+            left = v;  SNK_KEEP(left);
+        } else if (quad == 1) {
+            quad = 2;
+            out_.append(
+                    py::small(static_cast<std::int64_t>(
+                    (left.low_bits() << 2 | py::own::low_bits(py::rshift(v, Int(4)))) & 255ULL)));
+                    SNK_CHECK(152);
+            left = py::small(static_cast<std::int64_t>(v.low_bits() & 15ULL));  SNK_KEEP(left);
+        } else if (quad == 2) {
+            quad = 3;
+            out_.append(
+                    py::small(static_cast<std::int64_t>(
+                    (left.low_bits() << 4 | py::own::low_bits(py::rshift(v, Int(2)))) & 255ULL)));
+                    SNK_CHECK(156);
+            left = py::small(static_cast<std::int64_t>(v.low_bits() & 3ULL));  SNK_KEEP(left);
+        } else {
+            quad = 0;
+            out_.append(
+                    py::small(static_cast<std::int64_t>(
+                    (left.low_bits() << 6 | v.low_bits()) & 255ULL)));  SNK_CHECK(160);
+            left = 0;  SNK_KEEP(left);
         }
     }
     if (quad == 1) {

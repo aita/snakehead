@@ -264,51 +264,18 @@ Int n6(list<Optional<Int>> xs)
     SNK_DEF("n6", 93, Int);
 
     Int t = 0;
-    // L95: for i in range(len(xs)):
-    //          x = xs[i]
-    //          if x is None:
-    //              xs[i] = 1
-    //              continue
-    //          xs[i] = None
-    //          t += x
-    //          w = xs[i]
-    //          t += 100 if w is None else w
-    Int i_from_1 = Int(0);
-    Int i_to_1 = py::len(xs);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(xs, t, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(xs, t, i_range_1, i_big_1); SNK_POLL(95);
-            Optional<Int> x = xs.unchecked(i_big_1.value());
+    for (std::int64_t i = 0; i < py::len(xs).value(); ) {  SNK_GC_WITH(xs, t); SNK_POLL(95);
+        const std::int64_t i_end_1 = py::range_block_end(i, py::len(xs).value(), 1);
+        for (; i < i_end_1; i++) {  SNK_GC_WITH(xs, t);
+            Optional<Int> x = xs.unchecked(i);
             if (x == none) {
-                xs.set_unchecked(i_big_1.value(), Optional<Int>{py::some, 1});
+                xs.set_unchecked(i, Optional<Int>{py::some, 1});
                 continue;
             }
-            xs.set_unchecked(i_big_1.value(), Optional<Int>{py::nothing});
+            xs.set_unchecked(i, Optional<Int>{py::nothing});
             t = py::own::add<1>(t, *x);
-            Optional<Int> w = xs.unchecked(i_big_1.value());
+            Optional<Int> w = xs.unchecked(i);
             t = py::own::add<1>(t, w == none ? Int(100) : *w);
-        }
-                SNK_GC_WITH(t);
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(xs, t); SNK_POLL(95);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(xs, t);
-                Optional<Int> x = xs.unchecked(i);
-                if (x == none) {
-                    xs.set_unchecked(i, Optional<Int>{py::some, 1});
-                    continue;
-                }
-                xs.set_unchecked(i, Optional<Int>{py::nothing});
-                t = py::own::add<1>(t, *x);
-                Optional<Int> w = xs.unchecked(i);
-                t = py::own::add<1>(t, w == none ? Int(100) : *w);
-            }
         }
     }
     return t;

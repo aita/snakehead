@@ -14,113 +14,98 @@ file math.impl.cpp ../../stdlib/math.py
 90 334 biggest = 0.0
 91 335 found_nan = False
 98 336 for i in range(len(ps)):
-108 337 x = fabs(ps[i] - qs[i])
-110 338 vec.append(x)
-111 339 found_nan = found_nan or isnan(x)
-112 340 if x > biggest:
-113 341 biggest = x
-118 337 x = fabs(ps[i] - qs[i])
-119 338 vec.append(x)
-120 339 found_nan = found_nan or isnan(x)
-121 340 if x > biggest:
-122 341 biggest = x
-127 342 return _vector_norm(vec, biggest, found_nan)
-135 346 def _vector_norm(vec: list[float], biggest: float, found_nan: bool, /) -> float: ...
-148 612 def fsum(seq: Iterable[float], /) -> float:
-152 617 partials: list[float] = []
-153 618 special_sum = 0.0
-154 619 inf_sum = 0.0
-194 620 for item in seq:
-196 621 x = item
-197 622 xsave = x
-198 623 i = 0
-210 624 for j in range(len(partials)):
-220 625 y = partials[j]
-221 626 if fabs(x) < fabs(y):
-223 627 x, y = y, x
-227 628 hi = x + y
-228 629 yr = hi - x
-229 630 lo = y - yr
-230 631 if lo != 0.0:
-231 632 partials[i] = lo
-232 633 i += 1
-234 634 x = hi
-238 625 y = partials[j]
-239 626 if fabs(x) < fabs(y):
-241 627 x, y = y, x
-245 628 hi = x + y
-246 629 yr = hi - x
-247 630 lo = y - yr
-248 631 if lo != 0.0:
-249 632 partials[i] = lo
-250 633 i += 1
-252 634 x = hi
-255 635 n = i
-256 636 if x != 0.0:
-257 637 if not isfinite(x):
-258 639 if isfinite(xsave):
-260 640 raise OverflowError("intermediate overflow in fsum")
-263 641 if isinf(xsave):
-264 642 inf_sum += xsave
-266 643 special_sum += xsave
-267 644 n = 0
-269 646 if n < len(partials):
-270 647 partials[n] = x
-272 649 partials.append(x)
-274 650 n += 1
-277 651 del partials[n:]
-279 620 for item in seq:
-280 652 if special_sum != 0.0:
-281 653 if isnan(inf_sum):
-283 654 raise ValueError("-inf + inf in fsum")
-285 655 return special_sum
-287 656 n = len(partials)
-288 657 hi = 0.0
-289 658 if n > 0:
-290 659 n -= 1
-291 660 hi = partials[n]
-292 661 lo = 0.0
-293 663 while n > 0:
-294 664 x = hi
-295 665 n -= 1
-296 666 y = partials[n]
-297 667 hi = x + y
-298 668 yr = hi - x
-299 669 lo = y - yr
-300 670 if lo != 0.0:
-301 671 break
-304 673 if n > 0 and ((lo < 0.0 and partials[n - 1] < 0.0) or (lo > 0.0 and partials[n - 1] > 0.0)):
-306 674 y = lo * 2.0
-307 675 x = hi + y
-308 676 yr = x - hi
-309 677 if y == yr:
-310 678 hi = x
-314 679 return hi
-319 685 def factorial(n: int, /) -> int:
-323 687 if n < 0:
-325 688 raise ValueError("factorial() not defined for negative values")
-328 689 if n > 9223372036854775807:
-330 690 raise OverflowError("factorial() argument should not exceed 9223372036854775807")
-333 691 r = 1
-336 692 for i in range(2, n + 1):
-346 693 r *= i
-353 694 return r
-367 799 def perm(n: int, k: int | None = None, /) -> int:
-371 811 if k is None:
-373 812 return factorial(n)
-376 813 if n < 0:
-378 814 raise ValueError("n must be a non-negative integer")
-381 815 if k < 0:
-383 816 raise ValueError("k must be a non-negative integer")
-386 817 if k > n:
-387 818 return 0
-389 820 r = 1
-392 821 for i in range(k):
-402 822 r *= n - i
-409 823 return r
-413 46 inf: Final = float("inf")
-421 47 nan: Final = float("nan")
-427 46 inf: Final = float("inf")
+100 337 x = fabs(ps[i] - qs[i])
+101 338 vec.append(x)
+102 339 found_nan = found_nan or isnan(x)
+103 340 if x > biggest:
+104 341 biggest = x
+108 342 return _vector_norm(vec, biggest, found_nan)
+116 346 def _vector_norm(vec: list[float], biggest: float, found_nan: bool, /) -> float: ...
+129 612 def fsum(seq: Iterable[float], /) -> float:
+133 617 partials: list[float] = []
+134 618 special_sum = 0.0
+135 619 inf_sum = 0.0
+175 620 for item in seq:
+177 621 x = item
+178 622 xsave = x
+179 623 i = 0
+180 624 for j in range(len(partials)):
+181 625 y = partials[j]
+182 626 if fabs(x) < fabs(y):
+184 627 x, y = y, x
+188 628 hi = x + y
+189 629 yr = hi - x
+190 630 lo = y - yr
+191 631 if lo != 0.0:
+192 632 partials[i] = lo
+193 633 i += 1
+195 634 x = hi
+197 635 n = i
+198 636 if x != 0.0:
+199 637 if not isfinite(x):
+200 639 if isfinite(xsave):
+202 640 raise OverflowError("intermediate overflow in fsum")
+205 641 if isinf(xsave):
+206 642 inf_sum += xsave
+208 643 special_sum += xsave
+209 644 n = 0
+211 646 if n < len(partials):
+212 647 partials[n] = x
+214 649 partials.append(x)
+216 650 n += 1
+219 651 del partials[n:]
+221 620 for item in seq:
+222 652 if special_sum != 0.0:
+223 653 if isnan(inf_sum):
+225 654 raise ValueError("-inf + inf in fsum")
+227 655 return special_sum
+229 656 n = len(partials)
+230 657 hi = 0.0
+231 658 if n > 0:
+232 659 n -= 1
+233 660 hi = partials[n]
+234 661 lo = 0.0
+235 663 while n > 0:
+236 664 x = hi
+237 665 n -= 1
+238 666 y = partials[n]
+239 667 hi = x + y
+240 668 yr = hi - x
+241 669 lo = y - yr
+242 670 if lo != 0.0:
+243 671 break
+246 673 if n > 0 and ((lo < 0.0 and partials[n - 1] < 0.0) or (lo > 0.0 and partials[n - 1] > 0.0)):
+248 674 y = lo * 2.0
+249 675 x = hi + y
+250 676 yr = x - hi
+251 677 if y == yr:
+252 678 hi = x
+256 679 return hi
+261 685 def factorial(n: int, /) -> int:
+265 687 if n < 0:
+267 688 raise ValueError("factorial() not defined for negative values")
+270 689 if n > 9223372036854775807:
+272 690 raise OverflowError("factorial() argument should not exceed 9223372036854775807")
+275 691 r = 1
+278 692 for i in range(2, n + 1):
+288 693 r *= i
+295 694 return r
+309 799 def perm(n: int, k: int | None = None, /) -> int:
+313 811 if k is None:
+315 812 return factorial(n)
+318 813 if n < 0:
+320 814 raise ValueError("n must be a non-negative integer")
+323 815 if k < 0:
+325 816 raise ValueError("k must be a non-negative integer")
+328 817 if k > n:
+329 818 return 0
+331 820 r = 1
+334 821 for i in range(k):
+344 822 r *= n - i
+351 823 return r
+355 46 inf: Final = float("inf")
+363 47 nan: Final = float("nan")
+369 46 inf: Final = float("inf")
 file _dyn_math.cppm ../../stdlib/_dyn_math.py
 file _dyn_math.impl.cpp ../../stdlib/_dyn_math.py
 23 6 def prod(iterable, /, *, start=1):

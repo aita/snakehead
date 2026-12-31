@@ -275,27 +275,12 @@ template <class T> void Vector<T>::append(T x)
     if (tmp_1 >= tmp_2) {
         // L57: for _ in range(len(self.storage)):
         //          self.storage.append(None)
-        Int _from_1 = Int(0);
         Int tmp_3 = py::len(this->storage);  SNK_CHECK(57);
-        Int _to_1 = tmp_3;
-        std::int64_t _a_1 = 0;
-        std::int64_t _b_1 = 0;
-        bool _cut_1 = false;
-        py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
-        if (_cut_1) {
-            py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-                    SNK_GC_WITH(this, x, _range_1);
-            Int _big_1;
-            for (; _range_1.next(_big_1); ) {  SNK_GC_WITH(this, x, _range_1, _big_1); SNK_POLL(57);
+        std::int64_t _stop_1 = tmp_3.value();
+        for (std::int64_t _ = 0; _ < _stop_1; ) {  SNK_GC_WITH(this, x); SNK_POLL(57);
+            const std::int64_t _end_1 = py::range_block_end(_, _stop_1, 1);
+            for (; _ < _end_1; _++) {  SNK_GC_WITH(this, x);
                 this->storage.append(py::none_of<T>());  SNK_CHECK(58);
-            }
-                    SNK_GC_WITH(this, x);
-        } else {
-            for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_GC_WITH(this, x); SNK_POLL(57);
-                const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
-                for (; _ < _end_1; _++) {  SNK_GC_WITH(this, x);
-                    this->storage.append(py::none_of<T>());  SNK_CHECK(58);
-                }
             }
         }
     }

@@ -99,20 +99,14 @@ file getopt.impl.cpp ../../stdlib/getopt.py
 318 170 return at
 322 173 def _short_has_arg(opt: str, shortopts: str) -> int:
 333 174 for i in range(len(shortopts)):
-343 175 if opt == shortopts[i] and opt != ":":
-344 176 if not shortopts.startswith(":", i + 1):
-345 177 return _NONE
-347 178 if shortopts.startswith("::", i + 1):
-348 179 return _MAYBE
-350 180 return _ONE
-355 175 if opt == shortopts[i] and opt != ":":
-356 176 if not shortopts.startswith(":", i + 1):
-357 177 return _NONE
-359 178 if shortopts.startswith("::", i + 1):
-360 179 return _MAYBE
-362 180 return _ONE
-368 181 raise GetoptError(f"option -{opt} not recognized", opt)
-377 110 _NONE, _ONE, _MAYBE = 0, 1, 2
+335 175 if opt == shortopts[i] and opt != ":":
+336 176 if not shortopts.startswith(":", i + 1):
+337 177 return _NONE
+339 178 if shortopts.startswith("::", i + 1):
+340 179 return _MAYBE
+342 180 return _ONE
+347 181 raise GetoptError(f"option -{opt} not recognized", opt)
+356 110 _NONE, _ONE, _MAYBE = 0, 1, 2
 file std_getopt.cppm std_getopt.py
 file std_getopt.impl.cpp std_getopt.py
 25 11 def run(args: list[str], shortopts: str) -> None:
