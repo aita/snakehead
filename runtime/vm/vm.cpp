@@ -86,8 +86,7 @@ import snakehead;
 #include "border.hpp"
 #include "border_objects.hpp"
 #endif
-#if SNAKEHEAD_VM_LOADING
-#if defined(_WIN32)
+#if defined(_WIN32) && (SNAKEHEAD_VM_LOADING || SNAKEHEAD_VM_THREADS)
 #ifndef WIN32_LEAN_AND_MEAN
 #define WIN32_LEAN_AND_MEAN
 #endif
@@ -97,6 +96,9 @@ import snakehead;
 #include <windows.h>
 // (excpt.h, through it, defines exception_code as _exception_code: the runtime's keeps its name)
 #undef exception_code
+#endif
+#if SNAKEHEAD_VM_LOADING
+#if defined(_WIN32)
 #define SNAKEHEAD_VM_BACKSLASH true
 #else
 #include <fcntl.h>
