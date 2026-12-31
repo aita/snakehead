@@ -486,6 +486,21 @@ let () =
   let argv = Array.to_list Sys.argv in
   let cmd, rest = match argv with _ :: c :: r -> (c, r) | _ -> prerr_string usage; exit 2 in
   if cmd = "--version" && rest = [] then (print_endline ("snakehead " ^ Version.number); exit 0);
+  (match cmd, rest with
+   | "library-unit", [ options; root; name ] ->
+     Semantic.Library_store.compiler := Compiler_digest.value;
+     Driver.Library_units.write (Semantic.Library_store.options_of_text options) root name;
+     exit 0
+   | "library-units", ([] | [ "-o"; _ ]) ->
+     (* the standard modules' files, made beforehand: beside the compiler, for a package of Snakehead, or in DIR *)
+     Semantic.Library_store.compiler := Compiler_digest.value;
+     if Sys.win32 then Syntax.Implicit_import.target := Some "Windows";
+     let root = match rest with [ _; d ] -> d | _ -> Driver.Library_units.beside in
+     (match Driver.Library_units.write_all ~jobs:(max 1 (Domain.recommended_domain_count ())) root with
+      | n, [] -> Printf.printf "%d modules: %s\n" n root; exit 0
+      | _, failed -> prerr_endline ("snakehead library-units: failed: " ^ String.concat ", " failed); exit 1
+      | exception (Failure m | Sys_error m) -> prerr_endline ("snakehead library-units: " ^ m); exit 1)
+   | _ -> Driver.Library_units.use ~compiler:Compiler_digest.value);
   if cmd = "parse" then begin
     match rest with
     | [ "--dump"; file ] -> (

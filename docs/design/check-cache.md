@@ -289,3 +289,34 @@ By the owner, 2026-12-30, as passed on by the session that coordinates the work:
 - Whether the bodies of the library stay the same when a program has `cpython` modules (dynamic code): today's text has copies of functions for `Any`s there (`random`, 2.4). If they cannot be made part of the unit, dynamic programs get a configuration of their own, and the library three or four in place of two.
 - The 4,255 bodies were checked within programs that import one module each, not as open units, and the dynamic modules only where another module uses them. That none fails says that their types hold, not that no refusal of SC 5 (G) awaits.
 - Windows, MSVC and WebAssembly were not measured, nor users' packages: the programs are the tests'.
+
+## 13. Built: the standard library's files
+
+(2026-12-31, before steps 1 to 3 and beside them: no unit of section 3, and nothing here waits for one.) What made it possible without taking the
+checker's tables apart: a program of dynamic code is loaded several times in one process, so there was already what a load takes of a standard module from
+the load before (`Front.kept`, with the state that it goes by, `kept_key`), and what a run of the inference need not check again
+(`Unchanged`). Both are now written to files by a process that loads the module and nothing else, and read by every program (`Library_store`, `Driver.Library_units`).
+
+- **Kept, for each module**: its tree as the loader leaves it, the names it binds, what its rewriting tells in tables (`Library_store.tables`), and the bodies that pass, whole modules checked.
+- **Not kept**: the checked bodies, the analyses' findings, C++. The check that counts and the analyses still go over the library with each program, so `check` with `re` is not yet the 0.1 s of step 3.
+- **A program that changes what a module becomes** (it assigns a class attribute of it, dynamic code asks for more of its names as `Any`) makes that module itself, as before, and those that import it.
+- **The key**: a digest of the compiler's sources and its OCaml (`cli/compiler_digest.ml`), the names of the files in `stdlib/`, the options and variables of the environment; in the file the source's digest and a stamp of each module that it imports. An option that changes a standard module's
+  tree and is in none of them is a fault that `=verify` shows.
+- **`Marshal`, against section 4**: these files hold trees of the compiler's own, for the compiler of the same sources alone, and are read as they are; a digest comes first. What section 4 has against it, readers in other languages and formats that last, does not apply. They are of no use to a compiler in Python, which has to write its own.
+- **How it is known that no table is forgotten**: `compiler/ocaml/tests/program_state` goes over all that the compiler holds, by the roots of the OCaml program, and `tests/library_store_test.py` compares that with the files and without, for each module of `stdlib/`. It found every table of the list.
+- **What another process makes, not the program that needs it**: so no file can hold anything of a program.
+
+**Measured** (4 cores, Linux; the least of nine runs of `check --no-ast-compare`, in ms, which differ by a tenth from one time to another; the instructions are callgrind's and do not):
+
+| program | without | with | instructions |
+|---|---|---|---|
+| nothing imported | 16 | 18 | |
+| `json` | 87 | 77 | 25% fewer |
+| `re` | 247 | 195 | 25% fewer |
+| `pathlib` | 272 | 191 | 38% fewer |
+| `argparse`, typed | 1,111 | 1,017 | |
+| `argparse`, dynamic | 2,158 | 1,838 | |
+| `bench/stdlib/b_csv.py`; `b_codec.py` | 563; 579 | 438; 469 | |
+
+Of `re`'s 250 ms loading was 61 and is 10 to 16; inference was 46 and is 27 (what the modules declare is still declared in each run); the check that counts (38) and the analyses (75) are as they were.
+The first use of a module: `check` with `re` 0.86 s, once. All of the library beforehand: 28 s, two sets of options of 9.7 MB each, 8.8 MB together compressed.

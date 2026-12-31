@@ -184,6 +184,8 @@ compiles one program, or `snakehead build` one program per run):
 | `Ffi.defined` | the program's functions under `@ffi.def_extern()`, which C calls | one program: `Ffi.reset`; `Cdata_check.callbacks` fills it as each module is loaded |
 | `Ffi.types_made`, `Cdata_check.classes` | the C types whose cdata each module makes (Ffi_cpp writes a `snakehead::ffi::CType` for each), and the class record of each C type, and of each module's library of `ffi.dlopen` | one program: `Ffi.reset` |
 | `Log_calls.places`, `scopes` | each module's Python name and file, and the functions of a file by their source ranges, for the place of a log call | one program: `Front.load_program_once` resets both |
+| `Library_store.known`, `Front.version_at`, `stamp_of` | the standard modules' files read, and the numbers that stand for what they were made of | the process |
+| `Library_store.current` | the options that these files go by; None: none are taken | one program: `Front.load_program` sets it |
 | `Opt.off` | the rewrites of the HIR left out (`--no-opt`) | the process: the command sets it |
 | `Facts.carried` | the facts a rewrite read, by the body it decided on | one program: `Opt.run` resets it |
 | `Effects.recursive`, `any_generator_raises`, `fn_raises` | the recursive functions, what generators and function values raise | one program: set by `Effects.raises_and_fails` |
@@ -332,6 +334,8 @@ python tests/ranges_random_test.py [--seed S] [--count N]  # random functions on
 python tests/field_ranges_random_test.py [--seed S] [--count N] [--stores N]  # the same of classes with int fields; --stores: programs that are not built, whose stores CPython records
 python tests/check_again_test.py [--verify] [--shard K/N] [NAME ...]  # the bodies that inference's runs leave out, and the trees kept from load to load, change nothing: every program of the tests, as it is, without
                                                     # hints and as dynamic code, gives the same HIR and messages with every body checked in every run (8 minutes on 4 cores)
+python tests/library_store_test.py [--parts state,files,programs] [--shard K/N] [NAME ...]  # the files of the standard modules (Library_store): all that the compiler holds after a load is
+                                                    # the same with them for each module of stdlib/, whichever table it is in; cut, damaged, moved and old files; the tests' programs (an hour on 4 cores)
 python tests/reuse_test.py                          # inference reusing instances across runs gives what whole-program restarts give
 python tests/infer_random_test.py [-n N --seed S]  # random programs without hints: inference ends, and gives what starting over at each record gives
 python tests/cli_test.py                            # errors of no place (a missing file, an unknown toolchain, no entry point) in the one format

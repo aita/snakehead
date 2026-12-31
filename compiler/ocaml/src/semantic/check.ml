@@ -18292,14 +18292,20 @@ let same_quiet (m, (a1, a2, a3, a4, a5, a6, a7, a8), (b1, b2, b3, b4, b5), (c1, 
   && c1 == c1' && c2 == c2' && c3 == c3' && c4 == c4' && c5 == c5' && c6 == c6' && c7 == c7' && c8 == c8' && x = x'
 
 (* Whether the classes of C types that there were when a body passed, which a load makes when it first comes to each, have been made in this one *)
+let made_now =
+  let last = ref ([], []) in
+  fun () ->
+    let now = !Cdata_check.classes in
+    if fst !last != now then last := (now, List.map (fun (k, _, _) -> k) now);
+    snd !last
 let made_again =
   let last = ref ([], [], true) in
-  fun (then_ : (string * cls * Cdata_check.data) list) ->
-    let now = !Cdata_check.classes in
+  fun (then_ : string list) ->
+    let now = made_now () in
     let a, b, r = !last in
     if a == then_ && b == now then r
     else begin
-      let r = then_ == now || List.for_all (fun (k, _, _) -> List.exists (fun (k', _, _) -> k = k') now) then_ in
+      let r = then_ == now || List.for_all (fun k -> List.mem k now) then_ in
       last := (then_, now, r); r
     end
 
@@ -18315,7 +18321,7 @@ let checked_once md name loc check =
       let fr = Implicit.push_frame () in
       Fun.protect ~finally:(fun () -> Implicit.pop_frame fr) check;
       if same_quiet mark (quiet_mark ()) && Hashtbl.length fr.reads = 0 && fr.fcalled = [] && fr.ffields = [] && fr.fdone = [] then
-        Some { Unchanged.counted = Array.map2 ( - ) (reuse_counters ()) from; made = !Cdata_check.classes }
+        Some { Unchanged.counted = Array.map2 ( - ) (reuse_counters ()) from; made = made_now () }
       else None in
     match Option.bind (Hashtbl.find_opt Unchanged.passed (stamp, name, loc)) (fun p -> if made_again p.Unchanged.made then Some p.counted else None) with
     | Some counted when Lazy.force Unchanged.verified ->
@@ -19312,7 +19318,8 @@ let module_phases ~mod_name ~file ~source ?(stubs : Project.stubspec list = []) 
     let order_stmts = (match init_fn with Some i -> i.body | None -> []) @ guard_call in
     (* (a chunk of the REPL runs after all that was typed before it, in whatever order the program has it) *)
     let in_order = not (root && !Class_consts.open_ended) in
-    if order_stmts <> [] && in_order then check_init_order ~cyclic ~read_later:(Early_reads.may_read ~beside m.body) ~defs_at ~tops:(List.map (fun (s : A.stmt) -> s.sloc) m.body) ~mod_name ?init:init_fn order_stmts init_vars;
+    let typed = !Implicit.active && Hashtbl.length Types.mixed_mods = 0 && Hashtbl.length Types.marked_mods = 0 in
+    if order_stmts <> [] && in_order && not (Unchanged.leaves_order ~typed) then check_init_order ~cyclic ~read_later:(Early_reads.may_read ~beside m.body) ~defs_at ~tops:(List.map (fun (s : A.stmt) -> s.sloc) m.body) ~mod_name ?init:init_fn order_stmts init_vars;
     Option.iter (fun (i : func) -> if List.exists (fun (v : var) -> v.vmaybe) init_vars then i.body <- set_flags i.body) init_fn;
     (* a function that rebinds such a variable (`global x`) sets its flag too *)
     let flag_functions = List.exists (fun (v : var) -> v.vmaybe && is_rebound v) init_vars in
