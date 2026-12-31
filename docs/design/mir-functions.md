@@ -345,3 +345,28 @@ two differ that print a set of strs, as they do without any JIT; `tests/vm_jit_t
 - `richards` calls `runTask` 66,000 times in 0.63 ms: some 20 to 25 cycles for each, with all that it does. Nearly all of it is in the machine code, spread over some hundred places. To be twice as fast as PyPy it would have to
   take about 0.47. No counter of the processor's can be read on these machines, so how much of it is branches that were foreseen wrongly is not known. `HandlerTask.fn` (17%) is still called: its body with what it calls is too long (`LONGEST_CASE`).
 - `deltablue`: `"v%s" % i` and the lists' growing, about 15% together, and `list.pop(0)` of typed lists, by the VM.
+
+## 18. What `nbody` and `nqueens` wanted (2026-12-31, on `claude/05-mir-objects`)
+
+The times are in [mir-bench.md](mir-bench.md), section 13. Both by a profile that names the pieces of code: where the time was is said first.
+
+**`nbody`: 63% was the library's `pow`**, for `x ** -1.5`.
+
+- **`x ** y` where `2 * y` is a whole number of up to 8** (`mir.inc`, `mir_pow_fma`) is worked out from `sqrt`, products and a division, each with the error that it has, by FMA: some 100 bits of the result. **The bits are always the library's**: glibc's `pow` is wrong by at most 0.5132 of a unit of
+  the last place there, by what its source says, so it can only be another number than ours where the result lies nearly in the middle between two floats. Within 0.014 of it (4 of 100) the library is asked. 1.4 billion numbers with 15 exponents: none differs. 13.4 to 5.4 ns for `-1.5`.
+  It rests on that bound: a library whose `pow` is less exact would give other bits than the code does. Only the JIT has it; `library_pow` (`int.hpp`) could, for the C++ and the interpreter.
+- **An unpacked list is not asked for its length again**: `[x, y, z]` compares the length as a tagged int, `shl(n, 1)`. `ranges.py` now says of `n` what a branch says of `shl(n, k)`, where `n` is small enough; that it is, the load says (`of: count`: 0 to 2^47).
+- **An index that is a number is a part of the address** (`alloc.py`, `fold`): `xs[1]` was a `lea` and a load. The three pieces of code are 7.1 KB where they were 10.7.
+
+**`nqueens`: the VM was asked fourteen times for each permutation**, eight of them for `pool[i]`, a tuple's item whose index is not known to be small. In the code now:
+
+- a tuple's or a list's item by an int of a list, or an Any (`any_op`: the index is made a number first);
+- `tuple()` of a list of Anys, and `set()`, by functions of their own (`mir_tuple_of`, `mir_new_set`); `len()` of a tuple and of a set;
+- the first value and the number of values of `reversed(range(x, y))` (`of_range`).
+
+**Compiling** takes 0 to 4% longer, by the fastest of 7 to 9 (`deltablue` 380 to 388 ms, `nqueens` 68 to 71).
+
+**Tested**: `backend/vm/test.py` has `powers` in `values` and `items`, `sizes`, `backwards` in `mixed`; all sixteen programs in 146 ways; 600 random programs over the three states; the repository's programs; `cases`, `mixed`, `makes` and `generators` with the stress collector; `are-we-fast-yet`, with its own check of the results.
+Not tested: several threads, a processor without FMA.
+
+**What is left**: `nqueens`: `set.add` is 19% (`mir_method`), and a set grows from 8 slots each time; a new list grows at its first item (`LAPPEND`, once for each permutation). `nbody`: half is the code now, a third `pow`; the call saves ten registers around it.

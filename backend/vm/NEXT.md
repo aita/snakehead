@@ -8,12 +8,12 @@ to come with the optimiser, not built).
 dicts, natives). **Next**, by what stops loops now:
 
 - **The goal** (the owner): twice as fast as PyPy, on `pyperformance` too, and no benchmark given up that is behind. The benchmarks are not changed; the collector stays exact.
-- **Where it stands** (`docs/design/mir-functions.md`, 9 to 17; `mir-bench.md`, 12): `are-we-fast-yet` without hints 3.63 of PyPy and 3.20 of LuaJIT, none behind; `Havlak`, `Mandelbrot`,
-  `Bounce` are level with PyPy (1.07 to 1.16). `pyperformance`: 1.89 (richards 1.48, nqueens 1.75, fannkuch 1.87, nbody 1.34, chaos 3.94, deltablue 1.75). **The goal is reached on the first in the mean, on the second not quite, and there by `chaos` alone if each is asked for.**
-  Snakehead's own C++ is level with it on both (0.99 and 1.03).
-- **Next**: 1. `pyperformance`: `nbody`, `richards`, `nqueens`, `deltablue`: the end of section 17 says where the time of two of them is; the other two were not looked at yet.
-  `Bounce` and `Mandelbrot` are one loop of code that is as good as PyPy's: only another form of it (several at once, less memory) would gain. 2. the compiler's time: large functions take
-  10 to 150 ms (`re`: 1 to 2 s in all), on the program's own thread, and since section 17 more code is made (`deltablue` 0.5 s, `DeltaBlue` 0.8 s in all). 3. the key types of new dicts, more natives.
+- **Where it stands** (`docs/design/mir-functions.md`, 9 to 18; `mir-bench.md`, 12 and 13): `are-we-fast-yet` without hints 3.63 of PyPy and 3.20 of LuaJIT, none behind; `Havlak`, `Mandelbrot`,
+  `Bounce` are level with PyPy (1.07 to 1.16). `pyperformance`: 1.99 (richards 1.64, nqueens 2.14, fannkuch 1.71, nbody 2.08, chaos 3.16, deltablue 1.56). **The goal is reached on the first in the mean, on the second all but, and there by three of six if each is asked for.**
+- **Next**: 1. `pyperformance`: `deltablue`, `richards`, `fannkuch`: the end of section 17 says where the time of the first two is. `Bounce` and `Mandelbrot` are one loop of code that is as good as PyPy's: only another form of it (several at once, less memory) would gain. 2. the compiler's time: large functions take
+  10 to 150 ms (`re`: 1 to 2 s in all), on the program's own thread (`deltablue` 0.4 s, `DeltaBlue` 0.75 s in all). 3. the key types of new dicts, more natives. 4. the back end's stage 3 (`backend-structure.md` on `claude/05-backend-design`) waits for its decisions (D1, D3, D4); 0 to 2 are done but for the list of instructions.
+- **To come from `claude/05-dict-slow`** (`b106632cea`), when it is merged: the natives `dict.step`, `key_at` and `value_at` are gone; `dict.walk`, `dict.tuple_item`, `dict.tuple_get`, `dict.tuple_set`, `dict.tuple_in` and `dict.tuple_del` are new and want lines in `natives.sig`.
+  `dict.walk` writes a[1], a[2], a[5] and a[6] of its window too: what a native writes is taken to be its result alone (`front.py: WRITES`).
 - `why,stats` says what the VM did for the code and how often: look there first.
 - A copy of a build's directory is newer than the sources: touch `runtime/vm/vm.cpp` and `jit/*`, or the VM's part is not built again.
 - **Reads that were done before** are left out since 2026-12-31 (`snkbe/loads.py`, `mir-vm.md`, 7). `Bounce` gains, no other: MIR's code has a small part of most programs'
@@ -24,6 +24,8 @@ dicts, natives). **Next**, by what stops loops now:
 
 **What was learnt the hard way**
 
+- Look where the time is before anything: `pow` was 63% of `nbody`. No `perf` here: a library put before the VM (`LD_PRELOAD`) that notes the instruction at each `SIGPROF`, with the addresses of `,code`, does it.
+- With the stress collector run one of the programs at a time: several at once take more than the 5 s that each run may.
 - A name `vm N` has one signature: with a second it is `vm N_2`, which `mir_place` reads as another number.
 - A list's kind is `Unit.list_kind(r)`: that of an image's type is 0 where only the items' type is known.
 - `SNAKEHEAD_VM_MIR=1000,code` prints where each piece of code lies: a profiler can name it, and its instructions.
@@ -57,7 +59,7 @@ mypy --strict -p snkbe -p snkpy -p snkx64                              # in back
 snakehead check mir_lib.py                                             # beside copies of snkbe, snkpy, snkx64: the subset (the build says it too)
 python backend/vm/test.py --shvm DIR/shvm --snakehead EXE two|same|functions|methods|values|anys|makes|slices|generators|mixed|cases|random|lose     # random also with --lists, --dynamic, --objects, --calls (these two are the widest)
 python backend/vm/test.py ... corpus --images DIR2                     # 70 s, then 30 s: the images are kept (of one EXE)
-python backend/tests/py_test.py; x64_test.py --seeds 0:300
+python backend/tests/py_test.py; x64_test.py --seeds 0:300; conformance.py --backend x64; insts_test.py; alloc_test.py IMAGES
 python3.14 tests/vm_jit_test.py --shvm DIR/shvm --snakehead EXE        # with SNAKEHEAD_VM_MIR=1 as well, which also tests a VM without the compiler
 python3.14 bench/vm_jit/mir.py --shvm DIR/shvm --snakehead EXE --json FILE         # 12 minutes; the machine must be idle
 python3.14 bench/vm_jit/rivals.py --shvm DIR/shvm --snakehead EXE [--aot CHECKOUT] --sets awfy pyperformance        # beside PyPy, LuaJIT and C++; 8 minutes
