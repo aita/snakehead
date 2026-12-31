@@ -1243,6 +1243,79 @@ def mixed(xs, n):
     return t
 
 
+# a parameter whose values' classes have a common one above them, each function using it as its own
+class Rec:
+    def zero(self):
+        return 0
+
+
+class RecA(Rec):
+    def __init__(self):
+        self.a = 1
+        self.b = 2
+
+
+class RecB(Rec):
+    def __init__(self):
+        self.p = None
+        self.q = 0.5
+        self.r = False
+
+
+class RecC(RecA):
+    def __init__(self):
+        self.a = 5
+        self.b = 6
+        self.c = None
+
+
+class Task:
+    def __init__(self, fn, rec):
+        self.fn = fn
+        self.rec = rec
+
+    def run(self, n):
+        return self.fn(n, self.rec)
+
+
+def task_a():
+    def fn(n, r):
+        r.a = r.a + n
+        r.b = r.a % 7
+        if r.b == 3:
+            r.a = 2**61 + n
+        return r.a + r.zero()
+
+    return Task(fn, RecA())
+
+
+def task_b():
+    def fn(n, r):
+        r.q = r.q + 0.5
+        r.r = not r.r
+        r.p = r if r.p is None else None
+        return (2 if r.r else 1) + (1 if r.p is r else 0)
+
+    return Task(fn, RecB())
+
+
+def task_c():
+    def fn(n, r):
+        r.c = r if n % 3 else None
+        r.b = r.b + n
+        return r.b if r.c is None else r.c.a
+
+    return Task(fn, RecC())
+
+
+def runs(n):
+    ts = [task_a(), task_b(), task_c(), task_a()]
+    out = [0, 0, 0, 0]
+    for i in range(n):
+        out[i % 4] = out[i % 4] % 1000003 + ts[i % 4].run(i)
+    return (out, ts[0].rec.b, ts[1].rec.q, ts[2].rec.b)
+
+
 def main() -> None:
     for turn in range(3):
         p, q, r, s = P(3, 0.5), Q(4, 1.5), R(), Raw()
@@ -1264,6 +1337,7 @@ def main() -> None:
         print(sum([as21(x) for x in ts if isinstance(x, T21)]), [as33(ts[1]) for _ in range(5)], as27(T27(1)), as23(T23(2)))
         print(without(P(1, 0.5), 60), without(q, 25))
         print(items([1, 2, 3, 4, 5], 40), items([1, 2.5, 3, 4, 5, 6, 7], 40), items([1, "a", 3], 30))
+        print(runs(120))
         print(mixed([1, None, "abc", 2.5, True, 7], 60), mixed([1, 1], 30))
 
 

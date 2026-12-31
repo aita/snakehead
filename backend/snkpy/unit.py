@@ -1364,6 +1364,7 @@ class Unit(Front):
         self.leaves_absent(pc, self.core("load word", [self.offset(to, self.unit_at)]), to)
         if len(self.recorded) < MOST_SEEN and pc not in self.recorded:
             self.recorded.append(pc)
+        if pc in self.recorded:  # (another version of the block may have had it first)
             self.core("store word in vm", [self.core("load word", [self.offset(to, self.unit_at + 16)]), self.place(SEEN + self.recorded.index(pc))])
         assert m.here >= 0
 
@@ -1869,7 +1870,8 @@ class Unit(Front):
                     t = self.known[0][r]
                     first[r] = K_OBJECT if t == UNSET or t == K_CLASH or t == K_NONE or self.k.mir[t] < 0 else t
                 elif form[r] > K_INT and form[r] != K_ANY:
-                    first[r] = form[r]
+                    t = self.known[0][r]  # (which may be a class below the one that it is declared for)
+                    first[r] = t if t >= 0 and self.k.all[t][0] in [im.CLASS, im.OPT] and self.k.mir[t] == self.k.ref else form[r]
         self.regs = list(first)
         self.types()
         m = self.b
