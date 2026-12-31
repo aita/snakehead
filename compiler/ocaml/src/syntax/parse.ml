@@ -46,9 +46,4 @@ let module_with_trivia (src : string) : Ast.module_ * Lexer.tok array * Lexer.co
 let expr_tokens src start stop line bol =
   Lexer.named (Lexer.tokenize_expr ~parse_expr:expr_of_string src ~start ~stop ~line ~bol)
 
-let read_file path =
-  let ic = open_in_bin path in
-  let n = in_channel_length ic in
-  let s = really_input_string ic n in
-  close_in ic;
-  s
+let read_file = Seen.read_file

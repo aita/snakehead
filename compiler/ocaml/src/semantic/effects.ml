@@ -508,7 +508,7 @@ let note_raise_tables () =
 
 let value_raises (t : ty) =
   note_raise_tables ();
-  let r = if !loads then [ Exceptions.base_exc ] else [] in
+  let r = if !loads || !Stdmods.library_alone then [ Exceptions.base_exc ] else [] in
   let r = List.fold_left (fun acc (t', rs) -> if ty_match t t' then union acc rs else acc) r !fn_raises in
   Facts.note "value-raises" (ty_name t) (fun () -> fact_names r); r
 
@@ -688,7 +688,7 @@ let rec builtin_raises (b : builtin) =
     | Dyn _ ->
       let own = List.filter (fun (c : cls) -> c.chost = None && not c.cbuiltin && subclass c base_exc) (List.rev !all_classes) in
       union [ type_error; attribute_error; value_error; index_error; key_error; zero_division; overflow; stop_iteration;
-              runtime_error; recursion_error; assertion_error; name_error; not_implemented ] (if !loads then base_exc :: own else own)
+              runtime_error; recursion_error; assertion_error; name_error; not_implemented ] (if !loads || !Stdmods.library_alone then base_exc :: own else own)
     | DynTo _ -> [ type_error ]
     | Narrow _ -> [ type_error ]
     (* SPEC.md 4.3 rows 14 to 23 *)
@@ -792,6 +792,10 @@ let call_cannot_raise (c : callee) (xs : expr list) =
     | None -> false)
   (* xs.pop() of a list proven not to be empty *)
   | Builtin { info = { bcall = CMethod "pop"; _ }; _ }, [ l ] -> Relations.nonempty l
+  (* the library compiled apart (Library_apart) uses cffi's buffers whatever its user does, which keep a bytearray's size and no list's: a
+     list's append would have a test in every program (runtime_raises) *)
+  | Builtin { info = { bcall = CMethod ("append" | "insert" | "clear" as n); _ }; _ }, { ty = TList _; _ } :: _ when !Stdmods.library_alone ->
+    Hashtbl.length Types.dynamic_mods = 0 && runtime_raises_ (CMethod n) = []
   | _ -> false
 
 (* A divisor known not to be zero (a constant). *)
@@ -1293,6 +1297,14 @@ let runs_no_key = function
   | CMethod ("keys" | "values" | "items" | "keys_view" | "values_view" | "items_view" | "clear") -> true
   | _ -> false
 
+(* What asks a list for its length or its end, or changes it there, and so meets none of its items' methods. Said of the library where it is
+   compiled apart alone (Library_apart): any class may be an item there, and what a program compiles by itself stays as it was. *)
+let meets_no_item (b : builtin) (xs : expr list) =
+  !Stdmods.library_alone && match b.info.bcall, xs with
+  | CFunc "snakehead::len", [ { ty = TList _ | TTupleOf _ | TDict _ | TSet _ | TFrozenSet _; _ } ] -> true
+  | CMethod ("append" | "insert" | "pop" | "erase" | "erase_slice"), { ty = TList _; _ } :: _ -> true
+  | _ -> false
+
 (* What the runtime runs of the program's code inside the operation [e] itself raises: those
    methods, and the function values a built-in is given (a key=, map()'s function). *)
 let runtime_calls_raises (e : expr) =
@@ -1301,7 +1313,7 @@ let runtime_calls_raises (e : expr) =
     List.fold_left (fun acc x -> union acc (dunders_raises ~repr:(bk = ReprOf) text_dunders x)) [] xs
   | Call (Builtin _, _, _) when exception_texts e <> [] ->
     List.fold_left (fun acc m -> union acc (callee_raises (Method m))) [] (exception_texts e)
-  | Call (Builtin b, _, _) when runs_no_key b.info.bcall -> []
+  | Call (Builtin b, xs, _) when runs_no_key b.info.bcall || meets_no_item b xs -> []
   (* what a log call's texts raise stays in the record, but for what is no Exception (sys.exit()'s): snakehead::report_text *)
   | Call (Builtin b, xs, _) when Builtin_facts.logs b ->
     let of_texts = List.fold_left (fun acc x -> union acc (dunders_raises text_dunders x)) [] xs in

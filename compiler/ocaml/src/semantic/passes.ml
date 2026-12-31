@@ -350,7 +350,11 @@ let check_hashed (p : program) =
     | TTupleOf t | TOptional t | TMaybe t -> parts t
     | _ -> () in
   List.iter (fun (cls : cls) ->
-      if cls.hashed && cls.dhash then (enter_mod cls.cmod; hashed cls)
+      if cls.hashed && cls.dhash then begin
+        enter_mod cls.cmod;
+        (* (asked of every class of the library where it is compiled apart: Library_apart.all_traits) *)
+        try hashed cls with Syntax.Diag.Error _ when !Stdmods.library_alone -> cls.hashed <- false
+      end
       else if cls.hashed && find_method cls "__hash__" <> None && Types.has_gen_eq cls then begin
         enter_mod cls.cmod;
         if not (Builtins.eq_comparable (TClass cls)) then

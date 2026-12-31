@@ -31,10 +31,17 @@ let usage =
                      that would change (exit 1), --diff prints the change; --no-infer only
                      formats (the one mode for now)
   vm --module FILE   compile a module, or a package's directory, alone: for a program on the register VM
-                     to load while it runs, with importlib.import_module (FILE.shbc, -o PATH)
+                     to load while it runs, with importlib.import_module (FILE.shbc, -o PATH); --against
+                     APP.exports, which build and vm write beside such a program: an error here where the
+                     module asks the program for a name it does not give, or calls it with other arguments
   vm FILE            compile to an image for the register VM (FILE.shbc, -o PATH); with --run,
                      run it with shvm (docs/design/microcontroller.md); --uses PATH: also the list of the
                      instructions and natives it uses, a header for a firmware with no others
+  prebuild [NAME...] make beforehand what the first builds and checks would make: the standard library's C++ that
+                     development builds share, and a whole check of the packages and modules NAME (default: all
+                     on the project's paths), each of their functions, called or not. --objects: the library's
+                     objects for the toolchain (--cc) too; -o DIR: the library's C++ into DIR, to ship as
+                     library-cpp beside the compiler; -j N: up to N at the same time
   repl [FILE [ARGS]] the REPL, after FILE has run, if one is given, with its names: each chunk is
                      compiled here and runs on the device (shvm --repl, or --device CMD: a command
                      speaking its protocol on stdin/stdout); %reload MODULE loads a changed module again;
@@ -262,6 +269,7 @@ type opts = {
   mutable vm_run : bool;  (** vm --run *)
   mutable vm_module : bool;  (** vm --module: a module for importlib.import_module *)
   mutable vm_for_tests : bool;  (** ... which is a test file (Tests.rewrite) *)
+  mutable vm_against : string option;  (** vm --module --against PATH: what the program gives (Given_out) *)
   mutable vm_uses : string option;  (** vm --uses PATH *)
   mutable device : string option;  (** repl --device CMD *)
   mutable typed_repl : bool;  (** repl --typed *)
@@ -322,6 +330,7 @@ let take ?(comment = false) o (option : Syntax.Options.t) value =
   | "module" -> o.vm_module <- true
   | "for-tests" -> o.vm_for_tests <- true
   | "uses" -> o.vm_uses <- value
+  | "against" -> o.vm_against <- value
   | "device" -> o.device <- value
   | "from-hir" -> o.from_hir <- true
   | "analyse" -> o.analyse <- true
@@ -392,7 +401,7 @@ let rec test_words : string list -> Driver.Tests.options * string list = functio
 let parse_opts ?tests args =
   let o = { file = None; out = None; cc = "clang"; cc_given = None; pack = None; gc = None; shvm = None; kind = None; cpp_options = []; runtime = None; debug = true; debug_checks = false; release = None; small = None; cpu = None; pgo = false; static_cxx = false; separate_methods = false; shipping = false; ast_compare = false; effects = false; escapes = false; checks = false; relations = false; ranges = false; opts = false; values = false; no_opt = None; args = []; tests; project = None; explain = false;
             modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; libs = None; int_size = None;
-            vm_run = false; vm_module = false; vm_for_tests = false; vm_uses = None; device = None; typed_repl = false; dynamic = None; open_exports = None; from_hir = false; analyse = false;
+            vm_run = false; vm_module = false; vm_for_tests = false; vm_uses = None; vm_against = None; device = None; typed_repl = false; dynamic = None; open_exports = None; from_hir = false; analyse = false;
             show_options = false; given = []; from_comment = [] } in
   let rec go args =
     match args with
@@ -412,6 +421,13 @@ let parse_opts ?tests args =
   in
   go args;
   o
+
+(* prebuild's words without -o DIR and -j N, which are of the whole *)
+let rec without_output = function
+  | ("-o" | "-j" | "--jobs") :: _ :: rest -> without_output rest
+  | w :: rest when String.starts_with ~prefix:"-j" w -> without_output rest
+  | w :: rest -> w :: without_output rest
+  | [] -> []
 
 (* The options of the program in the comment at the top of its main file (docs/design/source-options.md): the command
    line's win. [uses]: whether the command has a use for an option about how it is built. *)
@@ -614,6 +630,53 @@ let () =
     | Syntax.Diag.Error (l, msg) -> prerr_endline (Syntax.Diag.format ~file:"(stub)" l msg); exit 1
     | Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1
   end;
+  if cmd = "prebuild" then begin
+    match rest with
+    | "--library-cpp" :: k :: "-o" :: dir :: [] ->
+      (try
+         (match Driver.Library_files.kind_of_name k with
+          | Some k -> Driver.Shared_library.make k dir
+          | None -> failwith ("--library-cpp: " ^ k ^ " is none of " ^ String.concat ", " (List.map Driver.Library_files.kind_name Driver.Library_files.kinds)));
+         exit 0
+       with
+       | Syntax.Diag.Error (l, msg) -> prerr_endline (Syntax.Diag.format ~file:!Syntax.Diag.file l msg); exit 1
+       | Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1)
+    | _ ->
+      let unit, rest = match rest with "--unit" :: n :: rest -> (Some n, rest) | _ -> (None, rest) in
+      let objects = List.mem "--objects" rest in
+      let words = List.filter (fun w -> w <> "--objects") rest in
+      let o = parse_opts ~tests:[] words in
+      let names = Option.to_list o.file @ Option.value o.tests ~default:[] in
+      (try
+         if o.release = Some true then failwith "prebuild: a release build has all of its C++ from the program: --objects makes a development build's";
+         (* (a program of no file, beside the project's) *)
+         let here = Filename.concat (Sys.getcwd ()) "snk_prebuild.py" in
+         let start = if unit <> None then begin
+             Option.iter exit (Driver.Check_cache.again ());
+             Driver.Check_cache.start ~prune:Driver.Build.prune_cache
+           end in
+         start;
+         let project = Semantic.Project.load ?project:o.project here in
+         let root = match project.pfile with Some f -> Filename.concat (Filename.dirname f) "snk_prebuild.py" | None -> here in
+         Syntax.Diag.project.pedantic <- Some project.pedantic;
+         Syntax.Diag.project.modes <- project.warnings;
+         match unit with
+         | Some n ->
+           let failed = Driver.Prebuild.check_unit ~project ~root n in
+           List.iter prerr_endline failed;
+           print_endline (if failed = [] then n ^ ": ok" else Printf.sprintf "%s: %d error%s" n (List.length failed) (if List.length failed = 1 then "" else "s"));
+           let code = if failed = [] then 0 else 1 in
+           Driver.Check_cache.ended := Some code;
+           exit code
+         | None ->
+           let jobs = match o.jobs with Some n -> n | None -> Driver.Jobs.default_count () in
+           (* (what goes to each part: the options, not the names) *)
+           let words = List.filter (fun w -> not (List.mem w names)) (without_output words) in
+           exit (if Driver.Prebuild.run ~project ~root ~jobs ~objects ~out:o.out ~words names > 0 then 1 else 0)
+       with
+       | Syntax.Diag.Error (l, msg) -> prerr_endline (Syntax.Diag.format ~file:!Syntax.Diag.file l msg); exit 1
+       | Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1)
+  end;
   if cmd = "repl" then begin
     (* the options end where the file is: what is after it is the program's (python -i FILE ARGS) *)
     let rec split options = function
@@ -689,6 +752,10 @@ let () =
     prerr_endline "--module compiles a module for a program to load: snakehead vm --module FILE [-o PATH]";
     exit 2
   end;
+  if o.vm_against <> None && not o.vm_module then begin
+    prerr_endline "--against is of a module for a program to load: snakehead vm --module FILE --against APP.exports";
+    exit 2
+  end;
   if o.from_hir && o.int_size <> None then begin
     prerr_endline "--int and --no-bigint are of a program's check: its HIR says what int is";
     exit 2
@@ -700,6 +767,11 @@ let () =
   if o.analyse && not (cmd = "hir" && o.from_hir) then begin
     prerr_endline "--analyse goes with hir --from-hir (a program just checked is analysed)";
     exit 2
+  end;
+  (* (not where it writes a file, or asks a CPython that may be another next time) *)
+  if cmd = "check" && not o.ast_compare && o.write_record = None && !Semantic.Certificates.file = None then begin
+    Option.iter exit (Driver.Check_cache.again ());
+    Driver.Check_cache.start ~prune:Driver.Build.prune_cache
   end;
   try
     (* a program read from its HIR: its source's name stands for FILE from here on *)
@@ -762,7 +834,7 @@ let () =
             | [] -> ())
        | None -> ());
       if o.show_inferred then List.iter print_endline (Semantic.Anys_report.lines p @ Option.to_list (Syntax.Check_counts.unsettled_text ()));
-      if o.emit_annotated then exit 0;
+      if o.emit_annotated then (Driver.Check_cache.ended := Some 0; exit 0);
       (* a program of several modules: each module's lines under its name *)
       if o.values then List.iter print_endline (Semantic.Value_classes.lines ());
       if o.effects then
@@ -820,7 +892,8 @@ let () =
            in
            go (List.combine files dumps));
       if o.show_options then show_options o ~project file p;
-      print_endline (file ^ ": ok")
+      print_endline (file ^ ": ok");
+      Driver.Check_cache.ended := Some 0
     | "vm" ->
       (* (a module's image is one for every size of int: the program's that loads it. The library's has the modules that fit that) *)
       if o.vm_module then begin
@@ -833,7 +906,7 @@ let () =
         failwith "--gc is of the VM that runs the program, not of its image: give it with --run";
       (* (what Driver.Standard runs) *)
       if o.vm_module && file = Driver.Standard.name then Vm_cmd.vm_standard ~out:(Option.get o.out) else
-      if o.vm_module then Vm_cmd.vm_module ~project ~for_tests:o.vm_for_tests ~out:o.out file else
+      if o.vm_module then Vm_cmd.vm_module ~project ~for_tests:o.vm_for_tests ~against:o.vm_against ~out:o.out file else
       let project = if o.vm_run then Vm_cmd.with_gc ?runtime:o.runtime ~gc:o.gc project else project in
       Vm_cmd.vm ?program ~project ?runtime:o.runtime ~libs ~out:o.out ~uses:o.vm_uses ~run:o.vm_run ~args:o.args file
     | "hir" ->
@@ -850,7 +923,8 @@ let () =
     | "cpp" ->
       let modules = Option.value o.modules ~default:project.modules in
       Semantic.Value_classes.enabled := o.values;
-      let g = try Driver.Build.generate ?program ~project ~modules file
+      let share = Driver.Build.library_setting () = Some "1" && program = None && Driver.Build.may_share ~modules project in
+      let g = try (if share then Driver.Build.generate_shared ~explain:o.explain ~file else fun make -> make ()) (fun () -> Driver.Build.generate ?program ~project ~modules file)
         with Driver.Build.Runtime_header_host why ->
           failwith (why ^ ": the module form imports the runtime as a module, so it needs the header form (build falls back to it)") in
       let cppms, main_cpp, register_cpp, smap, spis = Driver.Build.write_generated (Option.value o.out ~default:".") g in
@@ -952,5 +1026,5 @@ let () =
     let file = if !Syntax.Diag.file <> "" then !Syntax.Diag.file else file in
     (* an import of a module Snakehead does not support: the error that names what to use *)
     let l, msg = Semantic.Stdmods.explain ~file l msg in
-    prerr_endline (Syntax.Diag.format ~file l msg); exit 1
+    prerr_endline (Syntax.Diag.format ~file l msg); Driver.Check_cache.ended := Some 1; exit 1
   | Failure msg | Sys_error msg -> prerr_endline (Syntax.Diag.format ~file:"snakehead" Syntax.Ast.no_loc msg); exit 1

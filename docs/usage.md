@@ -12,6 +12,7 @@ written in the source or in `snakehead.build`: [Options](options.md).
 | `repl [FILE]` | the prompt, after FILE if given |
 | `annotate FILE` | writes the inferred type hints into the source (`--diff`, `--check`), and records them in [`snakehead.hints`](no-hints.md#when-a-type-is-found) |
 | `fmt FILE` | formats as `ruff format` does (`--diff`, `--check`) |
+| `prebuild [NAME...]` | makes beforehand what the first builds and checks would make ([below](#building-beforehand)) |
 | `cpp FILE -o DIR` | writes the C++ to read or to build yourself |
 
 For CI: `fmt` and `annotate` with `--check` or `--diff` change nothing; `fmt` exits with 1 where a file
@@ -33,6 +34,18 @@ Options you are likely to use with `build` and `run`:
 | `--dynamic`, `--pedantic` | [dynamic code](no-hints.md#dynamic-code); [stricter errors](options.md#--pedantic) |
 
 A second `build` compiles only what changed.
+
+## Building beforehand
+
+`snakehead prebuild` is for a CI image, an installer or a new checkout. Nothing needs it: what is missing is made at its first use.
+
+- It makes the C++ of the standard library that [development builds share](build.md#build-speed-the-header-form-by-default), about a minute once for
+  each version of Snakehead. With `--objects` it compiles that C++ too, for the toolchain `--cc` names (some minutes): the first build
+  of a program then compiles the program's own files alone. Modules that need a C library (`zlib`, `sqlite3`...) are left to the first build that uses them.
+- It checks packages and modules whole: `snakehead prebuild NAME...`, or without a name all on the project's paths (`build(paths=[...])` in
+  `snakehead.build`, `SNAKEHEADPATH`). `snakehead check` looks at what a program reaches; this looks at every function with hints, called or not, and prints
+  each one that does not compile. Several names are checked at the same time (`-j N`). The exit code is 1 where one has errors.
+- `-o DIR` writes the library's C++ to DIR, to ship as `library-cpp` beside the compiler's executable. One of another version is not used.
 
 ## The two profiles
 
@@ -132,6 +145,10 @@ snakehead run app.py                      # compiled to C++; or: snakehead vm ap
 
 CPython runs the same files, from `greet.py`.
 
+- **Its errors before it runs**: `build`, `run` and `vm` write `app.exports` beside the program, the names that it gives and what each takes, without a body and
+  without a private name. `snakehead vm --module --against app.exports plugins/greet.py` then refuses a name that the program does not give, a call with
+  other arguments than the function or class takes, and a constant for a parameter that never takes one of its type. It looks at names that an import at the module's
+  top gives and nothing else in the module binds. The image is the same as without, and the file is the same for an author with another version of Snakehead.
 - **Where it is found**: among the modules imported already, then the program's own, then `NAME.shbc` in the directories of
   `sys.path`, which is empty until the program adds to it. A package is one image: `snakehead vm --module plugins/pack` makes
   `plugins/pack.shbc` of `plugins/pack/__init__.py` and all its modules.
