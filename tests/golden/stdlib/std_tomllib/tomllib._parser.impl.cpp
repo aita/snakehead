@@ -1784,10 +1784,11 @@ Any parse_basic_str_escape(Any src, Any pos, Any multiline)
     Any escape_id = py::dyn::unbound();
     Any char_ = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), src, pos, multiline, result, escape_id, char_, (Any) tmp_1,
-                    (str) tmp_8, (Int) tmp_9, (str) item_1, (str) tmp_13, (Int) tmp_14);
+                    (str) tmp_7, (Int) tmp_8, (str) item_1, (str) tmp_12, (Int) tmp_13);
     // L524: escape_id = src[pos : pos + 2]
     Any tmp_1 = py::dyn::add(pos, py::box(Int(2)));  SNK_KEEP(tmp_1); SNK_CHECK(524);
-    escape_id = py::dyn::getslice(src, pos, tmp_1, Any());  SNK_KEEP(escape_id); SNK_CHECK(524);
+    escape_id = py::dyn::getslice(src, pos, tmp_1, Any());
+            SNK_KEEP(escape_id); SNK_DROP(tmp_1); SNK_CHECK(524);
     pos = py::dyn::iadd(pos, py::box(Int(2)));  SNK_KEEP(pos); SNK_CHECK(525);
     // L526: if multiline and escape_id in {"\\ ", "\\\t", "\\\n"}:
     //           # Skip whitespace until next non-whitespace character or end of
@@ -1803,12 +1804,10 @@ Any parse_basic_str_escape(Any src, Any pos, Any multiline)
     //               pos += 1
     //           pos = skip_chars(src, pos, TOML_WS_AND_NEWLINE)
     //           return pos, ""
-    bool tmp_2 = py::dyn::truth(multiline);  SNK_CHECK(526);
+    bool tmp_2 = py::dyn::truth(multiline);  SNK_DROP(multiline); SNK_CHECK(526);
     if (tmp_2) {
-        Any tmp_3 = py::dyn::run(py::dyn::Op(49), "set_ofc",
-                {py::box(str("\\ ")), py::box(str("\\\t")), py::box(str("\\\n"))});  SNK_CHECK(526);
-        bool tmp_4 = py::dyn::is_in(escape_id, tmp_3);  SNK_CHECK(526);
-        if (tmp_4) {
+        bool tmp_3 = py::dyn::in_literal_set(escape_id, "\\ ", "\\\t", "\\\n");  SNK_CHECK(526);
+        if (tmp_3) {
             // L529: if escape_id != "\\\n":
             //           pos = skip_chars(src, pos, TOML_WS)
             //           try:
@@ -1818,14 +1817,14 @@ Any parse_basic_str_escape(Any src, Any pos, Any multiline)
             //           if char != "\n":
             //               raise TOMLDecodeError("Unescaped '\\' in a string", src, pos)
             //           pos += 1
-            bool tmp_5 = py::dyn::ne(escape_id, py::box(str("\\\n")));  SNK_CHECK(529);
-            if (tmp_5) {
+            bool tmp_4 = py::dyn::ne(escape_id, py::box(str("\\\n")));  SNK_CHECK(529);
+            if (tmp_4) {
                 pos = _parser::skip_chars(src, pos, _parser::TOML_WS);
                         SNK_KEEP(pos); SNK_CHECK(530);
                 SNK_TRY {
                     // L532: char = src[pos]
-                    Any tmp_6 = py::dyn::getitem(src, pos);  SNK_CHECK(532);
-                    char_ = tmp_6;  SNK_KEEP(char_);
+                    Any tmp_5 = py::dyn::getitem(src, pos);  SNK_CHECK(532);
+                    char_ = tmp_5;  SNK_KEEP(char_);
                 } SNK_EXCEPT(IndexError) {
                     result = py::box(std::pair<Any, Any>{pos, py::box(str(""))});  SNK_KEEP(result);
                     returning = true;
@@ -1834,15 +1833,15 @@ Any parse_basic_str_escape(Any src, Any pos, Any multiline)
                     return result;
                 // L535: if char != "\n":
                 //           raise TOMLDecodeError("Unescaped '\\' in a string", src, pos)
-                bool tmp_7 = py::dyn::ne(char_, py::box(str("\n")));  SNK_CHECK(535);
-                if (tmp_7) {
+                bool tmp_6 = py::dyn::ne(char_, py::box(str("\n")));  SNK_CHECK(535);
+                if (tmp_6) {
                     // L536: raise TOMLDecodeError("Unescaped '\\' in a string", src, pos)
-                    str tmp_8 = py::dyn::to_str(src);  SNK_KEEP(tmp_8); SNK_CHECK(536);
-                    Int tmp_9 = py::dyn::to_int(pos);  SNK_KEEP(tmp_9); SNK_CHECK(536);
+                    str tmp_7 = py::dyn::to_str(src);  SNK_KEEP(tmp_7); SNK_CHECK(536);
+                    Int tmp_8 = py::dyn::to_int(pos);  SNK_KEEP(tmp_8); SNK_CHECK(536);
                     TOMLDecodeError* tomldecodeerror_1 =
                             py::init_rooted(py::make<TOMLDecodeError>(),
-                            "Unescaped '\\' in a string", tmp_8, tmp_9);
-                            SNK_DROP(tmp_8); SNK_CHECK(536);
+                            "Unescaped '\\' in a string", tmp_7, tmp_8);
+                            SNK_DROP(tmp_7); SNK_CHECK(536);
                     SNK_RAISE(tomldecodeerror_1, 536);
                 }
                 pos = py::dyn::iadd(pos, py::box(Int(1)));  SNK_KEEP(pos); SNK_CHECK(537);
@@ -1852,28 +1851,28 @@ Any parse_basic_str_escape(Any src, Any pos, Any multiline)
             return py::box(std::pair<Any, Any>{pos, py::box(str(""))});
         }
     }
-            SNK_DROP(char_, multiline, tmp_1);
+            SNK_DROP(char_);
     // L540: if escape_id == "\\u":
     //           return parse_hex_char(src, pos, 4)
-    bool tmp_10 = py::dyn::eq(escape_id, py::box(str("\\u")));  SNK_CHECK(540);
-    if (tmp_10) {
+    bool tmp_9 = py::dyn::eq(escape_id, py::box(str("\\u")));  SNK_CHECK(540);
+    if (tmp_9) {
         // L541: return parse_hex_char(src, pos, 4)
         Any parse_hex_char_1 = _parser::parse_hex_char(src, pos, py::box(Int(4)));  SNK_CHECK(541);
         return parse_hex_char_1;
     }
     // L542: if escape_id == "\\U":
     //           return parse_hex_char(src, pos, 8)
-    bool tmp_11 = py::dyn::eq(escape_id, py::box(str("\\U")));  SNK_CHECK(542);
-    if (tmp_11) {
+    bool tmp_10 = py::dyn::eq(escape_id, py::box(str("\\U")));  SNK_CHECK(542);
+    if (tmp_10) {
         // L543: return parse_hex_char(src, pos, 8)
         Any parse_hex_char_2 = _parser::parse_hex_char(src, pos, py::box(Int(8)));  SNK_CHECK(543);
         return parse_hex_char_2;
     }
     SNK_TRY {
         // L545: return pos, BASIC_STR_ESCAPE_REPLACEMENTS[escape_id]
-        str tmp_12 = py::dyn::to_str(escape_id);  SNK_CHECK(545);
+        str tmp_11 = py::dyn::to_str(escape_id);  SNK_CHECK(545);
         str item_1{};
-        SNK_REQUIRE(_parser::BASIC_STR_ESCAPE_REPLACEMENTS.item(tmp_12, item_1), 545);
+        SNK_REQUIRE(_parser::BASIC_STR_ESCAPE_REPLACEMENTS.item(tmp_11, item_1), 545);
                 SNK_KEEP(item_1);
         result = py::box(std::pair<Any, Any>{pos, py::box(item_1)});
                 SNK_KEEP(result); SNK_DROP(item_1);
@@ -1881,11 +1880,11 @@ Any parse_basic_str_escape(Any src, Any pos, Any multiline)
     } SNK_EXCEPT(KeyError) {
         returning = false;
         // L547: raise TOMLDecodeError("Unescaped '\\' in a string", src, pos) from None
-        str tmp_13 = py::dyn::to_str(src);  SNK_KEEP(tmp_13); SNK_CHECK(547);
-        Int tmp_14 = py::dyn::to_int(pos);  SNK_KEEP(tmp_14); SNK_CHECK(547);
+        str tmp_12 = py::dyn::to_str(src);  SNK_KEEP(tmp_12); SNK_CHECK(547);
+        Int tmp_13 = py::dyn::to_int(pos);  SNK_KEEP(tmp_13); SNK_CHECK(547);
         TOMLDecodeError* tomldecodeerror_2 =
-                py::init_rooted(py::make<TOMLDecodeError>(), "Unescaped '\\' in a string", tmp_13,
-                tmp_14);  SNK_DROP(tmp_13); SNK_CHECK(547);
+                py::init_rooted(py::make<TOMLDecodeError>(), "Unescaped '\\' in a string", tmp_12,
+                tmp_13);  SNK_DROP(tmp_12); SNK_CHECK(547);
         SNK_RAISE(py::with_cause(tomldecodeerror_2, nullptr), 547);
     } SNK_END_GUARD  SNK_DROP(escape_id, pos, src); SNK_PASS();
     if (returning)
@@ -2280,12 +2279,11 @@ Any parse_value(Any src, Any pos, Any parse_float)
                     (
                     std::variant<::snk::datetime::snk_h_type_date*,
                     ::snk::datetime::datetime*>) match_to_datetime_1, (Any) tmp_15, (str) tmp_16,
-                    (Int) tmp_17, (TOMLDecodeError*) tomldecodeerror_1, (Int) end_1, (str) tmp_18,
-                    (Int) tmp_19, (::snk::re::Match<str>*) localtime_match, (Any) tmp_20,
-                    (Any) tmp_21, (str) tmp_22, (Int) tmp_23, (::snk::re::Match<str>*) number_match,
-                    (Any) tmp_24, (Any) match_to_number_1, (Any) tmp_25, (Any) tmp_26, (Any) tmp_28,
-                    (Any) tmp_29, (Any) tmp_30, (Any) tmp_31, (Any) tmp_33, (Any) tmp_34,
-                    (str) tmp_35, (Int) tmp_36, (TOMLDecodeError*) tomldecodeerror_2);
+                    (Int) tmp_17, (TOMLDecodeError*) tomldecodeerror_1, (Int) end_1,
+                    (::snk::re::Match<str>*) localtime_match, (Any) tmp_20, (Any) tmp_21,
+                    (::snk::re::Match<str>*) number_match, (Any) tmp_24, (Any) match_to_number_1,
+                    (Any) tmp_25, (Any) tmp_27, (Any) tmp_28, (Any) tmp_29, (Any) tmp_31,
+                    (Any) tmp_32, (str) tmp_33, (Int) tmp_34, (TOMLDecodeError*) tomldecodeerror_2);
     SNK_TRY {
         // L643: char: str | None = src[pos]
         Any tmp_1 = py::dyn::getitem(src, pos);  SNK_KEEP(tmp_1); SNK_CHECK_GC(643);
@@ -2400,9 +2398,10 @@ Any parse_value(Any src, Any pos, Any parse_float)
                 SNK_KEEP(end_1); SNK_CHECK(684);
         return py::box(std::pair<Any, Any>{py::box(end_1), datetime_obj});
     }
+            SNK_DROP(char_, datetime_match, datetime_obj, tmp_13);
     // L685: localtime_match: re.Match[str] | None = RE_LOCALTIME.match(src, pos)
-    str tmp_18 = py::dyn::to_str(src);  SNK_KEEP(tmp_18); SNK_CHECK(685);
-    Int tmp_19 = py::dyn::to_int(pos);  SNK_KEEP(tmp_19); SNK_CHECK(685);
+    str tmp_18 = py::dyn::to_str(src);  SNK_CHECK(685);
+    Int tmp_19 = py::dyn::to_int(pos);  SNK_CHECK(685);
     ::snk::re::Match<str>* localtime_match =
             ::snk::tomllib::_re::RE_LOCALTIME->match(tmp_18, tmp_19,
             std::int64_t{4611686018427387903});  SNK_KEEP(localtime_match); SNK_CHECK(685);
@@ -2416,10 +2415,11 @@ Any parse_value(Any src, Any pos, Any parse_float)
         Any tmp_21 = py::box(match_to_localtime_1);  SNK_KEEP(tmp_21); SNK_CHECK_GC(687);
         return py::box(std::pair<Any, Any>{tmp_20, tmp_21});
     }
+            SNK_DROP(localtime_match);
 
     // L692: number_match: re.Match[str] | None = RE_NUMBER.match(src, pos)
-    str tmp_22 = py::dyn::to_str(src);  SNK_KEEP(tmp_22); SNK_CHECK(692);
-    Int tmp_23 = py::dyn::to_int(pos);  SNK_KEEP(tmp_23); SNK_CHECK(692);
+    str tmp_22 = py::dyn::to_str(src);  SNK_CHECK(692);
+    Int tmp_23 = py::dyn::to_int(pos);  SNK_CHECK(692);
     ::snk::re::Match<str>* number_match =
             ::snk::tomllib::_re::RE_NUMBER->match(tmp_22, tmp_23,
             std::int64_t{4611686018427387903});  SNK_KEEP(number_match); SNK_CHECK(692);
@@ -2432,50 +2432,44 @@ Any parse_value(Any src, Any pos, Any parse_float)
                 SNK_KEEP(match_to_number_1); SNK_CHECK(694);
         return py::box(std::pair<Any, Any>{tmp_24, match_to_number_1});
     }
+            SNK_DROP(number_match);
 
     // L697: first_three = src[pos : pos + 3]
     Any tmp_25 = py::dyn::add(pos, py::box(Int(3)));  SNK_KEEP(tmp_25); SNK_CHECK_GC(697);
     first_three = py::dyn::getslice(src, pos, tmp_25, Any());
-            SNK_KEEP(first_three); SNK_CHECK_GC(697);
+            SNK_KEEP(first_three); SNK_DROP(tmp_25); SNK_CHECK_GC(697);
     // L698: if first_three in {"inf", "nan"}:
     //           return pos + 3, parse_float(first_three)
-    Any tmp_26 = py::dyn::run(py::dyn::Op(49), "set_of",
-            {py::box(str("inf")), py::box(str("nan"))});  SNK_KEEP(tmp_26); SNK_CHECK_GC(698);
-    bool tmp_27 = py::dyn::is_in(first_three, tmp_26);  SNK_CHECK(698);
-    if (tmp_27) {
+    bool tmp_26 = py::dyn::in_literal_set(first_three, "inf", "nan");  SNK_CHECK_GC(698);
+    if (tmp_26) {
         // L699: return pos + 3, parse_float(first_three)
-        Any tmp_28 = py::dyn::add(pos, py::box(Int(3)));  SNK_KEEP(tmp_28); SNK_CHECK_GC(699);
-        Any tmp_29 = py::dyn::call(parse_float, {first_three});  SNK_KEEP(tmp_29); SNK_CHECK(699);
-        return py::box(std::pair<Any, Any>{tmp_28, tmp_29});
+        Any tmp_27 = py::dyn::add(pos, py::box(Int(3)));  SNK_KEEP(tmp_27); SNK_CHECK_GC(699);
+        Any tmp_28 = py::dyn::call(parse_float, {first_three});  SNK_KEEP(tmp_28); SNK_CHECK(699);
+        return py::box(std::pair<Any, Any>{tmp_27, tmp_28});
     }
+            SNK_DROP(first_three);
     // L700: first_four = src[pos : pos + 4]
-    Any tmp_30 = py::dyn::add(pos, py::box(Int(4)));  SNK_KEEP(tmp_30); SNK_CHECK_GC(700);
-    first_four = py::dyn::getslice(src, pos, tmp_30, Any());
-            SNK_KEEP(first_four); SNK_CHECK_GC(700);
+    Any tmp_29 = py::dyn::add(pos, py::box(Int(4)));  SNK_KEEP(tmp_29); SNK_CHECK_GC(700);
+    first_four = py::dyn::getslice(src, pos, tmp_29, Any());
+            SNK_KEEP(first_four); SNK_DROP(tmp_29); SNK_CHECK_GC(700);
     // L701: if first_four in {"-inf", "+inf", "-nan", "+nan"}:
     //           return pos + 4, parse_float(first_four)
-    Any tmp_31 = py::dyn::run(py::dyn::Op(49), "set_ofc",
-            {py::box(str("-inf")), py::box(str("+inf")), py::box(str("-nan")),
-            py::box(str("+nan"))});
-            SNK_KEEP(tmp_31);
-            SNK_DROP(char_, datetime_match, datetime_obj, first_three, localtime_match);
-            SNK_DROP(number_match, tmp_13, tmp_18, tmp_22, tmp_25, tmp_26, tmp_30);
+    bool tmp_30 = py::dyn::in_literal_set(first_four, "-inf", "+inf", "-nan", "+nan");
             SNK_CHECK_GC(701);
-    bool tmp_32 = py::dyn::is_in(first_four, tmp_31);  SNK_DROP(tmp_31); SNK_CHECK(701);
-    if (tmp_32) {
+    if (tmp_30) {
         // L702: return pos + 4, parse_float(first_four)
-        Any tmp_33 = py::dyn::add(pos, py::box(Int(4)));  SNK_KEEP(tmp_33); SNK_CHECK_GC(702);
-        Any tmp_34 = py::dyn::call(parse_float, {first_four});  SNK_KEEP(tmp_34); SNK_CHECK(702);
-        return py::box(std::pair<Any, Any>{tmp_33, tmp_34});
+        Any tmp_31 = py::dyn::add(pos, py::box(Int(4)));  SNK_KEEP(tmp_31); SNK_CHECK_GC(702);
+        Any tmp_32 = py::dyn::call(parse_float, {first_four});  SNK_KEEP(tmp_32); SNK_CHECK(702);
+        return py::box(std::pair<Any, Any>{tmp_31, tmp_32});
     }
             SNK_DROP(first_four, parse_float);
 
     // L704: raise TOMLDecodeError("Invalid value", src, pos)
-    str tmp_35 = py::dyn::to_str(src);  SNK_KEEP(tmp_35); SNK_DROP(src); SNK_CHECK(704);
-    Int tmp_36 = py::dyn::to_int(pos);  SNK_KEEP(tmp_36); SNK_DROP(pos); SNK_CHECK(704);
+    str tmp_33 = py::dyn::to_str(src);  SNK_KEEP(tmp_33); SNK_DROP(src); SNK_CHECK(704);
+    Int tmp_34 = py::dyn::to_int(pos);  SNK_KEEP(tmp_34); SNK_DROP(pos); SNK_CHECK(704);
     TOMLDecodeError* tomldecodeerror_2 =
-            py::init_rooted(py::make<TOMLDecodeError>(), "Invalid value", tmp_35, tmp_36);
-            SNK_KEEP(tomldecodeerror_2); SNK_DROP(tmp_35); SNK_CHECK_GC(704);
+            py::init_rooted(py::make<TOMLDecodeError>(), "Invalid value", tmp_33, tmp_34);
+            SNK_KEEP(tomldecodeerror_2); SNK_DROP(tmp_33); SNK_CHECK_GC(704);
     SNK_RAISE(tomldecodeerror_2, 704);
 }
 

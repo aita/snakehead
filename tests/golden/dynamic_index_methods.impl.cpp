@@ -87,9 +87,8 @@ SNK_SMALL double ByStr::snk_u_ZuZugetitem_Zu(str at)
     SNK_DEF("__getitem__", 28, double);
 
     // L29: return {"a": 1.5}[at]
-    double item_1{};
-    SNK_REQUIRE((dict<str, double>{{"a", 1.5}}.item(at, item_1)), 29);
-    return item_1;
+    double tmp_1 = py::literal_item(at, "a", 1.5);  SNK_CHECK(29);
+    return tmp_1;
 }
 
 // L33: def __getitem__(self, at):

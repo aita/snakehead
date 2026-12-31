@@ -5665,186 +5665,190 @@ l 1698 1705
 1774 497 while True:
 1778 521 def parse_basic_str_escape(
 1784 524 escape_id = src[pos : pos + 2]
-1791 525 pos += 2
-1806 526 if multiline and escape_id in {"\\ ", "\\\t", "\\\n"}:
-1821 529 if escape_id != "\\\n":
-1823 530 pos = skip_chars(src, pos, TOML_WS)
-1825 531 try:
-1827 532 char = src[pos]
-l 1826 1829
-1830 534 return pos, ""
-l 1830 1832
-1833 531 try:
-1837 535 if char != "\n":
-1840 536 raise TOMLDecodeError("Unescaped '\\' in a string", src, pos)
-1848 537 pos += 1
-1850 538 pos = skip_chars(src, pos, TOML_WS_AND_NEWLINE)
-1852 539 return pos, ""
-1858 540 if escape_id == "\\u":
-1861 541 return parse_hex_char(src, pos, 4)
-1866 542 if escape_id == "\\U":
-1869 543 return parse_hex_char(src, pos, 8)
-1872 544 try:
-1874 545 return pos, BASIC_STR_ESCAPE_REPLACEMENTS[escape_id]
-l 1873 1881
-1884 547 raise TOMLDecodeError("Unescaped '\\' in a string", src, pos) from None
-l 1882 1890
-1891 544 try:
-1897 550 def parse_basic_str_escape_multiline(src, pos):
-1902 551 return parse_basic_str_escape(src, pos, multiline=True)
-1908 554 def parse_hex_char(src, pos, hex_len):
-1913 555 hex_str = src[pos : pos + hex_len]
-1921 556 if len(hex_str) != hex_len or not HEXDIGIT_CHARS.issuperset(hex_str):
-1950 557 raise TOMLDecodeError("Invalid hex value", src, pos)
-1957 558 pos += hex_len
-1959 559 hex_int = int(str(hex_str), 16)
-1966 560 if not is_unicode_scalar_value(hex_int):
-1973 562 "Escaped character is not a Unicode scalar value", src, pos
-1974 561 raise TOMLDecodeError(
-1978 562 "Escaped character is not a Unicode scalar value", src, pos
-1979 561 raise TOMLDecodeError(
-1982 564 return pos, chr(hex_int)
-1990 567 def parse_literal_str(src, pos):
-1994 568 pos += 1  # Skip starting apostrophe
-1997 569 start_pos = pos
-1998 570 pos = skip_until(
-2001 573 return pos + 1, src[start_pos:pos]  # Skip ending apostrophe
-2008 576 def parse_multiline_str(src, pos, *, literal):
-2015 577 pos += 3
-2023 578 if src.startswith("\n", pos):
-2027 579 pos += 1
-2044 581 if literal:
-2046 582 delim = "'"
-2047 583 end_pos = skip_until(
-2050 590 result = src[pos:end_pos]
-2051 591 pos = end_pos + 3
-2053 593 delim = '"'
-2055 594 pos, result = parse_basic_str(src, pos, multiline=True)
-2066 598 if not src.startswith(delim, pos):
-2069 599 return pos, result
-2071 600 pos += 1
-2074 601 if not src.startswith(delim, pos):
-2079 602 return pos, result + delim
-2082 603 pos += 1
-2083 604 return pos, result + (delim * 2)
-2121 607 def parse_basic_str(src, pos, *, multiline):
-2126 608 if multiline:
-2144 609 error_on = ILLEGAL_MULTILINE_BASIC_STR_CHARS
-2145 610 parse_escapes = parse_basic_str_escape_multiline
-g 2152
-2153 610 parse_escapes = parse_basic_str_escape_multiline
-2155 612 error_on = ILLEGAL_BASIC_STR_CHARS
-2156 613 parse_escapes = parse_basic_str_escape
-g 2164
-2165 613 parse_escapes = parse_basic_str_escape
-2169 614 result = ""
-2170 615 start_pos = pos
-2171 616 while True:
-2172 617 try:
-2174 618 char = src[pos]
-l 2173 2176
-2178 620 raise TOMLDecodeError("Unterminated string", src, pos) from None
-l 2177 2184
-2192 621 if char == '"':
-2196 622 if not multiline:
-2199 623 return pos + 1, result + src[start_pos:pos]
-2206 624 if src.startswith('"""', pos):
-2211 625 return pos + 3, result + src[start_pos:pos]
-2216 626 pos += 1
-2217 627 continue
-2225 628 if char == "\\":
-2228 629 result += src[start_pos:pos]
-2231 630 pos, parsed_escape = parse_escapes(src, pos)
-2237 631 result += parsed_escape
-2238 632 start_pos = pos
-2239 633 continue
-2243 634 if char in error_on:
-2246 635 raise TOMLDecodeError(f"Illegal character {char!r}", src, pos)
-2255 636 pos += 1
-2259 616 while True:
-2263 639 def parse_value(  # noqa: C901
-2271 642 try:
-2291 643 char: str | None = src[pos]
-l 2290 2295
-2296 645 char = None
-l 2296 2297
-2299 650 if char == '"':
-2302 651 if src.startswith('"""', pos):
-2307 652 return parse_multiline_str(src, pos, literal=False)
-2312 653 return parse_one_line_basic_str(src, pos)
-2317 656 if char == "'":
-2320 657 if src.startswith("'''", pos):
-2325 658 return parse_multiline_str(src, pos, literal=True)
-2330 659 return parse_literal_str(src, pos)
-2334 662 if char == "t":
-2337 663 if src.startswith("true", pos):
-2342 664 return pos + 4, True
-2346 665 if char == "f":
-2349 666 if src.startswith("false", pos):
-2354 667 return pos + 5, False
-2359 670 if char == "[":
-2361 671 return parse_array(src, pos, parse_float)
-2366 674 if char == "{":
-2368 675 return parse_inline_table(src, pos, parse_float)
-2374 678 datetime_match: re.Match[str] | None = RE_DATETIME.match(src, pos)
-2379 679 if datetime_match:
-2380 680 try:
-2382 681 datetime_obj = match_to_datetime(datetime_match)
-l 2381 2389
-2391 683 raise TOMLDecodeError("Invalid date or datetime", src, pos) from e
-l 2390 2397
-2399 684 return datetime_match.end(), datetime_obj
-2404 685 localtime_match: re.Match[str] | None = RE_LOCALTIME.match(src, pos)
-2409 686 if localtime_match:
-2411 687 return localtime_match.end(), match_to_localtime(localtime_match)
+1792 525 pos += 2
+1807 526 if multiline and escape_id in {"\\ ", "\\\t", "\\\n"}:
+1820 529 if escape_id != "\\\n":
+1822 530 pos = skip_chars(src, pos, TOML_WS)
+1824 531 try:
+1826 532 char = src[pos]
+l 1825 1828
+1829 534 return pos, ""
+l 1829 1831
+1832 531 try:
+1836 535 if char != "\n":
+1839 536 raise TOMLDecodeError("Unescaped '\\' in a string", src, pos)
+1847 537 pos += 1
+1849 538 pos = skip_chars(src, pos, TOML_WS_AND_NEWLINE)
+1851 539 return pos, ""
+1857 540 if escape_id == "\\u":
+1860 541 return parse_hex_char(src, pos, 4)
+1865 542 if escape_id == "\\U":
+1868 543 return parse_hex_char(src, pos, 8)
+1871 544 try:
+1873 545 return pos, BASIC_STR_ESCAPE_REPLACEMENTS[escape_id]
+l 1872 1880
+1883 547 raise TOMLDecodeError("Unescaped '\\' in a string", src, pos) from None
+l 1881 1889
+1890 544 try:
+1896 550 def parse_basic_str_escape_multiline(src, pos):
+1901 551 return parse_basic_str_escape(src, pos, multiline=True)
+1907 554 def parse_hex_char(src, pos, hex_len):
+1912 555 hex_str = src[pos : pos + hex_len]
+1920 556 if len(hex_str) != hex_len or not HEXDIGIT_CHARS.issuperset(hex_str):
+1949 557 raise TOMLDecodeError("Invalid hex value", src, pos)
+1956 558 pos += hex_len
+1958 559 hex_int = int(str(hex_str), 16)
+1965 560 if not is_unicode_scalar_value(hex_int):
+1972 562 "Escaped character is not a Unicode scalar value", src, pos
+1973 561 raise TOMLDecodeError(
+1977 562 "Escaped character is not a Unicode scalar value", src, pos
+1978 561 raise TOMLDecodeError(
+1981 564 return pos, chr(hex_int)
+1989 567 def parse_literal_str(src, pos):
+1993 568 pos += 1  # Skip starting apostrophe
+1996 569 start_pos = pos
+1997 570 pos = skip_until(
+2000 573 return pos + 1, src[start_pos:pos]  # Skip ending apostrophe
+2007 576 def parse_multiline_str(src, pos, *, literal):
+2014 577 pos += 3
+2022 578 if src.startswith("\n", pos):
+2026 579 pos += 1
+2043 581 if literal:
+2045 582 delim = "'"
+2046 583 end_pos = skip_until(
+2049 590 result = src[pos:end_pos]
+2050 591 pos = end_pos + 3
+2052 593 delim = '"'
+2054 594 pos, result = parse_basic_str(src, pos, multiline=True)
+2065 598 if not src.startswith(delim, pos):
+2068 599 return pos, result
+2070 600 pos += 1
+2073 601 if not src.startswith(delim, pos):
+2078 602 return pos, result + delim
+2081 603 pos += 1
+2082 604 return pos, result + (delim * 2)
+2120 607 def parse_basic_str(src, pos, *, multiline):
+2125 608 if multiline:
+2143 609 error_on = ILLEGAL_MULTILINE_BASIC_STR_CHARS
+2144 610 parse_escapes = parse_basic_str_escape_multiline
+g 2151
+2152 610 parse_escapes = parse_basic_str_escape_multiline
+2154 612 error_on = ILLEGAL_BASIC_STR_CHARS
+2155 613 parse_escapes = parse_basic_str_escape
+g 2163
+2164 613 parse_escapes = parse_basic_str_escape
+2168 614 result = ""
+2169 615 start_pos = pos
+2170 616 while True:
+2171 617 try:
+2173 618 char = src[pos]
+l 2172 2175
+2177 620 raise TOMLDecodeError("Unterminated string", src, pos) from None
+l 2176 2183
+2191 621 if char == '"':
+2195 622 if not multiline:
+2198 623 return pos + 1, result + src[start_pos:pos]
+2205 624 if src.startswith('"""', pos):
+2210 625 return pos + 3, result + src[start_pos:pos]
+2215 626 pos += 1
+2216 627 continue
+2224 628 if char == "\\":
+2227 629 result += src[start_pos:pos]
+2230 630 pos, parsed_escape = parse_escapes(src, pos)
+2236 631 result += parsed_escape
+2237 632 start_pos = pos
+2238 633 continue
+2242 634 if char in error_on:
+2245 635 raise TOMLDecodeError(f"Illegal character {char!r}", src, pos)
+2254 636 pos += 1
+2258 616 while True:
+2262 639 def parse_value(  # noqa: C901
+2270 642 try:
+2289 643 char: str | None = src[pos]
+l 2288 2293
+2294 645 char = None
+l 2294 2295
+2297 650 if char == '"':
+2300 651 if src.startswith('"""', pos):
+2305 652 return parse_multiline_str(src, pos, literal=False)
+2310 653 return parse_one_line_basic_str(src, pos)
+2315 656 if char == "'":
+2318 657 if src.startswith("'''", pos):
+2323 658 return parse_multiline_str(src, pos, literal=True)
+2328 659 return parse_literal_str(src, pos)
+2332 662 if char == "t":
+2335 663 if src.startswith("true", pos):
+2340 664 return pos + 4, True
+2344 665 if char == "f":
+2347 666 if src.startswith("false", pos):
+2352 667 return pos + 5, False
+2357 670 if char == "[":
+2359 671 return parse_array(src, pos, parse_float)
+2364 674 if char == "{":
+2366 675 return parse_inline_table(src, pos, parse_float)
+2372 678 datetime_match: re.Match[str] | None = RE_DATETIME.match(src, pos)
+2377 679 if datetime_match:
+2378 680 try:
+2380 681 datetime_obj = match_to_datetime(datetime_match)
+l 2379 2387
+2389 683 raise TOMLDecodeError("Invalid date or datetime", src, pos) from e
+l 2388 2395
+2397 684 return datetime_match.end(), datetime_obj
+2403 685 localtime_match: re.Match[str] | None = RE_LOCALTIME.match(src, pos)
+2408 686 if localtime_match:
+2410 687 return localtime_match.end(), match_to_localtime(localtime_match)
 2421 692 number_match: re.Match[str] | None = RE_NUMBER.match(src, pos)
 2426 693 if number_match:
 2428 694 return number_match.end(), match_to_number(number_match, parse_float)
-2437 697 first_three = src[pos : pos + 3]
-2442 698 if first_three in {"inf", "nan"}:
-2447 699 return pos + 3, parse_float(first_three)
+2438 697 first_three = src[pos : pos + 3]
+2443 698 if first_three in {"inf", "nan"}:
+2446 699 return pos + 3, parse_float(first_three)
 2452 700 first_four = src[pos : pos + 4]
 2457 701 if first_four in {"-inf", "+inf", "-nan", "+nan"}:
-2467 702 return pos + 4, parse_float(first_four)
-2474 704 raise TOMLDecodeError("Invalid value", src, pos)
-2483 707 def is_unicode_scalar_value(codepoint):
-2527 708 return (0 <= codepoint <= 55295) or (57344 <= codepoint <= 1114111)
-2547 723 def safe_parse_float(float_str):
-2551 724 float_value = parse_float(float_str)
-2555 725 if isinstance(float_value, (dict, list)):
-2565 726 raise ValueError("parse_float must not return dicts or lists")
-2568 727 return float_value
-2578 711 def make_safe_parse_float(parse_float):
-2584 720 if parse_float is float:
-2587 721 return float
-2592 723 def safe_parse_float(float_str):
-2596 729 return safe_parse_float
-g 2601
-2607 8 import re
-2616 11 from ._re import (
-2617 0 
-2634 20 TYPE_CHECKING = False
-2638 21 if TYPE_CHECKING:
-2642 31 MAX_KEY_PARTS: Final = sys.getrecursionlimit()
-2645 33 ASCII_CTRL = frozenset(chr(i) for i in range(32)) | frozenset(chr(127))
-l 2648 2652
-l 2653 2656
-2668 37 ILLEGAL_BASIC_STR_CHARS = ASCII_CTRL - frozenset("\t")
-2673 38 ILLEGAL_MULTILINE_BASIC_STR_CHARS = ASCII_CTRL - frozenset("\t\n")
-2678 40 ILLEGAL_LITERAL_STR_CHARS = ILLEGAL_BASIC_STR_CHARS
-2679 41 ILLEGAL_MULTILINE_LITERAL_STR_CHARS = ILLEGAL_MULTILINE_BASIC_STR_CHARS
-2682 43 ILLEGAL_COMMENT_CHARS = ILLEGAL_BASIC_STR_CHARS
-2685 45 TOML_WS = frozenset(" \t")
-2689 46 TOML_WS_AND_NEWLINE = TOML_WS | frozenset("\n")
-2696 47 BARE_KEY_CHARS = frozenset(
-2701 50 KEY_INITIAL_CHARS = BARE_KEY_CHARS | frozenset("\"'")
-2706 51 HEXDIGIT_CHARS = frozenset("abcdef" "ABCDEF" "0123456789")
-2710 53 BASIC_STR_ESCAPE_REPLACEMENTS: dict[str, str] = {
-2716 96 def load(fp: Any, /, *, parse_float: Any = float) -> dict[str, Any]:
-2721 108 def loads(s: str, /, *, parse_float: Any = float) -> dict[str, Any]:  # noqa: C901
-2727 183 FROZEN = 0
-2730 186 EXPLICIT_NEST = 1
-2736 8 import re
+2461 702 return pos + 4, parse_float(first_four)
+2468 704 raise TOMLDecodeError("Invalid value", src, pos)
+2477 707 def is_unicode_scalar_value(codepoint):
+2521 708 return (0 <= codepoint <= 55295) or (57344 <= codepoint <= 1114111)
+2541 723 def safe_parse_float(float_str):
+2545 724 float_value = parse_float(float_str)
+2549 725 if isinstance(float_value, (dict, list)):
+2559 726 raise ValueError("parse_float must not return dicts or lists")
+2562 727 return float_value
+2572 711 def make_safe_parse_float(parse_float):
+2578 720 if parse_float is float:
+2581 721 return float
+2586 723 def safe_parse_float(float_str):
+2590 729 return safe_parse_float
+g 2595
+2601 8 import re
+2610 11 from ._re import (
+2611 0 
+2628 20 TYPE_CHECKING = False
+2632 21 if TYPE_CHECKING:
+2636 31 MAX_KEY_PARTS: Final = sys.getrecursionlimit()
+2639 33 ASCII_CTRL = frozenset(chr(i) for i in range(32)) | frozenset(chr(127))
+l 2642 2646
+l 2647 2650
+2662 37 ILLEGAL_BASIC_STR_CHARS = ASCII_CTRL - frozenset("\t")
+2667 38 ILLEGAL_MULTILINE_BASIC_STR_CHARS = ASCII_CTRL - frozenset("\t\n")
+2672 40 ILLEGAL_LITERAL_STR_CHARS = ILLEGAL_BASIC_STR_CHARS
+2673 41 ILLEGAL_MULTILINE_LITERAL_STR_CHARS = ILLEGAL_MULTILINE_BASIC_STR_CHARS
+2676 43 ILLEGAL_COMMENT_CHARS = ILLEGAL_BASIC_STR_CHARS
+2679 45 TOML_WS = frozenset(" \t")
+2683 46 TOML_WS_AND_NEWLINE = TOML_WS | frozenset("\n")
+2690 47 BARE_KEY_CHARS = frozenset(
+2695 50 KEY_INITIAL_CHARS = BARE_KEY_CHARS | frozenset("\"'")
+2700 51 HEXDIGIT_CHARS = frozenset("abcdef" "ABCDEF" "0123456789")
+2704 53 BASIC_STR_ESCAPE_REPLACEMENTS: dict[str, str] = {
+2710 96 def load(fp: Any, /, *, parse_float: Any = float) -> dict[str, Any]:
+2715 108 def loads(s: str, /, *, parse_float: Any = float) -> dict[str, Any]:  # noqa: C901
+2721 183 FROZEN = 0
+2724 186 EXPLICIT_NEST = 1
+2730 8 import re
+g 2890
+2891 8 import re
+g 2893
+2894 8 import re
 g 2896
 2897 8 import re
 g 2899
@@ -5853,18 +5857,14 @@ g 2902
 2903 8 import re
 g 2905
 2906 8 import re
-g 2908
-2909 8 import re
-g 2911
-2912 8 import re
-g 2942
-2943 8 import re
-g 2945
-2946 8 import re
-g 2950
-2951 8 import re
-g 2967
-2968 8 import re
+g 2936
+2937 8 import re
+g 2939
+2940 8 import re
+g 2944
+2945 8 import re
+g 2961
+2962 8 import re
 file tomllib.cppm ../../stdlib/tomllib/__init__.py
 file tomllib.impl.cpp ../../stdlib/tomllib/__init__.py
 22 0 

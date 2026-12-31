@@ -7,7 +7,7 @@
 open Hir
 module Rewrite = Rewrite
 
-let rewrites : Rewrite.t list = [ Simplify.rewrite; Fuse.rewrite; Concat.rewrite; Probe.rewrite; Bounds.rewrite ]
+let rewrites : Rewrite.t list = [ Simplify.rewrite; Literals.rewrite; Fuse.rewrite; Concat.rewrite; Probe.rewrite; Bounds.rewrite ]
 
 (* -- the switches ------------------------------------------------------------------ *)
 
@@ -136,6 +136,7 @@ let run_all ~vm active (p : program) : report =
    cheaper there as it is *)
 let run ?(vm = false) (p : program) : report =
   Fuse.for_vm := vm;
+  Literals.for_vm := vm;
   run_all ~vm (List.filter (fun (r : Rewrite.t) -> not (List.mem r.name !off)) rewrites) p
 
 (* What a program with dynamic code is, checked, whatever the switches say (Lend) *)

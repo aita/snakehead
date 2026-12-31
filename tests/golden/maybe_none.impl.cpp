@@ -263,8 +263,8 @@ void uses(Int x)
     }
             SNK_GC();
     py::print(py::truthy(t) ? "yes" : "no", t == "text1" || t == "b",
-            t != none && list<str>{"text1"}.contains(*t),
-            t == none || !dict<str, Int>{{"text1", 1}}.contains(*t));  SNK_CHECK_GC(87);
+            t != none && py::in_literals(*t, "text1"), t == none || !py::in_literals(*t, "text1"));
+            SNK_CHECK_GC(87);
     py::print(list<Optional<str>>{t, Optional<str>{py::some, "x"}},
             list<Optional<str>>{Optional<str>{py::some, "x"}, t},
             dict<str, Optional<str>>{{"k", Optional<str>{py::some, "v"}}, {"t", t}},
@@ -297,7 +297,7 @@ void errors(Int x)
             (Optional<list<str>>) words_1, (Optional<list<str>>) words_2, (Int) snk_u, (str) tmp_5,
             (str) tmp_6, (list<Int>) tmp_7, (Int) sum_of_comp, (Int) elt_from_1, (Int) elt_to_1,
             (py::RangeLoop<true>) elt_range_1, (Int) elt_big_1, (Int) lshift_1,
-            (Optional<list<str>>) words_3, (dict<str, Int>) tmp_8, (str) print_arg1);
+            (Optional<list<str>>) words_3, (str) print_arg1);
 
     Optional<str> t = maybe_none::text(x);  SNK_KEEP(t); SNK_CHECK_GC(100);
     Optional<Int> n = maybe_none::number(x);  SNK_KEEP(n); SNK_CHECK(101);
@@ -561,11 +561,9 @@ void errors(Int x)
                             SNK_DROP(words_3); SNK_CHECK(174);
                 } else if (k == 34) {
                     // L176: print({"text1": 5}[t])
-                    dict<str, Int> tmp_8 = dict<str, Int>{{"text1", 5}};  SNK_KEEP(tmp_8);
                     SNK_REQUIRE(py::not_none_key(t), 176);
-                    Int item_5{};
-                    SNK_REQUIRE(tmp_8.item(py::not_none(t), item_5), 176);  SNK_DROP(tmp_8);
-                    py::print(item_5);  SNK_CHECK(176);
+                    Int tmp_8 = py::literal_item(py::not_none(t), "text1", 5);  SNK_CHECK(176);
+                    py::print(tmp_8);  SNK_CHECK(176);
                 }
             } SNK_EXCEPT_OF(Exception, (TypeError, AttributeError, KeyError), e) {
                 // L178: print(k, type(e).__name__, e)

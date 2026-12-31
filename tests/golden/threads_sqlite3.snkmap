@@ -871,70 +871,70 @@ l 1707 1711
 2506 806 return None
 2509 807 upper = level.upper()
 2513 808 if upper not in ["", "DEFERRED", "IMMEDIATE", "EXCLUSIVE"]:
-2519 809 raise ValueError("isolation_level string must be '', 'DEFERRED', 'IMMEDIATE', or 'EXCLUSIVE'")
-2525 810 return upper
-2540 1079 def connect(database: str, *, timeout: float = 5.0, isolation_level: str | None = "", check_same_thread: bool = True,
-2549 1086 return Connection(database, timeout=timeout, isolation_level=isolation_level, check_same_thread=check_same_thread,
-2556 1090 def complete_statement(statement: str) -> bool:
-2558 1092 return _complete(statement)
-2562 0 
-2569 346 sqlite_version: str = _version()
-2572 347 sqlite_version_info: tuple[Any, ...] = tuple([int(x) for x in sqlite_version.split(".")])
-2586 349 _ERROR_NAMES: dict[int, str] = {
-2697 681 def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
-2700 913 def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
-2706 0 
-g 3101
-g 3138
-g 3143
-g 3146
-g 3149
-g 3152
-g 3155
-g 3158
-g 3234
-g 3238
-g 3241
-g 3244
-g 3247
-g 3252
-g 3257
-g 3262
-g 3267
-g 3274
-g 3278
-g 3282
-g 3285
-g 3289
-g 3292
-g 3298
-g 3301
-g 3304
-g 3307
-g 3310
-g 3313
-g 3410
-g 3423
-g 3426
-g 3429
-g 3433
-g 3438
-g 3441
-g 3449
-g 3453
-g 3457
-g 3463
-g 3468
-g 3474
-g 3479
-g 3482
-g 3485
-g 3488
-g 3491
-g 3494
-g 3498
-g 3503
-g 3506
+2518 809 raise ValueError("isolation_level string must be '', 'DEFERRED', 'IMMEDIATE', or 'EXCLUSIVE'")
+2524 810 return upper
+2539 1079 def connect(database: str, *, timeout: float = 5.0, isolation_level: str | None = "", check_same_thread: bool = True,
+2548 1086 return Connection(database, timeout=timeout, isolation_level=isolation_level, check_same_thread=check_same_thread,
+2555 1090 def complete_statement(statement: str) -> bool:
+2557 1092 return _complete(statement)
+2561 0 
+2568 346 sqlite_version: str = _version()
+2571 347 sqlite_version_info: tuple[Any, ...] = tuple([int(x) for x in sqlite_version.split(".")])
+2585 349 _ERROR_NAMES: dict[int, str] = {
+2696 681 def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
+2699 913 def execute(self, sql: str, parameters: Any = (), /) -> Cursor:
+2705 0 
+g 3100
+g 3137
+g 3142
+g 3145
+g 3148
+g 3151
+g 3154
+g 3157
+g 3233
+g 3237
+g 3240
+g 3243
+g 3246
+g 3251
+g 3256
+g 3261
+g 3266
+g 3273
+g 3277
+g 3281
+g 3284
+g 3288
+g 3291
+g 3297
+g 3300
+g 3303
+g 3306
+g 3309
+g 3312
+g 3409
+g 3422
+g 3425
+g 3428
+g 3432
+g 3437
+g 3440
+g 3448
+g 3452
+g 3456
+g 3462
+g 3467
+g 3473
+g 3478
+g 3481
+g 3484
+g 3487
+g 3490
+g 3493
+g 3497
+g 3502
+g 3505
 file threads_sqlite3.cppm threads_sqlite3.py
 file threads_sqlite3.impl.cpp threads_sqlite3.py
 28 12 def own(seed: int) -> None:

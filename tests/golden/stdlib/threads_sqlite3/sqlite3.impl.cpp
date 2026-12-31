@@ -2510,10 +2510,9 @@ Optional<str> _level_of(Optional<str> level)
     // L808: if upper not in ["", "DEFERRED", "IMMEDIATE", "EXCLUSIVE"]:
     //           raise ValueError("isolation_level string must be '', 'DEFERRED', 'IMMEDIATE', or
     //         'EXCLUSIVE'")
-    bool tmp_1 = py::dyn::is_not_in(upper,
-            py::box(list<Any>{py::box(str("")), py::box(str("DEFERRED")), py::box(str("IMMEDIATE")),
-            py::box(str("EXCLUSIVE"))}));  SNK_CHECK(808);
-    if (tmp_1) {
+    bool tmp_1 = py::dyn::in_literal_list(upper, "", "DEFERRED", "IMMEDIATE", "EXCLUSIVE");
+            SNK_CHECK(808);
+    if (!tmp_1) {
         // L809: raise ValueError("isolation_level string must be '', 'DEFERRED', 'IMMEDIATE', or
         //         'EXCLUSIVE'")
         SNK_RAISE(py::exception_with<ValueError>(

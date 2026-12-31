@@ -1,0 +1,16 @@
+in_set: noraise; may allocate: line 6 allocates a set
+in_list: noraise; may allocate: line 10 allocates a list
+word: noraise; may allocate: line 14 allocates a set
+in_dict: noraise; may allocate: line 18 allocates a dict
+item: may raise KeyError; may allocate: line 22 allocates a dict
+name: may raise KeyError; may allocate: line 26 allocates a dict
+ratio: noraise; may allocate: line 30 allocates a dict
+maybe: noraise; may allocate: line 34 allocates a dict
+flag: may raise KeyError; may allocate: line 38 allocates a dict
+near: noraise; may allocate: line 42 allocates a set
+twice: may raise KeyError; may allocate: line 46 allocates a dict
+called: noraise; may allocate: line 54 makes an int that has no range (`calls` is a module variable), which may be a big int, which allocates
+char_kinds: noraise; may allocate: line 59 allocates a list
+caught: noraise; may allocate: line 72 allocates a dict
+$init: may raise KeyError, ValueError, NameError; may allocate: line 77 allocates a list
+$start: may raise KeyError, ValueError, NameError; may allocate: line 49 calls $init, which allocates a list (line 77)

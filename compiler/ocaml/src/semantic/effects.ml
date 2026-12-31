@@ -550,7 +550,7 @@ and runtime_raises_ (call : bcpp) =
   | "snakehead::exception_notes" -> [ attribute_error ]   (* no add_note() yet *)
   | "snakehead::exception_code" -> [ type_error ]   (* a code int | str | None cannot hold *)
   | "snakehead::delitem_u64" -> [ key_error ]
-  | "snakehead::key_check" | "snakehead::del_key" -> [ key_error ]
+  | "snakehead::key_check" | "snakehead::del_key" | "snakehead::literal_item" -> [ key_error ]
   | "snakehead::int_text" -> []   (* (past 4300 digits it leaves at once: int_text_site) *)
   | "snakehead::free_var" -> [ name_error ]   (* a closure's read of a local not assigned yet *)
   | "pop" | "pop_or_none" | "erase" -> [ index_error; key_error ]

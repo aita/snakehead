@@ -755,8 +755,11 @@ static void collector_step()
     snakehead::gc::set_test_mode(true);
     const detail::PauseTimer pause;
     snakehead::gc::Status status = snakehead::gc::collect_step();
-    for (int i = 1; i < 6 && status == snakehead::gc::Status::ok; ++i)   // (more than a statement allocates, or no mark would end)
+    for (int i = 1; i < 6 && (status == snakehead::gc::Status::ok || status == snakehead::gc::Status::cross_heap); ++i)   // (more than a statement allocates, or no mark would end)
         status = snakehead::gc::collect_step();
+    snakehead::gc::set_test_mode(false);   // (a shared cycle marks regions too)
+    if (status == snakehead::gc::Status::cross_heap)   // (a job that its caller's thread runs has its frames, of its own heap, on that thread's stack)
+        status = snakehead::gc::Status::ok;
 #elif defined(SNAKEHEAD_GC_STRESS)
     // The stress mode: a whole collection at every safe point while the heap is small (4 MiB
     // live); past that, once a quarter of what is live was allocated since the last one, so that a

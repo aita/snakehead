@@ -265,9 +265,7 @@ void main()
         }
     } SNK_END_TRY
     SNK_TRY {
-        // L91: {"a": 1}["missing"]
-        Int item_2{};
-        SNK_REQUIRE((dict<str, Int>{{"a", 1}}.item("missing", item_2)), 91);
+        py::literal_item("missing", "a", 1);  SNK_CHECK_GC(91);
     } SNK_EXCEPT(KeyError, k) {
         // L93: print(k, repr(k), len(k.args))
         str print_arg1 = py::exception_own_repr(k);  SNK_KEEP(print_arg1); SNK_CHECK_GC(93);
@@ -277,8 +275,8 @@ void main()
     } SNK_END_TRY
     SNK_TRY {
         // L95: [1][5]
-        Int item_3{};
-        SNK_REQUIRE(list<Int>{1}.item(5, item_3), 95);
+        Int item_2{};
+        SNK_REQUIRE(list<Int>{1}.item(5, item_2), 95);
     } SNK_EXCEPT(IndexError, i) {
         // L97: print(i, repr(i))
         str print_arg1_2 = py::exception_own_repr(i);  SNK_KEEP(print_arg1_2); SNK_CHECK_GC(97);

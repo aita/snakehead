@@ -12381,6 +12381,52 @@ bool is_not_in(Any x, Any c)
         return in == 0;
     return run(Op::NotContains, "", {x, c}).bool_value();
 }
+namespace {
+Any display_dict(const Any* entries, std::size_t n)
+{
+    ADict d;
+    d.display(static_cast<std::int64_t>(n / 2), [&](std::int64_t i) { return AnyKey{entries[2 * i]}; }, [&](std::int64_t i) { return entries[2 * i + 1]; });
+    return box_adict(d);
+}
+}  // namespace
+bool displays::in_display(Display what, Any x, const Any* keys, std::size_t n)
+{
+    const shadow::Kept<Any> kept_x(x);
+    Any c;
+    if (what == Display::list) {
+        list<Any> made;
+        for (std::size_t i = 0; i < n; ++i)
+            made.append(keys[i]);
+        c = box(made);
+    } else if (what == Display::set) {
+        SetObj* const made = new_set();
+        for (std::size_t i = 0; i < n; ++i)
+            set_add(made, keys[i]);
+        c = set_any(made);
+    } else {
+        ADict d;
+        for (std::size_t i = 0; i < n; ++i)
+            d.set(AnyKey{keys[i]}, Any());
+        c = box_adict(d);
+    }
+    const shadow::Kept<Any> kept(c);
+    return is_in(x, c);
+}
+Any displays::display_item(Any x, const Any* entries, std::size_t n)
+{
+    const shadow::Kept<Any> kept_x(x);
+    const Any d = display_dict(entries, n);
+    const shadow::Kept<Any> kept(d);
+    return getitem(d, x);
+}
+Any displays::display_get(Any x, Any otherwise, const Any* entries, std::size_t n)
+{
+    const shadow::Kept<Any> kept_x(x), kept_other(otherwise);
+    const Any d = display_dict(entries, n);
+    const shadow::Kept<Any> kept(d);
+    const Any args[] = {x, otherwise};
+    return dict_method(d, "get", args, 2);
+}
 Any int_text(const Any& a) { return settled(box(str(to_text(a.int_value())))); }
 Any str_text(Any a) { return a.type() == &StrObject::descriptor ? a : is_index(a) ? int_text(a) : run(Op::Str, "", {a}); }
 Any plain_text(Any a) { return a.type() == &StrObject::descriptor ? a : is_index(a) ? int_text(a) : run(Op::Format, "", {a}); }

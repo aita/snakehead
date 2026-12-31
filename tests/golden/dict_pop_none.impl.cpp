@@ -105,7 +105,7 @@ void values()
             dict_pop_none::union_text_(snk_u_2), dict_pop_none::union_text_(snk_u_3), ints);
             SNK_DROP(snk_u, snk_u_1, snk_u_2, snk_u_3); SNK_CHECK_GC(40);
     py::print(dict_pop_none::union_text_(ints.get_or_none("a")),
-            dict_pop_none::union_text_(dict<str, Int>{{"a", 0}}.get_or_none("a")));
+            dict_pop_none::union_text_(py::literal_get_or_none("a", "a", 0)));
             SNK_DROP(ints); SNK_CHECK_GC(41);
     dict<Int, double> floats = dict<Int, double>{{1, 0.0}};  SNK_KEEP(floats);
     // L43: print(floats.pop(1, None), floats.pop(1, None))

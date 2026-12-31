@@ -2038,9 +2038,9 @@ Status end_mark(Heap &h, Records &r, KeepBudget &b) noexcept
      * object this heap reaches: the cycle no longer waits for this heap */
     if (r.mark_cycle != 0 && h.state.id != 0)
         owner(h.state.id).acked_cycle.store(r.mark_cycle, std::memory_order_release);
-    if (cross_heap)
-        return Status::cross_heap;
-    return verified ? Status::ok : Status::mark_missed;
+    if (!verified)  /* (the worse of the two) */
+        return Status::mark_missed;
+    return cross_heap ? Status::cross_heap : Status::ok;
 }
 
 Status finish_mark(Heap &h, Records &r, KeepBudget &b) noexcept
