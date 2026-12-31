@@ -102,6 +102,25 @@ extern "C" const Func* mir_target(Word* R, const std::uint32_t* ip, const Func* 
     std::uint8_t flags;
     if (!anyw::is_ref(x[0]))
         return nullptr;
+    // (what more types than the two cells hold led to, by the place and the type)
+    struct Found {
+        const std::uint32_t* ip = nullptr;
+        const snakehead::gc::Type* type = nullptr;
+        const Func* to = nullptr;
+        std::uint64_t epoch = 0;
+    };
+    static Found kept[256];
+    Found& same = kept[((reinterpret_cast<std::uintptr_t>(ip) >> 2) ^ (reinterpret_cast<std::uintptr_t>(x[0].p->type) >> 6)) & 255];
+    const auto keep = [&](std::uint64_t key, const Func* found) {
+        if (cell->place[0] != 0 && cell->place[0] != key)
+            cell = second;
+        cell->place[0] = key;
+        cell->place[1] = reinterpret_cast<std::uint64_t>(found);
+        cell->place[2] = mir_epoch;
+        return found;
+    };
+    if (same.ip == ip && same.type == x[0].p->type && same.epoch == mir_epoch)
+        return second->place[0] == 0 || second->place[2] != mir_epoch ? keep(reinterpret_cast<std::uint64_t>(same.type), same.to) : same.to;
     const Func* const to = dyn_direct(static_cast<DOp>(w & 0xff), x, opC(ins), im, w, nullptr, &skip, &fn_value, &flags);
     if (to == nullptr || (flags & ~(D_BOX | D_CONVERT)) != D_DIRECT || to->rtype == 0)
         return nullptr;
@@ -110,12 +129,9 @@ extern "C" const Func* mir_target(Word* R, const std::uint32_t* ip, const Func* 
     if (o != nullptr ? o->self_ != nullptr : c == nullptr || snakehead::load(c->hides))
         return nullptr;
     const auto key = reinterpret_cast<std::uint64_t>(o != nullptr ? static_cast<const void*>(o->fn) : x[0].p->type);
-    if (cell->place[0] != 0 && cell->place[0] != key)
-        cell = second;
-    cell->place[0] = key;
-    cell->place[1] = reinterpret_cast<std::uint64_t>(to);
-    cell->place[2] = mir_epoch;
-    return to;
+    if (o == nullptr)
+        same = Found{ip, x[0].p->type, to, mir_epoch};
+    return keep(key, to);
 }
 // Whether the word is an Any that parameter i takes as it is; the cell learns its type
 extern "C" std::int64_t mir_param(const Func* f, std::uint64_t i, std::uint64_t word, Cell* cell)
@@ -363,6 +379,25 @@ extern "C" MirWord mir_method(std::uint64_t of, std::uint64_t with, std::uint64_
                 list_at<Word>(x.p).append(y);
             return none;
         }
+        if (which == 256 + 4) {   // (items that are equal to themselves alone, or ints)
+            const auto plain = [](Word w) {
+                const VClass* const c = script_class(w);
+                return c != nullptr ? by_identity(c) : w.u == 0 || anyw::is_int48(w);
+            };
+            if (mir_marks() || !plain(y))
+                return no;
+            for (std::int64_t i = 0; i < xs->size; i++) {
+                Word k;
+                k.u = xs->data[i];
+                if (k.u == with) {
+                    (void)mir_pop(xs, static_cast<std::uint64_t>(i) << 1, x.p->type);
+                    return none;
+                }
+                if (!plain(k))
+                    return no;
+            }
+            return no;   // (ValueError)
+        }
         if ((which & 255) != 3 || (which >= 256 && !anyw::is_int48(y)))
             return no;
         return mir_pop(xs, which >= 256 ? static_cast<std::uint64_t>(static_cast<std::int64_t>(with << 16) >> 15) : ~std::uint64_t{1}, x.p->type);
@@ -436,6 +471,14 @@ extern "C" std::int64_t mir_dyn(Word* R, const std::uint32_t* ip, const Func* f,
         if (v.u == w.u && anyw::is_ref(w) && (d->tag == T_CLASS || d->tag == T_STR))
             learn(cell, reinterpret_cast<std::uint64_t>(w.p->type));
         R[a] = v;
+        return 0;
+    }
+    if ((ins & 0xff) == ISINST) {   // (by its type alone)
+        const Object* const o = R[b].p;
+        const bool is = o != nullptr && is_instance(o, im->classrefs[ip[1]].desc);
+        if (o != nullptr)
+            learn(cell, reinterpret_cast<std::uint64_t>(o->type) | static_cast<std::uint64_t>(is) << 48);
+        R[a] = wi(is ? 1 : 0);
         return 0;
     }
     if ((ins & 0xff) == ANYIS)

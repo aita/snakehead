@@ -2258,6 +2258,7 @@ void forget(const Func* f)
     f->countdown = 1;
     f->met = false;
     f->gen_unit = nullptr;
+    mir_epoch++;   // (what the cells say of calls)
     if (f->jit == nullptr)
         return;
     retired.emplace_back(f, const_cast<FnCode*>(f->jit));

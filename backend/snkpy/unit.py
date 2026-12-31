@@ -74,7 +74,7 @@ NEAR_PLACES = [x for x in PLACES if x not in ["vm.fails", "vm.last", "vm.loop", 
 QUICK = 60
 Q_SLICE, Q_COPY, Q_EXTEND, Q_SET_SLICE, Q_POP, Q_INSERT, Q_METHOD, Q_ITERATOR, Q_GENERATOR, Q_GEN_END, Q_HANDLING = range(QUICK, QUICK + 11)
 NEAR_QUICK = [f"vm {k}" for k in [*range(QUICK, Q_METHOD + 1), Q_GEN_END]]
-METHODS = {"add": 1, "append": 2, "pop": 3}  # of the VM's own sets and lists
+METHODS = {"add": 1, "append": 2, "pop": 3, "remove": 4}  # of the VM's own sets and lists
 PURE = [MOV, LOADK, LOADI, LOADNIL, LOADB, ADDI, SUBI, NEGI, LLEN]  # what may stand between the operations on a list that is not made (held_from)
 MOST_HELD = 4  # such lists at once
 SEEN = 32  # and up: the slots for the words of Anys
@@ -676,7 +676,7 @@ class Unit(Front):
             m.enter([on], no, 0)
             if op == DYN and what == D_SETATTR and (self.get(b + 1) == K_ANY or self.get(b + 1) == K_NONE or self.k.mir[self.get(b + 1)] == self.k.ref):
                 ways.append(self.sets_object(pc, x, b + 1))
-            cell = self.known_class(pc, x, slow)
+            cell = self.known_class(pc, x, slow, 4 if op == DYNTO or there else 2)
             if op == DYNTO or there:
                 ways.append(m.go(-1, [x]))
             else:
@@ -782,6 +782,27 @@ class Unit(Front):
         ways.append(m.go(-1, [self.core("load word in vm", [self.offset(self.file, 8 * a)])]))
         return m.enter([e for e in ways if e >= 0], [T_I64], 1)[0]
 
+    def instance(self, pc: int) -> int:
+        """ISINST: by the object's type, for those that were met here the answer is in the cell."""
+        m = self.b
+        _, a, b, _ = self.parts(pc)
+        if self.get(b) == K_NONE:
+            return m.number(T_I8, 0)
+        no: list[int] = []
+        slow: list[int] = []
+        x = self.as_word(b)
+        none, on = m.branch(self.core("none of", [x, m.number(T_I64, 0)]), -1, [m.number(T_I8, 0)], -1, no)
+        ways = [none]
+        m.enter([on] if on >= 0 else no, no, 0)
+        cell = self.known_class(pc, x, slow, 4)
+        ways.append(m.go(-1, [self.core("set", [self.core("lshr", [cell, m.number(T_I64, 48)]), m.number(T_I64, 0)])]))
+        m.enter([e for e in slow if e >= 0], no, 0)
+        self.hand_over(pc)
+        self.runtime(f"vm {DYNAMIC}", [*self.where(pc), self.place(CELL + pc)], [T_PTR, T_PTR, T_PTR, T_PTR], [T_I64], ["raises", "writes(vm)"])
+        self.dirty |= 1 << a
+        ways.append(m.go(-1, [self.load(a, K_BOOL)]))
+        return m.enter([e for e in ways if e >= 0], [T_I8], 1)[0]
+
     def sets_object(self, pc: int, x: int, r: int) -> int:
         """The way with register r stored in a field that is declared for objects of a class, where one of the type that was met is stored in an
         object of the type that was met (or None, if it may be)."""
@@ -815,18 +836,18 @@ class Unit(Front):
         m.enter(other, no, 0)
         return out
 
-    def known_class(self, pc: int, x: int, slow: list[int]) -> int:
-        """Goes on if the object's type is one of the two that were met here first: what the cell has of it."""
+    def known_class(self, pc: int, x: int, slow: list[int], ways: int = 2) -> int:
+        """Goes on if the object's type is one of those (two, or four) that were met here first: what the cell has of it."""
         m = self.b
         no: list[int] = []
         found: list[int] = []
         t = self.core("load word", [x])
-        for i in range(2):
+        for i in range(ways):
             cell = self.core("load word", [self.offset(self.place(CELL + pc), 8 * i)])
             other = self.core("shl", [self.core("xor", [t, cell]), m.number(T_I64, 16)])
             on, left = m.branch(self.core("none of", [other, m.number(T_I64, 0)]), -1, [cell], -1, no)
             found.append(on)
-            if i:
+            if i == ways - 1:
                 slow.append(left)
             else:
                 m.enter([left] if left >= 0 else no, no, 0)
@@ -1460,6 +1481,8 @@ class Unit(Front):
             pass
         elif op == RESUME:
             self.steps(pc)
+        elif op == ISINST and (self.get(b) == K_NONE or self.k.mir[self.get(b)] == self.k.ref):
+            self.env[a] = self.instance(pc)
         elif (op == CALLN or op == LSLICE) and self.quick(pc):
             pass
         elif op == CALLN and (self.fills(pc) or self.known_native(pc)):
@@ -1987,6 +2010,10 @@ class Unit(Front):
             return True
         no: list[int] = []
         slow: list[int] = []
+        if name == "object.field_set" and self.plain_class(a) and m.what[m.find(self.have(a + 1))] == INT:
+            self.fails()
+            self.env[a] = self.core("not", [self.unset(self.read(a, self.k.ref), m.num[m.find(self.have(a + 1))] // 2), m.number(T_I8, 0)])
+            return True
         if name == "free_var" and t in [K_SMALL, K_BOOL]:  # (a variable that is set)
             far, on = m.branch(self.core("not", [self.have(a), m.number(T_I8, 0)]) if t == K_BOOL else self.core("none of", [self.have(a), m.number(T_I64, 0)]), -1, no, -1, no)
         elif name == "len_result" and t <= K_INT:  # (a small one that is not negative)
@@ -3092,7 +3119,7 @@ def no_code(name: str) -> bool:
     first = name.partition(".")[0] if "." in name else ""
     if first == "struct":
         return name != "struct.number"
-    return first in ["b", "binascii", "bytearray", "fixed", "int", "random", "str", "arr", "flag"] or first == "re" and name != "re.poll" or name in ["len_result", "hash_result", "id", "bit_count", "range_count", "range_last", "list.as_floats", "list.boxed_t", "list.erase_slice", "list.set_slice", "slice3"]
+    return first in ["b", "binascii", "bytearray", "fixed", "int", "random", "str", "arr", "flag"] or first == "re" and name != "re.poll" or name in ["len_result", "hash_result", "id", "bit_count", "range_count", "range_last", "list.as_floats", "list.boxed_t", "list.erase_slice", "list.set_slice", "slice3", "object.field_set"]
 
 
 def may_call(name: str) -> bool:
