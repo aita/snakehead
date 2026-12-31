@@ -323,10 +323,6 @@ SNK_SMALL Any register_(Any f)
     return f;
 }
 
-}  // namespace snk::dynamic_early_calls
-
-namespace snk::dynamic_early_calls {
-
 // L37: @register def reg():
 SNK_SMALL Int _decorated_reg()
 {
@@ -337,10 +333,6 @@ SNK_SMALL Int _decorated_reg()
             "name 'V2' is not defined"), 39);
     return dynamic_early_calls::V2;
 }
-
-}  // namespace snk::dynamic_early_calls
-
-namespace snk::dynamic_early_calls {
 
 // L42: def runs():
 void runs()

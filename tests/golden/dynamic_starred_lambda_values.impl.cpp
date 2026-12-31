@@ -83,10 +83,6 @@ Any f(Int o)
     return py::box(std::pair<Any, Any>{tmp_1, result_1});
 }
 
-}  // namespace snk::dynamic_starred_lambda_values
-
-namespace snk::dynamic_starred_lambda_values {
-
 // L7: lambda *a
 SNK_SMALL Any _snk_lambda_7_4(tuple_of<Any> _dyn_a, Any k)
 {
@@ -107,10 +103,6 @@ SNK_SMALL Any _snk_lambda_7_4(tuple_of<Any> _dyn_a, Any k)
     }
     return k;
 }
-
-}  // namespace snk::dynamic_starred_lambda_values
-
-namespace snk::dynamic_starred_lambda_values {
 
 // dynamic_starred_lambda_values.py's top, which the initialisation runs.
 void snk_h_top()

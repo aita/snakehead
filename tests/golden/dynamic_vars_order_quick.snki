@@ -14,4 +14,4 @@ def names(p: Some) -> list[Any]: may raise AttributeError, TypeError, ValueError
 def main() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception, KeyboardInterrupt, UnicodeEncodeError; may allocate
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, Exception, KeyboardInterrupt, UnicodeEncodeError; may allocate
-cpp-interface 1c7496027344ba33d6adf59f08f57f1e
+cpp-interface caee999b86f0fe5715fe4e539b283242

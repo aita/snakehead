@@ -115,21 +115,27 @@ SNK_SMALL Any field()
 }
 
 // L20: def tr(f):
-Any tr(fn<Any()> f)
+Any tr(Any f)
 {
     SNK_DEF("tr", 20, Any);
 
-    Any result = {};  SNK_ROOTS(f, result, (Any) result_1, (str) tmp_1);
+    Any result = {};
+    bool returning = false;  SNK_ROOTS(f, result, (Any) tmp_1, (str) tmp_2);
     SNK_TRY {
         // L21: return f()
-        Any result_1 = f();  SNK_KEEP(result_1); SNK_CHECK_GC(21);
-        result = result_1;  SNK_KEEP(result);
+        Any tmp_1 = py::dyn::call(f, {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
+        result = tmp_1;  SNK_KEEP(result); SNK_DROP(tmp_1);
+        returning = true;
     } SNK_EXCEPT(NameError, e) {
+        returning = false;
         // L22: return str(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(22);
-        result = py::box(tmp_1);  SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
-    } SNK_END_TRY
-    return result;
+        str tmp_2 = py::exception_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(22);
+        result = py::box(tmp_2);  SNK_KEEP(result); SNK_DROP(tmp_2); SNK_GC();
+        returning = true;
+    } SNK_END_GUARD  SNK_DROP(f); SNK_PASS();
+    if (returning)
+        return result;  SNK_DROP(result);
+    return Any();
 }
 
 // L26: def g1():
@@ -397,10 +403,10 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<U>) u_obj, (py::stack<U>) u_obj_1, (str) tmp_1, (Any) use_2, (Any) go_1,
-            (str) tmp_2, (Any) go_2, (Any) tr_1, (Any) tr_2, (Any) g1_1, (Any) g1_2, (Any) go_3,
-            (Any) tmp_3, (Any) tmp_4, (py::shadow::ErasedWide) held, (str) G_item_1, (Any) held51,
-            (Any) held51_2, (Any) held51_3, (std::tuple<Int>) ov200_h_1,
-            (std::tuple<Int>) ov250_h_1);
+            (str) tmp_2, (Any) go_2, (Any) tmp_3, (Any) tr_1, (Any) tmp_4, (Any) tr_2, (Any) g1_1,
+            (Any) g1_2, (T*) t_1, (Any) go_3, (Any) tmp_5, (T*) t_2, (T*) t_3, (Any) tmp_6,
+            (py::shadow::ErasedWide) held, (str) G_item_1, (Any) held51, (Any) held51_2,
+            (Any) held51_3, (std::tuple<Int>) ov200_h_1, (std::tuple<Int>) ov250_h_1);
 
     py::stack<U> u_obj;  SNK_KEEP(u_obj);
     py::stack<U> u_obj_1;  SNK_KEEP(u_obj_1);
@@ -440,13 +446,25 @@ void snk_h_top()
     Any go_2 = u_obj_1.make()->go();  SNK_KEEP(go_2); SNK_CHECK_GC(18);
     py::print(go_2);  SNK_CHECK_GC(18);
     // L23: print(tr(field)); LAST = "<h"; print(tr(field))
-    Any tr_1 = dynamic_struct_unset::tr(dynamic_struct_unset::field);
-            SNK_KEEP(tr_1); SNK_CHECK(23);
+    Any tmp_3 =
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_struct_unset::field>, fn<Any()>>(
+            dynamic_struct_unset::field,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::FuncInfo info{"field", nullptr, 0}; return &info; }(),
+            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(23);
+    Any tr_1 = dynamic_struct_unset::tr(tmp_3);  SNK_KEEP(tr_1); SNK_CHECK(23);
     py::print(tr_1);  SNK_CHECK_GC(23);
     dynamic_struct_unset::LAST = py::stored_global<str>("<h");
     dynamic_struct_unset::snk_h_set_LAST = true;
-    Any tr_2 = dynamic_struct_unset::tr(dynamic_struct_unset::field);
-            SNK_KEEP(tr_2); SNK_CHECK(23);
+    Any tmp_4 =
+            py::dyn::module_function<py::dyn::FunctionTag<&dynamic_struct_unset::field>, fn<Any()>>(
+            dynamic_struct_unset::field,
+            []() -> const py::dyn::FuncInfo* {
+             static constexpr py::dyn::FuncInfo info{"field", nullptr, 0}; return &info; }(),
+            [](const fn<Any()>& f, [[maybe_unused]] const Any* a) -> Any { return f(); });
+            SNK_KEEP(tmp_4); SNK_CHECK_GC(23);
+    Any tr_2 = dynamic_struct_unset::tr(tmp_4);  SNK_KEEP(tr_2); SNK_CHECK(23);
     py::print(tr_2);  SNK_CHECK_GC(23);
 
     dynamic_struct_unset::F1 = py::stored_global<str>("<h");
@@ -458,24 +476,28 @@ void snk_h_top()
     Any g1_2 = dynamic_struct_unset::g1();  SNK_KEEP(g1_2); SNK_CHECK(29);
     py::print(g1_2);  SNK_CHECK_GC(29);
     dynamic_struct_unset::t = py::stored_global<T*>(py::make<T>());
+    dynamic_struct_unset::snk_h_set_t = true;
     // L34: print(t.go()); t.take = lambda d, fmt: ("mine", fmt); print(t.take(D, "<h"))
-    Any go_3 = dynamic_struct_unset::t->go();  SNK_KEEP(go_3); SNK_CHECK(34);
+    T* t_1 = dynamic_struct_unset::t;  SNK_KEEP(t_1);
+    Any go_3 = t_1->go();  SNK_KEEP(go_3); SNK_CHECK(34);
     py::print(go_3);  SNK_CHECK_GC(34);
-    Any tmp_3 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_0{}),
+    Any tmp_5 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_0{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"d", 0, false}, {"fmt", 0, false}};
             static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 2}; return &info; }(),
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              return f(a[0], a[1]); });
-            SNK_KEEP(tmp_3); SNK_DROP(g1_1, g1_2, go_2, go_3, tr_1, tr_2, use_2); SNK_CHECK_GC(34);
-    py::dyn::setattr(site_take_1, py::box(dynamic_struct_unset::t), tmp_3);
-            SNK_DROP(tmp_3); SNK_CHECK_GC(34);
-    Any tmp_4 = py::dyn::is_exactly_plainly<T>(py::box(dynamic_struct_unset::t))
-            ? static_cast<T*>(dynamic_struct_unset::t)->take(dynamic_struct_unset::D, str("<h"))
-            : py::dyn::callmethod(site_take_2, py::box(dynamic_struct_unset::t),
+            SNK_KEEP(tmp_5); SNK_DROP(g1_1, g1_2, go_2, go_3, t_1, tmp_3, tmp_4, tr_1);
+            SNK_DROP(tr_2, use_2); SNK_CHECK_GC(34);
+    T* t_2 = dynamic_struct_unset::t;  SNK_KEEP(t_2);
+    py::dyn::setattr(site_take_1, py::box(t_2), tmp_5);  SNK_DROP(t_2, tmp_5); SNK_CHECK_GC(34);
+    T* t_3 = dynamic_struct_unset::t;  SNK_KEEP(t_3);
+    Any tmp_6 = py::dyn::is_exactly_plainly<T>(py::box(t_3))
+            ? static_cast<T*>(t_3)->take(dynamic_struct_unset::D, str("<h"))
+            : py::dyn::callmethod(site_take_2, py::box(t_3),
             {py::box(dynamic_struct_unset::D), py::box(str("<h"))});
-            SNK_KEEP(tmp_4); SNK_CHECK_GC(34);
-    py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(34);
+            SNK_KEEP(tmp_6); SNK_DROP(t_3); SNK_CHECK_GC(34);
+    py::print(tmp_6);  SNK_DROP(tmp_6); SNK_CHECK_GC(34);
 
     dynamic_struct_unset::F = py::stored_global<str>("<h");
     // L41: print(g()); change("<b"); print(g())

@@ -411,10 +411,6 @@ Any times(Any n)
     return tmp_1;
 }
 
-}  // namespace snk::dynamic_decorated_methods
-
-namespace snk::dynamic_decorated_methods {
-
 Any go_closure_3::operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
     SNK_DEF("go", 30, Any);
@@ -632,10 +628,6 @@ Any _snk_function_dynamic_decorated_methods_N_snk_as_go()
             SNK_KEEP(tmp_1); SNK_DROP(go); SNK_CHECK_GC(59);
     return tmp_1;
 }
-
-}  // namespace snk::dynamic_decorated_methods
-
-namespace snk::dynamic_decorated_methods {
 
 // L67: def f(o):
 Any f(Any o)

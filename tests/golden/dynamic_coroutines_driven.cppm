@@ -88,10 +88,6 @@ inline Any c{};
 inline Any run{};
 inline bool snk_h_set_run{};
 
-}  // namespace snk::dynamic_coroutines_driven
-
-namespace snk::dynamic_coroutines_driven {
-
 // L16: async def fibonacci(n: int) -> int:
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _dyn_co_fibonacci final : Generator<Any, Any, Any> {
@@ -281,10 +277,6 @@ struct _dyn_co_no_awaitable final : Generator<Any, Any, Any> {
 
     void trace_fields(py::Tracer& t) const;
 };
-
-}  // namespace snk::dynamic_coroutines_driven
-
-export namespace snk::dynamic_coroutines_driven {
 
 // L11: def __await__(self):
 // A generator: a state machine on the heap; `state` says where next() resumes.

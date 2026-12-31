@@ -45,12 +45,13 @@ struct Bag : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Bag* b{};
-inline list<Any> ys = list<Any>::of_object(nullptr);
-inline dict<str, Any> d = dict<str, Any>::of_object(nullptr);
+inline Any b{};
+inline Any ys{};
+inline Any d{};
 inline list<Any> zs = list<Any>::of_object(nullptr);
 inline list<Any> alias = list<Any>::of_object(nullptr);
-inline Any e{};
+inline dict<std::variant<Int, str>, std::variant<Int, str>> e =
+        dict<std::variant<Int, str>, std::variant<Int, str>>::of_object(nullptr);
 inline tuple_of<Any> t = tuple_of<Any>(list<Any>::of_object(nullptr));
 inline bool snk_h_set_t{};
 
@@ -61,7 +62,7 @@ list<Any> fill(list<Any> xs, Int n);
 SNK_SMALL Int mixed(list<Any> xs);
 
 // L30: def maybe(xs: Optional[list[Any]] = None) -> list[Any]:
-SNK_SMALL list<Any> maybe(Optional<list<Any>> xs = Optional<list<Any>>{py::nothing});
+list<double> maybe(Optional<list<double>> xs = Optional<list<double>>{py::nothing});
 
 // L37: def total(xs: list[Any]) -> Any:
 Any total(list<Any> xs);
@@ -88,7 +89,8 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L48: b = Bag() ys:
+// L0: """Hints of Anys in containers: what is found is of narrower types, and each list and dict
+//         stays the one it is.""" from typing import Any
 void snk_h_start();
 
 }  // namespace snk::dynamic_any_items

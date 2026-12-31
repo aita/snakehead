@@ -96,12 +96,247 @@ SNK_SMALL double Box::snk_h_ov250_scaled(double k)
 }
 
 // L7: def collatz(a, n):
-Any collatz(Any a, Int n)
+Any collatz(Any a, Any n)
 {
     SNK_DEF("collatz", 7, Any);
 
     Any b = py::dyn::unbound();
     Int steps = 0;  SNK_ROOTS(a, n, b, steps, (Any) tmp_3, (Any) value_2, (Any) tmp_5);
+    // L9: while a < n:
+    //         b = a
+    //         while b > 1:
+    //             if b % 2 == 0:
+    //                 b = b // 2
+    //             else:
+    //                 b = b * 3 + 1
+    //             steps = steps + 1
+    //         a = a + 1
+    while (true) {  SNK_GC();
+        bool tmp_1 = py::dyn::lt(a, n);  SNK_CHECK(9);
+        if (!tmp_1)
+            break;  SNK_POLL(9);
+        b = a;  SNK_KEEP(b);
+        // L11: while b > 1:
+        //          if b % 2 == 0:
+        //              b = b // 2
+        //          else:
+        //              b = b * 3 + 1
+        //          steps = steps + 1
+        while (true) {  SNK_GC();
+            bool tmp_2 = py::dyn::gt(b, py::box(Int(1)));  SNK_CHECK(11);
+            if (!tmp_2)
+                break;  SNK_POLL(11);
+            bool value_1;
+            bool quick_1 = false;
+            while (!quick_1) {
+                std::int64_t n_1 = 0;
+                if (!py::dyn::quick_small(b, n_1))
+                    break;
+                std::int64_t n_2 = 0;
+                if (!py::quick_mod(n_1, 2, n_2))
+                    break;
+                value_1 = n_2 == 0;
+                quick_1 = true;
+                break;
+            }
+            if (!quick_1) {
+                Any tmp_3 = py::dyn::mod(b, py::box(Int(2)));  SNK_KEEP(tmp_3); SNK_CHECK(12);
+                bool tmp_4 = py::dyn::eq(tmp_3, py::box(Int(0)));  SNK_DROP(tmp_3); SNK_CHECK(12);
+                value_1 = tmp_4;  SNK_CHECK(12);
+            }
+            if (value_1) {
+                b = py::dyn::floordiv(b, py::box(Int(2)));  SNK_KEEP(b); SNK_CHECK(13);
+            } else {
+                Any value_2;  SNK_KEEP(value_2);
+                bool quick_2 = false;
+                while (!quick_2) {
+                    double real_4 = 0.0;
+                    if (!py::dyn::quick_float(b, real_4))
+                        break;
+                    const double real_5 = real_4 * static_cast<double>(3);
+                    const double real_6 = real_5 + static_cast<double>(1);
+                    value_2 = py::box(real_6);
+                    quick_2 = true;
+                    break;
+                }
+                while (!quick_2) {
+                    Any sum_1 = {};
+                    if (!py::dyn::quick_mul(b, py::box(Int(3)), sum_1))
+                        break;
+                    Any sum_2 = {};
+                    if (!py::dyn::quick_add(sum_1, py::box(Int(1)), sum_2))
+                        break;
+                    value_2 = sum_2;
+                    quick_2 = true;
+                    break;
+                }
+                        SNK_KEEP(value_2);
+                if (!quick_2) {
+                    Any tmp_5 = py::dyn::mul(b, py::box(Int(3)));  SNK_KEEP(tmp_5); SNK_CHECK(15);
+                    Any tmp_6 = py::dyn::add(tmp_5, py::box(Int(1)));
+                            SNK_DROP(tmp_5); SNK_CHECK(15);
+                    value_2 = tmp_6;  SNK_KEEP(value_2); SNK_CHECK(15);
+                }
+                b = value_2;  SNK_KEEP(b); SNK_DROP(value_2);
+            }
+            steps = steps + 1;  SNK_KEEP(steps);
+        }
+        a = py::dyn::add(a, py::box(Int(1)));  SNK_KEEP(a); SNK_CHECK(17);
+    }
+            SNK_DROP(b, n);
+    return py::box(std::pair<Any, Any>{py::box(steps), a});
+}
+
+// L7: def collatz(a, n):
+std::pair<Int, Int> snk_h_ov200_collatz(Int a, Int n)
+{
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t a_1 = 0;
+            if (!py::quick_int(a, a_1))
+                break;
+            std::int64_t n_1 = 0;
+            if (!py::quick_int(n, n_1))
+                break;
+            bool left_1 = false;
+            std::int64_t b_1 = 0;
+            std::int64_t steps_1 = 0;
+            std::int64_t a_2 = a_1;
+            while (true) {
+                if (py::quick_poll()) {
+                    left_1 = true;
+                    break;
+                }
+                const std::int64_t b_2 = b_1;
+                const std::int64_t steps_2 = steps_1;
+                const std::int64_t a_3 = a_2;
+                if (a_3 < n_1) {
+                    bool left_2 = false;
+                    std::int64_t b_3 = a_3;
+                    std::int64_t steps_3 = steps_2;
+                    while (true) {
+                        if (py::quick_poll()) {
+                            left_2 = true;
+                            break;
+                        }
+                        const std::int64_t b_4 = b_3;
+                        const std::int64_t steps_4 = steps_3;
+                        if (b_4 > 1) {
+                            std::int64_t n_2 = 0;
+                            if (!py::quick_mod(b_4, 2, n_2)) {
+                                left_2 = true;
+                                break;
+                            }
+                            if (n_2 == 0) {
+                                std::int64_t n_3 = 0;
+                                if (!py::quick_floordiv(b_4, 2, n_3)) {
+                                    left_2 = true;
+                                    break;
+                                }
+                                std::int64_t n_4 = 0;
+                                if (!py::quick_add(steps_4, 1, n_4)) {
+                                    left_2 = true;
+                                    break;
+                                }
+                                b_3 = n_3;
+                                steps_3 = n_4;
+                                continue;
+                            }
+                            std::int64_t n_5 = 0;
+                            if (!py::quick_mul(b_4, 3, n_5)) {
+                                left_2 = true;
+                                break;
+                            }
+                            std::int64_t n_6 = 0;
+                            if (!py::quick_add(n_5, 1, n_6)) {
+                                left_2 = true;
+                                break;
+                            }
+                            std::int64_t n_7 = 0;
+                            if (!py::quick_add(steps_4, 1, n_7)) {
+                                left_2 = true;
+                                break;
+                            }
+                            b_3 = n_6;
+                            steps_3 = n_7;
+                            continue;
+                        }
+                        break;
+                    }
+                    if (left_2) {
+                        left_1 = true;
+                        break;
+                    }
+                    const std::int64_t b_5 = b_3;
+                    const std::int64_t steps_5 = steps_3;
+                    std::int64_t n_8 = 0;
+                    if (!py::quick_add(a_3, 1, n_8)) {
+                        left_1 = true;
+                        break;
+                    }
+                    b_1 = b_5;
+                    steps_1 = steps_5;
+                    a_2 = n_8;
+                    continue;
+                }
+                break;
+            }
+            if (left_1)
+                break;
+            const std::int64_t b_6 = b_1;
+            const std::int64_t steps_6 = steps_1;
+            const std::int64_t a_4 = a_2;
+            return std::pair<Int, Int>{Int(steps_6), Int(a_4)};
+        }
+    }
+    static constexpr py::Function fn_{"collatz", snk_file_, 7};
+    SNK_FRAME(std::pair<Int, Int>);
+    SNK_ENTER();
+    Int steps = 0;
+    while (a < n) {  SNK_GC_WITH(a, n, steps); SNK_POLL(9);
+        Int b = a;
+        while (b > 1) {  SNK_POLL(11);
+            if (static_cast<std::int64_t>(b.low_bits() & 1ULL) == 0) {  SNK_GC_WITH(a, n, steps, b);
+                b = py::floordiv(b, Int(2));
+            } else {  SNK_GC_WITH(a, n, steps, b);
+                b = py::own::add<1>(b * 3, Int(1));
+            }
+            steps = steps + 1;  SNK_GC_BIG_WITH(steps, a, n, steps, b);
+        }
+        a = a + 1;
+    }
+    return {steps, a};
+}
+
+// L7: def collatz(a, n):
+std::pair<Int, double> snk_h_ov250_collatz(double a, Int n)
+{
+    SNK_DEF("collatz", 7, std::pair<Int, double>);
+
+    Int steps = 0;
+    while (a < n) {  SNK_GC_WITH(n, steps); SNK_POLL(9);
+        double b = a;
+        while (b > 1) {  SNK_GC_WITH(n, steps); SNK_POLL(11);
+            if (py::mod(b, 2.0) == 0) {
+                b = py::floordiv(b, 2.0);
+            } else {
+                b = b * 3.0 + 1.0;
+            }
+            steps = steps + 1;
+        }
+        a = a + 1.0;
+    }
+    return {steps, a};
+}
+
+// L7: def collatz(a, n):
+std::pair<Int, str> snk_h_ov300_collatz(Any a, Int n)
+{
+    SNK_DEF("collatz", 7, std::pair<Int, str>);
+
+    Any b = py::dyn::unbound();
+    Int steps = 0;  SNK_ROOTS(a, n, b, steps, (Any) tmp_3, (Any) value_2, (Any) tmp_5, (str) tmp_7);
     // L9: while a < n:
     //         b = a
     //         while b > 1:
@@ -184,7 +419,9 @@ Any collatz(Any a, Int n)
         a = py::dyn::add(a, py::box(Int(1)));  SNK_KEEP(a); SNK_CHECK(17);
     }
             SNK_DROP(b, n);
-    return py::box(std::pair<Any, Any>{py::box(steps), a});
+    // L18: return steps, a
+    str tmp_7 = py::unbox_str(a, nullptr);  SNK_KEEP(tmp_7); SNK_DROP(a); SNK_CHECK_GC(18);
+    return {steps, tmp_7};
 }
 
 // L21: def becomes(x, n):
@@ -935,25 +1172,26 @@ SNK_SMALL void told(str name, Any x)
 void main()
 {
     SNK_DEF("main", 76, void);
-    SNK_ROOTS((py::stack<Box>) box_obj, (Any) collatz_1, (Any) collatz_2, (Any) ov200_becomes_1,
-            (Any) ov250_becomes_1, (std::variant<Int, str>) ov200_texts_1, (Any) tmp_1,
-            (str) ov250_texts_1, (Any) tmp_2, (std::variant<double, str>) ov300_texts_1,
+    SNK_ROOTS((py::stack<Box>) box_obj, (std::pair<Int, Int>) ov200_collatz_1,
+            (std::pair<Int, double>) ov250_collatz_1, (Any) ov200_becomes_1, (Any) ov250_becomes_1,
+            (std::variant<Int, str>) ov200_texts_1, (Any) tmp_1, (str) ov250_texts_1, (Any) tmp_2,
+            (std::variant<double, str>) ov300_texts_1,
             (std::variant<double, Int, str>) ov200_passes_1, (Any) tmp_3,
             (std::variant<double, Int, str>) ov200_passes_2, (Any) tmp_4,
             (std::variant<double, str>) ov250_passes_1, (Any) ov200_halves_1, (Any) ov200_halves_2,
             (std::variant<double, Int>) ov250_halves_1, (Any) tmp_5, (Any) ov200_halves_3,
-            (Any) tmp_6, (Int) ov250_mandel_1, (Box*) b, (Any) tmp_7, (Any) collatz_3,
-            (str) print_arg0);
+            (Any) tmp_6, (Int) ov250_mandel_1, (Box*) b, (Any) tmp_7,
+            (std::pair<Int, str>) ov300_collatz_1, (str) print_arg0);
 
     py::stack<Box> box_obj;  SNK_KEEP(box_obj);
     // L77: told("collatz", collatz(1, 30))
-    Any collatz_1 = dynamic_copies_assigned::collatz(py::box(Int(1)), 30);
-            SNK_KEEP(collatz_1); SNK_CHECK_GC(77);
-    dynamic_copies_assigned::told("collatz", collatz_1);  SNK_CHECK(77);
+    std::pair<Int, Int> ov200_collatz_1 = dynamic_copies_assigned::snk_h_ov200_collatz(1, 30);
+            SNK_KEEP(ov200_collatz_1); SNK_CHECK_GC(77);
+    dynamic_copies_assigned::told("collatz", py::box(ov200_collatz_1));  SNK_CHECK_GC(77);
     // L78: told("collatz", collatz(1.0, 6))
-    Any collatz_2 = dynamic_copies_assigned::collatz(py::box(1.0), 6);
-            SNK_KEEP(collatz_2); SNK_CHECK_GC(78);
-    dynamic_copies_assigned::told("collatz", collatz_2);  SNK_CHECK(78);
+    std::pair<Int, double> ov250_collatz_1 = dynamic_copies_assigned::snk_h_ov250_collatz(1.0, 6);
+            SNK_KEEP(ov250_collatz_1); SNK_CHECK(78);
+    dynamic_copies_assigned::told("collatz", py::box(ov250_collatz_1));  SNK_CHECK_GC(78);
     // L79: told("becomes", becomes(7, 3))
     Any ov200_becomes_1 = dynamic_copies_assigned::snk_h_ov200_becomes(
             std::variant<double, Int>{std::in_place_index<1>, 7}, 3);
@@ -1011,9 +1249,10 @@ void main()
             SNK_KEEP(ov250_halves_1); SNK_CHECK(83);
     Any tmp_5 = std::visit([](const auto& v) { return py::box(v); }, ov250_halves_1);
             SNK_KEEP(tmp_5);
-            SNK_DROP(collatz_1, collatz_2, ov200_becomes_1, ov200_passes_1, ov200_passes_2);
-            SNK_DROP(ov200_texts_1, ov250_becomes_1, ov250_halves_1, ov250_passes_1, ov250_texts_1);
-            SNK_DROP(ov300_texts_1, tmp_1, tmp_2, tmp_3, tmp_4); SNK_GC();
+            SNK_DROP(ov200_becomes_1, ov200_collatz_1, ov200_passes_1, ov200_passes_2);
+            SNK_DROP(ov200_texts_1, ov250_becomes_1, ov250_collatz_1, ov250_halves_1);
+            SNK_DROP(ov250_passes_1, ov250_texts_1, ov300_texts_1, tmp_1, tmp_2, tmp_3, tmp_4);
+            SNK_GC();
     Any ov200_halves_3 = dynamic_copies_assigned::snk_h_ov200_halves(py::box(true), 1);
             SNK_KEEP(ov200_halves_3); SNK_CHECK_GC(83);
     dynamic_copies_assigned::told("halves",
@@ -1034,9 +1273,11 @@ void main()
             SNK_DROP(tmp_7); SNK_CHECK_GC(86);
     SNK_TRY {
         // L88: told("mixed", collatz("a", 3))
-        Any collatz_3 = dynamic_copies_assigned::collatz(py::box(str("a")), 3);
-                SNK_KEEP(collatz_3); SNK_CHECK_GC(88);
-        dynamic_copies_assigned::told("mixed", collatz_3);  SNK_CHECK(88);
+        std::pair<Int, str> ov300_collatz_1 =
+                dynamic_copies_assigned::snk_h_ov300_collatz(py::box(str("a")), 3);
+                SNK_KEEP(ov300_collatz_1); SNK_CHECK_GC(88);
+        dynamic_copies_assigned::told("mixed", py::box(ov300_collatz_1));
+                SNK_DROP(ov300_collatz_1); SNK_CHECK_GC(88);
     } SNK_EXCEPT(TypeError, e) {
         // L90: print(type(e).__name__, e)
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();

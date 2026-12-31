@@ -30,11 +30,11 @@ file dynamic_decorated_methods.cppm dynamic_decorated_methods.py
 123 7 @functools.wraps(f)
 134 17 def w(*a, **k):
 143 16 def deco(f):
-158 30 @log
-168 35 @times(2)
-178 40 @log
-188 45 @log
-198 59 @log
+154 30 @log
+164 35 @times(2)
+174 40 @log
+184 45 @log
+194 59 @log
 file dynamic_decorated_methods.impl.cpp dynamic_decorated_methods.py
 46 42 for i in range(n):
 66 43 yield i + self.x
@@ -94,80 +94,80 @@ f 378 395 16 deco
 g 409
 410 22 return deco
 f 399 412 15 times
-418 30 @log
-f 419 438 30 go
-g 455
-456 30 @log
-f 442 460 30 <class>M
-462 35 @times(2)
-f 463 482 35 twice
-g 500
-501 35 @times(2)
-f 486 505 35 <class>M
-507 40 @log
-f 508 527 40 gen
-g 544
-545 40 @log
-f 531 549 40 <class>M
-551 45 @log
-f 552 571 45 __add__
-g 589
-590 45 @log
-f 575 594 45 <class>M
-596 59 @log
-f 597 613 59 go
-g 629
-630 59 @log
-f 617 634 59 <class>N
-641 67 def f(o):
-651 68 return o.go(1), o.go(1, y=5), o.twice(4), list(o.gen(2)), o + 1
-f 642 663 67 f
-666 83 def swap(s):
-684 84 x, y = s
-686 85 return y, x
-f 667 687 83 swap
-690 3 import functools
-717 0 
-735 30 @log
-746 35 @times(2)
-761 40 @log
-773 45 @log
-792 59 @log
-802 71 m = M(10)
-806 72 print(m.go(1), m.go(1, y=5), m.twice(4), list(m.gen(2)), m + 1)
-821 73 print(f(m))
-825 74 print(f(N(1)))
-830 75 g = m.go
-835 76 print(g(7), M.go(m, 8), M.make({"x": 1, "q": 2}).kw, type(N.make({"x": 5})).__name__, N.made(3).x, N.made(3).kw)
-861 77 a, *b = "abc"
-879 78 print(a, b)
-881 79 for i, j in ["ab", "cd"]:
-892 80 print(j, i)
-899 88 print(swap("pq"), swap([1, 2]))
-907 89 try:
-909 90 a, b = "abc"
-l 908 914
-916 92 print(e)
-l 915 918
-f 691 919 1 <module>
-923 3 import functools
-g 1030
-1031 3 import functools
+414 30 @log
+f 415 434 30 go
+g 451
+452 30 @log
+f 438 456 30 <class>M
+458 35 @times(2)
+f 459 478 35 twice
+g 496
+497 35 @times(2)
+f 482 501 35 <class>M
+503 40 @log
+f 504 523 40 gen
+g 540
+541 40 @log
+f 527 545 40 <class>M
+547 45 @log
+f 548 567 45 __add__
+g 585
+586 45 @log
+f 571 590 45 <class>M
+592 59 @log
+f 593 609 59 go
+g 625
+626 59 @log
+f 613 630 59 <class>N
+633 67 def f(o):
+643 68 return o.go(1), o.go(1, y=5), o.twice(4), list(o.gen(2)), o + 1
+f 634 655 67 f
+658 83 def swap(s):
+676 84 x, y = s
+678 85 return y, x
+f 659 679 83 swap
+682 3 import functools
+709 0 
+727 30 @log
+738 35 @times(2)
+753 40 @log
+765 45 @log
+784 59 @log
+794 71 m = M(10)
+798 72 print(m.go(1), m.go(1, y=5), m.twice(4), list(m.gen(2)), m + 1)
+813 73 print(f(m))
+817 74 print(f(N(1)))
+822 75 g = m.go
+827 76 print(g(7), M.go(m, 8), M.make({"x": 1, "q": 2}).kw, type(N.make({"x": 5})).__name__, N.made(3).x, N.made(3).kw)
+853 77 a, *b = "abc"
+871 78 print(a, b)
+873 79 for i, j in ["ab", "cd"]:
+884 80 print(j, i)
+891 88 print(swap("pq"), swap([1, 2]))
+899 89 try:
+901 90 a, b = "abc"
+l 900 906
+908 92 print(e)
+l 907 910
+f 683 911 1 <module>
+915 3 import functools
+g 1022
+1023 3 import functools
+g 1027
+1028 3 import functools
+g 1032
+1033 3 import functools
 g 1035
 1036 3 import functools
-g 1040
-1041 3 import functools
+g 1039
+1040 3 import functools
 g 1043
 1044 3 import functools
-g 1047
-1048 3 import functools
-g 1051
-1052 3 import functools
-g 1054
-1055 3 import functools
-g 1058
-1059 3 import functools
-g 1102
-1103 3 import functools
-g 1107
-1108 3 import functools
+g 1046
+1047 3 import functools
+g 1050
+1051 3 import functools
+g 1094
+1095 3 import functools
+g 1099
+1100 3 import functools

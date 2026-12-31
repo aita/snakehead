@@ -22,7 +22,7 @@ import snakehead;
 namespace snk::dynamic_any_at_one_place {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::bytearray, py::bytes, py::fn, py::str;
+using py::Any, py::Int, py::Object, py::bytearray, py::bytes, py::fn, py::list, py::str;
 
 }  // namespace snk::dynamic_any_at_one_place
 
@@ -49,7 +49,7 @@ struct Buf : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     bytearray b{};
-    Any xs{};
+    list<Int> xs = py::unfilled<list<Int>>();
     str t{};
     bytes raw{};
     Any dyn_attrs_{};

@@ -186,10 +186,6 @@ bool yields::next(Int& out)
     return yielded_;
 }
 
-}  // namespace snk::dynamic_type_copies
-
-namespace snk::dynamic_type_copies {
-
 // L0: """A function that some calls give an int and others a str: a copy for each type that a
 //         call's argument has.""" import functools import traceback def size(x, k):
 Any snk_u_Zudyn_attr_countedZdcallsZdof(Any other, Any has_other, Any there)
@@ -220,10 +216,6 @@ Any snk_u_Zudyn_attr_countedZdcallsZdof(Any other, Any has_other, Any there)
     } SNK_END_TRY
     return result;
 }
-
-}  // namespace snk::dynamic_type_copies
-
-namespace snk::dynamic_type_copies {
 
 // L7: def size(x, k):
 Int snk_h_ov200_size(Int x, Int k)
@@ -653,10 +645,6 @@ SNK_SMALL std::variant<Int, str> snk_u_twiceZd2(std::variant<Int, str> x)
     return value_1;
 }
 
-}  // namespace snk::dynamic_type_copies
-
-namespace snk::dynamic_type_copies {
-
 // L119: @functools.cache def cached(x):
 Any _decorated_cached(Any x)
 {
@@ -676,31 +664,28 @@ Any _decorated_cached(Any x)
     return value_1;
 }
 
-}  // namespace snk::dynamic_type_copies
-
-namespace snk::dynamic_type_copies {
-
-Any inner_closure_0::operator()(Int y)
+std::variant<Int, str> inner_closure_0::operator()(Int y)
 {
-    SNK_DEF("inner", 126, Any);
+    SNK_DEF("inner", 126, std::variant<Int, str>);
 
     // L127: return x + y if isinstance(x, int) else x + str(y)
-    Any value_1;  SNK_ROOTS(y, value_1, (str) value_2);
+    std::variant<Int, str> value_1;  SNK_ROOTS(y, value_1, (str) value_2);
     if (x.index() == 0) {
-        value_1 = py::box(*std::get_if<0>(&x) + y);  SNK_KEEP(value_1); SNK_GC();
+        value_1 = std::variant<Int, str>{std::in_place_index<0>, *std::get_if<0>(&x) + y};
+                SNK_KEEP(value_1); SNK_GC();
     } else {
         str value_2 = py::format(*std::get_if<1>(&x), y);  SNK_KEEP(value_2); SNK_CHECK_GC(127);
-        value_1 = py::box(value_2);  SNK_KEEP(value_1); SNK_DROP(value_2); SNK_GC();
+        value_1 = std::variant<Int, str>{std::in_place_index<1>, value_2};  SNK_KEEP(value_1);
     }
     return value_1;
 }
 
 // L125: def closes(x):
-fn<Any(Int)> closes(std::variant<Int, str> x)
+fn<std::variant<Int, str>(Int)> closes(std::variant<Int, str> x)
 {
-    SNK_DEF("closes", 125, fn<Any(Int)>);
+    SNK_DEF("closes", 125, fn<std::variant<Int, str>(Int)>);
 
-    fn<Any(Int)> inner = inner_closure_0{x};
+    fn<std::variant<Int, str>(Int)> inner = inner_closure_0{x};
     return inner;
 }
 
@@ -801,8 +786,9 @@ void main()
                     (Any) held192_2, (Any) held192_3, (Any) held194, (Any) held194_4, (Any) held195,
                     (Any) held195_2, (Any) held195_3, (std::variant<Int, str>) result_1,
                     (std::variant<Int, str>) result_2, (Any) held197, (Any) held197_2,
-                    (Any) held197_3, (Any) held197_4, (fn<Any(Int)>) closes_1, (Any) result_3,
-                    (fn<Any(Int)>) closes_2, (Any) result_4, (list<Int>) comp_3, (Int) elt,
+                    (Any) held197_3, (Any) held197_4, (fn<std::variant<Int, str>(Int)>) closes_1,
+                    (std::variant<Int, str>) result_3, (fn<std::variant<Int, str>(Int)>) closes_2,
+                    (std::variant<Int, str>) result_4, (list<Int>) comp_3, (Int) elt,
                     (dynamic_type_copies::yields*) yields_1, (list<Int>) comp_4, (Int) elt_2,
                     (dynamic_type_copies::yields*) yields_2, (Int) adds_1, (Int) adds_2, (Box*) b,
                     (Box*) ov250_put_1), ((Box*) ov200_put_1, (Int) snk_u_3, (Int) held203,
@@ -966,14 +952,16 @@ void main()
             SNK_KEEP(held197_4); SNK_CHECK_GC(197);
     py::print_in_turn(held197, held197_2, held197_3, held197_4);  SNK_CHECK_GC(197);
     // L198: print(closes(1)(2), closes("a")(2))
-    fn<Any(Int)> closes_1 = dynamic_type_copies::closes(
-            std::variant<Int, str>{std::in_place_index<0>, 1});  SNK_KEEP(closes_1); SNK_CHECK(198);
-    Any result_3 = closes_1(Int(2));  SNK_KEEP(result_3); SNK_CHECK_GC(198);
-    fn<Any(Int)> closes_2 = dynamic_type_copies::closes(
-            std::variant<Int, str>{std::in_place_index<1>, "a"});
+    fn<std::variant<Int, str>(Int)> closes_1 =
+            dynamic_type_copies::closes(std::variant<Int, str>{std::in_place_index<0>, 1});
+            SNK_KEEP(closes_1); SNK_CHECK(198);
+    std::variant<Int, str> result_3 = closes_1(Int(2));  SNK_KEEP(result_3); SNK_CHECK_GC(198);
+    fn<std::variant<Int, str>(Int)> closes_2 =
+            dynamic_type_copies::closes(std::variant<Int, str>{std::in_place_index<1>, "a"});
             SNK_KEEP(closes_2); SNK_CHECK(198);
-    Any result_4 = closes_2(Int(2));  SNK_KEEP(result_4); SNK_CHECK_GC(198);
-    py::print_in_turn(result_3, result_4);  SNK_CHECK_GC(198);
+    std::variant<Int, str> result_4 = closes_2(Int(2));  SNK_KEEP(result_4); SNK_CHECK_GC(198);
+    py::print(dynamic_type_copies::union_text_(result_3),
+            dynamic_type_copies::union_text_(result_4));  SNK_CHECK_GC(198);
     // L199: print(list(yields(1)), list(yields([1, 2])))
     list<Int> comp_3;  SNK_KEEP(comp_3);
     Int elt;  SNK_KEEP(elt);

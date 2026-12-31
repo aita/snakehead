@@ -7,7 +7,10 @@
 module;
 
 #include <cstdint>
+#include <string>
+#include <type_traits>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_iterator_any;
@@ -20,11 +23,43 @@ namespace py = snakehead;
 using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Object, py::list,
         py::str;
 
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
+
 }  // namespace snk::dynamic_iterator_any
 
 export namespace snk::dynamic_iterator_any {
 
 struct Up;
+
+struct Reader;
+
+// L55: g
+struct _genexpr_55_11_closure_32 {
+    Iterator<Any>* operator()(Any _gen_iter);
+    void trace_fields(py::Tracer&) const;
+};
 
 // L40: class Reader:
 struct Reader : Object {
@@ -37,7 +72,7 @@ struct Reader : Object {
     SNK_SMALL void init_(Iterator<Any>* lines);
 
     // L44: def line(self) -> Any:
-    SNK_SMALL Any line();
+    SNK_SMALL std::variant<Int, str> line();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -46,16 +81,16 @@ struct Reader : Object {
 struct Up : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any n{};
+    Int n{};
     Any dyn_attrs_{};
 
     SNK_SMALL void init_(Int n);
 
     SNK_SMALL Up* snk_u_ZuZuiter_Zu();
 
-    SNK_SMALL Any snk_u_ZuZunext_Zu();
+    SNK_SMALL Int snk_u_ZuZunext_Zu();
 
-    SNK_SMALL Iterator<Any>* _snk_iterate();
+    SNK_SMALL Iterator<Int>* _snk_iterate();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -144,26 +179,26 @@ struct bad final : Generator<Int, py::NoneType, py::NoneType> {
 
 // L99: ef __next__(self):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct Up_Zusnk_iterate final : Generator<Any, py::NoneType, py::NoneType> {
+struct Up_Zusnk_iterate final : Generator<Int, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     Up* self = nullptr;
-    Any _snk_value;
+    Int _snk_value;
     bool returning = false;
 
     explicit Up_Zusnk_iterate(Up* self);
 
     // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Any& out);
+    bool snk_h_step(Int& out);
 
     // next() without the running link: for a loop over the generator call, which nothing else
     //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
 
     // The next value into `out`, or false when the generator is finished.
-    bool next(Any& out) override;
+    bool next(Int& out) override;
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -1423,43 +1458,43 @@ struct _genexpr_32_10_closure_10 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L55: g
-struct _genexpr_55_11_closure_11 {
-    Iterator<Any>* operator()(Any _gen_iter);
-
-    void trace_fields(py::Tracer&) const;
-};
-
 // L57: iter([1, 2])
-struct _genexpr_57_11_closure_12 {
+struct _genexpr_57_11_closure_11 {
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L60: b
-struct _genexpr_60_19_closure_13 {
+struct _genexpr_60_19_closure_12 {
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L61: b
-struct _genexpr_61_12_closure_14 {
+struct _genexpr_61_12_closure_13 {
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L63: iter([0][:0])
-struct _genexpr_63_10_closure_15 {
+struct _genexpr_63_10_closure_14 {
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L73: c
-struct _genexpr_73_16_closure_16 {
+struct _genexpr_73_16_closure_15 {
+    Iterator<Any>* operator()(Any _gen_iter);
+
+    void trace_fields(py::Tracer&) const;
+};
+
+// L73: c
+struct _genexpr_73_40_closure_16 {
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
@@ -1493,85 +1528,78 @@ struct _genexpr_73_40_closure_20 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L73: c
-struct _genexpr_73_40_closure_21 {
+// L112: u
+struct _genexpr_112_15_closure_21 {
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L112: u
-struct _genexpr_112_15_closure_22 {
+struct _genexpr_112_28_closure_22 {
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L112: u
-struct _genexpr_112_28_closure_23 {
-    Iterator<Any>* operator()(Any _gen_iter);
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L112: u
-struct _genexpr_112_46_closure_24 {
+struct _genexpr_112_46_closure_23 {
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L113: iter([])
-struct _genexpr_113_21_closure_25 {
+struct _genexpr_113_21_closure_24 {
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L113: iter({1, 2})
-struct _genexpr_113_36_closure_26 {
+struct _genexpr_113_36_closure_25 {
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L115: b
-struct _genexpr_115_15_closure_27 {
+struct _genexpr_115_15_closure_26 {
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L117: b
-struct _genexpr_117_13_closure_28 {
+struct _genexpr_117_13_closure_27 {
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L120: b
-struct _genexpr_120_15_closure_29 {
+struct _genexpr_120_15_closure_28 {
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L122: x
-struct _genexpr_122_11_closure_30 {
+struct _genexpr_122_11_closure_29 {
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L123: x
-struct _genexpr_123_16_closure_31 {
+struct _genexpr_123_16_closure_30 {
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L125: k
-struct _genexpr_125_16_closure_32 {
+struct _genexpr_125_16_closure_31 {
     Iterator<Any>* operator()(Any _gen_iter);
 
     void trace_fields(py::Tracer&) const;

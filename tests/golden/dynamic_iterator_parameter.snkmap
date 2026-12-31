@@ -1,19 +1,15 @@
 snakehead-sourcemap 1
 file dynamic_iterator_parameter.cppm dynamic_iterator_parameter.py
-27 8 def numbers() -> Iterator[Any]:
-49 14 ys = sorted(xs, key=lambda q: -q)
+28 8 def numbers() -> Iterator[Any]:
+50 14 ys = sorted(xs, key=lambda q: -q)
 file dynamic_iterator_parameter.impl.cpp dynamic_iterator_parameter.py
-37 9 yield 5
-47 10 yield "six"
-c 27 59 8 numbers
-85 14 ys = sorted(xs, key=lambda q: -q)
-f 86 92 14 <lambda>
-f 95 101 14 <lambda>
-104 13 def f(xs: list[Any], it: Iterator[Any]) -> Any:
-109 14 ys = sorted(xs, key=lambda q: -q)
-g 114
-115 14 ys = sorted(xs, key=lambda q: -q)
-119 15 return ys, next(it), xs
-f 105 121 13 f
-124 18 print(f([1, 2], numbers()))
-f 125 134 1 <module>
+38 9 yield 5
+48 10 yield "six"
+c 28 60 8 numbers
+86 14 ys = sorted(xs, key=lambda q: -q)
+92 13 def f(xs: list[Any], it: Iterator[Any]) -> Any:
+97 14 ys = sorted(xs, key=lambda q: -q)
+99 15 return ys, next(it), xs
+f 93 103 13 f
+106 18 print(f([1, 2], numbers()))
+f 107 117 1 <module>

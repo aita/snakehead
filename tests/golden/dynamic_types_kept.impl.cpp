@@ -292,8 +292,6 @@ void snk_h_top()
     dynamic_types_kept::squares = py::stored_global<Any>(py::dyn::unbound());
     dynamic_types_kept::v = py::stored_global<Any>(py::dyn::unbound());
     dynamic_types_kept::snk_h_set_v = false;
-    dynamic_types_kept::one = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_types_kept::snk_h_set_one = false;
 
     dynamic_types_kept::COUNT = 3;
     dynamic_types_kept::RATE = 1.5;
@@ -808,14 +806,8 @@ void snk_h_top()
             py::make<dynamic_types_kept::in_turn>(
             py::box(std::tuple<Any, Any, Any>{py::box(Int(3)), py::box(str("b")), py::box(2.5)}));
             SNK_KEEP(in_turn_1); SNK_GC();
-    while (in_turn_1->snk_h_next(dynamic_types_kept::_dyn_one_114_0)) {  SNK_GC_POLL(114);
+    while (in_turn_1->snk_h_next(dynamic_types_kept::one)) {  SNK_GC_POLL(114);
 
-
-        dynamic_types_kept::snk_h_set_Zudyn_one_114_0 = true;
-
-        // L114: one
-        Any _dyn_one_114_0_1 = dynamic_types_kept::_dyn_one_114_0;
-        dynamic_types_kept::one = py::stored_global<Any>(_dyn_one_114_0_1);
 
         dynamic_types_kept::snk_h_set_one = true;
         // L115: print(one, len(set(one[i] for i in range(3))), len(dict((one[i], i) for i in

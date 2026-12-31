@@ -18,4 +18,4 @@ def grow(_dyn_a: tuple[Any, ...], _dyn_k: dict[str, Any]) -> Any: may raise Type
 def clear(a: Any, b: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes a, b
 def $init() -> None: may raise RecursionError, UnicodeEncodeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, TypeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise RecursionError, UnicodeEncodeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, TypeError, KeyboardInterrupt; may allocate
-cpp-interface 5213ddbc4282e028a85e89425b22dd91
+cpp-interface de362837498ec89463b4430efa67b699

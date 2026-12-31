@@ -1412,7 +1412,7 @@ std::variant<double, Int> total(Any xs)
         // L86: s += x * 2
         Any snk_u = std::visit([](const auto& v) { return py::box(v); }, s);  SNK_KEEP(snk_u);
         Any tmp_1 = py::dyn::mul(x, py::box(Int(2)));  SNK_CHECK(86);
-        Any tmp_2 = py::dyn::add(snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(86);
+        Any tmp_2 = py::dyn::iadd(snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(86);
         s = py::num::read(tmp_2);  SNK_KEEP(s); SNK_CHECK(86);
     }
             SNK_DROP(loop_1, x, xs); SNK_CHECK_GC(85);

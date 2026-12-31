@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_struct_unset {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::bytes, py::fn, py::str;
+using py::Any, py::Int, py::Object, py::bytes, py::str;
 
 }  // namespace snk::dynamic_struct_unset
 
@@ -62,6 +62,7 @@ inline str LAST{};
 inline bool snk_h_set_LAST{};
 inline str F1{};
 inline T* t{};
+inline bool snk_h_set_t{};
 inline str F{};
 inline str G{};
 inline str K{};
@@ -76,7 +77,7 @@ SNK_SMALL Any use();
 SNK_SMALL Any field();
 
 // L20: def tr(f):
-Any tr(fn<Any()> f);
+Any tr(Any f);
 
 // L26: def g1():
 SNK_SMALL Any g1();

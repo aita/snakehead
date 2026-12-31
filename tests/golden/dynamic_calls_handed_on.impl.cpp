@@ -86,10 +86,6 @@ Any deco(Any f)
     return tmp_1;
 }
 
-}  // namespace snk::dynamic_calls_handed_on
-
-namespace snk::dynamic_calls_handed_on {
-
 // L13: @deco def g(x, y=2, *, z=3):
 SNK_SMALL Any _decorated_g(Any x, Any y, Any z)
 {
@@ -107,10 +103,6 @@ SNK_SMALL Any _decorated_many(tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
     Any k = py::box(_dyn_k);  SNK_GC_WITH(a, k);
     return py::box(std::pair<Any, Any>{a, k});
 }
-
-}  // namespace snk::dynamic_calls_handed_on
-
-namespace snk::dynamic_calls_handed_on {
 
 // L23: def two(a, b):
 SNK_SMALL Any two(Any a, Any b)

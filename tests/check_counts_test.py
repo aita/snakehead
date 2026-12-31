@@ -38,7 +38,7 @@ BOUNDS = {
     "tests/cases/dynamic_re_lexer.py": (10, 434, 59320),
     "tests/cases/dynamic_sort_calls.py": (10, 3109, 12976),
     "tests/cases/dynamic_list_of_tuples.py": (34, 3603, 0),
-    "tests/vm/cases/dynamic_range_past_memory.py": (9, 1017, 0),
+    "tests/vm/cases/dynamic_range_past_memory.py": (18, 2902, 0),
     "tests/vm/cases/dynamic_cycles.py": (7, 924, 0),
     "tests/vm/cases/dynamic_library.py": (13, 5865, 6922),
     "compiler/python/print_checker_parts.py": (1, 10974, 2966),

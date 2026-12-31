@@ -55,10 +55,6 @@ bool Box::eq_(const Box* other) const
     return this == other || w == other->w;
 }
 
-}  // namespace snk::nan_containers_dynamic
-
-namespace snk::nan_containers_dynamic {
-
 // L22: @lru_cache(maxsize=2) def half(x: float) -> float:
 SNK_SMALL double _decorated_half(double x)
 {
@@ -72,10 +68,6 @@ SNK_SMALL Int _decorated_pair(double x, Int n)
     nan_containers_dynamic::calls.append("pair");
     return n;
 }
-
-}  // namespace snk::nan_containers_dynamic
-
-namespace snk::nan_containers_dynamic {
 
 // L34: def dicts(n):
 void dicts(double n)

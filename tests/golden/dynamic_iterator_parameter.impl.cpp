@@ -7,6 +7,7 @@
 module;
 
 #include <tuple>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_iterator_parameter;
@@ -16,7 +17,7 @@ import snakehead;
 namespace snk::dynamic_iterator_parameter {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Iterator, py::fn, py::list, py::str;
+using py::Any, py::Generator, py::Int, py::Iterator, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_iterator_parameter.py";
 
@@ -82,55 +83,37 @@ bool numbers::next(Any& out)
     return yielded_;
 }
 
-Any lambda_closure_0::operator()(Any q)
+Int lambda_closure_0::operator()(Int q)
 {
-    SNK_DEF("<lambda>", 14, Any);  SNK_ROOTS((Any) tmp_1);
-
-    // L14: -q
-    Any tmp_1 = py::dyn::neg(q);  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
-    return tmp_1;
-}
-
-Any lambda_closure_1::operator()(Any q)
-{
-    SNK_DEF("<lambda>", 14, Any);  SNK_ROOTS((Any) tmp_1);
-
-    // L14: -q
-    Any tmp_1 = py::dyn::neg(q);  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
-    return tmp_1;
+    return -q;
 }
 
 // L13: def f(xs: list[Any], it: Iterator[Any]) -> Any:
-Any f(list<Any> xs, Iterator<Any>* it)
+std::tuple<list<Int>, std::variant<Int, str>, list<Int>> f(list<Int> xs, Iterator<Any>* it)
 {
-    SNK_DEF("f", 13, Any);  SNK_ROOTS(xs, it, (Any) snk_u, (Any) tmp_1, (Any) ys, (Any) tmp_2);
+    SNK_DEF("f", 13, std::tuple<list<Int>, std::variant<Int, str>, list<Int>>);
+    SNK_ROOTS(xs, it, (list<Int>) ys, (Any) tmp_1, (std::variant<Int, str>) tmp_2);
 
-    // L14: ys = sorted(xs, key=lambda q: -q)
-    Any snk_u = py::box(xs);  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::function(fn<Any(Any)>(lambda_closure_1{}),
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::Param ps[] = {{"q", 0, false}};
-            static constexpr py::dyn::FuncInfo info{"f.<locals>.<lambda>", ps, 1}; return &info;
-            }(), [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
-            });  SNK_KEEP(tmp_1); SNK_CHECK_GC(14);
-    Any ys = py::dyn::run(py::dyn::Op(49), "sorted/key", {snk_u, tmp_1});
-            SNK_KEEP(ys); SNK_DROP(snk_u, tmp_1); SNK_CHECK_GC(14);
+    list<Int> ys = py::sorted_by(xs, lambda_closure_0{}, false);  SNK_KEEP(ys); SNK_CHECK_GC(14);
     // L15: return ys, next(it), xs
-    Any tmp_2 = py::next_or_stop(it);  SNK_KEEP(tmp_2); SNK_DROP(it); SNK_CHECK_GC(15);
-    return py::box(std::tuple<Any, Any, Any>{ys, tmp_2, py::box(xs)});
+    Any tmp_1 = py::next_or_stop(it);  SNK_KEEP(tmp_1); SNK_DROP(it); SNK_CHECK_GC(15);
+    std::variant<Int, str> tmp_2 = py::dyn::to_union<std::variant<Int, str>>(tmp_1, "int | str");
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(15);
+    return {ys, tmp_2, xs};
 }
 
 // dynamic_iterator_parameter.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);  SNK_ROOTS((list<Any>) xs);
+    SNK_DEF("<module>", 1, void);
 
     // L18: print(f([1, 2], numbers()))
-
-    list<Any> xs = list<Any>{py::box(Int(1)), py::box(Int(2))};  SNK_KEEP(xs); SNK_GC();
+    list<Int> xs = list<Int>{1, 2};
     Iterator<Any>* it = py::make<dynamic_iterator_parameter::numbers>();
-    Any f_1 = dynamic_iterator_parameter::f(xs, it);  SNK_DROP(xs); SNK_CHECK(18);
-    py::print(f_1);  SNK_CHECK_GC(18);
+            SNK_ROOTS((std::tuple<list<Int>, std::variant<Int, str>, list<Int>>) f_1);
+    std::tuple<list<Int>, std::variant<Int, str>, list<Int>> f_1 =
+            dynamic_iterator_parameter::f(xs, it);  SNK_KEEP(f_1); SNK_CHECK_GC(18);
+    py::print(f_1);  SNK_DROP(f_1); SNK_CHECK_GC(18);
 }
 
 // The module's initialisation (dynamic_iterator_parameter.py's top): it runs once, at the first
@@ -166,7 +149,5 @@ void numbers::trace_fields(py::Tracer& t) const
 SNK_GENERATOR_TABLES(numbers, "numbers");
 
 void lambda_closure_0::trace_fields(py::Tracer&) const {}
-
-void lambda_closure_1::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::dynamic_iterator_parameter

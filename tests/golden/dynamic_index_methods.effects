@@ -28,9 +28,9 @@ Library.__setitem__: may raise TypeError, AttributeError, ValueError, IndexError
 Added.__init__: noraise; may allocate: line 97 allocates a dict
 Added.__getitem__: noraise; noalloc
 Added.__setitem__: noraise; may allocate: line 103 stores into a dict, which can allocate
-$ov200_anything: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 107 allocates a list
-$ov250_anything: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 107 allocates a list
-index_any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 111 allocates a dict
+$ov200_anything: may raise TypeError, AttributeError; may allocate: line 107 allocates a list
+$ov250_anything: may raise TypeError, AttributeError; may allocate: line 107 allocates a list
+index_any: may raise TypeError, AttributeError, KeyError, ValueError, IndexError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 111 allocates a dict
 store_any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 117 calls $ov250_anything, which allocates a list (line 107)
 takes: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 122 runs a dynamic operation, which may do anything
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 125 allocates a ByBoth object (it escapes: stored in a module variable at line 125)

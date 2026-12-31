@@ -8,43 +8,43 @@ file dynamic_any_hints.impl.cpp dynamic_any_hints.py
 34 15 self.tag: Any = None
 f 29 35 12 __init__
 38 17 def dot(self, o: Any) -> Any:
-83 18 return self.x * o.x + self.y * o.y
-f 39 88 17 dot
-91 20 def scaled(self, k: Any) -> Any:
-128 21 if k == 0:
-129 22 return None
-133 23 return Vec(self.x * k, self.y * k)
-f 92 137 20 scaled
-140 8 class Vec:
-f 141 149 8 __repr__
-152 26 def anything(x: Any) -> Any:
-154 27 return x
-158 30 def total(xs: Any) -> Any:
-162 31 t: Any = 0
-166 32 for x in xs:
-169 33 t += x
-174 34 return t
-f 159 175 30 total
-178 40 def main() -> None:
-186 41 v = Vec(1, 2.5)
-189 42 print(v.dot(v), v.dot(Vec(2)), Vec(True).x, v.scaled(0), v.scaled(2).y, v.tag)
-251 43 v.x = "text"
-252 44 v.tag = [1, "a"]
-253 45 print(v.x, v.tag, anything(1), anything("s"), anything(None), anything([1, 2.5]))
-258 46 print(total([1, 2]), total([1, 0.5]), total((2**70, 1)), LIMIT + 0.5)
-277 47 k: Any = 1
-278 48 k = k + 1
-279 49 print(k, type(k).__name__)
-f 179 280 40 main
+44 18 return self.x * o.x + self.y * o.y
+f 39 50 17 dot
+53 20 def scaled(self, k: Any) -> Any:
+90 21 if k == 0:
+91 22 return None
+95 23 return Vec(self.x * k, self.y * k)
+f 54 99 20 scaled
+102 8 class Vec:
+f 103 111 8 __repr__
+114 26 def anything(x: Any) -> Any:
+116 27 return x
+120 30 def total(xs: Any) -> Any:
+124 31 t: Any = 0
+128 32 for x in xs:
+131 33 t += x
+136 34 return t
+f 121 137 30 total
+140 40 def main() -> None:
+149 41 v = Vec(1, 2.5)
+152 42 print(v.dot(v), v.dot(Vec(2)), Vec(True).x, v.scaled(0), v.scaled(2).y, v.tag)
+173 43 v.x = "text"
+174 44 v.tag = [1, "a"]
+175 45 print(v.x, v.tag, anything(1), anything("s"), anything(None), anything([1, 2.5]))
+180 46 print(total([1, 2]), total([1, 0.5]), total((2**70, 1)), LIMIT + 0.5)
+199 47 k: Any = 1
+200 48 k = k + 1
+201 49 print(k, type(k).__name__)
+f 141 202 40 main
+205 37 LIMIT: Any = 3
+211 52 main()
+f 206 212 1 <module>
+216 37 LIMIT: Any = 3
+g 267
+268 37 LIMIT: Any = 3
+g 274
+275 37 LIMIT: Any = 3
+g 278
+279 37 LIMIT: Any = 3
+g 282
 283 37 LIMIT: Any = 3
-289 52 main()
-f 284 290 1 <module>
-294 37 LIMIT: Any = 3
-g 345
-346 37 LIMIT: Any = 3
-g 352
-353 37 LIMIT: Any = 3
-g 356
-357 37 LIMIT: Any = 3
-g 360
-361 37 LIMIT: Any = 3

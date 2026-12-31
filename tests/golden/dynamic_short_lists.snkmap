@@ -647,119 +647,119 @@ f 129 135 140 __hash__
 f 139 262 42 look
 265 6 import enum
 269 0 
-322 10 c = 7
-324 34 class N(NamedTuple):
-329 38 class C(enum.Enum):
-335 39 R = 1
-346 74 p = P(1)
-347 75 q = P(2)
-348 76 q.z = 5
-349 77 for r in (1, 2):
-370 78 for o in (
-382 88 [1],
-383 78 for o in (
-384 90 {},
-385 78 for o in (
-g 391
-392 78 for o in (
-396 88 [1],
-397 90 {},
-398 78 for o in (
-405 93 print(look(o) if o is not look else look(o)[1:])
-g 413
-414 93 print(look(o) if o is not look else look(o)[1:])
-435 94 q.x = 9
-437 95 print(look(p))
-440 96 p.x = 3
-442 97 print(look(p), look(q))
-448 112 l = []
-450 113 l.append(B(0, l))
-453 114 print(all(l), len(l))
-474 116 any([0, "", None, [], False, 0.0]),
-487 117 any([0, 1]),
-497 120 all((1, "a", [])),
-509 121 all([1, 2.5, True]),
-521 115 print(
-523 130 try:
-525 131 any([0, R()])
-l 524 538
-539 133 print("raised", e)
-l 539 540
-542 145 l2 = [1, 2, 3, 4]
-547 146 l2.append(H(l2))
-549 147 l2.append(9)
-552 148 print(len(set(l2)), l2)
-560 149 try:
-561 150 set([1, [2]])
+318 10 c = 7
+320 34 class N(NamedTuple):
+325 38 class C(enum.Enum):
+331 39 R = 1
+342 74 p = P(1)
+343 75 q = P(2)
+344 76 q.z = 5
+345 77 for r in (1, 2):
+366 78 for o in (
+378 88 [1],
+379 78 for o in (
+380 90 {},
+381 78 for o in (
+g 387
+388 78 for o in (
+392 88 [1],
+393 90 {},
+394 78 for o in (
+401 93 print(look(o) if o is not look else look(o)[1:])
+g 409
+410 93 print(look(o) if o is not look else look(o)[1:])
+431 94 q.x = 9
+433 95 print(look(p))
+436 96 p.x = 3
+438 97 print(look(p), look(q))
+444 112 l = []
+446 113 l.append(B(0, l))
+449 114 print(all(l), len(l))
+470 116 any([0, "", None, [], False, 0.0]),
+483 117 any([0, 1]),
+493 120 all((1, "a", [])),
+505 121 all([1, 2.5, True]),
+517 115 print(
+519 130 try:
+521 131 any([0, R()])
+l 520 534
+535 133 print("raised", e)
+l 535 536
+538 145 l2 = [1, 2, 3, 4]
+543 146 l2.append(H(l2))
+545 147 l2.append(9)
+548 148 print(len(set(l2)), l2)
+556 149 try:
+557 150 set([1, [2]])
+l 557 560
+562 152 print(e)
 l 561 564
-566 152 print(e)
-l 565 568
-569 153 for n in (0, 1, 4, 5, 6, 13, 30, 200):
-595 155 list(set([i * 37 % 101 for i in range(n)])),
-628 156 list(frozenset(tuple([str(i * 7 % 10) for i in range(n)])))
-663 157 == list(set([str(i * 7 % 10) for i in range(n)])),
-698 156 list(frozenset(tuple([str(i * 7 % 10) for i in range(n)])))
-699 157 == list(set([str(i * 7 % 10) for i in range(n)])),
-700 154 print(
-701 155 list(set([i * 37 % 101 for i in range(n)])),
-702 156 list(frozenset(tuple([str(i * 7 % 10) for i in range(n)])))
-709 160 set([1, 1.0, True, 2**70, 2**70, -1, -2, "a", "a", (1, 2), (1, 2), None])
-724 161 == {1, 2**70, -1, -2, "a", (1, 2), None}
-733 160 set([1, 1.0, True, 2**70, 2**70, -1, -2, "a", "a", (1, 2), (1, 2), None])
-734 161 == {1, 2**70, -1, -2, "a", (1, 2), None}
-735 159 print(
-736 160 set([1, 1.0, True, 2**70, 2**70, -1, -2, "a", "a", (1, 2), (1, 2), None])
-747 164 sorted([3, 1, 2]),
-748 165 sorted([3, 1, 2], reverse=True),
-749 166 sorted([3, True, 1, 0]),
-752 167 sorted([2**70, 1, -5]),
-759 168 sorted((5, 5, -1, 2**62)),
-764 169 sorted([]),
-766 170 sorted([2, 1.5]),
-769 171 sorted(range(20, 0, -1)),
-772 163 print(
-774 173 l3 = [4, -2, 9]
-775 174 l3.sort()
-776 175 print(l3)
-777 176 l3.sort(reverse=True)
-778 177 print(l3)
-780 178 print(bytes([1, 2, 255]), bytearray([]), bytes(range(40)))
-791 179 for bad in ([256], [-1], ["a"], [1, 2**80]):
-805 180 try:
-807 181 bytes(bad)
-l 806 809
-811 183 print(type(e).__name__, e)
-l 810 814
-817 184 xs = [3, 1, 3]
-819 185 print({k: 1 for k in xs}, {k: str(k) for k in "abca"}, dict())
-835 186 for n in range(12):
-844 187 ys = [(i * 13 - 20) * (1 if i % 2 else 8) for i in range(n)]
-880 188 print(list(set(ys)), list(frozenset(ys + ys)), sum(ys), hex(n * 77 - 300), oct(n), bin(-n))
-909 189 print(list(set([y % 4 for y in ys])), all(ys), any(ys), tuple(ys) == tuple(list(ys)))
-947 190 print(sum([2**60, 2**61, 2**62, 2**62, 5]), sum([True, 2]), sum([1, 2.5]), hex(2**70), hex(True), bin(-(2**62)))
-972 191 print([hex(v) + bin(v) + oct(v) for v in (0, 1, -1, 7, 8, 255, -256, 2**61, -(2**61), 2**63, -(2**64))])
-991 192 print([bytes(list(range(n)))[-3:] for n in (0, 1, 64, 65, 200)], bytes([True, 2]))
-1010 193 print({k: v for k, v in [(1, 2), (1.0, 3), ("a", 4), ((1, 2), 5), (None, 6)]}, {i % 7: i for i in range(100)})
-1030 194 try:
-1032 195 print({k: 1 for k in [[1]]})
-l 1031 1042
-1044 197 print(e)
-l 1043 1046
-f 266 1047 1 <module>
-1051 6 import enum
-g 1165
-1166 6 import enum
-g 1169
-1170 6 import enum
-g 1192
-1193 6 import enum
-g 1276
-1277 6 import enum
-g 1285
-1286 6 import enum
-g 1305
-1306 6 import enum
-g 1332
-1333 6 import enum
-g 1340
-1341 6 import enum
+565 153 for n in (0, 1, 4, 5, 6, 13, 30, 200):
+587 155 list(set([i * 37 % 101 for i in range(n)])),
+616 156 list(frozenset(tuple([str(i * 7 % 10) for i in range(n)])))
+645 157 == list(set([str(i * 7 % 10) for i in range(n)])),
+676 156 list(frozenset(tuple([str(i * 7 % 10) for i in range(n)])))
+677 157 == list(set([str(i * 7 % 10) for i in range(n)])),
+678 154 print(
+679 155 list(set([i * 37 % 101 for i in range(n)])),
+680 156 list(frozenset(tuple([str(i * 7 % 10) for i in range(n)])))
+687 160 set([1, 1.0, True, 2**70, 2**70, -1, -2, "a", "a", (1, 2), (1, 2), None])
+702 161 == {1, 2**70, -1, -2, "a", (1, 2), None}
+711 160 set([1, 1.0, True, 2**70, 2**70, -1, -2, "a", "a", (1, 2), (1, 2), None])
+712 161 == {1, 2**70, -1, -2, "a", (1, 2), None}
+713 159 print(
+714 160 set([1, 1.0, True, 2**70, 2**70, -1, -2, "a", "a", (1, 2), (1, 2), None])
+725 164 sorted([3, 1, 2]),
+726 165 sorted([3, 1, 2], reverse=True),
+727 166 sorted([3, True, 1, 0]),
+730 167 sorted([2**70, 1, -5]),
+737 168 sorted((5, 5, -1, 2**62)),
+742 169 sorted([]),
+744 170 sorted([2, 1.5]),
+747 171 sorted(range(20, 0, -1)),
+750 163 print(
+752 173 l3 = [4, -2, 9]
+753 174 l3.sort()
+754 175 print(l3)
+755 176 l3.sort(reverse=True)
+756 177 print(l3)
+758 178 print(bytes([1, 2, 255]), bytearray([]), bytes(range(40)))
+769 179 for bad in ([256], [-1], ["a"], [1, 2**80]):
+783 180 try:
+785 181 bytes(bad)
+l 784 787
+789 183 print(type(e).__name__, e)
+l 788 792
+795 184 xs = [3, 1, 3]
+797 185 print({k: 1 for k in xs}, {k: str(k) for k in "abca"}, dict())
+813 186 for n in range(12):
+818 187 ys = [(i * 13 - 20) * (1 if i % 2 else 8) for i in range(n)]
+850 188 print(list(set(ys)), list(frozenset(ys + ys)), sum(ys), hex(n * 77 - 300), oct(n), bin(-n))
+873 189 print(list(set([y % 4 for y in ys])), all(ys), any(ys), tuple(ys) == tuple(list(ys)))
+910 190 print(sum([2**60, 2**61, 2**62, 2**62, 5]), sum([True, 2]), sum([1, 2.5]), hex(2**70), hex(True), bin(-(2**62)))
+935 191 print([hex(v) + bin(v) + oct(v) for v in (0, 1, -1, 7, 8, 255, -256, 2**61, -(2**61), 2**63, -(2**64))])
+954 192 print([bytes(list(range(n)))[-3:] for n in (0, 1, 64, 65, 200)], bytes([True, 2]))
+973 193 print({k: v for k, v in [(1, 2), (1.0, 3), ("a", 4), ((1, 2), 5), (None, 6)]}, {i % 7: i for i in range(100)})
+993 194 try:
+995 195 print({k: 1 for k in [[1]]})
+l 994 1005
+1007 197 print(e)
+l 1006 1009
+f 266 1010 1 <module>
+1014 6 import enum
+g 1128
+1129 6 import enum
+g 1132
+1133 6 import enum
+g 1155
+1156 6 import enum
+g 1239
+1240 6 import enum
+g 1248
+1249 6 import enum
+g 1268
+1269 6 import enum
+g 1295
+1296 6 import enum
+g 1303
+1304 6 import enum

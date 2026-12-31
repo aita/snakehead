@@ -61,19 +61,11 @@ SNK_SMALL void Some::init_(Any go, Any x)
     }
 }
 
-}  // namespace snk::dynamic_vars_order_quick
-
-namespace snk::dynamic_vars_order_quick {
-
 // L10: ass Point:
 SNK_SMALL Int _snk_factory_Point_tags()
 {
     return 5;
 }
-
-}  // namespace snk::dynamic_vars_order_quick
-
-namespace snk::dynamic_vars_order_quick {
 
 // L23: def names(p):
 list<Any> names(Some* p)
