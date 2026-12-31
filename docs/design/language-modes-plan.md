@@ -2,7 +2,7 @@
 
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
-**Status: 5 節までは決定、6 節の N1 と 7 節の形と時期は決定、6 節のほかの直し方は提案。コードと SPEC.md は未着手** (2026-12-31)。設計は [types-and-options.md](types-and-options.md) (以下 TO) と [shared-bytecode.md](shared-bytecode.md)。オーナーは 0.5 に入れると決めた。0.5 の取り込み (`claude/05-next`) の上で始める。
+**Status: 5 節までは決定、6 節の N1 と 7 節の形と時期は決定 (`readonly` の名前は未決)、6 節のほかの直し方は提案。コードと SPEC.md は未着手** (2026-12-31)。設計は [types-and-options.md](types-and-options.md) (以下 TO) と [shared-bytecode.md](shared-bytecode.md)。オーナーは 0.5 に入れると決めた。0.5 の取り込み (`claude/05-next`) の上で始める。
 
 **方針 (オーナー、2026-12-31、中央の伝達による)**:
 - 「1.0までは後方互換性は気にしなくてよい」。古い書き方の別名も、警告だけの期間も置かない。
@@ -245,6 +245,18 @@ TO 13 の残り (3 リリースでの最適化、6 0.5 より後のプラグイ�
 
 ### 7.3 追加する指定: `private` と `readonly` の二つだけ
 
+**`Readonly` / `readonly` は仮の名前で、未決** (オーナー、2026-12-31、中央の伝達による: 「readonlyは外部からの書き換え禁止が分かりづらい」「ReadonlyOutsideは保留」)。名前が決まるまでこの指定は実装しない。候補:
+
+| 候補 | 読み方 | 気になる点 |
+|---|---|---|
+| **`PrivateWrite[int]`、`@private_write`** (推奨) | 書き込みだけ非公開。Swift の `private(set)`、C# と Kotlin の `private set` と同じ考え方で、`Private[int]` と対になる | 関数では「差し替えだけ非公開」と読む必要がある |
+| `OuterFinal[int]`、`@outer_final` | 外からは `Final` | `Final` を知っている人にしか伝わらない |
+| `ModuleWritable[int]`、`@module_writable` | 書けるのはこのモジュールだけ | 禁止ではなく許可に見える |
+
+`PrivateSet` は避ける。集合の `set` と読める。
+
+**`Once` (一度だけ代入できる) も未決**: 「onceみたいなのもあると良いかも」。まだ実装しない。`__init__` での一度なら `Final` で足りるので、要るのは「後から一度だけ」の場合。実行時に「もう代入したか」を調べることになり、CPython では何も起きない。
+
 すでにある支援パッケージの `snakehead.pragma` (`@noalloc` などの場所) に足す。CPython では何もしない。
 
 ```python
@@ -273,7 +285,7 @@ mypy 2.5 `--strict`、CPython、PyPy 7.3.23 で確かめた:
 - どれも `int` として通る。モジュールの変数、属性、`ClassVar[Readonly[int]]`、`Final[Readonly[int]]`、dataclass のフィールド、`list[int]` や `str | None` を中に書いたもの、`from __future__ import annotations` の有無のどちらでもよい (PyPy は別名が作れることだけ)。`get_type_hints()` も `int` を返す。違う型の値は mypy がエラーにする。
 - **`Final` との違い**: `x: Readonly = 1` のように型を省くと mypy がエラーにする。型は必ず書く。
 - **関数、クラス、メソッドは小文字の `@readonly` と `@private`**。別名はデコレータとして使えない (CPython で `TypeError`)。
-- **`typing.ReadOnly` との混同**: 大文字と小文字しか違わない。`x: ReadOnly[int]` を変数に書く間違いは mypy がエラーにする。逆に TypedDict の項目に `Readonly[int]` を書く間違いは mypy が通すので、Snakehead がビルドエラーにし、`typing.ReadOnly` を勧める。どちらの間違いも見つかるので、名前は `Readonly` のままにする。
+- **`typing.ReadOnly` との混同**: 大文字と小文字しか違わない。`x: ReadOnly[int]` を変数に書く間違いは mypy がエラーにする。逆に TypedDict の項目に `Readonly[int]` を書く間違いは mypy が通すので、Snakehead がビルドエラーにし、`typing.ReadOnly` を勧める。名前が `Readonly` 以外に決まれば、この混同はなくなる。
 
 | 指定 | 付ける所 | 外からすると | mypy | CPython | `snakehead` と `python` |
 |---|---|---|---|---|---|
@@ -304,6 +316,6 @@ mypy 2.5 `--strict`、CPython、PyPy 7.3.23 で確かめた:
 ### 7.5 決まったこと
 
 1. 7.1 は標準の書き方だけで守る。別の書き方は作らない。
-2. **`readonly` は、名前ごとの指定を 0.5 の段階 4** (6.3 の `Final` のフィールドと同じ検査を使える)、モジュール全体の指定を 0.6。
+2. **`readonly` は、名前ごとの指定を 0.5 の段階 4** (6.3 の `Final` のフィールドと同じ検査を使える。名前が決まってから)、モジュール全体の指定を 0.6。
 3. **`private` は、名前ごともモジュール全体も 0.6**。それまでの 0.5 では、`__x` のほかに非公開にする方法はない。
 4. パッケージ単位の公開範囲 (同じパッケージには見せる) は作らない。要ると分かってから足せる。
