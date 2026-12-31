@@ -1,4 +1,4 @@
-# error: 6:5: Actor.act is never called in the program, and register= in snakehead.toml lists it for a host: its callers are not here, so it needs written hints
+# error: 6:5: Actor.act is never called in the program, and modules in [exports] of snakehead.toml lists it for a host: its callers are not here, so it needs written hints
 class Actor:
     def __init__(self) -> None:
         self.n = 1

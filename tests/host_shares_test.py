@@ -23,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 HOST = ROOT / "tests" / "hosts" / "shares"
 ENTERS = ROOT / "tests" / "hosts" / "enters"
-WORD = '[host]\nshares = true'
+WORD = 'shares = true in [host]'
 
 # the host's macro, the word said or not: how far it comes ("build": the build's error), and a text it has to give
 CASES: dict[str, tuple[str, bool, str, list[str]]] = {

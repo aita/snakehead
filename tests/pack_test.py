@@ -196,8 +196,8 @@ class Test:
         data = self.shvm.read_bytes()
         (version,) = struct.unpack_from("<I", data, data.find(b"SHVM-SLOT-") + 20)
         there = self.project("mac", {"vm.c": MACHO % version, "libSystem.tbd": SYSTEM_LIBRARY, "app.py": APP,
-                                     "snakehead.toml": PROJECT.replace("terminal=True", "terminal=False").replace("Star Chart", "Star & Chart")
-                                     .replace("icon=", 'data=["notes"], icon=')})
+                                     "snakehead.toml": PROJECT.replace("terminal = true", "terminal = false").replace("Star Chart", "Star & Chart")
+                                     .replace("icon = ", 'data = ["notes"]\nicon = ')})
         (there / "notes").mkdir()
         (there / "notes" / "read.txt").write_text("read\n", encoding="utf-8")
         (there / "icon.png").write_bytes(png(1024))
@@ -243,7 +243,7 @@ class Test:
         refused("an unknown packing", 'snakehead: error: --pack takes file, appimage, app, or several with commas, not "zip"', "--pack=zip")
         refused("bytecode packed", "snakehead: error: --pack=appimage packs an executable: --vm makes none", "--vm", "--pack=appimage")
         project("an identifier", '[application]\nidentifier = "star chart"', "identifier in [application] must be names with dots between, of letters, digits and -, as org.example.app")
-        project("an unknown argument", '[application]\ntitle = "x"', "there is no title in [application]")
+        project("an unknown argument", '[application]\ntitle = "x"', "there is no title in [application]: it has name, identifier, version, icon, data, terminal")
         project("an unknown pack=", '[build]\npack = "zip"', 'pack in [build] takes "file", "appimage" or "app", or an array of them, not "zip"')
         def app_needs(what: str, text: str, error: str) -> None:
             (there / "snakehead.toml").write_text(text + "\n", encoding="utf-8")
@@ -258,13 +258,13 @@ class Test:
         (there / "snakehead.toml").unlink()
         app_needs(".app without a name", '', "--pack=app needs name in [application] of snakehead.toml")
         app_needs(".app without an identifier", '[application]\nname = "A"', "--pack=app needs identifier in [application] of snakehead.toml")
-        whole = '[application]\nname = "A"\nidentifier = "org.example.a"\nversion = "{}"\nterminal = {  }'
-        app_needs(".app of a version in words", whole.format("1.2-beta", False),
+        whole = '[application]\nname = "A"\nidentifier = "org.example.a"\nversion = "{}"\nterminal = {}'
+        app_needs(".app of a version in words", whole.format("1.2-beta", "false"),
                   '--pack=app: macOS takes a version of one to three numbers with dots between, not "1.2-beta"')
-        app_needs(".app of a terminal program", whole.format("1.2", True), "--pack=app: an .app has no terminal when it is started from "
+        app_needs(".app of a terminal program", whole.format("1.2", "true"), "--pack=app: an .app has no terminal when it is started from "
                   "the Finder: ship a terminal program as the executable itself (--pack=file)")
         if packs:
-            app_needs(".app of Linux's executable", whole.format("1.2", False),
+            app_needs(".app of Linux's executable", whole.format("1.2", "false"),
                       f"--pack=app is for macOS, and build/bundle-linux-{platform.machine()}/app is for linux")
             (there / "small.png").write_bytes(png(64))
             project("a small icon", '[application]\nicon = "small.png"', "small.png is 64 x 64 pixels: 512 x 512 or 1024 x 1024 are taken")

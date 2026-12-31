@@ -423,7 +423,7 @@ class Test:
         for text in ('["../x"]', '["/etc"]', '["none.txt"]', '["."]'):
             (there / "snakehead.toml").write_text(f"[application]\ndata = {text}\n", encoding="utf-8")
             b = self.build(app, tmp / "data")
-            if b.returncode == 0 or "data= " not in b.stderr:
+            if b.returncode == 0 or "data in [application] " not in b.stderr:
                 self.fail(f"data={text}: exit status {b.returncode}, {b.stderr!r}")
 
     def libraries(self, tmp: Path) -> None:
