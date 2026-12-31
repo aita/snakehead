@@ -142,7 +142,7 @@ template <>
 struct Slot<OneObject> {
     OneObject r;
     template <class U>
-    SNAKEHEAD_INLINE void set(const U& v) noexcept { r = held(v); }
+    SNAKEHEAD_INLINE void set(const U& v) noexcept { r = snakehead::shadow::held(v); }
     SNAKEHEAD_INLINE void clear() noexcept { r = {}; }
     SNAKEHEAD_INLINE void trace_slot(Tracer& t) const noexcept { t.mark(r.o); }
 };
@@ -561,7 +561,7 @@ SNAKEHEAD_COLD void step_with(Ts... live)
     const Unlink unlink{ctx(), roots.prev};
     if (NoStep::is(roots.prev))   // (of the function whose safe point this is)
         roots.prev = roots.prev->prev;
-    root_each(roots, std::index_sequence_for<Ts...>{}, live...);
+    snakehead::shadow::root_each(roots, std::index_sequence_for<Ts...>{}, live...);
     step();
 }
 // The same of a loop's interrupt check in a program with threads (SNK_POLLED_WITH), where the thread may stop for another's
@@ -573,7 +573,7 @@ SNAKEHEAD_COLD bool poll_with(Ts... live)
     const Unlink unlink{ctx(), roots.prev};
     if (NoStep::is(roots.prev))
         roots.prev = roots.prev->prev;
-    root_each(roots, std::index_sequence_for<Ts...>{}, live...);
+    snakehead::shadow::root_each(roots, std::index_sequence_for<Ts...>{}, live...);
 #if defined(SNAKEHEAD_GC_STRESS)
     step();
 #endif
@@ -586,23 +586,23 @@ template <class... Ts>
     if (snakehead::detail::interrupt_state.load(std::memory_order_relaxed) == 0) [[likely]]
         return true;
 #endif
-    return poll_with<held_t<Ts>...>(held(live)...);
+    return snakehead::shadow::poll_with<held_t<Ts>...>(snakehead::shadow::held(live)...);
 }
 template <class... Ts>
 SNAKEHEAD_INLINE void safe_point_with(const Ts&... live)
 {
 #if defined(SNAKEHEAD_GC_STRESS)
-    step_with<held_t<Ts>...>(held(live)...);
+    snakehead::shadow::step_with<held_t<Ts>...>(snakehead::shadow::held(live)...);
 #else
     if (snakehead::gc::step_wanted()) [[unlikely]]
-        step_with<held_t<Ts>...>(held(live)...);
+        snakehead::shadow::step_with<held_t<Ts>...>(snakehead::shadow::held(live)...);
 #endif
 }
 template <class... Ts>
 SNAKEHEAD_INLINE void safe_point_big_with([[maybe_unused]] const Int& made, const Ts&... live)
 {
 #if defined(SNAKEHEAD_GC_STRESS)
-    step_with<Ts...>(live...);
+    snakehead::shadow::step_with<Ts...>(live...);
 #else
     if (!made.is_small()) [[unlikely]]
         safe_point_with(live...);
