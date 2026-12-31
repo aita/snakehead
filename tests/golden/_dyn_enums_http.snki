@@ -1,5 +1,5 @@
 snakehead-interface 1
-module _dyn_enums_http (../../<http.py> (its Enums in dynamic code))
+module _dyn_enums_http (<http.py> (its Enums in dynamic code))
 imports _enum http
 class HTTPStatus(_enum.IntEnum): heap
   def phrase() -> Any: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, io.UnsupportedOperation, socket.gaierror, socket.herror, http.client.HTTPException, http.client.NotConnected, http.client.InvalidURL, http.client.UnknownProtocol, http.client.UnknownTransferEncoding, http.client.UnimplementedFileMode, http.client.IncompleteRead, http.client.ImproperConnectionState, http.client.CannotSendRequest, http.client.CannotSendHeader, http.client.ResponseNotReady, http.client.BadStatusLine, http.client.LineTooLong, http.client.RemoteDisconnected; noalloc; escapes self

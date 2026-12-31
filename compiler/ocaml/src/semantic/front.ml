@@ -768,7 +768,7 @@ let version_for stamp = match Hashtbl.find_opt version_at stamp with
 
 (* `snakehead library-unit`: the variants of the standard modules made in this process, the last first, by the C++ name, and what
    is known of their bodies in each state ([library_unit]) *)
-let recording = ref false
+let making_units = ref false
 let unordered_last : (string * string list) list ref = ref []   (* what Dynamic.not_in_order was told of the module just made *)
 let recorded : (string, stored list) Hashtbl.t = Hashtbl.create 16
 let recorded_bodies : (string * bool list, Unchanged.stored) Hashtbl.t = Hashtbl.create 16
@@ -823,6 +823,7 @@ let rec require st (u : unit_) (n : string) (loc : A.loc) : unit_ =
     let package = if is_pkg then Some n else (match String.rindex_opt n '.' with Some k -> Some (String.sub n 0 k) | None -> None) in
     (* a module of another search directory: named from the program's directory *)
     let rel = match st.dirs with
+      | _ when String.starts_with ~prefix:"<" path -> path   (* (made here: Enum_twins) *)
       | first :: _ when find_in [ first ] n = Some (path, is_pkg) -> rel_path n is_pkg
       | _ -> relative_to st.root_dir path in
     let v = new_unit ~pyname:n ~cname:(cpp_module_name n) ~path ~display:path ~rel ~package (A.{ body = [] }) in
@@ -1005,7 +1006,7 @@ and load_unit ?(again = false) st (u : unit_) =
   match if may && not (Lazy.force Unchanged.verified) then Hashtbl.find_opt kept_units u.path else None with
   | Some k when k.key = key_now u && take_kept st u k -> ()
   | _ ->
-    let there = may && not !recording in
+    let there = may && not !making_units in
     match if there && not (Lazy.force Library_store.verified) then stored_variant u else None with
     | Some s when take_stored st u s -> ()
     | _ ->
@@ -1104,7 +1105,7 @@ and keep st (u : unit_) key dyn (noted, constants, scanned) =
       | _ -> k.version in
     Hashtbl.replace kept_units u.path { k with version };
     Hashtbl.replace version_of u.pyname version;
-    if !recording then begin
+    if !making_units then begin
       let on = List.map (fun (n, v) -> (n, Hashtbl.find stamp_of v)) k.kdeps in
       let stamp = !stamp (Digest.file u.path) key on in
       Hashtbl.replace stamp_of version stamp;
@@ -2449,7 +2450,7 @@ let reach ?(register = Project.Reg_none) st (root : unit_) =
     || List.exists (List.exists uses) (W.blocks s)
     || (match s.s with A.FunctionDef f -> List.exists uses f.body | A.ClassDef c -> List.exists uses c.cbody | _ -> false) in
   let finds_types = List.exists (fun (u : unit_) -> List.exists uses u.ast.body) st.order in
-  let finds_types = finds_types || !recording in   (* (whatever a program may call) *)
+  let finds_types = finds_types || !making_units in   (* (whatever a program may call) *)
   if finds_types then List.iter (fun (u : unit_) -> Hashtbl.iter (fun k _ -> visit u k) u.defs) st.order;
   (* the library compiled apart, and what is built beforehand: all that a user may call *)
   if !Library_apart.building || !Library_apart.whole <> [] then
@@ -3598,7 +3599,7 @@ let reset_generic_tables () =
 
 (* What the file of the standard module [u] knows of its bodies, where the program has the module as the file does *)
 let bodies_known (u : unit_) ~state =
-  if !recording || Lazy.force Unchanged.verified || Lazy.force Library_store.verified || not (Stdmods.in_dir u.path) then None
+  if !making_units || Lazy.force Unchanged.verified || Lazy.force Library_store.verified || not (Stdmods.in_dir u.path) then None
   else match Option.bind (Hashtbl.find_opt version_of u.pyname) (Hashtbl.find_opt stamp_of), Hashtbl.find_opt kept_units u.path with
     | Some stamp, Some k when k.kast == u.ast ->
       Option.bind (!file_of u) (fun f -> List.find_opt (fun (b : Unchanged.stored) -> b.of_stamp = stamp && b.in_state = state) f.bodies)
@@ -4326,7 +4327,7 @@ and load_program_once ~first ~again ~project source : program =
     Check.check_type_ids ();
     if not (!Implicit.active && !Implicit.settled_some) then Std_uses.check modules;
     if not (!Implicit.active && !Implicit.settled_some) || Hashtbl.length Anys.added > 0 then Anys.finish_run ();
-    if !recording && !Implicit.active then List.iter (record_bodies ~state) st.order;
+    if !making_units && !Implicit.active then List.iter (record_bodies ~state) st.order;
     modules in
   (* the flow of types over the program (Flow): its sets are found in the first load, on the trees of ordinary
      modules; its hints go to the inference in the loads that try them (load_program). Not where functions are kept
@@ -4490,7 +4491,7 @@ let load_program ?(project : Project.t = Project.empty) source : program =
 (* `snakehead library-unit NAME`: the standard module [name] and those that it imports, loaded by a program that does nothing else, and
    checked whole, in typed code and in dynamic code: gives the file of each, by its C++ name *)
 let library_unit ~project name : (string * (stored, Unchanged.stored) Library_store.file) list =
-  recording := true;
+  making_units := true;
   let units = Hashtbl.create 16 in
   let program = Filename.concat (Filename.concat "." "<library>") "unit.py" in
   (* (its function without hints is there for the inference to run) *)

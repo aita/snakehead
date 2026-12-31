@@ -60,7 +60,8 @@ let find k =
 (* The text of [k], made if there is none, in a process of its own: the compiler's tables are one program's *)
 let get ?(quiet = false) k =
   match find k, cached () with
-  | Some t, _ -> Cache.mark_used (Filename.dirname t.dir); Some t
+  (* (the cache's own alone: a release is not written to) *)
+  | Some t, own -> if own = Some (Filename.dirname t.dir) then Cache.mark_used (Filename.dirname t.dir); Some t
   | None, None -> None
   | None, Some root ->
     let dir = Filename.concat root (kind_name k) in

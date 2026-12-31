@@ -6,6 +6,7 @@
 
 open Hir
 module Rewrite = Rewrite
+module Spread = Spread
 
 let rewrites : Rewrite.t list = [ Inline.rewrite; Simplify.rewrite; Literals.rewrite; Spread.rewrite; Fuse_prints.rewrite; Concat.rewrite; Probe.rewrite; Bounds.rewrite ]
 
