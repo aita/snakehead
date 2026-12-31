@@ -287,7 +287,7 @@ class Front(Code):
 
     def set(self, r: int, t: int) -> None:
         # (a variable's register: its declared type says more than "a reference")
-        if (t == K_OBJECT or t > K_OBJECT and self.k.all[t][0] == im.LIST and self.k.all[t][1] < 0) and self.f.type_at(self.pc, r) >= 0:
+        if (t == K_OBJECT or t > K_OBJECT and self.k.all[t][0] in [im.LIST, im.DICT] and self.k.all[t][1] < 0) and self.f.type_at(self.pc, r) >= 0:
             t = self.k.at(self.f.type_at(self.pc, r))
         self.regs[r] = t
 

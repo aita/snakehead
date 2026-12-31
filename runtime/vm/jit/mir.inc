@@ -18,6 +18,7 @@ constexpr int mir_learns = 8;             // ... and how often again at once, fo
 constexpr int mir_turns = 8;              // ... and because it is entered with other types than before (a function that is called with several)
 constexpr int mir_tries = 3;              // how often a loop is compiled, each time for what it holds then
 constexpr int mir_waits = 2000;           // ... and how often one may be left for a function that has no code yet
+constexpr std::int64_t avoid = std::int64_t{1} << 46;   // (unit.py, AVOID)
 constexpr std::int64_t not_seen = 1;     // (no Any's word)
 #if defined(SNAKEHEAD_GC_MINI)
 bool never_marks = false;
@@ -46,6 +47,12 @@ std::uint64_t mir_now()
 
 extern "C" std::int64_t mir_do(Word* R, const std::uint32_t* ip, const Func* f);
 extern "C" std::int64_t mir_do_counted(Word* R, const std::uint32_t* ip, const Func* f);
+extern "C" std::int64_t mir_dyn(Word* R, const std::uint32_t* ip, const Func* f, Cell* cell);
+extern "C" std::int64_t mir_dyn_counted(Word* R, const std::uint32_t* ip, const Func* f, Cell* cell)
+{
+    mir.ways[std::string(f->name) + " asked the VM at " + std::to_string(ip - f->code) + ", " + std::to_string(*ip & 0xff) + ((*ip & 0xff) == DYN || (*ip & 0xff) == DYN2 || (*ip & 0xff) == QDYN ? " " + std::to_string(dyn_word(f->image, ip) & 0xff) : "")]++;
+    return mir_dyn(R, ip, f, cell);
+}
 // UNBOX of an Any whose type its cell does not hold: 1 if it raised
 extern "C" std::int64_t mir_unbox(Word* R, const std::uint32_t* ip, const Func* f, Cell* cell)
 {
@@ -1240,6 +1247,15 @@ const void* mir_made(std::int64_t what, std::uint32_t n, const Image* im)
     case 8: return reinterpret_cast<const void*>(std::uint64_t{tref_of(im, n)} << 32);
     case 10: return box_type(&snakehead::dyn::omitted).p;   // (one object, kept)
     case 12: return &range_class.gctype;
+    case 13: {   // (inline.py, by_name: the method that this name means for the class's objects, or no object's type)
+        const VClass* const c = im->classrefs[n >> 20].vc;
+        const Func* const f = im->funcs[n & 0xFFFFF];
+        if (c == nullptr || c->image == nullptr || snakehead::load(c->hides) || hidden_methods(c) || called_method(c, std::string_view(f->name).substr(f->name.rfind('.') + 1)) != f
+            || (direct_flags(f, f->nparams, 1) & ~(D_BOX | D_CONVERT)) != D_DIRECT || f->rtype == 0)
+            return none;
+        return &c->gctype;
+    }
+    case 14: return reinterpret_cast<const void*>(mir_epoch);
     case 9: init_tuple_class(); return &tuple_class.gctype;
     default: break;
     }
@@ -1345,7 +1361,7 @@ const void* mir_place(std::int64_t which, MirLoop* loop)
     case 17: return reinterpret_cast<const void*>(&mir_shade);
     case 18: return reinterpret_cast<const void*>(&mir_eqt);
     case 19: return &StrObject::gc_type;
-    case 20: case 26: return reinterpret_cast<const void*>(&mir_dyn);
+    case 20: case 26: return reinterpret_cast<const void*>(mir.why ? &mir_dyn_counted : &mir_dyn);
     case 21: return reinterpret_cast<const void*>(&mir_target);
     case 22: return reinterpret_cast<const void*>(&mir_param);
     case 23: return reinterpret_cast<const void*>(&mir_box);
@@ -1525,6 +1541,23 @@ const void* optimise(Word* R, Frame*, MirLoop* loop)
             loop->known.push_back(1);
             mixed = true;
         }
+        // (a guard on what was met in another unit: unit.py, shared)
+        if (loop->known.size() == before && !mixed && loop->last > 0 && (loop->last >> 40) == 0) {
+            bool there = false;
+            for (std::size_t i = 0; i < before; i += 2)
+                there = there || loop->known[i] == loop->last || loop->known[i] == (loop->last | std::int64_t{1} << 44);
+            if (!there) {
+                loop->known.insert(loop->known.end(), {loop->last, no_number, loop->last | std::int64_t{1} << 44, 0});
+                mixed = true;
+            }
+        }
+        // (it was left for good in a body that went in: that function stays a call; unit.py, avoids)
+        if (loop->known.size() == before && !mixed && loop->last < 0 && -1 - loop->last >= static_cast<std::int64_t>(loop->fn->ncode) && loop->avoided < mir_learns) {
+            loop->known.insert(loop->known.end(), {avoid | (-1 - loop->last), 1});
+            loop->avoided++;
+            loop->last = 0;
+            mixed = true;
+        }
         if (loop->known.size() == before && !mixed) {
             mir.dropped++;
             const bool entered = loop->last == static_cast<std::int64_t>(loop->pc >= gen_pc ? 0 : loop->pc);
@@ -1564,6 +1597,7 @@ const void* optimise(Word* R, Frame*, MirLoop* loop)
         }
         mir.learnt++;
     }
+    const bool avoids = !loop->known.empty() && (loop->known[loop->known.size() - 2] & avoid) != 0 && loop->known[loop->known.size() - 2] > 0;
     loop->left = INT64_MAX;
     if (loop->asked || (mir.upto >= 0 && mir.loops >= static_cast<std::uint64_t>(mir.upto)) || (mir.only >= 0 && mir.only != static_cast<long>(loop->pc)))
         return nullptr;
@@ -1585,6 +1619,13 @@ const void* optimise(Word* R, Frame*, MirLoop* loop)
     const std::int64_t* const held = loop->pc == gen_pc || (loop->pc == whole_pc && loop->turned >= 2) ? none_known : reinterpret_cast<const std::int64_t*>(R);
     const long n = snkmir_loop(image, fn->name.data(), fn->name.size(), loop->pc >= gen_pc ? -1 : long{loop->pc}, held, fn->nregs, mir.fail, mir.every, mir.regs,
                                mir.lose | (loop->learns < mir_learns - 2 ? 0 : 2), mir_layout(), loop->known.data(), loop->known.size(), out.get(), mir_room, said, sizeof said);
+    if (avoids) {   // (the bodies have other places now: what is known of them is the compiler's)
+        std::vector<std::int64_t> own;
+        for (std::size_t i = 0; i < loop->known.size(); i += 2)
+            if (loop->known[i] < 0 || ((loop->known[i] & avoid) == 0 && (loop->known[i] & ((std::int64_t{1} << 40) - 1)) < static_cast<std::int64_t>(fn->ncode)))
+                own.insert(own.end(), {loop->known[i], loop->known[i + 1]});
+        loop->known = std::move(own);
+    }
     if (mir.why)
         snakehead::write_line(snakehead::Stream::err, "mir: " + std::string(fn->name) + " at " + std::to_string(static_cast<std::int32_t>(loop->pc)) + (n > 0 ? ": compiled" : std::string(": ") + said));
     if (n <= 0) {

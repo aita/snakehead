@@ -202,7 +202,7 @@ class Allocation:
         first = [0] * n  # a block's first position, and the one behind it
         behind = [0] * n
         home = [-1] * len(f.type)  # by value: the block it is made in
-        seen = [-1] * n  # by block: the last value that was found to live into it
+        seen: list[dict[int, bool]] = [{} for _ in range(n)]  # by block: the values that were found to live into it
         calls: list[tuple[int, int, int]] = []
         at = 0
         for p in f.params:
@@ -264,9 +264,16 @@ class Allocation:
             if self.cold[b]:  # (what lives elsewhere is not live in an exit, whatever its interval covers)
                 self.exit(b)
         for v in self.values:
-            for c, i, cost in calls:
-                if self.start[v] < c < self.end[v]:
-                    self.cross(v, i, cost)
+            low, high = 0, len(calls)  # (they are in order)
+            while low < high:
+                k = (low + high) // 2
+                if calls[k][0] <= self.start[v]:
+                    low = k + 1
+                else:
+                    high = k
+            while low < len(calls) and calls[low][0] < self.end[v]:
+                self.cross(v, calls[low][1], calls[low][2])
+                low += 1
         # (a parameter is placed before the values that come to it round the loop, and after those that come from above)
         for b in self.order:
             some = f.edges[f.insts[b][-1]]
@@ -284,22 +291,22 @@ class Allocation:
             self.across[call] = []
         self.across[call].append(v)
 
-    def reach(self, v: int, b: int, at: int, home: int, first: list[int], behind: list[int], seen: list[int]) -> None:
+    def reach(self, v: int, b: int, at: int, home: int, first: list[int], behind: list[int], seen: list[dict[int, bool]]) -> None:
         """v is read in block b, at a place, and made in another."""
         if at > self.end[v]:
             self.end[v] = at
-        if seen[b] == v:
+        if v in seen[b]:
             return
         todo = self.todo
         todo.append(b)
-        seen[b] = v
+        seen[b][v] = True
         while todo:
             b = todo.pop()
             for p in self.graph.preds[b]:
                 if behind[p] > self.end[v]:
                     self.end[v] = behind[p]
-                if p != home and seen[p] != v:
-                    seen[p] = v
+                if p != home and v not in seen[p]:
+                    seen[p][v] = True
                     todo.append(p)
 
     def exit(self, b: int) -> None:

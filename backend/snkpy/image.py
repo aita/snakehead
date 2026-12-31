@@ -41,6 +41,8 @@ class Region:
     declared: dict[int, int]
     stubs: int  # behind `end`: a MOV and a JMP for each way to return, up to here
     slot: int  # a method's; -1: none
+    into: int  # the register that gets its result, among all
+    boxed: bool  # ... as an Any
 
 
 @dataclass
@@ -71,7 +73,7 @@ class Func:
             return self.declared.get(r, -1)
         x = self.regions[i]
         if pc >= x.end:
-            return x.result  # (what is returned)
+            return -1 if x.boxed else x.result  # (what is returned)
         return x.declared.get(r - x.shift, -1)
 
 

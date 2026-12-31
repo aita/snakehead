@@ -2972,6 +2972,220 @@ main()
 '''
 
 
+# Methods that dynamic code calls by their names, whose bodies go in for the classes that have one (inline.py, by_name): what they give is made
+# an Any; an object or a class that gets another method, a property or a default is not one of these
+CASES_NAMED = '''
+import traceback
+
+
+class Node:
+    def __init__(self, v, on):
+        self.v = v
+        self.on = on
+        self.mark = 0
+        self.other = None
+
+    def out(self):
+        return self.other
+
+    def ready(self):
+        return self.on
+
+    def count(self):
+        return self.v
+
+    def half(self):
+        return self.v * 0.5
+
+    def quiet(self, m):
+        self.mark = m
+
+    def add(self, x):
+        return self.v + x
+
+    def far(self, n):
+        return self.v if n <= 0 else self.other.far(n - 1)
+
+    def check(self, m):
+        if m % 13 == 12:
+            raise ValueError("node " + str(m))
+        return self.mark == m
+
+
+class Pair(Node):
+    def __init__(self, v, a, b):
+        super().__init__(v, True)
+        self.a = a
+        self.b = b
+
+    def out(self):
+        if self.on:
+            return self.a
+        return self.b
+
+    def ready(self):
+        self.on = not self.on
+        return self.out().ready()
+
+    def count(self):
+        return self.a.count() + 1
+
+    def add(self, x):
+        self.a.quiet(x)
+        return self.a.add(x)
+
+    def check(self, m):
+        return self.b.check(m) or self.v / (m % 17)
+
+
+# not told by its methods: a property, a default, a static one, a class's
+class Odd:
+    v = 4
+
+    @property
+    def out(self):
+        return lambda: None
+
+    def ready(self, m=3):
+        return m
+
+    @staticmethod
+    def count():
+        return 11
+
+    @classmethod
+    def half(cls):
+        return cls.v
+
+
+# an object that gets a method of its own from some time on
+class Late:
+    def value(self):
+        return 1
+
+
+class Later(Late):
+    pass
+
+
+def ring(n):
+    all = [Node(i, i % 3 == 0) for i in range(n)]
+    for i in range(n):
+        all[i].other = all[(i + 1) % n]
+    return all
+
+
+def walk(xs, n):
+    s = 0
+    t = 0
+    for i in range(n):
+        x = xs[i % len(xs)]
+        o = x.out()
+        if o is not None:
+            s += o.v
+        if x.ready():
+            s += x.count()
+        t += x.half()
+    return s, t
+
+
+def changes(xs, n):
+    s = 0
+    for i in range(n):
+        x = xs[i % len(xs)]
+        x.quiet(i % 7)
+        s += x.add(i) + x.mark
+        if x.quiet(i) is None:
+            s += 1
+        s += x.far(i % 9)
+    return s
+
+
+def wrong(xs, n, args):
+    out = []
+    for i in range(n):
+        x = xs[i % len(xs)]
+        try:
+            x.quiet(args[i % len(args)])
+            r = x.add(args[(i // 3) % len(args)])
+            out.append(r)
+        except (TypeError, AttributeError) as e:
+            out.append(type(e).__name__)
+    return out[:20], len(out), [x.mark for x in xs[:5]]
+
+
+def tried(xs, n):
+    s = 0
+    for i in range(n):
+        try:
+            if xs[i % len(xs)].check(i):
+                s += 1
+        except ValueError as e:
+            s += len(str(e))
+        except ZeroDivisionError:
+            s += 100
+    return s
+
+
+def many(xs, n):
+    s = 0
+    for i in range(n):
+        x = xs[i % len(xs)]
+        s += x.count() * 2
+        x.v += 1
+    return s
+
+
+def values(xs, n):
+    s = 0
+    for i in range(n):
+        s += xs[i % len(xs)].value()
+    return s
+
+
+def bare(x, m):
+    return x.check(m)
+
+
+def main():
+    all = ring(7)
+    pairs = [Pair(i, all[i], all[i + 1]) for i in range(5)]
+    both = all + pairs
+    print(walk(all, 200), walk(pairs, 200), walk(both, 400))
+    print(changes(all, 300), changes(all + pairs[:0], 100), tried(both, 500))
+    print(wrong(all, 60, [1, 2.5, 3]), wrong(all, 60, [1, "x", None, 2 ** 80]))
+    print(many(all, 300), [x.v for x in all])
+    odd = Odd()
+    print(odd.out(), odd.ready(), odd.count(), odd.half())
+    s = 0
+    for i in range(300):
+        s += [all[0], odd][i % 2].count()
+    print(s)
+    for x in all:
+        x.v = 2 ** 61 + x.v
+    print(many(all, 100), all[0].half())
+    for x in all:
+        x.v = 3
+    pairs[2].ready = lambda: "own"
+    print([x.ready() for x in pairs], walk(both, 300))
+    pairs[1].count = lambda: 1000
+    print(many(pairs, 60), many(both, 200))
+    late = [Late(), Later(), Late()]
+    print(values(late, 200))
+    late[0].value = lambda: 1000
+    print(values(late, 200))
+    for k in range(3):
+        try:
+            for i in range(200):
+                bare(both[i % 12 if k else 0], 12 if i == 199 else i % 12)
+        except (ValueError, ZeroDivisionError):
+            print(traceback.format_exc())
+
+
+main()
+'''
+
+
 # Tuples that are made Anys and tuples again, `isinstance`, powers, roots, int(), ints of 32 bits (in random), len and methods of the VM's own
 MIXED_ANYS = '''
 import math
@@ -3289,7 +3503,7 @@ def main() -> int:
             if a.what == "generators":
                 bad += one_program(t, d, "generators_anys", GENERATORS_ANYS, "--dynamic")
             if a.what == "cases":
-                bad += one_program(t, d, "cases_anys", CASES_ANYS, "--dynamic")
+                bad += one_program(t, d, "cases_anys", CASES_ANYS, "--dynamic") + one_program(t, d, "cases_named", CASES_NAMED, "--dynamic")
         elif a.what == "corpus":
             bad = corpus(t, d, a.images)
         else:

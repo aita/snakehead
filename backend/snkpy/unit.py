@@ -84,13 +84,15 @@ GLOBAL = 100  # and up: the slots of the image's globals
 CONSTANT = 1 << 20  # and up: those of its constants
 FUNCTION = 1 << 40  # and up: its functions' records, and
 NEGATIVE = 1 << 45  # with a pc: ... that an index was negative there, or none of the list's
+AVOID = 1 << 46  # with a pc: ... that the unit was left for good there, in a body that went in
 NO_MORE = -1  # in what is known: nothing is asked for
 MET = 1 << 44  # with a pc: in what is known, a type
 MADE = 1 << 44  # and up: what new objects need: 1 << 40 times which of these
 # a class's type, the free cells for its objects, a list's type by its kind, that of a list's items' block, the free cells of a size; type.ref(n)
 # and that as an Any; a function as a value; what a tuple of a type has behind its number of fields, and a tuple's type;
-# the default that says that an argument was left out; the free cells for an iterator of dynamic code, and the type of its ranges
-MADE_TYPE, MADE_ROOM, MADE_LIST, MADE_BLOCK, MADE_CLASS, TYPE_OF, TYPE_AS_ANY, FUNCTION_VALUE, TUPLE_SHAPE, TUPLE_TYPE, OMITTED, ITERATOR_ROOM, RANGE_TYPE = range(13)
+# the default that says that an argument was left out; the free cells for an iterator of dynamic code, and the type of its ranges;
+# a class's type, if a method of its name is this function (1 << 20 times the class, and the function), and the count of such changes until now
+MADE_TYPE, MADE_ROOM, MADE_LIST, MADE_BLOCK, MADE_CLASS, TYPE_OF, TYPE_AS_ANY, FUNCTION_VALUE, TUPLE_SHAPE, TUPLE_TYPE, OMITTED, ITERATOR_ROOM, RANGE_TYPE, METHOD_TYPE, EPOCH_NOW = range(15)
 CELL = 1 << 43  # and up: by pc, the types that an UNBOX met
 UNIT = 1 << 42  # ... the place that says where a function's own unit is
 WORD = 1 << 41  # ... a word of the code of one, 1 << 20 times the function and the word's place
@@ -105,7 +107,7 @@ ENDS = 1 << 36  # ... of a generator's: it came to its end
 G_PC, G_STATE, G_EXC, G_CALLER, G_NONE = 16, 24, 32, 40, 48  # in a generator: where it is, 1 << 32 times how many registers it has and 1 << 48 times
 # the one that gets what is sent; its state; the exception that it handles, and its resumer's; whether None was sent
 MOST_YIELDS = 24
-MOST_SEEN = 16  # Anys of one loop whose type is recorded
+MOST_SEEN = 28  # Anys of one loop whose type is recorded
 MOST = 62  # registers: a set of them is one int, which may have 64 bits only
 MOST_FIELDS, MOST_ITEMS = 14, 14  # of an object or a list that the code makes itself
 PAGE_HEADER, PAGE_BITS = 0x630, 0x28  # of a page of the collector's: how long its header is, and where in it the bits of its cells are (gc.hpp)
@@ -360,6 +362,9 @@ class Unit(Front):
             return
         if op == UNBOX and c & 1 == 0 and self.k.at(self.f.code[pc + 1]) == K_BOOL and self.get(b) in [K_ANY, K_BOOL]:
             self.regs[a] = K_BOOL
+            return
+        if op == UNBOX and c & 1 == 0 and self.k.at(self.f.code[pc + 1]) in [K_INT, K_FLOAT] and self.get(b) == K_ANY:
+            self.regs[a] = K_SMALL if self.k.at(self.f.code[pc + 1]) == K_INT else K_FLOAT
             return
         if op == UNBOX and c & 1 == 0 and self.is_tuple(self.k.at(self.f.code[pc + 1])) and (self.get(b) == K_ANY or self.get(b) == self.k.at(self.f.code[pc + 1])):
             self.set(a, self.k.at(self.f.code[pc + 1]))
@@ -620,6 +625,10 @@ class Unit(Front):
         if op == DYN and what == D_INT and self.get(b) == K_FLOAT:
             self.env[a] = self.quickly(pc, Q_TO_INT, [self.have(b)], K_INT)
             return
+        if op == DYN and what == D_TRUTH and self.get(b) <= K_NONE:  # (a number, or None, that is known as one)
+            t = self.get(b)
+            self.env[a] = m.number(T_I8, 0) if t == K_NONE else self.have(b) if t == K_BOOL else self.core("fcmp ne", [self.have(b), m.real(T_F64, 0.0)]) if t == K_FLOAT else self.core("set", [self.have(b), m.number(T_I64, 0)])
+            return
         no: list[int] = []
         slow: list[int] = []
         ways: list[int] = []
@@ -657,6 +666,9 @@ class Unit(Front):
                 m.enter([on] if on >= 0 else no, no, 0)
             left, on = m.branch(self.core("not under", [self.core("add", [x, m.number(T_I64, -8)]), m.number(T_I64, 0xFFFFFFFFFFF8)]), -1, no, -1, no)
             slow.append(left)
+            m.enter([on] if on >= 0 else no, no, 0)
+            far, on = m.branch(self.core("none of", [x, y]), -1, [m.number(T_I8, 1 if what == D_IS else 0)], -1, no)  # (one object is itself, whatever it is)
+            ways.append(far)
             m.enter([on] if on >= 0 else no, no, 0)
             self.known_class(pc, x, slow)
             ways.append(m.go(-1, [same]))
@@ -1085,6 +1097,9 @@ class Unit(Front):
                     t = K_ANY
                 elif op == MOV:
                     t = self.declared(pc, a)
+                    i = self.f.region(pc) if self.f.regions else -1
+                    if i >= 0 and pc >= self.f.regions[i].end:  # (what a body gives)
+                        t = self.k.at(self.f.regions[i].result)
                     if t == UNSET:  # (a temporary: whoever reads that)
                         return self.wants_any(pc)
                 elif op == INTO:
@@ -1148,7 +1163,8 @@ class Unit(Front):
                 raise Refused("a text or a search that may ask an object")
         elif op == DGET or op == DSET or op == DIN:
             d = self.type_of(c if op == DIN else self.f.code[pc] >> 8 & 255 if op == DSET else b)
-            if d[0] != im.DICT or not self.simple(d[1]):
+            # (of one that was just made the key's own type tells it)
+            if d[0] != im.DICT or not self.simple(d[1]) and not (d[1] < 0 and self.get(c if op == DGET else b) in [K_SMALL, K_INT, K_STR]):
                 raise Refused("a dict whose keys are objects")
         elif op == CALLN:
             name = self.image.natives[self.f.code[pc + 1]]
@@ -1222,16 +1238,26 @@ class Unit(Front):
             bodies = self.bodies(pcs[-1])
             for to in self.ends(pcs[-1]):
                 if self.body[to]:
-                    k = self.reach(to, self.for_case(to, was) if to in bodies else after)
+                    there = self.for_case(to, was) if to in bodies else after
+                    if not there:
+                        continue
+                    k = self.reach(to, there)
                     if k >= 0:
                         todo.append((to, k))
 
     def for_case(self, to: int, regs: list[int]) -> list[int]:
-        """What the registers hold where the body for the objects of one class begins."""
+        """What the registers hold where the body for the objects of one class begins; []: it takes an argument as something else."""
         into = self.f.regions[self.f.region(to)]
         out = list(regs)
         for i in range(len(into.params)):
             r = into.shift + i
+            if into.boxed and i:  # (dynamic code's call: what the function takes has to be what is there, or an Any)
+                want, have = self.k.at(into.params[i]), out[r]
+                if want == K_ANY and self.image.types[into.params[i]] == T_ANY and (have <= K_ANY and have not in [UNSET, K_CLASH] or have >= 0 and self.k.mir[have] == self.k.ref):
+                    out[r] = K_ANY
+                elif not (want <= K_INT and have <= K_INT or want == have and want in [K_FLOAT, K_BOOL] or have > K_ANY and self.is_below(self.k.all[have], self.k.all[want])) or have in [UNSET, K_CLASH]:
+                    return []
+                continue
             if into.params[i] >= 0 and (i == 0 or out[r] == K_OBJECT and self.k.mir[self.k.at(into.params[i])] == self.k.ref):
                 out[r] = self.k.at(into.params[i])
         return out
@@ -1337,7 +1363,18 @@ class Unit(Front):
 
     # ---- ways out
 
+    def in_function(self, pc: int) -> int:
+        """Where the VM is at a pc behind a body, where its result is made an Any: at the return, which does that there."""
+        i = self.f.region(pc) if self.f.regions else -1
+        if i < 0 or pc < self.f.regions[i].end:
+            return pc
+        for p in range(self.f.regions[i].start, self.f.regions[i].end):
+            if self.at[p] >= 0 and self.f.code[p] & 255 == JMP and self.jump(p) == pc:
+                return p
+        raise Refused("a way out behind a body")
+
     def leaves(self, pc: int, kinds: list[int], counts: bool) -> Way:
+        pc = self.in_function(pc)
         w = Way(pc, self.b.block([]), list(self.env), list(kinds), counts)
         self.out.append(w)
         return w
@@ -1467,6 +1504,10 @@ class Unit(Front):
                 self.env[a] = self.core("none of", [x, self.b.number(T_I64, 7)])
             else:
                 self.env[a] = self.have(b)
+            return
+        if op == UNBOX and self.get(b) == K_ANY and self.regs_after[a] in [K_SMALL, K_FLOAT]:
+            self.fails()
+            self.env[a] = self.tested("py::any::try_int" if self.regs_after[a] == K_SMALL else "py::any::try_float", [self.have(b)])[0]
             return
         if op == UNBOX and self.is_tuple(self.regs_after[a]):  # (the VM makes it of the Anys)
             self.hand_over(pc)
@@ -2651,6 +2692,8 @@ class Unit(Front):
         slow.append(left)
         m.enter([on], no, 0)
         key = self.core("load word", [x])
+        if pc in self.f.cases:
+            self.told_by_type(pc, key, b)
         if not method:
             left, on = m.branch(self.core("is set", [key, self.core("word of", [self.place(FN_TYPE)])]), -1, no, -1, no)
             slow.append(left)
@@ -2695,6 +2738,36 @@ class Unit(Front):
         places = [self.offset(self.file, 8 * window), self.offset(self.frame, FRAME * (len(self.open_at(pc)) + 1))]
         out = self.runtime("@", [unit] + places + args, [T_I64, T_PTR, T_PTR] + [T_I64] * len(args), [T_I64, T_I64])
         self.after_call(pc, a, window, BOXRET, out, K_ANY, absent)
+
+    def told_by_type(self, pc: int, key: int, b: int) -> None:
+        """A method that dynamic code calls by its name: to its body, where the object is of one of the classes that were guessed."""
+        m = self.b
+        no: list[int] = []
+        ways: list[int] = []
+        other, on = m.branch(self.core("is set", [self.core("load word", [self.place(EPOCH)]), self.core("word of", [self.need(EPOCH_NOW, 0)])]), -1, no, -1, no)
+        ways.append(other)
+        m.enter([on] if on >= 0 else no, no, 0)
+        after, env = self.regs_after, self.env
+        for number, i in self.f.cases[pc]:
+            into = self.f.regions[i]
+            there = self.for_case(into.start, self.regs)
+            if not there:
+                continue
+            other, on = m.branch(self.core("is set", [key, self.core("word of", [self.need(METHOD_TYPE, (number << 20) + into.function)])]), -1, no, -1, no)
+            m.enter([on] if on >= 0 else no, no, 0)
+            self.env = list(env)
+            for k in range(len(into.params)):
+                r = b + k
+                if k == 0:
+                    self.env[r] = self.core("ref of", [env[r]]) if self.get(r) == K_ANY else env[r]
+                elif there[r] == K_ANY:
+                    self.env[r] = self.stored(r, K_ANY) if self.get(r) != K_NONE else m.number(T_I64, 0)
+            self.regs_after = there
+            self.go(into.start)
+            self.regs_after, self.env = after, env
+            m.enter([other] if other >= 0 else no, no, 0)
+        ways.append(m.go(-1, no))
+        m.enter([e for e in ways if e >= 0], no, 0)
 
     def behind(self, pc: int, a: int, out: int, window: int) -> None:
         """From here on a guard of this instruction leaves behind it, with an Any as its result: what it did is not done twice. `window`: the
@@ -2879,7 +2952,7 @@ class Unit(Front):
             self.core("store word in vm", [self.core("word of", [self.place(WORD + (inner << 20) + x.call + 2 - base)]), self.offset(fp, 8)])
             fp = self.offset(fp, FRAME)
             words = [(0, self.core("word of", [self.place(FUNCTION + x.function)])), (16, self.core("word of", [self.offset(self.file, 8 * x.shift)]))]
-            words += [(24, m.number(T_I64, x.shift - shift)), (32, m.number(T_I64, 0)), (40, m.number(T_I64, 0))]
+            words += [(24, m.number(T_I64, x.into - shift | (BOXRET if x.boxed else 0))), (32, m.number(T_I64, 0)), (40, m.number(T_I64, 0))]
             for at, value in words:
                 self.core("store word in vm", [value, self.offset(fp, at)])
             inner, base, shift = x.function, x.start, x.shift
@@ -3461,6 +3534,10 @@ class Session:
         self.form_ = 0
         self.small = False  # neither a loop nor a call in it: the VM's own code does as well
         self.recorded: list[int] = []
+        self.laid: dict[tuple[int, str, int], Func] = {}  # what a unit was made of last: with the bodies in it
+        self.avoided: dict[tuple[int, str, int], list[str]] = {}  # ... the functions that do not go in there: the unit was always left in them
+        self.laid_types: dict[tuple[int, str, int], list[list[int]]] = {}  # ... and the types there
+        self.learnt: dict[tuple[int, str], dict[int, int]] = {}  # by function: by its own pc, what was met there, in whichever unit
 
     def open(self, data: bytes, signatures: str) -> int:
         image = read_image(data)
@@ -3542,7 +3619,7 @@ class Session:
         known = self.types(number, f)[0]
         return known[: len(f.params)] if known else [UNSET] * len(f.params)
 
-    def with_bodies(self, number: int, func: Func, head: int) -> Func:
+    def with_bodies(self, number: int, func: Func, head: int, avoided: list[str] | None = None) -> Func:
         """With the bodies of short functions in place of the loop's calls."""
         whole = head < 0
         inliner = self.inliners[number]
@@ -3554,7 +3631,7 @@ class Session:
         for pc in range(head, len(func.code)):
             if code.at[pc] >= 0 and code.jump(pc) == head:
                 last = pc
-        sites = [pc for pc in range(head, last) if code.at[pc] >= 0 and func.code[pc] & 255 in [CALL, CALLV]]
+        sites = [pc for pc in range(head, last) if code.at[pc] >= 0 and inliner.calls(func, pc)]
         if not sites:
             return func
         # (the types of what may go in, for its methods' calls)
@@ -3576,13 +3653,67 @@ class Session:
             c.decode()
             places = sites if name == func.name else list(range(len(f.code)))
             for pc in places:
-                if c.at[pc] >= 0 and f.code[pc] & 255 in [CALL, CALLV]:
+                if c.at[pc] >= 0 and f.code[pc] & 255 == DYN and inliner.calls(f, pc) and known:
+                    todo += [x for _, x in inliner.by_name(f, pc, known[pc])]
+                elif c.at[pc] >= 0 and f.code[pc] & 255 in [CALL, CALLV]:
                     to = inliner.callee(f, pc, known)
                     todo.append(to)
                     if not to and known and known[pc] and known[pc][f.code[pc] >> 8 & 255] >= 0:
                         todo += [x for _, x in inliner.told_apart(kinds.all[known[pc][f.code[pc] >> 8 & 255]], f.code[pc + 1])]
-        out = inliner.put(func, sites, types)
+        out = inliner.put(func, sites, types, [] if avoided is None else avoided)
         return out if out.regions else func
+
+    def layout(self, number: int, name: str, head: int) -> Func:
+        """A function with the bodies that go in: the same each time, as pcs in it are given back."""
+        key = (number, name, head)
+        if key not in self.laid:
+            self.laid[key] = self.with_bodies(number, self.images[number].image.functions[name], head, self.avoided.get(key, []))
+        return self.laid[key]
+
+    def avoids(self, number: int, name: str, head: int, words: dict[int, int]) -> dict[int, int]:
+        """The unit was left for good at an instruction of a body that went in: that function stays a call from now on. What was met in the bodies is
+        kept by their functions; here only what is the unit's own stays, as the others have new places."""
+        func = self.layout(number, name, head)
+        at = [w & (1 << 40) - 1 for w in words if w >= 0 and w >> 40 == AVOID >> 40]
+        self.shared(number, name, head, {w: words[w] for w in words if w >> 40 != AVOID >> 40})
+        key = (number, name, head)
+        for pc in at:
+            i = func.region(pc) if func.regions else -1
+            if i >= 0:
+                self.avoided[key] = self.avoided.get(key, []) + [func.regions[i].name]
+        self.laid.pop(key)
+        self.laid_types.pop(key, None)
+        length = len(self.images[number].image.functions[name].code)
+        return {w: words[w] for w in words if w < 0 or w >> 40 != AVOID >> 40 and w & (1 << 40) - 1 < length}
+
+    def shared(self, number: int, name: str, head: int, words: dict[int, int]) -> dict[int, int]:
+        """What was met at the places of this unit (`words`, by its pcs) is kept by the function that each is in; and what is known of these
+        functions from other units is given with it."""
+        func = self.layout(number, name, head)
+        for at in words:
+            pc, how = at & (1 << 40) - 1, at >> 40
+            if at < 0 or how & 32:  # (NO_MORE; an index that was negative is this unit's matter)
+                continue
+            i = func.region(pc) if func.regions else -1
+            if i >= 0 and pc >= func.regions[i].end:
+                continue
+            of = (number, func.regions[i].name if i >= 0 else name)
+            own = at - (func.regions[i].start if i >= 0 else 0)
+            if of not in self.learnt:
+                self.learnt[of] = {}
+            have = self.learnt[of]
+            none = 0 if how & 16 else 4096
+            # (a place that met something else once stays one of which nothing is known)
+            have[own] = none if own in have and (have[own] == none or how & 16 and have[own] != words[at]) else words[at]
+        out = dict(words)
+        places = [(name, 0)] + [(x.name, x.start) for x in func.regions]
+        for of_name, start in places:
+            some = self.learnt.get((number, of_name))
+            if some is not None:
+                for own in some:
+                    if own + start not in out:
+                        out[own + start] = some[own]
+        return out
 
     def unit(self, number: int, name: str, head: int, held: list[int], fail: int, every: int, versions: int, lose: bool, layout: int, seen: dict[int, int], bodies: bool) -> list[Flat]:
         kinds = self.images[number]
@@ -3591,10 +3722,13 @@ class Session:
             self.said = "many registers"
             return []
         if bodies:
-            func = self.with_bodies(number, func, head)
+            func = self.layout(number, name, head)
             if not func.regions:
                 return []
-        known = self.types(number, func)
+        key = (number, name, head)
+        if func.regions and key not in self.laid_types:
+            self.laid_types[key] = self.types(number, func)
+        known = self.laid_types[key] if func.regions else self.types(number, func)
         self.said = ""
         if not known[max(head, 0)]:
             self.said = "nothing leads there"
@@ -3668,6 +3802,10 @@ class Session:
         refused_by_code = False
         unit = anys = 0
         words = {seen[i]: seen[i + 1] for i in range(0, len(seen), 2)}
+        if self.images[number].image.functions[name].nregs <= MOST:
+            if any([w >= 0 and w >> 40 == AVOID >> 40 for w in words]):
+                words = self.avoids(number, name, head, words)
+            words = self.shared(number, name, head, words)
         # (first with the bodies of what is called; blocks of several versions may make a loop with two ways in)
         for bodies, versions in [(True, VERSIONS), (True, 1), (False, VERSIONS), (False, 1)]:
             if versions == 1 and not refused_by_code:

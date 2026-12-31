@@ -11,6 +11,7 @@ from __future__ import annotations
 from snkpy import image as im
 from snkpy.front import R_A, R_AB, R_ABC, R_AC, R_B, R_BC, R_CHECK, R_FROM_A, R_FROM_B, R_NEWEXC, R_NONE, R_SLICE, READS, WRITES
 from snkpy.image import Func, Image, Region
+from snkpy.flow import T_ANY
 from snkpy.kinds import *
 from snkpy.opcodes import *
 
@@ -51,6 +52,8 @@ class Inliner:
         self.lengths: dict[str, int] = {}  # of functions that can go in, if they are short; -1: it cannot
         self.under_way: dict[str, bool] = {}
         self.below: dict[str, list[str]] = {}  # the classes that derive from one directly
+        self.made: dict[str, bool] = {}  # those that the image's code makes objects of
+        self.named: dict[str, list[tuple[str, str]]] = {}  # by a method's name: the classes that have one, each with its function
 
     def methods(self, t: list[int], slot: int) -> list[tuple[str, str]]:
         """The classes that an object of type t can be of, each with the function that a call by this slot leads to."""
@@ -89,14 +92,83 @@ class Inliner:
 
     def told_apart(self, t: list[int], slot: int) -> list[tuple[int, str]]:
         """The few classes, by their numbers, that a method's call tells apart itself, each with its function; [] if they are many."""
-        some = [(c, f) for c, f in self.methods(t, slot) if not self.raises(f)]
-        if not 2 <= len(some) <= MOST_CLASSES or any([c not in self.image.classrefs or f not in self.image.functions for c, f in some]):
+        some = [(c, f) for c, f in self.methods(t, slot) if self.is_made(c) and not self.raises(f)]
+        if not 1 <= len(some) <= MOST_CLASSES or any([c not in self.image.classrefs or f not in self.image.functions for c, f in some]):
             return []
         return [(self.image.classrefs.index(c), f) for c, f in some]
+
+    def is_made(self, name: str) -> bool:
+        """Whether the image makes objects of a class: one that is only derived from needs no test."""
+        if not self.made:
+            for f in self.image.functions:
+                code = Code(self.image.functions[f])
+                code.decode()
+                for pc in range(len(code.f.code)):
+                    if code.at[pc] >= 0 and code.f.code[pc] & 255 == NEW:
+                        self.made[self.image.classrefs[code.f.code[pc] >> 16]] = True
+        return name in self.made
+
+    def by_name(self, func: Func, pc: int, known: list[int]) -> list[tuple[int, str]]:
+        """The few classes that may be meant where dynamic code calls a method by its name, each with its function: a guess, which the VM looks at when it
+        puts the code in place (mir.inc, mir_made)."""
+        none: list[tuple[int, str]] = []
+        _, _, b, c = func.code[pc] & 255, 0, func.code[pc] >> 16 & 255, func.code[pc] >> 24
+        name = str(self.image.constants[(func.code[pc + 1] >> 8) - 1])
+        if "/" in name or not known or known[b] < 0:
+            return none
+        if not self.named:
+            for k in self.image.classes:
+                for f in self.image.classes[k].vtable:
+                    last = f.rsplit(".", 1)[-1]
+                    if last not in self.named:
+                        self.named[last] = []
+                    self.named[last].append((k, f))
+        t = self.k.all[known[b]]
+        if t[0] == im.OPT:
+            t = self.image.types[t[1]]
+        top = self.image.classrefs[t[1]] if t[0] == im.CLASS and t[1] < len(self.image.classrefs) else ""
+        if not top and known[b] != K_ANY:
+            return none
+        out: list[tuple[int, str]] = []
+        for k, f in self.named.get(name, []):
+            if not self.is_made(k) or top and not self.derives(k, top):
+                continue
+            if k not in self.image.classrefs or f not in self.image.functions or len(self.image.functions[f].params) != c or len(out) == MOST_CLASSES:
+                return none
+            p = self.image.functions[f].params[0]
+            of = self.image.types[p] if p >= 0 else [-1]
+            if of[0] != im.CLASS or not self.derives(k, self.image.classrefs[of[1]]) or not self.gives_any(self.image.functions[f].result):
+                return none
+            out.append((self.image.classrefs.index(k), f))
+        return out
+
+    def gives_any(self, t: int) -> bool:
+        """Whether a result of this type is an Any's by a look at it."""
+        of = self.image.types[t] if t >= 0 else [-1]
+        if of[0] == im.OPT:
+            of = self.image.types[of[1]]
+            return of[0] in [im.CLASS, im.STR] and self.k.mir[self.k.at(t)] == self.k.ref
+        return of in [[im.NONE], [im.INT], [im.FLOAT], [im.BOOL], T_ANY] or of[0] in [im.CLASS, im.STR] and self.k.mir[self.k.at(t)] == self.k.ref
+
+    def derives(self, name: str, top: str) -> bool:
+        for _ in range(100):
+            if name == top:
+                return True
+            if name not in self.image.classes:
+                return False
+            name = self.image.classes[name].base
+        return False
+
+    def calls(self, func: Func, pc: int) -> bool:
+        """Whether an instruction is a call whose function's body may go in."""
+        op = func.code[pc] & 255
+        return op in [CALL, CALLV] or op == DYN and func.code[pc + 1] & 255 == 36  # (a method, by its name)
 
     def callee(self, func: Func, pc: int, known: list[list[int]]) -> str:
         """The function that a call leads to, if that is known; `known`: the registers' types before each instruction."""
         w = func.code[pc]
+        if w & 255 == DYN:
+            return ""
         if w & 255 == CALL:
             return self.image.funcrefs[func.code[pc + 1]]
         if not known or not known[pc]:
@@ -156,16 +228,20 @@ class Inliner:
     def cases(self, func: Func, pc: int, known: list[list[int]], types: dict[str, list[list[int]]], shift: int) -> list[tuple[int, str]]:
         """The classes, by their numbers, whose methods go in at a call, each for its objects."""
         out: list[tuple[int, str]] = []
-        if func.code[pc] & 255 != CALLV or not known or not known[pc] or known[pc][func.code[pc] >> 8 & 255] < 0:
+        if not known or not known[pc]:
             return out
-        t = self.k.all[known[pc][func.code[pc] >> 8 & 255]]
-        some = self.told_apart(t, func.code[pc + 1])
+        if func.code[pc] & 255 == DYN:
+            some = self.by_name(func, pc, known[pc])
+        elif func.code[pc] & 255 != CALLV or known[pc][func.code[pc] >> 8 & 255] < 0:
+            return out
+        else:
+            some = self.told_apart(self.k.all[known[pc][func.code[pc] >> 8 & 255]], func.code[pc + 1])
         total = 0
         first = self.image.functions[some[0][1]] if some else func
         for number, name in some:
             f = self.image.functions[name]
             n = self.length(name, types)
-            if n < 0 or n > LONGEST_CASE or total + n > CASES or f.params[1:] != first.params[1:] or f.result != first.result or f.params[0] < 0 or shift + f.nregs > self.most:
+            if n < 0 or n > LONGEST_CASE or total + n > CASES or func.code[pc] & 255 == CALLV and (f.params[1:] != first.params[1:] or f.result != first.result) or f.params[0] < 0 or shift + f.nregs > self.most:
                 continue
             if name not in [x for _, x in out]:
                 total += n
@@ -179,8 +255,9 @@ class Inliner:
         n = sum([len(code.block(s)) for s in code.starts if not self.ends_in_raise(code, s)])
         return not func.handlers and n <= ITSELF and 0 < len([pc for pc in sites if self.callee(func, pc, types) == func.name]) <= 3
 
-    def put(self, func: Func, sites: list[int], types: dict[str, list[list[int]]]) -> Func:
-        """The function with bodies in place of these calls, where they can go in; `types`: of every function that is asked for."""
+    def put(self, func: Func, sites: list[int], types: dict[str, list[list[int]]], avoided: list[str]) -> Func:
+        """The function with bodies in place of these calls, where they can go in; `types`: of every function that is asked for; `avoided`: those that
+        stay calls."""
         out = Func(func.name, func.nregs, func.params, func.result, list(func.code), func.lines, func.handlers, func.declared)
         out.yields = func.yields
         todo = [(pc, -1) for pc in reversed(sites)]
@@ -198,20 +275,21 @@ class Inliner:
                 opened.append(out.regions[up].name)
                 up = out.regions[up].parent
             if not name and inside.name in types and depth <= DEEPEST:
-                base = out.code[pc] >> 8 & 255
+                named = out.code[pc] & 255 == DYN
+                base = out.code[pc] >> (16 if named else 8) & 255
                 bodies: dict[str, int] = {}
                 for number, to in self.cases(inside, own, types[inside.name], types, base):
                     # (not a function within itself: each time it would bring the others again)
-                    if to in opened or len(out.code) - len(func.code) > MOST_WORDS:
+                    if to in opened or to in avoided or len(out.code) - len(func.code) > MOST_WORDS:
                         continue
                     if to not in bodies:
                         bodies[to] = len(out.regions)
-                        self.region(out, pc, parent, self.image.functions[to], base, True)
+                        self.region(out, pc, parent, self.image.functions[to], base, True, named)
                         todo += self.calls_in(out, bodies[to])
                     if pc not in out.cases:
                         out.cases[pc] = []
                     out.cases[pc].append((number, bodies[to]))
-            if not name or not 0 <= self.length(name, types) <= LONGEST and not (itself and parent < 0 and name == func.name):
+            if not name or name in avoided or not 0 <= self.length(name, types) <= LONGEST and not (itself and parent < 0 and name == func.name):
                 continue
             f = self.image.functions[name]
             shift = out.code[pc] >> 8 & 255
@@ -228,12 +306,14 @@ class Inliner:
         calls: list[tuple[int, int]] = []
         for s in code.starts:
             if not self.ends_in_raise(code, s):
-                calls += [(out.regions[here].start + p, here) for p in code.block(s) if code.f.code[p] & 255 in [CALL, CALLV]]
+                calls += [(out.regions[here].start + p, here) for p in code.block(s) if self.calls(code.f, p)]
         calls.reverse()
         return calls
 
-    def region(self, out: Func, pc: int, parent: int, f: Func, shift: int, case: bool = False) -> None:
-        """`case`: the call stays, for the objects of other classes."""
+    def region(self, out: Func, pc: int, parent: int, f: Func, shift: int, case: bool = False, named: bool = False) -> None:
+        """`case`: the call stays, for the objects of other classes. `named`: it is dynamic code's, which wants an Any."""
+        into = out.code[pc] >> 8 & 255
+        number = named and self.image.types[f.result] in [[im.INT], [im.FLOAT], [im.BOOL]]
         start = len(out.code)
         back = pc + 2
         slot = out.code[pc + 1] if out.code[pc] & 255 == CALLV else -1
@@ -250,8 +330,11 @@ class Inliner:
                 op, a, _, _ = code.parts(p)
                 if op == RET or op == RET0:
                     at = n + len(stubs)
-                    stubs.append(MOV | shift << 8 | (shift + a) << 16 if op == RET else LOADNIL | shift << 8)
-                    stubs.append(jump_to(start + at + 1, back))
+                    if op == RET and number:
+                        stubs += [BOX | into << 8 | (shift + a) << 16, f.result]
+                    else:
+                        stubs.append(MOV | into << 8 | (shift + a) << 16 if op == RET else LOADNIL | into << 8)
+                    stubs.append(jump_to(start + n + len(stubs), back))
                     words[p] = jump_to(p, at)
                 else:
                     words[p] = moved(words[p], shift)
@@ -260,7 +343,7 @@ class Inliner:
             out.code[pc + 1] = start
         out.code += words + stubs
         out.nregs = max(out.nregs, shift + f.nregs)
-        out.regions.append(Region(start, start + n, f.name, self.image.places[f.name], parent, pc, shift, f.nregs, f.params, f.result, f.declared, start + n + len(stubs), slot))
+        out.regions.append(Region(start, start + n, f.name, self.image.places[f.name], parent, pc, shift, f.nregs, f.params, f.result, f.declared, start + n + len(stubs), slot, into, named))
 
 
 def jump_to(pc: int, to: int) -> int:

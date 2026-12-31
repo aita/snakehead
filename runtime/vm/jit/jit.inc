@@ -67,10 +67,10 @@ struct MirLoop : Loop {
     const Func* fn = nullptr;
     std::uint32_t pc = 0;
     bool asked = false;
-    int tries = 0, learns = 0, turned = 0, waits = 0;
+    int tries = 0, learns = 0, turned = 0, waits = 0, avoided = 0;
     std::int64_t last = 0;            // where the code was left last by a guard: a pc, or -1 - pc before an instruction it does not have
     std::uint32_t at = 0, size = 0;   // the code's place in the cache
-    std::int64_t seen[16] = {};       // Anys' words that the code met, at the pcs `recorded`
+    std::int64_t seen[28] = {};       // Anys' words that the code met, at the pcs `recorded`
     std::unordered_map<std::int64_t, std::unique_ptr<Cell>> cells;   // by pc, of the code at hand: the types an UNBOX met
     std::vector<std::int64_t> recorded, known;   // (`known`: a pc and the word that was met there, of the codes before)
 };
