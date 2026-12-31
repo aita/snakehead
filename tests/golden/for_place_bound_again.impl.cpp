@@ -110,7 +110,7 @@ Int local()
     Int t = 0;
     {
         auto held = xs;
-        for (Node* x : held) {  SNK_GC_WITH(t, held, x); SNK_POLL(45);
+        for (Node* x : held) {  SNK_GC_WITH(xs, t, held, x); SNK_POLL(45);
             xs = list<Node*>{py::init(py::make<Node>(), 5)};
             py::replace(t, py::own::add<1>(t * 1000, x->v));
         }
@@ -135,7 +135,7 @@ Int numbered()
     std::int64_t count54_16 = 0;
     {
         auto held = xs;
-        for (Node* counted54_16 : held) {  SNK_GC_WITH(t, held, counted54_16); SNK_POLL(54);
+        for (Node* counted54_16 : held) {  SNK_GC_WITH(xs, t, held, counted54_16); SNK_POLL(54);
             auto held_2 = std::pair<Int, Node*>{count54_16, counted54_16};
             auto& [i, x] = held_2;
             count54_16 += 1;

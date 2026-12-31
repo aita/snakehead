@@ -106,7 +106,8 @@ Int lambda_closure_0::operator()(Int x)
 // L24: def mx(xs: list[int], fs: list[float], ss: list[str]) -> None:
 void mx(list<Int> xs, list<double> fs, list<str> ss)
 {
-    SNK_DEF("mx", 24, void);  SNK_ROOTS(xs, fs, ss, (Int) max_of_comp_2, (str) print_arg1);
+    SNK_DEF("mx", 24, void);
+    SNK_ROOTS(xs, fs, ss, (Int) max_of_comp, (Int) max_of_comp_2, (str) print_arg1);
 
     for (std::int64_t k = 0; k < 8; ) {  SNK_GC_POLL(25);
         const std::int64_t k_end_1 = py::range_block_end(k, 8, 1);
@@ -135,21 +136,21 @@ void mx(list<Int> xs, list<double> fs, list<str> ss)
                     py::print(tmp_6);  SNK_CHECK(31);
                 } else if (k == 5) {
                     // L32: print(max([x for x in xs if x > 100]))
-                    Int max_of_comp = 0;
+                    Int max_of_comp = 0;  SNK_KEEP(max_of_comp);
                     bool seen_of_comp = false;
                     for (Int x : xs) {  SNK_POLL(32);
                         if (x > 100) {
                             if (!seen_of_comp) {
-                                max_of_comp = x;
+                                max_of_comp = x;  SNK_KEEP(max_of_comp);
                                 seen_of_comp = true;
                             } else if (max_of_comp < x) {
-                                max_of_comp = x;
+                                max_of_comp = x;  SNK_KEEP(max_of_comp);
                             }
                         }
                     }
                     if (!seen_of_comp) {
                         Int tmp_7 = py::list_max(list<Int>());  SNK_CHECK(32);
-                        max_of_comp = tmp_7;
+                        max_of_comp = tmp_7;  SNK_KEEP(max_of_comp);
                     }
                     py::print(max_of_comp);  SNK_CHECK(32);
                 } else if (k == 6) {

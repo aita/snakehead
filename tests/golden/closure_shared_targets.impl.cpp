@@ -121,7 +121,7 @@ fn<str()> loop_pairs(list<std::pair<str, Int>> pairs)
     py::Cell<Int>* n = py::make<py::Cell<Int>>();
     fn<str()> last = lambda_closure_2{};
     // L24: for name, n in pairs:
-    for (auto held : pairs) {  SNK_GC_WITH(pairs, name, n, held);
+    for (auto held : pairs) {  SNK_GC_WITH(pairs, name, n, last, held);
         auto& [name_value, n_value] = held;  SNK_POLL(24);
         name->value = py::stored<str>(name, name_value);
         n->value = py::stored<Int>(n, n_value);

@@ -271,7 +271,7 @@ void t(Int k)
 // std_ints_past_size.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((Int) i_1);
 
     ::snk::re::snk_h_init();
 
@@ -285,7 +285,7 @@ void snk_h_top()
             // L55: if i != 15:
             //          print(i, end=" ")
             //          t(i)
-            Int i_1 = std_ints_past_size::i;
+            Int i_1 = std_ints_past_size::i;  SNK_KEEP(i_1);
             if (i_1 != 15) {  SNK_GC();
                 // L56: print(i, end=" ")
                 Int i_2 = std_ints_past_size::i;

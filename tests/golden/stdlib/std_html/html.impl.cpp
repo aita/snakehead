@@ -134,7 +134,7 @@ str unescape(str s)
 {
     SNK_LIB_FRAME(str);
     SNK_ROOTS_IN(py::ctx(), s, (list<str>) out_, (Int) done, (Int) at, (Int) start, (Int) end,
-            (str) text, (Int) digits);
+            (str) text, (Int) digits, (Int) num);
 
     if (!s.contains("&")) {
         return s;
@@ -156,7 +156,7 @@ str unescape(str s)
             // L159: num, end = _digits(s, digits, base)
             std::pair<Int, Int> values_1 = html::_digits(s, digits, py::small(base));
                     SNK_CHECK(159);
-            Int num = values_1.first;
+            Int num = values_1.first;  SNK_KEEP(num);
             end = values_1.second;  SNK_KEEP(end);
             if (end == digits) {
                 end = start;  SNK_KEEP(end);

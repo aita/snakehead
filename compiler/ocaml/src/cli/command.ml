@@ -289,7 +289,7 @@ let guarded ~file f = guarded_explaining ~explain:false ~file f
 (* -- the commands of files ---------------------------------------------------------------- *)
 
 (* snakehead annotate FILE...: type inference over each program, and the hints it filled written into its modules *)
-let annotate o =
+let annotate o : unit =
   Semantic.Const_params.off := true;
   Semantic.Typed_loops.enabled := false;
   if o.files = [] then wrong ~cmd:"annotate" "it needs a FILE";
@@ -338,13 +338,13 @@ let fmt o =
 
 (* snakehead symbolize PROG.js [REPORT]: for a report printed where `snakehead run` did not run the program (node
    directly, a browser, a host embedding it) *)
-let merge_pgo o =
+let merge_pgo o : unit =
   guarded ~file:"" @@ fun () ->
   if o.files = [] then wrong ~cmd:"merge-pgo" "it needs a FILE";
   Vm_cmd.merge_pgo ~out:o.out o.files;
   exit 0
 
-let symbolize o =
+let symbolize o : unit =
   guarded ~file:"" @@ fun () ->
   let prog, report = match o.files with
     | [ prog ] -> (prog, None)
@@ -364,7 +364,7 @@ let project_here o = match o.project with
   | None -> Option.map Semantic.Project.read (Semantic.Project.find_for (Filename.concat (Sys.getcwd ()) "x.py"))
 
 (* snakehead stubgen [FILE.snkstub ...] *)
-let stubgen o =
+let stubgen o : unit =
   guarded ~file:"(stub)" @@ fun () ->
   (match List.find_opt (fun f -> not (Filename.check_suffix f ".snkstub")) o.files with
    | Some f -> failwith (f ^ " is no .snkstub file")
@@ -383,7 +383,7 @@ let stubgen o =
 let use_shvm o = Option.iter (fun p -> Unix.putenv "SNAKEHEAD_SHVM" p) o.shvm
 
 (* snakehead repl [FILE [-- ARGS]] *)
-let repl o =
+let repl o : unit =
   let file = match o.files with [] -> None | _ -> Some (one_file ~cmd:"repl" o) in
   if file = None && o.args <> [] then wrong ~cmd:"repl" "arguments after -- are a FILE's";
   guarded ~file:(Option.value file ~default:"repl") @@ fun () ->
@@ -408,7 +408,7 @@ let repl o =
 
 (* snakehead prebuild: what run, test and repl build when they first need it (docs/design/check-cache.md, 5, adds the
    project's packages) *)
-let prebuild o =
+let prebuild o : unit =
   guarded ~file:"" @@ fun () ->
   if o.files <> [] then wrong ~cmd:"prebuild" "it takes no FILE";
   let project = Option.value (project_here o) ~default:Semantic.Project.empty in

@@ -85,8 +85,7 @@ void rename(list<Named*> xs, Int turn)
 // L39: def churn() -> int:
 Int churn()
 {
-    SNK_DEF("churn", 39, Int);
-    SNK_ROOTS((list<list<str>>) comp, (list<str>) comp_2, (list<list<str>>) junk);
+    SNK_DEF("churn", 39, Int);  SNK_ROOTS((list<list<str>>) comp, (list<str>) comp_2);
 
     ::snk::gc::collect(2);  SNK_CHECK(40);
     list<list<str>> comp;  SNK_KEEP(comp);
@@ -100,7 +99,7 @@ Int churn()
             comp.append(comp_2);  SNK_DROP(comp_2);
         }
     }
-    list<list<str>> junk = comp;  SNK_KEEP(junk);
+    list<list<str>> junk = comp;
     return py::len(junk);
 }
 

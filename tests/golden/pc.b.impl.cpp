@@ -24,7 +24,7 @@ constexpr const char* snk_file_ = "pc/b.py";
 // L7: def load() -> int:
 Int load()
 {
-    SNK_DEF("load", 7, Int);  SNK_ROOTS((Int) LIMIT);
+    SNK_DEF("load", 7, Int);
 
     ::snk::pc::a::snk_h_init();  SNK_CHECK(8);
     if (::snk::pc::a::snk_h_at <= 4) {
@@ -45,7 +45,7 @@ Int load()
                 8);
     }
     Int read8 = ::snk::pc::a::LIMIT;
-    Int LIMIT = read8;  SNK_KEEP(LIMIT);
+    Int LIMIT = read8;
     return LIMIT;
 }
 

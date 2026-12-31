@@ -100,7 +100,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::shadow::ErasedWide) held, (Int) k_item_1, (ValueError*) nest_1, (Int) k_2,
             (Int) k_3, (Int) snk_u, (str) tmp_2, (Int) snk_u_1, (str) tmp_4,
-            (py::shadow::ErasedWide) held_2, (Int) k_item_2, (str) tmp_5, (str) tmp_6);
+            (py::shadow::ErasedWide) held_2, (Int) k_item_2, (Int) w_1, (str) tmp_5, (str) tmp_6);
 
     {
         auto&& held = list<Int>{10, 150, 400, 900, 1300};  SNK_KEEP(held);
@@ -159,7 +159,7 @@ void snk_h_top()
                         //          print(len(repr(nest(k))))
                         //      else:
                         //          print(len(repr(nd(k))))
-                        Int w_1 = exception_text_deep::w;
+                        Int w_1 = exception_text_deep::w;  SNK_KEEP(w_1);
                         if (w_1 == 0) {
                             // L33: print(len(repr(nest(k))))
                             Int k_5 = exception_text_deep::k;

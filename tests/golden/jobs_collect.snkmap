@@ -9,21 +9,21 @@ file jobs_collect.impl.cpp jobs_collect.py
 33 9 self.name = f"n{v}"
 f 28 35 7 __init__
 38 12 def work(n: int) -> int:
-44 13 t = 0
-48 14 for i in range(n):
-60 15 t += len([i, i + 1, i + 2])
-63 16 t += N(i).v % 2
-72 15 t += len([i, i + 1, i + 2])
-74 16 t += N(i).v % 2
-80 17 return t
-f 39 81 12 work
-84 20 def main() -> None:
-88 21 keep = [N(i) for i in range(200)]
-102 22 with InterpreterPoolExecutor(2) as ex:
-106 23 fs = [ex.submit(work, 20000) for _ in range(3)]
-115 24 rs = [f.result() for f in fs]
-l 105 123
-124 22 with InterpreterPoolExecutor(2) as ex:
-l 124 125
-127 25 print(rs, sum(k.v for k in keep), keep[7].name, all(k.name == f"n{k.v}" for k in keep))
-f 85 146 20 main
+45 13 t = 0
+49 14 for i in range(n):
+62 15 t += len([i, i + 1, i + 2])
+65 16 t += N(i).v % 2
+74 15 t += len([i, i + 1, i + 2])
+76 16 t += N(i).v % 2
+82 17 return t
+f 39 83 12 work
+86 20 def main() -> None:
+90 21 keep = [N(i) for i in range(200)]
+104 22 with InterpreterPoolExecutor(2) as ex:
+108 23 fs = [ex.submit(work, 20000) for _ in range(3)]
+117 24 rs = [f.result() for f in fs]
+l 107 125
+126 22 with InterpreterPoolExecutor(2) as ex:
+l 126 127
+129 25 print(rs, sum(k.v for k in keep), keep[7].name, all(k.name == f"n{k.v}" for k in keep))
+f 87 148 20 main
