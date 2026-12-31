@@ -161,12 +161,15 @@ let interface_cstdint (i : Cppgen.Cpp.file) text =
    (COMPILER.md "Build speed", S2, B4b). An import cycle's modules always move them, since
    another member's class a method uses may be defined after its own. [program]: [file]'s program,
    checked and analysed already (read back from its JSON, Hirjson.Read). *)
+(* What is built is the register VM's own library (Std_library): its unit of entries, by the root module's name *)
+let vm_library : (string -> string) option ref = ref None
+
 let generate ?program ?(loadable = false) ?(project = Semantic.Project.empty) ?(modules = false) ?(header_hosts = false) ?(split_members = true) file : generated =
   let p = match program with
     | Some (p : Hir.program) when List.exists (fun (m : Hir.module_) -> List.mem m.mod_name [ "importlib"; "_snakehead_path" ]) p.modules ->
       failwith "a program that loads modules (importlib.import_module) is compiled from its source: its HIR does not say what its modules export"
     | Some p -> p
-    | None -> if loadable then Exports.load_module ~project file else Exports.load ~project file in
+    | None -> if loadable && !vm_library = None then Exports.load_module ~project file else Exports.load ~project file in
   check_cycle_reads ();
   ignore (Opt.run p);
   Syntax.Timing.phase "field ranges" (fun () ->
@@ -1353,6 +1356,7 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
     if project.load_native = Some true && loadable = None && not loads then
       failwith "load_native=True in snakehead.build is of a program that loads modules (importlib.import_module)";
     if loadable = None then Option.iter (write_if_changed (Filename.concat dir (prog_name ^ ".exports"))) (Given_out.text ());
+    let vm_flags = if !vm_library <> None then Std_library.flags @ [ "-I" ^ Filename.concat runtime "vm" ] else vm_flags in
     Toolchain.vm_flags := (if loads || loadable <> None then vm_flags else []);
     (* what the program and a compiled module that it loads must have the same of (of the flags without those that the module has beside) *)
     (* (the runner of the program's tests loads its own files alone) *)
@@ -1364,7 +1368,7 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
       | None -> g
       | Some name ->
         Toolchain.vm_flags := vm_flags @ Loadable.flags;
-        { g with main_cpp = Some (Loadable.entry ~name ~key:native_key ~root:g.root_name ~sources:(Hashtbl.fold (fun _ (_, file, path) all ->
+        { g with register_cpp = None; main_cpp = Some (match !vm_library with Some unit -> unit g.root_name | None -> Loadable.entry ~name ~key:native_key ~root:g.root_name ~sources:(Hashtbl.fold (fun _ (_, file, path) all ->
             if Semantic.Front.in_loaded path then (file, Syntax.Parse.read_file path) :: all else all) Semantic.Log_calls.places [])) } in
     if !Syntax.Threads.on then begin
       (match t.kind with
@@ -1663,6 +1667,8 @@ and build_form (t : Toolchain.t) ?loadable ?(project = Semantic.Project.empty) ?
        C library's calls reach through this; it does not start in a browser (docs/design/files.md) *)
     let logs_to_file = lazy (List.exists (fun (n, t) -> n <> Semantic.Log_calls.log_module && contains t (Semantic.Log_calls.log_module ^ "::File"))
         (g.cppms @ g.impls @ List.concat_map (fun (n, h, c) -> (n, h) :: Option.to_list (Option.map (fun c -> (n, c)) c)) g.headers)) in
+    (* (the VM's own library takes the C++ library's functions from the VM, which may have it linked in: on such a machine there may be none) *)
+    let libraries = libraries @ (if !vm_library <> None && loadable <> None then [ "-nostdlib++"; "-static-libgcc" ] else []) in
     let libraries = libraries @ (if !Semantic.Ffi.web && (Semantic.Ffi.std_files () <> [] || Lazy.force logs_to_file) then [ "-sNODERAWFS=1" ] else []) in
     (* the looked-up functions, pulled from a static archive of the project's libraries when one
        defines them (Toolchain.link ~undefined) *)

@@ -1,6 +1,6 @@
 (* SPDX-License-Identifier: MIT *)
 (* What a program gives the modules that it loads while it runs, as a file: APP.exports (docs/design/check-cache.md, 8). `build` and `vm` write
-   it beside a program with build(register=[...]) that loads modules, and `vm --module --against APP.exports` reads it, to find in the
+   it beside a program with build(register=[...]) that loads modules, and `build --lib --vm --against APP.exports` reads it, to find in the
    module what would be an error when it runs: a name that is not there, a call with other arguments than the function takes, a constant of a
    type that the parameter never takes. The image is the same with it and without it: nothing is compiled by what the file says, which may
    come from anywhere.

@@ -98,7 +98,7 @@ and cls = {
   cname : string;
   cloc : loc;
   cbuiltin : bool;  (** BaseException, Exception *)
-  chost : string option;  (** a host class (from a stub): its C++ name *)
+  mutable chost : string option;  (** a host class (from a stub): its C++ name; or one of the standard library's in the VM's own library (Vmgen.Std_so) *)
   mutable base : cls option;
   mutable dataclass : bool;
   mutable frozen : bool;
@@ -235,7 +235,7 @@ and meth = {
   mnoalloc : loc option;  (** claimed @noalloc (SPEC.md 4.5) *)
   mnoraise : loc option;  (** claimed @noraise (SPEC.md 4.5) *)
   mutable munsafe : unsafe option;  (** why it may allocate (the @noalloc claim) *)
-  mhost : extern option;
+  mutable mhost : extern option;
       (** a host class's method (from a stub): its C++ name (Class::name) and @allocates, called
           through snakehead::host_call, or host_method_virtual (specification 5.2 B17, B18) *)
   mutable mmono : (ty list * meth) list;
@@ -289,7 +289,7 @@ and func = {
   generator : ty option;  (** the element type of a generator *)
   mutable raises : cls list;
   mutable fails : bool;
-  extern : extern option;  (** a host function *)
+  mutable extern : extern option;  (** a host function *)
   noalloc : loc option;  (** claimed @noalloc (SPEC.md 4.5) *)
   noraise : loc option;  (** claimed @noraise (SPEC.md 4.5) *)
   mutable unsafe : unsafe option;  (** why it may allocate (the @noalloc claim) *)
