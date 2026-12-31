@@ -1,6 +1,9 @@
+# SPDX-License-Identifier: MIT
+# snakehead: dynamic
 """An __init__ of a class whose objects may lack fields, called with dynamic values: vars() gives the
 fields in the order in which they were first set."""
 from dataclasses import dataclass, field
+from typing import Any
 
 
 @dataclass
@@ -11,8 +14,8 @@ class Point:
 
 
 class Some(Point):
-    def __init__(self, go, x):
-        self.s = 1
+    def __init__(self, go: Any, x: Any) -> None:
+        self.s: Any = 1
         if go:
             super().__init__(x)
 
