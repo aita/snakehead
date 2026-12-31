@@ -68,7 +68,7 @@ class Emitter:
             for n in f.insts[b]:
                 sh = f.shapes.all[f.shape[n]]
                 if sh.kind == CALL and len(sh.args) > 6:
-                    out = max(out, max([0] + [-w for w in convention(f.shapes, sh.args)]))
+                    out = max(out, max([0] + [-w for w in convention(f.shapes, sh.args[1:] if sh.inst.callee[0] == "@" else sh.args)]))
         self.frame = 8 * (out + a.slots)
         if (self.frame + 8 * len(self.saved)) % 16 == 0:
             self.frame += 8  # (a call finds the stack at a multiple of 16)
@@ -578,13 +578,24 @@ class Emitter:
         f = self.f
         args = f.args[n]
         moves = Moves()
-        where = convention(self.shapes, sh.args)
+        if sh.inst.callee[0] == "!":  # (it takes one word, in rax, and leaves every other register as it was)
+            moves.add(RAX, self.source(args[0]), False)
+            self.moves(moves)
+            asm.symbol(R11, sh.inst.callee[1:])
+            asm.call_register(R11)
+            return
+        there = 1 if sh.inst.callee[0] == "@" else 0  # (the first argument is the function's address)
+        where = convention(self.shapes, sh.args[there:])
         for i in range(len(where)):
-            moves.add(where[i], self.source(args[i]), self.shapes.floats[sh.args[i]])
+            moves.add(where[i], self.source(args[there + i]), self.shapes.floats[sh.args[there + i]])
+        if there:
+            moves.add(RAX, self.source(args[0]), False)
         self.moves(moves)
         label = self.known.get(sh.inst.callee, -1)
         if label >= 0:
             asm.call(label)
+        elif there:
+            asm.call_register(RAX)
         elif sh.inst.callee[0] == "*":  # (the word at an address says where the function is)
             asm.symbol(RAX, sh.inst.callee[1:])
             asm.byte(0xFF)

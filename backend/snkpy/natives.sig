@@ -194,7 +194,7 @@ format_bool                bs>s       allocates raises
 format_float               fs>s       allocates raises
 format_int                 is>s       allocates raises
 format_str                 ss>s       allocates raises
-free_var                   bsb>n
+free_var                   bsb>n   raises
 gen.check_sent             ..>n
 gen.copy                   ..>r
 hash                       ..>i

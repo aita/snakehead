@@ -10,7 +10,7 @@ It is the guarded form of `front.py` for the instructions of one loop, and diffe
   loop is left, at an instruction that is not taken (ALLOWED), and at a loop's head where the VM wants a safe point.
 
 **It calls nothing and makes no object**, so the collector does nothing while it runs: a reference is stored as any word is, and code that
-stores one is only entered while the collector does not mark (`begin`).
+stores one tells the collector while that marks (`shade`).
 
 **A whole function is a unit too** (docs/design/mir-functions.md): `fn(registers, frame, arguments) -> result, status`. Units call each other so;
 what the registers and the frame would be are places where nothing is written until one is left. Then each writes its own, the innermost first.
@@ -58,10 +58,10 @@ for number in [DLEN, DGET, DSET, DIN, LIN, ISINST, POWI, POWF, FDIVF, MODF, PARS
 
 FLOAT_READERS = [*range(ADDF, DIVF + 1), *range(EQF, GEF + 1), *range(JFEQF, JFGEF + 1), NEGF, ABSF, POWF, FDIVF, MODF, F2I, LSETF, LAPPENDF]
 # the VM's variables that the code reads and writes, in the order in which the VM gives their addresses
-for number in [CALL, RET, RET0]:
+for number in [CALL, CALLV, RET, RET0]:
     ALLOWED[number] = True
-PLACES = ["vm.interrupt", "vm.to_step", "vm.fails", "vm.count", "vm.marking", "vm.words", "vm.last", "vm.nframes", "vm.frame_last", "vm.regs_end", "vm.regs_used", "vm.do", "vm.do_apart", "vm.unit_last", "vm.left", "vm.loop", "vm.unbox"]
-INTERRUPT, TO_STEP, FAILS, COUNT, MARKING, WORDS, LAST, NFRAMES, FRAME_LAST, REGS_END, REGS_USED, DO, DO_APART, UNIT_LAST, LEFT, THIS, UNBOXES = range(17)
+PLACES = ["vm.interrupt", "vm.to_step", "vm.fails", "vm.count", "vm.marking", "vm.words", "vm.last", "vm.nframes", "vm.frame_last", "vm.regs_end", "vm.regs_used", "vm.do", "vm.do_apart", "vm.unit_last", "vm.left", "vm.loop", "vm.unbox", "vm.shade", "vm.eqt", "vm.str"]
+INTERRUPT, TO_STEP, FAILS, COUNT, MARKING, WORDS, LAST, NFRAMES, FRAME_LAST, REGS_END, REGS_USED, DO, DO_APART, UNIT_LAST, LEFT, THIS, UNBOXES, SHADE, EQUAL, TEXT = range(20)
 SEEN = 32  # and up: the slots for the words of Anys
 GLOBAL = 100  # and up: the slots of the image's globals
 CONSTANT = 1 << 20  # and up: those of its constants
@@ -91,7 +91,7 @@ class Way:
         self.raises = False  # an exception is on its way
         self.asks = False  # ... for which it might be enough to know what was recorded
         self.status = -1  # it leaves from a call at `pc`, whose function was left: what that said
-        self.absent = -1  # it leaves before a call of this function (by its place), which has no unit
+        self.absent = -1  # it leaves before a call of this function (its record's address), which has no unit
 
 
 class Unit(Front):
@@ -117,7 +117,8 @@ class Unit(Front):
         self.int = K_SMALL
         self.header = layout & 0xFFFF
         self.set_slot = layout >> 16 & 0xFFFF
-        self.vtable = layout >> 32
+        self.vtable = layout >> 32 & 0xFFFF
+        self.unit_at = layout >> 48  # where a function's record has its unit; its form is 16 bytes further
         self.frame = -1  # the VM's, of the function
         self.seen_words = seen
         self.recorded: list[int] = []  # the pcs whose words are recorded
@@ -156,6 +157,8 @@ class Unit(Front):
                                 self.twins[pc] = []
                             self.twins[pc].append((r, q))
             w = self.writes(pc)
+            if self.f.code[pc] & 255 in [CALL, CALLV]:  # (what is behind the arguments is the other function's)
+                groups = [[r for r in g if r < w] for g in groups]
             if w >= 0:
                 op, a, b, _ = self.parts(pc)
                 if op != MOV or a != b:
@@ -251,7 +254,7 @@ class Unit(Front):
             if self.numbers(self.get(b), self.get(c)) and not self.f.code[pc + 1] >> 30 & 1:
                 return
             t = self.f.code[pc + 1] & 0x3FFFFFFF
-            if not self.simple(t) and not (self.image.types[t][0] == im.OPT and self.simple(self.image.types[t][1])):
+            if not self.simple(t) and not (self.image.types[t][0] == im.OPT and self.simple(self.image.types[t][1])) and not self.asks_eqt(pc):
                 raise Refused("whether two objects are equal")
         elif HELPED[op]:
             self.helped(pc)
@@ -267,9 +270,13 @@ class Unit(Front):
         elif op == CALL:
             self.form(self.callee(pc))
             super().step(pc)
+        elif op == CALLV:
+            f = self.called_by(pc)
+            self.form(f)
+            self.set(a, self.k.at(f.result))
         else:
             super().step(pc)
-        if (op in [CALL, LGET, GETF, GETFC, TGET, GETG, DGET] or op == DYN2 and self.dynamic_op(pc) == D_ITEM) and self.regs[a] == K_ANY and pc in self.seen_words:
+        if (op in [CALL, CALLV, LGET, GETF, GETFC, TGET, GETG, DGET] or op == DYN2 and self.dynamic_op(pc) == D_ITEM) and self.regs[a] == K_ANY and pc in self.seen_words:
             held = self.inside(self.seen_words[pc])[0]
             self.regs[a] = K_SMALL if held == K_INT else held
             return
@@ -301,10 +308,39 @@ class Unit(Front):
             raise Refused(f"a call of {f.name}, which takes None alone")
         return out
 
+    def asks_eqt(self, pc: int) -> bool:
+        """Whether it is an EQT that runs code of the program for some objects, which the VM sees when it is asked (mir_eqt)."""
+        t = self.image.types[self.f.code[pc + 1] & 0x3FFFFFFF]
+        if t[0] == im.OPT:
+            t = self.image.types[t[1]]
+        return t[0] in [im.CLASS, 13, 18, 21]
+
     def opens(self, pc: int) -> bool:
         """Whether it is an UNBOX of an Any to an object, which its type says."""
         _, _, b, c = self.parts(pc)
         return self.get(b) == K_ANY and (c & 1 == 1 or self.type_in(pc) in [im.LIST, im.STR])
+
+    def called_by(self, pc: int) -> Func:
+        """The function that a call names; of a method the one that the object's declared class has, whose like is called."""
+        if self.f.code[pc] & 255 == CALL:
+            return self.callee(pc)
+        t = self.type_of(self.f.code[pc] >> 8 & 255)
+        name = method_of(self.image, t, self.f.code[pc + 1])
+        if name not in self.image.functions:
+            raise Refused("a method that is not known")
+        return self.image.functions[name]
+
+    def form_number(self, f: Func) -> int:
+        """How a unit takes its arguments and gives its result, as one number: two units with the same can stand for each other."""
+        out = 1
+        for t in [*self.form(f), self.k.at(f.result)]:
+            kind = 0 if t <= K_INT else 1 if t == K_FLOAT else 2 if t == K_BOOL else 3 if t == K_NONE else 4 if t == K_ANY else 5
+            if kind == 5 and self.k.mir[t] != self.k.ref:
+                kind = 0  # (an Enum's member)
+            out = out * 6 + kind
+            if out >= 1 << 58:
+                raise Refused("many arguments")
+        return out
 
     def passed(self, t: int) -> int:
         """MIR's type of an argument or a result: a float, a truth value, or a word."""
@@ -361,6 +397,9 @@ class Unit(Front):
                     t = self.k.at(self.f.regions[self.f.region(self.jump(pc))].params[r - a])
                 elif op == CALL:
                     t = self.k.at(self.callee(pc).params[r - a])
+                elif op == CALLV and r > a and self.known[pc] and self.known[pc][a] >= 0:
+                    name = method_of(self.image, self.k.all[self.known[pc][a]], word)
+                    t = self.k.at(self.image.functions[name].params[r - a]) if name in self.image.functions else UNSET
                 elif op == RET:
                     t = self.result
                 elif op in [SETF, SETFS] and c == r and a != r and self.known[pc]:
@@ -535,7 +574,7 @@ class Unit(Front):
     def core_shape(self, name: str) -> int:
         kit = self.kit
         i64 = kit.types[T_I64]
-        if name in ["add", "and", "mul"]:
+        if name in ["add", "and", "mul", "shl", "xor", "sub"]:
             return kit.simple(name, i64, [T_I64, T_I64], [T_I64])
         if name == "above":
             return kit.simple("icmp", i64, [T_I64, T_I64], [T_I8], "ugt")
@@ -590,7 +629,7 @@ class Unit(Front):
             self.go(self.jump(pc))
         elif op == DYNTO:
             self.env[a] = self.env[b]
-        elif op == CALL:
+        elif op == CALL or op == CALLV:
             self.call_unit(pc)
         elif op == UNBOX and self.opens(pc):
             self.open_any(pc)
@@ -643,6 +682,7 @@ class Unit(Front):
             if op == SETFS:
                 self.guard(self.unset(p, b))
             self.put_word(x, self.mir(t), self.offset(p, self.header + 8 * b), "field")
+            self.shade(c, x)
         elif op == SETG:
             t = self.k.at(self.image.globals[n][1])
             self.put_word(self.stored(a, t), self.mir(t), self.place(GLOBAL + n), "global")
@@ -654,6 +694,7 @@ class Unit(Front):
             xs = self.words_list(a) if op == LSET else self.read(a, self.k.ref)
             x = self.stored(c, self.item_type(op, LSETI))
             self.op(f"py::list::set<{self.item_word(op, LSETI)}>", [xs, self.item(xs, self.read(b, self.k.int)), x])
+            self.shade(c, x)
         elif op == LAPPEND or LAPPENDI <= op <= LAPPENDR:
             xs = self.words_list(a) if op == LAPPEND else self.read(a, self.k.ref)
             x = self.stored(b, self.item_type(op, LAPPENDI))
@@ -667,8 +708,23 @@ class Unit(Front):
             if full >= 0:
                 self.b.enter([full], none, 0)
                 self.op(f"py::list::append<{self.item_word(op, LAPPENDI)}>", [xs, x])
+                self.shade(b, x)
                 ways.append(self.b.go(-1, []))
             self.b.enter([e for e in ways if e >= 0], none, 0)
+        elif op == EQS or op == NES or op == EQT and self.asks_eqt(pc):
+            self.fails()  # (with what the registers hold before)
+            m = self.b
+            no: list[int] = []
+            slow: list[int] = []
+            done = self.compared_texts(pc, slow, op == NES or op == EQT and self.f.code[pc + 1] >> 31 == 1)
+            m.enter(slow, no, 0)
+            said = self.by_vm(pc, EQUAL)
+            if op == EQT:
+                self.guard(self.core("none of", [said, m.number(T_I64, 2)]))
+                self.raises_if(pc, said)
+            self.dirty |= 1 << a
+            done.append(m.go(-1, [self.loaded_from(pc, self.offset(self.file, 8 * a), K_BOOL, K_BOOL, "vm")]))
+            self.env[a] = m.enter([e for e in done if e >= 0], [T_I8], 1)[0]
         elif HELPED[op] or op == EQT:
             self.do(pc)
             if WRITES[op]:
@@ -677,6 +733,37 @@ class Unit(Front):
         else:
             return False
         return True
+
+    def compared_texts(self, pc: int, slow: list[int], turned: bool) -> list[int]:
+        """Two strs of at most 8 bytes, or of different lengths: the ways on with the answer. `slow` gets the ways for all else."""
+        m = self.b
+        _, _, b, c = self.parts(pc)
+        no: list[int] = []
+        words: list[int] = []
+        for r in [b, c]:
+            x = self.as_word(r)
+            words.append(x)
+            if self.get(r) != K_STR:
+                far, on = m.branch(self.core("not under", [self.core("add", [x, m.number(T_I64, -8)]), m.number(T_I64, 0xFFFFFFFFFFF8)]), -1, no, -1, no)
+                slow.append(far)
+                m.enter([on] if on >= 0 else [], no, 0)
+                if m.here < 0:
+                    return []
+                far, on = m.branch(self.core("is set", [self.core("load word", [x]), self.core("word of", [self.place(TEXT)])]), -1, no, -1, no)
+                slow.append(far)
+                m.enter([on], no, 0)
+        x, y = words
+        size = self.core("shl", [self.core("load word", [self.offset(x, 8)]), m.number(T_I64, 2)])
+        other = self.core("shl", [self.core("load word", [self.offset(y, 8)]), m.number(T_I64, 2)])
+        differ, on = m.branch(self.core("is set", [size, other]), -1, [m.number(T_I8, 1 if turned else 0)], -1, no)
+        m.enter([on], no, 0)
+        far, on = m.branch(self.core("not under", [self.core("add", [size, m.number(T_I64, -4)]), m.number(T_I64, 32)]), -1, no, -1, no)
+        slow.append(far)
+        m.enter([on], no, 0)
+        # (the text is the fourth word on, with room for a whole word)
+        apart = self.core("xor", [self.core("load word", [self.offset(x, 24)]), self.core("load word", [self.offset(y, 24)])])
+        apart = self.core("shl", [apart, self.core("sub", [m.number(T_I64, 64), self.core("add", [size, size])])])
+        return [differ, m.go(-1, [self.core("is set" if turned else "none of", [apart, m.number(T_I64, 0)])])]
 
     def open_any(self, pc: int) -> None:
         """The object itself, if its type is the one that was met here first; else the VM looks."""
@@ -724,22 +811,33 @@ class Unit(Front):
         """A call of another function's unit, or of this one's."""
         m = self.b
         a = self.f.code[pc] >> 8 & 255
-        f = self.callee(pc)
+        f = self.called_by(pc)
         form = self.form(f)
         self.calls = True
         types = [T_PTR, T_PTR] + [self.passed(t) for t in form]
         args = [self.nothing_of(self.passed(form[i])) if self.get(a + i) == K_NONE else self.stored(a + i, form[i]) for i in range(len(form))]
-        number = self.image.places[f.name]
-        itself = self.whole and f.name == self.f.name
-        if not itself:
-            way = self.leaves(pc, self.regs, False)
-            way.absent = number
-            _, on = m.branch(self.core("none of", [self.core("load word", [self.place(UNIT + number)]), m.number(T_I64, 0)]), way.block, [], -1, [])
-            m.enter([on] if on >= 0 else [], [], 0)
+        method = self.f.code[pc] & 255 == CALLV
+        itself = self.whole and f.name == self.f.name and not method
+        name = m.name
+        unit = -1
+        if method:
+            table = self.core("load ptr in fixed", [self.offset(self.core("load ptr in fixed", [self.have(a)]), self.vtable)])
+            to = self.core("load ptr in fixed", [self.offset(table, 8 * self.f.code[pc + 1])])
+            unit = self.core("load word", [self.offset(to, self.unit_at)])
+            self.leaves_absent(pc, unit, to)
+            self.guard(self.core("is set", [self.core("load word", [self.offset(to, self.unit_at + 16)]), m.number(T_I64, self.form_number(f))]))
+            name = "@"
+        elif not itself:
+            number = self.image.places[f.name]
+            name = f"*vm {UNIT + number}"
+            self.leaves_absent(pc, self.core("load word", [self.place(UNIT + number)]), self.place(FUNCTION + number))
         result = self.k.at(f.result)
         gives = [T_I64] if result == K_NONE else [self.passed(result), T_I64]
         places = [self.offset(self.file, 8 * a), self.offset(self.frame, FRAME * (len(self.open_at(pc)) + 1))]
-        out = self.runtime(m.name if itself else f"*vm {UNIT + number}", places + args, types, gives)
+        if method:
+            out = self.runtime(name, [unit] + places + args, [T_I64] + types, gives)
+        else:
+            out = self.runtime(name, places + args, types, gives)
         # (its registers are from a on, and what it left there is its own)
         way = self.leaves(pc, self.regs, False)
         for r in range(a, len(way.env)):
@@ -755,6 +853,13 @@ class Unit(Front):
             self.env[a] = self.recorded_as(pc, out, self.regs_after[a])
         else:
             self.env[a] = out
+
+    def leaves_absent(self, pc: int, unit: int, function: int) -> None:
+        """Leaves before a call, if the function has no unit."""
+        way = self.leaves(pc, self.regs, False)
+        way.absent = function
+        _, on = self.b.branch(self.core("none of", [unit, self.b.number(T_I64, 0)]), way.block, [], -1, [])
+        self.b.enter([on] if on >= 0 else [], [], 0)
 
     def item_word(self, op: int, first: int) -> str:
         return self.word(op - first) if op >= first else "any"
@@ -784,6 +889,8 @@ class Unit(Front):
 
     def loaded_from(self, pc: int, at: int, t: int, gives: int, where: str) -> int:
         """The word at an address, which holds a value of type t."""
+        if t == K_NONE:  # (a name that is None alone)
+            return -1
         m = self.mir(t)
         if m == T_I8:
             return self.core("set", [self.core("load word in " + where, [at]), self.b.number(T_I64, 0)])
@@ -819,18 +926,24 @@ class Unit(Front):
             x = self.core("select", [x, self.b.number(T_I64, 2), self.b.number(T_I64, 0)])
         self.core(f"store {'word' if m == T_I8 else self.word_of(m)} in {where}", [x, at])
 
-    def keeps(self) -> bool:
-        """Whether the loop stores what may be a reference: a large int is one too."""
-        for s in self.starts:
-            if self.body[s]:
-                for pc in self.block(s):
-                    op = self.f.code[pc] & 255
-                    if op in [SETF, SETFS, LSET, LAPPEND, LSETI, LSETR, LAPPENDI, LAPPENDR]:
-                        return True
-        return False
+    def shade(self, r: int, x: int) -> None:
+        """What register r holds was stored into an object, as x: told to the collector while it marks, if it may be a reference (a large int
+        is one too)."""
+        if self.get(r) in [K_SMALL, K_FLOAT, K_BOOL, K_NONE]:
+            return
+        m = self.b
+        no: list[int] = []
+        marks, on = m.branch(self.core("load byte", [self.place(MARKING)]), -1, no, -1, no)
+        m.enter([marks], no, 0)
+        self.runtime(f"!vm {SHADE}", [x], [T_I64], [], ["writes(vm)"])
+        m.enter([m.go(-1, no), on], no, 0)
 
-    def do(self, pc: int) -> None:
-        """The VM does the instruction, from its own registers, which get what it reads."""
+    def by_vm(self, pc: int, which: int) -> int:
+        """What a function of the VM's says to the instruction, whose registers get what it reads."""
+        self.hand_over(pc)
+        return self.runtime(f"vm {which}", self.where(pc), [T_PTR, T_PTR, T_PTR], [T_I64], ["raises", "writes(vm)"])
+
+    def hand_over(self, pc: int) -> None:
         m = self.b
         some = self.masks[pc]
         for r in range(self.f.nregs):
@@ -841,6 +954,10 @@ class Unit(Front):
                 else:
                     self.write(self.have(r), self.regs[r], self.known[pc][r], at)
         self.dirty |= some
+
+    def do(self, pc: int) -> None:
+        """The VM does the instruction, from its own registers, which get what it reads."""
+        self.hand_over(pc)
         args = self.where(pc)
         op = self.f.code[pc] & 255
         # (what is another object's stays as it was, but for a list that gets an item; a native is one whose effects are known)
@@ -946,12 +1063,8 @@ class Unit(Front):
         self.pc = self.entry
         if self.f.regions:
             self.room()
-        if any([self.f.code[pc] & 255 == CALL for s in self.starts if self.body[s] for pc in self.block(s)]):
+        if any([self.f.code[pc] & 255 in [CALL, CALLV] for s in self.starts if self.body[s] for pc in self.block(s)]):
             self.limit()
-        if self.keeps():
-            way = self.leaves(self.pc, self.regs, False)
-            _, on = self.b.branch(self.core("load byte", [self.place(MARKING)]), way.block, [], -1, [])
-            self.b.enter([on] if on >= 0 else [], [], 0)
         for r in range(len(first)):
             t = first[r]
             if t == UNSET:
@@ -981,16 +1094,12 @@ class Unit(Front):
         deepest = max([0] + [len(self.open_at(x.start)) for x in self.f.regions])
         way = self.leaves(0, self.regs, False)
         ask = [self.core("load byte", [self.place(INTERRUPT)]), -1, -1]
-        if self.keeps():
-            ask.append(-1)
         for k in range(len(ask)):
             if k == 1:
                 ask[k] = self.core("not below", [self.core("load word", [self.place(TO_STEP)]), m.number(T_I64, 0)])
             elif k == 2:
                 last = self.core("word of", [self.offset(self.frame, FRAME * deepest)])
                 ask[k] = self.core("not under", [last, self.core("load word", [self.place(UNIT_LAST)])])
-            elif k == 3:
-                ask[k] = self.core("load byte", [self.place(MARKING)])
             _, on = m.branch(ask[k], way.block, [], -1, [])
             m.enter([on] if on >= 0 else [], [], 0)
         self.failed = self.leaves(0, self.regs, True)
@@ -1108,8 +1217,8 @@ class Unit(Front):
         for w in self.out:
             m.start(w.block)
             args = [m.find(x) for x in w.env if x >= 0]
-            if w.status >= 0:
-                args.append(m.find(w.status))
+            if w.status >= 0 or w.absent >= 0:
+                args.append(m.find(w.status if w.status >= 0 else w.absent))
             m.inst(self.kit.unreachable, args)
             m.here = -1
         reduce_params(m)
@@ -1125,8 +1234,10 @@ class Unit(Front):
             self.failed = None
             if self.stop[pc]:
                 # (it counts as a guard does: code that is left all the time is slower than none)
-                way = self.leaves(pc, self.regs, True)
-                way.asks = True
+                # (but for one that is about to raise: that is seldom, and slow anyway)
+                raises = self.f.code[pcs[-1]] & 255 in [RAISE, RERAISE, HALT]
+                way = self.leaves(pc, self.regs, not raises)
+                way.asks = not raises
                 self.b.go(way.block, [])
                 return
             was = list(self.regs)
@@ -1181,8 +1292,8 @@ class Unit(Front):
                 at = self.core("ptradd", [self.file, m.number(T_I64, 8 * r)])
                 self.write(x, w.kinds[r], plain[r], at)
             for r, q in self.twins.get(at_pc, []):
-                if w.status >= 0 and w.kinds[q] == UNSET:
-                    continue  # (the result's)
+                if w.status >= 0 and max(r, q) >= (self.f.code[w.pc] >> 8 & 255):
+                    continue  # (the other function's)
                 written |= 1 << r
                 at = self.core("ptradd", [self.file, m.number(T_I64, 8 * r)])
                 if w.env[q] >= 0:
@@ -1190,15 +1301,18 @@ class Unit(Front):
                 elif w.kinds[q] == K_NONE:
                     self.core("store word in vm", [m.number(T_I64, 0), at])
             if self.whole or w.status >= 0 or w.absent >= 0:
-                self.last_words(w, written, held[-1] if w.status >= 0 else -1)
+                self.last_words(w, written, held[-1] if w.status >= 0 or w.absent >= 0 else -1)
                 continue
             self.clear_window(w)
             m.give([m.number(T_I64, self.write_frames(w) | (1 << 32 if w.raises else 0))])
 
-    def last_words(self, w: Way, written: int, status: int) -> None:
+    def last_words(self, w: Way, written: int, more: int) -> None:
         """The end of a way out of a function, or of a call: the frames, and a call that sees to the rest (mir.inc, mir_left)."""
         m = self.b
+        status = more if w.status >= 0 else -1
         regions = self.open_at(w.pc)
+        if self.whole:  # (whoever called it may not know which function it is)
+            self.core("store word in vm", [self.core("word of", [self.place(FUNCTION + ITSELF)]), self.frame])
         pc = self.write_frames(w)
         inner = self.f.regions[regions[-1]] if regions else None
         frames = len(regions)
@@ -1211,7 +1325,7 @@ class Unit(Front):
             here, base = (inner.function, inner.start) if inner is not None else (ITSELF, 0)
             self.core("store word in vm", [self.core("word of", [self.place(WORD + (here << 20) + self.at[w.pc] - base)]), self.offset(fp, 8)])
             fp = self.offset(fp, FRAME)
-            words = [(0, self.core("word of", [self.place(FUNCTION + self.image.places[self.callee(w.pc).name])])), (16, self.core("word of", [self.offset(self.file, 8 * a)]))]
+            words = [(16, self.core("word of", [self.offset(self.file, 8 * a)]))]
             words += [(24, m.number(T_I64, a - (inner.shift if inner is not None else 0))), (32, m.number(T_I64, 0)), (40, m.number(T_I64, 0))]
             for at, value in words:
                 self.core("store word in vm", [value, self.offset(fp, at)])
@@ -1223,7 +1337,7 @@ class Unit(Front):
         for r in range(first, end):
             if not written >> r & 1:
                 zero |= 1 << r
-        absent = self.place(FUNCTION + w.absent) if w.absent >= 0 else m.number(T_PTR, 0)
+        absent = more if w.absent >= 0 else m.number(T_PTR, 0)
         args = [self.file, m.number(T_I64, zero), m.number(T_I64, end | frames << 32), status, self.place(THIS), absent]
         said = self.runtime(f"vm {LEFT}", args, [T_PTR, T_I64, T_I64, T_I64, T_PTR, T_PTR], [T_I64])
         if not self.whole:
@@ -1266,6 +1380,16 @@ class Unit(Front):
         return f
 
 
+def method_of(image: im.Image, t: list[int], slot: int) -> str:
+    """The function that an object's class, by its type, has in a slot; "" if that is not known."""
+    if t[0] == im.OPT:
+        t = image.types[t[1]]
+    if t[0] != im.CLASS or t[1] >= len(image.classrefs) or image.classrefs[t[1]] not in image.classes:
+        return ""
+    table = image.classes[image.classrefs[t[1]]].vtable
+    return table[slot] if slot < len(table) else ""
+
+
 def never_held() -> list[int]:
     return []
 
@@ -1281,6 +1405,7 @@ class Session:
         self.known: list[dict[str, list[list[int]]]] = []  # by image and function: the registers' types before each instruction
         self.said = ""  # why the last loop was refused
         self.guards = 0
+        self.form_ = 0
         self.small = False  # neither a loop nor a call in it: the VM's own code does as well
         self.recorded: list[int] = []
 
@@ -1392,8 +1517,12 @@ class Session:
         if head < 0:
             forms[func.name] = self.form(number, func)
         for pc in range(len(func.code)):
-            if code.at[pc] >= 0 and func.code[pc] & 255 == CALL:
-                to = kinds.image.funcrefs[func.code[pc + 1]]
+            if code.at[pc] >= 0 and func.code[pc] & 255 in [CALL, CALLV] and known[pc]:
+                a = func.code[pc] >> 8 & 255
+                if func.code[pc] & 255 == CALL:
+                    to = kinds.image.funcrefs[func.code[pc + 1]]
+                else:
+                    to = method_of(kinds.image, kinds.all[known[pc][a]], func.code[pc + 1]) if known[pc][a] >= 0 else ""
                 if to in kinds.image.functions and to not in forms:
                     forms[to] = self.form(number, kinds.image.functions[to])
         for _ in range(FEW):
@@ -1406,6 +1535,7 @@ class Session:
                 f = u.finished()
                 self.guards = u.guards
                 self.recorded = u.recorded
+                self.form_ = u.form_number(func) if head < 0 else 0
                 self.small = not u.calls and not any(u.headed)
                 return [u.way_in(), f] if head < 0 else [f]
             except Refused as e:
@@ -1418,7 +1548,7 @@ class Session:
         return []
 
     def compile(self, number: int, name: str, head: int, held: list[int], fail: int, every: int, registers: int, lose: bool, layout: int, seen: list[int]) -> list[int]:
-        """`head`: -1: the whole function. The guards, where the unit begins (behind the way in from the VM; and 1 << 32: it is small), how many places want an address, each of these and which one (PLACES); then the bytes; then the pcs whose Anys it
+        """`head`: -1: the whole function. The guards, where the unit begins (behind the way in from the VM; and 1 << 32: it is small), the unit's form, how many places want an address, each of these and which one (PLACES); then the bytes; then the pcs whose Anys it
         records, and how many. []: the loop is not taken. `lose`: a test, in which each way out forgets a register. `layout`: see Unit. `seen`:
         pcs, each with the word that was recorded there."""
         code = b""
@@ -1443,7 +1573,7 @@ class Session:
                 refused_by_code = True
         if not code:
             return []
-        out = [self.guards, unit | (1 << 32 if head < 0 and self.small else 0), len(symbols)]
+        out = [self.guards, unit | (1 << 32 if head < 0 and self.small else 0), self.form_, len(symbols)]
         for at, symbol in symbols:
             out += [at, int(symbol[3:]) if symbol.startswith("vm ") else PLACES.index(symbol)]
         for b in code:

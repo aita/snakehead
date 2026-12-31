@@ -143,7 +143,7 @@ class Allocation:
                     self.touch(r + k, at + 1)
                 if r >= 0 and args and f.type[args[0]] == f.type[r]:
                     self.hint[r] = args[0]
-                if sh.kind == CALL and not self.cold[b]:
+                if sh.kind == CALL and not self.cold[b] and sh.inst.callee[0] != "!":
                     calls.append(at)
             some = f.edges[f.insts[b][-1]]
             for e in range(some, some + f.ways_out(b)):

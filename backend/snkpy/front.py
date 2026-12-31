@@ -78,7 +78,7 @@ for code in [DVALUES, DITEMS, TGET, TRUTH, ISINST, F2I, PARSEI, PARSEF, ABSI, AB
     READS[code] = R_B
 for code in [JT, JF, RET, SETG, NOTNONE, RAISE]:
     READS[code] = R_A
-for code in [CALL, CALLN, PRINT, INTO]:
+for code in [CALL, CALLV, CALLN, PRINT, INTO]:
     READS[code] = R_FROM_A
 for code in [NEWLIST, DYN, JOIN, NEWTUP]:
     READS[code] = R_FROM_B
@@ -89,7 +89,7 @@ for code in [DDEL, *range(JFEQI, JFGEF + 1), LAPPEND, *range(LAPPENDI, LAPPENDR 
 for code in [FORLT, FORGT, DSET, LSET, *range(LSETI, LSETR + 1)]:
     READS[code] = R_ABC
 # (what is not translated, and may read more than its fields say: any register, for all that is known here)
-for code in [CALLV, CALLM, CALLF, GEN, YIELD, RESUME, FUNC, BIND, BINDV, RERAISE, ECHO, LFIND, QDYN]:
+for code in [CALLM, CALLF, GEN, YIELD, RESUME, FUNC, BIND, BINDV, RERAISE, ECHO, LFIND, QDYN]:
     READS[code] = R_ANY
 for code in [LGETV, LSETV, LAPPENDV, HALT]:
     READS[code] = R_ANY

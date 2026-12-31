@@ -4,6 +4,7 @@
     python backend/vm/test.py --shvm SHVM --snakehead EXE two       # the two loops, each guard failing in turn
     python backend/vm/test.py ... same      # one object by two names: what was read before a store must not be taken again
     python backend/vm/test.py ... functions # functions that call each other and themselves, left at every depth
+    python backend/vm/test.py ... methods   # methods of several classes, == of all kinds, references stored while the collector marks
     python backend/vm/test.py ... random [--seeds 200] [--first 0]  # random loops over ints and floats
     python backend/vm/test.py ... lose [--seeds 60]                 # an exit without one register must be noticed
     python backend/vm/test.py ... corpus                            # the repository's own programs
@@ -344,6 +345,163 @@ def main() -> None:
             keep.pop(0)
     print(sum([n.total(1) for n in keep if n is not None]))
     print(divides(30, 30))  # (and the traceback)
+
+
+main()
+'''
+
+
+METHODS = '''
+from __future__ import annotations
+
+
+class Shape:
+    def __init__(self, k: int) -> None:
+        self.k = k
+        self.name: str | None = None
+        self.kids: list[Shape] = []
+        self.any: int | str | None = None
+
+    def __eq__(self, o: object) -> bool:
+        if not isinstance(o, Shape):
+            return NotImplemented
+        return self is o
+
+    def __hash__(self) -> int:
+        return 7
+
+    def area(self, d: int, x: float) -> float:
+        return self.k * x + d
+
+    def same(self, o: Shape) -> bool:
+        return self.k == o.k
+
+    def label(self) -> str | None:
+        return self.name
+
+    def grow(self, d: int) -> Shape:
+        c = self.made(d)
+        self.kids.append(c)
+        if d > 0:
+            c.grow(d - 1)
+            self.kids[0] = c.grow(d - 1)
+        c.name = self.name
+        return c
+
+    def made(self, d: int) -> Shape:
+        return Shape(d)
+
+
+class Square(Shape):
+    def area(self, d: int, x: float) -> float:
+        if d <= 0:
+            return x
+        return self.area(d - 1, x * 0.5) + super().area(d, x)
+
+    def made(self, d: int) -> Shape:
+        return Round(d, 0.5) if d % 2 else Square(d)
+
+
+class Round(Shape):
+    def __init__(self, k: int, r: float) -> None:
+        super().__init__(k)
+        self.r = r
+
+    def area(self, d: int, x: float) -> float:
+        if d == 7:
+            raise ValueError("seven " + str(self.k))
+        return self.r * x
+
+    def label(self) -> str | None:
+        return "round" if self.k % 3 else None
+
+    def __eq__(self, o: object) -> bool:
+        if not isinstance(o, Round):
+            return NotImplemented
+        return self.k == o.k
+
+    def __hash__(self) -> int:
+        return self.k
+
+
+def areas(xs: list[Shape], n: int) -> float:
+    s = 0.0
+    for i in range(n):
+        o = xs[i % len(xs)]
+        kept = i
+        s += o.area(i % 9, s * 0.25) + kept
+        if o.same(xs[0]):
+            s -= 1.5
+    return s
+
+
+def count(o: Shape) -> int:
+    n = 1
+    for c in o.kids:
+        n += count(c)
+    return n
+
+
+def texts(o: Shape, words: list[str], w: str | None) -> int:
+    n = 0
+    for x in words:
+        if x == o.label():
+            n += 1
+        if w == x:
+            n += 10
+        if x != w:
+            n += 100
+        if x != "a" and x == words[0]:
+            n += 1000
+        o.any = x if n % 2 else n
+        if o.any == x:
+            n += 10000
+        if o.any == n:
+            n += 100000
+        if o.any is not None and o.any != w:
+            n += 1000000
+    return n
+
+
+def alike(xs: list[Shape], o: Shape | None) -> int:
+    n = 0
+    for x in xs:
+        if x == o:
+            n += 1
+        if o != x:
+            n += 100
+    return n
+
+
+def tried(o: Shape, n: int) -> str:
+    try:
+        return str(o.area(n, 2.0))
+    except ValueError as e:
+        return str(e)
+
+
+def main() -> None:
+    xs: list[Shape] = [Shape(3), Square(4), Shape(5), Square(3)]
+    words = ["a", "", "abcdefgh", "abcdefghi", "abcdefghj", "round", "aé", "a" * 40, "b", "abcdefg", chr(233) * 9]
+    for turn in range(5):
+        print(areas(xs, 40), areas(xs[:1], 8), areas([Square(2), Round(9, 0.5)], 7))
+        for w in ["a", "", None, "abcdefghi", "a" * 39 + "a", "é" * 9, "abcdefgx"]:
+            print([texts(o, words + ["".join(["ab", "cdefgh"])], w) for o in (xs[0], Round(4, 1.0), Round(3, 1.0))], end=" ")
+        print(alike(xs, xs[1]), alike([Round(1, 0.5), Round(2, 1.5), xs[0]], Round(2, 3.0)), alike(xs, None))
+        print([tried(o, n) for o in (Round(5, 1.5), Square(1), Shape(2)) for n in (3, 7)])
+        xs.append(Round(turn, 1.25))
+        root = Square(1)
+        root.name = "n" + str(turn)
+        root.grow(5 + turn)
+        print(count(root), len({c.name for c in root.kids}))
+        if turn == 3:
+            xs.pop()
+            xs.pop()
+    for k in range(12):
+        root = Square(k)
+        root.grow(8)
+        print(count(root), end=" ")
+    print(areas([Square(2), Round(9, 0.5)], 40))  # (and the traceback)
 
 
 main()
@@ -780,7 +938,7 @@ def corpus(t: Runner, d: Path, images: Path | None) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["two", "same", "functions", "random", "lose", "corpus"])
+    ap.add_argument("what", choices=["two", "same", "functions", "methods", "random", "lose", "corpus"])
     ap.add_argument("--shvm", required=True)
     ap.add_argument("--snakehead", required=True)
     ap.add_argument("--seeds", type=int, default=100)
@@ -802,8 +960,8 @@ def main() -> int:
         a.images.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         d = Path(tmp)
-        if a.what in ["two", "same", "functions"]:
-            bad = one_program(t, d, "two", TWO) if a.what == "two" else one_program(t, d, a.what, SAME if a.what == "same" else FUNCTIONS)
+        if a.what in ["two", "same", "functions", "methods"]:
+            bad = one_program(t, d, "two", TWO) if a.what == "two" else one_program(t, d, a.what, {"same": SAME, "functions": FUNCTIONS, "methods": METHODS}[a.what])
         elif a.what == "corpus":
             bad = corpus(t, d, a.images)
         else:

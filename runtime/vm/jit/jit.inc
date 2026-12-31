@@ -1980,7 +1980,7 @@ bool Compiler::run(FnCode* out)
             p.v[H_CELL] = reinterpret_cast<std::uint64_t>(static_cast<Loop*>(&l));
             p.slow = hot;
         };
-        if (pc == 0 && mir_after != 0 && head[0] == 0 && !generator)
+        if (pc == 0 && mir_after != 0 && !generator)   // (where the loop begins at 0 too: what goes round it comes behind this)
             counted_by_mir(whole_pc, ST_WHOLE, ST_WHOLE_HOT);
         first[pc] = static_cast<int>(pieces.size());
         entries[pc].t = static_cast<std::int16_t>(now.any_t());

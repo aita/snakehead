@@ -24,7 +24,7 @@ bool never_marks = false;
 #endif
 struct Mir {
     std::uint32_t after = 0;   // the rounds of a loop in the baseline's code; 0: off
-    long fail = -1, every = 1, regs = 99, lose = 0, only = -1;
+    long fail = -1, every = 1, regs = 99, lose = 0, only = -1, upto = -1;
     bool stats = false, why = false;
     std::uint64_t loops = 0, refused = 0, dropped = 0, learnt = 0, guards = 0, bytes = 0, ns = 0, first = 0, opened = 0;
     std::int64_t count = 0;    // the guards met, in a test that lets some fail
@@ -44,6 +44,107 @@ extern "C" std::int64_t mir_do(Word* R, const std::uint32_t* ip, const Func* f);
 extern "C" std::int64_t mir_unbox(Word* R, const std::uint32_t* ip, const Func* f, Cell* cell)
 {
     return static_cast<std::int64_t>(h_unbox(R, *ip, f->image, ip, cell));
+}
+static_assert(sizeof(StrObject) == 24);   // (unit.py, compared_texts: the size behind the type, two flags above it, and the text)
+// Whether two strs are equal: most differ in length or in the first byte
+inline bool mir_same_text(const Object* a, const Object* b)
+{
+    if (a == b)
+        return true;
+    const auto *x = static_cast<const StrObject*>(a), *y = static_cast<const StrObject*>(b);
+    if (x->size != y->size)
+        return false;
+    const char *p = x->data(), *q = y->data();
+    return x->size == 0 || (*p == *q && (x->size == 1 || std::memcmp(p, q, x->size) == 0));
+}
+// EQS and NES, and EQT where an object's own __eq__ might be asked: 2, with nothing done, if that could be; else 0, or 1 if it raised
+extern "C" std::int64_t mir_eqt(Word* R, const std::uint32_t* ip, const Func* f)
+{
+    const std::uint32_t ins = *ip;
+    const Word x = R[opB(ins)], y = R[opC(ins)];
+    if ((ins & 0xff) != EQT) {
+        R[opA(ins)] = wi(mir_same_text(x.p, y.p) == ((ins & 0xff) == EQS) ? 1 : 0);
+        return 0;
+    }
+    // (a str beside another or beside None, which is most of what comes here)
+    const auto text = [](Word w) { return anyw::is_ref(w) && w.p->type == &StrObject::gc_type; };
+    if ((text(x) && (y.u == 0 || text(y))) || (x.u == 0 && text(y))) {
+        const bool same = x.u == y.u || (x.u != 0 && y.u != 0 && mir_same_text(x.p, y.p));
+        R[opA(ins)] = wi(same != ((ip[1] >> 31) != 0) ? 1 : 0);
+        return 0;
+    }
+    if (equal_fast((ip[1] >> 31) != 0 ? DOp::Ne : DOp::Eq, x, y, &R[opA(ins)], nullptr))
+        return 0;
+    const auto quiet = [](Word w) { return any_kind(w) != A_OBJ || w.p->type == &StrObject::gc_type; };
+    if (!f->image->types[ip[1] & 0x3fffffffu].any_value() || !quiet(x) || !quiet(y))
+        return 2;
+    return static_cast<std::int64_t>(h_eqt(R, ins, f->image, ip, nullptr));
+}
+// A reference (or an Any's word) in rax was stored into an object while the collector marks. The code that calls it keeps its values in
+// any register
+extern "C" [[gnu::used]] void mir_shade_word(std::uint64_t w)
+{
+    Word x;
+    x.u = w;
+    shade_word(x);
+}
+extern "C" [[gnu::naked]] void mir_shade()
+{
+    __asm__(R"(
+        pushq %rbp
+        movq %rsp, %rbp
+        pushq %rcx
+        pushq %rdx
+        pushq %rsi
+        pushq %rdi
+        pushq %r8
+        pushq %r9
+        pushq %r10
+        pushq %r11
+        subq $264, %rsp
+        andq $-16, %rsp
+        movups %xmm0, (%rsp)
+        movups %xmm1, 16(%rsp)
+        movups %xmm2, 32(%rsp)
+        movups %xmm3, 48(%rsp)
+        movups %xmm4, 64(%rsp)
+        movups %xmm5, 80(%rsp)
+        movups %xmm6, 96(%rsp)
+        movups %xmm7, 112(%rsp)
+        movups %xmm8, 128(%rsp)
+        movups %xmm9, 144(%rsp)
+        movups %xmm10, 160(%rsp)
+        movups %xmm11, 176(%rsp)
+        movups %xmm12, 192(%rsp)
+        movups %xmm13, 208(%rsp)
+        movq %rax, %rdi
+        call mir_shade_word
+        movups (%rsp), %xmm0
+        movups 16(%rsp), %xmm1
+        movups 32(%rsp), %xmm2
+        movups 48(%rsp), %xmm3
+        movups 64(%rsp), %xmm4
+        movups 80(%rsp), %xmm5
+        movups 96(%rsp), %xmm6
+        movups 112(%rsp), %xmm7
+        movups 128(%rsp), %xmm8
+        movups 144(%rsp), %xmm9
+        movups 160(%rsp), %xmm10
+        movups 176(%rsp), %xmm11
+        movups 192(%rsp), %xmm12
+        movups 208(%rsp), %xmm13
+        leaq -64(%rbp), %rsp
+        popq %r11
+        popq %r10
+        popq %r9
+        popq %r8
+        popq %rdi
+        popq %rsi
+        popq %rdx
+        popq %rcx
+        popq %rbp
+        ret
+    )");
 }
 // Whether calls of the loop's function count for its unit, or go past the count
 void mir_counts(const MirLoop* loop, bool counts)
@@ -126,6 +227,9 @@ const void* mir_place(std::int64_t which, MirLoop* loop)
     case 14: return reinterpret_cast<const void*>(&mir_left);
     case 15: return loop;
     case 16: return reinterpret_cast<const void*>(&mir_unbox);
+    case 17: return reinterpret_cast<const void*>(&mir_shade);
+    case 18: return reinterpret_cast<const void*>(&mir_eqt);
+    case 19: return &StrObject::gc_type;
     default:
         if (which >= std::int64_t{1} << 43) {
             auto& c = loop->cells[which];
@@ -182,7 +286,8 @@ long mir_layout()
     static_assert(align8(sizeof(VTuple)) == align8(sizeof(VObj)) && offsetof(VClass, set_slot) < 65536);
     static_assert(sizeof(Frame) == 48 && offsetof(Frame, ip) == 8 && offsetof(Frame, base) == 16 && offsetof(Frame, ret) == 24 && offsetof(Frame, mode) == 26
                   && offsetof(Frame, gen) == 32 && offsetof(Frame, jret) == 40);   // (unit.py, write_frames)
-    return static_cast<long>(plain | offsetof(VClass, set_slot) << 16 | offsetof(VClass, vtable) << 32);
+    static_assert(offsetof(VClass, vtable) < 65536 && offsetof(Func, unit) < 32768 && offsetof(Func, unit_form) == offsetof(Func, unit) + 16);
+    return static_cast<long>(plain | offsetof(VClass, set_slot) << 16 | offsetof(VClass, vtable) << 32 | offsetof(Func, unit) << 48);
 }
 
 // An instruction that the code of a loop has the VM do (unit.py, HELPED): 1 if it raised. None of them runs code of the program or takes a
@@ -270,7 +375,7 @@ const void* optimise(Word* R, Frame*, MirLoop* loop)
         mir.learnt++;
     }
     loop->left = INT64_MAX;
-    if (loop->asked || (mir.only >= 0 && mir.only != static_cast<long>(loop->pc)))
+    if (loop->asked || (mir.upto >= 0 && mir.loops >= static_cast<std::uint64_t>(mir.upto)) || (mir.only >= 0 && mir.only != static_cast<long>(loop->pc)))
         return nullptr;
     loop->asked = true;
     const Func* const fn = loop->fn;
@@ -294,7 +399,7 @@ const void* optimise(Word* R, Frame*, MirLoop* loop)
         }
         return nullptr;
     }
-    const std::size_t places = static_cast<std::size_t>(out[2]), from = 3 + 2 * places, records = static_cast<std::size_t>(out[n - 1]),
+    const std::size_t places = static_cast<std::size_t>(out[3]), from = 4 + 2 * places, records = static_cast<std::size_t>(out[n - 1]),
         size = static_cast<std::size_t>(n) - 1 - records - from;
     loop->recorded.assign(&out[from + size], &out[from + size + records]);
     std::fill(std::begin(loop->seen), std::end(loop->seen), not_seen);
@@ -302,8 +407,8 @@ const void* optimise(Word* R, Frame*, MirLoop* loop)
     for (std::size_t i = 0; i < size; i++)
         b[i] = static_cast<unsigned char>(out[from + i]);
     for (std::size_t i = 0; i < places; i++) {
-        const auto to = reinterpret_cast<std::uint64_t>(mir_place(out[4 + 2 * i], loop));
-        std::memcpy(&b[static_cast<std::size_t>(out[3 + 2 * i])], &to, 8);
+        const auto to = reinterpret_cast<std::uint64_t>(mir_place(out[5 + 2 * i], loop));
+        std::memcpy(&b[static_cast<std::size_t>(out[4 + 2 * i])], &to, 8);
     }
     {
         const std::lock_guard<std::mutex> held(cache_lock);
@@ -324,8 +429,10 @@ const void* optimise(Word* R, Frame*, MirLoop* loop)
     loop->asked = false;
     loop->code = cache.base + loop->at;
     loop->left = -1;
-    if (loop->pc == whole_pc)
+    if (loop->pc == whole_pc) {
+        fn->unit_form = static_cast<std::uint64_t>(out[2]);
         fn->unit = cache.base + loop->at + static_cast<std::uint32_t>(out[1]);   // (behind the way in from the VM)
+    }
     if (mir.why)   // (for whoever samples where the time goes)
         snakehead::write_line(snakehead::Stream::err, "mir code: " + std::to_string(reinterpret_cast<std::uint64_t>(loop->code)) + " " + std::to_string(size) + " " + std::string(fn->name)
                               + " at " + std::to_string(static_cast<std::int32_t>(loop->pc)));
@@ -351,7 +458,7 @@ void print_mir_stats()
 }
 
 // SNAKEHEAD_VM_MIR: the rounds of a loop in the baseline's code before it is compiled, then any of ,stats ,why (each loop, and why it is
-// not taken) and for tests ,fail=K (that guard; -2: all) ,every=N ,regs=N ,only=PC (the loops there) ,lose (a register is not
+// not taken) and for tests ,fail=K (that guard; -2: all) ,every=N ,regs=N ,only=PC (the loops there) ,upto=N (no more than so many) ,lose (a register is not
 // written back)
 void mir_options(const char* v)
 {
@@ -367,6 +474,7 @@ void mir_options(const char* v)
     mir.lose = std::strstr(v, "lose") != nullptr ? 1 : 0;
     mir.regs = number("regs=", 99);
     mir.only = number("only=", -1);
+    mir.upto = number("upto=", -1);
     mir.fail = number("fail=", -1);
     mir.every = static_cast<long>(std::bit_ceil(static_cast<std::uint32_t>(std::max(1l, number("every=", 1)))));
 }
