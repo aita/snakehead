@@ -62,5 +62,5 @@ These are stores in the cold part. **On entry a unit asks once whether so many f
 
 ## 6. Open (**[Proposed]**)
 
-1. **Units that are functions.** Of the calls that still stop a loop most lead to long or recursive functions (`place_queen`, `advance`, `run_task`). Their time is in themselves, and a unit begins at a loop's head today. This is a larger step than the ones before.
+1. **Units that are functions** (designed since: [mir-functions.md](mir-functions.md)). Of the calls that still stop a loop most lead to long or recursive functions (`place_queen`, `advance`, `run_task`). Their time is in themselves, and a unit begins at a loop's head today. This is a larger step than the ones before.
 2. **Several classes**: the record of what was met (mir-vm.md) could hold which function was called.
