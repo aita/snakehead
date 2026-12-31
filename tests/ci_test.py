@@ -1,11 +1,12 @@
 # SPDX-License-Identifier: MIT
 """The CI's own rules (.github/ci/, docs/internals.md, "The CI"): which jobs an event runs, which run lets a commit be
-tagged, which night comes next, and what the report says. GitHub is a stub: a `gh` that answers from files.
+tagged, what is put into a release's draft, which night comes next, and what the report says. GitHub is a stub: a `gh` that answers from files.
 
     python tests/ci_test.py
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -16,6 +17,7 @@ import tempfile
 import zipfile
 from dataclasses import replace
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 CI = ROOT / ".github" / "ci"
@@ -65,11 +67,12 @@ def sets(tmp: Path) -> None:
     nights = [first(plan(tmp, "0.4", "", f"night-{k}")) for k in (1, 2, 3)]
     week = {j.name for j in ci.JOBS if j.set == ci.WEEK}
     expect(first(push) - part | nights[0] | nights[1] | nights[2] == every - week and week <= every, "the pushes and three nights have every job but the week's, and the full set those too")
-    expect(week == {"boards", "corpus-clang-assert-wrapping", "corpus-clang-no-opt", "corpus-clang-one-thread"}, "what waits for the week is known: a new one needs its reason in docs/design/ci.md")
+    expect(week == {"boards", "dist-linux", "dist-arm64", "dist-windows", "corpus-clang-assert-wrapping", "corpus-clang-no-opt", "corpus-clang-one-thread"}, "what waits for the week is known: a new one needs its reason in docs/design/ci.md")
     expect(plan(tmp, "0.4", "", "night-1")["carry"] == push["carry"] == "true" and full["carry"] == "false", "nights and pushes carry results, the full set does not")
     expect(names(plan(tmp, "0.4", "", "night-1")["arm"]) == {"arm64", "corpus-arm64"} and names(release["later"]) >= {"arm64", "corpus-arm64"}, "arm64 Linux is of the nights and of a release")
     mac = plan(tmp, "0.4", "", "macos")
     expect("macos" not in every and names(mac["mac"]) == {"macos"} and mac["systems"] == '["macos-15"]', "macOS is in no set, and runs where it is asked for")
+    expect("dist-macos" not in every and {f"dist-{s}" for s in ("linux", "arm64", "windows", "macos")} <= set(ci.FETCHES), "a release's archives are never carried, and macOS's is made by hand")
     every_but_one = plan(tmp, "0.4", "", " ".join(sorted(every - {"docs"})))
     expect(every_but_one["whole"] == "false", "a run without one job may not be tagged")
     expect(plan(tmp, "work", "x\n\nCI-Jobs: no-such-job") == {}, "a job that is not there is an error")
@@ -88,7 +91,7 @@ def dealt(tmp: Path) -> None:
 
 
 def stub(tmp: Path, answers: dict[str, str], files: dict[str, Path] = {}) -> dict[str, str]:
-    """An environment whose gh gives, for a path that holds a key of [answers], that JSON through the call's --jq; what it posts is kept."""
+    """An environment whose gh gives, for a path that holds a key of [answers], that JSON through the call's --jq; what it posts or deletes is kept, and the answer to a post is the number 77."""
     bin_dir = tmp / "bin"
     bin_dir.mkdir(exist_ok=True)
     (tmp / "answers.json").write_text(json.dumps(answers), encoding="utf-8")
@@ -97,8 +100,11 @@ def stub(tmp: Path, answers: dict[str, str], files: dict[str, Path] = {}) -> dic
     gh.write_text(f"""#!{sys.executable}
 import json, subprocess, sys
 args = sys.argv[1:]
-if "POST" in args:
-    open({str(tmp / 'posted')!r}, "a").write(" ".join(args) + "\\n")
+if "POST" in args or "DELETE" in args:
+    given = sys.stdin.read() if "-" in args else ""
+    open({str(tmp / 'posted')!r}, "a").write(" ".join(args) + " " + given.replace("\\n", " ") + "\\n")
+    if "--jq" in args:
+        print(77)
     sys.exit()
 for key, file in {({k: str(f) for k, f in files.items()})!r}.items():
     if key in args[1]:
@@ -146,6 +152,66 @@ def tag(tmp: Path) -> None:
         env = stub(tmp, {f"check_name={n.replace(' ', '%20')}&": json.dumps({"check_runs": [r for r in runs if r["name"] == n]}) for n in ("CI result", "Release result")})
         r = subprocess.run(["bash", str(CI / "tag.sh")], cwd=tmp / "work", env=env, capture_output=True, text=True)
         expect((r.returncode == 0 and "0.9.1" in git("ls-remote", "--tags", "origin")) == tagged, f"tag.sh with the checks {checks}: exit status {r.returncode}\n{r.stdout}{r.stderr}")
+
+
+def release(tmp: Path) -> None:
+    """release.sh in a repository of its own, whose tag 0.9.1 has the archives named, made of the tagged commit unless said."""
+    work = tmp / "work"
+
+    def git(*argv: str) -> str:
+        return subprocess.run(["git", *argv], cwd=work, check=True, capture_output=True, text=True).stdout.strip()
+
+    (work / "docs" / "releases").mkdir(parents=True)
+    git("init", "-q", "-b", "0.9")
+    for k, v in (("user.name", "t"), ("user.email", "t@example.com"), ("commit.gpgsign", "false"), ("tag.gpgsign", "false")):
+        git("config", k, v)
+    (work / "a").write_text("a", encoding="utf-8")
+    git("add", ".")
+    git("commit", "-q", "-m", "0.4.0")
+    git("tag", "-a", "-m", "old", "0.4.0")   # (from before there were archives)
+    (work / "tools").mkdir()
+    shutil.copy(ROOT / "tools" / "dist.py", work / "tools")
+    git("add", ".")
+    git("commit", "-q", "-m", "0.9.1")
+    commit = git("rev-parse", "HEAD")
+    git("tag", "-a", "-m", "Fixes.", "0.9.1")
+    for v in ("0.4.0", "0.9.1", "0.9.2"):   # (0.9.2 has no tag)
+        (work / "docs" / "releases" / f"{v}.md").write_text(f"Commit: {commit}\n\nFixes of {v}.\n", encoding="utf-8")
+
+    systems = {"dist-linux": "linux-x86_64.tar.gz", "dist-arm64": "linux-arm64.tar.gz", "dist-windows": "windows-x86_64.zip", "dist-macos": "macos-arm64.tar.gz"}
+    three = {"dist-linux", "dist-arm64", "dist-windows"}
+    draft, published = [{"id": 5, "tag_name": "0.9.1", "draft": True}], [{"id": 5, "tag_name": "0.9.1", "draft": False}]
+    cases: list[tuple[str, set[str], list[dict[str, Any]], int | None, dict[str, Any]]] = [
+            ("all four", {*systems}, [], 5, {}), ("no Mac", three, [], 4, {}), ("no Windows", {"dist-linux", "dist-arm64", "dist-macos"}, [], None, {}),
+            ("another commit's", {*systems}, [], None, {"sha": "0" * 40}), ("another version's", {*systems}, [], None, {"version": "0.9.1-dev"}),
+            ("a damaged one", {*systems}, [], None, {"damaged": True}), ("published already", {*systems}, published, 0, {}), ("a draft without a Mac", {*systems}, draft, 5, {}),
+            ("a dry run", {*systems}, [], 0, {"dry": True})]
+    for what, jobs, releases, uploads, options in cases:
+        answers: dict[str, str] = {}
+        files: dict[str, Path] = {}
+        for number, (job, end) in enumerate(systems.items(), 1):
+            name, data = f"snakehead-{options.get('version', '0.9.1')}-{end}", job.encode()
+            with zipfile.ZipFile(tmp / f"{job}.zip", "w") as z:
+                z.writestr(name, data + (b"x" if options.get("damaged") else b""))
+                z.writestr(f"{name}.sha256", f"{hashlib.sha256(data).hexdigest()}  {name}\n")
+            files[f"artifacts/{number}/zip"] = tmp / f"{job}.zip"
+            answers[f"artifacts?name={job}&"] = json.dumps({"artifacts": [
+                {"id": number, "expired": False, "created_at": "2026-01-02", "workflow_run": {"head_sha": options.get("sha", commit)}},
+                {"id": 99, "expired": True, "created_at": "2026-01-03", "workflow_run": {"head_sha": commit}}] if job in jobs else []})
+        answers |= {"releases?": json.dumps(releases), "releases/5/assets": json.dumps([{"id": 8, "name": "SHA256SUMS"}, {"id": 9, "name": "snakehead-0.9.1-linux-x86_64.tar.gz"}]),
+                    "releases/77/assets": "[]"}
+        env = stub(tmp, answers, files)
+        r = subprocess.run(["bash", str(CI / "release.sh"), *(["--dry-run"] if options.get("dry") else [])], cwd=work, env=env, capture_output=True, text=True)
+        posted = (tmp / "posted").read_text(encoding="utf-8").splitlines()
+        sent = [line for line in posted if "uploads.github.com" in line]
+        said = f"a release with {what}: exit status {r.returncode}, {posted}\n{r.stdout}{r.stderr}"
+        expect((r.returncode == 0 and len(sent) == uploads) if uploads is not None else (r.returncode != 0 and posted == []), said)
+        if uploads and not releases:
+            body = [line for line in posted if "repos/o/r/releases --input" in line]
+            expect(len(body) == 1 and '"draft": true' in body[0] and "Fixes of 0.9.1." in body[0] and "Commit:" not in body[0] and "SHA256SUMS" in sent[-1], said)
+        if releases == draft:
+            expect(sum("DELETE" in line for line in posted) == 2 and all("releases/5/" in line for line in sent), said)
+        expect(("::warning::" in r.stdout) == (what == "no Mac"), said)
 
 
 def night(tmp: Path) -> None:
@@ -333,7 +399,7 @@ def wrongly_carried(tmp: Path) -> None:
 
 def main() -> int:
     with tempfile.TemporaryDirectory() as tmp:
-        for part in (sets, dealt, tag, night, reports, samples, keys, carried, wrongly_carried):
+        for part in (sets, dealt, tag, release, night, reports, samples, keys, carried, wrongly_carried):
             here = Path(tmp, part.__name__)
             here.mkdir()
             part(here)

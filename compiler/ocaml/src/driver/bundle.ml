@@ -82,6 +82,13 @@ let libraries_at s slot =
   let names = String.sub s (slot + 48) 80 in
   List.filter (fun n -> n <> "") (String.split_on_char ' ' (List.hd (String.split_on_char '\000' names)))
 
+(* The same of the file [shvm]: none where it is not one *)
+let libraries shvm =
+  let s = try In_channel.with_open_bin shvm In_channel.input_all with Sys_error _ -> "" in
+  match find_all mark s with
+  | [ at ] when at + slot_size <= String.length s -> libraries_at s at
+  | _ -> []
+
 (* [needs]: the C libraries of the image's standard modules *)
 let attach ~shvm ~needs image =
   let s = try In_channel.with_open_bin shvm In_channel.input_all with Sys_error e -> failwith e in

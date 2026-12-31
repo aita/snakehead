@@ -45,6 +45,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/ocaml/src/semantic/decl.ml` | declarations: signatures, Enums, classes (members, overrides, value structs), constants, `module_shape`, `init_shape` |
 | `compiler/ocaml/src/semantic/stubs.ml` | reading host API stubs (`.pyi`) |
 | `compiler/ocaml/src/semantic/log_calls.ml` | snakehead.log's calls with `**values`: which they are, the keys and values they refuse, a call's place (its logger's name, file, line and function); `Check.log_call` writes them out (stdlib.md, "The log library") |
+| `compiler/ocaml/src/semantic/place_of_compiler.ml` | where `runtime/` and `stdlib/` are: upward from the executable; and whether that is an unpacked release ([releases.md](releases.md#the-archives)) |
 | `compiler/ocaml/src/semantic/stdmods.ml` | the standard modules (`stdlib/`): their directory, what a standard module may write, the built-in exceptions `raise` gives as faults, abc's abstract methods, the unsupported modules' errors |
 | `compiler/ocaml/src/semantic/infer.ml`, `implicit.ml` | type inference (types.md, "Inference") |
 | `compiler/ocaml/src/semantic/unchanged.ml` | the bodies that a run of the inference need not check again (types.md, "Bodies left out of a run") |
@@ -458,7 +459,7 @@ python .github/ci/ci.py run runtime-clang --repeat 20
   the runtime's tests, the corpus and the expected stops with clang in the header form, the VM, the build cache and
   `snakehead.ffi`; and in the jobs `sample-*`, for MSVC, WebAssembly, GCC, the module form and the debug checks, the programs whose own files
   changed since the last green push, with a seventh of all, another one each push. `night-1`, `night-2`, `night-3`, by turns each night on which the branch moved: what often fails or takes little, and a third
-  of the long jobs (`TURN`). Three variants of the corpus (`WEEK`) are in the full set alone. `release`, for a commit to be tagged: the push set, and when that is green all the others. `full`: every job
+  of the long jobs (`TURN`). Three variants of the corpus, the boards and a release's archives (`WEEK`) are in the full set alone. `release`, for a commit to be tagged: the push set, and when that is green all the others. `full`: every job
   at once. A push to another branch runs nothing unless its last commit asks.
 - **The night** is started by `.github/workflows/night.yml` on `main` (GitHub schedules only the default branch's workflows), which has `.github/ci/night.sh`
   start `ci.yml` on the newest branch `0.N`: the turn after the last night's, and on Sundays `full`. By hand:
@@ -479,6 +480,8 @@ python .github/ci/ci.py run runtime-clang --repeat 20
 - **Outside suites.** `typing_suite` runs on each push (in `programs-clang`), and with `pypy_apptests` in the night's `suites`; `pypy_apptests --engine cpp` in every third (`suites-cpp`). Their
   files are fetched at a commit the tools name and kept in the CI's cache. Where that fetch fails a push skips the suite, with a warning
   on the run (`--skip-unfetched`); the night's job, which a release has too, fails.
+- **A release's archives.** `dist-linux`, `dist-arm64` and `dist-windows`, of the week's set and so of a release, run `tests/dist_test.py` and leave the archive that it
+  tried, never carried from another run; `dist-macos` runs by hand ([releases.md](releases.md#the-archives)).
 - **The boards.** The job `boards` (`tests/mcu_build_test.py`: programs built for the microcontroller boards, none
   run, and the size of the smallest) is of the week's set, which a release has too.
 - **Parts.** A slow test takes `--shard K/N` (`tests/shard.py`): a job divides it among several

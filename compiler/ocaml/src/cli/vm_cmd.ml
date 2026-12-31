@@ -8,6 +8,19 @@
 
 let runtime_root ?runtime () = Filename.dirname (Driver.Build.find_runtime ?runtime ())
 
+(* Where the shvm of the runtime in [root] are built: build/ of the source tree. An unpacked release is not written to, as it may be the system's: there it is a directory of the
+   user's cache, for each release *)
+let released = Semantic.Place_of_compiler.released
+let built_in root =
+  match if released root then Driver.Build.cache_root () else None with
+  | Some cache ->
+    let absolute = if Filename.is_relative root then Filename.concat (Sys.getcwd ()) root else root in
+    let what = absolute ^ "\n" ^ Syntax.Parse.read_file (Filename.concat root "snakehead-release.txt") in
+    Filename.concat (Filename.concat cache "release") (String.sub (Digest.to_hex (Digest.string what)) 0 16)
+  | None -> Filename.concat root "build"
+(* (runtime/vm/build.py keeps what it shares between them in build/vm of the source tree by itself) *)
+let shared root = if released root then [ "--shared"; Filename.concat (built_in root) "vm" ] else []
+
 (* The VM's options the project file asks for (build(vm_profile=..., vm_options=[...])), as
    runtime/vm/build.py takes them. *)
 let vm_option_args (project : Semantic.Project.t) =
@@ -84,12 +97,13 @@ let absolute f = if Filename.is_relative f then Filename.concat (Sys.getcwd ()) 
 (* The shvm runtime/vm/build.py makes in [out] with the options [opts] *)
 let make_shvm ~building root out opts =
     let script = Filename.concat root "runtime/vm/build.py" in
-    match built root out ([ "-o"; out ] @ opts) with
+    let args = [ "-o"; out ] @ shared root @ opts in
+    match built root out args with
     | Some exe -> exe
     | None ->
     building ();
     let python = match Sys.getenv_opt "PYTHON" with Some p -> p | None -> if Sys.win32 then "python" else "python3" in
-    let cmd = Filename.quote_command python ([ script; "-o"; out ] @ opts) in
+    let cmd = Filename.quote_command python (script :: args) in
     let ic = Unix.open_process_in cmd in
     let path = try String.trim (input_line ic) with End_of_file -> "" in
     (match Unix.close_process_in ic with
@@ -97,7 +111,20 @@ let make_shvm ~building root out opts =
      | _ -> failwith "building shvm failed (runtime/vm/build.py)");
     path
 
-(* shvm: SNAKEHEAD_SHVM, or built from the runtime (runtime/vm/build.py) into build/vm (with
+(* The shvm that a release has beside the compiler (bin/shvm), built to be shipped and with what programs that load modules
+   need: for a program that asks for no other options and needs no C library that this one lacks. None in the source tree. *)
+let shvm_of_release root ~opts ~libs =
+  let exe = Filename.concat root (if Sys.win32 then "bin/shvm.exe" else "bin/shvm") in
+  let has () =
+    match Driver.Native.needed () with
+    | [] -> true
+    | needed ->
+      let there = Driver.Bundle.libraries exe in
+      (* (it has them linked in: not what --libs=system asks for, but for one that is kept in the repository) *)
+      List.for_all (fun (l : Driver.Native.t) -> List.mem l.name there && (libs <> Driver.Native.System || Driver.Native.in_repository l)) needed in
+  if opts = [] && released root && Sys.file_exists exe && has () then Some exe else None
+
+(* shvm: SNAKEHEAD_SHVM, a release's own, or built from the runtime (runtime/vm/build.py) into build/vm (with
    the project's VM options, build/vm-PROFILE...; for a program that needs C libraries, with those:
    build/vm-native-zlib). *)
 let shvm ?runtime ?(project = Semantic.Project.empty) ?(libs = Driver.Native.Auto) ?(building = fun () -> ()) ?(loading = false) () =
@@ -106,11 +133,14 @@ let shvm ?runtime ?(project = Semantic.Project.empty) ?(libs = Driver.Native.Aut
   | None ->
     let root = runtime_root ?runtime () in
     let opts = vm_option_args project in
-    let out = Filename.concat root (match opts with
-        | [] -> "build/vm"
+    match shvm_of_release root ~opts ~libs with
+    | Some exe -> exe
+    | None ->
+    let out = Filename.concat (built_in root) (match opts with
+        | [] -> "vm"
         | _ ->
           (* build/vm-PROFILE-NAME-VALUE... *)
-          "build/vm-" ^ String.concat "-" ((match project.vm_profile with Some p -> p | None -> "desktop")
+          "vm-" ^ String.concat "-" ((match project.vm_profile with Some p -> p | None -> "desktop")
                                            :: List.map (String.map (fun c -> if c = '=' || c = '_' then '-' else c)) project.vm_options)) in
     let out = match Driver.Native.needed () with
       | [] -> out
@@ -127,12 +157,15 @@ let shvm_to_ship ?runtime ?given ?(loading = false) ~libs ~project () =
   | Some p, _ | None, Some p -> p
   | None, None ->
     let root = runtime_root ?runtime () in
+    match shvm_of_release root ~opts:(vm_option_args project) ~libs with
+    | Some exe -> exe
+    | None ->
     let opts = "--ship" :: (if loading then [ "--loading" ] else []) @ vm_option_args project in
     let out = match Driver.Build.cache_root () with
       | Some cache ->
         let key = Digest.to_hex (Digest.string (String.concat "\n" (absolute root :: Driver.Native.mode_name libs :: opts @ List.map (fun (l : Driver.Native.t) -> l.name) (Driver.Native.needed ())))) in
         Filename.concat (Filename.concat cache "shvm") (String.sub key 0 16)
-      | None -> Filename.concat root "build/vm-ship" in
+      | None -> Filename.concat (built_in root) "vm-ship" in
     Driver.Toolchain.mkdir_p out;
     Driver.Toolchain.with_lock out @@ fun () ->
     make_shvm ~building:(fun () -> prerr_endline "note: building the register VM with runtime/vm/build.py, once") root out
@@ -181,7 +214,7 @@ let shvm_with_host ?runtime ?entry ?(loading = false) ~libs ~(project : Semantic
   let traces = List.filter_map (fun (sp : Semantic.Project.stubspec) -> sp.trace_output) project.stubs in
   let dirs = List.sort_uniq compare (header_dirs @ List.map (fun t -> Filename.dirname (absolute t)) traces
                                      @ List.map absolute project.include_dirs) in
-  let args = [ script; "-o"; dir; "--host-glue"; glue ]
+  let args = [ script; "-o"; dir ] @ shared root @ [ "--host-glue"; glue ]
              @ List.concat_map (fun s -> [ "--host-source"; absolute s ]) (project.sources @ traces)
              @ List.concat_map (fun d -> [ "--include"; d ]) dirs
              @ List.concat_map (fun d -> [ "--define"; d ]) project.defines

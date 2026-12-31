@@ -46,3 +46,37 @@ releases they name the next one with `-dev` (`0.2.1-dev`).
    what changed. Pushed, it has `.github/workflows/tag.yml` put the tag, once it has checked that the
    commit is on the release's branch, names that version and has a green `Release result`. Merge the
    branch into the next one, which keeps its own number.
+5. From 0.5 the same run then drafts a release on GitHub, with the archives below. Look at it and publish it: nothing else does. The
+   archive for macOS is made by hand, before or after: start `ci.yml` on the tag with the job `dist-macos`, and then run the job `Draft release` again.
+
+## The archives
+
+A release from 0.5 has an archive for each system, `snakehead-0.5.0-linux-x86_64.tar.gz`, `-linux-arm64.tar.gz`, `-macos-arm64.tar.gz` and
+`-windows-x86_64.zip`, and `SHA256SUMS`. An archive works where it is unpacked, and nothing is written there.
+
+| In it | |
+|---|---|
+| `bin/snakehead`, `bin/shvm` | the compiler and the register VM. With the VM there, `vm --run`, `repl`, `test` and `--kind=bundle` need no C++ compiler and no Python |
+| `runtime/`, `stdlib/`, `cpython-compat/` | as in the repository, without the runtime's tests, its benchmarks and the boards' firmware (`runtime/mcu`) |
+| `lib/standard.shbc` | the standard modules compiled for modules loaded while a program runs, which would take a minute or two at the first use |
+| `LICENSE`, `THIRD-PARTY-NOTICES.txt` | the notices of the runtime and the standard modules (CPython, Unicode and others), of HACL* in `shvm`, and of what is linked into the compiler: OCaml and Yojson, and on Windows MinGW-w64 and FlexDLL. `runtime/` and `stdlib/` have their `LICENSE-CPYTHON` |
+| `README.md` | how to install it, and what that system needs |
+| `snakehead-release.txt` | the version, the system, the commit. By this file the compiler knows that it is a release: it takes `bin/shvm`, and builds any other VM in the user's cache |
+
+**What a user needs** is a C++20 compiler, for `run` and `build`: clang++ or GCC 13 on Linux, Xcode's command line tools on macOS, and on
+Windows Visual Studio 2022's C++ tools, with or without clang. The Linux archives need the glibc that `GLIBC` in `tools/dist.py` names, which is
+Ubuntu 24.04's; the script fails where an executable asks for a later one.
+
+```bash
+python tools/dist.py --build      # build/dist/snakehead-VERSION-SYSTEM.tar.gz, for this machine
+python tests/dist_test.py         # tries it, unpacked elsewhere, first with an empty PATH
+```
+
+- **Which compiler is in it**: `FRONTS` in `tools/dist.py`, one entry for each that can be packed, with how it is built, where its executable is
+  and whose licences that has; `FRONT` names the one that is released. The rest asks of a compiler only that it is one executable,
+  answers `--version`, and finds `runtime/` and `stdlib/` upward from itself.
+- **The CI makes them** in the jobs `dist-linux`, `dist-arm64` and `dist-windows`, which are of the week's set and so of a release's run: a commit
+  whose archive does not work gets no tag. `.github/ci/release.sh` takes the files that these jobs left, by the tagged commit, and builds nothing
+  again: what is published is what was tried. They are kept for 30 days. `dist-macos` is in no set, as `macos` is not.
+- `bash .github/ci/release.sh --dry-run` fetches and checks the archives, and says what it would draft.
+- **They are not signed.** macOS and Windows warn of a program that a browser downloaded; `README.md` in the archive says what to do.
