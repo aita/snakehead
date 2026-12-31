@@ -109,6 +109,8 @@
  *     of a page of small cells only writes its bitmaps, and allocation takes runs of free
  *     cells from them. The headers' allocate() differs, so all that link together are built
  *     with it or without it.
+ *   - SNAKEHEAD_GC_AHEAD=N: an experiment (the same note; 8 was measured): a mark asks memory for the N objects
+ *     it traces next. Read by gc.cpp alone.
  *   - SNAKEHEAD_GC_MUTANTS: tests only: parts of the design that a test can
  *     leave out, to show that it fails without them (tests/gc/
  *     test_gc_promotion.cpp).

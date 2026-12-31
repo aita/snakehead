@@ -1879,6 +1879,48 @@ void trace_whole(Object *o, Tracer &t) noexcept
             next = type->trace_range(o, t, next, ~std::uint64_t{0});
 }
 
+/* How many: 1 traces the last one marked at once, as ever. */
+#if !defined(SNAKEHEAD_GC_AHEAD)
+#define SNAKEHEAD_GC_AHEAD 1
+#endif
+
+/* The grey objects a drain traces next, asked of memory a few objects before it reads them: most of a
+ * mark waits for them. What is left goes back to the stack as the drain ends. */
+class Ahead {
+public:
+    explicit Ahead(detail::Stack &grey) noexcept : grey_(grey) {}
+    ~Ahead() { give_back(); }
+    Ahead(const Ahead &) = delete;
+    Ahead &operator=(const Ahead &) = delete;
+    bool any() const noexcept { return n_ != 0 || !grey_.empty(); }
+    /* (any()) */
+    Object *next() noexcept
+    {
+        while (n_ < most && !grey_.empty()) {
+            Object *o = grey_.pop();
+            if constexpr (most > 1)
+                SNAKEHEAD_GC_PREFETCH(o);
+            at_[(first_ + n_++) % most] = o;
+        }
+        Object *o = at_[first_];
+        first_ = (first_ + 1) % most;
+        n_ -= 1;
+        return o;
+    }
+    void give_back() noexcept
+    {
+        for (; n_ != 0; --n_)
+            grey_.push(at_[(first_ + n_ - 1) % most]);
+    }
+
+private:
+    static constexpr std::size_t most = SNAKEHEAD_GC_AHEAD;
+    detail::Stack &grey_;
+    Object *at_[most];
+    std::size_t first_ = 0;
+    std::size_t n_ = 0;
+};
+
 /* Trace grey objects and mark the barrier's log: at most `budget` objects and
  * entries together (-1: all), the object partway traced first, then the log,
  * then the stack. While both the log and the stack wait, the log has half of
@@ -1889,6 +1931,7 @@ void trace_whole(Object *o, Tracer &t) noexcept
  * drain_traced. (With -1 nothing is left after: tracing logs nothing.) */
 std::uint64_t drain(Heap &h, Records &r, Tracer &t, std::int64_t budget) noexcept
 {
+    Ahead ahead(r.grey);
     std::uint64_t n = 0;
     r.drain_logged = 0;
     if (h.state.partial != nullptr && budget != 0) {
@@ -1907,14 +1950,15 @@ std::uint64_t drain(Heap &h, Records &r, Tracer &t, std::int64_t budget) noexcep
     r.drain_logged += logged;
     if (budget > 0)
         budget -= static_cast<std::int64_t>(logged);
-    while (!r.grey.empty() && budget != 0) {
-        Object *o = r.grey.pop();
+    while (budget != 0 && ahead.any()) {
+        Object *o = ahead.next();
         if (!left_to_shared(r, o))
             trace_whole(o, t);
         if (budget > 0)
             budget -= 1;
         n += 1;
     }
+    ahead.give_back();
     if (budget > 0 && !r.log.empty()) {
         logged = drain_log(h, r, t, budget);
         n += logged;
@@ -2247,6 +2291,7 @@ void drain_slice(Heap &h, Records &r, Tracer &t, std::uint64_t max_objects, std:
 {
     const std::uint64_t marks_before = t.marks();
     std::uint64_t n = 0;
+    Ahead ahead(r.grey);
     *cut = false;
     while (n < max_objects) {
         const std::uint64_t used = t.marks() - marks_before;
@@ -2258,8 +2303,8 @@ void drain_slice(Heap &h, Records &r, Tracer &t, std::uint64_t max_objects, std:
             o = const_cast<Object *>(h.state.partial);
             from = r.partial_next;
             h.state.partial = nullptr;
-        } else if (!r.grey.empty()) {
-            o = r.grey.pop();
+        } else if (ahead.any()) {
+            o = ahead.next();
         } else {
             break;
         }
