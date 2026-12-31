@@ -137,19 +137,19 @@ f 175 189 53 rest
 210 51 bad = []
 212 53 def rest():
 214 58 ts = [Thread(target=held.step, args=(bad,)) for _ in range(3)]
-233 59 ts += [Thread(target=walk, args=(bad,)) for _ in range(2)]
-247 60 ts += [Thread(target=rest) for _ in range(2)]
-261 61 for t in ts:
-263 62 t.start()
-265 63 for t in ts:
-267 64 t.join()
-271 65 print(bad, list(FORWARD), list(held.words), list(last))
-f 193 295 48 main
-298 3 """Built-in iterators of values of one type that several threads step: each gets elements of theirs, and nothing worse."""
-304 7 WORDS = [str(i) for i in range(2000)]
-314 8 TABLE = {w: i for i, w in enumerate(WORDS)}
-328 9 FORWARD = iter(WORDS)
-331 10 BACK = reversed(WORDS)
-335 68 main()
-f 299 336 1 <module>
-340 3 """Built-in iterators of values of one type that several threads step: each gets elements of theirs, and nothing worse."""
+234 59 ts += [Thread(target=walk, args=(bad,)) for _ in range(2)]
+249 60 ts += [Thread(target=rest) for _ in range(2)]
+264 61 for t in ts:
+266 62 t.start()
+268 63 for t in ts:
+270 64 t.join()
+274 65 print(bad, list(FORWARD), list(held.words), list(last))
+f 193 298 48 main
+301 3 """Built-in iterators of values of one type that several threads step: each gets elements of theirs, and nothing worse."""
+307 7 WORDS = [str(i) for i in range(2000)]
+317 8 TABLE = {w: i for i, w in enumerate(WORDS)}
+331 9 FORWARD = iter(WORDS)
+334 10 BACK = reversed(WORDS)
+338 68 main()
+f 302 339 1 <module>
+343 3 """Built-in iterators of values of one type that several threads step: each gets elements of theirs, and nothing worse."""

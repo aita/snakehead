@@ -86,7 +86,7 @@ void main()
                     py::line_arg(tmp_10),
                     py::line_arg(tmp_11),
                     py::line_arg(tmp_12),
-                    py::line_arg(tmp_13));  SNK_CHECK(22);
+                    py::line_arg(tmp_13));  SNK_CHECK(18);
         }
     }
     // L24: print(int.from_bytes(bytearray(b"\x01\x02"), "big"), int.from_bytes([1, 2, 3],

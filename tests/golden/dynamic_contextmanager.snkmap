@@ -121,53 +121,54 @@ f 308 312 18 _contextmanager_hold
 315 19 def hold(self): self.n += 1; yield self; self.n -= 1
 f 316 330 19 hold
 333 2 """@contextmanager functions and methods without hints."""
-368 0 
-375 4 @contextlib.contextmanager
-g 385
-386 4 @contextlib.contextmanager
-390 9 l = []
-391 10 with cd(3, l) as y: print(y)
-l 399 404
-l 405 417
-l 398 418
-l 419 423
-424 11 with cd("a", l) as y: print(y)
-l 432 437
-l 438 450
-l 431 451
-l 452 456
-457 12 try:
-458 13 with cd([1], l): raise KeyError("k")
-l 465 467
-l 468 480
-l 464 481
-l 482 486
-l 458 487
-488 14 except KeyError as e: print("caught", e)
-l 488 489
-490 15 print(l)
-492 20 r = R()
-494 21 with r.hold() as q: print(q.n, r is q)
-l 501 511
-l 512 524
-l 500 525
-l 526 530
-532 22 print(r.n)
-538 23 @contextlib.contextmanager
-g 545
-546 23 @contextlib.contextmanager
-552 27 with sup(): raise ValueError
-l 558 560
-l 561 573
-l 557 574
-l 575 579
-580 28 with contextlib.suppress(KeyError): {}["a"]
-l 583 587
-f 334 590 1 <module>
-594 2 """@contextmanager functions and methods without hints."""
-g 677
-678 2 """@contextmanager functions and methods without hints."""
-g 680
-681 2 """@contextmanager functions and methods without hints."""
-g 683
-684 2 """@contextmanager functions and methods without hints."""
+367 0 
+374 4 @contextlib.contextmanager
+g 384
+385 4 @contextlib.contextmanager
+389 9 l = []
+390 10 with cd(3, l) as y: print(y)
+l 398 403
+l 404 416
+l 397 417
+l 418 422
+423 11 with cd("a", l) as y: print(y)
+l 431 436
+l 437 449
+l 430 450
+l 451 455
+456 12 try:
+457 13 with cd([1], l): raise KeyError("k")
+l 464 466
+l 467 479
+l 463 480
+l 481 485
+l 457 486
+487 14 except KeyError as e: print("caught", e)
+l 487 488
+489 15 print(l)
+491 20 r = R()
+493 21 with r.hold() as q: print(q.n, r is q)
+l 500 510
+l 511 523
+l 499 524
+l 525 529
+531 22 print(r.n)
+537 23 @contextlib.contextmanager
+g 544
+545 23 @contextlib.contextmanager
+551 27 with sup(): raise ValueError
+l 557 559
+l 560 572
+l 556 573
+l 574 578
+579 28 with contextlib.suppress(KeyError): {}["a"]
+l 580 583
+l 584 584
+f 334 585 1 <module>
+589 2 """@contextmanager functions and methods without hints."""
+g 672
+673 2 """@contextmanager functions and methods without hints."""
+g 675
+676 2 """@contextmanager functions and methods without hints."""
+g 678
+679 2 """@contextmanager functions and methods without hints."""

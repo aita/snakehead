@@ -94,7 +94,7 @@ void main()
             py::is_of_generic(f, py::type_id("__main__", "Fixed")), kind_1, kind_2, kind_3);
             SNK_CHECK_GC(79);
     // L80: print([isinstance(x, (Sub, Fixed)) for x in [a, b]])
-    list<bool> comp;  SNK_KEEP(comp);
+    list<bool> comp = list<bool>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = list<Base<Int>*>{a, b};  SNK_KEEP(held);
         for (Base<Int>* x : held) {  SNK_KEEP(x); SNK_GC_POLL(80);

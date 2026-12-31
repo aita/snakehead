@@ -212,7 +212,7 @@ void main()
     str _str_2 = f->str_();  SNK_CHECK(55);
     py::print(_str_2);  SNK_CHECK_GC(55);
     // L56: c = Counter(len(w) for w in ["a", "bb", "cc"])
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
     {
         auto held = list<str>{"a", "bb", "cc"};
         for (str w : held) {  SNK_GC_WITH(held, w); SNK_POLL(56);

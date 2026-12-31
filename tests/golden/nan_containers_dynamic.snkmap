@@ -90,84 +90,84 @@ file nan_containers_dynamic.impl.cpp nan_containers_dynamic.py
 0 98 main()
 g 41
 g 53
-63 22 @lru_cache(maxsize=2)
-65 24 calls.append("half")
-66 25 return x / 2.0
-70 28 @cache
-72 30 calls.append("pair")
-73 31 return n
-81 34 def dicts(n):
-85 35 d = {1.0: 1}
-86 36 d[n] = 2
-89 37 d[n] += 5
-91 38 print(d, len(d), d[n], d.get(n), n in d, d.setdefault(n, 9))
-99 39 print({n: 1, 2.0: 3} == {2.0: 3, n: 1}, {1: n} == {1: n}, {1: (n, 2)} == {1: (n, 2)})
-104 40 print(d.pop(n), len(d), d.get(n, -1))
-106 41 try:
-108 42 print(d[n])
-l 107 111
-112 44 print("KeyError", e)
-l 112 113
-114 45 d[n] = 4
-115 46 del d[n]
-117 47 print(d, n in d.keys(), (n, 1) in d.items(), n in {1: n}.values())
-121 48 t = {(n, 1): "a"}
-123 49 t[n, 1] = "b"
-124 50 print(t, (n, 1) in t, (n, 2) in t)
-f 82 126 34 dicts
-129 53 def sets(n):
-133 54 s = {n, 1.0}
-134 55 s.add(n)
-135 56 print(len(s), n in s, s == {1.0, n}, s & {n}, len(s | {n, 3.0}), len({n, n}))
-137 57 s.remove(n)
-138 58 s.discard(n)
-139 59 print(s, n in s, len(frozenset([n, n, 1.0])), n in frozenset([n]))
-141 60 try:
-142 61 s.remove(n)
-l 142 143
-144 63 print("KeyError", e)
-l 144 145
-f 130 146 53 sets
-149 66 def lists(n):
-172 67 xs = [1.0, n, 2.0, n]
-178 68 print(n in xs, xs.index(n), xs.count(n), xs == [1.0, n, 2.0, n], xs != list(xs))
-192 69 xs.remove(n)
-194 70 print(xs, 3.0 in xs, 2.0 in xs, xs.count(2.0))
-196 71 ts = [(n, 1), (2.0, 2)]
-201 72 print((n, 1) in ts, ts.index((n, 1)), ts.count((n, 1)), (n, 2) in ts, ts == [(n, 1), (2.0, 2)])
-221 73 print((n, 1) == (n, 1), (n, 1) != (n, 1), ((n,), 1) == ((n,), 1), Vec(n, 1) == Vec(n, 1))
-233 74 v = (n, 1.0)
-235 75 print(n in v, v == (n, 1.0), v.index(n), v.count(n))
-242 76 os = [None, n]
-249 77 us = ["a", n]
-258 78 print(n in os, os == [None, n], n in us, us == ["a", n], None in os)
-275 79 print([[n]] == [[n]], [n, 1.0] < [n, 2.0], [n] <= [n], max([n, 1.0], [n, 2.0]))
-284 80 print(n == n, n != n, Box(n) == Box(n))
-f 150 291 66 lists
-294 83 def main() -> None:
-300 84 n = float("nan")
-307 85 dicts(n)
-310 86 sets(n)
-312 87 lists(n)
-314 88 half(n)
-318 89 half(n)
-322 90 pair(n, 1)
-326 91 pair(n, 1)
-330 92 pair(n, 2)
-334 93 print(calls, half.cache_info(), pair.cache_info())
-345 94 print(hash(n) == hash(n), hash((n, 1)) == hash((n, 1)))
-f 295 356 83 main
-359 5 from functools import cache, lru_cache
-364 0 
-367 9 class Vec(NamedTuple):
-371 19 calls: list[str] = []
-374 22 @lru_cache(maxsize=2)
-g 383
-384 22 @lru_cache(maxsize=2)
-391 28 @cache
-g 397
-398 28 @cache
-f 360 404 1 <module>
-408 5 from functools import cache, lru_cache
-427 83 def main() -> None:
-432 98 main()
+59 22 @lru_cache(maxsize=2)
+61 24 calls.append("half")
+62 25 return x / 2.0
+66 28 @cache
+68 30 calls.append("pair")
+69 31 return n
+73 34 def dicts(n):
+77 35 d = {1.0: 1}
+78 36 d[n] = 2
+81 37 d[n] += 5
+83 38 print(d, len(d), d[n], d.get(n), n in d, d.setdefault(n, 9))
+91 39 print({n: 1, 2.0: 3} == {2.0: 3, n: 1}, {1: n} == {1: n}, {1: (n, 2)} == {1: (n, 2)})
+96 40 print(d.pop(n), len(d), d.get(n, -1))
+98 41 try:
+100 42 print(d[n])
+l 99 103
+104 44 print("KeyError", e)
+l 104 105
+106 45 d[n] = 4
+107 46 del d[n]
+109 47 print(d, n in d.keys(), (n, 1) in d.items(), n in {1: n}.values())
+113 48 t = {(n, 1): "a"}
+115 49 t[n, 1] = "b"
+116 50 print(t, (n, 1) in t, (n, 2) in t)
+f 74 118 34 dicts
+121 53 def sets(n):
+125 54 s = {n, 1.0}
+126 55 s.add(n)
+127 56 print(len(s), n in s, s == {1.0, n}, s & {n}, len(s | {n, 3.0}), len({n, n}))
+129 57 s.remove(n)
+130 58 s.discard(n)
+131 59 print(s, n in s, len(frozenset([n, n, 1.0])), n in frozenset([n]))
+133 60 try:
+134 61 s.remove(n)
+l 134 135
+136 63 print("KeyError", e)
+l 136 137
+f 122 138 53 sets
+141 66 def lists(n):
+164 67 xs = [1.0, n, 2.0, n]
+170 68 print(n in xs, xs.index(n), xs.count(n), xs == [1.0, n, 2.0, n], xs != list(xs))
+184 69 xs.remove(n)
+186 70 print(xs, 3.0 in xs, 2.0 in xs, xs.count(2.0))
+188 71 ts = [(n, 1), (2.0, 2)]
+193 72 print((n, 1) in ts, ts.index((n, 1)), ts.count((n, 1)), (n, 2) in ts, ts == [(n, 1), (2.0, 2)])
+213 73 print((n, 1) == (n, 1), (n, 1) != (n, 1), ((n,), 1) == ((n,), 1), Vec(n, 1) == Vec(n, 1))
+225 74 v = (n, 1.0)
+227 75 print(n in v, v == (n, 1.0), v.index(n), v.count(n))
+234 76 os = [None, n]
+241 77 us = ["a", n]
+250 78 print(n in os, os == [None, n], n in us, us == ["a", n], None in os)
+267 79 print([[n]] == [[n]], [n, 1.0] < [n, 2.0], [n] <= [n], max([n, 1.0], [n, 2.0]))
+276 80 print(n == n, n != n, Box(n) == Box(n))
+f 142 283 66 lists
+286 83 def main() -> None:
+292 84 n = float("nan")
+299 85 dicts(n)
+302 86 sets(n)
+304 87 lists(n)
+306 88 half(n)
+310 89 half(n)
+314 90 pair(n, 1)
+318 91 pair(n, 1)
+322 92 pair(n, 2)
+326 93 print(calls, half.cache_info(), pair.cache_info())
+337 94 print(hash(n) == hash(n), hash((n, 1)) == hash((n, 1)))
+f 287 348 83 main
+351 5 from functools import cache, lru_cache
+356 0 
+359 9 class Vec(NamedTuple):
+363 19 calls: list[str] = []
+366 22 @lru_cache(maxsize=2)
+g 374
+375 22 @lru_cache(maxsize=2)
+383 28 @cache
+g 389
+390 28 @cache
+f 352 397 1 <module>
+401 5 from functools import cache, lru_cache
+420 83 def main() -> None:
+425 98 main()

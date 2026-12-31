@@ -97,7 +97,7 @@ void Value::init_()
 // L7: def as_object(self):
 Record* Value::as_object()
 {
-    SNK_DEF("as_object", 7, Record*);
+    SNK_DEF_LEAF("as_object", 7, Record*);
 
     // L8: raise ValueError("no object")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("no object"))), 8);

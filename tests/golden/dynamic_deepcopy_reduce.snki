@@ -19,7 +19,7 @@ class Bare: heap
 class Slotted: heap
   field x: Any
   def __init__() -> None: may raise RecursionError; noalloc
-def main() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt, UnicodeEncodeError, Exception; may allocate
-def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt, UnicodeEncodeError, Exception; may allocate
-def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt, UnicodeEncodeError, Exception; may allocate
+def main() -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt, UnicodeEncodeError, Exception, BaseException; may allocate
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt, UnicodeEncodeError, Exception, BaseException; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, KeyboardInterrupt, UnicodeEncodeError, Exception, BaseException; may allocate
 cpp-interface ae4f9328daac3c52afa680d92adfce4b

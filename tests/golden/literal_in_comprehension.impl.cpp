@@ -31,7 +31,7 @@ list<Color> reds(list<Color> cs)
 {
     SNK_DEF("reds", 14, list<Color>);
 
-    list<Color> comp;
+    list<Color> comp = list<Color>::to_fill();
     for (Color c : cs) {  SNK_POLL(15);
         if (c == Color::RED) {  SNK_GC_WITH(cs, comp, c);
             comp.append(c);
@@ -47,7 +47,7 @@ str repeated(str c, Int n)
 
     if (c == "a") {
         // L20: return "".join([c for _ in range(n)])
-        list<str> comp;
+        list<str> comp = list<str>::to_fill();
         Int ZuZu20_23_from_1 = Int(0);
         Int ZuZu20_23_to_1 = n;
         std::int64_t ZuZu20_23_a_1 = 0;
@@ -82,7 +82,7 @@ str repeated(str c, Int n)
         return str("").join(comp);
     }
     if (c == "b") {
-        list<str> comp_2;
+        list<str> comp_2 = list<str>::to_fill();
         // L22: [c for _ in range(n)]
         Int ZuZu22_40_from_1 = Int(0);
         Int ZuZu22_40_to_1 = n;
@@ -207,13 +207,13 @@ void main()
     list<Color> reds_1 = literal_in_comprehension::reds(cs);  SNK_CHECK(34);
     py::print(reds_1);  SNK_CHECK_GC(34);
     // L35: print([c for c in cs if c is Color.RED], [c for c in cs if c is not Color.RED])
-    list<Color> comp;
+    list<Color> comp = list<Color>::to_fill();
     for (Color c : cs) {  SNK_POLL(35);
         if (c == Color::RED) {  SNK_GC_WITH(comp, c);
             comp.append(c);
         }
     }
-    list<Color> comp_2;
+    list<Color> comp_2 = list<Color>::to_fill();
     for (Color c_2 : cs) {  SNK_POLL(35);
         if (c_2 != Color::RED) {  SNK_GC_WITH(comp, comp_2, c_2);
             comp_2.append(c_2);
@@ -221,7 +221,7 @@ void main()
     }
     py::print(comp, comp_2);  SNK_CHECK_GC(35);
     // L36: print([c for c in cs if c == Color.BLUE])
-    list<Color> comp_3;
+    list<Color> comp_3 = list<Color>::to_fill();
     for (Color c_3 : cs) {  SNK_POLL(36);
         if (c_3 == Color::BLUE) {  SNK_GC_WITH(comp_3, c_3);
             comp_3.append(c_3);
@@ -245,13 +245,13 @@ void main()
     }
     py::print(comp_5);  SNK_CHECK_GC(39);
     // L40: print([(c, 1) for c in cs if c is Color.RED], [[c] for c in cs if c is Color.BLUE])
-    list<std::pair<Color, Int>> comp_6;
+    list<std::pair<Color, Int>> comp_6 = list<std::pair<Color, Int>>::to_fill();
     for (Color c_6 : cs) {  SNK_POLL(40);
         if (c_6 == Color::RED) {  SNK_GC_WITH(comp_6, c_6);
             comp_6.append(std::pair<Color, Int>{c_6, 1});
         }
     }
-    list<list<Color>> comp_7;
+    list<list<Color>> comp_7 = list<list<Color>>::to_fill();
     for (Color c_7 : cs) {  SNK_POLL(40);
         if (c_7 == Color::BLUE) {  SNK_GC_WITH(comp_6, comp_7, c_7);
             comp_7.append(list<Color>{c_7});

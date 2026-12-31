@@ -45,7 +45,7 @@ void basics()
             (::snk::configparser::SectionProxy*) s, (str) print_arg1, (str) print_arg2,
             (str) print_arg3, (str) print_arg4, (str) print_arg5, (str) print_arg6, (str) tmp_1,
             (Int) tmp_2, (Optional<Int>) getint_2, (Int) tmp_3, (Optional<str>) get_2, (str) tmp_4,
-            (str) tmp_5, (str) tmp_6, (Int) tmp_7, (str) tmp_8, (list<str>) options_1,
+            (str) tmp_5, (str) tmp_6, (Int) tmp_7, (str) tmp_8, (str) tmp_9, (list<str>) options_1,
             (std::pair<str, str>) item46_8,
             (::snk::configparser::SectionProxy_items*) SectionProxy_items_1,
             (py::shadow::ErasedWide) held, (list<str>) comp_2, (str) k_2,
@@ -69,7 +69,7 @@ void basics()
     bool snk_u_1 = c->snk_u_ZuZucontains_Zu("server");
     bool snk_u_2 = c->snk_u_ZuZucontains_Zu("nope");
     Int snk_u_3 = c->snk_u_ZuZulen_Zu();  SNK_KEEP(snk_u_3);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     str elt;  SNK_KEEP(elt);
     ::snk::configparser::RawConfigParser_ZuZuiter_Zu* RawConfigParser_iter_1 =
             py::make<::snk::configparser::RawConfigParser_ZuZuiter_Zu>(c);
@@ -122,8 +122,10 @@ void basics()
     double getfloat_1 = c->getfloat("server", "port", false, Optional<dict<str, str>>{py::nothing},
             Optional<double>{py::nothing});  SNK_CHECK(41);
     py::print(tmp_1, tmp_2 + 1, getboolean_1, std_configparser::union_text_(getint_2),
-            py::line_arg(tmp_3), std_configparser::union_text_(get_2), tmp_4, getfloat_1);
-            SNK_DROP(get_2, getint_2, tmp_1, tmp_4); SNK_CHECK_GC(41);
+            py::line_arg(tmp_3), std_configparser::union_text_(
+            py::line_arg(get_2)),
+            py::line_arg(tmp_4),
+            py::line_arg(getfloat_1));  SNK_DROP(get_2, getint_2, tmp_1, tmp_4); SNK_CHECK_GC(40);
     // L42: print(c.get("server", "x", fallback="f"), c.get("zz", "x", fallback="g"),
     //         c.getint("server", "x", fallback=3),
     //            c.get("server", "url", raw=True), c.get("server", "url", vars={"host": "other"}))
@@ -147,9 +149,10 @@ void basics()
             Optional<dict<str, str>>{py::some, dict<str, str>{{"host", "other"}}},
             ::snk::configparser::snk_h_default_RawConfigParserZd_getZd_fallback);  SNK_CHECK(43);
     str tmp_9 = py::overload_member<0>(get_7, "RawConfigParser.get", "str", "str|NoneType");
-            SNK_CHECK(43); SNK_GC_WITH(tmp_9);
+            SNK_KEEP(tmp_9); SNK_CHECK_GC(43);
     py::print(tmp_5, tmp_6, tmp_7,
-            py::line_arg(tmp_8), tmp_9);  SNK_DROP(tmp_5, tmp_6, tmp_8); SNK_CHECK_GC(43);
+            py::line_arg(tmp_8),
+            py::line_arg(tmp_9));  SNK_DROP(tmp_5, tmp_6, tmp_8, tmp_9); SNK_CHECK_GC(42);
     // L44: print(c.options("server"), c.has_option("server", "base"), c.has_option("zz", "base"),
     //         c.has_section("paths"))
     list<str> options_1 = c->options("server");  SNK_KEEP(options_1); SNK_CHECK(44);
@@ -171,7 +174,7 @@ void basics()
     }
             SNK_DROP(SectionProxy_items_1, item46_8); SNK_CHECK(46);
     // L48: print([k for k in s], "host" in s, len(s), list(s.keys()), c.defaults()["base"])
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     str k_2;  SNK_KEEP(k_2);
     ::snk::configparser::SectionProxy_ZuZuiter_Zu* SectionProxy_iter_1 =
             py::make<::snk::configparser::SectionProxy_ZuZuiter_Zu>(s);
@@ -182,7 +185,7 @@ void basics()
             SNK_DROP(SectionProxy_iter_1, k_2); SNK_CHECK(48);
     bool _contains_1 = s->snk_u_ZuZucontains_Zu("host");  SNK_CHECK(48);
     Int _len_1 = s->snk_u_ZuZulen_Zu();  SNK_KEEP(_len_1); SNK_CHECK(48);
-    list<str> comp_3;  SNK_KEEP(comp_3);
+    list<str> comp_3 = list<str>::to_fill();  SNK_KEEP(comp_3);
     str elt_2;  SNK_KEEP(elt_2);
     ::snk::configparser::SectionProxy_keys* SectionProxy_keys_1 =
             py::make<::snk::configparser::SectionProxy_keys>(s);  SNK_KEEP(SectionProxy_keys_1);
@@ -480,7 +483,7 @@ void options()
             SNK_KEEP(_getitem_13); SNK_CHECK(127);
     str _getitem_14 = _getitem_13->snk_u_ZuZugetitem_Zu("q");
             SNK_KEEP(_getitem_14); SNK_DROP(_getitem_13); SNK_CHECK(127);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     str elt;  SNK_KEEP(elt);
     ::snk::configparser::RawConfigParser_ZuZuiter_Zu* RawConfigParser_iter_1 =
             py::make<::snk::configparser::RawConfigParser_ZuZuiter_Zu>(n);

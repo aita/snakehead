@@ -64,6 +64,7 @@ class BufferedIOBase(_BinaryBase): heap
   def readinto(buffer: bytearray) -> int: virtual; may raise io.UnsupportedOperation, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, NotImplementedError, EOFError, KeyboardInterrupt, RecursionError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, _zstd.ZstdError; may allocate; overridden in io.BufferedFile
   def readinto1(buffer: bytearray) -> int: may raise io.UnsupportedOperation, ValueError, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, NotImplementedError, EOFError, KeyboardInterrupt, RecursionError, AttributeError, KeyError, ZeroDivisionError, StopIteration, AssertionError, NameError, _zstd.ZstdError; may allocate
 def _open_path(path: str, flags: int, closefd: bool) -> tuple[int, int]: may raise ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes path, flags
+const _NO_DESCRIPTOR: int = -5459531
 def _checked_descriptor(fd: int) -> tuple[int, int]: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate; escapes fd
 def _name_of(file: PathLike | int | str) -> int | str: noalloc; escapes file
 class FileIO(RawIOBase): heap
@@ -285,4 +286,4 @@ def TextIOBase__snk_iterate(self: TextIOBase) -> Iterator[str]: generator; may r
 def TextIOWrapper___iter__(self: TextIOWrapper) -> Iterator[str]: generator; may raise RecursionError, KeyboardInterrupt, ValueError, Exception, io.UnsupportedOperation, UnicodeEncodeError, LookupError, RuntimeError, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, NotImplementedError, EOFError, AttributeError, KeyError, ZeroDivisionError, AssertionError, NameError, _zstd.ZstdError; may allocate; escapes self
 def TextIOWrapper__snk_iterate(self: TextIOWrapper) -> Iterator[str]: generator; may raise RecursionError, KeyboardInterrupt, ValueError, Exception, io.UnsupportedOperation, UnicodeEncodeError, LookupError, RuntimeError, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError, NotImplementedError, EOFError, AttributeError, KeyError, ZeroDivisionError, AssertionError, NameError, _zstd.ZstdError; may allocate; escapes self
 def $init() -> None: noalloc
-cpp-interface 2c88b9d0cd67cd6e2a533b10fbae1296
+cpp-interface 54e1b7c04d65d21fd87c4f6c298608d7

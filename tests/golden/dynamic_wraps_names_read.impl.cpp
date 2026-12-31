@@ -96,19 +96,11 @@ Any pr(Any f)
     return w;
 }
 
-}  // namespace snk::dynamic_wraps_names_read
-
-namespace snk::dynamic_wraps_names_read {
-
 // L16: @pr def one(x):
 SNK_SMALL Any _decorated_one(Any x)
 {
     return x;
 }
-
-}  // namespace snk::dynamic_wraps_names_read
-
-namespace snk::dynamic_wraps_names_read {
 
 // dynamic_wraps_names_read.py's top, which the initialisation runs.
 void snk_h_top()

@@ -88,7 +88,7 @@ Int outer2()
     for (std::int64_t i = 0; i < 3; i++) {
         base += i;
     }
-    list<fn<Int()>> fs;
+    list<fn<Int()>> fs = list<fn<Int()>>::to_fill();
     fs.append(lambda_closure_1{y, bound_y, base});  SNK_CHECK(17);
     y->value = 10;
     bound_y->value = true;  SNK_ROOTS(fs);
@@ -160,7 +160,7 @@ Int outer5()
     py::Cell<Int>* k = py::make<py::Cell<Int>>();
     py::Cell<Int>* m = py::make<py::Cell<Int>>();
     py::Cell<bool>* bound_m = py::make<py::Cell<bool>>();
-    list<fn<Int()>> fs;
+    list<fn<Int()>> fs = list<fn<Int()>>::to_fill();
     std::int64_t base = 1;
     for (std::int64_t k_value = 0; k_value < 3; k_value++) {  SNK_GC_WITH(k, m, bound_m, fs);
         k->value = py::stored<Int>(k, k_value);
@@ -412,7 +412,7 @@ str called_in_loop()
     py::Cell<Int>* k = py::make<py::Cell<Int>>();
     py::Cell<Int>* m = py::make<py::Cell<Int>>();
     py::Cell<bool>* bound_m = py::make<py::Cell<bool>>();
-    list<fn<Int()>> fs;
+    list<fn<Int()>> fs = list<fn<Int()>>::to_fill();
     out_room = 0;
     str out_ = "";  SNK_ROOTS(k, m, bound_m, fs, out_, (fn<Int()>) item_1, (fn<Int()>) item_2);
     for (std::int64_t k_value = 0; k_value < 2; ) {  SNK_GC_POLL(102);
@@ -610,8 +610,8 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    closure_forward_reference::saved = py::stored_global<list<fn<Int()>>>(list<fn<Int()>>());
-            SNK_GC();
+    closure_forward_reference::saved =
+            py::stored_global<list<fn<Int()>>>(list<fn<Int()>>::to_fill());
             SNK_ROOTS((str) annotated_1, (Int) nested_levels_1, (Int) outer_1, (Int) outer2_1,
                     (Int) outer4_1);
     // L179: print(narrowed())

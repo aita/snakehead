@@ -65,10 +65,11 @@ void main()
             (Int) sum_of_comp, (Int) b);
 
     bytearray ba = bytearray();  SNK_KEEP(ba); SNK_GC();
-    list<Int> xs;  SNK_KEEP(xs);
+    list<Int> xs = list<Int>::to_fill();  SNK_KEEP(xs);
     ::snk::threading::Event* start = py::init_rooted(py::make<::snk::threading::Event>());
             SNK_KEEP(start);
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp);
     for (std::int64_t ZuZu22_9 = 0; ZuZu22_9 < 2; ) {  SNK_GC_POLL(22);
         const std::int64_t ZuZu22_9_end_1 = py::range_block_end(ZuZu22_9, 2, 1);
         for (; ZuZu22_9 < ZuZu22_9_end_1; ZuZu22_9++) {  SNK_GC();
@@ -85,7 +86,8 @@ void main()
     list<::snk::threading::Thread*> ts = comp;  SNK_KEEP(ts); SNK_DROP(comp);
     py::dyn::own_list(ts);  SNK_CHECK_GC(23);
     // L23: ts += [Thread(target=repeat, args=(start, ba, xs)) for _ in range(2)]
-    list<::snk::threading::Thread*> comp_2;  SNK_KEEP(comp_2);
+    list<::snk::threading::Thread*> comp_2 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_2);
     for (std::int64_t ZuZu23_10 = 0; ZuZu23_10 < 2; ) {  SNK_GC_POLL(23);
         const std::int64_t ZuZu23_10_end_1 = py::range_block_end(ZuZu23_10, 2, 1);
         for (; ZuZu23_10 < ZuZu23_10_end_1; ZuZu23_10++) {  SNK_GC();
@@ -195,14 +197,14 @@ void look(::snk::threading::Event* done, list<list<Int>> torn)
         Int tmp_2 =
                 py::len(py::load_global(threads_dynamic_whole::ONES).slice(0,
                 py::int_constant<std::int64_t{9223372036854775807}>()));  SNK_KEEP(tmp_2);
-        Int tmp_3 = py::len(py::load_global(threads_dynamic_whole::ONES) + list<Int>());
+        Int tmp_3 = py::len(py::load_global(threads_dynamic_whole::ONES) + list<Int>::to_fill());
                 SNK_KEEP(tmp_3);
         list<Int> value_1 = py::load_global(threads_dynamic_whole::ONES) * 1;
                 SNK_KEEP(value_1); SNK_CHECK(51);
         Int tmp_4 = py::len(value_1);  SNK_KEEP(tmp_4);
         Int tmp_5 = py::list_sum(py::load_global(threads_dynamic_whole::ONES));  SNK_KEEP(tmp_5);
         Int tmp_6 = py::load_global(threads_dynamic_whole::ONES).count(1);  SNK_KEEP(tmp_6);
-        list<Int> part_display;  SNK_KEEP(part_display);
+        list<Int> part_display = list<Int>::to_fill();  SNK_KEEP(part_display);
         part_display.extend(py::load_global(threads_dynamic_whole::ONES));
         Int tmp_7 = py::len(part_display);  SNK_KEEP(tmp_7);
         list<Int> sizes{tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, tmp_7,
@@ -301,10 +303,11 @@ void whole()
 
     ::snk::threading::Event* done = py::init_rooted(py::make<::snk::threading::Event>());
             SNK_KEEP(done);
-    list<list<Int>> torn;  SNK_KEEP(torn);
+    list<list<Int>> torn = list<list<Int>>::to_fill();  SNK_KEEP(torn);
     // L61: ts = [Thread(target=look, args=(done, torn)) for _ in range(2)] + [Thread(target=change,
     //         args=(done,))]
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp);
     for (std::int64_t ZuZu61_9 = 0; ZuZu61_9 < 2; ) {  SNK_GC_POLL(61);
         const std::int64_t ZuZu61_9_end_1 = py::range_block_end(ZuZu61_9, 2, 1);
         for (; ZuZu61_9 < ZuZu61_9_end_1; ZuZu61_9++) {  SNK_GC();
@@ -345,8 +348,8 @@ void snk_h_top()
     ::snk::threading::snk_h_init();
     py::store_global(threads_dynamic_whole::TABLE, py::stored_global<Any>(py::dyn::unbound()));
 
-    py::store_global(threads_dynamic_whole::ONES, py::stored_global<list<Int>>(list<Int>()));
-            SNK_GC();
+    py::store_global(threads_dynamic_whole::ONES,
+            py::stored_global<list<Int>>(list<Int>::to_fill()));
     // L33: TABLE = {}
     Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(33);
     py::store_global(threads_dynamic_whole::TABLE, py::stored_global<Any>(tmp_1));  SNK_CHECK(33);

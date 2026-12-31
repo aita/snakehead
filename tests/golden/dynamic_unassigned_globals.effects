@@ -5,8 +5,8 @@ tried: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, Ze
 A.go: may raise NameError; noalloc
 A.__str__: may raise NameError; may allocate: line 70 allocates a str
 t: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 72 runs a dynamic operation, which may do anything
-$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, NameError; may allocate: line 27 makes a function value, which allocates
-$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, NameError; may allocate: line 0 calls $init, which makes a function value, which allocates (line 27)
+$init: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, NameError; may allocate: line 27 makes a function value, which allocates
+$start: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, NameError; may allocate: line 0 calls $init, which makes a function value, which allocates (line 27)
 lambda (line 59): noraise; noalloc
 lambda (line 65): noraise; noalloc
 lambda (line 78): may raise NameError; may allocate: line 78 makes an int that has no range (`x` is a parameter of plain int), which may be a big int, which allocates

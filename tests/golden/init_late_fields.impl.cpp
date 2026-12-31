@@ -130,7 +130,7 @@ void main()
 {
     SNK_DEF("main", 66, void);
 
-    list<Base*> seen;
+    list<Base*> seen = list<Base*>::to_fill();
             SNK_ROOTS(seen, (Child*) c, (Int) snk_u, (Base*) p, (Child*) value_1, (Int) snk_u_2,
                     (Child*) value_3, (Child*) value_4, (Child*) value_5, (Shortened*) o,
                     (Shortened*) s, (Grand*) g, (Int) snk_u_4);

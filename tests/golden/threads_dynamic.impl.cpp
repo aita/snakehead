@@ -167,10 +167,11 @@ void main()
             (::snk::threading::Thread*) t_item_1, (::snk::threading::Thread*) t_item_2);
 
     Box* b = py::init_rooted(py::make<Box>());  SNK_KEEP(b); SNK_CHECK(50);
-    list<str> bad;  SNK_KEEP(bad);
+    list<str> bad = list<str>::to_fill();  SNK_KEEP(bad);
     // L52: ts = [Thread(target=write, args=(b, w)) for w in (1, 2)] + [Thread(target=read, args=(b,
     //         bad)) for _ in range(2)]
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp);
     {
         auto held = list<Int>{1, 2};  SNK_KEEP(held);
         for (Int w : held) {  SNK_KEEP(w); SNK_GC_POLL(52);
@@ -182,7 +183,8 @@ void main()
             comp.append(thread_1);
         }
     }
-    list<::snk::threading::Thread*> comp_2;  SNK_KEEP(comp_2);
+    list<::snk::threading::Thread*> comp_2 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_2);
     for (std::int64_t ZuZu52_63 = 0; ZuZu52_63 < 2; ) {  SNK_GC_POLL(52);
         const std::int64_t ZuZu52_63_end_1 = py::range_block_end(ZuZu52_63, 2, 1);
         for (; ZuZu52_63 < ZuZu52_63_end_1; ZuZu52_63++) {  SNK_GC();

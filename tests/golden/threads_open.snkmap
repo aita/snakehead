@@ -468,31 +468,30 @@ f 321 379 136 alone
 409 27 GO = threading.Barrier(5)
 420 123 threads = [threading.Thread(target=raise_all, args=(DATA,)), threading.Thread(target=whole, args=(DATA,)),
 432 124 threading.Thread(target=own_places, args=(DATA, 0)), threading.Thread(target=own_places, args=(DATA, 1)),
-438 123 threads = [threading.Thread(target=raise_all, args=(DATA,)), threading.Thread(target=whole, args=(DATA,)),
 444 125 threading.Thread(target=lengths, args=(DATA,))]
 449 123 threads = [threading.Thread(target=raise_all, args=(DATA,)), threading.Thread(target=whole, args=(DATA,)),
 452 124 threading.Thread(target=own_places, args=(DATA, 0)), threading.Thread(target=own_places, args=(DATA, 1)),
-453 125 threading.Thread(target=lengths, args=(DATA,))]
-455 126 for t in threads:
-463 127 t.start()
-467 128 for t in threads[1:]:
-477 129 t.join()
-481 130 STOP.set()
-483 131 threads[0].join()
-488 132 print(WRONG, len(DATA.own), len(DATA.reals), sorted(DATA.left) == list(range(SIZE)), DATA.own[:4])
-498 155 print(alone(DATA))
-501 158 for i in range(SIZE):
-506 159 DATA.rising[i] = 0
-510 160 if DATA.rising.count(0) != SIZE:
-511 161 wrong("a count")
-514 162 STOP.clear()
-516 163 GO = threading.Barrier(2)
-523 164 threads = [threading.Thread(target=raise_all, args=(DATA,)), threading.Thread(target=whole, args=(DATA,))]
-537 165 for t in threads:
-546 166 t.start()
-552 167 threads[1].join()
-555 168 STOP.set()
-557 169 threads[0].join()
-560 170 print(WRONG)
-f 383 561 1 <module>
-565 2 """Shared lists that threads read and store one element at a time for long, which are opened (docs/design/threads-gc.md section 17), and
+454 125 threading.Thread(target=lengths, args=(DATA,))]
+456 126 for t in threads:
+464 127 t.start()
+468 128 for t in threads[1:]:
+478 129 t.join()
+482 130 STOP.set()
+484 131 threads[0].join()
+489 132 print(WRONG, len(DATA.own), len(DATA.reals), sorted(DATA.left) == list(range(SIZE)), DATA.own[:4])
+499 155 print(alone(DATA))
+502 158 for i in range(SIZE):
+507 159 DATA.rising[i] = 0
+511 160 if DATA.rising.count(0) != SIZE:
+512 161 wrong("a count")
+515 162 STOP.clear()
+517 163 GO = threading.Barrier(2)
+524 164 threads = [threading.Thread(target=raise_all, args=(DATA,)), threading.Thread(target=whole, args=(DATA,))]
+538 165 for t in threads:
+547 166 t.start()
+553 167 threads[1].join()
+556 168 STOP.set()
+558 169 threads[0].join()
+561 170 print(WRONG)
+f 383 562 1 <module>
+566 2 """Shared lists that threads read and store one element at a time for long, which are opened (docs/design/threads-gc.md section 17), and

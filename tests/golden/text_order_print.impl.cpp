@@ -69,7 +69,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    text_order_print::log = py::stored_global<list<str>>(list<str>());  SNK_GC();
+    text_order_print::log = py::stored_global<list<str>>(list<str>::to_fill());
     text_order_print::g = py::stored_global<A*>(py::init(py::make<A>(), "g"));
             SNK_ROOTS((std::variant<A*, Int>) print_arg1, (A*) print_arg2, (A*) print_arg3,
                     (str) print_text1, (A*) print_arg0_2, (std::variant<A*, Int>) print_arg1_2,

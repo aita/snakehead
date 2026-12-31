@@ -10,8 +10,8 @@ shapes of are-we-fast-yet; --awfy: that suite itself, fetched as bench/awfy fetc
 
 1. tests/flow/record.py runs it under CPython and notes the type of each name's values (`type(v).__name__`);
 2. `SNAKEHEAD_FLOW_SHOW=1 snakehead check` prints the solver's sets by the same names;
-3. no recorded type may be outside its set. `*` is a set that holds anything; a library's objects, which the
-   solver does not follow, must be in such a set.
+3. no recorded type may be outside its set. `*` is a set that holds anything; a library's objects must be in
+   such a set, or in one that has their class by name (`~BufferedReader`).
 
 A recorded run sees fewer types than the solver allows, so this finds a flow that is not modelled, and never a set
 that is too wide. A program that the solver does not solve (a name is computed, it has a host) or that CPython
@@ -125,9 +125,24 @@ def outside(recorded: dict[str, set[str]], sets: dict[str, set[str]]) -> tuple[i
             have = have | {"frozenset"}
         # (the objects of collections that the solver follows: a library's classes to the record)
         have = have | {"~" + h for h in have & {"Counter", "defaultdict", "OrderedDict", "deque"}}
-        for t in sorted(types - have):
+        # (an object of a standard module's class: one of CPython's has the name of the class there, or as its C code writes it, `lock`)
+        known = {library(h) for h in have if h.startswith("~")}
+        if "textiobase" in known:
+            known.add("textiowrapper")
+        if known & {"bufferedrandom", "namedbinaryfile", "namedtextfile"}:
+            known.add("temporaryfilewrapper")   # (tempfile's)
+        for t in sorted(t for t in types - have if library(t) not in known):
             bad.append(f"{key}: {t.lstrip('~')} is not in {{{', '.join(sorted(have))}}}")
     return compared, bad
+
+
+# (CPython's name of the objects of a class that has another here, or of one below it)
+CPYTHONS = {"posixpath": "path", "windowspath": "path", "hashxof": "hash", "blake2b": "hash", "blake2s": "hash"}
+
+
+def library(name: str) -> str:
+    name = name.lstrip("~_").lower()
+    return CPYTHONS.get(name, name)
 
 
 def solved(snakehead: Path, path: Path, tmp: str) -> dict[str, set[str]] | str:

@@ -26,11 +26,12 @@ using py::Any, py::Int, py::Object, py::list;
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] = "w\000y\000tags\000s\000";
-Int _snk_factory_Point_tags();
 
 }  // namespace snk::dynamic_vars_order_quick
 
 export namespace snk::dynamic_vars_order_quick {
+
+Int _snk_factory_Point_tags();
 
 // L9: @dataclass
 // L10: class Point:
@@ -117,16 +118,8 @@ inline constexpr py::TypeTable Some_table_{reflect_pool_, Some_members_, Some_by
 #pragma GCC diagnostic pop
 #endif
 
-}  // namespace snk::dynamic_vars_order_quick
-
-namespace snk::dynamic_vars_order_quick {
-
 // L10: ass Point:
 SNK_SMALL Int _snk_factory_Point_tags();
-
-}  // namespace snk::dynamic_vars_order_quick
-
-export namespace snk::dynamic_vars_order_quick {
 
 // L23: def names(p):
 list<Any> names(Some* p);

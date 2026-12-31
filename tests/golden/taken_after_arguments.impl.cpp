@@ -156,7 +156,7 @@ SNK_SMALL Int tr(Int n, Int x)
 // L27: def bad() -> int:
 Int bad()
 {
-    SNK_DEF("bad", 27, Int);
+    SNK_DEF_LEAF("bad", 27, Int);
 
     // L28: raise ValueError("no default")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("no default"))), 28);
@@ -349,7 +349,7 @@ void main()
     Iterator<Int>* taken45_14 = py::make<taken_after_arguments::gen>(2);
     fn<Int(Int)> snk_u = taken_after_arguments::down;  SNK_KEEP(snk_u);
     Int tr_1 = taken_after_arguments::tr(6, 9);  SNK_KEEP(tr_1); SNK_CHECK(45);
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt_5;  SNK_KEEP(elt_5);
     Iterator<Int>* generator_3 = taken45_14;  SNK_KEEP(generator_3);
     while (generator_3->next(elt_5)) {  SNK_KEEP(elt_5); SNK_GC_POLL(45);
@@ -363,7 +363,7 @@ void main()
     Bag* taken46_14 = b;
     Int tr_2 = taken_after_arguments::tr(7, 9);  SNK_KEEP(tr_2); SNK_CHECK(46);
     fn<Int(Int)> snk_u_1 = lambda_closure_0{};  SNK_KEEP(snk_u_1);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     Int elt_6;  SNK_KEEP(elt_6);
     taken_after_arguments::Bag_ZuZuiter_Zu* Bag_iter_4 =
             py::make<taken_after_arguments::Bag_ZuZuiter_Zu>(taken46_14);  SNK_KEEP(Bag_iter_4);
@@ -398,7 +398,7 @@ void main()
     Int taken_items47_28 = sum_of_comp_2;
     py::print(taken_items47_10, taken_items47_28);  SNK_CHECK_GC(47);
     // L48: print(list(enumerate(b, tr(10, 1))), list(enumerate(gen(1), tr(11, 1))))
-    list<std::pair<Int, Int>> comp_3;  SNK_KEEP(comp_3);
+    list<std::pair<Int, Int>> comp_3 = list<std::pair<Int, Int>>::to_fill();  SNK_KEEP(comp_3);
     std::pair<Int, Int> elt_9;  SNK_KEEP(elt_9);
     Bag* part_source = b;  SNK_KEEP(part_source);
     Int part_source_2 = taken_after_arguments::tr(10, 1);  SNK_KEEP(part_source_2); SNK_CHECK(48);
@@ -411,7 +411,7 @@ void main()
         comp_3.append(elt_9);
     }
             SNK_DROP(generator_5, elt_9); SNK_CHECK(48);
-    list<std::pair<Int, Int>> comp_4;  SNK_KEEP(comp_4);
+    list<std::pair<Int, Int>> comp_4 = list<std::pair<Int, Int>>::to_fill();  SNK_KEEP(comp_4);
     std::pair<Int, Int> elt_10;  SNK_KEEP(elt_10);
     Iterator<Int>* snk_u_2 = py::make<taken_after_arguments::gen>(1);
     Int tr_3 = taken_after_arguments::tr(11, 1);  SNK_CHECK(48);
@@ -430,7 +430,7 @@ void main()
     Bag* taken49_17 = b;
     Int tr_4 = taken_after_arguments::tr(13, 1);  SNK_CHECK(49);
     bool arg1_of_comp_8 = tr_4 != 0;
-    list<Int> comp_5;  SNK_KEEP(comp_5);
+    list<Int> comp_5 = list<Int>::to_fill();  SNK_KEEP(comp_5);
     Int elt_11;  SNK_KEEP(elt_11);
     taken_after_arguments::Bag_ZuZuiter_Zu* Bag_iter_6 =
             py::make<taken_after_arguments::Bag_ZuZuiter_Zu>(taken49_17);  SNK_KEEP(Bag_iter_6);
@@ -444,7 +444,7 @@ void main()
     Iterator<Int>* taken49_53 = py::make<taken_after_arguments::gen>(tr_5);
     Int tr_6 = taken_after_arguments::tr(14, 1);  SNK_CHECK(49);
     bool arg1_of_comp_9 = tr_6 != 0;
-    list<Int> comp_6;  SNK_KEEP(comp_6);
+    list<Int> comp_6 = list<Int>::to_fill();  SNK_KEEP(comp_6);
     Int elt_12;  SNK_KEEP(elt_12);
     Iterator<Int>* generator_7 = taken49_53;  SNK_KEEP(generator_7);
     while (generator_7->next(elt_12)) {  SNK_KEEP(elt_12); SNK_GC_POLL(49);
@@ -458,7 +458,7 @@ void main()
     Iterator<Int>* taken50_17 = py::make<taken_after_arguments::gen>(3);
     Int tr_7 = taken_after_arguments::tr(14, 0);  SNK_CHECK(50);
     bool arg2_of_comp = tr_7 != 0;
-    list<Int> comp_7;  SNK_KEEP(comp_7);
+    list<Int> comp_7 = list<Int>::to_fill();  SNK_KEEP(comp_7);
     Int elt_13;  SNK_KEEP(elt_13);
     Iterator<Int>* generator_8 = taken50_17;  SNK_KEEP(generator_8);
     while (generator_8->next(elt_13)) {  SNK_KEEP(elt_13); SNK_GC_POLL(50);
@@ -606,7 +606,7 @@ void main()
         py::print(tmp_1);  SNK_CHECK_GC(57);
     } SNK_END_TRY
     // L58: print([sum(gen(n), tr(n, n)) for n in range(3)])
-    list<Int> comp_8;  SNK_KEEP(comp_8);
+    list<Int> comp_8 = list<Int>::to_fill();  SNK_KEEP(comp_8);
     for (std::int64_t n = 0; n < 3; ) {  SNK_GC_POLL(58);
         const std::int64_t n_end_1 = py::range_block_end(n, 3, 1);
         for (; n < n_end_1; n++) {  SNK_GC();

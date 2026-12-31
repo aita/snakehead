@@ -54,23 +54,11 @@ struct _decorated_w_closure_3 {
 // L4: def log(f):
 Any log(Any f);
 
-}  // namespace snk::dynamic_functools_wraps
-
-namespace snk::dynamic_functools_wraps {
-
 // L8: @log def area(x):
 SNK_SMALL Any _decorated_area(Any x);
 
-}  // namespace snk::dynamic_functools_wraps
-
-export namespace snk::dynamic_functools_wraps {
-
 // L10: def plain(x):
 SNK_SMALL Any plain(Any x);
-
-}  // namespace snk::dynamic_functools_wraps
-
-namespace snk::dynamic_functools_wraps {
 
 // L14: og def go(self, x):
 struct go_closure_4 {
@@ -81,10 +69,6 @@ struct go_closure_4 {
 
 // L14: log def go(self, x):
 Any _snk_function_dynamic_functools_wraps_M_snk_as_go();
-
-}  // namespace snk::dynamic_functools_wraps
-
-export namespace snk::dynamic_functools_wraps {
 
 // L18: @log @functools.wraps(f) def w(x):
 struct snk_u_Zudecorated_wZd_2_closure_5 {
@@ -97,16 +81,8 @@ struct snk_u_Zudecorated_wZd_2_closure_5 {
 // L17: def twice(f):
 Any twice(Any f);
 
-}  // namespace snk::dynamic_functools_wraps
-
-namespace snk::dynamic_functools_wraps {
-
 // L24: @log def fact(n):
 SNK_SMALL Any _decorated_fact(Any n);
-
-}  // namespace snk::dynamic_functools_wraps
-
-export namespace snk::dynamic_functools_wraps {
 
 // L29: def late(x):
 SNK_SMALL Any late(Any x);

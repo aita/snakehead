@@ -81,7 +81,7 @@ void main()
                 "log_dynamic_stored.py", 23, "main", more_23_42_);  SNK_KEEP(made_23_42_); SNK_GC();
         if (made_23_42_ != none) {
             ::snk::_snakehead_log::_deliver(*made_23_42_, x->_name, 30, "bound",
-                    "log_dynamic_stored.py", 23, "main");
+                    "log_dynamic_stored.py", 23, "main");  SNK_CHECK(23);
         }
                 SNK_DROP(made_23_42_);
     }

@@ -56,7 +56,7 @@ Int Box::fill(Int n)
 
     if (this->kids == none) {
         this->kids = py::stored<Optional<list<Int>>>(this,
-                Optional<list<Int>>{py::some, list<Int>()});  SNK_GC_WITH(this, n);
+                Optional<list<Int>>{py::some, list<Int>::to_fill()});
     } else {
         // L35: self.kids.append(-1)
         SNK_REQUIRE(py::holds_member<0>(this->kids, "field 'kids' of 'Box'", "list",
@@ -380,12 +380,12 @@ void sorted_without_key()
     py::print(flags, comp);  SNK_DROP(flags, comp); SNK_CHECK_GC(103);
     // L104: print(sorted([(n % 3, n) for n in range(7)], key=lambda k: k), sorted([(n % 3, n) for n
     //         in range(7)]))
-    list<std::pair<Int, Int>> comp_2;  SNK_KEEP(comp_2);
+    list<std::pair<Int, Int>> comp_2 = list<std::pair<Int, Int>>::to_fill();  SNK_KEEP(comp_2);
     for (std::int64_t n_2 = 0; n_2 < 7; n_2++) {  SNK_GC();
         comp_2.append(std::pair<Int, Int>{py::mod64(n_2, 3), n_2});
     }
     comp_2.sort_by(lambda_closure_0{}, false);  SNK_CHECK_GC(104);
-    list<std::pair<Int, Int>> comp_3;  SNK_KEEP(comp_3);
+    list<std::pair<Int, Int>> comp_3 = list<std::pair<Int, Int>>::to_fill();  SNK_KEEP(comp_3);
     for (std::int64_t n_3 = 0; n_3 < 7; n_3++) {  SNK_GC();
         comp_3.append(std::pair<Int, Int>{py::mod64(n_3, 3), n_3});
     }
@@ -395,7 +395,7 @@ void sorted_without_key()
     list<bool> snk_u = py::sorted(list<bool>{true, false, true}, false);  SNK_KEEP(snk_u); SNK_GC();
     bool tmp_3 = py::list_min(list<bool>{true, false});  SNK_CHECK_GC(105);
     py::print(snk_u, tmp_3);  SNK_DROP(snk_u); SNK_GC();
-    list<std::pair<Int, str>> empty;  SNK_KEEP(empty);
+    list<std::pair<Int, str>> empty = list<std::pair<Int, str>>::to_fill();  SNK_KEEP(empty);
     py::print(py::sorted(empty, false), py::list_max_or(empty, std::pair<Int, str>{0, "none"}));
             SNK_DROP(empty); SNK_CHECK_GC(107);
 }
@@ -437,7 +437,7 @@ void optional_fields_printed()
     py::print(snk_u, snk_u_1, tmp_3, tmp_4);  SNK_DROP(snk_u, snk_u_1, tmp_3); SNK_CHECK_GC(144);
     Pair* p = py::init_fresh(pair_obj.make(), a,
             py::init_fresh(py::make<Pair>(), nullptr, nullptr, list<Tree*>{nullptr, b}),
-            list<Tree*>());  SNK_KEEP(p); SNK_GC();
+            list<Tree*>::to_fill());  SNK_KEEP(p); SNK_GC();
     // L146: print(p)
     str _str_4 = p->str_();  SNK_CHECK(146);
     py::print(_str_4);  SNK_CHECK_GC(146);
@@ -458,7 +458,7 @@ SNK_SMALL list<Int> pick(Int n)
 {
     SNK_DEF("pick", 153, list<Int>);
 
-    return n != 0 ? list<Int>{n} : list<Int>();
+    return n != 0 ? list<Int>{n} : list<Int>::to_fill();
 }
 
 // L157: def table(n: int) -> dict[str, int]:
@@ -474,7 +474,7 @@ SNK_SMALL list<str> nothing()
 {
     SNK_DEF("nothing", 161, list<str>);
 
-    return list<str>();
+    return list<str>::to_fill();
 }
 
 // L165: def empty_branches() -> None:
@@ -495,9 +495,9 @@ void empty_branches()
     list<str> nothing_1 = decided::nothing();  SNK_CHECK(168);
     py::print(table_1, table_2, nothing_1);  SNK_DROP(table_1, table_2); SNK_CHECK_GC(168);
     std::int64_t n = 4;
-    list<Int> ys = n != 0 ? list<Int>{n} : list<Int>();  SNK_KEEP(ys); SNK_GC();
+    list<Int> ys = n != 0 ? list<Int>{n} : list<Int>::to_fill();  SNK_KEEP(ys);
     ys.append(5);
-    list<double> zs = py::len(ys) > 3 ? list<double>() : list<double>{1.5};  SNK_KEEP(zs); SNK_GC();
+    list<double> zs = py::len(ys) > 3 ? list<double>::to_fill() : list<double>{1.5};  SNK_KEEP(zs);
     set<str> ws = n > 9 ? set<str>() : set<str>{"a"};  SNK_KEEP(ws); SNK_GC();
     dict<str, list<Int>> ds = n != 0 ? dict<str, list<Int>>{{"k", list<Int>{1}}}
             : dict<str, list<Int>>();  SNK_KEEP(ds); SNK_GC();
@@ -506,7 +506,7 @@ void empty_branches()
         // L177: row = [] if k == 0 else [str(k)] * k
         list<str> value_1 = py::unset<list<str>>();
         if (k == 0) {
-            value_1 = list<str>();
+            value_1 = list<str>::to_fill();
         } else {
             list<str> value_2 = list<str>{py::to_str(Int(k))} * k;  SNK_CHECK(177);
             value_1 = value_2;

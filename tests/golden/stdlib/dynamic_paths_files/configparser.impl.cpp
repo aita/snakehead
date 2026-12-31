@@ -165,7 +165,7 @@ void ParsingError::init_(str source, Optional<Int> lineno, str line)
     py::set_field(this, &ParsingError::source, &ParsingError::fields_set_, 0) =
             py::stored<str>(this, source);  SNK_DROP(source);
     py::set_field(this, &ParsingError::errors, &ParsingError::fields_set_, 1) =
-            py::stored<list<std::pair<Int, str>>>(this, list<std::pair<Int, str>>());
+            py::stored<list<std::pair<Int, str>>>(this, list<std::pair<Int, str>>::to_fill());
     if (lineno != none) {
         append(*lineno, line);  SNK_CHECK(142);
     }
@@ -1034,7 +1034,7 @@ list<str> RawConfigParser::read(std::variant<list<str>, str> filenames, Optional
 
     list<str> names = filenames.index() == 1 ? list<str>{*std::get_if<1>(&filenames)}
             : *std::get_if<0>(&filenames);
-    list<str> read_ok;
+    list<str> read_ok = list<str>::to_fill();
             SNK_ROOTS_IN(py::ctx(), this, encoding, names, read_ok, (str) filename,
                     (::snk::io::TextIOWrapper*) tmp_1, (::snk::io::TextIOWrapper*) fp,
                     (list<str>) comp, (str) elt,
@@ -1057,7 +1057,7 @@ list<str> RawConfigParser::read(std::variant<list<str>, str> filenames, Optional
             SNK_WITH(tmp_1, 550, ::snk::io::TextIOWrapper* fp) {
                         SNK_KEEP(fp);
                 // L551: self._read(list(fp), filename)
-                list<str> comp;  SNK_KEEP(comp);
+                list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
                 str elt;  SNK_KEEP(elt);
                 ::snk::io::TextIOWrapper_ZuZuiter_Zu* TextIOWrapper_iter_1 =
                         py::make<::snk::io::TextIOWrapper_ZuZuiter_Zu>(fp);
@@ -1085,14 +1085,14 @@ void RawConfigParser::read_file(std::variant<::snk::io::TextIOBase*, list<str>> 
 {
     SNK_LIB_FRAME(void);
 
-    list<str> lines;
+    list<str> lines = list<str>::to_fill();
             SNK_ROOTS_IN(py::ctx(), this, f, source, (list<str>) lines, (list<str>) comp, (str) elt,
                     (Iterator<str>*) generator_1);
     if (f.index() == 1) {
         lines = *std::get_if<1>(&f);  SNK_KEEP(lines);
     } else {
         // L563: lines = list(f)
-        list<str> comp;  SNK_KEEP(comp);
+        list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
         str elt;  SNK_KEEP(elt);
         Iterator<str>* _iter_1 = (*std::get_if<0>(&f))->snk_u_ZuZuiter_Zu();
         Iterator<str>* generator_1 = _iter_1;  SNK_KEEP(generator_1);
@@ -1114,7 +1114,8 @@ void RawConfigParser::read_string(str string, str source)
 {
     SNK_LIB_FRAME(void);
 
-    list<str> comp;  SNK_ROOTS_IN(py::ctx(), this, string, source, comp, (list<str>) lines);
+    list<str> comp = list<str>::to_fill();
+            SNK_ROOTS_IN(py::ctx(), this, string, source, comp, (list<str>) lines);
     // L568: [line + "\n" for line in string.split("\n")]
     list<str> tmp_1 = string.split("\n");  SNK_DROP(string); SNK_CHECK(568);
     for (str line : tmp_1) {
@@ -1205,7 +1206,8 @@ list<dict<str, Optional<str>>> RawConfigParser::_maps(str section, Optional<dict
         SNK_RAISE(py::init_rooted(py::make<NoSectionError>(), section), 601);
     }
             SNK_DROP(section);
-    list<dict<str, Optional<str>>> maps;  SNK_KEEP(maps);
+    list<dict<str, Optional<str>>> maps = list<dict<str, Optional<str>>>::to_fill();
+            SNK_KEEP(maps);
     if (vars != none) {
         dict<str, Optional<str>> given;  SNK_KEEP(given);
         // L605: for key, value in vars.items():
@@ -1449,7 +1451,7 @@ list<std::pair<str, str>> RawConfigParser::items(str section, bool raw,
         }
                 SNK_CHECK(712);
     }
-    list<std::pair<str, str>> pairs;  SNK_KEEP(pairs);
+    list<std::pair<str, str>> pairs = list<std::pair<str, str>>::to_fill();  SNK_KEEP(pairs);
     for (str option : orig_keys) {  SNK_KEEP(option);
         // L716: found = d[option]
         Optional<str> item_1{};
@@ -1752,7 +1754,7 @@ list<ParsingError*> RawConfigParser::_read_inner(list<str> lines, str fpname,
 
     py::set<std::pair<str, str>> elements_added;
     py::set<str> sections_added;
-    list<ParsingError*> errors;
+    list<ParsingError*> errors = list<ParsingError*>::to_fill();
     Optional<str> sectname = Optional<str>{py::nothing};
     str optname = "";
     Int indent_level = 0;

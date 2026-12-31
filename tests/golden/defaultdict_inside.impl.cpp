@@ -41,7 +41,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     defaultdict_inside::seen = py::stored_global<list<::snk::collections::defaultdict<str, Int>*>>(
-            list<::snk::collections::defaultdict<str, Int>*>());  SNK_GC();
+            list<::snk::collections::defaultdict<str, Int>*>::to_fill());
             SNK_ROOTS((Int) _getitem_1, (Int) _getitem_2, (Int) _getitem_3,
                     (::snk::collections::defaultdict<str, Int>*) object15_0);
     // L12: d: defaultdict[str, int] = defaultdict(factory)

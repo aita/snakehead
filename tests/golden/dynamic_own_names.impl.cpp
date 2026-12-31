@@ -33,7 +33,7 @@ SNK_SMALL void Bad::init_(Optional<py::str> s)
 // L18: def __str__(self):
 py::str Bad::str_()
 {
-    SNK_DEF("__str__", 18, py::str);
+    SNK_DEF_LEAF("__str__", 18, py::str);
 
     if (this->s == none) {
         // L19: raise RuntimeError("no text")

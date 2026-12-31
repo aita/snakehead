@@ -236,7 +236,7 @@ void snk_h_top()
     Int maybe_2 = with_target_after::maybe(false);  SNK_KEEP(maybe_2); SNK_CHECK(64);
     Int shared_1 = with_target_after::shared();  SNK_KEEP(shared_1); SNK_CHECK(64);
 
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
 
     with_target_after::gen* gen_1 = py::make<with_target_after::gen>();  SNK_KEEP(gen_1);

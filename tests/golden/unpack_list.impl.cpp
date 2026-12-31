@@ -110,7 +110,7 @@ void main()
     py::print(k, v);  SNK_CHECK_GC(17);
     Point* p = py::init_rooted(point_obj.make(), "1,2");  SNK_CHECK_GC(18);
     py::print(p->x + p->y);  SNK_CHECK_GC(19);
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t n = 1; n < 4; n++) {  SNK_GC();
         comp.append(py::small(n * n));
     }
@@ -158,7 +158,7 @@ void main()
         }
     }
     // L26: print([x + y for x, y in [pair("1=2"), pair("3=4")]])
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     tuple_of<str> pair_1 = unpack_list::pair("1=2");  SNK_KEEP(pair_1); SNK_CHECK(26);
     tuple_of<str> pair_2 = unpack_list::pair("3=4");  SNK_KEEP(pair_2); SNK_CHECK(26);
     {
@@ -183,7 +183,7 @@ void main()
     py::print(comp_2);  SNK_CHECK_GC(26);
     // L27: print({name: value for name, value in [line.split(":") for line in ["p:1", "q:2"]]})
     dict<str, str> comp_3;  SNK_KEEP(comp_3);
-    list<list<str>> comp_4;  SNK_KEEP(comp_4);
+    list<list<str>> comp_4 = list<list<str>>::to_fill();  SNK_KEEP(comp_4);
     {
         auto&& held_3 = list<str>{"p:1", "q:2"};  SNK_KEEP(held_3);
         for (str line : held_3) {  SNK_KEEP(line); SNK_GC_POLL(27);
@@ -283,7 +283,7 @@ void main()
     }
     SNK_TRY {
         // L42: print([m + n for m, n in [[1, 2], [3]]])
-        list<Int> comp_5;  SNK_KEEP(comp_5);
+        list<Int> comp_5 = list<Int>::to_fill();  SNK_KEEP(comp_5);
         {
             auto&& held_6 = list<list<Int>>{list<Int>{1, 2}, list<Int>{3}};  SNK_KEEP(held_6);
             for (list<Int> item42_25 : held_6) {  SNK_KEEP(item42_25); SNK_GC_POLL(42);

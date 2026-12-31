@@ -2632,8 +2632,8 @@ Any prepare_predicate(Any tokens, Any token, Any steps)
     Any value = py::dyn::unbound();
     Any signature = py::dyn::unbound();
     Any index = py::dyn::unbound();
-    list<str> signs;
-    list<str> predicate;
+    list<str> signs = list<str>::to_fill();
+    list<str> predicate = list<str>::to_fill();
             SNK_ROOTS_IN(py::ctx(), tokens, token, steps, kind, value, signature, index, signs,
                     predicate, (str) tmp_6, (Any) tmp_11, (Any) tmp_12, (str) item_1, (Any) tmp_14,
                     (Any) tmp_15, (str) item_2, (Any) tmp_17, (Any) tmp_18, (str) item_3,
@@ -2897,7 +2897,8 @@ Any prepare_predicate(Any tokens, Any token, Any steps)
                     tmp_24;
             if (!or_2) {
                 bool tmp_25 = py::dyn::eq(signature, py::box(str("-!='")));  SNK_CHECK(338);
-                or_2 = tmp_25;
+                or_2 =
+                        tmp_25;
             }
             bool and_2 = or_2;
             if (and_2) {
@@ -3361,7 +3362,7 @@ Any iterfind(Any elem, Any path, Any namespaces)
     Any item437_8;  SNK_KEEP(item437_8);
     // L437: for select, a, b in steps:
     //           result = select(context, result, a, b)
-    py::dyn::Loop loop_1 = py::dyn::loop(steps);  SNK_KEEP(loop_1); SNK_CHECK(437);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(steps);  SNK_KEEP(loop_1); SNK_CHECK(437);
     while (loop_1.next(item437_8)) {  SNK_KEEP(item437_8);
         std::tuple<Any, Any, Any> held =
                 [](const Any& t) { return std::tuple<Any, Any, Any>{py::dyn::item(t, 0),

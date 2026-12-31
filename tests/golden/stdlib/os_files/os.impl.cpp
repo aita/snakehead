@@ -1797,11 +1797,11 @@ bool walk::snk_h_step(std::tuple<str, list<str>, list<str>>& out)
             case 1:;  SNK_LEAVE_PASS();
                 continue;
             }
-            dirs = list<str>();
-            files = list<str>();
-            below = list<str>();
+            dirs = list<str>::to_fill();
+            files = list<str>::to_fill();
+            below = list<str>::to_fill();
             kinds = "";
-            names = list<str>();
+            names = list<str>::to_fill();
             failed = false;
             SNK_TRY {
                 {
@@ -1883,12 +1883,14 @@ bool walk::snk_h_step(std::tuple<str, list<str>, list<str>>& out)
                 state = 2;
                 return true;
             case 2:;  SNK_LEAVE_PASS();
-                // L356: for child in reversed(dirs):
-                //           p = path.join(here, child)
-                //           if followlinks or not path.islink(p):
-                //               left.append(_Place(p, None))
-                generator_1 = py::reversed_list(dirs);
-                while (generator_1->next(child)) {
+                snk_h_from1_child = dirs;
+                snk_h_n1_child = py::len(snk_h_from1_child).value();
+                for (snk_h_k1_child = 0; snk_h_k1_child < snk_h_n1_child; snk_h_k1_child++) {
+                    snk_h_i1_child = snk_h_n1_child - 1 - snk_h_k1_child;
+                    if (py::small(snk_h_i1_child) >= py::len(snk_h_from1_child)) {
+                        break;
+                    }
+                    child = snk_h_from1_child.unchecked(snk_h_i1_child);
                     // L357: p = path.join(here, child)
                     join_1 =
                             os::path::join(std::variant<::snk::snakehead_files::PathLike*, str>{
@@ -1911,19 +1913,21 @@ bool walk::snk_h_step(std::tuple<str, list<str>, list<str>>& out)
                                 Optional<std::tuple<str, list<str>, list<str>>>{py::nothing}));
                     }
                 }
-                        SNK_LEAVE_PASS();
             } else {
                 left.append(py::init(py::make<Place_>(), here,
                         Optional<std::tuple<str, list<str>, list<str>>>{py::some,
                         std::tuple<str, list<str>, list<str>>{here, dirs, files}}));
-                // L362: for p in reversed(below):
-                //           left.append(_Place(p, None))
-                generator_2 = py::reversed_list(below);
-                while (generator_2->next(p)) {
+                snk_h_from2_p = below;
+                snk_h_n2_p = py::len(snk_h_from2_p).value();
+                for (snk_h_k2_p = 0; snk_h_k2_p < snk_h_n2_p; snk_h_k2_p++) {
+                    snk_h_i2_p = snk_h_n2_p - 1 - snk_h_k2_p;
+                    if (py::small(snk_h_i2_p) >= py::len(snk_h_from2_p)) {
+                        break;
+                    }
+                    p = snk_h_from2_p.unchecked(snk_h_i2_p);
                     left.append(py::init(py::make<Place_>(), p,
                             Optional<std::tuple<str, list<str>, list<str>>>{py::nothing}));
                 }
-                        SNK_LEAVE_PASS();
             }
         }
     }
@@ -2047,7 +2051,7 @@ DirEntry* ScandirIterator::snk_u_ZuZunext_Zu()
 // L248: def close(self) -> None:
 void ScandirIterator::close()
 {
-    this->_entries = py::stored<list<DirEntry*>>(this, list<DirEntry*>());
+    this->_entries = py::stored<list<DirEntry*>>(this, list<DirEntry*>::to_fill());
 }
 
 // L251: def __enter__(self) -> "ScandirIterator":
@@ -2327,7 +2331,7 @@ ScandirIterator* scandir(std::variant<::snk::snakehead_files::PathLike*, str, st
     auto held = os::_entries(p);  SNK_KEEP(held);
     auto& [kinds, names] = held;  SNK_CHECK(268);
     // L269: return ScandirIterator([DirEntry(p, names[i], kinds[i]) for i in range(len(names))])
-    list<DirEntry*> comp;  SNK_KEEP(comp);
+    list<DirEntry*> comp = list<DirEntry*>::to_fill();  SNK_KEEP(comp);
     Int i_from_1 = Int(0);
     Int i_to_1 = py::len(names);
     std::int64_t i_a_1 = 0;
@@ -3014,6 +3018,14 @@ void walk::trace_fields(py::Tracer& t) const
     py::trace(t, this->found);
     py::trace(t, this->child);
     py::trace(t, this->p);
+    py::trace(t, this->snk_h_from1_child);
+    py::trace(t, this->snk_h_n1_child);
+    py::trace(t, this->snk_h_k1_child);
+    py::trace(t, this->snk_h_i1_child);
+    py::trace(t, this->snk_h_from2_p);
+    py::trace(t, this->snk_h_n2_p);
+    py::trace(t, this->snk_h_k2_p);
+    py::trace(t, this->snk_h_i2_p);
     py::trace(t, this->fspath_1);
     py::trace(t, this->snk_h_counted343_24_seq_1);
     py::trace(t, this->snk_h_counted343_24_it_1);
@@ -3024,8 +3036,6 @@ void walk::trace_fields(py::Tracer& t) const
     py::trace(t, this->and_1);
     py::trace(t, this->or_1);
     py::trace(t, this->is_symlink_1);
-    py::trace(t, this->generator_2);
-    py::trace(t, this->generator_1);
     py::trace(t, this->join_1);
     py::trace(t, this->or_2);
     py::trace(t, this->islink_1);

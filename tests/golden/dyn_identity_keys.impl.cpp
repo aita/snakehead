@@ -483,8 +483,8 @@ void snk_h_top()
             py::box(list<Any>{a_1, b_1, dyn_identity_keys::c, a_2, tmp_5, tmp_6, tmp_7, tmp_8,
             tmp_9, tmp_10, tmp_11, tmp_12, tmp_14, tmp_15, tmp_16, tmp_17, tmp_18, tmp_19, tmp_20,
             tmp_21, tmp_22, tmp_23, tmp_24, tmp_25, tmp_26,
-            tmp_27}));  SNK_KEEP(use_1); SNK_CHECK_GC(71);
-    dyn_identity_keys::d = py::stored_global<Any>(use_1);  SNK_CHECK(71);
+            tmp_27}));  SNK_KEEP(use_1); SNK_CHECK_GC(70);
+    dyn_identity_keys::d = py::stored_global<Any>(use_1);  SNK_CHECK(70);
     dyn_identity_keys::snk_h_set_d = true;
     // L72: print(len(d), d[a], d[b], d[c], d[Pair(1, a)], d[Frozen(a)], d[Color.RED],
     //         d[Same(1000003)])

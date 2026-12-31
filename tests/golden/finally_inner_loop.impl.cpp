@@ -100,8 +100,7 @@ void snk_h_top()
     Int cleanup_1 = finally_inner_loop::cleanup(list<Int>{1, -2, 3, 20, 4});  SNK_CHECK(42);
     py::print(cleanup_1);  SNK_CHECK_GC(42);
     // L43: print(cleanup([]))
-    Int cleanup_2 = finally_inner_loop::cleanup(list<Int>());
-            SNK_CHECK(43); SNK_GC_WITH(cleanup_2);
+    Int cleanup_2 = finally_inner_loop::cleanup(list<Int>::to_fill());  SNK_CHECK(43);
     py::print(cleanup_2);  SNK_CHECK_GC(43);
     finally_inner_loop::nested();  SNK_CHECK(44);
 }

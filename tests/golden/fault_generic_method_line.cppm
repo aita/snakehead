@@ -35,7 +35,7 @@ struct Box : Object {
     // L9: def pick[U](self, x: U, limit: int) -> U:
     template <class U> U pick(U x, Int limit)
     {
-        SNK_DEF("pick", 9, U);
+        SNK_DEF_LEAF("pick", 9, U);
 
         if (this->a > limit) {
             // L11: raise ValueError("too big")

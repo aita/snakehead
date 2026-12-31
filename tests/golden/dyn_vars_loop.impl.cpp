@@ -75,7 +75,7 @@ Any K::shown()
     Any object_dict_1 = ::snk::_dyn_vars::object_dict(py::box(this));
             SNK_CHECK(26); SNK_GC_WITH(object_dict_1);
     Any tmp_1 = py::dyn::callmethod(site_items_1, object_dict_1, {});  SNK_CHECK(26);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(26);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(26);
     while (loop_1.next(item26_33)) {  SNK_KEEP(item26_33); SNK_GC_POLL(26);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item26_33, 2));  SNK_KEEP(held);
         auto& [k, v] = held;  SNK_CHECK(26);
@@ -109,7 +109,7 @@ Any pairs(Any o)
     //          out.append((k, v))
     Any object_dict_1 = ::snk::_dyn_vars::object_dict(o);  SNK_CHECK(37);
     Any tmp_1 = py::dyn::callmethod(site_items_1, object_dict_1, {});  SNK_CHECK(37);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(37);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(37);
     while (loop_1.next(item37_8)) {  SNK_KEEP(item37_8); SNK_GC_POLL(37);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item37_8, 2));  SNK_KEEP(held);
         auto& [k, v] = held;  SNK_CHECK(37);

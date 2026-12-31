@@ -410,6 +410,6 @@ f 147 180 22 main
 183 3 import struct
 191 7 SHARED = array("I", [0] * 8)
 195 8 BAD: list[int] = []
-198 31 main()
-f 184 199 1 <module>
-203 3 import struct
+197 31 main()
+f 184 198 1 <module>
+202 3 import struct

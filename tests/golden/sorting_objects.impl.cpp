@@ -74,7 +74,7 @@ SNK_SMALL void Picky::init_(Int n)
 // L40: def __gt__(self, other: "Picky") -> bool:
 bool Picky::snk_u_ZuZugt_Zu(Picky* other)
 {
-    SNK_DEF("__gt__", 40, bool);
+    SNK_DEF_LEAF("__gt__", 40, bool);
 
     if (this->n == 13 || other->n == 13) {
         // L42: raise ValueError("unlucky")
@@ -259,7 +259,7 @@ list<V*> fresh(Int n)
 {
     SNK_DEF("fresh", 58, list<V*>);
 
-    list<V*> comp;
+    list<V*> comp = list<V*>::to_fill();
     // L59: [V((i * 7919) % 101) for i in range(n)]
     Int i_from_1 = Int(0);
     Int i_to_1 = n;
@@ -566,12 +566,12 @@ void snk_h_top()
             // L72: print(n, calls, [y.n for y in ys] == sorted([y.n for y in fresh(n)]))
             Int n_2 = sorting_objects::n;  SNK_KEEP(n_2);
             Int snk_u_4 = sorting_objects::calls;  SNK_KEEP(snk_u_4);
-            list<Int> comp;  SNK_KEEP(comp);
+            list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
             list<V*> ys_1 = sorting_objects::ys;
             for (V* y : ys_1) {  SNK_GC_WITH(ys_1, y); SNK_POLL(72);
                 comp.append(y->n);
             }
-            list<Int> comp_2;  SNK_KEEP(comp_2);
+            list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
             Int n_3 = sorting_objects::n;
             list<V*> fresh_2 = sorting_objects::fresh(n_3);  SNK_CHECK(72);
             for (V* y_2 : fresh_2) {  SNK_GC_WITH(fresh_2, y_2); SNK_POLL(72);
@@ -608,7 +608,7 @@ void snk_h_top()
             list<Picky*>{py::init(py::make<Picky>(), 3), py::init(py::make<Picky>(), 1),
             py::init(py::make<Picky>(), 2)});
     // L77: print([p.n for p in sorted(ps)], max(ps).n, min(ps).n)
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
     list<Picky*> tmp_2 = py::sorted_less(sorting_objects::ps, lambda_closure_12{}, false);
             SNK_CHECK(77); SNK_GC_WITH(tmp_2);
     for (Picky* p : tmp_2) {  SNK_GC_WITH(tmp_2, p); SNK_POLL(77);

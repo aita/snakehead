@@ -29,16 +29,18 @@ f 77 81 33 test
 84 38 def __init__(self, outer: Outer) -> None:
 86 39 self.outer = outer
 90 42 def main() -> None:
-107 43 for inner in (Inner(2), Quiet(2)):
-112 44 around = Around(Outer(inner))
-114 45 print(around.outer.count([1, 3, 4, 3]))
-116 46 ask = around.outer.inner.ask
-118 48 around.outer.inner = Inner(100)
-121 49 print(ask(9), around.outer.test()(9), around.outer.inner.ask(101))
-129 50 inners = [Inner(0), Quiet(0)]
-133 51 named = {"a": Inner(1)}
-136 52 of_item, of_value = inners[1].ask, named["a"].ask
-145 53 print(of_item(5), of_value(5), list(map(inners[0].ask, [0, 1, 1])))
-f 91 158 42 main
-161 56 main()
-f 162 166 1 <module>
+108 43 for inner in (Inner(2), Quiet(2)):
+113 44 around = Around(Outer(inner))
+115 45 print(around.outer.count([1, 3, 4, 3]))
+117 46 ask = around.outer.inner.ask
+119 48 around.outer.inner = Inner(100)
+122 49 print(ask(9), around.outer.test()(9), around.outer.inner.ask(101))
+130 50 inners = [Inner(0), Quiet(0)]
+134 51 named = {"a": Inner(1)}
+137 52 of_item, of_value = inners[1].ask, named["a"].ask
+146 53 print(of_item(5), of_value(5), list(map(inners[0].ask, [0, 1, 1])))
+l 156 158
+l 159 160
+f 91 168 42 main
+171 56 main()
+f 172 176 1 <module>

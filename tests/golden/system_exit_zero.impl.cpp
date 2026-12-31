@@ -42,7 +42,7 @@ void snk_h_top()
     Int check_1 = system_exit_zero::check(list<Int>{4});  SNK_CHECK(11);
     py::print(check_1);  SNK_CHECK_GC(11);
     // L12: print(check([]))
-    Int check_2 = system_exit_zero::check(list<Int>());  SNK_CHECK(12); SNK_GC_WITH(check_2);
+    Int check_2 = system_exit_zero::check(list<Int>::to_fill());  SNK_CHECK(12);
     py::print(check_2);  SNK_CHECK_GC(12);
     py::print("not reached");  SNK_GC();
 }

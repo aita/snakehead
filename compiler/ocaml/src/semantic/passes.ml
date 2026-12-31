@@ -350,7 +350,11 @@ let check_hashed (p : program) =
     | TTupleOf t | TOptional t | TMaybe t -> parts t
     | _ -> () in
   List.iter (fun (cls : cls) ->
-      if cls.hashed && cls.dhash then (enter_mod cls.cmod; hashed cls)
+      if cls.hashed && cls.dhash then begin
+        enter_mod cls.cmod;
+        (* (asked of every class of the library where it is compiled apart: Library_apart.all_traits) *)
+        try hashed cls with Syntax.Diag.Error _ when !Stdmods.library_alone -> cls.hashed <- false
+      end
       else if cls.hashed && find_method cls "__hash__" <> None && Types.has_gen_eq cls then begin
         enter_mod cls.cmod;
         if not (Builtins.eq_comparable (TClass cls)) then
@@ -584,7 +588,7 @@ let analyse_once ~trial ~again (p : program) =
   Jobs_check.program p;
   Unset.classes p;
   Cdata_views.program p;
-  Relations.program p ~texts:(Ranges.source_texts p);
+  Relations.program p ~again ~texts:(Ranges.source_texts p);
   Effects.raises_and_fails p;
   Escape.run p ~is_recursive:(function `F f -> Effects.is_recursive_func f | `M m -> Effects.is_recursive_meth m)
     ~may_raise:(fun e -> Effects.expr_raises e <> []);
@@ -617,6 +621,7 @@ let forget (p : program) =
 (* Without the proofs of the standard library (Relations.standard) a function may raise more, never less. So what the effects
    refuse or warn of then is judged again with all of them, and `check` says what `build` does. *)
 let analyse ?(trial = false) ?(again = false) (p : program) =
+  if not again then Hashtbl.reset Effects.leaf_as_written;
   let warnings = !Syntax.Diag.warnings and file = !Syntax.Diag.file in
   try analyse_once ~trial ~again p with Unproven ->
     Relations.standard := true;

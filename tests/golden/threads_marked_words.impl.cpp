@@ -85,7 +85,7 @@ void World::init_()
 {
     SNK_DEF("__init__", 33, void);
 
-    list<Slot*> comp;  SNK_ROOTS(this, comp, (list<Mixed*>) comp_2);
+    list<Slot*> comp = list<Slot*>::to_fill();  SNK_ROOTS(this, comp, (list<Mixed*>) comp_2);
     for (std::int64_t i = 0; i < 64; ) {  SNK_GC_POLL(34);
         const std::int64_t i_end_1 = py::range_block_end(i, 64, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -95,7 +95,7 @@ void World::init_()
         }
     }
     py::store(this, this->slots, py::stored<list<Slot*>>(this, comp));  SNK_DROP(comp);
-    list<Mixed*> comp_2;  SNK_KEEP(comp_2);
+    list<Mixed*> comp_2 = list<Mixed*>::to_fill();  SNK_KEEP(comp_2);
     for (std::int64_t i_2 = 0; i_2 < 16; ) {  SNK_GC_POLL(35);
         const std::int64_t i_end_1_2 = py::range_block_end(i_2, 16, 1);
         for (; i_2 < i_end_1_2; i_2++) {  SNK_GC();
@@ -133,7 +133,7 @@ void move(World* w, Int me, Int rounds)
     SNK_DEF("move", 49, void);
 
     Leaf* held = nullptr;
-    list<Leaf*> garbage;
+    list<Leaf*> garbage = list<Leaf*>::to_fill();
     // L52: for r in range(rounds):
     //          a = w.slots[(r * 7 + me * 13) % 64]
     //          b = w.slots[(r * 11 + me * 5) % 64]
@@ -307,7 +307,7 @@ void move(World* w, Int me, Int rounds)
                 held = unpacked58_2;  SNK_KEEP(held);
                 threads_marked_words::check(held);  SNK_CHECK(59);
                 Slot* after = py::load(a->next);
-                py::store(a, a->next, Int(r) % 3 != 0 ? b : nullptr);
+                py::store(a, a->next, py::small(py::mod64(r, 3)) != 0 ? b : nullptr);
                 if (after != none && !py::load(after->text).startswith("slot")) {
                     py::load_global(threads_marked_words::WRONG).append("a slot");
                 }
@@ -401,10 +401,11 @@ void snk_h_top()
     World* world_1 = py::init_rooted(py::make<World>());  SNK_CHECK(38);
     py::store_global(threads_marked_words::WORLD, py::stored_global<World*>(world_1));
             SNK_CHECK(38);
-    py::store_global(threads_marked_words::WRONG, py::stored_global<list<str>>(list<str>()));
-            SNK_GC();
+    py::store_global(threads_marked_words::WRONG,
+            py::stored_global<list<str>>(list<str>::to_fill()));
 
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp);
 
     for (std::int64_t me = 0; me < 4; ) {  SNK_GC_POLL(83);
 

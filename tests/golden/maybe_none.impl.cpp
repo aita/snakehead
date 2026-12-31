@@ -260,8 +260,8 @@ void uses(Int x)
         py::print("false", maybe_none::union_text_(t));  SNK_CHECK_GC(86);
     }
     py::print(py::truthy(t) ? "yes" : "no", t == "text1" || t == "b",
-            t != none && list<str>{"text1"}.contains(*t),
-            t == none || !dict<str, Int>{{"text1", 1}}.contains(*t));  SNK_CHECK_GC(87);
+            t != none && py::in_literals(*t, "text1"), t == none || !py::in_literals(*t, "text1"));
+            SNK_CHECK_GC(87);
     py::print(list<Optional<str>>{t, Optional<str>{py::some, "x"}},
             list<Optional<str>>{Optional<str>{py::some, "x"}, t},
             dict<str, Optional<str>>{{"k", Optional<str>{py::some, "v"}}, {"t", t}},
@@ -293,7 +293,7 @@ void errors(Int x)
             (py::shadow::ErasedWide) held, (str) c, (Node*) node_1, (Node*) node_2, (Node*) node_3,
             (Optional<list<str>>) words_1, (Optional<list<str>>) words_2, (Int) snk_u, (str) tmp_5,
             (str) tmp_6, (list<Int>) tmp_7, (Int) sum_of_comp, (Int) elt_from_1, (Int) lshift_1,
-            (Optional<list<str>>) words_3, (dict<str, Int>) tmp_8, (str) print_arg1);
+            (Optional<list<str>>) words_3, (str) print_arg1);
 
     Optional<str> t = maybe_none::text(x);  SNK_KEEP(t); SNK_CHECK(100);
     Optional<Int> n = maybe_none::number(x);  SNK_KEEP(n); SNK_CHECK(101);
@@ -396,7 +396,7 @@ void errors(Int x)
                     //           print(c, end=" ")
                     SNK_REQUIRE(py::not_none_or(t, "'NoneType' object is not iterable"), 133);
                     {
-                        auto&& held = py::not_none(t).chars();  SNK_KEEP(held);
+                        auto&& held = py::not_none(t).each_char();  SNK_KEEP(held);
                         for (str c : held) {  SNK_KEEP(c); SNK_GC_POLL(133);
                             py::print_with(" ", " ", c);  SNK_CHECK(134);
                         }
@@ -457,9 +457,9 @@ void errors(Int x)
                 } else if (k == 23) {
                     // L154: print(ord(t[0]))
                     SNK_REQUIRE(py::not_none_or(t, "'NoneType' object is not subscriptable"), 154);
-                    str item_3{};
-                    SNK_REQUIRE(py::not_none(t).item(0, item_3), 154);
-                    Int tmp_4 = py::ord(item_3);  SNK_CHECK(154);
+                    char32_t code_1{};
+                    SNK_REQUIRE(py::not_none(t).code(0, code_1), 154);
+                    Int tmp_4 = py::ord_code(code_1);  SNK_CHECK(154);
                     py::print(tmp_4);
                 } else if (k == 24) {
                     // L156: print(t * 2)
@@ -494,9 +494,9 @@ void errors(Int x)
                     list<Int> tmp_7 = list<Int>{1, 2, 3};  SNK_KEEP(tmp_7);
                     SNK_REQUIRE(py::not_none_or(n,
                             "list indices must be integers or slices, not NoneType"), 166);
-                    Int item_4{};
-                    SNK_REQUIRE(tmp_7.item(py::not_none(n), item_4), 166);  SNK_DROP(tmp_7);
-                    py::print(item_4);  SNK_CHECK(166);
+                    Int item_3{};
+                    SNK_REQUIRE(tmp_7.item(py::not_none(n), item_3), 166);  SNK_DROP(tmp_7);
+                    py::print(item_3);  SNK_CHECK(166);
                 } else if (k == 30) {
                     // L168: print(sum(range(n)))
                     Int sum_of_comp = 0;  SNK_KEEP(sum_of_comp);
@@ -555,11 +555,9 @@ void errors(Int x)
                             SNK_DROP(words_3); SNK_CHECK(174);
                 } else if (k == 34) {
                     // L176: print({"text1": 5}[t])
-                    dict<str, Int> tmp_8 = dict<str, Int>{{"text1", 5}};  SNK_KEEP(tmp_8);
                     SNK_REQUIRE(py::not_none_key(t), 176);
-                    Int item_5{};
-                    SNK_REQUIRE(tmp_8.item(py::not_none(t), item_5), 176);  SNK_DROP(tmp_8);
-                    py::print(item_5);  SNK_CHECK(176);
+                    Int tmp_8 = py::literal_item(py::not_none(t), "text1", 5);  SNK_CHECK(176);
+                    py::print(tmp_8);  SNK_CHECK(176);
                 }
             } SNK_EXCEPT_OF(Exception, (TypeError, AttributeError, KeyError), e) {
                 // L178: print(k, type(e).__name__, e)
@@ -621,7 +619,7 @@ void main()
     maybe_none::passed(1);  SNK_CHECK(204);
     maybe_none::generic(-1);  SNK_CHECK(205);
     maybe_none::passed(-1);  SNK_CHECK(206);
-    list<Optional<str>> comp;  SNK_KEEP(comp);
+    list<Optional<str>> comp = list<Optional<str>>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = -1; i < 2; ) {  SNK_GC_POLL(207);
         const std::int64_t i_end_1 = py::range_block_end(i, 2, 1);
         for (; i < i_end_1; i++) {  SNK_GC();
@@ -632,7 +630,7 @@ void main()
     }
     list<Optional<str>> xs = comp;  SNK_DROP(comp);
     // L208: print(xs, [x for x in xs if x is not None])
-    list<str> comp_2;
+    list<str> comp_2 = list<str>::to_fill();
     for (Optional<str> x : xs) {  SNK_POLL(208);
         if (x != none) {  SNK_GC_WITH(xs, comp_2, x);
             comp_2.append(*x);
@@ -640,7 +638,7 @@ void main()
     }
     py::print(xs, comp_2);  SNK_CHECK_GC(208);
     // L209: print(list(names(3)))
-    list<Optional<str>> comp_3;  SNK_KEEP(comp_3);
+    list<Optional<str>> comp_3 = list<Optional<str>>::to_fill();  SNK_KEEP(comp_3);
     Optional<str> elt;  SNK_KEEP(elt);
     maybe_none::names* names_1 = py::make<maybe_none::names>(3);  SNK_KEEP(names_1);
     while (names_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(209);

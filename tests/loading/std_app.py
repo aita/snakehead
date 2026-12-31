@@ -20,7 +20,7 @@ if len(sys.argv) > 2:
     caught(sys.argv[2])
     sys.exit()
 print(std_api.words("a program of words"), std_api.price(), std_api.age(std_api.born()))
-for name in ["std_shared", "std_many", "std_text", "std_data", "std_files", "std_tools", "std_calls"]:
+for name in ["std_shared", "std_many", "std_text", "std_data", "std_files", "std_tools", "std_calls", "std_held"]:
     print("--", name)
     importlib.import_module(name)
 caught("std_raises")

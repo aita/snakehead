@@ -189,7 +189,7 @@ list<Any> base_first(Int n)
 {
     SNK_DEF("base_first", 35, list<Any>);
 
-    list<Item*> items;
+    list<Item*> items = list<Item*>::to_fill();
     // L37: for i in range(n):
     //          if i % 2 == 0:
     //              items.append(Item(i))
@@ -247,7 +247,7 @@ list<Any> base_last(Int n)
 {
     SNK_DEF("base_last", 46, list<Any>);
 
-    list<Item*> items;
+    list<Item*> items = list<Item*>::to_fill();
     items.append(py::init(py::make<Special>(), py::box(n)));  SNK_GC_WITH(n, items);
     items.append(py::init(py::make<Item>(), py::box(n)));  SNK_GC_WITH(n, items);
             SNK_ROOTS(n, items, (list<Any>) comp, (Item*) x);
@@ -267,7 +267,7 @@ list<Any> siblings(Int n)
 {
     SNK_DEF("siblings", 54, list<Any>);
 
-    list<Item*> items;
+    list<Item*> items = list<Item*>::to_fill();
     items.append(py::init(py::make<Special>(), py::box(n)));  SNK_GC_WITH(n, items);
     items.append(py::init(py::make<Other>(), py::box(n)));  SNK_GC_WITH(n, items);
             SNK_ROOTS(n, items, (list<Any>) comp, (Item*) x);

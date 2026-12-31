@@ -229,24 +229,27 @@ f 291 302 190 with_captured
 331 188 out: list[int] = []
 333 190 def with_captured() -> None:
 335 194 threads: list[Thread] = [Thread(target=with_captured) for _ in range(2)]
-356 195 threads += [Thread(target=bound.go) for _ in range(2)]
-369 196 for _ in range(2):
-373 197 threads.append(Runs(arg))
-378 198 threads += [Thread(target=work, args=(g, h, b, box, later, out)) for _ in range(3)]
-395 199 for t in threads:
-397 200 t.start()
-399 201 mine = own_work(3)
-400 202 for t in threads:
-402 203 t.join()
-408 204 print(
-409 205 g.n, h.field.n, table["a"][0].n, b_made.inner.n, box.item.n, c.n, bound.n, arg.n
-410 204 print(
-419 207 print(sorted(m.n for m in made), out == [mine + 5] * 3)
-f 306 432 175 main
-435 1 """Classes whose objects another thread comes to, each by its own way, and some that none comes to (Thread_types).
-441 129 lock = Lock()
-444 130 table: dict[str, list[InGlobal]] = {}
-446 131 made: list[MadeThere] = []
-449 210 main()
-f 436 450 1 <module>
-454 1 """Classes whose objects another thread comes to, each by its own way, and some that none comes to (Thread_types).
+357 195 threads += [Thread(target=bound.go) for _ in range(2)]
+371 196 for _ in range(2):
+375 197 threads.append(Runs(arg))
+380 198 threads += [Thread(target=work, args=(g, h, b, box, later, out)) for _ in range(3)]
+398 199 for t in threads:
+400 200 t.start()
+402 201 mine = own_work(3)
+403 202 for t in threads:
+405 203 t.join()
+411 204 print(
+412 205 g.n, h.field.n, table["a"][0].n, b_made.inner.n, box.item.n, c.n, bound.n, arg.n
+413 204 print(
+414 205 g.n, h.field.n, table["a"][0].n, b_made.inner.n, box.item.n, c.n, bound.n, arg.n
+419 204 print(
+420 205 g.n, h.field.n, table["a"][0].n, b_made.inner.n, box.item.n, c.n, bound.n, arg.n
+428 207 print(sorted(m.n for m in made), out == [mine + 5] * 3)
+f 306 441 175 main
+444 1 """Classes whose objects another thread comes to, each by its own way, and some that none comes to (Thread_types).
+450 129 lock = Lock()
+453 130 table: dict[str, list[InGlobal]] = {}
+455 131 made: list[MadeThere] = []
+458 210 main()
+f 445 459 1 <module>
+463 1 """Classes whose objects another thread comes to, each by its own way, and some that none comes to (Thread_types).

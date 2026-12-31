@@ -282,7 +282,7 @@ list<Int> stored(Int k)
 {
     SNK_DEF("stored", 91, list<Int>);
 
-    list<Int> out_;
+    list<Int> out_ = list<Int>::to_fill();
     Int x = int_eager::BIG * k;
     for (std::int64_t _ = 0; _ < 3; _++) {  SNK_GC_WITH(out_, x);
         out_.append(x);
@@ -314,7 +314,7 @@ list<Int> counts(Int k)
 {
     SNK_DEF("counts", 108, list<Int>);
 
-    list<Int> out_;
+    list<Int> out_ = list<Int>::to_fill();
     Int t;
     for (std::int64_t i = 0; i < 3; i++) {  SNK_GC_WITH(k, out_, t);
         py::replace(t, py::own::mul<2>(int_eager::BIG, py::small(i) + k));
@@ -336,7 +336,7 @@ list<Int> shrinking(Int k)
 {
     SNK_DEF("shrinking", 121, list<Int>);
 
-    list<Int> out_;
+    list<Int> out_ = list<Int>::to_fill();
     Int x = py::own::mul<1>(py::ipow(int_eager::BIG, 3), k);  SNK_GC_WITH(k, out_, x);
     while (x > 1) {  SNK_GC_WITH(k, out_, x); SNK_POLL(126);
         // L127: x //= 7
@@ -1247,7 +1247,7 @@ list<Int> raising(Int n)
 
     Int a = int_eager::BIG * 3;
     Int b = int_eager::BIG * 5;
-    list<Int> out_;
+    list<Int> out_ = list<Int>::to_fill();
     Int d_from_1 = n;
     Int d_to_1 = Int(-2);
     py::RangeLoop<false> d_range_1 = py::RangeLoop<false>(d_from_1, d_to_1, -1);
@@ -1255,8 +1255,10 @@ list<Int> raising(Int n)
     {
         Int d;  SNK_ROOTS(a, b, out_, d_range_1, d);
         for (; d_range_1.next(d); ) {  SNK_KEEP(d); SNK_KEEP_MOVED(d_range_1); SNK_GC_POLL(262);
+            bool missed = false;
             SNK_TRY {
                 // L264: a, b = b // d, a + b
+                SNK_MISSED(py::divides(d), missed);
                 Int floordiv_1{};
                 SNK_REQUIRE(py::floordiv(b, d, floordiv_1), 264);
                 const Int item_1 = floordiv_1;
@@ -1264,8 +1266,11 @@ list<Int> raising(Int n)
                 py::replace(a, item_1);  SNK_KEEP(a);
                 py::replace(b, item_2);  SNK_KEEP(b);
             } SNK_EXCEPT(ZeroDivisionError) {
-                out_.append(-1);
+                missed = true;
             } SNK_END_GUARD  py::expect_none_left();
+            if (missed) {
+                out_.append(-1);
+            }
             out_.append(a % 1000003);
         }
                 SNK_GC();
@@ -1278,7 +1283,7 @@ list<Int> held_elsewhere(Int n)
 {
     SNK_DEF("held_elsewhere", 271, list<Int>);
 
-    list<Int> keep;
+    list<Int> keep = list<Int>::to_fill();
     Int a = int_eager::BIG + 2;
     Int b = int_eager::BIG + 3;
     // L276: for _ in range(n):
@@ -1418,7 +1423,7 @@ void main()
     py::print(counts_1);  SNK_CHECK_GC(314);
     py::print(int_eager::squares(int_eager::BIG, 5));  SNK_CHECK_GC(315);
     // L316: print(list(gen(2)))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     int_eager::gen* gen_1 = py::make<int_eager::gen>(2);  SNK_KEEP(gen_1);
     while (gen_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(316);

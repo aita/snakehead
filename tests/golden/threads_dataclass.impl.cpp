@@ -215,13 +215,13 @@ void main()
     SNK_DEF("main", 58, void);
 
     Q* q = py::init_fresh(py::make<Q>(), list<list<Int>>{list<Int>{1}, list<Int>{2}, list<Int>{3}},
-            dict<str, list<Int>>{{"k", list<Int>{1}}}, py::init(py::make<P>(), 1, 2, list<str>()));
-            SNK_GC_WITH(q);
+            dict<str, list<Int>>{{"k", list<Int>{1}}},
+            py::init(py::make<P>(), 1, 2, list<str>::to_fill()));
     Q* r = py::init_fresh(py::make<Q>(), list<list<Int>>{list<Int>{1}, list<Int>{2}, list<Int>{3}},
-            dict<str, list<Int>>{{"k", list<Int>{1}}}, py::init(py::make<P>(), 1, 2, list<str>()));
-            SNK_GC_WITH(q, r);
-    list<Int> out_;
-    list<::snk::threading::Thread*> comp;
+            dict<str, list<Int>>{{"k", list<Int>{1}}},
+            py::init(py::make<P>(), 1, 2, list<str>::to_fill()));
+    list<Int> out_ = list<Int>::to_fill();
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
             SNK_ROOTS(q, r, out_, comp, (fn<void()>) _call4_1, (list<::snk::threading::Thread*>) ts,
                     (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
                     (::snk::threading::Thread*) t_item_2);

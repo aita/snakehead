@@ -4,10 +4,11 @@ imports
 def _as_tuple[T](items: tuple[T, ...]) -> tuple[T, ...]: noalloc; escapes items
 def _fits(n: int) -> bool: noalloc
 def _size(n: int) -> int: may raise OverflowError; noalloc; escapes n
+def count(start: int, step: int) -> Iterator[int]: generator; may allocate; escapes start, step
 def permutations[T](iterable: Iterator[T], r: int | None) -> Iterator[tuple[T, ...]]: may raise OverflowError, IndexError, ValueError; may allocate; escapes r
 def _permutations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]: generator; may raise IndexError; may allocate; escapes pool, r
 def combinations[T](iterable: Iterator[T], r: int) -> Iterator[tuple[T, ...]]: may raise OverflowError, ValueError, IndexError; may allocate; escapes r
 def _combinations[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]: generator; may raise IndexError; may allocate; escapes pool, r
 def combinations_with_replacement[T](iterable: Iterator[T], r: int) -> Iterator[tuple[T, ...]]: may raise OverflowError, ValueError, IndexError; may allocate; escapes r
 def _combinations_with_replacement[T](pool: list[T], r: int) -> Iterator[tuple[T, ...]]: generator; may raise IndexError; may allocate; escapes pool, r
-cpp-interface 066fc64dfb1390fcf52112dfcd866b95
+cpp-interface 6c4d1f614c9cd6349a6c0ea5c6652b7c

@@ -301,119 +301,119 @@ f 97 107 35 __init__
 f 111 121 41 run
 124 48 def __init__(self, size: int) -> None:
 128 49 self.items: list[str] = []
-130 50 self.size = size
-131 51 self.cond = Condition()
-134 52 self.closed = False
-f 125 135 48 __init__
-138 54 def put(self, s: str) -> None:
-142 55 with self.cond:
-146 56 while len(self.items) >= self.size:
-147 57 self.cond.wait()
-149 58 self.items.append(s)
-150 59 self.cond.notify_all()
-l 145 151
-153 55 with self.cond:
-f 139 154 54 put
-157 61 def get(self) -> str | None:
-162 62 with self.cond:
-166 63 while len(self.items) == 0:
-167 64 if self.closed:
-168 65 return None
-171 66 self.cond.wait()
-173 67 s = self.items.pop(0)
-174 68 self.cond.notify_all()
-175 69 return s
-l 165 176
-178 62 with self.cond:
-f 158 180 61 get
-183 71 def close(self) -> None:
-187 72 with self.cond:
-191 73 self.closed = True
-192 74 self.cond.notify_all()
-l 190 193
-195 72 with self.cond:
-f 184 196 71 close
-199 84 def produce(q: Queue, k: int) -> None:
-203 85 go.wait()
-204 86 for i in range(200):
-208 87 q.put(f"{k}:{i}")
-f 200 212 84 produce
-215 90 def consume(q: Queue, name: str) -> None:
-219 91 n = 0
-222 92 while True:
-223 93 s = q.get()
-224 94 if s is None:
-225 95 break
-228 96 n += int(s.split(":")[1])
-235 97 with results_lock:
-238 98 with results_lock:
-241 99 results[name] = n
-l 240 242
-244 98 with results_lock:
-l 237 245
-247 97 with results_lock:
-f 216 248 90 consume
-251 102 def spin() -> None:
-255 104 while spinning:
-256 105 turns += 1
-f 252 259 102 spin
-262 108 def fail(n: int) -> None:
-267 109 raise ValueError(f"no {n}")
-f 263 269 108 fail
-272 112 def main() -> None:
-295 114 a = Account("ada")
-296 115 ws = [Worker(a, i) for i in range(1, 5)]
-308 116 for w in ws:
-310 117 w.start()
-312 118 for w in ws:
-314 119 w.join()
-319 120 print(a.balance, len(a.history), sum(n for n, _ in a.history), [len(w.seen) for w in ws])
-338 121 spinner = Thread(target=spin)
-344 122 spinner.start()
-345 123 q = Queue(5)
-346 124 ps = [Thread(target=produce, args=(q, k)) for k in range(3)]
+129 50 self.size = size
+130 51 self.cond = Condition()
+133 52 self.closed = False
+f 125 134 48 __init__
+137 54 def put(self, s: str) -> None:
+141 55 with self.cond:
+145 56 while len(self.items) >= self.size:
+146 57 self.cond.wait()
+148 58 self.items.append(s)
+149 59 self.cond.notify_all()
+l 144 150
+152 55 with self.cond:
+f 138 153 54 put
+156 61 def get(self) -> str | None:
+161 62 with self.cond:
+165 63 while len(self.items) == 0:
+166 64 if self.closed:
+167 65 return None
+170 66 self.cond.wait()
+172 67 s = self.items.pop(0)
+173 68 self.cond.notify_all()
+174 69 return s
+l 164 175
+177 62 with self.cond:
+f 157 179 61 get
+182 71 def close(self) -> None:
+186 72 with self.cond:
+190 73 self.closed = True
+191 74 self.cond.notify_all()
+l 189 192
+194 72 with self.cond:
+f 183 195 71 close
+198 84 def produce(q: Queue, k: int) -> None:
+202 85 go.wait()
+203 86 for i in range(200):
+207 87 q.put(f"{k}:{i}")
+f 199 211 84 produce
+214 90 def consume(q: Queue, name: str) -> None:
+218 91 n = 0
+221 92 while True:
+222 93 s = q.get()
+223 94 if s is None:
+224 95 break
+227 96 n += int(s.split(":")[1])
+234 97 with results_lock:
+237 98 with results_lock:
+240 99 results[name] = n
+l 239 241
+243 98 with results_lock:
+l 236 244
+246 97 with results_lock:
+f 215 247 90 consume
+250 102 def spin() -> None:
+254 104 while spinning:
+255 105 turns += 1
+f 251 258 102 spin
+261 108 def fail(n: int) -> None:
+266 109 raise ValueError(f"no {n}")
+f 262 268 108 fail
+271 112 def main() -> None:
+294 114 a = Account("ada")
+295 115 ws = [Worker(a, i) for i in range(1, 5)]
+307 116 for w in ws:
+309 117 w.start()
+311 118 for w in ws:
+313 119 w.join()
+318 120 print(a.balance, len(a.history), sum(n for n, _ in a.history), [len(w.seen) for w in ws])
+337 121 spinner = Thread(target=spin)
+343 122 spinner.start()
+344 123 q = Queue(5)
+345 124 ps = [Thread(target=produce, args=(q, k)) for k in range(3)]
 360 125 cs = [Thread(target=consume, args=(q, f"c{k}"), name=f"consumer {k}") for k in range(2)]
-377 126 for t in ps + cs:
-381 127 t.start()
-384 128 time.sleep(0.01)
-385 129 go.set()
-386 130 for t in ps:
-388 131 t.join()
-390 132 q.close()
-391 133 for t in cs:
-393 134 t.join()
-395 135 spinning = False
-396 136 spinner.join()
-397 137 print(sum(results.values()), sorted(results.keys()), turns > 0)
-401 138 print(ps[0].name, cs[1].name, threading.Thread(target=main).name)
-414 139 lock = Lock()
-416 140 print(lock.acquire(), lock.acquire(False), lock.acquire(timeout=0.01), lock.locked())
-420 141 lock.release()
-421 142 try:
-422 143 lock.release()
-l 422 423
-424 145 print("RuntimeError:", e)
-l 424 425
-426 146 try:
-428 147 ws[0].start()
-l 427 431
-432 149 print("RuntimeError:", e)
-l 432 433
-435 150 print(go.wait(0.01), Event().wait(0.01))
-441 151 t = Thread(target=fail, args=(3,))
-445 152 t.start()
-446 153 t.join()
-447 154 last = a.last
-448 155 assert last is not None
-452 156 print("end", last == Point(1, 0.5, "x"), repr(last)[:8], a.owner)
-f 273 456 112 main
-459 1 import threading
-465 77 results: dict[str, int] = {}
-467 78 results_lock = RLock()
-470 79 go = Event()
-473 80 spinning: bool = True
-474 81 turns: int = 0
-f 460 475 1 <module>
-479 1 import threading
-495 112 def main() -> None:
-500 160 main()
+378 126 for t in ps + cs:
+382 127 t.start()
+385 128 time.sleep(0.01)
+386 129 go.set()
+387 130 for t in ps:
+389 131 t.join()
+391 132 q.close()
+392 133 for t in cs:
+394 134 t.join()
+396 135 spinning = False
+397 136 spinner.join()
+398 137 print(sum(results.values()), sorted(results.keys()), turns > 0)
+402 138 print(ps[0].name, cs[1].name, threading.Thread(target=main).name)
+415 139 lock = Lock()
+417 140 print(lock.acquire(), lock.acquire(False), lock.acquire(timeout=0.01), lock.locked())
+421 141 lock.release()
+422 142 try:
+423 143 lock.release()
+l 423 424
+425 145 print("RuntimeError:", e)
+l 425 426
+427 146 try:
+429 147 ws[0].start()
+l 428 432
+433 149 print("RuntimeError:", e)
+l 433 434
+436 150 print(go.wait(0.01), Event().wait(0.01))
+442 151 t = Thread(target=fail, args=(3,))
+446 152 t.start()
+447 153 t.join()
+448 154 last = a.last
+449 155 assert last is not None
+453 156 print("end", last == Point(1, 0.5, "x"), repr(last)[:8], a.owner)
+f 272 457 112 main
+460 1 import threading
+466 77 results: dict[str, int] = {}
+468 78 results_lock = RLock()
+471 79 go = Event()
+474 80 spinning: bool = True
+475 81 turns: int = 0
+f 461 476 1 <module>
+480 1 import threading
+496 112 def main() -> None:
+501 160 main()

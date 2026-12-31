@@ -357,7 +357,7 @@ SNK_SMALL Any B::snk_h_own_5_count_A(Any n, Any step, Any more)
 // L35: def name(self, x):
 SNK_SMALL Any B::snk_h_own_4_name_A(Any x)
 {
-    SNK_LIB_DEF(Any);
+    SNK_LIB_FRAME(Any);
 
     // L35: def name(self, x):
     //          raise ValueError("no name")
@@ -368,7 +368,7 @@ SNK_SMALL Any B::snk_h_own_4_name_A(Any x)
 // L35: def name(self, x):
 Any B::snk_h_own_4_name_B(Any x)
 {
-    SNK_DEF("name", 35, Any);
+    SNK_DEF_LEAF("name", 35, Any);
 
     // L36: raise ValueError("no name")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("no name"))), 36);

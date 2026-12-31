@@ -5,7 +5,7 @@ class Loud(Exception): heap
   def __str__() -> str: noalloc
   def __repr__() -> str: noalloc
 class Bad(Exception): heap
-  def __repr__() -> str: may raise KeyError, RecursionError; noalloc
+  def __repr__() -> str: may raise KeyError; noalloc
 class Wrap(Exception): heap
   field n: int
   def __init__(e: Exception, n: int) -> None: may raise RecursionError; may allocate; escapes e, n

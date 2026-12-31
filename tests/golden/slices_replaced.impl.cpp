@@ -52,7 +52,7 @@ void snk_h_top()
             slices_replaced::i = i_i_1;
 
             slices_replaced::snk_h_set_i = true;
-            list<Int> comp;  SNK_KEEP(comp);
+            list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
             // L15: [random.randrange(9) for _ in range(random.randrange(12))]
             Int ZuZu15_9_from_1 = Int(0);  SNK_KEEP(ZuZu15_9_from_1);
             Int randrange_1 = ::snk::random::randrange(12, Optional<Int>{py::nothing}, 1);
@@ -91,7 +91,7 @@ void snk_h_top()
             }
             slices_replaced::xs = py::stored_global<list<Int>>(comp);  SNK_DROP(comp);
             slices_replaced::snk_h_set_xs = true;
-            list<Int> comp_2;  SNK_KEEP(comp_2);
+            list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
             // L16: [random.randrange(100, 109) for _ in range(random.randrange(9))]
             Int ZuZu16_9_from_1 = Int(0);  SNK_KEEP(ZuZu16_9_from_1);
             Int randrange_4 = ::snk::random::randrange(9, Optional<Int>{py::nothing}, 1);
@@ -155,7 +155,7 @@ void snk_h_top()
             list<Int> xs_4 = slices_replaced::xs;
             py::print(xs_4);  SNK_CHECK(21);
             // L22: xs[lo:] = []
-            list<Int> snk_u = list<Int>();
+            list<Int> snk_u = list<Int>::to_fill();
             list<Int> xs_5 = slices_replaced::xs;  SNK_KEEP(xs_5);
             Int lo_3 = slices_replaced::lo;
             xs_5.set_slice(lo_3, nullptr, snk_u);  SNK_DROP(xs_5); SNK_CHECK(22);

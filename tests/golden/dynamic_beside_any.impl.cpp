@@ -511,7 +511,7 @@ void ordered()
     // L78: print(first.n, [j.n for j in sorted(jobs)], max(jobs).n, min(Job(5), Job(4)).n, Job(1)
     //         == Job(1))
     Int snk_u_1 = first->n;  SNK_KEEP(snk_u_1);
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     list<Job*> tmp_1 = py::sorted_less(jobs, fn<bool(Job*, Job*)>::anew(lambda_closure_3{}), false);
             SNK_KEEP(tmp_1); SNK_CHECK_GC(78);
     for (Job* j : tmp_1) {  SNK_GC_WITH(j); SNK_POLL(78);
@@ -546,7 +546,9 @@ SNK_SMALL Int apply(fn<Int(Int)> g, Int x)
 {
     SNK_DEF("apply", 93, Int);  SNK_ROOTS(g);
 
-    return g(x);
+    // L94: return g(x)
+    Int result_1 = g(x);  SNK_DROP(g); SNK_CHECK(94); SNK_GC_WITH(result_1);
+    return result_1;
 }
 
 Int lambda_closure_6::operator()(Int n)
@@ -581,21 +583,28 @@ Int loops(list<Int> a, list<Int> b)
 {
     SNK_DEF("loops", 97, Int);
     SNK_ROOTS(a, b, (py::stack<py::fn_object<fn<Int()>, lambda_closure_7>>) lambda_frame,
-            (Int) total, (Int) count99_21, (std::pair<Int, Int>) counted99_21, (Int) x,
-            (Iterator<std::pair<Int, Int>>*) generator_1,
-            (dynamic_beside_any::Countdown_ZuZuiter_Zu*) Countdown_iter_1, (fn<Int(Int)>) add,
-            (Int) apply_1, (Int) tmp_1, (Int) tmp_2);
+            (Int) total, (list<Int>) from0_1_counted99_21, (list<Int>) from1_1_counted99_21,
+            (Int) x, (dynamic_beside_any::Countdown_ZuZuiter_Zu*) Countdown_iter_1,
+            (fn<Int(Int)>) add, (Int) apply_1, (Int) tmp_1, (Int) tmp_2);
 
     py::stack<py::fn_object<fn<Int()>, lambda_closure_7>> lambda_frame;  SNK_KEEP(lambda_frame);
     Int total = 0;  SNK_KEEP(total);
-    Int count99_21 = 0;  SNK_KEEP(count99_21);
-    std::pair<Int, Int> counted99_21;  SNK_KEEP(counted99_21);
+    std::int64_t count99_21 = 0;
+    list<Int> from0_1_counted99_21 = a;  SNK_KEEP(from0_1_counted99_21);
+    list<Int> from1_1_counted99_21 = b;  SNK_KEEP(from1_1_counted99_21);
     Int x;  SNK_KEEP(x);
-    // L99: for i, (x, y) in enumerate(zip(a, b)):
-    //          total += i * x * y
-    Iterator<std::pair<Int, Int>>* generator_1 = py::zip_iter(py::iter_list(a), py::iter_list(b));
-            SNK_KEEP(generator_1); SNK_GC();
-    while (generator_1->next(counted99_21)) {  SNK_KEEP(counted99_21); SNK_GC_POLL(99);
+    for (std::int64_t k1_counted99_21 = 0; k1_counted99_21 < std::int64_t{1152921504606846975};
+            k1_counted99_21++) {  SNK_GC_POLL(99);
+        if (py::small(k1_counted99_21) >= py::len(from0_1_counted99_21)) {
+            break;
+        }
+        Int now0_1_counted99_21 = from0_1_counted99_21.unchecked(k1_counted99_21);
+        if (py::small(k1_counted99_21) >= py::len(from1_1_counted99_21)) {
+            break;
+        }
+        Int now1_1_counted99_21 = from1_1_counted99_21.unchecked(k1_counted99_21);
+        std::pair<Int, Int> counted99_21 =
+                std::pair<Int, Int>{now0_1_counted99_21, now1_1_counted99_21};
         auto held = std::pair<Int, std::pair<Int, Int>>{count99_21, counted99_21};
         auto& [unpacked99, unpacked99_2] = held;
         Int i = unpacked99;
@@ -603,10 +612,9 @@ Int loops(list<Int> a, list<Int> b)
         std::pair<Int, Int> values_1 = unpacked99_2;
         x = values_1.first;  SNK_KEEP(x);
         Int y = values_1.second;
-        count99_21 += 1;  SNK_KEEP(count99_21);
+        count99_21 += 1;
         total = py::own::add<3>(total, py::own::mul<1>(i * x, y));  SNK_KEEP(total);
     }
-            SNK_KEEP(counted99_21); SNK_CHECK(99);
     dynamic_beside_any::Countdown_ZuZuiter_Zu* Countdown_iter_1 =
             py::make<dynamic_beside_any::Countdown_ZuZuiter_Zu>(py::init(py::make<Countdown>(), 4));
             SNK_KEEP(Countdown_iter_1);
@@ -623,8 +631,8 @@ Int loops(list<Int> a, list<Int> b)
     Int apply_1 = dynamic_beside_any::apply(add, 3);  SNK_KEEP(apply_1); SNK_CHECK(107);
     Int tmp_1 = total + apply_1;  SNK_KEEP(tmp_1);
     Int apply_2 = dynamic_beside_any::apply(fn<Int(Int)>::anew(lambda_closure_8{}), 4);
-            SNK_DROP(Countdown_iter_1, a, b, generator_1, counted99_21); SNK_CHECK(107);
-            SNK_GC_WITH(apply_2);
+            SNK_DROP(Countdown_iter_1, a, b, from0_1_counted99_21, from1_1_counted99_21);
+            SNK_CHECK(107); SNK_GC_WITH(apply_2);
     Int tmp_2 = py::own::add<1>(tmp_1, apply_2);  SNK_KEEP(tmp_2);
     Int result_1 = f();  SNK_CHECK(107); SNK_GC_WITH(result_1);
     return py::own::add<1>(py::own::add<1>(tmp_2, result_1), py::small(v));

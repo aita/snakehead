@@ -73,8 +73,8 @@ bool gen::snk_h_step(Any& out)
             state = -1;
             return py::raised_out(this);
         }
-        snk_h_read69_10_32 = q;
-        out = py::box(Int(snk_h_read69_10_32));  SNK_KEEP(out); SNK_GC();
+        snk_h_read69_10_45 = q;
+        out = py::box(Int(snk_h_read69_10_45));  SNK_KEEP(out); SNK_GC();
         state = 2;
         return true;
     case 2:;
@@ -377,7 +377,7 @@ Any many(Any n)
             py::box(std::pair<Any, Any>{py::box(Int(1)),
             py::box(std::tuple<Any, Any, Any>{py::box(str("x")), py::box(Int(2)),
             py::box(3.0)})})}), n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(60);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(60);
     while (loop_1.next(item60_8)) {  SNK_KEEP(item60_8); SNK_GC_POLL(60);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item60_8, 2));  SNK_KEEP(held);
         auto& [unpacked60, unpacked60_2] = held;  SNK_CHECK(60);
@@ -682,7 +682,7 @@ void gen::trace_fields(py::Tracer& t) const
     py::trace(t, this->n);
     py::trace(t, this->q);
     py::trace(t, this->snk_h_is_set_q);
-    py::trace(t, this->snk_h_read69_10_32);
+    py::trace(t, this->snk_h_read69_10_45);
     py::trace(t, this->tmp_1);
 }
 

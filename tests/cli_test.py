@@ -72,7 +72,7 @@ WRONG = [
     (["check", "x.py", "--release"], "snakehead check: --release is no option of check, but of run, build or test"),
     (["check", "x.py", "--shvm", "shvm"], "snakehead check: --shvm is no option of check, but of run, build, test or repl"),
     (["run", "x.py", "--pgo"], "snakehead run: --pgo is no option of run, but of build"),
-    (["run", "x.py", "-o", "y"], "snakehead run: -o is no option of run, but of build, merge-pgo or emit"),
+    (["run", "x.py", "-o", "y"], "snakehead run: -o is no option of run, but of build, merge-pgo, prebuild or emit"),
     (["emit", "cpp", "x.py", "--no-interrupt-checks"], "snakehead emit: --no-interrupt-checks is no option of emit, but of run or build"),
     (["build", "x.py", "--size", "tiny"], "snakehead build: --size takes small or normal, not tiny"),
     (["build", "x.py", "--pedantic=no"], "snakehead build: --pedantic takes on or off, not no"),
@@ -225,8 +225,50 @@ def quiet_build(snakehead: Path) -> int:
     return 0
 
 
+def other_source_map(snakehead: Path) -> int:
+    """A traceback's source lines come from the .snkmap of the same build alone: with another build's beside the program, or a damaged
+    one, there are none, as without the file."""
+    if not shutil.which("clang++"):
+        return 0
+    text = "def f(n: int) -> int:\n    return 10 // n\n\n\nprint(f(0))\n"
+    with tempfile.TemporaryDirectory() as tmp:
+        program = Path(tmp) / "mapped.py"
+        said: dict[str, str] = {}
+
+        def run(what: str) -> None:
+            said[what] = subprocess.run([str(exe)], capture_output=True, text=True).stderr
+
+        def build(source: str) -> Path:
+            program.write_text(source, encoding="utf-8")
+            r = subprocess.run([str(snakehead), "build", str(program), "--cc", "clang", "-o", str(Path(tmp) / "out")],
+                               capture_output=True, text=True, stdin=subprocess.DEVNULL)
+            return Path(r.stdout.strip().splitlines()[-1]) if r.returncode == 0 else Path(tmp) / "none"
+
+        exe = build(text)
+        table = exe.with_suffix(".snkmap")
+        if not table.is_file():
+            print("FAIL a build has no .snkmap beside it")
+            return 1
+        run("own")
+        first = table.read_bytes()
+        table.write_bytes(first.replace(b"10 // n", b"11 // n"))
+        run("changed")
+        table.unlink()
+        run("none")
+        build("# a line more\n" + text)
+        run("built again")
+        table.write_bytes(first)
+        run("the one before")
+    lines = {what: "return 10 // n" in t for what, t in said.items()}
+    want = {"own": True, "changed": False, "none": False, "built again": True, "the one before": False}
+    if lines != want or said["changed"] != said["none"] or 'line 3, in f' not in said["the one before"]:
+        print(f"FAIL the source lines of another build's .snkmap: {said}")
+        return 1
+    return 0
+
+
 def ast_compare_paths(snakehead: Path) -> int:
-    """`snakehead check` compares each file's tree with CPython's in one process, which reads the
+    """`snakehead check -X ast-compare` compares each file's tree with CPython's in one process, which reads the
     files' paths one to a line: a path with U+2028, U+0085 or a form feed (which str.splitlines()
     splits at) is compared like any other."""
     failed = 0
@@ -237,17 +279,25 @@ def ast_compare_paths(snakehead: Path) -> int:
                 src.write_text("def main() -> None:\n    print(1)\n\n\nif __name__ == \"__main__\":\n    main()\n", encoding="utf-8")
             except OSError:
                 continue   # (the file system does not take the name)
-            r = subprocess.run([str(snakehead), "check", str(src)], capture_output=True, text=True, cwd=ROOT,
+            r = subprocess.run([str(snakehead), "check", "-X", "ast-compare", str(src)], capture_output=True, text=True, cwd=ROOT,
                                stdin=subprocess.DEVNULL)
         if r.returncode != 0 or "not compared with CPython" in r.stderr:
             print(f"FAIL snakehead check of {name!r}: exit {r.returncode}, stderr: {r.stderr!r}")
             failed += 1
     # a module the compiler makes (a typed module's Enums, for dynamic code) is in no file to compare
     program = ROOT / "tests" / "modules" / "enum_dynamic" / "enum_dynamic.py"
-    r = subprocess.run([str(snakehead), "check", str(program)], capture_output=True, text=True, cwd=ROOT, stdin=subprocess.DEVNULL)
+    r = subprocess.run([str(snakehead), "check", "-X", "ast-compare", str(program)], capture_output=True, text=True, cwd=ROOT, stdin=subprocess.DEVNULL)
     if r.returncode != 0 or "not compared with CPython" in r.stderr:
         print(f"FAIL snakehead check of {program.name}: exit {r.returncode}, stderr: {r.stderr!r}")
         failed += 1
+    # without the option there is no comparison, nor a python that would make one
+    with tempfile.TemporaryDirectory() as tmp:
+        for option, noted in ((None, False), ("no-ast-compare", False), ("ast-compare", True)):
+            r = subprocess.run([str(snakehead), "check", *(["-X", option] if option else []), str(program)], capture_output=True, text=True, cwd=ROOT,
+                               stdin=subprocess.DEVNULL, env={**os.environ, "PATH": tmp})
+            if r.returncode != 0 or ("not compared with CPython" in r.stderr) != noted:
+                print(f"FAIL snakehead check {option} without a python: exit {r.returncode}, stderr: {r.stderr!r}")
+                failed += 1
     return failed
 
 
@@ -574,6 +624,69 @@ def no_debug_link(snakehead: Path) -> int:
     return failed
 
 
+# The error is in a method that is expanded in step(), and step() in main()
+FATAL = """import sys
+
+
+class Node:
+    def __init__(self, weight: int) -> None:
+        self.weight = weight
+
+    def grow(self, sizes: list[int]) -> int:
+        block = [self.weight] * sizes[0]
+        return len(block)
+
+
+def step(n: int, sizes: list[int]) -> int:
+    node = Node(n)
+    total = 0
+    for _ in range(2):
+        total += node.grow(sizes)
+    return total
+
+
+def main() -> None:
+    print(step(3, [len(sys.argv) * 10 ** 12]))
+
+
+main()
+"""
+
+
+def release_debug_lines(snakehead: Path) -> int:
+    """The debug information of a release build, -g1 on Linux, gives a fatal error the lines and the expanded
+    calls that -g gives; -g in SNAKEHEAD_CLANG_FLAGS asks for all of it, the types too."""
+    if not sys.platform.startswith("linux"):
+        return 0
+    failed = 0
+    with tempfile.TemporaryDirectory() as tmp:
+        t = Path(tmp)
+        (t / "app.py").write_text(FATAL, encoding="utf-8")
+        for cc, driver in (("clang", "clang++"), ("gcc", "g++")):
+            if not shutil.which(driver):
+                continue
+            sizes = []
+            for flags in ("", "-g"):
+                r = subprocess.run([str(snakehead), "build", "app.py", "--cc", cc, "--release", "-o", str(t / f"out{flags}")],
+                                   capture_output=True, text=True, cwd=t, stdin=subprocess.DEVNULL, env={**os.environ, "SNAKEHEAD_CLANG_FLAGS": flags})
+                if r.returncode != 0:
+                    print(f"FAIL release debug information, {cc} {flags}: {r.stderr}")
+                    failed += 1
+                    continue
+                exe = t / r.stdout.split("\n")[-2]
+                sizes.append(exe.stat().st_size)
+                ran = subprocess.run([str(exe)], capture_output=True, text=True, stdin=subprocess.DEVNULL)
+                lines = re.findall(r"line (\d+), in (\S+)", ran.stderr)
+                if ran.returncode != 1 or not ran.stderr.startswith("Fatal error: memory exhaustion") \
+                        or lines != [("25", "<module>"), ("22", "main"), ("17", "step"), ("9", "grow")]:
+                    print(f"FAIL release debug information, {cc} {flags}: exit {ran.returncode}, {ran.stderr!r}")
+                    failed += 1
+            if len(sizes) == 2 and not sizes[0] * 2 < sizes[1]:
+                print(f"FAIL release debug information, {cc}: {sizes[0]} bytes, and {sizes[1]} with -g")
+                failed += 1
+    return failed
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--snakehead", type=Path, default=ROOT / "_build" / "default" / "compiler" / "ocaml" / "src" / "cli" / "main.exe")
@@ -589,6 +702,7 @@ def main() -> int:
     failed += words(args.snakehead)
     failed += version(args.snakehead)
     failed += quiet_build(args.snakehead)
+    failed += other_source_map(args.snakehead)
     failed += ast_compare_paths(args.snakehead)
     failed += object_collisions(args.snakehead)
     failed += invalid_utf8_source(args.snakehead)
@@ -597,6 +711,7 @@ def main() -> int:
     failed += interrupted_sleep(args.snakehead)
     failed += static_cxx(args.snakehead)
     failed += no_debug_link(args.snakehead)
+    failed += release_debug_lines(args.snakehead)
     failed += small(args.snakehead)
     failed += cpu(args.snakehead)
     failed += pgo(args.snakehead)

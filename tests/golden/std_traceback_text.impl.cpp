@@ -35,7 +35,7 @@ SNK_SMALL void Temp::init_(double c)
 // L37: def kelvin(self) -> float:
 double Temp::kelvin()
 {
-    SNK_DEF("kelvin", 37, double);
+    SNK_DEF_LEAF("kelvin", 37, double);
 
     if (this->c < -273.15) {
         // L39: raise ValueError("too cold")
@@ -49,7 +49,7 @@ list<Int> lines(py::Traceback* tb)
 {
     SNK_DEF("lines", 7, list<Int>);
 
-    list<Int> out_;  SNK_ROOTS(tb, out_);
+    list<Int> out_ = list<Int>::to_fill();  SNK_ROOTS(tb, out_);
     while (tb != none) {  SNK_GC_POLL(9);
         out_.append(py::traceback_lineno(tb));
         tb = py::traceback_next(tb);  SNK_KEEP(tb);
@@ -62,7 +62,8 @@ list<str> strip(list<str> parts)
 {
     SNK_DEF("strip", 15, list<str>);
 
-    list<str> out_;  SNK_ROOTS(parts, out_, (str) part, (list<str>) tmp_1, (str) ln);
+    list<str> out_ = list<str>::to_fill();
+            SNK_ROOTS(parts, out_, (str) part, (list<str>) tmp_1, (str) ln);
     for (str part : parts) {  SNK_KEEP(part); SNK_GC_POLL(17);
         // L18: for ln in part.split("\n"):
         //          if ln.strip() != "" and ln.strip().strip("~^") == "":
@@ -177,7 +178,7 @@ void main()
         py::print(lines_2);  SNK_CHECK_GC(70);
     } SNK_END_TRY
     SNK_TRY {
-        list<Int> comp;
+        list<Int> comp = list<Int>::to_fill();
         {
             auto held = list<Int>{1, 0};
             for (Int k : held) {  SNK_GC_WITH(comp, held, k); SNK_POLL(72);

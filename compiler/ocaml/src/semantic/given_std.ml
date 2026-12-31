@@ -68,9 +68,9 @@ let names m =
   let path = match Lazy.force Stdmods.dir with
     | Some d ->
       let f = Filename.concat d (String.concat Filename.dir_sep (String.split_on_char '.' m)) in
-      if Sys.file_exists (f ^ ".py") then Some (f ^ ".py") else Some (Filename.concat f "__init__.py")
+      if Syntax.Seen.file_exists (f ^ ".py") then Some (f ^ ".py") else Some (Filename.concat f "__init__.py")
     | None -> None in
-  let body = match path with Some p when Sys.file_exists p -> (Syntax.Parse.module_ (Syntax.Parse.read_file p)).body | _ -> [] in
+  let body = match path with Some p when Syntax.Seen.file_exists p -> (Syntax.Parse.module_ (Syntax.Parse.read_file p)).body | _ -> [] in
   let listed = List.find_map (fun (s : A.stmt) -> match s.s with
       | A.Assign ([ { desc = A.Name "__all__"; _ } ], { desc = A.List es | A.Tuple es; _ }) ->
         Some (List.filter_map (fun (e : A.expr) -> match e.desc with A.Constant (A.Str s) -> Some s | _ -> None) es)

@@ -1,7 +1,7 @@
 snakehead-interface 1
 module std_chainmap (std_chainmap.py)
 imports collections
-def show() -> None: may raise ValueError, KeyError, IndexError, KeyboardInterrupt, UnicodeEncodeError, RecursionError; may allocate
-def $init() -> None: may raise ValueError, KeyError, IndexError, KeyboardInterrupt, UnicodeEncodeError, RecursionError; may allocate
-def $start() -> None: may raise ValueError, KeyError, IndexError, KeyboardInterrupt, UnicodeEncodeError, RecursionError; may allocate
+def show() -> None: may raise KeyError, IndexError, ValueError, KeyboardInterrupt, UnicodeEncodeError, RecursionError; may allocate
+def $init() -> None: may raise KeyError, IndexError, ValueError, KeyboardInterrupt, UnicodeEncodeError, RecursionError; may allocate
+def $start() -> None: may raise KeyError, IndexError, ValueError, KeyboardInterrupt, UnicodeEncodeError, RecursionError; may allocate
 cpp-interface c26b3f8a53d3e917e47cb6d6eba1a288

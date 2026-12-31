@@ -117,7 +117,7 @@ bool running::snk_h_step(Int& out)
                 }
             }
             if (!snk_h_seen_of_comp_127_17) {
-                tmp_1 = py::list_max(list<Int>());  SNK_LEAVE_CHECK(127);
+                tmp_1 = py::list_max(list<Int>::to_fill());  SNK_LEAVE_CHECK(127);
                 snk_h_max_of_comp_127_17 = tmp_1;
             }
             out = snk_h_max_of_comp_127_17;  SNK_KEEP(out);
@@ -354,7 +354,8 @@ void ints(list<Int> xs)
             }
         }
         if (!seen_of_comp_3) {
-            min_of_comp_2 = py::list_min(list<Int>());  SNK_KEEP(min_of_comp_2); SNK_CHECK_GC(30);
+            min_of_comp_2 = py::list_min(list<Int>::to_fill());
+                    SNK_KEEP(min_of_comp_2); SNK_CHECK_GC(30);
         }
         Int max_of_comp_2 = 0;  SNK_KEEP(max_of_comp_2);
         bool seen_of_comp_4 = false;
@@ -368,7 +369,8 @@ void ints(list<Int> xs)
             }
         }
         if (!seen_of_comp_4) {
-            max_of_comp_2 = py::list_max(list<Int>());  SNK_KEEP(max_of_comp_2); SNK_CHECK_GC(30);
+            max_of_comp_2 = py::list_max(list<Int>::to_fill());
+                    SNK_KEEP(max_of_comp_2); SNK_CHECK_GC(30);
         }
         py::print(min_of_comp_2, max_of_comp_2);  SNK_CHECK_GC(30);
     }
@@ -455,7 +457,7 @@ void big(Int n)
     }
             SNK_ROOTS(n, sum_of_comp, max_of_comp, (Int) min_of_comp);
     if (!seen_of_comp) {
-        max_of_comp = py::list_max(list<Int>());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(34);
+        max_of_comp = py::list_max(list<Int>::to_fill());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(34);
     }
     py::print(sum_of_comp, max_of_comp);  SNK_CHECK_GC(34);
     // L35: print(min([-(1 << (k * 20)) for k in range(n)]))
@@ -496,7 +498,7 @@ void big(Int n)
         }
     }
     if (!seen_of_comp_2) {
-        min_of_comp = py::list_min(list<Int>());  SNK_KEEP(min_of_comp); SNK_CHECK_GC(35);
+        min_of_comp = py::list_min(list<Int>::to_fill());  SNK_KEEP(min_of_comp); SNK_CHECK_GC(35);
     }
     py::print(min_of_comp);  SNK_CHECK_GC(35);
 }
@@ -507,7 +509,7 @@ void kept(Int n)
 {
     SNK_DEF("kept", 38, void);
 
-    list<Int> sums;
+    list<Int> sums = list<Int>::to_fill();
     Int last = 0;
     // L42: for k in range(1, n):
     //          total = sum([(1 << 80) + x for x in range(k)])
@@ -579,7 +581,8 @@ void kept(Int n)
                 }
             }
             if (!seen_of_comp) {
-                max_of_comp = py::list_max(list<Int>());  SNK_KEEP(max_of_comp); SNK_CHECK(45);
+                max_of_comp = py::list_max(list<Int>::to_fill());
+                        SNK_KEEP(max_of_comp); SNK_CHECK(45);
             }
             Int most = max_of_comp;
             if (static_cast<std::int64_t>(k_big_1.low_bits() & 1ULL) == 0) {
@@ -644,7 +647,8 @@ void kept(Int n)
                     }
                 }
                 if (!seen_of_comp) {
-                    max_of_comp = py::list_max(list<Int>());  SNK_KEEP(max_of_comp); SNK_CHECK(45);
+                    max_of_comp = py::list_max(list<Int>::to_fill());
+                            SNK_KEEP(max_of_comp); SNK_CHECK(45);
                 }
                 Int most = max_of_comp;
                 if (static_cast<std::int64_t>(static_cast<std::uint64_t>(k) & 1ULL) == 0) {
@@ -770,7 +774,7 @@ void floats(list<double> xs)
             }
         }
         if (!seen_of_comp) {
-            min_of_comp = py::list_min(list<double>());  SNK_CHECK_GC(55);
+            min_of_comp = py::list_min(list<double>::to_fill());  SNK_CHECK_GC(55);
         }
         double max_of_comp = 0.0;
         bool seen_of_comp_2 = false;
@@ -783,7 +787,7 @@ void floats(list<double> xs)
             }
         }
         if (!seen_of_comp_2) {
-            max_of_comp = py::list_max(list<double>());  SNK_CHECK_GC(55);
+            max_of_comp = py::list_max(list<double>::to_fill());  SNK_CHECK_GC(55);
         }
         py::print(min_of_comp, max_of_comp);  SNK_GC();
     }
@@ -809,7 +813,7 @@ void strs(list<str> xs)
                     (std::pair<Int, str>) min_of_comp_2, (std::pair<Int, str>) max_of_comp_2,
                     (str) max_of_comp_3);
     if (!seen_of_comp) {
-        min_of_comp = py::list_min(list<str>());  SNK_KEEP(min_of_comp); SNK_CHECK_GC(59);
+        min_of_comp = py::list_min(list<str>::to_fill());  SNK_KEEP(min_of_comp); SNK_CHECK_GC(59);
     }
     str max_of_comp = "";  SNK_KEEP(max_of_comp);
     bool seen_of_comp_2 = false;
@@ -823,7 +827,7 @@ void strs(list<str> xs)
         }
     }
     if (!seen_of_comp_2) {
-        max_of_comp = py::list_max(list<str>());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(59);
+        max_of_comp = py::list_max(list<str>::to_fill());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(59);
     }
     list<str> comp = list<str>::with_room(py::room_of(xs));  SNK_KEEP(comp);
     for (str x_3 : xs) {  SNK_KEEP(x_3); SNK_GC_POLL(59);
@@ -845,7 +849,7 @@ void strs(list<str> xs)
         }
     }
     if (!seen_of_comp_3) {
-        min_of_comp_2 = py::list_min(list<std::pair<Int, str>>());
+        min_of_comp_2 = py::list_min(list<std::pair<Int, str>>::to_fill());
                 SNK_KEEP(min_of_comp_2); SNK_CHECK_GC(60);
     }
     std::pair<Int, str> max_of_comp_2 = std::pair<Int, str>{0, ""};  SNK_KEEP(max_of_comp_2);
@@ -860,7 +864,7 @@ void strs(list<str> xs)
         }
     }
     if (!seen_of_comp_4) {
-        max_of_comp_2 = py::list_max(list<std::pair<Int, str>>());
+        max_of_comp_2 = py::list_max(list<std::pair<Int, str>>::to_fill());
                 SNK_KEEP(max_of_comp_2); SNK_CHECK_GC(60);
     }
     py::print(min_of_comp_2, max_of_comp_2);
@@ -956,12 +960,12 @@ void effects()
         }
     }
     if (!seen_of_comp) {
-        min_of_comp = py::list_min(list<Int>());  SNK_KEEP(min_of_comp); SNK_CHECK_GC(73);
+        min_of_comp = py::list_min(list<Int>::to_fill());  SNK_KEEP(min_of_comp); SNK_CHECK_GC(73);
     }
     str tmp_4 = py::to_str(min_of_comp);  SNK_CHECK(73); SNK_GC_WITH(tmp_4);
     opt_fuse::shown(tmp_4);  SNK_CHECK(73);
     // L74: shown(str(max([noted(x) for x in [3, 1, 2]], default=later())))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held_5 = list<Int>{3, 1, 2};  SNK_KEEP(held_5);
         for (Int x_5 : held_5) {  SNK_KEEP(x_5); SNK_GC_POLL(74);
@@ -974,7 +978,7 @@ void effects()
             SNK_DROP(comp); SNK_CHECK(74); SNK_GC_WITH(tmp_5);
     opt_fuse::shown(tmp_5);  SNK_CHECK(74);
     // L75: shown(str(sorted([noted(x) for x in [3, 1, 2]], reverse=later() > 9)))
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     {
         auto&& held_6 = list<Int>{3, 1, 2};  SNK_KEEP(held_6);
         for (Int x_6 : held_6) {  SNK_KEEP(x_6); SNK_GC_POLL(75);
@@ -1021,13 +1025,13 @@ void effects()
                         }
                     }
                     if (!seen_of_comp_2) {
-                        Int tmp_7 = py::list_max(list<Int>());  SNK_CHECK(84);
+                        Int tmp_7 = py::list_max(list<Int>::to_fill());  SNK_CHECK(84);
                         max_of_comp = tmp_7;  SNK_KEEP(max_of_comp);
                     }
                     py::print(max_of_comp);  SNK_CHECK(84);
                 } else if (which == 3) {
                     // L86: print(sorted(noted(x) for x in xs))
-                    list<Int> comp_3;  SNK_KEEP(comp_3);
+                    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
                     for (Int x_10 : xs) {  SNK_KEEP(x_10); SNK_GC_POLL(86);
                         Int noted_6 = opt_fuse::noted(x_10);  SNK_CHECK(86);
                         comp_3.append(noted_6);
@@ -1085,7 +1089,7 @@ void empty(list<Int> xs)
             }
         }
         if (!seen_of_comp) {
-            Int tmp_1 = py::list_min(list<Int>());  SNK_CHECK(95); SNK_GC_WITH(tmp_1);
+            Int tmp_1 = py::list_min(list<Int>::to_fill());  SNK_CHECK(95); SNK_GC_WITH(tmp_1);
             min_of_comp = tmp_1;  SNK_KEEP(min_of_comp);
         }
         py::print(min_of_comp);  SNK_CHECK_GC(95);
@@ -1108,7 +1112,7 @@ void empty(list<Int> xs)
             }
         }
         if (!seen_of_comp_2) {
-            str tmp_3 = py::list_max(list<str>());  SNK_CHECK(99); SNK_GC_WITH(tmp_3);
+            str tmp_3 = py::list_max(list<str>::to_fill());  SNK_CHECK(99); SNK_GC_WITH(tmp_3);
             max_of_comp = tmp_3;
         }
         py::print(max_of_comp);  SNK_DROP(max_of_comp); SNK_CHECK_GC(99);
@@ -1189,7 +1193,8 @@ void nested(list<Row*> rows)
             }
         }
         if (!seen_of_comp_2) {
-            min_of_comp = py::list_min(list<Int>());  SNK_KEEP(min_of_comp); SNK_CHECK(117);
+            min_of_comp = py::list_min(list<Int>::to_fill());
+                    SNK_KEEP(min_of_comp); SNK_CHECK(117);
         }
         Int item_of_comp = min_of_comp;
         if (!seen_of_comp) {
@@ -1200,11 +1205,11 @@ void nested(list<Row*> rows)
         }
     }
     if (!seen_of_comp) {
-        max_of_comp = py::list_max(list<Int>());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(117);
+        max_of_comp = py::list_max(list<Int>::to_fill());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(117);
     }
     py::print(sum_of_comp, max_of_comp);  SNK_CHECK_GC(117);
     // L118: print([sum([c for c in r.cells if c > k]) for r in rows for k in range(2)])
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     for (Row* r_3 : rows) {  SNK_GC_WITH(comp, r_3); SNK_POLL(118);
         for (std::int64_t k = 0; k < 2; ) {  SNK_GC_WITH(comp, r_3); SNK_POLL(118);
             const std::int64_t k_end_1 = py::range_block_end(k, 2, 1);
@@ -1270,7 +1275,8 @@ void nested(list<Row*> rows)
             }
         }
         if (!seen_of_comp_3) {
-            max_of_comp_2 = py::list_max(list<Int>());  SNK_KEEP(max_of_comp_2); SNK_CHECK_GC(120);
+            max_of_comp_2 = py::list_max(list<Int>::to_fill());
+                    SNK_KEEP(max_of_comp_2); SNK_CHECK_GC(120);
         }
         chain_1 = tmp_1 <= max_of_comp_2 * 9;
     }
@@ -1353,7 +1359,7 @@ void named(list<Int> xs)
         }
     }
     if (!seen_of_comp) {
-        max_of_comp = py::list_max(list<Int>());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(154);
+        max_of_comp = py::list_max(list<Int>::to_fill());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(154);
     }
     Int held_read154_40 = y;
     Int sum_of_comp_2 = 0;  SNK_KEEP(sum_of_comp_2);
@@ -1401,8 +1407,8 @@ void main()
             (str) min_of_comp);
 
     py::print(opt_fuse::TOTAL, opt_fuse::WORDS);  SNK_CHECK_GC(159);
-    list<list<Int>> lists{list<Int>{5, 3, 8, 1, 3, 9, 2}, list<Int>{4}, list<Int>()};
-            SNK_KEEP(lists); SNK_GC();
+    list<list<Int>> lists{list<Int>{5, 3, 8, 1, 3, 9, 2}, list<Int>{4}, list<Int>::to_fill()};
+            SNK_KEEP(lists);
     for (list<Int> xs : lists) {  SNK_KEEP(xs); SNK_GC_POLL(161);
         opt_fuse::ints(xs);  SNK_CHECK(162);
     }
@@ -1412,10 +1418,11 @@ void main()
     auto held = std::pair<double, double>{::snk::math::nan, ::snk::math::inf};
     auto& [nan, inf] = held;
     list<list<double>> fss{list<double>::filled(10, 0.1), list<double>{1e100, 1.0, -1e100, 1.0},
-            list<double>{0.0, -0.0}, list<double>{-0.0, 0.0}, list<double>{-0.0}, list<double>(),
-            list<double>{inf, 1.0}, list<double>{inf, -inf}, list<double>{1e308, 1e308, -1e308},
-            list<double>{nan, 1.0, 2.0}, list<double>{1.0, nan, 0.5, 2.0},
-            list<double>{3.0, 1.0, nan}};  SNK_KEEP(fss); SNK_GC();
+            list<double>{0.0, -0.0}, list<double>{-0.0, 0.0}, list<double>{-0.0},
+            list<double>::to_fill(), list<double>{inf, 1.0}, list<double>{inf, -inf},
+            list<double>{1e308, 1e308, -1e308}, list<double>{nan, 1.0, 2.0},
+            list<double>{1.0, nan, 0.5, 2.0}, list<double>{3.0, 1.0, nan}};
+            SNK_KEEP(fss); SNK_GC();
     for (list<double> fs : fss) {  SNK_KEEP(fs); SNK_GC_POLL(168);
         opt_fuse::floats(fs);  SNK_CHECK(169);
     }
@@ -1428,7 +1435,7 @@ void main()
             py::init_fresh(py::make<Row>(), list<Int>{10, 0}),
             py::init_fresh(py::make<Row>(), list<Int>{7, 7, 7, 7})});  SNK_CHECK(173);
     // L174: print(list(running([2, 9, 4])))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     opt_fuse::running* running_1 = py::make<opt_fuse::running>(list<Int>{2, 9, 4});
             SNK_KEEP(running_1);
@@ -1459,7 +1466,7 @@ void main()
         }
     }
     if (!seen_of_comp) {
-        min_of_comp = py::list_min(list<str>());  SNK_KEEP(min_of_comp); SNK_CHECK_GC(179);
+        min_of_comp = py::list_min(list<str>::to_fill());  SNK_KEEP(min_of_comp); SNK_CHECK_GC(179);
     }
     py::print(min_of_comp);  SNK_DROP(min_of_comp); SNK_CHECK_GC(179);
 }
@@ -1471,7 +1478,7 @@ void snk_h_top()
 
     ::snk::math::snk_h_init();  SNK_CHECK(4);
 
-    opt_fuse::LOG = py::stored_global<list<str>>(list<str>());  SNK_GC();
+    opt_fuse::LOG = py::stored_global<list<str>>(list<str>::to_fill());
 
     // L146: TOTAL = sum([x * x for x in range(10)])
     std::int64_t sum_of_comp = 0;
@@ -1482,7 +1489,7 @@ void snk_h_top()
 
     opt_fuse::TOTAL = py::stored_global<Int>(sum_of_comp);
     // L147: WORDS = sorted([w.strip() for w in " b, a ,c".split(",")])
-    list<str> comp;  SNK_ROOTS(comp, (list<str>) tmp_1, (str) w);
+    list<str> comp = list<str>::to_fill();  SNK_ROOTS(comp, (list<str>) tmp_1, (str) w);
     list<str> tmp_1 = str(" b, a ,c").split(",");  SNK_KEEP(tmp_1); SNK_CHECK_GC(147);
     for (str w : tmp_1) {  SNK_KEEP(w); SNK_GC_POLL(147);
         comp.append(w.strip());

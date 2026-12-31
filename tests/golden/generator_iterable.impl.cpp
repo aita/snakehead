@@ -389,11 +389,13 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     generator_iterable::tree = py::stored_global<Tree*>(
-            py::init(py::make<Tree>(), 1, list<Tree*>{py::init(py::make<Tree>(), 2, list<Tree*>()),
-            py::init(py::make<Odd>(), 3, list<Tree*>{py::init(py::make<Tree>(), 4, list<Tree*>()),
-            py::init(py::make<Tree>(), 5, list<Tree*>())})}));  SNK_GC();
+            py::init(py::make<Tree>(), 1,
+            list<Tree*>{py::init(py::make<Tree>(), 2, list<Tree*>::to_fill()),
+            py::init(py::make<Odd>(), 3,
+            list<Tree*>{py::init(py::make<Tree>(), 4, list<Tree*>::to_fill()),
+            py::init(py::make<Tree>(), 5, list<Tree*>::to_fill())})}));
     // L49: print(list(tree.walk()), sum(tree.walk()), total(tree.walk()), max(tree.walk()))
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     Int elt;
             SNK_ROOTS(comp, elt, (Iterator<Int>*) generator_1, (Int) sum_of_comp, (Int) elt_2,
                     (Iterator<Int>*) generator_2, (Int) ov2_total_1, (Int) max_of_comp, (Int) elt_3,
@@ -450,7 +452,7 @@ void snk_h_top()
         py::close_generator(generator_3);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_3); SNK_CHECK(49);
     if (!seen_of_comp) {
-        max_of_comp = py::list_max(list<Int>());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(49);
+        max_of_comp = py::list_max(list<Int>::to_fill());  SNK_KEEP(max_of_comp); SNK_CHECK_GC(49);
     }
     py::print(comp, sum_of_comp, ov2_total_1, max_of_comp);  SNK_DROP(comp); SNK_CHECK_GC(49);
     std::pair<Int, str> item50_4;  SNK_KEEP(item50_4);
@@ -481,7 +483,7 @@ void snk_h_top()
         comp_2.set(key_of, value_of);
     }
             SNK_DROP(lines_2, item52_11); SNK_CHECK(52);
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
     std::pair<Int, Int> item52_38;  SNK_KEEP(item52_38);
     generator_iterable::pairs<Int>* pairs_1 =
             py::make<generator_iterable::pairs<Int>>(list<Int>{1, 2, 3, 4, 5});  SNK_KEEP(pairs_1);
@@ -491,14 +493,14 @@ void snk_h_top()
         comp_3.append(a + b);
     }
             SNK_DROP(pairs_1, item52_38); SNK_CHECK(52);
-    list<str> comp_4;  SNK_KEEP(comp_4);
+    list<str> comp_4 = list<str>::to_fill();  SNK_KEEP(comp_4);
     str elt_4;  SNK_KEEP(elt_4);
     generator_iterable::none* none_1 = py::make<generator_iterable::none>();  SNK_KEEP(none_1);
     while (none_1->snk_h_next(elt_4)) {  SNK_KEEP(elt_4); SNK_GC_POLL(52);
         comp_4.append(elt_4);
     }
             SNK_DROP(none_1, elt_4); SNK_CHECK(52);
-    list<Int> comp_5;  SNK_KEEP(comp_5);
+    list<Int> comp_5 = list<Int>::to_fill();  SNK_KEEP(comp_5);
     Int elt_5;  SNK_KEEP(elt_5);
     Iterator<Int>* walk_5 = generator_iterable::tree->walk();  SNK_CHECK(52);
     Iterator<Int>* generator_4 = walk_5;  SNK_KEEP(generator_4);
@@ -517,14 +519,14 @@ void snk_h_top()
     Iterator<Int>* walk_6 = generator_iterable::tree->walk();  SNK_CHECK(53);
     generator_iterable::held = py::stored_global<Iterator<Int>*>(walk_6);  SNK_CHECK(53);
     // L54: print([n * 2 for n in held], ",".join(line for _, line in lines("p\nq")))
-    list<Int> comp_6;  SNK_KEEP(comp_6);
+    list<Int> comp_6 = list<Int>::to_fill();  SNK_KEEP(comp_6);
     Int n;  SNK_KEEP(n);
     Iterator<Int>* generator_5 = generator_iterable::held;  SNK_KEEP(generator_5);
     while (generator_5->next(n)) {  SNK_KEEP(n); SNK_GC_POLL(54);
         comp_6.append(n * 2);
     }
             SNK_KEEP(n); SNK_DROP(generator_5); SNK_CHECK(54);
-    list<str> comp_7;  SNK_KEEP(comp_7);
+    list<str> comp_7 = list<str>::to_fill();  SNK_KEEP(comp_7);
     std::pair<Int, str> item54_47;  SNK_KEEP(item54_47);
     generator_iterable::lines* lines_3 = py::make<generator_iterable::lines>("p\nq");
             SNK_KEEP(lines_3);

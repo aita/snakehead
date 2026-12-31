@@ -33,6 +33,10 @@ type generated = {
           of an import chain then need each other's BMIs only where a declaration does, so they
           compile in parallel. *)
   root_name : string;  (** the first module's C++ name *)
+  declared : (string * string list) list;
+      (** what each standard module's header declares (Cppgen.Declared), and an import cycle's of them, where the library's C++ is
+          made apart (Semantic.Library_apart) or may be taken from there; else none *)
+  shared : string list;  (** the units whose C++ is the one that all development builds share (take_shared) *)
   functions : (string * (string * string) list) list;
       (** with --timings, each module's functions and their digests (Cppgen.Emit.function_digests); else none *)
   facts : (string * (string * int * string) list) list;
@@ -183,12 +187,12 @@ let on_trees : (trees -> unit) option ref = ref None
    (COMPILER.md "Build speed", S2, B4b). An import cycle's modules always move them, since
    another member's class a method uses may be defined after its own. [program]: [file]'s program,
    checked and analysed already (read back from its JSON, Hirjson.Read). *)
-let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(header_hosts = false) ?(split_members = true) file : generated =
+let generate ?program ?(loadable = false) ?(project = Semantic.Project.empty) ?(modules = false) ?(header_hosts = false) ?(split_members = true) file : generated =
   let p = match program with
     | Some (p : Hir.program) when List.exists (fun (m : Hir.module_) -> List.mem m.mod_name [ "importlib"; "_snakehead_path" ]) p.modules ->
       failwith "a program that loads modules (importlib.import_module) is compiled from its source: its HIR does not say what its modules export"
     | Some p -> p
-    | None -> Exports.load ~project file in
+    | None -> if loadable then Exports.load_module ~project file else Exports.load ~project file in
   check_cycle_reads ();
   ignore (Opt.run p);
   Syntax.Timing.phase "field ranges" (fun () ->
@@ -212,6 +216,7 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
   let members_of u = List.map (fun (m : Hir.module_) -> m.mod_name) (List.assoc u cycles) in
   Lowering.Cnames.note_hidden_types ~host:(project.main <> None || project.entry <> None) p;
   Lowering.Shadow.note_finalized !Hir.all_classes;
+  Lowering.By_type.start ~whole:(!Semantic.Value_classes.enabled && !Semantic.Value_classes.off = None) ~func_variants:Lowering.Lexpr.func_variants ~meth_variants:Lowering.Lexpr.meth_variants p;
   Lowering.Known_classes.start ~vars_of:(fun m -> fst (Lowering.Decls.module_vars m)) p;
   (* (no class changes from here on) *)
   let lowered = Semantic.Runtime_calls.keeping_classes @@ fun () -> List.map (fun (m : Hir.module_) ->
@@ -223,7 +228,10 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
             ~hand_written_main:((not root) || project.main <> None)
             ~registered:(Lowering.Register_cpp.wanted project.register m) m) in
       (* (a module importing itself: no import of its own) *)
-      let out = { out with cppm = { out.cppm with imports = List.filter (fun i -> i <> m.mod_name) out.cppm.imports } } in
+      (* (nor, in the library compiled apart, one of the first module: with threads a module imports one whose class its Protocols meet, and
+         names nothing of it, which Shared_library.make makes sure of) *)
+      let left i = i = m.mod_name || (!Semantic.Library_apart.building && i = p.root.mod_name) in
+      let out = { out with cppm = { out.cppm with imports = List.filter (fun i -> not (left i)) out.cppm.imports } } in
       let imports = List.filter (fun i -> List.mem i names && i <> m.mod_name) out.cppm.imports in
       (m, out, imports)) p.modules in
   let module_imports = List.map (fun ((m : Hir.module_), _, imports) -> (m.mod_name, imports)) lowered in
@@ -267,10 +275,13 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
   let spelled = List.map (fun ((m : Hir.module_), (out : Lowering.Decls.output), _) ->
       (m.mod_name, Cppgen.Spelling.module_of ~ns:(Hir.namespace_of m.mod_name) out.cppm)) lowered in
   let named (m : Hir.module_) files = Cppgen.Spelling.give (List.map snd spelled) (List.assoc m.mod_name spelled) files in
+  let declared = ref [] in
+  let declares n f = if Semantic.Library_apart.apart () then declared := (n, Cppgen.Declared.of_file f) :: !declared in
   (* the header, and the source's files *)
   let in_parts (m : Hir.module_) (h, c) =
     let parts = Cppgen.Split.parts c in
     let unions = if List.length parts > 1 && owner m.mod_name = None then Cppgen.Spelling.name_unions [ h; c ] else [] in
+    let h, parts = Cppgen.Split.hide_closures h parts in
     let named = List.map (fun c -> named m (h, c)) parts in
     let h = with_cstdint (fst (List.hd named)) in
     ((if unions = [] then h else { h with decls = Cppgen.Cpp.DNamespace (Hir.namespace_of m.mod_name, false, unions) :: h.decls }),
@@ -299,6 +310,7 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
               ~imports:(List.map (fun i -> i ^ ".hpp") imports) ~closure:(closure m.mod_name) in
           Fun.protect ~finally:(fun () -> Hashtbl.reset Cppgen.Spelling.unions) @@ fun () ->
           let h, sources = in_parts m (h, c) in
+          if Semantic.Stdmods.is_std_module m.mod_name then declares m.mod_name h;
           let ht, hr = Cppgen.Emit.file h in
           ((m.mod_name ^ ".hpp", ht, hr) :: sources, None)
         | Some u when modules ->
@@ -331,6 +343,7 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
       let drop = u :: (u ^ ".hpp") :: mnames @ List.map (fun n -> n ^ ".hpp") mnames in
       let f = try Cppgen.Cycle_unit.merge ~unit:u ~header ~names:files ~drop parts
         with Cppgen.Cycle_unit.Order msg -> cycle_error ms msg in
+      if (not modules) && List.for_all (fun (m : Hir.module_) -> Semantic.Stdmods.is_std_module m.mod_name) ms then declares u f;
       let text0, records0 = Cppgen.Emit.file f in
       (* as a module's interface: the program's modules its declarations name; a header form's
          includes are the Split's, untouched *)
@@ -415,5 +428,4 @@ let generate ?program ?(project = Semantic.Project.empty) ?(modules = false) ?(h
                              (* a member's forwarding module is `export module n; export import u;` *)
                              | Some u when not (List.mem_assoc n cycles) -> (n, [ u ])
                              | Some _ | None -> (n, Option.value (Hashtbl.find_opt interface_imports_of n) ~default:[])) order);
-    root_name = p.root.mod_name; functions; facts }
-
+    root_name = p.root.mod_name; functions; facts; declared = !declared; shared = [] }

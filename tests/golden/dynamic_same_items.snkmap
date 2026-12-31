@@ -15,35 +15,35 @@ f 49 89 11 typed
 f 93 179 15 loose
 182 19 def others(n: int) -> list[list[int]]:
 186 20 rows = [[0 for _ in range(n)] for _ in range(2)]   # two lists, not one twice
-196 21 rows[0][1] = 5
-201 22 return rows + [[3 for _ in range(1, n)], [3 for _ in range(0, n, 2)], [3 for i in range(n) if i != 1]]
-f 183 287 19 others
-290 25 print(typed(3))
-308 26 print(typed(0), typed(-4))
-314 27 print(loose(3))
-317 28 print(loose(-1))
-320 29 print(others(4))
-324 31 root = Node(3)
-327 32 root.children[1] = Node(2)
-330 33 print(len(root.children), [c is None for c in root.children])
-339 34 root.children.append(None)
-340 35 print(len(root.children))
-342 37 a = [0 for _ in range(100)]
-345 38 b = [0 for _ in range(100)]
-347 39 a[99] = 1
-348 40 a.append(2)
-349 41 print(sum(a), len(a), sum(b), len(b))
-352 42 print(len([None for _ in range(5)]), sum([4 for _ in range(6)]))
-362 44 for bad in ("3", None, 2.0):
-371 45 try:
-373 46 loose(bad)
-l 372 375
-376 48 print("TypeError:", e)
-l 376 377
-381 49 print(loose(True)[0])
-f 291 385 1 <module>
-389 25 print(typed(3))
-g 445
-446 25 print(typed(3))
-g 449
-450 25 print(typed(3))
+197 21 rows[0][1] = 5
+202 22 return rows + [[3 for _ in range(1, n)], [3 for _ in range(0, n, 2)], [3 for i in range(n) if i != 1]]
+f 183 288 19 others
+291 25 print(typed(3))
+309 26 print(typed(0), typed(-4))
+315 27 print(loose(3))
+318 28 print(loose(-1))
+321 29 print(others(4))
+325 31 root = Node(3)
+328 32 root.children[1] = Node(2)
+331 33 print(len(root.children), [c is None for c in root.children])
+340 34 root.children.append(None)
+341 35 print(len(root.children))
+343 37 a = [0 for _ in range(100)]
+346 38 b = [0 for _ in range(100)]
+348 39 a[99] = 1
+349 40 a.append(2)
+350 41 print(sum(a), len(a), sum(b), len(b))
+353 42 print(len([None for _ in range(5)]), sum([4 for _ in range(6)]))
+363 44 for bad in ("3", None, 2.0):
+372 45 try:
+374 46 loose(bad)
+l 373 376
+377 48 print("TypeError:", e)
+l 377 378
+382 49 print(loose(True)[0])
+f 292 386 1 <module>
+390 25 print(typed(3))
+g 446
+447 25 print(typed(3))
+g 450
+451 25 print(typed(3))

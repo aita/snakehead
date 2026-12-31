@@ -1766,7 +1766,7 @@ str _random_name()
 
     str characters = "abcdefghijklmnopqrstuvwxyz0123456789_";
     // L49: return "".join([characters[b % 37] for b in os.urandom(8)])
-    list<str> comp;  SNK_ROOTS_IN(py::ctx(), characters, comp);
+    list<str> comp = list<str>::to_fill();  SNK_ROOTS_IN(py::ctx(), characters, comp);
     bytes urandom_1 = ::snk::os::urandom(8);  SNK_CHECK(49);
     for (Int b : urandom_1) {
         str item_1{};
@@ -1784,7 +1784,7 @@ list<str> _candidate_tempdir_list()
 {
     SNK_LIB_FRAME(list<str>);
 
-    list<str> dirlist;
+    list<str> dirlist = list<str>::to_fill();
     py::ListNote dirlist_own_1 = dirlist.look();
             SNK_ROOTS_IN(py::ctx(), dirlist, (py::shadow::ErasedWide) held, (str) expanduser_1,
                     (str) expandvars_1);

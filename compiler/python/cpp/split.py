@@ -14,7 +14,7 @@ from dataclasses import dataclass, field, replace
 
 from cpp.cpp import DBlank, DComment, Decl, DFunc, DNamespace, DStruct, DText, File, Func, Member, MFunc, MText
 from cpp.emit import comment_line, signature
-from cpp.spelling import TwoFiles
+from cpp.spelling import TwoFiles, of_decls
 
 
 class SplitError(Exception):
@@ -497,3 +497,123 @@ def entry_point(f: File, header_name: str, closure: list[str]) -> File:
     if k >= 0:
         first = first[: k + 1] + "."
     return replace(f, header=[first], imports=[], local_includes=closure + [header_name])
+
+
+# -- what a header need not say -----------------------------------------------------------------
+
+
+def is_closure_name(name: str) -> bool:
+    """A closure's struct: <function>_closure_<n>."""
+    k = name.rfind("_")
+    if k < 0 or k + 1 == len(name) or not name[:k].endswith("_closure"):
+        return False
+    if not all("0" <= c <= "9" for c in name[k + 1 :]):
+        return False
+    return all(
+        "a" <= c <= "z" or "A" <= c <= "Z" or "0" <= c <= "9" or c == "_" for c in name
+    )
+
+
+def is_closure_struct(d: Decl) -> bool:
+    match d:
+        case DStruct(name=name):
+            return is_closure_name(name)
+        case _:
+            return False
+
+
+@dataclass
+class Closure:
+    ns: str
+    name: str
+    decl: Decl
+    words: set[str]
+
+
+def reached_name(w: str, closures: dict[str, Closure], got: set[str]) -> None:
+    if w in closures and w not in got:
+        got.add(w)
+        for x in sorted(closures[w].words):
+            reached_name(x, closures, got)
+
+
+def reached(ds: list[Decl], closures: dict[str, Closure], got: set[str]) -> None:
+    """The closures that these declarations name, and those that these name."""
+    for d in ds:
+        match d:
+            case DNamespace(_, _, inner):
+                reached(inner, closures, got)
+            case _:
+                if not is_closure_struct(d):
+                    for w in sorted(of_decls([d], True).free):
+                        reached_name(w, closures, got)
+
+
+def without(ds: list[Decl], hidden: set[str]) -> list[Decl]:
+    """The declarations but for the hidden closures' structs, and no two blank lines after each other."""
+    out: list[Decl] = []
+    blank = False
+    for d in ds:
+        match d:
+            case DNamespace(n, e, inner):
+                out.append(DNamespace(n, e, without(inner, hidden)))
+                blank = False
+            case DStruct(name=name) if name in hidden:
+                pass
+            case DBlank():
+                if not blank:
+                    out.append(d)
+                blank = True
+            case _:
+                out.append(d)
+                blank = False
+    return out
+
+
+def hide_closures(two: TwoFiles) -> TwoFiles:
+    """The structs of the closures that nothing else in the header names go to the source, where it names them (or names one
+    that does): only the functions that make a closure know it, and every module that imports this one read them all, half
+    of the text of a large program's headers."""
+    closures: dict[str, Closure] = {}
+    for d in two.header.decls:
+        match d:
+            case DNamespace(ns, _, inner):
+                for x in inner:
+                    match x:
+                        case DStruct(name=name) if is_closure_name(name):
+                            closures[name] = Closure(
+                                ns, name, x, of_decls([x], True).free
+                            )
+                        case _:
+                            pass
+            case _:
+                pass
+    if len(closures) == 0:
+        return two
+    public: set[str] = set()
+    reached(two.header.decls, closures, public)
+    named: set[str] = set()
+    reached(two.source.decls, closures, named)
+    header = replace(two.header, decls=[])
+    outside: list[Decl] = []
+    hidden = {n for n in closures if n not in public}
+    # (what stands outside the namespaces stays as it is)
+    for d in two.header.decls:
+        match d:
+            case DNamespace(n, e, inner):
+                outside.append(DNamespace(n, e, without(inner, hidden)))
+            case _:
+                outside.append(d)
+    header = replace(header, decls=outside)
+    mine: list[Decl] = []
+    of = ""
+    for c in closures.values():
+        if c.name in named and c.name in hidden:
+            if len(mine) == 0:
+                of = c.ns
+            mine.append(c.decl)
+            mine.append(DBlank())
+    if len(mine) == 0:
+        return TwoFiles(header, two.source)
+    first: list[Decl] = [DNamespace(of, False, mine)]
+    return TwoFiles(header, replace(two.source, decls=first + two.source.decls))

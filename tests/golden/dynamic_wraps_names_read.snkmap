@@ -47,15 +47,15 @@ g 92
 93 13 @functools.wraps(f)
 96 15 return w
 f 79 97 12 pr
-104 16 @pr
-106 17 def one(x): return x
-114 4 import functools
-124 0 
-126 16 @pr
-g 132
-133 16 @pr
-138 18 print(one(1), C.__name__, type(one(2)).__name__, log.__name__, [c.__name__ for c in (C, int)])
-g 150
-151 18 print(one(1), C.__name__, type(one(2)).__name__, log.__name__, [c.__name__ for c in (C, int)])
-f 115 167 1 <module>
-171 4 import functools
+100 16 @pr
+102 17 def one(x): return x
+106 4 import functools
+116 0 
+118 16 @pr
+g 124
+125 16 @pr
+130 18 print(one(1), C.__name__, type(one(2)).__name__, log.__name__, [c.__name__ for c in (C, int)])
+g 142
+143 18 print(one(1), C.__name__, type(one(2)).__name__, log.__name__, [c.__name__ for c in (C, int)])
+f 107 159 1 <module>
+163 4 import functools

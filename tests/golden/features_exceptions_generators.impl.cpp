@@ -796,7 +796,7 @@ void main()
     py::print(tmp_4, tmp_5);  SNK_CHECK_GC(152);
     py::close_by_hand(c);  SNK_DROP(c); SNK_CHECK_GC(153);
     // L154: print(list(outer(3)))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     features_exceptions_generators::outer* outer_1 =
             py::make<features_exceptions_generators::outer>(3);  SNK_KEEP(outer_1);

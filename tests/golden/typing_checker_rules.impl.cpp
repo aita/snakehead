@@ -131,7 +131,7 @@ void types(std::variant<Int, str> a, Optional<list<str>> b, dict<str, tuple_of<I
             SNK_CHECK_GC(75);
     static_cast<void>(std::pair<Int, str>{1, "a"});  SNK_DROP(a);
     // L77: assert_type([len(k) for k in c], list[int])
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     for (str k : c) {  SNK_GC_WITH(comp, k); SNK_POLL(77);
         comp.append(py::len(k));
     }

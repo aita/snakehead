@@ -931,7 +931,7 @@ bool It_Zusnk_iterate::snk_h_step(Int& out)
                 }
             } SNK_EXCEPT(StopIteration) {
                 returning = true;
-            } SNK_END_GUARD  SNK_LEAVE_PASS();
+            } SNK_END_GUARD  py::expect_only_exit_left();
             if (returning) {
                 state = -1;
                 return false;
@@ -991,7 +991,7 @@ It* It::snk_u_ZuZuiter_Zu()
 // L49: def __next__(self):
 Int It::snk_u_ZuZunext_Zu()
 {
-    SNK_DEF("__next__", 49, Int);
+    SNK_DEF_LEAF("__next__", 49, Int);
 
     this->n = py::counted(this->n, 1, "It.n");
     if (this->n > 3) {

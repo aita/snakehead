@@ -66,7 +66,7 @@ bool Q_bfs::snk_h_step(Int& out)
             state = 1;
             return true;
         case 1:;  SNK_LEAVE_CHECK(27);
-            m_seq_1 = g.get(n, list<Int>());
+            m_seq_1 = g.get(n, list<Int>::to_fill());
             m_it_1 = m_seq_1.begin();
             while (m_it_1 != m_seq_1.end()) {  SNK_GC();
                 m = *m_it_1;
@@ -422,7 +422,7 @@ void snk_h_top()
     py::print_in_turn(py::text_of(print_arg0_2), print_arg1_2, print_arg2_2, print_arg3_2);
             SNK_DROP(print_arg0_2, print_arg1_2, print_arg2_2, print_arg3_2); SNK_CHECK_GC(33);
     // L34: print(list(Q().bfs({1: [2, 3], 2: [4], 3: [4]}, 1)))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     Q* q_15 = py::init_rooted(py::make<Q>(), Any());  SNK_CHECK(34); SNK_GC_WITH(q_15);
     dynamic_deque_items::Q_bfs* Q_bfs_1 =

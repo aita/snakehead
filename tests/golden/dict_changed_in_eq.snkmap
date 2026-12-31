@@ -57,7 +57,7 @@ f 143 155 55 garbage
 190 70 print(d)
 f 159 195 60 main
 198 4 D: list["dict[K, int]"] = []
-204 5 DO: list[Callable[[], None]] = []
-206 73 main()
-f 199 207 1 <module>
-211 4 D: list["dict[K, int]"] = []
+203 5 DO: list[Callable[[], None]] = []
+205 73 main()
+f 199 206 1 <module>
+210 4 D: list["dict[K, int]"] = []

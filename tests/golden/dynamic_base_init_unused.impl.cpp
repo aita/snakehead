@@ -123,7 +123,7 @@ void Rows::init_(Int w, Int h)
 
     py::set_field(this, &Grid::w, &Grid::fields_set_, 0) = py::stored<Int>(this, w);
     py::set_field(this, &Grid::h, &Grid::fields_set_, 1) = py::stored<Int>(this, h);
-    list<py::array<double>> comp;
+    list<py::array<double>> comp = list<py::array<double>>::to_fill();
     // L34: [array("d", [0]) * w for _ in range(h)]
     Int ZuZu34_20_from_1 = Int(0);
     Int ZuZu34_20_to_1 = h;

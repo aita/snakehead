@@ -42,7 +42,7 @@ SNK_SMALL void Key::init_(Int n)
 // L21: def __hash__(self) -> int:
 Int Key::hash_()
 {
-    SNK_DEF("__hash__", 21, Int);
+    SNK_DEF_LEAF("__hash__", 21, Int);
 
     if (this->n < 0) {
         // L23: raise ValueError("no hash")
@@ -105,7 +105,7 @@ void values()
             dict_pop_none::union_text_(snk_u_2), dict_pop_none::union_text_(snk_u_3), ints);
             SNK_DROP(snk_u, snk_u_1, snk_u_2, snk_u_3); SNK_CHECK_GC(40);
     py::print(dict_pop_none::union_text_(ints.get_or_none("a")),
-            dict_pop_none::union_text_(dict<str, Int>{{"a", 0}}.get_or_none("a")));
+            dict_pop_none::union_text_(py::literal_get_or_none("a", "a", 0)));
             SNK_DROP(ints); SNK_CHECK_GC(41);
     dict<Int, double> floats = dict<Int, double>{{1, 0.0}};  SNK_KEEP(floats);
     // L43: print(floats.pop(1, None), floats.pop(1, None))
@@ -129,8 +129,8 @@ void values()
             SNK_KEEP(snk_u_9); SNK_DROP(strs); SNK_GC();
     py::print(snk_u_8, dict_pop_none::union_text_(snk_u_9));
             SNK_DROP(snk_u_8, snk_u_9); SNK_CHECK_GC(47);
-    dict<Int, list<Int>> lists = dict<Int, list<Int>>{{1, list<Int>{1, 2}}, {2, list<Int>()}};
-            SNK_KEEP(lists); SNK_GC();
+    dict<Int, list<Int>> lists = dict<Int, list<Int>>{{1, list<Int>{1, 2}},
+            {2, list<Int>::to_fill()}};  SNK_KEEP(lists);
     Optional<list<Int>> xs = lists.pop_or_none(1);  SNK_KEEP(xs); SNK_GC();
     if (xs != none) {
         (*xs).append(3);
@@ -325,7 +325,7 @@ void collections()
     Optional<Int> snk_u_3 = _taken_2.get_or_none(0);
             SNK_KEEP(snk_u_3); SNK_DROP(_taken_2); SNK_GC();
     Int pop_1 = od->pop("y", tuple_of<Int>{7});  SNK_KEEP(pop_1); SNK_CHECK(103);
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     str elt;  SNK_KEEP(elt);
     Iterator<str>* _iter_1 = od->snk_u_ZuZuiter_Zu();
     Iterator<str>* generator_1 = _iter_1;  SNK_KEEP(generator_1);

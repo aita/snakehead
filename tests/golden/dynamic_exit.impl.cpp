@@ -470,7 +470,7 @@ void snk_h_top()
             SNK_CHECK(71); SNK_GC_WITH(fin_1);
     py::print(fin_1);  SNK_CHECK_GC(71);
     // L72: print(list(gen(W("x"))))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     dynamic_exit::gen* gen_1 = py::make<dynamic_exit::gen>(
             py::init(py::make<W>(), py::box(str("x"))));  SNK_KEEP(gen_1); SNK_GC();
@@ -485,7 +485,7 @@ void snk_h_top()
     py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(72);
     SNK_TRY {
         // L74: print(list(gen(W(T()))))
-        list<Int> comp_2;  SNK_KEEP(comp_2);
+        list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
         Int elt_2;  SNK_KEEP(elt_2);
         dynamic_exit::gen* gen_2 = py::make<dynamic_exit::gen>(
                 py::init(py::make<W>(), py::box(py::make<T>())));  SNK_KEEP(gen_2); SNK_GC();

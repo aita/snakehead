@@ -202,7 +202,8 @@ void main()
     // L64: stores(box.Box())
     ::snk::box::Box* box_1 = py::init(py::make<::snk::box::Box>());  SNK_CHECK(64);
             SNK_ROOTS(box_1, (::snk::box::Loud*) loud_1, (str) shown_1, (str) member_1,
-                    (str) member_2, (str) member_3, (::snk::box::Box*) b, (Any) held, (Any) v);
+                    (str) member_2, (str) member_3, (::snk::box::Box*) b, (Any) tmp_1, (Any) held,
+                    (Any) v);
     dynprop::stores(box_1);  SNK_CHECK(64);
     // L65: stores(box.Loud())
     ::snk::box::Loud* loud_1 = py::init(py::make<::snk::box::Loud>());
@@ -232,22 +233,26 @@ void main()
             std::in_place_index<2>});  SNK_KEEP(member_3); SNK_CHECK(68);
     py::print(member_1, member_2, member_3);  SNK_CHECK_GC(68);
     ::snk::box::Box* b = py::init(py::make<::snk::box::Box>());  SNK_KEEP(b); SNK_CHECK(69);
-    b->anything = py::stored<Any>(b,
-            py::dyn::module_function<py::dyn::FunctionTag<&dynprop::twice>, fn<Int(Int)>>(
+    // L70: b.anything = twice
+    Any tmp_1 = py::dyn::module_function<py::dyn::FunctionTag<&dynprop::twice>, fn<Int(Int)>>(
             dynprop::twice,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"n", 0, false}};
             static constexpr py::dyn::FuncInfo info{"twice", ps, 1}; return &info; }(),
             [](const fn<Int(Int)>& f, [[maybe_unused]] const Any* a) -> Any {
              const auto a0_ = py::dyn::to_int(a[0]); if (py::raised()) return Any();
-            return py::box(f(a0_)); }));  SNK_GC();
-    b->anything = py::stored<Any>(b,
-            py::dyn::function(fn<Any(Any)>(lambda_closure_0{}),
+            return py::box(f(a0_)); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(70);
+    b->anything = py::stored<Any>(b, tmp_1);
+    // L71: b.anything = lambda x: x
+    Any tmp_2 = py::dyn::function(fn<Any(Any)>(lambda_closure_0{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"main.<locals>.<lambda>", ps, 1}; return &info;
             }(), [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
-            }));  SNK_DROP(box_1, loud_1, member_1, member_2, member_3); SNK_GC();
+            });
+            SNK_DROP(box_1, loud_1, member_1, member_2, member_3, tmp_1); SNK_CHECK(71);
+            SNK_GC_WITH(tmp_2);
+    b->anything = py::stored<Any>(b, tmp_2);
     b->anything = py::stored<Any>(b, py::box(&::snk::box::Loud::descriptor));  SNK_GC();
     b->anything = py::stored<Any>(b,
             py::box(list<Any>{py::box(std::pair<Int, str>{1, "a"}),
@@ -255,9 +260,9 @@ void main()
     Any held = b->anything;  SNK_KEEP(held); SNK_DROP(b);
     if (py::any_is_list(held)) {
         // L76: print(shown(held[1]))
-        list<Any> tmp_1 = py::unbox_list(held, nullptr);  SNK_CHECK(76); SNK_GC_WITH(tmp_1);
+        list<Any> tmp_3 = py::unbox_list(held, nullptr);  SNK_CHECK(76); SNK_GC_WITH(tmp_3);
         Any item_1{};
-        SNK_REQUIRE(tmp_1.item(1, item_1), 76);
+        SNK_REQUIRE(tmp_3.item(1, item_1), 76);
         str shown_3 = dynprop::shown(item_1);  SNK_CHECK(76);
         py::print(shown_3);  SNK_CHECK_GC(76);
     }
@@ -266,15 +271,15 @@ void main()
     if (py::any_is_tuple(v)) {
         SNK_TRY {
             // L80: print(shown(v[2]))
-            tuple_of<Any> tmp_2 = py::unbox_tuple(v, nullptr);  SNK_CHECK(80); SNK_GC_WITH(tmp_2);
+            tuple_of<Any> tmp_4 = py::unbox_tuple(v, nullptr);  SNK_CHECK(80); SNK_GC_WITH(tmp_4);
             Any item_2{};
-            SNK_REQUIRE(tmp_2.item(2, item_2), 80);
+            SNK_REQUIRE(tmp_4.item(2, item_2), 80);
             str shown_4 = dynprop::shown(item_2);  SNK_CHECK(80);
             py::print(shown_4);  SNK_CHECK_GC(80);
         } SNK_EXCEPT(IndexError, e) {
             // L82: print(e)
-            str tmp_3 = py::exception_str(e);  SNK_CHECK(82); SNK_GC_WITH(tmp_3);
-            py::print(tmp_3);  SNK_CHECK_GC(82);
+            str tmp_5 = py::exception_str(e);  SNK_CHECK(82); SNK_GC_WITH(tmp_5);
+            py::print(tmp_5);  SNK_CHECK_GC(82);
         } SNK_END_TRY
     }
             SNK_DROP(v); SNK_GC();

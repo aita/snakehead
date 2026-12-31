@@ -60,7 +60,7 @@ SNK_SMALL Int C::go(Int x, Int y)
 // L20: def go(self, x: int, y: int = 7) -> int:
 Int C::snk_h_dflt_go(Int mask, Int x, Int y)
 {
-    SNK_LIB_DEF(Int);
+    SNK_LIB_FRAME(Int);
 
     if (static_cast<std::int64_t>(mask.low_bits() & 1ULL) == 1) {
         // L20: def go(self, x: int, y: int = 7) -> int:

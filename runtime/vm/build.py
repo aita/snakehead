@@ -18,7 +18,7 @@ With --native zlib, shvm has the standard module zlib, over the C library (runti
 programs that import it run. The flags are those the library is compiled and linked with; none given:
 the system's library as the linker finds it. (`snakehead run` gives them.)
 
-On x86-64 Linux shvm has a JIT (docs/design/jit.md), whose stencils a clang compiles: --cxx, or where
+On x86-64 Linux, and on arm64 Linux and macOS, shvm has a JIT (docs/design/jit.md), whose stencils a clang compiles: --cxx, or where
 that is another compiler the clang++ on the PATH. Where there is none, shvm is built without, which is
 said once a directory. --jit: an error then; --no-jit: without (SNAKEHEAD_SHVM_JIT=1 and =0 in the
 environment do the same).
@@ -73,9 +73,11 @@ def jit_stencils(a: argparse.Namespace, vm_options: dict[str, str], out: pathlib
     """The header of the JIT's stencils, made in DIR, or None and why shvm is built without the JIT. Where
     only a clang is wanting (or one that can compile them), that is said, once for DIR."""
     machine = a.target.split("-")[0] if a.target else platform.machine()
+    machine = {"amd64": "x86_64", "arm64": "aarch64"}.get(machine, machine)
     linux = "linux" in a.target and "android" not in a.target if a.target else sys.platform == "linux"
-    if machine not in ("x86_64", "amd64") or not linux or sys.maxsize < 2 ** 32:
-        return None, "the JIT is for x86-64 Linux"
+    mac = any(x in a.target for x in ("macos", "darwin")) if a.target else sys.platform == "darwin"
+    if not (linux and machine in ("x86_64", "aarch64") or mac and machine == "aarch64") or sys.maxsize < 2 ** 32:
+        return None, "the JIT is for x86-64 Linux, and arm64 Linux and macOS"
     if a.profile != "desktop" or vm_options["image"] != "ram" or vm_options["dispatch"] != "goto" or a.uses:
         return None, "the JIT is for the desktop profile, with the image in RAM and computed goto"
     said = out / "shvm.nojit"
@@ -89,9 +91,9 @@ def jit_stencils(a: argparse.Namespace, vm_options: dict[str, str], out: pathlib
             continue
         jit = HERE / "jit"
         sources = [jit / "stencils.cpp", jit / "abi.hpp", jit / "build_stencils.py"]
-        header = out / ("jit_stencils-" + hashlib.sha1(b"".join([version.encode(), *([b"incremental"] if a.gc == "incremental" else []), *(f.read_bytes() for f in sources)])).hexdigest()[:10] + ".h")
+        header = out / ("jit_stencils-" + hashlib.sha1(b"".join([version.encode(), machine.encode(), *([b"incremental"] if a.gc == "incremental" else []), *([b"border"] if a.native_key else []), *(f.read_bytes() for f in sources)])).hexdigest()[:10] + ".h")
         if not header.exists():
-            r = subprocess.run([sys.executable, str(jit / "build_stencils.py"), "-o", str(header) + ".new", "--cxx", cxx, "--gc", a.gc], capture_output=True, text=True)
+            r = subprocess.run([sys.executable, str(jit / "build_stencils.py"), "-o", str(header) + ".new", "--cxx", cxx, "--gc", a.gc, "--machine", machine, *(["--border"] if a.native_key else [])], capture_output=True, text=True)
             if r.returncode != 0:
                 why = f"{cxx} cannot compile its stencils: " + ((r.stderr.strip().splitlines() or ["?"])[0] if a.jit is None else r.stderr)
                 continue
@@ -121,6 +123,8 @@ def put_in_place(linked: pathlib.Path, exe: pathlib.Path) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("-o", "--out", default=str(ROOT / "build" / "vm"))
+    ap.add_argument("--shared", type=pathlib.Path, default=ROOT / "build" / "vm", metavar="DIR", help="where the runtime's objects are kept that every "
+                    "shvm with a host glue or a C library is linked with (default: build/vm of the source tree)")
     ap.add_argument("--debug", action="store_true", help="-O0 -g and the runtime's debug checks")
     ap.add_argument("--sanitize", choices=["address"],
                     help="AddressSanitizer (Clang): the free blocks of the C heap and of the collector's arenas are poisoned")
@@ -140,11 +144,13 @@ def main() -> int:
     ap.add_argument("--gc-measure", action="store_true",
                     help="build the collector's measurement of what moving objects would gain (docs/design/moving_gc.md)")
     ap.add_argument("--jit", action=argparse.BooleanOptionalAction, default={"1": True, "0": False}.get(os.environ.get("SNAKEHEAD_SHVM_JIT", "")),
-                    help="the JIT (docs/design/jit.md; x86-64 Linux, the desktop profile), which is built in where it can be unless "
+                    help="the JIT (docs/design/jit.md; x86-64 Linux, arm64 Linux and macOS, the desktop profile), which is built in where it can be unless "
                     "--no-jit is given; --jit: an error where it cannot; SNAKEHEAD_VM_JIT=off turns it off in a run")
     ap.add_argument("--jit-cxx", metavar="CLANG", help="the clang that compiles the JIT's stencils (--cxx, or the clang++ on the PATH)")
     ap.add_argument("--loading", action="store_true", help="for a program that loads modules (importlib.import_module; docs/design/loading.md): "
                     "the import and the check of what it loads")
+    ap.add_argument("--native-key", metavar="FILE", help="with --loading, Linux: modules compiled to C++ too (libNAME.so, `snakehead build --lib`): the C++ unit with the key that "
+                    "they must have, which the compiler writes (compiler/ocaml/src/driver/loadable.ml)")
     ap.add_argument("--host-glue", help="a program's host glue (snakehead build --vm -X host-glue writes IMAGE.host.cpp)")
     ap.add_argument("--host-source", action="append", default=[], help="a host's C++ source or module interface")
     ap.add_argument("--include", action="append", default=[], help="an include directory of the hosts")
@@ -214,12 +220,14 @@ def main() -> int:
             a.native.append("hashlib")
     if a.gc == "incremental":   # (threading: runtime/vm/threads.inc)
         flags.append("-DSNAKEHEAD_VM_THREADS=1")
+    if a.native_key:   # (the VM with the border that a program compiled to C++ has: docs/design/vm-in-programs.md, 3)
+        flags.append("-DSNAKEHEAD_VM_BORDER=1")
     headers = newest_header()
     # the objects of each set of flags in their own directory: a changed flag rebuilds them
     # (with a host glue or a C library, the runtime's objects are shared with every such build, in build/vm, and
     # the hosts' own are this program's, in DIR)
     key = "obj-" + hashlib.sha1(" ".join([a.cxx, *flags]).encode()).hexdigest()[:10]
-    objdir = (ROOT / "build" / "vm" if a.host_glue or a.native and not a.ship else out) / key
+    objdir = (a.shared if a.host_glue or a.native and not a.ship else out) / key
     objdir.mkdir(parents=True, exist_ok=True)
     if stencils is not None:
         # their bytes: a header in the objects' directory (its time stamp a header's)
@@ -323,6 +331,9 @@ def main() -> int:
         beside = []
         if a.loading:   # (the check ends by an exception: verify.cpp)
             beside.append(ex.submit(compile_one, HERE / "verify.cpp", [f"-I{HERE}", "-fexceptions"]))
+        if a.native_key:
+            own_key = pathlib.Path(a.native_key)
+            beside += [ex.submit(compile_one, HERE / "native.cpp", [f"-I{HERE}"]), ex.submit(compile_one, own_key, [], 0.0, hostdir)]
         glue_time = pathlib.Path(a.host_glue).stat().st_mtime if a.host_glue else 0.0
         beside.append(ex.submit(compile_one, HERE / "linked.cpp", own + linked_flags, max(newest_bmi, glue_time), hostdir))
         if not a.host_main:
@@ -365,7 +376,7 @@ def main() -> int:
     elif a.ship and not windows and sys.platform != "darwin":
         libraries += ["-s", "-static-libstdc++", "-static-libgcc"]
     # (MSVC's linker writes notes on stdout, whose one line is shvm's path)
-    r = subprocess.run([a.cxx, *flags, "-o", str(linked), *[str(o) for o, _ in results], *natives, *libraries], stdout=sys.stderr)
+    r = subprocess.run([a.cxx, *flags, *(["-rdynamic"] if a.native_key else []), "-o", str(linked), *[str(o) for o, _ in results], *natives, *libraries], stdout=sys.stderr)
     if r.returncode != 0:
         return 1
     put_in_place(linked, exe)

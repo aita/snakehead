@@ -31,7 +31,7 @@ SNK_SMALL str note(str s)
 // L9: def bad() -> int:
 Int bad()
 {
-    SNK_DEF("bad", 9, Int);
+    SNK_DEF_LEAF("bad", 9, Int);
 
     int_text_order::log.append("bad");
     // L11: raise KeyError("k")
@@ -117,7 +117,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    int_text_order::log = py::stored_global<list<str>>(list<str>());  SNK_GC();
+    int_text_order::log = py::stored_global<list<str>>(list<str>::to_fill());
 
     {
         auto&& held =

@@ -123,7 +123,7 @@ void main()
     SNK_DEF("main", 43, void);
 
     set<str> kinds;
-    list<Int> wrong;
+    list<Int> wrong = list<Int>::to_fill();
             SNK_ROOTS(kinds, wrong, (set<str>) known, (list<::snk::threading::Thread*>) comp,
                     (fn<void()>) _call2_1, (list<::snk::threading::Thread*>) readers,
                     (fn<void()>) _call1_1, (::snk::threading::Thread*) writer,
@@ -133,7 +133,8 @@ void main()
             {"'NoneType' object has no attribute 'n'", "'NoneType' object has no attribute 'twice'",
             "'NoneType' object has no attribute 'n' and no __dict__ for setting new attributes"});
             SNK_KEEP(known); SNK_GC();
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp);
     for (std::int64_t ZuZu49_14 = 0; ZuZu49_14 < 2; ) {  SNK_GC_POLL(49);
         const std::int64_t ZuZu49_14_end_1 = py::range_block_end(ZuZu49_14, 2, 1);
         for (; ZuZu49_14 < ZuZu49_14_end_1; ZuZu49_14++) {  SNK_GC();

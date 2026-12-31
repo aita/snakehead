@@ -130,13 +130,13 @@ void main()
     py::print(count_items_1, shadowed_1, snk_u_2, lazy_root_1, snk_u_3, nested_1);
             SNK_CHECK_GC(58);
     // L59: print([tools * 2 for tools in range(3)], [measures for measures in "ab"])
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t tools = 0; tools < 3; tools++) {  SNK_GC();
         comp.append(py::small(tools * 2));
     }
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     {
-        auto held = str("ab").chars();  SNK_GC_WITH(held);
+        auto held = str("ab").each_char();  SNK_GC_WITH(held);
         for (str measures : held) {  SNK_GC_WITH(held, measures); SNK_POLL(59);
             comp_2.append(measures);
         }

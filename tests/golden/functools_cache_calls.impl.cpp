@@ -521,7 +521,7 @@ void main()
             py::line_arg(cached_pick_1),
             py::line_arg(cached_pick_2),
             py::line_arg(cached_pick_3));
-            SNK_DROP(cached_pick_1, cached_pick_2, cached_pick_3); SNK_CHECK_GC(53);
+            SNK_DROP(cached_pick_1, cached_pick_2, cached_pick_3); SNK_CHECK_GC(50);
     // L55: print(again(3), again(3), again.cache_info())
     Int cached_again_1 = functools_cache_calls::snk_h_cached_again(2, 3);
             SNK_KEEP(cached_again_1); SNK_CHECK(55);

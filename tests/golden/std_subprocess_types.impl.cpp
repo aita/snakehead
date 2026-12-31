@@ -225,7 +225,8 @@ void main()
     Int end_1 = tool->end();  SNK_KEEP(end_1); SNK_CHECK(54);
     py::print(ask_1, ask_2, end_1);  SNK_CHECK_GC(54);
     // L55: print(sizes([subprocess.run(["echo", "x" * n], stdout=PIPE) for n in range(3)]))
-    list<::snk::subprocess::CompletedProcess<bytes>*> comp;  SNK_KEEP(comp);
+    list<::snk::subprocess::CompletedProcess<bytes>*> comp =
+            list<::snk::subprocess::CompletedProcess<bytes>*>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t n = 0; n < 3; ) {  SNK_GC_POLL(55);
         const std::int64_t n_end_1 = py::range_block_end(n, 3, 1);
         for (; n < n_end_1; n++) {  SNK_GC();

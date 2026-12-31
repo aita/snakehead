@@ -515,7 +515,7 @@ void generators()
     }
             SNK_KEEP(counted73_16); SNK_CHECK(73);
     // L77: print(list(zip("abc", counter(0))), list(evens(7)), sum(evens(10)))
-    list<std::pair<str, Int>> comp;  SNK_KEEP(comp);
+    list<std::pair<str, Int>> comp = list<std::pair<str, Int>>::to_fill();  SNK_KEEP(comp);
     std::pair<str, Int> elt;  SNK_KEEP(elt);
     Iterator<str>* snk_u = py::iter_list(str("abc").chars());  SNK_KEEP(snk_u); SNK_GC();
     Iterator<Int>* snk_u_1 = py::make<dynamic_cpp_functions::counter>(0);  SNK_KEEP(snk_u_1);
@@ -529,7 +529,7 @@ void generators()
     } SNK_FINALLY {
         py::close_generator(generator_2);  SNK_GC();
     } SNK_END_GUARD  SNK_CHECK(77);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     Int elt_2;  SNK_KEEP(elt_2);
     dynamic_cpp_functions::evens* evens_1 = py::make<dynamic_cpp_functions::evens>(7);
             SNK_KEEP(evens_1);
@@ -548,7 +548,7 @@ void generators()
     py::print(comp, comp_2, sum_of_comp);  SNK_CHECK_GC(77);
     Iterator<Int>* g = py::make<dynamic_cpp_functions::evens>(5);  SNK_KEEP(g);
     Iterator<Int>* unpacked79_4 = g;  SNK_KEEP(unpacked79_4);
-    list<Int> items79_4;  SNK_KEEP(items79_4);
+    list<Int> items79_4 = list<Int>::to_fill();  SNK_KEEP(items79_4);
     Int part_item;  SNK_KEEP(part_item);
     // L79: a, b, c3 = g
     Iterator<Int>* generator_3 = unpacked79_4;  SNK_KEEP(generator_3);
@@ -577,7 +577,7 @@ void generators()
     SNK_TRY {
         Iterator<Int>* unpacked82_8 = py::make<dynamic_cpp_functions::evens>(8);
                 SNK_KEEP(unpacked82_8);
-        list<Int> items82_8;  SNK_KEEP(items82_8);
+        list<Int> items82_8 = list<Int>::to_fill();  SNK_KEEP(items82_8);
         Int part_item_2;  SNK_KEEP(part_item_2);
         // L82: x, y = evens(8)
         Iterator<Int>* generator_4 = unpacked82_8;  SNK_KEEP(generator_4);
@@ -623,7 +623,7 @@ void generators()
             SNK_DROP(it, comp, comp_2, elt, items79_4, unpacked79_4, snk_u, snk_u_1);
             SNK_DROP(tmp_5); SNK_CHECK_GC(88);
     py::print_in_turn(held88, held88_2, held88_3);  SNK_DROP(held88_3); SNK_CHECK_GC(88);
-    list<Int> seen;  SNK_KEEP(seen);
+    list<Int> seen = list<Int>::to_fill();  SNK_KEEP(seen);
     dynamic_cpp_functions::counter* counter_1 = py::make<dynamic_cpp_functions::counter>(1);
             SNK_KEEP(counter_1);
     while (counter_1->snk_h_next(v)) {  SNK_KEEP(v); SNK_GC_POLL(90);

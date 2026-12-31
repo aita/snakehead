@@ -108,7 +108,7 @@ list<Int> down(Int a, Int b)
 {
     SNK_DEF("down", 19, list<Int>);
 
-    list<Int> out_;
+    list<Int> out_ = list<Int>::to_fill();
     Int i_from_1 = a;
     Int i_to_1 = b;
     py::RangeLoop<false> i_range_1 = py::RangeLoop<false>(i_from_1, i_to_1, -2);
@@ -226,7 +226,7 @@ void main()
     Int nested_2 = int_range_edge::nested(2, 10);  SNK_CHECK(50);
     py::print(nested_1, nested_2);  SNK_CHECK_GC(50);
     // L51: print(list(gen(edge - 2, edge + 2)), list(gen(1, 3)))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     int_range_edge::gen* gen_1 = py::make<int_range_edge::gen>(edge - 2, edge + 2);
             SNK_KEEP(gen_1);
@@ -234,7 +234,7 @@ void main()
         comp.append(elt);
     }
             SNK_KEEP(elt); SNK_DROP(gen_1); SNK_CHECK(51);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     Int elt_2;  SNK_KEEP(elt_2);
     int_range_edge::gen* gen_2 = py::make<int_range_edge::gen>(1, 3);  SNK_KEEP(gen_2);
     while (gen_2->snk_h_next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(51);

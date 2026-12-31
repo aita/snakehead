@@ -201,7 +201,7 @@ bool Globber_Zurecursive::snk_h_step(str& out)
     case 0:
         every = joined == "**";
         dir_only = at < py::len(parts);
-        snk_h_comp_70_19 = list<::snk::snakehead_pattern::Segment*>();  SNK_GC();
+        snk_h_comp_70_19 = list<::snk::snakehead_pattern::Segment*>::to_fill();
         // L70: [Segment(p, self.fold, True) for p in joined.split(self.sep)]
         tmp_1 = joined.split(self->sep);  SNK_GC(); SNK_LEAVE_PASS();
         snk_h_v_p_70_19_seq_1 = tmp_1;
@@ -476,7 +476,7 @@ list<::snk::os::DirEntry*> _entries(str path)
                     (::snk::os::ScandirIterator_Zusnk_iterate*) ScandirIterator_snk_iterate_1);
     SNK_TRY {
         // L97: return list(os.scandir(path))
-        list<::snk::os::DirEntry*> comp;  SNK_KEEP(comp);
+        list<::snk::os::DirEntry*> comp = list<::snk::os::DirEntry*>::to_fill();  SNK_KEEP(comp);
         ::snk::os::DirEntry* elt = nullptr;
         ::snk::os::ScandirIterator* scandir_1 =
                 ::snk::os::scandir(
@@ -491,7 +491,7 @@ list<::snk::os::DirEntry*> _entries(str path)
                 SNK_CHECK(97);
         result = comp;
     } SNK_EXCEPT(OSError) {
-        result = list<::snk::os::DirEntry*>();
+        result = list<::snk::os::DirEntry*>::to_fill();
     } SNK_END_TRY
     return result;
 }

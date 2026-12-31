@@ -18,7 +18,7 @@ namespace snk::with_narrowing_kept {
 
 namespace py = snakehead;
 using py::Exception, py::Generator, py::Int, py::Optional, py::ValueError, py::list, py::none,
-        py::str, py::tuple_of;
+        py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "with_narrowing_kept.py";
@@ -28,7 +28,7 @@ SNK_SMALL void DB::init_()
 {
     SNK_DEF("__init__", 14, void);
 
-    this->log = py::stored<list<str>>(this, list<str>());  SNK_GC_WITH(this);
+    this->log = py::stored<list<str>>(this, list<str>::to_fill());
 }
 
 }  // namespace snk::with_narrowing_kept
@@ -142,17 +142,11 @@ str f(std::variant<Int, str> x)
 {
     SNK_DEF("f", 5, str);
 
-    if (x.index() == 0) {  SNK_ROOTS(x, (py::stack<::snk::contextlib::suppress>) suppress_obj);
-        py::stack<::snk::contextlib::suppress> suppress_obj;  SNK_KEEP(suppress_obj);
-        {
-            auto&& held = py::init(suppress_obj.make(),
-                    tuple_of<const py::Descriptor*>{&ValueError::descriptor});  SNK_GC();
-            py::with_(held, [&](void) {
-                x = std::variant<Int, str>{std::in_place_index<0>, *std::get_if<0>(&x) + 1};
-                        SNK_KEEP(x);
-            });
-        }
-                py::expect_none_left(); SNK_GC();
+    if (x.index() == 0) {
+        SNK_TRY {
+            x = std::variant<Int, str>{std::in_place_index<0>, *std::get_if<0>(&x) + 1};
+        } SNK_EXCEPT(ValueError) {
+        } SNK_END_GUARD  SNK_ROOTS(x); py::expect_none_left(); SNK_GC();
         // L9: return str(x + 1)
         str tmp_1 = py::to_str(*std::get_if<0>(&x) + 1);  SNK_CHECK(9); SNK_GC_WITH(tmp_1);
         return tmp_1;

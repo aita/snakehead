@@ -1,66 +1,72 @@
 snakehead-sourcemap 1
 file flow_function_fields.cppm flow_function_fields.py
-32 7 class Record:
-45 12 class Task:
-66 26 def add(record, step):
-73 30 def double(record, step):
-83 39 def each(xs, f):
-87 40 out = []
-88 41 for x in xs:
-89 42 out.append(f(x))
-91 43 return out
-f 84 92 39 each
-95 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
+33 7 class Record:
+46 12 class Task:
+67 26 def add(record, step):
+74 30 def double(record, step):
+85 39 def each(xs, f):
+89 40 out = []
+91 41 for x in xs:
+93 42 out.append(f(x))
+96 43 return out
+f 86 97 39 each
+99 39 def each(xs, f):
+103 40 out = []
+105 41 for x in xs:
+107 42 out.append(f(x))
+110 43 return out
+f 100 111 39 each
+114 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
 file flow_function_fields.impl.cpp flow_function_fields.py
-27 8 def __init__(self):
-29 9 self.count = 0
-33 13 def __init__(self, link, record, fn):
-35 14 self.link = link
-36 15 self.record = record
-37 16 self.fn = fn
-41 18 def run(self, step):
-46 19 return self.fn(self.record, step)
-f 42 50 18 run
-53 21 def fn_of(self):
-55 22 return self.fn
-58 26 def add(record, step):
-66 27 record.count = record.count + step
-71 28 return record.count
-f 59 75 26 add
-77 30 def double(record, step):
-86 31 record.count = record.count * 2 + step
-93 32 return record.count
-f 78 97 30 double
-100 25 def chain():
-104 26 def add(record, step):
-110 30 def double(record, step):
-114 34 t = Task(None, Record(), add)
-g 119
-120 34 t = Task(None, Record(), add)
-123 35 t = Task(t, Record(), double)
-g 130
-131 35 t = Task(t, Record(), double)
-135 36 return t
-f 101 136 25 chain
-138 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
-149 46 def main():
-159 47 t = chain()
-164 48 total = 0
-165 49 while t is not None:
-166 50 for i in range(3):
-168 51 total += t.run(i + 1)
-176 52 print(t.record.count, t.fn_of() is t.fn)
-187 53 t = t.link
-193 54 print(total)
-195 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
-f 150 203 46 main
-206 58 main()
-f 207 211 1 <module>
-g 272
-273 58 main()
-g 298
-299 58 main()
-g 303
-304 58 main()
-g 307
-308 58 main()
+28 8 def __init__(self):
+30 9 self.count = 0
+34 13 def __init__(self, link, record, fn):
+36 14 self.link = link
+37 15 self.record = record
+38 16 self.fn = fn
+42 18 def run(self, step):
+47 19 return self.fn(self.record, step)
+f 43 51 18 run
+54 21 def fn_of(self):
+56 22 return self.fn
+59 26 def add(record, step):
+67 27 record.count = record.count + step
+72 28 return record.count
+f 60 76 26 add
+78 30 def double(record, step):
+87 31 record.count = record.count * 2 + step
+94 32 return record.count
+f 79 98 30 double
+101 25 def chain():
+105 26 def add(record, step):
+111 30 def double(record, step):
+115 34 t = Task(None, Record(), add)
+g 120
+121 34 t = Task(None, Record(), add)
+124 35 t = Task(t, Record(), double)
+g 131
+132 35 t = Task(t, Record(), double)
+136 36 return t
+f 102 137 25 chain
+139 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
+150 46 def main():
+160 47 t = chain()
+165 48 total = 0
+166 49 while t is not None:
+167 50 for i in range(3):
+169 51 total += t.run(i + 1)
+177 52 print(t.record.count, t.fn_of() is t.fn)
+188 53 t = t.link
+194 54 print(total)
+196 55 print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
+f 151 206 46 main
+209 58 main()
+f 210 214 1 <module>
+g 275
+276 58 main()
+g 301
+302 58 main()
+g 306
+307 58 main()
+g 310
+311 58 main()

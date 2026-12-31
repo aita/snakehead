@@ -154,7 +154,7 @@ void snk_h_top()
     }
             SNK_CHECK(21);
     // L24: print(list(k.kept))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     SNK_REQUIRE(py::not_none_or(dynamic_generator_kept::k->kept,
             "'NoneType' object is not iterable"), 24);  SNK_GC();
@@ -180,7 +180,7 @@ void snk_h_top()
         }
     }
             SNK_KEEP(x); SNK_CHECK(26);
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
     Int elt_2;  SNK_KEEP(elt_2);
     SNK_REQUIRE(py::not_none_or(dynamic_generator_kept::k->kept,
             "'NoneType' object is not iterable"), 26);  SNK_GC();
@@ -220,7 +220,7 @@ void snk_h_top()
     }
             SNK_DROP(generator_5); SNK_CHECK(28);
     // L31: print(list(k.kept))
-    list<Int> comp_4;  SNK_KEEP(comp_4);
+    list<Int> comp_4 = list<Int>::to_fill();  SNK_KEEP(comp_4);
     Int elt_3;  SNK_KEEP(elt_3);
     SNK_REQUIRE(py::not_none_or(dynamic_generator_kept::k->kept,
             "'NoneType' object is not iterable"), 31);  SNK_GC();
@@ -260,7 +260,7 @@ void snk_h_top()
     }
             SNK_KEEP(counted33_12); SNK_DROP(generator_7); SNK_CHECK(33);
     // L36: print(list(k.kept))
-    list<Int> comp_5;  SNK_KEEP(comp_5);
+    list<Int> comp_5 = list<Int>::to_fill();  SNK_KEEP(comp_5);
     Int elt_4;  SNK_KEEP(elt_4);
     SNK_REQUIRE(py::not_none_or(dynamic_generator_kept::k->kept,
             "'NoneType' object is not iterable"), 36);  SNK_GC();
@@ -294,7 +294,7 @@ void snk_h_top()
     }
             SNK_DROP(generator_9, item38_4); SNK_CHECK(38);
     // L40: print(list(k.kept))
-    list<Int> comp_6;  SNK_KEEP(comp_6);
+    list<Int> comp_6 = list<Int>::to_fill();  SNK_KEEP(comp_6);
     Int elt_5;  SNK_KEEP(elt_5);
     SNK_REQUIRE(py::not_none_or(dynamic_generator_kept::k->kept,
             "'NoneType' object is not iterable"), 40);  SNK_GC();

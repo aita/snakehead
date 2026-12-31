@@ -45,7 +45,7 @@ void main()
     Int snk_u_3 = std::get<1>(monthrange_1);
     py::print(snk_u, snk_u_1, snk_u_2, snk_u_3);  SNK_CHECK_GC(13);
     // L14: print([int(calendar.weekday(2024, m, 1)) for m in range(1, 13)])
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t m = 1; m < 13; ) {  SNK_GC_POLL(14);
         const std::int64_t m_end_1 = py::range_block_end(m, 13, 1);
         for (; m < m_end_1; m++) {  SNK_GC();
@@ -80,7 +80,7 @@ void main()
     //         calendar.Calendar(3).iterweekdays()])
     list<Any> monthcalendar_1 = ::snk::calendar::monthcalendar(2024, 2);  SNK_CHECK(20);
     Int snk_u_4 = py::len(monthcalendar_1);  SNK_KEEP(snk_u_4);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     Int d;  SNK_KEEP(d);
     ::snk::calendar::Calendar_iterweekdays* Calendar_iterweekdays_1 =
             py::make<::snk::calendar::Calendar_iterweekdays>(

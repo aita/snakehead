@@ -45,7 +45,7 @@ Any kinds(Int x)
     Any tmp_4 = py::box(tmp_3);  SNK_KEEP(tmp_4); SNK_GC();
     py::list<Any> comp = py::list<Any>::to_fill();  SNK_KEEP(comp);
     {
-        auto&& held = py::str("12").chars();  SNK_KEEP(held); SNK_GC();
+        auto&& held = py::str("12").each_char();  SNK_KEEP(held); SNK_GC();
         for (py::str y : held) {  SNK_KEEP(y); SNK_GC_POLL(10);
             Any tmp_5 = py::dyn::call(dynamic_built_ins_rebound::int_, {py::box(y)});
                     SNK_CHECK(10);

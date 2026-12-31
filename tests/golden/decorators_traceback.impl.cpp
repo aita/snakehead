@@ -77,7 +77,7 @@ namespace snk::decorators_traceback {
 // L26: @guard def root(x: int) -> int:
 Int _decorated_root(Int x)
 {
-    SNK_DEF("root", 26, Int);
+    SNK_DEF_LEAF("root", 26, Int);
 
     if (x > 100) {
         // L29: raise KeyError(x)

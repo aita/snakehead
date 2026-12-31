@@ -78,10 +78,10 @@ void main()
     }
     ::snk::threading::Event* start = py::init_rooted(py::make<::snk::threading::Event>());
             SNK_KEEP(start);
-    list<list<Int>> comp;
+    list<list<Int>> comp = list<list<Int>>::to_fill();
     py::ListNote comp_own_1 = comp.look();
     for (std::int64_t ZuZu39_28 = 0; ZuZu39_28 < 4; ZuZu39_28++) {  SNK_GC_WITH(comp);
-        comp.append(list<Int>(), py::Asked{comp_own_1});
+        comp.append(list<Int>::to_fill(), py::Asked{comp_own_1});
     }
     list<list<Int>> outs = comp;  SNK_KEEP(outs);
     list<::snk::threading::Thread*> comp_2 =

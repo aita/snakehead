@@ -151,7 +151,7 @@ Any deep(Any o, Any f)
         Any comp_2 = py::dyn::empty_dict();  SNK_KEEP(comp_2); SNK_CHECK(17);
         Any item17_63;  SNK_KEEP(item17_63);
         Any tmp_2 = py::dyn::callmethod(site_items_1, o, {});  SNK_CHECK(17);
-        py::dyn::Loop loop_2 = py::dyn::loop(tmp_2);  SNK_KEEP(loop_2); SNK_CHECK_GC(17);
+        py::dyn::Loop loop_2 = py::dyn::loop_apart(tmp_2);  SNK_KEEP(loop_2); SNK_CHECK_GC(17);
         while (loop_2.next(item17_63)) {  SNK_KEEP(item17_63); SNK_GC_POLL(17);
             auto held = py::dyn::as_pair(py::dyn::unpacked(item17_63, 2));  SNK_KEEP(held);
             auto& [k, v_2] = held;  SNK_CHECK(17);

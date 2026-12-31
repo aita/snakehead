@@ -51,7 +51,7 @@ template <class T> Int count(list<T> x, Int y)
             std::variant<Int, str>{std::in_place_index<0>, 2},
             std::variant<Int, str>{std::in_place_index<1>, "b"},
             std::variant<Int, str>{std::in_place_index<1>, "c"}};
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     for (std::variant<Int, str> y_2 : mixed) {  SNK_POLL(13);
         if (y_2.index() == 1) {  SNK_GC_WITH(x, y, mixed, comp);
             comp.append(1);
@@ -130,7 +130,7 @@ template <class T> Int snk_h_ov1_count(dict<str, T> x, Int y)
             std::variant<Int, str>{std::in_place_index<0>, 2},
             std::variant<Int, str>{std::in_place_index<1>, "b"},
             std::variant<Int, str>{std::in_place_index<1>, "c"}};
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     for (std::variant<Int, str> y_2 : mixed) {  SNK_POLL(13);
         if (y_2.index() == 1) {  SNK_GC_WITH(x, y, mixed, comp);
             comp.append(1);

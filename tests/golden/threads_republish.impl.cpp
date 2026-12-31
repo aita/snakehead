@@ -42,7 +42,7 @@ SNK_SMALL void Node::init_(Int n, Point* at)
     py::store(this, this->n, py::stored<Int>(this, n));
     py::store(this, this->at, at);
     py::store(this, this->next, nullptr);
-    py::store(this, this->names, py::stored<list<str>>(this, list<str>()));  SNK_GC_WITH(this);
+    py::store(this, this->names, py::stored<list<str>>(this, list<str>::to_fill()));
 }
 
 // L22: def __init__(self) -> None:
@@ -50,10 +50,10 @@ SNK_SMALL void Data::init_()
 {
     SNK_DEF("__init__", 22, void);
 
-    py::store(this, this->nodes, py::stored<list<Node*>>(this, list<Node*>()));  SNK_GC_WITH(this);
-    py::store(this, this->maybe, py::stored<list<Node*>>(this, list<Node*>()));  SNK_GC_WITH(this);
-    py::store(this, this->groups, py::stored<list<list<Node*>>>(this, list<list<Node*>>()));
-            SNK_GC_WITH(this);
+    py::store(this, this->nodes, py::stored<list<Node*>>(this, list<Node*>::to_fill()));
+    py::store(this, this->maybe, py::stored<list<Node*>>(this, list<Node*>::to_fill()));
+    py::store(this, this->groups, py::stored<list<list<Node*>>>(this,
+            list<list<Node*>>::to_fill()));
     py::store(this, this->round, 0);
 }
 
@@ -204,7 +204,7 @@ void renew(Data* d, Int rounds)
                         (Node*) new_node_3, (Node*) item_1);
         for (; r_range_1.next(r_big_1); ) {
                     SNK_KEEP(r_big_1); SNK_KEEP_MOVED(r_range_1); SNK_GC_POLL(64);
-            list<Node*> kept;  SNK_KEEP(kept);
+            list<Node*> kept = list<Node*>::to_fill();  SNK_KEEP(kept);
             std::int64_t count66_23 = 0;
             py::ListNote kept_own_2 = kept.look();
             {
@@ -231,7 +231,7 @@ void renew(Data* d, Int rounds)
                 }
             }
             py::store(d, d->nodes, py::stored<list<Node*>>(d, kept));
-            list<Node*> comp;  SNK_KEEP(comp);
+            list<Node*> comp = list<Node*>::to_fill();  SNK_KEEP(comp);
             std::int64_t count73_94 = 0;
             for (Node* counted73_94 : kept) {  SNK_KEEP(counted73_94); SNK_GC_POLL(73);
                 auto held_3 = std::pair<Int, Node*>{count73_94, counted73_94};  SNK_KEEP(held_3);
@@ -255,7 +255,7 @@ void renew(Data* d, Int rounds)
                 comp.append(value_1);
             }
             py::store(d, d->maybe, py::stored<list<Node*>>(d, comp));  SNK_DROP(comp);
-            list<list<Node*>> comp_2;
+            list<list<Node*>> comp_2 = list<list<Node*>>::to_fill();
             py::ListNote comp_own_2 = comp_2.look();
             for (std::int64_t i_3 = 0; i_3 < 4; i_3++) {  SNK_GC_WITH(comp_2);
                 // L74: [kept[i::4] for i in range(4)]
@@ -283,7 +283,7 @@ void renew(Data* d, Int rounds)
         for (std::int64_t r = r_a_1; r < r_b_1; ) {  SNK_GC_POLL(64);
             const std::int64_t r_end_1 = py::range_block_end(r, r_b_1, 1);
             for (; r < r_end_1; r++) {  SNK_GC();
-                list<Node*> kept;  SNK_KEEP(kept);
+                list<Node*> kept = list<Node*>::to_fill();  SNK_KEEP(kept);
                 std::int64_t count66_23 = 0;
                 py::ListNote kept_own_1 = kept.look();
                 {
@@ -298,7 +298,7 @@ void renew(Data* d, Int rounds)
                         }
                     }
                 }
-                std::int64_t at = (Int(r) % 7).value();
+                std::int64_t at = py::mod64(r, 7);
                 for (std::int64_t k = 0; k < 12; ) {  SNK_GC_POLL(70);
                     const std::int64_t k_end_1 = py::range_block_end(k, 12, 1);
                     for (; k < k_end_1; k++) {  SNK_GC();
@@ -310,7 +310,7 @@ void renew(Data* d, Int rounds)
                     }
                 }
                 py::store(d, d->nodes, py::stored<list<Node*>>(d, kept));
-                list<Node*> comp;  SNK_KEEP(comp);
+                list<Node*> comp = list<Node*>::to_fill();  SNK_KEEP(comp);
                 std::int64_t count73_94 = 0;
                 for (Node* counted73_94 : kept) {  SNK_KEEP(counted73_94); SNK_GC_POLL(73);
                     auto held_6 = std::pair<Int, Node*>{count73_94, counted73_94};
@@ -335,7 +335,7 @@ void renew(Data* d, Int rounds)
                     comp.append(value_3);
                 }
                 py::store(d, d->maybe, py::stored<list<Node*>>(d, comp));  SNK_DROP(comp);
-                list<list<Node*>> comp_2;
+                list<list<Node*>> comp_2 = list<list<Node*>>::to_fill();
                 py::ListNote comp_own_1 = comp_2.look();
                 for (std::int64_t i_3 = 0; i_3 < 4; i_3++) {  SNK_GC_WITH(comp_2);
                     // L74: [kept[i::4] for i in range(4)]
@@ -372,8 +372,7 @@ void snk_h_top()
     // L29: DATA = Data()
     Data* data_1 = py::init_rooted(py::make<Data>());  SNK_CHECK(29);
     py::store_global(threads_republish::DATA, py::stored_global<Data*>(data_1));  SNK_CHECK(29);
-    py::store_global(threads_republish::WRONG, py::stored_global<list<str>>(list<str>()));
-            SNK_GC();
+    py::store_global(threads_republish::WRONG, py::stored_global<list<str>>(list<str>::to_fill()));
     py::store_global(threads_republish::STOP,
             py::stored_global<::snk::threading::Event*>(
             py::init_rooted(py::make<::snk::threading::Event>())));

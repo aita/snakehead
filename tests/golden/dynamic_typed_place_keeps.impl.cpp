@@ -124,7 +124,7 @@ void main()
 {
     SNK_DEF("main", 51, void);
 
-    list<N*> got;
+    list<N*> got = list<N*>::to_fill();
     Int total = 0;  SNK_ROOTS(got, total, (Int) handed_1);
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_POLL(54);
         const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
@@ -163,7 +163,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_typed_place_keeps::KEPT = py::stored_global<list<N*>>(list<N*>());  SNK_GC();
+    dynamic_typed_place_keeps::KEPT = py::stored_global<list<N*>>(list<N*>::to_fill());
 
     dynamic_typed_place_keeps::main();  SNK_CHECK(61);
 }

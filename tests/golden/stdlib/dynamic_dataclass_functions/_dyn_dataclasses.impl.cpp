@@ -405,7 +405,7 @@ Any _asdict_inner(Any obj, Any dict_factory)
             // L78: for k, v in obj.items():
             //          result[_asdict_inner(k, dict_factory)] = _asdict_inner(v, dict_factory)
             Any tmp_22 = py::dyn::callmethod(site_items_1, obj, {});  SNK_CHECK(78);
-            py::dyn::Loop loop_6 = py::dyn::loop(tmp_22);  SNK_KEEP(loop_6); SNK_CHECK_GC(78);
+            py::dyn::Loop loop_6 = py::dyn::loop_apart(tmp_22);  SNK_KEEP(loop_6); SNK_CHECK_GC(78);
             while (loop_6.next(item78_16)) {  SNK_KEEP(item78_16); SNK_GC_POLL(78);
                 auto held = py::dyn::as_pair(py::dyn::unpacked(item78_16, 2));
                 auto& [_dyn_k_78_12, _dyn_v_78_12] = held;  SNK_CHECK(78);
@@ -434,7 +434,7 @@ Any _asdict_inner(Any obj, Any dict_factory)
             Any comp_6 = py::dyn::empty_dict();  SNK_KEEP(comp_6); SNK_CHECK(82);
             Any item82_87;  SNK_KEEP(item82_87);
             Any tmp_24 = py::dyn::callmethod(site_items_2, obj, {});  SNK_CHECK(82);
-            py::dyn::Loop loop_7 = py::dyn::loop(tmp_24);  SNK_KEEP(loop_7); SNK_CHECK_GC(82);
+            py::dyn::Loop loop_7 = py::dyn::loop_apart(tmp_24);  SNK_KEEP(loop_7); SNK_CHECK_GC(82);
             while (loop_7.next(item82_87)) {  SNK_KEEP(item82_87); SNK_GC_POLL(82);
                 auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item82_87, 2));  SNK_KEEP(held_2);
                 auto& [k_2, v_5] = held_2;  SNK_CHECK(82);
@@ -454,7 +454,7 @@ Any _asdict_inner(Any obj, Any dict_factory)
         list<Any> comp_7 = list<Any>::to_fill();  SNK_KEEP(comp_7);
         Any item84_95;  SNK_KEEP(item84_95);
         Any tmp_26 = py::dyn::callmethod(site_items_3, obj, {});  SNK_CHECK(84);
-        py::dyn::Loop loop_8 = py::dyn::loop(tmp_26);  SNK_KEEP(loop_8); SNK_CHECK_GC(84);
+        py::dyn::Loop loop_8 = py::dyn::loop_apart(tmp_26);  SNK_KEEP(loop_8); SNK_CHECK_GC(84);
         while (loop_8.next(item84_95)) {  SNK_KEEP(item84_95); SNK_GC_POLL(84);
             auto held_3 = py::dyn::as_pair(py::dyn::unpacked(item84_95, 2));  SNK_KEEP(held_3);
             auto& [k_3, v_6] = held_3;  SNK_CHECK(84);
@@ -685,7 +685,8 @@ Any _astuple_inner(Any obj, Any tuple_factory)
             // L117: for k, v in obj.items():
             //           result[_astuple_inner(k, tuple_factory)] = _astuple_inner(v, tuple_factory)
             Any tmp_18 = py::dyn::callmethod(site_items_1, obj, {});  SNK_CHECK(117);
-            py::dyn::Loop loop_5 = py::dyn::loop(tmp_18);  SNK_KEEP(loop_5); SNK_CHECK_GC(117);
+            py::dyn::Loop loop_5 = py::dyn::loop_apart(tmp_18);
+                    SNK_KEEP(loop_5); SNK_CHECK_GC(117);
             while (loop_5.next(item117_16)) {  SNK_KEEP(item117_16); SNK_GC_POLL(117);
                 auto held = py::dyn::as_pair(py::dyn::unpacked(item117_16, 2));
                 auto& [_dyn_k_117_12, _dyn_v_117_12] = held;  SNK_CHECK(117);
@@ -714,7 +715,8 @@ Any _astuple_inner(Any obj, Any tuple_factory)
             Any comp_5 = py::dyn::empty_dict();  SNK_KEEP(comp_5); SNK_CHECK(121);
             Any item121_91;  SNK_KEEP(item121_91);
             Any tmp_20 = py::dyn::callmethod(site_items_2, obj, {});  SNK_CHECK(121);
-            py::dyn::Loop loop_6 = py::dyn::loop(tmp_20);  SNK_KEEP(loop_6); SNK_CHECK_GC(121);
+            py::dyn::Loop loop_6 = py::dyn::loop_apart(tmp_20);
+                    SNK_KEEP(loop_6); SNK_CHECK_GC(121);
             while (loop_6.next(item121_91)) {  SNK_KEEP(item121_91); SNK_GC_POLL(121);
                 auto held_2 = py::dyn::as_pair(py::dyn::unpacked(item121_91, 2));  SNK_KEEP(held_2);
                 auto& [k_2, v_5] = held_2;  SNK_CHECK(121);
@@ -734,7 +736,7 @@ Any _astuple_inner(Any obj, Any tuple_factory)
         list<Any> comp_6 = list<Any>::to_fill();  SNK_KEEP(comp_6);
         Any item123_99;  SNK_KEEP(item123_99);
         Any tmp_22 = py::dyn::callmethod(site_items_3, obj, {});  SNK_CHECK(123);
-        py::dyn::Loop loop_7 = py::dyn::loop(tmp_22);  SNK_KEEP(loop_7); SNK_CHECK_GC(123);
+        py::dyn::Loop loop_7 = py::dyn::loop_apart(tmp_22);  SNK_KEEP(loop_7); SNK_CHECK_GC(123);
         while (loop_7.next(item123_99)) {  SNK_KEEP(item123_99); SNK_GC_POLL(123);
             auto held_3 = py::dyn::as_pair(py::dyn::unpacked(item123_99, 2));  SNK_KEEP(held_3);
             auto& [k_3, v_6] = held_3;  SNK_CHECK(123);

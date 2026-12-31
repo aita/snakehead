@@ -372,21 +372,21 @@ g 1475
 1476 115 _AS_INT = 0  # its __index__()
 file dynamic_struct_early.cppm dynamic_struct_early.py
 file dynamic_struct_early.impl.cpp dynamic_struct_early.py
-29 9 def field():
-35 10 return struct.Struct(LAST).unpack_from(D)
-f 30 45 9 field
-48 13 def tried(f):
-53 14 try:
-55 15 return f()
-l 54 57
-59 17 return str(e)
-l 58 61
-62 14 try:
-f 49 63 13 tried
-66 4 import struct
-72 6 D = b"\x01\x00"
-75 20 print(tried(field))
-77 21 LAST = "<h"
-80 22 print(tried(field))
-f 67 82 1 <module>
-86 4 import struct
+30 9 def field():
+37 10 return struct.Struct(LAST).unpack_from(D)
+f 31 51 9 field
+54 13 def tried(f):
+60 14 try:
+62 15 return f()
+l 61 65
+68 17 return str(e)
+l 66 71
+72 14 try:
+f 55 75 13 tried
+78 4 import struct
+84 6 D = b"\x01\x00"
+87 20 print(tried(field))
+89 21 LAST = "<h"
+92 22 print(tried(field))
+f 79 94 1 <module>
+98 4 import struct

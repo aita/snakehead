@@ -1,0 +1,8 @@
+mixed: noraise; may allocate: line 7 allocates a str
+numbers: may raise ValueError, ZeroDivisionError; may allocate: line 14 allocates a set
+words: noraise; may allocate: line 29 allocates a set
+pairs: noraise; may allocate: line 36 allocates a set
+both: noraise; may allocate: line 43 allocates a set
+main: may raise ValueError, ZeroDivisionError, IndexError; may allocate: line 57 makes an int that has no range (`n` is an element of plain int), which may be a big int, which allocates
+$init: may raise ValueError, ZeroDivisionError, IndexError; may allocate: line 10 allocates a list
+$start: may raise ValueError, ZeroDivisionError, IndexError; may allocate: line 10 calls $init, which allocates a list (line 10)

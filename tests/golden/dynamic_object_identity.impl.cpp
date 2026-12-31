@@ -146,7 +146,8 @@ void f()
     bool tmp_31 = py::dyn::eq(py::dyn::from_iterator(py::iter_list(list<Int>{1})),
             py::dyn::from_iterator(py::iter_list(list<Int>{1})));  SNK_CHECK_GC(36);
     py::print(
-            py::line_arg(tmp_30), tmp_31);  SNK_GC();
+            py::line_arg(tmp_30),
+            py::line_arg(tmp_31));  SNK_GC();
 }
 
 // dynamic_object_identity.py's top, which the initialisation runs.

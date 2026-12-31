@@ -32,7 +32,7 @@ SNK_SMALL void Strict::init_(Int v)
 // L11: def __eq__(self, other: object) -> bool:
 bool Strict::eq_(Strict* other)
 {
-    SNK_DEF("__eq__", 11, bool);
+    SNK_DEF_LEAF("__eq__", 11, bool);
 
     if (other->v < 0) {
         // L15: raise ValueError("negative")

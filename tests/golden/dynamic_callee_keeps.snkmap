@@ -158,18 +158,18 @@ l 757 764
 l 765 769
 773 159 print(sorted([Node("b"), Node("a")], key=lambda n: (churn(20), n.name)[1])[0].name)
 784 160 print([v.name for v in map(lambda n: (churn(20), n)[1], [Node("p"), Node("q")])])
-f 451 801 121 main
-804 0 
-811 7 box = {}
-814 163 main()
-f 805 815 1 <module>
-819 0 
-g 910
+f 451 798 121 main
+801 0 
+808 7 box = {}
+811 163 main()
+f 802 812 1 <module>
+816 0 
+g 907
+g 911
 g 914
 g 917
-g 920
-g 926
-g 932
+g 923
+g 929
+g 950
 g 953
-g 956
-g 960
+g 957

@@ -91,7 +91,7 @@ SNK_SMALL void Channel::init_(Int room)
     py::store(this, this->changed, py::init_rooted(py::make<::snk::threading::Condition>(),
             std::variant<::snk::threading::Lock*, ::snk::threading::RLock*, std::monostate>{
             std::in_place_index<2>}));  SNK_GC();
-    py::store(this, this->items, py::stored<list<Node*>>(this, list<Node*>()));  SNK_GC();
+    py::store(this, this->items, py::stored<list<Node*>>(this, list<Node*>::to_fill()));
     py::store(this, this->room, py::stored<Int>(this, room));
     py::store(this->closed, false);
 }
@@ -196,14 +196,16 @@ void pay(Int rounds)
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(71);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
-                py::load_global(threads_racefree::ACCOUNT)->add(Int(i) % 7);  SNK_CHECK(72);
+                py::load_global(threads_racefree::ACCOUNT)->add(py::small(py::mod64(i, 7)));
+                        SNK_CHECK(72);
                 {
                     auto held_2 = py::load_global(threads_racefree::COUNT_LOCK);  SNK_KEEP(held_2);
                     SNK_WITH(held_2, 73, bool) {
                         py::store_global(threads_racefree::COUNT,
                                 py::stored_global<Int>(py::load_global(threads_racefree::COUNT) +
                                 1));
-                        py::load_global(threads_racefree::WORDS).add(py::to_str(Int(i) % 50));
+                        py::load_global(threads_racefree::WORDS).add(
+                                py::to_str(py::small(py::mod64(i, 50))));
                     } SNK_END_WITH
                 }
                         SNK_PASS();
@@ -273,7 +275,7 @@ void main()
 {
     SNK_DEF("main", 106, void);
 
-    list<::snk::threading::Thread*> comp;
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
             SNK_ROOTS(comp, (fn<void()>) _call1_1, (list<::snk::threading::Thread*>) ts,
                     (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
                     (::snk::threading::Thread*) t_item_2, (Channel*) ch, (list<list<Int>>) outs,
@@ -315,8 +317,10 @@ void main()
             py::len(py::load_global(threads_racefree::WORDS)));  SNK_CHECK_GC(112);
 
     Channel* ch = py::init_rooted(py::make<Channel>(), 8);  SNK_KEEP(ch); SNK_CHECK(114);
-    list<list<Int>> outs{list<Int>(), list<Int>(), list<Int>()};  SNK_KEEP(outs); SNK_GC();
-    list<::snk::threading::Thread*> comp_2;  SNK_KEEP(comp_2);
+    list<list<Int>> outs{list<Int>::to_fill(), list<Int>::to_fill(), list<Int>::to_fill()};
+            SNK_KEEP(outs);
+    list<::snk::threading::Thread*> comp_2 = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp_2);
     for (std::int64_t k = 0; k < 3; ) {  SNK_GC_POLL(116);
         const std::int64_t k_end_1 = py::range_block_end(k, 3, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
@@ -370,10 +374,10 @@ void main()
 
     ::snk::threading::Event* ready = py::init_rooted(py::make<::snk::threading::Event>());
             SNK_KEEP(ready);
-    list<list<Int>> comp_4;
+    list<list<Int>> comp_4 = list<list<Int>>::to_fill();
     py::ListNote comp_own_1 = comp_4.look();
     for (std::int64_t ZuZu129_28 = 0; ZuZu129_28 < 3; ZuZu129_28++) {  SNK_GC_WITH(comp_4);
-        comp_4.append(list<Int>(), py::Asked{comp_own_1});
+        comp_4.append(list<Int>::to_fill(), py::Asked{comp_own_1});
     }
     list<list<Int>> seen = comp_4;  SNK_KEEP(seen);
     list<::snk::threading::Thread*> comp_5 =

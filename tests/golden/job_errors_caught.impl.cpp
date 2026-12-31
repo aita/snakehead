@@ -21,7 +21,7 @@ namespace snk::job_errors_caught {
 
 namespace py = snakehead;
 using py::Generator, py::IndexError, py::Int, py::KeyError, py::LookupError, py::RuntimeError,
-        py::ValueError, py::dict, py::list, py::str;
+        py::ValueError, py::list, py::str;
 
 constexpr const char* snk_file_ = "job_errors_caught.py";
 
@@ -96,9 +96,8 @@ SNK_SMALL Int key(str k)
     SNK_DEF("key", 13, Int);
 
     // L14: return {"a": 1}[k]
-    Int item_1{};
-    SNK_REQUIRE((dict<str, Int>{{"a", 1}}.item(k, item_1)), 14);
-    return item_1;
+    Int tmp_1 = py::literal_item(k, "a", 1);  SNK_CHECK(14);
+    return tmp_1;
 }
 
 // L22: def main() -> None:

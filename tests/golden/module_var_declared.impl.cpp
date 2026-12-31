@@ -45,7 +45,8 @@ SNK_SMALL void add(str key, Int n)
 {
     SNK_DEF("add", 44, void);  SNK_ROOTS(key, n);
 
-    module_var_declared::cache.setdefault(key, list<Int>()).append(n);  SNK_DROP(key, n); SNK_GC();
+    module_var_declared::cache.setdefault(key, list<Int>::to_fill()).append(n);
+            SNK_DROP(key, n); SNK_GC();
 }
 
 // L48: def grow() -> None:

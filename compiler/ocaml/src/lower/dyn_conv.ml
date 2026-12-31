@@ -212,6 +212,12 @@ let rec to_text (t : ty) (v : string) =
 
 let () = sent_text := to_text
 
+(* An Any [v] as the Callable [t] *)
+let callable_text (t : ty) (v : string) =
+  let was = !callables in
+  callables := true;
+  Fun.protect ~finally:(fun () -> callables := was) (fun () -> to_text t v)
+
 (* An Any [v] as the union [t] that a standard module's constructor takes, by the members that dynamic code has: Decimal() of
    an int, a str, a float or a Decimal, though not of a tuple of its parts, which is the TypeError of to_union here *)
 let to_some_text (t : ty) (v : string) =
@@ -244,6 +250,12 @@ let lent_text (l : lent) (t : ty) (v : string) =
     Option.map (Printf.sprintf "snakehead::dyn::given<snakehead::dyn::Given::%s>(%s, [](const snakehead::Any& v) -> %s { return %s; })" how v (cty t))
       (to_text t "v")
 
+(* The argument [v] of a call from dynamic code: a function of its own too where a Callable is taken, as one that calls it by what it holds *)
+let argument_text (l : lent) (t : ty) (v : string) =
+  match t with
+  | TFunc _ | TOptional (TFunc _) -> callable_text t v
+  | _ -> lent_text l t v
+
 let thunk_end = ", [[maybe_unused]] const snakehead::Any* a) -> snakehead::Any {"
 
 (* The lines of a generated file that hold a function value's thunk, from 1 *)
@@ -267,7 +279,7 @@ let thunk_lines (text : string) =
 let args_text ~lents ~(params : param option list) ~default_of (tys : ty list) =
   List.mapi (fun i t ->
       let a = Printf.sprintf "a[%d]" i in
-      match lent_text (match List.nth_opt lents i with Some l -> l | None -> LRefuse) t a with
+      match argument_text (match List.nth_opt lents i with Some l -> l | None -> LRefuse) t a with
       | None -> None
       | Some x ->
         match List.nth_opt params i with

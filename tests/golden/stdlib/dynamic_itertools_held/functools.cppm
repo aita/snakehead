@@ -106,7 +106,7 @@ template <class T> list<T> _take(Iterator<T>* it)
         return list<T>{x};
     }
             SNK_CHECK(63);
-    return list<T>();
+    return list<T>::to_fill();
 }
 
 }  // namespace snk::functools

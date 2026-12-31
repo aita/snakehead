@@ -649,7 +649,7 @@ struct LifoQueue : Object {
 template <class T> void LifoQueue<T>::init_(Int maxsize)
 {
     py::store(this, this->maxsize, py::stored<Int>(this, maxsize));
-    py::store(this, this->queue, py::stored<list<T>>(this, list<T>()));
+    py::store(this, this->queue, py::stored<list<T>>(this, list<T>::to_fill()));
     py::store(this, this->mutex, py::init(py::make<::snk::threading::Lock>()));
             SNK_ROOTS_IN(py::ctx(), this);
     py::store(this, this->not_empty,

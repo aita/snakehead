@@ -134,7 +134,7 @@ void main()
     SNK_DEF("main", 21, void);
 
     list<Cell*> xs = list<Cell*>::filled(64, nullptr);  SNK_GC_WITH(xs);
-    list<::snk::threading::Thread*> comp;
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
             SNK_ROOTS(xs, comp, (fn<void()>) _call3_1, (list<::snk::threading::Thread*>) ts,
                     (::snk::threading::Thread*) t, (::snk::threading::Thread*) t_item_1,
                     (::snk::threading::Thread*) t_item_2, (Int) sum_of_comp, (Cell*) c,

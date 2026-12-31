@@ -37,7 +37,7 @@ Int f(Int k)
     // L5: xs: list[D | None] = [None] * k
     list<D*> value_1 = list<D*>::filled(k, nullptr);  SNK_CHECK(5); SNK_GC_WITH(k, value_1);
     list<D*> xs = value_1;
-    list<Optional<Int>> comp;
+    list<Optional<Int>> comp = list<Optional<Int>>::to_fill();
     // L6: [None for _ in range(k)]
     Int ZuZu6_27_from_1 = Int(0);
     Int ZuZu6_27_to_1 = k;

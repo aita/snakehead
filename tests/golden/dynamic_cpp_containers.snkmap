@@ -38,59 +38,59 @@ f 31 146 7 pairs
 223 40 for w in "a b a c b a".split():
 226 41 counts[w] = counts.get(w, 0) + 1
 231 42 print(counts, {w: n for w, n in counts.items() if n > 1}, dict(zip("xy", [1, 2])), counts == {"a": 3, "b": 2, "c": 1})
-255 43 try:
-257 44 print({[1]: 2})
-l 256 261
-262 46 print("TypeError:", e)
-l 262 263
-267 47 try:
-269 48 print(d[(5, 6)])
-l 268 273
-274 50 print("KeyError:", e)
-l 274 275
-f 150 276 27 tables
-279 53 def groups():
-291 54 s = {5, 1, 9, 1, 33, 17}
-300 55 s.add(2)
-301 56 s.discard(9)
-304 57 print(s, len(s), 33 in s, 4 not in s, sorted(s), set(), set("aa"), {x % 3 for x in range(10)})
-317 58 a = {1, 2, 3, 4}
-318 59 b = {3, 4, 5}
-321 60 print(a | b, a & b, a - b, a ^ b, a <= b, {3} < a, a.union([10, 11]), a.intersection(b, {4}))
-346 61 c = set(range(20))
-350 62 c -= {0} if False else set()
-353 63 c.difference_update(range(0, 20, 2))
-361 64 print(c, c.pop(), c, c.issubset(range(30)), hash((1, 2)) == hash((1, 2)), hash(-1), hash(None) != 0)
-377 65 try:
-378 66 {[]}
-l 378 379
-380 68 print("TypeError:", e)
-l 380 381
-f 280 382 53 groups
-385 71 def walks():
-390 72 r = range(2, 20, 3)
-405 73 print(r, len(r), r[1], r[-1], 8 in r, 9 in r, list(r), list(range(5, 0, -2)), sum(range(101)))
-422 74 for i, ch in enumerate("abc", 1):
-429 75 print(i, ch, end=" ")
-435 76 for p, q in zip([1, 2, 3], "xy"):
-441 77 print(p, q, end=" ")
-445 78 print(list(reversed([1, 2, 3])), list(reversed("ab")))
-461 79 it = iter([10, 20])
-464 80 print(next(it), next(it), next(it, "done"), list(enumerate(["a", "b"])), max([3, 8, 1]), min("bca"))
-483 81 n = 0
-484 82 if n:
-485 83 late = 1
-488 84 try:
-490 85 print(late)
-l 489 499
-500 87 print("UnboundLocalError:", e)
-l 500 501
-502 88 words = "to be or not".split()
-505 89 print(" ".join(words), ",".join(w.upper() for w in words), [w for w in words if len(w) == 2])
-f 386 519 71 walks
-522 92 pairs()
-527 93 tables()
-528 94 groups()
-529 95 walks()
-f 523 530 1 <module>
-534 92 pairs()
+262 43 try:
+264 44 print({[1]: 2})
+l 263 268
+269 46 print("TypeError:", e)
+l 269 270
+274 47 try:
+276 48 print(d[(5, 6)])
+l 275 280
+281 50 print("KeyError:", e)
+l 281 282
+f 150 283 27 tables
+286 53 def groups():
+298 54 s = {5, 1, 9, 1, 33, 17}
+307 55 s.add(2)
+308 56 s.discard(9)
+311 57 print(s, len(s), 33 in s, 4 not in s, sorted(s), set(), set("aa"), {x % 3 for x in range(10)})
+324 58 a = {1, 2, 3, 4}
+325 59 b = {3, 4, 5}
+328 60 print(a | b, a & b, a - b, a ^ b, a <= b, {3} < a, a.union([10, 11]), a.intersection(b, {4}))
+353 61 c = set(range(20))
+357 62 c -= {0} if False else set()
+360 63 c.difference_update(range(0, 20, 2))
+368 64 print(c, c.pop(), c, c.issubset(range(30)), hash((1, 2)) == hash((1, 2)), hash(-1), hash(None) != 0)
+384 65 try:
+385 66 {[]}
+l 385 386
+387 68 print("TypeError:", e)
+l 387 388
+f 287 389 53 groups
+392 71 def walks():
+397 72 r = range(2, 20, 3)
+411 73 print(r, len(r), r[1], r[-1], 8 in r, 9 in r, list(r), list(range(5, 0, -2)), sum(range(101)))
+428 74 for i, ch in enumerate("abc", 1):
+435 75 print(i, ch, end=" ")
+438 76 for p, q in zip([1, 2, 3], "xy"):
+453 77 print(p, q, end=" ")
+457 78 print(list(reversed([1, 2, 3])), list(reversed("ab")))
+482 79 it = iter([10, 20])
+485 80 print(next(it), next(it), next(it, "done"), list(enumerate(["a", "b"])), max([3, 8, 1]), min("bca"))
+504 81 n = 0
+505 82 if n:
+506 83 late = 1
+509 84 try:
+511 85 print(late)
+l 510 520
+521 87 print("UnboundLocalError:", e)
+l 521 522
+523 88 words = "to be or not".split()
+526 89 print(" ".join(words), ",".join(w.upper() for w in words), [w for w in words if len(w) == 2])
+f 393 540 71 walks
+543 92 pairs()
+548 93 tables()
+549 94 groups()
+550 95 walks()
+f 544 551 1 <module>
+555 92 pairs()

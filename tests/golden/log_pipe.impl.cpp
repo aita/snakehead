@@ -242,8 +242,8 @@ void main()
             SNK_GC();
     ::snk::_snakehead_log::configure(Optional<Int>{py::nothing},
             Optional<dict<str, Int>>{py::nothing}, nullptr,
-            Optional<list<str>>{py::some, list<str>()}, Optional<dict<str, Any>>{py::nothing});
-            SNK_CHECK_GC(53);
+            Optional<list<str>>{py::some, list<str>::to_fill()},
+            Optional<dict<str, Any>>{py::nothing});  SNK_CHECK(53);
     if (py::log::on<"log_pipe", 20>()) {
         Optional<dict<str, Any>> made_54_39_ =
                 py::log::emit("log_pipe", 20, "none", "b password", "log_pipe.py", 54, "main", 1,

@@ -176,7 +176,7 @@ template <class A, class B> list<B> mapped(list<A> xs, fn<B(A)> f)
 
     py::stack<py::fn_object<fn<void(A)>, lambda_closure_0<A, B>>> lambda_frame;
             SNK_KEEP(lambda_frame);
-    list<B> out_;  SNK_KEEP(out_);
+    list<B> out_ = list<B>::to_fill();  SNK_KEEP(out_);
     closures_in_frame::each<A>(xs,
             py::in_frame(lambda_frame.make(lambda_closure_0<A, B>{out_, f})));  SNK_CHECK(35);
     return out_;

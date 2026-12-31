@@ -85,7 +85,7 @@ void f()
             SNK_KEEP(show_1); SNK_CHECK(39);
     bool and_1 = narrowed_by_assignment_shared::last != none;
     if (and_1) {
-        SNK_REQUIRE(py::not_none_ok(narrowed_by_assignment_shared::last, nullptr, "C"), 39);
+        SNK_REQUIRE(py::not_none_ok(narrowed_by_assignment_shared::last, nullptr, "C"), 37);
                 SNK_GC();
         and_1 = py::not_none(narrowed_by_assignment_shared::last)->snk_u_ZuZubool_Zu();
     }
@@ -93,7 +93,7 @@ void f()
             py::line_arg(show_1), and_1 ? "yes" : "no", narrowed_by_assignment_shared::last == none,
                     narrowed_by_assignment_shared::union_text_(narrowed_by_assignment_shared::u),
                     narrowed_by_assignment_shared::u.index() == 0);
-            SNK_DROP(show_1); SNK_CHECK_GC(39);
+            SNK_DROP(show_1); SNK_CHECK_GC(37);
 }
 
 void reset_closure_0::operator()()
@@ -133,13 +133,13 @@ void g(C* x_arg, std::variant<Int, str> y_arg)
     str show_1 = narrowed_by_assignment_shared::show(x->value);  SNK_KEEP(show_1); SNK_CHECK(58);
     bool and_1 = x->value != none;
     if (and_1) {
-        SNK_REQUIRE(py::not_none_ok(x->value, nullptr, "C"), 58);  SNK_GC();
+        SNK_REQUIRE(py::not_none_ok(x->value, nullptr, "C"), 56);  SNK_GC();
         and_1 = py::not_none(x->value)->snk_u_ZuZubool_Zu();
     }
     py::print(snk_u,
             py::line_arg(show_1), and_1 ? "yes" : "no", x->value == none,
                     narrowed_by_assignment_shared::union_text_(y->value), y->value.index() == 0);
-            SNK_DROP(show_1, x, y); SNK_CHECK_GC(58);
+            SNK_DROP(show_1, x, y); SNK_CHECK_GC(56);
 }
 
 // L74: def compared(a: int | str, b: int | str) -> bool:

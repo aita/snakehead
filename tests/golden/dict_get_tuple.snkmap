@@ -64,11 +64,11 @@ g 27
 215 74 if cc is not None:
 217 75 print(cc[0][0] + 1, cc)
 223 76 print(S.get(1) == (2, True), S.get(9) == None, [S.get(i) for i in (1, 7)])
-235 77 for i in (1, 2):
-241 78 if (ee := S.get(i)) is not None:
-243 79 print(ee[0] + ee[1], ee)
-f 34 248 16 main
-251 13 S: dict[int, tuple[int, bool]] = {1: (2, True)}
-258 82 main()
-f 252 259 1 <module>
-263 13 S: dict[int, tuple[int, bool]] = {1: (2, True)}
+236 77 for i in (1, 2):
+242 78 if (ee := S.get(i)) is not None:
+244 79 print(ee[0] + ee[1], ee)
+f 34 249 16 main
+252 13 S: dict[int, tuple[int, bool]] = {1: (2, True)}
+259 82 main()
+f 253 260 1 <module>
+264 13 S: dict[int, tuple[int, bool]] = {1: (2, True)}

@@ -215,8 +215,7 @@ template <class T> void Vector<T>::init_(Int size)
 {
     SNK_DEF("__init__", 43, void);
 
-    this->storage = py::stored<list<Optional<T>>>(this, list<Optional<T>>());
-            SNK_GC_WITH(this, size);
+    this->storage = py::stored<list<Optional<T>>>(this, list<Optional<T>>::to_fill());
     this->first = 0;
     this->last = 0;
     // L47: for _ in range(size):
@@ -521,7 +520,7 @@ template <class V> void Map<V>::init_()
 {
     SNK_DEF("__init__", 104, void);
 
-    this->buckets = py::stored<list<Entry<V>*>>(this, list<Entry<V>*>());  SNK_GC_WITH(this);
+    this->buckets = py::stored<list<Entry<V>*>>(this, list<Entry<V>*>::to_fill());
     for (std::int64_t _ = 0; _ < 4; _++) {  SNK_GC_WITH(this);
         this->buckets.append(nullptr);  SNK_CHECK(107);
     }
@@ -980,7 +979,7 @@ template <class T> void drive(str name, list<T> xs, fn<str(Optional<T>)> show)
     Optional<T> at_2 = v->at(99);  SNK_KEEP(at_2); SNK_CHECK(200);
     py::print(name, snk_u, count_none_1, snk_u_1, at_2 == none);
             SNK_DROP(at_2, name); SNK_CHECK_GC(200);
-    list<T> seen;  SNK_KEEP(seen);
+    list<T> seen = list<T>::to_fill();  SNK_KEEP(seen);
     // L202: v.for_each(seen.append)
     fn<void(T)> result_1 = lambda_closure_2<T>{}(seen);  SNK_CHECK(202); SNK_GC_WITH(result_1);
     v->for_each(result_1);  SNK_CHECK(202);
@@ -1087,7 +1086,7 @@ template <class T> void drive(str name, list<T> xs, fn<str(Optional<T>)> show)
     py::print(" first", result_15, result_16, result_17, has_1, has_2);
             SNK_DROP(result_15, result_16); SNK_CHECK_GC(223);
     // L224: print(" pairs", [(show(x), i) for x, i in pairs(xs)[:3]])
-    list<std::pair<str, Int>> comp;  SNK_KEEP(comp);
+    list<std::pair<str, Int>> comp = list<std::pair<str, Int>>::to_fill();  SNK_KEEP(comp);
     list<std::pair<Optional<T>, Int>> pairs_1 = generic_optional::pairs<T>(xs);  SNK_CHECK(224);
     list<std::pair<Optional<T>, Int>> tmp_5 = pairs_1.slice(0, 3);
             SNK_KEEP(tmp_5); SNK_CHECK_GC(224);
@@ -1099,7 +1098,7 @@ template <class T> void drive(str name, list<T> xs, fn<str(Optional<T>)> show)
             SNK_DROP(tmp_5);
     py::print(" pairs", comp);  SNK_DROP(comp); SNK_CHECK_GC(224);
     // L225: print(" spaced", [x is None for x in spaced(xs)])
-    list<bool> comp_2;  SNK_KEEP(comp_2);
+    list<bool> comp_2 = list<bool>::to_fill();  SNK_KEEP(comp_2);
     Optional<T> x_3 = py::unset<Optional<T>>();  SNK_KEEP(x_3);
     generic_optional::spaced<T>* spaced_1 = py::make<generic_optional::spaced<T>>(xs);
             SNK_KEEP(spaced_1);

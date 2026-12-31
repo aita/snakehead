@@ -293,7 +293,7 @@ SNK_SMALL void Early::init_()
 {
     SNK_DEF("__init__", 49, void);
 
-    this->log = py::stored<list<str>>(this, list<str>());  SNK_GC_WITH(this);
+    this->log = py::stored<list<str>>(this, list<str>::to_fill());
     // L51: self.cells = {}
     Any tmp_1 = py::dyn::empty_dict();  SNK_CHECK(51);
     this->cells = py::stored<Any>(this, tmp_1);
@@ -904,7 +904,7 @@ void fails(Any f, tuple_of<Any> _dyn_args)
         // L184: print(type(e).__name__, e, [t.name for t in
         //         traceback.extract_tb(e.__traceback__)][1:])
         str print_arg0 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg0); SNK_GC();
-        list<str> comp;  SNK_KEEP(comp);
+        list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
         list<::snk::traceback::FrameSummary*> extract_tb_1 =
                 ::snk::traceback::extract_tb(py::exception_traceback_read(e),
                 Optional<Int>{py::nothing});  SNK_CHECK(184); SNK_GC_WITH(extract_tb_1);
@@ -985,7 +985,7 @@ void snk_h_top()
     ::snk::_dyn_slice::snk_h_init();  SNK_CHECK(5);
     ::snk::traceback::snk_h_init();
 
-    dynamic_index_apart::said = py::stored_global<list<str>>(list<str>());  SNK_GC();
+    dynamic_index_apart::said = py::stored_global<list<str>>(list<str>::to_fill());
 
     // L199: r = Rows(3, 2)
     Rows* rows_1 = py::init_rooted(py::make<Rows>(), 3, 2);  SNK_KEEP(rows_1); SNK_CHECK(199);

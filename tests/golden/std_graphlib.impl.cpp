@@ -32,7 +32,7 @@ list<str> order(dict<str, Any> graph)
     ::snk::graphlib::TopologicalSorter* ts =
             py::init_rooted(py::make<::snk::graphlib::TopologicalSorter>(), py::box(graph));
             SNK_KEEP(ts); SNK_DROP(graph); SNK_CHECK_GC(11);
-    list<str> out_;  SNK_KEEP(out_);
+    list<str> out_ = list<str>::to_fill();  SNK_KEEP(out_);
     ts->prepare();  SNK_CHECK(13);
     // L14: while ts.is_active():
     //          ready = ts.get_ready()

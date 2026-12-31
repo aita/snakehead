@@ -94,8 +94,8 @@ inline std::string read_rest(int fd)
     }
 }
 
-// (an error loses the rest: nobody can be told)
-inline void write_whole(int fd, std::string_view text)
+// Whether all of it went. (An error loses the rest)
+inline bool write_whole(int fd, std::string_view text)
 {
     while (!text.empty()) {
 #if defined(_WIN32)
@@ -106,9 +106,10 @@ inline void write_whole(int fd, std::string_view text)
             continue;
 #endif
         if (put <= 0)
-            return;
+            return false;
         text.remove_prefix(static_cast<std::size_t>(put));
     }
+    return true;
 }
 
 #if defined(__linux__) && !defined(__EMSCRIPTEN__)

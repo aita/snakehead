@@ -67,29 +67,17 @@ Any log(Any f)
     return w;
 }
 
-}  // namespace snk::dynamic_functools_wraps
-
-namespace snk::dynamic_functools_wraps {
-
 // L8: @log def area(x):
 SNK_SMALL Any _decorated_area(Any x)
 {
     return x;
 }
 
-}  // namespace snk::dynamic_functools_wraps
-
-namespace snk::dynamic_functools_wraps {
-
 // L10: def plain(x):
 SNK_SMALL Any plain(Any x)
 {
     return x;
 }
-
-}  // namespace snk::dynamic_functools_wraps
-
-namespace snk::dynamic_functools_wraps {
 
 Any go_closure_4::operator()(Any self, tuple_of<Any> _dyn_a, dict<str, Any> _dyn_k)
 {
@@ -133,10 +121,6 @@ Any _snk_function_dynamic_functools_wraps_M_snk_as_go()
     return tmp_1;
 }
 
-}  // namespace snk::dynamic_functools_wraps
-
-namespace snk::dynamic_functools_wraps {
-
 Any snk_u_Zudecorated_wZd_2_closure_5::operator()(Any x)
 {
     SNK_DEF("w", 18, Any);
@@ -173,10 +157,6 @@ Any twice(Any f)
     return w;
 }
 
-}  // namespace snk::dynamic_functools_wraps
-
-namespace snk::dynamic_functools_wraps {
-
 // L24: @log def fact(n):
 SNK_SMALL Any _decorated_fact(Any n)
 {
@@ -211,10 +191,6 @@ SNK_SMALL Any _decorated_fact(Any n)
     }
     return value_1;
 }
-
-}  // namespace snk::dynamic_functools_wraps
-
-namespace snk::dynamic_functools_wraps {
 
 // L29: def late(x):
 SNK_SMALL Any late(Any x)

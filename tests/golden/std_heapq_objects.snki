@@ -6,7 +6,7 @@ class Job: heap
   field name: str
   def __init__(at: int, name: str) -> None: noalloc; escapes at, name
   def __repr__() -> str: may raise ValueError, RecursionError; may allocate
-  def __lt__(other: Job) -> bool: may raise ValueError, RecursionError; noalloc
+  def __lt__(other: Job) -> bool: may raise ValueError; noalloc
 class Task: heap dataclass
   field priority: int
   field name: str

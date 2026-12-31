@@ -9,11 +9,11 @@ _siftdown: may raise IndexError, TypeError; noalloc
 _siftup: may raise IndexError, TypeError; may allocate: line 308 makes an int that has no range (`childpos` has no range), which may be a big int, which allocates
 _siftdown_max: may raise IndexError, TypeError; noalloc
 _siftup_max: may raise IndexError, TypeError; may allocate: line 337 makes an int that has no range (`childpos` has no range), which may be a big int, which allocates
-_heappush_objects: may raise TypeError, IndexError, RuntimeError; may allocate: line 397 appends to a list, which can allocate
-_heappop_objects: may raise IndexError, TypeError, KeyError, RuntimeError; may allocate: line 408 calls _siftup_objects, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 466)
-_heapify_objects: may raise IndexError, RuntimeError, TypeError; may allocate: line 436 calls _siftup_objects, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 466)
-_siftdown_objects: may raise IndexError, RuntimeError, TypeError; may allocate: line 448 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
-_siftup_objects: may raise IndexError, RuntimeError, TypeError; may allocate: line 466 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
+_heappush_objects: may raise TypeError, IndexError, BaseException, RuntimeError; may allocate: line 397 appends to a list, which can allocate
+_heappop_objects: may raise IndexError, TypeError, KeyError, BaseException, RuntimeError; may allocate: line 408 calls _siftup_objects, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 466)
+_heapify_objects: may raise IndexError, BaseException, RuntimeError, TypeError; may allocate: line 436 calls _siftup_objects, which makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates (line 466)
+_siftdown_objects: may raise IndexError, BaseException, RuntimeError, TypeError; may allocate: line 448 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
+_siftup_objects: may raise IndexError, BaseException, RuntimeError, TypeError; may allocate: line 466 makes an int that has no range (`pos` is a parameter of plain int), which may be a big int, which allocates
 [../../stdlib/_dyn_heapq.py]
 _heap_down: may raise Exception; may allocate: line 18 allocates
 _heap_up: may raise Exception; may allocate: line 22 allocates
@@ -112,8 +112,8 @@ order: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, Ze
 heapify: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, Exception; may allocate: line 42 calls heapify_max, which calls _no_list, which runs a dynamic operation, which may do anything (line 26)
 push: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, Exception; may allocate: line 48 calls heappush, which calls _no_list, which runs a dynamic operation, which may do anything (line 26)
 numbers: may raise TypeError, OverflowError, ValueError, IndexError, MemoryError, ZeroDivisionError; may allocate: line 52 allocates a list
-$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError, BaseException, Exception; may allocate: line 5 calls $init, which runs a dynamic operation, which may do anything (line 352)
-$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, MemoryError, BaseException, Exception; may allocate: line 0 calls $init, which calls $init, which runs a dynamic operation, which may do anything (line 352)
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, MemoryError, Exception; may allocate: line 5 calls $init, which runs a dynamic operation, which may do anything (line 352)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, MemoryError, Exception; may allocate: line 0 calls $init, which calls $init, which runs a dynamic operation, which may do anything (line 352)
 lambda (line 56): noraise; noalloc
 lambda (line 57): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 57 runs a dynamic operation, which may do anything
 lambda (line 58): may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 58 runs a dynamic operation, which may do anything

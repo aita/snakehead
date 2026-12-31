@@ -79,7 +79,7 @@ Int churn(Int n)
 {
     SNK_DEF("churn", 11, Int);
 
-    list<Node*> kept;
+    list<Node*> kept = list<Node*>::to_fill();
     // L13: for i in range(n):
     //          kept.append(Node("n" + str(i), None))
     Int i_from_1 = Int(0);

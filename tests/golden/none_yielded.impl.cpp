@@ -392,7 +392,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     // L36: print(list(nodes()), [n for n in nodes() if n is not None], next(nodes()) is None)
-    list<Node*> comp;
+    list<Node*> comp = list<Node*>::to_fill();
 
     Node* elt = nullptr;
 
@@ -412,7 +412,7 @@ void snk_h_top()
             SNK_DROP(nodes_1, elt); SNK_CHECK(36);
     list<Node*> held36 = comp;  SNK_KEEP(held36); SNK_DROP(comp);
 
-    list<Node*> comp_2;  SNK_KEEP(comp_2);
+    list<Node*> comp_2 = list<Node*>::to_fill();  SNK_KEEP(comp_2);
 
     Node* n = nullptr;
 
@@ -448,7 +448,7 @@ void snk_h_top()
     }
             SNK_DROP(beats_1); SNK_CHECK(40);
     // L42: print(count, [1 for _ in beats()], sum(2 for _ in beats()), any(True for _ in beats()))
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
     py::NoneType ZuZu42_13;  SNK_KEEP(ZuZu42_13);
     none_yielded::beats* beats_2 = py::make<none_yielded::beats>();  SNK_KEEP(beats_2);
     while (beats_2->snk_h_next(ZuZu42_13)) {  SNK_KEEP(ZuZu42_13); SNK_GC_POLL(42);
@@ -476,7 +476,7 @@ void snk_h_top()
     py::next_or(none_yielded::h, nullptr);  SNK_CHECK_GC(44);
 
     // L58: print(list(outer()))
-    list<Int> comp_5;  SNK_KEEP(comp_5);
+    list<Int> comp_5 = list<Int>::to_fill();  SNK_KEEP(comp_5);
 
     Int elt_2;  SNK_KEEP(elt_2);
 

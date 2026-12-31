@@ -636,7 +636,7 @@ void snk_h_top()
     Bag* taken83_13 = dynamic_evaluation_order::b;  SNK_KEEP(taken83_13);
     Int tr_1 = dynamic_evaluation_order::tr(7, 1);  SNK_KEEP(tr_1); SNK_CHECK(83);
     bool arg1_of_comp_7 = tr_1 != 0;
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt_5;  SNK_KEEP(elt_5);
     dynamic_evaluation_order::Bag_ZuZuiter_Zu* Bag_iter_6 =
             py::make<dynamic_evaluation_order::Bag_ZuZuiter_Zu>(taken83_13);  SNK_KEEP(Bag_iter_6);
@@ -669,7 +669,7 @@ void snk_h_top()
             SNK_CHECK_GC(83);
     py::print_in_turn(held83, held83_2);  SNK_DROP(held83_2, held83); SNK_CHECK_GC(83);
     // L84: print(list(enumerate(b, tr(9, 1))))
-    list<std::pair<Int, Int>> comp_2;  SNK_KEEP(comp_2);
+    list<std::pair<Int, Int>> comp_2 = list<std::pair<Int, Int>>::to_fill();  SNK_KEEP(comp_2);
     std::pair<Int, Int> elt_6;  SNK_KEEP(elt_6);
     Bag* part_source = dynamic_evaluation_order::b;  SNK_KEEP(part_source);
     Int part_source_2 = dynamic_evaluation_order::tr(9, 1);  SNK_KEEP(part_source_2); SNK_CHECK(84);

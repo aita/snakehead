@@ -43,47 +43,47 @@ f 88 111 26 size
 335 54 a, b = iter(one)
 362 55 elif k == 9:
 363 56 (c, a), (e, b) = d.items()
-395 57 elif k == 10:
-396 58 a, b = sorted({5})
-411 59 elif k == 11:
-412 60 a, b = [x for x in xs if x > 5]
-437 61 print("no error", k)
-l 134 438
-439 63 print(k, err)
-l 439 440
-f 115 441 31 attempt
-443 84 f, g = map(int, "7 8".split())
-f 444 450 84 <lambda>
-453 66 def main() -> None:
-470 67 print(size("3x4"))
-472 68 p = P()
-473 69 p.x, p.y = [5, 6]
-490 70 print(p.x, p.y)
-491 71 xs = [1, 2]
-492 72 a, b = xs
-507 73 xs[0], xs[1] = xs[1:] + xs[:1]
-524 74 print(a, b, xs)
-525 75 for i, j in [[1, 2], [3, 4]]:
-543 76 print(i + j)
-547 77 print([i * j for i, j in [[1, 2], [3, 4]]])
-568 78 (m, n), o = [7, 8], 9
-586 79 print(m, n, o)
-587 80 _, y, _ = [1, 2, 3]
-603 81 print(y)
-604 82 k, v = {"k": 1, "v": 2}
-637 83 print(k, v)
-639 84 f, g = map(int, "7 8".split())
-666 85 print(f, g)
-667 86 a, a = [3, 4]
-682 87 print(a)
-683 88 q, r = sorted({9, 8})
-701 89 print(q, r)
-702 90 for z in range(12):
-705 91 attempt(z)
-f 454 708 66 main
-711 15 A, B, C = range(3)
-747 16 w, h = "640x480".split("x")
-763 17 print(A, B, C, w, h)
-766 94 main()
-f 712 767 1 <module>
-771 15 A, B, C = range(3)
+396 57 elif k == 10:
+397 58 a, b = sorted({5})
+412 59 elif k == 11:
+413 60 a, b = [x for x in xs if x > 5]
+438 61 print("no error", k)
+l 134 439
+440 63 print(k, err)
+l 440 441
+f 115 442 31 attempt
+444 84 f, g = map(int, "7 8".split())
+f 445 451 84 <lambda>
+454 66 def main() -> None:
+471 67 print(size("3x4"))
+473 68 p = P()
+474 69 p.x, p.y = [5, 6]
+491 70 print(p.x, p.y)
+492 71 xs = [1, 2]
+493 72 a, b = xs
+508 73 xs[0], xs[1] = xs[1:] + xs[:1]
+525 74 print(a, b, xs)
+526 75 for i, j in [[1, 2], [3, 4]]:
+544 76 print(i + j)
+548 77 print([i * j for i, j in [[1, 2], [3, 4]]])
+569 78 (m, n), o = [7, 8], 9
+587 79 print(m, n, o)
+588 80 _, y, _ = [1, 2, 3]
+604 81 print(y)
+605 82 k, v = {"k": 1, "v": 2}
+638 83 print(k, v)
+640 84 f, g = map(int, "7 8".split())
+667 85 print(f, g)
+668 86 a, a = [3, 4]
+683 87 print(a)
+684 88 q, r = sorted({9, 8})
+702 89 print(q, r)
+703 90 for z in range(12):
+706 91 attempt(z)
+f 455 709 66 main
+712 15 A, B, C = range(3)
+748 16 w, h = "640x480".split("x")
+764 17 print(A, B, C, w, h)
+767 94 main()
+f 713 768 1 <module>
+772 15 A, B, C = range(3)

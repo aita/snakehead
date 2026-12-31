@@ -549,34 +549,34 @@ f 30 67 6 pattern
 124 28 and (high - big) % (1 << 8 * size) == 0
 126 21 return (
 127 29 and big.to_bytes(size + 9, "big") == bytes(9) + data
-133 21 return (
-134 30 and high.to_bytes(size + 9, "big", signed=True) == (b"\xff" if high < 0 else b"\0") * 9 + data
-141 21 return (
-f 71 142 15 there_and_back
-145 34 def edges() -> None:
-149 35 for bits in [7, 8, 29, 30, 31, 59, 60, 61, 62, 63, 64, 89, 90, 91, 240]:
-184 36 for n in [(1 << bits) - 1, 1 << bits, (1 << bits) + 1]:
-194 37 for v in [n, -n]:
-197 38 size = (v.bit_length() + 8) // 8
-199 39 little = v.to_bytes(size, "little", signed=True)
-204 40 if int.from_bytes(little, "little", signed=True) != v or little[::-1] != v.to_bytes(size, "big", signed=True):
-214 41 print("wrong", bits, v)
-216 42 print(little.hex(), end=" ")
-222 43 print()
-f 146 225 34 edges
-228 46 def main() -> None:
-236 47 edges()
-238 48 print(all(there_and_back(pattern(n, n + 1)) for n in range(60)))
-250 49 print(there_and_back(pattern(1000, 1)), there_and_back(pattern(100000, 2)), there_and_back(b"\xff" * 1000))
-258 50 print(there_and_back(b"\x80" + bytes(100)), there_and_back(bytes(100) + b"\x80"))
-266 51 random.seed(12)
-267 52 data = random.randbytes(200000)
-268 53 print(len(data), data[:8].hex(), data[-8:].hex(), sum(list(data)))
-273 54 print(hash(random.getrandbits(1000001)), random.randbytes(5).hex(), random.getrandbits(70))
-279 55 own = random.Random(12)
-282 56 print(own.randbytes(200000) == data)
-f 229 284 46 main
-287 3 import random
-293 59 main()
-f 288 294 1 <module>
-298 3 import random
+134 21 return (
+135 30 and high.to_bytes(size + 9, "big", signed=True) == (b"\xff" if high < 0 else b"\0") * 9 + data
+142 21 return (
+f 71 143 15 there_and_back
+146 34 def edges() -> None:
+150 35 for bits in [7, 8, 29, 30, 31, 59, 60, 61, 62, 63, 64, 89, 90, 91, 240]:
+185 36 for n in [(1 << bits) - 1, 1 << bits, (1 << bits) + 1]:
+195 37 for v in [n, -n]:
+198 38 size = (v.bit_length() + 8) // 8
+200 39 little = v.to_bytes(size, "little", signed=True)
+205 40 if int.from_bytes(little, "little", signed=True) != v or little[::-1] != v.to_bytes(size, "big", signed=True):
+215 41 print("wrong", bits, v)
+217 42 print(little.hex(), end=" ")
+223 43 print()
+f 147 226 34 edges
+229 46 def main() -> None:
+237 47 edges()
+239 48 print(all(there_and_back(pattern(n, n + 1)) for n in range(60)))
+251 49 print(there_and_back(pattern(1000, 1)), there_and_back(pattern(100000, 2)), there_and_back(b"\xff" * 1000))
+259 50 print(there_and_back(b"\x80" + bytes(100)), there_and_back(bytes(100) + b"\x80"))
+267 51 random.seed(12)
+268 52 data = random.randbytes(200000)
+269 53 print(len(data), data[:8].hex(), data[-8:].hex(), sum(list(data)))
+274 54 print(hash(random.getrandbits(1000001)), random.randbytes(5).hex(), random.getrandbits(70))
+280 55 own = random.Random(12)
+283 56 print(own.randbytes(200000) == data)
+f 230 285 46 main
+288 3 import random
+294 59 main()
+f 289 295 1 <module>
+299 3 import random

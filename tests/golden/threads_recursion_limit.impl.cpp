@@ -96,10 +96,10 @@ void in_threads(Int n)
 {
     SNK_DEF("in_threads", 32, void);
 
-    list<list<str>> comp;
+    list<list<str>> comp = list<list<str>>::to_fill();
     py::ListNote comp_own_1 = comp.look();
     for (std::int64_t ZuZu33_28 = 0; ZuZu33_28 < 3; ZuZu33_28++) {  SNK_GC_WITH(n, comp);
-        comp.append(list<str>(), py::Asked{comp_own_1});
+        comp.append(list<str>::to_fill(), py::Asked{comp_own_1});
     }
     list<list<str>> outs = comp;
     list<::snk::threading::Thread*> comp_2 =
@@ -145,10 +145,10 @@ void main()
     threads_recursion_limit::in_threads(3000);  SNK_CHECK(45);
     threads_recursion_limit::in_threads(9000);  SNK_CHECK(46);
     py::sys::setrecursionlimit(100000);  SNK_CHECK_GC(47);
-    list<list<str>> comp;
+    list<list<str>> comp = list<list<str>>::to_fill();
     py::ListNote comp_own_1 = comp.look();
     for (std::int64_t ZuZu48_28 = 0; ZuZu48_28 < 3; ZuZu48_28++) {  SNK_GC_WITH(comp);
-        comp.append(list<str>(), py::Asked{comp_own_1});
+        comp.append(list<str>::to_fill(), py::Asked{comp_own_1});
     }
     list<list<str>> outs = comp;  SNK_KEEP(outs);
     list<::snk::threading::Thread*> comp_2 =

@@ -125,16 +125,19 @@ g 482
 495 63 print(
 496 64 in_set == 1 or in_set == "RecursionError",
 497 63 print(
-501 65 in_dict == 1 or in_dict == "RecursionError",
-502 63 print(
-503 65 in_dict == 1 or in_dict == "RecursionError",
-504 63 print(
-f 359 509 42 main
-512 69 main()
-f 513 517 1 <module>
-g 645
-646 69 main()
-g 649
-650 69 main()
-g 652
-653 69 main()
+498 64 in_set == 1 or in_set == "RecursionError",
+502 65 in_dict == 1 or in_dict == "RecursionError",
+503 63 print(
+504 65 in_dict == 1 or in_dict == "RecursionError",
+505 63 print(
+506 65 in_dict == 1 or in_dict == "RecursionError",
+510 63 print(
+f 359 511 42 main
+514 69 main()
+f 515 519 1 <module>
+g 647
+648 69 main()
+g 651
+652 69 main()
+g 654
+655 69 main()

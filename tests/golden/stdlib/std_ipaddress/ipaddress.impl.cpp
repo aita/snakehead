@@ -109,8 +109,9 @@ void BaseAddress_::_check_int_address(Int address)
         Int tmp_3 = py::int_text(max_prefixlen_2);  SNK_CHECK(125);
         Int version_2 = version();  SNK_CHECK(125);
         str value_2 = py::format(
-                py::line_arg(tmp_2), " (>= 2**", tmp_3, ") is not permitted as an IPv", version_2,
-                        " address");  SNK_CHECK(125);
+                py::line_arg(tmp_2), " (>= 2**",
+                py::line_arg(tmp_3), ") is not permitted as an IPv",
+                py::line_arg(version_2), " address");  SNK_CHECK(124);
         SNK_RAISE(py::exception_with<AddressValueError>(py::box(value_2)), 124);
     }
 }
@@ -129,7 +130,7 @@ void BaseAddress_::_check_packed_address(bytes address, Int expected_len)
         Int version_1 = version();  SNK_CHECK(130);
         str value_1 = py::format(address, " (len ", tmp_1, " != ", tmp_2,
                 ") is not permitted as an IPv",
-                py::line_arg(version_1), " address");  SNK_CHECK(130);
+                py::line_arg(version_1), " address");  SNK_CHECK(129);
         SNK_RAISE(py::exception_with<AddressValueError>(py::box(value_1)), 129);
     }
 }
@@ -587,7 +588,7 @@ str IPv6Address::_full()
     }
     str hex_str = py::format_int(this->_ip, "032x");
     // L450: return ":".join([hex_str[x * 4:x * 4 + 4] for x in range(8)])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t x = 0; x < 8; x++) {
         comp.append(hex_str.slice(x * 4, x * 4 + 4));
     }
@@ -631,10 +632,10 @@ str IPv6Address::reverse_pointer()
     }
             SNK_DROP(mapped);
     // L466: return ".".join([c for c in text[::-1] if c != ":"]) + ".ip6.arpa"
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     str tmp_2 = text.slice(nullptr, nullptr, -1);  SNK_KEEP(tmp_2); SNK_CHECK(466);
     {
-        auto&& held = tmp_2.chars();
+        auto&& held = tmp_2.each_char();
         for (str c : held) {
             if (c != ":") {
                 comp.append(c);
@@ -935,7 +936,7 @@ Int _parse_hextet(str hextet)
     SNK_LIB_FRAME(Int);  SNK_ROOTS_IN(py::ctx(), hextet, (py::shadow::ErasedWide) held, (str) c);
 
     {
-        auto&& held = hextet.chars();  SNK_KEEP(held);
+        auto&& held = hextet.each_char();  SNK_KEEP(held);
         for (str c : held) {  SNK_KEEP(c);
             if (!ipaddress::HEX_DIGITS_.contains(c)) {
                 // L296: raise ValueError(f"Only hex digits permitted in {hextet!r}")
@@ -1132,7 +1133,7 @@ Int _v6_from_string(str text)
 // L366: def _v6_to_string(ip: int, count: int = 8) -> str:
 str _v6_to_string(Int ip, Int count)
 {
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     // ints within these bounds: the loop in 64 bits; any other: the loop as written
     if (py::within<58>(ip) && py::within<58>(count)) {
         std::int64_t ip_2 = ip.value();

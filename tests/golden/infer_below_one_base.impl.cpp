@@ -65,7 +65,7 @@ SNK_SMALL void Scene::init_()
 {
     SNK_DEF("__init__", 70, void);
 
-    this->items = py::stored<list<A*>>(this, list<A*>());  SNK_GC_WITH(this);  SNK_ROOTS(this);
+    this->items = py::stored<list<A*>>(this, list<A*>::to_fill());  SNK_ROOTS(this);
     this->names = py::stored<dict<str, A*>>(this, dict<str, A*>());  SNK_GC();
 }
 
@@ -108,7 +108,7 @@ Int mixed(Int n)
 {
     SNK_DEF("mixed", 60, Int);
 
-    list<A*> ys;
+    list<A*> ys = list<A*>::to_fill();
     ys.append(py::make<B>());
     ys.append(py::make<C>());
     if (n != 0) {
@@ -128,7 +128,7 @@ list<Optional<Int>> opt(list<Int> xs)
 {
     SNK_DEF("opt", 81, list<Optional<Int>>);
 
-    list<Optional<Int>> out_;
+    list<Optional<Int>> out_ = list<Optional<Int>>::to_fill();
     for (Int x : xs) {  SNK_POLL(83);
         if (x > 1) {  SNK_GC_WITH(xs, out_, x);
             out_.append(Optional<Int>{py::some, x});
@@ -193,7 +193,7 @@ void snk_h_top()
     //         2]))
     Int mixed_1 = infer_below_one_base::mixed(1);  SNK_KEEP(mixed_1); SNK_CHECK(99);
     Int snk_u_1 = py::len(infer_below_one_base::s->items);  SNK_KEEP(snk_u_1);
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     {
         auto held_2 = infer_below_one_base::s->items;
         for (A* i : held_2) {  SNK_GC_WITH(held_2, i); SNK_POLL(99);

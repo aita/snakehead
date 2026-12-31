@@ -187,7 +187,7 @@ namespace snk::decorators_closures {
 // L61: @wrap def bad(x: float) -> float:
 double _decorated_bad(double x)
 {
-    SNK_DEF("bad", 61, double);
+    SNK_DEF_LEAF("bad", 61, double);
 
     if (x > 1) {
         // L64: raise ValueError(x)
@@ -250,7 +250,7 @@ Int three(Int x)
     SNK_ROOTS((py::stack<py::fn_object<fn<void()>, add_closure_9>>) add_frame, (list<Int>) xs);
 
     py::stack<py::fn_object<fn<void()>, add_closure_9>> add_frame;  SNK_KEEP(add_frame);
-    list<Int> xs;  SNK_KEEP(xs);
+    list<Int> xs = list<Int>::to_fill();  SNK_KEEP(xs);
 
     fn<void()> add = py::in_frame(add_frame.make(add_closure_9{xs, x}));
 
@@ -295,7 +295,7 @@ str four(str s)
     SNK_ROOTS((py::stack<py::fn_object<fn<void()>, add_closure_10>>) add_frame, (list<str>) xs);
 
     py::stack<py::fn_object<fn<void()>, add_closure_10>> add_frame;  SNK_KEEP(add_frame);
-    list<str> xs;  SNK_KEEP(xs);
+    list<str> xs = list<str>::to_fill();  SNK_KEEP(xs);
 
     fn<void()> add = py::in_frame(add_frame.make(add_closure_10{xs, s}));
 

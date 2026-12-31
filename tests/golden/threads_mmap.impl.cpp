@@ -131,7 +131,8 @@ void written(::snk::mmap::mmap* m, Int n)
             std::variant<::snk::snakehead_memoryview::Memory*, bytearray, bytes,
             ::snk::snakehead_memoryview::memoryview*>{std::in_place_index<0>, m});
             SNK_CHECK_GC(24);
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp);
     for (std::int64_t k = 0; k < 4; ) {  SNK_GC_POLL(25);
         const std::int64_t k_end_1 = py::range_block_end(k, 4, 1);
         for (; k < k_end_1; k++) {  SNK_GC();
@@ -165,7 +166,7 @@ void written(::snk::mmap::mmap* m, Int n)
     }
     // L30: print([whole[k * n : (k + 1) * n] == bytes((i * (k + 1)) & 255 for i in range(n)) for k
     //         in range(4)])
-    list<bool> comp_2;  SNK_KEEP(comp_2);
+    list<bool> comp_2 = list<bool>::to_fill();  SNK_KEEP(comp_2);
     for (std::int64_t k_2 = 0; k_2 < 4; ) {  SNK_GC_POLL(30);
         const std::int64_t k_end_1_2 = py::range_block_end(k_2, 4, 1);
         for (; k_2 < k_end_1_2; k_2++) {  SNK_GC();
@@ -173,7 +174,7 @@ void written(::snk::mmap::mmap* m, Int n)
                     whole->_part(Optional<Int>{py::some, py::small(k_2) * n},
                     Optional<Int>{py::some, py::small(k_2 + 1) * n});  SNK_CHECK(30);
             ::snk::snakehead_memoryview::memoryview* self_1 = _part_2;  SNK_KEEP(self_1);
-            list<Int> comp_3;
+            list<Int> comp_3 = list<Int>::to_fill();
             py::ListNote comp_own_1 = comp_3.look();
             Int i_from_1 = Int(0);
             Int i_to_1 = n;
@@ -237,7 +238,8 @@ void main()
                     Optional<Int>{py::nothing}, Optional<Int>{py::nothing},
                     ::snk::mmap::ACCESS_DEFAULT, 0);  SNK_KEEP(z); SNK_CHECK(39);
             list<str> out_{"", "", ""};  SNK_KEEP(out_);
-            list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+            list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+                    SNK_KEEP(comp);
             for (std::int64_t k = 0; k < 3; ) {  SNK_GC_POLL(41);
                 const std::int64_t k_end_1 = py::range_block_end(k, 3, 1);
                 for (; k < k_end_1; k++) {  SNK_GC();

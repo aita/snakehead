@@ -152,7 +152,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    decorators_state::seen = py::stored_global<list<str>>(list<str>());  SNK_GC();
+    decorators_state::seen = py::stored_global<list<str>>(list<str>::to_fill());
             SNK_ROOTS((fn<fn<Int(Int)>(fn<Int(Int)>)>) note_1,
                     (fn<fn<Int(Int)>(fn<Int(Int)>)>) note_2, (fn<Int(Int)>) result_1,
                     (fn<Int(Int)>) result_2);

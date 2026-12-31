@@ -440,7 +440,7 @@ list<double> shown(Grid* g)
 {
     SNK_DEF("shown", 63, list<double>);
 
-    list<double> comp;
+    list<double> comp = list<double>::to_fill();
     {
         auto&& held = g->data;  SNK_ROOTS(g, comp, (py::shadow::ErasedWide) held); SNK_KEEP(held);
         for (double v : held) {  SNK_GC_POLL(64);

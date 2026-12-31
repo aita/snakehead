@@ -36,16 +36,8 @@ struct snk_u_nestedZpZflocalsZgZpT : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-}  // namespace snk::dynamic_factory_in_function
-
-namespace snk::dynamic_factory_in_function {
-
 // L6: ass T:
 SNK_SMALL list<Any> snk_u_Zusnk_factory_nested_Zulocals_ZuT_z();
-
-}  // namespace snk::dynamic_factory_in_function
-
-export namespace snk::dynamic_factory_in_function {
 
 // L4: def nested():
 Any nested();

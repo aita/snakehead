@@ -554,10 +554,10 @@ void encodings()
                     SNK_KEEP(f_9);
             f = f_9;  SNK_KEEP(f);
             // L112: print([ord(c) for c in f.read()])
-            list<Int> comp;  SNK_KEEP(comp);
+            list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
             str read_5 = f->read(Optional<Int>{py::some, -1});  SNK_KEEP(read_5); SNK_CHECK(112);
             {
-                auto held_2 = read_5.chars();  SNK_GC_WITH(held_2);
+                auto held_2 = read_5.each_char();  SNK_GC_WITH(held_2);
                 for (str c : held_2) {  SNK_GC_WITH(held_2, c); SNK_POLL(112);
                     Int tmp_10 = py::ord(c);  SNK_CHECK(112);
                     comp.append(tmp_10);
@@ -747,7 +747,7 @@ void line_ends()
                         SNK_KEEP(f_3);
                 f = f_3;  SNK_KEEP(f);
                 // L142: print([repr(f.readline(2)) for _ in range(9)])
-                list<str> comp;  SNK_KEEP(comp);
+                list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
                 for (std::int64_t ZuZu142_18 = 0; ZuZu142_18 < 9; ) {  SNK_GC_POLL(142);
                     const std::int64_t ZuZu142_18_end_1 = py::range_block_end(ZuZu142_18, 9, 1);
                     for (; ZuZu142_18 < ZuZu142_18_end_1; ZuZu142_18++) {  SNK_GC();
@@ -823,7 +823,7 @@ void line_ends()
                         SNK_KEEP(f_6);
                 f = f_6;  SNK_KEEP(f);
                 // L152: print([len(line) for line in f])
-                list<Int> comp_2;  SNK_KEEP(comp_2);
+                list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
                 str line;  SNK_KEEP(line);
                 ::snk::io::TextIOWrapper_ZuZuiter_Zu* TextIOWrapper_iter_1 =
                         py::make<::snk::io::TextIOWrapper_ZuZuiter_Zu>(f);
@@ -1031,7 +1031,7 @@ void positions()
                 SNK_KEEP(f_2);
         f = f_2;  SNK_KEEP(f);
         // L191: print([(f.read(1), f.tell()) for _ in range(6)])
-        list<std::pair<str, Int>> comp;  SNK_KEEP(comp);
+        list<std::pair<str, Int>> comp = list<std::pair<str, Int>>::to_fill();  SNK_KEEP(comp);
         for (std::int64_t ZuZu191_14 = 0; ZuZu191_14 < 6; ) {  SNK_GC_POLL(191);
             const std::int64_t ZuZu191_14_end_1 = py::range_block_end(ZuZu191_14, 6, 1);
             for (; ZuZu191_14 < ZuZu191_14_end_1; ZuZu191_14++) {  SNK_GC();
@@ -1215,7 +1215,7 @@ void memory()
     Int seek_3 = t->seek(5, 0);  SNK_KEEP(seek_3); SNK_CHECK(209);
     str read_2 = t->read(Optional<Int>{py::some, 4});  SNK_CHECK(209);
     str snk_u_5 = py::repr(read_2);  SNK_KEEP(snk_u_5); SNK_GC();
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     str x;  SNK_KEEP(x);
     Iterator<str>* _iter_1 = t->snk_u_ZuZuiter_Zu();
     Iterator<str>* generator_1 = _iter_1;  SNK_KEEP(generator_1);

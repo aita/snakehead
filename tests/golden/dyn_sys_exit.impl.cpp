@@ -14,7 +14,7 @@ import snakehead;
 namespace snk::dyn_sys_exit {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::SystemExit, py::dict, py::list, py::str;
+using py::Any, py::Int, py::SystemExit, py::list, py::str;
 
 constexpr const char* snk_file_ = "dyn_sys_exit.py";
 
@@ -50,7 +50,7 @@ void snk_h_top()
     Any tmp_1 = py::box(Int(0));  SNK_GC_WITH(tmp_1);
     Any tmp_2 = py::box(Int(3));  SNK_GC_WITH(tmp_1, tmp_2);
             SNK_ROOTS(tmp_1, tmp_2, (Any) tmp_3, (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7,
-                    (py::shadow::ErasedWide) held, (Any) v_item_1, (Int) item_1);
+                    (py::shadow::ErasedWide) held, (Any) v_item_1, (Int) tmp_8);
     Any tmp_3 = Any();  SNK_KEEP(tmp_3); SNK_GC();
     Any tmp_4 = py::box(str("text"));  SNK_KEEP(tmp_4); SNK_GC();
     Any tmp_5 = py::box(true);  SNK_KEEP(tmp_5); SNK_GC();
@@ -70,9 +70,8 @@ void snk_h_top()
         }
     }
     // L15: sys.exit({"code": 4}["code"])
-    Int item_1{};
-    SNK_REQUIRE((dict<str, Int>{{"code", 4}}.item("code", item_1)), 15);  SNK_KEEP(item_1);
-    SNK_RAISE(py::system_exit(py::box(item_1)), 15);
+    Int tmp_8 = py::literal_item("code", "code", 4);  SNK_KEEP(tmp_8); SNK_CHECK_GC(15);
+    SNK_RAISE(py::system_exit(py::box(tmp_8)), 15);
 }
 
 // The module's initialisation (dyn_sys_exit.py's top): it runs once, at the first import of the

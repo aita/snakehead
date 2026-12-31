@@ -139,7 +139,7 @@ void snk_h_top()
         module_var_never_assigned::snk_h_set_number = true;
     }
     while (false) {  SNK_GC_POLL(10);
-        module_var_never_assigned::names = py::stored_global<list<str>>(list<str>());
+        module_var_never_assigned::names = py::stored_global<list<str>>(list<str>::to_fill());
         module_var_never_assigned::snk_h_set_names = true;
     }
     if (true) {

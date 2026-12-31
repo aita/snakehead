@@ -222,7 +222,7 @@ void main()
     Any tmp_1 = py::box(square_1);  SNK_GC_WITH(tmp_1);
     Polygon* polygon_1 = py::init(py::make<Polygon>(), "tri", 3);  SNK_CHECK(91);
     list<Any> things{tmp_1, py::box(polygon_1), py::box(py::init(py::make<Shape>(), "dot")),
-            py::box(py::init(py::make<Version>(), 1, 2, list<str>())),
+            py::box(py::init(py::make<Version>(), 1, 2, list<str>::to_fill())),
             py::box(py::init(py::make<Release>(), 2, 0, list<str>{"x"}, "big")),
             py::box(py::init_fresh(py::make<Span>(), "s", list<Int>{1, 2, 3})),
             py::box(py::make<Oops>()), py::box(str("text")), py::box(Int(4))};
@@ -255,7 +255,8 @@ void main()
     str classify_2 = any_structural::classify(keep);  SNK_DROP(keep); SNK_CHECK(102);
     py::print(classify_2);  SNK_CHECK_GC(102);
 
-    Any v = py::box(py::init(release_obj.make(), 3, 1, list<str>(), ""));  SNK_KEEP(v); SNK_GC();
+    Any v = py::box(py::init(release_obj.make(), 3, 1, list<str>::to_fill(), ""));
+            SNK_KEEP(v); SNK_GC();
     if (py::any_is_object<Version>(v)) {
         // L106: print(v.major, v.tags, v == Release(3, 1))
         Version* tmp_3 = py::unbox_object<Version>(v, nullptr);  SNK_CHECK(106); SNK_GC_WITH(tmp_3);
@@ -264,7 +265,7 @@ void main()
         list<str> snk_u_1 = tmp_4->tags;  SNK_KEEP(snk_u_1);
         Version* tmp_5 = py::unbox_object<Version>(v, nullptr);  SNK_KEEP(tmp_5); SNK_CHECK_GC(106);
         py::print(snk_u, snk_u_1,
-                tmp_5->eq_(py::init(release_obj_1.make(), 3, 1, list<str>(), "")));
+                tmp_5->eq_(py::init(release_obj_1.make(), 3, 1, list<str>::to_fill(), "")));
                 SNK_DROP(snk_u_1, tmp_5); SNK_CHECK_GC(106);
     }
             SNK_DROP(v); SNK_GC();

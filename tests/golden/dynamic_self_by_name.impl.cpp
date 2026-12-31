@@ -33,12 +33,12 @@ SNK_SMALL Any A::func(dict<str, Any> _dyn_kw)
 }
 
 // L9: def two(self, a, **kw):
-SNK_SMALL Any A::two(Any a, dict<str, Any> _dyn_kw)
+SNK_SMALL Any A::two(Int a, dict<str, Any> _dyn_kw)
 {
     SNK_DEF("two", 9, Any);
 
     Any kw = py::box(_dyn_kw);  SNK_GC_WITH(this, a, kw);
-    return py::box(std::pair<Any, Any>{a, kw});
+    return py::box(std::pair<Any, Any>{py::box(a), kw});
 }
 
 // L13: def made(cls, **kw):
@@ -395,8 +395,8 @@ static const py::dyn::Method snk_dyn_A_methods_[] = {
         return static_cast<A*>(o)->func(a0_); }},
     {"two", snk_dyn_A_params1_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a1_ = py::dyn::to_dict(a[1]); if (py::raised()) return Any();
-        return static_cast<A*>(o)->two(a[0], a1_); }},
+         const auto a0_ = py::dyn::to_int(a[0]); const auto a1_ = py::dyn::to_dict(a[1]);
+        if (py::raised()) return Any(); return static_cast<A*>(o)->two(a0_, a1_); }},
     {"made", snk_dyn_A_params2_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_dict(a[0]); if (py::raised()) return Any();

@@ -290,7 +290,7 @@ str Formatter::format(Any record)
             tmp_5});
             SNK_KEEP(values);
             SNK_DROP(snk_u, snk_u_1, snk_u_2, snk_u_3, tmp_1, tmp_2, tmp_3, tmp_4); SNK_DROP(tmp_5);
-            SNK_CHECK(128);
+            SNK_CHECK(127);
     // L129: if self.usesTime():
     //           values["asctime"] = self.formatTime(record, self.datefmt)
     bool usesTime_1 = usesTime();  SNK_CHECK(129);

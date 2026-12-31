@@ -9,17 +9,17 @@ file infer_empty_for_optional.impl.cpp infer_empty_for_optional.py
 36 14 return (0 if d is None else len(d)) + (0 if s is None else len(s))
 41 17 def main():
 45 18 names = []
-46 19 print(count(names))
-48 20 names.append("a")
-49 21 print(count(names), names)
-51 22 texts = []
-52 23 print(first(texts, "none"))
-54 24 table = {}
-55 25 seen = set()
-56 26 print(sizes(table, seen))
-58 27 table["k"] = 1
-59 28 seen.add(3)
-60 29 print(sizes(table, seen), table)
-f 42 62 17 main
-65 32 main()
-f 66 70 1 <module>
+47 19 print(count(names))
+49 20 names.append("a")
+50 21 print(count(names), names)
+52 22 texts = []
+53 23 print(first(texts, "none"))
+55 24 table = {}
+56 25 seen = set()
+57 26 print(sizes(table, seen))
+59 27 table["k"] = 1
+60 28 seen.add(3)
+61 29 print(sizes(table, seen), table)
+f 42 63 17 main
+66 32 main()
+f 67 71 1 <module>

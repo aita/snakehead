@@ -134,7 +134,7 @@ list<Int> walk(Int a, Int b, Int step)
 {
     SNK_DEF("walk", 6, list<Int>);
 
-    list<Int> out_;
+    list<Int> out_ = list<Int>::to_fill();
     Int part_range_start = a;
     Int part_range_stop = b;
     Int part_range_step = step;
@@ -194,7 +194,7 @@ list<Int> back(Int a, Int b, Int step)
 {
     SNK_DEF("back", 13, list<Int>);
 
-    list<Int> out_;
+    list<Int> out_ = list<Int>::to_fill();
     Int part_range_start = a;
     Int part_range_stop = b;
     Int part_range_step = step;
@@ -280,7 +280,7 @@ list<Int> doubled(Int n)
 {
     SNK_DEF("doubled", 20, list<Int>);
 
-    list<Int> seen;
+    list<Int> seen = list<Int>::to_fill();
     Int step = 1;
     Int part_range_step;  SNK_ROOTS(n, seen, step, part_range_step, (Int) part_range_stop);
     while (step < n) {  SNK_GC_POLL(24);
@@ -568,7 +568,7 @@ std::tuple<list<Int>, Int, Int> changed(Int n, Int step)
 
     Int i;
     bool is_set_i = false;
-    list<Int> out_;
+    list<Int> out_ = list<Int>::to_fill();
     std::int64_t part_range_start = 0;
     Int part_range_stop = n;
     Int part_range_step = step;
@@ -841,8 +841,8 @@ void main()
             SNK_KEEP(leaves_3); SNK_CHECK(94);
     std::tuple<list<Int>, Int, Int> changed_1 = dynamic_range_steps::changed(7, 3);
             SNK_KEEP(changed_1); SNK_CHECK(94);
-    list<Int> order_1 = dynamic_range_steps::order(list<Int>());
-            SNK_KEEP(order_1); SNK_CHECK_GC(94);
+    list<Int> order_1 = dynamic_range_steps::order(list<Int>::to_fill());
+            SNK_KEEP(order_1); SNK_CHECK(94);
     py::print(doubled_1, leaves_1, leaves_2, leaves_3, changed_1, order_1);  SNK_CHECK_GC(94);
     std::int64_t big = std::int64_t{4611686018427387904};
     // L96: print(walk(big, big + 5, 2), walk(big * 4, big * 4 - 5, -2), walk(0, big * 8, big * 3),
@@ -858,7 +858,7 @@ void main()
     Int i;  SNK_KEEP(i);
     // L97: print(list(given(7, 3)), [i for i in range(0, 9, len("abc"))], sum(i * i for i in
     //         range(9, 0, -len("ab"))))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     dynamic_range_steps::given* given_1 = py::make<dynamic_range_steps::given>(7, 3);
             SNK_KEEP(given_1);
@@ -866,7 +866,7 @@ void main()
         comp.append(elt);
     }
             SNK_KEEP(elt); SNK_CHECK(97);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     std::int64_t part_range_start = 0;
     std::int64_t part_range_stop = 9;
     std::int64_t part_range_step = py::len("abc").value();

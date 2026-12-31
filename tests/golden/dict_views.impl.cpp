@@ -110,7 +110,7 @@ void main()
             SNK_DROP(snk_u_10, snk_u_7, snk_u_8, snk_u_9); SNK_CHECK_GC(21);
     // L22: print([k + "!" for k in ks], {v * 2 for v in vs} == {4, 6}, ", ".join(ks), any(v > 2 for
     //         v in vs))
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     for (str k_2 : ks) {  SNK_GC_WITH(k_2); SNK_POLL(22);
         comp.append(k_2 + "!");
     }
@@ -198,14 +198,14 @@ void main()
     }
             SNK_DROP(generator_1, item34_8); SNK_CHECK(34);
     // L36: print(list(reversed(ks)), list(map(len, ks)))
-    list<str> comp_4;  SNK_KEEP(comp_4);
+    list<str> comp_4 = list<str>::to_fill();  SNK_KEEP(comp_4);
     str elt;  SNK_KEEP(elt);
     Iterator<str>* generator_2 = py::reversed_view(ks);  SNK_KEEP(generator_2); SNK_GC();
     while (generator_2->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(36);
         comp_4.append(elt);
     }
             SNK_DROP(generator_2, elt); SNK_CHECK(36);
-    list<Int> comp_5;  SNK_KEEP(comp_5);
+    list<Int> comp_5 = list<Int>::to_fill();  SNK_KEEP(comp_5);
     Int elt_2;  SNK_KEEP(elt_2);
     fn<Int(str)> snk_u_19 = lambda_closure_0{};  SNK_KEEP(snk_u_19);
     Iterator<Int>* generator_3 = py::map_iter(snk_u_19, py::borrow(py::iter_view(ks)));
@@ -221,14 +221,15 @@ void main()
     Iterator<Int>* it = py::iter_view(vs);  SNK_KEEP(it); SNK_GC();
     // L40: print(next(it), list(it), list(enumerate(its)), list(filter(lambda k: k > "b", ks)))
     Int tmp_23 = py::next_or_stop(it);  SNK_KEEP(tmp_23); SNK_CHECK_GC(40);
-    list<Int> comp_6;  SNK_KEEP(comp_6);
+    list<Int> comp_6 = list<Int>::to_fill();  SNK_KEEP(comp_6);
     Int elt_3;  SNK_KEEP(elt_3);
     Iterator<Int>* generator_4 = it;  SNK_KEEP(generator_4); SNK_DROP(it);
     while (generator_4->next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(40);
         comp_6.append(elt_3);
     }
             SNK_KEEP(elt_3); SNK_DROP(generator_4); SNK_CHECK(40);
-    list<std::pair<Int, std::pair<str, Int>>> comp_7;  SNK_KEEP(comp_7);
+    list<std::pair<Int, std::pair<str, Int>>> comp_7 =
+            list<std::pair<Int, std::pair<str, Int>>>::to_fill();  SNK_KEEP(comp_7);
     std::int64_t count40_35 = 0;
     for (std::pair<str, Int> counted40_35 : its) {  SNK_GC_WITH(counted40_35); SNK_POLL(40);
         std::pair<Int, std::pair<str, Int>> elt_4 =
@@ -237,7 +238,7 @@ void main()
         comp_7.append(elt_4);
     }
             SNK_DROP(its);
-    list<str> comp_8;  SNK_KEEP(comp_8);
+    list<str> comp_8 = list<str>::to_fill();  SNK_KEEP(comp_8);
     str elt_5;  SNK_KEEP(elt_5);
     fn<bool(str)> snk_u_20 = lambda_closure_1{};  SNK_KEEP(snk_u_20);
     Iterator<str>* generator_5 = py::filter_iter(snk_u_20, py::borrow(py::iter_view(ks)));

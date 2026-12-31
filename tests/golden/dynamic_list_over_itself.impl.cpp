@@ -26,7 +26,7 @@ list<Int> none()
 {
     SNK_DEF("none", 6, list<Int>);
 
-    list<Int> g;
+    list<Int> g = list<Int>::to_fill();
     for (Int x : g) {  SNK_GC_WITH(g, x); SNK_POLL(8);
         g.append(x + 1);
     }
@@ -39,7 +39,7 @@ list<Int> again()
     SNK_DEF("again", 13, list<Int>);
 
     list<Int> g{1};
-    g = list<Int>();  SNK_GC_WITH(g);
+    g = list<Int>::to_fill();
     for (Int x : g) {  SNK_GC_WITH(g, x); SNK_POLL(16);
         g.append(x);
     }

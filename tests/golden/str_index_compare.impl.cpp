@@ -66,11 +66,11 @@ bool same(str s)
 {
     SNK_DEF("same", 25, bool);
 
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
             SNK_ROOTS(s, comp, (list<str>) chars, (Int) i, (py::shadow::ErasedWide) held_2,
                     (str) tmp_1, (list<str>) tmp_2, (Int) tmp_3);
     {
-        auto held = s.chars();  SNK_GC_WITH(held);
+        auto held = s.each_char();  SNK_GC_WITH(held);
         for (str c : held) {  SNK_GC_WITH(held, c); SNK_POLL(26);
             comp.append(c);
         }
@@ -112,7 +112,7 @@ bool same(str s)
         if (!or_1) {
             Int tmp_3 = s.find(chars.unchecked(j), a);  SNK_KEEP(tmp_3);
             Int index_from_1 = str_index_compare::index_from(chars,
-                    py::line_arg(chars.unchecked(j)), a);  SNK_CHECK(40);
+                    py::line_arg(chars.unchecked(j)), a);  SNK_CHECK(39);
             or_1 = tmp_3 != index_from_1;
         }
         if (or_1) {
@@ -300,7 +300,7 @@ std::tuple<Int, Int, Int> grow(str piece, Int n)
                     // L76: if s[i // 2] != "a":
                     //          same += 1
                     char32_t code_8{};
-                    SNK_REQUIRE(s.code(py::floordiv(Int(i), Int(2)), code_8), 76);
+                    SNK_REQUIRE(s.code(Int(py::floordiv64(i, 2)), code_8), 76);
                     if (code_8 != U'a') {
                         same += 1;
                     }
@@ -448,7 +448,7 @@ void main()
     str text = str(std::string_view("([ )]\t\n　éñ漢😀'\\\"xyzw\000", 29));
             SNK_KEEP(text); SNK_GC();
     // L106: print([kind(text, i) for i in range(len(text))])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
     Int i_from_1 = Int(0);
     Int i_to_1 = py::len(text);
     std::int64_t i_a_1 = 0;
@@ -559,7 +559,7 @@ void main()
     SNK_REQUIRE((str("a") * 127 + "é").code(127, code_3), 125);  SNK_GC();
     py::print(
             py::line_arg(brackets_1), snk_u_1, code_3 == U'é');
-            SNK_DROP(code_3); SNK_CHECK_GC(125);
+            SNK_DROP(code_3); SNK_CHECK_GC(122);
     {
         auto&& held_3 = list<Int>{200, -201};  SNK_KEEP(held_3);
         for (Int bad : held_3) {  SNK_KEEP(bad); SNK_GC_POLL(127);

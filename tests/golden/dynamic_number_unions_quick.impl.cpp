@@ -1348,7 +1348,8 @@ std::pair<list<std::variant<double, Int>>, list<str>> weights(Int n)
     for (std::int64_t _ = 0; _ < 3; ) {  SNK_GC_POLL(78);
         const std::int64_t _end_1 = py::range_block_end(_, 3, 1);
         for (; _ < _end_1; _++) {  SNK_GC();
-            list<std::variant<double, Int>> comp;  SNK_KEEP(comp);
+            list<std::variant<double, Int>> comp = list<std::variant<double, Int>>::to_fill();
+                    SNK_KEEP(comp);
             // L79: [sum(a * 0.5 for a in u) + i for i in range(n)]
             Int i_from_1 = Int(0);
             Int i_to_1 = n;
@@ -1382,7 +1383,7 @@ std::pair<list<std::variant<double, Int>>, list<str>> weights(Int n)
     }
             SNK_DROP(n, value_1);
     // L80: return u, [type(x).__name__ for x in [1] * 2]
-    list<str> comp_3;  SNK_KEEP(comp_3);
+    list<str> comp_3 = list<str>::to_fill();  SNK_KEEP(comp_3);
     {
         auto&& held = list<Int>::filled(2, 1);  SNK_KEEP(held); SNK_GC();
         for (Int x : held) {  SNK_GC_POLL(80);
@@ -1406,7 +1407,7 @@ std::variant<double, Int> total(Any xs)
         // L86: s += x * 2
         Any snk_u = std::visit([](const auto& v) { return py::box(v); }, s);  SNK_KEEP(snk_u);
         Any tmp_1 = py::dyn::mul(x, py::box(Int(2)));  SNK_CHECK(86);
-        Any tmp_2 = py::dyn::add(snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(86);
+        Any tmp_2 = py::dyn::iadd(snk_u, tmp_1);  SNK_DROP(snk_u); SNK_CHECK(86);
         s = py::num::read(tmp_2);  SNK_KEEP(s); SNK_CHECK(86);
     }
             SNK_DROP(loop_1, x, xs); SNK_CHECK_GC(85);

@@ -147,7 +147,7 @@ list<Int> loops()
             SNK_ROOTS((py::stack<py::fn_object<fn<Int()>, lambda_closure_6>>) lambda_frame,
                     (list<fn<Int()>>) fs, (list<Int>) comp, (fn<Int()>) f);
     py::stack<py::fn_object<fn<Int()>, lambda_closure_6>> lambda_frame;  SNK_KEEP(lambda_frame);
-    list<fn<Int()>> fs;  SNK_KEEP(fs);
+    list<fn<Int()>> fs = list<fn<Int()>>::to_fill();  SNK_KEEP(fs);
     v->value = 0;
     for (std::int64_t i = 0; i < 3; i++) {  SNK_GC_WITH(v);
         v->value = py::stored<Int>(v, i * i);
@@ -209,7 +209,7 @@ list<str> handled(Int x)
                     (list<str>) out_, (str) tmp_1);
     py::stack<py::fn_object<fn<str()>, lambda_closure_8>> lambda_frame;  SNK_KEEP(lambda_frame);
     py::stack<py::fn_object<fn<str()>, lambda_closure_9>> lambda_frame_1;  SNK_KEEP(lambda_frame_1);
-    list<str> out_;  SNK_KEEP(out_);
+    list<str> out_ = list<str>::to_fill();  SNK_KEEP(out_);
     s->value = py::stored<str>(s, "0");
     fn<str()> f = py::in_frame(lambda_frame.make(lambda_closure_8{s}));
     SNK_TRY {
@@ -434,7 +434,7 @@ list<Int> subject(Int k_arg)
                     (list<Int>) out_, (Int) subject_2);
     py::stack<py::fn_object<fn<Int()>, lambda_closure_20>> lambda_frame;  SNK_KEEP(lambda_frame);
     fn<Int()> f = py::in_frame(lambda_frame.make(lambda_closure_20{k}));
-    list<Int> out_;  SNK_KEEP(out_);
+    list<Int> out_ = list<Int>::to_fill();  SNK_KEEP(out_);
     // L155: match f():
     //           case 1 if f() == 1:
     //               out.append(1)
@@ -487,7 +487,7 @@ void main()
     Int result_3 = arms_3();  SNK_DROP(arms_3); SNK_CHECK(165); SNK_GC_WITH(result_3);
     py::print(result_1, result_2, result_3);  SNK_CHECK_GC(165);
     // L166: print([chosen(i) for i in range(3)])
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(166);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC();

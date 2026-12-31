@@ -88,8 +88,6 @@ inline Any snk_h_default_sameZd_t{};
 inline Any squares{};
 inline Any v{};
 inline bool snk_h_set_v{};
-inline Any one{};
-inline bool snk_h_set_one{};
 inline Int COUNT{};
 inline double RATE{};
 inline list<Int> SHARED = list<Int>::of_object(nullptr);
@@ -121,8 +119,8 @@ inline Any _dyn_v_89_0{};
 inline bool snk_h_set_Zudyn_v_89_0{};
 inline Box* b{};
 inline bool snk_h_set_b{};
-inline Any _dyn_one_114_0{};
-inline bool snk_h_set_Zudyn_one_114_0{};
+inline Any one{};
+inline bool snk_h_set_one{};
 
 // L105: def in_turn(items):
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -446,7 +444,6 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, snk_h_default_sameZd_t);
     py::trace(tracer, squares);
     py::trace(tracer, v);
-    py::trace(tracer, one);
     py::trace(tracer, COUNT);
     py::trace(tracer, SHARED);
     py::trace(tracer, snk_h_default_scaledZd_times);
@@ -469,7 +466,7 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, odd);
     py::trace(tracer, _dyn_v_89_0);
     py::trace(tracer, b);
-    py::trace(tracer, _dyn_one_114_0);
+    py::trace(tracer, one);
 }
 
 // dynamic_types_kept.py's top, which the initialisation runs.

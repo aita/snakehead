@@ -145,7 +145,8 @@ Any m(Any v)
                 Any item14_13;  SNK_KEEP(item14_13);
                 // L14: {"a": x, **rest}
                 Any tmp_4 = py::dyn::callmethod(site_items_1, v, {});  SNK_CHECK(14);
-                py::dyn::Loop loop_1 = py::dyn::loop(tmp_4);  SNK_KEEP(loop_1); SNK_CHECK_GC(14);
+                py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_4);
+                        SNK_KEEP(loop_1); SNK_CHECK_GC(14);
                 while (loop_1.next(item14_13)) {  SNK_KEEP(item14_13); SNK_GC_POLL(14);
                     auto held = py::dyn::as_pair(py::dyn::unpacked(item14_13, 2));  SNK_KEEP(held);
                     auto& [rest_key, rest_value] = held;  SNK_CHECK(14);

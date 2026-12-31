@@ -12,6 +12,7 @@
 module;
 
 #include <cstdint>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module flow_function_fields;
@@ -159,7 +160,7 @@ void main()
     Any t = py::dyn::unbound();
     Any total = py::dyn::unbound();
             SNK_ROOTS((Any) t, (Any) total, (Any) tmp_1, (Int) snk_u, (Any) tmp_4, (list<Int>) xs,
-                    (py::fn<Int(Int)>) f, (list<Int>) each_1, (list<str>) xs_1);
+                    (py::fn<Int(Int)>) f, (list<std::variant<Int, str>>) each_1, (list<str>) xs_1);
     t = flow_function_fields::chain();  SNK_KEEP(t); SNK_CHECK(47);
     total = py::box(Int(0));  SNK_KEEP(total); SNK_GC();
     while (!t.is_none()) {  SNK_GC_POLL(49);
@@ -194,11 +195,13 @@ void main()
     // L55: print(each([1, 2, 3], lambda x: x * 2), each(["a", "b"], lambda s: s + "!"))
     list<Int> xs = list<Int>{1, 2, 3};  SNK_KEEP(xs);
     py::fn<Int(Int)> f = py::fn<Int(Int)>::anew(lambda_closure_2{});  SNK_KEEP(f); SNK_GC();
-    list<Int> each_1 = flow_function_fields::each<Int>(xs, f);  SNK_KEEP(each_1); SNK_CHECK(55);
+    list<std::variant<Int, str>> each_1 = flow_function_fields::each<Int>(xs, f);
+            SNK_KEEP(each_1); SNK_CHECK(55);
     list<str> xs_1 = list<str>{"a", "b"};  SNK_KEEP(xs_1);
     py::fn<str(str)> f_1 = py::fn<str(str)>::anew(lambda_closure_3{});
             SNK_DROP(f, t, total, xs); SNK_GC_WITH(f_1);
-    list<str> each_2 = flow_function_fields::each<str>(xs_1, f_1);  SNK_DROP(xs_1); SNK_CHECK(55);
+    list<std::variant<Int, str>> each_2 = flow_function_fields::each<str>(xs_1, f_1);
+            SNK_DROP(xs_1); SNK_CHECK(55);
     py::print(each_1, each_2);  SNK_DROP(each_1); SNK_CHECK_GC(55);
 }
 

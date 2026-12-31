@@ -133,9 +133,11 @@ void main()
             ::snk::mimetypes::guess_all_extensions("application/x-mine", true);
             SNK_KEEP(guess_all_extensions_2); SNK_CHECK(19);
     py::print(guess_type_3, std_mimetypes::union_text_(guess_extension_3),
-            py::line_arg(guess_type_4), guess_file_type_2, guess_all_extensions_2);
+            py::line_arg(guess_type_4),
+            py::line_arg(guess_file_type_2),
+            py::line_arg(guess_all_extensions_2));
             SNK_DROP(guess_all_extensions_2, guess_extension_3, guess_file_type_2, guess_type_3);
-            SNK_DROP(guess_type_4); SNK_CHECK_GC(19);
+            SNK_DROP(guess_type_4); SNK_CHECK_GC(18);
     ::snk::os::makedirs(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             "build"}, 511, true);  SNK_CHECK(20);
     // L21: with open("build/std_mimetypes.types", "w") as f:
@@ -211,7 +213,7 @@ void main()
     SNK_REQUIRE(::snk::mimetypes::common_types.item(".pic", item_5), 34);  SNK_KEEP(item_5);
     py::print(snk_u_1, snk_u_2, item_3, item_4,
             py::line_arg(item_5), py::len(::snk::mimetypes::knownfiles));
-            SNK_DROP(item_3, item_4, item_5); SNK_CHECK_GC(34);
+            SNK_DROP(item_3, item_4, item_5); SNK_CHECK_GC(33);
 
     ::snk::os::remove(std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
             "build/std_mimetypes.types"});  SNK_CHECK(36);

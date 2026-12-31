@@ -132,18 +132,14 @@ SNK_SMALL Queue* start(Any state_, Leaf* work)
 }
 
 // L57: def pick(n):
-Any pick(Int n)
+SNK_SMALL Any pick(Int n)
 {
-    SNK_DEF("pick", 57, Any);  SNK_ROOTS(n, (Any) tmp_1);
+    SNK_DEF("pick", 57, Any);  SNK_ROOTS(n);
 
     // L58: return {0: 1, 1: True, 2: 1.5, 3: "s", 4: None}[n]
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",
-            {py::box(Int(0)), py::box(Int(1)), py::box(Int(1)), py::box(true), py::box(Int(2)),
-            py::box(1.5), py::box(Int(3)), py::box(str("s")), py::box(Int(4)), Any()});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(58);
-    Any tmp_2 = py::dyn::getitem(tmp_1, py::box(n));
-            SNK_DROP(n, tmp_1); SNK_CHECK(58); SNK_GC_WITH(tmp_2);
-    return tmp_2;
+    Any tmp_1 = py::dyn::literal_item(py::box(n), 0, 1, 1, true, 2, 1.5, 3, "s", 4, nullptr);
+            SNK_DROP(n); SNK_CHECK(58); SNK_GC_WITH(tmp_1);
+    return tmp_1;
 }
 
 // L61: def scale(x):

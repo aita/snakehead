@@ -52,8 +52,8 @@ SNK_SMALL void Plain::init_(Int line)
     SNK_DEF("__init__", 35, void);
 
     this->line = py::stored<Int>(this, line);
-    this->kids = py::stored<list<std::variant<A*, Plain*>>>(this, list<std::variant<A*, Plain*>>());
-            SNK_GC_WITH(this);
+    this->kids = py::stored<list<std::variant<A*, Plain*>>>(this,
+            list<std::variant<A*, Plain*>>::to_fill());
 }
 
 // L39: def twice(self) -> int:

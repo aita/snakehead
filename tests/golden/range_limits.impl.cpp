@@ -30,7 +30,7 @@ list<Int> forward(Int start, Int stop, Int step)
 {
     SNK_DEF("forward", 13, list<Int>);
 
-    list<Int> out_;
+    list<Int> out_ = list<Int>::to_fill();
     Int i;
     if (step == 3) {
         Int i_from_1 = start;
@@ -89,7 +89,7 @@ list<Int> backward_by(Int start, Int stop, Int step)
 {
     SNK_DEF("backward_by", 34, list<Int>);
 
-    list<Int> out_;
+    list<Int> out_ = list<Int>::to_fill();
     std::int64_t i;
     if (step == 2) {
         // L37: for i in reversed(range(start, stop, 2)):
@@ -221,7 +221,7 @@ void main()
     list<Int> value_1 = list<Int>::filled(2 + py::len(py::sys::argv).value(), 0);
             SNK_CHECK(52); SNK_GC_WITH(value_1);
     list<Int> xs = value_1;
-    list<Int> big;
+    list<Int> big = list<Int>::to_fill();
     std::int64_t i;
     // L55: for i in range(1, len(xs), HI):
     //          big.append(i)

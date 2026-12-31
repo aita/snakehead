@@ -1,5 +1,5 @@
 [../../stdlib/functools.py]
-reduce: may raise TypeError, ValueError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 53 calls _take, which resumes a generator, which may do anything (line 63)
+reduce: may raise TypeError, ValueError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 53 calls _take, which resumes a generator, which may do anything (line 63)
 _take: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 63 resumes a generator, which may do anything
 [../../stdlib/itertools.py]
 _fits: noraise; noalloc
@@ -28,6 +28,6 @@ reduce: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, Z
 $init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 15 runs a dynamic operation, which may do anything
 [dynamic_library_names.py]
 first: may raise TypeError, ValueError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 15 allocates a list
-$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Exception; may allocate: line 4 calls $init, which runs a dynamic operation, which may do anything (line 17)
-$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Exception; may allocate: line 0 calls $init, which calls $init, which runs a dynamic operation, which may do anything (line 17)
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, Exception; may allocate: line 4 calls $init, which runs a dynamic operation, which may do anything (line 17)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, Exception; may allocate: line 0 calls $init, which calls $init, which runs a dynamic operation, which may do anything (line 17)
 lambda (line 19): noraise; may allocate: line 19 makes an int that has no range (`a` is a parameter of plain int), which may be a big int, which allocates

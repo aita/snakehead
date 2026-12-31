@@ -210,7 +210,7 @@ list<Int> outer(Int n)
     fn<Iterator<fn<Int()>>*(Iterator<Int>*)> h = h_closure_3{};
 
     // L15: return [f() for f in g(n)] + [f() for f in h(iter([5, 6]))]
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
 
     fn<Int()> f;
             SNK_ROOTS(g, h, comp, f, (Iterator<fn<Int()>>*) generator_1, (list<Int>) comp_2,
@@ -228,7 +228,7 @@ list<Int> outer(Int n)
         py::close_generator(generator_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(generator_1, f); SNK_CHECK(15);
 
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     fn<Int()> f_2;  SNK_KEEP(f_2);
 
     Iterator<fn<Int()>>* result_2 = h(py::iter_list(list<Int>{5, 6}));

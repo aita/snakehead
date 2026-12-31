@@ -369,7 +369,7 @@ void snk_h_top()
         Any tmp_29 = py::dyn::is_exactly_plainly<::snk::_dyn_re::mappingproxy>(tmp_28)
                 ? py::dyn::as_a<::snk::_dyn_re::mappingproxy>(tmp_28)->items()
                 : py::dyn::callmethod(site_items_2, tmp_28, {});  SNK_DROP(tmp_28); SNK_CHECK(23);
-        py::dyn::Loop loop_3 = py::dyn::loop(tmp_29);  SNK_KEEP(loop_3); SNK_CHECK(23);
+        py::dyn::Loop loop_3 = py::dyn::loop_apart(tmp_29);  SNK_KEEP(loop_3); SNK_CHECK(23);
         while (loop_3.next(item23_29)) {  SNK_KEEP(item23_29); SNK_GC_POLL(23);
             auto held = py::dyn::as_pair(py::dyn::unpacked(item23_29, 2));  SNK_KEEP(held);
             auto& [n, i] = held;  SNK_CHECK(23);

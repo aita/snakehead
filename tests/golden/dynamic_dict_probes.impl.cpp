@@ -178,7 +178,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    dynamic_dict_probes::LOG = py::stored_global<list<Int>>(list<Int>());  SNK_GC();
+    dynamic_dict_probes::LOG = py::stored_global<list<Int>>(list<Int>::to_fill());
 
     dynamic_dict_probes::main();  SNK_CHECK(35);
 }

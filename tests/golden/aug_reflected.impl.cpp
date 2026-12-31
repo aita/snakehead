@@ -290,7 +290,7 @@ void main()
     }
     ys += list<Int>{5};  SNK_KEEP(ys); SNK_GC();
     // L86: ys += list(Many())
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     aug_reflected::Many_ZuZuiter_Zu* Many_iter_1 =
             py::make<aug_reflected::Many_ZuZuiter_Zu>(py::make<Many>());  SNK_KEEP(Many_iter_1);

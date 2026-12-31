@@ -64,7 +64,7 @@ void main()
             // L10: print(repr(pattern), [n for n in names if fnmatch.fnmatchcase(n, pattern)],
             //         repr(fnmatch.translate(pattern)))
             str snk_u = py::repr(pattern);  SNK_KEEP(snk_u);
-            list<str> comp;  SNK_KEEP(comp);
+            list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
             for (str n : names) {  SNK_KEEP(n); SNK_GC_POLL(10);
                 bool fnmatchcase_1 = ::snk::fnmatch::fnmatchcase(n, pattern);  SNK_CHECK(10);
                 if (fnmatchcase_1) {

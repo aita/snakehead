@@ -52,15 +52,13 @@ void fail(Int k)
             SNK_ROOTS(k, (dict<Int, Int>) d);
     if (k == 5) {
         // L22: print({"x": 1}["it's"])
-        Int item_1{};
-        SNK_REQUIRE((dict<str, Int>{{"x", 1}}.item("it's", item_1)), 22);
-        py::print(item_1);  SNK_CHECK_GC(22);
+        Int tmp_1 = py::literal_item("it's", "x", 1);  SNK_CHECK(22); SNK_GC_WITH(tmp_1);
+        py::print(tmp_1);  SNK_CHECK_GC(22);
     }
     if (k == 6) {
         // L24: print({1: 1}[2])
-        Int item_2{};
-        SNK_REQUIRE((dict<Int, Int>{{1, 1}}.item(2, item_2)), 24);
-        py::print(item_2);  SNK_CHECK_GC(24);
+        Int tmp_2 = py::literal_item(2, 1, 1);  SNK_CHECK(24); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(24);
     }
     if (k == 7) {
         // L26: raise KeyError(4)

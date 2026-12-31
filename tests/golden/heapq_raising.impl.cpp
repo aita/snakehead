@@ -33,7 +33,7 @@ SNK_SMALL void Job::init_(str name, Optional<Int> pri)
 // L12: def __lt__(self, other: "Job") -> bool:
 bool Job::snk_u_ZuZult_Zu(Job* other)
 {
-    SNK_DEF("__lt__", 12, bool);
+    SNK_DEF_LEAF("__lt__", 12, bool);
 
     if (this->pri == none || other->pri == none) {
         // L14: raise ValueError("no priority")
@@ -227,7 +227,7 @@ void grown(str how, Int n)
 {
     SNK_DEF("grown", 64, void);
 
-    list<Grows*> comp;
+    list<Grows*> comp = list<Grows*>::to_fill();
     for (std::int64_t k = 0; k < 6; ) {  SNK_GC_WITH(how, n, comp); SNK_POLL(65);
         const std::int64_t k_end_1 = py::range_block_end(k, 6, 1);
         for (; k < k_end_1; k++) {  SNK_GC_WITH(how, n, comp);
@@ -250,7 +250,7 @@ void grown(str how, Int n)
         py::print(print_arg0, py::text_of_exception(e), print_arg2);
                 SNK_DROP(print_arg0); SNK_CHECK_GC(70);
     } SNK_END_TRY
-    list<Grows*> comp_2;
+    list<Grows*> comp_2 = list<Grows*>::to_fill();
     for (std::int64_t k_2 = 0; k_2 < 6; ) {  SNK_GC_WITH(comp_2); SNK_POLL(71);
         const std::int64_t k_end_1_2 = py::range_block_end(k_2, 6, 1);
         for (; k_2 < k_end_1_2; k_2++) {  SNK_GC_WITH(comp_2);
@@ -274,7 +274,7 @@ void grown(str how, Int n)
         py::print(print_arg0_2, py::text_of_exception(e), print_arg2_2);
                 SNK_DROP(print_arg0_2); SNK_CHECK_GC(76);
     } SNK_END_TRY
-    list<Grows*> comp_3;
+    list<Grows*> comp_3 = list<Grows*>::to_fill();
     for (std::int64_t k_3 = 0; k_3 < 6; ) {  SNK_GC_WITH(comp_3); SNK_POLL(77);
         const std::int64_t k_end_1_3 = py::range_block_end(k_3, 6, 1);
         for (; k_3 < k_end_1_3; k_3++) {  SNK_GC_WITH(comp_3);
@@ -341,7 +341,7 @@ void main()
             heapq_raising::grown(how, 7);  SNK_CHECK(90);
         }
     }
-    list<Job*> comp;  SNK_KEEP(comp);
+    list<Job*> comp = list<Job*>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t n = 0; n < 11; ) {  SNK_GC_POLL(91);
         const std::int64_t n_end_1 = py::range_block_end(n, 11, 1);
         for (; n < n_end_1; n++) {  SNK_GC();
@@ -355,7 +355,7 @@ void main()
     list<str> names_1 = heapq_raising::names(good);  SNK_CHECK(93);
     py::print(names_1);  SNK_CHECK_GC(93);
     // L94: print([heapq.heappop(good).name for _ in range(11)])
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     for (std::int64_t ZuZu94_10 = 0; ZuZu94_10 < 11; ) {  SNK_GC_POLL(94);
         const std::int64_t ZuZu94_10_end_1 = py::range_block_end(ZuZu94_10, 11, 1);
         for (; ZuZu94_10 < ZuZu94_10_end_1; ZuZu94_10++) {  SNK_GC();
@@ -373,7 +373,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    heapq_raising::held = py::stored_global<list<Grows*>>(list<Grows*>());  SNK_GC();
+    heapq_raising::held = py::stored_global<list<Grows*>>(list<Grows*>::to_fill());
 
     heapq_raising::main();  SNK_CHECK(97);
 }

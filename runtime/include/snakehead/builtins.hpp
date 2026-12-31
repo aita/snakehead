@@ -338,10 +338,10 @@ public:
     {
         std::vector<T> items;
         each([&](const T& item) { items.push_back(item); });
-        std::sort(items.begin(), items.end(), [](const T& a, const T& b) { return detail::sort_less(a, b); });
         list<T> out;
         for (const T& item : items)
             out.append(item);
+        out.sort();   // (CPython's sort: a float that is no number is in no order with the others, which std::sort may not be given)
         return out;
     }
 
@@ -349,9 +349,7 @@ public:
     friend frozenset operator|(const frozenset& a, const frozenset& b)
     {
         frozenset out;
-        out.o_->table.merge(a.o_->table);
-        if (a.o_ != b.o_)
-            out.o_->table.merge(b.o_->table);
+        out.o_->table.union_of(a.o_->table, b.o_->table);
         return out;
     }
     friend frozenset operator&(const frozenset& a, const frozenset& b)
@@ -405,6 +403,13 @@ private:
     set<T> set_() const { return set<T>::of_object(o_); }
     SetObject<T>* o_;
 };
+
+// Whether xs[i] is there, and whether a number divides another: asked before the operation where the clause of its try
+// cannot tell its exception from a jump (branch: docs/design/exceptions.md)
+template <class C, class I>
+SNAKEHEAD_INLINE bool reaches(const C& xs, I i) { return detail::in_reach(i, xs.size().value()); }
+template <class T>
+SNAKEHEAD_INLINE bool divides(const T& by) { return !(by == T(0)); }
 
 template <class T>
 Int len(const frozenset<T>& s)

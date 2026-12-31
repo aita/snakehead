@@ -112,10 +112,6 @@ struct d_closure_5 {
 // L7: def note(**kw):
 Any note(dict<str, Any> _dyn_kw);
 
-}  // namespace snk::dynamic_decorated_attributes
-
-namespace snk::dynamic_decorated_attributes {
-
 // L14: def in1():
 struct in1_closure_6 {
     void operator()();
@@ -206,10 +202,6 @@ struct bad_closure_15 {
 
 // L48: reg def bad(self):
 Any _snk_function_dynamic_decorated_attributes_L_snk_as_bad();
-
-}  // namespace snk::dynamic_decorated_attributes
-
-export namespace snk::dynamic_decorated_attributes {
 
 // L40: lambda:
 struct lambda_closure_0 {

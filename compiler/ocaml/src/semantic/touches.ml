@@ -201,7 +201,12 @@ let block ~(known : string -> t) ~own (body : stmt list) : t =
 
 (* -- the program --------------------------------------------------------------------------- *)
 
-let known k = Option.value (Hashtbl.find_opt table k) ~default:all
+(* The answers given since it was emptied, for who keeps what they led to (Relations.walked) *)
+let given : (string * t) list ref = ref []
+let same a b = a.all = b.all && a.lens = b.lens && a.elems = b.elems && a.globals = b.globals && Names.equal a.fields b.fields
+
+let answer k = Option.value (Hashtbl.find_opt table k) ~default:all
+let known k = let t = answer k in given := (k, t) :: !given; t
 
 (* what a block of a function may change, as the function sees it *)
 let of_block body = block ~known ~own:true body
@@ -241,7 +246,7 @@ let compute (p : program) =
       t) bodies in
   List.iter (fun comp ->
       let t = List.fold_left (fun acc i ->
-          Array.fold_left (fun acc j -> if List.mem j comp then acc else union acc (known (fst bodies.(j)))) (union acc own.(i)) reads.(i)) none comp in
+          Array.fold_left (fun acc j -> if List.mem j comp then acc else union acc (answer (fst bodies.(j)))) (union acc own.(i)) reads.(i)) none comp in
       List.iter (fun i ->
           let k = fst bodies.(i) in
           (* two bodies of one key are one function to its callers *)

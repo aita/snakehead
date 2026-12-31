@@ -42,13 +42,14 @@ void main()
 {
     SNK_DEF("main", 17, void);
 
-    list<str> names;  SNK_ROOTS(names, (list<str>) texts, (dict<str, Int>) table, (set<Int>) seen);
+    list<str> names = list<str>::to_fill();
+            SNK_ROOTS(names, (list<str>) texts, (dict<str, Int>) table, (set<Int>) seen);
     py::print(infer_empty_for_optional::count(Optional<list<str>>{py::some, names}));
             SNK_CHECK_GC(19);
     names.append("a");
     py::print(infer_empty_for_optional::count(Optional<list<str>>{py::some, names}), names);
             SNK_DROP(names); SNK_CHECK_GC(21);
-    list<str> texts;  SNK_KEEP(texts);
+    list<str> texts = list<str>::to_fill();  SNK_KEEP(texts);
     py::print(infer_empty_for_optional::first<str>(Optional<list<str>>{py::some, texts}, "none"));
             SNK_DROP(texts); SNK_CHECK_GC(23);
     dict<str, Int> table;  SNK_KEEP(table);

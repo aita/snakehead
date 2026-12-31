@@ -23,7 +23,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    classreg::names = py::stored_global<list<str>>(list<str>());  SNK_GC();
+    classreg::names = py::stored_global<list<str>>(list<str>::to_fill());
 }
 
 // The module's initialisation (classreg.py's top): it runs once, at the first import of the module

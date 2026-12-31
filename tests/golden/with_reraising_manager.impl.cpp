@@ -18,7 +18,7 @@ namespace snk::with_reraising_manager {
 
 namespace py = snakehead;
 using py::Exception, py::Generator, py::Int, py::Optional, py::RuntimeError, py::ValueError, py::fn,
-        py::list, py::none, py::str, py::tuple_of;
+        py::list, py::none, py::str;
 using py::operator*;
 
 constexpr const char* snk_file_ = "with_reraising_manager.py";
@@ -182,7 +182,7 @@ namespace snk::with_reraising_manager {
 // L5: def boom(n: int) -> int:
 Int boom(Int n)
 {
-    SNK_DEF("boom", 5, Int);
+    SNK_DEF_LEAF("boom", 5, Int);
 
     if (n > 1) {
         // L7: raise ValueError("boom")
@@ -196,18 +196,13 @@ str a(std::variant<Int, str> x, Int n)
 {
     SNK_DEF("a", 11, str);
 
-    if (x.index() == 0) {  SNK_ROOTS(x, n, (py::stack<::snk::contextlib::suppress>) suppress_obj);
-        py::stack<::snk::contextlib::suppress> suppress_obj;  SNK_KEEP(suppress_obj);
-        {
-            auto&& held = py::init(suppress_obj.make(),
-                    tuple_of<const py::Descriptor*>{&ValueError::descriptor});  SNK_GC();
-            SNK_WITH(held, 13, void) {
-                x = std::variant<Int, str>{std::in_place_index<1>, "s"};  SNK_KEEP(x);
-                with_reraising_manager::boom(n);  SNK_CHECK(15);
-                x = std::variant<Int, str>{std::in_place_index<0>, 3};  SNK_KEEP(x);
-            } SNK_END_WITH
-        }
-                SNK_DROP(n); SNK_PASS();
+    if (x.index() == 0) {
+        SNK_TRY {
+            x = std::variant<Int, str>{std::in_place_index<1>, "s"};
+            with_reraising_manager::boom(n);  SNK_CHECK(15);
+            x = std::variant<Int, str>{std::in_place_index<0>, 3};
+        } SNK_EXCEPT(ValueError) {
+        } SNK_END_GUARD  SNK_ROOTS(x); py::expect_none_left(); SNK_GC();
         // L17: return "?" if isinstance(x, str) else str(x + 1)
         str value_1;
         if (x.index() == 1) {
@@ -226,22 +221,17 @@ Int b(Optional<Int> x, Int n)
 {
     SNK_DEF("b", 21, Int);
 
-    if (x != none) {  SNK_ROOTS(x, n, (py::stack<::snk::contextlib::suppress>) suppress_obj);
-        py::stack<::snk::contextlib::suppress> suppress_obj;  SNK_KEEP(suppress_obj);
-        {
-            auto&& held = py::init(suppress_obj.make(),
-                    tuple_of<const py::Descriptor*>{&ValueError::descriptor});  SNK_GC();
-            SNK_WITH(held, 23, void) {
-                // L24: x += boom(n)
-                Int boom_1 = with_reraising_manager::boom(n);  SNK_CHECK(24);
-                x = Optional<Int>{py::some, *x + boom_1};  SNK_KEEP(x);
-                if (n == 0) {
-                    x = Optional<Int>{py::some, 100};  SNK_KEEP(x);
-                }
-                with_reraising_manager::boom(n + 1);  SNK_CHECK(27);
-            } SNK_END_WITH
-        }
-                SNK_PASS();
+    if (x != none) {
+        SNK_TRY {
+            // L24: x += boom(n)
+            Int boom_1 = with_reraising_manager::boom(n);  SNK_CHECK(24);
+            x = Optional<Int>{py::some, *x + boom_1};
+            if (n == 0) {
+                x = Optional<Int>{py::some, 100};
+            }
+            with_reraising_manager::boom(n + 1);  SNK_CHECK(27);
+        } SNK_EXCEPT(ValueError) {
+        } SNK_END_GUARD  SNK_ROOTS(x); py::expect_none_left(); SNK_GC();
         return *x + 1;
     }
     return 0;

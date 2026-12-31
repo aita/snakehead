@@ -322,12 +322,12 @@ f 175 361 63 renew
 364 2 """Lists made anew, of objects that are shared already and of new ones, and stored where another thread reads them
 373 29 DATA = Data()
 375 30 WRONG: list[str] = []
-377 31 STOP = threading.Event()
-382 79 t = threading.Thread(target=read, args=(DATA,))
-389 80 t.start()
-390 81 renew(DATA, 300)
-391 82 STOP.set()
-392 83 t.join()
-394 84 print(WRONG[:3], len(DATA.nodes), DATA.round, sum(node.n for node in DATA.nodes))
-f 365 407 1 <module>
-411 2 """Lists made anew, of objects that are shared already and of new ones, and stored where another thread reads them
+376 31 STOP = threading.Event()
+381 79 t = threading.Thread(target=read, args=(DATA,))
+388 80 t.start()
+389 81 renew(DATA, 300)
+390 82 STOP.set()
+391 83 t.join()
+393 84 print(WRONG[:3], len(DATA.nodes), DATA.round, sum(node.n for node in DATA.nodes))
+f 365 406 1 <module>
+410 2 """Lists made anew, of objects that are shared already and of new ones, and stored where another thread reads them

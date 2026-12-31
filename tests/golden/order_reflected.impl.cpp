@@ -451,7 +451,7 @@ void main()
     Version* tmp_6 = py::list_max_less(snk_u_9, snk_u_10);  SNK_CHECK(73); SNK_GC_WITH(tmp_6);
     Int snk_u_11 = tmp_6->n;
     py::print(snk_u_4, snk_u_5, snk_u_8, snk_u_11);  SNK_CHECK_GC(73);
-    list<Version*> heap;  SNK_KEEP(heap);
+    list<Version*> heap = list<Version*>::to_fill();  SNK_KEEP(heap);
     for (Version* x : vs) {  SNK_KEEP(x); SNK_GC_POLL(75);
         ::snk::heapq::_heappush_objects<Version*>(heap, x, lambda_closure_6{});  SNK_CHECK(76);
     }

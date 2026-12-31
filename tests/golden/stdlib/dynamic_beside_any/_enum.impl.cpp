@@ -1583,7 +1583,8 @@ SNK_SMALL bool StrEnum::snk_u_ZuZule_Zu(Any other)
     } else {
         bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
                 SNK_CHECK(305);
-        value_2 = tmp_2;
+        value_2 =
+                tmp_2;
     }
     return value_2;
 }
@@ -1630,7 +1631,8 @@ SNK_SMALL bool StrEnum::snk_u_ZuZuge_Zu(Any other)
     } else {
         bool tmp_2 = py::dyn::as_bool(py::dyn::run(py::dyn::Op(49), "declined", {}));
                 SNK_CHECK(313);
-        value_2 = tmp_2;
+        value_2 =
+                tmp_2;
     }
     return value_2;
 }
@@ -3030,7 +3032,7 @@ Any Enum::_add_(Any members, Any member)
         Any tmp_7 = py::dyn::add(tmp_6, py::box(Int(1)));
                 SNK_KEEP(tmp_7); SNK_DROP(tmp_6); SNK_CHECK(53);
         py::dyn::setattr(site_sort_order_2, member,
-                py::line_arg(tmp_7));  SNK_DROP(tmp_7); SNK_CHECK(53);
+                py::line_arg(tmp_7));  SNK_DROP(tmp_7); SNK_CHECK(52);
     }
             SNK_DROP(_dyn_m_48_8, loop_1, m); SNK_CHECK(48);
     // L55: members[member._name_] = member

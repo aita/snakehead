@@ -7,9 +7,9 @@
 //
 // http: the status codes and the methods of HTTP.
 //
-// CPython 3.14's HTTPStatus and HTTPMethod, with their phrases and descriptions. Snakehead: the two
-// enums only (no http.client, http.server or http.cookies: a program has no network), and an enum
-// class is not a value (no `in`), but the iterable of a loop or a built-in (`for s in HTTPStatus`,
+// CPython 3.14's HTTPStatus and HTTPMethod, with their phrases and descriptions. Snakehead: an
+// enum class is not a value (no `in`), but the iterable of a loop or a built-in (`for s in
+//         HTTPStatus`,
 // `list(HTTPStatus)`).
 //
 // The members, their texts and the properties are CPython 3.14's Lib/http/__init__.py.
@@ -33,80 +33,80 @@ namespace snk::http {
 namespace py = snakehead;
 using py::Int, py::dict, py::str;
 
-// L234: def phrase(self) -> str:
+// L233: def phrase(self) -> str:
 SNK_SMALL str HTTPStatus_phrase(HTTPStatus self)
 {
     SNK_LIB_FRAME(str);
 
-    // L235: return _PHRASES[self.value]
+    // L234: return _PHRASES[self.value]
     str item_1{};
-    SNK_REQUIRE(http::PHRASES_.item(enum_value_(self), item_1), 235);
+    SNK_REQUIRE(http::PHRASES_.item(enum_value_(self), item_1), 234);
     return item_1;
 }
 
-// L238: def description(self) -> str:
+// L237: def description(self) -> str:
 SNK_SMALL str HTTPStatus_description(HTTPStatus self)
 {
     SNK_LIB_FRAME(str);
 
-    // L239: return _DESCRIPTIONS[self.value]
+    // L238: return _DESCRIPTIONS[self.value]
     str item_1{};
-    SNK_REQUIRE(http::DESCRIPTIONS_.item(enum_value_(self), item_1), 239);
+    SNK_REQUIRE(http::DESCRIPTIONS_.item(enum_value_(self), item_1), 238);
     return item_1;
 }
 
-// L242: def is_informational(self) -> bool:
+// L241: def is_informational(self) -> bool:
 SNK_SMALL bool HTTPStatus_is_informational(HTTPStatus self)
 {
-    // L243: return 100 <= self.value <= 199
+    // L242: return 100 <= self.value <= 199
     Int tmp_1 = enum_value_(self);
     return 100 <= tmp_1 && tmp_1 <= 199;
 }
 
-// L246: def is_success(self) -> bool:
+// L245: def is_success(self) -> bool:
 SNK_SMALL bool HTTPStatus_is_success(HTTPStatus self)
 {
-    // L247: return 200 <= self.value <= 299
+    // L246: return 200 <= self.value <= 299
     Int tmp_1 = enum_value_(self);
     return 200 <= tmp_1 && tmp_1 <= 299;
 }
 
-// L250: def is_redirection(self) -> bool:
+// L249: def is_redirection(self) -> bool:
 SNK_SMALL bool HTTPStatus_is_redirection(HTTPStatus self)
 {
-    // L251: return 300 <= self.value <= 399
+    // L250: return 300 <= self.value <= 399
     Int tmp_1 = enum_value_(self);
     return 300 <= tmp_1 && tmp_1 <= 399;
 }
 
-// L254: def is_client_error(self) -> bool:
+// L253: def is_client_error(self) -> bool:
 SNK_SMALL bool HTTPStatus_is_client_error(HTTPStatus self)
 {
-    // L255: return 400 <= self.value <= 499
+    // L254: return 400 <= self.value <= 499
     Int tmp_1 = enum_value_(self);
     return 400 <= tmp_1 && tmp_1 <= 499;
 }
 
-// L258: def is_server_error(self) -> bool:
+// L257: def is_server_error(self) -> bool:
 SNK_SMALL bool HTTPStatus_is_server_error(HTTPStatus self)
 {
-    // L259: return 500 <= self.value <= 599
+    // L258: return 500 <= self.value <= 599
     Int tmp_1 = enum_value_(self);
     return 500 <= tmp_1 && tmp_1 <= 599;
 }
 
-// L279: def description(self) -> str:
+// L278: def description(self) -> str:
 SNK_SMALL str HTTPMethod_description(HTTPMethod self)
 {
     SNK_LIB_FRAME(str);
 
-    // L280: return _METHODS[self.value]
+    // L279: return _METHODS[self.value]
     str item_1{};  SNK_ROOTS_IN(py::ctx(), item_1);
-    SNK_REQUIRE(http::METHODS_.item(enum_value_(self), item_1), 280);
+    SNK_REQUIRE(http::METHODS_.item(enum_value_(self), item_1), 279);
     return item_1;
 }
 
-// L275: def __repr__(self) -> str:
+// L274: def __repr__(self) -> str:
 SNK_SMALL str HTTPMethod_repr_(HTTPMethod self)
 {
     return py::format("<HTTPMethod.", str(enum_name_(self)), ">");

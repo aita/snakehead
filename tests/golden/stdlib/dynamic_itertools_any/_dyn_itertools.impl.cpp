@@ -29,8 +29,9 @@ import snakehead;
 namespace snk::_dyn_itertools {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Generator, py::Int, py::Object, py::RuntimeError,
-        py::StopIteration, py::TypeError, py::ValueError, py::fn, py::list, py::str, py::tuple_of;
+using py::Any, py::Exception, py::Generator, py::Int, py::Object, py::OverflowError,
+        py::RuntimeError, py::StopIteration, py::TypeError, py::ValueError, py::fn, py::list,
+        py::str, py::tuple_of;
 
 // L286: def __init__(self, iterable):
 void _tee::init_(Any iterable)
@@ -913,15 +914,36 @@ bool repeat::snk_h_step(Any& out)
                 sent = py::none_value<decltype(sent)>();
             }
         }
-        snk_u_Zudyn_ZuZu383_4_from_1 = Int(0);
-        tmp_1 = py::box(py::dyn::index_value(times));  SNK_LEAVE_PASS();
-        tmp_2 = py::dyn::to_int(tmp_1);  SNK_LEAVE_PASS();
-        snk_u_Zudyn_ZuZu383_4_to_1 = tmp_2;
-        snk_u_Zudyn_ZuZu383_4_range_1 =
-                py::RangeLoop<true>(snk_u_Zudyn_ZuZu383_4_from_1, snk_u_Zudyn_ZuZu383_4_to_1, 1);
-        for (; snk_u_Zudyn_ZuZu383_4_range_1.next(snk_u_Zudyn_ZuZu383_4); ) {
-            _ = py::box(snk_u_Zudyn_ZuZu383_4);
-            // L384: yield object
+        // L383: if not -sys.maxsize - 1 <= times <= sys.maxsize:
+        //           raise OverflowError("Python int too large to convert to C ssize_t")
+        snk_h_part_chained_0_383_11 = py::box(
+                py::int_constant<(-std::int64_t{9223372036854775807} - 1)>());
+        tmp_1 = py::dyn::le(snk_h_part_chained_0_383_11, times);  SNK_LEAVE_PASS();
+        and_1 = tmp_1;
+        if (and_1) {
+            tmp_2 =
+                    py::dyn::le(times,
+                    py::box(py::int_constant<std::int64_t{9223372036854775807}>()));
+                    SNK_LEAVE_PASS();
+            and_1 = tmp_2;
+        }
+        snk_h_part_chained_0_result_383_11 = and_1;
+        if (!snk_h_part_chained_0_result_383_11) {
+            // L384: raise OverflowError("Python int too large to convert to C ssize_t")
+            py::raise(py::exception_with<OverflowError>(
+                    py::box(str("Python int too large to convert to C ssize_t"))));
+            state = -1;
+            return py::raised_out(this);
+        }
+        snk_u_Zudyn_ZuZu385_4_from_1 = Int(0);
+        tmp_3 = py::box(py::dyn::index_value(times));  SNK_LEAVE_PASS();
+        tmp_4 = py::dyn::to_int(tmp_3);  SNK_LEAVE_PASS();
+        snk_u_Zudyn_ZuZu385_4_to_1 = tmp_4;
+        snk_u_Zudyn_ZuZu385_4_range_1 =
+                py::RangeLoop<true>(snk_u_Zudyn_ZuZu385_4_from_1, snk_u_Zudyn_ZuZu385_4_to_1, 1);
+        for (; snk_u_Zudyn_ZuZu385_4_range_1.next(snk_u_Zudyn_ZuZu385_4); ) {
+            _ = py::box(snk_u_Zudyn_ZuZu385_4);
+            // L386: yield object
             out = object;  SNK_KEEP(out);
             state = 2;
             return true;
@@ -957,18 +979,18 @@ namespace snk::_dyn_itertools {
 
 _pairs::_pairs(Any iterator) : iterator(iterator) {}
 
-// L391: for: the body, to its next yield (false when it ends)
+// L393: for: the body, to its next yield (false when it ends)
 bool _pairs::body_1(Any& out)
 {
     switch (tstate_1) {
     case 0:
-        while (generator_1->next(_dyn_b_391_4)) {
+        while (generator_1->next(_dyn_b_393_4)) {
             if (!SNK_POLLED()) {
                 tstate_1 = 0;
                 return false;
             }
-            b = _dyn_b_391_4;
-            // L392: yield a, b
+            b = _dyn_b_393_4;
+            // L394: yield a, b
             out = py::box(std::pair<Any, Any>{a, b});
             tstate_1 = 1;
             return true;
@@ -1000,7 +1022,7 @@ bool _pairs::snk_h_step(Any& out)
     case 0:
         a = py::dyn::unbound();
         b = py::dyn::unbound();
-        // L388: a = next(iterator, _pairs)
+        // L390: a = next(iterator, _pairs)
         tmp_1 =
                 py::dyn::module_function<_dyn_itertools::_pairs,
                 fn<Generator<Any, Any, Any>*(Any)>>(
@@ -1014,7 +1036,7 @@ bool _pairs::snk_h_step(Any& out)
                  return py::dyn::from_generator(f(a[0])); });  SNK_GC(); SNK_LEAVE_PASS();
         tmp_2 = py::dyn::run(py::dyn::Op(42), "", {iterator, tmp_1});  SNK_GC(); SNK_LEAVE_PASS();
         a = tmp_2;
-        // L389: if a is _pairs:
+        // L391: if a is _pairs:
         //           return
         tmp_3 =
                 py::dyn::module_function<_dyn_itertools::_pairs,
@@ -1029,12 +1051,12 @@ bool _pairs::snk_h_step(Any& out)
                  return py::dyn::from_generator(f(a[0])); });  SNK_GC(); SNK_LEAVE_PASS();
         tmp_4 = py::dyn::is_same(a, tmp_3);  SNK_GC(); SNK_LEAVE_PASS();
         if (tmp_4) {
-            // L390: return
+            // L392: return
             returned = Any();  SNK_GC();
             state = -1;
             return false;
         }
-        // L391: for b in iterator:
+        // L393: for b in iterator:
         tmp_5 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {iterator}));
                 SNK_GC(); SNK_LEAVE_PASS();
         generator_1 = tmp_5;
@@ -1082,14 +1104,14 @@ void _pairs::snk_h_release()
 
 _products::_products(Any pools) : pools(pools) {}
 
-// L405: for: the body, to its next yield (false when it ends)
+// L407: for: the body, to its next yield (false when it ends)
 bool _products::body_1(Any& out)
 {
     switch (tstate_1) {
     case 0:
-        while (generator_1->next(_dyn_x_405_4)) {
-            x = _dyn_x_405_4;
-            // L406: for y in pools[-1]:
+        while (generator_1->next(_dyn_x_407_4)) {
+            x = _dyn_x_407_4;
+            // L408: for y in pools[-1]:
             tmp_4 = py::dyn::getitem(pools, py::box(Int(-1)));
             if (py::raised()) {
                 tstate_1 = 0;
@@ -1120,14 +1142,14 @@ bool _products::body_1(Any& out)
     return false;
 }
 
-// L406: for: the body, to its next yield (false when it ends)
+// L408: for: the body, to its next yield (false when it ends)
 bool _products::body_2(Any& out)
 {
     switch (tstate_2) {
     case 0:
-        while (generator_2->next(_dyn_y_406_8)) {
-            y = _dyn_y_406_8;
-            // L407: yield tuple(x + [y])
+        while (generator_2->next(_dyn_y_408_8)) {
+            y = _dyn_y_408_8;
+            // L409: yield tuple(x + [y])
             tmp_6 = py::dyn::add(x, py::box(list<Any>{y}));
             if (py::raised()) {
                 tstate_2 = 0;
@@ -1171,28 +1193,28 @@ bool _products::snk_h_step(Any& out)
         x = py::dyn::unbound();
         y = py::dyn::unbound();
         result = py::box(list<Any>{py::box(list<Any>::to_fill())});
-        // L403: for pool in pools[:-1]:
+        // L405: for pool in pools[:-1]:
         //           result = [x + [y] for x in result for y in pool]
         tmp_1 = py::dyn::getslice(pools, Any(), py::box(Int(-1)), Any());  SNK_LEAVE_PASS();
         loop_1 = py::dyn::loop(tmp_1);  SNK_LEAVE_PASS();
-        while (loop_1.next(_dyn_pool_403_4)) {
-            pool = _dyn_pool_403_4;
-            snk_h_comp_404_17 = list<Any>::to_fill();
+        while (loop_1.next(_dyn_pool_405_4)) {
+            pool = _dyn_pool_405_4;
+            snk_h_comp_406_17 = list<Any>::to_fill();
             loop_2 = py::dyn::loop(result);  SNK_LEAVE_PASS();
-            while (loop_2.next(snk_h_v_x_404_17)) {
+            while (loop_2.next(snk_h_v_x_406_17)) {
                 loop_3 = py::dyn::loop(pool);  SNK_LEAVE_PASS();
-                while (loop_3.next(snk_h_v_y_404_17)) {
-                    tmp_2 = py::dyn::add(snk_h_v_x_404_17, py::box(list<Any>{snk_h_v_y_404_17}));
+                while (loop_3.next(snk_h_v_y_406_17)) {
+                    tmp_2 = py::dyn::add(snk_h_v_x_406_17, py::box(list<Any>{snk_h_v_y_406_17}));
                             SNK_LEAVE_PASS();
-                    snk_h_comp_404_17.append(tmp_2);  SNK_LEAVE_PASS();
+                    snk_h_comp_406_17.append(tmp_2);  SNK_LEAVE_PASS();
                 }
                         SNK_LEAVE_PASS();
             }
                     SNK_LEAVE_PASS();
-            result = py::box(snk_h_comp_404_17);
+            result = py::box(snk_h_comp_406_17);
         }
                 SNK_LEAVE_PASS();
-        // L405: for x in result:
+        // L407: for x in result:
         tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {result}));  SNK_LEAVE_PASS();
         generator_1 = tmp_3;
     case 1:;
@@ -1602,18 +1624,18 @@ Any tee(Any iterable, Any n)
     return tmp_10;
 }
 
-// L396: def pairwise(iterable, /):
+// L398: def pairwise(iterable, /):
 // Return an iterator of overlapping pairs taken from the input iterator.
 SNK_SMALL Any pairwise(Any iterable)
 {
     SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), (Any) tmp_1);
 
-    // L398: return _pairs(iter(iterable))
-    Any tmp_1 = py::dyn::iterator_of(iterable);  SNK_KEEP(tmp_1); SNK_CHECK(398);
+    // L400: return _pairs(iter(iterable))
+    Any tmp_1 = py::dyn::iterator_of(iterable);  SNK_KEEP(tmp_1); SNK_CHECK(400);
     return py::dyn::from_generator(py::make<_dyn_itertools::_pairs>(tmp_1));
 }
 
-// L410: def product(*iterables, repeat=1):
+// L412: def product(*iterables, repeat=1):
 Any product(tuple_of<Any> _dyn_iterables, Any repeat)
 {
     SNK_LIB_FRAME(Any);
@@ -1622,32 +1644,32 @@ Any product(tuple_of<Any> _dyn_iterables, Any repeat)
     Any pools = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), _dyn_iterables, repeat, iterables, pools, (list<Any>) comp,
                     (Any) pool, (py::dyn::Loop) loop_1);
-    // L412: if repeat < 0:
+    // L414: if repeat < 0:
     //           raise ValueError("repeat argument cannot be negative")
-    bool tmp_1 = py::dyn::lt(repeat, py::box(Int(0)));  SNK_CHECK(412);
+    bool tmp_1 = py::dyn::lt(repeat, py::box(Int(0)));  SNK_CHECK(414);
     if (tmp_1) {
-        // L413: raise ValueError("repeat argument cannot be negative")
+        // L415: raise ValueError("repeat argument cannot be negative")
         SNK_RAISE(py::exception_with<ValueError>(
-                py::box(str("repeat argument cannot be negative"))), 413);
+                py::box(str("repeat argument cannot be negative"))), 415);
     }
-    // L414: pools = [tuple(pool) for pool in iterables] * repeat
+    // L416: pools = [tuple(pool) for pool in iterables] * repeat
     list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any pool;  SNK_KEEP(pool);
-    py::dyn::Loop loop_1 = py::dyn::loop(iterables);  SNK_KEEP(loop_1); SNK_CHECK(414);
+    py::dyn::Loop loop_1 = py::dyn::loop(iterables);  SNK_KEEP(loop_1); SNK_CHECK(416);
     while (loop_1.next(pool)) {  SNK_KEEP(pool);
-        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "tuple", {pool});  SNK_CHECK(414);
-        comp.append(tmp_2);  SNK_CHECK(414);
+        Any tmp_2 = py::dyn::run(py::dyn::Op(49), "tuple", {pool});  SNK_CHECK(416);
+        comp.append(tmp_2);  SNK_CHECK(416);
     }
-            SNK_DROP(_dyn_iterables, iterables, loop_1, pool); SNK_CHECK(414);
+            SNK_DROP(_dyn_iterables, iterables, loop_1, pool); SNK_CHECK(416);
     pools = py::dyn::mul(py::box(comp), repeat);
-            SNK_KEEP(pools); SNK_DROP(repeat, comp); SNK_CHECK(414);
-    // L415: if not pools:
+            SNK_KEEP(pools); SNK_DROP(repeat, comp); SNK_CHECK(416);
+    // L417: if not pools:
     //           return iter([()])
-    bool tmp_3 = py::dyn::truth(pools);  SNK_CHECK(415);
+    bool tmp_3 = py::dyn::truth(pools);  SNK_CHECK(417);
     if (!tmp_3) {
-        // L416: return iter([()])
+        // L418: return iter([()])
         Any tmp_4 = py::dyn::iterator_of(py::box(list<Any>{py::box(std::tuple<>{})}));
-                SNK_CHECK(416);
+                SNK_CHECK(418);
         return tmp_4;
     }
     return py::dyn::from_generator(py::make<_dyn_itertools::_products>(pools));
@@ -1875,12 +1897,17 @@ void repeat::trace_fields(py::Tracer& t) const
     py::trace(t, this->object);
     py::trace(t, this->times);
     py::trace(t, this->_);
-    py::trace(t, this->snk_u_Zudyn_ZuZu383_4);
-    py::trace(t, this->snk_u_Zudyn_ZuZu383_4_from_1);
+    py::trace(t, this->snk_h_part_chained_0_383_11);
+    py::trace(t, this->snk_h_part_chained_0_result_383_11);
+    py::trace(t, this->snk_u_Zudyn_ZuZu385_4);
     py::trace(t, this->tmp_1);
+    py::trace(t, this->and_1);
     py::trace(t, this->tmp_2);
-    py::trace(t, this->snk_u_Zudyn_ZuZu383_4_to_1);
-    py::trace(t, this->snk_u_Zudyn_ZuZu383_4_range_1);
+    py::trace(t, this->snk_u_Zudyn_ZuZu385_4_from_1);
+    py::trace(t, this->tmp_3);
+    py::trace(t, this->tmp_4);
+    py::trace(t, this->snk_u_Zudyn_ZuZu385_4_to_1);
+    py::trace(t, this->snk_u_Zudyn_ZuZu385_4_range_1);
 }
 
 SNK_GENERATOR_TABLES(repeat, "repeat");
@@ -1891,7 +1918,7 @@ void _pairs::trace_fields(py::Tracer& t) const
     py::trace(t, this->iterator);
     py::trace(t, this->a);
     py::trace(t, this->b);
-    py::trace(t, this->_dyn_b_391_4);
+    py::trace(t, this->_dyn_b_393_4);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
     py::trace(t, this->tmp_3);
@@ -1915,12 +1942,12 @@ void _products::trace_fields(py::Tracer& t) const
     py::trace(t, this->pool);
     py::trace(t, this->x);
     py::trace(t, this->y);
-    py::trace(t, this->_dyn_pool_403_4);
-    py::trace(t, this->snk_h_v_x_404_17);
-    py::trace(t, this->snk_h_v_y_404_17);
-    py::trace(t, this->snk_h_comp_404_17);
-    py::trace(t, this->_dyn_x_405_4);
-    py::trace(t, this->_dyn_y_406_8);
+    py::trace(t, this->_dyn_pool_405_4);
+    py::trace(t, this->snk_h_v_x_406_17);
+    py::trace(t, this->snk_h_v_y_406_17);
+    py::trace(t, this->snk_h_comp_406_17);
+    py::trace(t, this->_dyn_x_407_4);
+    py::trace(t, this->_dyn_y_408_8);
     py::trace(t, this->tmp_1);
     py::trace(t, this->loop_1);
     py::trace(t, this->loop_2);

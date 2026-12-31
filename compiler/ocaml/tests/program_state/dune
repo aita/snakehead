@@ -1,0 +1,7 @@
+; what the compiler holds after it has loaded a program: the OCaml side of tests/library_store_test.py
+(executable
+ (name program_state)
+ (foreign_stubs
+  (language c)
+  (names globals_stubs))
+ (libraries syntax hir h1 semantic driver unix))

@@ -1,15 +1,15 @@
 snakehead-sourcemap 1
 file itertools.cppm ../../stdlib/itertools.py
-64 778 def starmap[A, B, R](function: Callable[[A, B], R], iterable: Iterable[tuple[A, B]], /) -> Iterator[R]:
-121 783 for a, b in iterable:
-124 784 try:
-125 785 made = function(a, b)
+64 781 def starmap[A, B, R](function: Callable[[A, B], R], iterable: Iterable[tuple[A, B]], /) -> Iterator[R]:
+121 786 for a, b in iterable:
+124 787 try:
+125 788 made = function(a, b)
 l 125 132
-133 787 return
+133 790 return
 l 133 134
-135 784 try:
-144 788 yield made
-172 783 for a, b in iterable:
+135 787 try:
+144 791 yield made
+172 786 for a, b in iterable:
 file itertools.impl.cpp ../../stdlib/itertools.py
 file operator_.cppm ../../stdlib/operator.py
 41 66 def mul[T: (int, float)](a: T, b: T, /) -> T:

@@ -65,7 +65,7 @@ list<Int> defaults_per_def()
 {
     SNK_DEF("defaults_per_def", 22, list<Int>);
 
-    list<Int> out_;  SNK_ROOTS(out_, (fn<Int(Int, Int)>) scaled);
+    list<Int> out_ = list<Int>::to_fill();  SNK_ROOTS(out_, (fn<Int(Int, Int)>) scaled);
     for (std::int64_t i = 0; i < 3; ) {  SNK_GC_POLL(24);
         const std::int64_t i_end_1 = py::range_block_end(i, 3, 1);
         for (; i < i_end_1; i++) {  SNK_GC();

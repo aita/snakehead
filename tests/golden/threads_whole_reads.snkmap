@@ -306,18 +306,18 @@ f 95 230 35 look
 242 77 done = Event()
 244 78 torn: list[str] = []
 247 79 ts = [Thread(target=look, args=(done, torn)) for _ in range(2)] + [Thread(target=change, args=(done,))]
-267 80 for t in ts:
-269 81 t.start()
-271 82 for t in ts:
-273 83 t.join()
-277 84 print(sorted(set(torn)))
-f 234 279 76 main
-282 1 """What reads a whole list, set or dict that another thread changes sees it as it is at one moment
-288 6 ONES: list[int] = []
+268 80 for t in ts:
+270 81 t.start()
+272 82 for t in ts:
+274 83 t.join()
+278 84 print(sorted(set(torn)))
+f 234 280 76 main
+283 1 """What reads a whole list, set or dict that another thread changes sees it as it is at one moment
+289 6 ONES: list[int] = []
 290 7 WORDS: list[str] = []
 292 8 BYTES: list[bytes] = []
 294 9 KEYS: set[int] = set()
 295 10 TABLE: dict[int, int] = {}
 298 87 main()
-f 283 299 1 <module>
+f 284 299 1 <module>
 303 1 """What reads a whole list, set or dict that another thread changes sees it as it is at one moment

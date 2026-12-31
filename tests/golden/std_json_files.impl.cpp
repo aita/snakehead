@@ -65,7 +65,7 @@ void main()
     SNK_WITH(tmp_1, 12, ::snk::io::BufferedReader* f) {
                 SNK_KEEP(f);
         // L13: print([len(line) for line in f], isinstance(f, io.BufferedReader))
-        list<Int> comp;  SNK_KEEP(comp);
+        list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
         bytes line;  SNK_KEEP(line);
         ::snk::io::BufferedReader_ZuZuiter_Zu* BufferedReader_iter_1 =
                 py::make<::snk::io::BufferedReader_ZuZuiter_Zu>(f);

@@ -334,7 +334,7 @@ bytes decompress(bytes data)
             (list<bytes>) results, (bytes) res);
 
     py::stack<BZ2Decompressor> bz2decompressor_obj;  SNK_KEEP(bz2decompressor_obj);
-    list<bytes> results;  SNK_KEEP(results);
+    list<bytes> results = list<bytes>::to_fill();  SNK_KEEP(results);
     while (py::len(data) != 0) {
         bool breaking = false;
         BZ2Decompressor* decomp = py::init_rooted(bz2decompressor_obj.make());  SNK_CHECK(193);

@@ -162,7 +162,7 @@ void main()
                     } SNK_EXCEPT_OF(Exception, (Exception, StopIteration), e) {
                         Int s = exception_args_outlive::g(30);  SNK_KEEP(s); SNK_CHECK(65);
                         // L66: print(how, s, [show(a) for a in e.args])
-                        list<str> comp;  SNK_KEEP(comp);
+                        list<str> comp = list<str>::to_fill();  SNK_KEEP(comp);
                         {
                             auto&& held = py::exception_args(e);  SNK_KEEP(held);
                             for (Any a : held) {  SNK_KEEP(a); SNK_GC_POLL(66);

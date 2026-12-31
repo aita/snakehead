@@ -1334,7 +1334,7 @@ let overload_signature menv ~const ~is_method (s : A.stmt) (f : A.funcdef) (impl
                    | TOptional t -> equal_ty t sg.ret
                    (* an implementation giving Any: its box read as the overload's type,
                       its tag checked (a TypeError if it holds another) *)
-                   | TAny -> any_reads_as sg.ret
+                   | TAny -> any_reads_as sg.ret || (Hashtbl.mem Types.dynamic_mods !cur_mod && dyn_reads_as sg.ret)
                    | _ -> false) in
   if not ok_ret && impl.ret = TAny then
     error s.sloc "this overload gives a %s, which an Any the implementation returns cannot be read back as (int, float, bool, str, list[Any], dict[str, Any], a class or Any can)" (ty_name sg.ret);
@@ -1464,7 +1464,8 @@ let declare_method menv ~const cls (s : A.stmt) (f : A.funcdef) =
   let of_self = not (is_class_level m) && signature_names_self msig in
   if is_class_method m || of_self then Hashtbl.replace class_method_calls (meth_key m) (cls_calls ~of_self whole);
   cls.methods <- cls.methods @ [ m ];
-  if not (Hashtbl.mem Types.dynamic_mods cls.cmod) then
+  (* (a standard module's of dynamic code: for the typed code that calls it, Check.method_overloads) *)
+  if not (Hashtbl.mem Types.dynamic_mods cls.cmod) || Stdmods.is_std_module cls.cmod then
     Option.iter (declare_method_overloads menv ~const m whole) (Option.map Lower.of_body (Hashtbl.find_opt Syntax.Overloads.of_methods (cls.cmod, s.sloc)));
   !gen
 
@@ -2257,10 +2258,14 @@ let widens ?(dynamic = false) ?(stars = true) (b : signature) (m : signature) =
     || (not (target = TFloat || ty = TAny || target = TAny))
        && (try Syntax.Diag.quietly (fun () -> ignore (expect_ty A.no_loc ~target probe)); true with Syntax.Diag.Error _ -> false) in
   let plain (p : param) = p.pkind = Positional || p.pkind = PosOnly in
+  (* (both take a *args as their last: the bridge hands it on, http.server's log_message()) *)
+  let rest (x : param) (y : param) = match x.pkind, x.pty, y.pkind, y.pty with
+    | VarArgs, TTupleOf x, VarArgs, TTupleOf y -> fits ~target:y x
+    | _ -> false in
   List.length m.params >= n
-  && List.for_all plain b.params
+  && List.for_all (fun (p : param) -> plain p || (p.pkind = VarArgs && List.length m.params = n && p == List.nth b.params (n - 1))) b.params
   && List.for_all2 (fun (x : param) (y : param) ->
-      plain y && (x.pkind = PosOnly || (y.pkind = Positional && x.pname = y.pname)) && fits ~target:y.pty x.pty)
+      rest x y || plain x && plain y && (x.pkind = PosOnly || (y.pkind = Positional && x.pname = y.pname)) && fits ~target:y.pty x.pty)
     b.params (List.filteri (fun i _ -> i < n) m.params)
   && List.for_all (fun (p : param) -> p.pdefault <> None || (p.pkind = VarArgs && stars && not dynamic)) (List.filteri (fun i _ -> i >= n) m.params)
   && (if dynamic && b.ret = TAny && (match m.ret with TGen _ | TIter _ -> true | _ -> false) then true   (* (boxed as it is) *)
@@ -2289,10 +2294,12 @@ let bridge_to (seen : signature) name ~target (m : meth) =
   let n = List.length seen.params in
   let own = first n m.msig.params in
   let it = e (A.Attribute (e (A.Name ("self", A.Made)), target)) in
-  let call = if is_user_property m then it else e (A.Call (it, List.map (fun (p : param) -> e (A.Name (p.pname, A.Made))) own, [])) in
+  let named (p : param) = e (A.Name (p.pname, A.Made)) in
+  let call = if is_user_property m then it
+    else e (A.Call (it, List.map (fun (p : param) -> if p.pkind = VarArgs then e (A.Starred (named p)) else named p) own, [])) in
   let self = List.hd (m.mast.fargs.posonlyargs @ m.mast.fargs.args) in
-  let fargs = { A.posonlyargs = []; args = { self with annotation = None } :: List.map (fun (p : param) -> { A.name = p.pname; annotation = None; aloc = loc }) own;
-                vararg = None; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = List.filter_map Fun.id (first n (default_exprs m.mast)) } in
+  let fargs = { A.posonlyargs = []; args = { self with annotation = None } :: List.filter_map (fun (p : param) -> if p.pkind = VarArgs then None else Some { A.name = p.pname; annotation = None; aloc = loc }) own;
+                vararg = List.find_map (fun (p : param) -> if p.pkind = VarArgs then Some { A.name = p.pname; annotation = None; aloc = loc } else None) own; kwonlyargs = []; kw_defaults = []; kwarg = None; defaults = List.filter_map Fun.id (first n (default_exprs m.mast)) } in
   let body = [ { A.s = (if seen.ret = TNone then A.Expr call else A.Return (Some call)); sloc = loc } ] in
   { m with mname = name; mast = { m.mast with fname = name; fargs; body; returns = None };
            msig = { params = List.map2 (fun (b : param) (p : param) -> { b with pname = p.pname; pdefault = default_as b.pty p; pvar = new_var p.pname b.pty }) seen.params own;

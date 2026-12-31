@@ -202,8 +202,7 @@ void snk_h_top()
     // L57: print(k[5] + 1, made({"a": "of a dict"}))
     Any held57 = py::dyn::add(dynamic_index_texts::k->snk_u_ZuZugetitem_Zu(py::box(Int(5))),
             py::box(Int(1)));  SNK_KEEP(held57); SNK_CHECK_GC(57);
-    Any tmp_5 = py::dyn::run(py::dyn::Op(49), "dict_of",
-            {py::box(str("a")), py::box(str("of a dict"))});
+    Any tmp_5 = py::dyn::boxed(dict<str, str>{{"a", "of a dict"}});
             SNK_DROP(_getitem_1, put_1, held45_2, held45, held49_2, held49, held51_2, held51);
             SNK_DROP(ov200_put_1, ov250_put_1, template_1, tmp_1, tmp_2, tmp_3, tmp_4);
             SNK_CHECK(57); SNK_GC_WITH(tmp_5);

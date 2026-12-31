@@ -377,7 +377,7 @@ list<Int> scaled(list<Int> xs, Int k)
 
     fn<Iterator<Int>*(Int)> each = py::in_frame(each_frame.make(each_closure_0{xs, offset, k}));
 
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int y;  SNK_KEEP(y);
 
     // L15: [y for y in each(1)]

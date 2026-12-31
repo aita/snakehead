@@ -17,14 +17,14 @@ file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
 47 49 def __repr__(self) -> str:
 57 50 return (f"sys.float_info(max={self.max}, max_exp={self.max_exp}, max_10_exp={self.max_10_exp}, min={self.min}, "
 59 51 f"min_exp={self.min_exp}, min_10_exp={self.min_10_exp}, dig={self.dig}, mant_dig={self.mant_dig}, "
-61 52 f"epsilon={self.epsilon}, radix={self.radix}, rounds={self.rounds})")
-62 50 return (f"sys.float_info(max={self.max}, max_exp={self.max_exp}, max_10_exp={self.max_10_exp}, min={self.min}, "
-71 21 def _platform() -> str: ...
-81 24 _sys_platform: str = _platform()
-84 25 _sys_byteorder: str = "little"
-85 26 _sys_maxunicode: int = 0x10FFFF
-87 55 _sys_float_info = float_info()
-93 24 _sys_platform: str = _platform()
+63 52 f"epsilon={self.epsilon}, radix={self.radix}, rounds={self.rounds})")
+66 50 return (f"sys.float_info(max={self.max}, max_exp={self.max_exp}, max_10_exp={self.max_10_exp}, min={self.min}, "
+74 21 def _platform() -> str: ...
+84 24 _sys_platform: str = _platform()
+87 25 _sys_byteorder: str = "little"
+88 26 _sys_maxunicode: int = 0x10FFFF
+90 55 _sys_float_info = float_info()
+96 24 _sys_platform: str = _platform()
 file snakehead_pattern.cppm ../../stdlib/snakehead_pattern.py
 38 22 class Piece:
 58 88 class Pattern:
@@ -205,69 +205,69 @@ file itertools.cppm ../../stdlib/itertools.py
 115 93 if times is None:
 116 94 while True:
 118 95 yield object
-124 97 for _ in range(_size(times)):
-130 98 yield object
-182 596 def _product[T](given: list[list[T]], repeat: int) -> Iterator[tuple[T, ...]]:
-256 597 pools: list[list[T]] = []
-257 598 for _ in range(repeat):
-261 599 for p in given:
-266 600 pools.append(p)
-269 601 for p in pools:
-274 602 if not p:
-275 603 return
-279 604 n = len(pools)
-280 605 if n == 2:
-281 606 last = pools[1]
-282 607 for x in pools[0]:
-287 608 for y in last:
-293 609 yield _as_tuple(x, y)
-299 610 return
-302 612 at = [0 for _ in range(n)]
-304 613 result = [p[0] for p in pools]
-319 614 while True:
-321 615 yield _as_tuple(*result)
-325 616 i = n - 1
-326 617 while i >= 0:
-327 618 pool = pools[i]
-329 619 at[i] += 1
-338 620 if at[i] < len(pool):
-340 621 result[i] = pool[at[i]]
-349 622 break
-351 623 at[i] = 0
-353 624 result[i] = pool[0]
-362 625 i -= 1
-364 626 if i < 0:
-365 627 return
-438 635 def _product_2[A, B](a: list[A], b: list[B]) -> Iterator[tuple[A, B]]:
-482 636 for x in a:
-487 637 for y in b:
-493 638 yield (x, y)
-544 645 def _product_3[A, B, C](a: list[A], b: list[B], c: list[C]) -> Iterator[tuple[A, B, C]]:
-598 646 for x in a:
-603 647 for y in b:
-608 648 for z in c:
-614 649 yield (x, y, z)
-673 656 def _product_4[A, B, C, D](a: list[A], b: list[B], c: list[C], d: list[D]) -> Iterator[tuple[A, B, C, D]]:
-733 657 for x in a:
-738 658 for y in b:
-743 659 for z in c:
-748 660 for w in d:
-754 661 yield (x, y, z, w)
-820 43 def _as_tuple[T](*items: T) -> tuple[T, ...]:
-822 44 return items
-850 573 def product[T](*iterables: Iterable[T], repeat: int = 1) -> Iterator[tuple[T, ...]]:
-856 588 if _size(repeat) < 0:
-859 589 raise ValueError("repeat argument cannot be negative")
-862 590 pools: list[list[T]] = []
-865 591 for it in iterables:
-867 592 pools.append([x for x in it])
-876 593 return _product(pools, repeat)
-881 630 def _snk_product_mixed_2[A, B](a: Iterable[A], b: Iterable[B], /) -> Iterator[tuple[A, B]]:
-887 632 return _product_2([x for x in a], [y for y in b])
-908 641 def _snk_product_mixed_3[A, B, C](a: Iterable[A], b: Iterable[B], c: Iterable[C], /) -> Iterator[tuple[A, B, C]]:
-915 642 return _product_3([x for x in a], [y for y in b], [z for z in c])
-944 652 def _snk_product_mixed_4[A, B, C, D](a: Iterable[A], b: Iterable[B], c: Iterable[C], d: Iterable[D], /) -> Iterator[tuple[A, B, C, D]]:
-951 653 return _product_4([x for x in a], [y for y in b], [z for z in c], [w for w in d])
+128 97 for _ in range(_size(times)):
+138 98 yield object
+194 596 def _product[T](given: list[list[T]], repeat: int) -> Iterator[tuple[T, ...]]:
+268 597 pools: list[list[T]] = []
+269 598 for _ in range(repeat):
+273 599 for p in given:
+278 600 pools.append(p)
+281 601 for p in pools:
+286 602 if not p:
+287 603 return
+291 604 n = len(pools)
+292 605 if n == 2:
+293 606 last = pools[1]
+294 607 for x in pools[0]:
+299 608 for y in last:
+305 609 yield _as_tuple(x, y)
+315 610 return
+318 612 at = [0 for _ in range(n)]
+320 613 result = [p[0] for p in pools]
+335 614 while True:
+337 615 yield _as_tuple(*result)
+345 616 i = n - 1
+346 617 while i >= 0:
+347 618 pool = pools[i]
+349 619 at[i] += 1
+358 620 if at[i] < len(pool):
+360 621 result[i] = pool[at[i]]
+369 622 break
+371 623 at[i] = 0
+373 624 result[i] = pool[0]
+382 625 i -= 1
+384 626 if i < 0:
+385 627 return
+458 635 def _product_2[A, B](a: list[A], b: list[B]) -> Iterator[tuple[A, B]]:
+502 636 for x in a:
+507 637 for y in b:
+513 638 yield (x, y)
+568 645 def _product_3[A, B, C](a: list[A], b: list[B], c: list[C]) -> Iterator[tuple[A, B, C]]:
+622 646 for x in a:
+627 647 for y in b:
+632 648 for z in c:
+638 649 yield (x, y, z)
+701 656 def _product_4[A, B, C, D](a: list[A], b: list[B], c: list[C], d: list[D]) -> Iterator[tuple[A, B, C, D]]:
+761 657 for x in a:
+766 658 for y in b:
+771 659 for z in c:
+776 660 for w in d:
+782 661 yield (x, y, z, w)
+852 43 def _as_tuple[T](*items: T) -> tuple[T, ...]:
+854 44 return items
+882 573 def product[T](*iterables: Iterable[T], repeat: int = 1) -> Iterator[tuple[T, ...]]:
+888 588 if _size(repeat) < 0:
+891 589 raise ValueError("repeat argument cannot be negative")
+894 590 pools: list[list[T]] = []
+897 591 for it in iterables:
+899 592 pools.append([x for x in it])
+908 593 return _product(pools, repeat)
+913 630 def _snk_product_mixed_2[A, B](a: Iterable[A], b: Iterable[B], /) -> Iterator[tuple[A, B]]:
+919 632 return _product_2([x for x in a], [y for y in b])
+940 641 def _snk_product_mixed_3[A, B, C](a: Iterable[A], b: Iterable[B], c: Iterable[C], /) -> Iterator[tuple[A, B, C]]:
+947 642 return _product_3([x for x in a], [y for y in b], [z for z in c])
+976 652 def _snk_product_mixed_4[A, B, C, D](a: Iterable[A], b: Iterable[B], c: Iterable[C], d: Iterable[D], /) -> Iterator[tuple[A, B, C, D]]:
+983 653 return _product_4([x for x in a], [y for y in b], [z for z in c], [w for w in d])
 file itertools.impl.cpp ../../stdlib/itertools.py
 58 47 def _fits(n: int) -> bool:
 60 49 return -sys.maxsize - 1 <= n <= sys.maxsize

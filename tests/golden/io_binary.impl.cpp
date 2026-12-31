@@ -291,7 +291,7 @@ void reading(str path)
         Iterator<bytes>* _snk_iterate_2 = f->_snk_iterate();  SNK_KEEP(_snk_iterate_2);
         bytes tmp_3 = py::next_or(_snk_iterate_2, py::bytes_literal<"none">());
                 SNK_KEEP(tmp_3); SNK_DROP(_snk_iterate_2); SNK_CHECK_GC(75);
-        list<bytes> comp;  SNK_KEEP(comp);
+        list<bytes> comp = list<bytes>::to_fill();  SNK_KEEP(comp);
         bytes line_2;  SNK_KEEP(line_2);
         ::snk::io::BufferedReader_ZuZuiter_Zu* BufferedReader_iter_1 =
                 py::make<::snk::io::BufferedReader_ZuZuiter_Zu>(f);
@@ -781,7 +781,7 @@ void memory()
     py::print(seek_2, write_2, getvalue_2, truncate_1, tell_3, getvalue_3, seek_3, read_3, seek_4);
             SNK_DROP(getvalue_2, getvalue_3); SNK_CHECK_GC(168);
     // L169: print([x for x in b], b.readable(), b.writable(), b.seekable(), b.isatty(), b.closed)
-    list<bytes> comp;  SNK_KEEP(comp);
+    list<bytes> comp = list<bytes>::to_fill();  SNK_KEEP(comp);
     bytes x;  SNK_KEEP(x);
     Iterator<bytes>* _iter_1 = b->snk_u_ZuZuiter_Zu();
     Iterator<bytes>* generator_1 = _iter_1;  SNK_KEEP(generator_1);
@@ -934,7 +934,7 @@ void main()
                 SNK_KEEP(r_2);
         r = r_2;  SNK_KEEP(r);
         // L208: print([len(line) for line in r])
-        list<Int> comp;  SNK_KEEP(comp);
+        list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
         bytes line;  SNK_KEEP(line);
         ::snk::io::BufferedReader_ZuZuiter_Zu* BufferedReader_iter_1 =
                 py::make<::snk::io::BufferedReader_ZuZuiter_Zu>(r);

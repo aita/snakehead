@@ -194,8 +194,8 @@ void main()
 {
     SNK_DEF("main", 85, void);
     SNK_ROOTS((dict<std::pair<Int, Int>, str>) grid_1, (dict<std::pair<Int, Int>, str>) grid_2,
-            (std::pair<Int, Int>) item_1, (Table*) table_1, (Int) noisy_2,
-            (py::shadow::ErasedWide) held_4, (py::shadow::ErasedWide) held_5);
+            (std::pair<Int, Int>) item_1, (Table*) table_1, (py::shadow::ErasedWide) held_3,
+            (Int) noisy_2, (py::shadow::ErasedWide) held_4, (py::shadow::ErasedWide) held_5);
 
     py::print(display_tables::CODES, py::len(display_tables::CODES));  SNK_CHECK_GC(86);
     py::print(display_tables::WIDE, display_tables::BIG);  SNK_CHECK_GC(87);
@@ -238,7 +238,7 @@ void main()
     // L94: a, b = Table(), Table()
     Table* table_1 = py::init_rooted(py::make<Table>());  SNK_KEEP(table_1); SNK_CHECK(94);
     Table* table_2 = py::init_rooted(py::make<Table>());  SNK_CHECK(94);
-    auto held_3 = std::pair<Table*, Table*>{table_1, table_2};  SNK_DROP(table_1);
+    auto held_3 = std::pair<Table*, Table*>{table_1, table_2};  SNK_KEEP(held_3); SNK_DROP(table_1);
     auto& [a, b] = held_3;
     a->primes.append(23);
     a->names.set("x", 0);
@@ -250,7 +250,7 @@ void main()
     Int item_3{};
     SNK_REQUIRE(b->names.item("x", item_3), 97);
     py::print(snk_u, snk_u_1, item_2, item_3);  SNK_CHECK_GC(97);
-    list<list<Int>> seen;
+    list<list<Int>> seen = list<list<Int>>::to_fill();
     for (std::int64_t i = 0; i < 3; i++) {  SNK_GC_WITH(seen);
         list<Int> row = [] {
             static constexpr std::int32_t snk_rows_[] = {
@@ -287,19 +287,7 @@ void main()
     Int total_1 = display_tables::total(xs, noisy_1);  SNK_CHECK(106);
     Int noisy_2 = display_tables::noisy(1);  SNK_KEEP(noisy_2); SNK_CHECK(106);
     py::print(total_1, list<Int>{noisy_2, 2, 3, 4, 5, 6, 7, 8});  SNK_CHECK_GC(106);
-    py::print([] {
-        static constexpr std::int32_t snk_rows_[] = {
-            1,
-            2,
-            3,
-            4,
-            5,
-            6,
-            7,
-            8,
-        };
-        return py::constant_of_rows<set<Int>>(snk_rows_);
-    }().contains(5), [] {
+    py::print(py::in_literals(5, 1, 2, 3, 4, 5, 6, 7, 8), [] {
         static constexpr py::TextRow snk_rows_[] = {
             "b",
             "a",
@@ -363,21 +351,9 @@ void main()
         }
     }
     // L126: print({"a": 1, "b": 2, "c": 3, "d": 4, "e": 5, "f": 6, "g": 7, "h": 8}["d"])
-    Int item_4{};
-    SNK_REQUIRE(([] {
-        static constexpr std::pair<py::TextRow, std::int32_t> snk_rows_[] = {
-            {"a", 1},
-            {"b", 2},
-            {"c", 3},
-            {"d", 4},
-            {"e", 5},
-            {"f", 6},
-            {"g", 7},
-            {"h", 8},
-        };
-        return py::of_rows<dict<str, Int>>(snk_rows_);
-    }().item("d", item_4)), 126);
-    py::print(item_4);  SNK_CHECK_GC(126);
+    Int tmp_1 = py::literal_item("d", "a", 1, "b", 2, "c", 3, "d", 4, "e", 5, "f", 6, "g", 7, "h",
+            8);  SNK_CHECK(126); SNK_GC_WITH(tmp_1);
+    py::print(tmp_1);  SNK_CHECK_GC(126);
     // L127: print(rows_of_words())
     list<list<str>> rows_of_words_1 = display_tables::rows_of_words();  SNK_CHECK(127);
     py::print(rows_of_words_1);  SNK_CHECK_GC(127);
@@ -389,12 +365,12 @@ void main()
                 py::box(Int(8))})), 129);
     } SNK_EXCEPT(ValueError, e) {
         // L131: print(e)
-        str tmp_1 = py::exception_str(e);  SNK_CHECK(131); SNK_GC_WITH(tmp_1);
-        py::print(tmp_1);  SNK_CHECK_GC(131);
+        str tmp_2 = py::exception_str(e);  SNK_CHECK(131); SNK_GC_WITH(tmp_2);
+        py::print(tmp_2);  SNK_CHECK_GC(131);
     } SNK_END_TRY
     SNK_TRY {
         // L133: print([1, 2, 3, 4, 5, 6, 7, 8][noisy(9)])
-        list<Int> tmp_2 = [] {
+        list<Int> tmp_3 = [] {
             static constexpr std::int32_t snk_rows_[] = {
                 1,
                 2,
@@ -408,13 +384,13 @@ void main()
             return py::of_rows<list<Int>>(snk_rows_);
         }();
         Int noisy_3 = display_tables::noisy(9);  SNK_CHECK(133);
-        Int item_5{};
-        SNK_REQUIRE(tmp_2.item(noisy_3, item_5), 133);
-        py::print(item_5);  SNK_CHECK_GC(133);
+        Int item_4{};
+        SNK_REQUIRE(tmp_3.item(noisy_3, item_4), 133);
+        py::print(item_4);  SNK_CHECK_GC(133);
     } SNK_EXCEPT(IndexError, e) {
         // L135: print(e)
-        str tmp_3 = py::exception_str(e);  SNK_CHECK(135); SNK_GC_WITH(tmp_3);
-        py::print(tmp_3);  SNK_CHECK_GC(135);
+        str tmp_4 = py::exception_str(e);  SNK_CHECK(135); SNK_GC_WITH(tmp_4);
+        py::print(tmp_4);  SNK_CHECK_GC(135);
     } SNK_END_TRY
 }
 

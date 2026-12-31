@@ -1722,9 +1722,9 @@ SNK_SMALL std::tuple<Int, Int, Int, Int, Int, Int, Int, Int, Int, Int> stat_resu
     return {py::load(this->st_mode), py::load(this->st_ino), py::load(this->st_dev),
             py::load(this->st_nlink), py::load(this->st_uid), py::load(this->st_gid),
             py::load(this->st_size), py::floordiv(
-            py::line_arg(py::load(this->st_atime_ns)), Int(1000000000)),
-                    py::floordiv(py::load(this->st_mtime_ns), Int(1000000000)),
-                    py::floordiv(py::load(this->st_ctime_ns), Int(1000000000))};
+            py::line_arg(py::load(this->st_atime_ns)), Int(1000000000)), py::floordiv(
+            py::line_arg(py::load(this->st_mtime_ns)), Int(1000000000)), py::floordiv(
+            py::line_arg(py::load(this->st_ctime_ns)), Int(1000000000))};
 }
 
 // L65: def __eq__(self, other: object) -> bool:
@@ -1766,11 +1766,12 @@ str stat_result::repr_()
                     tmp_9);
     str value_1 = py::format("os.stat_result(st_mode=", tmp_1, ", st_ino=", tmp_2, ", st_dev=",
             tmp_3, ", st_nlink=", tmp_4, ", st_uid=",
-            py::line_arg(tmp_5), ", st_gid=", tmp_6, ", st_size=", tmp_7, ", st_atime=", tmp_8,
-                    ", st_mtime=",
-            py::line_arg(tmp_9), ", st_ctime=",
-                    py::floordiv(py::load(this->st_ctime_ns), Int(1000000000)), ")");
-            SNK_CHECK(74);
+            py::line_arg(tmp_5), ", st_gid=",
+            py::line_arg(tmp_6), ", st_size=",
+            py::line_arg(tmp_7), ", st_atime=",
+            py::line_arg(tmp_8), ", st_mtime=",
+            py::line_arg(tmp_9), ", st_ctime=", py::floordiv(
+            py::line_arg(py::load(this->st_ctime_ns)), Int(1000000000)), ")");  SNK_CHECK(72);
     return value_1;
 }
 
@@ -1922,7 +1923,7 @@ str Environ::repr_()
 
     py::Unrooted unrooted_;
     // L183: shown = ", ".join(f"{key!r}: {value!r}" for key, value in self._data.items())
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     py::ListNote comp_own_1 = comp.look();
             SNK_ROOTS_IN(py::ctx(), this, comp, (py::shadow::ErasedWide) held,
                     (py::shadow::ErasedWide) held_2, (str) shown);

@@ -98,3 +98,9 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+
+def say_length(text: str) -> int:
+    """Says what it has: what a test reads back by capsys"""
+    print("saved", len(text))
+    return len(text)

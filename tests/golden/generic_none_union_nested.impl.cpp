@@ -108,14 +108,14 @@ void main()
     py::print(n != none ? n->v : Int(0), k);  SNK_CHECK_GC(47);
     // L48: print([x is None for x in each(mk(4), lambda x: 0 if x is None else x.v)], [x is None
     //         for x in each(mk(1), lambda x: 0 if x is None else x.v)])
-    list<bool> comp;  SNK_KEEP(comp);
+    list<bool> comp = list<bool>::to_fill();  SNK_KEEP(comp);
     Node* mk_4 = generic_none_union_nested::mk(4);  SNK_CHECK(48);
     list<Node*> each_1 = generic_none_union_nested::each<Node*>(mk_4, lambda_closure_0{});
             SNK_CHECK(48);
     for (Node* x_2 : each_1) {  SNK_GC_WITH(each_1, x_2); SNK_POLL(48);
         comp.append(x_2 == none);
     }
-    list<bool> comp_2;  SNK_KEEP(comp_2);
+    list<bool> comp_2 = list<bool>::to_fill();  SNK_KEEP(comp_2);
     Node* mk_5 = generic_none_union_nested::mk(1);  SNK_CHECK(48);
     list<Node*> each_2 = generic_none_union_nested::each<Node*>(mk_5, lambda_closure_1{});
             SNK_CHECK(48);

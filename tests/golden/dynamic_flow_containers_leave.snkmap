@@ -28,26 +28,26 @@ file itertools.cppm ../../stdlib/itertools.py
 166 108 if initial is not None:
 167 109 total = initial
 170 111 first = _take(it)
-172 112 if len(first) == 0:
-173 113 return
-176 114 total = first[0]
-179 115 yield total
-184 116 for element in it:
-253 778 def starmap[A, B, R](function: Callable[[A, B], R], iterable: Iterable[tuple[A, B]], /) -> Iterator[R]:
-310 783 for a, b in iterable:
-313 784 try:
-314 785 made = function(a, b)
-l 314 321
-322 787 return
-l 322 323
-324 784 try:
-333 788 yield made
-361 783 for a, b in iterable:
-431 458 def _take[T](it: Iterator[T]) -> list[T]:
-438 459 for x in it:
-440 460 return [x]
-442 459 for x in it:
-443 461 return []
+176 112 if len(first) == 0:
+177 113 return
+180 114 total = first[0]
+183 115 yield total
+192 116 for element in it:
+264 781 def starmap[A, B, R](function: Callable[[A, B], R], iterable: Iterable[tuple[A, B]], /) -> Iterator[R]:
+321 786 for a, b in iterable:
+324 787 try:
+325 788 made = function(a, b)
+l 325 332
+333 790 return
+l 333 334
+335 787 try:
+344 791 yield made
+372 786 for a, b in iterable:
+445 458 def _take[T](it: Iterator[T]) -> list[T]:
+452 459 for x in it:
+454 460 return [x]
+456 459 for x in it:
+457 461 return []
 file itertools.impl.cpp ../../stdlib/itertools.py
 file math.cppm ../../stdlib/math.py
 63 598 def prod[T: (int, float)](iterable: Iterable[T], /, *, start: T = 1) -> T:

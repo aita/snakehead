@@ -73,7 +73,7 @@ void main()
             py::init(py::make<P>(), 3)}}, {"d",
             std::variant<P*, Int, list<Int>, str>{std::in_place_index<2>, list<Int>{4}}}};
     // L27: print([show(d.get(k)) for k in ["a", "b", "c", "d", "e"]])
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
             SNK_ROOTS(d, comp, (py::shadow::ErasedWide) held, (str) k, (str) show_2, (str) show_3,
                     (std::variant<P*, Int, list<Int>, str, std::monostate>) v,
                     (std::variant<P*, Int, list<Int>, str, std::monostate>) w, (str) show_5,
@@ -160,7 +160,8 @@ void main()
             {2, std::variant<Int, str, std::monostate>{std::in_place_index<2>}},
             {3, std::variant<Int, str, std::monostate>{std::in_place_index<1>, "x"}}};  SNK_KEEP(f);
     // L39: print([f.get(k) for k in range(5)])
-    list<std::variant<Int, str, std::monostate>> comp_2;  SNK_KEEP(comp_2);
+    list<std::variant<Int, str, std::monostate>> comp_2 =
+            list<std::variant<Int, str, std::monostate>>::to_fill();  SNK_KEEP(comp_2);
     for (std::int64_t k_2 = 0; k_2 < 5; k_2++) {  SNK_GC();
         comp_2.append(f.get(k_2, std::variant<Int, str, std::monostate>{std::in_place_index<2>}));
     }

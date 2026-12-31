@@ -136,7 +136,7 @@ bytes pairs(list<bytes> xs)
 {
     SNK_DEF("pairs", 21, bytes);
     SNK_ROOTS(xs, (::snk::_dyn_collections::Counter*) seen, (Any) lent_p, (py::dyn::Loop) loop_1,
-            (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) best, (Any) tmp_7);
+            (Any) tmp_4, (Any) tmp_5, (Any) tmp_6, (Any) tmp_7);
 
     ::snk::_dyn_collections::Counter* seen =
             py::init_rooted(py::make<::snk::_dyn_collections::Counter>(), Any(), dict<str, Any>());
@@ -163,15 +163,15 @@ bytes pairs(list<bytes> xs)
             static constexpr py::dyn::FuncInfo info{"pairs.<locals>.<lambda>", ps, 1}; return &info;
             }(), [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]);
             });  SNK_KEEP(tmp_6); SNK_CHECK_GC(25);
-    Any best = py::dyn::run(py::dyn::Op(49), "max/key", {tmp_5, tmp_6});
-            SNK_KEEP(best); SNK_DROP(loop_1, seen, lent_p, tmp_5, tmp_6, xs); SNK_CHECK_GC(25);
-    // L26: return best[0] + best[1]
-    Any tmp_7 = py::dyn::getitem(best, py::box(Int(0)));  SNK_KEEP(tmp_7); SNK_CHECK_GC(26);
-    Any tmp_8 = py::dyn::getitem(best, py::box(Int(1)));
-            SNK_DROP(best); SNK_CHECK(26); SNK_GC_WITH(tmp_8);
-    Any tmp_9 = py::dyn::add(tmp_7, tmp_8);  SNK_DROP(tmp_7); SNK_CHECK(26);
-    bytes tmp_10 = py::unbox_bytes(tmp_9, nullptr);  SNK_CHECK(26); SNK_GC_WITH(tmp_10);
-    return tmp_10;
+    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "max/key", {tmp_5, tmp_6});
+            SNK_KEEP(tmp_7); SNK_CHECK_GC(25);
+    std::pair<bytes, bytes> best = [](const Any& v) -> std::pair<bytes, bytes> {
+             return [](const Any& t) { return std::pair<bytes, bytes>{
+            py::dyn::to_bytes(py::dyn::item(t, 0)), py::dyn::to_bytes(py::dyn::item(t, 1))};
+            }(py::dyn::tuple_sized(v, 2, "tuple[bytes, bytes]")); }(tmp_7);
+            SNK_DROP(loop_1, seen, lent_p, tmp_5, tmp_6, tmp_7, xs); SNK_CHECK(25);
+            SNK_GC_WITH(best);
+    return std::get<0>(best) + std::get<1>(best);
 }
 
 Any lambda_closure_4::operator()()
@@ -266,7 +266,7 @@ void groups(list<str> words)
             : py::dyn::callmethod(site_items_1, by, {});  SNK_KEEP(tmp_8); SNK_CHECK(38);
     Any tmp_9 = py::dyn::run(py::dyn::Op(49), "sorted", {tmp_8});
             SNK_KEEP(tmp_9); SNK_CHECK_GC(38);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_9);  SNK_KEEP(loop_1); SNK_CHECK_GC(38);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_9);  SNK_KEEP(loop_1); SNK_CHECK_GC(38);
     while (loop_1.next(item38_8)) {  SNK_KEEP(item38_8); SNK_GC_POLL(38);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item38_8, 2));  SNK_KEEP(held);
         auto& [k, v] = held;  SNK_CHECK(38);

@@ -168,7 +168,7 @@ list<FrameSummary*> extract_tb(py::Traceback* tb, Optional<Int> limit)
 {
     SNK_LIB_FRAME(list<FrameSummary*>);
 
-    list<FrameSummary*> frames;
+    list<FrameSummary*> frames = list<FrameSummary*>::to_fill();
             SNK_ROOTS_IN(py::ctx(), tb, limit, frames, (str) filename, (Optional<Int>) lineno,
                     (str) name, (Optional<str>) line);
     while (tb != none) {
@@ -233,7 +233,7 @@ list<str> _format_frames(list<FrameSummary*> frames)
 {
     SNK_LIB_FRAME(list<str>);
 
-    list<str> result;
+    list<str> result = list<str>::to_fill();
     FrameSummary* last = nullptr;
     std::int64_t count = 0;  SNK_ROOTS_IN(py::ctx(), frames, result, last, (FrameSummary*) frame);
     for (FrameSummary* frame : frames) {  SNK_KEEP(frame);
@@ -284,7 +284,7 @@ list<str> _exception_only(BaseException* exc)
         list<str> tmp_1 = py::exception_notes(exc);  SNK_CHECK(238);
         notes = tmp_1;  SNK_KEEP(notes);
     } SNK_EXCEPT(AttributeError) {
-        notes = list<str>();  SNK_KEEP(notes);
+        notes = list<str>::to_fill();  SNK_KEEP(notes);
     } SNK_END_GUARD  SNK_DROP(exc); py::expect_none_left();
     for (str note : notes) {  SNK_KEEP(note);
         // L242: for part in note.split("\n"):
@@ -350,7 +350,7 @@ list<str> format_exception(BaseException* exc, Optional<Int> limit, bool chain)
                 SNK_DROP(cause, context);
         seen.append(e);
     }
-    list<str> out_;  SNK_KEEP(out_);
+    list<str> out_ = list<str>::to_fill();  SNK_KEEP(out_);
     for (std::int64_t k = py::len(links).value() - 1; k > -1; k--) {
         BaseException* exc_k = std::get<1>(links.unchecked(k));  SNK_KEEP(exc_k);
         // L292: frames = _format_frames(extract_tb(exc_k.__traceback__, limit))

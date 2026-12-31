@@ -46,7 +46,7 @@ Iterator<double>* Up::snk_u_ZuZuiter_Zu()
     SNK_DEF("__iter__", 14, Iterator<double>*);
 
     // L15: return iter([i + 0.5 for i in range(self.n)])
-    list<double> comp;
+    list<double> comp = list<double>::to_fill();
     Int i_from_1 = Int(0);
     Int i_to_1 = this->n;
     std::int64_t i_a_1 = 0;
@@ -327,7 +327,7 @@ void snk_h_top()
             py::line_arg(tried_1)), dynamic_typed_iterables::union_text_(
             py::line_arg(tried_2)), dynamic_typed_iterables::union_text_(
             py::line_arg(tried_3)), dynamic_typed_iterables::union_text_(
-            py::line_arg(tried_4)));  SNK_CHECK_GC(30);
+            py::line_arg(tried_4)));  SNK_CHECK_GC(26);
     // L32: print(
     //          tried(math.fsum, [1, 2.5, True]),
     //          tried(math.fsum, []),
@@ -390,7 +390,7 @@ void snk_h_top()
             py::line_arg(tried_5)), dynamic_typed_iterables::union_text_(
             py::line_arg(tried_6)), dynamic_typed_iterables::union_text_(
             py::line_arg(tried_7)), dynamic_typed_iterables::union_text_(
-            py::line_arg(tried_8)));  SNK_CHECK_GC(36);
+            py::line_arg(tried_8)));  SNK_CHECK_GC(32);
     // L38: print(
     //          tried(math.fsum, [1.0, "a"]),
     //          tried(math.fsum, 5),
@@ -465,7 +465,7 @@ void snk_h_top()
             py::line_arg(tried_9)), dynamic_typed_iterables::union_text_(
             py::line_arg(tried_10)), dynamic_typed_iterables::union_text_(
             py::line_arg(tried_11)), dynamic_typed_iterables::union_text_(
-            py::line_arg(tried_12)));  SNK_CHECK_GC(42);
+            py::line_arg(tried_12)));  SNK_CHECK_GC(38);
     // L44: print(math.fsum(xs + [1e100, 1.0, -1e100]), xs == [0.1] * 10)
     Any tmp_18 = py::dyn::add(dynamic_typed_iterables::xs,
             py::box(list<Any>{py::box(1e100), py::box(1.0), py::box(-1e100)}));
@@ -476,7 +476,7 @@ void snk_h_top()
             SNK_KEEP(tmp_20); SNK_CHECK_GC(44);
     bool tmp_21 = py::dyn::eq(dynamic_typed_iterables::xs, tmp_20);  SNK_CHECK(44);
     py::print(fsum_1, tmp_21);  SNK_GC();
-    list<double> comp;  SNK_KEEP(comp);
+    list<double> comp = list<double>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 2000; i++) {  SNK_GC();
         comp.append(static_cast<double>(i) * 0.1);
     }
@@ -529,7 +529,7 @@ void snk_h_top()
     py::print(
             py::line_arg(bisect_1),
             py::line_arg(commonprefix_1),
-            py::line_arg(commonpath_1));  SNK_DROP(commonpath_1, commonprefix_1); SNK_CHECK_GC(53);
+            py::line_arg(commonpath_1));  SNK_DROP(commonpath_1, commonprefix_1); SNK_CHECK_GC(50);
 }
 
 // The module's initialisation (dynamic_typed_iterables.py's top): it runs once, at the first import

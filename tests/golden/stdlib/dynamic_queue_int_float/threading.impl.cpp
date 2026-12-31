@@ -224,7 +224,7 @@ SNK_SMALL void Condition::init_(std::variant<Lock*, RLock*, std::monostate> lock
     } else {
         py::store(this, this->_rlock, *std::get_if<1>(&lock));
     }
-    py::store(this, this->_waiters, py::stored<list<Lock*>>(this, list<Lock*>()));
+    py::store(this, this->_waiters, py::stored<list<Lock*>>(this, list<Lock*>::to_fill()));
 }
 
 // L215: def acquire(self, blocking: bool = True, timeout: float = -1.0) -> bool:
@@ -403,7 +403,9 @@ bool Condition::wait_for(fn<bool()> predicate, Optional<double> timeout)
 
     Optional<double> waittime = timeout;
     double endtime = -1.0;  SNK_ROOTS_IN(py::ctx(), this, predicate, waittime);
-    bool result = predicate();
+    // L309: result = predicate()
+    bool result_2 = predicate();  SNK_CHECK(309);
+    bool result = result_2;
     while (!result) {
         if (waittime != none) {
             if (endtime < 0) {
@@ -417,7 +419,9 @@ bool Condition::wait_for(fn<bool()> predicate, Optional<double> timeout)
             }
         }
         wait(waittime);  SNK_CHECK(318);
-        result = predicate();
+        // L319: result = predicate()
+        bool result_3 = predicate();  SNK_CHECK(319);
+        result = result_3;
     }
     return result;
 }
@@ -757,7 +761,16 @@ static const py::dyn::Method snk_dyn_Condition_methods_[] = {
         ? static_cast<Optional<double>>(Optional<double>{py::nothing})
         : py::dyn::to_union<Optional<double>>(a[0], "float | None"));
         if (py::raised()) return Any(); return py::box(static_cast<Condition*>(o)->wait(a0_)); }},
-    {"wait_for", snk_dyn_Condition_params8_, 2, nullptr},
+    {"wait_for", snk_dyn_Condition_params8_, 2,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_callable<bool>(a[0], "Callable[[], bool]",
+        [](const Any& f) -> bool { const Any r = py::dyn::call(f, {});
+        if (py::raised()) return py::unfilled<bool>(); return py::dyn::to_bool(r); });
+        const auto a1_ = (py::dyn::missing(a[1])
+        ? static_cast<Optional<double>>(Optional<double>{py::nothing})
+        : py::dyn::to_union<Optional<double>>(a[1], "float | None"));
+        if (py::raised()) return Any();
+        return py::box(static_cast<Condition*>(o)->wait_for(a0_, a1_)); }},
     {"notify", snk_dyn_Condition_params9_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Int>(1) : py::dyn::to_int(a[0]));

@@ -175,8 +175,8 @@ void snk_h_top()
             py::stored_global<list<Int>>(list<Int>{1, 2, 3}));
     py::store_global(threads_given_iterator::SCALE,
             py::stored_global<list<Int>>(list<Int>{1, 2, 3, 4}));
-    py::store_global(threads_given_iterator::OUT_, py::stored_global<list<Int>>(list<Int>()));
-            SNK_GC();
+    py::store_global(threads_given_iterator::OUT_,
+            py::stored_global<list<Int>>(list<Int>::to_fill()));
 
     threads_given_iterator::main();  SNK_CHECK(54);
 }

@@ -28,7 +28,7 @@ constexpr const char* snk_file_ = "assign_reads_first.py";
 // L3: def bad(x: bool) -> bool:
 bool bad(bool x)
 {
-    SNK_DEF("bad", 3, bool);
+    SNK_DEF_LEAF("bad", 3, bool);
 
     if (x) {
         // L5: raise ValueError("bad")
@@ -62,7 +62,7 @@ void ops(bool p, bool q, Int n, str s)
         }
         a = and_1;
     } SNK_EXCEPT(ValueError) {
-    } SNK_END_TRY
+    } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
     py::print(a);  SNK_GC();
     a = p;
     SNK_TRY {
@@ -74,7 +74,7 @@ void ops(bool p, bool q, Int n, str s)
         }
         a = or_1;
     } SNK_EXCEPT(ValueError) {
-    } SNK_END_TRY
+    } SNK_END_GUARD  py::expect_none_left(); SNK_GC();
     py::print(a);  SNK_GC();
     a = p;
     a = n > 1 ? q && a : q || a;
@@ -100,7 +100,7 @@ void ops(bool p, bool q, Int n, str s)
     c = n < 5 && 5 < (c ? Int(10) : Int(3));
     py::print(c);  SNK_GC();
     c = p;
-    c = list<Int>{1, 2}.contains(n) && list<Int>{2, 3}.contains(n) && c;  SNK_GC();
+    c = (n == 1 || n == 2) && (n == 2 || n == 3) && c;
     py::print(c);  SNK_GC();
     list<Int> xs{1, 2};
     xs = list<Int>{py::len(xs), py::len(xs)} + xs;  SNK_KEEP(xs); SNK_GC();

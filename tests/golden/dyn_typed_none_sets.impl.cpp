@@ -76,7 +76,7 @@ void main()
     //          except TypeError:
     //              print(name, "refused")
     Any tmp_1 = py::dyn::callmethod(site_items_1, dyn_typed_none_sets::CASES, {});  SNK_CHECK(30);
-    py::dyn::Loop loop_1 = py::dyn::loop(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(30);
+    py::dyn::Loop loop_1 = py::dyn::loop_apart(tmp_1);  SNK_KEEP(loop_1); SNK_CHECK_GC(30);
     while (loop_1.next(item30_8)) {  SNK_KEEP(item30_8); SNK_GC_POLL(30);
         auto held = py::dyn::as_pair(py::dyn::unpacked(item30_8, 2));  SNK_KEEP(held);
         auto& [name, f] = held;  SNK_CHECK(30);

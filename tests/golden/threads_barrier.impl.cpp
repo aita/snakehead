@@ -105,8 +105,9 @@ void check_rounds()
     ::snk::threading::Barrier* barrier =
             py::init_rooted(py::make<::snk::threading::Barrier>(), 4, threads_barrier::action,
             Optional<double>{py::nothing});  SNK_KEEP(barrier); SNK_CHECK(43);
-    list<Int> indexes;  SNK_KEEP(indexes);
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    list<Int> indexes = list<Int>::to_fill();  SNK_KEEP(indexes);
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp);
     for (std::int64_t ZuZu45_14 = 0; ZuZu45_14 < 4; ) {  SNK_GC_POLL(45);
         const std::int64_t ZuZu45_14_end_1 = py::range_block_end(ZuZu45_14, 4, 1);
         for (; ZuZu45_14 < ZuZu45_14_end_1; ZuZu45_14++) {  SNK_GC();
@@ -133,13 +134,13 @@ void check_rounds()
     // L50: print(
     //          rounds == [4 * (i + 1) for i in range(50)], [indexes.count(i) for i in range(4)]
     //      )
-    list<Int> comp_2;
+    list<Int> comp_2 = list<Int>::to_fill();
     py::ListNote comp_own_1 = comp_2.look();
     for (std::int64_t i = 0; i < 50; i++) {  SNK_GC_WITH(comp_2);
         comp_2.append(py::small(4 * (i + 1)), py::Asked{comp_own_1});
     }
     bool snk_u = py::py_eq(py::load_global(threads_barrier::rounds), comp_2);  SNK_GC();
-    list<Int> comp_3;  SNK_KEEP(comp_3);
+    list<Int> comp_3 = list<Int>::to_fill();  SNK_KEEP(comp_3);
     py::ListNote comp_own_1_2 = comp_3.look();
     for (std::int64_t i_2 = 0; i_2 < 4; i_2++) {  SNK_GC();
         comp_3.append(indexes.count(i_2), py::Asked{comp_own_1_2});
@@ -182,7 +183,7 @@ list<::snk::threading::Thread*> start(::snk::threading::Barrier* barrier, Int n,
 {
     SNK_DEF("start", 72, list<::snk::threading::Thread*>);
 
-    list<::snk::threading::Thread*> comp;
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
     // L73: [Thread(target=waits, args=(barrier, timeout)) for _ in range(n)]
     Int ZuZu73_14_from_1 = Int(0);
     Int ZuZu73_14_to_1 = n;
@@ -337,7 +338,7 @@ void check_timeout()
 // L116: def fails() -> None:
 void fails()
 {
-    SNK_DEF("fails", 116, void);
+    SNK_DEF_LEAF("fails", 116, void);
 
     // L117: raise KeyError("action")
     SNK_RAISE(py::exception_with<KeyError>(py::box(str("action"))), 117);
@@ -372,7 +373,8 @@ void check_action_error()
     ::snk::threading::Barrier* barrier =
             py::init_rooted(py::make<::snk::threading::Barrier>(), 3, threads_barrier::fails,
             Optional<double>{py::nothing});  SNK_KEEP(barrier); SNK_CHECK(131);
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp);
     for (std::int64_t ZuZu132_14 = 0; ZuZu132_14 < 3; ) {  SNK_GC_POLL(132);
         const std::int64_t ZuZu132_14_end_1 = py::range_block_end(ZuZu132_14, 3, 1);
         for (; ZuZu132_14 < ZuZu132_14_end_1; ZuZu132_14++) {  SNK_GC();
@@ -430,7 +432,7 @@ void main()
             Optional<double>{py::nothing});  SNK_KEEP(barrier_2); SNK_CHECK(149);
     py::print(
             py::line_arg(wait_1), true,
-            barrier_2->parties());  SNK_DROP(barrier_2); SNK_CHECK_GC(149);
+            barrier_2->parties());  SNK_DROP(barrier_2); SNK_CHECK_GC(146);
     SNK_TRY {
         py::init_rooted(py::make<::snk::threading::Barrier>(), 0, nullptr,
                 Optional<double>{py::nothing});  SNK_CHECK(152);
@@ -466,9 +468,9 @@ void snk_h_top()
     py::store_global(threads_barrier::lock,
             py::stored_global<::snk::threading::Lock*>(
             py::init(py::make<::snk::threading::Lock>())));
-    py::store_global(threads_barrier::log, py::stored_global<list<str>>(list<str>()));  SNK_GC();
+    py::store_global(threads_barrier::log, py::stored_global<list<str>>(list<str>::to_fill()));
 
-    py::store_global(threads_barrier::rounds, py::stored_global<list<Int>>(list<Int>()));  SNK_GC();
+    py::store_global(threads_barrier::rounds, py::stored_global<list<Int>>(list<Int>::to_fill()));
     py::store_global(threads_barrier::arrived, py::stored_global<list<Int>>(list<Int>{0}));
 }
 

@@ -438,7 +438,7 @@ void snk_h_top()
     }
             SNK_DROP(generator_1); SNK_CHECK(77);
     // L79: print(list(held[0]))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     Iterator<Int>* item_1 = nullptr;
     SNK_REQUIRE(generator_made_for_loop::held.item(0, item_1), 79);
@@ -461,7 +461,7 @@ void snk_h_top()
     }
             SNK_DROP(generator_3); SNK_CHECK(81);
     // L83: print(list(d["a"]))
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     Int elt_2;  SNK_KEEP(elt_2);
     Iterator<Int>* item_3 = nullptr;
     SNK_REQUIRE(generator_made_for_loop::d.item("a", item_3), 83);

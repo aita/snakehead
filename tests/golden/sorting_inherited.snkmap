@@ -29,11 +29,11 @@ f 79 83 28 <lambda>
 86 21 def main() -> None:
 90 22 xs = [A(3), A(1), A(2)]
 92 23 print([x.n for x in sorted(xs)], min(xs).n, max(A(1), A(5)).n)
-105 24 xs.sort(reverse=True)
-107 25 print([x.n for x in xs])
-114 26 print([x.name for x in sorted([B(2, "two"), B(1, "one"), B(2, "again")])])
-126 27 mixed: list[Base] = [B(4, "four"), A(2), Base(3)]
-129 28 print([x.n for x in sorted(mixed)])
-f 87 136 21 main
-139 31 main()
-f 140 144 1 <module>
+106 24 xs.sort(reverse=True)
+108 25 print([x.n for x in xs])
+115 26 print([x.name for x in sorted([B(2, "two"), B(1, "one"), B(2, "again")])])
+127 27 mixed: list[Base] = [B(4, "four"), A(2), Base(3)]
+130 28 print([x.n for x in sorted(mixed)])
+f 87 137 21 main
+140 31 main()
+f 141 145 1 <module>

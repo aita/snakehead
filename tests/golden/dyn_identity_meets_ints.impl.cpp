@@ -79,7 +79,7 @@ void snk_h_top()
     dyn_identity_meets_ints::d = py::stored_global<Any>(py::dyn::unbound());
     dyn_identity_meets_ints::s = py::stored_global<Any>(py::dyn::unbound());
 
-    list<Node*> comp;
+    list<Node*> comp = list<Node*>::to_fill();
 
     for (std::int64_t ZuZu17_8 = 0; ZuZu17_8 < 50; ) {  SNK_GC_WITH(comp); SNK_POLL(17);
 

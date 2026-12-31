@@ -1,0 +1,4 @@
+make: noraise; may allocate: line 4 allocates a list
+make_lists: noraise; may allocate: line 14 allocates a list
+$init: may raise NameError, KeyError, IndexError; may allocate: line 24 calls make, which allocates a list (line 4)
+$start: may raise NameError, KeyError, IndexError; may allocate: line 23 calls $init, which calls make, which allocates a list (line 4)

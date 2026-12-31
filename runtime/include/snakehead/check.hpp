@@ -56,6 +56,14 @@
             snakehead::tb_here(snk_fn_, (line));                                                   \
     } while (0)
 
+// In the place of a line, in code that the compiler put in the place of its call: the call's line, then the functions the
+// code is of, the innermost first, each with the line in it.
+#define SNK_IN(line, ...)                                                                          \
+    ([]() -> const snakehead::TakenIn* {                                                           \
+        static constexpr snakehead::TakenIn at_[] = {__VA_ARGS__, {{}, (line)}};                   \
+        return at_;                                                                                \
+    }())
+
 // Once at the top of a user function's body (or of a guard's lambda in one) that has a test,
 // after its fn_; the argument is what a failed test returns (void for a lambda): a type, whose
 // template arguments may hold commas, hence `...`.
@@ -145,6 +153,16 @@
         if (!(ok)) [[unlikely]] {                                                                  \
             SNK_HERE_(line);                                                                       \
             return snk_ret_();                                                                     \
+        }                                                                                          \
+    } while (0)
+
+// The same in the body of a try whose clause cannot tell an exception from a jump (branch: docs/design/exceptions.md):
+// none is made, and the clause's code runs after the guard where its flag is set.
+#define SNK_MISSED(ok, flag)                                                                       \
+    do {                                                                                           \
+        if (!(ok)) {                                                                               \
+            flag = true;                                                                           \
+            return;                                                                                \
         }                                                                                          \
     } while (0)
 

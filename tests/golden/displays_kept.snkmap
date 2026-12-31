@@ -1,0 +1,39 @@
+snakehead-sourcemap 1
+file displays_kept.cppm displays_kept.py
+file displays_kept.impl.cpp displays_kept.py
+23 3 def make(n: int) -> list[dict[str, int]]:
+27 4 out: list[dict[str, int]] = []
+33 5 for i in range(n):
+47 6 junk = [str(j) for j in range(i % 7)]
+67 7 out.append({"a": i, "b": len(junk), "k" + str(i): 3})
+70 8 if i % 3 == 0:
+71 9 out.pop()
+81 6 junk = [str(j) for j in range(i % 7)]
+109 7 out.append({"a": i, "b": len(junk), "k" + str(i): 3})
+111 8 if i % 3 == 0:
+112 9 out.pop()
+117 10 return out
+f 24 118 3 make
+121 13 def make_lists(n: int) -> list[list[int]]:
+125 14 out: list[list[int]] = []
+131 15 for i in range(n):
+145 16 junk = [str(j) for j in range(i % 7)]
+164 17 out.append([i, len(junk), 3])
+165 18 if i % 3 == 0:
+166 19 out.pop()
+176 16 junk = [str(j) for j in range(i % 7)]
+202 17 out.append([i, len(junk), 3])
+203 18 if i % 3 == 0:
+204 19 out.pop()
+209 20 return out
+f 122 210 13 make_lists
+213 23 for r in range(40):
+225 24 ds = make(150)
+228 25 big = [{1: i, 2: i, 3: i, 4: i, 5: i, 6: i, 7: r} for i in range(50)]
+239 26 print(sum(d["a"] + d["b"] for d in ds), sum(len(d) for d in ds), sum(d[6] + d[7] for d in big))
+269 28 for r in range(40):
+277 29 ls = make_lists(150)
+280 30 more = [[i, i, i, i, i, i, r] for i in range(50)]
+290 31 print(sum(x[0] + x[1] for x in ls), sum(len(x) for x in ls), sum(x[5] + x[6] for x in more))
+f 214 319 1 <module>
+323 23 for r in range(40):

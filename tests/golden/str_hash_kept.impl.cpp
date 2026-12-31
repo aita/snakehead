@@ -84,7 +84,8 @@ str grown(Int n)
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(8);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
-                s = py::own::append(s, s_room, py::to_str(Int(i) % 10));  SNK_KEEP(s);
+                s = py::own::append(s, s_room, py::to_str(py::small(py::mod64(i, 10))));
+                        SNK_KEEP(s);
                 if (py::hash_str(s) != py::hash_str("k" + str("0123456789").slice(0, Int(i) + 1))) {
                     py::print("wrong", i);
                 }

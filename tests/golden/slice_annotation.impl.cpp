@@ -93,7 +93,7 @@ void main()
                 SNK_GC();
     }
     // L18: print([j for j in range(*(6, 0, -2))])
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     std::tuple<Int, Int, Int> part_range_2 = std::tuple<Int, Int, Int>{6, 0, -2};
             SNK_KEEP(part_range_2);
     Int part_range_start = std::get<0>(part_range_2);  SNK_KEEP(part_range_start);

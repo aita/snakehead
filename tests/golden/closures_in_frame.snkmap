@@ -189,6 +189,6 @@ f 559 575 144 nested
 656 174 print(h.sums([1, 2]), h.f(1))
 f 584 659 164 test_all
 662 39 kept: list[Callable[[int], int]] = []
-f 663 668 1 <module>
-691 164 def test_all() -> None:
-696 178 test_all()
+f 663 667 1 <module>
+690 164 def test_all() -> None:
+695 178 test_all()

@@ -615,7 +615,7 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
 {
     SNK_LIB_FRAME(str);
 
-    list<str> out_;
+    list<str> out_ = list<str>::to_fill();
     // L203: delimiter = d.delimiter
     str attribute_value_5;
     if (py::field_is_set(d, &Dialect::fields_set_, 0)) {
@@ -807,7 +807,7 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
             str c;  SNK_KEEP(c);
             if (!special && terminator != "\r\n" && terminator != "\n") {
                 {
-                    auto&& held = terminator.chars();  SNK_KEEP(held);
+                    auto&& held = terminator.each_char();  SNK_KEEP(held);
                     for (str c_item_3 : held) {
                         c = c_item_3;  SNK_KEEP(c);
                         if (field.contains(c)) {
@@ -858,9 +858,9 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
                     }
                     wrap = true;
                 } else {
-                    list<str> chars;  SNK_KEEP(chars);
+                    list<str> chars = list<str>::to_fill();  SNK_KEEP(chars);
                     {
-                        auto&& held_2 = field.chars();  SNK_KEEP(held_2);
+                        auto&& held_2 = field.each_char();  SNK_KEEP(held_2);
                         for (str c_item_4 : held_2) {
                             c = c_item_4;  SNK_KEEP(c);
                             if (c == delimiter || c == escape || c == quote || c == "\n" ||
@@ -1027,7 +1027,7 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
             str c;  SNK_KEEP(c);
             if (!special && terminator != "\r\n" && terminator != "\n") {
                 {
-                    auto&& held_3 = terminator.chars();  SNK_KEEP(held_3);
+                    auto&& held_3 = terminator.each_char();  SNK_KEEP(held_3);
                     for (str c_item_1 : held_3) {
                         c = c_item_1;  SNK_KEEP(c);
                         if (field.contains(c)) {
@@ -1078,9 +1078,9 @@ str join_row(list<str> fields, list<bool> quoted, list<bool> nulls, Dialect* d)
                     }
                     wrap = true;
                 } else {
-                    list<str> chars;  SNK_KEEP(chars);
+                    list<str> chars = list<str>::to_fill();  SNK_KEEP(chars);
                     {
-                        auto&& held_4 = field.chars();  SNK_KEEP(held_4);
+                        auto&& held_4 = field.each_char();  SNK_KEEP(held_4);
                         for (str c_item_2 : held_4) {
                             c = c_item_2;  SNK_KEEP(c);
                             if (c == delimiter || c == escape || c == quote || c == "\n" ||

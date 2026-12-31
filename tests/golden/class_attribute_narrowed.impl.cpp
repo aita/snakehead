@@ -23,7 +23,7 @@ import snakehead;
 namespace snk::class_attribute_narrowed {
 
 namespace py = snakehead;
-using py::AttributeError, py::Int, py::Iterator, py::TypeError, py::list, py::none, py::str;
+using py::AttributeError, py::Int, py::TypeError, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "class_attribute_narrowed.py";
 
@@ -254,8 +254,8 @@ void snk_h_top()
     class_attribute_narrowed::snk_h_class_NodeZd_tag =
             py::stored_global<std::variant<Int, str>>(
             std::variant<Int, str>{std::in_place_index<0>, 0});
-    class_attribute_narrowed::snk_h_class_NodeZd_items = py::stored_global<list<Int>>(list<Int>());
-            SNK_GC();
+    class_attribute_narrowed::snk_h_class_NodeZd_items =
+            py::stored_global<list<Int>>(list<Int>::to_fill());
 
     // L55: a, b = Node(1), Node(9)
     std::pair<Node*, Node*> values_1 =
@@ -264,10 +264,8 @@ void snk_h_top()
     class_attribute_narrowed::b = py::stored_global<Node*>(values_1.second);
             SNK_ROOTS((Int) total_1, (str) bad_1, (std::variant<Int, str>) attribute_value_10,
                     (std::variant<Int, str>) attribute_value_11, (Int) tagged_1,
-                    (std::variant<Int, str>) attribute_value_12, (Int) snk_u,
-                    (std::pair<Node*, Node*>) item74_4,
-                    (Iterator<std::pair<Node*, Node*>>*) generator_1, (Node*) item_1,
-                    (Temp*) print_arg0, (Temp*) print_arg1);
+                    (std::variant<Int, str>) attribute_value_12, (Int) snk_u, (Temp*) print_arg0,
+                    (Temp*) print_arg1);
     class_attribute_narrowed::a->link(class_attribute_narrowed::b);  SNK_CHECK(56);
     // L57: print(a.total(), b.total(), a.ready, b.ready, Sub(1).ready, Node.ready)
     Int total_1 = class_attribute_narrowed::a->total();  SNK_KEEP(total_1); SNK_CHECK(57);
@@ -441,7 +439,7 @@ void snk_h_top()
         Int total_3 = class_attribute_narrowed::a->total();  SNK_CHECK(72);
         py::print(snk_u, total_3);  SNK_CHECK_GC(72);
     }
-    list<Node*> comp;
+    list<Node*> comp = list<Node*>::to_fill();
     for (std::int64_t i = 0; i < 4; ) {  SNK_GC_WITH(comp); SNK_POLL(73);
         const std::int64_t i_end_1 = py::range_block_end(i, 4, 1);
         for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
@@ -449,15 +447,22 @@ void snk_h_top()
         }
     }
     class_attribute_narrowed::nodes = py::stored_global<list<Node*>>(comp);
-    std::pair<Node*, Node*> item74_4;  SNK_KEEP(item74_4);
-    // L74: for x, y in zip(nodes, nodes[1:]):
-    //          x.next = y
-    Iterator<std::pair<Node*, Node*>>* generator_1 =
-            py::zip_iter(py::iter_list(class_attribute_narrowed::nodes),
-            py::iter_list(class_attribute_narrowed::nodes.slice(1,
-            py::int_constant<std::int64_t{9223372036854775807}>())));
-            SNK_KEEP(generator_1); SNK_GC();
-    while (generator_1->next(item74_4)) {  SNK_KEEP(item74_4); SNK_GC_POLL(74);
+    list<Node*> from0_1_item74_4 = class_attribute_narrowed::nodes;
+    list<Node*> from1_1_item74_4 = class_attribute_narrowed::nodes.slice(1,
+            py::int_constant<std::int64_t{9223372036854775807}>());
+            SNK_GC_WITH(from0_1_item74_4, from1_1_item74_4);
+    for (std::int64_t k1_item74_4 = 0; k1_item74_4 < std::int64_t{1152921504606846975};
+            k1_item74_4++) {  SNK_GC_WITH(from0_1_item74_4, from1_1_item74_4); SNK_POLL(74);
+        if (py::small(k1_item74_4) >= py::len(from0_1_item74_4)) {
+            break;
+        }
+        Node* now0_1_item74_4 = from0_1_item74_4.unchecked(k1_item74_4);
+        if (py::small(k1_item74_4) >= py::len(from1_1_item74_4)) {
+            break;
+        }
+        Node* now1_1_item74_4 = from1_1_item74_4.unchecked(k1_item74_4);
+        std::pair<Node*, Node*> item74_4 =
+                std::pair<Node*, Node*>{now0_1_item74_4, now1_1_item74_4};
         // L74: for x, y in zip(nodes, nodes[1:]):
         std::pair<Node*, Node*> values_2 = item74_4;
         class_attribute_narrowed::x = py::stored_global<Node*>(values_2.first);
@@ -469,11 +474,8 @@ void snk_h_top()
         Node* x_1 = class_attribute_narrowed::x;
         py::set_field(x_1, &Node::next, &Node::fields_set_, 0) = y_1;
     }
-            SNK_DROP(generator_1, item74_4); SNK_CHECK(74);
     // L76: print(nodes[0].total())
-    Node* item_1 = nullptr;
-    SNK_REQUIRE(class_attribute_narrowed::nodes.item(0, item_1), 76);  SNK_KEEP(item_1);
-    Int total_4 = item_1->total();  SNK_DROP(item_1); SNK_CHECK(76);
+    Int total_4 = class_attribute_narrowed::nodes.unchecked(0)->total();  SNK_CHECK(76);
     py::print(total_4);  SNK_CHECK_GC(76);
 
     class_attribute_narrowed::t = py::stored_global<Temp*>(py::make<Temp>());

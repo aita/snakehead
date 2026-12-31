@@ -274,9 +274,9 @@ void snk_h_top()
                     (Any) held5_4, (Any) held5_5, (Any) mk_1, (Any) held10, (Any) snk_u,
                     (Any) tmp_3, (Any) held10_2, (Int) _dyn_i_12_0_1,
                     (fn<Any(tuple_of<Any>)>) _snk_lambda_12_29_1, (list<Any>) comp, (Any) q,
-                    (py::dyn::Loop) loop_1, (Any) snk_u_1, (Any) tmp_6, (Any) snk_u_2,
-                    (Any) snk_u_3, (Any) tmp_7, (Any) tmp_8, (Any) held15, (Any) tmp_9,
-                    (Any) held15_2, (Any) _snk_lambda_16_4_1, (Any) i_1, (Any) i_2, (Any) m_1);
+                    (py::dyn::Loop) loop_1, (Any) snk_u_1, (Any) tmp_6, (Any) snk_u_2, (Any) tmp_7,
+                    (Any) tmp_8, (Any) tmp_9, (Any) held15, (Any) tmp_10, (Any) held15_2,
+                    (Any) _snk_lambda_16_4_1, (Any) i_1, (Any) i_2, (Any) m_1);
     // L3: f = lambda *a: a
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_starred_lambdas::_snk_lambda_3_4>,
@@ -384,31 +384,31 @@ void snk_h_top()
             if (py::raised()) return Any(); return f(a0_, a1_); });
             SNK_KEEP(tmp_6); SNK_CHECK_GC(14);
     Any snk_u_2 = py::box(str("b"));  SNK_KEEP(snk_u_2); SNK_GC();
-    Any snk_u_3 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_1{})),
+    Any tmp_7 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_1{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"x", 0, false}};
             static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 1}; return &info; }(),
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(snk_u_3); SNK_GC();
-    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "dict_of", {snk_u_1, tmp_6, snk_u_2, snk_u_3});
             SNK_KEEP(tmp_7); SNK_CHECK_GC(14);
-    dynamic_starred_lambdas::d = py::stored_global<Any>(tmp_7);  SNK_CHECK(14);
+    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "dict_of", {snk_u_1, tmp_6, snk_u_2, tmp_7});
+            SNK_KEEP(tmp_8); SNK_CHECK_GC(14);
+    dynamic_starred_lambdas::d = py::stored_global<Any>(tmp_8);  SNK_CHECK(14);
     // L15: print(d["a"](1, 2, z=3), d["b"](5))
-    Any tmp_8 = py::dyn::getitem(dynamic_starred_lambdas::d, py::box(str("a")));
-            SNK_KEEP(tmp_8); SNK_CHECK_GC(15);
-    Any held15 = py::dyn::run(py::dyn::Op(37), "/z",
-            {tmp_8, py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});
-            SNK_KEEP(held15); SNK_CHECK_GC(15);
-    Any tmp_9 = py::dyn::getitem(dynamic_starred_lambdas::d, py::box(str("b")));
+    Any tmp_9 = py::dyn::getitem(dynamic_starred_lambdas::d, py::box(str("a")));
             SNK_KEEP(tmp_9); SNK_CHECK_GC(15);
-    Any held15_2 = py::dyn::call(tmp_9, {py::box(Int(5))});  SNK_KEEP(held15_2); SNK_CHECK_GC(15);
+    Any held15 = py::dyn::run(py::dyn::Op(37), "/z",
+            {tmp_9, py::box(Int(1)), py::box(Int(2)), py::box(Int(3))});
+            SNK_KEEP(held15); SNK_CHECK_GC(15);
+    Any tmp_10 = py::dyn::getitem(dynamic_starred_lambdas::d, py::box(str("b")));
+            SNK_KEEP(tmp_10); SNK_CHECK_GC(15);
+    Any held15_2 = py::dyn::call(tmp_10, {py::box(Int(5))});  SNK_KEEP(held15_2); SNK_CHECK_GC(15);
     py::print_in_turn(held15, held15_2);  SNK_CHECK_GC(15);
     // L16: if (lambda *a: a)(): print("no")
     //      else: print("empty")
     Any _snk_lambda_16_4_1 = dynamic_starred_lambdas::_snk_lambda_16_4(tuple_of<Any>());
             SNK_KEEP(_snk_lambda_16_4_1); SNK_CHECK_GC(16);
-    bool tmp_10 = py::dyn::truth(_snk_lambda_16_4_1);  SNK_CHECK(16);
-    if (tmp_10) {
+    bool tmp_11 = py::dyn::truth(_snk_lambda_16_4_1);  SNK_CHECK(16);
+    if (tmp_11) {
         py::print("no");  SNK_GC();
     } else {
         py::print("empty");  SNK_GC();
@@ -419,12 +419,12 @@ void snk_h_top()
     while (true) {  SNK_GC();
         Any _snk_lambda_19_7_1 = dynamic_starred_lambdas::_snk_lambda_19_7(tuple_of<Any>());
                 SNK_CHECK(19);
-        bool tmp_11 = py::dyn::truth(_snk_lambda_19_7_1);  SNK_CHECK(19);
-        if (!tmp_11)
+        bool tmp_12 = py::dyn::truth(_snk_lambda_19_7_1);  SNK_CHECK(19);
+        if (!tmp_12)
             break;  SNK_POLL(19);
         Any i_1 = dynamic_starred_lambdas::i;  SNK_KEEP(i_1);
-        Any tmp_12 = py::dyn::iadd(i_1, py::box(Int(1)));  SNK_DROP(i_1); SNK_CHECK(19);
-        dynamic_starred_lambdas::i = py::stored_global<Any>(tmp_12);  SNK_CHECK(19);
+        Any tmp_13 = py::dyn::iadd(i_1, py::box(Int(1)));  SNK_DROP(i_1); SNK_CHECK(19);
+        dynamic_starred_lambdas::i = py::stored_global<Any>(tmp_13);  SNK_CHECK(19);
         dynamic_starred_lambdas::snk_h_set_i = true;
     }
     // L20: print(i)
@@ -437,7 +437,7 @@ void snk_h_top()
     Any m_1 = py::make<C>()->m(tuple_of<Any>{py::box(Int(7))});  SNK_KEEP(m_1); SNK_CHECK_GC(24);
     py::print(m_1);  SNK_CHECK_GC(24);
     // L25: lambda *a: "d%d" % len(a)
-    Any tmp_13 =
+    Any tmp_14 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_starred_lambdas::_snk_lambda_25_12>,
             fn<Any(tuple_of<Any>)>>(dynamic_starred_lambdas::_snk_lambda_25_12,
             []() -> const py::dyn::FuncInfo* {
@@ -448,9 +448,9 @@ void snk_h_top()
             return f(a0_); });
             SNK_DROP(_snk_lambda_16_4_1, i_2, loop_1, m_1, mk_1, comp, held10_2, held10);
             SNK_DROP(held15_2, held15, held5_2, held5_3, held5_4, held5_5, held5, q);
-            SNK_DROP(snk_u, snk_u_1, snk_u_2, snk_u_3, tmp_1, tmp_2, tmp_3, tmp_6);
-            SNK_DROP(tmp_7, tmp_8, tmp_9); SNK_CHECK(25); SNK_GC_WITH(tmp_13);
-    dynamic_starred_lambdas::snk_u_Zudyndef_dfltZd_cb = py::stored_global<Any>(tmp_13);
+            SNK_DROP(snk_u, snk_u_1, snk_u_2, tmp_1, tmp_10, tmp_2, tmp_3, tmp_6);
+            SNK_DROP(tmp_7, tmp_8, tmp_9); SNK_CHECK(25); SNK_GC_WITH(tmp_14);
+    dynamic_starred_lambdas::snk_u_Zudyndef_dfltZd_cb = py::stored_global<Any>(tmp_14);
             SNK_CHECK(25);
     // L26: print(dflt())
     Any dflt_1 = dynamic_starred_lambdas::dflt(py::dyn::omitted_value());

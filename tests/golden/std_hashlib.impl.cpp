@@ -74,7 +74,7 @@ void main()
         };
         return py::of_rows<list<str>>(snk_rows_);
     }();  SNK_KEEP(names);
-    list<bytes> comp;  SNK_KEEP(comp);
+    list<bytes> comp = list<bytes>::to_fill();  SNK_KEEP(comp);
     {
         auto&& held = [] {
             static constexpr std::int32_t snk_rows_[] = {
@@ -98,7 +98,7 @@ void main()
         for (Int size_2 : held) {  SNK_KEEP(size_2); SNK_GC_POLL(10);
             // L10: [bytes([rng.randrange(256) for _ in range(size)]) for size in (0, 1, 55, 56, 63,
             //         64, 65, 111, 112, 127, 128, 129, 1000, 5000)]
-            list<Int> comp_2;  SNK_KEEP(comp_2);
+            list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
             Int ZuZu10_19_from_1 = Int(0);
             Int ZuZu10_19_to_1 = size_2;
             std::int64_t ZuZu10_19_a_1 = 0;

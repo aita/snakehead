@@ -1,0 +1,40 @@
+snakehead-sourcemap 1
+file dyn_own_bytes.cppm dyn_own_bytes.py
+25 4 class B:
+37 9 class I:
+49 14 class L:
+61 19 class Bad:
+file dyn_own_bytes.impl.cpp dyn_own_bytes.py
+24 5 def __bytes__(self):
+26 6 return b"own"
+30 10 def __index__(self):
+32 11 return 3
+36 15 def __iter__(self):
+40 16 return iter([1, 2])
+f 37 41 15 __iter__
+44 20 def __bytes__(self):
+46 21 return "no"
+50 24 b = [bytes, 1][0]
+65 25 ba = [bytearray, 1][0]
+79 26 for v in (B(), I(), L(), Bad(), 2, [65, 66], b"x", "s", None, bytearray(b"q")):
+92 27 for f in (b, ba):
+97 28 try:
+99 29 print(f(v))
+l 98 103
+105 31 print(type(e).__name__, e)
+l 104 108
+111 32 try:
+113 33 print(bytes(v))
+l 112 117
+119 35 print(type(e).__name__, e)
+l 118 122
+f 51 125 1 <module>
+129 24 b = [bytes, 1][0]
+g 188
+189 24 b = [bytes, 1][0]
+g 200
+201 24 b = [bytes, 1][0]
+g 212
+213 24 b = [bytes, 1][0]
+g 224
+225 24 b = [bytes, 1][0]

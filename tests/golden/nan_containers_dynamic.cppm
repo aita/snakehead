@@ -108,19 +108,11 @@ inline bool snk_h_set_half{};
 inline Any pair{};
 inline bool snk_h_set_pair{};
 
-}  // namespace snk::nan_containers_dynamic
-
-namespace snk::nan_containers_dynamic {
-
 // L22: @lru_cache(maxsize=2) def half(x: float) -> float:
 SNK_SMALL double _decorated_half(double x);
 
 // L28: @cache def pair(x: float, n: int) -> int:
 SNK_SMALL Int _decorated_pair(double x, Int n);
-
-}  // namespace snk::nan_containers_dynamic
-
-export namespace snk::nan_containers_dynamic {
 
 // L34: def dicts(n):
 void dicts(double n);

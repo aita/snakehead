@@ -140,19 +140,27 @@ template <class T> bool TeeData_Zureader<T>::snk_h_step(T& out)
         //           yield self.values[i]
         //           i += 1
         while (true) {
-            fill_1 = self->fill(py::small(i));  SNK_LEAVE_PASS();
+            fill_1 = self->fill(py::small(i));
+            if (py::raised()) {
+                state = -1;
+                return py::ended_or_raised(this);
+            }
             if (!fill_1)
                 break;
             // L566: yield self.values[i]
             item_1 = py::unfilled<T>();
             if (!self->values.item(i, item_1)) {
                 state = -1;
-                return py::raised_out(this);
+                return py::ended_or_raised(this);
             }
             out = item_1;  SNK_KEEP(out);
             state = 1;
             return true;
-        case 1:;  SNK_LEAVE_PASS();
+        case 1:;
+            if (py::raised()) {
+                state = -1;
+                return py::ended_or_raised(this);
+            }
             i += 1;
         }
     }
@@ -201,7 +209,7 @@ namespace snk::itertools {
 template <class T> void TeeData_<T>::init_(Iterator<T>* it)
 {
     this->it = py::stored<Iterator<T>*>(this, it);
-    this->values = py::stored<list<T>>(this, list<T>());
+    this->values = py::stored<list<T>>(this, list<T>::to_fill());
     this->done = false;
     this->running = false;
 }
@@ -261,7 +269,7 @@ template <class T> list<T> _take(Iterator<T>* it)
         return list<T>{x};
     }
             SNK_CHECK(459);
-    return list<T>();
+    return list<T>::to_fill();
 }
 
 }  // namespace snk::itertools
@@ -278,7 +286,7 @@ template <class T> tuple_of<Iterator<T>*> tee(Iterator<T>* iterable, Int n = 2)
         // L517: raise ValueError("n must be >= 0")
         SNK_RAISE(py::exception_with<ValueError>(py::box(str("n must be >= 0"))), 517);
     }
-    list<Iterator<T>*> its;
+    list<Iterator<T>*> its = list<Iterator<T>*>::to_fill();
             SNK_ROOTS_IN(py::ctx(), n, its, (Iterator<T>*) it, (Iterator<T>*) reader, (Int) _from_1,
                     (Int) _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1);
     if (n > 0) {

@@ -344,22 +344,22 @@ f 259 317 79 read
 320 108 def main() -> None:
 324 109 readers = [threading.Thread(target=read) for _ in range(2)]
 344 110 writers = [threading.Thread(target=write, args=(sign, 6000)) for sign in (1, -1)]
-359 111 for t in readers + writers:
-363 112 t.start()
-366 113 for t in writers:
-368 114 t.join()
-371 115 STOP.set()
-372 116 for t in readers:
-374 117 t.join()
-377 118 write(1, 16)   # (one thread again)
-379 119 last = BODIES[7]
-382 120 print(last.pos.x, last.far.z, last.first, last.named, last.four, last.either, last.mixed, last.big, last.vel.y)
-388 121 print(sorted(set(WRONG)))
-f 321 391 108 main
-394 2 """Fields of several words of objects that threads share (docs/design/threads-gc.md section 16): a reader sees the words of one store, whatever
-400 58 BODIES = [Body() for _ in range(8)]
-414 59 WRONG: list[str] = []
-415 60 STOP = threading.Event()
-419 124 main()
-f 395 420 1 <module>
-424 2 """Fields of several words of objects that threads share (docs/design/threads-gc.md section 16): a reader sees the words of one store, whatever
+360 111 for t in readers + writers:
+364 112 t.start()
+367 113 for t in writers:
+369 114 t.join()
+372 115 STOP.set()
+373 116 for t in readers:
+375 117 t.join()
+378 118 write(1, 16)   # (one thread again)
+380 119 last = BODIES[7]
+383 120 print(last.pos.x, last.far.z, last.first, last.named, last.four, last.either, last.mixed, last.big, last.vel.y)
+389 121 print(sorted(set(WRONG)))
+f 321 392 108 main
+395 2 """Fields of several words of objects that threads share (docs/design/threads-gc.md section 16): a reader sees the words of one store, whatever
+401 58 BODIES = [Body() for _ in range(8)]
+415 59 WRONG: list[str] = []
+416 60 STOP = threading.Event()
+420 124 main()
+f 396 421 1 <module>
+425 2 """Fields of several words of objects that threads share (docs/design/threads-gc.md section 16): a reader sees the words of one store, whatever

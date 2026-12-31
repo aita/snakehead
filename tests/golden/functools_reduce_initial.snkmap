@@ -30,19 +30,19 @@ file functools_reduce_initial.impl.cpp functools_reduce_initial.py
 40 15 xs: list[int] = [1, 2]
 41 16 ys: list[int] = []
 43 17 print(reduce(add, xs))
-47 18 print(reduce(add, xs, 0))
-51 19 print(reduce(add, ys, 0))
-55 20 print(reduce(add, xs, initial=10))
-59 21 print(reduce(add, ys, initial=0))
-62 22 try:
-64 23 print(reduce(add, ys))
-l 63 67
-68 25 print("TypeError", e)
-l 68 69
-70 26 try:
-71 27 extra: list[int] = [0, 5]
-73 28 print(reduce(add, xs, *extra))
-l 71 77
-78 30 print("TypeError", e)
-l 78 79
-f 37 80 14 main
+70 18 print(reduce(add, xs, 0))
+79 19 print(reduce(add, ys, 0))
+88 20 print(reduce(add, xs, initial=10))
+97 21 print(reduce(add, ys, initial=0))
+105 22 try:
+107 23 print(reduce(add, ys))
+l 106 131
+132 25 print("TypeError", e)
+l 132 133
+134 26 try:
+135 27 extra: list[int] = [0, 5]
+137 28 print(reduce(add, xs, *extra))
+l 135 141
+142 30 print("TypeError", e)
+l 142 143
+f 37 144 14 main

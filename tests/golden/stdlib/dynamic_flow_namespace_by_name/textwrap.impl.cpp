@@ -76,13 +76,13 @@ list<str> TextWrapper::_split(str text)
     }
     if (this->replace_whitespace) {
         {
-            auto&& held = str("\t\n\013\014\r ").slice(0, -1).chars();  SNK_KEEP(held);
+            auto&& held = str("\t\n\013\014\r ").slice(0, -1).each_char();  SNK_KEEP(held);
             for (str c : held) {
                 text = text.replace(c, " ");  SNK_KEEP(text);
             }
         }
     }
-    list<str> chunks;  SNK_KEEP(chunks);
+    list<str> chunks = list<str>::to_fill();  SNK_KEEP(chunks);
     Int i = 0;  SNK_KEEP(i);
     std::int64_t n = py::len(text).value();
     bool hyphens = this->break_on_hyphens;
@@ -155,9 +155,9 @@ void TextWrapper::_handle_long_word(list<str> reversed_chunks, list<str> cur_lin
             //           end = hyphen + 1
             if (hyphen > 0) {
                 bool comp = false;
-                list<bool> comp_2;  SNK_KEEP(comp_2);
+                list<bool> comp_2 = list<bool>::to_fill();  SNK_KEEP(comp_2);
                 {
-                    auto&& held = chunk.slice(0, hyphen).chars();
+                    auto&& held = chunk.slice(0, hyphen).each_char();
                     for (str c : held) {
                         comp_2.append(c != "-");
                     }
@@ -188,7 +188,7 @@ list<str> TextWrapper::_wrap_chunks(list<str> chunks)
 {
     SNK_LIB_FRAME(list<str>);
 
-    list<str> lines;
+    list<str> lines = list<str>::to_fill();
     if (this->width <= 0) {  SNK_ROOTS_IN(py::ctx(), this, chunks, lines);
         // L220: raise ValueError(f"invalid width {self.width!r} (must be > 0)")
         str value_1 = py::format("invalid width ", this->width, " (must be > 0)");  SNK_CHECK(220);
@@ -209,7 +209,7 @@ list<str> TextWrapper::_wrap_chunks(list<str> chunks)
     }
     chunks.reverse();
     while (py::len(chunks) != 0) {
-        list<str> cur_line;  SNK_KEEP(cur_line);
+        list<str> cur_line = list<str>::to_fill();  SNK_KEEP(cur_line);
         Int cur_len = 0;  SNK_KEEP(cur_len);
         indent = py::len(lines) != 0 ? this->subsequent_indent : this->initial_indent;
                 SNK_KEEP(indent);
@@ -242,8 +242,8 @@ list<str> TextWrapper::_wrap_chunks(list<str> chunks)
         if (py::len(cur_line) != 0) {
             if (max_lines == none || py::small(py::len(lines).value() + 1) < *max_lines ||
                     (py::len(chunks) == 0 ||
-                    this->drop_whitespace && py::len(chunks) == 1 &&
-                            py::len(chunks.unchecked(0).strip()) == 0) && cur_len <= width) {
+                    this->drop_whitespace && py::len(chunks) == 1 && py::len(
+                    chunks.unchecked(0).strip()) == 0) && cur_len <= width) {
                 lines.append(indent + str("").join(cur_line));
             } else {
                 while (py::len(cur_line) != 0) {
@@ -399,7 +399,8 @@ bool _hyphen_break(str text, Int j)
         if (and_2) {
             str item_4{};
             SNK_REQUIRE(text.item(j.value() - 1, item_4), 57);
-            and_2 = textwrap::_is_letter(item_4);
+            and_2 = textwrap::_is_letter(
+                    py::line_arg(item_4));
         }
         or_1 = and_2;
     }
@@ -545,13 +546,24 @@ str fill(str text, Int width, str initial_indent, str subsequent_indent, bool ex
 // consist solely of whitespace characters.
 str indent(str text, str prefix, fn<bool(str)> predicate)
 {
-    list<str> prefixed_lines;
+    SNK_LIB_FRAME(str);
+
+    list<str> prefixed_lines = list<str>::to_fill();
             SNK_ROOTS_IN(py::ctx(), text, prefix, predicate, prefixed_lines,
                     (py::shadow::ErasedWide) held, (str) line);
     {
         auto&& held = text.splitlines(true);  SNK_KEEP(held);
         for (str line : held) {  SNK_KEEP(line);
-            if (predicate == none ? !line.isspace_() : predicate(line)) {
+            // L376: if (not line.isspace()) if predicate is None else predicate(line):
+            //           prefixed_lines.append(prefix)
+            bool value_1;
+            if (predicate == none) {
+                value_1 = !line.isspace_();
+            } else {
+                bool result_1 = predicate(line);  SNK_CHECK(376);
+                value_1 = result_1;
+            }
+            if (value_1) {
                 prefixed_lines.append(prefix);
             }
             prefixed_lines.append(line);

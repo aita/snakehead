@@ -15,38 +15,36 @@ f 69 79 13 __getitem__
 88 19 self.rows[y][x] = v
 f 83 91 17 __setitem__
 94 21 def copy_from(self, other):
-104 22 for a, b in zip(self.rows, other.rows):
-110 23 a[:] = b
-112 22 for a, b in zip(self.rows, other.rows):
-f 95 113 21 copy_from
-116 26 def run(n, scale):
-123 27 g = Grid(n, 2)
-124 28 h = Grid(n, 2)
-127 29 for x in range(n):
-139 30 g[x, 1] = x * scale
-154 31 h.copy_from(g)
-156 32 return h[n - 1, 1] + h[0, 0]
-f 117 159 26 run
-162 35 def pairs(xs, ys):
-166 36 n = 0
-169 37 for x, y in zip(xs, ys):
-179 38 n += x * len(y)
-180 39 xs[-1] = 10
-182 37 for x, y in zip(xs, ys):
-183 40 return n
-f 163 184 35 pairs
-187 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
-g 201
-202 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
-213 44 print(run(3, 0.5), run(4, 1.5), pairs([1, 2, 3], ["a", "bb", "ccc", "d"]))
-219 45 print(len(TABLE), sorted(TABLE))
-f 188 223 1 <module>
-227 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
-g 287
-288 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
-g 291
-292 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
+98 22 for a, b in zip(self.rows, other.rows):
+115 23 a[:] = b
+f 95 117 21 copy_from
+120 26 def run(n, scale):
+127 27 g = Grid(n, 2)
+128 28 h = Grid(n, 2)
+131 29 for x in range(n):
+143 30 g[x, 1] = x * scale
+158 31 h.copy_from(g)
+160 32 return h[n - 1, 1] + h[0, 0]
+f 121 163 26 run
+166 35 def pairs(xs, ys):
+170 36 n = 0
+171 37 for x, y in zip(xs, ys):
+187 38 n += x * len(y)
+188 39 xs[-1] = 10
+190 40 return n
+f 167 191 35 pairs
+194 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
+g 208
+209 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
+220 44 print(run(3, 0.5), run(4, 1.5), pairs([1, 2, 3], ["a", "bb", "ccc", "d"]))
+226 45 print(len(TABLE), sorted(TABLE))
+f 195 230 1 <module>
+234 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
+g 294
+295 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
 g 298
 299 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
 g 305
 306 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}
+g 312
+313 43 TABLE = {"run": (run, 3, 0.5), "grid": (Grid, 2, 2)}

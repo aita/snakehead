@@ -89,7 +89,7 @@ template <class T> list<T> keep(list<T> xs, fn<bool(T)> test)
 {
     SNK_DEF("keep", 31, list<T>);
 
-    list<T> out_;  SNK_ROOTS(xs, test, out_, (T) x);
+    list<T> out_ = list<T>::to_fill();  SNK_ROOTS(xs, test, out_, (T) x);
     for (T x : xs) {  SNK_KEEP(x); SNK_GC_POLL(33);
         if (test(x)) {
             out_.append(x);
@@ -124,7 +124,7 @@ template <class T> list<T> repeat(T x, Int n)
 {
     SNK_DEF("repeat", 50, list<T>);
 
-    list<T> out_;
+    list<T> out_ = list<T>::to_fill();
     // L52: for _ in range(n):
     //          out.append(x)
     Int _from_1 = Int(0);
@@ -168,7 +168,7 @@ template <class T> list<T> reversed_copy(list<T> xs)
 {
     SNK_DEF("reversed_copy", 61, list<T>);
 
-    list<T> out_;
+    list<T> out_ = list<T>::to_fill();
     std::int64_t i = py::len(xs).value() - 1;
     while (i >= 0) {  SNK_GC_WITH(xs, out_); SNK_POLL(64);
         out_.append(xs.unchecked(i));

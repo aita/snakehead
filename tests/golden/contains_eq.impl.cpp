@@ -43,7 +43,7 @@ void main()
 {
     SNK_DEF("main", 18, void);
 
-    list<str> log;
+    list<str> log = list<str>::to_fill();
     Tag* a = py::init(py::make<Tag>(), "a", log);
     Tag* b = py::init(py::make<Tag>(), "b", log);
     Tag* c = py::init(py::make<Tag>(), "c", log);

@@ -74,7 +74,7 @@ void snk_h_top()
     // L9: print(b, *bump(b))
     list<Int> part_printed = print_starred_order::b;
     // L9: print(b, *bump(b))
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
     list<Int> bump_1 = print_starred_order::bump(print_starred_order::b);  SNK_CHECK(9);
     for (Int part_given_9_10 : bump_1) {
                 SNK_GC_WITH(part_printed, comp, bump_1, part_given_9_10); SNK_POLL(9);
@@ -141,7 +141,7 @@ void snk_h_top()
     }
     list<Int> part_printed_5 = comp_5;  SNK_KEEP(part_printed_5);
     // L12: print("a", *xs, *bump(xs), sep=", ", end=end(xs))
-    list<Int> comp_6;
+    list<Int> comp_6 = list<Int>::to_fill();
     list<Int> bump_2 = print_starred_order::bump(print_starred_order::xs);  SNK_CHECK(12);
     for (Int part_given_12_17 : bump_2) {
                 SNK_GC_WITH(comp_6, bump_2, part_given_12_17); SNK_POLL(12);
@@ -174,7 +174,7 @@ void snk_h_top()
     // L20: print(c, *inc(c), c)
     C* part_printed_8 = print_starred_order::c;  SNK_KEEP(part_printed_8);
     // L20: print(c, *inc(c), c)
-    list<str> comp_9;  SNK_KEEP(comp_9);
+    list<str> comp_9 = list<str>::to_fill();  SNK_KEEP(comp_9);
     list<str> inc_1 = print_starred_order::inc(print_starred_order::c);  SNK_CHECK(20);
     for (str part_given_20_10 : inc_1) {  SNK_GC_WITH(inc_1, part_given_20_10); SNK_POLL(20);
         comp_9.append(part_given_20_10);
@@ -216,7 +216,7 @@ void snk_h_top()
     str part_printed_12 = print_starred_order::end(print_starred_order::xs);
             SNK_KEEP(part_printed_12);
     // L23: print(*t, end=end(xs), sep="-")
-    list<str> comp_13;
+    list<str> comp_13 = list<str>::to_fill();
     std::pair<str, str> taken23_7 = part_iterated_2;  SNK_DROP(part_iterated_2);
     list<str> taken_items23_7{std::get<0>(taken23_7), std::get<1>(taken23_7)};
     for (str part_given_23_7 : taken_items23_7) {
@@ -234,7 +234,7 @@ void snk_h_top()
             SNK_DROP(comp_14, part_printed_12); SNK_CHECK_GC(23);
     // L24: print(*{"k": 1}, *(1, 2), 1.5, None)
     // L24: print(*{"k": 1}, *(1, 2), 1.5, None)
-    list<str> comp_15;
+    list<str> comp_15 = list<str>::to_fill();
     {
         auto held_2 = dict<str, Int>{{"k", 1}};
         for (str part_given_24_7 : held_2) {
@@ -244,7 +244,7 @@ void snk_h_top()
     }
     list<str> part_printed_14 = comp_15;
     // L24: print(*{"k": 1}, *(1, 2), 1.5, None)
-    list<Int> comp_16;
+    list<Int> comp_16 = list<Int>::to_fill();
     {
         auto held_3 = list<Int>{1, 2};
         for (Int part_given_24_18 : held_3) {
@@ -254,7 +254,7 @@ void snk_h_top()
     }
     list<Int> part_printed_15 = comp_16;  SNK_KEEP(part_printed_15);
     // L24: print(*{"k": 1}, *(1, 2), 1.5, None)
-    list<str> part_display_4;  SNK_KEEP(part_display_4);
+    list<str> part_display_4 = list<str>::to_fill();  SNK_KEEP(part_display_4);
     // L24: print(*{"k": 1}, *(1, 2), 1.5, None)
     list<str> comp_17 = list<str>::with_room(py::room_of(part_printed_14));
     for (str part_shown_24_6 : part_printed_14) {
@@ -277,9 +277,9 @@ void snk_h_top()
     str part_printed_16 = print_starred_order::end(print_starred_order::xs);
             SNK_KEEP(part_printed_16);
     // L25: print(*"abc", sep=end(xs))
-    list<str> comp_19;  SNK_KEEP(comp_19);
+    list<str> comp_19 = list<str>::to_fill();  SNK_KEEP(comp_19);
     {
-        auto held_4 = part_iterated_3.chars();  SNK_GC_WITH(held_4);
+        auto held_4 = part_iterated_3.each_char();  SNK_GC_WITH(held_4);
         for (str part_given_25_7 : held_4) {  SNK_GC_WITH(held_4, part_given_25_7); SNK_POLL(25);
             comp_19.append(part_given_25_7);
         }

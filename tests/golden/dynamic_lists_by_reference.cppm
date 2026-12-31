@@ -34,6 +34,9 @@ struct C : Object {
     Int n{};
     Any dyn_attrs_{};
 
+    // (object.__str__: its __repr__)
+    str str_();
+
     // L8: def __init__(self, n):
     SNK_SMALL void init_(Int n);
 
@@ -68,10 +71,10 @@ struct Q : Object {
     Any dyn_attrs_{};
 
     // L124: def __init__(self, a):
-    void init_(Any a);
+    void init_(Int a);
 
     // L127: def add(self, x):
-    SNK_SMALL void add(Any x);
+    SNK_SMALL void add(Int x);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -83,10 +86,22 @@ inline Q* q{};
 inline bool snk_h_set_q{};
 
 // L24: def grow(l, v):
-SNK_SMALL Any grow(Any l, Any v);
+SNK_SMALL list<C*> grow(list<C*> l, C* v);
+
+// L24: def grow(l, v):
+list<Int> snk_h_ov200_grow(list<Int> l, Int v);
 
 // L29: def all_ways(l, v):
-void all_ways(Any l, Any v);
+void all_ways(list<C*> l, C* v);
+
+// L29: def all_ways(l, v):
+void snk_h_ov200_all_ways(list<Int> l, Int v);
+
+// L29: def all_ways(l, v):
+void snk_h_ov250_all_ways(list<double> l, double v);
+
+// L29: def all_ways(l, v):
+void snk_h_ov300_all_ways(list<str> l, str v);
 
 // L72: lambda v:
 struct lambda_closure_0 {

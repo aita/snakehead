@@ -319,7 +319,7 @@ list<str> n8(dict<str, Optional<Int>> d)
 {
     SNK_DEF("n8", 114, list<str>);
 
-    list<str> out_;
+    list<str> out_ = list<str>::to_fill();
     {
                 SNK_ROOTS(d, out_, (py::shadow::ErasedWide) held, (str) k, (Optional<Int>) v,
                         (Int) tmp_1, (Optional<Int>) item_2);
@@ -475,7 +475,7 @@ void main()
     py::print(tmp_1, tmp_2);  SNK_CHECK_GC(165);
     r->clear();  SNK_DROP(r);
     // L167: print(list(g))
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::to_fill();  SNK_KEEP(comp);
     Int elt;  SNK_KEEP(elt);
     Iterator<Int>* generator_1 = g;  SNK_KEEP(generator_1); SNK_DROP(g);
     while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(167);

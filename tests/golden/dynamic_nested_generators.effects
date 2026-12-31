@@ -1,0 +1,56 @@
+[../../stdlib/_dyn_builtins.py]
+delegate_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 178 is a generator, whose call allocates its frame
+[dynamic_nested_generators.py]
+numbers: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 7 makes a function value, which allocates
+captured: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 18 makes a function value, which allocates
+Tree.__init__: noraise; noalloc
+Tree.walk: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 32 makes a function value, which allocates
+Tree.deep: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 42 makes a function value, which allocates
+two_types: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 52 makes a function value, which allocates
+mixed: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, StopIteration; may allocate: line 60 makes a function value, which allocates
+sent: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, StopIteration; may allocate: line 69 makes a function value, which allocates
+closed: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, StopIteration; may allocate: line 83 makes a function value, which allocates
+thrown: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, StopIteration; may allocate: line 98 makes a function value, which allocates
+result: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 109 makes a function value, which allocates
+given_away: noraise; may allocate: line 122 makes a function value, which allocates
+unused: noraise; may allocate: line 130 makes a function value, which allocates
+inside: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 137 makes a function value, which allocates
+big: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 150 makes a function value, which allocates
+fails: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 160 makes a function value, which allocates
+main: may raise BaseException, ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 174 calls numbers, which makes a function value, which allocates (line 7)
+children_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 32 is a generator, whose call allocates its frame
+pick_gen: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException; may allocate: line 42 is a generator, whose call allocates its frame
+inner_gen: noraise; may allocate: line 7 is a generator, whose call allocates its frame
+joined_gen: noraise; may allocate: line 18 is a generator, whose call allocates its frame
+gen_gen: noraise; may allocate: line 52 is a generator, whose call allocates its frame
+gen_gen2: noraise; may allocate: line 60 is a generator, whose call allocates its frame
+gen_gen3: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 69 is a generator, whose call allocates its frame
+gen_gen4: may raise TypeError; may allocate: line 83 is a generator, whose call allocates its frame
+gen_gen5: noraise; may allocate: line 98 is a generator, whose call allocates its frame
+gen_gen6: noraise; may allocate: line 109 is a generator, whose call allocates its frame
+outer_gen: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 114 is a generator, whose call allocates its frame
+gen_gen7: noraise; may allocate: line 122 is a generator, whose call allocates its frame
+gen_gen8: noraise; may allocate: line 130 is a generator, whose call allocates its frame
+inner_gen2: noraise; may allocate: line 138 is a generator, whose call allocates its frame
+outer_gen2: may raise BaseException, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 137 is a generator, whose call allocates its frame
+powers_gen: noraise; may allocate: line 150 is a generator, whose call allocates its frame
+gen_gen9: may raise ZeroDivisionError; may allocate: line 160 is a generator, whose call allocates its frame
+$init: may raise BaseException, ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 193 calls main, which calls numbers, which makes a function value, which allocates (line 7)
+$start: may raise BaseException, ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 0 calls $init, which calls main, which calls numbers, which makes a function value, which allocates (line 7)
+inner (line 7): noraise; may allocate: line 7 creates a generator, which allocates its frame
+joined (line 18): noraise; may allocate: line 18 creates a generator, which allocates its frame
+gen (line 52): noraise; may allocate: line 52 creates a generator, which allocates its frame
+gen (line 60): noraise; may allocate: line 60 creates a generator, which allocates its frame
+gen (line 69): noraise; may allocate: line 69 creates a generator, which allocates its frame
+gen (line 83): may raise TypeError; may allocate: line 83 creates a generator, which allocates its frame
+gen (line 98): noraise; may allocate: line 98 creates a generator, which allocates its frame
+gen (line 109): noraise; may allocate: line 109 creates a generator, which allocates its frame
+outer (line 114): noraise; may allocate: line 114 creates a generator, which allocates its frame
+gen (line 122): noraise; may allocate: line 122 creates a generator, which allocates its frame
+gen (line 130): noraise; may allocate: line 130 creates a generator, which allocates its frame
+inner (line 138): noraise; may allocate: line 138 creates a generator, which allocates its frame
+outer (line 137): noraise; may allocate: line 137 creates a generator, which allocates its frame
+powers (line 150): noraise; may allocate: line 150 creates a generator, which allocates its frame
+gen (line 160): noraise; may allocate: line 160 creates a generator, which allocates its frame
+children (line 32): noraise; may allocate: line 32 creates a generator, which allocates its frame
+pick (line 42): noraise; may allocate: line 42 creates a generator, which allocates its frame

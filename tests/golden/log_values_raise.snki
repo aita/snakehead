@@ -2,13 +2,13 @@ snakehead-interface 1
 module log_values_raise (log_values_raise.py)
 imports _snakehead_log
 class Leaves: heap
-  def __repr__() -> str: may raise SystemExit, RecursionError; noalloc
+  def __repr__() -> str: may raise SystemExit; noalloc
 class Fails: heap
-  def __repr__() -> str: may raise ValueError, RecursionError; noalloc
+  def __repr__() -> str: may raise ValueError; noalloc
 def values(last: Leaves) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes last
 def after() -> str: may raise RecursionError; noalloc
-def one(k: int, held: Any) -> None: may raise AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, SystemExit, UnicodeEncodeError, TypeError; may allocate; escapes held
-def main() -> None: may raise IndexError, KeyError, RuntimeError, ValueError, SystemExit, TypeError, AttributeError, ZeroDivisionError, OverflowError, StopIteration, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def one(k: int, held: Any) -> None: may raise BaseException, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, SystemExit, UnicodeEncodeError, TypeError; may allocate; escapes held
+def main() -> None: may raise IndexError, KeyError, RuntimeError, ValueError, SystemExit, TypeError, AttributeError, ZeroDivisionError, OverflowError, StopIteration, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $init() -> None: may raise IndexError, KeyError, RecursionError; may allocate
-def $start() -> None: may raise RecursionError, IndexError, KeyError, RuntimeError, ValueError, SystemExit, TypeError, AttributeError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
+def $start() -> None: may raise RecursionError, IndexError, KeyError, RuntimeError, ValueError, SystemExit, TypeError, AttributeError, ZeroDivisionError, OverflowError, StopIteration, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError, KeyboardInterrupt; may allocate
 cpp-interface 0c14712cbf6e806244fee7687dc846c6

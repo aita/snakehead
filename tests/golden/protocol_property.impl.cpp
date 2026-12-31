@@ -76,7 +76,7 @@ SNK_SMALL Animal* Property::pet()
 // L59: def size(self) -> int:
 Int Property::size()
 {
-    SNK_DEF("size", 59, Int);
+    SNK_DEF_LEAF("size", 59, Int);
 
     if (this->reads > 6) {
         // L61: raise ValueError("too many reads")

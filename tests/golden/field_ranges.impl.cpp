@@ -117,7 +117,7 @@ SNK_SMALL void Halfway::init_()
     this->c = 0;
     this->d = 0;
     this->e = 0;
-    this->seen = py::stored<list<Int>>(this, list<Int>());  SNK_GC_WITH(this);
+    this->seen = py::stored<list<Int>>(this, list<Int>::to_fill());
 }
 
 // L87: def raises(self, stop: bool) -> None:
@@ -575,7 +575,7 @@ void main()
     Turned* t = py::init(turned_obj.make());  SNK_GC();
     t->turn();
     py::print(t->v, t->w, t->w - 1);  SNK_CHECK_GC(295);
-    list<Ball*> comp;
+    list<Ball*> comp = list<Ball*>::to_fill();
     for (std::int64_t k_2 = 0; k_2 < 5; ) {  SNK_GC_WITH(comp); SNK_POLL(296);
         const std::int64_t k_end_1 = py::range_block_end(k_2, 5, 1);
         for (; k_2 < k_end_1; k_2++) {  SNK_GC_WITH(comp);
@@ -585,7 +585,7 @@ void main()
     list<Ball*> balls = comp;  SNK_KEEP(balls);
     // L297: print([sum([1 if b.move() else 0 for b in balls]) for _ in range(12)], [(b.x, b.vx) for
     //         b in balls], local(balls), [b.x for b in balls])
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::to_fill();  SNK_KEEP(comp_2);
     for (std::int64_t ZuZu297_10 = 0; ZuZu297_10 < 12; ) {  SNK_GC_POLL(297);
         const std::int64_t ZuZu297_10_end_1 = py::range_block_end(ZuZu297_10, 12, 1);
         for (; ZuZu297_10 < ZuZu297_10_end_1; ZuZu297_10++) {  SNK_GC();
@@ -611,7 +611,7 @@ void main()
     py::print(comp_2, comp_3, local_1, comp_4);  SNK_DROP(comp_2, comp_3); SNK_CHECK_GC(297);
     Counter* c = py::init(counter_obj.make());  SNK_GC();
     // L299: print([c.count() for _ in range(5)])
-    list<Int> comp_5;
+    list<Int> comp_5 = list<Int>::to_fill();
     for (std::int64_t ZuZu299_10 = 0; ZuZu299_10 < 5; ) {  SNK_GC_WITH(comp_5); SNK_POLL(299);
         const std::int64_t ZuZu299_10_end_1 = py::range_block_end(ZuZu299_10, 5, 1);
         for (; ZuZu299_10 < ZuZu299_10_end_1; ZuZu299_10++) {  SNK_GC_WITH(comp_5);
@@ -656,7 +656,7 @@ void main()
     py::print(snk_u_9, twice_1, twice_2, q->n);  SNK_CHECK_GC(314);
     fn<Int(Int)> add = field_ranges::adder(p);  SNK_KEEP(add); SNK_CHECK(315);
     // L316: print([add(k) for k in (1, 998, 2**70)], p.n)
-    list<Int> comp_6;  SNK_KEEP(comp_6);
+    list<Int> comp_6 = list<Int>::to_fill();  SNK_KEEP(comp_6);
     {
         auto&& held_2 = list<Int>{1, 998,
                 (
@@ -664,7 +664,8 @@ void main()
                 &py::bigint::Big::gc_type, 3, 3, {0u, 0u, 1024u}};
                 return py::bigint::constant_int(k); }())};  SNK_KEEP(held_2);
         for (Int k_3 : held_2) {  SNK_KEEP(k_3); SNK_GC_POLL(316);
-            comp_6.append(add(k_3));
+            Int result_1 = add(k_3);  SNK_CHECK(316);
+            comp_6.append(result_1);
         }
     }
             SNK_DROP(add);
@@ -674,7 +675,7 @@ void main()
     auto& [b, d] = held_3;
     // L318: print([b.around() for _ in range(6)], b.kept, b.shared, [d.around() for _ in range(3)],
     //         d.kept, d.shared, d.own)
-    list<Int> comp_7;
+    list<Int> comp_7 = list<Int>::to_fill();
     for (std::int64_t ZuZu318_10 = 0; ZuZu318_10 < 6; ) {  SNK_GC_WITH(comp_7); SNK_POLL(318);
         const std::int64_t ZuZu318_10_end_1 = py::range_block_end(ZuZu318_10, 6, 1);
         for (; ZuZu318_10 < ZuZu318_10_end_1; ZuZu318_10++) {  SNK_GC_WITH(comp_7);
@@ -684,7 +685,7 @@ void main()
     }
     Int snk_u_10 = b->kept;
     Int snk_u_11 = b->shared;
-    list<Int> comp_8;
+    list<Int> comp_8 = list<Int>::to_fill();
     for (std::int64_t ZuZu318_60 = 0; ZuZu318_60 < 3; ) {
                 SNK_GC_WITH(comp_7, snk_u_10, snk_u_11, comp_8); SNK_POLL(318);
         const std::int64_t ZuZu318_60_end_1 = py::range_block_end(ZuZu318_60, 3, 1);
@@ -697,7 +698,7 @@ void main()
     py::print(comp_7, snk_u_10, snk_u_11, comp_8, d->kept, d->shared, d->own);  SNK_CHECK_GC(318);
     d->kept = 3;
     // L320: print(list(steps(d)), copy.copy(b).kept, copy.deepcopy(d).shared)
-    list<Int> comp_9;  SNK_KEEP(comp_9);
+    list<Int> comp_9 = list<Int>::to_fill();  SNK_KEEP(comp_9);
     Int elt;  SNK_KEEP(elt);
     field_ranges::steps* steps_1 = py::make<field_ranges::steps>(d);  SNK_KEEP(steps_1);
     while (steps_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(320);
@@ -744,7 +745,7 @@ void main()
     py::print(o->v);  SNK_CHECK_GC(334);
     Constant* con = py::init(constant_obj.make());  SNK_GC();
     // L336: print([con.run(up) for up in (0, 2**64, -(2**64), 5)], con.v)
-    list<Int> comp_10;
+    list<Int> comp_10 = list<Int>::to_fill();
     {
         auto held_5 =
                 list<Int>{0,

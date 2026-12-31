@@ -406,7 +406,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    nan_containers::calls = py::stored_global<list<str>>(list<str>());  SNK_GC();
+    nan_containers::calls = py::stored_global<list<str>>(list<str>::to_fill());
 
     nan_containers::snk_h_cache_half =
             py::stored_global<dict<std::pair<Int, double>, double>>(

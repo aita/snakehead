@@ -69,7 +69,7 @@ template <> inline bytes join<std::pair<Int, Int>>(list<std::pair<Int, Int>> poi
     //          [struct.pack("<HH", *l) for l in lines]
     //      )
     bytes snk_u = py::bytes_literal<"">();
-    list<bytes> comp;
+    list<bytes> comp = list<bytes>::to_fill();
             SNK_ROOTS(points, lines, snk_u, comp, (std::pair<Int, Int>) p, (bytes) tmp_2,
                     (bytes) snk_u_1, (list<bytes>) comp_2, (list<Int>) l, (list<Any>) tmp_4);
     SNK_TRY {
@@ -109,7 +109,7 @@ template <> inline bytes join<std::tuple<Int, Int, Int>>(list<std::tuple<Int, In
     //          [struct.pack("<HH", *l) for l in lines]
     //      )
     bytes snk_u = py::bytes_literal<"">();
-    list<bytes> comp;
+    list<bytes> comp = list<bytes>::to_fill();
             SNK_ROOTS(points, lines, snk_u, comp, (std::tuple<Int, Int, Int>) p, (bytes) tmp_2,
                     (bytes) snk_u_1, (list<bytes>) comp_2, (list<Int>) l, (list<Any>) tmp_4);
     SNK_TRY {

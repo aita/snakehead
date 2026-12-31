@@ -88,7 +88,7 @@ list<double> make(str kind, Int n, Int seed)
     py::stack<Lcg> lcg_obj;  SNK_KEEP(lcg_obj);
     Lcg* rng = py::init(lcg_obj.make(), seed);  SNK_GC();
     double nan = py::parse_float("nan");  SNK_CHECK_GC(42);
-    list<double> out_;
+    list<double> out_ = list<double>::to_fill();
     // L44: for i in range(n):
     //          r = rng.next()
     //          if kind == "random":
@@ -159,7 +159,7 @@ list<double> make(str kind, Int n, Int seed)
                     SNK_REQUIRE(py::to_float(n - i, value_3), 53);
                     out_.append(value_3);
                 } else if (kind == "sawtooth") {
-                    out_.append(py::to_float(Int(i) % 23));
+                    out_.append(py::to_float(py::small(py::mod64(i, 23))));
                 } else if (kind == "nan") {
                     out_.append(r % 9 == 0 ? nan : py::to_float(r % 1000));
                 } else {
@@ -477,7 +477,7 @@ void heapq_cases()
             // L136: size = 2 + g.next() % 90
             Int next_1 = g->next();
             std::int64_t size = 2 + (next_1 % 90).value();
-            list<double> zs;  SNK_KEEP(zs);
+            list<double> zs = list<double>::to_fill();  SNK_KEEP(zs);
             for (std::int64_t _i_1 = 0; _i_1 < size; ) {  SNK_GC_POLL(138);
                 const std::int64_t _i_1_end_1 = py::range_block_end(_i_1, size, 1);
                 for (; _i_1 < _i_1_end_1; _i_1++) {  SNK_GC();

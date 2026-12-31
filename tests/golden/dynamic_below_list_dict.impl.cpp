@@ -376,21 +376,22 @@ Any lambda_closure_2::operator()(Any v)
 
 Any lambda_closure_3::operator()()
 {
-    SNK_DEF("<lambda>", 20, Any);  SNK_ROOTS((Any) tmp_1);
+    SNK_DEF("<lambda>", 20, Any);  SNK_ROOTS((Any) tmp_1, (Any) tmp_2);
 
     // L20: sorted(k, key=lambda v: v)
     SNK_REQUIRE(py::var_is_set(dynamic_below_list_dict::snk_h_set_k, py::FaultKind::NameError,
             "name 'k' is not defined"), 20);  SNK_GC();
     Any tmp_1 = py::box(dynamic_below_list_dict::k);  SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "sorted/key",
-            {tmp_1, py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_2{})),
+    Any tmp_2 = py::dyn::function(fn<Any(Any)>(fn<Any(Any)>::anew(lambda_closure_2{})),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"v", 0, false}};
             static constexpr py::dyn::FuncInfo info{"<lambda>.<locals>.<lambda>", ps, 1};
             return &info; }(),
-            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); })});
-            SNK_DROP(tmp_1); SNK_CHECK(20); SNK_GC_WITH(tmp_2);
-    return tmp_2;
+            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "sorted/key", {tmp_1, tmp_2});
+            SNK_DROP(tmp_1, tmp_2); SNK_CHECK(20); SNK_GC_WITH(tmp_3);
+    return tmp_3;
 }
 
 Any lambda_closure_4::operator()()
@@ -1077,7 +1078,7 @@ Any lambda_closure_40::operator()()
     SNK_DEF("<lambda>", 67, Any);
 
     // L67: " ".join(L(["a", "b"]))
-    list<str> comp;
+    list<str> comp = list<str>::to_fill();
     Any elt;  SNK_ROOTS(comp, elt, (L*) l_1, (py::dyn::Loop) loop_1);
     L* l_1 = py::init_rooted(py::make<L>(),
             py::box(list<Any>{py::box(str("a")), py::box(str("b"))}));

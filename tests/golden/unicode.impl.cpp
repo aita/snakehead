@@ -33,7 +33,7 @@ Int mix(Int h, str s)
     SNK_DEF("mix", 14, Int);
 
     {  SNK_ROOTS(h, s);
-        auto held = s.chars();  SNK_GC_WITH(held);
+        auto held = s.each_char();  SNK_GC_WITH(held);
         for (str ch : held) {  SNK_GC_WITH(held, ch); SNK_POLL(15);
             // L16: h = (h * 131 + ord(ch)) % MODULUS
             Int tmp_1 = py::ord(ch);  SNK_CHECK(16);

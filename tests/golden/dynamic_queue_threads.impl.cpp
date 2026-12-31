@@ -62,9 +62,10 @@ void snk_h_top()
             py::init_rooted(py::make<::snk::queue::Queue<Optional<Int>>>(), 0);  SNK_CHECK(4);
     py::store_global(dynamic_queue_threads::q,
             py::stored_global<::snk::queue::Queue<Optional<Int>>*>(queue_1));  SNK_CHECK(4);
-    py::store_global(dynamic_queue_threads::results, py::stored_global<list<Int>>(list<Int>()));
-            SNK_GC();
-    list<::snk::threading::Thread*> comp;  SNK_KEEP(comp);
+    py::store_global(dynamic_queue_threads::results,
+            py::stored_global<list<Int>>(list<Int>::to_fill()));
+    list<::snk::threading::Thread*> comp = list<::snk::threading::Thread*>::to_fill();
+            SNK_KEEP(comp);
     for (std::int64_t ZuZu10_5 = 0; ZuZu10_5 < 3; ) {  SNK_GC_POLL(10);
         const std::int64_t ZuZu10_5_end_1 = py::range_block_end(ZuZu10_5, 3, 1);
         for (; ZuZu10_5 < ZuZu10_5_end_1; ZuZu10_5++) {  SNK_GC();

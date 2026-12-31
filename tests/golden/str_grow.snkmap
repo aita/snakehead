@@ -183,16 +183,16 @@ f 408 530 168 wide
 565 196 print("abc"[1] == "b", "abc"[1] != "b", "b" == "abc"[1], "abc" == "ab" + "", "" == "abc"[3:])
 f 534 575 192 small
 578 13 kept: list[str] = []
-585 199 aliases()
-586 200 itself()
-587 201 calls()
-589 202 print(final(2), final(9))
-592 203 loops()
-593 204 closures()
-594 205 multiplied(20)
-595 206 matched("a")
-596 207 matched("z")
-597 208 wide()
-598 209 small()
-f 579 599 1 <module>
-603 13 kept: list[str] = []
+584 199 aliases()
+585 200 itself()
+586 201 calls()
+588 202 print(final(2), final(9))
+591 203 loops()
+592 204 closures()
+593 205 multiplied(20)
+594 206 matched("a")
+595 207 matched("z")
+596 208 wide()
+597 209 small()
+f 579 598 1 <module>
+602 13 kept: list[str] = []

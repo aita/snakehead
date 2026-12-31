@@ -61,7 +61,7 @@ SNK_SMALL bool Low::eq_(V* other)
 // L31: def __eq__(self, other: object) -> bool:
 Int Low::hash_()
 {
-    SNK_DEF("__hash__", 31, Int);
+    SNK_DEF_LEAF("__hash__", 31, Int);
 
     // L31: def __eq__(self, other: object) -> bool:
     //          if not isinstance(other, V):
@@ -94,7 +94,7 @@ SNK_SMALL Int Raising::get()
 // L50: def __eq__(self, other: object) -> bool:
 bool Raising::eq_(Raising* other)
 {
-    SNK_DEF("__eq__", 50, bool);
+    SNK_DEF_LEAF("__eq__", 50, bool);
 
     // L51: raise ValueError("no comparing")
     SNK_RAISE(py::exception_with<ValueError>(py::box(str("no comparing"))), 51);

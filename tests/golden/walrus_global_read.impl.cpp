@@ -59,7 +59,7 @@ void snk_h_top()
     SNK_DEF("<module>", 1, void);
 
     // L14: print([(k := v) for v in range(3)])
-    list<Int> comp;
+    list<Int> comp = list<Int>::to_fill();
 
     for (std::int64_t v = 0; v < 3; ) {  SNK_GC_WITH(comp); SNK_POLL(14);
 
@@ -120,11 +120,11 @@ void snk_h_top()
         py::print(tmp_1);  SNK_CHECK_GC(30);
     } SNK_END_TRY
     // L31: print([[(late := a + b) for a in range(2)] for b in range(2)], three())
-    list<list<Int>> comp_2;
+    list<list<Int>> comp_2 = list<list<Int>>::to_fill();
     for (std::int64_t b = 0; b < 2; ) {  SNK_GC_WITH(comp_2); SNK_POLL(31);
         const std::int64_t b_end_1 = py::range_block_end(b, 2, 1);
         for (; b < b_end_1; b++) {  SNK_GC_WITH(comp_2);
-            list<Int> comp_3;
+            list<Int> comp_3 = list<Int>::to_fill();
             for (std::int64_t a = 0; a < 2; ) {  SNK_GC_WITH(comp_2, comp_3); SNK_POLL(31);
                 const std::int64_t a_end_1 = py::range_block_end(a, 2, 1);
                 for (; a < a_end_1; a++) {  SNK_GC_WITH(comp_2, comp_3);

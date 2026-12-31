@@ -372,7 +372,7 @@ void main()
     bool print_arg2 = p->eq_(py::init(point_obj_2.make(), 1, 5));  SNK_GC();
     bool print_arg3 = !p->eq_(p2);
     py::print(py::text_of(p), py::text_of(p2), print_arg2, print_arg3);  SNK_CHECK_GC(132);
-    Bag* bag = py::init(bag_obj.make(), list<Int>(), "bag");  SNK_GC();
+    Bag* bag = py::init(bag_obj.make(), list<Int>::to_fill(), "bag");  SNK_GC();
     bag->items.append(1);
     // L135: print(bag, Bag([1, 2], "b").items)
     list<Int> print_arg1 = py::init(bag_obj_1.make(), list<Int>{1, 2}, "b")->items;
@@ -401,7 +401,7 @@ void main()
     py::print(snk_u_3, snk_u_4, static_cast<Color>(member_1), str(enum_name_(Color::RED)),
             enum_value_(Color::RED), 3);  SNK_DROP(snk_u_3, snk_u_4); SNK_CHECK_GC(142);
     // L143: print([x for x in Color], Color.RED == Color.RED, Color.RED is Color.RED)
-    list<Color> comp;  SNK_KEEP(comp);
+    list<Color> comp = list<Color>::to_fill();  SNK_KEEP(comp);
     {
         auto held = enum_members_(Color{});  SNK_GC_WITH(held);
         for (Color x : held) {  SNK_GC_WITH(held, x); SNK_POLL(143);
@@ -437,7 +437,7 @@ void main()
     py::print(py::text_of(print_arg0), print_arg1_2, print_arg2_2);
             SNK_DROP(print_arg1_2, print_arg2_2); SNK_CHECK_GC(157);
     // L158: print([f.name for f in fields(Point)])
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::to_fill();  SNK_KEEP(comp_2);
     list<py::reflect::DcField*> tmp_2 = py::reflect::dc_fields_of(&Point::descriptor);
             SNK_CHECK(158); SNK_GC_WITH(tmp_2);
     for (py::reflect::DcField* f : tmp_2) {  SNK_GC_WITH(tmp_2, f); SNK_POLL(158);

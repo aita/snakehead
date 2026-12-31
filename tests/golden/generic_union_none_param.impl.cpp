@@ -108,7 +108,7 @@ void main()
             SNK_CHECK_GC(72);
     py::print(generic_union_none_param::lst<double>(Optional<list<double>>{py::nothing}, 1.5));
             SNK_GC();
-    list<str> empty;  SNK_KEEP(empty);
+    list<str> empty = list<str>::to_fill();  SNK_KEEP(empty);
     py::print(generic_union_none_param::lst<str>(Optional<list<str>>{py::some, empty}, "empty"));
             SNK_CHECK_GC(75);
     Optional<list<str>> words = Optional<list<str>>{py::some, list<str>{"x", "y"}};

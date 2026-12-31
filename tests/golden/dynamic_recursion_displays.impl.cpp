@@ -167,8 +167,8 @@ void snk_h_top()
             (Any) held35, (Any) held35_2);
 
     // L12: print(queens(6, 0, []))
-    Int queens_1 = dynamic_recursion_displays::queens(6, 0, list<Int>());
-            SNK_KEEP(queens_1); SNK_CHECK_GC(12);
+    Int queens_1 = dynamic_recursion_displays::queens(6, 0, list<Int>::to_fill());
+            SNK_KEEP(queens_1); SNK_CHECK(12);
     py::print(queens_1);  SNK_CHECK_GC(12);
     // L26: print(walk(3, set()), fill(3, {}), last(4, None))
     Int walk_1 = dynamic_recursion_displays::walk(3, set<Int>());

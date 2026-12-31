@@ -36,7 +36,7 @@ SNK_SMALL str Loud::repr_()
 // L13: def __repr__(self) -> str:
 str Bad::repr_()
 {
-    SNK_DEF("__repr__", 13, str);
+    SNK_DEF_LEAF("__repr__", 13, str);
 
     // L14: raise KeyError("in repr")
     SNK_RAISE(py::exception_with<KeyError>(py::box(str("in repr"))), 14);
