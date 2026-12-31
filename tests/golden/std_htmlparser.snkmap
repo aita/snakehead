@@ -3222,6 +3222,8 @@ l 1227 1233
 2022 821 return Pattern(pattern, flags | p.state.flags, code, p.state.groups() - 1, p.state.groupdict)
 2033 168 def __str__(self) -> str:
 2035 169 return repr(self)
+2039 165 def __repr__(self) -> str:
+2042 166 return _flags_text(self.value) if self.value != 0 else "re.NOFLAG"
 file re.impl.cpp ../../stdlib/re/__init__.py
 149 401 def _found(self, string: AnyStr, pos: int, endpos: int, st: State) -> Match[AnyStr]:
 154 402 n = len(string)
@@ -3332,12 +3334,10 @@ file re.impl.cpp ../../stdlib/re/__init__.py
 571 199 if flags != 0:
 572 200 names.append(hex(flags))
 575 201 return "|".join(names)
-583 165 def __repr__(self) -> str:
-586 166 return _flags_text(self.value) if self.value != 0 else "re.NOFLAG"
-597 128 from ._compiler import dis, make_code
-600 779 _strs: dict[tuple[str, int], Pattern[str]] = {}
-602 780 _bytes: dict[tuple[str, int], Pattern[bytes]] = {}
-608 128 from ._compiler import dis, make_code
+583 128 from ._compiler import dis, make_code
+586 779 _strs: dict[tuple[str, int], Pattern[str]] = {}
+588 780 _bytes: dict[tuple[str, int], Pattern[bytes]] = {}
+594 128 from ._compiler import dis, make_code
 file html.parser.cppm ../../stdlib/html/parser.py
 59 119 class HTMLParser:
 file html.parser.impl.cpp ../../stdlib/html/parser.py

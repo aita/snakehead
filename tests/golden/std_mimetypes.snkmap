@@ -1,33 +1,33 @@
 snakehead-sourcemap 1
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
 507 48 def check_signals() -> None:
+516 53 def taken(n: int) -> bytes:
+521 55 return ffi.buffer(lib.sys_data(), n)[:]
+553 91 def decode_name(name: bytes) -> str:
+559 93 if lib.sys_is_windows():
+564 94 return name.decode("utf-8", "surrogatepass")
+568 95 return name.decode("utf-8", "surrogateescape")
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1583 34 def fspath(path: StrPath) -> str:
 1585 42 if isinstance(path, str):
 1586 43 return path
 1588 44 return path.__fspath__()
-1593 53 def taken(n: int) -> bytes:
-1598 55 return ffi.buffer(lib.sys_data(), n)[:]
-1610 58 def _text(code: int) -> str:
-1615 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
-1629 62 def os_error(code: int) -> OSError:
-1633 64 if code <= -65536:
-1635 65 return OSError(0, _text(code), None, -code - 65536)
-1642 66 return OSError(-code, _text(code))
-1649 69 def path_error(code: int, path: str) -> OSError:
-1653 70 if code <= -65536:
-1655 71 return OSError(0, _text(code), path, -code - 65536)
-1662 72 return OSError(-code, _text(code), path)
-1671 81 def encode_path(path: str) -> bytes:
-1675 84 if "\0" in path:
-1678 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
-1686 86 if lib.sys_is_windows():
-1691 87 return path.encode("utf-8", "surrogatepass")
-1695 88 return path.encode("utf-8", "surrogateescape")
-1701 91 def decode_name(name: bytes) -> str:
-1707 93 if lib.sys_is_windows():
-1712 94 return name.decode("utf-8", "surrogatepass")
-1716 95 return name.decode("utf-8", "surrogateescape")
+1596 58 def _text(code: int) -> str:
+1601 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
+1615 62 def os_error(code: int) -> OSError:
+1619 64 if code <= -65536:
+1621 65 return OSError(0, _text(code), None, -code - 65536)
+1628 66 return OSError(-code, _text(code))
+1635 69 def path_error(code: int, path: str) -> OSError:
+1639 70 if code <= -65536:
+1641 71 return OSError(0, _text(code), path, -code - 65536)
+1648 72 return OSError(-code, _text(code), path)
+1657 81 def encode_path(path: str) -> bytes:
+1661 84 if "\0" in path:
+1664 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
+1672 86 if lib.sys_is_windows():
+1677 87 return path.encode("utf-8", "surrogatepass")
+1681 88 return path.encode("utf-8", "surrogateescape")
 file io.cppm ../../stdlib/io.py
 509 55 class UnsupportedOperation(OSError):
 522 91 class IOBase:
@@ -54,6 +54,8 @@ file io.cppm ../../stdlib/io.py
 1596 1757 def __next__(self) -> str:
 1622 2220 def __iter__(self) -> Iterator[str]:
 1650 2240 def __next__(self) -> str:
+1784 2842 def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+1795 2845 return open_as(file, mode, buffering, encoding, errors, newline, True)
 file io.impl.cpp ../../stdlib/io.py
 1601 102 def __init__(self) -> None:
 1603 103 self._closed = False
@@ -1707,19 +1709,17 @@ l 6764 6767
 6782 2837 if "r" in mode:
 6784 2838 return BufferedReader(raw, size)
 6790 2839 return BufferedWriter(raw, size)
-6800 2842 def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-6809 2845 return open_as(file, mode, buffering, encoding, errors, newline, True)
-6839 2869 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-6848 2892 if closefd and isinstance(file, str):
-6851 2893 return open_dynamic(file, mode, buffering, encoding, errors, newline)
-6859 2894 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
-6866 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-6868 2648 _stdin: TextIOWrapper | None = None
-6869 2649 _stdout: TextIOWrapper | None = None
-6870 2650 _stderr: TextIOWrapper | None = None
-6872 2701 _stdout_now: TextIOBase | None = None
-6873 2702 _stderr_now: TextIOBase | None = None
-6878 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+6819 2869 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+6828 2892 if closefd and isinstance(file, str):
+6831 2893 return open_dynamic(file, mode, buffering, encoding, errors, newline)
+6839 2894 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
+6846 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+6848 2648 _stdin: TextIOWrapper | None = None
+6849 2649 _stdout: TextIOWrapper | None = None
+6850 2650 _stderr: TextIOWrapper | None = None
+6852 2701 _stdout_now: TextIOBase | None = None
+6853 2702 _stderr_now: TextIOBase | None = None
+6858 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
 40 29 class float_info:
 file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
@@ -1961,62 +1961,62 @@ file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 2101 237 environ = Environ()
 2107 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
 file ntpath.cppm ../../stdlib/ntpath.py
+461 82 def splitdrive(p: StrPath) -> tuple[str, str]:
+466 85 drive, root, tail = splitroot(p)
+468 86 return drive, root + tail
 file ntpath.impl.cpp ../../stdlib/ntpath.py
-1585 82 def splitdrive(p: StrPath) -> tuple[str, str]:
-1589 85 drive, root, tail = splitroot(p)
-1591 86 return drive, root + tail
-1598 89 def splitroot(p: StrPath) -> tuple[str, str, str]:
-1600 93 name = fspath(p)
-1602 94 norm = name.replace("/", "\\")
-1603 95 if norm.startswith("\\"):
-1604 96 if norm.startswith("\\\\"):
-1605 99 start = 8 if norm[:8].upper() == "\\\\?\\UNC\\" else 2
-1607 100 index = norm.find("\\", start)
-1608 101 if index == -1:
-1609 102 return name, "", ""
-1611 103 index2 = norm.find("\\", index + 1)
-1612 104 if index2 == -1:
-1613 105 return name, "", ""
-1615 106 return name[:index2], name[index2 : index2 + 1], name[index2 + 1 :]
-1618 108 return "", name[:1], name[1:]
-1620 109 if norm[1:2] == ":":
-1621 110 if norm[2:3] == "\\":
-1622 112 return name[:2], name[2:3], name[3:]
-1624 114 return name[:2], "", name[2:]
-1626 116 return "", "", name
-1634 119 def split(p: StrPath) -> tuple[str, str]:
-1638 124 drive, root, tail = splitroot(p)
-1640 126 i = len(tail)
-1641 127 while i > 0 and tail[i - 1] not in "\\/":
-1642 128 i -= 1
-1644 129 return drive + root + tail[:i].rstrip("\\/"), tail[i:]
-1652 132 def splitext(p: StrPath) -> tuple[str, str]:
-1656 137 name = fspath(p)
-1657 138 start = max(name.rfind("/"), name.rfind("\\")) + 1
-1658 139 dot = name.rfind(".")
-1659 140 if dot >= start:
-1660 142 i = start
-1661 143 while i < dot:
-1664 144 if name[i] != ".":
-1667 145 return name[:dot], name[dot:]
-1669 146 i += 1
-1672 147 return name, ""
-1676 12 from errno import ENOENT
-1684 15 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
-1686 27 curdir = "."
-1687 28 pardir = ".."
-1688 29 extsep = "."
-1689 30 sep = "\\"
-1690 31 pathsep = ";"
-1691 32 defpath = ".;C:\\bin"
-1692 33 altsep: str | None = "/"
-1693 34 devnull = "nul"
-1698 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
-1699 170 + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}" for c in "123456789\xb9\xb2\xb3"])
-1706 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
-1707 170 + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}" for c in "123456789\xb9\xb2\xb3"])
-1714 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
-1719 12 from errno import ENOENT
+1586 89 def splitroot(p: StrPath) -> tuple[str, str, str]:
+1588 93 name = fspath(p)
+1590 94 norm = name.replace("/", "\\")
+1591 95 if norm.startswith("\\"):
+1592 96 if norm.startswith("\\\\"):
+1593 99 start = 8 if norm[:8].upper() == "\\\\?\\UNC\\" else 2
+1595 100 index = norm.find("\\", start)
+1596 101 if index == -1:
+1597 102 return name, "", ""
+1599 103 index2 = norm.find("\\", index + 1)
+1600 104 if index2 == -1:
+1601 105 return name, "", ""
+1603 106 return name[:index2], name[index2 : index2 + 1], name[index2 + 1 :]
+1606 108 return "", name[:1], name[1:]
+1608 109 if norm[1:2] == ":":
+1609 110 if norm[2:3] == "\\":
+1610 112 return name[:2], name[2:3], name[3:]
+1612 114 return name[:2], "", name[2:]
+1614 116 return "", "", name
+1622 119 def split(p: StrPath) -> tuple[str, str]:
+1626 124 drive, root, tail = splitroot(p)
+1628 126 i = len(tail)
+1629 127 while i > 0 and tail[i - 1] not in "\\/":
+1630 128 i -= 1
+1632 129 return drive + root + tail[:i].rstrip("\\/"), tail[i:]
+1640 132 def splitext(p: StrPath) -> tuple[str, str]:
+1644 137 name = fspath(p)
+1645 138 start = max(name.rfind("/"), name.rfind("\\")) + 1
+1646 139 dot = name.rfind(".")
+1647 140 if dot >= start:
+1648 142 i = start
+1649 143 while i < dot:
+1652 144 if name[i] != ".":
+1655 145 return name[:dot], name[dot:]
+1657 146 i += 1
+1660 147 return name, ""
+1664 12 from errno import ENOENT
+1672 15 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
+1674 27 curdir = "."
+1675 28 pardir = ".."
+1676 29 extsep = "."
+1677 30 sep = "\\"
+1678 31 pathsep = ";"
+1679 32 defpath = ".;C:\\bin"
+1680 33 altsep: str | None = "/"
+1681 34 devnull = "nul"
+1686 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
+1687 170 + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}" for c in "123456789\xb9\xb2\xb3"])
+1694 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
+1695 170 + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}" for c in "123456789\xb9\xb2\xb3"])
+1702 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
+1707 12 from errno import ENOENT
 file posixpath.cppm ../../stdlib/posixpath.py
 file posixpath.impl.cpp ../../stdlib/posixpath.py
 38 61 def split(p: StrPath) -> tuple[str, str]:
@@ -2096,6 +2096,8 @@ file os.path.impl.cpp ../../stdlib/os/path.py
 110 42 devnull = "nul" if on_windows else "/dev/null"
 116 2 """os.path: posixpath, or on Windows ntpath.
 file os.cppm ../../stdlib/os/__init__.py
+487 377 def remove(path: StrPath) -> None:
+491 379 unlink(path)
 file os.impl.cpp ../../stdlib/os/__init__.py
 1591 91 def mkdir(path: StrPath, mode: int = 0o777) -> None:
 1595 93 p = fspath(path)
@@ -2125,26 +2127,24 @@ l 1664 1677
 1689 372 r = lib.sys_unlink(encode_path(p))
 1695 373 if r < 0:
 1697 374 raise path_error(r, p)
-1704 377 def remove(path: StrPath) -> None:
-1708 379 unlink(path)
-1712 19 from io import open as fdopen
-1717 20 from os import path as path
-1718 32 from snakehead_osbase import environ as environ
-1720 53 name = "nt" if on_windows else "posix"
-1722 54 linesep = "\r\n" if on_windows else "\n"
-1726 66 O_RDONLY = lib.sys_open_flag(0)
-1730 67 O_WRONLY = lib.sys_open_flag(1)
-1734 68 O_RDWR = lib.sys_open_flag(2)
-1738 69 O_APPEND = lib.sys_open_flag(3)
-1742 70 O_CREAT = lib.sys_open_flag(4)
-1746 71 O_EXCL = lib.sys_open_flag(5)
-1750 72 O_TRUNC = lib.sys_open_flag(6)
-1755 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
-1759 74 O_CLOEXEC = lib.sys_open_flag(8)
-1763 75 O_NOFOLLOW = lib.sys_open_flag(9)
-1767 76 O_DIRECTORY = lib.sys_open_flag(10)
-1771 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
-1778 19 from io import open as fdopen
+1703 19 from io import open as fdopen
+1708 20 from os import path as path
+1709 32 from snakehead_osbase import environ as environ
+1711 53 name = "nt" if on_windows else "posix"
+1713 54 linesep = "\r\n" if on_windows else "\n"
+1717 66 O_RDONLY = lib.sys_open_flag(0)
+1721 67 O_WRONLY = lib.sys_open_flag(1)
+1725 68 O_RDWR = lib.sys_open_flag(2)
+1729 69 O_APPEND = lib.sys_open_flag(3)
+1733 70 O_CREAT = lib.sys_open_flag(4)
+1737 71 O_EXCL = lib.sys_open_flag(5)
+1741 72 O_TRUNC = lib.sys_open_flag(6)
+1746 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
+1750 74 O_CLOEXEC = lib.sys_open_flag(8)
+1754 75 O_NOFOLLOW = lib.sys_open_flag(9)
+1758 76 O_DIRECTORY = lib.sys_open_flag(10)
+1762 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
+1769 19 from io import open as fdopen
 file urllib.cppm ../../stdlib/urllib/__init__.py
 file urllib.impl.cpp ../../stdlib/urllib/__init__.py
 file urllib.parse.cppm ../../stdlib/urllib/parse.py

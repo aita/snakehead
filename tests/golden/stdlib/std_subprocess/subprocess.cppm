@@ -2260,9 +2260,17 @@ std::pair<Int, str> getstatusoutput(std::variant<list<str>, str> cmd,
 // >>> import subprocess
 // >>> subprocess.getoutput('ls /bin/ls')
 // '/bin/ls'
-SNK_SMALL str getoutput(std::variant<list<str>, str> cmd,
+inline SNK_SMALL str getoutput(std::variant<list<str>, str> cmd,
         Optional<str> encoding = Optional<str>{py::nothing},
-        Optional<str> errors = Optional<str>{py::nothing});
+        Optional<str> errors = Optional<str>{py::nothing})
+{
+    SNK_LIB_FRAME(str);
+
+    // L1381: return getstatusoutput(cmd, encoding=encoding, errors=errors)[1]
+    std::pair<Int, str> getstatusoutput_1 = subprocess::getstatusoutput(cmd, encoding, errors);
+            SNK_CHECK(1381);
+    return std::get<1>(getstatusoutput_1);
+}
 
 // ../../stdlib/subprocess.py's top, which the initialisation runs.
 void snk_h_top();

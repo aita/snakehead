@@ -78,7 +78,14 @@ bytes b2a_hex(bytes data, str sep = "", Int bytes_per_sep = 1);
 
 // L92: def hexlify(data: bytes, sep: str = "", bytes_per_sep: int = 1) -> bytes:
 // Hexadecimal representation of binary data.
-SNK_SMALL bytes hexlify(bytes data, str sep = "", Int bytes_per_sep = 1);
+inline SNK_SMALL bytes hexlify(bytes data, str sep = "", Int bytes_per_sep = 1)
+{
+    SNK_LIB_FRAME(bytes);
+
+    // L94: return b2a_hex(data, sep, bytes_per_sep)
+    bytes b2a_hex_1 = binascii::b2a_hex(data, sep, bytes_per_sep);  SNK_CHECK(94);
+    return b2a_hex_1;
+}
 
 // L97: def a2b_hex(hexstr: bytes, /) -> bytes:
 // Binary data of hexadecimal representation.
@@ -86,7 +93,14 @@ bytes a2b_hex(bytes hexstr);
 
 // L107: def unhexlify(hexstr: bytes, /) -> bytes:
 // Binary data of hexadecimal representation.
-SNK_SMALL bytes unhexlify(bytes hexstr);
+inline SNK_SMALL bytes unhexlify(bytes hexstr)
+{
+    SNK_LIB_FRAME(bytes);
+
+    // L109: return a2b_hex(hexstr)
+    bytes a2b_hex_1 = binascii::a2b_hex(hexstr);  SNK_CHECK(109);
+    return a2b_hex_1;
+}
 
 // L112: def b2a_base64(data: bytes, /, *, newline: bool = True) -> bytes:
 // Base64-code line of data.

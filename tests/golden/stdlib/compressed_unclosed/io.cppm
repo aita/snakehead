@@ -1874,11 +1874,23 @@ std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*, TextIOW
 //         None, errors: str | None = None, newline: str | None = None) -> TextIOWrapper | FileIO |
 //         BufferedReader | BufferedWriter | BufferedRandom:
 // open() of dynamic code, whose path and mode are Anys (Check.overload_call).
-SNK_SMALL std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*,
+inline SNK_SMALL std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*,
         TextIOWrapper*> open_dynamic(str file, str mode = "r", Int buffering = -1,
         Optional<str> encoding = Optional<str>{py::nothing},
         Optional<str> errors = Optional<str>{py::nothing},
-        Optional<str> newline = Optional<str>{py::nothing});
+        Optional<str> newline = Optional<str>{py::nothing})
+{
+    SNK_LIB_FRAME(
+            std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*,
+            TextIOWrapper*>);  SNK_ROOTS_IN(py::ctx(), file);
+
+    // L2845: return open_as(file, mode, buffering, encoding, errors, newline, True)
+    std::variant<BufferedRandom*, BufferedReader*, BufferedWriter*, FileIO*,
+            TextIOWrapper*> open_as_1 = io::open_as(
+            std::variant<::snk::snakehead_files::PathLike*, Int, str>{std::in_place_index<2>, file},
+            mode, buffering, encoding, errors, newline, true);  SNK_CHECK(2845);
+    return open_as_1;
+}
 
 // L2869: def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str |
 //         None = None, errors: str | None = None, newline: str | None = None, closefd: bool = True)

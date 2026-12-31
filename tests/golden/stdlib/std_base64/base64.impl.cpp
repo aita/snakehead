@@ -132,51 +132,6 @@ bytes b64decode(std::variant<bytearray, bytes, str> s,
     return a2b_base64_1;
 }
 
-// L64: def standard_b64encode(s: bytes | bytearray) -> bytes:
-// Encode bytes-like object s using the standard Base64 alphabet.
-SNK_SMALL bytes standard_b64encode(std::variant<bytearray, bytes> s)
-{
-    SNK_LIB_FRAME(bytes);
-
-    // L66: return b64encode(s)
-    bytes b64encode_1 = base64::b64encode(s,
-            std::variant<bytearray, bytes, std::monostate>{std::in_place_index<2>});  SNK_CHECK(66);
-    return b64encode_1;
-}
-
-// L78: def urlsafe_b64encode(s: bytes | bytearray) -> bytes:
-// Encode bytes using the URL- and filesystem-safe Base64 alphabet.
-SNK_SMALL bytes urlsafe_b64encode(std::variant<bytearray, bytes> s)
-{
-    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), (bytes) b64encode_1);
-
-    // L80: return b64encode(s).translate(_urlsafe_encode_translation)
-    bytes b64encode_1 = base64::b64encode(s,
-            std::variant<bytearray, bytes, std::monostate>{std::in_place_index<2>});
-            SNK_KEEP(b64encode_1); SNK_CHECK(80);
-    bytes tmp_1 = b64encode_1.translate(base64::_urlsafe_encode_translation);  SNK_CHECK(80);
-    return tmp_1;
-}
-
-// L83: def urlsafe_b64decode(s: str | bytes | bytearray) -> bytes:
-// Decode bytes using the URL- and filesystem-safe Base64 alphabet.
-SNK_SMALL bytes urlsafe_b64decode(std::variant<bytearray, bytes, str> s)
-{
-    SNK_LIB_FRAME(bytes);
-    SNK_ROOTS_IN(py::ctx(), (bytes) _bytes_from_decode_data_1, (bytes) tmp_1);
-
-    // L85: return b64decode(_bytes_from_decode_data(s).translate(_urlsafe_decode_translation))
-    bytes _bytes_from_decode_data_1 = base64::_bytes_from_decode_data(s);
-            SNK_KEEP(_bytes_from_decode_data_1); SNK_CHECK(85);
-    bytes tmp_1 = _bytes_from_decode_data_1.translate(base64::_urlsafe_decode_translation);
-            SNK_KEEP(tmp_1); SNK_DROP(_bytes_from_decode_data_1); SNK_CHECK(85);
-    bytes b64decode_1 = base64::b64decode(
-            std::variant<bytearray, bytes, str>{std::in_place_index<1>, tmp_1},
-            std::variant<bytearray, bytes, str, std::monostate>{std::in_place_index<3>}, false);
-            SNK_CHECK(85);
-    return b64decode_1;
-}
-
 }  // namespace snk::base64
 
 namespace snk::base64 {
@@ -447,55 +402,6 @@ bytes _b32decode(bytes alphabet, std::variant<bytearray, bytes, str> data, bool 
 
 namespace snk::base64 {
 
-// L155: def b32encode(s: bytes | bytearray) -> bytes:
-// Encode the bytes-like objects using base32 and return a bytes object.
-SNK_SMALL bytes b32encode(std::variant<bytearray, bytes> s)
-{
-    SNK_LIB_FRAME(bytes);
-
-    // L157: return _b32encode(_b32alphabet, s)
-    bytes _b32encode_1 = base64::_b32encode(base64::_b32alphabet, s);  SNK_CHECK(157);
-    return _b32encode_1;
-}
-
-// L160: def b32decode(s: str | bytes | bytearray, casefold: bool = False, map01: str | bytes |
-//         bytearray | None = None) -> bytes:
-// Decode the base32 encoded bytes-like object s.
-SNK_SMALL bytes b32decode(std::variant<bytearray, bytes, str> s, bool casefold,
-        std::variant<bytearray, bytes, str, std::monostate> map01)
-{
-    SNK_LIB_FRAME(bytes);
-
-    // L162: return _b32decode(_b32alphabet, s, casefold, map01)
-    bytes _b32decode_1 = base64::_b32decode(base64::_b32alphabet, s, casefold, map01);
-            SNK_CHECK(162);
-    return _b32decode_1;
-}
-
-// L165: def b32hexencode(s: bytes | bytearray) -> bytes:
-// Encode the bytes-like objects using base32hex and return a bytes object.
-SNK_SMALL bytes b32hexencode(std::variant<bytearray, bytes> s)
-{
-    SNK_LIB_FRAME(bytes);
-
-    // L167: return _b32encode(_b32hexalphabet, s)
-    bytes _b32encode_1 = base64::_b32encode(base64::_b32hexalphabet, s);  SNK_CHECK(167);
-    return _b32encode_1;
-}
-
-// L170: def b32hexdecode(s: str | bytes | bytearray, casefold: bool = False) -> bytes:
-// Decode the base32hex encoded bytes-like object s.
-SNK_SMALL bytes b32hexdecode(std::variant<bytearray, bytes, str> s, bool casefold)
-{
-    SNK_LIB_FRAME(bytes);
-
-    // L172: return _b32decode(_b32hexalphabet, s, casefold, None)
-    bytes _b32decode_1 = base64::_b32decode(base64::_b32hexalphabet, s, casefold,
-            std::variant<bytearray, bytes, str, std::monostate>{std::in_place_index<3>});
-            SNK_CHECK(172);
-    return _b32decode_1;
-}
-
 // L177: def b16encode(s: bytes | bytearray) -> bytes:
 // Encode the bytes-like object s using Base16 and return a bytes object.
 SNK_SMALL bytes b16encode(std::variant<bytearray, bytes> s)
@@ -665,27 +571,6 @@ bytes _85encode(bytes b, bytes chars, bool pad, bool foldnuls, bool foldspaces)
 
 namespace snk::base64 {
 
-// L323: def b85encode(b: bytes | bytearray, pad: bool = False) -> bytes:
-// Encode bytes-like object b in base85 format and return a bytes object.
-//
-// The input is padded with b' ' so its length is a multiple of 4
-// bytes before encoding.  If pad is true, all the resulting
-// characters are retained in the output, which will always be a
-// multiple of 5 bytes.
-SNK_SMALL bytes b85encode(std::variant<bytearray, bytes> b, bool pad)
-{
-    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), b);
-
-    // L331: return _85encode(_plain(b), _b85alphabet, pad, False, False)
-    bytes _85encode_1 = base64::_85encode(base64::_plain(b), base64::_b85alphabet, pad, false,
-            false);  SNK_CHECK(331);
-    return _85encode_1;
-}
-
-}  // namespace snk::base64
-
-namespace snk::base64 {
-
 // L334: def _85decode(data: bytes, alphabet: bytes, name: str) -> bytes:
 bytes _85decode(bytes data, bytes alphabet, str name)
 {
@@ -822,21 +707,6 @@ bytes _85decode(bytes data, bytes alphabet, str name)
 }  // namespace snk::base64
 
 namespace snk::base64 {
-
-// L359: def b85decode(b: str | bytes | bytearray) -> bytes:
-// Decode the base85-encoded bytes-like object or ASCII string b
-//
-// The result is returned as a bytes object.
-SNK_SMALL bytes b85decode(std::variant<bytearray, bytes, str> b)
-{
-    SNK_LIB_FRAME(bytes);
-
-    // L364: return _85decode(_bytes_from_decode_data(b), _b85alphabet, "base85")
-    bytes _bytes_from_decode_data_1 = base64::_bytes_from_decode_data(b);  SNK_CHECK(364);
-    bytes _85decode_1 = base64::_85decode(_bytes_from_decode_data_1, base64::_b85alphabet,
-            "base85");  SNK_CHECK(364);
-    return _85decode_1;
-}
 
 // L385: def encodebytes(s: bytes | bytearray) -> bytes:
 // Encode a bytestring into a bytes object containing multiple lines of base-64 data.

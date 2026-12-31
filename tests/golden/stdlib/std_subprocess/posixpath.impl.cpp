@@ -98,17 +98,6 @@ std::tuple<str, str, str> splitroot(std::variant<::snk::snakehead_files::PathLik
     return {"", "//", name.slice(2, py::len(name))};
 }
 
-// L114: def dirname(p: StrPath) -> str:
-// Returns the directory component of a pathname
-SNK_SMALL str dirname(std::variant<::snk::snakehead_files::PathLike*, str> p)
-{
-    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), p);
-
-    // L116: return split(p)[0]
-    std::pair<str, str> split_1 = posixpath::split(p);  SNK_CHECK(116);
-    return std::get<0>(split_1);
-}
-
 // L134: def expanduser(path: StrPath) -> str:
 // Expand ~ and ~user constructions.  If user or $HOME is unknown,
 // do nothing.

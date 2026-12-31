@@ -3174,6 +3174,8 @@ l 1257 1263
 2222 821 return Pattern(pattern, flags | p.state.flags, code, p.state.groups() - 1, p.state.groupdict)
 2233 168 def __str__(self) -> str:
 2235 169 return repr(self)
+2239 165 def __repr__(self) -> str:
+2242 166 return _flags_text(self.value) if self.value != 0 else "re.NOFLAG"
 file re.impl.cpp ../../stdlib/re/__init__.py
 149 401 def _found(self, string: AnyStr, pos: int, endpos: int, st: State) -> Match[AnyStr]:
 154 402 n = len(string)
@@ -3284,12 +3286,10 @@ file re.impl.cpp ../../stdlib/re/__init__.py
 573 199 if flags != 0:
 574 200 names.append(hex(flags))
 577 201 return "|".join(names)
-585 165 def __repr__(self) -> str:
-588 166 return _flags_text(self.value) if self.value != 0 else "re.NOFLAG"
-599 128 from ._compiler import dis, make_code
-602 779 _strs: dict[tuple[str, int], Pattern[str]] = {}
-604 780 _bytes: dict[tuple[str, int], Pattern[bytes]] = {}
-610 128 from ._compiler import dis, make_code
+585 128 from ._compiler import dis, make_code
+588 779 _strs: dict[tuple[str, int], Pattern[str]] = {}
+590 780 _bytes: dict[tuple[str, int], Pattern[bytes]] = {}
+596 128 from ._compiler import dis, make_code
 file std_re.cppm std_re.py
 63 40 def double(m: re.Match[str]) -> str:
 70 43 print(re.sub("a", double, "banana"), re.sub(r"\d+", lambda m: str(m.end() * n), "a1b22c333"))

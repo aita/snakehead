@@ -18,4 +18,4 @@ def isdir(s: PathLike | int | str) -> bool: may raise Exception, IndexError, Run
 def islink(path: PathLike | str) -> bool: may raise Exception, LookupError, IndexError, RuntimeError, OverflowError, TypeError, MemoryError; may allocate; escapes path
 def getsize(filename: PathLike | int | str) -> int: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate; escapes filename
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate
-cpp-interface a91b44a3178629508038975d38bc213a
+cpp-interface 05b8f254f83eb680d40cebc687ab61cb

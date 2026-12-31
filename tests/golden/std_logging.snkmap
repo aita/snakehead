@@ -1655,6 +1655,8 @@ g 5807
 5808 33 import math as _math
 file traceback.cppm ../../stdlib/traceback.py
 97 78 class FrameSummary:
+219 302 def format_exc(limit: int | None = None, chain: bool = True) -> str:
+224 304 return "".join(format_exception(sys.exception(), limit=limit, chain=chain))
 file traceback.impl.cpp ../../stdlib/traceback.py
 72 92 def __init__(self, filename: str, lineno: int | None, name: str, *, line: str | None = None) -> None:
 76 104 self.filename = filename
@@ -1756,18 +1758,16 @@ l 287 288
 371 297 if k > 0:
 372 298 out.append(links[k][0])   # the sentence between it and the exception it led to
 375 299 return out
-380 302 def format_exc(limit: int | None = None, chain: bool = True) -> str:
-385 304 return "".join(format_exception(sys.exception(), limit=limit, chain=chain))
+379 45 _RECURSIVE_CUTOFF = 3
+383 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
+385 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
 391 45 _RECURSIVE_CUTOFF = 3
-395 247 _CAUSE = "\nThe above exception was the direct cause of the following exception:\n\n"
-397 248 _CONTEXT = "\nDuring handling of the above exception, another exception occurred:\n\n"
-403 45 _RECURSIVE_CUTOFF = 3
-g 462
-463 45 _RECURSIVE_CUTOFF = 3
-g 471
-472 45 _RECURSIVE_CUTOFF = 3
-g 476
-477 45 _RECURSIVE_CUTOFF = 3
+g 450
+451 45 _RECURSIVE_CUTOFF = 3
+g 459
+460 45 _RECURSIVE_CUTOFF = 3
+g 464
+465 45 _RECURSIVE_CUTOFF = 3
 file logging.cppm ../../stdlib/logging/__init__.py
 60 71 class LogRecord:
 85 100 class Formatter:

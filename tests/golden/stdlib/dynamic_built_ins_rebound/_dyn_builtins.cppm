@@ -38,10 +38,34 @@ inline SNK_SMALL Any len_(Any obj)
 }
 
 // L73: def max_(*args, **kwds):
-SNK_SMALL Any max_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+inline SNK_SMALL Any max_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+{
+    SNK_LIB_FRAME(Any);
+
+    Any args = py::box(_dyn_args);
+
+    Any kwds = py::box(_dyn_kwds);
+            SNK_ROOTS_IN(py::ctx(), _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1);
+    // L74: return max(*args, **kwds)
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_1); SNK_CHECK(74);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "max/*", {args, tmp_1});  SNK_CHECK(74);
+    return tmp_2;
+}
 
 // L77: def min_(*args, **kwds):
-SNK_SMALL Any min_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds);
+inline SNK_SMALL Any min_(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds)
+{
+    SNK_LIB_FRAME(Any);
+
+    Any args = py::box(_dyn_args);
+
+    Any kwds = py::box(_dyn_kwds);
+            SNK_ROOTS_IN(py::ctx(), _dyn_args, _dyn_kwds, args, kwds, (Any) tmp_1);
+    // L78: return min(*args, **kwds)
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "kwargs*1", {kwds});  SNK_KEEP(tmp_1); SNK_CHECK(78);
+    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "min/*", {args, tmp_1});  SNK_CHECK(78);
+    return tmp_2;
+}
 
 // L144: def repr_(obj, /):
 inline SNK_SMALL Any snk_u_repr_(Any obj)

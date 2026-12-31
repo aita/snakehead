@@ -2333,15 +2333,6 @@ void unlink(std::variant<::snk::snakehead_files::PathLike*, str> path)
     }
 }
 
-// L377: def remove(path: StrPath) -> None:
-// Remove a file (same as unlink()).
-SNK_SMALL void remove(std::variant<::snk::snakehead_files::PathLike*, str> path)
-{
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), path);
-
-    os::unlink(path);  SNK_CHECK(379);
-}
-
 // L382: def rename(src: StrPath, dst: StrPath) -> None:
 // Rename a file or directory.
 void rename(std::variant<::snk::snakehead_files::PathLike*, str> src,

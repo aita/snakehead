@@ -579,20 +579,6 @@ str _flags_text(Int flags)
 
 namespace snk::re {
 
-// L165: def __repr__(self) -> str:
-SNK_SMALL str RegexFlag_repr_(RegexFlag self)
-{
-    // L166: return _flags_text(self.value) if self.value != 0 else "re.NOFLAG"
-    str value_1;
-    if (enum_value_(self) != 0) {
-        str _flags_text_1 = re::_flags_text(enum_value_(self));
-        value_1 = _flags_text_1;
-    } else {
-        value_1 = "re.NOFLAG";
-    }
-    return value_1;
-}
-
 // ../../stdlib/re/__init__.py's top, which the initialisation runs.
 void snk_h_top()
 {

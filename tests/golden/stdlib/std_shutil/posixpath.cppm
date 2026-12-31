@@ -66,7 +66,14 @@ SNK_SMALL str basename(std::variant<::snk::snakehead_files::PathLike*, str> p);
 
 // L114: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
-SNK_SMALL str dirname(std::variant<::snk::snakehead_files::PathLike*, str> p);
+inline SNK_SMALL str dirname(std::variant<::snk::snakehead_files::PathLike*, str> p)
+{
+    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), p);
+
+    // L116: return split(p)[0]
+    std::pair<str, str> split_1 = posixpath::split(p);  SNK_CHECK(116);
+    return std::get<0>(split_1);
+}
 
 // L212: def realpath(filename: StrPath, *, strict: bool | AllowMissing = False) -> str:
 // Return the canonical path of the specified filename, eliminating any

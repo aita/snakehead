@@ -5,4 +5,4 @@ def len_(obj: Any) -> Any: may raise TypeError, AttributeError, ValueError, Inde
 def max_(_dyn_args: tuple[Any, ...], _dyn_kwds: dict[str, Any]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes _dyn_args, _dyn_kwds
 def min_(_dyn_args: tuple[Any, ...], _dyn_kwds: dict[str, Any]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes _dyn_args, _dyn_kwds
 def sorted_(iterable: Any, key: Any, reverse: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes iterable, key, reverse
-cpp-interface f9f9cd2c9daad154194dd0d6af7f2277
+cpp-interface 6145652ca21871899df8c7b98b6d0829

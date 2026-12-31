@@ -487,17 +487,6 @@ fn<void(Record*)> _sink_of(Int plan)
 
 namespace snk::_snakehead_log {
 
-// L248: def stderr() -> Sink:
-// What a program has before any configure(): text where stderr is a terminal, JSON lines elsewhere.
-SNK_SMALL fn<void(Record*)> stderr_()
-{
-    SNK_LIB_FRAME(fn<void(Record*)>);
-
-    // L250: return _planned(1, 2, False, True)
-    fn<void(Record*)> _planned_1 = _snakehead_log::_planned(1, 2, false, true);  SNK_CHECK(250);
-    return _planned_1;
-}
-
 // L260: def Json(stream: SupportsWrite, /) -> Sink:
 // JSON lines, each given to stream.write() whole.
 SNK_SMALL fn<void(Record*)> Json(SupportsWrite* stream)
@@ -669,38 +658,6 @@ namespace snk::_snakehead_log {
 SNK_SMALL Logger* _logger(str name, dict<str, Any> values)
 {
     return py::init(py::make<Logger>(), name, values);
-}
-
-// L524: def info(msg: str, /) -> None:
-SNK_SMALL void info(str msg)
-{
-    SNK_LIB_FRAME(void);
-
-    _snakehead_log::_untyped();  SNK_CHECK(525);  SNK_ROOTS_IN(py::ctx(), msg);
-    _snakehead_log::_deliver(dict<str, Any>(), "", INFO, msg, "", 0, "");
-}
-
-// L534: def error(msg: str, /) -> None:
-SNK_SMALL void error(str msg)
-{
-    SNK_LIB_FRAME(void);
-
-    _snakehead_log::_untyped();  SNK_CHECK(535);  SNK_ROOTS_IN(py::ctx(), msg);
-    _snakehead_log::_deliver(dict<str, Any>(), "", ERROR_, msg, "", 0, "");
-}
-
-// L548: def bind() -> Logger:
-SNK_SMALL Logger* bind()
-{
-    return _snakehead_log::_logger("", dict<str, Any>());
-}
-
-// L552: def logger(name: str, /) -> Logger:
-SNK_SMALL Logger* logger(str name)
-{
-    SNK_ROOTS_IN(py::ctx(), name);
-
-    return _snakehead_log::_logger(name, dict<str, Any>());
 }
 
 // ../../stdlib/_snakehead_log.py's top, which the initialisation runs.

@@ -337,12 +337,30 @@ Any compile(Any pattern, Int flags = 0);
 // L380: def match(pattern, string, flags: int = 0):
 // Try to apply the pattern at the start of the string, returning
 // a Match object, or None if no match was found.
-SNK_SMALL Any match(Any pattern, Any string, Int flags = 0);
+inline SNK_SMALL Any match(Any pattern, Any string, Int flags = 0)
+{
+    SNK_LIB_FRAME(Any);
+
+    static constinit const py::dyn::Site site_match_1{"match"};  SNK_ROOTS_IN(py::ctx(), string);
+    // L383: return compile(pattern, flags).match(string)
+    Any compile_1 = _dyn_re::compile(pattern, flags);  SNK_CHECK(383);
+    Any tmp_1 = py::dyn::callmethod(site_match_1, compile_1, {string});  SNK_CHECK(383);
+    return tmp_1;
+}
 
 // L392: def search(pattern, string, flags: int = 0):
 // Scan through string looking for a match to the pattern, returning
 // a Match object, or None if no match was found.
-SNK_SMALL Any search(Any pattern, Any string, Int flags = 0);
+inline SNK_SMALL Any search(Any pattern, Any string, Int flags = 0)
+{
+    SNK_LIB_FRAME(Any);
+
+    static constinit const py::dyn::Site site_search_1{"search"};  SNK_ROOTS_IN(py::ctx(), string);
+    // L395: return compile(pattern, flags).search(string)
+    Any compile_1 = _dyn_re::compile(pattern, flags);  SNK_CHECK(395);
+    Any tmp_1 = py::dyn::callmethod(site_search_1, compile_1, {string});  SNK_CHECK(395);
+    return tmp_1;
+}
 
 // L398: def sub(pattern, repl, string, count=0, flags: int = 0):
 // Return the string obtained by replacing the leftmost
@@ -351,7 +369,18 @@ SNK_SMALL Any search(Any pattern, Any string, Int flags = 0);
 // if a string, backslash escapes in it are processed.  If it is
 // a callable, it's passed the Match object and must return
 // a replacement string to be used.
-SNK_SMALL Any sub(Any pattern, Any repl, Any string, Any count = py::box(Int(0)), Int flags = 0);
+inline SNK_SMALL Any sub(Any pattern, Any repl, Any string, Any count = py::box(Int(0)),
+        Int flags = 0)
+{
+    SNK_LIB_FRAME(Any);
+
+    static constinit const py::dyn::Site site_sub_1{"sub"};
+            SNK_ROOTS_IN(py::ctx(), repl, string, count);
+    // L405: return compile(pattern, flags).sub(repl, string, count)
+    Any compile_1 = _dyn_re::compile(pattern, flags);  SNK_CHECK(405);
+    Any tmp_1 = py::dyn::callmethod(site_sub_1, compile_1, {repl, string, count});  SNK_CHECK(405);
+    return tmp_1;
+}
 
 // L420: def split(pattern, string, maxsplit=0, flags: int = 0):
 // Split the source string by the occurrences of the pattern,
@@ -361,7 +390,19 @@ SNK_SMALL Any sub(Any pattern, Any repl, Any string, Any count = py::box(Int(0))
 // list.  If maxsplit is nonzero, at most maxsplit splits occur,
 // and the remainder of the string is returned as the final element
 // of the list.
-SNK_SMALL Any split(Any pattern, Any string, Any maxsplit = py::box(Int(0)), Int flags = 0);
+inline SNK_SMALL Any split(Any pattern, Any string, Any maxsplit = py::box(Int(0)), Int flags = 0)
+{
+    SNK_LIB_FRAME(Any);
+
+    static constinit const py::dyn::Site site_split_1{"split"};
+            SNK_ROOTS_IN(py::ctx(), string, maxsplit, (Any) compile_1);
+    // L428: return compile(pattern, flags).split(string, maxsplit)
+    Any compile_1 = _dyn_re::compile(pattern, flags);  SNK_KEEP(compile_1); SNK_CHECK(428);
+    Any tmp_1 = py::dyn::is_exactly_plainly<Pattern>(compile_1)
+            ? py::dyn::as_a<Pattern>(compile_1)->split(string, maxsplit)
+            : py::dyn::callmethod(site_split_1, compile_1, {string, maxsplit});  SNK_CHECK(428);
+    return tmp_1;
+}
 
 // L431: def findall(pattern, string, flags: int = 0):
 // Return a list of all non-overlapping matches in the string.
@@ -371,14 +412,34 @@ SNK_SMALL Any split(Any pattern, Any string, Any maxsplit = py::box(Int(0)), Int
 // has more than one group.
 //
 // Empty matches are included in the result.
-SNK_SMALL Any findall(Any pattern, Any string, Int flags = 0);
+inline SNK_SMALL Any findall(Any pattern, Any string, Int flags = 0)
+{
+    SNK_LIB_FRAME(Any);
+
+    static constinit const py::dyn::Site site_findall_1{"findall"};
+            SNK_ROOTS_IN(py::ctx(), string);
+    // L439: return compile(pattern, flags).findall(string)
+    Any compile_1 = _dyn_re::compile(pattern, flags);  SNK_CHECK(439);
+    Any tmp_1 = py::dyn::callmethod(site_findall_1, compile_1, {string});  SNK_CHECK(439);
+    return tmp_1;
+}
 
 // L442: def finditer(pattern, string, flags: int = 0):
 // Return an iterator over all non-overlapping matches in the
 // string.  For each match, the iterator returns a Match object.
 //
 // Empty matches are included in the result.
-SNK_SMALL Any finditer(Any pattern, Any string, Int flags = 0);
+inline SNK_SMALL Any finditer(Any pattern, Any string, Int flags = 0)
+{
+    SNK_LIB_FRAME(Any);
+
+    static constinit const py::dyn::Site site_finditer_1{"finditer"};
+            SNK_ROOTS_IN(py::ctx(), string);
+    // L447: return compile(pattern, flags).finditer(string)
+    Any compile_1 = _dyn_re::compile(pattern, flags);  SNK_CHECK(447);
+    Any tmp_1 = py::dyn::callmethod(site_finditer_1, compile_1, {string});  SNK_CHECK(447);
+    return tmp_1;
+}
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

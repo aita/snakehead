@@ -2,17 +2,17 @@ snakehead-sourcemap 1
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 31 69 def len_(obj, /):
 36 70 return len(obj)
-47 144 def repr_(obj, /):
-52 145 return repr(obj)
-57 156 def sorted_(iterable, /, *, key=None, reverse=False):
-62 157 return sorted(iterable, key=key, reverse=reverse)
-68 160 def sum_(iterable, /, start=0):
-73 161 return sum(iterable, start)
+41 73 def max_(*args, **kwds):
+50 74 return max(*args, **kwds)
+56 77 def min_(*args, **kwds):
+65 78 return min(*args, **kwds)
+71 144 def repr_(obj, /):
+76 145 return repr(obj)
+81 156 def sorted_(iterable, /, *, key=None, reverse=False):
+86 157 return sorted(iterable, key=key, reverse=reverse)
+92 160 def sum_(iterable, /, start=0):
+97 161 return sum(iterable, start)
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-27 73 def max_(*args, **kwds):
-36 74 return max(*args, **kwds)
-42 77 def min_(*args, **kwds):
-51 78 return min(*args, **kwds)
 file dynamic_built_ins_rebound.cppm dynamic_built_ins_rebound.py
 file dynamic_built_ins_rebound.impl.cpp dynamic_built_ins_rebound.py
 26 9 def kinds(x):

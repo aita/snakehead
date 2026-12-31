@@ -2370,15 +2370,6 @@ void unlink(std::variant<::snk::snakehead_files::PathLike*, str> path)
     }
 }
 
-// L377: def remove(path: StrPath) -> None:
-// Remove a file (same as unlink()).
-SNK_SMALL void remove(std::variant<::snk::snakehead_files::PathLike*, str> path)
-{
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), path);
-
-    os::unlink(path);  SNK_CHECK(379);
-}
-
 // L382: def rename(src: StrPath, dst: StrPath) -> None:
 // Rename a file or directory.
 void rename(std::variant<::snk::snakehead_files::PathLike*, str> src,
@@ -2722,18 +2713,6 @@ void ftruncate(Int fd, Int length)
     }
 }
 
-// L604: def isatty(fd: int, /) -> bool:
-// Return True if the fd is connected to a terminal.
-SNK_SMALL bool isatty(Int fd)
-{
-    SNK_LIB_FRAME(bool);
-
-    // L606: return lib.sys_isatty(fd) != 0
-    Int sys_isatty_1 = py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_isatty_, fd));
-            SNK_CHECK(606);
-    return sys_isatty_1 != 0;
-}
-
 // L609: def dup(fd: int, /) -> int:
 // Return a duplicate of a file descriptor.
 Int dup(Int fd)
@@ -2778,30 +2757,6 @@ SNK_SMALL Optional<str> getenv(str key, Optional<str> default_)
     return ::snk::snakehead_osbase::environ_->get(key, default_);
 }
 
-// L649: def getpid() -> int:
-// Return the current process id.
-SNK_SMALL Int getpid()
-{
-    SNK_LIB_FRAME(Int);
-
-    // L651: return lib.sys_pid(0)
-    Int sys_pid_1 = py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_pid_, Int(0)));
-            SNK_CHECK(651);
-    return sys_pid_1;
-}
-
-// L654: def getppid() -> int:
-// Return the parent's process id.
-SNK_SMALL Int getppid()
-{
-    SNK_LIB_FRAME(Int);
-
-    // L656: return lib.sys_pid(1)
-    Int sys_pid_1 = py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_pid_, Int(1)));
-            SNK_CHECK(656);
-    return sys_pid_1;
-}
-
 // L664: def urandom(size: int, /) -> bytes:
 // Return a bytes object containing random bytes suitable for cryptographic use.
 bytes urandom(Int size)
@@ -2824,18 +2779,6 @@ bytes urandom(Int size)
     // L671: return taken(n)
     bytes taken_1 = ::snk::snakehead_files::taken(n);  SNK_CHECK(671);
     return taken_1;
-}
-
-// L674: def cpu_count() -> int | None:
-// Return the number of logical CPUs in the system.
-//
-// Return None if indeterminable.
-SNK_SMALL Optional<Int> cpu_count()
-{
-    SNK_LIB_FRAME(Optional<Int>);
-
-    Int n = py::ffi::int_result(py::host_call(ffi_fn_snakehead_system_sys_cpus_));  SNK_CHECK(678);
-    return n > 0 ? Optional<Int>{py::some, n} : Optional<Int>{py::nothing};
 }
 
 // L682: def strerror(code: int, /) -> str:

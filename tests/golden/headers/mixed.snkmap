@@ -2,20 +2,24 @@ snakehead-sourcemap 1
 file math.hpp ../../stdlib/math.py
 58 54 def sqrt(x: float, /) -> float:
 71 66 def exp(x: float, /) -> float:
-120 190 def sin(x: float, /) -> float:
-133 196 def cos(x: float, /) -> float:
-148 217 def acos(x: float, /) -> float:
-164 371 def lgamma(x: float, /) -> float:
-185 399 def floor(x: int | float, /) -> int:
-189 404 if isinstance(x, int):
-190 405 return x
-193 406 return _floor(x)
-201 413 def ceil(x: int | float, /) -> int:
-205 418 if isinstance(x, int):
-206 419 return x
-209 420 return _ceil(x)
-215 438 def fabs(x: float, /) -> float:
-222 564 def isfinite(x: float, /) -> bool:
+116 153 def log2(x: int | float, /) -> float:
+120 155 if isinstance(x, int):
+122 156 return _log_int(x, 1)
+126 157 return _log2(x)
+132 190 def sin(x: float, /) -> float:
+145 196 def cos(x: float, /) -> float:
+160 217 def acos(x: float, /) -> float:
+176 371 def lgamma(x: float, /) -> float:
+197 399 def floor(x: int | float, /) -> int:
+201 404 if isinstance(x, int):
+202 405 return x
+205 406 return _floor(x)
+213 413 def ceil(x: int | float, /) -> int:
+217 418 if isinstance(x, int):
+218 419 return x
+221 420 return _ceil(x)
+227 438 def fabs(x: float, /) -> float:
+234 564 def isfinite(x: float, /) -> bool:
 file math.cpp ../../stdlib/math.py
 41 87 def _log(x: float, /) -> float: ...
 53 90 def _ln(x: int | float) -> float:
@@ -40,17 +44,13 @@ file math.cpp ../../stdlib/math.py
 162 144 if base is None:
 164 145 return _ln(x)
 168 146 return _ln(x) / _ln(base)
-177 153 def log2(x: int | float, /) -> float:
-181 155 if isinstance(x, int):
-183 156 return _log_int(x, 1)
-187 157 return _log2(x)
-196 380 def _floor(x: float, /) -> int: ...
-206 384 def _ceil(x: float, /) -> int: ...
-221 726 def _bit_length(n: int) -> int:
-223 728 return n.bit_length()
-231 46 inf: Final = float("inf")
-239 47 nan: Final = float("nan")
-245 46 inf: Final = float("inf")
+180 380 def _floor(x: float, /) -> int: ...
+190 384 def _ceil(x: float, /) -> int: ...
+205 726 def _bit_length(n: int) -> int:
+207 728 return n.bit_length()
+215 46 inf: Final = float("inf")
+223 47 nan: Final = float("nan")
+229 46 inf: Final = float("inf")
 file random.hpp ../../stdlib/random.py
 82 103 class Random:
 166 607 class _Shared(Random):

@@ -1864,7 +1864,18 @@ export namespace snk::difflib {
 // True
 // >>> IS_LINE_JUNK('hello\n')
 // False
-SNK_SMALL bool IS_LINE_JUNK(str line, Any pat = Any());
+inline SNK_SMALL bool IS_LINE_JUNK(str line, Any pat = Any())
+{
+    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), line, pat, (Any) tmp_1);
+
+    if (pat.is_none()) {
+        return py::text_has("#", line.strip());
+    }
+    // L1101: return pat(line) is not None
+    Any tmp_1 = py::dyn::call(pat, {py::box(line)});
+            SNK_KEEP(tmp_1); SNK_DROP(line); SNK_CHECK(1101);
+    return !tmp_1.is_none();
+}
 
 // L1103: def IS_CHARACTER_JUNK(ch: str, ws: str = " \t") -> bool:
 // Return True for ignorable character: iff `ch` is a space or tab.

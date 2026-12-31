@@ -1571,24 +1571,6 @@ py::ffi::result_t<std::int64_t> ffi_fn_snakehead_system_export_count_(const py::
 
 namespace snk::snakehead_files {
 
-// L53: def taken(n: int) -> bytes:
-// The n bytes the last call of the system left.
-SNK_SMALL bytes taken(Int n)
-{
-    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), n);
-
-    // L55: return ffi.buffer(lib.sys_data(), n)[:]
-    py::ffi::CData* sys_data_1 = py::host_call_allocating(ffi_fn_snakehead_system_sys_data_);
-            SNK_CHECK(55);
-    py::ffi::Buffer* tmp_1 = py::ffi::buffer(sys_data_1, n);  SNK_DROP(n); SNK_CHECK(55);
-    bytes tmp_2 = py::ffi::buffer_bytes(tmp_1);  SNK_CHECK(55);
-    return tmp_2;
-}
-
-}  // namespace snk::snakehead_files
-
-namespace snk::snakehead_files {
-
 // L58: def _text(code: int) -> str:
 SNK_SMALL str _text(Int code)
 {

@@ -2119,7 +2119,18 @@ inline SNK_SMALL str RegexFlag_str_(RegexFlag self)
 }
 
 // L165: def __repr__(self) -> str:
-SNK_SMALL str RegexFlag_repr_(RegexFlag self);
+inline SNK_SMALL str RegexFlag_repr_(RegexFlag self)
+{
+    // L166: return _flags_text(self.value) if self.value != 0 else "re.NOFLAG"
+    str value_1;
+    if (enum_value_(self) != 0) {
+        str _flags_text_1 = re::_flags_text(enum_value_(self));
+        value_1 = _flags_text_1;
+    } else {
+        value_1 = "re.NOFLAG";
+    }
+    return value_1;
+}
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

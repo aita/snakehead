@@ -27,37 +27,37 @@ file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
 93 24 _sys_platform: str = _platform()
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
 507 48 def check_signals() -> None:
+516 53 def taken(n: int) -> bytes:
+521 55 return ffi.buffer(lib.sys_data(), n)[:]
+556 91 def decode_name(name: bytes) -> str:
+562 93 if lib.sys_is_windows():
+567 94 return name.decode("utf-8", "surrogatepass")
+571 95 return name.decode("utf-8", "surrogateescape")
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1583 34 def fspath(path: StrPath) -> str:
 1585 42 if isinstance(path, str):
 1586 43 return path
 1588 44 return path.__fspath__()
-1593 53 def taken(n: int) -> bytes:
-1598 55 return ffi.buffer(lib.sys_data(), n)[:]
-1610 58 def _text(code: int) -> str:
-1615 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
-1629 62 def os_error(code: int) -> OSError:
-1633 64 if code <= -65536:
-1635 65 return OSError(0, _text(code), None, -code - 65536)
-1642 66 return OSError(-code, _text(code))
-1649 69 def path_error(code: int, path: str) -> OSError:
-1653 70 if code <= -65536:
-1655 71 return OSError(0, _text(code), path, -code - 65536)
-1662 72 return OSError(-code, _text(code), path)
-1669 75 def two_path_error(code: int, path: str, path2: str) -> OSError:
-1673 76 if code <= -65536:
-1675 77 return OSError(0, _text(code), path, -code - 65536, path2)
-1682 78 return OSError(-code, _text(code), path, None, path2)
-1691 81 def encode_path(path: str) -> bytes:
-1695 84 if "\0" in path:
-1698 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
-1706 86 if lib.sys_is_windows():
-1711 87 return path.encode("utf-8", "surrogatepass")
-1715 88 return path.encode("utf-8", "surrogateescape")
-1721 91 def decode_name(name: bytes) -> str:
-1727 93 if lib.sys_is_windows():
-1732 94 return name.decode("utf-8", "surrogatepass")
-1736 95 return name.decode("utf-8", "surrogateescape")
+1596 58 def _text(code: int) -> str:
+1601 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
+1615 62 def os_error(code: int) -> OSError:
+1619 64 if code <= -65536:
+1621 65 return OSError(0, _text(code), None, -code - 65536)
+1628 66 return OSError(-code, _text(code))
+1635 69 def path_error(code: int, path: str) -> OSError:
+1639 70 if code <= -65536:
+1641 71 return OSError(0, _text(code), path, -code - 65536)
+1648 72 return OSError(-code, _text(code), path)
+1655 75 def two_path_error(code: int, path: str, path2: str) -> OSError:
+1659 76 if code <= -65536:
+1661 77 return OSError(0, _text(code), path, -code - 65536, path2)
+1668 78 return OSError(-code, _text(code), path, None, path2)
+1677 81 def encode_path(path: str) -> bytes:
+1681 84 if "\0" in path:
+1684 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
+1692 86 if lib.sys_is_windows():
+1697 87 return path.encode("utf-8", "surrogatepass")
+1701 88 return path.encode("utf-8", "surrogateescape")
 file io.cppm ../../stdlib/io.py
 509 55 class UnsupportedOperation(OSError):
 522 91 class IOBase:
@@ -86,6 +86,8 @@ file io.cppm ../../stdlib/io.py
 1794 1757 def __next__(self) -> str:
 1820 2220 def __iter__(self) -> Iterator[str]:
 1848 2240 def __next__(self) -> str:
+1982 2842 def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+1993 2845 return open_as(file, mode, buffering, encoding, errors, newline, True)
 file io.impl.cpp ../../stdlib/io.py
 1601 102 def __init__(self) -> None:
 1603 103 self._closed = False
@@ -1981,19 +1983,17 @@ l 7364 7367
 7382 2837 if "r" in mode:
 7384 2838 return BufferedReader(raw, size)
 7390 2839 return BufferedWriter(raw, size)
-7400 2842 def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-7409 2845 return open_as(file, mode, buffering, encoding, errors, newline, True)
-7439 2869 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-7448 2892 if closefd and isinstance(file, str):
-7451 2893 return open_dynamic(file, mode, buffering, encoding, errors, newline)
-7459 2894 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
-7466 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-7468 2648 _stdin: TextIOWrapper | None = None
-7469 2649 _stdout: TextIOWrapper | None = None
-7470 2650 _stderr: TextIOWrapper | None = None
-7472 2701 _stdout_now: TextIOBase | None = None
-7473 2702 _stderr_now: TextIOBase | None = None
-7478 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+7419 2869 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+7428 2892 if closefd and isinstance(file, str):
+7431 2893 return open_dynamic(file, mode, buffering, encoding, errors, newline)
+7439 2894 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
+7446 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+7448 2648 _stdin: TextIOWrapper | None = None
+7449 2649 _stdout: TextIOWrapper | None = None
+7450 2650 _stderr: TextIOWrapper | None = None
+7452 2701 _stdout_now: TextIOBase | None = None
+7453 2702 _stderr_now: TextIOBase | None = None
+7458 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file errno_.cppm ../../stdlib/errno.py
 file errno_.impl.cpp ../../stdlib/errno.py
 1583 21 EPERM = lib.sys_errno(0)
@@ -2224,6 +2224,10 @@ file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 2177 237 environ = Environ()
 2183 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
 file ntpath.cppm ../../stdlib/ntpath.py
+490 150 def basename(p: StrPath) -> str:
+494 152 return split(p)[1]
+499 155 def dirname(p: StrPath) -> str:
+503 157 return split(p)[0]
 file ntpath.impl.cpp ../../stdlib/ntpath.py
 1587 37 def normcase(s: StrPath) -> str:
 1591 41 return fspath(s).replace("/", "\\").lower()
@@ -2278,74 +2282,72 @@ file ntpath.impl.cpp ../../stdlib/ntpath.py
 1694 127 while i > 0 and tail[i - 1] not in "\\/":
 1695 128 i -= 1
 1697 129 return drive + root + tail[:i].rstrip("\\/"), tail[i:]
-1702 150 def basename(p: StrPath) -> str:
-1706 152 return split(p)[1]
-1711 155 def dirname(p: StrPath) -> str:
-1715 157 return split(p)[0]
-1720 289 def normpath(path: StrPath) -> str:
-1726 291 drive, root, tail = splitroot(fspath(path).replace("/", "\\"))
-1731 292 prefix = drive + root
-1732 293 kept: list[str] = []
-1743 294 for part in tail.split("\\"):
-1745 295 if not part or part == ".":
-1746 296 continue
-1748 297 if part == "..":
-1749 298 if kept and kept[-1] != "..":
-1750 299 kept.pop()
-1751 300 continue
-1753 301 if root:
-1754 302 continue
-1757 303 kept.append(part)
-1760 305 if not prefix and not kept:
-1761 306 kept.append(".")
-1763 307 return prefix + "\\".join(kept)
-1768 310 def abspath(path: StrPath) -> str:
-1772 312 name = fspath(path)
-1773 313 if not isabs(name):
-1777 314 name = join(getcwd(), name)
-1788 315 return normpath(name)
-1797 318 def realpath(path: StrPath, *, strict: bool | AllowMissing = False) -> str:
-1804 321 whole = abspath(path)
-1805 322 if not on_windows:
-1806 323 return whole
-1808 324 if normcase(path) == "nul":
-1809 325 return "\\\\.\\NUL"
-1811 326 missing = isinstance(strict, AllowMissing)
-1812 327 strictly = strict if isinstance(strict, bool) else True
-1813 328 if "\0" in whole:
-1814 329 if strictly:
-1816 330 raise OSError("embedded null character in path")
-1819 331 return whole
-1823 332 n = lib.sys_final_path(encode_path(whole))
-1829 333 if n >= 0:
-1831 334 return decode_name(taken(n))
-1835 335 if strictly:
-1836 336 e = path_error(n, whole)
-1839 337 if not (missing and e.errno == ENOENT):
-1846 338 raise e
-1850 340 head, tail = split(whole)
-1854 341 if not tail:
-1855 342 return whole
-1859 343 return join(realpath(head, strict=strict), tail)
-1871 12 from errno import ENOENT
-1879 15 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
-1881 27 curdir = "."
-1882 28 pardir = ".."
-1883 29 extsep = "."
-1884 30 sep = "\\"
-1885 31 pathsep = ";"
-1886 32 defpath = ".;C:\\bin"
-1887 33 altsep: str | None = "/"
-1888 34 devnull = "nul"
-1893 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
-1894 170 + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}" for c in "123456789\xb9\xb2\xb3"])
-1901 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
-1902 170 + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}" for c in "123456789\xb9\xb2\xb3"])
-1909 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
-1914 12 from errno import ENOENT
+1702 289 def normpath(path: StrPath) -> str:
+1708 291 drive, root, tail = splitroot(fspath(path).replace("/", "\\"))
+1713 292 prefix = drive + root
+1714 293 kept: list[str] = []
+1725 294 for part in tail.split("\\"):
+1727 295 if not part or part == ".":
+1728 296 continue
+1730 297 if part == "..":
+1731 298 if kept and kept[-1] != "..":
+1732 299 kept.pop()
+1733 300 continue
+1735 301 if root:
+1736 302 continue
+1739 303 kept.append(part)
+1742 305 if not prefix and not kept:
+1743 306 kept.append(".")
+1745 307 return prefix + "\\".join(kept)
+1750 310 def abspath(path: StrPath) -> str:
+1754 312 name = fspath(path)
+1755 313 if not isabs(name):
+1759 314 name = join(getcwd(), name)
+1770 315 return normpath(name)
+1779 318 def realpath(path: StrPath, *, strict: bool | AllowMissing = False) -> str:
+1786 321 whole = abspath(path)
+1787 322 if not on_windows:
+1788 323 return whole
+1790 324 if normcase(path) == "nul":
+1791 325 return "\\\\.\\NUL"
+1793 326 missing = isinstance(strict, AllowMissing)
+1794 327 strictly = strict if isinstance(strict, bool) else True
+1795 328 if "\0" in whole:
+1796 329 if strictly:
+1798 330 raise OSError("embedded null character in path")
+1801 331 return whole
+1805 332 n = lib.sys_final_path(encode_path(whole))
+1811 333 if n >= 0:
+1813 334 return decode_name(taken(n))
+1817 335 if strictly:
+1818 336 e = path_error(n, whole)
+1821 337 if not (missing and e.errno == ENOENT):
+1828 338 raise e
+1832 340 head, tail = split(whole)
+1836 341 if not tail:
+1837 342 return whole
+1841 343 return join(realpath(head, strict=strict), tail)
+1853 12 from errno import ENOENT
+1861 15 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
+1863 27 curdir = "."
+1864 28 pardir = ".."
+1865 29 extsep = "."
+1866 30 sep = "\\"
+1867 31 pathsep = ";"
+1868 32 defpath = ".;C:\\bin"
+1869 33 altsep: str | None = "/"
+1870 34 devnull = "nul"
+1875 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
+1876 170 + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}" for c in "123456789\xb9\xb2\xb3"])
+1883 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
+1884 170 + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}" for c in "123456789\xb9\xb2\xb3"])
+1891 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
+1896 12 from errno import ENOENT
 file posixpath.cppm ../../stdlib/posixpath.py
-100 385 def samestat(s1: stat_result, s2: stat_result) -> bool:
-103 387 return s1.st_ino == s2.st_ino and s1.st_dev == s2.st_dev
+69 114 def dirname(p: StrPath) -> str:
+74 116 return split(p)[0]
+107 385 def samestat(s1: stat_result, s2: stat_result) -> bool:
+110 387 return s1.st_ino == s2.st_ino and s1.st_dev == s2.st_dev
 file posixpath.impl.cpp ../../stdlib/posixpath.py
 38 34 def normcase(s: StrPath) -> str:
 40 36 return fspath(s)
@@ -2369,112 +2371,110 @@ file posixpath.impl.cpp ../../stdlib/posixpath.py
 92 108 def basename(p: StrPath) -> str:
 94 110 name = fspath(p)
 95 111 return name[name.rfind("/") + 1 :]
-100 114 def dirname(p: StrPath) -> str:
-105 116 return split(p)[0]
-112 212 def realpath(filename: StrPath, *, strict: bool | AllowMissing = False) -> str:
-117 215 name = fspath(filename)
-118 216 missing = isinstance(strict, AllowMissing)
-119 217 strictly = strict if isinstance(strict, bool) else True
-123 220 rest = name.split("/")
-124 221 rest.reverse()
-125 222 count = len(rest)
-127 223 path = "/" if name.startswith("/") else getcwd()
-136 224 resolved: dict[str, str] = {}
-137 225 pending: set[str] = set()
-138 226 while count > 0:
-140 227 part = rest.pop()
-141 228 if part == "/":
-142 229 link = rest.pop()
-143 230 resolved[link] = path
-144 231 pending.discard(link)
-145 232 continue
-147 233 count -= 1
-148 234 if part == "" or part == ".":
-149 235 continue
-151 236 if part == "..":
-152 237 path = path[: max(1, path.rfind("/"))]
-153 238 continue
-155 239 newpath = path + part if path == "/" else path + "/" + part
-158 240 try:
-160 241 mode = lstat(newpath).st_mode & 0o170000
-165 242 if mode != 0o120000:
-166 243 if strictly and count > 0 and mode != 0o040000:
-168 244 raise path_error(-ENOTDIR, newpath)
-172 245 path = newpath
-173 246 continue
-176 247 if newpath in resolved:
-178 248 path = resolved[newpath]
-181 249 continue
-184 250 if newpath in pending:
-185 252 if strictly:
-187 253 raise path_error(-ELOOP, newpath)
-191 254 path = newpath
-192 255 continue
-196 256 target = readlink(newpath)
-l 159 200
-204 258 if strictly and not (missing and e.errno == ENOENT):
-212 259 raise
-215 260 path = newpath
-216 261 continue
-l 201 217
-218 240 try:
-220 262 if target.startswith("/"):
-221 263 path = "/"
-223 264 pending.add(newpath)
-224 265 rest.append(newpath)
-225 266 rest.append("/")
-226 267 parts = target.split("/")
-227 268 parts.reverse()
-228 269 rest.extend(parts)
-229 270 count += len(parts)
-231 271 return path
-236 313 def exists(path: StrPath | int) -> bool:
-242 315 try:
-243 316 stat(path)
-l 243 244
-245 318 return False
-l 245 247
-248 315 try:
-250 319 return True
-255 331 def isfile(path: StrPath | int) -> bool:
-262 333 try:
-264 334 st = stat(path)
-l 263 267
-268 336 return False
-l 268 270
-271 333 try:
-273 337 return st.st_mode & 0o170000 == 0o100000
-278 340 def isdir(s: StrPath | int) -> bool:
-285 342 try:
-287 343 st = stat(s)
-l 286 290
-291 345 return False
-l 291 293
-294 342 try:
-296 346 return st.st_mode & 0o170000 == 0o040000
-301 356 def islink(path: StrPath) -> bool:
-308 358 try:
-310 359 st = lstat(path)
-l 309 313
-314 361 return False
-l 314 316
-317 358 try:
-319 362 return st.st_mode & 0o170000 == 0o120000
-324 365 def getsize(filename: StrPath | int) -> int:
-329 367 return stat(filename).st_size
-339 395 def samefile(f1: StrPath | int, f2: StrPath | int) -> bool:
-346 401 return samestat(stat(f1), stat(f2))
-354 12 from errno import ELOOP, ENOENT, ENOTDIR
-359 15 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
-361 24 curdir = "."
-362 25 pardir = ".."
-363 26 extsep = "."
-364 27 sep = "/"
-365 28 pathsep = ":"
-366 29 defpath = "/bin:/usr/bin"
-367 30 altsep: str | None = None
-368 31 devnull = "/dev/null"
-373 12 from errno import ELOOP, ENOENT, ENOTDIR
+101 212 def realpath(filename: StrPath, *, strict: bool | AllowMissing = False) -> str:
+106 215 name = fspath(filename)
+107 216 missing = isinstance(strict, AllowMissing)
+108 217 strictly = strict if isinstance(strict, bool) else True
+112 220 rest = name.split("/")
+113 221 rest.reverse()
+114 222 count = len(rest)
+116 223 path = "/" if name.startswith("/") else getcwd()
+125 224 resolved: dict[str, str] = {}
+126 225 pending: set[str] = set()
+127 226 while count > 0:
+129 227 part = rest.pop()
+130 228 if part == "/":
+131 229 link = rest.pop()
+132 230 resolved[link] = path
+133 231 pending.discard(link)
+134 232 continue
+136 233 count -= 1
+137 234 if part == "" or part == ".":
+138 235 continue
+140 236 if part == "..":
+141 237 path = path[: max(1, path.rfind("/"))]
+142 238 continue
+144 239 newpath = path + part if path == "/" else path + "/" + part
+147 240 try:
+149 241 mode = lstat(newpath).st_mode & 0o170000
+154 242 if mode != 0o120000:
+155 243 if strictly and count > 0 and mode != 0o040000:
+157 244 raise path_error(-ENOTDIR, newpath)
+161 245 path = newpath
+162 246 continue
+165 247 if newpath in resolved:
+167 248 path = resolved[newpath]
+170 249 continue
+173 250 if newpath in pending:
+174 252 if strictly:
+176 253 raise path_error(-ELOOP, newpath)
+180 254 path = newpath
+181 255 continue
+185 256 target = readlink(newpath)
+l 148 189
+193 258 if strictly and not (missing and e.errno == ENOENT):
+201 259 raise
+204 260 path = newpath
+205 261 continue
+l 190 206
+207 240 try:
+209 262 if target.startswith("/"):
+210 263 path = "/"
+212 264 pending.add(newpath)
+213 265 rest.append(newpath)
+214 266 rest.append("/")
+215 267 parts = target.split("/")
+216 268 parts.reverse()
+217 269 rest.extend(parts)
+218 270 count += len(parts)
+220 271 return path
+225 313 def exists(path: StrPath | int) -> bool:
+231 315 try:
+232 316 stat(path)
+l 232 233
+234 318 return False
+l 234 236
+237 315 try:
+239 319 return True
+244 331 def isfile(path: StrPath | int) -> bool:
+251 333 try:
+253 334 st = stat(path)
+l 252 256
+257 336 return False
+l 257 259
+260 333 try:
+262 337 return st.st_mode & 0o170000 == 0o100000
+267 340 def isdir(s: StrPath | int) -> bool:
+274 342 try:
+276 343 st = stat(s)
+l 275 279
+280 345 return False
+l 280 282
+283 342 try:
+285 346 return st.st_mode & 0o170000 == 0o040000
+290 356 def islink(path: StrPath) -> bool:
+297 358 try:
+299 359 st = lstat(path)
+l 298 302
+303 361 return False
+l 303 305
+306 358 try:
+308 362 return st.st_mode & 0o170000 == 0o120000
+313 365 def getsize(filename: StrPath | int) -> int:
+318 367 return stat(filename).st_size
+328 395 def samefile(f1: StrPath | int, f2: StrPath | int) -> bool:
+335 401 return samestat(stat(f1), stat(f2))
+343 12 from errno import ELOOP, ENOENT, ENOTDIR
+348 15 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
+350 24 curdir = "."
+351 25 pardir = ".."
+352 26 extsep = "."
+353 27 sep = "/"
+354 28 pathsep = ":"
+355 29 defpath = "/bin:/usr/bin"
+356 30 altsep: str | None = None
+357 31 devnull = "/dev/null"
+362 12 from errno import ELOOP, ENOENT, ENOTDIR
 file os.path.cppm ../../stdlib/os/path.py
 file os.path.impl.cpp ../../stdlib/os/path.py
 41 45 def normcase(s: StrPath) -> str:

@@ -23,8 +23,6 @@ namespace snk::cachelib {
 namespace py = snakehead;
 using py::Int, py::Optional, py::dict, py::str;
 
-constexpr const char* snk_file_ = "cachelib.py";
-
 // (the __repr__ @dataclass generates)
 str Shape::repr_() const
 {
@@ -108,16 +106,6 @@ Int snk_h_cached_square(Int how, Int x, str name)
 Int snk_h_value_square(Int x, str name)
 {
     SNK_LIB_FRAME(Int);
-
-    // L7: cache
-    Int cached_square_1 = cachelib::snk_h_cached_square(3, x, name);  SNK_CHECK(7);
-    return cached_square_1;
-}
-
-// L7: def square(x: int, name: str = "n") -> int:
-SNK_SMALL Int square(Int x, str name)
-{
-    SNK_DEF("square", 7, Int);
 
     // L7: cache
     Int cached_square_1 = cachelib::snk_h_cached_square(3, x, name);  SNK_CHECK(7);
@@ -239,18 +227,6 @@ void snk_h_clear_Zuprivate()
     cachelib::snk_h_hits_Zuprivate = 0;
 
     cachelib::snk_h_misses_Zuprivate = 0;
-}
-
-// L19: def through(x: int) -> int:
-SNK_SMALL Int through(Int x)
-{
-    SNK_DEF("through", 19, Int);  SNK_ROOTS(x, (Int) cached_Zuprivate_1);
-
-    // L20: return _private(x) + square(x)
-    Int cached_Zuprivate_1 = cachelib::snk_h_cached_Zuprivate(2, x);
-            SNK_KEEP(cached_Zuprivate_1); SNK_CHECK_GC(20);
-    Int cached_square_1 = cachelib::snk_h_cached_square(2, x, "n");  SNK_CHECK(20);
-    return cached_Zuprivate_1 + cached_square_1;
 }
 
 // L27: e def area(self, k: int = 1) -> int:

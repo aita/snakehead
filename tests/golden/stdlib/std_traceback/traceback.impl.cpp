@@ -267,69 +267,6 @@ list<str> _format_frames(list<FrameSummary*> frames)
 
 namespace snk::traceback {
 
-// L187: def format_tb(tb: TracebackType | None, limit: int | None = None) -> list[str]:
-// A shorthand for 'format_list(extract_tb(tb, limit))'.
-SNK_SMALL list<str> format_tb(py::Traceback* tb, Optional<Int> limit)
-{
-    SNK_LIB_FRAME(list<str>);
-
-    // L189: return _format_frames(extract_tb(tb, limit))
-    list<FrameSummary*> extract_tb_1 = traceback::extract_tb(tb, limit);  SNK_CHECK(189);
-    list<str> _format_frames_1 = traceback::_format_frames(extract_tb_1);  SNK_CHECK(189);
-    return _format_frames_1;
-}
-
-// L192: def format_list(extracted_list: list[FrameSummary], /) -> list[str]:
-// Format a list of tuples or FrameSummary objects for printing.
-//
-// Given a list of tuples or FrameSummary objects as returned by
-// extract_tb() or extract_stack(), return a list of strings ready
-// for printing.
-//
-// Each string in the resulting list corresponds to the item with the
-// same index in the argument list.  Each string ends in a newline;
-// the strings may contain internal newlines as well, for those items
-// whose source text line is not None.
-//
-// Snakehead: a list of FrameSummary objects, as extract_tb gives.
-SNK_SMALL list<str> format_list(list<FrameSummary*> extracted_list)
-{
-    SNK_LIB_FRAME(list<str>);
-
-    // L206: return _format_frames(extracted_list)
-    list<str> _format_frames_1 = traceback::_format_frames(extracted_list);  SNK_CHECK(206);
-    return _format_frames_1;
-}
-
-// L209: def format_exception_only(exc: BaseException | None, /) -> list[str]:
-// Format the exception part of a traceback.
-//
-// The return value is a list of strings, each ending in a newline.
-//
-// The list contains the exception's message, which is
-// normally a single string; however, for :exc:`SyntaxError` exceptions, it
-// contains several lines that (when printed) display detailed information
-// about where the syntax error occurred. Following the message, the list
-// contains the exception's ``__notes__``.
-//
-// When *show_group* is ``True``, and the exception is an instance of
-// :exc:`BaseExceptionGroup`, the nested exceptions are included as
-// well, recursively, with indentation relative to their nesting depth.
-//
-// Snakehead: an exception, not its class; no show_group, and no SyntaxError details.
-SNK_SMALL list<str> format_exception_only(BaseException* exc)
-{
-    SNK_LIB_FRAME(list<str>);
-
-    // L228: return _exception_only(exc)
-    list<str> _exception_only_1 = traceback::_exception_only(exc);  SNK_CHECK(228);
-    return _exception_only_1;
-}
-
-}  // namespace snk::traceback
-
-namespace snk::traceback {
-
 // L231: def _exception_only(exc: BaseException | None) -> list[str]:
 // TracebackException.format_exception_only: the last line, then the notes, a line each.
 list<str> _exception_only(BaseException* exc)
@@ -439,18 +376,6 @@ list<str> format_exception(BaseException* exc, Optional<Int> limit, bool chain)
         }
     }
     return out_;
-}
-
-// L302: def format_exc(limit: int | None = None, chain: bool = True) -> str:
-// Like print_exc() but return a string.
-SNK_SMALL str format_exc(Optional<Int> limit, bool chain)
-{
-    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), limit, (list<str>) format_exception_1);
-
-    // L304: return "".join(format_exception(sys.exception(), limit=limit, chain=chain))
-    list<str> format_exception_1 = traceback::format_exception(py::handling(), limit, chain);
-            SNK_KEEP(format_exception_1); SNK_DROP(limit); SNK_CHECK(304);
-    return str("").join(format_exception_1);
 }
 
 // ../../stdlib/traceback.py's top, which the initialisation runs.

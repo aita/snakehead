@@ -132,39 +132,6 @@ bytes b64decode(std::variant<bytearray, bytes, str> s,
     return a2b_base64_1;
 }
 
-// L78: def urlsafe_b64encode(s: bytes | bytearray) -> bytes:
-// Encode bytes using the URL- and filesystem-safe Base64 alphabet.
-SNK_SMALL bytes urlsafe_b64encode(std::variant<bytearray, bytes> s)
-{
-    SNK_LIB_FRAME(bytes);  SNK_ROOTS_IN(py::ctx(), (bytes) b64encode_1);
-
-    // L80: return b64encode(s).translate(_urlsafe_encode_translation)
-    bytes b64encode_1 = base64::b64encode(s,
-            std::variant<bytearray, bytes, std::monostate>{std::in_place_index<2>});
-            SNK_KEEP(b64encode_1); SNK_CHECK(80);
-    bytes tmp_1 = b64encode_1.translate(base64::_urlsafe_encode_translation);  SNK_CHECK(80);
-    return tmp_1;
-}
-
-// L83: def urlsafe_b64decode(s: str | bytes | bytearray) -> bytes:
-// Decode bytes using the URL- and filesystem-safe Base64 alphabet.
-SNK_SMALL bytes urlsafe_b64decode(std::variant<bytearray, bytes, str> s)
-{
-    SNK_LIB_FRAME(bytes);
-    SNK_ROOTS_IN(py::ctx(), (bytes) _bytes_from_decode_data_1, (bytes) tmp_1);
-
-    // L85: return b64decode(_bytes_from_decode_data(s).translate(_urlsafe_decode_translation))
-    bytes _bytes_from_decode_data_1 = base64::_bytes_from_decode_data(s);
-            SNK_KEEP(_bytes_from_decode_data_1); SNK_CHECK(85);
-    bytes tmp_1 = _bytes_from_decode_data_1.translate(base64::_urlsafe_decode_translation);
-            SNK_KEEP(tmp_1); SNK_DROP(_bytes_from_decode_data_1); SNK_CHECK(85);
-    bytes b64decode_1 = base64::b64decode(
-            std::variant<bytearray, bytes, str>{std::in_place_index<1>, tmp_1},
-            std::variant<bytearray, bytes, str, std::monostate>{std::in_place_index<3>}, false);
-            SNK_CHECK(85);
-    return b64decode_1;
-}
-
 // L177: def b16encode(s: bytes | bytearray) -> bytes:
 // Encode the bytes-like object s using Base16 and return a bytes object.
 SNK_SMALL bytes b16encode(std::variant<bytearray, bytes> s)

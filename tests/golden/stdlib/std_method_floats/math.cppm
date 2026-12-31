@@ -127,7 +127,19 @@ double log(std::variant<double, Int> x,
 
 // L153: def log2(x: int | float, /) -> float:
 // Return the base 2 logarithm of x.
-SNK_SMALL double log2(std::variant<double, Int> x);
+inline SNK_SMALL double log2(std::variant<double, Int> x)
+{
+    SNK_LIB_FRAME(double);
+
+    if (x.index() == 1) {
+        // L156: return _log_int(x, 1)
+        double _log_int_1 = math::_log_int(*std::get_if<1>(&x), 1);  SNK_CHECK(156);
+        return _log_int_1;
+    }
+    // L157: return _log2(x)
+    double tmp_1 = py::math::log2(*std::get_if<0>(&x));  SNK_CHECK(157);
+    return tmp_1;
+}
 
 // L190: def sin(x: float, /) -> float:
 // Return the sine of x (measured in radians).

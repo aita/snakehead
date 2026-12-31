@@ -1,33 +1,33 @@
 snakehead-sourcemap 1
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
 507 48 def check_signals() -> None:
+516 53 def taken(n: int) -> bytes:
+521 55 return ffi.buffer(lib.sys_data(), n)[:]
+553 91 def decode_name(name: bytes) -> str:
+559 93 if lib.sys_is_windows():
+564 94 return name.decode("utf-8", "surrogatepass")
+568 95 return name.decode("utf-8", "surrogateescape")
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1583 34 def fspath(path: StrPath) -> str:
 1585 42 if isinstance(path, str):
 1586 43 return path
 1588 44 return path.__fspath__()
-1593 53 def taken(n: int) -> bytes:
-1598 55 return ffi.buffer(lib.sys_data(), n)[:]
-1610 58 def _text(code: int) -> str:
-1615 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
-1629 62 def os_error(code: int) -> OSError:
-1633 64 if code <= -65536:
-1635 65 return OSError(0, _text(code), None, -code - 65536)
-1642 66 return OSError(-code, _text(code))
-1649 69 def path_error(code: int, path: str) -> OSError:
-1653 70 if code <= -65536:
-1655 71 return OSError(0, _text(code), path, -code - 65536)
-1662 72 return OSError(-code, _text(code), path)
-1671 81 def encode_path(path: str) -> bytes:
-1675 84 if "\0" in path:
-1678 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
-1686 86 if lib.sys_is_windows():
-1691 87 return path.encode("utf-8", "surrogatepass")
-1695 88 return path.encode("utf-8", "surrogateescape")
-1701 91 def decode_name(name: bytes) -> str:
-1707 93 if lib.sys_is_windows():
-1712 94 return name.decode("utf-8", "surrogatepass")
-1716 95 return name.decode("utf-8", "surrogateescape")
+1596 58 def _text(code: int) -> str:
+1601 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
+1615 62 def os_error(code: int) -> OSError:
+1619 64 if code <= -65536:
+1621 65 return OSError(0, _text(code), None, -code - 65536)
+1628 66 return OSError(-code, _text(code))
+1635 69 def path_error(code: int, path: str) -> OSError:
+1639 70 if code <= -65536:
+1641 71 return OSError(0, _text(code), path, -code - 65536)
+1648 72 return OSError(-code, _text(code), path)
+1657 81 def encode_path(path: str) -> bytes:
+1661 84 if "\0" in path:
+1664 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
+1672 86 if lib.sys_is_windows():
+1677 87 return path.encode("utf-8", "surrogatepass")
+1681 88 return path.encode("utf-8", "surrogateescape")
 file io.cppm ../../stdlib/io.py
 506 55 class UnsupportedOperation(OSError):
 519 91 class IOBase:
@@ -1784,6 +1784,8 @@ file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 2101 237 environ = Environ()
 2107 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
 file ntpath.cppm ../../stdlib/ntpath.py
+478 155 def dirname(p: StrPath) -> str:
+482 157 return split(p)[0]
 file ntpath.impl.cpp ../../stdlib/ntpath.py
 1584 51 def join(path: StrPath, *paths: StrPath) -> str:
 1591 53 drive, root, tail = splitroot(path)
@@ -1833,25 +1835,25 @@ file ntpath.impl.cpp ../../stdlib/ntpath.py
 1672 127 while i > 0 and tail[i - 1] not in "\\/":
 1673 128 i -= 1
 1675 129 return drive + root + tail[:i].rstrip("\\/"), tail[i:]
-1680 155 def dirname(p: StrPath) -> str:
-1684 157 return split(p)[0]
-1688 12 from errno import ENOENT
-1696 15 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
-1698 27 curdir = "."
-1699 28 pardir = ".."
-1700 29 extsep = "."
-1701 30 sep = "\\"
-1702 31 pathsep = ";"
-1703 32 defpath = ".;C:\\bin"
-1704 33 altsep: str | None = "/"
-1705 34 devnull = "nul"
-1710 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
-1711 170 + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}" for c in "123456789\xb9\xb2\xb3"])
-1718 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
-1719 170 + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}" for c in "123456789\xb9\xb2\xb3"])
-1726 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
-1731 12 from errno import ENOENT
+1679 12 from errno import ENOENT
+1687 15 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
+1689 27 curdir = "."
+1690 28 pardir = ".."
+1691 29 extsep = "."
+1692 30 sep = "\\"
+1693 31 pathsep = ";"
+1694 32 defpath = ".;C:\\bin"
+1695 33 altsep: str | None = "/"
+1696 34 devnull = "nul"
+1701 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
+1702 170 + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}" for c in "123456789\xb9\xb2\xb3"])
+1709 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
+1710 170 + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}" for c in "123456789\xb9\xb2\xb3"])
+1717 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
+1722 12 from errno import ENOENT
 file posixpath.cppm ../../stdlib/posixpath.py
+60 114 def dirname(p: StrPath) -> str:
+65 116 return split(p)[0]
 file posixpath.impl.cpp ../../stdlib/posixpath.py
 40 44 def join(a: StrPath, *p: StrPath) -> str:
 44 49 path = fspath(a)
@@ -1870,19 +1872,17 @@ file posixpath.impl.cpp ../../stdlib/posixpath.py
 73 67 if head and head != "/" * len(head):
 76 68 head = head.rstrip("/")
 79 69 return head, name[i:]
-84 114 def dirname(p: StrPath) -> str:
-89 116 return split(p)[0]
-94 12 from errno import ELOOP, ENOENT, ENOTDIR
-99 15 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
-101 24 curdir = "."
-102 25 pardir = ".."
-103 26 extsep = "."
-104 27 sep = "/"
-105 28 pathsep = ":"
-106 29 defpath = "/bin:/usr/bin"
-107 30 altsep: str | None = None
-108 31 devnull = "/dev/null"
-113 12 from errno import ELOOP, ENOENT, ENOTDIR
+83 12 from errno import ELOOP, ENOENT, ENOTDIR
+88 15 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
+90 24 curdir = "."
+91 25 pardir = ".."
+92 26 extsep = "."
+93 27 sep = "/"
+94 28 pathsep = ":"
+95 29 defpath = "/bin:/usr/bin"
+96 30 altsep: str | None = None
+97 31 devnull = "/dev/null"
+102 12 from errno import ELOOP, ENOENT, ENOTDIR
 file os.path.cppm ../../stdlib/os/path.py
 file os.path.impl.cpp ../../stdlib/os/path.py
 43 55 def join(a: StrPath, *p: StrPath) -> str:

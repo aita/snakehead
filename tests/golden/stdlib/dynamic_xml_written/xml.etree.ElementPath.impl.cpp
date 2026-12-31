@@ -3219,30 +3219,6 @@ Any iterfind(Any elem, Any path, Any namespaces)
     return result;
 }
 
-// L444: def find(elem, path, namespaces=None):
-SNK_SMALL Any find(Any elem, Any path, Any namespaces)
-{
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), elem, path, namespaces, (Any) iterfind_1);
-
-    // L445: return next(iterfind(elem, path, namespaces), None)
-    Any iterfind_1 = ElementPath::iterfind(elem, path, namespaces);
-            SNK_KEEP(iterfind_1); SNK_CHECK(445);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(42), "", {iterfind_1, Any()});  SNK_CHECK(445);
-    return tmp_1;
-}
-
-// L450: def findall(elem, path, namespaces=None):
-SNK_SMALL Any findall(Any elem, Any path, Any namespaces)
-{
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), elem, path, namespaces, (Any) iterfind_1);
-
-    // L451: return list(iterfind(elem, path, namespaces))
-    Any iterfind_1 = ElementPath::iterfind(elem, path, namespaces);
-            SNK_KEEP(iterfind_1); SNK_CHECK(451);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {iterfind_1});  SNK_CHECK(451);
-    return tmp_1;
-}
-
 // L456: def findtext(elem, path, default=None, namespaces=None):
 Any findtext(Any elem, Any path, Any default_, Any namespaces)
 {

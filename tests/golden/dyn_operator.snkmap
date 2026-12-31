@@ -32,13 +32,13 @@ file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 36 12 return abs(x)
 41 69 def len_(obj, /):
 46 70 return len(obj)
-57 160 def sum_(iterable, /, start=0):
-62 161 return sum(iterable, start)
+51 73 def max_(*args, **kwds):
+60 74 return max(*args, **kwds)
+66 77 def min_(*args, **kwds):
+75 78 return min(*args, **kwds)
+81 160 def sum_(iterable, /, start=0):
+86 161 return sum(iterable, start)
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
-27 73 def max_(*args, **kwds):
-36 74 return max(*args, **kwds)
-42 77 def min_(*args, **kwds):
-51 78 return min(*args, **kwds)
 file _dyn_operator.cppm ../../stdlib/_dyn_operator.py
 39 292 class itemgetter:
 63 317 class attrgetter:

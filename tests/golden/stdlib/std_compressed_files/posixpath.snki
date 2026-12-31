@@ -23,4 +23,4 @@ def getsize(filename: PathLike | int | str) -> int: may raise Exception, IndexEr
 def samestat(s1: stat_result, s2: stat_result) -> bool: noalloc
 def samefile(f1: PathLike | int | str, f2: PathLike | int | str) -> bool: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate; escapes f1, f2
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate
-cpp-interface c76dd30f6f8c44d16cca7e1fd5bbaf58
+cpp-interface 36b56a6e4258f95a4ef792fe7cff197d

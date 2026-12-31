@@ -114,17 +114,6 @@ bytes b2a_hex(bytes data, str sep, Int bytes_per_sep)
     return bytes::of_view(out_);
 }
 
-// L92: def hexlify(data: bytes, sep: str = "", bytes_per_sep: int = 1) -> bytes:
-// Hexadecimal representation of binary data.
-SNK_SMALL bytes hexlify(bytes data, str sep, Int bytes_per_sep)
-{
-    SNK_LIB_FRAME(bytes);
-
-    // L94: return b2a_hex(data, sep, bytes_per_sep)
-    bytes b2a_hex_1 = binascii::b2a_hex(data, sep, bytes_per_sep);  SNK_CHECK(94);
-    return b2a_hex_1;
-}
-
 }  // namespace snk::binascii
 
 namespace snk::binascii {

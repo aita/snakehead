@@ -605,7 +605,17 @@ export namespace snk::_zstd {
 FrameInfo* get_frame_info(bytes frame_buffer);
 
 // L200: def get_frame_size(frame_buffer: bytes) -> int:
-SNK_SMALL Int get_frame_size(bytes frame_buffer);
+inline SNK_SMALL Int get_frame_size(bytes frame_buffer)
+{
+    SNK_LIB_FRAME(Int);
+
+    Any reply = py::dyn::unbound();  SNK_ROOTS_IN(py::ctx(), reply);
+    reply = py::zstd::frame_size(frame_buffer);  SNK_KEEP(reply);
+    _zstd::snk_u_Zuraise(reply);  SNK_CHECK(208);
+    // L209: return _left(reply)
+    Int tmp_1 = py::zstd::left(reply);  SNK_CHECK(209);
+    return tmp_1;
+}
 
 }  // namespace snk::_zstd
 

@@ -6497,23 +6497,6 @@ Any tostring(Any element, Any encoding, Any method, Any xml_declaration, Any def
     return tmp_2;
 }
 
-// L1189: def tostringlist(element, encoding=None, method=None, *, xml_declaration=None,
-//         default_namespace=None, short_empty_elements=True):
-SNK_SMALL Any tostringlist(Any element, Any encoding, Any method, Any xml_declaration,
-        Any default_namespace, Any short_empty_elements)
-{
-    SNK_LIB_FRAME(Any);
-    SNK_ROOTS_IN(py::ctx(), element, encoding, method, xml_declaration, default_namespace,
-            short_empty_elements);
-
-    // L1192: return [tostring(element, encoding, method, xml_declaration=xml_declaration,
-    //                         default_namespace=default_namespace,
-    //         short_empty_elements=short_empty_elements)]
-    Any tostring_1 = ::snk::xml::etree::ElementTree::tostring(element, encoding, method,
-            xml_declaration, default_namespace, short_empty_elements);  SNK_CHECK(1192);
-    return py::box(list<Any>{tostring_1});
-}
-
 // L1196: def dump(elem):
 void dump(Any elem)
 {
@@ -6875,17 +6858,6 @@ Any XMLID(Any text, Any parser)
     }
             SNK_CHECK(1402);
     return py::box(std::pair<Any, Any>{tree, ids});
-}
-
-// L1408: def fromstring(text, parser=None):
-// Parse XML document from string constant.  The same as XML().
-SNK_SMALL Any fromstring(Any text, Any parser)
-{
-    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), text, parser);
-
-    // L1410: return XML(text, parser)
-    Any XML_1 = ::snk::xml::etree::ElementTree::XML(text, parser);  SNK_CHECK(1410);
-    return XML_1;
 }
 
 // L1413: def fromstringlist(sequence, parser=None):

@@ -3356,6 +3356,8 @@ file _dyn_re.cppm ../../stdlib/_dyn_re.py
 192 231 class Pattern:
 262 215 def _each_str(of, string, found: Iterator[re.Match[str]]):
 290 223 def _each_bytes(of, string, found: Iterator[re.Match[bytes]]):
+342 442 def finditer(pattern, string, flags: int = 0):
+349 447 return compile(pattern, flags).finditer(string)
 file _dyn_re.impl.cpp ../../stdlib/_dyn_re.py
 40 51 def __init__(self, mapping):
 42 52 self._snk_d = mapping
@@ -3593,107 +3595,105 @@ file _dyn_re.impl.cpp ../../stdlib/_dyn_re.py
 1780 375 if not bits & 128:   # (DEBUG)
 1783 376 _known[key] = p
 1786 377 return p
-1794 442 def finditer(pattern, string, flags: int = 0):
-1801 447 return compile(pattern, flags).finditer(string)
-1807 12 import re
-1812 0 
-1823 15 _END = 9223372036854775807
-1826 267 def match(self, string, pos=0, endpos=_END):
-1828 273 def fullmatch(self, string, pos=0, endpos=_END):
-1830 279 def search(self, string, pos=0, endpos=_END):
-1832 287 def finditer(self, string, pos=0, endpos=_END):
-1834 295 def findall(self, string, pos=0, endpos=_END):
-1836 356 _MAXCACHE = 512
-1838 357 _known = {}
-1844 12 import re
-g 1942
-1943 12 import re
-g 1945
-1946 12 import re
-g 1948
-1949 12 import re
-g 1951
-1952 12 import re
-g 1954
-1955 12 import re
-g 1957
-1958 12 import re
-g 1960
-1961 12 import re
-g 1963
-1964 12 import re
-g 1966
-1967 12 import re
-g 1969
-1970 12 import re
-g 1972
-1973 12 import re
-g 1975
-1976 12 import re
-g 1978
-1979 12 import re
-g 1982
-1983 12 import re
-g 1985
-1986 12 import re
-g 1988
-1989 12 import re
-g 1991
-1992 12 import re
-g 2035
-2036 12 import re
+1790 12 import re
+1795 0 
+1806 15 _END = 9223372036854775807
+1809 267 def match(self, string, pos=0, endpos=_END):
+1811 273 def fullmatch(self, string, pos=0, endpos=_END):
+1813 279 def search(self, string, pos=0, endpos=_END):
+1815 287 def finditer(self, string, pos=0, endpos=_END):
+1817 295 def findall(self, string, pos=0, endpos=_END):
+1819 356 _MAXCACHE = 512
+1821 357 _known = {}
+1827 12 import re
+g 1925
+1926 12 import re
+g 1928
+1929 12 import re
+g 1931
+1932 12 import re
+g 1934
+1935 12 import re
+g 1937
+1938 12 import re
+g 1940
+1941 12 import re
+g 1943
+1944 12 import re
+g 1946
+1947 12 import re
+g 1949
+1950 12 import re
+g 1952
+1953 12 import re
+g 1955
+1956 12 import re
+g 1958
+1959 12 import re
+g 1961
+1962 12 import re
+g 1965
+1966 12 import re
+g 1968
+1969 12 import re
+g 1971
+1972 12 import re
+g 1974
+1975 12 import re
+g 2018
+2019 12 import re
+g 2024
+2025 12 import re
+g 2027
+2028 12 import re
+g 2030
+2031 12 import re
+g 2034
+2035 12 import re
+g 2037
+2038 12 import re
 g 2041
 2042 12 import re
-g 2044
-2045 12 import re
-g 2047
-2048 12 import re
-g 2051
-2052 12 import re
-g 2054
-2055 12 import re
-g 2058
-2059 12 import re
-g 2062
-2063 12 import re
-g 2066
-2067 12 import re
-g 2070
-2071 12 import re
-g 2074
-2075 12 import re
-g 2077
-2078 12 import re
+g 2045
+2046 12 import re
+g 2049
+2050 12 import re
+g 2053
+2054 12 import re
+g 2057
+2058 12 import re
+g 2060
+2061 12 import re
+g 2137
+2138 12 import re
+g 2142
+2143 12 import re
+g 2145
+2146 12 import re
+g 2149
+2150 12 import re
 g 2154
 2155 12 import re
-g 2159
-2160 12 import re
-g 2162
-2163 12 import re
+g 2160
+2161 12 import re
 g 2166
 2167 12 import re
-g 2171
-2172 12 import re
-g 2177
-2178 12 import re
-g 2183
-2184 12 import re
-g 2189
-2190 12 import re
-g 2195
-2196 12 import re
-g 2201
-2202 12 import re
-g 2205
-2206 12 import re
-g 2209
-2210 12 import re
-g 2213
-2214 12 import re
-g 2216
-2217 12 import re
-g 2219
-2220 12 import re
+g 2172
+2173 12 import re
+g 2178
+2179 12 import re
+g 2184
+2185 12 import re
+g 2188
+2189 12 import re
+g 2192
+2193 12 import re
+g 2196
+2197 12 import re
+g 2199
+2200 12 import re
+g 2202
+2203 12 import re
 file dynamic_groupindex.cppm dynamic_groupindex.py
 46 14 print(attempt(store), attempt(drop), attempt(lambda: g['q']), attempt(lambda: g.pop('a')), attempt(lambda: g.clear()), attempt(lambda: hash(g)))
 file dynamic_groupindex.impl.cpp dynamic_groupindex.py

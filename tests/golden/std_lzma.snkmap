@@ -1,29 +1,29 @@
 snakehead-sourcemap 1
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
 507 48 def check_signals() -> None:
+516 53 def taken(n: int) -> bytes:
+521 55 return ffi.buffer(lib.sys_data(), n)[:]
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1583 34 def fspath(path: StrPath) -> str:
 1585 42 if isinstance(path, str):
 1586 43 return path
 1588 44 return path.__fspath__()
-1593 53 def taken(n: int) -> bytes:
-1598 55 return ffi.buffer(lib.sys_data(), n)[:]
-1610 58 def _text(code: int) -> str:
-1615 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
-1629 62 def os_error(code: int) -> OSError:
-1633 64 if code <= -65536:
-1635 65 return OSError(0, _text(code), None, -code - 65536)
-1642 66 return OSError(-code, _text(code))
-1649 69 def path_error(code: int, path: str) -> OSError:
-1653 70 if code <= -65536:
-1655 71 return OSError(0, _text(code), path, -code - 65536)
-1662 72 return OSError(-code, _text(code), path)
-1671 81 def encode_path(path: str) -> bytes:
-1675 84 if "\0" in path:
-1678 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
-1686 86 if lib.sys_is_windows():
-1691 87 return path.encode("utf-8", "surrogatepass")
-1695 88 return path.encode("utf-8", "surrogateescape")
+1596 58 def _text(code: int) -> str:
+1601 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
+1615 62 def os_error(code: int) -> OSError:
+1619 64 if code <= -65536:
+1621 65 return OSError(0, _text(code), None, -code - 65536)
+1628 66 return OSError(-code, _text(code))
+1635 69 def path_error(code: int, path: str) -> OSError:
+1639 70 if code <= -65536:
+1641 71 return OSError(0, _text(code), path, -code - 65536)
+1648 72 return OSError(-code, _text(code), path)
+1657 81 def encode_path(path: str) -> bytes:
+1661 84 if "\0" in path:
+1664 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
+1672 86 if lib.sys_is_windows():
+1677 87 return path.encode("utf-8", "surrogatepass")
+1681 88 return path.encode("utf-8", "surrogateescape")
 file io.cppm ../../stdlib/io.py
 508 55 class UnsupportedOperation(OSError):
 521 91 class IOBase:
@@ -1663,6 +1663,8 @@ file _lzma.cppm ../../stdlib/_lzma.py
 88 75 class LZMAError(Exception):
 123 213 class LZMACompressor:
 162 284 class LZMADecompressor:
+274 408 def is_check_supported(check_id: int, /) -> bool:
+279 413 return _is_check_supported(_c_int(check_id))
 file _lzma.impl.cpp ../../stdlib/_lzma.py
 53 242 def __init__(self, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
 57 244 format = _c_int(format)
@@ -1829,23 +1831,21 @@ l 776 782
 807 403 if not data:
 808 404 break
 812 405 return b"".join(results)
-819 408 def is_check_supported(check_id: int, /) -> bool:
-824 413 return _is_check_supported(_c_int(check_id))
-829 0 
-838 164 _LZMA_OPTIONS = ("preset", "dict_size", "lc", "lp", "pb", "mode", "nice_len", "mf", "depth")
-843 165 _DELTA_OPTIONS = ("dist",)
-844 166 _BCJ_OPTIONS = ("start_offset",)
-846 167 _WRONG = 1 << 9
-848 242 def __init__(self, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
-850 305 def __init__(self, format: int = FORMAT_AUTO, memlimit: int | None = None,
-853 368 def compress(data: bytes, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
-855 381 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
-860 0 
-g 938
-g 952
-g 956
-g 1011
-g 1023
+816 0 
+825 164 _LZMA_OPTIONS = ("preset", "dict_size", "lc", "lp", "pb", "mode", "nice_len", "mf", "depth")
+830 165 _DELTA_OPTIONS = ("dist",)
+831 166 _BCJ_OPTIONS = ("start_offset",)
+833 167 _WRONG = 1 << 9
+835 242 def __init__(self, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
+837 305 def __init__(self, format: int = FORMAT_AUTO, memlimit: int | None = None,
+840 368 def compress(data: bytes, format: int = FORMAT_XZ, check: int = -1, preset: int | None = None,
+842 381 def decompress(data: bytes, format: int = FORMAT_AUTO, memlimit: int | None = None,
+847 0 
+g 925
+g 939
+g 943
+g 998
+g 1010
 file compression.cppm ../../stdlib/compression/__init__.py
 file compression.impl.cpp ../../stdlib/compression/__init__.py
 file compression._streams.cppm ../../stdlib/compression/_streams.py
@@ -2281,20 +2281,24 @@ g 512
 file math.cppm ../../stdlib/math.py
 63 54 def sqrt(x: float, /) -> float:
 76 66 def exp(x: float, /) -> float:
-133 190 def sin(x: float, /) -> float:
-146 196 def cos(x: float, /) -> float:
-161 217 def acos(x: float, /) -> float:
-177 371 def lgamma(x: float, /) -> float:
-206 399 def floor(x: int | float, /) -> int:
-210 404 if isinstance(x, int):
-211 405 return x
-214 406 return _floor(x)
-222 413 def ceil(x: int | float, /) -> int:
-226 418 if isinstance(x, int):
-227 419 return x
-230 420 return _ceil(x)
-236 438 def fabs(x: float, /) -> float:
-243 564 def isfinite(x: float, /) -> bool:
+129 153 def log2(x: int | float, /) -> float:
+133 155 if isinstance(x, int):
+135 156 return _log_int(x, 1)
+139 157 return _log2(x)
+145 190 def sin(x: float, /) -> float:
+158 196 def cos(x: float, /) -> float:
+173 217 def acos(x: float, /) -> float:
+189 371 def lgamma(x: float, /) -> float:
+218 399 def floor(x: int | float, /) -> int:
+222 404 if isinstance(x, int):
+223 405 return x
+226 406 return _floor(x)
+234 413 def ceil(x: int | float, /) -> int:
+238 418 if isinstance(x, int):
+239 419 return x
+242 420 return _ceil(x)
+248 438 def fabs(x: float, /) -> float:
+255 564 def isfinite(x: float, /) -> bool:
 file math.impl.cpp ../../stdlib/math.py
 50 87 def _log(x: float, /) -> float: ...
 62 90 def _ln(x: int | float) -> float:
@@ -2319,17 +2323,13 @@ file math.impl.cpp ../../stdlib/math.py
 171 144 if base is None:
 173 145 return _ln(x)
 177 146 return _ln(x) / _ln(base)
-186 153 def log2(x: int | float, /) -> float:
-190 155 if isinstance(x, int):
-192 156 return _log_int(x, 1)
-196 157 return _log2(x)
-205 380 def _floor(x: float, /) -> int: ...
-215 384 def _ceil(x: float, /) -> int: ...
-230 726 def _bit_length(n: int) -> int:
-232 728 return n.bit_length()
-240 46 inf: Final = float("inf")
-248 47 nan: Final = float("nan")
-254 46 inf: Final = float("inf")
+189 380 def _floor(x: float, /) -> int: ...
+199 384 def _ceil(x: float, /) -> int: ...
+214 726 def _bit_length(n: int) -> int:
+216 728 return n.bit_length()
+224 46 inf: Final = float("inf")
+232 47 nan: Final = float("nan")
+238 46 inf: Final = float("inf")
 file random.cppm ../../stdlib/random.py
 87 103 class Random:
 184 607 class _Shared(Random):

@@ -75,33 +75,33 @@ file errno_.impl.cpp ../../stdlib/errno.py
 1897 21 EPERM = lib.sys_errno(0)
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
 507 48 def check_signals() -> None:
+516 53 def taken(n: int) -> bytes:
+521 55 return ffi.buffer(lib.sys_data(), n)[:]
+553 91 def decode_name(name: bytes) -> str:
+559 93 if lib.sys_is_windows():
+564 94 return name.decode("utf-8", "surrogatepass")
+568 95 return name.decode("utf-8", "surrogateescape")
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1583 34 def fspath(path: StrPath) -> str:
 1585 42 if isinstance(path, str):
 1586 43 return path
 1588 44 return path.__fspath__()
-1593 53 def taken(n: int) -> bytes:
-1598 55 return ffi.buffer(lib.sys_data(), n)[:]
-1610 58 def _text(code: int) -> str:
-1615 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
-1629 62 def os_error(code: int) -> OSError:
-1633 64 if code <= -65536:
-1635 65 return OSError(0, _text(code), None, -code - 65536)
-1642 66 return OSError(-code, _text(code))
-1649 69 def path_error(code: int, path: str) -> OSError:
-1653 70 if code <= -65536:
-1655 71 return OSError(0, _text(code), path, -code - 65536)
-1662 72 return OSError(-code, _text(code), path)
-1671 81 def encode_path(path: str) -> bytes:
-1675 84 if "\0" in path:
-1678 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
-1686 86 if lib.sys_is_windows():
-1691 87 return path.encode("utf-8", "surrogatepass")
-1695 88 return path.encode("utf-8", "surrogateescape")
-1701 91 def decode_name(name: bytes) -> str:
-1707 93 if lib.sys_is_windows():
-1712 94 return name.decode("utf-8", "surrogatepass")
-1716 95 return name.decode("utf-8", "surrogateescape")
+1596 58 def _text(code: int) -> str:
+1601 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
+1615 62 def os_error(code: int) -> OSError:
+1619 64 if code <= -65536:
+1621 65 return OSError(0, _text(code), None, -code - 65536)
+1628 66 return OSError(-code, _text(code))
+1635 69 def path_error(code: int, path: str) -> OSError:
+1639 70 if code <= -65536:
+1641 71 return OSError(0, _text(code), path, -code - 65536)
+1648 72 return OSError(-code, _text(code), path)
+1657 81 def encode_path(path: str) -> bytes:
+1661 84 if "\0" in path:
+1664 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
+1672 86 if lib.sys_is_windows():
+1677 87 return path.encode("utf-8", "surrogatepass")
+1681 88 return path.encode("utf-8", "surrogateescape")
 file snakehead_osbase.cppm ../../stdlib/snakehead_osbase.py
 465 22 class AllowMissing:
 480 40 class stat_result:
@@ -259,6 +259,13 @@ g 1585
 2183 237 environ = Environ()
 2189 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
 file ntpath.cppm ../../stdlib/ntpath.py
+490 82 def splitdrive(p: StrPath) -> tuple[str, str]:
+495 85 drive, root, tail = splitroot(p)
+497 86 return drive, root + tail
+522 150 def basename(p: StrPath) -> str:
+526 152 return split(p)[1]
+531 155 def dirname(p: StrPath) -> str:
+535 157 return split(p)[0]
 file ntpath.impl.cpp ../../stdlib/ntpath.py
 1589 37 def normcase(s: StrPath) -> str:
 1593 41 return fspath(s).replace("/", "\\").lower()
@@ -288,233 +295,226 @@ file ntpath.impl.cpp ../../stdlib/ntpath.py
 1642 77 if tail and not root and drive and drive[-1] not in ":\\/":
 1644 78 return drive + "\\" + tail
 1646 79 return drive + root + tail
-1652 82 def splitdrive(p: StrPath) -> tuple[str, str]:
-1656 85 drive, root, tail = splitroot(p)
-1658 86 return drive, root + tail
-1665 89 def splitroot(p: StrPath) -> tuple[str, str, str]:
-1667 93 name = fspath(p)
-1669 94 norm = name.replace("/", "\\")
-1670 95 if norm.startswith("\\"):
-1671 96 if norm.startswith("\\\\"):
-1672 99 start = 8 if norm[:8].upper() == "\\\\?\\UNC\\" else 2
-1674 100 index = norm.find("\\", start)
-1675 101 if index == -1:
-1676 102 return name, "", ""
-1678 103 index2 = norm.find("\\", index + 1)
-1679 104 if index2 == -1:
-1680 105 return name, "", ""
-1682 106 return name[:index2], name[index2 : index2 + 1], name[index2 + 1 :]
-1685 108 return "", name[:1], name[1:]
-1687 109 if norm[1:2] == ":":
-1688 110 if norm[2:3] == "\\":
-1689 112 return name[:2], name[2:3], name[3:]
-1691 114 return name[:2], "", name[2:]
-1693 116 return "", "", name
-1701 119 def split(p: StrPath) -> tuple[str, str]:
-1705 124 drive, root, tail = splitroot(p)
-1707 126 i = len(tail)
-1708 127 while i > 0 and tail[i - 1] not in "\\/":
-1709 128 i -= 1
-1711 129 return drive + root + tail[:i].rstrip("\\/"), tail[i:]
-1719 132 def splitext(p: StrPath) -> tuple[str, str]:
-1723 137 name = fspath(p)
-1724 138 start = max(name.rfind("/"), name.rfind("\\")) + 1
-1725 139 dot = name.rfind(".")
-1726 140 if dot >= start:
-1727 142 i = start
-1728 143 while i < dot:
-1731 144 if name[i] != ".":
-1734 145 return name[:dot], name[dot:]
-1736 146 i += 1
-1739 147 return name, ""
-1744 150 def basename(p: StrPath) -> str:
-1748 152 return split(p)[1]
-1753 155 def dirname(p: StrPath) -> str:
-1757 157 return split(p)[0]
-1763 160 def ismount(path: StrPath) -> bool:
-1768 163 drive, root, rest = splitroot(abspath(path))
-1773 164 if drive and drive[0] in "\\/":
-1774 165 return not rest
-1776 166 return root != "" and not rest
-1781 173 def isreserved(path: StrPath) -> bool:
-1787 177 return any(_isreservedname(name) for name in splitroot(path)[2].replace("/", "\\").split("\\"))
-1808 180 def _isreservedname(name: str) -> bool:
-1812 183 if name.endswith((".", " ")):
-1813 184 return name not in (".", "..")
-1815 188 for c in name:
-1818 189 if c < " " or c in '"*:<>?|/\\':
-1819 190 return True
-1824 194 return name.partition(".")[0].rstrip(" ").upper() in _reserved_names
-1830 197 def _profile() -> str:
-1834 199 profile = environ.get("USERPROFILE")
-1836 200 if profile is not None:
-1837 201 return profile
-1839 202 home = environ.get("HOMEPATH")
-1841 203 if home is None:
-1842 204 return ""
-1844 205 drive = environ.get("HOMEDRIVE")
-1846 206 return join("" if drive is None else drive, home)
-1860 209 def expanduser(path: StrPath) -> str:
-1862 213 name = fspath(path)
-1863 214 if not name.startswith("~"):
-1864 215 return name
-1866 216 i = 1
-1867 217 while i < len(name) and name[i] not in "\\/":
-1868 218 i += 1
-1871 219 profile = _profile()
-1872 220 if not profile:
-1873 221 return name
-1875 222 if i != 1:
-1876 223 user = name[1:i]
-1877 224 current = environ.get("USERNAME")
-1879 225 if user != current:
-1880 229 if current is None or current != basename(profile):
-1883 230 return name
-1885 231 profile = join(dirname(profile), user)
-1895 232 return profile + name[i:]
-1903 235 def _is_word(c: str) -> bool:
-1905 236 return c.isascii() and (c.isalnum() or c in "_-")
-1916 239 def expandvars(path: StrPath) -> str:
-1918 243 name = fspath(path)
-1920 244 if "$" not in name and "%" not in name:
-1921 245 return name
-1923 246 parts: list[str] = []
-1924 247 i = 0
-1925 248 n = len(name)
-1926 249 while i < n:
-1927 250 c = name[i]
-1928 251 end = i + 1
-1929 252 variable = ""
-1931 253 if c == "'":   # no expansion within single quotes
-1932 254 close = name.find("'", i + 1)
-1933 255 end = n if close < 0 else close + 1
-1934 256 elif c == "%":   # variable or '%'
-1935 257 if name[i + 1 : i + 2] == "%":
-1936 258 parts.append(c)
-1937 259 i += 2
-1938 260 continue
-1940 261 close = name.find("%", i + 1)
-1941 262 if close < 0:
-1942 263 parts.append(name[i:])
-1943 264 break
-1945 265 variable = name[i + 1 : close]
-1946 266 end = close + 1
-1947 267 elif c == "$":   # variable or '$$'
-1948 268 if name[i + 1 : i + 2] == "$":
-1949 269 parts.append(c)
-1950 270 i += 2
-1951 271 continue
-1953 272 if name[i + 1 : i + 2] == "{":
-1954 273 close = name.find("}", i + 2)
-1955 274 if close < 0:
-1956 275 parts.append(name[i:])
-1957 276 break
-1959 277 variable = name[i + 2 : close]
-1960 278 end = close + 1
-1962 280 while end < n and _is_word(name[end]):
-1963 281 end += 1
-1965 282 variable = name[i + 1 : end]
-1968 283 value = environ.get(variable) if variable else None
-1971 284 parts.append(name[i:end] if value is None else value)
-1972 285 i = end
-1975 286 return "".join(parts)
-1980 289 def normpath(path: StrPath) -> str:
-1986 291 drive, root, tail = splitroot(fspath(path).replace("/", "\\"))
-1991 292 prefix = drive + root
-1992 293 kept: list[str] = []
-2003 294 for part in tail.split("\\"):
-2005 295 if not part or part == ".":
-2006 296 continue
-2008 297 if part == "..":
-2009 298 if kept and kept[-1] != "..":
-2010 299 kept.pop()
-2011 300 continue
-2013 301 if root:
-2014 302 continue
-2017 303 kept.append(part)
-2020 305 if not prefix and not kept:
-2021 306 kept.append(".")
-2023 307 return prefix + "\\".join(kept)
-2028 310 def abspath(path: StrPath) -> str:
-2032 312 name = fspath(path)
-2033 313 if not isabs(name):
-2037 314 name = join(getcwd(), name)
-2048 315 return normpath(name)
-2057 318 def realpath(path: StrPath, *, strict: bool | AllowMissing = False) -> str:
-2064 321 whole = abspath(path)
-2065 322 if not on_windows:
-2066 323 return whole
-2068 324 if normcase(path) == "nul":
-2069 325 return "\\\\.\\NUL"
-2071 326 missing = isinstance(strict, AllowMissing)
-2072 327 strictly = strict if isinstance(strict, bool) else True
-2073 328 if "\0" in whole:
-2074 329 if strictly:
-2076 330 raise OSError("embedded null character in path")
-2079 331 return whole
-2083 332 n = lib.sys_final_path(encode_path(whole))
-2089 333 if n >= 0:
-2091 334 return decode_name(taken(n))
-2095 335 if strictly:
-2096 336 e = path_error(n, whole)
-2099 337 if not (missing and e.errno == ENOENT):
-2106 338 raise e
-2110 340 head, tail = split(whole)
-2114 341 if not tail:
-2115 342 return whole
-2119 343 return join(realpath(head, strict=strict), tail)
-2132 346 def relpath(path: StrPath, start: StrPath | None = None) -> str:
-2137 348 name = fspath(path)
-2138 349 if not name:
-2140 350 raise ValueError("no path specified")
-2145 351 begin = "." if start is None else fspath(start)
-2150 352 start_drive, start_root, start_tail = splitroot(abspath(begin))
-2158 353 path_drive, path_root, path_tail = splitroot(abspath(name))
-2165 354 if normcase(start_drive) != normcase(path_drive):
-2172 355 raise ValueError(f"path is on mount {path_drive!r}, start on mount {start_drive!r}")
-2177 356 start_parts = start_tail.split("\\") if start_tail else []
-2186 357 path_parts = path_tail.split("\\") if path_tail else []
-2194 359 i = 0
-2195 360 while i < len(start_parts) and i < len(path_parts) and normcase(start_parts[i]) == normcase(path_parts[i]):
-2200 361 i += 1
-2203 362 parts = [".."] * (len(start_parts) - i) + path_parts[i:]
-2208 363 return "\\".join(parts) if parts else "."
-2213 366 def commonpath(paths: Iterable[str]) -> str:
-2218 368 names = list(paths)
-2230 369 if not names:
-2232 370 raise ValueError("commonpath() arg is an empty iterable")
-2236 371 drive, root, tail = splitroot(names[0].replace("/", "\\"))
-2240 372 common = [c for c in tail.split("\\") if c and c != "."]
-2249 373 for path in names[1:]:
-2253 374 d, r, t = splitroot(path.replace("/", "\\"))
-2257 375 if d.lower() != drive.lower():
-2259 376 raise ValueError("Paths don't have the same drive")
-2262 377 if r != root:
-2263 378 if drive:
-2265 379 raise ValueError("Can't mix absolute and relative paths")
-2269 380 raise ValueError("Can't mix rooted and not-rooted paths")
-2272 381 parts = [c for c in t.split("\\") if c and c != "."]
-2281 382 i = 0
-2282 383 while i < len(common) and i < len(parts) and common[i].lower() == parts[i].lower():
-2284 384 i += 1
-2287 385 common = common[:i]
-2290 386 return drive + root + "\\".join(common)
-2294 12 from errno import ENOENT
-2302 15 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
-2304 27 curdir = "."
-2305 28 pardir = ".."
-2306 29 extsep = "."
-2307 30 sep = "\\"
-2308 31 pathsep = ";"
-2309 32 defpath = ".;C:\\bin"
-2310 33 altsep: str | None = "/"
-2311 34 devnull = "nul"
-2316 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
-2317 170 + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}" for c in "123456789\xb9\xb2\xb3"])
-2324 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
-2325 170 + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}" for c in "123456789\xb9\xb2\xb3"])
-2332 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
-2337 12 from errno import ENOENT
+1653 89 def splitroot(p: StrPath) -> tuple[str, str, str]:
+1655 93 name = fspath(p)
+1657 94 norm = name.replace("/", "\\")
+1658 95 if norm.startswith("\\"):
+1659 96 if norm.startswith("\\\\"):
+1660 99 start = 8 if norm[:8].upper() == "\\\\?\\UNC\\" else 2
+1662 100 index = norm.find("\\", start)
+1663 101 if index == -1:
+1664 102 return name, "", ""
+1666 103 index2 = norm.find("\\", index + 1)
+1667 104 if index2 == -1:
+1668 105 return name, "", ""
+1670 106 return name[:index2], name[index2 : index2 + 1], name[index2 + 1 :]
+1673 108 return "", name[:1], name[1:]
+1675 109 if norm[1:2] == ":":
+1676 110 if norm[2:3] == "\\":
+1677 112 return name[:2], name[2:3], name[3:]
+1679 114 return name[:2], "", name[2:]
+1681 116 return "", "", name
+1689 119 def split(p: StrPath) -> tuple[str, str]:
+1693 124 drive, root, tail = splitroot(p)
+1695 126 i = len(tail)
+1696 127 while i > 0 and tail[i - 1] not in "\\/":
+1697 128 i -= 1
+1699 129 return drive + root + tail[:i].rstrip("\\/"), tail[i:]
+1707 132 def splitext(p: StrPath) -> tuple[str, str]:
+1711 137 name = fspath(p)
+1712 138 start = max(name.rfind("/"), name.rfind("\\")) + 1
+1713 139 dot = name.rfind(".")
+1714 140 if dot >= start:
+1715 142 i = start
+1716 143 while i < dot:
+1719 144 if name[i] != ".":
+1722 145 return name[:dot], name[dot:]
+1724 146 i += 1
+1727 147 return name, ""
+1733 160 def ismount(path: StrPath) -> bool:
+1738 163 drive, root, rest = splitroot(abspath(path))
+1743 164 if drive and drive[0] in "\\/":
+1744 165 return not rest
+1746 166 return root != "" and not rest
+1751 173 def isreserved(path: StrPath) -> bool:
+1757 177 return any(_isreservedname(name) for name in splitroot(path)[2].replace("/", "\\").split("\\"))
+1778 180 def _isreservedname(name: str) -> bool:
+1782 183 if name.endswith((".", " ")):
+1783 184 return name not in (".", "..")
+1785 188 for c in name:
+1788 189 if c < " " or c in '"*:<>?|/\\':
+1789 190 return True
+1794 194 return name.partition(".")[0].rstrip(" ").upper() in _reserved_names
+1800 197 def _profile() -> str:
+1804 199 profile = environ.get("USERPROFILE")
+1806 200 if profile is not None:
+1807 201 return profile
+1809 202 home = environ.get("HOMEPATH")
+1811 203 if home is None:
+1812 204 return ""
+1814 205 drive = environ.get("HOMEDRIVE")
+1816 206 return join("" if drive is None else drive, home)
+1830 209 def expanduser(path: StrPath) -> str:
+1832 213 name = fspath(path)
+1833 214 if not name.startswith("~"):
+1834 215 return name
+1836 216 i = 1
+1837 217 while i < len(name) and name[i] not in "\\/":
+1838 218 i += 1
+1841 219 profile = _profile()
+1842 220 if not profile:
+1843 221 return name
+1845 222 if i != 1:
+1846 223 user = name[1:i]
+1847 224 current = environ.get("USERNAME")
+1849 225 if user != current:
+1850 229 if current is None or current != basename(profile):
+1853 230 return name
+1855 231 profile = join(dirname(profile), user)
+1865 232 return profile + name[i:]
+1873 235 def _is_word(c: str) -> bool:
+1875 236 return c.isascii() and (c.isalnum() or c in "_-")
+1886 239 def expandvars(path: StrPath) -> str:
+1888 243 name = fspath(path)
+1890 244 if "$" not in name and "%" not in name:
+1891 245 return name
+1893 246 parts: list[str] = []
+1894 247 i = 0
+1895 248 n = len(name)
+1896 249 while i < n:
+1897 250 c = name[i]
+1898 251 end = i + 1
+1899 252 variable = ""
+1901 253 if c == "'":   # no expansion within single quotes
+1902 254 close = name.find("'", i + 1)
+1903 255 end = n if close < 0 else close + 1
+1904 256 elif c == "%":   # variable or '%'
+1905 257 if name[i + 1 : i + 2] == "%":
+1906 258 parts.append(c)
+1907 259 i += 2
+1908 260 continue
+1910 261 close = name.find("%", i + 1)
+1911 262 if close < 0:
+1912 263 parts.append(name[i:])
+1913 264 break
+1915 265 variable = name[i + 1 : close]
+1916 266 end = close + 1
+1917 267 elif c == "$":   # variable or '$$'
+1918 268 if name[i + 1 : i + 2] == "$":
+1919 269 parts.append(c)
+1920 270 i += 2
+1921 271 continue
+1923 272 if name[i + 1 : i + 2] == "{":
+1924 273 close = name.find("}", i + 2)
+1925 274 if close < 0:
+1926 275 parts.append(name[i:])
+1927 276 break
+1929 277 variable = name[i + 2 : close]
+1930 278 end = close + 1
+1932 280 while end < n and _is_word(name[end]):
+1933 281 end += 1
+1935 282 variable = name[i + 1 : end]
+1938 283 value = environ.get(variable) if variable else None
+1941 284 parts.append(name[i:end] if value is None else value)
+1942 285 i = end
+1945 286 return "".join(parts)
+1950 289 def normpath(path: StrPath) -> str:
+1956 291 drive, root, tail = splitroot(fspath(path).replace("/", "\\"))
+1961 292 prefix = drive + root
+1962 293 kept: list[str] = []
+1973 294 for part in tail.split("\\"):
+1975 295 if not part or part == ".":
+1976 296 continue
+1978 297 if part == "..":
+1979 298 if kept and kept[-1] != "..":
+1980 299 kept.pop()
+1981 300 continue
+1983 301 if root:
+1984 302 continue
+1987 303 kept.append(part)
+1990 305 if not prefix and not kept:
+1991 306 kept.append(".")
+1993 307 return prefix + "\\".join(kept)
+1998 310 def abspath(path: StrPath) -> str:
+2002 312 name = fspath(path)
+2003 313 if not isabs(name):
+2007 314 name = join(getcwd(), name)
+2018 315 return normpath(name)
+2027 318 def realpath(path: StrPath, *, strict: bool | AllowMissing = False) -> str:
+2034 321 whole = abspath(path)
+2035 322 if not on_windows:
+2036 323 return whole
+2038 324 if normcase(path) == "nul":
+2039 325 return "\\\\.\\NUL"
+2041 326 missing = isinstance(strict, AllowMissing)
+2042 327 strictly = strict if isinstance(strict, bool) else True
+2043 328 if "\0" in whole:
+2044 329 if strictly:
+2046 330 raise OSError("embedded null character in path")
+2049 331 return whole
+2053 332 n = lib.sys_final_path(encode_path(whole))
+2059 333 if n >= 0:
+2061 334 return decode_name(taken(n))
+2065 335 if strictly:
+2066 336 e = path_error(n, whole)
+2069 337 if not (missing and e.errno == ENOENT):
+2076 338 raise e
+2080 340 head, tail = split(whole)
+2084 341 if not tail:
+2085 342 return whole
+2089 343 return join(realpath(head, strict=strict), tail)
+2102 346 def relpath(path: StrPath, start: StrPath | None = None) -> str:
+2107 348 name = fspath(path)
+2108 349 if not name:
+2110 350 raise ValueError("no path specified")
+2115 351 begin = "." if start is None else fspath(start)
+2120 352 start_drive, start_root, start_tail = splitroot(abspath(begin))
+2128 353 path_drive, path_root, path_tail = splitroot(abspath(name))
+2135 354 if normcase(start_drive) != normcase(path_drive):
+2142 355 raise ValueError(f"path is on mount {path_drive!r}, start on mount {start_drive!r}")
+2147 356 start_parts = start_tail.split("\\") if start_tail else []
+2156 357 path_parts = path_tail.split("\\") if path_tail else []
+2164 359 i = 0
+2165 360 while i < len(start_parts) and i < len(path_parts) and normcase(start_parts[i]) == normcase(path_parts[i]):
+2170 361 i += 1
+2173 362 parts = [".."] * (len(start_parts) - i) + path_parts[i:]
+2178 363 return "\\".join(parts) if parts else "."
+2183 366 def commonpath(paths: Iterable[str]) -> str:
+2188 368 names = list(paths)
+2200 369 if not names:
+2202 370 raise ValueError("commonpath() arg is an empty iterable")
+2206 371 drive, root, tail = splitroot(names[0].replace("/", "\\"))
+2210 372 common = [c for c in tail.split("\\") if c and c != "."]
+2219 373 for path in names[1:]:
+2223 374 d, r, t = splitroot(path.replace("/", "\\"))
+2227 375 if d.lower() != drive.lower():
+2229 376 raise ValueError("Paths don't have the same drive")
+2232 377 if r != root:
+2233 378 if drive:
+2235 379 raise ValueError("Can't mix absolute and relative paths")
+2239 380 raise ValueError("Can't mix rooted and not-rooted paths")
+2242 381 parts = [c for c in t.split("\\") if c and c != "."]
+2251 382 i = 0
+2252 383 while i < len(common) and i < len(parts) and common[i].lower() == parts[i].lower():
+2254 384 i += 1
+2257 385 common = common[:i]
+2260 386 return drive + root + "\\".join(common)
+2264 12 from errno import ENOENT
+2272 15 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
+2274 27 curdir = "."
+2275 28 pardir = ".."
+2276 29 extsep = "."
+2277 30 sep = "\\"
+2278 31 pathsep = ";"
+2279 32 defpath = ".;C:\\bin"
+2280 33 altsep: str | None = "/"
+2281 34 devnull = "nul"
+2286 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
+2287 170 + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}" for c in "123456789\xb9\xb2\xb3"])
+2294 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
+2295 170 + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}" for c in "123456789\xb9\xb2\xb3"])
+2302 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
+2307 12 from errno import ENOENT
 file io.cppm ../../stdlib/io.py
 505 55 class UnsupportedOperation(OSError):
 518 91 class IOBase:
@@ -1672,6 +1672,8 @@ file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
 87 55 _sys_float_info = float_info()
 93 24 _sys_platform: str = _platform()
 file posixpath.cppm ../../stdlib/posixpath.py
+96 114 def dirname(p: StrPath) -> str:
+101 116 return split(p)[0]
 file posixpath.impl.cpp ../../stdlib/posixpath.py
 40 39 def isabs(s: StrPath) -> bool:
 42 41 return fspath(s).startswith("/")
@@ -1713,217 +1715,215 @@ file posixpath.impl.cpp ../../stdlib/posixpath.py
 138 108 def basename(p: StrPath) -> str:
 140 110 name = fspath(p)
 141 111 return name[name.rfind("/") + 1 :]
-146 114 def dirname(p: StrPath) -> str:
-151 116 return split(p)[0]
-157 119 def ismount(path: StrPath) -> bool:
-165 121 try:
-167 122 s1 = lstat(path)
-l 166 170
-171 124 return False
-l 171 173
-174 121 try:
-176 125 if s1.st_mode & 0o170000 == 0o120000:
-177 126 return False
-180 127 try:
-182 128 s2 = lstat(realpath(join(path, "..")))
-l 181 195
-196 130 return False
-l 196 198
-199 127 try:
-201 131 return s1.st_dev != s2.st_dev or s1.st_ino == s2.st_ino
-207 134 def expanduser(path: StrPath) -> str:
-209 137 name = fspath(path)
-210 138 if not name.startswith("~"):
-211 139 return name
-214 140 i = name.find("/", 1)
-215 141 if i < 0:
-216 142 i = len(name)
-218 143 home = environ.get("HOME")
-220 144 if i != 1 or home is None:
-221 145 return name
-223 146 expanded = home.rstrip("/") + name[i:]
-224 147 return expanded if expanded else "/"
-232 150 def _is_word(c: str) -> bool:
-234 151 return c == "_" or (c.isascii() and c.isalnum())
-244 154 def expandvars(path: StrPath) -> str:
-246 157 name = fspath(path)
-248 158 if "$" not in name:
-249 159 return name
-251 160 parts: list[str] = []
-252 161 i = 0
-253 162 n = len(name)
-254 163 while i < n:
-255 164 if name[i] != "$":
-256 165 parts.append(name[i])
-257 166 i += 1
-258 167 continue
-262 168 if i + 1 < n and name[i + 1] == "{":
-263 169 end = name.find("}", i + 2)
-264 170 if end < 0:
-265 171 parts.append(name[i:])
-266 172 break
-268 173 variable = name[i + 2 : end]
-269 174 end += 1
-271 176 end = i + 1
-272 177 while end < n and _is_word(name[end]):
-273 178 end += 1
-275 179 variable = name[i + 1 : end]
-277 180 value = environ.get(variable)
-279 181 parts.append(name[i:end] if value is None else value)
-280 182 i = end
-283 183 return "".join(parts)
-288 186 def normpath(path: StrPath) -> str:
-292 188 name = fspath(path)
-293 189 if not name:
-294 190 return "."
-297 191 root = splitroot(name)[1]
-301 192 kept: list[str] = []
-309 193 for part in name.split("/"):
-311 194 if not part or part == ".":
-312 195 continue
-314 196 if part != ".." or (not root and not kept) or (kept and kept[-1] == ".."):
-316 197 kept.append(part)
-317 198 elif kept:
-318 199 kept.pop()
-322 200 whole = root + "/".join(kept)
-323 201 return whole if whole else "."
-328 204 def abspath(path: StrPath) -> str:
-332 206 name = fspath(path)
-333 207 if not name.startswith("/"):
-335 208 name = join(getcwd(), name)
-346 209 return normpath(name)
-355 212 def realpath(filename: StrPath, *, strict: bool | AllowMissing = False) -> str:
-360 215 name = fspath(filename)
-361 216 missing = isinstance(strict, AllowMissing)
-362 217 strictly = strict if isinstance(strict, bool) else True
-366 220 rest = name.split("/")
-367 221 rest.reverse()
-368 222 count = len(rest)
-370 223 path = "/" if name.startswith("/") else getcwd()
-379 224 resolved: dict[str, str] = {}
-380 225 pending: set[str] = set()
-381 226 while count > 0:
-383 227 part = rest.pop()
-384 228 if part == "/":
-385 229 link = rest.pop()
-386 230 resolved[link] = path
-387 231 pending.discard(link)
-388 232 continue
-390 233 count -= 1
-391 234 if part == "" or part == ".":
-392 235 continue
-394 236 if part == "..":
-395 237 path = path[: max(1, path.rfind("/"))]
-396 238 continue
-398 239 newpath = path + part if path == "/" else path + "/" + part
-401 240 try:
-403 241 mode = lstat(newpath).st_mode & 0o170000
-408 242 if mode != 0o120000:
-409 243 if strictly and count > 0 and mode != 0o040000:
-411 244 raise path_error(-ENOTDIR, newpath)
-415 245 path = newpath
-416 246 continue
-419 247 if newpath in resolved:
-421 248 path = resolved[newpath]
-424 249 continue
-427 250 if newpath in pending:
-428 252 if strictly:
-430 253 raise path_error(-ELOOP, newpath)
-434 254 path = newpath
-435 255 continue
-439 256 target = readlink(newpath)
-l 402 443
-447 258 if strictly and not (missing and e.errno == ENOENT):
-455 259 raise
-458 260 path = newpath
-459 261 continue
-l 444 460
-461 240 try:
-463 262 if target.startswith("/"):
-464 263 path = "/"
-466 264 pending.add(newpath)
-467 265 rest.append(newpath)
-468 266 rest.append("/")
-469 267 parts = target.split("/")
-470 268 parts.reverse()
-471 269 rest.extend(parts)
-472 270 count += len(parts)
-474 271 return path
-479 274 def relpath(path: StrPath, start: StrPath | None = None) -> str:
-484 276 name = fspath(path)
-485 277 if not name:
-487 278 raise ValueError("no path specified")
-492 279 begin = "." if start is None else fspath(start)
-496 280 start_parts = [x for x in abspath(begin).split("/") if x]
-508 281 path_parts = [x for x in abspath(name).split("/") if x]
-520 282 i = _common(start_parts, path_parts)
-522 283 parts = [".."] * (len(start_parts) - i) + path_parts[i:]
-526 284 return "/".join(parts) if parts else "."
-535 287 def _common(a: list[str], b: list[str]) -> int:
-537 289 i = 0
-538 290 while i < len(a) and i < len(b) and a[i] == b[i]:
-540 291 i += 1
-542 292 return i
-551 295 def commonpath(paths: Iterable[str]) -> str:
-556 297 names = list(paths)
-567 298 if not names:
-569 299 raise ValueError("commonpath() arg is an empty sequence")
-573 300 absolute = names[0].startswith("/")
-575 301 for path in names:
-577 302 if path.startswith("/") != absolute:
-579 303 raise ValueError("Can't mix absolute and relative paths")
-583 304 common = [c for c in names[0].split("/") if c and c != "."]
-592 305 for path in names[1:]:
-599 306 common = common[: _common(common, [c for c in path.split("/") if c and c != "."])]
-611 307 return ("/" if absolute else "") + "/".join(common)
-616 313 def exists(path: StrPath | int) -> bool:
-622 315 try:
-623 316 stat(path)
-l 623 624
-625 318 return False
-l 625 627
-628 315 try:
-630 319 return True
-635 331 def isfile(path: StrPath | int) -> bool:
-642 333 try:
-644 334 st = stat(path)
-l 643 647
-648 336 return False
-l 648 650
-651 333 try:
-653 337 return st.st_mode & 0o170000 == 0o100000
-658 340 def isdir(s: StrPath | int) -> bool:
-665 342 try:
-667 343 st = stat(s)
-l 666 670
-671 345 return False
-l 671 673
-674 342 try:
-676 346 return st.st_mode & 0o170000 == 0o040000
-682 349 def isjunction(path: StrPath) -> bool:
-684 352 fspath(path)
-685 353 return False
-690 404 def commonprefix(m: Iterable[str]) -> str:
-695 406 names = list(m)
-705 407 if not names:
-706 408 return ""
-708 409 s1 = min(names)
-709 410 s2 = max(names)
-710 411 for i, c in enumerate(s1):
-717 412 if i >= len(s2) or c != s2[i]:
-718 413 return s1[:i]
-722 414 return s1
-726 12 from errno import ELOOP, ENOENT, ENOTDIR
-731 15 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
-733 24 curdir = "."
-734 25 pardir = ".."
-735 26 extsep = "."
-736 27 sep = "/"
-737 28 pathsep = ":"
-738 29 defpath = "/bin:/usr/bin"
-739 30 altsep: str | None = None
-740 31 devnull = "/dev/null"
-745 12 from errno import ELOOP, ENOENT, ENOTDIR
+146 119 def ismount(path: StrPath) -> bool:
+154 121 try:
+156 122 s1 = lstat(path)
+l 155 159
+160 124 return False
+l 160 162
+163 121 try:
+165 125 if s1.st_mode & 0o170000 == 0o120000:
+166 126 return False
+169 127 try:
+171 128 s2 = lstat(realpath(join(path, "..")))
+l 170 184
+185 130 return False
+l 185 187
+188 127 try:
+190 131 return s1.st_dev != s2.st_dev or s1.st_ino == s2.st_ino
+196 134 def expanduser(path: StrPath) -> str:
+198 137 name = fspath(path)
+199 138 if not name.startswith("~"):
+200 139 return name
+203 140 i = name.find("/", 1)
+204 141 if i < 0:
+205 142 i = len(name)
+207 143 home = environ.get("HOME")
+209 144 if i != 1 or home is None:
+210 145 return name
+212 146 expanded = home.rstrip("/") + name[i:]
+213 147 return expanded if expanded else "/"
+221 150 def _is_word(c: str) -> bool:
+223 151 return c == "_" or (c.isascii() and c.isalnum())
+233 154 def expandvars(path: StrPath) -> str:
+235 157 name = fspath(path)
+237 158 if "$" not in name:
+238 159 return name
+240 160 parts: list[str] = []
+241 161 i = 0
+242 162 n = len(name)
+243 163 while i < n:
+244 164 if name[i] != "$":
+245 165 parts.append(name[i])
+246 166 i += 1
+247 167 continue
+251 168 if i + 1 < n and name[i + 1] == "{":
+252 169 end = name.find("}", i + 2)
+253 170 if end < 0:
+254 171 parts.append(name[i:])
+255 172 break
+257 173 variable = name[i + 2 : end]
+258 174 end += 1
+260 176 end = i + 1
+261 177 while end < n and _is_word(name[end]):
+262 178 end += 1
+264 179 variable = name[i + 1 : end]
+266 180 value = environ.get(variable)
+268 181 parts.append(name[i:end] if value is None else value)
+269 182 i = end
+272 183 return "".join(parts)
+277 186 def normpath(path: StrPath) -> str:
+281 188 name = fspath(path)
+282 189 if not name:
+283 190 return "."
+286 191 root = splitroot(name)[1]
+290 192 kept: list[str] = []
+298 193 for part in name.split("/"):
+300 194 if not part or part == ".":
+301 195 continue
+303 196 if part != ".." or (not root and not kept) or (kept and kept[-1] == ".."):
+305 197 kept.append(part)
+306 198 elif kept:
+307 199 kept.pop()
+311 200 whole = root + "/".join(kept)
+312 201 return whole if whole else "."
+317 204 def abspath(path: StrPath) -> str:
+321 206 name = fspath(path)
+322 207 if not name.startswith("/"):
+324 208 name = join(getcwd(), name)
+335 209 return normpath(name)
+344 212 def realpath(filename: StrPath, *, strict: bool | AllowMissing = False) -> str:
+349 215 name = fspath(filename)
+350 216 missing = isinstance(strict, AllowMissing)
+351 217 strictly = strict if isinstance(strict, bool) else True
+355 220 rest = name.split("/")
+356 221 rest.reverse()
+357 222 count = len(rest)
+359 223 path = "/" if name.startswith("/") else getcwd()
+368 224 resolved: dict[str, str] = {}
+369 225 pending: set[str] = set()
+370 226 while count > 0:
+372 227 part = rest.pop()
+373 228 if part == "/":
+374 229 link = rest.pop()
+375 230 resolved[link] = path
+376 231 pending.discard(link)
+377 232 continue
+379 233 count -= 1
+380 234 if part == "" or part == ".":
+381 235 continue
+383 236 if part == "..":
+384 237 path = path[: max(1, path.rfind("/"))]
+385 238 continue
+387 239 newpath = path + part if path == "/" else path + "/" + part
+390 240 try:
+392 241 mode = lstat(newpath).st_mode & 0o170000
+397 242 if mode != 0o120000:
+398 243 if strictly and count > 0 and mode != 0o040000:
+400 244 raise path_error(-ENOTDIR, newpath)
+404 245 path = newpath
+405 246 continue
+408 247 if newpath in resolved:
+410 248 path = resolved[newpath]
+413 249 continue
+416 250 if newpath in pending:
+417 252 if strictly:
+419 253 raise path_error(-ELOOP, newpath)
+423 254 path = newpath
+424 255 continue
+428 256 target = readlink(newpath)
+l 391 432
+436 258 if strictly and not (missing and e.errno == ENOENT):
+444 259 raise
+447 260 path = newpath
+448 261 continue
+l 433 449
+450 240 try:
+452 262 if target.startswith("/"):
+453 263 path = "/"
+455 264 pending.add(newpath)
+456 265 rest.append(newpath)
+457 266 rest.append("/")
+458 267 parts = target.split("/")
+459 268 parts.reverse()
+460 269 rest.extend(parts)
+461 270 count += len(parts)
+463 271 return path
+468 274 def relpath(path: StrPath, start: StrPath | None = None) -> str:
+473 276 name = fspath(path)
+474 277 if not name:
+476 278 raise ValueError("no path specified")
+481 279 begin = "." if start is None else fspath(start)
+485 280 start_parts = [x for x in abspath(begin).split("/") if x]
+497 281 path_parts = [x for x in abspath(name).split("/") if x]
+509 282 i = _common(start_parts, path_parts)
+511 283 parts = [".."] * (len(start_parts) - i) + path_parts[i:]
+515 284 return "/".join(parts) if parts else "."
+524 287 def _common(a: list[str], b: list[str]) -> int:
+526 289 i = 0
+527 290 while i < len(a) and i < len(b) and a[i] == b[i]:
+529 291 i += 1
+531 292 return i
+540 295 def commonpath(paths: Iterable[str]) -> str:
+545 297 names = list(paths)
+556 298 if not names:
+558 299 raise ValueError("commonpath() arg is an empty sequence")
+562 300 absolute = names[0].startswith("/")
+564 301 for path in names:
+566 302 if path.startswith("/") != absolute:
+568 303 raise ValueError("Can't mix absolute and relative paths")
+572 304 common = [c for c in names[0].split("/") if c and c != "."]
+581 305 for path in names[1:]:
+588 306 common = common[: _common(common, [c for c in path.split("/") if c and c != "."])]
+600 307 return ("/" if absolute else "") + "/".join(common)
+605 313 def exists(path: StrPath | int) -> bool:
+611 315 try:
+612 316 stat(path)
+l 612 613
+614 318 return False
+l 614 616
+617 315 try:
+619 319 return True
+624 331 def isfile(path: StrPath | int) -> bool:
+631 333 try:
+633 334 st = stat(path)
+l 632 636
+637 336 return False
+l 637 639
+640 333 try:
+642 337 return st.st_mode & 0o170000 == 0o100000
+647 340 def isdir(s: StrPath | int) -> bool:
+654 342 try:
+656 343 st = stat(s)
+l 655 659
+660 345 return False
+l 660 662
+663 342 try:
+665 346 return st.st_mode & 0o170000 == 0o040000
+671 349 def isjunction(path: StrPath) -> bool:
+673 352 fspath(path)
+674 353 return False
+679 404 def commonprefix(m: Iterable[str]) -> str:
+684 406 names = list(m)
+694 407 if not names:
+695 408 return ""
+697 409 s1 = min(names)
+698 410 s2 = max(names)
+699 411 for i, c in enumerate(s1):
+706 412 if i >= len(s2) or c != s2[i]:
+707 413 return s1[:i]
+711 414 return s1
+715 12 from errno import ELOOP, ENOENT, ENOTDIR
+720 15 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
+722 24 curdir = "."
+723 25 pardir = ".."
+724 26 extsep = "."
+725 27 sep = "/"
+726 28 pathsep = ":"
+727 29 defpath = "/bin:/usr/bin"
+728 30 altsep: str | None = None
+729 31 devnull = "/dev/null"
+734 12 from errno import ELOOP, ENOENT, ENOTDIR
 file os.path.cppm ../../stdlib/os/path.py
 file os.path.impl.cpp ../../stdlib/os/path.py
 41 50 def isabs(s: StrPath) -> bool:

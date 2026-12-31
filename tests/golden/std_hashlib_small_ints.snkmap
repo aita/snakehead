@@ -1,6 +1,34 @@
 snakehead-sourcemap 1
 file hashlib.cppm ../../stdlib/hashlib.py
 74 93 class _Hash:
+136 142 def md5(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+141 144 return _made(0, data)
+147 147 def sha1(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+152 149 return _made(1, data)
+158 152 def sha224(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+163 154 return _made(2, data)
+169 157 def sha256(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+174 159 return _made(3, data)
+180 162 def sha384(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+185 164 return _made(4, data)
+191 167 def sha512(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+196 169 return _made(5, data)
+202 172 def sha3_224(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+207 174 return _made(6, data)
+213 177 def sha3_256(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+218 179 return _made(7, data)
+224 182 def sha3_384(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+229 184 return _made(8, data)
+235 187 def sha3_512(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+240 189 return _made(9, data)
+246 192 def shake_128(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+251 194 return _made(10, data)
+257 197 def shake_256(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+262 199 return _made(11, data)
+286 235 def blake2b(data: bytes = b"", *, digest_size: int = 64, key: bytes = b"", salt: bytes = b"", person: bytes = b"", fanout: int = 1,
+296 239 return _blake2(12, data, digest_size, key, salt, person, fanout, depth, leaf_size, node_offset, node_depth, inner_size, last_node)
+306 242 def blake2s(data: bytes = b"", *, digest_size: int = 32, key: bytes = b"", salt: bytes = b"", person: bytes = b"", fanout: int = 1,
+316 246 return _blake2(13, data, digest_size, key, salt, person, fanout, depth, leaf_size, node_offset, node_depth, inner_size, last_node)
 file hashlib.impl.cpp ../../stdlib/hashlib.py
 68 94 def __init__(self, algorithm: int, state: Any, digest_size: int) -> None:
 72 95 self._algorithm: int = algorithm
@@ -38,108 +66,80 @@ file hashlib.impl.cpp ../../stdlib/hashlib.py
 230 133 if data:
 231 134 _update(state, data)
 234 135 return _Hash(algorithm, state, _DIGEST_SIZES[algorithm])
-246 142 def md5(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-251 144 return _made(0, data)
-257 147 def sha1(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-262 149 return _made(1, data)
-268 152 def sha224(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-273 154 return _made(2, data)
-279 157 def sha256(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-284 159 return _made(3, data)
-290 162 def sha384(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-295 164 return _made(4, data)
-301 167 def sha512(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-306 169 return _made(5, data)
-312 172 def sha3_224(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-317 174 return _made(6, data)
-323 177 def sha3_256(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-328 179 return _made(7, data)
-334 182 def sha3_384(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-339 184 return _made(8, data)
-345 187 def sha3_512(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-350 189 return _made(9, data)
-356 192 def shake_128(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-361 194 return _made(10, data)
-367 197 def shake_256(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-372 199 return _made(11, data)
-383 202 def _blake2(algorithm: int, data: bytes, digest_size: int, key: bytes, salt: bytes, person: bytes, fanout: int, depth: int,
-389 204 big = algorithm == _BLAKE2B
-390 205 most = 64 if big else 32
-391 206 if digest_size <= 0 or digest_size > most:
-394 207 raise ValueError(f"digest_size for {'Blake2b' if big else 'Blake2s'} must be between 1 and {most} bytes, here it is {digest_size}")
-399 208 if len(salt) > most // 4:
-401 209 raise ValueError(f"maximum salt length is {most // 4} bytes")
-405 210 if len(person) > most // 4:
-407 211 raise ValueError(f"maximum person length is {most // 4} bytes")
-411 212 if fanout < 0 or fanout > 255:
-413 213 raise ValueError("fanout must be between 0 and 255")
-416 214 if depth <= 0 or depth > 255:
-418 215 raise ValueError("depth must be between 1 and 255")
-421 216 if leaf_size < 0 or node_offset < 0:
-423 217 raise ValueError("Cannot convert negative int")
-425 218 if leaf_size > 0xFFFFFFFF:
-427 219 raise OverflowError("leaf_size is too large")
-429 220 if node_offset >> (64 if big else 48) != 0:   # (no 0xFFFFFFFFFFFFFFFF: an int may have 64 bits)
-431 221 raise OverflowError("node_offset is too large")
-433 222 if node_depth < 0 or node_depth > 255:
-435 223 raise ValueError("node_depth must be between 0 and 255")
-438 224 if inner_size < 0 or inner_size > most:
-440 225 raise ValueError(f"inner_size must be between 0 and is {most}")
-443 226 if len(key) > most:
-445 227 raise ValueError(f"maximum key length is {most} bytes")
-450 228 state = _open_blake2(big, digest_size, key, salt, person, fanout, depth, leaf_size,
-457 230 if data:
-458 231 _update(state, data)
-461 232 return _Hash(algorithm, state, digest_size)
-474 235 def blake2b(data: bytes = b"", *, digest_size: int = 64, key: bytes = b"", salt: bytes = b"", person: bytes = b"", fanout: int = 1,
-482 239 return _blake2(12, data, digest_size, key, salt, person, fanout, depth, leaf_size, node_offset, node_depth, inner_size, last_node)
-492 242 def blake2s(data: bytes = b"", *, digest_size: int = 32, key: bytes = b"", salt: bytes = b"", person: bytes = b"", fanout: int = 1,
-500 246 return _blake2(13, data, digest_size, key, salt, person, fanout, depth, leaf_size, node_offset, node_depth, inner_size, last_node)
-506 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
-529 82 _DIGEST_SIZES: list[int] = [16, 20, 28, 32, 48, 64, 28, 32, 48, 64, 0, 0, 64, 32]
-548 83 _BLOCK_SIZES: list[int] = [64, 64, 64, 64, 128, 128, 144, 136, 104, 72, 168, 136, 128, 64]
-569 89 algorithms_guaranteed: set[str] = set(_NAMES)
-572 90 algorithms_available: set[str] = set(_NAMES)
-578 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
-g 631
-632 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
-g 636
-637 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
-g 640
-641 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
-g 646
-647 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
-g 652
-653 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
-g 655
-656 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
+247 202 def _blake2(algorithm: int, data: bytes, digest_size: int, key: bytes, salt: bytes, person: bytes, fanout: int, depth: int,
+253 204 big = algorithm == _BLAKE2B
+254 205 most = 64 if big else 32
+255 206 if digest_size <= 0 or digest_size > most:
+258 207 raise ValueError(f"digest_size for {'Blake2b' if big else 'Blake2s'} must be between 1 and {most} bytes, here it is {digest_size}")
+263 208 if len(salt) > most // 4:
+265 209 raise ValueError(f"maximum salt length is {most // 4} bytes")
+269 210 if len(person) > most // 4:
+271 211 raise ValueError(f"maximum person length is {most // 4} bytes")
+275 212 if fanout < 0 or fanout > 255:
+277 213 raise ValueError("fanout must be between 0 and 255")
+280 214 if depth <= 0 or depth > 255:
+282 215 raise ValueError("depth must be between 1 and 255")
+285 216 if leaf_size < 0 or node_offset < 0:
+287 217 raise ValueError("Cannot convert negative int")
+289 218 if leaf_size > 0xFFFFFFFF:
+291 219 raise OverflowError("leaf_size is too large")
+293 220 if node_offset >> (64 if big else 48) != 0:   # (no 0xFFFFFFFFFFFFFFFF: an int may have 64 bits)
+295 221 raise OverflowError("node_offset is too large")
+297 222 if node_depth < 0 or node_depth > 255:
+299 223 raise ValueError("node_depth must be between 0 and 255")
+302 224 if inner_size < 0 or inner_size > most:
+304 225 raise ValueError(f"inner_size must be between 0 and is {most}")
+307 226 if len(key) > most:
+309 227 raise ValueError(f"maximum key length is {most} bytes")
+314 228 state = _open_blake2(big, digest_size, key, salt, person, fanout, depth, leaf_size,
+321 230 if data:
+322 231 _update(state, data)
+325 232 return _Hash(algorithm, state, digest_size)
+334 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
+357 82 _DIGEST_SIZES: list[int] = [16, 20, 28, 32, 48, 64, 28, 32, 48, 64, 0, 0, 64, 32]
+376 83 _BLOCK_SIZES: list[int] = [64, 64, 64, 64, 128, 128, 144, 136, 104, 72, 168, 136, 128, 64]
+397 89 algorithms_guaranteed: set[str] = set(_NAMES)
+400 90 algorithms_available: set[str] = set(_NAMES)
+406 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
+g 459
+460 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
+g 464
+465 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
+g 468
+469 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
+g 474
+475 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
+g 480
+481 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
+g 483
+484 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
 file compression.cppm ../../stdlib/compression/__init__.py
 file compression.impl.cpp ../../stdlib/compression/__init__.py
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
 507 48 def check_signals() -> None:
+516 53 def taken(n: int) -> bytes:
+521 55 return ffi.buffer(lib.sys_data(), n)[:]
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1583 34 def fspath(path: StrPath) -> str:
 1585 42 if isinstance(path, str):
 1586 43 return path
 1588 44 return path.__fspath__()
-1593 53 def taken(n: int) -> bytes:
-1598 55 return ffi.buffer(lib.sys_data(), n)[:]
-1610 58 def _text(code: int) -> str:
-1615 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
-1629 62 def os_error(code: int) -> OSError:
-1633 64 if code <= -65536:
-1635 65 return OSError(0, _text(code), None, -code - 65536)
-1642 66 return OSError(-code, _text(code))
-1649 69 def path_error(code: int, path: str) -> OSError:
-1653 70 if code <= -65536:
-1655 71 return OSError(0, _text(code), path, -code - 65536)
-1662 72 return OSError(-code, _text(code), path)
-1671 81 def encode_path(path: str) -> bytes:
-1675 84 if "\0" in path:
-1678 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
-1686 86 if lib.sys_is_windows():
-1691 87 return path.encode("utf-8", "surrogatepass")
-1695 88 return path.encode("utf-8", "surrogateescape")
+1596 58 def _text(code: int) -> str:
+1601 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
+1615 62 def os_error(code: int) -> OSError:
+1619 64 if code <= -65536:
+1621 65 return OSError(0, _text(code), None, -code - 65536)
+1628 66 return OSError(-code, _text(code))
+1635 69 def path_error(code: int, path: str) -> OSError:
+1639 70 if code <= -65536:
+1641 71 return OSError(0, _text(code), path, -code - 65536)
+1648 72 return OSError(-code, _text(code), path)
+1657 81 def encode_path(path: str) -> bytes:
+1661 84 if "\0" in path:
+1664 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
+1672 86 if lib.sys_is_windows():
+1677 87 return path.encode("utf-8", "surrogatepass")
+1681 88 return path.encode("utf-8", "surrogateescape")
 file io.cppm ../../stdlib/io.py
 508 55 class UnsupportedOperation(OSError):
 521 91 class IOBase:
@@ -1781,6 +1781,11 @@ file _zstd.cppm ../../stdlib/_zstd.py
 349 212 class ZstdDict:
 421 440 class ZstdCompressor:
 502 535 class ZstdDecompressor:
+608 200 def get_frame_size(frame_buffer: bytes) -> int:
+612 201 """Get the size of a Zstandard frame, including the header and optional checksum.
+613 207 reply = _frame_size(frame_buffer)
+614 208 _raise(reply)
+616 209 return _left(reply)
 file _zstd.impl.cpp ../../stdlib/_zstd.py
 49 163 def __init__(self, decompressed_size: int | None, dictionary_id: int) -> None:
 51 164 self._snk_decompressed_size: int | None = decompressed_size
@@ -1914,95 +1919,90 @@ file _zstd.impl.cpp ../../stdlib/_zstd.py
 698 195 _raise(reply)
 700 196 size = _message(reply)
 703 197 return FrameInfo(int(size) if size else None, _left(reply))
-716 200 def get_frame_size(frame_buffer: bytes) -> int:
-720 201 """Get the size of a Zstandard frame, including the header and optional checksum.
-721 207 reply = _frame_size(frame_buffer)
-722 208 _raise(reply)
-724 209 return _left(reply)
-733 289 def _samples(samples: Iterable[bytes], empty: str) -> tuple[bytes, bytes]:
-741 290 """all the samples, and the size of each, as the runtime takes them"""
-743 291 each = [sample for sample in samples]
-755 292 chunks = b"".join(each)
-759 293 if not chunks:
-762 294 raise ValueError(empty)
-766 295 return chunks, b"".join([len(sample).to_bytes(8, "little") for sample in each])
-790 298 def train_dict(samples: Iterable[bytes], dict_size: int) -> ZstdDict:
-794 299 """Return a ZstdDict representing a trained Zstandard dictionary.
-800 306 chunks, sizes = _samples(samples, "samples contained no data; can't train dictionary.")
-809 307 if _c_size(dict_size) <= 0:
-812 308 raise ValueError("dict_size argument should be positive number.")
-816 309 reply = _train(chunks, sizes, dict_size)
-819 310 _raise(reply)
-821 311 return ZstdDict(_data(reply))
-828 314 def finalize_dict(zstd_dict: ZstdDict, /, samples: Iterable[bytes], dict_size: int, level: int) -> ZstdDict:
-832 315 """Return a ZstdDict representing a finalized Zstandard dictionary.
-840 333 chunks, sizes = _samples(samples, "The samples are empty content, can't finalize the dictionary.")
-850 334 if _c_size(dict_size) <= 0:
-853 335 raise ValueError("dict_size argument should be positive number.")
-857 336 reply = _finalize(zstd_dict.dict_content, chunks, sizes, dict_size, _c_int(level))
-863 337 _raise(reply)
-865 338 return ZstdDict(_data(reply))
-875 407 def _bounds(parameter: int, compressing: bool) -> tuple[int, int]:
-879 408 lowest = _bound(parameter, compressing, False)
-881 409 _raise(lowest)
-883 410 return _left(lowest), _left(_bound(parameter, compressing, True))
-889 413 def _c_size(value: int) -> int:
-893 414 if value > 9223372036854775807 or value < -9223372036854775808:
-896 415 raise OverflowError("Python int too large to convert to C ssize_t")
-899 416 return value
-903 419 def _c_int(value: int) -> int:
-907 420 if not -2147483648 <= value <= 2147483647:
-909 421 raise OverflowError("Python int too large to convert to C int")
-912 422 return value
-916 425 def _set_options(stream: Any, options: dict[int, int]) -> None:
-920 426 for key, value in options.items():
-930 427 _raise(_set_parameter(stream, _c_int(key), _c_int(value)))
-938 426 for key, value in options.items():
-942 430 def _set_dict(stream: Any, zstd_dict: Any, how: int) -> None:
-946 431 given = zstd_dict
-951 432 if isinstance(zstd_dict, tuple) and len(zstd_dict) == 2 and zstd_dict[1] in (0, 1, 2):
-963 433 given = zstd_dict[0]
-966 434 how = zstd_dict[1]
-971 435 if not isinstance(given, ZstdDict):
-973 436 raise TypeError("zstd_dict argument should be a ZstdDict object.")
-977 437 _raise(_load_dict(stream, given._snk_dict, how))
-989 606 def compress(data: bytes, level: int | None = None, options: dict[int, int] | None = None, zstd_dict: Any = None) -> bytes:
-994 607 """Return Zstandard compressed *data* as bytes.
-998 618 comp = ZstdCompressor(level=level, options=options, zstd_dict=zstd_dict)
-1003 619 return comp.compress(data, mode=2)
-1012 622 def decompress(data: bytes, zstd_dict: Any = None, options: dict[int, int] | None = None) -> bytes:
-1019 623 """Decompress one or more frames of Zstandard compressed *data*.
-1020 632 results: list[bytes] = []
-1021 633 while True:
-1023 634 decomp = ZstdDecompressor(options=options, zstd_dict=zstd_dict)
-1027 635 results.append(decomp.decompress(data))
-1034 636 if not decomp.eof:
-1041 637 raise ZstdError("Compressed data ended before the end-of-stream marker was reached")
-1046 638 data = decomp.unused_data
-1050 639 if not data:
-1051 640 break
-1055 641 return b"".join(results)
-1062 367 def bounds(self) -> tuple[int, int]:
-1067 372 return _bounds(self.value, True)
-1075 380 def bounds(self) -> tuple[int, int]:
-1080 385 return _bounds(self.value, False)
-1085 0 
-1090 150 zstd_version: str = _version()
-1094 153 zstd_version_info: tuple[int, int, int] = (_version_number() // 10000, _version_number() // 100 % 100, _version_number() % 100)
-1101 156 COMPRESSION_LEVEL_DEFAULT: int = _default_level()
-1106 0 
-g 1219
-g 1224
-g 1264
-g 1270
-g 1273
-g 1317
-g 1332
-g 1337
-g 1343
-g 1348
-g 1412
-g 1424
+720 289 def _samples(samples: Iterable[bytes], empty: str) -> tuple[bytes, bytes]:
+728 290 """all the samples, and the size of each, as the runtime takes them"""
+730 291 each = [sample for sample in samples]
+742 292 chunks = b"".join(each)
+746 293 if not chunks:
+749 294 raise ValueError(empty)
+753 295 return chunks, b"".join([len(sample).to_bytes(8, "little") for sample in each])
+777 298 def train_dict(samples: Iterable[bytes], dict_size: int) -> ZstdDict:
+781 299 """Return a ZstdDict representing a trained Zstandard dictionary.
+787 306 chunks, sizes = _samples(samples, "samples contained no data; can't train dictionary.")
+796 307 if _c_size(dict_size) <= 0:
+799 308 raise ValueError("dict_size argument should be positive number.")
+803 309 reply = _train(chunks, sizes, dict_size)
+806 310 _raise(reply)
+808 311 return ZstdDict(_data(reply))
+815 314 def finalize_dict(zstd_dict: ZstdDict, /, samples: Iterable[bytes], dict_size: int, level: int) -> ZstdDict:
+819 315 """Return a ZstdDict representing a finalized Zstandard dictionary.
+827 333 chunks, sizes = _samples(samples, "The samples are empty content, can't finalize the dictionary.")
+837 334 if _c_size(dict_size) <= 0:
+840 335 raise ValueError("dict_size argument should be positive number.")
+844 336 reply = _finalize(zstd_dict.dict_content, chunks, sizes, dict_size, _c_int(level))
+850 337 _raise(reply)
+852 338 return ZstdDict(_data(reply))
+862 407 def _bounds(parameter: int, compressing: bool) -> tuple[int, int]:
+866 408 lowest = _bound(parameter, compressing, False)
+868 409 _raise(lowest)
+870 410 return _left(lowest), _left(_bound(parameter, compressing, True))
+876 413 def _c_size(value: int) -> int:
+880 414 if value > 9223372036854775807 or value < -9223372036854775808:
+883 415 raise OverflowError("Python int too large to convert to C ssize_t")
+886 416 return value
+890 419 def _c_int(value: int) -> int:
+894 420 if not -2147483648 <= value <= 2147483647:
+896 421 raise OverflowError("Python int too large to convert to C int")
+899 422 return value
+903 425 def _set_options(stream: Any, options: dict[int, int]) -> None:
+907 426 for key, value in options.items():
+917 427 _raise(_set_parameter(stream, _c_int(key), _c_int(value)))
+925 426 for key, value in options.items():
+929 430 def _set_dict(stream: Any, zstd_dict: Any, how: int) -> None:
+933 431 given = zstd_dict
+938 432 if isinstance(zstd_dict, tuple) and len(zstd_dict) == 2 and zstd_dict[1] in (0, 1, 2):
+950 433 given = zstd_dict[0]
+953 434 how = zstd_dict[1]
+958 435 if not isinstance(given, ZstdDict):
+960 436 raise TypeError("zstd_dict argument should be a ZstdDict object.")
+964 437 _raise(_load_dict(stream, given._snk_dict, how))
+976 606 def compress(data: bytes, level: int | None = None, options: dict[int, int] | None = None, zstd_dict: Any = None) -> bytes:
+981 607 """Return Zstandard compressed *data* as bytes.
+985 618 comp = ZstdCompressor(level=level, options=options, zstd_dict=zstd_dict)
+990 619 return comp.compress(data, mode=2)
+999 622 def decompress(data: bytes, zstd_dict: Any = None, options: dict[int, int] | None = None) -> bytes:
+1006 623 """Decompress one or more frames of Zstandard compressed *data*.
+1007 632 results: list[bytes] = []
+1008 633 while True:
+1010 634 decomp = ZstdDecompressor(options=options, zstd_dict=zstd_dict)
+1014 635 results.append(decomp.decompress(data))
+1021 636 if not decomp.eof:
+1028 637 raise ZstdError("Compressed data ended before the end-of-stream marker was reached")
+1033 638 data = decomp.unused_data
+1037 639 if not data:
+1038 640 break
+1042 641 return b"".join(results)
+1049 367 def bounds(self) -> tuple[int, int]:
+1054 372 return _bounds(self.value, True)
+1062 380 def bounds(self) -> tuple[int, int]:
+1067 385 return _bounds(self.value, False)
+1072 0 
+1077 150 zstd_version: str = _version()
+1081 153 zstd_version_info: tuple[int, int, int] = (_version_number() // 10000, _version_number() // 100 % 100, _version_number() % 100)
+1088 156 COMPRESSION_LEVEL_DEFAULT: int = _default_level()
+1093 0 
+g 1206
+g 1211
+g 1251
+g 1257
+g 1260
+g 1304
+g 1319
+g 1324
+g 1330
+g 1335
+g 1399
+g 1411
 file compression._streams.cppm ../../stdlib/compression/_streams.py
 47 56 class Decoder:
 76 80 class DecompressReader:

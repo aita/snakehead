@@ -400,21 +400,6 @@ str quote(std::variant<bytes, str> string, str safe, Optional<str> encoding, Opt
     return quote_from_bytes_1;
 }
 
-// L118: def quote_plus(string: str | bytes, safe: str = "", encoding: str | None = None, errors:
-//         str | None = None) -> str:
-// Like quote(), but also replace ' ' with '+', as required for quoting
-// HTML form values.
-SNK_SMALL str quote_plus(std::variant<bytes, str> string, str safe, Optional<str> encoding,
-        Optional<str> errors)
-{
-    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), safe, (str) quote_1);
-
-    // L122: return quote(string, safe + " ", encoding, errors).replace(" ", "+")
-    str quote_1 = parse::quote(string, safe + " ", encoding, errors);
-            SNK_KEEP(quote_1); SNK_DROP(safe); SNK_CHECK(122);
-    return quote_1.replace(" ", "+");
-}
-
 }  // namespace snk::urllib::parse
 
 namespace snk::urllib::parse {
@@ -531,20 +516,6 @@ str unquote(str string, str encoding, str errors)
     }
             SNK_DROP(encoding, errors, string);
     return str("").join(out_);
-}
-
-// L182: def unquote_plus(string: str, encoding: str = "utf-8", errors: str = "replace") -> str:
-// Like unquote(), but also replace plus signs by spaces, as required for
-// unquoting HTML form values.
-//
-// unquote_plus('%7e/abc+def') -> '~/abc def'
-SNK_SMALL str unquote_plus(str string, str encoding, str errors)
-{
-    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), string, encoding, errors);
-
-    // L188: return unquote(string.replace("+", " "), encoding, errors)
-    str unquote_1 = parse::unquote(string.replace("+", " "), encoding, errors);  SNK_CHECK(188);
-    return unquote_1;
 }
 
 // L200: def parse_qsl(qs: str, keep_blank_values: bool = False, strict_parsing: bool = False,

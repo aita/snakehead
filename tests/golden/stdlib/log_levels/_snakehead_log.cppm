@@ -50,7 +50,7 @@ fn<void(Record*)> _sink_of(Int plan);
 
 export namespace snk::_snakehead_log {
 
-fn<void(Record*)> stderr_();
+inline fn<void(Record*)> stderr_();
 void _deliver(dict<str, Any> values, str logger, Int level, str msg, str file, Int line, str func);
 
 }  // namespace snk::_snakehead_log
@@ -410,7 +410,14 @@ export namespace snk::_snakehead_log {
 
 // L248: def stderr() -> Sink:
 // What a program has before any configure(): text where stderr is a terminal, JSON lines elsewhere.
-SNK_SMALL fn<void(Record*)> stderr_();
+inline SNK_SMALL fn<void(Record*)> stderr_()
+{
+    SNK_LIB_FRAME(fn<void(Record*)>);
+
+    // L250: return _planned(1, 2, False, True)
+    fn<void(Record*)> _planned_1 = _snakehead_log::_planned(1, 2, false, true);  SNK_CHECK(250);
+    return _planned_1;
+}
 
 // L253: def Text(stream: SupportsWrite, /, *, color: bool = False, time: bool = True) -> Sink:
 // Lines for a person, each given to stream.write() whole.
@@ -459,19 +466,48 @@ export namespace snk::_snakehead_log {
 SNK_SMALL Logger* _logger(str name, dict<str, Any> values);
 
 // L519: def debug(msg: str, /) -> None:
-SNK_SMALL void debug(str msg);
+inline SNK_SMALL void debug(str msg)
+{
+    SNK_LIB_FRAME(void);
+
+    _snakehead_log::_untyped();  SNK_CHECK(520);  SNK_ROOTS_IN(py::ctx(), msg);
+    _snakehead_log::_deliver(dict<str, Any>(), "", DEBUG, msg, "", 0, "");
+}
 
 // L524: def info(msg: str, /) -> None:
-SNK_SMALL void info(str msg);
+inline SNK_SMALL void info(str msg)
+{
+    SNK_LIB_FRAME(void);
+
+    _snakehead_log::_untyped();  SNK_CHECK(525);  SNK_ROOTS_IN(py::ctx(), msg);
+    _snakehead_log::_deliver(dict<str, Any>(), "", INFO, msg, "", 0, "");
+}
 
 // L529: def warning(msg: str, /) -> None:
-SNK_SMALL void warning(str msg);
+inline SNK_SMALL void warning(str msg)
+{
+    SNK_LIB_FRAME(void);
+
+    _snakehead_log::_untyped();  SNK_CHECK(530);  SNK_ROOTS_IN(py::ctx(), msg);
+    _snakehead_log::_deliver(dict<str, Any>(), "", WARNING, msg, "", 0, "");
+}
 
 // L539: def log(level: int, msg: str, /) -> None:
-SNK_SMALL void log(Int level, str msg);
+inline SNK_SMALL void log(Int level, str msg)
+{
+    SNK_LIB_FRAME(void);
+
+    _snakehead_log::_untyped();  SNK_CHECK(540);  SNK_ROOTS_IN(py::ctx(), level, msg);
+    _snakehead_log::_deliver(dict<str, Any>(), "", level, msg, "", 0, "");
+}
 
 // L552: def logger(name: str, /) -> Logger:
-SNK_SMALL Logger* logger(str name);
+inline SNK_SMALL Logger* logger(str name)
+{
+    SNK_ROOTS_IN(py::ctx(), name);
+
+    return _snakehead_log::_logger(name, dict<str, Any>());
+}
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

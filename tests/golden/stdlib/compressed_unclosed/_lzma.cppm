@@ -271,7 +271,14 @@ bytes decompress(bytes data, Int format, Optional<Int> memlimit = Optional<Int>{
 // Test whether the given integrity check is supported.
 //
 // Always returns True for CHECK_NONE and CHECK_CRC32.
-SNK_SMALL bool is_check_supported(Int check_id);
+inline SNK_SMALL bool is_check_supported(Int check_id)
+{
+    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), check_id);
+
+    // L413: return _is_check_supported(_c_int(check_id))
+    Int _c_int_1 = _lzma::_c_int(py::box(check_id));  SNK_DROP(check_id); SNK_CHECK(413);
+    return py::lzma::is_check_supported(_c_int_1);
+}
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

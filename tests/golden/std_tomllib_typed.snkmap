@@ -1,33 +1,33 @@
 snakehead-sourcemap 1
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
 507 48 def check_signals() -> None:
+516 53 def taken(n: int) -> bytes:
+521 55 return ffi.buffer(lib.sys_data(), n)[:]
+553 91 def decode_name(name: bytes) -> str:
+559 93 if lib.sys_is_windows():
+564 94 return name.decode("utf-8", "surrogatepass")
+568 95 return name.decode("utf-8", "surrogateescape")
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1583 34 def fspath(path: StrPath) -> str:
 1585 42 if isinstance(path, str):
 1586 43 return path
 1588 44 return path.__fspath__()
-1593 53 def taken(n: int) -> bytes:
-1598 55 return ffi.buffer(lib.sys_data(), n)[:]
-1610 58 def _text(code: int) -> str:
-1615 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
-1629 62 def os_error(code: int) -> OSError:
-1633 64 if code <= -65536:
-1635 65 return OSError(0, _text(code), None, -code - 65536)
-1642 66 return OSError(-code, _text(code))
-1649 69 def path_error(code: int, path: str) -> OSError:
-1653 70 if code <= -65536:
-1655 71 return OSError(0, _text(code), path, -code - 65536)
-1662 72 return OSError(-code, _text(code), path)
-1671 81 def encode_path(path: str) -> bytes:
-1675 84 if "\0" in path:
-1678 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
-1686 86 if lib.sys_is_windows():
-1691 87 return path.encode("utf-8", "surrogatepass")
-1695 88 return path.encode("utf-8", "surrogateescape")
-1701 91 def decode_name(name: bytes) -> str:
-1707 93 if lib.sys_is_windows():
-1712 94 return name.decode("utf-8", "surrogatepass")
-1716 95 return name.decode("utf-8", "surrogateescape")
+1596 58 def _text(code: int) -> str:
+1601 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
+1615 62 def os_error(code: int) -> OSError:
+1619 64 if code <= -65536:
+1621 65 return OSError(0, _text(code), None, -code - 65536)
+1628 66 return OSError(-code, _text(code))
+1635 69 def path_error(code: int, path: str) -> OSError:
+1639 70 if code <= -65536:
+1641 71 return OSError(0, _text(code), path, -code - 65536)
+1648 72 return OSError(-code, _text(code), path)
+1657 81 def encode_path(path: str) -> bytes:
+1661 84 if "\0" in path:
+1664 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
+1672 86 if lib.sys_is_windows():
+1677 87 return path.encode("utf-8", "surrogatepass")
+1681 88 return path.encode("utf-8", "surrogateescape")
 file io.cppm ../../stdlib/io.py
 509 55 class UnsupportedOperation(OSError):
 522 91 class IOBase:
@@ -54,6 +54,8 @@ file io.cppm ../../stdlib/io.py
 1596 1757 def __next__(self) -> str:
 1622 2220 def __iter__(self) -> Iterator[str]:
 1650 2240 def __next__(self) -> str:
+1784 2842 def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+1795 2845 return open_as(file, mode, buffering, encoding, errors, newline, True)
 file io.impl.cpp ../../stdlib/io.py
 1601 102 def __init__(self) -> None:
 1603 103 self._closed = False
@@ -1707,289 +1709,287 @@ l 6764 6767
 6782 2837 if "r" in mode:
 6784 2838 return BufferedReader(raw, size)
 6790 2839 return BufferedWriter(raw, size)
-6800 2842 def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-6809 2845 return open_as(file, mode, buffering, encoding, errors, newline, True)
-6839 2869 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-6848 2892 if closefd and isinstance(file, str):
-6851 2893 return open_dynamic(file, mode, buffering, encoding, errors, newline)
-6859 2894 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
-6866 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-6868 2648 _stdin: TextIOWrapper | None = None
-6869 2649 _stdout: TextIOWrapper | None = None
-6870 2650 _stderr: TextIOWrapper | None = None
-6872 2701 _stdout_now: TextIOBase | None = None
-6873 2702 _stderr_now: TextIOBase | None = None
-6878 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7263
-7264 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7266
-7267 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7269
-7270 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7272
-7273 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7275
-7276 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7278
-7279 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7281
-7282 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7284
-7285 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7287
-7288 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7293
-7294 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7296
-7297 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7302
-7303 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7330
-7331 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7336
-7337 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7340
-7341 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+6819 2869 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+6828 2892 if closefd and isinstance(file, str):
+6831 2893 return open_dynamic(file, mode, buffering, encoding, errors, newline)
+6839 2894 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
+6846 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+6848 2648 _stdin: TextIOWrapper | None = None
+6849 2649 _stdout: TextIOWrapper | None = None
+6850 2650 _stderr: TextIOWrapper | None = None
+6852 2701 _stdout_now: TextIOBase | None = None
+6853 2702 _stderr_now: TextIOBase | None = None
+6858 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7243
+7244 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7246
+7247 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7249
+7250 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7252
+7253 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7255
+7256 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7258
+7259 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7261
+7262 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7264
+7265 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7267
+7268 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7273
+7274 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7276
+7277 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7282
+7283 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7310
+7311 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7316
+7317 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7320
+7321 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7326
+7327 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7332
+7333 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7339
+7340 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7343
+7344 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 g 7346
 7347 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7349
+7350 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 g 7352
 7353 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7359
-7360 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7363
-7364 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7366
-7367 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7369
-7370 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7372
-7373 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7375
-7376 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7381
-7382 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7387
-7388 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7394
-7395 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7399
-7400 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7412
-7413 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7427
-7428 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7433
-7434 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7437
-7438 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7464
-7465 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7473
-7474 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7476
-7477 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7479
-7480 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7482
-7483 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7355
+7356 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7361
+7362 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7367
+7368 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7374
+7375 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7379
+7380 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7392
+7393 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7407
+7408 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7413
+7414 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7417
+7418 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7444
+7445 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7453
+7454 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7456
+7457 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7459
+7460 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7462
+7463 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7465
+7466 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7468
+7469 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7471
+7472 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7474
+7475 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7477
+7478 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7480
+7481 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 g 7485
 7486 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 g 7488
 7489 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7491
-7492 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 g 7494
 7495 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7497
-7498 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 g 7500
 7501 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7505
-7506 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7508
-7509 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7514
-7515 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7520
-7521 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7523
-7524 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7527
-7528 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7531
-7532 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7503
+7504 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7507
+7508 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7511
+7512 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7548
+7549 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7553
+7554 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7556
+7557 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7559
+7560 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7562
+7563 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7565
+7566 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 g 7568
 7569 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7573
-7574 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7576
-7577 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7579
-7580 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7582
-7583 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7585
-7586 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7588
-7589 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7591
-7592 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7594
-7595 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7632
-7633 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7638
-7639 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7641
-7642 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7644
-7645 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7647
-7648 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7650
-7651 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7656
-7657 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7660
-7661 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7571
+7572 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7574
+7575 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7612
+7613 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7618
+7619 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7621
+7622 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7624
+7625 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7627
+7628 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7630
+7631 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7636
+7637 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7640
+7641 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7646
+7647 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7651
+7652 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7657
+7658 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7663
+7664 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 g 7666
 7667 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7671
-7672 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7677
-7678 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7683
-7684 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7686
-7687 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7714
-7715 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7720
-7721 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7723
-7724 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7726
-7727 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7729
-7730 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7733
-7734 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7739
-7740 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7742
-7743 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7775
-7776 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7781
-7782 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7784
-7785 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7787
-7788 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7790
-7791 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7793
-7794 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7799
-7800 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7803
-7804 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7809
-7810 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7814
-7815 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7820
-7821 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7824
-7825 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7830
-7831 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7833
-7834 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7866
-7867 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7872
-7873 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7876
-7877 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7881
-7882 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7887
-7888 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7893
-7894 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7897
-7898 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7694
+7695 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7700
+7701 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7703
+7704 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7706
+7707 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7709
+7710 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7713
+7714 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7719
+7720 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7722
+7723 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7755
+7756 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7761
+7762 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7764
+7765 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7767
+7768 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7770
+7771 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7773
+7774 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7779
+7780 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7783
+7784 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7789
+7790 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7794
+7795 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7800
+7801 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7804
+7805 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7810
+7811 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7813
+7814 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7846
+7847 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7852
+7853 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7856
+7857 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7861
+7862 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7867
+7868 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7873
+7874 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7877
+7878 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7880
+7881 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7883
+7884 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7886
+7887 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7889
+7890 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7895
+7896 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 g 7900
 7901 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7903
-7904 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7906
-7907 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7909
-7910 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7915
-7916 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7920
-7921 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7927
-7928 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 7932
-7933 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7907
+7908 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7912
+7913 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7961
+7962 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7978
+7979 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 g 7981
 7982 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7986
+7987 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 7989
+7990 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 g 7998
 7999 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 g 8001
 8002 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8006
-8007 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8009
-8010 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8018
-8019 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8021
-8022 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8024
-8025 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8027
-8028 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8004
+8005 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8007
+8008 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8010
+8011 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8013
+8014 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8016
+8017 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8019
+8020 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8025
+8026 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 g 8030
 8031 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 g 8033
 8034 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 g 8036
 8037 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8039
-8040 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8045
-8046 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8050
-8051 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8053
-8054 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8056
-8057 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8060
-8061 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8063
-8064 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8069
-8070 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8075
-8076 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8123
-8124 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8127
-8128 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8130
-8131 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8133
-8134 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8136
-8137 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-g 8140
-8141 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8040
+8041 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8043
+8044 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8049
+8050 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8055
+8056 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8103
+8104 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8107
+8108 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8110
+8111 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8113
+8114 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8116
+8117 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+g 8120
+8121 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
 40 29 class float_info:
 file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
@@ -2373,6 +2373,8 @@ file os.path.impl.cpp ../../stdlib/os/path.py
 78 42 devnull = "nul" if on_windows else "/dev/null"
 84 2 """os.path: posixpath, or on Windows ntpath.
 file os.cppm ../../stdlib/os/__init__.py
+487 377 def remove(path: StrPath) -> None:
+491 379 unlink(path)
 file os.impl.cpp ../../stdlib/os/__init__.py
 1591 91 def mkdir(path: StrPath, mode: int = 0o777) -> None:
 1595 93 p = fspath(path)
@@ -2402,26 +2404,24 @@ l 1664 1677
 1689 372 r = lib.sys_unlink(encode_path(p))
 1695 373 if r < 0:
 1697 374 raise path_error(r, p)
-1704 377 def remove(path: StrPath) -> None:
-1708 379 unlink(path)
-1712 19 from io import open as fdopen
-1717 20 from os import path as path
-1718 32 from snakehead_osbase import environ as environ
-1720 53 name = "nt" if on_windows else "posix"
-1722 54 linesep = "\r\n" if on_windows else "\n"
-1726 66 O_RDONLY = lib.sys_open_flag(0)
-1730 67 O_WRONLY = lib.sys_open_flag(1)
-1734 68 O_RDWR = lib.sys_open_flag(2)
-1738 69 O_APPEND = lib.sys_open_flag(3)
-1742 70 O_CREAT = lib.sys_open_flag(4)
-1746 71 O_EXCL = lib.sys_open_flag(5)
-1750 72 O_TRUNC = lib.sys_open_flag(6)
-1755 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
-1759 74 O_CLOEXEC = lib.sys_open_flag(8)
-1763 75 O_NOFOLLOW = lib.sys_open_flag(9)
-1767 76 O_DIRECTORY = lib.sys_open_flag(10)
-1771 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
-1778 19 from io import open as fdopen
+1703 19 from io import open as fdopen
+1708 20 from os import path as path
+1709 32 from snakehead_osbase import environ as environ
+1711 53 name = "nt" if on_windows else "posix"
+1713 54 linesep = "\r\n" if on_windows else "\n"
+1717 66 O_RDONLY = lib.sys_open_flag(0)
+1721 67 O_WRONLY = lib.sys_open_flag(1)
+1725 68 O_RDWR = lib.sys_open_flag(2)
+1729 69 O_APPEND = lib.sys_open_flag(3)
+1733 70 O_CREAT = lib.sys_open_flag(4)
+1737 71 O_EXCL = lib.sys_open_flag(5)
+1741 72 O_TRUNC = lib.sys_open_flag(6)
+1746 73 O_NONBLOCK = lib.sys_open_flag(7)    # (these are 0 on Windows, where CPython has no such names)
+1750 74 O_CLOEXEC = lib.sys_open_flag(8)
+1754 75 O_NOFOLLOW = lib.sys_open_flag(9)
+1758 76 O_DIRECTORY = lib.sys_open_flag(10)
+1762 77 O_BINARY = lib.sys_open_flag(11)     # (0 but on Windows)
+1769 19 from io import open as fdopen
 file re._casefix.cppm ../../stdlib/re/_casefix.py
 file re._casefix.impl.cpp ../../stdlib/re/_casefix.py
 28 14 EXTRA_CASES: Final[dict[int, tuple[int, ...]]] = {
@@ -5661,6 +5661,8 @@ l 1227 1233
 2026 821 return Pattern(pattern, flags | p.state.flags, code, p.state.groups() - 1, p.state.groupdict)
 2037 168 def __str__(self) -> str:
 2039 169 return repr(self)
+2043 165 def __repr__(self) -> str:
+2046 166 return _flags_text(self.value) if self.value != 0 else "re.NOFLAG"
 file re.impl.cpp ../../stdlib/re/__init__.py
 149 401 def _found(self, string: AnyStr, pos: int, endpos: int, st: State) -> Match[AnyStr]:
 154 402 n = len(string)
@@ -5771,12 +5773,10 @@ file re.impl.cpp ../../stdlib/re/__init__.py
 569 199 if flags != 0:
 570 200 names.append(hex(flags))
 573 201 return "|".join(names)
-581 165 def __repr__(self) -> str:
-584 166 return _flags_text(self.value) if self.value != 0 else "re.NOFLAG"
-595 128 from ._compiler import dis, make_code
-598 779 _strs: dict[tuple[str, int], Pattern[str]] = {}
-600 780 _bytes: dict[tuple[str, int], Pattern[bytes]] = {}
-606 128 from ._compiler import dis, make_code
+581 128 from ._compiler import dis, make_code
+584 779 _strs: dict[tuple[str, int], Pattern[str]] = {}
+586 780 _bytes: dict[tuple[str, int], Pattern[bytes]] = {}
+592 128 from ._compiler import dis, make_code
 file math.cppm ../../stdlib/math.py
 71 399 def floor(x: int | float, /) -> int:
 75 404 if isinstance(x, int):
@@ -7485,7 +7485,12 @@ file tomllib._parser.cppm ../../stdlib/tomllib/_parser.py
 101 237 class NestedDict:
 120 271 class Output:
 160 379 relative_path_cont_keys = (header + key[:i] for i in range(1, len(key)))
-288 723 def safe_parse_float(float_str):
+255 460 def parse_one_line_basic_str(src, pos):
+259 461 pos += 1
+261 462 return parse_basic_str(src, pos, multiline=False)
+275 550 def parse_basic_str_escape_multiline(src, pos):
+280 551 return parse_basic_str_escape(src, pos, multiline=True)
+304 723 def safe_parse_float(float_str):
 file tomllib._parser.impl.cpp ../../stdlib/tomllib/_parser.py
 31 75 def __init__(self, msg: str, doc: str, pos: int) -> None:
 35 76 lineno = doc.count("\n", 0, pos) + 1
@@ -7783,262 +7788,257 @@ l 1474 1475
 1495 455 if char == '"':
 1497 456 return parse_one_line_basic_str(src, pos)
 1503 457 raise TOMLDecodeError("Invalid initial character for a key part", src, pos)
-1512 460 def parse_one_line_basic_str(src, pos):
-1516 461 pos += 1
-1518 462 return parse_basic_str(src, pos, multiline=False)
-1523 465 def parse_array(src, pos, parse_float):
-1529 466 pos += 1
-1534 467 array: list[Any] = []
-1536 469 pos = skip_comments_and_array_ws(src, pos)
-1539 470 if src.startswith("]", pos):
-1544 471 return pos + 1, array
-1547 472 while True:
-1549 473 pos, val = parse_value(src, pos, parse_float)
-1555 474 array.append(val)
-1556 475 pos = skip_comments_and_array_ws(src, pos)
-1559 477 c = src[pos : pos + 1]
-1564 478 if c == "]":
-1567 479 return pos + 1, array
-1572 480 if c != ",":
-1575 481 raise TOMLDecodeError("Unclosed array", src, pos)
-1582 482 pos += 1
-1584 484 pos = skip_comments_and_array_ws(src, pos)
-1587 485 if src.startswith("]", pos):
-1592 486 return pos + 1, array
-1596 472 while True:
-1600 489 def parse_inline_table(src, pos, parse_float):
-1610 490 pos += 1
-1626 491 nested_dict = NestedDict()
-1628 492 flags = Flags()
-1630 494 pos = skip_chars(src, pos, TOML_WS)
-1633 495 if src.startswith("}", pos):
-1638 496 return pos + 1, nested_dict.dict
-1644 497 while True:
-1646 498 pos, key, value = parse_key_value_pair(src, pos, parse_float)
-1657 499 key_parent, key_stem = key[:-1], key[-1]
-1665 500 if flags.is_(key, Flags.FROZEN):
-1676 501 raise TOMLDecodeError(f"Cannot mutate immutable namespace {key}", src, pos)
-1685 502 try:
-1687 503 nest = nested_dict.get_or_create_nest(key_parent, access_lists=False)
-l 1686 1690
-1692 505 raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
-l 1691 1698
-1701 506 if key_stem in nest:
-1704 507 raise TOMLDecodeError(f"Duplicate inline table key {key_stem!r}", src, pos)
-1713 508 nest[key_stem] = value
-1714 509 pos = skip_chars(src, pos, TOML_WS)
-1716 510 c = src[pos : pos + 1]
-1720 511 if c == "}":
-1723 512 return pos + 1, nested_dict.dict
-1731 513 if c != ",":
-1734 514 raise TOMLDecodeError("Unclosed inline table", src, pos)
-1743 515 if isinstance(value, (dict, list)):
-1752 516 flags.set(key, Flags.FROZEN, recursive=True)
-1762 517 pos += 1
-1763 518 pos = skip_chars(src, pos, TOML_WS)
-1766 497 while True:
-1770 521 def parse_basic_str_escape(
-1776 524 escape_id = src[pos : pos + 2]
-1783 525 pos += 2
-1798 526 if multiline and escape_id in {"\\ ", "\\\t", "\\\n"}:
-1813 529 if escape_id != "\\\n":
-1815 530 pos = skip_chars(src, pos, TOML_WS)
-1817 531 try:
-1819 532 char = src[pos]
-l 1818 1821
-1822 534 return pos, ""
-l 1822 1824
-1825 531 try:
-1829 535 if char != "\n":
-1832 536 raise TOMLDecodeError("Unescaped '\\' in a string", src, pos)
-1839 537 pos += 1
-1841 538 pos = skip_chars(src, pos, TOML_WS_AND_NEWLINE)
-1842 539 return pos, ""
-1848 540 if escape_id == "\\u":
-1851 541 return parse_hex_char(src, pos, 4)
-1856 542 if escape_id == "\\U":
-1859 543 return parse_hex_char(src, pos, 8)
-1862 544 try:
-1864 545 return pos, BASIC_STR_ESCAPE_REPLACEMENTS[escape_id]
-l 1863 1869
-1872 547 raise TOMLDecodeError("Unescaped '\\' in a string", src, pos) from None
-l 1870 1878
-1879 544 try:
-1885 550 def parse_basic_str_escape_multiline(src, pos):
-1890 551 return parse_basic_str_escape(src, pos, multiline=True)
-1896 554 def parse_hex_char(src, pos, hex_len):
-1901 555 hex_str = src[pos : pos + hex_len]
-1911 556 if len(hex_str) != hex_len or not HEXDIGIT_CHARS.issuperset(hex_str):
-1922 557 raise TOMLDecodeError("Invalid hex value", src, pos)
-1929 558 pos += hex_len
-1931 559 hex_int = int(str(hex_str), 16)
-1938 560 if not is_unicode_scalar_value(hex_int):
-1945 562 "Escaped character is not a Unicode scalar value", src, pos
-1946 561 raise TOMLDecodeError(
-1950 562 "Escaped character is not a Unicode scalar value", src, pos
-1951 561 raise TOMLDecodeError(
-1954 564 return pos, chr(hex_int)
-1959 567 def parse_literal_str(src, pos):
-1963 568 pos += 1  # Skip starting apostrophe
-1965 569 start_pos = pos
-1966 570 pos = skip_until(
-1969 573 return pos + 1, src[start_pos:pos]  # Skip ending apostrophe
-1975 576 def parse_multiline_str(src, pos, *, literal):
-1982 577 pos += 3
-1990 578 if src.startswith("\n", pos):
-1994 579 pos += 1
-2011 581 if literal:
-2013 582 delim = "'"
-2014 583 end_pos = skip_until(
-2017 590 result = src[pos:end_pos]
-2018 591 pos = end_pos + 3
-2020 593 delim = '"'
-2022 594 pos, result = parse_basic_str(src, pos, multiline=True)
-2032 598 if not src.startswith(delim, pos):
-2035 599 return pos, result
-2037 600 pos += 1
-2040 601 if not src.startswith(delim, pos):
-2044 602 return pos, result + delim
-2047 603 pos += 1
-2049 604 return pos, result + (delim * 2)
-2055 607 def parse_basic_str(src, pos, *, multiline):
-2060 608 if multiline:
-2077 609 error_on = ILLEGAL_MULTILINE_BASIC_STR_CHARS
-2078 610 parse_escapes = parse_basic_str_escape_multiline
-g 2085
-2086 610 parse_escapes = parse_basic_str_escape_multiline
-2088 612 error_on = ILLEGAL_BASIC_STR_CHARS
-2089 613 parse_escapes = parse_basic_str_escape
-g 2097
-2098 613 parse_escapes = parse_basic_str_escape
-2102 614 result = ""
-2103 615 start_pos = pos
-2104 616 while True:
-2105 617 try:
-2107 618 char = src[pos]
-l 2106 2109
-2111 620 raise TOMLDecodeError("Unterminated string", src, pos) from None
-l 2110 2117
-2125 621 if char == '"':
-2129 622 if not multiline:
-2132 623 return pos + 1, result + src[start_pos:pos]
-2139 624 if src.startswith('"""', pos):
-2144 625 return pos + 3, result + src[start_pos:pos]
-2149 626 pos += 1
-2150 627 continue
-2158 628 if char == "\\":
-2161 629 result += src[start_pos:pos]
-2164 630 pos, parsed_escape = parse_escapes(src, pos)
-2170 631 result += parsed_escape
-2171 632 start_pos = pos
-2172 633 continue
-2176 634 if char in error_on:
-2179 635 raise TOMLDecodeError(f"Illegal character {char!r}", src, pos)
-2188 636 pos += 1
-2190 616 while True:
-2194 639 def parse_value(  # noqa: C901
-2202 642 try:
-2218 643 char: str | None = src[pos]
-l 2217 2225
-2226 645 char = None
-l 2226 2227
-2229 650 if char == '"':
-2232 651 if src.startswith('"""', pos):
-2237 652 return parse_multiline_str(src, pos, literal=False)
-2242 653 return parse_one_line_basic_str(src, pos)
-2247 656 if char == "'":
-2250 657 if src.startswith("'''", pos):
-2255 658 return parse_multiline_str(src, pos, literal=True)
-2260 659 return parse_literal_str(src, pos)
-2264 662 if char == "t":
-2267 663 if src.startswith("true", pos):
-2272 664 return pos + 4, True
-2276 665 if char == "f":
-2279 666 if src.startswith("false", pos):
-2284 667 return pos + 5, False
-2289 670 if char == "[":
-2291 671 return parse_array(src, pos, parse_float)
-2296 674 if char == "{":
-2298 675 return parse_inline_table(src, pos, parse_float)
-2304 678 datetime_match: re.Match[str] | None = RE_DATETIME.match(src, pos)
-2309 679 if datetime_match:
-2310 680 try:
-2312 681 datetime_obj = match_to_datetime(datetime_match)
-l 2311 2319
-2321 683 raise TOMLDecodeError("Invalid date or datetime", src, pos) from e
-l 2320 2327
-2329 684 return datetime_match.end(), datetime_obj
-2334 685 localtime_match: re.Match[str] | None = RE_LOCALTIME.match(src, pos)
-2339 686 if localtime_match:
-2341 687 return localtime_match.end(), match_to_localtime(localtime_match)
-2351 692 number_match: re.Match[str] | None = RE_NUMBER.match(src, pos)
-2356 693 if number_match:
-2358 694 return number_match.end(), match_to_number(number_match, parse_float)
-2367 697 first_three = src[pos : pos + 3]
-2372 698 if first_three in {"inf", "nan"}:
-2377 699 return pos + 3, parse_float(first_three)
-2382 700 first_four = src[pos : pos + 4]
-2387 701 if first_four in {"-inf", "+inf", "-nan", "+nan"}:
-2395 702 return pos + 4, parse_float(first_four)
-2401 704 raise TOMLDecodeError("Invalid value", src, pos)
-2410 707 def is_unicode_scalar_value(codepoint):
-2415 708 return (0 <= codepoint <= 55295) or (57344 <= codepoint <= 1114111)
-2434 723 def safe_parse_float(float_str):
-2438 724 float_value = parse_float(float_str)
-2442 725 if isinstance(float_value, (dict, list)):
-2451 726 raise ValueError("parse_float must not return dicts or lists")
-2454 727 return float_value
-2464 711 def make_safe_parse_float(parse_float):
-2470 720 if parse_float is float:
-2473 721 return float
-2478 723 def safe_parse_float(float_str):
-2482 729 return safe_parse_float
-g 2487
-2493 8 import re
-2502 11 from ._re import (
-2503 0 
-2520 20 TYPE_CHECKING = False
-2524 21 if TYPE_CHECKING:
-2528 31 MAX_KEY_PARTS: Final = sys.getrecursionlimit()
-2531 33 ASCII_CTRL = frozenset(chr(i) for i in range(32)) | frozenset(chr(127))
-l 2534 2538
-l 2539 2542
-2554 37 ILLEGAL_BASIC_STR_CHARS = ASCII_CTRL - frozenset("\t")
-2559 38 ILLEGAL_MULTILINE_BASIC_STR_CHARS = ASCII_CTRL - frozenset("\t\n")
-2564 40 ILLEGAL_LITERAL_STR_CHARS = ILLEGAL_BASIC_STR_CHARS
-2565 41 ILLEGAL_MULTILINE_LITERAL_STR_CHARS = ILLEGAL_MULTILINE_BASIC_STR_CHARS
-2568 43 ILLEGAL_COMMENT_CHARS = ILLEGAL_BASIC_STR_CHARS
-2571 45 TOML_WS = frozenset(" \t")
-2575 46 TOML_WS_AND_NEWLINE = TOML_WS | frozenset("\n")
-2582 47 BARE_KEY_CHARS = frozenset(
-2587 50 KEY_INITIAL_CHARS = BARE_KEY_CHARS | frozenset("\"'")
-2592 51 HEXDIGIT_CHARS = frozenset("abcdef" "ABCDEF" "0123456789")
-2596 53 BASIC_STR_ESCAPE_REPLACEMENTS: dict[str, str] = {
-2602 96 def load(fp: Any, /, *, parse_float: Any = float) -> dict[str, Any]:
-2607 108 def loads(s: str, /, *, parse_float: Any = float) -> dict[str, Any]:  # noqa: C901
-2610 183 FROZEN = 0
-2613 186 EXPLICIT_NEST = 1
-2619 8 import re
-g 2779
-2780 8 import re
-g 2782
-2783 8 import re
-g 2785
-2786 8 import re
-g 2788
-2789 8 import re
-g 2791
-2792 8 import re
-g 2794
-2795 8 import re
-g 2825
-2826 8 import re
+1512 465 def parse_array(src, pos, parse_float):
+1518 466 pos += 1
+1523 467 array: list[Any] = []
+1525 469 pos = skip_comments_and_array_ws(src, pos)
+1528 470 if src.startswith("]", pos):
+1533 471 return pos + 1, array
+1536 472 while True:
+1538 473 pos, val = parse_value(src, pos, parse_float)
+1544 474 array.append(val)
+1545 475 pos = skip_comments_and_array_ws(src, pos)
+1548 477 c = src[pos : pos + 1]
+1553 478 if c == "]":
+1556 479 return pos + 1, array
+1561 480 if c != ",":
+1564 481 raise TOMLDecodeError("Unclosed array", src, pos)
+1571 482 pos += 1
+1573 484 pos = skip_comments_and_array_ws(src, pos)
+1576 485 if src.startswith("]", pos):
+1581 486 return pos + 1, array
+1585 472 while True:
+1589 489 def parse_inline_table(src, pos, parse_float):
+1599 490 pos += 1
+1615 491 nested_dict = NestedDict()
+1617 492 flags = Flags()
+1619 494 pos = skip_chars(src, pos, TOML_WS)
+1622 495 if src.startswith("}", pos):
+1627 496 return pos + 1, nested_dict.dict
+1633 497 while True:
+1635 498 pos, key, value = parse_key_value_pair(src, pos, parse_float)
+1646 499 key_parent, key_stem = key[:-1], key[-1]
+1654 500 if flags.is_(key, Flags.FROZEN):
+1665 501 raise TOMLDecodeError(f"Cannot mutate immutable namespace {key}", src, pos)
+1674 502 try:
+1676 503 nest = nested_dict.get_or_create_nest(key_parent, access_lists=False)
+l 1675 1679
+1681 505 raise TOMLDecodeError("Cannot overwrite a value", src, pos) from None
+l 1680 1687
+1690 506 if key_stem in nest:
+1693 507 raise TOMLDecodeError(f"Duplicate inline table key {key_stem!r}", src, pos)
+1702 508 nest[key_stem] = value
+1703 509 pos = skip_chars(src, pos, TOML_WS)
+1705 510 c = src[pos : pos + 1]
+1709 511 if c == "}":
+1712 512 return pos + 1, nested_dict.dict
+1720 513 if c != ",":
+1723 514 raise TOMLDecodeError("Unclosed inline table", src, pos)
+1732 515 if isinstance(value, (dict, list)):
+1741 516 flags.set(key, Flags.FROZEN, recursive=True)
+1751 517 pos += 1
+1752 518 pos = skip_chars(src, pos, TOML_WS)
+1755 497 while True:
+1759 521 def parse_basic_str_escape(
+1765 524 escape_id = src[pos : pos + 2]
+1772 525 pos += 2
+1787 526 if multiline and escape_id in {"\\ ", "\\\t", "\\\n"}:
+1802 529 if escape_id != "\\\n":
+1804 530 pos = skip_chars(src, pos, TOML_WS)
+1806 531 try:
+1808 532 char = src[pos]
+l 1807 1810
+1811 534 return pos, ""
+l 1811 1813
+1814 531 try:
+1818 535 if char != "\n":
+1821 536 raise TOMLDecodeError("Unescaped '\\' in a string", src, pos)
+1828 537 pos += 1
+1830 538 pos = skip_chars(src, pos, TOML_WS_AND_NEWLINE)
+1831 539 return pos, ""
+1837 540 if escape_id == "\\u":
+1840 541 return parse_hex_char(src, pos, 4)
+1845 542 if escape_id == "\\U":
+1848 543 return parse_hex_char(src, pos, 8)
+1851 544 try:
+1853 545 return pos, BASIC_STR_ESCAPE_REPLACEMENTS[escape_id]
+l 1852 1858
+1861 547 raise TOMLDecodeError("Unescaped '\\' in a string", src, pos) from None
+l 1859 1867
+1868 544 try:
+1874 554 def parse_hex_char(src, pos, hex_len):
+1879 555 hex_str = src[pos : pos + hex_len]
+1889 556 if len(hex_str) != hex_len or not HEXDIGIT_CHARS.issuperset(hex_str):
+1900 557 raise TOMLDecodeError("Invalid hex value", src, pos)
+1907 558 pos += hex_len
+1909 559 hex_int = int(str(hex_str), 16)
+1916 560 if not is_unicode_scalar_value(hex_int):
+1923 562 "Escaped character is not a Unicode scalar value", src, pos
+1924 561 raise TOMLDecodeError(
+1928 562 "Escaped character is not a Unicode scalar value", src, pos
+1929 561 raise TOMLDecodeError(
+1932 564 return pos, chr(hex_int)
+1937 567 def parse_literal_str(src, pos):
+1941 568 pos += 1  # Skip starting apostrophe
+1943 569 start_pos = pos
+1944 570 pos = skip_until(
+1947 573 return pos + 1, src[start_pos:pos]  # Skip ending apostrophe
+1953 576 def parse_multiline_str(src, pos, *, literal):
+1960 577 pos += 3
+1968 578 if src.startswith("\n", pos):
+1972 579 pos += 1
+1989 581 if literal:
+1991 582 delim = "'"
+1992 583 end_pos = skip_until(
+1995 590 result = src[pos:end_pos]
+1996 591 pos = end_pos + 3
+1998 593 delim = '"'
+2000 594 pos, result = parse_basic_str(src, pos, multiline=True)
+2010 598 if not src.startswith(delim, pos):
+2013 599 return pos, result
+2015 600 pos += 1
+2018 601 if not src.startswith(delim, pos):
+2022 602 return pos, result + delim
+2025 603 pos += 1
+2027 604 return pos, result + (delim * 2)
+2033 607 def parse_basic_str(src, pos, *, multiline):
+2038 608 if multiline:
+2055 609 error_on = ILLEGAL_MULTILINE_BASIC_STR_CHARS
+2056 610 parse_escapes = parse_basic_str_escape_multiline
+g 2063
+2064 610 parse_escapes = parse_basic_str_escape_multiline
+2066 612 error_on = ILLEGAL_BASIC_STR_CHARS
+2067 613 parse_escapes = parse_basic_str_escape
+g 2075
+2076 613 parse_escapes = parse_basic_str_escape
+2080 614 result = ""
+2081 615 start_pos = pos
+2082 616 while True:
+2083 617 try:
+2085 618 char = src[pos]
+l 2084 2087
+2089 620 raise TOMLDecodeError("Unterminated string", src, pos) from None
+l 2088 2095
+2103 621 if char == '"':
+2107 622 if not multiline:
+2110 623 return pos + 1, result + src[start_pos:pos]
+2117 624 if src.startswith('"""', pos):
+2122 625 return pos + 3, result + src[start_pos:pos]
+2127 626 pos += 1
+2128 627 continue
+2136 628 if char == "\\":
+2139 629 result += src[start_pos:pos]
+2142 630 pos, parsed_escape = parse_escapes(src, pos)
+2148 631 result += parsed_escape
+2149 632 start_pos = pos
+2150 633 continue
+2154 634 if char in error_on:
+2157 635 raise TOMLDecodeError(f"Illegal character {char!r}", src, pos)
+2166 636 pos += 1
+2168 616 while True:
+2172 639 def parse_value(  # noqa: C901
+2180 642 try:
+2196 643 char: str | None = src[pos]
+l 2195 2203
+2204 645 char = None
+l 2204 2205
+2207 650 if char == '"':
+2210 651 if src.startswith('"""', pos):
+2215 652 return parse_multiline_str(src, pos, literal=False)
+2220 653 return parse_one_line_basic_str(src, pos)
+2225 656 if char == "'":
+2228 657 if src.startswith("'''", pos):
+2233 658 return parse_multiline_str(src, pos, literal=True)
+2238 659 return parse_literal_str(src, pos)
+2242 662 if char == "t":
+2245 663 if src.startswith("true", pos):
+2250 664 return pos + 4, True
+2254 665 if char == "f":
+2257 666 if src.startswith("false", pos):
+2262 667 return pos + 5, False
+2267 670 if char == "[":
+2269 671 return parse_array(src, pos, parse_float)
+2274 674 if char == "{":
+2276 675 return parse_inline_table(src, pos, parse_float)
+2282 678 datetime_match: re.Match[str] | None = RE_DATETIME.match(src, pos)
+2287 679 if datetime_match:
+2288 680 try:
+2290 681 datetime_obj = match_to_datetime(datetime_match)
+l 2289 2297
+2299 683 raise TOMLDecodeError("Invalid date or datetime", src, pos) from e
+l 2298 2305
+2307 684 return datetime_match.end(), datetime_obj
+2312 685 localtime_match: re.Match[str] | None = RE_LOCALTIME.match(src, pos)
+2317 686 if localtime_match:
+2319 687 return localtime_match.end(), match_to_localtime(localtime_match)
+2329 692 number_match: re.Match[str] | None = RE_NUMBER.match(src, pos)
+2334 693 if number_match:
+2336 694 return number_match.end(), match_to_number(number_match, parse_float)
+2345 697 first_three = src[pos : pos + 3]
+2350 698 if first_three in {"inf", "nan"}:
+2355 699 return pos + 3, parse_float(first_three)
+2360 700 first_four = src[pos : pos + 4]
+2365 701 if first_four in {"-inf", "+inf", "-nan", "+nan"}:
+2373 702 return pos + 4, parse_float(first_four)
+2379 704 raise TOMLDecodeError("Invalid value", src, pos)
+2388 707 def is_unicode_scalar_value(codepoint):
+2393 708 return (0 <= codepoint <= 55295) or (57344 <= codepoint <= 1114111)
+2412 723 def safe_parse_float(float_str):
+2416 724 float_value = parse_float(float_str)
+2420 725 if isinstance(float_value, (dict, list)):
+2429 726 raise ValueError("parse_float must not return dicts or lists")
+2432 727 return float_value
+2442 711 def make_safe_parse_float(parse_float):
+2448 720 if parse_float is float:
+2451 721 return float
+2456 723 def safe_parse_float(float_str):
+2460 729 return safe_parse_float
+g 2465
+2471 8 import re
+2480 11 from ._re import (
+2481 0 
+2498 20 TYPE_CHECKING = False
+2502 21 if TYPE_CHECKING:
+2506 31 MAX_KEY_PARTS: Final = sys.getrecursionlimit()
+2509 33 ASCII_CTRL = frozenset(chr(i) for i in range(32)) | frozenset(chr(127))
+l 2512 2516
+l 2517 2520
+2532 37 ILLEGAL_BASIC_STR_CHARS = ASCII_CTRL - frozenset("\t")
+2537 38 ILLEGAL_MULTILINE_BASIC_STR_CHARS = ASCII_CTRL - frozenset("\t\n")
+2542 40 ILLEGAL_LITERAL_STR_CHARS = ILLEGAL_BASIC_STR_CHARS
+2543 41 ILLEGAL_MULTILINE_LITERAL_STR_CHARS = ILLEGAL_MULTILINE_BASIC_STR_CHARS
+2546 43 ILLEGAL_COMMENT_CHARS = ILLEGAL_BASIC_STR_CHARS
+2549 45 TOML_WS = frozenset(" \t")
+2553 46 TOML_WS_AND_NEWLINE = TOML_WS | frozenset("\n")
+2560 47 BARE_KEY_CHARS = frozenset(
+2565 50 KEY_INITIAL_CHARS = BARE_KEY_CHARS | frozenset("\"'")
+2570 51 HEXDIGIT_CHARS = frozenset("abcdef" "ABCDEF" "0123456789")
+2574 53 BASIC_STR_ESCAPE_REPLACEMENTS: dict[str, str] = {
+2580 96 def load(fp: Any, /, *, parse_float: Any = float) -> dict[str, Any]:
+2585 108 def loads(s: str, /, *, parse_float: Any = float) -> dict[str, Any]:  # noqa: C901
+2588 183 FROZEN = 0
+2591 186 EXPLICIT_NEST = 1
+2597 8 import re
+g 2757
+2758 8 import re
+g 2760
+2761 8 import re
+g 2763
+2764 8 import re
+g 2766
+2767 8 import re
+g 2769
+2770 8 import re
+g 2772
+2773 8 import re
+g 2803
+2804 8 import re
+g 2806
+2807 8 import re
+g 2811
+2812 8 import re
 g 2828
 2829 8 import re
-g 2833
-2834 8 import re
-g 2850
-2851 8 import re
 file tomllib.cppm ../../stdlib/tomllib/__init__.py
 file tomllib.impl.cpp ../../stdlib/tomllib/__init__.py
 22 0 

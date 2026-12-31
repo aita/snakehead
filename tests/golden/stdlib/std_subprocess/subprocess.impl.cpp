@@ -3355,27 +3355,6 @@ std::pair<Int, str> getstatusoutput(std::variant<list<str>, str> cmd, Optional<s
     return {exitcode, data};
 }
 
-// L1371: def getoutput(cmd: _Command, *, encoding: str | None = None, errors: str | None = None) ->
-//         str:
-// Return output (stdout or stderr) of executing cmd in a shell.
-//
-// Like getstatusoutput(), except the exit status is ignored and the return
-// value is a string containing the command's output.  Example:
-//
-// >>> import subprocess
-// >>> subprocess.getoutput('ls /bin/ls')
-// '/bin/ls'
-SNK_SMALL str getoutput(std::variant<list<str>, str> cmd, Optional<str> encoding,
-        Optional<str> errors)
-{
-    SNK_LIB_FRAME(str);
-
-    // L1381: return getstatusoutput(cmd, encoding=encoding, errors=errors)[1]
-    std::pair<Int, str> getstatusoutput_1 = subprocess::getstatusoutput(cmd, encoding, errors);
-            SNK_CHECK(1381);
-    return std::get<1>(getstatusoutput_1);
-}
-
 // ../../stdlib/subprocess.py's top, which the initialisation runs.
 void snk_h_top()
 {

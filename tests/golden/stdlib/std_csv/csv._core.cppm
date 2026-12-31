@@ -228,7 +228,7 @@ export namespace snk::csv::_core {
 //         None = None, skipinitialspace: bool | None = None, lineterminator: str | None = None,
 //         quoting: int | None = None, strict: bool | None = None) -> None:
 // Create a mapping from a string name to a CSV dialect.
-SNK_SMALL void register_dialect(str name,
+inline SNK_SMALL void register_dialect(str name,
         std::variant<Dialect*, str> dialect =
         std::variant<Dialect*, str>{std::in_place_index<1>, "excel"},
         Optional<str> delimiter = Optional<str>{py::nothing},
@@ -238,7 +238,17 @@ SNK_SMALL void register_dialect(str name,
         Optional<bool> skipinitialspace = Optional<bool>{py::nothing},
         Optional<str> lineterminator = Optional<str>{py::nothing},
         Optional<Int> quoting = Optional<Int>{py::nothing},
-        Optional<bool> strict = Optional<bool>{py::nothing});
+        Optional<bool> strict = Optional<bool>{py::nothing})
+{
+    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), name);
+
+    // L158: _dialects[name] = make_dialect(dialect, delimiter, quotechar, escapechar, doublequote,
+    //         skipinitialspace,
+    //                                      lineterminator, quoting, strict)
+    Dialect* make_dialect_1 = _core::make_dialect(dialect, delimiter, quotechar, escapechar,
+            doublequote, skipinitialspace, lineterminator, quoting, strict);  SNK_CHECK(158);
+    _core::_dialects.set(name, make_dialect_1);
+}
 
 // L162: def unregister_dialect(name: str) -> None:
 // Delete the name/dialect mapping associated with a string name.

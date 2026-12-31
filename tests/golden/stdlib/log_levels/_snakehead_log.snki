@@ -100,4 +100,4 @@ def warning(msg: str) -> None: may raise TypeError; may allocate; escapes msg
 def log(level: int, msg: str) -> None: may raise TypeError; may allocate; escapes level, msg
 def logger(name: str) -> Logger: may allocate; escapes name
 def $init() -> None: may raise IndexError, KeyError; may allocate
-cpp-interface 9ed36cf61837f90bfe92cfa9d07c1e87
+cpp-interface 57098784941895af086ac3e809dd5c91

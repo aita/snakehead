@@ -3245,6 +3245,8 @@ l 1227 1233
 2043 821 return Pattern(pattern, flags | p.state.flags, code, p.state.groups() - 1, p.state.groupdict)
 2054 168 def __str__(self) -> str:
 2056 169 return repr(self)
+2060 165 def __repr__(self) -> str:
+2063 166 return _flags_text(self.value) if self.value != 0 else "re.NOFLAG"
 file re.impl.cpp ../../stdlib/re/__init__.py
 149 401 def _found(self, string: AnyStr, pos: int, endpos: int, st: State) -> Match[AnyStr]:
 154 402 n = len(string)
@@ -3355,18 +3357,26 @@ file re.impl.cpp ../../stdlib/re/__init__.py
 569 199 if flags != 0:
 570 200 names.append(hex(flags))
 573 201 return "|".join(names)
-581 165 def __repr__(self) -> str:
-584 166 return _flags_text(self.value) if self.value != 0 else "re.NOFLAG"
-595 128 from ._compiler import dis, make_code
-598 779 _strs: dict[tuple[str, int], Pattern[str]] = {}
-600 780 _bytes: dict[tuple[str, int], Pattern[bytes]] = {}
-606 128 from ._compiler import dis, make_code
+581 128 from ._compiler import dis, make_code
+584 779 _strs: dict[tuple[str, int], Pattern[str]] = {}
+586 780 _bytes: dict[tuple[str, int], Pattern[bytes]] = {}
+592 128 from ._compiler import dis, make_code
 file _dyn_re.cppm ../../stdlib/_dyn_re.py
 47 48 class mappingproxy:
 117 112 class Match:
 192 231 class Pattern:
 262 215 def _each_str(of, string, found: Iterator[re.Match[str]]):
 290 223 def _each_bytes(of, string, found: Iterator[re.Match[bytes]]):
+340 380 def match(pattern, string, flags: int = 0):
+346 383 return compile(pattern, flags).match(string)
+358 398 def sub(pattern, repl, string, count=0, flags: int = 0):
+366 405 return compile(pattern, flags).sub(repl, string, count)
+380 408 def subn(pattern, repl, string, count=0, flags: int = 0):
+388 417 return compile(pattern, flags).subn(repl, string, count)
+403 420 def split(pattern, string, maxsplit=0, flags: int = 0):
+410 428 return compile(pattern, flags).split(string, maxsplit)
+425 431 def findall(pattern, string, flags: int = 0):
+432 439 return compile(pattern, flags).findall(string)
 file _dyn_re.impl.cpp ../../stdlib/_dyn_re.py
 40 51 def __init__(self, mapping):
 42 52 self._snk_d = mapping
@@ -3604,119 +3614,109 @@ file _dyn_re.impl.cpp ../../stdlib/_dyn_re.py
 1780 375 if not bits & 128:   # (DEBUG)
 1783 376 _known[key] = p
 1786 377 return p
-1792 380 def match(pattern, string, flags: int = 0):
-1798 383 return compile(pattern, flags).match(string)
-1810 398 def sub(pattern, repl, string, count=0, flags: int = 0):
-1817 405 return compile(pattern, flags).sub(repl, string, count)
-1831 408 def subn(pattern, repl, string, count=0, flags: int = 0):
-1838 417 return compile(pattern, flags).subn(repl, string, count)
-1853 420 def split(pattern, string, maxsplit=0, flags: int = 0):
-1860 428 return compile(pattern, flags).split(string, maxsplit)
-1875 431 def findall(pattern, string, flags: int = 0):
-1882 439 return compile(pattern, flags).findall(string)
-1889 450 def escape(pattern):
-1893 454 if isinstance(pattern, str):
-1895 455 return re.escape(_str(pattern))
-1900 456 return re.escape(_bytes(pattern))
-1906 12 import re
-1911 0 
-1922 15 _END = 9223372036854775807
-1925 267 def match(self, string, pos=0, endpos=_END):
-1927 273 def fullmatch(self, string, pos=0, endpos=_END):
-1929 279 def search(self, string, pos=0, endpos=_END):
-1931 287 def finditer(self, string, pos=0, endpos=_END):
-1933 295 def findall(self, string, pos=0, endpos=_END):
-1935 356 _MAXCACHE = 512
-1937 357 _known = {}
-1943 12 import re
-g 2041
-2042 12 import re
-g 2044
-2045 12 import re
-g 2047
-2048 12 import re
-g 2050
-2051 12 import re
-g 2053
-2054 12 import re
-g 2056
-2057 12 import re
+1791 450 def escape(pattern):
+1795 454 if isinstance(pattern, str):
+1797 455 return re.escape(_str(pattern))
+1802 456 return re.escape(_bytes(pattern))
+1808 12 import re
+1813 0 
+1824 15 _END = 9223372036854775807
+1827 267 def match(self, string, pos=0, endpos=_END):
+1829 273 def fullmatch(self, string, pos=0, endpos=_END):
+1831 279 def search(self, string, pos=0, endpos=_END):
+1833 287 def finditer(self, string, pos=0, endpos=_END):
+1835 295 def findall(self, string, pos=0, endpos=_END):
+1837 356 _MAXCACHE = 512
+1839 357 _known = {}
+1845 12 import re
+g 1943
+1944 12 import re
+g 1946
+1947 12 import re
+g 1949
+1950 12 import re
+g 1952
+1953 12 import re
+g 1955
+1956 12 import re
+g 1958
+1959 12 import re
+g 1961
+1962 12 import re
+g 1964
+1965 12 import re
+g 1967
+1968 12 import re
+g 1970
+1971 12 import re
+g 1973
+1974 12 import re
+g 1976
+1977 12 import re
+g 1979
+1980 12 import re
+g 1983
+1984 12 import re
+g 1986
+1987 12 import re
+g 1989
+1990 12 import re
+g 1992
+1993 12 import re
+g 2036
+2037 12 import re
+g 2042
+2043 12 import re
+g 2045
+2046 12 import re
+g 2048
+2049 12 import re
+g 2052
+2053 12 import re
+g 2055
+2056 12 import re
 g 2059
 2060 12 import re
-g 2062
-2063 12 import re
-g 2065
-2066 12 import re
-g 2068
-2069 12 import re
+g 2063
+2064 12 import re
+g 2067
+2068 12 import re
 g 2071
 2072 12 import re
-g 2074
-2075 12 import re
-g 2077
-2078 12 import re
-g 2081
-2082 12 import re
-g 2084
-2085 12 import re
-g 2087
-2088 12 import re
-g 2090
-2091 12 import re
-g 2134
-2135 12 import re
-g 2140
-2141 12 import re
-g 2143
-2144 12 import re
-g 2146
-2147 12 import re
-g 2150
-2151 12 import re
-g 2153
-2154 12 import re
-g 2157
-2158 12 import re
-g 2161
-2162 12 import re
-g 2165
-2166 12 import re
-g 2169
-2170 12 import re
-g 2173
-2174 12 import re
-g 2176
-2177 12 import re
-g 2253
-2254 12 import re
-g 2258
-2259 12 import re
-g 2261
-2262 12 import re
-g 2265
-2266 12 import re
-g 2270
-2271 12 import re
-g 2276
-2277 12 import re
-g 2282
-2283 12 import re
-g 2288
-2289 12 import re
-g 2294
-2295 12 import re
-g 2300
-2301 12 import re
-g 2304
-2305 12 import re
-g 2308
-2309 12 import re
-g 2312
-2313 12 import re
-g 2315
-2316 12 import re
-g 2318
-2319 12 import re
+g 2075
+2076 12 import re
+g 2078
+2079 12 import re
+g 2155
+2156 12 import re
+g 2160
+2161 12 import re
+g 2163
+2164 12 import re
+g 2167
+2168 12 import re
+g 2172
+2173 12 import re
+g 2178
+2179 12 import re
+g 2184
+2185 12 import re
+g 2190
+2191 12 import re
+g 2196
+2197 12 import re
+g 2202
+2203 12 import re
+g 2206
+2207 12 import re
+g 2210
+2211 12 import re
+g 2214
+2215 12 import re
+g 2217
+2218 12 import re
+g 2220
+2221 12 import re
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 31 144 def repr_(obj, /):
 36 145 return repr(obj)

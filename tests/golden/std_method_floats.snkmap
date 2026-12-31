@@ -2,26 +2,30 @@ snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
 64 54 def sqrt(x: float, /) -> float:
 77 66 def exp(x: float, /) -> float:
-134 190 def sin(x: float, /) -> float:
-147 196 def cos(x: float, /) -> float:
-162 217 def acos(x: float, /) -> float:
-178 371 def lgamma(x: float, /) -> float:
-207 399 def floor(x: int | float, /) -> int:
-211 404 if isinstance(x, int):
-212 405 return x
-215 406 return _floor(x)
-223 413 def ceil(x: int | float, /) -> int:
-227 418 if isinstance(x, int):
-228 419 return x
-231 420 return _ceil(x)
-237 438 def fabs(x: float, /) -> float:
-261 499 def frexp(x: float, /) -> tuple[float, int]:
-263 505 return (_frexp_mantissa(x), _frexp_exponent(x))
-284 516 def modf(x: float, /) -> tuple[float, float]:
-286 521 return (_modf_fraction(x), _modf_integer(x))
-291 552 def isnan(x: float, /) -> bool:
-298 558 def isinf(x: float, /) -> bool:
-305 564 def isfinite(x: float, /) -> bool:
+130 153 def log2(x: int | float, /) -> float:
+134 155 if isinstance(x, int):
+136 156 return _log_int(x, 1)
+140 157 return _log2(x)
+146 190 def sin(x: float, /) -> float:
+159 196 def cos(x: float, /) -> float:
+174 217 def acos(x: float, /) -> float:
+190 371 def lgamma(x: float, /) -> float:
+219 399 def floor(x: int | float, /) -> int:
+223 404 if isinstance(x, int):
+224 405 return x
+227 406 return _floor(x)
+235 413 def ceil(x: int | float, /) -> int:
+239 418 if isinstance(x, int):
+240 419 return x
+243 420 return _ceil(x)
+249 438 def fabs(x: float, /) -> float:
+273 499 def frexp(x: float, /) -> tuple[float, int]:
+275 505 return (_frexp_mantissa(x), _frexp_exponent(x))
+296 516 def modf(x: float, /) -> tuple[float, float]:
+298 521 return (_modf_fraction(x), _modf_integer(x))
+303 552 def isnan(x: float, /) -> bool:
+310 558 def isinf(x: float, /) -> bool:
+317 564 def isfinite(x: float, /) -> bool:
 file math.impl.cpp ../../stdlib/math.py
 51 87 def _log(x: float, /) -> float: ...
 63 90 def _ln(x: int | float) -> float:
@@ -46,21 +50,17 @@ file math.impl.cpp ../../stdlib/math.py
 172 144 if base is None:
 174 145 return _ln(x)
 178 146 return _ln(x) / _ln(base)
-187 153 def log2(x: int | float, /) -> float:
-191 155 if isinstance(x, int):
-193 156 return _log_int(x, 1)
-197 157 return _log2(x)
-206 380 def _floor(x: float, /) -> int: ...
-216 384 def _ceil(x: float, /) -> int: ...
-230 492 def _frexp_mantissa(x: float, /) -> float: ...
-236 496 def _frexp_exponent(x: float, /) -> int: ...
-246 509 def _modf_fraction(x: float, /) -> float: ...
-252 513 def _modf_integer(x: float, /) -> float: ...
-263 726 def _bit_length(n: int) -> int:
-265 728 return n.bit_length()
-273 46 inf: Final = float("inf")
-281 47 nan: Final = float("nan")
-287 46 inf: Final = float("inf")
+190 380 def _floor(x: float, /) -> int: ...
+200 384 def _ceil(x: float, /) -> int: ...
+214 492 def _frexp_mantissa(x: float, /) -> float: ...
+220 496 def _frexp_exponent(x: float, /) -> int: ...
+230 509 def _modf_fraction(x: float, /) -> float: ...
+236 513 def _modf_integer(x: float, /) -> float: ...
+247 726 def _bit_length(n: int) -> int:
+249 728 return n.bit_length()
+257 46 inf: Final = float("inf")
+265 47 nan: Final = float("nan")
+271 46 inf: Final = float("inf")
 file random.cppm ../../stdlib/random.py
 87 103 class Random:
 175 607 class _Shared(Random):

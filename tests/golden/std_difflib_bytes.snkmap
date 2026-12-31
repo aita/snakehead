@@ -56,8 +56,12 @@ file difflib.cppm ../../stdlib/difflib.py
 1509 1558 def _mdiff(fromlines, tolines, context=None, linejunk=None,
 1587 2080 def restore(delta: Any, which: int) -> Iterator[str]:
 1631 1872 def _line_wrapper(self,diffs):
-1747 1103 def IS_CHARACTER_JUNK(ch: str, ws: str = " \t") -> bool:
-1749 1119 return ch in ws
+1732 1082 def IS_LINE_JUNK(line: str, pat: Any = None) -> bool:
+1736 1096 if pat is None:
+1737 1098 return line.strip() in '#'
+1740 1101 return pat(line) is not None
+1758 1103 def IS_CHARACTER_JUNK(ch: str, ws: str = " \t") -> bool:
+1760 1119 return ch in ws
 file difflib.impl.cpp ../../stdlib/difflib.py
 69 54 def __init__(self, a: int, b: int, size: int) -> None:
 71 55 self.a: int = a
@@ -800,151 +804,147 @@ l 6237 6238
 l 6893 6913
 6914 758 return ''.join(
 l 6914 6920
-6939 1082 def IS_LINE_JUNK(line: str, pat: Any = None) -> bool:
-6943 1096 if pat is None:
-6944 1098 return line.strip() in '#'
-6947 1101 return pat(line) is not None
-6957 1126 def _format_range_unified(start, stop):
-6961 1127 'Convert range to the "ed" format'
-6965 1129 beginning = start + 1     # lines start numbering with one
-6966 1130 length = stop - start
-6969 1131 if length == 1:
-6972 1132 return '{}'.format(beginning)
-6978 1133 if not length:
-6980 1134 beginning -= 1        # empty ranges begin at line just before the range
-6984 1135 return '{},{}'.format(beginning, length)
-6992 1210 def _format_range_context(start, stop):
-6996 1211 'Convert range to the "ed" format'
-7000 1213 beginning = start + 1     # lines start numbering with one
-7001 1214 length = stop - start
-7004 1215 if not length:
-7006 1216 beginning -= 1        # empty ranges begin at line just before the range
-7011 1217 if length <= 1:
-7014 1218 return '{}'.format(beginning)
-7019 1219 return '{},{}'.format(beginning, beginning + length - 1)
-7031 1298 def _check_types(a, b, *args):
-7039 1305 if a and not isinstance(a[0], str):
-7053 1307 (type(a[0]).__name__, a[0]))
-7056 1306 raise TypeError('lines to compare must be str, not %s (%r)' %
-7061 1307 (type(a[0]).__name__, a[0]))
-7068 1308 if b and not isinstance(b[0], str):
-7074 1310 (type(b[0]).__name__, b[0]))
-7077 1309 raise TypeError('lines to compare must be str, not %s (%r)' %
-7082 1310 (type(b[0]).__name__, b[0]))
-7087 1311 if isinstance(a, str):
-7090 1312 raise TypeError('input must be a sequence of strings, not %s' %
-7091 1313 type(a).__name__)
-7093 1312 raise TypeError('input must be a sequence of strings, not %s' %
-7094 1313 type(a).__name__)
-7095 1312 raise TypeError('input must be a sequence of strings, not %s' %
-7097 1314 if isinstance(b, str):
-7100 1315 raise TypeError('input must be a sequence of strings, not %s' %
-7102 1316 type(b).__name__)
-7104 1315 raise TypeError('input must be a sequence of strings, not %s' %
-7105 1316 type(b).__name__)
-7106 1315 raise TypeError('input must be a sequence of strings, not %s' %
-7113 1317 for arg in args:
-7116 1318 if not isinstance(arg, str):
-7118 1319 raise TypeError('all arguments must be str, not: %r' % (arg,))
-7124 1317 for arg in args:
-7128 1384 def _marker_runs(markers):
-7133 1385 "Each run of one of + - ^ in a line of an ndiff's marks: the mark, and where it starts and ends"
-7137 1386 runs = []
-7138 1387 i = 0
-7148 1388 while i < len(markers):
-7153 1389 begin = i
-7154 1390 mark = markers[i]
-7155 1391 i += 1
-7160 1392 if mark in '+-^':
-7164 1393 while i < len(markers) and markers[i] == mark:
-7175 1394 i += 1
-7177 1395 runs.append((mark, (begin, i)))
-7182 1396 return runs
-7186 1399 def _make_line(lines, format_key, side, num_lines):
-7194 1400 """Returns line of text with user's change markup and line formatting.
-7206 1415 num_lines[side] += 1
-7211 1418 if format_key is None:
-7213 1419 return (num_lines[side],lines.pop(0)[2:])
-7237 1421 if format_key == '?':
-7240 1422 text, markers = lines.pop(0), lines.pop(0)
-7247 1424 sub_info = _marker_runs(markers)
-7251 1427 for key,(begin,end) in reversed(sub_info):
-7264 1428 text = text[0:begin]+'\0'+key+text[begin:end]+'\1'+text[end:]
-7278 1429 text = text[2:]
-7282 1432 text = lines.pop(0)[2:]
-7288 1435 if not text:
-7290 1436 text = ' '
-7293 1438 text = '\0' + format_key + text + '\1'
-7301 1442 return (num_lines[side],text)
-7306 1713 def _charrefs(text, charset):
-7312 1714 "text with what charset cannot hold as character references"
-7318 1715 name = charset.lower().replace('_', '-')
-7323 1716 if name in ('utf-8', 'utf8'):
-7330 1717 return text
-7338 1718 if name in ('us-ascii', 'ascii'):
-7345 1719 limit = 0x80
-7351 1720 elif name in ('iso-8859-1', 'iso8859-1', 'latin-1', 'latin1'):
-7366 1721 limit = 0x100
-7369 1723 raise LookupError(f"unknown encoding: {charset}")
-7376 1724 return ''.join([c if ord(c) < limit else f'&#{ord(c)};' for c in text])
-7405 0 
-7422 1321 def diff_bytes(dfunc: Any, a: Any, b: Any, fromfile: bytes = b'', tofile: bytes = b'',
-7426 1322 fromfiledate: bytes = b'', tofiledate: bytes = b'', n: int = 3,
-7430 1323 lineterm: bytes = b'\n') -> Iterator[bytes]:
-7433 1347 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
-g 7440
-7441 1347 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
-7445 1559 charjunk=IS_CHARACTER_JUNK):
-g 7452
-7453 1559 charjunk=IS_CHARACTER_JUNK):
-7458 1648 _file_template = """
-7463 1668 _styles = """
-7468 1686 _table_template = """
-7473 1696 _legend = """
-7478 1743 _file_template = _file_template
-7480 1744 _styles = _styles
-7481 1745 _table_template = _table_template
-7483 1746 _legend = _legend
-7484 1747 _default_prefix = 0
-7489 0 
-g 8457
-g 8462
-g 8465
-g 8468
-g 8471
-g 8474
-g 8477
-g 8513
-g 8521
+6929 1126 def _format_range_unified(start, stop):
+6933 1127 'Convert range to the "ed" format'
+6937 1129 beginning = start + 1     # lines start numbering with one
+6938 1130 length = stop - start
+6941 1131 if length == 1:
+6944 1132 return '{}'.format(beginning)
+6950 1133 if not length:
+6952 1134 beginning -= 1        # empty ranges begin at line just before the range
+6956 1135 return '{},{}'.format(beginning, length)
+6964 1210 def _format_range_context(start, stop):
+6968 1211 'Convert range to the "ed" format'
+6972 1213 beginning = start + 1     # lines start numbering with one
+6973 1214 length = stop - start
+6976 1215 if not length:
+6978 1216 beginning -= 1        # empty ranges begin at line just before the range
+6983 1217 if length <= 1:
+6986 1218 return '{}'.format(beginning)
+6991 1219 return '{},{}'.format(beginning, beginning + length - 1)
+7003 1298 def _check_types(a, b, *args):
+7011 1305 if a and not isinstance(a[0], str):
+7025 1307 (type(a[0]).__name__, a[0]))
+7028 1306 raise TypeError('lines to compare must be str, not %s (%r)' %
+7033 1307 (type(a[0]).__name__, a[0]))
+7040 1308 if b and not isinstance(b[0], str):
+7046 1310 (type(b[0]).__name__, b[0]))
+7049 1309 raise TypeError('lines to compare must be str, not %s (%r)' %
+7054 1310 (type(b[0]).__name__, b[0]))
+7059 1311 if isinstance(a, str):
+7062 1312 raise TypeError('input must be a sequence of strings, not %s' %
+7063 1313 type(a).__name__)
+7065 1312 raise TypeError('input must be a sequence of strings, not %s' %
+7066 1313 type(a).__name__)
+7067 1312 raise TypeError('input must be a sequence of strings, not %s' %
+7069 1314 if isinstance(b, str):
+7072 1315 raise TypeError('input must be a sequence of strings, not %s' %
+7074 1316 type(b).__name__)
+7076 1315 raise TypeError('input must be a sequence of strings, not %s' %
+7077 1316 type(b).__name__)
+7078 1315 raise TypeError('input must be a sequence of strings, not %s' %
+7085 1317 for arg in args:
+7088 1318 if not isinstance(arg, str):
+7090 1319 raise TypeError('all arguments must be str, not: %r' % (arg,))
+7096 1317 for arg in args:
+7100 1384 def _marker_runs(markers):
+7105 1385 "Each run of one of + - ^ in a line of an ndiff's marks: the mark, and where it starts and ends"
+7109 1386 runs = []
+7110 1387 i = 0
+7120 1388 while i < len(markers):
+7125 1389 begin = i
+7126 1390 mark = markers[i]
+7127 1391 i += 1
+7132 1392 if mark in '+-^':
+7136 1393 while i < len(markers) and markers[i] == mark:
+7147 1394 i += 1
+7149 1395 runs.append((mark, (begin, i)))
+7154 1396 return runs
+7158 1399 def _make_line(lines, format_key, side, num_lines):
+7166 1400 """Returns line of text with user's change markup and line formatting.
+7178 1415 num_lines[side] += 1
+7183 1418 if format_key is None:
+7185 1419 return (num_lines[side],lines.pop(0)[2:])
+7209 1421 if format_key == '?':
+7212 1422 text, markers = lines.pop(0), lines.pop(0)
+7219 1424 sub_info = _marker_runs(markers)
+7223 1427 for key,(begin,end) in reversed(sub_info):
+7236 1428 text = text[0:begin]+'\0'+key+text[begin:end]+'\1'+text[end:]
+7250 1429 text = text[2:]
+7254 1432 text = lines.pop(0)[2:]
+7260 1435 if not text:
+7262 1436 text = ' '
+7265 1438 text = '\0' + format_key + text + '\1'
+7273 1442 return (num_lines[side],text)
+7278 1713 def _charrefs(text, charset):
+7284 1714 "text with what charset cannot hold as character references"
+7290 1715 name = charset.lower().replace('_', '-')
+7295 1716 if name in ('utf-8', 'utf8'):
+7302 1717 return text
+7310 1718 if name in ('us-ascii', 'ascii'):
+7317 1719 limit = 0x80
+7323 1720 elif name in ('iso-8859-1', 'iso8859-1', 'latin-1', 'latin1'):
+7338 1721 limit = 0x100
+7341 1723 raise LookupError(f"unknown encoding: {charset}")
+7348 1724 return ''.join([c if ord(c) < limit else f'&#{ord(c)};' for c in text])
+7377 0 
+7394 1321 def diff_bytes(dfunc: Any, a: Any, b: Any, fromfile: bytes = b'', tofile: bytes = b'',
+7398 1322 fromfiledate: bytes = b'', tofiledate: bytes = b'', n: int = 3,
+7402 1323 lineterm: bytes = b'\n') -> Iterator[bytes]:
+7405 1347 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
+g 7412
+7413 1347 def ndiff(a: Any, b: Any, linejunk: Any = None, charjunk: Any = IS_CHARACTER_JUNK) -> Iterator[str]:
+7417 1559 charjunk=IS_CHARACTER_JUNK):
+g 7424
+7425 1559 charjunk=IS_CHARACTER_JUNK):
+7430 1648 _file_template = """
+7435 1668 _styles = """
+7440 1686 _table_template = """
+7445 1696 _legend = """
+7450 1743 _file_template = _file_template
+7452 1744 _styles = _styles
+7453 1745 _table_template = _table_template
+7455 1746 _legend = _legend
+7456 1747 _default_prefix = 0
+7461 0 
+g 8429
+g 8434
+g 8437
+g 8440
+g 8443
+g 8446
+g 8449
+g 8485
+g 8493
+g 8496
+g 8499
+g 8502
+g 8505
+g 8517
+g 8520
 g 8524
-g 8527
-g 8530
-g 8533
-g 8545
-g 8548
-g 8552
-g 8556
-g 8559
-g 8565
-g 8568
-g 8571
-g 8616
-g 8621
-g 8624
-g 8627
-g 8631
-g 8635
-g 8639
+g 8528
+g 8531
+g 8537
+g 8540
+g 8543
+g 8588
+g 8593
+g 8596
+g 8599
+g 8603
+g 8607
+g 8611
+g 8660
+g 8671
+g 8682
+g 8685
 g 8688
-g 8699
-g 8710
-g 8713
-g 8716
-g 8719
-g 8722
-g 8725
-g 8728
-g 8731
+g 8691
+g 8694
+g 8697
+g 8700
+g 8703
 file std_difflib_bytes.cppm std_difflib_bytes.py
 file std_difflib_bytes.impl.cpp std_difflib_bytes.py
 25 3 import difflib

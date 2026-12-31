@@ -74,29 +74,29 @@ file errno_.impl.cpp ../../stdlib/errno.py
 1872 101 errorcode = {lib.sys_errno(i): name for i, name in enumerate(_names)}
 1897 21 EPERM = lib.sys_errno(0)
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
+505 53 def taken(n: int) -> bytes:
+510 55 return ffi.buffer(lib.sys_data(), n)[:]
+539 91 def decode_name(name: bytes) -> str:
+545 93 if lib.sys_is_windows():
+550 94 return name.decode("utf-8", "surrogatepass")
+554 95 return name.decode("utf-8", "surrogateescape")
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1583 34 def fspath(path: StrPath) -> str:
 1585 42 if isinstance(path, str):
 1586 43 return path
 1588 44 return path.__fspath__()
-1593 53 def taken(n: int) -> bytes:
-1598 55 return ffi.buffer(lib.sys_data(), n)[:]
-1610 58 def _text(code: int) -> str:
-1615 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
-1629 62 def os_error(code: int) -> OSError:
-1633 64 if code <= -65536:
-1635 65 return OSError(0, _text(code), None, -code - 65536)
-1642 66 return OSError(-code, _text(code))
-1651 81 def encode_path(path: str) -> bytes:
-1655 84 if "\0" in path:
-1658 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
-1666 86 if lib.sys_is_windows():
-1671 87 return path.encode("utf-8", "surrogatepass")
-1675 88 return path.encode("utf-8", "surrogateescape")
-1681 91 def decode_name(name: bytes) -> str:
-1687 93 if lib.sys_is_windows():
-1692 94 return name.decode("utf-8", "surrogatepass")
-1696 95 return name.decode("utf-8", "surrogateescape")
+1596 58 def _text(code: int) -> str:
+1601 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
+1615 62 def os_error(code: int) -> OSError:
+1619 64 if code <= -65536:
+1621 65 return OSError(0, _text(code), None, -code - 65536)
+1628 66 return OSError(-code, _text(code))
+1637 81 def encode_path(path: str) -> bytes:
+1641 84 if "\0" in path:
+1644 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
+1652 86 if lib.sys_is_windows():
+1657 87 return path.encode("utf-8", "surrogatepass")
+1661 88 return path.encode("utf-8", "surrogateescape")
 file snakehead_osbase.cppm ../../stdlib/snakehead_osbase.py
 452 22 class AllowMissing:
 464 134 class Environ:
@@ -187,6 +187,8 @@ file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 1899 237 environ = Environ()
 1905 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
 file posixpath.cppm ../../stdlib/posixpath.py
+91 114 def dirname(p: StrPath) -> str:
+96 116 return split(p)[0]
 file posixpath.impl.cpp ../../stdlib/posixpath.py
 38 34 def normcase(s: StrPath) -> str:
 40 36 return fspath(s)
@@ -232,61 +234,59 @@ file posixpath.impl.cpp ../../stdlib/posixpath.py
 151 108 def basename(p: StrPath) -> str:
 153 110 name = fspath(p)
 154 111 return name[name.rfind("/") + 1 :]
-159 114 def dirname(p: StrPath) -> str:
-164 116 return split(p)[0]
-170 186 def normpath(path: StrPath) -> str:
-174 188 name = fspath(path)
-175 189 if not name:
-176 190 return "."
-179 191 root = splitroot(name)[1]
-183 192 kept: list[str] = []
-191 193 for part in name.split("/"):
-193 194 if not part or part == ".":
-194 195 continue
-196 196 if part != ".." or (not root and not kept) or (kept and kept[-1] == ".."):
-198 197 kept.append(part)
-199 198 elif kept:
-200 199 kept.pop()
-204 200 whole = root + "/".join(kept)
-205 201 return whole if whole else "."
-214 287 def _common(a: list[str], b: list[str]) -> int:
-216 289 i = 0
-217 290 while i < len(a) and i < len(b) and a[i] == b[i]:
-219 291 i += 1
-221 292 return i
-230 295 def commonpath(paths: Iterable[str]) -> str:
-235 297 names = list(paths)
-246 298 if not names:
-248 299 raise ValueError("commonpath() arg is an empty sequence")
-252 300 absolute = names[0].startswith("/")
-254 301 for path in names:
-256 302 if path.startswith("/") != absolute:
-258 303 raise ValueError("Can't mix absolute and relative paths")
-263 304 common = [c for c in names[0].split("/") if c and c != "."]
-272 305 for path in names[1:]:
-279 306 common = common[: _common(common, [c for c in path.split("/") if c and c != "."])]
-291 307 return ("/" if absolute else "") + "/".join(common)
-296 404 def commonprefix(m: Iterable[str]) -> str:
-301 406 names = list(m)
-310 407 if not names:
-311 408 return ""
-313 409 s1 = min(names)
-314 410 s2 = max(names)
-315 411 for i, c in enumerate(s1):
-322 412 if i >= len(s2) or c != s2[i]:
-323 413 return s1[:i]
-327 414 return s1
-331 12 from errno import ELOOP, ENOENT, ENOTDIR
-336 15 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
-338 24 curdir = "."
-339 25 pardir = ".."
-340 26 extsep = "."
-341 27 sep = "/"
-342 28 pathsep = ":"
-343 29 defpath = "/bin:/usr/bin"
-344 30 altsep: str | None = None
-345 31 devnull = "/dev/null"
-350 12 from errno import ELOOP, ENOENT, ENOTDIR
+159 186 def normpath(path: StrPath) -> str:
+163 188 name = fspath(path)
+164 189 if not name:
+165 190 return "."
+168 191 root = splitroot(name)[1]
+172 192 kept: list[str] = []
+180 193 for part in name.split("/"):
+182 194 if not part or part == ".":
+183 195 continue
+185 196 if part != ".." or (not root and not kept) or (kept and kept[-1] == ".."):
+187 197 kept.append(part)
+188 198 elif kept:
+189 199 kept.pop()
+193 200 whole = root + "/".join(kept)
+194 201 return whole if whole else "."
+203 287 def _common(a: list[str], b: list[str]) -> int:
+205 289 i = 0
+206 290 while i < len(a) and i < len(b) and a[i] == b[i]:
+208 291 i += 1
+210 292 return i
+219 295 def commonpath(paths: Iterable[str]) -> str:
+224 297 names = list(paths)
+235 298 if not names:
+237 299 raise ValueError("commonpath() arg is an empty sequence")
+241 300 absolute = names[0].startswith("/")
+243 301 for path in names:
+245 302 if path.startswith("/") != absolute:
+247 303 raise ValueError("Can't mix absolute and relative paths")
+252 304 common = [c for c in names[0].split("/") if c and c != "."]
+261 305 for path in names[1:]:
+268 306 common = common[: _common(common, [c for c in path.split("/") if c and c != "."])]
+280 307 return ("/" if absolute else "") + "/".join(common)
+285 404 def commonprefix(m: Iterable[str]) -> str:
+290 406 names = list(m)
+299 407 if not names:
+300 408 return ""
+302 409 s1 = min(names)
+303 410 s2 = max(names)
+304 411 for i, c in enumerate(s1):
+311 412 if i >= len(s2) or c != s2[i]:
+312 413 return s1[:i]
+316 414 return s1
+320 12 from errno import ELOOP, ENOENT, ENOTDIR
+325 15 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
+327 24 curdir = "."
+328 25 pardir = ".."
+329 26 extsep = "."
+330 27 sep = "/"
+331 28 pathsep = ":"
+332 29 defpath = "/bin:/usr/bin"
+333 30 altsep: str | None = None
+334 31 devnull = "/dev/null"
+339 12 from errno import ELOOP, ENOENT, ENOTDIR
 file std_posixpath.cppm std_posixpath.py
 file std_posixpath.impl.cpp std_posixpath.py
 27 2 import posixpath

@@ -1,6 +1,36 @@
 snakehead-sourcemap 1
 file hashlib.cppm ../../stdlib/hashlib.py
 74 93 class _Hash:
+140 142 def md5(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+145 144 return _made(0, data)
+151 147 def sha1(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+156 149 return _made(1, data)
+162 152 def sha224(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+167 154 return _made(2, data)
+173 157 def sha256(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+178 159 return _made(3, data)
+184 162 def sha384(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+189 164 return _made(4, data)
+195 167 def sha512(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+200 169 return _made(5, data)
+206 172 def sha3_224(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+211 174 return _made(6, data)
+217 177 def sha3_256(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+222 179 return _made(7, data)
+228 182 def sha3_384(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+233 184 return _made(8, data)
+239 187 def sha3_512(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+244 189 return _made(9, data)
+250 192 def shake_128(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+255 194 return _made(10, data)
+261 197 def shake_256(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+266 199 return _made(11, data)
+290 235 def blake2b(data: bytes = b"", *, digest_size: int = 64, key: bytes = b"", salt: bytes = b"", person: bytes = b"", fanout: int = 1,
+300 239 return _blake2(12, data, digest_size, key, salt, person, fanout, depth, leaf_size, node_offset, node_depth, inner_size, last_node)
+310 242 def blake2s(data: bytes = b"", *, digest_size: int = 32, key: bytes = b"", salt: bytes = b"", person: bytes = b"", fanout: int = 1,
+320 246 return _blake2(13, data, digest_size, key, salt, person, fanout, depth, leaf_size, node_offset, node_depth, inner_size, last_node)
+340 257 def new(name: str, data: bytes = b"", *, usedforsecurity: bool = True) -> _Hash:
+346 261 return _made(_number_of(name), data)
 file hashlib.impl.cpp ../../stdlib/hashlib.py
 68 94 def __init__(self, algorithm: int, state: Any, digest_size: int) -> None:
 72 95 self._algorithm: int = algorithm
@@ -39,107 +69,81 @@ file hashlib.impl.cpp ../../stdlib/hashlib.py
 242 133 if data:
 243 134 _update(state, data)
 246 135 return _Hash(algorithm, state, _DIGEST_SIZES[algorithm])
-258 142 def md5(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-263 144 return _made(0, data)
-269 147 def sha1(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-274 149 return _made(1, data)
-280 152 def sha224(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-285 154 return _made(2, data)
-291 157 def sha256(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-296 159 return _made(3, data)
-302 162 def sha384(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-307 164 return _made(4, data)
-313 167 def sha512(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-318 169 return _made(5, data)
-324 172 def sha3_224(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-329 174 return _made(6, data)
-335 177 def sha3_256(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-340 179 return _made(7, data)
-346 182 def sha3_384(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-351 184 return _made(8, data)
-357 187 def sha3_512(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-362 189 return _made(9, data)
-368 192 def shake_128(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-373 194 return _made(10, data)
-379 197 def shake_256(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-384 199 return _made(11, data)
-395 202 def _blake2(algorithm: int, data: bytes, digest_size: int, key: bytes, salt: bytes, person: bytes, fanout: int, depth: int,
-401 204 big = algorithm == _BLAKE2B
-402 205 most = 64 if big else 32
-403 206 if digest_size <= 0 or digest_size > most:
-406 207 raise ValueError(f"digest_size for {'Blake2b' if big else 'Blake2s'} must be between 1 and {most} bytes, here it is {digest_size}")
-411 208 if len(salt) > most // 4:
-413 209 raise ValueError(f"maximum salt length is {most // 4} bytes")
-417 210 if len(person) > most // 4:
-419 211 raise ValueError(f"maximum person length is {most // 4} bytes")
-423 212 if fanout < 0 or fanout > 255:
-425 213 raise ValueError("fanout must be between 0 and 255")
-428 214 if depth <= 0 or depth > 255:
-430 215 raise ValueError("depth must be between 1 and 255")
-433 216 if leaf_size < 0 or node_offset < 0:
-435 217 raise ValueError("Cannot convert negative int")
-437 218 if leaf_size > 0xFFFFFFFF:
-439 219 raise OverflowError("leaf_size is too large")
-441 220 if node_offset >> (64 if big else 48) != 0:   # (no 0xFFFFFFFFFFFFFFFF: an int may have 64 bits)
-443 221 raise OverflowError("node_offset is too large")
-445 222 if node_depth < 0 or node_depth > 255:
-447 223 raise ValueError("node_depth must be between 0 and 255")
-450 224 if inner_size < 0 or inner_size > most:
-452 225 raise ValueError(f"inner_size must be between 0 and is {most}")
-455 226 if len(key) > most:
-457 227 raise ValueError(f"maximum key length is {most} bytes")
-462 228 state = _open_blake2(big, digest_size, key, salt, person, fanout, depth, leaf_size,
-469 230 if data:
-470 231 _update(state, data)
-473 232 return _Hash(algorithm, state, digest_size)
-486 235 def blake2b(data: bytes = b"", *, digest_size: int = 64, key: bytes = b"", salt: bytes = b"", person: bytes = b"", fanout: int = 1,
-494 239 return _blake2(12, data, digest_size, key, salt, person, fanout, depth, leaf_size, node_offset, node_depth, inner_size, last_node)
-504 242 def blake2s(data: bytes = b"", *, digest_size: int = 32, key: bytes = b"", salt: bytes = b"", person: bytes = b"", fanout: int = 1,
-512 246 return _blake2(13, data, digest_size, key, salt, person, fanout, depth, leaf_size, node_offset, node_depth, inner_size, last_node)
-523 249 def _number_of(name: str) -> int:
-527 251 known = name.lower() if name in ["MD5", "SHA1", "SHA224", "SHA256", "SHA384", "SHA512"] else name
-529 252 if known not in _NAMES:
-531 253 raise ValueError("unsupported hash type " + name)
-535 254 return _NAMES.index(known)
-546 257 def new(name: str, data: bytes = b"", *, usedforsecurity: bool = True) -> _Hash:
-551 261 return _made(_number_of(name), data)
-559 292 def pbkdf2_hmac(hash_name: str, password: bytes, salt: bytes, iterations: int, dklen: int | None = None) -> bytes:
-564 294 algorithm = _number_of(hash_name)
-565 295 if algorithm >= _SHAKE_128:
-567 296 raise ValueError("unsupported hash type " + hash_name)
-571 297 if iterations > 0x7FFFFFFFFFFFFFFF:
-573 298 raise OverflowError("Python int too large to convert to C long")
-576 299 if iterations < 1:
-578 300 raise ValueError("iteration value must be greater than 0.")
-582 301 length = _DIGEST_SIZES[algorithm] if dklen is None else dklen
-592 302 if length < 1:
-594 303 raise ValueError("key length must be greater than 0.")
-597 304 if length > 0x7FFFFFFF:
-599 305 raise OverflowError("key length is too great.")
-602 306 return _pbkdf2(algorithm, password, salt, iterations, length)
-608 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
-631 82 _DIGEST_SIZES: list[int] = [16, 20, 28, 32, 48, 64, 28, 32, 48, 64, 0, 0, 64, 32]
-650 83 _BLOCK_SIZES: list[int] = [64, 64, 64, 64, 128, 128, 144, 136, 104, 72, 168, 136, 128, 64]
-671 89 algorithms_guaranteed: set[str] = set(_NAMES)
-674 90 algorithms_available: set[str] = set(_NAMES)
-680 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
+259 202 def _blake2(algorithm: int, data: bytes, digest_size: int, key: bytes, salt: bytes, person: bytes, fanout: int, depth: int,
+265 204 big = algorithm == _BLAKE2B
+266 205 most = 64 if big else 32
+267 206 if digest_size <= 0 or digest_size > most:
+270 207 raise ValueError(f"digest_size for {'Blake2b' if big else 'Blake2s'} must be between 1 and {most} bytes, here it is {digest_size}")
+275 208 if len(salt) > most // 4:
+277 209 raise ValueError(f"maximum salt length is {most // 4} bytes")
+281 210 if len(person) > most // 4:
+283 211 raise ValueError(f"maximum person length is {most // 4} bytes")
+287 212 if fanout < 0 or fanout > 255:
+289 213 raise ValueError("fanout must be between 0 and 255")
+292 214 if depth <= 0 or depth > 255:
+294 215 raise ValueError("depth must be between 1 and 255")
+297 216 if leaf_size < 0 or node_offset < 0:
+299 217 raise ValueError("Cannot convert negative int")
+301 218 if leaf_size > 0xFFFFFFFF:
+303 219 raise OverflowError("leaf_size is too large")
+305 220 if node_offset >> (64 if big else 48) != 0:   # (no 0xFFFFFFFFFFFFFFFF: an int may have 64 bits)
+307 221 raise OverflowError("node_offset is too large")
+309 222 if node_depth < 0 or node_depth > 255:
+311 223 raise ValueError("node_depth must be between 0 and 255")
+314 224 if inner_size < 0 or inner_size > most:
+316 225 raise ValueError(f"inner_size must be between 0 and is {most}")
+319 226 if len(key) > most:
+321 227 raise ValueError(f"maximum key length is {most} bytes")
+326 228 state = _open_blake2(big, digest_size, key, salt, person, fanout, depth, leaf_size,
+333 230 if data:
+334 231 _update(state, data)
+337 232 return _Hash(algorithm, state, digest_size)
+347 249 def _number_of(name: str) -> int:
+351 251 known = name.lower() if name in ["MD5", "SHA1", "SHA224", "SHA256", "SHA384", "SHA512"] else name
+353 252 if known not in _NAMES:
+355 253 raise ValueError("unsupported hash type " + name)
+359 254 return _NAMES.index(known)
+370 292 def pbkdf2_hmac(hash_name: str, password: bytes, salt: bytes, iterations: int, dklen: int | None = None) -> bytes:
+375 294 algorithm = _number_of(hash_name)
+376 295 if algorithm >= _SHAKE_128:
+378 296 raise ValueError("unsupported hash type " + hash_name)
+382 297 if iterations > 0x7FFFFFFFFFFFFFFF:
+384 298 raise OverflowError("Python int too large to convert to C long")
+387 299 if iterations < 1:
+389 300 raise ValueError("iteration value must be greater than 0.")
+393 301 length = _DIGEST_SIZES[algorithm] if dklen is None else dklen
+403 302 if length < 1:
+405 303 raise ValueError("key length must be greater than 0.")
+408 304 if length > 0x7FFFFFFF:
+410 305 raise OverflowError("key length is too great.")
+413 306 return _pbkdf2(algorithm, password, salt, iterations, length)
+419 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
+442 82 _DIGEST_SIZES: list[int] = [16, 20, 28, 32, 48, 64, 28, 32, 48, 64, 0, 0, 64, 32]
+461 83 _BLOCK_SIZES: list[int] = [64, 64, 64, 64, 128, 128, 144, 136, 104, 72, 168, 136, 128, 64]
+482 89 algorithms_guaranteed: set[str] = set(_NAMES)
+485 90 algorithms_available: set[str] = set(_NAMES)
+491 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
 file math.cppm ../../stdlib/math.py
 63 54 def sqrt(x: float, /) -> float:
 76 66 def exp(x: float, /) -> float:
-133 190 def sin(x: float, /) -> float:
-146 196 def cos(x: float, /) -> float:
-161 217 def acos(x: float, /) -> float:
-177 371 def lgamma(x: float, /) -> float:
-206 399 def floor(x: int | float, /) -> int:
-210 404 if isinstance(x, int):
-211 405 return x
-214 406 return _floor(x)
-222 413 def ceil(x: int | float, /) -> int:
-226 418 if isinstance(x, int):
-227 419 return x
-230 420 return _ceil(x)
-236 438 def fabs(x: float, /) -> float:
-243 564 def isfinite(x: float, /) -> bool:
+129 153 def log2(x: int | float, /) -> float:
+133 155 if isinstance(x, int):
+135 156 return _log_int(x, 1)
+139 157 return _log2(x)
+145 190 def sin(x: float, /) -> float:
+158 196 def cos(x: float, /) -> float:
+173 217 def acos(x: float, /) -> float:
+189 371 def lgamma(x: float, /) -> float:
+218 399 def floor(x: int | float, /) -> int:
+222 404 if isinstance(x, int):
+223 405 return x
+226 406 return _floor(x)
+234 413 def ceil(x: int | float, /) -> int:
+238 418 if isinstance(x, int):
+239 419 return x
+242 420 return _ceil(x)
+248 438 def fabs(x: float, /) -> float:
+255 564 def isfinite(x: float, /) -> bool:
 file math.impl.cpp ../../stdlib/math.py
 50 87 def _log(x: float, /) -> float: ...
 62 90 def _ln(x: int | float) -> float:
@@ -164,17 +168,13 @@ file math.impl.cpp ../../stdlib/math.py
 171 144 if base is None:
 173 145 return _ln(x)
 177 146 return _ln(x) / _ln(base)
-186 153 def log2(x: int | float, /) -> float:
-190 155 if isinstance(x, int):
-192 156 return _log_int(x, 1)
-196 157 return _log2(x)
-205 380 def _floor(x: float, /) -> int: ...
-215 384 def _ceil(x: float, /) -> int: ...
-230 726 def _bit_length(n: int) -> int:
-232 728 return n.bit_length()
-240 46 inf: Final = float("inf")
-248 47 nan: Final = float("nan")
-254 46 inf: Final = float("inf")
+189 380 def _floor(x: float, /) -> int: ...
+199 384 def _ceil(x: float, /) -> int: ...
+214 726 def _bit_length(n: int) -> int:
+216 728 return n.bit_length()
+224 46 inf: Final = float("inf")
+232 47 nan: Final = float("nan")
+238 46 inf: Final = float("inf")
 file random.cppm ../../stdlib/random.py
 87 103 class Random:
 175 607 class _Shared(Random):

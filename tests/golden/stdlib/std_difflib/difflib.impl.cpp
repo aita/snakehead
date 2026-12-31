@@ -6931,34 +6931,6 @@ Any _keep_original_ws(Any s, Any tag_s)
 
 namespace snk::difflib {
 
-// L1082: def IS_LINE_JUNK(line: str, pat: Any = None) -> bool:
-// Return True for ignorable line: if `line` is blank or contains a single '#'.
-//
-// Examples:
-//
-// >>> IS_LINE_JUNK('\n')
-// True
-// >>> IS_LINE_JUNK('  #   \n')
-// True
-// >>> IS_LINE_JUNK('hello\n')
-// False
-SNK_SMALL bool IS_LINE_JUNK(str line, Any pat)
-{
-    SNK_LIB_FRAME(bool);  SNK_ROOTS_IN(py::ctx(), line, pat, (Any) tmp_1);
-
-    if (pat.is_none()) {
-        return py::text_has("#", line.strip());
-    }
-    // L1101: return pat(line) is not None
-    Any tmp_1 = py::dyn::call(pat, {py::box(line)});
-            SNK_KEEP(tmp_1); SNK_DROP(line, pat); SNK_CHECK(1101);
-    return !tmp_1.is_none();
-}
-
-}  // namespace snk::difflib
-
-namespace snk::difflib {
-
 // L1126: def _format_range_unified(start, stop):
 Any _format_range_unified(Any start, Any stop)
 {

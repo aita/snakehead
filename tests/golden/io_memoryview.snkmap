@@ -474,37 +474,37 @@ l 633 634
 1432 3 """The built-in memoryview, of typed code: a module that names it imports it from here (Syntax.Implicit_import), and the
 file snakehead_files.cppm ../../stdlib/snakehead_files.py
 507 48 def check_signals() -> None:
+516 53 def taken(n: int) -> bytes:
+521 55 return ffi.buffer(lib.sys_data(), n)[:]
+556 91 def decode_name(name: bytes) -> str:
+562 93 if lib.sys_is_windows():
+567 94 return name.decode("utf-8", "surrogatepass")
+571 95 return name.decode("utf-8", "surrogateescape")
 file snakehead_files.impl.cpp ../../stdlib/snakehead_files.py
 1583 34 def fspath(path: StrPath) -> str:
 1585 42 if isinstance(path, str):
 1586 43 return path
 1588 44 return path.__fspath__()
-1593 53 def taken(n: int) -> bytes:
-1598 55 return ffi.buffer(lib.sys_data(), n)[:]
-1610 58 def _text(code: int) -> str:
-1615 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
-1629 62 def os_error(code: int) -> OSError:
-1633 64 if code <= -65536:
-1635 65 return OSError(0, _text(code), None, -code - 65536)
-1642 66 return OSError(-code, _text(code))
-1649 69 def path_error(code: int, path: str) -> OSError:
-1653 70 if code <= -65536:
-1655 71 return OSError(0, _text(code), path, -code - 65536)
-1662 72 return OSError(-code, _text(code), path)
-1669 75 def two_path_error(code: int, path: str, path2: str) -> OSError:
-1673 76 if code <= -65536:
-1675 77 return OSError(0, _text(code), path, -code - 65536, path2)
-1682 78 return OSError(-code, _text(code), path, None, path2)
-1691 81 def encode_path(path: str) -> bytes:
-1695 84 if "\0" in path:
-1698 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
-1706 86 if lib.sys_is_windows():
-1711 87 return path.encode("utf-8", "surrogatepass")
-1715 88 return path.encode("utf-8", "surrogateescape")
-1721 91 def decode_name(name: bytes) -> str:
-1727 93 if lib.sys_is_windows():
-1732 94 return name.decode("utf-8", "surrogatepass")
-1736 95 return name.decode("utf-8", "surrogateescape")
+1596 58 def _text(code: int) -> str:
+1601 59 return taken(lib.sys_strerror(code)).decode("utf-8", "replace")
+1615 62 def os_error(code: int) -> OSError:
+1619 64 if code <= -65536:
+1621 65 return OSError(0, _text(code), None, -code - 65536)
+1628 66 return OSError(-code, _text(code))
+1635 69 def path_error(code: int, path: str) -> OSError:
+1639 70 if code <= -65536:
+1641 71 return OSError(0, _text(code), path, -code - 65536)
+1648 72 return OSError(-code, _text(code), path)
+1655 75 def two_path_error(code: int, path: str, path2: str) -> OSError:
+1659 76 if code <= -65536:
+1661 77 return OSError(0, _text(code), path, -code - 65536, path2)
+1668 78 return OSError(-code, _text(code), path, None, path2)
+1677 81 def encode_path(path: str) -> bytes:
+1681 84 if "\0" in path:
+1684 85 raise ValueError("embedded null character" if lib.sys_is_windows() else "embedded null byte")
+1692 86 if lib.sys_is_windows():
+1697 87 return path.encode("utf-8", "surrogatepass")
+1701 88 return path.encode("utf-8", "surrogateescape")
 file io.cppm ../../stdlib/io.py
 509 55 class UnsupportedOperation(OSError):
 522 91 class IOBase:
@@ -532,6 +532,8 @@ file io.cppm ../../stdlib/io.py
 1689 1757 def __next__(self) -> str:
 1715 2220 def __iter__(self) -> Iterator[str]:
 1743 2240 def __next__(self) -> str:
+1877 2842 def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+1888 2845 return open_as(file, mode, buffering, encoding, errors, newline, True)
 file io.impl.cpp ../../stdlib/io.py
 1601 102 def __init__(self) -> None:
 1603 103 self._closed = False
@@ -2279,20 +2281,20 @@ l 7027 7030
 7045 2837 if "r" in mode:
 7047 2838 return BufferedReader(raw, size)
 7053 2839 return BufferedWriter(raw, size)
-7063 2842 def open_dynamic(file: str, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-7072 2845 return open_as(file, mode, buffering, encoding, errors, newline, True)
-7102 2869 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
-7111 2892 if closefd and isinstance(file, str):
-7114 2893 return open_dynamic(file, mode, buffering, encoding, errors, newline)
-7122 2894 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
-7129 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
-7131 2648 _stdin: TextIOWrapper | None = None
-7132 2649 _stdout: TextIOWrapper | None = None
-7133 2650 _stderr: TextIOWrapper | None = None
-7135 2701 _stdout_now: TextIOBase | None = None
-7136 2702 _stderr_now: TextIOBase | None = None
-7141 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+7082 2869 def open(file: str | PathLike | int, mode: str = "r", buffering: int = -1, encoding: str | None = None, errors: str | None = None,
+7091 2892 if closefd and isinstance(file, str):
+7094 2893 return open_dynamic(file, mode, buffering, encoding, errors, newline)
+7102 2894 return open_as(file, mode, buffering, encoding, errors, newline, closefd)
+7109 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
+7111 2648 _stdin: TextIOWrapper | None = None
+7112 2649 _stdout: TextIOWrapper | None = None
+7113 2650 _stderr: TextIOWrapper | None = None
+7115 2701 _stdout_now: TextIOBase | None = None
+7116 2702 _stderr_now: TextIOBase | None = None
+7121 30 from snakehead_files import EINTR, PathLike, check_signals, encode_path, fspath, os_error, path_error
 file binascii.cppm ../../stdlib/binascii.py
+64 92 def hexlify(data: bytes, sep: str = "", bytes_per_sep: int = 1) -> bytes:
+69 94 return b2a_hex(data, sep, bytes_per_sep)
 file binascii.impl.cpp ../../stdlib/binascii.py
 35 38 def _hex_text(data: bytes, /) -> bytes: ...
 42 56 def _values(alphabet: bytes) -> list[int]:
@@ -2321,29 +2323,55 @@ file binascii.impl.cpp ../../stdlib/binascii.py
 106 87 out.append(_HEX[b >> 4])
 110 88 out.append(_HEX[b & 15])
 114 89 return bytes(out)
-119 92 def hexlify(data: bytes, sep: str = "", bytes_per_sep: int = 1) -> bytes:
-124 94 return b2a_hex(data, sep, bytes_per_sep)
-133 170 def _crc_table() -> list[int]:
-135 171 table: list[int] = []
-136 172 for n in range(256):
-137 173 c = n
-138 174 for k in range(8):
-139 175 c = 0xEDB88320 ^ (c >> 1) if c & 1 else c >> 1
-143 176 table.append(c)
-145 177 return table
-154 183 def crc32(data: bytes, value: int = 0, /) -> int:
-158 185 crc = (value & 0xFFFFFFFF) ^ 0xFFFFFFFF
-163 186 for i in range(len(data)):
-174 187 crc = _CRC[(crc ^ data[i]) & 255] ^ (crc >> 8)
-191 188 return crc ^ 0xFFFFFFFF
-195 32 _HEX = b"0123456789abcdef"
-198 33 _HEX_UPPER = b"0123456789ABCDEF"
-200 53 _BASE64 = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
-205 64 _BASE64_VALUES = _values(_BASE64)
-209 180 _CRC = _crc_table()
-215 32 _HEX = b"0123456789abcdef"
+122 170 def _crc_table() -> list[int]:
+124 171 table: list[int] = []
+125 172 for n in range(256):
+126 173 c = n
+127 174 for k in range(8):
+128 175 c = 0xEDB88320 ^ (c >> 1) if c & 1 else c >> 1
+132 176 table.append(c)
+134 177 return table
+143 183 def crc32(data: bytes, value: int = 0, /) -> int:
+147 185 crc = (value & 0xFFFFFFFF) ^ 0xFFFFFFFF
+152 186 for i in range(len(data)):
+163 187 crc = _CRC[(crc ^ data[i]) & 255] ^ (crc >> 8)
+180 188 return crc ^ 0xFFFFFFFF
+184 32 _HEX = b"0123456789abcdef"
+187 33 _HEX_UPPER = b"0123456789ABCDEF"
+189 53 _BASE64 = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+194 64 _BASE64_VALUES = _values(_BASE64)
+198 180 _CRC = _crc_table()
+204 32 _HEX = b"0123456789abcdef"
 file hashlib.cppm ../../stdlib/hashlib.py
 74 93 class _Hash:
+136 142 def md5(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+141 144 return _made(0, data)
+147 147 def sha1(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+152 149 return _made(1, data)
+158 152 def sha224(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+163 154 return _made(2, data)
+169 157 def sha256(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+174 159 return _made(3, data)
+180 162 def sha384(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+185 164 return _made(4, data)
+191 167 def sha512(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+196 169 return _made(5, data)
+202 172 def sha3_224(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+207 174 return _made(6, data)
+213 177 def sha3_256(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+218 179 return _made(7, data)
+224 182 def sha3_384(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+229 184 return _made(8, data)
+235 187 def sha3_512(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+240 189 return _made(9, data)
+246 192 def shake_128(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+251 194 return _made(10, data)
+257 197 def shake_256(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
+262 199 return _made(11, data)
+286 235 def blake2b(data: bytes = b"", *, digest_size: int = 64, key: bytes = b"", salt: bytes = b"", person: bytes = b"", fanout: int = 1,
+296 239 return _blake2(12, data, digest_size, key, salt, person, fanout, depth, leaf_size, node_offset, node_depth, inner_size, last_node)
+306 242 def blake2s(data: bytes = b"", *, digest_size: int = 32, key: bytes = b"", salt: bytes = b"", person: bytes = b"", fanout: int = 1,
+316 246 return _blake2(13, data, digest_size, key, salt, person, fanout, depth, leaf_size, node_offset, node_depth, inner_size, last_node)
 file hashlib.impl.cpp ../../stdlib/hashlib.py
 68 94 def __init__(self, algorithm: int, state: Any, digest_size: int) -> None:
 72 95 self._algorithm: int = algorithm
@@ -2381,69 +2409,41 @@ file hashlib.impl.cpp ../../stdlib/hashlib.py
 230 133 if data:
 231 134 _update(state, data)
 234 135 return _Hash(algorithm, state, _DIGEST_SIZES[algorithm])
-246 142 def md5(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-251 144 return _made(0, data)
-257 147 def sha1(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-262 149 return _made(1, data)
-268 152 def sha224(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-273 154 return _made(2, data)
-279 157 def sha256(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-284 159 return _made(3, data)
-290 162 def sha384(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-295 164 return _made(4, data)
-301 167 def sha512(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-306 169 return _made(5, data)
-312 172 def sha3_224(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-317 174 return _made(6, data)
-323 177 def sha3_256(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-328 179 return _made(7, data)
-334 182 def sha3_384(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-339 184 return _made(8, data)
-345 187 def sha3_512(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-350 189 return _made(9, data)
-356 192 def shake_128(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-361 194 return _made(10, data)
-367 197 def shake_256(data: bytes = b"", usedforsecurity: bool = True) -> _Hash:
-372 199 return _made(11, data)
-383 202 def _blake2(algorithm: int, data: bytes, digest_size: int, key: bytes, salt: bytes, person: bytes, fanout: int, depth: int,
-389 204 big = algorithm == _BLAKE2B
-390 205 most = 64 if big else 32
-391 206 if digest_size <= 0 or digest_size > most:
-394 207 raise ValueError(f"digest_size for {'Blake2b' if big else 'Blake2s'} must be between 1 and {most} bytes, here it is {digest_size}")
-399 208 if len(salt) > most // 4:
-401 209 raise ValueError(f"maximum salt length is {most // 4} bytes")
-405 210 if len(person) > most // 4:
-407 211 raise ValueError(f"maximum person length is {most // 4} bytes")
-411 212 if fanout < 0 or fanout > 255:
-413 213 raise ValueError("fanout must be between 0 and 255")
-416 214 if depth <= 0 or depth > 255:
-418 215 raise ValueError("depth must be between 1 and 255")
-421 216 if leaf_size < 0 or node_offset < 0:
-423 217 raise ValueError("Cannot convert negative int")
-425 218 if leaf_size > 0xFFFFFFFF:
-427 219 raise OverflowError("leaf_size is too large")
-429 220 if node_offset >> (64 if big else 48) != 0:   # (no 0xFFFFFFFFFFFFFFFF: an int may have 64 bits)
-431 221 raise OverflowError("node_offset is too large")
-433 222 if node_depth < 0 or node_depth > 255:
-435 223 raise ValueError("node_depth must be between 0 and 255")
-438 224 if inner_size < 0 or inner_size > most:
-440 225 raise ValueError(f"inner_size must be between 0 and is {most}")
-443 226 if len(key) > most:
-445 227 raise ValueError(f"maximum key length is {most} bytes")
-450 228 state = _open_blake2(big, digest_size, key, salt, person, fanout, depth, leaf_size,
-457 230 if data:
-458 231 _update(state, data)
-461 232 return _Hash(algorithm, state, digest_size)
-474 235 def blake2b(data: bytes = b"", *, digest_size: int = 64, key: bytes = b"", salt: bytes = b"", person: bytes = b"", fanout: int = 1,
-482 239 return _blake2(12, data, digest_size, key, salt, person, fanout, depth, leaf_size, node_offset, node_depth, inner_size, last_node)
-492 242 def blake2s(data: bytes = b"", *, digest_size: int = 32, key: bytes = b"", salt: bytes = b"", person: bytes = b"", fanout: int = 1,
-500 246 return _blake2(13, data, digest_size, key, salt, person, fanout, depth, leaf_size, node_offset, node_depth, inner_size, last_node)
-506 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
-529 82 _DIGEST_SIZES: list[int] = [16, 20, 28, 32, 48, 64, 28, 32, 48, 64, 0, 0, 64, 32]
-548 83 _BLOCK_SIZES: list[int] = [64, 64, 64, 64, 128, 128, 144, 136, 104, 72, 168, 136, 128, 64]
-569 89 algorithms_guaranteed: set[str] = set(_NAMES)
-572 90 algorithms_available: set[str] = set(_NAMES)
-578 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
+247 202 def _blake2(algorithm: int, data: bytes, digest_size: int, key: bytes, salt: bytes, person: bytes, fanout: int, depth: int,
+253 204 big = algorithm == _BLAKE2B
+254 205 most = 64 if big else 32
+255 206 if digest_size <= 0 or digest_size > most:
+258 207 raise ValueError(f"digest_size for {'Blake2b' if big else 'Blake2s'} must be between 1 and {most} bytes, here it is {digest_size}")
+263 208 if len(salt) > most // 4:
+265 209 raise ValueError(f"maximum salt length is {most // 4} bytes")
+269 210 if len(person) > most // 4:
+271 211 raise ValueError(f"maximum person length is {most // 4} bytes")
+275 212 if fanout < 0 or fanout > 255:
+277 213 raise ValueError("fanout must be between 0 and 255")
+280 214 if depth <= 0 or depth > 255:
+282 215 raise ValueError("depth must be between 1 and 255")
+285 216 if leaf_size < 0 or node_offset < 0:
+287 217 raise ValueError("Cannot convert negative int")
+289 218 if leaf_size > 0xFFFFFFFF:
+291 219 raise OverflowError("leaf_size is too large")
+293 220 if node_offset >> (64 if big else 48) != 0:   # (no 0xFFFFFFFFFFFFFFFF: an int may have 64 bits)
+295 221 raise OverflowError("node_offset is too large")
+297 222 if node_depth < 0 or node_depth > 255:
+299 223 raise ValueError("node_depth must be between 0 and 255")
+302 224 if inner_size < 0 or inner_size > most:
+304 225 raise ValueError(f"inner_size must be between 0 and is {most}")
+307 226 if len(key) > most:
+309 227 raise ValueError(f"maximum key length is {most} bytes")
+314 228 state = _open_blake2(big, digest_size, key, salt, person, fanout, depth, leaf_size,
+321 230 if data:
+322 231 _update(state, data)
+325 232 return _Hash(algorithm, state, digest_size)
+334 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
+357 82 _DIGEST_SIZES: list[int] = [16, 20, 28, 32, 48, 64, 28, 32, 48, 64, 0, 0, 64, 32]
+376 83 _BLOCK_SIZES: list[int] = [64, 64, 64, 64, 128, 128, 144, 136, 104, 72, 168, 136, 128, 64]
+397 89 algorithms_guaranteed: set[str] = set(_NAMES)
+400 90 algorithms_available: set[str] = set(_NAMES)
+406 80 _NAMES: list[str] = ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_224", "sha3_256", "sha3_384", "sha3_512",
 file snakehead_sys.cppm ../../stdlib/snakehead_sys.py
 40 29 class float_info:
 file snakehead_sys.impl.cpp ../../stdlib/snakehead_sys.py
@@ -2700,6 +2700,13 @@ file snakehead_osbase.impl.cpp ../../stdlib/snakehead_osbase.py
 2180 237 environ = Environ()
 2186 13 from snakehead_files import (EINTR, StrPath, check_signals, decode_name, encode_path, fspath, os_error, path_error,
 file ntpath.cppm ../../stdlib/ntpath.py
+479 82 def splitdrive(p: StrPath) -> tuple[str, str]:
+484 85 drive, root, tail = splitroot(p)
+486 86 return drive, root + tail
+504 150 def basename(p: StrPath) -> str:
+509 152 return split(p)[1]
+515 155 def dirname(p: StrPath) -> str:
+520 157 return split(p)[0]
 file ntpath.impl.cpp ../../stdlib/ntpath.py
 1589 37 def normcase(s: StrPath) -> str:
 1592 41 return fspath(s).replace("/", "\\").lower()
@@ -2729,180 +2736,175 @@ file ntpath.impl.cpp ../../stdlib/ntpath.py
 1642 77 if tail and not root and drive and drive[-1] not in ":\\/":
 1644 78 return drive + "\\" + tail
 1646 79 return drive + root + tail
-1652 82 def splitdrive(p: StrPath) -> tuple[str, str]:
-1656 85 drive, root, tail = splitroot(p)
-1658 86 return drive, root + tail
-1665 89 def splitroot(p: StrPath) -> tuple[str, str, str]:
-1667 93 name = fspath(p)
-1669 94 norm = name.replace("/", "\\")
-1670 95 if norm.startswith("\\"):
-1671 96 if norm.startswith("\\\\"):
-1672 99 start = 8 if norm[:8].upper() == "\\\\?\\UNC\\" else 2
-1674 100 index = norm.find("\\", start)
-1675 101 if index == -1:
-1676 102 return name, "", ""
-1678 103 index2 = norm.find("\\", index + 1)
-1679 104 if index2 == -1:
-1680 105 return name, "", ""
-1682 106 return name[:index2], name[index2 : index2 + 1], name[index2 + 1 :]
-1685 108 return "", name[:1], name[1:]
-1687 109 if norm[1:2] == ":":
-1688 110 if norm[2:3] == "\\":
-1689 112 return name[:2], name[2:3], name[3:]
-1691 114 return name[:2], "", name[2:]
-1693 116 return "", "", name
-1701 119 def split(p: StrPath) -> tuple[str, str]:
-1705 124 drive, root, tail = splitroot(p)
-1707 126 i = len(tail)
-1708 127 while i > 0 and tail[i - 1] not in "\\/":
-1709 128 i -= 1
-1711 129 return drive + root + tail[:i].rstrip("\\/"), tail[i:]
-1716 150 def basename(p: StrPath) -> str:
-1721 152 return split(p)[1]
-1727 155 def dirname(p: StrPath) -> str:
-1732 157 return split(p)[0]
-1739 160 def ismount(path: StrPath) -> bool:
-1744 163 drive, root, rest = splitroot(abspath(path))
-1749 164 if drive and drive[0] in "\\/":
-1750 165 return not rest
-1752 166 return root != "" and not rest
-1761 197 def _profile() -> str:
-1765 199 profile = environ.get("USERPROFILE")
-1767 200 if profile is not None:
-1768 201 return profile
-1770 202 home = environ.get("HOMEPATH")
-1772 203 if home is None:
-1773 204 return ""
-1775 205 drive = environ.get("HOMEDRIVE")
-1777 206 return join("" if drive is None else drive, home)
-1791 209 def expanduser(path: StrPath) -> str:
-1793 213 name = fspath(path)
-1794 214 if not name.startswith("~"):
-1795 215 return name
-1797 216 i = 1
-1798 217 while i < len(name) and name[i] not in "\\/":
-1799 218 i += 1
-1802 219 profile = _profile()
-1803 220 if not profile:
-1804 221 return name
-1806 222 if i != 1:
-1807 223 user = name[1:i]
-1808 224 current = environ.get("USERNAME")
-1810 225 if user != current:
-1813 229 if current is None or current != basename(profile):
-1821 230 return name
-1824 231 profile = join(dirname(profile), user)
-1836 232 return profile + name[i:]
-1844 235 def _is_word(c: str) -> bool:
-1846 236 return c.isascii() and (c.isalnum() or c in "_-")
-1857 239 def expandvars(path: StrPath) -> str:
-1859 243 name = fspath(path)
-1861 244 if "$" not in name and "%" not in name:
-1862 245 return name
-1864 246 parts: list[str] = []
-1865 247 i = 0
-1866 248 n = len(name)
-1867 249 while i < n:
-1868 250 c = name[i]
-1869 251 end = i + 1
-1870 252 variable = ""
-1872 253 if c == "'":   # no expansion within single quotes
-1873 254 close = name.find("'", i + 1)
-1874 255 end = n if close < 0 else close + 1
-1875 256 elif c == "%":   # variable or '%'
-1876 257 if name[i + 1 : i + 2] == "%":
-1877 258 parts.append(c)
-1878 259 i += 2
-1879 260 continue
-1881 261 close = name.find("%", i + 1)
-1882 262 if close < 0:
-1883 263 parts.append(name[i:])
-1884 264 break
-1886 265 variable = name[i + 1 : close]
-1887 266 end = close + 1
-1888 267 elif c == "$":   # variable or '$$'
-1889 268 if name[i + 1 : i + 2] == "$":
-1890 269 parts.append(c)
-1891 270 i += 2
-1892 271 continue
-1894 272 if name[i + 1 : i + 2] == "{":
-1895 273 close = name.find("}", i + 2)
-1896 274 if close < 0:
-1897 275 parts.append(name[i:])
-1898 276 break
-1900 277 variable = name[i + 2 : close]
-1901 278 end = close + 1
-1903 280 while end < n and _is_word(name[end]):
-1904 281 end += 1
-1906 282 variable = name[i + 1 : end]
-1909 283 value = environ.get(variable) if variable else None
-1912 284 parts.append(name[i:end] if value is None else value)
-1913 285 i = end
-1916 286 return "".join(parts)
-1921 289 def normpath(path: StrPath) -> str:
-1926 291 drive, root, tail = splitroot(fspath(path).replace("/", "\\"))
-1934 292 prefix = drive + root
-1935 293 kept: list[str] = []
-1946 294 for part in tail.split("\\"):
-1948 295 if not part or part == ".":
-1949 296 continue
-1951 297 if part == "..":
-1952 298 if kept and kept[-1] != "..":
-1953 299 kept.pop()
-1954 300 continue
-1956 301 if root:
-1957 302 continue
-1960 303 kept.append(part)
-1963 305 if not prefix and not kept:
-1964 306 kept.append(".")
-1966 307 return prefix + "\\".join(kept)
-1971 310 def abspath(path: StrPath) -> str:
-1975 312 name = fspath(path)
-1978 313 if not isabs(name):
-1983 314 name = join(getcwd(), name)
-1994 315 return normpath(name)
-2003 318 def realpath(path: StrPath, *, strict: bool | AllowMissing = False) -> str:
-2010 321 whole = abspath(path)
-2011 322 if not on_windows:
-2012 323 return whole
-2016 324 if normcase(path) == "nul":
-2018 325 return "\\\\.\\NUL"
-2020 326 missing = isinstance(strict, AllowMissing)
-2021 327 strictly = strict if isinstance(strict, bool) else True
-2022 328 if "\0" in whole:
-2023 329 if strictly:
-2025 330 raise OSError("embedded null character in path")
-2028 331 return whole
-2032 332 n = lib.sys_final_path(encode_path(whole))
-2038 333 if n >= 0:
-2040 334 return decode_name(taken(n))
-2044 335 if strictly:
-2045 336 e = path_error(n, whole)
-2048 337 if not (missing and e.errno == ENOENT):
-2055 338 raise e
-2059 340 head, tail = split(whole)
-2063 341 if not tail:
-2064 342 return whole
-2068 343 return join(realpath(head, strict=strict), tail)
-2080 12 from errno import ENOENT
-2088 15 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
-2090 27 curdir = "."
-2091 28 pardir = ".."
-2092 29 extsep = "."
-2093 30 sep = "\\"
-2094 31 pathsep = ";"
-2095 32 defpath = ".;C:\\bin"
-2096 33 altsep: str | None = "/"
-2097 34 devnull = "nul"
-2102 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
-2103 170 + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}" for c in "123456789\xb9\xb2\xb3"])
-2110 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
-2111 170 + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}" for c in "123456789\xb9\xb2\xb3"])
-2118 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
-2123 12 from errno import ENOENT
+1653 89 def splitroot(p: StrPath) -> tuple[str, str, str]:
+1655 93 name = fspath(p)
+1657 94 norm = name.replace("/", "\\")
+1658 95 if norm.startswith("\\"):
+1659 96 if norm.startswith("\\\\"):
+1660 99 start = 8 if norm[:8].upper() == "\\\\?\\UNC\\" else 2
+1662 100 index = norm.find("\\", start)
+1663 101 if index == -1:
+1664 102 return name, "", ""
+1666 103 index2 = norm.find("\\", index + 1)
+1667 104 if index2 == -1:
+1668 105 return name, "", ""
+1670 106 return name[:index2], name[index2 : index2 + 1], name[index2 + 1 :]
+1673 108 return "", name[:1], name[1:]
+1675 109 if norm[1:2] == ":":
+1676 110 if norm[2:3] == "\\":
+1677 112 return name[:2], name[2:3], name[3:]
+1679 114 return name[:2], "", name[2:]
+1681 116 return "", "", name
+1689 119 def split(p: StrPath) -> tuple[str, str]:
+1693 124 drive, root, tail = splitroot(p)
+1695 126 i = len(tail)
+1696 127 while i > 0 and tail[i - 1] not in "\\/":
+1697 128 i -= 1
+1699 129 return drive + root + tail[:i].rstrip("\\/"), tail[i:]
+1705 160 def ismount(path: StrPath) -> bool:
+1710 163 drive, root, rest = splitroot(abspath(path))
+1715 164 if drive and drive[0] in "\\/":
+1716 165 return not rest
+1718 166 return root != "" and not rest
+1727 197 def _profile() -> str:
+1731 199 profile = environ.get("USERPROFILE")
+1733 200 if profile is not None:
+1734 201 return profile
+1736 202 home = environ.get("HOMEPATH")
+1738 203 if home is None:
+1739 204 return ""
+1741 205 drive = environ.get("HOMEDRIVE")
+1743 206 return join("" if drive is None else drive, home)
+1757 209 def expanduser(path: StrPath) -> str:
+1759 213 name = fspath(path)
+1760 214 if not name.startswith("~"):
+1761 215 return name
+1763 216 i = 1
+1764 217 while i < len(name) and name[i] not in "\\/":
+1765 218 i += 1
+1768 219 profile = _profile()
+1769 220 if not profile:
+1770 221 return name
+1772 222 if i != 1:
+1773 223 user = name[1:i]
+1774 224 current = environ.get("USERNAME")
+1776 225 if user != current:
+1779 229 if current is None or current != basename(profile):
+1787 230 return name
+1790 231 profile = join(dirname(profile), user)
+1802 232 return profile + name[i:]
+1810 235 def _is_word(c: str) -> bool:
+1812 236 return c.isascii() and (c.isalnum() or c in "_-")
+1823 239 def expandvars(path: StrPath) -> str:
+1825 243 name = fspath(path)
+1827 244 if "$" not in name and "%" not in name:
+1828 245 return name
+1830 246 parts: list[str] = []
+1831 247 i = 0
+1832 248 n = len(name)
+1833 249 while i < n:
+1834 250 c = name[i]
+1835 251 end = i + 1
+1836 252 variable = ""
+1838 253 if c == "'":   # no expansion within single quotes
+1839 254 close = name.find("'", i + 1)
+1840 255 end = n if close < 0 else close + 1
+1841 256 elif c == "%":   # variable or '%'
+1842 257 if name[i + 1 : i + 2] == "%":
+1843 258 parts.append(c)
+1844 259 i += 2
+1845 260 continue
+1847 261 close = name.find("%", i + 1)
+1848 262 if close < 0:
+1849 263 parts.append(name[i:])
+1850 264 break
+1852 265 variable = name[i + 1 : close]
+1853 266 end = close + 1
+1854 267 elif c == "$":   # variable or '$$'
+1855 268 if name[i + 1 : i + 2] == "$":
+1856 269 parts.append(c)
+1857 270 i += 2
+1858 271 continue
+1860 272 if name[i + 1 : i + 2] == "{":
+1861 273 close = name.find("}", i + 2)
+1862 274 if close < 0:
+1863 275 parts.append(name[i:])
+1864 276 break
+1866 277 variable = name[i + 2 : close]
+1867 278 end = close + 1
+1869 280 while end < n and _is_word(name[end]):
+1870 281 end += 1
+1872 282 variable = name[i + 1 : end]
+1875 283 value = environ.get(variable) if variable else None
+1878 284 parts.append(name[i:end] if value is None else value)
+1879 285 i = end
+1882 286 return "".join(parts)
+1887 289 def normpath(path: StrPath) -> str:
+1892 291 drive, root, tail = splitroot(fspath(path).replace("/", "\\"))
+1900 292 prefix = drive + root
+1901 293 kept: list[str] = []
+1912 294 for part in tail.split("\\"):
+1914 295 if not part or part == ".":
+1915 296 continue
+1917 297 if part == "..":
+1918 298 if kept and kept[-1] != "..":
+1919 299 kept.pop()
+1920 300 continue
+1922 301 if root:
+1923 302 continue
+1926 303 kept.append(part)
+1929 305 if not prefix and not kept:
+1930 306 kept.append(".")
+1932 307 return prefix + "\\".join(kept)
+1937 310 def abspath(path: StrPath) -> str:
+1941 312 name = fspath(path)
+1944 313 if not isabs(name):
+1949 314 name = join(getcwd(), name)
+1960 315 return normpath(name)
+1969 318 def realpath(path: StrPath, *, strict: bool | AllowMissing = False) -> str:
+1976 321 whole = abspath(path)
+1977 322 if not on_windows:
+1978 323 return whole
+1982 324 if normcase(path) == "nul":
+1984 325 return "\\\\.\\NUL"
+1986 326 missing = isinstance(strict, AllowMissing)
+1987 327 strictly = strict if isinstance(strict, bool) else True
+1988 328 if "\0" in whole:
+1989 329 if strictly:
+1991 330 raise OSError("embedded null character in path")
+1994 331 return whole
+1998 332 n = lib.sys_final_path(encode_path(whole))
+2004 333 if n >= 0:
+2006 334 return decode_name(taken(n))
+2010 335 if strictly:
+2011 336 e = path_error(n, whole)
+2014 337 if not (missing and e.errno == ENOENT):
+2021 338 raise e
+2025 340 head, tail = split(whole)
+2029 341 if not tail:
+2030 342 return whole
+2034 343 return join(realpath(head, strict=strict), tail)
+2046 12 from errno import ENOENT
+2054 15 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
+2056 27 curdir = "."
+2057 28 pardir = ".."
+2058 29 extsep = "."
+2059 30 sep = "\\"
+2060 31 pathsep = ";"
+2061 32 defpath = ".;C:\\bin"
+2062 33 altsep: str | None = "/"
+2063 34 devnull = "nul"
+2068 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
+2069 170 + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}" for c in "123456789\xb9\xb2\xb3"])
+2076 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
+2077 170 + [f"COM{c}" for c in "123456789\xb9\xb2\xb3"] + [f"LPT{c}" for c in "123456789\xb9\xb2\xb3"])
+2084 169 _reserved_names = frozenset(["CON", "PRN", "AUX", "NUL", "CONIN$", "CONOUT$"]
+2089 12 from errno import ENOENT
 file posixpath.cppm ../../stdlib/posixpath.py
-144 385 def samestat(s1: stat_result, s2: stat_result) -> bool:
-147 387 return s1.st_ino == s2.st_ino and s1.st_dev == s2.st_dev
+80 114 def dirname(p: StrPath) -> str:
+85 116 return split(p)[0]
+151 385 def samestat(s1: stat_result, s2: stat_result) -> bool:
+154 387 return s1.st_ino == s2.st_ino and s1.st_dev == s2.st_dev
 file posixpath.impl.cpp ../../stdlib/posixpath.py
 43 44 def join(a: StrPath, *p: StrPath) -> str:
 47 49 path = fspath(a)
@@ -2933,195 +2935,193 @@ file posixpath.impl.cpp ../../stdlib/posixpath.py
 113 108 def basename(p: StrPath) -> str:
 115 110 name = fspath(p)
 116 111 return name[name.rfind("/") + 1 :]
-121 114 def dirname(p: StrPath) -> str:
-126 116 return split(p)[0]
-132 119 def ismount(path: StrPath) -> bool:
-140 121 try:
-142 122 s1 = lstat(path)
-l 141 145
-146 124 return False
-l 146 148
-149 121 try:
-151 125 if s1.st_mode & 0o170000 == 0o120000:
-152 126 return False
-155 127 try:
-157 128 s2 = lstat(realpath(join(path, "..")))
-l 156 171
-172 130 return False
-l 172 174
-175 127 try:
-177 131 return s1.st_dev != s2.st_dev or s1.st_ino == s2.st_ino
-183 134 def expanduser(path: StrPath) -> str:
-185 137 name = fspath(path)
-186 138 if not name.startswith("~"):
-187 139 return name
-190 140 i = name.find("/", 1)
-191 141 if i < 0:
-192 142 i = len(name)
-194 143 home = environ.get("HOME")
-196 144 if i != 1 or home is None:
-197 145 return name
-199 146 expanded = home.rstrip("/") + name[i:]
-200 147 return expanded if expanded else "/"
-208 150 def _is_word(c: str) -> bool:
-210 151 return c == "_" or (c.isascii() and c.isalnum())
-220 154 def expandvars(path: StrPath) -> str:
-222 157 name = fspath(path)
-224 158 if "$" not in name:
-225 159 return name
-227 160 parts: list[str] = []
-228 161 i = 0
-229 162 n = len(name)
-230 163 while i < n:
-231 164 if name[i] != "$":
-232 165 parts.append(name[i])
-233 166 i += 1
-234 167 continue
-238 168 if i + 1 < n and name[i + 1] == "{":
-239 169 end = name.find("}", i + 2)
-240 170 if end < 0:
-241 171 parts.append(name[i:])
-242 172 break
-244 173 variable = name[i + 2 : end]
-245 174 end += 1
-247 176 end = i + 1
-248 177 while end < n and _is_word(name[end]):
-249 178 end += 1
-251 179 variable = name[i + 1 : end]
-253 180 value = environ.get(variable)
-255 181 parts.append(name[i:end] if value is None else value)
-256 182 i = end
-259 183 return "".join(parts)
-264 186 def normpath(path: StrPath) -> str:
-268 188 name = fspath(path)
-269 189 if not name:
-270 190 return "."
-274 191 root = splitroot(name)[1]
-278 192 kept: list[str] = []
-286 193 for part in name.split("/"):
-288 194 if not part or part == ".":
-289 195 continue
-291 196 if part != ".." or (not root and not kept) or (kept and kept[-1] == ".."):
-293 197 kept.append(part)
-294 198 elif kept:
-295 199 kept.pop()
-299 200 whole = root + "/".join(kept)
-300 201 return whole if whole else "."
-305 204 def abspath(path: StrPath) -> str:
-309 206 name = fspath(path)
-310 207 if not name.startswith("/"):
-312 208 name = join(getcwd(), name)
-323 209 return normpath(name)
-332 212 def realpath(filename: StrPath, *, strict: bool | AllowMissing = False) -> str:
-337 215 name = fspath(filename)
-338 216 missing = isinstance(strict, AllowMissing)
-339 217 strictly = strict if isinstance(strict, bool) else True
-343 220 rest = name.split("/")
-344 221 rest.reverse()
-345 222 count = len(rest)
-347 223 path = "/" if name.startswith("/") else getcwd()
-356 224 resolved: dict[str, str] = {}
-357 225 pending: set[str] = set()
-358 226 while count > 0:
-360 227 part = rest.pop()
-361 228 if part == "/":
-362 229 link = rest.pop()
-363 230 resolved[link] = path
-364 231 pending.discard(link)
-365 232 continue
-367 233 count -= 1
-368 234 if part == "" or part == ".":
-369 235 continue
-371 236 if part == "..":
-372 237 path = path[: max(1, path.rfind("/"))]
-373 238 continue
-375 239 newpath = path + part if path == "/" else path + "/" + part
-378 240 try:
-380 241 mode = lstat(newpath).st_mode & 0o170000
-385 242 if mode != 0o120000:
-386 243 if strictly and count > 0 and mode != 0o040000:
-388 244 raise path_error(-ENOTDIR, newpath)
-392 245 path = newpath
-393 246 continue
-396 247 if newpath in resolved:
-398 248 path = resolved[newpath]
-401 249 continue
-404 250 if newpath in pending:
-405 252 if strictly:
-407 253 raise path_error(-ELOOP, newpath)
-411 254 path = newpath
-412 255 continue
-416 256 target = readlink(newpath)
-l 379 420
-424 258 if strictly and not (missing and e.errno == ENOENT):
-432 259 raise
-435 260 path = newpath
-436 261 continue
-l 421 437
-438 240 try:
-440 262 if target.startswith("/"):
-441 263 path = "/"
-443 264 pending.add(newpath)
-444 265 rest.append(newpath)
-445 266 rest.append("/")
-446 267 parts = target.split("/")
-447 268 parts.reverse()
-448 269 rest.extend(parts)
-449 270 count += len(parts)
-451 271 return path
-456 313 def exists(path: StrPath | int) -> bool:
-462 315 try:
-463 316 stat(path)
-l 463 464
-465 318 return False
-l 465 467
-468 315 try:
-470 319 return True
-475 322 def lexists(path: StrPath) -> bool:
-481 324 try:
-482 325 lstat(path)
-l 482 483
-484 327 return False
-l 484 486
-487 324 try:
-489 328 return True
-494 331 def isfile(path: StrPath | int) -> bool:
-501 333 try:
-503 334 st = stat(path)
-l 502 506
-507 336 return False
-l 507 509
-510 333 try:
-512 337 return st.st_mode & 0o170000 == 0o100000
-517 340 def isdir(s: StrPath | int) -> bool:
-524 342 try:
-526 343 st = stat(s)
-l 525 529
-530 345 return False
-l 530 532
-533 342 try:
-535 346 return st.st_mode & 0o170000 == 0o040000
-540 356 def islink(path: StrPath) -> bool:
-547 358 try:
-549 359 st = lstat(path)
-l 548 552
-553 361 return False
-l 553 555
-556 358 try:
-558 362 return st.st_mode & 0o170000 == 0o120000
-566 395 def samefile(f1: StrPath | int, f2: StrPath | int) -> bool:
-573 401 return samestat(stat(f1), stat(f2))
-581 12 from errno import ELOOP, ENOENT, ENOTDIR
-586 15 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
-588 24 curdir = "."
-589 25 pardir = ".."
-590 26 extsep = "."
-591 27 sep = "/"
-592 28 pathsep = ":"
-593 29 defpath = "/bin:/usr/bin"
-594 30 altsep: str | None = None
-595 31 devnull = "/dev/null"
-600 12 from errno import ELOOP, ENOENT, ENOTDIR
+121 119 def ismount(path: StrPath) -> bool:
+129 121 try:
+131 122 s1 = lstat(path)
+l 130 134
+135 124 return False
+l 135 137
+138 121 try:
+140 125 if s1.st_mode & 0o170000 == 0o120000:
+141 126 return False
+144 127 try:
+146 128 s2 = lstat(realpath(join(path, "..")))
+l 145 160
+161 130 return False
+l 161 163
+164 127 try:
+166 131 return s1.st_dev != s2.st_dev or s1.st_ino == s2.st_ino
+172 134 def expanduser(path: StrPath) -> str:
+174 137 name = fspath(path)
+175 138 if not name.startswith("~"):
+176 139 return name
+179 140 i = name.find("/", 1)
+180 141 if i < 0:
+181 142 i = len(name)
+183 143 home = environ.get("HOME")
+185 144 if i != 1 or home is None:
+186 145 return name
+188 146 expanded = home.rstrip("/") + name[i:]
+189 147 return expanded if expanded else "/"
+197 150 def _is_word(c: str) -> bool:
+199 151 return c == "_" or (c.isascii() and c.isalnum())
+209 154 def expandvars(path: StrPath) -> str:
+211 157 name = fspath(path)
+213 158 if "$" not in name:
+214 159 return name
+216 160 parts: list[str] = []
+217 161 i = 0
+218 162 n = len(name)
+219 163 while i < n:
+220 164 if name[i] != "$":
+221 165 parts.append(name[i])
+222 166 i += 1
+223 167 continue
+227 168 if i + 1 < n and name[i + 1] == "{":
+228 169 end = name.find("}", i + 2)
+229 170 if end < 0:
+230 171 parts.append(name[i:])
+231 172 break
+233 173 variable = name[i + 2 : end]
+234 174 end += 1
+236 176 end = i + 1
+237 177 while end < n and _is_word(name[end]):
+238 178 end += 1
+240 179 variable = name[i + 1 : end]
+242 180 value = environ.get(variable)
+244 181 parts.append(name[i:end] if value is None else value)
+245 182 i = end
+248 183 return "".join(parts)
+253 186 def normpath(path: StrPath) -> str:
+257 188 name = fspath(path)
+258 189 if not name:
+259 190 return "."
+263 191 root = splitroot(name)[1]
+267 192 kept: list[str] = []
+275 193 for part in name.split("/"):
+277 194 if not part or part == ".":
+278 195 continue
+280 196 if part != ".." or (not root and not kept) or (kept and kept[-1] == ".."):
+282 197 kept.append(part)
+283 198 elif kept:
+284 199 kept.pop()
+288 200 whole = root + "/".join(kept)
+289 201 return whole if whole else "."
+294 204 def abspath(path: StrPath) -> str:
+298 206 name = fspath(path)
+299 207 if not name.startswith("/"):
+301 208 name = join(getcwd(), name)
+312 209 return normpath(name)
+321 212 def realpath(filename: StrPath, *, strict: bool | AllowMissing = False) -> str:
+326 215 name = fspath(filename)
+327 216 missing = isinstance(strict, AllowMissing)
+328 217 strictly = strict if isinstance(strict, bool) else True
+332 220 rest = name.split("/")
+333 221 rest.reverse()
+334 222 count = len(rest)
+336 223 path = "/" if name.startswith("/") else getcwd()
+345 224 resolved: dict[str, str] = {}
+346 225 pending: set[str] = set()
+347 226 while count > 0:
+349 227 part = rest.pop()
+350 228 if part == "/":
+351 229 link = rest.pop()
+352 230 resolved[link] = path
+353 231 pending.discard(link)
+354 232 continue
+356 233 count -= 1
+357 234 if part == "" or part == ".":
+358 235 continue
+360 236 if part == "..":
+361 237 path = path[: max(1, path.rfind("/"))]
+362 238 continue
+364 239 newpath = path + part if path == "/" else path + "/" + part
+367 240 try:
+369 241 mode = lstat(newpath).st_mode & 0o170000
+374 242 if mode != 0o120000:
+375 243 if strictly and count > 0 and mode != 0o040000:
+377 244 raise path_error(-ENOTDIR, newpath)
+381 245 path = newpath
+382 246 continue
+385 247 if newpath in resolved:
+387 248 path = resolved[newpath]
+390 249 continue
+393 250 if newpath in pending:
+394 252 if strictly:
+396 253 raise path_error(-ELOOP, newpath)
+400 254 path = newpath
+401 255 continue
+405 256 target = readlink(newpath)
+l 368 409
+413 258 if strictly and not (missing and e.errno == ENOENT):
+421 259 raise
+424 260 path = newpath
+425 261 continue
+l 410 426
+427 240 try:
+429 262 if target.startswith("/"):
+430 263 path = "/"
+432 264 pending.add(newpath)
+433 265 rest.append(newpath)
+434 266 rest.append("/")
+435 267 parts = target.split("/")
+436 268 parts.reverse()
+437 269 rest.extend(parts)
+438 270 count += len(parts)
+440 271 return path
+445 313 def exists(path: StrPath | int) -> bool:
+451 315 try:
+452 316 stat(path)
+l 452 453
+454 318 return False
+l 454 456
+457 315 try:
+459 319 return True
+464 322 def lexists(path: StrPath) -> bool:
+470 324 try:
+471 325 lstat(path)
+l 471 472
+473 327 return False
+l 473 475
+476 324 try:
+478 328 return True
+483 331 def isfile(path: StrPath | int) -> bool:
+490 333 try:
+492 334 st = stat(path)
+l 491 495
+496 336 return False
+l 496 498
+499 333 try:
+501 337 return st.st_mode & 0o170000 == 0o100000
+506 340 def isdir(s: StrPath | int) -> bool:
+513 342 try:
+515 343 st = stat(s)
+l 514 518
+519 345 return False
+l 519 521
+522 342 try:
+524 346 return st.st_mode & 0o170000 == 0o040000
+529 356 def islink(path: StrPath) -> bool:
+536 358 try:
+538 359 st = lstat(path)
+l 537 541
+542 361 return False
+l 542 544
+545 358 try:
+547 362 return st.st_mode & 0o170000 == 0o120000
+555 395 def samefile(f1: StrPath | int, f2: StrPath | int) -> bool:
+562 401 return samestat(stat(f1), stat(f2))
+570 12 from errno import ELOOP, ENOENT, ENOTDIR
+575 15 from snakehead_osbase import ALLOW_MISSING as ALLOW_MISSING
+577 24 curdir = "."
+578 25 pardir = ".."
+579 26 extsep = "."
+580 27 sep = "/"
+581 28 pathsep = ":"
+582 29 defpath = "/bin:/usr/bin"
+583 30 altsep: str | None = None
+584 31 devnull = "/dev/null"
+589 12 from errno import ELOOP, ENOENT, ENOTDIR
 file os.path.cppm ../../stdlib/os/path.py
 file os.path.impl.cpp ../../stdlib/os/path.py
 45 55 def join(a: StrPath, *p: StrPath) -> str:

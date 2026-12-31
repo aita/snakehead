@@ -493,26 +493,6 @@ void _check_char(str name, str c, str terminator, bool allow_space)
 
 namespace snk::csv::_core {
 
-// L153: def register_dialect(name: str, dialect: "str | Dialect" = "excel", *, delimiter: str |
-//         None = None, quotechar: str | None = "", escapechar: str | None = "", doublequote: bool |
-//         None = None, skipinitialspace: bool | None = None, lineterminator: str | None = None,
-//         quoting: int | None = None, strict: bool | None = None) -> None:
-// Create a mapping from a string name to a CSV dialect.
-SNK_SMALL void register_dialect(str name, std::variant<Dialect*, str> dialect,
-        Optional<str> delimiter, Optional<str> quotechar, Optional<str> escapechar,
-        Optional<bool> doublequote, Optional<bool> skipinitialspace, Optional<str> lineterminator,
-        Optional<Int> quoting, Optional<bool> strict)
-{
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), name);
-
-    // L158: _dialects[name] = make_dialect(dialect, delimiter, quotechar, escapechar, doublequote,
-    //         skipinitialspace,
-    //                                      lineterminator, quoting, strict)
-    Dialect* make_dialect_1 = _core::make_dialect(dialect, delimiter, quotechar, escapechar,
-            doublequote, skipinitialspace, lineterminator, quoting, strict);  SNK_CHECK(158);
-    _core::_dialects.set(name, make_dialect_1);
-}
-
 // L185: def join_strs(row: list[str], d: Dialect) -> str:
 // the line of a row of strs
 str join_strs(list<str> row, Dialect* d)

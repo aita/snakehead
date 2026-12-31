@@ -5652,24 +5652,6 @@ TextIOBase* _now_sys_stdout()
     return value_1;
 }
 
-// L2711: def _now_sys_stderr() -> TextIOBase:
-// sys.stderr, in a module that assigns it
-SNK_SMALL TextIOBase* _now_sys_stderr()
-{
-    SNK_LIB_FRAME(TextIOBase*);
-
-    TextIOBase* now = io::_stderr_now;
-    // L2714: return _sys_stderr() if now is None else now
-    TextIOBase* value_1 = nullptr;
-    if (now == none) {  SNK_ROOTS_IN(py::ctx(), now);
-        TextIOWrapper* _sys_stderr_1 = io::_sys_stderr();  SNK_CHECK(2714);
-        value_1 = static_cast<TextIOBase*>(_sys_stderr_1);
-    } else {
-        value_1 = now;
-    }
-    return value_1;
-}
-
 }  // namespace snk::io
 
 namespace snk::io {
@@ -5720,48 +5702,6 @@ TextIOBase* _assigned(Int which, TextIOBase* old, TextIOBase* f)
 }  // namespace snk::io
 
 namespace snk::io {
-
-// L2735: def _set_sys_stdout(f: TextIOBase) -> None:
-SNK_SMALL void _set_sys_stdout(TextIOBase* f)
-{
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), f);
-
-    // L2737: _stdout_now = _assigned(1, _stdout_now, f)
-    TextIOBase* _assigned_1 = io::_assigned(1, io::_stdout_now, f);  SNK_CHECK(2737);
-    io::_stdout_now = py::stored_global<TextIOBase*>(_assigned_1);  SNK_CHECK(2737);
-}
-
-// L2740: def _set_sys_stderr(f: TextIOBase) -> None:
-SNK_SMALL void _set_sys_stderr(TextIOBase* f)
-{
-    SNK_LIB_FRAME(void);  SNK_ROOTS_IN(py::ctx(), f);
-
-    // L2742: _stderr_now = _assigned(2, _stderr_now, f)
-    TextIOBase* _assigned_1 = io::_assigned(2, io::_stderr_now, f);  SNK_CHECK(2742);
-    io::_stderr_now = py::stored_global<TextIOBase*>(_assigned_1);  SNK_CHECK(2742);
-}
-
-// L2745: def _own_sys_stdout() -> TextIOWrapper:
-// sys.__stdout__
-SNK_SMALL TextIOWrapper* _own_sys_stdout()
-{
-    SNK_LIB_FRAME(TextIOWrapper*);
-
-    // L2747: return _sys_stdout()
-    TextIOWrapper* _sys_stdout_1 = io::_sys_stdout();  SNK_CHECK(2747);
-    return _sys_stdout_1;
-}
-
-// L2750: def _own_sys_stderr() -> TextIOWrapper:
-// sys.__stderr__
-SNK_SMALL TextIOWrapper* _own_sys_stderr()
-{
-    SNK_LIB_FRAME(TextIOWrapper*);
-
-    // L2752: return _sys_stderr()
-    TextIOWrapper* _sys_stderr_1 = io::_sys_stderr();  SNK_CHECK(2752);
-    return _sys_stderr_1;
-}
 
 // ../../stdlib/io.py's top, which the initialisation runs.
 void snk_h_top()

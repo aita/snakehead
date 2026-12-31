@@ -2390,17 +2390,6 @@ SNK_SMALL Any _text_calendar()
 
 namespace snk::calendar {
 
-// L653: def format(cols: Any, colwidth: int = _colwidth, spacing: int = _spacing) -> None:
-// Prints multi-column formatting for year calendars
-SNK_SMALL void format(Any cols, Int colwidth, Int spacing)
-{
-    SNK_LIB_FRAME(void);
-
-    // L655: print(formatstring(cols, colwidth, spacing))
-    str formatstring_1 = calendar::formatstring(cols, colwidth, spacing);  SNK_CHECK(655);
-    py::print(formatstring_1);  SNK_CHECK(655);
-}
-
 // L658: def formatstring(cols: Any, colwidth: int = _colwidth, spacing: int = _spacing) -> str:
 // Returns a string formatted from n strings, centered within n columns.
 str formatstring(Any cols, Int colwidth, Int spacing)
