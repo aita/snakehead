@@ -1,0 +1,10 @@
+snakehead-interface 1
+module dynamic_generator_held_sent (dynamic_generator_held_sent.py)
+imports _dyn_builtins
+def acc() -> Generator[int, int | None, None]: generator; may raise KeyboardInterrupt, RecursionError; may allocate
+def hinted() -> Generator[int, int | None, None]: generator; may raise KeyboardInterrupt, RecursionError; may allocate
+def names() -> Generator[str, str | None, None]: generator; may raise KeyboardInterrupt, RecursionError; noalloc
+def shown(x: Any) -> list[Any]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt, StopIteration, UnicodeEncodeError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt, StopIteration, UnicodeEncodeError; may allocate
+cpp-interface 9d5f68e5e9bae3f8bcef1bd18e95172b

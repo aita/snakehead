@@ -278,7 +278,6 @@ bool around::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        end = py::dyn::unbound();
         // L96: end = yield from numbers(n)
         inner_1 = py::make<dynamic_flow_wider::numbers>(n);
     case 1:;
@@ -1612,7 +1611,7 @@ SNK_GENERATOR_TABLES(numbers, "numbers");
 
 void around::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, Any, Any>::trace_fields(t);
+    Generator<Any, Any, py::NoneType>::trace_fields(t);
     py::trace(t, this->n);
     py::trace(t, this->end);
     py::trace(t, this->inner_1);

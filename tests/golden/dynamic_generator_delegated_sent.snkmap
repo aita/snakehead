@@ -1,0 +1,84 @@
+snakehead-sourcemap 1
+file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+32 178 def delegate_(it):
+file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
+34 181 for value in it:
+36 182 given = yield value
+45 183 if given is not None:
+46 184 it.send(given)  # (CPython's AttributeError)
+68 202 given = yield value
+91 179 """`yield from` an iterator that is no generator of dynamic code, as PEP 380 has it."""
+101 180 if type(it).__module__ == "builtins" and not hasattr(it, "send"):  # (a class of the program's may end with a value)
+113 181 for value in it:
+122 185 return None
+126 186 given = None
+127 187 thrown = None
+128 188 while True:
+129 189 try:
+130 190 if thrown is not None:
+131 191 if not hasattr(it, "throw"):
+143 192 raise thrown
+153 193 value = it.throw(thrown)
+160 194 elif given is None:
+161 195 value = next(it)
+169 197 value = it.send(given)
+l 130 177
+179 199 return stop.value
+l 178 181
+182 189 try:
+186 200 thrown = None
+189 201 try:
+198 204 if hasattr(it, "close"):
+202 205 it.close()
+205 206 raise
+209 201 try:
+213 208 thrown = e
+file dynamic_generator_delegated_sent.cppm dynamic_generator_delegated_sent.py
+35 6 def acc():
+61 14 def twice():
+85 18 def given():
+110 24 def deep():
+134 28 def only_iterates():
+167 33 def plain():
+190 38 def over_plain():
+214 42 def mixed():
+file dynamic_generator_delegated_sent.impl.cpp dynamic_generator_delegated_sent.py
+39 7 t = 0
+41 8 while True:
+43 9 x = (yield t)
+48 10 if x is not None:
+50 11 t += x
+c 30 57 6 acc
+97 15 yield from acc()
+c 87 114 14 twice
+153 19 yield 1
+166 20 n = yield from acc()
+181 21 print(n)
+c 144 190 18 given
+230 25 yield from twice()
+c 220 247 24 deep
+287 29 yield from [1, 2]
+327 30 yield from range(2)
+c 277 369 28 only_iterates
+409 34 yield 1
+420 35 yield 2
+c 399 433 33 plain
+473 39 yield from plain()
+c 463 490 38 over_plain
+530 43 yield from plain()
+545 44 yield from acc()
+c 520 562 42 mixed
+589 0 
+610 47 h = twice()
+614 48 print(next(h), h.send(4), next(h))
+621 49 d = deep()
+625 50 print(next(d), d.send(4), d.send(5))
+632 51 g = given()
+636 52 print(next(g), next(g), g.send(3))
+644 53 print(list(only_iterates()), list(over_plain()))
+651 54 p = over_plain()
+655 55 print(next(p), p.send(9))
+660 56 m = mixed()
+664 57 print(next(m), m.send(7), next(m), m.send(7))
+f 590 676 1 <module>
+680 0 

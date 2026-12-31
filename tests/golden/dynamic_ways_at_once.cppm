@@ -43,7 +43,7 @@ struct Canvas : Object {
     SNK_SMALL void init_();
 
     // L19: def plot(self, x, y, r, g, b):
-    SNK_SMALL Int plot(Any x, Any y, Any r, Any g, Any b);
+    SNK_SMALL Any plot(Any x, Any y, Any r, Any g, Any b);
 
     // L23: def any_number(self, *args):
     SNK_SMALL Any any_number(tuple_of<Any> _dyn_args);
@@ -91,7 +91,7 @@ struct Holder : Object {
 struct Item : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int n{};
+    Any n{};
     Any dyn_attrs_{};
 
     // L194: def __init__(self, n):
@@ -122,7 +122,7 @@ struct inner final : Generator<Any, Any, Any> {
     Int n;
     Any got;
     Int i;
-    Any snk_h_held165_25_37;
+    Any snk_h_held165_25_48;
     Int i_from_1;
     Int i_to_1;
     py::RangeLoop<true> i_range_1;
@@ -145,7 +145,7 @@ struct inner final : Generator<Any, Any, Any> {
 
 // L174: def outer():
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct outer final : Generator<Any, Any, Any> {
+struct outer final : Generator<Any, Any, py::NoneType> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -198,11 +198,10 @@ export namespace snk::dynamic_ways_at_once {
 Any walk(::snk::_dyn_bases::ListObject* xs);
 
 // L65: def lists(xs, d):
-std::tuple<list<std::variant<Int, str>>, list<Int>, list<Int>, list<std::pair<str, Int>>, list<Int>,
-        list<std::variant<Int, str>>> lists(Any xs, dict<str, Int> d);
+Any lists(Any xs, dict<str, Int> d);
 
 // L89: def grows(xs):
-list<Int> grows(list<Int> xs);
+Any grows(list<Int> xs);
 
 // L101: def sorts():
 void sorts();
