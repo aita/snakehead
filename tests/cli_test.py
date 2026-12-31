@@ -111,7 +111,7 @@ def words(snakehead: Path) -> int:
             failed += 1
     general = run("--help")
     commands = [ln.split()[0] for ln in general.stdout.split("\n\n")[1].splitlines()]
-    if general.returncode != 0 or general.stderr or "check" not in commands or len(commands) != 11:
+    if general.returncode != 0 or general.stderr or "check" not in commands or len(commands) != 12:
         print(f"FAIL --help: exit {general.returncode}, {commands}, {general.stderr!r}")
         failed += 1
     for command in commands:
