@@ -325,9 +325,12 @@ def string_iteri(s: bytes, f: Callable[[int, int], None]) -> None:
 
 
 def string_map(s: bytes, f: Callable[[int], int]) -> bytes:
-    b = bytearray()
-    for c in s:
-        b.append(f(c))
+    b = bytearray(s)
+    for i in range(len(s)):
+        c = s[i]
+        d = f(c)
+        if d != c:
+            b[i] = d
     return bytes(b)
 
 
@@ -822,6 +825,117 @@ def list_mem_assoc[A, B](l: Cons[tuple[A, B]] | None, is_key: Callable[[A], bool
             return True
         l = l.tail
     return False
+
+
+# The same of integers and of strings, which need no function to compare them
+
+
+def list_mem_int(l: Cons[int] | None, x: int) -> bool:
+    while l is not None:
+        if l.head == x:
+            return True
+        l = l.tail
+    return False
+
+
+def list_assoc_opt_int[B](l: Cons[tuple[int, B]] | None, x: int) -> Some[B] | None:
+    while l is not None:
+        if l.head[0] == x:
+            return Some(l.head[1])
+        l = l.tail
+    return None
+
+
+def list_assoc_int[B](l: Cons[tuple[int, B]] | None, x: int) -> B:
+    while l is not None:
+        if l.head[0] == x:
+            return l.head[1]
+        l = l.tail
+    raise NotFound()
+
+
+def list_mem_assoc_int[B](l: Cons[tuple[int, B]] | None, x: int) -> bool:
+    while l is not None:
+        if l.head[0] == x:
+            return True
+        l = l.tail
+    return False
+
+
+def list_remove_assoc_int[B](l: Cons[tuple[int, B]] | None, x: int) -> Cons[tuple[int, B]] | None:
+    return list_remove_assoc(l, lambda y: y == x)
+
+
+def list_sort_int(l: Cons[int] | None) -> Cons[int] | None:
+    a = array_of_list(l)
+    a.sort()
+    return of_array(a)
+
+
+def list_sort_uniq_int(l: Cons[int] | None) -> Cons[int] | None:
+    if l is None or l.tail is None:
+        return l
+    a = array_of_list(l)
+    a.sort()
+    r: Cons[int] | None = None
+    for x in reversed(a):
+        if r is None or r.head != x:
+            r = Cons(x, r)
+    return r
+
+
+def list_mem_text(l: Cons[bytes] | None, x: bytes) -> bool:
+    while l is not None:
+        if l.head == x:
+            return True
+        l = l.tail
+    return False
+
+
+def list_assoc_opt_text[B](l: Cons[tuple[bytes, B]] | None, x: bytes) -> Some[B] | None:
+    while l is not None:
+        if l.head[0] == x:
+            return Some(l.head[1])
+        l = l.tail
+    return None
+
+
+def list_assoc_text[B](l: Cons[tuple[bytes, B]] | None, x: bytes) -> B:
+    while l is not None:
+        if l.head[0] == x:
+            return l.head[1]
+        l = l.tail
+    raise NotFound()
+
+
+def list_mem_assoc_text[B](l: Cons[tuple[bytes, B]] | None, x: bytes) -> bool:
+    while l is not None:
+        if l.head[0] == x:
+            return True
+        l = l.tail
+    return False
+
+
+def list_remove_assoc_text[B](l: Cons[tuple[bytes, B]] | None, x: bytes) -> Cons[tuple[bytes, B]] | None:
+    return list_remove_assoc(l, lambda y: y == x)
+
+
+def list_sort_text(l: Cons[bytes] | None) -> Cons[bytes] | None:
+    a = array_of_list(l)
+    a.sort()
+    return of_array(a)
+
+
+def list_sort_uniq_text(l: Cons[bytes] | None) -> Cons[bytes] | None:
+    if l is None or l.tail is None:
+        return l
+    a = array_of_list(l)
+    a.sort()
+    r: Cons[bytes] | None = None
+    for x in reversed(a):
+        if r is None or r.head != x:
+            r = Cons(x, r)
+    return r
 
 
 def _sorted[A](a: list[A], compare: Callable[[A, A], int]) -> list[A]:

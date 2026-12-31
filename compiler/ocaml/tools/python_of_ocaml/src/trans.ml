@@ -2205,6 +2205,13 @@ and as_arg a = match a.exp_desc with
   | Texp_construct (l, ({ cstr_name = "()"; _ } as c), []) -> { a with exp_desc = Texp_construct (l, { c with cstr_name = "true" }, []) }
   | _ -> a
 
+(* A list of integers or strings sorted by compare *)
+and plainly_sorted n args = match n, args with
+  | ("List.sort" | "List.stable_sort" | "List.fast_sort" | "List.sort_uniq"), [ c; l ] ->
+    List.mem (std_ident c) [ Some "compare"; Some "Int.compare"; Some "String.compare" ]
+    && (match desc l.exp_type with T.Tconstr (_, [ a ], _) -> List.mem (fst (head a)) [ "int"; "string" ] | _ -> false)
+  | _ -> false
+
 (* The library: what Python writes itself, else a function of ocaml_rt.py, which takes functions last *)
 and stdcall ?result ~params env n f args : block * pe =
   let loc = f.exp_loc in
@@ -2226,6 +2233,7 @@ and stdcall ?result ~params env n f args : block * pe =
                            "Array.mem"; "Hashtbl.hash" ] in
   if List.length args < List.length ps && not (String.starts_with ~prefix:"Printf." n) then partial env f (List.map (fun a -> (Asttypes.Nolabel, Some a)) args) ps
   else if List.mem n printf_names then std_printf env loc n args
+  else if plainly_sorted n args then std_collections ?result env loc n f args
   else if List.mem n collection_names then std_collections ?result env loc n f args
   else
   let whole = { f with exp_desc = Texp_apply (f, List.map (fun a -> (Asttypes.Nolabel, Some a)) args) } in
@@ -2502,6 +2510,11 @@ and std_collections ?result env loc n f args : block * pe =
   | "Buffer.add_string", _ -> act (function [ b; s ] -> strf "%s.extend(%s)" (paren 14 b) s.t | _ -> assert false)
   | "Buffer.contents", _ -> simple Read (function [ b ] -> call ~k:Const "bytes" [ b ] | _ -> assert false)
   | "Buffer.clear", _ -> act (function [ b ] -> strf "%s.clear()" (paren 14 b) | _ -> assert false)
+  (* (integers and strings by OCaml's own order: Python's) *)
+  | ("List.sort" | "List.stable_sort" | "List.fast_sort" | "List.sort_uniq"), [ _; l ] ->
+    let pre, l = value env l in
+    let of_type = (match desc (List.nth args 1).exp_type with T.Tconstr (_, [ a ], _) when fst (head a) = "int" -> "_int" | _ -> "_text") in
+    (pre, call ~k:Read (rt ((if n = "List.sort_uniq" then "list_sort_uniq" else "list_sort") ^ of_type)) [ l ])
   (* (of the list with nothing in it, which has no items' type: a function's argument, where it is written at its call) *)
   | ("List.mem" | "List.memq"), [ x; { exp_desc = Texp_construct (_, { cstr_name = "[]"; _ }, []); _ } ] ->
     let pre, v = value env x in
@@ -2515,6 +2528,12 @@ and std_collections ?result env loc n f args : block * pe =
     let name = if x'.t = "y" then "z" else "y" in
     let test = if same && class_of t = Pointer && same_object t <> None then call ~k:Read (Option.get (same_object t)) [ atom name; x' ]
       else if x'.t = "None" || (same && class_of t = Pointer) then binary "is" 5 (atom name) x' else binary "==" 5 (atom name) x' in
+    let of_type = match fst (head t) with "int" -> Some "_int" | "string" -> Some "_text" | _ -> None in
+    if of_type <> None then
+      (* (of integers and strings: no function to ask) *)
+      let g = match n with "List.mem" | "List.memq" -> "list_mem" | "List.assoc_opt" | "List.assq_opt" -> "list_assoc_opt" | "List.assoc" | "List.assq" -> "list_assoc" | "List.remove_assoc" -> "list_remove_assoc" | _ -> "list_mem_assoc" in
+      (pre @ keep, call ~k:Read (rt (g ^ Option.get of_type)) [ l; x' ])
+    else
     let g = match n with "List.mem" | "List.memq" -> "list_exists" | "List.assoc_opt" | "List.assq_opt" -> "list_assoc_opt" | "List.assoc" | "List.assq" -> "list_assoc" | "List.remove_assoc" -> "list_remove_assoc" | _ -> "list_mem_assoc" in
     (pre @ keep, call ~k:Read (rt g) [ l; { t = strf "lambda %s: %s" name test.t; p = 0; k = Const } ])
   | ("Result.is_ok" | "Result.is_error"), [ r ] ->
