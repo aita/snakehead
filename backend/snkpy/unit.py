@@ -63,8 +63,8 @@ FLOAT_READERS = [*range(ADDF, DIVF + 1), *range(EQF, GEF + 1), *range(JFEQF, JFG
 # the VM's variables that the code reads and writes, in the order in which the VM gives their addresses
 for number in [CALL, CALLV, CALLF, RET, RET0]:
     ALLOWED[number] = True
-PLACES = ["vm.interrupt", "vm.to_step", "vm.fails", "vm.count", "vm.marking", "vm.words", "vm.last", "vm.nframes", "vm.frame_last", "vm.regs_end", "vm.regs_used", "vm.do", "vm.do_apart", "vm.unit_last", "vm.left", "vm.loop", "vm.unbox", "vm.shade", "vm.eqt", "vm.str", "vm.dyn", "vm.target", "vm.param", "vm.box", "vm.epoch", "vm.function", "vm.dyn_changes", "vm.closed", "vm.outside"]
-INTERRUPT, TO_STEP, FAILS, COUNT, MARKING, WORDS, LAST, NFRAMES, FRAME_LAST, REGS_END, REGS_USED, DO, DO_APART, UNIT_LAST, LEFT, THIS, UNBOXES, SHADE, EQUAL, TEXT, DYNAMIC, TARGET, PARAM, BOXES, EPOCH, FN_TYPE, DYN_CHANGES, CLOSED, OUTSIDE = range(29)
+PLACES = ["vm.interrupt", "vm.to_step", "vm.fails", "vm.count", "vm.marking", "vm.words", "vm.last", "vm.nframes", "vm.frame_last", "vm.regs_end", "vm.regs_used", "vm.do", "vm.do_apart", "vm.unit_last", "vm.left", "vm.loop", "vm.unbox", "vm.shade", "vm.eqt", "vm.str", "vm.dyn", "vm.target", "vm.param", "vm.box", "vm.epoch", "vm.function", "vm.dyn_changes", "vm.closed", "vm.outside", "vm.records"]
+INTERRUPT, TO_STEP, FAILS, COUNT, MARKING, WORDS, LAST, NFRAMES, FRAME_LAST, REGS_END, REGS_USED, DO, DO_APART, UNIT_LAST, LEFT, THIS, UNBOXES, SHADE, EQUAL, TEXT, DYNAMIC, TARGET, PARAM, BOXES, EPOCH, FN_TYPE, DYN_CHANGES, CLOSED, OUTSIDE, RECORDS = range(30)
 SEEN = 32  # and up: the slots for the words of Anys
 GLOBAL = 100  # and up: the slots of the image's globals
 CONSTANT = 1 << 20  # and up: those of its constants
@@ -356,15 +356,21 @@ class Unit(Front):
         """The type of what an instruction gives that is done for an Any by its type, or by the VM (any_op); UNSET: it is another."""
         op, a, b, c = self.parts(pc)
         if op == DYNTO:
-            if self.get(b) != K_ANY:
+            if self.get(b) != K_ANY and self.k.mir[self.get(b)] != self.k.ref:
                 return UNSET
             t = self.k.at(self.f.code[pc + 1])
             tag = self.k.all[t][0]
+            if self.get(b) != K_ANY and (t <= K_BOOL or tag != im.CLASS or self.k.mir[t] != self.k.ref):
+                return UNSET
             if t <= K_BOOL or tag in [im.CLASS, im.STR] or tag == im.OPT and self.image.types[self.k.all[t][1]][0] in [im.CLASS, im.STR]:
                 return t
             return UNSET
+        if op == BOX and self.type_in(pc) not in [im.INT, im.FLOAT, im.BOOL]:
+            return K_ANY if self.get(b) > K_FLOAT and self.get(b) != K_ANY else UNSET
         if op == ANYIS:
-            return K_BOOL if self.get(b) == K_ANY and (c & 1 or self.type_in(pc) not in [im.FLOAT, im.INT, im.BOOL, im.NONE]) else UNSET
+            if self.told(pc) >= 0:
+                return K_BOOL
+            return K_BOOL if (self.get(b) == K_ANY or self.k.mir[self.get(b)] == self.k.ref) and (c & 1 or self.type_in(pc) not in [im.FLOAT, im.INT, im.BOOL, im.NONE]) else UNSET
         if op != DYN and op != DYN2:
             return UNSET
         what = self.f.code[pc + 1] & 255
@@ -377,7 +383,16 @@ class Unit(Front):
             name = self.image.constants[(self.f.code[pc + 1] >> 8) - 1]
             if name == "exact" and first <= K_INT and self.f.code[pc - 1] & 255 == LOADK and self.image.constants[self.f.code[pc - 1] >> 16] == "int":
                 return first
-            return K_ANY if c == 2 and (name == "method_there" or name == "exact") and first == K_ANY else UNSET
+            if c == 2 and (name == "method_there" or name == "exact") and first == K_ANY:
+                return K_ANY
+            # (the VM does others whose result is known to be an Any's word, or a bool)
+            if str(name) not in ["type", "omitted", "notimplemented", "union", "kwargs*", "kwargs*1", "isinstance_builtin"]:
+                return UNSET
+            for i in range(c):
+                have = self.regs[b + i]
+                if have == UNSET or have == K_CLASH or have > K_ANY and self.k.mir[have] != self.k.ref:
+                    return UNSET
+            return K_BOOL if name == "isinstance_builtin" else K_ANY
         if op == DYN and (what == D_METHOD or what == D_CALL and self.f.code[pc + 1] >> 8 == 0):
             if first != K_ANY and self.k.mir[first] != self.k.ref or c > 5:
                 return UNSET
@@ -407,11 +422,22 @@ class Unit(Front):
             return UNSET
         return K_BOOL if D_EQ <= what <= D_GE else K_ANY
 
+    def told(self, pc: int) -> int:
+        """ANYIS of a number or of None, which its type here answers: 0 or 1; -1: it does not."""
+        t = self.get(self.f.code[pc] >> 16 & 255)
+        if t > K_NONE:
+            return -1
+        tag = im.CLASS if self.f.code[pc] >> 24 & 1 else self.type_in(pc)
+        if tag not in [im.INT, im.FLOAT, im.BOOL, im.NONE, im.STR, im.CLASS, im.LIST, im.DICT]:
+            return -1
+        own = im.INT if t <= K_INT else im.FLOAT if t == K_FLOAT else im.BOOL if t == K_BOOL else im.NONE
+        return 1 if tag == own or tag == im.INT and own == im.BOOL else 0
+
     def any_op(self, pc: int) -> None:
         """What by_any says: in the code where the type is the one that was met, else the VM does it, or it is left before."""
         m = self.b
         op, a, b, c = self.parts(pc)
-        what = self.f.code[pc + 1] & 255
+        what = self.f.code[pc + 1] & 255 if op == DYN or op == DYN2 else -1  # (what follows the others is a type)
         gives = self.by_any(pc)
         there = False
         if op == DYN and what == D_BUILTIN:
@@ -425,6 +451,19 @@ class Unit(Front):
             there = name == "method_there"
         if op == DYN and what in [D_METHOD, D_CALL]:
             self.call_any(pc)
+            return
+        if op == BOX:
+            of = self.image.types[self.f.code[pc + 1]]
+            of = self.image.types[of[1]] if of[0] == im.OPT else of
+            if of[0] in [im.CLASS, im.STR] and (self.get(b) == K_NONE or self.k.mir[self.get(b)] == self.k.ref):
+                self.env[a] = self.as_word(b)  # (an object's word is what an Any of it is)
+                return
+            self.do(pc)
+            self.dirty |= 1 << a
+            self.env[a] = self.core("load word in vm", [self.offset(self.file, 8 * a)])
+            return
+        if op == ANYIS and self.told(pc) >= 0:
+            self.env[a] = m.number(T_I8, self.told(pc))
             return
         no: list[int] = []
         slow: list[int] = []
@@ -577,8 +616,16 @@ class Unit(Front):
                 said = self.runtime(f"vm {DYN_CHANGES}", args, [T_PTR, T_PTR, T_PTR, T_PTR], [T_I64])
             else:
                 said = self.runtime(f"vm {DYNAMIC}", args, [T_PTR, T_PTR, T_PTR, T_PTR], [T_I64], ["raises", "writes(vm)"])
-            if op != DYNTO and op != ANYIS:
-                self.guard(self.core("none of", [said, m.number(T_I64, 2)]))
+            if op != DYNTO and op != ANYIS:  # (2: what may run code of the program, which the VM does apart)
+                far, on = m.branch(self.core("none of", [said, m.number(T_I64, 2)]), -1, no, -1, no)
+                m.enter([far] if far >= 0 else no, no, 0)
+                more = self.asks_vm(pc, m.number(T_I64, 0))
+                way = self.leaves(pc, self.regs, False)
+                _, off = m.branch(self.core("none of", [more, m.number(T_I64, 2)]), way.block, no, -1, no)
+                m.enter([off] if off >= 0 else no, no, 0)
+                first = m.go(-1, [more])
+                m.enter([on] if on >= 0 else no, no, 0)
+                said = m.enter([e for e in [first, m.go(-1, [said])] if e >= 0], [T_I64], 1)[0]
             self.raises_if(pc, said)
             self.dirty |= 1 << a
             at = self.offset(self.file, 8 * a)
@@ -701,7 +748,7 @@ class Unit(Front):
         """DYNTO: a number that is one of a union's members, or what is wanted, stays as it is."""
         want = self.image.types[to]
         tag = im.INT if t <= K_INT else im.FLOAT if t == K_FLOAT else im.BOOL if t == K_BOOL else im.NONE if t == K_NONE else -1
-        if want == [tag] or want == T_ANY and tag >= 0:
+        if want == [tag] or want == T_ANY and tag >= 0 or tag == im.NONE and want[0] == im.OPT:
             return
         if tag >= 0 and want[0] in [18, 21] and any([self.image.types[m] == [tag] for m in want[1:]]):
             return
@@ -1050,7 +1097,7 @@ class Unit(Front):
             t = self.field(a, b)
             x = self.stored(c, t)
             if op == SETFS:
-                self.guard(self.unset(p, b))
+                self.records(p, b)
             self.put_word(x, self.mir(t), self.offset(p, self.header + 8 * b), "field")
             self.shade(c, x)
         elif op == SETG:
@@ -1219,14 +1266,17 @@ class Unit(Front):
         m.enter([on] if on >= 0 else no, no, 0)
         return absent
 
+    def asks_vm(self, pc: int, to: int) -> int:
+        frame = self.offset(self.frame, FRAME * (len(self.open_at(pc)) + 1))
+        return self.runtime(f"vm {OUTSIDE}", [*self.where(pc), frame, self.place(THIS), to], [T_PTR, T_PTR, T_PTR, T_PTR, T_PTR, T_I64], [T_I64])
+
     def outside(self, pc: int, a: int, result: int) -> list[int]:
         """The VM makes a call, of the function that is the parameter here, and comes back: its results, a status of 0 last. But if the function
         may have a unit soon, or the VM is under way in itself too often, the unit is left before the call."""
         m = self.b
         to = m.enter(self.cold, [T_I64], 1)[0]
         self.hand_over(pc)
-        frame = self.offset(self.frame, FRAME * (len(self.open_at(pc)) + 1))
-        said = self.runtime(f"vm {OUTSIDE}", [*self.where(pc), frame, self.place(THIS), to], [T_PTR, T_PTR, T_PTR, T_PTR, T_PTR, T_I64], [T_I64])
+        said = self.asks_vm(pc, to)
         way = self.leaves(pc, self.regs, False)
         way.absent = to
         no: list[int] = []
@@ -1395,6 +1445,20 @@ class Unit(Front):
         xs = self.tested("py::any::try_ref", [self.have(r)])[0] if self.get(r) == K_ANY else self.read(r, self.k.ref)
         self.guard(self.core("is set", [self.core("load word in fixed", [xs]), self.core("load word in fixed", [self.place(WORDS)])]))
         return xs
+
+    def records(self, p: int, field: int) -> None:
+        """That this field is written, in an object whose class records it: the first time the VM does."""
+        b = self.b
+        no: list[int] = []
+        cls = self.core("load ptr in fixed", [p])
+        slot = self.core("and", [self.core("load word in fixed", [self.offset(cls, self.set_slot)]), b.number(T_I64, 0xFFFFFFFF)])
+        self.guard(self.core("not below", [slot, b.number(T_I64, 1 << 16)]))
+        at = self.core("ptradd", [p, self.core("mul", [slot, b.number(T_I64, 8)])])
+        w = self.core("load word", [self.offset(at, self.header + 8 * (field // 60))])
+        first, on = b.branch(self.core("none of", [self.core("and", [w, b.number(T_I64, 2 << field % 60)]), b.number(T_I64, 0)]), -1, no, -1, no)
+        b.enter([first] if first >= 0 else no, no, 0)
+        self.runtime(f"vm {RECORDS}", [p, b.number(T_I64, field)], [self.k.ref, T_I64], [])
+        b.enter([e for e in [b.go(-1, no), on] if e >= 0], no, 0)
 
     def unset(self, p: int, field: int) -> int:
         """Whether the object's class does not record its fields' writes, or this field was not written."""
@@ -2195,6 +2259,7 @@ class Session:
                     forms[to] = self.form(number, kinds.image.functions[to])
         general = len(seen) > 0
         stopped: dict[str, bool] = {}
+        wants = False
         for _ in range(4 * FEW):
             u = Unit(kinds, func, head, known, held, fail, every, layout, seen, forms)
             u.stop, u.stopped = stop, stopped
@@ -2221,8 +2286,9 @@ class Session:
             except MirError as e:
                 self.said = str(e)
                 return []
+            wants = wants or u.wants_general
             if len(stopped) == before or stop[max(head, 0)]:
-                if not u.wants_general or general:
+                if not wants or general:
                     return []
                 general = True
                 stop = [""] * len(func.code)

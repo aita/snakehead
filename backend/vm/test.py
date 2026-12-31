@@ -943,6 +943,306 @@ def meets(n: int, o):
     return t
 
 
+# as many types as the numbers of the operations reach
+class T0:
+    def __init__(self, n):
+        self.n = n
+        self.f = n * 0.5
+        self.b = n % 2 == 0
+        self.o = None
+        self.t: T0 | None = None
+
+    def me(self):
+        return self
+
+
+class T1(T0):
+    k1 = 1
+
+
+class T2(T0):
+    k2 = 2
+
+
+class T3(T0):
+    k3 = 3
+
+
+class T4(T0):
+    k4 = 4
+
+
+class T5(T0):
+    k5 = 5
+
+
+class T6(T0):
+    k6 = 6
+
+
+class T7(T0):
+    k7 = 7
+
+
+class T8(T0):
+    k8 = 8
+
+
+class T9(T0):
+    k9 = 9
+
+
+class T10(T0):
+    k10 = 10
+
+
+class T11(T0):
+    k11 = 11
+
+
+class T12(T0):
+    k12 = 12
+
+
+class T13(T0):
+    k13 = 13
+
+
+class T14(T0):
+    k14 = 14
+
+
+class T15(T0):
+    k15 = 15
+
+
+class T16(T0):
+    k16 = 16
+
+
+class T17(T0):
+    k17 = 17
+
+
+class T18(T0):
+    k18 = 18
+
+
+class T19(T0):
+    k19 = 19
+
+
+class T20(T0):
+    k20 = 20
+
+
+class T21(T0):
+    k21 = 21
+
+
+class T22(T0):
+    k22 = 22
+
+
+class T23(T0):
+    k23 = 23
+
+
+class T24(T0):
+    k24 = 24
+
+
+class T25(T0):
+    k25 = 25
+
+
+class T26(T0):
+    k26 = 26
+
+
+class T27(T0):
+    k27 = 27
+
+
+class T28(T0):
+    k28 = 28
+
+
+class T29(T0):
+    k29 = 29
+
+
+class T30(T0):
+    k30 = 30
+
+
+class T31(T0):
+    k31 = 31
+
+
+class T32(T0):
+    k32 = 32
+
+
+class T33(T0):
+    k33 = 33
+
+
+def bodies():
+    return [T0(0), T3(3), T6(6), T9(9), T12(12), T15(15), T18(18), T21(21), T24(24), T27(27), T30(30), T33(33)]
+
+
+def as1(x: T1) -> int:
+    return x.n + 1
+
+
+def as3(x: T3) -> int:
+    return x.n + 3
+
+
+def as5(x: T5) -> int:
+    return x.n + 5
+
+
+def as7(x: T7) -> int:
+    return x.n + 7
+
+
+def as9(x: T9) -> int:
+    return x.n + 9
+
+
+def as11(x: T11) -> int:
+    return x.n + 11
+
+
+def as13(x: T13) -> int:
+    return x.n + 13
+
+
+def as15(x: T15) -> int:
+    return x.n + 15
+
+
+def as17(x: T17) -> int:
+    return x.n + 17
+
+
+def as19(x: T19) -> int:
+    return x.n + 19
+
+
+def as21(x: T21) -> int:
+    return x.n + 21
+
+
+def as23(x: T23) -> int:
+    return x.n + 23
+
+
+def as25(x: T25) -> int:
+    return x.n + 25
+
+
+def as27(x: T27) -> int:
+    return x.n + 27
+
+
+def as29(x: T29) -> int:
+    return x.n + 29
+
+
+def as31(x: T31) -> int:
+    return x.n + 31
+
+
+def as33(x: T33) -> int:
+    return x.n + 33
+
+
+def types(xs, n):
+    t = 0
+    for i in range(n):
+        x = xs[i % len(xs)]
+        t += x.n
+        t += x.f
+        t += 1 if x.b else 2
+        x.f = x.f + 0.5
+        x.b = i % 3 == 0
+        x.n = x.n + 1
+        x.o = x if x.o is None else None
+        if x.me() is x:
+            t += 1
+        if x.o is not xs[0]:
+            t += 1
+        x.t = xs[0] if x.t is None else None
+        x.t = x
+    return t
+
+
+# functions that have no unit, called by ones that have
+def gives(n):
+    yield n
+    yield n + 1
+
+
+def no_unit(o, i):
+    t = 0
+    for x in gives(i):
+        t += x + o.v
+    if i % 11 == 7:
+        raise ValueError(str(i))
+    return t
+
+
+def back(o, i):
+    """It has none, and calls one that has."""
+    return sum([x for x in gives(i)]) + (deeper(o, i - 1) if i > 0 else 0)
+
+
+def deeper(o, i):
+    return o.add(0) + back(o, i)
+
+
+def without(o, n):
+    t = 0
+    for i in range(n):
+        try:
+            t += no_unit(o, i)
+        except ValueError as e:
+            t += len(str(e))
+        t += back(o, i % 40)
+    return t
+
+
+# a list's items, by ints and by others
+def items(xs, n):
+    t = 0
+    for i in range(n):
+        try:
+            xs[i % 7] = xs[(i + 1) % 5] + 1
+            t += xs[-1] if i % 5 == 0 else xs[i % 6]
+        except (IndexError, TypeError) as e:
+            t += 100
+    return t
+
+
+def mixed(xs, n):
+    """The places meet a number first, and later others."""
+    t = 0
+    for i in range(n):
+        x = xs[0 if i < n // 2 else i % len(xs)]
+        if x == 1:
+            t += 1
+        elif x is None:
+            t += 2
+        elif isinstance(x, str):
+            t += len(x)
+        else:
+            t += x
+    return t
+
+
 def main() -> None:
     for turn in range(3):
         p, q, r, s = P(3, 0.5), Q(4, 1.5), R(), Raw()
@@ -959,6 +1259,12 @@ def main() -> None:
             print(any_called(f, 6, 4), any_called(f, 6, 13), any_called(f, 6, 2.5), any_called(f, 6, "x"), any_called(f, 6, True))
         print(hidden(P(1, 1.0), 20), hidden(R(), 20))
         print(meets(60, p), meets(60, r), meets(60, P(3, 0.0)))
+        print(types([T0(1), T1(2)], 60), types(bodies(), 60), types([T9(1)], 30))
+        ts = [T21(3), T33(1), T21(4)]
+        print(sum([as21(x) for x in ts if isinstance(x, T21)]), [as33(ts[1]) for _ in range(5)], as27(T27(1)), as23(T23(2)))
+        print(without(P(1, 0.5), 60), without(q, 25))
+        print(items([1, 2, 3, 4, 5], 40), items([1, 2.5, 3, 4, 5, 6, 7], 40), items([1, "a", 3], 30))
+        print(mixed([1, None, "abc", 2.5, True, 7], 60), mixed([1, 1], 30))
 
 
 main()

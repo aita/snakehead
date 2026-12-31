@@ -64,7 +64,7 @@ class Kinds:
 
     def made_of(self, t: list[int]) -> int:
         tag = t[0]
-        if tag == im.INT or tag == 15 or t == SMALL:  # (an Enum's member: its place)
+        if tag == im.INT or tag == 15 or tag == 17 or t == SMALL:  # (an Enum's member: its place; a type: where it is described)
             return self.int
         if tag == im.FLOAT:
             return T_F64

@@ -397,7 +397,7 @@ class Front(Code):
                 regs[r] = self.k.all[self.regs[r]]
         self.flow.regs = regs
         t = self.flow.result(pc)
-        if t == UNKNOWN or t == T_TYPE:
+        if t == UNKNOWN or t == T_TYPE and not self.tells_lost:
             raise Refused(f"a result of a type that is not known ({self.parts(pc)[0]})")
         return self.k.of(t)
 

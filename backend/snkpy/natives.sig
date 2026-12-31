@@ -239,7 +239,7 @@ list.erase_slice           ..>n
 list.extend                ..>n       reads(items) reads(size) writes(items) writes(size) allocates raises
 list.insert                ..>n       reads(items) reads(size) writes(items) writes(size) allocates raises
 list.irepeat               ..>n       reads(items) reads(size) writes(items) writes(size) allocates raises
-list.own                   ..>n
+list.own                   ..>n      raises
 list.pop                   ..>1       reads(items) reads(size) writes(items) writes(size) allocates raises
 list.repeat                ..>=       reads(items) reads(size) allocates raises
 list.reverse               ..>n       reads(items) reads(size) writes(items) writes(size) allocates raises
@@ -649,7 +649,7 @@ type.form                  ..>T
 type.generic               ..>b
 type.name                  o>s
 type.of                    o>T
-type.ref                   ..>T
+type.ref                   ..>T      pure
 type.repr                  ..>s
 ue.decode_object           ..>M
 ue.encode_object           ..>s

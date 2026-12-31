@@ -82,6 +82,7 @@ extern "C" std::int64_t mir_eqt(Word* R, const std::uint32_t* ip, const Func* f)
 }
 std::uint64_t mir_epoch = 0;   // how often a class's objects were given methods of their own (hides): what a cell holds of a call is of one
 static_assert(M_BOXRET == 8 && offsetof(FnObj, fn) == 8 && offsetof(FnObj, self_) == 16 && offsetof(FnObj, ncap) == 24);   // (unit.py, call_any)
+extern "C" void mir_records(Object* o, std::uint64_t field) { record_set(o, static_cast<std::uint32_t>(field)); }
 // What a function value holds goes behind the arguments, as the interpreter puts it there
 extern "C" void mir_closed(Word* base, FnObj* o)
 {
@@ -323,17 +324,30 @@ Frame* unit_last = nullptr;   // the last frame that the functions' code under w
 // The code and the cells that were given up while the VM ran for a unit, which may be that unit's own
 struct {
     int depth = 0;
+    bool deep = false;   // a unit is left because of that
     std::vector<std::pair<std::uint32_t, std::uint32_t>> code;
     std::vector<decltype(MirLoop::cells)> cells;
 } mir_under_way;
+void mir_free()
+{
+    if (mir_under_way.depth != 0)
+        return;
+    const std::lock_guard<std::mutex> held(cache_lock);
+    for (const auto& [at, size] : mir_under_way.code)
+        give_back(at, size);
+    mir_under_way.code.clear();
+    mir_under_way.cells.clear();
+}
 constexpr int mir_deep = 16;   // how often the VM may run for a unit within itself: each takes native stack
 
 // A call that a unit asks the VM to make, for a function without one: 0, with the result in its register; 1 if it raised; 2, with nothing
 // done, if the unit had better be left. `frame`: where the function's frame would be, had each unit under way written its own
 extern "C" std::int64_t mir_outside(Word* R, const std::uint32_t* ip, const Func* f, Frame* frame, MirLoop* loop, const Func* to)
 {
-    if (mir_under_way.depth >= mir_deep || (to != nullptr && !to->no_unit && to->unit == nullptr && ++loop->waits <= mir_waits))
+    if (mir_under_way.depth >= mir_deep || (to != nullptr && !to->no_unit && to->unit == nullptr && ++loop->waits <= mir_waits)) {
+        mir_under_way.deep = mir_under_way.depth >= mir_deep;
         return 2;
+    }
     if (c_stack_low())
         return 1;
     const std::uint32_t ins = *ip, a = opA(ins);
@@ -346,7 +360,7 @@ extern "C" std::int64_t mir_outside(Word* R, const std::uint32_t* ip, const Func
     mir_under_way.depth++;
     Word v;
     v.u = 0;
-    if ((ins & 0xff) == DYN || (ins & 0xff) == QDYN) {
+    if ((ins & 0xff) == DYN || (ins & 0xff) == QDYN || (ins & 0xff) == DYN2) {
         // (the arguments are copied behind the top frame's registers: behind this function's)
         Func top;
         top.name = f->name;
@@ -363,7 +377,9 @@ extern "C" std::int64_t mir_outside(Word* R, const std::uint32_t* ip, const Func
             regs_used = R + f->nregs;
         frames[nframes++] = Frame{&top, ip + 2, R, 0, M_NEXT, nullptr};
         const std::uint32_t w = dyn_word(im, ip);
-        v = dyn_exec(static_cast<DOp>(w & 0xff), const_name(im, w >> 8), R + opB(ins), opC(ins));
+        Word two[2] = {R[opB(ins)], R[opC(ins)]};
+        const bool pair = (ins & 0xff) == DYN2;
+        v = dyn_exec(static_cast<DOp>(w & 0xff), const_name(im, w >> 8), pair ? two : R + opB(ins), pair ? 2 : opC(ins));
         nframes--;
     } else {
         Word* base = R + a;
@@ -400,7 +416,8 @@ extern "C" std::uint64_t mir_left(Word* R, std::uint64_t zero, std::uint64_t inf
     if (mir.why)
         mir.ways[std::string(loop->fn->name) + (loop->pc == whole_pc ? "" : " at " + std::to_string(loop->pc)) + " left at " + std::to_string(static_cast<std::uint32_t>(status))
                  + ((status & raised_bit) != 0 ? " raising" : absent != nullptr ? " for " + std::string(absent->name) + (absent->no_unit ? ", never" : ", none yet") : "")]++;
-    if (absent != nullptr) {
+    if (std::exchange(mir_under_way.deep, false)) {
+    } else if (absent != nullptr) {
         if (absent->no_unit || absent->unit != nullptr || loop->waits > mir_waits) {
             loop->fails--;
             loop->last = -1 - static_cast<std::int64_t>(static_cast<std::uint32_t>(status));
@@ -463,6 +480,7 @@ const void* mir_place(std::int64_t which, MirLoop* loop)
     case 22: return reinterpret_cast<const void*>(&mir_param);
     case 23: return reinterpret_cast<const void*>(&mir_box);
     case 24: return &mir_epoch;
+    case 29: return reinterpret_cast<const void*>(&mir_records);
     case 28: return reinterpret_cast<const void*>(&mir_outside);
     case 27: return reinterpret_cast<const void*>(&mir_closed);
     case 25: return &fn_class_gctype();
@@ -576,6 +594,7 @@ extern "C" std::int64_t mir_do(Word* R, const std::uint32_t* ip, const Func* f)
         R[a] = v;
         return 0;
     }
+    case BOX: return static_cast<std::int64_t>(h_box(R, ins, im, ip, nullptr));
     case BIND: case BINDV: {
         Object* const self = R[b].p;
         R[a] = wp(new_fn((ins & 0xff) == BIND ? im->funcrefs[ip[1]] : class_of(self)->vtable[ip[1]], self, 0));
@@ -593,6 +612,7 @@ const void* optimise(Word* R, Frame*, MirLoop* loop)
             loop->fn->unit = loop->fn->any_unit = nullptr;   // (no function's code is under way when the VM is at work)
         mir_under_way.code.emplace_back(loop->at, loop->size);
         loop->size = 0;
+        mir_free();
         const std::size_t before = loop->known.size();
         if (loop->learns < mir_learns)
             for (std::size_t i = 0; i < loop->recorded.size(); i++)
@@ -600,19 +620,26 @@ const void* optimise(Word* R, Frame*, MirLoop* loop)
                     loop->known.push_back(loop->recorded[i]);
                     loop->known.push_back(loop->seen[i]);
                 }
-        if (loop->known.size() == before) {
+        // (a second Any of another type at one place: from now on it is taken for no number there)
+        constexpr std::int64_t no_number = 4096;
+        bool mixed = false;
+        for (std::size_t i = 0; i < before && loop->known.size() == before && !mixed; i += 2)
+            if (loop->known[i] == loop->last && (loop->known[i + 1] >> 48) != 0) {
+                loop->known[i + 1] = no_number;
+                mixed = true;
+            }
+        if (loop->known.size() == before && !mixed) {
             mir.dropped++;
             const bool entered = loop->last == static_cast<std::int64_t>(loop->pc == whole_pc ? 0 : loop->pc);
-            // (a second Any of another type at one place: there will be more)
-            for (std::size_t i = 0; i < loop->known.size(); i += 2)
-                if (loop->known[i] == loop->last)
-                    loop->tries++;
+            std::string known;
+            for (std::size_t i = 0; mir.why && i < loop->known.size(); i += 2)
+                known += (i == 0 ? " {" : ", ") + std::to_string(loop->known[i]) + ": " + std::to_string(loop->known[i + 1]) + (i + 2 == loop->known.size() ? "}" : "");
             loop->known.clear();
             loop->learns = 0;
             loop->asked = (entered ? ++loop->turned >= mir_turns : ++loop->tries >= mir_tries) || loop->last < 0;
             if (mir.why)
                 snakehead::write_line(snakehead::Stream::err, "mir: " + std::string(loop->fn->name) + " at " + std::to_string(static_cast<std::int32_t>(loop->pc)) + ": dropped, left at "
-                                      + (loop->last < 0 ? std::to_string(-1 - loop->last) + ", which it does not have" : std::to_string(loop->last)));
+                                      + (loop->last < 0 ? std::to_string(-1 - loop->last) + ", which it does not have" : std::to_string(loop->last)) + known);
             loop->left = loop->asked ? INT64_MAX : mir.after;
             if (loop->asked && loop->pc == whole_pc) {
                 loop->fn->no_unit = true;
@@ -622,7 +649,7 @@ const void* optimise(Word* R, Frame*, MirLoop* loop)
                 return nullptr;
             // (with the types it is entered with now)
         }
-        loop->learns++;
+        loop->learns += mixed ? 0 : 1;
         mir.learnt++;
     }
     loop->left = INT64_MAX;
@@ -638,15 +665,13 @@ const void* optimise(Word* R, Frame*, MirLoop* loop)
     char said[200] = "";
     mir_under_way.cells.push_back(std::move(loop->cells));   // (their pcs are the code's, with what was put in)
     loop->cells.clear();
-    if (mir_under_way.depth == 0) {
-        const std::lock_guard<std::mutex> held(cache_lock);
-        for (const auto& [at, size] : mir_under_way.code)
-            give_back(at, size);
-        mir_under_way.code.clear();
-        mir_under_way.cells.clear();
-    }
+    mir_free();
     const std::uint64_t t0 = mir_now();
-    const long n = snkmir_loop(image, fn->name.data(), fn->name.size(), loop->pc == whole_pc ? -1 : long{loop->pc}, reinterpret_cast<const std::int64_t*>(R), fn->nregs, mir.fail, mir.every, mir.regs,
+    // (a function that is called with numbers and with others: as with others)
+    static std::int64_t none_known[256];
+    std::fill(std::begin(none_known), std::end(none_known), std::int64_t{4096});
+    const std::int64_t* const held = loop->pc == whole_pc && loop->turned >= 2 ? none_known : reinterpret_cast<const std::int64_t*>(R);
+    const long n = snkmir_loop(image, fn->name.data(), fn->name.size(), loop->pc == whole_pc ? -1 : long{loop->pc}, held, fn->nregs, mir.fail, mir.every, mir.regs,
                                mir.lose, mir_layout(), loop->known.data(), loop->known.size(), out.get(), mir_room, said, sizeof said);
     if (mir.why)
         snakehead::write_line(snakehead::Stream::err, "mir: " + std::string(fn->name) + " at " + std::to_string(static_cast<std::int32_t>(loop->pc)) + (n > 0 ? ": compiled" : std::string(": ") + said));
