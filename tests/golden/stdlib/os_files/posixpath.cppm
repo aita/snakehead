@@ -30,6 +30,7 @@ namespace snk::posixpath {
 namespace py = snakehead;
 using py::Int, py::Optional, py::list, py::str, py::tuple_of;
 
+Int _head_end(str name, Int i);
 Int _common(list<str> a, list<str> b);
 
 }  // namespace snk::posixpath
@@ -56,9 +57,22 @@ str join(std::variant<::snk::snakehead_files::PathLike*, str> a,
 // L63: def split(p: StrPath) -> tuple[str, str]:
 // Split a pathname.  Returns tuple "(head, tail)" where "tail" is
 // everything after the final slash.  Either part may be empty.
-std::pair<str, str> split(std::variant<::snk::snakehead_files::PathLike*, str> p);
+SNK_SMALL std::pair<str, str> split(std::variant<::snk::snakehead_files::PathLike*, str> p);
 
-// L110: def basename(p: StrPath) -> str:
+}  // namespace snk::posixpath
+
+namespace snk::posixpath {
+
+// L71: def _head_end(name: str, i: int) -> int:
+// Where name[:i], which ends with a slash or is empty, ends without its last slashes; i where it
+//         has nothing else.
+Int _head_end(str name, Int i);
+
+}  // namespace snk::posixpath
+
+export namespace snk::posixpath {
+
+// L115: def basename(p: StrPath) -> str:
 // Returns the final component of a pathname
 SNK_SMALL str basename(std::variant<::snk::snakehead_files::PathLike*, str> p);
 
@@ -66,14 +80,14 @@ SNK_SMALL str basename(std::variant<::snk::snakehead_files::PathLike*, str> p);
 
 namespace snk::posixpath {
 
-// L152: def _is_word(c: str) -> bool:
+// L158: def _is_word(c: str) -> bool:
 SNK_SMALL bool _is_word(str c);
 
 }  // namespace snk::posixpath
 
 export namespace snk::posixpath {
 
-// L156: def expandvars(path: StrPath) -> str:
+// L162: def expandvars(path: StrPath) -> str:
 // Expand shell variables of form $var and ${var}.  Unknown variables
 // are left unchanged.
 str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> path);
@@ -82,22 +96,22 @@ str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> path);
 
 namespace snk::posixpath {
 
-// L189: def _normal(name: str, /) -> str:
+// L195: def _normal(name: str, /) -> str:
 SNK_SMALL str _normal(str name);
 
 }  // namespace snk::posixpath
 
 export namespace snk::posixpath {
 
-// L192: def normpath(path: StrPath) -> str:
+// L198: def normpath(path: StrPath) -> str:
 // Normalize path, eliminating double slashes, etc.
 SNK_SMALL str normpath(std::variant<::snk::snakehead_files::PathLike*, str> path);
 
-// L197: def abspath(path: StrPath) -> str:
+// L203: def abspath(path: StrPath) -> str:
 // Return an absolute path.
 SNK_SMALL str abspath(std::variant<::snk::snakehead_files::PathLike*, str> path);
 
-// L267: def relpath(path: StrPath, start: StrPath | None = None) -> str:
+// L273: def relpath(path: StrPath, start: StrPath | None = None) -> str:
 // Return a relative version of a path
 str relpath(std::variant<::snk::snakehead_files::PathLike*, str> path,
         std::variant<::snk::snakehead_files::PathLike*, str, std::monostate> start =
@@ -108,7 +122,7 @@ str relpath(std::variant<::snk::snakehead_files::PathLike*, str> path,
 
 namespace snk::posixpath {
 
-// L280: def _common(a: list[str], b: list[str]) -> int:
+// L286: def _common(a: list[str], b: list[str]) -> int:
 // How many parts two paths start with in common.
 Int _common(list<str> a, list<str> b);
 
@@ -116,40 +130,40 @@ Int _common(list<str> a, list<str> b);
 
 export namespace snk::posixpath {
 
-// L306: def exists(path: StrPath | int) -> bool:
+// L312: def exists(path: StrPath | int) -> bool:
 // Test whether a path exists.  Returns False for broken symbolic links
 bool exists(std::variant<::snk::snakehead_files::PathLike*, Int, str> path);
 
-// L315: def lexists(path: StrPath) -> bool:
+// L321: def lexists(path: StrPath) -> bool:
 // Test whether a path exists.  Returns True for broken symbolic links
 bool lexists(std::variant<::snk::snakehead_files::PathLike*, str> path);
 
-// L324: def isfile(path: StrPath | int) -> bool:
+// L330: def isfile(path: StrPath | int) -> bool:
 // Test whether a path is a regular file
 bool isfile(std::variant<::snk::snakehead_files::PathLike*, Int, str> path);
 
-// L333: def isdir(s: StrPath | int) -> bool:
+// L339: def isdir(s: StrPath | int) -> bool:
 // Return true if the pathname refers to an existing directory.
 bool isdir(std::variant<::snk::snakehead_files::PathLike*, Int, str> s);
 
-// L349: def islink(path: StrPath) -> bool:
+// L355: def islink(path: StrPath) -> bool:
 // Test whether a path is a symbolic link
 bool islink(std::variant<::snk::snakehead_files::PathLike*, str> path);
 
-// L358: def getsize(filename: StrPath | int) -> int:
+// L364: def getsize(filename: StrPath | int) -> int:
 // Return the size of a file, reported by os.stat().
 SNK_SMALL Int getsize(std::variant<::snk::snakehead_files::PathLike*, Int, str> filename);
 
-// L363: def getmtime(filename: StrPath | int) -> float:
+// L369: def getmtime(filename: StrPath | int) -> float:
 // Return the last modification time of a file, reported by os.stat().
 SNK_SMALL double getmtime(std::variant<::snk::snakehead_files::PathLike*, Int, str> filename);
 
-// L378: def samestat(s1: stat_result, s2: stat_result) -> bool:
+// L384: def samestat(s1: stat_result, s2: stat_result) -> bool:
 // Test whether two stat buffers reference the same file
 SNK_SMALL bool samestat(::snk::snakehead_osbase::stat_result* s1,
         ::snk::snakehead_osbase::stat_result* s2);
 
-// L388: def samefile(f1: StrPath | int, f2: StrPath | int) -> bool:
+// L394: def samefile(f1: StrPath | int, f2: StrPath | int) -> bool:
 // Test whether two pathnames reference the same actual file or directory
 //
 // This is determined by the device number and i-node number and

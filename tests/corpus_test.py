@@ -498,6 +498,8 @@ PROGRAMS += [
     ("dynamic_statistics_means", "tests/modules/dynamic_statistics_means/dynamic_statistics_means.py", "tests/modules/dynamic_statistics_means/dynamic_statistics_means.py", []),
     ("dynamic_short_ways", "tests/modules/dynamic_short_ways/dynamic_short_ways.py", "tests/modules/dynamic_short_ways/dynamic_short_ways.py", []),
     ("spent_texts", "tests/modules/spent_texts/spent_texts.py", "tests/modules/spent_texts/spent_texts.py", []),
+    ("bytearray_slices", "tests/modules/bytearray_slices/bytearray_slices.py", "tests/modules/bytearray_slices/bytearray_slices.py", []),
+    ("std_shlex_split", "tests/modules/std_shlex_split/std_shlex_split.py", "tests/modules/std_shlex_split/std_shlex_split.py", []),
     ("dynamic_std_operators", "tests/modules/dynamic_std_operators/dynamic_std_operators.py", "tests/modules/dynamic_std_operators/dynamic_std_operators.py", []),
     ("dynamic_issubclass", "tests/modules/dynamic_issubclass/dynamic_issubclass.py", "tests/modules/dynamic_issubclass/dynamic_issubclass.py", []),
     ("std_decimal_rational_dynamic", "tests/modules/std_decimal_rational_dynamic/std_decimal_rational_dynamic.py", "tests/modules/std_decimal_rational_dynamic/std_decimal_rational_dynamic.py", []),

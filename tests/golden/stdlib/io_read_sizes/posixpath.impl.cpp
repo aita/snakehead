@@ -16,7 +16,6 @@
 module;
 
 #include <cstdint>
-#include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -62,41 +61,51 @@ str join(std::variant<::snk::snakehead_files::PathLike*, str> a,
     return py::own::share(path, path_room);
 }
 
-// L63: def split(p: StrPath) -> tuple[str, str]:
-// Split a pathname.  Returns tuple "(head, tail)" where "tail" is
-// everything after the final slash.  Either part may be empty.
-std::pair<str, str> split(std::variant<::snk::snakehead_files::PathLike*, str> p)
-{
-    SNK_LIB_FRAME(std::pair<str, str>);
+}  // namespace snk::posixpath
 
-    str name = ::snk::snakehead_files::fspath(p);
-            SNK_ROOTS_IN(py::ctx(), p, name, (Int) i, (str) head, (str) value_1);
-    Int i = name.rfind("/") + 1;  SNK_KEEP(i);
-    str head = name.slice(0, i);  SNK_KEEP(head);
-    // L69: if head and head != "/" * len(head):
-    //          head = head.rstrip("/")
-    if (py::len(head) != 0) {
-        str value_1 = str("/") * py::len(head);  SNK_KEEP(value_1); SNK_CHECK(69);
-        if (head != value_1) {
-            head = head.rstrip("/");  SNK_KEEP(head);
+namespace snk::posixpath {
+
+// L71: def _head_end(name: str, i: int) -> int:
+// Where name[:i], which ends with a slash or is empty, ends without its last slashes; i where it
+//         has nothing else.
+Int _head_end(str name, Int i)
+{
+    SNK_LIB_FRAME(Int);
+
+    Int end = i;
+    // L74: while end > 0 and name[end - 1] == "/":
+    //          end -= 1
+    while (true) {
+        bool and_1 = end > 0;
+        if (and_1) {
+            char32_t code_1{};
+            SNK_REQUIRE(name.code(end - 1, code_1), 74);
+            and_1 = code_1 == U'/';
         }
-                SNK_DROP(value_1);
+        if (!and_1)
+            break;
+        end -= 1;
     }
-    return {head, name.slice(i, py::len(name))};
+    return end > 0 ? end : i;
 }
 
-// L116: def dirname(p: StrPath) -> str:
+}  // namespace snk::posixpath
+
+namespace snk::posixpath {
+
+// L121: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
 SNK_SMALL str dirname(std::variant<::snk::snakehead_files::PathLike*, str> p)
 {
-    SNK_LIB_FRAME(str);  SNK_ROOTS_IN(py::ctx(), p);
+    SNK_LIB_FRAME(str);
 
-    // L118: return split(p)[0]
-    std::pair<str, str> split_1 = posixpath::split(p);  SNK_CHECK(118);
-    return std::get<0>(split_1);
+    str name = ::snk::snakehead_files::fspath(p);  SNK_ROOTS_IN(py::ctx(), p, name);
+    // L124: return name[: _head_end(name, name.rfind("/") + 1)]
+    Int _head_end_1 = posixpath::_head_end(name, name.rfind("/") + 1);  SNK_CHECK(124);
+    return name.slice(0, _head_end_1);
 }
 
-// L136: def expanduser(path: StrPath) -> str:
+// L142: def expanduser(path: StrPath) -> str:
 // Expand ~ and ~user constructions.  If user or $HOME is unknown,
 // do nothing.
 str expanduser(std::variant<::snk::snakehead_files::PathLike*, str> path)
@@ -123,7 +132,7 @@ str expanduser(std::variant<::snk::snakehead_files::PathLike*, str> path)
 
 namespace snk::posixpath {
 
-// L152: def _is_word(c: str) -> bool:
+// L158: def _is_word(c: str) -> bool:
 SNK_SMALL bool _is_word(str c)
 {
     return c == "_" || c.isascii_() && c.isalnum_();
@@ -133,7 +142,7 @@ SNK_SMALL bool _is_word(str c)
 
 namespace snk::posixpath {
 
-// L156: def expandvars(path: StrPath) -> str:
+// L162: def expandvars(path: StrPath) -> str:
 // Expand shell variables of form $var and ${var}.  Unknown variables
 // are left unchanged.
 str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> path)
@@ -183,7 +192,7 @@ str expandvars(std::variant<::snk::snakehead_files::PathLike*, str> path)
 
 namespace snk::posixpath {
 
-// L189: def _normal(name: str, /) -> str:
+// L195: def _normal(name: str, /) -> str:
 SNK_SMALL str _normal(str name)
 {
     return py::posix_normpath(name);
@@ -193,7 +202,7 @@ SNK_SMALL str _normal(str name)
 
 namespace snk::posixpath {
 
-// L192: def normpath(path: StrPath) -> str:
+// L198: def normpath(path: StrPath) -> str:
 // Normalize path, eliminating double slashes, etc.
 SNK_SMALL str normpath(std::variant<::snk::snakehead_files::PathLike*, str> path)
 {
@@ -202,7 +211,7 @@ SNK_SMALL str normpath(std::variant<::snk::snakehead_files::PathLike*, str> path
     return py::posix_normpath(::snk::snakehead_files::fspath(path));
 }
 
-// L197: def abspath(path: StrPath) -> str:
+// L203: def abspath(path: StrPath) -> str:
 // Return an absolute path.
 str abspath(std::variant<::snk::snakehead_files::PathLike*, str> path)
 {
@@ -210,8 +219,8 @@ str abspath(std::variant<::snk::snakehead_files::PathLike*, str> path)
 
     str name = ::snk::snakehead_files::fspath(path);  SNK_ROOTS_IN(py::ctx(), path, name);
     if (!name.startswith("/")) {
-        // L201: name = join(getcwd(), name)
-        str getcwd_1 = ::snk::snakehead_osbase::getcwd();  SNK_CHECK(201);
+        // L207: name = join(getcwd(), name)
+        str getcwd_1 = ::snk::snakehead_osbase::getcwd();  SNK_CHECK(207);
         std::variant<::snk::snakehead_files::PathLike*, str> a =
                 std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>,
                 getcwd_1};
@@ -225,7 +234,7 @@ str abspath(std::variant<::snk::snakehead_files::PathLike*, str> path)
             std::in_place_index<1>, name});
 }
 
-// L333: def isdir(s: StrPath | int) -> bool:
+// L339: def isdir(s: StrPath | int) -> bool:
 // Return true if the pathname refers to an existing directory.
 bool isdir(std::variant<::snk::snakehead_files::PathLike*, Int, str> s)
 {
@@ -235,9 +244,9 @@ bool isdir(std::variant<::snk::snakehead_files::PathLike*, Int, str> s)
     bool returning = false;  SNK_ROOTS_IN(py::ctx(), s, (::snk::snakehead_osbase::stat_result*) st);
     ::snk::snakehead_osbase::stat_result* st;
     SNK_TRY {
-        // L336: st = stat(s)
+        // L342: st = stat(s)
         ::snk::snakehead_osbase::stat_result* stat_1 = ::snk::snakehead_osbase::stat(s, true);
-                SNK_CHECK(336);
+                SNK_CHECK(342);
         st = stat_1;  SNK_KEEP(st);
     } SNK_EXCEPT_OF(Exception, (OSError, ValueError)) {
         result = false;

@@ -91,7 +91,7 @@ SNK_SMALL std::pair<str, str> splitdrive(std::variant<::snk::snakehead_files::Pa
 
 // L95: def dirname(p: StrPath) -> str:
 // Returns the directory component of a pathname
-SNK_SMALL str dirname(std::variant<::snk::snakehead_files::PathLike*, str> p)
+str dirname(std::variant<::snk::snakehead_files::PathLike*, str> p)
 {
     SNK_LIB_FRAME(str);
 

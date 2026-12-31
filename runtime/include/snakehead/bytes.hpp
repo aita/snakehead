@@ -864,7 +864,7 @@ public:
     // deletes them: ValueError otherwise)
     SNAKEHEAD_INLINE void set_slice(Bound start, Bound stop, ByteView values) const
     {
-        if (!replace_slice(start, stop, 1, std::string(values.view()))) [[unlikely]]
+        if (!replace_slice(start, stop, 1, values)) [[unlikely]]
             detail::raise_lent();
     }
     SNAKEHEAD_INLINE void set_slice(Bound start, Bound stop, Int step, ByteView values) const
@@ -880,7 +880,7 @@ public:
             if (static_cast<std::int64_t>(values.size) != count) [[unlikely]]
                 return raise_built(FaultKind::ValueError, [&] { return extended_slice_message(static_cast<std::int64_t>(values.size), count); });
         }
-        if (!replace_slice(start, stop, step, std::string(values.view()))) [[unlikely]]
+        if (!replace_slice(start, stop, step, values)) [[unlikely]]
             detail::raise_lent();
     }
 
@@ -976,7 +976,7 @@ private:
     static bytearray make_count(Int n);
     static bytearray make_ints(const list<Int>& xs);
     static std::string extended_slice_message(std::int64_t given, std::int64_t positions);
-    bool replace_slice(Bound start, Bound stop, Int step, const std::string& values) const;
+    bool replace_slice(Bound start, Bound stop, Int step, ByteView values) const;
     // the place index names, or -1 (the bytearray's lock held)
     SNAKEHEAD_INLINE std::int64_t position(std::int64_t i) const { return position_in(i, o_->items.size()); }
     // the same by the length shown: -1 of a shared one
@@ -1188,6 +1188,7 @@ SNAKEHEAD_INLINE R spent(const T& t, R r)
     return r;
 }
 }  // namespace own
+void put_bytes(const bytearray& to, const bytes& from, const Int& start, const Int& n);   // from[start:start + n] over to's first bytes, as many as fit
 void give_back(const bytes& b);   // b's memory, which nothing refers to any more (a small one is left to the collector)
 
 namespace binascii {   // the loops of stdlib/binascii.py (bytes.cpp)

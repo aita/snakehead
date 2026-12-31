@@ -32,6 +32,6 @@ def disk_usage(path: PathLike | str) -> usage: may raise Exception, ValueError, 
 def _size_of(name: str) -> int: may allocate; escapes name
 def get_terminal_size(fallback: tuple[int, int]) -> terminal_size: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate
 def _access_check(fn: str, mode: int) -> bool: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, LookupError, ValueError, UnicodeEncodeError; may allocate; escapes fn, mode
-def which(cmd: PathLike | str, mode: int, path: PathLike | str | None) -> str | None: may raise MemoryError, OverflowError, KeyError, ValueError, Exception, IndexError, RuntimeError, TypeError, LookupError, UnicodeEncodeError; may allocate; escapes cmd, mode, path
+def which(cmd: PathLike | str, mode: int, path: PathLike | str | None) -> str | None: may raise IndexError, KeyError, ValueError, Exception, RuntimeError, OverflowError, TypeError, MemoryError, LookupError, UnicodeEncodeError; may allocate; escapes cmd, mode, path
 def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError; may allocate
 cpp-interface 4b374630fa6b81cd137c668bec4ca047

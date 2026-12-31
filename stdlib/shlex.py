@@ -15,7 +15,8 @@ changes to tokenize more like Posix shells by Vinay Sajip, July 2016.
 Copyright (c) 2001 Python Software Foundation; All Rights Reserved. Used under the PSF License
 Agreement, with the rest of CPython's LICENSE (snakehead/stdlib/LICENSE-CPYTHON in
 this repository). Changes: dynamic code with typeshed's types on the public signatures; lists
-instead of deques, a class of its own instead of StringIO; split() of a str alone.
+instead of deques, a class of its own instead of StringIO; split() of a str alone, its posix form
+in one loop.
 """
 
 from collections.abc import Iterator
@@ -341,8 +342,76 @@ class shlex:
         return token
 
 
+def _posix_words(s: str, comments: bool) -> list[str]:
+    """What a posix shlex of s that splits at whitespace alone gives: read_token()'s states, a run of plain
+    characters at a time."""
+    words: list[str] = []
+    n: int = len(s)
+    i: int = 0
+    word: str = ""
+    inside: bool = False   # a word was begun, an empty quoted one too
+    while i < n:
+        c: str = s[i]
+        i += 1
+        if c == " " or c == "\n" or c == "\t" or c == "\r":
+            if inside:
+                words.append(word)
+                word = ""
+                inside = False
+        elif c == "'":
+            end: int = s.find("'", i)
+            if end < 0:
+                raise ValueError("No closing quotation")
+            word += s[i:end]
+            inside = True
+            i = end + 1
+        elif c == '"':
+            inside = True
+            start: int = i
+            while True:
+                if i >= n:
+                    raise ValueError("No closing quotation")
+                c = s[i]
+                if c == '"':
+                    word += s[start:i]
+                    i += 1
+                    break
+                if c == "\\":
+                    if i + 1 >= n:
+                        raise ValueError("No escaped character")
+                    d: str = s[i + 1]
+                    word += s[start:i] if d == '"' or d == "\\" else s[start : i + 1]
+                    start = i + 1
+                    i += 1
+                i += 1
+        elif c == "\\":
+            if i >= n:
+                raise ValueError("No escaped character")
+            word += s[i]
+            inside = True
+            i += 1
+        elif comments and c == "#":
+            line: int = s.find("\n", i)
+            i = n if line < 0 else line + 1
+            if inside:
+                words.append(word)
+                word = ""
+                inside = False
+        else:
+            start = i - 1
+            while i < n and not (s[i] in " \t\r\n'\"\\" or comments and s[i] == "#"):
+                i += 1
+            word += s[start:i]
+            inside = True
+    if inside:
+        words.append(word)
+    return words
+
+
 def split(s: str, comments: bool = False, posix: bool = True) -> list[str]:
     """Split the string *s* using shell-like syntax."""
+    if posix:
+        return _posix_words(s, comments)
     lex = shlex(s, posix=posix)
     lex.whitespace_split = True
     if not comments:

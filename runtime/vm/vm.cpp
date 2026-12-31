@@ -3310,6 +3310,7 @@ constexpr NativeEntry native_table[] = {
     {"str.digits_at", NV(x) *r = wI(snakehead::digits_at(as_str(a[0]), iv(a[1]), iv(a[2]))); NE},
     {"str.posix_normpath", NV(x) *r = of_str(snakehead::posix_normpath(as_str(a[0]))); NE},
     {"bytes.give_back", NV(x) *r = wp(nullptr); NE},   // (left to the collector)
+    {"bytes.put", NV(x) snakehead::put_bytes(ba(a[0]), as_bytes(a[1]), iv(a[2]), iv(a[3])); *r = wp(nullptr); NE},
     {"bytes.of_ascii", NV(x) *r = wp(nullptr); NE},   // (none: the caller encodes it)
     {"bytes.unset", NV(x) *r = wbytes(snakehead::unset_bytes(iv(a[0]))); NE},
     {"str.isalnum", NV(x) *r = wi(as_str(a[0]).isalnum_()); NE},
