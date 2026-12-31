@@ -1782,40 +1782,40 @@ namespace {
 /* One page: its unreached cells into its class's free list, its marks cleared. */
 void sweep_page(Heap &h, Records &r, PageHeader *pg) noexcept
 {
-    char *cells = reinterpret_cast<char *>(pg) + page_header;
-    detail::SizeClass &c = h.state.classes[pg->cell / alignment - 1];
     /* a promoted object is the shared cycle's to free, not this sweep's */
     Bits *bits = bits_of(pg);
     if (bits == nullptr) {
         sweep_bits(h, r, pg);
         return;
     }
+    char *cells = reinterpret_cast<char *>(pg) + page_header;
+    std::uint64_t taken = 0;
     for (std::size_t w = 0; w < bitmap_words; w++) {
         std::uint64_t dead = pg->alloc[w] & ~pg->mark[w];
-        if (bits != nullptr) [[unlikely]] {
-            if (!SNAKEHEAD_GC_MUT(5))
-                dead &= ~bits->shared[w].load(std::memory_order_acquire);
-            if (dead != 0)
-                bits->local[w].fetch_and(~dead, std::memory_order_acq_rel);
-        }
-        while (dead != 0) {
-            const int b = std::countr_zero(dead);
-            const std::uint64_t bit = std::uint64_t{1} << b;
-            dead &= ~bit;
-            char *cell = cells + (w * 64 + static_cast<std::size_t>(b)) * pg->cell;
-            pg->alloc[w] &= ~bit;
-            pg->shifted[w] &= ~bit;
+        if (!SNAKEHEAD_GC_MUT(5))
+            dead &= ~bits->shared[w].load(std::memory_order_acquire);
+        if (dead != 0)
+            bits->local[w].fetch_and(~dead, std::memory_order_acq_rel);
+        pg->alloc[w] &= ~dead;
+        pg->shifted[w] &= ~dead;
+        for (; dead != 0; dead &= dead - 1) {
+            char *cell = cells + (w * 64 + static_cast<std::size_t>(std::countr_zero(dead))) * pg->cell;
             unpoison(cell, pg->cell);  /* (the collector's again: rule 5) */
-            *reinterpret_cast<void **>(cell) = c.free;
-            c.free = cell;
+            *reinterpret_cast<void **>(cell) = nullptr;  /* (no type: another heap may still name what this one freed, shared.inc) */
             fill_freed(cell + sizeof(void *), pg->cell - sizeof(void *));
         }
         pg->mark[w] = 0;
-        const auto live = static_cast<std::uint64_t>(std::popcount(pg->alloc[w]));
-        r.sweep_objects += live;
-        r.sweep_bytes += live * pg->cell;
+        taken += static_cast<std::uint64_t>(std::popcount(pg->alloc[w]));
     }
     pg->swept = r.sweep_number;
+    /* (its free cells, those of the free list that start_sweep() dropped too, by the bitmap) */
+    if (taken < pg->cells)
+        list_page(r, pg);
+    const detail::SizeClass &c = h.state.classes[pg->cell / alignment - 1];
+    if (c.cursor != c.limit && detail::page_of(c.cursor) == pg)
+        taken -= static_cast<std::uint64_t>(c.limit - c.cursor) / pg->cell;
+    r.sweep_objects += taken;
+    r.sweep_bytes += taken * pg->cell;
 }
 
 /* What is live, as the limit takes it. */
