@@ -103,9 +103,12 @@ class Snakehead:
         """The command that builds a program, in the release profile."""
         words = [str(self.exe), "build", str(source), *options, *WAYS[self.way], "--runtime", str(self.tree / "runtime"),
                  *([] if self.vm else ["--cc", "clang", "--release", "--no-debug"]), "--build-dir", str(out)]
-        if (self.tree / "compiler" / "ocaml" / "src" / "cli" / "commands.ml").exists():
-            return words
-        return [BEFORE.get(w, w) for w in words]
+        return self.spelled(words)
+
+    def spelled(self, words: list[str]) -> list[str]:
+        """The command line as this checkout's compiler has it."""
+        now = (self.tree / "compiler" / "ocaml" / "src" / "cli" / "commands.ml").exists()
+        return words if now else [BEFORE.get(w, w) for w in words]
 
     def command(self, source: Path, out: Path) -> list[str]:
         """The command that runs what build made."""

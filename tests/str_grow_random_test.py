@@ -217,10 +217,10 @@ def main() -> int:
             return p.stdout + (f"exit {p.returncode}\n{p.stderr[-2000:]}" if p.returncode else "")
 
         want = out([sys.executable, path])
-        ways = {"VM": out([SNAKEHEAD, "vm", path, "--run"]), "VM, interpreted": out([SNAKEHEAD, "vm", path, "--run"], SNAKEHEAD_VM_JIT="off"),
-                "VM, no function taken in": out([SNAKEHEAD, "vm", path, "--run"], SNAKEHEAD_VM_INLINE="0")}
+        ways = {"VM": out([SNAKEHEAD, "run", path]), "VM, interpreted": out([SNAKEHEAD, "run", path], SNAKEHEAD_VM_JIT="off"),
+                "VM, no function taken in": out([SNAKEHEAD, "run", path], SNAKEHEAD_VM_INLINE="0")}
         if seed - first < args.cpp:
-            ways["C++"] = out([SNAKEHEAD, "run", path, "-o", keep / f"build{seed}"])
+            ways["C++"] = out([SNAKEHEAD, "run", path, "--native", "--build-dir", keep / f"build{seed}"])
         for way, got in ways.items():
             if got != want:
                 a, b = want.splitlines(), got.splitlines()
