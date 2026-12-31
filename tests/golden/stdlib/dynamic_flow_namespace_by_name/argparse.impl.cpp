@@ -3747,18 +3747,19 @@ Any HelpFormatter::_split_lines(Any text, Any width)
     ::snk::re::Pattern<str>* self_1 = this->_whitespace_matcher;
     str tmp_1 = py::dyn::to_str(text);  SNK_CHECK(684);
             SNK_ROOTS_IN(py::ctx(), this, text, width, self_1, tmp_1, (str) sub_1, (str) tmp_2,
-                    (Int) tmp_3, (list<str>) wrap_1);
+                    (Any) tmp_3, (Int) tmp_4, (list<str>) wrap_1);
     str sub_1 =
             self_1->sub(std::variant<fn<str(::snk::re::Match<str>*)>, str>{std::in_place_index<1>,
             " "}, tmp_1, 0);  SNK_KEEP(sub_1); SNK_CHECK(684);
     text = py::box(sub_1.strip());  SNK_KEEP(text);
     // L687: return _textwrap.wrap(text, width)
     str tmp_2 = py::dyn::to_str(text);  SNK_KEEP(tmp_2); SNK_CHECK(687);
-    Int tmp_3 = py::dyn::to_int(width);  SNK_KEEP(tmp_3); SNK_CHECK(687);
-    list<str> wrap_1 = ::snk::textwrap::wrap(tmp_2, tmp_3, "", "", true, true, false, true, true,
+    Any tmp_3 = py::box(py::dyn::index_value(width));  SNK_KEEP(tmp_3); SNK_CHECK(687);
+    Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(687);
+    list<str> wrap_1 = ::snk::textwrap::wrap(tmp_2, tmp_4, "", "", true, true, false, true, true,
             true, 8, Optional<Int>{py::nothing}, " [...]");  SNK_KEEP(wrap_1); SNK_CHECK(687);
-    Any tmp_4 = py::dyn::box_list(wrap_1, "list[str]");  SNK_CHECK(687);
-    return tmp_4;
+    Any tmp_5 = py::dyn::box_list(wrap_1, "list[str]");  SNK_CHECK(687);
+    return tmp_5;
 }
 
 // L689: def _fill_text(self, text, width, indent):
@@ -3769,8 +3770,8 @@ Any HelpFormatter::_fill_text(Any text, Any width, Any indent)
     // L690: text = self._whitespace_matcher.sub(' ', text).strip()
     ::snk::re::Pattern<str>* self_1 = this->_whitespace_matcher;
     str tmp_1 = py::dyn::to_str(text);  SNK_CHECK(690);
-            SNK_ROOTS_IN(py::ctx(), text, width, indent, self_1, (str) sub_1, (str) tmp_4,
-                    (str) tmp_5);
+            SNK_ROOTS_IN(py::ctx(), text, width, indent, self_1, (str) sub_1, (str) tmp_2,
+                    (str) tmp_5, (str) tmp_6);
     str sub_1 =
             self_1->sub(std::variant<fn<str(::snk::re::Match<str>*)>, str>{std::in_place_index<1>,
             " "}, tmp_1, 0);  SNK_KEEP(sub_1); SNK_DROP(self_1); SNK_CHECK(690);
@@ -3778,14 +3779,15 @@ Any HelpFormatter::_fill_text(Any text, Any width, Any indent)
     // L691: return _textwrap.fill(text, width,
     //                            initial_indent=indent,
     //                            subsequent_indent=indent)
-    str tmp_2 = py::dyn::to_str(text);  SNK_CHECK(691);
-    Int tmp_3 = py::dyn::to_int(width);  SNK_CHECK(691);
-    str tmp_4 = py::dyn::to_str(indent);  SNK_KEEP(tmp_4); SNK_CHECK(692);
-    str tmp_5 = py::dyn::to_str(indent);  SNK_KEEP(tmp_5); SNK_CHECK(693);
-    str fill_1 = ::snk::textwrap::fill(tmp_2, tmp_3,
-            py::line_arg(tmp_4),
-            py::line_arg(tmp_5), true, true, false, true, true, true, 8, Optional<Int>{py::nothing},
-                    " [...]");  SNK_DROP(tmp_4, tmp_5); SNK_CHECK(693);
+    str tmp_2 = py::dyn::to_str(text);  SNK_KEEP(tmp_2); SNK_CHECK(691);
+    Any tmp_3 = py::box(py::dyn::index_value(width));  SNK_CHECK(691);
+    Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_CHECK(691);
+    str tmp_5 = py::dyn::to_str(indent);  SNK_KEEP(tmp_5); SNK_CHECK(692);
+    str tmp_6 = py::dyn::to_str(indent);  SNK_KEEP(tmp_6); SNK_CHECK(693);
+    str fill_1 = ::snk::textwrap::fill(tmp_2, tmp_4,
+            py::line_arg(tmp_5),
+            py::line_arg(tmp_6), true, true, false, true, true, true, 8, Optional<Int>{py::nothing},
+                    " [...]");  SNK_DROP(tmp_2, tmp_5, tmp_6); SNK_CHECK(693);
     return py::box(fill_1);
 }
 

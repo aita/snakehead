@@ -119,53 +119,62 @@ file math.impl.cpp ../../stdlib/math.py
 60 46 inf: Final = float("inf")
 68 47 nan: Final = float("nan")
 74 46 inf: Final = float("inf")
+file _dyn_class_parts.cppm ../../stdlib/_dyn_class_parts.py
+file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
+file _dyn_docs.cppm ../../stdlib/_dyn_docs.py
+file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
+27 6 from _dyn_class_parts import attributes
+31 0 
+34 8 _noted = {}
+40 6 from _dyn_class_parts import attributes
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
-37 18 def reduce(function, iterable, initial=_missing, /):
-41 19 """Apply a function of two arguments cumulatively to the items of an iterable, from left to right."""
-48 18 def reduce(function, iterable, initial=_missing, /):
-52 20 try:
-54 21 it = iter(iterable)
-l 53 56
-58 23 raise TypeError("reduce() arg 2 must support iteration") from None
-l 57 61
-68 24 if initial is _missing:
-70 25 value = next(it, _missing)
-74 26 if value is _missing:
-77 27 raise TypeError("reduce() of empty iterable with no initial value")
-81 29 value = initial
-87 30 for element in it:
-90 31 value = function(value, element)
-93 32 return value
-97 0 
-107 15 _missing = object()
-110 18 def reduce(function, iterable, initial=_missing, /):
-114 35 _kwd_mark = (object(),)
-121 0 
+39 21 def reduce(function, iterable, initial=_missing, /):
+43 22 """Apply a function of two arguments cumulatively to the items of an iterable, from left to right."""
+50 21 def reduce(function, iterable, initial=_missing, /):
+54 23 try:
+56 24 it = iter(iterable)
+l 55 58
+60 26 raise TypeError("reduce() arg 2 must support iteration") from None
+l 59 63
+70 27 if initial is _missing:
+72 28 value = next(it, _missing)
+76 29 if value is _missing:
+79 30 raise TypeError("reduce() of empty iterable with no initial value")
+83 32 value = initial
+89 33 for element in it:
+92 34 value = function(value, element)
+95 35 return value
+99 15 from _dyn_class_parts import attributes as _attributes
+103 16 from _dyn_docs import doc_of as _doc_of
+104 0 
+110 18 _missing = object()
+113 21 def reduce(function, iterable, initial=_missing, /):
+117 38 _kwd_mark = (object(),)
+122 277 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+129 15 from _dyn_class_parts import attributes as _attributes
 file dynamic_library_names.cppm dynamic_library_names.py
-33 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
+44 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
 file dynamic_library_names.impl.cpp dynamic_library_names.py
 31 14 def first(n):
 38 15 return list(islice(icount(3), n))
 f 32 49 14 first
-51 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
-f 52 58 19 <lambda>
-61 3 import functools
-71 4 import itertools
-72 5 import math
-73 10 fold = functools.reduce
-74 0 
-76 11 root = math.sqrt
-g 82
-83 11 root = math.sqrt
-88 18 print(first(4), list(islice([1, 2, 3, 4, 5], 1, None, 2)), list(islice("abcdef", 2)))
-l 98 104
-l 105 106
-l 116 122
-l 123 124
-127 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
-g 139
-140 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
-146 20 print(list(itertools.islice(itertools.count(1), 2)))
-f 62 160 1 <module>
-164 3 import functools
+56 11 root = math.sqrt
+71 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
+f 72 78 19 <lambda>
+81 3 import functools
+91 4 import itertools
+92 5 import math
+93 10 fold = functools.reduce
+94 11 root = math.sqrt
+98 18 print(first(4), list(islice([1, 2, 3, 4, 5], 1, None, 2)), list(islice("abcdef", 2)))
+l 108 114
+l 115 116
+l 126 132
+l 133 134
+137 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
+g 150
+151 19 print(list(joined([1], "ab")), root(9), fold(lambda a, b: a + b, [1, 2, 3]))
+157 20 print(list(itertools.islice(itertools.count(1), 2)))
+f 82 171 1 <module>
+175 3 import functools

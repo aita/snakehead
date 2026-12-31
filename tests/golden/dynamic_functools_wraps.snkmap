@@ -1,28 +1,88 @@
 snakehead-sourcemap 1
 file functools.cppm ../../stdlib/functools.py
 file functools.impl.cpp ../../stdlib/functools.py
+file _dyn_class_parts.cppm ../../stdlib/_dyn_class_parts.py
+file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
+25 18 def attributes(f: Any, /) -> Any:
+file _dyn_docs.cppm ../../stdlib/_dyn_docs.py
+file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
+28 16 def doc_of(x):
+37 17 if isinstance(x, type):
+59 18 name = x.__qualname__
+64 19 for module, doc in _noted.get(name, []):
+75 20 if module == x.__module__:
+78 21 return doc
+85 23 f"the __doc__ of the class '{name}' is not supported by Snakehead yet"
+86 22 raise TypeError(
+87 23 f"the __doc__ of the class '{name}' is not supported by Snakehead yet"
+89 25 own = attributes(x)
+92 26 if own is not None and "__doc__" in own:
+96 27 return own["__doc__"]
+102 28 name = getattr(x, "__qualname__", None)
+104 29 if name is None:
+106 30 return doc_of(type(x))
+113 31 if name.endswith("<lambda>"):
+117 32 return None
+119 33 docs = _noted.get(name)
+121 34 if docs is None:
+123 35 raise TypeError(f"the __doc__ of '{name}' is not supported by Snakehead yet")
+130 36 doc = docs[0][1]
+140 37 for other in docs:
+148 38 if other[1] != doc:
+155 40 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
+157 39 raise TypeError(
+158 40 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
+164 42 return doc
+168 6 from _dyn_class_parts import attributes
+172 0 
+175 8 _noted = {}
+181 6 from _dyn_class_parts import attributes
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
-48 245 return lambda wrapper: update_wrapper(wrapper, wrapped)
+54 282 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
-37 229 def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
-42 230 """Update a wrapper function to look like the wrapped function
-47 234 if type(wrapper).__name__ == "function":
-51 235 return _function_wraps(wrapper, wrapped)
-54 236 for attr in ("__name__", "__qualname__"):
-60 237 if hasattr(wrapped, attr):
-65 238 setattr(wrapper, attr, getattr(wrapped, attr))
-74 239 wrapper.__wrapped__ = wrapped
-75 240 return wrapper
-78 245 return lambda wrapper: update_wrapper(wrapper, wrapped)
-90 243 def wraps(wrapped, assigned=None, updated=None):
-95 245 return lambda wrapper: update_wrapper(wrapper, wrapped)
-g 99
-100 245 return lambda wrapper: update_wrapper(wrapper, wrapped)
-105 0 
-115 15 _missing = object()
-118 18 def reduce(function, iterable, initial=_missing, /):
-122 35 _kwd_mark = (object(),)
-129 0 
+39 238 def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
+46 239 """Update a wrapper function to look like the wrapped function
+69 243 if (
+71 245 and type(wrapper).__name__ == "function"
+76 243 if (
+77 246 and hasattr(wrapped, "__name__")
+83 243 if (
+84 248 _function_wraps(wrapper, wrapped)
+85 249 if updated is None:
+86 250 return wrapper
+98 252 for attr in _ASSIGNED if assigned is None else assigned:
+109 253 if attr == "__doc__":
+111 254 try:
+113 255 setattr(wrapper, attr, _doc_of(wrapped))
+l 112 117
+l 118 118
+122 258 elif hasattr(wrapped, attr):
+127 259 setattr(wrapper, attr, getattr(wrapped, attr))
+136 260 wrapper.__wrapped__ = wrapped
+144 261 for attr in ("__dict__",) if updated is None else updated:
+153 262 if attr == "__dict__":
+155 263 copy_attributes(wrapper, wrapped)
+158 265 getattr(wrapper, attr).update(getattr(wrapped, attr, {}))
+170 266 return wrapper
+174 269 def copy_attributes(wrapper, wrapped):
+178 270 """wrapper.__dict__.update(wrapped.__dict__), of a function's attributes"""
+182 271 theirs = _attributes(wrapped)
+183 272 if theirs is not None:
+187 273 for name in theirs:
+191 274 setattr(wrapper, name, theirs[name])
+199 282 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
+211 280 def wraps(wrapped, assigned=None, updated=None):
+216 282 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
+g 220
+221 282 return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)
+226 15 from _dyn_class_parts import attributes as _attributes
+230 16 from _dyn_docs import doc_of as _doc_of
+231 0 
+237 18 _missing = object()
+240 21 def reduce(function, iterable, initial=_missing, /):
+244 38 _kwd_mark = (object(),)
+249 277 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+256 15 from _dyn_class_parts import attributes as _attributes
 file dynamic_functools_wraps.cppm dynamic_functools_wraps.py
 26 13 class M:
 47 5 @functools.wraps(f)

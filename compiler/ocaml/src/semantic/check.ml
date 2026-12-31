@@ -696,8 +696,9 @@ and check_display fs ?expected (e : A.expr) : expr =
       let other = put TByteArray in
       let second = mk_stmt (If (test, one, other)) loc in
       mk (Comp ([ first; second ], byte)) TInt loc
-  | A.Call ({ desc = A.Name n; _ }, [ a ], []) when n = Dynamic.to_float_name || n = Dynamic.to_int_name ->
-    dyn_to loc ~target:(if n = Dynamic.to_int_name then TInt else TFloat) (check_expr fs a)
+  | A.Call ({ desc = A.Name n; _ }, [ a ], []) when n = Dynamic.to_float_name || n = Dynamic.to_int_name || n = Dynamic.to_real_name ->
+    let x = check_expr fs a in
+    dyn_to loc ~target:(if n = Dynamic.to_int_name then TInt else TFloat) (if n = Dynamic.to_real_name then dyn "builtin:real" TAny loc [ x ] else x)
   | A.Attribute ({ desc = A.Call ({ desc = A.Name "type"; _ }, [ a ], []); _ }, "__qualname__")
     when dynamic_now () && builtin_name fs "type" && inner_classes () && (check_expr fs a).ty = TAny ->
     dyn_to loc ~target:TStr (dyn "getattr:__qualname__" TAny loc [ dyn "builtin:type" TAny loc [ as_bound (check_any fs a) ] ])
@@ -4417,7 +4418,7 @@ and bind_args ?(floats = false) ?(iters = `No) ?recv fs loc (params : param list
       (* dynamic code's Any: its values, taken here, each of the type *)
       let x = check_expr fs ~expected:(guide ty) a in
       if x.ty <> TAny && not (dyn_boxable [ x ] && (match x.ty with TList u | TIter u -> not (equal_ty u t) | _ -> true)) then conv ty x
-      else fst (iter_source fs (dyn_to a.loc ~target:(TList t) (dyn "builtin:list" TAny a.loc [ to_any a.loc x ])))
+      else fst (iter_source fs (dyn_to a.loc ~target:(TList t) (dyn (if t = TFloat then "builtin:reals" else "builtin:list") TAny a.loc [ to_any a.loc x ])))
     | _ -> conv ty (check_expr fs ~expected:(guide ty) a) in
   (* the argument of parameter p *)
   let arg (p : param) (a : A.expr) = into ?who:(param p.pvar) (floats || hinted_var p.pvar) @@ fun () ->
@@ -4460,6 +4461,8 @@ and bind_args ?(floats = false) ?(iters = `No) ?recv fs loc (params : param list
         let x = check_expr fs ?expected:(match elt with Some TAny when looked_for -> None | _ -> Option.map (fun t -> TList t) elt) s in
         (* dynamic code's Any, all of it for *args: its values *)
         let x = if x.ty = TAny && dynamic_now () && elt = Some TAny && !next >= npos then dyn_to s.loc ~target:(TList TAny) (dyn "builtin:list*1" TAny s.loc [ x ]) else x in
+        let x = if (match x.ty with TAny | TTupleOf TAny | TList TAny -> true | _ -> false) && dynamic_now () && (elt = Some TFloat || elt = Some TInt) && floats && !next >= npos
+          then dyn_to s.loc ~target:(TList (Option.get elt)) (dyn (if elt = Some TInt then "builtin:indexes" else "builtin:reals") TAny s.loc [ to_any s.loc x ]) else x in
         (* ... and a typed tuple's or list's, each made an Any: nothing keeps the tuple *)
         let boxed ts = List.exists (fun t -> t <> TAny) ts && List.for_all (fun t -> unboxable t = None && not (copied t)) ts in
         let x = match x.ty with
@@ -4943,6 +4946,7 @@ and super_arguments fs attr args (kws : A.keyword list) =
   match Option.bind fctx.cls (fun (c : cls) -> Option.bind c.base (fun b -> find_method b attr)) with
   | None -> None
   | Some m ->
+    let has k = List.exists (fun p -> p.pkind = k) m.msig.params in
     let params = List.filter (fun p -> p.pkind <> VarArgs && p.pkind <> KwArgs) m.msig.params in
     let positional = List.filter (fun p -> p.pkind <> KwOnly) params in
     let what = Printf.sprintf "%s.%s()" (Syntax.Made.written_name m.mcls.cname) attr and k = List.length args in
@@ -4950,7 +4954,7 @@ and super_arguments fs attr args (kws : A.keyword list) =
       | [ x ] -> x | [ y; x ] -> x ^ " and " ^ y | y :: rest -> String.concat ", " (List.rev rest) ^ ", and " ^ y | [] -> "" in
     let named p = List.exists (fun (k : A.keyword) -> k.arg = Some p.pname) kws in
     let s n = if n = 1 then "" else "s" in
-    match List.find_opt (fun (k : A.keyword) -> not (List.exists (fun p -> Some p.pname = k.arg) params)) kws with
+    match List.find_opt (fun (k : A.keyword) -> not (has KwArgs || List.exists (fun p -> Some p.pname = k.arg) params)) kws with
     | Some k -> Some (Printf.sprintf "%s got an unexpected keyword argument '%s'" what (Option.value k.arg ~default:"**"))
     | None ->
       match List.find_opt named (List.filteri (fun i _ -> i < k) positional) with
@@ -4958,7 +4962,7 @@ and super_arguments fs attr args (kws : A.keyword list) =
       | None ->
         let most = List.length positional + 1 in
         let least = List.length (List.filter (fun p -> p.pdefault = None) positional) + 1 in
-        if k + 1 > most then
+        if k + 1 > most && not (has VarArgs) then
           Some (if least = most then Printf.sprintf "%s takes %d positional argument%s but %d %s given" what most (s most) (k + 1) (if k = 0 then "was" else "were")
                 else Printf.sprintf "%s takes from %d to %d positional arguments but %d were given" what least most (k + 1))
         else
@@ -8016,6 +8020,11 @@ and std_float fs target (x : expr) =
   | TIter t, TList _ -> fst (iter_source fs (expect_ty x.loc ~target:(TList t) x))   (* a list still being inferred too *)
   | TIter _, (TTupleOf _ | TStr) -> fst (iter_source fs x)
   | TIter _, TClass _ when Dunders.find x.ty "__iter__" <> None -> fst (iter_source fs x)
+  (* (of dynamic code: a Decimal, a Fraction, an object with a __float__) *)
+  | TFloat, TAny when dynamic_now () -> dyn_to x.loc ~target:TFloat (dyn "builtin:real" TAny x.loc [ x ])
+  | TInt, TAny when dynamic_now () -> dyn_to x.loc ~target:TInt (dyn "builtin:index_of" TAny x.loc [ x ])
+  | TIter TFloat, TAny when dynamic_now () ->
+    fst (iter_source fs (dyn_to x.loc ~target:(TList TFloat) (dyn "builtin:reals" TAny x.loc [ x ])))
   | TIter TAny, TAny when dynamic_now () -> dyn "iter" (TIter TAny) x.loc [ x ]   (* iter() of it, walked as the function walks *)
   | TIter t, TAny when dynamic_now () && dyn_reads_as (TList t) ->   (* any iterable of dynamic code: its values *)
     fst (iter_source fs (dyn_to x.loc ~target:(TList t) (dyn "builtin:list" TAny x.loc [ x ])))
@@ -9894,7 +9903,7 @@ and overload_by_kind fs loc (fn : func) (args : A.expr list) kws =
       let args = List.mapi (fun k b -> if k = i then v else b) args in
       match overload_by_kind fs loc fn args kws with Some r -> r | None -> overload_call fs loc fn args kws in
     let ints = call Dynamic.to_int_name in
-    let floats = call Dynamic.to_float_name in
+    let floats = call (if Stdmods.is_std_module fn.fmod then Dynamic.to_real_name else Dynamic.to_float_name) in
     let e = mk (IfExp (check_expr fs test, ints, floats)) ints.ty loc in
     let r = new_var (Hidden.overload_result loc i) e.ty in
     Hashtbl.replace fs.vars r.vname r;
@@ -15511,11 +15520,11 @@ and nested_def fs loc (f : A.funcdef) =
    value does, or that call is refused. *)
 and called_as_value fs loc n (f : func) =
   let params = f.fsig.params in
-  let needed = f.fast.type_params <> [] || Hashtbl.mem overloads (func_key f) || List.exists (fun p -> Dunders.iterable_param p.pty <> None) params in
+  let needed = f.fast.type_params <> [] || Hashtbl.mem overloads (func_key f) || List.exists (fun p -> Dunders.iterable_param p.pty <> None || List.mem p.pty [ TFloat; TInt; TTupleOf TFloat; TTupleOf TInt ]) params in
   let name = Names.value_of ~fmod:f.fmod f.name in
   match List.find_opt (fun (g : func) -> g.name = name) mctx.lifted with
   | Some g -> Some g
-  | None when not needed || f.generator <> None || List.exists (fun p -> p.pkind = VarArgs || p.pkind = KwArgs) params -> None
+  | None when not needed || f.generator <> None || List.exists (fun p -> (p.pkind = VarArgs && p.pty <> TTupleOf TFloat && p.pty <> TTupleOf TInt) || p.pkind = KwArgs) params -> None
   | None ->
     let saved = (mctx.closures, pctx.instances, !Syntax.Diag.warnings) in
     let g = fs.menv.globals in
@@ -15524,14 +15533,14 @@ and called_as_value fs loc n (f : func) =
        (* (an overload is chosen by the arguments given: a default is not one of them) *)
        let by_count = Hashtbl.mem overloads (func_key f) && not (opens_file f) in
        let default d = to_any loc (if by_count then mk (Str Hidden.not_given) TStr loc else d) in
-       let params = List.map (fun p -> { p with pty = TAny; pvar = new_var p.pname TAny; pdefault = Option.map default p.pdefault }) params in
+       let params = List.map (fun p -> let ty = if p.pkind = VarArgs then TTupleOf TAny else TAny in { p with pty = ty; pvar = new_var p.pname ty; pdefault = Option.map default p.pdefault }) params in
        let inner = make_scope ~function_scope:true fs.menv ~self_cls:None ~ret:TAny ~in_init:false ~gen_elt:None params [] in
        Hashtbl.replace g hidden (Hashtbl.find g n);
        let read p = a_name p.pname loc in
        (* [given], the last first: by keyword from the first one a left out one is before *)
        let call given =
          let args, kws = List.partition (fun (p, named) -> p.pkind <> KwOnly && not named) (List.rev given) in
-         call_global inner loc hidden (List.map (fun (p, _) -> read p) args)
+         call_global inner loc hidden (List.map (fun (p, _) -> if p.pkind = VarArgs then A.mk (A.Starred (read p)) loc else read p) args)
            (List.map (fun (p, _) -> { A.arg = Some p.pname; value = read p; kloc = loc }) kws) in
        (* a call for each set of the arguments given (f(a) if b was not given else f(a, b)): not for many *)
        if by_count && List.length (List.filter (fun p -> p.pdefault <> None) params) > 4 then

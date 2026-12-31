@@ -803,7 +803,7 @@ void snk_h_top()
     ::snk::_dyn_slice::snk_h_init();
     ::snk::io::snk_h_init();
     ::snk::contextlib::snk_h_init();
-    ::snk::_dyn_contextlib::snk_h_init();
+    ::snk::_dyn_contextlib::snk_h_init();  SNK_CHECK(4);
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(4);
     ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK(4);
     dynamic_shadowed_builtins::snk_u_Zudecorated_namedZd_2 =

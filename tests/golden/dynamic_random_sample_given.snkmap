@@ -580,23 +580,23 @@ file _dyn_random.impl.cpp ../../stdlib/_dyn_random.py
 108 32 setsize = 21  # size of a small set minus size of an empty list
 111 33 if k > 5:
 114 34 setsize += 4 ** math.ceil(math.log(k * 3, 4))  # table size for big sets
-157 35 if n <= setsize:
-159 38 pool = list(population)
-164 39 for i in range(k):
-182 40 j = random.randrange(n - i)
-188 41 result[i] = pool[j]
-191 42 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
-199 44 selected = set()
-206 45 for i in range(k):
-224 46 j = random.randrange(n)
-230 47 while j in selected:
-235 48 j = random.randrange(n)
-240 49 selected.add(j)
-242 50 result[i] = population[j]
-247 51 return result
-251 11 import math
-256 12 import random
-261 11 import math
+158 35 if n <= setsize:
+160 38 pool = list(population)
+165 39 for i in range(k):
+183 40 j = random.randrange(n - i)
+191 41 result[i] = pool[j]
+194 42 pool[j] = pool[n - i - 1]  # move non-selected item into vacancy
+202 44 selected = set()
+209 45 for i in range(k):
+227 46 j = random.randrange(n)
+234 47 while j in selected:
+239 48 j = random.randrange(n)
+245 49 selected.add(j)
+247 50 result[i] = population[j]
+252 51 return result
+256 11 import math
+261 12 import random
+266 11 import math
 file dynamic_random_sample_given.cppm dynamic_random_sample_given.py
 27 5 def gen():
 file dynamic_random_sample_given.impl.cpp dynamic_random_sample_given.py

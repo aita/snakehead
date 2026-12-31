@@ -40,6 +40,20 @@ let twice (body : A.stmt list) =
     | A.FunctionDef _ | A.ClassDef _ -> ()
     | _ -> List.iter (List.iter gone) (W.blocks s) in
   List.iter gone body;
+  (* (as one that another statement of the scope binds: f = cached(f), an import, `except E as f`; or a function, by `global f`) *)
+  let bound = Hashtbl.create 16 in
+  let rec bind (s : A.stmt) = match s.s with
+    | A.FunctionDef _ | A.ClassDef _ -> ()
+    | _ ->
+      Hashtbl.iter (fun n () -> Hashtbl.replace bound n ()) (W.assigned_names [ { s with s = (W.map_blocks (fun _ -> []) s).s } ]);
+      List.iter (fun n -> Hashtbl.replace bound n ()) (W.import_names s);
+      (match s.s with
+       | A.Try (_, hs, _, _) -> List.iter (fun (h : A.handler) -> Option.iter (fun n -> Hashtbl.replace bound n ()) h.hname) hs
+       | _ -> ());
+      List.iter (List.iter bind) (W.blocks s) in
+  List.iter bind body;
+  List.iter (fun n -> Hashtbl.replace bound n ()) (W.rebound_globals body);
+  Hashtbl.iter (fun n () -> if Hashtbl.mem bound n then Hashtbl.replace found n ()) seen;
   found
 
 let any loc = A.mk (A.Name Decorate.any_name) loc

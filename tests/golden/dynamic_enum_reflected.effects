@@ -1,7 +1,10 @@
 [../../stdlib/functools.py]
+[../../stdlib/_dyn_class_parts.py]
+[../../stdlib/_dyn_docs.py]
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 8 runs a dynamic operation, which may do anything
 [../../stdlib/_dyn_functools.py]
-reduce: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 18 runs a dynamic operation, which may do anything
-$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 15 runs a dynamic operation, which may do anything
+reduce: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 21 runs a dynamic operation, which may do anything
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 16 calls $init, which runs a dynamic operation, which may do anything (line 8)
 [../../stdlib/operator.py]
 [../../stdlib/_dyn_builtins.py]
 [../../stdlib/_dyn_operator.py]
@@ -41,7 +44,7 @@ IntEnum._blank_: may raise TypeError, AttributeError, ValueError, IndexError, Ke
 IntEnum._new_plain_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 214 runs a dynamic operation, which may do anything
 IntEnum._as_any_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 218 calls IntEnum._as_, which runs a dynamic operation, which may do anything (line 204)
 IntEnum.__str__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 221 runs a dynamic operation, which may do anything
-IntEnum.__format__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 224 runs a dynamic operation, which may do anything
+IntEnum.__format__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 224 calls IntEnum.__str__, which runs a dynamic operation, which may do anything (line 221)
 IntEnum.__int__: may raise AttributeError, TypeError; noalloc
 IntEnum.__index__: may raise AttributeError, TypeError; noalloc
 IntEnum.__float__: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 233 runs a dynamic operation, which may do anything
@@ -170,8 +173,8 @@ StrEnum.zfill: may raise AttributeError, TypeError, ValueError, IndexError, KeyE
 Own.__init__: noraise; noalloc
 Own.__radd__: noraise; may allocate: line 22 allocates a Own object (it escapes: returned at line 22)
 Own.__rmul__: noraise; may allocate: line 25 makes an object of what it stores as Any, which allocates
-$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 4 calls $init, which runs a dynamic operation, which may do anything (line 15)
-$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 4 calls $init, which calls $init, which runs a dynamic operation, which may do anything (line 15)
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 4 calls $init, which calls $init, which runs a dynamic operation, which may do anything (line 8)
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 4 calls $init, which calls $init, which calls $init, which runs a dynamic operation, which may do anything (line 8)
 lambda (line 32): may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 32 runs a dynamic operation, which may do anything
 lambda (line 32): may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 32 runs a dynamic operation, which may do anything
 lambda (line 32): may raise NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError; may allocate: line 32 runs a dynamic operation, which may do anything

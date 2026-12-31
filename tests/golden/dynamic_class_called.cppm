@@ -75,7 +75,7 @@ struct Below : Late {
     str y{};
 
     // L46: def __init__(self, x):
-    void init_(Any x);
+    SNK_SMALL void init_(Any x);
 
     void trace_fields(py::Tracer& t) const;
 };

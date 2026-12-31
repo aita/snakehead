@@ -1,4 +1,4 @@
-48 programs lose every type
+52 programs lose every type
 dynamic_bare_hints: expected tuple[Any, ...] | None, got tuple[int, int, int]
 dynamic_below_namedtuple: a T made into an Any would be copied
 dynamic_class_names: an Any value where only T was seen
@@ -33,6 +33,7 @@ vm_dynamic_below_mixins: an Any value where only T was seen
 vm_dynamic_below_str: the types of the arguments in a of _snk_make are not inferred: add a hint to it
 vm_dynamic_below_values: the types of the arguments in a of _snk_make are not inferred: add a hint to it
 vm_dynamic_dataclass_hash: Key is a dict key or set element, hashed by its fields, but its field x is a Any: not supported yet (int, float, str, bool, Enum and hashable objects are)
+vm_dynamic_descriptor_in_function: a property's setter must be annotated -> None
 vm_dynamic_descriptors: a property's setter must be annotated -> None
 vm_dynamic_function_class_bases: super().a() of a method without hints is not supported yet: annotate g.<locals>.A$101.a
 vm_dynamic_function_class_defaults: an Any value where only T was seen
@@ -40,7 +41,10 @@ vm_dynamic_function_class_runs: a T made into an Any
 vm_dynamic_function_class_uses: a T made into an Any would be copied
 vm_dynamic_function_classes: global _snk_env_7: _snk_env_7 is not a variable of this module; give it a value at the module's top (_snk_env_7: T = ...), so that it has a type
 vm_dynamic_function_values_attributes: a T made into an Any
+vm_dynamic_function_wraps: ?fn:dynamic_function_wraps._decorated_e where Any is expected: a ?fn:dynamic_function_wraps._decorated_e cannot be stored as Any yet (None, bool, int, float, str, bytes, bytearray, tuples of those, list[Any], dict[str, Any] and objects of classes can)
 vm_dynamic_iterator_arguments: a T made into an Any would be another object
+vm_dynamic_locals: printing a T is not supported yet
+vm_dynamic_method_forms: a T made into an Any would be another object
 vm_dynamic_named_tuples: a T made into an Any would be copied
 vm_dynamic_new_arguments: the types of the arguments in a of _snk_make are not inferred: add a hint to it
 vm_dynamic_new_method: a T is not supported yet

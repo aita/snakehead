@@ -45,6 +45,17 @@ def delete(obj, name, d):
         raise AttributeError(f"{type(obj).__name__!r} object has no attribute {name!r}")
 
 
+def set_name(d, cls, name):
+    """d.__set_name__(cls, name), when the class statement ends"""
+    try:
+        d._snk_descr_name(cls, name)
+    except BaseException as e:
+        e.add_note(
+            f"Error calling __set_name__ on {type(d).__name__!r} instance {name!r} in {cls.__name__!r}"
+        )
+        raise
+
+
 def of_class(d, cls):
     """C.x"""
     return d._snk_descr_get(None, cls) if hasattr(d, "_snk_descr_get") else d

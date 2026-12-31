@@ -401,7 +401,7 @@ bytes ZstdDecompressor::decompress(bytes data, Int max_length)
     // L584: limit = _c_size(max_length)
     Int _c_size_1 = _zstd::_c_size(max_length);  SNK_CHECK(584);
             SNK_ROOTS_IN(py::ctx(), this, data, max_length, limit, given, reply, out_, left, rest,
-                    (Any) snk_u, (Any) value_1, (Int) tmp_6, (Any) tmp_7);
+                    (Any) snk_u, (bytes) tmp_1, (Any) value_1, (Int) tmp_7, (Any) tmp_8);
     limit = py::box(_c_size_1);  SNK_KEEP(limit);
     if (this->eof) {
         // L586: raise EOFError("Already at the end of a Zstandard frame.")
@@ -414,25 +414,26 @@ bytes ZstdDecompressor::decompress(bytes data, Int max_length)
     this->needs_input = true;
     // L590: reply = _decompress(self._snk_stream, given, limit)
     Any snk_u = this->_snk_stream;  SNK_KEEP(snk_u);
-    bytes tmp_1 = py::dyn::to_bytes(given);  SNK_CHECK(590);
-    Int tmp_2 = py::dyn::to_int(limit);  SNK_CHECK(590);
-    reply = py::zstd::decompress(snk_u, tmp_1, tmp_2);
-            SNK_KEEP(reply); SNK_DROP(snk_u); SNK_CHECK(590);
+    bytes tmp_1 = py::dyn::to_bytes(given);  SNK_KEEP(tmp_1); SNK_CHECK(590);
+    Any tmp_2 = py::box(py::dyn::index_value(limit));  SNK_CHECK(590);
+    Int tmp_3 = py::dyn::to_int(tmp_2);  SNK_CHECK(590);
+    reply = py::zstd::decompress(snk_u, tmp_1, tmp_3);
+            SNK_KEEP(reply); SNK_DROP(snk_u, tmp_1); SNK_CHECK(590);
     _zstd::snk_u_Zuraise(reply);  SNK_CHECK(591);
     // L592: out = _data(reply)
-    bytes tmp_3 = py::zstd::data(reply);  SNK_DROP(data); SNK_CHECK(592);
-    out_ = py::box(tmp_3);  SNK_KEEP(out_);
+    bytes tmp_4 = py::zstd::data(reply);  SNK_DROP(data); SNK_CHECK(592);
+    out_ = py::box(tmp_4);  SNK_KEEP(out_);
     // L593: left = _left(reply)
-    Int tmp_4 = py::zstd::left(reply);  SNK_CHECK(593);
-    left = py::box(tmp_4);  SNK_KEEP(left);
+    Int tmp_5 = py::zstd::left(reply);  SNK_CHECK(593);
+    left = py::box(tmp_5);  SNK_KEEP(left);
     // L594: rest = given[len(given) - left:] if left else b""
-    bool tmp_5 = py::dyn::truth(left);  SNK_CHECK(594);
+    bool tmp_6 = py::dyn::truth(left);  SNK_CHECK(594);
     Any value_1;  SNK_KEEP(value_1);
-    if (tmp_5) {
-        Int tmp_6 = py::dyn::len(given);  SNK_KEEP(tmp_6); SNK_CHECK(594);
-        Any tmp_7 = py::dyn::sub(py::box(tmp_6), left);  SNK_KEEP(tmp_7); SNK_CHECK(594);
-        Any tmp_8 = py::dyn::getslice(given, tmp_7, Any(), Any());  SNK_DROP(tmp_7); SNK_CHECK(594);
-        value_1 = tmp_8;  SNK_KEEP(value_1);
+    if (tmp_6) {
+        Int tmp_7 = py::dyn::len(given);  SNK_KEEP(tmp_7); SNK_CHECK(594);
+        Any tmp_8 = py::dyn::sub(py::box(tmp_7), left);  SNK_KEEP(tmp_8); SNK_CHECK(594);
+        Any tmp_9 = py::dyn::getslice(given, tmp_8, Any(), Any());  SNK_DROP(tmp_8); SNK_CHECK(594);
+        value_1 = tmp_9;  SNK_KEEP(value_1);
     } else {
         value_1 = py::box(py::bytes_literal<"">());  SNK_KEEP(value_1);
     }
@@ -445,30 +446,30 @@ bytes ZstdDecompressor::decompress(bytes data, Int max_length)
     //           self._snk_input = rest
     //           # (with the output full, libzstd may hold more of it)
     //           self.needs_input = not rest and len(out) != max_length
-    bool tmp_9 = py::zstd::ended(reply);  SNK_CHECK(595);
-    if (tmp_9) {
+    bool tmp_10 = py::zstd::ended(reply);  SNK_CHECK(595);
+    if (tmp_10) {
         this->eof = true;
         this->needs_input = false;
         // L598: self.unused_data = rest
-        bytes tmp_10 = py::dyn::to_bytes(rest);  SNK_CHECK(598);
-        this->unused_data = py::stored<bytes>(this, tmp_10);
+        bytes tmp_11 = py::dyn::to_bytes(rest);  SNK_CHECK(598);
+        this->unused_data = py::stored<bytes>(this, tmp_11);
     } else {
         // L600: self._snk_input = rest
-        bytes tmp_11 = py::dyn::to_bytes(rest);  SNK_CHECK(600);
-        this->_snk_input = py::stored<bytes>(this, tmp_11);
+        bytes tmp_12 = py::dyn::to_bytes(rest);  SNK_CHECK(600);
+        this->_snk_input = py::stored<bytes>(this, tmp_12);
         // L602: self.needs_input = not rest and len(out) != max_length
-        bool tmp_12 = py::dyn::truth(rest);  SNK_CHECK(602);
-        bool and_1 = !tmp_12;
+        bool tmp_13 = py::dyn::truth(rest);  SNK_CHECK(602);
+        bool and_1 = !tmp_13;
         if (and_1) {
-            Int tmp_13 = py::dyn::len(out_);  SNK_CHECK(602);
-            and_1 = tmp_13 != max_length;
+            Int tmp_14 = py::dyn::len(out_);  SNK_CHECK(602);
+            and_1 = tmp_14 != max_length;
         }
         this->needs_input = and_1;
     }
             SNK_DROP(max_length);
     // L603: return out
-    bytes tmp_14 = py::dyn::to_bytes(out_);  SNK_CHECK(603);
-    return tmp_14;
+    bytes tmp_15 = py::dyn::to_bytes(out_);  SNK_CHECK(603);
+    return tmp_15;
 }
 
 }  // namespace snk::_zstd
@@ -919,7 +920,7 @@ void _set_options(Any stream, dict<Int, Int> options)
     Any key = py::dyn::unbound();
     Any value = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), stream, options, key, value, (py::shadow::ErasedWide) held,
-                    (py::shadow::ErasedWide) held_2);
+                    (py::shadow::ErasedWide) held_2, (Int) _c_int_1);
     // L426: for key, value in options.items():
     {
         auto&& held = options.items();  SNK_KEEP(held);
@@ -928,12 +929,14 @@ void _set_options(Any stream, dict<Int, Int> options)
             key = py::box(_dyn_key_426_4);  SNK_KEEP(key);
             value = py::box(_dyn_value_426_4);  SNK_KEEP(value);
             // L427: _raise(_set_parameter(stream, _c_int(key), _c_int(value)))
-            Int tmp_1 = py::dyn::to_int(key);  SNK_CHECK(427);
-            Int _c_int_1 = _zstd::_c_int(tmp_1);  SNK_CHECK(427);
-            Int tmp_2 = py::dyn::to_int(value);  SNK_CHECK(427);
-            Int _c_int_2 = _zstd::_c_int(tmp_2);  SNK_CHECK(427);
-            Any tmp_3 = py::zstd::set_parameter(stream, _c_int_1, _c_int_2);  SNK_CHECK(427);
-            _zstd::snk_u_Zuraise(tmp_3);  SNK_CHECK(427);
+            Any tmp_1 = py::box(py::dyn::index_value(key));  SNK_CHECK(427);
+            Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_CHECK(427);
+            Int _c_int_1 = _zstd::_c_int(tmp_2);  SNK_KEEP(_c_int_1); SNK_CHECK(427);
+            Any tmp_3 = py::box(py::dyn::index_value(value));  SNK_CHECK(427);
+            Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_CHECK(427);
+            Int _c_int_2 = _zstd::_c_int(tmp_4);  SNK_CHECK(427);
+            Any tmp_5 = py::zstd::set_parameter(stream, _c_int_1, _c_int_2);  SNK_CHECK(427);
+            _zstd::snk_u_Zuraise(tmp_5);  SNK_CHECK(427);
         }
     }
             SNK_CHECK(426);

@@ -127,7 +127,7 @@ void snk_h_top()
                     (::snk::_dyn_contextlib::redirect_stdout*) r_1, (Any) _dyn_as_52_10,
                     (Any) tmp_12);
     ::snk::contextlib::snk_h_init();  SNK_GC();
-    ::snk::_dyn_contextlib::snk_h_init();
+    ::snk::_dyn_contextlib::snk_h_init();  SNK_CHECK(3);
     dynamic_redirect_output::f = py::stored_global<Any>(py::dyn::unbound());
     // L4: buf = io.StringIO()
     ::snk::io::StringIO* stringio_1 =

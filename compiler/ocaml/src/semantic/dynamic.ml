@@ -1589,7 +1589,7 @@ let note_given (body : A.stmt list) =
           | A.Name f | A.Attribute (_, f) -> List.iter (add given_own (own_name k)) (Hashtbl.find_all given_first f)
           | _ -> ())
        (* (a __set_name__, which is given the class: Syntax.Descriptors) *)
-       | A.Call ({ desc = A.Attribute (_, "_snk_descr_name"); _ }, [ { desc = A.Name k; _ }; _ ], []) ->
+       | A.Call ({ desc = A.Name "_snk_of_descr_set_name"; _ }, [ _; { desc = A.Name k; _ }; _ ], []) ->
          Hashtbl.iter (fun n () -> add given_own (Syntax.Nested.own_name k) n) Syntax.Descriptors.stored
        | _ -> ());
       List.iter expr (Ast_walk.children e) in
@@ -2749,6 +2749,7 @@ let ops =
 (* an Any where an int or a float is expected (Check.overload_by_kind) *)
 let to_int_name = "<int>"
 let to_float_name = "<float>"
+let to_real_name = "<real>"
 (* an Any's items, as a list of Anys, of floats, ... (Decl.dynamic_instances) *)
 let items_names = [ (Hir.TAny, "<items>"); (TFloat, "<items float>"); (TInt, "<items int>"); (TStr, "<items str>") ]
 let items_name t = Option.map snd (List.find_opt (fun (u, _) -> Hir.equal_ty t u) items_names)

@@ -14,7 +14,7 @@
 //         Rights Reserved.
 // Used under the PSF License Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON
 //         in this repository).
-// Changes: no functools.wraps; __traceback__ is left as it is.
+// Changes: __traceback__ is left as it is.
 module;
 
 #include "snakehead/check.hpp"
@@ -32,26 +32,26 @@ using py::Any, py::Object;
 
 export namespace snk::_dyn_contextlib {
 
-// L83: class RedirectStream:
+// L85: class RedirectStream:
 struct RedirectStream : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any _new_target{};
     Any dyn_attrs_{};
 
-    // L86: def __init__(self, new_target):
+    // L88: def __init__(self, new_target):
     void init_(Any new_target);
 
-    // L91: def __enter__(self):
+    // L93: def __enter__(self):
     SNK_SMALL Any enter_();
 
-    // L95: def __exit__(self, exctype, excinst, exctb):
+    // L97: def __exit__(self, exctype, excinst, exctb):
     SNK_SMALL void exit_(Any exctype, Any excinst, Any exctb);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L99: class redirect_stdout(RedirectStream):
+// L101: class redirect_stdout(RedirectStream):
 // Context manager for temporarily redirecting stdout to another file.
 //
 // # How to send help() to stderr

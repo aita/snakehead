@@ -2343,6 +2343,9 @@ SNAKEHEAD_INLINE Any defined(Any a, const char* name)   // a variable of the mod
 
 // a bound of range(), a start of enumerate(): the int a is, or its __index__'s
 Int index_value(Any a);
+// a standard module's float parameter: the number a is, or what its __float__ or __index__ gives
+SNAKEHEAD_RAISES double real_value_of(const Any& a);
+inline double real_value(const Any& a) { return a.kind() == Kind::Float ? a.float_value() : real_value_of(a); }
 str str_to_find(const Any& a);   // x of `x in s`, s a str
 
 // a name of the program's, its hash with it (made when the program is compiled)

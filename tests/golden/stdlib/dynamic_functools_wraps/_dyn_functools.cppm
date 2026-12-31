@@ -37,22 +37,30 @@ using py::Any;
 
 export namespace snk::_dyn_functools {
 
+void copy_attributes(Any wrapper, Any wrapped);
+
 inline Any _missing{};
 inline Any snk_u_Zudyndef_reduceZd_initial{};
 inline Any _kwd_mark{};
+inline Any ASSIGNED_{};
 
-// L229: def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
+// L238: def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
 Any update_wrapper(Any wrapper, Any wrapped, Any assigned = Any(), Any updated = Any());
 
-// L245: lambda wrapper:
+// L269: def copy_attributes(wrapper, wrapped):
+void copy_attributes(Any wrapper, Any wrapped);
+
+// L282: lambda wrapper:
 struct lambda_closure_0 {
     Any wrapped;
+    Any assigned;
+    Any updated;
     Any operator()(Any wrapper);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L243: def wraps(wrapped, assigned=None, updated=None):
+// L280: def wraps(wrapped, assigned=None, updated=None):
 // Decorator factory to apply update_wrapper() to a wrapper function
 Any wraps(Any wrapped, Any assigned = Any(), Any updated = Any());
 
@@ -62,6 +70,7 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
     py::trace(tracer, _missing);
     py::trace(tracer, snk_u_Zudyndef_reduceZd_initial);
     py::trace(tracer, _kwd_mark);
+    py::trace(tracer, ASSIGNED_);
 }
 
 // ../../stdlib/_dyn_functools.py's top, which the initialisation runs.

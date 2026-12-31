@@ -1,57 +1,73 @@
 snakehead-sourcemap 1
 file functools.cppm ../../stdlib/functools.py
 file functools.impl.cpp ../../stdlib/functools.py
+file _dyn_class_parts.cppm ../../stdlib/_dyn_class_parts.py
+file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
+file _dyn_docs.cppm ../../stdlib/_dyn_docs.py
+file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
+27 6 from _dyn_class_parts import attributes
+31 0 
+34 8 _noted = {}
+40 6 from _dyn_class_parts import attributes
 file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
-43 189 return lambda f: self.register(cls, f)
-54 158 class singledispatch:
+43 193 return lambda f: self.register(cls, f)
+54 162 class singledispatch:
 file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
-38 162 def __init__(self, func):
-43 163 self.__wrapped__ = func
-46 164 self.__name__ = func.__name__
-51 165 self.registry = {object: func}
-57 166 self._snk_found = {}
-62 168 def dispatch(self, cls):
-66 169 """The implementation for a class: that registered for it, or for the nearest class above it."""
-72 170 if cls in self._snk_found:
-75 171 return self._snk_found[cls]
-78 172 best = object
-87 173 for t in self.registry:
-95 174 if t is not object and issubclass(cls, t):
-106 175 if issubclass(t, best):
-109 176 best = t
-113 177 elif not issubclass(best, t):
-118 178 raise RuntimeError(f"Ambiguous dispatch: {best} or {t}")
-133 179 self._snk_found[cls] = self.registry[best]
-136 180 return self.registry[best]
-142 182 def register(self, cls, func=None):
-154 184 if not isinstance(cls, type):
-158 185 if func is None:
-161 186 raise TypeError(f"Invalid first argument to `register()`: {cls!r}. Use either `@register(some_class)` or plain `@register` on an annotated function.")
-170 187 raise TypeError(f"Invalid first argument to `register()`. {cls!r} is not a class or union type.")
-175 188 if func is None:
-177 189 return lambda f: self.register(cls, f)
-g 182
-183 189 return lambda f: self.register(cls, f)
-187 190 self.registry[cls] = func
-188 191 self._snk_found.clear()
-189 192 return func
-193 194 def __call__(self, *args, **kw):
-204 195 if not args:
-207 196 raise TypeError(f"{self.__name__} requires at least 1 positional argument")
-213 197 return self.dispatch(type(args[0]))(*args, **kw)
-222 199 def __repr__(self):
-228 200 return repr(self.__wrapped__)
-233 189 return lambda f: self.register(cls, f)
-243 0 
-253 15 _missing = object()
-256 18 def reduce(function, iterable, initial=_missing, /):
-260 35 _kwd_mark = (object(),)
-267 0 
-g 326
-g 329
-g 332
+40 166 def __init__(self, func):
+45 167 self.__wrapped__ = func
+48 168 self.__name__ = func.__name__
+53 169 self.registry = {object: func}
+59 170 self._snk_found = {}
+64 172 def dispatch(self, cls):
+68 173 """The implementation for a class: that registered for it, or for the nearest class above it."""
+74 174 if cls in self._snk_found:
+77 175 return self._snk_found[cls]
+80 176 best = object
+89 177 for t in self.registry:
+97 178 if t is not object and issubclass(cls, t):
+108 179 if issubclass(t, best):
+111 180 best = t
+115 181 elif not issubclass(best, t):
+120 182 raise RuntimeError(f"Ambiguous dispatch: {best} or {t}")
+135 183 self._snk_found[cls] = self.registry[best]
+138 184 return self.registry[best]
+144 186 def register(self, cls, func=None):
+156 188 if not isinstance(cls, type):
+160 189 if func is None:
+163 190 raise TypeError(f"Invalid first argument to `register()`: {cls!r}. Use either `@register(some_class)` or plain `@register` on an annotated function.")
+172 191 raise TypeError(f"Invalid first argument to `register()`. {cls!r} is not a class or union type.")
+177 192 if func is None:
+179 193 return lambda f: self.register(cls, f)
+g 184
+185 193 return lambda f: self.register(cls, f)
+189 194 self.registry[cls] = func
+190 195 self._snk_found.clear()
+191 196 return func
+195 198 def __call__(self, *args, **kw):
+206 199 if not args:
+209 200 raise TypeError(f"{self.__name__} requires at least 1 positional argument")
+215 201 return self.dispatch(type(args[0]))(*args, **kw)
+224 203 def __repr__(self):
+230 204 return repr(self.__wrapped__)
+235 193 return lambda f: self.register(cls, f)
+245 15 from _dyn_class_parts import attributes as _attributes
+249 16 from _dyn_docs import doc_of as _doc_of
+250 0 
+256 18 _missing = object()
+259 21 def reduce(function, iterable, initial=_missing, /):
+263 38 _kwd_mark = (object(),)
+268 277 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+275 15 from _dyn_class_parts import attributes as _attributes
+g 334
+335 15 from _dyn_class_parts import attributes as _attributes
 g 337
-g 342
+338 15 from _dyn_class_parts import attributes as _attributes
+g 340
+341 15 from _dyn_class_parts import attributes as _attributes
+g 345
+346 15 from _dyn_class_parts import attributes as _attributes
+g 350
+351 15 from _dyn_class_parts import attributes as _attributes
 file dynamic_singledispatch.cppm dynamic_singledispatch.py
 26 16 class A: pass
 35 17 class B(A): pass

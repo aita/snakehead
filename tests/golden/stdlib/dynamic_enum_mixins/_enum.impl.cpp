@@ -127,14 +127,20 @@ str IntEnum::format_(str spec)
     SNK_LIB_FRAME(str);
 
     py::Unrooted unrooted_;
-    // L224: return format(self._value_, spec)
-    SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 224);
-            SNK_ROOTS_IN(py::ctx(), this, spec);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "format",
-            {py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"), py::box(spec)});
-            SNK_CHECK(224);
-    str tmp_2 = py::dyn::to_str(tmp_1);  SNK_CHECK(224);
-    return tmp_2;
+    // L224: return str(self) if spec == "" else format(self._value_, spec)
+    str value_1;  SNK_ROOTS_IN(py::ctx(), this, spec, value_1);
+    if (spec == "") {
+        str _str_1 = str_();  SNK_CHECK(224);
+        value_1 = _str_1;  SNK_KEEP(value_1);
+    } else {
+        SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 224);
+        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "format",
+                {py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"),
+                py::box(spec)});  SNK_CHECK(224);
+        str tmp_2 = py::dyn::to_str(tmp_1);  SNK_CHECK(224);
+        value_1 = tmp_2;  SNK_KEEP(value_1);
+    }
+    return value_1;
 }
 
 // L226: def __int__(self):
@@ -1212,14 +1218,20 @@ str StrEnum::format_(str spec)
     SNK_LIB_FRAME(str);
 
     py::Unrooted unrooted_;
-    // L434: return format(self._value_, spec)
-    SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 434);
-            SNK_ROOTS_IN(py::ctx(), this, spec);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "format",
-            {py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"), py::box(spec)});
-            SNK_CHECK(434);
-    str tmp_2 = py::dyn::to_str(tmp_1);  SNK_CHECK(434);
-    return tmp_2;
+    // L434: return str(self) if spec == "" else format(self._value_, spec)
+    str value_1;  SNK_ROOTS_IN(py::ctx(), this, spec, value_1);
+    if (spec == "") {
+        str _str_1 = str_();  SNK_CHECK(434);
+        value_1 = _str_1;  SNK_KEEP(value_1);
+    } else {
+        SNK_REQUIRE(py::field_set_ok(this, &Enum::fields_set_, 1, "_value_"), 434);
+        Any tmp_1 = py::dyn::run(py::dyn::Op(49), "format",
+                {py::get_field(this, &Enum::_value_, &Enum::fields_set_, 1, "_value_"),
+                py::box(spec)});  SNK_CHECK(434);
+        str tmp_2 = py::dyn::to_str(tmp_1);  SNK_CHECK(434);
+        value_1 = tmp_2;  SNK_KEEP(value_1);
+    }
+    return value_1;
 }
 
 // L436: def __hash__(self):

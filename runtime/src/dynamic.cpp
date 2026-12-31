@@ -2132,6 +2132,14 @@ struct Shown {
             return std::string(name);
         // (a decorated method's, which its class has under a name of its own: Dynamic.decorated_methods)
         const std::size_t own = name.starts_with("_snk_plain_") ? name.rfind("_snk_as_") + 8 : 0;
+        // (syntax/descriptors.ml, syntax/attribute_hooks.ml)
+        constexpr std::pair<std::string_view, std::string_view> hidden[] = {
+            {"_snk_descr_get", "__get__"}, {"_snk_descr_set", "__set__"}, {"_snk_descr_delete", "__delete__"}, {"_snk_descr_name", "__set_name__"},
+            {"_snk_set_attr", "__setattr__"}, {"_snk_del_attr", "__delattr__"}, {"_snk_get_attribute", "__getattribute__"}, {"_snk_get_attr", "__getattr__"}};
+        if (name.starts_with("_snk_"))
+            for (const auto& [is, written] : hidden)
+                if (name == is)
+                    return std::string(cls) + "." + std::string(written);
         return std::string(cls) + "." + std::string(name.substr(own));
     }
 };
@@ -7989,6 +7997,25 @@ Any builtin(const Spec& s, const Any* x, std::size_t n)
             return type_error("slice indices must be integers or None or have an __index__ method"), Any();
         return Any::of_int(int_val(a));
     }
+    if (is("real")) {   // a standard module's float parameter: the number x is, or what its __float__ or __index__ gives
+        if (x[0].kind() == Kind::Float)
+            return x[0];
+        if (!is_num(x[0]) && !has_method(x[0], "__float__"_site) && !has_method(x[0], "__index__"_site))
+            return type_error("must be real number, not " + std::string(tp_name(x[0]))), Any();
+        return eval(Op::Float, "", {x[0]});
+    }
+    if (is("reals") || is("indexes")) {   // ... each of an iterable's items, a list of them; for an int parameter
+        const Any items = eval(Op::Builtin, "list", {x[0]});
+        list<Any> out;
+        if (!raised())
+            for (std::int64_t i = 0; i < list_of(items).size().value(); i++) {
+                const Any item = eval(Op::Builtin, is("reals") ? "real" : "index_of", {list_of(items)[i]});
+                if (raised())
+                    return Any();
+                out.append(item);
+            }
+        return raised() ? Any() : list_any(out);
+    }
     if (is("index_of")) {   // a bound of range(), a start of enumerate(): the int x is, or its __index__'s
         const Any a = need_intlike(x[0]);
         return a.kind() == Kind::Bool ? Any::of_int(int_val(a)) : a;
@@ -10402,6 +10429,11 @@ str str_to_find(const Any& a)
     return to_str(a);
 }
 
+double real_value_of(const Any& a)
+{
+    const Any r = eval(Op::Builtin, "real", {a});
+    return raised() ? 0.0 : r.float_value();
+}
 Int index_value(Any a)
 {
     if (a.type() == &int_type) [[likely]]

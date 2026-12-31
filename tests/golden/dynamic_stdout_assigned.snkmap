@@ -1594,12 +1594,31 @@ file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
 144 126 elif flush:
 147 127 print(last, end="", flush=True)
 151 129 print(last, end="")
+file _dyn_class_parts.cppm ../../stdlib/_dyn_class_parts.py
+file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
+file _dyn_docs.cppm ../../stdlib/_dyn_docs.py
+file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
+27 6 from _dyn_class_parts import attributes
+31 0 
+34 8 _noted = {}
+40 6 from _dyn_class_parts import attributes
+file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
+file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
+39 15 from _dyn_class_parts import attributes as _attributes
+43 16 from _dyn_docs import doc_of as _doc_of
+44 0 
+50 18 _missing = object()
+53 21 def reduce(function, iterable, initial=_missing, /):
+57 38 _kwd_mark = (object(),)
+62 277 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+69 15 from _dyn_class_parts import attributes as _attributes
 file _dyn_contextlib.cppm ../../stdlib/_dyn_contextlib.py
 file _dyn_contextlib.impl.cpp ../../stdlib/_dyn_contextlib.py
-32 0 
-38 84 _snk_which = 1
-41 116 _snk_which = 2
-47 0 
+33 11 from _dyn_functools import update_wrapper
+38 0 
+42 86 _snk_which = 1
+45 118 _snk_which = 2
+51 11 from _dyn_functools import update_wrapper
 file dynamic_stdout_assigned.cppm dynamic_stdout_assigned.py
 28 33 class Tee:
 57 19 print([capture(print, 1, 2), capture(lambda: sys.stdout.write("w"))])

@@ -39,6 +39,20 @@ SNK_SMALL Any rx(Any p);
 // L8: def f(p, s):
 Any f(str p, str s);
 
+}  // namespace snk::dynamic_re_any_patterns
+
+namespace snk::dynamic_re_any_patterns {
+
+// L22: R.match
+Any snk_h_called_match_of_Zudyn_re(Any pattern, Any string, Any flags = py::box(Int(0)));
+
+// L22: R.search
+Any snk_h_called_search_of_Zudyn_re(Any pattern, Any string, Any flags = py::box(Int(0)));
+
+}  // namespace snk::dynamic_re_any_patterns
+
+export namespace snk::dynamic_re_any_patterns {
+
 // L13: lambda m:
 struct lambda_closure_0 {
     Any operator()(Any m);
@@ -48,7 +62,7 @@ struct lambda_closure_0 {
 
 // L22: collections.deque
 struct lambda_closure_1 {
-    Any operator()(Any snk_h_shorter_arg0, Any snk_h_shorter_arg1, Int snk_h_shorter_arg2);
+    Any operator()(Any snk_h_shorter_arg0, Any snk_h_shorter_arg1, Any snk_h_shorter_arg2);
 
     void trace_fields(py::Tracer&) const;
 };

@@ -60,8 +60,14 @@ let module_ ~name ~dynamic (m : A.module_) : A.module_ =
   let bound = W.assigned_names m.body in
   let once n = W.binding_sites m.body n = 1 && not (List.mem n (W.rebound_globals m.body)) in
   let own = if Hashtbl.mem bound "__doc__" then None else Some doc in
+  (* (functools.update_wrapper(f, g) gives f another one) *)
+  let updated = lazy (
+    let found = ref false in
+    let look (e : A.expr) = (match e.desc with A.Name "update_wrapper" | A.Attribute (_, "update_wrapper") -> found := true | _ -> ()); e in
+    List.iter (fun s -> ignore (Ctxmgr.map_stmt look s)) m.body;
+    !found) in
   let here = if not dynamic then [] else List.filter_map (fun (s : A.stmt) -> match s.s with
-      | A.FunctionDef { decorators = []; fname; body; _ } when once fname -> Some (fname, of_body body)
+      | A.FunctionDef { decorators = []; fname; body; _ } when once fname && not (Lazy.force updated) -> Some (fname, of_body body)
       | A.ClassDef { cname; cbody; _ } when once cname && of_body cbody <> None -> Some (cname, of_body cbody)
       | _ -> None) m.body in
   let inner = lazy (W.inner_names ~functions:true m.body) in

@@ -2651,6 +2651,11 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     abx fc "CALLN" base 2;
     word fc (native "tb.of");
     if base <> d then abc fc "MOV" d base 0
+  (* (a float, as it mostly is, without the call) *)
+  | DynTo (TFloat, _) when (match args with [ { e = Call (Builtin { bk = Dyn "builtin:real"; _ }, [ { e = Local _; _ } ], _); _ } ] -> true | _ -> false) ->
+    let x = match args with [ { e = Call (_, [ x ], _); _ } ] -> x | _ -> assert false in
+    let call bk t xs = Semantic.Builtin_facts.call bk t loc xs in
+    into fc (mk (IfExp (call (AnyIs TFloat) TBool [ x ], call (AnyGet TFloat) TFloat [ x ], call (DynTo (TFloat, LRead)) TFloat [ call (Dyn "builtin:real") TAny [ call AnyBox TAny [ x ] ] ])) TFloat loc) d
   | DynTo (t, lent) ->
     let r = expr fc (arg 0) in
     abc fc "DYNTO" d r (lent_number lent); word fc (type_index loc t)

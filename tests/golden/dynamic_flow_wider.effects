@@ -13,9 +13,12 @@ _reconstruct: may raise TypeError, AttributeError, ValueError, IndexError, KeyEr
 replace: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low; may allocate: line 315 runs a dynamic operation, which may do anything
 $init: noraise; may allocate: line 134 allocates a _Nothing object (it escapes: stored in a module variable at line 134)
 [../../stdlib/functools.py]
+[../../stdlib/_dyn_class_parts.py]
+[../../stdlib/_dyn_docs.py]
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low; may allocate: line 8 runs a dynamic operation, which may do anything
 [../../stdlib/_dyn_functools.py]
-reduce: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low, BaseException; may allocate: line 18 runs a dynamic operation, which may do anything
-$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low; may allocate: line 15 runs a dynamic operation, which may do anything
+reduce: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low, BaseException; may allocate: line 21 runs a dynamic operation, which may do anything
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low; may allocate: line 16 calls $init, which runs a dynamic operation, which may do anything (line 8)
 [../../stdlib/operator.py]
 [../../stdlib/_dyn_builtins.py]
 delegate_: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, Error, Known, Below, Low, BaseException; may allocate: line 164 is a generator, whose call allocates its frame

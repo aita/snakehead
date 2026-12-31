@@ -58,6 +58,9 @@ The first four rows are in 0.4.0, the rest is for 0.5. Each in dynamic code, on 
 | `__setattr__`, `__delattr__`, `__getattribute__`; each of them and `__getattr__` given as a dict's method, a function or a lambda; `object.__setattr__(o, n, v)`; `__post_init__` of a frozen dataclass | `syntax/attribute_hooks.ml`, `stdlib/_dyn_attributes.py` |
 | `locals()` in a function; `globals()["x"] = v`; a variable that only functions bind (`global x`) | `syntax/locals_read.ml`, `stdlib/_dyn_vars.py` |
 | a call with fewer, more or other arguments than the function takes: a TypeError where it runs | `semantic/check.ml` (`wrong_arguments`) |
+| a name that a `def` or a `class` binds and an assignment, a `for`, an `except` too (`f = cached(f)`) | `syntax/redefined.ml` |
+| `functools.singledispatchmethod`, `partialmethod`; `wraps()` with a function's attributes | `syntax/method_forms.ml`, `stdlib/_dyn_functools.py` |
+| a Decimal, a Fraction, an object with `__float__` or `__index__` as a standard function's number | `semantic/check.ml` (`std_float`), `builtin:real` |
 | the rest of `enum`: `Flag` and `IntFlag` as values of dynamic code with every boundary, `__new__`, `_missing_`, `_generate_next_value_`, `_ignore_`, `nonmember()`, `unique()`, `verify()`, members from any expression, `A = B = 1`, `A, B = 1, 2` | `semantic/dynamic.ml` (`enum_class`), `stdlib/_enum.py`, `stdlib/_flags.py` |
 | `complex`, `cmath`, a negative number to a fractional power (typed code has the first two) | `syntax/complex_forms.ml`, `stdlib/snakehead_complex.py` |
 

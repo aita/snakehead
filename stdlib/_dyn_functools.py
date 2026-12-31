@@ -12,6 +12,9 @@ Placeholder; update_wrapper keeps the wrapped function, and the names are read f
 a class, and takes the implementation of the class nearest to the argument's by issubclass().
 """
 
+from _dyn_class_parts import attributes as _attributes
+from _dyn_docs import doc_of as _doc_of
+
 _missing = object()
 
 
@@ -55,6 +58,7 @@ class _lru_cache_wrapper:
         self._snk_results = {}
         self._snk_hits = 0
         self._snk_misses = 0
+        copy_attributes(self, function)
 
     def __call__(self, *args, **kwds):
         # (_make_key: a call's arguments one after the other, a mark before those by keyword)
@@ -205,20 +209,25 @@ class _Key:
         self._snk_compare = compare
         self.obj = obj
 
+    def _snk_other(self, other):
+        if type(other) is not _Key:
+            raise TypeError("other argument must be K instance")
+        return other.obj
+
     def __lt__(self, other):
-        return self._snk_compare(self.obj, other.obj) < 0
+        return self._snk_compare(self.obj, self._snk_other(other)) < 0
 
     def __gt__(self, other):
-        return self._snk_compare(self.obj, other.obj) > 0
+        return self._snk_compare(self.obj, self._snk_other(other)) > 0
 
     def __eq__(self, other):
-        return self._snk_compare(self.obj, other.obj) == 0
+        return self._snk_compare(self.obj, self._snk_other(other)) == 0
 
     def __le__(self, other):
-        return self._snk_compare(self.obj, other.obj) <= 0
+        return self._snk_compare(self.obj, self._snk_other(other)) <= 0
 
     def __ge__(self, other):
-        return self._snk_compare(self.obj, other.obj) >= 0
+        return self._snk_compare(self.obj, self._snk_other(other)) >= 0
 
 
 def cmp_to_key(mycmp):
@@ -231,15 +240,43 @@ def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
 
     wrapper is the function to be updated
     wrapped is the original function"""
-    if type(wrapper).__name__ == "function":
-        return _function_wraps(wrapper, wrapped)
-    for attr in ("__name__", "__qualname__"):
-        if hasattr(wrapped, attr):
-            setattr(wrapper, attr, getattr(wrapped, attr))
-    wrapper.__wrapped__ = wrapped
+    if (
+        assigned is None
+        and type(wrapper).__name__ == "function"
+        and hasattr(wrapped, "__name__")
+    ):
+        _function_wraps(wrapper, wrapped)
+        if updated is None:
+            return wrapper
+    else:
+        for attr in _ASSIGNED if assigned is None else assigned:
+            if attr == "__doc__":
+                try:
+                    setattr(wrapper, attr, _doc_of(wrapped))
+                except TypeError:
+                    pass  # (nothing of the program reads a __doc__)
+            elif hasattr(wrapped, attr):
+                setattr(wrapper, attr, getattr(wrapped, attr))
+        wrapper.__wrapped__ = wrapped
+    for attr in ("__dict__",) if updated is None else updated:
+        if attr == "__dict__":
+            copy_attributes(wrapper, wrapped)
+        else:
+            getattr(wrapper, attr).update(getattr(wrapped, attr, {}))
     return wrapper
+
+
+def copy_attributes(wrapper, wrapped):
+    """wrapper.__dict__.update(wrapped.__dict__), of a function's attributes"""
+    theirs = _attributes(wrapped)
+    if theirs is not None:
+        for name in theirs:
+            setattr(wrapper, name, theirs[name])
+
+
+_ASSIGNED = ("__name__", "__qualname__", "__doc__")
 
 
 def wraps(wrapped, assigned=None, updated=None):
     """Decorator factory to apply update_wrapper() to a wrapper function"""
-    return lambda wrapper: update_wrapper(wrapper, wrapped)
+    return lambda wrapper: update_wrapper(wrapper, wrapped, assigned, updated)

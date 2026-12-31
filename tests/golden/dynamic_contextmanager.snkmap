@@ -1,81 +1,162 @@
 snakehead-sourcemap 1
+file _dyn_class_parts.cppm ../../stdlib/_dyn_class_parts.py
+file _dyn_class_parts.impl.cpp ../../stdlib/_dyn_class_parts.py
+25 18 def attributes(f: Any, /) -> Any:
+file _dyn_docs.cppm ../../stdlib/_dyn_docs.py
+file _dyn_docs.impl.cpp ../../stdlib/_dyn_docs.py
+28 16 def doc_of(x):
+37 17 if isinstance(x, type):
+59 18 name = x.__qualname__
+64 19 for module, doc in _noted.get(name, []):
+75 20 if module == x.__module__:
+78 21 return doc
+85 23 f"the __doc__ of the class '{name}' is not supported by Snakehead yet"
+86 22 raise TypeError(
+87 23 f"the __doc__ of the class '{name}' is not supported by Snakehead yet"
+89 25 own = attributes(x)
+92 26 if own is not None and "__doc__" in own:
+96 27 return own["__doc__"]
+102 28 name = getattr(x, "__qualname__", None)
+104 29 if name is None:
+106 30 return doc_of(type(x))
+113 31 if name.endswith("<lambda>"):
+117 32 return None
+119 33 docs = _noted.get(name)
+121 34 if docs is None:
+123 35 raise TypeError(f"the __doc__ of '{name}' is not supported by Snakehead yet")
+130 36 doc = docs[0][1]
+140 37 for other in docs:
+148 38 if other[1] != doc:
+155 40 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
+157 39 raise TypeError(
+158 40 f"the __doc__ of '{name}', which several modules define, is not supported by Snakehead yet"
+164 42 return doc
+168 6 from _dyn_class_parts import attributes
+172 0 
+175 8 _noted = {}
+181 6 from _dyn_class_parts import attributes
+file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
+file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
+39 238 def update_wrapper(wrapper, wrapped, assigned=None, updated=None):
+46 239 """Update a wrapper function to look like the wrapped function
+69 243 if (
+71 245 and type(wrapper).__name__ == "function"
+76 243 if (
+77 246 and hasattr(wrapped, "__name__")
+83 243 if (
+84 248 _function_wraps(wrapper, wrapped)
+85 249 if updated is None:
+86 250 return wrapper
+98 252 for attr in _ASSIGNED if assigned is None else assigned:
+109 253 if attr == "__doc__":
+111 254 try:
+113 255 setattr(wrapper, attr, _doc_of(wrapped))
+l 112 117
+l 118 118
+122 258 elif hasattr(wrapped, attr):
+127 259 setattr(wrapper, attr, getattr(wrapped, attr))
+136 260 wrapper.__wrapped__ = wrapped
+144 261 for attr in ("__dict__",) if updated is None else updated:
+153 262 if attr == "__dict__":
+155 263 copy_attributes(wrapper, wrapped)
+158 265 getattr(wrapper, attr).update(getattr(wrapped, attr, {}))
+170 266 return wrapper
+174 269 def copy_attributes(wrapper, wrapped):
+178 270 """wrapper.__dict__.update(wrapped.__dict__), of a function's attributes"""
+182 271 theirs = _attributes(wrapped)
+183 272 if theirs is not None:
+187 273 for name in theirs:
+191 274 setattr(wrapper, name, theirs[name])
+200 15 from _dyn_class_parts import attributes as _attributes
+204 16 from _dyn_docs import doc_of as _doc_of
+205 0 
+211 18 _missing = object()
+214 21 def reduce(function, iterable, initial=_missing, /):
+218 38 _kwd_mark = (object(),)
+223 277 _ASSIGNED = ("__name__", "__qualname__", "__doc__")
+230 15 from _dyn_class_parts import attributes as _attributes
 file _dyn_contextlib.cppm ../../stdlib/_dyn_contextlib.py
-38 22 def inner(*args, **kwds):
-47 12 class GeneratorContextManager:
-75 77 def helper(*args, **kwds):
+38 24 def inner(*args, **kwds):
+47 14 class GeneratorContextManager:
+75 79 def helper(*args, **kwds):
 file _dyn_contextlib.impl.cpp ../../stdlib/_dyn_contextlib.py
-33 15 def __init__(self, func, args, kwds):
-38 16 self.gen = func(*args, **kwds)
-41 17 self.func = func
-42 18 self.args = args
-43 19 self.kwds = kwds
-47 21 def __call__(self, func):
-51 22 def inner(*args, **kwds):
-55 26 return inner
-g 62
-63 26 return inner
-69 28 def __enter__(self):
-76 29 try:
-78 30 return next(self.gen)
-l 77 81
-84 32 raise RuntimeError("generator didn't yield") from None
-l 82 87
-88 29 try:
-94 34 def __exit__(self, typ, value, traceback):
-104 35 if typ is None:
-105 36 try:
-106 37 next(self.gen)
-l 106 107
-108 39 return False
-l 108 110
-111 36 try:
-113 40 try:
-115 41 raise RuntimeError("generator didn't stop")
-l 114 116
-117 43 self.gen.close()
-l 117 118
-120 44 try:
-121 45 self.gen.throw(value)
-l 121 122
-123 50 return exc is not value
-l 123 125
-126 53 if exc is value:
-127 54 return False
-133 58 if isinstance(value, StopIteration) and exc.__cause__ is value:
-136 59 return False
-142 60 raise
-l 126 143
-144 65 if exc is not value:
-146 66 raise
-148 67 return False
-l 144 150
-151 44 try:
-153 68 try:
-155 69 raise RuntimeError("generator didn't stop after throw()")
-l 154 157
-158 71 self.gen.close()
-l 158 159
-160 68 try:
-164 22 def inner(*args, **kwds):
-180 23 with GeneratorContextManager(self.func, self.args, self.kwds):
-185 24 return func(*args, **kwds)
-l 183 191
-195 23 with GeneratorContextManager(self.func, self.args, self.kwds):
-200 77 def helper(*args, **kwds):
-208 78 return GeneratorContextManager(func, args, kwds)
-216 74 def contextmanager(func):
-220 77 def helper(*args, **kwds):
-224 80 return helper
-g 231
-232 80 return helper
-238 0 
-244 84 _snk_which = 1
-247 116 _snk_which = 2
-253 0 
-g 319
-g 322
-g 325
-g 328
+34 17 def __init__(self, func, args, kwds):
+39 18 self.gen = func(*args, **kwds)
+42 19 self.func = func
+43 20 self.args = args
+44 21 self.kwds = kwds
+48 23 def __call__(self, func):
+52 24 def inner(*args, **kwds):
+56 28 return inner
+g 63
+64 28 return inner
+70 30 def __enter__(self):
+77 31 try:
+79 32 return next(self.gen)
+l 78 82
+85 34 raise RuntimeError("generator didn't yield") from None
+l 83 88
+89 31 try:
+95 36 def __exit__(self, typ, value, traceback):
+105 37 if typ is None:
+106 38 try:
+107 39 next(self.gen)
+l 107 108
+109 41 return False
+l 109 111
+112 38 try:
+114 42 try:
+116 43 raise RuntimeError("generator didn't stop")
+l 115 117
+118 45 self.gen.close()
+l 118 119
+121 46 try:
+122 47 self.gen.throw(value)
+l 122 123
+124 52 return exc is not value
+l 124 126
+127 55 if exc is value:
+128 56 return False
+134 60 if isinstance(value, StopIteration) and exc.__cause__ is value:
+137 61 return False
+143 62 raise
+l 127 144
+145 67 if exc is not value:
+147 68 raise
+149 69 return False
+l 145 151
+152 46 try:
+154 70 try:
+156 71 raise RuntimeError("generator didn't stop after throw()")
+l 155 158
+159 73 self.gen.close()
+l 159 160
+161 70 try:
+165 24 def inner(*args, **kwds):
+181 25 with GeneratorContextManager(self.func, self.args, self.kwds):
+186 26 return func(*args, **kwds)
+l 184 192
+196 25 with GeneratorContextManager(self.func, self.args, self.kwds):
+201 79 def helper(*args, **kwds):
+209 80 return GeneratorContextManager(func, args, kwds)
+217 76 def contextmanager(func):
+221 79 def helper(*args, **kwds):
+225 82 return update_wrapper(helper, func)
+g 232
+233 82 return update_wrapper(helper, func)
+242 11 from _dyn_functools import update_wrapper
+247 0 
+251 86 _snk_which = 1
+254 118 _snk_which = 2
+260 11 from _dyn_functools import update_wrapper
+g 326
+327 11 from _dyn_functools import update_wrapper
+g 329
+330 11 from _dyn_functools import update_wrapper
+g 332
+333 11 from _dyn_functools import update_wrapper
+g 335
+336 11 from _dyn_functools import update_wrapper
 file snakehead_group_parts.cppm ../../stdlib/snakehead_group_parts.py
 file snakehead_group_parts.impl.cpp ../../stdlib/snakehead_group_parts.py
 25 38 def group_size(exc: BaseException, /) -> int:

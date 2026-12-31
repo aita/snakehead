@@ -314,7 +314,7 @@ class IntFlag(Flag):
         return str(self._value_)
 
     def __format__(self, spec):
-        return format(self._value_, spec)
+        return str(self) if spec == "" else format(self._value_, spec)
 
     def __int__(self):
         return self._value_

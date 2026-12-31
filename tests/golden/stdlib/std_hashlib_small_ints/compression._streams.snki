@@ -11,7 +11,7 @@ class Decoder: heap
   def needs_input() -> bool: virtual; may raise NotImplementedError; noalloc; overridden in compression.zstd._ZstdDecoder
   def unused_data() -> bytes: virtual; may raise NotImplementedError; noalloc; overridden in compression.zstd._ZstdDecoder
   def another() -> Decoder: virtual; may raise NotImplementedError; noalloc; overridden in compression.zstd._ZstdDecoder
-  def follows(data: bytes, max_length: int) -> bytes | None: may raise NotImplementedError, OverflowError, EOFError, TypeError, Exception, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, io.UnsupportedOperation, _zstd.ZstdError, MemoryError; may allocate; escapes data, max_length
+  def follows(data: bytes, max_length: int) -> bytes | None: may raise NotImplementedError, OverflowError, EOFError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, io.UnsupportedOperation, _zstd.ZstdError, Exception, MemoryError; may allocate; escapes data, max_length
 class DecompressReader: heap
   field _fp: _BinaryBase
   field _decoder: Decoder

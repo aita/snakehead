@@ -579,9 +579,12 @@ struct Calendar_itermonthdates final
     Any _dyn_d_230_8;
     calendar::Calendar_itermonthdays3* Calendar_itermonthdays3_1 = nullptr;
     std::tuple<Any, Any, Any> values_1;
-    Int tmp_1;
+    Any tmp_1;
     Int tmp_2;
-    Int tmp_3;
+    Any tmp_3;
+    Int tmp_4;
+    Any tmp_5;
+    Int tmp_6;
     ::snk::datetime::snk_h_type_date* date_1 = nullptr;
 
     Calendar_itermonthdates(Calendar* self, Int year, Int month);

@@ -6992,6 +6992,28 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
             return throw_text<TypeError>(std::string("'in <string>' requires string as left operand, not ") + any_tp_name(x[0])), Word();
         return a;
     }
+    if (name == "real") {   // a standard module's float parameter: the number x is, or what its __float__ or __index__ gives
+        if (any_kind(x[0]) == A_FLOAT)
+            return x[0];
+        if (any_kind(x[0]) != A_INT && any_kind(x[0]) != A_BOOL && !has_method(x[0], "__float__") && !has_method(x[0], "__index__"))
+            return throw_text<TypeError>("must be real number, not " + std::string(any_tp_name(x[0]))), Word();
+        const Word n = dyn_exec(DOp::Float, "", x, 1);
+        return raised() ? Word() : box_float(n.f);
+    }
+    if (name == "reals" || name == "indexes") {   // ... each of an iterable's items, a list of them; for an int parameter
+        list<Word> out;
+        const Word made = wp(out.object());
+        auto* const it = static_cast<DynIter*>(dyn_iter(x[0], true).p);
+        if (raised())
+            return Word();
+        for (Word v; dyn_step(it, &v);) {
+            const Word n = dyn_builtin_kw(name == "reals" ? "real" : "index_of", &v, 1, {});
+            if (raised())
+                return Word();
+            out.append(n);
+        }
+        return raised() ? Word() : made;
+    }
     if (name == "index_of") {   // a bound of range(), a start of enumerate(): the int x is, or its __index__'s
         const Word a = indexed(x[0]);
         if (raised())

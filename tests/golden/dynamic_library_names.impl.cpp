@@ -48,6 +48,26 @@ SNK_SMALL Any first(Int n)
     return tmp_2;
 }
 
+}  // namespace snk::dynamic_library_names
+
+namespace snk::dynamic_library_names {
+
+// L11: math.sqrt def first(n):
+Any snk_h_called_sqrt_of_math(Any x)
+{
+    SNK_LIB_FRAME(Any);  SNK_ROOTS_IN(py::ctx(), x);
+
+    // L11: math.sqrt
+    Any tmp_1 = py::box(py::dyn::real_value(x));  SNK_DROP(x); SNK_CHECK(11);
+    double tmp_2 = py::dyn::to_float(tmp_1);  SNK_CHECK(11);
+    double tmp_3 = py::math::sqrt(tmp_2);  SNK_CHECK(11);
+    return py::box(tmp_3);
+}
+
+}  // namespace snk::dynamic_library_names
+
+namespace snk::dynamic_library_names {
+
 Any lambda_closure_0::operator()(Any a, Any b)
 {
     SNK_DEF("<lambda>", 19, Any);  SNK_ROOTS((Any) tmp_1);
@@ -61,28 +81,18 @@ Any lambda_closure_0::operator()(Any a, Any b)
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) tmp_1, (Any) first_1, (list<Int>) comp, (Int) elt, (Iterator<Int>*) islice_1,
+    SNK_ROOTS((Any) first_1, (list<Int>) comp, (Int) elt, (Iterator<Int>*) islice_1,
             (Iterator<Int>*) generator_1, (list<str>) comp_2, (str) elt_2,
             (Iterator<str>*) islice_2, (Iterator<str>*) generator_2,
-            (::snk::_dyn_itertools::chain*) chain_1, (Any) held19, (Any) held19_2, (Any) tmp_2,
-            (Any) held19_3, (::snk::_dyn_itertools::snk_h_type_count*) count_1,
-            (Iterator<Any>*) tmp_3, (Iterator<Any>*) islice_3, (Any) tmp_4);
+            (::snk::_dyn_itertools::chain*) chain_1, (Any) held19, (Any) result_1, (Any) held19_2,
+            (Any) tmp_1, (Any) held19_3, (::snk::_dyn_itertools::snk_h_type_count*) count_1,
+            (Iterator<Any>*) tmp_2, (Iterator<Any>*) islice_3, (Any) tmp_3);
 
     ::snk::_dyn_itertools::snk_h_init();  SNK_CHECK_GC(4);
     ::snk::math::snk_h_init();  SNK_CHECK(5);
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK(10);
-    dynamic_library_names::root = py::stored_global<Any>(py::dyn::unbound());
-    // L11: root = math.sqrt
-    Any tmp_1 =
-            py::dyn::module_function<py::dyn::FunctionTag<&::snk::math::sqrt>, fn<double(double)>>(
-            ::snk::math::sqrt,
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::Param ps[] = {{"x", 1, false}};
-            static constexpr py::dyn::FuncInfo info{"sqrt", ps, 1}; return &info; }(),
-            [](const fn<double(double)>& f, [[maybe_unused]] const Any* a) -> Any {
-             const auto a0_ = py::dyn::to_float(a[0]); if (py::raised()) return Any();
-            return py::box(f(a0_)); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
-    dynamic_library_names::root = py::stored_global<Any>(tmp_1);  SNK_CHECK(11);
+    dynamic_library_names::root = py::stored_global<fn<Any(Any)>>(
+            dynamic_library_names::snk_h_called_sqrt_of_math);
 
     // L18: print(first(4), list(islice([1, 2, 3, 4, 5], 1, None, 2)), list(islice("abcdef", 2)))
     Any first_1 = dynamic_library_names::first(4);  SNK_KEEP(first_1); SNK_CHECK(18);
@@ -130,15 +140,16 @@ void snk_h_top()
             SNK_KEEP(chain_1); SNK_CHECK_GC(19);
     Any held19 = py::dyn::run(py::dyn::Op(49), "list", {py::box(chain_1)});
             SNK_KEEP(held19); SNK_CHECK_GC(19);
-    Any held19_2 = py::dyn::call(dynamic_library_names::root, {py::box(Int(9))});
-            SNK_KEEP(held19_2); SNK_CHECK_GC(19);
-    Any tmp_2 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_0{}),
+    Any result_1 = dynamic_library_names::root(py::box(Int(9)));
+            SNK_KEEP(result_1); SNK_CHECK_GC(19);
+    Any held19_2 = result_1;  SNK_KEEP(held19_2);
+    Any tmp_1 = py::dyn::function(fn<Any(Any, Any)>(lambda_closure_0{}),
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"a", 0, false}, {"b", 0, false}};
             static constexpr py::dyn::FuncInfo info{"<lambda>", ps, 2}; return &info; }(),
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
-             return f(a[0], a[1]); });  SNK_KEEP(tmp_2); SNK_CHECK_GC(19);
-    Any held19_3 = ::snk::_dyn_functools::reduce(tmp_2,
+             return f(a[0], a[1]); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
+    Any held19_3 = ::snk::_dyn_functools::reduce(tmp_1,
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2)), py::box(Int(3))}),
             py::dyn::omitted_value());  SNK_KEEP(held19_3); SNK_CHECK_GC(19);
     py::print_in_turn(held19, held19_2, held19_3);  SNK_CHECK_GC(19);
@@ -146,17 +157,17 @@ void snk_h_top()
     ::snk::_dyn_itertools::snk_h_type_count* count_1 =
             py::init_rooted(py::make<::snk::_dyn_itertools::snk_h_type_count>(), py::box(Int(1)),
             py::box(Int(1)));  SNK_KEEP(count_1); SNK_CHECK_GC(20);
-    Iterator<Any>* tmp_3 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {py::box(count_1)}));
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(20);
-    Iterator<Any>* islice_3 = ::snk::itertools::islice<Any>(tmp_3,
+    Iterator<Any>* tmp_2 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {py::box(count_1)}));
+            SNK_KEEP(tmp_2); SNK_CHECK_GC(20);
+    Iterator<Any>* islice_3 = ::snk::itertools::islice<Any>(tmp_2,
             tuple_of<Optional<Int>>{Optional<Int>{py::some, 2}});
             SNK_KEEP(islice_3); SNK_CHECK(20);
-    Any tmp_4 = py::dyn::run(py::dyn::Op(49), "list", {py::dyn::from_iterator(islice_3)});
-            SNK_KEEP(tmp_4);
+    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "list", {py::dyn::from_iterator(islice_3)});
+            SNK_KEEP(tmp_3);
             SNK_DROP(chain_1, count_1, first_1, generator_1, generator_2, islice_1, islice_2);
-            SNK_DROP(islice_3, comp, comp_2, elt_2, held19_2, held19_3, held19, tmp_1);
-            SNK_DROP(tmp_2, tmp_3); SNK_CHECK_GC(20);
-    py::print(tmp_4);  SNK_DROP(tmp_4); SNK_CHECK_GC(20);
+            SNK_DROP(islice_3, result_1, comp, comp_2, elt_2, held19_2, held19_3, held19);
+            SNK_DROP(tmp_1, tmp_2); SNK_CHECK_GC(20);
+    py::print(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK_GC(20);
 }
 
 // The module's initialisation (dynamic_library_names.py's top): it runs once, at the first import

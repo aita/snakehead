@@ -59,14 +59,13 @@ void Late::init_(Any x, tuple_of<Any> _dyn_more, Any key)
 }
 
 // L46: def __init__(self, x):
-void Below::init_(Any x)
+SNK_SMALL void Below::init_(Any x)
 {
     SNK_DEF("__init__", 46, void);  SNK_ROOTS(this, x);
 
     dynamic_class_called::churn(py::box(Int(20)));  SNK_CHECK_GC(47);
-    py::dyn::run(py::dyn::Op(49), "wrong_arguments",
-            {py::box(str("Late.__init__() takes 2 positional arguments but 4 were given")), x,
-            py::box(Int(1)), py::box(Int(2)), py::box(str("k"))});  SNK_CHECK_GC(48);
+    Late::init_(x, tuple_of<Any>{py::box(Int(1)), py::box(Int(2))}, py::box(str("k")));
+            SNK_CHECK_GC(48);
     // L49: self.y = str(x)
     str tmp_1 = py::dyn::as_str(py::dyn::str_text(x));  SNK_CHECK(49);
     this->y = py::stored<str>(this, tmp_1);

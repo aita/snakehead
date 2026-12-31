@@ -7,7 +7,7 @@ A module of a program that asks such a thing says of each class, after its state
 Of a built-in type the runtime knows them; of a class that no module spoke of, each of these is an error that says so.
 """
 
-from _dyn_class_parts import about
+from _dyn_class_parts import about, attributes
 from _dyn_vars import object_dict
 
 
@@ -294,4 +294,7 @@ def any_dir(x):
         names.update(names_in(cls))
     if x is not of and of in facts and "__dict__" in names:
         names.update(object_dict(x))
+    given = attributes(x)  # (a function's own)
+    if given is not None:
+        names.update(given)
     return sorted(names)

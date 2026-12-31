@@ -5,8 +5,10 @@
 
 Adapted from CPython 3.14's Lib/contextlib.py. Copyright (c) 2001 Python Software Foundation; All Rights Reserved.
 Used under the PSF License Agreement, with the rest of CPython's LICENSE (stdlib/LICENSE-CPYTHON in this repository).
-Changes: no functools.wraps; __traceback__ is left as it is.
+Changes: __traceback__ is left as it is.
 """
+
+from _dyn_functools import update_wrapper
 
 
 class GeneratorContextManager:
@@ -77,7 +79,7 @@ def contextmanager(func):
     def helper(*args, **kwds):
         return GeneratorContextManager(func, args, kwds)
 
-    return helper
+    return update_wrapper(helper, func)
 
 
 class RedirectStream:

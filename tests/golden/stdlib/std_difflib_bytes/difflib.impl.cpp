@@ -4573,7 +4573,7 @@ Match* SequenceMatcher::find_longest_match(Int alo, Optional<Int> ahi, Int blo, 
     Any k = py::dyn::unbound();
             SNK_ROOTS_IN(py::ctx(), this, alo, ahi, blo, bhi, i, j, k, (Any) alo_1, (Int) value_1,
                     (Any) ahi_1, (Any) blo_1, (Int) value_2, (Any) bhi_1, (Any) _snk_longest_1,
-                    (std::tuple<Any, Any, Any>) values_1);
+                    (std::tuple<Any, Any, Any>) values_1, (Int) tmp_4, (Int) tmp_6);
     // L402: i, j, k = self._snk_longest(alo, len(self.a) if ahi is None else ahi, blo, len(self.b)
     //         if bhi is None else bhi)
 
@@ -4604,12 +4604,15 @@ Match* SequenceMatcher::find_longest_match(Int alo, Optional<Int> ahi, Int blo, 
             SNK_DROP(blo_1); SNK_CHECK(402);
     i = std::get<0>(values_1);  SNK_KEEP(i);
     j = std::get<1>(values_1);  SNK_KEEP(j);
-    k = std::get<2>(values_1);  SNK_KEEP(k);
+    k = std::get<2>(values_1);  SNK_KEEP(k); SNK_DROP(values_1);
     // L403: return Match(i, j, k)
-    Int tmp_3 = py::dyn::to_int(i);  SNK_CHECK(403);
-    Int tmp_4 = py::dyn::to_int(j);  SNK_CHECK(403);
-    Int tmp_5 = py::dyn::to_int(k);  SNK_CHECK(403);
-    return py::init(py::make<Match>(), tmp_3, tmp_4, tmp_5);
+    Any tmp_3 = py::box(py::dyn::index_value(i));  SNK_DROP(i); SNK_CHECK(403);
+    Int tmp_4 = py::dyn::to_int(tmp_3);  SNK_KEEP(tmp_4); SNK_CHECK(403);
+    Any tmp_5 = py::box(py::dyn::index_value(j));  SNK_DROP(j); SNK_CHECK(403);
+    Int tmp_6 = py::dyn::to_int(tmp_5);  SNK_KEEP(tmp_6); SNK_CHECK(403);
+    Any tmp_7 = py::box(py::dyn::index_value(k));  SNK_CHECK(403);
+    Int tmp_8 = py::dyn::to_int(tmp_7);  SNK_CHECK(403);
+    return py::init(py::make<Match>(), tmp_4, tmp_6, tmp_8);
 }
 
 // L405: def _snk_longest(self, alo, ahi, blo, bhi):
@@ -5158,8 +5161,8 @@ list<Match*> SequenceMatcher::get_matching_blocks()
                     (std::tuple<Any, Any, Any>) values_3, (Any) tmp_17, (Any) tmp_18, (Any) tmp_19,
                     (Any) item511_12, (py::dyn::Loop) loop_1, (std::tuple<Any, Any, Any>) held,
                     (std::tuple<Any, Any, Any>) values_4, (list<Any>) comp, (Any) item529_51,
-                    (py::dyn::Loop) loop_2, (std::tuple<Any, Any, Any>) held_2, (Int) tmp_26,
-                    (Int) tmp_27, (Int) tmp_28, (Any) tmp_30);
+                    (py::dyn::Loop) loop_2, (std::tuple<Any, Any, Any>) held_2, (Int) tmp_27,
+                    (Int) tmp_29, (Int) tmp_31, (Any) tmp_33);
     // L480: if self.matching_blocks is not None:
     //           return self.matching_blocks
 
@@ -5361,23 +5364,26 @@ list<Match*> SequenceMatcher::get_matching_blocks()
                 SNK_KEEP(held_2);
         auto& [i_2, j_2, k_2] = held_2;  SNK_CHECK(529);
         // L529: [Match(i, j, k) for i, j, k in non_adjacent]
-        Int tmp_26 = py::dyn::to_int(i_2);  SNK_KEEP(tmp_26); SNK_CHECK(529);
-        Int tmp_27 = py::dyn::to_int(j_2);  SNK_KEEP(tmp_27); SNK_CHECK(529);
-        Int tmp_28 = py::dyn::to_int(k_2);  SNK_KEEP(tmp_28); SNK_CHECK(529);
-        Any tmp_29 = py::box(py::init(py::make<Match>(), tmp_26, tmp_27, tmp_28));  SNK_CHECK(529);
-        comp.append(tmp_29);  SNK_CHECK(529);
+        Any tmp_26 = py::box(py::dyn::index_value(i_2));  SNK_CHECK(529);
+        Int tmp_27 = py::dyn::to_int(tmp_26);  SNK_KEEP(tmp_27); SNK_CHECK(529);
+        Any tmp_28 = py::box(py::dyn::index_value(j_2));  SNK_CHECK(529);
+        Int tmp_29 = py::dyn::to_int(tmp_28);  SNK_KEEP(tmp_29); SNK_CHECK(529);
+        Any tmp_30 = py::box(py::dyn::index_value(k_2));  SNK_CHECK(529);
+        Int tmp_31 = py::dyn::to_int(tmp_30);  SNK_KEEP(tmp_31); SNK_CHECK(529);
+        Any tmp_32 = py::box(py::init(py::make<Match>(), tmp_27, tmp_29, tmp_31));  SNK_CHECK(529);
+        comp.append(tmp_32);  SNK_CHECK(529);
     }
             SNK_KEEP(item529_51); SNK_CHECK(529);
     py::dyn::setattr(site_matching_blocks_3, py::box(this), py::box(comp));  SNK_CHECK(529);
     // L530: return self.matching_blocks
-    Any tmp_30 = py::dyn::getattr(site_matching_blocks_4, py::box(this));
-            SNK_KEEP(tmp_30); SNK_CHECK(530);
-    list<Match*> tmp_31 = py::dyn::given<py::dyn::Given::Keep>(tmp_30,
+    Any tmp_33 = py::dyn::getattr(site_matching_blocks_4, py::box(this));
+            SNK_KEEP(tmp_33); SNK_CHECK(530);
+    list<Match*> tmp_34 = py::dyn::given<py::dyn::Given::Keep>(tmp_33,
             [](const Any& v) -> list<Match*> {
              return py::dyn::to_list_by<Match*>(v, "list[Match]",
             [](const Any& x) -> Match* { return py::dyn::to_object<Match>(x, false); }); });
             SNK_CHECK(530);
-    return tmp_31;
+    return tmp_34;
 }
 
 // L532: def get_opcodes(self) -> list[tuple[str, int, int, int, int]]:
