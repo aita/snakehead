@@ -121,9 +121,9 @@ SNK_SMALL Int nap(Int n)
 
     // L22: time.sleep(0.01 * n)
     double value_1{};
-    SNK_REQUIRE(py::to_float(n, value_1), 22);
+    SNK_REQUIRE(py::to_float(n, value_1), 22);  SNK_ROOTS(n);
     py::time::sleep(std::variant<double, Int>{std::in_place_index<0>, 0.01 * value_1});
-            SNK_CHECK(22);
+            SNK_CHECK_GC(22);
     return n;
 }
 

@@ -78,8 +78,8 @@ void snk_h_top()
             (::snk::threading::Thread*) t_value, (py::shadow::ErasedWide) held,
             (::snk::threading::Thread*) t_value_item_1, (::snk::threading::Thread*) t_1,
             (py::shadow::ErasedWide) held_2, (::snk::threading::Thread*) t_value_item_2,
-            (Int) snk_u, (Int) snk_u_2, (list<Int>) comp_6, (py::shadow::ErasedWide) held_3,
-            (Same*) s, (Int) snk_u_3);
+            (::snk::threading::Thread*) t_2, (Int) snk_u, (Int) snk_u_2, (list<Int>) comp_6,
+            (py::shadow::ErasedWide) held_3, (Same*) s, (Int) snk_u_3);
 
     ::snk::threading::snk_h_init();  SNK_GC();
 
@@ -170,7 +170,8 @@ void snk_h_top()
             py::store_global(threads_remove_equal::snk_h_set_t, true);
             // L42: t.join()
             ::snk::threading::Thread* t_2 = py::load_own_global(threads_remove_equal::t);
-            t_2->join(Optional<double>{py::nothing});  SNK_CHECK(42);
+                    SNK_KEEP(t_2);
+            t_2->join(Optional<double>{py::nothing});  SNK_DROP(t_2); SNK_CHECK(42);
         }
     }
             SNK_DROP(t_value);

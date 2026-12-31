@@ -42,9 +42,9 @@ SNK_SMALL void Node::init_(std::int64_t n)
 // L17: def slow(n: int) -> int:
 SNK_SMALL Int slow(Int n)
 {
-    SNK_DEF("slow", 17, Int);
+    SNK_DEF("slow", 17, Int);  SNK_ROOTS(n);
 
-    py::time::sleep(std::variant<double, Int>{std::in_place_index<0>, 0.2});  SNK_CHECK(18);
+    py::time::sleep(std::variant<double, Int>{std::in_place_index<0>, 0.2});  SNK_CHECK_GC(18);
     return n * 2;
 }
 
@@ -53,7 +53,7 @@ SNK_SMALL void nap()
 {
     SNK_DEF("nap", 22, void);
 
-    py::time::sleep(std::variant<double, Int>{std::in_place_index<0>, 0.2});  SNK_CHECK(23);
+    py::time::sleep(std::variant<double, Int>{std::in_place_index<0>, 0.2});  SNK_CHECK_GC(23);
 }
 
 // L37: def garbage() -> int:
@@ -99,20 +99,20 @@ SNK_SMALL void on_lock()
     SNK_DEF("on_lock", 49, void);
 
     // L50: OUT.append(f"lock {LOCK.acquire(timeout=0.2)}")
-    bool acquire_1 = py::load_global(threads_waits::LOCK)->acquire(true, 0.2);  SNK_CHECK(50);
+    bool acquire_1 = py::load_global(threads_waits::LOCK)->acquire(true, 0.2);  SNK_CHECK_GC(50);
     py::load_global(threads_waits::OUT_).append(py::format("lock ", acquire_1));  SNK_GC();
 }
 
 // L53: def on_with() -> None:
 void on_with()
 {
-    SNK_DEF("on_with", 53, void);
+    SNK_DEF("on_with", 53, void);  SNK_ROOTS((py::shadow::ErasedWide) held);
 
     {
-        auto held = py::load_global(threads_waits::LOCK);
+        auto held = py::load_global(threads_waits::LOCK);  SNK_KEEP(held);
         SNK_WITH(held, 54, bool) {
             py::load_global(threads_waits::OUT_).append("with");
-        } SNK_END_WITH
+        } SNK_END_WITH  SNK_GC();
     }
             SNK_PASS();
 }
@@ -123,21 +123,25 @@ void on_rlock()
     SNK_DEF("on_rlock", 58, void);
 
     // L59: OUT.append(f"rlock {RLOCK.acquire(timeout=0.2)}")
-    bool acquire_1 = py::load_global(threads_waits::RLOCK)->acquire(true, 0.2);  SNK_CHECK(59);
+    bool acquire_1 = py::load_global(threads_waits::RLOCK)->acquire(true, 0.2);  SNK_CHECK_GC(59);
     py::load_global(threads_waits::OUT_).append(py::format("rlock ", acquire_1));  SNK_GC();
 }
 
 // L62: def on_condition() -> None:
 void on_condition()
 {
-    SNK_DEF("on_condition", 62, void);
+    SNK_DEF("on_condition", 62, void);  SNK_ROOTS((py::shadow::ErasedWide) held);
 
-    SNK_WITH(py::load_global(threads_waits::CONDITION), 63, bool) {
-    } SNK_END_WITH  SNK_PASS();
+    {
+        auto held = py::load_global(threads_waits::CONDITION);  SNK_KEEP(held);
+        SNK_WITH(held, 63, bool) {
+        } SNK_END_WITH  SNK_GC();
+    }
+            SNK_PASS();
     py::load_global(threads_waits::CONDITION)->acquire(true, -1.0);  SNK_CHECK(65);
     // L66: OUT.append(f"condition {CONDITION.wait(0.2)}")
     bool wait_1 = py::load_global(threads_waits::CONDITION)->wait(Optional<double>{py::some, 0.2});
-            SNK_CHECK_GC(66);
+            SNK_CHECK(66);
     py::load_global(threads_waits::OUT_).append(py::format("condition ", wait_1));  SNK_GC();
 }
 
@@ -157,7 +161,7 @@ SNK_SMALL void on_join()
 {
     SNK_DEF("on_join", 73, void);
 
-    py::load_global(threads_waits::THREAD)->join(Optional<double>{py::nothing});  SNK_CHECK(74);
+    py::load_global(threads_waits::THREAD)->join(Optional<double>{py::nothing});  SNK_CHECK_GC(74);
     py::load_global(threads_waits::OUT_).append("join");
 }
 

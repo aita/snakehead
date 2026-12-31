@@ -360,11 +360,15 @@ void add_closure_0::operator()(Int k)
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
     py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
+            SNK_ROOTS(k, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
-        Int _big_1;
-        for (; _range_1.next(_big_1); ) {  SNK_POLL(99);
+                SNK_KEEP(_range_1); SNK_GC();
+        Int _big_1;  SNK_KEEP(_big_1);
+        for (; _range_1.next(_big_1); ) {
+                    SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(99);
         }
+                SNK_GC();
     } else {
         for (std::int64_t _ = _a_1; _ < _b_1; ) {  SNK_POLL(99);
             const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);

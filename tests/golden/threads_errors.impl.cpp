@@ -174,7 +174,7 @@ void chain(::snk::threading::Lock* lock)
             SNK_RAISE(py::with_cause(py::exception_with<ValueError>(py::box(str("second"))), e),
                     64);
         } SNK_END_TRY
-    } SNK_END_WITH  SNK_PASS();
+    } SNK_END_WITH  SNK_PASS(); SNK_GC();
 }
 
 // L67: def main() -> None:

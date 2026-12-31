@@ -183,13 +183,13 @@ void Runs::run()
 // L40: def say(text: str) -> None:
 void say(str text)
 {
-    SNK_DEF("say", 40, void);
+    SNK_DEF("say", 40, void);  SNK_ROOTS(text, (py::shadow::ErasedWide) held);
 
     {
-        auto held = py::load_global(threads_vars::LOCK);
+        auto held = py::load_global(threads_vars::LOCK);  SNK_KEEP(held);
         SNK_WITH(held, 41, bool) {
             py::load_global(threads_vars::OUT_).append(text);
-        } SNK_END_WITH
+        } SNK_END_WITH  SNK_GC();
     }
             SNK_PASS();
 }

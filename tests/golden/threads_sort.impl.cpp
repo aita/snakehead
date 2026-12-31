@@ -164,9 +164,10 @@ void reads(list<Item*> xs, Int rounds, ::snk::threading::Lock* lock, list<Int> o
             }
         }
     }
+            SNK_DROP(made, xs);
     SNK_WITH(lock, 33, bool) {
         out_.append(wrong);
-    } SNK_END_WITH  SNK_PASS();
+    } SNK_END_WITH  SNK_DROP(out_); SNK_PASS(); SNK_GC();
 }
 
 // L37: def publishes(shelf: Shelf, xs: list[Item], x: Item) -> int:

@@ -122,10 +122,11 @@ void snk_h_top()
             (::snk::threading::Thread*) t_value, (py::shadow::ErasedWide) held,
             (::snk::threading::Thread*) t_value_item_1, (::snk::threading::Thread*) t_1,
             (py::shadow::ErasedWide) held_2, (::snk::threading::Thread*) t_value_item_2,
-            (V*) item_2, (list<V*>) comp_3, (list<::snk::threading::Thread*>) comp_4,
-            (fn<void()>) _call1_2, (py::shadow::ErasedWide) held_3,
-            (::snk::threading::Thread*) t_value_item_3, (::snk::threading::Thread*) t_3,
-            (py::shadow::ErasedWide) held_4, (::snk::threading::Thread*) t_value_item_4,
+            (::snk::threading::Thread*) t_2, (V*) item_2, (list<V*>) comp_3,
+            (list<::snk::threading::Thread*>) comp_4, (fn<void()>) _call1_2,
+            (py::shadow::ErasedWide) held_3, (::snk::threading::Thread*) t_value_item_3,
+            (::snk::threading::Thread*) t_3, (py::shadow::ErasedWide) held_4,
+            (::snk::threading::Thread*) t_value_item_4, (::snk::threading::Thread*) t_4,
             (V*) item_4);
 
     ::snk::threading::snk_h_init();  SNK_GC();
@@ -189,7 +190,8 @@ void snk_h_top()
             py::store_global(threads_sorting_objects::snk_h_set_t, true);
             // L29: t.join()
             ::snk::threading::Thread* t_2 = py::load_own_global(threads_sorting_objects::t);
-            t_2->join(Optional<double>{py::nothing});  SNK_CHECK(29);
+                    SNK_KEEP(t_2);
+            t_2->join(Optional<double>{py::nothing});  SNK_DROP(t_2); SNK_CHECK(29);
         }
     }
     py::load_global(threads_sorting_objects::shared).sort_less(lambda_closure_0{}, false);
@@ -261,7 +263,8 @@ void snk_h_top()
             py::store_global(threads_sorting_objects::snk_h_set_t, true);
             // L49: t.join()
             ::snk::threading::Thread* t_4 = py::load_own_global(threads_sorting_objects::t);
-            t_4->join(Optional<double>{py::nothing});  SNK_CHECK(49);
+                    SNK_KEEP(t_4);
+            t_4->join(Optional<double>{py::nothing});  SNK_DROP(t_4); SNK_CHECK(49);
         }
     }
             SNK_DROP(t_value);

@@ -62,7 +62,7 @@ void Account::add(std::int64_t n)
         SNK_WITH(held, 24, bool) {
             py::store(this, this->total, py::stored<Int>(this, py::load(this->total) + n));
             note(n);  SNK_CHECK_GC(26);
-        } SNK_END_WITH
+        } SNK_END_WITH  SNK_GC();
     }
             SNK_PASS();
 }
@@ -76,7 +76,7 @@ void Account::note(std::int64_t n)
         auto held = py::load(this->lock);  SNK_KEEP(held);
         SNK_WITH(held, 29, bool) {
             py::load(this->log).add_or(n, 0, 1);  SNK_GC();
-        } SNK_END_WITH
+        } SNK_END_WITH  SNK_GC();
     }
             SNK_PASS();
 }
@@ -108,7 +108,7 @@ void Channel::put(Node* node)
             }
             py::load(this->items).append(node);
             py::load(this->changed)->notify_all();  SNK_CHECK_GC(45);
-        } SNK_END_WITH
+        } SNK_END_WITH  SNK_GC();
     }
             SNK_PASS();
 }
@@ -131,8 +131,8 @@ Node* Channel::take()
             }
             Node* node = py::load(this->items).pop(0);  SNK_KEEP(node); SNK_CHECK_GC(53);
             py::load(this->changed)->notify_all();  SNK_CHECK(54);
-            result = node;  SNK_KEEP(result);
-        } SNK_END_WITH
+            result = node;  SNK_KEEP(result); SNK_DROP(node);
+        } SNK_END_WITH  SNK_GC();
     }
             SNK_PASS();
     return result;
@@ -148,7 +148,7 @@ void Channel::close()
         SNK_WITH(held, 58, bool) {
             py::store(this->closed, true);
             py::load(this->changed)->notify_all();  SNK_CHECK_GC(60);
-        } SNK_END_WITH
+        } SNK_END_WITH  SNK_GC();
     }
             SNK_PASS();
 }

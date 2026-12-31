@@ -1697,7 +1697,9 @@ let range_makes (s : stmt) =
   match s.s, !cur_ranges with
   | ForRange (_, a, b, step, _), Some r when !Syntax.Int_mode.bigint ->
     let small x = Ranges.in_small (Ranges.of_expr (Lazy.force r) x) in
-    not (small a && (small b || Int64.abs step < 0x1_0000_0000L))
+    (* (a loop does not count from there to the end of the small ints: not where the program's calls say that it begins beside it) *)
+    let far x = !whole = None || Ranges.within (Syntax.Bigint.neg (Syntax.Bigint.pow2 61)) (Syntax.Bigint.pow2 61) (Ranges.of_expr (Lazy.force r) x) in
+    not (small a && (small b || (Int64.abs step < 0x1_0000_0000L && far a)))
   | _ -> false
 
 (* The type parameters in scope where a body is looked at. *)

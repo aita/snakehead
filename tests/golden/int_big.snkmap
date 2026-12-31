@@ -226,27 +226,27 @@ f 799 816 141 walk_down
 f 820 836 149 leap
 839 157 def first_past(a: int, b: int, limit: int) -> int:
 846 159 for i in range(a, b):
-856 160 if i > limit:
-857 161 return i
-864 160 if i > limit:
-865 161 return i
-870 162 return -1
-f 840 871 157 first_past
-874 165 def edges() -> None:
-878 166 keep: list[int] = []
-882 167 print(walk(2**62 - 3, 2**62 + 3, keep), keep)
-886 168 keep.clear()
-888 169 print(walk(2**63 - 2, 2**63 + 2, keep), keep)
-893 170 keep.clear()
-896 171 print(walk(2**80, 2**80 + 2, keep), keep, walk(5, -(2**70), keep), walk(2**70, 3, keep))
-918 172 keep.clear()
-920 173 print(walk_down(-(2**62) + 4, -(2**62) - 6, keep), keep)
-923 174 keep.clear()
-925 175 print(walk_down(3, 2**70, keep), walk_down(2**70, 2**70 - 7, keep), keep)
-940 176 print(leap(0, 2**64), leap(-(2**63), 1))
-949 177 print(first_past(2**62 - 2, 2**90, 2**62 + 1))
-f 875 955 165 edges
-958 7 import math
-f 959 963 1 <module>
-981 101 def main() -> None:
-986 181 main()
+857 160 if i > limit:
+858 161 return i
+866 160 if i > limit:
+867 161 return i
+872 162 return -1
+f 840 873 157 first_past
+876 165 def edges() -> None:
+880 166 keep: list[int] = []
+884 167 print(walk(2**62 - 3, 2**62 + 3, keep), keep)
+888 168 keep.clear()
+890 169 print(walk(2**63 - 2, 2**63 + 2, keep), keep)
+895 170 keep.clear()
+898 171 print(walk(2**80, 2**80 + 2, keep), keep, walk(5, -(2**70), keep), walk(2**70, 3, keep))
+920 172 keep.clear()
+922 173 print(walk_down(-(2**62) + 4, -(2**62) - 6, keep), keep)
+925 174 keep.clear()
+927 175 print(walk_down(3, 2**70, keep), walk_down(2**70, 2**70 - 7, keep), keep)
+942 176 print(leap(0, 2**64), leap(-(2**63), 1))
+951 177 print(first_past(2**62 - 2, 2**90, 2**62 + 1))
+f 877 957 165 edges
+960 7 import math
+f 961 965 1 <module>
+983 101 def main() -> None:
+988 181 main()

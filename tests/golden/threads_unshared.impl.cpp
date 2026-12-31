@@ -153,13 +153,13 @@ void Bound::init_(std::int64_t n)
 // L80: def go(self) -> None:
 void Bound::go()
 {
-    SNK_DEF("go", 80, void);
+    SNK_DEF("go", 80, void);  SNK_ROOTS(this, (py::shadow::ErasedWide) held);
 
     {
-        auto held = py::load_global(threads_unshared::lock);
+        auto held = py::load_global(threads_unshared::lock);  SNK_KEEP(held);
         SNK_WITH(held, 81, bool) {
             py::store(this->n, py::counted(py::load(this->n), 1, "Bound.n"));
-        } SNK_END_WITH
+        } SNK_END_WITH  SNK_GC();
     }
             SNK_PASS();
 }
@@ -176,15 +176,15 @@ void Runs::init_(RunsArgument* arg)
 // L124: def run(self) -> None:
 void Runs::run()
 {
-    SNK_DEF("run", 124, void);
+    SNK_DEF("run", 124, void);  SNK_ROOTS(this, (py::shadow::ErasedWide) held);
 
     {
-        auto held = py::load_global(threads_unshared::lock);
+        auto held = py::load_global(threads_unshared::lock);  SNK_KEEP(held);
         SNK_WITH(held, 125, bool) {
             // L126: self.arg.n += 1
             RunsArgument* target_1 = py::load(this->arg);
             py::store(target_1->n, py::counted(py::load(target_1->n), 1, "RunsArgument.n"));
-        } SNK_END_WITH
+        } SNK_END_WITH  SNK_GC();
     }
             SNK_PASS();
 }
@@ -292,13 +292,13 @@ Int lambda_closure_0::operator()()
 
 void with_captured_closure_1::operator()()
 {
-    SNK_DEF("with_captured", 190, void);
+    SNK_DEF("with_captured", 190, void);  SNK_ROOTS((py::shadow::ErasedWide) held);
 
     {
-        auto held = py::load_global(threads_unshared::lock);
+        auto held = py::load_global(threads_unshared::lock);  SNK_KEEP(held);
         SNK_WITH(held, 191, bool) {
             py::store(c->n, py::counted(py::load(c->n), 1, "Captured.n"));
-        } SNK_END_WITH
+        } SNK_END_WITH  SNK_GC();
     }
             SNK_PASS();
 }

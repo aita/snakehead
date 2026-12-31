@@ -51,9 +51,9 @@ void Base::wait() {}
 // L84: def wait(self) -> None:
 SNK_SMALL void Above::wait()
 {
-    SNK_DEF("wait", 84, void);
+    SNK_DEF("wait", 84, void);  SNK_ROOTS(this);
 
-    Waits::wait();  SNK_CHECK(85);
+    Waits::wait();  SNK_CHECK_GC(85);
 }
 
 // L44: def wait(self) -> None:
@@ -61,7 +61,7 @@ void Waits::wait()
 {
     SNK_DEF("wait", 44, void);
 
-    py::load_global(threads_roots::GATE)->acquire(true, -1.0);  SNK_CHECK(45);
+    py::load_global(threads_roots::GATE)->acquire(true, -1.0);  SNK_CHECK_GC(45);
     py::load_global(threads_roots::GATE)->release();  SNK_CHECK(46);
 }
 
@@ -76,7 +76,7 @@ void Spins::wait()
 {
     SNK_DEF("wait", 53, void);
 
-    double t = 0.0;
+    double t = 0.0;  SNK_ROOTS(this);
     while (py::load_global(threads_roots::GATE)->locked()) {  SNK_POLL(55);
         t += 0.5;
     }
@@ -88,7 +88,7 @@ bool Spins::done()
 {
     SNK_DEF("done", 60, bool);
 
-    py::load_own_global(threads_roots::AGAIN)->acquire(true, -1.0);  SNK_CHECK(61);
+    py::load_own_global(threads_roots::AGAIN)->acquire(true, -1.0);  SNK_CHECK_GC(61);
     py::load_own_global(threads_roots::AGAIN)->release();  SNK_CHECK(62);
     py::load_global(threads_roots::GATE)->acquire(true, -1.0);  SNK_CHECK(63);
     py::load_global(threads_roots::GATE)->release();  SNK_CHECK(64);
@@ -98,9 +98,9 @@ bool Spins::done()
 // L67: def __getitem__(self, i: int) -> int:
 Int Spins::snk_u_ZuZugetitem_Zu(Int i)
 {
-    SNK_DEF("__getitem__", 67, Int);
+    SNK_DEF("__getitem__", 67, Int);  SNK_ROOTS(i);
 
-    py::load_global(threads_roots::GATE)->acquire(true, -1.0);  SNK_CHECK(68);
+    py::load_global(threads_roots::GATE)->acquire(true, -1.0);  SNK_CHECK_GC(68);
     py::load_global(threads_roots::GATE)->release();  SNK_CHECK(69);
     return i;
 }
@@ -110,7 +110,7 @@ bool Spins::snk_u_ZuZubool_Zu()
 {
     SNK_DEF("__bool__", 72, bool);
 
-    py::load_global(threads_roots::GATE)->acquire(true, -1.0);  SNK_CHECK(73);
+    py::load_global(threads_roots::GATE)->acquire(true, -1.0);  SNK_CHECK_GC(73);
     py::load_global(threads_roots::GATE)->release();  SNK_CHECK(74);
     return true;
 }
@@ -118,9 +118,9 @@ bool Spins::snk_u_ZuZubool_Zu()
 // L77: def __contains__(self, i: int) -> bool:
 bool Spins::snk_u_ZuZucontains_Zu(Int i)
 {
-    SNK_DEF("__contains__", 77, bool);
+    SNK_DEF("__contains__", 77, bool);  SNK_ROOTS(i);
 
-    py::load_global(threads_roots::GATE)->acquire(true, -1.0);  SNK_CHECK(78);
+    py::load_global(threads_roots::GATE)->acquire(true, -1.0);  SNK_CHECK_GC(78);
     py::load_global(threads_roots::GATE)->release();  SNK_CHECK(79);
     return i > 0;
 }
@@ -173,8 +173,8 @@ SNK_SMALL list<Node*> by_acquire()
     list<Node*> xs = py::load(py::load_own_global(threads_roots::BOX)->held);
     py::store(py::load_own_global(threads_roots::BOX)->held,
             py::stored<list<Node*>>(py::load_own_global(threads_roots::BOX),
-            py::load_own_global(threads_roots::EMPTY)));
-    py::load_global(threads_roots::GATE)->acquire(true, -1.0);  SNK_CHECK(96);
+            py::load_own_global(threads_roots::EMPTY)));  SNK_ROOTS(xs);
+    py::load_global(threads_roots::GATE)->acquire(true, -1.0);  SNK_CHECK_GC(96);
     py::load_global(threads_roots::GATE)->release();  SNK_CHECK(97);
     return xs;
 }
@@ -187,8 +187,8 @@ SNK_SMALL list<Node*> by_method(Base* b)
     list<Node*> xs = py::load(py::load_own_global(threads_roots::BOX)->held);
     py::store(py::load_own_global(threads_roots::BOX)->held,
             py::stored<list<Node*>>(py::load_own_global(threads_roots::BOX),
-            py::load_own_global(threads_roots::EMPTY)));
-    b->wait();  SNK_CHECK(104);
+            py::load_own_global(threads_roots::EMPTY)));  SNK_ROOTS(b, xs);
+    b->wait();  SNK_DROP(b); SNK_CHECK_GC(104);
     return xs;
 }
 
@@ -200,9 +200,9 @@ SNK_SMALL list<Node*> by_property(Spins* s)
     list<Node*> xs = py::load(py::load_own_global(threads_roots::BOX)->held);
     py::store(py::load_own_global(threads_roots::BOX)->held,
             py::stored<list<Node*>>(py::load_own_global(threads_roots::BOX),
-            py::load_own_global(threads_roots::EMPTY)));
+            py::load_own_global(threads_roots::EMPTY)));  SNK_ROOTS(s, xs);
     // L111: return xs if s.done else EMPTY
-    bool done_1 = s->done();  SNK_CHECK(111);
+    bool done_1 = s->done();  SNK_DROP(s); SNK_CHECK_GC(111);
     return done_1 ? xs : py::load_own_global(threads_roots::EMPTY);
 }
 
@@ -214,8 +214,8 @@ list<Node*> by_index(Spins* s)
     list<Node*> xs = py::load(py::load_own_global(threads_roots::BOX)->held);
     py::store(py::load_own_global(threads_roots::BOX)->held,
             py::stored<list<Node*>>(py::load_own_global(threads_roots::BOX),
-            py::load_own_global(threads_roots::EMPTY)));
-    Int n = s->snk_u_ZuZugetitem_Zu(3);  SNK_CHECK(117);
+            py::load_own_global(threads_roots::EMPTY)));  SNK_ROOTS(s, xs, (Int) n);
+    Int n = s->snk_u_ZuZugetitem_Zu(3);  SNK_KEEP(n); SNK_DROP(s); SNK_CHECK_GC(117);
     return n == 3 ? xs : py::load_own_global(threads_roots::EMPTY);
 }
 
@@ -227,9 +227,9 @@ SNK_SMALL list<Node*> by_truth(Spins* s)
     list<Node*> xs = py::load(py::load_own_global(threads_roots::BOX)->held);
     py::store(py::load_own_global(threads_roots::BOX)->held,
             py::stored<list<Node*>>(py::load_own_global(threads_roots::BOX),
-            py::load_own_global(threads_roots::EMPTY)));
+            py::load_own_global(threads_roots::EMPTY)));  SNK_ROOTS(s, xs);
     // L124: return xs if s else EMPTY
-    bool _bool_1 = s->snk_u_ZuZubool_Zu();  SNK_CHECK(124);
+    bool _bool_1 = s->snk_u_ZuZubool_Zu();  SNK_DROP(s); SNK_CHECK_GC(124);
     return _bool_1 ? xs : py::load_own_global(threads_roots::EMPTY);
 }
 
@@ -241,9 +241,9 @@ list<Node*> by_contains(Spins* s)
     list<Node*> xs = py::load(py::load_own_global(threads_roots::BOX)->held);
     py::store(py::load_own_global(threads_roots::BOX)->held,
             py::stored<list<Node*>>(py::load_own_global(threads_roots::BOX),
-            py::load_own_global(threads_roots::EMPTY)));
+            py::load_own_global(threads_roots::EMPTY)));  SNK_ROOTS(s, xs);
     // L130: return xs if 5 in s else EMPTY
-    bool _contains_1 = s->snk_u_ZuZucontains_Zu(5);  SNK_CHECK(130);
+    bool _contains_1 = s->snk_u_ZuZucontains_Zu(5);  SNK_DROP(s); SNK_CHECK_GC(130);
     return _contains_1 ? xs : py::load_own_global(threads_roots::EMPTY);
 }
 
@@ -255,8 +255,8 @@ SNK_SMALL list<Node*> by_join(::snk::threading::Thread* t)
     list<Node*> xs = py::load(py::load_own_global(threads_roots::BOX)->held);
     py::store(py::load_own_global(threads_roots::BOX)->held,
             py::stored<list<Node*>>(py::load_own_global(threads_roots::BOX),
-            py::load_own_global(threads_roots::EMPTY)));
-    t->join(Optional<double>{py::nothing});  SNK_CHECK(136);
+            py::load_own_global(threads_roots::EMPTY)));  SNK_ROOTS(t, xs);
+    t->join(Optional<double>{py::nothing});  SNK_DROP(t); SNK_CHECK_GC(136);
     return xs;
 }
 
@@ -269,10 +269,19 @@ list<Node*> by_with()
     py::store(py::load_own_global(threads_roots::BOX)->held,
             py::stored<list<Node*>>(py::load_own_global(threads_roots::BOX),
             py::load_own_global(threads_roots::EMPTY)));
-    SNK_WITH(py::load_global(threads_roots::GATE), 143, bool) {
-    } SNK_END_WITH  SNK_PASS();
-    SNK_WITH(py::load_own_global(threads_roots::AGAIN), 145, bool) {
-    } SNK_END_WITH  SNK_PASS();
+            SNK_ROOTS(xs, (py::shadow::ErasedWide) held, (py::shadow::ErasedWide) held_2);
+    {
+        auto held = py::load_global(threads_roots::GATE);  SNK_KEEP(held);
+        SNK_WITH(held, 143, bool) {
+        } SNK_END_WITH  SNK_GC();
+    }
+            SNK_PASS();
+    {
+        auto held_2 = py::load_own_global(threads_roots::AGAIN);  SNK_KEEP(held_2);
+        SNK_WITH(held_2, 145, bool) {
+        } SNK_END_WITH
+    }
+            SNK_PASS();
     return xs;
 }
 
@@ -331,7 +340,7 @@ void held_up(::snk::threading::Event* started, Int n)
         SNK_WITH(held, 164, bool) {
             started->set();  SNK_CHECK_GC(165);
             threads_roots::churn(n);  SNK_CHECK(166);
-        } SNK_END_WITH
+        } SNK_END_WITH  SNK_GC();
     }
             SNK_PASS();
 }

@@ -158,33 +158,33 @@ f 119 123 88 <lambda>
 259 99 total += whole(x)
 263 100 for p in pairs:
 265 101 total += whole(p[1])
-268 102 with LOCK:
-271 103 TOTAL.append(total)
-l 270 272
-274 102 with LOCK:
-f 128 275 62 slices
-278 106 def main() -> None:
-284 107 for i in range(SIZE):
-308 108 MIDDLE.append(fresh(i))
-322 109 for k in range(3):
-326 110 OWN.append([fresh(i) for i in range(SIZE)])
-354 111 PAIRS.append([(i * 7 % 50, fresh(i)) for i in range(50)])
-365 112 threads = [Thread(target=moves, args=(k,)) for k in range(3)]
-380 113 threads += [Thread(target=slices, args=(k,)) for k in range(3)]
-394 114 for t in threads:
-396 115 t.start()
-398 116 for t in threads:
-400 117 t.join()
-404 118 print(len(MIDDLE), sorted([whole(x) for x in MIDDLE]) == list(range(SIZE)))
-421 119 print(len(TOTAL), len(set(TOTAL)), TOTAL[0], [len(x) for x in OWN])
-f 279 437 106 main
-440 2 """A list that threads share, longer than the collector traces in one piece, changed while it is partway through
-446 15 SIZE = 600
-447 16 MIDDLE: list[Node] = []
-449 17 OWN: list[list[Node]] = []
-451 18 PAIRS: list[list[tuple[int, Node]]] = []
-454 19 TOTAL: list[int] = []
-456 20 LOCK = Lock()
-460 122 main()
-f 441 461 1 <module>
-465 2 """A list that threads share, longer than the collector traces in one piece, changed while it is partway through
+269 102 with LOCK:
+272 103 TOTAL.append(total)
+l 271 273
+275 102 with LOCK:
+f 128 276 62 slices
+279 106 def main() -> None:
+285 107 for i in range(SIZE):
+309 108 MIDDLE.append(fresh(i))
+323 109 for k in range(3):
+327 110 OWN.append([fresh(i) for i in range(SIZE)])
+355 111 PAIRS.append([(i * 7 % 50, fresh(i)) for i in range(50)])
+366 112 threads = [Thread(target=moves, args=(k,)) for k in range(3)]
+381 113 threads += [Thread(target=slices, args=(k,)) for k in range(3)]
+395 114 for t in threads:
+397 115 t.start()
+399 116 for t in threads:
+401 117 t.join()
+405 118 print(len(MIDDLE), sorted([whole(x) for x in MIDDLE]) == list(range(SIZE)))
+422 119 print(len(TOTAL), len(set(TOTAL)), TOTAL[0], [len(x) for x in OWN])
+f 280 438 106 main
+441 2 """A list that threads share, longer than the collector traces in one piece, changed while it is partway through
+447 15 SIZE = 600
+448 16 MIDDLE: list[Node] = []
+450 17 OWN: list[list[Node]] = []
+452 18 PAIRS: list[list[tuple[int, Node]]] = []
+455 19 TOTAL: list[int] = []
+457 20 LOCK = Lock()
+461 122 main()
+f 442 462 1 <module>
+466 2 """A list that threads share, longer than the collector traces in one piece, changed while it is partway through

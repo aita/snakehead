@@ -851,12 +851,14 @@ Int first_past(std::int64_t a, Int b, Int limit)
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
     if (i_cut_1) {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
+                SNK_GC_WITH(limit, i_range_1);
         Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_POLL(159);
+        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(limit, i_range_1, i_big_1); SNK_POLL(159);
             if (i_big_1 > limit) {
                 return i_big_1;
             }
         }
+                SNK_GC();
     } else {
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_POLL(159);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);

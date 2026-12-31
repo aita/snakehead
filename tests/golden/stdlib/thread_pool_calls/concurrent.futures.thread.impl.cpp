@@ -84,11 +84,15 @@ Int Pools_::number()
 {
     SNK_LIB_FRAME(Int);
 
-    Int result = 0;
-    SNK_WITH(py::load(this->lock), 177, bool) {
-        py::store(this, this->made, py::stored<Int>(this, py::load(this->made) + 1));
-        result = py::load(this->made) - 1;
-    } SNK_END_WITH  SNK_PASS();
+    Int result = 0;  SNK_ROOTS_IN(py::ctx(), this, result, (py::shadow::ErasedWide) held);
+    {
+        auto held = py::load(this->lock);  SNK_KEEP(held);
+        SNK_WITH(held, 177, bool) {
+            py::store(this, this->made, py::stored<Int>(this, py::load(this->made) + 1));
+            result = py::load(this->made) - 1;  SNK_KEEP(result);
+        } SNK_END_WITH
+    }
+            SNK_PASS();
     return result;
 }
 
@@ -105,7 +109,7 @@ void Pools_::opened(ThreadPoolExecutor* executor)
                 py::store(this->told, true);
                 py::threading::at_end(py::bind_method(this, &Pools_::end));  SNK_CHECK_GC(186);
             }
-        } SNK_END_WITH
+        } SNK_END_WITH  SNK_GC();
     }
             SNK_PASS();
 }
@@ -242,7 +246,7 @@ void ThreadPoolExecutor::_put(Work_* work)
                 thread->start();  SNK_CHECK(107);
                 py::load(this->_threads).append(thread);
             }
-        } SNK_END_WITH
+        } SNK_END_WITH  SNK_GC();
     }
             SNK_PASS();
 }

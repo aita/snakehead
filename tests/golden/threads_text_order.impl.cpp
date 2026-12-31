@@ -169,7 +169,7 @@ SNK_SMALL void go()
 {
     SNK_DEF("go", 80, void);
 
-    py::print(1);
+    py::print(1);  SNK_GC();
 }
 
 // threads_text_order.py's top, which the initialisation runs.

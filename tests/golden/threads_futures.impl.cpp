@@ -157,7 +157,7 @@ void submits(py::Executor* pool, Int k, ::snk::threading::Lock* lock, list<Int> 
 
     list<py::Future<list<str>>*> comp;
             SNK_ROOTS(pool, k, lock, out_, comp, (list<py::Future<list<str>>*>) fs,
-                    (Int) sum_of_comp, (py::Future<list<str>>*) f);
+                    (Int) sum_of_comp, (py::Future<list<str>>*) f, (Int) total);
     for (std::int64_t i = 0; i < 20; i++) {  SNK_GC();
         // L54: [pool.submit(job, k + i) for i in range(20)]
         py::Future<list<str>>* tmp_1 = py::submit_job(pool,
@@ -173,10 +173,11 @@ void submits(py::Executor* pool, Int k, ::snk::threading::Lock* lock, list<Int> 
         list<str> tmp_2 = f->result();  SNK_CHECK(55);
         sum_of_comp += py::len(tmp_2);  SNK_KEEP(sum_of_comp);
     }
-    Int total = sum_of_comp;
+            SNK_DROP(fs);
+    Int total = sum_of_comp;  SNK_KEEP(total);
     SNK_WITH(lock, 56, bool) {
         out_.append(total);
-    } SNK_END_WITH  SNK_PASS();
+    } SNK_END_WITH  SNK_DROP(out_); SNK_PASS(); SNK_GC();
 }
 
 // L60: def churn(out: list[int]) -> None:

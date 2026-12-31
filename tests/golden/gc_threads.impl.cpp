@@ -60,7 +60,7 @@ void work()
             py::load_global(gc_threads::seen).append(::snk::gc::isenabled());
             py::load_global(gc_threads::seen).append(
                     ::snk::_snakehead_heap::heap_info().collections == before);
-        } SNK_END_WITH
+        } SNK_END_WITH  SNK_GC();
     }
             SNK_PASS();
 }
