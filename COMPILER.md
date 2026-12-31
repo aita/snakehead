@@ -128,6 +128,7 @@ experiment (made to measure, not a part of a release); dropped.
 | MIR, step 4: guards, as calls of the general form | experiment | [docs/design/mir-step4.md](docs/design/mir-step4.md) |
 | MIR: `Any` with guards, a trial | experiment | [docs/design/mir-any.md](docs/design/mir-any.md) |
 | MIR to x86-64, a small trial | experiment | [docs/design/mir-x64.md](docs/design/mir-x64.md) |
+| MIR's native back end made easier to write: tables of a processor, rows of instructions, checks, allocators that can be exchanged | proposed | [docs/design/backend-structure.md](docs/design/backend-structure.md) |
 | MIR's routes: ahead of time beside C++, and a VM and a JIT in Snakehead | direction decided, details proposed | [docs/design/mir-routes.md](docs/design/mir-routes.md) |
 | MIR for a JIT: held in numbers, compiling 15 to 54 times as fast | experiment | [docs/design/mir-fast.md](docs/design/mir-fast.md) |
 | MIR's JIT in the VM, a trial | experiment | [docs/design/mir-vm.md](docs/design/mir-vm.md), [calls](docs/design/mir-calls.md), [functions](docs/design/mir-functions.md), [benchmarks](docs/design/mir-bench.md) |
