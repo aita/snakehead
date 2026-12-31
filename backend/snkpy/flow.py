@@ -213,7 +213,8 @@ class Flow(Code):
         x, y = self.held_as(a), self.held_as(b)
         if x == 1 and y in [1, 3] or y == 1 and x == 3:
             return REFERENCE
-        return T_ANY if x == 2 and y in [2, 3] or y == 2 and x == 3 else CLASH
+        # (an object's word is what an Any of it is)
+        return T_ANY if x == 2 and y in [1, 2, 3] or y == 2 and x in [1, 3] else CLASH
 
     def held_as(self, t: list[int]) -> int:
         """1: an object's address, or 0; 2: an Any's word; 3: None, which is 0 as either; 0: another."""

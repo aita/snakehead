@@ -308,6 +308,29 @@ def nothing(n: int, xs: list[float]) -> None:
         nothing(n - 2, xs)
 
 
+class Counter:
+    def __init__(self) -> None:
+        self.n = 0
+
+    def next(self, k: int) -> int | str | float:
+        self.n += 1
+        if k < 0:
+            return self.next(k + 1)
+        return "s" if k == 77 else 1.5 if k == 78 else k
+
+
+def counted(c: Counter, n: int, at: int) -> int:
+    # (what a call gives is another kind of thing now and then: the call is not made again)
+    t = 0
+    for i in range(n):
+        x = c.next(77 if i == at else 78 if i == at + 3 else i % 50)
+        if isinstance(x, int):
+            t += x
+        if c.next(-2 if i % 7 else 78) == 0:
+            t += 1
+    return t
+
+
 def deep(n: int) -> int:
     global deepest
     deepest = n
@@ -329,6 +352,8 @@ def main() -> None:
         xs = [0.5, 1.5, 2.5]
         nothing(9 + k, xs)
         print(xs)
+        c = Counter()
+        print(counted(c, 60, 10 + 9 * k), c.n)
         for d in (5, 30):
             try:
                 print(divides(d, 30))

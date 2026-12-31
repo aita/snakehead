@@ -91,6 +91,7 @@ class Way:
         self.raises = False  # an exception is on its way
         self.asks = False  # ... for which it might be enough to know what was recorded
         self.status = -1  # it leaves from a call at `pc`, whose function was left: what that said
+        self.last = pc  # what the VM is told of where it was left
         self.absent = -1  # it leaves before a call of this function (its record's address), which has no unit
 
 
@@ -850,9 +851,19 @@ class Unit(Front):
         if result == K_NONE:
             self.env[a] = -1
         elif result == K_ANY:
+            self.behind(pc, a, out)
             self.env[a] = self.recorded_as(pc, out, self.regs_after[a])
         else:
             self.env[a] = out
+
+    def behind(self, pc: int, a: int, out: int) -> None:
+        """From here on a guard of this instruction leaves behind it, with an Any as its result: what it did is not done twice."""
+        way = self.leaves(self.at[pc], self.regs, True)
+        way.env[a], way.kinds[a] = out, K_ANY
+        for r in range(a + 1, len(way.env)):
+            way.env[r], way.kinds[r] = -1, UNSET
+        way.last = pc
+        self.failed = way
 
     def leaves_absent(self, pc: int, unit: int, function: int) -> None:
         """Leaves before a call, if the function has no unit."""
@@ -1266,7 +1277,7 @@ class Unit(Front):
                 left = self.core("add", [self.core("load word", [at]), m.number(T_I64, -1)])
                 self.core("store word in vm", [m.number(T_I64, -1) if w.asks and self.recorded else left, at])
                 # (the VM asks: another code for this loop is of no use where an instruction is not taken)
-                self.core("store word in vm", [m.number(T_I64, -1 - w.pc if w.asks else w.pc), self.place(LAST)])
+                self.core("store word in vm", [m.number(T_I64, -1 - w.last if w.asks else w.last), self.place(LAST)])
             k = 0
             lost = self.lose
             # (a call that was left: what is read behind it)
@@ -1353,6 +1364,8 @@ class Unit(Front):
             raise Refused("a register that holds nothing")
         if t == K_OBJECT or self.k.mir[t] == self.k.ref or t == K_ANY:
             self.core("store word in vm", [x, at])
+        elif to == K_CLASH:
+            raise Refused("a number in a register that may hold an Any there")
         elif to == K_ANY:
             self.core("store word in vm", [self.convert(x, t, to), at])
         elif to != UNSET and to != K_CLASH and self.k.mir[to] != self.k.mir[t]:
