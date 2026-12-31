@@ -17,8 +17,8 @@ import snakehead;
 namespace snk::index_proofs_broken {
 
 namespace py = snakehead;
-using py::BaseException, py::Generator, py::IndexError, py::Int, py::Iterator, py::dict, py::fn,
-        py::list, py::set, py::str;
+using py::BaseException, py::Generator, py::IndexError, py::Int, py::Iterator, py::StopIteration,
+        py::dict, py::fn, py::list, py::set, py::str;
 
 constexpr const char* snk_file_ = "index_proofs_broken.py";
 
@@ -180,8 +180,8 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
                     (py::RangeLoop<true>) j_range_1, (Int) j_big_1,
                     (py::RangeLoop<true>) i_range_14, (Int) i_from_17, (Int) i_to_17, (Int) i_by_1,
                     (Int) tmp_9, (str) _str_2, (str) _format_2, (list<Int>) comp, (Int) a,
-                    (Int) counted178_20, (Int) sum_of_comp_2, (Int) elt,
-                    (Iterator<Int>*) generator_1);
+                    (Int) counted178_20, (Int) sum_of_comp_2, (fn<Int(Int)>) made1_elt,
+                    (list<Int>) from2_elt, (Int) now1_elt, (Int) asked1_elt);
     if (k == 100) {
         dict<Popper*, Int> tmp_1 = dict<Popper*, Int>{{p, 1}};  SNK_CHECK(57);
         value_1 = tmp_1;
@@ -676,14 +676,23 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
                 t += item_29;  SNK_KEEP(t);
                 // L188: t += sum(map(f, [1]))
                 Int sum_of_comp_2 = 0;  SNK_KEEP(sum_of_comp_2);
-                Int elt;  SNK_KEEP(elt);
-                Iterator<Int>* tmp_14 = py::map_iter(f, py::iter_list(list<Int>{1}));
-                        SNK_CHECK(188);
-                Iterator<Int>* generator_1 = tmp_14;  SNK_KEEP(generator_1);
-                while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(188);
+                fn<Int(Int)> made1_elt = f;  SNK_KEEP(made1_elt);
+                list<Int> from2_elt{1};  SNK_KEEP(from2_elt);
+                for (Int now1_elt : from2_elt) {  SNK_KEEP(now1_elt); SNK_GC();
+                    bool breaking = false;  SNK_POLL(188);
+                    Int asked1_elt;  SNK_KEEP(asked1_elt);
+                    SNK_TRY {
+                        Int result_4 = made1_elt(now1_elt);  SNK_CHECK(188);
+                        asked1_elt = result_4;  SNK_KEEP(asked1_elt);
+                    } SNK_EXCEPT(StopIteration) {
+                        breaking = true;
+                    } SNK_END_TRY
+                    if (breaking)
+                        break;
+                    Int elt = asked1_elt;
                     sum_of_comp_2 = py::own::add<1>(sum_of_comp_2, elt);  SNK_KEEP(sum_of_comp_2);
                 }
-                        SNK_KEEP(elt); SNK_DROP(generator_1); SNK_CHECK(188);
+                        SNK_DROP(from2_elt, made1_elt);
                 t += sum_of_comp_2;  SNK_KEEP(t);
             }
         }
@@ -697,8 +706,8 @@ Int by(Int k, list<Int> xs, Popper* p, fn<Int(Int)> f)
                 SNK_REQUIRE(xs.item(i, item_30), 191);
                 t += item_30;  SNK_KEEP(t);
                 // L192: t += [f][0](1)
-                Int result_4 = list<fn<Int(Int)>>{f}.unchecked(0)(Int(1));  SNK_CHECK(192);
-                t += result_4;  SNK_KEEP(t);
+                Int result_5 = list<fn<Int(Int)>>{f}.unchecked(0)(Int(1));  SNK_CHECK(192);
+                t += result_5;  SNK_KEEP(t);
             }
         }
     }

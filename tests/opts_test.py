@@ -82,7 +82,7 @@ def main() -> int:
         ]:
             expect("switches", got == want, f"want {want!r}, got {got!r}")
         for got in (ran(plain, "--no-opt=fuze"), ran(plain, no_opt="fuze"), ran('build(opt=["fuze"])\n')):
-            expect("an unknown name", 'there is no rewrite "fuze" (inline, simplify, literals, fuse' in got, got)
+            expect("an unknown name", 'there is no rewrite "fuze" (inline, simplify, literals, spread, fuse' in got, got)
 
         claim = d / "claim.py"
         claim.write_text(CLAIM, encoding="utf-8")

@@ -21,7 +21,7 @@ import itertools;
 namespace snk::std_islice_stop_min {
 
 namespace py = snakehead;
-using py::Int, py::Iterator, py::Optional, py::ValueError, py::list, py::tuple_of;
+using py::Int, py::Optional, py::ValueError, py::list, py::tuple_of;
 
 constexpr const char* snk_file_ = "std_islice_stop_min.py";
 
@@ -30,25 +30,23 @@ void main()
 {
     SNK_DEF("main", 7, void);
 
-    list<Int> xs{1, 2, 3};
-            SNK_ROOTS(xs, (Int) x, (Iterator<Int>*) islice_1, (Iterator<Int>*) generator_1);
+    list<Int> xs{1, 2, 3};  SNK_ROOTS(xs, (list<Int>) from1_x);
     std::int64_t stop = (-std::int64_t{9223372036854775807} - 1);  SNK_GC();
     SNK_TRY {
-        Int x;  SNK_KEEP(x);
-        // L11: for x in islice(xs, 0, stop):
-        //          print(x)
-        Iterator<Int>* islice_1 = ::snk::itertools::islice<Int>(py::iter_list(xs),
-                tuple_of<Optional<Int>>{Optional<Int>{py::some, 0}, Optional<Int>{py::some, stop}});
-                SNK_KEEP(islice_1); SNK_CHECK_GC(11);
-        Iterator<Int>* generator_1 = islice_1;  SNK_KEEP(generator_1); SNK_DROP(islice_1);
-        SNK_TRY {
-            while (generator_1->next(x)) {  SNK_KEEP(x); SNK_GC_POLL(11);
-                py::print(x);  SNK_CHECK(12);
+        list<Int> from1_x = xs;  SNK_KEEP(from1_x);
+        std::int64_t stop1_x = stop;
+        if (!(0 <= stop1_x && stop1_x <= std::int64_t{9223372036854775807})) {
+            ::snk::itertools::islice<Int>(py::iter_list(list<Int>()),
+                    tuple_of<Optional<Int>>{Optional<Int>{py::some, 0},
+                    Optional<Int>{py::some, stop1_x}});  SNK_CHECK_GC(11);
+        }
+        for (std::int64_t k1_x = 0; k1_x < stop1_x; k1_x++) {  SNK_GC_POLL(11);
+            if (py::small(k1_x) >= py::len(from1_x)) {
+                break;
             }
-                    SNK_KEEP(x);
-        } SNK_FINALLY {
-            py::close_generator(generator_1);  SNK_GC();
-        } SNK_END_GUARD  SNK_CHECK(11);
+            Int x = from1_x.unchecked(k1_x);
+            py::print(x);  SNK_CHECK(12);
+        }
     } SNK_EXCEPT(ValueError, e) {
         py::print("ValueError", py::text_of_exception(e));  SNK_CHECK_GC(14);
     } SNK_END_TRY

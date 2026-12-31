@@ -180,9 +180,10 @@ void turned(Int n)
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
                 std::variant<Int, str> x = py::load_global(threads_dynamic_pop::ITEMS).pop(
-                        Int(i) % 50);  SNK_KEEP(x); SNK_CHECK(28);
+                        py::small(py::mod64(i, 50)));  SNK_KEEP(x); SNK_CHECK(28);
                 py::load_global(threads_dynamic_pop::ITEMS).reverse();
-                py::load_global(threads_dynamic_pop::ITEMS).insert(Int(i) % 40, x);  SNK_DROP(x);
+                py::load_global(threads_dynamic_pop::ITEMS).insert(py::small(py::mod64(i, 40)), x);
+                        SNK_DROP(x);
             }
         }
     }

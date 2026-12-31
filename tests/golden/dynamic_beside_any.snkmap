@@ -1412,64 +1412,64 @@ f 554 568 106 <lambda>
 576 97 def loops(a, b):
 580 98 total = 0
 581 99 for i, (x, y) in enumerate(zip(a, b)):
-601 100 total += i * x * y
-604 101 for x in Countdown(4):
-608 102 total += x
-611 103 add = lambda n: n + 1
-612 104 a[1:2] = [7, 8]
-614 105 v = 10
-615 106 f = lambda: sum(v for e in [a, b] for v in e)
-617 107 return total + apply(add, 3) + apply(lambda n: n * 2, 4) + f() + v
-f 577 623 97 loops
-626 120 def hashes():
-630 121 for h in [Base(), NoHash()]:
-633 122 try:
-635 123 print(hash(h))
-l 634 637
-639 125 print(e)
-l 638 641
-f 627 644 120 hashes
-646 130 kept = [sorted(xs), 1.5, lambda n: n - 1]
-f 647 653 130 <lambda>
-f 656 662 130 <lambda>
-666 128 def given(xs):
-675 130 kept = [sorted(xs), 1.5, lambda n: n - 1]
-g 683
-684 130 kept = [sorted(xs), 1.5, lambda n: n - 1]
-686 131 kept[0].append(9)
-688 132 print(kept[0], kept[2](5))
-692 133 d = {(1, 2): [(3, "x")]}
-696 134 print(d, d == {(1, 2): [(3, "x")]}, d.get((1, 2)))
-f 667 702 128 given
-705 0 
-719 5 import heapq
-720 6 import random
-721 0 
-739 17 class Colour(Enum):
-745 18 RED = 1
-757 19 BLUE = 2
-772 25 class Mixed(Enum):
-778 26 ONE = 1
-790 27 TWO = "two"
-808 30 class Pair(Enum):
-813 31 A = (1, 2)
-830 137 random.seed(1)
-831 138 colours()
-832 139 ordered()
-834 140 print(loops([1, 2, 3], [4, 5, 6]))
-837 141 hashes()
-838 142 given([3, 1, 2])
-840 143 print(random.choice([5]), random.choice(range(7, 8)), noise())
-f 706 854 1 <module>
-858 0 
-g 1006
-g 1077
-g 1114
-g 1118
-g 1121
-g 1143
-g 1147
-g 1168
-g 1172
-g 1188
-g 1202
+609 100 total += i * x * y
+612 101 for x in Countdown(4):
+616 102 total += x
+619 103 add = lambda n: n + 1
+620 104 a[1:2] = [7, 8]
+622 105 v = 10
+623 106 f = lambda: sum(v for e in [a, b] for v in e)
+625 107 return total + apply(add, 3) + apply(lambda n: n * 2, 4) + f() + v
+f 577 631 97 loops
+634 120 def hashes():
+638 121 for h in [Base(), NoHash()]:
+641 122 try:
+643 123 print(hash(h))
+l 642 645
+647 125 print(e)
+l 646 649
+f 635 652 120 hashes
+654 130 kept = [sorted(xs), 1.5, lambda n: n - 1]
+f 655 661 130 <lambda>
+f 664 670 130 <lambda>
+674 128 def given(xs):
+683 130 kept = [sorted(xs), 1.5, lambda n: n - 1]
+g 691
+692 130 kept = [sorted(xs), 1.5, lambda n: n - 1]
+694 131 kept[0].append(9)
+696 132 print(kept[0], kept[2](5))
+700 133 d = {(1, 2): [(3, "x")]}
+704 134 print(d, d == {(1, 2): [(3, "x")]}, d.get((1, 2)))
+f 675 710 128 given
+713 0 
+727 5 import heapq
+728 6 import random
+729 0 
+747 17 class Colour(Enum):
+753 18 RED = 1
+765 19 BLUE = 2
+780 25 class Mixed(Enum):
+786 26 ONE = 1
+798 27 TWO = "two"
+816 30 class Pair(Enum):
+821 31 A = (1, 2)
+838 137 random.seed(1)
+839 138 colours()
+840 139 ordered()
+842 140 print(loops([1, 2, 3], [4, 5, 6]))
+845 141 hashes()
+846 142 given([3, 1, 2])
+848 143 print(random.choice([5]), random.choice(range(7, 8)), noise())
+f 714 862 1 <module>
+866 0 
+g 1014
+g 1085
+g 1122
+g 1126
+g 1129
+g 1151
+g 1155
+g 1176
+g 1180
+g 1196
+g 1210

@@ -6,8 +6,8 @@ def heappop[T](heap: list[T]) -> T: may raise IndexError, TypeError, KeyError; m
 def heapreplace[T](heap: list[T], item: T) -> T: may raise IndexError, TypeError; may allocate; escapes item
 def heappushpop[T](heap: list[T], item: T) -> T: may raise IndexError, TypeError; may allocate; escapes item
 def heapify[T](heap: list[T]) -> None: may raise IndexError, TypeError; may allocate
-def nsmallest[T](n: int, iterable: Iterator[T]) -> list[T]: may raise RecursionError, ValueError, TypeError, IndexError; may allocate; escapes n
-def nlargest[T](n: int, iterable: Iterator[T]) -> list[T]: may raise RecursionError, ValueError, TypeError, IndexError; may allocate; escapes n
+def nsmallest[T](n: int, iterable: Iterator[T]) -> list[T]: may raise ValueError, TypeError, IndexError; may allocate; escapes n
+def nlargest[T](n: int, iterable: Iterator[T]) -> list[T]: may raise ValueError, TypeError, IndexError; may allocate; escapes n
 def _sorted_entries[T](h: list[int], values: list[T], orders: list[int], reverse: bool) -> list[T]: may raise IndexError, ValueError, TypeError; may allocate; escapes values, orders, reverse
 def heappush_max[T](heap: list[T], item: T) -> None: may raise TypeError, IndexError; may allocate; escapes item
 def heappop_max[T](heap: list[T]) -> T: may raise IndexError, TypeError, KeyError; may allocate

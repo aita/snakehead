@@ -69,7 +69,7 @@ void add(Int n, Int k)
                 double item_2{};
                 SNK_REQUIRE(py::load_global(threads_array::floats).item(k, item_2), 13);
                 SNK_REQUIRE(py::load_global(threads_array::floats).put(k, item_2 + 1.0), 13);
-                if (Int(i) % 10 == 9) {
+                if (py::small(py::mod64(i, 10)) == 9) {
                     py::array_extend(py::load_global(threads_array::shared), list<Int>{k} * 3);
                             SNK_CHECK(15);
                     // L16: shared.extend(array("I", [k]))

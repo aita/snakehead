@@ -60,10 +60,10 @@ def _deque_items[T](d: "deque[T]", state: int) -> Iterator[T]:
 def _deque_items_reversed[T](d: "deque[T]", state: int) -> Iterator[T]:
     i = len(d)
     while True:
+        if i == 0:   # (looked at before the state, unlike _deque_items, as CPython's does)
+            return
         if d._state != state:
             raise RuntimeError("deque mutated during iteration")
-        if i == 0:
-            return
         i -= 1
         yield d[i]
 

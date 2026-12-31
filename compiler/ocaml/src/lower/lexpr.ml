@@ -2046,6 +2046,13 @@ and lexpr_shape_ fx sx ?(text = false) ?(raw = false) (e : expr) : C.stmt list *
           let mask = (if Eager.owned a && ka = KInt then 1 else 0) lor (if Eager.owned b && kb = KInt then 2 else 0) in
           let f = if op = Syntax.Ast.FloorDiv then "floordiv" else "mod" in
           (pre, C.Call (C.Id (Printf.sprintf "snakehead::own::%s<%d>" f mask), [ as_int ia ika; as_int ib ikb ]), KInt)
+        | Syntax.Ast.(FloorDiv | Mod) when !Syntax.Int_mode.bigint && ika = KRaw && positive_constant b && ikb <> KInt ->
+          (* a machine integer, such as a loop's counter, whose range is not known, by a constant above 0: neither can
+             leave 64 bits, and what is left of a small divisor is small *)
+          let small = match Semantic.Check.const_value b with Some v -> small_int v | None -> false in
+          let call f = C.Call (C.Id ("snakehead::" ^ f), [ ia; to64 ib ikb ]) in
+          if op = FloorDiv then (pre, C.Call (C.Id "snakehead::Int", [ call "floordiv64" ]), KInt)
+          else (pre, C.Call (C.Id (if small then "snakehead::small" else "snakehead::Int"), [ call "mod64" ]), KInt)
         | Syntax.Ast.FloorDiv ->
           (* Int operands: raw ones would pick the double overload *)
           (pre, C.Call (C.Id "snakehead::floordiv", [ as_int ia ika; as_int ib ikb ]), KInt)

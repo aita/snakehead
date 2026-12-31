@@ -159,7 +159,7 @@ void reads(list<Item*> xs, Int rounds, ::snk::threading::Lock* lock, list<Int> o
                     }
                 }
                 // L32: made.append("m" * (i % 50))
-                str value_4 = str("m") * (Int(i) % 50);  SNK_CHECK(32);
+                str value_4 = str("m") * py::small(py::mod64(i, 50));  SNK_CHECK(32);
                 made.append(value_4, py::Asked{made_own_1});
             }
         }

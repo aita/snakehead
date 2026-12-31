@@ -300,7 +300,7 @@ void renew(Data* d, Int rounds)
                         }
                     }
                 }
-                std::int64_t at = (Int(r) % 7).value();
+                std::int64_t at = py::mod64(r, 7);
                 for (std::int64_t k = 0; k < 12; ) {  SNK_GC_POLL(70);
                     const std::int64_t k_end_1 = py::range_block_end(k, 12, 1);
                     for (; k < k_end_1; k++) {  SNK_GC();

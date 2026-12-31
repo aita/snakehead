@@ -779,29 +779,33 @@ Int tables(dict<Int, Int> d, dict<str, Int> names, dict<Int, Cell*> cells, list<
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(176);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
-                d.set(Int(i) % 50, d.get(Int(i) % 50, 0, py::Asked{d_own_1}) + i,
+                d.set(py::small(py::mod64(i, 50)),
+                        d.get(py::small(py::mod64(i, 50)), 0, py::Asked{d_own_1}) + i,
                         py::Asked{d_own_1});
-                SNK_REQUIRE(d.update(Int(i) % 50, py::aug_add{}, 1, py::Asked{d_own_1}), 178);
-                names.set(py::to_str(Int(i) % 7),
-                        names.get(py::to_str(Int(i) % 7), 0, py::Asked{names_own_1}) + 1,
-                        py::Asked{names_own_1});
-                if (d.contains(Int(i) % 60, py::Asked{d_own_1})) {
+                SNK_REQUIRE(d.update(py::small(py::mod64(i, 50)), py::aug_add{}, 1,
+                        py::Asked{d_own_1}), 178);
+                names.set(py::to_str(py::small(py::mod64(i, 7))),
+                        names.get(py::to_str(py::small(py::mod64(i, 7))), 0,
+                        py::Asked{names_own_1}) + 1, py::Asked{names_own_1});
+                if (d.contains(py::small(py::mod64(i, 60)), py::Asked{d_own_1})) {
                     // L181: t += d[i % 60] % 5
                     Int item_5{};
-                    SNK_REQUIRE(d.item_asked(py::Asked{d_own_1}, Int(i) % 60, item_5), 181);
+                    SNK_REQUIRE(d.item_asked(py::Asked{d_own_1}, py::small(py::mod64(i, 60)),
+                            item_5), 181);
                     t = py::own::add<3>(t, item_5 % 5);  SNK_KEEP(t);
                 }
-                if (!d.contains(Int(i) % 60, py::Asked{d_own_1})) {
+                if (!d.contains(py::small(py::mod64(i, 60)), py::Asked{d_own_1})) {
                     t = py::own::add<1>(t, Int(1));  SNK_KEEP(t);
                 }
-                Cell* c = cells.get_or_none(Int(i) % 9, py::Asked{cells_own_1});
+                Cell* c = cells.get_or_none(py::small(py::mod64(i, 9)), py::Asked{cells_own_1});
                 if (c != none) {
                     t = py::own::add<1>(t, py::load(c->v));  SNK_KEEP(t);
                 }
                 out_.append(i, py::Asked{out_own_1});
                 // L188: out.append(d[i % 50] % 3)
                 Int item_6{};
-                SNK_REQUIRE(d.item_asked(py::Asked{d_own_1}, Int(i) % 50, item_6), 188);
+                SNK_REQUIRE(d.item_asked(py::Asked{d_own_1}, py::small(py::mod64(i, 50)), item_6),
+                        188);
                 out_.append(item_6 % 3, py::Asked{out_own_1});
                 // L189: t += out.pop()
                 Int tmp_3 = out_.pop(py::Asked{out_own_1});  SNK_CHECK(189);
@@ -844,7 +848,7 @@ void fill(Box* box, Int n)
         for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_POLL(196);
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
-                py::load(box->table).set(Int(i) % 50, i);
+                py::load(box->table).set(py::small(py::mod64(i, 50)), i);
             }
         }
     }

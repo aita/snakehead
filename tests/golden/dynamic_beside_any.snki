@@ -26,7 +26,7 @@ class Countdown: heap
   def __init__(n: int) -> None: noalloc; escapes n
   def __iter__() -> Iterator[int]: may raise RecursionError; may allocate; escapes self
 def apply(g: Callable[[int], int], x: int) -> int: may raise RecursionError; may allocate; escapes x
-def loops(a: list[int], b: list[int]) -> int: may raise ValueError, KeyboardInterrupt, TypeError, RecursionError; may allocate; escapes a, b
+def loops(a: list[int], b: list[int]) -> int: may raise KeyboardInterrupt, ValueError, TypeError, RecursionError; may allocate; escapes a, b
 class Base: heap
   def __hash__() -> int: noalloc
 class NoHash(Base): heap

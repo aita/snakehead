@@ -33,7 +33,7 @@ The pieces below are adapted from CPython (3.14 unless the piece names another v
 used under the PSF License Agreement, with the rest of CPython's LICENSE, which follows.
 
 What is used, from where, and what was changed:
-- snakehead/stdlib/graphlib.py: Lib/graphlib.py. Changes: dynamic code with typeshed's types on the public signatures; no __class_getitem__ and no __slots__.
+- snakehead/stdlib/graphlib.py: Lib/graphlib.py. Changes: dynamic code with typeshed's types on the public signatures; no __class_getitem__ and no __slots__; a node is a number, and what _NodeInfo has is in lists.
 - snakehead/stdlib/_gzip.py: Lib/gzip.py (compress(), decompress() and the header's reader). Changes: type annotations; the files in gzip.py; the header read from the bytes by position; integer arithmetic for struct's functions.
 - snakehead/stdlib/gzip.py: Lib/gzip.py (GzipFile, open() and the reader). Changes: type annotations; what the file classes share in compression/_streams.py; what is written waits in a list; integer arithmetic for struct's functions.
 - snakehead/stdlib/hashlib.py: Lib/hashlib.py, Modules/blake2module.c and Modules/_hashopenssl.c (the interface, the messages and docstrings). Changes: one class for all hashes, in Python over functions of the runtime's.

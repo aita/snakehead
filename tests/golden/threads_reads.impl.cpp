@@ -221,7 +221,7 @@ void write(Int rounds)
                         SNK_CHECK(96);
                 threads_reads::one<list<Int>>(py::load(py::load_global(threads_reads::ALL)->inner),
                         inner, r);  SNK_CHECK(97);
-                if (Int(k) % 20 == 0) {
+                if (py::small(py::mod64(k, 20)) == 0) {
                     py::load(py::load_global(threads_reads::ALL)->small).sort(false);
                     py::load(py::load_global(threads_reads::ALL)->big).sort(true);
                     py::load(py::load_global(threads_reads::ALL)->texts).sort(false);

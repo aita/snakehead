@@ -4982,6 +4982,33 @@ bool named_field(const Site& s, const Any& o, Any& out)
 list<Any> enum_list(const Any& members)
 {
     list<Any> out;
+    if (members.type() == &DictObject<AnyKey, Any>::descriptor) {
+        const auto* const d = static_cast<const DictObject<AnyKey, Any>*>(members.object_unchecked());
+        Any names[32], few[32];
+        std::size_t n = 0;
+        {
+            const LockedRead hold(d);
+            if (d->successor.word().load(std::memory_order_relaxed) != nullptr || d->table.entries.size() > std::size(few))
+                n = std::size(few) + 1;
+            else
+                for (const auto& e : d->table.entries)
+                    if (e.live) {
+                        names[n] = e.key.a;
+                        few[n++] = e.value;
+                    }
+        }
+        if (n <= std::size(few)) {
+            for (std::size_t i = 0; i < n; i++) {
+                const Any m = few[i];
+                if (Any own; named_field("_name_"_site, m, own)
+                             && ((own.object() != nullptr && own.object() == names[i].object()) || equal(own, names[i])))
+                    out.append(m);
+                if (raised())
+                    return out;
+            }
+            return out;
+        }
+    }
     for (const Any& name : dict_list(members, 0)) {
         const std::optional<Any> m = dict_find(members, name);   // (what __members__ holds may be anything)
         if (raised())
@@ -11657,6 +11684,11 @@ Any getitem_rest(Any a, Any key)
         if (const Place p = place_of(*t, key); p.at >= 0) [[likely]]
             return t->entries[static_cast<std::size_t>(p.at)].value;
         return run(Op::GetItem, "", {a, key});
+    }
+    if (a.kind() == Kind::Type) {   // Color["RED"], as Op::GetItem has it
+        if (Any members; key.type() == &StrObject::descriptor && enum_members(a, members))
+            return getitem_rest(members, key);
+        return raised() ? Any() : run(Op::GetItem, "", {a, key});
     }
     if (is_index(key) && items_here(a)) {
         const auto& items = items_in(a)->items;

@@ -22,7 +22,7 @@ import snakehead;
 namespace snk::dynamic_lists_by_reference {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Iterator, py::Object, py::fn, py::list, py::str, py::tuple_of;
+using py::Any, py::Int, py::Object, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "dynamic_lists_by_reference.py";
 
@@ -176,16 +176,21 @@ std::tuple<list<Int>, Int, Int, list<Int>, list<Int>, list<Int>, list<Int>, list
     //          list(enumerate(l))[:2],
     //      )
     list<Int> comp;
-    Int v;
-            SNK_ROOTS(l, comp, v, (Iterator<Int>*) generator_1, (Int) tmp_1, (Int) tmp_2,
-                    (list<Int>) tmp_3, (list<Int>) tmp_4, (list<Int>) tmp_5, (list<Int>) value_1,
-                    (list<Int>) tmp_6, (tuple_of<Int>) tmp_7, (list<std::pair<Int, Int>>) comp_2,
-                    (Int) counted98_17, (list<std::pair<Int, Int>>) tmp_8);
-    Iterator<Int>* generator_1 = py::reversed_list(l);  SNK_KEEP(generator_1); SNK_GC();
-    while (generator_1->next(v)) {  SNK_KEEP(v); SNK_GC_POLL(89);
+    list<Int> from1_v = l;
+    std::int64_t n1_v = py::len(from1_v).value();
+            SNK_ROOTS(l, comp, from1_v, (Int) tmp_1, (Int) tmp_2, (list<Int>) tmp_3,
+                    (list<Int>) tmp_4, (list<Int>) tmp_5, (list<Int>) value_1, (list<Int>) tmp_6,
+                    (tuple_of<Int>) tmp_7, (list<std::pair<Int, Int>>) comp_2, (Int) counted98_17,
+                    (list<std::pair<Int, Int>>) tmp_8);
+    for (std::int64_t k1_v = 0; k1_v < n1_v; k1_v++) {  SNK_GC_POLL(89);
+        std::int64_t i1_v = n1_v - 1 - k1_v;
+        if (py::small(i1_v) >= py::len(from1_v)) {
+            break;
+        }
+        Int v = from1_v.unchecked(i1_v);
         comp.append(v);
     }
-            SNK_KEEP(v); SNK_DROP(generator_1); SNK_CHECK(89);
+            SNK_DROP(from1_v);
     Int tmp_1 = py::list_sum(l);  SNK_KEEP(tmp_1); SNK_GC();
     Int tmp_2 = py::list_max(l);  SNK_KEEP(tmp_2); SNK_CHECK_GC(91);
     list<Int> tmp_3 = py::sorted(l, false);  SNK_KEEP(tmp_3); SNK_GC();

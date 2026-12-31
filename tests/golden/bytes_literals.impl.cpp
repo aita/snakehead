@@ -97,7 +97,7 @@ bytes joined(Int rounds)
                 bytes piece = py::bytes_literal<"some bytes">();  SNK_KEEP(piece);
                 if (piece.startswith(py::bytes_literal<"some">()) &&
                         !piece.contains(py::bytes_literal<"\000">())) {
-                    out_ += piece.slice(Int(k) % 5, 7);  SNK_KEEP(out_);
+                    out_ += piece.slice(py::small(py::mod64(k, 5)), 7);  SNK_KEEP(out_);
                 }
                         SNK_DROP(piece);
             }

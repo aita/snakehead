@@ -16,8 +16,8 @@ _snk_product_mixed_3: may raise OverflowError, ValueError, IndexError, MemoryErr
 _product_3: noraise; may allocate: line 645 is a generator, whose call allocates its frame
 _snk_product_mixed_4: may raise OverflowError, ValueError, IndexError, MemoryError; may allocate: line 653 allocates a list
 _product_4: noraise; may allocate: line 656 is a generator, whose call allocates its frame
-combinations: may raise OverflowError, ValueError, IndexError, MemoryError; may allocate: line 720 allocates a list
-_combinations: may raise IndexError; may allocate: line 723 is a generator, whose call allocates its frame
+combinations: may raise OverflowError, ValueError, IndexError, MemoryError; may allocate: line 721 allocates a list
+_combinations: may raise IndexError; may allocate: line 724 is a generator, whose call allocates its frame
 [enum_as_iterable.py]
 pair: may raise MemoryError, OverflowError; may allocate: line 33 allocates a str
 $init: may raise OverflowError, ValueError, IndexError, NameError, Exception, StopIteration, KeyError, MemoryError, TypeError; may allocate: line 36 allocates a list

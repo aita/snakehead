@@ -140,19 +140,27 @@ template <class T> bool TeeData_Zureader<T>::snk_h_step(T& out)
         //           yield self.values[i]
         //           i += 1
         while (true) {
-            fill_1 = self->fill(py::small(i));  SNK_LEAVE_PASS();
+            fill_1 = self->fill(py::small(i));
+            if (py::raised()) {
+                state = -1;
+                return py::ended_or_raised(this);
+            }
             if (!fill_1)
                 break;
             // L566: yield self.values[i]
             item_1 = py::unfilled<T>();
             if (!self->values.item(i, item_1)) {
                 state = -1;
-                return py::raised_out(this);
+                return py::ended_or_raised(this);
             }
             out = item_1;  SNK_KEEP(out);
             state = 1;
             return true;
-        case 1:;  SNK_LEAVE_PASS();
+        case 1:;
+            if (py::raised()) {
+                state = -1;
+                return py::ended_or_raised(this);
+            }
             i += 1;
         }
     }

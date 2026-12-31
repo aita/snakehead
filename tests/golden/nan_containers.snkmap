@@ -19,10 +19,10 @@ file collections.cppm ../../stdlib/collections.py
 391 60 def _deque_items_reversed[T](d: "deque[T]", state: int) -> Iterator[T]:
 435 61 i = len(d)
 436 62 while True:
-437 63 if d._state != state:
-439 64 raise RuntimeError("deque mutated during iteration")
-444 65 if i == 0:
-445 66 return
+437 63 if i == 0:   # (looked at before the state, unlike _deque_items, as CPython's does)
+438 64 return
+441 65 if d._state != state:
+443 66 raise RuntimeError("deque mutated during iteration")
 448 67 i -= 1
 450 68 yield d[i]
 502 828 def elements(self) -> Iterator[K]:

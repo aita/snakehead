@@ -405,18 +405,18 @@ f 466 534 78 arguments
 543 96 print(math.pi, math.e, math.tau, math.inf, -math.inf, math.nan, inf > 1e308)
 545 97 f = math.sqrt
 547 98 print(f(25.0), list(map(math.fabs, [1.5, -2.5])), sorted([3.7, -1.2], key=math.fabs))
-f 538 560 95 values
-563 101 def main() -> None:
-567 102 powers()
-568 103 trigonometry()
-569 104 special()
-570 105 parts()
-571 106 sums()
-572 107 integers()
-573 108 arguments()
-574 109 values()
-f 564 575 101 main
-578 5 import math
-f 579 583 1 <module>
-601 101 def main() -> None:
-606 113 main()
+f 538 558 95 values
+561 101 def main() -> None:
+565 102 powers()
+566 103 trigonometry()
+567 104 special()
+568 105 parts()
+569 106 sums()
+570 107 integers()
+571 108 arguments()
+572 109 values()
+f 562 573 101 main
+576 5 import math
+f 577 581 1 <module>
+599 101 def main() -> None:
+604 113 main()

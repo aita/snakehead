@@ -25,8 +25,8 @@ import snakehead;
 namespace snk::maybe_none_kinds {
 
 namespace py = snakehead;
-using py::AttributeError, py::Int, py::Iterator, py::Optional, py::TypeError, py::list, py::none,
-        py::set, py::str, py::tuple_of;
+using py::AttributeError, py::Int, py::Optional, py::TypeError, py::list, py::none, py::set,
+        py::str, py::tuple_of;
 using py::operator*;
 
 constexpr const char* snk_file_ = "maybe_none_kinds.py";
@@ -209,9 +209,8 @@ void run(Int k)
                     (str) kind_1, (Int) many_1, (str) kwargs_1, (str) kwargs_2, (P*) print_arg0,
                     (Optional<str>) part_operand, (str) part_chosen, (list<str>) print_arg2,
                     (py::fn<Optional<str>(Int)>) g, (Optional<str>) result_2,
-                    (list<Optional<str>>) comp, (Optional<str>) y, (Iterator<Optional<str>>*) tmp_7,
-                    (Iterator<Optional<str>>*) generator_1, (list<Optional<str>>) xs,
-                    (Optional<str>) value_1, (str) snk_u_5, (Int) tmp_8,
+                    (list<Optional<str>>) comp, (list<Int>) from2_y, (Int) now1_y,
+                    (list<Optional<str>>) xs, (Optional<str>) value_1, (str) snk_u_5, (Int) tmp_7,
                     (std::pair<Optional<str>, Int>) tup, (set<Optional<str>>) s,
                     (list<Optional<str>>) comp_2, (py::shadow::ErasedWide) held_2, (Int) i,
                     (list<Optional<str>>) q, (Optional<str>) item);
@@ -346,15 +345,12 @@ void run(Int k)
     // L106: print(g(k), [y for y in map(text, [0, 1, k])])
     Optional<str> result_2 = g(k);  SNK_KEEP(result_2); SNK_DROP(g); SNK_CHECK_GC(106);
     list<Optional<str>> comp;  SNK_KEEP(comp);
-    Optional<str> y;  SNK_KEEP(y);
-    Iterator<Optional<str>>* tmp_7 =
-            py::map_iter(maybe_none_kinds::text, py::iter_list(list<Int>{0, 1, k}));
-            SNK_KEEP(tmp_7); SNK_CHECK_GC(106);
-    Iterator<Optional<str>>* generator_1 = tmp_7;  SNK_KEEP(generator_1); SNK_DROP(tmp_7);
-    while (generator_1->next(y)) {  SNK_KEEP(y); SNK_GC_POLL(106);
+    list<Int> from2_y{0, 1, k};  SNK_KEEP(from2_y);
+    for (Int now1_y : from2_y) {  SNK_KEEP(now1_y); SNK_GC_POLL(106);
+        Optional<str> y = maybe_none_kinds::text(now1_y);  SNK_CHECK(106);
         comp.append(y);
     }
-            SNK_DROP(generator_1, y); SNK_CHECK(106);
+            SNK_DROP(from2_y);
     py::print(maybe_none_kinds::union_text_(result_2), comp);
             SNK_DROP(result_2, comp); SNK_CHECK_GC(106);
     // L107: while t:
@@ -380,8 +376,8 @@ void run(Int k)
     str snk_u_5 = py::not_none(value_1).upper();  SNK_KEEP(snk_u_5); SNK_DROP(value_1); SNK_GC();
     bool snk_u_6 = xs.contains(Optional<str>{py::some, "z"});  SNK_GC();
     bool snk_u_7 = xs.contains(Optional<str>{py::nothing});  SNK_GC();
-    Int tmp_8 = xs.index(Optional<str>{py::some, "z"});  SNK_KEEP(tmp_8); SNK_CHECK_GC(114);
-    py::print(xs, snk_u_5, snk_u_6, snk_u_7, tmp_8);  SNK_DROP(snk_u_5, xs); SNK_CHECK_GC(114);
+    Int tmp_7 = xs.index(Optional<str>{py::some, "z"});  SNK_KEEP(tmp_7); SNK_CHECK_GC(114);
+    py::print(xs, snk_u_5, snk_u_6, snk_u_7, tmp_7);  SNK_DROP(snk_u_5, xs); SNK_CHECK_GC(114);
     std::pair<Optional<str>, Int> tup = std::pair<Optional<str>, Int>{t->value, 1};
             SNK_KEEP(tup); SNK_DROP(t);
     py::print(tup, std::get<0>(tup) == none);  SNK_DROP(tup); SNK_CHECK_GC(116);

@@ -595,7 +595,7 @@ Int dead(Int n, Resource* first)
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
                 list<Int> a = shadow_roots::made(i);  SNK_KEEP(a); SNK_CHECK(149);
-                if (Int(i) % 3 == 0) {
+                if (py::small(py::mod64(i, 3)) == 0) {
                     total += py::len(a);  SNK_KEEP(total);
                     continue;
                 }

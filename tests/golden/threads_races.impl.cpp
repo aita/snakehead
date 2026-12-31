@@ -87,8 +87,10 @@ void push(list<Int> xs, dict<Key*, Int> table, dict<str, list<Int>> names, Int w
             const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
             for (; i < i_end_1; i++) {  SNK_GC();
                 xs.append(py::own::add<1>(who * py::load_global(threads_races::ROUNDS), Int(i)));
-                table.set(py::init(py::make<Key>(), Int(i) % 50), Int(i) % 50);
-                names.setdefault(py::format("n", Int(i) % 20), list<Int>()).append(1);
+                table.set(py::init(py::make<Key>(), py::small(py::mod64(i, 50))),
+                        py::small(py::mod64(i, 50)));
+                names.setdefault(py::format("n", py::small(py::mod64(i, 20))),
+                        list<Int>()).append(1);
             }
         }
     }

@@ -68,7 +68,11 @@ bool count::snk_h_step(Int& out)
             out = n;  SNK_KEEP(out);
             state = 1;
             return true;
-        case 1:;  SNK_LEAVE_PASS();
+        case 1:;
+            if (py::raised()) {
+                state = -1;
+                return py::ended_or_raised(this);
+            }
             n += step;
         }
     }

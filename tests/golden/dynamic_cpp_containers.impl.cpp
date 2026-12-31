@@ -165,9 +165,9 @@ void tables()
                     (Int) held38_2, (Any) held38_4, (list<str>) held38_5, (dict<str, Int>) counts,
                     (py::shadow::ErasedWide) held_2, (str) w, (dict<str, Int>) comp,
                     (py::shadow::ErasedWide) held_3, (py::shadow::ErasedWide) held_4,
-                    (dict<str, Int>) comp_2, (std::pair<str, Int>) item42_67,
-                    (Iterator<std::pair<str, Int>>*) generator_1, (py::shadow::ErasedWide) held_5,
-                    (Any) tmp_3, (Any) tmp_4);
+                    (dict<str, Int>) comp_2, (list<str>) from0_1_item42_67,
+                    (list<Int>) from1_1_item42_67, (py::shadow::ErasedWide) held_5, (Any) tmp_3,
+                    (Any) tmp_4);
     Any d = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(Int(1)), py::box(str("a")),
             py::box(std::pair<Any, Any>{py::box(Int(2)), py::box(Int(3))}), py::box(str("b")),
@@ -243,16 +243,23 @@ void tables()
     }
             SNK_CHECK(42);
     dict<str, Int> comp_2;  SNK_KEEP(comp_2);
-    std::pair<str, Int> item42_67;  SNK_KEEP(item42_67);
-    Iterator<std::pair<str, Int>>* generator_1 =
-            py::zip_iter(py::iter_list(str("xy").chars()), py::iter_list(list<Int>{1, 2}));
-            SNK_KEEP(generator_1); SNK_GC();
-    while (generator_1->next(item42_67)) {  SNK_KEEP(item42_67); SNK_GC_POLL(42);
+    list<str> from0_1_item42_67 = str("xy").chars();  SNK_KEEP(from0_1_item42_67); SNK_GC();
+    list<Int> from1_1_item42_67{1, 2};  SNK_KEEP(from1_1_item42_67);
+    for (std::int64_t k1_item42_67 = 0; k1_item42_67 < std::int64_t{1152921504606846975};
+            k1_item42_67++) {  SNK_GC_POLL(42);
+        if (py::small(k1_item42_67) >= py::len(from0_1_item42_67)) {
+            break;
+        }
+        str now0_1_item42_67 = from0_1_item42_67.unchecked(k1_item42_67);
+        if (py::small(k1_item42_67) >= py::len(from1_1_item42_67)) {
+            break;
+        }
+        Int now1_1_item42_67 = from1_1_item42_67.unchecked(k1_item42_67);
+        std::pair<str, Int> item42_67 = std::pair<str, Int>{now0_1_item42_67, now1_1_item42_67};
         auto held_5 = item42_67;  SNK_KEEP(held_5);
         auto& [key_of, value_of] = held_5;
         comp_2.set(key_of, value_of);
     }
-            SNK_KEEP(item42_67); SNK_CHECK(42);
     py::print(counts, comp, comp_2, py::py_eq(counts,
             dict<str, Int>{{"a", 3}, {"b", 2}, {"c", 1}}));  SNK_CHECK_GC(42);
     SNK_TRY {
@@ -264,9 +271,9 @@ void tables()
     } SNK_EXCEPT(TypeError, e) {
         py::print("TypeError:", py::text_of_exception(e));  SNK_CHECK_GC(46);
     } SNK_END_GUARD
-            SNK_DROP(generator_1, keys, loop_1, comp, comp_2, held29, held29_2, held29_3);
-            SNK_DROP(held29_4, held29_5, held32, held32_2, held32_3, held32_4, held32_5, held38);
-            SNK_DROP(held38_4, held38_5, item33_8, item42_67, tmp_1, tmp_2); SNK_PASS();
+            SNK_DROP(keys, loop_1, comp, comp_2, from0_1_item42_67, from1_1_item42_67, held29);
+            SNK_DROP(held29_2, held29_3, held29_4, held29_5, held32, held32_2, held32_3, held32_4);
+            SNK_DROP(held32_5, held38, held38_4, held38_5, item33_8, tmp_1, tmp_2); SNK_PASS();
     SNK_TRY {
         // L48: print(d[(5, 6)])
         Any tmp_4 = py::dyn::getitem(d,
@@ -394,14 +401,14 @@ void walks()
             SNK_ROOTS((Any) r, (Any) held73, (Int) held73_2, (Any) held73_3, (Any) held73_4,
                     (Any) held73_7, (list<Int>) comp, (list<Int>) held73_8, (Int) held73_9,
                     (py::shadow::ErasedWide) held, (str) counted74_17,
-                    (py::shadow::ErasedWide) held_2, (std::pair<Int, str>) item76_8,
-                    (Iterator<std::pair<Int, str>>*) generator_1, (py::shadow::ErasedWide) held_3,
-                    (list<Int>) comp_2, (Int) elt_2, (Iterator<Int>*) generator_2,
-                    (list<str>) comp_3, (str) elt_3, (Iterator<str>*) generator_3,
-                    (Iterator<Int>*) it, (Int) tmp_1, (Int) tmp_2, (std::variant<Int, str>) tmp_3,
-                    (list<std::pair<Int, str>>) comp_4, (py::shadow::ErasedWide) held_4,
-                    (str) counted80_53, (Int) tmp_4, (str) tmp_5, (list<str>) words, (str) snk_u,
-                    (list<str>) comp_5, (str) w, (str) snk_u_1, (list<str>) comp_6, (str) w_2);
+                    (py::shadow::ErasedWide) held_2, (list<Int>) from0_1_item76_8,
+                    (list<str>) from1_1_item76_8, (py::shadow::ErasedWide) held_3,
+                    (list<Int>) comp_2, (list<Int>) from2_elt, (list<str>) comp_3,
+                    (list<str>) from3_elt, (Iterator<Int>*) it, (Int) tmp_1, (Int) tmp_2,
+                    (std::variant<Int, str>) tmp_3, (list<std::pair<Int, str>>) comp_4,
+                    (py::shadow::ErasedWide) held_4, (str) counted80_53, (Int) tmp_4, (str) tmp_5,
+                    (list<str>) words, (str) snk_u, (list<str>) comp_5, (str) w, (str) snk_u_1,
+                    (list<str>) comp_6, (str) w_2);
     Any r = py::dyn::run(py::dyn::Op(49), "range",
             {py::box(Int(2)), py::box(Int(20)), py::box(Int(3))});  SNK_KEEP(r); SNK_CHECK_GC(72);
     // L73: print(r, len(r), r[1], r[-1], 8 in r, 9 in r, list(r), list(range(5, 0, -2)),
@@ -433,35 +440,49 @@ void walks()
             py::print_with(" ", " ", i, ch);  SNK_CHECK(75);
         }
     }
-    std::pair<Int, str> item76_8;  SNK_KEEP(item76_8);
-    // L76: for p, q in zip([1, 2, 3], "xy"):
-    //          print(p, q, end=" ")
-    Iterator<std::pair<Int, str>>* generator_1 =
-            py::zip_iter(py::iter_list(list<Int>{1, 2, 3}), py::iter_list(str("xy").chars()));
-            SNK_KEEP(generator_1); SNK_GC();
-    while (generator_1->next(item76_8)) {  SNK_KEEP(item76_8); SNK_GC_POLL(76);
+    list<Int> from0_1_item76_8{1, 2, 3};  SNK_KEEP(from0_1_item76_8);
+    list<str> from1_1_item76_8 = str("xy").chars();  SNK_KEEP(from1_1_item76_8); SNK_GC();
+    for (std::int64_t k1_item76_8 = 0; k1_item76_8 < std::int64_t{1152921504606846975};
+            k1_item76_8++) {  SNK_GC_POLL(76);
+        if (py::small(k1_item76_8) >= py::len(from0_1_item76_8)) {
+            break;
+        }
+        Int now0_1_item76_8 = from0_1_item76_8.unchecked(k1_item76_8);
+        if (py::small(k1_item76_8) >= py::len(from1_1_item76_8)) {
+            break;
+        }
+        str now1_1_item76_8 = from1_1_item76_8.unchecked(k1_item76_8);
+        std::pair<Int, str> item76_8 = std::pair<Int, str>{now0_1_item76_8, now1_1_item76_8};
         auto held_3 = item76_8;  SNK_KEEP(held_3);
         auto& [p, q] = held_3;
         py::print_with(" ", " ", p, q);  SNK_CHECK(77);
     }
-            SNK_DROP(generator_1, item76_8); SNK_CHECK(76);
+            SNK_DROP(from0_1_item76_8, from1_1_item76_8);
     // L78: print(list(reversed([1, 2, 3])), list(reversed("ab")))
     list<Int> comp_2;  SNK_KEEP(comp_2);
-    Int elt_2;  SNK_KEEP(elt_2);
-    Iterator<Int>* generator_2 = py::reversed_list(list<Int>{1, 2, 3});
-            SNK_KEEP(generator_2); SNK_GC();
-    while (generator_2->next(elt_2)) {  SNK_KEEP(elt_2); SNK_GC_POLL(78);
+    list<Int> from2_elt{1, 2, 3};  SNK_KEEP(from2_elt);
+    std::int64_t n2_elt = py::len(from2_elt).value();
+    for (std::int64_t k2_elt = 0; k2_elt < n2_elt; k2_elt++) {  SNK_GC_POLL(78);
+        std::int64_t i2_elt = n2_elt - 1 - k2_elt;
+        if (py::small(i2_elt) >= py::len(from2_elt)) {
+            break;
+        }
+        Int elt_2 = from2_elt.unchecked(i2_elt);
         comp_2.append(elt_2);
     }
-            SNK_KEEP(elt_2); SNK_DROP(generator_2); SNK_CHECK(78);
+            SNK_DROP(from2_elt);
     list<str> comp_3;  SNK_KEEP(comp_3);
-    str elt_3;  SNK_KEEP(elt_3);
-    Iterator<str>* generator_3 = py::reversed_list(str("ab").chars());
-            SNK_KEEP(generator_3); SNK_GC();
-    while (generator_3->next(elt_3)) {  SNK_KEEP(elt_3); SNK_GC_POLL(78);
+    list<str> from3_elt = str("ab").chars();  SNK_KEEP(from3_elt); SNK_GC();
+    std::int64_t n3_elt = py::len(from3_elt).value();
+    for (std::int64_t k3_elt = 0; k3_elt < n3_elt; k3_elt++) {  SNK_GC_POLL(78);
+        std::int64_t i3_elt = n3_elt - 1 - k3_elt;
+        if (py::small(i3_elt) >= py::len(from3_elt)) {
+            break;
+        }
+        str elt_3 = from3_elt.unchecked(i3_elt);
         comp_3.append(elt_3);
     }
-            SNK_DROP(generator_3, elt_3); SNK_CHECK(78);
+            SNK_DROP(from3_elt);
     py::print(comp_2, comp_3);  SNK_DROP(comp_2, comp_3); SNK_CHECK_GC(78);
     Iterator<Int>* it = py::iter_list(list<Int>{10, 20});  SNK_KEEP(it); SNK_GC();
     // L80: print(next(it), next(it), next(it, "done"), list(enumerate(["a", "b"])), max([3, 8, 1]),

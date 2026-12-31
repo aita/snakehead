@@ -195,8 +195,8 @@ struct _deque_items_reversed final : Generator<Any, Any, Any> {
     Any state_;
     Any i;
     Int tmp_1;
-    Any tmp_2;
-    bool tmp_3;
+    bool tmp_2;
+    Any tmp_3;
     bool tmp_4;
     Any tmp_5;
     Any tmp_6;

@@ -97,8 +97,8 @@ void fill(Int n, Int pops)
             for (; i < i_end_1; i++) {  SNK_GC();
                 // L32: D[K(i, i // 3, 0)] = "v" * i
                 str value_2 = str("v") * i;  SNK_CHECK(32);
-                dict_popitem_in_eq::D.set(py::init(py::make<K>(), i, py::floordiv(Int(i), Int(3)),
-                        0), value_2);  SNK_CHECK(32);
+                dict_popitem_in_eq::D.set(py::init(py::make<K>(), i, Int(py::floordiv64(i, 3)), 0),
+                        value_2);  SNK_CHECK(32);
             }
         }
     }

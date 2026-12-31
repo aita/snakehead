@@ -188,7 +188,7 @@ list<Int> down(Int a, Int b, Int c)
                             std::uint64_t k_left_1 = py::range_count(k_from_1, k_to_1, k_by_1);
                             for (std::int64_t k = py::range_last(k_from_1, k_to_1, k_by_1).value();
                                     k_left_1-- != 0; k = py::range_next(k, -1)) {  SNK_GC_POLL(19);
-                                if (Int(k) % 3 == 0) {
+                                if (py::small(py::mod64(k, 3)) == 0) {
                                     break;
                                 }
                                 out_.append(py::own::add<1>(i - j, Int(k)));

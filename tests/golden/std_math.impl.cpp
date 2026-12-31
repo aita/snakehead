@@ -23,7 +23,7 @@ import math;
 namespace snk::std_math {
 
 namespace py = snakehead;
-using py::Int, py::Iterator, py::Optional, py::fn, py::list, py::str, py::tuple_of;
+using py::Int, py::Optional, py::fn, py::list, py::str, py::tuple_of;
 
 constexpr const char* snk_file_ = "std_math.py";
 
@@ -537,8 +537,8 @@ void arguments()
 void values()
 {
     SNK_DEF("values", 95, void);
-    SNK_ROOTS((fn<double(double)>) f, (list<double>) comp, (Iterator<double>*) tmp_1,
-            (Iterator<double>*) generator_1, (list<double>) tmp_2);
+    SNK_ROOTS((fn<double(double)>) f, (list<double>) comp, (list<double>) from2_elt,
+            (list<double>) tmp_1);
 
     py::print(::snk::math::pi, ::snk::math::e, ::snk::math::tau, ::snk::math::inf,
             -::snk::math::inf, ::snk::math::nan, ::snk::math::inf > 1e308);  SNK_GC();
@@ -546,17 +546,15 @@ void values()
     // L98: print(f(25.0), list(map(math.fabs, [1.5, -2.5])), sorted([3.7, -1.2], key=math.fabs))
     double result_1 = f(25.0);  SNK_DROP(f); SNK_CHECK_GC(98);
     list<double> comp;  SNK_KEEP(comp);
-    double elt;
-    Iterator<double>* tmp_1 = py::map_iter(::snk::math::fabs,
-            py::iter_list(list<double>{1.5, -2.5}));  SNK_KEEP(tmp_1); SNK_CHECK_GC(98);
-    Iterator<double>* generator_1 = tmp_1;  SNK_KEEP(generator_1); SNK_DROP(tmp_1);
-    while (generator_1->next(elt)) {  SNK_GC_POLL(98);
+    list<double> from2_elt{1.5, -2.5};  SNK_KEEP(from2_elt);
+    for (double now1_elt : from2_elt) {  SNK_GC_POLL(98);
+        double elt = ::snk::math::fabs(now1_elt);
         comp.append(elt);
     }
-            SNK_DROP(generator_1); SNK_CHECK(98);
-    list<double> tmp_2 = py::sorted_by(list<double>{3.7, -1.2}, ::snk::math::fabs, false);
-            SNK_KEEP(tmp_2); SNK_CHECK_GC(98);
-    py::print(result_1, comp, tmp_2);  SNK_DROP(comp, tmp_2); SNK_GC();
+            SNK_DROP(from2_elt);
+    list<double> tmp_1 = py::sorted_by(list<double>{3.7, -1.2}, ::snk::math::fabs, false);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(98);
+    py::print(result_1, comp, tmp_1);  SNK_DROP(comp, tmp_1); SNK_GC();
 }
 
 // L101: def main() -> None:

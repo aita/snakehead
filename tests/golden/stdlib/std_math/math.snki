@@ -38,7 +38,7 @@ const _RAD_TO_DEG: float
 def degrees(x: float) -> float: noalloc
 def radians(x: float) -> float: noalloc
 def hypot(coordinates: tuple[float, ...]) -> float: may allocate
-def dist(p: Iterator[float], q: Iterator[float]) -> float: may raise ValueError, OverflowError; may allocate
+def dist(p: Iterator[float], q: Iterator[float]) -> float: may raise ValueError; may allocate
 def _vector_norm(vec: list[float], biggest: float, found_nan: bool) -> float: noalloc
 def erf(x: float) -> float: noalloc
 def erfc(x: float) -> float: noalloc

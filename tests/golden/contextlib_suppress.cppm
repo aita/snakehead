@@ -17,7 +17,6 @@ module;
 export module contextlib_suppress;
 
 import snakehead;
-import contextlib;
 
 namespace snk::contextlib_suppress {
 
@@ -86,18 +85,17 @@ struct Only : Object {
 struct lookups final : Generator<Int, py::NoneType, py::NoneType> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    static constexpr bool handles_exc = false;
+    static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
-    void close_dropped() override { py::close_generator(this); }
     std::int64_t i = 0;
     Int item_1;
-    ::snk::contextlib::suppress* with_1 = nullptr;
     int tstate_1 = 0;
     BaseException* hexc_1 = nullptr;
+    BaseException* hprev_1 = nullptr;
 
     lookups();
 
-    // L50: with: the body, to its next yield (false when it ends)
+    // L50: try (except): the body, to its next yield (false when it ends)
     bool body_1(Int& out);
 
     // The machine: runs to the next yield (true) or to the end (false).

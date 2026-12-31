@@ -365,7 +365,7 @@ void run(Int seed, Int span, Int steps)
                 Int digest_2 = set_order::digest(sets[i]);  SNK_CHECK(56);
                 trace = py::own::mod<1>(py::small(trace * 1000003) + digest_2,
                         Int(2147483647)).value();
-                if (Int(step) % 97 == 0) {
+                if (py::small(py::mod64(step, 97)) == 0) {
                     py::print(step, sets[i]);  SNK_CHECK(58);
                 }
             }

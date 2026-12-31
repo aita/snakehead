@@ -56,59 +56,63 @@ f 294 313 100 run
 315 83 print(sum(map(inv, map(int, held())), 0.0))
 321 32 print(drain(map(f, [1, 2, 3, 4, 5])))
 341 33 print(drain(filter(big, [1, 2, 3, 4, 5])))
-347 34 for x in map(f, [1, 2, 3]):
-353 35 print(x)
-358 36 it = map(f, [1, 2, 3])
-363 37 for x in it:
-367 38 print(x)
-372 39 print(next(it))
-375 40 print(list(map(f, [1, 2, 3])))
-387 51 m = map(f, g())
-392 52 print(next(m))
-394 53 try:
-395 54 next(m)
-l 395 396
-397 56 print("v")
-l 397 398
-400 57 print(next(m, 77))
-403 73 try:
-406 74 for y in map(inv, held()):
-415 75 print(y)
-l 412 418
-l 419 420
-l 404 421
-422 77 print("caught")
-l 422 423
-424 78 try:
-426 79 print(list(map(inv, held())))
-l 434 437
+345 34 for x in map(f, [1, 2, 3]):
+l 350 353
+l 354 355
+361 35 print(x)
+366 36 it = map(f, [1, 2, 3])
+371 37 for x in it:
+375 38 print(x)
+380 39 print(next(it))
+383 40 print(list(map(f, [1, 2, 3])))
+l 389 391
+l 392 393
+403 51 m = map(f, g())
+408 52 print(next(m))
+410 53 try:
+411 54 next(m)
+l 411 412
+413 56 print("v")
+l 413 414
+416 57 print(next(m, 77))
+419 73 try:
+422 74 for y in map(inv, held()):
+431 75 print(y)
+l 428 434
+l 435 436
+l 420 437
+438 77 print("caught")
 l 438 439
-l 425 441
-442 81 print("caught")
-l 442 443
-444 82 try:
-446 83 print(sum(map(inv, map(int, held())), 0.0))
-l 457 466
-l 467 468
-l 445 473
-474 85 print("caught")
-l 474 475
-476 86 try:
-477 87 for i, y in enumerate(map(inv, held())):
-496 88 print(y)
-l 487 499
-l 500 501
-l 477 502
-503 90 print("caught")
-l 503 504
-506 91 n = map(inv, held())
-511 92 try:
-514 93 for y in n:
-518 94 print(y)
-l 512 522
-523 96 print("caught")
-l 523 524
-526 97 print(next(n))
-529 108 run()
-f 322 530 1 <module>
-534 32 print(drain(map(f, [1, 2, 3, 4, 5])))
+440 78 try:
+442 79 print(list(map(inv, held())))
+l 450 453
+l 454 455
+l 441 457
+458 81 print("caught")
+l 458 459
+460 82 try:
+462 83 print(sum(map(inv, map(int, held())), 0.0))
+l 473 482
+l 483 484
+l 461 489
+490 85 print("caught")
+l 490 491
+492 86 try:
+493 87 for i, y in enumerate(map(inv, held())):
+512 88 print(y)
+l 503 515
+l 516 517
+l 493 518
+519 90 print("caught")
+l 519 520
+522 91 n = map(inv, held())
+527 92 try:
+530 93 for y in n:
+534 94 print(y)
+l 528 538
+539 96 print("caught")
+l 539 540
+542 97 print(next(n))
+545 108 run()
+f 322 546 1 <module>
+550 32 print(drain(map(f, [1, 2, 3, 4, 5])))

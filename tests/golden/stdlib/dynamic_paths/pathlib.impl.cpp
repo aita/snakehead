@@ -1315,10 +1315,14 @@ bool Path_walk::snk_h_step(std::tuple<Path*, list<str>, list<str>>& out)
                         Optional<std::pair<list<str>, list<str>>>{py::some,
                         std::pair<list<str>, list<str>>{dirs, files}}});
             }
-            // L652: for name in reversed(dirs):
-            //           left.append((name if here == "." else os.path.join(here, name), None))
-            generator_1 = py::reversed_list(dirs);
-            while (generator_1->next(name)) {
+            snk_h_from1_name = dirs;
+            snk_h_n1_name = py::len(snk_h_from1_name).value();
+            for (snk_h_k1_name = 0; snk_h_k1_name < snk_h_n1_name; snk_h_k1_name++) {
+                snk_h_i1_name = snk_h_n1_name - 1 - snk_h_k1_name;
+                if (py::small(snk_h_i1_name) >= py::len(snk_h_from1_name)) {
+                    break;
+                }
+                name = snk_h_from1_name.unchecked(snk_h_i1_name);
                 // L653: left.append((name if here == "." else os.path.join(here, name), None))
                 if (here == ".") {
                     value_1 = name;
@@ -1334,7 +1338,6 @@ bool Path_walk::snk_h_step(std::tuple<Path*, list<str>, list<str>>& out)
                 left.append(std::pair<str, Optional<std::pair<list<str>, list<str>>>>{value_1,
                         Optional<std::pair<list<str>, list<str>>>{py::nothing}});
             }
-                    SNK_LEAVE_PASS();
         }
     }
     state = -1;
@@ -3163,13 +3166,16 @@ void Path_walk::trace_fields(py::Tracer& t) const
     py::trace(t, this->entry);
     py::trace(t, this->e);
     py::trace(t, this->name);
+    py::trace(t, this->snk_h_from1_name);
+    py::trace(t, this->snk_h_n1_name);
+    py::trace(t, this->snk_h_k1_name);
+    py::trace(t, this->snk_h_i1_name);
     py::trace(t, this->continuing);
     py::trace(t, this->values_1);
     py::trace(t, this->_made_1);
     py::trace(t, this->tmp_1);
     py::trace(t, this->_made_2);
     py::trace(t, this->tmp_2);
-    py::trace(t, this->generator_1);
     py::trace(t, this->value_1);
     py::trace(t, this->join_1);
 }
