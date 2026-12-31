@@ -673,9 +673,11 @@ dataclass, an exception, an Enum or a Flag, a Protocol, a TypedDict or a generic
   code `B` is a class attribute as well (`Dynamic.class_attrs`): `self.B`, `k.B` of any `k`, `getattr` and
   `hasattr` read it from the object, a subclass's own included. A typed module's inner class is not read this way
   from dynamic code: `k.B` is an AttributeError there and `hasattr(k, "B")` False.
-- **Not supported**, each an error: a class in the body of an Enum, a NamedTuple, a TypedDict, a Protocol or a generic
-  class; a NamedTuple in a class; an inner class with a private name (`__B`); `A.B = x`; `a.B` of an object that is not
-  the method's own; one name for the class and something else in the body; a class inside a function.
+- **What the bodies compute** runs in CPython's order in dynamic code, where the inner body and the outer one both do: what the inner one computes is
+  given where its statement was (`Syntax.Class_scopes.in_order`). In typed code two such bodies are an error.
+- **Not supported**, each an error: a class in the body of an Enum, a NamedTuple, a TypedDict or a Protocol, or of a generic
+  class whose type parameter it reads; an inner class with a private name (`__B`); `A.B = x`; `a.B` of an object that is not
+  the method's own; one name for the class and something else in the body.
 
 ## Classes defined inside functions
 
@@ -702,8 +704,8 @@ A class that does not depend on the call has neither, and may be made any number
 `TypeError`, and the count in the error of a wrong number of arguments is one higher. Cases: `tests/vm/cases/dynamic_function_class*.py`,
 `tests/expect/dynamic/function_class_twice.py`.
 
-Errors at compile time in dynamic code: a base that is a variable of the function; a body that computes `__slots__` or another special name, a default
-value of a method, or has a `del`, a method given another name (`g = f`) or a name that it may leave without a value; `x = x`, where CPython reads
+Errors at compile time in dynamic code: a base that is a variable of the function; a body that computes `__slots__` or another special name,
+or has a `del`, a method given another name (`g = f`) (but a special one, `__radd__ = __add__`) or a name that it may leave without a value; `x = x`, where CPython reads
 the module's `x`; an Enum or a NamedTuple with a computed value.
 
 **In typed code** a class of which more than `is` could be seen is an error at compile time: one that reads a

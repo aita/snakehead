@@ -1205,7 +1205,7 @@ let subclass_hooks ~std (body : A.stmt list) =
         let rec stores k = match Hashtbl.find_opt hook_facts k with
           | Some (own, above) -> own || (match Option.bind above hook with Some k -> stores k | None -> false)
           | None -> false in
-        if in_function && Option.fold ~none:false ~some:stores up then
+        if in_function && not (Syntax.Local_classes.runs_once s.sloc) && Option.fold ~none:false ~some:stores up then
           Syntax.Diag.error s.sloc "class %s, defined in a function, below a class whose __init_subclass__ gives it an attribute is not supported yet (define it in the module)" (Syntax.Nested.own_name c.cname);
         let method_ (b : A.stmt) = match b.s with
           | A.FunctionDef f when is_hook b ->
@@ -1380,7 +1380,8 @@ let note_given (body : A.stmt list) =
       | _ when String.starts_with ~prefix:"__" n && String.ends_with ~suffix:"__" n -> ()
       | Some c, _ when is cls o -> add given_below c n
       | Some c, (A.Call ({ desc = A.Name "type"; _ }, [ x ], []) | A.Attribute (x, "__class__")) when is self x -> add given_below c n
-      | _, A.Name k when Hashtbl.mem bound_in k -> add given_own k n
+      (* (by its own name, as all of them: a class of another or of a function too) *)
+      | _, (A.Name k | A.Attribute (_, k)) when Hashtbl.mem bound_in (Syntax.Nested.own_name k) -> add given_own (Syntax.Nested.own_name k) n
       | _ -> () in
     let rec target (t : A.expr) = match t.desc with
       | A.Attribute (o, n) -> give o n
@@ -1395,6 +1396,7 @@ let note_given (body : A.stmt list) =
     List.iter expr (Ast_walk.own_exprs s);
     match s.s with
     | A.ClassDef c -> List.iter (method_ (Syntax.Nested.own_name c.cname)) c.cbody
+    | A.FunctionDef f -> List.iter (stmt own cls self) f.body
     | A.Assign (ts, _) -> List.iter target ts
     | A.AugAssign (t, _, _) -> target t
     | _ -> List.iter (List.iter (stmt own cls self)) (Ast_walk.blocks s)
@@ -2078,7 +2080,7 @@ let default_var path f x = Syntax.Made.name Syntax.Made.dyn_default (List.rev_ap
 
 (* What stands for such a default in the def: an object no program can name, so that a NotImplemented given
    is the argument *)
-let omitted = Names.hidden "omitted"
+let omitted = Syntax.Local_classes.omitted
 
 let constant_default (d : A.expr) = Def_defaults.literal d || (match d.desc with A.Name n -> n = omitted || Def_defaults.is_hidden n | _ -> false)
 

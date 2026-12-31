@@ -109,8 +109,9 @@ let rec constant (e : A.expr) = match e.desc with
 
 (* ... and what is the same in each run of a class statement of dynamic code: a property of the class's
    functions, a lambda, and what an Enum's body has. [names]: those of the body that are such *)
+let omitted = "$omitted"   (* Semantic.Dynamic.omitted: the default value of a parameter that its function gives one *)
 let rec static ~kind ~names (e : A.expr) = constant e || (match e.desc with
-    | A.Name n -> kind <> None && List.mem n names
+    | A.Name n -> n = omitted || kind <> None && List.mem n names
     | A.UnaryOp (_, x) -> static ~kind ~names x
     | A.BinOp (a, _, b) -> kind <> None && static ~kind ~names a && static ~kind ~names b
     | A.Tuple xs -> List.for_all (static ~kind ~names) xs
@@ -127,12 +128,13 @@ let known_decorator known (d : A.expr) = match (match d.desc with A.Call (f, _, 
   | A.Attribute ({ desc = A.Name m; _ }, a) -> List.exists (fun (_, n) -> n = a) plain_decorators && known m = `Known
   | _ -> false
 
-(* The class statements that Class_scopes took out of their places, by file and place. Lifetime: a build. *)
-let placed : (string * A.loc, unit) Hashtbl.t = Hashtbl.create 8
+(* The class statements that Class_scopes took out of their places, by file and place, each with whether a second run is an error. Lifetime: a build. *)
+let placed : (string * A.loc, bool) Hashtbl.t = Hashtbl.create 8
 (* The places of what the module has of a function, before it: its classes, and their variables. Lifetime: a build. *)
 let lifted_at : (string * A.loc, unit) Hashtbl.t = Hashtbl.create 8
 let lifts l = Hashtbl.replace lifted_at (!Diag.file, l) ()
 let is_lifted l = Hashtbl.mem lifted_at (!Diag.file, l)
+let runs_once l = Hashtbl.find_opt placed (!Diag.file, l) = Some true
 let is_placed (s : A.stmt) = Hashtbl.mem placed (!Diag.file, s.sloc)
 
 (* Whether a statement stores an attribute of the class: of its name, or of a class method's cls *)
@@ -175,6 +177,7 @@ let check ~known ~around ~above ~siblings (s : A.stmt) (c : A.classdef) =
     List.iter (fun (st : A.stmt) ->
         (match st.s with
          | A.Pass | A.Expr { desc = A.Constant _; _ } | A.AnnAssign (_, _, None, _) -> ()
+         | A.Assign ([ { desc = A.Name n; _ } ], { desc = A.Name m; _ }) when !marks && List.mem m !names && String.starts_with ~prefix:"__" n && String.ends_with ~suffix:"__" n -> ()
          | A.Assign (_, v) | A.AnnAssign (_, _, Some v, _) -> if not (constant v) then refuse v.loc "computes a value in its body"
          | A.FunctionDef f ->
            List.iter (fun v -> if not (constant v) then refuse v.A.loc "computes a default of %s()" f.fname) (f.fargs.defaults @ List.filter_map Fun.id f.fargs.kw_defaults)
