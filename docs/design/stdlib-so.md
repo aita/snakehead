@@ -75,6 +75,7 @@ where the JIT sees the types that come: only typed modules are in the library.
 | `json.loads`, 17 KB | 510 | 187 | 129 | 71 |
 | `re.compile`; `json.dumps` | | as before | | |
 
+- **What rests on `re`** gains by its share: `configparser` 394 to 258 µs, `tomllib.loads` 929 to 782, `argparse` 90 to 86. No other operation of `bench/stdlib/b_text.py` changed by more than 4%.
 - **A crossing** costs less than a call of the VM's own: 2 to 7 ns with an int, a str or a list, where a call of a small function in bytecode costs 5 to 24 (of a host's function linked into shvm; the JIT calls one of a shared library, which lies further away,
   through a helper, and that was not measured apart). By name and with `Any`s, as a loaded module is called, it is 119.
 - **The library**: 9 seconds to make, once; 0.55 MB of code, 0.17 with `re._engine` alone.
