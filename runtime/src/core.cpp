@@ -60,7 +60,9 @@
 
 namespace snakehead {
 // -- what make<T>() and the frames share ------------------------------------------------------
-#if defined(SNAKEHEAD_MAKE_IN_PLACE)
+// (by the conditions of SNAKEHEAD_MAKE_IN_PLACE and SNAKEHEAD_WIDE_BY_TABLE: a unit of the module does not see its macros)
+#if !defined(SNAKEHEAD_GC_MINI) && !defined(SNAKEHEAD_GC_STRESS) && !defined(SNAKEHEAD_GC_DEBUG) && !defined(SNAKEHEAD_POISON_FRAMES) \
+    && !defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_STORE_ENTRY)
 namespace detail {
 void* object_cell(std::size_t bytes, const GcType* type, std::size_t offset)
 {
@@ -85,7 +87,7 @@ void* cell_in_place(std::size_t bytes, const GcType* type)
 }  // namespace detail
 #endif
 
-#if defined(SNAKEHEAD_WIDE_BY_TABLE)
+#if defined(__GNUC__) && !defined(_MSC_VER) && !defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_MINI)
 namespace shadow {
 void trace_filled(const Frame* f, const WideSlot* slots, std::size_t n, Tracer& t) noexcept
 {
