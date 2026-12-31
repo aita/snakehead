@@ -108,6 +108,10 @@ let why_not (ps : param list) (ret : ty) =
   | Some p -> Some (Printf.sprintf "its parameter %s is of type %s" p.pname (ty_name p.pty))
   | None -> if ret <> TNone && box_text ret "x" = None then Some (Printf.sprintf "its result is of type %s" (ty_name ret)) else None
 
+(* ... or a host cannot give, which calls by name *)
+let why_not_by_name ps ret =
+  if List.length ps > max_params then Some (Printf.sprintf "it has more than %d parameters" max_params) else why_not ps ret
+
 (* Whether pickle finds the class by its name: the program's own, and the one of the library whose pickle it knows *)
 let pickled (c : cls) =
   Hashtbl.mem Semantic.Types.dynamic_mods "pickle" && Semantic.Stdmods.is_std_module "pickle"
@@ -383,7 +387,7 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
     let refusals =
       { methods = List.map (fun (me : meth) ->
             if me.mmono <> [] || me.mast.type_params <> [] then Some "it is generic"
-            else match why_not me.msig.params me.msig.ret with
+            else match (if purpose = Registered then why_not_by_name else why_not) me.msig.params me.msig.ret with
               | Some w -> Some w
               | None ->
                 if List.exists (fun (p : param) -> default_of_param p <> None && default_of (default_of_param p) = None) me.msig.params then Some "a default of its parameters is not a value that can be written there"
@@ -395,7 +399,7 @@ let class_table ~purpose ~(cpp_name : meth -> string) ~(default_of : expr option
         making =
           if make <> "nullptr" then None
           else if Semantic.Stdmods.missing_abstract c <> None then Semantic.Stdmods.missing_abstract c
-          else match why_not cparams TNone with
+          else match (if purpose = Registered then why_not_by_name else why_not) cparams TNone with
             | Some w -> Some w
             | None -> Some "a default of its parameters is not a value that can be written there" } in
     let text = String.concat "\n" lines in

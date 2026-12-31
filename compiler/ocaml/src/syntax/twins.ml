@@ -62,6 +62,7 @@ let typed_of m n =
   let k = String.length prefix in
   if not (String.starts_with ~prefix m) then None
   else match String.sub m k (String.length m - k) with
+    | "itertools" when n = "tee" -> None   (* (its iterators have a __copy__, which typed code's have not) *)
     | "heapq" | "bisect" | "random" | "itertools" | "statistics" | "math" | "operator" as t -> Some t
     | "functools" when n = "reduce" -> Some "functools"
     | _ -> None

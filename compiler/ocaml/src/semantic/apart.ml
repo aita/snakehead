@@ -502,9 +502,11 @@ let decide (units : unit_in list) =
    and so is all that it is stored to. Only those that store into an attribute or an item: another does nothing to a type that is worth a load *)
 let idle_defs (states : state list) =
   let reached = Hashtbl.create 64 in
+  (* (a def's copies, for a constant or for a type, are made of its body as it is after this pass: a call of one is a call of it) *)
+  let written l = match A.constant_copy l with 0 -> l | i -> A.copied (- (A.first_constant_copy + ((i - 1) * A.constant_copies_apart))) l in
   List.iter (fun st -> for id = 0 to st.nfns - 1 do
                 let f = st.fns.(id) in
-                if f.reached || f.opened || f.as_value then Hashtbl.replace reached (f.u.cname, f.loc) () done) states;
+                if f.reached || f.opened || f.as_value then Hashtbl.replace reached (f.u.cname, written f.loc) () done) states;
   let rec stores (t : A.expr) = match t.desc with
     | A.Attribute _ | A.Subscript _ -> true
     | A.Tuple ts | A.List ts -> List.exists stores ts
@@ -514,7 +516,7 @@ let idle_defs (states : state list) =
   for id = 0 to st.nfns - 1 do
     let f = st.fns.(id) in
     match f.body with
-    | Def d when not (Hashtbl.mem reached (f.u.cname, f.loc) || f.ext || f.u.std || f.gen || f.is_async) && of_dynamic_code f.u
+    | Def d when not (Hashtbl.mem reached (f.u.cname, written f.loc) || f.ext || f.u.std || f.gen || f.is_async) && of_dynamic_code f.u
                  && f.kind = Plain && d.decorators = [] && not (special f.name || List.mem f.name Unreached.called_by_runtime)
                  && (match f.parent with None -> true | Some p -> (match st.fns.(p).body with Module _ -> true | _ -> false))
                  && (match f.cls with Some c -> let k = st.classes.(c) in k.top && not (k.opaque || k.outside || k.enum) | None -> true)

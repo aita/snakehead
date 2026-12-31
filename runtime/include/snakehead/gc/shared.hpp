@@ -668,7 +668,7 @@ inline constexpr LockWord lock_lent = 3;
 inline constexpr LockWord lock_open = LockWord{0x3ff} << 2 | lock_lent;
 /* (here, as a macro of lock.hpp's would not reach the module's implementation. Elsewhere no lock is lent: a call that orders the memory of
  * all threads is Linux's and Windows'.) */
-#if (defined(__linux__) || defined(_WIN32)) && (defined(__x86_64__) || defined(_M_X64) || defined(__aarch64__) || defined(_M_ARM64)) && \
+#if defined(SNAKEHEAD_THREADS) && (defined(__linux__) || defined(_WIN32)) && (defined(__x86_64__) || defined(_M_X64) || defined(__aarch64__) || defined(_M_ARM64)) && \
     !defined(SNAKEHEAD_THREADS_RACY) && !defined(SNAKEHEAD_THREADS_ALONE)
 #define SNAKEHEAD_LENDS_LOCKS 1
 #endif
