@@ -54,7 +54,7 @@ ACROSS = ("function", "keywords", "views", "kinds", "errors", "types", "deep", "
 STANDARD = ("shared", "many", "text", "data", "files", "tools", "calls", "raises", "held", "refused", "library")
 DERIVE = ("shapes", "plugins", "errors", "more", "std", "star", "refused", "data", "data_refused", "level", "base", "line", "line_refused")
 PLUGINS = ("hello.py", "maths.py", "pack", "fails.py", "needs.py", "shapes.py", "optionals.py", "one.py", "two.py", "both.py", "calls.py", "stepping.py", "held.py",
-           "early.py", "early2.py", "early_late.py", "reads_early.py", "reads_import_plug.py", "reads_called_plug.py", "reads_inside_plug.py", "own_names_plugin.py", "sets.py", *(f"std_{n}.py" for n in STANDARD), *(f"across_{n}.py" for n in ACROSS), *(f"derive_{n}.py" for n in DERIVE), "given_iterables.py", "given_tables.py", "given_functions.py", "given_wrong.py", "open_bare.py", "open_hinted.py", "strict_plug.py")
+           "early.py", "early2.py", "early_late.py", "reads_early.py", "reads_import_plug.py", "reads_called_plug.py", "reads_inside_plug.py", "own_names_plugin.py", "sets.py", "keeps.py", *(f"std_{n}.py" for n in STANDARD), *(f"across_{n}.py" for n in ACROSS), *(f"derive_{n}.py" for n in DERIVE), "given_iterables.py", "given_tables.py", "given_functions.py", "given_wrong.py", "open_bare.py", "open_hinted.py", "strict_plug.py")
 
 DERIVES = "derives from one of a module imported while the program runs, which a module compiled to C++ cannot do yet"
 # With --native: the plugins that are loaded as bytecode all the same, and what the compiler says of them
@@ -478,7 +478,7 @@ class Suite:
                 self.fail(f"{name}.py", f"CPython ({w.returncode}):\n{w.stdout}{w.stderr}\nhere ({g.returncode}):\n{g.stdout}{g.stderr}")
         # what each side takes for granted of the other; and modules that are loaded, or that import one of the program's, before
         # the program has run that itself
-        for name, project, args in [("early_app", "early.build", []), ("reads_app", "reads.build", []), *((f"reads_{n}_app", f"reads_{n}.build", []) for n in ("import", "called", "inside")), ("own_names_app", "own_names.build", []), ("sets_app", "sets.build", []), ("std_app", "std.build", []), ("derive_app", "derive.build", []), *(("across_app", "across.build", [n]) for n in ACROSS), *(("given_app", "given.build", [n]) for n in ("iterables", "tables", "functions")),
+        for name, project, args in [("early_app", "early.build", []), ("reads_app", "reads.build", []), *((f"reads_{n}_app", f"reads_{n}.build", []) for n in ("import", "called", "inside")), ("own_names_app", "own_names.build", []), ("sets_app", "sets.build", []), ("keeps_app", "keeps.build", []), ("std_app", "std.build", []), ("derive_app", "derive.build", []), *(("across_app", "across.build", [n]) for n in ACROSS), *(("given_app", "given.build", [n]) for n in ("iterables", "tables", "functions")),
                                     ("open_all_app", "open_all.build", ["open_bare", "open_hinted"])]:
             if self.wraps and name == "std_app":   # (it imports decimal, which needs ints of any size)
                 continue

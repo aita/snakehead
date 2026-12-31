@@ -2857,6 +2857,10 @@ bool object_getattr(const Any& v, std::string_view name, Any& out)
             out = of_str(type_attr_module(d));
             return true;
         }
+#if defined(SNAKEHEAD_VM_BORDER)
+        if (border::hooks.of_class != nullptr && border::hooks.of_class(d, name, out))
+            return true;
+#endif
         for (; d != nullptr; d = d->base)
             if (const ClassTable* t = table_of(d))
                 for (std::uint16_t i = 0; i < t->nattrs; i++)
@@ -10689,6 +10693,10 @@ Any eval(Op op, std::string_view name, std::initializer_list<Any> args)
     case Op::SetAttr:
         if (object_setattr(x[0], name, x[1]))
             return Any();
+#if defined(SNAKEHEAD_VM_BORDER)
+        if (x[0].kind() == Kind::Type && border::hooks.set_of_class != nullptr && border::hooks.set_of_class(x[0].type_value(), name, x[1]))
+            return Any();
+#endif
         if (x[0].kind() == Kind::Type)   // a class's own variable (Dyn_tables, loaded); a base's stays
             if (const ClassTable* const t = table_of(x[0].type_value()); t != nullptr)
                 for (std::uint16_t i = 0; i < t->nattrs; i++)

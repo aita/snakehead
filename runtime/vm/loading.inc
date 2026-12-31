@@ -80,6 +80,10 @@ struct Standard {
     bool loaded = false;
 };
 Standard standard;
+#if SNAKEHEAD_VM_BORDER
+// Whether the program itself is on this VM (shvm), not one compiled to C++ that holds it
+bool program_on_vm() { return !linker.images.empty() && !linker.images.front()->loaded && !standard.loaded; }
+#endif
 
 bool lists(std::string_view names, std::string_view name)
 {

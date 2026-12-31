@@ -158,6 +158,9 @@ void leave_registers()
 // The recursion is counted once for both sides: the VM has as many frames more as the context has levels left, and what it
 // has pushed is taken from the context when it calls the program (Left).
 int frames_entered = 0;   // the frames there were when the program last called the VM
+bool program_on_vm();   // loading.inc
+// (a program on the VM has a frame below its first module's, which no limit counts)
+int entry_frame() { return frames_entered == 0 && program_on_vm() ? 1 : 0; }
 void limit_frames(int n)
 {
     frame_limit = std::clamp(n, 1, static_cast<int>(SNAKEHEAD_VM_MOST_FRAMES));
@@ -166,9 +169,9 @@ void limit_frames(int n)
 // sys.setrecursionlimit() of a loaded module: at the levels of both sides
 void set_recursion_limit(Int n)
 {
-    snakehead::sys::set_limit_at(n, static_cast<std::uint32_t>(static_cast<std::int32_t>(ctx().limit) - ctx().depth_left + nframes - frames_entered));
+    snakehead::sys::set_limit_at(n, static_cast<std::uint32_t>(static_cast<std::int32_t>(ctx().limit) - ctx().depth_left + nframes - frames_entered - entry_frame()));
     if (!raised())
-        limit_frames(frames_entered + std::max(ctx().depth_left, std::int32_t{0}));
+        limit_frames(frames_entered + entry_frame() + std::max(ctx().depth_left, std::int32_t{0}));
 }
 struct Entered {
     const snakehead::Unrooted unrooted;
@@ -191,7 +194,7 @@ struct Entered {
 // The VM enters the program's code: its frames are rooted, and a step it takes traces the VM's registers and C stack
 struct Left {
     const std::uint32_t before = ctx().rooted_depth;
-    const int pushed = nframes - frames_entered;
+    const int pushed = nframes - frames_entered - entry_frame();
     Left()
     {
         if (may_collect())
@@ -447,6 +450,26 @@ bool set_own_attribute(const Any& v, std::string_view name, const Any& x)
     return true;
 }
 
+bool class_attribute(const Descriptor* d, std::string_view name, Any& out)
+{
+    if (d->type == nullptr || d->type->trace != trace_vobj)
+        return false;
+    const Entered entered;
+    Word x;
+    if (!type_getattr(box_type(d), name, &x))
+        return false;
+    out = raised() ? Any() : over(x);
+    return true;
+}
+bool set_class_attribute(const Descriptor* d, std::string_view name, const Any& x)
+{
+    if (d->type == nullptr || d->type->trace != trace_vobj)
+        return false;
+    const Entered entered;
+    if (const Word made = back(x); !raised())
+        dyn_setattr(box_type(d), name, made);
+    return true;
+}
 void file_class(const VClass* c)
 {
     if (class_over(c) != nullptr)
@@ -516,7 +539,7 @@ void file_class(const VClass* c)
     k->table.asks = true;   // (own_attribute knows them)
     classes_over.push_back(k);
     (void)snakehead::dyn::register_class(&k->table);
-    snakehead::dyn::border::hooks = {&own_attribute, &set_own_attribute, &list_behind_typed};
+    snakehead::dyn::border::hooks = {&own_attribute, &set_own_attribute, &list_behind_typed, &class_attribute, &set_class_attribute};
 }
 
 // -- values ----------------------------------------------------------------------------------
@@ -537,6 +560,7 @@ bool is_vm_generator(const Object* o) { return o->type == &VmIterator::gc_type &
 
 // Whether w may go over with all that it holds, asked before anything of it changes its form: a list half converted would lose
 // what cannot. Not while the VM works on a container of them (Holding), and not one that typed code of the module holds.
+bool typed_codes_dict(const Object* o);
 bool can_go(Word w)
 {
     std::unordered_set<const Object*> seen;
@@ -549,7 +573,7 @@ bool can_go(Word w)
         const Word x = todo.back();
         todo.pop_back();
         Object* const o = x.p;
-        if (any_kind(x) != A_OBJ || o == nullptr || foreign(x) || is_typebox(x))
+        if (any_kind(x) != A_OBJ || o == nullptr || foreign(x) || is_typebox(x) || typed_codes_dict(o))
             continue;
         const bool l = o->type == &ListObject<Word>::gc_type, d = is_a_dict(o), s = is_dict_type_refs(o->type), set = is_set_object(o);
         if (dview_kind(o) >= 0) {
@@ -648,6 +672,124 @@ Any typed_over(Word w)
     f->kind = &typed_kind;
     f->text = texts.insert(type_text(typed->im, typed->t)).first->c_str();
     return Any::of_object(&snakehead::FieldList::descriptor, f);
+}
+
+// ... and a dict that typed code of a program on the VM holds (HeldDict, NotedDictType, a dict[str, Any]): a table that stays the VM's, which
+// the runtime reads and changes through these (TableKind, docs/design/typed-tables.md). Dynamic code's operations look at each entry
+template <class F>
+decltype(auto) held_table(Object* of, F f)
+{
+    if (is_a_dict(of))
+        return f(static_cast<VDictA*>(of)->table);
+    return f(static_cast<VDictS*>(of)->table);
+}
+Word key_word(const AnyKey& k) { return k.w; }
+Word key_word(const str& k) { return wp(k.object()); }
+const snakehead::dyn::TableKind held_kind{
+    &FieldListW::descriptor,   // (no dict of the program's compiled code)
+    0,
+    [](Object* of) { return held_table(of, [](const auto& t) { return static_cast<std::int64_t>(t.used); }); },
+    [](Object* of) { return held_table(of, [](const auto& t) { return static_cast<std::int64_t>(t.entries.size()); }); },
+    [](Object* of, std::int64_t at, Any* key, Any* value) {
+        const Entered entered;
+        Word k, v;
+        if (!held_table(of, [&](const auto& t) {
+                if (at < 0 || at >= static_cast<std::int64_t>(t.entries.size()) || !t.entries[static_cast<std::size_t>(at)].live)
+                    return false;
+                const auto& e = t.entries[static_cast<std::size_t>(at)];
+                k = key_word(e.key);
+                v = e.value;
+                return true;
+            }))
+            return false;
+        if (key != nullptr)
+            *key = over(k);
+        if (value != nullptr)
+            *value = over(value_of_dict(of, v));
+        return true;
+    },
+    [](Object* of, const Any& key, Any* value) {
+        const Entered entered;
+        const Word k = back(key);
+        if (raised() || !dyn_contains(wp(of), k) || raised())
+            return 0;
+        if (value != nullptr)
+            if (const Word v = dyn_getitem(wp(of), k); !raised())
+                *value = over(v);
+        return raised() ? 0 : 1;
+    },
+    nullptr,
+    [](const Any&, const Any&) { return true; },   // (any entry goes on, and the VM looks at it: set_dict_a)
+    [](Object* of, const Any& key, const Any& value) {
+        const Entered entered;
+        const Word k = back(key), v = back(value);
+        if (!raised())
+            dyn_setitem(wp(of), k, v);
+    },
+    [](Object* of, const Any& key, Any* value) {
+        const Entered entered;
+        const Word k = back(key);
+        if (raised() || !dyn_contains(wp(of), k) || raised())
+            return false;
+        const Word v = dyn_getitem(wp(of), k);
+        if (raised())
+            return false;
+        *value = over(v);
+        if (!raised())
+            dyn_delitem(wp(of), k);
+        return !raised();
+    },
+    [](Object* of) {
+        const Entered entered;
+        Word self = wp(of);
+        (void)dyn_callmethod(&self, 1, "clear");
+    },
+    nullptr, nullptr, nullptr,
+};
+Any dict_by_reference(Object* o)
+{
+    static std::unordered_set<std::string> texts;
+    const HeldDict* const h = is_a_dict(o) ? held_dict(o) : nullptr;
+    const NotedDictType* const n = h != nullptr ? nullptr : noted_dict(o);
+    return snakehead::dyn::typed_table(snakehead::dyn::TableOf::Dict, o, &held_kind,
+                                       texts.insert(h != nullptr ? type_text(h->im, h->t) : n != nullptr ? type_text(n->im, n->t) : "dict[str, Any]").first->c_str());
+}
+// The dict of the VM's that the runtime's dict a stands for, or null
+Object* dict_behind(const Any& a) { return snakehead::dyn::table_of_type(a, &FieldListW::descriptor, 0); }
+// Whether o is a dict that typed code may hold: one of a program on the VM. (A module's own, in a program compiled to C++, becomes the runtime's.)
+bool typed_codes_dict(const Object* o)
+{
+    return o->type != &VDictA::gc_type && is_dict_object(o) && program_on_vm();
+}
+bool foreign_dict(Word w)
+{
+    return foreign(w) && dview_kind(w.p) < 0 && (descriptor_of(w.p)->kind == Kind::Dict || to_any(w).kind() == Kind::Dict);
+}
+// A dict of the program's (a module compiled to C++ made it) where typed code of the VM takes one: its entries move into one of the VM's, which the
+// old one names as its successor, so that both are one from then on. Typed code that only reads it (read) has a copy.
+// take: what the VM does with a dict of its own there
+bool dict_from(Word w, bool read, Word* out, bool (*take)(Word, const Image*, std::uint32_t, Word*, bool), const Image* im, std::uint32_t t)
+{
+    SNAKEHEAD_VM_HOLD(nullptr);
+    const Any a = to_any(w);
+    for (;;) {
+        if (Object* const same = dict_behind(a); same != nullptr)
+            return take(wp(same), im, t, out, read);
+        list<Any> items;
+        if (!snakehead::dyn::dict_given(a, items))
+            return false;
+        const dict<AnyKey, Word> made;
+        for (std::int64_t i = 0; i < items.size().value() && !raised(); i += 2) {
+            const Word k = back(items[Int(i)]), v = back(items[Int(i + 1)]);
+            made.set(AnyKey{k}, v);
+        }
+        if (raised() || !take(wp(made.object()), im, t, out, read))
+            return false;
+        if (read || snakehead::dyn::become(a, dict_by_reference(made.object()), items, true))
+            return true;
+        if (raised())
+            return false;
+    }
 }
 const Object* list_behind_typed(const Object* of) { return of->type == &FieldListW::gc_type ? static_cast<const FieldListW*>(of)->of : of; }
 
@@ -813,6 +955,8 @@ Any over(Word w, Crossing& c)
                 file_class(k);
         return to_any(w);
     }
+    if (typed_codes_dict(o))
+        return dict_by_reference(o);
     if (const bool l = o->type == &ListObject<Word>::gc_type, d = o->type == &VDictA::gc_type, s = is_dict_type_refs(o->type) || is_dict_a_strs(o); l || d || s) {
         return l ? list_over(o, c) : d || is_dict_a_strs(o) ? dict_over(o, c) : str_dict_over(o, c);
     }
@@ -878,6 +1022,11 @@ Word back(const Any& a)
         return from_any(a);
     if (a.type() == &snakehead::FieldList::descriptor && static_cast<const snakehead::FieldList*>(a.object())->kind == &typed_kind)
         return wp(static_cast<const snakehead::FieldList*>(a.object())->of);
+    if (a.kind() == Kind::Dict)
+        if (Object* const own = dict_behind(a); own != nullptr)
+            return wp(own);
+    if (a.type() == &BytesObject::descriptor)
+        return wp(a.object());   // (the empty one too, where it has an object)
     if (a.type() == &snakehead::tuple_type) {
         if (nested_check())
             return Word();
@@ -896,7 +1045,7 @@ Word back(const Any& a)
                 set_add(made, back(key));
         return wp(freeze(made));
     }
-    return a.kind() == Kind::Type || a.type() == &BytesObject::descriptor ? from_any(a) : wp(a.object());
+    return a.kind() == Kind::Type ? from_any(a) : wp(a.object());
 }
 // An argument of an exception that the VM makes: in the runtime's form from the start, as both sides read an exception's args
 // wherever it goes. What cannot go over now is copied; what never can is its text.

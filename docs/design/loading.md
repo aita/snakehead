@@ -14,8 +14,8 @@ chosen at run time, a module as bytecode, and a compiled module in a development
 |---|---|---|---|
 | A | a C library, its functions known from a cdef | any program | Windows, Linux, macOS, Android |
 | B | a Python module as VM bytecode (an image) | a program with the VM linked in | everywhere, the web and iOS included |
-| C | a module Snakehead compiled, while it is being developed | a program that loads modules, in the dev profile | Linux; Windows not yet |
-| D | a module Snakehead compiled, shipped apart from the program | the same in the release profile, where both are made by one version and one toolchain | as C; see section 5 |
+| C | a module Snakehead compiled, while it is being developed | a program that loads modules, on the VM or compiled in any profile | Linux; Windows not yet |
+| D | a module Snakehead compiled, shipped apart from the program | the same, where both are made by one version and one toolchain | as C; see section 5 |
 
 Each has its own mechanism because each has a different thing in common with the program: A shares the
 C ABI, B the VM's instruction set, C the whole C++ of the runtime.
@@ -131,12 +131,18 @@ wrote. `load_native=True` makes a build where they are not supported an error, w
    `-ftls-model=initial-exec`). Inline functions and templates of the runtime's headers are weak in both: the first one loaded serves all, so a type of the runtime's has one address, which is what says a type.
    The names of generated code (`snk::...`, and the runtime's templates over its types) are local to the library, by its version script: it may have its own copy of `functools`,
    compiled for other uses than the program's.
-4. **The key** (`Driver.Loadable.key`) is a text in both, a line for each thing: this Snakehead's executable, the C++ compiler's version, the options that every unit is compiled with (the profile, `--int`,
-   the debug checks, `SNAKEHEAD_CLANG_FLAGS`), and the contents of the runtime. The library's is read in the file **before** `dlopen`, which would run its constructors; an `ImportError` names the first line
-   that differs, with both values. It is no protection against a file that lies: compiled code is not verified as an image is, and can do anything.
-5. **Nothing is closed.** A module that was changed is loaded by the next run of the program. The file is replaced by renaming, so a program that runs keeps the one it has.
-
-6. **What the library's objects do**: the standard modules that a compiled module imports are the VM's (section 9), so its values cross the border of [vm-in-programs.md](vm-in-programs.md) where an image's do
+4. **The key** (`Driver.Loadable.key`) is a text in both, a line for each thing that the two have to agree on: the module's name, this Snakehead's version and executable, the C++ compiler and its version, `--int`,
+   the collector, threads, the options that the project and `SNAKEHEAD_CLANG_FLAGS` add, and the contents of the runtime. **The profile is no such thing** (measured with clang's record layouts: the same in dev, release and the VM, but for two
+   fields that the VM's `Context` has at its end), so one library serves all three. A library with debug checks needs a program with them. The instruction sets that the compiler was let use (`--cpu`) are lines too, each asked of the processor.
+   The library's text is read in the file **before** `dlopen`, which would run its constructors, and so are its ELF header (another machine's file) and its size (a file cut short, which would end the program with a signal). The `ImportError` names
+   every line that differs, with both values. It is no protection against a file that lies: compiled code is not verified as an image is, and can do anything.
+   **Not judged**: whether what the module imports of the program has the types it had (it is dynamic code: a call finds that out, with a `TypeError`), the version of the C++ library that is loaded, and instruction sets of processors other than x86-64.
+5. **On the register VM** (the owner, 2026-12-31: native code and bytecode are to be equals) the library is opened by the same code. `shvm` for a program that loads is then built with the border of
+   [vm-in-programs.md](vm-in-programs.md) in it, which is told that the program is on its own side: its values go over as a loaded module's do in a compiled program, with one difference. A dict that typed code of the
+   program holds (`dict[str, int]`, also a `dict[str, Any]`) stays the VM's, and the library has it by reference (`held_kind` in `runtime/vm/border.inc`, a `TableKind` of [typed-tables.md](typed-tables.md)); one that the library
+   made becomes such a dict where typed code takes it. A module that the VM's program loads as bytecode is called at the VM's own speed; a call into a library costs the crossing (below).
+6. **Nothing is closed.** A module that was changed is loaded by the next run of the program. The file is replaced by renaming, so a program that runs keeps the one it has.
+7. **What the library's objects do**: the standard modules that a compiled module imports are the VM's (section 9), so its values cross the border of [vm-in-programs.md](vm-in-programs.md) where an image's do
    not. What that border does not take is met more often: usage.md lists it. One case was a fault of the border's own: a list of compiled dynamic code given to a typed function of the library's.
 
 **Measured** (2026-12-31, clang 18, 4 cores of a cloud machine, one program; the better of two runs): `bench/vm_jit/dyn.py` as a module of a release program, compiled against the VM with its JIT: `arith` 4.8 and 7.5 ms, `dfib` 1.2 and 1.1,
@@ -144,11 +150,14 @@ wrote. `load_native=True` makes a build where they are not supported an error, w
 the two are close, 2.4 and 1.2 s. `-rdynamic` makes the program 10% larger
 (34.8 to 38.2 MB, with debug information).
 
+On the VM, against the one that loads bytecode alone: its size is 15.1 MB for 13.4, its start 2.96 ms for 2.83, and `bench/vm_jit` takes 0.97 of the time with the JIT and 0.96 without on average (`own` 7.6 ms for 4.5 and `cleanup` 9.7 for 6.6 are the
+slowest against it). A call of a function of a library from the program is 119 ns, of a bytecode module's 11, CPython's 34; an iteration of a loop in the module 3.6 ns for 7.5. So a library pays where a call does some work.
+
 **Not there yet**, each with an error that says so:
 
 - a class that derives from one of the program's, the standard library's or another loaded module's. Section 11 makes such a class out of one of the VM's;
   it needs a form for C++'s. Nor does a loaded module derive from a class of a compiled one. Such modules are loaded as bytecode, beside compiled ones;
-- Windows (per-thread state is read through the TEB there, decided 2026-12-20, with the dynamic C runtime for both), macOS, and `--static-cxx`;
+- Windows (per-thread state is read through the TEB there, decided 2026-12-20, with the dynamic C runtime for both), macOS, `--static-cxx`, and the VM of `build --vm --standalone`, which has its own C++ library in it: such a program loads bytecode;
 - replacing a module while the program runs;
 - hints: a loaded module's are not read (section 9), so its code is dynamic code's, compiled. Keeping those that name only built-in types would make it typed code.
 
