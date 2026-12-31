@@ -507,6 +507,12 @@ let lower_generator ?(deferred = false) ?(specialise : string list option = None
     | TCoro t -> (elt, TNone, t)
     | _ -> (elt, TNone, TNone) in
   let base = Printf.sprintf "snakehead::Generator<%s, %s, %s>" (cty base_y) (cty base_s) (cty base_r) in
+  let delegates_sent =
+    let found = ref false in
+    List.iter (iter_stmt (fun (s : stmt) -> match s.s with
+        | YieldFrom ({ ty = TGen (_, s', _); _ }, _) when s' <> TNone -> found := true
+        | _ -> ())) f.body;
+    !found in
   let shared = { regions = 0; members = []; closes; sends = base_s <> TNone; elt_ty = cty elt; send_ty = base_s; handles = false } in
   let g = { next_state = 0; state_var = "state"; exit_value = "-1"; top = true; shared } in
   let fx = make_fctx ~frameless:(frameless m f.name) m src ~ret:TNone ~self_cls:None ~params:f.fsig.params ~body:f.body ~gen:(Some g) ~is_exit:false in
@@ -724,6 +730,8 @@ let lower_generator ?(deferred = false) ?(specialise : string list option = None
                 (* a generator that closes is closed when dropped (SPEC.md 5.2 A8): the collector
                    hands it over (its gc_type's keep), or the program's end closes it *)
                 :: (if closes then [ C.MText "void close_dropped() override { snakehead::close_generator(this); }" ] else [])
+                (* (annotated Iterator[Y], though a generator it yields from takes what it is sent: dynamic code is told, where it sends) *)
+                @ (if base_s = TNone && delegates_sent then [ C.MText "bool takes_sent() const override { return true; }" ] else [])
                 @ (if head = "" then [] else
                       (* the members of a dependent base are named through it *)
                       List.map (fun n -> C.MText (Printf.sprintf "using %s::%s;" base n)) [ "state"; "sent"; "returned" ])

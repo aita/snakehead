@@ -2120,7 +2120,7 @@ struct GenAdapter final : DynIterator {
     bool send(const Any& v, Any& out) override
     {
         if (sends == nullptr) {   // (one whose yields' values nothing reads: what is sent goes nowhere)
-            if (it->takes_sent())
+            if (it->takes_sent() && !v.is_none())
                 return false;
             if (load(it->state) == 0 && !v.is_none()) {
                 raise_text<TypeError>("can't send non-None value to a just-started generator");
@@ -2190,6 +2190,29 @@ Any from_generator(Generator<T, Any, R>* g)
         else
             return raised() ? Any() : boxed(x);
     }, std::is_same_v<T, Any> && std::is_same_v<R, Any>);
+    return Any::of_object(&GenAdapter<T>::descriptor, static_cast<Object*>(static_cast<DynIterator*>(a)));
+}
+
+// ... and one that takes values of the type S, which `To` makes of an Any (or leaves its TypeError pending); None is a next()
+template <class T, class S, class R, class To>
+Any from_generator(Generator<T, S, R>* g, To)
+{
+    if (g == nullptr)
+        return Any();
+    GenAdapter<T>* a = make<GenAdapter<T>>(static_cast<Iterator<T>*>(g), [](Iterator<T>* it, const Any& v) {
+        T x{};
+        if (v.is_none())
+            x = next_or_stop(it);
+        else {
+            const S sent = To()(v);
+            if (!raised())
+                x = snakehead::send(static_cast<Generator<T, S, R>*>(it), sent);
+        }
+        if constexpr (std::is_same_v<T, Any>)
+            return x;
+        else
+            return raised() ? Any() : boxed(x);
+    });
     return Any::of_object(&GenAdapter<T>::descriptor, static_cast<Object*>(static_cast<DynIterator*>(a)));
 }
 

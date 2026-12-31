@@ -179,7 +179,7 @@ struct numbers final : Generator<Any, Any, Any> {
 
 // L95: def around(n):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct around final : Generator<Any, Any, Any> {
+struct around final : Generator<Any, Any, py::NoneType> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;

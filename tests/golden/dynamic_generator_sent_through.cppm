@@ -83,7 +83,7 @@ struct words final : Generator<str, Any, py::NoneType> {
 
 // L19: def whole():
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct whole final : Generator<Any, Any, Any> {
+struct whole final : Generator<Any, Any, py::NoneType> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;

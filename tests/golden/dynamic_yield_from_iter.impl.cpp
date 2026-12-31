@@ -640,8 +640,8 @@ void snk_h_top()
             SNK_KEEP(make_6); SNK_CHECK_GC(65);
     Tree* tmp_6 = py::dyn::to_object<Tree>(make_6, false);  SNK_KEEP(tmp_6); SNK_CHECK_GC(65);
     dynamic_yield_from_iter::g = py::stored_global<Any>(
-            py::dyn::from_iterator(py::make<dynamic_yield_from_iter::snk_u_sent>(tmp_6)));
-            SNK_GC();
+            py::dyn::from_generator(py::make<dynamic_yield_from_iter::snk_u_sent>(tmp_6),
+            [](const Any& v) -> Int { return py::dyn::to_int(v); }));  SNK_GC();
     // L66: print(next(g), next(g), [x for x in g])
     Any held66 = py::dyn::run(py::dyn::Op(42), "", {dynamic_yield_from_iter::g});
             SNK_KEEP(held66); SNK_CHECK_GC(66);

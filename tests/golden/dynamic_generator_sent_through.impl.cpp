@@ -196,7 +196,6 @@ bool whole::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        r = py::dyn::unbound();
         // L20: r = yield from lists()
         inner_1 = py::make<dynamic_generator_sent_through::lists>();
     case 1:;
@@ -394,7 +393,7 @@ SNK_GENERATOR_TABLES(words, "words");
 
 void whole::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, Any, Any>::trace_fields(t);
+    Generator<Any, Any, py::NoneType>::trace_fields(t);
     py::trace(t, this->r);
     py::trace(t, this->inner_1);
 }

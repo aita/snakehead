@@ -12497,10 +12497,12 @@ and fresh_instance loc ~key ~fkey ~name ~menv ~mod_name ~(self_cls : cls option)
       | A.Assign (_, { desc = A.Yield _; _ }) | A.AnnAssign (_, _, Some { desc = A.Yield _; _ }, _) -> true
       | A.FunctionDef _ | A.ClassDef _ -> false
       | _ -> List.exists (List.exists takes) (W.blocks s) in
-    let sent = if not (is_gen && List.exists takes body) then TNone else begin
+    let sent = if not is_gen then TNone else begin
         let k = "sent@" ^ key in
         match Implicit.find_partial k with
         | Some text -> parse_ty ~at:loc menv text
+        (* (one that yields from a generator that is sent values is sent the same: check_suspend records it) *)
+        | None when not (List.exists takes body) -> TNone
         | None -> Implicit.wait k; Implicit.partial_var k "none"
       end in
     let ret = match gen with
@@ -16444,7 +16446,19 @@ and check_suspend fs loc (v : A.expr) (target : (A.loc * string * ty option) opt
       if Implicit.is_placeholder t then ignore (expect_ty g.loc ~target:t (mk (Local (new_var Hidden.key y)) y g.loc))
       else if not (equal_ty y t || converts t y) then
         error g.loc "yield from a generator of %s in a generator of %s is not supported (its values are not %s)" (ty_name y) (ty_name t) (ty_name t);
+      let of_type t = mk (Local (new_var Hidden.key t)) t g.loc in
       (match (fs.ret, g'.ty) with
+       | TGen (_, s, _), TGen (_, s', _) when Implicit.is_placeholder s && s' <> TNone ->
+         if not (Implicit.is_placeholder s') then ignore (expect_ty g.loc ~target:s (of_type s'))
+       (* (what is sent to this one, whose type is being inferred, is the inner one's) *)
+       | (TIter _ | TGen (_, TNone, _)), TGen (_, s', _)
+         when s' <> TNone && not (Implicit.mentions_placeholder s') && Implicit.is_placeholder t && !Implicit.stack <> [] ->
+         let k = "sent@" ^ (List.hd !Implicit.stack).key in
+         if Implicit.find_partial k = None then begin
+           Implicit.set_partial k (ty_name s');
+           if runs_on () then begin Implicit.settled_some := true; raise Implicit.Settled end else raise Implicit.Restart
+         end
+       | TGen (_, s, _), TGen (_, s', _) when s <> TNone && Implicit.is_placeholder s' -> ignore (expect_ty g.loc ~target:s' (of_type s))
        | TGen (_, s, _), TGen (_, s', _) when s <> TNone && not (equal_ty s s') ->
          (* what this one is sent, converted for the inner one (snakehead::as_element); not when
             the inner one may be sent None, which a next() of this one sends it in CPython
