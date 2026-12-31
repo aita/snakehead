@@ -37,6 +37,16 @@ struct L {
     std::size_t capacity;
 };
 
+// an iterator of dynamic code (DynIter), as far as a step over a list reads it
+struct Walk {
+    const void* type;
+    W src, count;
+    std::int64_t index, stop, step;
+    std::int32_t kind, mode;
+    bool back;
+};
+constexpr std::int32_t walks_sequence = 0;   // DI_SEQ
+
 // a function value (FnObj); what it captured follows
 struct Fn {
     const void* type;

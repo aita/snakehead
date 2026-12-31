@@ -2640,11 +2640,76 @@ Object* list_of_tuple(Object* t)
 }
 
 bool dyn_compare(DOp op, Word a, Word b);
+bool item_equal_other(Word a, Word b);
 
 // two items of containers: the same object, or == (PyObject_RichCompareBool); of two floats the same nan too, by its bits
 bool same_nan(Word a, Word b) { return any_kind(a) == A_FLOAT && any_kind(b) == A_FLOAT && snakehead::detail::same_float(any_float(a), any_float(b)); }
 bool any_eq(Word a, Word b) { return dyn_compare(DOp::Eq, a, b); }
-bool item_equal(Word a, Word b) { return (any_kind(a) == A_OBJ && a.u == b.u) || dyn_compare(DOp::Eq, a, b) || same_nan(a, b); }
+inline bool is_plain_str(Word w) { return anyw::is_ref(w) && w.p->type == &StrObject::gc_type; }
+// Whether two items are the same (item_equal), where their kinds alone say how to compare them: ints of 48 bits, floats, strs, None. 1, 0, or
+// -1: another value is one of the two, whose == may be the program's (dynamic.cpp's same_plain)
+inline int same_plain(Word a, Word b)
+{
+    if (a.u == b.u)   // (the same number, or the very same object)
+        return 1;
+    if (anyw::is_int48(a) && anyw::is_int48(b))
+        return 0;
+    if (anyw::is_float(a) && anyw::is_float(b))
+        return snakehead::detail::same_float(any_float(a), any_float(b));
+    const bool s = is_plain_str(a), t = is_plain_str(b);
+    if (s && t)
+        return as_str(a).view() == as_str(b).view();
+    const auto plain = [](Word w) { return !anyw::is_ref(w); };   // (a number, a bool, None)
+    if (s || t || a.u == anyw::none || b.u == anyw::none)
+        return (s || plain(a)) && (t || plain(b)) ? 0 : -1;
+    return -1;
+}
+// The items of a plain list of Anys, neither lent nor by reference, or a tuple's
+struct PlainItems {
+    const Word* p;
+    std::int64_t n;
+};
+inline PlainItems items_now(Object* o)
+{
+    if (is_tuple_object(o))
+        return {fields_of(o), tuple_size(o)};
+    if (o->type != &ListObject<Word>::gc_type)
+        return {nullptr, 0};
+    const auto& items = static_cast<const ListObject<Word>*>(o)->items;
+    return {items.begin(), static_cast<std::int64_t>(items.size())};
+}
+// The first item from the i-th on that is x, or that same_plain does not tell; the length where there is none. (Of what is no plain list or
+// tuple nothing is looked at: i.)
+std::int64_t first_like(Object* o, std::int64_t i, Word x)
+{
+    const auto [p, n] = items_now(o);
+    if (p == nullptr)
+        return i;
+    if (anyw::is_int48(x))
+        for (; i < n && anyw::is_int48(p[i]) && p[i].u != x.u; ++i)
+            ;
+    while (i < n && same_plain(p[i], x) == 0)
+        ++i;
+    return i;
+}
+// The first place from the i-th on where a and b have items that are not the same, or that same_plain does not tell; the shorter one's
+// length where there is none
+std::int64_t first_apart(Object* a, Object* b, std::int64_t i)
+{
+    const auto [p, n] = items_now(a);
+    const auto [q, m] = items_now(b);
+    if (p != nullptr && q != nullptr)
+        while (i < n && i < m && same_plain(p[i], q[i]) == 1)
+            ++i;
+    return i;
+}
+bool item_equal(Word a, Word b)
+{
+    if (const int same = same_plain(a, b); same >= 0)
+        return same != 0;
+    return item_equal_other(a, b);
+}
+bool item_equal_other(Word a, Word b) { return dyn_compare(DOp::Eq, a, b) || same_nan(a, b); }
 
 // < <= > >= of two lists or two tuples: by their first unequal elements, else their lengths
 bool seq_compare(DOp op, Object* a, Object* b)
@@ -3113,6 +3178,79 @@ constexpr snakehead::dyn::ArrayHost array_host{
     },
     [](const snakehead::Any& a, const snakehead::Any& b) { return any_eq(from_any(a), from_any(b)); }};
 
+// A plain list of Anys, neither lent nor by reference, that has items: null for anything else
+inline const ListObject<Word>* plain_items(Word v)
+{
+    if (any_kind(v) != A_OBJ || v.p->type != &ListObject<Word>::gc_type)
+        return nullptr;
+    const auto* o = static_cast<const ListObject<Word>*>(v.p);
+    return o->items.size() == 0 ? nullptr : o;
+}
+// an int or a bool that a word of 64 bits holds
+bool fits_word(Word w)
+{
+    if (any_kind(w) != A_INT || anyw::is_int48(w))
+        return true;
+    const Int i = any_Int(w);
+    return i >= Int(INT64_MIN) && i <= Int(INT64_MAX);
+}
+// The sum of a list of 48-bit ints alone, or of floats alone (dynamic.cpp's sum_plain); false: nothing was done
+bool sum_plain(Word of, Word start, Word& out)
+{
+    const auto* o = plain_items(of);
+    if (o == nullptr)
+        return false;
+    const Word* p = o->items.begin();
+    const Word* const end = p + o->items.size();
+    if (anyw::is_int48(*p) && anyw::is_int48(start)) {
+        std::int64_t t = static_cast<std::int64_t>(start.u << 16) >> 16;
+        for (; p != end; ++p) {
+            if (!anyw::is_int48(*p) || __builtin_add_overflow(t, static_cast<std::int64_t>(p->u << 16) >> 16, &t)) [[unlikely]]
+                return false;
+        }
+        if (t < anyw::int_min || t > anyw::int_max)
+            return false;
+        out = box_int(Int(t));
+        return true;
+    }
+    if (!anyw::is_float(*p) || !(anyw::is_float(start) || (anyw::is_int48(start) && (start.u & anyw::payload) == 0)))
+        return false;
+    snakehead::dyn::FloatSum floats;
+    floats.high = anyw::is_float(start) ? any_float(start) : 0.0 + any_float(*p++);
+    for (; p != end; ++p) {
+        if (!anyw::is_float(*p)) [[unlikely]]
+            return false;
+        floats.add(any_float(*p));
+    }
+    out = box_float(floats.value());
+    return true;
+}
+// The least (or the greatest) of a list of 48-bit ints alone, or of floats alone: the first of those that are equal
+bool most_plain(Word of, bool least, Word& out)
+{
+    const auto* o = plain_items(of);
+    if (o == nullptr)
+        return false;
+    const Word* p = o->items.begin();
+    const Word* const end = p + o->items.size();
+    Word best = *p;
+    const auto walk = [&](auto fits, auto value) {
+        for (; p != end; ++p) {
+            if (!fits(*p)) [[unlikely]]
+                return false;
+            if (least ? value(*p) < value(best) : value(*p) > value(best))
+                best = *p;
+        }
+        out = best;
+        return true;
+    };
+    if (anyw::is_int48(best))
+        return walk([](Word w) { return anyw::is_int48(w); }, [](Word w) { return static_cast<std::int64_t>(w.u << 16); });
+    if (is_plain_str(best))
+        return walk(is_plain_str, [](Word w) { return as_str(w).view(); });
+    return anyw::is_float(best) && walk([](Word w) { return anyw::is_float(w); }, [](Word w) { return any_float(w); });
+}
+
 bool dyn_contains(Word c, Word x)
 {
     SNAKEHEAD_VM_DEFER(foreign(c), defer_truth(DOp::Contains, {x, c}))
@@ -3147,16 +3285,17 @@ bool dyn_contains(Word c, Word x)
     if (raised())
         return false;
     if (is_tuple_w(c)) {
-        for (std::int64_t i = 0; i < tuple_size(c.p); i++)
+        for (std::int64_t i = first_like(c.p, 0, x); i < tuple_size(c.p); i = first_like(c.p, i + 1, x))
             if (item_equal(fields_of(c.p)[i], x) || raised())
                 return !raised();
         return false;
     }
     if (any_kind(c) == A_OBJ && is_list_object(c.p)) {
-        bool found = false;
-        Object* l = any_list_of(c.p);
-        list_each(l, [&](Word w) { if (!found && !raised() && item_equal(w, x)) found = true; });
-        return found;
+        Object* const l = any_list_of(c.p);
+        for (std::int64_t i = first_like(l, 0, x); i < list_size(l); i = first_like(l, i + 1, x))
+            if (item_equal(any_of_element(l, i), x) || raised())
+                return !raised();
+        return false;
     }
     if (is_dict_a(c))
         return dict_a(c).contains(AnyKey{x});
@@ -5066,11 +5205,12 @@ Word str_method(Word v, std::string_view name, const Word* x, std::uint32_t npos
             return Word();
         list<str> parts;
         for (std::int64_t i = 0; i < list_size(items); i++) {
-            const Word p = indexed(any_of_element(items, i));
+            const Word given = any_of_element(items, i);
+            const Word p = is_plain_str(given) ? given : indexed(given);
             if (raised())
                 return Word();
             if (any_kind(p) != A_OBJ || p.p->type != &StrObject::gc_type)
-                return throw_text<TypeError>("sequence item " + std::to_string(i) + ": expected str instance, " + any_tp_name(p) + " found"), Word();
+                return throw_text<TypeError>("sequence item " + std::to_string(i) + ": expected str instance, " + any_tp_name(given) + " found"), Word();
             parts.append(as_str(p));
         }
         return of_str(as_str(v).join(parts));
@@ -5122,7 +5262,8 @@ Word index_of_value(const Word* args, std::uint32_t n)
     std::int64_t i = lo.given ? lo.value : 0;
     if (i < 0)
         i = std::max<std::int64_t>(i + size(), 0);
-    for (; i < size() && i < (!hi.given ? INT64_MAX : hi.value < 0 ? hi.value + size() : hi.value); i++)
+    const std::int64_t end = !hi.given ? INT64_MAX : hi.value < 0 ? hi.value + size() : hi.value;
+    for (i = first_like(v.p, i, args[1]); i < size() && i < end; i = first_like(v.p, i + 1, args[1]))
         if (item_equal(tup ? fields_of(v.p)[i] : any_of_element(v.p, i), args[1]) || raised())
             return raised() ? Word() : box_int(i);
     return throw_text<ValueError>(tup ? "tuple.index(x): x not in tuple" : "list.index(x): x not in list"), Word();
@@ -5613,7 +5754,7 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
         if (name != "count")
             return no_method(v, name), Word();
         std::int64_t count = 0;
-        for (std::int64_t i = 0; i < tuple_size(v.p); i++)
+        for (std::int64_t i = first_like(v.p, 0, args[1]); i < tuple_size(v.p); i = first_like(v.p, i + 1, args[1]))
             if (item_equal(fields_of(v.p)[i], args[1]))
                 count++;
             else if (raised())
@@ -5654,7 +5795,7 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
             return index_of_value(args, n);
         if (name == "count" || name == "remove") {
             std::int64_t count = 0;
-            for (std::int64_t i = 0; i < l.size().value(); i++) {
+            for (std::int64_t i = first_like(v.p, 0, args[1]); i < l.size().value(); i = first_like(v.p, i + 1, args[1])) {
                 if (item_equal(l.unchecked(i), args[1])) {
                     if (name == "remove") {
                         if (i < l.size().value())   // (an __eq__ may have shortened it)
@@ -6529,9 +6670,13 @@ void sort_by_keys(Object* xs, Object* keys, bool reverse)
     std::vector<std::int64_t> places(static_cast<std::size_t>(n));   // (CPython reverses, sorts, and reverses back)
     for (std::int64_t i = 0; i < n; i++)
         places[static_cast<std::size_t>(i)] = reverse ? n - 1 - i : i;
-    snakehead::detail::listsort(places.data(), static_cast<std::ptrdiff_t>(n), [&](std::int64_t a, std::int64_t b) {
-        return !raised() && dyn_compare(DOp::Lt, any_of_element(keys, a), any_of_element(keys, b));
-    });
+    const auto key = [&](std::int64_t i) { return any_of_element(keys, i); };
+    if (n > 1 && !snakehead::detail::sort_plain<std::int64_t>(places, key, [](Word w, std::int64_t& k) { return anyw::is_int48(w) && (k = static_cast<std::int64_t>(w.u << 16) >> 16, true); })
+        && !snakehead::detail::sort_plain<std::string_view>(places, key, [](Word w, std::string_view& k) { return is_plain_str(w) && (k = as_str(w).view(), true); })
+        && !snakehead::detail::sort_plain<double>(places, key, [](Word w, double& k) { return anyw::is_float(w) && (k = any_float(w), true); }))
+        snakehead::detail::listsort(places.data(), static_cast<std::ptrdiff_t>(n), [&](std::int64_t a, std::int64_t b) {
+            return !raised() && dyn_compare(DOp::Lt, any_of_element(keys, a), any_of_element(keys, b));
+        });
     if (raised())
         return;
     if (list_size(xs) != n)
@@ -6780,24 +6925,28 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
             return throw_text<TypeError>("sum() can't sum strings [use ''.join(seq) instead]"), Word();
         if (is_bytes_w(acc))
             return throw_text<TypeError>(std::string("sum() can't sum ") + any_tp_name(acc) + " [use b''.join(seq) instead]"), Word();
+        if (Word r; sum_plain(x[0], acc, r))
+            return r;
         auto* it = static_cast<DynIter*>(dyn_iter(x[0], true).p);
         if (raised())
             return Word();
-        // (as runtime/src/dynamic.cpp's: ints of 64 bits, then floats compensated, then each value by its + alone)
-        const auto word = [](const Word& a) {
-            std::int64_t n;
-            const AnyKind k = any_kind(a);
-            return k == A_BOOL || (k == A_INT && snakehead::bigint::to_i64(any_Int(a).word(), n));
-        };
-        enum { Ints, Floats, Plain } adds = any_kind(acc) == A_FLOAT ? Floats : any_kind(acc) == A_INT && word(acc) ? Ints : Plain;
-        snakehead::dyn::FloatSum floats;   // while adds is Floats: the value of acc
-        if (adds == Floats)
+        using snakehead::dyn::SumStage;
+        SumStage stage = any_kind(acc) == A_INT && fits_word(acc) ? SumStage::Ints : any_kind(acc) == A_FLOAT ? SumStage::Floats : SumStage::Others;
+        snakehead::dyn::FloatSum floats;   // at Floats: the sum
+        if (stage == SumStage::Floats)
             floats.high = any_float(acc);
         for (Word v; dyn_step(it, &v);) {
-            if (adds == Floats) {
-                const AnyKind k = any_kind(v);
-                if (k == A_FLOAT || k == A_INT || k == A_BOOL) {
-                    floats.add(k == A_FLOAT ? any_float(v) : dyn_exec(DOp::Float, "", &v, 1).f);
+            const AnyKind k = any_kind(v);
+            if (stage == SumStage::Floats) {
+                if (k == A_FLOAT) {
+                    floats.add(any_float(v));
+                    continue;
+                }
+                Word whole = v;
+                if (k == A_OBJ && !enum_prim(v, false, &whole))
+                    whole = v;
+                if (const AnyKind w = any_kind(whole); w == A_INT || w == A_BOOL) {
+                    floats.add(dyn_exec(DOp::Float, "", &whole, 1).f);
                     if (raised())
                         return Word();
                     continue;
@@ -6808,15 +6957,15 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
             acc = dyn_binary(DOp::Add, acc, v);
             if (raised())
                 return Word();
-            if (adds == Ints && !(word(v) && word(acc))) {
-                adds = any_kind(acc) == A_FLOAT ? Floats : Plain;
-                if (adds == Floats)
-                    floats = {any_float(acc), 0};
-            }
+            if (stage == SumStage::Ints && (k == A_INT || k == A_BOOL) && fits_word(v) && fits_word(acc))
+                continue;
+            stage = stage == SumStage::Ints && any_kind(acc) == A_FLOAT ? SumStage::Floats : SumStage::Others;
+            if (stage == SumStage::Floats)
+                floats = {any_float(acc), 0};
         }
         if (raised())
             return Word();
-        return adds == Floats ? box_float(floats.value()) : acc;
+        return stage == SumStage::Floats ? box_float(floats.value()) : acc;
     }
     if (name == "min" || name == "max") {
         if (!only({"key", "default"}))
@@ -6830,6 +6979,8 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         list<Word> args;
         for (std::uint32_t i = 0; i < npos; i++)
             args.append(x[i]);
+        if (Word r; npos == 1 && any_kind(kw("key", wp(nullptr))) == A_NONE && most_plain(x[0], name == "min", r))
+            return r;
         auto* it = static_cast<DynIter*>(dyn_iter(npos == 1 ? x[0] : wp(args.object()), true).p);
         if (raised())
             return Word();

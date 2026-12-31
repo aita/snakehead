@@ -3637,6 +3637,7 @@ std::string any_text(Word w, bool as_str);
 bool any_equal(Word a, Word b);
 bool any_same(Word a, Word b);
 bool same_nan(Word a, Word b);
+std::int64_t first_apart(Object* a, Object* b, std::int64_t i);   // dynamic.inc
 bool any_eq(Word a, Word b);     // a == b, by dyn_compare
 int value_equal(Word a, Word b);   // dynamic.inc
 #ifndef SNAKEHEAD_VM_C_STACK_MARGIN   // (c_stack_low)
@@ -5422,7 +5423,7 @@ bool any_equal(Word a, Word b)
         if (list_size(a.p) != list_size(b.p))
             return false;
         const CompareDepth depth;
-        for (std::int64_t i = 0; i < list_size(a.p) && i < list_size(b.p); i++)
+        for (std::int64_t i = first_apart(a.p, b.p, 0); i < list_size(a.p) && i < list_size(b.p); i = first_apart(a.p, b.p, i + 1))
             if (!any_same(any_of_element(a.p, i), any_of_element(b.p, i)))
                 return false;
         return list_size(a.p) == list_size(b.p);
@@ -5432,7 +5433,7 @@ bool any_equal(Word a, Word b)
         if (n != tuple_size(b.p))
             return false;
         const CompareDepth depth;
-        for (std::int64_t i = 0; i < n; i++)
+        for (std::int64_t i = first_apart(a.p, b.p, 0); i < n; i = first_apart(a.p, b.p, i + 1))
             if (!any_same(fields_of(a.p)[i], fields_of(b.p)[i]))
                 return false;
         return true;

@@ -41,7 +41,7 @@ extern u32 J_return_count;
 extern W* J_regs_used;
 extern const void* J_native_image;
 void J_native(W* a, u32 n, W* r);
-extern char J_regs_end[], J_list_word_type[], J_str_type[], J_bytes_type[], J_bytearray_type[], J_tuple_type[];
+extern char J_regs_end[], J_list_word_type[], J_str_type[], J_bytes_type[], J_bytearray_type[], J_tuple_type[], J_dyniter_type[];
 extern F* J_frames_last;
 u64 J_helper(W* R, u32 ins, const void* im, const u32* ip, Cell* cell);
 u64 J_RETRY(W*, F*, i64, double);    // from the second stencil back to the instruction's first
@@ -576,6 +576,25 @@ STENCIL(RESUME)
     R = fr->base;
     __asm__("" : "=x"(f));
     [[clang::musttail]] return reinterpret_cast<Code>(r)(R, fr, t, f);
+}
+// ... of a for loop, by an iterator that dynamic code made of a value it does not know: over a list of Anys the step is here (its
+// length and its items as they are now, as CPython's); the last step and every other iterator are RESUME's
+STENCIL(RESUME_FOR)
+{
+    const u64 o = REG(B).u;
+    Walk* const w = reinterpret_cast<Walk*>(o);
+    if (likely(w->type == reinterpret_cast<const void*>(NEAR(J_dyniter_type)) && w->kind == walks_sequence && !w->back)) {
+        const L* const l = static_cast<const L*>(w->src.p);
+        const i64 at = w->index;
+        if (likely(l->type == reinterpret_cast<const void*>(NEAR(J_list_word_type)) && static_cast<u64>(at) < static_cast<u64>(l->size))) {
+            t = static_cast<const i64*>(l->data)[at];
+            w->index = at + 1;
+            REG(A).i = t;
+            reinterpret_cast<W*>(reinterpret_cast<char*>(R) + H(A) + 8)->i = 0;
+            NEXT;
+        }
+    }
+    SLOW;
 }
 // a yield, a generator's end, or a generator function's first instruction, in a frame that compiled code pushed: J_suspend
 // pops it and answers where its resumer or its caller goes on; 0 having done nothing, 1 with an exception

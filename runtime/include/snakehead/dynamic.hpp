@@ -247,6 +247,9 @@ struct FloatSum {
     }
     inline double value() const { return low != 0 && std::isfinite(low) ? high + low : high; }
 };
+// What sum() is at, as CPython's goes on: ints while each and the sum fit 64 bits; after another value floats, where that gave one, whose
+// rounding is made up for, an int's too; and after what is neither, a + b of each. It never goes back.
+enum class SumStage { Ints, Floats, Others };
 
 // s.translate(table): lookup gives what a code point maps to, false for one the table lacks; `once`: it runs no code
 // of the program's
