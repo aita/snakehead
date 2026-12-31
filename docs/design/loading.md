@@ -153,7 +153,7 @@ wrote. `load_native=True` makes a build where they are not supported an error, w
 the two are close, 2.4 and 1.2 s. `-rdynamic` makes the program 10% larger
 (34.8 to 38.2 MB, with debug information).
 
-On the VM, against the one that loads bytecode alone: its size is 15.1 MB for 13.4, its start 2.96 ms for 2.83, and `bench/vm_jit` takes 0.97 of the time with the JIT and 0.96 without on average (raising an exception of the program's own: `own` 6.3 ms for 5.7, `cleanup` 11.3 for 10.5). A call of a function of a library from the program is 119 ns, of a bytecode module's 11, CPython's 34; an iteration of a loop in the module 3.6 ns for 7.5. So a library pays where a call does some work.
+On the VM, against the one that loads bytecode alone: its size is 15.1 MB for 13.4, its start 2.96 ms for 2.83, and `bench/vm_jit` takes 0.97 of the time with the JIT and 0.96 without on average (raising an exception of the program's own: `own` 6.2 ms for 5.7, `cleanup` 10.9 for 10.5). A call of a function of a library from the program is 119 ns, of a bytecode module's 11, CPython's 34; an iteration of a loop in the module 3.6 ns for 7.5. Where typed code of the program makes the call in a loop (`m.f(i)`, `m` an `Any`), it is 177 ns for a library, 215 for bytecode. So a library pays where a call does some work.
 
 **Not there yet**, each with an error that says so:
 
