@@ -2963,6 +2963,8 @@ and field_access fs loc (b : expr) attr =
             if dynamic_now () && unboxable b.ty = None then
               if attr = "__class__" then dyn "builtin:type" TAny loc [ to_any loc b ] else read_by_name fs loc b attr
             else (of_inner_class loc c attr; error loc "%s has no attribute %s" c.cname attr)))))
+  (* (of None, CPython's AttributeError) *)
+  | TOptional (TClass _) when dynamic_now () && unboxable b.ty = None -> read_by_name fs loc (to_any loc b) attr
   | TOptional (TClass _) | TOptional TTraceback -> error loc "this value may be None: test `is not None` first"
   | TTraceback -> traceback_attribute loc b attr
   | TAny when dynamic_now () && attr = "__class__" -> dyn "builtin:type" TAny loc [ b ]
@@ -8869,6 +8871,7 @@ and method_call_of fs loc (f : A.expr) (b : expr) shown attr args kws =
   | TDictView (w, _, _) when attr = "mapping" -> error loc "%s.mapping is not supported by Snakehead yet" (dview_name w)
   | TDictView _ ->   (* mypy's error (CPython: AttributeError) *)
     error loc "\"%s\" has no attribute \"%s\"" (ty_name b.ty) attr
+  | TOptional (TClass _) when dynamic_now () && unboxable b.ty = None -> dyn_method_call fs loc (to_any loc b) attr args kws
   | TOptional _ -> error loc "this value may be None: test `is not None` first"
   | TAny | TType _ when dynamic_now () ->
     if b.ty = TAny && (Dynamic.is_stored attr || Hashtbl.mem Dynamic.getters attr) then stored_call fs loc b attr args kws
@@ -9427,6 +9430,11 @@ and log_call fs loc (f : A.expr) what recv args kws =
 (* The call of the method itself, [found] by the name [attr], where no overload of it is a def of its own *)
 and own_method_call fs loc (f : A.expr) (b : expr) (c : cls) (found : meth option) attr args kws =
   match found with
+  (* c.__exit__(None, None, None) *)
+  | Some m when dynamic_now () && unboxable b.ty = None && String.length attr > 4 && String.sub attr 0 2 = "__" && String.ends_with ~suffix:"__" attr
+                && not (List.mem attr [ "__init__"; "__next__"; "__fspath__"; "__call__"; "__new__" ]) && not (is_class_level m)
+                && not (match fctx.meth with Some t -> trampoline_of_name t.mname || Total_ordering.makes t | None -> false) ->
+    method_by_name fs loc (to_any loc b) attr args kws
   | Some m when implicit_meth m ->
     if String.length attr > 4 && String.sub attr 0 2 = "__" && not (List.mem attr [ "__next__"; "__fspath__"; "__call__" ])
        && not (match fctx.meth with Some t -> Total_ordering.makes t | None -> false) then

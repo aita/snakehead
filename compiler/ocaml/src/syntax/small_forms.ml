@@ -4,6 +4,7 @@
        x = ...                                the one object of stdlib/_dyn_ellipsis.py
        __class__ (in a method of C)           C
        x.__class__(a)                         type(x)(a)
+       x.__str__(), __repr__, __hash__        str(x), repr(x), hash(x)
        __hash__ = None (in a class's body)    def __hash__(self): raise TypeError(f"unhashable type: '{type(self).__name__}'")
        x = property(_get, _set) (the same)    @property
                                               def x(self): return C._get(self)
@@ -168,8 +169,21 @@ let rec plain_targets (s : A.stmt) : A.stmt =
   | A.ClassDef c -> { s with s = A.ClassDef { c with cbody = List.map plain_targets c.cbody } }
   | _ -> W.map_blocks (List.map plain_targets) s
 
+(* x.__str__(), what object gives each class, as the built-in function that calls it *)
+let of_object = [ ("__str__", "str"); ("__repr__", "repr"); ("__hash__", "hash"); ("__dir__", "dir") ]
+let by_function (m : A.module_) : A.module_ =
+  let classes = List.filter_map (fun (s : A.stmt) -> match s.s with A.ClassDef c -> Some c.cname | _ -> None) m.body in
+  let free = lazy (List.filter (fun (_, f) -> not (Implicit_import.binds f m.body)) of_object) in
+  let expr (e : A.expr) = match e.desc with
+    | A.Call ({ desc = A.Attribute (x, n); loc }, [], []) when List.mem_assoc n of_object && List.mem_assoc n (Lazy.force free)
+        && (match x.desc with
+            | A.Name c -> not (List.mem c classes || c = "cls") | A.Call ({ desc = A.Name ("super" | "type"); _ }, _, _) -> false | _ -> true) ->
+      { e with desc = A.Call ({ A.desc = A.Name (List.assoc n of_object); loc }, [ x ], []) }
+    | _ -> e in
+  { A.body = List.map (Ctxmgr.map_stmt expr) m.body }
+
 let module_ (m : A.module_) : A.module_ =
-  let m = { A.body = List.map plain_targets m.body } in
+  let m = by_function { A.body = List.map plain_targets m.body } in
   let m = { A.body = List.concat_map (fun (s : A.stmt) -> match s.s with
       | A.ClassDef c -> let before, cbody = decorated_static c in before @ [ { s with s = A.ClassDef { c with cbody } } ]
       | _ -> [ s ]) m.body } in

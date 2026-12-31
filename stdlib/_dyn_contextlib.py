@@ -167,6 +167,126 @@ class aclosing:
         yield from awaited(self.thing.aclose())
 
 
+def _on_exit(callback, args, kwds):
+    def exit_wrapper(exc_type, exc, tb):
+        callback(*args, **kwds)
+
+    return exit_wrapper
+
+
+def _fix_exception_context(new_exc, old_exc, frame_exc):
+    # Context may not be correct, so find the end of the chain
+    while True:
+        exc_context = new_exc.__context__
+        if exc_context is None or exc_context is old_exc:
+            return
+        if exc_context is frame_exc:
+            break
+        new_exc = exc_context
+    # Change the end of the chain to point to the exception
+    # we expect it to reference
+    new_exc.__context__ = old_exc
+
+
+class ExitStack:
+    """Context manager for dynamic management of a stack of exit callbacks.
+
+    For example:
+        with ExitStack() as stack:
+            files = [stack.enter_context(open(fname)) for fname in filenames]
+            # All opened files will automatically be closed at the end of
+            # the with statement, even if attempts to open files later
+            # in the list raise an exception.
+    """
+
+    def __init__(self):
+        self._exit_callbacks = []
+
+    def pop_all(self):
+        """Preserve the context stack by transferring it to a new instance."""
+        new_stack = type(self)()
+        new_stack._exit_callbacks = self._exit_callbacks
+        self._exit_callbacks = []
+        return new_stack
+
+    def push(self, exit):
+        """Registers a callback with the standard __exit__ method signature.
+
+        Can suppress exceptions the same way __exit__ method can.
+        Also accepts any object with an __exit__ method (registering a call
+        to the method instead of the object itself).
+        """
+        if hasattr(type(exit), "__exit__"):
+            self._exit_callbacks.append(exit.__exit__)
+        else:
+            self._exit_callbacks.append(exit)
+        return exit  # Allow use as a decorator.
+
+    def enter_context(self, cm):
+        """Enters the supplied context manager.
+
+        If successful, also pushes its __exit__ method as a callback and
+        returns the result of the __enter__ method.
+        """
+        cls = type(cm)
+        if not hasattr(cls, "__enter__") or not hasattr(cls, "__exit__"):
+            raise TypeError(
+                f"'{cls.__module__}.{cls.__qualname__}' object does not support the context manager protocol"
+            )
+        result = cm.__enter__()
+        self._exit_callbacks.append(cm.__exit__)
+        return result
+
+    def callback(self, callback, /, *args, **kwds):
+        """Registers an arbitrary callback and arguments.
+
+        Cannot suppress exceptions.
+        """
+        self._exit_callbacks.append(_on_exit(callback, args, kwds))
+        return callback  # Allow use as a decorator
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc_details):
+        return self._snk_unwind(exc_details[1])
+
+    def _snk_unwind(self, exc):
+        received_exc = frame_exc = exc
+        # Callbacks are invoked in LIFO order to match the behaviour of
+        # nested context managers
+        suppressed_exc = False
+        pending_raise = False
+        while self._exit_callbacks:
+            cb = self._exit_callbacks.pop()
+            try:
+                if exc is None:
+                    done = cb(None, None, None)
+                else:
+                    done = cb(type(exc), exc, exc.__traceback__)
+                if done:
+                    suppressed_exc = True
+                    pending_raise = False
+                    exc = None
+            except BaseException as new_exc:
+                # simulate the stack of exceptions by setting the context
+                _fix_exception_context(new_exc, exc, frame_exc)
+                pending_raise = True
+                exc = new_exc
+        if pending_raise:
+            fixed_ctx = exc.__context__
+            try:
+                raise exc
+            except BaseException:
+                exc.__context__ = fixed_ctx
+                raise
+        return received_exc is not None and suppressed_exc
+
+    def close(self):
+        """Immediately unwind the context stack."""
+        self._snk_unwind(None)
+
+
 class RedirectStream:
     _snk_which = 1
 
