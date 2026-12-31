@@ -107,6 +107,9 @@ let names = [
   (("contextlib", "_GeneratorContextManagerNone"),
    ("_finish",
     ""));
+  (("contextlib", "suppress"),
+   ("_takes",
+    ""));
   (("csv", "DictWriter"),
    ("",
     "_dialect _file"));

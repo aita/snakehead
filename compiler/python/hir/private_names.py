@@ -46,6 +46,7 @@ NAMES: dict[str, str] = {
     "configparser.RawConfigParser": "_chosen _default_interpolation _maps _merged _missing _raw _value",
     "contextlib._GeneratorContextManager": "_finish",
     "contextlib._GeneratorContextManagerNone": "_finish",
+    "contextlib.suppress": "_takes",
     "csv.DictWriter": "_dialect _file",
     "csv.Reader": "_lines _parser",
     "csv._Parser": "_add _chars",

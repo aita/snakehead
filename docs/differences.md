@@ -215,6 +215,8 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
   compile-time error (`tests/rejects/exception_attribute_annotated.py`). Those that `str()` shows and that are not held here (`msg` below `ImportError`;
   `msg`, `filename` and `lineno` below `SyntaxError`; a `UnicodeError`'s) are refused in an `__init__` (`exception_attribute_shown.py`); in dynamic code, setting them, or
   `name` below `ImportError` or `__notes__`, after `__init__` is a TypeError that says so.
+- A class derived from `ExceptionGroup` whose `__init__` takes more than a message and exceptions is made with them; CPython raises a TypeError
+  unless the class has its own `__new__`, which is not supported here yet.
 - In dynamic code a field that `__init__` may leave unset (first set under an `if`, or in another method) comes in `vars(o)`
   after those that `__init__` always sets: with `if f: self.x = 1` before `self.y = 2`, `vars(o)` has `y`, then `x`, where
   CPython's order is that of the assignments. Fields of the first kind keep theirs among themselves.

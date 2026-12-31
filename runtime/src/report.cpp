@@ -991,6 +991,12 @@ std::vector<std::vector<Located>> locate(const std::vector<void*>& pcs)
 }
 #endif
 
+void append_number(std::string& out, std::int64_t n)
+{
+    char digits[24];
+    out.append(digits, detail::message(digits, n));
+}
+
 // f(entry) of each entry the report shows, outermost first
 template <class F>
 void each_entry(const Traceback* tb, F f)
@@ -1012,12 +1018,6 @@ void each_entry(const Traceback* tb, F f)
 // text comes from an engine that carries it (add_source_line, add_source_lookup), whose code is
 // linked with it.
 const std::string* (*source_text_hook)(const char* file, long line) = nullptr;
-
-void append_number(std::string& out, std::int64_t n)
-{
-    char digits[24];
-    out.append(digits, detail::message(digits, n));
-}
 
 // As format_frames below: each frame and its source line, one repeated more than three times counted
 std::string frames_text(const Traceback* tb)
@@ -1233,45 +1233,166 @@ str exception_type_name(const BaseException* e)
     return str(std::string_view(descriptor_of(e)->name));
 }
 
+// -- an exception with its chain, as traceback.TracebackException holds it
+
+namespace {
+
+constexpr std::size_t max_group_width = 15, max_group_depth = 10;
+
+struct Shown {
+    const BaseException* e;
+    std::size_t cause = 0, context = 0;    // the places of those that are shown before it, or 0 (that is the first, which no other shows)
+    std::size_t first = 0, count = 0;      // ... of a group's exceptions
+};
+
+// The exceptions met, each with the places of what it shows, in the order in which CPython's constructor meets them: a cause
+// or a context met before ends the chain there
+std::vector<Shown> shown_of(const BaseException* top)
+{
+    std::vector<Shown> all{{top}};
+#if defined(SNAKEHEAD_MCU)
+    const auto seen = [&all](const BaseException* x) {   // (in the list already: no set's code for a chain of a few)
+        return std::any_of(all.begin(), all.end(), [x](const Shown& s) { return s.e == x; });
+    };
+    const auto add = [&all](const BaseException* x) {
+        all.push_back({x});
+        return all.size() - 1;
+    };
+#else
+    std::unordered_set<const BaseException*> met{top};
+    const auto seen = [&met](const BaseException* x) { return met.count(x) != 0; };
+    const auto add = [&](const BaseException* x) {
+        met.insert(x);
+        all.push_back({x});
+        return all.size() - 1;
+    };
+#endif
+    std::vector<std::size_t> queue{0};
+    while (!queue.empty()) {
+        const std::size_t at = queue.back();
+        queue.pop_back();
+        const BaseException* const e = all[at].e;
+        if (e->cause != nullptr && !seen(e->cause))
+            all[at].cause = add(e->cause);
+        else if (e->context != nullptr && !e->suppress_context && !seen(e->context))
+            all[at].context = add(e->context);
+        const std::size_t below = all[at].cause + all[at].context;   // (one of them, or none)
+        if (e->is_group) {
+            all[at].count = static_cast<std::size_t>(group_size(e).value());
+            all[at].first = all.size();
+            for (std::size_t i = 0; i < all[at].count; i++)
+                add(group_item(e, Int(static_cast<std::int64_t>(i))));
+        }
+        if (below != 0)
+            queue.push_back(below);
+        for (std::size_t i = 0; i < all[at].count; i++)
+            queue.push_back(all[at].first + i);
+    }
+    return all;
+}
+
+struct GroupText {
+    const std::vector<Shown>& all;
+    std::string out;
+    std::size_t depth = 0;
+    bool need_close = false;
+
+    void emit(const std::string& text, char margin = '|')   // (each of its lines after the margin)
+    {
+        if (depth == 0) {
+            out += text;
+            return;
+        }
+        std::size_t at = 0;
+        while (at < text.size()) {
+            std::size_t end = text.find('\n', at);
+            end = end == std::string::npos ? text.size() : end + 1;
+            out.append(2 * depth, ' ');
+            out += margin;
+            out += ' ';
+            out.append(text, at, end - at);
+            at = end;
+        }
+    }
+
+    void group(const Shown& s, const std::string& where)
+    {
+        const bool top = depth == 0;
+        if (top)
+            depth++;
+        if (!where.empty()) {
+            emit("Exception Group Traceback (most recent call last):\n", top ? '+' : '|');
+            emit(where);
+        }
+        emit(exception_only(s.e));
+        const std::size_t n = std::min(s.count, max_group_width + 1);
+        need_close = false;
+        for (std::size_t i = 0; i < n; i++) {
+            const bool last = i == n - 1;
+            if (last)
+                need_close = true;   // (the last of its own exceptions may write the closing line)
+            out.append(2 * depth, ' ');
+            out += i == 0 ? "+-+---------------- " : "  +---------------- ";
+            if (i < max_group_width)
+                append_number(out, static_cast<long>(i + 1));
+            else
+                out += "...";
+            out += " ----------------\n";
+            depth++;
+            if (i < max_group_width) {
+                exception(s.first + i);
+            } else {
+                std::string more = "and ";
+                append_number(more, static_cast<long>(s.count - max_group_width));
+                emit(more + (s.count - max_group_width > 1 ? " more exceptions\n" : " more exception\n"));
+            }
+            if (last && need_close) {
+                out.append(2 * depth, ' ');
+                out += "+------------------------------------\n";
+                need_close = false;
+            }
+            depth--;
+        }
+        if (top)
+            depth = 0;
+    }
+
+    void exception(std::size_t top)
+    {
+        std::vector<std::size_t> chain{top};
+        while (const std::size_t next = all[chain.back()].cause + all[chain.back()].context)
+            chain.push_back(next);
+        for (std::size_t k = chain.size(); k-- > 0;) {
+            const Shown& s = all[chain[k]];
+            if (s.cause != 0)
+                emit("\nThe above exception was the direct cause of the following exception:\n\n");
+            else if (s.context != 0)
+                emit("\nDuring handling of the above exception, another exception occurred:\n\n");
+            const std::string where = frames_text(s.e->traceback);
+            if (s.e->is_group && depth > max_group_depth) {
+                emit("... (max_group_depth is 10)\n");
+            } else if (s.e->is_group) {
+                group(s, where);
+            } else {
+                if (!where.empty())
+                    emit("Traceback (most recent call last):\n" + where);
+                emit(exception_only(s.e));
+            }
+        }
+    }
+};
+
+}  // namespace
+
 // traceback.format_exception's text (what CPython's default excepthook writes): the chain from the
 // first cause or context, each with its traceback, its last line and its notes, joined by
-// CPython's sentences. An exception met again in the chain ends it (TracebackException's _seen).
+// CPython's sentences, and a group's exceptions below it. An exception met again in the chain ends it (TracebackException's _seen).
 std::string format_exception_text(const BaseException* top)
 {
-    std::vector<std::pair<const char*, const BaseException*>> chain;
-#if defined(SNAKEHEAD_MCU)
-    const auto seen = [&chain](const BaseException* x) {   // (in the list already: no set's code for a chain of a few)
-        return std::any_of(chain.begin(), chain.end(), [x](const auto& link) { return link.second == x; });
-    };
-    for (const BaseException* e = top; e != nullptr && !seen(e);) {
-#else
-    std::unordered_set<const BaseException*> met;
-    const auto seen = [&met](const BaseException* x) { return met.count(x) != 0; };
-    for (const BaseException* e = top; e != nullptr && met.insert(e).second;) {
-#endif
-        const BaseException* next = nullptr;
-        const char* sentence = nullptr;
-        if (e->cause != nullptr && e->cause != e && !seen(e->cause)) {
-            next = e->cause;
-            sentence = "\nThe above exception was the direct cause of the following exception:\n\n";
-        } else if (e->context != nullptr && !e->suppress_context && e->context != e && !seen(e->context)) {
-            next = e->context;
-            sentence = "\nDuring handling of the above exception, another exception occurred:\n\n";
-        }
-        chain.emplace_back(sentence, e);
-        e = next;
-    }
-    std::string out;
-    for (auto it = chain.rbegin(); it != chain.rend(); ++it) {
-        if (it->first != nullptr)
-            out += it->first;
-        const BaseException* e = it->second;
-        const std::string where = frames_text(e->traceback);
-        if (!where.empty())
-            out += "Traceback (most recent call last):\n" + where;
-        out += exception_only(e);
-    }
-    return out;
+    const std::vector<Shown> all = shown_of(top);
+    GroupText text{all};
+    text.exception(0);
+    return std::move(text.out);
 }
 
 str format_exception(const BaseException* e)

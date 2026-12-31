@@ -36,6 +36,13 @@ let bound_by (s : A.stmt) = match s.s with
 (* The statements of the module's top, those of its `if` blocks (TYPE_CHECKING) included *)
 let rec top (body : A.stmt list) = List.concat_map (fun (s : A.stmt) -> match s.s with A.If (_, a, b) -> (s :: top a) @ top b | _ -> [ s ]) body
 
+(* Whether [body] reads `collections.abc`, which `import collections` alone gives as well *)
+let reads_abc (body : A.stmt list) =
+  let found = ref false in
+  List.iter (fun s -> ignore (Ctxmgr.map_stmt (fun (e : A.expr) ->
+      (match e.desc with A.Attribute ({ desc = A.Name "collections"; _ }, "abc") -> found := true | _ -> ()); e) s)) body;
+  !found
+
 (* What the names of a scope are bound to by its own statements, imports included *)
 let bindings (body : A.stmt list) =
   let names = W.assigned_names body in
@@ -125,6 +132,7 @@ let module_ ?(dynamic = false) (m : A.module_) : A.module_ =
   let named = List.filter (fun (_, md) -> not dynamic || List.mem md [ "typing"; "dataclasses"; "types"; "collections.abc"; "collections" ]) (List.concat_map bound_by tops) in
   if List.for_all (fun (_, md) -> md = "collections") named
      && (not (List.exists (fun (s : A.stmt) -> match s.s with A.Import als -> List.exists (fun (a : A.alias) -> a.aname = "collections.abc") als | _ -> false) tops))
+     && not (named <> [] && reads_abc m.body)
   then m
   else begin
     let is_import (s : A.stmt) = match s.s with A.Import _ | A.ImportFrom _ -> true | _ -> false in

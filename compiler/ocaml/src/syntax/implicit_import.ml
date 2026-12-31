@@ -9,7 +9,7 @@ module W = Ast_walk
 let add ~m ?as_ name (body : A.stmt list) =
   let at = match body with s :: _ -> { s.A.sloc with end_line = s.sloc.line; end_col = s.sloc.col } | [] -> A.no_loc in
   (* (one that a pass makes in place of a statement of its own has no line: a def may be the module's first, which this one is not) *)
-  let at = if m = "_dyn_cell" then { at with line = 0; end_line = 0 } else at in
+  let at = if List.mem m [ "_dyn_cell"; "snakehead_complex"; "snakehead_groups" ] then { at with line = 0; end_line = 0 } else at in
   let import = { A.s = A.ImportFrom (Some m, [ { A.aname = name; asname = (if as_ = Some name then None else as_); alias_loc = at } ], 0); sloc = at } in
   let rec future = function
     | ({ A.s = A.ImportFrom (Some "__future__", _, _); _ } as f) :: rest -> f :: future rest

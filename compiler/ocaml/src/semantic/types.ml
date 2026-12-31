@@ -766,6 +766,9 @@ let rec ann_ty menv (e : A.expr) : ty =
     when (match Hashtbl.find_opt menv.globals n with
         | Some (GClass c) -> List.mem c.cname [ "PathLike"; "DirEntry"; "TemporaryDirectory" ] && Stdmods.is_std_module c.cmod | _ -> false) ->
     ann_ty menv { e with desc = A.Name n }
+  (* ExceptionGroup[ValueError]: its exceptions are BaseExceptions to the checker *)
+  | A.Subscript (({ desc = A.Name n; _ } as c), _)
+    when (match Hashtbl.find_opt menv.globals n with Some (GClass c) -> is_group c || is_base_group c | _ -> false) -> ann_ty menv c
   | A.Subscript ({ desc = A.Name "list"; _ }, t) -> TList (ann_ty menv t)
   | A.Subscript ({ desc = A.Name "tuple"; _ }, { desc = A.Tuple [ t; { desc = A.Constant A.Ellipsis; _ } ]; _ }) ->
     TTupleOf (ann_ty menv t)

@@ -684,7 +684,7 @@ let func_shown (f : func) =
 (* A class's name as CPython prints an uncaught exception of it. *)
 let exc_type_name (c : cls) =
   let n = Syntax.Redefined.written_name c.cname in
-  match class_module c with Some p -> p ^ "." ^ n | None -> n
+  match class_module c with Some p when p <> "builtins" -> p ^ "." ^ n | _ -> n
 
 (* Each host class's Python module (its stub's), by its C++ name. Lifetime: the process (a
    stub is read once). *)
@@ -878,13 +878,25 @@ let exception_sites : (int, exception_args) Hashtbl.t = Hashtbl.create 16
 let func_key (f : func) = Printf.sprintf "f:%s:%s:%d:%d" f.fmod f.name f.floc_.line f.floc_.col
 let meth_key (m : meth) = Printf.sprintf "m:%s:%s.%s" m.mcls.cmod m.mcls.cname m.mname
 
-let rec subclass c d = c == d || match c.base with Some b -> subclass b d | None -> false
+(* The built-in exception groups, classes of stdlib/snakehead_groups.py (Syntax.Except_star). ExceptionGroup has a second base, as no
+   other class has: it is an Exception *)
+let groups_module = "snakehead_groups"
+let is_base_group c = c.cmod = groups_module && c.cname = "BaseExceptionGroup"
+let is_group c = c.cmod = groups_module && c.cname = "ExceptionGroup"
+let is_exception d = d.cbuiltin && d.cname = "Exception"
+
+let rec subclass c d = c == d || (is_group c && is_exception d) || match c.base with Some b -> subclass b d | None -> false
 
 (* Whether an except clause takes an exception of class [c]. *)
 let handles (h : handler) c = List.exists (fun d -> subclass c d) h.hclasses
 
 (* The nearest class both [c] and [d] derive from (a tuple clause's `as` name). *)
-let rec common_base c d = if subclass d c then c else match c.base with Some b -> common_base b d | None -> c
+let rec common_base c d =
+  if subclass d c then c
+  else match (is_group c, List.find_opt is_exception (d :: strict_ancestors d), c.base) with
+    | true, Some e, _ -> e
+    | _, _, Some b -> common_base b d
+    | _ -> c
 
 (* Whether class [k] declares attribute [a] itself: a field, a method or a ClassVar. *)
 let own_attribute (k : cls) a =

@@ -1441,7 +1441,7 @@ needs of exceptions, and where each stands:
 | The loop catches everything a callback raises and lets `SystemExit` and `KeyboardInterrupt` through | CPython's hierarchy (E1), `except BaseException` | in the plan |
 | "Task exception was never retrieved": a report of an exception that is **not pending**, from a finalizer | the report's formatter takes an object (E3; G1 uses it for "Exception ignored") | rule 3 below |
 | A coroutine's return value | `StopIteration.value` (4.2) | rule 2 below |
-| `ExceptionGroup` and `except*` (`asyncio.TaskGroup`, since 3.11) | decided "later; rejected until then" (4.2). Nothing of the pending model stands in the way: a group is an object with a tuple of exceptions, and `except*` is one more kind of clause of `try_` that splits the pending object and leaves the rest pending | deferred |
+| `ExceptionGroup` and `except*` (`asyncio.TaskGroup`, since 3.11) | an `except*` is written as an `except` of the whole `try`, which asks each clause in turn and raises what is left (`syntax/except_star.ml`, `stdlib/snakehead_groups.py`); the pending model has nothing new | built |
 | An exception from `run_in_executor` / `to_thread` is the same object in the awaiting task | that is a job (SPEC.md 5.3), whose exception object the caller's heap adopts | as in CPython |
 
 The rules this makes explicit, for E1, C3 and C4 to keep:

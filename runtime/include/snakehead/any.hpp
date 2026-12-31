@@ -720,6 +720,17 @@ void exception_set_cause(BaseException* e, BaseException* c);
 void exception_set_context(BaseException* e, BaseException* c);
 void exception_set_suppress_context(BaseException* e, bool v);
 
+// What the runtime holds of an exception group (stdlib/snakehead_groups.py): its message, then its exceptions, for the
+// report; a part of a group gets the traceback, the context, the cause and a copy of the notes; and whether two have the same
+// ones. `handle_now`: e is the exception being handled, until the end of the except clause that is running.
+void group_begin(BaseException* e, const str& message);
+void group_add(BaseException* e, BaseException* item);
+Int group_size(const BaseException* e);   // -1 for an exception that is no group
+BaseException* group_item(const BaseException* e, const Int& i);
+void copy_metadata(const BaseException* from, BaseException* to);
+bool same_metadata(const BaseException* a, const BaseException* b);
+void handle_now(BaseException* e);
+
 // StopIteration.value: its first argument, or None (CPython's StopIteration.__init__), boxed as
 // typeshed types it (Any).
 inline Any exception_value(const BaseException* e)

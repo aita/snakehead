@@ -151,7 +151,7 @@ let rec stmt (s : stmt) =
   | With (items, b) -> n "With" [ ("items", list withitem items); ("body", body b) ]
   | Raise (e, c) -> n "Raise" [ ("exc", opt expr e); ("cause", opt expr c) ]
   | Try (b, hs, e, f) ->
-    n "Try"
+    n (if List.exists is_star hs then "TryStar" else "Try")
       [ ("body", body b); ("handlers", list handler hs); ("orelse", body e); ("finalbody", body f) ]
   | Assert (t, m) -> n "Assert" [ ("test", expr t); ("msg", opt expr m) ]
   | Import names -> n "Import" [ ("names", list alias names) ]
@@ -186,6 +186,6 @@ and withitem (w : withitem) =
 
 and handler (h : handler) =
   node "ExceptHandler" (loc_text h.hloc)
-    [ ("type", opt expr h.htype); ("name", str_opt h.hname); ("body", list stmt h.hbody) ]
+    [ ("type", opt expr (star_type h)); ("name", str_opt h.hname); ("body", list stmt h.hbody) ]
 
 let module_ (m : module_) = node "Module" "" [ ("body", list stmt m.body); ("type_ignores", "[]") ]

@@ -34,7 +34,7 @@ CASES = [
     b"f() += 1", b"a, b += 1", b"(a) += 1", b"a.b += yield", b"a: int", b"(a): int = 1", b"a, b: int", b"[a]: int", b"1: int", b"a.b: int = 2", b"a[0]: int",
     b"del a, b.c, d[0]", b"del (a, [b])", b"del f()", b"del *a", b"del", b"for 1 in x: pass", b"for a, *b in c: pass\nelse: pass", b"for x in *a, b: pass", b"async for x in y: pass",
     b"with a as b, c as (d, e): pass", b"with (a as b, c): pass", b"with (a, b): pass", b"with (a) as b: pass", b"with a as 1: pass", b"async with a: pass", b"[x async for x in y]",
-    b"try: pass", b"try: pass\nexcept: pass", b"try: pass\nexcept A as e: pass\nexcept (B, C): pass\nelse: pass\nfinally: pass", b"try: pass\nexcept* A: pass", b"try: pass\nexcept A, B: pass",
+    b"try: pass", b"try: pass\nexcept: pass", b"try: pass\nexcept A as e: pass\nexcept (B, C): pass\nelse: pass\nfinally: pass", b"try: pass\nexcept* A: pass", b"try: pass\nexcept A, B: pass", b"try: pass\nexcept A, B as c: pass", b"try: pass\nexcept*: pass", b"try: pass\nexcept* (A, B) as c: pass\nexcept* C, D,: pass", b"try: pass\nexcept A: pass\nexcept* B: pass", b"try: pass\nexcept* B: pass\nexcept: pass",
     b"'a' b'b'", b"'a' f'{b}' 'c' f'd'", b"b'a' f'{b}'", b"b'a' b'c'", b"'' f'' ''", b"f'{a}{b!r:>{c}}' 'x'", b"f'{a b}'", b"f'{a b}' $", b"f'{*a, b}'", b"f'{yield}'", b"f'{x:{y z}}'",
     b"f'{a = !r:x}'", b"f'{lambda x: 1}'", b"f'{a:=5}' f'{(a:=5)}'", b"(a := 1)", b"a := 1", b"f(a := 1, b)", b"[a := 1, b]", b"x[a := 1, b]", b"x[1:2, ::3, ...]", b"x[*a]", b"x[:]",
     b"not a in b not in c is not d", b"a < b == c >= d != e", b"-a ** -b", b"~a @ b // c % d", b"a if b else c if d else e", b"a or b and not c or d", b"await a ** b", b"a = await b",

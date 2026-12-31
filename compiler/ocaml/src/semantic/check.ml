@@ -7859,6 +7859,9 @@ and instance_of fs loc (x : expr) (c : cls) (t : A.expr) =
       | Some (GClass d) when lookup_local fs n = None -> d
       | _ -> error t.A.loc "isinstance() of a %s with %s: a class is expected" (ty_name x.ty) n)
     | _ -> error t.A.loc "isinstance() of a %s takes a class (or a tuple of classes) here" (ty_name x.ty) in
+  (* (an Exception that is a BaseExceptionGroup is an ExceptionGroup, or of a class below it) *)
+  let d = if is_base_group d && List.exists is_exception (c :: strict_ancestors c) then List.find is_group d.subclasses
+    else if is_base_group c && is_exception d then List.find is_group c.subclasses else d in
   (* a generic class: any instance of it (Box[int], Box[str]) is one, by the class it was made
      from; nothing says which, so it narrows nothing (mypy: Box[Any]) *)
   let subclass c d = if d.tparams = [] then subclass c d else List.exists (fun a -> generic_of a == d) (c :: strict_ancestors c) in
@@ -8631,6 +8634,8 @@ and method_call_of fs loc (f : A.expr) (b : expr) shown attr args kws =
     let fn = List.assoc attr en.emethods in
     let xs, order = bind_args fs loc (List.tl fn.fsig.params) args kws in
     mk (Call (Func fn, b :: xs, 0 :: List.map (fun i -> i + 1) order)) fn.fsig.ret loc
+  | TClass c when (attr = "split" || attr = "subgroup") && not (dynamic_now ()) && List.exists is_base_group (c :: strict_ancestors c) ->
+    method_call_of fs loc f b shown ("_snk_typed_" ^ attr) args kws
   | TClass c when subclass c Exceptions.base_exc && List.mem attr [ "add_note"; "with_traceback" ] && find_method c attr = None
                   && not (dynamic_now () && own_value_over c attr && unboxable b.ty = None) ->
     exception_method fs loc b c attr args kws

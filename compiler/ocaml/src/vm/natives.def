@@ -152,7 +152,13 @@ exc.args = snakehead::exception_args
 exc.cause = snakehead::exception_cause
 exc.code = snakehead::exception_code
 exc.context = snakehead::exception_context
+exc.copy_metadata = snakehead::copy_metadata
 exc.enter
+exc.group_add = snakehead::group_add
+exc.group_begin = snakehead::group_begin
+exc.group_item = snakehead::group_item
+exc.group_size = snakehead::group_size
+exc.handle_now = snakehead::handle_now
 exc.handling = snakehead::handling
 exc.leave
 exc.notes = snakehead::exception_notes
@@ -162,6 +168,7 @@ exc.report_str = snakehead::exception_report_str
 exc.repr = snakehead::exception_repr
 exc.repr_or_none = snakehead::exception_repr_or_none
 exc.reraise
+exc.same_metadata = snakehead::same_metadata
 exc.set_cause = snakehead::exception_set_cause
 exc.set_context = snakehead::exception_set_context
 exc.set_suppress = snakehead::exception_set_suppress_context

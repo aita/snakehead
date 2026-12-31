@@ -164,7 +164,7 @@ def main() -> int:
         if not ok:
             failed += 1
             print("    " + out.replace("\n", "\n    "))
-        ok, out = mypy(sorted(stubs.glob("*.py")) + sorted(p for p in pkg.rglob("*.py") if (p.name != "__init__.py" or p.parent != pkg) and not is_dynamic(p)),
+        ok, out = mypy(sorted(p for p in stubs.glob("*.py") if not is_dynamic(p)) + sorted(p for p in pkg.rglob("*.py") if (p.name != "__init__.py" or p.parent != pkg) and not is_dynamic(p)),
                        Path(tmp), [stubs])
         print(f"{'ok  ' if ok else 'FAIL'} stdlib")
         if not ok:

@@ -48,6 +48,7 @@ The first four rows are in 0.4.0, the rest is for 0.5. Each in dynamic code, on 
 | docstrings as values (`__doc__` of the module in typed code too) | `syntax/docs.ml` |
 | `x: int = 1` in a class, where something stores `x` | `semantic/decl.ml`, `semantic/hint_conflicts.ml` |
 | iterators that go on after an exception, `generator.close()`'s value, `_order_` of an Enum | `stdlib/_dyn_itertools.py`, the runtimes, `stdlib/_enum.py` |
+| `ExceptionGroup`, `BaseExceptionGroup`, `except*`; `except A, B:` without parentheses (PEP 758) | `syntax/except_star.ml`, `stdlib/snakehead_groups.py` |
 | `complex`, `cmath`, a negative number to a fractional power (typed code has the first two) | `syntax/complex_forms.ml`, `stdlib/snakehead_complex.py` |
 
 Async generators wait for an event loop, without which a program can drive one only by hand.
@@ -95,7 +96,6 @@ SPEC.md 3.4 has these as out of scope or for later. The aim is to support all of
 | Feature | Programs | Size |
 |---|---:|---|
 | `exec`, `eval`, `compile` of a text made at run time | 240 | large |
-| `ExceptionGroup`, `except*` ("later") | 110 | medium |
 | metaclasses, `type(name, bases, dict)`, `__prepare__` | 90 | large |
 | multiple inheritance: begun for 0.5 ([multiple-inheritance.md](multiple-inheritance.md)) | 46 | large |
 | `weakref`, `__del__` | 13 | large |

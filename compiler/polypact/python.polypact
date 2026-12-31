@@ -369,6 +369,22 @@ fn check_order(xs: List<CallArg>, seen_kw: bool, seen_dstar: bool) -> () =
       match k.arg with
       | None -> check_order(r, seen_kw, true)
       | Some(_) -> check_order(r, true, seen_dstar)
+fn except_type(t: (Expr, bool), n: Option<string>) -> Expr =
+  match (t, n) with
+  | ((e, true), Some(_)) -> fail("multiple exception types must be parenthesized when using 'as'", loc: loc_of(e))
+  | ((e, _), _) -> e
+
+fn starred(e: Expr) -> Expr = at(loc_of(e), Starred(e))
+
+fn is_star_handler(h: Handler) -> bool = match h.htype with Some(t) -> is_starred(t) | None -> false
+
+fn check_handlers(hs: List<Handler>, star: bool) -> () =
+  match hs with
+  | [h, ..r] ->
+      if is_star_handler(h) != star then fail("cannot have both 'except' and 'except*' on the same 'try'", loc: h.hloc)
+      else check_handlers(r, star)
+  | [] -> ()
+
 fn is_starred(e: Expr) -> bool = match e with Starred(_) -> true | _ -> false
 fn positional(xs: List<CallArg>) -> List<Expr> = [e | A_pos(e) <- xs]
 fn keywords_of(xs: List<CallArg>) -> List<Keyword> = [k | A_kw(k) <- xs]
@@ -529,7 +545,9 @@ rule compound_stmt =
   | "for" t=exprlist "in" it=testlist_star_expr ":" b=block e=else_block? ->
       check_assign(t)
       For(t, it, b, or_nil(e))
-  | "try" ":" b=block hs=handler+ e=else_block? f=finally_block? -> Try(b, hs, or_nil(e), or_nil(f))
+  | "try" ":" b=block hs=handler+ e=else_block? f=finally_block? ->
+      match hs with [h, ..r] -> check_handlers(r, is_star_handler(h)) | [] -> ()
+      Try(b, hs, or_nil(e), or_nil(f))
   | "try" ":" b=block f=finally_block                  -> Try(b, [], [], f)
   | "with" items=separated_nonempty_list(",", with_item) ":" b=block -> With(items, b)
   | ds=decorator* d=function_def ->
@@ -591,8 +609,18 @@ rule elif_chain =
 
 rule handler =
   | "except" ":" b=block -> Handler { htype: None, hname: None, hbody: b, hloc: $loc }
-  | "except" t=test n=preceded("as", NAME)? ":" b=block ->
-      Handler { htype: Some(t), hname: n, hbody: b, hloc: $loc }
+  | "except" t=except_types n=preceded("as", NAME)? ":" b=block ->
+      Handler { htype: Some(except_type(t, n)), hname: n, hbody: b, hloc: $loc }
+  // (except* is a clause whose type is starred)
+  | "except" "*" ":" -> fail("expected one or more exception types")
+  | "except" "*" t=except_types n=preceded("as", NAME)? ":" b=block ->
+      Handler { htype: Some(starred(except_type(t, n))), hname: n, hbody: b, hloc: $loc }
+
+// (and whether they stand without parentheses, PEP 758)
+rule except_types =
+  | t=test                          -> (t, false)
+  | t=test ","                      -> (at($loc, Tuple([t])), true)
+  | t=test "," rest=comma_list(test) -> (at($loc, Tuple([t, ..rest])), true)
 
 rule type_param =
   | n=NAME b=preceded(":", test)? -> TypeParam { tname: n, tbound: b, tloc: $loc }

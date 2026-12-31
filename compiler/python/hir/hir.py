@@ -1151,10 +1151,15 @@ def generic_of(c: Cls) -> Cls:
     return c if c.origin is None else c.origin
 
 
+def is_group(c: Cls) -> bool:
+    """The built-in ExceptionGroup, a class of stdlib/snakehead_groups.py, which is an Exception too."""
+    return c.module == "snakehead_groups" and c.name == "ExceptionGroup"
+
+
 def subclass(c: Cls, d: Cls) -> bool:
     k: Cls | None = c
     while k is not None:
-        if k is d:
+        if k is d or (is_group(k) and d.builtin and d.name == "Exception"):
             return True
         k = k.base
     return False

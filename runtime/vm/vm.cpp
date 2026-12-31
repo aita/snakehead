@@ -3523,6 +3523,13 @@ constexpr NativeEntry native_table[] = {
         }
 #endif
         *r = wp(nullptr); NE},
+    {"exc.group_begin", NV(x) snakehead::group_begin(static_cast<BaseException*>(a[0].p), as_str(a[1])); *r = wp(nullptr); NE},
+    {"exc.group_add", NV(x) snakehead::group_add(static_cast<BaseException*>(a[0].p), static_cast<BaseException*>(a[1].p)); *r = wp(nullptr); NE},
+    {"exc.group_size", NV(x) *r = wI(snakehead::group_size(static_cast<BaseException*>(a[0].p))); NE},
+    {"exc.group_item", NV(x) *r = wp(snakehead::group_item(static_cast<BaseException*>(a[0].p), iv(a[1]))); NE},
+    {"exc.copy_metadata", NV(x) snakehead::copy_metadata(static_cast<BaseException*>(a[0].p), static_cast<BaseException*>(a[1].p)); *r = wp(nullptr); NE},
+    {"exc.same_metadata", NV(x) *r = wi(snakehead::same_metadata(static_cast<BaseException*>(a[0].p), static_cast<BaseException*>(a[1].p)) ? 1 : 0); NE},
+    {"exc.handle_now", NV(x) snakehead::handle_now(static_cast<BaseException*>(a[0].p)); *r = wp(nullptr); NE},
     {"exc.handling", NV(x) *r = wp(ctx().handling); NE},
     // a bare raise outside an except clause: the exception being handled (RERAISE raises it on,
     // adding no traceback entry), or RuntimeError raised here where none is
@@ -6618,6 +6625,11 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
             for (std::uint32_t j = 0; j < base_desc->depth; j++)
                 c->display.push_back(base_desc->display[j]);
             c->display.push_back(base_desc);
+            // (an ExceptionGroup is an Exception too, so its first base has depth 2: lower/decls.ml, the same display)
+            if (link == "snakehead_groups.BaseExceptionGroup")
+                c->display.push_back(base_desc);
+            else if (link == "snakehead_groups.ExceptionGroup")
+                c->display[1] = &Exception::descriptor;
         }
         std::uint32_t object_offset = 0;
         if (host_base) {
@@ -8777,8 +8789,13 @@ bool unwind(int stop)
 {
     BaseException* e = ctx().raised;
     bool top = true;
+    const Func* left = nullptr;   // the frame dropped before
     while (nframes > stop) {
         Frame& f = frames[nframes - 1];
+        // (the program's start, out of whose module's top the exception came: one <module> frame to CPython, which adds no
+        // entry to an exception raised again there)
+        const bool entered = left != nullptr && left->file == f.fn->file && left->name.ends_with(".$init") && f.fn->name.ends_with(".$start");
+        left = f.fn;
         std::uint32_t pc = static_cast<std::uint32_t>(f.ip - f.fn->code);
         // RERAISE raises on an exception that has this frame's entry already (CPython adds none)
         const bool again = top && pc < f.fn->ncode && (f.fn->code[pc] & 0xff) == RERAISE;
@@ -8807,7 +8824,7 @@ bool unwind(int stop)
             f.ip = f.fn->code + h.target;
             return true;
         }
-        if (!again && !f.fn->file.empty())   // (an iterator built-in's generator: none)
+        if (!again && !entered && !f.fn->file.empty())   // (an iterator built-in's generator: none)
             snakehead::tb_here(&f.fn->tb, static_cast<std::int32_t>(f.fn->line_at(pc)));
         if (f.gen != nullptr) {
             // an exception leaving a generator finishes it; a StopIteration becomes

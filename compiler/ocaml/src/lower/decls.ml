@@ -1463,6 +1463,8 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
   in
   let base = match c.base with
     | Some { chost = Some q; _ } -> Some q
+    (* (an ExceptionGroup is an Exception, which has no fields that a BaseException has not: Hir.is_group) *)
+    | Some _ when is_base_group c -> Some "snakehead::Exception"
     | Some b when b.cbuiltin -> Some ("snakehead::" ^ b.cname)
     | Some b -> Some (cls_cpp b)
     | None -> if c.value then None else Some "snakehead::Object" in
@@ -1569,6 +1571,12 @@ and lower_class_ ?(out_of_line = false) (m : module_) src (c : cls) : C.decl lis
          (* its runtime type information: module, type id, and its ancestors (root first) as
             its display (COMPILER.md, "Runtime type information") *)
          let ancestors = List.rev (List.map desc_owner (strict_ancestors c)) in
+         (* (the display of an exception group's classes, whose first is at depth 2, so that Exception, of depth 1, is one of an
+            ExceptionGroup's: runtime/vm/vm.cpp makes the same) *)
+         let ancestors = match ancestors with
+           | root :: rest when List.exists is_base_group (c :: strict_ancestors c) ->
+             root :: (if List.exists is_group (c :: strict_ancestors c) then "snakehead::Exception" else root) :: rest
+           | xs -> xs in
          let display = match (ancestors, members_arg) with
            | [], None -> ""
            | [], Some t -> ", 0, nullptr, " ^ t

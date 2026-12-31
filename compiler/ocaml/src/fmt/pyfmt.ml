@@ -1326,13 +1326,13 @@ and compound ~depth ~limit (s : stmt) =
           else match kw_else, kw_fin with Some x, _ -> x | None, Some x -> x | _ -> limit in
         let pre = before_clause ~kw_off:ho ~prev_end:!prev_end in
         let header () =
-          D.concat [ D.text "except";
-                     (match h.htype with
+          D.concat [ D.text (if is_star h then "except*" else "except");
+                     (match star_type h with
                       | Some t -> D.concat [ D.space; (match t.desc with
                           | Tuple (_ :: _ as es) when not (tuple_parenthesized t) -> tuple c `Default t es
                           | _ -> stmt_value c t) ] | None -> D.Nil);
                      (match h.hname with Some n -> D.text (" as " ^ n) | None -> D.Nil) ] in
-        let he = match h.htype with
+        let he = match star_type h with
           | Some t -> (match h.hname with
               | Some n -> (match find_kw (Token.NAME n) (hend t) with Some x -> x + String.length n | None -> hend t)
               | None -> hend t)

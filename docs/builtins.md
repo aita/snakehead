@@ -228,6 +228,26 @@ int or a float, `==`, `abs()`, `hash()` (that of the int or the float it equals)
   `complex.from_number`.
 - Cases: `tests/cases/complex_values.py`, `std_cmath.py`, `tests/vm/cases/dynamic_complex*.py`, `dynamic_cmath.py`.
 
+## Exception groups
+
+`ExceptionGroup`, `BaseExceptionGroup` and `except*`, with CPython 3.14's results: `message`, `exceptions`, `split()`, `subgroup()`,
+`derive()` and its overrides, `add_note()`, `repr()`, the errors of the constructor, and the report of an uncaught one and
+`traceback`'s text, the exceptions of a group in their frames.
+
+- They are classes of the standard library, in dynamic code (`stdlib/snakehead_groups.py`), which a module that names one of them or has an
+  `except*` imports (`compiler/ocaml/src/syntax/except_star.ml`); a program without them has nothing of it. That an `ExceptionGroup` is
+  an `Exception` too is known by its name (`Hir.subclass`); its descriptor has both bases.
+- A `try` with `except*` is written as one `except BaseException`, whose clauses ask a `Star` what each takes and which raises what is
+  left. A clause's body is an `except` of its own, so that a bare `raise`, `sys.exception()`, `__context__` and a generator's
+  `yield` in it are those of any `except`.
+- The runtime holds a group's message and its exceptions beside the object's fields, for the report (`snakehead::group_begin`, `report.cpp`).
+- Typed code: `except* T as e` gives an `ExceptionGroup`, or a `BaseExceptionGroup` where the module does not show each class of `T` to be
+  an `Exception`; `e.exceptions` is a `tuple[BaseException, ...]`; `ExceptionGroup[T]` in a hint is `ExceptionGroup`.
+- Not yet: a class derived from a group with its own `__new__` (one with an `__init__` and `derive()` is supported, and may take more
+  arguments than two, for which CPython asks for a `__new__`); a second base of its own; `ExceptionGroup[T]` as a value.
+- Cases: `tests/cases/exception_groups.py`, `tests/vm/cases/dynamic_except_star.py`, `dynamic_exception_group*.py`,
+  `tests/expect/exceptions/group_report.py`.
+
 ## Lists
 
 Besides `append`, `xs[i]` and `len`: `pop()`, `pop(i)`, `insert(i, x)` (the index clamped),

@@ -48,7 +48,7 @@ let hidden = [ ("contextlib", "RedirectStream"); ("contextlib", "GeneratorContex
 (* A module's name as the program sees it: <class 'collections.Counter'>, not '_dyn_collections.Counter' *)
 let python_name m =
   let n = String.length prefix in
-  if m = "_dyn_slice" || m = "_dyn_ellipsis" || m = "snakehead_complex" then "builtins" else   (* (the built-in slice, Ellipsis and complex) *)
+  if m = "_dyn_slice" || m = "_dyn_ellipsis" || m = "snakehead_complex" || m = "snakehead_groups" then "builtins" else   (* (the built-in slice, Ellipsis, complex and exception groups) *)
   if String.starts_with ~prefix m && List.mem_assoc (String.sub m n (String.length m - n)) names then String.sub m n (String.length m - n) else m
 
 (* The other form of module [m] and the names that one has *)
