@@ -1,10 +1,14 @@
 snakehead-interface 1
 module dynamic_tuple_identity (dynamic_tuple_identity.py)
-imports operator_ _dyn_operator
-class P: heap
-  field pos: Any
-  def __init__(pos: Any) -> None: noalloc; escapes pos
-def pick(k: int, a: Any, b: str) -> Any: may raise RecursionError; noalloc; escapes a, b
-def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
-def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
-cpp-interface 52bbeff07381842c088c3dd3c46d4607
+imports json
+class Node: heap
+  field n: int
+  field next: Node | None
+  def __init__(n: int) -> None: noalloc; escapes n
+def same(a: Node | None, b: Node) -> bool: may raise RecursionError; noalloc
+def pair(n: int) -> tuple[int, str, bytes]: may raise ValueError, MemoryError, OverflowError, RecursionError; may allocate; escapes n
+def first(p: tuple[int, str, bytes], extra: Any) -> Any: may raise RecursionError; may allocate; escapes extra
+def sides(n: int) -> tuple[int, bytearray]: may raise OverflowError, ValueError, MemoryError, RecursionError; may allocate; escapes n
+def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, MemoryError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, json._scan.ScanError, json.decoder.JSONDecodeError, json._encode._Other, MemoryError, UnicodeEncodeError; may allocate
+cpp-interface 399c0c9b3695ab3c300770296fe30890

@@ -17,7 +17,8 @@ import snakehead;
 namespace snk::dynamic_target_types {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Generator, py::Iterator, py::Object, py::str;
+using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Object, py::list,
+        py::str;
 
 }  // namespace snk::dynamic_target_types
 
@@ -45,16 +46,14 @@ struct Late : Object {
 struct Shape : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any name{};
-    Any kind{};
-    Any next{};
+    str name{};
+    Int kind{};
+    py::member<Shape> next{};
     Any dyn_attrs_{};
 
-    SNK_SMALL void init_(Any name);
+    SNK_SMALL void init_(str name);
 
-    SNK_SMALL Any grow();
-
-    str repr_();
+    SNK_SMALL bool grow();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -64,7 +63,7 @@ struct Round : Shape {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
 
-    SNK_SMALL void init_(Any name);
+    SNK_SMALL void init_(str name);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -122,16 +121,16 @@ struct _genexpr_115_13_gen final : Generator<Any, py::NoneType, py::NoneType> {
 export namespace snk::dynamic_target_types {
 
 // L34: def chain(n):
-void chain(Any n);
+void chain(Int n);
 
 // L55: def two_types(n):
-void two_types(Any n);
+void two_types(Int n);
 
 // L68: def get():
 struct get_closure_0 {
     py::Cell<Any>* x;
     py::Cell<Any>* y;
-    Any operator()();
+    std::pair<Shape*, Round*> operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -156,7 +155,7 @@ struct _genexpr_115_13_closure_1 {
 };
 
 // L108: def items(shapes):
-void items(Any shapes);
+void items(list<Shape*> shapes);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

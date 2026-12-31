@@ -51,6 +51,7 @@ export namespace snk::math {
 
 inline double inf{};
 inline double nan{};
+inline Int COMB_SMALL_{};
 
 }  // namespace snk::math
 
@@ -68,6 +69,12 @@ export namespace snk::math {
 //
 // This is the largest integer <= x.
 SNK_SMALL Int floor(std::variant<double, Int> x);
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+{
+    py::trace(tracer, COMB_SMALL_);
+}
 
 // ../../stdlib/math.py's top, which the initialisation runs.
 void snk_h_top();

@@ -153,6 +153,21 @@ def cpython(source: str) -> str | None:
         return None
 
 
+def refused_later(source: str, snakehead: Path, path: Path) -> bool:
+    """Whether CPython's parser refuses the source (at PATH) for a name in a `from __future__ import`, which is no matter of
+    the grammar, and Snakehead does too, with the same words, where it checks the module and not where it parses it."""
+    try:
+        ast_dump.ast.parse(source)
+    except SyntaxError as e:
+        if not str(e.msg).startswith("future feature "):
+            return False
+        r = subprocess.run([str(snakehead), "check", str(path)], capture_output=True, text=True, encoding="utf-8")
+        return r.returncode != 0 and str(e.msg) in r.stdout + r.stderr
+    except (ValueError, RecursionError, MemoryError):
+        pass
+    return False
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--snakehead", type=Path, default=default_snakehead())
@@ -198,7 +213,7 @@ def main() -> int:
             want = cpython(m)
             r = subprocess.run([str(args.snakehead), "parse", "--dump", str(path)], capture_output=True)
             accepted = r.returncode == 0
-            if want is None and not accepted:
+            if want is None and (not accepted or refused_later(m, args.snakehead, path)):
                 counts["agree-reject"] += 1
             elif want is None:
                 counts["accepted-invalid"] += 1

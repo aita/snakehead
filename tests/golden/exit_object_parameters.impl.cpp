@@ -271,7 +271,7 @@ void snk_h_top()
     py::stack<Below> below_obj;  SNK_KEEP(below_obj);
     py::stack<Assigned> assigned_obj;  SNK_KEEP(assigned_obj);
 
-    exit_object_parameters::kept = py::stored_global<list<Any>>(list<Any>());  SNK_GC();
+    exit_object_parameters::kept = py::stored_global<list<Any>>(list<Any>::to_fill());
 
     exit_object_parameters::use* use_1 = py::make<exit_object_parameters::use>(py::make<Below>());
             SNK_KEEP(use_1);
@@ -284,7 +284,7 @@ void snk_h_top()
             Int x_1 = exit_object_parameters::x;
             py::print(x_1);  SNK_CHECK(74);
         }
-                SNK_CHECK(73);
+                SNK_CHECK_GC(73);
     } SNK_FINALLY {
         py::close_generator(use_1);  SNK_GC();
     } SNK_END_GUARD  SNK_DROP(use_1); SNK_PASS();
@@ -298,7 +298,7 @@ void snk_h_top()
                 Int x_2 = exit_object_parameters::x;
                 py::print(x_2);  SNK_CHECK(77);
             }
-                    SNK_CHECK(76);
+                    SNK_CHECK_GC(76);
         } SNK_FINALLY {
             py::close_generator(use_2);  SNK_GC();
         } SNK_END_GUARD  SNK_DROP(use_2); SNK_PASS();

@@ -1,0 +1,17 @@
+snakehead-sourcemap 1
+file dynamic_local_class_attribute.cppm dynamic_local_class_attribute.py
+28 7 class Said:
+file dynamic_local_class_attribute.impl.cpp dynamic_local_class_attribute.py
+27 6 def written():
+35 11 if not Said.__doc__ == "said":
+40 12 print("no doc")
+42 13 if not Said.name == "a" or Said().name != "a":
+73 14 print("no name")
+76 15 print(Said.__doc__, Said.name, Said.name == "a")
+f 28 83 6 written
+86 0 
+94 8 __doc__ = "said"
+96 9 name = "a"
+99 18 written()
+f 87 100 1 <module>
+104 0 

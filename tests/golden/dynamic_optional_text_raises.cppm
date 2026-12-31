@@ -21,7 +21,7 @@ import snakehead;
 namespace snk::dynamic_optional_text_raises {
 
 namespace py = snakehead;
-using py::Any, py::Exception, py::Int, py::Object, py::Optional, py::str;
+using py::Any, py::Exception, py::Int, py::Object, py::Optional, py::fn, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -76,14 +76,14 @@ struct C : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any h{};
+inline fn<Optional<str>(Int)> h{};
 inline bool snk_h_set_h{};
 
 // L20: def f(n):
 SNK_SMALL Optional<str> f(Int n);
 
 // L29: def g(n):
-void g(Int n);
+Optional<str> g(Int n);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept

@@ -35,25 +35,21 @@ FOLDERS = ("corpus", "cases", "vm/cases", "infer")
 GENERATOR = "send(), throw() or close() of a generator by dynamic code is a TypeError yet"
 # (in both back ends)
 GAPS = {
-    "cases/exit_star_args": "the traceback that dynamic code's __exit__ takes is None (docs/differences.md)",
-    "cases/functools_cache": "cache_info()[0] is a TypeError yet",
     "cases/generator_scope_exit": "a generator that nothing holds is closed later (a warning, docs/differences.md)",
     "cases/hunt_accepts": "a default that is no constant, of a function called as a value, is a TypeError yet",
     "cases/identity_containers": "typed code that would change a copy of a list is a TypeError (docs/differences.md)",
-    "cases/std_copy": "a change of a list that typed code copied is a TypeError (docs/differences.md)",
     "cases/nan_tuples_by_value": "two nans of the same bits are one in a tuple (docs/differences.md)",
-    "cases/std_ordered_dict": "the text of the RuntimeError of an OrderedDict changed in a loop (docs/differences.md)",
     "cases/yield_from_iterators": "an iterator of a dict that a function returns beside a generator is over after a close() (docs/differences.md)",
 }
 # (on the VM alone)
 ONLY_VM = {
     "cases/many_locals": "a function of more than 256 registers",
+    "cases/enum_isinstance_union": "isinstance() of a union that has an IntFlag",
 }
 UNION_FIELD = "a field that is a union, read by dynamic code, is a TypeError when compiled yet"
 # (compiled alone)
 COMPILED = {
-    **dict.fromkeys(("cases/match_or_nested", "cases/threads_dataclass", "cases/union_classes", "cases/union_many", "cases/union_nested_fields"), UNION_FIELD),
-    "cases/recursion_limit_deep": UNION_FIELD,
+    "cases/threads_dataclass": UNION_FIELD,
     "cases/threads_sets": "two reads of a set that other threads change between them (docs/differences.md)",
     "cases/threads_given_optional": "an Any as a Callable[[], None] is not compiled to C++ yet",
     "cases/threads_vars": "an Any as a Callable[[], None] is not compiled to C++ yet",
@@ -102,20 +98,20 @@ REFUSED: dict[str, str] = {
         "cases/threads_unshared_more", "infer/generic_constrained"), GENERIC),
     **dict.fromkeys((
         "cases/decorators_methods", "cases/decorators_methods_overrides",
-        "cases/decorators_paramspec_state", "cases/functools_cache_methods", "cases/identity_keys",
-        "cases/local_classes", "cases/threads_cache", "vm/cases/decorated_abstract"), DECORATED),
+        "cases/decorators_paramspec_state", "cases/identity_keys",
+        "cases/threads_cache", "vm/cases/decorated_abstract"), DECORATED),
     **dict.fromkeys((
-        "cases/genexp_stop_consumer", "cases/hidden_names", "cases/iterator_classes",
+        "cases/genexp_stop_consumer",
         "cases/threads_globals"), GENERATOR_HINT),
     **dict.fromkeys((
         "cases/any_structural", "cases/features_structural", "cases/jobs_generic", "cases/os_files",
         "cases/overload_keyword_only", "cases/overload_shadowed", "cases/overloads",
         "cases/std_csv_sniffer",
-        "cases/std_shutil", "cases/std_traceback_generators", "cases/std_zstd", "cases/threads_array",
+        "cases/std_zstd", "cases/threads_array",
         "cases/threads_futures", "cases/threads_opt", "cases/threads_struct_array",
         "corpus/mandel_jobs"), NO_ANY),
     **dict.fromkeys((
-        "cases/attr_narrowing", "cases/exhausted_bools", "cases/exhausted_cases", "cases/if_covers_every_value",
+        "cases/attr_narrowing", "cases/exhausted_cases", "cases/if_covers_every_value",
         "cases/type_statement"), NEVER),
     **dict.fromkeys((
         "cases/dataclass_fields", "cases/dataclass_inheritance", "cases/features_classes_rtti"), INIT_VAR),
@@ -125,10 +121,8 @@ REFUSED: dict[str, str] = {
     **dict.fromkeys((
         "cases/class_constants", "cases/property_setters"), CLASS_ATTRIBUTE),
     "cases/functools_reduce_initial": "reduce(initial=...)",
-    "cases/module_forms": "collections.abc as an attribute of collections",
     "cases/slice_objects": "isinstance() of a slice",
     "cases/std_counted_args": "reduce(initial=...)",
-    "cases/std_traceback": "a raise of an Any",
     "cases/typing_self_more": "add_note() of an Any",
     "cases/union_operations": "an augmented assignment to a narrowed field",
     **dict.fromkeys(("cases/generic_generator_methods", "cases/generic_optional", "cases/protocol_generic"), GENERIC),

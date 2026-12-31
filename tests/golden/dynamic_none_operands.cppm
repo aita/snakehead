@@ -7,7 +7,6 @@
 module;
 
 #include <utility>
-#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_none_operands;
@@ -17,11 +16,29 @@ import snakehead;
 namespace snk::dynamic_none_operands {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::list, py::str;
+using py::Any, py::Int, py::Object, py::str;
 
 }  // namespace snk::dynamic_none_operands
 
 export namespace snk::dynamic_none_operands {
+
+Any by_property(Any q);
+Any by_sum(Any q, Any a, Any c);
+Any by_object(Any q);
+Any by_unset(Any q);
+Any by_slice(Any q, Any a, Any b);
+Any by_loop(Any q);
+Any store(Any q);
+void store_sum(Any q, Any a, Any c);
+Any change(Any q);
+void change_sum(Any q, Any a, Any c);
+Any remove(Any q);
+void remove_sum(Any q, Any a, Any c);
+void every();
+Any at(Any k);
+Any say(Any x);
+Any chain(Any a);
+Any swapped(Any q);
 
 // L4: class S:
 struct S : Object {
@@ -46,11 +63,11 @@ struct S : Object {
 struct I : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int v{};
+    Any v{};
     Any dyn_attrs_{};
 
     // L19: def __init__(self, v):
-    SNK_SMALL void init_(Int v);
+    SNK_SMALL void init_(Any v);
 
     // L22: def __add__(self, o):
     SNK_SMALL Any operator+(Any o);
@@ -58,36 +75,42 @@ struct I : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L91: class N:
+// L94: class N:
 struct N : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Int v{};
-    Optional<list<N*>> l{};
+    Any v{};
+    Any l{};
     py::member<N> nx{};
     Any dyn_attrs_{};
 
-    // L92: def __init__(self, v):
-    SNK_SMALL void init_(Int v);
+    // L95: def __init__(self, v):
+    SNK_SMALL void init_(Any v);
 
-    // L97: def add(self, x):
+    // L100: def add(self, x):
     SNK_SMALL N* add(N* x);
 
-    // L102: def get(self, x):
-    SNK_SMALL Int get(Int x);
+    // L105: def get(self, x):
+    SNK_SMALL Any get(Any x);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any f{};
-inline bool snk_h_set_f{};
 inline I* ONE{};
-inline Any _dyn_f_83_0{};
-inline bool snk_h_set_Zudyn_f_83_0{};
-inline S* s{};
-inline bool snk_h_set_s{};
 inline N* n{};
 inline N* loop{};
+
+}  // namespace snk::dynamic_none_operands
+
+namespace snk::dynamic_none_operands {
+
+// L86: for s in (S(), S().fill()):
+Any _dyn_global(Any name, Any other = Any(), Any has_other = py::box(false),
+        Any there = py::box(false));
+
+}  // namespace snk::dynamic_none_operands
+
+export namespace snk::dynamic_none_operands {
 
 // L30: def by_property(q):
 SNK_SMALL Any by_property(Any q);
@@ -114,7 +137,7 @@ SNK_SMALL Any store(Any q);
 SNK_SMALL void store_sum(Any q, Any a = py::box(Int(1)), Any c = py::box(str("x")));
 
 // L65: def change(q):
-Any change(Any q);
+SNK_SMALL Any change(Any q);
 
 // L70: def change_sum(q, a=1, c="x"):
 SNK_SMALL void change_sum(Any q, Any a = py::box(Int(1)), Any c = py::box(str("x")));
@@ -125,25 +148,25 @@ SNK_SMALL Any remove(Any q);
 // L79: def remove_sum(q, a=1, c="x"):
 SNK_SMALL void remove_sum(Any q, Any a = py::box(Int(1)), Any c = py::box(str("x")));
 
-// L106: def at(k):
+// L84: def every():
+void every();
+
+// L109: def at(k):
 SNK_SMALL Any at(Any k);
 
-// L110: def say(x):
-SNK_SMALL Int say(Int x);
+// L113: def say(x):
+SNK_SMALL Any say(Any x);
 
-// L115: def chain(a):
-Int chain(N* a);
+// L118: def chain(a):
+SNK_SMALL Any chain(Any a);
 
-// L119: def swapped(q):
-Any swapped(S* q);
+// L122: def swapped(q):
+Any swapped(Any q);
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, f);
     py::trace(tracer, ONE);
-    py::trace(tracer, _dyn_f_83_0);
-    py::trace(tracer, s);
     py::trace(tracer, n);
     py::trace(tracer, loop);
 }
@@ -155,7 +178,7 @@ void snk_h_top();
 //         of the module (again after one that raised).
 void snk_h_init();
 
-// L0: class S:
+// L27: ONE = I(1) def by_property(q):
 void snk_h_start();
 
 }  // namespace snk::dynamic_none_operands

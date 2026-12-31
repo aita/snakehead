@@ -9,6 +9,7 @@
 module;
 
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_exception_args;
@@ -18,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_exception_args {
 
 namespace py = snakehead;
-using py::Any, py::Int;
+using py::Any, py::Int, py::str;
 
 }  // namespace snk::dynamic_exception_args
 
@@ -34,7 +35,7 @@ inline bool snk_h_set_x{};
 inline bool snk_h_set_y{};
 
 // L6: def f(x):
-Int f(Any x);
+Int f(std::variant<Int, str> x);
 
 // L12: def total(n):
 Int total(Int n);

@@ -130,7 +130,7 @@ void main()
     list<bytes> blobs{py::bytes_literal<"x">(), py::bytes_literal<"yy">(),
             py::bytes_literal<"zzz">()};  SNK_KEEP(blobs); SNK_GC();
     // L39: print(blobs, [len(b) for b in blobs])
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(blobs));  SNK_KEEP(comp);
     for (bytes b : blobs) {  SNK_KEEP(b); SNK_GC_POLL(39);
         comp.append(py::len(b));
     }

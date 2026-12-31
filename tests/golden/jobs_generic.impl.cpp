@@ -86,7 +86,7 @@ void main()
                 SNK_DROP(ex, gather_1, h, one_1, tmp_1, tmp_2, tmp_3, tmp_4);
         list<Holder<str>*> hs = comp;  SNK_KEEP(hs); SNK_DROP(comp);
         // L39: print([x.get() for x in hs])
-        list<str> comp_2;  SNK_KEEP(comp_2);
+        list<str> comp_2 = list<str>::with_room(py::room_of(hs));  SNK_KEEP(comp_2);
         for (Holder<str>* x : hs) {  SNK_KEEP(x); SNK_GC_POLL(39);
             str get_2 = x->get();  SNK_CHECK(39);
             comp_2.append(get_2);

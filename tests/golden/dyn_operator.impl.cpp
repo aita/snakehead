@@ -5,6 +5,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -34,8 +35,36 @@ SNK_SMALL void V::init_(Any x)
 // L14: def __add__(self, o):
 SNK_SMALL V* V::operator+(Any o)
 {
-    SNK_DEF("__add__", 14, V*);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::shadow::step_due()) {
+        while (true) {
+            const Any x_3 = this->x;
+            if (!py::dyn::is_exactly<V>(o))
+                break;
+            V* const object_2 = py::dyn::as_a<V>(o);
+            const Any x_4 = object_2->x;
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(x_3, x_4, left_1, right_1))
+                break;
+            const double real_4 = left_1 + right_1;
+            return py::quick_made<V, &V::x>(py::box(real_4));
+        }
+        while (true) {
+            const Any x_5 = this->x;
+            if (!py::dyn::is_exactly<V>(o))
+                break;
+            V* const object_3 = py::dyn::as_a<V>(o);
+            const Any x_6 = object_3->x;
+            Any sum_1 = {};
+            if (!py::dyn::quick_add(x_5, x_6, sum_1))
+                break;
+            return py::quick_made<V, &V::x>(sum_1);
+        }
+    }
+    static constexpr py::Function fn_{"__add__", snk_file_, 14};
+    SNK_FRAME(V*);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_x_1{"x"};
     // L15: return V(self.x + o.x)
@@ -49,8 +78,38 @@ SNK_SMALL V* V::operator+(Any o)
 // L17: def __iadd__(self, o):
 SNK_SMALL V* V::snk_u_ZuZuiadd_Zu(Any o)
 {
-    SNK_DEF("__iadd__", 17, V*);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any x_3 = this->x;
+            if (!py::dyn::is_exactly<V>(o))
+                break;
+            V* const object_2 = py::dyn::as_a<V>(o);
+            const Any x_4 = object_2->x;
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(x_3, x_4, left_1, right_1))
+                break;
+            const double real_4 = left_1 + right_1;
+            py::quick_store<Any>(this, this->x, py::box(real_4));
+            return this;
+        }
+        while (true) {
+            const Any x_5 = this->x;
+            if (!py::dyn::is_exactly<V>(o))
+                break;
+            V* const object_3 = py::dyn::as_a<V>(o);
+            const Any x_6 = object_3->x;
+            Any sum_1 = {};
+            if (!py::dyn::quick_add(x_5, x_6, sum_1))
+                break;
+            py::quick_store<Any>(this, this->x, sum_1);
+            return this;
+        }
+    }
+    static constexpr py::Function fn_{"__iadd__", snk_file_, 17};
+    SNK_FRAME(V*);
+    SNK_ENTER();
     static constinit const py::dyn::Site site_x_1{"x"};
     Any aug_item18_8 = this->x;  SNK_ROOTS(this, o, aug_item18_8, (Any) tmp_1);
     // L18: self.x += o.x
@@ -64,8 +123,35 @@ SNK_SMALL V* V::snk_u_ZuZuiadd_Zu(Any o)
 // L21: def __abs__(self):
 SNK_SMALL V* V::snk_u_ZuZuabs_Zu()
 {
-    SNK_DEF("__abs__", 21, V*);  SNK_ROOTS(this, (Any) value_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::shadow::step_due()) {
+        while (true) {
+            const Any x_1 = this->x;
+            bool is_1 = false;
+            if (!py::dyn::quick_lt(x_1, py::box(Int(0)), is_1))
+                break;
+            if (is_1) {
+                double real_1 = 0.0;
+                if (!py::dyn::quick_float(x_1, real_1))
+                    break;
+                const double real_2 = -real_1;
+                return py::quick_made<V, &V::x>(py::box(real_2));
+            }
+            return py::quick_made<V, &V::x>(x_1);
+        }
+        while (true) {
+            const Any x_3 = this->x;
+            bool is_3 = false;
+            if (!py::dyn::quick_lt(x_3, py::box(Int(0)), is_3))
+                break;
+            if (is_3)
+                break;
+            return py::quick_made<V, &V::x>(x_3);
+        }
+    }
+    static constexpr py::Function fn_{"__abs__", snk_file_, 21};
+    SNK_FRAME(V*);
+    SNK_ENTER();  SNK_ROOTS(this, (Any) value_1);
     // L22: return V(-self.x if self.x < 0 else self.x)
     bool tmp_1 = py::dyn::lt(this->x, py::box(Int(0)));  SNK_CHECK_GC(22);
     Any value_1;  SNK_KEEP(value_1);
@@ -92,8 +178,28 @@ SNK_SMALL str V::repr_()
 // L27: def times(self, n):
 SNK_SMALL V* V::times(Any n)
 {
-    SNK_DEF("times", 27, V*);  SNK_ROOTS(this, (Any) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::shadow::step_due()) {
+        while (true) {
+            const Any x_2 = this->x;
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(x_2, n, left_1, right_1))
+                break;
+            const double real_4 = left_1 * right_1;
+            return py::quick_made<V, &V::x>(py::box(real_4));
+        }
+        while (true) {
+            const Any x_3 = this->x;
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(x_3, n, sum_1))
+                break;
+            return py::quick_made<V, &V::x>(sum_1);
+        }
+    }
+    static constexpr py::Function fn_{"times", snk_file_, 27};
+    SNK_FRAME(V*);
+    SNK_ENTER();  SNK_ROOTS(this, (Any) tmp_1);
     // L28: return V(self.x * n)
     Any tmp_1 = py::dyn::mul(this->x, n);  SNK_KEEP(tmp_1); SNK_CHECK_GC(28);
     return py::init(py::make<V>(), tmp_1);
@@ -230,7 +336,7 @@ Any lambda_closure_7::operator()()
             static constexpr py::dyn::FuncInfo info{"add", ps, 2}; return &info; }(),
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              return f(a[0], a[1]); });  SNK_KEEP(tmp_1); SNK_CHECK_GC(69);
-    Any reduce_1 = ::snk::_dyn_functools::reduce(tmp_1, py::box(list<Any>()),
+    Any reduce_1 = ::snk::_dyn_functools::reduce(tmp_1, py::box(list<Any>::to_fill()),
             py::dyn::omitted_value());  SNK_KEEP(reduce_1); SNK_DROP(tmp_1); SNK_CHECK_GC(69);
     return reduce_1;
 }
@@ -451,7 +557,7 @@ void snk_h_top()
     //         w), operator.eq({1: 2}, {1: 2}))
     Any held41 = ::snk::_dyn_operator::concat(py::box(list<Any>{py::box(Int(1))}),
             py::box(list<Any>{py::box(Int(2))}));  SNK_KEEP(held41); SNK_CHECK_GC(41);
-    Any held41_2 = ::snk::_dyn_operator::not_(py::box(list<Any>()));
+    Any held41_2 = ::snk::_dyn_operator::not_(py::box(list<Any>::to_fill()));
             SNK_KEEP(held41_2); SNK_CHECK_GC(41);
     Any held41_3 = ::snk::_dyn_operator::truth(py::box(str("x")));
             SNK_KEEP(held41_3); SNK_CHECK_GC(41);
@@ -464,7 +570,7 @@ void snk_h_top()
     Any held41_5 = ::snk::_dyn_operator::eq(tmp_9, tmp_10);  SNK_KEEP(held41_5); SNK_CHECK(41);
     py::print_in_turn(held41, held41_2, held41_3, held41_4, held41_5);  SNK_CHECK_GC(41);
     // L42: d = {}
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_11); SNK_CHECK_GC(42);
+    Any tmp_11 = py::dyn::empty_dict();  SNK_KEEP(tmp_11); SNK_CHECK(42);
     dyn_operator::d = py::stored_global<Any>(tmp_11);  SNK_CHECK(42);
     ::snk::_dyn_operator::setitem(dyn_operator::d,
             py::box(std::pair<Any, Any>{py::box(Int(1)), py::box(Int(2))}), py::box(str("q")));
@@ -756,7 +862,7 @@ void snk_h_top()
             static constexpr py::dyn::FuncInfo info{"add", ps, 2}; return &info; }(),
             [](const fn<Any(Any, Any)>& f, [[maybe_unused]] const Any* a) -> Any {
              return f(a[0], a[1]); });  SNK_KEEP(tmp_42); SNK_CHECK_GC(75);
-    Any held75_2 = ::snk::_dyn_functools::reduce(tmp_42, py::box(list<Any>()), Any());
+    Any held75_2 = ::snk::_dyn_functools::reduce(tmp_42, py::box(list<Any>::to_fill()), Any());
             SNK_KEEP(held75_2); SNK_CHECK_GC(75);
     py::print_in_turn(held75, held75_2);  SNK_CHECK_GC(75);
 
@@ -778,7 +884,7 @@ void snk_h_top()
             py::box(list<Any>{py::box(Int(4)), py::box(Int(2)), py::box(Int(8))}),
             py::dyn::omitted_value());  SNK_KEEP(held78); SNK_CHECK_GC(78);
 
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
 
     Any tmp_44 =
             py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::max_>,

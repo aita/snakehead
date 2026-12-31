@@ -239,7 +239,7 @@ void main()
             (Int) i_big_1, (Any) cargo, (list<Any>) tmp_17);
 
     Drone* d = py::init_rooted(py::make<Drone>(), 100.0, "drone", 3, Team::RED,
-            static_cast<std::int32_t>(5), list<Any>());  SNK_KEEP(d); SNK_GC();
+            static_cast<std::int32_t>(5), list<Any>::to_fill());  SNK_KEEP(d); SNK_GC();
     reflect_fields::inspect_rows(d);  SNK_CHECK(102);
     reflect_fields::load(d, dict<str, Any>{{"speed", py::box(Int(3))}, {"hp", py::box(Int(4))},
             {"colour", py::box(str("red"))}, {"label", py::box(str("x1"))}});  SNK_CHECK_GC(103);
@@ -308,7 +308,7 @@ void main()
     }
             SNK_DROP(tmp_5);
     Scout* s = py::init_rooted(py::make<Scout>(), 100.0, "drone", 3, Team::RED,
-            static_cast<std::int32_t>(5), list<Any>(), 2.5, d);  SNK_KEEP(s); SNK_GC();
+            static_cast<std::int32_t>(5), list<Any>::to_fill(), 2.5, d);  SNK_KEEP(s); SNK_GC();
     // L129: print([f.name for f in fields(s)])
     list<str> comp;  SNK_KEEP(comp);
     list<py::reflect::DcField*> tmp_7 = py::reflect::dc_fields(s);

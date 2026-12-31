@@ -6,6 +6,9 @@
 // does not read like the Python.
 module;
 
+#include <string>
+#include <type_traits>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_unbound_main;
@@ -15,7 +18,31 @@ import snakehead;
 namespace snk::dynamic_unbound_main {
 
 namespace py = snakehead;
-using py::Any, py::Object, py::list;
+using py::Int, py::Object, py::dict, py::list, py::str;
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
 
 }  // namespace snk::dynamic_unbound_main
 
@@ -25,18 +52,16 @@ export namespace snk::dynamic_unbound_main {
 struct A : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any dyn_attrs_{};
 
-    SNK_SMALL Any who();
+    SNK_SMALL std::variant<Int, str> who();
 
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
-inline Any owner{};
-inline bool snk_h_set_owner{};
-inline list<Any> opts = list<Any>::of_object(nullptr);
-inline Any table{};
-inline bool snk_h_set_table{};
+inline list<std::variant<Int, str>> opts = list<std::variant<Int, str>>::of_object(nullptr);
+inline dict<str, std::variant<Int, str>> table =
+        dict<str, std::variant<Int, str>>::of_object(nullptr);
+inline std::variant<Int, str> owner{};
 
 // L7: def main():
 void main();
@@ -44,9 +69,9 @@ void main();
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, owner);
     py::trace(tracer, opts);
     py::trace(tracer, table);
+    py::trace(tracer, owner);
 }
 
 // dynamic_unbound_main.py's top, which the initialisation runs.
@@ -56,7 +81,8 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L0: import sys def main():
+// L19: opts = ["a", 1] table = {"x": 1, "y": "z"} main() owner = 1 print(A().who()) owner = "me"
+//         print(A().who())
 void snk_h_start();
 
 }  // namespace snk::dynamic_unbound_main

@@ -79,7 +79,7 @@ void snk_h_top()
             (list<Bag*>) tmp_12, (str) tmp_13);
 
     reflect_containers::b = py::stored_global<Bag*>(
-            py::init_rooted(py::make<Bag>(), list<Int>(), dict<str, double>(), list<Any>(),
+            py::init_rooted(py::make<Bag>(), list<Int>(), dict<str, double>(), list<Any>::to_fill(),
             list<Point*>(), list<Color>(), dict<Int, str>(), Optional<list<str>>{py::nothing}, 0,
             Any()));  SNK_GC();
     // L41: xs = reflect.get_list(b, "xs", int)

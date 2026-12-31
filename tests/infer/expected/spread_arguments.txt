@@ -1,0 +1,4 @@
+tests/infer/spread_arguments.py:5: def total(first: int, *xs: int) -> int
+tests/infer/spread_arguments.py:12: def passed_on(*xs: int) -> int
+tests/infer/spread_arguments.py:17: def Names.join(self, *names: str) -> str
+tests/infer/spread_arguments.py:20: def Names.closed(self, *names: str) -> str

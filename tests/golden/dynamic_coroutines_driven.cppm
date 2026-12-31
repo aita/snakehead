@@ -11,6 +11,7 @@ module;
 
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_coroutines_driven;
@@ -21,7 +22,7 @@ namespace snk::dynamic_coroutines_driven {
 
 namespace py = snakehead;
 using py::Any, py::BaseException, py::Generator, py::Int, py::Object, py::ValueError, py::dict,
-        py::fn, py::str, py::tuple_of;
+        py::fn, py::list, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_coroutines_driven
 
@@ -37,10 +38,10 @@ Any fibonacci(Int n);
 struct Wait : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any what{};
+    std::variant<Int, str> what{};
     Any dyn_attrs_{};
 
-    SNK_SMALL void init_(Any what);
+    SNK_SMALL void init_(std::variant<Int, str> what);
 
     SNK_SMALL Generator<Any, Any, Any>* snk_u_ZuZuawait_Zu();
 
@@ -51,7 +52,7 @@ struct Wait : Object {
 struct Service : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any base{};
+    Int base{};
     Any dyn_attrs_{};
 
     SNK_SMALL void init_(Int base);
@@ -128,15 +129,14 @@ struct _dyn_co_ask final : Generator<Any, Any, Any> {
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
     void close_dropped() override { py::close_generator(this); }
-    static inline constinit const py::dyn::Site site_append_1{"append"};
     str name;
     Any more;
     Int times;
     Any kept;
-    Any out_;
-    Any returned_1;
+    list<Any> out_;
     Int i;
     Any snk_h_from_it;
+    Any returned_1;
     Int i_from_1;
     Int i_to_1;
     py::RangeLoop<true> i_range_1;
@@ -169,9 +169,9 @@ struct _dyn_co_careful final : Generator<Any, Any, Any> {
     static constexpr bool handles_exc = true;
     static constexpr bool holds_exc = true;
     void close_dropped() override { py::close_generator(this); }
-    Any operand_1;
     Any snk_h_from_it;
     ValueError* e = nullptr;
+    str operand_1;
     Any returned_1;
     str tmp_3;
     Any awaited_2;

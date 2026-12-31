@@ -107,7 +107,8 @@ void in_threads(Int n)
         comp.append(list<str>(), py::Asked{comp_own_1});
     }
     list<list<str>> outs = comp;  SNK_KEEP(outs); SNK_DROP(comp);
-    list<::snk::threading::Thread*> comp_2;  SNK_KEEP(comp_2);
+    list<::snk::threading::Thread*> comp_2 =
+            list<::snk::threading::Thread*>::with_room(py::room_of(outs));  SNK_KEEP(comp_2);
     for (list<str> out_Zu34_9 : outs) {  SNK_KEEP(out_Zu34_9); SNK_GC_POLL(34);
         // L34: [Thread(target=ask, args=(n, out)) for out in outs]
         fn<void()> _call2_1 = ::snk::threading::_call2<Int, list<str>>(threads_recursion_limit::ask,
@@ -152,7 +153,8 @@ void main()
         comp.append(list<str>(), py::Asked{comp_own_1});
     }
     list<list<str>> outs = comp;  SNK_KEEP(outs); SNK_DROP(comp);
-    list<::snk::threading::Thread*> comp_2;  SNK_KEEP(comp_2);
+    list<::snk::threading::Thread*> comp_2 =
+            list<::snk::threading::Thread*>::with_room(py::room_of(outs));  SNK_KEEP(comp_2);
     for (list<str> out_Zu49_9 : outs) {  SNK_KEEP(out_Zu49_9); SNK_GC_POLL(49);
         // L49: [Thread(target=run_off, args=(out,)) for out in outs]
         fn<void()> _call1_1 = ::snk::threading::_call1<list<str>>(threads_recursion_limit::run_off,

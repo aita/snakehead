@@ -4,12 +4,12 @@ file dynamic_chained_assignment.cppm dynamic_chained_assignment.py
 file dynamic_chained_assignment.impl.cpp dynamic_chained_assignment.py
 26 5 def f(o, k):
 36 6 x = y = (k, 2)
-48 7 print(x is y)
-50 8 x = o
-51 9 y = o
-52 10 o.p = o.q = (1, "a")
-57 11 print(o.p is o.q)
-61 12 d = {}
+49 7 print(x is y)
+51 8 x = o
+52 9 y = o
+53 10 o.p = o.q = (1, "a")
+58 11 print(o.p is o.q)
+62 12 d = {}
 63 13 d["a"] = d["b"] = (1, 2.5)
 68 14 print(d["a"] is d["b"])
 72 15 a = d["c"] = 1.5

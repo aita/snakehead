@@ -24,65 +24,82 @@ using py::Any, py::AttributeError, py::Generator, py::Int, py::Iterator, py::Obj
 constexpr const char* snk_file_ = "dynamic_target_types.py";
 
 // L18: def __init__(self, name):
-void Shape::init_(Any name)
+void Shape::init_(str name)
 {
-    SNK_DEF("__init__", 18, void);
-
-    this->name = py::stored<Any>(this, name);
-    this->kind = py::stored<Any>(this, dynamic_target_types::snk_u_Zudyncls_KindZd_NONE);
-    this->next = py::stored<Any>(this, Any());
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        const Any _dyncls_Kind_NONE_1 = dynamic_target_types::snk_u_Zudyncls_KindZd_NONE;
+        std::int64_t n_1 = 0;
+        if (!py::dyn::quick_small(_dyncls_Kind_NONE_1, n_1))
+            break;
+        py::quick_store<str>(this, this->name, name);
+        py::quick_store<Int>(this, this->kind, Int(n_1));
+        py::quick_store<Shape*>(this, this->next, nullptr);
+        return;
+    }
+    static constexpr py::Function fn_{"__init__", snk_file_, 18};
+    SNK_FRAME(void);
+    this->name = py::stored<str>(this, name);
+    // L20: self.kind = Kind.NONE
+    Int tmp_1 = py::unbox_int(dynamic_target_types::snk_u_Zudyncls_KindZd_NONE, nullptr);
+            SNK_CHECK(20);
+    this->kind = py::stored<Int>(this, tmp_1);
+    this->next = nullptr;
 }
 
 // L23: def grow(self):
-Any Shape::grow()
+bool Shape::grow()
 {
-    SNK_DEF("grow", 23, Any);
-
-    this->kind = py::stored<Any>(this, dynamic_target_types::snk_u_Zudyncls_KindZd_SOME);
-            SNK_ROOTS(this);
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        const Any _dyncls_Kind_SOME_1 = dynamic_target_types::snk_u_Zudyncls_KindZd_SOME;
+        std::int64_t n_1 = 0;
+        if (!py::dyn::quick_small(_dyncls_Kind_SOME_1, n_1))
+            break;
+        const Any _dyncls_Kind_NONE_1 = dynamic_target_types::snk_u_Zudyncls_KindZd_NONE;
+        std::int64_t n_2 = 0;
+        if (!py::dyn::quick_small(_dyncls_Kind_NONE_1, n_2))
+            break;
+        py::quick_store<Int>(this, this->kind, Int(n_1));
+        return n_1 != n_2;
+    }
+    static constexpr py::Function fn_{"grow", snk_file_, 23};
+    SNK_FRAME(bool);
+    // L24: self.kind = Kind.SOME
+    Int tmp_1 = py::unbox_int(dynamic_target_types::snk_u_Zudyncls_KindZd_SOME, nullptr);
+            SNK_CHECK(24);
+    this->kind = py::stored<Int>(this, tmp_1);
     // L25: return self.kind != Kind.NONE
-    bool tmp_1 = py::dyn::ne(this->kind, dynamic_target_types::snk_u_Zudyncls_KindZd_NONE);
-            SNK_CHECK_GC(25);
-    return py::box(tmp_1);
-}
-
-// L17: class Shape:
-str Shape::repr_()
-{
-    SNK_DEF("__repr__", 17, str);
-
-    py::Unrooted unrooted_;
-            SNK_ROOTS(this, (Any) snk_u, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3, (Any) tmp_4);
-    // L17: class Shape:
-    //          def __init__(self, name):
-    //              self.name = name
-    //              self.kind = Kind.NONE
-    //              self.next = None
-    //
-    //          def grow(self):
-    //              self.kind = Kind.SOME
-    //              return self.kind != Kind.NONE
-
-    Any snk_u =
-            py::box(py::format("<", py::type_attr_module(py::type_of(this)), ".",
-            py::type_attr_name(py::type_of(this)), " object at "));  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_1 = py::dyn::id_of(py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(17);
-    Any tmp_2 = py::dyn::run(py::dyn::Op(49), "hex", {tmp_1});
-            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(17);
-    Any tmp_3 = py::dyn::add(snk_u, tmp_2);  SNK_KEEP(tmp_3); SNK_DROP(snk_u, tmp_2); SNK_CHECK(17);
-    Any tmp_4 = py::dyn::add(tmp_3, py::box(str(">")));
-            SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(17);
-    str tmp_5 = py::dyn::to_str(tmp_4);  SNK_CHECK(17);
-    return tmp_5;
+    Int tmp_2 = this->kind;
+    Int tmp_3 = py::unbox_int(dynamic_target_types::snk_u_Zudyncls_KindZd_NONE, nullptr);
+            SNK_CHECK(25);
+    return tmp_2 != tmp_3;
 }
 
 // L29: def __init__(self, name):
-void Round::init_(Any name)
+void Round::init_(str name)
 {
-    SNK_DEF("__init__", 29, void);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any _dyncls_Kind_NONE_1 = dynamic_target_types::snk_u_Zudyncls_KindZd_NONE;
+            std::int64_t n_1 = 0;
+            if (!py::dyn::quick_small(_dyncls_Kind_NONE_1, n_1))
+                break;
+            py::quick_store<str>(this, this->name, name);
+            py::quick_store<Shape*>(this, this->next, nullptr);
+            py::quick_store<Int>(this, this->kind, Int(n_1));
+            return;
+        }
+    }
+    static constexpr py::Function fn_{"__init__", snk_file_, 29};
+    SNK_FRAME(void);
+    SNK_ENTER();
     Shape::init_(name);  SNK_CHECK(30);
-    this->kind = py::stored<Any>(this, dynamic_target_types::snk_u_Zudyncls_KindZd_NONE);
+    // L31: self.kind = Kind.NONE
+    Int tmp_1 = py::unbox_int(dynamic_target_types::snk_u_Zudyncls_KindZd_NONE, nullptr);
+            SNK_CHECK(31);
+    this->kind = py::stored<Int>(this, tmp_1);
 }
 
 }  // namespace snk::dynamic_target_types
@@ -195,7 +212,7 @@ void _genexpr_115_13_gen::snk_h_release()
 namespace snk::dynamic_target_types {
 
 // L34: def chain(n):
-void chain(Any n)
+void chain(Int n)
 {
     SNK_DEF("chain", 34, void);
 
@@ -207,24 +224,14 @@ void chain(Any n)
     static constinit const py::dyn::Site site_kind_2{"kind"};
     static constinit const py::dyn::Site site_next_2{"next"};
     static constinit const py::dyn::Site site_next_3{"next"};
-    static constinit const py::dyn::Site site_name_3{"name"};
     static constinit const py::dyn::Site site_grow_2{"grow"};
-    Any prev = py::dyn::unbound();
-    Any first = py::dyn::unbound();
-    Any last = py::dyn::unbound();
-    Any i = py::dyn::unbound();
-    Any s = py::dyn::unbound();
-            SNK_ROOTS(n, prev, first, last, i, s, (std::tuple<Any, Any, Any>) values_1,
-                    (Int) _dyn_i_36_4_from_1, (Any) tmp_1, (Int) _dyn_i_36_4_to_1,
-                    (py::RangeLoop<true>) _dyn_i_36_4_range_1, (Int) _dyn_i_36_4_big_1,
-                    (Any) value_1, (str) tmp_5, (str) tmp_6, (Any) held46, (Any) held46_2,
-                    (Any) held46_3, (Any) held46_4, (Any) boolop, (Any) tmp_9, (str) tmp_10);
-    // L35: prev, first, last = None, None, None
-    std::tuple<Any, Any, Any> values_1 = std::tuple<Any, Any, Any>{Any(), Any(), Any()};
-            SNK_KEEP(values_1); SNK_GC();
-    prev = std::get<0>(values_1);  SNK_KEEP(prev); SNK_GC();
-    first = std::get<1>(values_1);  SNK_KEEP(first); SNK_GC();
-    last = std::get<2>(values_1);  SNK_KEEP(last); SNK_DROP(values_1); SNK_GC();
+            SNK_ROOTS(n, (std::tuple<Any, Any, Any>) held, (Int) i_from_1, (Int) i_to_1,
+                    (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Shape*) value_2, (Shape*) s,
+                    (Any) tmp_3, (Any) held46, (Int) held46_2, (Any) held46_3, (Int) held46_4,
+                    (Any) boolop, (Shape*) tmp_6, (Any) tmp_7, (str) tmp_8);
+    std::tuple<Any, Any, Any> held = std::tuple<Any, Any, Any>{Any(), Any(), Any()};
+            SNK_KEEP(held); SNK_GC();
+    auto& [prev, first, last] = held;
     // L36: for i in range(n):
     //          s = Round(str(i)) if i % 2 else Shape(str(i))
     //          if prev is not None:
@@ -233,142 +240,133 @@ void chain(Any n)
     //              first = s
     //          last = s
     //          prev = s
-    Int _dyn_i_36_4_from_1 = Int(0);  SNK_KEEP(_dyn_i_36_4_from_1);
-    Any tmp_1 = py::box(py::dyn::index_value(n));  SNK_KEEP(tmp_1); SNK_DROP(n); SNK_CHECK_GC(36);
-    Int tmp_2 = py::dyn::to_int(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(36);
-    Int _dyn_i_36_4_to_1 = tmp_2;  SNK_KEEP(_dyn_i_36_4_to_1);
-    std::int64_t _dyn_i_36_4_a_1 = 0;
-    std::int64_t _dyn_i_36_4_b_1 = 0;
-    bool _dyn_i_36_4_cut_1 = false;
-    py::range_bounds(_dyn_i_36_4_from_1, _dyn_i_36_4_to_1, 1, _dyn_i_36_4_a_1, _dyn_i_36_4_b_1,
-            nullptr, &_dyn_i_36_4_cut_1);  SNK_KEEP(_dyn_i_36_4_from_1, _dyn_i_36_4_to_1);
+    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
+    Int i_to_1 = n;  SNK_KEEP(i_to_1); SNK_DROP(n);
+    std::int64_t i_a_1 = 0;
+    std::int64_t i_b_1 = 0;
+    bool i_cut_1 = false;
+    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
+            SNK_KEEP(i_from_1, i_to_1);
     {
-        py::RangeLoop<true> _dyn_i_36_4_range_1 =
-                py::RangeLoop<true>(_dyn_i_36_4_from_1, _dyn_i_36_4_to_1, 1);
-                SNK_KEEP(_dyn_i_36_4_range_1); SNK_GC();
-        Int _dyn_i_36_4_big_1;  SNK_KEEP(_dyn_i_36_4_big_1);
-        for (; _dyn_i_36_4_range_1.next(_dyn_i_36_4_big_1); ) {
-                    SNK_KEEP(_dyn_i_36_4_big_1); SNK_KEEP_MOVED(_dyn_i_36_4_range_1);
-                    SNK_GC_POLL(36);
-            i = py::box(_dyn_i_36_4_big_1);  SNK_KEEP(i);
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
+                SNK_KEEP(i_range_1); SNK_GC();
+        Int i_big_1;  SNK_KEEP(i_big_1);
+        for (; i_range_1.next(i_big_1); ) {
+                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(36);
             // L37: s = Round(str(i)) if i % 2 else Shape(str(i))
-            Any tmp_3 = py::dyn::mod(i, py::box(Int(2)));  SNK_CHECK(37);
-            bool tmp_4 = py::dyn::truth(tmp_3);  SNK_CHECK(37);
-            Any value_1;  SNK_KEEP(value_1);
-            if (tmp_4) {
-                str tmp_5 = py::dyn::as_str(py::dyn::str_text(i));  SNK_KEEP(tmp_5); SNK_CHECK(37);
-                Round* round_1 = py::init(py::make<Round>(), py::box(tmp_5));
-                        SNK_DROP(tmp_5); SNK_CHECK(37);
-                value_1 = py::box(round_1);  SNK_KEEP(value_1);
+            Shape* value_2;
+            if (static_cast<std::int64_t>(i_big_1.low_bits() & 1ULL) != 0) {
+                str tmp_1 = py::to_str(i_big_1);  SNK_CHECK(37);
+                Round* round_1 = py::init(py::make<Round>(), tmp_1);  SNK_CHECK(37);
+                value_2 = static_cast<Shape*>(round_1);  SNK_KEEP(value_2);
             } else {
-                str tmp_6 = py::dyn::as_str(py::dyn::str_text(i));  SNK_KEEP(tmp_6); SNK_CHECK(37);
-                Shape* shape_1 = py::init(py::make<Shape>(), py::box(tmp_6));
-                        SNK_DROP(tmp_6); SNK_CHECK(37);
-                value_1 = py::box(shape_1);  SNK_KEEP(value_1);
+                str tmp_2 = py::to_str(i_big_1);  SNK_CHECK(37);
+                Shape* shape_1 = py::init(py::make<Shape>(), tmp_2);  SNK_CHECK(37);
+                value_2 = shape_1;  SNK_KEEP(value_2);
             }
-            s = value_1;  SNK_KEEP(s); SNK_DROP(value_1);
+            Shape* s = value_2;  SNK_KEEP(s); SNK_DROP(value_2);
             if (!prev.is_none()) {
                 static_cast<void>(py::dyn::is_a<Shape>(prev)
                         ? static_cast<void>(py::dyn::as_a<Shape>(prev)->next =
-                        py::stored<Any>(py::dyn::as_a<Shape>(prev), s))
-                        : py::dyn::setattr(site_next_1, prev, s));  SNK_CHECK(39);
+                        py::stored<Shape*>(py::dyn::as_a<Shape>(prev), s))
+                        : py::dyn::setattr(site_next_1, prev, py::box(s)));  SNK_CHECK(39);
             }
-            // L40: if i == 0:
-            //          first = s
-            bool tmp_7 = py::dyn::eq(i, py::box(Int(0)));  SNK_CHECK(40);
-            if (tmp_7) {
-                first = s;  SNK_KEEP(first);
+            if (i_big_1 == 0) {
+                first = py::box(s);  SNK_KEEP(held);
             }
-            last = s;  SNK_KEEP(last);
-            prev = s;  SNK_KEEP(prev);
+            last = py::box(s);  SNK_KEEP(held);
+            prev = py::box(s);  SNK_KEEP(held); SNK_DROP(s);
         }
                 SNK_GC();
     }
-            SNK_DROP(i, prev, s);
     if (!first.is_none()) {
-        static_cast<void>(py::dyn::is_a_plainly<Shape>(first) ? py::dyn::as_a<Shape>(first)->grow()
-                : py::dyn::callmethod(site_grow_1, first, {}));  SNK_CHECK(45);
+        // L45: first.grow()
+        Any tmp_3 = py::dyn::is_a_plainly<Shape>(first)
+                ? py::box(py::dyn::as_a<Shape>(first)->grow())
+                : py::dyn::callmethod(site_grow_1, first, {});  SNK_KEEP(tmp_3); SNK_CHECK_GC(45);
+        py::dyn::to_bool(tmp_3);  SNK_DROP(tmp_3); SNK_CHECK(45);
         // L46: print(first.name, first.kind, last.name, last.kind, first is last, first.next and
         //         first.next.name)
-        Any held46 = py::dyn::is_a<Shape>(first) ? py::dyn::as_a<Shape>(first)->name
-                : py::dyn::getattr(site_name_1, first);  SNK_KEEP(held46); SNK_CHECK(46);
-        Any held46_2 = py::dyn::is_a<Shape>(first) ? py::dyn::as_a<Shape>(first)->kind
-                : py::dyn::getattr(site_kind_1, first);  SNK_KEEP(held46_2); SNK_CHECK(46);
-        Any held46_3 = py::dyn::is_a<Shape>(last) ? py::dyn::as_a<Shape>(last)->name
-                : py::dyn::getattr(site_name_2, last);  SNK_KEEP(held46_3); SNK_CHECK(46);
-        Any held46_4 = py::dyn::is_a<Shape>(last) ? py::dyn::as_a<Shape>(last)->kind
-                : py::dyn::getattr(site_kind_2, last);  SNK_KEEP(held46_4); SNK_CHECK(46);
+        Any held46 = py::dyn::is_a<Shape>(first) ? py::box(py::dyn::as_a<Shape>(first)->name)
+                : py::dyn::getattr(site_name_1, first);  SNK_KEEP(held46); SNK_CHECK_GC(46);
+        Int held46_2 = py::dyn::is_a<Shape>(first) ? py::dyn::as_a<Shape>(first)->kind
+                : py::dyn::attr_as<Int>(site_kind_1, first);  SNK_KEEP(held46_2); SNK_CHECK(46);
+        Any held46_3 = py::dyn::is_a<Shape>(last) ? py::box(py::dyn::as_a<Shape>(last)->name)
+                : py::dyn::getattr(site_name_2, last);  SNK_KEEP(held46_3); SNK_CHECK_GC(46);
+        Int held46_4 = py::dyn::is_a<Shape>(last) ? py::dyn::as_a<Shape>(last)->kind
+                : py::dyn::attr_as<Int>(site_kind_2, last);  SNK_KEEP(held46_4); SNK_CHECK(46);
         bool held46_5 = py::dyn::is_same(first, last);  SNK_CHECK_GC(46);
-        Any boolop = py::dyn::is_a<Shape>(first) ? py::dyn::as_a<Shape>(first)->next
-                : py::dyn::getattr(site_next_2, first);  SNK_KEEP(boolop); SNK_CHECK(46);
-        bool tmp_8 = py::dyn::truth(boolop);  SNK_CHECK(46);
-        if (tmp_8) {
-            Any tmp_9 = py::dyn::is_a<Shape>(first) ? py::dyn::as_a<Shape>(first)->next
-                    : py::dyn::getattr(site_next_3, first);  SNK_KEEP(tmp_9); SNK_CHECK(46);
-            boolop = py::dyn::is_a<Shape>(tmp_9) ? py::dyn::as_a<Shape>(tmp_9)->name
-                    : py::dyn::getattr(site_name_3, tmp_9);
-                    SNK_KEEP(boolop); SNK_DROP(tmp_9); SNK_CHECK(46);
+        Shape* tmp_4 = py::dyn::is_a<Shape>(first)
+                ? static_cast<Shape*>(py::dyn::as_a<Shape>(first)->next)
+                : py::dyn::object_attr<Shape>(site_next_2, first, true);  SNK_CHECK(46);
+        Any boolop = py::box(tmp_4);  SNK_KEEP(boolop); SNK_GC();
+        bool tmp_5 = py::dyn::truth(boolop);  SNK_CHECK(46);
+        if (tmp_5) {
+            Shape* tmp_6 = py::dyn::is_a<Shape>(first)
+                    ? static_cast<Shape*>(py::dyn::as_a<Shape>(first)->next)
+                    : py::dyn::object_attr<Shape>(site_next_3, first, true);
+                    SNK_KEEP(tmp_6); SNK_CHECK(46);
+            SNK_REQUIRE(py::not_none_attr_ok(tmp_6, "name"), 46);
+            boolop = py::box(py::not_none(tmp_6)->name);
+                    SNK_KEEP(boolop); SNK_DROP(tmp_6); SNK_GC();
         }
         py::print_in_turn(held46, held46_2, held46_3, held46_4, held46_5, boolop);
-                SNK_DROP(boolop, held46, held46_2, held46_3, held46_4); SNK_CHECK_GC(46);
+                SNK_DROP(boolop, held46, held46_3); SNK_CHECK_GC(46);
     } else {
-        py::print_in_turn(first, last);  SNK_CHECK_GC(48);
+        py::print(first, last);  SNK_CHECK_GC(48);
     }
-            SNK_DROP(first); SNK_GC();
+            SNK_GC();
     SNK_TRY {
-        static_cast<void>(py::dyn::is_a_plainly<Shape>(last) ? py::dyn::as_a<Shape>(last)->grow()
-                : py::dyn::callmethod(site_grow_2, last, {}));  SNK_CHECK(50);
+        // L50: last.grow()
+        Any tmp_7 = py::dyn::is_a_plainly<Shape>(last) ? py::box(py::dyn::as_a<Shape>(last)->grow())
+                : py::dyn::callmethod(site_grow_2, last, {});  SNK_KEEP(tmp_7); SNK_CHECK_GC(50);
+        py::dyn::to_bool(tmp_7);  SNK_CHECK(50);
     } SNK_EXCEPT(AttributeError, e) {
         // L52: print(e)
-        str tmp_10 = py::exception_str(e);  SNK_KEEP(tmp_10); SNK_CHECK_GC(52);
-        py::print(tmp_10);  SNK_DROP(tmp_10); SNK_CHECK_GC(52);
+        str tmp_8 = py::exception_str(e);  SNK_KEEP(tmp_8); SNK_CHECK_GC(52);
+        py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(52);
     } SNK_END_TRY
 }
 
 // L55: def two_types(n):
-void two_types(Any n)
+void two_types(Int n)
 {
     SNK_DEF("two_types", 55, void);
 
     static constinit const py::dyn::Site site_name_1{"name"};
-    Any a = py::dyn::unbound();
-    Any b = py::dyn::unbound();
-            SNK_ROOTS(n, a, b, (std::pair<Any, Any>) values_1, (Shape*) shape_1, (Any) value_1);
-    // L56: a, b = None, None
-    std::pair<Any, Any> values_1 = std::pair<Any, Any>{Any(), Any()};  SNK_KEEP(values_1); SNK_GC();
-    a = values_1.first;  SNK_KEEP(a);
-    b = values_1.second;  SNK_KEEP(b); SNK_DROP(values_1);
-    // L57: if n:
-    //          a = Shape("a")
-    //          b = "text"
-    bool tmp_1 = py::dyn::truth(n);  SNK_DROP(n); SNK_CHECK(57);
-    if (tmp_1) {
+            SNK_ROOTS(n, (py::shadow::ErasedWide) held, (Any) value_1, (Any) tmp_1);
+    auto held = std::pair<Any, Any>{Any(), Any()};  SNK_KEEP(held); SNK_GC();
+    auto& [a, b] = held;
+    if (n != 0) {
         // L58: a = Shape("a")
-        Shape* shape_1 = py::init(py::make<Shape>(), py::box(str("a")));
-                SNK_KEEP(shape_1); SNK_CHECK_GC(58);
-        a = py::box(shape_1);  SNK_KEEP(a); SNK_DROP(shape_1); SNK_GC();
-        b = py::box(str("text"));  SNK_KEEP(b); SNK_GC();
+        Shape* shape_1 = py::init(py::make<Shape>(), "a");  SNK_CHECK(58);
+        a = py::box(shape_1);  SNK_KEEP(held); SNK_GC();
+        b = py::box(str("text"));  SNK_KEEP(held); SNK_GC();
     }
+            SNK_DROP(n);
     // L60: print(a if a is None else a.name, b)
     Any value_1;  SNK_KEEP(value_1);
     if (a.is_none()) {
         value_1 = a;  SNK_KEEP(value_1);
     } else {
-        Any tmp_2 = py::dyn::is_a<Shape>(a) ? py::dyn::as_a<Shape>(a)->name
-                : py::dyn::getattr(site_name_1, a);  SNK_CHECK(60);
-        value_1 = tmp_2;  SNK_KEEP(value_1);
+        Any tmp_1 = py::dyn::is_a<Shape>(a) ? py::box(py::dyn::as_a<Shape>(a)->name)
+                : py::dyn::getattr(site_name_1, a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(60);
+        value_1 = tmp_1;  SNK_KEEP(value_1); SNK_DROP(tmp_1);
     }
             SNK_GC();
-    py::print_in_turn(value_1, b);  SNK_DROP(value_1); SNK_CHECK_GC(60);
-    a = py::box(Int(3));  SNK_KEEP(a); SNK_GC();
-    py::print_in_turn(a, b);  SNK_DROP(a, b); SNK_CHECK_GC(62);
+    py::print(value_1, b);  SNK_DROP(value_1); SNK_CHECK_GC(60);
+    a = py::box(Int(3));  SNK_KEEP(held); SNK_GC();
+    py::print(a, b);  SNK_CHECK_GC(62);
 }
 
-Any get_closure_0::operator()()
+std::pair<Shape*, Round*> get_closure_0::operator()()
 {
-    SNK_DEF("get", 68, Any);
+    SNK_DEF("get", 68, std::pair<Shape*, Round*>);
 
-    return py::box(std::pair<Any, Any>{x->value, y->value});
+    // L69: return x, y
+    Shape* tmp_1 = py::dyn::to_object<Shape>(x->value, true);  SNK_CHECK(69);
+    Round* tmp_2 = py::dyn::to_object<Round>(y->value, true);  SNK_CHECK(69);
+    return {tmp_1, tmp_2};
 }
 
 // L65: def captured():
@@ -378,46 +376,37 @@ void captured()
 
     py::Cell<Any>* x = py::make<py::Cell<Any>>();
     py::Cell<Any>* y = py::make<py::Cell<Any>>();
-    static constinit const py::dyn::Site site_name_1{"name"};
-    static constinit const py::dyn::Site site_name_2{"name"};
-    x->value = py::stored<Any>(x, py::dyn::unbound());
-    y->value = py::stored<Any>(y, py::dyn::unbound());
-            SNK_ROOTS(x, y, (py::shadow::ErasedWide) held, (fn<Any()>) get, (Shape*) shape_1,
-                    (Any) result_1, (Any) tmp_1, (Any) held72, (Any) result_2, (Any) held72_2,
-                    (Round*) round_1, (Any) result_3, (Any) tmp_2);
+            SNK_ROOTS(x, y, (py::shadow::ErasedWide) held, (fn<std::pair<Shape*, Round*>()>) get,
+                    (Shape*) shape_1, (std::pair<Shape*, Round*>) result_1, (Shape*) value_1,
+                    (str) held72, (std::pair<Shape*, Round*>) result_2, (Any) held72_2,
+                    (Round*) round_1, (std::pair<Shape*, Round*>) result_3, (Round*) value_2);
     auto held = std::pair<Any, Any>{Any(), Any()};  SNK_KEEP(held); SNK_GC();
     auto& [x_value, y_value] = held;
     x->value = py::stored<Any>(x, x_value);
     y->value = py::stored<Any>(y, y_value);
 
-    fn<Any()> get = get_closure_0{x, y};  SNK_KEEP(get);
+    fn<std::pair<Shape*, Round*>()> get = get_closure_0{x, y};  SNK_KEEP(get);
 
     // L71: x = Shape("x")
-    Shape* shape_1 = py::init(py::make<Shape>(), py::box(str("x")));
-            SNK_KEEP(shape_1); SNK_CHECK_GC(71);
+    Shape* shape_1 = py::init(py::make<Shape>(), "x");  SNK_KEEP(shape_1); SNK_CHECK(71);
     x->value = py::stored<Any>(x, py::box(shape_1));  SNK_DROP(shape_1, x); SNK_GC();
     // L72: print(get()[0].name, get()[1])
-    Any result_1 = get();  SNK_KEEP(result_1); SNK_CHECK_GC(72);
-    Any tmp_1 = py::dyn::getitem(result_1, py::box(Int(0)));
-            SNK_KEEP(tmp_1); SNK_DROP(result_1); SNK_CHECK_GC(72);
-    Any held72 = py::dyn::is_a<Shape>(tmp_1) ? py::dyn::as_a<Shape>(tmp_1)->name
-            : py::dyn::getattr(site_name_1, tmp_1);
-            SNK_KEEP(held72); SNK_DROP(tmp_1); SNK_CHECK(72);
-    Any result_2 = get();  SNK_KEEP(result_2); SNK_CHECK_GC(72);
-    Any held72_2 = py::dyn::getitem(result_2, py::box(Int(1)));
-            SNK_KEEP(held72_2); SNK_DROP(result_2); SNK_CHECK_GC(72);
+    std::pair<Shape*, Round*> result_1 = get();  SNK_KEEP(result_1); SNK_CHECK_GC(72);
+    Shape* value_1 = std::get<0>(result_1);  SNK_KEEP(value_1); SNK_DROP(result_1);
+    SNK_REQUIRE(py::not_none_attr_ok(value_1, "name"), 72);  SNK_GC();
+    str held72 = py::not_none(value_1)->name;  SNK_KEEP(held72); SNK_DROP(value_1);
+    std::pair<Shape*, Round*> result_2 = get();  SNK_KEEP(result_2); SNK_CHECK_GC(72);
+    Any held72_2 = py::box(std::get<1>(result_2));
+            SNK_KEEP(held72_2); SNK_DROP(result_2); SNK_GC();
     py::print_in_turn(held72, held72_2);  SNK_DROP(held72, held72_2); SNK_CHECK_GC(72);
     // L73: y = Round("y")
-    Round* round_1 = py::init(py::make<Round>(), py::box(str("y")));
-            SNK_KEEP(round_1); SNK_CHECK_GC(73);
+    Round* round_1 = py::init(py::make<Round>(), "y");  SNK_KEEP(round_1); SNK_CHECK(73);
     y->value = py::stored<Any>(y, py::box(round_1));  SNK_DROP(round_1, y); SNK_GC();
     // L74: print(get()[1].name)
-    Any result_3 = get();  SNK_KEEP(result_3); SNK_DROP(get); SNK_CHECK_GC(74);
-    Any tmp_2 = py::dyn::getitem(result_3, py::box(Int(1)));
-            SNK_KEEP(tmp_2); SNK_DROP(result_3); SNK_CHECK_GC(74);
-    Any tmp_3 = py::dyn::is_a<Shape>(tmp_2) ? py::dyn::as_a<Shape>(tmp_2)->name
-            : py::dyn::getattr(site_name_2, tmp_2);  SNK_DROP(tmp_2); SNK_CHECK(74);
-    py::print(tmp_3);  SNK_CHECK_GC(74);
+    std::pair<Shape*, Round*> result_3 = get();  SNK_KEEP(result_3); SNK_CHECK_GC(74);
+    Round* value_2 = std::get<1>(result_3);  SNK_KEEP(value_2); SNK_DROP(get, result_3);
+    SNK_REQUIRE(py::not_none_attr_ok(value_2, "name"), 74);  SNK_GC();
+    py::print(py::not_none(value_2)->name);  SNK_DROP(value_2); SNK_CHECK_GC(74);
 }
 
 // L80: def of_module():
@@ -427,27 +416,25 @@ void of_module()
 
     static constinit const py::dyn::Site site_name_1{"name"};
     static constinit const py::dyn::Site site_name_2{"name"};
-            SNK_ROOTS((Shape*) shape_1, (Any) tmp_1, (Round*) round_1,
-                    (std::pair<Any, Any>) values_1, (Any) held83, (Any) held83_2);
     // L82: top, other = Shape("top"), Round("other")
-    Shape* shape_1 = py::init(py::make<Shape>(), py::box(str("top")));
-            SNK_KEEP(shape_1); SNK_CHECK_GC(82);
-    Any tmp_1 = py::box(shape_1);  SNK_KEEP(tmp_1); SNK_DROP(shape_1); SNK_GC();
-    Round* round_1 = py::init(py::make<Round>(), py::box(str("other")));
-            SNK_KEEP(round_1); SNK_CHECK_GC(82);
-    std::pair<Any, Any> values_1 = std::pair<Any, Any>{tmp_1, py::box(round_1)};
-            SNK_KEEP(values_1); SNK_DROP(round_1, tmp_1); SNK_GC();
+    Shape* shape_1 = py::init(py::make<Shape>(), "top");  SNK_CHECK(82);
+    Round* round_1 = py::init(py::make<Round>(), "other");  SNK_CHECK(82);
+            SNK_ROOTS(shape_1, round_1, (std::pair<Any, Any>) values_1, (Any) held83,
+                    (Any) held83_2);
+    std::pair<Any, Any> values_1 = py::dyn::as_pair(
+            py::dyn::unpacked(py::box(std::pair<Shape*, Round*>{shape_1, round_1}), 2));
+            SNK_KEEP(values_1); SNK_DROP(round_1, shape_1); SNK_CHECK_GC(82);
     dynamic_target_types::top = py::stored_global<Any>(values_1.first);
     dynamic_target_types::other = py::stored_global<Any>(values_1.second);  SNK_DROP(values_1);
     // L83: print(top.name, other.name)
     Any held83 = py::dyn::is_a<Shape>(dynamic_target_types::top)
-            ? py::dyn::as_a<Shape>(dynamic_target_types::top)->name
+            ? py::box(py::dyn::as_a<Shape>(dynamic_target_types::top)->name)
             : py::dyn::getattr(site_name_1, dynamic_target_types::top);
-            SNK_KEEP(held83); SNK_CHECK(83);
+            SNK_KEEP(held83); SNK_CHECK_GC(83);
     Any held83_2 = py::dyn::is_a<Shape>(dynamic_target_types::other)
-            ? py::dyn::as_a<Shape>(dynamic_target_types::other)->name
+            ? py::box(py::dyn::as_a<Shape>(dynamic_target_types::other)->name)
             : py::dyn::getattr(site_name_2, dynamic_target_types::other);
-            SNK_KEEP(held83_2); SNK_CHECK(83);
+            SNK_KEEP(held83_2); SNK_CHECK_GC(83);
     py::print_in_turn(held83, held83_2);  SNK_DROP(held83, held83_2); SNK_CHECK_GC(83);
 }
 
@@ -461,84 +448,70 @@ void swapped()
     static constinit const py::dyn::Site site_name_3{"name"};
     static constinit const py::dyn::Site site_name_4{"name"};
     static constinit const py::dyn::Site site_name_5{"name"};
-    Any a = py::dyn::unbound();
-    Any b = py::dyn::unbound();
-    Any c = py::dyn::unbound();
-            SNK_ROOTS(a, b, c, (std::pair<Any, Any>) values_1, (Shape*) shape_1, (Any) tmp_1,
-                    (Round*) round_1, (std::pair<Any, Any>) values_2,
-                    (std::pair<Any, Any>) values_3, (Any) held90, (Any) held90_2, (str) held90_3,
-                    (py::shadow::ErasedWide) held, (std::pair<Any, Any>) values_4, (Any) held92,
-                    (Any) held92_2, (Shape*) shape_2, (py::shadow::ErasedWide) held_2,
-                    (Any) item93_8, (py::shadow::ErasedWide) held_3, (Any) _dyn_a_93_4,
-                    (py::shadow::ErasedWide) held_4, (Any) held95);
-    // L87: a, b = None, None
-    std::pair<Any, Any> values_1 = std::pair<Any, Any>{Any(), Any()};  SNK_KEEP(values_1); SNK_GC();
-    a = values_1.first;  SNK_KEEP(a);
-    b = values_1.second;  SNK_KEEP(b);
+            SNK_ROOTS((py::shadow::ErasedWide) held, (Shape*) shape_1, (Round*) round_1,
+                    (std::pair<Any, Any>) values_1, (std::pair<Any, Any>) values_2, (Any) held90,
+                    (Any) held90_2, (str) held90_3, (py::shadow::ErasedWide) held_2,
+                    (std::pair<Any, Any>) values_3, (Any) c, (Any) held92, (Any) held92_2,
+                    (Shape*) shape_2, (py::shadow::ErasedWide) held_3,
+                    (std::pair<Shape*, std::pair<Any, Any>>) held_4, (Any) tmp_1);
+    auto held = std::pair<Any, Any>{Any(), Any()};  SNK_KEEP(held); SNK_GC();
+    auto& [a, b] = held;
     // L88: a, b = Shape("a"), Round("b")
-    Shape* shape_1 = py::init(py::make<Shape>(), py::box(str("a")));
-            SNK_KEEP(shape_1); SNK_CHECK_GC(88);
-    Any tmp_1 = py::box(shape_1);  SNK_KEEP(tmp_1); SNK_GC();
-    Round* round_1 = py::init(py::make<Round>(), py::box(str("b")));
-            SNK_KEEP(round_1); SNK_CHECK_GC(88);
-    std::pair<Any, Any> values_2 = std::pair<Any, Any>{tmp_1, py::box(round_1)};
-            SNK_KEEP(values_2); SNK_GC();
-    a = values_2.first;  SNK_KEEP(a);
-    b = values_2.second;  SNK_KEEP(b);
+    Shape* shape_1 = py::init(py::make<Shape>(), "a");  SNK_KEEP(shape_1); SNK_CHECK(88);
+    Round* round_1 = py::init(py::make<Round>(), "b");  SNK_KEEP(round_1); SNK_CHECK(88);
+    std::pair<Any, Any> values_1 = py::dyn::as_pair(
+            py::dyn::unpacked(py::box(std::pair<Shape*, Round*>{shape_1, round_1}), 2));
+            SNK_KEEP(values_1); SNK_CHECK_GC(88);
+    a = values_1.first;  SNK_KEEP(held);
+    b = values_1.second;  SNK_KEEP(held);
     // L89: a, b = b, a
-    std::pair<Any, Any> values_3 = std::pair<Any, Any>{b, a};  SNK_KEEP(values_3);
-    a = values_3.first;  SNK_KEEP(a);
-    b = values_3.second;  SNK_KEEP(b);
+    std::pair<Any, Any> values_2 = std::pair<Any, Any>{b, a};  SNK_KEEP(values_2);
+    a = values_2.first;  SNK_KEEP(held);
+    b = values_2.second;  SNK_KEEP(held);
     // L90: print(a.name, b.name, type(a).__name__)
-    Any held90 = py::dyn::is_a<Shape>(a) ? py::dyn::as_a<Shape>(a)->name
-            : py::dyn::getattr(site_name_1, a);  SNK_KEEP(held90); SNK_CHECK(90);
-    Any held90_2 = py::dyn::is_a<Shape>(b) ? py::dyn::as_a<Shape>(b)->name
-            : py::dyn::getattr(site_name_2, b);  SNK_KEEP(held90_2); SNK_CHECK(90);
+    Any held90 = py::dyn::is_a<Shape>(a) ? py::box(py::dyn::as_a<Shape>(a)->name)
+            : py::dyn::getattr(site_name_1, a);  SNK_KEEP(held90); SNK_CHECK_GC(90);
+    Any held90_2 = py::dyn::is_a<Shape>(b) ? py::box(py::dyn::as_a<Shape>(b)->name)
+            : py::dyn::getattr(site_name_2, b);  SNK_KEEP(held90_2); SNK_CHECK_GC(90);
     str held90_3 = py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename", {a}));
-            SNK_KEEP(held90_3); SNK_DROP(round_1, shape_1, tmp_1, values_1, values_2, values_3);
-            SNK_CHECK_GC(90);
+            SNK_KEEP(held90_3); SNK_DROP(round_1, shape_1, values_1, values_2); SNK_CHECK_GC(90);
     py::print_in_turn(held90, held90_2, held90_3);
             SNK_DROP(held90, held90_2, held90_3); SNK_CHECK_GC(90);
-    auto held = std::pair<Any, Any>{py::box(std::pair<Any, Any>{b, a}), Any()};
-            SNK_KEEP(held); SNK_GC();
-    auto& [unpacked91, unpacked91_2] = held;
+    auto held_2 = std::pair<Any, Any>{py::box(std::pair<Any, Any>{b, a}), Any()};
+            SNK_KEEP(held_2); SNK_GC();
+    auto& [unpacked91, unpacked91_2] = held_2;
     // L91: (a, b), c = (b, a), None
-    std::pair<Any, Any> values_4 = py::dyn::as_pair(py::dyn::unpacked(unpacked91, 2));
-            SNK_KEEP(values_4); SNK_CHECK_GC(91);
-    a = values_4.first;  SNK_KEEP(a);
-    b = values_4.second;  SNK_KEEP(b); SNK_DROP(values_4);
-    c = unpacked91_2;  SNK_KEEP(c);
+    std::pair<Any, Any> values_3 = py::dyn::as_pair(py::dyn::unpacked(unpacked91, 2));
+            SNK_KEEP(values_3); SNK_CHECK_GC(91);
+    a = values_3.first;  SNK_KEEP(held);
+    b = values_3.second;  SNK_KEEP(held); SNK_DROP(values_3);
+    Any c = unpacked91_2;  SNK_KEEP(c);
     // L92: print(a.name, b.name, c)
-    Any held92 = py::dyn::is_a<Shape>(a) ? py::dyn::as_a<Shape>(a)->name
-            : py::dyn::getattr(site_name_3, a);  SNK_KEEP(held92); SNK_CHECK(92);
-    Any held92_2 = py::dyn::is_a<Shape>(b) ? py::dyn::as_a<Shape>(b)->name
-            : py::dyn::getattr(site_name_4, b);  SNK_KEEP(held92_2); SNK_CHECK(92);
+    Any held92 = py::dyn::is_a<Shape>(a) ? py::box(py::dyn::as_a<Shape>(a)->name)
+            : py::dyn::getattr(site_name_3, a);  SNK_KEEP(held92); SNK_CHECK_GC(92);
+    Any held92_2 = py::dyn::is_a<Shape>(b) ? py::box(py::dyn::as_a<Shape>(b)->name)
+            : py::dyn::getattr(site_name_4, b);  SNK_KEEP(held92_2); SNK_CHECK_GC(92);
     py::print_in_turn(held92, held92_2, c);  SNK_DROP(held92, held92_2); SNK_CHECK_GC(92);
     // L93: for a, (b, c) in [(Shape("p"), (1, None))]:
     //          pass
-    Shape* shape_2 = py::init(py::make<Shape>(), py::box(str("p")));
-            SNK_KEEP(shape_2); SNK_CHECK_GC(93);
+    Shape* shape_2 = py::init(py::make<Shape>(), "p");  SNK_KEEP(shape_2); SNK_CHECK(93);
     {
-        auto&& held_2 =
-                list<Any>{
-                py::box(std::pair<Any, Any>{py::box(shape_2),
-                py::box(std::pair<Any, Any>{py::box(Int(1)), Any()})})};
-                SNK_KEEP(held_2); SNK_GC();
-        for (Any item93_8 : held_2) {  SNK_KEEP(item93_8); SNK_GC_POLL(93);
-            auto held_3 = py::dyn::as_pair(py::dyn::unpacked(item93_8, 2));  SNK_KEEP(held_3);
-            auto& [unpacked93, unpacked93_2] = held_3;  SNK_CHECK(93);
-            Any _dyn_a_93_4 = unpacked93;  SNK_KEEP(_dyn_a_93_4);
-            auto held_4 = py::dyn::as_pair(py::dyn::unpacked(unpacked93_2, 2));  SNK_KEEP(held_4);
-            auto& [_dyn_b_93_4, _dyn_c_93_4] = held_4;  SNK_CHECK(93);
-            a = _dyn_a_93_4;  SNK_KEEP(a); SNK_DROP(_dyn_a_93_4);
-            b = _dyn_b_93_4;  SNK_KEEP(b);
-            c = _dyn_c_93_4;  SNK_KEEP(c);
+        auto&& held_3 = list<std::pair<Shape*, std::pair<Any, Any>>>{
+                std::pair<Shape*, std::pair<Any, Any>>{shape_2,
+                std::pair<Any, Any>{py::box(Int(1)), Any()}}};  SNK_KEEP(held_3); SNK_GC();
+        for (std::pair<Shape*, std::pair<Any, Any>> held_4 : held_3) {  SNK_KEEP(held_4); SNK_GC();
+            auto& [unpacked93, unpacked93_2] = held_4;  SNK_POLL(93);
+            a = py::box(unpacked93);  SNK_KEEP(held);
+            // L93: for a, (b, c) in [(Shape("p"), (1, None))]:
+            std::pair<Any, Any> values_4 = unpacked93_2;
+            b = values_4.first;  SNK_KEEP(held);
+            c = values_4.second;  SNK_KEEP(c);
         }
     }
     // L95: print(a.name, b, c)
-    Any held95 = py::dyn::is_a<Shape>(a) ? py::dyn::as_a<Shape>(a)->name
-            : py::dyn::getattr(site_name_5, a);  SNK_KEEP(held95); SNK_DROP(a); SNK_CHECK(95);
-    py::print_in_turn(held95, b, c);  SNK_DROP(b, c, held95); SNK_CHECK_GC(95);
+    Any tmp_1 = py::dyn::is_a<Shape>(a) ? py::box(py::dyn::as_a<Shape>(a)->name)
+            : py::dyn::getattr(site_name_5, a);  SNK_KEEP(tmp_1); SNK_CHECK_GC(95);
+    py::print(tmp_1, b, c);  SNK_DROP(c, tmp_1); SNK_CHECK_GC(95);
 }
 
 // L98: def numbers():
@@ -546,30 +519,35 @@ void numbers()
 {
     SNK_DEF("numbers", 98, void);
 
+    static constinit const py::dyn::Site site_name_1{"__name__"};
     static constinit const py::dyn::Site site_COUNT_1{"COUNT"};
     static constinit const py::dyn::Site site_COUNT_2{"COUNT"};
-            SNK_ROOTS((Any) held99_2, (Any) held99_3, (str) held99_5, (Any) tmp_1, (Any) held101,
-                    (Any) held101_2, (Any) held105, (Any) held105_2);
+            SNK_ROOTS((Int) tmp_1, (Int) tmp_3, (Any) held99_3, (Any) held99_5, (Any) tmp_5,
+                    (Any) held101, (Any) held101_2, (Any) held105, (Any) held105_2);
     // L99: print(Kind.NONE == 0, Kind.HALF + Kind.SOME, Kind.TEXT, Kind.SOME is Kind.SOME,
     //         type(Kind.HALF).__name__)
-    bool held99 = py::dyn::eq(dynamic_target_types::snk_u_Zudyncls_KindZd_NONE, py::box(Int(0)));
+    Int tmp_1 = py::unbox_int(dynamic_target_types::snk_u_Zudyncls_KindZd_NONE, nullptr);
+            SNK_KEEP(tmp_1); SNK_CHECK_GC(99);
+    bool held99 = tmp_1 == 0;
+    double tmp_2 = py::unbox_float(dynamic_target_types::snk_u_Zudyncls_KindZd_HALF, nullptr);
             SNK_CHECK_GC(99);
-    Any held99_2 = py::dyn::add(dynamic_target_types::snk_u_Zudyncls_KindZd_HALF,
-            dynamic_target_types::snk_u_Zudyncls_KindZd_SOME);  SNK_KEEP(held99_2); SNK_CHECK(99);
+    Int tmp_3 = py::unbox_int(dynamic_target_types::snk_u_Zudyncls_KindZd_SOME, nullptr);
+            SNK_KEEP(tmp_3); SNK_CHECK_GC(99);
+    double value_1{};
+    SNK_REQUIRE(py::to_float(tmp_3, value_1), 99);
+    double held99_2 = tmp_2 + value_1;
     Any held99_3 = dynamic_target_types::snk_u_Zudyncls_KindZd_TEXT;  SNK_KEEP(held99_3);
     bool held99_4 = py::dyn::is_same(dynamic_target_types::snk_u_Zudyncls_KindZd_SOME,
             dynamic_target_types::snk_u_Zudyncls_KindZd_SOME);  SNK_CHECK_GC(99);
-    str held99_5 =
-            py::dyn::as_str(py::dyn::run(py::dyn::Op(49), "typename",
-            {dynamic_target_types::snk_u_Zudyncls_KindZd_HALF}));
-            SNK_KEEP(held99_5); SNK_CHECK_GC(99);
+    Any tmp_4 = py::dyn::type_of(dynamic_target_types::snk_u_Zudyncls_KindZd_HALF);  SNK_CHECK(99);
+    Any held99_5 = py::dyn::getattr(site_name_1, tmp_4);  SNK_KEEP(held99_5); SNK_CHECK(99);
     py::print_in_turn(held99, held99_2, held99_3, held99_4, held99_5);
-            SNK_DROP(held99_2, held99_3, held99_5); SNK_CHECK_GC(99);
+            SNK_DROP(held99_3, held99_5); SNK_CHECK_GC(99);
     // L100: Late.COUNT += 1
-    Any tmp_1 = py::dyn::iadd(dynamic_target_types::snk_u_Zudyncls_LateZd_COUNT, py::box(Int(1)));
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(100);
-    dynamic_target_types::snk_u_Zudyncls_LateZd_COUNT = py::stored_global<Any>(tmp_1);
-            SNK_DROP(tmp_1); SNK_CHECK(100);
+    Any tmp_5 = py::dyn::iadd(dynamic_target_types::snk_u_Zudyncls_LateZd_COUNT, py::box(Int(1)));
+            SNK_KEEP(tmp_5); SNK_CHECK_GC(100);
+    dynamic_target_types::snk_u_Zudyncls_LateZd_COUNT = py::stored_global<Any>(tmp_5);
+            SNK_DROP(tmp_5); SNK_CHECK(100);
     // L101: print(Late.COUNT, Late().COUNT)
     Any held101 = dynamic_target_types::snk_u_Zudyncls_LateZd_COUNT;  SNK_KEEP(held101);
     Any held101_2 = py::dyn::getattr(site_COUNT_1, py::box(py::make<Late>()));
@@ -595,93 +573,70 @@ Iterator<Any>* _genexpr_115_13_closure_1::operator()(Any _gen_iter)
 }
 
 // L108: def items(shapes):
-void items(Any shapes)
+void items(list<Shape*> shapes)
 {
     SNK_DEF("items", 108, void);
 
     static constinit const py::dyn::Site site_grow_1{"grow"};
     static constinit const py::dyn::Site site_name_1{"name"};
     static constinit const py::dyn::Site site_fromkeys_1{"fromkeys"};
-    static constinit const py::dyn::Site site_kind_1{"kind"};
-    static constinit const py::dyn::Site site_kind_2{"kind"};
-    static constinit const py::dyn::Site site_kind_3{"kind"};
     Any s = py::dyn::unbound();
-    Any t = py::dyn::unbound();
-    Any _dyn_s_109_4;
-            SNK_ROOTS(shapes, s, t, _dyn_s_109_4, (py::dyn::Loop) loop_1, (Any) _dyn_s_111_4,
-                    (Any) tmp_1, (py::dyn::Loop) loop_2, (Any) _dyn_s_113_4, (Any) tmp_3,
-                    (Any) tmp_4, (py::dyn::Loop) loop_3, (Any) _dyn_t_115_4,
-                    (fn<Iterator<Any>*(Any)>) _genexpr_115_13, (Any) tmp_5,
-                    (Iterator<Any>*) result_1, (Any) genexpr_115_13, (py::dyn::Loop) loop_4,
-                    (Any) aug_item116_8);
-    // L109: for s in shapes:
-    //           s.grow()
-    py::dyn::Loop loop_1 = py::dyn::loop(shapes);  SNK_KEEP(loop_1); SNK_CHECK_GC(109);
-    while (loop_1.next(_dyn_s_109_4)) {  SNK_KEEP(_dyn_s_109_4); SNK_GC_POLL(109);
-        s = _dyn_s_109_4;  SNK_KEEP(s);
-        static_cast<void>(py::dyn::is_a_plainly<Shape>(s) ? py::dyn::as_a<Shape>(s)->grow()
-                : py::dyn::callmethod(site_grow_1, s, {}));  SNK_CHECK(110);
+            SNK_ROOTS(shapes, s, (Shape*) _dyn_s_109_4, (py::shadow::ErasedWide) held,
+                    (Shape*) _dyn_s_111_4, (Any) _dyn_s_113_4, (Any) tmp_3, (Any) tmp_4,
+                    (py::dyn::Loop) loop_1, (Any) item115_8,
+                    (fn<Iterator<Any>*(Any)>) _genexpr_115_13, (Any) tmp_5, (Any) tmp_6,
+                    (Iterator<Any>*) result_1, (Any) genexpr_115_13, (py::dyn::Loop) loop_2,
+                    (Shape*) t);
+    for (Shape* _dyn_s_109_4 : shapes) {  SNK_KEEP(_dyn_s_109_4); SNK_GC_POLL(109);
+        s = py::box(_dyn_s_109_4);  SNK_KEEP(s);
+        // L110: s.grow()
+        Any tmp_1 = py::dyn::is_a_plainly<Shape>(s) ? py::box(py::dyn::as_a<Shape>(s)->grow())
+                : py::dyn::callmethod(site_grow_1, s, {});  SNK_CHECK(110);
+        py::dyn::to_bool(tmp_1);  SNK_CHECK(110);
     }
-            SNK_KEEP(_dyn_s_109_4); SNK_CHECK_GC(109);
-    Any _dyn_s_111_4;  SNK_KEEP(_dyn_s_111_4);
-    // L111: for s in list(shapes):
-    //           print(s.name, end=" ")
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {shapes});
-            SNK_KEEP(tmp_1); SNK_DROP(_dyn_s_109_4, loop_1); SNK_CHECK_GC(111);
-    py::dyn::Loop loop_2 = py::dyn::loop(tmp_1);
-            SNK_KEEP(loop_2); SNK_DROP(tmp_1); SNK_CHECK_GC(111);
-    while (loop_2.next(_dyn_s_111_4)) {  SNK_KEEP(_dyn_s_111_4); SNK_GC_POLL(111);
-        s = _dyn_s_111_4;  SNK_KEEP(s);
-        // L112: print(s.name, end=" ")
-        Any tmp_2 = py::dyn::is_a<Shape>(s) ? py::dyn::as_a<Shape>(s)->name
-                : py::dyn::getattr(site_name_1, s);  SNK_CHECK(112);
-        py::print_with(" ", " ", tmp_2);  SNK_CHECK(112);
+    {
+        auto&& held = shapes.copy();  SNK_KEEP(held); SNK_GC();
+        for (Shape* _dyn_s_111_4 : held) {  SNK_KEEP(_dyn_s_111_4); SNK_GC_POLL(111);
+            s = py::box(_dyn_s_111_4);  SNK_KEEP(s);
+            // L112: print(s.name, end=" ")
+            Any tmp_2 = py::dyn::is_a<Shape>(s) ? py::box(py::dyn::as_a<Shape>(s)->name)
+                    : py::dyn::getattr(site_name_1, s);  SNK_CHECK(112);
+            py::print_with(" ", " ", tmp_2);  SNK_CHECK(112);
+        }
     }
-            SNK_DROP(_dyn_s_111_4, loop_2); SNK_CHECK_GC(111);
     Any _dyn_s_113_4;  SNK_KEEP(_dyn_s_113_4);
     // L113: for s in dict.fromkeys(["k"]):
     //           print(s)
     Any tmp_3 = py::box(&py::dict_type);  SNK_KEEP(tmp_3); SNK_CHECK_GC(113);
     Any tmp_4 = py::dyn::callmethod(site_fromkeys_1, tmp_3,
-            {py::box(list<Any>{py::box(str("k"))})});
-            SNK_KEEP(tmp_4); SNK_DROP(tmp_3); SNK_CHECK_GC(113);
-    py::dyn::Loop loop_3 = py::dyn::loop(tmp_4);
-            SNK_KEEP(loop_3); SNK_DROP(tmp_4); SNK_CHECK_GC(113);
-    while (loop_3.next(_dyn_s_113_4)) {  SNK_KEEP(_dyn_s_113_4); SNK_GC_POLL(113);
+            {py::box(list<Any>{py::box(str("k"))})});  SNK_KEEP(tmp_4); SNK_CHECK_GC(113);
+    py::dyn::Loop loop_1 = py::dyn::loop(tmp_4);  SNK_KEEP(loop_1); SNK_CHECK_GC(113);
+    while (loop_1.next(_dyn_s_113_4)) {  SNK_KEEP(_dyn_s_113_4); SNK_GC_POLL(113);
         s = _dyn_s_113_4;  SNK_KEEP(s);
         py::print(s);  SNK_CHECK(114);
     }
-            SNK_DROP(_dyn_s_113_4, loop_3, s); SNK_CHECK_GC(113);
-    Any _dyn_t_115_4;  SNK_KEEP(_dyn_t_115_4);
+            SNK_KEEP(_dyn_s_113_4); SNK_CHECK_GC(113);
+    Any item115_8;  SNK_KEEP(item115_8);
     // L115: for t in (x for x in shapes):
     //           t.kind += 1
     //           print(t.kind)
     fn<Iterator<Any>*(Any)> _genexpr_115_13 = _genexpr_115_13_closure_1{};
             SNK_KEEP(_genexpr_115_13);
-    Any tmp_5 = py::dyn::iterator_of(shapes);  SNK_KEEP(tmp_5); SNK_DROP(shapes); SNK_CHECK_GC(115);
-    Iterator<Any>* result_1 = _genexpr_115_13(tmp_5);
-            SNK_KEEP(result_1); SNK_DROP(_genexpr_115_13, tmp_5); SNK_CHECK_GC(115);
+    Any tmp_5 = py::dyn::box_list(shapes, "list[Shape]");
+            SNK_KEEP(tmp_5); SNK_DROP(_dyn_s_113_4, loop_1, s, tmp_3, tmp_4); SNK_CHECK_GC(115);
+    Any tmp_6 = py::dyn::iterator_of(tmp_5);  SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK_GC(115);
+    Iterator<Any>* result_1 = _genexpr_115_13(tmp_6);
+            SNK_KEEP(result_1); SNK_DROP(_genexpr_115_13, tmp_6); SNK_CHECK_GC(115);
     Any genexpr_115_13 = py::dyn::from_iterator(result_1);
             SNK_KEEP(genexpr_115_13); SNK_DROP(result_1); SNK_GC();
-    py::dyn::Loop loop_4 = py::dyn::loop(genexpr_115_13);
-            SNK_KEEP(loop_4); SNK_DROP(genexpr_115_13); SNK_CHECK_GC(115);
-    while (loop_4.next(_dyn_t_115_4)) {  SNK_KEEP(_dyn_t_115_4); SNK_GC_POLL(115);
-        t = _dyn_t_115_4;  SNK_KEEP(t);
-        Any aug_item116_8 = py::dyn::is_a<Shape>(t) ? py::dyn::as_a<Shape>(t)->kind
-                : py::dyn::getattr(site_kind_1, t);  SNK_KEEP(aug_item116_8); SNK_CHECK(116);
-        aug_item116_8 = py::dyn::iadd(aug_item116_8, py::box(Int(1)));
-                SNK_KEEP(aug_item116_8); SNK_CHECK(116);
-        static_cast<void>(py::dyn::is_a<Shape>(t)
-                ? static_cast<void>(py::dyn::as_a<Shape>(t)->kind =
-                py::stored<Any>(py::dyn::as_a<Shape>(t), aug_item116_8))
-                : py::dyn::setattr(site_kind_2, t, aug_item116_8));
-                SNK_DROP(aug_item116_8); SNK_CHECK(116);
-        // L117: print(t.kind)
-        Any tmp_6 = py::dyn::is_a<Shape>(t) ? py::dyn::as_a<Shape>(t)->kind
-                : py::dyn::getattr(site_kind_3, t);  SNK_CHECK(117);
-        py::print(tmp_6);  SNK_CHECK(117);
+    py::dyn::Loop loop_2 = py::dyn::loop(genexpr_115_13);
+            SNK_KEEP(loop_2); SNK_DROP(genexpr_115_13); SNK_CHECK_GC(115);
+    while (loop_2.next(item115_8)) {  SNK_KEEP(item115_8); SNK_GC_POLL(115);
+        Shape* t = py::dyn::to_object<Shape>(item115_8, false);  SNK_KEEP(t); SNK_CHECK(115);
+        t->kind += 1;
+        py::print(t->kind);  SNK_DROP(t); SNK_CHECK(117);
     }
-            SNK_DROP(_dyn_t_115_4, loop_4, t); SNK_CHECK_GC(115);
+            SNK_DROP(loop_2, item115_8); SNK_CHECK_GC(115);
 }
 
 // dynamic_target_types.py's top, which the initialisation runs.
@@ -694,10 +649,7 @@ void snk_h_top()
     dynamic_target_types::snk_u_Zudyncls_KindZd_HALF = py::stored_global<Any>(py::dyn::unbound());
     dynamic_target_types::snk_u_Zudyncls_KindZd_TEXT = py::stored_global<Any>(py::dyn::unbound());
     dynamic_target_types::snk_u_Zudyncls_LateZd_COUNT = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_target_types::top = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_target_types::other = py::stored_global<Any>(py::dyn::unbound());
-            SNK_ROOTS((std::pair<Any, Any>) values_1, (Shape*) shape_1, (Any) tmp_1,
-                    (Round*) round_1);
+            SNK_ROOTS((std::pair<Any, Any>) values_1, (Shape*) shape_1, (Round*) round_1);
     dynamic_target_types::snk_u_Zudyncls_KindZd_NONE = py::stored_global<Any>(py::box(Int(0)));
             SNK_GC();
     dynamic_target_types::snk_u_Zudyncls_KindZd_SOME = py::stored_global<Any>(py::box(Int(1)));
@@ -714,23 +666,19 @@ void snk_h_top()
     dynamic_target_types::top = py::stored_global<Any>(values_1.first);
     dynamic_target_types::other = py::stored_global<Any>(values_1.second);  SNK_DROP(values_1);
 
-    dynamic_target_types::chain(py::box(Int(0)));  SNK_CHECK_GC(120);
-    dynamic_target_types::chain(py::box(Int(1)));  SNK_CHECK_GC(121);
-    dynamic_target_types::chain(py::box(Int(4)));  SNK_CHECK_GC(122);
-    dynamic_target_types::two_types(py::box(Int(0)));  SNK_CHECK_GC(123);
-    dynamic_target_types::two_types(py::box(Int(1)));  SNK_CHECK_GC(124);
+    dynamic_target_types::chain(0);  SNK_CHECK(120);
+    dynamic_target_types::chain(1);  SNK_CHECK(121);
+    dynamic_target_types::chain(4);  SNK_CHECK(122);
+    dynamic_target_types::two_types(0);  SNK_CHECK(123);
+    dynamic_target_types::two_types(1);  SNK_CHECK(124);
     dynamic_target_types::captured();  SNK_CHECK(125);
     dynamic_target_types::of_module();  SNK_CHECK(126);
     dynamic_target_types::swapped();  SNK_CHECK(127);
     dynamic_target_types::numbers();  SNK_CHECK(128);
     // L129: items([Shape("1"), Round("2")])
-    Shape* shape_1 = py::init(py::make<Shape>(), py::box(str("1")));
-            SNK_KEEP(shape_1); SNK_CHECK_GC(129);
-    Any tmp_1 = py::box(shape_1);  SNK_KEEP(tmp_1); SNK_DROP(shape_1); SNK_GC();
-    Round* round_1 = py::init(py::make<Round>(), py::box(str("2")));
-            SNK_KEEP(round_1); SNK_CHECK_GC(129);
-    dynamic_target_types::items(py::box(list<Any>{tmp_1, py::box(round_1)}));
-            SNK_DROP(round_1, tmp_1); SNK_CHECK_GC(129);
+    Shape* shape_1 = py::init(py::make<Shape>(), "1");  SNK_KEEP(shape_1); SNK_CHECK(129);
+    Round* round_1 = py::init(py::make<Round>(), "2");  SNK_KEEP(round_1); SNK_CHECK(129);
+    dynamic_target_types::items(list<Shape*>{shape_1, round_1});  SNK_CHECK(129);
 }
 
 // The module's initialisation (dynamic_target_types.py's top): it runs once, at the first import of
@@ -866,43 +814,50 @@ static const py::dyn::ClassTable snk_dyn_Late_{&Late::descriptor, nullptr, 0, nu
 static const bool snk_dyn_Late_registered_ = py::dyn::register_class(&snk_dyn_Late_);
 // the names of class Shape for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Shape_fields_[] = {
-    py::dyn::any_field("name", [](Object* o) -> Any* { return &static_cast<Shape*>(o)->name; }),
-    py::dyn::any_field("kind", [](Object* o) -> Any* { return &static_cast<Shape*>(o)->kind; }),
-    py::dyn::any_field("next", [](Object* o) -> Any* { return &static_cast<Shape*>(o)->next; }),
+    {"name", [](Object* o) -> Any { return py::box(static_cast<Shape*>(o)->name); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_str(v); if (py::raised()) return;
+        static_cast<Shape*>(o)->name = py::stored<str>(o, x); }, true},
+    {"kind", [](Object* o) -> Any { return py::box(static_cast<Shape*>(o)->kind); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_int(v); if (py::raised()) return;
+        static_cast<Shape*>(o)->kind = py::stored<Int>(o, x); }, true},
+    {"next",
+        [](Object* o) -> Any { return py::box(static_cast<Shape*>(static_cast<Shape*>(o)->next)); },
+        [](Object* o, const Any& v) { const auto x = py::dyn::to_object<Shape>(v, true);
+        if (py::raised()) return; static_cast<Shape*>(o)->next = x; }},
 };
 static const py::dyn::Param snk_dyn_Shape_params0_[] = {{"name", 0, false}};
 static const py::dyn::Method snk_dyn_Shape_methods_[] = {
     {"__init__", snk_dyn_Shape_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Shape*>(o)->init_(a[0]);
-        return Any(); }},
-    {"grow", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<Shape*>(o)->grow();
-        }},
-    {"__repr__", nullptr, 0,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<Shape*>(o)->repr_()); }},
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        static_cast<Shape*>(o)->init_(a0_); return Any(); }},
+    {"grow", nullptr, 0,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::box(static_cast<Shape*>(o)->grow()); }},
 };
 static const py::dyn::Param snk_dyn_Shape_init_[] = {{"name", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Shape_{&Shape::descriptor, snk_dyn_Shape_fields_, 3,
-        snk_dyn_Shape_methods_, 3, nullptr, 0,
+        snk_dyn_Shape_methods_, 2, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Shape*>(o)->dyn_attrs_; }, snk_dyn_Shape_init_,
-        1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Shape>(), a[0]))); },
+        1, []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Shape>(), a0_))); },
         "Shape.__init__", 0, nullptr, 0, &py::dyn::clone_object<Shape>};
 static const bool snk_dyn_Shape_registered_ = py::dyn::register_class(&snk_dyn_Shape_);
 // the names of class Round for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Param snk_dyn_Round_params0_[] = {{"name", 0, false}};
 static const py::dyn::Method snk_dyn_Round_methods_[] = {
     {"__init__", snk_dyn_Round_params0_, 1,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { static_cast<Round*>(o)->init_(a[0]);
-        return Any(); }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_str(a[0]); if (py::raised()) return Any();
+        static_cast<Round*>(o)->init_(a0_); return Any(); }},
 };
 static const py::dyn::Param snk_dyn_Round_init_[] = {{"name", 0, false}};
 static const py::dyn::ClassTable snk_dyn_Round_{&Round::descriptor, nullptr, 0,
         snk_dyn_Round_methods_, 1, nullptr, 0, nullptr, snk_dyn_Round_init_, 1,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::init_rooted(py::make<Round>(), a[0]))); },
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Round>(), a0_))); },
         "Round.__init__", 0, nullptr, 0, &py::dyn::clone_object<Round>};
 static const bool snk_dyn_Round_registered_ = py::dyn::register_class(&snk_dyn_Round_);
 

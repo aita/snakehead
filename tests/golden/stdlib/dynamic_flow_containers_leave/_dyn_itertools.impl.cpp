@@ -157,14 +157,14 @@ void accumulate::snk_h_release()
 
 starmap::starmap(Any function, Any iterable) : function(function), iterable(iterable) {}
 
-// L155: for: the body, to its next yield (false when it ends)
+// L162: for: the body, to its next yield (false when it ends)
 bool starmap::body_1(Any& out)
 {
     switch (tstate_1) {
     case 0:
-        while (generator_1->next(_dyn_args_155_4)) {
-            args = _dyn_args_155_4;
-            // L156: yield function(*args)
+        while (generator_1->next(_dyn_args_162_4)) {
+            args = _dyn_args_162_4;
+            // L163: yield function(*args)
             tmp_2 = py::dyn::run(py::dyn::Op(49), "args*1", {args});
             if (py::raised()) {
                 tstate_1 = 0;
@@ -209,7 +209,7 @@ bool starmap::snk_h_step(Any& out)
         return py::detail::already_running();
     case 0:
         args = py::dyn::unbound();
-        // L155: for args in iterable:
+        // L162: for args in iterable:
         tmp_1 = py::dyn::iterate(py::dyn::run(py::dyn::Op(43), "", {iterable}));  SNK_LEAVE_PASS();
         generator_1 = tmp_1;
     case 1:;
@@ -315,7 +315,7 @@ void starmap::trace_fields(py::Tracer& t) const
     py::trace(t, this->function);
     py::trace(t, this->iterable);
     py::trace(t, this->args);
-    py::trace(t, this->_dyn_args_155_4);
+    py::trace(t, this->_dyn_args_162_4);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
     py::trace(t, this->tmp_3);

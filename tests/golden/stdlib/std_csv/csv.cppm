@@ -158,8 +158,8 @@ struct Parser_ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     py::member<csv::_core::Dialect> dialect{};
-    list<str> fields{};
-    list<str> _chars{};
+    list<str> fields = py::unfilled<list<str>>();
+    list<str> _chars = py::unfilled<list<str>>();
     Int size{};
     Int state_{};
 
@@ -241,7 +241,7 @@ struct DictReader : Object {
 struct DictWriter : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<str> fieldnames{};
+    list<str> fieldnames = py::unfilled<list<str>>();
     str restval{};
     str extrasaction{};
     py::member<SupportsWrite> _file{};
@@ -386,7 +386,7 @@ template <> inline Int DictWriter::writerow<str>(dict<str, str> rowdict)
     Int how = attribute_value_3;  SNK_KEEP(how);
     list<str> fields;  SNK_KEEP(fields);
     list<bool> quoted;  SNK_KEEP(quoted);
-    list<bool> nulls;  SNK_KEEP(nulls);
+    list<bool> nulls = list<bool>::with_room(py::room_of(this->fieldnames));  SNK_KEEP(nulls);
     for (str name : this->fieldnames) {  SNK_KEEP(name);
         bool is_str = true;
         str text = this->restval;  SNK_KEEP(text);
@@ -455,7 +455,7 @@ template <> inline Int DictWriter::writerow<Int>(dict<str, Int> rowdict)
     Int how = attribute_value_3;  SNK_KEEP(how);
     list<str> fields;  SNK_KEEP(fields);
     list<bool> quoted;  SNK_KEEP(quoted);
-    list<bool> nulls;  SNK_KEEP(nulls);
+    list<bool> nulls = list<bool>::with_room(py::room_of(this->fieldnames));  SNK_KEEP(nulls);
     for (str name : this->fieldnames) {  SNK_KEEP(name);
         bool is_str = true;
         str text = this->restval;  SNK_KEEP(text);
@@ -524,7 +524,7 @@ template <> inline Int DictWriter::writerow<double>(dict<str, double> rowdict)
     Int how = attribute_value_3;  SNK_KEEP(how);
     list<str> fields;  SNK_KEEP(fields);
     list<bool> quoted;  SNK_KEEP(quoted);
-    list<bool> nulls;  SNK_KEEP(nulls);
+    list<bool> nulls = list<bool>::with_room(py::room_of(this->fieldnames));  SNK_KEEP(nulls);
     for (str name : this->fieldnames) {  SNK_KEEP(name);
         bool is_str = true;
         str text = this->restval;  SNK_KEEP(text);
@@ -593,7 +593,7 @@ template <> inline Int DictWriter::writerow<bool>(dict<str, bool> rowdict)
     Int how = attribute_value_3;  SNK_KEEP(how);
     list<str> fields;  SNK_KEEP(fields);
     list<bool> quoted;  SNK_KEEP(quoted);
-    list<bool> nulls;  SNK_KEEP(nulls);
+    list<bool> nulls = list<bool>::with_room(py::room_of(this->fieldnames));  SNK_KEEP(nulls);
     for (str name : this->fieldnames) {  SNK_KEEP(name);
         bool is_str = true;
         str text = this->restval;  SNK_KEEP(text);

@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_total_ordering;
@@ -37,7 +38,7 @@ struct V : Object {
     SNK_SMALL bool eq_(Any o);
 
     // L9: def __lt__(self, o):
-    SNK_SMALL bool snk_u_ZuZult_Zu(Any o);
+    SNK_SMALL bool snk_u_ZuZult_Zu(std::variant<V*, Int> o);
 
     // L6: class V:
     bool snk_u_ZuZugt_Zu(Any other);

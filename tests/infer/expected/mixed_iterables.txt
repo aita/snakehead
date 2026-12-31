@@ -1,0 +1,1 @@
+tests/infer/mixed_iterables.py:7: def main() -> None

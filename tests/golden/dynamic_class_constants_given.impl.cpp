@@ -34,8 +34,29 @@ SNK_SMALL void V::init_(Any x)
 // L6: def __eq__(self, o):
 SNK_SMALL bool V::eq_(Any o)
 {
-    SNK_DEF("__eq__", 6, bool);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            if (py::dyn::is_a<V>(o)) {
+                const Any x_1 = this->x;
+                if (!py::dyn::is_a<V>(o))
+                    break;
+                V* const object_1 = py::dyn::as_a<V>(o);
+                const Any x_2 = object_1->x;
+                bool is_1 = false;
+                if (!py::dyn::quick_eq(x_1, x_2, is_1))
+                    break;
+                if (is_1) {
+                    return true;
+                }
+                return false;
+            }
+            return false;
+        }
+    }
+    static constexpr py::Function fn_{"__eq__", snk_file_, 6};
+    SNK_FRAME(bool);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_x_1{"x"};  SNK_ROOTS(this, o, (Any) snk_u);
     // L6: return isinstance(o, V) and self.x == o.x
@@ -246,7 +267,7 @@ void snk_h_top()
     static constinit const py::dyn::Site site_LATE_10{"LATE"};
     static constinit const py::dyn::Site site_LATE_11{"LATE"};
     static constinit const py::dyn::Site site_LATE_12{"LATE"};
-    ::snk::_dyn_vars::snk_h_init();  SNK_GC();
+    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK_GC(0);
     dynamic_class_constants_given::snk_u_Zudyncls_VZd_LATE =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_class_constants_given::snk_h_set_Zudyncls_VZd_LATE = false;

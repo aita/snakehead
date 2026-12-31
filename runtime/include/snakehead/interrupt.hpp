@@ -118,6 +118,9 @@ void set_interrupt_poll(interrupt_poll poll, void* data, std::uint32_t every = 1
     return true;
 }
 
+// Whether a loop of the quick way through a function (compiler/ocaml/src/lower/twin.ml) has to leave for one with safe points
+[[nodiscard]] SNAKEHEAD_INLINE bool quick_poll() noexcept { return detail::interrupt_state.load(std::memory_order_relaxed) != 0; }
+
 // A safe point that a module of stdlib/ takes itself, whose functions have none of their own: after a
 // call of the system that a signal interrupted, before it is made again (io; PEP 475).
 SNAKEHEAD_RAISES SNAKEHEAD_INLINE void check_signals() { static_cast<void>(safepoint()); }

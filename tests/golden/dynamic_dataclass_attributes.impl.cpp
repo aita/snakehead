@@ -227,7 +227,7 @@ void generated(G* o)
             SNK_CHECK_GC(52);
     G* tcall_value = nullptr;
     // L53: print([x.name for x in fields(o)], o == type(o)(), c == o)
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any x;  SNK_KEEP(x);
     Any fields_1 = ::snk::_dyn_dataclasses::fields(py::box(o));
             SNK_KEEP(fields_1); SNK_CHECK_GC(53);

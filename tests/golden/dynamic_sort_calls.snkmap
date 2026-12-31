@@ -74,277 +74,277 @@ file heapq.cppm ../../stdlib/heapq.py
 144 87 for i in reversed(range(n // 2)):
 150 88 _siftup(heap, i)
 160 91 def nsmallest[T: Ordered](n: int, iterable: Iterable[T]) -> list[T]:
-170 102 if n <= 0:
-171 103 return []
-173 104 items = [x for x in iterable]
-182 105 if n == 1:
-184 106 return [min(items)] if items else []
-193 107 if n >= len(items):
-194 108 return sorted(items)[:n]
-196 109 values = items[:n]
-197 110 orders = [i for i in range(n)]
-219 111 h = [i for i in range(n)]
-243 112 for i in reversed(range(n // 2)):
-249 113 _merge_siftup(h, i, values, orders, True)
-252 114 top = values[h[0]]
-257 115 order = n
-258 116 for elem in items[n:]:
-262 117 if elem < top:  # heapreplace_max
-264 118 values[h[0]] = elem
-267 119 orders[h[0]] = order
-268 120 _merge_siftup(h, 0, values, orders, True)
-270 121 top = values[h[0]]
-275 122 order += 1
-281 123 return _sorted_entries(h, values, orders, False)
-292 126 def nlargest[T: Ordered](n: int, iterable: Iterable[T]) -> list[T]:
-302 137 if n <= 0:
-303 138 return []
-305 139 items = [x for x in iterable]
-314 140 if n == 1:
-316 141 return [max(items)] if items else []
-325 142 if n >= len(items):
-326 143 return sorted(items, reverse=True)[:n]
-328 144 values = items[:n]
-329 145 orders = [-i for i in range(n)]
-351 146 h = [i for i in range(n)]
-375 147 for i in reversed(range(n // 2)):
-381 148 _merge_siftup(h, i, values, orders, False)
-384 149 top = values[h[0]]
-389 150 order = -n
-390 151 for elem in items[n:]:
-394 152 if top < elem:  # heapreplace
-396 153 values[h[0]] = elem
-399 154 orders[h[0]] = order
-400 155 _merge_siftup(h, 0, values, orders, False)
-402 156 top = values[h[0]]
-407 157 order -= 1
-413 158 return _sorted_entries(h, values, orders, True)
-422 167 ranked = sorted([e for e in h if values[e] == values[e]], key=lambda e: (values[e], orders[e]))
-450 172 entries.sort(key=lambda e: rank[e], reverse=reverse)
-480 161 def _sorted_entries[T: Ordered](h: list[int], values: list[T], orders: list[int], reverse: bool) -> list[T]:
-487 167 ranked = sorted([e for e in h if values[e] == values[e]], key=lambda e: (values[e], orders[e]))
-502 168 rank = [float("nan") for _ in values]
-511 169 for r in range(len(ranked)):
-524 170 rank[ranked[r]] = float(r)
-534 171 entries = [e for e in h]
-540 172 entries.sort(key=lambda e: rank[e], reverse=reverse)
-541 173 return [values[e] for e in entries]
-557 236 def heappush_max[T: Ordered](heap: list[T], item: T, /) -> None:
-561 238 heap.append(item)
-562 239 _siftdown_max(heap, 0, len(heap) - 1)
-567 242 def heappop_max[T: Ordered](heap: list[T], /) -> T:
-571 244 if len(heap) == 0:
-573 245 raise IndexError("index out of range")  # CPython's _heapq message
-575 246 lastelt = heap.pop()
-576 247 if heap:
-577 248 returnitem = heap[0]
-578 249 heap[0] = lastelt
-579 250 _siftup_max(heap, 0)
-580 251 return returnitem
-582 252 return lastelt
-587 255 def heapreplace_max[T: Ordered](heap: list[T], item: T, /) -> T:
-591 257 if len(heap) == 0:
-593 258 raise IndexError("index out of range")  # CPython's _heapq message
-595 259 returnitem = heap[0]
-596 260 heap[0] = item
-597 261 _siftup_max(heap, 0)
-598 262 return returnitem
-606 265 def heappushpop_max[T: Ordered](heap: list[T], item: T, /) -> T:
-610 271 if heap and item < heap[0]:
-612 272 returnitem = heap[0]
-615 273 heap[0] = item
-616 274 _siftup_max(heap, 0)
-617 275 return returnitem
-619 276 return item
-624 279 def heapify_max[T: Ordered](heap: list[T], /) -> None:
-628 281 n = len(heap)
-631 282 for i in reversed(range(n // 2)):
-637 283 _siftup_max(heap, i)
-646 289 def _siftdown[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
-651 290 newitem = heap[pos]
-654 291 while pos > startpos:
-655 292 parentpos = (pos - 1) >> 1
-657 293 parent = heap[parentpos]
-660 294 if newitem < parent:
-661 295 heap[pos] = parent
-662 296 pos = parentpos
-663 297 continue
-665 298 break
-667 299 heap[pos] = newitem
-671 302 def _siftup[T: Ordered](heap: list[T], pos: int) -> None:
-675 303 endpos = len(heap)
-676 304 startpos = pos
-678 305 newitem = heap[pos]
-681 306 childpos = 2 * pos + 1
-682 307 while childpos < endpos:
-683 308 rightpos = childpos + 1
-686 309 if rightpos < endpos and not heap[childpos] < heap[rightpos]:
-692 310 childpos = rightpos
-696 311 heap[pos] = heap[childpos]
-699 312 pos = childpos
-700 313 childpos = 2 * pos + 1
-702 314 heap[pos] = newitem
-703 315 _siftdown(heap, startpos, pos)
-707 318 def _siftdown_max[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
-712 319 newitem = heap[pos]
-715 320 while pos > startpos:
-716 321 parentpos = (pos - 1) >> 1
-718 322 parent = heap[parentpos]
-721 323 if parent < newitem:
-722 324 heap[pos] = parent
-723 325 pos = parentpos
-724 326 continue
-726 327 break
-728 328 heap[pos] = newitem
-732 331 def _siftup_max[T: Ordered](heap: list[T], pos: int) -> None:
-736 332 endpos = len(heap)
-737 333 startpos = pos
-739 334 newitem = heap[pos]
-742 335 childpos = 2 * pos + 1
-743 336 while childpos < endpos:
-744 337 rightpos = childpos + 1
-747 338 if rightpos < endpos and not heap[rightpos] < heap[childpos]:
-753 339 childpos = rightpos
-757 340 heap[pos] = heap[childpos]
-760 341 pos = childpos
-761 342 childpos = 2 * pos + 1
-763 343 heap[pos] = newitem
-764 344 _siftdown_max(heap, startpos, pos)
-769 352 def _merge_before[T: Ordered](values: list[T], orders: list[int], a: int, b: int, reverse: bool) -> bool:
-774 353 x = b if reverse else a
-775 354 y = a if reverse else b
-778 355 if values[x] == values[y]:
-784 356 return orders[x] < orders[y]
-791 357 return values[x] < values[y]
-800 360 def _merge_siftdown[T: Ordered](h: list[int], startpos: int, pos: int, values: list[T], orders: list[int],
-806 362 newitem = h[pos]
-809 363 while pos > startpos:
-810 364 parentpos = (pos - 1) >> 1
-812 365 parent = h[parentpos]
-819 366 if _merge_before(values, orders, newitem, parent, reverse):
-822 367 h[pos] = parent
-823 368 pos = parentpos
-824 369 continue
-826 370 break
-828 371 h[pos] = newitem
-833 374 def _merge_siftup[T: Ordered](h: list[int], pos: int, values: list[T], orders: list[int], reverse: bool) -> None:
-838 375 endpos = len(h)
-839 376 startpos = pos
-841 377 newitem = h[pos]
-844 378 childpos = 2 * pos + 1
-845 379 while childpos < endpos:
-846 380 rightpos = childpos + 1
-850 381 if rightpos < endpos and not _merge_before(values, orders, h[childpos], h[rightpos], reverse):
-858 382 childpos = rightpos
-862 383 h[pos] = h[childpos]
-865 384 pos = childpos
-866 385 childpos = 2 * pos + 1
-868 386 h[pos] = newitem
-869 387 _merge_siftdown(h, startpos, pos, values, orders, reverse)
-877 396 def _heappush_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> None:
-881 397 heap.append(item)
-882 398 _siftdown_objects(heap, 0, len(heap) - 1, less)
-887 401 def _heappop_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> T:
-891 402 if len(heap) == 0:
-893 403 raise IndexError("index out of range")  # CPython's _heapq message
-895 404 lastelt = heap.pop()
-896 405 if heap:
-897 406 returnitem = heap[0]
-898 407 heap[0] = lastelt
-899 408 _siftup_objects(heap, 0, less)
-900 409 return returnitem
-902 410 return lastelt
-906 413 def _heapreplace_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> T:
-910 414 if len(heap) == 0:
-912 415 raise IndexError("index out of range")  # CPython's _heapq message
-914 416 returnitem = heap[0]
-915 417 heap[0] = item
-916 418 _siftup_objects(heap, 0, less)
-917 419 return returnitem
-921 422 def _heappushpop_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> T:
-932 423 if heap and less(heap[0], item):
-935 424 if len(heap) == 0:
-937 425 raise IndexError("index out of range")  # emptied by the comparison
-939 426 returnitem = heap[0]
-940 427 heap[0] = item
-941 428 _siftup_objects(heap, 0, less)
-942 429 return returnitem
-945 430 return item
-949 433 def _heapify_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> None:
-953 434 n = len(heap)
-956 435 for i in reversed(range(n // 2)):
-962 436 _siftup_objects(heap, i, less)
-968 443 def _siftdown_objects[T](heap: list[T], startpos: int, pos: int, less: Callable[[T, T], bool]) -> None:
-972 444 size = len(heap)
-974 445 if pos >= size:
-976 446 raise IndexError("index out of range")
-978 447 while pos > startpos:
-979 448 parentpos = (pos - 1) >> 1
-981 449 before = less(heap[pos], heap[parentpos])
-985 450 if len(heap) != size:
-987 451 raise RuntimeError("list changed size during iteration")
-990 452 if not before:
-991 453 break
-993 454 parent = heap[parentpos]
-994 455 heap[parentpos] = heap[pos]
-995 456 heap[pos] = parent
-996 457 pos = parentpos
-1001 460 def _siftup_objects[T](heap: list[T], pos: int, less: Callable[[T, T], bool]) -> None:
-1005 461 endpos = len(heap)
-1006 462 startpos = pos
-1008 463 if pos >= endpos:
-1010 464 raise IndexError("index out of range")
-1012 465 while pos < endpos >> 1:
-1013 466 childpos = 2 * pos + 1
-1014 467 if childpos + 1 < endpos:
-1017 468 if not less(heap[childpos], heap[childpos + 1]):
-1022 469 childpos += 1
-1024 470 if len(heap) != endpos:
-1026 471 raise RuntimeError("list changed size during iteration")
-1031 472 child = heap[childpos]
-1034 473 heap[childpos] = heap[pos]
-1035 474 heap[pos] = child
-1036 475 pos = childpos
-1038 476 _siftdown_objects(heap, startpos, pos, less)
+168 102 if n <= 0:
+169 103 return []
+171 104 items = [x for x in iterable]
+180 105 if n == 1:
+182 106 return [min(items)] if items else []
+191 107 if n >= len(items):
+192 108 return sorted(items)[:n]
+194 109 values = items[:n]
+195 110 orders = [i for i in range(n)]
+197 111 h = [i for i in range(n)]
+201 112 for i in reversed(range(n // 2)):
+207 113 _merge_siftup(h, i, values, orders, True)
+210 114 top = values[h[0]]
+215 115 order = n
+216 116 for elem in items[n:]:
+220 117 if elem < top:  # heapreplace_max
+222 118 values[h[0]] = elem
+225 119 orders[h[0]] = order
+226 120 _merge_siftup(h, 0, values, orders, True)
+228 121 top = values[h[0]]
+233 122 order += 1
+239 123 return _sorted_entries(h, values, orders, False)
+250 126 def nlargest[T: Ordered](n: int, iterable: Iterable[T]) -> list[T]:
+259 137 if n <= 0:
+260 138 return []
+262 139 items = [x for x in iterable]
+271 140 if n == 1:
+273 141 return [max(items)] if items else []
+282 142 if n >= len(items):
+283 143 return sorted(items, reverse=True)[:n]
+285 144 values = items[:n]
+286 145 orders = [-i for i in range(n)]
+308 146 h = [i for i in range(n)]
+312 147 for i in reversed(range(n // 2)):
+318 148 _merge_siftup(h, i, values, orders, False)
+321 149 top = values[h[0]]
+326 150 order = -n
+327 151 for elem in items[n:]:
+331 152 if top < elem:  # heapreplace
+333 153 values[h[0]] = elem
+336 154 orders[h[0]] = order
+337 155 _merge_siftup(h, 0, values, orders, False)
+339 156 top = values[h[0]]
+344 157 order -= 1
+350 158 return _sorted_entries(h, values, orders, True)
+359 167 ranked = sorted([e for e in h if values[e] == values[e]], key=lambda e: (values[e], orders[e]))
+387 172 entries.sort(key=lambda e: rank[e], reverse=reverse)
+417 161 def _sorted_entries[T: Ordered](h: list[int], values: list[T], orders: list[int], reverse: bool) -> list[T]:
+424 167 ranked = sorted([e for e in h if values[e] == values[e]], key=lambda e: (values[e], orders[e]))
+439 168 rank = [float("nan") for _ in values]
+448 169 for r in range(len(ranked)):
+461 170 rank[ranked[r]] = float(r)
+471 171 entries = [e for e in h]
+477 172 entries.sort(key=lambda e: rank[e], reverse=reverse)
+478 173 return [values[e] for e in entries]
+494 236 def heappush_max[T: Ordered](heap: list[T], item: T, /) -> None:
+498 238 heap.append(item)
+499 239 _siftdown_max(heap, 0, len(heap) - 1)
+504 242 def heappop_max[T: Ordered](heap: list[T], /) -> T:
+508 244 if len(heap) == 0:
+510 245 raise IndexError("index out of range")  # CPython's _heapq message
+512 246 lastelt = heap.pop()
+513 247 if heap:
+514 248 returnitem = heap[0]
+515 249 heap[0] = lastelt
+516 250 _siftup_max(heap, 0)
+517 251 return returnitem
+519 252 return lastelt
+524 255 def heapreplace_max[T: Ordered](heap: list[T], item: T, /) -> T:
+528 257 if len(heap) == 0:
+530 258 raise IndexError("index out of range")  # CPython's _heapq message
+532 259 returnitem = heap[0]
+533 260 heap[0] = item
+534 261 _siftup_max(heap, 0)
+535 262 return returnitem
+543 265 def heappushpop_max[T: Ordered](heap: list[T], item: T, /) -> T:
+547 271 if heap and item < heap[0]:
+549 272 returnitem = heap[0]
+552 273 heap[0] = item
+553 274 _siftup_max(heap, 0)
+554 275 return returnitem
+556 276 return item
+561 279 def heapify_max[T: Ordered](heap: list[T], /) -> None:
+565 281 n = len(heap)
+568 282 for i in reversed(range(n // 2)):
+574 283 _siftup_max(heap, i)
+583 289 def _siftdown[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
+588 290 newitem = heap[pos]
+591 291 while pos > startpos:
+592 292 parentpos = (pos - 1) >> 1
+594 293 parent = heap[parentpos]
+597 294 if newitem < parent:
+598 295 heap[pos] = parent
+599 296 pos = parentpos
+600 297 continue
+602 298 break
+604 299 heap[pos] = newitem
+608 302 def _siftup[T: Ordered](heap: list[T], pos: int) -> None:
+612 303 endpos = len(heap)
+613 304 startpos = pos
+615 305 newitem = heap[pos]
+618 306 childpos = 2 * pos + 1
+619 307 while childpos < endpos:
+620 308 rightpos = childpos + 1
+623 309 if rightpos < endpos and not heap[childpos] < heap[rightpos]:
+629 310 childpos = rightpos
+633 311 heap[pos] = heap[childpos]
+636 312 pos = childpos
+637 313 childpos = 2 * pos + 1
+639 314 heap[pos] = newitem
+640 315 _siftdown(heap, startpos, pos)
+644 318 def _siftdown_max[T: Ordered](heap: list[T], startpos: int, pos: int) -> None:
+649 319 newitem = heap[pos]
+652 320 while pos > startpos:
+653 321 parentpos = (pos - 1) >> 1
+655 322 parent = heap[parentpos]
+658 323 if parent < newitem:
+659 324 heap[pos] = parent
+660 325 pos = parentpos
+661 326 continue
+663 327 break
+665 328 heap[pos] = newitem
+669 331 def _siftup_max[T: Ordered](heap: list[T], pos: int) -> None:
+673 332 endpos = len(heap)
+674 333 startpos = pos
+676 334 newitem = heap[pos]
+679 335 childpos = 2 * pos + 1
+680 336 while childpos < endpos:
+681 337 rightpos = childpos + 1
+684 338 if rightpos < endpos and not heap[rightpos] < heap[childpos]:
+690 339 childpos = rightpos
+694 340 heap[pos] = heap[childpos]
+697 341 pos = childpos
+698 342 childpos = 2 * pos + 1
+700 343 heap[pos] = newitem
+701 344 _siftdown_max(heap, startpos, pos)
+706 352 def _merge_before[T: Ordered](values: list[T], orders: list[int], a: int, b: int, reverse: bool) -> bool:
+711 353 x = b if reverse else a
+712 354 y = a if reverse else b
+715 355 if values[x] == values[y]:
+721 356 return orders[x] < orders[y]
+728 357 return values[x] < values[y]
+737 360 def _merge_siftdown[T: Ordered](h: list[int], startpos: int, pos: int, values: list[T], orders: list[int],
+743 362 newitem = h[pos]
+746 363 while pos > startpos:
+747 364 parentpos = (pos - 1) >> 1
+749 365 parent = h[parentpos]
+756 366 if _merge_before(values, orders, newitem, parent, reverse):
+759 367 h[pos] = parent
+760 368 pos = parentpos
+761 369 continue
+763 370 break
+765 371 h[pos] = newitem
+770 374 def _merge_siftup[T: Ordered](h: list[int], pos: int, values: list[T], orders: list[int], reverse: bool) -> None:
+775 375 endpos = len(h)
+776 376 startpos = pos
+778 377 newitem = h[pos]
+781 378 childpos = 2 * pos + 1
+782 379 while childpos < endpos:
+783 380 rightpos = childpos + 1
+787 381 if rightpos < endpos and not _merge_before(values, orders, h[childpos], h[rightpos], reverse):
+795 382 childpos = rightpos
+799 383 h[pos] = h[childpos]
+802 384 pos = childpos
+803 385 childpos = 2 * pos + 1
+805 386 h[pos] = newitem
+806 387 _merge_siftdown(h, startpos, pos, values, orders, reverse)
+814 396 def _heappush_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> None:
+818 397 heap.append(item)
+819 398 _siftdown_objects(heap, 0, len(heap) - 1, less)
+824 401 def _heappop_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> T:
+828 402 if len(heap) == 0:
+830 403 raise IndexError("index out of range")  # CPython's _heapq message
+832 404 lastelt = heap.pop()
+833 405 if heap:
+834 406 returnitem = heap[0]
+835 407 heap[0] = lastelt
+836 408 _siftup_objects(heap, 0, less)
+837 409 return returnitem
+839 410 return lastelt
+843 413 def _heapreplace_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> T:
+847 414 if len(heap) == 0:
+849 415 raise IndexError("index out of range")  # CPython's _heapq message
+851 416 returnitem = heap[0]
+852 417 heap[0] = item
+853 418 _siftup_objects(heap, 0, less)
+854 419 return returnitem
+858 422 def _heappushpop_objects[T](heap: list[T], item: T, less: Callable[[T, T], bool]) -> T:
+869 423 if heap and less(heap[0], item):
+872 424 if len(heap) == 0:
+874 425 raise IndexError("index out of range")  # emptied by the comparison
+876 426 returnitem = heap[0]
+877 427 heap[0] = item
+878 428 _siftup_objects(heap, 0, less)
+879 429 return returnitem
+882 430 return item
+886 433 def _heapify_objects[T](heap: list[T], less: Callable[[T, T], bool]) -> None:
+890 434 n = len(heap)
+893 435 for i in reversed(range(n // 2)):
+899 436 _siftup_objects(heap, i, less)
+905 443 def _siftdown_objects[T](heap: list[T], startpos: int, pos: int, less: Callable[[T, T], bool]) -> None:
+909 444 size = len(heap)
+911 445 if pos >= size:
+913 446 raise IndexError("index out of range")
+915 447 while pos > startpos:
+916 448 parentpos = (pos - 1) >> 1
+918 449 before = less(heap[pos], heap[parentpos])
+922 450 if len(heap) != size:
+924 451 raise RuntimeError("list changed size during iteration")
+927 452 if not before:
+928 453 break
+930 454 parent = heap[parentpos]
+931 455 heap[parentpos] = heap[pos]
+932 456 heap[pos] = parent
+933 457 pos = parentpos
+938 460 def _siftup_objects[T](heap: list[T], pos: int, less: Callable[[T, T], bool]) -> None:
+942 461 endpos = len(heap)
+943 462 startpos = pos
+945 463 if pos >= endpos:
+947 464 raise IndexError("index out of range")
+949 465 while pos < endpos >> 1:
+950 466 childpos = 2 * pos + 1
+951 467 if childpos + 1 < endpos:
+954 468 if not less(heap[childpos], heap[childpos + 1]):
+959 469 childpos += 1
+961 470 if len(heap) != endpos:
+963 471 raise RuntimeError("list changed size during iteration")
+968 472 child = heap[childpos]
+971 473 heap[childpos] = heap[pos]
+972 474 heap[pos] = child
+973 475 pos = childpos
+975 476 _siftdown_objects(heap, startpos, pos, less)
 file heapq.impl.cpp ../../stdlib/heapq.py
 file _dyn_bisect.cppm ../../stdlib/_dyn_bisect.py
 file _dyn_bisect.impl.cpp ../../stdlib/_dyn_bisect.py
-29 29 def bisect_right(a, x, lo=0, hi=None, *, key=None):
-33 30 """Return the index where to insert item x in list a, assuming a is sorted.
-38 42 if lo < 0:
-41 43 raise ValueError('lo must be non-negative')
-45 44 if hi is None or hi == -1:   # (-1: the C module reads it as not given)
-52 45 hi = len(a)
-55 48 if key is None:
-62 49 while lo < hi:
-67 50 mid = (lo + hi) // 2
-74 51 if x < a[mid]:
-77 52 hi = mid
-79 54 lo = mid + 1
-89 56 while lo < hi:
-94 57 mid = (lo + hi) // 2
-101 58 if x < key(a[mid]):
-105 59 hi = mid
-107 61 lo = mid + 1
-111 62 return lo
-115 83 def bisect_left(a, x, lo=0, hi=None, *, key=None):
-119 84 """Return the index where to insert item x in list a, assuming a is sorted.
-124 96 if lo < 0:
-127 97 raise ValueError('lo must be non-negative')
-131 98 if hi is None or hi == -1:   # (-1: the C module reads it as not given)
-138 99 hi = len(a)
-141 102 if key is None:
-148 103 while lo < hi:
-153 104 mid = (lo + hi) // 2
-160 105 if a[mid] < x:
-163 106 lo = mid + 1
-165 108 hi = mid
-175 110 while lo < hi:
-180 111 mid = (lo + hi) // 2
-187 112 if key(a[mid]) < x:
-191 113 lo = mid + 1
-193 115 hi = mid
-197 116 return lo
+30 29 def bisect_right(a, x, lo=0, hi=None, *, key=None):
+34 30 """Return the index where to insert item x in list a, assuming a is sorted.
+40 42 if lo < 0:
+43 43 raise ValueError('lo must be non-negative')
+47 44 if hi is None or hi == -1:   # (-1: the C module reads it as not given)
+54 45 hi = len(a)
+57 48 if key is None:
+64 49 while lo < hi:
+68 50 mid = (lo + hi) // 2
+92 51 if x < a[mid]:
+118 52 hi = mid
+120 54 lo = mid + 1
+130 56 while lo < hi:
+134 57 mid = (lo + hi) // 2
+162 58 if x < key(a[mid]):
+166 59 hi = mid
+168 61 lo = mid + 1
+172 62 return lo
+176 83 def bisect_left(a, x, lo=0, hi=None, *, key=None):
+180 84 """Return the index where to insert item x in list a, assuming a is sorted.
+186 96 if lo < 0:
+189 97 raise ValueError('lo must be non-negative')
+193 98 if hi is None or hi == -1:   # (-1: the C module reads it as not given)
+200 99 hi = len(a)
+203 102 if key is None:
+210 103 while lo < hi:
+214 104 mid = (lo + hi) // 2
+238 105 if a[mid] < x:
+264 106 lo = mid + 1
+266 108 hi = mid
+276 110 while lo < hi:
+280 111 mid = (lo + hi) // 2
+308 112 if key(a[mid]) < x:
+312 113 lo = mid + 1
+314 115 hi = mid
+318 116 return lo
 file _dyn_heapq.cppm ../../stdlib/_dyn_heapq.py
 file _dyn_heapq.impl.cpp ../../stdlib/_dyn_heapq.py
 36 12 def _no_list(what, x):
@@ -380,242 +380,242 @@ file _dyn_heapq.impl.cpp ../../stdlib/_dyn_heapq.py
 156 60 def heappushpop(heap, item, /):
 161 62 if not isinstance(heap, list):
 163 63 raise _no_list("heappushpop() argument 1", heap)
-175 64 if heap and heap[0] < item:
-182 65 if not heap:
-185 66 raise IndexError("index out of range")  # (emptied by the comparison)
-188 67 item, heap[0] = heap[0], item
-193 68 _siftup(heap, 0)
-196 69 return item
-200 72 def heapify(x, /):
-204 73 """Transform list into a heap, in-place, in O(len(x)) time."""
-208 74 if not isinstance(x, list):
-210 75 raise _no_list("heapify() argument", x)
-218 76 n = len(x)
-220 82 for i in range(n // 2 - 1, -1, -1):
-235 83 _siftup(x, i)
-245 90 def _siftdown(heap, startpos, pos):
-249 91 size = len(heap)
-259 92 if pos >= size:
-262 93 raise IndexError("index out of range")
-273 94 while pos > startpos:
-278 95 parentpos = (pos - 1) >> 1
-282 96 before = heap[pos] < heap[parentpos]
-288 97 if len(heap) != size:
-292 98 raise RuntimeError("list changed size during iteration")
-297 99 if not before:
-299 100 break
-302 101 heap[parentpos], heap[pos] = heap[pos], heap[parentpos]
-308 102 pos = parentpos
-313 105 def _siftup(heap, pos):
-317 106 endpos = len(heap)
-327 107 startpos = pos
-330 108 if pos >= endpos:
-333 109 raise IndexError("index out of range")
-335 110 while pos < endpos >> 1:
-350 112 childpos = 2 * pos + 1
-351 113 if childpos + 1 < endpos:
-354 114 if not heap[childpos] < heap[childpos + 1]:
-360 115 childpos += 1
-364 116 if len(heap) != endpos:
-367 117 raise RuntimeError("list changed size during iteration")
-372 118 heap[childpos], heap[pos] = heap[pos], heap[childpos]
-379 119 pos = childpos
-381 110 while pos < endpos >> 1:
-402 112 childpos = 2 * pos + 1
-410 113 if childpos + 1 < endpos:
-415 114 if not heap[childpos] < heap[childpos + 1]:
-420 115 childpos += 1
-425 116 if len(heap) != endpos:
-429 117 raise RuntimeError("list changed size during iteration")
-434 118 heap[childpos], heap[pos] = heap[pos], heap[childpos]
-440 119 pos = childpos
-444 120 _siftdown(heap, startpos, pos)
-452 123 def nsmallest(n, iterable, key=None):
-460 124 """Find the n smallest elements in a dataset.
-488 130 if n == 1:
-490 131 it = iter(iterable)
-491 132 sentinel = object()
-492 133 result = min(it, default=sentinel, key=key)
-495 134 return [] if result is sentinel else [result]
-499 137 try:
-501 138 size = len(iterable)
-l 500 503
-l 504 504
-507 142 if n >= size:
-510 143 return sorted(iterable, key=key)[:n]
-l 505 517
-518 137 try:
-521 146 if key is None:
-522 147 it = iter(iterable)
-523 150 result = [(elem, i) for i, elem in zip(range(n), it)]
-538 151 if not result:
-540 152 return result
-542 153 heapify_max(result)
-544 154 top = result[0][0]
-546 155 order = n
-547 156 _heapreplace = heapreplace_max
-g 554
-555 156 _heapreplace = heapreplace_max
-564 157 for elem in it:
-571 158 if elem < top:
-573 159 _heapreplace(result, (elem, order))
-576 160 top, _order = result[0]
-582 161 order += 1
-586 162 result.sort()
-587 163 return [elem for (elem, order) in result]
-600 166 it = iter(iterable)
-601 167 result = [(key(elem), i, elem) for i, elem in zip(range(n), it)]
-619 168 if not result:
-621 169 return result
-623 170 heapify_max(result)
-625 171 top = result[0][0]
-627 172 order = n
-628 173 _heapreplace = heapreplace_max
-g 634
-635 173 _heapreplace = heapreplace_max
-643 174 for elem in it:
-646 175 k = key(elem)
-651 176 if k < top:
-653 177 _heapreplace(result, (k, order, elem))
-656 178 top, _order, _elem = result[0]
-665 179 order += 1
-669 180 result.sort()
-670 181 return [elem for (k, order, elem) in result]
-690 184 def nlargest(n, iterable, key=None):
-696 185 """Find the n largest elements in a dataset.
-724 191 if n == 1:
-726 192 it = iter(iterable)
-727 193 sentinel = object()
-728 194 result = max(it, default=sentinel, key=key)
-731 195 return [] if result is sentinel else [result]
-735 198 try:
-737 199 size = len(iterable)
-l 736 739
-l 740 740
-743 203 if n >= size:
-746 204 return sorted(iterable, key=key, reverse=True)[:n]
-l 741 753
-754 198 try:
-757 207 if key is None:
-758 208 it = iter(iterable)
-759 209 result = [(elem, i) for i, elem in zip(range(0, -n, -1), it)]
-777 210 if not result:
-779 211 return result
-781 212 heapify(result)
-783 213 top = result[0][0]
-785 214 order = -n
-786 215 _heapreplace = heapreplace
-g 792
-793 215 _heapreplace = heapreplace
-800 216 for elem in it:
-807 217 if top < elem:
-809 218 _heapreplace(result, (elem, order))
-812 219 top, _order = result[0]
-818 220 order -= 1
-822 221 result.sort(reverse=True)
-825 222 return [elem for (elem, order) in result]
-838 225 it = iter(iterable)
-839 226 result = [(key(elem), i, elem) for i, elem in zip(range(0, -n, -1), it)]
-860 227 if not result:
-862 228 return result
-864 229 heapify(result)
-866 230 top = result[0][0]
-868 231 order = -n
-869 232 _heapreplace = heapreplace
-g 875
-876 232 _heapreplace = heapreplace
-884 233 for elem in it:
-887 234 k = key(elem)
-892 235 if top < k:
-894 236 _heapreplace(result, (k, order, elem))
-897 237 top, _order, _elem = result[0]
-906 238 order -= 1
-910 239 result.sort(reverse=True)
-911 240 return [elem for (k, order, elem) in result]
-931 242 def heappop_max(heap, /):
-936 243 """Maxheap version of a heappop."""
-939 244 if not isinstance(heap, list):
-941 245 raise _no_list("heappop_max() argument", heap)
-950 246 if not heap:
-953 247 raise IndexError("index out of range")
-955 248 lastelt = heap.pop()    # raises appropriate IndexError if heap is empty
-961 249 if heap:
-963 250 returnitem = heap[0]
-964 251 heap[0] = lastelt
-965 252 _siftup_max(heap, 0)
-966 253 return returnitem
-968 254 return lastelt
-972 257 def heapreplace_max(heap, item, /):
-976 258 """Maxheap version of a heappop followed by a heappush."""
-978 259 if not isinstance(heap, list):
-980 260 raise _no_list("heapreplace_max() argument 1", heap)
-989 261 if not heap:
-992 262 raise IndexError("index out of range")
-994 263 returnitem = heap[0]    # raises appropriate IndexError if heap is empty
-995 264 heap[0] = item
-996 265 _siftup_max(heap, 0)
-997 266 return returnitem
-1002 269 def heappush_max(heap, item, /):
-1008 271 if not isinstance(heap, list):
-1010 272 raise _no_list("heappush_max() argument 1", heap)
-1017 273 heap.append(item)
-1019 274 _siftdown_max(heap, 0, len(heap)-1)
-1027 277 def heappushpop_max(heap, item, /):
-1032 279 if not isinstance(heap, list):
-1034 280 raise _no_list("heappushpop_max() argument 1", heap)
-1046 281 if heap and item < heap[0]:
-1053 282 if not heap:
-1056 283 raise IndexError("index out of range")  # (emptied by the comparison)
-1059 284 item, heap[0] = heap[0], item
-1064 285 _siftup_max(heap, 0)
-1067 286 return item
-1071 289 def heapify_max(x, /):
-1075 290 """Transform list into a maxheap, in-place, in O(len(x)) time."""
-1079 291 if not isinstance(x, list):
-1081 292 raise _no_list("heapify_max() argument", x)
-1089 293 n = len(x)
-1091 294 for i in range(n // 2 - 1, -1, -1):
-1107 295 _siftup_max(x, i)
-1117 298 def _siftdown_max(heap, startpos, pos):
-1121 299 size = len(heap)
-1131 300 if pos >= size:
-1134 301 raise IndexError("index out of range")
-1145 302 while pos > startpos:
-1150 303 parentpos = (pos - 1) >> 1
-1154 304 before = heap[parentpos] < heap[pos]
-1160 305 if len(heap) != size:
-1164 306 raise RuntimeError("list changed size during iteration")
-1169 307 if not before:
-1171 308 break
-1174 309 heap[parentpos], heap[pos] = heap[pos], heap[parentpos]
-1180 310 pos = parentpos
-1185 313 def _siftup_max(heap, pos):
-1189 314 endpos = len(heap)
-1199 315 startpos = pos
-1202 316 if pos >= endpos:
-1205 317 raise IndexError("index out of range")
-1207 318 while pos < endpos >> 1:
-1222 320 childpos = 2 * pos + 1
-1223 321 if childpos + 1 < endpos:
-1226 322 if not heap[childpos + 1] < heap[childpos]:
-1231 323 childpos += 1
-1235 324 if len(heap) != endpos:
-1238 325 raise RuntimeError("list changed size during iteration")
-1243 326 heap[childpos], heap[pos] = heap[pos], heap[childpos]
-1250 327 pos = childpos
-1252 318 while pos < endpos >> 1:
-1273 320 childpos = 2 * pos + 1
-1281 321 if childpos + 1 < endpos:
-1286 322 if not heap[childpos + 1] < heap[childpos]:
-1291 323 childpos += 1
-1296 324 if len(heap) != endpos:
-1300 325 raise RuntimeError("list changed size during iteration")
-1305 326 heap[childpos], heap[pos] = heap[pos], heap[childpos]
-1311 327 pos = childpos
-1315 328 _siftdown_max(heap, startpos, pos)
-1323 0 
-1330 331 _done = object()
-1336 0 
+170 64 if heap and heap[0] < item:
+213 65 if not heap:
+216 66 raise IndexError("index out of range")  # (emptied by the comparison)
+219 67 item, heap[0] = heap[0], item
+224 68 _siftup(heap, 0)
+226 69 return item
+230 72 def heapify(x, /):
+234 73 """Transform list into a heap, in-place, in O(len(x)) time."""
+238 74 if not isinstance(x, list):
+240 75 raise _no_list("heapify() argument", x)
+248 76 n = len(x)
+250 82 for i in range(n // 2 - 1, -1, -1):
+265 83 _siftup(x, i)
+275 90 def _siftdown(heap, startpos, pos):
+279 91 size = len(heap)
+290 92 if pos >= size:
+293 93 raise IndexError("index out of range")
+304 94 while pos > startpos:
+308 95 parentpos = (pos - 1) >> 1
+331 96 before = heap[pos] < heap[parentpos]
+371 97 if len(heap) != size:
+375 98 raise RuntimeError("list changed size during iteration")
+380 99 if not before:
+382 100 break
+385 101 heap[parentpos], heap[pos] = heap[pos], heap[parentpos]
+391 102 pos = parentpos
+396 105 def _siftup(heap, pos):
+400 106 endpos = len(heap)
+410 107 startpos = pos
+413 108 if pos >= endpos:
+416 109 raise IndexError("index out of range")
+418 110 while pos < endpos >> 1:
+433 112 childpos = 2 * pos + 1
+434 113 if childpos + 1 < endpos:
+435 114 if not heap[childpos] < heap[childpos + 1]:
+476 115 childpos += 1
+480 116 if len(heap) != endpos:
+483 117 raise RuntimeError("list changed size during iteration")
+488 118 heap[childpos], heap[pos] = heap[pos], heap[childpos]
+495 119 pos = childpos
+497 110 while pos < endpos >> 1:
+517 112 childpos = 2 * pos + 1
+548 113 if childpos + 1 < endpos:
+581 114 if not heap[childpos] < heap[childpos + 1]:
+625 115 childpos += 1
+630 116 if len(heap) != endpos:
+634 117 raise RuntimeError("list changed size during iteration")
+639 118 heap[childpos], heap[pos] = heap[pos], heap[childpos]
+645 119 pos = childpos
+649 120 _siftdown(heap, startpos, pos)
+657 123 def nsmallest(n, iterable, key=None):
+665 124 """Find the n smallest elements in a dataset.
+693 130 if n == 1:
+695 131 it = iter(iterable)
+696 132 sentinel = object()
+697 133 result = min(it, default=sentinel, key=key)
+700 134 return [] if result is sentinel else [result]
+704 137 try:
+706 138 size = len(iterable)
+l 705 708
+l 709 709
+712 142 if n >= size:
+715 143 return sorted(iterable, key=key)[:n]
+l 710 722
+723 137 try:
+726 146 if key is None:
+727 147 it = iter(iterable)
+728 150 result = [(elem, i) for i, elem in zip(range(n), it)]
+743 151 if not result:
+745 152 return result
+747 153 heapify_max(result)
+748 154 top = result[0][0]
+778 155 order = n
+779 156 _heapreplace = heapreplace_max
+g 786
+787 156 _heapreplace = heapreplace_max
+796 157 for elem in it:
+803 158 if elem < top:
+805 159 _heapreplace(result, (elem, order))
+808 160 top, _order = result[0]
+814 161 order += 1
+818 162 result.sort()
+819 163 return [elem for (elem, order) in result]
+832 166 it = iter(iterable)
+833 167 result = [(key(elem), i, elem) for i, elem in zip(range(n), it)]
+851 168 if not result:
+853 169 return result
+855 170 heapify_max(result)
+856 171 top = result[0][0]
+884 172 order = n
+885 173 _heapreplace = heapreplace_max
+g 891
+892 173 _heapreplace = heapreplace_max
+900 174 for elem in it:
+903 175 k = key(elem)
+908 176 if k < top:
+910 177 _heapreplace(result, (k, order, elem))
+913 178 top, _order, _elem = result[0]
+922 179 order += 1
+926 180 result.sort()
+927 181 return [elem for (k, order, elem) in result]
+947 184 def nlargest(n, iterable, key=None):
+953 185 """Find the n largest elements in a dataset.
+982 191 if n == 1:
+984 192 it = iter(iterable)
+985 193 sentinel = object()
+986 194 result = max(it, default=sentinel, key=key)
+989 195 return [] if result is sentinel else [result]
+993 198 try:
+995 199 size = len(iterable)
+l 994 997
+l 998 998
+1001 203 if n >= size:
+1004 204 return sorted(iterable, key=key, reverse=True)[:n]
+l 999 1011
+1012 198 try:
+1015 207 if key is None:
+1016 208 it = iter(iterable)
+1017 209 result = [(elem, i) for i, elem in zip(range(0, -n, -1), it)]
+1035 210 if not result:
+1037 211 return result
+1039 212 heapify(result)
+1040 213 top = result[0][0]
+1070 214 order = -n
+1071 215 _heapreplace = heapreplace
+g 1077
+1078 215 _heapreplace = heapreplace
+1085 216 for elem in it:
+1092 217 if top < elem:
+1094 218 _heapreplace(result, (elem, order))
+1097 219 top, _order = result[0]
+1103 220 order -= 1
+1107 221 result.sort(reverse=True)
+1110 222 return [elem for (elem, order) in result]
+1123 225 it = iter(iterable)
+1124 226 result = [(key(elem), i, elem) for i, elem in zip(range(0, -n, -1), it)]
+1145 227 if not result:
+1147 228 return result
+1149 229 heapify(result)
+1150 230 top = result[0][0]
+1178 231 order = -n
+1179 232 _heapreplace = heapreplace
+g 1185
+1186 232 _heapreplace = heapreplace
+1194 233 for elem in it:
+1197 234 k = key(elem)
+1202 235 if top < k:
+1204 236 _heapreplace(result, (k, order, elem))
+1207 237 top, _order, _elem = result[0]
+1216 238 order -= 1
+1220 239 result.sort(reverse=True)
+1221 240 return [elem for (k, order, elem) in result]
+1241 242 def heappop_max(heap, /):
+1246 243 """Maxheap version of a heappop."""
+1249 244 if not isinstance(heap, list):
+1251 245 raise _no_list("heappop_max() argument", heap)
+1260 246 if not heap:
+1263 247 raise IndexError("index out of range")
+1265 248 lastelt = heap.pop()    # raises appropriate IndexError if heap is empty
+1271 249 if heap:
+1273 250 returnitem = heap[0]
+1274 251 heap[0] = lastelt
+1275 252 _siftup_max(heap, 0)
+1276 253 return returnitem
+1278 254 return lastelt
+1282 257 def heapreplace_max(heap, item, /):
+1286 258 """Maxheap version of a heappop followed by a heappush."""
+1288 259 if not isinstance(heap, list):
+1290 260 raise _no_list("heapreplace_max() argument 1", heap)
+1299 261 if not heap:
+1302 262 raise IndexError("index out of range")
+1304 263 returnitem = heap[0]    # raises appropriate IndexError if heap is empty
+1305 264 heap[0] = item
+1306 265 _siftup_max(heap, 0)
+1307 266 return returnitem
+1312 269 def heappush_max(heap, item, /):
+1318 271 if not isinstance(heap, list):
+1320 272 raise _no_list("heappush_max() argument 1", heap)
+1327 273 heap.append(item)
+1329 274 _siftdown_max(heap, 0, len(heap)-1)
+1337 277 def heappushpop_max(heap, item, /):
+1342 279 if not isinstance(heap, list):
+1344 280 raise _no_list("heappushpop_max() argument 1", heap)
+1351 281 if heap and item < heap[0]:
+1394 282 if not heap:
+1397 283 raise IndexError("index out of range")  # (emptied by the comparison)
+1400 284 item, heap[0] = heap[0], item
+1405 285 _siftup_max(heap, 0)
+1407 286 return item
+1411 289 def heapify_max(x, /):
+1415 290 """Transform list into a maxheap, in-place, in O(len(x)) time."""
+1419 291 if not isinstance(x, list):
+1421 292 raise _no_list("heapify_max() argument", x)
+1429 293 n = len(x)
+1431 294 for i in range(n // 2 - 1, -1, -1):
+1447 295 _siftup_max(x, i)
+1457 298 def _siftdown_max(heap, startpos, pos):
+1461 299 size = len(heap)
+1472 300 if pos >= size:
+1475 301 raise IndexError("index out of range")
+1486 302 while pos > startpos:
+1490 303 parentpos = (pos - 1) >> 1
+1513 304 before = heap[parentpos] < heap[pos]
+1553 305 if len(heap) != size:
+1557 306 raise RuntimeError("list changed size during iteration")
+1562 307 if not before:
+1564 308 break
+1567 309 heap[parentpos], heap[pos] = heap[pos], heap[parentpos]
+1573 310 pos = parentpos
+1578 313 def _siftup_max(heap, pos):
+1582 314 endpos = len(heap)
+1592 315 startpos = pos
+1595 316 if pos >= endpos:
+1598 317 raise IndexError("index out of range")
+1600 318 while pos < endpos >> 1:
+1615 320 childpos = 2 * pos + 1
+1616 321 if childpos + 1 < endpos:
+1617 322 if not heap[childpos + 1] < heap[childpos]:
+1658 323 childpos += 1
+1662 324 if len(heap) != endpos:
+1665 325 raise RuntimeError("list changed size during iteration")
+1670 326 heap[childpos], heap[pos] = heap[pos], heap[childpos]
+1677 327 pos = childpos
+1679 318 while pos < endpos >> 1:
+1699 320 childpos = 2 * pos + 1
+1730 321 if childpos + 1 < endpos:
+1763 322 if not heap[childpos + 1] < heap[childpos]:
+1809 323 childpos += 1
+1814 324 if len(heap) != endpos:
+1818 325 raise RuntimeError("list changed size during iteration")
+1823 326 heap[childpos], heap[pos] = heap[pos], heap[childpos]
+1829 327 pos = childpos
+1833 328 _siftdown_max(heap, startpos, pos)
+1841 0 
+1848 331 _done = object()
+1854 0 
 file dynamic_sort_calls.cppm dynamic_sort_calls.py
 32 8 class Rng:
 51 22 class Version:
@@ -640,166 +640,166 @@ file dynamic_sort_calls.impl.cpp dynamic_sort_calls.py
 49 16 return self.n // 65536 % k
 f 42 52 14 randrange
 55 18 def choice(self, xs):
-60 19 return xs[self.randrange(len(xs))]
-f 56 64 18 choice
-67 23 def __init__(self, n):
-69 24 self.n = n
-73 26 def __lt__(self, other):
-81 27 print("lt", self.n, other.n)
-85 28 return self.n < other.n
-f 74 88 26 __lt__
-91 30 def __gt__(self, other):
-98 31 print("gt", self.n, other.n)
-102 32 return self.n > other.n
-f 92 105 30 __gt__
-108 36 def __lt__(self, other):
-115 37 return not isinstance(other, Dev) or self.n < other.n
-f 109 122 36 __lt__
-125 39 def __gt__(self, other):
-131 40 return isinstance(other, Dev) and self.n > other.n
-f 126 138 39 __gt__
-141 61 def __init__(self, name, pri):
-145 62 self.name = name
-146 63 self.pri = pri
-f 142 147 61 __init__
-150 65 def __lt__(self, other):
-160 66 if self.pri is None or other.pri is None:
-168 67 raise ValueError("no priority")
-171 68 return self.pri < other.pri
-f 151 176 65 __lt__
-179 85 def __init__(self, n):
-181 86 self.n = n
-185 88 def __lt__(self, other):
-191 89 if len(held) < 8:
-192 90 held.append(self)
-195 91 return self.n < other.n
-f 186 198 88 __lt__
-201 137 def __init__(self, n):
-203 138 self.n = n
-207 140 def __lt__(self, other):
-215 141 count[0] += 1
-221 142 if self.n == 77 and other.n > 990:
-225 143 raise ValueError("stop")
-229 144 return self.n < other.n
-f 208 233 140 __lt__
-236 43 def shown(vs):
-242 44 return " ".join(f"{type(v).__name__}{v.n}" for v in vs)
-l 245 256
-l 257 263
-f 237 265 43 shown
-268 120 def key(x):
-272 121 return x[1]
-f 269 273 120 key
-275 73 heapq.heappush(jobs, Job("new", 1))
-f 276 282 73 <lambda>
-284 77 heapq.heappop(jobs)
-f 285 291 77 <lambda>
-293 96 heapq.heappush(held, Grows(1))
-f 294 300 96 <lambda>
-302 113 print([heapq.heappop(h) for _ in range(12)], heapq.nsmallest(5, xs), heapq.nlargest(5, xs), heapq.nsmallest(3, xs, key=lambda x: -x))
-f 303 309 113 <lambda>
-311 132 print(sorted(zs) == sorted(sorted(zs)), sorted(zs)[::50], sorted(map(str, zs))[:9])
-f 312 318 132 <lambda>
-320 147 print([c.n for c in sorted([C(z) for z in zs])][::60], count)
-f 321 328 147 <lambda>
-330 149 sorted([C(77), C(995), C(3)])
-f 331 337 149 <lambda>
-339 157 ws.sort(reverse=True)
-f 340 346 157 <lambda>
-348 159 ws.sort(key=lambda w: w.n % 10)
-354 0 
-391 5 import heapq
-392 0 
-397 47 vs = [Version(3), Dev(5), Version(1), Dev(2), Dev(4), Version(2)]
-403 48 print("sort", shown(sorted(vs)))
-408 49 print("rev", shown(sorted(vs, reverse=True)))
-413 50 print("min", min(vs).n, max(vs).n, min(vs[0], vs[1]).n, max(vs[0], vs[1]).n)
-432 51 heap = []
-435 52 for x in vs:
-443 53 heapq.heappush(heap, x)
-447 52 for x in vs:
-449 54 print("heap", shown(heap))
-453 55 print("pop", shown([heapq.heappop(heap) for _ in vs]))
-465 56 vs.sort()
-467 57 print("bisect", bisect.bisect_left(vs, Version(2)), bisect.bisect_right(vs, Dev(4)))
-477 71 jobs = [Job("root", None), Job("b", 4), Job("c", 3), Job("d", 8), Job("e", 5), Job("f", 9)]
-491 72 try:
-493 73 heapq.heappush(jobs, Job("new", 1))
-l 492 496
-498 75 print(e, [j.name for j in jobs])
-l 497 507
-508 76 try:
-509 77 heapq.heappop(jobs)
-l 509 511
-513 79 print(e, [j.name for j in jobs])
-l 512 523
-525 94 held = [Grows(n) for n in (5, 6, 7, 8)]
-538 95 try:
-540 96 heapq.heappush(held, Grows(1))
-l 539 544
-546 98 print(e, [g.n for g in held])
-l 545 556
-558 100 rng = Rng(3)
-559 101 xs = [rng.randrange(100) for _ in range(200)]
-570 102 h = []
-573 103 for x in xs:
-581 104 heapq.heappush(h, x)
-585 103 for x in xs:
-586 105 print(h[:20])
-588 106 g = list(xs)
-591 107 heapq.heapify(g)
-593 108 print(g[:20], heapq.heappushpop(g, 5), heapq.heapreplace(g, 50), g[:9])
-603 109 m = list(xs)
-606 110 heapq.heapify_max(m)
-607 111 heapq.heappush_max(m, 1000)
-610 112 print(m[:9], heapq.heappop_max(m), heapq.heapreplace_max(m, 3), heapq.heappushpop_max(m, 2), m[:9])
-623 113 print([heapq.heappop(h) for _ in range(12)], heapq.nsmallest(5, xs), heapq.nlargest(5, xs), heapq.nsmallest(3, xs, key=lambda x: -x))
-g 642
-643 113 print([heapq.heappop(h) for _ in range(12)], heapq.nsmallest(5, xs), heapq.nlargest(5, xs), heapq.nsmallest(3, xs, key=lambda x: -x))
-647 114 try:
-648 115 heapq.heapify(["a", 1, "b"])
-l 648 651
-653 117 print(e)
-l 652 655
-658 124 nan = float("nan")
-660 125 rng = Rng(5)
-661 126 xs = [rng.choice([1.5, nan, 2, 0.5, -3, 7.25]) for _ in range(40)]
-682 127 print(sorted(xs))
-686 128 print(sorted(xs, reverse=True))
-689 129 ys = [(i, rng.randrange(9)) for i in range(150)]
-700 130 print(sorted(ys, key=key)[:30], sorted(ys, key=key, reverse=True)[:30])
-709 131 zs = [rng.randrange(1000) for _ in range(500)]
-720 132 print(sorted(zs) == sorted(sorted(zs)), sorted(zs)[::50], sorted(map(str, zs))[:9])
-737 133 count = [0]
-740 147 print([c.n for c in sorted([C(z) for z in zs])][::60], count)
-764 148 try:
-766 149 sorted([C(77), C(995), C(3)])
-l 765 770
-772 151 print(e, count)
-l 771 774
-775 152 try:
-776 153 sorted([1, "a", 2])
-l 776 779
-781 155 print(e)
-l 780 783
-793 156 ws = [C(z) for z in zs[:80]]
-801 157 ws.sort(reverse=True)
-803 158 print([w.n for w in ws][:10], count)
-812 159 ws.sort(key=lambda w: w.n % 10)
-814 160 print([w.n for w in ws][:10], count)
-f 355 823 1 <module>
-827 0 
-g 938
-g 942
-g 946
-g 973
-g 977
-g 980
-g 998
-g 1001
-g 1023
-g 1028
-g 1051
-g 1055
-g 1077
-g 1081
+88 19 return xs[self.randrange(len(xs))]
+f 56 92 18 choice
+95 23 def __init__(self, n):
+97 24 self.n = n
+101 26 def __lt__(self, other):
+109 27 print("lt", self.n, other.n)
+113 28 return self.n < other.n
+f 102 116 26 __lt__
+119 30 def __gt__(self, other):
+126 31 print("gt", self.n, other.n)
+130 32 return self.n > other.n
+f 120 133 30 __gt__
+136 36 def __lt__(self, other):
+152 37 return not isinstance(other, Dev) or self.n < other.n
+f 137 159 36 __lt__
+162 39 def __gt__(self, other):
+177 40 return isinstance(other, Dev) and self.n > other.n
+f 163 184 39 __gt__
+187 61 def __init__(self, name, pri):
+191 62 self.name = name
+192 63 self.pri = pri
+f 188 193 61 __init__
+196 65 def __lt__(self, other):
+227 66 if self.pri is None or other.pri is None:
+235 67 raise ValueError("no priority")
+238 68 return self.pri < other.pri
+f 197 243 65 __lt__
+246 85 def __init__(self, n):
+248 86 self.n = n
+252 88 def __lt__(self, other):
+258 89 if len(held) < 8:
+259 90 held.append(self)
+262 91 return self.n < other.n
+f 253 265 88 __lt__
+268 137 def __init__(self, n):
+270 138 self.n = n
+274 140 def __lt__(self, other):
+282 141 count[0] += 1
+288 142 if self.n == 77 and other.n > 990:
+292 143 raise ValueError("stop")
+296 144 return self.n < other.n
+f 275 300 140 __lt__
+303 43 def shown(vs):
+309 44 return " ".join(f"{type(v).__name__}{v.n}" for v in vs)
+l 312 323
+l 324 330
+f 304 332 43 shown
+335 120 def key(x):
+339 121 return x[1]
+f 336 340 120 key
+342 73 heapq.heappush(jobs, Job("new", 1))
+f 343 349 73 <lambda>
+351 77 heapq.heappop(jobs)
+f 352 358 77 <lambda>
+360 96 heapq.heappush(held, Grows(1))
+f 361 367 96 <lambda>
+369 113 print([heapq.heappop(h) for _ in range(12)], heapq.nsmallest(5, xs), heapq.nlargest(5, xs), heapq.nsmallest(3, xs, key=lambda x: -x))
+f 370 376 113 <lambda>
+378 132 print(sorted(zs) == sorted(sorted(zs)), sorted(zs)[::50], sorted(map(str, zs))[:9])
+f 379 385 132 <lambda>
+387 147 print([c.n for c in sorted([C(z) for z in zs])][::60], count)
+f 388 395 147 <lambda>
+397 149 sorted([C(77), C(995), C(3)])
+f 398 404 149 <lambda>
+406 157 ws.sort(reverse=True)
+f 407 413 157 <lambda>
+415 159 ws.sort(key=lambda w: w.n % 10)
+421 0 
+458 5 import heapq
+459 0 
+464 47 vs = [Version(3), Dev(5), Version(1), Dev(2), Dev(4), Version(2)]
+470 48 print("sort", shown(sorted(vs)))
+475 49 print("rev", shown(sorted(vs, reverse=True)))
+480 50 print("min", min(vs).n, max(vs).n, min(vs[0], vs[1]).n, max(vs[0], vs[1]).n)
+499 51 heap = []
+502 52 for x in vs:
+510 53 heapq.heappush(heap, x)
+514 52 for x in vs:
+516 54 print("heap", shown(heap))
+520 55 print("pop", shown([heapq.heappop(heap) for _ in vs]))
+532 56 vs.sort()
+534 57 print("bisect", bisect.bisect_left(vs, Version(2)), bisect.bisect_right(vs, Dev(4)))
+544 71 jobs = [Job("root", None), Job("b", 4), Job("c", 3), Job("d", 8), Job("e", 5), Job("f", 9)]
+558 72 try:
+560 73 heapq.heappush(jobs, Job("new", 1))
+l 559 563
+565 75 print(e, [j.name for j in jobs])
+l 564 575
+576 76 try:
+577 77 heapq.heappop(jobs)
+l 577 579
+581 79 print(e, [j.name for j in jobs])
+l 580 592
+594 94 held = [Grows(n) for n in (5, 6, 7, 8)]
+607 95 try:
+609 96 heapq.heappush(held, Grows(1))
+l 608 613
+615 98 print(e, [g.n for g in held])
+l 614 626
+628 100 rng = Rng(3)
+629 101 xs = [rng.randrange(100) for _ in range(200)]
+640 102 h = []
+643 103 for x in xs:
+651 104 heapq.heappush(h, x)
+655 103 for x in xs:
+656 105 print(h[:20])
+658 106 g = list(xs)
+661 107 heapq.heapify(g)
+663 108 print(g[:20], heapq.heappushpop(g, 5), heapq.heapreplace(g, 50), g[:9])
+673 109 m = list(xs)
+676 110 heapq.heapify_max(m)
+677 111 heapq.heappush_max(m, 1000)
+680 112 print(m[:9], heapq.heappop_max(m), heapq.heapreplace_max(m, 3), heapq.heappushpop_max(m, 2), m[:9])
+693 113 print([heapq.heappop(h) for _ in range(12)], heapq.nsmallest(5, xs), heapq.nlargest(5, xs), heapq.nsmallest(3, xs, key=lambda x: -x))
+g 712
+713 113 print([heapq.heappop(h) for _ in range(12)], heapq.nsmallest(5, xs), heapq.nlargest(5, xs), heapq.nsmallest(3, xs, key=lambda x: -x))
+717 114 try:
+718 115 heapq.heapify(["a", 1, "b"])
+l 718 721
+723 117 print(e)
+l 722 725
+728 124 nan = float("nan")
+730 125 rng = Rng(5)
+731 126 xs = [rng.choice([1.5, nan, 2, 0.5, -3, 7.25]) for _ in range(40)]
+752 127 print(sorted(xs))
+756 128 print(sorted(xs, reverse=True))
+759 129 ys = [(i, rng.randrange(9)) for i in range(150)]
+770 130 print(sorted(ys, key=key)[:30], sorted(ys, key=key, reverse=True)[:30])
+779 131 zs = [rng.randrange(1000) for _ in range(500)]
+790 132 print(sorted(zs) == sorted(sorted(zs)), sorted(zs)[::50], sorted(map(str, zs))[:9])
+807 133 count = [0]
+810 147 print([c.n for c in sorted([C(z) for z in zs])][::60], count)
+834 148 try:
+836 149 sorted([C(77), C(995), C(3)])
+l 835 840
+842 151 print(e, count)
+l 841 844
+845 152 try:
+846 153 sorted([1, "a", 2])
+l 846 849
+851 155 print(e)
+l 850 853
+863 156 ws = [C(z) for z in zs[:80]]
+871 157 ws.sort(reverse=True)
+873 158 print([w.n for w in ws][:10], count)
+883 159 ws.sort(key=lambda w: w.n % 10)
+885 160 print([w.n for w in ws][:10], count)
+f 422 895 1 <module>
+899 0 
+g 1010
+g 1014
+g 1018
+g 1045
+g 1049
+g 1052
+g 1070
+g 1073
+g 1095
+g 1100
+g 1123
+g 1127
+g 1149
+g 1153

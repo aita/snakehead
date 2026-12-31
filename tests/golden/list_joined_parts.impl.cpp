@@ -88,12 +88,12 @@ list<Int> shared(list<Node*> xs)
     item_1->n += 10;
     ys.set_parts(0, 1, xs, 3, nullptr, xs, 0, 0);  SNK_CHECK_GC(37);
     // L38: return [x.n for x in xs] + [y.n for y in ys]
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp);
     for (Node* x : xs) {  SNK_KEEP(x); SNK_GC_POLL(38);
         comp.append(x->n);
     }
             SNK_DROP(xs);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(ys));  SNK_KEEP(comp_2);
     for (Node* y : ys) {  SNK_KEEP(y); SNK_GC_POLL(38);
         comp_2.append(y->n);
     }
@@ -207,7 +207,7 @@ void main()
         }
     }
     // L62: print([x.n for x in nodes][:10], sum(x.n for x in nodes))
-    list<Int> comp_5;  SNK_KEEP(comp_5);
+    list<Int> comp_5 = list<Int>::with_room(py::room_of(nodes));  SNK_KEEP(comp_5);
     for (Node* x : nodes) {  SNK_KEEP(x); SNK_GC_POLL(62);
         comp_5.append(x->n);
     }

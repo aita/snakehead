@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include "snakehead/check.hpp"
 
@@ -182,8 +183,21 @@ namespace snk::dynamic_functools_wraps {
 // L24: @log def fact(n):
 SNK_SMALL Any _decorated_fact(Any n)
 {
-    SNK_DEF("fact", 24, Any);  SNK_ROOTS(n, (Any) value_1, (Any) snk_u, (Any) tmp_2);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_lt(n, py::box(Int(2)), is_1))
+                break;
+            if (is_1) {
+                return py::box(Int(1));
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"fact", snk_file_, 24};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(n, (Any) value_1, (Any) snk_u, (Any) tmp_2);
     // L25: return 1 if n < 2 else n * fact(n - 1)
     bool tmp_1 = py::dyn::lt(n, py::box(Int(2)));  SNK_CHECK_GC(25);
     Any value_1;  SNK_KEEP(value_1);
@@ -285,10 +299,13 @@ void snk_h_top()
                     (Any) result_1, (Any) held38, (Any) tmp_17, (Any) wraps_1, (Any) tmp_18,
                     (Any) held38_2);
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK_GC(3);
+    dynamic_functools_wraps::area = py::stored_global<Any>(py::dyn::unbound());
     dynamic_functools_wraps::g = py::stored_global<Any>(py::dyn::unbound());
     dynamic_functools_wraps::snk_u_Zudyncls_MZd_go = py::stored_global<Any>(py::dyn::unbound());
     dynamic_functools_wraps::snk_h_set_Zudyncls_MZd_go = false;
     dynamic_functools_wraps::t = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_functools_wraps::fact = py::stored_global<Any>(py::dyn::unbound());
+    dynamic_functools_wraps::snk_h_set_fact = false;
     // L8: log
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_functools_wraps::_decorated_area>,

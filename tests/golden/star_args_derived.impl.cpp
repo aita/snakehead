@@ -69,7 +69,8 @@ str chorus(tuple_of<Animal*> animals, str end)
     SNK_DEF("chorus", 26, str);
 
     // L27: return ", ".join([a.says() for a in animals]) + end
-    list<str> comp;  SNK_ROOTS(animals, end, comp, (Animal*) a);
+    list<str> comp = list<str>::with_room(py::room_of(animals));
+            SNK_ROOTS(animals, end, comp, (Animal*) a);
     for (Animal* a : animals) {  SNK_KEEP(a); SNK_GC_POLL(27);
         str says_1 = a->says();  SNK_CHECK(27);
         comp.append(says_1);

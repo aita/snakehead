@@ -178,12 +178,12 @@ Any lambda_closure_7::operator()()
     // L16: con.execute(s, p).fetchall()
     Any tmp_1 = py::dyn::is_exactly_plainly<::snk::sqlite3::Cursor>(std_sqlite3_functions::con)
             ? py::box(py::dyn::as_a<::snk::sqlite3::Cursor>(std_sqlite3_functions::con)->execute(s,
-            p))
+            py::box(p)))
             : py::dyn::is_exactly_plainly<::snk::sqlite3::Connection>(std_sqlite3_functions::con)
             ? py::box(py::dyn::as_a<::snk::sqlite3::Connection>(
-            std_sqlite3_functions::con)->execute(s, p))
-            : py::dyn::callmethod(site_execute_1, std_sqlite3_functions::con, {py::box(s), p});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
+            std_sqlite3_functions::con)->execute(s, py::box(p)))
+            : py::dyn::callmethod(site_execute_1, std_sqlite3_functions::con,
+            {py::box(s), py::box(p)});  SNK_KEEP(tmp_1); SNK_CHECK_GC(16);
     Any tmp_2 = py::dyn::is_exactly_plainly<::snk::sqlite3::Cursor>(tmp_1)
             ? py::box(py::dyn::as_a<::snk::sqlite3::Cursor>(tmp_1)->fetchall())
             : py::dyn::callmethod(site_fetchall_1, tmp_1, {});
@@ -192,13 +192,12 @@ Any lambda_closure_7::operator()()
 }
 
 // L16: def q(s, *p):
-Any q(str s, tuple_of<Any> _dyn_p)
+Any q(str s, tuple_of<Any> p)
 {
-    SNK_DEF("q", 16, Any);  SNK_ROOTS(s, (Any) p, (Any) shorter_value);
+    SNK_DEF("q", 16, Any);  SNK_ROOTS(s, p, (Any) shorter_value);
 
-    Any p = py::box(_dyn_p);  SNK_KEEP(p); SNK_GC();
     // L16: return show(lambda: con.execute(s, p).fetchall())
-    std_sqlite3_functions::show(lambda_closure_7{s, p});  SNK_DROP(p, s); SNK_CHECK(16);
+    std_sqlite3_functions::show(lambda_closure_7{s, p});  SNK_DROP(p, s); SNK_CHECK_GC(16);
     Any shorter_value = Any();  SNK_KEEP(shorter_value); SNK_GC();
     return shorter_value;
 }
@@ -327,18 +326,34 @@ Any busy(Any x)
     SNK_DEF("busy", 82, Any);
 
     // L84: kept.append([str(x) * 3 for _ in range(50)])
-    list<Any> comp;  SNK_ROOTS(x, comp, (str) tmp_1, (str) value_1, (Any) tmp_2, (str) tmp_4);
+    list<Any> comp = list<Any>::to_fill();
+            SNK_ROOTS(x, comp, (str) tmp_1, (str) value_1, (Any) tmp_2, (str) tmp_4);
     for (std::int64_t ZuZu84_16 = 0; ZuZu84_16 < 50; ZuZu84_16++) {  SNK_GC();
         str tmp_1 = py::dyn::as_str(py::dyn::str_text(x));  SNK_KEEP(tmp_1); SNK_CHECK(84);
         str value_1 = tmp_1 * 3;  SNK_KEEP(value_1); SNK_DROP(tmp_1); SNK_CHECK(84);
         comp.append(py::box(value_1));  SNK_DROP(value_1); SNK_CHECK(84);
     }
     std_sqlite3_functions::kept.append(py::box(comp));  SNK_DROP(comp); SNK_CHECK_GC(84);
-    // L85: if x % 5 == 0:
-    //          gc.collect()
-    Any tmp_2 = py::dyn::mod(x, py::box(Int(5)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(85);
-    bool tmp_3 = py::dyn::eq(tmp_2, py::box(Int(0)));  SNK_DROP(tmp_2); SNK_CHECK_GC(85);
-    if (tmp_3) {
+    bool value_2;
+    bool quick_1 = false;
+    while (!quick_1) {
+        std::int64_t n_1 = 0;
+        if (!py::dyn::quick_small(x, n_1))
+            break;
+        std::int64_t n_2 = 0;
+        if (!py::quick_mod(n_1, 5, n_2))
+            break;
+        value_2 = n_2 == 0;
+        quick_1 = true;
+        break;
+    }
+            SNK_GC();
+    if (!quick_1) {
+        Any tmp_2 = py::dyn::mod(x, py::box(Int(5)));  SNK_KEEP(tmp_2); SNK_CHECK_GC(85);
+        bool tmp_3 = py::dyn::eq(tmp_2, py::box(Int(0)));  SNK_DROP(tmp_2); SNK_CHECK_GC(85);
+        value_2 = tmp_3;  SNK_CHECK(85);
+    }
+    if (value_2) {
         ::snk::gc::collect(2);  SNK_CHECK(86);
     }
     // L87: return "v" + str(x)
@@ -892,7 +907,7 @@ void snk_h_top()
     // L78: con.executemany("insert into t values (?)", [(i,) for i in range(20)])
     Any tmp_27 = py::dyn::method_there(site_executemany_2, std_sqlite3_functions::con);
             SNK_KEEP(tmp_27); SNK_CHECK(78);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t i = 0; i < 20; i++) {  SNK_GC();
         comp.append(py::box(std::tuple<Any>{py::box(Int(i))}));  SNK_CHECK(78);
     }
@@ -904,7 +919,7 @@ void snk_h_top()
             str("insert into t values (?)"), py::box(comp)))
             : py::dyn::callmethod(site_executemany_3, tmp_27,
             {py::box(str("insert into t values (?)")), py::box(comp)}));  SNK_CHECK_GC(78);
-    std_sqlite3_functions::kept = py::stored_global<list<Any>>(list<Any>());  SNK_GC();
+    std_sqlite3_functions::kept = py::stored_global<list<Any>>(list<Any>::to_fill());
 
     // L90: con.create_function("busy", 1, busy)
     Any tmp_28 =

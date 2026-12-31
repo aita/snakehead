@@ -70,18 +70,16 @@ Any got(Any o)
     SNK_DEF("got", 15, Any);
 
     static constinit const py::dyn::Site site_name_1{"__name__"};
-            SNK_ROOTS(o, (Any) object_dict_or_1, (Any) tmp_1, (Any) tmp_2, (Any) tmp_3,
-                    (Any) object_dict_or_2);
+            SNK_ROOTS(o, (Any) object_dict_or_1, (Any) tmp_2, (Any) object_dict_or_2);
     // L16: return getattr(o, "__dict__", None), getattr(o, "__class__", None).__name__, getattr(o,
     //         "__dict__", {})
     Any object_dict_or_1 = ::snk::_dyn_vars::object_dict_or(o, Any());
             SNK_KEEP(object_dict_or_1); SNK_CHECK_GC(16);
-    Any tmp_1 = py::dyn::type_of(o);  SNK_KEEP(tmp_1); SNK_CHECK(16);
+    Any tmp_1 = py::dyn::type_of(o);  SNK_CHECK(16);
     Any tmp_2 = py::dyn::getattr(site_name_1, tmp_1);  SNK_KEEP(tmp_2); SNK_CHECK(16);
-    Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of", {});
-            SNK_KEEP(tmp_3); SNK_DROP(tmp_1); SNK_CHECK_GC(16);
+    Any tmp_3 = py::dyn::empty_dict();  SNK_CHECK(16);
     Any object_dict_or_2 = ::snk::_dyn_vars::object_dict_or(o, tmp_3);
-            SNK_KEEP(object_dict_or_2); SNK_DROP(o, tmp_3); SNK_CHECK(16);
+            SNK_KEEP(object_dict_or_2); SNK_DROP(o); SNK_CHECK(16);
     return py::box(std::tuple<Any, Any, Any>{object_dict_or_1, tmp_2, object_dict_or_2});
 }
 
@@ -106,7 +104,7 @@ void snk_h_top()
     py::stack<Named> named_obj;  SNK_KEEP(named_obj);
     py::stack<Point> point_obj;  SNK_KEEP(point_obj);
     static constinit const py::dyn::Site site_name_1{"__name__"};
-    ::snk::_dyn_vars::snk_h_init();  SNK_GC();
+    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK_GC(3);
     dynamic_getattr_special::snk_u_Zudyncls_SlotsZd_ZuZuslots_Zu =
             py::stored_global<Any>(py::dyn::unbound());
     dynamic_getattr_special::v = py::stored_global<Any>(py::dyn::unbound());

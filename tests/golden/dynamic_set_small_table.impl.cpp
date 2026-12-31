@@ -184,7 +184,7 @@ void snk_h_top()
 
     dynamic_set_small_table::ACT = py::stored_global<list<fn<void()>>>(list<fn<void()>>());
             SNK_GC();
-    dynamic_set_small_table::LOG = py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
+    dynamic_set_small_table::LOG = py::stored_global<Any>(py::box(list<Any>::to_fill()));  SNK_GC();
 
     dynamic_set_small_table::main();  SNK_CHECK(50);
 }

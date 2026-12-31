@@ -1,0 +1,16 @@
+snakehead-interface 1
+module threads_iterators_shared (threads_iterators_shared.py)
+imports threading
+class Held: heap
+  field words: Iterator[str]
+  field pairs: Iterator[tuple[str, str]]
+  field numbered: Iterator[tuple[int, str]]
+  field lengths: Iterator[int]
+  field long: Iterator[str]
+  def __init__(words: list[str]) -> None: may raise RecursionError; may allocate; escapes words
+  def step(bad: list[str]) -> None: may raise ValueError, RuntimeError, KeyboardInterrupt, RecursionError; may allocate
+def walk(bad: list[str]) -> None: may raise ValueError, RuntimeError, KeyboardInterrupt, RecursionError; may allocate
+def main() -> None: may raise RecursionError, KeyboardInterrupt, RuntimeError, ValueError, OverflowError, UnicodeEncodeError; may allocate
+def $init() -> None: may raise KeyboardInterrupt, RecursionError, RuntimeError, ValueError, OverflowError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise KeyboardInterrupt, RecursionError, RuntimeError, ValueError, OverflowError, UnicodeEncodeError; may allocate
+cpp-interface 20eba984e77b69603ea4db720c2878bb

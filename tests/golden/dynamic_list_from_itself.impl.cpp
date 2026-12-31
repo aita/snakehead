@@ -74,7 +74,7 @@ list<Widget*> widgets(Int n)
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {
                     SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(16);
-            list<Int> comp;  SNK_KEEP(comp);
+            list<Int> comp = list<Int>::with_room(py::room_of(made));  SNK_KEEP(comp);
             for (Widget* w : made) {  SNK_KEEP(w); SNK_GC_POLL(17);
                 comp.append(w->number);
             }
@@ -108,24 +108,21 @@ list<Node*> nodes(Int n)
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
     py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_ROOTS(n, made, i_from_1, i_to_1, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-                    (list<Any>) comp, (Node*) x);
     {
         py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_KEEP(i_range_1); SNK_GC();
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {
-                    SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1); SNK_GC_POLL(34);
+                SNK_GC_WITH(n, made, i_range_1);
+        Int i_big_1;
+        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(n, made, i_range_1, i_big_1); SNK_POLL(34);
             // L35: made.append(Node(i, [x.name for x in made]))
-            list<Any> comp;  SNK_KEEP(comp);
-            for (Node* x : made) {  SNK_KEEP(x); SNK_GC_POLL(35);
+            list<Any> comp = list<Any>::with_room(py::room_of(made));
+            for (Node* x : made) {  SNK_GC_WITH(n, made, i_range_1, i_big_1, comp, x); SNK_POLL(35);
                 comp.append(py::box(x->name));  SNK_CHECK(35);
             }
-            made.append(py::init(py::make<Node>(), i_big_1, py::box(comp)));  SNK_DROP(comp);
+            made.append(py::init(py::make<Node>(), i_big_1, py::box(comp)));
         }
-                SNK_GC();
+                SNK_GC_WITH(n, made);
     }
-    made.append(py::init(py::make<Leaf>(), n, py::box(list<Any>())));  SNK_DROP(n); SNK_GC();
+    made.append(py::init(py::make<Leaf>(), n, py::box(list<Any>::to_fill())));  SNK_GC_WITH(made);
     return made;
 }
 
@@ -285,7 +282,7 @@ Any later(Int n)
             SNK_ROOTS(n, xs, (Int) _from_1, (Int) _to_1, (py::RangeLoop<true>) _range_1,
                     (Int) _big_1, (Any) tmp_1, (Any) value_1, (Any) tmp_3, (Any) tmp_5,
                     (Any) value_2, (Any) tmp_7);
-    xs = py::box(list<Any>());  SNK_KEEP(xs); SNK_GC();
+    xs = py::box(list<Any>::to_fill());  SNK_KEEP(xs); SNK_GC();
     // L75: for _ in range(n):
     //          xs.append(xs[-1] - 1 if xs else 0)
     Int _from_1 = Int(0);  SNK_KEEP(_from_1);
@@ -356,7 +353,7 @@ Any flags(Int n)
     Any xs = py::dyn::unbound();
             SNK_ROOTS(n, xs, (Int) _from_1, (Int) _to_1, (py::RangeLoop<true>) _range_1,
                     (Int) _big_1, (Any) tmp_1, (Any) tmp_5);
-    xs = py::box(list<Any>());  SNK_KEEP(xs); SNK_GC();
+    xs = py::box(list<Any>::to_fill());  SNK_KEEP(xs); SNK_GC();
     // L84: for _ in range(n):
     //          xs.append(not xs[-1] if xs else True)
     Int _from_1 = Int(0);  SNK_KEEP(_from_1);
@@ -411,28 +408,33 @@ Any flags(Int n)
     return xs;
 }
 
-// L90: def reached(n):
-Any reached(Int n)
+Any lambda_closure_0::operator()(Any _value)
 {
-    SNK_DEF("reached", 90, Any);
+    SNK_DEF("<lambda>", 93, Any);  SNK_ROOTS(_value, (Any) tmp_1);
 
-    static constinit const py::dyn::Site site_add_1{"add"};
-    static constinit const py::dyn::Site site_add_2{"add"};
-    static constinit const py::dyn::Site site_add_3{"add"};
-    static constinit const py::dyn::Site site_add_4{"add"};
-    Any seen = py::dyn::unbound();
-            SNK_ROOTS(n, seen, (Int) _from_1, (Int) _to_1, (py::RangeLoop<true>) _range_1,
-                    (Int) _big_1, (Any) tmp_1, (Any) value_1, (Any) tmp_3, (Any) tmp_5,
-                    (Any) value_2, (Any) tmp_7, (Any) tmp_9);
-    seen = py::dyn::empty_set();  SNK_KEEP(seen); SNK_CHECK_GC(91);
+    // L93: max
+    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "max", {_value});
+            SNK_KEEP(tmp_1); SNK_DROP(_value); SNK_CHECK_GC(93);
+    return tmp_1;
+}
+
+// L90: def reached(n):
+list<Int> reached(Int n)
+{
+    SNK_DEF("reached", 90, list<Int>);
+
+    py::set<Int> seen;
     // L92: for _ in range(n):
     //          seen.add(max(seen) + 2 if seen else 1)
-    Int _from_1 = Int(0);  SNK_KEEP(_from_1);
-    Int _to_1 = n;  SNK_KEEP(_to_1);
+    Int _from_1 = Int(0);
+    Int _to_1 = n;
     std::int64_t _a_1 = 0;
     std::int64_t _b_1 = 0;
     bool _cut_1 = false;
-    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);  SNK_KEEP(_from_1, _to_1);
+    py::range_bounds(_from_1, _to_1, 1, _a_1, _b_1, nullptr, &_cut_1);
+            SNK_ROOTS(n, seen, _from_1, _to_1, (py::RangeLoop<true>) _range_1, (Int) _big_1,
+                    (Any) value_1, (Any) tmp_1, (Any) tmp_2, (Any) value_2, (Any) tmp_5,
+                    (Any) tmp_6);
     if (_cut_1) {
         py::RangeLoop<true> _range_1 = py::RangeLoop<true>(_from_1, _to_1, 1);
                 SNK_KEEP(_range_1); SNK_GC();
@@ -440,19 +442,18 @@ Any reached(Int n)
         for (; _range_1.next(_big_1); ) {
                     SNK_KEEP(_big_1); SNK_KEEP_MOVED(_range_1); SNK_GC_POLL(92);
             // L93: seen.add(max(seen) + 2 if seen else 1)
-            Any tmp_1 = py::dyn::method_there(site_add_3, seen);  SNK_KEEP(tmp_1); SNK_CHECK(93);
-            bool tmp_2 = py::dyn::truth(seen);  SNK_CHECK(93);
             Any value_1;  SNK_KEEP(value_1);
-            if (tmp_2) {
-                Any tmp_3 = py::dyn::run(py::dyn::Op(49), "max", {seen});
-                        SNK_KEEP(tmp_3); SNK_CHECK(93);
-                Any tmp_4 = py::dyn::add(tmp_3, py::box(Int(2)));  SNK_DROP(tmp_3); SNK_CHECK(93);
-                value_1 = tmp_4;  SNK_KEEP(value_1);
+            if (py::len(seen) != 0) {
+                Any tmp_1 = py::dyn::boxed(seen);  SNK_KEEP(tmp_1); SNK_CHECK(93);
+                Any tmp_2 = py::dyn::run(py::dyn::Op(49), "max", {tmp_1});
+                        SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK(93);
+                Any tmp_3 = py::dyn::add(tmp_2, py::box(Int(2)));  SNK_DROP(tmp_2); SNK_CHECK(93);
+                value_1 = tmp_3;  SNK_KEEP(value_1);
             } else {
                 value_1 = py::box(Int(1));  SNK_KEEP(value_1);
             }
-            py::dyn::callmethod(site_add_4, tmp_1, {value_1});
-                    SNK_DROP(tmp_1, value_1); SNK_CHECK(93);
+            Int tmp_4 = py::unbox_int(value_1, nullptr);  SNK_DROP(value_1); SNK_CHECK(93);
+            seen.add(tmp_4);
         }
                 SNK_GC();
     } else {
@@ -460,28 +461,24 @@ Any reached(Int n)
             const std::int64_t _end_1 = py::range_block_end(_, _b_1, 1);
             for (; _ < _end_1; _++) {  SNK_GC();
                 // L93: seen.add(max(seen) + 2 if seen else 1)
-                Any tmp_5 = py::dyn::method_there(site_add_1, seen);
-                        SNK_KEEP(tmp_5); SNK_CHECK(93);
-                bool tmp_6 = py::dyn::truth(seen);  SNK_CHECK(93);
                 Any value_2;  SNK_KEEP(value_2);
-                if (tmp_6) {
-                    Any tmp_7 = py::dyn::run(py::dyn::Op(49), "max", {seen});
-                            SNK_KEEP(tmp_7); SNK_CHECK(93);
-                    Any tmp_8 = py::dyn::add(tmp_7, py::box(Int(2)));
-                            SNK_DROP(tmp_7); SNK_CHECK(93);
-                    value_2 = tmp_8;  SNK_KEEP(value_2);
+                if (py::len(seen) != 0) {
+                    Any tmp_5 = py::dyn::boxed(seen);  SNK_KEEP(tmp_5); SNK_CHECK(93);
+                    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "max", {tmp_5});
+                            SNK_KEEP(tmp_6); SNK_DROP(tmp_5); SNK_CHECK(93);
+                    Any tmp_7 = py::dyn::add(tmp_6, py::box(Int(2)));
+                            SNK_DROP(tmp_6); SNK_CHECK(93);
+                    value_2 = tmp_7;  SNK_KEEP(value_2);
                 } else {
                     value_2 = py::box(Int(1));  SNK_KEEP(value_2);
                 }
-                py::dyn::callmethod(site_add_2, tmp_5, {value_2});
-                        SNK_DROP(tmp_5, value_2); SNK_CHECK(93);
+                Int tmp_8 = py::unbox_int(value_2, nullptr);  SNK_DROP(value_2); SNK_CHECK(93);
+                seen.add(tmp_8);
             }
         }
     }
-    // L94: return sorted(seen)
-    Any tmp_9 = py::dyn::run(py::dyn::Op(49), "sorted", {seen});
-            SNK_KEEP(tmp_9); SNK_DROP(n, seen); SNK_CHECK_GC(94);
-    return tmp_9;
+            SNK_DROP(n);
+    return seen.sorted();
 }
 
 // L97: def texts(n):
@@ -526,7 +523,7 @@ void snk_h_top()
             (Any) held105_3, (list<Node*>) nodes_1, (Node*) x_item_1, (Node*) x_1, (Node*) x_3,
             (Counter*) counter_1, (list<Int>) snk_u_2, (list<Int>) ints_1,
             (list<std::variant<double, Int>>) numbers_1, (Any) held112, (Any) held112_2,
-            (Any) held112_3, (list<str>) held112_4);
+            (list<Int>) held112_3, (list<str>) held112_4);
 
     // L104: for w in widgets(4):
     //           print(w.number, w.before, [p.number for p in w.parts])
@@ -543,7 +540,7 @@ void snk_h_top()
         Int held105 = w_1->number;  SNK_KEEP(held105);
         Widget* w_2 = dynamic_list_from_itself::w;
         list<Int> held105_2 = w_2->before;  SNK_KEEP(held105_2);
-        list<Any> comp;  SNK_KEEP(comp);
+        list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
         Widget* w_3 = dynamic_list_from_itself::w;  SNK_KEEP(w_3);
         {
             auto&& held = w_3->parts;  SNK_KEEP(held);
@@ -595,7 +592,8 @@ void snk_h_top()
     // L112: print(later(3), flags(3), reached(3), texts(3))
     Any held112 = dynamic_list_from_itself::later(3);  SNK_KEEP(held112); SNK_CHECK(112);
     Any held112_2 = dynamic_list_from_itself::flags(3);  SNK_KEEP(held112_2); SNK_CHECK(112);
-    Any held112_3 = dynamic_list_from_itself::reached(3);  SNK_KEEP(held112_3); SNK_CHECK(112);
+    list<Int> held112_3 = dynamic_list_from_itself::reached(3);
+            SNK_KEEP(held112_3); SNK_CHECK(112);
     list<str> held112_4 = dynamic_list_from_itself::texts(3);  SNK_KEEP(held112_4); SNK_CHECK(112);
     py::print_in_turn(held112, held112_2, held112_3, held112_4);
             SNK_DROP(held112_2, held112_3, held112_4, held112); SNK_CHECK_GC(112);
@@ -671,6 +669,9 @@ void Counter::trace_fields(py::Tracer& t) const
 }
 
 SNK_CLASS_TABLES(Counter, "Counter", "__main__");
+
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
+
 // the names of class Widget for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Widget_fields_[] = {
     {"number", [](Object* o) -> Any { return py::box(static_cast<Widget*>(o)->number); },

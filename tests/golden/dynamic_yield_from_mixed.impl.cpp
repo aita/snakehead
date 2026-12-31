@@ -75,7 +75,6 @@ bool gen::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        x = py::dyn::unbound();
         // L7: try:
     case 1:;
         if (py::region_step(this, tstate_1, hexc_1, [&] { return body_1(out); })) {
@@ -426,7 +425,7 @@ SNK_CLASS_TABLES(W, "W", "__main__");
 
 void gen::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, Any, Any>::trace_fields(t);
+    Generator<Any, Any, py::NoneType>::trace_fields(t);
     py::trace(t, this->x);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tstate_1);

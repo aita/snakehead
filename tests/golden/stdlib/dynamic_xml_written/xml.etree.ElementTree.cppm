@@ -66,14 +66,14 @@ namespace snk::xml::etree::ElementTree {
 
 namespace py = snakehead;
 using py::Any, py::BaseException, py::Exception, py::Generator, py::Int, py::Iterator, py::Object,
-        py::dict, py::fn, py::list, py::str, py::tuple_of;
+        py::Optional, py::dict, py::fn, py::list, py::str, py::tuple_of;
 
 }  // namespace snk::xml::etree::ElementTree
 
 export namespace snk::xml::etree::ElementTree {
 
-struct Element;
 struct XMLPullParser;
+struct Element;
 struct C14NWriterTarget;
 Any iselement(Any element);
 
@@ -97,10 +97,6 @@ namespace snk::xml::etree::ElementTree {
 
 Any _encoding_of(Any file);
 Any _namespaces(Any elem, Any default_namespace);
-void _snk_write(list<str> out_, Any elem, Any qnames, Any namespaces, Any short_empty_elements);
-void _snk_write_plain(list<str> out_, Element* elem, Any qnames, Any namespaces,
-        Any short_empty_elements);
-Any _snk_elements(Any root);
 void _serialize_xml(Any write, Any elem, Any qnames, Any namespaces, Any short_empty_elements,
         dict<str, Any> _dyn_kwargs);
 void _serialize_text(Any write, Any elem);
@@ -153,13 +149,21 @@ struct Element : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any tag{};
-    Any attrib{};
+    Any _snk_attrib{};
     Any text{};
     Any tail{};
-    Any _snk_children{};
+    Optional<list<Any>> _snk_children{};
     Any dyn_attrs_{};
 
     void init_(Any tag, Any attrib, dict<str, Any> _dyn_extra);
+
+    SNK_SMALL list<Any> _snk_list();
+
+    SNK_SMALL Int _snk_count();
+
+    SNK_SMALL Any attrib();
+
+    void snk_h_set_attrib(Any value);
 
     SNK_SMALL str repr_();
 
@@ -208,7 +212,7 @@ struct Element : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L516: class QName:
+// L562: class QName:
 // Qualified name wrapper.
 //
 // This class can be used to wrap a QName attribute value in order to get
@@ -226,31 +230,31 @@ struct QName : Object {
     Any text{};
     Any dyn_attrs_{};
 
-    // L530: def __init__(self, text_or_uri, tag=None):
+    // L576: def __init__(self, text_or_uri, tag=None):
     SNK_SMALL void init_(Any text_or_uri, Any tag = Any());
 
-    // L534: def __str__(self):
+    // L580: def __str__(self):
     SNK_SMALL str str_();
 
-    // L536: def __repr__(self):
+    // L582: def __repr__(self):
     SNK_SMALL str repr_();
 
-    // L538: def __hash__(self):
+    // L584: def __hash__(self):
     SNK_SMALL Int hash_();
 
-    // L540: def __le__(self, other):
+    // L586: def __le__(self, other):
     SNK_SMALL bool snk_u_ZuZule_Zu(Any other);
 
-    // L544: def __lt__(self, other):
+    // L590: def __lt__(self, other):
     SNK_SMALL bool snk_u_ZuZult_Zu(Any other);
 
-    // L548: def __ge__(self, other):
+    // L594: def __ge__(self, other):
     SNK_SMALL bool snk_u_ZuZuge_Zu(Any other);
 
-    // L552: def __gt__(self, other):
+    // L598: def __gt__(self, other):
     SNK_SMALL bool snk_u_ZuZugt_Zu(Any other);
 
-    // L556: def __eq__(self, other):
+    // L602: def __eq__(self, other):
     SNK_SMALL bool eq_(Any other);
 
     void trace_fields(py::Tracer& t) const;
@@ -258,7 +262,7 @@ struct QName : Object {
 inline std::uint64_t hash_key(QName* o) { return py::hash_key(o->hash_()); }
 inline bool key_equal(QName* a, QName* b) { return py::py_eq(a, b); }
 
-// L571: class ElementTree:
+// L617: class ElementTree:
 // An XML element hierarchy.
 //
 // This class also provides support for serialization to and from
@@ -300,7 +304,120 @@ struct ElementTree : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L1312: class XMLPullParser:
+}  // namespace snk::xml::etree::ElementTree
+
+namespace snk::xml::etree::ElementTree {
+
+// L845: class _SnkNames:
+// The namespaces used in a tree.
+struct SnkNames_ : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any default_namespace{};
+    Any qnames{};
+    Any namespaces{};
+    Any last{};
+    Any dyn_attrs_{};
+
+    void init_(Any default_namespace);
+
+    void add_qname(Any qname);
+
+    void add_tag(Any tag);
+
+    void add_items(Any items);
+
+    SNK_SMALL void add_text(Any text);
+
+    void add_any(Any elem);
+
+    void add_plain(Element* elem);
+
+    void add_tree(Element* root);
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L973: class _SnkTag:
+// What an element of a tag begins and ends with
+struct SnkTag_ : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    str start{};
+    str whole{};
+    str end{};
+    Any dyn_attrs_{};
+
+    // L976: def __init__(self, name: str) -> None:
+    SNK_SMALL void init_(str name);
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+struct SnkWriter_;
+
+// L999: lambda text:
+struct lambda_closure_6 {
+    Any out_;
+    Any operator()(Any text);
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L1013: lambda x:
+struct lambda_closure_7 {
+    Any operator()(Any x);
+    void trace_fields(py::Tracer&) const;
+};
+
+// L1013: lambda x:
+struct lambda_closure_8 {
+    Any operator()(Any x);
+    void trace_fields(py::Tracer&) const;
+};
+
+// L982: class _SnkWriter:
+// _serialize_xml() into the list that ElementTree.write() joins
+struct SnkWriter_ : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    list<str> out_ = py::unfilled<list<str>>();
+    Any qnames{};
+    Any short_empty_elements{};
+    bool short_{};
+    Any tags{};
+    Any last{};
+    py::member<SnkTag_> last_tag{};
+    Any dyn_attrs_{};
+
+    // L985: def __init__(self, qnames: Any, short_empty_elements: Any) -> None:
+    SNK_SMALL void init_(Any qnames, Any short_empty_elements);
+
+    // L994: def write(self, elem: Any, namespaces: Any) -> None:
+    void write(Any elem, Any namespaces);
+
+    // L1002: def write_text(self, text: Any) -> None:
+    void write_text(Any text);
+
+    // L1011: def write_namespaces(self, namespaces: Any) -> None:
+    void write_namespaces(Any namespaces);
+
+    // L1018: def write_items(self, items: Any) -> None:
+    void write_items(Any items);
+
+    // L1034: def find_tag(self, tag: Any) -> _SnkTag:
+    SnkTag_* find_tag(Any tag);
+
+    // L1043: def write_plain(self, elem: Element, namespaces: Any) -> None:
+    void write_plain(Element* elem, Any namespaces);
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+}  // namespace snk::xml::etree::ElementTree
+
+export namespace snk::xml::etree::ElementTree {
+
+// L1454: class XMLPullParser:
 struct XMLPullParser : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -323,7 +440,7 @@ struct XMLPullParser : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L1431: class TreeBuilder:
+// L1573: class TreeBuilder:
 // Generic element structure builder.
 //
 // This builder converts a sequence of start, data, and end method
@@ -345,8 +462,8 @@ struct XMLPullParser : Object {
 struct TreeBuilder : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any _snk_data{};
-    Any _snk_elem{};
+    list<Any> _snk_data = py::unfilled<list<Any>>();
+    list<Any> _snk_elem = py::unfilled<list<Any>>();
     Any _snk_last{};
     Any _snk_root{};
     Any _snk_tail{};
@@ -357,51 +474,51 @@ struct TreeBuilder : Object {
     Any _snk_factory{};
     Any dyn_attrs_{};
 
-    // L1451: def __init__(self, element_factory=None, *, comment_factory=None, pi_factory=None,
+    // L1593: def __init__(self, element_factory=None, *, comment_factory=None, pi_factory=None,
     //         insert_comments=False, insert_pis=False):
     void init_(Any element_factory = Any(), Any comment_factory = Any(), Any pi_factory = Any(),
             Any insert_comments = py::box(false), Any insert_pis = py::box(false));
 
-    // L1471: def close(self):
+    // L1613: def close(self):
     // Flush builder buffers and return toplevel document Element.
     SNK_SMALL Any close();
 
-    // L1477: def _snk_flush(self):
+    // L1619: def _snk_flush(self):
     void _snk_flush();
 
-    // L1489: def data(self, data):
+    // L1632: def data(self, data):
     // Add text to current element.
     SNK_SMALL void data(Any data);
 
-    // L1493: def start(self, tag, attrs):
+    // L1636: def start(self, tag, attrs):
     Any start(Any tag, Any attrs);
 
-    // L1510: def end(self, tag):
+    // L1653: def end(self, tag):
     // Close and return current Element.
     //
     // *tag* is the element name.
     Any end(Any tag);
 
-    // L1524: def comment(self, text):
+    // L1667: def comment(self, text):
     // Create a comment using the comment_factory.
     //
     // *text* is the text of the comment.
     SNK_SMALL Any comment(Any text);
 
-    // L1532: def pi(self, target, text=None):
+    // L1675: def pi(self, target, text=None):
     // Create a processing instruction using the pi_factory.
     //
     // *target* is the target name of the processing instruction.
     // *text* is the data of the processing instruction, or ''.
     SNK_SMALL Any pi(Any target, Any text = Any());
 
-    // L1541: def _snk_handle_single(self, factory, insert, *args):
+    // L1684: def _snk_handle_single(self, factory, insert, *args):
     Any _snk_handle_single(Any factory, Any insert, tuple_of<Any> _dyn_args);
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L1553: class XMLParser:
+// L1696: class XMLParser:
 // Element structure builder for XML source data based on the expat parser.
 //
 // *target* is an optional target object which defaults to an instance of the
@@ -411,6 +528,7 @@ struct TreeBuilder : Object {
 struct XMLParser : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
+    Any _snk_own{};
     Any target{};
     Any entity{};
     Any version{};
@@ -427,29 +545,32 @@ struct XMLParser : Object {
     Any _snk_events{};
     Any dyn_attrs_{};
 
-    // L1563: def __init__(self, *, target=None, encoding=None):
+    // L1706: def __init__(self, *, target=None, encoding=None):
     void init_(Any target = Any(), Any encoding = Any());
 
-    // L1582: def _setevents(self, events_queue, events_to_report):
+    // L1726: def _setevents(self, events_queue, events_to_report):
     void _setevents(Any events_queue, Any events_to_report);
 
-    // L1590: def _snk_raiseerror(self, value):
+    // L1734: def _snk_raiseerror(self, value):
     void _snk_raiseerror(Any value);
 
-    // L1598: def _snk_run(self):
-    void _snk_run();
+    // L1742: def _snk_build(self):
+    void _snk_build();
 
-    // L1637: def _snk_other(self, kind, scanner):
+    // L1788: def _snk_run(self):
+    Any _snk_run();
+
+    // L1829: def _snk_other(self, kind, scanner):
     void _snk_other(Any kind, Any scanner);
 
-    // L1678: def feed(self, data):
+    // L1870: def feed(self, data):
     // Feed encoded data to parser.
     void feed(Any data);
 
-    // L1691: def close(self):
+    // L1883: def close(self):
     Any close();
 
-    // L1702: def flush(self):
+    // L1894: def flush(self):
     SNK_SMALL void flush();
 
     void trace_fields(py::Tracer& t) const;
@@ -457,19 +578,19 @@ struct XMLParser : Object {
 
 struct C14NWriterTarget;
 
-// L1924: lambda n:
+// L2116: lambda n:
+struct lambda_closure_9 {
+    Any operator()(Any n);
+    void trace_fields(py::Tracer&) const;
+};
+
+// L2116: lambda n:
 struct lambda_closure_10 {
     Any operator()(Any n);
     void trace_fields(py::Tracer&) const;
 };
 
-// L1924: lambda n:
-struct lambda_closure_11 {
-    Any operator()(Any n);
-    void trace_fields(py::Tracer&) const;
-};
-
-// L1743: class C14NWriterTarget:
+// L1935: class C14NWriterTarget:
 // Canonicalization writer target for the XMLParser.
 //
 // Serialises parse events to XML C14N 2.0.
@@ -548,7 +669,9 @@ inline Any snk_u_ZuZuall_Zu{};
 inline bool snk_h_set_ZuZuall_Zu{};
 inline Any VERSION{};
 inline Any snk_u_Zudyndef_ElementZd_ZuZuinit_ZuZd_attrib{};
+inline bool snk_h_set_Zudyndef_ElementZd_ZuZuinit_ZuZd_attrib{};
 inline Any snk_u_Zudyndef_SubElementZd_attrib{};
+inline bool snk_h_set_Zudyndef_SubElementZd_attrib{};
 inline Any PI{};
 inline Any CDATA_CONTENT_ELEMENTS_{};
 inline Any HTML_EMPTY{};
@@ -557,46 +680,44 @@ inline bool snk_h_set_Zuserialize{};
 inline Any _namespace_map{};
 inline bool snk_h_set_Zunamespace_map{};
 inline Any snk_u_Zudyndef_C14NWriterTargetZd_Zuiter_namespacesZd_Zureversed{};
+inline bool snk_h_set_Zudyndef_C14NWriterTargetZd_Zuiter_namespacesZd_Zureversed{};
 
-// L403: def iter(self, tag=None):
+// L439: def iter(self, tag=None):
+// Create tree iterator.
+//
+// The iterator loops over the element and all subelements in document
+// order, returning all elements with a matching tag.
+//
+// If the tree structure is modified during iteration, new or removed
+// elements may or may not be included.  To get a stable set, use the
+// list() function on the iterator, and loop over the resulting list.
+//
+// *tag* is what tags to look for (default is to return all elements)
+//
+// Return an iterator containing all the matching elements.
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Element_iter final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
-    static inline constinit const py::dyn::Site site_pop_1{"pop"};
-    static inline constinit const py::dyn::Site site_pop_2{"pop"};
-    static inline constinit const py::dyn::Site site_tag_1{"tag"};
-    static inline constinit const py::dyn::Site site_snk_children_1{"_snk_children"};
-    static inline constinit const py::dyn::Site site_append_1{"append"};
-    static inline constinit const py::dyn::Site site_snk_children_2{"_snk_children"};
-    static inline constinit const py::dyn::Site site_append_2{"append"};
-    static inline constinit const py::dyn::Site site_append_3{"append"};
     Element* self = nullptr;
     Any tag;
-    Any lists;
-    Any places;
-    Any children;
-    Any i;
-    Any e;
+    Optional<list<Any>> first;
+    list<Any> children;
+    Int i;
+    list<list<Any>> lists;
+    list<Int> places;
+    Element* e = nullptr;
+    Optional<list<Any>> below;
     bool tmp_1;
     bool or_1;
     bool tmp_2;
-    bool tmp_3;
-    Any tmp_4;
-    Any tmp_5;
-    Int tmp_6;
-    bool tmp_7;
-    Any tmp_8;
-    Any tmp_9;
+    Int tmp_3;
+    Any item_1;
+    Element* tmp_4 = nullptr;
     bool or_2;
-    Any tmp_10;
-    bool tmp_11;
-    Any tmp_12;
-    bool tmp_13;
-    Any tmp_14;
-    Any tmp_15;
+    bool tmp_5;
 
     Element_iter(Element* self, Any tag = Any());
 
@@ -613,7 +734,7 @@ struct Element_iter final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L440: def itertext(self):
+// L484: def itertext(self):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct Element_itertext final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -627,7 +748,7 @@ struct Element_itertext final : Generator<Any, Any, Any> {
     Any tag;
     Any t;
     Any e;
-    Any _dyn_e_453_8;
+    Any _dyn_e_497_8;
     Any snk_h_from_it;
     bool tmp_1;
     Iterator<Any>* tmp_2 = nullptr;
@@ -643,7 +764,7 @@ struct Element_itertext final : Generator<Any, Any, Any> {
 
     explicit Element_itertext(Element* self);
 
-    // L453: for: the body, to its next yield (false when it ends)
+    // L497: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -662,7 +783,7 @@ struct Element_itertext final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L1350: def read_events(self):
+// L1492: def read_events(self):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct XMLPullParser_read_events final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -694,7 +815,7 @@ struct XMLPullParser_read_events final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L1805: def _iter_namespaces(self, ns_stack, _reversed=reversed):
+// L1997: def _iter_namespaces(self, ns_stack, _reversed=reversed):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct C14NWriterTarget_Zuiter_namespaces final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -706,7 +827,7 @@ struct C14NWriterTarget_Zuiter_namespaces final : Generator<Any, Any, Any> {
     Any ns_stack;
     Any _reversed;
     Any namespaces;
-    Any _dyn_namespaces_1806_8;
+    Any _dyn_namespaces_1998_8;
     Any snk_h_from_it;
     bool tmp_1;
     Any tmp_2;
@@ -722,7 +843,7 @@ struct C14NWriterTarget_Zuiter_namespaces final : Generator<Any, Any, Any> {
     C14NWriterTarget_Zuiter_namespaces(C14NWriterTarget* self, Any ns_stack,
             Any _reversed = Any::of_type(&py::dyn::omitted));
 
-    // L1806: for: the body, to its next yield (false when it ends)
+    // L1998: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).
@@ -759,157 +880,109 @@ Any _is_tag(Any path);
 
 export namespace snk::xml::etree::ElementTree {
 
-// L460: def SubElement(parent, tag, attrib={}, **extra):
+// L504: def SubElement(parent, tag, attrib={}, **extra):
 Any SubElement(Any parent, Any tag, Any attrib, dict<str, Any> _dyn_extra);
 
-// L483: def Comment(text=None):
+// L529: def Comment(text=None):
 Any Comment(Any text = Any());
 
-// L497: def ProcessingInstruction(target, text=None):
+// L543: def ProcessingInstruction(target, text=None):
 Any ProcessingInstruction(Any target, Any text = Any());
 
 }  // namespace snk::xml::etree::ElementTree
 
 namespace snk::xml::etree::ElementTree {
 
-// L564: def _encoding_of(file):
+// L610: def _encoding_of(file):
 Any _encoding_of(Any file);
 
-// L809: def add_qname(qname):
-struct add_qname_closure_1 {
-    py::Cell<Any>* namespaces;
-    py::Cell<Any>* qnames;
-    Any default_namespace;
-    void operator()(Any qname);
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L798: def _namespaces(elem, default_namespace=None):
+// L958: def _namespaces(elem, default_namespace=None):
 Any _namespaces(Any elem, Any default_namespace = Any());
 
-// L861: def _snk_plain(s: str, attribute: bool, /) -> bool:
+// L970: def _snk_plain(s: str, attribute: bool, /) -> bool:
 SNK_SMALL bool _snk_plain(str s, bool attribute);
 
-// L864: def _snk_text(text: Any) -> str:
-str _snk_text(Any text);
+// L1111: lambda x:
+struct lambda_closure_1 {
+    Any operator()(Any x);
 
-// L877: lambda text:
-struct lambda_closure_2 {
-    list<str> out_;
-    Any operator()(Any text);
-
-    void trace_fields(py::Tracer& t) const;
+    void trace_fields(py::Tracer&) const;
 };
 
-// L874: def _snk_write(out: list[str], elem: Any, qnames: Any, namespaces: Any,
-//         short_empty_elements: Any) -> None:
-// _serialize_xml() into the list that ElementTree.write() joins
-void _snk_write(list<str> out_, Any elem, Any qnames, Any namespaces, Any short_empty_elements);
+// L1111: lambda x:
+struct lambda_closure_2 {
+    Any operator()(Any x);
 
-// L902: lambda x:
+    void trace_fields(py::Tracer&) const;
+};
+
+// L1089: def _serialize_xml(write, elem, qnames, namespaces, short_empty_elements, **kwargs):
+void _serialize_xml(Any write, Any elem, Any qnames, Any namespaces, Any short_empty_elements,
+        dict<str, Any> _dyn_kwargs);
+
+// L1166: lambda x:
 struct lambda_closure_3 {
     Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L902: lambda x:
+// L1166: lambda x:
 struct lambda_closure_4 {
     Any operator()(Any x);
 
     void trace_fields(py::Tracer&) const;
 };
 
-// L882: def _snk_write_plain(out: list[str], elem: Element, qnames: Any, namespaces: Any,
-//         short_empty_elements: Any) -> None:
-void _snk_write_plain(list<str> out_, Element* elem, Any qnames, Any namespaces,
-        Any short_empty_elements);
-
-// L928: def _snk_elements(root: Any) -> Any:
-Any _snk_elements(Any root);
-
-// L969: lambda x:
-struct lambda_closure_5 {
-    Any operator()(Any x);
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L969: lambda x:
-struct lambda_closure_6 {
-    Any operator()(Any x);
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L947: def _serialize_xml(write, elem, qnames, namespaces, short_empty_elements, **kwargs):
-void _serialize_xml(Any write, Any elem, Any qnames, Any namespaces, Any short_empty_elements,
-        dict<str, Any> _dyn_kwargs);
-
-// L1024: lambda x:
-struct lambda_closure_7 {
-    Any operator()(Any x);
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L1024: lambda x:
-struct lambda_closure_8 {
-    Any operator()(Any x);
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L1004: def _serialize_html(write, elem, qnames, namespaces, **kwargs):
+// L1146: def _serialize_html(write, elem, qnames, namespaces, **kwargs):
 void _serialize_html(Any write, Any elem, Any qnames, Any namespaces, dict<str, Any> _dyn_kwargs);
 
-// L1054: def _serialize_text(write, elem):
+// L1196: def _serialize_text(write, elem):
 void _serialize_text(Any write, Any elem);
 
 }  // namespace snk::xml::etree::ElementTree
 
 export namespace snk::xml::etree::ElementTree {
 
-// L1069: def register_namespace(prefix, uri):
+// L1211: def register_namespace(prefix, uri):
 void register_namespace(Any prefix, Any uri);
 
 }  // namespace snk::xml::etree::ElementTree
 
 namespace snk::xml::etree::ElementTree {
 
-// L1101: def _raise_serialization_error(text):
+// L1243: def _raise_serialization_error(text):
 void _raise_serialization_error(Any text);
 
-// L1106: def _escape_cdata(text):
+// L1248: def _escape_cdata(text):
 Any _escape_cdata(Any text);
 
-// L1122: def _escape_attrib(text):
+// L1264: def _escape_attrib(text):
 Any _escape_attrib(Any text);
 
-// L1150: def _escape_attrib_html(text):
+// L1292: def _escape_attrib_html(text):
 Any _escape_attrib_html(Any text);
 
 }  // namespace snk::xml::etree::ElementTree
 
 export namespace snk::xml::etree::ElementTree {
 
-// L1165: def tostring(element, encoding=None, method=None, *, xml_declaration=None,
+// L1307: def tostring(element, encoding=None, method=None, *, xml_declaration=None,
 //         default_namespace=None, short_empty_elements=True):
 Any tostring(Any element, Any encoding = Any(), Any method = Any(), Any xml_declaration = Any(),
         Any default_namespace = Any(), Any short_empty_elements = py::box(true));
 
-// L1189: def tostringlist(element, encoding=None, method=None, *, xml_declaration=None,
+// L1331: def tostringlist(element, encoding=None, method=None, *, xml_declaration=None,
 //         default_namespace=None, short_empty_elements=True):
 SNK_SMALL Any tostringlist(Any element, Any encoding = Any(), Any method = Any(),
         Any xml_declaration = Any(), Any default_namespace = Any(),
         Any short_empty_elements = py::box(true));
 
-// L1196: def dump(elem):
+// L1338: def dump(elem):
 void dump(Any elem);
 
-// L1240: def _indent_children(elem, level):
-struct _indent_children_closure_9 {
+// L1382: def _indent_children(elem, level):
+struct _indent_children_closure_5 {
     py::Cell<Any>* indentations;
     Any space;
     py::Cell<fn<void(Any, Any)>>* _indent_children;
@@ -918,16 +991,16 @@ struct _indent_children_closure_9 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L1215: def indent(tree, space=" ", level=0):
+// L1357: def indent(tree, space=" ", level=0):
 void indent(Any tree, Any space = py::box(str("  ")), Any level = py::box(Int(0)));
 
-// L1269: def parse(source, parser=None):
+// L1411: def parse(source, parser=None):
 SNK_SMALL Any parse(Any source, Any parser = Any());
 
-// L1283: def iterparse(source, events=None, parser=None) -> Any:
+// L1425: def iterparse(source, events=None, parser=None) -> Any:
 Any iterparse(Any source, Any events = Any(), Any parser = Any());
 
-// L1370: def XML(text, parser=None):
+// L1512: def XML(text, parser=None):
 // Parse XML document from string constant.
 //
 // This function can be used to embed "XML Literals" in Python code.
@@ -936,39 +1009,39 @@ Any iterparse(Any source, Any events = Any(), Any parser = Any());
 // optional parser instance, defaulting to the standard XMLParser.
 //
 // Returns an Element instance.
-Any XML(Any text, Any parser = Any());
+SNK_SMALL Any XML(Any text, Any parser = Any());
 
-// L1387: def XMLID(text, parser=None):
+// L1529: def XMLID(text, parser=None):
 Any XMLID(Any text, Any parser = Any());
 
-// L1408: def fromstring(text, parser=None):
+// L1550: def fromstring(text, parser=None):
 // Parse XML document from string constant.  The same as XML().
-SNK_SMALL Any fromstring(Any text, Any parser = Any());
+Any fromstring(Any text, Any parser = Any());
 
-// L1413: def fromstringlist(sequence, parser=None):
+// L1555: def fromstringlist(sequence, parser=None):
 Any fromstringlist(Any sequence, Any parser = Any());
 
-// L1708: def canonicalize(xml_data=None, *, out=None, from_file=None, **options):
+// L1900: def canonicalize(xml_data=None, *, out=None, from_file=None, **options):
 Any canonicalize(Any xml_data, Any out_, Any from_file, dict<str, Any> _dyn_options);
 
 }  // namespace snk::xml::etree::ElementTree
 
 namespace snk::xml::etree::ElementTree {
 
-// L1739: def _looks_like_prefix_name(text):
+// L1931: def _looks_like_prefix_name(text):
 SNK_SMALL Any _looks_like_prefix_name(Any text);
 
-// L2004: def _escape_cdata_c14n(text):
+// L2196: def _escape_cdata_c14n(text):
 Any _escape_cdata_c14n(Any text);
 
-// L2023: def _escape_attrib_c14n(text):
+// L2215: def _escape_attrib_c14n(text):
 Any _escape_attrib_c14n(Any text);
 
 }  // namespace snk::xml::etree::ElementTree
 
 export namespace snk::xml::etree::ElementTree {
 
-// L1805: reversed
+// L1997: reversed
 struct lambda_closure_0 {
     Any operator()(Any _value);
 

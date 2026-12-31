@@ -4,26 +4,26 @@ imports operator_ _dyn_operator
 class Seen: heap
   field log: Any
   def __init__() -> None: may raise RecursionError; may allocate
-  def __getitem__(at: int) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes at
+  def __getitem__(at: int) -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes at
   def __setitem__(at: str, v: int) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
 class ByInt: heap
-  def __getitem__(at: int) -> Any: may raise IndexError, RecursionError; may allocate
+  def __getitem__(at: int) -> int: may raise IndexError, RecursionError; may allocate
 class ByStr: heap
-  def __getitem__(at: str) -> Any: may raise KeyError, RecursionError; may allocate; escapes at
+  def __getitem__(at: str) -> float: may raise KeyError, RecursionError; may allocate; escapes at
 class ByBoth: heap
-  def __getitem__(at: tuple[int, int]) -> Any: may raise RecursionError; may allocate
-  def $ov240___getitem__(at: int) -> Any: may raise ValueError, RecursionError; may allocate
-  def __setitem__(at: Any, v: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, at, v
+  def __getitem__(at: tuple[int, int]) -> int: may raise RecursionError; may allocate
+  def $ov240___getitem__(at: int) -> str: may raise ValueError, RecursionError; may allocate
+  def __setitem__(at: Any, v: bytes | float | str) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, at, v
 class Kept(ByBoth): heap
 class Asked: heap
-  def __getitem__(at: int) -> Any: may raise IndexError, RecursionError; may allocate
+  def __getitem__(at: int) -> int: may raise IndexError, RecursionError; may allocate
 class Spread: heap
   def __getitem__(at: Any) -> int: may raise IndexError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes at
 class Unpacked: heap
-  def __getitem__(at: int) -> Any: may raise IndexError, RecursionError; may allocate
+  def __getitem__(at: int) -> int: may raise IndexError, RecursionError; may allocate
 class Hidden: heap
   field v: float
-  def __getitem__(at: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes at
+  def __getitem__(at: tuple[int, str]) -> str: may raise ValueError, RecursionError; may allocate
   def __setitem__(at: str, v: float) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, at, v
 class Keyed: heap
   def keys() -> list[str]: may raise RecursionError; may allocate
@@ -35,14 +35,14 @@ class Library: heap
   def __getitem__(at: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes at
   def __setitem__(at: Any, v: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes self, at
 class Added: heap
-  field held: Any
-  def __init__() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-  def __getitem__(at: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes at
-  def __setitem__(at: Any, v: float | int) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes at, v
-def anything[T](x: T) -> Any: may raise RecursionError; may allocate; escapes x
-def index_any(box: Hidden, k: tuple[int, str]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes box, k
-def store_any(box: Hidden, k: str, v: float) -> None: may raise RecursionError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate; escapes box, k, v
+  field held: dict[int | str, float | int]
+  def __init__() -> None: may raise RecursionError; may allocate
+  def __getitem__(at: int | str) -> float | int: may raise RecursionError; noalloc; escapes at
+  def __setitem__(at: int | str, v: float | int) -> None: may raise RecursionError; may allocate; escapes at, v
+def anything(x: int | str) -> float | int | str | None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x
+def index_any(box: Hidden, k: tuple[int, str]) -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes box, k
+def store_any(box: Hidden, k: str, v: float) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes box, k, v
 def takes(a: Any, b: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes a, b
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, UnicodeEncodeError; may allocate
-cpp-interface da8a49a9f9a08a4b837e880f6779739a
+cpp-interface 71fe9cf09e59c19fb21f379f3b11504c

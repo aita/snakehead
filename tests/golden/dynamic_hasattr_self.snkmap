@@ -6,60 +6,60 @@ file dynamic_hasattr_self.cppm dynamic_hasattr_self.py
 69 34 class Answers(object):
 87 48 class Shared(object):
 file dynamic_hasattr_self.impl.cpp dynamic_hasattr_self.py
-27 7 def __init__(self, go):
-31 8 if go:
-32 9 self.value = 1
-f 28 35 7 __init__
-38 11 def has(self):
-43 12 return hasattr(self, "value")
-f 39 46 11 has
-49 14 def fill(self):
-60 15 if not hasattr(self, "value"):
-64 16 self.value = 0
-66 17 self.value += 1
-73 18 return self.value
-f 50 75 14 fill
-78 26 def __init__(self):
-81 30 def other(self):
-86 31 return hasattr(self, "value")
-f 82 89 30 other
-92 35 def __init__(self, go):
-96 36 if go:
-97 37 self.value = 1
-f 93 100 35 __init__
-103 39 def __getattr__(self, name):
-109 40 if name == "value":
-111 41 return 7
-114 42 raise AttributeError(name)
-f 104 115 39 __getattr__
-118 44 def has(self):
-123 45 return hasattr(self, "value"), hasattr(self, "nothing")
-f 119 128 44 has
-131 51 def __init__(self, go):
-135 52 if go:
-136 53 self.size = 4
-f 132 139 51 __init__
-142 55 def has(self):
-149 56 return hasattr(self, "size"), self.size
-f 143 153 55 has
-156 0 
-185 22 value = 9
-187 49 size = 3
-191 59 a, b = Lazy(True), Lazy(False)
-197 60 print(a.has(), b.has(), a.fill(), b.fill(), b.fill(), b.has())
-224 61 print(Below(False).has(), Below(False).fill(), Late().has(), Late().other, Late().fill())
-243 62 print(Answers(True).has(), Answers(False).has(), Shared(True).has(), Shared(False).has())
-269 63 c = Lazy(False)
-271 64 setattr(c, "val" + "ue", 5)
-278 65 print(c.has(), c.fill())
-f 157 287 1 <module>
-291 0 
-g 366
-g 370
-g 373
-g 403
-g 421
-g 425
-g 428
-g 445
-g 449
+28 7 def __init__(self, go):
+32 8 if go:
+33 9 self.value = 1
+f 29 36 7 __init__
+39 11 def has(self):
+44 12 return hasattr(self, "value")
+f 40 47 11 has
+50 14 def fill(self):
+61 15 if not hasattr(self, "value"):
+65 16 self.value = 0
+67 17 self.value += 1
+74 18 return self.value
+f 51 76 14 fill
+79 26 def __init__(self):
+82 30 def other(self):
+87 31 return hasattr(self, "value")
+f 83 90 30 other
+93 35 def __init__(self, go):
+97 36 if go:
+98 37 self.value = 1
+f 94 101 35 __init__
+104 39 def __getattr__(self, name):
+123 40 if name == "value":
+125 41 return 7
+128 42 raise AttributeError(name)
+f 105 129 39 __getattr__
+132 44 def has(self):
+137 45 return hasattr(self, "value"), hasattr(self, "nothing")
+f 133 142 44 has
+145 51 def __init__(self, go):
+149 52 if go:
+150 53 self.size = 4
+f 146 153 51 __init__
+156 55 def has(self):
+163 56 return hasattr(self, "size"), self.size
+f 157 167 55 has
+170 0 
+199 22 value = 9
+201 49 size = 3
+205 59 a, b = Lazy(True), Lazy(False)
+211 60 print(a.has(), b.has(), a.fill(), b.fill(), b.fill(), b.has())
+238 61 print(Below(False).has(), Below(False).fill(), Late().has(), Late().other, Late().fill())
+257 62 print(Answers(True).has(), Answers(False).has(), Shared(True).has(), Shared(False).has())
+283 63 c = Lazy(False)
+285 64 setattr(c, "val" + "ue", 5)
+292 65 print(c.has(), c.fill())
+f 171 301 1 <module>
+305 0 
+g 380
+g 384
+g 387
+g 417
+g 435
+g 439
+g 442
+g 459
+g 463

@@ -108,7 +108,7 @@ void main()
     py::print(comp, snk_u_1, snk_u_3);  SNK_DROP(comp); SNK_CHECK_GC(23);
     xs.sort_less(lambda_closure_3{}, true);  SNK_CHECK_GC(24);
     // L25: print([x.n for x in xs])
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(xs));  SNK_KEEP(comp_2);
     for (A* x_2 : xs) {  SNK_KEEP(x_2); SNK_GC_POLL(25);
         comp_2.append(x_2->n);
     }

@@ -48,6 +48,9 @@ let rec by_reference (t : ty) =
   | TTuple ts | TUnion ts -> List.for_all by_reference ts
   | t -> Semantic.Types.immutable t
 
+(* (to_text below: what a generator held as an Any is sent, as its send type) *)
+let sent_text : (ty -> string -> string option) ref = ref (fun _ _ -> None)
+
 (* [c] (a C++ expression of type [t]) as an Any, or None for a type dynamic code does not box here
    yet. [field]: a field, where an object is a snakehead::member. *)
 let rec box_text ?(field = false) (t : ty) (c : string) =
@@ -81,7 +84,9 @@ let rec box_text ?(field = false) (t : ty) (c : string) =
   | (TTupleOf e | TOptional (TTupleOf e)) when parts [ e ] && (not field || by_reference e) -> boxed c
   | TUnion ts when parts (List.filter (fun t -> t <> TNone) ts) && (not field || List.for_all by_reference ts) -> boxed c
   (* a generator: an iterator of dynamic code over its values *)
-  | TGen (TAny, TAny, _) when not field -> Some ("snakehead::dyn::from_generator(" ^ c ^ ")")
+  | TGen (e, TAny, _) when not field && (e = TAny || parts [ e ]) -> Some ("snakehead::dyn::from_generator(" ^ c ^ ")")
+  | TGen (e, s, _) when not field && s <> TNone && (e = TAny || parts [ e ]) && !sent_text s "v" <> None ->
+    Some (Printf.sprintf "snakehead::dyn::from_generator(%s, [](const snakehead::Any& v) -> %s { return %s; })" c (cty s) (Option.get (!sent_text s "v")))
   | (TIter e | TGen (e, _, _)) when not field && (e = TAny || parts [ e ]) -> Some ("snakehead::dyn::from_iterator(" ^ c ^ ")")
   | TLiteral (b, _) -> box_text ~field b c
   | TType _ when not field -> Some ("snakehead::Any::of_type(" ^ c ^ ")")
@@ -195,6 +200,8 @@ let rec to_text (t : ty) (v : string) =
       Some (Printf.sprintf "[](const snakehead::Any& t) { return %s{%s}; }(snakehead::dyn::tuple_sized(%s, %d, %s))" (cty t)
               (String.concat ", " (List.filter_map Fun.id items)) v (List.length ts) (c_string (ty_name t)))
   | _ -> None
+
+let () = sent_text := to_text
 
 (* An Any [v] as the union [t] that a standard module's constructor takes, by the members that dynamic code has: Decimal() of
    an int, a str, a float or a Decimal, though not of a tuple of its parts, which is the TypeError of to_union here *)

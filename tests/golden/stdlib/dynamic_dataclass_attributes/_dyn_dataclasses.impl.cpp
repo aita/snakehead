@@ -34,8 +34,23 @@ using py::Any, py::Int, py::Object, py::TypeError, py::dict, py::list, py::str;
 // L16: def __init__(self, name, options):
 void Field::init_(Any name, Any options)
 {
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    while (true) {
+        std::int64_t n_1 = 0;
+        if (!py::dyn::quick_small(options, n_1))
+            break;
+        const std::int64_t n_2 = n_1 & 8;
+        const std::int64_t n_3 = n_1 & 1;
+        const std::int64_t n_4 = n_1 & 2;
+        const std::int64_t n_5 = n_1 & 16;
+        py::quick_store<Any>(this, this->name, name);
+        py::quick_store<Any>(this, this->init, py::box(n_2 != 0));
+        py::quick_store<Any>(this, this->repr, py::box(n_3 != 0));
+        py::quick_store<Any>(this, this->compare, py::box(n_4 != 0));
+        py::quick_store<Any>(this, this->kw_only, py::box(n_5 != 0));
+        return;
+    }
     SNK_LIB_FRAME(void);
-
     this->name = py::stored<Any>(this, name);
             SNK_ROOTS_IN(py::ctx(), this, options, (Any) tmp_1, (Any) tmp_3, (Any) tmp_5,
                     (Any) tmp_7);
@@ -121,7 +136,7 @@ Any fields(Any class_or_instance)
                 py::box(str("must be called with a dataclass type or instance"))), 49);
     }
     // L50: return tuple([Field(found[i], found[i + 1]) for i in range(0, len(found), 2)])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
     Int tmp_1 = py::dyn::len(found);  SNK_KEEP(tmp_1); SNK_CHECK(50);
     Int i_to_1 = tmp_1;  SNK_KEEP(i_to_1);

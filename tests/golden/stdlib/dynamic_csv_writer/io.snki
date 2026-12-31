@@ -49,7 +49,7 @@ class _BinaryBase(IOBase): heap
   def _snk_then_close_readline(size: int | None) -> bytes: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException; may allocate
   def _snk_then_close_readlines(hint: int | None) -> list[bytes]: may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException; may allocate
   def _snk_then_close_write(data: bytes) -> int: may raise io.UnsupportedOperation, ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, RecursionError, KeyboardInterrupt, BaseException; may allocate
-  def _snk_then_close_writelines(lines: Iterator[bytes]) -> None: may raise RecursionError, KeyboardInterrupt, ValueError, OverflowError, Exception, IndexError, RuntimeError, KeyError, TypeError, io.UnsupportedOperation, AttributeError, csv._core.Error, ZeroDivisionError, AssertionError, NameError, NotImplementedError, re.PatternError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException; may allocate
+  def _snk_then_close_writelines(lines: Iterator[bytes]) -> None: may raise RecursionError, KeyboardInterrupt, ValueError, OverflowError, IndexError, MemoryError, RuntimeError, Exception, KeyError, TypeError, io.UnsupportedOperation, AttributeError, csv._core.Error, ZeroDivisionError, AssertionError, NameError, NotImplementedError, re.PatternError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, BaseException; may allocate
   def _snk_iterate() -> Iterator[bytes]: may allocate; escapes self
 class RawIOBase(_BinaryBase): heap
   def readall() -> bytes: virtual; may raise io.UnsupportedOperation; noalloc; overridden in io.FileIO
@@ -86,7 +86,7 @@ class FileIO(RawIOBase): heap
   def tell() -> int: may raise ValueError, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate
   def truncate(size: int | None) -> int: may raise ValueError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate; escapes size
   def _take(n: int) -> bytes: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate; escapes n
-  def _once(n: int) -> bytes: may raise Exception, OverflowError, ValueError, MemoryError, IndexError, RuntimeError, TypeError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate; escapes n
+  def _once(n: int) -> bytes: may raise OverflowError, ValueError, MemoryError, Exception, IndexError, RuntimeError, TypeError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate; escapes n
   def _take_into(buffer: bytearray) -> int: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate
   def _whole(n: int) -> bytes: may raise OverflowError, ValueError, MemoryError, Exception, IndexError, RuntimeError, TypeError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate; escapes n
   def read(size: int | None) -> bytes: may raise ValueError, io.UnsupportedOperation, Exception, IndexError, RuntimeError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError; may allocate; escapes size
@@ -273,4 +273,4 @@ def TextIOBase__snk_iterate(self: TextIOBase) -> Iterator[str]: generator; may r
 def TextIOWrapper___iter__(self: TextIOWrapper) -> Iterator[str]: generator; may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, UnicodeEncodeError, LookupError, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes self
 def TextIOWrapper__snk_iterate(self: TextIOWrapper) -> Iterator[str]: generator; may raise RecursionError, KeyboardInterrupt, ValueError, io.UnsupportedOperation, UnicodeEncodeError, LookupError, RuntimeError, Exception, IndexError, OverflowError, TypeError, MemoryError, UnicodeDecodeError, OSError; may allocate; escapes self
 def $init() -> None: noalloc
-cpp-interface 9a0ea102b0f9962c2f0faf4f51b808f9
+cpp-interface 9f43dc25639321a55cf4798262a0fd56

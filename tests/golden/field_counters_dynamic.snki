@@ -8,6 +8,7 @@ class Hits: heap
   field named: int
   def __init__() -> None: noalloc
   def hit() -> None: may allocate
+  def __repr__() -> str: may raise RecursionError; may allocate
 class Row: heap dataclass
   field count: int
   dataclass eq repr; init(count: int = 0)
@@ -17,4 +18,4 @@ def poke(o: Hits) -> None: noalloc
 def main() -> None: may raise KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError; may allocate
 def $init() -> None: may raise KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError; may allocate
 def $start() -> None: may raise KeyboardInterrupt, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, copy.Error, UnicodeEncodeError; may allocate
-cpp-interface 5240499c37cffb090da6b97b573f84ab
+cpp-interface 7c42516a79fa6d6959aa40a06605c34f

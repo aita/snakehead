@@ -28,6 +28,10 @@ CASES = [
      "snakehead: error: --shipping builds a program under a host (build(main=...) or build(runner=...) "
      "in snakehead.build): a stand-alone program keeps its interrupt checks (SPEC.md 4.6)"),
     (["cpp", "tests/corpus/aobench.py", "--shipping"], "snakehead cpp: --shipping is an option of a build: use it with build or run"),
+    (["run", "tests/corpus/aobench.py", "--pgo"],
+     "snakehead run: --pgo runs the program to build it better: snakehead build --pgo FILE [-- ARGS]"),
+    (["build", "tests/corpus/aobench.py", "--pgo", "--kind=bytecode"],
+     "snakehead: error: --pgo is of a program compiled to C++: --kind=bytecode compiles none"),
     (["check", "tests/corpus/aobench.py", "--shvm", "shvm"], "snakehead check: --shvm is the VM a bundle is made of: use it with build or run"),
     # a program's HIR as JSON (docs/design/hir-json.md; tests/hir_json_test.py): compiled by cpp and vm
     (["build", "app.hir.json", "--from-hir"], "snakehead build: --from-hir reads a program for cpp, vm or hir"),
@@ -91,6 +95,32 @@ def cpu(snakehead: Path) -> int:
             r = subprocess.run([str(snakehead), "run", str(src), "--release", "-o", f"{tmp}/build", *options], capture_output=True, text=True, stdin=subprocess.DEVNULL)
             if r.stdout != "hi\n" or not list(Path(tmp, "build").glob(directory + "/hi.exe")):
                 print(f"FAIL cpu {options}: exit {r.returncode}, {r.stdout!r}, {r.stderr[-1500:]}")
+                return 1
+    return 0
+
+
+def pgo(snakehead: Path) -> int:
+    """build --pgo: a run with the arguments, whose output is not the command's, and a build of its own; none from a run that fails."""
+    if not shutil.which("clang++"):
+        return 0
+    with tempfile.TemporaryDirectory() as tmp:
+        src = Path(tmp) / "hi.py"
+        src.write_text('import sys\n\nprint("args", sys.argv[1:])\nif sys.argv[1] == "bad":\n    sys.exit(3)\n')
+        for args, code in ((["ok", "2"], 0), (["bad"], 1)):
+            r = subprocess.run([str(snakehead), "build", "--pgo", str(src), "--no-debug", "-o", f"{tmp}/build", "--", *args],
+                               capture_output=True, text=True, stdin=subprocess.DEVNULL)
+            if "--pgo needs" in r.stderr:
+                on_ci = sys.platform == "linux" and "GITHUB_ACTIONS" in os.environ   # (ci.yml installs it)
+                print(("FAIL" if on_ci else "skip") + " --pgo: " + r.stderr.strip())
+                return int(on_ci)
+            exe = r.stdout.strip()
+            good = r.returncode == code and f"args {args}" in r.stderr
+            if code == 0:
+                good = good and exe.endswith("-release-pgo/hi.exe") and subprocess.run([exe, "x"], capture_output=True, text=True).stdout == "args ['x']\n"
+            else:
+                good = good and exe == "" and "the training run ended with exit status 3" in r.stderr
+            if not good:
+                print(f"FAIL --pgo {args}: exit {r.returncode}, {r.stdout!r}, {r.stderr[-1500:]}")
                 return 1
     return 0
 
@@ -234,9 +264,9 @@ def dynamic_option(snakehead: Path) -> int:
 
     with tempfile.TemporaryDirectory() as tmp:
         t = Path(tmp)
-        (t / "app.py").write_text("import json\n\nimport lib\n\n\ndef mixed(x):\n    y = x\n    y = \"s\"\n    return [x, y]\n\n\n"
+        (t / "app.py").write_text("import json\n\nimport lib\n\n\ndef mixed(x):\n    y = x\n    y = \"s\"\n    y = [y]\n    return [x, y]\n\n\n"
                                   "print(mixed(1), lib.mixed(2), json.dumps([1, \"a\"]))\n", encoding="utf-8")
-        (t / "lib.py").write_text("def mixed(x):\n    y = 0\n    y = \"t\"\n    return [x, y]\n", encoding="utf-8")
+        (t / "lib.py").write_text("def mixed(x):\n    y = 0\n    y = \"t\"\n    y = [y]\n    return [x, y]\n", encoding="utf-8")
         run("app.py:8:5: " + refused, "check", "app.py", ok=False)
         run("app.py: ok", "check", "app.py", "--dynamic")
         run("app.py: ok", "check", "app.py", "--dynamic=app,lib")
@@ -252,7 +282,7 @@ def dynamic_option(snakehead: Path) -> int:
             print(f"FAIL --dynamic: the dynamic modules are {marked}")
             failed += 1
         if shutil.which("clang++"):
-            run("[1, 's'] [2, 't'] [1, \"a\"]", "run", "app.py", "--dynamic")
+            run("[1, ['s']] [2, ['t']] [1, \"a\"]", "run", "app.py", "--dynamic")
             run(refused, "run", "app.py", ok=False)
         (t / "snakehead.build").write_text('build(dynamic=["app", "lib"])\n', encoding="utf-8")
         run("app.py: ok", "check", "app.py")
@@ -493,6 +523,7 @@ def main() -> int:
     failed += no_debug_link(args.snakehead)
     failed += small(args.snakehead)
     failed += cpu(args.snakehead)
+    failed += pgo(args.snakehead)
     return 1 if failed else 0
 
 

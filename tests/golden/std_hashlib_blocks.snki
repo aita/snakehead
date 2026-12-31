@@ -1,0 +1,7 @@
+snakehead-interface 1
+module std_hashlib_blocks (std_hashlib_blocks.py)
+imports hashlib
+def all_of(name: str) -> str: may raise ValueError, Exception, IndexError, TypeError, OverflowError, KeyboardInterrupt, AssertionError, RecursionError; may allocate; escapes name
+def $init() -> None: may raise Exception, KeyboardInterrupt, ValueError, UnicodeEncodeError, NameError, IndexError, TypeError, OverflowError, AssertionError, RecursionError; may allocate
+def $start() -> None: may raise Exception, KeyboardInterrupt, ValueError, UnicodeEncodeError, NameError, IndexError, TypeError, OverflowError, AssertionError, RecursionError; may allocate
+cpp-interface a18b7d12d4a30c2cfc239ccad2b6ab50

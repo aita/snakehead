@@ -5,92 +5,88 @@ file abc.cppm ../../stdlib/abc.py
 70 49 return funcobj
 file abc.impl.cpp ../../stdlib/abc.py
 file dynamic_abstract_family.cppm dynamic_abstract_family.py
-32 9 class Shape(ABC):
-54 25 class Square(Shape):
-72 37 class Circle(Shape):
-93 49 class Dot(Circle):
-104 54 class Other:
+33 9 class Shape(ABC):
+55 25 class Square(Shape):
+73 37 class Circle(Shape):
+91 49 class Dot(Circle):
+102 54 class Other:
 file dynamic_abstract_family.impl.cpp dynamic_abstract_family.py
-30 10 def __init__(self, name):
-32 11 self.name = name
-36 14 def area(self):
-f 37 43 14 area
-46 18 def describe(self, prefix):
-51 19 return prefix + self.name
-f 47 54 18 describe
-57 21 def twice(self):
-62 22 return self.area() * 2
-f 58 66 21 twice
-69 26 def __init__(self, side):
-73 27 Shape.__init__(self, "square")
-74 28 self.side = side
-f 70 75 26 __init__
-78 30 def area(self):
-83 31 return self.side * self.side
-f 79 85 30 area
-88 33 def describe(self, prefix):
-94 34 return super().describe(prefix) + " of " + str(self.side)
-f 89 101 33 describe
-104 38 def __init__(self, r):
-108 39 Shape.__init__(self, "circle")
-109 40 self.r = r
-f 105 110 38 __init__
-113 42 def area(self):
-123 43 return 3 * self.r * self.r
-127 45 def describe(self, prefix):
-132 46 return prefix + "round"
-f 128 135 45 describe
-138 50 def __init__(self):
-142 51 Circle.__init__(self, 0)
-f 139 143 50 __init__
-146 55 def area(self):
-148 56 return -1
-152 58 def describe(self, prefix):
-157 59 return prefix + "other"
-f 153 160 58 describe
-163 62 def total(items):
-168 63 n = 0
-170 64 for it in items:
-172 65 n += it.area()
-177 66 return n
-f 164 178 62 total
-181 69 def names(items):
-186 70 return [it.describe("a ") for it in items]
-f 182 197 69 names
-200 73 def main():
-206 74 items = [Square(2), Circle(1), Dot(), Square(3), Other()]
-219 75 print(total(items), names(items))
-224 76 print([s.twice() for s in items[:4]])
-235 77 mixed = [Square(1), 5]
-238 78 try:
-240 79 print(total(mixed))
-l 239 242
-243 81 print("AttributeError:", e)
-l 243 244
-f 201 245 73 main
-248 9 class Shape(ABC):
-259 84 main()
-f 249 260 1 <module>
-264 9 class Shape(ABC):
-g 351
-352 9 class Shape(ABC):
-g 357
-358 9 class Shape(ABC):
-g 377
-378 9 class Shape(ABC):
-g 381
-382 9 class Shape(ABC):
-g 384
-385 9 class Shape(ABC):
-g 405
-406 9 class Shape(ABC):
-g 409
-410 9 class Shape(ABC):
-g 412
-413 9 class Shape(ABC):
-g 426
-427 9 class Shape(ABC):
-g 439
-440 9 class Shape(ABC):
-g 442
-443 9 class Shape(ABC):
+32 10 def __init__(self, name):
+34 11 self.name = name
+38 14 def area(self):
+f 39 45 14 area
+48 18 def describe(self, prefix):
+50 19 return prefix + self.name
+54 21 def twice(self):
+112 22 return self.area() * 2
+f 55 114 21 twice
+117 26 def __init__(self, side):
+133 27 Shape.__init__(self, "square")
+134 28 self.side = side
+f 118 135 26 __init__
+138 30 def area(self):
+140 31 return self.side * self.side
+144 33 def describe(self, prefix):
+149 34 return super().describe(prefix) + " of " + str(self.side)
+f 145 152 33 describe
+155 38 def __init__(self, r):
+171 39 Shape.__init__(self, "circle")
+172 40 self.r = r
+f 156 173 38 __init__
+176 42 def area(self):
+178 43 return 3 * self.r * self.r
+182 45 def describe(self, prefix):
+184 46 return prefix + "round"
+188 50 def __init__(self):
+201 51 Circle.__init__(self, 0)
+f 189 202 50 __init__
+205 55 def area(self):
+207 56 return -1
+211 58 def describe(self, prefix):
+213 59 return prefix + "other"
+217 62 def total(items):
+222 63 n = 0
+227 64 for it in items:
+231 65 n += it.area()
+239 66 return n
+f 218 241 62 total
+244 69 def names(items):
+248 70 return [it.describe("a ") for it in items]
+f 245 269 69 names
+272 73 def main():
+278 74 items = [Square(2), Circle(1), Dot(), Square(3), Other()]
+297 75 print(total(items), names(items))
+303 76 print([s.twice() for s in items[:4]])
+328 77 mixed = [Square(1), 5]
+332 78 try:
+334 79 print(total(mixed))
+l 333 338
+339 81 print("AttributeError:", e)
+l 339 340
+f 273 341 73 main
+344 9 class Shape(ABC):
+355 84 main()
+f 345 356 1 <module>
+360 9 class Shape(ABC):
+g 447
+448 9 class Shape(ABC):
+g 453
+454 9 class Shape(ABC):
+g 475
+476 9 class Shape(ABC):
+g 479
+480 9 class Shape(ABC):
+g 482
+483 9 class Shape(ABC):
+g 504
+505 9 class Shape(ABC):
+g 508
+509 9 class Shape(ABC):
+g 511
+512 9 class Shape(ABC):
+g 526
+527 9 class Shape(ABC):
+g 539
+540 9 class Shape(ABC):
+g 542
+543 9 class Shape(ABC):

@@ -1,0 +1,22 @@
+snakehead-sourcemap 1
+file infer_generator_falls_off.cppm infer_generator_falls_off.py
+56 5 def g(i):
+80 10 def through(i):
+106 14 def always(i):
+130 18 def twice(i):
+file infer_generator_falls_off.impl.cpp infer_generator_falls_off.py
+41 6 if i > 3:
+43 7 return "pair"
+48 8 yield i
+c 32 64 5 g
+104 11 r = yield from g(i)
+117 12 print("gave", r)
+c 94 126 10 through
+166 15 yield i
+176 16 return i + 1
+c 156 182 14 always
+222 19 r = yield from always(i)
+235 20 print(r + 1)
+c 212 244 18 twice
+271 22 print(list(through(1)), list(through(5)), list(twice(3)))
+f 272 315 1 <module>

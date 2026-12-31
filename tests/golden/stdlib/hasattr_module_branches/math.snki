@@ -3,4 +3,4 @@ module math (../../stdlib/math.py)
 imports 
 const tau: float
 def $init() -> None: may raise ValueError; noalloc
-cpp-interface 93c993b74851d34c0beaddcadeb43ba9
+cpp-interface 3c294dd2cd9082e7c87c0a34bb5016e3

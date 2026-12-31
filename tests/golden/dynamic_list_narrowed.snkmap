@@ -75,31 +75,31 @@ file heapq.cppm ../../stdlib/heapq.py
 file heapq.impl.cpp ../../stdlib/heapq.py
 file _dyn_bisect.cppm ../../stdlib/_dyn_bisect.py
 file _dyn_bisect.impl.cpp ../../stdlib/_dyn_bisect.py
-37 12 def insort_right(a, x, lo=0, hi=None, *, key=None):
-43 22 if key is None:
-44 23 lo = bisect_right(a, x, lo, hi)
-47 25 lo = bisect_right(a, key(x), lo, hi, key=key)
-51 26 a.insert(lo, x)
-55 29 def bisect_right(a, x, lo=0, hi=None, *, key=None):
-59 30 """Return the index where to insert item x in list a, assuming a is sorted.
-64 42 if lo < 0:
-67 43 raise ValueError('lo must be non-negative')
-71 44 if hi is None or hi == -1:   # (-1: the C module reads it as not given)
-78 45 hi = len(a)
-81 48 if key is None:
-88 49 while lo < hi:
-93 50 mid = (lo + hi) // 2
-100 51 if x < a[mid]:
-103 52 hi = mid
-105 54 lo = mid + 1
-115 56 while lo < hi:
-120 57 mid = (lo + hi) // 2
-127 58 if x < key(a[mid]):
-131 59 hi = mid
-133 61 lo = mid + 1
-137 62 return lo
-141 123 def insort(a, x, lo=0, hi=None, *, key=None):
-145 124 insort_right(a, x, lo, hi, key=key)
+38 12 def insort_right(a, x, lo=0, hi=None, *, key=None):
+44 22 if key is None:
+45 23 lo = bisect_right(a, x, lo, hi)
+48 25 lo = bisect_right(a, key(x), lo, hi, key=key)
+52 26 a.insert(lo, x)
+56 29 def bisect_right(a, x, lo=0, hi=None, *, key=None):
+60 30 """Return the index where to insert item x in list a, assuming a is sorted.
+66 42 if lo < 0:
+69 43 raise ValueError('lo must be non-negative')
+73 44 if hi is None or hi == -1:   # (-1: the C module reads it as not given)
+80 45 hi = len(a)
+83 48 if key is None:
+90 49 while lo < hi:
+94 50 mid = (lo + hi) // 2
+118 51 if x < a[mid]:
+144 52 hi = mid
+146 54 lo = mid + 1
+156 56 while lo < hi:
+160 57 mid = (lo + hi) // 2
+188 58 if x < key(a[mid]):
+192 59 hi = mid
+194 61 lo = mid + 1
+198 62 return lo
+202 123 def insort(a, x, lo=0, hi=None, *, key=None):
+206 124 insort_right(a, x, lo, hi, key=key)
 file _dyn_heapq.cppm ../../stdlib/_dyn_heapq.py
 file _dyn_heapq.impl.cpp ../../stdlib/_dyn_heapq.py
 34 12 def _no_list(what, x):
@@ -135,111 +135,111 @@ file _dyn_heapq.impl.cpp ../../stdlib/_dyn_heapq.py
 154 60 def heappushpop(heap, item, /):
 159 62 if not isinstance(heap, list):
 161 63 raise _no_list("heappushpop() argument 1", heap)
-173 64 if heap and heap[0] < item:
-180 65 if not heap:
-183 66 raise IndexError("index out of range")  # (emptied by the comparison)
-186 67 item, heap[0] = heap[0], item
-191 68 _siftup(heap, 0)
-194 69 return item
-198 72 def heapify(x, /):
-202 73 """Transform list into a heap, in-place, in O(len(x)) time."""
-206 74 if not isinstance(x, list):
-208 75 raise _no_list("heapify() argument", x)
-216 76 n = len(x)
-218 82 for i in range(n // 2 - 1, -1, -1):
-233 83 _siftup(x, i)
-243 90 def _siftdown(heap, startpos, pos):
-247 91 size = len(heap)
-257 92 if pos >= size:
-260 93 raise IndexError("index out of range")
-271 94 while pos > startpos:
-276 95 parentpos = (pos - 1) >> 1
-280 96 before = heap[pos] < heap[parentpos]
-286 97 if len(heap) != size:
-290 98 raise RuntimeError("list changed size during iteration")
-295 99 if not before:
-297 100 break
-300 101 heap[parentpos], heap[pos] = heap[pos], heap[parentpos]
-306 102 pos = parentpos
-311 105 def _siftup(heap, pos):
-315 106 endpos = len(heap)
-325 107 startpos = pos
-328 108 if pos >= endpos:
-331 109 raise IndexError("index out of range")
-333 110 while pos < endpos >> 1:
-348 112 childpos = 2 * pos + 1
-349 113 if childpos + 1 < endpos:
-352 114 if not heap[childpos] < heap[childpos + 1]:
-358 115 childpos += 1
-362 116 if len(heap) != endpos:
-365 117 raise RuntimeError("list changed size during iteration")
-370 118 heap[childpos], heap[pos] = heap[pos], heap[childpos]
-377 119 pos = childpos
-379 110 while pos < endpos >> 1:
-400 112 childpos = 2 * pos + 1
-408 113 if childpos + 1 < endpos:
-413 114 if not heap[childpos] < heap[childpos + 1]:
-418 115 childpos += 1
-423 116 if len(heap) != endpos:
-427 117 raise RuntimeError("list changed size during iteration")
-432 118 heap[childpos], heap[pos] = heap[pos], heap[childpos]
-438 119 pos = childpos
-442 120 _siftdown(heap, startpos, pos)
-450 0 
-457 331 _done = object()
-463 0 
+168 64 if heap and heap[0] < item:
+211 65 if not heap:
+214 66 raise IndexError("index out of range")  # (emptied by the comparison)
+217 67 item, heap[0] = heap[0], item
+222 68 _siftup(heap, 0)
+224 69 return item
+228 72 def heapify(x, /):
+232 73 """Transform list into a heap, in-place, in O(len(x)) time."""
+236 74 if not isinstance(x, list):
+238 75 raise _no_list("heapify() argument", x)
+246 76 n = len(x)
+248 82 for i in range(n // 2 - 1, -1, -1):
+263 83 _siftup(x, i)
+273 90 def _siftdown(heap, startpos, pos):
+277 91 size = len(heap)
+288 92 if pos >= size:
+291 93 raise IndexError("index out of range")
+302 94 while pos > startpos:
+306 95 parentpos = (pos - 1) >> 1
+329 96 before = heap[pos] < heap[parentpos]
+369 97 if len(heap) != size:
+373 98 raise RuntimeError("list changed size during iteration")
+378 99 if not before:
+380 100 break
+383 101 heap[parentpos], heap[pos] = heap[pos], heap[parentpos]
+389 102 pos = parentpos
+394 105 def _siftup(heap, pos):
+398 106 endpos = len(heap)
+408 107 startpos = pos
+411 108 if pos >= endpos:
+414 109 raise IndexError("index out of range")
+416 110 while pos < endpos >> 1:
+431 112 childpos = 2 * pos + 1
+432 113 if childpos + 1 < endpos:
+433 114 if not heap[childpos] < heap[childpos + 1]:
+474 115 childpos += 1
+478 116 if len(heap) != endpos:
+481 117 raise RuntimeError("list changed size during iteration")
+486 118 heap[childpos], heap[pos] = heap[pos], heap[childpos]
+493 119 pos = childpos
+495 110 while pos < endpos >> 1:
+515 112 childpos = 2 * pos + 1
+546 113 if childpos + 1 < endpos:
+579 114 if not heap[childpos] < heap[childpos + 1]:
+623 115 childpos += 1
+628 116 if len(heap) != endpos:
+632 117 raise RuntimeError("list changed size during iteration")
+637 118 heap[childpos], heap[pos] = heap[pos], heap[childpos]
+643 119 pos = childpos
+647 120 _siftdown(heap, startpos, pos)
+655 0 
+662 331 _done = object()
+668 0 
 file dynamic_list_narrowed.cppm dynamic_list_narrowed.py
 file dynamic_list_narrowed.impl.cpp dynamic_list_narrowed.py
 32 11 def change(xs: Any, v: Any) -> None:
-43 12 if isinstance(xs, list):
-44 13 xs.append(v)
-45 14 xs[0] = 9
-47 15 xs += [7]
-51 16 xs.extend([5])
-55 17 xs.insert(1, 4)
-57 18 xs[0] += 1
-62 19 del xs[2]
-64 20 xs.sort()
-66 21 print(len(xs), xs[0], xs[-1], 7 in xs, [x + 1 for x in xs], xs == xs[:])
-f 33 86 11 change
-89 24 def refuses(xs, v):
-94 25 if not isinstance(xs, list):
-96 26 raise TypeError("no list")
-99 27 xs.append(v)
-103 28 return len(xs)
-f 90 105 24 refuses
-108 31 def heaps():
-112 32 h: list[int] = []
-116 33 for x in [3, 1, 2]:
-119 34 heapq.heappush(h, x)
-123 35 print(h, heapq.heappushpop(h, 0), heapq.heapreplace(h, 8), h)
-127 36 t = 0
-128 37 while h:
-130 38 t = t * 10 + heapq.heappop(h)
-133 39 print(t, h)
-134 40 k: list[tuple[float, str]] = [(2.5, "b"), (0.5, "a"), (1.5, "c")]
-136 41 heapq.heapify(k)
-138 42 print(k[0], heapq.heappop(k), len(k))
-143 43 s: list[str] = ["b", "d"]
-144 44 bisect.insort(s, "c")
-145 45 print(s)
-f 109 146 31 heaps
-149 48 def main():
-153 49 typed: list[int] = [1, 2]
-157 50 change(typed, 3)
-159 51 print(typed)
-160 52 of_any = [1, 2.5]
-161 53 change(of_any, 3)
-163 54 print(of_any, refuses(of_any, None), refuses(typed, 6), typed)
-171 55 try:
-172 56 refuses((1, 2), 3)
-l 172 175
-177 58 print(e)
-l 176 179
-180 59 heaps()
-f 150 181 48 main
-184 0 
-188 7 import heapq
-190 62 main()
-f 185 191 1 <module>
-195 0 
+42 12 if isinstance(xs, list):
+43 13 xs.append(v)
+44 14 xs[0] = 9
+46 15 xs += [7]
+50 16 xs.extend([5])
+54 17 xs.insert(1, 4)
+56 18 xs[0] += 1
+58 19 del xs[2]
+59 20 xs.sort()
+61 21 print(len(xs), xs[0], xs[-1], 7 in xs, [x + 1 for x in xs], xs == xs[:])
+f 33 81 11 change
+84 24 def refuses(xs, v):
+89 25 if not isinstance(xs, list):
+91 26 raise TypeError("no list")
+94 27 xs.append(v)
+98 28 return len(xs)
+f 85 100 24 refuses
+103 31 def heaps():
+107 32 h: list[int] = []
+111 33 for x in [3, 1, 2]:
+114 34 heapq.heappush(h, x)
+118 35 print(h, heapq.heappushpop(h, 0), heapq.heapreplace(h, 8), h)
+122 36 t = 0
+123 37 while h:
+125 38 t = t * 10 + heapq.heappop(h)
+128 39 print(t, h)
+129 40 k: list[tuple[float, str]] = [(2.5, "b"), (0.5, "a"), (1.5, "c")]
+131 41 heapq.heapify(k)
+133 42 print(k[0], heapq.heappop(k), len(k))
+138 43 s: list[str] = ["b", "d"]
+139 44 bisect.insort(s, "c")
+140 45 print(s)
+f 104 141 31 heaps
+144 48 def main():
+148 49 typed: list[int] = [1, 2]
+152 50 change(typed, 3)
+154 51 print(typed)
+155 52 of_any = [1, 2.5]
+156 53 change(of_any, 3)
+158 54 print(of_any, refuses(of_any, None), refuses(typed, 6), typed)
+165 55 try:
+166 56 refuses((1, 2), 3)
+l 166 169
+171 58 print(e)
+l 170 173
+174 59 heaps()
+f 145 175 48 main
+178 0 
+182 7 import heapq
+184 62 main()
+f 179 185 1 <module>
+189 0 

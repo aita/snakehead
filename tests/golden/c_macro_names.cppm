@@ -70,7 +70,7 @@ struct Based_ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int snk_u_Zuasm{};
-    list<Int> snk_u_Zuexcept{};
+    list<Int> snk_u_Zuexcept = py::unfilled<list<Int>>();
 
     // L46: def __init__(self, _super: int) -> None:
     SNK_SMALL void init_(Int snk_u_Zusuper);

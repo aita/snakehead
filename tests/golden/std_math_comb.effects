@@ -1,0 +1,6 @@
+[../../stdlib/math.py]
+comb: may raise ValueError, MemoryError, IndexError; may allocate: line 771 makes an int that has no range (`n` is a parameter of plain int), which may be a big int, which allocates
+$init: may raise ValueError; noalloc
+[std_math_comb.py]
+$init: may raise ValueError, NameError, MemoryError, IndexError, AssertionError; may allocate: line 8 allocates a list
+$start: may raise ValueError, NameError, MemoryError, IndexError, AssertionError; may allocate: line 4 calls $init, which allocates a list (line 8)

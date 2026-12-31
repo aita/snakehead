@@ -20,17 +20,7 @@ namespace snk::dynamic_next_genexp {
 
 namespace py = snakehead;
 using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Object, py::Optional,
-        py::fn, py::list, py::str;
-
-}  // namespace snk::dynamic_next_genexp
-
-export namespace snk::dynamic_next_genexp {
-
-inline constexpr const char* snk_file_ = "dynamic_next_genexp.py";
-
-}  // namespace snk::dynamic_next_genexp
-
-namespace snk::dynamic_next_genexp {
+        py::dict, py::list, py::str;
 
 template <class... Ts>
 std::string union_text_(const std::variant<Ts...>& v)
@@ -63,20 +53,14 @@ export namespace snk::dynamic_next_genexp {
 struct T;
 
 // L5: (x for x in self.xs if x == k)
-struct _genexpr_5_43_closure_5 {
-    Iterator<Any>* operator()(Any _gen_iter, Any k);
-    void trace_fields(py::Tracer&) const;
-};
-
-// L5: (x for x in self.xs if x == k)
-struct _genexpr_5_43_closure_6 {
+struct _genexpr_5_43_closure_4 {
     Iterator<Any>* operator()(Any _gen_iter, Any k);
     void trace_fields(py::Tracer&) const;
 };
 
 // L6: (x * 2 for x in self.xs) t = T([3, "a", 2.5]) print(t.find("a"), t.find(9), t.find(9, "no"),
 //         t.first(), next((i for i, x in enumerate(t.xs) if x == 2.5), -1)) try:
-struct _genexpr_6_32_closure_7 {
+struct _genexpr_6_32_closure_5 {
     Iterator<Any>* operator()(Any _gen_iter);
     void trace_fields(py::Tracer&) const;
 };
@@ -85,62 +69,25 @@ struct _genexpr_6_32_closure_7 {
 struct T : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Any> xs{};
+    list<Any> xs = py::unfilled<list<Any>>();
     Any dyn_attrs_{};
 
     // L4: def __init__(self, xs):
     SNK_SMALL void init_(list<Any> xs);
 
-    template <class U> Any find(U k,
-            Optional<str> d = snakehead::Optional<snakehead::str>{snakehead::nothing});
+    // L5: def find(self, k, d=None):
+    std::variant<double, Int, str, std::monostate> find(std::variant<Int, str> k,
+            Optional<str> d = Optional<str>{py::nothing});
 
     // L6: def first(self):
-    Any first();
+    std::variant<double, Int, str> first();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any d{};
-inline bool snk_h_set_d{};
 inline T* t{};
-// L5: def find(self, k, d=None):
-template <> inline Any T::find<str>(str k, Optional<str> d)
-{
-    SNK_DEF("find", 5, Any);
-
-    // L5: return next((x for x in self.xs if x == k), d)
-    fn<Iterator<Any>*(Any, Any)> _genexpr_5_43 = _genexpr_5_43_closure_5{};
-            SNK_ROOTS(this, k, d, _genexpr_5_43, (Any) tmp_1, (Iterator<Any>*) result_1,
-                    (Any) genexpr_5_43, (Any) tmp_2);
-    Any tmp_1 = py::dyn::iterator_of(py::box(this->xs));  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
-    Iterator<Any>* result_1 = _genexpr_5_43(tmp_1, py::box(k));
-            SNK_KEEP(result_1); SNK_CHECK_GC(5);
-    Any genexpr_5_43 = py::dyn::from_iterator(result_1);  SNK_KEEP(genexpr_5_43); SNK_GC();
-    Any tmp_2 = py::dyn::run(py::dyn::Op(42), "",
-            {genexpr_5_43, std::visit([](const auto& v) { return py::box(v); }, d)});
-            SNK_KEEP(tmp_2); SNK_DROP(_genexpr_5_43, d, genexpr_5_43, k, result_1, tmp_1);
-            SNK_CHECK_GC(5);
-    return tmp_2;
-}
-// L5: def find(self, k, d=None):
-template <> inline Any T::find<Int>(Int k, Optional<str> d)
-{
-    SNK_DEF("find", 5, Any);
-
-    // L5: return next((x for x in self.xs if x == k), d)
-    fn<Iterator<Any>*(Any, Any)> _genexpr_5_43 = _genexpr_5_43_closure_6{};
-            SNK_ROOTS(this, k, d, _genexpr_5_43, (Any) tmp_1, (Iterator<Any>*) result_1,
-                    (Any) genexpr_5_43, (Any) tmp_2);
-    Any tmp_1 = py::dyn::iterator_of(py::box(this->xs));  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
-    Iterator<Any>* result_1 = _genexpr_5_43(tmp_1, py::box(k));
-            SNK_KEEP(result_1); SNK_CHECK_GC(5);
-    Any genexpr_5_43 = py::dyn::from_iterator(result_1);  SNK_KEEP(genexpr_5_43); SNK_GC();
-    Any tmp_2 = py::dyn::run(py::dyn::Op(42), "",
-            {genexpr_5_43, std::visit([](const auto& v) { return py::box(v); }, d)});
-            SNK_KEEP(tmp_2); SNK_DROP(_genexpr_5_43, d, genexpr_5_43, k, result_1, tmp_1);
-            SNK_CHECK_GC(5);
-    return tmp_2;
-}
+inline dict<str, Int> d = dict<str, Int>::of_object(nullptr);
+inline bool snk_h_set_d{};
 
 }  // namespace snk::dynamic_next_genexp
 
@@ -226,83 +173,6 @@ struct _genexpr_11_12_gen final : Generator<Any, py::NoneType, py::NoneType> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L13: (k for k, v in d.items() if v == 2)
-// A generator: a state machine on the heap; `state` says where next() resumes.
-struct _genexpr_13_11_gen final : Generator<Any, py::NoneType, py::NoneType> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    static constexpr bool handles_exc = false;
-    static constexpr bool holds_exc = true;
-    void close_dropped() override { py::close_generator(this); }
-    Any _gen_iter;
-    Any snk_h_item13_18;
-    Any k;
-    Any v;
-    Iterator<Any>* tmp_1 = nullptr;
-    std::pair<Any, Any> values_1;
-    bool tmp_2;
-    Iterator<Any>* generator_1 = nullptr;
-    int tstate_1 = 0;
-    BaseException* hexc_1 = nullptr;
-
-    explicit _genexpr_13_11_gen(Any _gen_iter);
-
-    // L13: for: the body, to its next yield (false when it ends)
-    bool body_1(Any& out);
-
-    // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Any& out);
-
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
-
-    // The next value into `out`, or false when the generator is finished.
-    bool next(Any& out) override;
-
-    // Lets go of the exceptions it kept, when it has finished.
-    void snk_h_release();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L13: (k for k in d if k > "z")
-// A generator: a state machine on the heap; `state` says where next() resumes.
-struct _genexpr_13_62_gen final : Generator<Any, py::NoneType, py::NoneType> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    static constexpr bool handles_exc = false;
-    static constexpr bool holds_exc = true;
-    void close_dropped() override { py::close_generator(this); }
-    Any _gen_iter;
-    Any k;
-    Iterator<Any>* tmp_1 = nullptr;
-    bool tmp_2;
-    Iterator<Any>* generator_1 = nullptr;
-    int tstate_1 = 0;
-    BaseException* hexc_1 = nullptr;
-
-    explicit _genexpr_13_62_gen(Any _gen_iter);
-
-    // L13: for: the body, to its next yield (false when it ends)
-    bool body_1(Any& out);
-
-    // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Any& out);
-
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
-
-    // The next value into `out`, or false when the generator is finished.
-    bool next(Any& out) override;
-
-    // Lets go of the exceptions it kept, when it has finished.
-    void snk_h_release();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
 // L5: (x for x in self.xs if x == k)
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct _genexpr_5_43_gen final : Generator<Any, py::NoneType, py::NoneType> {
@@ -321,44 +191,6 @@ struct _genexpr_5_43_gen final : Generator<Any, py::NoneType, py::NoneType> {
     BaseException* hexc_1 = nullptr;
 
     _genexpr_5_43_gen(Any _gen_iter, Any k);
-
-    // L5: for: the body, to its next yield (false when it ends)
-    bool body_1(Any& out);
-
-    // The machine: runs to the next yield (true) or to the end (false).
-    bool snk_h_step(Any& out);
-
-    // next() without the running link: for a loop over the generator call, which nothing else
-    //         holds.
-    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
-
-    // The next value into `out`, or false when the generator is finished.
-    bool next(Any& out) override;
-
-    // Lets go of the exceptions it kept, when it has finished.
-    void snk_h_release();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L5: (x for x in self.xs if x == k)
-// A generator: a state machine on the heap; `state` says where next() resumes.
-struct _genexpr_5_43_gen2 final : Generator<Any, py::NoneType, py::NoneType> {
-    static const py::GcType gc_type;
-    static const py::Descriptor descriptor;
-    static constexpr bool handles_exc = false;
-    static constexpr bool holds_exc = true;
-    void close_dropped() override { py::close_generator(this); }
-    Any _gen_iter;
-    Any k;
-    Any x;
-    Iterator<Any>* tmp_1 = nullptr;
-    bool tmp_2;
-    Iterator<Any>* generator_1 = nullptr;
-    int tstate_1 = 0;
-    BaseException* hexc_1 = nullptr;
-
-    _genexpr_5_43_gen2(Any _gen_iter, Any k);
 
     // L5: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
@@ -460,14 +292,14 @@ struct _genexpr_17_9_gen final : Generator<Any, py::NoneType, py::NoneType> {
 export namespace snk::dynamic_next_genexp {
 
 // L17: (x for x in xs if x > k) return next(it, None) print(f([1, 2, 3], 1), f([], 1))
-struct _genexpr_17_9_closure_4 {
+struct _genexpr_17_9_closure_3 {
     Iterator<Any>* operator()(Any _gen_iter, Any k);
 
     void trace_fields(py::Tracer&) const;
 };
 
 // L16: def f(xs, k):
-Optional<Int> f(Any xs, Int k);
+Optional<Int> f(list<Int> xs, Int k);
 
 // L8: (i for i, x in enumerate(t.xs) if x == 2.5)
 struct _genexpr_8_63_closure_0 {
@@ -483,16 +315,9 @@ struct _genexpr_11_12_closure_1 {
     void trace_fields(py::Tracer&) const;
 };
 
-// L13: (k for k, v in d.items() if v == 2)
-struct _genexpr_13_11_closure_2 {
-    Iterator<Any>* operator()(Any _gen_iter);
-
-    void trace_fields(py::Tracer&) const;
-};
-
-// L13: (k for k in d if k > "z")
-struct _genexpr_13_62_closure_3 {
-    Iterator<Any>* operator()(Any _gen_iter);
+// L13: iter(d)
+struct lambda_closure_2 {
+    Any operator()(Any _value);
 
     void trace_fields(py::Tracer&) const;
 };
@@ -500,8 +325,8 @@ struct _genexpr_13_62_closure_3 {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, d);
     py::trace(tracer, t);
+    py::trace(tracer, d);
 }
 
 // dynamic_next_genexp.py's top, which the initialisation runs.
@@ -511,7 +336,8 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L0: class T:
+// L7: t = T([3, "a", 2.5]) print(t.find("a"), t.find(9), t.find(9, "no"), t.first(), next((i for i,
+//         x in enumerate(t.xs) if x == 2.5), -1)) try:
 void snk_h_start();
 
 }  // namespace snk::dynamic_next_genexp

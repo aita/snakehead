@@ -179,7 +179,7 @@ void snk_h_top()
     dynamic_enum_mixins::snk_h_set_Zudyncls_ColorZd_ZuZumembers_Zu = false;
     // L5: class S(str, Enum):
     //         OK = "ok"; BAD = "bad"
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(5);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_KEEP(tmp_1); SNK_CHECK(5);
     dynamic_enum_mixins::snk_u_Zudyncls_SZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_1);
             SNK_CHECK(5);
     dynamic_enum_mixins::snk_h_set_Zudyncls_SZd_ZuZumembers_Zu = true;
@@ -206,7 +206,7 @@ void snk_h_top()
     dynamic_enum_mixins::snk_h_set_Zudyncls_SZd_BAD = true;
     // L7: class N(int, enum.Enum):
     //         ONE = 1; TWO = 2
-    Any tmp_6 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_6); SNK_CHECK_GC(7);
+    Any tmp_6 = py::dyn::empty_dict();  SNK_KEEP(tmp_6); SNK_CHECK(7);
     dynamic_enum_mixins::snk_u_Zudyncls_NZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_6);
             SNK_CHECK(7);
     dynamic_enum_mixins::snk_h_set_Zudyncls_NZd_ZuZumembers_Zu = true;
@@ -367,7 +367,7 @@ void snk_h_top()
     //          def hex(self): return {1: "f00", 2: "0f0", 3: "00f"}[self.value]
     //          @classmethod
     //          def parse(cls, s): return cls[s.upper()]
-    Any tmp_47 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_47); SNK_CHECK_GC(15);
+    Any tmp_47 = py::dyn::empty_dict();  SNK_KEEP(tmp_47); SNK_CHECK(15);
     dynamic_enum_mixins::snk_u_Zudyncls_ColorZd_ZuZumembers_Zu = py::stored_global<Any>(tmp_47);
             SNK_CHECK(15);
 

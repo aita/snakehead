@@ -71,7 +71,8 @@ void main()
     }
             SNK_DROP(ts);
     // L27: print([id(k) for k in KEYS] == IDS, len(set(IDS)))
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(py::load_global(threads_identity::KEYS)));
+            SNK_KEEP(comp_2);
     {
         auto held = py::load_global(threads_identity::KEYS);  SNK_KEEP(held);
         for (Key* k : held) {  SNK_KEEP(k); SNK_GC_POLL(27);

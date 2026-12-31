@@ -89,9 +89,9 @@ struct D : C {
 struct Keep : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<A*> keep{};
+    list<A*> keep = py::unfilled<list<A*>>();
     bool many{};
-    list<A*> t{};
+    list<A*> t = py::unfilled<list<A*>>();
     std::int64_t n{};
 
     // L45: def __init__(self, many: bool) -> None:
@@ -135,9 +135,9 @@ struct One : Object {
 struct Pages : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> pad{};
-    list<Five*> five{};
-    list<One*> one{};
+    list<Int> pad = py::unfilled<list<Int>>();
+    list<Five*> five = py::unfilled<list<Five*>>();
+    list<One*> one = py::unfilled<list<One*>>();
 
     // L89: def __init__(self) -> None:
     SNK_SMALL void init_();

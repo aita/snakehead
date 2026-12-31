@@ -54,7 +54,7 @@ must be so after. The second run checks it, since it judges the claims too.
 | | |
 |---|---|
 | `--no-opt` | no rewrite |
-| `--no-opt=NAME[,NAME]` | all but these; `quick`: no quick copies of loops, which are the lowering's ([quick-loops.md](quick-loops.md)) |
+| `--no-opt=NAME[,NAME]` | all but these; `quick`: no quick copies of loops and no quick ways through functions, which are the lowering's ([quick-loops.md](quick-loops.md), [quick-functions.md](quick-functions.md)) |
 | `SNAKEHEAD_NO_OPT=1`, `SNAKEHEAD_NO_OPT=NAME,...` | the same, for a test suite |
 | `build(opt=False)`, `build(opt=["NAME", ...])` | in `snakehead.build`: no rewrite, or these alone |
 | `snakehead check --opts FILE` | each rewrite applied, with its line, and each candidate turned down with the first precondition that failed |
@@ -152,6 +152,28 @@ the first that fails.
 It also drops the test that bytes are there, which the checker writes before a word is read or written
 (`struct` with a constant format, `int.from_bytes(b[i : i + 4], "little")`; Semantic.Struct_expand), where the ranges of
 both sides, cut by relations, answer it. Only that test: a comparison of the program's own stays.
+
+Of dynamic code it rewrites two loops more:
+
+- **Pairs that are counted.** `for pair in zip(a[:-1], a[1:]): d[pair] += 1` makes two slices, a `zip` and a tuple a round, and the tuple is
+  looked at once. It is lent one pair again and again, which reads the lists where they are (`dyn::loop_pairs`).
+  *Precondition*: the loop's body is that statement alone, so nothing else sees the pair. Where the runtime is about to keep the key, or to run
+  code of the program's (a key's `__eq__`, a `__missing__`), it makes the pair a tuple of its own and the slices copies first
+  (`before_own_code`); an argument that is no slice is read as it is at each step, as `zip` does.
+  Where the lists have a type (`list[int]`, `list[str]`, `list[bytes]`, `list[float]`) and the key is an `Any` made of the pair, they are lent as they
+  are too. Tests: `tests/cases/dynamic_lent_pairs.py`, `dynamic_lent_typed_pairs.py`.
+- **An item changed by a value.** `d[k] += v` is a read of the item, an addition and a store: they become one operation (`dyn::aug_item`), which looks
+  the key up once. *Precondition*: `d` and `k` are locals or constants, the same in both, and reading `v` runs nothing.
+
+And of a class of the standard library's, a call that asks first whether it has anything to do:
+
+- **A call that may do nothing.** `log.debug("...", x)`, a statement, becomes `if log._snk_debug_on(): log.debug("...", x)`, so that a call that is to do nothing makes no
+  tuple of `*args` and no dict of `**kwargs`. *Precondition*: the method's whole body is an `if` of a method of `self` without parameters, the call makes
+  a tuple or a dict, and its arguments are locals, constants and displays of those, which run nothing. Not on the VM. Test: `tests/cases/std_logging.py`.
+
+Before the check, `Syntax.Held_ranges` takes a range out of its local in dynamic code: `times = range(n)`, read by nothing but one `for _ in times` of the
+same block, is the int `n` and `for _ in range(times)`, which counts on machine ints. What `range(n)` raises of an `n` that is no int is raised where
+it stood. Test: `tests/cases/dynamic_held_ranges.py`.
 
 ### fuse (built)
 
@@ -337,7 +359,12 @@ grows by 167 lines of 505,000, the engine of dynamic-speed.md section 9 by 0.1% 
 (`--size=small`) has none. `tests/ranges_random_test.py` (typed) and `tests/typed_loops_random_test.py --cpp` (dynamic) have every
 loop that can be written twice so, with values at the bounds; `--assert-ranges` checks each proof as the program runs.
 
-### presize (tried, dropped)
+### presize (tried, dropped; in another form built)
+
+As a rewrite it was not worth it, as the rest of this section says. Since 0.4 the lowering does it (`Lexpr.walked`), because a list whose size is
+known has its items in its own cell: one allocation, where the request cost a second one before. It asks where a round of the loop
+appends exactly once, by a comprehension or written out, and the list walked is a local or a field. `[]` of dynamic values has room for four in its cell
+for the same reason (`list::to_fill`). In pyperformance's raytrace, whose lists of nine tuples are made for each ray, that took 5% of the time.
 
 A list comprehension with one `for` and no `if` over something of a known length asked for its room before
 its loop. Correct everywhere it was tried, and no gain where it counts:

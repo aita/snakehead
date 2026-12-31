@@ -231,7 +231,7 @@ void snk_h_top()
     ::snk::_dyn_bases::snk_h_init();  SNK_GC();
     ::snk::io::snk_h_init();
     ::snk::json::snk_h_init();  SNK_CHECK(5);
-    ::snk::_dyn_vars::snk_h_init();
+    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK(0);
     dynamic_below_json::k = py::stored_global<Any>(py::dyn::unbound());
     dynamic_below_json::snk_h_set_k = false;
     dynamic_below_json::o = py::stored_global<Any>(py::dyn::unbound());
@@ -240,7 +240,7 @@ void snk_h_top()
     //          for o in (D(a=1), D(), L([1, 2]), L(), M([1]), E(a=2), {"x": L([3])}, [D(q=1)],
     //         G(b=1), G({1: 2})):
     //              print(go(o, **k))
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_1); SNK_CHECK_GC(23);
+    Any tmp_1 = py::dyn::empty_dict();  SNK_KEEP(tmp_1); SNK_CHECK(23);
     Any tmp_2 = py::dyn::run(py::dyn::Op(49), "dict_of", {py::box(str("indent")), py::box(Int(1))});
             SNK_KEEP(tmp_2); SNK_CHECK_GC(23);
     Any tmp_3 = py::dyn::run(py::dyn::Op(49), "dict_of",

@@ -2,21 +2,21 @@ snakehead-interface 1
 module dynamic_class_value_methods (dynamic_class_value_methods.py)
 imports _dyn_builtins
 class Shape: heap
-  field size: Any
-  def __init__(size: Any) -> None: noalloc; escapes size
-  def register(kind: Any) -> type[Shape]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes kind
+  field size: int
+  def __init__(size: int) -> None: noalloc; escapes size
+  def register(kind: str) -> type[Shape]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes kind
   def create(_dyn_sizes: tuple[Any, ...], scale: Any) -> Any: virtual; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes _dyn_sizes, scale; overridden in dynamic_class_value_methods.Cube
-  def check(size: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes size
-  def area() -> Any: virtual; noalloc; overridden in dynamic_class_value_methods.Square
-  def $new_0_Shape_1($maker_arg0: Any) -> Shape: virtual; may raise RecursionError; may allocate; escapes $maker_arg0; overridden in dynamic_class_value_methods.Square
+  def check(size: int) -> bool: noalloc
+  def area() -> int: virtual; noalloc; overridden in dynamic_class_value_methods.Square
+  def $new_0_Shape_1($maker_arg0: int) -> Shape: virtual; may raise RecursionError; may allocate; escapes $maker_arg0; overridden in dynamic_class_value_methods.Square
 class Square(Shape): heap
-  def area() -> Any: virtual; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; overridden in dynamic_class_value_methods.Cube
-  def $new_0_Shape_1($maker_arg0: Any) -> Shape: virtual; may raise RecursionError; may allocate; escapes $maker_arg0; overridden in dynamic_class_value_methods.Cube
+  def area() -> int: virtual; may allocate; overridden in dynamic_class_value_methods.Cube
+  def $new_0_Shape_1($maker_arg0: int) -> Shape: virtual; may raise RecursionError; may allocate; escapes $maker_arg0; overridden in dynamic_class_value_methods.Cube
 class Cube(Square): heap
   def create(_dyn_sizes: tuple[Any, ...], scale: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes _dyn_sizes, scale
-  def area() -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
-  def $new_0_Shape_1($maker_arg0: Any) -> Shape: may raise RecursionError; may allocate; escapes $maker_arg0
-def first(k: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes k
+  def area() -> int: may allocate
+  def $new_0_Shape_1($maker_arg0: int) -> Shape: may raise RecursionError; may allocate; escapes $maker_arg0
+def first(k: Any) -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes k
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface 8f5acf75bc403337a56e0431182ca1bd
+cpp-interface 6a5e58c713e85fd71348118837e11a68

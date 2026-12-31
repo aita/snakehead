@@ -34,7 +34,7 @@ str join(tuple_of<str> a);
 struct Row : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<str> cells{};
+    list<str> cells = py::unfilled<list<str>>();
 
     // L37: def __init__(self, *cells: str, last: str = "") -> None:
     SNK_SMALL void init_(tuple_of<str> cells, str last = "");

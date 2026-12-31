@@ -23,6 +23,7 @@
 #include "image_format.hpp"
 
 #include <algorithm>
+#include <atomic>
 #include <bit>
 #include <functional>
 #include <type_traits>
@@ -316,9 +317,18 @@ const snakehead::gc::Type* dict_variant()
     }();
     return &v;
 }
+// A typed dict that dynamic code has: v_refs, with what its hint says (dynamic.inc, note_dict). It has this type from then on
+struct Image;
+struct NotedDictType {
+    snakehead::gc::Type x;
+    const Image* im;
+    std::uint32_t t;   // the dict's type in im
+    const NotedDictType* next;
+};
+inline bool is_dict_type_refs(const snakehead::gc::Type* t) { return t->trace == &trace_dict_variant<str, v_refs>; }
 inline bool is_dict_type_s(const snakehead::gc::Type* t)
 {
-    return t == &VDictS::gc_type || t == dict_variant<str, v_refs>() || t == dict_variant<str, v_none>()
+    return t == &VDictS::gc_type || is_dict_type_refs(t) || t == dict_variant<str, v_none>()
            || t == dict_variant<str, v_ints>();
 }
 inline bool is_dict_type_i(const snakehead::gc::Type* t)
@@ -398,12 +408,24 @@ std::string dview_text(Object* v);
 using VDictA = DictObject<AnyKey, Word>;
 // Typed code takes a dict of dynamic code whose keys are strs as its dict[str, Any], the object itself. It has this
 // type from then on: it takes no other key.
+void trace_dict_a_strs(snakehead::gc::Object* g, Tracer& t) noexcept { VDictA::gc_type.trace(g, t); }
 const snakehead::gc::Type* dict_a_strs()
 {
-    static const snakehead::gc::Type t = variant_of(VDictA::gc_type);
+    static const snakehead::gc::Type t = [] {
+        snakehead::gc::Type x = variant_of(VDictA::gc_type);
+        x.trace = &trace_dict_a_strs;
+        return x;
+    }();
     return &t;
 }
-inline bool is_dict_a_strs(const Object* o) { return o->type == dict_a_strs(); }
+inline bool is_dict_a_strs(const Object* o) { return o->type->trace == &trace_dict_a_strs; }   // (noted ones too)
+// What a dict that typed code and dynamic code both have is noted as, or null
+inline const NotedDictType* noted_dict(const Object* o)
+{
+    static_assert(std::is_standard_layout_v<NotedDictType>);
+    return (is_dict_type_refs(o->type) && o->type != dict_variant<str, v_refs>()) || (is_dict_a_strs(o) && o->type != dict_a_strs())
+        ? reinterpret_cast<const NotedDictType*>(o->type) : nullptr;
+}
 inline bool is_a_dict(const Object* o) { return o->type == &VDictA::gc_type || is_dict_a_strs(o); }
 
 // -- lists ----------------------------------------------------------------------------------
@@ -2666,6 +2688,15 @@ constexpr NativeEntry native_table[] = {
     {"str.title", NV(x) *r = of_str(as_str(a[0]).title()); NE},
     {"str.capitalize", NV(x) *r = of_str(as_str(a[0]).capitalize()); NE},
     {"list.pop", NV(x) *r = visit_list(a[0].p, [&](auto l) { return to_w(n > 1 ? l.pop(iv(a[1])) : l.pop()); }); NE},
+    {"dyn.bump", NV(x) snakehead::dyn::bump(to_any(a[0]), to_any(a[1]), to_any(a[2])); *r = wp(nullptr); NE},
+    {"dyn.has_vars", NV(x) *r = to_w(snakehead::dyn::has_vars(to_any(a[0]))); NE},
+    {"dyn.note_vars", NV(x) snakehead::dyn::note_vars(to_any(a[0])); *r = wp(nullptr); NE},
+    // (the VM's objects are not the runtime's: stdlib/_dyn_vars.py goes the general way)
+    {"dyn.set_vars", NV(x) *r = to_w(false); NE},
+    {"dyn.known_vars", NV(x) *r = wp(nullptr); NE},
+    {"dyn.note_ordered", NV(x) *r = wp(nullptr); NE},
+    {"dyn.module_is", NV(x) *r = to_w(snakehead::dyn::module_is(to_any(a[0]), as_str(a[1]))); NE},
+    {"dyn.own_names", NV(x) *r = to_w(snakehead::dyn::own_names(to_any(a[0]))); NE},
     {"dyn.hand", NV(x) *r = hand_word(a[0], iv(a[1])); NE},
     {"dyn.handed", NV(x) snakehead::handed_now = 0; *r = a[0]; NE},
     {"list.own", NV(x) if (a[0].p != nullptr) (void)snakehead::dyn::changing_typed(a[0].p); *r = wi(0); NE},
@@ -2907,6 +2938,7 @@ constexpr NativeEntry native_table[] = {
     {"re.rfind_byte", NV(x) *r = wi(snakehead::re::rfind_byte(re_text(a[0]), iv(a[1]).value(), iv(a[2]).value(), iv(a[3]).value())); NE},
     {"re.has_at", NV(x) *r = wi(snakehead::re::has_at(re_text(a[0]), iv(a[1]).value(), iv(a[2]).value(), as_bytes(a[3])) ? 1 : 0); NE},
     {"re.find_part", NV(x) *r = wi(snakehead::re::find_part(re_text(a[0]), iv(a[1]).value(), iv(a[2]).value(), as_bytes(a[3]))); NE},
+    {"re.find_heads", NV(x) *r = wi(snakehead::re::find_heads(re_text(a[0]), iv(a[1]).value(), iv(a[2]).value(), as_bytes(a[3]), iv(a[4]).value())); NE},
     {"re.same_bytes", NV(x) *r = wi(snakehead::re::same_bytes(re_text(a[0]), iv(a[1]).value(), iv(a[2]).value(), iv(a[3]).value()) ? 1 : 0); NE},
     {"re.in_category", NV(x) *r = wi(snakehead::re::in_category(iv(a[0]).value(), iv(a[1]).value()) ? 1 : 0); NE},
     {"re.lower_char", NV(x) *r = wi(snakehead::re::lower_char(iv(a[0]).value())); NE},
@@ -2918,6 +2950,9 @@ constexpr NativeEntry native_table[] = {
     {"re.part_of", NV(x) *r = of_str(snakehead::re::part_of(as_str(a[0]), iv(a[1]).value(), iv(a[2]).value())); NE},
     {"re.byte_or_none", NV(x) *r = wi(snakehead::re::byte_or_none(as_str(a[0]), iv(a[1]).value())); NE},
     {"re.json_name", NV(x) *r = of_str(snakehead::re::json_name(as_str(a[0]), iv(a[1]).value(), iv(a[2]).value(), list<Object*>::of_object(static_cast<ListObject<Object*>*>(a[3].p)))); NE},
+    {"re.json_place", NV(x) *r = wi(snakehead::re::json_place(as_str(a[0]), iv(a[1]).value(), iv(a[2]).value(), list<Object*>::of_object(static_cast<ListObject<Object*>*>(a[3].p)))); NE},
+    {"re.json_is_name", NV(x) *r = wi(snakehead::re::json_is_name(as_str(a[0]), iv(a[1]).value(), as_str(a[2])) ? 1 : 0); NE},
+    {"re.json_room", NV(x) (void)a; *r = wp(nullptr); NE},
     {"re.json_put", NV(x) snakehead::re::json_put(ba(a[0]), as_str(a[1])); *r = wp(nullptr); NE},
     {"re.json_quote", NV(x) snakehead::re::json_quote(ba(a[0]), as_str(a[1]), a[2].i != 0); *r = wp(nullptr); NE},
     {"re.json_text", NV(x) *r = of_str(snakehead::re::json_text(ba(a[0]))); NE},
@@ -6331,6 +6366,12 @@ const char* load_image(const std::uint8_t* bytes, std::size_t size, Image** out)
             d.str_fn = r.u32();
             d.repr_fn = r.u32();
             d.twin = r.u32();
+        } else if (d.tag == 23) {   // an iterator that a parameter takes, and of what (a: 1 + its type)
+            d.tag = T_GEN;
+            d.a = r.u32();
+            if (d.a >= nt)
+                r.error = "an iterator's type out of range";
+            d.a++;
         } else if (d.tag == 20) {   // a bytes (a: 1) or a bytearray (2), held as an Any word
             d.tag = T_ANY;
             d.a = r.u8();

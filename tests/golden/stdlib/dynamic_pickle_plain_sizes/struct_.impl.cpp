@@ -446,7 +446,7 @@ list<Any> _items(str format, bytes buffer, Int start)
             (Int) k_from_1, (Int) k_to_1, (py::RangeLoop<true>) k_range_1, (Int) k_big_1);
 
     bool little = !format.startswith_any(std::pair<str, str>{">", "!"});
-    list<Any> out_;  SNK_KEEP(out_);
+    list<Any> out_ = list<Any>::to_fill();  SNK_KEEP(out_);
     // L317: for code, count, offset, size in _groups(format)[0]:
     //           at = start + offset
     //           if code == "s":

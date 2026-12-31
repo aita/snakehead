@@ -403,7 +403,8 @@ void main()
             SNK_DROP(t, threads);
     // L118: print(len(MIDDLE), sorted([whole(x) for x in MIDDLE]) == list(range(SIZE)))
     Int snk_u = py::len(py::load_global(threads_long_list::MIDDLE));  SNK_KEEP(snk_u);
-    list<Int> comp_5;  SNK_KEEP(comp_5);
+    list<Int> comp_5 = list<Int>::with_room(
+            py::room_of(py::load_global(threads_long_list::MIDDLE)));  SNK_KEEP(comp_5);
     const bool comp_own_1 = comp_5.unshared();
     {
         auto held = py::load_global(threads_long_list::MIDDLE);  SNK_KEEP(held);
@@ -424,7 +425,8 @@ void main()
     Int snk_u_3 = py::len(tmp_1);  SNK_KEEP(snk_u_3); SNK_DROP(tmp_1);
     Int item_1{};
     SNK_REQUIRE(py::load_global(threads_long_list::TOTAL).item(0, item_1), 119);  SNK_KEEP(item_1);
-    list<Int> comp_7;  SNK_KEEP(comp_7);
+    list<Int> comp_7 = list<Int>::with_room(py::room_of(py::load_global(threads_long_list::OWN)));
+            SNK_KEEP(comp_7);
     const bool comp_own_1_2 = comp_7.unshared();
     {
         auto held_2 = py::load_global(threads_long_list::OWN);  SNK_KEEP(held_2);

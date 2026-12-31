@@ -47,7 +47,10 @@ constexpr NativeRule native_rules[] = {
     {"b.lower", "Bi>B"}, {"b.mul", "Bii>B"}, {"b.to_list", "Bi>J"}, {"b.upper", "Bi>B"}, {"bytearray.fromhex", "s>A"},
     {"bytearray.new", ">A"}, {"bytearray.of_count", "i>A"}, {"bytearray.of_ints", "J>A"}, {"bytearray.of_view", "B>A"},
     {"bytes.fromhex", "s>M"}, {"bytes.new", ">M"}, {"bytes.of_count", "i>M"}, {"bytes.of_ints", "J>M"}, {"bytes.of_view", "B>M"},
-    {"chr", "i>s"}, {"decline", ">b"}, {"divmod_f", "ff>f"}, {"encode_ascii", "s>M"}, {"encode_latin1", "s>M"}, {"encode_named", "sss>M"},
+    {"chr", "i>s"}, {"decline", ">b"}, {"divmod_f", "ff>f"},
+    {"dyn.has_vars", "a>b"}, {"dyn.known_vars", "a>a"}, {"dyn.module_is", "as>b"}, {"dyn.note_ordered", "a>n"}, {"dyn.note_vars", "a>n"},
+    {"dyn.own_names", "a>b"}, {"dyn.set_vars", "aa>b"},
+    {"encode_ascii", "s>M"}, {"encode_latin1", "s>M"}, {"encode_named", "sss>M"},
     {"encode_utf8", "s>M"}, {"exc.cause", "e>E"}, {"exc.context", "e>E"}, {"exc.enter", "E>E"}, {"exc.handling", ">E"},
     {"exc.leave", "E>n"}, {"exc.own_repr", "E>s"}, {"exc.own_str", "E>s"}, {"exc.repr", "e>s"}, {"exc.repr_or_none", "E>s"},
     {"exc.reraise", ">e"}, {"exc.set_cause", "eE>n"}, {"exc.set_context", "eE>n"}, {"exc.set_suppress", "eb>n"}, {"exc.set_value", "eia>n"},
@@ -403,6 +406,7 @@ struct Verifier {
                     refuse("a list's storage out of range");
                 break;
             case T_TUPOF: case T_OPT: d.a = inner(); break;
+            case 23: (void)r.u32(); d.tag = T_GEN; break;   // (what it yields, which the generator says itself)
             case T_CLASS: d.a = r.u32(); break;
             case T_DICT: d.a = inner(); d.b = inner(); break;
             case T_TUPLE: case 18: case T_UNION: inners(); break;

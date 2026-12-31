@@ -77,7 +77,9 @@ port gives its own (as hex digits, below) or says what it does not take yet, or 
   fails when one is lost, and `--update-same` writes the list, which only grows. It also writes
   `tests/selfhost_vmgen_blob.txt`, the `vmgen.ml` the port follows: when images differ later, the test prints the
   `git diff` of what the port lacks;
-- **differs**: always a failure. The message is the first difference, in the image's terms (table and index;
+- **behind**: another image than the compiler's, for a program of `tests/selfhost_vm_behind.txt`: the port is not changed with
+  `vmgen.ml` any more, and what it lacks is that diff. `--update-same` writes this list too, and a program on it whose image is the same again fails;
+- **differs**, for any other program: always a failure. The message is the first difference, in the image's terms (table and index;
   or function, instruction and source line), from a reader of the image (`tests/vm_image.py`). An arm not ported must
   refuse, never guess, so that this count is zero from the first day.
 

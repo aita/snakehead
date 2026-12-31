@@ -46,7 +46,7 @@ ROOT = Path(__file__).resolve().parent.parent
 HERE = ROOT / "tests" / "loading"
 # (what goes from one side to the other: across_app.py with each)
 ACROSS = ("function", "keywords", "views", "kinds", "errors", "types", "deep", "operands", "iterators", "given")
-PLUGINS = ("hello.py", "maths.py", "pack", "fails.py", "needs.py", "shapes.py", "optionals.py", "one.py", "two.py", "both.py", "calls.py", "held.py",
+PLUGINS = ("hello.py", "maths.py", "pack", "fails.py", "needs.py", "shapes.py", "optionals.py", "one.py", "two.py", "both.py", "calls.py", "stepping.py", "held.py",
            "early.py", "early2.py", "early_late.py", "reads_early.py", "reads_import_plug.py", "reads_called_plug.py", "reads_inside_plug.py", "own_names_plugin.py", *(f"across_{n}.py" for n in ACROSS))
 
 # (a module that does not compile, what the error says)
@@ -77,6 +77,21 @@ import sys
 
 sys.path.insert(0, sys.argv[1])
 importlib.import_module(sys.argv[2])
+"""
+# What steps.py prints: typed code takes the values of an Iterator[T] as they are, so an iterator of others is refused
+STEPS = """none -1
+numbers 6
+numbers, maybe 6
+of a class below 4
+own, as objects 0,1,2
+own TypeError expected Iterator[int], got generator
+own, maybe TypeError expected Iterator[int] | None, got generator
+floats TypeError expected Iterator[int], got generator
+words TypeError expected Iterator[int], got generator
+words, as objects TypeError expected Iterator[Any], got generator
+a list TypeError expected Iterator[int], got list
+map TypeError typed code cannot give a loaded module's function to a function that calls it itself, a sort() or a min(), yet (Snakehead)
+filter TypeError typed code cannot give a loaded module's function to a function that calls it itself, a sort() or a min(), yet (Snakehead)
 """
 NOT_THE_SAME = {   # (dynamic code's limits, which `--dynamic` has too: X | Y and list[X] as values, throw() and close(), ...)
     "str_padding_huge", "alias_beside_module_var", "dataclass_key_object_field", "dict_get_union", "dyn_vars_order_by_path", "dynamic_bool_in_union", "dynamic_exit", "exit_object_parameters", "exit_star_args", "features_generics_unions",
@@ -315,6 +330,10 @@ class Suite:
             g = subprocess.run([*self.program(HERE, name, project), str(images), *args], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=1800)
             if (w.returncode, w.stdout) != (g.returncode, g.stdout) or w.returncode != 0:
                 self.fail(" ".join([f"{name}.py", *args]), f"CPython ({w.returncode}):\n{w.stdout}{w.stderr}\nhere ({g.returncode}):\n{g.stdout}{g.stderr}")
+        if self.compiled is None:   # (dynamic code in C++ has no form for an iterator of typed code's)
+            g = subprocess.run([*self.program(HERE, "steps", "steps.build"), str(images)], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=1800)
+            if (g.returncode, g.stdout) != (0, STEPS):
+                self.fail("steps.py", f"wanted:\n{STEPS}\nhere ({g.returncode}):\n{g.stdout}{g.stderr}")
         # what CPython has no word for: a source without its image, and what the file's name is
         shutil.copy(HERE / "plugins" / "maths.py", images / "only_source.py")
         for name, says in [("only_source", f"ModuleNotFoundError No module named 'only_source' ({images}/only_source.py is there, but a program loads bytecode: "

@@ -36,15 +36,15 @@ SNK_SMALL void Node::init_(Any op, tuple_of<Any> _dyn_args)
 }
 
 // L27: def __init__(self, op, *args):
-SNK_SMALL void Expr::init_(Any op, tuple_of<Any> _dyn_args)
+SNK_SMALL void Expr::init_(str op, tuple_of<Any> _dyn_args)
 {
     SNK_DEF("__init__", 27, void);
 
     Any args = py::box(_dyn_args);
     this->op = py::stored<Any>(this, Any());
     this->args = py::stored<Any>(this, Any());
-    auto [unpacked27, unpacked27_2] = std::pair<Any, Any>{op, args};
-    this->op = py::stored<Any>(this, unpacked27);
+    auto [unpacked27, unpacked27_2] = std::pair<str, Any>{op, args};
+    this->op = py::stored<Any>(this, py::box(unpacked27));
     this->args = py::stored<Any>(this, unpacked27_2);
 }
 
@@ -705,7 +705,7 @@ Any ev(Any n, Any env)
                                                     SNK_KEEP(part_before_1); SNK_CHECK_GC(34);
                                             Any part_before_2 = dynamic_match_args::ev(a, env);
                                                     SNK_KEEP(part_before_2); SNK_CHECK(34);
-                                            list<Any> comp;  SNK_KEEP(comp);
+                                            list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
                                             bool part_running = false;
                                             SNK_TRY {
                                                 Any r;  SNK_KEEP(r);
@@ -951,10 +951,9 @@ void snk_h_top()
                     (Node*) node_3, (Any) tmp_5, (Node*) node_4, (Any) tmp_6, (Any) tmp_7,
                     (Node*) node_5, (Any) tmp_8, (Node*) node_6, (Any) tmp_9, (Any) tmp_10,
                     (Node*) node_7, (py::shadow::ErasedWide) held, (Any) n_item_1, (Any) tmp_11,
-                    (Any) op_1, (Any) tmp_12, (Expr*) expr_1, (Expr*) expr_2, (Any) held40,
-                    (Any) op_2, (Any) tmp_13, (Any) tmp_14, (Expr*) expr_3, (Expr*) expr_4,
-                    (Any) held40_2, (Any) tmp_15, (Any) held40_3, (Any) held40_4, (Any) held40_5,
-                    (Any) tmp_16, (Any) held40_6);
+                    (Any) tmp_12, (Expr*) expr_1, (Expr*) expr_2, (Any) held40, (Any) tmp_13,
+                    (Any) tmp_14, (Expr*) expr_3, (Expr*) expr_4, (Any) held40_2, (Any) tmp_15,
+                    (Any) held40_3, (Any) held40_4, (Any) held40_5, (Any) tmp_16, (Any) held40_6);
     dynamic_match_args::snk_u_Zudyncls_NodeZd_ZuZumatch_args_Zu =
             py::stored_global<Any>(py::box(
             std::pair<Any, Any>{py::box(str("op")), py::box(str("args"))}));  SNK_GC();
@@ -1012,35 +1011,33 @@ void snk_h_top()
             py::stored_global<Any>(py::box(
             std::pair<Any, Any>{py::box(str("op")), py::box(str("args"))}));  SNK_GC();
     // L28: {}
-    Any tmp_11 = py::dyn::run(py::dyn::Op(49), "dict_of", {});  SNK_KEEP(tmp_11); SNK_CHECK_GC(28);
+    Any tmp_11 = py::dyn::empty_dict();  SNK_KEEP(tmp_11); SNK_CHECK(28);
     dynamic_match_args::snk_u_Zudyndef_evZd_env = py::stored_global<Any>(tmp_11);  SNK_CHECK(28);
     // L40: print(ev(Expr("+", 1, Expr("neg", 2), 3.5)), ev(Expr("let", "x", 5, Expr("add", "x",
     //         "x"))), ev({"op": 1, "z": 2}), ev((1, 2)), ev(None), ev(set()))
-    Any op_1 = py::box(str("+"));  SNK_KEEP(op_1); SNK_GC();
     Any tmp_12 = py::box(Int(1));  SNK_KEEP(tmp_12); SNK_GC();
-    Expr* expr_1 = py::init(py::make<Expr>(), py::box(str("neg")), tuple_of<Any>{py::box(Int(2))});
+    Expr* expr_1 = py::init(py::make<Expr>(), "neg", tuple_of<Any>{py::box(Int(2))});
             SNK_KEEP(expr_1); SNK_CHECK_GC(40);
-    Expr* expr_2 = py::init(py::make<Expr>(), op_1,
+    Expr* expr_2 = py::init(py::make<Expr>(), "+",
             tuple_of<Any>{tmp_12, py::box(expr_1), py::box(3.5)});
             SNK_KEEP(expr_2); SNK_CHECK_GC(40);
     Any held40 = dynamic_match_args::ev(py::box(expr_2), py::dyn::omitted_value());
             SNK_KEEP(held40); SNK_CHECK_GC(40);
-    Any op_2 = py::box(str("let"));  SNK_KEEP(op_2); SNK_GC();
     Any tmp_13 = py::box(str("x"));  SNK_KEEP(tmp_13); SNK_GC();
     Any tmp_14 = py::box(Int(5));  SNK_KEEP(tmp_14); SNK_GC();
-    Expr* expr_3 = py::init(py::make<Expr>(), py::box(str("add")),
+    Expr* expr_3 = py::init(py::make<Expr>(), "add",
             tuple_of<Any>{py::box(str("x")), py::box(str("x"))});
             SNK_KEEP(expr_3); SNK_CHECK_GC(40);
-    Expr* expr_4 = py::init(py::make<Expr>(), op_2, tuple_of<Any>{tmp_13, tmp_14, py::box(expr_3)});
-            SNK_KEEP(expr_4); SNK_CHECK_GC(40);
+    Expr* expr_4 = py::init(py::make<Expr>(), "let",
+            tuple_of<Any>{tmp_13, tmp_14, py::box(expr_3)});  SNK_KEEP(expr_4); SNK_CHECK_GC(40);
     Any held40_2 = dynamic_match_args::ev(py::box(expr_4), py::dyn::omitted_value());
             SNK_KEEP(held40_2); SNK_CHECK_GC(40);
     Any tmp_15 = py::dyn::run(py::dyn::Op(49), "dict_of",
             {py::box(str("op")), py::box(Int(1)), py::box(str("z")), py::box(Int(2))});
             SNK_KEEP(tmp_15);
             SNK_DROP(expr_1, expr_2, expr_3, expr_4, node_1, node_2, node_3, node_4);
-            SNK_DROP(node_5, node_6, op, op_1, op_2, other_1, sub_1, sub_2);
-            SNK_DROP(tmp_11, tmp_12, tmp_13, tmp_14, tmp_8); SNK_CHECK_GC(40);
+            SNK_DROP(node_5, node_6, op, other_1, sub_1, sub_2, tmp_11, tmp_12);
+            SNK_DROP(tmp_13, tmp_14, tmp_8); SNK_CHECK_GC(40);
     Any held40_3 = dynamic_match_args::ev(tmp_15, py::dyn::omitted_value());
             SNK_KEEP(held40_3); SNK_DROP(tmp_15); SNK_CHECK_GC(40);
     Any held40_4 = dynamic_match_args::ev(
@@ -1215,8 +1212,8 @@ static const py::dyn::Param snk_dyn_Expr_params0_[] = {{"op", 0, false}, {"_dyn_
 static const py::dyn::Method snk_dyn_Expr_methods_[] = {
     {"__init__", snk_dyn_Expr_params0_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
-         const auto a1_ = py::dyn::to_tuple(a[1]); if (py::raised()) return Any();
-        static_cast<Expr*>(o)->init_(a[0], a1_); return Any(); }},
+         const auto a0_ = py::dyn::to_str(a[0]); const auto a1_ = py::dyn::to_tuple(a[1]);
+        if (py::raised()) return Any(); static_cast<Expr*>(o)->init_(a0_, a1_); return Any(); }},
 };
 static const py::dyn::Field snk_dyn_Expr_attrs_[] = {
     {"__match_args__",
@@ -1229,9 +1226,9 @@ static const py::dyn::Param snk_dyn_Expr_init_[] = {{"op", 0, false}, {"_dyn_arg
 static const py::dyn::ClassTable snk_dyn_Expr_{&Expr::descriptor, snk_dyn_Expr_fields_, 2,
         snk_dyn_Expr_methods_, 1, snk_dyn_Expr_attrs_, 1,
         [](Object* o) -> Any* { return &static_cast<Expr*>(o)->dyn_attrs_; }, snk_dyn_Expr_init_, 2,
-        []([[maybe_unused]] const Any* a) -> Any { const auto a1_ = py::dyn::to_tuple(a[1]);
-        if (py::raised()) return Any();
-        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Expr>(), a[0], a1_))); },
+        []([[maybe_unused]] const Any* a) -> Any { const auto a0_ = py::dyn::to_str(a[0]);
+        const auto a1_ = py::dyn::to_tuple(a[1]); if (py::raised()) return Any();
+        return py::box(static_cast<const Object*>(py::init_rooted(py::make<Expr>(), a0_, a1_))); },
         "Expr.__init__", 0, nullptr, 0, &py::dyn::clone_object<Expr>};
 static const bool snk_dyn_Expr_registered_ = py::dyn::register_class(&snk_dyn_Expr_);
 

@@ -496,6 +496,14 @@ let find_partial k = note_read ("p:" ^ k); Hashtbl.find_opt partial_res k
 let mem_partial k = note_read ("p:" ^ k); Hashtbl.mem partial_res k
 let set_partial k v = unending v; Hashtbl.replace writes ("p:" ^ k) (); Hashtbl.replace partial_res k v
 
+(* How many empty displays without a type of their own the run has met (Check.empty_part) *)
+let empties = ref 0
+
+(* The partial types whose record may say a container alone, "@list" (Check.partial_part): a local's, a field's, an empty display's, a
+   parameter's whose default is None *)
+let nests k = List.exists (fun p -> String.starts_with ~prefix:p k) [ "local@"; "field@"; "value@"; "result@"; "param@" ]
+  && List.length (List.filter (fun p -> p = "elt" || p = "value" || p = "key") (String.split_on_char '#' k)) <= 6
+
 (* The first partial type that nothing settled in a run *)
 let unsettled () =
   let number n = Option.value (int_of_string_opt (String.sub n 2 (String.length n - 2))) ~default:max_int in
@@ -595,7 +603,11 @@ let assume_appended () =
    (Settled), and may come to another use of the same one *)
 let settled_as : (string, ty) Hashtbl.t = Hashtbl.create 8
 
+(* The record of the partial type that a local began with, in this run: (the instance, the name) -> its key *)
+let partial_names : (string * string, string) Hashtbl.t = Hashtbl.create 8
+
 let reset_run () =
+  Hashtbl.reset partial_names;
   Hashtbl.reset settled_as;
   unseen := []; all_declared := false; Hashtbl.reset partial_vars;
   Hashtbl.reset wanted;
@@ -649,6 +661,10 @@ let partial_var k kind =
 
 let is_placeholder = function TVar n -> String.length n > 0 && n.[0] = '?' | _ -> false
 
+(* (`*args` and `**kwargs`: the type of each item) *)
+let item_type (p : param) = match p.pkind, p.pty with (VarArgs | KwArgs), (TTupleOf t | TDict (_, t)) -> t | _, t -> t
+let open_param p = is_placeholder (item_type p)
+
 let rec mentions_placeholder (t : ty) =
   match t with
   | TVar n -> String.length n > 0 && n.[0] = '?'
@@ -657,7 +673,18 @@ let rec mentions_placeholder (t : ty) =
   | TTuple ts | TUnion ts -> List.exists mentions_placeholder ts
   | TFunc (ps, r) -> List.exists mentions_placeholder (r :: ps)
   | TGen (a, b, c) -> List.exists mentions_placeholder [ a; b; c ]
+  | TClass { origin = Some _; cself = false; targs; _ } -> List.exists mentions_placeholder targs
   | _ -> false
+
+(* The key of the function that a function value's placeholder stands for *)
+let function_key = function
+  | TVar n when String.starts_with ~prefix:"?fn:" n -> Some (String.sub n 4 (String.length n - 4))
+  | _ -> None
+
+(* Whether something in [t] waits for its type, functions apart, whose types are found where they are called *)
+let rec waits_in (t : ty) = match t with
+  | TVar _ -> mentions_placeholder t && function_key t = None
+  | t -> mentions_placeholder t && (let any = ref false in ignore (!map_ty (fun u -> if waits_in u then any := true; u) t); !any)
 
 (* The parameter placeholder an unannotated parameter is declared with, outside an instance. *)
 let param_placeholder = TVar "?param"
@@ -697,6 +724,9 @@ let join (a : ty) (b : ty) : ty option =
     | TNone, t | t, TNone -> Some (opt t true)
     | TVar f, TVar g when f <> g && grouped f g <> None -> Option.map (fun t -> opt t (an || bn)) (grouped f g)
     | _ when eq a' b' -> Some (opt a' (an || bn))
+    (* (what re's group() gives, `str | Any`, and a str) *)
+    | TMaybe t, _ when eq t b' -> Some a'
+    | _, TMaybe t when eq t a' -> Some b'
     | _ when !cdata_join a' b' <> None -> Some (opt (Option.get (!cdata_join a' b')) (an || bn))
     | TClass c, TClass d when c.cbuiltin = false && d.cbuiltin = false && c.tparams = [] && d.tparams = [] -> (
       match List.find_opt (fun k -> List.memq k (bases d)) (bases c) with
@@ -721,9 +751,11 @@ let describe_placeholder n =
     let fkey = before '#' (String.sub k 6 (String.length k - 6)) in
     Printf.sprintf "parameter %s of %s (None where a call leaves it out)" (after ':' k) (short fkey)
   | Some (PPartial (k, kind)) ->
-    let k = before '#' k in
+    let rec whole k = match after '#' k with "elt" | "key" | "value" | "none" | "late" when String.contains k '#' -> whole (before '#' k) | _ -> k in
+    let k = whole k in
     let what =
-      if starts "local@" k then after ':' k
+      (* (a class's attribute: Class_consts) *)
+      if starts "local@" k then (let n = after ':' k in Option.value (Hashtbl.find_opt Syntax.Diag.shown_names n) ~default:n)
       else if starts "field@" k then "self." ^ after '.' k
       else "a value" in
     (match kind with

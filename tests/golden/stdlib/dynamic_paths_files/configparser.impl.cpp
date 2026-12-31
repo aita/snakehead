@@ -857,7 +857,7 @@ void RawConfigParser::init_(Optional<dict<str, str>> defaults, bool allow_no_val
     this->_sections = py::stored<dict<str, dict<str, Optional<str>>>>(this,
             dict<str, dict<str, Optional<str>>>());
     this->_defaults = py::stored<dict<str, Optional<str>>>(this, dict<str, Optional<str>>());
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::with_room(py::room_of(delimiters));  SNK_KEEP(comp);
     for (str d : delimiters) {
         comp.append(d);
     }
@@ -865,7 +865,7 @@ void RawConfigParser::init_(Optional<dict<str, str>> defaults, bool allow_no_val
     str delim = "=|:";  SNK_KEEP(delim);
     if (!py::py_eq(this->_delimiters, list<str>{"=", ":"})) {
         // L479: delim = "|".join([re.escape(d) for d in self._delimiters])
-        list<str> comp_2;  SNK_KEEP(comp_2);
+        list<str> comp_2 = list<str>::with_room(py::room_of(this->_delimiters));  SNK_KEEP(comp_2);
         for (str d_2 : this->_delimiters) {  SNK_KEEP(d_2);
             str escape_1 = ::snk::re::escape<str>(d_2);  SNK_CHECK(479);
             comp_2.append(escape_1);
@@ -884,7 +884,7 @@ void RawConfigParser::init_(Optional<dict<str, str>> defaults, bool allow_no_val
             std::in_place_index<1>, configparser::SECT_}, enum_value_(::snk::re::VERBOSE));
             SNK_KEEP(compile_2); SNK_CHECK(481);
     this->SECTCRE = compile_2;
-    list<str> patterns;  SNK_KEEP(patterns);
+    list<str> patterns = list<str>::with_room(py::room_of(comment_prefixes));  SNK_KEEP(patterns);
     str prefix;  SNK_KEEP(prefix);
     for (str prefix_item_1 : comment_prefixes) {  SNK_KEEP(prefix_item_1);
         prefix = prefix_item_1;  SNK_KEEP(prefix);
@@ -1289,7 +1289,7 @@ Optional<str> RawConfigParser::get(str section, str option, bool raw, Optional<d
             (dict<str, Optional<str>>) mapping, (Optional<str>) value);
 
     if (section != this->default_section && !this->_sections.contains(section)) {
-        if (fallback == Optional<str>{py::some, configparser::UNSET_}) {
+        if (fallback == configparser::UNSET_) {
             // L642: raise NoSectionError(section)
             SNK_RAISE(py::init_rooted(py::make<NoSectionError>(), section), 642);
         }
@@ -1321,7 +1321,7 @@ Optional<str> RawConfigParser::get(str section, str option, bool raw, Optional<d
         }
     }
             SNK_DROP(option);
-    if (fallback == Optional<str>{py::some, configparser::UNSET_}) {
+    if (fallback == configparser::UNSET_) {
         // L655: raise NoOptionError(name, section)
         SNK_RAISE(py::init_rooted(py::make<NoOptionError>(), name, section), 655);
     }

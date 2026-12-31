@@ -37,7 +37,7 @@ takes 4 seconds, `snakehead-formal` 14: a job of their own would save nothing.)
   and each push has a part of it;
 - `--assert-wrapping`, `--no-opt` and `--one-thread` (28, 22 and 11) run in the week's set alone: "The clang variants";
 - `boards` (3) too: programs built for the microcontroller boards change seldom, but in no set nobody saw that the smallest had grown by a third;
-- `front-end-slow` is divided between two machines.
+- `front-end-slow` is divided between two machines, and `tests/cpython_lib_test.py`, which takes every processor, has one of its own (`cpython-lib`).
 
 That makes 460 to 480 a turn (*est.*) where the runtime moved, and less where it did not. Still long: `large_frames` in MSVC's release build, 20 minutes for one
 program, whose large frames are what it tests.

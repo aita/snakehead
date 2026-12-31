@@ -1,0 +1,19 @@
+snakehead-interface 1
+module dynamic_std_typed (dynamic_std_typed.py)
+imports bisect heapq math random _dyn_bisect _dyn_heapq _dyn_math _dyn_random re _dyn_re _dyn_collections
+def odd(flag: bool) -> int | str: noalloc
+def shortest(edges: list[list[tuple[int, int]]], start: int, n: int) -> list[int]: may raise MemoryError, IndexError, TypeError, KeyError, KeyboardInterrupt, RecursionError; may allocate; escapes start
+def mixed_heap(xs: list[float | int]) -> list[Any]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, BaseException, KeyboardInterrupt; may allocate
+def shadowed(heappush: Callable[[list[int], int], None], h: list[int]) -> list[int]: may raise TypeError, RecursionError; may allocate; escapes h
+class Task: heap
+  field rank: int
+  field name: str
+  def __init__(rank: int, name: str) -> None: noalloc; escapes rank, name
+  def __lt__(other: Any) -> bool: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError; may allocate; escapes other
+def tasks() -> list[Any]: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, BaseException, KeyboardInterrupt; may allocate
+def words(text: str) -> Any: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, KeyboardInterrupt, BaseException, UnicodeEncodeError, LookupError, UnicodeDecodeError, MemoryError, Exception; may allocate; escapes text
+def kinds() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, KeyboardInterrupt, MemoryError, Exception, BaseException, UnicodeEncodeError, LookupError, UnicodeDecodeError; may allocate
+def places() -> None: may raise OverflowError, ValueError, IndexError, TypeError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, UnicodeEncodeError, MemoryError, KeyboardInterrupt, Exception; may allocate
+def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, MemoryError, KeyboardInterrupt, BaseException, UnicodeEncodeError, LookupError, UnicodeDecodeError, Exception; may allocate
+def $start() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, re.PatternError, MemoryError, KeyboardInterrupt, BaseException, UnicodeEncodeError, LookupError, UnicodeDecodeError, Exception; may allocate
+cpp-interface 73151e9d6210be0297b13694e2711cc7

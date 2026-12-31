@@ -423,7 +423,7 @@ void main()
     }
     list<Derived*> derived = comp;  SNK_KEEP(derived); SNK_DROP(comp);
     // L216: print([x.k for x in derived])
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(derived));  SNK_KEEP(comp_2);
     for (Derived* x : derived) {  SNK_KEEP(x); SNK_GC_POLL(216);
         SNK_REQUIRE(py::field_set_ok(x, &Base::fields_set_, 0, "k"), 216);
         comp_2.append(py::get_field(x, &Base::k, &Base::fields_set_, 0, "k"));
@@ -441,7 +441,7 @@ void main()
     }
     list<Below*> below = comp_3;  SNK_KEEP(below); SNK_DROP(comp_3);
     // L218: print([x.k for x in below])
-    list<Int> comp_4;  SNK_KEEP(comp_4);
+    list<Int> comp_4 = list<Int>::with_room(py::room_of(below));  SNK_KEEP(comp_4);
     for (Below* x_2 : below) {  SNK_KEEP(x_2); SNK_GC_POLL(218);
         SNK_REQUIRE(py::field_set_ok(x_2, &Base::fields_set_, 0, "k"), 218);
         comp_4.append(py::get_field(x_2, &Base::k, &Base::fields_set_, 0, "k"));
@@ -460,7 +460,7 @@ void main()
     }
     list<PostBelow*> posts = comp_5;  SNK_KEEP(posts); SNK_DROP(comp_5);
     // L220: print([x.k for x in posts])
-    list<Int> comp_6;  SNK_KEEP(comp_6);
+    list<Int> comp_6 = list<Int>::with_room(py::room_of(posts));  SNK_KEEP(comp_6);
     for (PostBelow* x_3 : posts) {  SNK_KEEP(x_3); SNK_GC_POLL(220);
         comp_6.append(x_3->k);
     }
@@ -478,7 +478,7 @@ void main()
     }
     list<Operators*> operators = comp_7;  SNK_KEEP(operators); SNK_DROP(comp_7);
     // L222: print([x.k for x in operators])
-    list<Int> comp_8;  SNK_KEEP(comp_8);
+    list<Int> comp_8 = list<Int>::with_room(py::room_of(operators));  SNK_KEEP(comp_8);
     for (Operators* x_4 : operators) {  SNK_KEEP(x_4); SNK_GC_POLL(222);
         comp_8.append(x_4->k);
     }
@@ -495,7 +495,7 @@ void main()
     }
     list<Calls*> calls = comp_9;  SNK_KEEP(calls); SNK_DROP(comp_9);
     // L224: print([x.k for x in calls])
-    list<Int> comp_10;  SNK_KEEP(comp_10);
+    list<Int> comp_10 = list<Int>::with_room(py::room_of(calls));  SNK_KEEP(comp_10);
     for (Calls* x_5 : calls) {  SNK_KEEP(x_5); SNK_GC_POLL(224);
         comp_10.append(x_5->k);
     }
@@ -513,7 +513,7 @@ void main()
             SNK_DROP(e);
     list<Withs*> withs = comp_11;  SNK_KEEP(withs); SNK_DROP(comp_11);
     // L226: print([x.k for x in withs])
-    list<Int> comp_12;  SNK_KEEP(comp_12);
+    list<Int> comp_12 = list<Int>::with_room(py::room_of(withs));  SNK_KEEP(comp_12);
     for (Withs* x_6 : withs) {  SNK_KEEP(x_6); SNK_GC_POLL(226);
         comp_12.append(x_6->k);
     }
@@ -531,7 +531,7 @@ void main()
     }
     list<Runtime*> runtime = comp_13;  SNK_KEEP(runtime); SNK_DROP(comp_13);
     // L228: print([x.k for x in runtime])
-    list<Int> comp_14;  SNK_KEEP(comp_14);
+    list<Int> comp_14 = list<Int>::with_room(py::room_of(runtime));  SNK_KEEP(comp_14);
     for (Runtime* x_7 : runtime) {  SNK_KEEP(x_7); SNK_GC_POLL(228);
         comp_14.append(x_7->k);
     }
@@ -548,7 +548,7 @@ void main()
     }
     list<Makes*> makes = comp_15;  SNK_KEEP(makes); SNK_DROP(comp_15);
     // L230: print([x.k for x in makes])
-    list<Int> comp_16;  SNK_KEEP(comp_16);
+    list<Int> comp_16 = list<Int>::with_room(py::room_of(makes));  SNK_KEEP(comp_16);
     for (Makes* x_8 : makes) {  SNK_KEEP(x_8); SNK_GC_POLL(230);
         comp_16.append(x_8->k);
     }
@@ -566,7 +566,7 @@ void main()
     }
     list<Control*> control = comp_17;  SNK_KEEP(control); SNK_DROP(comp_17);
     // L232: print([x.k for x in control])
-    list<Int> comp_18;  SNK_KEEP(comp_18);
+    list<Int> comp_18 = list<Int>::with_room(py::room_of(control));  SNK_KEEP(comp_18);
     for (Control* x_9 : control) {  SNK_KEEP(x_9); SNK_GC_POLL(232);
         comp_18.append(x_9->k);
     }

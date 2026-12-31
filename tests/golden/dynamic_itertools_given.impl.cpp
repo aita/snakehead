@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -41,8 +42,33 @@ SNK_SMALL Iterator<Int>* Bag::snk_u_ZuZuiter_Zu()
 // L14: def __getitem__(self, i):
 Any Row::snk_u_ZuZugetitem_Zu(Any i)
 {
-    SNK_DEF("__getitem__", 14, Any);  SNK_ROOTS(i);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_gt(i, py::box(Int(3)), is_1))
+                break;
+            if (is_1) {
+                break;
+            }
+            break;
+        }
+        while (true) {
+            bool is_3 = false;
+            if (!py::dyn::quick_gt(i, py::box(Int(3)), is_3))
+                break;
+            if (is_3) {
+                break;
+            }
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(i, i, sum_1))
+                break;
+            return sum_1;
+        }
+    }
+    static constexpr py::Function fn_{"__getitem__", snk_file_, 14};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(i);
     // L15: if i > 3:
     //          raise IndexError(i)
     bool tmp_1 = py::dyn::gt(i, py::box(Int(3)));  SNK_CHECK_GC(15);
@@ -153,7 +179,7 @@ void changed()
     // L33: xs = xs if len(xs) else None
     Int tmp_1 = py::dyn::len(xs);  SNK_KEEP(tmp_1); SNK_CHECK(33);
     xs = tmp_1 != 0 ? xs : Any();  SNK_KEEP(xs); SNK_GC();
-    list<Any> out_;  SNK_KEEP(out_);
+    list<Any> out_ = list<Any>::to_fill();  SNK_KEEP(out_);
     Any x;  SNK_KEEP(x);
     // L35: for x in itertools.islice(xs, 6):
     //          out.append(x)

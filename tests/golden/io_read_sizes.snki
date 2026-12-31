@@ -1,0 +1,7 @@
+snakehead-interface 1
+module io_read_sizes (io_read_sizes.py)
+imports io os tempfile os.path
+def main() -> None: may raise MemoryError, OverflowError, ValueError, Exception, UnicodeEncodeError, LookupError, IndexError, RuntimeError, TypeError, UnicodeDecodeError, OSError, BaseException, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, AssertionError; may allocate
+def $init() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, FileNotFoundError, BaseException, FileExistsError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, AssertionError; may allocate
+def $start() -> None: may raise Exception, IndexError, RuntimeError, OverflowError, TypeError, ValueError, MemoryError, UnicodeDecodeError, UnicodeEncodeError, LookupError, OSError, FileNotFoundError, BaseException, FileExistsError, io.UnsupportedOperation, RecursionError, KeyboardInterrupt, AssertionError; may allocate
+cpp-interface 154529033bcc429eba7f23e8e3fe271c

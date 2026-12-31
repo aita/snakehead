@@ -32,7 +32,8 @@ SNK_SMALL void Hist::init_(Any n)
 {
     SNK_DEF("__init__", 25, void);  SNK_ROOTS(this, n);
 
-    ::snk::_dyn_collections::deque::init_(py::box(list<Any>()), n);  SNK_DROP(n); SNK_CHECK_GC(25);
+    ::snk::_dyn_collections::deque::init_(py::box(list<Any>::to_fill()), n);
+            SNK_DROP(n); SNK_CHECK_GC(25);
     py::set_field(this, &Hist::k, &Hist::fields_set_, 0) = 0;
 }
 
@@ -744,10 +745,8 @@ void snk_h_top()
     Any tmp_37 = py::dyn::getitem(e_2, py::box(Int(0)));  SNK_KEEP(tmp_37); SNK_CHECK_GC(32);
     bool tmp_38 = py::dyn::is_same(tmp_37, dynamic_deque_values::d);  SNK_CHECK_GC(32);
     py::print(tmp_33 - tmp_34, tmp_36, tmp_38);  SNK_CHECK_GC(32);
-    py::dyn::run(py::dyn::Op(46), "", {dynamic_deque_values::d, py::box(Int(0))});
-            SNK_CHECK_GC(33);
-    py::dyn::run(py::dyn::Op(46), "", {dynamic_deque_values::d, py::box(Int(-1))});
-            SNK_CHECK_GC(33);
+    py::dyn::delitem(dynamic_deque_values::d, py::box(Int(0)));  SNK_CHECK_GC(33);
+    py::dyn::delitem(dynamic_deque_values::d, py::box(Int(-1)));  SNK_CHECK_GC(33);
     py::dyn::setitem(dynamic_deque_values::d, py::box(Int(0)), py::box(str("z")));
             SNK_CHECK_GC(33);
     // L33: print(d, any(d), sum(deque([1, 2])), list(map(str, d)), list(zip(d, d))[0],

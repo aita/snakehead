@@ -123,6 +123,7 @@ void snk_h_top()
                     (Any) tmp_3, (Any) held18_3, (list<Any>) comp, (Any) tmp_4, (Any) tmp_5,
                     (py::shadow::ErasedWide) held, (Any) c, (Any) held18_4);
     ::snk::_dyn_functools::snk_h_init();  SNK_CHECK_GC(4);
+    dynamic_wraps_names_read::one = py::stored_global<Any>(py::dyn::unbound());
     // L16: pr
     Any tmp_1 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_wraps_names_read::_decorated_one>,
@@ -151,7 +152,7 @@ void snk_h_top()
             [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
             SNK_KEEP(tmp_3); SNK_CHECK_GC(18);
     Any held18_3 = py::dyn::getattr(site_name_1, tmp_3);  SNK_KEEP(held18_3); SNK_CHECK(18);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any tmp_4 = py::box(&C::descriptor);  SNK_KEEP(tmp_4); SNK_GC();
     Any tmp_5 = py::dyn::run(py::dyn::Op(49), "typeobj", {py::box(str("int"))});
             SNK_KEEP(tmp_5); SNK_DROP(pr_1, tmp_1, tmp_2, tmp_3); SNK_CHECK_GC(18);

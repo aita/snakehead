@@ -108,8 +108,99 @@ std::int64_t typed_dict_in(const Image* im, std::uint32_t t)
     }
 }
 
-// a typed register of type t (of image im) as an Any word
+// -- typed dicts that dynamic code has: `d["k"] = None` of a dict[str, Animal], whose reader in typed code would call a method of it --
+
 std::string type_text(const Image* im, std::uint32_t t);
+bool value_fits(Word x, const Image* im, std::uint32_t t, Word* out);
+void lend_word(Word w, const Image* im, std::uint32_t t, Word out, Given how);
+constinit std::atomic<const NotedDictType*> noted_dicts{nullptr};
+// The dict o of keys that are strs and values that are references or Anys, of type t: known to be one from now on
+void note_dict(Object* o, const Image* im, std::uint32_t t)
+{
+    const bool strs = o->type == &VDictS::gc_type || o->type == dict_variant<str, v_refs>();
+    if (!strs && o->type != &VDictA::gc_type)   // (noted already)
+        return;
+    const snakehead::gc::Type* const like = strs ? dict_variant<str, v_refs>() : dict_a_strs();
+    const NotedDictType* const first = noted_dicts.load(std::memory_order_acquire);
+    for (const NotedDictType* p = first; p != nullptr; p = p->next)
+        if (p->im == im && p->t == t && p->x.trace == like->trace) {
+            o->type = &p->x;
+            return;
+        }
+    auto* const made = new NotedDictType{*like, im, t, first};
+    while (!noted_dicts.compare_exchange_weak(made->next, made, std::memory_order_acq_rel)) {}
+    o->type = &made->x;
+}
+// ... those in v, of type t, as well
+bool dict_inside(const Image* im, std::uint32_t t)
+{
+    const TypeDesc& d = im->types[t];
+    switch (d.tag) {
+    case T_DICT: return im->types[d.a].tag == T_STR;
+    case T_LIST: case T_OPT: case T_TUPOF: return dict_inside(im, d.a);
+    case T_TUPLE: case T_ANY: return std::any_of(d.items.begin(), d.items.end(), [&](std::uint32_t x) { return dict_inside(im, x); });
+    default: return false;
+    }
+}
+void note_dicts(Word v, const Image* im, std::uint32_t t)
+{
+    if (any_kind(v) != A_OBJ || v.p == nullptr || !dict_inside(im, t))
+        return;
+    const TypeDesc& d = im->types[t];
+    switch (d.tag) {
+    case T_DICT: return note_dict(v.p, im, t);
+    case T_OPT: return note_dicts(v, im, d.a);
+    case T_LIST: case T_TUPOF:
+        if (plain_type(v.p) == &ListObject<Object*>::gc_type || plain_type(v.p) == &ListObject<Word>::gc_type)
+            for (std::int64_t i = 0; i < list_size(v.p); i++)
+                note_dicts(list_get(v.p, i), im, d.a);
+        return;
+    case T_TUPLE:
+        if (is_tuple_object(v.p) && tuple_size(v.p) == static_cast<std::int64_t>(d.items.size()))
+            for (std::size_t i = 0; i < d.items.size(); i++)
+                note_dicts(fields_of(v.p)[i], im, d.items[i]);
+        return;
+    case T_ANY:
+        if (const std::int64_t m = any_member(v, im, d); m >= 0)
+            note_dicts(v, im, static_cast<std::uint32_t>(m));
+        return;
+    default: return;
+    }
+}
+// A value that dynamic code reads from the dict o
+Word value_of_dict(const Object* o, Word v)
+{
+    if (const NotedDictType* const n = noted_dict(o); n != nullptr)
+        note_dicts(v, n->im, n->im->types[n->t].b);
+    return v;
+}
+bool dict_takes_all(const NotedDictType* n)
+{
+    const TypeDesc& v = n->im->types[n->im->types[n->t].b];
+    return v.tag == T_ANY && v.a == 0 && v.items.empty();
+}
+// x, which dynamic code puts into the dict o, as a value of it; or the TypeError
+Word value_for_dict(const Object* o, Word x)
+{
+    const NotedDictType* const n = noted_dict(o);
+    if (n == nullptr || dict_takes_all(n))
+        return x;
+    const std::uint32_t t = n->im->types[n->t].b;
+    Word out;
+    // (a member of an IntEnum: typed code would have the int)
+    const bool member = any_kind(x) == A_OBJ;
+    const bool takes = value_fits(x, n->im, t, &out);
+    if (raised())
+        return Word();
+    if (!takes || (member && any_kind(out) != A_OBJ)) {
+        const std::string type = type_text(n->im, n->t);
+        return throw_text<TypeError>("a " + type + " takes no " + any_type_name(x) + " (typed code holds the dict, whose hint gives its values' type)"), Word();
+    }
+    lend_word(x, n->im, t, out, Given::Keep);
+    return out;
+}
+
+// a typed register of type t (of image im) as an Any word
 Word box_as(Word v, const Image* im, std::uint32_t t, bool member)
 {
     const TypeDesc& d = im->types[t];
@@ -151,6 +242,10 @@ Word box_as(Word v, const Image* im, std::uint32_t t, bool member)
             return wp(out.object());
         }
         return wp(any_list_of(v.p));
+    case T_DICT:
+        if (v.p != nullptr && im->types[d.a].tag == T_STR)
+            note_dict(v.p, im, t);
+        return v;
     case T_ANY: {   // a union's list of tuples or enums' members
         const std::int64_t m = member ? -1 : any_member(v, im, d);
         return m >= 0 && im->types[static_cast<std::size_t>(m)].tag == T_LIST ? box_as(v, im, static_cast<std::uint32_t>(m), member) : v;
@@ -256,7 +351,7 @@ Word typed_ref_item(Object* o, std::int64_t i)
     const auto* f = static_cast<const FieldListW*>(o);
     const std::uint32_t e = f->im->types[f->t].a;
     switch (f->im->types[e].tag) {
-    case T_LIST: case T_TUPLE: case T_TUPOF: return box_dynamic(list_get(f->of, i), f->im, e);   // (a list in it by reference)
+    case T_LIST: case T_TUPLE: case T_TUPOF: case T_DICT: return box_dynamic(list_get(f->of, i), f->im, e);   // (a list in it by reference)
     case T_ANY: return box_field(list_get(f->of, i), f->im, e);   // (a union's too)
     default: return typed_inside(f->im, e, false) ? box_as(list_get(f->of, i), f->im, e) : any_of_element(f->of, i);
     }
@@ -273,12 +368,12 @@ Word hand_word(Word x, Int levels)
 Word item_for(const FieldListW* f, Word x)
 {
     const std::uint32_t e = f->im->types[f->t].a;
-    if (f->im->types[e].tag == T_TUPLE || f->im->types[e].tag == T_TUPOF)
-        return snakehead::dyn::refuse_field_list("a change"), Word();
     if (!snakehead::dyn::changing_typed(f->of))
         return Word();
     Word out;
-    if (!dyn_to(x, f->im, e, &out))
+    // (a member of an IntEnum: typed code would have the int)
+    const bool member = f->im->types[e].tag == T_INT && any_kind(x) == A_OBJ;
+    if (member || !dyn_to(x, f->im, e, &out))
         return raised() ? void() : throw_text<TypeError>("a " + type_text(f->im, f->t) + " takes no " + any_type_name(x) + " (typed code holds the list, whose hint gives its items' type)"), Word();
     lend_word(x, f->im, e, out, Given::Keep);
     return out;
@@ -456,7 +551,8 @@ bool check_dict_a_key(const Object* d, Word key)
 void set_dict_a(Object* d, Word key, Word x)
 {
     if (check_dict_a_key(d, key))
-        dict<AnyKey, Word>::of_object(static_cast<VDictA*>(d)).set(AnyKey{key}, x);
+        if (x = value_for_dict(d, x); !raised())
+            dict<AnyKey, Word>::of_object(static_cast<VDictA*>(d)).set(AnyKey{key}, x);
 }
 
 std::int64_t py_hash(Word w, const char* as);
@@ -1506,11 +1602,11 @@ Word dview_list(Object* v)
         if (kind == 0)
             out.append(of_str(k));
         else if (kind == 1)
-            out.append(x);
+            out.append(value_of_dict(d.p, x));
         else {
             Object* t = new_tuple(2, TREF_ANY);
             shade_word(fields_of(t)[0] = of_str(k));
-            shade_word(fields_of(t)[1] = x);
+            shade_word(fields_of(t)[1] = value_of_dict(d.p, x));
             out.append(wp(t));
         }
     }
@@ -1550,8 +1646,33 @@ std::string type_text(const Image* im, std::uint32_t t)
             t += (t.empty() ? "" : " | ") + type_text(im, x);
         return t;
     }
+    case T_GEN: return d.a != 0 ? "Iterator[" + type_text(im, d.a - 1) + "]" : "an iterator";
     case T_KIND: return d.a == 0 ? "dict" : d.a == 1 ? "set" : "frozenset";
     default: return "this type";
+    }
+}
+
+// Whether a value of type t in im is one of type u in jm, held the same way
+bool type_goes_as(const Image* im, std::uint32_t t, const Image* jm, std::uint32_t u)
+{
+    if (im == jm && t == u)
+        return true;
+    const TypeDesc &d = im->types[t], &e = jm->types[u];
+    if (d.tag != e.tag || d.items.size() != e.items.size())
+        return false;
+    switch (d.tag) {
+    case T_INT: case T_FLOAT: case T_BOOL: case T_NONE: case T_STR: case T_EXC: return true;
+    case T_CLASS: return snakehead::dyn::subclass_of(im->classrefs[d.a].desc, jm->classrefs[e.a].desc);
+    case T_LIST: return d.b == e.b && type_goes_as(im, d.a, jm, e.a);
+    case T_OPT: case T_TUPOF: return type_goes_as(im, d.a, jm, e.a);
+    case T_DICT: return type_goes_as(im, d.a, jm, e.a) && type_goes_as(im, d.b, jm, e.b);
+    case T_TUPLE:
+        for (std::size_t i = 0; i < d.items.size(); i++)
+            if (!type_goes_as(im, d.items[i], jm, e.items[i]))
+                return false;
+        return true;
+    case T_ANY: return d.a == e.a && d.items.empty();
+    default: return false;
     }
 }
 
@@ -1651,9 +1772,64 @@ bool union_takes(Word w, const Image* im, const TypeDesc& d, Word* out, bool mem
 }
 
 bool as_member(Word w, const Image* im, std::uint32_t t, Word* out);
+// Whether x, dynamic code's, is a value of a typed dict whose values are of type t: *out, as it is there
+bool dict_is(Object* o, const Image* im, std::uint32_t t);
+bool value_fits(Word x, const Image* im, std::uint32_t t, Word* out)
+{
+    const TypeDesc& d = im->types[t];
+    *out = x;
+    if (d.tag == T_OPT)
+        return any_kind(x) == A_NONE || value_fits(x, im, d.a, out);
+    // (a number in a dict of `int | None`: an Any as it is)
+    if (d.tag == T_INT || d.tag == T_FLOAT || d.tag == T_BOOL) {
+        Word raw;
+        if (!dyn_to(x, im, t, &raw))
+            return false;
+        *out = d.tag == T_INT ? box_int(iv(raw)) : d.tag == T_FLOAT ? box_float(raw.f) : x;
+        return true;
+    }
+    // (a dict of dynamic code in a typed one: itself, where its keys are strs and its values of the type)
+    if (d.tag == T_DICT && is_dict_a(x)) {
+        if (im->types[d.a].tag != T_STR)
+            return false;
+        SNAKEHEAD_VM_HOLD(x.p);
+        for (auto [key, v] : dict_a(x).items()) {
+            Word same;
+            if (any_kind(key.w) != A_OBJ || key.w.p == nullptr || key.w.p->type != &StrObject::gc_type || !value_fits(v, im, d.b, &same) || same.u != v.u)
+                return false;
+        }
+        note_dict(x.p, im, t);
+        return dict_is(x.p, im, t);
+    }
+    return dyn_to(x, im, t, out);
+}
+// Whether typed code may have the dict o as one of type t: what it was noted as, by the text (another module's type is another). One
+// that nobody noted (a copy that dynamic code made) is one where its values are
+bool only_read_dict();
+bool dict_is(Object* o, const Image* im, std::uint32_t t)
+{
+    if (im->types[im->types[t].a].tag != T_STR || !(is_dict_type_refs(o->type) || is_dict_a_strs(o)))
+        return true;
+    if (const NotedDictType* const n = noted_dict(o); n != nullptr) {
+        const TypeDesc& v = im->types[im->types[t].b];
+        const bool takes_all = v.tag == T_ANY && v.a == 0 && v.items.empty();
+        if ((n->im == im && n->t == t) || (takes_all && only_read_dict()) || type_text(n->im, n->t) == type_text(im, t))
+            return true;
+        if (!only_read_dict() || is_dict_a_strs(o))   // (typed code that only reads it may have it where its values are of the type)
+            return false;
+    } else if (is_dict_a_strs(o))   // (typed code's dict[str, Any])
+        return im->types[im->types[t].b].tag == T_ANY;
+    for (auto [k, x] : dict<str, Word>::of_object(static_cast<VDictS*>(o)).items())
+        if (Word same; !value_fits(x, im, im->types[t].b, &same) || same.u != x.u)
+            return false;
+    if (!only_read_dict())
+        note_dict(o, im, t);
+    return true;
+}
 // An Any word where a value of type t is expected (DYNTO, a parameter of a dynamic call): the
 // typed word, a float taking an int, an Optional taking None. False when it holds another type.
 bool only_read = false;   // whether typed code only reads what is converted (Given::Read)
+bool only_read_dict() { return only_read; }
 bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
 {
     const TypeDesc& d = im->types[t];
@@ -1722,14 +1898,14 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
     }
     case T_DICT: {
         if (member || im->types[d.a].tag != T_STR || im->types[d.b].tag != T_ANY)   // (a typed dict held as it is)
-            return k == A_OBJ && is_typed_dict(w.p, im, t);
+            return k == A_OBJ && is_typed_dict(w.p, im, t) && dict_is(w.p, im, t);
         if (k == A_OBJ && is_dict_s(w.p))
-            return true;
+            return dict_is(w.p, im, t);
         // a dict of dynamic code whose keys are strs: itself, which takes no other key from then on
         if (!is_dict_a(w))
             return false;
         if (is_dict_a_strs(w.p))
-            return true;
+            return dict_is(w.p, im, t);
         SNAKEHEAD_VM_HOLD(w.p);
         for (auto [key, x] : dict_a(w).items())
             if (any_kind(key.w) != A_OBJ || key.w.p == nullptr || key.w.p->type != &StrObject::gc_type)
@@ -1746,7 +1922,12 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
         if (k == A_OBJ && im->loaded && w.p->type == &gen_class_gctype() && !yields_anys(w.p))
             return throw_text<TypeError>("a generator whose values have a type of the program's is not supported here in a loaded module"), false;
 #endif
-        return k == A_OBJ && w.p->type == &gen_class_gctype();
+        if (k != A_OBJ || w.p->type != &gen_class_gctype())
+            return false;
+        // (a loaded module's generator yields Anys, which typed code would read as its own values)
+        if (const Func* const g = static_cast<const GenObj*>(w.p)->fn; d.a != 0 && (g->image != im || g->ytype != d.a))
+            return g->ytype != 0 && type_goes_as(g->image, g->ytype - 1, im, d.a - 1);
+        return true;
     case T_ENUM:
         if ((d.b & 32) != 0) {   // (a Flag: its value, an int)
             if (k != A_INT)
@@ -3171,7 +3352,8 @@ Word dyn_getitem(Word v, Word key)
     if (any_kind(v) == A_OBJ && is_dict_s(v.p)) {
         if (any_kind(key) != A_OBJ || key.p->type != &StrObject::gc_type)
             return throw_key(key), Word();
-        return dict<str, Word>::of_object(static_cast<VDictS*>(v.p))[as_str(key)];
+        const Word x = dict<str, Word>::of_object(static_cast<VDictS*>(v.p))[as_str(key)];
+        return raised() ? x : value_of_dict(v.p, x);
     }
     Word out;
     if (dunder(v, "__getitem__", &key, 1, &out))
@@ -3229,7 +3411,9 @@ void dyn_setitem(Word v, Word key, Word x)
     if (any_kind(v) == A_OBJ && is_dict_s(v.p)) {
         if (any_kind(key) != A_OBJ || key.p->type != &StrObject::gc_type)
             return throw_text<TypeError>(std::string("this dict takes str keys only, not ") + any_type_name(key) + ": typed code holds it as a dict[str, Any] (give typed code dict(...) of it)");
-        dict<str, Word>::of_object(static_cast<VDictS*>(v.p)).set(as_str(key), x);
+        const Word made = value_for_dict(v.p, x);
+        if (!raised())
+            dict<str, Word>::of_object(static_cast<VDictS*>(v.p)).set(as_str(key), made);
         return;
     }
     Word rest[2] = {key, x}, out;
@@ -4900,7 +5084,7 @@ void dict_update(Word d, Word other)
     if (raised())
         return;
     if (is_dict_w(other)) {
-        if (is_dict_a(other) && is_dict_a(d) && (!is_dict_a_strs(d.p) || is_dict_a_strs(other.p))) {
+        if (is_dict_a(other) && is_dict_a(d) && noted_dict(d.p) == nullptr && (!is_dict_a_strs(d.p) || is_dict_a_strs(other.p))) {
             dict_a(d).update(dict_a(other));   // (by the hashes it keeps)
         } else if (is_dict_a(other)) {
             Object* pairs = dict_a_list(other, 2).p;
@@ -5573,7 +5757,14 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
         if (name == "pop" && (n == 2 || n == 3))
             return n == 3 ? d.pop(AnyKey{args[1]}, args[2]) : d.pop(AnyKey{args[1]});
         if (name == "setdefault" && (n == 2 || n == 3))
-            return check_dict_a_key(v.p, args[1]) ? d.setdefault(AnyKey{args[1]}, n == 3 ? args[2] : wp(nullptr)) : Word();
+        {
+            if (!check_dict_a_key(v.p, args[1]))
+                return Word();
+            Word x = n == 3 ? args[2] : wp(nullptr);
+            if (noted_dict(v.p) != nullptr && !d.contains(AnyKey{args[1]}))
+                x = value_for_dict(v.p, x);
+            return raised() ? Word() : d.setdefault(AnyKey{args[1]}, x);
+        }
         if (name == "keys" && n == 1)
             return new_dview(v, 0);
         if (name == "values" && n == 1)
@@ -5612,14 +5803,22 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
             if (any_kind(args[1]) != A_OBJ || args[1].p->type != &StrObject::gc_type)
                 return n == 3 ? args[2] : wp(nullptr);
             Word* x = d.find(as_str(args[1]));
-            return x != nullptr ? *x : (n == 3 ? args[2] : wp(nullptr));
+            return x != nullptr ? value_of_dict(v.p, *x) : (n == 3 ? args[2] : wp(nullptr));
         }
         if ((name == "pop" || name == "setdefault") && (n == 2 || n == 3)) {
+            if (name == "pop" && (any_kind(args[1]) != A_OBJ || args[1].p->type != &StrObject::gc_type))   // (no key of it)
+                return n == 3 ? args[2] : (throw_key(args[1]), Word());
             const str key = key_of(args[1]);
             if (raised())
                 return Word();
+            if (const Word* const x = d.find(key); x != nullptr)
+                (void)value_of_dict(v.p, *x);
+            else if (name == "setdefault") {
+                const Word made = value_for_dict(v.p, n == 3 ? args[2] : wp(nullptr));
+                return raised() ? Word() : d.setdefault(key, made);
+            }
             if (name == "setdefault")
-                return d.setdefault(key, n == 3 ? args[2] : wp(nullptr));
+                return d.setdefault(key, wp(nullptr));
             return n == 3 ? d.pop(key, args[2]) : d.pop(key);
         }
         if (name == "keys" || name == "values" || name == "items") {
@@ -5637,7 +5836,7 @@ Word dyn_callmethod_kw(Word* args, std::uint32_t n, std::string_view name, const
             Object* t = new_tuple(2, TREF_ANY);   // (first: it may collect)
             const auto e = d.popitem();
             shade_word(fields_of(t)[0] = of_str(e.first));
-            shade_word(fields_of(t)[1] = e.second);
+            shade_word(fields_of(t)[1] = value_of_dict(v.p, e.second));
             return wp(t);
         }
         return no_method(v, name), Word();
@@ -6530,11 +6729,18 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
         auto* it = static_cast<DynIter*>(dyn_iter(x[0], true).p);
         if (raised())
             return Word();
-        snakehead::dyn::FloatSum floats;   // while acc is a float: its value
-        if (any_kind(acc) == A_FLOAT)
+        // (as runtime/src/dynamic.cpp's: ints of 64 bits, then floats compensated, then each value by its + alone)
+        const auto word = [](const Word& a) {
+            std::int64_t n;
+            const AnyKind k = any_kind(a);
+            return k == A_BOOL || (k == A_INT && snakehead::bigint::to_i64(any_Int(a).word(), n));
+        };
+        enum { Ints, Floats, Plain } adds = any_kind(acc) == A_FLOAT ? Floats : any_kind(acc) == A_INT && word(acc) ? Ints : Plain;
+        snakehead::dyn::FloatSum floats;   // while adds is Floats: the value of acc
+        if (adds == Floats)
             floats.high = any_float(acc);
         for (Word v; dyn_step(it, &v);) {
-            if (any_kind(acc) == A_FLOAT) {
+            if (adds == Floats) {
                 const AnyKind k = any_kind(v);
                 if (k == A_FLOAT || k == A_INT || k == A_BOOL) {
                     floats.add(k == A_FLOAT ? any_float(v) : dyn_exec(DOp::Float, "", &v, 1).f);
@@ -6543,16 +6749,20 @@ Word dyn_builtin_kw(std::string_view name, Word* x, std::uint32_t n, const Names
                     continue;
                 }
                 acc = box_float(floats.value());
+                adds = Plain;
             }
             acc = dyn_binary(DOp::Add, acc, v);
             if (raised())
                 return Word();
-            if (any_kind(acc) == A_FLOAT)
-                floats = {any_float(acc), 0};
+            if (adds == Ints && !(word(v) && word(acc))) {
+                adds = any_kind(acc) == A_FLOAT ? Floats : Plain;
+                if (adds == Floats)
+                    floats = {any_float(acc), 0};
+            }
         }
         if (raised())
             return Word();
-        return any_kind(acc) == A_FLOAT ? box_float(floats.value()) : acc;
+        return adds == Floats ? box_float(floats.value()) : acc;
     }
     if (name == "min" || name == "max") {
         if (!only({"key", "default"}))

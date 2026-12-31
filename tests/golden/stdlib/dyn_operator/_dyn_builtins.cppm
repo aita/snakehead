@@ -12,6 +12,7 @@
 // the compiler's.
 module;
 
+#include <cmath>
 #include "snakehead/check.hpp"
 
 export module _dyn_builtins;

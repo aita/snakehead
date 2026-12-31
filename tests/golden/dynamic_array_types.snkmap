@@ -29,42 +29,42 @@ f 68 113 23 total
 f 117 160 32 grow
 163 41 def through(xs):
 167 42 out = []
-177 43 for x in xs:
+176 43 for x in xs:
 179 44 out.append(x)
-182 45 first, *rest = xs
-190 46 return out, sorted(xs), max(xs), sum(xs), list(xs), first, rest, [x for x in xs], dict(zip(xs, xs)), xs[0], xs[-1:]
-f 164 213 41 through
-216 49 def mixed(k):
-220 50 a = array("d", [1, 2])
-229 51 b = array("i", [1, 2])
-232 52 c = a if k else b
-233 53 d = [a, b][k]
-234 54 c[0] = 5
-235 55 c *= 2
+183 45 first, *rest = xs
+191 46 return out, sorted(xs), max(xs), sum(xs), list(xs), first, rest, [x for x in xs], dict(zip(xs, xs)), xs[0], xs[-1:]
+f 164 214 41 through
+217 49 def mixed(k):
+221 50 a = array("d", [1, 2])
+230 51 b = array("i", [1, 2])
+233 52 c = a if k else b
+234 53 d = [a, b][k]
+235 54 c[0] = 5
+236 55 c *= 2
 238 56 return c, d, c[0], d[0], c == d
-f 217 242 49 mixed
-245 59 def later(code):
-250 60 return array(code, [1, 2])[0]
-f 246 256 59 later
-258 64 array = lambda code, xs: ["not", "one"]
-f 259 263 64 <lambda>
-266 63 def shadowed():
-270 64 array = lambda code, xs: ["not", "one"]
-273 65 return array("d", [1])[0]
-f 267 278 63 shadowed
-281 0 
-295 10 KIND = "d"
-297 11 WIDE = 4
-300 12 HALF = WIDE // 2
-305 13 PART = 1.0 / float(WIDE)
-313 68 row = Row(3)
-315 69 row.items[1] = 2
-317 70 row.items[0] += 1
-323 71 print(row.total(), row.kind[0], grow(array("d"), 1), grow(numbers("B"), 1), grow(arrays.array("f"), 2.5))
-341 72 print(through(array("d", [3, 1, 2])), through(array("H", [3, 1, 2])), mixed(True), mixed(False))
-355 73 print(later("d"), later("i"), shadowed(), arrays.array("q", b"\1" * 8)[0], array("d", [1]).tobytes(), array("i").typecode)
-f 282 370 1 <module>
-374 0 
-g 432
-g 436
-g 440
+f 218 275 49 mixed
+278 59 def later(code):
+283 60 return array(code, [1, 2])[0]
+f 279 289 59 later
+291 64 array = lambda code, xs: ["not", "one"]
+f 292 296 64 <lambda>
+299 63 def shadowed():
+303 64 array = lambda code, xs: ["not", "one"]
+306 65 return array("d", [1])[0]
+f 300 311 63 shadowed
+314 0 
+328 10 KIND = "d"
+330 11 WIDE = 4
+333 12 HALF = WIDE // 2
+338 13 PART = 1.0 / float(WIDE)
+346 68 row = Row(3)
+348 69 row.items[1] = 2
+350 70 row.items[0] += 1
+356 71 print(row.total(), row.kind[0], grow(array("d"), 1), grow(numbers("B"), 1), grow(arrays.array("f"), 2.5))
+374 72 print(through(array("d", [3, 1, 2])), through(array("H", [3, 1, 2])), mixed(True), mixed(False))
+388 73 print(later("d"), later("i"), shadowed(), arrays.array("q", b"\1" * 8)[0], array("d", [1]).tobytes(), array("i").typecode)
+f 315 403 1 <module>
+407 0 
+g 465
+g 469
+g 473

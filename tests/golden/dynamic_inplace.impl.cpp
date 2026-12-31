@@ -45,8 +45,22 @@ SNK_SMALL V* V::snk_u_ZuZuisub_Zu(Int n)
 // L70: def __or__(self, n):
 SNK_SMALL V* V::snk_u_ZuZuor_Zu(Int n)
 {
-    SNK_DEF("__or__", 70, V*);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::shadow::step_due()) {
+        while (true) {
+            std::int64_t n_1 = 0;
+            if (!py::quick_int(n, n_1))
+                break;
+            std::int64_t x_1 = 0;
+            if (!py::quick_int(this->x, x_1))
+                break;
+            const std::int64_t n_2 = x_1 | n_1;
+            return py::quick_made<V, &V::x>(Int(n_2));
+        }
+    }
+    static constexpr py::Function fn_{"__or__", snk_file_, 70};
+    SNK_FRAME(V*);
+    SNK_ENTER();
     return py::init(py::make<V>(), this->x | n);
 }
 

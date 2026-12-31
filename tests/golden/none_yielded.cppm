@@ -152,6 +152,7 @@ struct outer final : Generator<Int, py::NoneType, py::NoneType> {
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
     static constexpr bool holds_exc = false;
+    bool takes_sent() const override { return true; }
     Int r;
     none_yielded::snk_u_returned* inner_1 = nullptr;
 

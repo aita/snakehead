@@ -27,6 +27,7 @@ using py::Any, py::BaseException, py::Exception, py::Generator, py::Int, py::Ite
 export namespace snk::dynamic_flow_wider {
 
 struct Num;
+struct Turns;
 struct Bag;
 bool other_way(Any a, Num* b);
 
@@ -95,14 +96,13 @@ struct Turns : Object {
     std::int64_t k{};
     Any dyn_attrs_{};
 
-    // L115: def __init__(self):
     SNK_SMALL void init_();
 
-    // L118: def __iter__(self):
     SNK_SMALL Any snk_u_ZuZuiter_Zu();
 
-    // L121: def __next__(self):
     Any snk_u_ZuZunext_Zu();
+
+    SNK_SMALL Generator<Any, Any, Any>* _snk_iterate();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -179,7 +179,7 @@ struct numbers final : Generator<Any, Any, Any> {
 
 // L95: def around(n):
 // A generator: a state machine on the heap; `state` says where next() resumes.
-struct around final : Generator<Any, Any, Any> {
+struct around final : Generator<Any, Any, py::NoneType> {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     static constexpr bool handles_exc = false;
@@ -300,11 +300,37 @@ struct Bag_ZuZuiter_Zu final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
+// L121: ef __next__(self):
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct Turns_Zusnk_iterate final : Generator<Any, Any, Any> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
+    Turns* self = nullptr;
+    Any _snk_value;
+    bool returning = false;
+
+    explicit Turns_Zusnk_iterate(Turns* self);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Any& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Any& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Any& out) override;
+
+    void trace_fields(py::Tracer& t) const;
+};
+
 // L37: def other_way(a, b):
 bool other_way(Any a, Num* b);
 
 // L49: def show(*xs):
-void show(tuple_of<Any> _dyn_xs);
+void show(tuple_of<Any> xs);
 
 // L67: orted([Num(3), Num(1), Num(2)])
 struct lambda_closure_0 {
@@ -353,7 +379,7 @@ void exceptions();
 void copies();
 
 // L236: def until(n):
-Any until(Any n);
+Optional<Int> until(Int n);
 
 // L245: def buffers():
 void buffers();

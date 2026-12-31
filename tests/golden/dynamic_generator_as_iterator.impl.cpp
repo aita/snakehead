@@ -24,7 +24,7 @@ constexpr const char* snk_file_ = "dynamic_generator_as_iterator.py";
 gen::gen() {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool gen::snk_h_step(Any& out)
+bool gen::snk_h_step(std::variant<Int, str>& out)
 {
     SNK_PART_OF("gen", 3);
 
@@ -34,17 +34,20 @@ bool gen::snk_h_step(Any& out)
     case py::running_state:
         return py::detail::already_running();
     case 0:
-        z = py::dyn::unbound();
-        z = py::box(Int(1));  SNK_GC();
-        while (1 != 0) {  SNK_GC(); SNK_LEAVE_POLL();
+        z = std::variant<Int, str>{std::in_place_index<0>, 1};
+        while (true) {  SNK_GC(); SNK_LEAVE_POLL();
             // L6: z = z * 3 if z % 2 else "x"
-            tmp_1 = py::dyn::mod(z, py::box(Int(2)));  SNK_LEAVE_CHECK(6);
+            tmp_1 = py::dyn::mod(std::visit([](const auto& v) { return py::box(v); }, z),
+                    py::box(Int(2)));  SNK_LEAVE_CHECK(6);
             tmp_2 = py::dyn::truth(tmp_1);  SNK_LEAVE_CHECK(6);
             if (tmp_2) {
-                tmp_3 = py::dyn::mul(z, py::box(Int(3)));  SNK_LEAVE_CHECK(6);
-                value_1 = tmp_3;
+                tmp_3 = py::dyn::mul(std::visit([](const auto& v) { return py::box(v); }, z),
+                        py::box(Int(3)));  SNK_LEAVE_CHECK(6);
+                tmp_4 = py::dyn::to_union<std::variant<Int, str>>(tmp_3, "int | str");
+                        SNK_LEAVE_CHECK(6);
+                value_1 = tmp_4;
             } else {
-                value_1 = py::box(str("x"));
+                value_1 = std::variant<Int, str>{std::in_place_index<1>, "x"};
             }
             z = value_1;
             // L7: yield z
@@ -59,7 +62,7 @@ bool gen::snk_h_step(Any& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool gen::snk_h_next(Any& out)
+SNK_ALWAYS_INLINE bool gen::snk_h_next(std::variant<Int, str>& out)
 {
     if (!py::resume()) {
         if (state != py::running_state)
@@ -72,7 +75,7 @@ SNK_ALWAYS_INLINE bool gen::snk_h_next(Any& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool gen::next(Any& out)
+bool gen::next(std::variant<Int, str>& out)
 {
     py::Unrooted unrooted_;
     py::RunningLink running_;
@@ -185,32 +188,45 @@ void pairs::snk_h_release()
 }
 
 // L8: def take(n):
-SNK_SMALL Any take(Int n)
+list<std::variant<Int, str>> take(Int n)
 {
-    SNK_DEF("take", 8, Any);
+    SNK_DEF("take", 8, list<std::variant<Int, str>>);
 
     // L9: return list(islice(gen(), n))
-    Iterator<Any>* iterable = py::make<dynamic_generator_as_iterator::gen>();
-            SNK_ROOTS(n, iterable, (Iterator<Any>*) islice_1, (Any) tmp_1);
-    Iterator<Any>* islice_1 = ::snk::itertools::islice<Any>(iterable,
+    list<std::variant<Int, str>> comp;
+    std::variant<Int, str> elt;
+    Iterator<std::variant<Int, str>>* iterable = py::make<dynamic_generator_as_iterator::gen>();
+            SNK_ROOTS(n, comp, elt, (Iterator<std::variant<Int, str>>*) islice_1,
+                    (Iterator<std::variant<Int, str>>*) generator_1);
+    Iterator<std::variant<Int, str>>* islice_1 =
+            ::snk::itertools::islice<std::variant<Int, str>>(iterable,
             tuple_of<Optional<Int>>{Optional<Int>{py::some, n}});
-            SNK_KEEP(islice_1); SNK_CHECK_GC(9);
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "list", {py::dyn::from_iterator(islice_1)});
-            SNK_KEEP(tmp_1); SNK_DROP(islice_1, iterable, n); SNK_CHECK_GC(9);
-    return tmp_1;
+            SNK_KEEP(islice_1); SNK_DROP(n); SNK_CHECK_GC(9);
+    Iterator<std::variant<Int, str>>* generator_1 = islice_1;
+            SNK_KEEP(generator_1); SNK_DROP(islice_1);
+    SNK_TRY {
+        while (generator_1->next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(9);
+            comp.append(elt);
+        }
+                SNK_KEEP(elt);
+    } SNK_FINALLY {
+        py::close_generator(generator_1);  SNK_GC();
+    } SNK_END_GUARD  SNK_CHECK(9);
+    return comp;
 }
 
 // dynamic_generator_as_iterator.py's top, which the initialisation runs.
 void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((Any) held13, (Generator<Any, Any, Any>*) iterable, (Iterator<Any>*) islice_1,
-            (Any) held13_2, (Generator<Any, Any, Any>*) iterable_1, (Iterator<Any>*) islice_2,
-            (Any) held13_3);
+    SNK_ROOTS((list<std::variant<Int, str>>) held13, (Generator<Any, Any, Any>*) iterable,
+            (Iterator<Any>*) islice_1, (Any) held13_2, (Generator<Any, Any, Any>*) iterable_1,
+            (Iterator<Any>*) islice_2, (Any) held13_3);
 
     // L13: print(take(1), list(islice(pairs([1, "a", None]), 1, None)), sorted(islice(pairs([3, 1,
     //         2]), 2)))
-    Any held13 = dynamic_generator_as_iterator::take(1);  SNK_KEEP(held13); SNK_CHECK_GC(13);
+    list<std::variant<Int, str>> held13 = dynamic_generator_as_iterator::take(1);
+            SNK_KEEP(held13); SNK_CHECK_GC(13);
     Generator<Any, Any, Any>* iterable =
             py::make<dynamic_generator_as_iterator::pairs>(
             py::box(list<Any>{py::box(Int(1)), py::box(str("a")), Any()}));
@@ -261,12 +277,13 @@ void snk_h_start()
 
 void gen::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    Generator<std::variant<Int, str>, py::NoneType, py::NoneType>::trace_fields(t);
     py::trace(t, this->z);
     py::trace(t, this->tmp_1);
     py::trace(t, this->tmp_2);
     py::trace(t, this->value_1);
     py::trace(t, this->tmp_3);
+    py::trace(t, this->tmp_4);
 }
 
 SNK_GENERATOR_TABLES(gen, "gen");

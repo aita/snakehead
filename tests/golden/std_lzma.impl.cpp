@@ -379,7 +379,7 @@ void main()
             py::box(lzma2)},
             list<Any>{
             py::box(dict<str, Any>{{"id", py::box(Int(::snk::_lzma::FILTER_ARM))},
-            {"start_offset", py::box(Int(16))}}), py::box(lzma2)}, list<Any>(),
+            {"start_offset", py::box(Int(16))}}), py::box(lzma2)}, list<Any>::to_fill(),
             list<Any>{py::box(lzma2), py::box(lzma2), py::box(lzma2), py::box(lzma2),
             py::box(lzma2)}, list<Any>{py::box(lzma2), py::box(lzma2)},
             list<Any>{py::box(dict<str, Any>{{"id", py::box(Int(::snk::_lzma::FILTER_DELTA))}})},

@@ -28,17 +28,28 @@ import snakehead;
 namespace snk::_dyn_collections {
 
 namespace py = snakehead;
-using py::Any;
+using py::Any, py::Object;
+
+// L24: class _Nothing:
+struct Nothing_ : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    Any dyn_attrs_{};
+
+    void trace_fields(py::Tracer& t) const;
+};
 
 }  // namespace snk::_dyn_collections
 
 export namespace snk::_dyn_collections {
 
+inline Any _nothing{};
 inline Any snk_u_Zudyndef_ChainMapZd_updateZd_other{};
 
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
+    py::trace(tracer, _nothing);
     py::trace(tracer, snk_u_Zudyndef_ChainMapZd_updateZd_other);
 }
 

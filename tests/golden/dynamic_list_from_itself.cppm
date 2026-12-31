@@ -64,7 +64,7 @@ struct Leaf : Node {
 struct Counter : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> items{};
+    list<Int> items = py::unfilled<list<Int>>();
     Any dyn_attrs_{};
 
     // L41: def __init__(self):
@@ -105,8 +105,15 @@ Any later(Int n);
 // L82: def flags(n):
 Any flags(Int n);
 
+// L93: max(seen) + 2 if seen else 1
+struct lambda_closure_0 {
+    Any operator()(Any _value);
+
+    void trace_fields(py::Tracer&) const;
+};
+
 // L90: def reached(n):
-Any reached(Int n);
+list<Int> reached(Int n);
 
 // L97: def texts(n):
 list<str> texts(Int n);

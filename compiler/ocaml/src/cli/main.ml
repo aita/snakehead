@@ -78,6 +78,8 @@ options:
                      compiler names it: x86-64-v3 (AVX2), x86-64-v4 (AVX-512), znver4, native (this machine);
                      it stops with an illegal instruction on one that lacks them. baseline (the default):
                      any of the target's. The program's results are the same; also build(cpu="...")
+  --pgo              build: a release build optimised by a profile of the program itself (clang): it is built,
+                     run once with the arguments after --, and built again with what that run counted
   --static-cxx       build, run: the C++ standard library is linked into the program (Linux:
                      libstdc++ and libgcc; MSVC: /MT), which then runs where it is not installed;
                      also build(static_cxx=True) in snakehead.build. macOS has no static one
@@ -225,6 +227,7 @@ type opts = {
   mutable debug_checks : bool;  (** --debug-checks: the runtime's debug checks in the release profile too *)
   mutable release : bool option;
   mutable cpu : string option;  (** --cpu *)
+  mutable pgo : bool;  (** --pgo *)
   mutable small : bool option;  (** --size=small, --size=normal *)
   mutable separate_methods : bool;  (** --separate-methods, or the project's build(separate_methods=True) *)
   mutable static_cxx : bool;  (** --static-cxx, or the project's build(static_cxx=True) *)
@@ -329,6 +332,7 @@ let take ?(comment = false) o (option : Syntax.Options.t) value =
   | "dev" -> o.release <- Some false
   | "size" -> o.small <- Some (text = "small")
   | "cpu" -> o.cpu <- value
+  | "pgo" -> o.pgo <- true
   | "static-cxx" -> o.static_cxx <- true
   | "separate-methods" -> o.separate_methods <- true
   | "shipping" -> o.shipping <- true
@@ -373,7 +377,7 @@ let rec test_words : string list -> Driver.Tests.options * string list = functio
   | [] -> (no_test_options, [])
 
 let parse_opts ?tests args =
-  let o = { file = None; out = None; cc = "clang"; cc_given = None; pack = None; gc = None; shvm = None; kind = None; cpp_options = []; runtime = None; debug = true; debug_checks = false; release = None; small = None; cpu = None; static_cxx = false; separate_methods = false; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; relations = false; ranges = false; opts = false; values = false; no_opt = None; args = []; tests; project = None; explain = false;
+  let o = { file = None; out = None; cc = "clang"; cc_given = None; pack = None; gc = None; shvm = None; kind = None; cpp_options = []; runtime = None; debug = true; debug_checks = false; release = None; small = None; cpu = None; pgo = false; static_cxx = false; separate_methods = false; shipping = false; ast_compare = true; effects = false; escapes = false; checks = false; relations = false; ranges = false; opts = false; values = false; no_opt = None; args = []; tests; project = None; explain = false;
             modules = None; show_inferred = false; emit_annotated = false; write_record = None; jobs = None; libs = None; int_size = None;
             vm_run = false; vm_module = false; vm_for_tests = false; vm_uses = None; device = None; typed_repl = false; dynamic = None; from_hir = false; analyse = false;
             show_options = false; given = []; from_comment = [] } in
@@ -660,6 +664,10 @@ let () =
     prerr_endline ("snakehead " ^ cmd ^ ": --shipping is an option of a build: use it with build or run");
     exit 2
   end;
+  if o.pgo && cmd <> "build" then begin
+    prerr_endline ("snakehead " ^ cmd ^ ": --pgo runs the program to build it better: snakehead build --pgo FILE [-- ARGS]");
+    exit 2
+  end;
   if o.from_hir && not (List.mem cmd [ "cpp"; "vm"; "hir" ]) then begin
     prerr_endline ("snakehead " ^ cmd ^ ": --from-hir reads a program for cpp, vm or hir");
     exit 2
@@ -841,7 +849,8 @@ let () =
       let libs_to_ship = if o.libs = None && project.libs = None then Driver.Native.Static else libs in
       (* a program built to be moved finds its files beside itself; one run here, or a dev build, by
          the source's path (Syntax.Place) *)
-      let release = Option.value o.release ~default:project.release in
+      let release = Option.value o.release ~default:(o.pgo || project.release) in
+      if o.pgo && kinds <> [ "native" ] then failwith "--pgo is of a program compiled to C++ for this machine: --kind=native alone";
       let place kind =
         Syntax.Place.moved := cmd = "build" && (Kinds.on_vm kind || release || packs <> [ "file" ]) in
       let laid out = if !Syntax.Place.moved then Driver.Build.lay_data ~project (Filename.dirname out); out in
@@ -849,14 +858,15 @@ let () =
         place kind;
         (* (an .AppImage is for systems whose C++ library is another, or missing) *)
         let static_cxx = project.static_cxx || (kind = "native" && List.mem "appimage" packs) in
-        let t = toolchain ~release:project.release ~small:project.small ~static_cxx ~separate_methods:project.separate_methods ?cpu:project.cpu (if kind = "wasm" then { o with cc = "wasm" } else o) ~build_dir in
-        let exe = laid (Driver.Build.build t ~project ?runtime:o.runtime ~explain:o.explain ~modules ~shipping:o.shipping ~libs:(if packs = [ "file" ] then libs else libs_to_ship) ?jobs:o.jobs ~build_dir file) in
+        let t = toolchain ~release:(o.pgo || project.release) ~small:project.small ~static_cxx ~separate_methods:project.separate_methods ?cpu:project.cpu (if kind = "wasm" then { o with cc = "wasm" } else o) ~build_dir in
+        let build t = laid (Driver.Build.build t ~project ?runtime:o.runtime ~explain:o.explain ~modules ~shipping:o.shipping ~libs:(if packs = [ "file" ] then libs else libs_to_ship) ?jobs:o.jobs ~build_dir file) in
+        let exe = if o.pgo then Driver.Build.with_profile t ~build_dir ~args:o.args build else build t in
         (exe, fun () -> match t.kind with
           | Driver.Toolchain.Emscripten em -> Driver.Wasm.run ~em exe o.args
           | _ -> Driver.Toolchain.run ~program:true exe o.args) in
       if o.shvm <> None && not (List.mem "bundle" kinds) then
         failwith ("--shvm is the VM a bundle is made of: --kind=" ^ String.concat "," kinds ^ " makes none");
-      if List.length kinds > 1 then Syntax.Diag.once_a_build ();
+      if List.length kinds > 1 || o.pgo then Syntax.Diag.once_a_build ();
       (* the image first, which is checked before any kind writes a file *)
       let image = Option.map (fun kind -> place kind; Kinds.image ~kind ~project file) (List.find_opt Kinds.on_vm kinds) in
       let loading = Vmgen.loads_modules () in

@@ -7,6 +7,8 @@
 module;
 
 #include <cstdint>
+#include <string>
+#include <type_traits>
 #include <variant>
 #include "snakehead/check.hpp"
 
@@ -17,7 +19,31 @@ import snakehead;
 namespace snk::field_ranges_by_name {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list;
+using py::Any, py::Int, py::Object, py::list, py::str;
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
 
 }  // namespace snk::field_ranges_by_name
 
@@ -45,8 +71,10 @@ struct Box : Object {
 struct Other : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any given{};
+    Int named{};
+    std::variant<Int, str> given{};
     Any dyn_attrs_{};
+    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L20: def __init__(self):
     SNK_SMALL void init_();
@@ -54,8 +82,9 @@ struct Other : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline list<Any> boxes = list<Any>::of_object(nullptr);
-inline Any o{};
+inline list<std::variant<Box*, Other*>> boxes =
+        list<std::variant<Box*, Other*>>::of_object(nullptr);
+inline std::variant<Box*, Other*> o{};
 inline bool snk_h_set_o{};
 inline Box* c{};
 

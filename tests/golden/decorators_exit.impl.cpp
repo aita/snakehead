@@ -188,7 +188,7 @@ void snk_h_top()
     py::stack<Logged> logged_obj_1;  SNK_KEEP(logged_obj_1);
     py::stack<Typed> typed_obj;  SNK_KEEP(typed_obj);
 
-    decorators_exit::kept = py::stored_global<list<Any>>(list<Any>());  SNK_GC();
+    decorators_exit::kept = py::stored_global<list<Any>>(list<Any>::to_fill());
 
     {
         auto&& held = plain_obj.make();  SNK_KEEP(held); SNK_GC();
@@ -266,7 +266,7 @@ void snk_h_top()
             SNK_PASS();
     // L91: print(len(kept), [x is None for x in kept])
     Int snk_u_1 = py::len(decorators_exit::kept);  SNK_KEEP(snk_u_1);
-    list<bool> comp;  SNK_KEEP(comp);
+    list<bool> comp = list<bool>::with_room(py::room_of(decorators_exit::kept));  SNK_KEEP(comp);
     {
         auto&& held_7 = decorators_exit::kept;  SNK_KEEP(held_7);
         for (Any x : held_7) {  SNK_KEEP(x); SNK_GC_POLL(91);

@@ -149,9 +149,10 @@ file struct_.impl.cpp ../../stdlib/struct.py
 536 115 _AS_INT = 0  # its __index__()
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
-47 46 inf: Final = float("inf")
-55 47 nan: Final = float("nan")
-61 46 inf: Final = float("inf")
+49 46 inf: Final = float("inf")
+57 47 nan: Final = float("nan")
+60 749 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+65 46 inf: Final = float("inf")
 file _dyn_math.cppm ../../stdlib/_dyn_math.py
 file _dyn_math.impl.cpp ../../stdlib/_dyn_math.py
 file dynamic_struct_parameters.cppm dynamic_struct_parameters.py
@@ -216,34 +217,34 @@ f 233 238 35 ii
 255 29 def nn():
 256 32 def dd():
 257 35 def ii():
-263 38 a = struct.unpack_from(fmt, d)
-269 39 r = a, g(), w(), dd(), ii(), [fmt for fmt in "ab"], (lambda fmt: fmt)(9)
-290 40 nn()
-291 41 return r, fmt
-f 247 292 23 h
-295 44 def acc(d, fmt, got=[]):
-310 45 got.append(struct.unpack_from(fmt, d)[0])
-319 46 return got
-f 296 320 44 acc
-323 48 def t():
-327 49 print("t")
-328 50 return 5
-f 324 329 48 t
-332 51 def kk(d, fmt, k=t()): return struct.unpack_from(fmt, d), k
-f 333 350 51 kk
-353 4 import struct
-364 0 
-369 5 D = b"\x01\x00\xfe\xff"
-372 16 print(f(D, "<h"), f(D, "<b"))
-378 22 print(e(D, "<h"))
-382 42 print(h(D, "<h"), h(D, "<b"))
-388 44 def acc(d, fmt, got=[]):
-391 47 print(list(acc(D, "<h")), list(acc(D, "<b")), list(acc(D, "<h", [7])))
-405 51 def kk(d, fmt, k=t()): return struct.unpack_from(fmt, d), k
-409 52 print(kk(D, "<h"), kk(D, "<b"))
-415 54 def acc2(self, d, fmt, *, got={}):
-422 57 print(M().acc2(D, "<h"), M().acc2(D, "<b"))
-f 354 427 1 <module>
-431 4 import struct
-g 492
-493 4 import struct
+264 38 a = struct.unpack_from(fmt, d)
+270 39 r = a, g(), w(), dd(), ii(), [fmt for fmt in "ab"], (lambda fmt: fmt)(9)
+293 40 nn()
+294 41 return r, fmt
+f 247 295 23 h
+298 44 def acc(d, fmt, got=[]):
+313 45 got.append(struct.unpack_from(fmt, d)[0])
+322 46 return got
+f 299 323 44 acc
+326 48 def t():
+330 49 print("t")
+331 50 return 5
+f 327 332 48 t
+335 51 def kk(d, fmt, k=t()): return struct.unpack_from(fmt, d), k
+f 336 353 51 kk
+356 4 import struct
+367 0 
+372 5 D = b"\x01\x00\xfe\xff"
+375 16 print(f(D, "<h"), f(D, "<b"))
+381 22 print(e(D, "<h"))
+385 42 print(h(D, "<h"), h(D, "<b"))
+391 44 def acc(d, fmt, got=[]):
+394 47 print(list(acc(D, "<h")), list(acc(D, "<b")), list(acc(D, "<h", [7])))
+411 51 def kk(d, fmt, k=t()): return struct.unpack_from(fmt, d), k
+415 52 print(kk(D, "<h"), kk(D, "<b"))
+421 54 def acc2(self, d, fmt, *, got={}):
+426 57 print(M().acc2(D, "<h"), M().acc2(D, "<b"))
+f 357 431 1 <module>
+435 4 import struct
+g 496
+497 4 import struct

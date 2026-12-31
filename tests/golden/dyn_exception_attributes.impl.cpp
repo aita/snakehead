@@ -598,7 +598,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::_dyn_vars::snk_h_init();  SNK_GC();
+    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK_GC(0);
     dyn_exception_attributes::snk_u_Zudyncls_CodedZd_code =
             py::stored_global<Any>(py::dyn::unbound());
     dyn_exception_attributes::snk_u_Zudyncls_CodedZd_code = py::stored_global<Any>(py::box(Int(5)));

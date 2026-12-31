@@ -68,61 +68,61 @@ f 218 232 51 changed
 242 64 s = ""
 244 65 t = "t"
 246 66 kept: list[str] = []
-247 67 for w in words:
-248 68 s += w + ", " + str(len(s)) + ";"
-249 69 t = t + w + "."
-250 70 kept.append("<" + s + ">")
-251 71 u = s + t + s
-252 72 s = "^" + s + "$" + w if len(w) == 3 else s
-254 73 kept.append(u)
-257 74 return "\n".join(kept) + "\n" + s + "\n" + t
-f 237 258 62 grown
-261 77 def long(a: str) -> str:
-265 78 return (
-f 262 284 77 long
-288 110 def past(k: int, n: int) -> str:
-296 112 LOG.clear()
-297 113 try:
-298 114 if k == 0:
-300 115 return said("a") + str(n) + said("b")
-308 116 if k == 1:
-310 117 return "<" + f"{n}" + said("b") + ">"
-317 118 if k == 2:
-319 119 return str(1) + said("a") + str(n) + said("stop")
-327 120 if k == 3:
-329 121 return said("a") + said("stop") + str(n)
-336 122 if k == 4:
-338 123 return "=" + str(n) + (said("b") + str(n))
-345 124 return "last " + str(n) + "."
-l 298 347
-349 126 return str(e)[:30]
-l 348 351
-352 113 try:
-f 289 353 110 past
-357 129 def named(n: int) -> str:
-361 131 s = "s"
-363 132 text = s + str(n) + (s := "t") + s + str(n := n + 1) + str(n) + "."
-373 133 return text + s + str(n)
-f 358 375 129 named
-378 139 def main() -> None:
-387 140 print(HEAD)
-388 141 texts("left", "ß", 12, 0.1, True)
-389 142 texts("", "", -3, -0.0, False)
-390 143 texts("€", "r" * 70, 10**40, 1e300, True)
-395 144 order(Name("Ada", "Lovelace"))
-397 145 print(Name("Alan", "Turing").tag(3), changed())
-402 146 print(grown(["one", "two", "three", "four", "six"]))
-406 147 print(list(lines(4)), total([1, 2]), total(["a"]))
-417 148 print(long("x"), long(""))
-420 149 for k in range(6):
-424 150 print(k, past(k, 7), LOG, past(k, 10**5000), LOG)
-508 151 print(named(8))
-510 152 LOG.clear()
-512 153 print("last" + said("x") + said("stop") + "!")
-f 379 516 139 main
-519 7 LOG: list[str] = []
-525 136 HEAD = "== " + str(6 * 7) + " " + "head" + " =="
-f 520 526 1 <module>
-530 7 LOG: list[str] = []
-549 139 def main() -> None:
-554 157 main()
+248 67 for w in words:
+249 68 s += w + ", " + str(len(s)) + ";"
+250 69 t = t + w + "."
+251 70 kept.append("<" + s + ">")
+252 71 u = s + t + s
+253 72 s = "^" + s + "$" + w if len(w) == 3 else s
+255 73 kept.append(u)
+258 74 return "\n".join(kept) + "\n" + s + "\n" + t
+f 237 259 62 grown
+262 77 def long(a: str) -> str:
+266 78 return (
+f 263 285 77 long
+289 110 def past(k: int, n: int) -> str:
+297 112 LOG.clear()
+298 113 try:
+299 114 if k == 0:
+301 115 return said("a") + str(n) + said("b")
+309 116 if k == 1:
+311 117 return "<" + f"{n}" + said("b") + ">"
+318 118 if k == 2:
+320 119 return str(1) + said("a") + str(n) + said("stop")
+328 120 if k == 3:
+330 121 return said("a") + said("stop") + str(n)
+337 122 if k == 4:
+339 123 return "=" + str(n) + (said("b") + str(n))
+346 124 return "last " + str(n) + "."
+l 299 348
+350 126 return str(e)[:30]
+l 349 352
+353 113 try:
+f 290 354 110 past
+358 129 def named(n: int) -> str:
+362 131 s = "s"
+364 132 text = s + str(n) + (s := "t") + s + str(n := n + 1) + str(n) + "."
+374 133 return text + s + str(n)
+f 359 376 129 named
+379 139 def main() -> None:
+388 140 print(HEAD)
+389 141 texts("left", "ß", 12, 0.1, True)
+390 142 texts("", "", -3, -0.0, False)
+391 143 texts("€", "r" * 70, 10**40, 1e300, True)
+396 144 order(Name("Ada", "Lovelace"))
+398 145 print(Name("Alan", "Turing").tag(3), changed())
+403 146 print(grown(["one", "two", "three", "four", "six"]))
+407 147 print(list(lines(4)), total([1, 2]), total(["a"]))
+418 148 print(long("x"), long(""))
+421 149 for k in range(6):
+425 150 print(k, past(k, 7), LOG, past(k, 10**5000), LOG)
+509 151 print(named(8))
+511 152 LOG.clear()
+513 153 print("last" + said("x") + said("stop") + "!")
+f 380 517 139 main
+520 7 LOG: list[str] = []
+526 136 HEAD = "== " + str(6 * 7) + " " + "head" + " =="
+f 521 527 1 <module>
+531 7 LOG: list[str] = []
+550 139 def main() -> None:
+555 157 main()

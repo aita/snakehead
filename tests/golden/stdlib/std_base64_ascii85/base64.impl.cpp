@@ -296,13 +296,13 @@ bytes _b32decode(bytes alphabet, std::variant<bytearray, bytes, str> data, bool 
 {
     SNK_LIB_FRAME(bytes);
     SNK_ROOTS_IN(py::ctx(), alphabet, map01, (bytes) s, (list<Int>) rev, (bytes) one,
-            (bytearray) decoded, (Int) acc, (Int) i_from_1, (Int) i_to_1,
+            (bytearray) decoded, (Int) acc, (Int) i_from_2, (Int) i_to_2,
             (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Int) k_from_2, (Int) k_to_2,
             (py::RangeLoop<true>) k_range_2, (Int) k_big_2, (Int) v, (Int) k_from_1, (Int) k_to_1,
             (py::RangeLoop<true>) k_range_1, (Int) k_big_1);
 
     bytes s = base64::_bytes_from_decode_data(data);  SNK_KEEP(s); SNK_CHECK(113);
-    list<Int> rev = list<Int>{-1} * 256;  SNK_KEEP(rev);
+    list<Int> rev = list<Int>::filled(256, -1);  SNK_KEEP(rev);
     std::int64_t i;
     for (std::int64_t i = 0; i < 32; i++) {
         // L116: rev[alphabet[i]] = i
@@ -344,15 +344,15 @@ bytes _b32decode(bytes alphabet, std::variant<bytearray, bytes, str> data, bool 
     //               acc = (acc << 5) + v
     //           for shift in range(32, -1, -8):
     //               decoded.append((acc >> shift) & 255)
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = py::len(s);  SNK_KEEP(i_to_1);
+    Int i_from_2 = Int(0);  SNK_KEEP(i_from_2);
+    Int i_to_2 = py::len(s);  SNK_KEEP(i_to_2);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 8, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
+    py::range_bounds(i_from_2, i_to_2, 8, i_a_1, i_b_1, nullptr, &i_cut_1);
+            SNK_KEEP(i_from_2, i_to_2);
     if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 8);
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_2, i_to_2, 8);
                 SNK_KEEP(i_range_1);
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
@@ -922,11 +922,11 @@ bytes _85decode(bytes data, bytes alphabet, str name)
 {
     SNK_LIB_FRAME(bytes);
     SNK_ROOTS_IN(py::ctx(), data, alphabet, name, (list<Int>) rev, (bytes) value_1,
-            (bytearray) out_, (Int) acc, (Int) i_from_1, (Int) i_to_1,
-            (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Int) k_from_1, (Int) k_to_1,
+            (bytearray) out_, (Int) acc, (Int) i_from_2, (Int) i_to_2,
+            (py::RangeLoop<true>) i_range_1, (Int) i_big_1, (Int) k_from_2, (Int) k_to_2,
             (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (Int) v, (str) value_2, (str) value_3);
 
-    list<Int> rev = list<Int>{-1} * 256;  SNK_KEEP(rev);
+    list<Int> rev = list<Int>::filled(256, -1);  SNK_KEEP(rev);
     std::int64_t i;
     for (std::int64_t i = 0; i < 85; i++) {
         // L337: rev[alphabet[i]] = i
@@ -954,15 +954,15 @@ bytes _85decode(bytes data, bytes alphabet, str name)
     //           out.append(acc >> 16 & 255)
     //           out.append(acc >> 8 & 255)
     //           out.append(acc & 255)
-    Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
-    Int i_to_1 = py::len(data);  SNK_KEEP(i_to_1);
+    Int i_from_2 = Int(0);  SNK_KEEP(i_from_2);
+    Int i_to_2 = py::len(data);  SNK_KEEP(i_to_2);
     std::int64_t i_a_1 = 0;
     std::int64_t i_b_1 = 0;
     bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 5, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1, i_to_1);
+    py::range_bounds(i_from_2, i_to_2, 5, i_a_1, i_b_1, nullptr, &i_cut_1);
+            SNK_KEEP(i_from_2, i_to_2);
     if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 5);
+        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_2, i_to_2, 5);
                 SNK_KEEP(i_range_1);
         Int i_big_1;  SNK_KEEP(i_big_1);
         for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
@@ -972,15 +972,15 @@ bytes _85decode(bytes data, bytes alphabet, str name)
             //           if v < 0:
             //               raise ValueError(f"bad {name} character at position {k}")
             //           acc = acc * 85 + v
-            Int k_from_1 = i_big_1;  SNK_KEEP(k_from_1);
-            Int k_to_1 = Int(i_big_1.value() + 5);  SNK_KEEP(k_to_1);
+            Int k_from_2 = i_big_1;  SNK_KEEP(k_from_2);
+            Int k_to_2 = Int(i_big_1.value() + 5);  SNK_KEEP(k_to_2);
             std::int64_t k_a_1 = 0;
             std::int64_t k_b_1 = 0;
             bool k_cut_1 = false;
-            py::range_bounds(k_from_1, k_to_1, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
-                    SNK_KEEP(k_from_1, k_to_1);
+            py::range_bounds(k_from_2, k_to_2, 1, k_a_1, k_b_1, nullptr, &k_cut_1);
+                    SNK_KEEP(k_from_2, k_to_2);
             {
-                py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_1, k_to_1, 1);
+                py::RangeLoop<true> k_range_1 = py::RangeLoop<true>(k_from_2, k_to_2, 1);
                         SNK_KEEP(k_range_1);
                 Int k_big_1;  SNK_KEEP(k_big_1);
                 for (; k_range_1.next(k_big_1); ) {  SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1);

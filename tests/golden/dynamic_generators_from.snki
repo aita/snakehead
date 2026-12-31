@@ -1,0 +1,28 @@
+snakehead-interface 1
+module dynamic_generators_from (dynamic_generators_from.py)
+imports _dyn_builtins
+def g(n: int) -> Iterator[int]: generator; may raise RecursionError; may allocate; escapes n
+def h() -> Iterator[int]: generator; may raise RecursionError, KeyboardInterrupt; may allocate
+def total() -> int: may raise RecursionError, KeyboardInterrupt; may allocate
+def count(n: int) -> Generator[int, None, str]: generator; may raise KeyboardInterrupt, ValueError, RecursionError; may allocate; escapes n
+def outer() -> Iterator[int]: generator; may raise KeyboardInterrupt, ValueError, RecursionError, UnicodeEncodeError; may allocate
+def walk(tree: Any) -> Generator[Any, Any, Any]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes tree
+class Node: heap
+  field v: int
+  field kids: Any
+  def __init__(v: int, kids: Any) -> None: noalloc; escapes v, kids
+  def __iter__() -> Iterator[int]: may raise RecursionError, KeyboardInterrupt; may allocate; escapes self
+def words(s: str) -> Iterator[str]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes s
+class Tree: heap
+  field v: int
+  field left: Tree | None
+  field right: Tree | None
+  def __init__(v: int, left: Tree | None, right: Tree | None) -> None: noalloc; escapes v, left, right
+  def walk() -> Iterator[int]: may raise RecursionError, KeyboardInterrupt; may allocate; escapes self
+def down(n: int) -> Iterator[int]: generator; may raise RecursionError, KeyboardInterrupt; may allocate; escapes n
+def digits(n: int) -> Iterator[int]: generator; may raise KeyboardInterrupt, RecursionError; may allocate; escapes n
+def Node___iter__(self: Node) -> Iterator[int]: generator; may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, BaseException, KeyboardInterrupt, UnicodeEncodeError; may allocate; escapes self
+def Tree_walk(self: Tree) -> Iterator[int]: generator; may raise AttributeError, RecursionError, KeyboardInterrupt, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, AssertionError, NameError, NotImplementedError, BaseException, UnicodeEncodeError; may allocate; escapes self
+def $init() -> None: may raise RecursionError, KeyboardInterrupt, UnicodeEncodeError, NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, BaseException; may allocate
+def $start() -> None: may raise RecursionError, KeyboardInterrupt, UnicodeEncodeError, NameError, TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NotImplementedError, BaseException; may allocate
+cpp-interface 0f7619317889ae9bb3185e586a4fd0cd

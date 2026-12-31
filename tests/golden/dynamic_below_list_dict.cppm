@@ -91,8 +91,6 @@ struct NoInit : ::snk::_dyn_bases::ListObject {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any z{};
-inline bool snk_h_set_z{};
 inline K* k{};
 inline bool snk_h_set_k{};
 inline D* d{};
@@ -101,6 +99,8 @@ inline bool snk_h_set_e{};
 inline NoInit* n{};
 inline L* xs{};
 inline bool snk_h_set_xs{};
+inline L* z{};
+inline bool snk_h_set_z{};
 
 }  // namespace snk::dynamic_below_list_dict
 
@@ -453,12 +453,12 @@ struct lambda_closure_41 {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, z);
     py::trace(tracer, k);
     py::trace(tracer, d);
     py::trace(tracer, e);
     py::trace(tracer, n);
     py::trace(tracer, xs);
+    py::trace(tracer, z);
 }
 
 // dynamic_below_list_dict.py's top, which the initialisation runs.

@@ -149,7 +149,7 @@ void main()
     }
     list<Strict*> strict = comp;  SNK_KEEP(strict); SNK_DROP(comp);
     // L60: print([s.limit for s in strict])
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(strict));  SNK_KEEP(comp_2);
     for (Strict* s : strict) {  SNK_KEEP(s); SNK_GC_POLL(60);
         comp_2.append(py::small(s->limit));
     }

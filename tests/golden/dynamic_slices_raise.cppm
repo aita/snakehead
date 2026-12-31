@@ -18,11 +18,13 @@ import snakehead;
 namespace snk::dynamic_slices_raise {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Object;
+using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::list;
 
 }  // namespace snk::dynamic_slices_raise
 
 export namespace snk::dynamic_slices_raise {
+
+struct Bad2;
 
 // L11: class Bad:
 struct Bad : Object {
@@ -43,14 +45,13 @@ struct Bad2 : Object {
     std::int64_t n{};
     Any dyn_attrs_{};
 
-    // L17: def __init__(self):
     SNK_SMALL void init_();
 
-    // L20: def __iter__(self):
     SNK_SMALL Bad2* snk_u_ZuZuiter_Zu();
 
-    // L23: def __next__(self):
     Int snk_u_ZuZunext_Zu();
+
+    SNK_SMALL Iterator<Int>* _snk_iterate();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -87,8 +88,34 @@ struct g final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
+// L23: ef __next__(self):
+// A generator: a state machine on the heap; `state` says where next() resumes.
+struct Bad2_Zusnk_iterate final : Generator<Int, py::NoneType, py::NoneType> {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    static constexpr bool handles_exc = false;
+    static constexpr bool holds_exc = false;
+    Bad2* self = nullptr;
+    Int _snk_value;
+    bool returning = false;
+
+    explicit Bad2_Zusnk_iterate(Bad2* self);
+
+    // The machine: runs to the next yield (true) or to the end (false).
+    bool snk_h_step(Int& out);
+
+    // next() without the running link: for a loop over the generator call, which nothing else
+    //         holds.
+    SNK_ALWAYS_INLINE bool snk_h_next(Int& out);
+
+    // The next value into `out`, or false when the generator is finished.
+    bool next(Int& out) override;
+
+    void trace_fields(py::Tracer& t) const;
+};
+
 // L30: def tries(f, a, v):
-void tries(Any f, Any a, Any v);
+void tries(Any f, list<Int> a, Any v);
 
 // L37: def s1(a, v):
 SNK_SMALL void s1(Any a, Any v);

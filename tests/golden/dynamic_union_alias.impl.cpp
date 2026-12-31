@@ -20,7 +20,7 @@ import snakehead;
 namespace snk::dynamic_union_alias {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Any, py::Int, py::Object, py::list, py::none, py::str;
 
 constexpr const char* snk_file_ = "dynamic_union_alias.py";
 
@@ -37,14 +37,12 @@ std::tuple<bool, bool, bool, bool, bool> f(Any x)
 }
 
 // L10: def h(x):
-SNK_SMALL str h(Any x)
+SNK_SMALL str h(std::variant<double, Int, str, std::monostate> x)
 {
-    SNK_DEF("h", 10, str);
-
-    if (py::any_is_int(x) || py::any_is_str(x)) {
+    if (x.index() == 1 || x.index() == 2) {
         return "V";
     }
-    return py::any_is_str(x) || x.is_none() ? str("W") : str("no");
+    return x.index() == 2 || x == none ? str("W") : str("no");
 }
 
 // L18: def g(x):
@@ -66,7 +64,7 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
     SNK_ROOTS((py::stack<B>) b_obj, (py::stack<D>) d_obj, (py::shadow::ErasedWide) held,
-            (Any) x_item_1, (str) h_1, (str) h_2, (str) h_3, (str) h_4, (Any) k_1, (Any) k_2);
+            (Any) x_item_1, (Any) k_1, (Any) k_2);
 
     py::stack<B> b_obj;  SNK_KEEP(b_obj);
     py::stack<D> d_obj;  SNK_KEEP(d_obj);
@@ -83,12 +81,14 @@ void snk_h_top()
             py::print(f_1);
         }
     }
-    // L13: print(h(1), h("a"), h(None), h(1.5))
-    str h_1 = dynamic_union_alias::h(py::box(Int(1)));  SNK_KEEP(h_1); SNK_CHECK_GC(13);
-    str h_2 = dynamic_union_alias::h(py::box(str("a")));  SNK_KEEP(h_2); SNK_CHECK_GC(13);
-    str h_3 = dynamic_union_alias::h(Any());  SNK_KEEP(h_3); SNK_CHECK_GC(13);
-    str h_4 = dynamic_union_alias::h(py::box(1.5));  SNK_KEEP(h_4); SNK_CHECK_GC(13);
-    py::print(h_1, h_2, h_3, h_4);  SNK_DROP(h_1, h_2, h_3, h_4); SNK_CHECK_GC(13);
+    py::print(dynamic_union_alias::h(
+            std::variant<double, Int, str, std::monostate>{std::in_place_index<1>, 1}),
+            dynamic_union_alias::h(std::variant<double, Int, str, std::monostate>{
+            std::in_place_index<2>, "a"}),
+            dynamic_union_alias::h(std::variant<double, Int, str, std::monostate>{
+            std::in_place_index<3>}),
+            dynamic_union_alias::h(std::variant<double, Int, str, std::monostate>{
+            std::in_place_index<0>, 1.5}));  SNK_CHECK_GC(13);
     py::print(dynamic_union_alias::g(
             std::variant<B*, D*, Int>{std::in_place_index<0>, b_obj.make()}),
             dynamic_union_alias::g(std::variant<B*, D*, Int>{std::in_place_index<1>, d_obj.make()}),

@@ -162,7 +162,7 @@ void main()
             py::bind_method(py::make<Whisper>(), &Whisper::snk_u_ZuZucall_Zu),
             py::bind_method(s, &Shout::snk_u_ZuZucall_Zu)};  SNK_KEEP(hs); SNK_DROP(s); SNK_GC();
     // L53: print([f("Mixed") for f in hs])
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::with_room(py::room_of(hs));  SNK_KEEP(comp);
     for (fn<str(str)> f : hs) {  SNK_KEEP(f); SNK_GC_POLL(53);
         str result_2 = f("Mixed");  SNK_CHECK(53);
         comp.append(result_2);

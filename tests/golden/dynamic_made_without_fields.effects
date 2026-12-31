@@ -1,0 +1,12 @@
+Shape.make: noraise; may allocate: line 9 calls Shape.$new_0_Shape_0, which allocates a Shape object (it escapes: returned at line 8) (line 8)
+Shape.name: noraise; noalloc
+Shape.other: noraise; may allocate: line 15 allocates a Shape object (it escapes: returned at line 15)
+Shape.$new_0_Shape_0: noraise; may allocate: line 8 allocates a Shape object (it escapes: returned at line 8)
+Square.name: noraise; noalloc
+Square.$new_0_Shape_0: noraise; may allocate: line 18 allocates a Square object (it escapes: returned at line 18)
+Unit.__init__: noraise; noalloc
+Unit.other: noraise; may allocate: line 28 allocates a Unit object (it escapes: returned at line 28)
+Unit.$new_0_Shape_0: noraise; may allocate: line 23 allocates a Unit object (it escapes: returned at line 23)
+pick: noraise; may allocate: line 33 allocates a Unit object (it escapes: returned at line 33)
+$init: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 37 allocates a list
+$start: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, AssertionError, NameError, NotImplementedError; may allocate: line 37 calls $init, which allocates a list (line 37)

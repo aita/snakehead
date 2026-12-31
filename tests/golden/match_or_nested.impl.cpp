@@ -1181,7 +1181,7 @@ void main()
             std::variant<TFun*, TInt, TList*, TPair*, TStr>{std::in_place_index<4>, s}, 7)}};
             SNK_KEEP(ts); SNK_DROP(f); SNK_GC();
     // L171: print([ints(t) for t in ts])
-    list<bool> comp;  SNK_KEEP(comp);
+    list<bool> comp = list<bool>::with_room(py::room_of(ts));  SNK_KEEP(comp);
     for (std::variant<TFun*, TInt, TList*, TPair*, TStr> t_2 : ts) {
                 SNK_KEEP(t_2); SNK_GC_POLL(171);
         bool ints_1 = match_or_nested::ints(t_2);  SNK_CHECK(171);

@@ -16,7 +16,7 @@ refuses.
 `mimetypes`, `mmap`, `ntpath`, `operator`, `os`, `pathlib`, `pickle` (built-in types and plain classes so far), `posixpath`, `pprint`, `queue`¹, `quopri`,
 `random`, `re`, `shlex`, `shutil`, `sqlite3`, `stat`, `statistics`, `string`, `struct`, `subprocess`
 (not on Windows or WebAssembly), `sys`, `tempfile`, `textwrap`, `threading`¹, `time`, `tomllib`,
-`traceback`, `typing`, `types`, `urllib.parse`, `zlib`
+`traceback`, `typing`, `types`, `urllib.parse`, `xml.etree.ElementTree`, `zlib`
 
 ¹ Compiled programs only, not the register VM.
 
@@ -33,8 +33,8 @@ and otherwise downloads the sources and compiles them.
 | `socket`, `urllib.request`, `http.client` | no network of its own: a C library ([Calling C](ffi.md)) or a C++ host |
 | `ctypes` | [`snakehead.ffi`](ffi.md) |
 | `unittest`, `doctest` | run the tests under CPython |
-| `pickle`, `weakref`, `inspect`, `warnings`, `signal`, `ast`, `dis` | nothing in their place |
-| `uuid`, `secrets`, `platform`, `zipfile`, `tarfile`, `email`, `xml`, `unicodedata`, `zoneinfo`, `locale`, `select`, `tkinter`, `curses` | not yet |
+| `weakref`, `inspect`, `warnings`, `signal`, `ast`, `dis` | nothing in their place |
+| `uuid`, `secrets`, `platform`, `zipfile`, `tarfile`, `email`, `unicodedata`, `zoneinfo`, `locale`, `select`, `tkinter`, `curses` | not yet |
 
 ## Packages from PyPI
 

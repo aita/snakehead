@@ -1,0 +1,18 @@
+snakehead-sourcemap 1
+file dynamic_list_over_itself.cppm dynamic_list_over_itself.py
+file dynamic_list_over_itself.impl.cpp dynamic_list_over_itself.py
+25 6 def none():
+29 7 g = []
+30 8 for x in g:
+31 9 g.append(x + 1)
+33 10 return g
+f 26 34 6 none
+37 13 def again():
+41 14 g = [1]
+42 15 g = []
+43 16 for x in g:
+44 17 g.append(x)
+46 18 return g
+f 38 47 13 again
+50 21 print(none(), again())
+f 51 59 1 <module>

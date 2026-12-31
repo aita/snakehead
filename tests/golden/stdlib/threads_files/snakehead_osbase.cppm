@@ -519,7 +519,7 @@ inline bool key_equal(stat_result* a, stat_result* b) { return py::py_eq(a, b); 
 struct Environ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    dict<str, str> _data{};
+    dict<str, str> _data = py::unfilled<dict<str, str>>();
 
     void init_();
 

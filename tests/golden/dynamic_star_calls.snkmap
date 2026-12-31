@@ -1,0 +1,355 @@
+snakehead-sourcemap 1
+file itertools.cppm ../../stdlib/itertools.py
+64 778 def starmap[A, B, R](function: Callable[[A, B], R], iterable: Iterable[tuple[A, B]], /) -> Iterator[R]:
+120 783 for a, b in iterable:
+124 784 yield function(a, b)
+157 783 for a, b in iterable:
+file itertools.impl.cpp ../../stdlib/itertools.py
+file operator_.cppm ../../stdlib/operator.py
+41 66 def mul[T: (int, float)](a: T, b: T, /) -> T:
+43 68 return a * b
+file operator_.impl.cpp ../../stdlib/operator.py
+file functools.cppm ../../stdlib/functools.py
+file functools.impl.cpp ../../stdlib/functools.py
+file _dyn_functools.cppm ../../stdlib/_dyn_functools.py
+44 128 class partial:
+file _dyn_functools.impl.cpp ../../stdlib/_dyn_functools.py
+38 133 def __init__(self, func, /, *args, **keywords):
+52 134 if not callable(func):
+59 135 raise TypeError("the first argument must be callable")
+62 136 if isinstance(func, partial):
+64 137 args = func.args + args
+68 138 merged = dict(func.keywords)
+72 139 merged.update(keywords)
+73 140 keywords = merged
+74 141 func = func.func
+77 142 self.func = func
+78 143 self.args = args
+79 144 self.keywords = keywords
+83 146 def __call__(self, /, *args, **keywords):
+96 147 if not self.keywords:
+106 148 func = self.func
+108 149 given = self.args + args if args else self.args
+119 150 if not keywords:
+122 151 return func(*given)
+131 152 return func(*given, **keywords)
+137 153 given = dict(self.keywords)
+139 154 given.update(keywords)
+141 155 return self.func(*self.args, *args, **given)
+152 157 def __repr__(self):
+163 158 args = [repr(self.func)]
+172 159 args.extend([repr(x) for x in self.args])
+183 160 args.extend([f"{k}={v!r}" for (k, v) in self.keywords.items()])
+200 161 return f"functools.partial({', '.join(args)})"
+206 0 
+216 15 _missing = object()
+219 18 def reduce(function, iterable, initial=_missing, /):
+223 35 _kwd_mark = (object(),)
+230 0 
+g 279
+g 284
+g 289
+file _dyn_itertools.cppm ../../stdlib/_dyn_itertools.py
+39 160 def starmap(function, iterable, /):
+file _dyn_itertools.impl.cpp ../../stdlib/_dyn_itertools.py
+39 162 for args in iterable:
+41 163 yield function(*args)
+84 161 """Return an iterator whose values are returned from the function evaluated with an argument tuple taken from the given sequence."""
+86 162 for args in iterable:
+125 0 
+132 12 _missing = object()
+138 0 
+file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
+file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
+28 73 def max_(*args, **kwds):
+37 74 return max(*args, **kwds)
+43 97 def pow_(base, exp, mod=None):
+48 98 return pow(base, exp) if mod is None else pow(base, exp, mod)
+64 101 def _print_texts(sep, end):
+68 102 for name, text in (("sep", sep), ("end", end)):
+80 103 if text is not None and not isinstance(text, str):
+83 104 raise TypeError(f"{name} must be None or a string, not {type(text).__name__}")
+93 105 return " " if sep is None else sep, "\n" if end is None else end
+102 109 def print_(*args, sep=" ", end="\n", file=None, flush=False):
+116 110 between, last = _print_texts(sep, end)
+127 111 first = True
+139 112 for a in args:
+142 113 if file is None:
+145 114 if not first:
+147 115 print(between, end="")
+150 116 print(str(a), end="")
+155 118 if not first:
+157 119 file.write(between)
+160 120 file.write(str(a))
+165 121 first = False
+168 122 if file is not None:
+169 123 file.write(last)
+172 124 if flush:
+174 125 file.flush()
+181 126 elif flush:
+184 127 print(last, end="", flush=True)
+188 129 print(last, end="")
+file _dyn_operator.cppm ../../stdlib/_dyn_operator.py
+40 317 class attrgetter:
+file _dyn_operator.impl.cpp ../../stdlib/_dyn_operator.py
+31 326 def __init__(self, attr, /, *attrs):
+38 327 self._snk_attrs = (attr,) + attrs
+46 328 for name in self._snk_attrs:
+49 329 if not isinstance(name, str):
+51 330 raise TypeError("attribute name must be a string")
+58 331 self._snk_name = attr if not attrs and "." not in attr else None   # (the one plain name)
+68 333 def __call__(self, obj, /):
+74 334 if self._snk_name is not None:
+76 335 return getattr(obj, self._snk_name)
+82 336 if len(self._snk_attrs) == 1:
+85 337 return _resolve(obj, self._snk_attrs[0])
+90 338 return tuple([_resolve(obj, a) for a in self._snk_attrs])
+103 340 def __repr__(self):
+109 341 return f"operator.attrgetter({', '.join([repr(a) for a in self._snk_attrs])})"
+122 64 def mul(a, b, /):
+141 66 return a * b
+150 311 def _resolve(obj, attr):
+155 312 for name in attr.split("."):
+166 313 obj = getattr(obj, name)
+169 314 return obj
+g 205
+206 314 return obj
+g 209
+210 314 return obj
+g 212
+213 314 return obj
+file string.cppm ../../stdlib/string.py
+file string.impl.cpp ../../stdlib/string.py
+file _dyn_string.cppm ../../stdlib/_dyn_string.py
+53 23 class Template:
+87 40 def _snk_pieces(self):
+file _dyn_string.impl.cpp ../../stdlib/_dyn_string.py
+46 41 """The template's parts in turn: (what stands there, its identifier or None, whether it is valid)"""
+55 42 t = self.template
+61 43 n = len(t)
+63 44 i = 0
+92 45 while i < n:
+97 46 j = t.find("$", i)
+102 47 if j < 0:
+105 48 yield t[i:], None, True
+113 49 return
+119 50 if j > i:
+122 51 yield t[i:j], None, True
+131 52 k = j + 1
+137 53 if t[k:k + 1] == "$":
+142 54 yield "$", None, True
+149 55 i = k + 1
+151 56 continue
+154 57 braced = t[k:k + 1] == "{"
+160 58 if braced:
+163 59 k += 1
+166 60 first = k
+170 61 if k < n and _is_start(t[k]):
+181 62 while k < n and _is_id(t[k]):
+193 63 k += 1
+201 64 if k == first or braced and t[k:k + 1] != "}":
+216 65 yield j + 1, None, False
+224 66 i = j + 1
+226 67 continue
+229 68 name = t[first:k]
+233 69 if braced:
+236 70 k += 1
+240 71 yield t[j:k], name, True
+246 72 i = k
+272 26 def __init__(self, template):
+276 27 if type(self) is not Template:
+279 28 raise TypeError("a class derived from string.Template is not supported by Snakehead yet")
+284 29 self.template = template
+286 30 self._snk_read = None    # the text that _snk_parts are the parts of
+288 31 self._snk_parts = []
+294 33 def _snk_known(self):
+301 35 if self._snk_read is not self.template:
+310 36 self._snk_parts = list(self._snk_pieces())
+316 37 self._snk_read = self.template
+322 38 return self._snk_parts
+327 40 def _snk_pieces(self):
+333 74 def _invalid(self, i):
+338 75 lines = self.template[:i].splitlines(keepends=True)
+356 76 if not lines:
+358 77 colno = 1
+359 78 lineno = 1
+362 80 colno = i - len("".join(lines[:-1]))
+370 81 lineno = len(lines)
+375 82 raise ValueError("Invalid placeholder in string: line %d, col %d" % (lineno, colno))
+381 84 def substitute(self, mapping=_nothing, /, **kws):
+411 85 out = []
+422 86 for text, name, valid in self._snk_known():
+435 87 if not valid:
+437 88 self._invalid(text)
+439 89 if name is None:
+440 90 out.append(text)
+446 91 elif name in kws:
+449 92 out.append(str(kws[name]))
+458 94 out.append(str(mapping[name]))
+471 95 return "".join(out)
+477 97 def safe_substitute(self, mapping=_nothing, /, **kws):
+510 98 out = []
+524 99 for text, name, valid in self._snk_known():
+546 100 if not valid:
+548 101 out.append("$")
+549 102 elif name is None:
+550 103 out.append(text)
+559 104 elif name in kws:
+562 105 out.append(str(kws[name]))
+570 107 try:
+572 108 out.append(str(mapping[name]))
+l 571 579
+580 110 out.append(text)
+l 580 581
+588 111 return "".join(out)
+594 113 def is_valid(self):
+598 114 for _, _, valid in self._snk_known():
+620 115 if not valid:
+622 116 return False
+626 117 return True
+630 119 def get_identifiers(self):
+635 120 ids = []
+646 121 for _, name, _ in self._snk_known():
+659 122 if name is not None and name not in ids:
+662 123 ids.append(name)
+667 124 return ids
+675 12 def _is_start(c):
+683 13 return c == "_" or c.isascii() and c.isalpha()
+700 16 def _is_id(c):
+708 17 return c == "_" or c.isascii() and c.isalnum()
+729 0 
+740 20 _nothing = {}
+743 84 def substitute(self, mapping=_nothing, /, **kws):
+746 97 def safe_substitute(self, mapping=_nothing, /, **kws):
+752 0 
+g 869
+g 872
+g 875
+g 878
+g 881
+g 887
+g 893
+g 896
+file dynamic_star_calls.cppm dynamic_star_calls.py
+34 18 class C:
+64 41 print(f(*xs), f(*t), f(*xs, *t), f(*()), f(*[]), f(*xs, k=1), f(*t, **{"z": 2}), f(*"ab"), f(*{7: 1}), f(*(i for i in t)))
+file dynamic_star_calls.impl.cpp dynamic_star_calls.py
+40 19 def __init__(self, x, y=1):
+42 20 self.x = x
+43 21 self.y = y
+47 23 def m(self, *a):
+53 24 return (self.x, self.y) + a
+f 48 56 23 m
+72 41 print(f(*xs), f(*t), f(*xs, *t), f(*()), f(*[]), f(*xs, k=1), f(*t, **{"z": 2}), f(*"ab"), f(*{7: 1}), f(*(i for i in t)))
+c 66 95 41 <genexpr>
+c 99 130 41 <genexpr>
+168 10 def f(*a, **k):
+179 11 return a, sorted(k.items())
+f 169 183 10 f
+186 14 def g(a, b=2, *c, d=4):
+191 15 return a, b, c, d
+f 187 192 14 g
+195 27 def grows(xs, *a):
+203 28 xs.append(9)
+205 29 return len(xs), a
+f 196 207 27 grows
+210 32 def tries(h, *a, **k):
+218 33 try:
+220 34 print(h(*a, **k))
+l 219 225
+227 36 print(type(e).__name__, e)
+l 226 230
+f 211 231 32 tries
+233 41 print(f(*xs), f(*t), f(*xs, *t), f(*()), f(*[]), f(*xs, k=1), f(*t, **{"z": 2}), f(*"ab"), f(*{7: 1}), f(*(i for i in t)))
+f 234 238 41 <genexpr>
+241 0 
+283 4 import functools
+284 5 import itertools
+285 7 import string
+286 0 
+290 39 xs = [1, 2, 3]
+292 40 t = (4, 5)
+296 41 print(f(*xs), f(*t), f(*xs, *t), f(*()), f(*[]), f(*xs, k=1), f(*t, **{"z": 2}), f(*"ab"), f(*{7: 1}), f(*(i for i in t)))
+g 303
+304 41 print(f(*xs), f(*t), f(*xs, *t), f(*()), f(*[]), f(*xs, k=1), f(*t, **{"z": 2}), f(*"ab"), f(*{7: 1}), f(*(i for i in t)))
+g 319
+320 41 print(f(*xs), f(*t), f(*xs, *t), f(*()), f(*[]), f(*xs, k=1), f(*t, **{"z": 2}), f(*"ab"), f(*{7: 1}), f(*(i for i in t)))
+g 335
+336 41 print(f(*xs), f(*t), f(*xs, *t), f(*()), f(*[]), f(*xs, k=1), f(*t, **{"z": 2}), f(*"ab"), f(*{7: 1}), f(*(i for i in t)))
+g 355
+356 41 print(f(*xs), f(*t), f(*xs, *t), f(*()), f(*[]), f(*xs, k=1), f(*t, **{"z": 2}), f(*"ab"), f(*{7: 1}), f(*(i for i in t)))
+g 370
+371 41 print(f(*xs), f(*t), f(*xs, *t), f(*()), f(*[]), f(*xs, k=1), f(*t, **{"z": 2}), f(*"ab"), f(*{7: 1}), f(*(i for i in t)))
+g 387
+388 41 print(f(*xs), f(*t), f(*xs, *t), f(*()), f(*[]), f(*xs, k=1), f(*t, **{"z": 2}), f(*"ab"), f(*{7: 1}), f(*(i for i in t)))
+g 403
+404 41 print(f(*xs), f(*t), f(*xs, *t), f(*()), f(*[]), f(*xs, k=1), f(*t, **{"z": 2}), f(*"ab"), f(*{7: 1}), f(*(i for i in t)))
+g 421
+422 41 print(f(*xs), f(*t), f(*xs, *t), f(*()), f(*[]), f(*xs, k=1), f(*t, **{"z": 2}), f(*"ab"), f(*{7: 1}), f(*(i for i in t)))
+438 42 print(g(*xs), g(*t), g(*t, d=1), g(1, *t))
+g 446
+447 42 print(g(*xs), g(*t), g(*t, d=1), g(1, *t))
+g 465
+466 42 print(g(*xs), g(*t), g(*t, d=1), g(1, *t))
+g 484
+485 42 print(g(*xs), g(*t), g(*t, d=1), g(1, *t))
+g 502
+503 42 print(g(*xs), g(*t), g(*t, d=1), g(1, *t))
+515 43 print(grows(xs, *xs), xs)
+g 521
+522 43 print(grows(xs, *xs), xs)
+531 44 ys = [xs, 1]
+534 45 print(grows(*ys)[0], len(xs))
+g 540
+541 45 print(grows(*ys)[0], len(xs))
+552 46 print(C(*t).m(*t), C(*[1]).m(*xs[:2]))
+576 47 print(max(*t), min(*xs), print(*t), pow(*(2, 3)), [].append(*[1]))
+g 596
+597 47 print(max(*t), min(*xs), print(*t), pow(*(2, 3)), [].append(*[1]))
+614 48 tries(g)
+g 622
+623 48 tries(g)
+630 49 tries(g, *())
+g 638
+639 49 tries(g, *())
+645 50 tries(C, *(1, 2, 3))
+649 51 tries(f, *t, q=1)
+g 658
+659 51 tries(f, *t, q=1)
+g 669
+670 51 tries(f, *t, q=1)
+678 52 for bad in (5, None):
+684 53 try:
+686 54 f(*bad)
+g 695
+696 54 f(*bad)
+l 685 707
+708 56 print("TypeError")
+l 708 709
+713 57 p = functools.partial(g, 1, d=7)
+g 721
+722 57 p = functools.partial(g, 1, d=7)
+735 58 print(p(), p(3), p(3, 4, d=8), functools.partial(g, 1)(), functools.partial(g)(1, d=3), functools.partial(p, 5)())
+g 750
+751 58 print(p(), p(3), p(3, 4, d=8), functools.partial(g, 1)(), functools.partial(g)(1, d=3), functools.partial(p, 5)())
+g 769
+770 58 print(p(), p(3), p(3, 4, d=8), functools.partial(g, 1)(), functools.partial(g)(1, d=3), functools.partial(p, 5)())
+789 59 print(list(itertools.starmap(operator.mul, [(1, 2), (3, 4)])), list(itertools.starmap(max, [[1, 2], (3, 4)])))
+g 795
+796 59 print(list(itertools.starmap(operator.mul, [(1, 2), (3, 4)])), list(itertools.starmap(max, [[1, 2], (3, 4)])))
+g 811
+812 59 print(list(itertools.starmap(operator.mul, [(1, 2), (3, 4)])), list(itertools.starmap(max, [[1, 2], (3, 4)])))
+823 60 print(list(itertools.starmap(pow, [(2, 3), (3, 2, 5)])))
+g 830
+831 60 print(list(itertools.starmap(pow, [(2, 3), (3, 2, 5)])))
+843 61 print(operator.attrgetter("x")(C(5)), operator.attrgetter("x", "y")(C(5)), operator.attrgetter("x.real")(C(5)))
+866 62 tries(operator.attrgetter("nope"), C(5))
+874 63 w = string.Template("$a ${b} $$")
+881 64 print(w.substitute(a=1, b=2), w.substitute({"a": 3, "b": 4}), w.safe_substitute(a=1), w.get_identifiers(), w.is_valid())
+912 65 w.template = "$b $"
+916 66 print(w.is_valid(), w.safe_substitute(b=5))
+921 67 tries(w.substitute, b=5)
+f 242 925 1 <module>
+929 0 
+g 997
+g 1001

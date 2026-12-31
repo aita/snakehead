@@ -1,9 +1,11 @@
 snakehead-sourcemap 1
 file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
+34 24 class _Nothing:
 file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
 34 0 
-39 800 def update(self, other=(), /, **kwds):
-45 0 
+40 28 _nothing = _Nothing()   # (what no dict of the program's holds)
+42 822 def update(self, other=(), /, **kwds):
+48 0 
 file _dyn_bases.cppm ../../stdlib/_dyn_bases.py
 39 94 class ListObject:
 file _dyn_bases.impl.cpp ../../stdlib/_dyn_bases.py
@@ -16,179 +18,185 @@ g 32
 67 100 _extend(self._snk_l, iterable)
 75 102 def _snk_own(self) -> list:
 80 103 return self._snk_l if hasattr(self, "_snk_l") else []
-92 105 def _snk_start(self):
-97 106 self._snk_l = self._snk_own()
-103 108 def __repr__(self):
-109 109 return repr(self._snk_l)
-119 111 def __copy__(self):
-125 112 raise TypeError(f"copy.copy() of a {type(self).__name__!r}, a class below list, is not supported in dynamic code yet")
-131 114 def __len__(self):
-136 115 return len(self._snk_l)
-141 117 def __iter__(self):
-146 118 return iter(self._snk_l)
-155 120 def __reversed__(self):
-160 121 return reversed(self._snk_l)
-170 123 def __contains__(self, value):
-175 124 return value in self._snk_l
-184 127 def __getitem__(self, i):
-193 128 if not isinstance(i, int) and hasattr(i, "_snk_get"):
-199 129 return i._snk_get(self._snk_l)
-210 130 return self._snk_l[i]
-229 132 def __setitem__(self, i, value):
-240 133 if not isinstance(i, int) and hasattr(i, "_snk_set"):
-249 134 i._snk_set(self._snk_l, value)
-259 136 self._snk_l[i] = value
-277 138 def __delitem__(self, i):
-288 139 if not isinstance(i, int) and hasattr(i, "_snk_del"):
-297 140 i._snk_del(self._snk_l)
-307 142 del self._snk_l[i]
-325 144 def __eq__(self, other):
-330 145 items = _items(other)
-333 146 return NotImplemented if items is None else self._snk_l == items
-350 148 def __ne__(self, other):   # (list's own, whatever __eq__ the class has)
-354 149 items = _items(other)
-357 150 return NotImplemented if items is None else self._snk_l != items
-374 152 def __lt__(self, other):
-379 153 items = _items(other)
-382 154 return NotImplemented if items is None else self._snk_l < items
-399 156 def __le__(self, other):
-403 157 items = _items(other)
-406 158 return NotImplemented if items is None else self._snk_l <= items
-423 160 def __gt__(self, other):
-427 161 items = _items(other)
-430 162 return NotImplemented if items is None else self._snk_l > items
-447 164 def __ge__(self, other):
-451 165 items = _items(other)
-454 166 return NotImplemented if items is None else self._snk_l >= items
-471 168 def __add__(self, other):
-476 169 items = _items(other)
-478 170 if items is None:
-481 171 raise TypeError(f'can only concatenate list (not "{type(other).__name__}") to list')
-489 172 return self._snk_l + items
-498 174 def __radd__(self, other):
-502 175 items = _items(other)
-505 176 return NotImplemented if items is None else items + self._snk_l
-520 178 def __iadd__(self, other):
-525 179 _extend(self._snk_l, other)
-531 180 return self
-536 182 def __mul__(self, n):
-542 183 return self._snk_l * n
-552 185 def __rmul__(self, n):
-557 186 return self._snk_l * n
-567 188 def __imul__(self, n):
-572 189 self._snk_l[:] = self._snk_l * n
-583 190 return self
-589 192 def append(self, value, /):
-594 194 self._snk_l.append(value)
-601 196 def extend(self, iterable, /):
-606 198 _extend(self._snk_l, iterable)
-615 200 def insert(self, index, value, /):
-621 202 items: Any = self._snk_l   # (an index of any kind, as list's own insert() takes)
-626 203 items.insert(index, value)
-636 205 def pop(self, index=-1, /):
-642 210 items: Any = self._snk_l
-648 211 return items.pop(index)
-658 213 def remove(self, value, /):
-664 218 self._snk_l.remove(value)
-673 220 def clear(self):
-678 222 self._snk_l.clear()
-684 224 def index(self, value, /, *where):
-694 229 items: Any = self._snk_l
-699 230 return items.index(value, *where)
-709 232 def count(self, value, /):
-715 234 return self._snk_l.count(value)
-725 236 def sort(self, *, key=None, reverse=False):
-730 238 items: Any = self._snk_l
-735 239 items.sort(key=key, reverse=reverse)
-740 241 def reverse(self):
-745 243 self._snk_l.reverse()
-752 245 def copy(self):
-757 247 return self._snk_l[:]
-769 74 def _items(x):
-773 76 if isinstance(x, ListObject):
-775 77 return x._snk_l
-782 78 return x if type(x) is list else None
-789 84 def _extend(items: Any, iterable):
-796 85 items.extend(_given(iterable))
-804 88 def _given(x):
-808 89 """What x gives an extend(): the list that it holds is read as it was, where x is the list extended"""
-809 90 items = _items(x)
-810 91 return x if items is None else items
-818 10 from _dyn_collections import DictBase
-821 0 
-825 81 _EMPTY = ()   # (what list() is given where nothing is)
-826 95 def __init__(self, iterable=_EMPTY, /):
-832 10 from _dyn_collections import DictBase
-g 902
-903 10 from _dyn_collections import DictBase
-g 907
-908 10 from _dyn_collections import DictBase
-g 910
-911 10 from _dyn_collections import DictBase
-g 913
-914 10 from _dyn_collections import DictBase
-g 916
-917 10 from _dyn_collections import DictBase
-g 919
-920 10 from _dyn_collections import DictBase
-g 922
-923 10 from _dyn_collections import DictBase
-g 925
-926 10 from _dyn_collections import DictBase
-g 928
-929 10 from _dyn_collections import DictBase
+91 105 def _snk_start(self):
+96 106 self._snk_l = self._snk_own()
+104 108 def _snk_held(self) -> list:
+109 110 return self._snk_l
+114 112 def __repr__(self):
+120 113 return repr(self._snk_l)
+130 115 def __copy__(self):
+136 116 raise TypeError(f"copy.copy() of a {type(self).__name__!r}, a class below list, is not supported in dynamic code yet")
+142 118 def __len__(self):
+147 119 return len(self._snk_l)
+152 121 def __iter__(self):
+157 122 return iter(self._snk_l)
+166 124 def __reversed__(self):
+171 125 return reversed(self._snk_l)
+181 127 def __contains__(self, value):
+186 128 return value in self._snk_l
+195 131 def __getitem__(self, i):
+204 132 if not isinstance(i, int) and hasattr(i, "_snk_get"):
+210 133 return i._snk_get(self._snk_l)
+221 134 return self._snk_l[i]
+240 136 def __setitem__(self, i, value):
+251 137 if not isinstance(i, int) and hasattr(i, "_snk_set"):
+260 138 i._snk_set(self._snk_l, value)
+270 140 self._snk_l[i] = value
+288 142 def __delitem__(self, i):
+299 143 if not isinstance(i, int) and hasattr(i, "_snk_del"):
+308 144 i._snk_del(self._snk_l)
+318 146 del self._snk_l[i]
+336 148 def __eq__(self, other):
+341 149 items = _items(other)
+344 150 return NotImplemented if items is None else self._snk_l == items
+361 152 def __ne__(self, other):   # (list's own, whatever __eq__ the class has)
+365 153 items = _items(other)
+368 154 return NotImplemented if items is None else self._snk_l != items
+385 156 def __lt__(self, other):
+390 157 items = _items(other)
+393 158 return NotImplemented if items is None else self._snk_l < items
+410 160 def __le__(self, other):
+414 161 items = _items(other)
+417 162 return NotImplemented if items is None else self._snk_l <= items
+434 164 def __gt__(self, other):
+438 165 items = _items(other)
+441 166 return NotImplemented if items is None else self._snk_l > items
+458 168 def __ge__(self, other):
+462 169 items = _items(other)
+465 170 return NotImplemented if items is None else self._snk_l >= items
+482 172 def __add__(self, other):
+487 173 items = _items(other)
+489 174 if items is None:
+492 175 raise TypeError(f'can only concatenate list (not "{type(other).__name__}") to list')
+500 176 return self._snk_l + items
+509 178 def __radd__(self, other):
+513 179 items = _items(other)
+516 180 return NotImplemented if items is None else items + self._snk_l
+531 182 def __iadd__(self, other):
+536 183 _extend(self._snk_l, other)
+542 184 return self
+547 186 def __mul__(self, n):
+553 187 return self._snk_l * n
+563 189 def __rmul__(self, n):
+568 190 return self._snk_l * n
+578 192 def __imul__(self, n):
+583 193 self._snk_l[:] = self._snk_l * n
+594 194 return self
+600 196 def append(self, value, /):
+605 198 self._snk_l.append(value)
+612 200 def extend(self, iterable, /):
+617 202 _extend(self._snk_l, iterable)
+626 204 def insert(self, index, value, /):
+632 206 items: Any = self._snk_l   # (an index of any kind, as list's own insert() takes)
+637 207 items.insert(index, value)
+647 209 def pop(self, index=-1, /):
+653 214 if isinstance(index, int) and not isinstance(index, bool):
+655 215 return self._snk_l.pop(index)
+663 216 items: Any = self._snk_l
+668 217 return items.pop(index)
+678 219 def remove(self, value, /):
+684 224 self._snk_l.remove(value)
+693 226 def clear(self):
+698 228 self._snk_l.clear()
+704 230 def index(self, value, /, *where):
+714 235 items: Any = self._snk_l
+719 236 return items.index(value, *where)
+726 238 def count(self, value, /):
+732 240 return self._snk_l.count(value)
+742 242 def sort(self, *, key=None, reverse=False):
+747 244 items: Any = self._snk_l
+752 245 items.sort(key=key, reverse=reverse)
+757 247 def reverse(self):
+762 249 self._snk_l.reverse()
+769 251 def copy(self):
+774 253 return self._snk_l[:]
+786 74 def _items(x):
+802 76 if isinstance(x, ListObject):
+804 77 return x._snk_l
+811 78 return x if type(x) is list else None
+818 84 def _extend(items: Any, iterable):
+825 85 items.extend(_given(iterable))
+833 88 def _given(x):
+837 89 """What x gives an extend(): the list that it holds is read as it was, where x is the list extended"""
+838 90 items = _items(x)
+839 91 return x if items is None else items
+847 10 from _dyn_collections import DictBase
+850 0 
+854 81 _EMPTY = ()   # (what list() is given where nothing is)
+855 95 def __init__(self, iterable=_EMPTY, /):
+861 10 from _dyn_collections import DictBase
 g 931
 932 10 from _dyn_collections import DictBase
-g 934
-935 10 from _dyn_collections import DictBase
-g 937
-938 10 from _dyn_collections import DictBase
-g 940
-941 10 from _dyn_collections import DictBase
-g 943
-944 10 from _dyn_collections import DictBase
-g 946
-947 10 from _dyn_collections import DictBase
-g 949
-950 10 from _dyn_collections import DictBase
-g 952
-953 10 from _dyn_collections import DictBase
-g 955
-956 10 from _dyn_collections import DictBase
-g 958
-959 10 from _dyn_collections import DictBase
-g 961
-962 10 from _dyn_collections import DictBase
-g 964
-965 10 from _dyn_collections import DictBase
-g 967
-968 10 from _dyn_collections import DictBase
-g 970
-971 10 from _dyn_collections import DictBase
-g 973
-974 10 from _dyn_collections import DictBase
-g 976
-977 10 from _dyn_collections import DictBase
-g 979
-980 10 from _dyn_collections import DictBase
-g 982
-983 10 from _dyn_collections import DictBase
-g 985
-986 10 from _dyn_collections import DictBase
+g 936
+937 10 from _dyn_collections import DictBase
+g 939
+940 10 from _dyn_collections import DictBase
+g 942
+943 10 from _dyn_collections import DictBase
+g 945
+946 10 from _dyn_collections import DictBase
+g 948
+949 10 from _dyn_collections import DictBase
+g 951
+952 10 from _dyn_collections import DictBase
+g 954
+955 10 from _dyn_collections import DictBase
+g 957
+958 10 from _dyn_collections import DictBase
+g 960
+961 10 from _dyn_collections import DictBase
+g 963
+964 10 from _dyn_collections import DictBase
+g 966
+967 10 from _dyn_collections import DictBase
+g 969
+970 10 from _dyn_collections import DictBase
+g 972
+973 10 from _dyn_collections import DictBase
+g 975
+976 10 from _dyn_collections import DictBase
+g 978
+979 10 from _dyn_collections import DictBase
+g 981
+982 10 from _dyn_collections import DictBase
+g 984
+985 10 from _dyn_collections import DictBase
+g 987
+988 10 from _dyn_collections import DictBase
 g 990
 991 10 from _dyn_collections import DictBase
 g 993
 994 10 from _dyn_collections import DictBase
 g 996
 997 10 from _dyn_collections import DictBase
-g 1000
-1001 10 from _dyn_collections import DictBase
-g 1003
-1004 10 from _dyn_collections import DictBase
-g 1009
-1010 10 from _dyn_collections import DictBase
-g 1012
-1013 10 from _dyn_collections import DictBase
+g 999
+1000 10 from _dyn_collections import DictBase
+g 1002
+1003 10 from _dyn_collections import DictBase
+g 1005
+1006 10 from _dyn_collections import DictBase
+g 1008
+1009 10 from _dyn_collections import DictBase
+g 1011
+1012 10 from _dyn_collections import DictBase
+g 1014
+1015 10 from _dyn_collections import DictBase
+g 1017
+1018 10 from _dyn_collections import DictBase
+g 1022
+1023 10 from _dyn_collections import DictBase
+g 1025
+1026 10 from _dyn_collections import DictBase
+g 1028
+1029 10 from _dyn_collections import DictBase
+g 1032
+1033 10 from _dyn_collections import DictBase
+g 1035
+1036 10 from _dyn_collections import DictBase
+g 1041
+1042 10 from _dyn_collections import DictBase
+g 1044
+1045 10 from _dyn_collections import DictBase
 file dynamic_below_list_direct.cppm dynamic_below_list_direct.py
 27 6 class Quiet(list):
 38 14 class Node:
@@ -206,201 +214,201 @@ file dynamic_below_list_direct.cppm dynamic_below_list_direct.py
 file dynamic_below_list_direct.impl.cpp dynamic_below_list_direct.py
 26 7 def total(self):
 31 8 t = 0
-38 9 for x in self:
-43 10 t += x.n
-49 11 return t + len(self)
-f 27 53 7 total
-56 15 def __init__(self, n):
-58 16 self.n = n
-62 18 def __repr__(self):
-68 19 return "N%d" % self.n
-f 63 71 18 __repr__
-74 23 def only(self):
-79 24 return self.n * 100
-f 75 81 23 only
-84 28 def only(self):
-89 29 return self.n * 1000
-f 85 91 28 only
-94 37 def append(self, x):
-98 38 print("loud", x)
-99 39 super().append(x)
-f 95 100 37 append
-103 41 def __len__(self):
-105 42 return 99
-109 44 def pop(self, i=-1):
-113 45 return "popped"
-f 110 114 44 pop
-117 47 def __getitem__(self, i):
-121 48 return "item"
-f 118 122 47 __getitem__
-125 145 def __init__(self, n):
-131 146 self.append = lambda x: print("own", x)
-g 136
-137 146 self.append = lambda x: print("own", x)
-140 147 self.n = n
-f 126 142 145 __init__
-145 146 self.append = lambda x: print("own", x)
-f 146 153 146 <lambda>
-156 51 def use(xs):
-166 52 xs.append(Node(1))
-173 53 print(len(xs))
-179 54 for x in xs:
-183 55 print(x)
-187 56 print(xs[0], xs.pop())
-f 157 192 51 use
-194 61 for f in (lambda: q.pop(), lambda: q.pop(0), lambda: q[0], lambda: q[-1]):
-f 195 203 61 <lambda>
-f 206 217 61 <lambda>
-f 220 227 61 <lambda>
-f 230 237 61 <lambda>
-239 67 for f in (lambda: q.pop(5), lambda: q[3]):
-f 240 251 67 <lambda>
-f 254 261 67 <lambda>
-264 59 def errors():
-273 60 q = Quiet()
-281 61 for f in (lambda: q.pop(), lambda: q.pop(0), lambda: q[0], lambda: q[-1]):
-g 285
-286 61 for f in (lambda: q.pop(), lambda: q.pop(0), lambda: q[0], lambda: q[-1]):
-g 291
-292 61 for f in (lambda: q.pop(), lambda: q.pop(0), lambda: q[0], lambda: q[-1]):
-g 297
-298 61 for f in (lambda: q.pop(), lambda: q.pop(0), lambda: q[0], lambda: q[-1]):
-g 303
-304 61 for f in (lambda: q.pop(), lambda: q.pop(0), lambda: q[0], lambda: q[-1]):
-309 62 try:
-310 63 f()
-l 310 311
-313 65 print(e)
-l 312 315
-320 66 q.append(Node(1))
-331 67 for f in (lambda: q.pop(5), lambda: q[3]):
-g 335
-336 67 for f in (lambda: q.pop(5), lambda: q[3]):
-g 341
-342 67 for f in (lambda: q.pop(5), lambda: q[3]):
-347 68 try:
-348 69 f()
-l 348 349
-351 71 print(e)
-l 350 353
-357 72 try:
-358 73 q["a"]
-l 358 359
-361 75 print(e)
-l 360 363
-f 265 364 59 errors
-367 78 def growing():
-378 79 q = Quiet()
-388 80 q.append(Node(3))
-398 81 for x in q:
-405 82 if x.n:
-411 83 q.append(Node(x.n - 1))
-426 84 print(q, x, q.total())
-437 85 while len(q):
-443 86 d = q.pop(0)
-449 87 print(d.n, end=" ")
-453 88 print()
-457 89 for y in q:
-464 91 try:
-466 92 print(y)
-l 465 468
-470 94 print(e)
-l 469 472
-f 368 473 78 growing
-476 97 def only(n):
-489 98 q = Quiet()
-491 99 r = Quiet()
-496 100 for i in range(n):
-511 101 q.append(Sub(i) if i % 2 else Sub2(i))
-520 102 r.append("s")
-531 101 q.append(Sub(i) if i % 2 else Sub2(i))
-540 102 r.append("s")
-549 103 for x in q:
-554 104 print(x.only(), end=" ")
-563 105 for s in r:
-567 106 print(s, end=" ")
-570 107 print()
-f 477 571 97 only
-574 110 def none(n):
-586 111 q = Quiet()
-589 112 q.append(None)
-593 113 q.append(Sub(n))
-601 114 q.append(Sub2(n))
-613 115 for x in q:
-617 116 if x is None:
-618 117 print("none")
-621 119 print(x.only())
-633 120 for x in q:
-637 121 try:
-639 122 print(x.only())
-l 638 643
-645 124 print(e)
-l 644 647
-f 575 650 110 none
-653 127 def reuse(q):
-661 128 for x in q:
-666 129 print(x.n)
-671 130 x = "text"
-672 131 print(x)
-673 132 for k in range(2):
-678 133 for x in q:
-681 134 print(x)
-687 135 print(x)
-f 654 688 127 reuse
-690 139 setattr(q, name, lambda x: print("mine", x))
-f 691 698 139 <lambda>
-701 138 def named(q, name):
-708 139 setattr(q, name, lambda x: print("mine", x))
-g 714
+37 9 for x in self:
+41 10 t += x.n
+47 11 return t + len(self)
+f 27 50 7 total
+53 15 def __init__(self, n):
+55 16 self.n = n
+59 18 def __repr__(self):
+65 19 return "N%d" % self.n
+f 60 68 18 __repr__
+71 23 def only(self):
+95 24 return self.n * 100
+f 72 97 23 only
+100 28 def only(self):
+124 29 return self.n * 1000
+f 101 126 28 only
+129 37 def append(self, x):
+133 38 print("loud", x)
+134 39 super().append(x)
+f 130 135 37 append
+138 41 def __len__(self):
+140 42 return 99
+144 44 def pop(self, i=-1):
+148 45 return "popped"
+f 145 149 44 pop
+152 47 def __getitem__(self, i):
+156 48 return "item"
+f 153 157 47 __getitem__
+160 145 def __init__(self, n):
+166 146 self.append = lambda x: print("own", x)
+g 171
+172 146 self.append = lambda x: print("own", x)
+175 147 self.n = n
+f 161 177 145 __init__
+180 146 self.append = lambda x: print("own", x)
+f 181 188 146 <lambda>
+191 51 def use(xs):
+201 52 xs.append(Node(1))
+208 53 print(len(xs))
+214 54 for x in xs:
+217 55 print(x)
+221 56 print(xs[0], xs.pop())
+f 192 226 51 use
+228 61 for f in (lambda: q.pop(), lambda: q.pop(0), lambda: q[0], lambda: q[-1]):
+f 229 237 61 <lambda>
+f 240 251 61 <lambda>
+f 254 261 61 <lambda>
+f 264 271 61 <lambda>
+273 67 for f in (lambda: q.pop(5), lambda: q[3]):
+f 274 285 67 <lambda>
+f 288 295 67 <lambda>
+298 59 def errors():
+307 60 q = Quiet()
+315 61 for f in (lambda: q.pop(), lambda: q.pop(0), lambda: q[0], lambda: q[-1]):
+g 319
+320 61 for f in (lambda: q.pop(), lambda: q.pop(0), lambda: q[0], lambda: q[-1]):
+g 325
+326 61 for f in (lambda: q.pop(), lambda: q.pop(0), lambda: q[0], lambda: q[-1]):
+g 331
+332 61 for f in (lambda: q.pop(), lambda: q.pop(0), lambda: q[0], lambda: q[-1]):
+g 337
+338 61 for f in (lambda: q.pop(), lambda: q.pop(0), lambda: q[0], lambda: q[-1]):
+343 62 try:
+344 63 f()
+l 344 345
+347 65 print(e)
+l 346 349
+354 66 q.append(Node(1))
+365 67 for f in (lambda: q.pop(5), lambda: q[3]):
+g 369
+370 67 for f in (lambda: q.pop(5), lambda: q[3]):
+g 375
+376 67 for f in (lambda: q.pop(5), lambda: q[3]):
+381 68 try:
+382 69 f()
+l 382 383
+385 71 print(e)
+l 384 387
+391 72 try:
+392 73 q["a"]
+l 392 393
+395 75 print(e)
+l 394 397
+f 299 398 59 errors
+401 78 def growing():
+412 79 q = Quiet()
+422 80 q.append(Node(3))
+432 81 for x in q:
+438 82 if x.n:
+444 83 q.append(Node(x.n - 1))
+459 84 print(q, x, q.total())
+470 85 while len(q):
+475 86 d = q.pop(0)
+481 87 print(d.n, end=" ")
+485 88 print()
+489 89 for y in q:
+495 91 try:
+497 92 print(y)
+l 496 499
+501 94 print(e)
+l 500 503
+f 402 504 78 growing
+507 97 def only(n):
+520 98 q = Quiet()
+522 99 r = Quiet()
+527 100 for i in range(n):
+542 101 q.append(Sub(i) if i % 2 else Sub2(i))
+551 102 r.append("s")
+562 101 q.append(Sub(i) if i % 2 else Sub2(i))
+571 102 r.append("s")
+580 103 for x in q:
+584 104 print(x.only(), end=" ")
+593 105 for s in r:
+596 106 print(s, end=" ")
+599 107 print()
+f 508 600 97 only
+603 110 def none(n):
+614 111 q = Quiet()
+617 112 q.append(None)
+621 113 q.append(Sub(n))
+629 114 q.append(Sub2(n))
+641 115 for x in q:
+644 116 if x is None:
+645 117 print("none")
+648 119 print(x.only())
+660 120 for x in q:
+663 121 try:
+665 122 print(x.only())
+l 664 669
+671 124 print(e)
+l 670 673
+f 604 676 110 none
+679 127 def reuse(q):
+687 128 for x in q:
+691 129 print(x.n)
+696 130 x = "text"
+697 131 print(x)
+698 132 for k in range(2):
+703 133 for x in q:
+706 134 print(x)
+712 135 print(x)
+f 680 713 127 reuse
 715 139 setattr(q, name, lambda x: print("mine", x))
-719 140 q.append(3)
-723 141 print(q)
-f 702 725 138 named
-728 157 def others():
-737 158 named(Items(), "app" + "end")
-741 159 m = Own(3)
-743 160 m.append(4)
-747 161 print(m, len(m))
-750 162 n = Later()
-753 163 n.append(4)
-757 164 print(n)
-f 729 759 157 others
-761 154 Later.append = lambda self, x: print("class", x)
-f 762 773 154 <lambda>
-776 6 class Quiet(list):
-786 151 pass
-791 154 Later.append = lambda self, x: print("class", x)
-g 795
-796 154 Later.append = lambda self, x: print("class", x)
-800 168 use(Items())
-804 169 use(Loud())
-807 170 errors()
-808 171 growing()
-809 172 only(4)
-810 173 none(5)
-812 174 z = Quiet()
-819 175 z.append(Sub(4))
-827 176 reuse(z)
-829 177 others()
-f 777 830 1 <module>
-834 6 class Quiet(list):
-g 988
-989 6 class Quiet(list):
-g 1007
-1008 6 class Quiet(list):
-g 1010
-1011 6 class Quiet(list):
-g 1024
-1025 6 class Quiet(list):
-g 1037
-1038 6 class Quiet(list):
-g 1063
-1064 6 class Quiet(list):
-g 1066
-1067 6 class Quiet(list):
-g 1069
-1070 6 class Quiet(list):
-g 1073
-1074 6 class Quiet(list):
-g 1101
-1102 6 class Quiet(list):
+f 716 723 139 <lambda>
+726 138 def named(q, name):
+733 139 setattr(q, name, lambda x: print("mine", x))
+g 739
+740 139 setattr(q, name, lambda x: print("mine", x))
+744 140 q.append(3)
+748 141 print(q)
+f 727 750 138 named
+753 157 def others():
+762 158 named(Items(), "app" + "end")
+766 159 m = Own(3)
+768 160 m.append(4)
+772 161 print(m, len(m))
+774 162 n = Later()
+777 163 n.append(4)
+781 164 print(n)
+f 754 783 157 others
+785 154 Later.append = lambda self, x: print("class", x)
+f 786 797 154 <lambda>
+800 6 class Quiet(list):
+810 151 pass
+815 154 Later.append = lambda self, x: print("class", x)
+g 819
+820 154 Later.append = lambda self, x: print("class", x)
+824 168 use(Items())
+828 169 use(Loud())
+831 170 errors()
+832 171 growing()
+833 172 only(4)
+834 173 none(5)
+836 174 z = Quiet()
+843 175 z.append(Sub(4))
+851 176 reuse(z)
+853 177 others()
+f 801 854 1 <module>
+858 6 class Quiet(list):
+g 1012
+1013 6 class Quiet(list):
+g 1031
+1032 6 class Quiet(list):
+g 1034
+1035 6 class Quiet(list):
+g 1048
+1049 6 class Quiet(list):
+g 1061
+1062 6 class Quiet(list):
+g 1087
+1088 6 class Quiet(list):
+g 1090
+1091 6 class Quiet(list):
+g 1093
+1094 6 class Quiet(list):
+g 1097
+1098 6 class Quiet(list):
+g 1125
+1126 6 class Quiet(list):

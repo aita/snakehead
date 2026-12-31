@@ -13,11 +13,14 @@ dynamic_class_names: decimal needs ints of any size
 dynamic_from_number: ints past 64 bits
 dynamic_hash_of_large: hash() of an int past 64 bits
 dynamic_int_or_float: ints past 64 bits
+dynamic_int_or_float_more: ints past 64 bits
 dynamic_issubclass: decimal needs ints of any size
 dynamic_statistics: decimal needs ints of any size
 dynamic_statistics_ints: it imports statistics, which needs ints of any size
+dynamic_statistics_kept: fractions needs ints of any size
 dynamic_statistics_means: decimal needs ints of any size
 dynamic_std_operators: decimal needs ints of any size
+dynamic_sum_start: ints past 64 bits
 enumerate_big_start: ints past 64 bits
 field_count_test: ints past 64 bits
 fixed_abs_int: ints past 64 bits
@@ -104,6 +107,7 @@ std_decimal_threads: decimal needs ints of any size
 std_deepcopy_fields: ints past 64 bits
 std_ipaddress: ipaddress needs ints of any size
 std_json: a number past 64 bits is parsed
+std_math_comb: ints past 64 bits
 std_mmap: ints past 64 bits
 std_random: getrandbits() of more bits than an int holds
 std_statistics: statistics needs ints of any size

@@ -10,6 +10,7 @@
 // callback, a pattern, a base class. Those that nothing names do not run, here or in CPython.
 module;
 
+#include <cstdint>
 #include "snakehead/check.hpp"
 
 module dynamic_named_only;
@@ -100,8 +101,23 @@ str Tool::hook()
 // L43: def run_hook(self):
 SNK_SMALL str Tool::run_hook()
 {
-    SNK_DEF("run_hook", 43, str);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2)) {
+        while (true) {
+            const py::Descriptor* type_1 = py::type_of(this);
+            if (type_1 == &Tool::descriptor) {
+                return str("base");
+            }
+            if (type_1 == &Sub::descriptor) {
+                py::quick_store<Any>(static_cast<Sub*>(this), static_cast<Sub*>(this)->n, Any());
+                return str("sub");
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"run_hook", snk_file_, 43};
+    SNK_FRAME(str);
+    SNK_ENTER();
     // L44: return self.hook()
     str hook_1 = hook();  SNK_CHECK(44);
     return hook_1;
@@ -172,6 +188,15 @@ SNK_SMALL Int handler(Int x)
 SNK_SMALL Int last(list<Int> xs)
 {
     return py::small(py::len(xs).value() - 1);
+}
+
+Any lambda_closure_0::operator()(Any key)
+{
+    SNK_DEF("<lambda>", 88, Any);  SNK_ROOTS((Any) key_1);
+
+    // L88: t.key
+    Any key_1 = dynamic_named_only::t->key(key);  SNK_KEEP(key_1); SNK_CHECK_GC(88);
+    return key_1;
 }
 
 // dynamic_named_only.py's top, which the initialisation runs.
@@ -338,6 +363,9 @@ const py::GcType Sub::gc_type{sizeof(Sub), &py::trace_object<Sub>, Tool::gc_type
 const py::Descriptor Sub::descriptor{"Sub", &Tool::descriptor, &Sub::gc_type, "__main__",
         py::type_id("__main__", "Sub"), py::Kind::Class, py::DescFlags::identity_eq,
         py::object_offset_of<Sub>, 1, py::ancestors<Tool>};
+
+void lambda_closure_0::trace_fields(py::Tracer&) const {}
+
 // the names of class Tool for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Field snk_dyn_Tool_fields_[] = {
     py::dyn::any_field("n", [](Object* o) -> Any* { return &static_cast<Tool*>(o)->n; }),

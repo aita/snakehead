@@ -98,18 +98,30 @@ bool Bag::eq_(Any o)
 {
     SNK_DEF_RECURSIVE("__eq__", 19, bool);
 
-    py::Unrooted unrooted_;  SNK_ROOTS(this, o, (Any) tmp_1, (Any) object_dict_1);
-    // L19: return isinstance(o, Bag) and self.__dict__ == o.__dict__
-    bool and_1 = py::any_is_object<Bag>(o);  SNK_GC();
-    if (and_1) {
-        Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
-        Any object_dict_1 = ::snk::_dyn_vars::object_dict(tmp_1);
-                SNK_KEEP(object_dict_1); SNK_DROP(tmp_1); SNK_CHECK(19);
-        Any object_dict_2 = ::snk::_dyn_vars::object_dict(o);  SNK_CHECK(19);
-        bool tmp_2 = py::dyn::eq(object_dict_1, object_dict_2);  SNK_CHECK(19);
-        and_1 = tmp_2;
+    py::Unrooted unrooted_;
+    bool value_1;
+    bool quick_1 = false;  SNK_ROOTS(this, o, (Any) tmp_1, (Any) object_dict_1);
+    while (!quick_1) {
+        if (py::dyn::is_a<Bag>(o))
+            break;
+        value_1 = false;
+        quick_1 = true;
+        break;
     }
-    return and_1;
+            SNK_GC();
+    if (!quick_1) {
+        bool and_1 = py::any_is_object<Bag>(o);  SNK_GC();
+        if (and_1) {
+            Any tmp_1 = py::box(this);  SNK_KEEP(tmp_1); SNK_CHECK_GC(19);
+            Any object_dict_1 = ::snk::_dyn_vars::object_dict(tmp_1);
+                    SNK_KEEP(object_dict_1); SNK_DROP(tmp_1); SNK_CHECK(19);
+            Any object_dict_2 = ::snk::_dyn_vars::object_dict(o);  SNK_CHECK(19);
+            bool tmp_2 = py::dyn::eq(object_dict_1, object_dict_2);  SNK_CHECK(19);
+            and_1 = tmp_2;
+        }
+        value_1 = and_1;
+    }
+    return value_1;
 }
 
 // L5: def f(o):
@@ -172,7 +184,7 @@ void snk_h_top()
                     (Any) held23_2, (Any) tmp_13, (Any) tmp_14, (Any) b_9, (Any) object_dict_5,
                     (Any) tmp_15, (Any) held23_3, (Any) b_10, (Any) object_dict_6, (Any) tmp_16,
                     (Any) held23_4, (Bag*) bag_4, (Any) tmp_17, (Any) tmp_18));
-    ::snk::_dyn_vars::snk_h_init();  SNK_GC();
+    ::snk::_dyn_vars::snk_h_init();  SNK_CHECK_GC(0);
     dynamic_object_dict::c = py::stored_global<Any>(py::dyn::unbound());
     dynamic_object_dict::b = py::stored_global<Any>(py::dyn::unbound());
     dynamic_object_dict::snk_h_set_b = false;
@@ -270,7 +282,8 @@ void snk_h_top()
     // L13: print(d.setdefault("k", []), c.k)
     Any d_13 = dynamic_object_dict::d;  SNK_KEEP(d_13);
     Any held13 = py::dyn::callmethod(site_setdefault_1, d_13,
-            {py::box(str("k")), py::box(list<Any>())});  SNK_KEEP(held13); SNK_CHECK_GC(13);
+            {py::box(str("k")), py::box(list<Any>::to_fill())});
+            SNK_KEEP(held13); SNK_CHECK_GC(13);
     Any held13_2 = py::dyn::getattr(site_k_1, dynamic_object_dict::c);
             SNK_KEEP(held13_2); SNK_CHECK(13);
     py::print_in_turn(held13, held13_2);  SNK_CHECK_GC(13);

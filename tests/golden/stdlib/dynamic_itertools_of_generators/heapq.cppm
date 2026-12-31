@@ -352,11 +352,9 @@ template <class T> list<T> nsmallest(Int n, Iterator<T>* iterable)
 {
     SNK_LIB_FRAME(list<T>);
     SNK_ROOTS_IN(py::ctx(), n, iterable, (list<T>) comp, (T) x, (Iterator<T>*) generator_1,
-            (list<T>) items, (list<T>) value_1, (list<T>) values, (list<Int>) comp_2,
-            (Int) i_from_1_2, (Int) i_to_1_2, (py::RangeLoop<true>) i_range_1, (Int) i_big_1,
-            (list<Int>) orders, (list<Int>) comp_3, (Int) i_from_1_3, (Int) i_to_1_3,
-            (py::RangeLoop<true>) i_range_1_2, (Int) i_big_1_2, (list<Int>) h, (Int) i_from_1,
-            (Int) i_to_1, (Int) i_by_1, (T) top, (py::shadow::ErasedWide) held, (T) elem);
+            (list<T>) items, (list<T>) value_1, (list<T>) values, (list<Int>) orders, (list<Int>) h,
+            (Int) i_from_1, (Int) i_to_1, (Int) i_by_1, (T) top, (py::shadow::ErasedWide) held,
+            (T) elem);
 
     if (n <= 0) {
         return list<T>();
@@ -385,50 +383,10 @@ template <class T> list<T> nsmallest(Int n, Iterator<T>* iterable)
         return py::sorted(items, false).slice(0, n);
     }
     list<T> values = items.slice(0, n);  SNK_KEEP(values);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
-    // L110: [i for i in range(n)]
-    Int i_from_1_2 = Int(0);  SNK_KEEP(i_from_1_2);
-    Int i_to_1_2 = n;  SNK_KEEP(i_to_1_2);
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1_2, i_to_1_2, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-            SNK_KEEP(i_from_1_2, i_to_1_2);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1_2, i_to_1_2, 1);
-                SNK_KEEP(i_range_1);
-        Int i_big_1;  SNK_KEEP(i_big_1);
-        for (; i_range_1.next(i_big_1); ) {  SNK_KEEP(i_big_1); SNK_KEEP_MOVED(i_range_1);
-            comp_2.append(i_big_1);
-        }
-    } else {
-        for (std::int64_t i_2 = i_a_1; i_2 < i_b_1; i_2++) {
-            comp_2.append(py::small(i_2));
-        }
-    }
-    list<Int> orders = comp_2;  SNK_KEEP(orders); SNK_DROP(comp_2);
-    list<Int> comp_3;  SNK_KEEP(comp_3);
-    // L111: [i for i in range(n)]
-    Int i_from_1_3 = Int(0);  SNK_KEEP(i_from_1_3);
-    Int i_to_1_3 = n;  SNK_KEEP(i_to_1_3);
-    std::int64_t i_a_1_2 = 0;
-    std::int64_t i_b_1_2 = 0;
-    bool i_cut_1_2 = false;
-    py::range_bounds(i_from_1_3, i_to_1_3, 1, i_a_1_2, i_b_1_2, nullptr, &i_cut_1_2);
-            SNK_KEEP(i_from_1_3, i_to_1_3);
-    if (i_cut_1_2) {
-        py::RangeLoop<true> i_range_1_2 = py::RangeLoop<true>(i_from_1_3, i_to_1_3, 1);
-                SNK_KEEP(i_range_1_2);
-        Int i_big_1_2;  SNK_KEEP(i_big_1_2);
-        for (; i_range_1_2.next(i_big_1_2); ) {  SNK_KEEP(i_big_1_2); SNK_KEEP_MOVED(i_range_1_2);
-            comp_3.append(i_big_1_2);
-        }
-    } else {
-        for (std::int64_t i_3 = i_a_1_2; i_3 < i_b_1_2; i_3++) {
-            comp_3.append(py::small(i_3));
-        }
-    }
-    list<Int> h = comp_3;  SNK_KEEP(h); SNK_DROP(comp_3);
+    list<Int> comp_2 = py::range_list(0, n, 1);
+    list<Int> orders = comp_2;  SNK_KEEP(orders);
+    list<Int> comp_3 = py::range_list(0, n, 1);
+    list<Int> h = comp_3;  SNK_KEEP(h);
     // L112: for i in reversed(range(n // 2)):
     //           _merge_siftup(h, i, values, orders, True)
     Int i_from_1 = Int(0);  SNK_KEEP(i_from_1);
@@ -559,7 +517,7 @@ template <class T> list<T> _sorted_entries(list<Int> h, list<T> values, list<Int
     }
     comp.sort_by(lambda_closure_0<T>{values, orders}, false);  SNK_DROP(orders); SNK_CHECK(167);
     list<Int> ranked = comp;  SNK_KEEP(ranked); SNK_DROP(comp);
-    list<double> comp_2;  SNK_KEEP(comp_2);
+    list<double> comp_2 = list<double>::with_room(py::room_of(values));  SNK_KEEP(comp_2);
     for (T ZuZu168_11 : values) {
         // L168: [float("nan") for _ in values]
         double tmp_1 = py::parse_float("nan");  SNK_CHECK(168);
@@ -591,14 +549,14 @@ template <class T> list<T> _sorted_entries(list<Int> h, list<T> values, list<Int
         }
     }
             SNK_DROP(ranked);
-    list<Int> comp_3;
+    list<Int> comp_3 = list<Int>::with_room(py::room_of(h));
     for (Int e_2 : h) {
         comp_3.append(e_2);
     }
             SNK_DROP(h);
     list<Int> entries = comp_3;  SNK_KEEP(entries);
     entries.sort_by(lambda_closure_1<T>{rank}, reverse);  SNK_CHECK(172);
-    list<T> comp_4;
+    list<T> comp_4 = list<T>::with_room(py::room_of(entries));
     for (Int e_3 : entries) {
         // L173: [values[e] for e in entries]
         T item_2 = py::unfilled<T>();

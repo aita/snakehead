@@ -466,6 +466,7 @@ struct SetTable : std::conditional_t<atomic_operations && !plain_key<K>, TableVe
     std::int64_t used = 0;    // live elements
     std::int64_t fill = 0;    // and dummies
     std::uint32_t tables = 0;   // counts the tables made, for a search that an __eq__ interrupts
+    std::uint32_t finger = 0;   // the slot at which the next pop() begins to look
 
     // whether hashing or comparing elements may run the program's code, which may raise
     static constexpr bool runs_code = !(std::is_arithmetic_v<K> || std::is_enum_v<K> || std::is_same_v<K, Int> || std::is_same_v<K, str>);
@@ -566,6 +567,17 @@ struct SetTable : std::conditional_t<atomic_operations && !plain_key<K>, TableVe
         s = Slot{dummy, -1};
         used -= 1;
         changed();
+    }
+    // set_pop: the element at the finger or next after it, taken out (there is one)
+    K pop()
+    {
+        std::size_t i = static_cast<std::size_t>(finger & mask());
+        while (slots[i].at < 0)
+            i = i + 1 > mask() ? 0 : i + 1;
+        const K key = entries[static_cast<std::size_t>(slots[i].at)].key;
+        discard_at(i);
+        finger = static_cast<std::uint32_t>(i + 1);
+        return key;
     }
 
     void clear()
@@ -1489,6 +1501,13 @@ public:
             if (!failed())
                 update(part);
         }
+    }
+
+    // room for n entries in this new dict, which nothing else knows yet
+    void reserve(std::int64_t n) const
+    {
+        o_->table.presize(n);
+        o_->table.entries.reserve(static_cast<std::size_t>(n));
     }
 
     Int size() const
@@ -2556,6 +2575,18 @@ public:
         o_->table.clear();
     }
 
+    // dynamic code's s.pop() (typed code has none): the element, or nothing where there is none
+    std::optional<T> pop_found() const
+    {
+        const LockedWrite hold(o_);
+        return o_->table.used == 0 ? std::nullopt : std::optional<T>(o_->table.pop());
+    }
+    // other's table in the place of this one, slot for slot
+    void become(const set& other) const
+    {
+        change(other, [](detail::SetTable<T>& mine, const detail::SetTable<T>& now) { mine.become(now); });
+    }
+
     // its items as they lie in it (a set of a thread pool's Futures, whose order says nothing in CPython either)
     list<T> items() const
     {
@@ -2916,14 +2947,13 @@ bool append_translated(std::string& out, const std::variant<Ts...>& v)
 template <class V>
 bool translate_into(std::string& out, const str& s, const dict<Int, V>& table)
 {
-    for (const char32_t c : code_points_of(s)) {
+    const auto append = [&](std::string& to, char32_t c) {
         const Int code = static_cast<std::int64_t>(c);
         if (!table.contains(code))
-            append_code_point(out, c);
-        else if (!append_translated(out, table[code]))
-            return false;
-    }
-    return true;
+            return append_code_point(to, c), true;
+        return append_translated(to, table[code]);
+    };
+    return translate_text(out, s, append);
 }
 template <class V>
 dict<Int, V> maketrans_points(const str& x, const str& y)
@@ -3504,23 +3534,33 @@ Int py_count(const list<T>& given, const std::type_identity_t<T>& x)
 template <class T>
 SNAKEHEAD_INLINE void py_remove(const list<T>& xs, const std::type_identity_t<T>& x)
 {
-    if constexpr (atomic_operations && !detail::plain_key<T>) {
-        // (its __eq__ may change the list: what is at the place goes then, as CPython's list.remove does)
-        const shadow::Kept<list<T>> kept(xs);
-        const std::int64_t i = detail::first_equal(xs, 0, x);
-        if (i >= 0)
-            return xs.erase_at(i);
-    } else if constexpr (atomic_operations) {
-        for (;;) {
+    if constexpr (atomic_operations) {
+        const shadow::Kept<list<T>> kept_list(xs);
+        for (bool again = true; again;) {
             const list<T> now = xs.stable();
             const shadow::Kept<list<T>> kept(now);
-            const std::int64_t i = detail::first_equal(now, 0, x);
-            if (i < 0)
+            again = false;
+            if (now.object() == xs.object()) {
+                // (one thread's list: its __eq__ may have changed it, and what is at the place goes then, as CPython's list.remove does)
+                if (const std::int64_t i = detail::first_equal(now, 0, x); i >= 0)
+                    return xs.erase_at(i);
                 break;
-            const std::optional<T> found = now.at_now(i);
-            if (found && xs.erase_same(i, *found))
-                return;
-            // (another thread took it out meanwhile: looked for again)
+            }
+            for (std::int64_t i = 0; !again && detail::hashes_on<T>(); i++) {
+                const std::optional<T> at = now.at_now(i);
+                if (!at)
+                    break;
+                // (an element that is gone meanwhile, by another thread or by an __eq__ of this walk, is not asked: CPython's walk does not see it)
+                if constexpr (!detail::plain_key<T>)
+                    if (!xs.has_same(i, now.slots()[i]))
+                        continue;
+                const detail::KeptItem<T> kept_item(*at);
+                if (!item_eq(*at, x) || !detail::hashes_on<T>())
+                    continue;
+                if (xs.erase_same(i, now.slots()[i]))
+                    return;
+                again = true;   // (another thread took it out: looked for again)
+            }
         }
     } else {
         for (std::int64_t i = 0; i < xs.size().value() && detail::hashes_on<T>(); i++)

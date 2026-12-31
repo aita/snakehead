@@ -132,10 +132,9 @@ struct Keep : Object {
 };
 
 inline Any w{};
-inline Any three{};
-inline bool snk_h_set_three{};
 inline Any r{};
 inline bool snk_h_set_r{};
+inline Int three{};
 
 // L59: def gen(m: W):
 // A generator: a state machine on the heap; `state` says where next() resumes.
@@ -190,8 +189,8 @@ void keep(Keep* k);
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, w);
-    py::trace(tracer, three);
     py::trace(tracer, r);
+    py::trace(tracer, three);
 }
 
 // dynamic_exit.py's top, which the initialisation runs.

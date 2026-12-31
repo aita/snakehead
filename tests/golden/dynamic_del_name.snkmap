@@ -53,121 +53,120 @@ c 89 156 102 numbers
 191 5 def plain(xs):
 195 6 total = sum(xs)
 198 7 del xs
-200 8 del total
-201 9 total = "again"
-202 10 return total
-f 192 203 5 plain
-206 13 def read_after():
-210 14 value = [1, 2]
-213 15 del value
-214 16 try:
-216 17 print(value)
-l 215 218
-220 19 print(type(e).__name__, e)
-l 219 222
-223 20 try:
-225 21 del value
-l 224 227
-229 23 print(type(e).__name__, e)
-l 228 232
-f 207 233 13 read_after
-236 26 def on_one_path(flag):
-242 27 n = 5
-246 28 if flag:
-249 29 del n
-251 30 try:
-253 31 return n
-l 252 256
-259 33 return str(e)
-l 257 262
-263 30 try:
-f 237 266 26 on_one_path
-269 36 def in_a_loop():
-275 37 out = []
-278 38 for i in range(3):
-279 39 try:
-281 40 out.append(last)
-l 280 283
-284 42 out.append("unbound")
-l 284 285
-286 43 last = i
-287 44 if i != 1:
-289 45 del last
-292 46 return out
-f 270 293 36 in_a_loop
-296 61 def parameter(a, b=2):
-301 62 del a
-302 63 a = b
-304 64 del (b)
-305 65 return a
-f 297 306 61 parameter
-308 71 def read():
-313 72 return x
-f 309 315 71 read
-318 68 def closed_over():
-323 69 x = 1
-328 71 def read():
-331 74 print(read())
-334 75 del x
-335 76 try:
-337 77 print(read())
-l 336 339
-341 79 print(type(e).__name__, e)
-l 340 343
-344 80 x = 3
-346 81 print(read())
-f 319 348 68 closed_over
-351 84 def never_bound():
-355 85 try:
-358 86 del nothing
-l 357 360
-362 88 print(e)
-l 361 364
-f 352 365 84 never_bound
-368 91 def items():
-374 92 d = {"a": 1, "b": 2}
-380 93 xs = [1, 2, 3]
-382 94 k = "a"
-383 95 del d[k], xs[0], k
-387 96 try:
-389 97 return d, xs, k
-l 388 393
-396 99 return d, xs, str(e)
-l 394 400
-401 96 try:
-f 369 404 91 items
-407 126 def in_finally():
-411 127 x = 1
-413 128 try:
-415 129 del x
-417 130 raise ValueError("no")
-l 414 418
-419 132 try:
-421 133 print(x)
-l 420 423
-424 135 print("handler:", e)
-l 424 425
-l 419 426
-427 137 try:
-429 138 print(x)
-l 428 431
-432 140 print("finally:", e)
-l 432 433
-l 427 434
-f 408 435 126 in_finally
-438 143 print(plain([1, 2, 3]))
-451 144 read_after()
-453 145 print(on_one_path(True), on_one_path(False))
-459 146 print(in_a_loop())
-462 147 print(targets([(1, 2), (3, 4)]), targets([("a", "b")]))
-470 148 print(parameter(1), parameter("x", "y"))
-475 149 closed_over()
-476 150 never_bound()
-478 151 print(items())
-481 152 print(list(numbers(2)))
-488 153 print(Holder().take([1]))
-491 154 in_finally()
-f 439 492 1 <module>
-496 143 print(plain([1, 2, 3]))
-g 555
-556 143 print(plain([1, 2, 3]))
+199 9 total = "again"
+200 10 return total
+f 192 201 5 plain
+204 13 def read_after():
+208 14 value = [1, 2]
+211 15 del value
+212 16 try:
+214 17 print(value)
+l 213 216
+218 19 print(type(e).__name__, e)
+l 217 220
+221 20 try:
+223 21 del value
+l 222 225
+227 23 print(type(e).__name__, e)
+l 226 230
+f 205 231 13 read_after
+234 26 def on_one_path(flag):
+240 27 n = 5
+244 28 if flag:
+247 29 del n
+249 30 try:
+251 31 return n
+l 250 254
+257 33 return str(e)
+l 255 260
+261 30 try:
+f 235 264 26 on_one_path
+267 36 def in_a_loop():
+273 37 out = []
+276 38 for i in range(3):
+277 39 try:
+279 40 out.append(last)
+l 278 281
+282 42 out.append("unbound")
+l 282 283
+284 43 last = i
+285 44 if i != 1:
+287 45 del last
+290 46 return out
+f 268 291 36 in_a_loop
+294 61 def parameter(a, b=2):
+299 62 del a
+300 63 a = b
+302 64 del (b)
+303 65 return a
+f 295 304 61 parameter
+306 71 def read():
+311 72 return x
+f 307 313 71 read
+316 68 def closed_over():
+321 69 x = 1
+326 71 def read():
+329 74 print(read())
+332 75 del x
+333 76 try:
+335 77 print(read())
+l 334 337
+339 79 print(type(e).__name__, e)
+l 338 341
+342 80 x = 3
+344 81 print(read())
+f 317 346 68 closed_over
+349 84 def never_bound():
+353 85 try:
+356 86 del nothing
+l 355 358
+360 88 print(e)
+l 359 362
+f 350 363 84 never_bound
+366 91 def items():
+372 92 d = {"a": 1, "b": 2}
+378 93 xs = [1, 2, 3]
+380 94 k = "a"
+381 95 del d[k], xs[0], k
+385 96 try:
+387 97 return d, xs, k
+l 386 391
+394 99 return d, xs, str(e)
+l 392 398
+399 96 try:
+f 367 402 91 items
+405 126 def in_finally():
+409 127 x = 1
+411 128 try:
+413 129 del x
+415 130 raise ValueError("no")
+l 412 416
+417 132 try:
+419 133 print(x)
+l 418 421
+422 135 print("handler:", e)
+l 422 423
+l 417 424
+425 137 try:
+427 138 print(x)
+l 426 429
+430 140 print("finally:", e)
+l 430 431
+l 425 432
+f 406 433 126 in_finally
+436 143 print(plain([1, 2, 3]))
+449 144 read_after()
+451 145 print(on_one_path(True), on_one_path(False))
+457 146 print(in_a_loop())
+460 147 print(targets([(1, 2), (3, 4)]), targets([("a", "b")]))
+468 148 print(parameter(1), parameter("x", "y"))
+473 149 closed_over()
+474 150 never_bound()
+476 151 print(items())
+479 152 print(list(numbers(2)))
+486 153 print(Holder().take([1]))
+489 154 in_finally()
+f 437 490 1 <module>
+494 143 print(plain([1, 2, 3]))
+g 553
+554 143 print(plain([1, 2, 3]))

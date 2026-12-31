@@ -451,11 +451,11 @@ void main()
     str item_1{};
     SNK_REQUIRE(parts.item(0, item_1), 94);  SNK_KEEP(item_1);
     str snk_u_2 = item_1.upper();  SNK_KEEP(snk_u_2); SNK_GC();
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::with_room(py::room_of(parts));  SNK_KEEP(comp);
     for (str p : parts) {  SNK_KEEP(p); SNK_GC_POLL(94);
         comp.append(p.strip());
     }
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::with_room(py::room_of(parts));  SNK_KEEP(comp_2);
     for (str p_2 : parts) {  SNK_KEEP(p_2); SNK_GC_POLL(94);
         comp_2.append(p_2);
     }

@@ -1,9 +1,9 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
-101 598 def prod[T: (int, float)](iterable: Iterable[T], /, *, start: T = 1) -> T:
-108 607 for x in iterable:
-110 608 start = start * x
-113 609 return start
+102 598 def prod[T: (int, float)](iterable: Iterable[T], /, *, start: T = 1) -> T:
+109 607 for x in iterable:
+111 608 start = start * x
+114 609 return start
 file math.impl.cpp ../../stdlib/math.py
 60 320 def dist(p: Iterable[float], q: Iterable[float], /) -> float:
 65 329 ps = list(p)
@@ -108,22 +108,23 @@ file math.impl.cpp ../../stdlib/math.py
 373 692 for i in range(2, n + 1):
 385 693 r *= i
 392 694 return r
-406 799 def perm(n: int, k: int | None = None, /) -> int:
-412 811 if k is None:
-414 812 return factorial(n)
-417 813 if n < 0:
-419 814 raise ValueError("n must be a non-negative integer")
-422 815 if k < 0:
-424 816 raise ValueError("k must be a non-negative integer")
-427 817 if k > n:
-428 818 return 0
-430 820 r = 1
-433 821 for i in range(k):
-445 822 r *= n - i
-452 823 return r
+406 808 def perm(n: int, k: int | None = None, /) -> int:
+412 820 if k is None:
+414 821 return factorial(n)
+417 822 if n < 0:
+419 823 raise ValueError("n must be a non-negative integer")
+422 824 if k < 0:
+424 825 raise ValueError("k must be a non-negative integer")
+427 826 if k > n:
+428 827 return 0
+430 829 r = 1
+433 830 for i in range(k):
+445 831 r *= n - i
+452 832 return r
 456 46 inf: Final = float("inf")
 464 47 nan: Final = float("nan")
-470 46 inf: Final = float("inf")
+467 749 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+472 46 inf: Final = float("inf")
 file _dyn_math.cppm ../../stdlib/_dyn_math.py
 file _dyn_math.impl.cpp ../../stdlib/_dyn_math.py
 23 6 def prod(iterable, /, *, start=1):
@@ -137,5 +138,5 @@ file dynamic_math_prod.impl.cpp dynamic_math_prod.py
 f 29 36 4 p
 39 0 
 47 5 print(p([1, 2.5]), p([]), p([2, 3]), math.prod([1, 2, 3]), math.prod([2.0], start=3), math.perm(5, 2), math.dist([0, 0], [3, 4]), math.fsum([.1] * 10))
-f 40 64 1 <module>
-68 0 
+f 40 65 1 <module>
+69 0 

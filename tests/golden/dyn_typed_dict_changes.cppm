@@ -45,15 +45,15 @@ struct Item : Object {
 struct Shop : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    dict<str, Int> words{};
-    dict<Int, str> names{};
-    dict<str, double> costs{};
-    dict<str, list<Int>> lists{};
-    dict<std::pair<Int, Int>, str> places{};
-    dict<str, dict<str, Int>> nested{};
-    dict<str, Item*> items{};
-    set<Int> nums{};
-    set<str> tags{};
+    dict<str, Int> words = py::unfilled<dict<str, Int>>();
+    dict<Int, str> names = py::unfilled<dict<Int, str>>();
+    dict<str, double> costs = py::unfilled<dict<str, double>>();
+    dict<str, list<Int>> lists = py::unfilled<dict<str, list<Int>>>();
+    dict<std::pair<Int, Int>, str> places = py::unfilled<dict<std::pair<Int, Int>, str>>();
+    dict<str, dict<str, Int>> nested = py::unfilled<dict<str, dict<str, Int>>>();
+    dict<str, Item*> items = py::unfilled<dict<str, Item*>>();
+    set<Int> nums = py::unfilled<set<Int>>();
+    set<str> tags = py::unfilled<set<str>>();
     Any dyn_attrs_{};
 
     // L14: def __init__(self) -> None:

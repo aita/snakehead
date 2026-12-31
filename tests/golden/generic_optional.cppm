@@ -185,7 +185,7 @@ template <class T>
 struct Vector : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Optional<T>> storage{};
+    list<Optional<T>> storage = snakehead::unfilled<snakehead::list<snakehead::Optional<T>>>();
     Int first{};
     Int last{};
 
@@ -494,8 +494,8 @@ template <class V>
 struct Map : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Entry<V>*> buckets{};
-    dict<str, V> plain{};
+    list<Entry<V>*> buckets = snakehead::unfilled<snakehead::list<Entry<V>*>>();
+    dict<str, V> plain = snakehead::unfilled<snakehead::dict<snakehead::str, V>>();
 
     // L104: def __init__(self) -> None:
     void init_();

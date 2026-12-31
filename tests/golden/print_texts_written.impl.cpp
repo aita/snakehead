@@ -8,6 +8,7 @@ module;
 
 #include <cstdint>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module print_texts_written;
@@ -143,18 +144,22 @@ void snk_h_top()
 {
     SNK_DEF("<module>", 1, void);
 
-    ::snk::io::snk_h_init();  SNK_ROOTS((Any) held47, (Any) held47_2, (Any) held47_3);
+    ::snk::io::snk_h_init();
+            SNK_ROOTS((list<std::variant<R*, Int>>) held47, (Any) held47_2, (Any) held47_3);
 
     print_texts_written::go(py::init(py::make<R>(), 1), py::init(py::make<R>(), 2));
             SNK_CHECK_GC(43);
     print_texts_written::go(py::init(py::make<T>(), 1), py::init(py::make<R>(), 0));  SNK_CHECK(44);
     print_texts_written::go(py::init(py::make<R>(), 0), py::init(py::make<T>(), 3));  SNK_CHECK(45);
-    print_texts_written::xs = py::stored_global<list<Any>>(
-            list<Any>{py::box(py::init(py::make<R>(), 4)), py::box(Int(5))});  SNK_GC();
+    print_texts_written::xs = py::stored_global<list<std::variant<R*, Int>>>(
+            list<std::variant<R*, Int>>{std::variant<R*, Int>{std::in_place_index<0>,
+            py::init(py::make<R>(), 4)}, std::variant<R*, Int>{std::in_place_index<1>, 5}});
     // L47: print("m", xs, xs[0], xs[1])
-    Any held47 = py::box(print_texts_written::xs);  SNK_KEEP(held47); SNK_GC();
-    Any held47_2 = print_texts_written::xs.unchecked(0);  SNK_KEEP(held47_2);
-    Any held47_3 = print_texts_written::xs.unchecked(1);  SNK_KEEP(held47_3);
+    list<std::variant<R*, Int>> held47 = print_texts_written::xs;  SNK_KEEP(held47);
+    Any held47_2 = std::visit([](const auto& v) { return py::box(v); },
+            print_texts_written::xs.unchecked(0));  SNK_KEEP(held47_2); SNK_GC();
+    Any held47_3 = std::visit([](const auto& v) { return py::box(v); },
+            print_texts_written::xs.unchecked(1));  SNK_KEEP(held47_3); SNK_GC();
     py::print_in_turn("m", held47, held47_2, held47_3);
             SNK_DROP(held47, held47_2, held47_3); SNK_CHECK_GC(47);
 }

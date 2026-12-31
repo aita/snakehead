@@ -198,8 +198,8 @@ void snk_h_top()
     static constinit const py::dyn::Site site_append_2{"append"};
     dynamic_any_of_nested::ROWS = py::stored_global<Any>(py::dyn::unbound());
 
-    dynamic_any_of_nested::ROWS = py::stored_global<Any>(py::box(list<Any>()));  SNK_GC();
-    dynamic_any_of_nested::EMPTY = py::stored_global<list<Any>>(list<Any>());  SNK_GC();
+    dynamic_any_of_nested::ROWS = py::stored_global<Any>(py::box(list<Any>::to_fill()));  SNK_GC();
+    dynamic_any_of_nested::EMPTY = py::stored_global<list<Any>>(list<Any>::to_fill());
 
     dynamic_any_of_nested::show();  SNK_CHECK(15);
     py::dyn::callmethod(site_append_1, dynamic_any_of_nested::ROWS,

@@ -246,7 +246,7 @@ SNK_SMALL void Capture::init_()
 // L433: def messages(self) -> list[str]:
 list<str> Capture::messages()
 {
-    list<str> comp;
+    list<str> comp = list<str>::with_room(py::room_of(this->records));
     for (Record* r : this->records) {
         comp.append(r->msg);
     }

@@ -107,7 +107,7 @@ void Dis_::dis(Int start, Int end)
                     (str) item_6, (str) item_8, (Int) skip, (Int) item_10, (Int) lo, (Int) item_11,
                     (Int) hi, (str) tmp_3, (str) tmp_4, (str) tmp_5, (str) tmp_6, (str) tmp_7,
                     (str) _hex_code_1, (Int) arg, (list<Int>) mapping,
-                    (py::shadow::ErasedWide) held, (Int) word, (Int) j_from_1, (Int) j_to_1,
+                    (py::shadow::ErasedWide) held, (Int) word, (Int) j_from_2, (Int) j_to_2,
                     (py::RangeLoop<true>) j_range_1, (Int) j_big_1, (Int) tmp_8, (Int) tmp_9,
                     (Int) item_25, (Int) item_26, (Int) flags, (Int) tmp_11, (str) tmp_12,
                     (Int) item_27, (Int) tmp_13, (Int) item_28, (str) _count_2, (str) value_11,
@@ -243,15 +243,15 @@ void Dis_::dis(Int start, Int end)
                 // L747: for j in range(arg):
                 //           self.more(_hex_code(code[i:i + 8]))
                 //           i += 8
-                Int j_from_1 = Int(0);  SNK_KEEP(j_from_1);
-                Int j_to_1 = arg;  SNK_KEEP(j_to_1);
+                Int j_from_2 = Int(0);  SNK_KEEP(j_from_2);
+                Int j_to_2 = arg;  SNK_KEEP(j_to_2);
                 std::int64_t j_a_1 = 0;
                 std::int64_t j_b_1 = 0;
                 bool j_cut_1 = false;
-                py::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
-                        SNK_KEEP(j_from_1, j_to_1);
+                py::range_bounds(j_from_2, j_to_2, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
+                        SNK_KEEP(j_from_2, j_to_2);
                 if (j_cut_1) {
-                    py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_1, j_to_1, 1);
+                    py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_2, j_to_2, 1);
                             SNK_KEEP(j_range_1);
                     Int j_big_1;  SNK_KEEP(j_big_1);
                     for (; j_range_1.next(j_big_1); ) {
@@ -412,7 +412,7 @@ void Dis_::dis(Int start, Int end)
                     at = py::small(i.value() + 6);  SNK_KEEP(at);
                     list<Int> prefix = code.slice(at, at + prefix_len);  SNK_KEEP(prefix);
                     // L802: text = "".join([chr(x) for x in prefix])
-                    list<str> comp;  SNK_KEEP(comp);
+                    list<str> comp = list<str>::with_room(py::room_of(prefix));  SNK_KEEP(comp);
                     const bool prefix_own_1 = prefix.unshared();
                     const bool comp_own_1 = comp.unshared();
                     for (Int x : prefix.each_asked(prefix_own_1)) {  SNK_KEEP(x); SNK_GC_POLL(802);
@@ -422,7 +422,7 @@ void Dis_::dis(Int start, Int end)
                     str text = str("").join(comp);  SNK_KEEP(text);
                     // L803: self.more("  prefix [" + ", ".join([f"{x:#02x}" for x in prefix]) + f"]
                     //         ({text!r})")
-                    list<str> comp_2;  SNK_KEEP(comp_2);
+                    list<str> comp_2 = list<str>::with_room(py::room_of(prefix));  SNK_KEEP(comp_2);
                     const bool prefix_own_2 = prefix.unshared();
                     const bool comp_own_1_2 = comp_2.unshared();
                     for (Int x_2 : prefix.each_asked(prefix_own_2)) {
@@ -1684,7 +1684,7 @@ namespace snk::re::_compiler {
 str _hex_code(list<Int> code)
 {
     // L677: return "[" + ", ".join([f"{x:#010x}" for x in code]) + "]"
-    list<str> comp;
+    list<str> comp = list<str>::with_room(py::room_of(code));
     const bool code_own_1 = code.unshared();
     const bool comp_own_1 = comp.unshared();  SNK_ROOTS_IN(py::ctx(), code, comp, (Int) x);
     for (Int x : code.each_asked(code_own_1)) {  SNK_KEEP(x);

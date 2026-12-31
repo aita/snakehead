@@ -214,8 +214,21 @@ SNK_SMALL Int size(str fmt)
 // L41: def pick(o, name):
 SNK_SMALL Any pick(Int o, Any name)
 {
-    SNK_DEF("pick", 41, Any);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            std::int64_t o_1 = 0;
+            if (!py::quick_int(o, o_1))
+                break;
+            if (name.is_none()) {
+                return py::box(Int(o_1));
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"pick", snk_file_, 41};
+    SNK_FRAME(Any);
+    SNK_ENTER();
     static constinit const py::dyn::Site site_startswith_1{"startswith"};
             SNK_ROOTS(o, name, (Any) tmp_1, (Any) tmp_3);
     if (name.is_none()) {
@@ -278,8 +291,25 @@ Any snk_h_ov250_pick(C* o, str name)
 // L49: def conv(v, how):
 SNK_SMALL Any conv(Any v, Any how)
 {
-    SNK_DEF("conv", 49, Any);  SNK_ROOTS(v, how);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            bool is_1 = false;
+            if (!py::dyn::quick_eq(how, py::box(str("int")), is_1))
+                break;
+            if (is_1)
+                break;
+            bool is_2 = false;
+            if (!py::dyn::quick_truth(how, is_2))
+                break;
+            if (is_2)
+                break;
+            return v;
+        }
+    }
+    static constexpr py::Function fn_{"conv", snk_file_, 49};
+    SNK_FRAME(Any);
+    SNK_ENTER();  SNK_ROOTS(v, how);
     // L50: if how == "int": return int(v)
     bool tmp_1 = py::dyn::eq(how, py::box(str("int")));  SNK_CHECK_GC(50);
     if (tmp_1) {

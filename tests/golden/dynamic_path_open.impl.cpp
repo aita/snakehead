@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string_view>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -107,7 +108,7 @@ void go(Any p)
         SNK_TRY {
             f = _dyn_with_got_10_9;  SNK_KEEP(f);
             // L11: print([line for line in f])
-            list<Any> comp;  SNK_KEEP(comp);
+            list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
             Any line_2;  SNK_KEEP(line_2);
             py::dyn::Loop loop_1 = py::dyn::loop(f);  SNK_KEEP(loop_1); SNK_CHECK_GC(11);
             while (loop_1.next(line_2)) {  SNK_KEEP(line_2); SNK_GC_POLL(11);
@@ -215,8 +216,27 @@ void go(Any p)
                 } SNK_END_TRY
             } SNK_FINALLY {
                 if (!_dyn_with_left_19_13) {
-                    py::dyn::callmethod(site_exit_12, _dyn_with_mgr_19_13, {Any(), Any(), Any()});
-                            SNK_CHECK(19);
+                    bool quick_1 = false;
+                    while (!quick_1) {
+                        const py::Descriptor* type_1 = _dyn_with_mgr_19_13.type();
+                        if (type_1 == &::snk::tempfile::TemporaryDirectory::descriptor) {
+                            ::snk::tempfile::TemporaryDirectory* const object_1 =
+                                    py::dyn::as_a<::snk::tempfile::TemporaryDirectory>(
+                                    _dyn_with_mgr_19_13);
+                            if (!py::dyn::quick_plain(object_1))
+                                break;
+                            const bool _delete_1 = object_1->_delete;
+                            if (_delete_1)
+                                break;
+                            quick_1 = true;
+                            break;
+                        }
+                        break;
+                    }
+                    if (!quick_1) {
+                        py::dyn::callmethod(site_exit_12, _dyn_with_mgr_19_13,
+                                {Any(), Any(), Any()});  SNK_CHECK(19);
+                    }
                 }
             } SNK_END_TRY
         }

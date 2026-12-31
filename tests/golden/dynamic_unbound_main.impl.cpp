@@ -6,6 +6,9 @@
 // does not read like the Python.
 module;
 
+#include <string>
+#include <type_traits>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_unbound_main;
@@ -15,18 +18,13 @@ import snakehead;
 namespace snk::dynamic_unbound_main {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::list, py::str;
+using py::Int, py::dict, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_unbound_main.py";
 
 // L14: def who(self):
-Any A::who()
+std::variant<Int, str> A::who()
 {
-    SNK_DEF_LEAF("who", 14, Any);
-
-    // L15: return owner
-    SNK_REQUIRE(py::var_is_set(dynamic_unbound_main::snk_h_set_owner, py::FaultKind::NameError,
-            "name 'owner' is not defined"), 15);
     return dynamic_unbound_main::owner;
 }
 
@@ -34,63 +32,43 @@ Any A::who()
 void main()
 {
     SNK_DEF("main", 7, void);
-    SNK_ROOTS((Any) snk_u, (Int) snk_u_1, (Any) k, (py::dyn::Loop) loop_1, (Any) held10,
-            (Any) held10_2);
+    SNK_ROOTS((py::shadow::ErasedWide) held, (str) k, (std::variant<Int, str>) item_1);
 
-    // L8: print(opts, len(opts), table)
-    Any snk_u = py::box(dynamic_unbound_main::opts);  SNK_KEEP(snk_u); SNK_GC();
-    Int snk_u_1 = py::len(dynamic_unbound_main::opts);  SNK_KEEP(snk_u_1);
-    SNK_REQUIRE(py::var_is_set(dynamic_unbound_main::snk_h_set_table, py::FaultKind::NameError,
-            "name 'table' is not defined"), 8);  SNK_GC();
-    py::print(snk_u, snk_u_1, dynamic_unbound_main::table);  SNK_DROP(snk_u); SNK_CHECK_GC(8);
-    Any k;  SNK_KEEP(k);
-    // L9: for k in table:
-    //         print(k, table[k])
-    SNK_REQUIRE(py::var_is_set(dynamic_unbound_main::snk_h_set_table, py::FaultKind::NameError,
-            "name 'table' is not defined"), 9);  SNK_GC();
-    py::dyn::Loop loop_1 = py::dyn::loop(dynamic_unbound_main::table);
-            SNK_KEEP(loop_1); SNK_CHECK_GC(9);
-    while (loop_1.next(k)) {  SNK_KEEP(k); SNK_GC_POLL(9);
-        // L10: print(k, table[k])
-        Any held10 = k;  SNK_KEEP(held10);
-        SNK_REQUIRE(py::var_is_set(dynamic_unbound_main::snk_h_set_table, py::FaultKind::NameError,
-                "name 'table' is not defined"), 10);
-        Any held10_2 = py::dyn::getitem(dynamic_unbound_main::table, k);
-                SNK_KEEP(held10_2); SNK_CHECK(10);
-        py::print_in_turn(held10, held10_2);  SNK_DROP(held10, held10_2); SNK_CHECK(10);
+    py::print(dynamic_unbound_main::opts, py::len(dynamic_unbound_main::opts),
+            dynamic_unbound_main::table);  SNK_CHECK_GC(8);
+    {
+        auto&& held = dynamic_unbound_main::table;  SNK_KEEP(held);
+        for (str k : held) {  SNK_KEEP(k); SNK_GC_POLL(9);
+            // L10: print(k, table[k])
+            std::variant<Int, str> item_1{};
+            SNK_REQUIRE(dynamic_unbound_main::table.item(k, item_1), 10);  SNK_KEEP(item_1);
+            py::print(k, dynamic_unbound_main::union_text_(item_1));
+                    SNK_DROP(item_1); SNK_CHECK(10);
+        }
     }
-            SNK_DROP(k, loop_1); SNK_CHECK_GC(9);
 }
 
 // dynamic_unbound_main.py's top, which the initialisation runs.
 void snk_h_top()
 {
-    SNK_DEF("<module>", 1, void);
-    SNK_ROOTS((py::stack<A>) a_obj, (py::stack<A>) a_obj_1, (Any) tmp_1, (Any) who_1, (Any) who_2);
+    SNK_DEF("<module>", 1, void);  SNK_ROOTS((py::stack<A>) a_obj, (py::stack<A>) a_obj_1);
 
     py::stack<A> a_obj;  SNK_KEEP(a_obj);
     py::stack<A> a_obj_1;  SNK_KEEP(a_obj_1);
-    dynamic_unbound_main::owner = py::stored_global<Any>(py::dyn::unbound());
-    dynamic_unbound_main::snk_h_set_owner = false;
-    dynamic_unbound_main::opts = py::stored_global<list<Any>>(
-            list<Any>{py::box(str("a")), py::box(Int(1))});  SNK_GC();
-    // L20: table = {"x": 1, "y": "z"}
-    Any tmp_1 = py::dyn::run(py::dyn::Op(49), "dict_of",
-            {py::box(str("x")), py::box(Int(1)), py::box(str("y")), py::box(str("z"))});
-            SNK_KEEP(tmp_1); SNK_CHECK_GC(20);
-    dynamic_unbound_main::table = py::stored_global<Any>(tmp_1);  SNK_DROP(tmp_1); SNK_CHECK(20);
-    dynamic_unbound_main::snk_h_set_table = true;
-    dynamic_unbound_main::main();  SNK_CHECK(21);
-    dynamic_unbound_main::owner = py::stored_global<Any>(py::box(Int(1)));  SNK_GC();
-    dynamic_unbound_main::snk_h_set_owner = true;
-    // L23: print(A().who())
-    Any who_1 = a_obj.make()->who();  SNK_KEEP(who_1); SNK_CHECK_GC(23);
-    py::print(who_1);  SNK_DROP(who_1); SNK_CHECK_GC(23);
-    dynamic_unbound_main::owner = py::stored_global<Any>(py::box(str("me")));  SNK_GC();
-    dynamic_unbound_main::snk_h_set_owner = true;
-    // L25: print(A().who())
-    Any who_2 = a_obj_1.make()->who();  SNK_KEEP(who_2); SNK_CHECK_GC(25);
-    py::print(who_2);  SNK_DROP(who_2); SNK_CHECK_GC(25);
+    dynamic_unbound_main::opts = py::stored_global<list<std::variant<Int, str>>>(
+            list<std::variant<Int, str>>{std::variant<Int, str>{std::in_place_index<1>, "a"},
+            std::variant<Int, str>{std::in_place_index<0>, 1}});
+    dynamic_unbound_main::table = py::stored_global<dict<str, std::variant<Int, str>>>(
+            dict<str, std::variant<Int, str>>{
+            {"x", std::variant<Int, str>{std::in_place_index<0>, 1}},
+            {"y", std::variant<Int, str>{std::in_place_index<1>, "z"}}});
+    dynamic_unbound_main::main();  SNK_CHECK_GC(21);
+    dynamic_unbound_main::owner = py::stored_global<std::variant<Int, str>>(
+            std::variant<Int, str>{std::in_place_index<0>, 1});
+    py::print(dynamic_unbound_main::union_text_(a_obj.make()->who()));  SNK_CHECK_GC(23);
+    dynamic_unbound_main::owner = py::stored_global<std::variant<Int, str>>(
+            std::variant<Int, str>{std::in_place_index<1>, "me"});
+    py::print(dynamic_unbound_main::union_text_(a_obj_1.make()->who()));  SNK_CHECK_GC(25);
 }
 
 // The module's initialisation (dynamic_unbound_main.py's top): it runs once, at the first import of
@@ -113,32 +91,22 @@ void snk_h_init()
     }
 }
 
-// L0: import sys def main():
+// L19: opts = ["a", 1] table = {"x": 1, "y": "z"} main() owner = 1 print(A().who()) owner = "me"
+//         print(A().who())
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_unbound_main::snk_h_init();  SNK_CHECK(0);
+    dynamic_unbound_main::snk_h_init();  SNK_CHECK(19);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
 
-void A::trace_fields(py::Tracer& t) const
-{
-    py::trace(t, this->dyn_attrs_);
-}
+void A::trace_fields(py::Tracer&) const {}
 
-SNK_CLASS_TABLES(A, "A", "__main__");
-// the names of class A for dynamic code (snakehead::dyn::ClassTable)
-static const py::dyn::Method snk_dyn_A_methods_[] = {
-    {"who", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<A*>(o)->who(); }},
-};
-static const py::dyn::ClassTable snk_dyn_A_{&A::descriptor, nullptr, 0, snk_dyn_A_methods_, 1,
-        nullptr, 0, [](Object* o) -> Any* { return &static_cast<A*>(o)->dyn_attrs_; }, nullptr, 0,
-        []([[maybe_unused]] const Any* a) -> Any {
-         return py::box(static_cast<const Object*>(py::make<A>())); }, "A", 0, nullptr, 0,
-        &py::dyn::clone_object<A>};
-static const bool snk_dyn_A_registered_ = py::dyn::register_class(&snk_dyn_A_);
+const py::GcType A::gc_type{sizeof(A), nullptr, nullptr, false, 0, &A::descriptor};
+const py::Descriptor A::descriptor{"A", nullptr, &A::gc_type, "__main__",
+        py::type_id("__main__", "A"), py::Kind::Class, py::DescFlags::identity_eq,
+        py::object_offset_of<A>};
 
 }  // namespace snk::dynamic_unbound_main

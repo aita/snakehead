@@ -342,7 +342,37 @@ class list {
 
 public:
     list() : o_(make<ListObject<T>>()) {}
-    list(std::initializer_list<T> items) : o_(make<ListObject<T>>()) { o_->items.assign(items.begin(), items.end()); }
+    list(std::initializer_list<T> items) : list(with_room(items.size()))
+    {
+        for (const T& x : items)
+            o_->items.push_back_unshared(x);
+    }
+    // A new list with room for n items, which a short one has in its own cell (HeapVec::start_inside)
+    static list with_room(std::size_t n)
+    {
+#if defined(SNAKEHEAD_ITEMS_INSIDE)
+        using Item = typename Slot::type;
+        if constexpr (alignof(Item) <= 8 && sizeof(ListObject<T>) % 8 == 0)
+            if (n != 0 && n * sizeof(Item) <= 512) {
+                auto* const o = make_larger<ListObject<T>>(n * sizeof(Item));
+                o->items.start_inside(reinterpret_cast<Item*>(o + 1), n);
+                return list(o, detail::Adopt{});
+            }
+#endif
+        list out;
+        out.o_->items.reserve(n);
+        return out;
+    }
+
+    // []: a list that is appended to soon, nearly always. Its first items have their place in its own cell
+    static list to_fill()
+    {
+#if defined(SNAKEHEAD_ITEMS_INSIDE)
+        return with_room(4);
+#else
+        return list();
+#endif
+    }
 
     // Each operation holds the list's lock while it reads or changes it (Locked, LockedWrite: T7,
     // in a program with threads; nothing otherwise), and raises only after it let go.
@@ -838,15 +868,31 @@ public:
     }
     list copy() const
     {
-        list out;
         const LockedRead hold(o_);
+        list out = with_room(o_->items.size());
         if (!o_->items.empty())
             out.o_->items.assign(o_->items.begin(), o_->items.end());
         return out;
     }
-    // Takes the element at i out if it is x, or else the first that is x (by identity or value, as
-    // ==): whether there was one. (py_remove, which compared the elements with no lock.)
-    bool erase_same(std::int64_t i, const T& x) const
+    // Whether x (as in a list's storage) is an element: looked for at i first, then before it, where it is once others are taken out
+    bool has_same(std::int64_t i, const typename Slot::type& x) const
+    {
+        const LockedRead hold(o_);
+        const auto n = static_cast<std::int64_t>(o_->items.size());
+        const auto same = [&](std::int64_t k) {
+            return std::memcmp(static_cast<const void*>(&o_->items[static_cast<std::size_t>(k)]), static_cast<const void*>(&x), sizeof(x)) == 0;
+        };
+        for (std::int64_t k = std::min(i, n - 1); k >= 0; --k)
+            if (same(k))
+                return true;
+        for (std::int64_t k = i + 1; k < n; ++k)
+            if (same(k))
+                return true;
+        return false;
+    }
+    // Takes the element at i out if it is x, or else the first that is x (the same bits as in a list's
+    // storage): whether there was one. (py_remove, which compared the elements with no lock.)
+    bool erase_same(std::int64_t i, const typename Slot::type& x) const
     {
         if (!changing()) [[unlikely]]
             return true;
@@ -910,10 +956,9 @@ public:
     }
     list slice_stepped(Bound start, Bound stop, Int step) const
     {
-        list out;
         const LockedRead hold(o_);
         const SliceRange r = slice_range(start, stop, step, static_cast<std::int64_t>(o_->items.size()));
-        out.o_->items.reserve(static_cast<std::size_t>(r.count));
+        list out = with_room(static_cast<std::size_t>(r.count));
         if (r.step == 1) {
             const auto* const from = o_->items.begin() + r.start;
             out.o_->items.insert(out.o_->items.end(), from, from + r.count);
@@ -997,13 +1042,12 @@ public:
     static SNAKEHEAD_INLINE auto with_parts(const F& f) { return f(); }
     static list joined_of(std::initializer_list<Part> parts)
     {
-        list out;
         std::size_t n = 0;
         for (const Part& p : parts) {
             const LockedRead hold(p.from.o_);
             n += static_cast<std::size_t>(p.range().count);
         }
-        out.o_->items.reserve(n);
+        list out = with_room(n);
         for (const Part& p : parts) {
             const LockedRead hold(p.from.o_);
             const SliceRange r = p.range();
@@ -1294,9 +1338,8 @@ public:
     // loses the class of a friend that another module's template is the first to need (error C2028, then a crash)
     SNAKEHEAD_INLINE list joined(const list& b) const
     {
-        list out;
         const LockedPair hold(o_, b.o_);
-        out.o_->items.reserve(o_->items.size() + b.o_->items.size());
+        list out = with_room(o_->items.size() + b.o_->items.size());
         out.o_->items.insert(out.o_->items.end(), o_->items.begin(), o_->items.end());
         out.o_->items.insert(out.o_->items.end(), b.o_->items.begin(), b.o_->items.end());
         return out;
@@ -1334,7 +1377,7 @@ public:
         std::uint64_t count;
         if (!checked_repeat(1, n, times, count)) [[unlikely]]
             return unfilled<list>();
-        list out;
+        list out = with_room(static_cast<std::size_t>(count));
         if (count != 0)
             out.o_->items.assign(static_cast<std::size_t>(count), x);
         return out;
@@ -1348,6 +1391,17 @@ public:
             return;
         if (count != 0)
             o_->items.assign(static_cast<std::size_t>(count), x);
+    }
+    // [x for _ in range(n)] of a constant x: raises nothing, and more than the memory holds is the fatal error
+    static SNAKEHEAD_INLINE list same(Int n, const T& x)
+    {
+        constexpr std::int64_t most = std::int64_t{1} << 57;
+        const std::int64_t count = n.is_small() ? std::min(n.value(), most) : Int(0) < n ? most : 0;
+        if (count <= 0)
+            return list();
+        list out = with_room(static_cast<std::size_t>(count));
+        out.o_->items.assign(static_cast<std::size_t>(count), x);
+        return out;
     }
     static list repeated(const list& a, std::int64_t n, std::uint64_t count)
     {
@@ -1767,6 +1821,13 @@ template <class T>
 Int len(const list<T>& xs)
 {
     return xs.size();
+}
+
+// What a comprehension over xs has room for from its start (list<T>::with_room)
+template <class T>
+SNAKEHEAD_INLINE std::size_t room_of(const list<T>& xs)
+{
+    return static_cast<std::size_t>(xs.size().value());
 }
 
 // sorted(xs), sorted(xs, reverse=True): a new list

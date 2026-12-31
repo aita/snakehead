@@ -32,7 +32,7 @@ f 125 158 19 nested
 184 15 k = T; t = k(); t.z.append(5)
 196 16 print(T(**{}), k(), t, T())
 212 17 u = U(**{}); u.b[2] = None; u.a.append("s")
-232 18 print(u, U())
+236 18 print(u, U())
 257 23 r = nested(); print(r[0].z, r[1].z)
 f 162 265 1 <module>
 269 0 

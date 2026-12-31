@@ -323,7 +323,7 @@ void main()
         executor->shutdown(true);
     } SNK_END_GUARD  SNK_DROP(Text_1, n, executor); SNK_PASS();
     // L52: print([f.result() for f in futures])
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(futures));  SNK_KEEP(comp_2);
     for (py::Future<Int>* f : futures) {  SNK_KEEP(f); SNK_GC_POLL(52);
         Int tmp_2 = f->result();  SNK_CHECK(52);
         comp_2.append(tmp_2);

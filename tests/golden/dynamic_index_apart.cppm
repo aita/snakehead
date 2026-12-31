@@ -7,7 +7,9 @@
 module;
 
 #include <cstdint>
+#include <string>
 #include <tuple>
+#include <type_traits>
 #include <utility>
 #include <variant>
 #include "snakehead/check.hpp"
@@ -20,6 +22,30 @@ namespace snk::dynamic_index_apart {
 
 namespace py = snakehead;
 using py::Any, py::Int, py::Object, py::dict, py::list, py::str, py::tuple_of;
+
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
 
 }  // namespace snk::dynamic_index_apart
 
@@ -73,7 +99,7 @@ struct Rows : Flat {
 struct Early : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<str> log{};
+    list<str> log = py::unfilled<list<str>>();
     Any cells{};
     Any dyn_attrs_{};
 
@@ -81,7 +107,7 @@ struct Early : Object {
     SNK_SMALL void init_();
 
     // L53: def __getitem__(self, key):
-    Any snk_u_ZuZugetitem_Zu(Any key);
+    std::variant<Int, str> snk_u_ZuZugetitem_Zu(Any key);
 
     // L62: def __setitem__(self, key, v):
     void snk_u_ZuZusetitem_Zu(Any key, Any v);
@@ -128,7 +154,7 @@ struct Unsure : Object {
 struct Named : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    dict<Int, str> held{};
+    dict<Int, str> held = py::unfilled<dict<Int, str>>();
     Any dyn_attrs_{};
 
     // L101: def __init__(self):
@@ -203,7 +229,7 @@ Int change(Rows* m);
 SNK_SMALL Int either(Unsure* u, bool flag);
 
 // L172: def maybe(e, there):
-Any maybe(Early* e, bool there);
+std::variant<Int, str> maybe(Early* e, bool there);
 
 // L180: def fails(f, *args):
 void fails(Any f, tuple_of<Any> _dyn_args);

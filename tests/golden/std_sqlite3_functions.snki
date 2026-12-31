@@ -2,7 +2,7 @@ snakehead-interface 1
 module std_sqlite3_functions (std_sqlite3_functions.py)
 imports gc sqlite3
 def show(f: Callable[[], Any]) -> None: may raise UnicodeEncodeError, ValueError, RecursionError; may allocate
-def q(s: str, _dyn_p: tuple[Any, ...]) -> Any: may raise UnicodeEncodeError, ValueError, RecursionError; may allocate; escapes s, _dyn_p
+def q(s: str, p: tuple[Any, ...]) -> Any: may raise UnicodeEncodeError, ValueError, RecursionError; may allocate; escapes s, p
 def many(_dyn_a: tuple[Any, ...]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError; may allocate; escapes _dyn_a
 def bad(x: Any) -> None: may raise ValueError, RecursionError; noalloc
 def over(x: Any) -> None: may raise OverflowError, RecursionError; noalloc
@@ -36,4 +36,4 @@ class Joined: heap
   def finalize() -> str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError; may allocate
 def $init() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError, Exception, MemoryError, KeyboardInterrupt, UnicodeEncodeError, BaseException, UnboundLocalError; may allocate
 def $start() -> None: may raise ValueError, TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, sqlite3.Warning, sqlite3.Error, sqlite3.InterfaceError, sqlite3.DatabaseError, sqlite3.InternalError, sqlite3.OperationalError, sqlite3.ProgrammingError, sqlite3.IntegrityError, sqlite3.DataError, sqlite3.NotSupportedError, Exception, MemoryError, KeyboardInterrupt, UnicodeEncodeError, BaseException, UnboundLocalError; may allocate
-cpp-interface 1dad7fd50d5103569038659e813bd8b3
+cpp-interface d0f0542eccb89e5ce54b02c1843fb3cc

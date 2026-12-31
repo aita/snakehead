@@ -1009,19 +1009,27 @@ and load_unit ?(again = false) st (u : unit_) =
       if not dynamic then Syntax.Final_names.module_ ast;
       let ast = Syntax.New_types.module_ (if dynamic then ast else Syntax.Old_generics.module_ ast) in
       let ast = Syntax.Typing_forms.module_ ~dynamic ast in
+      let ast = if Stdmods.in_dir u.path then ast else Syntax.Split_empties.module_ ~dynamic ast in
+      let ast = if (marked || dynamic) && not (Stdmods.in_dir u.path) then Syntax.Held_ranges.module_ (Syntax.Seen_dels.module_ ast) else ast in
       let ast = if marked then Anys.with_type_imports u.path (if dynamic then Dropped_hints.without u.path ast else ast) else ast in
       (* collections, heapq and the like as dynamic code has them (Syntax.Twins) *)
       (* (a module that a program loads may not copy objects, as asdict() of any object does: the compiler's own there) *)
-      let twin m = match Syntax.Twins.of_std m with Some _ when m = "dataclasses" && forced -> None | Some t -> Some t | None -> enum_twin st m in
+      (* (typed code's form, until something wants the other: Anys.std_other) *)
+      let late m = not whole && Syntax.Module_stores.of_module m = [] && List.mem m Syntax.Twins.by_module && not (Hashtbl.mem Anys.std_modules m) in
+      let twin m = match Syntax.Twins.of_std m with Some _ when m = "dataclasses" && forced -> None
+                                                  | Some _ when late m -> None | Some t -> Some t | None -> enum_twin st m in
       let absolute ~level m = if level = 0 then m else
           (match u.package with Some _ -> Some (from_module u { A.s = A.Pass; sloc = A.no_loc } m level) | None -> None) in
       let ast = if dynamic && not (Stdmods.in_dir u.path) && not (Enum_twins.is_twin u.pyname)
-        then Syntax.Twins.module_ ~twin ~absolute { A.body = Dynamic.library_names ast.body } else ast in
+        then Syntax.Twins.module_ ~twin ~absolute
+            ~note:(fun m l -> Hashtbl.replace Anys.std_uses (u.path, Anys.at l) m) { A.body = Dynamic.library_names ast.body } else ast in
       let ast = if dynamic then ast else Total_ordering.take ~md:u.cname ast in
       let ast = if dynamic && not (Stdmods.in_dir u.path) then Syntax.Singledispatch.module_ (Total_ordering.written_out ast) else ast in
-      let ast = Syntax.Decorate.module_ ~dynamic ast in
+      let ast = Syntax.Decorate.module_ ~dynamic ~typed:(not whole && not (Stdmods.in_dir u.path)) ast in
       (* the classes with a __next__ (Syntax.Iterclass); dynamic code walks its objects itself *)
-      let ast = if dynamic then ast else Syntax.Iterclass.module_ ast in
+      let ast = if not dynamic then Syntax.Iterclass.module_ ast
+        else if whole || Stdmods.in_dir u.path || Enum_twins.is_twin u.pyname then ast
+        else Syntax.Iterclass.module_ ast in
       (* private names in class bodies: `self.__x` in class C is `self._C__x`, as CPython
          compiles it (Syntax.Mangle) *)
       let ast = Syntax.Mangle.module_ ast in
@@ -1061,6 +1069,7 @@ and load_unit ?(again = false) st (u : unit_) =
               { A.body = Syntax.Implicit_import.add ~m:"snakehead_memoryview" "memoryview" ast.body } else ast in
           (* __exit__(self, *exc: object) (Syntax.Exit_args) *)
           let ast = Syntax.Exit_args.module_ ast in
+          let ast = if marked || Stdmods.in_dir u.path then ast else Late_attributes.module_ ast in
           Def_defaults.module_ ~const_shape:Decl.const_shape ~dynamic ~inferred:true (Class_consts.module_ ~const_shape:Decl.const_shape ~md:u.cname ast) in
       (* the modules of snakehead.ffi it imports (Ffi): the checker sees their lib as a module of
          host functions *)
@@ -2157,6 +2166,8 @@ let reach ?(register = Project.Reg_none) st (root : unit_) =
       List.iter (visit u) (Syntax.Overloads.parts n);
       (* a generic class of stdlib/ whose calls and instances are definitions beside it (Types.maker, given_class); random.choice(range(n)) *)
       if Stdmods.in_dir u.path then List.iter (visit u) [ "_snk_new_" ^ n; "_snk_class_" ^ n ^ "_str"; "_snk_class_" ^ n ^ "_bytes"; "_snk_" ^ n ^ "_of_range" ];
+      (* (and those of iterables of several types: Check.mixed_variant) *)
+      if Stdmods.in_dir u.path && u.pyname = "itertools" then List.iter (fun k -> visit u ("_snk_" ^ n ^ "_mixed" ^ k)) [ ""; "_2"; "_3"; "_4" ];
       let acc = Hashtbl.create 16 in
       let d = Hashtbl.find u.defs n in
       (* a module variable: every top-level assignment of it *)
@@ -3223,6 +3234,27 @@ let whole_program ~(project : Project.t) st (root : unit_) reached =
                    | _ -> W.is_module_statement ~first:(s == List.hd root.ast.body) s) root.ast.body) in
   not (loads || not runs || Project.has_host project || project.register <> Project.Reg_none || !loaded <> None || !Ffi.defined <> [] || !Dynamic.late_names)
 
+(* What the program's own modules have that no run of it comes to, by [find], in another form ([without]): in modules whose types are
+   looked for, of a program that is seen whole *)
+let simplify find without ~(project : Project.t) st =
+  let looked_for (u : unit_) = Hashtbl.mem Types.mixed_mods u.cname in
+  let own = List.filter (fun (u : unit_) -> not (Stdmods.in_dir u.path)) st.order in
+  if List.exists looked_for own && not (!Class_consts.open_ended || Project.has_host project || project.register <> Project.Reg_none || !loaded <> None
+                                        || !Dynamic.late_names || !Context.test_names <> None || Hashtbl.mem st.units "importlib") then begin
+    let found = find (List.map (fun (u : unit_) -> (u.path, u.ast.body)) own) in
+    if Hashtbl.length found > 0 then begin
+      List.iter (fun (u : unit_) -> if looked_for u then begin
+          let was = u.ast.body in
+          u.ast <- { A.body = without found u.path was };
+          List.iter2 (fun (old : A.stmt) (s : A.stmt) -> match W.def_name s with Some n when s != old -> Hashtbl.replace u.defs n s | _ -> ()) was u.ast.body
+        end) own;
+      Anys.map_trees (fun path (m : A.module_) -> { A.body = without found path m.body })
+    end
+  end
+(* The tables that nothing reads: None in their place. The methods that every class below replaces: they raise *)
+let drop_tables ~project st = simplify Unreached.tables Unreached.without_tables ~project st
+let replace_methods ~project st = simplify Unreached.replaced Unreached.without_replaced ~project st
+
 let unreached_functions ~(project : Project.t) ~looked_for st (root : unit_) reached =
   if not (whole_program ~project st root reached) then Hashtbl.create 1
   else Unreached.find (List.map (fun (u : unit_) ->
@@ -3313,7 +3345,7 @@ let extra_loads = ref 0
    not pass so either is that of all of them taken as Anys. *)
 let rec load_program ?(project : Project.t = Project.empty) source : program =
   Hashtbl.reset Whose.no_proof;
-  Anys.reset (); Late_fields.reset (); Dropped_hints.reset (); Module_values.reset (); Syntax.Module_stores.reset (); Typed_loops.reset (); Types.typed_rules := false; Types.typed_takes := false; Types.identity_asked := false;
+  Anys.reset (); Late_fields.reset (); Dropped_hints.reset (); Module_values.reset (); Syntax.Memo.reset (); Syntax.Module_stores.reset (); Typed_loops.reset (); Types.typed_rules := false; Types.typed_takes := false; Types.identity_asked := false; Types.identity_solved := false;
   Check.same_name := None;
   Flow.reset (); Anys.upgrading := false; Flow.every_load := !extra_loads; extra_loads := 0;
   Flow.all_names := false; Anys.flow_first := false;
@@ -3353,6 +3385,8 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       blamed <> [] || later <> []
     end in
   let rec go again =
+    (* (another form of a standard module: other functions are reached) *)
+    if Hashtbl.length Anys.std_added > 0 then (last_reach := None; last_unreached := None);
     Infer.notes := []; Infer.dynamic_notes := []; Anys.failures := []; Anys.start_round (); Anys.imports_asked := false;
     Anys.flow_blamed := []; Anys.flow_failed := false; Anys.flow_postponed := [];
     incr runs;
@@ -3363,6 +3397,9 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     let as_before = Anys.kept () in
     let once_more () = as_before (); last_reach := None; last_unreached := None in
     match load_program_once ~first:(!runs = 1) ~again ~project source with
+    | exception (Syntax.Diag.Error _ | Failure _ | Anys.Widened) when Syntax.Memo.refuse_asked () -> go true
+    (* (a standard module is dynamic code's from now on: what this load found of names was of the other form) *)
+    | exception (Syntax.Diag.Error _ | Failure _ | Anys.Widened) when Hashtbl.length Anys.std_added > 0 -> once_more (); go false
     | _ when lay_back None -> go false
     | exception ((Syntax.Diag.Error _ | Failure _ | Anys.Widened) as e) when lay_back (Some e) -> go false
     (* (what was one name for a field and a method are two in the next) *)
@@ -3428,8 +3465,9 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       (* (all of them at once: an Any of one reaches the others) *)
       let ordinary = Hashtbl.length Anys.marked > 0 in
       Hashtbl.iter (fun _ path -> Hashtbl.replace Anys.some path ()) Anys.marked;
-      let widened = Hashtbl.length Anys.added > 0 || !Anys.imports_asked in
+      let widened = Hashtbl.length Anys.added > 0 || Hashtbl.length Anys.std_added > 0 || !Anys.imports_asked in
       let widened = List.fold_left (fun any f -> Anys.widen f || any) widened failures in
+      if Hashtbl.length Anys.std_added > 0 then (once_more (); go false) else begin
       if e = Anys.Widened then (dynamic_copies (); ignore (Anys.close ()));
       (* (what fails is of an ordinary module, or known no better) *)
       if not (ordinary || widened) || !runs > 200 then ignore (Anys.all_of_them "(no name to add)");
@@ -3438,6 +3476,7 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
       Anys.trial := Hashtbl.length Anys.some > Hashtbl.length Anys.whole;
       ignore (lay_back None);
       go false
+      end
       end
     (* (with every name an Any, a hint that cannot be made is left: without it types are looked for again) *)
     | exception (Syntax.Diag.Error (l, m) as e) when not !Types.typed_rules && Hashtbl.length Anys.whole > 0 ->
@@ -3594,11 +3633,18 @@ let rec load_program ?(project : Project.t = Project.empty) source : program =
     end in
   (* (from the start, in the order that a program is first loaded in) *)
   let together () =
-    if !Dynamic.why then prerr_endline "apart: given up, the program does not pass so or an object's type is not known where its index is";
+    let place = match !Apart.failed with
+      | Some p when Hashtbl.mem Apart.calls p && not (Hashtbl.mem Apart.refused p) && Hashtbl.length Apart.refused < Apart.retries -> Some p
+      | _ -> None in
+    Apart.failed := None;
+    if !Dynamic.why then prerr_endline (match place with
+        | Some (f, l) -> Printf.sprintf "apart: %s:%d:%d: the object's type is not known here, its classes stay as they are" f l.line (l.col + 1)
+        | None -> "apart: given up, the program does not pass so or an object's type is not known where its index is");
     let loads = !Flow.every_load and was = !Flow.gave_up in
     next_id := first_id; next_site := first_site; Context.pctx.var_count <- first_var; reset_by_id ();
-    Apart.barred := true; Flow.gave_up := false;
-    Fun.protect ~finally:(fun () -> Apart.barred := false; Flow.gave_up := was) (fun () -> extra_loads := loads; load_program ~project source) in
+    (match place with Some p -> Hashtbl.replace Apart.refused p () | None -> Apart.barred := true);
+    Flow.gave_up := false;
+    Fun.protect ~finally:(fun () -> (match place with Some p -> Hashtbl.remove Apart.refused p | None -> Apart.barred := false); Flow.gave_up := was) (fun () -> extra_loads := loads; load_program ~project source) in
   let present_order () =
     if Apart.any () then together () else begin
     if Sys.getenv_opt "SNAKEHEAD_FLOW_STATS" <> None || !Dynamic.why then prerr_endline "flow first: given up, the present order instead";
@@ -3697,7 +3743,7 @@ and load_program_once ~first ~again ~project source : program =
   all_classes := [];
   attr_checks := [];
   Check.reflect_checks := [];
-  program_reflects := false;
+  program_reflects := false; Effects.runtime_text := [];
   ne_defaults := [];
   Type_args.reset (); Numeric_args.reset (); Decl.protocol_calls := []; Eq_object.reset (); Closed_world.reset ();
   let path, root_dir, pyname, package, prog_name, rel = root_of source in
@@ -3758,6 +3804,7 @@ and load_program_once ~first ~again ~project source : program =
             | _ -> ())
           | Mod _ -> ()) u.names) st.order;
   check_register project.register st root;
+  drop_tables ~project st;
   let typed_functions = Hashtbl.length Syntax.Twins.wanted in
   let reached = match if !reach_of = typed_functions then !last_reach else None with
     | Some names when !Anys.trial -> fun (u : unit_) -> Option.value (Hashtbl.find_opt names u.pyname) ~default:[]
@@ -3780,6 +3827,8 @@ and load_program_once ~first ~again ~project source : program =
     let without = Unreached.without found in
     List.iter (fun (u : unit_) -> if looked_for u then u.ast <- without u.path u.ast) st.order;
     Anys.map_trees without
+    ;
+    replace_methods ~project st
   end;
   List.iter (fun (u : unit_) ->
       Hashtbl.replace mod_files u.cname u.display;
@@ -3866,7 +3915,10 @@ and load_program_once ~first ~again ~project source : program =
     if !Anys.imports_asked then raise Anys.Widened;
     reset_check ();
     Anys.start_run ();
-    Hashtbl.reset Types.any_defs; Hashtbl.reset Types.hinted_vars; Hashtbl.reset Types.hinted_temps; Types.tuples_made := false; Hashtbl.reset Types.hinted_rets; Hashtbl.reset Types.hinted_fields;
+    Hashtbl.reset Types.any_defs; Hashtbl.reset Types.hinted_vars; Hashtbl.reset Types.hinted_temps; Types.tuples_made := false;
+    (* (the first load with the flow of types asks anew, of what it has not seen to be no tuple) *)
+    if !Flow.solved && not !Types.identity_solved then (Types.identity_solved := true; Types.identity_asked := false);
+    Hashtbl.reset Types.hinted_rets; Hashtbl.reset Types.hinted_fields;
     Syntax.Diag.reset_warnings ();
     shadow_warnings st;
     Syntax.Implicit_import.warn_unclosed ();
@@ -3937,6 +3989,7 @@ and load_program_once ~first ~again ~project source : program =
     Decl.check_protocol_calls ();
     Check.recheck_closed_world ();
     Check.check_type_ids ();
+    if not (!Implicit.active && !Implicit.settled_some) then Std_uses.check modules;
     if not (!Implicit.active && !Implicit.settled_some) || Hashtbl.length Anys.added > 0 then Anys.finish_run ();
     modules in
   let units = List.map (fun (u : unit_) ->
@@ -3980,6 +4033,7 @@ and load_program_once ~first ~again ~project source : program =
   let inferred, units = Syntax.Timing.phase "infer" (fun () ->
       Infer.run ~stubs:project.stubs ~record ~flow ~check:(fun asts -> ignore (check_all ~dropped:[] asts)) units) in
   Infer.last := Some inferred;
+  if Infer.keep_cached inferred || Syntax.Memo.refuse_asked () then raise Class_consts.Load_again;
   (* the unannotated functions never called (D7) are not compiled *)
   let dropped = List.concat_map (fun (u : Infer.unit_in) ->
       List.filter_map (fun (s : A.stmt) -> match s.s with

@@ -62,7 +62,7 @@ let items t = List.rev t.items
 type const = KInt of int64 | KFloat of float | KStr of string | KBytes of string | KRaw of int64  (* KRaw: a word's bits (an Any's) *)
 
 type tdesc = DInt | DFloat | DBool | DNone | DStr | DList of int * int | DDict of int * int | DClass of int | DOpt of int
-           | DTuple of int list | DExc | DGen | DFn | DAny | DAnyOf of int list | DTupleOf of int
+           | DTuple of int list | DExc | DGen | DSteps of int  (* (a parameter: an iterator, and of what) *) | DFn | DAny | DAnyOf of int list | DTupleOf of int
            | DView of int * int   (* a typed dict's view: the dict's type, 0 keys 1 values 2 items *)
            | DKind of int   (* isinstance's: any dict (0), set (1) or frozenset (2) *)
            | DUnion of int list   (* a parameter's: a union, by its members' types *)
@@ -372,6 +372,10 @@ let dc_link (c : cls) (dc : cls) =
 (* the class of the method being compiled (its self's), for super().__init__() *)
 let cur_self : cls option ref = ref None
 
+(* The dicts of strs or of ints that dynamic code holds too, by their types: each is a dict of dynamic code, as one of other keys, in
+   the whole image, since the words of a typed one have no tags for it to read. Lifetime: one image (compile) *)
+let shared_dicts : ty list ref = ref []
+
 let rec base_ty (t : ty) =
   match t with
   | TVar n when (match List.assoc_opt n !tsubst with Some (TVar _) | None -> false | Some _ -> true) -> base_ty (List.assoc n !tsubst)
@@ -379,7 +383,7 @@ let rec base_ty (t : ty) =
   | TMaybe t -> base_ty (or_none t)
   | TFixed f -> if fixed_is_float f then TFloat else TInt
   | TSet _ | TFrozenSet _ -> TAny   (* a set of dynamic code (runtime/vm/dynamic.inc), its elements Anys *)
-  | TDict (k, _) when not (dict_key_ok k) -> TAny   (* a dict of dynamic code: its keys and values Anys *)
+  | TDict (k, v) when not (dict_typed k v) -> TAny   (* a dict of dynamic code: its keys and values Anys *)
   | TEnum _ -> TInt
   | t -> t
 
@@ -387,7 +391,10 @@ let rec base_ty (t : ty) =
    (tuples, floats, objects) is dynamic code's, its keys hashed and compared as CPython's *)
 and dict_key_ok (k : ty) = match base_ty k with TStr | TInt | TBool -> true | _ -> false
 
-let is_adict (t : ty) = match t with TDict (k, _) -> not (dict_key_ok k) | _ -> false
+and dict_typed (k : ty) (v : ty) = dict_key_ok k && (!shared_dicts = [] || (
+    let t = resolve (TDict (k, v)) in not (List.exists (fun d -> equal_ty d t) !shared_dicts)))
+
+let is_adict (t : ty) = match t with TDict (k, v) -> not (dict_typed k v) | _ -> false
 let adict_kv (t : ty) = match t with TDict (k, v) -> (k, v) | _ -> (TAny, TAny)
 
 let kind_of t = match base_ty t with TInt | TBool -> KI | TFloat -> KF | _ -> KR
@@ -397,7 +404,11 @@ let is_set (t : ty) = match t with TSet _ | TFrozenSet _ -> true | _ -> false
 (* (a list of typed tuples as it is, in dynamic code too: the set's or the dict's type says what the list holds) *)
 let as_it_is = "vm:as_it_is"
 let boxed_any (x : expr) = match base_ty x.ty with TAny -> x | _ -> Semantic.Builtin_facts.call AnyBox TAny x.loc [ x ]
+let rec holds_list t = match base_ty t with TList _ -> true | TTupleOf e | TOptional e -> holds_list e | TTuple ts -> List.exists holds_list ts | _ -> false
+let rec holds_dict t = match t with TDict _ -> true | TList e | TTupleOf e | TOptional e -> holds_dict e | TTuple ts | TUnion ts -> List.exists holds_dict ts | _ -> false
 let any_box (x : expr) = match base_ty x.ty with
+  (* (a tuple's lists by reference: they stay the lists that they are) *)
+  | TTuple _ | TTupleOf _ when holds_list x.ty && not (holds_dict x.ty) -> Semantic.Builtin_facts.call (Dyn "reflist") TAny x.loc [ x ]
   | TList (TTuple _ | TTupleOf _) -> Semantic.Builtin_facts.call (Dyn as_it_is) TAny x.loc [ x ]
   | _ -> boxed_any x
 
@@ -574,6 +585,8 @@ let rec untagged_dict (t : ty) =
 (* DYNTO's C, and a parameter's: what becomes of the list a typed one is made of (image version 31) *)
 let lent_number = function LKeep -> 0 | LRead -> 1 | LHold -> 2 | LBack -> 3 | LRefuse -> 4 | LBytes -> 5
 
+let param_type_ref : (A.loc -> ty -> int) ref = ref (fun _ _ -> 0)
+
 let rec type_index loc (t : ty) : int =
   let raw = t in
   let t = base_ty t in
@@ -621,7 +634,7 @@ let rec type_index loc (t : ty) : int =
     | TUnion ts when union_ok t -> any_of loc ts
     | t -> unsupported loc "values of type %s in the VM" (ty_name t) in
   let key = match d with
-    | DType -> "y" | DInt -> "i" | DFloat -> "f" | DBool -> "b" | DNone -> "n" | DStr -> "s" | DExc -> "e" | DGen -> "g" | DFn -> "F" | DAny -> "a"
+    | DType -> "y" | DInt -> "i" | DFloat -> "f" | DBool -> "b" | DNone -> "n" | DStr -> "s" | DExc -> "e" | DGen -> "g" | DSteps y -> Printf.sprintf "g%d" y | DFn -> "F" | DAny -> "a"
     | DKind k -> Printf.sprintf "k%d" k
     | DUnion ts -> "U" ^ String.concat "," (List.map string_of_int ts)
     | DProtocol (n, ms) -> Printf.sprintf "P%d:%s" n (String.concat "," (List.map string_of_int ms))
@@ -640,6 +653,19 @@ let rec type_index loc (t : ty) : int =
 
 (* an Any that holds one of [ts]: the types of its lists, dicts and tuples (held as ones of Anys)
    where one has something typed inside or is a typed list, which dynamic code holds by its type; else any Any *)
+(* ... of what typed code reads out of an Any: a value of a Protocol by its members, as a parameter's *)
+and read_type loc (t : ty) =
+  let rec has t = match base_ty t with TClass c -> is_protocol c | TOptional e | TList e | TTupleOf e -> has e | TTuple ts -> List.exists has ts | _ -> false in
+  let rec go t =
+    if not (has t) then type_index loc t
+    else match base_ty t with
+      | TOptional e -> let i = go e in intern !img.types (Printf.sprintf "o%d" i) (fun () -> DOpt i)
+      | TList e -> let i = go e in intern !img.types (Printf.sprintf "l%d" i) (fun () -> DList (i, 0))
+      | TTupleOf e -> let i = go e in intern !img.types (Printf.sprintf "T%d" i) (fun () -> DTupleOf i)
+      | TTuple ts -> let is = List.map go ts in intern !img.types ("t" ^ String.concat "," (List.map string_of_int is)) (fun () -> DTuple is)
+      | t -> !param_type_ref loc t in
+  go t
+
 and any_of loc (ts : ty list) =
   let rec flat t = match t with
     | TUnion us -> List.concat_map flat us
@@ -678,7 +704,8 @@ let member_kind loc (m : ty) =
    (dynamic.inc's dyn_to): of a union every member, where a register holds any Any, and of a
    Protocol its members, which no class of the image's tells *)
 let rec param_type loc (t : ty) =
-  let special t = match base_ty t with TUnion _ -> true | TClass c -> is_protocol c | _ -> false in
+  let steps = Hashtbl.length Semantic.Types.dynamic_mods > 0 in
+  let special t = match base_ty t with TUnion _ -> true | TClass c -> is_protocol c | TIter _ | TGen _ -> steps | _ -> false in
   let rec flat t = match t with
     | TUnion us -> List.concat_map flat us
     | TOptional u -> flat u @ [ TNone ]
@@ -716,8 +743,11 @@ let rec param_type loc (t : ty) =
     let ms = fields @ methods in
     intern !img.types (Printf.sprintf "P%d:%s" n (String.concat "," (List.map string_of_int ms))) (fun () -> DProtocol (n, ms))
   | TOptional e when special e -> let i = param_type loc e in intern !img.types (Printf.sprintf "o%d" i) (fun () -> DOpt i)
+  (* (a generator says what it yields, which has to be what typed code takes its values for) *)
+  | TIter y | TGen (y, _, _) when steps -> let i = type_index loc y in intern !img.types (Printf.sprintf "g%d" i) (fun () -> DSteps i)
   | TTupleOf e when special e -> let i = param_type loc e in intern !img.types (Printf.sprintf "T%d" i) (fun () -> DTupleOf i)
   | _ -> type_index loc t
+let () = param_type_ref := param_type
 
 (* whether a tuple holds a typed list, which dynamic code changes where it is, and no typed dict, which it does not read *)
 let shares_lists (t : ty) =
@@ -935,9 +965,29 @@ let reg_of loc fc (v : var) =
 
 (* -- the locals: given registers before the code --------------------------------------- *)
 
+(* What a `yield from` takes the values sent into, for its generator: a variable of the send type, not a temporary, so that a value
+   that dynamic code sends is read as that type (sent_as in the VM). By the statement; lifetime: the process *)
+let sent_vars : (stmt * var) list ref = ref []
+let sent_count = ref 0
+let sent_var (s : stmt) : var option =
+  match s.s with
+  | YieldFrom ({ ty; _ }, _) -> (
+    match base_ty ty with
+    | TGen (_, t, _) when t <> TAny && t <> TNone -> (
+      match List.assq_opt s !sent_vars with
+      | Some v -> Some v
+      | None ->
+        incr sent_count;
+        let v = { vname = "$sent"; vty = t; vid = 0x3000_0000 + !sent_count; raw = false; boxed = false; cname_ = ""; vglobal = None; vmaybe = false; vforward = None } in
+        sent_vars := (s, v) :: !sent_vars;
+        Some v)
+    | _ -> None)
+  | _ -> None
+
 let rec vars_of_stmts acc (ss : stmt list) = List.fold_left vars_of_stmt acc ss
 
 and vars_of_stmt acc (s : stmt) =
+  let acc = match sent_var s with Some v -> v :: acc | None -> acc in
   let v acc (x : var) = if x.vglobal = None && not (List.memq x acc) then x :: acc else acc in
   let e = vars_of_expr in
   match s.s with
@@ -1683,7 +1733,7 @@ and arith fc ~fresh loc ty o (a : expr) (b : expr) d =
     (* b * n or n * b: each evaluated in turn, the bytes first to the native *)
     if base_ty a.ty = TInt then bytes_native fc loc "b.mul" [ b; a ] [ 1; 0 ] d
     else bytes_native fc loc "b.mul" [ a; b ] [ 0; 1 ] d
-  | TDict (k, _), A.BitOr when dict_key_ok k ->
+  | TDict (k, v), A.BitOr when dict_typed k v ->
     (* d | e: a copy of d, e merged into it *)
     let ra = expr fc a in
     let base = temps loc fc 2 in
@@ -1914,7 +1964,8 @@ and view_list (e : expr) =
   match base_ty e.ty with
   | TDictView (m, k, v) ->
     let name, elt = match m with VKeys -> "$keys", k | VValues -> "$values", v | VItems -> "$items", TTuple [ k; v ] in
-    Semantic.Builtin_facts.call (DictView name) (TList elt) e.loc [ view_dict e ]
+    if not (live_view e.ty) then { e with ty = TList elt }   (* (of a dict of dynamic code: a list already) *)
+    else Semantic.Builtin_facts.call (DictView name) (TList elt) e.loc [ view_dict e ]
   | _ -> e
 
 (* a live view as a set of dynamic code (its == and set operators: keys and items as sets) *)
@@ -1961,7 +2012,7 @@ and walked_item fc loc mode dty c =
   if is_adict dty then begin
     let k, v = adict_kv dty in
     let elt = match mode with 0 -> k | 1 -> v | _ -> TTuple [ k; v ] in
-    if base_ty elt <> TAny then (abc fc "DYNTO" c c 0; word fc (type_index loc elt))
+    if base_ty elt <> TAny then (abc fc "DYNTO" c c 0; word fc (read_type loc elt))
   end
 
 (* iter() or reversed() of a dict's view ([op]: "dictiter" or "dictrev"): the generator the
@@ -2689,7 +2740,7 @@ and builtin fc loc ty (b : builtin) (args : expr list) order d =
     word fc (id lor (k lsl 8))
   | DynTo (t, lent) ->
     let r = expr fc (arg 0) in
-    abc fc "DYNTO" d r (lent_number lent); word fc (type_index loc t)
+    abc fc "DYNTO" d r (lent_number lent); word fc (read_type loc t)
   | Narrow t when base_ty (arg 0).ty = TAny || union_ok (arg 0).ty || (match base_ty (arg 0).ty, base_ty t with (TClass _ | TOptional (TClass _)), TClass k -> not (is_protocol k) | _ -> false) ->
     (* (an Any, a union's Any word, or an object narrowed to a subclass: one check, UNBOX's) *)
     let c, w = any_what t in
@@ -3355,7 +3406,7 @@ and store_reg fc loc (v : var) r =
 and changed_in_place (t : ty) op =
   match t, base_ty t, op with
   | TSet _, _, _ | _, TList _, (A.Add | A.Mult) -> true
-  | _, TDict (k, _), A.BitOr -> dict_key_ok k
+  | _, TDict (k, v), A.BitOr -> dict_typed k v
   | _ -> false
 
 and aug_value fc loc op (cur : expr) v t r =
@@ -3363,7 +3414,7 @@ and aug_value fc loc op (cur : expr) v t r =
   | TDict _, _, A.BitOr when is_adict cur.ty -> into fc (Semantic.Builtin_facts.call (Dyn "ior") cur.ty loc [ cur; v ]) r
   | TSet _, _, _ -> set_inplace fc loc op cur v; abc fc "MOV" r t 0
   | _, TList _, (A.Add | A.Mult) -> list_inplace fc loc op cur v; abc fc "MOV" r t 0
-  | _, TDict (k, _), A.BitOr when dict_key_ok k -> list_inplace fc loc op cur v; abc fc "MOV" r t 0
+  | _, TDict (k, x), A.BitOr when dict_typed k x -> list_inplace fc loc op cur v; abc fc "MOV" r t 0
   | _, (TByteArray | TArray _), (A.Add | A.Mult) -> bytes_native fc loc (raw_native cur.ty (if op = A.Add then "iadd" else "imul")) [ cur; v ] [ 0; 1 ] r
   | _ -> into fc { e = Arith (op, cur, v); ty = cur.ty; loc } r
 
@@ -3392,7 +3443,7 @@ and stmt fc (s : stmt) =
      assign fc loc v (reg_local fc r v.vty loc)
    | AugLocal (v, ((A.Add | A.Mult) as o), e) when (match base_ty v.vty with TList _ -> true | _ -> false) ->
      list_inplace fc loc o { e = Local v; ty = v.vty; loc } e
-   | AugLocal (v, (A.BitOr as o), e) when (match v.vty with TDict (k, _) -> dict_key_ok k | _ -> false) ->
+   | AugLocal (v, (A.BitOr as o), e) when (match v.vty with TDict (k, x) -> dict_typed k x | _ -> false) ->
      list_inplace fc loc o { e = Local v; ty = v.vty; loc } e
    | AugLocal (v, A.BitOr, e) when is_adict v.vty ->
      assign fc loc v (Semantic.Builtin_facts.call (Dyn "ior") v.vty loc [ { e = Local v; ty = v.vty; loc }; e ])
@@ -3776,7 +3827,7 @@ and stmt fc (s : stmt) =
         value is x's *)
      let g = temp loc fc in
      into fc e g;
-     let sent = temp loc fc in
+     let sent = match sent_var s with Some v -> reg_of loc fc v | None -> temp loc fc in
      abc fc "LOADNIL" sent 0 0;
      let t = temps loc fc 2 in
      let top = here fc in
@@ -4423,6 +4474,13 @@ let iter_generator loc op (tys : ty list) (owned : bool list) (y : ty) =
     go_on (fun () -> abc fc "RESUME" t g sent; word fc 1);
     ends := jump fc "JT" (t + 1) :: !ends;
     t in
+  (* (a function of a loaded module takes and gives Anys: refused, as sort()'s: CallValue) *)
+  if (op = "map" || op = "filter") && !Semantic.Front.loads then begin
+    let t = temp loc fc in
+    abc fc "MOV" t (p 0) 0;
+    abx fc "CALLN" t 1;
+    word fc (native "fn.typed")
+  end;
   if op = "each" then (abc fc "DYN" (p 0) (p 0) 1; word fc (List.assoc "iter" dyn_ops));
   let top = here fc in
   (match op, tys with
@@ -4968,6 +5026,7 @@ let write_image ?exports ~entry () =
       | DUnion ts -> Buffer.add_uint8 b 21; u32 b (List.length ts); List.iter (u32 b) ts
       | DProtocol (n, ms) -> Buffer.add_uint8 b 22; u32 b n; u32 b (List.length ms); List.iter (u32 b) ms
       | DBytes k -> Buffer.add_uint8 b 20; Buffer.add_uint8 b k
+      | DSteps y -> Buffer.add_uint8 b 23; u32 b y
       | DEnum (n, k, ms, sf, rf, tw) ->
         Buffer.add_uint8 b 15; u32 b n; u32 b k; u32 b (List.length ms); List.iter (fun (a, v) -> u32 b a; u32 b v) ms; u32 b sf; u32 b rf; u32 b tw) types;
   u32 b im.nfuncs;
@@ -5122,7 +5181,33 @@ let compile_program ~(leave_out : module_ -> bool) ~entry:(entry_of : unit -> st
     | _ -> p.root.mod_name ^ ".$start" in
   write_image ?exports:(if loads_modules () then Some (exports_table ~name:"" p) else None) ~entry ()
 
-let compile p = compile_program ~leave_out:(fun _ -> false) ~entry:(fun () -> None) p
+(* The types of dicts that an Any is made of somewhere in the program (Types.to_any) *)
+let dicts_shared (p : program) =
+  let found = ref [] in
+  let rec inside t = match t with
+    | TDict (TStr, TAny) -> ()
+    | TDict (k, v) -> (if dict_key_ok k && not (List.exists (equal_ty t) !found) then found := t :: !found); inside v
+    | TList t | TSet t | TFrozenSet t | TOptional t | TMaybe t | TTupleOf t -> inside t
+    | TTuple ts | TUnion ts -> List.iter inside ts
+    | _ -> () in
+  let body b = List.iter (iter_expr (fun x -> match x.e with
+      | Call (Builtin { bk = Dyn "reflist"; _ }, [ y ], _) -> inside y.ty
+      | _ -> ())) (block_exprs b) in
+  List.iter (fun (f : func) -> body f.body) (program_funcs p);
+  List.iter (fun (m : module_) -> Option.iter (fun (f : func) -> body f.body) m.main) p.modules;
+  List.iter (fun (m : meth) -> body m.mbody) (program_meths p);
+  !found
+
+let compile p =
+  let image () = compile_program ~leave_out:(fun _ -> false) ~entry:(fun () -> None) p in
+  (* (at the prompt and with the images of other modules, each dict is as its type alone says) *)
+  shared_dicts := if !Semantic.Class_consts.open_ended then [] else dicts_shared p;
+  let alone () = shared_dicts := []; image () in
+  Fun.protect ~finally:(fun () -> shared_dicts := []) (fun () ->
+      match image () with
+      | _ when !shared_dicts <> [] && loads_modules () -> alone ()
+      | i -> i
+      | exception Unsupported _ when !shared_dicts <> [] -> alone ())
 
 (* The image of the module or the package [name] alone, for a program to load while it runs. [p]'s first module is
    one the compiler made, which only imports it: it is not in the image. *)

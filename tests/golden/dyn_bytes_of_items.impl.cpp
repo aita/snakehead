@@ -48,7 +48,7 @@ void f(Any row)
     Any held7 = c;  SNK_KEEP(held7);
     Any held7_2 = py::dyn::run(py::dyn::Op(49), "bytes", {row});
             SNK_KEEP(held7_2); SNK_CHECK_GC(7);
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     bool part_running = false;
     SNK_TRY {
         Any x;  SNK_KEEP(x);

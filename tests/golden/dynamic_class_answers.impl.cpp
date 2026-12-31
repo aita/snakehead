@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string>
 #include <type_traits>
 #include <variant>
@@ -39,40 +40,96 @@ SNK_SMALL void Point::init_(Int x, std::variant<double, Int> y)
 // L32: def __sub__(self, o):
 Vec* Point::operator-(Point* o)
 {
-    SNK_DEF("__sub__", 32, Vec*);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::shadow::step_due()) {
+        while (true) {
+            if (o == nullptr)
+                break;
+            std::int64_t x_3 = 0;
+            if (!py::quick_int(this->x, x_3))
+                break;
+            if (o == nullptr)
+                break;
+            std::int64_t x_4 = 0;
+            if (!py::quick_int(o->x, x_4))
+                break;
+            std::int64_t n_2 = 0;
+            if (!py::quick_sub(x_3, x_4, n_2))
+                break;
+            const Any y_3 = py::dyn::quick_boxed(this->y);
+            if (o == nullptr)
+                break;
+            const Any y_4 = py::dyn::quick_boxed(o->y);
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(y_3, y_4, left_1, right_1))
+                break;
+            const double real_4 = left_1 - right_1;
+            return py::quick_made<Vec, &Vec::x, &Vec::y>(py::dyn::quick_num(Int(n_2)),
+                    py::dyn::quick_num(real_4));
+        }
+        while (true) {
+            if (o == nullptr)
+                break;
+            std::int64_t x_5 = 0;
+            if (!py::quick_int(this->x, x_5))
+                break;
+            if (o == nullptr)
+                break;
+            std::int64_t x_6 = 0;
+            if (!py::quick_int(o->x, x_6))
+                break;
+            std::int64_t n_3 = 0;
+            if (!py::quick_sub(x_5, x_6, n_3))
+                break;
+            const Any y_5 = py::dyn::quick_boxed(this->y);
+            if (o == nullptr)
+                break;
+            const Any y_6 = py::dyn::quick_boxed(o->y);
+            Any sum_1 = {};
+            if (!py::dyn::quick_sub(y_5, y_6, sum_1))
+                break;
+            if (!py::dyn::quick_number(sum_1))
+                break;
+            return py::quick_made<Vec, &Vec::x, &Vec::y>(py::dyn::quick_num(Int(n_3)),
+                    py::dyn::quick_num(sum_1));
+        }
+    }
+    static constexpr py::Function fn_{"__sub__", snk_file_, 32};
+    SNK_FRAME(Vec*);
+    SNK_ENTER();
     py::Unrooted unrooted_;
     // L33: if o.is_point():
     //          return Vec(self.x - o.x, self.y - o.y)
     //      else:
     //          return Point(self.x - o.x, self.y - o.y)
     SNK_REQUIRE(py::not_none_attr_ok(o, "is_point"), 33);
-            SNK_ROOTS(this, o, (std::variant<double, Int>) x_1, (std::variant<double, Int>) snk_u,
-                    (std::variant<double, Int>) tmp_2, (Int) x_2,
+            SNK_ROOTS(this, o, (std::variant<double, Int>) x_7, (std::variant<double, Int>) snk_u,
+                    (std::variant<double, Int>) tmp_2, (Int) x_8,
                     (std::variant<double, Int>) snk_u_1, (std::variant<double, Int>) tmp_4,
                     (Vec*) tmp_5);
     if (py::not_none(o)->is_point()) {
         // L34: return Vec(self.x - o.x, self.y - o.y)
         Int tmp_1 = this->x;
         SNK_REQUIRE(py::not_none_attr_ok(o, "x"), 34);
-        std::variant<double, Int> x_1 =
+        std::variant<double, Int> x_7 =
                 std::variant<double, Int>{std::in_place_index<1>, tmp_1 - py::not_none(o)->x};
-                SNK_KEEP(x_1);
+                SNK_KEEP(x_7);
         std::variant<double, Int> snk_u = this->y;  SNK_KEEP(snk_u);
         SNK_REQUIRE(py::not_none_attr_ok(o, "y"), 34);
         std::variant<double, Int> tmp_2 = py::num::sub(snk_u, py::not_none(o)->y);
                 SNK_KEEP(tmp_2); SNK_DROP(snk_u); SNK_CHECK_GC(34);
-        return py::init(py::make<Vec>(), x_1, tmp_2);
+        return py::init(py::make<Vec>(), x_7, tmp_2);
     } else {
         // L36: return Point(self.x - o.x, self.y - o.y)
         Int tmp_3 = this->x;
         SNK_REQUIRE(py::not_none_attr_ok(o, "x"), 36);
-        Int x_2 = tmp_3 - py::not_none(o)->x;  SNK_KEEP(x_2);
+        Int x_8 = tmp_3 - py::not_none(o)->x;  SNK_KEEP(x_8);
         std::variant<double, Int> snk_u_1 = this->y;  SNK_KEEP(snk_u_1);
         SNK_REQUIRE(py::not_none_attr_ok(o, "y"), 36);
         std::variant<double, Int> tmp_4 = py::num::sub(snk_u_1, py::not_none(o)->y);
                 SNK_KEEP(tmp_4); SNK_DROP(snk_u_1); SNK_CHECK_GC(36);
-        Vec* tmp_5 = py::dyn::to_object<Vec>(py::box(py::init(py::make<Point>(), x_2, tmp_4)),
+        Vec* tmp_5 = py::dyn::to_object<Vec>(py::box(py::init(py::make<Point>(), x_8, tmp_4)),
                 false);  SNK_KEEP(tmp_5); SNK_DROP(tmp_4); SNK_CHECK_GC(36);
         return tmp_5;
     }
@@ -102,8 +159,58 @@ SNK_SMALL str Point::repr_()
 // L46: def __init__(self, start, end):
 SNK_SMALL void Ray::init_(Point* start, Point* end)
 {
-    SNK_DEF("__init__", 46, void);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2) && !py::shadow::step_due()) {
+        while (true) {
+            std::int64_t x_3 = 0;
+            if (!py::quick_int(end->x, x_3))
+                break;
+            std::int64_t x_4 = 0;
+            if (!py::quick_int(start->x, x_4))
+                break;
+            std::int64_t n_2 = 0;
+            if (!py::quick_sub(x_3, x_4, n_2))
+                break;
+            const Any y_3 = py::dyn::quick_boxed(end->y);
+            const Any y_4 = py::dyn::quick_boxed(start->y);
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(y_3, y_4, left_1, right_1))
+                break;
+            const double real_4 = left_1 - right_1;
+            py::quick_store<Point*>(this, this->start, start);
+            py::quick_store<Vec*>(this, this->way,
+                    py::quick_made<Vec, &Vec::x, &Vec::y>(py::dyn::quick_num(Int(n_2)),
+                    py::dyn::quick_num(real_4)));
+            return;
+        }
+        while (true) {
+            std::int64_t x_5 = 0;
+            if (!py::quick_int(end->x, x_5))
+                break;
+            std::int64_t x_6 = 0;
+            if (!py::quick_int(start->x, x_6))
+                break;
+            std::int64_t n_3 = 0;
+            if (!py::quick_sub(x_5, x_6, n_3))
+                break;
+            const Any y_5 = py::dyn::quick_boxed(end->y);
+            const Any y_6 = py::dyn::quick_boxed(start->y);
+            Any sum_1 = {};
+            if (!py::dyn::quick_sub(y_5, y_6, sum_1))
+                break;
+            if (!py::dyn::quick_number(sum_1))
+                break;
+            py::quick_store<Point*>(this, this->start, start);
+            py::quick_store<Vec*>(this, this->way,
+                    py::quick_made<Vec, &Vec::x, &Vec::y>(py::dyn::quick_num(Int(n_3)),
+                    py::dyn::quick_num(sum_1)));
+            return;
+        }
+    }
+    static constexpr py::Function fn_{"__init__", snk_file_, 46};
+    SNK_FRAME(void);
+    SNK_ENTER();
     this->start = start;  SNK_ROOTS(this, end, (Vec*) _sub_1);
     // L48: self.way = end - start
     Vec* _sub_1 = end->operator-(start);  SNK_KEEP(_sub_1); SNK_DROP(end); SNK_CHECK_GC(48);
@@ -113,8 +220,52 @@ SNK_SMALL void Ray::init_(Point* start, Point* end)
 // L50: def at(self, t):
 SNK_SMALL Vec* Ray::at(std::variant<double, Int, std::monostate> t)
 {
-    SNK_DEF("at", 50, Vec*);  SNK_ROOTS(this, (Vec*) scale_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(2) && !py::shadow::step_due()) {
+        while (true) {
+            const Any t_2 = py::dyn::quick_boxed(t);
+            Vec* const way_2 = this->way;
+            if (!(t_2.is_none() || py::dyn::quick_number(t_2)))
+                break;
+            const Any x_2 = py::dyn::quick_boxed(way_2->x);
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(t_2, x_2, left_1, right_1))
+                break;
+            const double real_6 = left_1 * right_1;
+            const Any y_2 = py::dyn::quick_boxed(way_2->y);
+            double left_2 = 0.0;
+            double right_2 = 0.0;
+            if (!py::dyn::quick_floats(t_2, y_2, left_2, right_2))
+                break;
+            const double real_7 = left_2 * right_2;
+            return py::quick_made<Vec, &Vec::x, &Vec::y>(py::dyn::quick_num(real_6),
+                    py::dyn::quick_num(real_7));
+        }
+        while (true) {
+            const Any t_3 = py::dyn::quick_boxed(t);
+            Vec* const way_3 = this->way;
+            if (!(t_3.is_none() || py::dyn::quick_number(t_3)))
+                break;
+            const Any x_3 = py::dyn::quick_boxed(way_3->x);
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(t_3, x_3, sum_1))
+                break;
+            if (!py::dyn::quick_number(sum_1))
+                break;
+            const Any y_3 = py::dyn::quick_boxed(way_3->y);
+            Any sum_2 = {};
+            if (!py::dyn::quick_mul(t_3, y_3, sum_2))
+                break;
+            if (!py::dyn::quick_number(sum_2))
+                break;
+            return py::quick_made<Vec, &Vec::x, &Vec::y>(py::dyn::quick_num(sum_1),
+                    py::dyn::quick_num(sum_2));
+        }
+    }
+    static constexpr py::Function fn_{"at", snk_file_, 50};
+    SNK_FRAME(Vec*);
+    SNK_ENTER();  SNK_ROOTS(this, (Vec*) scale_1);
     // L51: return self.way.scale(t)
     Vec* scale_1 = this->way->scale(t);  SNK_KEEP(scale_1); SNK_CHECK_GC(51);
     return scale_1;
@@ -123,8 +274,19 @@ SNK_SMALL Vec* Ray::at(std::variant<double, Int, std::monostate> t)
 // L57: def is_point(self):
 SNK_SMALL bool Odd::is_point()
 {
-    SNK_DEF("is_point", 57, bool);  SNK_ROOTS(this);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            const Any x_1 = py::dyn::quick_boxed(this->x);
+            bool is_1 = false;
+            if (!py::dyn::quick_gt(x_1, py::box(Int(1)), is_1))
+                break;
+            return is_1;
+        }
+    }
+    static constexpr py::Function fn_{"is_point", snk_file_, 57};
+    SNK_FRAME(bool);
+    SNK_ENTER();  SNK_ROOTS(this);
     // L58: return self.x > 1
     bool tmp_1 = py::num::gt(this->x, 1);  SNK_CHECK_GC(58);
     return tmp_1;
@@ -161,32 +323,144 @@ Vec* Vec::operator-(std::variant<Point*, Vec*> o)
 
     py::Unrooted unrooted_;
     static constinit const py::dyn::Site site_is_point_1{"is_point"};
-    // L13: if o.is_point():
-    //          raise TypeError("a point from a vector")
-    Any value_1;
-            SNK_ROOTS(this, o, value_1, (Any) tmp_1, (std::variant<double, Int>) tmp_3,
-                    (std::variant<double, Int>) tmp_4);
-    if (o.index() == 0) {
-        value_1 = py::box((*std::get_if<0>(&o))->is_point());  SNK_KEEP(value_1); SNK_GC();
-    } else {
-        Any tmp_1 = py::dyn::callmethod(site_is_point_1, py::box(*std::get_if<1>(&o)), {});
-                SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
-        value_1 = tmp_1;  SNK_KEEP(value_1); SNK_DROP(tmp_1);
+    bool value_1;
+    bool quick_1 = false;
+            SNK_ROOTS(this, o, (Any) value_2, (Any) tmp_1, (Vec*) value_3,
+                    (std::variant<double, Int>) tmp_3, (std::variant<double, Int>) tmp_4);
+    while (!quick_1) {
+        if (o.index() == 0) {
+            Point* const object_7 = *std::get_if<0>(&o);
+            value_1 = true;
+            quick_1 = true;
+            break;
+        }
+        break;
     }
-    bool tmp_2 = py::dyn::truth(value_1);  SNK_DROP(value_1); SNK_CHECK(13);
-    if (tmp_2) {
+            SNK_GC();
+    if (!quick_1) {
+        Any value_2;  SNK_KEEP(value_2);
+        if (o.index() == 0) {
+            value_2 = py::box((*std::get_if<0>(&o))->is_point());  SNK_KEEP(value_2); SNK_GC();
+        } else {
+            Any tmp_1 = py::dyn::callmethod(site_is_point_1, py::box(*std::get_if<1>(&o)), {});
+                    SNK_KEEP(tmp_1); SNK_CHECK_GC(13);
+            value_2 = tmp_1;  SNK_KEEP(value_2); SNK_DROP(tmp_1);
+        }
+        bool tmp_2 = py::dyn::truth(value_2);  SNK_DROP(value_2); SNK_CHECK(13);
+        value_1 = tmp_2;  SNK_CHECK(13);
+    }
+    if (value_1) {
         // L14: raise TypeError("a point from a vector")
         SNK_RAISE(py::exception_with<TypeError>(py::box(str("a point from a vector"))), 14);
     }
-    // L15: return Vec(self.x - o.x, self.y - o.y)
-    std::variant<double, Int> tmp_3 =
-            py::num::sub(this->x, o.index() == 0
-            ? std::variant<double, Int>{std::in_place_index<1>, (*std::get_if<0>(&o))->x}
-            : (*std::get_if<1>(&o))->x);  SNK_KEEP(tmp_3); SNK_CHECK_GC(15);
-    std::variant<double, Int> tmp_4 =
-            py::num::sub(this->y, o.index() == 0 ? (*std::get_if<0>(&o))->y
-            : (*std::get_if<1>(&o))->y);  SNK_KEEP(tmp_4); SNK_DROP(o); SNK_CHECK_GC(15);
-    return py::init(py::make<Vec>(), tmp_3, tmp_4);
+    Vec* value_3 = py::unset<Vec*>();  SNK_KEEP(value_3);
+    bool quick_2 = false;
+    if (!py::shadow::step_due()) {
+        while (!quick_2) {
+            const Any x_4 = py::dyn::quick_boxed(this->x);
+            if (o.index() == 0) {
+                Point* const object_13 = *std::get_if<0>(&o);
+                std::int64_t x_5 = 0;
+                if (!py::quick_int(object_13->x, x_5))
+                    break;
+                double real_13 = 0.0;
+                if (!py::dyn::quick_float(x_4, real_13))
+                    break;
+                double real_14 = 0.0;
+                if (!py::dyn::quick_exact(x_5, real_14))
+                    break;
+                const double real_15 = real_13 - real_14;
+                const Any y_5 = py::dyn::quick_boxed(this->y);
+                Point* const object_14 = *std::get_if<0>(&o);
+                const Any y_6 = py::dyn::quick_boxed(object_14->y);
+                double left_1 = 0.0;
+                double right_1 = 0.0;
+                if (!py::dyn::quick_floats(y_5, y_6, left_1, right_1))
+                    break;
+                const double real_16 = left_1 - right_1;
+                value_3 = py::quick_made<Vec, &Vec::x, &Vec::y>(py::dyn::quick_num(real_15),
+                        py::dyn::quick_num(real_16));
+                quick_2 = true;
+                break;
+            }
+            Vec* const object_15 = *std::get_if<1>(&o);
+            const Any x_6 = py::dyn::quick_boxed(object_15->x);
+            double left_2 = 0.0;
+            double right_2 = 0.0;
+            if (!py::dyn::quick_floats(x_4, x_6, left_2, right_2))
+                break;
+            const double real_17 = left_2 - right_2;
+            const Any y_7 = py::dyn::quick_boxed(this->y);
+            Vec* const object_16 = *std::get_if<1>(&o);
+            const Any y_8 = py::dyn::quick_boxed(object_16->y);
+            double left_3 = 0.0;
+            double right_3 = 0.0;
+            if (!py::dyn::quick_floats(y_7, y_8, left_3, right_3))
+                break;
+            const double real_18 = left_3 - right_3;
+            value_3 = py::quick_made<Vec, &Vec::x, &Vec::y>(py::dyn::quick_num(real_17),
+                    py::dyn::quick_num(real_18));
+            quick_2 = true;
+            break;
+        }
+        while (!quick_2) {
+            const Any x_7 = py::dyn::quick_boxed(this->x);
+            if (o.index() == 0) {
+                Point* const object_17 = *std::get_if<0>(&o);
+                std::int64_t x_8 = 0;
+                if (!py::quick_int(object_17->x, x_8))
+                    break;
+                Any sum_1 = {};
+                if (!py::dyn::quick_sub(x_7, py::box(Int(x_8)), sum_1))
+                    break;
+                if (!py::dyn::quick_number(sum_1))
+                    break;
+                const Any y_9 = py::dyn::quick_boxed(this->y);
+                Point* const object_18 = *std::get_if<0>(&o);
+                const Any y_10 = py::dyn::quick_boxed(object_18->y);
+                Any sum_2 = {};
+                if (!py::dyn::quick_sub(y_9, y_10, sum_2))
+                    break;
+                if (!py::dyn::quick_number(sum_2))
+                    break;
+                value_3 = py::quick_made<Vec, &Vec::x, &Vec::y>(py::dyn::quick_num(sum_1),
+                        py::dyn::quick_num(sum_2));
+                quick_2 = true;
+                break;
+            }
+            Vec* const object_19 = *std::get_if<1>(&o);
+            const Any x_9 = py::dyn::quick_boxed(object_19->x);
+            Any sum_3 = {};
+            if (!py::dyn::quick_sub(x_7, x_9, sum_3))
+                break;
+            if (!py::dyn::quick_number(sum_3))
+                break;
+            const Any y_11 = py::dyn::quick_boxed(this->y);
+            Vec* const object_20 = *std::get_if<1>(&o);
+            const Any y_12 = py::dyn::quick_boxed(object_20->y);
+            Any sum_4 = {};
+            if (!py::dyn::quick_sub(y_11, y_12, sum_4))
+                break;
+            if (!py::dyn::quick_number(sum_4))
+                break;
+            value_3 = py::quick_made<Vec, &Vec::x, &Vec::y>(py::dyn::quick_num(sum_3),
+                    py::dyn::quick_num(sum_4));
+            quick_2 = true;
+            break;
+        }
+    }
+            SNK_KEEP(value_3); SNK_GC();
+    if (!quick_2) {
+        std::variant<double, Int> tmp_3 =
+                py::num::sub(this->x, o.index() == 0
+                ? std::variant<double, Int>{std::in_place_index<1>, (*std::get_if<0>(&o))->x}
+                : (*std::get_if<1>(&o))->x);  SNK_KEEP(tmp_3); SNK_CHECK_GC(15);
+        std::variant<double, Int> tmp_4 =
+                py::num::sub(this->y, o.index() == 0 ? (*std::get_if<0>(&o))->y
+                : (*std::get_if<1>(&o))->y);  SNK_KEEP(tmp_4); SNK_CHECK_GC(15);
+        value_3 = py::init(py::make<Vec>(), tmp_3, tmp_4);  SNK_KEEP(value_3);
+    }
+    return value_3;
 }
 
 // L17: def is_point(self):
@@ -198,8 +472,46 @@ bool Vec::is_point()
 // L20: def scale(self, k):
 Vec* Vec::scale(std::variant<double, Int, std::monostate> k)
 {
-    SNK_DEF("scale", 20, Vec*);  SNK_ROOTS(this, k, (std::variant<double, Int>) tmp_1);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1) && !py::shadow::step_due()) {
+        while (true) {
+            const Any k_2 = py::dyn::quick_boxed(k);
+            const Any x_2 = py::dyn::quick_boxed(this->x);
+            double left_1 = 0.0;
+            double right_1 = 0.0;
+            if (!py::dyn::quick_floats(k_2, x_2, left_1, right_1))
+                break;
+            const double real_6 = left_1 * right_1;
+            const Any y_2 = py::dyn::quick_boxed(this->y);
+            double left_2 = 0.0;
+            double right_2 = 0.0;
+            if (!py::dyn::quick_floats(k_2, y_2, left_2, right_2))
+                break;
+            const double real_7 = left_2 * right_2;
+            return py::quick_made<Vec, &Vec::x, &Vec::y>(py::dyn::quick_num(real_6),
+                    py::dyn::quick_num(real_7));
+        }
+        while (true) {
+            const Any k_3 = py::dyn::quick_boxed(k);
+            const Any x_3 = py::dyn::quick_boxed(this->x);
+            Any sum_1 = {};
+            if (!py::dyn::quick_mul(k_3, x_3, sum_1))
+                break;
+            if (!py::dyn::quick_number(sum_1))
+                break;
+            const Any y_3 = py::dyn::quick_boxed(this->y);
+            Any sum_2 = {};
+            if (!py::dyn::quick_mul(k_3, y_3, sum_2))
+                break;
+            if (!py::dyn::quick_number(sum_2))
+                break;
+            return py::quick_made<Vec, &Vec::x, &Vec::y>(py::dyn::quick_num(sum_1),
+                    py::dyn::quick_num(sum_2));
+        }
+    }
+    static constexpr py::Function fn_{"scale", snk_file_, 20};
+    SNK_FRAME(Vec*);
+    SNK_ENTER();  SNK_ROOTS(this, k, (std::variant<double, Int>) tmp_1);
     // L21: return Vec(k * self.x, k * self.y)
     std::variant<double, Int> tmp_1 = py::num::mul(k, this->x);  SNK_KEEP(tmp_1); SNK_CHECK_GC(21);
     std::variant<double, Int> tmp_2 = py::num::mul(k, this->y);  SNK_CHECK(21);
@@ -231,8 +543,19 @@ Any lambda_closure_3::operator()()
 // L73: def kind(a):
 SNK_SMALL str kind(std::variant<Point*, Vec*> a)
 {
-    SNK_DEF("kind", 73, str);
-
+    // The quick way, which leaves for the body below where a value is not what it takes.
+    if (py::quick_room(1)) {
+        while (true) {
+            if (a.index() == 0) {
+                Point* const object_1 = *std::get_if<0>(&a);
+                return str("point");
+            }
+            break;
+        }
+    }
+    static constexpr py::Function fn_{"kind", snk_file_, 73};
+    SNK_FRAME(str);
+    SNK_ENTER();
     static constinit const py::dyn::Site site_is_point_1{"is_point"};
     // L74: if not a.is_point():
     //          return "vector"
@@ -381,7 +704,7 @@ void snk_h_top()
     dynamic_class_answers::tried(lambda_closure_2{});  SNK_CHECK(99);
     // L100: print([kind(a) for a in (Vec(1, 1), Point(1, 1), Odd(1, 1), Odd(2, 1), Own(1, 1),
     //         Below(3, 3))])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any tmp_1 =
             py::box(py::init(py::make<Vec>(), std::variant<double, Int>{std::in_place_index<1>, 1},
             std::variant<double, Int>{std::in_place_index<1>, 1}));  SNK_KEEP(tmp_1); SNK_GC();

@@ -7,13 +7,16 @@
    type is not, or that an error blames, has its hint back in the next load, as an exception's Any is written (Anys).
 
    `Any` as a hint is left out too, of a program seen whole that is no ordinary one ([any]): what the names hold is then found as for
-   one without a hint, and where no type is, the hint is back. Not in a module that asks for its hints when it runs.
+   one without a hint, and where no type is, the hint is back. Not in a module that asks for its hints when it runs. So is a container of
+   Anys, `list[Any]`, `dict[str, Any]`: a list that is only ever given ints is a list[int], under each of its names.
    SNAKEHEAD_ANY_HINTS=0 is without this. *)
 open Syntax
 module A = Ast
 
 type kind = List | Dict | Set | Tuple | Frozenset | Deque | Anything
-type t = { kind : kind; optional : bool }
+type t = { kind : kind; optional : bool;
+           of_any : bool;  (** written with Any for its items, `list[Any]`: left out with the hints that are Any *)
+           str_keys : bool  (** dict[str, Any] *) }
 
 let kinds = [ ("list", List); ("dict", Dict); ("set", Set); ("tuple", Tuple); ("frozenset", Frozenset); ("deque", Deque) ]
 
@@ -24,11 +27,22 @@ let any_hints = Sys.getenv_opt "SNAKEHEAD_ANY_HINTS" <> Some "0"
    first, whose errors are the program's, and then without them) *)
 let keep_any = ref false
 let any_seen = ref false
+(* Whether the flow of types has found no type for a name (Flow): a container of Anys stays as it is written then *)
+let no_type : (Anys.key -> bool) ref = ref (fun _ -> false)
 
 let rec of_hint (e : A.expr) = match e.desc with
-  | A.Name n when List.mem n !any_names -> Some { kind = Anything; optional = true }
-  | A.Name n -> Option.map (fun kind -> { kind; optional = false }) (List.assoc_opt n kinds)
-  | A.Attribute ({ desc = A.Name "collections"; _ }, "deque") -> Some { kind = Deque; optional = false }
+  | A.Name n when List.mem n !any_names -> Some { kind = Anything; optional = true; of_any = false; str_keys = false }
+  | A.Name n -> Option.map (fun kind -> { kind; optional = false; of_any = false; str_keys = false }) (List.assoc_opt n kinds)
+  | A.Attribute ({ desc = A.Name "collections"; _ }, "deque") -> Some { kind = Deque; optional = false; of_any = false; str_keys = false }
+  | A.Subscript ({ desc = A.Name n; _ }, args) when !any_names <> [] && List.mem_assoc n kinds ->
+    let any (e : A.expr) = match e.desc with A.Name n -> List.mem n !any_names | _ -> false in
+    let made str_keys = Some { kind = List.assoc n kinds; optional = false; of_any = true; str_keys } in
+    (match n, args.desc with
+     | "dict", A.Tuple [ { desc = A.Name "str"; _ }; v ] when any v -> made true
+     | "dict", A.Tuple [ k; v ] when any k && any v -> made false
+     | "tuple", A.Tuple [ v; { desc = A.Constant A.Ellipsis; _ } ] when any v -> made false
+     | ("list" | "set" | "frozenset" | "deque"), _ when any args -> made false
+     | _ -> None)
   | A.BinOp (a, A.BitOr, { desc = A.Constant A.None_; _ }) | A.BinOp ({ desc = A.Constant A.None_; _ }, A.BitOr, a)
   | A.Subscript ({ desc = A.Name "Optional"; _ }, a) -> Option.map (fun b -> { b with optional = true }) (of_hint a)
   | _ -> None
@@ -40,10 +54,12 @@ let of_kind kind (t : Hir.ty) = match kind, t with
   | _ -> false
 
 (* Whether a type that was inferred is one that the hint names *)
-let met b (t : Hir.ty) = match t with
-  | TOptional t -> b.optional && of_kind b.kind t
+let met b (t : Hir.ty) =
+  let own t = of_kind b.kind t && (not b.str_keys || (match t with Hir.TDict (TStr, _) -> true | _ -> false)) in
+  match t with
+  | TOptional t -> b.optional && own t
   | TNone -> b.optional
-  | t -> of_kind b.kind t
+  | t -> own t
 
 (* The hints left out, by the name that had them *)
 let left_out : (Anys.key, t) Hashtbl.t = Hashtbl.create 16
@@ -68,6 +84,7 @@ let rec falls (body : A.stmt list) =
       | A.Return _ | A.Raise _ -> false
       | A.If (_, a, b) -> falls a || falls b
       | A.While ({ desc = A.Constant (A.Bool true); _ }, b, _) -> Ast_walk.breaks b
+      | A.While ({ desc = A.Constant (A.Int n); _ }, b, _) when int_of_string_opt n <> Some 0 -> Ast_walk.breaks b
       | A.Try (b, hs, o, f) -> falls f && (falls (b @ o) || List.exists (fun (h : A.handler) -> falls h.hbody) hs)
       | _ -> true)
 
@@ -93,11 +110,13 @@ let module_ ?(any = false) path (m : A.module_) : A.module_ =
   let class_var (e : A.expr) = match e.desc with
     | A.Subscript ({ desc = A.Name "ClassVar"; _ }, a) -> of_hint a <> None
     | _ -> false in
-  let leaves key b = if Anys.is path key then false else (Hashtbl.replace left_out key b; true) in
+  let leaves key b = if Anys.is path key || (b.of_any && !no_type key) then false else (Hashtbl.replace left_out key b; true) in
   (* what is surely of the kind: a display, a call of the class, a parameter with such a hint *)
   let sure params b (v : A.expr) =
     match b.kind, v.desc with
     | Anything, _ -> true
+    (* (the program has passed as it is written, and a hint does nothing when it runs) *)
+    | _ when b.of_any -> true
     | _, A.Constant A.None_ -> b.optional
     | List, (A.List _ | A.ListComp _) | Dict, (A.Dict _ | A.DictComp _) | Set, (A.Set _ | A.SetComp _) | Tuple, A.Tuple _ -> true
     | _, A.Call (f, _, _) -> (match of_hint f with Some f -> f.kind = b.kind | None -> false)

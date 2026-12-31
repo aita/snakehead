@@ -738,7 +738,7 @@ std::pair<bytes, bytes> _samples(Iterator<bytes>* samples, str empty)
     static constinit const py::dyn::Site site_join_3{"join"};
     Any each = py::dyn::unbound();
     Any chunks = py::dyn::unbound();
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     bytes sample;
     // L291: [sample for sample in samples]
     Iterator<bytes>* generator_1 = samples;
@@ -764,7 +764,7 @@ std::pair<bytes, bytes> _samples(Iterator<bytes>* samples, str empty)
     bytes tmp_2 = py::dyn::to_bytes(chunks);  SNK_KEEP(tmp_2); SNK_CHECK(295);
     Any tmp_3 = py::dyn::method_there(site_join_2, py::box(py::bytes_literal<"">()));
             SNK_KEEP(tmp_3); SNK_CHECK(295);
-    list<Any> comp_2;  SNK_KEEP(comp_2);
+    list<Any> comp_2 = list<Any>::to_fill();  SNK_KEEP(comp_2);
     Any sample_2;  SNK_KEEP(sample_2);
     py::dyn::Loop loop_1 = py::dyn::loop(each);  SNK_KEEP(loop_1); SNK_CHECK(295);
     while (loop_1.next(sample_2)) {  SNK_KEEP(sample_2);

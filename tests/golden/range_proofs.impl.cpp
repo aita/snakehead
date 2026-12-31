@@ -280,7 +280,7 @@ Int doubled_then_summed(list<Int> xs)
     SNK_DEF("doubled_then_summed", 68, Int);
 
     std::int64_t n = py::len(xs).value();
-    list<Int> comp;
+    list<Int> comp = list<Int>::with_room(py::room_of(xs));
     for (Int x : xs) {  SNK_GC_WITH(xs, comp, x); SNK_POLL(71);
         comp.append(x * 2);
     }
@@ -320,14 +320,14 @@ Int prefix_pairs(list<Int> xs)
             // L81: for j in range(i):
             //          if xs[j] < xs[i]:
             //              count += 1
-            Int j_from_1 = Int(0);
-            Int j_to_1 = i_big_1;
+            Int j_from_2 = Int(0);
+            Int j_to_2 = i_big_1;
             std::int64_t j_a_1 = 0;
             std::int64_t j_b_1 = 0;
             bool j_cut_1 = false;
-            py::range_bounds(j_from_1, j_to_1, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
+            py::range_bounds(j_from_2, j_to_2, 1, j_a_1, j_b_1, nullptr, &j_cut_1);
             {
-                py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_1, j_to_1, 1);
+                py::RangeLoop<true> j_range_1 = py::RangeLoop<true>(j_from_2, j_to_2, 1);
                 Int j_big_1;
                 for (; j_range_1.next(j_big_1); ) {
                             SNK_GC_WITH(xs, count, i_range_1, i_big_1, j_range_1, j_big_1);

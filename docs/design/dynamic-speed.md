@@ -147,6 +147,19 @@ Else the first of these that adds any (`Anys.widen`):
 5. in the functions around it: those it names, that name it or are of its class, then those around them;
 6. in the program.
 
+**The standard modules with a form of dynamic code's** (`stdlib/_dyn_re.py` and the like: `Syntax.Twins`). With every name an
+`Any`, a module has that form of all of them. In a module with exceptions a call of a function (`heapq.heappush`) is typed
+code's where the types of all it is given are known (`Check.with_typed_functions`). `collections` and `re` have objects that go
+from place to place, so theirs is one choice for the program: typed code's, as in an ordinary module, until something wants the other:
+
+- an error of a statement that names a function or class of the module, or whose text names such a class (`Anys.std_error`);
+- a statement that passes and gives one of them an `Any`, which typed code would convert, or makes an `Any` of its object or of
+  a list that it gives (`Std_uses`, over the checked program).
+
+The names that such a load made `Any`s are forgotten, as they may be for want of the other form, and the next load has it: one
+load more for a program that needs it. A log read by `re` into a `Counter`, in a program with one function that gives an int
+or a str: 23 ms before, 14 ms now, where `collections` is dynamic code's and `re` typed code's.
+
 A typed tuple made into an Any is a new object each time, which only `x is y` of two values that may be tuples or `id(x)` can
 tell. A program that asks neither (`Types.note_identity`) lets a tuple of plain values go into one; where the first
 such question is met after that, the program is loaded again with every tuple held as one object.
@@ -344,10 +357,14 @@ A slot of a set's table is 24 bytes, so that a new set's 8 slots are an object o
 elements that share a hash are small ints or the same str, a search, `<=`, `-` and `&` ask none of the program's code. The
 order of the elements is CPython's.
 
-### `list(range(...))`
+### `list(range(...))`, `[None for _ in range(n)]`
 
 One call, `snakehead::range_list`, or `snakehead::dyn::range_list`, which raises first what CPython raises for more than a list
 can hold. The analyses, and the VM, have it as the loop it is.
+
+So is a constant, `[None for _ in range(n)]`: `list<T>::same(n, x)`, one allocation, in code with type hints and without. It raises nothing, as the loop does.
+are-we-fast-yet's Storage with type hints, which makes its lists so, took 62.0 ms and takes 38.0; PyPy 7.3.23 54.4 (2026-12-30).
+Tests: `tests/cases/dynamic_same_items.py`.
 
 ### A test of the class where the compiler knows the few
 

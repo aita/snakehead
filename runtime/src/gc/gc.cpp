@@ -707,20 +707,28 @@ constexpr std::uint64_t spare_floor = std::uint64_t{1} << 20;
 /* What counts as live when less is, for a mark's due and its room. */
 constexpr std::uint64_t mark_floor = std::uint64_t{1} << 20;
 
-/* A mark is due once this many times what is live was allocated: 2, or what SNAKEHEAD_GC_PACE says (0.25 to 16; 1 is the
+/* A mark is due once this many times what is live was allocated (more in a small heap: below): 2, or what SNAKEHEAD_GC_PACE says (0.25 to 16; 1 is the
  * pace of 0.3, with less memory and more marks). */
-double pace() noexcept
+struct Pace {
+    double times = 2.0;
+    bool given = false;   /* by the environment */
+};
+const Pace &pace() noexcept
 {
-    static const double times = [] {
+    static const Pace p = [] {
         const char *text = std::getenv("SNAKEHEAD_GC_PACE");
         if (text == nullptr || *text == '\0')
-            return 2.0;
+            return Pace{};
         char *end = nullptr;
         const double given = std::strtod(text, &end);
-        return *end == '\0' && given >= 0.25 && given <= 16.0 ? given : 2.0;
+        return *end == '\0' && given >= 0.25 && given <= 16.0 ? Pace{given, true} : Pace{};
     }();
-    return times;
+    return p;
 }
+/* While little is live a mark waits longer, for this many times it, but for no more than small_heap_wait bytes: the marks of
+ * a small heap are what a program that allocates much spends its time on, and the memory this costs has a bound. */
+constexpr double small_heap_pace = 8.0;
+constexpr double small_heap_wait = 64.0 * (1 << 20);
 
 /* A spare of `bytes` bytes, zeroed (null: none). */
 void *take_spare(Records &r, std::size_t bytes) noexcept
@@ -971,7 +979,7 @@ Records &make_records(Heap &h) noexcept
 {
     h.records = new Records;
     /* (above what is there when a mark starts, at any pace) */
-    h.records->settings.heap_limit = std::max(h.records->settings.heap_limit, pace() + 2.0);
+    h.records->settings.heap_limit = std::max(h.records->settings.heap_limit, pace().times + 2.0);
     h.state.id = take_id();
     open_owner(h);
     return *h.records;
@@ -1156,27 +1164,30 @@ struct Taken {
 };
 Taken taken_at(Heap &h, std::uintptr_t a) noexcept
 {
-    if ((detail::entry_of(reinterpret_cast<const void *>(a)) & id_mask) != h.state.id || h.state.id < detail::first_heap_id)
+    const std::uint16_t entry = detail::entry_of(reinterpret_cast<const void *>(a));
+    if ((entry & id_mask) != h.state.id || h.state.id < detail::first_heap_id)
         return {};
+    /* a page of small cells, which has a header: no large object is in it, so the map of them is not asked */
+    const std::uintptr_t base = a & ~(page_size - 1);
+    const auto *pg = reinterpret_cast<const PageHeader *>(base);
+    if ((entry & detail::cont_bit) == 0 && pg->kind == detail::PageKind::small) [[likely]] {
+        if (a < base + page_header)
+            return {};
+        const std::size_t i = detail::cell_index(pg, a - base - page_header);
+        if (i >= pg->cells || (pg->alloc[i >> 6] >> (i & 63) & 1) == 0)
+            return {};
+        const std::uintptr_t cell = base + page_header + i * pg->cell;
+        const bool shifted = (pg->shifted[i >> 6] >> (i & 63) & 1) != 0;
+        return {reinterpret_cast<Object *>(cell + (shifted ? header_after_vtable : 0)), cell + pg->cell};
+    }
+    /* else a large object's, or none's: a freed run's page waits as a spare or a stale one and is this heap's still */
     const Records &r = *h.records;
-    /* a large object first: only a run's first page has a header */
     if (auto it = r.larges.upper_bound(a); it != r.larges.begin()) {
         --it;
         if (a - it->first < it->second.size)
             return {reinterpret_cast<Object *>(it->first + it->second.offset), it->first + it->second.size};
-        if (it->second.size > medium_max && a - it->first < (it->second.size + page_size) / page_size * page_size)
-            return {};  /* (past its end, in its last page) */
     }
-    const std::uintptr_t base = a & ~(page_size - 1);
-    if (a < base + page_header)
-        return {};
-    const auto *pg = reinterpret_cast<const PageHeader *>(base);
-    const std::size_t i = detail::cell_index(pg, a - base - page_header);
-    if (pg->kind != detail::PageKind::small || i >= pg->cells || (pg->alloc[i >> 6] >> (i & 63) & 1) == 0)
-        return {};
-    const std::uintptr_t cell = base + page_header + i * pg->cell;
-    const bool shifted = (pg->shifted[i >> 6] >> (i & 63) & 1) != 0;
-    return {reinterpret_cast<Object *>(cell + (shifted ? header_after_vtable : 0)), cell + pg->cell};
+    return {};
 }
 
 }  // namespace
@@ -1195,8 +1206,9 @@ const Object *object_of(std::uintptr_t word) noexcept
     const std::uintptr_t a = (word & 3) == 1 ? word - 1 : word;
     if ((a & 7) != 0)
         return nullptr;
-    const Object *const o = taken_at(*detail::current, a).object;
-    return o != nullptr && is_object(reinterpret_cast<const void *>(a)) ? o : nullptr;
+    const auto o = reinterpret_cast<std::uintptr_t>(taken_at(*detail::current, a).object);
+    /* (as is_object) */
+    return o != 0 && (o == a || o - header_after_vtable == a) ? reinterpret_cast<const Object *>(o) : nullptr;
 }
 
 void mark_range(Tracer &t, const void *lo, const void *hi, const Type *block) noexcept
@@ -1720,13 +1732,18 @@ bool is_marked(Records &, const Object *o) noexcept
     return bits != nullptr && test_bit(bits->shared, c);
 }
 
-/* How much is allocated before a mark: pace() times what is live, and at least as many MiB in the program's own heap.
+/* How much is allocated before a mark: pace() times what is live, and at least as many MiB in the program's own heap;
+ * more while little is live there (small_heap_pace), unless the environment gave the pace.
  * A thread's or a job's waits for no more than 1 MiB of a small one: there may be many of them. */
 std::uint64_t mark_after(const Heap &h, const Records &r) noexcept
 {
-    const double times = pace();
-    const double least = &h == &detail::the_default_heap.heap || times < 1.0 ? times : 1.0;
-    return static_cast<std::uint64_t>(std::max(times * static_cast<double>(r.totals.live_bytes), least * static_cast<double>(mark_floor)));
+    const bool own = &h == &detail::the_default_heap.heap;
+    const Pace &p = pace();
+    const auto live = static_cast<double>(r.totals.live_bytes);
+    double wait = std::max(p.times * live, (own || p.times < 1.0 ? p.times : 1.0) * static_cast<double>(mark_floor));
+    if (own && !p.given)
+        wait = std::max(wait, std::min(small_heap_pace * live, small_heap_wait));
+    return static_cast<std::uint64_t>(wait);
 }
 
 void start_mark(Heap &h, Records &r) noexcept

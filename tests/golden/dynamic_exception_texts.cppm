@@ -344,11 +344,11 @@ template <> inline void show<Exception*>(Exception* e)
     static constinit const py::dyn::Site site_args_1{"args"};
     // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
     str value_1;
-            SNK_ROOTS(e, value_1, (str) tmp_1, (str) print_arg2, (str) value_2, (str) value_3,
-                    (str) _str_1, (str) tmp_2, (str) print_arg4, (str) value_4, (str) value_5,
+            SNK_ROOTS(e, value_1, (str) tmp_1, (str) print_arg2, (str) value_3, (str) value_4,
+                    (str) _str_1, (str) tmp_2, (str) print_arg4, (str) value_6, (str) value_7,
                     (str) _str_2, (str) tmp_3, (str) print_arg6, (Any) print_arg8,
-                    (str) print_arg10, (Any) print_arg11, (str) value_6, (str) value_7, (str) tmp_4,
-                    (str) print_text0);
+                    (str) print_arg10, (Any) print_arg11, (str) value_9, (str) value_10,
+                    (str) tmp_4, (str) print_text0);
     if (py::is<R>(e)) {
         SNK_REQUIRE((py::narrowed_ok<R, Exception>(e, nullptr)), 5);
         value_1 = py::narrowed_cast<R, Exception>(e)->repr_();  SNK_KEEP(value_1);
@@ -357,47 +357,24 @@ template <> inline void show<Exception*>(Exception* e)
         value_1 = tmp_1;  SNK_KEEP(value_1); SNK_DROP(tmp_1);
     }
     str print_arg2 = value_1;  SNK_KEEP(print_arg2); SNK_DROP(value_1);
-    str value_2;  SNK_KEEP(value_2);
+    str value_3;  SNK_KEEP(value_3);
     if (py::is<Mine>(e)) {
         SNK_REQUIRE((py::narrowed_ok<Mine, Exception>(e, nullptr)), 5);
-        value_2 = py::narrowed_cast<Mine, Exception>(e)->str_();  SNK_KEEP(value_2);
+        value_3 = py::narrowed_cast<Mine, Exception>(e)->str_();  SNK_KEEP(value_3);
     } else {
-        str value_3;  SNK_KEEP(value_3);
+        str value_4;  SNK_KEEP(value_4);
         if (py::is<MyOs2>(e)) {
             SNK_REQUIRE((py::narrowed_ok<MyOs2, Exception>(e, nullptr)), 5);
             str _str_1 = py::narrowed_cast<MyOs2, Exception>(e)->str_();
                     SNK_KEEP(_str_1); SNK_CHECK_GC(5);
-            value_3 = _str_1;  SNK_KEEP(value_3); SNK_DROP(_str_1);
+            value_4 = _str_1;  SNK_KEEP(value_4); SNK_DROP(_str_1);
         } else {
             str tmp_2 = py::exception_own_str(e);  SNK_KEEP(tmp_2); SNK_CHECK_GC(5);
-            value_3 = tmp_2;  SNK_KEEP(value_3); SNK_DROP(tmp_2);
+            value_4 = tmp_2;  SNK_KEEP(value_4); SNK_DROP(tmp_2);
         }
-        value_2 = value_3;  SNK_KEEP(value_2); SNK_DROP(value_3);
+        value_3 = value_4;  SNK_KEEP(value_3); SNK_DROP(value_4);
     }
-    str print_arg4 = value_2;  SNK_KEEP(print_arg4); SNK_DROP(value_2);
-    str value_4;  SNK_KEEP(value_4);
-    if (py::is<Mine>(e)) {
-        SNK_REQUIRE((py::narrowed_ok<Mine, Exception>(e, nullptr)), 5);
-        value_4 = py::narrowed_cast<Mine, Exception>(e)->str_();  SNK_KEEP(value_4);
-    } else {
-        str value_5;  SNK_KEEP(value_5);
-        if (py::is<MyOs2>(e)) {
-            SNK_REQUIRE((py::narrowed_ok<MyOs2, Exception>(e, nullptr)), 5);
-            str _str_2 = py::narrowed_cast<MyOs2, Exception>(e)->str_();
-                    SNK_KEEP(_str_2); SNK_CHECK_GC(5);
-            value_5 = _str_2;  SNK_KEEP(value_5); SNK_DROP(_str_2);
-        } else {
-            str tmp_3 = py::exception_own_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(5);
-            value_5 = tmp_3;  SNK_KEEP(value_5); SNK_DROP(tmp_3);
-        }
-        value_4 = value_5;  SNK_KEEP(value_4); SNK_DROP(value_5);
-    }
-    str print_arg6 = py::format(value_4);  SNK_KEEP(print_arg6); SNK_DROP(value_4); SNK_GC();
-    Any print_arg8 = py::box(list<Any>{py::box(e)});  SNK_KEEP(print_arg8); SNK_GC();
-    str print_arg10 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg10); SNK_GC();
-    Any print_arg11 = py::dyn::getattr(site_args_1, py::box(e));
-            SNK_KEEP(print_arg11); SNK_CHECK_GC(5);
-    // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+    str print_arg4 = value_3;  SNK_KEEP(print_arg4); SNK_DROP(value_3);
     str value_6;  SNK_KEEP(value_6);
     if (py::is<Mine>(e)) {
         SNK_REQUIRE((py::narrowed_ok<Mine, Exception>(e, nullptr)), 5);
@@ -406,16 +383,39 @@ template <> inline void show<Exception*>(Exception* e)
         str value_7;  SNK_KEEP(value_7);
         if (py::is<MyOs2>(e)) {
             SNK_REQUIRE((py::narrowed_ok<MyOs2, Exception>(e, nullptr)), 5);
-            str _str_3 = py::narrowed_cast<MyOs2, Exception>(e)->str_();  SNK_CHECK(5);
-            value_7 = _str_3;  SNK_KEEP(value_7);
+            str _str_2 = py::narrowed_cast<MyOs2, Exception>(e)->str_();
+                    SNK_KEEP(_str_2); SNK_CHECK_GC(5);
+            value_7 = _str_2;  SNK_KEEP(value_7); SNK_DROP(_str_2);
         } else {
-            str tmp_4 = py::exception_own_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(5);
-            value_7 = tmp_4;  SNK_KEEP(value_7); SNK_DROP(tmp_4);
+            str tmp_3 = py::exception_own_str(e);  SNK_KEEP(tmp_3); SNK_CHECK_GC(5);
+            value_7 = tmp_3;  SNK_KEEP(value_7); SNK_DROP(tmp_3);
         }
         value_6 = value_7;  SNK_KEEP(value_6); SNK_DROP(value_7);
     }
+    str print_arg6 = py::format(value_6);  SNK_KEEP(print_arg6); SNK_DROP(value_6); SNK_GC();
+    Any print_arg8 = py::box(list<Any>{py::box(e)});  SNK_KEEP(print_arg8); SNK_GC();
+    str print_arg10 = py::type_attr_name(py::type_of(e));  SNK_KEEP(print_arg10); SNK_GC();
+    Any print_arg11 = py::dyn::getattr(site_args_1, py::box(e));
+            SNK_KEEP(print_arg11); SNK_CHECK_GC(5);
+    // L5: print(e, "|", repr(e), "|", str(e), "|", f"{e}", "|", [e], "|", type(e).__name__, e.args)
+    str value_9;  SNK_KEEP(value_9);
+    if (py::is<Mine>(e)) {
+        SNK_REQUIRE((py::narrowed_ok<Mine, Exception>(e, nullptr)), 5);
+        value_9 = py::narrowed_cast<Mine, Exception>(e)->str_();  SNK_KEEP(value_9);
+    } else {
+        str value_10;  SNK_KEEP(value_10);
+        if (py::is<MyOs2>(e)) {
+            SNK_REQUIRE((py::narrowed_ok<MyOs2, Exception>(e, nullptr)), 5);
+            str _str_3 = py::narrowed_cast<MyOs2, Exception>(e)->str_();  SNK_CHECK(5);
+            value_10 = _str_3;  SNK_KEEP(value_10);
+        } else {
+            str tmp_4 = py::exception_own_str(e);  SNK_KEEP(tmp_4); SNK_CHECK_GC(5);
+            value_10 = tmp_4;  SNK_KEEP(value_10); SNK_DROP(tmp_4);
+        }
+        value_9 = value_10;  SNK_KEEP(value_9); SNK_DROP(value_10);
+    }
             SNK_DROP(e);
-    str print_text0 = value_6;  SNK_KEEP(print_text0); SNK_DROP(value_6);
+    str print_text0 = value_9;  SNK_KEEP(print_text0); SNK_DROP(value_9);
     py::print_in_turn(print_text0, "|", print_arg2, "|", print_arg4, "|", print_arg6, "|",
             print_arg8, "|", print_arg10, print_arg11);
             SNK_DROP(print_arg10, print_arg11, print_arg2, print_arg4, print_arg6, print_arg8);

@@ -13,4 +13,4 @@ def late(x: Any) -> Any: noalloc; escapes x
 def bare(_dyn_a: tuple[Any, ...]) -> Any: may raise RecursionError; noalloc; escapes _dyn_a
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError; may allocate
-cpp-interface bc1a1f43a66c68ce6b8986691d484405
+cpp-interface 7685e60660da89eeb9dcbeca6b81ce87

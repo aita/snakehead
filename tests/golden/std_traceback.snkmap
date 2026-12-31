@@ -181,55 +181,55 @@ l 186 187
 192 78 tb = e.__traceback__
 193 79 frames = traceback.extract_tb(tb)
 198 80 print([f.name for f in frames], [f.lineno for f in frames], [f.line for f in frames])
-212 81 print(no_paths(traceback.format_tb(tb)))
-217 82 print(no_paths(traceback.format_tb(tb, limit=1)))
-222 83 print(no_paths(traceback.format_tb(tb, limit=-1)))
-227 84 print(repr(frames[-1]).replace(frames[-1].filename, "..."))
-234 85 last = frames[-1]
-237 86 print(last == traceback.FrameSummary(last.filename, last.lineno, "lookup", line="other"))
-244 87 print(last != traceback.FrameSummary(last.filename, last.lineno, "through"), last.line)
-l 188 250
-251 88 try:
-252 89 reraise()
-l 252 253
-255 91 print("bare raise", lines(e.__traceback__))
-258 92 try:
-259 93 raise_again(e)
-l 259 260
-262 95 print("raise e", lines(again.__traceback__))
-266 96 print(no_paths(traceback.format_exception(again)))
-l 261 271
-l 254 272
-273 97 with Watch():
-276 98 through({}, "z")
-l 275 277
-279 97 with Watch():
-280 99 try:
-282 100 raise Tagged(7)
-l 281 285
-286 102 t.add_note("first\nsecond")
-288 103 print(no_paths(traceback.format_exception(t)))
-292 104 print(t.with_traceback(None).__traceback__ is None)
-293 105 t.__traceback__ = None
-295 106 print(lines(t.__traceback__))
-299 107 print(no_paths(traceback.format_exception(t)))
-l 286 303
-305 108 print(repr(traceback.format_exc()))
-309 109 print(traceback.format_exception(None))
-312 110 made = traceback.FrameSummary("f.py", 3, "g")
-317 111 print(repr(made.line), repr(traceback.FrameSummary("f.py", None, "g").line))
-325 112 print(repr(traceback.FrameSummary("f.py", 3, "g", line="  x = 1\n  y = 2").line))
-332 113 print(traceback.format_list([made, traceback.FrameSummary("g.py", 7, "h")]))
-341 114 print(traceback.format_list([]))
-345 115 print(traceback.format_exception_only(ValueError("plain")))
-351 116 print(traceback.format_exception_only(None))
-354 117 try:
-356 118 raise Tagged(9)
-l 355 359
-360 120 tagged.add_note("one\n\ntwo")
-362 121 print(traceback.format_exception_only(tagged))
-l 360 365
-f 158 366 69 main
-369 6 import traceback
-390 69 def main() -> None:
-395 125 main()
+214 81 print(no_paths(traceback.format_tb(tb)))
+219 82 print(no_paths(traceback.format_tb(tb, limit=1)))
+224 83 print(no_paths(traceback.format_tb(tb, limit=-1)))
+229 84 print(repr(frames[-1]).replace(frames[-1].filename, "..."))
+236 85 last = frames[-1]
+239 86 print(last == traceback.FrameSummary(last.filename, last.lineno, "lookup", line="other"))
+246 87 print(last != traceback.FrameSummary(last.filename, last.lineno, "through"), last.line)
+l 188 252
+253 88 try:
+254 89 reraise()
+l 254 255
+257 91 print("bare raise", lines(e.__traceback__))
+260 92 try:
+261 93 raise_again(e)
+l 261 262
+264 95 print("raise e", lines(again.__traceback__))
+268 96 print(no_paths(traceback.format_exception(again)))
+l 263 273
+l 256 274
+275 97 with Watch():
+278 98 through({}, "z")
+l 277 279
+281 97 with Watch():
+282 99 try:
+284 100 raise Tagged(7)
+l 283 287
+288 102 t.add_note("first\nsecond")
+290 103 print(no_paths(traceback.format_exception(t)))
+294 104 print(t.with_traceback(None).__traceback__ is None)
+295 105 t.__traceback__ = None
+297 106 print(lines(t.__traceback__))
+301 107 print(no_paths(traceback.format_exception(t)))
+l 288 305
+307 108 print(repr(traceback.format_exc()))
+311 109 print(traceback.format_exception(None))
+314 110 made = traceback.FrameSummary("f.py", 3, "g")
+319 111 print(repr(made.line), repr(traceback.FrameSummary("f.py", None, "g").line))
+327 112 print(repr(traceback.FrameSummary("f.py", 3, "g", line="  x = 1\n  y = 2").line))
+334 113 print(traceback.format_list([made, traceback.FrameSummary("g.py", 7, "h")]))
+343 114 print(traceback.format_list([]))
+347 115 print(traceback.format_exception_only(ValueError("plain")))
+353 116 print(traceback.format_exception_only(None))
+356 117 try:
+358 118 raise Tagged(9)
+l 357 361
+362 120 tagged.add_note("one\n\ntwo")
+364 121 print(traceback.format_exception_only(tagged))
+l 362 367
+f 158 368 69 main
+371 6 import traceback
+392 69 def main() -> None:
+397 125 main()

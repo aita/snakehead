@@ -73,14 +73,17 @@ Int Itself::spend()
 }
 
 // L97: def show(self):
-SNK_SMALL Any Given::show()
+SNK_SMALL std::variant<Int, str> Given::show()
 {
-    SNK_DEF("show", 97, Any);
+    SNK_DEF("show", 97, std::variant<Int, str>);
 
-    static constinit const py::dyn::Site site_mark_1{"mark"};  SNK_ROOTS(this, (Any) tmp_1);
+    static constinit const py::dyn::Site site_mark_1{"mark"};
+            SNK_ROOTS(this, (Any) tmp_1, (std::variant<Int, str>) tmp_2);
     // L98: return self.mark
     Any tmp_1 = py::dyn::getattr(site_mark_1, py::box(this));  SNK_KEEP(tmp_1); SNK_CHECK_GC(98);
-    return tmp_1;
+    std::variant<Int, str> tmp_2 = py::dyn::to_union<std::variant<Int, str>>(tmp_1, "int | str");
+            SNK_KEEP(tmp_2); SNK_DROP(tmp_1); SNK_CHECK_GC(98);
+    return tmp_2;
 }
 
 // L13: def __init__(self, seed):
@@ -174,7 +177,7 @@ void snk_h_top()
                     (std::variant<double, Int>) twice_3, (Int) get_1, (Int) get_2, (Int) get_3,
                     (Counted*) counted_1, (Int) count_1, (Counted*) counted_2, (Int) count_2,
                     (Int) count_3, (Int) spend_1, (Int) spend_2, (Int) tmp_9, (Int) spend_3,
-                    (Any) held103, (Any) held103_2);
+                    (std::variant<Int, str>) show_1, (std::variant<Int, str>) show_2);
     py::stack<Counted> counted_obj;  SNK_KEEP(counted_obj);
     dynamic_class_constants::snk_u_Zudyncls_DrawZd_BITS =
             py::stored_global<Any>(py::dyn::unbound());
@@ -229,7 +232,7 @@ void snk_h_top()
     Draw* draw_1 = py::init(py::make<Draw>(), 3);  SNK_KEEP(draw_1); SNK_CHECK(30);
     dynamic_class_constants::d = py::stored_global<Draw*>(draw_1);  SNK_CHECK(30);
     // L31: print([round(d.step(), 9) for _ in range(4)], d.text(), type(d.k).__name__)
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     for (std::int64_t ZuZu31_6 = 0; ZuZu31_6 < 4; ) {  SNK_GC_POLL(31);
         const std::int64_t ZuZu31_6_end_1 = py::range_block_end(ZuZu31_6, 4, 1);
         for (; ZuZu31_6 < ZuZu31_6_end_1; ZuZu31_6++) {  SNK_GC();
@@ -310,9 +313,12 @@ void snk_h_top()
             SNK_DROP(text_1, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6, twice_1);
             SNK_DROP(twice_2, twice_3); SNK_CHECK_GC(102);
     // L103: print(g.show(), Given().show())
-    Any held103 = dynamic_class_constants::g->show();  SNK_KEEP(held103); SNK_CHECK(103);
-    Any held103_2 = py::make<Given>()->show();  SNK_KEEP(held103_2); SNK_CHECK(103);
-    py::print_in_turn(held103, held103_2);  SNK_DROP(held103_2, held103); SNK_CHECK_GC(103);
+    std::variant<Int, str> show_1 = dynamic_class_constants::g->show();
+            SNK_KEEP(show_1); SNK_CHECK(103);
+    std::variant<Int, str> show_2 = py::make<Given>()->show();  SNK_KEEP(show_2); SNK_CHECK(103);
+    py::print(dynamic_class_constants::union_text_(show_1),
+            dynamic_class_constants::union_text_(show_2));
+            SNK_DROP(show_1, show_2); SNK_CHECK_GC(103);
 }
 
 // The module's initialisation (dynamic_class_constants.py's top): it runs once, at the first import
@@ -569,8 +575,8 @@ static const bool snk_dyn_Itself_registered_ = py::dyn::register_class(&snk_dyn_
 // the names of class Given for dynamic code (snakehead::dyn::ClassTable)
 static const py::dyn::Method snk_dyn_Given_methods_[] = {
     {"show", nullptr, 0,
-        [](Object* o, [[maybe_unused]] const Any* a) -> Any { return static_cast<Given*>(o)->show();
-        }},
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         return py::dyn::boxed(static_cast<Given*>(o)->show()); }},
 };
 static const py::dyn::Field snk_dyn_Given_attrs_[] = {
     {"mark", [](Object* ) -> Any { return dynamic_class_constants::snk_u_Zudyncls_GivenZd_mark; },

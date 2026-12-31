@@ -557,13 +557,17 @@ let prune_cache root =
            total) 0 (List.sort (fun (a, _, _) (b, _, _) -> compare b a) entries))
      with Sys_error _ | Unix.Unix_error _ -> ())
 
+(* Whether a build's objects are made for one program's profile (--pgo), which no other build can use: they stay out
+   of the shared cache *)
+let own_profile (t : Toolchain.t) = match t.pgo with Profile _ -> true | No_profile | Counting -> false
+
 (* The objects of standard modules in the shared cache: <root>/std/<module>-<key>/, each with the
    C++ it was made from, which it was compiled from there (so that its debug information names files
    that stay, not one program's build directory, and it is the same for every program). The C++
    of most standard modules is the same in every program; the key holds all of it, and what every object
    is keyed by. The header form. *)
-let std_cache_root ~modules =
-  if modules then None else Option.map (fun root -> Filename.concat root "std") (cache_root ())
+let std_cache_root (t : Toolchain.t) ~modules =
+  if modules || own_profile t then None else Option.map (fun root -> Filename.concat root "std") (cache_root ())
 
 let digest_file f =
   if Sys.file_exists f && not (Sys.is_directory f) then Digest.to_hex (Digest.file f) else "-"
@@ -575,6 +579,7 @@ let norm_path p = String.lowercase_ascii (String.map (fun c -> if c = '\\' then 
 let runtime_cache_dir (t : Toolchain.t) ~runtime ~newest ~modules ~vm =
   match (t.kind, cache_root ()) with
   | Msvc _, _ when modules -> None
+  | _ when own_profile t -> None
   | _, None -> None
   | _, Some root ->
     let identity = String.concat "\n"
@@ -690,6 +695,11 @@ let runtime_jobs ?(modules = true) ?vm ?runtime_time ?pch (t : Toolchain.t) ~run
         | _ -> []) in
   let all_files = List.concat_map files_of units in
   let cache = runtime_cache_dir t ~runtime ~newest ~modules ~vm:vm_key in
+  let complete c =
+    List.for_all (fun f ->
+        let cf = Filename.concat c (Filename.basename f) in
+        Sys.file_exists cf && (not (Filename.check_suffix f ".key") || first_line (Syntax.Parse.read_file cf) = key))
+      all_files in
   (* a complete cache entry: every file there, its keys this build's -- copied into the build
      directory unless it holds this key already *)
   let from_cache () =
@@ -697,12 +707,7 @@ let runtime_jobs ?(modules = true) ?vm ?runtime_time ?pch (t : Toolchain.t) ~run
     | None -> None
     | Some c ->
       let cached f = Filename.concat c (Filename.basename f) in
-      let complete =
-        List.for_all (fun f ->
-            let cf = cached f in
-            Sys.file_exists cf && (not (Filename.check_suffix f ".key") || first_line (Syntax.Parse.read_file cf) = key))
-          all_files in
-      if not complete then None
+      if not (complete c) then None
       else begin
         mark_used c;
         (* the build directory holds this entry's objects: each stamp the entry's own (its key
@@ -742,14 +747,22 @@ let runtime_jobs ?(modules = true) ?vm ?runtime_time ?pch (t : Toolchain.t) ~run
               ~bmi:dir ~bmi_dirs:[ dir ] ~interface ~modules ~engine:of_vm ~cflags ?pch src obj in
           (obj, stamp, unit_jobs ~label:("compile (runtime) " ^ Filename.basename src) ?bmi_name:(if interface then Some runtime_bmi else None)
              ~waits ~on_success:(fun () -> Toolchain.write_file_atomic kf stamp) steps)) units in
-    (* after the compiles: what was built goes into the cache, atomically per file (two builds
-       that miss it at once both compile and publish; the files are equal, and either stamp
-       recompiles the program's objects once) *)
+    (* after the compiles: what was built goes into the cache as a whole, a directory renamed to the entry's name. Two
+       builds that miss it at once both compile, and the first one's stays: file by file the entry would have
+       stamps of both, which is another key for the program's and the standard modules' objects than either's *)
     let publish () =
       match cache with
       | None -> ()
       | Some c ->
-        List.iter (fun f -> if Sys.file_exists f then copy_file_atomic f (Filename.concat c (Filename.basename f))) all_files;
+        let copy_to d = List.iter (fun f -> if Sys.file_exists f then copy_file_atomic f (Filename.concat d (Filename.basename f))) all_files in
+        let whole = Printf.sprintf "%s.%d" c (Unix.getpid ()) in
+        copy_to whole;
+        (match Sys.rename whole c with
+         | () -> ()
+         | exception Sys_error _ ->   (* (there is one already: another build's, or one that lacks a file) *)
+           (try Array.iter (fun f -> Sys.remove (Filename.concat whole f)) (Sys.readdir whole); Unix.rmdir whole
+            with Sys_error _ | Unix.Unix_error _ -> ());
+           if not (complete c) then copy_to c);
         prune_cache (Filename.dirname c) in
     (List.map (fun (o, _, _) -> o) units, List.map (fun (_, s, _) -> s) units, List.concat_map (fun (_, _, j) -> j) units, publish)
 
@@ -803,6 +816,7 @@ let runtime_pch ?runtime_time (t : Toolchain.t) ~runtime ~defines ~dir =
     (* what one is *)
     let parts = Option.to_list object_ @ Option.to_list signature @ [ pch ] in
     let cache = match cache_root () with
+      | Some _ when own_profile t -> None
       | Some r -> Some (Filename.concat (Filename.concat r "pch") (String.sub key 0 24))
       | None -> None in
     (* the header the PCH is compiled from stays where the PCH is cached: a PCH records the path of its
@@ -1388,7 +1402,7 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
               let engine = Semantic.Stdmods.is_engine name in
               let pch = if engine && t.profile = Toolchain.Dev then None else pch in
               (* a standard module: its object from the shared cache, or compiled there *)
-              let shared = match std_cache_root ~modules with
+              let shared = match std_cache_root t ~modules with
                 | Some root when Semantic.Stdmods.is_std_module name ->
                   let text d = let _, h, c = List.find (fun (n, _, _) -> n = d) g.headers in (d, h, c) in
                   let hs = List.map text (List.sort_uniq compare (closure name)) in
@@ -1528,3 +1542,32 @@ and build_form (t : Toolchain.t) ?(project = Semantic.Project.empty) ?runtime ?(
                  ("debug", string_of_bool t.debug); ("debug_checks", string_of_bool t.checks); ("lto", string_of_bool (Toolchain.lto t));
                  ("form", if modules then "modules" else "headers") ];
   exe
+
+(* snakehead build --pgo FILE -- ARGS: the program is built so that it counts what it does, run with ARGS, and built
+   again with the counts ([build]: the build of a toolchain, giving the executable). The run is in the current
+   directory, its output on standard error, so that the command's own still is the executable's path. *)
+let with_profile (t : Toolchain.t) ~build_dir ~args build =
+  let absolute p = if Filename.is_relative p then Filename.concat (Sys.getcwd ()) p else p in
+  let dir = absolute (Filename.concat build_dir (Toolchain.dir_name { t with pgo = Counting } ^ "-counts")) in
+  let tool = Toolchain.profdata t ~dir in
+  let files ext = List.filter_map (fun f -> if Filename.check_suffix f ext then Some (Filename.concat dir f) else None) (Array.to_list (Sys.readdir dir)) in
+  let exe = build { t with pgo = Counting } in
+  List.iter Sys.remove (files ".profraw");
+  prerr_endline ("note: --pgo: the training run: " ^ String.concat " " (exe :: args));
+  (* (%p, %m: a file for each process and each program, where it starts others) *)
+  let env = Array.append [| "LLVM_PROFILE_FILE=" ^ Filename.concat dir "%p-%m.profraw" |]
+      (Array.of_list (List.filter (fun v -> not (String.starts_with ~prefix:"LLVM_PROFILE_FILE=" v)) (Array.to_list (Unix.environment ())))) in
+  (match Toolchain.run ~env ~program:true ~stdout:Unix.stderr exe args with
+   | 0 -> ()
+   | n -> failwith (Printf.sprintf "--pgo: the training run ended with exit status %d: nothing is built from its profile" n));
+  match files ".profraw" with
+  | [] -> failwith "--pgo: the training run left no profile: the program must end by itself, not by os._exit() or a signal"
+  | raw ->
+    let merged = Filename.concat dir "merged" in
+    Toolchain.run_exn tool ([ "merge"; "-o"; merged ] @ raw);
+    List.iter Sys.remove raw;
+    (* (named by what it says: the objects' keys hold the name) *)
+    let profile = Filename.concat dir (Digest.to_hex (Digest.file merged) ^ ".profdata") in
+    List.iter Sys.remove (files ".profdata");
+    Sys.rename merged profile;
+    build { t with pgo = Profile profile }

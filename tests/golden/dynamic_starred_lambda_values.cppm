@@ -24,7 +24,7 @@ using py::Any, py::Int, py::dict, py::list, py::str, py::tuple_of;
 export namespace snk::dynamic_starred_lambda_values {
 
 inline Any h{};
-inline list<Any> snk_u_Zudyndef_Zusnk_lambda_7_4Zd_k = list<Any>::of_object(nullptr);
+inline list<Int> snk_u_Zudyndef_Zusnk_lambda_7_4Zd_k = list<Int>::of_object(nullptr);
 inline bool snk_h_set_Zudyndef_Zusnk_lambda_7_4Zd_k{};
 
 // L4: lambda *a

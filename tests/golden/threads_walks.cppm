@@ -48,8 +48,8 @@ struct Node : Object {
 struct Box : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Node*> xs{};
-    dict<Int, Node*> d{};
+    list<Node*> xs = py::unfilled<list<Node*>>();
+    dict<Int, Node*> d = py::unfilled<dict<Int, Node*>>();
     std::int64_t made{};
 
     // L16: def __init__(self) -> None:
@@ -62,7 +62,7 @@ struct Box : Object {
 struct Held : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Key*> keys{};
+    list<Key*> keys = py::unfilled<list<Key*>>();
 
     SNK_SMALL void init_();
 
@@ -74,7 +74,7 @@ struct Key : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int n{};
-    list<Key*> own{};
+    list<Key*> own = py::unfilled<list<Key*>>();
 
     SNK_SMALL void init_(Int n, list<Key*> own);
 

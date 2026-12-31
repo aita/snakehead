@@ -1,0 +1,25 @@
+snakehead-sourcemap 1
+file dynamic_gathered.cppm dynamic_gathered.py
+file dynamic_gathered.impl.cpp dynamic_gathered.py
+27 4 def f(*args):
+62 5 t = 0
+63 6 for a in args:
+64 7 t += a
+66 8 return t
+f 28 67 4 f
+70 11 def g(**kw):
+74 12 t = 0
+76 13 for k, v in kw.items():
+80 14 t += v
+83 15 print(sorted(kw), len(kw))
+84 16 return t
+f 71 85 11 g
+88 19 def h(a, *rest, sep="-", **kw):
+92 20 print(a, rest, sep, kw)
+f 89 93 19 h
+96 23 print(f(1, 2, 3), f())
+106 24 print(g(a=1, b=2), g())
+110 25 h(1, "x", "y", sep="+", q=2)
+111 26 h(2)
+f 97 112 1 <module>
+116 23 print(f(1, 2, 3), f())

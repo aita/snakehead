@@ -156,21 +156,26 @@ JOBS = [
         py("tests/marker_test.py"),
         py("tests/flow_test.py"),
         py("tests/flow_random_test.py", "--count", "60"),
+        py("tests/flow_tables_random_test.py", "--count", "200"),
         py("tests/index_apart_random_test.py"),
+        py("tests/table_calls_test.py"),
         py("tests/dynamic_random_test.py", "--seeds", "0:300"),
+        py("tests/held_lists_random_test.py", "--seeds", "0:200"),
+        py("tests/held_tables_random_test.py", "--seeds", "0:200"),
         py("tests/typed_loops_random_test.py", "--seeds", "0:60"),
         py("tests/stored_methods_random_test.py", "--seeds", "0:100"),
         py("tests/whose_random_test.py", "--seeds", "0:100"),
         py("tests/class_proof_random_test.py", "--seeds", "0:200"),
         py("tests/infer_roundtrip_test.py", "-j", "1", sharded=True),
         py("tests/escape_forms_test.py", "--programs", "--jobs", "1", sharded=True),
-        py("tests/cpython_lib_test.py", "--listed"),
     ], 2),
+    # (a machine of its own: it takes every processor)
+    Job("cpython-lib", NIGHT, FRONT, [py("tests/cpython_lib_test.py", "--listed")]),
     # the parts of the compiler written in Python give what the OCaml ones give
     Job("selfhost", NIGHT, FORMAL, [py("tests/selfhost_test.py"), py("tests/lexer_test.py"), py("tests/parser_port_test.py"), py("tests/syntax_passes_test.py"), py("tests/checker_parts_test.py"),
                                    py("tests/analyses_test.py"), py("tests/checker_replay_test.py"),
                                    # (with analyses_test's program: what CPython stores in fields is in the ranges found)
-                                   py("tests/field_ranges_random_test.py", "--count", "0", "--stores", "2000")]),
+                                   py("tests/field_ranges_random_test.py", "--count", "0", "--stores", "2000")], 2),
     # the checks extracted from the proofs (formal/), on every test program; then the proofs
     # themselves, and that the extraction snakehead-formal is built with is theirs
     Job("formal-corpus", PUSH, FORMAL, [py("tests/formal_test.py", "--corpus", "--jobs", "1", sharded=True)], 3),
@@ -319,6 +324,7 @@ JOBS = [
         py("tests/ranges_random_test.py", "--seed", "1", "--count", "20"),
         py("tests/field_ranges_random_test.py", "--seed", "1", "--count", "20"),
         py("tests/quick_loops_random_test.py", "--seeds", "0:20"),
+        py("tests/quick_random_test.py", "--seeds", "0:2"),
         py("tests/generic_optional_random_test.py", "--seeds", "0:20", "--vm"),
         py("tests/generic_optional_random_test.py", "--seeds", "0:6", "--stress"),
         py("tests/escape_forms_test.py", "--build"),

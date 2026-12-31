@@ -13,4 +13,4 @@ def bad() -> Iterator[int]: generator; may raise ValueError, RecursionError; noa
 def raising(g: Any) -> None: may raise TypeError, AttributeError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, ValueError, UnicodeEncodeError; may allocate; escapes g
 def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
 def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, UnicodeEncodeError, KeyboardInterrupt; may allocate
-cpp-interface eec923e0cc232e3de7ab83beb223d051
+cpp-interface facb81b6a77f0937ac4895d84a0d8e43

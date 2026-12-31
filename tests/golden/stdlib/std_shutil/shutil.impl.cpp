@@ -2124,7 +2124,7 @@ str _copytree(list<std::tuple<str, str, str>> errors, str src, str dst, bool sym
     set<str> ignored_names;  SNK_KEEP(ignored_names);
     if (ignore != none) {
         // L257: ignored_names = ignore(src, [x.name for x in entries])
-        list<str> comp_2;  SNK_KEEP(comp_2);
+        list<str> comp_2 = list<str>::with_room(py::room_of(entries));  SNK_KEEP(comp_2);
         for (::snk::os::DirEntry* x : entries) {  SNK_KEEP(x); SNK_GC_POLL(257);
             comp_2.append(x->name);
         }
@@ -2574,8 +2574,8 @@ bool _destinsrc(str src, str dst)
 {
     SNK_LIB_FRAME(bool);
 
-    std::uint64_t b_room = 0;
     std::uint64_t a_room = 0;
+    std::uint64_t b_room = 0;
     a_room = 0;  SNK_ROOTS_IN(py::ctx(), src, dst, (str) a, (str) b);
     str a = ::snk::os::path::realpath(
             std::variant<::snk::snakehead_files::PathLike*, str>{std::in_place_index<1>, src},
@@ -2815,7 +2815,7 @@ Optional<str> which(std::variant<::snk::snakehead_files::PathLike*, str> cmd, In
         }
                 SNK_DROP(tmp_1);
         list<str> pathext = comp;  SNK_KEEP(pathext); SNK_DROP(comp);
-        list<str> comp_2;  SNK_KEEP(comp_2);
+        list<str> comp_2 = list<str>::with_room(py::room_of(pathext));  SNK_KEEP(comp_2);
         for (str ext_2 : pathext) {  SNK_KEEP(ext_2);
             comp_2.append(name + ext_2);
         }
@@ -2826,7 +2826,7 @@ Optional<str> which(std::variant<::snk::snakehead_files::PathLike*, str> cmd, In
         bool or_1 = !(static_cast<std::int64_t>(mode.low_bits() & 1ULL) != 0);
         if (!or_1) {
             bool comp_3 = false;
-            list<bool> comp_4;  SNK_KEEP(comp_4);
+            list<bool> comp_4 = list<bool>::with_room(py::room_of(pathext));  SNK_KEEP(comp_4);
             for (str ext_3 : pathext) {  SNK_KEEP(ext_3);
                 comp_4.append(normcmd.endswith(ext_3.upper()));
             }

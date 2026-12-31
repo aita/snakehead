@@ -67,7 +67,7 @@ str digest(Any value)
     }
     // L11: return " ".join(str(len(s)) + ":" + hex(int.from_bytes(s, "big") % (2**31 - 1)) for s in
     //         streams)
-    list<str> comp_2;  SNK_KEEP(comp_2);
+    list<str> comp_2 = list<str>::with_room(py::room_of(streams));  SNK_KEEP(comp_2);
     for (bytes s_2 : streams) {  SNK_KEEP(s_2); SNK_GC_POLL(11);
         Int tmp_1 = py::len(s_2);  SNK_KEEP(tmp_1);
         Int tmp_2 = py::int_from_bytes(s_2, "big", false);  SNK_KEEP(tmp_2); SNK_CHECK(11);
@@ -193,7 +193,7 @@ void snk_h_top()
     }
     // L18: print(digest(["a longer word %d" % i for i in range(4000)]), digest({"k%d" % i: [i,
     //         float(i)] for i in range(2600)}))
-    list<Any> comp_3;  SNK_KEEP(comp_3);
+    list<Any> comp_3 = list<Any>::to_fill();  SNK_KEEP(comp_3);
     for (std::int64_t i_2 = 0; i_2 < 4000; i_2++) {  SNK_GC();
         Any tmp_8 = py::dyn::mod(py::box(str("a longer word %d")), py::box(Int(i_2)));
                 SNK_CHECK(18);

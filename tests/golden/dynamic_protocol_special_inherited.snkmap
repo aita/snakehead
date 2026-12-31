@@ -1,0 +1,29 @@
+snakehead-sourcemap 1
+file dynamic_protocol_special_inherited.cppm dynamic_protocol_special_inherited.py
+30 8 class SupportsInt(Protocol):
+39 13 class SupportsIntAndX(Protocol):
+48 20 class Sized(Protocol):
+57 24 class ByBoth(SupportsIntAndX):
+69 29 class Below(ByBoth):
+77 33 class ByInt(SupportsInt):
+85 37 class Own:
+97 42 class Empty:
+file dynamic_protocol_special_inherited.impl.cpp dynamic_protocol_special_inherited.py
+28 25 def __init__(self):
+30 26 self.x = 42
+34 38 def __int__(self):
+36 39 return 1
+40 9 def __int__(self) -> int: ...
+54 16 def __int__(self) -> int: ...
+57 21 def __len__(self) -> int: ...
+61 46 values = [ByBoth(), Below(), ByInt(), Own(), Empty(), "s"]
+65 47 for v in values:
+72 48 print(type(v).__name__, isinstance(v, SupportsInt), isinstance(v, SupportsIntAndX), isinstance(v, Sized), isinstance(v, (Sized, SupportsInt)))
+105 49 for p in (SupportsInt, SupportsIntAndX, Sized):
+113 50 print(p.__name__, [isinstance(v, p) for v in values])
+f 41 132 1 <module>
+136 9 def __int__(self) -> int: ...
+g 262
+263 9 def __int__(self) -> int: ...
+g 288
+289 9 def __int__(self) -> int: ...

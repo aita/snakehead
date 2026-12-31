@@ -112,7 +112,7 @@ std::pair<tuple_of<Int>, Int> many(bytes data, Int n)
             std::variant<bytes, str>{std::in_place_index<1>, py::format("<", tmp_1, "H")},
             std::variant<bytearray, bytes>{std::in_place_index<1>, data.slice(0, 2 * n)});
             SNK_KEEP(part_settled3); SNK_DROP(tmp_1); SNK_CHECK_GC(25);
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(part_settled3));  SNK_KEEP(comp);
     for (Any elt : part_settled3) {  SNK_KEEP(elt); SNK_GC_POLL(25);
         Int tmp_2 = py::dyn::to_int(elt);  SNK_CHECK(25);
         comp.append(tmp_2);
@@ -127,7 +127,7 @@ std::pair<tuple_of<Int>, Int> many(bytes data, Int n)
             std::variant<bytes, str>{std::in_place_index<1>, value_1},
             std::variant<bytearray, bytes>{std::in_place_index<1>, data.slice(0, 2 * n)});
             SNK_KEEP(part_settled3_2); SNK_DROP(data, n, value_1); SNK_CHECK_GC(26);
-    list<Int> comp_2;  SNK_KEEP(comp_2);
+    list<Int> comp_2 = list<Int>::with_room(py::room_of(part_settled3_2));  SNK_KEEP(comp_2);
     for (Any elt_2 : part_settled3_2) {  SNK_KEEP(elt_2); SNK_GC_POLL(26);
         Int tmp_3 = py::dyn::to_int(elt_2);  SNK_CHECK(26);
         comp_2.append(tmp_3);
@@ -303,7 +303,7 @@ Any lambda_closure_2::operator()()
             std::variant<bytearray, bytes>{std::in_place_index<1>, dynamic_struct_formats::data});
             SNK_KEEP(part_settled); SNK_CHECK_GC(57);
     // L57: struct.unpack("<%dH" % 3, data)
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(part_settled));  SNK_KEEP(comp);
     for (Any elt : part_settled) {  SNK_KEEP(elt); SNK_GC_POLL(57);
         // L57: struct.unpack("<%dH" % 3, data)
         Int tmp_1 = py::dyn::to_int(elt);  SNK_CHECK(57);

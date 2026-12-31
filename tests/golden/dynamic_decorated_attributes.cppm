@@ -84,6 +84,7 @@ struct L : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
+inline Any top{};
 inline Any snk_u_Zudyncls_KZd_m{};
 inline Any snk_u_Zudyncls_KZd_n{};
 inline bool snk_h_set_Zudyncls_KZd_n{};
@@ -92,7 +93,6 @@ inline bool snk_h_set_Zudyncls_KZd_w{};
 inline Any snk_u_Zudyncls_LZd_ZuZurepr_Zu{};
 inline Any snk_u_Zudyncls_LZd_Zusnk_special_ZuZurepr_Zu{};
 inline Any snk_u_Zudyncls_LZd_bad{};
-inline Any top{};
 inline Any f{};
 inline bool snk_h_set_f{};
 inline Any call{};
@@ -249,13 +249,13 @@ struct lambda_closure_4 {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
+    py::trace(tracer, top);
     py::trace(tracer, snk_u_Zudyncls_KZd_m);
     py::trace(tracer, snk_u_Zudyncls_KZd_n);
     py::trace(tracer, snk_u_Zudyncls_KZd_w);
     py::trace(tracer, snk_u_Zudyncls_LZd_ZuZurepr_Zu);
     py::trace(tracer, snk_u_Zudyncls_LZd_Zusnk_special_ZuZurepr_Zu);
     py::trace(tracer, snk_u_Zudyncls_LZd_bad);
-    py::trace(tracer, top);
     py::trace(tracer, f);
     py::trace(tracer, call);
 }

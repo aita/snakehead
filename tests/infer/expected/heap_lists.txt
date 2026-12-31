@@ -1,0 +1,6 @@
+tests/infer/heap_lists.py:7: def f(xs: list[int]) -> int
+tests/infer/heap_lists.py:8: h: list[int]
+tests/infer/heap_lists.py:15: def dijkstra(graph: dict[str, list[tuple[str, int]]], start: str) -> dict[str, int]
+tests/infer/heap_lists.py:17: heap: list[tuple[int, str]]
+tests/infer/heap_lists.py:39: def filled() -> None
+tests/infer/heap_lists.py:40: h: list[int]

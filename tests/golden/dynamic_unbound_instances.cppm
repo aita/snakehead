@@ -9,6 +9,7 @@
 //         UnboundLocalError.
 module;
 
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_unbound_instances;
@@ -32,136 +33,14 @@ struct Box : Object {
     static const py::Descriptor descriptor;
     Any dyn_attrs_{};
 
-    template <class T> Any pick(T x, bool bind);
+    // L24: def pick(self, x, bind):
+    Any pick(std::variant<Int, str> x, bool bind);
 
     void trace_fields(py::Tracer& t) const;
 };
-// L24: def pick(self, x, bind):
-template <> inline Any Box::pick<Int>(Int x, bool bind)
-{
-    SNK_DEF("pick", 24, Any);
 
-    Any result = {};
-    bool returning = false;
-    Any y = py::dyn::unbound();  SNK_ROOTS(x, result, y);
-    if (bind) {
-        y = py::box(list<Any>{py::box(x)});  SNK_KEEP(y); SNK_GC();
-    }
-    SNK_TRY {
-        // L28: return y
-        Any tmp_1 = py::dyn::bound(y, "y");  SNK_CHECK(28);
-        result = tmp_1;  SNK_KEEP(result);
-        returning = true;
-    } SNK_EXCEPT(UnboundLocalError) {
-        returning = false;
-        result = py::box(x);  SNK_KEEP(result); SNK_GC();
-        returning = true;
-    } SNK_END_GUARD  SNK_DROP(x, y); py::expect_none_left();
-    if (returning)
-        return result;  SNK_DROP(result); SNK_GC();
-    return Any();
-}
-// L24: def pick(self, x, bind):
-template <> inline Any Box::pick<str>(str x, bool bind)
-{
-    SNK_DEF("pick", 24, Any);
-
-    Any result = {};
-    bool returning = false;
-    Any y = py::dyn::unbound();  SNK_ROOTS(x, result, y);
-    if (bind) {
-        y = py::box(list<Any>{py::box(x)});  SNK_KEEP(y); SNK_GC();
-    }
-    SNK_TRY {
-        // L28: return y
-        Any tmp_1 = py::dyn::bound(y, "y");  SNK_CHECK(28);
-        result = tmp_1;  SNK_KEEP(result);
-        returning = true;
-    } SNK_EXCEPT(UnboundLocalError) {
-        returning = false;
-        result = py::box(x);  SNK_KEEP(result); SNK_GC();
-        returning = true;
-    } SNK_END_GUARD  SNK_DROP(x, y); py::expect_none_left();
-    if (returning)
-        return result;  SNK_DROP(result); SNK_GC();
-    return Any();
-}
-
-template <class T> SNK_SMALL Any maybe(T x, bool bind);
-
-template <> inline Any maybe<Int>(Int x, bool bind)
-{
-    SNK_DEF("maybe", 5, Any);
-
-    Any result = {};
-    bool returning = false;
-    Int y;
-    bool is_set_y = false;
-    if (bind) {
-        y = x;
-        is_set_y = true;
-    }
-            SNK_ROOTS(result, y, (str) tmp_1);
-    SNK_TRY {
-        // L9: return y
-        if (!is_set_y) {
-            SNK_RAISE(py::exception_with<UnboundLocalError>(
-                    py::box(
-                    str(
-                    "cannot access local variable 'y' where it is not associated with a value"))),
-                    9);
-        }
-        Int read9 = y;
-        result = py::box(read9);  SNK_KEEP(result); SNK_GC();
-        returning = true;
-    } SNK_EXCEPT(UnboundLocalError, e) {
-        returning = false;
-        // L11: return str(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
-        result = py::box(tmp_1);  SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
-        returning = true;
-    } SNK_END_TRY
-    if (returning)
-        return result;  SNK_DROP(result);
-    return Any();
-}
-
-template <> inline Any maybe<str>(str x, bool bind)
-{
-    SNK_DEF("maybe", 5, Any);
-
-    Any result = {};
-    bool returning = false;
-    str y;
-    bool is_set_y = false;
-    if (bind) {
-        y = x;
-        is_set_y = true;
-    }
-            SNK_ROOTS(result, y, (str) tmp_1);
-    SNK_TRY {
-        // L9: return y
-        if (!is_set_y) {
-            SNK_RAISE(py::exception_with<UnboundLocalError>(
-                    py::box(
-                    str(
-                    "cannot access local variable 'y' where it is not associated with a value"))),
-                    9);
-        }
-        str read9 = y;
-        result = py::box(read9);  SNK_KEEP(result); SNK_GC();
-        returning = true;
-    } SNK_EXCEPT(UnboundLocalError, e) {
-        returning = false;
-        // L11: return str(e)
-        str tmp_1 = py::exception_str(e);  SNK_KEEP(tmp_1); SNK_CHECK_GC(11);
-        result = py::box(tmp_1);  SNK_KEEP(result); SNK_DROP(tmp_1); SNK_GC();
-        returning = true;
-    } SNK_END_GUARD  SNK_DROP(y); SNK_PASS();
-    if (returning)
-        return result;  SNK_DROP(result);
-    return Any();
-}
+// L5: def maybe(x, bind):
+Any maybe(std::variant<Int, str> x, bool bind);
 
 template <class T> SNK_SMALL Any last(list<T> xs);
 
@@ -171,30 +50,21 @@ template <> inline Any last<Int>(list<Int> xs)
 
     Any result = {};
     bool returning = false;
-    Int found;
-    bool is_set_found = false;
-    for (Int x : xs) {  SNK_POLL(15);
-        found = x;
-        is_set_found = true;
+    Any found = py::dyn::unbound();  SNK_ROOTS(xs, result, found, (Int) x);
+    for (Int x : xs) {  SNK_KEEP(x); SNK_GC_POLL(15);
+        found = py::box(x);  SNK_KEEP(found);
     }
-            SNK_ROOTS(result, found);
+            SNK_DROP(xs);
     SNK_TRY {
         // L18: return found
-        if (!is_set_found) {
-            SNK_RAISE(py::exception_with<UnboundLocalError>(
-                    py::box(
-                    str(
-                    "cannot access local variable 'found' where it is not associated with a value"))),
-                    18);
-        }
-        Int read18 = found;
-        result = py::box(read18);  SNK_KEEP(result); SNK_GC();
+        Any tmp_1 = py::dyn::bound(found, "found");  SNK_CHECK(18);
+        result = tmp_1;  SNK_KEEP(result);
         returning = true;
     } SNK_EXCEPT(UnboundLocalError) {
         returning = false;
         result = py::box(str("none"));  SNK_KEEP(result); SNK_GC();
         returning = true;
-    } SNK_END_GUARD  py::expect_none_left();
+    } SNK_END_GUARD  SNK_DROP(found); py::expect_none_left();
     if (returning)
         return result;  SNK_DROP(result); SNK_GC();
     return Any();
@@ -206,24 +76,15 @@ template <> inline Any last<str>(list<str> xs)
 
     Any result = {};
     bool returning = false;
-    str found;
-    bool is_set_found = false;
-    for (str x : xs) {  SNK_POLL(15);
-        found = x;
-        is_set_found = true;
+    Any found = py::dyn::unbound();  SNK_ROOTS(xs, result, found, (str) x);
+    for (str x : xs) {  SNK_KEEP(x); SNK_GC_POLL(15);
+        found = py::box(x);  SNK_KEEP(found);
     }
-            SNK_ROOTS(result, found);
+            SNK_DROP(xs);
     SNK_TRY {
         // L18: return found
-        if (!is_set_found) {
-            SNK_RAISE(py::exception_with<UnboundLocalError>(
-                    py::box(
-                    str(
-                    "cannot access local variable 'found' where it is not associated with a value"))),
-                    18);
-        }
-        str read18 = found;
-        result = py::box(read18);  SNK_KEEP(result); SNK_GC();
+        Any tmp_1 = py::dyn::bound(found, "found");  SNK_CHECK(18);
+        result = tmp_1;  SNK_KEEP(result);
         returning = true;
     } SNK_EXCEPT(UnboundLocalError) {
         returning = false;
@@ -236,7 +97,7 @@ template <> inline Any last<str>(list<str> xs)
 }
 
 // L33: def alone(bind):
-str alone(bool bind);
+Any alone(bool bind);
 
 // dynamic_unbound_instances.py's top, which the initialisation runs.
 void snk_h_top();

@@ -402,16 +402,37 @@ private:
 inline Int len(const str& s) { return s.size(); }
 
 // Comparison in code point order, which is UTF-8's byte order.
-inline bool operator==(const str& a, const str& b) { return a.view() == b.view(); }
-inline bool operator!=(const str& a, const str& b) { return a.view() != b.view(); }
+// Two strs are most often told apart by their sizes, their first or their last characters: those are
+// compared in place, and only then the text between them, by a call.
+inline bool operator==(const str& a, const str& b)
+{
+    const StrObject* const x = a.object();
+    const StrObject* const y = b.object();
+    if (x == y)
+        return true;
+    const std::size_t n = x != nullptr ? x->size : 0;
+    if (n != (y != nullptr ? y->size : 0))
+        return false;
+    if (n == 0)
+        return true;
+    const char* const p = x->data();
+    const char* const q = y->data();
+    if (p[0] != q[0] || p[n - 1] != q[n - 1])
+        return false;
+    return n <= 2 || std::memcmp(p + 1, q + 1, n - 2) == 0;
+}
+inline bool operator!=(const str& a, const str& b) { return !(a == b); }
 // With a literal (the compiler writes none with a NUL inside so): no str is made of it, and its
 // size, known when compiling, is compared first. (!= is written with ==: from a module, MSVC does
 // not find the standard library's rewritten != in a template.)
 template <std::size_t N>
 SNAKEHEAD_INLINE bool operator==(const str& a, const char (&text)[N])
 {
-    const std::string_view v = a.view();
-    return v.size() == N - 1 && std::memcmp(v.data(), text, N - 1) == 0;
+    const StrObject* const o = a.object();
+    if constexpr (N == 1)
+        return o == nullptr || o->size == 0;
+    else
+        return o != nullptr && o->size == N - 1 && o->data()[0] == text[0] && std::memcmp(o->data(), text, N - 1) == 0;
 }
 template <std::size_t N>
 SNAKEHEAD_INLINE bool operator!=(const str& a, const char (&text)[N]) { return !(a == text); }
@@ -419,6 +440,25 @@ template <std::size_t N>
 SNAKEHEAD_INLINE bool operator==(const char (&text)[N], const str& a) { return a == text; }
 template <std::size_t N>
 SNAKEHEAD_INLINE bool operator!=(const char (&text)[N], const str& a) { return !(a == text); }
+// A union that may hold a str (a str | None) with a str or a literal: no union is made of the other.
+template <class T, class... Ts>
+concept holds_str = (std::is_same_v<Ts, str> || ...) && (std::is_same_v<T, str> || std::is_array_v<T>);
+template <class T, class... Ts>
+    requires holds_str<T, Ts...>
+SNAKEHEAD_INLINE bool operator==(const std::variant<Ts...>& v, const T& s)
+{
+    const str* const held = std::get_if<str>(&v);
+    return held != nullptr && *held == s;
+}
+template <class T, class... Ts>
+    requires holds_str<T, Ts...>
+SNAKEHEAD_INLINE bool operator!=(const std::variant<Ts...>& v, const T& s) { return !(v == s); }
+template <class T, class... Ts>
+    requires holds_str<T, Ts...>
+SNAKEHEAD_INLINE bool operator==(const T& s, const std::variant<Ts...>& v) { return v == s; }
+template <class T, class... Ts>
+    requires holds_str<T, Ts...>
+SNAKEHEAD_INLINE bool operator!=(const T& s, const std::variant<Ts...>& v) { return !(v == s); }
 // c in "abc", of a literal: no str is made of it; one ASCII character, the usual case, is looked
 // for by its byte. The second form takes a code point (s[i] in "abc").
 template <std::size_t N>
@@ -555,6 +595,42 @@ namespace detail {
 std::int32_t single_code_point(const str& s);   // -1 when len(s) != 1
 std::vector<char32_t> code_points_of(const str& s);
 void append_code_point(std::string& out, char32_t c);   // UTF-8
+// The text of s.translate(): append(to, c) appends what c maps to, false at an error. With `once` it is asked
+// one time for an ASCII character, as CPython asks its table
+template <class Append>
+bool translate_text(std::string& out, const str& s, Append&& append, bool once = true)
+{
+    enum : unsigned char { Unknown, One, Dropped, Longer };
+    unsigned char kept[128] = {};
+    char to[128];
+    std::string text;
+    const auto step = [&](char32_t c) {
+        if (!once || c >= 128)
+            return static_cast<bool>(append(out, c));
+        if (kept[c] == Unknown || kept[c] == Longer) {
+            text.clear();
+            if (!append(text, c))
+                return false;
+            kept[c] = text.size() == 1 ? One : text.empty() ? Dropped : Longer;
+            to[c] = text.empty() ? '\0' : text[0];
+            out += text;
+        } else if (kept[c] == One) {
+            out.push_back(to[c]);
+        }
+        return true;
+    };
+    out.reserve(s.view().size());
+    if (s.size() == Int(static_cast<std::int64_t>(s.view().size()))) {   // (ASCII alone)
+        for (const char c : s.view())
+            if (!step(static_cast<unsigned char>(c)))
+                return false;
+        return true;
+    }
+    for (const char32_t c : code_points_of(s))
+        if (!step(c))
+            return false;
+    return true;
+}
 bool parse_float(std::string_view text, double& out);
 // int(s): 0 for a valid decimal literal (in out), 1 for an invalid one, 2 for one beyond 64 bits
 int parse_int(std::string_view text, std::int64_t& out);
@@ -720,7 +796,7 @@ inline std::uint64_t hash_key(bool v) { return hash_key(Int(v ? 1 : 0)); }
 std::uint64_t hash_key(const str& s);
 inline bool key_equal(Int a, Int b) { return a == b; }
 inline bool key_equal(bool a, bool b) { return a == b; }
-inline bool key_equal(const str& a, const str& b) { return a.view() == b.view(); }
+inline bool key_equal(const str& a, const str& b) { return a == b; }
 
 namespace detail {
 // Whether hash_key and key_equal of a K run code of the program (an object's __hash__ and

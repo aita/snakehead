@@ -14,11 +14,12 @@ module;
 export module dynamic_slice_objects;
 
 import snakehead;
+import _dyn_slice;
 
 namespace snk::dynamic_slice_objects {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::str;
+using py::Any, py::Int, py::Object, py::list, py::str;
 
 }  // namespace snk::dynamic_slice_objects
 
@@ -139,13 +140,13 @@ struct Echo : Object {
 inline Any s{};
 inline Any xs{};
 inline bool snk_h_set_xs{};
-inline Any sl{};
 inline Any t{};
 inline Any b{};
 inline Vec* v{};
 inline bool snk_h_set_v{};
 inline Any k{};
 inline bool snk_h_set_k{};
+inline ::snk::_dyn_slice::slice* sl{};
 inline Grid* g{};
 inline Any bad{};
 inline bool snk_h_set_bad{};
@@ -155,7 +156,7 @@ inline Any w{};
 inline bool snk_h_set_w{};
 
 // L46: def get(o, i):
-SNK_SMALL Any get(Any o, Any i);
+Any get(list<Int> o, Any i);
 
 // L56: def f(n):
 SNK_SMALL Int f(Int n);
@@ -269,11 +270,11 @@ inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, s);
     py::trace(tracer, xs);
-    py::trace(tracer, sl);
     py::trace(tracer, t);
     py::trace(tracer, b);
     py::trace(tracer, v);
     py::trace(tracer, k);
+    py::trace(tracer, sl);
     py::trace(tracer, g);
     py::trace(tracer, bad);
     py::trace(tracer, n);

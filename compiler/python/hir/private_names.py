@@ -14,10 +14,10 @@ NAMES: dict[str, str] = {
         "_add _attlist _bind _cdata_text _char_of _check_references _close _close_declaration _comment _content "
         "_declaration _declared _decoded _document_type _end _end_tag _entity _entity_text _error _expanded "
         "_external_id _find_codec _gap _group _grow _instruction _keyword _leave _letter _literal _moved _name_at "
-        "_other _outside _place _put_value _reference _reference_end _space _start _stray _take _unbind _valid _value "
-        "_value_end _at _attributes _begun _bound _cdata _codec _codec_error _column _data _declaring _doctype "
-        "_encoding _entities _external _failed _fed _final _held _line _literal_at _made _names _open _outer _pos "
-        "_queue _queued _raw _root _sources _start_attrs _subset"
+        "_other _outside _place _put_value _reference _reference_end _space _start _start_plain _stray _take _unbind "
+        "_valid _value _value_end _at _attributes _begun _bound _cdata _codec _codec_error _column _data _declaring "
+        "_doctype _encoding _entities _external _failed _fed _final _held _line _literal_at _made _names _open _outer "
+        "_pos _queue _queued _raw _root _sources _start_attrs _subset"
     ),
     "argparse._ActionsContainer": "_get_args _get_kwargs",
     "argparse._ArgumentGroup": "_get_args _get_kwargs",
@@ -60,14 +60,14 @@ NAMES: dict[str, str] = {
         "_truediv_by_timedelta _days _microseconds _seconds"
     ),
     "datetime.timezone": "_tzname _name _offset",
-    "decimal.Context": "_check _signal _Emax _Emin _capitals _clamp _first _prec _rounding _trapped",
+    "decimal.Context": "_check _signal _takes_small _Emax _Emin _capitals _clamp _first _prec _rounding _trapped",
     "decimal.Decimal": (
         "_abs _add _by_zero _cmp _cmp_rational _copy _divide _divmod _exact_product _expe _extreme _extreme_mag "
-        "_finished _fix _fix_nan _floordiv _half_even _is_one _iseven _isinfinity _isinteger _islogical _isnan _ln "
-        "_ln_exp_bound _log10 _log10_exp_bound _logical _mod _mul _nans _neg _next _normalize _ordered _ordered_float "
-        "_overflow _pos _pow _power_int _power_modulo _power_real _quantize _quotient _remainder_near _rescale _root "
-        "_round_by _round_down _round_figures _round_half_up _shift_count _sqrt _sub _text _total _truediv "
-        "_underflow_bound _work _exp _int _sign _special"
+        "_finished _fit _fix _fix_nan _floordiv _half_even _int _is_one _iseven _isinfinity _isinteger _islogical "
+        "_isnan _ln _ln_exp_bound _log10 _log10_exp_bound _logical _mod _mul _nans _neg _next _normalize _ordered "
+        "_ordered_float _overflow _pos _pow _power_int _power_modulo _power_real _quantize _quantize_small _quotient "
+        "_remainder_near _rescale _root _round_by _round_down _round_figures _round_half_up _shift_count _signed _small "
+        "_sqrt _sub _text _total _truediv _underflow_bound _work _digits _exp _n _sign _special"
     ),
     "decimal._ContextManager": "_new _saved",
     "decimal._Signals": "_invalid _on",
@@ -153,9 +153,10 @@ NAMES: dict[str, str] = {
         "_start"
     ),
     "re.Pattern": (
-        "_counted _findall_groups _findall_texts _found _left _split_texts _state _template _code _istext _names "
-        "_nothing _program _states _templates"
+        "_counted _findall_groups _findall_texts _found _left _program _split_texts _state _template _code _istext "
+        "_linked _names _nothing _states _templates"
     ),
+    "re._engine.Program": "_look_ahead",
     "re._parser.Tokenizer": "_advance",
     "snakehead_glob.Globber": "_children _recursive",
     "snakehead_memoryview.Export": "_count _hold _let_go",

@@ -250,72 +250,78 @@ file math.impl.cpp ../../stdlib/math.py
 1353 742 d = c >> s
 1355 743 a = (a << d - prev - 1) + (n >> 2 * c - prev - d + 1) // a
 1367 745 return a - 1 if a > n // a else a
-1384 748 def comb(n: int, k: int, /) -> int:
-1388 761 if n < 0:
-1390 762 raise ValueError("n must be a non-negative integer")
-1393 763 if k < 0:
-1395 764 raise ValueError("k must be a non-negative integer")
-1398 765 if k > n:
-1399 766 return 0
-1401 767 k = min(k, n - k)
-1402 772 factors = [n - k + j for j in range(1, k + 1)]
-1423 773 composite = [False] * (k + 1)
-1425 774 first = n - k + 1
-1445 775 for p in range(2, k + 1):
-1455 776 if composite[p]:
-1456 777 continue
-1458 778 m = 2 * p
-1459 779 while m <= k:
-1460 780 composite[m] = True
-1461 781 m += p
-1463 782 e = 0
-1464 783 q = k
-1465 784 while q > 0:
-1466 785 q //= p
-1467 786 e += q
-1469 787 j = (p - first % p) % p   # the first factor p divides; then every p-th
-1472 788 while e > 0:
-1476 789 while e > 0 and factors[j] % p == 0:
-1485 790 factors[j] //= p
-1487 791 e -= 1
-1489 792 j += p
-1494 776 if composite[p]:
-1495 777 continue
-1497 778 m = 2 * p
-1498 779 while m <= k:
-1499 780 composite[m] = True
-1500 781 m += p
-1502 782 e = 0
-1503 783 q = k
-1504 784 while q > 0:
-1505 785 q //= p
-1506 786 e += q
-1508 787 j = (p - first % p) % p   # the first factor p divides; then every p-th
-1509 788 while e > 0:
-1513 789 while e > 0 and factors[j] % p == 0:
-1522 790 factors[j] //= p
-1524 791 e -= 1
-1526 792 j += p
-1530 793 r = 1
-1531 794 for f in factors:
-1532 795 r *= f
-1534 796 return r
-1548 799 def perm(n: int, k: int | None = None, /) -> int:
-1554 811 if k is None:
-1556 812 return factorial(n)
-1559 813 if n < 0:
-1561 814 raise ValueError("n must be a non-negative integer")
-1564 815 if k < 0:
-1566 816 raise ValueError("k must be a non-negative integer")
-1569 817 if k > n:
-1570 818 return 0
-1572 820 r = 1
-1575 821 for i in range(k):
-1587 822 r *= n - i
-1594 823 return r
-1598 46 inf: Final = float("inf")
-1606 47 nan: Final = float("nan")
-1612 46 inf: Final = float("inf")
+1384 752 def comb(n: int, k: int, /) -> int:
+1388 765 if n < 0:
+1390 766 raise ValueError("n must be a non-negative integer")
+1393 767 if k < 0:
+1395 768 raise ValueError("k must be a non-negative integer")
+1398 769 if k > n:
+1399 770 return 0
+1401 771 k = min(k, n - k)
+1403 772 if n <= _COMB_SMALL:   # (each product is a whole number of the row, and below an int's size)
+1404 773 r = 1
+1407 774 for i in range(k):
+1417 775 r = r * (n - i) // (i + 1)
+1424 776 return r
+1426 781 factors = [n - k + j for j in range(1, k + 1)]
+1447 782 composite = [False] * (k + 1)
+1449 783 first = n - k + 1
+1469 784 for p in range(2, k + 1):
+1479 785 if composite[p]:
+1480 786 continue
+1482 787 m = 2 * p
+1483 788 while m <= k:
+1484 789 composite[m] = True
+1485 790 m += p
+1487 791 e = 0
+1488 792 q = k
+1489 793 while q > 0:
+1490 794 q //= p
+1491 795 e += q
+1493 796 j = (p - first % p) % p   # the first factor p divides; then every p-th
+1496 797 while e > 0:
+1500 798 while e > 0 and factors[j] % p == 0:
+1509 799 factors[j] //= p
+1511 800 e -= 1
+1513 801 j += p
+1518 785 if composite[p]:
+1519 786 continue
+1521 787 m = 2 * p
+1522 788 while m <= k:
+1523 789 composite[m] = True
+1524 790 m += p
+1526 791 e = 0
+1527 792 q = k
+1528 793 while q > 0:
+1529 794 q //= p
+1530 795 e += q
+1532 796 j = (p - first % p) % p   # the first factor p divides; then every p-th
+1533 797 while e > 0:
+1537 798 while e > 0 and factors[j] % p == 0:
+1546 799 factors[j] //= p
+1548 800 e -= 1
+1550 801 j += p
+1554 802 r = 1
+1555 803 for f in factors:
+1556 804 r *= f
+1558 805 return r
+1572 808 def perm(n: int, k: int | None = None, /) -> int:
+1578 820 if k is None:
+1580 821 return factorial(n)
+1583 822 if n < 0:
+1585 823 raise ValueError("n must be a non-negative integer")
+1588 824 if k < 0:
+1590 825 raise ValueError("k must be a non-negative integer")
+1593 826 if k > n:
+1594 827 return 0
+1596 829 r = 1
+1599 830 for i in range(k):
+1611 831 r *= n - i
+1618 832 return r
+1622 46 inf: Final = float("inf")
+1630 47 nan: Final = float("nan")
+1633 749 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+1638 46 inf: Final = float("inf")
 file std_math.cppm std_math.py
 0 113 main()
 file std_math.impl.cpp std_math.py

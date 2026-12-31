@@ -308,7 +308,8 @@ void snk_h_top()
     py::set_field(class_attribute_defaults::xs.unchecked(1), &Base::sides, &Base::fields_set_, 4) =
             77;
     // L59: print([x.sides for x in xs])
-    list<Int> comp;  SNK_KEEP(comp);
+    list<Int> comp = list<Int>::with_room(py::room_of(class_attribute_defaults::xs));
+            SNK_KEEP(comp);
     {
         auto&& held = class_attribute_defaults::xs;  SNK_KEEP(held);
         for (Base* x : held) {  SNK_KEEP(x); SNK_GC_POLL(59);

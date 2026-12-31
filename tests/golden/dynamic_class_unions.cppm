@@ -6,6 +6,7 @@
 // does not read like the Python.
 module;
 
+#include <cstdint>
 #include <string>
 #include <tuple>
 #include <type_traits>
@@ -93,9 +94,6 @@ struct Point : Object {
     std::variant<double, Int> y{};
     Any dyn_attrs_{};
 
-    // (object.__str__: its __repr__)
-    str str_();
-
     // L42: def __init__(self, x, y):
     SNK_SMALL void init_(std::variant<double, Int> x, std::variant<double, Int> y);
 
@@ -151,8 +149,10 @@ struct Scaled : Object {
 struct Circle : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
+    std::int64_t size{};
     std::variant<double, Int> r{};
     Any dyn_attrs_{};
+    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L78: def __init__(self, r):
     SNK_SMALL void init_(std::variant<double, Int> r);
@@ -170,8 +170,10 @@ struct Circle : Object {
 struct Square : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
+    std::int64_t size{};
     double side{};
     Any dyn_attrs_{};
+    std::uint64_t fields_set_{};   // a bit for each field that may be read before it is set
 
     // L91: def __init__(self, side):
     SNK_SMALL void init_(double side);
@@ -201,16 +203,18 @@ std::tuple<double, double, double> mixed(
 Optional<std::pair<std::variant<Circle*, Square*>, std::variant<double, Int>>> nearest(
         list<std::variant<Circle*, Square*>> shapes, std::variant<double, Int> d);
 
-// L133: lambda:
+// L136: lambda:
 struct lambda_closure_0 {
-    Point* p;
-    Vector* v;
+    py::Cell<std::variant<Circle*, Square*>>* some;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L133: lambda:
+// L130: def resized(shapes):
+void resized(list<std::variant<Circle*, Square*>> shapes);
+
+// L142: lambda:
 struct lambda_closure_1 {
     Point* p;
     Vector* v;
@@ -219,7 +223,7 @@ struct lambda_closure_1 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L133: lambda:
+// L142: lambda:
 struct lambda_closure_2 {
     Point* p;
     Vector* v;
@@ -228,7 +232,7 @@ struct lambda_closure_2 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L133: lambda:
+// L142: lambda:
 struct lambda_closure_3 {
     Point* p;
     Vector* v;
@@ -237,8 +241,17 @@ struct lambda_closure_3 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L133: lambda:
+// L142: lambda:
 struct lambda_closure_4 {
+    Point* p;
+    Vector* v;
+    Any operator()();
+
+    void trace_fields(py::Tracer& t) const;
+};
+
+// L142: lambda:
+struct lambda_closure_5 {
     Vector* v;
     Point* p;
     Any operator()();
@@ -246,23 +259,15 @@ struct lambda_closure_4 {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L134: lambda:
-struct lambda_closure_5 {
+// L143: lambda:
+struct lambda_closure_6 {
     Vector* v;
     Any operator()();
 
     void trace_fields(py::Tracer& t) const;
 };
 
-// L149: lambda:
-struct lambda_closure_6 {
-    py::Cell<Any>* some;
-    Any operator()();
-
-    void trace_fields(py::Tracer& t) const;
-};
-
-// L130: def main():
+// L139: def main():
 void main();
 
 // dynamic_class_unions.py's top, which the initialisation runs.
@@ -272,7 +277,7 @@ void snk_h_top();
 //         the module (again after one that raised).
 void snk_h_init();
 
-// L152: main()
+// L156: main()
 void snk_h_start();
 
 }  // namespace snk::dynamic_class_unions

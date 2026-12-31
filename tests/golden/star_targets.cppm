@@ -31,7 +31,7 @@ struct P : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int a{};
-    list<Int> b{};
+    list<Int> b = py::unfilled<list<Int>>();
 
     // L9: def __init__(self, xs: list[int]) -> None:
     void init_(list<Int> xs);

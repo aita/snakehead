@@ -141,7 +141,8 @@ void snk_h_top();
 //         import of the module (again after one that raised).
 void snk_h_init();
 
-// L10: told def area(w, h):
+// L0: """A decorated function's __name__, __qualname__ and repr() without hints: its own.""" def
+//         told(fn):
 void snk_h_start();
 
 }  // namespace snk::dynamic_decorated_qualnames

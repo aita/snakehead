@@ -1,0 +1,45 @@
+snakehead-interface 1
+module infer_method_values (infer_method_values.py)
+imports itertools functools
+class Scale: heap
+  field n: int
+  def __init__(n: int) -> None: noalloc; escapes n
+  def by(x: int) -> int: may allocate
+  def even(x: int) -> bool: may raise ZeroDivisionError; may allocate
+  def both(a: int, b: int) -> int: may allocate
+class Plain: heap
+  def go(n: int) -> int: virtual; noalloc; escapes n; overridden in infer_method_values.Double
+class Double(Plain): heap
+  field k: int
+  def __init__(k: int) -> None: noalloc; escapes k
+  def go(n: int) -> int: may allocate
+def apply(g: Callable[[int], int], v: int) -> int: may raise RecursionError; may allocate; escapes v
+def use(p: Plain) -> int: may raise RecursionError; may allocate; escapes p
+def add(a: int, b: int) -> int: may allocate
+def square(x: int) -> int: may allocate
+class Bus: heap
+  field listeners: list[Callable[[str], None]]
+  def __init__() -> None: may raise RecursionError; may allocate
+  def on(listener: Callable[[str], None]) -> None: may raise UnicodeEncodeError, RecursionError; may allocate; escapes listener
+  def emit(text: str) -> None: may raise UnicodeEncodeError, RecursionError, KeyboardInterrupt; may allocate; escapes text
+class Log: heap
+  field tag: str
+  field lines: list[str]
+  def __init__(tag: str) -> None: may raise RecursionError; may allocate; escapes tag
+  def write(line: str) -> None: may allocate
+def show(line: str) -> None: may raise UnicodeEncodeError, RecursionError; noalloc
+class Button: heap
+  field clicked: Callable[[int], None] | None
+  field hook: Callable[[int], None] | None
+  def __init__(clicked: Callable[[int], None] | None) -> None: noalloc; escapes clicked
+  def click(v: int) -> None: may raise TypeError, ValueError, RecursionError; may allocate; escapes v
+def one(n: int) -> None: may raise ValueError, RecursionError; noalloc
+def two(n: int) -> None: may raise ValueError, RecursionError; noalloc
+class Emitter: heap
+  def on(name: str, f: Callable[[int], None]) -> None: may raise ValueError, RecursionError; may allocate; escapes name, f
+  def emit(name: str, x: int) -> None: may raise ValueError, RecursionError, KeyboardInterrupt; may allocate; escapes name, x
+def once(f: Callable[[int], int] | None) -> int: may raise RecursionError; may allocate
+def inc(x: int) -> int: may allocate
+def $init() -> None: may raise RecursionError, ValueError, KeyboardInterrupt, TypeError, ZeroDivisionError, UnicodeEncodeError, KeyError; may allocate
+def $start() -> None: may raise RecursionError, ValueError, KeyboardInterrupt, TypeError, ZeroDivisionError, UnicodeEncodeError, KeyError; may allocate
+cpp-interface 3f8760dbfd14a212f4ba9d391dd389ac

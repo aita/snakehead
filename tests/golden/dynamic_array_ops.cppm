@@ -14,6 +14,7 @@ module;
 #include <string_view>
 #include <tuple>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_array_ops;
@@ -23,8 +24,8 @@ import snakehead;
 namespace snk::dynamic_array_ops {
 
 namespace py = snakehead;
-using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::Object, py::fn,
-        py::list, py::str, py::tuple_of;
+using py::Any, py::BaseException, py::Generator, py::Int, py::Iterator, py::KeyError, py::Object,
+        py::Optional, py::fn, py::list, py::str, py::tuple_of;
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] = "";
@@ -106,24 +107,24 @@ inline bool key_equal(E* a, E* b) { return py::py_eq(a, b); }
 
 inline Any g{};
 inline bool snk_h_set_g{};
-inline Any kk{};
-inline bool snk_h_set_kk{};
-inline Any n{};
-inline bool snk_h_set_n{};
+inline Any a{};
+inline bool snk_h_set_a{};
 inline str c{};
 inline bool snk_h_set_c{};
 inline Any v{};
 inline bool snk_h_set_v{};
 inline fn<Any()> snk_u_gZd1{};
 inline bool snk_h_set_gZd1{};
-inline Any a{};
-inline bool snk_h_set_a{};
 inline Any k{};
 inline bool snk_h_set_k{};
+inline Any kk{};
+inline bool snk_h_set_kk{};
 inline fn<Any()> d{};
 inline bool snk_h_set_d{};
 inline Any o{};
 inline bool snk_h_set_o{};
+inline Any n{};
+inline bool snk_h_set_n{};
 inline fn<Any()> ia{};
 inline bool snk_h_set_ia{};
 inline fn<Any()> im{};
@@ -232,7 +233,7 @@ struct g_closure_71 {
 };
 
 // L237: def partial():
-Any partial();
+Optional<std::pair<Any, KeyError*>> partial();
 
 // L34: def g():
 struct snk_u_gZd1_closure_0 {
@@ -735,15 +736,15 @@ struct lambda_closure_70 {
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, g);
-    py::trace(tracer, kk);
-    py::trace(tracer, n);
+    py::trace(tracer, a);
     py::trace(tracer, c);
     py::trace(tracer, v);
     py::trace(tracer, snk_u_gZd1);
-    py::trace(tracer, a);
     py::trace(tracer, k);
+    py::trace(tracer, kk);
     py::trace(tracer, d);
     py::trace(tracer, o);
+    py::trace(tracer, n);
     py::trace(tracer, ia);
     py::trace(tracer, im);
     py::trace(tracer, ss);

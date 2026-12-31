@@ -178,6 +178,20 @@ The most memory a process of five iterations holds, MB:
 | Mandelbrot | 4.8 | 4.1 | 4.7 | 6.4 | 192.5 | 44.1 | 45.0 | 4.0 |
 | NBody | 7.1 | 4.1 | 6.9 | 8.6 | 315.0 | 44.8 | 45.7 | 3.9 |
 
+## The standard library, against CPython 3.14 and PyPy
+
+```
+python bench/stdlib/measure.py                    # every file; or some: measure.py csv datetime
+```
+
+`bench/stdlib/b_*.py` time one operation of a module at a time (`datetime`, `csv`, `collections`, `itertools`, `functools`,
+`heapq`, `bisect`, `math`, `random`, `statistics`, str and bytes, files, `os.path`, `struct`, `hashlib`, `copy`); `d_only.py` has what
+only dynamic code takes. The table gives nanoseconds under CPython, PyPy and Snakehead, typed and as dynamic code,
+and Snakehead's ratios to the faster of the two others. Each case also prints what a run of three steps answers, and the script says
+where that is not CPython's. The results of CPython and PyPy are kept (`BENCH_OUT`, default `bench/stdlib/build`) until the
+benchmark's text changes. PyPy's few nanoseconds for a case whose arguments never change (`os.path.join` of
+constants) are a call it takes out of the loop.
+
 ## Results (one run of the script)
 
 (Measured with the C++ and the release profile at `-O2`: the C++ column is the script's `-O2` one. The plain

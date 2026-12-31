@@ -21,7 +21,7 @@ import io;
 namespace snk::dynamic_shadowed_builtins {
 
 namespace py = snakehead;
-using py::Any, py::Generator, py::Int, py::Object, py::str, py::tuple_of;
+using py::Any, py::Int, py::Iterator, py::Object, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_shadowed_builtins
 
@@ -189,6 +189,7 @@ struct E2 : ::snk::_enum::IntEnum {
 
 inline Any snk_u_Zudecorated_namedZd_2{};
 inline bool snk_h_set_Zudecorated_namedZd_2{};
+inline Any named{};
 inline Any snk_u_Zudyncls_OuterZpEZd_ZuZumembers_Zu{};
 inline Any snk_u_Zudyncls_OuterZd_P{};
 inline bool snk_h_set_Zudyncls_OuterZd_P{};
@@ -197,10 +198,9 @@ inline Any snk_u_Zudyncls_MZd_ZuZumatch_args_Zu{};
 inline Any snk_u_Zudyncls_E2Zd_ZuZumembers_Zu{};
 inline bool snk_h_set_Zudyncls_E2Zd_ZuZumembers_Zu{};
 inline ::snk::io::StringIO* buf{};
-inline Any named{};
 inline snk_u_OuterZpE* snk_u_Zudyncls_OuterZpEZd_A{};
 inline bool snk_h_set_Zudyncls_OuterZpEZd_A{};
-inline Generator<Any, Any, Any>* tw{};
+inline Iterator<Int>* tw{};
 inline CC* c{};
 inline bool snk_h_set_c{};
 inline E2* snk_u_Zudyncls_E2Zd_ONE{};
@@ -249,14 +249,14 @@ namespace snk::dynamic_shadowed_builtins {
 SNK_SMALL Any _decorated_named(Any a, Any b = py::box(Int(2)));
 
 // L58: nt((lambda *a, k=1: (a, k))(1, 2, k=3)) def pr(*a, **k):
-SNK_SMALL Any _snk_lambda_58_7(tuple_of<Any> _dyn_a, Any k = py::box(Int(1)));
+SNK_SMALL std::pair<tuple_of<Int>, Int> _snk_lambda_58_7(tuple_of<Int> a, Int k = 1);
 
 }  // namespace snk::dynamic_shadowed_builtins
 
 export namespace snk::dynamic_shadowed_builtins {
 
 // L59: def pr(*a, **k):
-SNK_SMALL void pr(tuple_of<Any> _dyn_a, py::dict<str, Any> _dyn_k);
+SNK_SMALL void pr(tuple_of<Int> a, py::dict<str, Any> _dyn_k);
 
 // L61: def g(n):
 void g(const py::Descriptor* n);
@@ -265,7 +265,7 @@ void g(const py::Descriptor* n);
 Any mm(Any x);
 
 // L77: def bad(x):
-Any bad(Any x);
+bool bad(Int x);
 
 // L87: def hasattr(*a):
 SNK_SMALL Any hasattr(tuple_of<Any> _dyn_a);
@@ -294,13 +294,13 @@ struct lambda_closure_1 {
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
     py::trace(tracer, snk_u_Zudecorated_namedZd_2);
+    py::trace(tracer, named);
     py::trace(tracer, snk_u_Zudyncls_OuterZpEZd_ZuZumembers_Zu);
     py::trace(tracer, snk_u_Zudyncls_OuterZd_P);
     py::trace(tracer, snk_u_Zudyncls_OuterZd_E);
     py::trace(tracer, snk_u_Zudyncls_MZd_ZuZumatch_args_Zu);
     py::trace(tracer, snk_u_Zudyncls_E2Zd_ZuZumembers_Zu);
     py::trace(tracer, buf);
-    py::trace(tracer, named);
     py::trace(tracer, snk_u_Zudyncls_OuterZpEZd_A);
     py::trace(tracer, tw);
     py::trace(tracer, c);

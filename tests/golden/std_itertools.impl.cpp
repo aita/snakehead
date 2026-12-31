@@ -100,6 +100,11 @@ Int lambda_closure_4::operator()(Int x)
     return py::small(static_cast<std::int64_t>(x.low_bits() & 1ULL));
 }
 
+Int lambda_closure_5::operator()(Int x)
+{
+    return py::small(static_cast<std::int64_t>(x.low_bits() & 1ULL));
+}
+
 // L15: def main() -> None:
 void main()
 {
@@ -681,7 +686,7 @@ void main()
     std::pair<Int, Iterator<Int>*> item48_35;  SNK_KEEP(item48_35);
     Iterator<Int>* iterable_3 = py::iter_list(list<Int>{1, 3, 2, 4, 5, 7, 9});
             SNK_KEEP(iterable_3); SNK_GC();
-    fn<Int(Int)> key = lambda_closure_4{};
+    fn<Int(Int)> key = lambda_closure_5{};
     Iterator<std::pair<Int, Iterator<Int>*>>* groupby_2 =
             ::snk::itertools::groupby<Int>(iterable_3, key);  SNK_DROP(iterable_3);
     Iterator<std::pair<Int, Iterator<Int>*>>* generator_16 = groupby_2;  SNK_KEEP(generator_16);
@@ -970,32 +975,9 @@ SNK_SMALL Int larger(Int a, Int b)
 // L76: def range_list(n: int) -> list[int]:
 list<Int> range_list(Int n)
 {
-    SNK_DEF("range_list", 76, list<Int>);
+    SNK_DEF("range_list", 76, list<Int>);  SNK_ROOTS((list<Int>) comp);
 
-    list<Int> comp;
-    // L77: [i for i in range(n)]
-    Int i_from_1 = Int(0);
-    Int i_to_1 = n;
-    std::int64_t i_a_1 = 0;
-    std::int64_t i_b_1 = 0;
-    bool i_cut_1 = false;
-    py::range_bounds(i_from_1, i_to_1, 1, i_a_1, i_b_1, nullptr, &i_cut_1);
-    if (i_cut_1) {
-        py::RangeLoop<true> i_range_1 = py::RangeLoop<true>(i_from_1, i_to_1, 1);
-                SNK_GC_WITH(comp, i_range_1);
-        Int i_big_1;
-        for (; i_range_1.next(i_big_1); ) {  SNK_GC_WITH(comp, i_range_1, i_big_1); SNK_POLL(77);
-            comp.append(i_big_1);
-        }
-                SNK_GC_WITH(comp);
-    } else {
-        for (std::int64_t i = i_a_1; i < i_b_1; ) {  SNK_GC_WITH(comp); SNK_POLL(77);
-            const std::int64_t i_end_1 = py::range_block_end(i, i_b_1, 1);
-            for (; i < i_end_1; i++) {  SNK_GC_WITH(comp);
-                comp.append(i);
-            }
-        }
-    }
+    list<Int> comp = py::range_list(0, n, 1);  SNK_KEEP(comp); SNK_GC();
     return comp;
 }
 
@@ -1018,5 +1000,7 @@ void lambda_closure_2::trace_fields(py::Tracer&) const {}
 void lambda_closure_3::trace_fields(py::Tracer&) const {}
 
 void lambda_closure_4::trace_fields(py::Tracer&) const {}
+
+void lambda_closure_5::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::std_itertools

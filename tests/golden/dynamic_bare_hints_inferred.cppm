@@ -25,8 +25,8 @@ export namespace snk::dynamic_bare_hints_inferred {
 struct Bag : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> items{};
-    dict<str, Int> seen{};
+    list<Int> items = py::unfilled<list<Int>>();
+    dict<str, Int> seen = py::unfilled<dict<str, Int>>();
 
     // L6: def __init__(self, items: list) -> None:
     SNK_SMALL void init_(list<Int> items);

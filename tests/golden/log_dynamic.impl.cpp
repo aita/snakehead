@@ -67,11 +67,11 @@ SNK_SMALL void keep(::snk::_snakehead_log::Record* r)
 }
 
 // L26: def work(a, b):
-Any work(Int a, std::variant<double, Int> b)
+Optional<double> work(Int a, std::variant<double, Int> b)
 {
-    SNK_DEF("work", 26, Any);
+    SNK_DEF("work", 26, Optional<double>);
 
-    Any result = {};
+    Optional<double> result = {};
     bool returning = false;
             SNK_ROOTS(a, b, result, (Any) snk_u, (Any) snk_u_1, (Any) snk_u_2, (Any) snk_u_3,
                     (Any) snk_u_4, (Any) tmp_1, (Any) snk_u_5, (Any) d_27_98_,
@@ -107,7 +107,7 @@ Any work(Int a, std::variant<double, Int> b)
     SNK_TRY {
         // L29: return a / b
         double tmp_2 = py::num::truediv(a, b);  SNK_CHECK(29);
-        result = py::box(tmp_2);  SNK_KEEP(result); SNK_GC();
+        result = Optional<double>{py::some, tmp_2};  SNK_KEEP(result);
         returning = true;
     } SNK_EXCEPT(ZeroDivisionError, e) {
         returning = false;
@@ -122,10 +122,10 @@ Any work(Int a, std::variant<double, Int> b)
                     SNK_DROP(made_31_36_);
         }
                 SNK_GC();
-    } SNK_END_GUARD  SNK_DROP(a, b); SNK_PASS();
+    } SNK_END_TRY
     if (returning)
-        return result;  SNK_DROP(result);
-    return Any();
+        return result;
+    return Optional<double>{py::nothing};
 }
 
 // L34: def main():

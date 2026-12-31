@@ -59,7 +59,7 @@ const Type Node::info{sizeof(Node), &trace_node, &count_finalized, false, 1};
 /* large objects: one of a medium class, one with a run of pages of its own */
 struct Medium : Object {
     std::uint64_t magic = MAGIC;
-    char bytes[2000];
+    char bytes[2600];
 };
 struct Huge : Object {
     std::uint64_t magic = MAGIC;

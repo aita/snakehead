@@ -10,8 +10,11 @@
 // they are, an object stays the same object, and None is None.
 module;
 
+#include <string>
 #include <tuple>
+#include <type_traits>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 export module dynamic_flow_converted;
@@ -23,32 +26,50 @@ namespace snk::dynamic_flow_converted {
 namespace py = snakehead;
 using py::Any, py::Int, py::Object, py::list, py::str;
 
+template <class... Ts>
+std::string union_text_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::str_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return str_text(x);
+    }, v);
+}
+
+template <class... Ts>
+std::string union_repr_(const std::variant<Ts...>& v)
+{
+    return std::visit([](const auto& x) -> std::string {
+        using py::repr_text;
+        if constexpr (std::is_same_v<std::decay_t<decltype(x)>, std::monostate>)
+            return "None";
+        else
+            return repr_text(x);
+    }, v);
+}
+
 }  // namespace snk::dynamic_flow_converted
 
 export namespace snk::dynamic_flow_converted {
 
-inline constexpr const char* snk_file_ = "dynamic_flow_converted.py";
-
+struct Leaf;
 struct Queue;
-template <class T> Queue* start(T state_, Any work);
-template <> inline Queue* start<Int>(Int state_, Any work);
-template <> inline Queue* start<bool>(bool state_, Any work);
+Queue* start(Any state_, Leaf* work);
 Any held_in(Any d);
 
 // L7: class Node:
 struct Node : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any key{};
+    Int key{};
     Any value{};
-    Any next{};
+    py::member<Node> next{};
     Any dyn_attrs_{};
 
     // L8: def __init__(self, key, value):
-    SNK_SMALL void init_(Any key, Any value);
-
-    // L7: class Node:
-    SNK_SMALL str repr_();
+    SNK_SMALL void init_(Int key, Int value);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -59,7 +80,7 @@ struct Leaf : Node {
     static const py::Descriptor descriptor;
 
     // L15: def weight(self):
-    SNK_SMALL Any weight();
+    SNK_SMALL std::variant<Int, str> weight();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -68,13 +89,13 @@ struct Leaf : Node {
 struct Queue : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    Any first{};
+    py::member<Node> first{};
     Any state_{};
     Any dyn_attrs_{};
 
-    SNK_SMALL void init_(Any first, Any state_);
+    SNK_SMALL void init_(Leaf* first, Any state_);
 
-    Any add(Node* node);
+    Node* add(Node* node);
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -100,35 +121,22 @@ inline Any NO_NODE{};
 inline Int snk_u_Zudyndef_with_defaultZd_k{};
 
 // L49: def idle(state, work):
-SNK_SMALL Queue* idle(Int state_, Any work);
+SNK_SMALL Queue* idle(Any state_, Any work);
 
-template <class T> SNK_SMALL Queue* start(T state_, Any work);
-
-template <> inline Queue* start<Int>(Int state_, Any work)
-{
-    SNK_DEF("start", 53, Queue*);
-
-    return py::init(py::make<Queue>(), work, py::box(state_));
-}
-
-template <> inline Queue* start<bool>(bool state_, Any work)
-{
-    SNK_DEF("start", 53, Queue*);
-
-    return py::init(py::make<Queue>(), work, py::box(state_));
-}
+// L53: def start(state, work):
+SNK_SMALL Queue* start(Any state_, Leaf* work);
 
 // L57: def pick(n):
 Any pick(Int n);
 
 // L61: def scale(x):
-SNK_SMALL Any scale(Any x);
+SNK_SMALL std::variant<double, Int, str> scale(Any x);
 
 // L65: def chain(items):
-Any chain(list<Int> items);
+Node* chain(list<Int> items);
 
 // L74: def first_of(n):
-SNK_SMALL Any first_of(Any n);
+SNK_SMALL Node* first_of(Int n);
 
 // L78: def three():
 SNK_SMALL Int three();

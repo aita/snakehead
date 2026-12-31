@@ -43,7 +43,7 @@ void main()
         }
     }
     // L12: print([sorted(s) for s in sets])
-    list<list<Int>> comp;  SNK_KEEP(comp);
+    list<list<Int>> comp = list<list<Int>>::with_room(py::room_of(sets));  SNK_KEEP(comp);
     for (set<Int> s : sets) {  SNK_KEEP(s); SNK_GC_POLL(12);
         comp.append(s.sorted());
     }

@@ -10,6 +10,7 @@ module;
 
 #include <cstdint>
 #include <utility>
+#include <variant>
 #include "snakehead/check.hpp"
 
 module dynamic_deque_items;
@@ -23,10 +24,12 @@ namespace py = snakehead;
 using py::Any, py::Generator, py::Int, py::Iterator, py::Object, py::dict, py::list, py::set,
         py::str;
 
+constexpr const char* snk_file_ = "dynamic_deque_items.py";
+
 Q_bfs::Q_bfs(Q* self, dict<Int, list<Int>> g, Int s) : self(self), g(g), s(s) {}
 
 // The machine: runs to the next yield (true) or to the end (false).
-bool Q_bfs::snk_h_step(Any& out)
+bool Q_bfs::snk_h_step(Int& out)
 {
     SNK_PART_OF("Q_bfs", 23);
 
@@ -57,16 +60,14 @@ bool Q_bfs::snk_h_step(Any& out)
                 break;  SNK_LEAVE_POLL();
             // L26: n = q.popleft()
             popleft_1 = q->popleft();  SNK_LEAVE_CHECK(26);
-            n = popleft_1;
+            tmp_1 = py::unbox_int(popleft_1, nullptr);  SNK_LEAVE_CHECK(26);
+            n = tmp_1;
             // L27: yield n
             out = n;  SNK_KEEP(out);
             state = 1;
             return true;
         case 1:;  SNK_LEAVE_CHECK(27);
-            // L28: for m in g.get(n, []):
-            //          if m not in seen: seen.add(m); q.append(m)
-            tmp_1 = py::unbox_int(n, nullptr);  SNK_LEAVE_CHECK(28);
-            m_seq_1 = g.get(tmp_1, list<Int>());
+            m_seq_1 = g.get(n, list<Int>());
             m_it_1 = m_seq_1.begin();
             while (m_it_1 != m_seq_1.end()) {  SNK_GC();
                 m = *m_it_1;
@@ -83,7 +84,7 @@ bool Q_bfs::snk_h_step(Any& out)
 }
 
 // next() without the running link: for a loop over the generator call, which nothing else holds.
-SNK_ALWAYS_INLINE bool Q_bfs::snk_h_next(Any& out)
+SNK_ALWAYS_INLINE bool Q_bfs::snk_h_next(Int& out)
 {
     if (!py::resume()) {
         if (state != py::running_state)
@@ -96,7 +97,7 @@ SNK_ALWAYS_INLINE bool Q_bfs::snk_h_next(Any& out)
 }
 
 // The next value into `out`, or false when the generator is finished.
-bool Q_bfs::next(Any& out)
+bool Q_bfs::next(Int& out)
 {
     py::Unrooted unrooted_;
     py::RunningLink running_;
@@ -115,7 +116,7 @@ void Q::init_(Any it)
     Any boolop = it;  SNK_ROOTS(this, boolop, (::snk::_dyn_collections::deque*) deque_1);
     bool tmp_1 = py::dyn::truth(boolop);  SNK_CHECK_GC(21);
     if (!tmp_1) {
-        boolop = py::box(list<Any>());  SNK_KEEP(boolop); SNK_GC();
+        boolop = py::box(list<Any>::to_fill());  SNK_KEEP(boolop); SNK_GC();
     }
     ::snk::_dyn_collections::deque* deque_1 =
             py::init_rooted(py::make<::snk::_dyn_collections::deque>(), boolop, Any());
@@ -123,16 +124,26 @@ void Q::init_(Any it)
     this->d = deque_1;
 }
 
-// L23: def bfs(self, g, s):
-Iterator<Any>* Q::bfs(dict<Int, list<Int>> g, Int s)
+// L22: def push(self, x):
+Q* Q::push(std::variant<Int, str> x)
 {
-    SNK_DEF("bfs", 23, Iterator<Any>*);
+    SNK_DEF("push", 22, Q*);  SNK_ROOTS(this, x);
+
+    this->d->append(std::visit([](const auto& v) { return py::box(v); }, x));
+            SNK_DROP(x); SNK_CHECK_GC(22);
+    return this;
+}
+
+// L23: def bfs(self, g, s):
+Iterator<Int>* Q::bfs(dict<Int, list<Int>> g, Int s)
+{
+    SNK_DEF("bfs", 23, Iterator<Int>*);
 
     return py::make<dynamic_deque_items::Q_bfs>(this, g, s);
 }
 
 // L9: def f(d, x):
-Any f(Any d, Any x)
+Any f(Any d, std::variant<double, str, std::monostate> x)
 {
     SNK_DEF("f", 9, Any);
 
@@ -142,8 +153,10 @@ Any f(Any d, Any x)
             SNK_ROOTS(d, x, (Any) y, (py::dyn::Loop) loop_1, (Any) held13, (Any) held13_2,
                     (Any) tmp_1, (Any) held13_4, (str) held13_5, (Any) c);
     static_cast<void>(py::dyn::is_exactly_plainly<::snk::_dyn_collections::deque>(d)
-            ? (py::dyn::as_a<::snk::_dyn_collections::deque>(d)->append(x) , Any())
-            : py::dyn::callmethod(site_append_1, d, {x}));  SNK_KEEP(x); SNK_CHECK_GC(10);
+            ? (py::dyn::as_a<::snk::_dyn_collections::deque>(d)->append(
+            std::visit([](const auto& v) { return py::box(v); }, x)) , Any())
+            : py::dyn::callmethod(site_append_1, d,
+            {std::visit([](const auto& v) { return py::box(v); }, x)}));  SNK_CHECK_GC(10);
     d = py::dyn::iadd(d, py::box(list<Any>{py::box(Int(1))}));  SNK_KEEP(d); SNK_CHECK_GC(11);
     Any y;  SNK_KEEP(y);
     // L12: for y in d: print(y, end=" ")
@@ -165,7 +178,7 @@ Any f(Any d, Any x)
     bool held13_6 = py::any_is_object<::snk::_dyn_collections::deque>(d);  SNK_GC();
     py::print_in_turn(held13, held13_2, held13_3, held13_4, held13_5, held13_6);  SNK_CHECK_GC(13);
     py::dyn::setitem(d, py::box(Int(0)), py::box(Int(7)));  SNK_CHECK_GC(14);
-    py::dyn::run(py::dyn::Op(46), "", {d, py::box(Int(1))});  SNK_CHECK_GC(15);
+    py::dyn::delitem(d, py::box(Int(1)));  SNK_CHECK_GC(15);
     Any c = py::dyn::is_exactly_plainly<::snk::_dyn_collections::deque>(d)
             ? py::dyn::as_a<::snk::_dyn_collections::deque>(d)->copy()
             : py::dyn::callmethod(site_copy_1, d, {});  SNK_KEEP(c); SNK_CHECK(16);
@@ -193,9 +206,9 @@ void snk_h_top()
                     (::snk::_dyn_collections::deque*) print_arg0, (Q*) q_3, (Any) tmp_6,
                     (Int) print_arg1, (Q*) q_4, (Any) print_arg2, (Q*) q_5, (Any) tmp_7,
                     (Any) print_arg3, (Any) x, (Q*) q_6, (Q*) q_7, (Q*) q_8, (Q*) q_9, (Q*) q_10,
-                    (Q*) q_11, (::snk::_dyn_collections::deque*) print_arg0_2, (Q*) q_12,
-                    (Any) print_arg1_2, (Q*) q_13, (Any) print_arg2_2, (Q*) q_14,
-                    (Any) print_arg3_2, (Q*) q_15, (Iterator<Any>*) bfs_1, (Any) tmp_8);
+                    (::snk::_dyn_collections::deque*) print_arg0_2, (Q*) q_12, (Any) print_arg1_2,
+                    (Q*) q_13, (Any) print_arg2_2, (Q*) q_14, (Any) print_arg3_2, (list<Int>) comp,
+                    (Int) elt, (Q*) q_15, (dynamic_deque_items::Q_bfs*) Q_bfs_1);
     ::snk::_dyn_collections::snk_h_init();  SNK_GC();
     dynamic_deque_items::d = py::stored_global<Any>(py::dyn::unbound());
     // L4: d = deque(maxlen=3)
@@ -235,26 +248,34 @@ void snk_h_top()
             py::init_rooted(py::make<::snk::_dyn_collections::deque>(), Any(), Any());
             SNK_KEEP(deque_3); SNK_CHECK_GC(18);
     Any tmp_3 = py::box(deque_3);  SNK_KEEP(tmp_3); SNK_CHECK_GC(18);
-    Any f_1 = dynamic_deque_items::f(tmp_3, py::box(str("a")));  SNK_KEEP(f_1); SNK_CHECK_GC(18);
+    Any f_1 = dynamic_deque_items::f(tmp_3,
+            std::variant<double, str, std::monostate>{std::in_place_index<1>, "a"});
+            SNK_KEEP(f_1); SNK_CHECK(18);
     py::print(f_1);  SNK_CHECK_GC(18);
     ::snk::_dyn_collections::deque* deque_4 =
             py::init_rooted(py::make<::snk::_dyn_collections::deque>(),
             py::box(list<Any>{py::box(Int(1)), py::box(Int(2))}), Any());
             SNK_KEEP(deque_4); SNK_CHECK_GC(18);
     Any tmp_4 = py::box(deque_4);  SNK_KEEP(tmp_4); SNK_CHECK_GC(18);
-    Any f_2 = dynamic_deque_items::f(tmp_4, Any());  SNK_KEEP(f_2); SNK_CHECK_GC(18);
+    Any f_2 = dynamic_deque_items::f(tmp_4,
+            std::variant<double, str, std::monostate>{std::in_place_index<2>});
+            SNK_KEEP(f_2); SNK_CHECK(18);
     py::print(f_2);  SNK_CHECK_GC(18);
     // L19: print(f(deque("abc", 2), 3.5))
     ::snk::_dyn_collections::deque* deque_5 =
             py::init_rooted(py::make<::snk::_dyn_collections::deque>(), py::box(str("abc")),
             py::box(Int(2)));  SNK_KEEP(deque_5); SNK_CHECK_GC(19);
     Any tmp_5 = py::box(deque_5);  SNK_KEEP(tmp_5); SNK_CHECK_GC(19);
-    Any f_3 = dynamic_deque_items::f(tmp_5, py::box(3.5));  SNK_KEEP(f_3); SNK_CHECK_GC(19);
+    Any f_3 = dynamic_deque_items::f(tmp_5,
+            std::variant<double, str, std::monostate>{std::in_place_index<0>, 3.5});
+            SNK_KEEP(f_3); SNK_CHECK(19);
     py::print(f_3);  SNK_CHECK_GC(19);
     // L30: q = Q().push(1).push("a")
     Q* q_1 = py::init_rooted(py::make<Q>(), Any());  SNK_KEEP(q_1); SNK_CHECK_GC(30);
-    Q* push_1 = q_1->push<Int>(1);  SNK_KEEP(push_1); SNK_CHECK(30);
-    Q* push_2 = push_1->push<str>("a");  SNK_KEEP(push_2); SNK_CHECK(30);
+    Q* push_1 = q_1->push(std::variant<Int, str>{std::in_place_index<0>, 1});
+            SNK_KEEP(push_1); SNK_CHECK(30);
+    Q* push_2 = push_1->push(std::variant<Int, str>{std::in_place_index<1>, "a"});
+            SNK_KEEP(push_2); SNK_CHECK(30);
     dynamic_deque_items::q = py::stored_global<Q*>(push_2);  SNK_CHECK(30);
     dynamic_deque_items::snk_h_set_q = true;
     // L31: print(q.d, len(q.d), q.d[0], list(q.d), 1 in q.d)
@@ -269,46 +290,52 @@ void snk_h_top()
     Q* q_5 = dynamic_deque_items::q;  SNK_KEEP(q_5);
     Any tmp_7 = py::box(q_5->d);  SNK_KEEP(tmp_7); SNK_CHECK_GC(31);
     Any print_arg3 = py::dyn::run(py::dyn::Op(49), "list", {tmp_7});
-            SNK_KEEP(print_arg3); SNK_CHECK_GC(31);
+            SNK_KEEP(print_arg3);
+            SNK_DROP(deque_1, deque_2, deque_3, deque_4, deque_5, f_1, f_2, f_3);
+            SNK_DROP(push_1, push_2, q_1, q_2, q_3, q_4, q_5, held6_3);
+            SNK_DROP(held6, held6_2, tmp_1, tmp_2, tmp_3, tmp_4, tmp_5, tmp_6); SNK_DROP(tmp_7);
+            SNK_CHECK_GC(31);
     Any x = py::box(Int(1));  SNK_KEEP(x); SNK_GC();
     Q* q_6 = dynamic_deque_items::q;  SNK_KEEP(q_6);
-    bool print_arg4 = q_6->d->snk_u_ZuZucontains_Zu(x);  SNK_CHECK(31);
+    bool print_arg4 = q_6->d->snk_u_ZuZucontains_Zu(x);  SNK_DROP(q_6, x); SNK_CHECK(31);
     py::print_in_turn(py::text_of(print_arg0), print_arg1, print_arg2, print_arg3, print_arg4);
-            SNK_CHECK_GC(31);
+            SNK_DROP(print_arg0, print_arg2, print_arg3); SNK_CHECK_GC(31);
     // L32: q.d.rotate(1); q.d.extend([3, 4]); q.d.appendleft(None); q.d.extendleft("xy")
     Q* q_7 = dynamic_deque_items::q;  SNK_KEEP(q_7);
-    q_7->d->rotate(py::box(Int(1)));  SNK_CHECK_GC(32);
+    q_7->d->rotate(py::box(Int(1)));  SNK_DROP(q_7); SNK_CHECK_GC(32);
     Q* q_8 = dynamic_deque_items::q;  SNK_KEEP(q_8);
-    q_8->d->extend(py::box(list<Any>{py::box(Int(3)), py::box(Int(4))}));  SNK_CHECK_GC(32);
+    q_8->d->extend(py::box(list<Any>{py::box(Int(3)), py::box(Int(4))}));
+            SNK_DROP(q_8); SNK_CHECK_GC(32);
     Q* q_9 = dynamic_deque_items::q;  SNK_KEEP(q_9);
-    q_9->d->appendleft(Any());  SNK_CHECK_GC(32);
+    q_9->d->appendleft(Any());  SNK_DROP(q_9); SNK_CHECK_GC(32);
     Q* q_10 = dynamic_deque_items::q;  SNK_KEEP(q_10);
-    q_10->d->extendleft(py::box(str("xy")));  SNK_CHECK_GC(32);
+    q_10->d->extendleft(py::box(str("xy")));  SNK_DROP(q_10); SNK_CHECK_GC(32);
     // L33: print(q.d, q.d.pop(), q.d.index(3), q.d.count("a"))
-    Q* q_11 = dynamic_deque_items::q;  SNK_KEEP(q_11);
+    Q* q_11 = dynamic_deque_items::q;
     ::snk::_dyn_collections::deque* print_arg0_2 = q_11->d;  SNK_KEEP(print_arg0_2);
     Q* q_12 = dynamic_deque_items::q;  SNK_KEEP(q_12);
-    Any print_arg1_2 = q_12->d->pop();  SNK_KEEP(print_arg1_2); SNK_CHECK(33);
+    Any print_arg1_2 = q_12->d->pop();  SNK_KEEP(print_arg1_2); SNK_DROP(q_12); SNK_CHECK(33);
     Q* q_13 = dynamic_deque_items::q;  SNK_KEEP(q_13);
     Any print_arg2_2 = q_13->d->index(py::box(Int(3)), py::box(Int(0)), Any());
-            SNK_KEEP(print_arg2_2); SNK_CHECK_GC(33);
+            SNK_KEEP(print_arg2_2); SNK_DROP(q_13); SNK_CHECK_GC(33);
     Q* q_14 = dynamic_deque_items::q;  SNK_KEEP(q_14);
-    Any print_arg3_2 = q_14->d->count(py::box(str("a")));  SNK_KEEP(print_arg3_2); SNK_CHECK_GC(33);
+    Any print_arg3_2 = q_14->d->count(py::box(str("a")));
+            SNK_KEEP(print_arg3_2); SNK_DROP(q_14); SNK_CHECK_GC(33);
     py::print_in_turn(py::text_of(print_arg0_2), print_arg1_2, print_arg2_2, print_arg3_2);
-            SNK_CHECK_GC(33);
+            SNK_DROP(print_arg0_2, print_arg1_2, print_arg2_2, print_arg3_2); SNK_CHECK_GC(33);
     // L34: print(list(Q().bfs({1: [2, 3], 2: [4], 3: [4]}, 1)))
+    list<Int> comp;  SNK_KEEP(comp);
+    Int elt;  SNK_KEEP(elt);
     Q* q_15 = py::init_rooted(py::make<Q>(), Any());  SNK_KEEP(q_15); SNK_CHECK_GC(34);
-    Iterator<Any>* bfs_1 = q_15->bfs(
+    dynamic_deque_items::Q_bfs* Q_bfs_1 =
+            py::make<dynamic_deque_items::Q_bfs>(q_15,
             dict<Int, list<Int>>{{1, list<Int>{2, 3}}, {2, list<Int>{4}}, {3, list<Int>{4}}}, 1);
-            SNK_KEEP(bfs_1); SNK_CHECK(34);
-    Any tmp_8 = py::dyn::run(py::dyn::Op(49), "list", {py::dyn::from_iterator(bfs_1)});
-            SNK_KEEP(tmp_8); SNK_DROP(bfs_1, deque_1, deque_2, deque_3, deque_4, deque_5, f_1, f_2);
-            SNK_DROP(f_3, push_1, push_2, q_1, q_10, q_11, q_12, q_13);
-            SNK_DROP(q_14, q_15, q_2, q_3, q_4, q_5, q_6, q_7);
-            SNK_DROP(q_8, q_9, held6_3, held6, held6_2, print_arg0, print_arg0_2, print_arg1_2);
-            SNK_DROP(print_arg2, print_arg2_2, print_arg3, print_arg3_2, tmp_1, tmp_2, tmp_3);
-            SNK_DROP(tmp_4, tmp_5, tmp_6, tmp_7, x); SNK_CHECK_GC(34);
-    py::print(tmp_8);  SNK_DROP(tmp_8); SNK_CHECK_GC(34);
+            SNK_KEEP(Q_bfs_1); SNK_DROP(q_15);
+    while (Q_bfs_1->snk_h_next(elt)) {  SNK_KEEP(elt); SNK_GC_POLL(34);
+        comp.append(elt);
+    }
+            SNK_KEEP(elt); SNK_DROP(Q_bfs_1); SNK_CHECK(34);
+    py::print(comp);  SNK_DROP(comp); SNK_CHECK_GC(34);
 }
 
 // The module's initialisation (dynamic_deque_items.py's top): it runs once, at the first import of
@@ -351,7 +378,7 @@ SNK_CLASS_TABLES(Q, "Q", "__main__");
 
 void Q_bfs::trace_fields(py::Tracer& t) const
 {
-    Generator<Any, py::NoneType, py::NoneType>::trace_fields(t);
+    Generator<Int, py::NoneType, py::NoneType>::trace_fields(t);
     py::trace(t, this->self);
     py::trace(t, this->g);
     py::trace(t, this->s);
@@ -378,13 +405,18 @@ static const py::dyn::Field snk_dyn_Q_fields_[] = {
         static_cast<Q*>(o)->d = x; }},
 };
 static const py::dyn::Param snk_dyn_Q_params0_[] = {{"it", 0, true}};
-static const py::dyn::Param snk_dyn_Q_params1_[] = {{"g", 0, false}, {"s", 0, false}};
+static const py::dyn::Param snk_dyn_Q_params1_[] = {{"x", 0, false}};
+static const py::dyn::Param snk_dyn_Q_params2_[] = {{"g", 0, false}, {"s", 0, false}};
 static const py::dyn::Method snk_dyn_Q_methods_[] = {
     {"__init__", snk_dyn_Q_params0_, 1,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);
         if (py::raised()) return Any(); static_cast<Q*>(o)->init_(a0_); return Any(); }},
-    {"bfs", snk_dyn_Q_params1_, 2,
+    {"push", snk_dyn_Q_params1_, 1,
+        [](Object* o, [[maybe_unused]] const Any* a) -> Any {
+         const auto a0_ = py::dyn::to_union<std::variant<Int, str>>(a[0], "int | str");
+        if (py::raised()) return Any(); return py::box(static_cast<Q*>(o)->push(a0_)); }},
+    {"bfs", snk_dyn_Q_params2_, 2,
         [](Object* o, [[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = py::dyn::to_dict_by<Int, list<Int>>(a[0], "dict[int, list[int]]",
         py::dyn::Given::Keep, [](const Any& x) -> Int { return py::dyn::to_int(x); },
@@ -394,7 +426,7 @@ static const py::dyn::Method snk_dyn_Q_methods_[] = {
 };
 static const py::dyn::Param snk_dyn_Q_init_[] = {{"it", 0, true}};
 static const py::dyn::ClassTable snk_dyn_Q_{&Q::descriptor, snk_dyn_Q_fields_, 1,
-        snk_dyn_Q_methods_, 2, nullptr, 0,
+        snk_dyn_Q_methods_, 3, nullptr, 0,
         [](Object* o) -> Any* { return &static_cast<Q*>(o)->dyn_attrs_; }, snk_dyn_Q_init_, 1,
         []([[maybe_unused]] const Any* a) -> Any {
          const auto a0_ = (py::dyn::missing(a[0]) ? static_cast<Any>(Any()) : a[0]);

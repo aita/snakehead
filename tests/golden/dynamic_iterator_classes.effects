@@ -1,0 +1,30 @@
+R.__init__: noraise; noalloc
+R.__iter__: noraise; noalloc
+R.__next__: may raise StopIteration; may allocate: line 15 makes an int that has no range (`self.i` is a field of plain int), which may be a big int, which allocates
+R._snk_iterate: noraise; may allocate: line 12 creates a generator, which allocates its frame
+Pairs.__init__: noraise; noalloc
+Pairs.__iter__: noraise; noalloc
+Pairs.__next__: may raise StopIteration, IndexError; may allocate: line 30 makes an int that has no range (`self.at` is a field of plain int), which may be a big int, which allocates
+Pairs._snk_iterate: noraise; may allocate: line 27 creates a generator, which allocates its frame
+Even.__next__: may raise StopIteration; may allocate: line 36 calls R.__next__, which makes an int that has no range (`self.i` is a field of plain int), which may be a big int, which allocates (line 15)
+Even._snk_iterate: noraise; may allocate: line 35 creates a generator, which allocates its frame
+Bag.__init__: noraise; noalloc
+Bag.__iter__: noraise; may allocate: line 47 allocates a R object (it escapes: returned at line 47)
+total: may raise IndexError, ValueError; may allocate: line 52 allocates a R object (it escapes: passed to R.__iter__, which keeps it at line 52)
+M.__init__: noraise; noalloc
+M.__enter__: noraise; noalloc
+M.__exit__: noraise; may allocate: line 81 allocates a str
+Swallow.__enter__: noraise; noalloc
+Swallow.__exit__: noraise; may allocate: line 89 allocates a str
+f: noraise; may allocate: line 98 allocates a M object (it escapes: kept by its __enter__ or __exit__ at line 98)
+Base.__init__: noraise; noalloc
+Base.grow: noraise; may allocate: line 116 makes an int that has no range (`self.n` is a field of plain int), which may be a big int, which allocates
+Base.name: noraise; noalloc
+Above.__init__: noraise; noalloc
+Above.grow: noraise; may allocate: line 129 makes an int that has no range (`k` is a parameter of plain int), which may be a big int, which allocates
+Above.name: noraise; may allocate: line 132 calls Above.name, which allocates a str (line 132)
+R__snk_iterate: noraise; may allocate: line 12 is a generator, whose call allocates its frame
+Pairs__snk_iterate: may raise IndexError; may allocate: line 27 is a generator, whose call allocates its frame
+Even__snk_iterate: noraise; may allocate: line 35 is a generator, whose call allocates its frame
+$init: may raise IndexError, ValueError, NameError, StopIteration; may allocate: line 59 calls total, which allocates a R object (it escapes: passed to R.__iter__, which keeps it at line 52) (line 52)
+$start: may raise IndexError, ValueError, NameError, StopIteration; may allocate: line 59 calls $init, which calls total, which allocates a R object (it escapes: passed to R.__iter__, which keeps it at line 52) (line 52)

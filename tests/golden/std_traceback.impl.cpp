@@ -195,15 +195,17 @@ void main()
                 SNK_KEEP(frames); SNK_CHECK(79);
         // L80: print([f.name for f in frames], [f.lineno for f in frames], [f.line for f in
         //         frames])
-        list<str> comp;  SNK_KEEP(comp);
+        list<str> comp = list<str>::with_room(py::room_of(frames));  SNK_KEEP(comp);
         for (::snk::traceback::FrameSummary* f : frames) {  SNK_KEEP(f); SNK_GC_POLL(80);
             comp.append(f->name);
         }
-        list<Optional<Int>> comp_2;  SNK_KEEP(comp_2);
+        list<Optional<Int>> comp_2 = list<Optional<Int>>::with_room(py::room_of(frames));
+                SNK_KEEP(comp_2);
         for (::snk::traceback::FrameSummary* f_2 : frames) {  SNK_KEEP(f_2); SNK_GC_POLL(80);
             comp_2.append(f_2->lineno);
         }
-        list<Optional<str>> comp_3;  SNK_KEEP(comp_3);
+        list<Optional<str>> comp_3 = list<Optional<str>>::with_room(py::room_of(frames));
+                SNK_KEEP(comp_3);
         for (::snk::traceback::FrameSummary* f_3 : frames) {  SNK_KEEP(f_3); SNK_GC_POLL(80);
             comp_3.append(f_3->line);
         }

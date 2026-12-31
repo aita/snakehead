@@ -12,4 +12,4 @@ def fsum(seq: Iterator[float]) -> float: may raise ValueError, OverflowError; ma
 def factorial(n: int) -> int: may raise ValueError, OverflowError; may allocate
 def perm(n: int, k: int | None) -> int: may raise ValueError, OverflowError; may allocate
 def $init() -> None: may raise ValueError; noalloc
-cpp-interface 1ef8f237187a20fb736588707f19b23f
+cpp-interface 1629e181d155baeba956e2731d9722ef

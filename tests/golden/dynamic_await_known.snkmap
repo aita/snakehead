@@ -2,77 +2,77 @@ snakehead-sourcemap 1
 file _dyn_coroutines.cppm ../../stdlib/_dyn_coroutines.py
 30 8 class coroutine:
 file _dyn_coroutines.impl.cpp ../../stdlib/_dyn_coroutines.py
-26 9 def __init__(self, gen, name):
-28 10 self._snk_gen = gen
-29 11 self._snk_state = 0   # 0 made, 1 begun, 2 at its end
-30 12 self.__name__ = name
-31 13 self.__qualname__ = name
-35 15 def __repr__(self):
-41 16 return f"<coroutine object {self.__qualname__} at {id(self):#x}>"
-50 18 def __await__(self):
-52 19 return self
-56 21 def __iter__(self):
-61 22 raise TypeError("'coroutine' object is not iterable")
-66 24 def _snk_go(self):
-72 25 if self._snk_state == 2:
-75 26 raise RuntimeError("cannot reuse already awaited coroutine")
-81 28 def send(self, value):
-88 29 self._snk_go()
-91 30 if self._snk_state == 0 and value is not None:
-94 31 raise TypeError("can't send non-None value to a just-started coroutine")
-97 32 self._snk_state = 1
-98 33 try:
-100 34 return self._snk_gen.send(value)
-l 99 106
-108 36 self._snk_state = 2
-110 37 raise
-l 107 111
-112 33 try:
-118 39 def throw(self, value):
-125 40 self._snk_go()
-126 41 self._snk_state = 1
-127 42 try:
-129 43 return self._snk_gen.throw(value)
-l 128 135
-137 45 self._snk_state = 2
-139 46 raise
-l 136 140
-141 42 try:
-147 48 def close(self):
-152 49 self._snk_state = 2
-153 50 self._snk_gen.close()
-159 53 def awaited(x):
-167 54 """What `await x` goes over: a generator."""
-178 55 if type(x) is coroutine:
-185 56 if x._snk_state != 0:
-191 57 if x._snk_state == 2:
-196 58 raise RuntimeError("cannot reuse already awaited coroutine")
-200 59 raise RuntimeError("coroutine is being awaited already")
-203 60 x._snk_state = 2   # (from here on the one that awaits it has it)
-208 61 return x._snk_gen
-212 62 how = getattr(x, "__await__", None)
-214 63 if how is None:
-216 64 raise TypeError(f"'{type(x).__name__}' object can't be awaited")
-221 65 it = how()
-224 66 if not hasattr(it, "__next__"):
-229 67 raise TypeError(f"__await__() returned non-iterator of type '{type(it).__name__}'")
-235 68 return it
-g 270
-271 68 return it
-g 273
-274 68 return it
-g 276
-277 68 return it
-g 279
-280 68 return it
-g 282
-283 68 return it
-g 285
-286 68 return it
-g 288
-289 68 return it
-g 291
-292 68 return it
+27 9 def __init__(self, gen, name):
+29 10 self._snk_gen = gen
+30 11 self._snk_state = 0   # 0 made, 1 begun, 2 at its end
+31 12 self.__name__ = name
+32 13 self.__qualname__ = name
+36 15 def __repr__(self):
+42 16 return f"<coroutine object {self.__qualname__} at {id(self):#x}>"
+51 18 def __await__(self):
+53 19 return self
+57 21 def __iter__(self):
+62 22 raise TypeError("'coroutine' object is not iterable")
+67 24 def _snk_go(self):
+83 25 if self._snk_state == 2:
+86 26 raise RuntimeError("cannot reuse already awaited coroutine")
+92 28 def send(self, value):
+99 29 self._snk_go()
+102 30 if self._snk_state == 0 and value is not None:
+105 31 raise TypeError("can't send non-None value to a just-started coroutine")
+108 32 self._snk_state = 1
+109 33 try:
+111 34 return self._snk_gen.send(value)
+l 110 117
+119 36 self._snk_state = 2
+121 37 raise
+l 118 122
+123 33 try:
+129 39 def throw(self, value):
+136 40 self._snk_go()
+137 41 self._snk_state = 1
+138 42 try:
+140 43 return self._snk_gen.throw(value)
+l 139 146
+148 45 self._snk_state = 2
+150 46 raise
+l 147 151
+152 42 try:
+158 48 def close(self):
+163 49 self._snk_state = 2
+164 50 self._snk_gen.close()
+170 53 def awaited(x):
+178 54 """What `await x` goes over: a generator."""
+189 55 if type(x) is coroutine:
+196 56 if x._snk_state != 0:
+202 57 if x._snk_state == 2:
+207 58 raise RuntimeError("cannot reuse already awaited coroutine")
+211 59 raise RuntimeError("coroutine is being awaited already")
+214 60 x._snk_state = 2   # (from here on the one that awaits it has it)
+219 61 return x._snk_gen
+223 62 how = getattr(x, "__await__", None)
+225 63 if how is None:
+227 64 raise TypeError(f"'{type(x).__name__}' object can't be awaited")
+232 65 it = how()
+235 66 if not hasattr(it, "__next__"):
+240 67 raise TypeError(f"__await__() returned non-iterator of type '{type(it).__name__}'")
+246 68 return it
+g 281
+282 68 return it
+g 284
+285 68 return it
+g 287
+288 68 return it
+g 290
+291 68 return it
+g 293
+294 68 return it
+g 296
+297 68 return it
+g 299
+300 68 return it
+g 302
+303 68 return it
 file _dyn_builtins.cppm ../../stdlib/_dyn_builtins.py
 32 178 def delegate_(it):
 file _dyn_builtins.impl.cpp ../../stdlib/_dyn_builtins.py
@@ -118,11 +118,11 @@ file dynamic_await_known.cppm dynamic_await_known.py
 217 39 async def calls():
 276 46 def say(x):
 285 45 async def order(log):
-322 54 async def parameter(tells):
-354 58 async def looped():
-387 65 async def raises(n):
-425 74 async def thrown():
-471 10 def __await__(self):
+321 54 async def parameter(tells):
+353 58 async def looped():
+386 65 async def raises(n):
+424 74 async def thrown():
+470 10 def __await__(self):
 file dynamic_await_known.impl.cpp dynamic_await_known.py
 45 15 async def ask(what):
 59 16 return await Wait(what)
@@ -144,103 +144,103 @@ c 320 351 31 _dyn_co_replaced
 c 381 412 35 _dyn_co_tells
 452 39 async def calls():
 469 40 out = [await plain(1, 2), await plain(b=1, a=2), await given(1), await given(1, 2, 3, key=4)]
-618 41 out += [await later(9), await later(9, 1), await plain(*[3, 4])]
-723 42 return out
-c 442 729 39 _dyn_co_calls
-755 46 def say(x):
-760 47 log.append(x)
-761 48 return x
-f 756 762 46 say
-778 45 async def order(log):
-797 46 def say(x):
-800 50 first = await plain(say(1), say(2))
-830 51 return first, await plain(await ask("x"), say(3)), log
-c 768 875 45 _dyn_co_order
-915 54 async def parameter(tells):
-929 55 return await tells(1)
-c 905 980 54 _dyn_co_parameter
-1020 58 async def looped():
-1037 59 out = []
-1038 60 for i in range(3):
-1039 61 out.append(await tells(i))
-1061 62 return out
-c 1010 1067 58 _dyn_co_looped
-1103 69 return await raises(n - 1)
-c 1097 1125 65 _dyn_co_raises
-1139 65 async def raises(n):
-1158 66 if n == 0:
-1160 67 raise ValueError("at the bottom")
-1167 68 try:
-1175 71 print("left", n)
-1181 68 try:
-c 1129 1194 65 _dyn_co_raises
-1239 76 return await ask("a")
-c 1233 1261 74 _dyn_co_thrown
-1275 74 async def thrown():
-1294 75 try:
-1305 78 return "caught", e.args, await ask("b")
-c 1265 1344 74 _dyn_co_thrown
-1395 11 got = yield self.what
-1408 12 return got
-c 1386 1414 10 Wait___await__
-1441 7 def __init__(self, what):
-1443 8 self.what = what
-1447 10 def __await__(self):
-f 1448 1452 10 __await__
-1455 19 async def plain(a, b):
-f 1456 1466 19 plain
-1469 23 async def given(a, b=2, *more, key=3):
-f 1470 1482 23 given
-1485 27 async def later(a, b=5):
-f 1486 1496 27 later
-1499 31 async def replaced(n):
-f 1500 1510 31 replaced
-1513 35 async def tells(n):
-f 1514 1524 35 tells
-1527 39 async def calls():
-f 1528 1541 39 calls
-1544 45 async def order(log):
-f 1545 1560 45 order
-1563 54 async def parameter(tells):
-f 1564 1574 54 parameter
-1577 58 async def looped():
-f 1578 1591 58 looped
-1594 65 async def raises(n):
-f 1595 1610 65 raises
-1613 74 async def thrown():
-f 1614 1627 74 thrown
-1630 81 def drive(coro, answers=()):
-1650 82 asked, value, answers = [], None, list(answers)
-1659 83 while True:
-1660 84 try:
-1662 85 asked.append(coro.send(value))
-l 1661 1669
-1670 87 return e.value, asked
-l 1670 1672
-1674 89 return type(e).__name__, str(e)
-l 1673 1679
-1680 84 try:
-1682 90 value = answers.pop(0)
-1686 83 while True:
-f 1631 1687 81 drive
-1690 0 
-1708 81 def drive(coro, answers=()):
-1712 93 print(drive(calls()))
-1717 94 print(drive(order([]), ["sent"]))
-1723 95 print(drive(parameter(replaced)))
-g 1729
-1730 95 print(drive(parameter(replaced)))
-1737 96 print(drive(looped()))
-1742 97 print(drive(raises(2)))
-1747 98 c = thrown()
-1750 99 print(c.send(None), c.throw(KeyError("k")))
-1765 100 print(c.close())
-1772 101 c = thrown()
-1775 102 print(c.send(None))
-1781 103 c.close()
-1787 104 kept = plain(1, 2)
-1791 105 print(type(kept).__name__, drive(kept))
-f 1691 1800 1 <module>
-1804 0 
-g 2078
-g 2082
+617 41 out += [await later(9), await later(9, 1), await plain(*[3, 4])]
+722 42 return out
+c 442 728 39 _dyn_co_calls
+754 46 def say(x):
+759 47 log.append(x)
+760 48 return x
+f 755 761 46 say
+777 45 async def order(log):
+796 46 def say(x):
+799 50 first = await plain(say(1), say(2))
+828 51 return first, await plain(await ask("x"), say(3)), log
+c 767 872 45 _dyn_co_order
+912 54 async def parameter(tells):
+926 55 return await tells(1)
+c 902 977 54 _dyn_co_parameter
+1017 58 async def looped():
+1034 59 out = []
+1035 60 for i in range(3):
+1036 61 out.append(await tells(i))
+1058 62 return out
+c 1007 1064 58 _dyn_co_looped
+1100 69 return await raises(n - 1)
+c 1094 1122 65 _dyn_co_raises
+1136 65 async def raises(n):
+1155 66 if n == 0:
+1157 67 raise ValueError("at the bottom")
+1164 68 try:
+1172 71 print("left", n)
+1178 68 try:
+c 1126 1191 65 _dyn_co_raises
+1236 76 return await ask("a")
+c 1230 1258 74 _dyn_co_thrown
+1272 74 async def thrown():
+1291 75 try:
+1302 78 return "caught", e.args, await ask("b")
+c 1262 1341 74 _dyn_co_thrown
+1393 11 got = yield self.what
+1404 12 return got
+c 1383 1410 10 Wait___await__
+1437 7 def __init__(self, what):
+1439 8 self.what = what
+1443 10 def __await__(self):
+f 1444 1448 10 __await__
+1451 19 async def plain(a, b):
+f 1452 1462 19 plain
+1465 23 async def given(a, b=2, *more, key=3):
+f 1466 1478 23 given
+1481 27 async def later(a, b=5):
+f 1482 1492 27 later
+1495 31 async def replaced(n):
+f 1496 1506 31 replaced
+1509 35 async def tells(n):
+f 1510 1520 35 tells
+1523 39 async def calls():
+f 1524 1537 39 calls
+1540 45 async def order(log):
+f 1541 1556 45 order
+1559 54 async def parameter(tells):
+f 1560 1570 54 parameter
+1573 58 async def looped():
+f 1574 1587 58 looped
+1590 65 async def raises(n):
+f 1591 1606 65 raises
+1609 74 async def thrown():
+f 1610 1623 74 thrown
+1626 81 def drive(coro, answers=()):
+1646 82 asked, value, answers = [], None, list(answers)
+1655 83 while True:
+1656 84 try:
+1658 85 asked.append(coro.send(value))
+l 1657 1665
+1666 87 return e.value, asked
+l 1666 1668
+1670 89 return type(e).__name__, str(e)
+l 1669 1675
+1676 84 try:
+1678 90 value = answers.pop(0)
+1682 83 while True:
+f 1627 1683 81 drive
+1686 0 
+1704 81 def drive(coro, answers=()):
+1708 93 print(drive(calls()))
+1713 94 print(drive(order([]), ["sent"]))
+1719 95 print(drive(parameter(replaced)))
+g 1725
+1726 95 print(drive(parameter(replaced)))
+1733 96 print(drive(looped()))
+1738 97 print(drive(raises(2)))
+1743 98 c = thrown()
+1746 99 print(c.send(None), c.throw(KeyError("k")))
+1761 100 print(c.close())
+1768 101 c = thrown()
+1771 102 print(c.send(None))
+1777 103 c.close()
+1783 104 kept = plain(1, 2)
+1786 105 print(type(kept).__name__, drive(kept))
+f 1687 1795 1 <module>
+1799 0 
+g 2072
+g 2076

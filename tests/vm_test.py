@@ -67,9 +67,29 @@ def last_line(text: str) -> str:
 # The C++ path's pinned differences (corpus_test.KNOWN_STDOUT: a generator a variable holds is
 # closed at the program's end, SPEC.md 8.1 item 1) hold for the VM too.
 CORPUS_KNOWN: set[str] = {
-    "dyn_typed_dict_reads", "dyn_typed_dict_changes", "dyn_typed_dict_taken", "dyn_typed_dict_steps",   # a dict[str, int] in dynamic code: a TypeError (docs/design/typed-tables.md)
-    "dyn_typed_none",   # a value of another type in a dict[str, int | None] or a dict of dicts: seen when typed code reads it
-    "dyntyped_refusals",   # a tuple put into a list[tuple[int, int]]: a TypeError that says it is not supported yet (docs/differences.md)
+    "dyn_typed_dict_changes", "dyn_typed_dict_taken",   # a dict[str, int] that typed code takes from dynamic code: a TypeError (docs/design/typed-tables.md)
+    "dyn_typed_none",   # what VM_LINES has
+}
+
+# The lines that the VM prints otherwise than the C++ path does (corpus_test.KNOWN_STDOUT), by the VM's: a value of another type in a
+# dict[str, int | None] or a dict[str, str | None] is an error when typed code reads it, and a dict with tuples or typed dicts in it is no
+# dynamic code's yet
+VM_LINES: dict[str, dict[str, str]] = {
+    "dyn_typed_none": {
+        "many refused": "many ((1, 2), {'k': (1, 2)})",
+        "key (1, 2)": "key refused",
+        "t refused": "t ((None, 2), 'none', (None, 2))",
+        "t animal refused": "t animal (2, 't')",
+        "i wrong x": "i wrong refused",
+        "i wrong update None": "i wrong update refused",
+        "i wrong update kw None": "i wrong update kw refused",
+        "i wrong ior None": "i wrong ior refused",
+        "i wrong setdefault x": "i wrong setdefault refused",
+        "i float 1.5": "i float refused",
+        "s wrong 1": "s wrong refused",
+        "di refused": "di ({'k': 6}, 7)",
+        "text refused": "text (\"{'k': None}\", \"{'k': (None, 1)}\", True)",
+    },
 }
 
 
@@ -168,6 +188,10 @@ def corpus(snakehead: Path, shvm: Path, out: Path, names: set[str] | None = None
                 said.append(f"note corpus {name}: now the same as CPython (drop it from CORPUS_KNOWN)")
         elif name not in CORPUS_KNOWN:
             said.append(f"FAIL corpus {name}: exit status {vm_rc}, CPython {py.returncode}")
+        elif vm_rc == "timeout" or int(vm_rc) < 0:   # (a known difference is an error that says what it is, never a crash)
+            said.append(f"FAIL corpus {name}: exit status {vm_rc} of a program known to differ")
+        elif name in VM_LINES and pinned is not None and "".join(VM_LINES[name].get(l, l) + "\n" for l in vm_out.splitlines()) != pinned[0]:
+            said.append(f"FAIL corpus {name}: other lines than VM_LINES has")
         if name in FRAMES and vm_rc != "timeout" and frames(vm.stderr) != frames(py.stderr):
             said.append(f"FAIL corpus {name}: the traceback's frames {frames(vm.stderr)}, CPython {frames(py.stderr)}")
         return 1, 1, same, said
@@ -341,7 +365,10 @@ def verify_check(snakehead: Path, shvm: Path, out: Path, ops: list[str]) -> int:
 TYPED_DICT_PROGRAM = """# snakehead: dynamic
 class A:
     def __init__(self) -> None:
-        self.d: dict[KEY, VALUE] = {}
+        self.d: dict[KEY, VALUE] = {FIRST: ONE}
+
+    def last(self) -> VALUE:
+        return list(self.d.values())[-1]
 
     def m(self) -> dict[KEY, VALUE]:
         return self.d
@@ -359,23 +386,38 @@ def f(a):
             print(e)
 
 
+def change(a):
+    a.d[SECOND] = TWO
+    print(a.d, a.last())
+    try:
+        a.d[SECOND] = None
+        a.last()
+    except TypeError:
+        print("refused")
+
+
 f(A())
+change(A())
 """
 
 
 def typed_dict_check(snakehead: Path, env: dict[str, str], out: Path) -> int:
-    """A typed dict of plain words read by dynamic code (a field, a result, a property): a
-    TypeError, where the values were shown wrongly before."""
+    """A typed dict of plain words read and changed by dynamic code (a field, a result, a property): what CPython shows, and
+    a value of another type is a TypeError, at the latest where typed code reads it."""
     src = out / "typed_dict.py"
-    for key, value in (("int", "int"), ("str", "int"), ("str", "float"), ("str", "bool"), ("bool", "str")):
-        src.write_text(TYPED_DICT_PROGRAM.replace("KEY", key).replace("VALUE", value))
+    for key, value, first, second, one, two in (("int", "int", "1", "2", "3", "4"), ("str", "int", "'a'", "'b'", "3", "-4"), ("str", "float", "'a'", "'b'", "1.5", "2.0"),
+                                                ("str", "bool", "'a'", "'b'", "True", "False"), ("bool", "str", "True", "False", "'x'", "'y'")):
+        text = TYPED_DICT_PROGRAM
+        for name, given in (("KEY", key), ("VALUE", value), ("FIRST", first), ("SECOND", second), ("ONE", one), ("TWO", two)):
+            text = text.replace(name, given)
+        src.write_text(text)
         r = subprocess.run([str(snakehead), "vm", str(src), "-o", str(out / "typed_dict.shbc"), "--run"],
                            capture_output=True, text=True, env=env, timeout=300)
-        want = f"a dict[{key}, {value}] read by dynamic code is not supported yet: make it a dict[str, Any]\n" * 3
+        want = f"{{{first}: {one}}}\n" * 2 + f"[{{{first}: {one}}}]\n{{{first}: {one}, {second}: {two}}} {two.strip(chr(39))}\nrefused\n"
         if r.stdout != want:
-            print(f"FAIL typed dict: a dict[{key}, {value}] read by dynamic code gives {r.stdout!r}\n{r.stderr[-500:]}")
+            print(f"FAIL typed dict: a dict[{key}, {value}] in dynamic code gives {r.stdout!r}\n{r.stderr[-500:]}")
             return 1
-    print("ok   typed dict (one of plain words read by dynamic code is an error)")
+    print("ok   typed dict (one of plain words, read and changed by dynamic code)")
     return 0
 
 

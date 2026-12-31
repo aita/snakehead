@@ -114,7 +114,7 @@ void main()
         }
                 SNK_DROP(ex);
         list<py::Future<Int>*> fs = comp_2;  SNK_KEEP(fs); SNK_DROP(comp_2);
-        list<Int> comp_3;  SNK_KEEP(comp_3);
+        list<Int> comp_3 = list<Int>::with_room(py::room_of(fs));  SNK_KEEP(comp_3);
         for (py::Future<Int>* f : fs) {  SNK_KEEP(f); SNK_GC_POLL(24);
             // L24: [f.result() for f in fs]
             Int tmp_2 = f->result();  SNK_CHECK(24);

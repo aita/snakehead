@@ -1,0 +1,42 @@
+snakehead-interface 1
+module dynamic_idle_methods (dynamic_idle_methods.py)
+imports _dyn_slice
+class Flat: heap
+  field width: Any
+  field height: Any
+  field data: array[float]
+  def __init__(w: Any, h: Any, data: Any) -> None: may raise IndexError, OverflowError, ValueError, TypeError, MemoryError, AttributeError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes w, h
+  def _idx(x: int, y: int) -> int: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x, y
+  def __getitem__(x_y: tuple[int, int]) -> float: virtual; may raise IndexError, AttributeError, TypeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x_y; overridden in dynamic_idle_methods.Rows
+  def __setitem__(x_y: tuple[int, int], val: float) -> None: virtual; may raise IndexError, OverflowError, AttributeError, TypeError, ValueError, KeyError, ZeroDivisionError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes x_y, val; overridden in dynamic_idle_methods.Rows
+  def setup(data: Any) -> None: may raise NotImplementedError; noalloc
+  def indexes() -> Iterator[tuple[int, int]]: may raise RecursionError; may allocate; escapes self
+  def copy_data_from(other: Rows) -> None: virtual; may raise NotImplementedError; noalloc; overridden in dynamic_idle_methods.Rows
+class Rows(Flat): heap
+  field $own0_data: list[Any]
+  def __init__(w: Any, h: Any, data: Any) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, MemoryError, KeyboardInterrupt; may allocate; escapes w, h
+  def __getitem__(idx: tuple[int, int]) -> float: may raise IndexError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate
+  def $ov240___getitem__(idx: int) -> array[float]: may raise IndexError, TypeError, RecursionError; noalloc
+  def __setitem__(idx: tuple[int, int], val: float) -> None: may raise IndexError, TypeError, AttributeError, ValueError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes val
+  def $ov240___setitem__(idx: int, val: array[float]) -> None: may raise TypeError, IndexError, RecursionError; noalloc; escapes val
+  def copy_data_from(other: Rows) -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
+def relax(omega: float, G: Flat, cycles: int) -> None: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
+def grid(loops: int, n: int, cycles: int, Array: Any) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes n, Array
+def factor(A: Rows) -> None: may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate
+def rows(loops: int, n: int) -> float: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, MemoryError, KeyboardInterrupt; may allocate; escapes n
+def words(loops: int, text: str) -> str: may raise MemoryError, OverflowError; may allocate
+def once(name: str, func: Any, _dyn_args: tuple[Any, ...]) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes name, func, _dyn_args
+def named(name: Any) -> float | str: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes name
+class Late: heap
+  field a: int
+  def __init__() -> None: noalloc
+  def fill(x: Any) -> None: may raise NotImplementedError; noalloc
+class Maker: heap
+  field x: list[int] | str | None
+  def __init__(x: int | None) -> None: may raise RecursionError; may allocate; escapes x
+  def fill(x: int) -> None: may raise RecursionError; may allocate; escapes x
+def by_text(o: Maker, n: int) -> Any: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError; may allocate; escapes o, n
+def Flat_indexes(self: Flat) -> Iterator[tuple[int, int]]: generator; may raise AttributeError, TypeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt; may allocate; escapes self
+def $init() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, MemoryError, UnicodeEncodeError; may allocate
+def $start() -> None: may raise TypeError, AttributeError, ValueError, IndexError, KeyError, ZeroDivisionError, OverflowError, StopIteration, RuntimeError, RecursionError, AssertionError, NameError, NotImplementedError, KeyboardInterrupt, MemoryError, UnicodeEncodeError; may allocate
+cpp-interface 79a53ad960c343fafc339ec93afcc6f6

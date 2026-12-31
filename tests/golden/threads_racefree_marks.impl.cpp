@@ -451,7 +451,8 @@ void main()
             Int snk_u = py::len(
                     py::line_arg(py::load(s->items)));  SNK_KEEP(snk_u);
             bool comp_3 = true;
-            list<bool> comp_4;  SNK_KEEP(comp_4);
+            list<bool> comp_4 = list<bool>::with_room(py::room_of(py::load(s->items)));
+                    SNK_KEEP(comp_4);
             const bool comp_own_1_2 = comp_4.unshared();
             {
                 auto held_2 = py::load(s->items);  SNK_KEEP(held_2);

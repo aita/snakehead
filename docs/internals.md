@@ -49,7 +49,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/ocaml/src/semantic/dropped_hints.ml` | the hints of dynamic code that count as none, as their types cannot be made ([no-hints.md](no-hints.md)) |
 | `compiler/ocaml/src/semantic/module_values.ml` | a module as a value of dynamic code (`stdlib/_dyn_modules.py`) |
 | `compiler/ocaml/src/semantic/flow.ml` | the flow of types over the whole program ([design/flow-types.md](design/flow-types.md)): the set of what each parameter, local, result, field and module variable can hold, found before the checker runs and without regard to the order of the definitions; the objects of a class used as a container kept apart by the place that makes them, in a second solving; what the object of an attribute or a call can be (`Flow.receiver`); the types it gives the names that the inference leaves `Any`, tried in loads of their own (`Front.load_program`) |
-| `compiler/ocaml/src/semantic/dynamic.ml`, `anys.ml`, `anys_report.ml`, `whose.ml`, `unreached.ml`, `early_reads.ml`, `const_params.ml`, `given.ml`, `enum_twins.ml`, `typed_loops.ml` | dynamic code: the rewrite of its modules, inner loops written twice, which names are `Any`s and how many, the functions that nothing can call, the variables read while a module's top runs, what typed code does with a list it is given, a typed module's Enums there |
+| `compiler/ocaml/src/semantic/dynamic.ml`, `anys.ml`, `anys_report.ml`, `whose.ml`, `unreached.ml`, `early_reads.ml`, `const_params.ml`, `given.ml`, `enum_twins.ml`, `std_uses.ml`, `typed_loops.ml` | dynamic code: the rewrite of its modules, inner loops written twice, which names are `Any`s and how many, the functions that nothing can call, the variables read while a module's top runs, what typed code does with a list it is given, a typed module's Enums there, where a standard module is dynamic code's |
 | `compiler/ocaml/src/semantic/callgraph.ml`, `runtime_calls.ml`, `settled.ml`, `facts.ml` | the call graph with its components and worklist; which methods the runtime calls on a value; answers about an expression remembered while the lowering runs; the facts a lowering reads ([build.md](build.md), "Timings") |
 | `compiler/ocaml/src/semantic/jobs_check.ml`, `pools.ml`, `thread_types.ml`, `thread_vars.ml` | what a job may reach; which kind of executor a program has; the classes and the module variables that no other thread reaches |
 | `compiler/ocaml/src/semantic/value_classes.ml` | which ordinary classes `build` holds by value, as the frozen dataclasses they could have been written as (docs/design/value-classes.md) |
@@ -71,6 +71,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/ocaml/src/lower/genregions.ml` | generators: what their lowering depends on, regions (try, with, for) as state machines of their own |
 | `compiler/ocaml/src/lower/lstmt.ml` | statements: assignments, loops, returns, guards for try and with, suspending a generator |
 | `compiler/ocaml/src/lower/quick.ml` | the copy of an innermost `range()` loop that does its rounds while every int is small and every index in range ([design/quick-loops.md](design/quick-loops.md)) |
+| `compiler/ocaml/src/lower/twin.ml` | the quick way through a small function, an expression or a loop of dynamic code, before the general one ([design/quick-functions.md](design/quick-functions.md)) |
 | `compiler/ocaml/src/lower/enum_cpp.ml` | Enums and Flags as C++ text |
 | `compiler/ocaml/src/lower/shadow.ml`, `fuse.ml` | the shadow stack's frames and the safe points ([memory.md](memory.md)); a field counted and then tested, made one operation after them |
 | `compiler/ocaml/src/lower/eager.ml`, `keep.ml` | which big integers are given back at once; the fields of numbers not read twice in a program with threads |
@@ -291,7 +292,9 @@ python tests/flow_test.py [--awfy] [NAME ...]       # the flow of types: no type
                                                     # the definitions shuffled give the same sets; the sets a program of tests/flow says it has
                                                     # (design/flow-types.md)
 python tests/index_apart_random_test.py [--seeds A:B] [--cpp]  # random classes whose index or field is of two kinds (Apart) against CPython
+python tests/table_calls_test.py                               # functions called by name or out of a table, in each form: their loops have quick copies
 python tests/quick_loops_random_test.py [--seeds A:B] [--release]  # random loops over arrays of floats, compiled (design/quick-loops.md), against CPython
+python tests/quick_random_test.py [--seeds A:B] [--release]        # random small functions and classes of dynamic code (design/quick-functions.md), the same
 python tests/flow_random_test.py [--count N --seed S] [--cc] [--off]  # random built-in calls and operators whose values go through a field of several
                                                     # types to names of one, against CPython: what the flow of types proves of them
 python tests/hints_out_test.py [--native N --seed S] [NAME ...]  # the tests' programs with their hints taken out, as dynamic code against

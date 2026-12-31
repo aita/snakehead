@@ -1,0 +1,15 @@
+snakehead-interface 1
+module threads_remove_equal (threads_remove_equal.py)
+imports threading
+class P: value dataclass frozen
+  field on: bool
+  field n: int
+  dataclass eq hash repr; init(on: bool, n: int)
+class Same: heap
+  field n: int
+  def __init__(n: int) -> None: noalloc; escapes n
+  def __eq__(other: Same) -> bool: noalloc
+def work() -> None: may raise ValueError, KeyboardInterrupt, KeyError, RecursionError; may allocate
+def $init() -> None: may raise KeyboardInterrupt, RuntimeError, NameError, RecursionError, ValueError, KeyError, OverflowError; may allocate
+def $start() -> None: may raise KeyboardInterrupt, RuntimeError, NameError, RecursionError, ValueError, KeyError, OverflowError; may allocate
+cpp-interface 46adf422e1766115a192b5803388440d

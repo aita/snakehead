@@ -32,6 +32,7 @@ module;
 #include <cstddef>
 #include <cstdint>
 #include <string_view>
+#include <utility>
 #include "snakehead/check.hpp"
 
 export module re._engine;
@@ -45,7 +46,7 @@ using py::Any, py::Int, py::Object, py::bytearray, py::bytes, py::list, py::str;
 
 // reflection's string pool: the names in this module's member tables (N6)
 inline constexpr char reflect_pool_[] =
-        "op\000arg\000nxt\000sub\000lo\000hi\000size\000text\000table\000wide\000high\000fold\000negated\000words\000alts\000code\000istext\000at\000refers\000set_node\000one\000block\000body\000known\000budget\000add\000groups\000node\000search_kind\000least\000part\000byte\000literal\000first\000set\000run\000count\000prev\000last_ptr\000jump\000ptr\000toplevel\000lastmark\000lastindex\000rep\000below\000above\000program\000begin\000start\000end\000marks\000must_advance\000match_all\000repeat\000saved\000steps\000top\000again\000reset\000advance\000match\000search\000";
+        "op\000arg\000nxt\000sub\000lo\000hi\000size\000text\000table\000wide\000high\000fold\000negated\000whole\000words\000alts\000code\000istext\000at\000refers\000set_node\000one\000block\000body\000known\000budget\000add\000masks\000before\000width\000after\000find\000groups\000node\000search_kind\000least\000part\000byte\000literal\000first\000heads\000places\000needed\000set\000run\000count\000prev\000last_ptr\000jump\000ptr\000toplevel\000lastmark\000lastindex\000rep\000below\000above\000program\000begin\000start\000end\000marks\000must_advance\000match_all\000repeat\000saved\000steps\000top\000again\000reset\000advance\000match\000search\000";
 
 }  // namespace snk::re::_engine
 
@@ -64,6 +65,7 @@ void _utf8(Int c, bytearray out_);
 list<Node_*> _after_ends(list<Node_*> ends, Node_* node);
 Node_* _literal_node(bytearray literal);
 void _mark_alternatives(Node_* start);
+void _mark_whole(Node_* node);
 Node_* _run_of(Node_* node, bool istext);
 void _mark_alternative(Node_* alt);
 std::int64_t _count(State* st, Node_* node, std::int64_t ptr, std::int64_t most);
@@ -100,6 +102,8 @@ constexpr std::int64_t FOLD_NONE_ = 0;
 constexpr std::int64_t FOLD_ASCII_ = 1;
 constexpr std::int64_t FOLD_UNICODE_ = 2;
 constexpr std::int64_t FOLD_LOCALE_ = 3;
+constexpr std::int64_t HEADS_ = 8;
+constexpr std::int64_t WIDE_ = 1048576;
 constexpr std::int64_t SEARCH_ALL_ = 0;
 constexpr std::int64_t SEARCH_BYTE_ = 1;
 constexpr std::int64_t SEARCH_TEXT_ = 2;
@@ -122,7 +126,7 @@ constexpr std::int64_t J_ATOMIC_GROUP_ = 13;
 constexpr std::int64_t J_ASSERT_ = 14;
 constexpr std::int64_t J_ASSERT_NOT_ = 15;
 
-// L172: class _Node:
+// L176: class _Node:
 struct Node_ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
@@ -139,10 +143,11 @@ struct Node_ : Object {
     std::int64_t high{};
     std::int64_t fold{};
     bool negated{};
-    list<Int> words{};
-    list<Node_*> alts{};
+    bool whole{};
+    list<Int> words = py::unfilled<list<Int>>();
+    list<Node_*> alts = py::unfilled<list<Node_*>>();
 
-    // L173: def __init__(self, op: i64) -> None:
+    // L177: def __init__(self, op: i64) -> None:
     void init_(std::int64_t op);
 
     void trace_fields(py::Tracer& t) const;
@@ -165,6 +170,7 @@ inline constexpr py::FieldType Node_Zutypes_[] =
         {py::Kind::Any, 0, false, 4, nullptr, nullptr},
         {py::Kind::Fixed, 3, false, 0, nullptr, nullptr},
         {py::Kind::Fixed, 3, false, 0, nullptr, nullptr},
+        {py::Kind::Bool, 0, false, 0, nullptr, nullptr},
         {py::Kind::Bool, 0, false, 0, nullptr, nullptr},
         {py::Kind::List, 0, false, 4, py::reflect::container_descriptor<list<Int>>(), nullptr},
         {py::Kind::List, 0, false, 4, py::reflect::container_descriptor<list<Node_*>>(), nullptr}};
@@ -196,47 +202,49 @@ inline constexpr py::Member Node_Zumembers_[] =
         nullptr}, {52, py::MemberKind::Field, 1038, &Node_Zutypes_[12],
         static_cast<std::uint32_t>(offsetof(Node_, negated) - py::object_offset_of<Node_>), 0, 0, 0,
         0, nullptr}, {60, py::MemberKind::Field, 1038, &Node_Zutypes_[13],
-        static_cast<std::uint32_t>(offsetof(Node_, words) - py::object_offset_of<Node_>), 0, 0, 0,
+        static_cast<std::uint32_t>(offsetof(Node_, whole) - py::object_offset_of<Node_>), 0, 0, 0,
         0, nullptr}, {66, py::MemberKind::Field, 1038, &Node_Zutypes_[14],
+        static_cast<std::uint32_t>(offsetof(Node_, words) - py::object_offset_of<Node_>), 0, 0, 0,
+        0, nullptr}, {72, py::MemberKind::Field, 1038, &Node_Zutypes_[15],
         static_cast<std::uint32_t>(offsetof(Node_, alts) - py::object_offset_of<Node_>), 0, 0, 0, 0,
         nullptr}};
 inline constexpr std::uint16_t Node_Zuby_name_[] =
-        {14, 1, 11, 5, 10, 4, 12, 2, 0, 6, 3, 8, 7, 9, 13};
+        {15, 1, 11, 5, 10, 4, 12, 2, 0, 6, 3, 8, 7, 13, 9, 14};
 inline constexpr py::MemberRef Node_Zuvars_[] =
         {{0, 0}, {0, 1}, {0, 2}, {0, 3}, {0, 4}, {0, 5}, {0, 6}, {0, 7}, {0, 8}, {0, 9}, {0, 10},
-        {0, 11}, {0, 12}, {0, 13}, {0, 14}};
-inline constexpr py::TypeTable Node_Zutable_{reflect_pool_, Node_Zumembers_, Node_Zuby_name_, 15,
-        nullptr, nullptr, nullptr, 0, Node_Zuvars_, 15, 1};
+        {0, 11}, {0, 12}, {0, 13}, {0, 14}, {0, 15}};
+inline constexpr py::TypeTable Node_Zutable_{reflect_pool_, Node_Zumembers_, Node_Zuby_name_, 16,
+        nullptr, nullptr, nullptr, 0, Node_Zuvars_, 16, 1};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
 
-// L332: class _Linker:
+// L337: class _Linker:
 // Links a pattern's code into nodes.
 struct Linker_ : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<Int> code{};
+    list<Int> code = py::unfilled<list<Int>>();
     bool istext{};
     Int at{};
     bool refers{};
 
-    // L335: def __init__(self, code: list[int], istext: bool) -> None:
+    // L340: def __init__(self, code: list[int], istext: bool) -> None:
     SNK_SMALL void init_(list<Int> code, bool istext);
 
-    // L341: def set_node(self, words: list[int], fold: int, negated: bool) -> _Node:
+    // L346: def set_node(self, words: list[int], fold: int, negated: bool) -> _Node:
     Node_* set_node(list<Int> words, Int fold, bool negated);
 
-    // L361: def one(self, i: int) -> _Node:
+    // L366: def one(self, i: int) -> _Node:
     // The node of the instruction at i, which matches one character; self.at: after it.
     Node_* one(Int i);
 
-    // L409: def block(self, i: int, stop: int, ends: list[_Node]) -> list[_Node]:
+    // L414: def block(self, i: int, stop: int, ends: list[_Node]) -> list[_Node]:
     // Links the code from i to stop, or to a JUMP, after the nodes `ends`, whose next is not
     // set yet; gives the nodes that end it. self.at: where it stopped.
     list<Node_*> block(Int i, Int stop, list<Node_*> ends);
 
-    // L552: def body(self, i: int, stop: int, last: _Node) -> _Node:
+    // L557: def body(self, i: int, stop: int, last: _Node) -> _Node:
     // The first node of the code from i to stop, which goes on at `last`.
     Node_* body(Int i, Int stop, Node_* last);
 
@@ -253,18 +261,18 @@ inline constexpr py::FieldType Linker_Zutypes_[] =
         {py::Kind::Int, 0, false, 0, nullptr, nullptr},
         {py::Kind::Bool, 0, false, 0, nullptr, nullptr}};
 inline constexpr py::Member Linker_Zumembers_[] =
-        {{71, py::MemberKind::Field, 1038, &Linker_Zutypes_[0],
+        {{77, py::MemberKind::Field, 1038, &Linker_Zutypes_[0],
         static_cast<std::uint32_t>(offsetof(Linker_, code) - py::object_offset_of<Linker_>), 0, 0,
-        0, 0, nullptr}, {76, py::MemberKind::Field, 1038, &Linker_Zutypes_[1],
+        0, 0, nullptr}, {82, py::MemberKind::Field, 1038, &Linker_Zutypes_[1],
         static_cast<std::uint32_t>(offsetof(Linker_, istext) - py::object_offset_of<Linker_>), 0, 0,
-        0, 0, nullptr}, {83, py::MemberKind::Field, 1038, &Linker_Zutypes_[2],
+        0, 0, nullptr}, {89, py::MemberKind::Field, 1038, &Linker_Zutypes_[2],
         static_cast<std::uint32_t>(offsetof(Linker_, at) - py::object_offset_of<Linker_>), 0, 0, 0,
-        0, nullptr}, {86, py::MemberKind::Field, 1038, &Linker_Zutypes_[3],
+        0, nullptr}, {92, py::MemberKind::Field, 1038, &Linker_Zutypes_[3],
         static_cast<std::uint32_t>(offsetof(Linker_, refers) - py::object_offset_of<Linker_>), 0, 0,
-        0, 0, nullptr}, {93, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {102, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {106, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {112, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
+        0, 0, nullptr}, {99, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {108, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {112, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {118, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
 inline constexpr std::uint16_t Linker_Zuby_name_[] = {2, 6, 7, 0, 1, 5, 3, 4};
 inline constexpr py::MemberRef Linker_Zuvars_[] = {{0, 0}, {0, 1}, {0, 2}, {0, 3}};
 inline constexpr py::TypeTable Linker_Zutable_{reflect_pool_, Linker_Zumembers_, Linker_Zuby_name_,
@@ -273,7 +281,7 @@ inline constexpr py::TypeTable Linker_Zutable_{reflect_pool_, Linker_Zumembers_,
 #pragma GCC diagnostic pop
 #endif
 
-// L577: class _First:
+// L582: class _First:
 // The bytes a match from a node can start with: those marked, while `known`.
 struct First_ : Object {
     static const py::GcType gc_type;
@@ -282,10 +290,10 @@ struct First_ : Object {
     bool known{};
     Int budget{};
 
-    // L580: def __init__(self) -> None:
+    // L585: def __init__(self) -> None:
     SNK_SMALL void init_();
 
-    // L585: def add(self, node: _Node) -> None:
+    // L590: def add(self, node: _Node) -> None:
     void add(Node_* node);
 
     void trace_fields(py::Tracer& t) const;
@@ -302,11 +310,11 @@ inline constexpr py::FieldType First_Zutypes_[] =
 inline constexpr py::Member First_Zumembers_[] =
         {{31, py::MemberKind::Field, 1038, &First_Zutypes_[0],
         static_cast<std::uint32_t>(offsetof(First_, table) - py::object_offset_of<First_>), 0, 0, 0,
-        0, nullptr}, {117, py::MemberKind::Field, 1038, &First_Zutypes_[1],
+        0, nullptr}, {123, py::MemberKind::Field, 1038, &First_Zutypes_[1],
         static_cast<std::uint32_t>(offsetof(First_, known) - py::object_offset_of<First_>), 0, 0, 0,
-        0, nullptr}, {123, py::MemberKind::Field, 1038, &First_Zutypes_[2],
+        0, nullptr}, {129, py::MemberKind::Field, 1038, &First_Zutypes_[2],
         static_cast<std::uint32_t>(offsetof(First_, budget) - py::object_offset_of<First_>), 0, 0,
-        0, 0, nullptr}, {130, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
+        0, 0, nullptr}, {136, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
 inline constexpr std::uint16_t First_Zuby_name_[] = {3, 2, 1, 0};
 inline constexpr py::MemberRef First_Zuvars_[] = {{0, 0}, {0, 1}, {0, 2}};
 inline constexpr py::TypeTable First_Zutable_{reflect_pool_, First_Zumembers_, First_Zuby_name_, 4,
@@ -315,11 +323,116 @@ inline constexpr py::TypeTable First_Zutable_{reflect_pool_, First_Zumembers_, F
 #pragma GCC diagnostic pop
 #endif
 
+// L637: class _Heads:
+// The bytes that each of a match's first places can have: bit k of masks[c] says that the byte at k
+//         may be c.
+struct Heads_ : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    bytearray masks{};
+    Int budget{};
+
+    // L640: def __init__(self) -> None:
+    SNK_SMALL void init_();
+
+    // L644: def one(self, node: _Node, at: int) -> bool:
+    // The character of the node at that place: whether it is one byte in every match.
+    bool one(Node_* node, Int at);
+
+    // L657: def add(self, node: _Node, at: int) -> int:
+    // Marks what a match has from the at-th place on, where the node matches; gives how many places
+    //         every such
+    // match has bytes for that were marked.
+    Int add(Node_* node, Int at);
+
+    void trace_fields(py::Tracer& t) const;
+};
+// _Heads's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr py::FieldType Heads_Zutypes_[] =
+        {{py::Kind::Any, 0, false, 4, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::Member Heads_Zumembers_[] =
+        {{140, py::MemberKind::Field, 1038, &Heads_Zutypes_[0],
+        static_cast<std::uint32_t>(offsetof(Heads_, masks) - py::object_offset_of<Heads_>), 0, 0, 0,
+        0, nullptr}, {129, py::MemberKind::Field, 1038, &Heads_Zutypes_[1],
+        static_cast<std::uint32_t>(offsetof(Heads_, budget) - py::object_offset_of<Heads_>), 0, 0,
+        0, 0, nullptr}, {108, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {136, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
+inline constexpr std::uint16_t Heads_Zuby_name_[] = {3, 1, 0, 2};
+inline constexpr py::MemberRef Heads_Zuvars_[] = {{0, 0}, {0, 1}};
+inline constexpr py::TypeTable Heads_Zutable_{reflect_pool_, Heads_Zumembers_, Heads_Zuby_name_, 4,
+        nullptr, nullptr, nullptr, 0, Heads_Zuvars_, 2, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
+
+// L704: class _Needed:
+// The longest text that every match of a pattern has, and the most bytes a match has before it.
+struct Needed_ : Object {
+    static const py::GcType gc_type;
+    static const py::Descriptor descriptor;
+    bool istext{};
+    bytes text{};
+    Int before{};
+    Int budget{};
+
+    // L707: def __init__(self, istext: bool) -> None:
+    SNK_SMALL void init_(bool istext);
+
+    // L713: def width(self, node: _Node) -> int:
+    // The most bytes that one character of the node has, or its text.
+    SNK_SMALL Int width(Node_* node);
+
+    // L719: def after(self, node: _Node) -> tuple[_Node | None, int]:
+    // The node that every match goes on at after this one, None where there is none, and the most
+    //         bytes it has
+    // in between.
+    std::pair<Node_*, Int> after(Node_* node);
+
+    // L762: def find(self, start: _Node) -> None:
+    void find(Node_* start);
+
+    void trace_fields(py::Tracer& t) const;
+};
+// _Needed's member table (step 1)
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Winvalid-offsetof"
+#endif
+inline constexpr py::FieldType Needed_Zutypes_[] =
+        {{py::Kind::Bool, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Any, 0, false, 4, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr},
+        {py::Kind::Int, 0, false, 0, nullptr, nullptr}};
+inline constexpr py::Member Needed_Zumembers_[] =
+        {{82, py::MemberKind::Field, 1038, &Needed_Zutypes_[0],
+        static_cast<std::uint32_t>(offsetof(Needed_, istext) - py::object_offset_of<Needed_>), 0, 0,
+        0, 0, nullptr}, {26, py::MemberKind::Field, 1038, &Needed_Zutypes_[1],
+        static_cast<std::uint32_t>(offsetof(Needed_, text) - py::object_offset_of<Needed_>), 0, 0,
+        0, 0, nullptr}, {146, py::MemberKind::Field, 1038, &Needed_Zutypes_[2],
+        static_cast<std::uint32_t>(offsetof(Needed_, before) - py::object_offset_of<Needed_>), 0, 0,
+        0, 0, nullptr}, {129, py::MemberKind::Field, 1038, &Needed_Zutypes_[3],
+        static_cast<std::uint32_t>(offsetof(Needed_, budget) - py::object_offset_of<Needed_>), 0, 0,
+        0, 0, nullptr}, {153, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {159, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {165, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
+inline constexpr std::uint16_t Needed_Zuby_name_[] = {5, 2, 3, 6, 0, 1, 4};
+inline constexpr py::MemberRef Needed_Zuvars_[] = {{0, 0}, {0, 1}, {0, 2}, {0, 3}};
+inline constexpr py::TypeTable Needed_Zutable_{reflect_pool_, Needed_Zumembers_, Needed_Zuby_name_,
+        7, nullptr, nullptr, nullptr, 0, Needed_Zuvars_, 4, 1};
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
+
 }  // namespace snk::re::_engine
 
 export namespace snk::re::_engine {
 
-// L636: class Program:
+// L781: class Program:
 // A pattern ready to run.
 struct Program : Object {
     static const py::GcType gc_type;
@@ -334,11 +447,21 @@ struct Program : Object {
     std::int64_t byte{};
     bool literal{};
     bytes first{};
+    bytes heads{};
+    std::int64_t places{};
+    bytes needed{};
+    std::int64_t before{};
     py::member<Node_> set{};
     py::member<Node_> run{};
 
-    // L639: def __init__(self, code: list[int], groups: int, istext: bool) -> None:
+    // L784: def __init__(self, code: list[int], groups: int, istext: bool) -> None:
     void init_(list<Int> code, Int groups, bool istext);
+
+    // L845: def _look_ahead(self) -> None:
+    // The first places of a match, where more than the first are known, or a text that every match
+    //         has: most places
+    // of a text are then passed over without a try of the pattern.
+    void _look_ahead();
 
     void trace_fields(py::Tracer& t) const;
 };
@@ -358,40 +481,53 @@ inline constexpr py::FieldType Program_types_[] =
         {py::Kind::Fixed, 3, false, 0, nullptr, nullptr},
         {py::Kind::Bool, 0, false, 0, nullptr, nullptr},
         {py::Kind::Any, 0, false, 4, nullptr, nullptr},
+        {py::Kind::Any, 0, false, 4, nullptr, nullptr},
+        {py::Kind::Fixed, 3, false, 0, nullptr, nullptr},
+        {py::Kind::Any, 0, false, 4, nullptr, nullptr},
+        {py::Kind::Fixed, 3, false, 0, nullptr, nullptr},
         {py::Kind::Class, 0, false, 0, &Node_::descriptor, nullptr},
         {py::Kind::Class, 0, true, 0, &Node_::descriptor, nullptr}};
 inline constexpr py::Member Program_members_[] =
-        {{134, py::MemberKind::Field, 1038, &Program_types_[0],
+        {{170, py::MemberKind::Field, 1038, &Program_types_[0],
         static_cast<std::uint32_t>(offsetof(Program, groups) - py::object_offset_of<Program>), 0, 0,
-        0, 0, nullptr}, {76, py::MemberKind::Field, 1038, &Program_types_[1],
+        0, 0, nullptr}, {82, py::MemberKind::Field, 1038, &Program_types_[1],
         static_cast<std::uint32_t>(offsetof(Program, istext) - py::object_offset_of<Program>), 0, 0,
-        0, 0, nullptr}, {141, py::MemberKind::Field, 1038, &Program_types_[2],
+        0, 0, nullptr}, {177, py::MemberKind::Field, 1038, &Program_types_[2],
         static_cast<std::uint32_t>(offsetof(Program, node) - py::object_offset_of<Program>), 0, 0,
-        0, 0, nullptr}, {146, py::MemberKind::Field, 1038, &Program_types_[3],
+        0, 0, nullptr}, {182, py::MemberKind::Field, 1038, &Program_types_[3],
         static_cast<std::uint32_t>(offsetof(Program, search_kind) - py::object_offset_of<Program>),
-        0, 0, 0, 0, nullptr}, {158, py::MemberKind::Field, 1038, &Program_types_[4],
+        0, 0, 0, 0, nullptr}, {194, py::MemberKind::Field, 1038, &Program_types_[4],
         static_cast<std::uint32_t>(offsetof(Program, least) - py::object_offset_of<Program>), 0, 0,
-        0, 0, nullptr}, {164, py::MemberKind::Field, 1038, &Program_types_[5],
+        0, 0, nullptr}, {200, py::MemberKind::Field, 1038, &Program_types_[5],
         static_cast<std::uint32_t>(offsetof(Program, part) - py::object_offset_of<Program>), 0, 0,
         0, 0, nullptr}, {21, py::MemberKind::Field, 1038, &Program_types_[6],
         static_cast<std::uint32_t>(offsetof(Program, size) - py::object_offset_of<Program>), 0, 0,
-        0, 0, nullptr}, {169, py::MemberKind::Field, 1038, &Program_types_[7],
+        0, 0, nullptr}, {205, py::MemberKind::Field, 1038, &Program_types_[7],
         static_cast<std::uint32_t>(offsetof(Program, byte) - py::object_offset_of<Program>), 0, 0,
-        0, 0, nullptr}, {174, py::MemberKind::Field, 1038, &Program_types_[8],
+        0, 0, nullptr}, {210, py::MemberKind::Field, 1038, &Program_types_[8],
         static_cast<std::uint32_t>(offsetof(Program, literal) - py::object_offset_of<Program>), 0,
-        0, 0, 0, nullptr}, {182, py::MemberKind::Field, 1038, &Program_types_[9],
+        0, 0, 0, nullptr}, {218, py::MemberKind::Field, 1038, &Program_types_[9],
         static_cast<std::uint32_t>(offsetof(Program, first) - py::object_offset_of<Program>), 0, 0,
-        0, 0, nullptr}, {188, py::MemberKind::Field, 1038, &Program_types_[10],
+        0, 0, nullptr}, {224, py::MemberKind::Field, 1038, &Program_types_[10],
+        static_cast<std::uint32_t>(offsetof(Program, heads) - py::object_offset_of<Program>), 0, 0,
+        0, 0, nullptr}, {230, py::MemberKind::Field, 1038, &Program_types_[11],
+        static_cast<std::uint32_t>(offsetof(Program, places) - py::object_offset_of<Program>), 0, 0,
+        0, 0, nullptr}, {237, py::MemberKind::Field, 1038, &Program_types_[12],
+        static_cast<std::uint32_t>(offsetof(Program, needed) - py::object_offset_of<Program>), 0, 0,
+        0, 0, nullptr}, {146, py::MemberKind::Field, 1038, &Program_types_[13],
+        static_cast<std::uint32_t>(offsetof(Program, before) - py::object_offset_of<Program>), 0, 0,
+        0, 0, nullptr}, {244, py::MemberKind::Field, 1038, &Program_types_[14],
         static_cast<std::uint32_t>(offsetof(Program, set) - py::object_offset_of<Program>), 0, 0, 0,
-        0, nullptr}, {192, py::MemberKind::Field, 1038, &Program_types_[11],
+        0, nullptr}, {248, py::MemberKind::Field, 1038, &Program_types_[15],
         static_cast<std::uint32_t>(offsetof(Program, run) - py::object_offset_of<Program>), 0, 0, 0,
         0, nullptr}};
-inline constexpr std::uint16_t Program_by_name_[] = {7, 9, 0, 1, 4, 8, 2, 5, 11, 3, 10, 6};
+inline constexpr std::uint16_t Program_by_name_[] =
+        {13, 7, 9, 0, 10, 1, 4, 8, 12, 2, 5, 11, 15, 3, 14, 6};
 inline constexpr py::MemberRef Program_vars_[] =
         {{0, 0}, {0, 1}, {0, 2}, {0, 3}, {0, 4}, {0, 5}, {0, 6}, {0, 7}, {0, 8}, {0, 9}, {0, 10},
-        {0, 11}};
-inline constexpr py::TypeTable Program_table_{reflect_pool_, Program_members_, Program_by_name_, 12,
-        nullptr, nullptr, nullptr, 0, Program_vars_, 12, 1};
+        {0, 11}, {0, 12}, {0, 13}, {0, 14}, {0, 15}};
+inline constexpr py::TypeTable Program_table_{reflect_pool_, Program_members_, Program_by_name_, 16,
+        nullptr, nullptr, nullptr, 0, Program_vars_, 16, 1};
 #if defined(__GNUC__) || defined(__clang__)
 #pragma GCC diagnostic pop
 #endif
@@ -400,7 +536,7 @@ inline constexpr py::TypeTable Program_table_{reflect_pool_, Program_members_, P
 
 namespace snk::re::_engine {
 
-// L805: class _Repeat:
+// L987: class _Repeat:
 // A repeat that is running (SRE_REPEAT).
 struct Repeat_ : Object {
     static const py::GcType gc_type;
@@ -410,7 +546,7 @@ struct Repeat_ : Object {
     py::member<Repeat_> prev{};
     std::int64_t last_ptr{};
 
-    // L808: def __init__(self, node: _Node, prev: "_Repeat | None") -> None:
+    // L990: def __init__(self, node: _Node, prev: "_Repeat | None") -> None:
     SNK_SMALL void init_(Node_* node, Repeat_* prev);
 
     void trace_fields(py::Tracer& t) const;
@@ -426,13 +562,13 @@ inline constexpr py::FieldType Repeat_Zutypes_[] =
         {py::Kind::Class, 0, true, 0, &Repeat_::descriptor, nullptr},
         {py::Kind::Fixed, 3, false, 0, nullptr, nullptr}};
 inline constexpr py::Member Repeat_Zumembers_[] =
-        {{196, py::MemberKind::Field, 1038, &Repeat_Zutypes_[0],
+        {{252, py::MemberKind::Field, 1038, &Repeat_Zutypes_[0],
         static_cast<std::uint32_t>(offsetof(Repeat_, count) - py::object_offset_of<Repeat_>), 0, 0,
-        0, 0, nullptr}, {141, py::MemberKind::Field, 1038, &Repeat_Zutypes_[1],
+        0, 0, nullptr}, {177, py::MemberKind::Field, 1038, &Repeat_Zutypes_[1],
         static_cast<std::uint32_t>(offsetof(Repeat_, node) - py::object_offset_of<Repeat_>), 0, 0,
-        0, 0, nullptr}, {202, py::MemberKind::Field, 1038, &Repeat_Zutypes_[2],
+        0, 0, nullptr}, {258, py::MemberKind::Field, 1038, &Repeat_Zutypes_[2],
         static_cast<std::uint32_t>(offsetof(Repeat_, prev) - py::object_offset_of<Repeat_>), 0, 0,
-        0, 0, nullptr}, {207, py::MemberKind::Field, 1038, &Repeat_Zutypes_[3],
+        0, 0, nullptr}, {263, py::MemberKind::Field, 1038, &Repeat_Zutypes_[3],
         static_cast<std::uint32_t>(offsetof(Repeat_, last_ptr) - py::object_offset_of<Repeat_>), 0,
         0, 0, 0, nullptr}};
 inline constexpr std::uint16_t Repeat_Zuby_name_[] = {0, 3, 1, 2};
@@ -443,7 +579,7 @@ inline constexpr py::TypeTable Repeat_Zutable_{reflect_pool_, Repeat_Zumembers_,
 #pragma GCC diagnostic pop
 #endif
 
-// L815: class _Frame:
+// L997: class _Frame:
 // An instruction that waits, with what it needs to go on.
 struct Frame_ : Object {
     static const py::GcType gc_type;
@@ -460,7 +596,7 @@ struct Frame_ : Object {
     py::member<Frame_> below{};
     py::member<Frame_> above{};
 
-    // L818: def __init__(self, node: _Node) -> None:
+    // L1000: def __init__(self, node: _Node) -> None:
     void init_(Node_* node);
 
     void trace_fields(py::Tracer& t) const;
@@ -483,27 +619,27 @@ inline constexpr py::FieldType Frame_Zutypes_[] =
         {py::Kind::Class, 0, false, 0, &Frame_::descriptor, nullptr},
         {py::Kind::Class, 0, true, 0, &Frame_::descriptor, nullptr}};
 inline constexpr py::Member Frame_Zumembers_[] =
-        {{216, py::MemberKind::Field, 1038, &Frame_Zutypes_[0],
+        {{272, py::MemberKind::Field, 1038, &Frame_Zutypes_[0],
         static_cast<std::uint32_t>(offsetof(Frame_, jump) - py::object_offset_of<Frame_>), 0, 0, 0,
-        0, nullptr}, {141, py::MemberKind::Field, 1038, &Frame_Zutypes_[1],
+        0, nullptr}, {177, py::MemberKind::Field, 1038, &Frame_Zutypes_[1],
         static_cast<std::uint32_t>(offsetof(Frame_, node) - py::object_offset_of<Frame_>), 0, 0, 0,
-        0, nullptr}, {221, py::MemberKind::Field, 1038, &Frame_Zutypes_[2],
+        0, nullptr}, {277, py::MemberKind::Field, 1038, &Frame_Zutypes_[2],
         static_cast<std::uint32_t>(offsetof(Frame_, ptr) - py::object_offset_of<Frame_>), 0, 0, 0,
-        0, nullptr}, {225, py::MemberKind::Field, 1038, &Frame_Zutypes_[3],
+        0, nullptr}, {281, py::MemberKind::Field, 1038, &Frame_Zutypes_[3],
         static_cast<std::uint32_t>(offsetof(Frame_, toplevel) - py::object_offset_of<Frame_>), 0, 0,
-        0, 0, nullptr}, {196, py::MemberKind::Field, 1038, &Frame_Zutypes_[4],
+        0, 0, nullptr}, {252, py::MemberKind::Field, 1038, &Frame_Zutypes_[4],
         static_cast<std::uint32_t>(offsetof(Frame_, count) - py::object_offset_of<Frame_>), 0, 0, 0,
-        0, nullptr}, {234, py::MemberKind::Field, 1038, &Frame_Zutypes_[5],
+        0, nullptr}, {290, py::MemberKind::Field, 1038, &Frame_Zutypes_[5],
         static_cast<std::uint32_t>(offsetof(Frame_, lastmark) - py::object_offset_of<Frame_>), 0, 0,
-        0, 0, nullptr}, {243, py::MemberKind::Field, 1038, &Frame_Zutypes_[6],
+        0, 0, nullptr}, {299, py::MemberKind::Field, 1038, &Frame_Zutypes_[6],
         static_cast<std::uint32_t>(offsetof(Frame_, lastindex) - py::object_offset_of<Frame_>), 0,
-        0, 0, 0, nullptr}, {207, py::MemberKind::Field, 1038, &Frame_Zutypes_[7],
+        0, 0, 0, nullptr}, {263, py::MemberKind::Field, 1038, &Frame_Zutypes_[7],
         static_cast<std::uint32_t>(offsetof(Frame_, last_ptr) - py::object_offset_of<Frame_>), 0, 0,
-        0, 0, nullptr}, {253, py::MemberKind::Field, 1038, &Frame_Zutypes_[8],
+        0, 0, nullptr}, {309, py::MemberKind::Field, 1038, &Frame_Zutypes_[8],
         static_cast<std::uint32_t>(offsetof(Frame_, rep) - py::object_offset_of<Frame_>), 0, 0, 0,
-        0, nullptr}, {257, py::MemberKind::Field, 1038, &Frame_Zutypes_[9],
+        0, nullptr}, {313, py::MemberKind::Field, 1038, &Frame_Zutypes_[9],
         static_cast<std::uint32_t>(offsetof(Frame_, below) - py::object_offset_of<Frame_>), 0, 0, 0,
-        0, nullptr}, {263, py::MemberKind::Field, 1038, &Frame_Zutypes_[10],
+        0, nullptr}, {319, py::MemberKind::Field, 1038, &Frame_Zutypes_[10],
         static_cast<std::uint32_t>(offsetof(Frame_, above) - py::object_offset_of<Frame_>), 0, 0, 0,
         0, nullptr}};
 inline constexpr std::uint16_t Frame_Zuby_name_[] = {10, 9, 4, 0, 7, 6, 5, 1, 2, 8, 3};
@@ -519,7 +655,7 @@ inline constexpr py::TypeTable Frame_Zutable_{reflect_pool_, Frame_Zumembers_, F
 
 export namespace snk::re::_engine {
 
-// L832: class State:
+// L1014: class State:
 // A pattern's matching in a text: where it is, the marks, what waits (SRE_STATE).
 struct State : Object {
     static const py::GcType gc_type;
@@ -530,37 +666,37 @@ struct State : Object {
     std::int64_t start{};
     std::int64_t end{};
     std::int64_t ptr{};
-    list<std::int64_t> marks{};
+    list<std::int64_t> marks = py::unfilled<list<std::int64_t>>();
     std::int64_t lastmark{};
     std::int64_t lastindex{};
     bool must_advance{};
     bool match_all{};
     py::member<Repeat_> repeat{};
-    list<std::int64_t> saved{};
+    list<std::int64_t> saved = py::unfilled<list<std::int64_t>>();
     std::int64_t steps{};
     py::member<Frame_> top{};
 
-    // L835: def __init__(self, program: Program, text: Any, begin: i64, start: i64, end: i64) ->
+    // L1017: def __init__(self, program: Program, text: Any, begin: i64, start: i64, end: i64) ->
     //         None:
     void init_(Program* program, Any text, std::int64_t begin, std::int64_t start,
             std::int64_t end);
 
-    // L852: def again(self, text: Any, begin: i64, start: i64, end: i64) -> None:
+    // L1034: def again(self, text: Any, begin: i64, start: i64, end: i64) -> None:
     // Ready for another text: as a new one, but for the memory it holds already.
     void again(Any text, std::int64_t begin, std::int64_t start, std::int64_t end);
 
-    // L863: def reset(self) -> None:
+    // L1045: def reset(self) -> None:
     SNK_SMALL void reset();
 
-    // L869: def advance(self) -> None:
+    // L1051: def advance(self) -> None:
     // After a match: the next search starts at its end, and an empty match there is no match
     // again where this one was empty.
     SNK_SMALL void advance();
 
-    // L876: def match(self) -> bool:
+    // L1058: def match(self) -> bool:
     SNK_SMALL bool match();
 
-    // L880: def search(self) -> bool:
+    // L1062: def search(self) -> bool:
     SNK_SMALL bool search();
 
     void trace_fields(py::Tracer& t) const;
@@ -587,41 +723,41 @@ inline constexpr py::FieldType State_types_[] =
         nullptr}, {py::Kind::Fixed, 3, false, 0, nullptr, nullptr},
         {py::Kind::Class, 0, false, 0, &Frame_::descriptor, nullptr}};
 inline constexpr py::Member State_members_[] =
-        {{269, py::MemberKind::Field, 1038, &State_types_[0],
+        {{325, py::MemberKind::Field, 1038, &State_types_[0],
         static_cast<std::uint32_t>(offsetof(State, program) - py::object_offset_of<State>), 0, 0, 0,
         0, nullptr}, {26, py::MemberKind::Field, 1038, &State_types_[1],
         static_cast<std::uint32_t>(offsetof(State, text) - py::object_offset_of<State>), 0, 0, 0, 0,
-        nullptr}, {277, py::MemberKind::Field, 1038, &State_types_[2],
+        nullptr}, {333, py::MemberKind::Field, 1038, &State_types_[2],
         static_cast<std::uint32_t>(offsetof(State, begin) - py::object_offset_of<State>), 0, 0, 0,
-        0, nullptr}, {283, py::MemberKind::Field, 1038, &State_types_[3],
+        0, nullptr}, {339, py::MemberKind::Field, 1038, &State_types_[3],
         static_cast<std::uint32_t>(offsetof(State, start) - py::object_offset_of<State>), 0, 0, 0,
-        0, nullptr}, {289, py::MemberKind::Field, 1038, &State_types_[4],
+        0, nullptr}, {345, py::MemberKind::Field, 1038, &State_types_[4],
         static_cast<std::uint32_t>(offsetof(State, end) - py::object_offset_of<State>), 0, 0, 0, 0,
-        nullptr}, {221, py::MemberKind::Field, 1038, &State_types_[5],
+        nullptr}, {277, py::MemberKind::Field, 1038, &State_types_[5],
         static_cast<std::uint32_t>(offsetof(State, ptr) - py::object_offset_of<State>), 0, 0, 0, 0,
-        nullptr}, {293, py::MemberKind::Field, 1038, &State_types_[6],
+        nullptr}, {349, py::MemberKind::Field, 1038, &State_types_[6],
         static_cast<std::uint32_t>(offsetof(State, marks) - py::object_offset_of<State>), 0, 0, 0,
-        0, nullptr}, {234, py::MemberKind::Field, 1038, &State_types_[7],
+        0, nullptr}, {290, py::MemberKind::Field, 1038, &State_types_[7],
         static_cast<std::uint32_t>(offsetof(State, lastmark) - py::object_offset_of<State>), 0, 0,
-        0, 0, nullptr}, {243, py::MemberKind::Field, 1038, &State_types_[8],
+        0, 0, nullptr}, {299, py::MemberKind::Field, 1038, &State_types_[8],
         static_cast<std::uint32_t>(offsetof(State, lastindex) - py::object_offset_of<State>), 0, 0,
-        0, 0, nullptr}, {299, py::MemberKind::Field, 1038, &State_types_[9],
+        0, 0, nullptr}, {355, py::MemberKind::Field, 1038, &State_types_[9],
         static_cast<std::uint32_t>(offsetof(State, must_advance) - py::object_offset_of<State>), 0,
-        0, 0, 0, nullptr}, {312, py::MemberKind::Field, 1038, &State_types_[10],
+        0, 0, 0, nullptr}, {368, py::MemberKind::Field, 1038, &State_types_[10],
         static_cast<std::uint32_t>(offsetof(State, match_all) - py::object_offset_of<State>), 0, 0,
-        0, 0, nullptr}, {322, py::MemberKind::Field, 1038, &State_types_[11],
+        0, 0, nullptr}, {378, py::MemberKind::Field, 1038, &State_types_[11],
         static_cast<std::uint32_t>(offsetof(State, repeat) - py::object_offset_of<State>), 0, 0, 0,
-        0, nullptr}, {329, py::MemberKind::Field, 1038, &State_types_[12],
+        0, nullptr}, {385, py::MemberKind::Field, 1038, &State_types_[12],
         static_cast<std::uint32_t>(offsetof(State, saved) - py::object_offset_of<State>), 0, 0, 0,
-        0, nullptr}, {335, py::MemberKind::Field, 1038, &State_types_[13],
+        0, nullptr}, {391, py::MemberKind::Field, 1038, &State_types_[13],
         static_cast<std::uint32_t>(offsetof(State, steps) - py::object_offset_of<State>), 0, 0, 0,
-        0, nullptr}, {341, py::MemberKind::Field, 1038, &State_types_[14],
+        0, nullptr}, {397, py::MemberKind::Field, 1038, &State_types_[14],
         static_cast<std::uint32_t>(offsetof(State, top) - py::object_offset_of<State>), 0, 0, 0, 0,
-        nullptr}, {345, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {351, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {357, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {365, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
-        {371, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
+        nullptr}, {401, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {407, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {413, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {421, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr},
+        {427, py::MemberKind::Method, 0, nullptr, 0, 0, 0, 0, 0, nullptr}};
 inline constexpr std::uint16_t State_by_name_[] =
         {17, 15, 2, 4, 8, 7, 6, 18, 10, 9, 0, 5, 11, 16, 12, 19, 3, 13, 1, 14};
 inline constexpr py::MemberRef State_vars_[] =
@@ -682,152 +818,161 @@ SNK_SMALL bool _has_at(Any t, std::int64_t at, std::int64_t end, bytes part);
 // L91: def _find_part(t: Any, at: i64, end: i64, part: bytes, /) -> i64:
 SNK_SMALL std::int64_t _find_part(Any t, std::int64_t at, std::int64_t end, bytes part);
 
-// L95: def _same_bytes(t: Any, a: i64, b: i64, n: i64, /) -> bool:
+// L95: def _find_heads(t: Any, at: i64, end: i64, masks: bytes, places: i64, /) -> i64:
+SNK_SMALL std::int64_t _find_heads(Any t, std::int64_t at, std::int64_t end, bytes masks,
+        std::int64_t places);
+
+// L99: def _same_bytes(t: Any, a: i64, b: i64, n: i64, /) -> bool:
 SNK_SMALL bool _same_bytes(Any t, std::int64_t a, std::int64_t b, std::int64_t n);
 
-// L99: def _in_category(category: i64, c: i64, /) -> bool:
+// L103: def _in_category(category: i64, c: i64, /) -> bool:
 SNK_SMALL bool _in_category(std::int64_t category, std::int64_t c);
 
-// L103: def _poll() -> None:
+// L107: def _poll() -> None:
 SNK_SMALL void _poll();
 
 }  // namespace snk::re::_engine
 
 export namespace snk::re::_engine {
 
-// L107: def offset_of_index(s: str, index: i64, /) -> i64:
+// L111: def offset_of_index(s: str, index: i64, /) -> i64:
 SNK_SMALL std::int64_t offset_of_index(str s, std::int64_t index);
 
-// L111: def index_of_offset(s: str, offset: i64, /) -> i64:
+// L115: def index_of_offset(s: str, offset: i64, /) -> i64:
 SNK_SMALL std::int64_t index_of_offset(str s, std::int64_t offset);
 
-// L115: def part_of(s: str, a: i64, b: i64, /) -> str:
+// L119: def part_of(s: str, a: i64, b: i64, /) -> str:
 SNK_SMALL str part_of(str s, std::int64_t a, std::int64_t b);
 
-// L119: def str_size(s: str, /) -> i64:
+// L123: def str_size(s: str, /) -> i64:
 SNK_SMALL std::int64_t str_size(str s);
 
 }  // namespace snk::re::_engine
 
 namespace snk::re::_engine {
 
-// L123: def _lower_unicode(c: i64, /) -> i64:
+// L127: def _lower_unicode(c: i64, /) -> i64:
 SNK_SMALL std::int64_t _lower_unicode(std::int64_t c);
 
-// L127: def _upper_unicode(c: i64, /) -> i64:
+// L131: def _upper_unicode(c: i64, /) -> i64:
 SNK_SMALL std::int64_t _upper_unicode(std::int64_t c);
 
-// L193: def _lower_ascii(c: i64) -> i64:
+// L198: def _lower_ascii(c: i64) -> i64:
 SNK_SMALL std::int64_t _lower_ascii(std::int64_t c);
 
-// L199: def _upper_ascii(c: i64) -> i64:
+// L204: def _upper_ascii(c: i64) -> i64:
 SNK_SMALL std::int64_t _upper_ascii(std::int64_t c);
 
-// L205: def _charset(words: list[int], ch: int) -> bool:
+// L210: def _charset(words: list[int], ch: int) -> bool:
 // Whether the character is a member of the set (sre_lib.h's charset).
 bool _charset(list<Int> words, Int ch);
 
-// L260: def _in_set(node: _Node, c: i64) -> bool:
+// L265: def _in_set(node: _Node, c: i64) -> bool:
 // Whether the character is in the set, folded as the set says (without its table).
 bool _in_set(Node_* node, std::int64_t c);
 
-// L275: def _high_of(words: list[int], fold: int, negated: bool) -> int:
+// L280: def _high_of(words: list[int], fold: int, negated: bool) -> int:
 // What the characters that are not ASCII do in a set.
 Int _high_of(list<Int> words, Int fold, bool negated);
 
-// L314: def _utf8(c: int, out: bytearray) -> None:
+// L319: def _utf8(c: int, out: bytearray) -> None:
 // The character as a str holds it (a surrogate in three bytes, as chr() makes one).
 void _utf8(Int c, bytearray out_);
 
-// L559: def _after_ends(ends: list[_Node], node: _Node) -> list[_Node]:
+// L564: def _after_ends(ends: list[_Node], node: _Node) -> list[_Node]:
 list<Node_*> _after_ends(list<Node_*> ends, Node_* node);
 
-// L565: def _literal_node(literal: bytearray) -> _Node:
+// L570: def _literal_node(literal: bytearray) -> _Node:
 Node_* _literal_node(bytearray literal);
 
-// L695: def _mark_alternatives(start: _Node) -> None:
+// L865: def _mark_alternatives(start: _Node) -> None:
 // Gives each alternative of the branches reached from a node its first bytes, and each
 // REPEAT_ONE those of what follows it.
 void _mark_alternatives(Node_* start);
 
-// L719: def _follows(table: bytes, c: i64, istext: bool) -> bool:
+// L890: def _mark_whole(node: _Node) -> None:
+// Whether nothing that a REPEAT_ONE repeats may start what follows it: of the run's places only its
+//         end will do.
+void _mark_whole(Node_* node);
+
+// L901: def _follows(table: bytes, c: i64, istext: bool) -> bool:
 SNK_SMALL bool _follows(bytes table, std::int64_t c, bool istext);
 
-// L724: def _back_to(st: State, node: _Node, floor: i64, ptr: i64) -> i64:
+// L906: def _back_to(st: State, node: _Node, floor: i64, ptr: i64) -> i64:
 // The last place from ptr back to floor at which what follows the REPEAT_ONE may match, or -1
 // where there is none (it needs a character).
 std::int64_t _back_to(State* st, Node_* node, std::int64_t floor, std::int64_t ptr);
 
-// L739: def _run_of(node: _Node, istext: bool) -> _Node | None:
+// L921: def _run_of(node: _Node, istext: bool) -> _Node | None:
 // The repeat a pattern starts with, where nothing it repeats may start what follows it: then
 // a search that fails at a place of a run fails at every later one of it (`(\w+)@`), as the only
 // end that may do is the run's. (Not for a pattern that refers to what a group holds.)
 Node_* _run_of(Node_* node, bool istext);
 
-// L755: def _after_run(st: State, node: _Node, ptr: i64) -> i64:
+// L937: def _after_run(st: State, node: _Node, ptr: i64) -> i64:
 // Where a search goes on that failed at ptr, for a pattern with such a repeat first.
 std::int64_t _after_run(State* st, Node_* node, std::int64_t ptr);
 
-// L769: def _mark_alternative(alt: _Node) -> None:
+// L951: def _mark_alternative(alt: _Node) -> None:
 void _mark_alternative(Node_* alt);
 
-// L884: def _save_marks(st: State, lastmark: i64) -> None:
+// L1066: def _save_marks(st: State, lastmark: i64) -> None:
 void _save_marks(State* st, std::int64_t lastmark);
 
-// L889: def _restore_marks(st: State, lastmark: i64) -> None:
+// L1071: def _restore_marks(st: State, lastmark: i64) -> None:
 void _restore_marks(State* st, std::int64_t lastmark);
 
-// L896: def _drop_marks(st: State, lastmark: i64) -> None:
+// L1078: def _drop_marks(st: State, lastmark: i64) -> None:
 void _drop_marks(State* st, std::int64_t lastmark);
 
-// L901: def _is_word(st: State, at: i64, category: i64) -> bool:
+// L1083: def _is_word(st: State, at: i64, category: i64) -> bool:
 SNK_SMALL bool _is_word(State* st, std::int64_t at, std::int64_t category);
 
-// L908: def _at(st: State, ptr: i64, at: i64) -> bool:
+// L1090: def _at(st: State, ptr: i64, at: i64) -> bool:
 // Check if the place is at the given position (sre_lib.h's at).
 bool _at(State* st, std::int64_t ptr, std::int64_t at);
 
-// L934: def _one(st: State, node: _Node, ptr: i64) -> i64:
+// L1116: def _one(st: State, node: _Node, ptr: i64) -> i64:
 // The place after the character at ptr if the node matches it, else -1; ptr is before the end.
 std::int64_t _one(State* st, Node_* node, std::int64_t ptr);
 
-// L951: def _is_at(st: State, node: _Node, ptr: i64) -> bool:
+// L1133: def _is_at(st: State, node: _Node, ptr: i64) -> bool:
 // Whether the node, one character or a text, matches at ptr.
 SNK_SMALL bool _is_at(State* st, Node_* node, std::int64_t ptr);
 
-// L958: def _count(st: State, node: _Node, ptr: i64, most: i64) -> i64:
+// L1140: def _count(st: State, node: _Node, ptr: i64, most: i64) -> i64:
 // The place after at most so many characters in a row that the node matches.
 std::int64_t _count(State* st, Node_* node, std::int64_t ptr, std::int64_t most);
 
-// L1002: def _forward(st: State, ptr: i64, stop: i64, n: i64) -> i64:
+// L1184: def _forward(st: State, ptr: i64, stop: i64, n: i64) -> i64:
 // The place n characters after ptr, or -1 where stop comes before it.
 std::int64_t _forward(State* st, std::int64_t ptr, std::int64_t stop, std::int64_t n);
 
-// L1014: def _backward(st: State, ptr: i64, n: i64) -> i64:
+// L1196: def _backward(st: State, ptr: i64, n: i64) -> i64:
 // The place n characters before ptr, or -1 where the text begins after it.
 std::int64_t _backward(State* st, std::int64_t ptr, std::int64_t n);
 
-// L1028: def _same_group(st: State, node: _Node, ptr: i64) -> i64:
+// L1210: def _same_group(st: State, node: _Node, ptr: i64) -> i64:
 // The place after a group's text at ptr, or -1 (GROUPREF).
 std::int64_t _same_group(State* st, Node_* node, std::int64_t ptr);
 
-// L1064: def _stands(st: State, node: _Node, ptr: i64) -> bool:
+// L1246: def _stands(st: State, node: _Node, ptr: i64) -> bool:
 // Whether an assertion about one character or a text (its lo is 1) holds at ptr.
 bool _stands(State* st, Node_* node, std::int64_t ptr);
 
-// L1070: def _wait(st: State, jump: i64, node: _Node, ptr: i64, toplevel: bool) -> _Frame:
+// L1252: def _wait(st: State, jump: i64, node: _Node, ptr: i64, toplevel: bool) -> _Frame:
 // A new context's place: what waits while the rest is matched (DO_JUMP).
 SNK_SMALL Frame_* _wait(State* st, std::int64_t jump, Node_* node, std::int64_t ptr, bool toplevel);
 
-// L1088: def _next_alternative(st: State, node: _Node, i: i64, ptr: i64) -> i64:
+// L1270: def _next_alternative(st: State, node: _Node, i: i64, ptr: i64) -> i64:
 // The first alternative from the i-th that the byte at ptr does not rule out, or -1.
 std::int64_t _next_alternative(State* st, Node_* node, std::int64_t i, std::int64_t ptr);
 
-// L1101: def _match(st: State, node: _Node, toplevel: bool) -> bool:
+// L1283: def _match(st: State, node: _Node, toplevel: bool) -> bool:
 // Check if the text matches the pattern from st.ptr on; where it does, st.ptr is its end.
 bool _match(State* st, Node_* node, bool toplevel);
 
-// L1609: def _search(st: State) -> bool:
+// L1803: def _search(st: State) -> bool:
 // Look for the first match from st.start on: where there is one, st.start is its start.
 bool _search(State* st);
 

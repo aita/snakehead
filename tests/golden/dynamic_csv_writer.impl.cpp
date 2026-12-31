@@ -161,7 +161,7 @@ Any rd(Any t)
     static constinit const py::dyn::Site site_splitlines_1{"splitlines"};
     // L12: return [dict(r) for r in csv.DictReader(io.StringIO(t))],
     //         list(csv.reader(t.splitlines()))
-    list<Any> comp;
+    list<Any> comp = list<Any>::to_fill();
     Any r;
             SNK_ROOTS(t, comp, r, (Optional<str>) tmp_1, (::snk::io::StringIO*) stringio_1, (Any) f,
                     (::snk::_dyn_csv::DictReader*) dictreader_1, (py::dyn::Loop) loop_1,

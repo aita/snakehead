@@ -173,7 +173,7 @@ void main()
     Int fill_1 = dynamic_list_items_stored::fill(xs, 8);  SNK_KEEP(fill_1); SNK_CHECK(58);
     py::print(fill_1);  SNK_CHECK_GC(58);
     // L59: print([x.k if isinstance(x, Node) else x for x in xs])
-    list<Any> comp;  SNK_KEEP(comp);
+    list<Any> comp = list<Any>::to_fill();  SNK_KEEP(comp);
     Any x;  SNK_KEEP(x);
     py::dyn::Loop loop_1 = py::dyn::loop(xs);  SNK_KEEP(loop_1); SNK_CHECK_GC(59);
     while (loop_1.next(x)) {  SNK_KEEP(x); SNK_GC_POLL(59);

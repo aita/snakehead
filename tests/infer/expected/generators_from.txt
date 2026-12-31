@@ -1,0 +1,10 @@
+tests/infer/generators_from.py:3: def g(n: int) -> Iterator[int]
+tests/infer/generators_from.py:8: def h() -> Iterator[int]
+tests/infer/generators_from.py:13: def total() -> int
+tests/infer/generators_from.py:20: def count(n: int) -> Generator[int, None, str]
+tests/infer/generators_from.py:26: def outer() -> Iterator[int]
+tests/infer/generators_from.py:35: def words(s: str) -> Iterator[str]
+tests/infer/generators_from.py:47: def Tree.__init__(self, v: int, left: Tree | None = ..., right: Tree | None = ...) -> None
+tests/infer/generators_from.py:52: def Tree.walk(self) -> Iterator[int]
+tests/infer/generators_from.py:60: def down(n: int) -> Iterator[int]
+tests/infer/generators_from.py:66: def digits(n: int) -> Iterator[int]

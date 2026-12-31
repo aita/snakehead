@@ -269,6 +269,7 @@ PROGRAMS += [
     ("dynamic_class_names", "tests/modules/dynamic_class_names/dynamic_class_names.py", "tests/modules/dynamic_class_names/dynamic_class_names.py", []),
     ("dynamic_subclass_hook", "tests/modules/dynamic_subclass_hook/dynamic_subclass_hook.py", "tests/modules/dynamic_subclass_hook/dynamic_subclass_hook.py", []),
     ("dynamic_statistics_ints", "tests/modules/dynamic_statistics_ints/dynamic_statistics_ints.py", "tests/modules/dynamic_statistics_ints/dynamic_statistics_ints.py", []),
+    ("dynamic_statistics_floats", "tests/modules/dynamic_statistics_floats/dynamic_statistics_floats.py", "tests/modules/dynamic_statistics_floats/dynamic_statistics_floats.py", []),
     ("dynexit", "tests/modules/dynexit/dynexit.py", "tests/modules/dynexit/dynexit.py", []),
     ("dynshared", "tests/modules/dynshared/dynshared.py", "tests/modules/dynshared/dynshared.py", []),
     ("heldlists", "tests/modules/heldlists/heldlists.py", "tests/modules/heldlists/heldlists.py", []),
@@ -486,6 +487,7 @@ PROGRAMS += [
     ("genericbase", "tests/modules/genericbase/genericbase.py", "tests/modules/genericbase/genericbase.py", []),
     ("std_decimal_rational", "tests/modules/std_decimal_rational/std_decimal_rational.py", "tests/modules/std_decimal_rational/std_decimal_rational.py", []),
     ("dynamic_statistics", "tests/modules/dynamic_statistics/dynamic_statistics.py", "tests/modules/dynamic_statistics/dynamic_statistics.py", []),
+    ("dynamic_statistics_kept", "tests/modules/dynamic_statistics_kept/dynamic_statistics_kept.py", "tests/modules/dynamic_statistics_kept/dynamic_statistics_kept.py", []),
     ("dynamic_statistics_means", "tests/modules/dynamic_statistics_means/dynamic_statistics_means.py", "tests/modules/dynamic_statistics_means/dynamic_statistics_means.py", []),
     ("dynamic_std_operators", "tests/modules/dynamic_std_operators/dynamic_std_operators.py", "tests/modules/dynamic_std_operators/dynamic_std_operators.py", []),
     ("dynamic_issubclass", "tests/modules/dynamic_issubclass/dynamic_issubclass.py", "tests/modules/dynamic_issubclass/dynamic_issubclass.py", []),
@@ -628,10 +630,10 @@ RACY_MARK = "also built with --threads=racy"
 
 
 def uses_threads(py_file: str) -> bool:
-    """Whether a program imports threading, or a pool of threads."""
+    """Whether a program imports threading, or what stands on it: a pool of threads, queue."""
     path = ROOT / py_file
     files = [path] if path.is_file() else sorted(path.rglob("*.py"))
-    return any(re.search(r"^\s*(import threading|from threading import|from concurrent\.futures import .*ThreadPoolExecutor)", f.read_text(encoding="utf-8"), re.M) for f in files)
+    return any(re.search(r"^\s*(import (?:threading|queue)\b|from (?:threading|queue) import|from concurrent\.futures import .*ThreadPoolExecutor)", f.read_text(encoding="utf-8"), re.M) for f in files)
 
 
 def threaded(program: tuple[str, str, str, list[str]]) -> bool:
@@ -660,7 +662,7 @@ def run(cmd: list[str], env: dict[str, str] | None = None, cwd: Path | None = No
     return subprocess.run(cmd, capture_output=True, text=True, errors="replace", env=env, cwd=cwd)
 
 
-LIMIT = 600   # seconds for one run of a program: past it, it hangs
+LIMIT = 600   # seconds for one run of a program: past it, it hangs (main: more under --stress, where log_limits takes seven minutes)
 
 
 def run_program(cmd: list[str], env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
@@ -867,11 +869,13 @@ KNOWN_STDOUT: dict[str, tuple[str, str]] = {
         "[3, 2] [(0, 0)] [[0]]\n"
         "a list[int] takes no list (typed code holds the list, whose hint gives its items' type)\n"
         "[3, 2] [(0, 0)] [[0]]\n"
+        "a list[tuple[int, int]] takes no tuple (typed code holds the list, whose hint gives its items' type)\n"
+        "[3, 2] [(0, 0)] [[0]]\n"
         "a list[int] takes no str (typed code holds the list, whose hint gives its items' type)\n"
         "[3, 2] [(0, 0)] [[0]]\n"
         "a list[list[int]] takes no list (typed code holds the list, whose hint gives its items' type)\n"
         "[3, 2] [(0, 0)] [[0]]\n"
-        "7\n",
+        "8\n",
         "[3, 2, 1] True 3\n"
         "[3, 2, 1] True 3\n"
         "[5, 2] True 2\n"
@@ -1064,6 +1068,10 @@ KNOWN_WASM_STDOUT: dict[str, tuple[str, str]] = {
     "recursion_limit": ("200\n", "1000\n"),
     "recursion_leaf": ("[True, True, True, True, True, True, True] False\n25000000 maximum recursion depth exceeded\nIndexError list assignment index out of range\nTrue True True\ntext shown 3 text\n0\n",
                        "[True, True, True, True, True, True, True] True\n25000000 maximum recursion depth exceeded\nIndexError list assignment index out of range\nTrue True True\ntext shown 3 text\n800\n"),
+    # (musl's pow(), whose last digit is another where it has no fused multiply-add)
+    **dict.fromkeys(("float_pow_last_digit", "dynamic_pow_last_digit"),
+                    ("1.69e+22 1.69e+22 1.69e+22 1.69e+22 1.69e+22 1.69e+22\n",
+                     "1.6900000000000001e+22 1.6900000000000001e+22 1.69e+22 1.6900000000000001e+22 1.6900000000000001e+22 1.6900000000000001e+22\n")),
     # a limit past 200 changes nothing there
     "recursion_limit_deep": ("past the default\npast what this target holds\n",
                              "past the default\n550725 True False 1\n34603\n551775\n"),
@@ -1395,6 +1403,9 @@ def main() -> int:
     ap.add_argument("--passed", type=Path, metavar="FILE", help="the keys of builds that passed before (JSON: key to where), which are not built again")
     ap.add_argument("--record", type=Path, metavar="FILE", help="write the keys of the builds that passed and failed to FILE")
     args = ap.parse_args()
+    if args.stress:
+        global LIMIT
+        LIMIT = 1200
     PY_ENV["PYTHONHASHSEED"] = os.environ["SNAKEHEAD_HASH_SEED"] = args.hash_seed
     programs = [p for p in PROGRAMS if args.only is None or args.only in p[0]]
     if args.programs:

@@ -415,7 +415,8 @@ void main()
             py::load(py::load(box->item)->n), py::load(c->n), py::load(bound->n), py::load(arg->n));
             SNK_DROP(arg, b_made, bound, box, c, item_2); SNK_CHECK_GC(205);
     // L207: print(sorted(m.n for m in made), out == [mine + 5] * 3)
-    list<Int> comp_4;  SNK_KEEP(comp_4);
+    list<Int> comp_4 = list<Int>::with_room(py::room_of(py::load_global(threads_unshared::made)));
+            SNK_KEEP(comp_4);
     const bool comp_own_1 = comp_4.unshared();
     {
         auto held_2 = py::load_global(threads_unshared::made);  SNK_KEEP(held_2);

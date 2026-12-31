@@ -1,26 +1,27 @@
 snakehead-sourcemap 1
 file math.cppm ../../stdlib/math.py
 file math.impl.cpp ../../stdlib/math.py
-50 380 def _floor(x: float, /) -> int: ...
-67 399 def floor(x: int | float, /) -> int:
-71 404 if isinstance(x, int):
-72 405 return x
-75 406 return _floor(x)
-81 438 def fabs(x: float, /) -> float:
-91 492 def _frexp_mantissa(x: float, /) -> float: ...
-97 496 def _frexp_exponent(x: float, /) -> int: ...
-111 499 def frexp(x: float, /) -> tuple[float, int]:
-113 505 return (_frexp_mantissa(x), _frexp_exponent(x))
-121 509 def _modf_fraction(x: float, /) -> float: ...
-127 513 def _modf_integer(x: float, /) -> float: ...
-140 516 def modf(x: float, /) -> tuple[float, float]:
-142 521 return (_modf_fraction(x), _modf_integer(x))
-147 552 def isnan(x: float, /) -> bool:
-154 558 def isinf(x: float, /) -> bool:
-161 564 def isfinite(x: float, /) -> bool:
-167 46 inf: Final = float("inf")
-175 47 nan: Final = float("nan")
-181 46 inf: Final = float("inf")
+51 380 def _floor(x: float, /) -> int: ...
+68 399 def floor(x: int | float, /) -> int:
+72 404 if isinstance(x, int):
+73 405 return x
+76 406 return _floor(x)
+82 438 def fabs(x: float, /) -> float:
+92 492 def _frexp_mantissa(x: float, /) -> float: ...
+98 496 def _frexp_exponent(x: float, /) -> int: ...
+112 499 def frexp(x: float, /) -> tuple[float, int]:
+114 505 return (_frexp_mantissa(x), _frexp_exponent(x))
+122 509 def _modf_fraction(x: float, /) -> float: ...
+128 513 def _modf_integer(x: float, /) -> float: ...
+141 516 def modf(x: float, /) -> tuple[float, float]:
+143 521 return (_modf_fraction(x), _modf_integer(x))
+148 552 def isnan(x: float, /) -> bool:
+155 558 def isinf(x: float, /) -> bool:
+162 564 def isfinite(x: float, /) -> bool:
+168 46 inf: Final = float("inf")
+176 47 nan: Final = float("nan")
+179 749 _COMB_SMALL: Final[int] = 60 if (1 << 20) * (1 << 20) > 1 else 28
+184 46 inf: Final = float("inf")
 file time.cppm ../../stdlib/time.py
 file time.impl.cpp ../../stdlib/time.py
 38 59 def time() -> float:
@@ -750,1762 +751,1768 @@ l 2174 2186
 2727 1912 myoff: timedelta | None = None
 2728 1913 otoff: timedelta | None = None
 2729 1914 base_compare = mytz is ottz
-2733 1915 if not base_compare:
-2734 1916 myoff = self.utcoffset()
-2735 1917 otoff = other.utcoffset()
-2736 1919 if allow_mixed:
-2739 1920 if not _same_offset(myoff, self.replace(fold=1 - self._fold).utcoffset()):
-2747 1921 return 2
-2751 1922 if not _same_offset(otoff, other.replace(fold=1 - other._fold).utcoffset()):
-2759 1923 return 2
-2762 1924 base_compare = _same_offset(myoff, otoff)
-2764 1925 if base_compare:
-2766 1926 a = (self.toordinal(), self._hour, self._minute, self._second, self._microsecond)
-2772 1927 b = (other.toordinal(), other._hour, other._minute, other._second, other._microsecond)
-2776 1928 return 0 if a == b else 1 if a > b else -1
-2778 1929 if myoff is None or otoff is None:
-2779 1930 if allow_mixed:
-2780 1931 return 2  # arbitrary non-zero value
-2783 1932 raise TypeError("can't compare offset-naive and offset-aware datetimes")
-2787 1933 x = self._naive_seconds() * _US + self._microsecond - myoff._to_microseconds()
-2791 1934 y = other._naive_seconds() * _US + other._microsecond - otoff._to_microseconds()
-2794 1935 return 0 if x == y else 1 if x > y else -1
-2799 1939 def __add__(self, other: timedelta) -> datetime:
-2805 1941 us = (self._naive_seconds() * _US + self._microsecond) + other._to_microseconds()
-2811 1942 seconds, us = divmod(us, _US)
-2814 1943 ordinal, rem = divmod(seconds, _DAY_SECONDS)
-2816 1944 if 0 < ordinal <= _MAXORDINAL:
-2817 1945 y, m, d = _ord2ymd(ordinal)
-2820 1946 hour, rem = divmod(rem, 3600)
-2823 1947 minute, second = divmod(rem, 60)
-2826 1948 return datetime(y, m, d, hour, minute, second, us, self._tzinfo)
-2831 1949 raise OverflowError("date value out of range")
-2835 1951 def __radd__(self, other: timedelta) -> datetime:
-2840 1952 return self + other
-2846 1958 def __sub__(self, other: datetime | timedelta) -> datetime | timedelta:
-2851 1960 if isinstance(other, timedelta):
-2853 1961 return self._sub_by_timedelta(other)
-2858 1962 return self._sub_by_datetime(other)
-2863 1964 def _sub_by_timedelta(self, other: timedelta) -> datetime:
-2868 1965 return self + -other
-2874 1967 def _sub_by_datetime(self, other: datetime) -> timedelta:
-2880 1968 base = (self._naive_seconds() - other._naive_seconds()) * _US + (
-2883 1969 self._microsecond - other._microsecond)
-2885 1970 if self._tzinfo is other._tzinfo:
-2887 1971 return timedelta(microseconds=base)
-2897 1972 myoff = self.utcoffset()
-2898 1973 otoff = other.utcoffset()
-2899 1974 if _same_offset(myoff, otoff):
-2901 1975 return timedelta(microseconds=base)
-2911 1976 if myoff is None or otoff is None:
-2913 1977 raise TypeError("can't subtract offset-naive and offset-aware datetimes")
-2918 1978 return timedelta(microseconds=base - myoff._to_microseconds() + otoff._to_microseconds())
-2931 1980 def __hash__(self) -> int:
-2936 1981 t = self
-2937 1982 if self._fold:
-2938 1983 t = self.replace(fold=0)
-2944 1984 tzoff = t.utcoffset()
-2946 1985 us = t._naive_seconds() * _US + t._microsecond
-2949 1986 if tzoff is None:
-2950 1987 return hash((us, 0))
-2952 1988 return hash((us - tzoff._to_microseconds(), 1))
-2956 1514 class datetime:
-2978 67 def _local_offset(t: int, /) -> int: ...
-2988 71 def _local_name(t: int, /) -> str: ...
-2995 74 def _is_leap(year: int) -> bool:
-2997 76 return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
-3003 79 def _days_before_year(year: int) -> int:
-3005 81 y = year - 1
-3006 82 return y * 365 + y // 4 - y // 100 + y // 400
-3012 85 def _days_in_month(year: int, month: int) -> int:
-3016 87 if month == 2 and _is_leap(year):
-3017 88 return 29
-3020 89 return _DAYS_IN_MONTH[month]
-3027 92 def _days_before_month(year: int, month: int) -> int:
-3032 94 return _DAYS_BEFORE_MONTH[month] + (1 if month > 2 and _is_leap(year) else 0)
-3039 97 def _ymd2ord(year: int, month: int, day: int) -> int:
-3044 99 return _days_before_year(year) + _days_before_month(year, month) + day
-3051 107 def _ord2ymd(n: int) -> tuple[int, int, int]:
-3055 109 n -= 1
-3057 110 n400, n = divmod(n, _DI400Y)
-3060 111 year = n400 * 400 + 1  # ..., -399, 1, 401, ...
-3062 112 n100, n = divmod(n, _DI100Y)
-3066 113 n4, n = divmod(n, _DI4Y)
-3070 114 n1, n = divmod(n, 365)
-3073 115 year += n100 * 100 + n4 * 4 + n1
-3074 116 if n1 == 4 or n100 == 4:
-3075 117 return year - 1, 12, 31
-3077 118 leapyear = n1 == 3 and (n4 != 24 or n100 == 3)
-3078 119 month = (n + 50) >> 5
-3080 120 preceding = _DAYS_BEFORE_MONTH[month] + (1 if month > 2 and leapyear else 0)
-3083 121 if preceding > n:  # estimate is too large
-3084 122 month -= 1
-3086 123 preceding -= _DAYS_IN_MONTH[month] + (1 if month == 2 and leapyear else 0)
-3090 124 n -= preceding
-3091 125 return year, month, n + 1
-3096 128 def _isoweek1monday(year: int) -> int:
-3100 130 thursday = 3
-3101 131 firstday = _ymd2ord(year, 1, 1)
-3102 132 firstweekday = (firstday + 6) % 7  # See weekday() above
-3103 133 week1monday = firstday - firstweekday
-3104 134 if firstweekday > thursday:
-3105 135 week1monday += 7
-3107 136 return week1monday
-3111 139 def _isoweek_to_gregorian(year: int, week: int, day: int) -> tuple[int, int, int]:
-3115 140 if not MINYEAR <= year <= MAXYEAR:
-3117 141 raise ValueError(f"year must be in {MINYEAR}..{MAXYEAR}, not {year}")
-3121 142 if not 0 < week < 53:
-3122 143 out_of_range = True
-3123 144 if week == 53:
-3125 147 first_weekday = _ymd2ord(year, 1, 1) % 7
-3127 148 if first_weekday == 4 or (first_weekday == 3 and _is_leap(year)):
-3128 149 out_of_range = False
-3131 150 if out_of_range:
-3133 151 raise ValueError(f"Invalid week: {week}")
-3137 152 if not 0 < day < 8:
-3139 153 raise ValueError(f"Invalid weekday: {day} (range is [1, 7])")
-3142 154 day_offset = (week - 1) * 7 + (day - 1)
-3144 155 ord_day = _isoweek1monday(year) + day_offset
-3147 156 return _ord2ymd(ord_day)
-3152 159 def _check_ordinal(n: int) -> None:
-3156 160 if n < 1:
-3158 161 raise ValueError("ordinal must be >= 1")
-3160 162 if n > _MAXORDINAL:
-3162 163 year = _ord2ymd(n)[0]
-3165 164 raise ValueError(f"year must be in {MINYEAR}..{MAXYEAR}, not {year}")
-3172 167 def _check_date_fields(year: int, month: int, day: int) -> None:
-3176 168 if not MINYEAR <= year <= MAXYEAR:
-3178 169 raise ValueError(f"year must be in {MINYEAR}..{MAXYEAR}, not {year}")
-3182 170 if not 1 <= month <= 12:
-3184 171 raise ValueError(f"month must be in 1..12, not {month}")
-3187 172 dim = _days_in_month(year, month)
-3188 173 if not 1 <= day <= dim:
-3191 174 raise ValueError(f"day {day} must be in range 1..{dim} for month {month} in year {year}")
-3199 177 def _check_time_fields(hour: int, minute: int, second: int, microsecond: int, fold: int) -> None:
-3203 178 if not 0 <= hour <= 23:
-3205 179 raise ValueError(f"hour must be in 0..23, not {hour}")
-3208 180 if not 0 <= minute <= 59:
-3210 181 raise ValueError(f"minute must be in 0..59, not {minute}")
-3213 182 if not 0 <= second <= 59:
-3215 183 raise ValueError(f"second must be in 0..59, not {second}")
-3218 184 if not 0 <= microsecond <= 999999:
-3220 185 raise ValueError(f"microsecond must be in 0..999999, not {microsecond}")
-3224 186 if fold != 0 and fold != 1:
-3226 187 raise ValueError(f"fold must be either 0 or 1, not {fold}")
-3236 190 def _divide_and_round(a: int, b: int) -> int:
-3240 196 q, r = divmod(a, b)
-3241 197 r *= 2
-3242 198 greater_than_half = r > b if b > 0 else r < b
-3243 199 if greater_than_half or r == b and q % 2 == 1:
-3244 200 q += 1
-3246 201 return q
-3251 204 def _ratio(x: float) -> tuple[int, int]:
-3255 206 if _math.isinf(x):
-3257 207 raise OverflowError("cannot convert Infinity to integer ratio")
-3260 208 if _math.isnan(x):
-3262 209 raise ValueError("cannot convert NaN to integer ratio")
-3265 210 m, e = _math.frexp(x)
-3267 211 for i in range(300):
-3270 212 if m == _math.floor(m):
-3273 213 break
-3275 214 m *= 2.0
-3276 215 e -= 1
-3278 216 n = int(m)
-3279 217 if e > 0:
-3281 218 return n * 2 ** e, 1
-3286 219 return n, 2 ** -e
-3294 222 def _check_span(us: float) -> None:
-3298 224 if not -9.2e18 < us < 9.2e18:
-3301 225 raise OverflowError("a timedelta of more than 2**63 microseconds does not fit (an int has 64 bits)")
-3311 228 def _divided(n: int, x: float) -> int:
-3318 230 a, b = _ratio(x)
-3320 231 if not _FIXED or a == 0:
-3322 232 return _divide_and_round(b * n, a)
-3326 234 _check_span(float(n) / x)
-3331 235 m, e = _math.frexp(_math.fabs(x))
-3333 236 if e > 62:
-3334 237 return 0
-3337 238 d, bits = int(m * 9007199254740992.0), 53 - e
-3340 239 if bits < 0:
-3342 240 d, bits = d << -bits, 0
-3347 241 q, r = divmod(abs(n), d)
-3353 242 for _ in range(bits):
-3364 243 q, r = q * 2, r * 2
-3367 244 if r >= d:
-3369 245 q, r = q + 1, r - d
-3377 243 q, r = q * 2, r * 2
-3380 244 if r >= d:
-3382 245 q, r = q + 1, r - d
-3388 246 if r > d - r or (r == d - r and q % 2 == 1):
-3389 247 q += 1
-3391 248 return -q if (n < 0) != (x < 0.0) else q
-3396 251 def _scaled(n: int, x: float) -> int:
-3402 253 if not _FIXED or not _math.isfinite(x):
-3403 254 a, b = _ratio(x)
-3406 255 return _divide_and_round(n * a, b)
-3410 257 _check_span(float(n) * x)
-3413 258 m, e = _math.frexp(_math.fabs(x))
-3416 259 f, g = u64(int(m * 9007199254740992.0)), u64(abs(n))
-3421 260 e -= 53
-3422 261 low = f * g
-3424 262 if e >= 0:
-3425 263 q = low << e if low != 0 else u64(0)
-3427 264 elif e <= -128:
-3428 265 q = u64(0)
-3430 267 f0, f1, g0, g1 = f & 0xFFFFFFFF, f >> 32, g & 0xFFFFFFFF, g >> 32
-3436 268 middle = f1 * g0 + ((f0 * g0) >> 32)
-3438 269 high = f1 * g1 + (middle >> 32) + (((middle & 0xFFFFFFFF) + f0 * g1) >> 32)
-3445 270 k = -e
-3447 271 if k > 64:  # (of what falls off below, only whether there is any)
-3448 272 sticky = u64(1) if low != 0 else u64(0)
-3451 273 q, rest = high >> (k - 64), (high << (128 - k)) | sticky
-3458 274 elif k == 64:
-3460 275 q, rest = high, low
-3466 277 q, rest = (high << (64 - k)) | (low >> k), low << (64 - k)
-3474 278 half = u64(1) << 63
-3475 279 if rest > half or (rest == half and (q & 1) == 1):
-3477 280 q += 1
-3480 281 return -int(q) if (n < 0) != (x < 0.0) else int(q)
-3485 284 def _class_name(name: str) -> str:
-3489 286 if name in ("date", "datetime", "time", "timedelta", "timezone"):
-3491 287 return f"datetime.{name}"
-3493 288 return name
-3497 293 def _pad(text: str, width: int, pad: str) -> str:
-3501 294 if len(text) >= width:
-3502 295 return text
-3506 296 fill = pad * (width - len(text))
-3508 297 if pad == "0" and text.startswith("-"):
-3509 298 return "-" + fill + text[1:]
-3512 299 return fill + text
-3518 302 def _number(value: int, digits: int, fill: str, flag: str, width: int) -> str:
-3522 305 if flag == "-":
-3524 306 return _pad(str(value), width, " ")
-3528 307 if flag == "_":
-3529 308 fill = " "
-3530 309 elif flag == "0":
-3531 310 fill = "0"
-3535 311 return _pad(str(value), width if width > digits else digits, fill)
-3542 314 def _text(value: str, flag: str, width: int) -> str:
-3546 315 if flag == "0":
-3548 316 return _pad(value, width, "0")
-3553 317 return _pad(value, width, " ")
-3562 320 def _wrap_strftime(format: str, year: int, month: int, day: int, hour: int, minute: int,
-3567 325 new: list[str] = []
-3568 326 i = 0
-3569 327 n = len(format)
-3573 328 while i < n:
-3574 329 ch = format[i]
-3575 330 i += 1
-3576 331 if ch != "%" or i >= n:
-3577 332 new.append(ch)
-3578 333 continue
-3580 334 ch = format[i]
-3581 335 i += 1
-3582 336 if ch == "f":
-3584 337 new.append(_pad(str(microsecond), 6, "0"))
-3587 338 elif ch == "z":
-3589 339 new.append(_format_offset(offset, ""))
-3591 340 elif ch == ":" and i < n and format[i] == "z":
-3592 341 i += 1
-3594 342 new.append(_format_offset(offset, ":"))
-3596 343 elif ch == "Z":
-3597 344 new.append(zone.replace("%", "%%"))
-3598 345 elif ch == "Y" and year < 1000:
-3600 346 new.append(_pad(str(year), 4, "0"))
-3603 347 elif ch == "G" and year < 1000:
-3605 348 new.append(_pad(str(_iso_week(_ymd2ord(year, month, day), year)[0]), 4, "0"))
-3612 349 elif ch == "C" and year < 1000:
-3614 350 new.append(_pad(str(year // 100), 2, "0"))
-3617 351 elif ch == "F" and year < 1000:
-3619 352 new.append(f"{_pad(str(year), 4, '0')}-{month:02d}-{day:02d}")
-3626 354 new.append("%" + ch)
-3632 355 return _strftime("".join(new), year, month, day, hour, minute, second)
-3639 358 def _iso_week(ordinal: int, year: int) -> tuple[int, int]:
-3644 360 week = (ordinal - _isoweek1monday(year)) // 7
-3646 361 if week < 0:
-3647 362 year -= 1
-3649 363 week = (ordinal - _isoweek1monday(year)) // 7
-3655 364 elif week >= 52 and ordinal >= _isoweek1monday(year + 1):
-3658 365 year += 1
-3659 366 week = 0
-3663 367 return year, week + 1
-3669 370 def _strftime(format: str, year: int, month: int, day: int, hour: int, minute: int,
-3677 373 ordinal = _ymd2ord(year, month, day)
-3679 374 weekday = (ordinal + 6) % 7  # Monday == 0
-3680 375 yday = ordinal - _days_before_year(year)  # 1-based
-3681 376 hour12 = (hour + 11) % 12 + 1
-3682 377 iso_year, week = _iso_week(ordinal, year)
-3684 378 out: list[str] = []
-3685 379 i = 0
-3686 380 n = len(format)
-3687 381 while i < n:
-3688 382 ch = format[i]
-3689 383 i += 1
-3690 384 if ch != "%":
-3691 385 out.append(ch)
-3692 386 continue
-3694 387 start = i - 1
-3695 388 if i >= n:
-3696 389 out.append("%")
-3697 390 break
-3699 392 flag = ""
-3700 393 upper = False
-3701 394 while i < n and format[i] in "-_0^#":
-3702 395 if format[i] == "^":
-3703 396 upper = True
-3704 397 elif format[i] != "#":
-3705 398 flag = format[i]
-3707 399 i += 1
-3709 400 width = 0
-3710 401 while i < n and format[i] in "0123456789" and width < 1000000:
-3713 402 width = width * 10 + ord(format[i]) - ord("0")
-3717 403 i += 1
-3719 404 modifier = ""
-3720 405 if i < n and format[i] in "EO":
-3721 406 modifier = format[i]
-3722 407 i += 1
-3724 408 if i >= n:
-3726 409 out.append(_text(format[start:], flag, width))
-3729 410 break
-3731 411 ch = format[i]
-3732 412 i += 1
-3733 413 done = len(out)
-3734 414 if modifier == "E" and ch not in "cCnpPrRstTuxXyYzZ%" or (
-3737 416 out.append(_text(format[start:i], flag, width))
-3740 417 elif ch == "Y":
-3742 418 out.append(_number(year, 1, "0", flag, width))
-3744 419 elif ch == "m":
-3746 420 out.append(_number(month, 2, "0", flag, width))
-3748 421 elif ch == "d":
-3750 422 out.append(_number(day, 2, "0", flag, width))
-3752 423 elif ch == "H":
-3754 424 out.append(_number(hour, 2, "0", flag, width))
-3756 425 elif ch == "M":
-3758 426 out.append(_number(minute, 2, "0", flag, width))
-3760 427 elif ch == "S":
-3762 428 out.append(_number(second, 2, "0", flag, width))
-3764 429 elif ch == "y":
-3766 430 out.append(_number(year % 100, 2, "0", flag, width))
-3769 431 elif ch == "C":
-3771 432 out.append(_number(year // 100, 1, "0", flag, width))
-3774 433 elif ch == "j":
-3776 434 out.append(_number(yday, 3, "0", flag, width))
-3778 435 elif ch == "e":
-3780 436 out.append(_number(day, 2, " ", flag, width))
-3782 437 elif ch == "k":
-3784 438 out.append(_number(hour, 2, " ", flag, width))
-3786 439 elif ch == "I":
-3788 440 out.append(_number(hour12, 2, "0", flag, width))
-3791 441 elif ch == "l":
-3793 442 out.append(_number(hour12, 2, " ", flag, width))
-3796 443 elif ch == "U":
-3798 444 out.append(_number((yday + 6 - (weekday + 1) % 7) // 7, 2, "0", flag, width))
-3803 445 elif ch == "W":
-3805 446 out.append(_number((yday + 6 - weekday) // 7, 2, "0", flag, width))
-3809 447 elif ch == "V":
-3811 448 out.append(_number(week, 2, "0", flag, width))
-3813 449 elif ch == "G":
-3815 450 out.append(_number(iso_year, 1, "0", flag, width))
-3818 451 elif ch == "g":
-3820 452 out.append(_number(iso_year % 100, 2, "0", flag, width))
-3823 453 elif ch == "u":
-3825 454 out.append(_number(weekday + 1, 1, "0", flag, width))
-3828 455 elif ch == "w":
-3830 456 out.append(_number((weekday + 1) % 7, 1, "0", flag, width))
-3833 457 elif ch == "s":
-3834 458 naive = (ordinal - _EPOCH_ORDINAL) * _DAY_SECONDS + hour * 3600 + minute * 60 + second
-3839 459 out.append(_number(_mktime(naive, 0), 1, " ", flag, width))
-3843 460 elif ch == "a":
-3845 461 out.append(_text(_DAYNAMES[weekday + 1], flag, width))
-3849 462 elif ch == "A":
-3851 463 out.append(_text(_FULL_DAYNAMES[weekday + 1], flag, width))
-3855 464 elif ch == "b" or ch == "h":
-3857 465 out.append(_text(_MONTHNAMES[month], flag, width))
-3861 466 elif ch == "B":
-3863 467 out.append(_text(_FULL_MONTHNAMES[month], flag, width))
-3867 468 elif ch == "p":
-3869 469 out.append(_text("AM" if hour < 12 else "PM", flag, width))
-3872 470 elif ch == "P":
-3874 471 out.append(_text("am" if hour < 12 else "pm", flag, width))
-3877 472 upper = False
-3878 473 elif ch == "n":
-3880 474 out.append(_text("\n", flag, width))
-3882 475 elif ch == "t":
-3884 476 out.append(_text("\t", flag, width))
-3886 477 elif ch == "%":
-3888 478 out.append(_text("%", flag, width))
-3890 479 elif ch == "z":
-3891 481 out.append("")
-3892 482 elif ch == "Z":
-3894 483 out.append(_text("", "" if flag == "-" else flag, 0 if flag == "-" else width))
-3897 484 elif ch == "F":
-3899 486 text = _pad(str(year), width - 6, "0" if flag == "0" else " ")
-3903 487 out.append(f"{text}-{month:02d}-{day:02d}")
-3907 489 composite = ""
-3908 490 if ch == "D" or ch == "x":
-3909 491 composite = "%m/%d/%y"
-3910 492 elif ch == "T" or ch == "X":
-3911 493 composite = "%H:%M:%S"
-3912 494 elif ch == "R":
-3913 495 composite = "%H:%M"
-3914 496 elif ch == "r":
-3915 497 composite = "%I:%M:%S %p"
-3916 498 elif ch == "c":
-3917 500 composite = "%a %b %e %H:%M:%S %-Y"
-3919 501 if composite:
-3923 502 out.append(_text(_strftime(composite, year, month, day, hour, minute, second),
-3929 505 out.append(_text(format[start:i], flag, width))
-3936 506 if upper:
-3939 507 for k in range(done, len(out)):
-3952 508 out[k] = out[k].upper()
-3965 509 return "".join(out)
-3969 512 def _format_time(hh: int, mm: int, ss: int, us: int, timespec: str) -> str:
-3975 513 if timespec == "auto":
-3976 515 timespec = "microseconds" if us else "seconds"
-3978 516 if timespec == "hours":
-3980 517 return f"{hh:02d}"
-3983 518 if timespec == "minutes":
-3985 519 return f"{hh:02d}:{mm:02d}"
-3989 520 if timespec == "seconds":
-3991 521 return f"{hh:02d}:{mm:02d}:{ss:02d}"
-3996 522 if timespec == "milliseconds":
-3998 523 return f"{hh:02d}:{mm:02d}:{ss:02d}.{us // 1000:03d}"
-4004 524 if timespec == "microseconds":
-4006 525 return f"{hh:02d}:{mm:02d}:{ss:02d}.{us:06d}"
-4014 526 raise ValueError("Unknown timespec value")
-4018 529 def _format_offset(off: timedelta | None, sep: str) -> str:
-4023 530 if off is None:
-4024 531 return ""
-4026 532 us = off._to_microseconds()
-4027 533 sign = "+"
-4028 534 if us < 0:
-4029 535 sign = "-"
-4030 536 us = -us
-4035 537 hh, us = divmod(us, 3600 * _US)
-4039 538 mm, us = divmod(us, 60 * _US)
-4043 539 ss, us = divmod(us, _US)
-4046 540 s = f"{sign}{hh:02d}{sep}{mm:02d}"
-4051 541 if ss or us:
-4053 542 s += f"{sep}{ss:02d}"
-4055 543 if us:
-4057 544 s += f".{us:06d}"
-4061 545 return s
-4065 550 def _is_ascii_digit(c: str) -> bool:
-4067 551 return c != "" and c in "0123456789"
-4072 554 def _digits(s: str, pos: int, count: int) -> int:
-4076 556 if pos + count > len(s):
-4078 557 raise ValueError("Invalid isoformat string")
-4080 558 value = 0
-4081 559 for i in range(pos, pos + count):
-4088 560 c = s[i]
-4091 561 if c not in "0123456789":
-4093 562 raise ValueError("Invalid isoformat string")
-4097 563 value = value * 10 + ord(c) - ord("0")
-4103 564 return value
-4107 567 def _find_isoformat_datetime_separator(dtstr: str) -> int:
-4111 569 len_dtstr = len(dtstr)
-4112 570 if len_dtstr == 7:
-4113 571 return 7
-4129 572 if dtstr[4] == "-":
-4143 573 if dtstr[5] == "W":
-4146 574 if len_dtstr < 8:
-4148 575 raise ValueError("Invalid isoformat string")
-4151 576 if len_dtstr > 8 and dtstr[8] == "-":
-4152 577 if len_dtstr == 9:
-4154 578 raise ValueError("Invalid isoformat string")
-4157 579 if len_dtstr > 10 and _is_ascii_digit(dtstr[10]):
-4158 580 return 8
-4160 581 return 10
-4162 583 return 8
-4164 585 return 10
-4166 586 if dtstr[4] == "W":
-4167 588 idx = 7
-4168 589 while idx < len_dtstr:
-4169 590 if not _is_ascii_digit(dtstr[idx]):
-4170 591 break
-4172 592 idx += 1
-4174 593 if idx < 9:
-4175 594 return idx
-4177 595 if idx % 2 == 0:
-4178 596 return 7
-4180 597 return 8
-4182 599 return 8
-4186 602 def _parse_isoformat_date(dtstr: str) -> tuple[int, int, int]:
-4192 603 if len(dtstr) != 7 and len(dtstr) != 8 and len(dtstr) != 10:
-4194 604 raise ValueError("Invalid isoformat string")
-4196 605 year = _digits(dtstr, 0, 4)
-4197 606 has_sep = dtstr[4] == "-"
-4198 607 pos = 5 if has_sep else 4
-4199 608 if dtstr[pos:pos + 1] == "W":
-4200 610 pos += 1
-4201 611 weekno = _digits(dtstr, pos, 2)
-4203 612 pos += 2
-4204 613 dayno = 1
-4205 614 if len(dtstr) > pos:
-4206 615 if (dtstr[pos:pos + 1] == "-") != has_sep:
-4208 616 raise ValueError("Invalid isoformat string")
-4211 617 pos += 1 if has_sep else 0
-4212 618 dayno = _digits(dtstr, pos, 1)
-4215 619 y, m, d = _isoweek_to_gregorian(year, weekno, dayno)
-4217 620 return y, m, d
-4219 621 month = _digits(dtstr, pos, 2)
-4221 622 pos += 2
-4222 623 if (dtstr[pos:pos + 1] == "-") != has_sep:
-4224 624 raise ValueError("Invalid isoformat string")
-4226 625 pos += 1 if has_sep else 0
-4227 627 day = _digits(dtstr, pos, 2)
-4228 628 return year, month, day
-4234 631 def _parse_hh_mm_ss_ff(tstr: str) -> tuple[list[int], bool]:
-4238 634 len_str = len(tstr)
-4239 635 comps = [0, 0, 0, 0]
-4240 636 pos = 0
-4241 637 has_sep = False
-4242 638 for comp in range(0, 3):
-4244 639 comps[comp] = _digits(tstr, pos, 2)
-4246 640 pos += 2
-4247 641 if comp == 0:
-4248 642 has_sep = tstr[pos:pos + 1] == ":"
-4250 643 if pos >= len_str:
-4251 644 return comps, False
-4253 645 c = tstr[pos]
-4254 646 pos += 1
-4255 647 if pos >= len_str:
-4256 648 return comps, True
-4258 649 if has_sep and c == ":" and comp < 2:
-4259 650 continue
-4261 651 if c == "." or c == ",":
-4262 652 if comp < 2:
-4264 653 raise ValueError("Invalid isoformat string")
-4267 654 break
-4270 655 if has_sep:
-4272 656 raise ValueError("Invalid isoformat string")
-4275 657 pos -= 1
-4277 658 count = min(len_str - pos, 6)
-4278 659 value = _digits(tstr, pos, count)
-4279 660 pos += count
-4280 661 for k in range(count, 6):
-4281 662 value *= 10
-4283 663 comps[3] = value
-4286 664 while pos < len_str and tstr[pos] in "0123456789":
-4295 665 pos += 1
-4297 666 return comps, pos < len_str
-4303 669 def _parse_isoformat_time(tstr: str, alone: bool) -> tuple[int, int, int, int, tzinfo | None, bool]:
-4307 671 len_str = len(tstr)
-4311 672 if len_str < 2:
-4313 673 raise ValueError("Invalid isoformat string")
-4315 674 tz_pos = tstr.find("-") + 1
-4316 675 if tz_pos == 0:
-4317 676 tz_pos = tstr.find("+") + 1
-4319 677 if tz_pos == 0:
-4320 678 tz_pos = tstr.find("Z") + 1
-4322 679 timestr = tstr[:tz_pos - 1] if tz_pos > 0 else tstr
-4323 680 comps, leftover = _parse_hh_mm_ss_ff(timestr)
-4325 681 if leftover and tz_pos == 0:
-4327 682 raise ValueError("Invalid isoformat string")
-4330 683 hour, minute, second, microsecond = comps[0], comps[1], comps[2], comps[3]
-4340 684 next_day = False
-4341 685 if hour == 24:
-4342 686 if minute == 0 and second == 0 and microsecond == 0:
-4343 687 hour = 0
-4344 688 next_day = True
-4347 689 bad_hour = alone and hour == 24
-4348 690 tzi: tzinfo | None = None
-4349 691 if tz_pos == len_str and tstr[-1] == "Z":
-4350 692 if bad_hour:
-4352 693 raise ValueError(_HOUR_24)
-4356 694 tzi = timezone.utc
-4357 695 elif tz_pos > 0:
-4358 696 tzstr = tstr[tz_pos:]
-4362 697 if len(tzstr) == 0 or len(tzstr) == 1 or len(tzstr) == 3 or tstr[tz_pos - 1] == "Z":
-4376 698 raise ValueError("Invalid isoformat string")
-4380 699 offs, leftover = _parse_hh_mm_ss_ff(tzstr)
-4384 700 if leftover:
-4386 701 raise ValueError("Invalid isoformat string")
-4390 702 th, tm, ts, tus = offs[0], offs[1], offs[2], offs[3]
-4401 703 if bad_hour:
-4403 704 raise ValueError(_HOUR_24)
-4407 706 if th == 0 and tm == 0 and ts == 0:
-4408 707 tzi = timezone.utc
-4410 709 sign = -1 if tstr[tz_pos - 1] == "-" else 1
-4412 710 total = sign * ((th * 3600 + tm * 60 + ts) * _US + tus)
-4417 711 tzi = timezone(timedelta(microseconds=total))
-4430 712 if bad_hour:
-4432 713 raise ValueError(_HOUR_24)
-4435 714 return hour, minute, second, microsecond, tzi, next_day
-4439 717 def _check_finite(x: float) -> None:
-4443 718 if _math.isnan(x):
-4445 719 raise ValueError("cannot convert float NaN to integer")
-4448 720 if _math.isinf(x):
-4450 721 raise OverflowError("cannot convert float infinity to integer")
-4456 1157 def _floor_seconds(timestamp: int | float) -> int:
-4460 1158 if isinstance(timestamp, float):
-4461 1159 if _math.isnan(timestamp):
-4463 1160 raise ValueError("Invalid value NaN (not a number)")
-4466 1161 if not -1e17 < timestamp < 1e17:
-4468 1162 raise OverflowError("timestamp out of range for platform time_t")
-4472 1163 return _math.floor(timestamp)
-4475 1164 if not -100000000000000000 < timestamp < 100000000000000000:
-4478 1165 raise OverflowError("timestamp out of range for platform time_t")
-4481 1166 return timestamp
-4485 1169 def _check_utc_offset(offset: timedelta | None) -> timedelta | None:
-4489 1170 if offset is None:
-4490 1171 return None
-4492 1172 us = offset._to_microseconds()
-4493 1173 if not -_DAY_SECONDS * _US < us < _DAY_SECONDS * _US:
-4496 1174 raise ValueError("offset must be a timedelta strictly between "
-4503 1176 return offset
-4508 1493 def _replaced_tz(new: tzinfo | bool | None, old: tzinfo | None) -> tzinfo | None:
-4513 1495 if new is None:
-4514 1496 return None
-4516 1497 if isinstance(new, tzinfo):
-4517 1498 return new
-4519 1499 if not new:
-4522 1500 raise TypeError("tzinfo argument must be None or of a tzinfo subclass, not type 'bool'")
-4527 1501 return old
-4531 1504 def _same_offset(a: timedelta | None, b: timedelta | None) -> bool:
-4533 1505 if a is None or b is None:
-4534 1506 return a is None and b is None
-4536 1507 return a == b
-4541 1996 def _from_seconds(t: int, us: int, tz: tzinfo | None, fold: int) -> datetime:
-4547 1998 days, rem = divmod(t, _DAY_SECONDS)
-4549 1999 ordinal = days + _EPOCH_ORDINAL
-4550 2000 _check_ordinal(ordinal)
-4551 2001 y, m, d = _ord2ymd(ordinal)
-4554 2002 hh, rem = divmod(rem, 3600)
-4557 2003 mm, ss = divmod(rem, 60)
-4560 2004 return datetime(y, m, d, hh, mm, ss, us, tz, fold=fold)
-4567 2007 def _mktime(t: int, fold: int) -> int:
-4571 2009 max_fold_seconds = 24 * 3600
-4573 2011 a = _local_offset(t)
-4574 2012 u1 = t - a
-4576 2013 t1 = u1 + _local_offset(u1)
-4578 2014 b = 0
-4580 2015 if t1 == t:
-4581 2019 u2 = u1 + (max_fold_seconds if fold else -max_fold_seconds)
-4582 2020 b = _local_offset(u2)
-4583 2021 if a == b:
-4584 2022 return u1
-4587 2024 b = t1 - u1
-4589 2025 u2 = t - b
-4591 2026 t2 = u2 + _local_offset(u2)
-4593 2027 if t2 == t:
-4594 2028 return u2
-4596 2029 if t1 == t:
-4597 2030 return u1
-4599 2034 return min(u1, u2) if fold else max(u1, u2)
-4607 33 import math as _math
-4612 49 _FIXED: Final[bool] = _sys.maxsize + 1 < 0  # whether an int has a fixed size
-4616 50 _MAX_DAYS: Final[int] = 106481480 if _FIXED else 999999999
-4619 54 _DAYS_IN_MONTH: Final = [-1, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
-4637 55 _DAYS_BEFORE_MONTH: Final = [-1, 0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]
-4656 57 _MONTHNAMES: Final = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-4674 59 _DAYNAMES: Final = ["", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-4687 60 _FULL_MONTHNAMES: Final = ["", "January", "February", "March", "April", "May", "June", "July",
-4705 62 _FULL_DAYNAMES: Final = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
-4720 737 min: ClassVar[timedelta] = timedelta(-_MAX_DAYS)
-4732 738 max: ClassVar[timedelta] = timedelta(days=_MAX_DAYS, hours=23, minutes=59, seconds=59,
-4743 740 resolution: ClassVar[timedelta] = timedelta(microseconds=1)
-4755 964 min: ClassVar[date] = date(1, 1, 1)
-4759 965 max: ClassVar[date] = date(9999, 12, 31)
-4763 966 resolution: ClassVar[timedelta] = timedelta(days=1)
-4775 1221 utc: ClassVar[timezone] = timezone(timedelta(0))
-4788 1225 min: ClassVar[timezone] = timezone(timedelta(microseconds=-86340000000))
-4801 1226 max: ClassVar[timezone] = timezone(timedelta(microseconds=86340000000))
-4814 1284 UTC: timezone = timezone.utc
-4818 1296 min: ClassVar[time] = time(0, 0, 0)
-4823 1297 max: ClassVar[time] = time(23, 59, 59, 999999)
-4828 1298 resolution: ClassVar[timedelta] = timedelta(microseconds=1)
-4840 1523 min: ClassVar[datetime] = datetime(1, 1, 1)
-4845 1524 max: ClassVar[datetime] = datetime(9999, 12, 31, 23, 59, 59, 999999)
-4850 1525 resolution: ClassVar[timedelta] = timedelta(microseconds=1)
-4864 33 import math as _math
-g 5029
-5030 33 import math as _math
-g 5061
-5062 33 import math as _math
-g 5064
-5065 33 import math as _math
-g 5067
-5068 33 import math as _math
-g 5071
-5072 33 import math as _math
-g 5074
-5075 33 import math as _math
-g 5079
-5080 33 import math as _math
-g 5084
-5085 33 import math as _math
-g 5087
-5088 33 import math as _math
-g 5090
-5091 33 import math as _math
-g 5093
-5094 33 import math as _math
-g 5098
-5099 33 import math as _math
-g 5103
-5104 33 import math as _math
-g 5108
-5109 33 import math as _math
-g 5113
-5114 33 import math as _math
-g 5118
-5119 33 import math as _math
-g 5123
-5124 33 import math as _math
-g 5128
-5129 33 import math as _math
-g 5133
-5134 33 import math as _math
-g 5138
-5139 33 import math as _math
-g 5143
-5144 33 import math as _math
-g 5148
-5149 33 import math as _math
-g 5151
-5152 33 import math as _math
-g 5219
-5220 33 import math as _math
-g 5262
-5263 33 import math as _math
-g 5267
-5268 33 import math as _math
-g 5270
-5271 33 import math as _math
-g 5273
-5274 33 import math as _math
-g 5276
-5277 33 import math as _math
-g 5279
-5280 33 import math as _math
-g 5284
-5285 33 import math as _math
-g 5287
-5288 33 import math as _math
-g 5291
-5292 33 import math as _math
-g 5295
-5296 33 import math as _math
-g 5300
-5301 33 import math as _math
-g 5303
-5304 33 import math as _math
-g 5306
-5307 33 import math as _math
-g 5310
-5311 33 import math as _math
-g 5314
-5315 33 import math as _math
-g 5317
-5318 33 import math as _math
-g 5320
-5321 33 import math as _math
-g 5332
-5333 33 import math as _math
-g 5338
-5339 33 import math as _math
-g 5343
-5344 33 import math as _math
-g 5348
-5349 33 import math as _math
-g 5353
-5354 33 import math as _math
-g 5358
-5359 33 import math as _math
-g 5361
-5362 33 import math as _math
-g 5366
-5367 33 import math as _math
-g 5371
-5372 33 import math as _math
-g 5403
-5404 33 import math as _math
-g 5406
-5407 33 import math as _math
-g 5411
-5412 33 import math as _math
-g 5415
-5416 33 import math as _math
-g 5419
-5420 33 import math as _math
-g 5438
-5439 33 import math as _math
-g 5445
-5446 33 import math as _math
-g 5450
-5451 33 import math as _math
-g 5453
-5454 33 import math as _math
-g 5456
-5457 33 import math as _math
-g 5459
-5460 33 import math as _math
-g 5463
-5464 33 import math as _math
-g 5467
-5468 33 import math as _math
-g 5471
-5472 33 import math as _math
-g 5505
-5506 33 import math as _math
-g 5516
-5517 33 import math as _math
-g 5520
-5521 33 import math as _math
-g 5526
-5527 33 import math as _math
-g 5531
-5532 33 import math as _math
-g 5536
-5537 33 import math as _math
-g 5541
-5542 33 import math as _math
-g 5546
-5547 33 import math as _math
-g 5549
-5550 33 import math as _math
-g 5552
-5553 33 import math as _math
-g 5557
-5558 33 import math as _math
-g 5560
-5561 33 import math as _math
-g 5564
-5565 33 import math as _math
-g 5568
-5569 33 import math as _math
-g 5571
-5572 33 import math as _math
-g 5574
-5575 33 import math as _math
-g 5577
-5578 33 import math as _math
-g 5666
-5667 33 import math as _math
-g 5680
-5681 33 import math as _math
-g 5683
-5684 33 import math as _math
-g 5686
-5687 33 import math as _math
-g 5689
-5690 33 import math as _math
-g 5692
-5693 33 import math as _math
-g 5698
-5699 33 import math as _math
-g 5703
-5704 33 import math as _math
-g 5706
-5707 33 import math as _math
-g 5710
-5711 33 import math as _math
-g 5715
-5716 33 import math as _math
-g 5725
-5726 33 import math as _math
-g 5729
-5730 33 import math as _math
-g 5732
-5733 33 import math as _math
-g 5735
-5736 33 import math as _math
-g 5738
-5739 33 import math as _math
-g 5770
-5771 33 import math as _math
-g 5775
-5776 33 import math as _math
-g 5778
-5779 33 import math as _math
-g 5784
-5785 33 import math as _math
-g 5787
-5788 33 import math as _math
-g 5790
-5791 33 import math as _math
-g 5794
-5795 33 import math as _math
-g 5798
-5799 33 import math as _math
-g 5801
-5802 33 import math as _math
-g 5804
-5805 33 import math as _math
-g 5807
-5808 33 import math as _math
-g 5810
-5811 33 import math as _math
-g 5815
-5816 33 import math as _math
-g 5819
-5820 33 import math as _math
-g 5823
-5824 33 import math as _math
-g 5827
-5828 33 import math as _math
-g 5831
-5832 33 import math as _math
-g 5836
-5837 33 import math as _math
-g 5841
-5842 33 import math as _math
-g 5846
-5847 33 import math as _math
+2731 1915 if not base_compare:
+2732 1916 myoff = self.utcoffset()
+2733 1917 otoff = other.utcoffset()
+2734 1919 if allow_mixed:
+2737 1920 if not _same_offset(myoff, self.replace(fold=1 - self._fold).utcoffset()):
+2745 1921 return 2
+2749 1922 if not _same_offset(otoff, other.replace(fold=1 - other._fold).utcoffset()):
+2757 1923 return 2
+2760 1924 base_compare = _same_offset(myoff, otoff)
+2762 1925 if base_compare:
+2763 1927 a = (((self._year * 12 + self._month) * 31 + self._day) * 24 + self._hour) * 60 + self._minute
+2768 1928 b = (((other._year * 12 + other._month) * 31 + other._day) * 24 + other._hour) * 60 + other._minute
+2773 1929 if a == b:
+2774 1930 a = self._second * _US + self._microsecond
+2775 1931 b = other._second * _US + other._microsecond
+2777 1932 return 0 if a == b else 1 if a > b else -1
+2779 1933 if myoff is None or otoff is None:
+2780 1934 if allow_mixed:
+2781 1935 return 2  # arbitrary non-zero value
+2784 1936 raise TypeError("can't compare offset-naive and offset-aware datetimes")
+2788 1937 x = self._naive_seconds() * _US + self._microsecond - myoff._to_microseconds()
+2792 1938 y = other._naive_seconds() * _US + other._microsecond - otoff._to_microseconds()
+2795 1939 return 0 if x == y else 1 if x > y else -1
+2800 1943 def __add__(self, other: timedelta) -> datetime:
+2806 1945 us = (self._naive_seconds() * _US + self._microsecond) + other._to_microseconds()
+2812 1946 seconds, us = divmod(us, _US)
+2815 1947 ordinal, rem = divmod(seconds, _DAY_SECONDS)
+2817 1948 if 0 < ordinal <= _MAXORDINAL:
+2818 1949 y, m, d = _ord2ymd(ordinal)
+2821 1950 hour, rem = divmod(rem, 3600)
+2824 1951 minute, second = divmod(rem, 60)
+2827 1952 return datetime(y, m, d, hour, minute, second, us, self._tzinfo)
+2832 1953 raise OverflowError("date value out of range")
+2836 1955 def __radd__(self, other: timedelta) -> datetime:
+2841 1956 return self + other
+2847 1962 def __sub__(self, other: datetime | timedelta) -> datetime | timedelta:
+2852 1964 if isinstance(other, timedelta):
+2854 1965 return self._sub_by_timedelta(other)
+2859 1966 return self._sub_by_datetime(other)
+2864 1968 def _sub_by_timedelta(self, other: timedelta) -> datetime:
+2869 1969 return self + -other
+2875 1971 def _sub_by_datetime(self, other: datetime) -> timedelta:
+2881 1972 base = (self._naive_seconds() - other._naive_seconds()) * _US + (
+2884 1973 self._microsecond - other._microsecond)
+2886 1974 if self._tzinfo is other._tzinfo:
+2888 1975 return timedelta(microseconds=base)
+2898 1976 myoff = self.utcoffset()
+2899 1977 otoff = other.utcoffset()
+2900 1978 if _same_offset(myoff, otoff):
+2902 1979 return timedelta(microseconds=base)
+2912 1980 if myoff is None or otoff is None:
+2914 1981 raise TypeError("can't subtract offset-naive and offset-aware datetimes")
+2919 1982 return timedelta(microseconds=base - myoff._to_microseconds() + otoff._to_microseconds())
+2932 1984 def __hash__(self) -> int:
+2937 1985 t = self
+2938 1986 if self._fold:
+2939 1987 t = self.replace(fold=0)
+2945 1988 tzoff = t.utcoffset()
+2947 1989 us = t._naive_seconds() * _US + t._microsecond
+2950 1990 if tzoff is None:
+2951 1991 return hash((us, 0))
+2953 1992 return hash((us - tzoff._to_microseconds(), 1))
+2957 1514 class datetime:
+2979 67 def _local_offset(t: int, /) -> int: ...
+2989 71 def _local_name(t: int, /) -> str: ...
+2996 74 def _is_leap(year: int) -> bool:
+2998 76 return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+3004 79 def _days_before_year(year: int) -> int:
+3006 81 y = year - 1
+3007 82 return y * 365 + y // 4 - y // 100 + y // 400
+3013 85 def _days_in_month(year: int, month: int) -> int:
+3017 87 if month == 2 and _is_leap(year):
+3018 88 return 29
+3021 89 return _DAYS_IN_MONTH[month]
+3028 92 def _days_before_month(year: int, month: int) -> int:
+3033 94 return _DAYS_BEFORE_MONTH[month] + (1 if month > 2 and _is_leap(year) else 0)
+3040 97 def _ymd2ord(year: int, month: int, day: int) -> int:
+3045 99 return _days_before_year(year) + _days_before_month(year, month) + day
+3052 107 def _ord2ymd(n: int) -> tuple[int, int, int]:
+3056 109 n -= 1
+3058 110 n400, n = divmod(n, _DI400Y)
+3061 111 year = n400 * 400 + 1  # ..., -399, 1, 401, ...
+3063 112 n100, n = divmod(n, _DI100Y)
+3067 113 n4, n = divmod(n, _DI4Y)
+3071 114 n1, n = divmod(n, 365)
+3074 115 year += n100 * 100 + n4 * 4 + n1
+3075 116 if n1 == 4 or n100 == 4:
+3076 117 return year - 1, 12, 31
+3078 118 leapyear = n1 == 3 and (n4 != 24 or n100 == 3)
+3079 119 month = (n + 50) >> 5
+3081 120 preceding = _DAYS_BEFORE_MONTH[month] + (1 if month > 2 and leapyear else 0)
+3084 121 if preceding > n:  # estimate is too large
+3085 122 month -= 1
+3087 123 preceding -= _DAYS_IN_MONTH[month] + (1 if month == 2 and leapyear else 0)
+3091 124 n -= preceding
+3092 125 return year, month, n + 1
+3097 128 def _isoweek1monday(year: int) -> int:
+3101 130 thursday = 3
+3102 131 firstday = _ymd2ord(year, 1, 1)
+3103 132 firstweekday = (firstday + 6) % 7  # See weekday() above
+3104 133 week1monday = firstday - firstweekday
+3105 134 if firstweekday > thursday:
+3106 135 week1monday += 7
+3108 136 return week1monday
+3112 139 def _isoweek_to_gregorian(year: int, week: int, day: int) -> tuple[int, int, int]:
+3116 140 if not MINYEAR <= year <= MAXYEAR:
+3118 141 raise ValueError(f"year must be in {MINYEAR}..{MAXYEAR}, not {year}")
+3122 142 if not 0 < week < 53:
+3123 143 out_of_range = True
+3124 144 if week == 53:
+3126 147 first_weekday = _ymd2ord(year, 1, 1) % 7
+3128 148 if first_weekday == 4 or (first_weekday == 3 and _is_leap(year)):
+3129 149 out_of_range = False
+3132 150 if out_of_range:
+3134 151 raise ValueError(f"Invalid week: {week}")
+3138 152 if not 0 < day < 8:
+3140 153 raise ValueError(f"Invalid weekday: {day} (range is [1, 7])")
+3143 154 day_offset = (week - 1) * 7 + (day - 1)
+3145 155 ord_day = _isoweek1monday(year) + day_offset
+3148 156 return _ord2ymd(ord_day)
+3153 159 def _check_ordinal(n: int) -> None:
+3157 160 if n < 1:
+3159 161 raise ValueError("ordinal must be >= 1")
+3161 162 if n > _MAXORDINAL:
+3163 163 year = _ord2ymd(n)[0]
+3166 164 raise ValueError(f"year must be in {MINYEAR}..{MAXYEAR}, not {year}")
+3173 167 def _check_date_fields(year: int, month: int, day: int) -> None:
+3177 168 if not MINYEAR <= year <= MAXYEAR:
+3179 169 raise ValueError(f"year must be in {MINYEAR}..{MAXYEAR}, not {year}")
+3183 170 if not 1 <= month <= 12:
+3185 171 raise ValueError(f"month must be in 1..12, not {month}")
+3188 172 dim = _days_in_month(year, month)
+3189 173 if not 1 <= day <= dim:
+3192 174 raise ValueError(f"day {day} must be in range 1..{dim} for month {month} in year {year}")
+3200 177 def _check_time_fields(hour: int, minute: int, second: int, microsecond: int, fold: int) -> None:
+3204 178 if not 0 <= hour <= 23:
+3206 179 raise ValueError(f"hour must be in 0..23, not {hour}")
+3209 180 if not 0 <= minute <= 59:
+3211 181 raise ValueError(f"minute must be in 0..59, not {minute}")
+3214 182 if not 0 <= second <= 59:
+3216 183 raise ValueError(f"second must be in 0..59, not {second}")
+3219 184 if not 0 <= microsecond <= 999999:
+3221 185 raise ValueError(f"microsecond must be in 0..999999, not {microsecond}")
+3225 186 if fold != 0 and fold != 1:
+3227 187 raise ValueError(f"fold must be either 0 or 1, not {fold}")
+3237 190 def _divide_and_round(a: int, b: int) -> int:
+3241 196 q, r = divmod(a, b)
+3242 197 r *= 2
+3243 198 greater_than_half = r > b if b > 0 else r < b
+3244 199 if greater_than_half or r == b and q % 2 == 1:
+3245 200 q += 1
+3247 201 return q
+3252 204 def _ratio(x: float) -> tuple[int, int]:
+3256 206 if _math.isinf(x):
+3258 207 raise OverflowError("cannot convert Infinity to integer ratio")
+3261 208 if _math.isnan(x):
+3263 209 raise ValueError("cannot convert NaN to integer ratio")
+3266 210 m, e = _math.frexp(x)
+3268 211 for i in range(300):
+3271 212 if m == _math.floor(m):
+3274 213 break
+3276 214 m *= 2.0
+3277 215 e -= 1
+3279 216 n = int(m)
+3280 217 if e > 0:
+3282 218 return n * 2 ** e, 1
+3287 219 return n, 2 ** -e
+3295 222 def _check_span(us: float) -> None:
+3299 224 if not -9.2e18 < us < 9.2e18:
+3302 225 raise OverflowError("a timedelta of more than 2**63 microseconds does not fit (an int has 64 bits)")
+3312 228 def _divided(n: int, x: float) -> int:
+3319 230 a, b = _ratio(x)
+3321 231 if not _FIXED or a == 0:
+3323 232 return _divide_and_round(b * n, a)
+3327 234 _check_span(float(n) / x)
+3332 235 m, e = _math.frexp(_math.fabs(x))
+3334 236 if e > 62:
+3335 237 return 0
+3338 238 d, bits = int(m * 9007199254740992.0), 53 - e
+3341 239 if bits < 0:
+3343 240 d, bits = d << -bits, 0
+3348 241 q, r = divmod(abs(n), d)
+3354 242 for _ in range(bits):
+3365 243 q, r = q * 2, r * 2
+3368 244 if r >= d:
+3370 245 q, r = q + 1, r - d
+3378 243 q, r = q * 2, r * 2
+3381 244 if r >= d:
+3383 245 q, r = q + 1, r - d
+3389 246 if r > d - r or (r == d - r and q % 2 == 1):
+3390 247 q += 1
+3392 248 return -q if (n < 0) != (x < 0.0) else q
+3397 251 def _scaled(n: int, x: float) -> int:
+3403 253 if not _FIXED or not _math.isfinite(x):
+3404 254 a, b = _ratio(x)
+3407 255 return _divide_and_round(n * a, b)
+3411 257 _check_span(float(n) * x)
+3414 258 m, e = _math.frexp(_math.fabs(x))
+3417 259 f, g = u64(int(m * 9007199254740992.0)), u64(abs(n))
+3422 260 e -= 53
+3423 261 low = f * g
+3425 262 if e >= 0:
+3426 263 q = low << e if low != 0 else u64(0)
+3428 264 elif e <= -128:
+3429 265 q = u64(0)
+3431 267 f0, f1, g0, g1 = f & 0xFFFFFFFF, f >> 32, g & 0xFFFFFFFF, g >> 32
+3437 268 middle = f1 * g0 + ((f0 * g0) >> 32)
+3439 269 high = f1 * g1 + (middle >> 32) + (((middle & 0xFFFFFFFF) + f0 * g1) >> 32)
+3446 270 k = -e
+3448 271 if k > 64:  # (of what falls off below, only whether there is any)
+3449 272 sticky = u64(1) if low != 0 else u64(0)
+3452 273 q, rest = high >> (k - 64), (high << (128 - k)) | sticky
+3459 274 elif k == 64:
+3461 275 q, rest = high, low
+3467 277 q, rest = (high << (64 - k)) | (low >> k), low << (64 - k)
+3475 278 half = u64(1) << 63
+3476 279 if rest > half or (rest == half and (q & 1) == 1):
+3478 280 q += 1
+3481 281 return -int(q) if (n < 0) != (x < 0.0) else int(q)
+3486 284 def _class_name(name: str) -> str:
+3490 286 if name in ("date", "datetime", "time", "timedelta", "timezone"):
+3492 287 return f"datetime.{name}"
+3494 288 return name
+3498 293 def _pad(text: str, width: int, pad: str) -> str:
+3502 294 if len(text) >= width:
+3503 295 return text
+3507 296 fill = pad * (width - len(text))
+3509 297 if pad == "0" and text.startswith("-"):
+3510 298 return "-" + fill + text[1:]
+3513 299 return fill + text
+3519 302 def _number(value: int, digits: int, fill: str, flag: str, width: int) -> str:
+3523 305 if flag == "-":
+3525 306 return _pad(str(value), width, " ")
+3529 307 if flag == "_":
+3530 308 fill = " "
+3531 309 elif flag == "0":
+3532 310 fill = "0"
+3536 311 return _pad(str(value), width if width > digits else digits, fill)
+3543 314 def _text(value: str, flag: str, width: int) -> str:
+3547 315 if flag == "0":
+3549 316 return _pad(value, width, "0")
+3554 317 return _pad(value, width, " ")
+3563 320 def _wrap_strftime(format: str, year: int, month: int, day: int, hour: int, minute: int,
+3568 325 new: list[str] = []
+3569 326 i = 0
+3570 327 n = len(format)
+3574 328 while i < n:
+3575 329 ch = format[i]
+3576 330 i += 1
+3577 331 if ch != "%" or i >= n:
+3578 332 new.append(ch)
+3579 333 continue
+3581 334 ch = format[i]
+3582 335 i += 1
+3583 336 if ch == "f":
+3585 337 new.append(_pad(str(microsecond), 6, "0"))
+3588 338 elif ch == "z":
+3590 339 new.append(_format_offset(offset, ""))
+3592 340 elif ch == ":" and i < n and format[i] == "z":
+3593 341 i += 1
+3595 342 new.append(_format_offset(offset, ":"))
+3597 343 elif ch == "Z":
+3598 344 new.append(zone.replace("%", "%%"))
+3599 345 elif ch == "Y" and year < 1000:
+3601 346 new.append(_pad(str(year), 4, "0"))
+3604 347 elif ch == "G" and year < 1000:
+3606 348 new.append(_pad(str(_iso_week(_ymd2ord(year, month, day), year)[0]), 4, "0"))
+3613 349 elif ch == "C" and year < 1000:
+3615 350 new.append(_pad(str(year // 100), 2, "0"))
+3618 351 elif ch == "F" and year < 1000:
+3620 352 new.append(f"{_pad(str(year), 4, '0')}-{month:02d}-{day:02d}")
+3627 354 new.append("%" + ch)
+3633 355 return _strftime("".join(new), year, month, day, hour, minute, second)
+3640 358 def _iso_week(ordinal: int, year: int) -> tuple[int, int]:
+3645 360 week = (ordinal - _isoweek1monday(year)) // 7
+3647 361 if week < 0:
+3648 362 year -= 1
+3650 363 week = (ordinal - _isoweek1monday(year)) // 7
+3656 364 elif week >= 52 and ordinal >= _isoweek1monday(year + 1):
+3659 365 year += 1
+3660 366 week = 0
+3664 367 return year, week + 1
+3670 370 def _strftime(format: str, year: int, month: int, day: int, hour: int, minute: int,
+3678 373 ordinal = _ymd2ord(year, month, day)
+3680 374 weekday = (ordinal + 6) % 7  # Monday == 0
+3681 375 yday = ordinal - _days_before_year(year)  # 1-based
+3682 376 hour12 = (hour + 11) % 12 + 1
+3683 377 iso_year, week = _iso_week(ordinal, year)
+3685 378 out: list[str] = []
+3686 379 i = 0
+3687 380 n = len(format)
+3688 381 while i < n:
+3689 382 ch = format[i]
+3690 383 i += 1
+3691 384 if ch != "%":
+3692 385 out.append(ch)
+3693 386 continue
+3695 387 start = i - 1
+3696 388 if i >= n:
+3697 389 out.append("%")
+3698 390 break
+3700 392 flag = ""
+3701 393 upper = False
+3702 394 while i < n and format[i] in "-_0^#":
+3703 395 if format[i] == "^":
+3704 396 upper = True
+3705 397 elif format[i] != "#":
+3706 398 flag = format[i]
+3708 399 i += 1
+3710 400 width = 0
+3711 401 while i < n and format[i] in "0123456789" and width < 1000000:
+3714 402 width = width * 10 + ord(format[i]) - ord("0")
+3718 403 i += 1
+3720 404 modifier = ""
+3721 405 if i < n and format[i] in "EO":
+3722 406 modifier = format[i]
+3723 407 i += 1
+3725 408 if i >= n:
+3727 409 out.append(_text(format[start:], flag, width))
+3730 410 break
+3732 411 ch = format[i]
+3733 412 i += 1
+3734 413 done = len(out)
+3735 414 if modifier == "E" and ch not in "cCnpPrRstTuxXyYzZ%" or (
+3738 416 out.append(_text(format[start:i], flag, width))
+3741 417 elif ch == "Y":
+3743 418 out.append(_number(year, 1, "0", flag, width))
+3745 419 elif ch == "m":
+3747 420 out.append(_number(month, 2, "0", flag, width))
+3749 421 elif ch == "d":
+3751 422 out.append(_number(day, 2, "0", flag, width))
+3753 423 elif ch == "H":
+3755 424 out.append(_number(hour, 2, "0", flag, width))
+3757 425 elif ch == "M":
+3759 426 out.append(_number(minute, 2, "0", flag, width))
+3761 427 elif ch == "S":
+3763 428 out.append(_number(second, 2, "0", flag, width))
+3765 429 elif ch == "y":
+3767 430 out.append(_number(year % 100, 2, "0", flag, width))
+3770 431 elif ch == "C":
+3772 432 out.append(_number(year // 100, 1, "0", flag, width))
+3775 433 elif ch == "j":
+3777 434 out.append(_number(yday, 3, "0", flag, width))
+3779 435 elif ch == "e":
+3781 436 out.append(_number(day, 2, " ", flag, width))
+3783 437 elif ch == "k":
+3785 438 out.append(_number(hour, 2, " ", flag, width))
+3787 439 elif ch == "I":
+3789 440 out.append(_number(hour12, 2, "0", flag, width))
+3792 441 elif ch == "l":
+3794 442 out.append(_number(hour12, 2, " ", flag, width))
+3797 443 elif ch == "U":
+3799 444 out.append(_number((yday + 6 - (weekday + 1) % 7) // 7, 2, "0", flag, width))
+3804 445 elif ch == "W":
+3806 446 out.append(_number((yday + 6 - weekday) // 7, 2, "0", flag, width))
+3810 447 elif ch == "V":
+3812 448 out.append(_number(week, 2, "0", flag, width))
+3814 449 elif ch == "G":
+3816 450 out.append(_number(iso_year, 1, "0", flag, width))
+3819 451 elif ch == "g":
+3821 452 out.append(_number(iso_year % 100, 2, "0", flag, width))
+3824 453 elif ch == "u":
+3826 454 out.append(_number(weekday + 1, 1, "0", flag, width))
+3829 455 elif ch == "w":
+3831 456 out.append(_number((weekday + 1) % 7, 1, "0", flag, width))
+3834 457 elif ch == "s":
+3835 458 naive = (ordinal - _EPOCH_ORDINAL) * _DAY_SECONDS + hour * 3600 + minute * 60 + second
+3840 459 out.append(_number(_mktime(naive, 0), 1, " ", flag, width))
+3844 460 elif ch == "a":
+3846 461 out.append(_text(_DAYNAMES[weekday + 1], flag, width))
+3850 462 elif ch == "A":
+3852 463 out.append(_text(_FULL_DAYNAMES[weekday + 1], flag, width))
+3856 464 elif ch == "b" or ch == "h":
+3858 465 out.append(_text(_MONTHNAMES[month], flag, width))
+3862 466 elif ch == "B":
+3864 467 out.append(_text(_FULL_MONTHNAMES[month], flag, width))
+3868 468 elif ch == "p":
+3870 469 out.append(_text("AM" if hour < 12 else "PM", flag, width))
+3873 470 elif ch == "P":
+3875 471 out.append(_text("am" if hour < 12 else "pm", flag, width))
+3878 472 upper = False
+3879 473 elif ch == "n":
+3881 474 out.append(_text("\n", flag, width))
+3883 475 elif ch == "t":
+3885 476 out.append(_text("\t", flag, width))
+3887 477 elif ch == "%":
+3889 478 out.append(_text("%", flag, width))
+3891 479 elif ch == "z":
+3892 481 out.append("")
+3893 482 elif ch == "Z":
+3895 483 out.append(_text("", "" if flag == "-" else flag, 0 if flag == "-" else width))
+3898 484 elif ch == "F":
+3900 486 text = _pad(str(year), width - 6, "0" if flag == "0" else " ")
+3904 487 out.append(f"{text}-{month:02d}-{day:02d}")
+3908 489 composite = ""
+3909 490 if ch == "D" or ch == "x":
+3910 491 composite = "%m/%d/%y"
+3911 492 elif ch == "T" or ch == "X":
+3912 493 composite = "%H:%M:%S"
+3913 494 elif ch == "R":
+3914 495 composite = "%H:%M"
+3915 496 elif ch == "r":
+3916 497 composite = "%I:%M:%S %p"
+3917 498 elif ch == "c":
+3918 500 composite = "%a %b %e %H:%M:%S %-Y"
+3920 501 if composite:
+3924 502 out.append(_text(_strftime(composite, year, month, day, hour, minute, second),
+3930 505 out.append(_text(format[start:i], flag, width))
+3937 506 if upper:
+3940 507 for k in range(done, len(out)):
+3953 508 out[k] = out[k].upper()
+3966 509 return "".join(out)
+3970 512 def _format_time(hh: int, mm: int, ss: int, us: int, timespec: str) -> str:
+3976 513 if timespec == "auto":
+3977 515 timespec = "microseconds" if us else "seconds"
+3979 516 if timespec == "hours":
+3981 517 return f"{hh:02d}"
+3984 518 if timespec == "minutes":
+3986 519 return f"{hh:02d}:{mm:02d}"
+3990 520 if timespec == "seconds":
+3992 521 return f"{hh:02d}:{mm:02d}:{ss:02d}"
+3997 522 if timespec == "milliseconds":
+3999 523 return f"{hh:02d}:{mm:02d}:{ss:02d}.{us // 1000:03d}"
+4005 524 if timespec == "microseconds":
+4007 525 return f"{hh:02d}:{mm:02d}:{ss:02d}.{us:06d}"
+4015 526 raise ValueError("Unknown timespec value")
+4019 529 def _format_offset(off: timedelta | None, sep: str) -> str:
+4024 530 if off is None:
+4025 531 return ""
+4027 532 us = off._to_microseconds()
+4028 533 sign = "+"
+4029 534 if us < 0:
+4030 535 sign = "-"
+4031 536 us = -us
+4036 537 hh, us = divmod(us, 3600 * _US)
+4040 538 mm, us = divmod(us, 60 * _US)
+4044 539 ss, us = divmod(us, _US)
+4047 540 s = f"{sign}{hh:02d}{sep}{mm:02d}"
+4052 541 if ss or us:
+4054 542 s += f"{sep}{ss:02d}"
+4056 543 if us:
+4058 544 s += f".{us:06d}"
+4062 545 return s
+4066 550 def _is_ascii_digit(c: str) -> bool:
+4068 551 return c != "" and c in "0123456789"
+4073 554 def _digits(s: str, pos: int, count: int) -> int:
+4077 556 if pos + count > len(s):
+4079 557 raise ValueError("Invalid isoformat string")
+4081 558 value = 0
+4082 559 for i in range(pos, pos + count):
+4089 560 c = s[i]
+4092 561 if c not in "0123456789":
+4094 562 raise ValueError("Invalid isoformat string")
+4098 563 value = value * 10 + ord(c) - ord("0")
+4104 564 return value
+4108 567 def _find_isoformat_datetime_separator(dtstr: str) -> int:
+4112 569 len_dtstr = len(dtstr)
+4113 570 if len_dtstr == 7:
+4114 571 return 7
+4130 572 if dtstr[4] == "-":
+4144 573 if dtstr[5] == "W":
+4147 574 if len_dtstr < 8:
+4149 575 raise ValueError("Invalid isoformat string")
+4152 576 if len_dtstr > 8 and dtstr[8] == "-":
+4153 577 if len_dtstr == 9:
+4155 578 raise ValueError("Invalid isoformat string")
+4158 579 if len_dtstr > 10 and _is_ascii_digit(dtstr[10]):
+4159 580 return 8
+4161 581 return 10
+4163 583 return 8
+4165 585 return 10
+4167 586 if dtstr[4] == "W":
+4168 588 idx = 7
+4169 589 while idx < len_dtstr:
+4170 590 if not _is_ascii_digit(dtstr[idx]):
+4171 591 break
+4173 592 idx += 1
+4175 593 if idx < 9:
+4176 594 return idx
+4178 595 if idx % 2 == 0:
+4179 596 return 7
+4181 597 return 8
+4183 599 return 8
+4187 602 def _parse_isoformat_date(dtstr: str) -> tuple[int, int, int]:
+4193 603 if len(dtstr) != 7 and len(dtstr) != 8 and len(dtstr) != 10:
+4195 604 raise ValueError("Invalid isoformat string")
+4197 605 year = _digits(dtstr, 0, 4)
+4198 606 has_sep = dtstr[4] == "-"
+4199 607 pos = 5 if has_sep else 4
+4200 608 if dtstr[pos:pos + 1] == "W":
+4201 610 pos += 1
+4202 611 weekno = _digits(dtstr, pos, 2)
+4204 612 pos += 2
+4205 613 dayno = 1
+4206 614 if len(dtstr) > pos:
+4207 615 if (dtstr[pos:pos + 1] == "-") != has_sep:
+4209 616 raise ValueError("Invalid isoformat string")
+4212 617 pos += 1 if has_sep else 0
+4213 618 dayno = _digits(dtstr, pos, 1)
+4216 619 y, m, d = _isoweek_to_gregorian(year, weekno, dayno)
+4218 620 return y, m, d
+4220 621 month = _digits(dtstr, pos, 2)
+4222 622 pos += 2
+4223 623 if (dtstr[pos:pos + 1] == "-") != has_sep:
+4225 624 raise ValueError("Invalid isoformat string")
+4227 625 pos += 1 if has_sep else 0
+4228 627 day = _digits(dtstr, pos, 2)
+4229 628 return year, month, day
+4235 631 def _parse_hh_mm_ss_ff(tstr: str) -> tuple[list[int], bool]:
+4239 634 len_str = len(tstr)
+4240 635 comps = [0, 0, 0, 0]
+4241 636 pos = 0
+4242 637 has_sep = False
+4243 638 for comp in range(0, 3):
+4245 639 comps[comp] = _digits(tstr, pos, 2)
+4247 640 pos += 2
+4248 641 if comp == 0:
+4249 642 has_sep = tstr[pos:pos + 1] == ":"
+4251 643 if pos >= len_str:
+4252 644 return comps, False
+4254 645 c = tstr[pos]
+4255 646 pos += 1
+4256 647 if pos >= len_str:
+4257 648 return comps, True
+4259 649 if has_sep and c == ":" and comp < 2:
+4260 650 continue
+4262 651 if c == "." or c == ",":
+4263 652 if comp < 2:
+4265 653 raise ValueError("Invalid isoformat string")
+4268 654 break
+4271 655 if has_sep:
+4273 656 raise ValueError("Invalid isoformat string")
+4276 657 pos -= 1
+4278 658 count = min(len_str - pos, 6)
+4279 659 value = _digits(tstr, pos, count)
+4280 660 pos += count
+4281 661 for k in range(count, 6):
+4282 662 value *= 10
+4284 663 comps[3] = value
+4287 664 while pos < len_str and tstr[pos] in "0123456789":
+4296 665 pos += 1
+4298 666 return comps, pos < len_str
+4304 669 def _parse_isoformat_time(tstr: str, alone: bool) -> tuple[int, int, int, int, tzinfo | None, bool]:
+4308 671 len_str = len(tstr)
+4312 672 if len_str < 2:
+4314 673 raise ValueError("Invalid isoformat string")
+4316 674 tz_pos = tstr.find("-") + 1
+4317 675 if tz_pos == 0:
+4318 676 tz_pos = tstr.find("+") + 1
+4320 677 if tz_pos == 0:
+4321 678 tz_pos = tstr.find("Z") + 1
+4323 679 timestr = tstr[:tz_pos - 1] if tz_pos > 0 else tstr
+4324 680 comps, leftover = _parse_hh_mm_ss_ff(timestr)
+4326 681 if leftover and tz_pos == 0:
+4328 682 raise ValueError("Invalid isoformat string")
+4331 683 hour, minute, second, microsecond = comps[0], comps[1], comps[2], comps[3]
+4341 684 next_day = False
+4342 685 if hour == 24:
+4343 686 if minute == 0 and second == 0 and microsecond == 0:
+4344 687 hour = 0
+4345 688 next_day = True
+4348 689 bad_hour = alone and hour == 24
+4349 690 tzi: tzinfo | None = None
+4350 691 if tz_pos == len_str and tstr[-1] == "Z":
+4351 692 if bad_hour:
+4353 693 raise ValueError(_HOUR_24)
+4357 694 tzi = timezone.utc
+4358 695 elif tz_pos > 0:
+4359 696 tzstr = tstr[tz_pos:]
+4363 697 if len(tzstr) == 0 or len(tzstr) == 1 or len(tzstr) == 3 or tstr[tz_pos - 1] == "Z":
+4377 698 raise ValueError("Invalid isoformat string")
+4381 699 offs, leftover = _parse_hh_mm_ss_ff(tzstr)
+4385 700 if leftover:
+4387 701 raise ValueError("Invalid isoformat string")
+4391 702 th, tm, ts, tus = offs[0], offs[1], offs[2], offs[3]
+4402 703 if bad_hour:
+4404 704 raise ValueError(_HOUR_24)
+4408 706 if th == 0 and tm == 0 and ts == 0:
+4409 707 tzi = timezone.utc
+4411 709 sign = -1 if tstr[tz_pos - 1] == "-" else 1
+4413 710 total = sign * ((th * 3600 + tm * 60 + ts) * _US + tus)
+4418 711 tzi = timezone(timedelta(microseconds=total))
+4431 712 if bad_hour:
+4433 713 raise ValueError(_HOUR_24)
+4436 714 return hour, minute, second, microsecond, tzi, next_day
+4440 717 def _check_finite(x: float) -> None:
+4444 718 if _math.isnan(x):
+4446 719 raise ValueError("cannot convert float NaN to integer")
+4449 720 if _math.isinf(x):
+4451 721 raise OverflowError("cannot convert float infinity to integer")
+4457 1157 def _floor_seconds(timestamp: int | float) -> int:
+4461 1158 if isinstance(timestamp, float):
+4462 1159 if _math.isnan(timestamp):
+4464 1160 raise ValueError("Invalid value NaN (not a number)")
+4467 1161 if not -1e17 < timestamp < 1e17:
+4469 1162 raise OverflowError("timestamp out of range for platform time_t")
+4473 1163 return _math.floor(timestamp)
+4476 1164 if not -100000000000000000 < timestamp < 100000000000000000:
+4479 1165 raise OverflowError("timestamp out of range for platform time_t")
+4482 1166 return timestamp
+4486 1169 def _check_utc_offset(offset: timedelta | None) -> timedelta | None:
+4490 1170 if offset is None:
+4491 1171 return None
+4493 1172 us = offset._to_microseconds()
+4494 1173 if not -_DAY_SECONDS * _US < us < _DAY_SECONDS * _US:
+4497 1174 raise ValueError("offset must be a timedelta strictly between "
+4504 1176 return offset
+4509 1493 def _replaced_tz(new: tzinfo | bool | None, old: tzinfo | None) -> tzinfo | None:
+4514 1495 if new is None:
+4515 1496 return None
+4517 1497 if isinstance(new, tzinfo):
+4518 1498 return new
+4520 1499 if not new:
+4523 1500 raise TypeError("tzinfo argument must be None or of a tzinfo subclass, not type 'bool'")
+4528 1501 return old
+4532 1504 def _same_offset(a: timedelta | None, b: timedelta | None) -> bool:
+4534 1505 if a is None or b is None:
+4535 1506 return a is None and b is None
+4537 1507 return a == b
+4542 2000 def _from_seconds(t: int, us: int, tz: tzinfo | None, fold: int) -> datetime:
+4548 2002 days, rem = divmod(t, _DAY_SECONDS)
+4550 2003 ordinal = days + _EPOCH_ORDINAL
+4551 2004 _check_ordinal(ordinal)
+4552 2005 y, m, d = _ord2ymd(ordinal)
+4555 2006 hh, rem = divmod(rem, 3600)
+4558 2007 mm, ss = divmod(rem, 60)
+4561 2008 return datetime(y, m, d, hh, mm, ss, us, tz, fold=fold)
+4568 2011 def _mktime(t: int, fold: int) -> int:
+4572 2013 max_fold_seconds = 24 * 3600
+4574 2015 a = _local_offset(t)
+4575 2016 u1 = t - a
+4577 2017 t1 = u1 + _local_offset(u1)
+4579 2018 b = 0
+4581 2019 if t1 == t:
+4582 2023 u2 = u1 + (max_fold_seconds if fold else -max_fold_seconds)
+4583 2024 b = _local_offset(u2)
+4584 2025 if a == b:
+4585 2026 return u1
+4588 2028 b = t1 - u1
+4590 2029 u2 = t - b
+4592 2030 t2 = u2 + _local_offset(u2)
+4594 2031 if t2 == t:
+4595 2032 return u2
+4597 2033 if t1 == t:
+4598 2034 return u1
+4600 2038 return min(u1, u2) if fold else max(u1, u2)
+4608 33 import math as _math
+4613 49 _FIXED: Final[bool] = _sys.maxsize + 1 < 0  # whether an int has a fixed size
+4617 50 _MAX_DAYS: Final[int] = 106481480 if _FIXED else 999999999
+4620 54 _DAYS_IN_MONTH: Final = [-1, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+4638 55 _DAYS_BEFORE_MONTH: Final = [-1, 0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334]
+4657 57 _MONTHNAMES: Final = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+4675 59 _DAYNAMES: Final = ["", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+4688 60 _FULL_MONTHNAMES: Final = ["", "January", "February", "March", "April", "May", "June", "July",
+4706 62 _FULL_DAYNAMES: Final = ["", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday",
+4721 737 min: ClassVar[timedelta] = timedelta(-_MAX_DAYS)
+4733 738 max: ClassVar[timedelta] = timedelta(days=_MAX_DAYS, hours=23, minutes=59, seconds=59,
+4744 740 resolution: ClassVar[timedelta] = timedelta(microseconds=1)
+4756 964 min: ClassVar[date] = date(1, 1, 1)
+4760 965 max: ClassVar[date] = date(9999, 12, 31)
+4764 966 resolution: ClassVar[timedelta] = timedelta(days=1)
+4776 1221 utc: ClassVar[timezone] = timezone(timedelta(0))
+4789 1225 min: ClassVar[timezone] = timezone(timedelta(microseconds=-86340000000))
+4802 1226 max: ClassVar[timezone] = timezone(timedelta(microseconds=86340000000))
+4815 1284 UTC: timezone = timezone.utc
+4819 1296 min: ClassVar[time] = time(0, 0, 0)
+4824 1297 max: ClassVar[time] = time(23, 59, 59, 999999)
+4829 1298 resolution: ClassVar[timedelta] = timedelta(microseconds=1)
+4841 1523 min: ClassVar[datetime] = datetime(1, 1, 1)
+4846 1524 max: ClassVar[datetime] = datetime(9999, 12, 31, 23, 59, 59, 999999)
+4851 1525 resolution: ClassVar[timedelta] = timedelta(microseconds=1)
+4865 33 import math as _math
+g 5030
+5031 33 import math as _math
+g 5062
+5063 33 import math as _math
+g 5065
+5066 33 import math as _math
+g 5068
+5069 33 import math as _math
+g 5072
+5073 33 import math as _math
+g 5075
+5076 33 import math as _math
+g 5080
+5081 33 import math as _math
+g 5085
+5086 33 import math as _math
+g 5088
+5089 33 import math as _math
+g 5091
+5092 33 import math as _math
+g 5094
+5095 33 import math as _math
+g 5099
+5100 33 import math as _math
+g 5104
+5105 33 import math as _math
+g 5109
+5110 33 import math as _math
+g 5114
+5115 33 import math as _math
+g 5119
+5120 33 import math as _math
+g 5124
+5125 33 import math as _math
+g 5129
+5130 33 import math as _math
+g 5134
+5135 33 import math as _math
+g 5139
+5140 33 import math as _math
+g 5144
+5145 33 import math as _math
+g 5149
+5150 33 import math as _math
+g 5152
+5153 33 import math as _math
+g 5220
+5221 33 import math as _math
+g 5263
+5264 33 import math as _math
+g 5268
+5269 33 import math as _math
+g 5271
+5272 33 import math as _math
+g 5274
+5275 33 import math as _math
+g 5277
+5278 33 import math as _math
+g 5280
+5281 33 import math as _math
+g 5285
+5286 33 import math as _math
+g 5288
+5289 33 import math as _math
+g 5292
+5293 33 import math as _math
+g 5296
+5297 33 import math as _math
+g 5301
+5302 33 import math as _math
+g 5304
+5305 33 import math as _math
+g 5307
+5308 33 import math as _math
+g 5311
+5312 33 import math as _math
+g 5315
+5316 33 import math as _math
+g 5318
+5319 33 import math as _math
+g 5321
+5322 33 import math as _math
+g 5333
+5334 33 import math as _math
+g 5339
+5340 33 import math as _math
+g 5344
+5345 33 import math as _math
+g 5349
+5350 33 import math as _math
+g 5354
+5355 33 import math as _math
+g 5359
+5360 33 import math as _math
+g 5362
+5363 33 import math as _math
+g 5367
+5368 33 import math as _math
+g 5372
+5373 33 import math as _math
+g 5404
+5405 33 import math as _math
+g 5407
+5408 33 import math as _math
+g 5412
+5413 33 import math as _math
+g 5416
+5417 33 import math as _math
+g 5420
+5421 33 import math as _math
+g 5439
+5440 33 import math as _math
+g 5446
+5447 33 import math as _math
+g 5451
+5452 33 import math as _math
+g 5454
+5455 33 import math as _math
+g 5457
+5458 33 import math as _math
+g 5460
+5461 33 import math as _math
+g 5464
+5465 33 import math as _math
+g 5468
+5469 33 import math as _math
+g 5472
+5473 33 import math as _math
+g 5506
+5507 33 import math as _math
+g 5517
+5518 33 import math as _math
+g 5521
+5522 33 import math as _math
+g 5527
+5528 33 import math as _math
+g 5532
+5533 33 import math as _math
+g 5537
+5538 33 import math as _math
+g 5542
+5543 33 import math as _math
+g 5547
+5548 33 import math as _math
+g 5550
+5551 33 import math as _math
+g 5553
+5554 33 import math as _math
+g 5558
+5559 33 import math as _math
+g 5561
+5562 33 import math as _math
+g 5565
+5566 33 import math as _math
+g 5569
+5570 33 import math as _math
+g 5572
+5573 33 import math as _math
+g 5575
+5576 33 import math as _math
+g 5578
+5579 33 import math as _math
+g 5667
+5668 33 import math as _math
+g 5681
+5682 33 import math as _math
+g 5684
+5685 33 import math as _math
+g 5687
+5688 33 import math as _math
+g 5690
+5691 33 import math as _math
+g 5693
+5694 33 import math as _math
+g 5699
+5700 33 import math as _math
+g 5704
+5705 33 import math as _math
+g 5707
+5708 33 import math as _math
+g 5711
+5712 33 import math as _math
+g 5716
+5717 33 import math as _math
+g 5726
+5727 33 import math as _math
+g 5730
+5731 33 import math as _math
+g 5733
+5734 33 import math as _math
+g 5736
+5737 33 import math as _math
+g 5739
+5740 33 import math as _math
+g 5771
+5772 33 import math as _math
+g 5776
+5777 33 import math as _math
+g 5779
+5780 33 import math as _math
+g 5785
+5786 33 import math as _math
+g 5788
+5789 33 import math as _math
+g 5791
+5792 33 import math as _math
+g 5795
+5796 33 import math as _math
+g 5799
+5800 33 import math as _math
+g 5802
+5803 33 import math as _math
+g 5805
+5806 33 import math as _math
+g 5808
+5809 33 import math as _math
+g 5811
+5812 33 import math as _math
+g 5816
+5817 33 import math as _math
+g 5820
+5821 33 import math as _math
+g 5824
+5825 33 import math as _math
+g 5828
+5829 33 import math as _math
+g 5832
+5833 33 import math as _math
+g 5837
+5838 33 import math as _math
+g 5842
+5843 33 import math as _math
+g 5847
+5848 33 import math as _math
 file _dyn_collections.cppm ../../stdlib/_dyn_collections.py
-49 16 class DictBase:
-131 176 class _View:
-159 200 class _SetView(_View):
-216 251 class odict_keys(_SetView):
-233 264 class odict_items(odict_keys):
-241 268 class odict_values(_View):
-259 279 class OrderedDict(DictBase):
-319 642 class KeysView(_SetView):
-330 647 class ItemsView(_SetView):
-342 660 class ValuesView(_View):
-360 672 class ChainMap:
-433 878 class deque:
-535 632 def _items_of(mapping):
-573 637 def _values_of(mapping):
-611 850 def _deque_items(d, state):
-644 861 def _deque_items_reversed(d, state):
+44 24 class _Nothing:
+58 31 class DictBase:
+119 193 class _View:
+147 217 class _SetView(_View):
+204 268 class odict_keys(_SetView):
+221 281 class odict_items(odict_keys):
+229 285 class odict_values(_View):
+247 296 class OrderedDict(DictBase):
+307 664 class KeysView(_SetView):
+318 669 class ItemsView(_SetView):
+330 682 class ValuesView(_View):
+348 694 class ChainMap:
+421 900 class deque:
+524 654 def _items_of(mapping):
+562 659 def _values_of(mapping):
+600 872 def _deque_items(d, state):
+633 883 def _deque_items_reversed(d, state):
 file _dyn_collections.impl.cpp ../../stdlib/_dyn_collections.py
-38 19 def __init__(self):
-43 20 self._snk_d = {}
-48 22 def _snk_held(self):
-50 23 return self._snk_d
-54 25 def __len__(self):
-59 26 return len(self._snk_d)
-64 28 def __iter__(self):
-69 29 return iter(self._snk_d)
-74 31 def __reversed__(self):
-79 32 return reversed(self._snk_d)
-84 34 def __contains__(self, key):
-89 35 return key in self._snk_d
-94 37 def __getitem__(self, key):
-99 38 return self._snk_d[key] if key in self._snk_d else getattr(self, "__missing__")(key)
-115 40 def __missing__(self, key) -> object:   # (a subclass may give any value)
-120 41 raise KeyError(key)
-124 43 def __setitem__(self, key, value):
-128 44 self._snk_d[key] = value
-132 46 def __delitem__(self, key):
-136 47 del self._snk_d[key]
-140 49 def __eq__(self, other):
-145 50 if isinstance(other, DictBase):
-147 51 return self._snk_d == other._snk_held()
-155 52 if isinstance(other, dict):
-164 53 return self._snk_d == other
-168 54 return NotImplemented
-173 56 def keys(self):
-179 57 return self._snk_d.keys()
-188 59 def values(self):
-194 60 return self._snk_d.values()
-203 62 def items(self):
-209 63 return self._snk_d.items()
-218 65 def get(self, key, default=None):
-225 66 return self._snk_d.get(key, default)
-235 68 def setdefault(self, key, default=None):
-242 69 return self._snk_d.setdefault(key, default)
-252 71 def pop(self, key, *default):
-264 72 if default:
-267 73 return self._snk_d.pop(key, default[0])
-276 74 return self._snk_d.pop(key)
-281 76 def popitem(self):
-287 77 return self._snk_d.popitem()
-294 79 def clear(self):
-299 80 self._snk_d.clear()
-309 82 def update(self, /, *args, **kwds):
-316 83 self._snk_merge(self._snk_d, "update", args, kwds)
-320 85 def _snk_merge(self, d, what, args, kwds):
-324 86 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
-331 87 if len(args) > 1:
-334 88 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
-344 89 for other in args:
-347 90 _fill(d, other)
-353 91 for key in kwds:
-357 92 d[key] = kwds[key]
-368 179 def __init__(self, mapping):
-370 180 self._snk_mapping = mapping
-374 182 def __len__(self):
-379 183 return len(self._snk_mapping)
-384 185 def __repr__(self):
-390 186 return f"{type(self).__name__}({self._snk_mapping!r})"
-397 188 def __contains__(self, item) -> bool:
-402 189 raise NotImplementedError
-406 191 def __iter__(self):
-411 192 return iter(self._snk_mapping)
-416 203 def __le__(self, other):
-422 204 return set(self) <= set(other) if _is_set(other) else NotImplemented
-440 206 def __lt__(self, other):
-447 207 return set(self) < set(other) if _is_set(other) else NotImplemented
-465 209 def __ge__(self, other):
-471 210 return set(self) >= set(other) if _is_set(other) else NotImplemented
-489 212 def __gt__(self, other):
-495 213 return set(self) > set(other) if _is_set(other) else NotImplemented
-513 215 def __eq__(self, other):
-520 216 return set(self) == set(other) if _is_set(other) else NotImplemented
-540 218 def __and__(self, other):
-546 219 return {x for x in other if x in self}
-560 221 def __rand__(self, other):
-566 222 return {x for x in other if x in self}
-580 224 def __or__(self, other):
-587 225 return {x for xs in (self, other) for x in xs}
-604 227 def __ror__(self, other):
-611 228 return {x for xs in (self, other) for x in xs}
-628 230 def __sub__(self, other):
-633 231 theirs = set(other)
-639 232 return {x for x in self if x not in theirs}
-654 234 def __rsub__(self, other):
-660 235 return {x for x in other if x not in self}
-674 237 def __xor__(self, other):
-680 238 return (self - other) | (set(other) - self)
-691 240 def __rxor__(self, other):
-697 241 return (self - other) | (set(other) - self)
-708 243 def isdisjoint(self, other):
-712 244 "Return True if two sets have a null intersection."
-717 245 for x in other:
-722 246 if x in self:
-724 247 return False
-728 248 return True
-736 254 def __contains__(self, item) -> bool:
-741 255 return item in self._snk_mapping
-746 257 def __reversed__(self):
-751 258 return reversed(self._snk_mapping)
-756 260 def __repr__(self):
-762 261 return f"{type(self).__name__}({list(self._snk_mapping)!r})"
-770 269 def __contains__(self, item) -> bool:
-775 270 return item in self._snk_mapping
-780 272 def __reversed__(self):
-785 273 return reversed(self._snk_mapping)
-790 275 def __repr__(self):
-796 276 return f"odict_values({list(self._snk_mapping)!r})"
-g 803
-809 282 def __init__(self, other=None, /, **kwds):
-817 283 self._snk_d = {}
-819 284 self._snk_in_repr = False
-821 285 self.update(other, **kwds)
-828 287 def update(self, other=None, /, **kwds):
-837 288 """As MutableMapping's: each item set by self[key] = value, which a subclass may have of its own"""
-839 289 if type(self) is OrderedDict:
-840 290 if other is not None:
-841 291 _fill(self._snk_d, other)
-846 292 for key in kwds:
-850 293 self._snk_d[key] = kwds[key]
-854 294 return
-862 295 if isinstance(other, dict):
-874 296 for key in other:
-878 297 self[key] = other[key]
-882 298 elif other is not None:
-886 299 for key, value in other:
-892 300 self[key] = value
-900 301 for key in kwds:
-904 302 self[key] = kwds[key]
-911 304 def keys(self):
-918 305 return odict_keys(self._snk_d.keys())
-928 307 def values(self):
-935 308 return odict_values(self._snk_d.values())
-945 310 def items(self):
-952 311 return odict_items(self._snk_d.items())
-962 313 def __repr__(self):
-971 314 if self._snk_in_repr:   # it holds itself
-973 315 return "..."
-975 316 self._snk_in_repr = True
-976 317 try:
-979 318 return f"{type(self).__name__}({self._snk_d!r})" if self._snk_d else f"{type(self).__name__}()"
-l 977 990
-991 320 self._snk_in_repr = False
-l 991 992
-993 317 try:
-997 322 def __eq__(self, other):
-1004 323 if isinstance(other, OrderedDict):
-1007 324 return self._snk_d == other._snk_held() and list(self._snk_d) == list(other._snk_held())
-1026 325 if isinstance(other, DictBase):
-1028 326 return self._snk_d == other._snk_held()
-1036 327 if isinstance(other, dict):
-1045 328 return self._snk_d == other
-1049 329 return NotImplemented
-1054 331 def popitem(self, last=True):
-1060 332 """Remove and return a (key, value) pair from the dictionary.
-1064 336 if not self._snk_d:
-1067 337 raise KeyError("dictionary is empty")
-1071 338 if last:
-1074 339 return self._snk_d.popitem()
-1080 340 key = next(iter(self._snk_d))
-1084 341 return (key, self._snk_d.pop(key))
-1093 343 def setdefault(self, key, default=None):
-1099 348 if key in self._snk_d:
-1102 349 return self[key]
-1105 350 self[key] = default
-1106 351 return default
-1110 353 def move_to_end(self, key, last=True):
-1118 354 """Move an existing element to the end (or beginning if last is false).
-1121 358 value = self._snk_d.pop(key)
-1129 359 if last:
-1131 360 self._snk_d[key] = value
-1134 362 rest = list(self._snk_d.items())
-1141 363 self._snk_d.clear()
-1149 364 self._snk_d[key] = value
-1150 365 self._snk_d.update(rest)
-1155 367 def copy(self):
-1160 368 """od.copy() -> a shallow copy of od"""
-1161 369 new = _new(type(self))
-1163 370 new.update(self)
-1164 371 return new
-1168 373 def __copy__(self):
-1173 374 return self.copy()
-1178 376 def __or__(self, other):
-1183 377 if not isinstance(other, dict):
-1195 378 return NotImplemented
-1198 379 new = self.copy()
-1199 380 new.update(other)
-1200 381 return new
-1204 383 def __ror__(self, other):
-1210 384 if not isinstance(other, dict):
-1222 385 return NotImplemented
-1225 386 new = _new(type(self))
-1227 387 new.update(other)
-1228 388 new.update(self)
-1229 389 return new
-1233 391 def __ior__(self, other):
-1237 392 self.update(other)
-1239 393 return self
-1244 643 def __contains__(self, key):
-1249 644 return key in self._snk_mapping
-g 1254
-1271 633 for key in mapping:
-1273 634 yield (key, mapping[key])
-1306 633 for key in mapping:
-1354 638 for key in mapping:
-1356 639 yield mapping[key]
-1389 638 for key in mapping:
-1440 851 i = 0
-1442 852 while True:
-1445 853 if d._snk_state != state:
-1450 854 raise RuntimeError("deque mutated during iteration")
-1457 855 if i >= len(d):
-1461 856 return
-1466 857 yield d[i]
-1473 858 i += 1
-1510 862 i = len(d)
-1514 863 while True:
-1517 864 if d._snk_state != state:
-1522 865 raise RuntimeError("deque mutated during iteration")
-1529 866 if i == 0:
-1532 867 return
-1537 868 i -= 1
-1540 869 yield d[i]
-1575 648 def __contains__(self, item):
-1581 649 key, value = item
-1589 650 try:
-1591 651 v = self._snk_mapping[key]
-l 1590 1593
-1594 653 return False
-l 1594 1596
-1597 650 try:
-1600 654 return v is value or v == value
-1610 656 def __iter__(self):
-1614 657 return _items_of(self._snk_mapping)
-1618 661 def __contains__(self, value):
-1622 662 for key in self._snk_mapping:
-1633 663 v = self._snk_mapping[key]
-1636 664 if v is value or v == value:
-1643 665 return True
-1647 666 return False
-1651 668 def __iter__(self):
-1655 669 return _values_of(self._snk_mapping)
-1659 681 def __init__(self, *maps):
-1666 682 self.maps = list(maps) or [{}]
-1676 684 def __getitem__(self, key):
-1682 685 for mapping in self.maps:
-1694 686 try:
-1696 687 return mapping[key]   # (not `key in mapping`: a defaultdict makes one)
-l 1695 1699
-l 1700 1701
-1702 686 try:
-1707 690 return getattr(self, "__missing__")(key)
-1715 692 def __missing__(self, key) -> object:   # (a subclass may give any value)
-1720 693 raise KeyError(key)
-1724 695 def get(self, key, default=None):
-1729 696 return self[key] if key in self else default
-1741 698 def _snk_merged(self):
-1745 699 d = {}
-1755 700 for mapping in reversed(self.maps):
-1762 701 for key in mapping:
-1765 702 d[key] = None
-1770 703 return d
-1774 705 def __len__(self):
-1779 706 return len(self._snk_merged())
-1785 708 def __iter__(self):
-1790 709 return iter(self._snk_merged())
-1796 711 def __contains__(self, key):
-1800 712 for mapping in self.maps:
-1811 713 if key in mapping:
-1813 714 return True
-1817 715 return False
-1821 717 def __bool__(self):
-1826 718 return any([len(m) > 0 for m in self.maps])
-1840 720 def keys(self):
-1845 721 return KeysView(self)
-1851 723 def values(self):
-1856 724 return ValuesView(self)
-1861 726 def items(self):
-1866 727 return ItemsView(self)
-1873 729 def __repr__(self):
-1881 730 return type(self).__name__ + "(" + ", ".join([repr(m) for m in self.maps]) + ")"
-1895 732 def __eq__(self, other):
-1902 733 if isinstance(other, ChainMap):
-1904 734 return dict(self.items()) == dict(other.items())
-1918 735 if isinstance(other, dict):
-1927 736 return dict(self.items()) == other
-1934 737 return NotImplemented
-1940 739 def new_child(self, m=None, **kwargs):
-1949 743 if m is None:
-1950 744 m = kwargs
-1954 745 elif kwargs:
-1956 746 m.update(kwargs)
-1960 747 return type(self)(m, *self.maps)
-1970 750 def fromkeys(cls, iterable, value=None, /):
-1977 752 return cls(dict.fromkeys(iterable, value))
-1987 754 def copy(self):
-1995 756 return type(self)(self.maps[0].copy(), *self.maps[1:])
-2012 758 def __copy__(self):
-2017 759 return self.copy()
-2023 762 def parents(self):
-2029 764 return type(self)(*self.maps[1:])
-2039 766 def __setitem__(self, key, value):
-2044 767 self.maps[0][key] = value
-2049 769 def __delitem__(self, key):
-2055 770 if key not in self.maps[0]:
-2059 771 raise KeyError(f"Key not found in the first mapping: {key!r}")
-2064 772 del self.maps[0][key]
-2070 774 def popitem(self):
-2077 776 try:
-2079 777 return self.maps[0].popitem()
-l 2078 2085
-2088 779 raise KeyError("No keys found in the first mapping.")
-l 2086 2090
-2091 776 try:
-2097 781 def pop(self, key, *args):
-2108 783 try:
-2110 784 return self.maps[0].pop(key, *args)
-l 2109 2119
-2122 786 raise KeyError(f"Key not found in the first mapping: {key!r}")
-l 2120 2125
-2126 783 try:
-2133 788 def clear(self):
-2140 790 self.maps[0].clear()
-2152 792 def setdefault(self, key, default=None):
-2158 794 try:
-2160 795 return self[key]
-l 2159 2163
-2165 797 self[key] = default
-l 2164 2166
-2167 794 try:
-2169 798 return default
-2173 800 def update(self, other=(), /, **kwds):
-2185 801 """D.update([E, ]**F) -> None.  Update D from mapping/iterable E and F."""
-2189 800 def update(self, other=(), /, **kwds):
-2199 802 if hasattr(other, "keys"):
-2206 803 for key in other.keys():
-2214 804 self[key] = other[key]
-2222 806 for key, value in other:
-2228 807 self[key] = value
-2236 808 for key, value in kwds.items():
-2245 809 self[key] = value
-2251 811 def __ior__(self, other):
-2258 812 self.maps[0].update(other)
-2261 813 return self
-2266 815 def __or__(self, other):
-2272 816 if not isinstance(other, (dict, ChainMap)):
-2284 817 return NotImplemented
-2287 818 m = self.copy()
-2289 819 m.maps[0].update(other)
-2293 820 return m
-2297 822 def __ror__(self, other):
-2302 823 if not isinstance(other, (dict, ChainMap)):
-2318 824 return NotImplemented
-2321 825 m = dict(other)
-2325 826 for child in reversed(self.maps):
-2330 827 m.update(child)
-2335 828 return type(self)(m)
-2353 750 def fromkeys(cls, iterable, value=None, /):
-2366 887 def __init__(self, iterable=None, maxlen=None):
-2370 888 if maxlen is not None:
-2371 889 if not isinstance(maxlen, int):
-2373 890 raise TypeError("an integer is required")
-2377 891 if _size(maxlen) < 0:
-2381 892 raise ValueError("maxlen must be non-negative")
-2385 893 self._snk_left = []
-2386 894 self._snk_right = []
-2388 895 self._snk_limit: int = -1 if maxlen is None else maxlen
-2391 896 self._snk_state: int = 0
-2392 897 self._snk_in_repr = False
-2393 898 if iterable is not None:
-2394 899 self.extend(iterable)
-2400 902 def maxlen(self):
-2402 904 return None if self._snk_limit < 0 else self._snk_limit
-2406 906 def _snk_fill_left(self):
-2412 907 """Move the first half of _right (one item at least) to _left, which is empty."""
-2419 908 n = (len(self._snk_right) + 1) // 2
-2421 909 for i in range(n - 1, -1, -1):
-2435 910 self._snk_left.append(self._snk_right[i])
-2444 911 del self._snk_right[:n]
-2448 913 def _snk_fill_right(self):
-2454 914 """Move the last half of _left (one item at least) to _right, which is empty."""
-2461 915 n = (len(self._snk_left) + 1) // 2
-2463 916 for i in range(n - 1, -1, -1):
-2477 917 self._snk_right.append(self._snk_left[i])
-2486 918 del self._snk_left[:n]
-2491 920 def append(self, x, /):
-2497 922 self._snk_right.append(x)
-2501 923 self._snk_state += 1
-2504 924 if self._snk_limit >= 0 and len(self) > self._snk_limit:
-2508 925 self.popleft()
-2515 927 def appendleft(self, x, /):
-2521 929 self._snk_left.append(x)
-2525 930 self._snk_state += 1
-2528 931 if self._snk_limit >= 0 and len(self) > self._snk_limit:
-2532 932 self.pop()
-2539 934 def pop(self):
-2548 936 if not self._snk_right:
-2552 937 if not self._snk_left:
-2555 938 raise IndexError("pop from an empty deque")
-2557 939 self._snk_fill_right()
-2559 940 self._snk_state += 1
-2561 941 return self._snk_right.pop()
-2569 943 def popleft(self):
-2578 945 if not self._snk_left:
-2582 946 if not self._snk_right:
-2585 947 raise IndexError("pop from an empty deque")
-2587 948 self._snk_fill_left()
-2589 949 self._snk_state += 1
-2591 950 return self._snk_left.pop()
-2598 952 def extend(self, iterable, /):
-2602 953 """Extend the right side of the deque with elements from the iterable."""
-2608 954 for x in self._snk_items() if iterable is self else iterable:
-2621 955 self.append(x)
-2627 957 def extendleft(self, iterable, /):
-2631 958 """Extend the left side of the deque with elements from the iterable."""
-2637 959 for x in self._snk_items() if iterable is self else iterable:
-2650 960 self.appendleft(x)
-2656 962 def _snk_items(self):
-2662 963 items = self._snk_left[::-1]
-2666 964 items.extend(self._snk_right)
-2670 965 return items
-2674 967 def __len__(self):
-2679 968 return len(self._snk_left) + len(self._snk_right)
-2685 970 def __iter__(self):
-2690 971 return _deque_items(self, self._snk_state)
-2697 973 def __reversed__(self):
-2702 975 return _deque_items_reversed(self, self._snk_state)
-2708 977 def __getitem__(self, i, /):
-2712 978 n = len(self._snk_left)
-2718 979 i = _place(i)
-2721 980 if i < 0:
-2724 981 i += n + len(self._snk_right)
-2730 982 if i < 0 or i >= n + len(self._snk_right):
-2740 983 raise _bad_index(i)
-2748 984 if i < n:
-2751 985 return self._snk_left[n - 1 - i]
-2758 986 return self._snk_right[i - n]
-2765 988 def __setitem__(self, i, x, /):
-2769 989 n = len(self._snk_left)
-2775 990 i = _place(i)
-2778 991 if i < 0:
-2781 992 i += n + len(self._snk_right)
-2787 993 if i < 0 or i >= n + len(self._snk_right):
-2797 994 raise _bad_index(i)
-2807 995 if i < n:
-2810 996 self._snk_left[n - 1 - i] = x
-2816 998 self._snk_right[i - n] = x
-2823 1000 def __delitem__(self, i, /):
-2827 1001 n = len(self._snk_left)
-2834 1002 i = _place(i)
-2837 1003 if i < 0:
-2840 1004 i += n + len(self._snk_right)
-2846 1005 if i < 0 or i >= n + len(self._snk_right):
-2856 1006 raise _bad_index(i)
-2867 1007 if i < n:
-2870 1008 del self._snk_left[n - 1 - i]
-2876 1010 del self._snk_right[i - n]
-2880 1011 self._snk_state += 1
-2884 1013 def __contains__(self, x, /):
-2888 1014 state = self._snk_state
-2903 1015 for i in range(len(self)):
-2922 1016 item = (self[i],)
-2925 1017 found = x in item
-2929 1018 if self._snk_state != state:
-2932 1019 raise RuntimeError("deque mutated during iteration")
-2937 1020 if found:
-2939 1021 return True
-2945 1015 for i in range(len(self)):
-2947 1016 item = (self[i],)
-2950 1017 found = x in item
-2954 1018 if self._snk_state != state:
-2957 1019 raise RuntimeError("deque mutated during iteration")
-2962 1020 if found:
-2964 1021 return True
-2968 1022 return False
-2972 1024 def __repr__(self):
-2982 1025 if self._snk_in_repr:   # it holds itself, as an item whose repr shows it
-2984 1026 return "[...]"
-2986 1027 self._snk_in_repr = True
-2987 1028 try:
-2988 1029 if self._snk_limit < 0:
-2990 1030 return f"{type(self).__name__}({self._snk_items()!r})"
-2999 1031 return f"{type(self).__name__}({self._snk_items()!r}, maxlen={self._snk_limit})"
-l 2988 3006
-3007 1033 self._snk_in_repr = False
-l 3007 3008
-3009 1028 try:
-3014 1035 def clear(self):
-3023 1037 if len(self) == 0:
-3026 1038 return
-3028 1039 self._snk_left.clear()
-3035 1040 self._snk_right.clear()
-3042 1041 self._snk_state += 1
-3047 1043 def copy(self):
-3052 1045 return _new(type(self), self._snk_items(), self.maxlen)
-3061 1047 def __copy__(self):
-3066 1049 return self.copy()
-3072 1051 def reverse(self):
-3074 1053 self._snk_left, self._snk_right = self._snk_right, self._snk_left
-3080 1055 def rotate(self, n=1, /):
-3084 1056 """Rotate the deque n steps to the right.  If n is negative, rotates left."""
-3090 1057 size = len(self)
-3093 1058 _size(n)
-3096 1059 if size <= 1:
-3098 1060 return
-3100 1061 n %= size
-3102 1062 right = n <= size // 2
-3107 1063 if not right:
-3109 1064 n = size - n
-3124 1065 while n > 0:   # as many items at a time as one end's list has
-3138 1066 if right:
-3142 1067 if not self._snk_right:
-3144 1068 self._snk_fill_right()
-3147 1069 k = min(n, len(self._snk_right))
-3149 1070 _move(self._snk_right, self._snk_left, k)
-3153 1072 if not self._snk_left:
-3155 1073 self._snk_fill_left()
-3158 1074 k = min(n, len(self._snk_left))
-3160 1075 _move(self._snk_left, self._snk_right, k)
-3162 1076 n -= k
-3164 1077 self._snk_state += 1
-3168 1079 def insert(self, i, x, /):
-3176 1080 """Insert value before index."""
-3180 1081 _size(i)
-3182 1082 n = len(self._snk_left)
-3185 1083 size = n + len(self._snk_right)
-3189 1084 if size == self._snk_limit:
-3192 1085 raise IndexError("deque already at its maximum size")
-3199 1086 if i < 0:
-3202 1087 i = max(i + size, 0)
-3208 1088 elif i > size:
-3210 1089 i = size
-3217 1090 if i <= n:
-3220 1091 self._snk_left.insert(n - i, x)
-3229 1093 self._snk_right.insert(i - n, x)
-3237 1094 self._snk_state += 1
-3241 1096 def count(self, x, /):
-3245 1097 """Return number of occurrences of value."""
-3252 1098 state = self._snk_state
-3253 1099 n = 0
-3260 1100 for i in range(len(self)):
-3279 1101 item = (self[i],)
-3283 1102 if x in item:
-3285 1103 n += 1
-3289 1104 if self._snk_state != state:
-3292 1105 raise RuntimeError("deque mutated during iteration")
-3299 1100 for i in range(len(self)):
-3301 1101 item = (self[i],)
-3305 1102 if x in item:
-3307 1103 n += 1
-3311 1104 if self._snk_state != state:
-3314 1105 raise RuntimeError("deque mutated during iteration")
-3319 1106 return n
-3323 1108 def index(self, x, start=0, stop=None, /):
-3327 1109 """Return first index of value.
-3339 1113 size = len(self)
-3344 1114 if start < 0:
-3347 1115 start = max(start + size, 0)
-3351 1116 end = size if stop is None else stop
-3354 1117 if end < 0:
-3356 1118 end += size
-3358 1119 state = self._snk_state
-3359 1120 for i in range(start, min(end, size)):
-3376 1121 item = (self[i],)
-3379 1122 found = x in item
-3383 1123 if self._snk_state != state:
-3386 1124 raise RuntimeError("deque mutated during iteration")
-3391 1125 if found:
-3393 1126 return i
-3398 1127 raise ValueError("deque.index(x): x not in deque")
-3402 1129 def remove(self, value, /):
-3406 1130 """Remove first occurrence of value."""
-3414 1131 state = self._snk_state
-3423 1132 for i in range(len(self)):
-3442 1133 item = (self[i],)
-3445 1134 found = value in item
-3449 1135 if self._snk_state != state:
-3452 1136 raise IndexError("deque mutated during iteration")
-3458 1137 if found:
-3460 1138 del self[i]
-3461 1139 return
-3467 1132 for i in range(len(self)):
-3469 1133 item = (self[i],)
-3472 1134 found = value in item
-3476 1135 if self._snk_state != state:
-3479 1136 raise IndexError("deque mutated during iteration")
-3485 1137 if found:
-3487 1138 del self[i]
-3488 1139 return
-3493 1140 raise ValueError("deque.remove(x): x not in deque")
-3498 1142 def __iadd__(self, value, /):
-3502 1143 self.extend(value)
-3504 1144 return self
-3509 1146 def __add__(self, value, /):
-3515 1147 if not isinstance(value, deque):
-3522 1148 raise TypeError(f'can only concatenate deque (not "{type(value).__name__}") to deque')
-3528 1149 d = self.copy()
-3532 1150 for x in value._snk_items():
-3537 1151 d.append(x)
-3542 1152 return d
-3546 1154 def __mul__(self, value, /):
-3551 1155 d = self.copy()
-3553 1156 d *= value
-3554 1157 return d
-3558 1159 def __rmul__(self, value, /):
-3563 1160 return self * value
-3569 1162 def __imul__(self, value, /):
-3573 1163 if value <= 0:
-3586 1164 self.clear()
-3588 1165 return self
-3591 1166 items = self._snk_items()
-3595 1167 for _ in range(value - 1):
-3620 1168 for x in items:
-3623 1169 self.append(x)
-3630 1170 return self
-3635 1172 def __eq__(self, other):
-3641 1173 if not isinstance(other, deque):
-3643 1174 return NotImplemented
-3648 1175 return self._snk_items() == other._snk_items()
-3657 1177 def __lt__(self, other):
-3664 1178 return self._snk_items() < other._snk_items() if isinstance(other, deque) else NotImplemented
-3680 1180 def __le__(self, other):
-3686 1181 return self._snk_items() <= other._snk_items() if isinstance(other, deque) else NotImplemented
-3702 1183 def __gt__(self, other):
-3708 1184 return self._snk_items() > other._snk_items() if isinstance(other, deque) else NotImplemented
-3724 1186 def __ge__(self, other):
-3730 1187 return self._snk_items() >= other._snk_items() if isinstance(other, deque) else NotImplemented
-3751 95 def _fill(d, other):
-3759 97 if isinstance(other, DictBase):
-3761 98 d.update(other._snk_held())
-3766 100 d.update(other)
-3771 103 def _new(cls, *args):
-3778 105 return cls(*args)
-3785 195 def _is_set(x):
-3789 196 name = type(x).__name__
-3796 197 return isinstance(x, (set, frozenset, _SetView)) or name == "dict_keys" or name == "dict_items"
-3826 831 def _size(n):
-3832 833 if not -sys.maxsize - 1 <= n <= sys.maxsize:
-3843 834 raise OverflowError("Python int too large to convert to C ssize_t")
-3846 835 return n
-3851 838 def _place(i):
-3855 840 if not isinstance(i, int):
-3857 841 raise TypeError(f"sequence index must be integer, not '{type(i).__name__}'")
-3862 842 return i
-3866 845 def _bad_index(i):
-3870 846 fits = -sys.maxsize - 1 <= i <= sys.maxsize
-3885 847 return IndexError("deque index out of range" if fits else "cannot fit 'int' into an index-sized integer")
-3892 872 def _move(a, b, n):
-3902 873 """Pop n items of a, one after another, onto b."""
-3905 874 for _ in range(n):
-3931 875 b.append(a.pop())
-3942 874 for _ in range(n):
-3944 875 b.append(a.pop())
-3960 0 
-3965 800 def update(self, other=(), /, **kwds):
-3971 0 
-g 4242
-g 4245
-g 4248
-g 4251
-g 4254
-g 4257
-g 4260
-g 4263
-g 4266
-g 4269
-g 4272
-g 4275
-g 4278
-g 4281
-g 4284
-g 4288
-g 4293
-g 4297
-g 4300
-g 4303
-g 4308
-g 4327
-g 4330
-g 4333
-g 4336
-g 4339
-g 4368
-g 4371
-g 4374
-g 4377
-g 4380
-g 4383
-g 4386
-g 4389
-g 4392
-g 4395
-g 4398
-g 4401
-g 4404
-g 4407
-g 4421
-g 4424
-g 4427
-g 4449
-g 4452
-g 4455
-g 4486
-g 4491
-g 4496
-g 4499
-g 4502
-g 4505
-g 4508
-g 4511
-g 4515
-g 4520
-g 4525
-g 4528
-g 4531
-g 4534
-g 4537
-g 4556
-g 4570
-g 4573
-g 4587
-g 4590
-g 4627
-g 4631
-g 4634
-g 4637
-g 4641
-g 4644
-g 4647
-g 4650
-g 4653
-g 4656
-g 4659
-g 4662
-g 4665
-g 4668
-g 4671
-g 4676
-g 4681
-g 4684
-g 4687
-g 4690
-g 4693
-g 4696
-g 4700
-g 4703
+38 196 def __init__(self, mapping):
+40 197 self._snk_mapping = mapping
+44 199 def __len__(self):
+56 200 return len(self._snk_mapping)
+61 202 def __repr__(self):
+67 203 return f"{type(self).__name__}({self._snk_mapping!r})"
+74 205 def __contains__(self, item) -> bool:
+79 206 raise NotImplementedError
+83 208 def __iter__(self):
+88 209 return iter(self._snk_mapping)
+93 220 def __le__(self, other):
+99 221 return set(self) <= set(other) if _is_set(other) else NotImplemented
+117 223 def __lt__(self, other):
+124 224 return set(self) < set(other) if _is_set(other) else NotImplemented
+142 226 def __ge__(self, other):
+148 227 return set(self) >= set(other) if _is_set(other) else NotImplemented
+166 229 def __gt__(self, other):
+172 230 return set(self) > set(other) if _is_set(other) else NotImplemented
+190 232 def __eq__(self, other):
+197 233 return set(self) == set(other) if _is_set(other) else NotImplemented
+217 235 def __and__(self, other):
+223 236 return {x for x in other if x in self}
+237 238 def __rand__(self, other):
+243 239 return {x for x in other if x in self}
+257 241 def __or__(self, other):
+264 242 return {x for xs in (self, other) for x in xs}
+281 244 def __ror__(self, other):
+288 245 return {x for xs in (self, other) for x in xs}
+305 247 def __sub__(self, other):
+310 248 theirs = set(other)
+316 249 return {x for x in self if x not in theirs}
+331 251 def __rsub__(self, other):
+337 252 return {x for x in other if x not in self}
+351 254 def __xor__(self, other):
+357 255 return (self - other) | (set(other) - self)
+368 257 def __rxor__(self, other):
+374 258 return (self - other) | (set(other) - self)
+385 260 def isdisjoint(self, other):
+389 261 "Return True if two sets have a null intersection."
+394 262 for x in other:
+399 263 if x in self:
+401 264 return False
+405 265 return True
+413 271 def __contains__(self, item) -> bool:
+425 272 return item in self._snk_mapping
+430 274 def __reversed__(self):
+435 275 return reversed(self._snk_mapping)
+440 277 def __repr__(self):
+446 278 return f"{type(self).__name__}({list(self._snk_mapping)!r})"
+454 286 def __contains__(self, item) -> bool:
+466 287 return item in self._snk_mapping
+471 289 def __reversed__(self):
+476 290 return reversed(self._snk_mapping)
+481 292 def __repr__(self):
+487 293 return f"odict_values({list(self._snk_mapping)!r})"
+g 494
+500 299 def __init__(self, other=None, /, **kwds):
+508 300 self._snk_d = {}
+510 301 self._snk_in_repr = False
+512 302 self.update(other, **kwds)
+519 304 def update(self, other=None, /, **kwds):
+528 305 """As MutableMapping's: each item set by self[key] = value, which a subclass may have of its own"""
+530 306 if type(self) is OrderedDict:
+531 307 if other is not None:
+532 308 _fill(self._snk_d, other)
+537 309 for key in kwds:
+541 310 self._snk_d[key] = kwds[key]
+545 311 return
+553 312 if isinstance(other, dict):
+565 313 for key in other:
+569 314 self[key] = other[key]
+573 315 elif other is not None:
+577 316 for key, value in other:
+583 317 self[key] = value
+591 318 for key in kwds:
+595 319 self[key] = kwds[key]
+602 321 def keys(self):
+609 322 return odict_keys(self._snk_d.keys())
+619 324 def values(self):
+626 325 return odict_values(self._snk_d.values())
+636 327 def items(self):
+643 328 return odict_items(self._snk_d.items())
+653 330 def __repr__(self):
+672 331 if self._snk_in_repr:   # it holds itself
+674 332 return "..."
+676 333 self._snk_in_repr = True
+677 334 try:
+680 335 return f"{type(self).__name__}({self._snk_d!r})" if self._snk_d else f"{type(self).__name__}()"
+l 678 691
+692 337 self._snk_in_repr = False
+l 692 693
+694 334 try:
+698 339 def __eq__(self, other):
+732 340 if isinstance(other, OrderedDict):
+735 341 return self._snk_d == other._snk_held() and list(self._snk_d) == list(other._snk_held())
+754 342 if isinstance(other, DictBase):
+756 343 return self._snk_d == other._snk_held()
+764 344 if isinstance(other, dict):
+773 345 return self._snk_d == other
+777 346 return NotImplemented
+782 348 def popitem(self, last=True):
+788 349 """Remove and return a (key, value) pair from the dictionary.
+792 353 if not self._snk_d:
+795 354 raise KeyError("dictionary is empty")
+799 355 if last:
+802 356 return self._snk_d.popitem()
+808 357 key = next(iter(self._snk_d))
+812 358 return (key, self._snk_d.pop(key))
+821 360 def setdefault(self, key, default=None):
+827 365 if key in self._snk_d:
+830 366 return self[key]
+833 367 self[key] = default
+834 368 return default
+838 370 def move_to_end(self, key, last=True):
+846 371 """Move an existing element to the end (or beginning if last is false).
+849 375 value = self._snk_d.pop(key)
+857 376 if last:
+859 377 self._snk_d[key] = value
+862 379 rest = list(self._snk_d.items())
+869 380 self._snk_d.clear()
+877 381 self._snk_d[key] = value
+878 382 self._snk_d.update(rest)
+883 384 def copy(self):
+888 385 """od.copy() -> a shallow copy of od"""
+889 386 new = _new(type(self))
+891 387 new.update(self)
+892 388 return new
+896 390 def __copy__(self):
+901 391 return self.copy()
+906 393 def __or__(self, other):
+911 394 if not isinstance(other, dict):
+923 395 return NotImplemented
+926 396 new = self.copy()
+927 397 new.update(other)
+928 398 return new
+932 400 def __ror__(self, other):
+938 401 if not isinstance(other, dict):
+950 402 return NotImplemented
+953 403 new = _new(type(self))
+955 404 new.update(other)
+956 405 new.update(self)
+957 406 return new
+961 408 def __ior__(self, other):
+965 409 self.update(other)
+967 410 return self
+972 665 def __contains__(self, key):
+984 666 return key in self._snk_mapping
+g 989
+1006 655 for key in mapping:
+1008 656 yield (key, mapping[key])
+1041 655 for key in mapping:
+1089 660 for key in mapping:
+1091 661 yield mapping[key]
+1124 660 for key in mapping:
+1175 873 i = 0
+1177 874 while True:
+1180 875 if d._snk_state != state:
+1185 876 raise RuntimeError("deque mutated during iteration")
+1192 877 if i >= len(d):
+1196 878 return
+1201 879 yield d[i]
+1208 880 i += 1
+1245 884 i = len(d)
+1249 885 while True:
+1252 886 if d._snk_state != state:
+1257 887 raise RuntimeError("deque mutated during iteration")
+1264 888 if i == 0:
+1267 889 return
+1272 890 i -= 1
+1275 891 yield d[i]
+1310 34 def __init__(self):
+1315 35 self._snk_d = {}
+1320 37 def _snk_held(self):
+1322 38 return self._snk_d
+1326 40 def __len__(self):
+1338 41 return len(self._snk_d)
+1343 43 def __iter__(self):
+1348 44 return iter(self._snk_d)
+1353 46 def __reversed__(self):
+1358 47 return reversed(self._snk_d)
+1363 49 def __contains__(self, key):
+1375 50 return key in self._snk_d
+1380 52 def __getitem__(self, key):
+1385 53 value = self._snk_d.get(key, _nothing)
+1394 54 return value if value is not _nothing else getattr(self, "__missing__")(key)
+1409 56 def __missing__(self, key) -> object:   # (a subclass may give any value)
+1414 57 raise KeyError(key)
+1418 59 def __setitem__(self, key, value):
+1422 60 self._snk_d[key] = value
+1426 62 def __delitem__(self, key):
+1430 63 del self._snk_d[key]
+1434 65 def __eq__(self, other):
+1453 66 if isinstance(other, DictBase):
+1455 67 return self._snk_d == other._snk_held()
+1463 68 if isinstance(other, dict):
+1472 69 return self._snk_d == other
+1476 70 return NotImplemented
+1481 72 def keys(self):
+1487 73 return self._snk_d.keys()
+1496 75 def values(self):
+1502 76 return self._snk_d.values()
+1511 78 def items(self):
+1517 79 return self._snk_d.items()
+1526 81 def get(self, key, default=None):
+1533 82 return self._snk_d.get(key, default)
+1543 84 def setdefault(self, key, default=None):
+1550 85 return self._snk_d.setdefault(key, default)
+1560 87 def pop(self, key, *default):
+1572 88 if default:
+1575 89 return self._snk_d.pop(key, default[0])
+1584 90 return self._snk_d.pop(key)
+1589 92 def popitem(self):
+1595 93 return self._snk_d.popitem()
+1602 95 def clear(self):
+1607 96 self._snk_d.clear()
+1617 98 def update(self, /, *args, **kwds):
+1624 99 self._snk_merge(self._snk_d, "update", args, kwds)
+1628 101 def _snk_merge(self, d, what, args, kwds):
+1632 102 """dict.update(*args, **kwds) and dict(*args, **kwds), into d"""
+1639 103 if len(args) > 1:
+1642 104 raise TypeError(f"{what} expected at most 1 argument, got {len(args)}")
+1652 105 for other in args:
+1655 106 _fill(d, other)
+1661 107 for key in kwds:
+1665 108 d[key] = kwds[key]
+1672 670 def __contains__(self, item):
+1678 671 key, value = item
+1686 672 try:
+1688 673 v = self._snk_mapping[key]
+l 1687 1690
+1691 675 return False
+l 1691 1693
+1694 672 try:
+1697 676 return v is value or v == value
+1707 678 def __iter__(self):
+1711 679 return _items_of(self._snk_mapping)
+1715 683 def __contains__(self, value):
+1719 684 for key in self._snk_mapping:
+1730 685 v = self._snk_mapping[key]
+1733 686 if v is value or v == value:
+1740 687 return True
+1744 688 return False
+1748 690 def __iter__(self):
+1752 691 return _values_of(self._snk_mapping)
+1756 703 def __init__(self, *maps):
+1763 704 self.maps = list(maps) or [{}]
+1774 706 def __getitem__(self, key):
+1780 707 for mapping in self.maps:
+1792 708 try:
+1794 709 return mapping[key]   # (not `key in mapping`: a defaultdict makes one)
+l 1793 1797
+l 1798 1799
+1800 708 try:
+1805 712 return getattr(self, "__missing__")(key)
+1813 714 def __missing__(self, key) -> object:   # (a subclass may give any value)
+1818 715 raise KeyError(key)
+1822 717 def get(self, key, default=None):
+1827 718 return self[key] if key in self else default
+1839 720 def _snk_merged(self):
+1843 721 d = {}
+1853 722 for mapping in reversed(self.maps):
+1860 723 for key in mapping:
+1863 724 d[key] = None
+1868 725 return d
+1872 727 def __len__(self):
+1877 728 return len(self._snk_merged())
+1883 730 def __iter__(self):
+1888 731 return iter(self._snk_merged())
+1894 733 def __contains__(self, key):
+1898 734 for mapping in self.maps:
+1909 735 if key in mapping:
+1911 736 return True
+1915 737 return False
+1919 739 def __bool__(self):
+1924 740 return any([len(m) > 0 for m in self.maps])
+1938 742 def keys(self):
+1948 743 return KeysView(self)
+1954 745 def values(self):
+1964 746 return ValuesView(self)
+1969 748 def items(self):
+1974 749 return ItemsView(self)
+1981 751 def __repr__(self):
+1989 752 return type(self).__name__ + "(" + ", ".join([repr(m) for m in self.maps]) + ")"
+2003 754 def __eq__(self, other):
+2010 755 if isinstance(other, ChainMap):
+2012 756 return dict(self.items()) == dict(other.items())
+2026 757 if isinstance(other, dict):
+2035 758 return dict(self.items()) == other
+2042 759 return NotImplemented
+2048 761 def new_child(self, m=None, **kwargs):
+2057 765 if m is None:
+2058 766 m = kwargs
+2062 767 elif kwargs:
+2064 768 m.update(kwargs)
+2068 769 return type(self)(m, *self.maps)
+2078 772 def fromkeys(cls, iterable, value=None, /):
+2085 774 return cls(dict.fromkeys(iterable, value))
+2095 776 def copy(self):
+2103 778 return type(self)(self.maps[0].copy(), *self.maps[1:])
+2120 780 def __copy__(self):
+2125 781 return self.copy()
+2131 784 def parents(self):
+2137 786 return type(self)(*self.maps[1:])
+2147 788 def __setitem__(self, key, value):
+2152 789 self.maps[0][key] = value
+2157 791 def __delitem__(self, key):
+2163 792 if key not in self.maps[0]:
+2167 793 raise KeyError(f"Key not found in the first mapping: {key!r}")
+2172 794 del self.maps[0][key]
+2178 796 def popitem(self):
+2185 798 try:
+2187 799 return self.maps[0].popitem()
+l 2186 2193
+2196 801 raise KeyError("No keys found in the first mapping.")
+l 2194 2198
+2199 798 try:
+2205 803 def pop(self, key, *args):
+2215 805 try:
+2217 806 return self.maps[0].pop(key, *args)
+l 2216 2222
+2225 808 raise KeyError(f"Key not found in the first mapping: {key!r}")
+l 2223 2228
+2229 805 try:
+2236 810 def clear(self):
+2243 812 self.maps[0].clear()
+2255 814 def setdefault(self, key, default=None):
+2261 816 try:
+2263 817 return self[key]
+l 2262 2266
+2268 819 self[key] = default
+l 2267 2269
+2270 816 try:
+2272 820 return default
+2276 822 def update(self, other=(), /, **kwds):
+2288 823 """D.update([E, ]**F) -> None.  Update D from mapping/iterable E and F."""
+2292 822 def update(self, other=(), /, **kwds):
+2302 824 if hasattr(other, "keys"):
+2309 825 for key in other.keys():
+2317 826 self[key] = other[key]
+2325 828 for key, value in other:
+2331 829 self[key] = value
+2339 830 for key, value in kwds.items():
+2348 831 self[key] = value
+2354 833 def __ior__(self, other):
+2361 834 self.maps[0].update(other)
+2364 835 return self
+2369 837 def __or__(self, other):
+2375 838 if not isinstance(other, (dict, ChainMap)):
+2387 839 return NotImplemented
+2390 840 m = self.copy()
+2392 841 m.maps[0].update(other)
+2396 842 return m
+2400 844 def __ror__(self, other):
+2405 845 if not isinstance(other, (dict, ChainMap)):
+2421 846 return NotImplemented
+2424 847 m = dict(other)
+2428 848 for child in reversed(self.maps):
+2433 849 m.update(child)
+2438 850 return type(self)(m)
+2456 772 def fromkeys(cls, iterable, value=None, /):
+2469 909 def __init__(self, iterable=None, maxlen=None):
+2473 910 if maxlen is not None:
+2474 911 if not isinstance(maxlen, int):
+2476 912 raise TypeError("an integer is required")
+2480 913 if _size(maxlen) < 0:
+2484 914 raise ValueError("maxlen must be non-negative")
+2488 915 self._snk_left = []
+2489 916 self._snk_right = []
+2491 917 self._snk_limit: int = -1 if maxlen is None else maxlen
+2494 918 self._snk_state: int = 0
+2495 919 self._snk_in_repr = False
+2496 920 if iterable is not None:
+2497 921 self.extend(iterable)
+2503 924 def maxlen(self):
+2505 926 return None if self._snk_limit < 0 else self._snk_limit
+2509 928 def _snk_fill_left(self):
+2515 929 """Move the first half of _right (one item at least) to _left, which is empty."""
+2522 930 n = (len(self._snk_right) + 1) // 2
+2524 931 for i in range(n - 1, -1, -1):
+2538 932 self._snk_left.append(self._snk_right[i])
+2547 933 del self._snk_right[:n]
+2551 935 def _snk_fill_right(self):
+2557 936 """Move the last half of _left (one item at least) to _right, which is empty."""
+2564 937 n = (len(self._snk_left) + 1) // 2
+2566 938 for i in range(n - 1, -1, -1):
+2580 939 self._snk_right.append(self._snk_left[i])
+2589 940 del self._snk_left[:n]
+2594 942 def append(self, x, /):
+2600 944 self._snk_right.append(x)
+2604 945 self._snk_state += 1
+2607 946 if self._snk_limit >= 0 and len(self) > self._snk_limit:
+2611 947 self.popleft()
+2618 949 def appendleft(self, x, /):
+2624 951 self._snk_left.append(x)
+2628 952 self._snk_state += 1
+2631 953 if self._snk_limit >= 0 and len(self) > self._snk_limit:
+2635 954 self.pop()
+2642 956 def pop(self):
+2651 958 if not self._snk_right:
+2655 959 if not self._snk_left:
+2658 960 raise IndexError("pop from an empty deque")
+2660 961 self._snk_fill_right()
+2662 962 self._snk_state += 1
+2664 963 return self._snk_right.pop()
+2672 965 def popleft(self):
+2681 967 if not self._snk_left:
+2685 968 if not self._snk_right:
+2688 969 raise IndexError("pop from an empty deque")
+2690 970 self._snk_fill_left()
+2692 971 self._snk_state += 1
+2694 972 return self._snk_left.pop()
+2701 974 def extend(self, iterable, /):
+2705 975 """Extend the right side of the deque with elements from the iterable."""
+2711 976 for x in self._snk_items() if iterable is self else iterable:
+2724 977 self.append(x)
+2730 979 def extendleft(self, iterable, /):
+2734 980 """Extend the left side of the deque with elements from the iterable."""
+2740 981 for x in self._snk_items() if iterable is self else iterable:
+2753 982 self.appendleft(x)
+2759 984 def _snk_items(self):
+2765 985 items = self._snk_left[::-1]
+2769 986 items.extend(self._snk_right)
+2773 987 return items
+2777 989 def __len__(self):
+2796 990 return len(self._snk_left) + len(self._snk_right)
+2802 992 def __iter__(self):
+2807 993 return _deque_items(self, self._snk_state)
+2814 995 def __reversed__(self):
+2819 997 return _deque_items_reversed(self, self._snk_state)
+2825 999 def __getitem__(self, i, /):
+2829 1000 n = len(self._snk_left)
+2835 1001 i = _place(i)
+2838 1002 if i < 0:
+2841 1003 i += n + len(self._snk_right)
+2845 1004 if i < 0 or i >= n + len(self._snk_right):
+2922 1005 raise _bad_index(i)
+2931 1006 if i < n:
+2933 1007 return self._snk_left[n - 1 - i]
+2967 1008 return self._snk_right[i - n]
+2999 1010 def __setitem__(self, i, x, /):
+3003 1011 n = len(self._snk_left)
+3009 1012 i = _place(i)
+3012 1013 if i < 0:
+3015 1014 i += n + len(self._snk_right)
+3019 1015 if i < 0 or i >= n + len(self._snk_right):
+3096 1016 raise _bad_index(i)
+3107 1017 if i < n:
+3110 1018 self._snk_left[n - 1 - i] = x
+3116 1020 self._snk_right[i - n] = x
+3123 1022 def __delitem__(self, i, /):
+3127 1023 n = len(self._snk_left)
+3133 1024 i = _place(i)
+3136 1025 if i < 0:
+3139 1026 i += n + len(self._snk_right)
+3143 1027 if i < 0 or i >= n + len(self._snk_right):
+3220 1028 raise _bad_index(i)
+3231 1029 if i < n:
+3234 1030 del self._snk_left[n - 1 - i]
+3240 1032 del self._snk_right[i - n]
+3244 1033 self._snk_state += 1
+3248 1035 def __contains__(self, x, /):
+3252 1036 state = self._snk_state
+3267 1037 for i in range(len(self)):
+3286 1038 item = (self[i],)
+3289 1039 found = x in item
+3293 1040 if self._snk_state != state:
+3296 1041 raise RuntimeError("deque mutated during iteration")
+3301 1042 if found:
+3303 1043 return True
+3309 1037 for i in range(len(self)):
+3311 1038 item = (self[i],)
+3314 1039 found = x in item
+3318 1040 if self._snk_state != state:
+3321 1041 raise RuntimeError("deque mutated during iteration")
+3326 1042 if found:
+3328 1043 return True
+3332 1044 return False
+3336 1046 def __repr__(self):
+3356 1047 if self._snk_in_repr:   # it holds itself, as an item whose repr shows it
+3358 1048 return "[...]"
+3360 1049 self._snk_in_repr = True
+3361 1050 try:
+3362 1051 if self._snk_limit < 0:
+3364 1052 return f"{type(self).__name__}({self._snk_items()!r})"
+3373 1053 return f"{type(self).__name__}({self._snk_items()!r}, maxlen={self._snk_limit})"
+l 3362 3380
+3381 1055 self._snk_in_repr = False
+l 3381 3382
+3383 1050 try:
+3388 1057 def clear(self):
+3397 1059 if len(self) == 0:
+3400 1060 return
+3402 1061 self._snk_left.clear()
+3409 1062 self._snk_right.clear()
+3416 1063 self._snk_state += 1
+3421 1065 def copy(self):
+3426 1067 return _new(type(self), self._snk_items(), self.maxlen)
+3435 1069 def __copy__(self):
+3440 1071 return self.copy()
+3446 1073 def reverse(self):
+3448 1075 self._snk_left, self._snk_right = self._snk_right, self._snk_left
+3454 1077 def rotate(self, n=1, /):
+3458 1078 """Rotate the deque n steps to the right.  If n is negative, rotates left."""
+3464 1079 size = len(self)
+3467 1080 _size(n)
+3470 1081 if size <= 1:
+3472 1082 return
+3474 1083 n %= size
+3475 1084 right = n <= size // 2
+3500 1085 if not right:
+3502 1086 n = size - n
+3517 1087 while n > 0:   # as many items at a time as one end's list has
+3531 1088 if right:
+3535 1089 if not self._snk_right:
+3537 1090 self._snk_fill_right()
+3540 1091 k = min(n, len(self._snk_right))
+3542 1092 _move(self._snk_right, self._snk_left, k)
+3546 1094 if not self._snk_left:
+3548 1095 self._snk_fill_left()
+3551 1096 k = min(n, len(self._snk_left))
+3553 1097 _move(self._snk_left, self._snk_right, k)
+3555 1098 n -= k
+3557 1099 self._snk_state += 1
+3561 1101 def insert(self, i, x, /):
+3569 1102 """Insert value before index."""
+3573 1103 _size(i)
+3575 1104 n = len(self._snk_left)
+3578 1105 size = n + len(self._snk_right)
+3582 1106 if size == self._snk_limit:
+3585 1107 raise IndexError("deque already at its maximum size")
+3592 1108 if i < 0:
+3595 1109 i = max(i + size, 0)
+3601 1110 elif i > size:
+3603 1111 i = size
+3610 1112 if i <= n:
+3613 1113 self._snk_left.insert(n - i, x)
+3622 1115 self._snk_right.insert(i - n, x)
+3630 1116 self._snk_state += 1
+3634 1118 def count(self, x, /):
+3638 1119 """Return number of occurrences of value."""
+3645 1120 state = self._snk_state
+3646 1121 n = 0
+3653 1122 for i in range(len(self)):
+3672 1123 item = (self[i],)
+3676 1124 if x in item:
+3678 1125 n += 1
+3682 1126 if self._snk_state != state:
+3685 1127 raise RuntimeError("deque mutated during iteration")
+3692 1122 for i in range(len(self)):
+3694 1123 item = (self[i],)
+3698 1124 if x in item:
+3700 1125 n += 1
+3704 1126 if self._snk_state != state:
+3707 1127 raise RuntimeError("deque mutated during iteration")
+3712 1128 return n
+3716 1130 def index(self, x, start=0, stop=None, /):
+3720 1131 """Return first index of value.
+3732 1135 size = len(self)
+3737 1136 if start < 0:
+3740 1137 start = max(start + size, 0)
+3744 1138 end = size if stop is None else stop
+3747 1139 if end < 0:
+3749 1140 end += size
+3751 1141 state = self._snk_state
+3752 1142 for i in range(start, min(end, size)):
+3769 1143 item = (self[i],)
+3772 1144 found = x in item
+3776 1145 if self._snk_state != state:
+3779 1146 raise RuntimeError("deque mutated during iteration")
+3784 1147 if found:
+3786 1148 return i
+3791 1149 raise ValueError("deque.index(x): x not in deque")
+3795 1151 def remove(self, value, /):
+3799 1152 """Remove first occurrence of value."""
+3807 1153 state = self._snk_state
+3816 1154 for i in range(len(self)):
+3835 1155 item = (self[i],)
+3838 1156 found = value in item
+3842 1157 if self._snk_state != state:
+3845 1158 raise IndexError("deque mutated during iteration")
+3851 1159 if found:
+3853 1160 del self[i]
+3854 1161 return
+3860 1154 for i in range(len(self)):
+3862 1155 item = (self[i],)
+3865 1156 found = value in item
+3869 1157 if self._snk_state != state:
+3872 1158 raise IndexError("deque mutated during iteration")
+3878 1159 if found:
+3880 1160 del self[i]
+3881 1161 return
+3886 1162 raise ValueError("deque.remove(x): x not in deque")
+3891 1164 def __iadd__(self, value, /):
+3895 1165 self.extend(value)
+3897 1166 return self
+3902 1168 def __add__(self, value, /):
+3908 1169 if not isinstance(value, deque):
+3915 1170 raise TypeError(f'can only concatenate deque (not "{type(value).__name__}") to deque')
+3921 1171 d = self.copy()
+3925 1172 for x in value._snk_items():
+3930 1173 d.append(x)
+3935 1174 return d
+3939 1176 def __mul__(self, value, /):
+3944 1177 d = self.copy()
+3946 1178 d *= value
+3947 1179 return d
+3951 1181 def __rmul__(self, value, /):
+3956 1182 return self * value
+3962 1184 def __imul__(self, value, /):
+3966 1185 if value <= 0:
+3979 1186 self.clear()
+3981 1187 return self
+3984 1188 items = self._snk_items()
+3988 1189 for _ in range(value - 1):
+4013 1190 for x in items:
+4016 1191 self.append(x)
+4023 1192 return self
+4028 1194 def __eq__(self, other):
+4034 1195 if not isinstance(other, deque):
+4036 1196 return NotImplemented
+4041 1197 return self._snk_items() == other._snk_items()
+4050 1199 def __lt__(self, other):
+4057 1200 return self._snk_items() < other._snk_items() if isinstance(other, deque) else NotImplemented
+4073 1202 def __le__(self, other):
+4079 1203 return self._snk_items() <= other._snk_items() if isinstance(other, deque) else NotImplemented
+4095 1205 def __gt__(self, other):
+4101 1206 return self._snk_items() > other._snk_items() if isinstance(other, deque) else NotImplemented
+4117 1208 def __ge__(self, other):
+4123 1209 return self._snk_items() >= other._snk_items() if isinstance(other, deque) else NotImplemented
+4144 111 def _fill(d, other):
+4152 113 if isinstance(other, DictBase):
+4154 114 d.update(other._snk_held())
+4159 116 d.update(other)
+4164 119 def _new(cls, *args):
+4171 121 return cls(*args)
+4178 212 def _is_set(x):
+4182 213 name = type(x).__name__
+4189 214 return isinstance(x, (set, frozenset, _SetView)) or name == "dict_keys" or name == "dict_items"
+4219 853 def _size(n):
+4225 855 if not -sys.maxsize - 1 <= n <= sys.maxsize:
+4254 856 raise OverflowError("Python int too large to convert to C ssize_t")
+4257 857 return n
+4262 860 def _place(i):
+4266 862 if not isinstance(i, int):
+4268 863 raise TypeError(f"sequence index must be integer, not '{type(i).__name__}'")
+4273 864 return i
+4277 867 def _bad_index(i):
+4281 868 fits = -sys.maxsize - 1 <= i <= sys.maxsize
+4313 869 return IndexError("deque index out of range" if fits else "cannot fit 'int' into an index-sized integer")
+4320 894 def _move(a, b, n):
+4330 895 """Pop n items of a, one after another, onto b."""
+4333 896 for _ in range(n):
+4359 897 b.append(a.pop())
+4370 896 for _ in range(n):
+4372 897 b.append(a.pop())
+4388 0 
+4394 28 _nothing = _Nothing()   # (what no dict of the program's holds)
+4396 822 def update(self, other=(), /, **kwds):
+4402 0 
+g 4692
+g 4695
+g 4698
+g 4701
+g 4704
 g 4707
+g 4710
 g 4713
 g 4716
 g 4719
-g 4779
-g 4784
-g 4787
-g 4790
-g 4793
-g 4796
-g 4799
-g 4802
-g 4805
-g 4808
-g 4811
-g 4814
-g 4817
-g 4820
-g 4823
-g 4826
-g 4829
-g 4832
-g 4835
-g 4838
-g 4841
-g 4844
-g 4847
+g 4722
+g 4725
+g 4728
+g 4731
+g 4734
+g 4738
+g 4743
+g 4747
+g 4750
+g 4753
+g 4758
+g 4777
+g 4780
+g 4783
+g 4786
+g 4789
+g 4818
+g 4821
+g 4824
+g 4827
+g 4830
+g 4833
+g 4836
+g 4839
+g 4842
+g 4845
+g 4848
 g 4851
 g 4854
 g 4857
-g 4862
-g 4865
-g 4868
 g 4871
 g 4874
 g 4877
-g 4880
-g 4883
-g 4886
-g 4889
-g 4892
+g 4899
+g 4902
+g 4905
+g 4936
+g 4941
+g 4946
+g 4949
+g 4952
+g 4955
+g 4958
+g 4961
+g 4965
+g 4970
+g 4975
+g 4978
+g 4981
+g 4984
+g 4987
+g 5006
+g 5020
+g 5023
+g 5037
+g 5040
+g 5077
+g 5081
+g 5084
+g 5087
+g 5091
+g 5094
+g 5097
+g 5100
+g 5103
+g 5106
+g 5109
+g 5112
+g 5115
+g 5118
+g 5121
+g 5126
+g 5131
+g 5134
+g 5137
+g 5140
+g 5143
+g 5146
+g 5150
+g 5153
+g 5157
+g 5163
+g 5166
+g 5169
+g 5229
+g 5234
+g 5237
+g 5240
+g 5243
+g 5246
+g 5249
+g 5252
+g 5255
+g 5258
+g 5261
+g 5264
+g 5267
+g 5270
+g 5273
+g 5276
+g 5279
+g 5282
+g 5285
+g 5288
+g 5291
+g 5294
+g 5297
+g 5301
+g 5304
+g 5307
+g 5312
+g 5315
+g 5318
+g 5321
+g 5324
+g 5327
+g 5330
+g 5333
+g 5336
+g 5339
+g 5342
 file dynamic_refusal_texts.cppm dynamic_refusal_texts.py
 file dynamic_refusal_texts.impl.cpp dynamic_refusal_texts.py
-27 8 def tried(f, *a):
-33 9 try:
-35 10 print(f(*a))
-l 34 42
-44 12 print(type(e).__name__, e)
-l 43 47
-f 28 48 8 tried
-51 15 def isin(x, s):
-56 16 return x in s
-f 52 58 15 isin
-61 19 def dele(o, k):
-65 20 del o[k]
-f 62 66 19 dele
-69 4 import datetime
-91 5 from collections import ChainMap, OrderedDict, deque
-94 23 tried(isin, datetime.date(2020, 1, 1), "abc")
-g 100
-101 23 tried(isin, datetime.date(2020, 1, 1), "abc")
-109 24 tried(isin, 1, "abc")
-g 115
-116 24 tried(isin, 1, "abc")
-120 25 tried(isin, "b", "abc")
+28 8 def tried(f, *a):
+34 9 try:
+36 10 print(f(*a))
+l 35 43
+45 12 print(type(e).__name__, e)
+l 44 48
+f 29 49 8 tried
+52 15 def isin(x, s):
+67 16 return x in s
+f 53 69 15 isin
+72 19 def dele(o, k):
+76 20 del o[k]
+f 73 77 19 dele
+80 4 import datetime
+102 5 from collections import ChainMap, OrderedDict, deque
+105 23 tried(isin, datetime.date(2020, 1, 1), "abc")
+g 111
+112 23 tried(isin, datetime.date(2020, 1, 1), "abc")
+120 24 tried(isin, 1, "abc")
 g 126
-127 25 tried(isin, "b", "abc")
-131 26 tried(isin, 1, b"abc")
+127 24 tried(isin, 1, "abc")
+131 25 tried(isin, "b", "abc")
 g 137
-138 26 tried(isin, 1, b"abc")
-142 27 tried(dele, datetime.date(2020, 1, 1), 1)
+138 25 tried(isin, "b", "abc")
+142 26 tried(isin, 1, b"abc")
 g 148
-149 27 tried(dele, datetime.date(2020, 1, 1), 1)
-156 28 tried(dele, (1, 2), 0)
-g 162
-163 28 tried(dele, (1, 2), 0)
-168 29 tried(dele, "ab", "x")
-g 174
-175 29 tried(dele, "ab", "x")
-179 30 c = ChainMap({}, {"a": 1})
-188 31 tried(c.pop, "a")
-192 32 tried(c.pop, "a", 5)
-197 33 c["k"] = c.maps[1]
-201 34 tried(c.popitem)
-205 35 o = OrderedDict(a=1)
-212 36 o["o"] = o
-217 37 print(o, list(o.keys()))
-229 38 q = deque([1.0, "a"])
-236 39 print(1.0 in q, q.count("a"), q)
-f 70 243 1 <module>
-247 4 import datetime
+149 26 tried(isin, 1, b"abc")
+153 27 tried(dele, datetime.date(2020, 1, 1), 1)
+g 159
+160 27 tried(dele, datetime.date(2020, 1, 1), 1)
+167 28 tried(dele, (1, 2), 0)
+g 173
+174 28 tried(dele, (1, 2), 0)
+179 29 tried(dele, "ab", "x")
+g 185
+186 29 tried(dele, "ab", "x")
+190 30 c = ChainMap({}, {"a": 1})
+199 31 tried(c.pop, "a")
+203 32 tried(c.pop, "a", 5)
+208 33 c["k"] = c.maps[1]
+212 34 tried(c.popitem)
+216 35 o = OrderedDict(a=1)
+223 36 o["o"] = o
+228 37 print(o, list(o.keys()))
+240 38 q = deque([1.0, "a"])
+247 39 print(1.0 in q, q.count("a"), q)
+f 81 254 1 <module>
+258 4 import datetime

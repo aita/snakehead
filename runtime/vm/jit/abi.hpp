@@ -48,6 +48,9 @@ struct Fn {
     bool loose;
 };
 
+// where a bytes' items begin: after its type, its size and its hash (BytesObject; jit.inc compares)
+inline constexpr int bytes_head = 24;
+
 struct TupleHead {
     const void* type;
     std::uint32_t n;   // its items

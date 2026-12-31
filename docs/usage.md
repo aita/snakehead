@@ -29,6 +29,7 @@ Options you are likely to use with `build` and `run`:
 | `--size=small` | optimises for size |
 | `--separate-methods` | a faster build where a release has no link-time optimisation (GCC, clang without lld): methods are not inlined into other modules |
 | `--cpu NAME` | uses a processor's instructions (`native`: this one's; the program may not run elsewhere) |
+| `--pgo` | builds, runs the program once and builds it again by what that run did (`build` alone; [below](#a-build-by-a-profile-of-the-program)) |
 | `--dynamic`, `--pedantic` | [dynamic code](no-hints.md#dynamic-code); [stricter errors](options.md#--pedantic) |
 
 A second `build` compiles only what changed.
@@ -39,6 +40,28 @@ A second `build` compiles only what changed.
 `release` (`--release`) is optimised: use it for what you ship and whenever you measure time. A program
 behaves the same in both. Each builds in its own directory, so switching keeps both caches.
 [The build](build.md#build-profiles) has the compiler flags.
+
+## A build by a profile of the program
+
+```
+snakehead build --pgo prog.py -- ARGS
+```
+
+makes a release build in three steps: the program is built so that it counts which functions, branches and loops
+run how often, it is run once with ARGS, and it is built again with those counts, by which clang chooses what to
+inline and how to lay out the code. The last line printed is the path of the result, `build/<toolchain>-release-pgo/prog.exe`;
+it does what any build does, faster. Over are-we-fast-yet's 14 programs a run takes 9% less time in the mean (Bounce 21% and Json 20% less, NBody the same, Sieve 3% more), each measured on what it was trained with.
+
+- **The run is the program's own work.** Give it input like that of its real use, and enough of it for a second or so.
+  It reads and writes files as any run does, from the current directory; what it prints goes to standard error.
+- **It must end by itself, with exit status 0.** A server needs an argument that ends it: a program stopped by a
+  signal or by `os._exit()` leaves no counts, and one that fails is not built from.
+- **Each `--pgo` build runs the program again** and builds all of it, so it takes about three times a release build. Use it for what you
+  ship, not while you edit.
+- **A profile is of one program.** Counts of another program, the standard modules' and the runtime's too, were of no
+  use or made it slower, so Snakehead has none of its own to give.
+- clang only, with `llvm-profdata` and clang's profiling library beside it: on Debian and Ubuntu the packages `llvm` and
+  `libclang-rt-<version>-dev`.
 
 ## Kinds of build and packing
 
@@ -135,7 +158,9 @@ CPython runs the same files, from `greet.py`.
   - what dynamic code in C++ cannot take of an exported module: a generic function, a coroutine, a type it has no form for. The error names it.
   - `itertools.islice`, `tee` and `compress` in a loaded module (an error of `vm --module`, on the VM too).
 - **A function of the module where the program's typed code takes a `Callable`** is called with its arguments, and its result is converted, a
-  `TypeError` where it is of another type. On the VM typed code cannot give one to a function that calls it itself, such as `sort(key=...)`.
+  `TypeError` where it is of another type. On the VM typed code cannot give one to a function that calls it itself, such as `sort(key=...)` or `map()`.
+- **An iterator given to the program's typed code** on the VM has to yield what the hint says: `Iterator[int]` takes a generator of the program's own, and
+  one written in dynamic code, whose values can be of any type, is a `TypeError` (give a `list[int]`, whose items are converted).
 - A loaded module cannot have the name of the program's first file on the VM. A board's firmware loads none.
 
 ## Tests

@@ -143,7 +143,7 @@ namespace snk::re {
 namespace py = snakehead;
 using py::Any, py::Int, py::bytes, py::dict, py::fn, py::list, py::none, py::str, py::tuple_of;
 
-// L401: def _found(self, string: AnyStr, pos: int, endpos: int, st: State) -> Match[AnyStr]:
+// L408: def _found(self, string: AnyStr, pos: int, endpos: int, st: State) -> Match[AnyStr]:
 template <> Match<str>* Pattern<str>::_found(str string, Int pos, Int endpos,
         re::_engine::State* st)
 {
@@ -151,14 +151,14 @@ template <> Match<str>* Pattern<str>::_found(str string, Int pos, Int endpos,
 
     std::int64_t n = py::len(string).value();
             SNK_ROOTS_IN(py::ctx(), this, string, pos, endpos, st);
-    // L403: return Match(self, string, max(0, min(pos, n)), max(0, min(endpos, n)), st)
+    // L410: return Match(self, string, max(0, min(pos, n)), max(0, min(endpos, n)), st)
     Match<str>* match_1 = py::init_rooted(py::make<Match<str>>(), this, string,
             py::max_of<Int>(0, py::min_of<Int>(pos, n)),
-            py::max_of<Int>(0, py::min_of<Int>(endpos, n)), st);  SNK_CHECK(403);
+            py::max_of<Int>(0, py::min_of<Int>(endpos, n)), st);  SNK_CHECK(410);
     return match_1;
 }
 
-// L401: def _found(self, string: AnyStr, pos: int, endpos: int, st: State) -> Match[AnyStr]:
+// L408: def _found(self, string: AnyStr, pos: int, endpos: int, st: State) -> Match[AnyStr]:
 template <> Match<bytes>* Pattern<bytes>::_found(bytes string, Int pos, Int endpos,
         re::_engine::State* st)
 {
@@ -166,36 +166,36 @@ template <> Match<bytes>* Pattern<bytes>::_found(bytes string, Int pos, Int endp
 
     std::int64_t n = py::len(string).value();
             SNK_ROOTS_IN(py::ctx(), this, string, pos, endpos, st);
-    // L403: return Match(self, string, max(0, min(pos, n)), max(0, min(endpos, n)), st)
+    // L410: return Match(self, string, max(0, min(pos, n)), max(0, min(endpos, n)), st)
     Match<bytes>* match_1 = py::init_rooted(py::make<Match<bytes>>(), this, string,
             py::max_of<Int>(0, py::min_of<Int>(pos, n)),
-            py::max_of<Int>(0, py::min_of<Int>(endpos, n)), st);  SNK_CHECK(403);
+            py::max_of<Int>(0, py::min_of<Int>(endpos, n)), st);  SNK_CHECK(410);
     return match_1;
 }
 
-// L440: def findall(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) ->
+// L447: def findall(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) ->
 //         list[Any]:
 // Return a list of all non-overlapping matches of pattern in string.
 template <> list<Any> Pattern<str>::findall(str string, Int pos, Int endpos)
 {
     SNK_LIB_FRAME(list<Any>);
 
-    list<Any> out_;
+    list<Any> out_ = list<Any>::to_fill();
             SNK_ROOTS_IN(py::ctx(), this, string, pos, endpos, out_, (list<str>) _findall_texts_1,
                     (str) text, (list<tuple_of<str>>) _findall_groups_1, (tuple_of<str>) groups);
     if (this->groups <= 1) {
-        // L446: for text in self._findall_texts(string, pos, endpos):
+        // L453: for text in self._findall_texts(string, pos, endpos):
         //           out.append(text)
         list<str> _findall_texts_1 = _findall_texts(string, pos, endpos);
-                SNK_KEEP(_findall_texts_1); SNK_CHECK(446);
+                SNK_KEEP(_findall_texts_1); SNK_CHECK(453);
         for (str text : _findall_texts_1) {  SNK_KEEP(text);
             out_.append(py::box(text));
         }
     } else {
-        // L449: for groups in self._findall_groups(string, pos, endpos):
+        // L456: for groups in self._findall_groups(string, pos, endpos):
         //           out.append(groups)
         list<tuple_of<str>> _findall_groups_1 = _findall_groups(string, pos, endpos);
-                SNK_KEEP(_findall_groups_1); SNK_CHECK(449);
+                SNK_KEEP(_findall_groups_1); SNK_CHECK(456);
         for (tuple_of<str> groups : _findall_groups_1) {  SNK_KEEP(groups);
             out_.append(py::box(groups));
         }
@@ -203,30 +203,30 @@ template <> list<Any> Pattern<str>::findall(str string, Int pos, Int endpos)
     return out_;
 }
 
-// L440: def findall(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) ->
+// L447: def findall(self, string: AnyStr, pos: int = 0, endpos: int = 4611686018427387903) ->
 //         list[Any]:
 // Return a list of all non-overlapping matches of pattern in string.
 template <> list<Any> Pattern<bytes>::findall(bytes string, Int pos, Int endpos)
 {
     SNK_LIB_FRAME(list<Any>);
 
-    list<Any> out_;
+    list<Any> out_ = list<Any>::to_fill();
             SNK_ROOTS_IN(py::ctx(), this, string, pos, endpos, out_, (list<bytes>) _findall_texts_1,
                     (bytes) text, (list<tuple_of<bytes>>) _findall_groups_1,
                     (tuple_of<bytes>) groups);
     if (this->groups <= 1) {
-        // L446: for text in self._findall_texts(string, pos, endpos):
+        // L453: for text in self._findall_texts(string, pos, endpos):
         //           out.append(text)
         list<bytes> _findall_texts_1 = _findall_texts(string, pos, endpos);
-                SNK_KEEP(_findall_texts_1); SNK_CHECK(446);
+                SNK_KEEP(_findall_texts_1); SNK_CHECK(453);
         for (bytes text : _findall_texts_1) {  SNK_KEEP(text);
             out_.append(py::box(text));
         }
     } else {
-        // L449: for groups in self._findall_groups(string, pos, endpos):
+        // L456: for groups in self._findall_groups(string, pos, endpos):
         //           out.append(groups)
         list<tuple_of<bytes>> _findall_groups_1 = _findall_groups(string, pos, endpos);
-                SNK_KEEP(_findall_groups_1); SNK_CHECK(449);
+                SNK_KEEP(_findall_groups_1); SNK_CHECK(456);
         for (tuple_of<bytes> groups : _findall_groups_1) {  SNK_KEEP(groups);
             out_.append(py::box(groups));
         }
@@ -234,7 +234,7 @@ template <> list<Any> Pattern<bytes>::findall(bytes string, Int pos, Int endpos)
     return out_;
 }
 
-// L527: def subn(self, repl: AnyStr | Callable[[Match[AnyStr]], AnyStr], string: AnyStr, count: int
+// L534: def subn(self, repl: AnyStr | Callable[[Match[AnyStr]], AnyStr], string: AnyStr, count: int
 //         = 0) -> tuple[AnyStr, int]:
 // Return the tuple (new_string, number_of_subs_made) found by replacing the leftmost
 //         non-overlapping occurrences of pattern with the replacement repl.
@@ -248,13 +248,13 @@ template <> std::pair<str, Int> Pattern<str>::subn(std::variant<fn<str(Match<str
                     (list<str>) out_, (Int) n, (Match<str>*) _found_1, (Int) k_from_1, (Int) k_to_1,
                     (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (Int) i);
     if (repl.index() == 1) {
-        template_ = _template(*std::get_if<1>(&repl));  SNK_KEEP(template_); SNK_CHECK(531);
+        template_ = _template(*std::get_if<1>(&repl));  SNK_KEEP(template_); SNK_CHECK(538);
     }
-    re::_engine::State* st = _state(string, 0, snk_u_ZuFAR);  SNK_KEEP(st); SNK_CHECK(532);
+    re::_engine::State* st = _state(string, 0, snk_u_ZuFAR);  SNK_KEEP(st); SNK_CHECK(539);
     list<str> out_;  SNK_KEEP(out_);
     std::int64_t last = st->begin;
     Int n = 0;  SNK_KEEP(n);
-    // L536: while (count == 0 or n < count) and st.search():
+    // L543: while (count == 0 or n < count) and st.search():
     //           if last < st.start:
     //               # get segment before this match
     //               out.append(_cut(string, last - st.begin, st.start - st.begin))
@@ -277,7 +277,7 @@ template <> std::pair<str, Int> Pattern<str>::subn(std::variant<fn<str(Match<str
     while (true) {
         bool and_1 = count == 0 || n < count;
         if (and_1) {
-            bool search_1 = st->search();  SNK_CHECK(536);
+            bool search_1 = st->search();  SNK_CHECK(543);
             and_1 = search_1;
         }
         if (!and_1)
@@ -288,19 +288,19 @@ template <> std::pair<str, Int> Pattern<str>::subn(std::variant<fn<str(Match<str
         }
         if (template_ == none) {
             if (!(repl.index() == 1)) {
-                // L543: out.append(repl(self._found(string, 0, _FAR, st)))
+                // L550: out.append(repl(self._found(string, 0, _FAR, st)))
                 Match<str>* _found_1 = _found(string, 0, snk_u_ZuFAR, st);
-                        SNK_KEEP(_found_1); SNK_CHECK(543);
+                        SNK_KEEP(_found_1); SNK_CHECK(550);
                 str result_1 = (*std::get_if<0>(&repl))(_found_1);
-                        SNK_DROP(_found_1); SNK_CHECK(543);
+                        SNK_DROP(_found_1); SNK_CHECK(550);
                 out_.append(result_1);
             }
         } else {
-            // L545: out.append(template.literals[0])
+            // L552: out.append(template.literals[0])
             str item_1{};
-            SNK_REQUIRE(template_->literals.item(0, item_1), 545);
+            SNK_REQUIRE(template_->literals.item(0, item_1), 552);
             out_.append(item_1);
-            // L546: for k in range(len(template.groups)):
+            // L553: for k in range(len(template.groups)):
             //           i = template.groups[k]
             //           if i == 0:
             //               out.append(_cut(string, st.start - st.begin, st.ptr - st.begin))
@@ -319,42 +319,42 @@ template <> std::pair<str, Int> Pattern<str>::subn(std::variant<fn<str(Match<str
                         SNK_KEEP(k_range_1);
                 Int k_big_1;  SNK_KEEP(k_big_1);
                 for (; k_range_1.next(k_big_1); ) {  SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1);
-                    // L547: i = template.groups[k]
+                    // L554: i = template.groups[k]
                     Int item_2{};
-                    SNK_REQUIRE(template_->groups.item(k_big_1, item_2), 547);
+                    SNK_REQUIRE(template_->groups.item(k_big_1, item_2), 554);
                     Int i = item_2;  SNK_KEEP(i);
                     if (i == 0) {
                         out_.append(re::_cut<str>(string,
                                 py::fixed_sub<std::int64_t>(st->start, st->begin),
                                 py::fixed_sub<std::int64_t>(st->ptr, st->begin)));
                     } else {
-                        // L551: out.append(_marked(string, st, i - 1))
-                        str _marked_1 = re::_marked<str>(string, st, i - 1);  SNK_CHECK(551);
+                        // L558: out.append(_marked(string, st, i - 1))
+                        str _marked_1 = re::_marked<str>(string, st, i - 1);  SNK_CHECK(558);
                         out_.append(_marked_1);
                     }
-                    // L552: out.append(template.literals[k + 1])
+                    // L559: out.append(template.literals[k + 1])
                     str item_3{};
-                    SNK_REQUIRE(template_->literals.item(k_big_1.value() + 1, item_3), 552);
+                    SNK_REQUIRE(template_->literals.item(k_big_1.value() + 1, item_3), 559);
                     out_.append(item_3);
                 }
             } else {
                 for (std::int64_t k = k_a_1; k < k_b_1; k++) {
-                    // L547: i = template.groups[k]
+                    // L554: i = template.groups[k]
                     Int item_4{};
-                    SNK_REQUIRE(template_->groups.item(k, item_4), 547);
+                    SNK_REQUIRE(template_->groups.item(k, item_4), 554);
                     Int i = item_4;  SNK_KEEP(i);
                     if (i == 0) {
                         out_.append(re::_cut<str>(string,
                                 py::fixed_sub<std::int64_t>(st->start, st->begin),
                                 py::fixed_sub<std::int64_t>(st->ptr, st->begin)));
                     } else {
-                        // L551: out.append(_marked(string, st, i - 1))
-                        str _marked_2 = re::_marked<str>(string, st, i - 1);  SNK_CHECK(551);
+                        // L558: out.append(_marked(string, st, i - 1))
+                        str _marked_2 = re::_marked<str>(string, st, i - 1);  SNK_CHECK(558);
                         out_.append(_marked_2);
                     }
-                    // L552: out.append(template.literals[k + 1])
+                    // L559: out.append(template.literals[k + 1])
                     str item_5{};
-                    SNK_REQUIRE(template_->literals.item(k + 1, item_5), 552);
+                    SNK_REQUIRE(template_->literals.item(k + 1, item_5), 559);
                     out_.append(item_5);
                 }
             }
@@ -372,7 +372,7 @@ template <> std::pair<str, Int> Pattern<str>::subn(std::variant<fn<str(Match<str
     return {re::_joined<str>(string, out_), n};
 }
 
-// L527: def subn(self, repl: AnyStr | Callable[[Match[AnyStr]], AnyStr], string: AnyStr, count: int
+// L534: def subn(self, repl: AnyStr | Callable[[Match[AnyStr]], AnyStr], string: AnyStr, count: int
 //         = 0) -> tuple[AnyStr, int]:
 // Return the tuple (new_string, number_of_subs_made) found by replacing the leftmost
 //         non-overlapping occurrences of pattern with the replacement repl.
@@ -386,13 +386,13 @@ template <> std::pair<bytes, Int> Pattern<bytes>::subn(
                     (list<bytes>) out_, (Int) n, (Match<bytes>*) _found_1, (Int) k_from_1,
                     (Int) k_to_1, (py::RangeLoop<true>) k_range_1, (Int) k_big_1, (Int) i);
     if (repl.index() == 1) {
-        template_ = _template(*std::get_if<1>(&repl));  SNK_KEEP(template_); SNK_CHECK(531);
+        template_ = _template(*std::get_if<1>(&repl));  SNK_KEEP(template_); SNK_CHECK(538);
     }
-    re::_engine::State* st = _state(string, 0, snk_u_ZuFAR);  SNK_KEEP(st); SNK_CHECK(532);
+    re::_engine::State* st = _state(string, 0, snk_u_ZuFAR);  SNK_KEEP(st); SNK_CHECK(539);
     list<bytes> out_;  SNK_KEEP(out_);
     std::int64_t last = st->begin;
     Int n = 0;  SNK_KEEP(n);
-    // L536: while (count == 0 or n < count) and st.search():
+    // L543: while (count == 0 or n < count) and st.search():
     //           if last < st.start:
     //               # get segment before this match
     //               out.append(_cut(string, last - st.begin, st.start - st.begin))
@@ -415,7 +415,7 @@ template <> std::pair<bytes, Int> Pattern<bytes>::subn(
     while (true) {
         bool and_1 = count == 0 || n < count;
         if (and_1) {
-            bool search_1 = st->search();  SNK_CHECK(536);
+            bool search_1 = st->search();  SNK_CHECK(543);
             and_1 = search_1;
         }
         if (!and_1)
@@ -426,17 +426,17 @@ template <> std::pair<bytes, Int> Pattern<bytes>::subn(
         }
         if (template_ == none) {
             if (!(repl.index() == 1)) {
-                // L543: out.append(repl(self._found(string, 0, _FAR, st)))
+                // L550: out.append(repl(self._found(string, 0, _FAR, st)))
                 Match<bytes>* _found_1 = _found(string, 0, snk_u_ZuFAR, st);
-                        SNK_KEEP(_found_1); SNK_CHECK(543);
+                        SNK_KEEP(_found_1); SNK_CHECK(550);
                 out_.append((*std::get_if<0>(&repl))(_found_1));  SNK_DROP(_found_1);
             }
         } else {
-            // L545: out.append(template.literals[0])
+            // L552: out.append(template.literals[0])
             bytes item_1{};
-            SNK_REQUIRE(template_->literals.item(0, item_1), 545);
+            SNK_REQUIRE(template_->literals.item(0, item_1), 552);
             out_.append(item_1);
-            // L546: for k in range(len(template.groups)):
+            // L553: for k in range(len(template.groups)):
             //           i = template.groups[k]
             //           if i == 0:
             //               out.append(_cut(string, st.start - st.begin, st.ptr - st.begin))
@@ -455,42 +455,42 @@ template <> std::pair<bytes, Int> Pattern<bytes>::subn(
                         SNK_KEEP(k_range_1);
                 Int k_big_1;  SNK_KEEP(k_big_1);
                 for (; k_range_1.next(k_big_1); ) {  SNK_KEEP(k_big_1); SNK_KEEP_MOVED(k_range_1);
-                    // L547: i = template.groups[k]
+                    // L554: i = template.groups[k]
                     Int item_2{};
-                    SNK_REQUIRE(template_->groups.item(k_big_1, item_2), 547);
+                    SNK_REQUIRE(template_->groups.item(k_big_1, item_2), 554);
                     Int i = item_2;  SNK_KEEP(i);
                     if (i == 0) {
                         out_.append(re::_cut<bytes>(string,
                                 py::fixed_sub<std::int64_t>(st->start, st->begin),
                                 py::fixed_sub<std::int64_t>(st->ptr, st->begin)));
                     } else {
-                        // L551: out.append(_marked(string, st, i - 1))
-                        bytes _marked_1 = re::_marked<bytes>(string, st, i - 1);  SNK_CHECK(551);
+                        // L558: out.append(_marked(string, st, i - 1))
+                        bytes _marked_1 = re::_marked<bytes>(string, st, i - 1);  SNK_CHECK(558);
                         out_.append(_marked_1);
                     }
-                    // L552: out.append(template.literals[k + 1])
+                    // L559: out.append(template.literals[k + 1])
                     bytes item_3{};
-                    SNK_REQUIRE(template_->literals.item(k_big_1.value() + 1, item_3), 552);
+                    SNK_REQUIRE(template_->literals.item(k_big_1.value() + 1, item_3), 559);
                     out_.append(item_3);
                 }
             } else {
                 for (std::int64_t k = k_a_1; k < k_b_1; k++) {
-                    // L547: i = template.groups[k]
+                    // L554: i = template.groups[k]
                     Int item_4{};
-                    SNK_REQUIRE(template_->groups.item(k, item_4), 547);
+                    SNK_REQUIRE(template_->groups.item(k, item_4), 554);
                     Int i = item_4;  SNK_KEEP(i);
                     if (i == 0) {
                         out_.append(re::_cut<bytes>(string,
                                 py::fixed_sub<std::int64_t>(st->start, st->begin),
                                 py::fixed_sub<std::int64_t>(st->ptr, st->begin)));
                     } else {
-                        // L551: out.append(_marked(string, st, i - 1))
-                        bytes _marked_2 = re::_marked<bytes>(string, st, i - 1);  SNK_CHECK(551);
+                        // L558: out.append(_marked(string, st, i - 1))
+                        bytes _marked_2 = re::_marked<bytes>(string, st, i - 1);  SNK_CHECK(558);
                         out_.append(_marked_2);
                     }
-                    // L552: out.append(template.literals[k + 1])
+                    // L559: out.append(template.literals[k + 1])
                     bytes item_5{};
-                    SNK_REQUIRE(template_->literals.item(k + 1, item_5), 552);
+                    SNK_REQUIRE(template_->literals.item(k + 1, item_5), 559);
                     out_.append(item_5);
                 }
             }
@@ -508,7 +508,7 @@ template <> std::pair<bytes, Int> Pattern<bytes>::subn(
     return {re::_joined<bytes>(string, out_), n};
 }
 
-// L573: def __eq__(self, other: object) -> bool:
+// L580: def __eq__(self, other: object) -> bool:
 template <> bool Pattern<str>::eq_(Pattern<str>* other)
 {
     if (!(other != none)) {
@@ -518,7 +518,7 @@ template <> bool Pattern<str>::eq_(Pattern<str>* other)
             this->pattern == other->pattern;
 }
 
-// L573: def __eq__(self, other: object) -> bool:
+// L580: def __eq__(self, other: object) -> bool:
 template <> bool Pattern<bytes>::eq_(Pattern<bytes>* other)
 {
     if (!(other != none)) {
@@ -528,13 +528,13 @@ template <> bool Pattern<bytes>::eq_(Pattern<bytes>* other)
             this->pattern == other->pattern;
 }
 
-// L578: def __hash__(self) -> int:
+// L585: def __hash__(self) -> int:
 template <> Int Pattern<str>::hash_()
 {
     return py::hash_str(this->pattern) ^ this->flags;
 }
 
-// L578: def __hash__(self) -> int:
+// L585: def __hash__(self) -> int:
 template <> Int Pattern<bytes>::hash_()
 {
     return py::hash_bytes(this->pattern) ^ this->flags;

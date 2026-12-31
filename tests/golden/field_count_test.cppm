@@ -30,7 +30,7 @@ struct Timer : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Int left{};
-    list<str> log{};
+    list<str> log = py::unfilled<list<str>>();
 
     // L10: def __init__(self, left: int) -> None:
     SNK_SMALL void init_(Int left);

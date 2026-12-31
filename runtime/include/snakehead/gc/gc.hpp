@@ -300,7 +300,7 @@ struct Type {
 
 /* The heap's layout. */
 inline constexpr std::size_t alignment = 16;   /* of every object; also the step between cell sizes */
-inline constexpr std::size_t small_max = 1024;  /* larger objects are recorded apart (large objects) */
+inline constexpr std::size_t small_max = 2048;  /* larger objects are recorded apart (large objects) */
 /* A large object up to this size is a cell of a page of its size class: eight
  * classes per doubling up to 4 KiB, then the sizes that split a page's cells
  * into 15 down to 4 with nothing left over. A larger one has a run of pages of
@@ -947,6 +947,22 @@ inline constinit thread_local std::uint64_t allocations = 0;
 }
 #endif
 
+namespace detail {
+/* What PageHeader::inverse is for the cells of each size class: 2**32 / the size, rounded up */
+struct CellInverses {
+    std::uint32_t of[size_classes];
+    constexpr CellInverses() noexcept : of{}
+    {
+        for (std::size_t k = 0; k < size_classes; ++k) {
+            const std::uint64_t cell = (k + 1) * alignment;
+            of[k] = static_cast<std::uint32_t>(((std::uint64_t{1} << 32) + cell - 1) / cell);
+        }
+    }
+    constexpr std::uint32_t operator[](std::size_t k) const noexcept { return of[k]; }
+};
+inline constexpr CellInverses cell_inverses;
+}
+
 /* A zeroed cell of `bytes` bytes (at least 1) into *out, aligned to
  * `alignment`; out_of_memory when the heap cannot grow, in_finalizer while a
  * finalizer runs (checked when SNAKEHEAD_GC_DEBUG is defined). Inline: for a constant
@@ -983,12 +999,9 @@ inline constinit thread_local std::uint64_t allocations = 0;
         return detail::allocate_slow(heap, bytes, out);
     }
     detail::PageHeader *pg = detail::page_of(p);
-    const auto offset = static_cast<std::size_t>(static_cast<char *>(p) - reinterpret_cast<char *>(pg) - detail::page_header);
-#if defined(__GNUC__) || defined(__clang__)   /* (a size that is not known here: no division) */
-    const std::size_t i = __builtin_constant_p(cell) ? offset / cell : detail::cell_index(pg, offset);
-#else
-    const std::size_t i = offset / cell;
-#endif
+    /* (a division by the cell's size, as cell_index() has it) */
+    const auto at = static_cast<std::uint64_t>(static_cast<char *>(p) - reinterpret_cast<char *>(pg) - detail::page_header);
+    const std::size_t i = static_cast<std::size_t>((at * detail::cell_inverses[k]) >> 32);
     pg->alloc[i >> 6] |= std::uint64_t{1} << (i & 63);
     if (s.sweeping) [[unlikely]]
         detail::taken_while_sweeping(heap, pg, i);
@@ -1514,7 +1527,9 @@ struct BoxReport {
 /* Whether the heap is over the limit: what is live after the last collection
  * plus what was allocated since plus the spares (Stats::spare_bytes), over
  * heap_limit times what is live (at least 1 MiB). A mark starts at three times
- * what is live, unless SNAKEHEAD_GC_PACE says otherwise. */
+ * what is live, unless SNAKEHEAD_GC_PACE says otherwise; in the program's own heap
+ * later while little is live (up to 64 MiB allocated), past the limit: a host that
+ * takes steps while this is true has it marked at the limit. */
 bool over_heap_limit() noexcept;
 
 /* The same measure as a ratio: what the heap holds over heap_limit times what is

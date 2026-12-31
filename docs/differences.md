@@ -20,6 +20,10 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - An int where a float is expected is converted to a float (SPEC.md 8.1 item 14), with a
   `cpython-diff` warning at the site (Warnings): `x: float = 2; print(x)` prints `2.0` where
   CPython prints `2`; an int above 2**53 loses its low digits, which CPython keeps.
+  So is one given to a `deque`, `defaultdict`, `Queue` or another object of the library that holds floats
+  (`deque([1.0])`, then `append(2)`). In dynamic code such an object keeps the int, unless a hint says that it holds floats.
+  Of ints, `mean()`, `median()`, `variance()` and `pvariance()` of `statistics` give a float in typed code (`mean([1, 2, 3])` is
+  `2.0`), without a warning; in dynamic code the int that CPython gives.
 - A bool read as an int out of an `Any` (`isinstance(x, int)` holds for it) is a `TypeError`: test
   `isinstance(x, bool)` first (SPEC.md 8.1 item 38).
 - A bool that dynamic code passes where a type with `int` is expected (`int`, `int | float`,
@@ -156,6 +160,8 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - The text of `OSError(2, "text", "a", None, "b")` begins with `[Errno 2]` on Windows too; CPython's begins there with
   `[WinError None]`.
 - On WebAssembly a file's times have node's precision, a millisecond.
+- `x ** y` and `math.pow()` of floats are the C library's `pow()`, as CPython's are: on WebAssembly, whose C library is another, and
+  on Windows, where a program has it linked in and CPython asks the system's, the last digit differs at times.
 - `f.name` is the path a file was opened by, a str; of a file opened by a descriptor it raises TypeError
   (CPython gives the descriptor: `f.fileno()`).
 - `io.UnsupportedOperation` is an OSError and not a ValueError too: a class has one base.
@@ -333,15 +339,17 @@ Snakehead warns at the place in your code where it can see a difference (`[cpyth
 - A list whose hint gives its items' type (`list[int]`) and that dynamic code (`# snakehead: dynamic`)
   holds is the same list there, and takes no value of another type: `xs.append("a")` is a `TypeError`
   that says so, where CPython, which does not check hints, stores it. A bool stored in a `list[int]`
-  is the int, and an int in a `list[float]` the float. A list of tuples takes a tuple whose
-  items fit; on the register VM it takes no new item from dynamic code yet, a `TypeError` too.
+  is the int, and an int in a `list[float]` the float. A tuple stored in a
+  `list[tuple[int, str]]` is checked and converted the same way, item by item.
   This holds for a list in a list or in a tuple too, and for one that a typed function, method, property or
   generator gives; one given to a callback refuses the change with a
   `TypeError`.
 - A dict or a set whose hint gives its types (`dict[str, int]`, `set[str]`) and that dynamic code holds is the same one there, and takes no key or value of
   another type, a `TypeError` that says so; `None` only where the hint has `| None`. A bool in a `dict[str, int]` is the int, an int in a `dict[str, float]` the float. One made by dynamic code and given where a
   hint says such a type is that one from then on, for dynamic code too; where the hint would make floats of its ints, or other typed code holds it as another type,
-  it is a `TypeError`. `pop()` of such a set by dynamic code is one too. In the VM a typed dict in dynamic code is still a `TypeError` ([design/typed-tables.md](design/typed-tables.md)).
+  it is a `TypeError`. In the VM a dict whose values are ints, floats, bools or
+  tuples (`dict[str, int]`) is no dynamic code's at the prompt and in a program that loads images of modules, a `TypeError` ([design/typed-tables.md](design/typed-tables.md)); one of objects, strs, lists or such dicts takes no value of another type there too,
+  but in a `dict[str, int | None]` and the like such a value is the `TypeError` of the typed code that reads it.
   In the VM a list in a tuple that a typed field holds as a union (`self.g: tuple[list[int], int] | int`) refuses it too:
   `b.g[0].append(9)` in dynamic code is a `TypeError` (`'append' of a 'list' is not supported in dynamic code yet`), where
   CPython appends. Reading it shows what the list has now. On the C++ path reading such a field is already the `TypeError`.

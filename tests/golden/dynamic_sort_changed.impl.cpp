@@ -11,21 +11,17 @@ module;
 module dynamic_sort_changed;
 
 import snakehead;
-import _dyn_builtins;
 
 namespace snk::dynamic_sort_changed {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::KeyError, py::ValueError, py::dict, py::fn, py::list, py::str;
+using py::Int, py::KeyError, py::ValueError, py::dict, py::fn, py::list, py::str;
 
 constexpr const char* snk_file_ = "dynamic_sort_changed.py";
 
 Int key_closure_0::operator()(Int x)
 {
-    SNK_DEF("key", 4, Int);  SNK_ROOTS(x);
-
     if (py::len(xs) < 9) {
-        py::dyn::own_list(xs);  SNK_CHECK_GC(6);
         xs.append(100);
     }
     return -x;
@@ -44,7 +40,6 @@ Int key_closure_1::operator()(Int x)
 {
     SNK_DEF("key", 12, Int);
 
-    py::dyn::own_list(xs);  SNK_CHECK(13);
     xs.clear();
     return -x;
 }
@@ -70,6 +65,15 @@ Int bad(Int x)
     return x;
 }
 
+Int lambda_closure_2::operator()(str key)
+{
+    SNK_DEF("<lambda>", 38, Int);
+
+    // L38: ord
+    Int tmp_1 = py::ord(key);  SNK_CHECK(38);
+    return tmp_1;
+}
+
 // L24: def main():
 void main()
 {
@@ -77,8 +81,8 @@ void main()
 
     list<Int> xs = py::unset<list<Int>>();
             SNK_ROOTS(xs, (py::shadow::ErasedWide) held, (fn<fn<Int(Int)>(list<Int>)>) make,
-                    (str) tmp_2, (list<Int>) held38, (list<Int>) held38_2, (Any) snk_u, (Any) tmp_3,
-                    (Any) held38_3);
+                    (str) tmp_2, (list<Int>) snk_u_1, (list<Int>) snk_u_2, (list<str>) snk_u,
+                    (list<str>) tmp_3);
     {
         auto&& held = list<fn<fn<Int(Int)>(list<Int>)>>{dynamic_sort_changed::grow,
                 dynamic_sort_changed::clear};  SNK_KEEP(held);
@@ -106,23 +110,15 @@ void main()
     } SNK_END_TRY
     xs.sort(true);  SNK_GC();
     // L38: print(xs, sorted(xs), sorted({2: 1, 1: 2}), sorted("bca", key=ord, reverse=True))
-    list<Int> held38 = py::sorted(xs, false);  SNK_KEEP(held38); SNK_GC();
-    list<Int> held38_2 = py::sorted(dict<Int, Int>{{2, 1}, {1, 2}}.keys_view().list(), false);
-            SNK_KEEP(held38_2); SNK_GC();
-    Any snk_u = py::box(str("bca"));  SNK_KEEP(snk_u); SNK_GC();
-    Any tmp_3 =
-            py::dyn::module_function<py::dyn::FunctionTag<&::snk::_dyn_builtins::ord_>,
-            fn<Any(Any)>>(::snk::_dyn_builtins::ord_,
-            []() -> const py::dyn::FuncInfo* {
-             static constexpr py::dyn::Param ps[] = {{"c", 1, false}};
-            static constexpr py::dyn::FuncInfo info{"<built-in>ord", ps, 1}; return &info; }(),
-            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(38);
-    Any held38_3 = py::dyn::run(py::dyn::Op(49), "sorted/key,reverse",
-            {snk_u, tmp_3, py::box(true)});
-            SNK_KEEP(held38_3); SNK_DROP(snk_u, tmp_3); SNK_CHECK_GC(38);
-    py::print_in_turn(xs, held38, held38_2, held38_3);
-            SNK_DROP(held38, held38_2, held38_3, xs); SNK_CHECK_GC(38);
+    list<Int> snk_u_1 = py::sorted(xs, false);  SNK_KEEP(snk_u_1); SNK_GC();
+    list<Int> snk_u_2 = py::sorted(dict<Int, Int>{{2, 1}, {1, 2}}.keys_view().list(), false);
+            SNK_KEEP(snk_u_2); SNK_GC();
+    list<str> snk_u = str("bca").chars();  SNK_KEEP(snk_u); SNK_GC();
+    fn<Int(str)> snk_u_3 = lambda_closure_2{};
+    list<str> tmp_3 = py::sorted_by(snk_u, snk_u_3, true);
+            SNK_KEEP(tmp_3); SNK_DROP(snk_u); SNK_CHECK_GC(38);
+    py::print(xs, snk_u_1, snk_u_2, tmp_3);
+            SNK_DROP(snk_u_1, snk_u_2, tmp_3, xs); SNK_CHECK_GC(38);
 }
 
 // dynamic_sort_changed.py's top, which the initialisation runs.
@@ -148,12 +144,12 @@ void snk_h_init()
     }
 }
 
-// L0: def grow(xs):
+// L41: main()
 void snk_h_start()
 {
     SNK_LIB_FRAME(void);
 
-    dynamic_sort_changed::snk_h_init();  SNK_CHECK(0);
+    dynamic_sort_changed::snk_h_init();  SNK_CHECK(41);
 }
 
 // ---- The classes' tables: for the collector and for reflection ----
@@ -167,5 +163,7 @@ void key_closure_1::trace_fields(py::Tracer& t) const
 {
     py::trace(t, this->xs);
 }
+
+void lambda_closure_2::trace_fields(py::Tracer&) const {}
 
 }  // namespace snk::dynamic_sort_changed

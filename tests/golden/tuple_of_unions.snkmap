@@ -47,7 +47,7 @@ f 71 81 34 show
 197 64 ob.append((3, Base()))
 198 65 ob.append((4, None))
 200 66 print([(n, None if b is None else b.name()) for n, b in ob])
-215 67 for a, c in ys:
-217 68 if c is None:
-218 69 print(a, "none")
-f 99 221 43 main
+216 67 for a, c in ys:
+218 68 if c is None:
+219 69 print(a, "none")
+f 99 222 43 main

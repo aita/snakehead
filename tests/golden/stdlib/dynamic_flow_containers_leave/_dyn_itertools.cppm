@@ -81,7 +81,7 @@ struct accumulate final : Generator<Any, Any, Any> {
     void trace_fields(py::Tracer& t) const;
 };
 
-// L153: def starmap(function, iterable, /):
+// L160: def starmap(function, iterable, /):
 // A generator: a state machine on the heap; `state` says where next() resumes.
 struct starmap final : Generator<Any, Any, Any> {
     static const py::GcType gc_type;
@@ -92,7 +92,7 @@ struct starmap final : Generator<Any, Any, Any> {
     Any function;
     Any iterable;
     Any args;
-    Any _dyn_args_155_4;
+    Any _dyn_args_162_4;
     Iterator<Any>* tmp_1 = nullptr;
     Any tmp_2;
     Any tmp_3;
@@ -103,7 +103,7 @@ struct starmap final : Generator<Any, Any, Any> {
 
     starmap(Any function, Any iterable);
 
-    // L155: for: the body, to its next yield (false when it ends)
+    // L162: for: the body, to its next yield (false when it ends)
     bool body_1(Any& out);
 
     // The machine: runs to the next yield (true) or to the end (false).

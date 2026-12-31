@@ -35,86 +35,60 @@ export namespace snk::_dyn_vars {
 
 Any attributes_to_sort(Any of);
 
-// L10: class ObjectDict(DictBase):
+// L40: class ObjectDict(DictBase):
 struct ObjectDict : ::snk::_dyn_collections::DictBase {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
     Any _snk_of{};
 
-    // L11: def __init__(self, of):
     SNK_SMALL void init_(Any of);
 
-    // L15: def _snk_held(self):
     Any _snk_held() override;
 
-    // L21: def _snk_named(self):
-    // The same for what does not show their order.
     SNK_SMALL Any _snk_named();
 
-    // L25: def __len__(self):
     SNK_SMALL Int snk_u_ZuZulen_Zu() override;
 
-    // L28: def __iter__(self):
     SNK_SMALL Any snk_u_ZuZuiter_Zu() override;
 
-    // L31: def __reversed__(self):
     SNK_SMALL Any snk_u_ZuZureversed_Zu() override;
 
-    // L34: def __contains__(self, key):
     SNK_SMALL bool snk_u_ZuZucontains_Zu(Any key) override;
 
-    // L37: def __eq__(self, other):
     bool eq_(Any other) override;
 
-    // L44: def keys(self):
     SNK_SMALL Any keys() override;
 
-    // L47: def values(self):
     SNK_SMALL Any values() override;
 
-    // L50: def items(self):
     SNK_SMALL Any items() override;
 
-    // L53: def get(self, key, default=None):
     SNK_SMALL Any get(Any key, Any default_ = Any()) override;
 
-    // L56: def __setitem__(self, key, value):
     SNK_SMALL void snk_u_ZuZusetitem_Zu(Any key, Any value) override;
 
-    // L59: def __delitem__(self, key):
     void snk_u_ZuZudelitem_Zu(Any key) override;
 
-    // L64: def __getitem__(self, key):
     SNK_SMALL Any snk_u_ZuZugetitem_Zu(Any key) override;
 
-    // L67: def __repr__(self):
     SNK_SMALL str repr_();
 
-    // L70: def __or__(self, other):
     SNK_SMALL Any snk_u_ZuZuor_Zu(Any other);
 
-    // L73: def __ror__(self, other):
     SNK_SMALL Any snk_u_ZuZuror_Zu(Any other);
 
-    // L76: def __ior__(self, other):
     SNK_SMALL Any snk_u_ZuZuior_Zu(Any other);
 
-    // L80: def copy(self):
     SNK_SMALL Any copy();
 
-    // L83: def setdefault(self, key, default=None):
     Any setdefault(Any key, Any default_ = Any()) override;
 
-    // L90: def pop(self, key, *default):
     Any pop(Any key, tuple_of<Any> _dyn_default) override;
 
-    // L99: def popitem(self):
     Any popitem() override;
 
-    // L105: def clear(self):
     void clear() override;
 
-    // L109: def update(self, /, *args, **kwds):
     void update(tuple_of<Any> _dyn_args, dict<str, Any> _dyn_kwds) override;
 
     void trace_fields(py::Tracer& t) const;
@@ -149,15 +123,49 @@ inline constexpr py::TypeTable ObjectDict_table_{reflect_pool_, ObjectDict_membe
 #pragma GCC diagnostic pop
 #endif
 
-// L116: def attributes_to_sort(of):
+inline Any _no_items{};
+
+}  // namespace snk::_dyn_vars
+
+namespace snk::_dyn_vars {
+
+// L15: def _has_vars(of: Any, /) -> bool:
+SNK_SMALL bool _has_vars(Any of);
+
+// L17: def _note_vars(of: Any, /) -> None:
+SNK_SMALL void _note_vars(Any of);
+
+// L22: def _known_vars(of: Any, /) -> Any:
+SNK_SMALL Any _known_vars(Any of);
+
+// L24: def _note_ordered(of: Any, /) -> None:
+SNK_SMALL void _note_ordered(Any of);
+
+// L29: def _set_vars(of: Any, d: Any, /) -> bool:
+SNK_SMALL bool _set_vars(Any of, Any d);
+
+// L34: def _own_names(d: Any, /) -> bool:
+SNK_SMALL bool _own_names(Any d);
+
+}  // namespace snk::_dyn_vars
+
+export namespace snk::_dyn_vars {
+
+// L154: def attributes_to_sort(of):
 Any attributes_to_sort(Any of);
 
-// L122: def object_dict(of):
+// L160: def object_dict(of):
 Any object_dict(Any of);
 
-// L131: def object_dict_or(of, default, /):
+// L172: def object_dict_or(of, default, /):
 // getattr(of, "__dict__", default)
 SNK_SMALL Any object_dict_or(Any of, Any default_);
+
+// The module variables that hold references: roots of the collector.
+inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
+{
+    py::trace(tracer, _no_items);
+}
 
 // ../../stdlib/_dyn_vars.py's top, which the initialisation runs.
 void snk_h_top();

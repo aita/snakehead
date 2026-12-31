@@ -164,9 +164,9 @@ Int loop(Any n)
 }
 
 // L12: def walrus(xs):
-Any walrus(Any xs)
+str walrus(Any xs)
 {
-    SNK_DEF("walrus", 12, Any);
+    SNK_DEF("walrus", 12, str);
 
     str z;
     bool is_set_z = false;
@@ -197,8 +197,8 @@ Any walrus(Any xs)
                 str("cannot access local variable 'z' where it is not associated with a value"))),
                 17);
     }
-    str read17 = z;  SNK_DROP(z);
-    return py::box(read17);
+    str read17 = z;
+    return read17;
 }
 
 double g_closure_0::operator()()
@@ -256,10 +256,10 @@ void with_(Any b)
 {
     SNK_DEF("with_", 32, void);
 
-    str m;
-    bool is_set_m = false;
     std::int64_t w;
     bool is_set_w = false;
+    str m;
+    bool is_set_m = false;
     ::snk::io::snk_h_init();
             SNK_ROOTS(b, m, (::snk::io::StringIO*) stringio_1, (::snk::io::StringIO*) f,
                     (str) tmp_2, (str) tmp_3, (str) tmp_4);
@@ -411,8 +411,7 @@ Any wh(Any n)
 {
     SNK_DEF("wh", 72, Any);
 
-    Any r = py::dyn::unbound();
-    Any s = py::dyn::unbound();  SNK_ROOTS(n, r, s, (Any) tmp_2);
+    Any r = py::dyn::unbound();  SNK_ROOTS(n, r, (Any) tmp_2, (Any) tmp_3);
     // L73: while n:
     //          r = n
     //          n -= 1
@@ -425,10 +424,11 @@ Any wh(Any n)
         r = n;  SNK_KEEP(r);
         n = py::dyn::isub(n, py::box(Int(1)));  SNK_KEEP(n); SNK_CHECK(75);
     }
-    s = py::box(str("e"));  SNK_KEEP(s); SNK_GC();
+    str s = "e";
     // L78: return s, r
-    Any tmp_2 = py::dyn::bound(r, "r");  SNK_KEEP(tmp_2); SNK_CHECK(78);
-    return py::box(std::pair<Any, Any>{s, tmp_2});
+    Any tmp_2 = py::box(s);  SNK_KEEP(tmp_2); SNK_GC();
+    Any tmp_3 = py::dyn::bound(r, "r");  SNK_KEEP(tmp_3); SNK_CHECK(78);
+    return py::box(std::pair<Any, Any>{tmp_2, tmp_3});
 }
 
 // dynamic_unset_typed.py's top, which the initialisation runs.
@@ -472,15 +472,15 @@ void snk_h_top()
             SNK_KEEP(tmp_2); SNK_GC();
     Any tmp_3 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_unset_typed::walrus>,
-            fn<Any(Any)>>(dynamic_unset_typed::walrus,
+            fn<str(Any)>>(dynamic_unset_typed::walrus,
             []() -> const py::dyn::FuncInfo* {
              static constexpr py::dyn::Param ps[] = {{"xs", 0, false}};
             static constexpr py::dyn::FuncInfo info{"walrus", ps, 1}; return &info; }(),
-            [](const fn<Any(Any)>& f, [[maybe_unused]] const Any* a) -> Any { return f(a[0]); });
-            SNK_KEEP(tmp_3); SNK_CHECK_GC(81);
+            [](const fn<str(Any)>& f, [[maybe_unused]] const Any* a) -> Any {
+             return py::box(f(a[0])); });  SNK_KEEP(tmp_3); SNK_CHECK_GC(81);
     std::pair<Any, Any> tmp_4 = std::pair<Any, Any>{tmp_3,
             py::box(std::tuple<Any, Any, Any>{py::box(list<Any>{py::box(Int(1)), py::box(Int(5))}),
-            py::box(list<Any>{py::box(Int(1))}), py::box(list<Any>())})};
+            py::box(list<Any>{py::box(Int(1))}), py::box(list<Any>::to_fill())})};
             SNK_KEEP(tmp_4); SNK_GC();
     Any tmp_5 =
             py::dyn::module_function<py::dyn::FunctionTag<&dynamic_unset_typed::closed>,

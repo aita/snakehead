@@ -70,7 +70,7 @@ void main()
     log.clear();  SNK_GC();
     py::py_remove(tags, py::init(py::make<Tag>(), "B", log));  SNK_CHECK_GC(32);
     // L33: print([t.name for t in tags], log)
-    list<str> comp;  SNK_KEEP(comp);
+    list<str> comp = list<str>::with_room(py::room_of(tags));  SNK_KEEP(comp);
     for (Tag* t : tags) {  SNK_KEEP(t); SNK_GC_POLL(33);
         comp.append(t->name);
     }

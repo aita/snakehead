@@ -19,7 +19,7 @@ import snakehead;
 namespace snk::dynamic_random_choice {
 
 namespace py = snakehead;
-using py::Any, py::Int, py::Object, py::Optional, py::tuple_of;
+using py::Any, py::Int, py::Object, py::Optional, py::list, py::str, py::tuple_of;
 
 }  // namespace snk::dynamic_random_choice
 
@@ -40,9 +40,9 @@ struct Tens : Object {
     void trace_fields(py::Tracer& t) const;
 };
 
-inline Any one{};
 inline Any xs{};
 inline bool snk_h_set_xs{};
+inline list<str> one = list<str>::of_object(nullptr);
 inline Any f{};
 inline bool snk_h_set_f{};
 
@@ -62,8 +62,8 @@ struct lambda_closure_0 {
 // The module variables that hold references: roots of the collector.
 inline void snk_h_trace(py::Tracer& tracer, void*) noexcept
 {
-    py::trace(tracer, one);
     py::trace(tracer, xs);
+    py::trace(tracer, one);
     py::trace(tracer, f);
 }
 

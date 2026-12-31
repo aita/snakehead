@@ -52,11 +52,11 @@ export namespace snk::declared_types_kept {
 struct Grid : Object {
     static const py::GcType gc_type;
     static const py::Descriptor descriptor;
-    list<list<Int>> rows{};
-    dict<str, list<Int>> by{};
-    list<double> fs{};
+    list<list<Int>> rows = py::unfilled<list<list<Int>>>();
+    dict<str, list<Int>> by = py::unfilled<dict<str, list<Int>>>();
+    list<double> fs = py::unfilled<list<double>>();
     Optional<list<Int>> opt{};
-    list<set<Int>> sets{};
+    list<set<Int>> sets = py::unfilled<list<set<Int>>>();
     Int w{};
 
     // L5: def __init__(self, w: int, h: int) -> None:

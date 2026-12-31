@@ -465,12 +465,12 @@ list<Any> g(Any q)
 {
     SNK_DEF("g", 65, list<Any>);
     SNK_ROOTS(q, (Any) tmp_1, (str) tmp_2, (Any) tmp_3, (str) tmp_4, (Any) tmp_5, (str) tmp_6,
-            (Any) tmp_7, (Int) tmp_8, (Any) tmp_9, (Any) tmp_11, (list<Int>) tmp_12, (Int) value_1,
+            (Any) tmp_7, (Int) tmp_8, (Any) tmp_9, (Any) tmp_11, (list<Int>) tmp_12, (Int) value_2,
             (Any) tmp_14, (Int) item_1, (Any) tmp_16, (Any) tmp_17, (Any) tmp_18, (Any) tmp_19,
             (Any) tmp_20, (Any) tmp_21, (str) tmp_22, (Any) tmp_23, (list<Any>) r);
 
     py::dyn::setitem(q, py::box(Int(1)), py::box(Int(2)));  SNK_CHECK_GC(66);
-    py::dyn::run(py::dyn::Op(46), "", {q, py::box(Int(3))});  SNK_CHECK_GC(67);
+    py::dyn::delitem(q, py::box(Int(3)));  SNK_CHECK_GC(67);
     // L68: r = [
     //          1 + q,
     //          repr(q),
@@ -503,19 +503,19 @@ list<Any> g(Any q)
     Any tmp_11 = py::box(
             py::line_arg(tmp_10));  SNK_KEEP(tmp_11); SNK_GC();
     list<Int> tmp_12 = list<Int>{5, 6, 7};  SNK_KEEP(tmp_12);
-    Int value_1;  SNK_KEEP(value_1);
+    Int value_2;  SNK_KEEP(value_2);
     if (py::any_is_int(q)) {
         Int tmp_13 = py::dyn::to_int(q);  SNK_CHECK(75);
-        value_1 = tmp_13;  SNK_KEEP(value_1);
+        value_2 = tmp_13;  SNK_KEEP(value_2);
     } else {
         Any tmp_14 = py::dyn::run(py::dyn::Op(49), "seq_index", {q, py::box(str("list"))});
                 SNK_KEEP(tmp_14); SNK_CHECK_GC(75);
         Int tmp_15 = py::dyn::to_int(tmp_14);  SNK_DROP(tmp_14); SNK_CHECK(75);
-        value_1 = tmp_15;  SNK_KEEP(value_1);
+        value_2 = tmp_15;  SNK_KEEP(value_2);
     }
             SNK_GC();
     Int item_1{};
-    SNK_REQUIRE(tmp_12.item(value_1, item_1), 75);  SNK_KEEP(item_1);
+    SNK_REQUIRE(tmp_12.item(value_2, item_1), 75);  SNK_KEEP(item_1);
     Any tmp_16 = py::box(
             py::line_arg(item_1));  SNK_KEEP(tmp_16); SNK_GC();
     Any tmp_17 = py::dyn::neg(q);  SNK_KEEP(tmp_17); SNK_CHECK(76);

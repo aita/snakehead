@@ -248,8 +248,9 @@ struct FloatSum {
     inline double value() const { return low != 0 && std::isfinite(low) ? high + low : high; }
 };
 
-// s.translate(table): lookup gives what a code point maps to, false for one the table lacks
-std::string translate(const str& s, const std::function<bool(const Any& code, Any& to)>& lookup);
+// s.translate(table): lookup gives what a code point maps to, false for one the table lacks; `once`: it runs no code
+// of the program's
+std::string translate(const str& s, const std::function<bool(const Any& code, Any& to)>& lookup, bool once = false);
 // str.maketrans(x[, y[, z]]) (a dict as a list of its keys and values by turns): the table's keys and
 // values by turns
 list<Any> maketrans(const Any* args, std::size_t n);
@@ -488,7 +489,7 @@ template <class T>
 Any box_copy(const list<T>& given)
 {
     const list<T> xs = given.stable();
-    list<Any> out;
+    list<Any> out = list<Any>::with_room(snakehead::room_of(xs));
     for (const T& x : xs)
         out.append(boxed(x));
     return box(out);
@@ -900,7 +901,9 @@ struct TableKind {
     void (*put)(Object* of, const Any& key, const Any& value);          // ... which are given then
     bool (*take)(Object* of, const Any& key, Any* value);               // a key of its type out, with its value; false: it is not there
     void (*clear)(Object* of);
-    bool (*change)(Object* of, char op, const Any& other);              // of a set: s |= other (&, -, ^); false: `other` is no set of its type
+    bool (*change)(Object* of, char op, const Any& other);              // of a set: s |= other (&, -, ^), or = for the elements of `other` in its own's place, slot for slot; false: `other` is no set of its type
+    bool (*pop)(Object* of, Any* key);                                  // of a set: false where it is empty
+    std::uint32_t* (*finger)(Object* of);                               // of a set: where its next pop() begins to look
 };
 enum class TableOf : std::uint8_t { Dict, Set, Frozenset };
 struct TypedTable final : Object {
@@ -1093,6 +1096,8 @@ struct TableAs<dict<HK, HV>> {
     }
     static void clear(Object* of) { dict<K, V>::of_object(at(of)).clear(); }
     static constexpr bool (*change)(Object*, char, const Any&) = nullptr;
+    static constexpr bool (*pop)(Object*, Any*) = nullptr;
+    static constexpr std::uint32_t* (*finger)(Object*) = nullptr;
 };
 template <class S, class H>
 struct SetAs {
@@ -1155,6 +1160,14 @@ struct SetAs {
     }
     static void clear(Object* of) { set<T>::of_object(at(of)).clear(); }
     static bool change(Object* of, char op, const Any& other);
+    static bool pop(Object* of, Any* key)
+    {
+        const std::optional<T> x = set<T>::of_object(at(of)).pop_found();
+        if (x)
+            *key = boxed_as<H>(*x);
+        return x.has_value();
+    }
+    static std::uint32_t* finger(Object* of) { return &at(of)->table.finger; }
 };
 template <class T>
 struct TableAs<set<T>> : SetAs<set<Stored<T>>, T> {
@@ -1166,7 +1179,8 @@ struct TableAs<frozenset<T>> : SetAs<frozenset<Stored<T>>, T> {
 };
 template <class C>
 inline constexpr TableKind table_kind = {&TableAs<C>::Object_::descriptor, Hint<C>::nones, &TableAs<C>::size, &TableAs<C>::places, &TableAs<C>::entry, &TableAs<C>::find, TableAs<C>::slot,
-                                         &TableAs<C>::fits, &TableAs<C>::put, &TableAs<C>::take, &TableAs<C>::clear, TableAs<C>::change};
+                                         &TableAs<C>::fits, &TableAs<C>::put, &TableAs<C>::take, &TableAs<C>::clear, TableAs<C>::change,
+                                         TableAs<C>::pop, TableAs<C>::finger};
 template <class C>
 Any box_table(Object* of)
 {
@@ -1749,6 +1763,7 @@ bool SetAs<S, H>::change(Object* of, char op, const Any& other)
     case '|': s |= from; break;
     case '&': s &= from; break;
     case '-': s -= from; break;
+    case '=': s.become(from); break;
     default: s ^= from; break;
     }
     return true;
@@ -2089,11 +2104,11 @@ struct GenAdapter final : DynIterator {
     bool next(Any& out) override
     {
         T v{};
-        if (it->state == -1) [[unlikely]]   // (ended by a yield from, or before it was an Any)
-            ended = true;
+        if (load(it->state) == -1) [[unlikely]]   // (ended by a yield from, or before it was an Any)
+            store(ended, true);
         if (!it->next(v)) {
-            told = ended;
-            ended = true;
+            store(told, load(ended));
+            store(ended, true);
             return false;
         }
         if constexpr (std::is_same_v<T, Any>)
@@ -2105,14 +2120,15 @@ struct GenAdapter final : DynIterator {
     bool send(const Any& v, Any& out) override
     {
         if (sends == nullptr) {   // (one whose yields' values nothing reads: what is sent goes nowhere)
-            if (it->takes_sent())
+            if (it->takes_sent() && !v.is_none())
                 return false;
-            if (it->state == 0 && !v.is_none()) {
+            if (load(it->state) == 0 && !v.is_none()) {
                 raise_text<TypeError>("can't send non-None value to a just-started generator");
                 return false;
             }
             const T x = next_or_stop(it);
-            ended = ended || it->state == -1;
+            if (load(it->state) == -1)
+                store(ended, true);
             if constexpr (std::is_same_v<T, Any>)
                 out = x;
             else if (!raised())
@@ -2120,13 +2136,15 @@ struct GenAdapter final : DynIterator {
             return true;
         }
         out = sends(it, v);
-        ended = ended || it->state == -1;
+        if (load(it->state) == -1)
+            store(ended, true);
         return true;
     }
     Any throw_in(BaseException* e) override
     {
         const T v = throw_into(it, e);
-        ended = ended || it->state == -1;
+        if (load(it->state) == -1)
+            store(ended, true);
         if (raised())
             return Any();
         if constexpr (std::is_same_v<T, Any>)
@@ -2137,9 +2155,10 @@ struct GenAdapter final : DynIterator {
     void close() override
     {
         close_by_hand(it);
-        ended = ended || it->state == -1;
+        if (load(it->state) == -1)
+            store(ended, true);
     }
-    Object* stop_args() override { return told ? nullptr : it->stop_args(); }
+    Object* stop_args() override { return load(told) ? nullptr : it->stop_args(); }
     void trace_fields(Tracer& t) const { t.edge(it); }
 };
 template <class T>
@@ -2159,15 +2178,42 @@ Any from_iterator(Iterator<T>* it)
 }
 
 // ... and one that takes what it is sent, an Any
-template <class R>
-Any from_generator(Generator<Any, Any, R>* g)
+template <class T, class R>
+Any from_generator(Generator<T, Any, R>* g)
 {
     if (g == nullptr)
         return Any();
-    GenAdapter<Any>* a = make<GenAdapter<Any>>(static_cast<Iterator<Any>*>(g), [](Iterator<Any>* it, const Any& v) {
-        return snakehead::send(static_cast<Generator<Any, Any, R>*>(it), v);
-    }, std::is_same_v<R, Any>);
-    return Any::of_object(&GenAdapter<Any>::descriptor, static_cast<Object*>(static_cast<DynIterator*>(a)));
+    GenAdapter<T>* a = make<GenAdapter<T>>(static_cast<Iterator<T>*>(g), [](Iterator<T>* it, const Any& v) {
+        const T x = snakehead::send(static_cast<Generator<T, Any, R>*>(it), v);
+        if constexpr (std::is_same_v<T, Any>)
+            return x;
+        else
+            return raised() ? Any() : boxed(x);
+    }, std::is_same_v<T, Any> && std::is_same_v<R, Any>);
+    return Any::of_object(&GenAdapter<T>::descriptor, static_cast<Object*>(static_cast<DynIterator*>(a)));
+}
+
+// ... and one that takes values of the type S, which `To` makes of an Any (or leaves its TypeError pending); None is a next()
+template <class T, class S, class R, class To>
+Any from_generator(Generator<T, S, R>* g, To)
+{
+    if (g == nullptr)
+        return Any();
+    GenAdapter<T>* a = make<GenAdapter<T>>(static_cast<Iterator<T>*>(g), [](Iterator<T>* it, const Any& v) {
+        T x{};
+        if (v.is_none())
+            x = next_or_stop(it);
+        else {
+            const S sent = To()(v);
+            if (!raised())
+                x = snakehead::send(static_cast<Generator<T, S, R>*>(it), sent);
+        }
+        if constexpr (std::is_same_v<T, Any>)
+            return x;
+        else
+            return raised() ? Any() : boxed(x);
+    });
+    return Any::of_object(&GenAdapter<T>::descriptor, static_cast<Object*>(static_cast<DynIterator*>(a)));
 }
 
 SNAKEHEAD_RAISES SNAKEHEAD_COLD void no_generator(const Any& a);
@@ -2315,6 +2361,174 @@ SNAKEHEAD_INLINE bool truth(Any a)
     return truth_of(a);
 }
 
+// -- the quick way through a small function (compiler/ocaml/src/lower/twin.ml, docs/design/quick-functions.md) ------------
+//
+// Each says whether it could: false, and the function's own body runs. None runs any of the program's code, raises, or allocates.
+
+SNAKEHEAD_INLINE bool quick_float(const Any& a, double& out)
+{
+    if (a.type() != &float_type) [[unlikely]]
+        return false;
+    out = a.float_value();
+    return true;
+}
+SNAKEHEAD_INLINE bool quick_small(const Any& a, std::int64_t& out)
+{
+#if SNAKEHEAD_BIGINT
+    return a.type() == &int_type && snakehead::quick_int(a.int_value(), out);
+#else   // (every int is a machine integer)
+    if (a.type() != &int_type) [[unlikely]]
+        return false;
+    out = a.int_value().value();
+    return true;
+#endif
+}
+SNAKEHEAD_INLINE bool quick_bool(const Any& a, bool& out)
+{
+    if (a.type() != &bool_type) [[unlikely]]
+        return false;
+    out = a.bool_value();
+    return true;
+}
+// an int that a double holds exactly
+SNAKEHEAD_INLINE bool quick_exact(std::int64_t v, double& out)
+{
+    out = static_cast<double>(v);
+    return v >= -(std::int64_t{1} << 53) && v <= std::int64_t{1} << 53;
+}
+SNAKEHEAD_INLINE bool quick_real(const Any& a, double& out)
+{
+    if (a.type() == &float_type) [[likely]] {
+        out = a.float_value();
+        return true;
+    }
+    std::int64_t v;
+    return quick_small(a, v) && quick_exact(v, out);
+}
+// two operands of which one is a float at least: what + - * give is one
+SNAKEHEAD_INLINE bool quick_floats(const Any& a, const Any& b, double& x, double& y)
+{
+    if (a.type() == &float_type && b.type() == &float_type) [[likely]] {
+        x = a.float_value();
+        y = b.float_value();
+        return true;
+    }
+    return (a.type() == &float_type || b.type() == &float_type) && quick_real(a, x) && quick_real(b, y);
+}
+// a sum or a product of doubles that ints perhaps are the values of: the int would be of this value
+SNAKEHEAD_INLINE bool quick_sum(double r) { return r >= -9007199254740992.0 && r <= 9007199254740992.0; }
+SNAKEHEAD_INLINE bool quick_product(double r) { return quick_sum(r) && !(r == 0.0 && std::signbit(r)); }
+#define SNK_DYN_QUICK(NAME, SYMBOL)                                                                                    \
+    SNAKEHEAD_INLINE bool NAME(const Any& a, const Any& b, Any& out)                                                   \
+    {                                                                                                                  \
+        if (two_small(a, b)) {                                                                                         \
+            std::int64_t r = 0;                                                                                        \
+            if (!snakehead::NAME(a.int_value().value(), b.int_value().value(), r)) [[unlikely]]                        \
+                return false;                                                                                          \
+            out = Any::of_int(Int(r));                                                                                 \
+            return true;                                                                                               \
+        }                                                                                                              \
+        double x, y;                                                                                                   \
+        if (!quick_floats(a, b, x, y)) [[unlikely]]                                                                    \
+            return false;                                                                                              \
+        out = Any::of_float(x SYMBOL y);                                                                               \
+        return true;                                                                                                   \
+    }
+#if SNAKEHEAD_BIGINT
+SNK_DYN_QUICK(quick_add, +)
+SNK_DYN_QUICK(quick_sub, -)
+SNK_DYN_QUICK(quick_mul, *)
+#endif
+#undef SNK_DYN_QUICK
+// an operation of two small ints
+template <bool (*Of)(std::int64_t, std::int64_t, std::int64_t&)>
+SNAKEHEAD_INLINE bool quick_ints(const Any& a, const Any& b, Any& out)
+{
+    std::int64_t x, y, r = 0;
+    if (!quick_small(a, x) || !quick_small(b, y) || !Of(x, y, r)) [[unlikely]]
+        return false;
+    out = Any::of_int(Int(r));
+    return true;
+}
+// a ** 2
+SNAKEHEAD_INLINE bool quick_finite(double r) { return r <= 1.7976931348623157e308 && r >= -1.7976931348623157e308; }
+SNAKEHEAD_INLINE bool quick_square(const Any& a, Any& out)
+{
+#if SNAKEHEAD_BIGINT
+    if (a.type() == &int_type)
+        return quick_ints<snakehead::quick_mul>(a, a, out);
+#endif
+    if (a.type() != &float_type) [[unlikely]]
+        return false;
+    const double r = snakehead::squared(a.float_value());
+    out = Any::of_float(r);
+    return quick_finite(r);
+}
+// the items of a list or a tuple of dynamic code
+SNAKEHEAD_INLINE bool quick_length(const Any& a, std::int64_t& n)
+{
+    if (a.type() != &tuple_type && (a.type() != &ListObject<Any>::descriptor || is_lent(a.object_unchecked()) || watching_lists)) [[unlikely]]
+        return false;
+    n = static_cast<std::int64_t>(static_cast<const ListObject<Any>*>(a.object_unchecked())->items.size());
+    return true;
+}
+SNAKEHEAD_INLINE const Any& quick_part(const Any& a, std::int64_t i) { return static_cast<const ListObject<Any>*>(a.object_unchecked())->items.begin()[i]; }
+// a small int in a list or a tuple of ints, strs and Nones
+bool quick_contains(const Any& x, const Any& c, bool& out);
+// == of two values that are no objects of the program's: 0, 1, or -1 where it can not say. (By value, and with no place for the
+// answer: what a function is given by its address is kept in memory, on the way that does not call it too.)
+int quick_same(Any a, Any b);
+SNAKEHEAD_INLINE bool quick_told(int same, bool& out)
+{
+    out = same > 0;
+    return same >= 0;
+}
+#define SNK_DYN_QUICK(NAME, SYMBOL, REST)                                                                              \
+    SNAKEHEAD_INLINE bool NAME(const Any& a, const Any& b, bool& out)                                                  \
+    {                                                                                                                  \
+        if (two_small(a, b)) [[likely]] {                                                                              \
+            out = a.int_value().value() SYMBOL b.int_value().value();                                                  \
+            return true;                                                                                               \
+        }                                                                                                              \
+        double x, y;                                                                                                   \
+        if (!quick_real(a, x) || !quick_real(b, y)) [[unlikely]]                                                       \
+            return REST;                                                                                               \
+        out = x SYMBOL y;                                                                                              \
+        return true;                                                                                                   \
+    }
+SNK_DYN_QUICK(quick_eq, ==, quick_told(quick_same(a, b), out))
+SNK_DYN_QUICK(quick_lt, <, false)
+SNK_DYN_QUICK(quick_le, <=, false)
+SNK_DYN_QUICK(quick_gt, >, false)
+SNK_DYN_QUICK(quick_ge, >=, false)
+#undef SNK_DYN_QUICK
+SNAKEHEAD_INLINE bool quick_truth(const Any& a, bool& out)
+{
+    if (a.type() == &bool_type)
+        out = a.bool_value();
+    else if (a.is_none())
+        out = false;
+    else if (double x; quick_real(a, x))
+        out = x != 0.0;
+    else
+        return false;
+    return true;
+}
+// whether an object has no attributes of its own, which would go before its class's methods
+template <class C>
+SNAKEHEAD_INLINE bool quick_plain(const C* o)
+{
+    if constexpr (requires { o->dyn_attrs_; })
+        return o->dyn_attrs_.is_none();
+    else
+        return true;
+}
+// a list's items, nobody changing it
+template <class T>
+SNAKEHEAD_INLINE std::int64_t quick_size(const list<T>& l) { return static_cast<std::int64_t>(l.object()->items.size()); }
+template <class T>
+SNAKEHEAD_INLINE const T& quick_item(const list<T>& l, std::int64_t i) { return snakehead::detail::ListSlot<T>::get(l.object()->items.begin()[i]); }
+
 // A local of dynamic code before its first assignment: a value no script makes. bound: its read
 // where that may come first (an UnboundLocalError pending); free: the same in a closure.
 extern const Descriptor unbound_desc;
@@ -2403,7 +2617,12 @@ SNAKEHEAD_INLINE bool is_a(const Any& o)
 template <class C>
 SNAKEHEAD_INLINE C* as_a(const Any& o)
 {
-    return static_cast<C*>(o.object_unchecked());
+    Object* const it = o.object_unchecked();
+#if defined(__clang__) || defined(__GNUC__)
+    if (it == nullptr)   // (the cast of a base that is not at the object's start would ask)
+        __builtin_unreachable();
+#endif
+    return static_cast<C*>(it);
 }
 template <class C>
 SNAKEHEAD_INLINE bool plainly(const Any& o)
@@ -2508,6 +2727,8 @@ SNAKEHEAD_INLINE Any callmethod(const Site& s, Any o, std::initializer_list<Any>
         return a->call(o.object_unchecked(), args.begin());
     return callmethod_of(s, o, args);
 }
+// o.name(args..., *last), the last of args the values that are spread
+Any callmethod_spread(const Site& s, Any o, std::initializer_list<Any> args);
 // f(args...), all of them by position
 Any call(Any f, std::initializer_list<Any> args);
 
@@ -2745,6 +2966,24 @@ SNK_NUM_COMPARE(ge, Ge, >=)
 #undef SNK_NUM_COMPARE
 #undef SNK_NUM_WORDS
 }  // namespace num
+
+// What the quick way through a function (compiler/ocaml/src/lower/twin.ml) has for an int | float: the Any of it, and back
+namespace dyn {
+SNAKEHEAD_INLINE Any quick_boxed(const Num& a) { return num::any(a); }
+SNAKEHEAD_INLINE Any quick_boxed(const num::MaybeNum& a) { return a.index() == 0 ? Any::of_float(*std::get_if<0>(&a)) : a.index() == 1 ? Any::of_int(*std::get_if<1>(&a)) : Any(); }
+SNAKEHEAD_INLINE Any quick_boxed(const Optional<double>& a) { return a.index() == 0 ? Any::of_float(*std::get_if<0>(&a)) : Any(); }
+SNAKEHEAD_INLINE Any quick_boxed(const Optional<Int>& a) { return a.index() == 0 ? Any::of_int(*std::get_if<0>(&a)) : Any(); }
+SNAKEHEAD_INLINE bool quick_number(const Any& a) { return a.type() == &float_type || a.type() == &int_type; }
+SNAKEHEAD_INLINE Num quick_num(double a) { return Num(a); }
+SNAKEHEAD_INLINE Num quick_num(Int a) { return Num(a); }
+SNAKEHEAD_INLINE Num quick_num(const Any& a) { return num::of_any(a); }
+SNAKEHEAD_INLINE num::MaybeNum quick_maybe_num(double a) { return num::MaybeNum(a); }
+SNAKEHEAD_INLINE num::MaybeNum quick_maybe_num(Int a) { return num::MaybeNum(a); }
+SNAKEHEAD_INLINE num::MaybeNum quick_maybe_num(const Any& a)
+{
+    return a.is_none() ? num::MaybeNum(std::in_place_index<2>) : a.type() == &float_type ? num::MaybeNum(a.float_value()) : num::MaybeNum(a.int_value());
+}
+}  // namespace dyn
 }  // namespace snakehead
 
 SNAKEHEAD_EXPORT namespace snakehead::dyn {
@@ -2776,8 +3015,14 @@ inline bool is_same(const Any& a, const Any& b)
         return a.type() == b.type() && a.object() == b.object();
     if (a.kind() == Kind::Type && b.kind() == Kind::Type)
         return a.type_value() == b.type_value();
+    if (a.type() == b.type() && a.object() != nullptr && a.object() == b.object())
+        return true;
     return is_same_other(a, b);
 }
+// {}
+Any empty_dict();
+// del a[key]
+void delitem(Any a, Any key);
 // type(a), and id(a)
 Any type_of_other(Any a);
 inline Any type_of(Any a)
@@ -2831,8 +3076,27 @@ inline Int len(Any a)
         return Int::of_size(static_cast<const ListObject<Any>*>(a.object_unchecked())->items.size());
     return len_other(a);
 }
+// What a comprehension over a has room for from its start: 0 where that is not known at once
+SNAKEHEAD_INLINE std::size_t room_of(const Any& a)
+{
+    if ((a.type() == &ListObject<Any>::descriptor && !snakehead::detail::shared_now(a.object_unchecked())) || a.type() == &tuple_type) [[likely]]
+        return static_cast<const ListObject<Any>*>(a.object_unchecked())->items.size();
+    return 0;
+}
 // a, b = v: the n values of v, in a tuple or the list they are in (as_pair and item read them at once)
-Any unpacked(Any v, std::int64_t n);
+Any unpacked_other(Any v, std::int64_t n);
+// ... where v is a tuple, or a list that no other thread reaches, of n items (as len() looks at them)
+inline bool unpacks(const Any& v, std::int64_t n)
+{
+    return ((v.type() == &ListObject<Any>::descriptor && !snakehead::detail::shared_now(v.object_unchecked())) || v.type() == &tuple_type)
+           && static_cast<std::int64_t>(static_cast<const ListObject<Any>*>(v.object_unchecked())->items.size()) == n;
+}
+inline Any unpacked(Any v, std::int64_t n)
+{
+    if (unpacks(v, n)) [[likely]]
+        return v;
+    return unpacked_other(v, n);
+}
 // min(a, b) and max(a, b)
 Any lesser(Any a, Any b);
 Any greater(Any a, Any b);
@@ -2840,6 +3104,18 @@ Any greater(Any a, Any b);
 // The other operations: eval(), and a safe point
 Any run(Op op, std::string_view name, std::initializer_list<Any> args);
 Any getslice(Any o, Any from, Any to, Any step);
+// o[key] op= v (op an augmented one); and d[key] += v of the dict d, 0 where it has none: a Counter's
+void aug_item(Op op, Any o, Any key, Any v);
+void bump(Any d, Any key, Any v);
+// What stdlib/_dyn_vars.py asks: whether objects of x's class have a __dict__, as it found before (note_vars); whether a key of vars() is
+// one of the names that the library keeps for itself
+bool has_vars(Any x);
+void note_vars(Any x);
+bool own_names(Any d);
+Any known_vars(Any x);
+void note_ordered(Any x);
+bool module_is(Any cls, str name);
+bool set_vars(Any of, Any d);
 void setslice(Any o, Any from, Any to, Any step, Any v);
 
 // The iterator eval(Op::Iter) gave, for a for loop
@@ -2864,20 +3140,64 @@ public:
                 return true;
             }
         }
-        return step(out);
+        Any one;   // (`out` in a register, not a place that step() is given)
+        if (!step(one))
+            return false;
+        out = one;
+        return true;
     }
     SNAKEHEAD_INLINE void trace_words(Tracer& t) const { trace(t, over_); }
 
 private:
-    enum class Of : std::uint8_t { nothing, sequence, set, range, iterator };
+    enum class Of : std::uint8_t { nothing, sequence, set, range, iterator, pairs };
     friend Loop loop(Any v);
+    friend Loop loop_other(Any v);
+    template <class A, class B>
+    friend Loop loop_pairs(const A& a, Any a_from, Any a_to, const B& b, Any b_from, Any b_to);
     bool step(Any& out);
     Any over_;                // the list, tuple, set or range, or the iterator; never another later (a frame's slot holds a copy)
     std::int64_t at_ = 0;     // the next place in it (of a set: in its table; of a range: the index)
     std::int64_t size_ = 0;   // a range's length; a set's when the loop began, -1 once it was found changed
     Of of_ = Of::nothing;
 };
-Loop loop(Any v);
+Loop loop_other(Any v);
+// (made at the place where it is of a list: one that a function gives is written in halves and read whole)
+inline Loop loop(Any v)
+{
+    if ((v.type() == &ListObject<Any>::descriptor && !is_lent(v.object_unchecked())) || v.type() == &tuple_type) [[likely]] {
+        Loop l;
+        l.of_ = Loop::Of::sequence;
+        l.over_ = v;
+        return l;
+    }
+    return loop_other(v);
+}
+// for pair in zip(a[a_from:a_to], b[b_from:b_to]) (None: a bound left out; both: the sequence itself, no slice of it), of a loop that looks at each pair and gives it to aug_item()
+// alone: the pair is one again and again, and lists are read where they are, until code of the program's is about to run (before_own_code)
+extern const Descriptor* const pairs_type;
+struct PairBounds {
+    Any a_from, a_to, b_from, b_to;
+};
+// One of the two: an Any, or a list that has a type
+struct PairSource {
+    Any any;
+    Object* of = nullptr;
+    const ListKind* kind = nullptr;
+};
+SNAKEHEAD_INLINE PairSource pair_source(const Any& a) { return {a}; }
+template <class T>
+SNAKEHEAD_INLINE PairSource pair_source(const list<T>& xs) { return {Any(), xs.object(), &list_kind<false, T>}; }
+Any pairs_over(const PairSource& a, const PairSource& b, const PairBounds& bounds);   // the lists by the pair, or zip()'s iterator; None: raised
+template <class A, class B>
+inline Loop loop_pairs(const A& a, Any a_from, Any a_to, const B& b, Any b_from, Any b_to)
+{
+    const Any over = pairs_over(pair_source(a), pair_source(b), PairBounds{a_from, a_to, b_from, b_to});
+    Loop l;
+    if (!over.is_none())
+        l.of_ = over.type() == pairs_type ? Loop::Of::pairs : Loop::Of::iterator;
+    l.over_ = over;
+    return l;
+}
 SNAKEHEAD_INLINE void trace(Tracer& t, const Loop& l) { l.trace_words(t); }
 
 // The type object of a built-in type by its name (int, frozenset, generator...), null for another
