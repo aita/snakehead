@@ -1339,6 +1339,16 @@ public:
             out.o_->items.assign(static_cast<std::size_t>(count), x);
         return out;
     }
+    // The same into this list, which is empty and which nothing else has yet
+    SNAKEHEAD_INLINE void fill(Int n, const T& x) const
+    {
+        std::int64_t times;
+        std::uint64_t count;
+        if (!checked_repeat(1, n, times, count)) [[unlikely]]
+            return;
+        if (count != 0)
+            o_->items.assign(static_cast<std::size_t>(count), x);
+    }
     static list repeated(const list& a, std::int64_t n, std::uint64_t count)
     {
         list out;

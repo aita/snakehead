@@ -40,6 +40,7 @@ std::uint64_t mir_now()
 }
 
 extern "C" std::int64_t mir_do(Word* R, const std::uint32_t* ip, const Func* f);
+extern "C" std::int64_t mir_do_counted(Word* R, const std::uint32_t* ip, const Func* f);
 // UNBOX of an Any whose type its cell does not hold: 1 if it raised
 extern "C" std::int64_t mir_unbox(Word* R, const std::uint32_t* ip, const Func* f, Cell* cell)
 {
@@ -350,6 +351,8 @@ extern "C" std::int64_t mir_outside(Word* R, const std::uint32_t* ip, const Func
     }
     if (c_stack_low())
         return 1;
+    if (mir.why)
+        mir.ways[std::string(f->name) + " had the VM run " + std::string(to != nullptr ? to->name : "an operation") + " at " + std::to_string(ip - f->code)]++;
     const std::uint32_t ins = *ip, a = opA(ins);
     const Image* const im = f->image;
     // (the frames that were not written count towards the recursion limit)
@@ -439,6 +442,38 @@ extern "C" std::uint64_t mir_left(Word* R, std::uint64_t zero, std::uint64_t inf
     }
     return status;
 }
+// What the code needs to make an object itself, as new_object() and new_list() do (unit.py, cell and makes)
+const void* mir_made(std::int64_t what, std::uint32_t n, const Image* im)
+{
+#if !defined(SNAKEHEAD_GC_MINI) && !defined(SNAKEHEAD_GC_STRESS) && !defined(SNAKEHEAD_GC_DEBUG) && !defined(SNAKEHEAD_THREADS) && !defined(SNAKEHEAD_GC_STORE_ENTRY)
+    namespace gd = snakehead::gc::detail;
+    using List = ListObject<Word>;
+    static_assert(snakehead::gc::page_size == 0x10000 && gd::page_header == 0x630 && offsetof(gd::PageHeader, alloc) == 0x28 && snakehead::gc::alignment == 16);
+    static_assert(sizeof(gd::SizeClass) == 24 && offsetof(gd::SizeClass, limit) == 8 && offsetof(gd::SizeClass, free) == 16);
+    static_assert(offsetof(gd::State, sweeping) == offsetof(gd::State, marking) + 1 && offsetof(gd::State, marking) % 8 == 0);
+    static_assert(sizeof(List) == 40 && snakehead::detail::buffer_header == 16 && align8(sizeof(VObj)) == 16);
+    gd::SizeClass* const classes = snakehead::gc::current_heap().state.classes;
+    constexpr bool makes = true;
+#else
+    constexpr bool makes = false;
+#endif
+    static const std::uint64_t none[3] = {};   // (no cell is free: the VM makes it)
+    switch (what) {
+    case 0: return &im->classrefs[n].vc->gctype;
+    case 2: return list_type_of(static_cast<int>(n));
+    case 3: return &snakehead::detail::Buffer::gc_type;
+    default: break;
+    }
+    if constexpr (makes) {
+        if (what == 4)
+            return &classes[n];
+        const VClass* const c = im->classrefs[n & 0xFFFFF].vc;
+        const std::size_t fields = n >> 20;
+        if (c != nullptr && !c->exception && c->field_offset == 16 && c->fields.size() == fields && !c->gctype.rescan && c->gctype.finalize == nullptr)
+            return &classes[(16 + 8 * fields - 1) / 16];
+    }
+    return none;
+}
 // What the code names (unit.py, PLACES)
 const void* mir_place(std::int64_t which, MirLoop* loop)
 {
@@ -467,7 +502,7 @@ const void* mir_place(std::int64_t which, MirLoop* loop)
     case 8: return &frame_last;
     case 9: return regs + SNAKEHEAD_VM_REGISTERS;
     case 10: return &regs_used;
-    case 11: case 12: return reinterpret_cast<const void*>(&mir_do);
+    case 11: case 12: return reinterpret_cast<const void*>(mir.why ? &mir_do_counted : &mir_do);
     case 13: return &unit_last;
     case 14: return reinterpret_cast<const void*>(&mir_left);
     case 15: return loop;
@@ -485,6 +520,8 @@ const void* mir_place(std::int64_t which, MirLoop* loop)
     case 27: return reinterpret_cast<const void*>(&mir_closed);
     case 25: return &fn_class_gctype();
     default:
+        if (which >= std::int64_t{1} << 44)
+            return mir_made(which >> 40 & 15, static_cast<std::uint32_t>(which), loop->fn->image);
         if (which >= std::int64_t{1} << 43) {
             auto& c = loop->cells[which];
             if (c == nullptr)
@@ -602,6 +639,13 @@ extern "C" std::int64_t mir_do(Word* R, const std::uint32_t* ip, const Func* f)
     }
     default: return static_cast<std::int64_t>(h_more(R, ins, im, ip, nullptr));
     }
+}
+
+// (,why: which instructions it did, for which functions, and how often)
+extern "C" std::int64_t mir_do_counted(Word* R, const std::uint32_t* ip, const Func* f)
+{
+    mir.ways[std::string(f->name) + " had the VM do " + std::to_string(ip - f->code) + ", " + std::to_string(*ip & 0xff)]++;
+    return mir_do(R, ip, f);
 }
 
 const void* optimise(Word* R, Frame*, MirLoop* loop)
@@ -735,7 +779,7 @@ void print_mir_stats()
     for (const auto& [where, n] : mir.ways)
         most.emplace_back(n, where);
     std::sort(most.rbegin(), most.rend());
-    for (std::size_t i = 0; i < std::min(most.size(), std::size_t{12}); i++)
+    for (std::size_t i = 0; i < std::min(most.size(), std::size_t{40}); i++)
         snakehead::write_line(snakehead::Stream::err, "mir: " + std::to_string(most[i].first) + " times: " + most[i].second);
     snakehead::write_line(snakehead::Stream::err, "mir: " + std::to_string(mir.loops) + " loops compiled, " + std::to_string(mir.refused) + " refused, " + std::to_string(mir.dropped)
                           + " dropped, " + std::to_string(mir.learnt) + " learnt, " + std::to_string(mir.guards) + " guards, " + std::to_string(mir.bytes) + " bytes, " + std::to_string(mir.ns / 1000) + " us, the first "

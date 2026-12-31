@@ -1345,6 +1345,258 @@ main()
 '''
 
 
+MAKES = '''
+from __future__ import annotations
+
+from typing import Any
+
+
+class Empty:
+    pass
+
+
+class One:
+    def __init__(self, x: int) -> None:
+        self.x = x
+
+
+class Many:
+    def __init__(self, k: int) -> None:
+        self.a = k
+        self.b = k * 0.5
+        self.c = "s" + str(k & 3)
+        self.d: Many | None = None
+        self.e = k & 1 == 0
+        self.f = [k, k + 1]
+        self.g = (k, "t")
+        self.h: list[Any] = [k, None]
+        self.i = k + 1
+        self.j = k + 2
+        self.l = k + 3
+        self.m = k + 4
+        self.n = k + 5
+
+    def total(self) -> int:
+        return self.a + self.f[1] + len(self.c) + self.g[0] + len(self.h) + self.i + self.j + self.l + self.m + self.n + (1 if self.e else 0)
+
+
+class More(Many):
+    def __init__(self, k: int) -> None:
+        super().__init__(k)
+        self.o = k + 6
+        self.p = k + 7
+        self.q = k + 8
+
+
+class Failed(Exception):
+    def __init__(self, code: int) -> None:
+        super().__init__("failed", code)
+        self.code = code
+
+
+class Node:
+    def __init__(self, left: Node | None, right: Node | None, v: int) -> None:
+        self.left = left
+        self.right = right
+        self.v = v
+
+
+def tree(d: int, v: int) -> Node:
+    if d == 0:
+        return Node(None, None, v)
+    return Node(tree(d - 1, v * 2), tree(d - 1, v * 2 + 1), v)
+
+
+def total(t: Node | None) -> int:
+    return 0 if t is None else t.v + total(t.left) + total(t.right)
+
+
+def objects(n: int) -> int:
+    kept: list[Many | None] = [None] * 64
+    ones: list[One] = []
+    last = Empty()
+    s = 0
+    for i in range(n):
+        m = Many(i)
+        if i % 3 == 0:
+            m = More(i)
+        m.d = kept[i & 63]
+        if m.d is not None:
+            s += m.d.total()
+            m.d.d = None
+        kept[i & 63] = m
+        ones.append(One(i))
+        e = Empty()
+        if e is last:
+            s += 1
+        last = e
+        if len(ones) > 50:
+            s += ones[7].x + ones[-1].x
+            ones = [ones[3], ones[-1]]
+    for k in kept:
+        if k is not None:
+            s += k.total()
+            if isinstance(k, More):
+                s += k.o + k.p + k.q
+    return s
+
+
+def ints(n: int) -> int:
+    s = 0
+    last = [0]
+    for i in range(n):
+        a: list[int] = []
+        b = [i]
+        c = [i, i + 1, i + 2]
+        d = [i, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
+        e = [i, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+        for k in range(i & 7):
+            a.append(k)
+            b.append(k)
+            c.append(k)
+            d.append(k)
+        s += len(a) + sum(b) + sum(c) + sum(d) + sum(e) + last[0]
+        last = c if i & 1 else d
+    return s
+
+
+def others(n: int) -> str:
+    x = 0.0
+    words: list[str] = ["a", "b"]
+    k = 0
+    for i in range(n):
+        f = [x, 1.5, i * 0.25]
+        f.append(2.0)
+        x = f[0] * 0.5 + f[1] + f[3]
+        k += len(f)
+        w = ["x", words[-1], str(i & 15)]
+        w.append(w[1][:3])
+        words = [w[2], w[3] + "y"] if i % 5 else ["c", "d"]
+    return f"{x:.6f} {k} {words}"
+
+
+def rest(n: int) -> int:
+    k = 0
+    for i in range(n):
+        t = [i & 1 == 0, True, False]
+        t.append(i & 3 == 0)
+        big = [i * 4611686018427387904, i]
+        k += t.count(True) + big[0] % 1000003 + big[1]
+    return k
+
+
+def raises(n: int) -> int:
+    s = 0
+    for i in range(n):
+        try:
+            if i % 7 == 3:
+                raise Failed(i)
+            s += len([i, i])
+        except Failed as e:
+            s += e.code + len(e.args)
+    return s
+
+
+def main() -> None:
+    for n in (0, 1, 30, 1500):
+        print(objects(n), ints(n), others(n))
+        print(raises(n), rest(n))
+    for d in range(9):
+        print(total(tree(d, 1)))
+
+
+main()
+'''
+
+
+# (compiled as dynamic code)
+MAKES_ANYS = '''
+class Many:
+    def __init__(self, k):
+        self.a = k
+        self.b = k * 0.5
+        self.c = "s" + str(k & 3)
+        self.d = None
+        self.e = k & 1 == 0
+        self.f = [k, k + 1]
+        self.g = (k, "t")
+        self.h = [k, None]
+        self.i = k + 1
+        self.j = k + 2
+        self.l = k + 3
+        self.m = k + 4
+        self.n = k + 5
+
+    def total(self):
+        return self.a + self.f[1] + len(self.c) + self.g[0] + len(self.h) + self.i + self.j + self.l + self.m + self.n + (1 if self.e else 0)
+
+
+def anys(n, y):
+    held = [None] * 16
+    for i in range(n):
+        a = [i, 1.5, None, "s", y, True]
+        a.append(held[(i + 5) & 15] is None)
+        b = [a, [i], held[i & 7]]
+        if b[2] is not None and i & 8:
+            b[2] = len(b[2])
+        held[i & 15] = b
+    return [len(h) if h is not None else -1 for h in held]
+
+
+def times(n, y, none):
+    out = [0, 0, 0, 0, 0, 0, 0, 0]
+    for i in range(n):
+        a = [None] * 4
+        b = [i] * 3
+        c = [0.5] * 14
+        d = ["w"] * 15
+        e = [False] * 5
+        f = [y] * 2
+        g = [i] * (i % 40 - 3)
+        h = [7] * 0
+        b[1] = 5
+        c.append(1.0)
+        f.append(i)
+        h.append(i)
+        out[0] += len(a) + (1 if a[3] is None else 0)
+        out[1] += sum(b)
+        out[2] += int(sum(c) * 2)
+        out[3] += len("".join(d))
+        out[4] += e.count(False)
+        out[5] += len(f) + (1 if f[1] is y else 0)
+        out[6] += sum(g)
+        out[7] += h[0]
+    return out
+
+
+def untyped(n, x):
+    out = []
+    for i in range(n):
+        p = Many(i)
+        out = [p, out[:2], [x] * 3, [x, i], [None] * (i & 3)]
+    return len(out), len(out[1]), out[2], out[3], out[4], out[0].total()
+
+
+def extra(n):
+    s = 0
+    for i in range(n):
+        p = Many(i)
+        p.extra = i
+        s += p.extra
+    return s
+
+
+def main():
+    print(extra(300))
+    for n in (1, 2, 30, 1500):
+        print(anys(n, "z"), anys(n, [1]), times(n, None, None), times(n, 2**70, None))
+        print(untyped(n, 1.25), untyped(n, "u"))
+
+
+main()
+'''
+
+
 OBJECTS = """
 G = 3
 H: P | None = None
@@ -1661,9 +1913,9 @@ class Runner:
         self.shvm = shvm
         self.snakehead = snakehead
 
-    def image(self, src: Path) -> Path | None:
+    def image(self, src: Path, *more: str) -> Path | None:
         out = src.with_suffix(".shbc")
-        r = subprocess.run([self.snakehead, "vm", str(src), "-o", str(out)], capture_output=True, cwd=src.parent)
+        r = subprocess.run([self.snakehead, "vm", *more, str(src), "-o", str(out)], capture_output=True, cwd=src.parent)
         return out if r.returncode == 0 else None
 
     def run(self, image: Path, jit: str, mir: str, cwd: Path) -> tuple[int, str, str, tuple[int, ...]]:
@@ -1679,10 +1931,10 @@ class Runner:
         return r.returncode, r.stdout.decode(errors="replace"), STATS.sub("", err), tuple(map(int, m.groups())) if m else (0, 0, 0, 0)
 
 
-def one_program(t: Runner, d: Path, name: str, text: str) -> int:
+def one_program(t: Runner, d: Path, name: str, text: str, *more: str) -> int:
     src = d / f"{name}.py"
     src.write_text(text)
-    image = t.image(src)
+    image = t.image(src, *more)
     assert image is not None
     want = t.run(image, "off", "", d)
     modes = [f"1,fail={k},every={e},regs={g}" for k in range(-2, 10) for e in (1, 2, 8, 64) for g in (100, 3, 1)] + ["1", "50"]
@@ -1775,7 +2027,7 @@ def corpus(t: Runner, d: Path, images: Path | None) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=["two", "same", "functions", "methods", "values", "anys", "random", "lose", "corpus"])
+    ap.add_argument("what", choices=["two", "same", "functions", "methods", "values", "anys", "makes", "random", "lose", "corpus"])
     ap.add_argument("--shvm", required=True)
     ap.add_argument("--snakehead", required=True)
     ap.add_argument("--seeds", type=int, default=100)
@@ -1797,8 +2049,10 @@ def main() -> int:
         a.images.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         d = Path(tmp)
-        if a.what in ["two", "same", "functions", "methods", "values", "anys"]:
-            bad = one_program(t, d, "two", TWO) if a.what == "two" else one_program(t, d, a.what, {"same": SAME, "functions": FUNCTIONS, "methods": METHODS, "values": VALUES, "anys": ANYS}[a.what])
+        if a.what in ["two", "same", "functions", "methods", "values", "anys", "makes"]:
+            bad = one_program(t, d, "two", TWO) if a.what == "two" else one_program(t, d, a.what, {"same": SAME, "functions": FUNCTIONS, "methods": METHODS, "values": VALUES, "anys": ANYS, "makes": MAKES}[a.what])
+            if a.what == "makes":
+                bad += one_program(t, d, "makes_anys", MAKES_ANYS, "--dynamic")
         elif a.what == "corpus":
             bad = corpus(t, d, a.images)
         else:

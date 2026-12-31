@@ -19,7 +19,7 @@ What the VM enters is `entry`, which reads the arguments from the registers.  An
 
 from __future__ import annotations
 
-from snkbe.flat import Flat
+from snkbe.flat import INT, Flat
 from snkbe.layout import MirError
 from snkbe.loads import forward_loads
 from snkbe.ranges import find_ranges
@@ -69,6 +69,8 @@ SEEN = 32  # and up: the slots for the words of Anys
 GLOBAL = 100  # and up: the slots of the image's globals
 CONSTANT = 1 << 20  # and up: those of its constants
 FUNCTION = 1 << 40  # and up: its functions' records, and
+MADE = 1 << 44  # and up: what new objects need: 1 << 40 times which of these
+MADE_TYPE, MADE_ROOM, MADE_LIST, MADE_BLOCK, MADE_CLASS = range(5)  # a class's type, the free cells for its objects, a list's type by its kind, that of a list's items' block, the free cells of a size
 CELL = 1 << 43  # and up: by pc, the types that an UNBOX met
 UNIT = 1 << 42  # ... the place that says where a function's own unit is
 WORD = 1 << 41  # ... a word of the code of one, 1 << 20 times the function and the word's place
@@ -81,6 +83,8 @@ DONE = 1 << 34  # what the VM gets of a function that came to its end
 NESTED = 1000  # units that may be under way at once: the native stack is not without end
 MOST_SEEN = 16  # Anys of one loop whose type is recorded
 MOST = 62  # registers: a set of them is one int, which may have 64 bits only
+MOST_FIELDS, MOST_ITEMS = 14, 14  # of an object or a list that the code makes itself
+PAGE_HEADER, PAGE_BITS = 0x630, 0x28  # of a page of the collector's: how long its header is, and where in it the bits of its cells are (gc.hpp)
 FEW = 8  # so often a unit is begun again without an instruction that turned out not to be taken
 
 
@@ -820,6 +824,9 @@ class Unit(Front):
                 elif op == CALLN and r >= a:
                     letter = passed(self.native(pc).params, r - a)
                     t = K_FLOAT if letter == "f" else K_ANY if letter == "a" else UNSET
+                    if r == a + 1 and self.image.natives[word] == "list.fill" and self.known[pc] and self.known[pc][a] >= 0:
+                        of = self.k.all[self.known[pc][a]]
+                        t = [K_ANY, UNSET, K_FLOAT][of[2]] if of[0] == im.LIST and 0 <= of[2] <= 2 else UNSET
                 if t != K_FLOAT and t != K_ANY:
                     break
                 return t == K_ANY
@@ -993,6 +1000,8 @@ class Unit(Front):
             return kit.simple(name, i64, [T_I64, T_I64], [T_I64])
         if name == "above":
             return kit.simple("icmp", i64, [T_I64, T_I64], [T_I8], "ugt")
+        if name == "either":
+            return kit.simple("or", i64, [T_I64, T_I64], [T_I64])
         if name == "none of":
             return kit.simple("icmp", i64, [T_I64, T_I64], [T_I8], "eq")
         if name == "not under":
@@ -1001,6 +1010,8 @@ class Unit(Front):
             return kit.simple("icmp", i64, [T_I64, T_I64], [T_I8], "sge")
         if name == "is set":
             return kit.simple("icmp", i64, [T_I64, T_I64], [T_I8], "ne")
+        if name == "bits of":
+            return kit.simple("bitsf", i64, [T_F64], [T_I64])
         if name == "word of":
             return kit.simple("ptoi", i64, [T_PTR], [T_I64])
         if name == "load byte":
@@ -1149,6 +1160,10 @@ class Unit(Front):
             self.dirty |= 1 << a
             done.append(m.go(-1, [self.loaded_from(pc, self.offset(self.file, 8 * a), K_BOOL, K_BOOL, "vm")]))
             self.env[a] = m.enter([e for e in done if e >= 0], [T_I8], 1)[0]
+        elif (op == NEW or op == NEWLIST) and self.makes(pc):
+            pass
+        elif op == CALLN and self.fills(pc):
+            pass
         elif HELPED[op] or op == EQT:
             self.do(pc)
             if WRITES[op]:
@@ -1156,6 +1171,152 @@ class Unit(Front):
                 self.env[a] = self.loaded_from(pc, self.offset(self.file, 8 * a), gives if gives > K_FLOAT else self.given(pc), gives, "vm") if gives != K_NONE else -1
         else:
             return False
+        return True
+
+    # ---- new objects
+
+    def cell(self, room: int, size: int, slow: list[int]) -> int:
+        """A cell of `size` bytes, a multiple of 16, as the collector's allocate() takes one (gc.hpp): from the free ones, or the next of the
+        page. `slow` gets the ways where there is none. Whoever asks has asked `may_make`, and writes all of it."""
+        m = self.b
+        no: list[int] = []
+        free = self.core("load word", [self.offset(room, 16)])
+        some, none = m.branch(self.core("is set", [free, m.number(T_I64, 0)]), -1, no, -1, no)
+        m.enter([some], no, 0)
+        p = self.core("load ptr", [self.offset(room, 16)])
+        self.core("store word in heap", [self.core("load word", [p]), self.offset(room, 16)])
+        ways = [m.go(-1, [p])]
+        m.enter([none], no, 0)
+        p = self.core("load ptr", [room])
+        end = self.core("word of", [self.offset(p, size)])
+        far, on = m.branch(self.core("above", [end, self.core("load word", [self.offset(room, 8)])]), -1, no, -1, no)
+        slow.append(far)
+        m.enter([on], no, 0)
+        self.core("store word in heap", [end, room])
+        ways.append(m.go(-1, [p]))
+        p = m.enter(ways, [T_PTR], 1)[0]
+        # its bit in the page (by a multiplication: cell_index())
+        within = self.core("and", [self.core("word of", [p]), m.number(T_I64, 0xFFFF)])
+        page = self.core("ptradd", [p, self.core("sub", [m.number(T_I64, 0), within])])
+        far_in = self.core("add", [within, m.number(T_I64, -PAGE_HEADER)])
+        i = self.core("lshr", [self.core("mul", [far_in, m.number(T_I64, ((1 << 32) + size - 1) // size)]), m.number(T_I64, 32)])
+        at = self.offset(self.core("ptradd", [page, self.core("shl", [self.core("lshr", [i, m.number(T_I64, 6)]), m.number(T_I64, 3)])]), PAGE_BITS)
+        bit = self.core("shl", [m.number(T_I64, 1), self.core("and", [i, m.number(T_I64, 63)])])
+        self.core("store word in heap", [self.core("either", [self.core("load word", [at]), bit]), at])
+        return p
+
+    def may_make(self, size: int, slow: list[int]) -> None:
+        """Counts so many bytes; `slow` gets the ways where the collector marks, sweeps or wants a step: there the VM makes the objects."""
+        m = self.b
+        no: list[int] = []
+        busy = self.core("and", [self.core("load word", [self.place(MARKING)]), m.number(T_I64, 0xFFFF)])
+        far, on = m.branch(self.core("is set", [busy, m.number(T_I64, 0)]), -1, no, -1, no)
+        slow.append(far)
+        m.enter([on], no, 0)
+        n = self.core("add", [self.core("load word", [self.place(TO_STEP)]), m.number(T_I64, size)])
+        far, on = m.branch(self.core("not below", [n, m.number(T_I64, 0)]), -1, no, -1, no)
+        slow.append(far)
+        m.enter([on], no, 0)
+        self.core("store word in heap", [n, self.place(TO_STEP)])
+
+    def need(self, which: int, n: int) -> int:
+        return self.place(MADE + (which << 40) + n)
+
+    def put_made(self, words: list[int], p: int, at: int) -> None:
+        for i in range(len(words)):
+            self.core("store word in made", [words[i], self.offset(p, at + 8 * i)])
+
+    def new_items(self, p: int, words: list[int], slow: list[int]) -> None:
+        """Into the list at p, which is empty: its block with these, each of 8 bytes."""
+        zero = self.b.number(T_I64, 0)
+        size = (16 + 8 * len(words) + 15) // 16 * 16
+        room = (size - 16) // 8
+        q = self.cell(self.need(MADE_CLASS, size // 16 - 1), size, slow)
+        self.put_made([self.core("word of", [self.need(MADE_BLOCK, 0)]), zero, *words, *[zero] * (room - len(words))], q, 0)
+        n = self.b.number(T_I64, len(words))
+        for at, x in [(8, self.core("word of", [self.offset(q, 16)])), (16, n), (24, self.b.number(T_I64, room))]:
+            self.core("store word in size", [x, self.offset(p, at)])
+        self.core("store word in made", [self.core("word of", [q]), self.offset(p, 32)])
+
+    def item_words(self, regs: list[int], kind: int) -> list[int]:
+        """What these registers hold, as items of a list of that kind."""
+        out: list[int] = []
+        for r in regs:
+            x = self.stored(r, [K_ANY, K_INT, K_FLOAT, K_BOOL, K_OBJECT][kind])
+            out.append(self.core("bits of", [x]) if kind == 2 else self.core("word of", [x]) if kind == 4 else x)
+        return out
+
+    def makes(self, pc: int) -> bool:
+        """A new object, or a list of a few items, in a cell that the code takes itself; where it cannot, by the VM."""
+        op, a, b, c = self.parts(pc)
+        m = self.b
+        zero = m.number(T_I64, 0)
+        slow: list[int] = []
+        gives = self.regs_after[a]
+        if self.mir(gives) != self.k.ref:
+            return False
+        if op == NEW:
+            n = self.f.code[pc] >> 16
+            cls = self.image.classes.get(self.image.classrefs[n])
+            if cls is None or self.header != 16 or len(cls.fields) > MOST_FIELDS:
+                return False
+            fields = len(cls.fields)
+            size = (self.header + 8 * fields + 15) // 16 * 16
+            self.may_make(self.header + 8 * fields, slow)
+            p = self.cell(self.need(MADE_ROOM, n + (fields << 20)), size, slow)
+            self.put_made([self.core("word of", [self.need(MADE_TYPE, n)]), m.number(T_I64, fields), *[zero] * (size // 8 - 2)], p, 0)
+        else:
+            kind = self.f.code[pc + 1]
+            if kind not in [0, 1, 2, 4] or c > MOST_ITEMS:
+                return False
+            words = self.item_words([b + i for i in range(c)], kind)
+            self.may_make(40 + (16 + 8 * c if c else 0), slow)
+            p = self.cell(self.need(MADE_CLASS, 2), 48, slow)
+            self.put_made([self.core("word of", [self.need(MADE_LIST, kind)])], p, 0)
+            for at in [8, 16, 24]:
+                self.core("store word in size", [zero, self.offset(p, at)])
+            self.put_made([zero, zero], p, 32)
+            if c:
+                self.new_items(p, words, slow)
+        done = [m.go(-1, [p])]
+        self.by_vm_else(pc, slow, done)
+        self.dirty |= 1 << a
+        self.env[a] = m.enter([e for e in done if e >= 0], [self.k.ref], 1)[0]
+        return True
+
+    def by_vm_else(self, pc: int, slow: list[int], done: list[int]) -> None:
+        """What the code could not do itself the VM does."""
+        _, a, _, _ = self.parts(pc)
+        no: list[int] = []
+        self.b.enter([e for e in slow if e >= 0], no, 0)
+        self.do(pc)
+        if self.f.code[pc] & 255 == CALLN:
+            done.append(self.b.go(-1, no))
+        else:
+            done.append(self.b.go(-1, [self.core("load ref in vm", [self.offset(self.file, 8 * a)])]))
+
+    def fills(self, pc: int) -> bool:
+        """`[x] * n`, for a list that was just made, of an n that is known."""
+        if self.image.natives[self.f.code[pc + 1]] != "list.fill":
+            return False
+        a = self.f.code[pc] >> 8 & 255
+        m = self.b
+        t = self.type_of(a)
+        kind = t[2] if t[0] == im.LIST else -1
+        if kind not in [0, 1, 2, 4] or self.get(a + 2) != K_SMALL:
+            return False
+        n = m.find(self.have(a + 2))
+        if m.what[n] != INT or not 0 < m.num[n] // 2 <= MOST_ITEMS:
+            return False
+        slow: list[int] = []
+        no: list[int] = []
+        count = m.num[n] // 2
+        words = self.item_words([a + 1], kind) * count
+        self.may_make(16 + 8 * count, slow)
+        self.new_items(self.read(a, self.k.ref), words, slow)
+        done = [m.go(-1, no)]
+        self.by_vm_else(pc, slow, done)
+        m.enter([e for e in done if e >= 0], no, 0)
         return True
 
     def compared_texts(self, pc: int, slow: list[int], turned: bool) -> list[int]:

@@ -1369,6 +1369,7 @@ struct Verifier {
         const Val zero{V_ZERO, 0, 0};
         if (name == "list.copy") { takes(1, 1); (void)same_list(); return at(a); }
         if (name == "list.repeat") { takes(2, 2); (void)same_list(); letter(a + 1, 'i'); return at(a); }
+        if (name == "list.fill") { takes(3, 3); want_type(a + 1, same_list()); letter(a + 2, 'i'); return zero; }
         if (name == "list.extend") { takes(2, 2); want_type(a + 1, shape(Shape{T_LIST, same_list(), 0, {}, 0})); return zero; }
         if (name == "list.irepeat" || name == "list.erase") { takes(2, 2); (void)same_list(); letter(a + 1, 'i'); return zero; }
         if (name == "list.own") { takes(1, 1); (void)same_list(); return zero; }

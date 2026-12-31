@@ -1722,6 +1722,21 @@ and arith fc ~fresh loc ty o (a : expr) (b : expr) d =
     abx fc "CALLN" base 2;
     word fc (native "list.extend");
     abc fc "MOV" d t 0
+  | TList _, A.Mult when (match a.e, b.e with ListLit [ _ ], _ | _, ListLit [ _ ] -> true | _ -> false) ->
+    (* [x] * n: one list, x n times in it *)
+    let base = temps loc fc 3 in
+    (match a.e with
+     | ListLit [ y ] -> into fc y (base + 1); into fc b (base + 2)
+     | _ -> into fc a (base + 2); (match b.e with ListLit [ y ] -> into fc y (base + 1) | _ -> ()));
+    let lit = match a.e with ListLit _ -> a | _ -> b in
+    abc fc "NEWLIST" base base 0;
+    word fc (storage_kind (elt_of loc lit.ty));
+    typed fc loc base lit.ty;
+    let made = temp loc fc in
+    abc fc "MOV" made base 0;
+    abx fc "CALLN" base 3;
+    word fc (native "list.fill");
+    abc fc "MOV" d made 0
   | (TList _ | TTupleOf _), A.Mult ->
     let base = temps loc fc 2 in
     (match base_ty a.ty with

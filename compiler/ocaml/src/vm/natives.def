@@ -233,6 +233,7 @@ list.copy = snakehead::to_tuple
 list.erase
 list.erase_slice
 list.extend
+list.fill
 list.insert
 list.irepeat
 list.own = snakehead::dyn::own_list

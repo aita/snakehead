@@ -237,6 +237,7 @@ list.copy                  ..>=       reads(items) reads(size) allocates
 list.erase                 ..>n       reads(items) reads(size) writes(items) writes(size) allocates raises
 list.erase_slice           ..>n
 list.extend                ..>n       reads(items) reads(size) writes(items) writes(size) allocates raises
+list.fill                  ..>n       reads(items) reads(size) writes(items) writes(size) allocates raises
 list.insert                ..>n       reads(items) reads(size) writes(items) writes(size) allocates raises
 list.irepeat               ..>n       reads(items) reads(size) writes(items) writes(size) allocates raises
 list.own                   ..>n      raises
