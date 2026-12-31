@@ -50,6 +50,7 @@ let table =
     flag Build "no-eager-free" ~cpp:true;
     flag Build "assert-ranges" ~cpp:true;
     valued Build "hash-seed" (Text "a number, 0 to 4294967295") ~cpp:true ~key:"hash_seed=...";
+    flag Build "load-native" ~cpp:true ~key:"load_native=True";
     flag Build "host-threads" ~key:"host_threads=True";
     flag Build "host-shares" ~key:"host_shares=True";
     flag Build "host-enters" ~key:"host_enters=True";

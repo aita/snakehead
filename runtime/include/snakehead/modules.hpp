@@ -391,6 +391,11 @@ Any plain_loads(const bytes& data, const str& modules);
 SNAKEHEAD_EXPORT namespace snakehead::loading {
 
 Any import_module(const str& name);
+// ... what the imports of a compiled module that is loaded are (stdlib/_snakehead_load.py; docs/design/loading.md, 4)
+Any import_first(const str& name);
+Any import_from(const str& module, const str& name);
+void star(const str& module, const str& taken);
+bool star_has(const str& module, const str& name);
 list<str> search_path();
 void provide(const str& name, const str& names, const Any& get, const Any& set);   // a module of the program's (stdlib/importlib.py)
 // ... and the classes that a loaded module may derive from (runtime/vm/derived.inc)

@@ -88,6 +88,7 @@ Part of the compiler's documentation: the index is [COMPILER.md](../COMPILER.md)
 | `compiler/ocaml/src/cpp/` | the C++ tree, its emitter, line records for the source map; `split.ml`: a module's tree as a header and a source (the header form); `spelling.ml`: the short names a file writes (`py::print`, `str`, a local's own name) |
 | `compiler/ocaml/src/driver/` | clang, MSVC, GCC (the header form) and Emscripten, the runtime (module or sources) built once per toolchain, the build (`build.ml`, `toolchain.ml`, `jobs.ml`), running a wasm build (`wasm.ml`); `bundle.ml`, `pack.ml`: `--kind=bundle` and `--pack`; `summary.ml`: the interface summaries; `timings.ml`: `--timings`; `stubgen.ml`, `annotate.ml`: those commands; `astcheck.ml`: `check`'s comparison with CPython's `ast` |
 | `compiler/ocaml/src/driver/native.ml` | the C libraries of standard modules (zlib, SQLite, HACL\*, libbzip2, liblzma, libzstd): the one table, the search for the system's, the sources fetched, checked and compiled (docs/design/native-libs.md) |
+| `compiler/ocaml/src/driver/loadable.ml` | a module compiled to C++ for a program to load (`build --module`, `--load-native`): what its units are compiled with, the key that it shares with the program, its entry; `runtime/vm/native.cpp` opens it (design/loading.md, 4) |
 | `compiler/ocaml/src/driver/standard.ml` | the image of those standard modules that the program does not import itself, compiled once and kept in the cache |
 | `compiler/ocaml/src/cli/repl.ml`, `compiler/ocaml/src/term/` | the REPL's host side ([design/repl.md](design/repl.md)): what was typed as cells, compiled again when a name in them is bound anew; the line editor, its keys, its history file, the columns of characters (`width_data.ml`, written by `tools/unicode_tables.py`) |
 | `compiler/ocaml/src/fmt/` | `snakehead fmt`: the layout IR and printer (`doc.ml`), what the formatter reads of the source besides the tree (`src.ml`), literals (`strings.ml`), the AST printer (`pyfmt.ml`), `--diff` (`udiff.ml`) |
@@ -275,7 +276,7 @@ python bench/host_frames/speed.py [--update]        # instructions a frame of lo
                                                     # release's (bench/README.md); the CI's job "speed"
 python tests/rejects_test.py                        # tests/rejects: the expected error at the expected place, by check and by cpp
 python tests/ffi_test.py [--cc msvc] [--cc wasm] [--modules]  # snakehead.ffi: tests/ffi against CPython's cffi (or tests/ffi/expected.json), with a library built from tests/ffi/tiny.c
-python tests/loading_test.py [--sanitize address] [--gc checked] [--compiled] [--fuzz N] [--seed S]  # importlib.import_module on the VM: tests/loading as CPython, what is
+python tests/loading_test.py [--sanitize address] [--gc checked] [--compiled] [--native] [--fuzz N] [--seed S]  # importlib.import_module on the VM: tests/loading as CPython, what is
                                                     # refused, tests/cases as modules, whole images that lie, and damaged ones, which never end the VM
 python tests/pickle_test.py [--sanitize address] [--compiled] [--fuzz N] [--seed S] [--update]  # pickle's streams, damaged ones among them: loads() gives what
                                                     # CPython's C unpickler gives, or the same exception

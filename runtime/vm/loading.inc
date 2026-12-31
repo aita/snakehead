@@ -377,36 +377,70 @@ void trace_modules(Tracer& t) noexcept
 }
 #endif
 
-// The file NAME.ENDING on sys.path: its descriptor, or -1 where there is none
-int found_on_path(const std::string& name, const char* ending, std::string* file)
+// The file NAME.ENDING on sys.path, of several endings the first that a directory has: its descriptor, or -1 where there is none
+int found_on_path(const std::string& name, std::initializer_list<const char*> endings, std::string* file)
 {
     const list<str> dirs = list<str>::of_object(static_cast<ListObject<str>*>(search_path()));
     for (std::int64_t i = 0; i < dirs.size().value(); i++) {
         const std::string dir = dirs[Int(i)].text();
         if (dir.find('\0') != std::string::npos)
             continue;
-        *file = dir + (dir.empty() || dir.back() == '/' || (SNAKEHEAD_VM_BACKSLASH && dir.back() == '\\') ? "" : "/") + name + ending;
+        for (const char* const ending : endings) {
+            *file = dir + (dir.empty() || dir.back() == '/' || (SNAKEHEAD_VM_BACKSLASH && dir.back() == '\\') ? "" : "/") + name + ending;
 #if defined(_WIN32)
-        wchar_t wide[4096];
-        const int f = MultiByteToWideChar(CP_UTF8, 0, file->c_str(), -1, wide, 4096) == 0 ? -1 : snakehead::detail::open_file(wide);
+            wchar_t wide[4096];
+            const int f = MultiByteToWideChar(CP_UTF8, 0, file->c_str(), -1, wide, 4096) == 0 ? -1 : snakehead::detail::open_file(wide);
 #else
-        const int f = snakehead::detail::open_file(file->c_str(), false);
+            const int f = snakehead::detail::open_file(file->c_str(), false);
 #endif
-        if (f >= 0)
-            return f;
+            if (f >= 0)
+                return f;
+        }
     }
     return -1;
 }
 
 void not_loaded(const std::string& file, const std::string& why) { throw_refused<ImportError>("cannot load " + file + ": " + why); }
 
-// The modules of the image NAME.shbc on sys.path among the entries; false: an exception is pending
+#if SNAKEHEAD_VM_BORDER
+// The modules of the compiled file NAME.shso (docs/design/loading.md, 4), which its code hands over as the program's own are: provide_module
+bool open_compiled(const std::string& name, const std::string& file)
+{
+    const std::size_t before = module_entries().size();
+    std::string why;
+    {
+        const Left left;
+        why = border::open_native(file, name);
+    }
+    if (why.empty() && !raised() && module_named(name) == nullptr)
+        why = "it has no module " + name;
+    if (!why.empty())
+        not_loaded(file, why);
+    for (std::size_t i = before; i < module_entries().size(); i++)
+        module_entries()[i]->file = file;
+    return !raised();
+}
+#endif
+
+// The modules of the image NAME.shbc on sys.path among the entries, or of the compiled NAME.shso where the program loads those, which goes
+// first in a directory that has both; false: an exception is pending
 bool find_image(const std::string& name)
 {
     std::string file;
-    const int f = found_on_path(name, ".shbc", &file);
+#if SNAKEHEAD_VM_BORDER
+    const int f = border::open_native != nullptr ? found_on_path(name, {".shso", ".shbc"}, &file) : found_on_path(name, {".shbc"}, &file);
+    if (f >= 0 && file.ends_with(".shso")) {
+        snakehead::detail::close_file(f);
+        return open_compiled(name, file);
+    }
+#else
+    const int f = found_on_path(name, {".shbc"}, &file);
+#endif
     if (f < 0) {
-        if (const int source = found_on_path(name, ".py", &file); source >= 0) {
+        if (const int compiled = found_on_path(name, {".shso"}, &file); compiled >= 0) {
+            snakehead::detail::close_file(compiled);
+            throw_text<ModuleNotFoundError>("No module named '" + name + "' (" + file + " is there, but only a program built with --load-native loads compiled modules)");
+        } else if (const int source = found_on_path(name, {".py"}, &file); source >= 0) {
             snakehead::detail::close_file(source);
             throw_text<ModuleNotFoundError>("No module named '" + name + "' (" + file + " is there, but a program loads bytecode: make it with `snakehead vm --module "
                                             + file + "`)");

@@ -13,6 +13,7 @@
 - Those of them that it accepts are imported by a program: they print what they do under CPython.
 - The common loops of tests/vm_jit_test.py in modules: the JIT's compiled code is not left there either.
 - With --compiled, the programs that load are compiled to C++ and hold the VM; the rest is the same.
+- With --native, the modules are compiled to C++ too (`snakehead build --module`), but for those of BYTECODE; and what is refused of such files.
 - Whole images that lie (LIED): one function given code written here, honest and with one thing wrong. The honest one runs, the
   other is refused by name.
 - --fuzz: N damaged images (default 3000), each loaded and its functions called in a process of its own. It is refused
@@ -54,6 +55,14 @@ STANDARD = ("shared", "many", "text", "data", "files", "tools", "calls", "raises
 DERIVE = ("shapes", "plugins", "errors", "more", "std", "star", "refused", "data", "data_refused", "level", "base", "line", "line_refused")
 PLUGINS = ("hello.py", "maths.py", "pack", "fails.py", "needs.py", "shapes.py", "optionals.py", "one.py", "two.py", "both.py", "calls.py", "stepping.py", "held.py",
            "early.py", "early2.py", "early_late.py", "reads_early.py", "reads_import_plug.py", "reads_called_plug.py", "reads_inside_plug.py", "own_names_plugin.py", "sets.py", *(f"std_{n}.py" for n in STANDARD), *(f"across_{n}.py" for n in ACROSS), *(f"derive_{n}.py" for n in DERIVE), "given_iterables.py", "given_tables.py", "given_functions.py", "given_wrong.py", "open_bare.py", "open_hinted.py", "strict_plug.py")
+
+DERIVES = "derives from one of a module imported while the program runs, which a module compiled to C++ cannot do yet"
+# With --native: the plugins that are loaded as bytecode all the same, and what the compiler says of them
+BYTECODE = {**{f"derive_{n}.py": DERIVES for n in DERIVE}, "given_iterables.py": DERIVES,
+            "derive_base.py": "Mixin has no base class with a method area",
+            # (super().area() of a class that another has beside the program's. These compile, but the VM's csv.reader has rows, lists that it holds, that do not go to compiled code,
+            # and its pickle does not know a compiled class)
+            "std_text.py": "", "std_data.py": ""}
 
 # what tests/loading/plugins/derive_refused.py prints
 # What given_wrong.py prints: a dict that typed code holds takes no key and no value of another type
@@ -198,6 +207,9 @@ WRAPS = {
 # ... in a program compiled to C++ alone: a tuple in an exception's args is a copy there, and its repr ends a cycle a turn later
 NOT_THE_SAME_COMPILED = {"dynamic_repr_cycles",
                          "gc_freeze"}   # (gc.freeze() of a loaded module freezes nothing there)
+# ... in a module compiled to C++, whose standard modules are the VM's (docs/usage.md, "Compiled to C++"): json asks a __len__, a tuple is copied, a generic method of
+# a library's object is not found; and what dynamic code in C++ has not
+NOT_THE_SAME_NATIVE = {"dynamic_below_json", "dynamic_copy_shapes", "random_choice_sequences", "mmap_two_maps", "struct_pack_into_mmap"}
 # A module whose function victim(x) is given other code: whole images that lie
 LIES = """import math
 
@@ -361,6 +373,7 @@ class Suite:
         self.stress = False
         self.slow = False   # (a collection at every safe point)
         self.programs: dict[str, list[str]] = {}
+        self.native = False   # (the modules are compiled to C++ too: --native)
 
     def program(self, directory: Path, name: str, project: str = "") -> list[str]:
         """The command that runs the program `name` of a directory: on the VM, or compiled to C++."""
@@ -372,7 +385,7 @@ class Suite:
                 self.programs[name] = [str(self.shvm), str(image)]
             else:
                 # (a build directory for all of them: it has the VM's objects)
-                r = subprocess.run([str(self.snakehead), "build", *self.compiled, *options, f"{name}.py", "-o", str(self.out / "build")], cwd=directory, env={**os.environ, "PYTHON": str(self.out / "no-python")},   # (a build runs no Python)
+                r = subprocess.run([str(self.snakehead), "build", *self.compiled, *(["--load-native"] if self.native else []), *options, f"{name}.py", "-o", str(self.out / "build")], cwd=directory, env={**os.environ, "PYTHON": str(self.out / "no-python")},   # (a build runs no Python)
                                    capture_output=True, text=True, encoding="utf-8", timeout=1200)
                 self.programs[name] = r.stdout.splitlines()[-1:]
             if r.returncode != 0:
@@ -399,6 +412,19 @@ class Suite:
         self.failures += 1
         print(f"FAIL {what}" + (f"\n{detail}" if detail else ""))
 
+    def compiled_module(self, source: Path, image: Path) -> subprocess.CompletedProcess[str]:
+        """`snakehead build --module` of a copy of the source, as what it makes is beside that; the .shso in the image's place."""
+        assert self.compiled is not None
+        place = self.out / "sources" / f"{image.parent.name}-{image.stem}"
+        shutil.rmtree(place, ignore_errors=True)
+        place.mkdir(parents=True)
+        copy = place / (source.name if source.is_dir() else f"{image.stem}.py")
+        shutil.copytree(source, copy) if source.is_dir() else shutil.copy(source, copy)
+        r = subprocess.run([str(self.snakehead), "build", "--module", *self.compiled, str(copy), "-j", "1", "-o", str(place / "build")], capture_output=True, text=True, encoding="utf-8", timeout=600)
+        if r.returncode == 0:
+            shutil.move(place / f"{image.stem}.shso", image.with_suffix(".shso"))
+        return r
+
     def module(self, source: Path, image: Path) -> subprocess.CompletedProcess[str]:
         return subprocess.run([str(self.snakehead), "vm", "--module", str(source), "-o", str(image)], capture_output=True, text=True, encoding="utf-8", timeout=120)
 
@@ -411,12 +437,19 @@ class Suite:
     def compare(self) -> None:
         images = self.out / "images"
         images.mkdir()
-        for p in PLUGINS:
-            r = self.module(HERE / "plugins" / p, images / (Path(p).stem + ".shbc"))
+        with ThreadPoolExecutor(os.cpu_count() or 2) as ex:
+            made = list(ex.map(lambda p: (self.compiled_module if self.native and p not in BYTECODE else self.module)(HERE / "plugins" / p, images / (Path(p).stem + ".shbc")), PLUGINS))
+        for p, r in zip(PLUGINS, made, strict=True):
             if r.returncode != 0:
                 self.fail(f"plugins/{p}", r.stderr)
+        if self.native:   # (and the list says no more than it has to)
+            for p in BYTECODE:
+                r = self.compiled_module(HERE / "plugins" / p, self.out / Path(p).with_suffix(".shbc"))
+                self.expect(f"plugins/{p}, compiled", r.stderr, BYTECODE[p])
         want = subprocess.run([sys.executable, "-B", "app.py", "plugins"], cwd=HERE, capture_output=True, text=True, encoding="utf-8", timeout=60)
         got = subprocess.run([*self.program(HERE, "app"), str(images)], cwd=HERE, env=self.env, capture_output=True, text=True, encoding="utf-8", timeout=1800)
+        if self.native:   # (a compiled module that is running has its functions from the start: docs/usage.md)
+            want.stdout = want.stdout.replace("two sees False", "two sees True")
         if (want.returncode, want.stdout) != (got.returncode, got.stdout) or want.returncode != 0:
             self.fail("app.py", f"CPython ({want.returncode}):\n{want.stdout}{want.stderr}\nhere ({got.returncode}):\n{got.stdout}{got.stderr}")
         # calls and exceptions through both, with their tracebacks (without the files' directories, and the marks under a line)
@@ -549,6 +582,64 @@ class Suite:
         (d / "renamed.shbc").write_bytes(good)
         self.expect("renamed", self.call(d, "renamed", "cube"), "renamed.shbc: it defines hello.")
 
+    def native_refusals(self) -> None:
+        """Compiled modules that are refused before anything of them runs, or for what the system says."""
+        assert self.compiled is not None
+        d = self.out / "native"
+        d.mkdir()
+        (d / "loud.py").write_text("print('it ran')\n\n\ndef f():\n    return 1\n", encoding="utf-8")
+        r = self.compiled_module(d / "loud.py", d / "loud.shbc")
+        if r.returncode != 0:
+            return self.fail("loud", r.stderr)
+        good = (d / "loud.shso").read_bytes()
+        key = b"\nsnakehead-module-key\n"
+        at = good.index(key) + len(key)
+        lines = good[at:good.index(b"\0", at)].decode().splitlines()
+
+        def other(what: str) -> bytes:
+            """The library with the last letter of one of its key's lines changed"""
+            line = next(x for x in lines if x.startswith(what + " ")).encode()
+            return good.replace(line + b"\n", line[:-1] + (b"0" if line[-1:] != b"0" else b"1") + b"\n", 1)
+        wrong = "than the program: "
+        cases = {
+            "snakehead": (other("snakehead"), "it was made with another snakehead " + wrong), "compiler": (other("compiler"), "it was made with another compiler " + wrong),
+            "options": (other("options"), "it was made with another options " + wrong), "runtime": (other("runtime"), "it was made with another runtime " + wrong),
+            "key": (good.replace(key, b"\nsnakehead-module-kex\n"), "it is no compiled module of Snakehead's"), "text": (b"print('hello')\n", "it is no compiled module of Snakehead's"),
+            "cut": (good[: at + 2000], "the file is cut"),
+        }
+        for what, (data, says) in cases.items():
+            place = d / what
+            place.mkdir()
+            (place / "loud.shso").write_bytes(data)
+            got = self.call(place, "loud", "f")
+            self.expect(what, got, f"ImportError cannot load {place}/loud.shso: ")
+            self.expect(what, got, says)
+            if "it ran" in got:
+                self.fail(what, got)
+        self.expect("loud", self.call(d, "loud", "f"), "it ran\ncalled")
+        # another file's name, and the first of two in one directory
+        (d / "renamed.shso").write_bytes(good)
+        self.expect("renamed", self.call(d, "renamed", "f"), "renamed.shso: it is the module loud")
+        (d / "loud.shbc").write_bytes(b"no image")
+        self.expect("both", self.call(d, "loud", "f"), "it ran\ncalled")
+        # other options than the program's; and a program that has not asked for such modules
+        r = subprocess.run([str(self.snakehead), "build", "--module", *self.compiled, "--no-debug", str(d / "loud.py"), "-o", str(d / "build")], capture_output=True, text=True, timeout=600)
+        if r.stdout.strip() != f"{d}/loud.shso":
+            self.fail("--no-debug", r.stdout + r.stderr)
+        self.expect("--no-debug", self.call(d, "loud", "f"), "it was made with another options " + wrong)
+        (d / "loud.shbc").unlink()
+        self.native = False
+        self.programs.pop("caller")
+        self.expect("without --load-native", self.call(d, "loud", "f"), f"ModuleNotFoundError No module named 'loud' ({d}/loud.shso is there, but only a program built with --load-native loads compiled modules)")
+        self.native = True
+        self.programs.pop("caller")
+        for options, says in ((["--static-cxx"], "need the C++ standard library that the program shares with them: not with --static-cxx"), (["--modules"], "are not built as C++ modules")):
+            r = subprocess.run([str(self.snakehead), "build", "--module", *options, str(d / "loud.py"), "-o", str(d / "build")], capture_output=True, text=True, timeout=120)
+            self.expect(" ".join(options), r.stderr, says)
+        (d / "plain.py").write_text("print(1)\n", encoding="utf-8")
+        r = subprocess.run([str(self.snakehead), "build", "--load-native", "plain.py", "-o", "build"], cwd=d, capture_output=True, text=True, timeout=120)
+        self.expect("plain", r.stderr, "--load-native (load_native= in snakehead.build) is of a program that loads modules")
+
     # -- the corpus ------------------------------------------------------------------------------
 
     def corpus(self, every: int) -> list[Path]:
@@ -559,6 +650,12 @@ class Suite:
 
         def one(f: Path) -> tuple[Path | None, str]:
             image = d / f"{f.stem}.shbc"
+            if self.native:
+                r = self.compiled_module(f, image)
+                shutil.rmtree(self.out / "sources" / f"{d.name}-{f.stem}")
+                if r.returncode != 0 and "error: " in r.stderr and not re.search(r"\.(cpp|hpp):\d+:\d+: error|ld\.lld: error", r.stderr):
+                    return None, "does not compile"
+                return image, "" if r.returncode == 0 else r.stderr[-3000:]
             if self.module(f, image).returncode != 0:
                 return None, "does not compile"
             return image, self.verify(f.stem, image)
@@ -613,7 +710,7 @@ class Suite:
                     slow += 1
                 elif why == "library":
                     library += 1
-                elif image.stem not in NOT_THE_SAME and not (self.compiled is not None and image.stem in NOT_THE_SAME_COMPILED):
+                elif image.stem not in NOT_THE_SAME and not (self.compiled is not None and image.stem in NOT_THE_SAME_COMPILED) and not (self.native and image.stem in NOT_THE_SAME_NATIVE):
                     self.fail(f"tests/cases/{image.stem}.py, imported", why)
         print(f"imported, as CPython: {same} of {len(images)}" + (f", {library} that need a C library" if library else "") + (f", {slow} not done in two minutes" if slow else ""))
 
@@ -784,11 +881,13 @@ def main() -> int:
     ap.add_argument("--stress", action="store_true", help="with --compiled: a whole collection at every safe point, and freed cells poisoned")
     ap.add_argument("--gc", choices=["mini", "checked"], help="the collector (default: the one that shvm has by itself); checked: the incremental collector, at work at every safe point, each mark "
                     "checked by a second one (runtime/vm/build.py --gc-stress)")
+    ap.add_argument("--native", action="store_true", help="the modules are compiled to C++ too, and the programs built with --load-native (Linux); implies --compiled")
     a = ap.parse_args()
+    a.compiled = a.compiled or a.native
     if a.sanitize and a.gc == "checked":
         ap.error("--sanitize is with the mini collector")
     require_oracle("loading_test")
-    shvm = a.shvm
+    shvm = a.snakehead if a.native else a.shvm   # (nothing runs on shvm there)
     if shvm is None:
         out = ROOT / "build" / ("vm-loading-asan" if a.sanitize else f"vm-loading-{a.gc}" if a.gc else "vm-loading")
         options = ["--sanitize", a.sanitize, "--arena", str(1 << 20)] if a.sanitize else ["--gc", "incremental", "--gc-stress"] if a.gc == "checked" else ["--gc", a.gc] if a.gc else []
@@ -799,6 +898,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
         s = Suite(a.snakehead.resolve(), shvm.resolve(), Path(tmp).resolve())
         s.slow = a.stress or a.gc == "checked"
+        s.native = a.native
         if a.compiled:
             s.compiled = (["--release"] if a.release else []) + (["--int", a.int] if a.int else [])
             s.wraps = a.int is not None
@@ -807,15 +907,18 @@ def main() -> int:
                 os.environ["SNAKEHEAD_CLANG_FLAGS"] = os.environ.get("SNAKEHEAD_CLANG_FLAGS", "") + " -DSNAKEHEAD_GC_STRESS=1 -DSNAKEHEAD_GC_POISON=1"
         s.caller()
         s.compare()
-        if a.compiled:
+        if a.native:
+            s.native_refusals()
+        elif a.compiled:
             s.made_files()
-        if not s.slow and a.int is None and sys.platform == "linux" and platform.machine() == "x86_64" and not (shvm.parent / "shvm.nojit").exists():   # (runtime/vm/build.py, jit_stencils)
+        if not a.native and not s.slow and a.int is None and sys.platform == "linux" and platform.machine() == "x86_64" and not (shvm.parent / "shvm.nojit").exists():   # (runtime/vm/build.py, jit_stencils)
             s.loops()
-        s.refusals()
-        s.lies()
+        if not a.native:
+            s.refusals()
+            s.lies()
         accepted = s.corpus(a.corpus)
         s.run_corpus(accepted)
-        if a.fuzz:
+        if a.fuzz and not a.native:
             # (not those that end the program themselves, or take long)
             calm = [p for p in accepted if not re.match(r"int_|system_exit|keyboard_|time_|heap_|threads", p.stem)]
             own = [s.out / "images" / f"{n}.shbc" for n in ("hello", "maths", "pack", "shapes")]

@@ -3,7 +3,7 @@
 Part of the compiler's documentation: the index is [COMPILER.md](../../COMPILER.md).
 
 **Status: decided, A and B for 0.4, C for 0.5** (2026-12-26). A is built ([docs/ffi.md](../ffi.md)), and B, for programs that
-run on the register VM and for those compiled to C++, which hold it ([vm-in-programs.md](vm-in-programs.md)) ([docs/usage.md](../usage.md), "Modules loaded while a program runs"); section 9 says what building them settled, and section 11 how a loaded class derives from the program's. C is not built.
+run on the register VM and for those compiled to C++, which hold it ([vm-in-programs.md](vm-in-programs.md)) ([docs/usage.md](../usage.md), "Modules loaded while a program runs"); section 9 says what building them settled, and section 11 how a loaded class derives from the program's. C is built for Linux, and with it the form of D that the owner has approved (section 4).
 
 What a program may load after it has started, how it says so in Python, and what is checked: a C library
 chosen at run time, a module as bytecode, and a compiled module in a development build.
@@ -14,8 +14,8 @@ chosen at run time, a module as bytecode, and a compiled module in a development
 |---|---|---|---|
 | A | a C library, its functions known from a cdef | any program | Windows, Linux, macOS, Android |
 | B | a Python module as VM bytecode (an image) | a program with the VM linked in | everywhere, the web and iOS included |
-| C | a module Snakehead compiled, while it is being developed | a development build | Windows, Linux |
-| D | a module Snakehead compiled, shipped apart from the program | nobody now | see section 5 |
+| C | a module Snakehead compiled, while it is being developed | a program built with `--load-native`, in the dev profile | Linux; Windows not yet |
+| D | a module Snakehead compiled, shipped apart from the program | the same in the release profile, where both are made by one version and one toolchain | as C; see section 5 |
 
 Each has its own mechanism because each has a different thing in common with the program: A shares the
 C ABI, B the VM's instruction set, C the whole C++ of the runtime.
@@ -107,25 +107,58 @@ for name in names:
 
 ## 4. C: a compiled module in a development build
 
-Decided: the executable keeps the runtime, the edited modules are shared libraries built by the same
-toolchain, checked by a key. And:
+**Built for 0.5, on Linux** (2026-12-31). Decided: the executable keeps the runtime, the modules are shared libraries built by the same
+toolchain, checked by a key. What the building settled is **[Proposed]**:
 
-- **The thunk takes the context**: `Any (*)(Context*, const Any* args, std::size_t n)`. The VM has the context in hand, and a
-  module's code entered this way needs no thread-local read to find it. (Functions called directly
-  in C++ still read it, by the decided way.)
-- **The runtime stays in the executable**, not in a third library. Once the core is separate with a C
-  ABI, a shared `snakehead_core` becomes possible; it would make every allocation's slow path and every
-  container call an indirect one in all programs, to serve development builds only.
+```bash
+snakehead build --load-native app.py              # the program; or build(load_native=True)
+snakehead build --module plugins/greet.py         # plugins/greet.shso, with the program's options
+```
+
+1. **It is the same module as B's.** What `vm --module` makes an image of, dynamic code compiled alone (`Syntax.Loaded`), goes to the C++ back end. So it finds the
+   program by name, takes and gives the same values, and may be loaded as `.shbc` or as `.shso`; a directory that has both gives the `.shso`. (`NAME.so` would be CPython's
+   own ending, which it takes before `NAME.py`.)
+2. **How it hands itself over**: as the program's own modules are handed to those that it loads. The library has the module of `Driver.Exports` in it, whose call of
+   `importlib._provide` gives the names and a function for their values. The VM's side needed nothing new for that, so there is no second record of what a
+   module exports, and no thunk of its own: a call of `greet.register` is one of a function value of compiled dynamic code.
+3. **What the two share.** The library has nothing of the runtime's sources. It is linked with its symbols open, and the program with `-rdynamic`, so that they are the program's: functions, descriptors,
+   and the state of a thread (`context`, the heap, the flag of the safe points), which generated code reads as a thread-local of the executable, without a call (`SNAKEHEAD_NATIVE_MODULE`,
+   `-ftls-model=initial-exec`). Inline functions and templates of the runtime's headers are weak in both: the first one loaded serves all, so a type of the runtime's has one address, which is what says a type.
+   The names of generated code (`snk::...`, and the runtime's templates over its types) are local to the library, by its version script: it may have its own copy of `functools`,
+   compiled for other uses than the program's.
+4. **The key** (`Driver.Loadable.key`) is a text in both, a line for each thing: this Snakehead's executable, the C++ compiler's version, the options that every unit is compiled with (the profile, `--int`,
+   the debug checks, `SNAKEHEAD_CLANG_FLAGS`), and the contents of the runtime. The library's is read in the file **before** `dlopen`, which would run its constructors; an `ImportError` names the first line
+   that differs, with both values. It is no protection against a file that lies: compiled code is not verified as an image is, and can do anything.
+5. **Nothing is closed.** A module that was changed is loaded by the next run of the program. The file is replaced by renaming, so a program that runs keeps the one it has.
+
+6. **What the library's objects do**: the standard modules that a compiled module imports are the VM's (section 9), so its values cross the border of [vm-in-programs.md](vm-in-programs.md) where an image's do
+   not. What that border does not take is met more often: usage.md lists it. One case was a fault of the border's own: a list of compiled dynamic code given to a typed function of the library's.
+
+**Measured** (2026-12-31, clang 18, 4 cores of a cloud machine, one program; the better of two runs): `bench/vm_jit/dyn.py` as a module of a release program, compiled against the VM with its JIT: `arith` 4.8 and 7.5 ms, `dfib` 1.2 and 1.1,
+`dobjects` 3.6 and 7.3, `dlist` 16.9 and 27.7; CPython 3.14: 45, 5, 38 and 49. The module is built in 1.7 s, the program in 44 s (release, the runtime compiled before); in the dev profile
+the two are close, 2.4 and 1.2 s. `-rdynamic` makes the program 10% larger
+(34.8 to 38.2 MB, with debug information).
+
+**Not there yet**, each with an error that says so:
+
+- a class that derives from one of the program's, the standard library's or another loaded module's. Section 11 makes such a class out of one of the VM's;
+  it needs a form for C++'s. Nor does a loaded module derive from a class of a compiled one. Such modules are loaded as bytecode, beside compiled ones;
+- Windows (per-thread state is read through the TEB there, decided 2026-12-20, with the dynamic C runtime for both), macOS, and `--static-cxx`;
+- replacing a module while the program runs;
+- hints: a loaded module's are not read (section 9), so its code is dynamic code's, compiled. Keeping those that name only built-in types would make it typed code.
 
 ## 5. D: what the new core changes for shipped native modules
 
-Decided: none are built; one built later takes the executable's toolchain. The
+**Approved by the owner** (2026-12-31), and what section 4 gives in the release profile: a module that works only with a program made by the same version of Snakehead and the same toolchain, which
+the key checks. It has to be built again for each release of the program.
+
+A module for programs of **other** versions or toolchains is not built. The
 reason: the module and the runtime meet in C++. When the core is mini-C++ with a C ABI and can be
 translated to C, a module generated **as C** meets it in C: the object header, the context's first
 fields, and a versioned table of the core's functions. Then any C compiler would do.
 
 It would still freeze those layouts for good, and generic containers would cross only by their
-representation. So the decision stands; the condition for reopening it is a program that needs native
+representation. So that stays undone; the condition for reopening it is a program that needs native
 speed in a part shipped separately, after the translation to C exists. Until then, keep the way open at
 no cost: **the core's functions take the context as a parameter and never call back through C++**.
 
@@ -145,7 +178,7 @@ no cost: **the core's functions take the context as a parameter and never call b
 1. **A**: small, and independent of the VM.
 2. **B**: the verifier and the hashes first, then `import_module`. Useful for a host's scripts at once.
 3. **C** (threads change the per-thread state).
-4. **D**: not planned.
+4. **D**: with C, for one version and one toolchain (section 5).
 
 A and B come in 0.4 (decided, 2026-12-24) and C in 0.5 (moved, 2026-12-26), together with tests that run on the VM and call the
 program's release build ([SPEC.md](../../SPEC.md), section 10): the record of what the VM may call is the same as C's.

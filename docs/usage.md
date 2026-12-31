@@ -135,6 +135,18 @@ CPython runs the same files, from `greet.py`.
 - **Where it is found**: among the modules imported already, then the program's own, then `NAME.shbc` in the directories of
   `sys.path`, which is empty until the program adds to it. A package is one image: `snakehead vm --module plugins/pack` makes
   `plugins/pack.shbc` of `plugins/pack/__init__.py` and all its modules.
+- **Compiled to C++** (Linux, clang or GCC): `snakehead build --module plugins/greet.py` makes `plugins/greet.shso`, a shared library, which a program built with `--load-native`
+  (or `build(load_native=True)`) loads as it does the `.shbc`, and before one in the same directory. The module does the same in either form, but for what is listed below.
+  - **Build both with the same Snakehead, C++ compiler and options** (`--release`, `--int`, `--no-debug`, ...). A module made otherwise is an `ImportError` that names what differs, before anything of it runs.
+    So it is for modules you build together with the program: while you develop them, or shipped with it. For others, use bytecode.
+  - It is **not checked** as an image is: load only what you built yourself.
+  - A module that has a class deriving from one of the program's, of another module's or of the library's does not compile so yet: load that one as bytecode. No class of another
+    module derives from one of a compiled module either. Not with `--static-cxx`.
+  - A changed module is found by the next run of the program, not by one that is running.
+  - What it does otherwise than the same module as bytecode: its functions and classes are there from the start of its top, also for a module that it imports and that imports it back; `memoryview()`
+    and what else dynamic code compiled to C++ does not have is a `TypeError`; and the standard modules that it imports, but for the small ones that are copies in it, are the VM's. So a generic method of an object
+    of theirs is not found (`random.Random(1).choice(xs)`, an `AttributeError`; `random.choice(xs)` is there); a tuple that one of their functions gives back is a copy (`copy.deepcopy(t) is t` is False);
+    a list that an object of theirs holds (a row of `csv.reader`) is a `TypeError`, and so is `pickle` of an object of a class of the module's; and `json.dumps()` asks the `__len__` of an object whose class derives from `dict` or `list`.
 - **What it gives** is a module whose attributes are read when the program runs: a module of the program that imports
   `importlib` is taken as with `--dynamic`. Its functions, classes and variables are the module's own; an exception
   of a class of its own is caught with `except Exception` and tested with `isinstance(e, m.Error)`.

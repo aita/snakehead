@@ -214,10 +214,8 @@ let rec package_files name dir =
       let d = within dir f in
       if Sys.is_directory d && Sys.file_exists (Filename.concat d "__init__.py") then package_files (name ^ "." ^ f) d else []) entries
 
-(* `snakehead vm --module FILE`: the image of a module, or of the package in a directory, alone, which a program
-   loads while it runs (importlib.import_module; docs/design/loading.md, 3). It is compiled as the import of a
-   program that has no other statement, and that program is left out. *)
-let vm_module ~(project : Semantic.Project.t) ~for_tests ~out file =
+(* A module that is compiled alone: its name, its directory, its file, or its package's directory, and the modules in it with their files *)
+let module_files file =
   let rec strip d = if String.length d > 1 && (Filename.check_suffix d "/" || Filename.check_suffix d Filename.dir_sep) then strip (String.sub d 0 (String.length d - 1)) else d in
   let file = strip file in
   let package = Sys.file_exists file && Sys.is_directory file in
@@ -227,15 +225,24 @@ let vm_module ~(project : Semantic.Project.t) ~for_tests ~out file =
   if not ident then failwith (Printf.sprintf "%s: %S is not a module's name" file name);
   let dir = Filename.dirname file in
   let file = within dir (Filename.basename file) in
-  let files = if package then package_files name file else [ (name, file) ] in
-  let root = Filename.concat dir "<load>.py" in
+  (name, dir, file, if package then package_files name file else [ (name, file) ])
+
+(* The program that imports [files], which is in no file: [root]. [rewrite]: a module's tree, where it is another than its file's *)
+let import_all ~name ~root ?(rewrite = fun _ -> None) files =
   let text = String.concat "" (List.map (fun (m, _) -> "import " ^ m ^ "\n") files) in
   Semantic.Front.loaded := Some (name, List.map snd files);
-  Semantic.Front.given := (fun path ->
-      if path = root then Some (text, Syntax.Parse.module_ text)
-      else if for_tests && path = file then let source = Syntax.Parse.read_file path in Some (source, Driver.Tests.rewrite (Syntax.Parse.module_ source))
+  Semantic.Front.given := (fun path -> if path = root then Some (text, Syntax.Parse.module_ text) else rewrite path);
+  Semantic.Dynamic.forced := List.map snd files
+
+(* `snakehead vm --module FILE`: the image of a module, or of the package in a directory, alone, which a program
+   loads while it runs (importlib.import_module; docs/design/loading.md, 3). It is compiled as the import of a
+   program that has no other statement, and that program is left out. *)
+let vm_module ~(project : Semantic.Project.t) ~for_tests ~out file =
+  let name, dir, file, files = module_files file in
+  let root = Filename.concat dir "<load>.py" in
+  import_all ~name ~root files ~rewrite:(fun path ->
+      if for_tests && path = file then let source = Syntax.Parse.read_file path in Some (source, Driver.Tests.rewrite (Syntax.Parse.module_ source))
       else None);
-  Semantic.Dynamic.forced := List.map snd files;
   (* (build(register=...) is the program's: what it exports is known when it runs) *)
   (* (a class whose second form does not compile has none; and an error anywhere else may be of what they change there) *)
   let compile () = let p = Semantic.Front.load_program ~project:{ project with register = Semantic.Project.Reg_none } root in
@@ -262,6 +269,22 @@ let vm_module ~(project : Semantic.Project.t) ~for_tests ~out file =
        let out = match out with Some o -> o | None -> Filename.concat dir (name ^ ".shbc") in
        Out_channel.with_open_bin out (fun oc -> output_string oc image);
        print_endline out
+
+(* `snakehead build --module FILE`: the same module or package as a shared library, for a program built with --load-native (Driver.Loadable):
+   NAME.shso beside it. [build ~loadable root] compiles it *)
+let build_module file build =
+  let name, dir, _, files = module_files file in
+  let root = within dir "_snk_load.py" in
+  import_all ~name ~root files;
+  Syntax.Loaded.native := true;
+  let made = build ~loadable:name root in
+  let out = Filename.concat dir (name ^ Driver.Loadable.ending) in
+  (* (under another name first: a program that runs may have the one that is there open) *)
+  if not (Sys.file_exists out && Digest.file out = Digest.file made) then begin
+    Driver.Build.copy_file_atomic made out;
+    if not (Sys.file_exists out && Digest.file out = Digest.file made) then failwith (out ^ " cannot be written")
+  end;
+  print_endline out
 
 (* `snakehead vm --standard`: the image of the standard modules that a program gives those that it loads (Semantic.Given_std).
    Driver.Standard runs this, once for each version. *)

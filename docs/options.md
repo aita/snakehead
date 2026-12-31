@@ -63,6 +63,7 @@ build(release=True, pedantic=True, paths=["../shared"])
 | `release=True` | `--release` |
 | `pedantic=True`, `dynamic=True` (or a list of modules) | `--pedantic`, `--dynamic` |
 | `open_exports=True` (or a list of modules) | `--open-exports` |
+| `load_native=True` | `--load-native` |
 | `int=64`, `bigint=False` | `--int 64`, `--no-bigint` |
 | `static_cxx=True`, `separate_methods=True`, `libs="source"`, `kind="bundle"`, `pack="appimage"` | the options of the same names |
 | `hash_seed=0` | `--hash-seed 0` |

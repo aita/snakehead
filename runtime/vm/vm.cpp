@@ -9953,11 +9953,34 @@ namespace {
 std::string verify(const std::uint8_t* bytes, std::size_t size, const std::string& name) { return verify_image(bytes, size, name, known); }
 #if SNAKEHEAD_VM_BORDER
 namespace border {
+constinit std::string (*open_native)(const std::string& file, const std::string& name) = nullptr;
 snakehead::Any import_module(const str& name)
 {
     const Entered entered;
     const Word m = vm::import_module(name.text(), false);
     return raised() ? snakehead::Any() : over(m);
+}
+snakehead::Any import_first(const str& name)
+{
+    const Entered entered;
+    const Word m = vm::import_module(name.text(), true);
+    return raised() ? snakehead::Any() : over(m);
+}
+snakehead::Any import_from(const str& module, const str& name)
+{
+    const Entered entered;
+    const Word x = vm::import_from(module.text(), name.text());
+    return raised() ? snakehead::Any() : over(x);
+}
+void star(const str& module, const str& taken)
+{
+    const Entered entered;
+    vm::import_star(module.text(), taken.text());
+}
+bool star_has(const str& module, const str& name)
+{
+    const Entered entered;
+    return vm::star_has(module.text(), name.text());
 }
 void derivable(const str& module, const str& facts, const Any& get) { derivable_facts(module, facts, get); }
 Any over_of(const Any& self, const str& name)
@@ -10021,6 +10044,10 @@ str refused()
 // importlib of a program compiled to C++ (modules.hpp)
 namespace snakehead::loading {
 Any import_module(const str& name) { return vm::border::import_module(name); }
+Any import_first(const str& name) { return vm::border::import_first(name); }
+Any import_from(const str& module, const str& name) { return vm::border::import_from(module, name); }
+void star(const str& module, const str& taken) { vm::border::star(module, taken); }
+bool star_has(const str& module, const str& name) { return vm::border::star_has(module, name); }
 list<str> search_path() { return list<str>::of_object(static_cast<ListObject<str>*>(vm::search_path())); }
 void provide(const str& name, const str& names, const Any& get, const Any& set) { vm::provide_module(name, names, get, set); }
 void derivable(const str& module, const str& facts, const Any& get) { vm::border::derivable(module, facts, get); }

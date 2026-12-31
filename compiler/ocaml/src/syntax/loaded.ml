@@ -223,6 +223,12 @@ let handlers ~scope names (hs : A.handler list) =
         | Some t -> [ { A.s = A.If (call "isinstance" [ name caught h.hloc; t ] h.hloc, body, tests rest); sloc = h.hloc } ] in
     known @ [ { A.htype = Some (name "BaseException" at); hname = Some caught; hbody = tests later; hloc = at } ]
 
+(* Whether the module is compiled to C++ (`snakehead build --module`), and not to an image: its classes are then C++'s, and what makes a class as the
+   module runs (runtime/vm/derived.inc) takes the VM's *)
+let native = ref false
+(* Its private names are kept, as others read them of a module (m._x): but for those that the compiler wrote *)
+let kept n = !native && not (List.exists (fun prefix -> String.starts_with ~prefix n) [ "_dyn_"; "_dyncls_"; "_sys_"; "_own_sys_"; "_snk_"; "_program_file" ])
+
 let no_derived (c : A.classdef) what loc =
   Diag.error loc "class %s: %s is not supported yet in a class that derives from one of a module imported while the program runs" c.cname what
 
@@ -293,6 +299,8 @@ let data_class ~at ?of_ (c : A.classdef) (base : A.expr) (d : A.expr) : A.classd
 (* The class [c], whose base is made while the program runs: the class that is compiled, and what makes the class of it.
    [twin]: [c] itself derives from nothing of the kind, and this is its second form ([twins]) *)
 let derived ?(twin = false) (c : A.classdef) at =
+  if !native then
+    Diag.error at "class %s derives from one of a module imported while the program runs, which a module compiled to C++ cannot do yet: compile this one to bytecode (snakehead vm --module)" c.cname;
   let no what loc = no_derived c what loc in
   (* (typing.Generic and abc.ABC mean nothing there) *)
   let bases = List.filter (fun b -> not (List.mem (last b) [ "ABC"; "Generic"; "object" ])) c.bases in

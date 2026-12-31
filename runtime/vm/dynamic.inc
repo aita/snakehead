@@ -2119,6 +2119,12 @@ bool dyn_to(Word w, const Image* im, std::uint32_t t, Word* out, bool member)
         return true;
     case T_STR: return k == A_OBJ && (w.p->type == &StrObject::gc_type || enum_prim(w, true, out));
     case T_LIST: {
+#if SNAKEHEAD_VM_BORDER
+        if (k == A_OBJ && w.p != nullptr && foreign_list(w)) {   // (the program's: a copy, which lend_word tells the program of)
+            const Word own = list_of_foreign(w);
+            return !raised() && dyn_to(own, im, t, out, member);
+        }
+#endif
         if (k != A_OBJ || !is_list_object(w.p))
             return false;
         const snakehead::gc::Type* want = list_storage(im, d.a);
@@ -2259,14 +2265,26 @@ void lend_word(Word w, const Image* im, std::uint32_t t, Word out, Given how)
                                       + " given where typed code keeps or changes a " + type);
             return;
         }
-        const int hand = how == Given::Keep && snakehead::handed_now != 0 ? snakehead::dyn::is_handed(w.p, nframes) : 0;
+        const Word lent = w;
+#if SNAKEHEAD_VM_BORDER
+        if (foreign(w)) {
+            if (how == Given::Read || how == Given::Hold)
+                return;
+            if (!is_shared_list(w.p))
+                return throw_text<TypeError>("a list of the program's typed code given where typed code keeps or changes a " + type);
+            w = list_of_foreign(w);   // (its items, as the VM reads them)
+            if (raised())
+                return;
+        }
+#endif
+        const int hand = how == Given::Keep && snakehead::handed_now != 0 ? snakehead::dyn::is_handed(lent.p, nframes) : 0;
         const std::int64_t n = list_size(out.p);
         bool same = true;
         if (how == Given::Back && (e == T_INT || e == T_FLOAT))
             for (std::int64_t i = 0; i < n && same; i++)
                 same = any_kind(list_get(w.p, i)) == (e == T_INT ? A_INT : A_FLOAT);
         if (hand == 0)
-            snakehead::dyn::lend_list(w.p, out.p, how, type.c_str(), same, visit_own_list(out.p, [](auto l) { return sizeof(l.object()->items[0]); }));
+            snakehead::dyn::lend_list(lent.p, out.p, how, type.c_str(), same, visit_own_list(out.p, [](auto l) { return sizeof(l.object()->items[0]); }));
         if (raised())
             return;
         const snakehead::dyn::HandedItems inside{hand - 1};

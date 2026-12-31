@@ -277,7 +277,8 @@ let with_frame ?(hidden = false) ?(enter = false) ?(poll = false) ?(room = 0) (m
     let () = uses_tests := true in
     (* a function the compiler made ($start, which runs the initialisation and main) has no
        frame of its own in a traceback either *)
-    let lib = hidden || Semantic.Stdmods.is_std_module m.mod_name in
+    let lib = hidden || Semantic.Stdmods.is_std_module m.mod_name
+              || m.mod_name = "_snakehead_exports" in   (* (Driver.Exports.name: what gives a module to another; the compiler's own) *)
     let body = frame_lambdas ~lib body in
     (* (a decorated function and its wrapper go by their own names: Syntax.Decorate) *)
     let name = Syntax.Redefined.written_name (Option.value (Syntax.Ctxmgr.source_name name line) ~default:name) in

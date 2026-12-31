@@ -237,6 +237,9 @@ SNAKEHEAD_INLINE std::uintptr_t stack_address()
 // stay on the default heap (snakehead::gc::default_heap()) and read the context of the thread that
 // collects it. Defined here, constant-initialized, so that every translation unit sees its
 // initializer (MSVC guards each access to an extern thread_local of class type).
+#if defined(SNAKEHEAD_NATIVE_MODULE)
+extern constinit thread_local Context context;   // (a module that is loaded: the program's, docs/design/loading.md, 4)
+#else
 inline constinit thread_local Context context = {
     .recovery = nullptr,
     .raised = nullptr,
@@ -260,14 +263,23 @@ inline constinit thread_local Context context = {
     .host_kept = nullptr,
 #endif
 };
+#endif
 SNAKEHEAD_INLINE Context& ctx() { return context; }
 
 // `return NotImplemented` of a method whose result is a bool (__eq__, __lt__): false, and this mark, which
 // the comparison clears before it calls the method and reads after it (Asking).
+#if defined(SNAKEHEAD_NATIVE_MODULE)
+extern constinit thread_local bool declined;
+#else
 inline constinit thread_local bool declined = false;
+#endif
 // How many lists the operation of dynamic code under way was given that nothing else holds (dynamic.hpp, hand):
 // a raise forgets them.
+#if defined(SNAKEHEAD_NATIVE_MODULE)
+extern constinit thread_local std::uint32_t handed_now;
+#else
 inline constinit thread_local std::uint32_t handed_now = 0;
+#endif
 SNAKEHEAD_INLINE bool decline()
 {
     declined = true;
@@ -1304,7 +1316,11 @@ SNAKEHEAD_INLINE bool one_thread_yet() noexcept { return !threads_met.load(std::
 // (all: also the variables that the compiler found no started thread's code to touch, which the first start() leaves
 // to the main thread (stored_own_global): what a host asks for, whose threads may enter anywhere.)
 void begin_sharing(bool all = false);
+#if defined(SNAKEHEAD_NATIVE_MODULE)
+extern constinit thread_local bool in_poll;
+#else
 inline constinit thread_local bool in_poll = false;   // (interrupt.cpp)
+#endif
 #if defined(SNAKEHEAD_SHARE_AT_CALL)
 // A test's: the data is shared at the SNAKEHEAD_SHARE_AT'th (an environment variable) construction of an object of the
 // program's or call of a function value: places where a start() may be, as no loop that asked once has one.

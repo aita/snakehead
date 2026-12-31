@@ -201,13 +201,14 @@ let with_adapters cs load =
   (* (worked out while the program that they are of is there) *)
   go 200 (Adapters.modules cs)
 
-(* The program of [file] with the module [name] of the text that [own] gives, which its first module imports before all others *)
-let with_made ~project ~view file own =
+(* The program of [file] with the module [name] of the text that [own] gives, which its first module imports before all others; [alone]: and
+   has nothing else *)
+let with_made ?(alone = false) ~project ~view file own =
   let root, _, _, _, _, _ = Front.root_of file in
   let source, tree = match !Front.given root with   (* (a runner of tests is in no file) *)
     | Some made -> made
     | None -> let source = Syntax.Parse.read_file root in (source, Syntax.Parse.module_ source) in
-  let tree = with_import tree in
+  let tree = with_import (if alone then ({ body = [] } : A.module_) else tree) in
   fun (adapters : Adapters.made list) ->
     let made = (name, path, own adapters) :: List.map (fun (m : Adapters.made) -> (m.name, m.path, m.text)) adapters in
     let trees = List.map (fun (_, path, text) -> Syntax.Diag.file := path; (path, (text, Syntax.Parse.module_ text))) made in
@@ -356,6 +357,20 @@ let load ~project file = with_users ~project @@ fun ~more ->
     let load = with_made ~project ~view file (fun adapters -> own ^ derivable adapters) in
     fun () -> with_adapters cs load
   end
+
+(* The module or the package that Front.loaded names, compiled alone to be loaded as C++ (Loadable): [file] is a program that imports each of its
+   files. What gives a program's module to those that it loads gives this one to the program; its own top runs when it is imported *)
+let load_module ~(project : Semantic.Project.t) file =
+  let view = !Syntax.Diag.warning_view in
+  let project = { project with register = Semantic.Project.Reg_none } in
+  Hashtbl.reset Semantic.Class_consts.adapted;
+  Syntax.Diag.warning_view := (fun _ -> None);
+  ignore (Fun.protect ~finally:(fun () -> Syntax.Diag.warning_view := view) (fun () -> Front.load_program ~project file));
+  Lowering.Dyn_conv.callables := true;
+  Settable.loading @@ fun chosen ->
+  let own = text chosen in
+  let load = with_made ~alone:true ~project ~view file (fun _ -> own) in
+  fun () -> load []
 
 (* The program of [file] for the register VM, which finds the names of its own modules itself, and the image and the names of the
    standard ones beside it (Vmgen.beside): [settable module name] says which variables a loaded module may set *)
