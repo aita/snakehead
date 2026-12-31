@@ -351,8 +351,9 @@ let module_ ~dynamic ~md ~absolute (m : A.module_) : A.module_ =
     let m = { A.body = imports ~absolute ~md f of_modules m.body } in
     let find n = Hashtbl.find_opt f.classes n in
     (* the bases that count: no object, nor a Protocol, whose methods have no bodies *)
-    let counted (c : A.classdef) = List.filter (fun b -> match base_name b with
-        | Some "object" -> false
+    let counted (c : A.classdef) = List.filter (fun b -> match (match b.A.desc with A.Subscript (g, _) when base_name g <> None && (match base_name g with
+          Some ("Protocol" | "Generic") -> true | Some n -> (match find n with Some k -> is_protocol k.c | None -> false) | None -> false) -> base_name g | _ -> base_name b) with
+        | Some ("object" | "Protocol" | "Generic") -> false
         | Some n -> (match find n with Some k -> not (is_protocol k.c) | None -> true)
         | None -> true) c.bases in
     let rec order n = match find n with

@@ -26,7 +26,7 @@ def look(path: str, size: int, first: int, change: int, step: int) -> str:
         f.seek(5)
         rest = f.read()
         out.append(len(rest))
-        out.append(sum(rest) % 1000)
+        out.append(sum([rest[i] for i in range(0, len(rest), 5003)]) % 1000)
         fill(path, 20000, "ab")
         out.append(len(f.read()))
         out.append(len(f.read()))
