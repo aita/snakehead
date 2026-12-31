@@ -526,6 +526,11 @@ class Test:
         src = there / "app.py"
         src.write_text('from pathlib import Path\n\n\ndef fails() -> None:\n    raise ValueError("here")\n\n\n'
                        'print((Path(__file__).parent / "texts" / "one.txt").read_text(encoding="utf-8"), end="")\nfails()\n', encoding="utf-8")
+        text = src.read_text(encoding="utf-8")
+        b = run([str(self.snakehead), "build", src.name, "--build-dir", "build", "-o", src.name], cwd=there, env=self.env)
+        if b.returncode == 0 or last_line(b.stderr) != "snakehead: error: -o app.py is the program itself" or src.read_text(encoding="utf-8", errors="replace") != text:
+            self.fail(f"-o the program itself: exit status {b.returncode}, {b.stderr[-500:]!r}")
+            src.write_text(text, encoding="utf-8")
         exe = ".exe" if os.name == "nt" else ""
         (there / "is_there").mkdir()
         for kind in (k for k in self.kinds if k != "wasm"):
