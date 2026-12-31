@@ -1790,6 +1790,8 @@ and given_to env rest extra e =
 
 (* A function as a value: a lambda where one will do *)
 and closure env ~lam hint e t : block * pe =
+  (* (what it does before it gives a function would be done when that is called) *)
+  if staged_function e <> None then unsupported e.exp_loc "a function value that does something before it gives a function";
   let ps, res = signature t in
   let try_lambda () =
     if not lam then None
@@ -2580,8 +2582,12 @@ and value env e : block * pe =
   raw_staged := false;
   match e.exp_desc with
   | _ when is_never e -> (stmt env Drop e, none)
-  (* handed on as a value: a function of all the parameters, as its type says *)
+  (* handed on as a value: a function of all the parameters, as its type says. That is one that does what it does later, so it is
+     for what writes to a buffer alone, which is given with the rest *)
   | Texp_ident _ when not raw && staged e <> None ->
+    (match desc (after (Option.get (staged e)) e.exp_type) with
+     | T.Tarrow (_, b, r, _) when fst (head b) = "Stdlib.Buffer.t" && is_unit r -> ()
+     | _ -> unsupported loc "a function as a value that does something before it gives a function");
     let ps, res = signature e.exp_type in
     closure env ~lam:true "fn" (make_function loc e.exp_env (List.map (fun p -> (p.lbl, p.pty)) ps) res (fun l -> { e with exp_desc = Texp_apply (e, List.map2 (fun p x -> (p.lbl, Some x)) ps l) })) e.exp_type
   | Texp_ident (Path.Pident i, _, _) when Hashtbl.mem vars (Ident.unique_name i) ->
